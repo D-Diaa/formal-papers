@@ -77,13 +77,17 @@ variable {α : Type*} [MeasurableSpace α]
 /-- Real-valued differential entropy `-∫ x, p x * log (p x) ∂μ` of a density `p` w.r.t. `μ`. -/
 noncomputable def densityDiffEntropy (μ : Measure α) (p : α → ℝ) : ℝ :=
   -∫ x, p x * Real.log (p x) ∂μ
+
 /-- Definitional unfolding of `densityDiffEntropy`. -/
 theorem densityDiffEntropy_def (μ : Measure α) (p : α → ℝ) :
     densityDiffEntropy μ p = -∫ x, p x * Real.log (p x) ∂μ := by rfl
+
 @[simp, grind =] theorem densityDiffEntropy_zero (μ : Measure α) :
     densityDiffEntropy μ 0 = 0 := by simp [densityDiffEntropy_def]
+
 @[simp, grind =] theorem densityDiffEntropy_zero_measure (p : α → ℝ) :
     densityDiffEntropy (0 : Measure α) p = 0 := by simp [densityDiffEntropy_def]
+
 /-- `densityDiffEntropy` depends only on the `μ`-a.e. equivalence class of the density. -/
 theorem densityDiffEntropy_congr_ae {μ : Measure α} {p q : α → ℝ} (h : p =ᵐ[μ] q) :
     densityDiffEntropy μ p = densityDiffEntropy μ q := by
@@ -93,18 +97,24 @@ theorem densityDiffEntropy_congr_ae {μ : Measure α} {p q : α → ℝ} (h : p 
 /-- Jaynes relative differential entropy `-∫ x, p x * log (p x / m x) ∂μ` w.r.t. `m`. -/
 noncomputable def jaynesEntropy (μ : Measure α) (p m : α → ℝ) : ℝ :=
   -∫ x, p x * Real.log (p x / m x) ∂μ
+
 /-- Definitional unfolding of `jaynesEntropy`. -/
 theorem jaynesEntropy_def (μ : Measure α) (p m : α → ℝ) :
     jaynesEntropy μ p m = -∫ x, p x * Real.log (p x / m x) ∂μ := by rfl
+
 @[simp, grind =] theorem jaynesEntropy_one_right (μ : Measure α) (p : α → ℝ) :
     jaynesEntropy μ p 1 = densityDiffEntropy μ p := by
   simp [jaynesEntropy_def, densityDiffEntropy_def]
+
 @[simp, grind =] theorem jaynesEntropy_zero_left (μ : Measure α) (m : α → ℝ) :
     jaynesEntropy μ 0 m = 0 := by simp [jaynesEntropy_def]
+
 @[simp, grind =] theorem jaynesEntropy_zero_measure (p m : α → ℝ) :
     jaynesEntropy (0 : Measure α) p m = 0 := by simp [jaynesEntropy_def]
+
 @[simp, grind =] theorem jaynesEntropy_self (μ : Measure α) (p : α → ℝ) :
     jaynesEntropy μ p p = 0 := by simp [jaynesEntropy_def]
+
 /-- `jaynesEntropy` respects `μ`-a.e. equality in both `p` and `m`. -/
 theorem jaynesEntropy_congr_ae {μ : Measure α} {p₁ p₂ m₁ m₂ : α → ℝ}
     (hp : p₁ =ᵐ[μ] p₂) (hm : m₁ =ᵐ[μ] m₂) : jaynesEntropy μ p₁ m₁ = jaynesEntropy μ p₂ m₂ := by
@@ -116,16 +126,21 @@ theorem jaynesEntropy_congr_ae {μ : Measure α} {p₁ p₂ m₁ m₂ : α → �
 theorem jaynesEntropy_eq_neg_densityRelEntropy (μ : Measure α) (p m : α → ℝ) :
     jaynesEntropy μ p m = -densityRelEntropy μ p m := by
   rw [jaynesEntropy_def, densityRelEntropy_def]
+
 /-- Density relative entropy is the negation of Jaynes entropy. -/
 theorem densityRelEntropy_eq_neg_jaynesEntropy (μ : Measure α) (p q : α → ℝ) :
     densityRelEntropy μ p q = -jaynesEntropy μ p q := by
   rw [jaynesEntropy_eq_neg_densityRelEntropy, neg_neg]
+
 @[simp, grind =] theorem densityRelEntropy_self (μ : Measure α) (p : α → ℝ) :
     densityRelEntropy μ p p = 0 := by simp [densityRelEntropy_def]
+
 @[simp, grind =] theorem densityRelEntropy_zero_left (μ : Measure α) (q : α → ℝ) :
     densityRelEntropy μ 0 q = 0 := by simp [densityRelEntropy_def]
+
 @[simp, grind =] theorem densityRelEntropy_zero_measure (p q : α → ℝ) :
     densityRelEntropy (0 : Measure α) p q = 0 := by simp [densityRelEntropy_def]
+
 /-- `densityRelEntropy` respects `μ`-a.e. equality in both arguments. -/
 theorem densityRelEntropy_congr_ae {μ : Measure α} {p₁ p₂ q₁ q₂ : α → ℝ}
     (hp : p₁ =ᵐ[μ] p₂) (hq : q₁ =ᵐ[μ] q₂) :
@@ -136,24 +151,31 @@ theorem densityRelEntropy_congr_ae {μ : Measure α} {p₁ p₂ q₁ q₂ : α �
 /-- Weighted measure `w • μ := μ.withDensity (fun x ↦ ENNReal.ofReal (w x))`. -/
 noncomputable def weightedMeasure (μ : Measure α) (w : α → ℝ) : Measure α :=
   μ.withDensity (fun x ↦ ENNReal.ofReal (w x))
+
 /-- Definitional unfolding of `weightedMeasure`. -/
 theorem weightedMeasure_def (μ : Measure α) (w : α → ℝ) :
     weightedMeasure μ w = μ.withDensity (fun x ↦ ENNReal.ofReal (w x)) := by rfl
+
 @[simp, grind =] theorem weightedMeasure_one (μ : Measure α) : weightedMeasure μ 1 = μ := by
   rw [weightedMeasure_def, show (fun x : α ↦ ENNReal.ofReal ((1 : α → ℝ) x)) = (1 : α → ℝ≥0∞) by
     ext x; simp, withDensity_one]
+
 @[simp, grind =] theorem weightedMeasure_zero (μ : Measure α) : weightedMeasure μ 0 = 0 := by
   rw [weightedMeasure_def, show (fun x : α ↦ ENNReal.ofReal ((0 : α → ℝ) x)) = (0 : α → ℝ≥0∞) by
     ext x; simp, withDensity_zero]
+
 @[simp, grind =] theorem weightedMeasure_zero_measure (w : α → ℝ) :
     weightedMeasure (0 : Measure α) w = 0 := by simp [weightedMeasure_def]
+
 /-- `weightedMeasure` respects `μ`-a.e. equality of weights. -/
 theorem weightedMeasure_congr_ae {μ : Measure α} {w₁ w₂ : α → ℝ} (h : w₁ =ᵐ[μ] w₂) :
     weightedMeasure μ w₁ = weightedMeasure μ w₂ :=
   withDensity_congr_ae (h.mono fun _ hx ↦ by simp only [hx])
+
 /-- Every weighted measure is absolutely continuous with respect to its base measure. -/
 theorem weightedMeasure_absolutelyContinuous (μ : Measure α) (w : α → ℝ) :
     weightedMeasure μ w ≪ μ := withDensity_absolutelyContinuous _ _
+
 /-- When `w` is `AEMeasurable` and strictly positive `μ`-a.e., `μ ≪ weightedMeasure μ w`. -/
 theorem absolutelyContinuous_weightedMeasure_of_pos {μ : Measure α} {w : α → ℝ}
     (hw_meas : AEMeasurable w μ) (hw_pos : ∀ᵐ x ∂μ, 0 < w x) : μ ≪ weightedMeasure μ w := by
@@ -164,18 +186,22 @@ theorem absolutelyContinuous_weightedMeasure_of_pos {μ : Measure α} {w : α �
     filter_upwards [hw_pos, (ae_restrict_iff' hs).mp h0] with _ hxpos hx0 hxs
     exact (ENNReal.ofReal_pos.mpr hxpos).ne' (hx0 hxs)
   exact measure_mono_null (fun _ hx ↦ by simpa using hx) (by simpa [ae_iff] using h')
+
 /-- Under `AEMeasurable w μ` and `0 <ᵐ[μ] w`, `weightedMeasure μ w` and `μ` share null sets. -/
 theorem ae_weightedMeasure_iff_of_pos {μ : Measure α} {w : α → ℝ}
     (hw_meas : AEMeasurable w μ) (hw_pos : ∀ᵐ x ∂μ, 0 < w x) {p : α → Prop} :
     (∀ᵐ x ∂weightedMeasure μ w, p x) ↔ ∀ᵐ x ∂μ, p x :=
   ⟨fun h ↦ (absolutelyContinuous_weightedMeasure_of_pos hw_meas hw_pos) h,
     fun h ↦ (weightedMeasure_absolutelyContinuous μ w) h⟩
+
 /-- `weightedMeasure μ w` inherits `SigmaFinite` from `μ` for every real weight `w`. -/
 instance instSigmaFiniteWeightedMeasure (μ : Measure α) [SigmaFinite μ] (w : α → ℝ) :
     SigmaFinite (weightedMeasure μ w) := SigmaFinite.withDensity_ofReal w
+
 /-- `weightedMeasure μ w` is a finite measure whenever `w` is integrable against `μ`. -/
 theorem isFiniteMeasure_weightedMeasure {μ : Measure α} {w : α → ℝ} (hw : Integrable w μ) :
     IsFiniteMeasure (weightedMeasure μ w) := isFiniteMeasure_withDensity_ofReal hw.hasFiniteIntegral
+
 /-- Integrability against `weightedMeasure μ w` matches integrability of `w • f` against `μ`. -/
 theorem integrable_weightedMeasure_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {μ : Measure α} {w : α → ℝ} (hw_meas : AEMeasurable w μ) (hw_nonneg : 0 ≤ᵐ[μ] w)
@@ -183,6 +209,7 @@ theorem integrable_weightedMeasure_iff {E : Type*} [NormedAddCommGroup E] [Norme
   rw [weightedMeasure_def, integrable_withDensity_iff_integrable_smul₀' hw_meas.ennreal_ofReal
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   exact integrable_congr (hw_nonneg.mono fun _ hx ↦ by dsimp only; rw [ENNReal.toReal_ofReal hx])
+
 /-- Bochner integration against `weightedMeasure μ w` multiplies the integrand by `w`. -/
 theorem integral_weightedMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {μ : Measure α} {w : α → ℝ} (hw_meas : AEMeasurable w μ) (hw_nonneg : 0 ≤ᵐ[μ] w)
@@ -190,6 +217,7 @@ theorem integral_weightedMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace
   rw [weightedMeasure_def, integral_withDensity_eq_integral_toReal_smul₀ hw_meas.ennreal_ofReal
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   exact integral_congr_ae (hw_nonneg.mono fun _ hx ↦ by dsimp only; rw [ENNReal.toReal_ofReal hx])
+
 /-- Total real mass of `weightedMeasure μ w` equals `∫ x, w x ∂μ` for integrable `0 ≤ᵐ[μ] w`. -/
 theorem weightedMeasure_real_univ {μ : Measure α} {w : α → ℝ}
     (hw_nonneg : 0 ≤ᵐ[μ] w) (hw_int : Integrable w μ) :
@@ -201,20 +229,25 @@ theorem weightedMeasure_real_univ {μ : Measure α} {w : α → ℝ}
 /-- Weighted differential entropy `densityDiffEntropy (weightedMeasure μ w) P`. -/
 noncomputable def weightedDiffEntropy (μ : Measure α) (w P : α → ℝ) : ℝ :=
   densityDiffEntropy (weightedMeasure μ w) P
+
 /-- Definitional unfolding of `weightedDiffEntropy`. -/
 theorem weightedDiffEntropy_def (μ : Measure α) (w P : α → ℝ) :
     weightedDiffEntropy μ w P = densityDiffEntropy (weightedMeasure μ w) P := by rfl
+
 @[simp, grind =] theorem weightedDiffEntropy_one_left (μ : Measure α) (P : α → ℝ) :
     weightedDiffEntropy μ 1 P = densityDiffEntropy μ P := by
   rw [weightedDiffEntropy_def, weightedMeasure_one]
+
 @[simp, grind =] theorem weightedDiffEntropy_zero_right (μ : Measure α) (w : α → ℝ) :
     weightedDiffEntropy μ w 0 = 0 := by simp [weightedDiffEntropy_def]
+
 /-- `weightedDiffEntropy` respects `μ`-a.e. equality in both `w` and `P`. -/
 theorem weightedDiffEntropy_congr_ae {μ : Measure α} {w₁ w₂ P₁ P₂ : α → ℝ}
     (hw : w₁ =ᵐ[μ] w₂) (hP : P₁ =ᵐ[μ] P₂) :
     weightedDiffEntropy μ w₁ P₁ = weightedDiffEntropy μ w₂ P₂ := by
   rw [weightedDiffEntropy_def, weightedDiffEntropy_def, weightedMeasure_congr_ae hw]
   exact densityDiffEntropy_congr_ae ((weightedMeasure_absolutelyContinuous μ w₂) hP)
+
 /-- Explicit integral formula for `weightedDiffEntropy` under `AEMeasurable w μ` and `0 ≤ᵐ w`. -/
 theorem weightedDiffEntropy_eq_neg_integral {μ : Measure α} {w P : α → ℝ}
     (hw_meas : AEMeasurable w μ) (hw_nonneg : 0 ≤ᵐ[μ] w) :
@@ -225,27 +258,34 @@ theorem weightedDiffEntropy_eq_neg_integral {μ : Measure α} {w P : α → ℝ}
 
 /-- Ensemble average `∫ x, P x * φ x ∂μ` of observable `φ` against density `P` over `μ`. -/
 noncomputable def ensembleAvg (μ : Measure α) (P φ : α → ℝ) : ℝ := ∫ x, P x * φ x ∂μ
+
 /-- Definitional unfolding of `ensembleAvg`. -/
 theorem ensembleAvg_def (μ : Measure α) (P φ : α → ℝ) :
     ensembleAvg μ P φ = ∫ x, P x * φ x ∂μ := by rfl
+
 @[simp, grind =] theorem ensembleAvg_zero_right (μ : Measure α) (P : α → ℝ) :
     ensembleAvg μ P 0 = 0 := by simp [ensembleAvg_def]
+
 @[simp, grind =] theorem ensembleAvg_zero_left (μ : Measure α) (φ : α → ℝ) :
     ensembleAvg μ 0 φ = 0 := by simp [ensembleAvg_def]
+
 /-- Ensemble average of a constant observable `c` equals `c * ∫ x, P x ∂μ`. -/
 theorem ensembleAvg_const_right (μ : Measure α) (P : α → ℝ) (c : ℝ) :
     ensembleAvg μ P (fun _ ↦ c) = c * ∫ x, P x ∂μ := by
   rw [ensembleAvg_def, integral_mul_const, mul_comm]
+
 /-- Additivity of `ensembleAvg` in the observable under integrability of both products. -/
 theorem ensembleAvg_add_right {μ : Measure α} {P φ ψ : α → ℝ}
     (hφ : Integrable (fun x ↦ P x * φ x) μ) (hψ : Integrable (fun x ↦ P x * ψ x) μ) :
     ensembleAvg μ P (φ + ψ) = ensembleAvg μ P φ + ensembleAvg μ P ψ := by
   simp_rw [ensembleAvg_def, Pi.add_apply, mul_add]; exact integral_add hφ hψ
+
 /-- Scalar homogeneity of `ensembleAvg` in the observable. -/
 theorem ensembleAvg_smul_right (μ : Measure α) (P : α → ℝ) (c : ℝ) (φ : α → ℝ) :
     ensembleAvg μ P (c • φ) = c * ensembleAvg μ P φ := by
   rw [ensembleAvg_def, ensembleAvg_def, ← integral_const_mul]
   congr 1; ext x; simp only [Pi.smul_apply, smul_eq_mul]; ring
+
 /-- `ensembleAvg` respects `μ`-a.e. equality in both `P` and `φ`. -/
 theorem ensembleAvg_congr_ae {μ : Measure α} {P₁ P₂ φ₁ φ₂ : α → ℝ}
     (hP : P₁ =ᵐ[μ] P₂) (hφ : φ₁ =ᵐ[μ] φ₂) : ensembleAvg μ P₁ φ₁ = ensembleAvg μ P₂ φ₂ := by
@@ -255,14 +295,18 @@ theorem ensembleAvg_congr_ae {μ : Measure α} {P₁ P₂ φ₁ φ₂ : α → �
 /-- Weighted ensemble average `ensembleAvg (weightedMeasure μ w) P φ`. -/
 noncomputable def weightedEnsembleAvg (μ : Measure α) (w P φ : α → ℝ) : ℝ :=
   ensembleAvg (weightedMeasure μ w) P φ
+
 /-- Definitional unfolding of `weightedEnsembleAvg`. -/
 theorem weightedEnsembleAvg_def (μ : Measure α) (w P φ : α → ℝ) :
     weightedEnsembleAvg μ w P φ = ensembleAvg (weightedMeasure μ w) P φ := by rfl
+
 @[simp, grind =] theorem weightedEnsembleAvg_one_left (μ : Measure α) (P φ : α → ℝ) :
     weightedEnsembleAvg μ 1 P φ = ensembleAvg μ P φ := by
   rw [weightedEnsembleAvg_def, weightedMeasure_one]
+
 @[simp, grind =] theorem weightedEnsembleAvg_zero_right (μ : Measure α) (w P : α → ℝ) :
     weightedEnsembleAvg μ w P 0 = 0 := by simp [weightedEnsembleAvg_def]
+
 /-- Explicit integral formula for `weightedEnsembleAvg` under `AEMeasurable w μ` and `0 ≤ᵐ w`. -/
 theorem weightedEnsembleAvg_eq_integral {μ : Measure α} {w P φ : α → ℝ}
     (hw_meas : AEMeasurable w μ) (hw_nonneg : 0 ≤ᵐ[μ] w) :
@@ -270,6 +314,7 @@ theorem weightedEnsembleAvg_eq_integral {μ : Measure α} {w P φ : α → ℝ}
   rw [weightedEnsembleAvg_def, ensembleAvg_def,
     integral_weightedMeasure hw_meas hw_nonneg (fun x ↦ P x * φ x)]
   simp only [smul_eq_mul]
+
 /-- `weightedEnsembleAvg` respects `μ`-a.e. equality in `w`, `P`, and `φ`. -/
 theorem weightedEnsembleAvg_congr_ae {μ : Measure α} {w₁ w₂ P₁ P₂ φ₁ φ₂ : α → ℝ}
     (hw : w₁ =ᵐ[μ] w₂) (hP : P₁ =ᵐ[μ] P₂) (hφ : φ₁ =ᵐ[μ] φ₂) :
@@ -296,6 +341,7 @@ theorem relDiffEntropy_withDensity_eq_densityDiffEntropy {μ : Measure α} [Sigm
   rw [relDiffEntropy_def, hwd, TauCeti.boltzmannEntropy_withDensity hp_meas.real_toNNReal,
     TauCeti.potentialEnergy_congr_ae hae, TauCeti.potentialEnergy_of_integrable hp_log,
     ← EReal.coe_neg, ← densityDiffEntropy_def]
+
 /-- Bridge between `TauCeti.boltzmannEntropy (weightedMeasure μ m) (weightedMeasure μ p)` and
 `densityRelEntropy μ p m` for `σ`-finite `μ` and `0 <ᵐ[μ] m`. -/
 theorem boltzmannEntropy_weightedMeasure_eq_densityRelEntropy {μ : Measure α} [SigmaFinite μ]
@@ -326,6 +372,7 @@ theorem boltzmannEntropy_weightedMeasure_eq_densityRelEntropy {μ : Measure α} 
     TauCeti.potentialEnergy_of_integrable hq_int,
     integral_weightedMeasure hm_meas hm_nonneg (fun x ↦ (q x : ℝ) * Real.log (q x))]
   simp only [smul_eq_mul]; rw [integral_congr_ae hae_μ, ← densityRelEntropy_def]
+
 /-- Bridge between `relDiffEntropy (weightedMeasure μ m) (weightedMeasure μ p)` and
 `jaynesEntropy μ p m` for `σ`-finite `μ` and `0 <ᵐ[μ] m`. -/
 theorem relDiffEntropy_weightedMeasure_eq_jaynesEntropy {μ : Measure α} [SigmaFinite μ]
@@ -350,12 +397,14 @@ private lemma sub_le_mul_log_div {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab 
   · simp; linarith
   · rw [Real.log_div ha_pos.ne' (fun h ↦ ha_pos.ne' (hab h)), mul_sub]
     exact Real.sub_le_mul_log_sub_mul_log ha_pos.le hb hab
+
 private lemma sq_sqrt_sub_sqrt_le_mul_log_div_sub {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
     (√a - √b) ^ 2 ≤ a * Real.log (a / b) - (a - b) := by
   have hgap := TauCeti.sq_sqrt_sub_sqrt_le_mul_log_sub_mul_log_sub hb ha
   rcases ha.eq_or_lt with rfl | ha_pos
   · simp only [Real.log_zero, mul_zero, zero_sub, zero_div] at hgap ⊢; linarith
   · rw [Real.log_div ha_pos.ne' hb.ne']; linarith
+
 /-- Integrated Klein inequality: `∫ p - ∫ q ≤ densityRelEntropy μ p q`. -/
 theorem integral_sub_le_densityRelEntropy {μ : Measure α} {p q : α → ℝ}
     (hp_nonneg : 0 ≤ᵐ[μ] p) (hq_nonneg : 0 ≤ᵐ[μ] q) (hpq : ∀ᵐ x ∂μ, q x = 0 → p x = 0)
@@ -365,6 +414,7 @@ theorem integral_sub_le_densityRelEntropy {μ : Measure α} {p q : α → ℝ}
   rw [densityRelEntropy_def, ← integral_sub hp_int hq_int]
   refine integral_mono_ae (hp_int.sub hq_int) hlog_int ?_
   filter_upwards [hp_nonneg, hq_nonneg, hpq] with _ hpx hqx h using sub_le_mul_log_div hpx hqx h
+
 /-- **Gibbs / Klein nonnegativity**: `0 ≤ densityRelEntropy μ p q` for equal-mass densities. -/
 theorem densityRelEntropy_nonneg {μ : Measure α} {p q : α → ℝ}
     (hp_nonneg : 0 ≤ᵐ[μ] p) (hq_nonneg : 0 ≤ᵐ[μ] q) (hpq : ∀ᵐ x ∂μ, q x = 0 → p x = 0)
@@ -372,6 +422,7 @@ theorem densityRelEntropy_nonneg {μ : Measure α} {p q : α → ℝ}
     (hlog_int : Integrable (fun x ↦ p x * Real.log (p x / q x)) μ) :
     0 ≤ densityRelEntropy μ p q := by
   linarith [integral_sub_le_densityRelEntropy hp_nonneg hq_nonneg hpq hp_int hq_int hlog_int]
+
 /-- **Gibbs / Klein equality characterization**: `densityRelEntropy μ p q = 0 ↔ p =ᵐ[μ] q`. -/
 theorem densityRelEntropy_eq_zero_iff {μ : Measure α} {p q : α → ℝ}
     (hp_nonneg : 0 ≤ᵐ[μ] p) (hq_nonneg : 0 ≤ᵐ[μ] q) (hpq : ∀ᵐ x ∂μ, q x = 0 → p x = 0)
@@ -400,6 +451,7 @@ theorem densityRelEntropy_eq_zero_iff {μ : Measure α} {p q : α → ℝ}
     have hrt : √(p x) = √(q x) :=
       sub_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm (by linarith [hhell, hgx0]) (sq_nonneg _)))
     rw [← Real.sq_sqrt hpx, hrt, Real.sq_sqrt hqx_pos.le]
+
 /-- **Nonpositivity of Jaynes entropy**: `jaynesEntropy μ p m ≤ 0` for equal-mass densities. -/
 theorem jaynesEntropy_nonpos {μ : Measure α} {p m : α → ℝ}
     (hp_nonneg : 0 ≤ᵐ[μ] p) (hm_nonneg : 0 ≤ᵐ[μ] m) (hpm : ∀ᵐ x ∂μ, m x = 0 → p x = 0)
@@ -408,6 +460,7 @@ theorem jaynesEntropy_nonpos {μ : Measure α} {p m : α → ℝ}
     jaynesEntropy μ p m ≤ 0 := by
   rw [jaynesEntropy_eq_neg_densityRelEntropy, neg_nonpos]
   exact densityRelEntropy_nonneg hp_nonneg hm_nonneg hpm hp_int hm_int hmass hlog_int
+
 /-- **Zero-entropy rigidity for Jaynes entropy**: `jaynesEntropy μ p m = 0 ↔ p =ᵐ[μ] m`. -/
 theorem jaynesEntropy_eq_zero_iff {μ : Measure α} {p m : α → ℝ}
     (hp_nonneg : 0 ≤ᵐ[μ] p) (hm_nonneg : 0 ≤ᵐ[μ] m) (hpm : ∀ᵐ x ∂μ, m x = 0 → p x = 0)
@@ -427,6 +480,7 @@ private lemma mul_log_div_eq_sub {a b : ℝ} (hb : b ≠ 0) :
     a * Real.log (a / b) = a * Real.log a - a * Real.log b := by
   by_cases ha : a = 0; · simp [ha]
   · rw [Real.log_div ha hb, mul_sub]
+
 /-- Decomposition `jaynesEntropy μ p m = densityDiffEntropy μ p + ∫ x, p x * log (m x) ∂μ`. -/
 theorem jaynesEntropy_eq_densityDiffEntropy_add_integral_mul_log {μ : Measure α} {p m : α → ℝ}
     (hm_pos : ∀ᵐ x ∂μ, 0 < m x) (hp_log : Integrable (fun x ↦ p x * Real.log (p x)) μ)
@@ -437,12 +491,14 @@ theorem jaynesEntropy_eq_densityDiffEntropy_add_integral_mul_log {μ : Measure �
     hm_pos.mono fun _ hmx ↦ mul_log_div_eq_sub hmx.ne'
   rw [jaynesEntropy_def, densityDiffEntropy_def, integral_congr_ae hae, integral_sub hp_log hm_log]
   ring
+
 /-- Jaynes entropy against a positive constant shifts `densityDiffEntropy` by `log c * ∫ p`. -/
 theorem jaynesEntropy_const_right {μ : Measure α} {p : α → ℝ} {c : ℝ} (hc : 0 < c)
     (hp_int : Integrable p μ) (hp_log : Integrable (fun x ↦ p x * Real.log (p x)) μ) :
     jaynesEntropy μ p (fun _ ↦ c) = densityDiffEntropy μ p + Real.log c * ∫ x, p x ∂μ := by
   rw [jaynesEntropy_eq_densityDiffEntropy_add_integral_mul_log (ae_of_all _ fun _ ↦ hc) hp_log
     (hp_int.mul_const (Real.log c)), integral_mul_const, mul_comm]
+
 /-- Change-of-variables law: `densityDiffEntropy ν p' = jaynesEntropy μ p J` when
 `MeasurePreserving f (weightedMeasure μ J) ν` and `p' (f x) * J x = p x` `μ`-a.e. -/
 theorem densityDiffEntropy_eq_jaynesEntropy_of_measurePreserving
@@ -458,6 +514,7 @@ theorem densityDiffEntropy_eq_jaynesEntropy_of_measurePreserving
   refine integral_congr_ae ?_
   filter_upwards [hJ_pos, hp] with x hJx hpx
   rw [eq_div_of_mul_eq hJx.ne' hpx, ← mul_assoc, mul_div_cancel₀ _ hJx.ne']
+
 /-- Explicit Jacobian shift for differential entropy under `MeasurePreserving f (J • μ) ν`. -/
 theorem densityDiffEntropy_eq_add_integral_mul_log_of_measurePreserving
     {μ : Measure α} {ν : Measure β} {f : α → β} {J p : α → ℝ} {p' : β → ℝ}
@@ -469,6 +526,7 @@ theorem densityDiffEntropy_eq_add_integral_mul_log_of_measurePreserving
     densityDiffEntropy ν p' = densityDiffEntropy μ p + ∫ x, p x * Real.log (J x) ∂μ := by
   rw [densityDiffEntropy_eq_jaynesEntropy_of_measurePreserving hJ_meas hJ_pos hf hp'_meas hp,
     jaynesEntropy_eq_densityDiffEntropy_add_integral_mul_log hJ_pos hp_log hJ_log]
+
 /-- **Exact coordinate invariance of Jaynes entropy** under `MeasurePreserving f (J • μ) ν`. -/
 theorem jaynesEntropy_eq_of_measurePreserving
     {μ : Measure α} {ν : Measure β} {f : α → β} {J p m : α → ℝ} {p' m' : β → ℝ}
@@ -486,6 +544,7 @@ theorem jaynesEntropy_eq_of_measurePreserving
   have hratio : p' (f x) / m' (f x) = p x / m x := by
     rw [← hpx, ← hmx, mul_div_mul_right _ _ hJx.ne']
   rw [hratio, ← mul_assoc, mul_comm (J x) (p' (f x)), hpx]
+
 /-- Linear scaling shift of Lebesgue differential entropy on `Fin n → ℝ` for `c > 0`. -/
 theorem densityDiffEntropy_univ_comp_smul {n : ℕ} {p : (Fin n → ℝ) → ℝ} {c : ℝ} (hc : 0 < c)
     (hp_int : Integrable p volume) (hp_log : Integrable (fun x ↦ p x * Real.log (p x)) volume) :
@@ -506,6 +565,7 @@ theorem densityDiffEntropy_univ_comp_smul {n : ℕ} {p : (Fin n → ℝ) → ℝ
   rw [← integral_const_mul, show (fun x ↦ c ^ n * g x) =
     fun x ↦ p x * Real.log (p x) - ((n : ℝ) * Real.log c) * p x from funext hshift,
     integral_sub hp_log (hp_int.const_mul _), integral_const_mul, densityDiffEntropy_def]; ring
+
 /-- Non-invariance of Lebesgue differential entropy under nontrivial scaling on `Fin n → ℝ`. -/
 theorem densityDiffEntropy_univ_comp_smul_ne {n : ℕ} (hn : n ≠ 0) {p : (Fin n → ℝ) → ℝ}
     {c : ℝ} (hc : 0 < c) (hc1 : c ≠ 1) (hp_int : Integrable p volume)
@@ -520,6 +580,7 @@ theorem densityDiffEntropy_univ_comp_smul_ne {n : ℕ} (hn : n ≠ 0) {p : (Fin 
     · exact hc1 rfl
     · linarith
   exact mul_ne_zero (mul_ne_zero (Nat.cast_ne_zero.mpr hn) hlog) hmass (by linarith)
+
 /-- **Unconditional linear-scaling invariance of Jaynes entropy on `Fin n → ℝ`** for `c > 0`
 (holds for all `p, m` including non-integrable functions under the Bochner convention). -/
 theorem jaynesEntropy_univ_comp_smul {n : ℕ} (p m : (Fin n → ℝ) → ℝ) {c : ℝ} (hc : 0 < c) :
@@ -551,6 +612,7 @@ theorem jaynesEntropy_mul_eq_weightedDiffEntropy {μ : Measure α} {w P : α →
   rw [jaynesEntropy_def, weightedDiffEntropy_eq_neg_integral hw_meas (hw_pos.mono fun _ h ↦ h.le)]
   congr 1; refine integral_congr_ae ?_
   filter_upwards [hw_pos] with x hwx; rw [mul_div_cancel_right₀ _ hwx.ne']; ring
+
 /-- **Equivalence `S^J = Σ` (ratio form)**: `jaynesEntropy μ p w = Σ_w(p / w)`. -/
 theorem jaynesEntropy_eq_weightedDiffEntropy_div {μ : Measure α} {p w : α → ℝ}
     (hw_meas : AEMeasurable w μ) (hw_pos : ∀ᵐ x ∂μ, 0 < w x) :
@@ -559,6 +621,7 @@ theorem jaynesEntropy_eq_weightedDiffEntropy_div {μ : Measure α} {p w : α →
     hw_pos.mono fun x hwx ↦ (div_mul_cancel₀ (p x) hwx.ne').symm
   rw [jaynesEntropy_congr_ae hcongr EventuallyEq.rfl,
     jaynesEntropy_mul_eq_weightedDiffEntropy hw_meas hw_pos]
+
 /-- **Equivalence `S^J = Σ` (inverse-weight form)**: `jaynesEntropy μ (P / lam) lam⁻¹ = Σ`. -/
 theorem jaynesEntropy_div_eq_weightedDiffEntropy {μ : Measure α} {lam P : α → ℝ}
     (hlam_meas : AEMeasurable lam μ) (hlam_pos : ∀ᵐ x ∂μ, 0 < lam x) :
@@ -567,10 +630,12 @@ theorem jaynesEntropy_div_eq_weightedDiffEntropy {μ : Measure α} {lam P : α �
   rw [show (fun x ↦ P x / lam x) = fun x ↦ P x * (lam x)⁻¹ from funext fun _ ↦ div_eq_mul_inv _ _]
   exact jaynesEntropy_mul_eq_weightedDiffEntropy hlam_meas.inv
     (hlam_pos.mono fun _ h ↦ inv_pos.mpr h)
+
 private lemma mul_log_mul_eq_add {a b : ℝ} (hb : b ≠ 0) :
     (a * b) * Real.log (a * b) = b * (a * Real.log a) + b * (a * Real.log b) := by
   by_cases ha : a = 0; · simp [ha]
   · rw [Real.log_mul ha hb]; ring
+
 /-- **Exact log-ratio decomposition (multiplicative form)**: `h(P * w) = Σ_w(P) - ⟨log w⟩_w`. -/
 theorem densityDiffEntropy_mul_eq_weightedDiffEntropy_sub_log {μ : Measure α} {w P : α → ℝ}
     (hw_meas : AEMeasurable w μ) (hw_pos : ∀ᵐ x ∂μ, 0 < w x)
@@ -585,6 +650,7 @@ theorem densityDiffEntropy_mul_eq_weightedDiffEntropy_sub_log {μ : Measure α} 
   rw [densityDiffEntropy_def, integral_congr_ae hae, integral_add hP_log hw_log,
     weightedDiffEntropy_eq_neg_integral hw_meas hw_nonneg,
     weightedEnsembleAvg_eq_integral hw_meas hw_nonneg]; ring
+
 /-- **Exact sharp log-ratio decomposition (inverse-weight form)**:
 `h(P / lam) = Σ_{lam⁻¹}(P) + ⟨log lam⟩_{lam⁻¹}`. -/
 theorem densityDiffEntropy_div_eq_weightedDiffEntropy_add_log {μ : Measure α} {lam P : α → ℝ}
@@ -610,6 +676,7 @@ theorem densityDiffEntropy_div_eq_weightedDiffEntropy_add_log {μ : Measure α} 
       -∫ x, (lam x)⁻¹ * (P x * Real.log (lam x)) ∂μ := by
     rw [← integral_neg]; congr 1; ext x; rw [Real.log_inv]; ring
   rw [hneg_int, sub_neg_eq_add]
+
 /-- Sharp quantitative gap refuting the missing-log formula: deficit ≥ `∫ lam⁻¹ * P`. -/
 theorem densityDiffEntropy_div_le_weightedDiffEntropy_add_avg_sub_mass {μ : Measure α}
     {lam P : α → ℝ} (hlam_meas : AEMeasurable lam μ) (hlam_pos : ∀ᵐ x ∂μ, 0 < lam x)
@@ -640,6 +707,7 @@ theorem densityDiffEntropy_div_le_weightedDiffEntropy_add_avg_sub_mass {μ : Mea
           (mul_nonneg (inv_pos.mpr hlamx).le hPx)
       _ = (lam x)⁻¹ * (P x * lam x) - (lam x)⁻¹ * P x := by ring
   linarith
+
 /-- **Universal refutation of the missing-log formula** (`S̃ = Σ + ⟨λ⟩`) for normalized `P`. -/
 theorem densityDiffEntropy_div_lt_weightedDiffEntropy_add_avg {μ : Measure α}
     {lam P : α → ℝ} (hlam_meas : AEMeasurable lam μ) (hlam_pos : ∀ᵐ x ∂μ, 0 < lam x)
@@ -652,6 +720,7 @@ theorem densityDiffEntropy_div_lt_weightedDiffEntropy_add_avg {μ : Measure α}
         weightedEnsembleAvg μ (fun x ↦ (lam x)⁻¹) P lam := by
   linarith [densityDiffEntropy_div_le_weightedDiffEntropy_add_avg_sub_mass
     hlam_meas hlam_pos hP_nonneg hP_div_int hP_int hP_log hlam_log]
+
 /-- Strict inequality corollary: the missing-log formula `S̃ = Σ + ⟨λ⟩` never holds. -/
 theorem densityDiffEntropy_div_ne_weightedDiffEntropy_add_avg {μ : Measure α}
     {lam P : α → ℝ} (hlam_meas : AEMeasurable lam μ) (hlam_pos : ∀ᵐ x ∂μ, 0 < lam x)
@@ -675,6 +744,7 @@ variable {α : Type*} [MeasurableSpace α]
 theorem densityDiffEntropy_const_inv_measure_univ {μ : Measure α} (hμ : 0 < μ.real Set.univ) :
     densityDiffEntropy μ (fun _ ↦ (μ.real Set.univ)⁻¹) = Real.log (μ.real Set.univ) := by
   rw [densityDiffEntropy_def, integral_const, smul_eq_mul, Real.log_inv]; field_simp [hμ.ne']
+
 /-- Exact gap between `densityDiffEntropy μ p` and the uniform maximum `log (μ.real univ)`. -/
 theorem densityDiffEntropy_eq_log_measure_univ_sub_relEntropy {μ : Measure α}
     (hμ : 0 < μ.real Set.univ) {p : α → ℝ} (hp_int : Integrable p μ) (hmass : ∫ x, p x ∂μ = 1)
@@ -683,11 +753,13 @@ theorem densityDiffEntropy_eq_log_measure_univ_sub_relEntropy {μ : Measure α}
       Real.log (μ.real Set.univ) - densityRelEntropy μ p (fun _ ↦ (μ.real Set.univ)⁻¹) := by
   have hj := jaynesEntropy_const_right (inv_pos.mpr hμ) hp_int hp_log
   rw [jaynesEntropy_eq_neg_densityRelEntropy, Real.log_inv, hmass, mul_one] at hj; linarith
+
 private lemma integrable_mul_log_div_const {μ : Measure α} {p : α → ℝ} {c : ℝ} (hc : 0 < c)
     (hp_int : Integrable p μ) (hp_log : Integrable (fun x ↦ p x * Real.log (p x)) μ) :
     Integrable (fun x ↦ p x * Real.log (p x / c)) μ :=
   (hp_log.sub (hp_int.mul_const (Real.log c))).congr
     (ae_of_all _ fun _ ↦ (mul_log_div_eq_sub hc.ne').symm)
+
 /-- **Gibbs maximum-entropy inequality**: `densityDiffEntropy μ p ≤ log (μ.real univ)`. -/
 theorem densityDiffEntropy_le_log_measure_univ {μ : Measure α} [IsFiniteMeasure μ]
     (hμ : 0 < μ.real Set.univ) {p : α → ℝ} (hp_nonneg : 0 ≤ᵐ[μ] p) (hp_int : Integrable p μ)
@@ -700,6 +772,7 @@ theorem densityDiffEntropy_le_log_measure_univ {μ : Measure α} [IsFiniteMeasur
   linarith [densityRelEntropy_nonneg hp_nonneg (ae_of_all _ fun _ ↦ hu_pos.le)
     (ae_of_all _ fun _ h0 ↦ absurd h0 hu_pos.ne') hp_int (integrable_const _)
     (hmass.trans hu_mass.symm) (integrable_mul_log_div_const hu_pos hp_int hp_log)]
+
 /-- **Gibbs maximum-entropy uniqueness**: equality holds iff `p =ᵐ[μ] (μ.real univ)⁻¹`. -/
 theorem densityDiffEntropy_eq_log_measure_univ_iff {μ : Measure α} [IsFiniteMeasure μ]
     (hμ : 0 < μ.real Set.univ) {p : α → ℝ} (hp_nonneg : 0 ≤ᵐ[μ] p) (hp_int : Integrable p μ)
@@ -714,6 +787,7 @@ theorem densityDiffEntropy_eq_log_measure_univ_iff {μ : Measure α} [IsFiniteMe
     (ae_of_all _ fun _ h0 ↦ absurd h0 hu_pos.ne') hp_int (integrable_const _)
     (hmass.trans hu_mass.symm) (integrable_mul_log_div_const hu_pos hp_int hp_log)
   rw [hbridge]; exact ⟨fun heq ↦ hiff.mp (by linarith), fun hae ↦ by linarith [hiff.mpr hae]⟩
+
 private lemma weighted_normalized_data {μ : Measure α} {w P : α → ℝ}
     (hw_nonneg : 0 ≤ᵐ[μ] w) (hw_int : Integrable w μ)
     (hP_int : Integrable (fun x ↦ w x * P x) μ) (hmass : ∫ x, w x * P x ∂μ = 1)
@@ -726,6 +800,7 @@ private lemma weighted_normalized_data {μ : Measure α} {w P : α → ℝ}
     ?_,
     (integrable_weightedMeasure_iff hw_int.aemeasurable hw_nonneg).mpr (by simpa [smul_eq_mul])⟩
   rw [integral_weightedMeasure hw_int.aemeasurable hw_nonneg]; simpa [smul_eq_mul] using hmass
+
 /-- Weighted differential entropy of the equilibrium constant density `(∫ x, w x ∂μ)⁻¹`. -/
 theorem weightedDiffEntropy_const_inv_integral {μ : Measure α} {w : α → ℝ}
     (hw_nonneg : 0 ≤ᵐ[μ] w) (hw_int : Integrable w μ) (hZ : 0 < ∫ x, w x ∂μ) :
@@ -734,6 +809,7 @@ theorem weightedDiffEntropy_const_inv_integral {μ : Measure α} {w : α → ℝ
     weightedMeasure_real_univ hw_nonneg hw_int
   rw [weightedDiffEntropy_def, ← hreal]
   exact densityDiffEntropy_const_inv_measure_univ (hreal.symm ▸ hZ)
+
 /-- Exact gap formula between `weightedDiffEntropy μ w P` and `log (∫ x, w x ∂μ)`. -/
 theorem weightedDiffEntropy_eq_log_integral_sub_relEntropy {μ : Measure α} {w P : α → ℝ}
     (hw_nonneg : 0 ≤ᵐ[μ] w) (hw_int : Integrable w μ) (hZ : 0 < ∫ x, w x ∂μ)
@@ -747,6 +823,7 @@ theorem weightedDiffEntropy_eq_log_integral_sub_relEntropy {μ : Measure α} {w 
   rw [weightedDiffEntropy_def, ← hreal]
   exact densityDiffEntropy_eq_log_measure_univ_sub_relEntropy (hreal.symm ▸ hZ)
     hP_int_w hmass_w hP_log_w
+
 /-- **Weighted Gibbs maximum-entropy inequality**: `weightedDiffEntropy μ w P ≤ log (∫ w)`. -/
 theorem weightedDiffEntropy_le_log_integral {μ : Measure α} {w P : α → ℝ}
     (hw_nonneg : 0 ≤ᵐ[μ] w) (hw_int : Integrable w μ) (hZ : 0 < ∫ x, w x ∂μ)
@@ -760,6 +837,7 @@ theorem weightedDiffEntropy_le_log_integral {μ : Measure α} {w P : α → ℝ}
   rw [weightedDiffEntropy_def, ← hreal]
   exact densityDiffEntropy_le_log_measure_univ (hreal.symm ▸ hZ)
     ((weightedMeasure_absolutelyContinuous μ w) hP_nonneg) hP_int_w hmass_w hP_log_w
+
 /-- **Weighted Gibbs maximum-entropy uniqueness**: equality holds iff
 `P =ᵐ[weightedMeasure μ w] fun _ ↦ (∫ x, w x ∂μ)⁻¹`. -/
 theorem weightedDiffEntropy_eq_log_integral_iff {μ : Measure α} {w P : α → ℝ}
@@ -775,6 +853,7 @@ theorem weightedDiffEntropy_eq_log_integral_iff {μ : Measure α} {w P : α → 
   rw [weightedDiffEntropy_def, ← hreal]
   exact densityDiffEntropy_eq_log_measure_univ_iff (hreal.symm ▸ hZ)
     ((weightedMeasure_absolutelyContinuous μ w) hP_nonneg) hP_int_w hmass_w hP_log_w
+
 private lemma integral_pos_of_ae_pos {μ : Measure α}
     (hμ : 0 < μ.real Set.univ) {w : α → ℝ} (hw_pos : ∀ᵐ x ∂μ, 0 < w x)
     (hw_int : Integrable w μ) : 0 < ∫ x, w x ∂μ := by
@@ -785,6 +864,7 @@ private lemma integral_pos_of_ae_pos {μ : Measure α}
     filter_upwards [hw_pos, hw0] with _ hpos hzero; exact hpos.ne' hzero
   have huniv : μ Set.univ = 0 := by simpa [ae_iff] using hfalse
   rw [Measure.real, huniv, ENNReal.toReal_zero] at hμ; exact hμ.false
+
 private lemma uphill_initial_integrands {μ : Measure α} [IsFiniteMeasure μ]
     (hμ : 0 < μ.real Set.univ) {w : α → ℝ} (hw_pos : ∀ᵐ x ∂μ, 0 < w x)
     (hlogw : Integrable (fun x ↦ Real.log (w x)) μ) :
@@ -805,6 +885,7 @@ private lemma uphill_initial_integrands {μ : Measure α} [IsFiniteMeasure μ]
     (integrable_const _).congr hmul.symm, ?_,
     (((integrable_const _).sub hlogw).const_mul _).congr hlog_ae.symm⟩
   rw [integral_congr_ae hmul, integral_const, smul_eq_mul, mul_inv_cancel₀ hμ.ne']
+
 private lemma uphill_equilibrium_integrands {μ : Measure α}
     (hμ : 0 < μ.real Set.univ) {w : α → ℝ} (hw_pos : ∀ᵐ x ∂μ, 0 < w x)
     (hw_int : Integrable w μ) (hwlog : Integrable (fun x ↦ w x * Real.log (w x)) μ) :
@@ -819,6 +900,7 @@ private lemma uphill_equilibrium_integrands {μ : Measure α}
   refine ⟨hZ, hw_pos.mono fun _ hwx ↦ mul_nonneg (inv_pos.mpr hZ).le hwx.le,
     hw_int.const_mul _, ?_, (((hw_int.const_mul _).add hwlog).const_mul _).congr hlog_ae.symm⟩
   rw [integral_const_mul, inv_mul_cancel₀ hZ.ne']
+
 /-- **Up-hill entropy flip (weighted / Jaynes side, non-strict)**: `weightedDiffEntropy` does not
 decrease from `P₀ = (μ.real univ)⁻¹ / w` to `P∞ = (∫ w)⁻¹`. -/
 theorem weightedDiffEntropy_initial_le_equilibrium {μ : Measure α} [IsFiniteMeasure μ]
@@ -831,6 +913,7 @@ theorem weightedDiffEntropy_initial_le_equilibrium {μ : Measure α} [IsFiniteMe
   obtain ⟨hP0_nn, hP0_int, hP0_mass, hP0_log⟩ := uphill_initial_integrands hμ hw_pos hlogw
   rw [weightedDiffEntropy_const_inv_integral hw_nonneg hw_int hZ]
   exact weightedDiffEntropy_le_log_integral hw_nonneg hw_int hZ hP0_nn hP0_int hP0_mass hP0_log
+
 /-- **Up-hill entropy flip (weighted / Jaynes side, strict characterization)**:
 `weightedDiffEntropy` strictly increases from `P₀` to `P∞` iff `w` is not `μ`-a.e. constant. -/
 theorem weightedDiffEntropy_initial_lt_equilibrium_iff {μ : Measure α} [IsFiniteMeasure μ]
@@ -859,6 +942,7 @@ theorem weightedDiffEntropy_initial_lt_equilibrium_iff {μ : Measure α} [IsFini
         = ((∫ y, w y ∂μ)⁻¹ * w x) * (∫ y, w y ∂μ) := by rw [this]
       _ = w x := by field_simp [hZ.ne']
   rw [← hmul, div_eq_inv_mul]
+
 /-- **Up-hill entropy flip (unweighted / Shannon side, non-strict)**: unweighted
 `densityDiffEntropy` does not increase from `f₀ = (μ.real univ)⁻¹` to `f∞ = (∫ w)⁻¹ * w`. -/
 theorem densityDiffEntropy_equilibrium_le_initial {μ : Measure α} [IsFiniteMeasure μ]
@@ -870,6 +954,7 @@ theorem densityDiffEntropy_equilibrium_le_initial {μ : Measure α} [IsFiniteMea
     uphill_equilibrium_integrands hμ hw_pos hw_int hwlog
   rw [densityDiffEntropy_const_inv_measure_univ hμ]
   exact densityDiffEntropy_le_log_measure_univ hμ hf_nn hf_int hf_mass hf_log
+
 /-- **Up-hill entropy flip (unweighted / Shannon side, strict characterization)**: unweighted
 `densityDiffEntropy` strictly decreases from `f₀` to `f∞` iff `w` is not `μ`-a.e. constant. -/
 theorem densityDiffEntropy_equilibrium_lt_initial_iff {μ : Measure α} [IsFiniteMeasure μ]

@@ -81,11 +81,14 @@ private lemma differentiableAt_gradient_of_contDiffAt_two (hφ : ContDiffAt ℝ 
   (((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin d))).symm.toLinearIsometry
     |>.toContinuousLinearMap).contDiff.contDiffAt.comp x
     (hφ.fderiv_right (m := 1) (by norm_num))).differentiableAt one_ne_zero
+
 private lemma hasFDerivAt_innerSL_gradient (hf : DifferentiableAt ℝ φ x) :
     HasFDerivAt φ (innerSL ℝ (gradient φ x)) x := by
   have h := hasGradientAt_iff_hasFDerivAt.mp hf.hasGradientAt; convert h using 1; ext v; rfl
+
 private lemma fderiv_eq_innerSL_gradient (hf : DifferentiableAt ℝ φ x) :
     fderiv ℝ φ x = innerSL ℝ (gradient φ x) := (hasFDerivAt_innerSL_gradient hf).fderiv
+
 private lemma fderiv_coord_eq_proj {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : E → EuclideanSpace ℝ (Fin d)} {z : E} (hH : DifferentiableAt ℝ H z) (i : Fin d) (v : E) :
     fderiv ℝ (fun y ↦ H y i) z v = fderiv ℝ H z v i := by
@@ -93,14 +96,17 @@ private lemma fderiv_coord_eq_proj {E : Type*} [NormedAddCommGroup E] [NormedSpa
   have hproj : HasFDerivAt (fun y ↦ H y i) (p.comp (fderiv ℝ H z)) z :=
     p.hasFDerivAt.comp z hH.hasFDerivAt
   rw [hproj.fderiv]; rfl
+
 private lemma euclideanDiv_congr_eventuallyEq (h : F =ᶠ[𝓝 x] G) :
     euclideanDiv F x = euclideanDiv G x := by
   rw [euclideanDiv_def, euclideanDiv_def]; refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hi : (fun y ↦ F y i) =ᶠ[𝓝 x] fun y ↦ G y i := h.mono fun _ hy ↦ congrArg (· i) hy
   rw [hi.fderiv_eq]
+
 private lemma tangentialDiv_congr_eventuallyEq (h : F =ᶠ[𝓝 x] G) :
     tangentialDiv φ F x = tangentialDiv φ G x := by
   rw [tangentialDiv_def, tangentialDiv_def, euclideanDiv_congr_eventuallyEq h, h.fderiv_eq]
+
 private lemma euclideanDiv_sub (hF : DifferentiableAt ℝ F x) (hG : DifferentiableAt ℝ G x) :
     euclideanDiv (fun y ↦ F y - G y) x = euclideanDiv F x - euclideanDiv G x := by
   rw [euclideanDiv_eq_sum_inner (hF.fun_sub hG), euclideanDiv_eq_sum_inner hF,
@@ -108,6 +114,7 @@ private lemma euclideanDiv_sub (hF : DifferentiableAt ℝ F x) (hG : Differentia
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [(hF.hasFDerivAt.fun_sub hG.hasFDerivAt).fderiv, FunLike.coe_sub, Pi.sub_apply,
       inner_sub_right]
+
 private lemma continuousOn_tangentialGrad (hW : IsOpen W) (hφ : ContDiffOn ℝ 1 φ W)
     (hu : ContDiffOn ℝ 1 u W) : ContinuousOn (tangentialGrad φ u) W := by
   have hgφ := (contDiffOn_gradient_of_contDiffOn (n := 0) hW hφ).continuousOn
@@ -115,6 +122,7 @@ private lemma continuousOn_tangentialGrad (hW : IsOpen W) (hφ : ContDiffOn ℝ 
   rw [show tangentialGrad φ u = fun x ↦ gradient u x - ⟪gradient φ x, gradient u x⟫ • gradient φ x
     from funext (tangentialGrad_eq_sub φ u)]
   exact hgu.sub (((continuous_inner (𝕜 := ℝ)).comp_continuousOn (hgφ.prodMk hgu)).smul hgφ)
+
 private lemma contDiffOn_one_tangentialGrad (hW : IsOpen W) (hφ : ContDiffOn ℝ 2 φ W)
     (hu : ContDiffOn ℝ 2 u W) : ContDiffOn ℝ 1 (tangentialGrad φ u) W := by
   have hgφ := contDiffOn_gradient_of_contDiffOn (n := 1) hW hφ
@@ -122,6 +130,7 @@ private lemma contDiffOn_one_tangentialGrad (hW : IsOpen W) (hφ : ContDiffOn �
   rw [show tangentialGrad φ u = fun x ↦ gradient u x - ⟪gradient φ x, gradient u x⟫ • gradient φ x
     from funext (tangentialGrad_eq_sub φ u)]
   exact hgu.sub ((hgφ.inner ℝ hgu).smul hgφ)
+
 private lemma continuousOn_tangentialDiv (hW : IsOpen W) (hφ : ContDiffOn ℝ 1 φ W)
     (hF : ContDiffOn ℝ 1 F W) : ContinuousOn (tangentialDiv φ F) W := by
   have hgφ := (contDiffOn_gradient_of_contDiffOn (n := 0) hW hφ).continuousOn
@@ -139,6 +148,7 @@ private lemma continuousOn_tangentialDiv (hW : IsOpen W) (hφ : ContDiffOn ℝ 1
       fun z ↦ euclideanDiv F z - ⟪fderiv ℝ F z (gradient φ z), gradient φ z⟫
     from funext (tangentialDiv_def φ F)]
   exact hdiv.sub ((continuous_inner (𝕜 := ℝ)).comp_continuousOn ((hfd.clm_apply hgφ).prodMk hgφ))
+
 private lemma one_le_of_isEikonalOn_nonempty (heik : IsEikonalOn φ W) (hx : x ∈ W) : 1 ≤ d := by
   by_contra hd0; have hd : d = 0 := by omega
   subst hd; have h1 : ‖gradient φ x‖ = 1 := heik.2 x hx
@@ -156,37 +166,46 @@ $\mathbf{H}_\varphi(x)_i = \Delta_\Gamma(y \mapsto y_i)(x)$. -/
 noncomputable def extrinsicMeanCurvatureVec (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i ↦ surfaceLaplacian φ (fun y ↦ y i) x
+
 lemma extrinsicMeanCurvatureVec_def (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     extrinsicMeanCurvatureVec φ x = WithLp.toLp 2 fun i ↦ surfaceLaplacian φ (fun y ↦ y i) x := rfl
+
 @[simp, grind =] lemma extrinsicMeanCurvatureVec_apply (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     extrinsicMeanCurvatureVec φ x i = surfaceLaplacian φ (fun y ↦ y i) x := rfl
+
 @[simp] lemma tangentProjMatrix_neg (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : tangentProjMatrix (-φ) x = tangentProjMatrix φ x := by
   have hg : gradient (-φ) x = -gradient φ x := by simp [gradient, fderiv_neg]
   ext i j; simp [tangentProjMatrix_apply, hg]
+
 @[simp] lemma tangentialGrad_neg_left (φ u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : tangentialGrad (-φ) u x = tangentialGrad φ u x := by
   rw [tangentialGrad_def, tangentialGrad_def, tangentProjMatrix_neg]
+
 @[simp] lemma surfaceLaplacian_neg_left (φ u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : surfaceLaplacian (-φ) u x = surfaceLaplacian φ u x := by
   rw [surfaceLaplacian_def, surfaceLaplacian_def,
     show tangentialGrad (-φ) u = tangentialGrad φ u from funext (tangentialGrad_neg_left φ u)]
+
 /-- Sign-flip invariance of the extrinsic mean curvature vector:
 $\mathbf{H}_{-\varphi}(x) = \mathbf{H}_\varphi(x)$. -/
 @[simp] theorem extrinsicMeanCurvatureVec_neg (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     extrinsicMeanCurvatureVec (-φ) x = extrinsicMeanCurvatureVec φ x := by ext i; simp
+
 lemma hasGradientAt_coord (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) :
     HasGradientAt (fun y : EuclideanSpace ℝ (Fin d) ↦ y i) (stdBasisVec i) x := by
   rw [hasGradientAt_iff_hasFDerivAt,
     show InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin d)) (stdBasisVec i) =
       PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin d ↦ ℝ) i by ext v; simp [inner_stdBasisVec_left]]
   exact (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin d ↦ ℝ) i).hasFDerivAt
+
 @[simp] lemma gradient_coord (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) :
     gradient (fun y : EuclideanSpace ℝ (Fin d) ↦ y i) x = stdBasisVec i :=
   (hasGradientAt_coord i x).gradient
+
 lemma tangentialGrad_coord (φ : EuclideanSpace ℝ (Fin d) → ℝ) (i : Fin d)
     (x : EuclideanSpace ℝ (Fin d)) :
     tangentialGrad φ (fun y ↦ y i) x = matVecMul (tangentProjMatrix φ x) (stdBasisVec i) := by
@@ -1275,14 +1294,17 @@ private lemma openTube_sphereSignedDist_subset_compl_zero {d : ℕ} {r R : ℝ} 
   fun x hx ↦ norm_ne_zero_iff.mp (by
     have hlt := (abs_lt.mp (mem_openTube_iff.mp hx)).1
     rw [sphereSignedDist_apply] at hlt; linarith)
+
 private lemma contDiffOn_openTube_sphereSignedDist {d : ℕ} {r R : ℝ} (hrR : r < R)
     (n : WithTop ℕ∞) :
     ContDiffOn ℝ n (sphereSignedDist (d := d) R) (openTube (sphereSignedDist R) r) := fun _ hx ↦
   (((contDiffAt_norm ℝ (openTube_sphereSignedDist_subset_compl_zero hrR hx)).of_le le_top).sub
     contDiffAt_const).contDiffWithinAt
+
 private lemma isEikonalOn_openTube_sphereSignedDist {d : ℕ} {r R : ℝ} (hrR : r < R) :
     IsEikonalOn (sphereSignedDist (d := d) R) (openTube (sphereSignedDist R) r) :=
   (isEikonalOn_sphereSignedDist R).mono (openTube_sphereSignedDist_subset_compl_zero hrR)
+
 private lemma isCompact_closedTube_sphereSignedDist {d : ℕ} (r R : ℝ) :
     IsCompact (closedTube (sphereSignedDist (d := d) R) r) := by
   refine (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin d)) (|R| + max r 0)).of_isClosed_subset

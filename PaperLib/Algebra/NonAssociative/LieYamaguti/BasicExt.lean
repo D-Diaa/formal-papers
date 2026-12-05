@@ -518,10 +518,13 @@ namespace AbelianLieYamaguti
 
 instance instAddCommGroup {M : Type v} [AddCommGroup M] : AddCommGroup (AbelianLieYamaguti M) :=
   inferInstanceAs (AddCommGroup M)
+
 instance instModule {R : Type u} {M : Type v} [Semiring R] [AddCommGroup M] [Module R M] :
     Module R (AbelianLieYamaguti M) := inferInstanceAs (Module R M)
+
 instance instSubsingleton {M : Type v} [Subsingleton M] : Subsingleton (AbelianLieYamaguti M) :=
   inferInstanceAs (Subsingleton M)
+
 instance instNontrivial {M : Type v} [Nontrivial M] : Nontrivial (AbelianLieYamaguti M) :=
   inferInstanceAs (Nontrivial M)
 
@@ -532,6 +535,7 @@ instance instLieYamagutiAlgebra {R : Type u} {M : Type v} [CommRing R] [AddCommG
 
 theorem torsion_eq_zero {R : Type u} {M : Type v} [CommRing R] [AddCommGroup M] [Module R M] :
     LieYamagutiAlgebra.torsion (R := R) (E := AbelianLieYamaguti M) = 0 := neg_zero
+
 theorem curvature_eq_zero {R : Type u} {M : Type v} [CommRing R] [AddCommGroup M] [Module R M] :
     LieYamagutiAlgebra.curvature (R := R) (E := AbelianLieYamaguti M) = 0 := by
   ext; exact neg_zero
@@ -583,20 +587,27 @@ namespace CurvatureLieYamaguti
 
 instance instAddCommGroup {L : Type v} [AddCommGroup L] : AddCommGroup (CurvatureLieYamaguti L) :=
   inferInstanceAs (AddCommGroup L)
+
 instance instModule {R : Type u} {L : Type v} [Semiring R] [AddCommGroup L] [Module R L] :
     Module R (CurvatureLieYamaguti L) := inferInstanceAs (Module R L)
+
 instance instSubsingleton {L : Type v} [Subsingleton L] : Subsingleton (CurvatureLieYamaguti L) :=
   inferInstanceAs (Subsingleton L)
+
 instance instNontrivial {L : Type v} [Nontrivial L] : Nontrivial (CurvatureLieYamaguti L) :=
   inferInstanceAs (Nontrivial L)
 
 @[simp, grind =] theorem symm_of {L : Type v} (a : L) : of.symm (of a) = a := rfl
+
 @[simp, grind =] theorem symm_zero {L : Type v} [AddCommGroup L] :
     of.symm (0 : CurvatureLieYamaguti L) = 0 := rfl
+
 @[simp, grind =] theorem symm_add {L : Type v} [AddCommGroup L] (x y : CurvatureLieYamaguti L) :
     of.symm (x + y) = of.symm x + of.symm y := rfl
+
 @[simp, grind =] theorem symm_neg {L : Type v} [AddCommGroup L] (x : CurvatureLieYamaguti L) :
     of.symm (-x) = -of.symm x := rfl
+
 @[simp, grind =] theorem symm_smul {R : Type u} {L : Type v} [Semiring R] [AddCommGroup L]
     [Module R L] (c : R) (x : CurvatureLieYamaguti L) : of.symm (c • x) = c • of.symm x := rfl
 
@@ -662,22 +673,30 @@ namespace TorsionLieYamaguti
 
 instance instAddCommGroup {L : Type v} [AddCommGroup L] : AddCommGroup (TorsionLieYamaguti L) :=
   inferInstanceAs (AddCommGroup L)
+
 instance instModule {R : Type u} {L : Type v} [Semiring R] [AddCommGroup L] [Module R L] :
     Module R (TorsionLieYamaguti L) := inferInstanceAs (Module R L)
+
 instance instSubsingleton {L : Type v} [Subsingleton L] : Subsingleton (TorsionLieYamaguti L) :=
   inferInstanceAs (Subsingleton L)
+
 instance instNontrivial {L : Type v} [Nontrivial L] : Nontrivial (TorsionLieYamaguti L) :=
   inferInstanceAs (Nontrivial L)
 
 @[simp, grind =] theorem symm_of {L : Type v} (a : L) : of.symm (of a) = a := rfl
+
 @[simp, grind =] theorem symm_zero {L : Type v} [AddCommGroup L] :
     of.symm (0 : TorsionLieYamaguti L) = 0 := rfl
+
 @[simp, grind =] theorem symm_add {L : Type v} [AddCommGroup L] (x y : TorsionLieYamaguti L) :
     of.symm (x + y) = of.symm x + of.symm y := rfl
+
 @[simp, grind =] theorem symm_sub {L : Type v} [AddCommGroup L] (x y : TorsionLieYamaguti L) :
     of.symm (x - y) = of.symm x - of.symm y := rfl
+
 @[simp, grind =] theorem symm_neg {L : Type v} [AddCommGroup L] (x : TorsionLieYamaguti L) :
     of.symm (-x) = -of.symm x := rfl
+
 @[simp, grind =] theorem symm_smul {R : Type u} {L : Type v} [Semiring R] [AddCommGroup L]
     [Module R L] (c : R) (x : TorsionLieYamaguti L) : of.symm (c • x) = c • of.symm x := rfl
 
@@ -1004,23 +1023,32 @@ Lie bracket `⁅(a, m₁, m₂, m₃), (b, n₁, n₂, n₃)⁆ =
 namespace mixedWitnessLie
 /-- Canonical equivalence `(R × R × R × R) ≃ mixedWitnessLie R`. -/
 @[expose] def of {R : Type u} : (R × R × R × R) ≃ mixedWitnessLie R := Equiv.refl _
+
 /-- Constructs a quadruple `(a, m₁, m₂, m₃)` in `mixedWitnessLie R`. -/
 @[expose] def mk {R : Type u} (a m₁ m₂ m₃ : R) : mixedWitnessLie R := of (a, m₁, m₂, m₃)
+
 @[simp] theorem symm_of {R : Type u} (p : R × R × R × R) : of.symm (of p) = p := rfl
 
 section Algebra
 variable {R : Type u} [CommRing R]
 instance instAddCommGroup : AddCommGroup (mixedWitnessLie R) :=
   inferInstanceAs (AddCommGroup (R × R × R × R))
+
 instance instModule : Module R (mixedWitnessLie R) :=
   inferInstanceAs (Module R (R × R × R × R))
+
 instance instModuleFree : Module.Free R (mixedWitnessLie R) :=
   inferInstanceAs (Module.Free R (R × R × R × R))
+
 instance instModuleFinite : Module.Finite R (mixedWitnessLie R) :=
   inferInstanceAs (Module.Finite R (R × R × R × R))
+
 @[simp] theorem symm_zero : of.symm (0 : mixedWitnessLie R) = 0 := rfl
+
 @[simp] theorem symm_add (u v : mixedWitnessLie R) : of.symm (u + v) = of.symm u + of.symm v := rfl
+
 @[simp] theorem symm_neg (u : mixedWitnessLie R) : of.symm (-u) = -of.symm u := rfl
+
 @[simp] theorem symm_smul (t : R) (u : mixedWitnessLie R) : of.symm (t • u) = t • of.symm u := rfl
 
 /-- Explicit Lie bracket on `mixedWitnessLie R`. -/
@@ -1076,6 +1104,7 @@ def rightSubmodule : Submodule R (mixedWitnessLie R) :=
 
 @[simp, grind =] theorem mem_leftSubalgebra_iff {u : mixedWitnessLie R} :
     u ∈ leftSubalgebra R ↔ (of.symm u).2 = 0 := Iff.rfl
+
 @[simp, grind =] theorem mem_rightSubmodule_iff {u : mixedWitnessLie R} :
     u ∈ rightSubmodule R ↔ (of.symm u).1 = 0 := Iff.rfl
 

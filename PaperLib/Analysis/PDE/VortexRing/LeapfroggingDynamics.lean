@@ -66,8 +66,10 @@ def meridionalRadiusSq (v : ℝ × ℝ) : ℝ := v.1 ^ 2 + v.2 ^ 2
 
 theorem meridionalRadiusSq_def :
     meridionalRadiusSq = fun v : ℝ × ℝ ↦ v.1 ^ 2 + v.2 ^ 2 := by rfl
+
 theorem meridionalRadiusSq_apply (v : ℝ × ℝ) :
     meridionalRadiusSq v = v.1 ^ 2 + v.2 ^ 2 := by rfl
+
 theorem meridionalRadiusSq_nonneg (v : ℝ × ℝ) : 0 ≤ meridionalRadiusSq v := by
   rw [meridionalRadiusSq_apply]; positivity
 
@@ -90,30 +92,38 @@ theorem meridionalRadiusSq_ne_zero_of_ne_zero {v : ℝ × ℝ} (hv : v ≠ 0) :
 
 @[simp] theorem meridionalRadiusSq_zero : meridionalRadiusSq (0 : ℝ × ℝ) = 0 := by
   rw [meridionalRadiusSq_apply]; simp
+
 @[simp] theorem meridionalRadiusSq_neg (v : ℝ × ℝ) :
     meridionalRadiusSq (-v) = meridionalRadiusSq v := by
   rw [meridionalRadiusSq_apply, meridionalRadiusSq_apply]; simp
+
 theorem meridionalRadiusSq_sub_comm (u v : ℝ × ℝ) :
     meridionalRadiusSq (u - v) = meridionalRadiusSq (v - u) := by
   rw [← neg_sub v u, meridionalRadiusSq_neg]
+
 @[simp] theorem meridionalRadiusSq_smul (c : ℝ) (v : ℝ × ℝ) :
     meridionalRadiusSq (c • v) = c ^ 2 * meridionalRadiusSq v := by
   rw [meridionalRadiusSq_apply, meridionalRadiusSq_apply]
   simp [Prod.smul_fst, Prod.smul_snd]; ring
+
 @[simp] theorem meridionalRadiusSq_perpVec (v : ℝ × ℝ) :
     meridionalRadiusSq (perpVec v) = meridionalRadiusSq v := by
   rw [meridionalRadiusSq_apply, meridionalRadiusSq_apply, perpVec_fst, perpVec_snd]; ring
 
 theorem meridionalRadius_sq_eq (v : ℝ × ℝ) : meridionalRadius v ^ 2 = meridionalRadiusSq v := by
   rw [meridionalRadius_sq, meridionalRadiusSq_apply]
+
 theorem meridionalRadius_eq_zero_iff (v : ℝ × ℝ) : meridionalRadius v = 0 ↔ v = 0 := by
   rw [← sq_eq_zero_iff, meridionalRadius_sq_eq, meridionalRadiusSq_eq_zero_iff]
+
 theorem meridionalRadius_pos_of_ne_zero {v : ℝ × ℝ} (hv : v ≠ 0) : 0 < meridionalRadius v :=
   lt_of_le_of_ne (meridionalRadius_nonneg v)
     (Ne.symm (mt (meridionalRadius_eq_zero_iff v).mp hv))
+
 theorem meridionalRadius_neg (v : ℝ × ℝ) :
     meridionalRadius (-v) = meridionalRadius v := by
   rw [meridionalRadius_def, meridionalRadius_def]; simp
+
 theorem meridionalRadius_sub_comm (u v : ℝ × ℝ) :
     meridionalRadius (u - v) = meridionalRadius (v - u) := by
   rw [← neg_sub v u, meridionalRadius_neg]
@@ -214,6 +224,7 @@ def IsCollisionlessConfig {k : ℕ} (q : Fin k → ℝ × ℝ) : Prop :=
 
 theorem IsCollisionlessConfig_def {k : ℕ} :
     @IsCollisionlessConfig k = fun q ↦ ∀ i j : Fin k, i ≠ j → q i ≠ q j := by rfl
+
 @[simp] theorem isCollisionlessConfig_iff {k : ℕ} (q : Fin k → ℝ × ℝ) :
     IsCollisionlessConfig q ↔ ∀ i j : Fin k, i ≠ j → q i ≠ q j := Iff.rfl
 
@@ -226,6 +237,7 @@ def IsUniformlySeparatedOn {k : ℕ} (I : Set ℝ) (q : Fin k → ℝ → ℝ ×
 theorem IsUniformlySeparatedOn_def {k : ℕ} :
     @IsUniformlySeparatedOn k = fun I q ↦
       ∃ δ > 0, ∀ τ ∈ I, ∀ i j : Fin k, i ≠ j → δ ≤ meridionalRadius (q i τ - q j τ) := by rfl
+
 theorem isUniformlySeparatedOn_iff {k : ℕ} (I : Set ℝ) (q : Fin k → ℝ → ℝ × ℝ) :
     IsUniformlySeparatedOn I q ↔
       ∃ δ > 0, ∀ τ ∈ I, ∀ i j : Fin k, i ≠ j → δ ≤ meridionalRadius (q i τ - q j τ) := Iff.rfl
@@ -276,6 +288,7 @@ theorem IsLeapfroggingSolutionOn_def {k : ℕ} :
     @IsLeapfroggingSolutionOn k = fun r₀ I q ↦
       (∀ j, ∀ τ ∈ I, HasDerivAt (q j) (leapfroggingRHS r₀ (fun i ↦ q i τ) j) τ) ∧
         IsUniformlySeparatedOn I q := by rfl
+
 theorem isLeapfroggingSolutionOn_iff {k : ℕ} (r₀ : ℝ) (I : Set ℝ) (q : Fin k → ℝ → ℝ × ℝ) :
     IsLeapfroggingSolutionOn r₀ I q ↔
       (∀ j, ∀ τ ∈ I, HasDerivAt (q j) (leapfroggingRHS r₀ (fun i ↦ q i τ) j) τ) ∧
@@ -516,13 +529,16 @@ def twoRingSymmetricRHS (r₀ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
 theorem twoRingSymmetricRHS_def :
     twoRingSymmetricRHS = fun r₀ p ↦
       (-2 / (p.1 ^ 2 + p.2 ^ 2)) • perpVec p + (0, 2 * p.1 / r₀ ^ 2) := by rfl
+
 theorem twoRingSymmetricRHS_apply (r₀ : ℝ) (p : ℝ × ℝ) :
     twoRingSymmetricRHS r₀ p =
       (-2 / (p.1 ^ 2 + p.2 ^ 2)) • perpVec p + (0, 2 * p.1 / r₀ ^ 2) := by rfl
+
 @[simp] theorem twoRingSymmetricRHS_fst (r₀ : ℝ) (p : ℝ × ℝ) :
     (twoRingSymmetricRHS r₀ p).1 = 2 * p.2 / (p.1 ^ 2 + p.2 ^ 2) := by
   rw [twoRingSymmetricRHS_apply]
   simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul, perpVec_fst, add_zero]; ring
+
 @[simp] theorem twoRingSymmetricRHS_snd (r₀ : ℝ) (p : ℝ × ℝ) :
     (twoRingSymmetricRHS r₀ p).2 =
       -2 * p.1 / (p.1 ^ 2 + p.2 ^ 2) + 2 * p.1 / r₀ ^ 2 := by
@@ -539,6 +555,7 @@ def twoRingSymmetricHamiltonian (r₀ : ℝ) (p : ℝ × ℝ) : ℝ :=
 theorem twoRingSymmetricHamiltonian_def :
     twoRingSymmetricHamiltonian = fun r₀ p ↦
       4 * Real.log (2 * meridionalRadius p) - 2 * p.1 ^ 2 / r₀ ^ 2 := by rfl
+
 theorem twoRingSymmetricHamiltonian_apply (r₀ : ℝ) (p : ℝ × ℝ) :
     twoRingSymmetricHamiltonian r₀ p =
       4 * Real.log (2 * meridionalRadius p) - 2 * p.1 ^ 2 / r₀ ^ 2 := by rfl

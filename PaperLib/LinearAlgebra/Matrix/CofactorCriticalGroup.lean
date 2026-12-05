@@ -40,11 +40,13 @@ variable {R n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
 private def equivSumUnitOption (α : Type*) : α ⊕ Unit ≃ Option α :=
   ⟨Sum.elim some fun _ ↦ none, fun o ↦ o.elim (Sum.inr ()) Sum.inl,
    fun x ↦ by cases x <;> rfl, fun o ↦ by cases o <;> rfl⟩
+
 private def equivSubNeSumUnit {ι : Type*} [DecidableEq ι] (v₀ : ι) :
     {x : ι // x ≠ v₀} ⊕ Unit ≃ ι :=
   ⟨Sum.elim Subtype.val fun _ ↦ v₀, fun x ↦ if hx : x = v₀ then Sum.inr () else Sum.inl ⟨x, hx⟩,
    fun s ↦ by cases s with | inl x => simp [x.2] | inr _ => simp,
    fun x ↦ by by_cases hx : x = v₀ <;> simp [hx]⟩
+
 private lemma det_fromBlocks_border_single (N : Matrix n n R) (u : n → R) (j : n) :
     (fromBlocks N (replicateCol Unit u) (replicateRow Unit (Pi.single j 1)) 0).det =
       -((N.adjugate *ᵥ u) j) := by
@@ -68,6 +70,7 @@ private lemma det_fromBlocks_border_single (N : Matrix n n R) (u : n → R) (j :
     Equiv.Perm.sign_swap Sum.inl_ne_inr] at hp
   simp only [Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one, neg_one_mul] at hp
   exact neg_eq_iff_eq_neg.mp hp.symm
+
 private lemma det_updateRow_finset_sum {m ι : Type*} [Fintype m] [DecidableEq m]
     (A : Matrix m m R) (i : m) (s : Finset ι) (f : ι → m → R) :
     (A.updateRow i (∑ k ∈ s, f k)).det = ∑ k ∈ s, (A.updateRow i (f k)).det := by
@@ -99,10 +102,12 @@ theorem det_fromBlocks_border (N : Matrix n n R) (u v : n → R) (t : R) :
     show M0.updateRow (Sum.inr ()) (Sum.elim (0 : n → R) (fun _ ↦ t)) =
       fromBlocks N (replicateCol Unit u) 0 (of fun _ _ ↦ t) by ext (i | ⟨⟩) (k | ⟨⟩) <;> simp [M0],
     det_fromBlocks_zero₂₁, det_unique (of fun _ _ : Unit ↦ t), of_apply, sub_eq_add_neg]
+
 /-- Symmetric bordered determinant formula for `Matrix.blockBorder` over any `CommRing`. -/
 theorem det_blockBorder_eq_det_mul_sub (N : Matrix n n R) (u : n → R) (t : R) :
     (blockBorder N u t).det = N.det * t - u ⬝ᵥ (N.adjugate *ᵥ u) :=
   blockBorder_def N u t ▸ det_fromBlocks_border N u u t
+
 /-- Negated-border determinant formula over any commutative ring. -/
 theorem det_fromBlocks_border_neg (N : Matrix n n R) (T : n → R) (t : R) :
     (fromBlocks N (-replicateCol Unit T) (-replicateRow Unit T) (of fun _ _ ↦ t)).det =
@@ -110,6 +115,7 @@ theorem det_fromBlocks_border_neg (N : Matrix n n R) (T : n → R) (t : R) :
   rw [show fromBlocks N (-replicateCol Unit T) (-replicateRow Unit T) (of fun _ _ ↦ t) =
       fromBlocks N (replicateCol Unit (-T)) (replicateRow Unit (-T)) (of fun _ _ ↦ t) by
       ext (i | ⟨⟩) (k | ⟨⟩) <;> simp, det_fromBlocks_border]; simp [mulVec_neg]
+
 private lemma det_eq_border_of_equiv {ι : Type*} [Fintype ι] [DecidableEq ι]
     (e : n ⊕ Unit ≃ ι) (M : Matrix ι ι R) :
     M.det = (M.submatrix (e ∘ Sum.inl) (e ∘ Sum.inl)).det * M (e (Sum.inr ())) (e (Sum.inr ())) -
@@ -122,11 +128,13 @@ private lemma det_eq_border_of_equiv {ι : Type*} [Fintype ι] [DecidableEq ι]
       (replicateRow Unit (fun j ↦ M (e (Sum.inr ())) (e (Sum.inl j))))
       (of fun _ _ ↦ M (e (Sum.inr ())) (e (Sum.inr ()))) by ext (i | ⟨⟩) (j | ⟨⟩) <;> rfl,
     det_fromBlocks_border]
+
 /-- Bordered determinant expansion on `Option n`, splitting off `none`. -/
 theorem det_option_eq_submatrix_some (M : Matrix (Option n) (Option n) R) :
     M.det = (M.submatrix some some).det * M none none - (fun j ↦ M none (some j)) ⬝ᵥ
       ((M.submatrix some some).adjugate *ᵥ fun i ↦ M (some i) none) :=
   det_eq_border_of_equiv (equivSumUnitOption n) M
+
 /-- Bordered determinant expansion splitting off an arbitrary single index `v₀ : ι`. -/
 theorem det_eq_submatrix_ne_mul_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι R) (v₀ : ι) :
@@ -135,6 +143,7 @@ theorem det_eq_submatrix_ne_mul_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
         ((M.submatrix (Subtype.val : {x // x ≠ v₀} → ι) Subtype.val).adjugate *ᵥ
           (fun i : {x // x ≠ v₀} ↦ M i.1 v₀)) :=
   det_eq_border_of_equiv (equivSubNeSumUnit v₀) M
+
 /-- Diagonal cofactor identity `M.adjugate v₀ v₀ = det M_{≠ v₀}` over any commutative ring. -/
 theorem adjugate_apply_self_eq_det_submatrix_ne {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι R) (v₀ : ι) :
@@ -191,15 +200,18 @@ theorem posSemidef_map_ratCast_iff {n K : Type*} [Finite n] [Field K] [LinearOrd
       posSemidef_diagonal_iff]; simp only [Rat.cast_nonneg]
   · refine iff_of_false (fun h ↦ hA ?_) (fun h ↦ hA ?_) <;>
       (ext i j; simpa using h.isHermitian.apply i j)
+
 /-- Positive semidefiniteness of an integer matrix transfers to any star-ordered field `K`. -/
 theorem posSemidef_map_intCast_field_iff {n K : Type*} [Finite n] [Field K] [LinearOrder K]
     [StarRing K] [StarOrderedRing K] {A : Matrix n n ℤ} :
     A.PosSemidef ↔ (A.map (Int.cast : ℤ → K)).PosSemidef := by
   rw [posSemidef_map_intCast_rat_iff, posSemidef_map_ratCast_iff (K := K)]
   simp [Matrix.map_map, Function.comp_def]
+
 /-- Positive semidefiniteness of an integer matrix over `ℤ` agrees with its cast to `ℝ`. -/
 theorem posSemidef_map_intCast_real_iff {n : Type*} [Finite n] {A : Matrix n n ℤ} :
     A.PosSemidef ↔ (A.map (Int.cast : ℤ → ℝ)).PosSemidef := posSemidef_map_intCast_field_iff
+
 /-- Positive definiteness of an integer matrix transfers to any star-ordered field `K`. -/
 theorem posDef_map_intCast_field_iff {n K : Type*} [Finite n] [Field K] [LinearOrder K]
     [StarRing K] [StarOrderedRing K] {A : Matrix n n ℤ} :
@@ -214,11 +226,13 @@ theorem PosSemidef.det_nonneg_of_int {n : Type*} [Fintype n] [DecidableEq n]
     (posSemidef_map_intCast_real_iff.mp hA).det_nonneg
   rw [show (A.map (Int.cast : ℤ → ℝ)).det = (A.det : ℝ) by
     simpa using (RingHom.map_det (Int.castRingHom ℝ) A).symm] at hR; exact_mod_cast hR
+
 /-- Every diagonal cofactor `A.adjugate i i` of a PSD integer matrix is nonnegative. -/
 theorem PosSemidef.adjugate_diag_nonneg {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℤ} (hA : A.PosSemidef) (i : n) : 0 ≤ A.adjugate i i :=
   (adjugate_apply_self_eq_det_submatrix_ne A i).symm ▸
     (hA.submatrix (Subtype.val : {x // x ≠ i} → n)).det_nonneg_of_int
+
 private lemma sylvester_rat_setup {n : Type*} [Fintype n] [DecidableEq n]
     {M : Matrix (n ⊕ Unit) (n ⊕ Unit) ℤ} (hM : M.IsSymm) (h₁₁ : M.toBlocks₁₁.PosDef) :
     let MQ : Matrix (n ⊕ Unit) (n ⊕ Unit) ℚ := M.map (Int.cast : ℤ → ℚ)
@@ -245,6 +259,7 @@ theorem posDef_iff_det_pos_of_toBlocks₁₁_posDef {n : Type*} [Fintype n] [Dec
   rw [← TauCeti.Matrix.posDef_map_intCast_iff, hblk, posDef_blockBorder_iff, and_iff_right h₁₁Q,
     show (0 < M.det) ↔ (0 : ℚ) < ((M.det : ℤ) : ℚ) by exact_mod_cast Iff.rfl,
     hcast, mul_pos_iff_of_pos_left hdet11]
+
 /-- Sylvester one-step positive-semidefinite extension on `n ⊕ Unit` over `ℤ`. -/
 theorem posSemidef_iff_det_nonneg_of_toBlocks₁₁_posDef {n : Type*} [Fintype n] [DecidableEq n]
     {M : Matrix (n ⊕ Unit) (n ⊕ Unit) ℤ} (hM : M.IsSymm) (h₁₁ : M.toBlocks₁₁.PosDef) :
@@ -253,9 +268,11 @@ theorem posSemidef_iff_det_nonneg_of_toBlocks₁₁_posDef {n : Type*} [Fintype 
   rw [posSemidef_map_intCast_rat_iff, hblk, posSemidef_blockBorder_iff_of_posDef h₁₁Q,
     show (0 ≤ M.det) ↔ (0 : ℚ) ≤ ((M.det : ℤ) : ℚ) by exact_mod_cast Iff.rfl,
     hcast, mul_nonneg_iff_of_pos_left hdet11]
+
 private lemma posDef_iff_submatrix_equiv {ι κ : Type*} (e : κ ≃ ι) (M : Matrix ι ι ℤ) :
     M.PosDef ↔ (M.submatrix e e).PosDef :=
   ⟨(·.submatrix e.injective), fun h ↦ by simpa using h.submatrix e.symm.injective⟩
+
 private lemma posDef_iff_det_pos_of_equiv {n ι : Type*} [Fintype ι] [DecidableEq ι]
     (e : n ⊕ Unit ≃ ι) {M : Matrix ι ι ℤ} (hM : M.IsSymm)
     (hsub : (M.submatrix (e ∘ Sum.inl) (e ∘ Sum.inl)).PosDef) : M.PosDef ↔ 0 < M.det := by
@@ -263,6 +280,7 @@ private lemma posDef_iff_det_pos_of_equiv {n ι : Type*} [Fintype ι] [Decidable
   have : Fintype n := Fintype.ofInjective (e ∘ Sum.inl) (e.injective.comp Sum.inl_injective)
   rw [posDef_iff_submatrix_equiv e M,
     posDef_iff_det_pos_of_toBlocks₁₁_posDef (hM.submatrix e) hsub, det_submatrix_equiv_self]
+
 private lemma posSemidef_iff_det_nonneg_of_equiv {n ι : Type*} [Fintype ι] [DecidableEq ι]
     (e : n ⊕ Unit ≃ ι) {M : Matrix ι ι ℤ} (hM : M.IsSymm)
     (hsub : (M.submatrix (e ∘ Sum.inl) (e ∘ Sum.inl)).PosDef) : M.PosSemidef ↔ 0 ≤ M.det := by
@@ -271,24 +289,29 @@ private lemma posSemidef_iff_det_nonneg_of_equiv {n ι : Type*} [Fintype ι] [De
   rw [show M.PosSemidef ↔ (M.submatrix e e).PosSemidef from
       ⟨fun h ↦ h.submatrix e, fun h ↦ by simpa [submatrix_submatrix] using h.submatrix e.symm⟩,
     posSemidef_iff_det_nonneg_of_toBlocks₁₁_posDef (hM.submatrix e) hsub, det_submatrix_equiv_self]
+
 /-- Sylvester one-step PD extension on `Option n` over `ℤ`. -/
 theorem posDef_option_iff_det_pos {n : Type*} [Fintype n] [DecidableEq n]
     {M : Matrix (Option n) (Option n) ℤ} (hM : M.IsSymm) (hsub : (M.submatrix some some).PosDef) :
     M.PosDef ↔ 0 < M.det := posDef_iff_det_pos_of_equiv (equivSumUnitOption n) hM hsub
+
 /-- Sylvester one-step PSD extension on `Option n` over `ℤ`. -/
 theorem posSemidef_option_iff_det_nonneg {n : Type*} [Fintype n] [DecidableEq n]
     {M : Matrix (Option n) (Option n) ℤ} (hM : M.IsSymm) (hsub : (M.submatrix some some).PosDef) :
     M.PosSemidef ↔ 0 ≤ M.det := posSemidef_iff_det_nonneg_of_equiv (equivSumUnitOption n) hM hsub
+
 /-- Sylvester one-step PD extension deleting an arbitrary index `v₀ : ι`. -/
 theorem posDef_iff_det_pos_of_submatrix_ne_posDef {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : Matrix ι ι ℤ} (hM : M.IsSymm) (v₀ : ι)
     (hsub : (M.submatrix (Subtype.val : {x // x ≠ v₀} → ι) Subtype.val).PosDef) :
     M.PosDef ↔ 0 < M.det := posDef_iff_det_pos_of_equiv (equivSubNeSumUnit v₀) hM hsub
+
 /-- One-way Sylvester PD extension deleting an arbitrary index `v₀ : ι`. -/
 theorem posDef_of_submatrix_posDef_of_det_pos {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : Matrix ι ι ℤ} (hM : M.IsSymm) (v₀ : ι)
     (hsub : (M.submatrix (Subtype.val : {x // x ≠ v₀} → ι) Subtype.val).PosDef)
     (hdet : 0 < M.det) : M.PosDef := (posDef_iff_det_pos_of_submatrix_ne_posDef hM v₀ hsub).mpr hdet
+
 /-- Sylvester one-step PSD extension deleting an arbitrary index `v₀ : ι`. -/
 theorem posSemidef_iff_det_nonneg_of_submatrix_ne_posDef {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : Matrix ι ι ℤ} (hM : M.IsSymm) (v₀ : ι)
@@ -300,16 +323,20 @@ section CriticalGroupDefs
 variable {n : Type*} [Fintype n]
 /-- The integer cokernel `(n → ℤ) ⧸ range M.mulVecLin` of a square integer matrix `M`. -/
 abbrev intCokernel (M : Matrix n n ℤ) : Type _ := (n → ℤ) ⧸ LinearMap.range M.mulVecLin
+
 /-- The critical group (torsion cokernel) of a square integer matrix `M` over `ℤ`. -/
 @[expose] def intCriticalGroup (M : Matrix n n ℤ) := Submodule.torsion ℤ (intCokernel M)
+
 /-- Definitional equation for `Matrix.intCriticalGroup`. -/
 theorem intCriticalGroup_def (M : Matrix n n ℤ) :
     intCriticalGroup M = Submodule.torsion ℤ (intCokernel M) := rfl
+
 /-- Membership characterization for `Matrix.intCriticalGroup`. -/
 @[simp] theorem mem_intCriticalGroup_iff (M : Matrix n n ℤ) (x : intCokernel M) :
     x ∈ intCriticalGroup M ↔ ∃ c : ℤ, c ≠ 0 ∧ c • x = 0 :=
   ⟨fun ⟨⟨c, hc⟩, hcx⟩ ↦ ⟨c, mem_nonZeroDivisors_iff_ne_zero.mp hc, hcx⟩,
    fun ⟨c, hc, hcx⟩ ↦ ⟨⟨c, mem_nonZeroDivisors_iff_ne_zero.mpr hc⟩, hcx⟩⟩
+
 /-- An element of `intCokernel M` lies in `intCriticalGroup M` iff it has finite order. -/
 theorem mem_intCriticalGroup_iff_isOfFinAddOrder (M : Matrix n n ℤ) (x : intCokernel M) :
     x ∈ intCriticalGroup M ↔ IsOfFinAddOrder x := by
@@ -318,6 +345,7 @@ theorem mem_intCriticalGroup_iff_isOfFinAddOrder (M : Matrix n n ℤ) (x : intCo
     fun ⟨k, hk, hkx⟩ ↦ ⟨k, Int.natCast_ne_zero.mpr hk.ne', by simpa [natCast_zsmul] using hkx⟩⟩
   rcases Int.natAbs_eq c with h | h <;>
     simpa [← h, ← natCast_zsmul, neg_smul, neg_eq_zero] using hcx
+
 private def torsionEquivOfAddEquiv {G H : Type*} [AddCommGroup G] [AddCommGroup H]
     (e : G ≃+ H) : Submodule.torsion ℤ G ≃+ Submodule.torsion ℤ H :=
   ⟨⟨fun x ↦ ⟨e x.1, let ⟨⟨c, hc⟩, hcx⟩ := x.2; ⟨⟨c, hc⟩, by
@@ -326,6 +354,7 @@ private def torsionEquivOfAddEquiv {G H : Type*} [AddCommGroup G] [AddCommGroup 
       change c • e.symm y.1 = 0; rw [← map_zsmul, show c • y.1 = 0 from hcy, map_zero]⟩⟩,
     fun x ↦ Subtype.ext (e.symm_apply_apply x.1), fun y ↦ Subtype.ext (e.apply_symm_apply y.1)⟩,
    fun x y ↦ Subtype.ext (e.map_add x.1 y.1)⟩
+
 private def torsionProdFreeEquiv {G F : Type*} [AddCommGroup G] [AddCommGroup F]
     (hF : ∀ c : ℤ, c ≠ 0 → ∀ x : F, c • x = 0 → x = 0) :
     Submodule.torsion ℤ (G × F) ≃+ Submodule.torsion ℤ G :=
@@ -354,11 +383,13 @@ noncomputable def intCokernelEquivOfUnitMul [DecidableEq n] {U M V : Matrix n n 
         rw [mulVec_mulVec, mulVec_mulVec, ← Matrix.mul_assoc U⁻¹ (U * M) V,
           ← Matrix.mul_assoc U⁻¹ U M, nonsing_inv_mul _ hU, Matrix.one_mul,
           Matrix.mul_assoc M V V⁻¹, mul_nonsing_inv _ hV, Matrix.mul_one]⟩⟩)
+
 /-- Two-sided unimodular invariance of `intCriticalGroup`. -/
 noncomputable def intCriticalGroupEquivOfUnitMul [DecidableEq n] {U M V : Matrix n n ℤ}
     (hU : IsUnit U.det) (hV : IsUnit V.det) :
     intCriticalGroup (U * M * V) ≃+ intCriticalGroup M :=
   torsionEquivOfAddEquiv (intCokernelEquivOfUnitMul hU hV)
+
 /-- Index-relabeling invariance of `intCokernel`. -/
 def intCokernelEquivSubmatrix {κ : Type*} [Fintype κ] (e : κ ≃ n) (M : Matrix n n ℤ) :
     intCokernel (M.submatrix e e) ≃+ intCokernel M := by
@@ -371,6 +402,7 @@ def intCokernelEquivSubmatrix {κ : Type*} [Fintype κ] (e : κ ≃ n) (M : Matr
         rw [← h, ← hv]; simp [ψ, mulVec, dotProduct, ← e.sum_comp]⟩,
       fun ⟨u, hu⟩ ↦ ⟨(M.submatrix e e) *ᵥ (ψ.symm u), ⟨ψ.symm u, rfl⟩,
         funext fun j ↦ by rw [← hu]; simp [ψ, mulVec, dotProduct, ← e.sum_comp]⟩⟩)
+
 /-- Index-relabeling invariance of `intCriticalGroup`. -/
 def intCriticalGroupEquivSubmatrix {κ : Type*} [Fintype κ] (e : κ ≃ n) (M : Matrix n n ℤ) :
     intCriticalGroup (M.submatrix e e) ≃+ intCriticalGroup M :=
@@ -380,6 +412,7 @@ private abbrev IsSquareSNF {ι : Type*} [Fintype ι] (M : Matrix ι ι ℤ) {r :
     (U V : GL (Fin (Fintype.card ι)) ℤ) (d : Fin r → ℤ) : Prop :=
   (U : Matrix _ _ ℤ) * M.submatrix (Fintype.equivFin ι).symm (Fintype.equivFin ι).symm *
     (V : Matrix _ _ ℤ) = rectDiagonal (Fintype.card ι) (Fintype.card ι) d
+
 private noncomputable def intCokernelRectDiagonalEquiv {k r : ℕ} (hr : r ≤ k) (d : Fin r → ℤ)
     (hd_pos : ∀ i, 0 < d i) :
     intCokernel (rectDiagonal k k d) ≃+ (Fin (k - r) → ℤ) × (∀ i : Fin r, ZMod (d i).natAbs) := by
@@ -412,14 +445,17 @@ private noncomputable def intCokernelRectDiagonalEquiv {k r : ℕ} (hr : r ≤ k
       exact ⟨v (Fin.castLE hr i), hi.symm⟩
   exact (QuotientAddGroup.quotientAddEquivOfEq hker.symm).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective φ hsurj)
+
 private lemma rectDiagonal_eq_diagonal_pad {k r : ℕ} (d : Fin r → ℤ) :
     rectDiagonal k k d = diagonal (fun i : Fin k ↦ if h : i.1 < r then d ⟨i.1, h⟩ else 0) := by
   ext i j; by_cases hij : i = j
   · subst hij; by_cases h : i.1 < r <;>
       simp [rectDiagonal_apply_same, rectDiagonal_apply_of_ge, Nat.le_of_not_lt, h]
   · simp [rectDiagonal_apply_ne k k d (Fin.val_ne_of_ne hij), diagonal_apply_ne _ hij]
+
 private lemma isUnit_det_gl {k : ℕ} (U : GL (Fin k) ℤ) :
     IsUnit (U : Matrix (Fin k) (Fin k) ℤ).det := (isUnit_iff_isUnit_det _).mp U.isUnit
+
 private def torsionPiZModEquiv {r : ℕ} (d : Fin r → ℤ) (hd_pos : ∀ i, 0 < d i) :
     Submodule.torsion ℤ (∀ i : Fin r, ZMod (d i).natAbs) ≃+ (∀ i : Fin r, ZMod (d i).natAbs) :=
   ⟨⟨Subtype.val, fun y ↦ ⟨y, ⟨∏ i, d i, mem_nonZeroDivisors_iff_ne_zero.mpr <|
@@ -428,6 +464,7 @@ private def torsionPiZModEquiv {r : ℕ} (d : Fin r → ℤ) (hd_pos : ∀ i, 0 
       (by rw [Int.natAbs_of_nonneg (hd_pos i).le]
           exact Finset.dvd_prod_of_mem d (Finset.mem_univ i)), zero_mul]⟩,
     fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 private noncomputable def snfCokernelEquiv {ι : Type*} [Fintype ι] {M : Matrix ι ι ℤ}
     {r : ℕ} (hr : r ≤ Fintype.card ι) {U V : GL (Fin (Fintype.card ι)) ℤ}
     {d : Fin r → ℤ} (hd_pos : ∀ i, 0 < d i) (hsnf : IsSquareSNF M U V d) :
@@ -435,6 +472,7 @@ private noncomputable def snfCokernelEquiv {ι : Type*} [Fintype ι] {M : Matrix
   (intCokernelEquivSubmatrix (Fintype.equivFin ι).symm M).symm.trans <|
     (intCokernelEquivOfUnitMul (isUnit_det_gl U) (isUnit_det_gl V)).symm.trans <|
       (hsnf ▸ intCokernelRectDiagonalEquiv hr d hd_pos)
+
 private noncomputable def snfCriticalGroupEquiv {ι : Type*} [Fintype ι] {M : Matrix ι ι ℤ}
     {r : ℕ} (hr : r ≤ Fintype.card ι) {U V : GL (Fin (Fintype.card ι)) ℤ}
     {d : Fin r → ℤ} (hd_pos : ∀ i, 0 < d i) (hsnf : IsSquareSNF M U V d) :
@@ -442,10 +480,12 @@ private noncomputable def snfCriticalGroupEquiv {ι : Type*} [Fintype ι] {M : M
   (torsionEquivOfAddEquiv ((snfCokernelEquiv hr hd_pos hsnf).trans AddEquiv.prodComm)).trans <|
     (torsionProdFreeEquiv fun _ hc _ hcx ↦ funext fun j ↦
       (mul_eq_zero.mp (congrFun hcx j)).resolve_left hc).trans (torsionPiZModEquiv d hd_pos)
+
 private lemma natCard_pi_zmod {r : ℕ} {d : Fin r → ℤ} (hd_pos : ∀ i, 0 < d i) :
     Nat.card (∀ i : Fin r, ZMod (d i).natAbs) = ∏ i : Fin r, (d i).natAbs := by
   have : ∀ i : Fin r, NeZero (d i).natAbs := fun i ↦ ⟨Int.natAbs_ne_zero.mpr (hd_pos i).ne'⟩
   rw [Nat.card_pi]; simp_rw [Nat.card_zmod]
+
 private lemma exists_smith_square_data {ι : Type*} [Fintype ι] (M : Matrix ι ι ℤ) :
     ∃ (r : ℕ) (_ : r ≤ Fintype.card ι) (U V : GL (Fin (Fintype.card ι)) ℤ) (d : Fin r → ℤ),
       (∀ i, 0 < d i) ∧ (∀ i j, i ≤ j → d i ∣ d j) ∧ IsSquareSNF M U V d := by
@@ -465,6 +505,7 @@ theorem exists_smith_intCokernel_and_criticalGroup {ι : Type*} [Fintype ι] (M 
   let eTor := snfCriticalGroupEquiv hr hd_pos hsnf
   exact ⟨r, hr, d, hd_pos, hd_dvd, ⟨snfCokernelEquiv hr hd_pos hsnf⟩, ⟨eTor⟩,
     by rw [Nat.card_congr eTor.toEquiv, natCard_pi_zmod hd_pos]⟩
+
 /-- The critical group of any square integer matrix is finite. -/
 theorem finite_intCriticalGroup {ι : Type*} [Fintype ι] (M : Matrix ι ι ℤ) :
     Finite (intCriticalGroup M) := by
@@ -487,16 +528,19 @@ theorem intCriticalGroup_eq_top_of_det_ne_zero {M : Matrix ι ι ℤ} (hM : M.de
   rw [Submodule.Quotient.mk_eq_zero, LinearMap.mem_range]
   exact ⟨M.adjugate *ᵥ v,
     by rw [mulVecLin_apply, mulVec_mulVec, mul_adjugate, smul_mulVec, one_mulVec]⟩
+
 /-- For a nonsingular integer matrix `M`, `intCriticalGroup M ≃+ intCokernel M`. -/
 def intCriticalGroupEquivIntCokernel {M : Matrix ι ι ℤ} (hM : M.det ≠ 0) :
     intCriticalGroup M ≃+ intCokernel M :=
   ⟨⟨Subtype.val, fun x ↦ ⟨x, (intCriticalGroup_eq_top_of_det_ne_zero hM).symm ▸ Submodule.mem_top⟩,
     fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 /-- Every nonsingular square integer matrix has finite cokernel. -/
 theorem finite_intCokernel_of_det_ne_zero {M : Matrix ι ι ℤ} (hM : M.det ≠ 0) :
     Finite (intCokernel M) :=
   have := finite_intCriticalGroup M
   Finite.of_equiv _ (intCriticalGroupEquivIntCokernel hM).toEquiv
+
 /-- For nonsingular `M : Matrix ι ι ℤ`, `Nat.card (intCokernel M) = M.det.natAbs`. -/
 theorem natCard_intCokernel_of_det_ne_zero {M : Matrix ι ι ℤ} (hM : M.det ≠ 0) :
     Nat.card (intCokernel M) = M.det.natAbs := by
@@ -505,16 +549,19 @@ theorem natCard_intCokernel_of_det_ne_zero {M : Matrix ι ι ℤ} (hM : M.det �
   rw [← AddSubgroup.index_eq_card, LinearMap.index_range_eq_natAbs_det_toMatrix
       (Pi.basisFun ℤ ι) (Pi.basisFun ℤ ι) M.mulVecLin,
     LinearMap.det_toMatrix, ← toLin'_apply', LinearMap.det_toLin']
+
 /-- For nonsingular `M : Matrix ι ι ℤ`, `Nat.card (intCriticalGroup M) = M.det.natAbs`. -/
 theorem natCard_intCriticalGroup_of_det_ne_zero {M : Matrix ι ι ℤ} (hM : M.det ≠ 0) :
     Nat.card (intCriticalGroup M) = M.det.natAbs :=
   (Nat.card_congr (intCriticalGroupEquivIntCokernel hM).toEquiv).trans
     (natCard_intCokernel_of_det_ne_zero hM)
+
 /-- For nonempty `ι` and nonsingular `M`, `intCriticalGroup M` is cyclic iff `M.adjugateGcd = 1`. -/
 theorem isAddCyclic_intCriticalGroup_iff_adjugateGcd_eq_one [Nonempty ι] {M : Matrix ι ι ℤ}
     (hM : M.det ≠ 0) : IsAddCyclic (intCriticalGroup M) ↔ M.adjugateGcd = 1 :=
   (intCriticalGroupEquivIntCokernel hM).isAddCyclic.trans
     (isAddCyclic_quotient_range_mulVecLin_iff_adjugateGcd_eq_one M hM)
+
 /-- Nonsingular `M` with some cofactor coprime to `M.det` has cyclic `intCriticalGroup M`. -/
 theorem isAddCyclic_intCriticalGroup_of_coprime_adjugate {M : Matrix ι ι ℤ} (hM : M.det ≠ 0)
     (h : ∃ i j : ι, Nat.Coprime (M.adjugate i j).natAbs M.det.natAbs) :
@@ -526,6 +573,7 @@ theorem isAddCyclic_intCriticalGroup_of_coprime_adjugate {M : Matrix ι ι ℤ} 
     exact Finset.dvd_sum fun k _ ↦ dvd_mul_of_dvd_right (M.adjugateGcd_dvd_adjugate k i) _
   exact Nat.eq_one_of_dvd_one
     (hcop.gcd_eq_one ▸ Nat.dvd_gcd (M.adjugateGcd_dvd_natAbs_adjugate i j) hdvd)
+
 /-- Nonsingular `M` with some unit cofactor `|M.adjugate i j| = 1` has cyclic critical group. -/
 theorem isAddCyclic_intCriticalGroup_of_natAbs_adjugate_eq_one {M : Matrix ι ι ℤ}
     (hM : M.det ≠ 0) (h : ∃ i j : ι, (M.adjugate i j).natAbs = 1) :
@@ -538,6 +586,7 @@ private lemma ne_zero_of_gcd_eq_one {ι : Type*} [Fintype ι] {R : ι → ℤ}
     (hprim : Finset.univ.gcd (fun i ↦ (R i).natAbs) = 1) : R ≠ 0 := fun h0 ↦ by
   have : Finset.univ.gcd (fun _ : ι ↦ (0 : ℕ)) = 0 := Finset.gcd_eq_zero_iff.mpr fun _ _ ↦ rfl
   simp [h0, this] at hprim
+
 private lemma gcd_prod_eq_one_of_gcd_eq_one {ι : Type*} [Fintype ι] (R : ι → ℤ)
     (hprim : Finset.univ.gcd (fun i ↦ (R i).natAbs) = 1) :
     Finset.univ.gcd (fun p : ι × ι ↦ (R p.1 * R p.2).natAbs) = 1 := by
@@ -545,6 +594,7 @@ private lemma gcd_prod_eq_one_of_gcd_eq_one {ι : Type*} [Fintype ι] (R : ι �
   refine hp.not_dvd_one (hprim ▸ Finset.dvd_gcd_iff.mpr fun i _ ↦ hp.dvd_of_dvd_pow (n := 2) ?_)
   simpa [Int.natAbs_mul, sq] using dvd_trans hpg
     (Finset.gcd_dvd (f := fun q : ι × ι ↦ (R q.1 * R q.2).natAbs) (Finset.mem_univ (i, i)))
+
 private lemma minor_gcd_reidx {ι : Type*} [Fintype ι] (M : Matrix ι ι ℤ) (m : ℕ) :
     Finset.univ.gcd (fun p : (Fin m → ι) × (Fin m → ι) ↦ (M.submatrix p.1 p.2).det.natAbs) =
     Finset.univ.gcd (fun p : (Fin m → Fin (Fintype.card ι)) × (Fin m → Fin (Fintype.card ι)) ↦
@@ -579,6 +629,7 @@ private lemma corank_one_rank_eq_sub_one {k r : ℕ} (hr : r ≤ k) {U V : GL (F
     have hA : A = (↑U⁻¹ : Matrix _ _ ℤ) * rectDiagonal k k d * (↑V⁻¹ : Matrix _ _ ℤ) := by
       rw [← hsnf]; simp [Matrix.mul_assoc]
     exact hadj (by rw [hA, adjugate_mul_distrib, adjugate_mul_distrib, hadj_d]; simp)
+
 private lemma adjugateGcd_rectDiagonal_succ {r : ℕ} (d : Fin r → ℤ) :
     (rectDiagonal (r + 1) (r + 1) d).adjugateGcd = ∏ i : Fin r, (d i).natAbs := by
   let s : Fin (r + 1) → ℤ := fun i ↦ if h : i.1 < r then d ⟨i.1, h⟩ else 0
@@ -599,12 +650,14 @@ private lemma adjugateGcd_rectDiagonal_succ {r : ℕ} (d : Fin r → ℤ) :
             (Finset.mem_erase.mpr ⟨hi.symm, Finset.mem_univ _⟩) (by simp [s])
         rw [h0]; simp
     · simp [adjugate_diagonal, diagonal_apply_ne _ hij]
+
 private lemma adjugateGcd_eq_prod_of_corank_one {M : Matrix ι ι ℤ} {r : ℕ}
     {U V : GL (Fin (Fintype.card ι)) ℤ} {d : Fin r → ℤ} (hcard_eq : r + 1 = Fintype.card ι)
     (hsnf : IsSquareSNF M U V d) : M.adjugateGcd = ∏ i : Fin r, (d i).natAbs := by
   rw [← adjugateGcd_submatrix_equiv_self (Fintype.equivFin ι).symm M,
     ← adjugateGcd_mul_of_isUnit_det (isUnit_det_gl U) (isUnit_det_gl V), hsnf]
   generalize Fintype.card ι = k at hcard_eq; subst hcard_eq; exact adjugateGcd_rectDiagonal_succ d
+
 private lemma minor_gcd_eq_prod_of_snf {n r m : ℕ} (hr : r ≤ n) (hm : m ≤ r)
     {A : Matrix (Fin n) (Fin n) ℤ} {U V : GL (Fin n) ℤ} {d : Fin r → ℤ}
     (hd_dvd : ∀ i j : Fin r, i ≤ j → d i ∣ d j)
@@ -632,6 +685,7 @@ private lemma minor_gcd_eq_prod_of_snf {n r m : ℕ} (hr : r ≤ n) (hm : m ≤ 
       · simp [s, hj]
     exact prod_dvd_det_submatrix_of_mul_mul_eq_diagonal
       (isUnit_det_gl U) (isUnit_det_gl V) hch hsnf' hmn f g
+
 private lemma corank_one_smith_data {M : Matrix ι ι ℤ} (hdet : M.det = 0) (hadj : M.adjugate ≠ 0) :
     ∃ (r : ℕ) (_ : r ≤ Fintype.card ι) (U V : GL (Fin (Fintype.card ι)) ℤ) (d : Fin r → ℤ),
       r + 1 = Fintype.card ι ∧ (∀ i, 0 < d i) ∧ (∀ i j, i ≤ j → d i ∣ d j) ∧
@@ -696,12 +750,14 @@ theorem isAddCyclic_intCriticalGroup_of_corank_one_coprime_minor {M : Matrix ι 
       subst hm; rw [Fin.prod_univ_castSucc]; exact dvd_mul_right _ _
   exact Nat.eq_one_of_dvd_one
     (hcop.gcd_eq_one ▸ Nat.dvd_gcd (Finset.gcd_dvd (Finset.mem_univ (f, g))) hdvd)
+
 /-- In corank one, a unimodular `(n - 2)`-minor forces cyclicity. -/
 theorem isAddCyclic_intCriticalGroup_of_corank_one_unit_minor {M : Matrix ι ι ℤ} (hdet : M.det = 0)
     (hadj : M.adjugate ≠ 0) (h : ∃ f g : Fin (Fintype.card ι - 2) → ι,
       (M.submatrix f g).det.natAbs = 1) : IsAddCyclic (intCriticalGroup M) :=
   let ⟨f, g, h1⟩ := h
   isAddCyclic_intCriticalGroup_of_corank_one_coprime_minor hdet hadj ⟨f, g, by simp [h1]⟩
+
 /-- In corank one, two coprime `(n - 2)`-minors force cyclicity. -/
 theorem isAddCyclic_intCriticalGroup_of_corank_one_two_coprime_minors {M : Matrix ι ι ℤ}
     (hdet : M.det = 0) (hadj : M.adjugate ≠ 0) (h : ∃ f₁ g₁ f₂ g₂ : Fin (Fintype.card ι - 2) → ι,
@@ -768,6 +824,7 @@ theorem exists_int_adjugate_eq_smul_vecMulVec_of_corank_one {M : Matrix ι ι �
     Finset.dvd_gcd_iff.mpr fun p _ ↦ by
       simpa [hmat, vecMulVec_apply, Int.natAbs_mul] using M.adjugateGcd_dvd_natAbs_adjugate p.1 p.2
   rw [Finset.gcd_mul_left] at h1; simpa [gcd_prod_eq_one_of_gcd_eq_one R hprim] using h1
+
 /-- Corank-one symmetric PSD adjugate–kernel identity `M.adjugate = |Φ_M| • vecMulVec R R`. -/
 theorem adjugate_eq_natCard_intCriticalGroup_smul_vecMulVec {M : Matrix ι ι ℤ}
     (hpsd : M.PosSemidef) (hdet : M.det = 0) (hadj : M.adjugate ≠ 0) {R : ι → ℤ}
@@ -778,6 +835,7 @@ theorem adjugate_eq_natCard_intCriticalGroup_smul_vecMulVec {M : Matrix ι ι �
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp (ne_zero_of_gcd_eq_one hprim)
   rw [hmat, ← hknat, Int.natAbs_of_nonneg <| nonneg_of_mul_nonneg_left
     (by simpa [hmat, vecMulVec_apply] using hpsd.adjugate_diag_nonneg i₀) (mul_self_pos.mpr hi₀)]
+
 /-- Diagonal cofactor formula `det M_{≠ i} = |Φ_M| * (R i)^2` in symmetric PSD corank one. -/
 theorem det_submatrix_ne_eq_natCard_intCriticalGroup_mul_sq {M : Matrix ι ι ℤ}
     (hpsd : M.PosSemidef) (hdet : M.det = 0) (hadj : M.adjugate ≠ 0) {R : ι → ℤ}
@@ -787,6 +845,7 @@ theorem det_submatrix_ne_eq_natCard_intCriticalGroup_mul_sq {M : Matrix ι ι �
   rw [← adjugate_apply_self_eq_det_submatrix_ne M i,
     adjugate_eq_natCard_intCriticalGroup_smul_vecMulVec hpsd hdet hadj hker hprim,
     Matrix.smul_apply, vecMulVec_apply, smul_eq_mul, sq]
+
 private noncomputable def intCokernelFromBlocksZeroEquiv {m : Type*} [Fintype m]
     (N : Matrix m m ℤ) :
     intCokernel (fromBlocks N (0 : Matrix m Unit ℤ) 0 0) ≃+ intCokernel N × ℤ := by
@@ -848,6 +907,7 @@ noncomputable def intCokernelEquivSubmatrixNeProdInt {M : Matrix ι ι ℤ} (hM 
   exact (intCokernelEquivSubmatrix e M).symm.trans <|
     (intCokernelEquivOfUnitMul hE_det (by rw [det_transpose]; exact hE_det)).symm.trans <|
       (hcong ▸ intCokernelFromBlocksZeroEquiv N)
+
 /-- If `M` is symmetric with `M *ᵥ R = 0` and `|R i| = 1`, `intCriticalGroup M ≃+ Φ_{M_{≠ i}}`. -/
 noncomputable def intCriticalGroupEquivSubmatrixNe {M : Matrix ι ι ℤ} (hM : M.IsSymm)
     {R : ι → ℤ} (hker : M *ᵥ R = 0) {i : ι} (hi : (R i).natAbs = 1) :
@@ -855,6 +915,7 @@ noncomputable def intCriticalGroupEquivSubmatrixNe {M : Matrix ι ι ℤ} (hM : 
       intCriticalGroup (M.submatrix (Subtype.val : {x // x ≠ i} → ι) Subtype.val) :=
   (torsionEquivOfAddEquiv (intCokernelEquivSubmatrixNeProdInt hM hker hi)).trans
     (torsionProdFreeEquiv fun _ hc _ hcx ↦ (mul_eq_zero.mp hcx).resolve_left hc)
+
 /-- If in addition `M_{≠ i}` is nonsingular, `intCriticalGroup M ≃+ intCokernel M_{≠ i}`. -/
 noncomputable def intCriticalGroupEquivIntCokernelSubmatrixNe {M : Matrix ι ι ℤ} (hM : M.IsSymm)
     {R : ι → ℤ} (hker : M *ᵥ R = 0) {i : ι} (hi : (R i).natAbs = 1)
@@ -862,6 +923,7 @@ noncomputable def intCriticalGroupEquivIntCokernelSubmatrixNe {M : Matrix ι ι 
     intCriticalGroup M ≃+
       intCokernel (M.submatrix (Subtype.val : {x // x ≠ i} → ι) Subtype.val) :=
   (intCriticalGroupEquivSubmatrixNe hM hker hi).trans (intCriticalGroupEquivIntCokernel hsub)
+
 /-- For symmetric corank-one `M` with `M *ᵥ R = 0` and `|R i| = 1`, `Φ_M ≃+ coker M_{≠ i}`. -/
 noncomputable def intCriticalGroupEquivCokernelSubmatrixNeCorankOne {M : Matrix ι ι ℤ}
     (hM : M.IsSymm) (hdet : M.det = 0) (hadj : M.adjugate ≠ 0) {R : ι → ℤ}
@@ -893,6 +955,7 @@ theorem cofactorCriticalGroup_nonsingular_cyclic_witness :
       (by ext i j; fin_cases i <;> fin_cases j <;> rfl) 1 hsub (by omega),
     hdet, hgcd, by rw [natCard_intCriticalGroup_of_det_ne_zero (by omega), hdet]; rfl,
     (isAddCyclic_intCriticalGroup_iff_adjugateGcd_eq_one (by omega)).mpr hgcd⟩
+
 /-- Nonsingular non-cyclic witness (`B = !![2, 0; 0, 2]`): PD, det `4`, non-cyclic. -/
 theorem cofactorCriticalGroup_nonsingular_noncyclic_witness :
     let B : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of ![![2, 0], ![0, 2]]
@@ -905,6 +968,7 @@ theorem cofactorCriticalGroup_nonsingular_noncyclic_witness :
       posDef_diagonal_iff]; intro i; fin_cases i <;> norm_num,
     hdet, hgcd, by rw [natCard_intCriticalGroup_of_det_ne_zero (by omega), hdet]; rfl,
     by rw [isAddCyclic_intCriticalGroup_iff_adjugateGcd_eq_one (by omega), hgcd]; decide⟩
+
 /-- Corank-one cyclic PSD witness (Laplacian of `K₃` with `R = ![1, 1, 1]`, order `3`). -/
 theorem cofactorCriticalGroup_corank_one_cyclic_witness :
     let L : Matrix (Fin 3) (Fin 3) ℤ := Matrix.of ![![2, -1, -1], ![-1, 2, -1], ![-1, -1, 2]]
@@ -940,6 +1004,7 @@ theorem cofactorCriticalGroup_corank_one_cyclic_witness :
     isAddCyclic_intCriticalGroup_of_corank_one_unit_minor hdet hadj ⟨fun _ ↦ 0, fun _ ↦ 1, by
       change (L.submatrix (fun _ : Fin (Fintype.card (Fin 3) - 2) ↦ (0 : Fin 3)) _).det.natAbs = 1
       rw [show Fintype.card (Fin 3) - 2 = 1 from rfl, det_unique]; decide⟩⟩
+
 /-- Corank-one non-cyclic PSD witness (`D = diagonal ![2, 2, 0]` with `R = ![0, 0, 1]`). -/
 theorem cofactorCriticalGroup_corank_one_noncyclic_witness :
     let D : Matrix (Fin 3) (Fin 3) ℤ := diagonal ![2, 2, 0]

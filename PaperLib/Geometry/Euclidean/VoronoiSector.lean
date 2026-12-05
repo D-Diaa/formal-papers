@@ -44,6 +44,7 @@ noncomputable def chordUpperHeight : ℝ :=
   sSup {h : ℝ | 0 ≤ h ∧ (r' • x + (1 - r') • x_star) +
     h • unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0) + Real.pi / 2) ∈
     Metric.domainVoronoiCell Ω s i}
+
 theorem chordUpperHeight_def : chordUpperHeight Ω x x_star s i r' =
     sSup {h : ℝ | 0 ≤ h ∧ (r' • x + (1 - r') • x_star) +
       h • unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0) + Real.pi / 2) ∈
@@ -54,6 +55,7 @@ noncomputable def chordLowerHeight : ℝ :=
   sSup {h : ℝ | 0 ≤ h ∧ (r' • x + (1 - r') • x_star) -
     h • unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0) + Real.pi / 2) ∈
     Metric.domainVoronoiCell Ω s i}
+
 theorem chordLowerHeight_def : chordLowerHeight Ω x x_star s i r' =
     sSup {h : ℝ | 0 ≤ h ∧ (r' • x + (1 - r') • x_star) -
       h • unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0) + Real.pi / 2) ∈
@@ -63,6 +65,7 @@ theorem chordLowerHeight_def : chordLowerHeight Ω x x_star s i r' =
 noncomputable def chordUpperPoint : EuclideanSpace ℝ (Fin 2) :=
   (r' • x + (1 - r') • x_star) + chordUpperHeight Ω x x_star s i r' •
     unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0) + Real.pi / 2)
+
 theorem chordUpperPoint_def : chordUpperPoint Ω x x_star s i r' =
     (r' • x + (1 - r') • x_star) + chordUpperHeight Ω x x_star s i r' •
       unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0) + Real.pi / 2) := by rfl
@@ -71,6 +74,7 @@ theorem chordUpperPoint_def : chordUpperPoint Ω x x_star s i r' =
 noncomputable def chordLowerPoint : EuclideanSpace ℝ (Fin 2) :=
   (r' • x + (1 - r') • x_star) - chordLowerHeight Ω x x_star s i r' •
     unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0) + Real.pi / 2)
+
 theorem chordLowerPoint_def : chordLowerPoint Ω x x_star s i r' =
     (r' • x + (1 - r') • x_star) - chordLowerHeight Ω x x_star s i r' •
       unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0) + Real.pi / 2) := by rfl
@@ -78,36 +82,42 @@ theorem chordLowerPoint_def : chordLowerPoint Ω x x_star s i r' =
 /-- Upper half-angle subtended at `x_star` by the perpendicular chord through `p₀`. -/
 noncomputable def sourceUpperAngle : ℝ :=
   Real.arctan (chordUpperHeight Ω x x_star s i r' / (dist x x_star * r'))
+
 theorem sourceUpperAngle_def : sourceUpperAngle Ω x x_star s i r' =
     Real.arctan (chordUpperHeight Ω x x_star s i r' / (dist x x_star * r')) := by rfl
 
 /-- Lower half-angle subtended at `x_star` by the perpendicular chord through `p₀`. -/
 noncomputable def sourceLowerAngle : ℝ :=
   Real.arctan (chordLowerHeight Ω x x_star s i r' / (dist x x_star * r'))
+
 theorem sourceLowerAngle_def : sourceLowerAngle Ω x x_star s i r' =
     Real.arctan (chordLowerHeight Ω x x_star s i r' / (dist x x_star * r')) := by rfl
 
 /-- Total sector angle subtended at `x_star` by the perpendicular chord through `p₀`. -/
 noncomputable def sourceSectorAngle : ℝ :=
   sourceUpperAngle Ω x x_star s i r' + sourceLowerAngle Ω x x_star s i r'
+
 theorem sourceSectorAngle_def : sourceSectorAngle Ω x x_star s i r' =
     sourceUpperAngle Ω x x_star s i r' + sourceLowerAngle Ω x x_star s i r' := by rfl
 
 /-- Upper half-angle subtended at `x` by the perpendicular chord through `p₀`. -/
 noncomputable def sensorUpperAngle : ℝ :=
   Real.arctan (chordUpperHeight Ω x x_star s i r' / (dist x x_star * (1 - r')))
+
 theorem sensorUpperAngle_def : sensorUpperAngle Ω x x_star s i r' =
     Real.arctan (chordUpperHeight Ω x x_star s i r' / (dist x x_star * (1 - r'))) := by rfl
 
 /-- Lower half-angle subtended at `x` by the perpendicular chord through `p₀`. -/
 noncomputable def sensorLowerAngle : ℝ :=
   Real.arctan (chordLowerHeight Ω x x_star s i r' / (dist x x_star * (1 - r')))
+
 theorem sensorLowerAngle_def : sensorLowerAngle Ω x x_star s i r' =
     Real.arctan (chordLowerHeight Ω x x_star s i r' / (dist x x_star * (1 - r'))) := by rfl
 
 /-- Total sector angle subtended at `x` by the perpendicular chord through `p₀`. -/
 noncomputable def sensorSectorAngle : ℝ :=
   sensorUpperAngle Ω x x_star s i r' + sensorLowerAngle Ω x x_star s i r'
+
 theorem sensorSectorAngle_def : sensorSectorAngle Ω x x_star s i r' =
     sensorUpperAngle Ω x x_star s i r' + sensorLowerAngle Ω x x_star s i r' := by rfl
 
@@ -117,11 +127,14 @@ section PlanarHelpers
 
 private lemma planar_ext_voronoi {u v : EuclideanSpace ℝ (Fin 2)}
     (h0 : u 0 = v 0) (h1 : u 1 = v 1) : u = v := by ext j; fin_cases j <;> assumption
+
 private lemma rot90_unitDir_eq (θ : ℝ) : rot90 (unitDir θ) = unitDir (θ + Real.pi / 2) := by
   rw [← rot90LI_apply, ← planarRot_pi_div_two, planarRot_unitDir, add_comm]
+
 private lemma unitDir_add_eq_smul_add_smul (θ₀ ψ : ℝ) :
     unitDir (θ₀ + ψ) = Real.cos ψ • unitDir θ₀ + Real.sin ψ • unitDir (θ₀ + Real.pi / 2) := by
   rw [add_comm, unitDir_add, planarRot_apply, rot90_unitDir_eq]
+
 private lemma sub_eq_dist_smul_unitDir (x x_star : EuclideanSpace ℝ (Fin 2)) :
     x_star - x =
       dist x x_star • unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0)) := by
@@ -130,6 +143,7 @@ private lemma sub_eq_dist_smul_unitDir (x x_star : EuclideanSpace ℝ (Fin 2)) :
   apply planar_ext_voronoi <;> simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul,
     unitDir_apply_zero, unitDir_apply_one, hnorm, Real.norm_mul_cos_arctan2,
     Real.norm_mul_sin_arctan2]
+
 private lemma unitDir_arctan2_rev {x x_star : EuclideanSpace ℝ (Fin 2)} (h : 0 < dist x x_star) :
     unitDir (Real.arctan2 (x 1 - x_star 1) (x 0 - x_star 0)) =
       -unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0)) := by
@@ -140,6 +154,7 @@ private lemma unitDir_arctan2_rev {x x_star : EuclideanSpace ℝ (Fin 2)} (h : 0
       dist x x_star • (-unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0))) := by
     rw [smul_neg, ← sub_eq_dist_smul_unitDir x x_star]; abel
   exact smul_right_injective _ h.ne' (h1.symm.trans h2)
+
 private lemma unitDir_rev_add_eq_neg_smul_sub_smul {x x_star : EuclideanSpace ℝ (Fin 2)}
     (hdist : 0 < dist x x_star) (ψ : ℝ) :
     unitDir (Real.arctan2 (x 1 - x_star 1) (x 0 - x_star 0) + ψ) =
@@ -148,10 +163,12 @@ private lemma unitDir_rev_add_eq_neg_smul_sub_smul {x x_star : EuclideanSpace �
           unitDir (Real.arctan2 (x_star 1 - x 1) (x_star 0 - x 0) + Real.pi / 2) := by
   rw [add_comm, unitDir_add, unitDir_arctan2_rev hdist, map_neg, planarRot_unitDir, add_comm,
     unitDir_add_eq_smul_add_smul]; module
+
 private lemma basis_expansion_unitDir (θ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     v = ⟪v, unitDir θ⟫_ℝ • unitDir θ +
       ⟪v, unitDir (θ + Real.pi / 2)⟫_ℝ • unitDir (θ + Real.pi / 2) := by
   simpa only [rot90_unitDir_eq] using eq_inner_smul_add_rot90_of_norm_eq_one (norm_unitDir θ) v
+
 private lemma chordSet_bddAbove_of_bounded {S : Set (EuclideanSpace ℝ (Fin 2))}
     (hS_bdd : Bornology.IsBounded S) (p₀ w : EuclideanSpace ℝ (Fin 2)) (hw : ‖w‖ = 1) :
     BddAbove {h : ℝ | 0 ≤ h ∧ p₀ + h • w ∈ S} := by
@@ -160,9 +177,11 @@ private lemma chordSet_bddAbove_of_bounded {S : Set (EuclideanSpace ℝ (Fin 2))
   have hnorm : dist (p₀ + h • w) p₀ = h := by
     rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hh0, hw, mul_one]
   exact (hnorm ▸ Metric.mem_closedBall.mp (hR hhmem)).trans (le_max_left R 0)
+
 private lemma arctan_mem_Ioo_of_pos {z : ℝ} (hz : 0 < z) :
     Real.arctan z ∈ Set.Ioo 0 (Real.pi / 2) :=
   ⟨Real.arctan_pos.mpr hz, Real.arctan_lt_pi_div_two z⟩
+
 private lemma endpoints_mem_closure_domainVoronoiCell
     {Ω : Set (EuclideanSpace ℝ (Fin 2))} (hΩ_open : IsOpen Ω) (hΩ_conv : Convex ℝ Ω)
     {x x_star : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ Ω) (hx_star : x_star ∈ Ω)
@@ -182,6 +201,7 @@ private lemma endpoints_mem_closure_domainVoronoiCell
     (image_closure_subset_closure_image hcont (Set.mem_image_of_mem _
       (by rwa [closure_Ioo zero_ne_one] : t ∈ closure (Set.Ioo (0 : ℝ) 1))))
   exact ⟨by simpa using hmem 0 ⟨le_rfl, zero_le_one⟩, by simpa using hmem 1 ⟨zero_le_one, le_rfl⟩⟩
+
 private lemma convex_combo_three_mem {K : Set (EuclideanSpace ℝ (Fin 2))} (hK : Convex ℝ K)
     {p₁ p₂ p₃ : EuclideanSpace ℝ (Fin 2)} (hp₁ : p₁ ∈ K) (hp₂ : p₂ ∈ K) (hp₃ : p₃ ∈ K)
     {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (habc : a + b + c = 1) :
@@ -195,6 +215,7 @@ private lemma convex_combo_three_mem {K : Set (EuclideanSpace ℝ (Fin 2))} (hK 
         a • p₁ + (b + c) • ((b / (b + c)) • p₂ + (c / (b + c)) • p₃) := by
       rw [smul_add, smul_smul, smul_smul, mul_div_cancel₀ _ hbc, mul_div_cancel₀ _ hbc, add_assoc]
     exact hcomb ▸ hK hp₁ hq ha hbc_pos.le (by linarith)
+
 private lemma volume_closedBall_inter_closure_eq {x₀ : EuclideanSpace ℝ (Fin 2)} {r : ℝ}
     {C : Set (EuclideanSpace ℝ (Fin 2))} (hC : Convex ℝ C) :
     volume (Metric.closedBall x₀ r ∩ closure C) = volume (Metric.closedBall x₀ r ∩ C) := by
@@ -204,6 +225,7 @@ private lemma volume_closedBall_inter_closure_eq {x₀ : EuclideanSpace ℝ (Fin
       (fun hqC ↦ Or.inr ⟨hqK, fun hqint ↦ hqC (interior_subset hqint)⟩)
   exact ((measure_mono hsub).trans (measure_union_le _ _)).trans_eq
     (by rw [hC.addHaar_frontier volume, add_zero])
+
 private lemma ray_le_sSup_of_mem_closure {C : Set (EuclideanSpace ℝ (Fin 2))} (hC : Convex ℝ C)
     {p₀ w : EuclideanSpace ℝ (Fin 2)} (hp₀ : p₀ ∈ interior C)
     (hbdd : BddAbove {h : ℝ | 0 ≤ h ∧ p₀ + h • w ∈ C}) {y : ℝ} (hy0 : 0 ≤ y)
@@ -222,6 +244,7 @@ private lemma ray_le_sSup_of_mem_closure {C : Set (EuclideanSpace ℝ (Fin 2))} 
   have hεy : ε * y ≤ η / 2 := (mul_le_mul_of_nonneg_right (min_le_right _ _) hy0).trans_eq
     (by field_simp [hy_pos.ne'])
   linarith
+
 private lemma sqrt_mul_cos_sin_arctan {ξ η : ℝ} (hξ : 0 < ξ) :
     Real.sqrt (ξ ^ 2 + η ^ 2) * Real.cos (Real.arctan (η / ξ)) = ξ ∧
       Real.sqrt (ξ ^ 2 + η ^ 2) * Real.sin (Real.arctan (η / ξ)) = η := by
@@ -229,11 +252,13 @@ private lemma sqrt_mul_cos_sin_arctan {ξ η : ℝ} (hξ : 0 < ξ) :
     field_simp [hξ.ne'], Real.sqrt_div (by positivity), Real.sqrt_sq hξ.le]
   have hsqrt_ne : Real.sqrt (ξ ^ 2 + η ^ 2) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
   constructor <;> field_simp [hξ.ne', hsqrt_ne]
+
 private lemma norm_smul_add_smul_unitDir (θ ξ η : ℝ) :
     ‖ξ • unitDir θ + η • unitDir (θ + Real.pi / 2)‖ = Real.sqrt (ξ ^ 2 + η ^ 2) := by
   rw [← Real.sqrt_sq (norm_nonneg _), ← rot90_unitDir_eq, norm_add_sq_real, norm_smul, norm_smul,
     norm_rot90, norm_unitDir, mul_one, mul_one, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs,
     sq_abs, real_inner_smul_left, real_inner_smul_right, inner_self_rot90]; ring_nf
+
 private lemma mem_annularSector_of_perp_bounds
     {c p : EuclideanSpace ℝ (Fin 2)} {R θ d h_lo h_up : ℝ}
     (hpR : dist p c ≤ R) (hd : 0 < d) (hh_lo : 0 < h_lo) (hh_up : 0 < h_up)
@@ -260,6 +285,7 @@ private lemma mem_annularSector_of_perp_bounds
   rw [mem_annularSector_iff_polar le_rfl (by linarith [hα_up.1, hα_lo.1])
     (by linarith [hα_up.2, hα_lo.2, Real.pi_pos])]
   exact ⟨dist p c, ⟨dist_nonneg, hpR⟩, θ + ψ, ⟨by linarith, by linarith⟩, hp_polar⟩
+
 private lemma mem_sector_of_proj_ge {K : Set (EuclideanSpace ℝ (Fin 2))} (hK : Convex ℝ K)
     {c p p₀ : EuclideanSpace ℝ (Fin 2)} (hc : c ∈ K) (hp : p ∈ K) {R θ d h_lo h_up : ℝ}
     (hpR : dist p c ≤ R) (hd : 0 < d) (hh_lo : 0 < h_lo) (hh_up : 0 < h_up)
@@ -632,7 +658,9 @@ section ConcreteWitness
 
 /-- Open disk of radius `2` centered at the origin in `ℝ²` for the concrete witness. -/
 noncomputable def diskWitnessDomain : Set (EuclideanSpace ℝ (Fin 2)) := Metric.ball 0 2
+
 theorem diskWitnessDomain_def : diskWitnessDomain = Metric.ball 0 2 := by rfl
+
 @[simp, grind =]
 theorem mem_diskWitnessDomain_iff {q : EuclideanSpace ℝ (Fin 2)} :
     q ∈ diskWitnessDomain ↔ ‖q‖ < 2 := by simp [diskWitnessDomain_def]
@@ -640,16 +668,20 @@ theorem mem_diskWitnessDomain_iff {q : EuclideanSpace ℝ (Fin 2)} :
 /-- Two-site configuration `![planarPoint (-3) 0, planarPoint 0 0]` in `ℝ²`. -/
 noncomputable def diskWitnessSites : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
   ![planarPoint (-3) 0, planarPoint 0 0]
+
 theorem diskWitnessSites_def :
     diskWitnessSites = ![planarPoint (-3) 0, planarPoint 0 0] := by rfl
+
 @[simp, grind =]
 theorem diskWitnessSites_zero : diskWitnessSites 0 = planarPoint (-3) 0 := by rfl
+
 @[simp, grind =]
 theorem diskWitnessSites_one : diskWitnessSites 1 = planarPoint 0 0 := by rfl
 
 private lemma dist_planarPoint_sq (a b c d : ℝ) :
     dist (planarPoint a b) (planarPoint c d) ^ 2 = (a - c) ^ 2 + (b - d) ^ 2 := by
   simp [dist_sq_eq]
+
 private lemma diskWitness_raySet_eq (sgn : ℝ) (hsgn : sgn ^ 2 = 1) :
     {h : ℝ | 0 ≤ h ∧ planarPoint (1 / 2) 0 + (sgn * h) • planarPoint 0 1 ∈
       Metric.domainVoronoiCell diskWitnessDomain diskWitnessSites 1} =
@@ -670,6 +702,7 @@ private lemma diskWitness_raySet_eq (sgn : ℝ) (hsgn : sgn ^ 2 = 1) :
   exact ⟨fun ⟨hh0, hlt4, _, _⟩ ↦ ⟨hh0, by nlinarith [Real.sqrt_nonneg 15]⟩,
     fun ⟨hh0, _⟩ ↦ ⟨hh0, by nlinarith [Real.sqrt_nonneg 15], ⟨by linarith, le_rfl⟩,
       fun _ ↦ by linarith, fun hc ↦ absurd hc (by decide)⟩⟩
+
 private lemma diskWitness_chordHeight_eq :
     chordUpperHeight diskWitnessDomain (planarPoint 0 0) (planarPoint 1 0)
         diskWitnessSites 1 (1 / 2) = Real.sqrt 15 / 2 ∧
@@ -699,6 +732,7 @@ theorem diskWitness_chordLowerHeight :
 
 private lemma diskWitness_dist_eq_one : dist (planarPoint 0 0) (planarPoint 1 0) = 1 := by
   rw [← Real.sqrt_sq dist_nonneg, dist_planarPoint_sq]; norm_num
+
 private lemma diskWitness_setup :
     IsOpen diskWitnessDomain ∧ Convex ℝ diskWitnessDomain ∧
       Bornology.IsBounded diskWitnessDomain ∧

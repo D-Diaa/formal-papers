@@ -47,8 +47,10 @@ noncomputable instance instMetricSpaceTwoLineQuasiTree :
 /-- Unique undirected edge `{0, 1}` in `Metric.projectionGraph Metric.twoLineBBFProj 3`. -/
 theorem adj_twoLineBBFProj_zero_one : (projectionGraph twoLineBBFProj 3).Adj 0 1 :=
   ⟨by decide, by ext; simp⟩
+
 /-- Origin membership $0 \in \pi_i(j)$ for `Metric.twoLineBBFProj`. -/
 theorem mem_twoLineBBFProj_zero (i j : Fin 2) : (0 : ℝ) ∈ twoLineBBFProj i j := by simp
+
 private def twoLineVertexDist (u v : Σ _ : Fin 2, ℝ) : ℝ :=
   if u.1 = v.1 then |u.2 - v.2| else |u.2| + 9 + |v.2|
 
@@ -128,6 +130,7 @@ between $(0, 0)$ and $(1, 0)$ in `Metric.QuasiTreeOfSpaces Metric.twoLineBBFProj
 @[expose] noncomputable def twoLineBridge (t : ℝ) : QuasiTreeOfSpaces twoLineBBFProj 3 9 :=
   QuasiTreeOfSpaces.edgeCurve 9 adj_twoLineBBFProj_zero_one
     (mem_twoLineBBFProj_zero 0 1) (mem_twoLineBBFProj_zero 1 0) (t / 9)
+
 /-- Definitional unfolding of `Metric.twoLineBridge` in terms of `QuasiTreeOfSpaces.edgeCurve`. -/
 theorem twoLineBridge_def (t : ℝ) :
     twoLineBridge t = QuasiTreeOfSpaces.edgeCurve 9 adj_twoLineBBFProj_zero_one
@@ -143,6 +146,7 @@ theorem twoLineBridge_def (t : ℝ) :
     twoLineBridge 9 = QuasiTreeOfSpaces.pieceIncl twoLineBBFProj 3 9 1 0 := by
   rw [twoLineBridge_def, div_self (by norm_num)]
   exact QuasiTreeOfSpaces.edgeCurve_one (by norm_num) _ _ _
+
 /-- Isometric unit-speed distance $\mathrm{dist}(u_s, u_t) = |s - t|$ along `Metric.twoLineBridge`
 for $s, t \in [0, 9]$. -/
 theorem dist_twoLineBridge_eq {s t : ℝ} (hs : s ∈ Icc (0 : ℝ) 9) (ht : t ∈ Icc (0 : ℝ) 9) :

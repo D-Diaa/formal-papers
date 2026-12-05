@@ -51,6 +51,7 @@ theorem isGenerator_left_of_one_mem_fstTraceIdeal (h1 : (1 : A) ∈ C.fstTraceId
     TauCeti.Module.IsGenerator A P :=
   let ⟨n, p, q, hsum⟩ := C.mem_fstTraceIdeal_iff.1 h1
   ⟨n, fun i ↦ C.fstLeftLinear (q i), p, by simpa using hsum⟩
+
 /-- If `(1 : A) ∈ C.fstTraceIdeal`, then `Q` is a right `A`-generator (`IsGenerator Aᵐᵒᵖ Q`). -/
 theorem isGenerator_right_of_one_mem_fstTraceIdeal (h1 : (1 : A) ∈ C.fstTraceIdeal) :
     TauCeti.Module.IsGenerator Aᵐᵒᵖ Q := by
@@ -85,19 +86,23 @@ theorem finite_right_of_one_mem_fstTraceIdeal (h1 : (1 : A) ∈ C.fstTraceIdeal)
     Module.Finite Bᵐᵒᵖ P :=
   let ⟨_, π, s, h⟩ := C.exists_split_right_of_one_mem_fstTraceIdeal h1
   .of_surjective π (LinearMap.surjective_of_comp_eq_id s π h)
+
 /-- If `(1 : A) ∈ C.fstTraceIdeal`, then `P` is projective as a right `B`-module. -/
 theorem projective_right_of_one_mem_fstTraceIdeal (h1 : (1 : A) ∈ C.fstTraceIdeal) :
     Module.Projective Bᵐᵒᵖ P :=
   let ⟨_, π, s, h⟩ := C.exists_split_right_of_one_mem_fstTraceIdeal h1; .of_split s π h
+
 /-- If `(1 : A) ∈ C.fstTraceIdeal`, then `Q` is finitely generated as a left `B`-module. -/
 theorem finite_left_of_one_mem_fstTraceIdeal (h1 : (1 : A) ∈ C.fstTraceIdeal) :
     Module.Finite B Q :=
   let ⟨_, π, s, h⟩ := C.exists_split_left_of_one_mem_fstTraceIdeal h1
   .of_surjective π (LinearMap.surjective_of_comp_eq_id s π h)
+
 /-- If `(1 : A) ∈ C.fstTraceIdeal`, then `Q` is projective as a left `B`-module. -/
 theorem projective_left_of_one_mem_fstTraceIdeal (h1 : (1 : A) ∈ C.fstTraceIdeal) :
     Module.Projective B Q :=
   let ⟨_, π, s, h⟩ := C.exists_split_left_of_one_mem_fstTraceIdeal h1; .of_split s π h
+
 /-- Under `C.IsStrict`, `P` is a left `A`-progenerator. -/
 theorem IsStrict.isProgenerator_left_fst {C : MoritaPairing R A B P Q} (h : C.IsStrict) :
     Module.IsProgenerator A P :=
@@ -106,6 +111,7 @@ theorem IsStrict.isProgenerator_left_fst {C : MoritaPairing R A B P Q} (h : C.Is
   let _ := C.symm.finite_left_of_one_mem_fstTraceIdeal h2
   let _ := C.symm.projective_left_of_one_mem_fstTraceIdeal h2
   { toIsGenerator := C.isGenerator_left_of_one_mem_fstTraceIdeal h1 }
+
 /-- Under `C.IsStrict`, `P` is a right `B`-progenerator (`Module.IsProgenerator Bᵐᵒᵖ P`). -/
 theorem IsStrict.isProgenerator_right_fst {C : MoritaPairing R A B P Q} (h : C.IsStrict) :
     Module.IsProgenerator Bᵐᵒᵖ P :=
@@ -114,9 +120,11 @@ theorem IsStrict.isProgenerator_right_fst {C : MoritaPairing R A B P Q} (h : C.I
   let _ := C.finite_right_of_one_mem_fstTraceIdeal h1
   let _ := C.projective_right_of_one_mem_fstTraceIdeal h1
   { toIsGenerator := C.symm.isGenerator_right_of_one_mem_fstTraceIdeal h2 }
+
 /-- Under `C.IsStrict`, `Q` is a left `B`-progenerator. -/
 theorem IsStrict.isProgenerator_left_snd {C : MoritaPairing R A B P Q} (h : C.IsStrict) :
     Module.IsProgenerator B Q := h.symm.isProgenerator_left_fst
+
 /-- Under `C.IsStrict`, `Q` is a right `A`-progenerator (`Module.IsProgenerator Aᵐᵒᵖ Q`). -/
 theorem IsStrict.isProgenerator_right_snd {C : MoritaPairing R A B P Q} (h : C.IsStrict) :
     Module.IsProgenerator Aᵐᵒᵖ Q := h.symm.isProgenerator_right_fst
@@ -130,12 +138,15 @@ variable {R A B P Q : Type*} [CommRing R] [Ring A] [Algebra R A] [Ring B] [Algeb
 /-- Induced `R`-linear map `P ⊗_B Q →ₗ[R] A` descending from the `B`-balanced pairing `μ`. -/
 def fstBalancedLift : TauCeti.BalancedTensorProduct R B P Q →ₗ[R] A :=
   TauCeti.BalancedTensorProduct.lift C.fstPairing C.fstPairing_balance
+
 /-- Evaluation of `C.fstBalancedLift` on a pure balanced tensor `p ⊗_B q` is `C.fstPairing p q`. -/
 @[simp, grind =] theorem fstBalancedLift_tmul (p : P) (q : Q) :
     C.fstBalancedLift (TauCeti.BalancedTensorProduct.tmul R B p q) = C.fstPairing p q :=
   TauCeti.BalancedTensorProduct.lift_tmul C.fstPairing C.fstPairing_balance p q
+
 /-- Induced `R`-linear map `Q ⊗_A P →ₗ[R] B` descending from the `A`-balanced pairing `τ`. -/
 def sndBalancedLift : TauCeti.BalancedTensorProduct R A Q P →ₗ[R] B := C.symm.fstBalancedLift
+
 /-- Evaluation of `C.sndBalancedLift` on a pure balanced tensor `q ⊗_A p` is `C.sndPairing q p`. -/
 @[simp, grind =] theorem sndBalancedLift_tmul (q : Q) (p : P) :
     C.sndBalancedLift (TauCeti.BalancedTensorProduct.tmul R A q p) = C.sndPairing q p := by
@@ -174,11 +185,13 @@ noncomputable def fstBalancedTensorEquiv (h1 : (1 : A) ∈ C.fstTraceIdeal) :
     TauCeti.BalancedTensorProduct R B P Q ≃ₗ[R] A :=
   LinearEquiv.ofBijective C.fstBalancedLift
     (C.fstBalancedLift_bijective_of_one_mem_fstTraceIdeal h1)
+
 /-- Evaluation of `C.fstBalancedTensorEquiv h1` on a pure tensor `p ⊗_B q` is `C.fstPairing p q`. -/
 @[simp, grind =] theorem fstBalancedTensorEquiv_tmul (h1 : (1 : A) ∈ C.fstTraceIdeal) (p : P)
     (q : Q) :
     C.fstBalancedTensorEquiv h1 (TauCeti.BalancedTensorProduct.tmul R B p q) = C.fstPairing p q :=
   C.fstBalancedLift_tmul p q
+
 /-- Explicit inverse formula for `C.fstBalancedTensorEquiv` along `∑ i, μ(p i, q i) = 1`. -/
 theorem fstBalancedTensorEquiv_symm_apply {n : ℕ} {p : Fin n → P} {q : Fin n → Q}
     (hsum : ∑ i, C.fstPairing (p i) (q i) = 1) (h1 : (1 : A) ∈ C.fstTraceIdeal) (a : A) :
@@ -191,12 +204,14 @@ theorem fstBalancedTensorEquiv_symm_apply {n : ℕ} {p : Fin n → P} {q : Fin n
 noncomputable def sndBalancedTensorEquiv (h1 : (1 : B) ∈ C.sndTraceIdeal) :
     TauCeti.BalancedTensorProduct R A Q P ≃ₗ[R] B :=
   C.symm.fstBalancedTensorEquiv (C.symm_fstTraceIdeal.symm ▸ h1)
+
 /-- Evaluation of `C.sndBalancedTensorEquiv h1` on a pure tensor `q ⊗_A p` is `C.sndPairing q p`. -/
 @[simp, grind =] theorem sndBalancedTensorEquiv_tmul (h1 : (1 : B) ∈ C.sndTraceIdeal) (q : Q)
     (p : P) :
     C.sndBalancedTensorEquiv h1 (TauCeti.BalancedTensorProduct.tmul R A q p) =
       C.sndPairing q p := by
   simp [sndBalancedTensorEquiv]
+
 /-- Explicit inverse formula for `C.sndBalancedTensorEquiv` along `∑ j, τ(q j, p j) = 1`. -/
 theorem sndBalancedTensorEquiv_symm_apply {m : ℕ} {q : Fin m → Q} {p : Fin m → P}
     (hsum : ∑ j, C.sndPairing (q j) (p j) = 1) (h1 : (1 : B) ∈ C.sndTraceIdeal) (b : B) :
@@ -213,6 +228,7 @@ theorem fstBalancedLift_smul_left [IsScalarTower R A P] [SMulCommClass A Bᵐᵒ
   let _ := TauCeti.BalancedTensorProduct.leftModule (k := R) (A := B) (M := P) (N := Q) A
   TauCeti.BalancedTensorProduct.lift_smul_left A C.fstPairing C.fstPairing_balance
     C.fstPairing_smul_left a z
+
 /-- Right `A`-equivariance of `C.fstBalancedLift` for `BalancedTensorProduct.rightModule Aᵐᵒᵖ`. -/
 theorem fstBalancedLift_smul_right [IsScalarTower R Aᵐᵒᵖ Q] [SMulCommClass B Aᵐᵒᵖ Q]
     (a : A) (z : TauCeti.BalancedTensorProduct R B P Q) :
@@ -256,24 +272,32 @@ variable {A B P M : Type*} [Ring A] [Ring B]
   [AddCommGroup M] [Module A M]
 /-- Zero map in `HomMod A B P M`. -/
 instance instZero : Zero (HomMod A B P M) where zero := ⟨0⟩
+
 /-- Pointwise addition on `HomMod A B P M`. -/
 instance instAdd : Add (HomMod A B P M) where add f g := ⟨f.hom + g.hom⟩
+
 /-- Pointwise negation on `HomMod A B P M`. -/
 instance instNeg : Neg (HomMod A B P M) where neg f := ⟨-f.hom⟩
+
 /-- Pointwise subtraction on `HomMod A B P M`. -/
 instance instSub : Sub (HomMod A B P M) where sub f g := ⟨f.hom - g.hom⟩
+
 /-- Left `B`-action on `HomMod A B P M` via right multiplication on `P`. -/
 instance instSMul : SMul B (HomMod A B P M) where
   smul b f :=
     let _ := SMulCommClass.symm A Bᵐᵒᵖ P
     ⟨f.hom.comp (DistribSMul.toLinearMap A P (op b))⟩
+
 /-- The underlying linear map of `0 : HomMod A B P M` is `0`. -/
 @[simp, grind =] theorem zero_hom : (0 : HomMod A B P M).hom = 0 := (rfl)
+
 /-- The underlying linear map of `f + g` in `HomMod A B P M` is `f.hom + g.hom`. -/
 @[simp, grind =] theorem add_hom (f g : HomMod A B P M) : (f + g).hom = f.hom + g.hom := (rfl)
+
 /-- Evaluation of `(b • f).hom` at `p` equals `f.hom (op b • p)`. -/
 @[simp, grind =] theorem smul_hom_apply (b : B) (f : HomMod A B P M) (p : P) :
     (b • f).hom p = f.hom (op b • p) := (rfl)
+
 /-- Abelian group structure on `HomMod A B P M`. -/
 instance instAddCommGroup : AddCommGroup (HomMod A B P M) where
   add_assoc _ _ _ := HomMod.ext (add_assoc _ _ _)
@@ -283,15 +307,18 @@ instance instAddCommGroup : AddCommGroup (HomMod A B P M) where
   neg_add_cancel _ := HomMod.ext (neg_add_cancel _)
   sub_eq_add_neg _ _ := HomMod.ext (sub_eq_add_neg _ _)
   add_comm _ _ := HomMod.ext (add_comm _ _)
+
 /-- Left `B`-module structure on `HomMod A B P M`. -/
 instance instModule : Module B (HomMod A B P M) :=
   let _ := homLeftModule A B P M
   Function.Injective.module B ⟨⟨HomMod.hom, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ HomMod.ext)
     fun _ _ ↦ rfl
+
 /-- The underlying linear map of a finite sum in `HomMod A B P M` is the sum of underlying maps. -/
 @[simp, grind =] theorem sum_hom {ι : Type*} (s : Finset ι) (f : ι → HomMod A B P M) :
     (∑ i ∈ s, f i).hom = ∑ i ∈ s, (f i).hom :=
   map_sum (AddMonoidHom.mk ⟨HomMod.hom, rfl⟩ fun _ _ ↦ rfl) f s
+
 /-- Canonical `B`-linear equivalence between `HomMod A B P M` and `(P →ₗ[A] M)`. -/
 def equivLinearMap :
     let _ := homLeftModule A B P M
@@ -316,13 +343,16 @@ def toLeftDual [SMulCommClass A Bᵐᵒᵖ P] :
     map_smul' := fun b q ↦ LinearMap.ext fun p ↦ by
       change C.fstLeftLinear (b • q) p = C.fstLeftLinear q (op b • p)
       simp [C.fstPairing_balance] }
+
 /-- Evaluation of `C.toLeftDual q` at `p` equals `C.fstPairing p q`. -/
 @[simp, grind =] theorem toLeftDual_apply [SMulCommClass A Bᵐᵒᵖ P] (q : Q) (p : P) :
     C.toLeftDual q p = C.fstPairing p q := C.fstLeftLinear_apply q p
+
 /-- Right `A`-equivariance of `C.toLeftDual`. -/
 theorem toLeftDual_smul_right [SMulCommClass A Bᵐᵒᵖ P] (a : A) (q : Q) :
     C.toLeftDual (op a • q) = op a • C.toLeftDual q :=
   LinearMap.ext fun p ↦ by simpa using C.fstPairing_smul_right a p q
+
 /-- `R`-linearity of `C.toLeftDual`. -/
 theorem toLeftDual_smul_scalar [SMulCommClass A Bᵐᵒᵖ P] (r : R) (q : Q) :
     C.toLeftDual (r • q) = r • C.toLeftDual q :=
@@ -355,14 +385,17 @@ noncomputable def toLeftDualEquiv [SMulCommClass A Bᵐᵒᵖ P] (h2 : (1 : B) �
     Q ≃ₗ[B] (P →ₗ[A] A) :=
   let _ := homLeftModule A B P A
   LinearEquiv.ofBijective C.toLeftDual (C.toLeftDual_bijective_of_one_mem_sndTraceIdeal h2)
+
 /-- Evaluation of `C.toLeftDualEquiv h2 q` at `p` equals `C.fstPairing p q`. -/
 @[simp, grind =] theorem toLeftDualEquiv_apply [SMulCommClass A Bᵐᵒᵖ P]
     (h2 : (1 : B) ∈ C.sndTraceIdeal) (q : Q) (p : P) :
     C.toLeftDualEquiv h2 q p = C.fstPairing p q := C.toLeftDual_apply q p
+
 /-- Canonical `A`-linear dual isomorphism `P ≃ₗ[A] (Q →ₗ[B] B)` under `1 ∈ C.fstTraceIdeal`. -/
 noncomputable def toRightDualEquiv [SMulCommClass B Aᵐᵒᵖ Q] (h1 : (1 : A) ∈ C.fstTraceIdeal) :
     let _ := homLeftModule B A Q B
     P ≃ₗ[A] (Q →ₗ[B] B) := C.symm.toLeftDualEquiv (C.symm_sndTraceIdeal.symm ▸ h1)
+
 /-- Evaluation of `C.toRightDualEquiv h1 p` at `q` equals `C.sndPairing q p`. -/
 @[simp, grind =] theorem toRightDualEquiv_apply [SMulCommClass B Aᵐᵒᵖ Q]
     (h1 : (1 : A) ∈ C.fstTraceIdeal) (p : P) (q : Q) :
@@ -377,6 +410,7 @@ def rightEndAlgHom : Bᵐᵒᵖ →ₐ[R] Module.End A P :=
   let _ := C
   let _ := SMulCommClass.symm A Bᵐᵒᵖ P
   Algebra.lsmul R A P
+
 /-- Evaluation of `C.rightEndAlgHom b` at `p` is the right action `b • p`. -/
 @[simp, grind =] theorem rightEndAlgHom_apply (b : Bᵐᵒᵖ) (p : P) :
     C.rightEndAlgHom b p = b • p := (rfl)
@@ -405,6 +439,7 @@ theorem rightEndAlgHom_bijective_of_one_mem_sndTraceIdeal (h2 : (1 : B) ∈ C.sn
 /-- Endomorphism `R`-algebra isomorphism `Bᵐᵒᵖ ≃ₐ[R] Module.End A P` under `1 ∈ C.sndTraceIdeal`. -/
 noncomputable def rightEndAlgEquiv (h2 : (1 : B) ∈ C.sndTraceIdeal) : Bᵐᵒᵖ ≃ₐ[R] Module.End A P :=
   AlgEquiv.ofBijective C.rightEndAlgHom (C.rightEndAlgHom_bijective_of_one_mem_sndTraceIdeal h2)
+
 /-- Evaluation of `C.rightEndAlgEquiv h2 b` at `p` is the right action `b • p`. -/
 @[simp, grind =] theorem rightEndAlgEquiv_apply (h2 : (1 : B) ∈ C.sndTraceIdeal) (b : Bᵐᵒᵖ)
     (p : P) : C.rightEndAlgEquiv h2 b p = b • p := (rfl)
@@ -413,6 +448,7 @@ noncomputable def rightEndAlgEquiv (h2 : (1 : B) ∈ C.sndTraceIdeal) : Bᵐᵒ�
 def leftEndAlgHom : A →ₐ[R] Module.End Bᵐᵒᵖ P :=
   let _ := C
   Algebra.lsmul R Bᵐᵒᵖ P
+
 /-- Evaluation of `C.leftEndAlgHom a` at `p` is the left action `a • p`. -/
 @[simp, grind =] theorem leftEndAlgHom_apply (a : A) (p : P) : C.leftEndAlgHom a p = a • p := (rfl)
 
@@ -433,6 +469,7 @@ theorem leftEndAlgHom_bijective_of_one_mem_fstTraceIdeal (h1 : (1 : A) ∈ C.fst
 /-- Endomorphism `R`-algebra isomorphism `A ≃ₐ[R] Module.End Bᵐᵒᵖ P` under `1 ∈ C.fstTraceIdeal`. -/
 noncomputable def leftEndAlgEquiv (h1 : (1 : A) ∈ C.fstTraceIdeal) : A ≃ₐ[R] Module.End Bᵐᵒᵖ P :=
   AlgEquiv.ofBijective C.leftEndAlgHom (C.leftEndAlgHom_bijective_of_one_mem_fstTraceIdeal h1)
+
 /-- Evaluation of `C.leftEndAlgEquiv h1 a` at `p` is the left action `a • p`. -/
 @[simp, grind =] theorem leftEndAlgEquiv_apply (h1 : (1 : A) ∈ C.fstTraceIdeal) (a : A) (p : P) :
     C.leftEndAlgEquiv h1 a p = a • p := (rfl)
@@ -460,6 +497,7 @@ def homP [SMulCommClass A Bᵐᵒᵖ P] (_C : MoritaPairing R A B P Q) :
       map_smul' := fun _ _ ↦ HomMod.ext (LinearMap.comp_assoc _ _ _) }
   map_id _ := ModuleCat.hom_ext <| LinearMap.ext fun _ ↦ HomMod.ext rfl
   map_comp _ _ := ModuleCat.hom_ext <| LinearMap.ext fun _ ↦ HomMod.ext rfl
+
 /-- Action of `C.homP.map g` on `f : HomMod A B P M₁` postcomposes with `g.hom`. -/
 @[simp, grind =] theorem homP_map_hom_apply [SMulCommClass A Bᵐᵒᵖ P] (C : MoritaPairing R A B P Q)
     {M₁ M₂ : ModuleCat.{u} A} (g : M₁ ⟶ M₂) (f : HomMod A B P M₁) (p : P) :
@@ -480,6 +518,7 @@ instance instLinearHomP [IsScalarTower R A P] [IsScalarTower R Bᵐᵒᵖ P] [SM
 @[expose]
 def homQ [SMulCommClass B Aᵐᵒᵖ Q] (C : MoritaPairing R A B P Q) :
     ModuleCat.{u} B ⥤ ModuleCat.{u} A := C.symm.homP
+
 /-- `C.homQ` is an `R`-linear functor. -/
 instance instLinearHomQ [IsScalarTower R B Q] [IsScalarTower R Aᵐᵒᵖ Q] [SMulCommClass B Aᵐᵒᵖ Q]
     (C : MoritaPairing R A B P Q) : C.homQ.Linear R := C.symm.instLinearHomP
@@ -499,6 +538,7 @@ def homUnitHom [SMulCommClass A Bᵐᵒᵖ P] [SMulCommClass B Aᵐᵒᵖ Q]
   map_smul' a m := HomMod.ext <| LinearMap.ext fun q ↦ HomMod.ext <| LinearMap.ext fun p ↦ by
     change C.fstPairing p q • (a • m) = C.fstPairing p (op a • q) • m
     rw [C.fstPairing_smul_right, mul_smul]
+
 /-- Evaluation of `C.homUnitHom M m` at `q : Q` and `p : P` equals `C.fstPairing p q • m`. -/
 @[simp, grind =] theorem homUnitHom_apply [SMulCommClass A Bᵐᵒᵖ P] [SMulCommClass B Aᵐᵒᵖ Q]
     (C : MoritaPairing R A B P Q) (M : ModuleCat.{u} A) (m : M) (q : Q) (p : P) :
@@ -569,12 +609,15 @@ noncomputable def moritaEquivalence (h : C.IsStrict) : MoritaEquivalence R A B w
       change C.fstPairing x q • f'.hom p = f'.hom (op (C.symm.fstPairing q p) • x)
       rw [C.symm_fstPairing, ← f'.hom.map_smul, C.fstPairing_smul_eq_sndPairing]
   linear := C.instLinearHomP
+
 /-- The forward functor of `C.moritaEquivalence h` is `C.homP`. -/
 @[simp, grind =] theorem moritaEquivalence_functor (h : C.IsStrict) :
     (C.moritaEquivalence h).eqv.functor = C.homP := (rfl)
+
 /-- The inverse functor of `C.moritaEquivalence h` is `C.homQ`. -/
 @[simp, grind =] theorem moritaEquivalence_inverse (h : C.IsStrict) :
     (C.moritaEquivalence h).eqv.inverse = C.homQ := (rfl)
+
 /-- Every strict `R`-linear Morita pairing in universe `u` witnesses `IsMoritaEquivalent R A B`. -/
 theorem isMoritaEquivalent (h : C.IsStrict) : IsMoritaEquivalent R A B :=
   ⟨⟨C.moritaEquivalence h⟩⟩
@@ -712,6 +755,7 @@ section IntWitnesses
 /-- Positive strict witness: `ofModule ℤ ℤ (Fin 2 → ℤ)` is strict. -/
 theorem isStrict_ofModule_int_fin_two : (ofModule ℤ ℤ (Fin 2 → ℤ)).IsStrict :=
   (isStrict_ofModule_iff (R := ℤ) (A := ℤ) (P := Fin 2 → ℤ)).mpr inferInstance
+
 /-- `ofModule ℤ ℤ (Fin 2 → ℤ)` realizes `IsMoritaEquivalent ℤ ℤ (Module.End ℤ (Fin 2 → ℤ))ᵐᵒᵖ`. -/
 theorem isMoritaEquivalent_int_end_fin_two_op :
     IsMoritaEquivalent ℤ ℤ (Module.End ℤ (Fin 2 → ℤ))ᵐᵒᵖ :=
@@ -719,26 +763,32 @@ theorem isMoritaEquivalent_int_end_fin_two_op :
 
 /-- The even-integer ideal `2ℤ = Ideal.span {(2 : ℤ)}`. -/
 abbrev twoIntIdeal : Ideal ℤ := Ideal.span {(2 : ℤ)}
+
 /-- Right `ℤ`-module structure (`Module ℤᵐᵒᵖ`) on `2ℤ`. -/
 scoped instance instModuleOpTwoIntIdeal : Module ℤᵐᵒᵖ ↥twoIntIdeal :=
   let _ : SMul ℤᵐᵒᵖ ↥twoIntIdeal := ⟨fun a x ↦ ⟨x.1 * a.unop, twoIntIdeal.mul_mem_right a.unop x.2⟩⟩
   Function.Injective.module ℤᵐᵒᵖ twoIntIdeal.subtype.toAddMonoidHom Subtype.val_injective
     (fun _ _ ↦ rfl)
+
 /-- Scalar tower `ℤ → ℤᵐᵒᵖ → ↥twoIntIdeal`. -/
 scoped instance instIsScalarTowerOpTwoIntIdeal : IsScalarTower ℤ ℤᵐᵒᵖ ↥twoIntIdeal where
   smul_assoc r a x := Subtype.ext (mul_smul_comm r x.1 a.unop)
+
 /-- Commutativity between left and right `ℤ`-actions on `↥twoIntIdeal`. -/
 scoped instance instSMulCommClassTwoIntIdeal : SMulCommClass ℤ ℤᵐᵒᵖ ↥twoIntIdeal where
   smul_comm a b x := Subtype.ext (mul_assoc a x.1 b.unop).symm
+
 /-- Nontriviality of `2ℤ`. -/
 scoped instance instNontrivialTwoIntIdeal : Nontrivial ↥twoIntIdeal :=
   ⟨⟨2, Ideal.mem_span_singleton_self 2⟩, 0, fun h ↦ by
     have hv := congrArg Subtype.val h; norm_num at hv⟩
+
 /-- Faithfulness of `2ℤ` as a `ℤ`-module. -/
 scoped instance instFaithfulSMulTwoIntIdeal : FaithfulSMul ℤ ↥twoIntIdeal where
   eq_of_smul_eq_smul {r s} hrs := by
     have h2 := congrArg Subtype.val (hrs ⟨2, Ideal.mem_span_singleton_self 2⟩)
     change r * 2 = s * 2 at h2; omega
+
 /-- `ℤ`-linear equivalence `ℤ ≃ₗ[ℤ] ↥twoIntIdeal` sending `n ↦ 2 * n`. -/
 def intEquivTwoIntIdeal : ℤ ≃ₗ[ℤ] ↥twoIntIdeal where
   toFun n := ⟨2 * n, Ideal.mem_span_singleton.mpr ⟨n, rfl⟩⟩
@@ -777,6 +827,7 @@ theorem one_notMem_fstTraceIdeal_twoIntMoritaPairing :
   have hdvd : (2 : ℤ) ∣ ∑ i, twoIntMoritaPairing.fstPairing (p i) (q i) :=
     Finset.dvd_sum fun i _ ↦ dvd_mul_of_dvd_left (Ideal.mem_span_singleton.mp (p i).2) (q i)
   rw [hsum] at hdvd; omega
+
 /-- `(1 : ℤ) ∉ twoIntMoritaPairing.sndTraceIdeal`. -/
 theorem one_notMem_sndTraceIdeal_twoIntMoritaPairing :
     (1 : ℤ) ∉ twoIntMoritaPairing.sndTraceIdeal := by
@@ -784,6 +835,7 @@ theorem one_notMem_sndTraceIdeal_twoIntMoritaPairing :
   have hdvd : (2 : ℤ) ∣ ∑ j, twoIntMoritaPairing.sndPairing (q j) (p j) :=
     Finset.dvd_sum fun j _ ↦ dvd_mul_of_dvd_right (Ideal.mem_span_singleton.mp (p j).2) (q j)
   rw [hsum] at hdvd; omega
+
 /-- `twoIntMoritaPairing` is not strict despite `2ℤ` and `ℤ` being faithful free `ℤ`-modules. -/
 theorem not_isStrict_twoIntMoritaPairing : ¬ twoIntMoritaPairing.IsStrict :=
   fun h ↦ one_notMem_fstTraceIdeal_twoIntMoritaPairing (twoIntMoritaPairing.isStrict_iff.mp h).1

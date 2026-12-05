@@ -69,6 +69,13 @@ name = "axioms"
 srcDir = "scripts"
 root = "Axioms"
 
+# Kernel-level hygiene & baseline declaration-lock audit (`lake exe kernel-check`).
+[[lean_exe]]
+name = "kernel-check"
+srcDir = "scripts"
+root = "KernelCheck"
+supportInterpreter = true
+
 # Unified prebuilt cache fetcher (`lake exe cache get`).
 [[lean_exe]]
 name = "cache"

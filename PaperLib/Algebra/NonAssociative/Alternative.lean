@@ -184,9 +184,11 @@ instance instIsAlternative [IsAlternative A] : IsAlternative Aᵐᵒᵖ where
 /-- `Aᵐᵒᵖ` is flexible if and only if `A` is flexible. -/
 @[simp] theorem isFlexible_iff : IsFlexible Aᵐᵒᵖ ↔ IsFlexible A :=
   ⟨fun h ↦ ⟨fun x y ↦ op_injective (h.flexible (op x) (op y)).symm⟩, fun _ ↦ inferInstance⟩
+
 /-- `Aᵐᵒᵖ` is left alternative if and only if `A` is right alternative. -/
 @[simp] theorem isLeftAlternative_iff : IsLeftAlternative Aᵐᵒᵖ ↔ IsRightAlternative A :=
   ⟨fun h ↦ ⟨fun x y ↦ op_injective (h.left_alt (op y) (op x)).symm⟩, fun _ ↦ inferInstance⟩
+
 /-- `Aᵐᵒᵖ` is right alternative if and only if `A` is left alternative. -/
 @[simp] theorem isRightAlternative_iff : IsRightAlternative Aᵐᵒᵖ ↔ IsLeftAlternative A :=
   ⟨fun h ↦ ⟨fun x y ↦ op_injective (h.right_alt (op y) (op x)).symm⟩, fun _ ↦ inferInstance⟩
@@ -897,6 +899,7 @@ instance instZero [Zero R] : Zero (NonAltRing R) := ⟨⟨0, 0⟩⟩
 
 /-- First coordinate of `0 : NonAltRing R` is `0`. -/
 @[simp, grind =] theorem zero_fst [Zero R] : (0 : NonAltRing R).fst = (0 : R) := (rfl)
+
 /-- Second coordinate of `0 : NonAltRing R` is `0`. -/
 @[simp, grind =] theorem zero_snd [Zero R] : (0 : NonAltRing R).snd = (0 : R) := (rfl)
 
@@ -909,6 +912,7 @@ instance instAdd [Add R] : Add (NonAltRing R) := ⟨fun x y ↦ ⟨x.fst + y.fst
 /-- First coordinate of a sum in `NonAltRing R`. -/
 @[simp, grind =]
 theorem add_fst [Add R] (x y : NonAltRing R) : (x + y).fst = x.fst + y.fst := (rfl)
+
 /-- Second coordinate of a sum in `NonAltRing R`. -/
 @[simp, grind =]
 theorem add_snd [Add R] (x y : NonAltRing R) : (x + y).snd = x.snd + y.snd := (rfl)
@@ -918,6 +922,7 @@ instance instNeg [Neg R] : Neg (NonAltRing R) := ⟨fun x ↦ ⟨-x.fst, -x.snd�
 
 /-- First coordinate of a negation in `NonAltRing R`. -/
 @[simp, grind =] theorem neg_fst [Neg R] (x : NonAltRing R) : (-x).fst = -x.fst := (rfl)
+
 /-- Second coordinate of a negation in `NonAltRing R`. -/
 @[simp, grind =] theorem neg_snd [Neg R] (x : NonAltRing R) : (-x).snd = -x.snd := (rfl)
 
@@ -927,6 +932,7 @@ instance instSub [Sub R] : Sub (NonAltRing R) := ⟨fun x y ↦ ⟨x.fst - y.fst
 /-- First coordinate of a difference in `NonAltRing R`. -/
 @[simp, grind =]
 theorem sub_fst [Sub R] (x y : NonAltRing R) : (x - y).fst = x.fst - y.fst := (rfl)
+
 /-- Second coordinate of a difference in `NonAltRing R`. -/
 @[simp, grind =]
 theorem sub_snd [Sub R] (x y : NonAltRing R) : (x - y).snd = x.snd - y.snd := (rfl)
@@ -937,6 +943,7 @@ instance instSMul [SMul S R] : SMul S (NonAltRing R) := ⟨fun s x ↦ ⟨s • 
 /-- First coordinate of a scalar multiple in `NonAltRing R`. -/
 @[simp, grind =]
 theorem smul_fst [SMul S R] (s : S) (x : NonAltRing R) : (s • x).fst = s • x.fst := (rfl)
+
 /-- Second coordinate of a scalar multiple in `NonAltRing R`. -/
 @[simp, grind =]
 theorem smul_snd [SMul S R] (s : S) (x : NonAltRing R) : (s • x).snd = s • x.snd := (rfl)
@@ -947,6 +954,7 @@ instance instMul [Zero R] [Mul R] : Mul (NonAltRing R) := ⟨fun x y ↦ ⟨x.fs
 /-- First coordinate of a product in `NonAltRing R`. -/
 @[simp, grind =]
 theorem mul_fst [Zero R] [Mul R] (x y : NonAltRing R) : (x * y).fst = x.fst * y.snd := (rfl)
+
 /-- Second coordinate of a product in `NonAltRing R` is `0`. -/
 @[simp, grind =]
 theorem mul_snd [Zero R] [Mul R] (x y : NonAltRing R) : (x * y).snd = 0 := (rfl)

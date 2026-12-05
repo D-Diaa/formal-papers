@@ -67,6 +67,7 @@ def leg1 (K : Matrix (Fin 2) (Fin 2) A) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 
 
 theorem leg1_def (K : Matrix (Fin 2) (Fin 2) A) :
     leg1 K = Matrix.of fun p q ↦ if p.2 = q.2 then K p.1 q.1 else 0 := rfl
+
 @[simp] theorem leg1_apply (K : Matrix (Fin 2) (Fin 2) A) (p q : Fin 2 × Fin 2) :
     leg1 K p q = if p.2 = q.2 then K p.1 q.1 else 0 := rfl
 
@@ -76,10 +77,14 @@ def leg2 (K : Matrix (Fin 2) (Fin 2) A) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 
 
 theorem leg2_def (K : Matrix (Fin 2) (Fin 2) A) :
     leg2 K = Matrix.of fun p q ↦ if p.1 = q.1 then K p.2 q.2 else 0 := rfl
+
 @[simp] theorem leg2_apply (K : Matrix (Fin 2) (Fin 2) A) (p q : Fin 2 × Fin 2) :
     leg2 K p q = if p.1 = q.1 then K p.2 q.2 else 0 := rfl
+
 @[simp] theorem leg1_zero : leg1 (0 : Matrix (Fin 2) (Fin 2) A) = 0 := by ext p q; simp
+
 @[simp] theorem leg2_zero : leg2 (0 : Matrix (Fin 2) (Fin 2) A) = 0 := by ext p q; simp
+
 /-- Functoriality of `QuantumGroup.UqGl2.leg1` under zero-preserving maps. -/
 theorem leg1_map {B : Type*} [Zero B] (K : Matrix (Fin 2) (Fin 2) A) (f : A → B)
     (hf : f 0 = 0) : leg1 (K.map f) = (leg1 K).map f := by
@@ -94,23 +99,32 @@ end LegBasic
 
 @[simp] theorem leg1_one {A : Type*} [Zero A] [One A] :
     leg1 (1 : Matrix (Fin 2) (Fin 2) A) = 1 := by ext p q; fin_cases p <;> fin_cases q <;> simp
+
 @[simp] theorem leg2_one {A : Type*} [Zero A] [One A] :
     leg2 (1 : Matrix (Fin 2) (Fin 2) A) = 1 := by ext p q; fin_cases p <;> fin_cases q <;> simp
+
 @[simp] theorem leg1_add {A : Type*} [AddZeroClass A] (K L : Matrix (Fin 2) (Fin 2) A) :
     leg1 (K + L) = leg1 K + leg1 L := by ext p q; by_cases h : p.2 = q.2 <;> simp [h]
+
 @[simp] theorem leg2_add {A : Type*} [AddZeroClass A] (K L : Matrix (Fin 2) (Fin 2) A) :
     leg2 (K + L) = leg2 K + leg2 L := by ext p q; by_cases h : p.1 = q.1 <;> simp [h]
+
 @[simp] theorem leg1_neg {A : Type*} [SubNegZeroMonoid A] (K : Matrix (Fin 2) (Fin 2) A) :
     leg1 (-K) = -leg1 K := by ext p q; by_cases h : p.2 = q.2 <;> simp [h]
+
 @[simp] theorem leg2_neg {A : Type*} [SubNegZeroMonoid A] (K : Matrix (Fin 2) (Fin 2) A) :
     leg2 (-K) = -leg2 K := by ext p q; by_cases h : p.1 = q.1 <;> simp [h]
+
 @[simp] theorem leg1_sub {A : Type*} [SubNegZeroMonoid A] (K L : Matrix (Fin 2) (Fin 2) A) :
     leg1 (K - L) = leg1 K - leg1 L := by ext p q; by_cases h : p.2 = q.2 <;> simp [h]
+
 @[simp] theorem leg2_sub {A : Type*} [SubNegZeroMonoid A] (K L : Matrix (Fin 2) (Fin 2) A) :
     leg2 (K - L) = leg2 K - leg2 L := by ext p q; by_cases h : p.1 = q.1 <;> simp [h]
+
 @[simp] theorem leg1_smul {R A : Type*} [Zero A] [SMulZeroClass R A] (c : R)
     (K : Matrix (Fin 2) (Fin 2) A) : leg1 (c • K) = c • leg1 K := by
   ext p q; by_cases h : p.2 = q.2 <;> simp [h]
+
 @[simp] theorem leg2_smul {R A : Type*} [Zero A] [SMulZeroClass R A] (c : R)
     (K : Matrix (Fin 2) (Fin 2) A) : leg2 (c • K) = c • leg2 K := by
   ext p q; by_cases h : p.1 = q.1 <;> simp [h]
@@ -156,25 +170,34 @@ def swapLeg {A : Type*} (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
 
 theorem swapLeg_def {A : Type*} (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     swapLeg M = Matrix.of fun p q ↦ M p.swap q.swap := rfl
+
 @[simp] theorem swapLeg_apply {A : Type*} (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A)
     (p q : Fin 2 × Fin 2) : swapLeg M p q = M p.swap q.swap := rfl
+
 @[simp] theorem swapLeg_swapLeg {A : Type*} (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     swapLeg (swapLeg M) = M := by ext p q; simp
+
 /-- Functoriality of `QuantumGroup.UqGl2.swapLeg` under arbitrary maps. -/
 theorem swapLeg_map {A B : Type*} (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) (f : A → B) :
     swapLeg (M.map f) = (swapLeg M).map f := rfl
+
 @[simp] theorem swapLeg_leg1 {A : Type*} [Zero A] (K : Matrix (Fin 2) (Fin 2) A) :
     swapLeg (leg1 K) = leg2 K := by ext p q; simp
+
 @[simp] theorem swapLeg_leg2 {A : Type*} [Zero A] (K : Matrix (Fin 2) (Fin 2) A) :
     swapLeg (leg2 K) = leg1 K := by ext p q; simp
+
 @[simp] theorem swapLeg_add {A : Type*} [Add A]
     (M N : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     swapLeg (M + N) = swapLeg M + swapLeg N := rfl
+
 @[simp] theorem swapLeg_neg {A : Type*} [Neg A] (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     swapLeg (-M) = -swapLeg M := rfl
+
 @[simp] theorem swapLeg_sub {A : Type*} [Sub A]
     (M N : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     swapLeg (M - N) = swapLeg M - swapLeg N := rfl
+
 @[simp] theorem swapLeg_smul {R A : Type*} [SMul R A] (c : R)
     (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) : swapLeg (c • M) = c • swapLeg M := rfl
 
@@ -185,9 +208,11 @@ def permMatrix {A : Type*} [Zero A] [One A] : Matrix (Fin 2 × Fin 2) (Fin 2 × 
 theorem permMatrix_def {A : Type*} [Zero A] [One A] :
     (permMatrix : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) =
       Matrix.of fun p q ↦ if p = q.swap then 1 else 0 := rfl
+
 @[simp] theorem permMatrix_apply {A : Type*} [Zero A] [One A] (p q : Fin 2 × Fin 2) :
     (permMatrix : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) p q =
       if p = q.swap then 1 else 0 := rfl
+
 @[simp] theorem swapLeg_one {A : Type*} [Zero A] [One A] :
     swapLeg (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) = 1 := by
   ext p q; simp [Matrix.one_apply, Prod.swap_injective.eq_iff]
@@ -256,14 +281,18 @@ def tr12 {A : Type*} [AddCommMonoid A] (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fi
 
 theorem tr12_def {A : Type*} [AddCommMonoid A] (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     tr12 M = ∑ p : Fin 2 × Fin 2, M p p := rfl
+
 @[simp] theorem tr12_zero {A : Type*} [AddCommMonoid A] :
     tr12 (0 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) = 0 := by simp [tr12]
+
 @[simp] theorem tr12_add {A : Type*} [AddCommMonoid A]
     (M N : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     tr12 (M + N) = tr12 M + tr12 N := by simp [tr12, Finset.sum_add_distrib]
+
 @[simp] theorem tr12_smul {R A : Type*} [Monoid R] [AddCommMonoid A] [DistribMulAction R A]
     (c : R) (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     tr12 (c • M) = c • tr12 M := by simp [tr12, Finset.smul_sum]
+
 /-- Preservation of `QuantumGroup.UqGl2.tr12` under additive monoid homomorphisms. -/
 theorem tr12_map {A B : Type*} [AddCommMonoid A] [AddCommMonoid B]
     (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) (f : A →+ B) :
@@ -283,6 +312,7 @@ def pMinus (𝕜 : Type*) [Field 𝕜] : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2
   (2 : 𝕜)⁻¹ • (1 - permMatrix)
 
 theorem pMinus_def (𝕜 : Type*) [Field 𝕜] : pMinus 𝕜 = (2 : 𝕜)⁻¹ • (1 - permMatrix) := rfl
+
 @[simp] theorem pMinus_apply (𝕜 : Type*) [Field 𝕜] (p q : Fin 2 × Fin 2) :
     pMinus 𝕜 p q = (2 : 𝕜)⁻¹ * ((if p = q then 1 else 0) - if p = q.swap then 1 else 0) := rfl
 
@@ -337,6 +367,7 @@ def tensorLeft (M : Matrix (Fin 2) (Fin 2) A) : Matrix (Fin 2) (Fin 2) (A ⊗[�
 theorem tensorLeft_def (M : Matrix (Fin 2) (Fin 2) A) :
     (tensorLeft M : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) =
       Matrix.of fun i j ↦ M i j ⊗ₜ[𝕜] (1 : B) := rfl
+
 @[simp] theorem tensorLeft_apply (M : Matrix (Fin 2) (Fin 2) A) (i j : Fin 2) :
     (tensorLeft M : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) i j = M i j ⊗ₜ[𝕜] (1 : B) := rfl
 
@@ -348,6 +379,7 @@ def tensorRight (M : Matrix (Fin 2) (Fin 2) B) : Matrix (Fin 2) (Fin 2) (A ⊗[�
 theorem tensorRight_def (M : Matrix (Fin 2) (Fin 2) B) :
     (tensorRight M : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) =
       Matrix.of fun i j ↦ (1 : A) ⊗ₜ[𝕜] M i j := rfl
+
 @[simp] theorem tensorRight_apply (M : Matrix (Fin 2) (Fin 2) B) (i j : Fin 2) :
     (tensorRight M : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) i j = (1 : A) ⊗ₜ[𝕜] M i j := rfl
 
@@ -360,29 +392,37 @@ theorem tensorLeft_eq_includeLeft_mapMatrix (M : Matrix (Fin 2) (Fin 2) A) :
 theorem tensorRight_eq_includeRight_mapMatrix (M : Matrix (Fin 2) (Fin 2) B) :
     (tensorRight M : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) =
       (Algebra.TensorProduct.includeRight : B →ₐ[𝕜] A ⊗[𝕜] B).mapMatrix M := rfl
+
 @[simp] theorem tensorLeft_one :
     (tensorLeft (1 : Matrix (Fin 2) (Fin 2) A) : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) = 1 :=
   (Algebra.TensorProduct.includeLeft : A →ₐ[𝕜] A ⊗[𝕜] B).mapMatrix.map_one
+
 @[simp] theorem tensorRight_one :
     (tensorRight (1 : Matrix (Fin 2) (Fin 2) B) : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) = 1 :=
   (Algebra.TensorProduct.includeRight : B →ₐ[𝕜] A ⊗[𝕜] B).mapMatrix.map_one
+
 @[simp] theorem tensorLeft_add (M N : Matrix (Fin 2) (Fin 2) A) :
     (tensorLeft (M + N) : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) = tensorLeft M + tensorLeft N :=
   (Algebra.TensorProduct.includeLeft : A →ₐ[𝕜] A ⊗[𝕜] B).mapMatrix.map_add M N
+
 @[simp] theorem tensorRight_add (M N : Matrix (Fin 2) (Fin 2) B) :
     (tensorRight (M + N) : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) =
       tensorRight M + tensorRight N :=
   (Algebra.TensorProduct.includeRight : B →ₐ[𝕜] A ⊗[𝕜] B).mapMatrix.map_add M N
+
 @[simp] theorem tensorLeft_mul (M N : Matrix (Fin 2) (Fin 2) A) :
     (tensorLeft (M * N) : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) = tensorLeft M * tensorLeft N :=
   (Algebra.TensorProduct.includeLeft : A →ₐ[𝕜] A ⊗[𝕜] B).mapMatrix.map_mul M N
+
 @[simp] theorem tensorRight_mul (M N : Matrix (Fin 2) (Fin 2) B) :
     (tensorRight (M * N) : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) =
       tensorRight M * tensorRight N :=
   (Algebra.TensorProduct.includeRight : B →ₐ[𝕜] A ⊗[𝕜] B).mapMatrix.map_mul M N
+
 @[simp] theorem tensorLeft_smul (c : 𝕜) (M : Matrix (Fin 2) (Fin 2) A) :
     (tensorLeft (c • M) : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) = c • tensorLeft M :=
   map_smul (Algebra.TensorProduct.includeLeft : A →ₐ[𝕜] A ⊗[𝕜] B).mapMatrix c M
+
 @[simp] theorem tensorRight_smul (c : 𝕜) (M : Matrix (Fin 2) (Fin 2) B) :
     (tensorRight (c • M) : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) = c • tensorRight M :=
   map_smul (Algebra.TensorProduct.includeRight : B →ₐ[𝕜] A ⊗[𝕜] B).mapMatrix c M
@@ -396,6 +436,7 @@ def matMulTensor12 (T : Matrix (Fin 2) (Fin 2) A) (T' : Matrix (Fin 2) (Fin 2) B
 theorem matMulTensor12_def (T : Matrix (Fin 2) (Fin 2) A) (T' : Matrix (Fin 2) (Fin 2) B) :
     (matMulTensor12 T T' : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) =
       Matrix.of fun i j ↦ ∑ k : Fin 2, T i k ⊗ₜ[𝕜] T' k j := rfl
+
 @[simp] theorem matMulTensor12_apply (T : Matrix (Fin 2) (Fin 2) A)
     (T' : Matrix (Fin 2) (Fin 2) B) (i j : Fin 2) :
     (matMulTensor12 T T' : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) i j =
@@ -411,6 +452,7 @@ theorem matMulTensor212_def (T : Matrix (Fin 2) (Fin 2) B) (T' : Matrix (Fin 2) 
     (T'' : Matrix (Fin 2) (Fin 2) B) :
     (matMulTensor212 T T' T'' : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) =
       Matrix.of fun i j ↦ ∑ k : Fin 2, ∑ l : Fin 2, T' k l ⊗ₜ[𝕜] (T i k * T'' l j) := rfl
+
 @[simp] theorem matMulTensor212_apply (T : Matrix (Fin 2) (Fin 2) B)
     (T' : Matrix (Fin 2) (Fin 2) A) (T'' : Matrix (Fin 2) (Fin 2) B) (i j : Fin 2) :
     (matMulTensor212 T T' T'' : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) i j =
@@ -492,11 +534,13 @@ variable {𝕜 A B C D : Type*} [CommSemiring 𝕜]
 theorem algHom_mapMatrix_tensorLeft (φ : A ⊗[𝕜] B →ₐ[𝕜] C) (T : Matrix (Fin 2) (Fin 2) A) :
     φ.mapMatrix (tensorLeft T) = (φ.comp Algebra.TensorProduct.includeLeft).mapMatrix T := by
   ext i j; simp
+
 /-- Action of `φ : A ⊗[𝕜] B →ₐ[𝕜] C` on `QuantumGroup.UqGl2.tensorRight`. -/
 theorem algHom_mapMatrix_tensorRight (φ : A ⊗[𝕜] B →ₐ[𝕜] C) (T : Matrix (Fin 2) (Fin 2) B) :
     φ.mapMatrix (tensorRight T) =
       (φ.comp (Algebra.TensorProduct.includeRight : B →ₐ[𝕜] A ⊗[𝕜] B)).mapMatrix T := by
   ext i j; simp
+
 /-- Preservation of `QuantumGroup.UqGl2.matMulTensor12` under `AlgHom.mapMatrix`. -/
 theorem algHom_mapMatrix_matMulTensor12 (φ : A ⊗[𝕜] B →ₐ[𝕜] C)
     (T : Matrix (Fin 2) (Fin 2) A) (T' : Matrix (Fin 2) (Fin 2) B) :
@@ -505,6 +549,7 @@ theorem algHom_mapMatrix_matMulTensor12 (φ : A ⊗[𝕜] B →ₐ[𝕜] C)
         (φ.comp (Algebra.TensorProduct.includeRight : B →ₐ[𝕜] A ⊗[𝕜] B)).mapMatrix T' := by
   rw [matMulTensor12_eq_tensorLeft_mul_tensorRight, map_mul, algHom_mapMatrix_tensorLeft,
     algHom_mapMatrix_tensorRight]
+
 /-- Preservation of `QuantumGroup.UqGl2.matMulTensor212` under `AlgHom.mapMatrix`. -/
 theorem algHom_mapMatrix_matMulTensor212 (φ : A ⊗[𝕜] B →ₐ[𝕜] C)
     (T : Matrix (Fin 2) (Fin 2) B) (T' : Matrix (Fin 2) (Fin 2) A)
@@ -515,24 +560,28 @@ theorem algHom_mapMatrix_matMulTensor212 (φ : A ⊗[𝕜] B →ₐ[𝕜] C)
         (φ.comp (Algebra.TensorProduct.includeRight : B →ₐ[𝕜] A ⊗[𝕜] B)).mapMatrix T'' := by
   rw [matMulTensor212_eq_tensorRight_mul_tensorLeft_mul_tensorRight, map_mul, map_mul,
     algHom_mapMatrix_tensorRight, algHom_mapMatrix_tensorLeft, algHom_mapMatrix_tensorRight]
+
 /-- Functoriality of `QuantumGroup.UqGl2.tensorLeft` under `TensorProduct.map`. -/
 theorem tensorProduct_map_tensorLeft (f : A →ₐ[𝕜] C) (g : B →ₐ[𝕜] D)
     (T : Matrix (Fin 2) (Fin 2) A) :
     (TensorProduct.map f.toLinearMap g.toLinearMap).mapMatrix
         (tensorLeft T : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) =
       tensorLeft (f.mapMatrix T) := by ext i j; simp
+
 /-- Functoriality of `QuantumGroup.UqGl2.tensorRight` under `TensorProduct.map`. -/
 theorem tensorProduct_map_tensorRight (f : A →ₐ[𝕜] C) (g : B →ₐ[𝕜] D)
     (T : Matrix (Fin 2) (Fin 2) B) :
     (TensorProduct.map f.toLinearMap g.toLinearMap).mapMatrix
         (tensorRight T : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) =
       tensorRight (g.mapMatrix T) := by ext i j; simp
+
 /-- Functoriality of `QuantumGroup.UqGl2.matMulTensor12` under `TensorProduct.map`. -/
 theorem tensorProduct_map_matMulTensor12 (f : A →ₐ[𝕜] C) (g : B →ₐ[𝕜] D)
     (T : Matrix (Fin 2) (Fin 2) A) (T' : Matrix (Fin 2) (Fin 2) B) :
     (TensorProduct.map f.toLinearMap g.toLinearMap).mapMatrix
         (matMulTensor12 T T' : Matrix (Fin 2) (Fin 2) (A ⊗[𝕜] B)) =
       matMulTensor12 (f.mapMatrix T) (g.mapMatrix T') := by ext i j; simp
+
 /-- Functoriality of `QuantumGroup.UqGl2.matMulTensor212` under `TensorProduct.map`. -/
 theorem tensorProduct_map_matMulTensor212 (f : A →ₐ[𝕜] C) (g : B →ₐ[𝕜] D)
     (T : Matrix (Fin 2) (Fin 2) B) (T' : Matrix (Fin 2) (Fin 2) A)
@@ -560,6 +609,7 @@ def embed12 [DecidableEq ι] (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
 theorem embed12_def [DecidableEq ι] (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     (embed12 M : Matrix (Fin 2 × Fin 2 × ι) (Fin 2 × Fin 2 × ι) A) =
       Matrix.of fun p q ↦ if p.2.2 = q.2.2 then M (p.1, p.2.1) (q.1, q.2.1) else 0 := rfl
+
 @[simp] theorem embed12_apply [DecidableEq ι] (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A)
     (p q : Fin 2 × Fin 2 × ι) :
     embed12 M p q = if p.2.2 = q.2.2 then M (p.1, p.2.1) (q.1, q.2.1) else 0 := rfl
@@ -572,6 +622,7 @@ def embed13Mat (K : Matrix (Fin 2 × ι) (Fin 2 × ι) A) :
 theorem embed13Mat_def (K : Matrix (Fin 2 × ι) (Fin 2 × ι) A) :
     embed13Mat K =
       Matrix.of fun p q ↦ if p.2.1 = q.2.1 then K (p.1, p.2.2) (q.1, q.2.2) else 0 := rfl
+
 @[simp] theorem embed13Mat_apply (K : Matrix (Fin 2 × ι) (Fin 2 × ι) A)
     (p q : Fin 2 × Fin 2 × ι) :
     embed13Mat K p q = if p.2.1 = q.2.1 then K (p.1, p.2.2) (q.1, q.2.2) else 0 := rfl
@@ -583,6 +634,7 @@ def embed23Mat (K : Matrix (Fin 2 × ι) (Fin 2 × ι) A) :
 
 theorem embed23Mat_def (K : Matrix (Fin 2 × ι) (Fin 2 × ι) A) :
     embed23Mat K = Matrix.of fun p q ↦ if p.1 = q.1 then K p.2 q.2 else 0 := rfl
+
 @[simp] theorem embed23Mat_apply (K : Matrix (Fin 2 × ι) (Fin 2 × ι) A)
     (p q : Fin 2 × Fin 2 × ι) :
     embed23Mat K p q = if p.1 = q.1 then K p.2 q.2 else 0 := rfl
@@ -593,6 +645,7 @@ def embed13Pair (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
 
 theorem embed13Pair_def (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     embed13Pair M = embed13Mat M := rfl
+
 @[simp] theorem embed13Pair_apply (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A)
     (p q : Fin 2 × Fin 2 × Fin 2) :
     embed13Pair M p q = if p.2.1 = q.2.1 then M (p.1, p.2.2) (q.1, q.2.2) else 0 := rfl
@@ -603,6 +656,7 @@ def embed23Pair (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
 
 theorem embed23Pair_def (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     embed23Pair M = embed23Mat M := rfl
+
 @[simp] theorem embed23Pair_apply (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A)
     (p q : Fin 2 × Fin 2 × Fin 2) :
     embed23Pair M p q = if p.1 = q.1 then M p.2 q.2 else 0 := rfl
@@ -630,33 +684,41 @@ end EmbedZero
       Matrix (Fin 2 × Fin 2 × ι) (Fin 2 × Fin 2 × ι) A) = 1 := by
   ext ⟨i₁, i₂, a⟩ ⟨j₁, j₂, b⟩; by_cases hab : a = b <;> by_cases h1 : i₁ = j₁ <;>
     by_cases h2 : i₂ = j₂ <;> simp [Matrix.one_apply, hab, h1, h2]
+
 @[simp] theorem embed13Mat_one {A ι : Type*} [Zero A] [One A] [DecidableEq ι] :
     embed13Mat (1 : Matrix (Fin 2 × ι) (Fin 2 × ι) A) = 1 := by
   ext ⟨i₁, i₂, a⟩ ⟨j₁, j₂, b⟩; by_cases h2 : i₂ = j₂ <;> by_cases h1 : i₁ = j₁ <;>
     by_cases hab : a = b <;> simp [Matrix.one_apply, h2, h1, hab]
+
 @[simp] theorem embed23Mat_one {A ι : Type*} [Zero A] [One A] [DecidableEq ι] :
     embed23Mat (1 : Matrix (Fin 2 × ι) (Fin 2 × ι) A) = 1 := by
   ext ⟨i₁, i₂, a⟩ ⟨j₁, j₂, b⟩; by_cases h1 : i₁ = j₁ <;> by_cases h2 : i₂ = j₂ <;>
     by_cases hab : a = b <;> simp [Matrix.one_apply, h1, h2, hab]
+
 @[simp] theorem embed12_add {A ι : Type*} [AddZeroClass A] [DecidableEq ι]
     (M N : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     (embed12 (M + N) : Matrix (Fin 2 × Fin 2 × ι) (Fin 2 × Fin 2 × ι) A) =
       embed12 M + embed12 N := by ext p q; by_cases h : p.2.2 = q.2.2 <;> simp [h]
+
 @[simp] theorem embed13Mat_add {A ι : Type*} [AddZeroClass A]
     (K L : Matrix (Fin 2 × ι) (Fin 2 × ι) A) :
     embed13Mat (K + L) = embed13Mat K + embed13Mat L := by
   ext p q; by_cases h : p.2.1 = q.2.1 <;> simp [h]
+
 @[simp] theorem embed23Mat_add {A ι : Type*} [AddZeroClass A]
     (K L : Matrix (Fin 2 × ι) (Fin 2 × ι) A) :
     embed23Mat (K + L) = embed23Mat K + embed23Mat L := by
   ext p q; by_cases h : p.1 = q.1 <;> simp [h]
+
 @[simp] theorem embed12_smul {R A ι : Type*} [Zero A] [SMulZeroClass R A] [DecidableEq ι]
     (c : R) (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) :
     (embed12 (c • M) : Matrix (Fin 2 × Fin 2 × ι) (Fin 2 × Fin 2 × ι) A) = c • embed12 M := by
   ext p q; by_cases h : p.2.2 = q.2.2 <;> simp [h]
+
 @[simp] theorem embed13Mat_smul {R A ι : Type*} [Zero A] [SMulZeroClass R A]
     (c : R) (K : Matrix (Fin 2 × ι) (Fin 2 × ι) A) :
     embed13Mat (c • K) = c • embed13Mat K := by ext p q; by_cases h : p.2.1 = q.2.1 <;> simp [h]
+
 @[simp] theorem embed23Mat_smul {R A ι : Type*} [Zero A] [SMulZeroClass R A]
     (c : R) (K : Matrix (Fin 2 × ι) (Fin 2 × ι) A) :
     embed23Mat (c • K) = c • embed23Mat K := by ext p q; by_cases h : p.1 = q.1 <;> simp [h]
@@ -711,13 +773,17 @@ def blockMatrix {A ι : Type*} (K : Matrix (Fin 2) (Fin 2) (Matrix ι ι A)) :
 
 theorem blockMatrix_def {A ι : Type*} (K : Matrix (Fin 2) (Fin 2) (Matrix ι ι A)) :
     blockMatrix K = Matrix.of fun p q ↦ K p.1 q.1 p.2 q.2 := rfl
+
 @[simp] theorem blockMatrix_apply {A ι : Type*} (K : Matrix (Fin 2) (Fin 2) (Matrix ι ι A))
     (p q : Fin 2 × ι) : blockMatrix K p q = K p.1 q.1 p.2 q.2 := rfl
+
 @[simp] theorem blockMatrix_add {A ι : Type*} [Add A]
     (K L : Matrix (Fin 2) (Fin 2) (Matrix ι ι A)) :
     blockMatrix (K + L) = blockMatrix K + blockMatrix L := rfl
+
 @[simp] theorem blockMatrix_smul {R A ι : Type*} [SMul R A] (c : R)
     (K : Matrix (Fin 2) (Fin 2) (Matrix ι ι A)) : blockMatrix (c • K) = c • blockMatrix K := rfl
+
 /-- Functoriality of `QuantumGroup.UqGl2.blockMatrix` under arbitrary entrywise maps. -/
 theorem blockMatrix_map {A B ι : Type*} (K : Matrix (Fin 2) (Fin 2) (Matrix ι ι A)) (f : A → B) :
     blockMatrix (K.map fun M ↦ M.map f) = (blockMatrix K).map f := rfl
@@ -752,6 +818,7 @@ def blockMatrixEquiv (𝕜 : Type*) {ι A : Type*} [CommSemiring 𝕜] [Semiring
 @[simp] theorem blockMatrixEquiv_apply (𝕜 : Type*) {ι A : Type*} [CommSemiring 𝕜] [Semiring A]
     [Algebra 𝕜 A] [Fintype ι] [DecidableEq ι]
     (K : Matrix (Fin 2) (Fin 2) (Matrix ι ι A)) : blockMatrixEquiv 𝕜 K = blockMatrix K := rfl
+
 @[simp] theorem blockMatrixEquiv_symm_apply (𝕜 : Type*) {ι A : Type*} [CommSemiring 𝕜]
     [Semiring A] [Algebra 𝕜 A] [Fintype ι] [DecidableEq ι]
     (M : Matrix (Fin 2 × ι) (Fin 2 × ι) A) (i j : Fin 2) (a b : ι) :
@@ -780,6 +847,7 @@ theorem rMatrix_def (q : 𝕜) :
       if p = r then (if p.1 = p.2 then q else 1)
       else if p = (0, 1) ∧ r = (1, 0) then q - q⁻¹
       else 0 := rfl
+
 @[simp] theorem rMatrix_apply (q : 𝕜) (p r : Fin 2 × Fin 2) :
     rMatrix q p r =
       if p = r then (if p.1 = p.2 then q else 1)
@@ -788,29 +856,40 @@ theorem rMatrix_def (q : 𝕜) :
 
 /-- Inverse $R$-matrix $R^{-1} = R|_{q \mapsto q^{-1}}$. -/
 def rMatrixInv (q : 𝕜) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) 𝕜 := rMatrix q⁻¹
+
 theorem rMatrixInv_def (q : 𝕜) : rMatrixInv q = rMatrix q⁻¹ := rfl
+
 @[simp] theorem rMatrixInv_apply (q : 𝕜) (p r : Fin 2 × Fin 2) :
     rMatrixInv q p r = rMatrix q⁻¹ p r := rfl
+
 /-- Leg-swapped $R$-matrix $R_{21} = P R P$. -/
 def rMatrix21 (q : 𝕜) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) 𝕜 := swapLeg (rMatrix q)
+
 theorem rMatrix21_def (q : 𝕜) : rMatrix21 q = swapLeg (rMatrix q) := rfl
+
 @[simp] theorem rMatrix21_apply (q : 𝕜) (p r : Fin 2 × Fin 2) :
     rMatrix21 q p r = rMatrix q p.swap r.swap := rfl
+
 /-- Temperley--Lieb / Hecke generator $U = P R - q I$. -/
 def heckeU (q : 𝕜) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) 𝕜 :=
   permMatrix * rMatrix q - q • 1
+
 theorem heckeU_def (q : 𝕜) : heckeU q = permMatrix * rMatrix q - q • 1 := rfl
+
 @[simp] theorem heckeU_apply (q : 𝕜) (p r : Fin 2 × Fin 2) :
     heckeU q p r = rMatrix q p.swap r - q * (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) 𝕜) p r :=
   by simp [heckeU, permMatrix_mul_apply]
+
 /-- Right inverse relation $R R^{-1} = I$ when $q \ne 0$. -/
 theorem rMatrix_mul_rMatrixInv (q : 𝕜) (hq : q ≠ 0) : rMatrix q * rMatrixInv q = 1 := by
   ext p r; rw [Matrix.mul_apply, Fintype.sum_prod_type]
   fin_cases p <;> fin_cases r <;> simp <;> field_simp
+
 /-- Left inverse relation $R^{-1} R = I$ when $q \ne 0$. -/
 theorem rMatrixInv_mul_rMatrix (q : 𝕜) (hq : q ≠ 0) : rMatrixInv q * rMatrix q = 1 := by
   ext p r; rw [Matrix.mul_apply, Fintype.sum_prod_type]
   fin_cases p <;> fin_cases r <;> simp <;> field_simp
+
 /-- Hecke skein relation $R - P R^{-1} P = (q - q^{-1}) P$. -/
 theorem rMatrix_sub_swap_inv (q : 𝕜) :
     rMatrix q - permMatrix * rMatrixInv q * permMatrix = (q - q⁻¹) • permMatrix := by
@@ -915,11 +994,13 @@ theorem rMatrixSpectral_def (q u : 𝕜) :
       if p = r then (if p.1 = p.2 then u * q - u⁻¹ * q⁻¹ else u - u⁻¹)
       else if p = r.swap then q - q⁻¹
       else 0 := rfl
+
 @[simp] theorem rMatrixSpectral_apply (q u : 𝕜) (p r : Fin 2 × Fin 2) :
     rMatrixSpectral q u p r =
       if p = r then (if p.1 = p.2 then u * q - u⁻¹ * q⁻¹ else u - u⁻¹)
       else if p = r.swap then q - q⁻¹
       else 0 := rfl
+
 @[simp] theorem rMatrixSpectral_swapLeg (q u : 𝕜) :
     swapLeg (rMatrixSpectral q u) = rMatrixSpectral q u := by
   ext p r; fin_cases p <;> fin_cases r <;> simp
@@ -947,6 +1028,7 @@ def rMatrixNonSymm (q u : 𝕜) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) 𝕜 
 
 theorem rMatrixNonSymm_def (q u : 𝕜) :
     rMatrixNonSymm q u = u • rMatrix q - u⁻¹ • swapLeg (rMatrixInv q) := rfl
+
 @[simp] theorem rMatrixNonSymm_apply (q u : 𝕜) (p r : Fin 2 × Fin 2) :
     rMatrixNonSymm q u p r = u * rMatrix q p r - u⁻¹ * rMatrix q⁻¹ p.swap r.swap := rfl
 
@@ -957,6 +1039,7 @@ def similMatrix (uHalf : 𝕜) : Matrix (Fin 2) (Fin 2) 𝕜 :=
 theorem similMatrix_def (uHalf : 𝕜) :
     similMatrix uHalf =
       Matrix.of fun i j ↦ if i = j then (if i = 0 then uHalf else uHalf⁻¹) else 0 := rfl
+
 @[simp] theorem similMatrix_apply (uHalf : 𝕜) (i j : Fin 2) :
     similMatrix uHalf i j = if i = j then (if i = 0 then uHalf else uHalf⁻¹) else 0 := rfl
 
@@ -1003,9 +1086,11 @@ section RTTAndDiag
 /-- Abstract RTT exchange relation $R L_1 L'_2 = L'_2 L_1 R$. -/
 def IsRTTPair {A : Type*} [Semiring A] (R : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A)
     (L L' : Matrix (Fin 2) (Fin 2) A) : Prop := R * leg1 L * leg2 L' = leg2 L' * leg1 L * R
+
 @[simp] theorem isRTTPair_iff {A : Type*} [Semiring A]
     (R : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A) (L L' : Matrix (Fin 2) (Fin 2) A) :
     IsRTTPair R L L' ↔ R * leg1 L * leg2 L' = leg2 L' * leg1 L * R := Iff.rfl
+
 /-- Functoriality of `QuantumGroup.UqGl2.IsRTTPair` under ring homomorphisms. -/
 theorem IsRTTPair.map {A B : Type*} [Semiring A] [Semiring B] (f : A →+* B)
     {R : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) A} {L L' : Matrix (Fin 2) (Fin 2) A}

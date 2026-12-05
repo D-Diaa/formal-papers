@@ -37,6 +37,7 @@ open MeasureTheory Filter Topology Set
 open scoped RealInnerProductSpace ContDiff
 
 private noncomputable abbrev S2 := Metric.sphere (0 : Vec3) 1
+
 private noncomputable abbrev W0 : Set Vec3 := ({(0 : Vec3)}ᶜ : Set Vec3)
 
 /-! ### Part 1: Smooth $C^1(\mathbb{S}^2; \mathbb{S}^2)$ degree quantization -/

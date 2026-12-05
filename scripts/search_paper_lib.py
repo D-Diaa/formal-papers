@@ -2937,8 +2937,9 @@ def check_names(
   decl_pat = rf"\b(?:{_DECL_KIND_ALT})[ \t]+[^\s:({{\[]*(?:«(?:{short_alt})»|(?:{short_alt})(?:$|[.:\s(\[{{⦃]))"
   decl_rx = re.compile(decl_pat)
   rg_bin = shutil.which("rg")
+  only_paperlib = all(t.startswith("PaperLib.") for t in targets)
   for layer, root in layer_roots(repo_root):
-    if layer not in layers or not root.is_dir():
+    if layer not in layers or (only_paperlib and layer != "PaperLib") or not root.is_dir():
       continue
     if rg_bin:
       proc = subprocess.run(

@@ -188,9 +188,11 @@ def csetSocle.homEquiv (S Ω : CSet C) [IsSimpleCSet S] :
   invFun η := csetSocle.lift η
   left_inv ψ := (csetSocle.lift_unique (ψ ≫ (csetSocle Ω).incl) ψ rfl).symm
   right_inv _ := rfl
+
 @[simp] lemma csetSocle.homEquiv_apply (S Ω : CSet C) [IsSimpleCSet S]
     (ψ : S ⟶ (csetSocle Ω).toCSet) :
     csetSocle.homEquiv S Ω ψ = ψ ≫ (csetSocle Ω).incl := by rfl
+
 @[simp] lemma csetSocle.homEquiv_symm_apply (S Ω : CSet C) [IsSimpleCSet S] (η : S ⟶ Ω) :
     (csetSocle.homEquiv S Ω).symm η = csetSocle.lift η := by rfl
 

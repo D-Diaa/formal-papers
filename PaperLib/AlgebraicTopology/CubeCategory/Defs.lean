@@ -57,8 +57,11 @@ def interval : Cube := ⟨1⟩
 def add (m n : Cube) : Cube := ⟨m.dim + n.dim⟩
 
 @[simp] lemma mk_dim (n : Nat) : (Cube.mk n).dim = n := rfl
+
 @[simp] lemma pt_dim : pt.dim = 0 := rfl
+
 @[simp] lemma interval_dim : interval.dim = 1 := rfl
+
 @[simp] lemma add_dim (m n : Cube) : (add m n).dim = m.dim + n.dim := rfl
 
 /-- A morphism `m ⟶ n` in `Cube` (contravariantly represented by coordinate projections):

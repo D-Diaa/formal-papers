@@ -88,23 +88,29 @@ variable {ι 𝕜 : Type*} [RCLike 𝕜]
 /-- The extended Musielak–Orlicz sequence modular `∑' m, ENNReal.ofReal (Φ m ‖p m‖)`. -/
 @[expose]
 def seqModular (Φ : ι → OrliczFun) (p : ι → 𝕜) : ℝ≥0∞ := ∑' m, ENNReal.ofReal (Φ m ‖p m‖)
+
 /-- Definitional unfolding of `PaperLib.MusielakOrliczSeq.seqModular`. -/
 theorem seqModular_def (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     seqModular Φ p = ∑' m, ENNReal.ofReal (Φ m ‖p m‖) := rfl
+
 @[simp] theorem seqModular_zero (Φ : ι → OrliczFun) : seqModular Φ (0 : ι → 𝕜) = 0 := by
   simp [seqModular_def]
+
 @[simp] theorem seqModular_neg (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     seqModular Φ (-p) = seqModular Φ p := by simp [seqModular_def]
+
 /-- `seqModular Φ p` is finite iff `m ↦ Φ m ‖p m‖` is summable in `ℝ`. -/
 theorem seqModular_lt_top_iff (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     seqModular Φ p < ∞ ↔ Summable fun m ↦ Φ m ‖p m‖ := by
   rw [seqModular_def]
   exact ⟨fun h ↦ (NNReal.summable_coe.2 (ENNReal.tsum_coe_ne_top_iff_summable.1 h.ne)).congr
     fun m ↦ Real.coe_toNNReal _ ((Φ m).nonneg (norm_nonneg _)), Summable.tsum_ofReal_lt_top⟩
+
 /-- For summable `m ↦ Φ m ‖p m‖`, `seqModular Φ p` equals `ENNReal.ofReal` of its real sum. -/
 theorem seqModular_eq_ofReal_tsum {Φ : ι → OrliczFun} {p : ι → 𝕜}
     (h : Summable fun m ↦ Φ m ‖p m‖) : seqModular Φ p = ENNReal.ofReal (∑' m, Φ m ‖p m‖) :=
   (ENNReal.ofReal_tsum_of_nonneg (fun m ↦ (Φ m).nonneg (norm_nonneg _)) h).symm
+
 /-- `seqModular Φ p ≤ 1` iff `m ↦ Φ m ‖p m‖` is summable with sum at most `1`. -/
 theorem seqModular_le_one_iff (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     seqModular Φ p ≤ 1 ↔ Summable (fun m ↦ Φ m ‖p m‖) ∧ ∑' m, Φ m ‖p m‖ ≤ 1 := by
@@ -113,6 +119,7 @@ theorem seqModular_le_one_iff (Φ : ι → OrliczFun) (p : ι → 𝕜) :
   have hsum := (seqModular_lt_top_iff Φ p).1 (h.trans_lt ENNReal.one_lt_top)
   rw [seqModular_eq_ofReal_tsum hsum, ← ENNReal.ofReal_one] at h
   exact ⟨hsum, (ENNReal.ofReal_le_ofReal_iff zero_le_one).1 h⟩
+
 /-- Coordinatewise norm domination implies monotonicity of `seqModular`. -/
 theorem seqModular_mono {Φ : ι → OrliczFun} {p q : ι → 𝕜} (h : ∀ m, ‖p m‖ ≤ ‖q m‖) :
     seqModular Φ p ≤ seqModular Φ q :=
@@ -244,9 +251,11 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 
 @[simp, grind =] theorem mem_modularSeqClass_iff (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     p ∈ modularSeqClass Φ 𝕜 ↔ seqModular Φ p < ∞ := Iff.rfl
+
 /-- Membership in `modularSeqClass Φ 𝕜` iff `m ↦ Φ m ‖p m‖` is summable. -/
 theorem mem_modularSeqClass_iff_summable (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     p ∈ modularSeqClass Φ 𝕜 ↔ Summable fun m ↦ Φ m ‖p m‖ := seqModular_lt_top_iff Φ p
+
 /-- The zero sequence belongs to `modularSeqClass Φ 𝕜`. -/
 theorem zero_mem_modularSeqClass (Φ : ι → OrliczFun) :
     (0 : ι → 𝕜) ∈ modularSeqClass Φ 𝕜 := by simp [mem_modularSeqClass_iff]
@@ -279,10 +288,12 @@ variable {ι 𝕜 : Type*} [RCLike 𝕜]
 @[expose]
 def MemLargeModularSeq (Φ : ι → OrliczFun) (p : ι → 𝕜) : Prop :=
   ∃ ρ > (0 : ℝ), seqModular Φ (fun m ↦ (ρ⁻¹ : ℝ) • p m) < ∞
+
 /-- Definitional unfolding of `MemLargeModularSeq`. -/
 theorem memLargeModularSeq_iff (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     MemLargeModularSeq Φ p ↔
       ∃ ρ > (0 : ℝ), seqModular Φ (fun m ↦ (ρ⁻¹ : ℝ) • p m) < ∞ := Iff.rfl
+
 /-- Summability characterization of `MemLargeModularSeq`. -/
 theorem memLargeModularSeq_iff_summable (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     MemLargeModularSeq Φ p ↔ ∃ ρ > (0 : ℝ), Summable fun m ↦ Φ m (‖p m‖ / ρ) :=
@@ -315,17 +326,21 @@ theorem memLargeModularSeq_iff_exists_le_one (Φ : ι → OrliczFun) (p : ι →
 @[expose]
 def luxemburgNorm (Φ : ι → OrliczFun) (p : ι → 𝕜) : ℝ :=
   sInf {ρ : ℝ | 0 < ρ ∧ seqModular Φ (fun m ↦ (ρ⁻¹ : ℝ) • p m) ≤ 1}
+
 /-- Definitional unfolding of `PaperLib.MusielakOrliczSeq.luxemburgNorm`. -/
 theorem luxemburgNorm_def (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     luxemburgNorm Φ p =
       sInf {ρ : ℝ | 0 < ρ ∧ seqModular Φ (fun m ↦ (ρ⁻¹ : ℝ) • p m) ≤ 1} := rfl
+
 /-- `luxemburgNorm Φ p` is always nonnegative. -/
 theorem luxemburgNorm_nonneg (Φ : ι → OrliczFun) (p : ι → 𝕜) : 0 ≤ luxemburgNorm Φ p :=
   Real.sInf_nonneg fun _ h ↦ h.1.le
+
 /-- Any `ρ > 0` with `seqModular Φ (ρ⁻¹ • p) ≤ 1` bounds `luxemburgNorm Φ p` above. -/
 theorem luxemburgNorm_le_of_seqModular_le_one {Φ : ι → OrliczFun} {p : ι → 𝕜} {ρ : ℝ}
     (hρ : 0 < ρ) (h : seqModular Φ (fun m ↦ (ρ⁻¹ : ℝ) • p m) ≤ 1) : luxemburgNorm Φ p ≤ ρ :=
   csInf_le ⟨0, fun _ h' ↦ h'.1.le⟩ ⟨hρ, h⟩
+
 @[simp] theorem luxemburgNorm_zero (Φ : ι → OrliczFun) : luxemburgNorm Φ (0 : ι → 𝕜) = 0 :=
   le_antisymm (le_of_forall_pos_le_add fun ε hε ↦ by
     rw [zero_add]; exact luxemburgNorm_le_of_seqModular_le_one hε (by simp [seqModular_def]))
@@ -467,6 +482,7 @@ theorem luxemburgNorm_add_le {Φ : ι → OrliczFun} {p q : ι → 𝕜}
 /-- Closure of `MemLargeModularSeq` under zero. -/
 theorem MemLargeModularSeq.zero (Φ : ι → OrliczFun) : MemLargeModularSeq Φ (0 : ι → 𝕜) :=
   ⟨1, zero_lt_one, by simp [seqModular_def]⟩
+
 /-- Closure of `MemLargeModularSeq` under addition. -/
 theorem MemLargeModularSeq.add {Φ : ι → OrliczFun} {p q : ι → 𝕜}
     (hp : MemLargeModularSeq Φ p) (hq : MemLargeModularSeq Φ q) :
@@ -475,6 +491,7 @@ theorem MemLargeModularSeq.add {Φ : ι → OrliczFun} {p q : ι → 𝕜}
   obtain ⟨ρ₂, hρ₂, hmod₂⟩ := (memLargeModularSeq_iff_exists_le_one Φ q).1 hq
   exact (memLargeModularSeq_iff_exists_le_one Φ (p + q)).2
     ⟨ρ₁ + ρ₂, add_pos hρ₁ hρ₂, seqModular_add_div_le_one hρ₁ hρ₂ hmod₁ hmod₂⟩
+
 /-- Closure of `MemLargeModularSeq` under negation. -/
 theorem MemLargeModularSeq.neg {Φ : ι → OrliczFun} {p : ι → 𝕜}
     (hp : MemLargeModularSeq Φ p) : MemLargeModularSeq Φ (-p) := by
@@ -482,10 +499,12 @@ theorem MemLargeModularSeq.neg {Φ : ι → OrliczFun} {p : ι → 𝕜}
   refine ⟨ρ, hρ, ?_⟩
   rwa [show (fun m ↦ (ρ⁻¹ : ℝ) • (-p) m) = -(fun m ↦ (ρ⁻¹ : ℝ) • p m) by ext m; simp,
     seqModular_neg]
+
 /-- Closure of `MemLargeModularSeq` under subtraction. -/
 theorem MemLargeModularSeq.sub {Φ : ι → OrliczFun} {p q : ι → 𝕜}
     (hp : MemLargeModularSeq Φ p) (hq : MemLargeModularSeq Φ q) :
     MemLargeModularSeq Φ (p - q) := by simpa only [sub_eq_add_neg] using hp.add hq.neg
+
 /-- Closure of `MemLargeModularSeq` under scalar multiplication. -/
 theorem MemLargeModularSeq.smul {Φ : ι → OrliczFun} {p : ι → 𝕜}
     (c : 𝕜) (hp : MemLargeModularSeq Φ p) : MemLargeModularSeq Φ (c • p) := by
@@ -519,15 +538,23 @@ variable {𝕜 : Type*} [RCLike 𝕜] {Φ : ι → OrliczFun}
 instance : FunLike (LargeModularSeq Φ 𝕜) ι 𝕜 where
   coe p := p.toFun
   coe_injective p q h := by cases p; cases q; congr
+
 @[simp] theorem coe_mk (p : ι → 𝕜) (hp : MemLargeModularSeq Φ p) (m : ι) :
     (⟨p, hp⟩ : LargeModularSeq Φ 𝕜) m = p m := rfl
+
 /-- Every element of `LargeModularSeq Φ 𝕜` satisfies `MemLargeModularSeq`. -/
 theorem memLargeModularSeq (p : LargeModularSeq Φ 𝕜) : MemLargeModularSeq Φ p := p.mem'
+
 instance : Zero (LargeModularSeq Φ 𝕜) := ⟨⟨0, MemLargeModularSeq.zero Φ⟩⟩
+
 instance : Add (LargeModularSeq Φ 𝕜) := ⟨fun p q ↦ ⟨p + q, p.mem'.add q.mem'⟩⟩
+
 instance : Neg (LargeModularSeq Φ 𝕜) := ⟨fun p ↦ ⟨-p, p.mem'.neg⟩⟩
+
 instance : Sub (LargeModularSeq Φ 𝕜) := ⟨fun p q ↦ ⟨p - q, p.mem'.sub q.mem'⟩⟩
+
 instance : SMul 𝕜 (LargeModularSeq Φ 𝕜) := ⟨fun c p ↦ ⟨c • ⇑p, p.mem'.smul c⟩⟩
+
 instance : AddCommGroup (LargeModularSeq Φ 𝕜) where
   nsmul := nsmulRec; zsmul := zsmulRec
   add_assoc _ _ _ := by ext m; exact add_assoc _ _ _
@@ -536,14 +563,21 @@ instance : AddCommGroup (LargeModularSeq Φ 𝕜) where
   neg_add_cancel _ := by ext m; exact neg_add_cancel _
   add_comm _ _ := by ext m; exact add_comm _ _
   sub_eq_add_neg _ _ := by ext m; exact sub_eq_add_neg _ _
+
 instance : Module 𝕜 (LargeModularSeq Φ 𝕜) :=
   DFunLike.coe_injective.module 𝕜
     ⟨⟨DFunLike.coe, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
+
 @[simp] theorem coe_zero (m : ι) : (0 : LargeModularSeq Φ 𝕜) m = 0 := rfl
+
 @[simp] theorem coe_add (p q : LargeModularSeq Φ 𝕜) (m : ι) : (p + q) m = p m + q m := rfl
+
 @[simp] theorem coe_neg (p : LargeModularSeq Φ 𝕜) (m : ι) : (-p) m = -(p m) := rfl
+
 @[simp] theorem coe_sub (p q : LargeModularSeq Φ 𝕜) (m : ι) : (p - q) m = p m - q m := rfl
+
 @[simp] theorem coe_smul (c : 𝕜) (p : LargeModularSeq Φ 𝕜) (m : ι) : (c • p) m = c * p m := rfl
+
 @[simp] theorem coe_sum {α : Type*} (s : Finset α) (f : α → LargeModularSeq Φ 𝕜) (m : ι) :
     (∑ i ∈ s, f i) m = ∑ i ∈ s, f i m :=
   map_sum (⟨⟨fun p : LargeModularSeq Φ 𝕜 ↦ p m, rfl⟩, fun _ _ ↦ rfl⟩ :
@@ -559,22 +593,28 @@ instance : NormedAddCommGroup (LargeModularSeq Φ 𝕜) :=
         rw [show ⇑(-p) = (-1 : 𝕜) • (⇑p : ι → 𝕜) by ext m; simp, luxemburgNorm_smul]; simp
       eq_zero_of_map_eq_zero' := fun p hp ↦
         DFunLike.ext p 0 fun m ↦ congr_fun ((luxemburgNorm_eq_zero_iff p.mem').1 hp) m }
+
 /-- Definitional formula for the norm on `LargeModularSeq Φ 𝕜`. -/
 theorem norm_def (p : LargeModularSeq Φ 𝕜) : ‖p‖ = luxemburgNorm Φ p := rfl
+
 /-- `NormedSpace 𝕜` structure on `LargeModularSeq Φ 𝕜`. -/
 instance : NormedSpace 𝕜 (LargeModularSeq Φ 𝕜) where
   norm_smul_le c p := by rw [norm_def, norm_def]; exact (luxemburgNorm_smul Φ c p).le
+
 /-- Norm-modular equivalence on `LargeModularSeq Φ 𝕜`: for `κ > 0`,
 `‖p‖ ≤ κ ↔ seqModular Φ (κ⁻¹ • p) ≤ 1`. -/
 theorem norm_le_iff_seqModular_le_one {κ : ℝ} (hκ : 0 < κ) (p : LargeModularSeq Φ 𝕜) :
     ‖p‖ ≤ κ ↔ seqModular Φ (fun m ↦ (κ⁻¹ : ℝ) • p m) ≤ 1 := luxemburgNorm_le_iff p.mem' hκ
+
 /-- Unit-sphere modular bound for nonzero `p : LargeModularSeq Φ 𝕜`. -/
 theorem seqModular_div_norm_le_one {p : LargeModularSeq Φ 𝕜} (hp : p ≠ 0) :
     seqModular Φ (fun m ↦ (‖p‖⁻¹ : ℝ) • p m) ≤ 1 :=
   seqModular_div_luxemburgNorm_le_one (norm_pos_iff.2 hp)
+
 /-- Unit-ball modular dominance: if `‖p‖ ≤ 1`, `seqModular Φ p ≤ ENNReal.ofReal ‖p‖`. -/
 theorem seqModular_le_norm {p : LargeModularSeq Φ 𝕜} (hp : ‖p‖ ≤ 1) :
     seqModular Φ p ≤ ENNReal.ofReal ‖p‖ := seqModular_le_luxemburgNorm p.mem' hp
+
 /-- Coordinate evaluation bound: `‖p m‖ ≤ (Φ m).inv 1 * ‖p‖`. -/
 theorem norm_apply_le_inv_one_mul_norm (p : LargeModularSeq Φ 𝕜) (m : ι) :
     ‖p m‖ ≤ (Φ m).inv 1 * ‖p‖ := norm_coord_le_inv_one_mul_luxemburgNorm p.mem' m
@@ -639,6 +679,7 @@ def largeModularSeqSubmodule (Φ : ι → OrliczFun) (𝕜 : Type*) [RCLike 𝕜
   add_mem' hp hq := hp.add hq
   zero_mem' := MemLargeModularSeq.zero Φ
   smul_mem' c _ hp := hp.smul c
+
 @[simp, grind =] theorem mem_largeModularSeqSubmodule_iff {𝕜 : Type*} [RCLike 𝕜]
     (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     p ∈ largeModularSeqSubmodule Φ 𝕜 ↔ MemLargeModularSeq Φ p := Iff.rfl
@@ -669,25 +710,31 @@ variable {ι 𝕜 : Type*} [RCLike 𝕜]
 @[expose]
 def MemSmallModularSeq (Φ : ι → OrliczFun) (p : ι → 𝕜) : Prop :=
   ∀ ρ > (0 : ℝ), seqModular Φ (fun m ↦ (ρ⁻¹ : ℝ) • p m) < ∞
+
 /-- Definitional unfolding of `MemSmallModularSeq`. -/
 theorem memSmallModularSeq_iff (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     MemSmallModularSeq Φ p ↔
       ∀ ρ > (0 : ℝ), seqModular Φ (fun m ↦ (ρ⁻¹ : ℝ) • p m) < ∞ := Iff.rfl
+
 /-- Summability characterization of `MemSmallModularSeq`. -/
 theorem memSmallModularSeq_iff_summable (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     MemSmallModularSeq Φ p ↔ ∀ ρ > (0 : ℝ), Summable fun m ↦ Φ m (‖p m‖ / ρ) :=
   forall_congr' fun ρ ↦ imp_congr_right fun hρ ↦ by
     rw [seqModular_lt_top_iff]; simp only [norm_inv_real_smul hρ]
+
 /-- Every element of `h_Φ` belongs to `modularSeqClass Φ 𝕜`. -/
 theorem MemSmallModularSeq.mem_modularSeqClass {Φ : ι → OrliczFun} {p : ι → 𝕜}
     (hp : MemSmallModularSeq Φ p) : p ∈ modularSeqClass Φ 𝕜 := by
   simpa [mem_modularSeqClass_iff] using hp 1 zero_lt_one
+
 /-- Every element of `h_Φ` belongs to `ℓ_Φ`. -/
 theorem MemSmallModularSeq.memLargeModularSeq {Φ : ι → OrliczFun} {p : ι → 𝕜}
     (hp : MemSmallModularSeq Φ p) : MemLargeModularSeq Φ p := ⟨1, zero_lt_one, hp 1 zero_lt_one⟩
+
 /-- Closure of `MemSmallModularSeq` under zero. -/
 theorem MemSmallModularSeq.zero (Φ : ι → OrliczFun) : MemSmallModularSeq Φ (0 : ι → 𝕜) :=
   fun _ _ ↦ by simp [seqModular_def]
+
 /-- Closure of `MemSmallModularSeq` under addition. -/
 theorem MemSmallModularSeq.add {Φ : ι → OrliczFun} {p q : ι → 𝕜}
     (hp : MemSmallModularSeq Φ p) (hq : MemSmallModularSeq Φ q) :
@@ -699,16 +746,19 @@ theorem MemSmallModularSeq.add {Φ : ι → OrliczFun} {p q : ι → 𝕜}
     rw [show (2⁻¹ : ℝ) * (2 / ρ) = ρ⁻¹ by ring]]
   exact (seqModular_add_le_half Φ _ _).trans_lt <| ENNReal.div_lt_top
     (ENNReal.add_lt_top.2 ⟨hp (ρ / 2) (half_pos hρ), hq (ρ / 2) (half_pos hρ)⟩).ne (by norm_num)
+
 /-- Closure of `MemSmallModularSeq` under negation. -/
 theorem MemSmallModularSeq.neg {Φ : ι → OrliczFun} {p : ι → 𝕜}
     (hp : MemSmallModularSeq Φ p) : MemSmallModularSeq Φ (-p) := fun ρ hρ ↦ by
   rw [show (fun m ↦ (ρ⁻¹ : ℝ) • (-p) m) = -(fun m ↦ (ρ⁻¹ : ℝ) • p m) by ext m; simp,
     seqModular_neg]
   exact hp ρ hρ
+
 /-- Closure of `MemSmallModularSeq` under subtraction. -/
 theorem MemSmallModularSeq.sub {Φ : ι → OrliczFun} {p q : ι → 𝕜}
     (hp : MemSmallModularSeq Φ p) (hq : MemSmallModularSeq Φ q) :
     MemSmallModularSeq Φ (p - q) := by simpa only [sub_eq_add_neg] using hp.add hq.neg
+
 /-- Closure of `MemSmallModularSeq` under scalar multiplication. -/
 theorem MemSmallModularSeq.smul {Φ : ι → OrliczFun} {p : ι → 𝕜}
     (c : 𝕜) (hp : MemSmallModularSeq Φ p) : MemSmallModularSeq Φ (c • p) := by
@@ -740,15 +790,23 @@ variable {𝕜 : Type*} [RCLike 𝕜] {Φ : ι → OrliczFun}
 instance : FunLike (SmallModularSeq Φ 𝕜) ι 𝕜 where
   coe p := p.toFun
   coe_injective p q h := by cases p; cases q; congr
+
 @[simp] theorem coe_mk (p : ι → 𝕜) (hp : MemSmallModularSeq Φ p) (m : ι) :
     (⟨p, hp⟩ : SmallModularSeq Φ 𝕜) m = p m := rfl
+
 /-- Every element of `SmallModularSeq Φ 𝕜` satisfies `MemSmallModularSeq`. -/
 theorem memSmallModularSeq (p : SmallModularSeq Φ 𝕜) : MemSmallModularSeq Φ p := p.mem'
+
 instance : Zero (SmallModularSeq Φ 𝕜) := ⟨⟨0, MemSmallModularSeq.zero Φ⟩⟩
+
 instance : Add (SmallModularSeq Φ 𝕜) := ⟨fun p q ↦ ⟨p + q, p.mem'.add q.mem'⟩⟩
+
 instance : Neg (SmallModularSeq Φ 𝕜) := ⟨fun p ↦ ⟨-p, p.mem'.neg⟩⟩
+
 instance : Sub (SmallModularSeq Φ 𝕜) := ⟨fun p q ↦ ⟨p - q, p.mem'.sub q.mem'⟩⟩
+
 instance : SMul 𝕜 (SmallModularSeq Φ 𝕜) := ⟨fun c p ↦ ⟨c • ⇑p, p.mem'.smul c⟩⟩
+
 instance : AddCommGroup (SmallModularSeq Φ 𝕜) where
   nsmul := nsmulRec; zsmul := zsmulRec
   add_assoc _ _ _ := by ext m; exact add_assoc _ _ _
@@ -757,14 +815,21 @@ instance : AddCommGroup (SmallModularSeq Φ 𝕜) where
   neg_add_cancel _ := by ext m; exact neg_add_cancel _
   add_comm _ _ := by ext m; exact add_comm _ _
   sub_eq_add_neg _ _ := by ext m; exact sub_eq_add_neg _ _
+
 instance : Module 𝕜 (SmallModularSeq Φ 𝕜) :=
   DFunLike.coe_injective.module 𝕜
     ⟨⟨DFunLike.coe, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
+
 @[simp] theorem coe_zero (m : ι) : (0 : SmallModularSeq Φ 𝕜) m = 0 := rfl
+
 @[simp] theorem coe_add (p q : SmallModularSeq Φ 𝕜) (m : ι) : (p + q) m = p m + q m := rfl
+
 @[simp] theorem coe_neg (p : SmallModularSeq Φ 𝕜) (m : ι) : (-p) m = -(p m) := rfl
+
 @[simp] theorem coe_sub (p q : SmallModularSeq Φ 𝕜) (m : ι) : (p - q) m = p m - q m := rfl
+
 @[simp] theorem coe_smul (c : 𝕜) (p : SmallModularSeq Φ 𝕜) (m : ι) : (c • p) m = c * p m := rfl
+
 @[simp] theorem coe_sum {α : Type*} (s : Finset α) (f : α → SmallModularSeq Φ 𝕜) (m : ι) :
     (∑ i ∈ s, f i) m = ∑ i ∈ s, f i m :=
   map_sum (⟨⟨fun p : SmallModularSeq Φ 𝕜 ↦ p m, rfl⟩, fun _ _ ↦ rfl⟩ :
@@ -781,20 +846,26 @@ instance : NormedAddCommGroup (SmallModularSeq Φ 𝕜) :=
         rw [show ⇑(-p) = (-1 : 𝕜) • (⇑p : ι → 𝕜) by ext m; simp, luxemburgNorm_smul]; simp
       eq_zero_of_map_eq_zero' := fun p hp ↦ DFunLike.ext p 0 fun m ↦
         congr_fun ((luxemburgNorm_eq_zero_iff p.mem'.memLargeModularSeq).1 hp) m }
+
 /-- Definitional formula for the norm on `SmallModularSeq Φ 𝕜`. -/
 theorem norm_def (p : SmallModularSeq Φ 𝕜) : ‖p‖ = luxemburgNorm Φ p := rfl
+
 /-- `NormedSpace 𝕜` structure on `SmallModularSeq Φ 𝕜`. -/
 instance : NormedSpace 𝕜 (SmallModularSeq Φ 𝕜) where
   norm_smul_le c p := by rw [norm_def, norm_def]; exact (luxemburgNorm_smul Φ c p).le
+
 /-- Norm-modular equivalence on `SmallModularSeq Φ 𝕜`: for `κ > 0`,
 `‖p‖ ≤ κ ↔ seqModular Φ (κ⁻¹ • p) ≤ 1`. -/
 theorem norm_le_iff_seqModular_le_one {κ : ℝ} (hκ : 0 < κ) (p : SmallModularSeq Φ 𝕜) :
     ‖p‖ ≤ κ ↔ seqModular Φ (fun m ↦ (κ⁻¹ : ℝ) • p m) ≤ 1 :=
   luxemburgNorm_le_iff p.mem'.memLargeModularSeq hκ
+
 /-- Canonical inclusion of `SmallModularSeq Φ 𝕜` into `LargeModularSeq Φ 𝕜`. -/
 @[expose]
 def toLarge (p : SmallModularSeq Φ 𝕜) : LargeModularSeq Φ 𝕜 := ⟨p, p.mem'.memLargeModularSeq⟩
+
 @[simp] theorem toLarge_apply (p : SmallModularSeq Φ 𝕜) (m : ι) : p.toLarge m = p m := rfl
+
 /-- Canonical linear isometry `SmallModularSeq Φ 𝕜 →ₗᵢ[𝕜] LargeModularSeq Φ 𝕜`. -/
 @[expose]
 def toLargeLI : SmallModularSeq Φ 𝕜 →ₗᵢ[𝕜] LargeModularSeq Φ 𝕜 where
@@ -802,6 +873,7 @@ def toLargeLI : SmallModularSeq Φ 𝕜 →ₗᵢ[𝕜] LargeModularSeq Φ 𝕜 
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   norm_map' _ := rfl
+
 @[simp] theorem toLargeLI_apply (p : SmallModularSeq Φ 𝕜) : toLargeLI p = p.toLarge := rfl
 
 /-- The image of `SmallModularSeq Φ 𝕜` in `LargeModularSeq Φ 𝕜` is closed. -/
@@ -844,11 +916,14 @@ def single (m : ι) : SmallModularSeq Φ 𝕜 where
     rw [seqModular_def, tsum_eq_single m]
     · exact ENNReal.ofReal_lt_top
     · intro k hk; simp [hk]
+
 @[simp] theorem single_apply_self (m : ι) : single Φ 𝕜 m m = 1 := by
   classical exact ite_eq_left rfl
+
 /-- Coordinate evaluation of `SmallModularSeq.single Φ 𝕜 m` off the diagonal `k ≠ m`. -/
 theorem single_apply_ne {m k : ι} (h : k ≠ m) : single Φ 𝕜 m k = 0 := by
   classical exact ite_eq_right h
+
 @[simp] theorem single_apply [DecidableEq ι] (m k : ι) :
     single Φ 𝕜 m k = (Pi.single m (1 : 𝕜) : ι → 𝕜) k := by
   by_cases h : k = m
@@ -885,7 +960,9 @@ def coordCLM (m : ι) : StrongDual 𝕜 (SmallModularSeq Φ 𝕜) :=
       map_smul' := fun c p ↦ by simp [coe_smul] }
     ((Φ m).inv 1)
     (fun p ↦ norm_coord_le_inv_one_mul_luxemburgNorm p.mem'.memLargeModularSeq m)
+
 @[simp] theorem coordCLM_apply (m : ι) (p : SmallModularSeq Φ 𝕜) : coordCLM Φ 𝕜 m p = p m := rfl
+
 /-- Operator norm bound for `coordCLM Φ 𝕜 m`: `‖coordCLM Φ 𝕜 m‖ ≤ (Φ m).inv 1`. -/
 theorem norm_coordCLM_le (m : ι) : ‖coordCLM Φ 𝕜 m‖ ≤ (Φ m).inv 1 :=
   LinearMap.mkContinuous_norm_le _ ((Φ m).inv_nonneg 1) _
@@ -957,7 +1034,9 @@ def unconditionalBasis : UnconditionalSchauderBasis ι 𝕜 (SmallModularSeq Φ 
         ← ENNReal.ofReal_one]
       exact ENNReal.ofReal_le_ofReal htail_real
     exact (norm_sub_sum_single_le_of_tail_le_one p A hr htail_enn).trans_lt (half_lt_self hε)
+
 @[simp] theorem unconditionalBasis_apply (m : ι) : unconditionalBasis Φ 𝕜 m = single Φ 𝕜 m := rfl
+
 @[simp] theorem unconditionalBasis_coord (m : ι) :
     (unconditionalBasis Φ 𝕜).coord m = coordCLM Φ 𝕜 m := rfl
 
@@ -981,6 +1060,7 @@ def smallModularSeqSubmodule (Φ : ι → OrliczFun) (𝕜 : Type*) [RCLike 𝕜
   add_mem' hp hq := hp.add hq
   zero_mem' := MemSmallModularSeq.zero Φ
   smul_mem' c _ hp := hp.smul c
+
 @[simp, grind =] theorem mem_smallModularSeqSubmodule_iff {𝕜 : Type*} [RCLike 𝕜]
     (Φ : ι → OrliczFun) (p : ι → 𝕜) :
     p ∈ smallModularSeqSubmodule Φ 𝕜 ↔ MemSmallModularSeq Φ p := Iff.rfl

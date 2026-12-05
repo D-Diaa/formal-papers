@@ -86,6 +86,7 @@ theorem Congruence.comap_bot_of_injective {M : Type w} {N : Type w'} [L.Structur
     [L.Structure N] {φ : M →[L] N} (hφ : Function.Injective φ) :
     (⊥ : L.Congruence N).comap φ = ⊥ :=
   (_root_.FirstOrder.Language.Congruence.ker_eq_bot_iff φ).mpr hφ
+
 /-- Pulling back `⊥` along any `L`-embedding yields `⊥`. -/
 @[simp] theorem Congruence.comap_bot_embedding {M : Type w} {N : Type w'} [L.Structure M]
     [L.Structure N] (e : M ↪[L] N) : (⊥ : L.Congruence N).comap e.toHom = ⊥ :=
@@ -101,10 +102,12 @@ substructure `S : L.Substructure N`. -/
   right_inv y := by exact Subtype.ext (e.apply_symm_apply y.1)
   map_fun' f x := by exact Subtype.ext (e.map_fun' f fun i ↦ (x i).1)
   map_rel' r x := by exact e.map_rel' r fun i ↦ (x i).1
+
 /-- Underlying coercion of `Substructure.comapEquiv e S` at `x` evaluates to `e x.1`. -/
 @[simp, grind =] theorem Substructure.coe_comapEquiv {M : Type w} {N : Type w'} [L.Structure M]
     [L.Structure N] (e : M ≃[L] N) (S : L.Substructure N) (x : S.comap e.toHom) :
     (Substructure.comapEquiv e S x : N) = e x.1 := rfl
+
 /-- Underlying coercion of `(Substructure.comapEquiv e S).symm` at `y` evaluates to `e.symm y.1`. -/
 @[simp, grind =] theorem Substructure.coe_comapEquiv_symm {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (e : M ≃[L] N) (S : L.Substructure N) (y : S) :
@@ -119,10 +122,12 @@ substructure `S : L.Substructure N`. -/
   map_fun' f x := by exact (g.toHom.prod h).map_fun' f x
   map_rel' r x := by
     exact ⟨fun hr ↦ (g.map_rel' r x).mp hr.1, fun hr ↦ ⟨(g.map_rel' r x).mpr hr, h.map_rel r x hr⟩⟩
+
 /-- Definitional evaluation of `Embedding.prodRight g h` at `x : M`. -/
 @[simp, grind =] theorem Embedding.prodRight_apply {M N₁ N₂ : Type*} [L.Structure M]
     [L.Structure N₁] [L.Structure N₂] (g : M ↪[L] N₁) (h : M →[L] N₂) (x : M) :
     Embedding.prodRight g h x = (g x, h x) := rfl
+
 /-- The underlying `L`-homomorphism of `Embedding.prodRight g h` is `g.toHom.prod h`. -/
 @[simp] theorem Embedding.prodRight_toHom {M N₁ N₂ : Type*} [L.Structure M] [L.Structure N₁]
     [L.Structure N₂] (g : M ↪[L] N₁) (h : M →[L] N₂) :
@@ -137,10 +142,12 @@ substructure `S : L.Substructure N`. -/
   map_fun' f x := by exact (g.prod h.toHom).map_fun' f x
   map_rel' r x := by
     exact ⟨fun hr ↦ (h.map_rel' r x).mp hr.2, fun hr ↦ ⟨g.map_rel r x hr, (h.map_rel' r x).mpr hr⟩⟩
+
 /-- Definitional evaluation of `Embedding.prodLeft g h` at `x : M`. -/
 @[simp, grind =] theorem Embedding.prodLeft_apply {M N₁ N₂ : Type*} [L.Structure M]
     [L.Structure N₁] [L.Structure N₂] (g : M →[L] N₁) (h : M ↪[L] N₂) (x : M) :
     Embedding.prodLeft g h x = (g x, h x) := rfl
+
 /-- The underlying `L`-homomorphism of `Embedding.prodLeft g h` is `g.prod h.toHom`. -/
 @[simp] theorem Embedding.prodLeft_toHom {M N₁ N₂ : Type*} [L.Structure M] [L.Structure N₁]
     [L.Structure N₂] (g : M →[L] N₁) (h : M ↪[L] N₂) :
@@ -158,11 +165,13 @@ variable {L : Language.{u, v}}
 @[expose] def HasClassCEP (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∀ ⦃A B : Bundled.{w} L.Structure⦄, A ∈ K → B ∈ K →
     ∀ (e : A ↪[L] B) (θ : L.Congruence A), ∃ Φ : L.Congruence B, Φ.comap e.toHom = θ
+
 /-- Definitional equality for `HasClassCEP`. -/
 theorem hasClassCEP_def (K : Set (Bundled.{w} L.Structure)) :
     HasClassCEP K =
       (∀ ⦃A B : Bundled.{w} L.Structure⦄, A ∈ K → B ∈ K →
         ∀ (e : A ↪[L] B) (θ : L.Congruence A), ∃ Φ : L.Congruence B, Φ.comap e.toHom = θ) := rfl
+
 /-- Unfolding characterization of `HasClassCEP`. -/
 @[grind =] theorem hasClassCEP_iff
     {K : Set (Bundled.{w} L.Structure)} :
@@ -170,9 +179,11 @@ theorem hasClassCEP_def (K : Set (Bundled.{w} L.Structure)) :
       ∀ ⦃A B : Bundled.{w} L.Structure⦄, A ∈ K → B ∈ K →
         ∀ (e : A ↪[L] B) (θ : L.Congruence A), ∃ Φ : L.Congruence B, Φ.comap e.toHom = θ :=
   Iff.rfl
+
 /-- The empty class vacuously satisfies `HasClassCEP`. -/
 theorem hasClassCEP_empty :
     HasClassCEP (∅ : Set (Bundled.{w} L.Structure)) := fun _ _ h ↦ False.elim h
+
 /-- `HasClassCEP` is antitone with respect to class inclusion `K₁ ⊆ K₂`. -/
 theorem HasClassCEP.anti {K₁ K₂ : Set (Bundled.{w} L.Structure)}
     (hK : K₁ ⊆ K₂) (h : HasClassCEP K₂) :
@@ -191,6 +202,7 @@ theorem Congruence.exists_comap_eq_of_equiv {A B A' B' : Type*} [L.Structure A] 
   refine ⟨Φ'.comap iB.toHom, _root_.FirstOrder.Language.Congruence.ext fun x y ↦ ?_⟩
   simpa [iA.symm_apply_apply] using
     _root_.FirstOrder.Language.Congruence.ext_iff.mp hΦ' (iA x) (iA y)
+
 /-- If every structure in `K₁` is `L`-isomorphic to a structure in `K₂`, then `HasClassCEP K₂`
 implies `HasClassCEP K₁`. -/
 theorem HasClassCEP.of_forall_exists_equiv
@@ -202,6 +214,7 @@ theorem HasClassCEP.of_forall_exists_equiv
   obtain ⟨A', hA', ⟨iA⟩⟩ := hIso A hA; obtain ⟨B', hB', ⟨iB⟩⟩ := hIso B hB
   exact Congruence.exists_comap_eq_of_equiv iA iB e
     (fun θ' ↦ hK₂ hA' hB' ((iB.toEmbedding.comp e).comp iA.symm.toEmbedding) θ') θ
+
 /-- Two classes with the same `L`-isomorphism closure agree on `HasClassCEP`. -/
 theorem hasClassCEP_congr_equiv {K₁ K₂ : Set (Bundled.{w} L.Structure)}
     (h₁₂ : ∀ A ∈ K₁, ∃ A' ∈ K₂, Nonempty (A ≃[L] A'))
@@ -231,17 +244,20 @@ nonempty substructure `S : L.Substructure A` extends to an `L`-congruence on `A`
 @[expose] def HasSubstructureCEP (L : Language.{u, v}) (A : Type w) [L.Structure A] : Prop :=
   ∀ (S : L.Substructure A), (S : Set A).Nonempty →
     ∀ θ : L.Congruence S, ∃ Φ : L.Congruence A, Φ.comap S.subtype.toHom = θ
+
 /-- Definitional equality for `HasSubstructureCEP`. -/
 theorem hasSubstructureCEP_def (L : Language.{u, v}) (A : Type w) [L.Structure A] :
     HasSubstructureCEP L A =
       (∀ (S : L.Substructure A), (S : Set A).Nonempty →
         ∀ θ : L.Congruence S, ∃ Φ : L.Congruence A, Φ.comap S.subtype.toHom = θ) := rfl
+
 /-- Unfolding characterization of `HasSubstructureCEP`. -/
 @[grind =] theorem hasSubstructureCEP_iff {A : Type w} [L.Structure A] :
     HasSubstructureCEP L A ↔
       ∀ (S : L.Substructure A), (S : Set A).Nonempty →
         ∀ θ : L.Congruence S, ∃ Φ : L.Congruence A, Φ.comap S.subtype.toHom = θ :=
   Iff.rfl
+
 /-- `HasSubstructureCEP L A` is equivalent to congruence extension from all substructures of `A`
 (including empty substructures, where `⊥` extends the unique congruence). -/
 theorem hasSubstructureCEP_iff_forall {A : Type w} [L.Structure A] :
@@ -265,10 +281,12 @@ private theorem hasSubstructureCEP_of_equiv {M : Type w} {N : Type w'} [L.Struct
   exact ⟨Φ'.comap e.symm.toHom, _root_.FirstOrder.Language.Congruence.ext fun u v ↦ by
     simpa [isoS, _root_.Equiv.apply_symm_apply] using
       _root_.FirstOrder.Language.Congruence.ext_iff.mp hΦ' (isoS.symm u) (isoS.symm v)⟩
+
 /-- `HasSubstructureCEP` is invariant under `L`-isomorphism. -/
 theorem Equiv.hasSubstructureCEP_iff {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     (e : M ≃[L] N) : HasSubstructureCEP L M ↔ HasSubstructureCEP L N :=
   ⟨hasSubstructureCEP_of_equiv e, hasSubstructureCEP_of_equiv e.symm⟩
+
 /-- Every subsingleton `L`-structure satisfies `HasSubstructureCEP`. -/
 theorem hasSubstructureCEP_of_subsingleton (L : Language.{u, v}) (A : Type w) [L.Structure A]
     [Subsingleton A] : HasSubstructureCEP L A := fun _ _ θ ↦
@@ -291,6 +309,7 @@ theorem hasSubstructureCEP_iff_forall_substructure_simple {A : Type w} [L.Struct
   · rcases h S hS θ with rfl | rfl
     · exact ⟨⊥, Congruence.comap_bot_embedding S.subtype⟩
     · exact ⟨⊤, _root_.FirstOrder.Language.Congruence.comap_top S.subtype.toHom⟩
+
 /-- For a simple `L`-structure `A`, `HasSubstructureCEP L A` holds iff every nonempty substructure
 has only congruences `⊥` and `⊤`. -/
 theorem IsSimpleStructure.hasSubstructureCEP_iff {A : Type w} [L.Structure A]
@@ -299,6 +318,7 @@ theorem IsSimpleStructure.hasSubstructureCEP_iff {A : Type w} [L.Structure A]
       ∀ (S : L.Substructure A), (S : Set A).Nonempty →
         ∀ θ : L.Congruence S, θ = ⊥ ∨ θ = ⊤ :=
   hasSubstructureCEP_iff_forall_substructure_simple hA.eq_bot_or_eq_top
+
 /-- A simple `L`-structure `A` has `HasSubstructureCEP` if and only if every nontrivial
 `L`-substructure of `A` is simple. -/
 theorem IsSimpleStructure.hasSubstructureCEP_iff_forall_isSimpleStructure {A : Type w}
@@ -331,22 +351,29 @@ variable {L : Language.{u, v}}
 /-- Predicate asserting that all three vertices `s.A`, `s.B`, `s.C` of a span `s` belong to `K`. -/
 @[expose] def MemClass (s : Span.{u, v, w} L) (K : Set (Bundled.{w} L.Structure)) : Prop :=
   s.A ∈ K ∧ s.B ∈ K ∧ s.C ∈ K
+
 /-- Definitional equality for `Span.MemClass`. -/
 theorem memClass_def (s : Span.{u, v, w} L) (K : Set (Bundled.{w} L.Structure)) :
     s.MemClass K = (s.A ∈ K ∧ s.B ∈ K ∧ s.C ∈ K) := rfl
+
 /-- Unfolding characterization of `Span.MemClass`. -/
 @[grind =] theorem memClass_iff {s : Span.{u, v, w} L} {K : Set (Bundled.{w} L.Structure)} :
     s.MemClass K ↔ s.A ∈ K ∧ s.B ∈ K ∧ s.C ∈ K := Iff.rfl
+
 /-- `Span.MemClass` is monotone in the ambient class `K`. -/
 theorem MemClass.mono {s : Span.{u, v, w} L} {K₁ K₂ : Set (Bundled.{w} L.Structure)}
     (hK : K₁ ⊆ K₂) (hs : s.MemClass K₁) : s.MemClass K₂ :=
   ⟨hK hs.1, hK hs.2.1, hK hs.2.2⟩
+
 /-- Symmetric span obtained by swapping the two legs `(B, φB)` and `(C, φC)`. -/
 @[expose] def symm (s : Span.{u, v, w} L) : Span.{u, v, w} L := ⟨s.A, s.C, s.B, s.φC, s.φB⟩
+
 /-- Definitional equality for `Span.symm`. -/
 theorem symm_def (s : Span.{u, v, w} L) : s.symm = ⟨s.A, s.C, s.B, s.φC, s.φB⟩ := rfl
+
 /-- `Span.symm` is an involution. -/
 @[simp] theorem symm_symm (s : Span.{u, v, w} L) : s.symm.symm = s := rfl
+
 /-- `s.symm` lies in `K` if and only if `s` lies in `K`. -/
 @[grind =] theorem memClass_symm_iff {s : Span.{u, v, w} L} {K : Set (Bundled.{w} L.Structure)} :
     s.symm.MemClass K ↔ s.MemClass K :=
@@ -360,10 +387,12 @@ structure Amalgam (s : Span.{u, v, w} L) : Type (max u v (w + 1)) where
   /-- Second cospan `L`-embedding `s.C ↪[L] D`. -/ ψC : s.C ↪[L] D
   /-- Commutativity of `ψB ∘ φB` and `ψC ∘ φC` on `s.A`. -/
   comm : ψB.toHom.comp s.φB.toHom = ψC.toHom.comp s.φC.toHom
+
 /-- Pointwise agreement of `a.ψB (s.φB x)` and `a.ψC (s.φC x)` in an amalgam `a : s.Amalgam`. -/
 theorem Amalgam.apply_eq {s : Span.{u, v, w} L} (a : s.Amalgam) (x : s.A) :
     a.ψB (s.φB x) = a.ψC (s.φC x) :=
   DFunLike.congr_fun a.comm x
+
 /-- Swapping the two cospan legs transports an amalgam of `s` to an amalgam of `s.symm`. -/
 @[expose] def Amalgam.symm {s : Span.{u, v, w} L} (a : s.Amalgam) : s.symm.Amalgam where
   D := a.D; ψB := a.ψC; ψC := a.ψB; comm := by exact a.comm.symm
@@ -371,13 +400,16 @@ theorem Amalgam.apply_eq {s : Span.{u, v, w} L} (a : s.Amalgam) (x : s.A) :
 /-- Predicate asserting that a span `s` admits an amalgam whose target structure belongs to `K`. -/
 @[expose] def AmalgamatesIn (s : Span.{u, v, w} L) (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∃ a : s.Amalgam, a.D ∈ K
+
 /-- Definitional equality for `Span.AmalgamatesIn`. -/
 theorem amalgamatesIn_def (s : Span.{u, v, w} L) (K : Set (Bundled.{w} L.Structure)) :
     s.AmalgamatesIn K = (∃ a : s.Amalgam, a.D ∈ K) := rfl
+
 /-- Unfolding characterization of `Span.AmalgamatesIn`. -/
 @[grind =] theorem amalgamatesIn_iff {s : Span.{u, v, w} L}
     {K : Set (Bundled.{w} L.Structure)} :
     s.AmalgamatesIn K ↔ ∃ a : s.Amalgam, a.D ∈ K := Iff.rfl
+
 /-- `Span.AmalgamatesIn` is monotone in the target class `K`. -/
 theorem AmalgamatesIn.mono {s : Span.{u, v, w} L} {K₁ K₂ : Set (Bundled.{w} L.Structure)}
     (hK : K₁ ⊆ K₂) (h : s.AmalgamatesIn K₁) : s.AmalgamatesIn K₂ :=
@@ -396,6 +428,7 @@ some `D ∈ K`. -/
     ∀ (φB : A ↪[L] B) (φC : A ↪[L] C),
       ∃ D ∈ K, ∃ (ψB : B ↪[L] D) (ψC : C ↪[L] D),
         ψB.toHom.comp φB.toHom = ψC.toHom.comp φC.toHom
+
 /-- Definitional equality for `HasAmalgamationProperty`. -/
 theorem hasAmalgamationProperty_def (K : Set (Bundled.{w} L.Structure)) :
     HasAmalgamationProperty K =
@@ -403,6 +436,7 @@ theorem hasAmalgamationProperty_def (K : Set (Bundled.{w} L.Structure)) :
         ∀ (φB : A ↪[L] B) (φC : A ↪[L] C),
           ∃ D ∈ K, ∃ (ψB : B ↪[L] D) (ψC : C ↪[L] D),
             ψB.toHom.comp φB.toHom = ψC.toHom.comp φC.toHom) := rfl
+
 /-- Unfolding characterization of `HasAmalgamationProperty`. -/
 @[grind =] theorem hasAmalgamationProperty_iff {K : Set (Bundled.{w} L.Structure)} :
     HasAmalgamationProperty K ↔
@@ -410,9 +444,11 @@ theorem hasAmalgamationProperty_def (K : Set (Bundled.{w} L.Structure)) :
         ∀ (φB : A ↪[L] B) (φC : A ↪[L] C),
           ∃ D ∈ K, ∃ (ψB : B ↪[L] D) (ψC : C ↪[L] D),
             ψB.toHom.comp φB.toHom = ψC.toHom.comp φC.toHom := Iff.rfl
+
 /-- The empty class vacuously satisfies `HasAmalgamationProperty`. -/
 theorem hasAmalgamationProperty_empty :
     HasAmalgamationProperty (∅ : Set (Bundled.{w} L.Structure)) := fun _ _ _ h ↦ False.elim h
+
 /-- Bridge between `HasAmalgamationProperty` and bundled `Span` / `Span.Amalgam` data. -/
 theorem hasAmalgamationProperty_iff_span {K : Set (Bundled.{w} L.Structure)} :
     HasAmalgamationProperty K ↔
@@ -421,6 +457,7 @@ theorem hasAmalgamationProperty_iff_span {K : Set (Bundled.{w} L.Structure)} :
     let ⟨D, hD, ψB, ψC, hcomm⟩ := h hA hB hC s.φB s.φC; ⟨⟨D, ψB, ψC, hcomm⟩, hD⟩,
    fun h A B C hA hB hC φB φC ↦
     let ⟨⟨D, ψB, ψC, hcomm⟩, hD⟩ := h ⟨A, B, C, φB, φC⟩ ⟨hA, hB, hC⟩; ⟨D, hD, ψB, ψC, hcomm⟩⟩
+
 /-- Reformulation of `HasAmalgamationProperty` via `Span.AmalgamatesIn`. -/
 theorem hasAmalgamationProperty_iff_amalgamatesIn {K : Set (Bundled.{w} L.Structure)} :
     HasAmalgamationProperty K ↔ ∀ s : Span.{u, v, w} L, s.MemClass K → s.AmalgamatesIn K :=
@@ -442,6 +479,7 @@ theorem HasAmalgamationProperty.of_forall_exists_equiv {K₁ K₂ : Set (Bundled
   refine ⟨D, hD, (iD.toEmbedding.comp ψB').comp iB.toEmbedding,
     (iD.toEmbedding.comp ψC').comp iC.toEmbedding, _root_.FirstOrder.Language.Hom.ext fun x ↦ ?_⟩
   simpa [φB', φC', iA.symm_apply_apply] using congrArg iD (DFunLike.congr_fun hcomm' (iA x))
+
 /-- Two classes with the same `L`-isomorphism closure agree on `HasAmalgamationProperty`. -/
 theorem hasAmalgamationProperty_congr_equiv {K₁ K₂ : Set (Bundled.{w} L.Structure)}
     (h₁₂ : ∀ A ∈ K₁, ∃ A' ∈ K₂, Nonempty (A ≃[L] A'))
@@ -456,6 +494,7 @@ algebraic language `L`. -/
   toFun _ := Classical.arbitrary A
   map_fun' _ _ := by exact Subsingleton.elim _ _
   map_rel' {_} r := by exact isEmptyElim r
+
 /-- Over an algebraic language `L`, any span `B ↩[L] A ↪[L] C` over a nonempty subsingleton base
 `A` amalgamates directly inside the binary product `B × C`. -/
 theorem exists_embeddings_prod_of_subsingleton [L.IsAlgebraic] {A : Type*} {B : Type w}
@@ -470,6 +509,7 @@ theorem exists_embeddings_prod_of_subsingleton [L.IsAlgebraic] {A : Type*} {B : 
    _root_.FirstOrder.Language.Hom.ext fun x ↦
      Prod.ext (congrArg φB (Subsingleton.elim x (Classical.arbitrary A)))
        (congrArg φC (Subsingleton.elim (Classical.arbitrary A) x))⟩
+
 /-- **One-element base amalgamation lemma**: over an algebraic language `L`, if `A` is a nonempty
 subsingleton structure and `Bundled.of (B × C) ∈ K`, then every span `(φB, φC)` out of `A` into
 `(B, C)` has an amalgam in `K` (realized on `B × C`). -/
@@ -480,6 +520,7 @@ theorem exists_amalgam_of_subsingleton [L.IsAlgebraic] {K : Set (Bundled.{w} L.S
       ψB.toHom.comp φB.toHom = ψC.toHom.comp φC.toHom :=
   let ⟨ψB, ψC, hcomm⟩ := exists_embeddings_prod_of_subsingleton φB φC
   ⟨Bundled.of (c := L.Structure) (B × C), hBC, ψB, ψC, hcomm⟩
+
 /-- Explicit `Span.Amalgam` on `s.B × s.C` for any span `s` over a nonempty subsingleton base in an
 algebraic language. -/
 @[expose] noncomputable def Span.amalgamProdOfSubsingleton [L.IsAlgebraic] (s : Span.{u, v, w} L)
@@ -502,12 +543,14 @@ there exist `D ∈ K`, an `L`-embedding `ψB : B ↪[L] D`, and a homomorphism `
   ∀ ⦃A B C : Bundled.{w} L.Structure⦄, A ∈ K → B ∈ K → C ∈ K →
     ∀ (φB : A →[L] B) (φC : A ↪[L] C),
       ∃ D ∈ K, ∃ (ψB : B ↪[L] D) (ψC : C →[L] D), ψB.toHom.comp φB = ψC.comp φC.toHom
+
 /-- Definitional equality for `HasTransferableInjectionsProperty`. -/
 theorem hasTransferableInjectionsProperty_def (K : Set (Bundled.{w} L.Structure)) :
     HasTransferableInjectionsProperty K =
       (∀ ⦃A B C : Bundled.{w} L.Structure⦄, A ∈ K → B ∈ K → C ∈ K →
         ∀ (φB : A →[L] B) (φC : A ↪[L] C),
           ∃ D ∈ K, ∃ (ψB : B ↪[L] D) (ψC : C →[L] D), ψB.toHom.comp φB = ψC.comp φC.toHom) := rfl
+
 /-- Unfolding characterization of `HasTransferableInjectionsProperty`. -/
 @[grind =] theorem hasTransferableInjectionsProperty_iff
     {K : Set (Bundled.{w} L.Structure)} :
@@ -516,6 +559,7 @@ theorem hasTransferableInjectionsProperty_def (K : Set (Bundled.{w} L.Structure)
         ∀ (φB : A →[L] B) (φC : A ↪[L] C),
           ∃ D ∈ K, ∃ (ψB : B ↪[L] D) (ψC : C →[L] D), ψB.toHom.comp φB = ψC.comp φC.toHom :=
   Iff.rfl
+
 /-- The empty class vacuously satisfies `HasTransferableInjectionsProperty`. -/
 theorem hasTransferableInjectionsProperty_empty :
     HasTransferableInjectionsProperty (∅ : Set (Bundled.{w} L.Structure)) :=
@@ -538,6 +582,7 @@ theorem HasTransferableInjectionsProperty.of_forall_exists_equiv
   refine ⟨D, hD, (iD.toEmbedding.comp ψB').comp iB.toEmbedding,
     (iD.toHom.comp ψC').comp iC.toHom, _root_.FirstOrder.Language.Hom.ext fun x ↦ ?_⟩
   simpa [φB', φC', iA.symm_apply_apply] using congrArg iD (DFunLike.congr_fun hcomm' (iA x))
+
 /-- Two classes with the same `L`-isomorphism closure agree on
 `HasTransferableInjectionsProperty`. -/
 theorem hasTransferableInjectionsProperty_congr_equiv {K₁ K₂ : Set (Bundled.{w} L.Structure)}
@@ -665,11 +710,13 @@ nontrivial `L`-substructures of `A` extends to an ambient `L`-automorphism `ψ :
 @[expose] def IsExtensibleStructure (L : Language.{u, v}) (A : Type w) [L.Structure A] : Prop :=
   ∀ (S₁ S₂ : L.Substructure A), Nontrivial S₁ → Nontrivial S₂ →
     ∀ φ : S₁ ≃[L] S₂, ∃ ψ : A ≃[L] A, ∀ x : S₁, ψ x.1 = (φ x).1
+
 /-- Definitional equality for `IsExtensibleStructure`. -/
 theorem isExtensibleStructure_def (L : Language.{u, v}) (A : Type w) [L.Structure A] :
     IsExtensibleStructure L A =
       (∀ (S₁ S₂ : L.Substructure A), Nontrivial S₁ → Nontrivial S₂ →
         ∀ φ : S₁ ≃[L] S₂, ∃ ψ : A ≃[L] A, ∀ x : S₁, ψ x.1 = (φ x).1) := rfl
+
 /-- Unfolding characterization of `IsExtensibleStructure`. -/
 @[grind =] theorem isExtensibleStructure_iff {A : Type w} [L.Structure A] :
     IsExtensibleStructure L A ↔
@@ -690,14 +737,17 @@ private theorem isExtensibleStructure_of_equiv {M : Type w} {N : Type w'} [L.Str
   change e (ψ' (e.symm y.1)) = (φ y).1
   have harg : e.symm y.1 = (e₁.symm y).1 := rfl
   rw [harg, hy]; simp [e₁, e₂]
+
 /-- Extensibility of `L`-structures is invariant under `L`-isomorphism. -/
 theorem Equiv.isExtensibleStructure_iff {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     (e : M ≃[L] N) : IsExtensibleStructure L M ↔ IsExtensibleStructure L N :=
   ⟨isExtensibleStructure_of_equiv e, isExtensibleStructure_of_equiv e.symm⟩
+
 /-- Every subsingleton `L`-structure is vacuously extensible. -/
 theorem isExtensibleStructure_of_subsingleton (L : Language.{u, v}) (A : Type w) [L.Structure A]
     [Subsingleton A] : IsExtensibleStructure L A :=
   fun S₁ _ _ _ _ ↦ False.elim (false_of_nontrivial_of_subsingleton S₁)
+
 /-- Any `L`-structure `A` having no proper nontrivial `L`-substructures
 (`∀ S, Nontrivial S → S = ⊤`) is automatically extensible. -/
 theorem isExtensibleStructure_of_forall_nontrivial_eq_top {A : Type w} [L.Structure A]
@@ -784,6 +834,7 @@ section RingWitnesses
 local instance instAmalgCompatibleRingZMod (n : ℕ) :
     _root_.FirstOrder.Ring.CompatibleRing (ZMod n) :=
   _root_.FirstOrder.Ring.compatibleRingOfRing (ZMod n)
+
 /-- Local `CompatibleRing` instance on `2 × 2` matrices over `ZMod n`. -/
 @[instance_reducible]
 local instance instAmalgCompatibleRingMatrixZMod (n : ℕ) :
@@ -795,9 +846,11 @@ theorem zmod2_substructure_eq_top (S : Language.ring.Substructure (ZMod 2)) : S 
   ext x; simp only [_root_.FirstOrder.Language.Substructure.mem_top, iff_true]; fin_cases x
   · exact S.fun_mem _root_.FirstOrder.Ring.zeroFunc Fin.elim0 fun i ↦ i.elim0
   · exact S.fun_mem _root_.FirstOrder.Ring.oneFunc Fin.elim0 fun i ↦ i.elim0
+
 /-- **Positive extensibility witness**: `ZMod 2` over `Language.ring` is extensible. -/
 theorem zmod2_isExtensibleStructure : IsExtensibleStructure Language.ring (ZMod 2) :=
   isExtensibleStructure_of_forall_nontrivial_eq_top fun S _ ↦ zmod2_substructure_eq_top S
+
 /-- **Positive substructure `CEP` witness**: `ZMod 2` over `Language.ring` satisfies
 `HasSubstructureCEP`. -/
 theorem zmod2_hasSubstructureCEP : HasSubstructureCEP Language.ring (ZMod 2) := by
@@ -815,6 +868,7 @@ private def fin3Sub₁ : Language.ring.Substructure (Fin 3 → ZMod 2) where
     · exact congrArg Neg.neg (hv 0)
     · rfl
     · rfl
+
 private def fin3Sub₂ : Language.ring.Substructure (Fin 3 → ZMod 2) where
   carrier := {x | x 0 = x 1}
   fun_mem {_} f v hv := by
@@ -824,6 +878,7 @@ private def fin3Sub₂ : Language.ring.Substructure (Fin 3 → ZMod 2) where
     · exact congrArg Neg.neg (hv 0)
     · rfl
     · rfl
+
 private def fin3SubEquiv : fin3Sub₁ ≃[Language.ring] fin3Sub₂ where
   toFun x := ⟨![x.1 0, x.1 0, x.1 1], rfl⟩
   invFun y := ⟨![y.1 0, y.1 2, y.1 2], rfl⟩
@@ -923,9 +978,11 @@ theorem not_matrix_zmod2_hasSubstructureCEP :
 private def uliftCommRingBundled (R : Type) [CommRing R] :
     Bundled.{w} Language.ring.Structure :=
   ⟨ULift.{w} R, (_root_.FirstOrder.Ring.compatibleRingOfRing (ULift.{w} R)).toStructure⟩
+
 private theorem uliftCommRingBundled_mem (R : Type) [CommRing R] :
     uliftCommRingBundled.{w} R ∈ commRingClass.{w} :=
   mem_commRingClass_iff.mpr ⟨(inferInstance : CommRing (ULift.{w} R)), rfl⟩
+
 private def uliftRingHom {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) :
     uliftCommRingBundled.{w} R →[Language.ring] uliftCommRingBundled.{w} S where
   toFun x := ULift.up (f x.down)
@@ -937,6 +994,7 @@ private def uliftRingHom {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) 
     · exact f.map_zero
     · exact f.map_one
   map_rel' {_} r := Empty.elim r
+
 private def uliftRingEmbedding {R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
     (hf : Function.Injective f) :
     uliftCommRingBundled.{w} R ↪[Language.ring] uliftCommRingBundled.{w} S :=
@@ -969,10 +1027,12 @@ theorem not_hasClassCEP_commRingClass :
     congrArg ULift.down
       ((_root_.FirstOrder.Language.Congruence.ext_iff.mp hΦ (ULift.up 1) (ULift.up 0)).mp hmul)
   revert h10; decide
+
 /-- The variety `ringClass` of associative unital rings fails `HasClassCEP`. -/
 theorem not_hasClassCEP_ringClass :
     ¬ HasClassCEP ringClass.{w} :=
   fun h ↦ not_hasClassCEP_commRingClass (h.anti commRingClass_subset_ringClass)
+
 /-- **Negative `TIP` witness for varieties**: `commRingClass` fails
 `HasTransferableInjectionsProperty`. -/
 theorem not_hasTransferableInjectionsProperty_commRingClass :
@@ -980,6 +1040,7 @@ theorem not_hasTransferableInjectionsProperty_commRingClass :
   not_hasClassCEP_commRingClass
     ((IsEquationalVariety.hasTransferableInjectionsProperty_iff
       isEquationalVariety_commRingClass).mp h).1
+
 /-- `ringClass` fails `HasTransferableInjectionsProperty`. -/
 theorem not_hasTransferableInjectionsProperty_ringClass :
     ¬ HasTransferableInjectionsProperty ringClass.{w} := fun h ↦
@@ -1043,11 +1104,13 @@ theorem not_hasAmalgamationProperty_of_commRingClass_subset_of_subset_ringClass
       _ = ψC zeroC := h0C.symm
   have h10 : (1 : ZMod 2) = 0 := congrArg Prod.snd (congrArg ULift.down (ψC.injective hz0))
   revert h10; decide
+
 /-- The variety `commRingClass` of commutative rings fails `HasAmalgamationProperty`. -/
 theorem not_hasAmalgamationProperty_commRingClass :
     ¬ HasAmalgamationProperty commRingClass.{w} :=
   not_hasAmalgamationProperty_of_commRingClass_subset_of_subset_ringClass
     Set.Subset.rfl commRingClass_subset_ringClass
+
 /-- The variety `ringClass` of associative unital rings fails `HasAmalgamationProperty`. -/
 theorem not_hasAmalgamationProperty_ringClass :
     ¬ HasAmalgamationProperty ringClass.{w} :=

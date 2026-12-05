@@ -29,26 +29,33 @@ associative, and satisfies `⁅z, mul x y⁆ = mul ⁅z, x⁆ y + mul x ⁅z, y�
 @[expose] def IsPoissonMul (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
   (∀ x y : L, mul x y = mul y x) ∧ (∀ x y z : L, mul (mul x y) z = mul x (mul y z)) ∧
     (∀ x y z : L, ⁅z, mul x y⁆ = mul ⁅z, x⁆ y + mul x ⁅z, y⁆)
+
 /-- Definitional unfolding of `LieAlgebra.IsPoissonMul`. -/
 theorem isPoissonMul_def (mul : L →ₗ[R] L →ₗ[R] L) : IsPoissonMul mul =
     ((∀ x y : L, mul x y = mul y x) ∧ (∀ x y z : L, mul (mul x y) z = mul x (mul y z)) ∧
       (∀ x y z : L, ⁅z, mul x y⁆ = mul ⁅z, x⁆ y + mul x ⁅z, y⁆)) := rfl
+
 /-- Characterization of `LieAlgebra.IsPoissonMul`. -/
 theorem isPoissonMul_iff {mul : L →ₗ[R] L →ₗ[R] L} : IsPoissonMul mul ↔
     (∀ x y : L, mul x y = mul y x) ∧ (∀ x y z : L, mul (mul x y) z = mul x (mul y z)) ∧
       (∀ x y z : L, ⁅z, mul x y⁆ = mul ⁅z, x⁆ y + mul x ⁅z, y⁆) := Iff.rfl
+
 /-- Commutativity of a Poisson multiplication. -/
 theorem IsPoissonMul.mul_comm {mul : L →ₗ[R] L →ₗ[R] L} (hmul : IsPoissonMul mul) (x y : L) :
     mul x y = mul y x := hmul.1 x y
+
 /-- Associativity of a Poisson multiplication. -/
 theorem IsPoissonMul.mul_assoc {mul : L →ₗ[R] L →ₗ[R] L} (hmul : IsPoissonMul mul) (x y z : L) :
     mul (mul x y) z = mul x (mul y z) := hmul.2.1 x y z
+
 /-- Poisson Leibniz rule for `LieAlgebra.IsPoissonMul`. -/
 theorem IsPoissonMul.poissonLeibniz {mul : L →ₗ[R] L →ₗ[R] L} (hmul : IsPoissonMul mul)
     (x y z : L) : ⁅z, mul x y⁆ = mul ⁅z, x⁆ y + mul x ⁅z, y⁆ := hmul.2.2 x y z
+
 /-- The zero `R`-bilinear multiplication is a Poisson multiplication. -/
 theorem isPoissonMul_zero : IsPoissonMul (0 : L →ₗ[R] L →ₗ[R] L) :=
   ⟨fun _ _ ↦ rfl, fun _ _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩
+
 /-- Closure of `LieAlgebra.IsPoissonMul` under `R`-scalar multiplication. -/
 theorem IsPoissonMul.smul {mul : L →ₗ[R] L →ₗ[R] L} (hmul : IsPoissonMul mul) (r : R) :
     IsPoissonMul (r • mul) := by
@@ -57,9 +64,11 @@ theorem IsPoissonMul.smul {mul : L →ₗ[R] L →ₗ[R] L} (hmul : IsPoissonMul
   · simp only [LinearMap.smul_apply, map_smul, LinearMap.smul_apply, smul_smul,
       hmul.mul_assoc x y z]
   · simp only [LinearMap.smul_apply, lie_smul, ← smul_add, hmul.poissonLeibniz x y z]
+
 /-- Closure of `LieAlgebra.IsPoissonMul` under negation. -/
 theorem IsPoissonMul.neg {mul : L →ₗ[R] L →ₗ[R] L} (hmul : IsPoissonMul mul) :
     IsPoissonMul (-mul) := by simpa using hmul.smul (-1 : R)
+
 /-- Bridge between `LieAlgebra.IsPoissonMul` and `LinearMap.IsNonUnitalPoissonBracket`. -/
 theorem isPoissonMul_iff_isNonUnitalPoissonBracket {mul : L →ₗ[R] L →ₗ[R] L}
     (hcomm : ∀ x y : L, mul x y = mul y x)
@@ -89,29 +98,36 @@ variable {R L₁ L₂ : Type*} [CommRing R] [LieRing L₁] [LieAlgebra R L₁]
   LinearMap.mk₂ R (fun x y ↦ e (mul (e.symm x) (e.symm y))) (fun _ _ _ ↦ by simp [map_add])
     (fun _ _ _ ↦ by simp [map_smul]) (fun _ _ _ ↦ by simp [map_add])
       (fun _ _ _ ↦ by simp [map_smul])
+
 /-- Definitional unfolding of `LieAlgebra.conjMul`. -/
 theorem conjMul_def (e : L₁ ≃ₗ⁅R⁆ L₂) (mul : L₁ →ₗ[R] L₁ →ₗ[R] L₁) : conjMul e mul =
     LinearMap.mk₂ R (fun x y ↦ e (mul (e.symm x) (e.symm y))) (fun _ _ _ ↦ by simp [map_add])
       (fun _ _ _ ↦ by simp [map_smul]) (fun _ _ _ ↦ by simp [map_add])
       (fun _ _ _ ↦ by simp [map_smul]) := rfl
+
 /-- Evaluation of `LieAlgebra.conjMul`. -/
 @[simp, grind =] theorem conjMul_apply (e : L₁ ≃ₗ⁅R⁆ L₂) (mul : L₁ →ₗ[R] L₁ →ₗ[R] L₁) (x y : L₂) :
     conjMul e mul x y = e (mul (e.symm x) (e.symm y)) := rfl
+
 /-- Left inverse cancellation for `LieAlgebra.conjMul`. -/
 @[simp, grind =] theorem conjMul_symm_conjMul (e : L₁ ≃ₗ⁅R⁆ L₂) (mul : L₁ →ₗ[R] L₁ →ₗ[R] L₁) :
     conjMul e.symm (conjMul e mul) = mul := by ext x y; simp
+
 /-- Right inverse cancellation for `LieAlgebra.conjMul`. -/
 @[simp, grind =] theorem conjMul_conjMul_symm (e : L₁ ≃ₗ⁅R⁆ L₂) (mul : L₂ →ₗ[R] L₂ →ₗ[R] L₂) :
     conjMul e (conjMul e.symm mul) = mul := by ext x y; simp
+
 /-- Conjugating the zero multiplication yields `0`. -/
 @[simp] theorem conjMul_zero (e : L₁ ≃ₗ⁅R⁆ L₂) :
     conjMul e (0 : L₁ →ₗ[R] L₁ →ₗ[R] L₁) = 0 := by ext x y; simp
+
 /-- Conjugation by a Lie algebra equivalence preserves and reflects `IsTransposedPoissonMul`. -/
 theorem isTransposedPoissonMul_conjMul_iff (e : L₁ ≃ₗ⁅R⁆ L₂) (mul : L₁ →ₗ[R] L₁ →ₗ[R] L₁) :
     IsTransposedPoissonMul (conjMul e mul) ↔ IsTransposedPoissonMul mul := by
   let f : TransposedPoissonEquiv mul (conjMul e mul) :=
     { toLieEquiv := e, map_mul' := fun x y ↦ by simp }
   exact f.isTransposedPoissonMul_iff.symm
+
 /-- Conjugation by a Lie algebra equivalence preserves and reflects `IsPoissonMul`. -/
 theorem isPoissonMul_conjMul_iff (e : L₁ ≃ₗ⁅R⁆ L₂) (mul : L₁ →ₗ[R] L₁ →ₗ[R] L₁) :
     IsPoissonMul (conjMul e mul) ↔ IsPoissonMul mul := by
@@ -135,12 +151,14 @@ theorem isPoissonMul_conjMul_iff (e : L₁ ≃ₗ⁅R⁆ L₂) (mul : L₁ →�
               rw [h.poissonLeibniz]
         _ = e (mul (e.symm ⁅z, x⁆) (e.symm y)) + e (mul (e.symm x) (e.symm ⁅z, y⁆)) := by
               rw [map_add, e.symm.map_lie, e.symm.map_lie]
+
 /-- Package `conjMul e mul₁ = mul₂` as a `TransposedPoissonEquiv mul₁ mul₂`. -/
 def transposedPoissonEquivOfConjMul (e : L₁ ≃ₗ⁅R⁆ L₂)
     {mul₁ : L₁ →ₗ[R] L₁ →ₗ[R] L₁} {mul₂ : L₂ →ₗ[R] L₂ →ₗ[R] L₂}
     (h : conjMul e mul₁ = mul₂) : TransposedPoissonEquiv mul₁ mul₂ where
   toLieEquiv := e
   map_mul' x y := by rw [← h]; simp
+
 /-- Existence of a `TransposedPoissonEquiv` is equivalent to conjugacy via a Lie equivalence. -/
 theorem nonempty_transposedPoissonEquiv_iff_exists_conjMul
     (mul₁ : L₁ →ₗ[R] L₁ →ₗ[R] L₁) (mul₂ : L₂ →ₗ[R] L₂ →ₗ[R] L₂) :
@@ -164,20 +182,25 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   LinearMap.mk₂ R (fun x y ↦ mul₀ x (mul₀ w y)) (fun _ _ _ ↦ by simp [map_add])
     (fun _ _ _ ↦ by simp [map_smul]) (fun _ _ _ ↦ by simp [map_add])
       (fun _ _ _ ↦ by simp [map_smul])
+
 /-- Definitional unfolding of `LieAlgebra.mutationMul`. -/
 theorem mutationMul_def (mul₀ : M →ₗ[R] M →ₗ[R] M) (w : M) : mutationMul mul₀ w =
     LinearMap.mk₂ R (fun x y ↦ mul₀ x (mul₀ w y)) (fun _ _ _ ↦ by simp [map_add])
       (fun _ _ _ ↦ by simp [map_smul]) (fun _ _ _ ↦ by simp [map_add])
       (fun _ _ _ ↦ by simp [map_smul]) := rfl
+
 /-- Evaluation of `LieAlgebra.mutationMul`. -/
 @[simp, grind =] theorem mutationMul_apply (mul₀ : M →ₗ[R] M →ₗ[R] M) (w x y : M) :
     mutationMul mul₀ w x y = mul₀ x (mul₀ w y) := rfl
+
 /-- Mutating by `0` yields the zero multiplication. -/
 @[simp] theorem mutationMul_zero (mul₀ : M →ₗ[R] M →ₗ[R] M) :
     mutationMul mul₀ (0 : M) = 0 := by ext x y; simp
+
 /-- Vanishing criterion for `LieAlgebra.mutationMul`. -/
 theorem mutationMul_eq_zero_iff (mul₀ : M →ₗ[R] M →ₗ[R] M) (w : M) :
     mutationMul mul₀ w = 0 ↔ ∀ x y : M, mul₀ x (mul₀ w y) = 0 := by simp [LinearMap.ext_iff]
+
 /-- Every mutation of a commutative associative multiplication is commutative. -/
 theorem isCommutative_mutationMul {mul₀ : M →ₗ[R] M →ₗ[R] M}
     (hcomm : ∀ a b : M, mul₀ a b = mul₀ b a)
@@ -186,6 +209,7 @@ theorem isCommutative_mutationMul {mul₀ : M →ₗ[R] M →ₗ[R] M}
   calc mul₀ x (mul₀ w y) = mul₀ (mul₀ x w) y := (hassoc x w y).symm
     _ = mul₀ (mul₀ w x) y := by rw [hcomm x w]
     _ = mul₀ y (mul₀ w x) := hcomm (mul₀ w x) y
+
 /-- Every mutation of an associative multiplication is associative. -/
 theorem isAssociative_mutationMul {mul₀ : M →ₗ[R] M →ₗ[R] M}
     (hassoc : ∀ a b c : M, mul₀ (mul₀ a b) c = mul₀ a (mul₀ b c)) (w : M) :
@@ -194,10 +218,12 @@ theorem isAssociative_mutationMul {mul₀ : M →ₗ[R] M →ₗ[R] M}
   calc mul₀ (mul₀ x (mul₀ w y)) (mul₀ w z)
       = mul₀ x (mul₀ (mul₀ w y) (mul₀ w z)) := hassoc x (mul₀ w y) (mul₀ w z)
     _ = mul₀ x (mul₀ w (mul₀ y (mul₀ w z))) := by rw [hassoc w y (mul₀ w z)]
+
 /-- Conjugation by a Lie equivalence intertwines `mutationMul` via `e w`. -/
 theorem conjMul_mutationMul {L₁ L₂ : Type*} [LieRing L₁] [LieAlgebra R L₁]
     [LieRing L₂] [LieAlgebra R L₂] (e : L₁ ≃ₗ⁅R⁆ L₂) (mul₀ : L₁ →ₗ[R] L₁ →ₗ[R] L₁) (w : L₁) :
     conjMul e (mutationMul mul₀ w) = mutationMul (conjMul e mul₀) (e w) := by ext x y; simp
+
 /-- Difference of two mutations equals the mutation by the difference of parameters. -/
 theorem mutationMul_eq_sub (mul₀ : M →ₗ[R] M →ₗ[R] M) (w₁ w₂ : M) :
     mutationMul mul₀ w₁ - mutationMul mul₀ w₂ = mutationMul mul₀ (w₁ - w₂) := by
@@ -218,6 +244,7 @@ variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
   LinearMap.mk₂ R (fun u v ↦ ⟨mul (u : L) (v : L), hmul_center (u : L) (v : L)⟩)
     (fun _ _ _ ↦ by ext; simp [map_add]) (fun _ _ _ ↦ by ext; simp [map_smul])
     (fun _ _ _ ↦ by ext; simp [map_add]) (fun _ _ _ ↦ by ext; simp [map_smul])
+
 /-- Definitional unfolding of `LieAlgebra.restrictToCenter`. -/
 theorem restrictToCenter_def (V : Submodule R L) (mul : L →ₗ[R] L →ₗ[R] L)
     (hmul_center : ∀ x y : L, mul x y ∈ LieAlgebra.center R L) :
@@ -225,6 +252,7 @@ theorem restrictToCenter_def (V : Submodule R L) (mul : L →ₗ[R] L →ₗ[R] 
       LinearMap.mk₂ R (fun u v ↦ ⟨mul (u : L) (v : L), hmul_center (u : L) (v : L)⟩)
         (fun _ _ _ ↦ by ext; simp [map_add]) (fun _ _ _ ↦ by ext; simp [map_smul])
         (fun _ _ _ ↦ by ext; simp [map_add]) (fun _ _ _ ↦ by ext; simp [map_smul]) := rfl
+
 /-- Evaluation of `LieAlgebra.restrictToCenter`. -/
 @[simp, grind =] theorem restrictToCenter_apply (V : Submodule R L) (mul : L →ₗ[R] L →ₗ[R] L)
     (hmul_center : ∀ x y : L, mul x y ∈ LieAlgebra.center R L) (u v : V) :
@@ -236,12 +264,15 @@ variable {V : Submodule R L} (hV : IsCompl V (LieAlgebra.derivedSeries R L 1).to
 private noncomputable def projV : L →ₗ[R] V :=
   LinearMap.linearProjOfIsCompl (LieAlgebra.derivedSeries R L 1).toSubmodule
     V.subtype V.injective_subtype ((Submodule.range_subtype V).symm ▸ hV)
+
 private lemma projV_apply_val (v : V) : projV hV (v : L) = v :=
   LinearMap.linearProjOfIsCompl_apply_left _ V.subtype
     V.injective_subtype ((Submodule.range_subtype V).symm ▸ hV) v
+
 private lemma projV_apply_of_mem_derived {d : L} (hd : d ∈ LieAlgebra.derivedSeries R L 1) :
     projV hV d = 0 := LinearMap.linearProjOfIsCompl_apply_right' _ V.subtype
   V.injective_subtype ((Submodule.range_subtype V).symm ▸ hV) d hd
+
 private lemma sub_projV_mem_derived (x : L) :
     x - (projV hV x : L) ∈ LieAlgebra.derivedSeries R L 1 := by
   change x - (projV hV x : L) ∈ (LieAlgebra.derivedSeries R L 1).toSubmodule
@@ -261,6 +292,7 @@ by setting products with `[L, L]` to `0`. -/
       LieAlgebra.center R L) : L))
     (fun _ _ _ ↦ by simp [map_add]) (fun _ _ _ ↦ by simp [map_smul])
     (fun _ _ _ ↦ by simp [map_add]) (fun _ _ _ ↦ by simp [map_smul])
+
 /-- Definitional evaluation of `LieAlgebra.extensionByZero`. -/
 theorem extensionByZero_def (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R L) (x y : L) :
     extensionByZero hV star x y = ((star
@@ -269,12 +301,14 @@ theorem extensionByZero_def (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R 
       (LinearMap.linearProjOfIsCompl (LieAlgebra.derivedSeries R L 1).toSubmodule
         V.subtype V.injective_subtype ((Submodule.range_subtype V).symm ▸ hV) y) :
       LieAlgebra.center R L) : L) := rfl
+
 /-- Evaluation of `LieAlgebra.extensionByZero` on elements of `V`. -/
 @[simp, grind =] theorem extensionByZero_apply
     (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R L) (v₁ v₂ : V) :
     extensionByZero hV star (v₁ : L) (v₂ : L) = ((star v₁ v₂ : LieAlgebra.center R L) : L) := by
   change ((star (projV hV (v₁ : L)) (projV hV (v₂ : L)) : LieAlgebra.center R L) : L) = _
   rw [projV_apply_val, projV_apply_val]
+
 /-- Evaluation of `LieAlgebra.extensionByZero` on `v₁ + d₁` and `v₂ + d₂` (`d₁, d₂ ∈ [L, L]`). -/
 @[grind =] theorem extensionByZero_add_apply
     (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R L) (v₁ v₂ : V) {d₁ d₂ : L}
@@ -289,10 +323,12 @@ theorem extensionByZero_def (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R 
     change ((star (projV hV u) (projV hV d₂) : LieAlgebra.center R L) : L) = 0
     rw [projV_apply_of_mem_derived hV hd₂, map_zero, ZeroMemClass.coe_zero]
   rw [h01, h02, h02, add_zero, add_zero, add_zero]
+
 /-- Every product under `LieAlgebra.extensionByZero` lies in `LieAlgebra.center R L`. -/
 theorem extensionByZero_mem_center
     (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R L) (x y : L) :
     extensionByZero hV star x y ∈ LieAlgebra.center R L := (star (projV hV x) (projV hV y)).2
+
 /-- `extensionByZero hV star = 0` if and only if `star = 0`. -/
 theorem extensionByZero_eq_zero_iff (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R L) :
     extensionByZero hV star = 0 ↔ star = 0 := by
@@ -301,6 +337,7 @@ theorem extensionByZero_eq_zero_iff (star : V →ₗ[R] V →ₗ[R] LieAlgebra.c
     have h := LinearMap.congr_fun (LinearMap.congr_fun h0 (v₁ : L)) (v₂ : L)
     rw [extensionByZero_apply, LinearMap.zero_apply, LinearMap.zero_apply] at h; exact h
   · rintro rfl; ext x y; change ((0 : LieAlgebra.center R L) : L) = 0; rfl
+
 /-- `extensionByZero hV star` is commutative iff `star` is symmetric on `V`. -/
 theorem isCommutative_extensionByZero_iff (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R L) :
     (∀ x y : L, extensionByZero hV star x y = extensionByZero hV star y x) ↔
@@ -310,6 +347,7 @@ theorem isCommutative_extensionByZero_iff (star : V →ₗ[R] V →ₗ[R] LieAlg
   · intro hcomm x y
     change ((star (projV hV x) (projV hV y) : LieAlgebra.center R L) : L) =
       ((star (projV hV y) (projV hV x) : LieAlgebra.center R L) : L); rw [hcomm]
+
 /-- `extensionByZero hV star` is associative iff associativity holds on triples in `V`. -/
 theorem isAssociative_extensionByZero_iff (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R L) :
     (∀ x y z : L, extensionByZero hV star (extensionByZero hV star x y) z =
@@ -324,6 +362,7 @@ theorem isAssociative_extensionByZero_iff (star : V →ₗ[R] V →ₗ[R] LieAlg
         (projV hV ((star (projV hV y) (projV hV z) : LieAlgebra.center R L) : L)) :
         LieAlgebra.center R L) : L) at h
     rw [projV_apply_val, projV_apply_val] at h; exact h
+
 /-- When `Z(L) ≤ [L, L]`, every `extensionByZero hV star` is automatically associative. -/
 theorem isAssociative_extensionByZero_of_center_le_derived
     (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R L)
@@ -337,6 +376,7 @@ theorem isAssociative_extensionByZero_of_center_le_derived
   rw [projV_apply_of_mem_derived hV (hcd (star u v).2),
     projV_apply_of_mem_derived hV (hcd (star v w).2), map_zero, LinearMap.zero_apply,
     map_zero, ZeroMemClass.coe_zero]
+
 /-- Any symmetric associative `star` extends by zero to a transposed Poisson multiplication. -/
 theorem isTransposedPoissonMul_extensionByZero
     (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R L) (hcomm : ∀ u v : V, star u v = star v u)
@@ -358,6 +398,7 @@ theorem isTransposedPoissonMul_extensionByZero
     (LieModule.mem_maxTrivSubmodule (R := R) (L := L) (M := L) _).mp
       (extensionByZero_mem_center hV star z y) x
   rw [hmul_br, hzx, hzy, nsmul_zero, add_zero]
+
 /-- Any symmetric associative `star` extends by zero to a standard Poisson multiplication. -/
 theorem isPoissonMul_extensionByZero
     (star : V →ₗ[R] V →ₗ[R] LieAlgebra.center R L) (hcomm : ∀ u v : V, star u v = star v u)
@@ -381,6 +422,7 @@ theorem isPoissonMul_extensionByZero
       (LieSubmodule.lie_mem_lie (LieSubmodule.mem_top z) (LieSubmodule.mem_top y)),
       map_zero, ZeroMemClass.coe_zero]
   rw [hxy, hmul1, hmul2, add_zero]
+
 /-- Any center-valued multiplication annihilating `[L, L]` coincides with `extensionByZero`. -/
 theorem eq_extensionByZero_of_mem_center_of_derived_zero
     (mul : L →ₗ[R] L →ₗ[R] L) (hmul_center : ∀ x y : L, mul x y ∈ LieAlgebra.center R L)
@@ -408,15 +450,19 @@ section HeisenbergWitness
   toFun A := (A : Matrix (Fin 3) (Fin 3) ℚ) 0 2
   map_add' _ _ := by simp
   map_smul' _ _ := by simp
+
 @[simp, grind =] theorem heisenbergZCoord_apply (A : TauCeti.heisenberg ℚ) :
     heisenbergZCoord A = (A : Matrix (Fin 3) (Fin 3) ℚ) 0 2 := rfl
+
 /-- Two-dimensional complement `ker heisenbergZCoord` to `[heisenberg ℚ, heisenberg ℚ]`. -/
 @[expose] def heisenbergComplement : Submodule ℚ (TauCeti.heisenberg ℚ) :=
   LinearMap.ker heisenbergZCoord
+
 private lemma heisenbergZ_mem_derivedSeries_one :
     TauCeti.heisenbergZ ℚ ∈ LieAlgebra.derivedSeries ℚ (TauCeti.heisenberg ℚ) 1 := by
   rw [← TauCeti.lie_heisenbergX_heisenbergY]
   exact LieSubmodule.lie_mem_lie (LieSubmodule.mem_top _) (LieSubmodule.mem_top _)
+
 private lemma derivedSeries_one_heisenberg_le_span :
     (LieAlgebra.derivedSeries ℚ (TauCeti.heisenberg ℚ) 1).toSubmodule ≤
       ℚ ∙ TauCeti.heisenbergZ ℚ := by
@@ -425,6 +471,7 @@ private lemma derivedSeries_one_heisenberg_le_span :
       LieModule.lowerCentralSeries ℚ (TauCeti.heisenberg ℚ) (TauCeti.heisenberg ℚ) 1 :=
     LieModule.derivedSeries_le_lowerCentralSeries (R := ℚ) (L := TauCeti.heisenberg ℚ) 1
   rw [← TauCeti.lowerCentralSeries_heisenberg_one_toSubmodule_eq_span_heisenbergZ]; exact hle hx
+
 /-- `heisenbergComplement` is complementary to `[heisenberg ℚ, heisenberg ℚ]`. -/
 theorem isCompl_heisenbergComplement : IsCompl heisenbergComplement
     (LieAlgebra.derivedSeries ℚ (TauCeti.heisenberg ℚ) 1).toSubmodule := by
@@ -439,6 +486,7 @@ theorem isCompl_heisenbergComplement : IsCompl heisenbergComplement
     rw [(sub_add_cancel A (heisenbergZCoord A • TauCeti.heisenbergZ ℚ)).symm]
     refine Submodule.add_mem_sup ?_ (Submodule.smul_mem _ _ heisenbergZ_mem_derivedSeries_one)
     simp [heisenbergComplement, TauCeti.coe_heisenbergZ]
+
 /-- Symmetric `ℚ`-bilinear pairing `(u, v) ↦ (u 0 1 * v 0 1) • z` on `heisenbergComplement`. -/
 @[expose] def heisenbergStar : heisenbergComplement →ₗ[ℚ] heisenbergComplement →ₗ[ℚ]
     LieAlgebra.center ℚ (TauCeti.heisenberg ℚ) :=
@@ -452,10 +500,12 @@ theorem isCompl_heisenbergComplement : IsCompl heisenbergComplement
     (fun _ _ _ ↦ by ext; simp [add_mul, add_smul]) (fun _ _ _ ↦ by ext; simp [mul_assoc, mul_smul])
     (fun _ _ _ ↦ by ext; simp [mul_add, add_smul])
     (fun _ _ _ ↦ by ext; simp [mul_left_comm, mul_smul])
+
 /-- Extension by zero of `heisenbergStar` to `TauCeti.heisenberg ℚ`. -/
 @[expose] noncomputable def heisenbergExtMul :
     TauCeti.heisenberg ℚ →ₗ[ℚ] TauCeti.heisenberg ℚ →ₗ[ℚ] TauCeti.heisenberg ℚ :=
   extensionByZero isCompl_heisenbergComplement heisenbergStar
+
 private lemma heisenbergExtMul_associative : ∀ u v w : heisenbergComplement,
     extensionByZero isCompl_heisenbergComplement heisenbergStar
       ((heisenbergStar u v : LieAlgebra.center ℚ (TauCeti.heisenberg ℚ)) :
@@ -470,6 +520,7 @@ private lemma heisenbergExtMul_associative : ∀ u v w : heisenbergComplement,
   exact (isAssociative_extensionByZero_iff isCompl_heisenbergComplement heisenbergStar).mp
     (isAssociative_extensionByZero_of_center_le_derived
       isCompl_heisenbergComplement heisenbergStar hcd)
+
 /-- `heisenbergExtMul` defines a nontrivial transposed Poisson algebra structure. -/
 theorem isTransposedPoissonAlgebra_heisenbergExtMul :
     IsTransposedPoissonAlgebra heisenbergExtMul := by
@@ -489,6 +540,7 @@ theorem isTransposedPoissonAlgebra_heisenbergExtMul :
     rw [TauCeti.lie_heisenbergX_heisenbergY]; exact TauCeti.heisenbergZ_ne_zero
   · refine isTransposedPoissonMul_extensionByZero isCompl_heisenbergComplement heisenbergStar
       (fun u v ↦ by ext; simp [heisenbergStar, mul_comm]) heisenbergExtMul_associative
+
 /-- `heisenbergExtMul` also defines a standard Poisson multiplication on `TauCeti.heisenberg ℚ`. -/
 theorem isPoissonMul_heisenbergExtMul : IsPoissonMul heisenbergExtMul :=
   isPoissonMul_extensionByZero isCompl_heisenbergComplement heisenbergStar

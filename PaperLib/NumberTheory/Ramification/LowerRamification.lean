@@ -81,6 +81,7 @@ theorem ringEquiv_mem_maximalIdeal_pow {B : Type*} [CommRing B] [IsLocalRing B]
       (by simpa using hu.map (e.symm : B →+* B))
   exact (Ideal.map_pow (e : B →+* B) (maximalIdeal B) n ▸ Ideal.pow_right_mono hle n)
     (Ideal.mem_map_of_mem (e : B →+* B) hx)
+
 /-- A ring automorphism of a local ring `B` preserves membership in each power of `𝔪_B`. -/
 @[simp] theorem ringEquiv_mem_maximalIdeal_pow_iff {B : Type*} [CommRing B] [IsLocalRing B]
     (e : B ≃+* B) {n : ℕ} {x : B} : e x ∈ maximalIdeal B ^ n ↔ x ∈ maximalIdeal B ^ n :=
@@ -110,15 +111,18 @@ def lowerRamificationGroup (i : ℕ) : Subgroup Gal(L/K) where
       rw [AlgEquiv.coe_toRingEquiv, map_sub, ← AlgEquiv.mul_apply, ← map_mul, inv_mul_cancel,
         map_one, AlgEquiv.one_apply, neg_sub]
     rwa [h2, Ideal.neg_mem_iff] at h1
+
 /-- Carrier unfolding of `lowerRamificationGroup`. -/
 theorem lowerRamificationGroup_def (i : ℕ) : (lowerRamificationGroup A K L B i : Set Gal(L/K)) =
       {g : Gal(L/K) |
         ∀ x : B, galRestrict A K L B g x - x ∈ IsLocalRing.maximalIdeal B ^ (i + 1)} := (rfl)
+
 variable {A K L B} in
 /-- Membership in `G_i(L/K)`: `g ∈ G_i(L/K)` iff `g(x) - x ∈ 𝔪_B ^ (i + 1)` for all `x ∈ B`. -/
 @[simp, grind =] theorem mem_lowerRamificationGroup_iff {i : ℕ} {g : Gal(L/K)} :
     g ∈ lowerRamificationGroup A K L B i ↔
       ∀ x : B, galRestrict A K L B g x - x ∈ IsLocalRing.maximalIdeal B ^ (i + 1) := (Iff.rfl)
+
 /-- `lowerRamificationGroup` agrees with `Ideal.ramificationGroup` of `𝔪_B`. -/
 theorem lowerRamificationGroup_eq_idealRamificationGroup (i : ℕ) :
     let _ := IsIntegralClosure.MulSemiringAction A K L B
@@ -128,6 +132,7 @@ theorem lowerRamificationGroup_eq_idealRamificationGroup (i : ℕ) :
   change lowerRamificationGroup A K L B i =
     (IsLocalRing.maximalIdeal B).ramificationGroup Gal(L/K) i
   ext g; rw [mem_lowerRamificationGroup_iff, Ideal.mem_ramificationGroup_iff]; rfl
+
 /-- `lowerRamificationGroup` agrees with `TauCeti.IsLocalRing.ramificationGroup` at `(i : ℤ)`. -/
 theorem lowerRamificationGroup_eq_ramificationGroup (i : ℕ) :
     let _ := IsIntegralClosure.MulSemiringAction A K L B
@@ -138,30 +143,38 @@ theorem lowerRamificationGroup_eq_ramificationGroup (i : ℕ) :
     TauCeti.IsLocalRing.ramificationGroup Gal(L/K) B (i : ℤ)
   rw [TauCeti.IsLocalRing.ramificationGroup_natCast,
     lowerRamificationGroup_eq_idealRamificationGroup]
+
 /-- Every lower ramification group `G_i(L/K)` is normal in `Gal(L/K)`. -/
 instance instNormalLowerRamificationGroup (i : ℕ) : (lowerRamificationGroup A K L B i).Normal := by
   let _ := IsIntegralClosure.MulSemiringAction A K L B
   rw [lowerRamificationGroup_eq_ramificationGroup]; infer_instance
+
 /-- The lower ramification filtration `i ↦ G_i(L/K)` is antitone. -/
 theorem lowerRamificationGroup_antitone : Antitone (lowerRamificationGroup A K L B) := by
   let _ := IsIntegralClosure.MulSemiringAction A K L B
   exact fun _ _ hij ↦ by
     simpa only [lowerRamificationGroup_eq_ramificationGroup] using
       TauCeti.IsLocalRing.ramificationGroup_antitone Gal(L/K) B (Nat.cast_le.mpr hij)
+
 /-- An extension is wildly ramified at `B` if `G_1(L/K) ≠ ⊥`. -/
 def IsWildlyRamified : Prop := lowerRamificationGroup A K L B 1 ≠ ⊥
+
 /-- Definitional unfolding of `IsWildlyRamified`. -/
 theorem isWildlyRamified_def :
     IsWildlyRamified A K L B = (lowerRamificationGroup A K L B 1 ≠ ⊥) := (rfl)
+
 variable {A K L B} in
 /-- `L/K` is wildly ramified at `B` iff `G_1(L/K) ≠ ⊥`. -/
 @[simp, grind =] theorem isWildlyRamified_iff :
     IsWildlyRamified A K L B ↔ lowerRamificationGroup A K L B 1 ≠ ⊥ := (Iff.rfl)
+
 /-- An extension is weakly ramified at `B` if `G_2(L/K) = ⊥`. -/
 def IsWeaklyRamified : Prop := lowerRamificationGroup A K L B 2 = ⊥
+
 /-- Definitional unfolding of `IsWeaklyRamified`. -/
 theorem isWeaklyRamified_def :
     IsWeaklyRamified A K L B = (lowerRamificationGroup A K L B 2 = ⊥) := (rfl)
+
 variable {A K L B} in
 /-- `L/K` is weakly ramified at `B` iff `G_2(L/K) = ⊥`. -/
 @[simp, grind =] theorem isWeaklyRamified_iff :
@@ -177,6 +190,7 @@ theorem mem_lowerRamificationGroup_iff_of_adjoin_eq_top {i : ℕ} {t : B}
   have hcast : ((i : ℤ) + 1).toNat = i + 1 := by omega
   rw [lowerRamificationGroup_eq_ramificationGroup,
     TauCeti.IsLocalRing.mem_ramificationGroup_iff_of_adjoin_singleton_eq_top ht, hcast]; rfl
+
 /-- If `B = A[t]` with `t ∈ 𝔪_B`, then the inertia group `G_0(L/K)` equals `⊤`. -/
 theorem lowerRamificationGroup_zero_eq_top_of_mem_maximalIdeal {t : B}
     (ht : Algebra.adjoin A ({t} : Set B) = ⊤) (htMem : t ∈ IsLocalRing.maximalIdeal B) :
@@ -186,10 +200,12 @@ theorem lowerRamificationGroup_zero_eq_top_of_mem_maximalIdeal {t : B}
   have hg := IsLocalRing.ringEquiv_mem_maximalIdeal_pow
     (galRestrict A K L B g).toRingEquiv (pow_one (IsLocalRing.maximalIdeal B) ▸ htMem)
   exact (IsLocalRing.maximalIdeal B).sub_mem (pow_one (IsLocalRing.maximalIdeal B) ▸ hg) htMem
+
 /-- In an extension with nontrivial `Gal(L/K)`, `G_1(L/K) = ⊤` implies wild ramification. -/
 theorem isWildlyRamified_of_lowerRamificationGroup_one_eq_top [Nontrivial Gal(L/K)]
     (hG₁ : lowerRamificationGroup A K L B 1 = ⊤) : IsWildlyRamified A K L B := by
   rw [isWildlyRamified_iff, hG₁]; exact top_ne_bot
+
 /-- Any extension possessing `1 ≠ g ∈ G_2(L/K)` is not weakly ramified. -/
 theorem not_isWeaklyRamified_of_ne_one {g : Gal(L/K)}
     (hg : g ∈ lowerRamificationGroup A K L B 2) (hne : g ≠ 1) : ¬ IsWeaklyRamified A K L B :=
@@ -207,8 +223,10 @@ variable (K L : Type*) [Field K] [Field L] [Algebra K L] [Algebra.IsAlgebraic K 
   have hx' := congrArg (algebraMap L L) hx
   rw [algebraMap_galRestrict_apply, Algebra.algebraMap_self, RingHom.id_apply] at hx'
   exact hx'.trans (AlgEquiv.one_apply x).symm
+
 /-- An algebraic field extension viewed with `A = K` and `B = L` is never wildly ramified. -/
 theorem not_isWildlyRamified_self : ¬ IsWildlyRamified K K L L := by simp
+
 /-- An algebraic field extension viewed with `A = K` and `B = L` is always weakly ramified. -/
 theorem isWeaklyRamified_self : IsWeaklyRamified K K L L := by simp
 end Self
@@ -268,6 +286,7 @@ theorem map_minpoly_eq_prod_galRestrict {x : B} (hx : Algebra.adjoin A ({x} : Se
     omega
   rwa [eq_C_of_natDegree_eq_zero hQ_deg, ← hQ_deg, hQ_monic.coeff_natDegree, map_one, mul_one]
     at hQ
+
 /-- Hilbert's product formula for `differentIdeal A B` in a monogenic Galois extension. -/
 theorem differentIdeal_eq_prod_span_sub_of_adjoin_eq_top [IsDiscreteValuationRing B]
     [Module.IsTorsionFree A B] [DecidableEq Gal(L/K)] {x : B}
@@ -291,6 +310,7 @@ theorem differentIdeal_eq_prod_span_sub_of_adjoin_eq_top [IsDiscreteValuationRin
   | empty => simp [Ideal.span_singleton_one]
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.prod_insert ha, ← ih, Ideal.span_singleton_mul_span_singleton]
+
 /-- Hilbert's different exponent formula `𝔪_B ^ (2 * (#Gal(L/K) - 1))` under weak ramification. -/
 theorem differentIdeal_eq_maximalIdeal_pow_of_isWeaklyRamified [IsDiscreteValuationRing B]
     [Module.IsTorsionFree A B] {t : B} (ht : Algebra.adjoin A ({t} : Set B) = ⊤)
@@ -332,6 +352,7 @@ private lemma zsqrtd_intLoc_isDVR {d : ℤ} (P : Ideal (Zsqrtd d)) [P.IsPrime]
   refine IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain ℤ
     (P := Ideal.comap (algebraMap ℤ (Zsqrtd d)) P) (fun hbot ↦ ?_) _
   rw [hbot, Ideal.mem_bot] at h2; omega
+
 private lemma zsqrtd_loc_isDVR {d : ℤ} [IsDomain (Zsqrtd d)] {π : Zsqrtd d} (hπ : π ≠ 0)
     (P : Ideal (Zsqrtd d)) [P.IsMaximal] (hP : P = Ideal.span {π}) :
     IsDiscreteValuationRing (Localization.AtPrime P) := by
@@ -354,6 +375,7 @@ private lemma zsqrtd_loc_isDVR {d : ℤ} [IsDomain (Zsqrtd d)] {π : Zsqrtd d} (
       (h0.trans (map_zero _).symm))
   exact ((IsDiscreteValuationRing.TFAE (Localization.AtPrime P) hnf).out 1 5).mpr
     (by rw [hmax]; infer_instance)
+
 private lemma isTorsionFree_of_faithfulSMul (A B : Type*) [CommRing A] [IsDomain A]
     [CommRing B] [IsDomain B] [Algebra A B] [FaithfulSMul A B] : Module.IsTorsionFree A B := by
   refine Module.IsTorsionFree.of_smul_eq_zero fun r m hrm ↦ ?_
@@ -397,6 +419,7 @@ private noncomputable def zsqrtdLocStarAlgEquiv : Localization.AtPrime P ≃ₐ[
         rw [RingHom.comp_apply, RingHom.comp_apply, RingHom.comp_apply, halg]; dsimp only [τf]
         rw [Localization.localRingHom_to_map]; exact congrArg _ (by simp)
   AlgEquiv.ofRingEquiv (f := RingEquiv.ofRingHom τf τf hcomp hcomp) (RingHom.congr_fun hhomA)
+
 private lemma zsqrtdLocStarAlgEquiv_apply (z : Zsqrtd d) :
     zsqrtdLocStarAlgEquiv P halg hstar (algebraMap (Zsqrtd d) (Localization.AtPrime P) z) =
       algebraMap (Zsqrtd d) (Localization.AtPrime P) (star z) :=
@@ -435,6 +458,7 @@ private lemma zsqrtdLoc_adjoin_eq_top (a : ℤ) :
   exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _) (Subalgebra.add_mem _
     (Subalgebra.algebraMap_mem _ _) (Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _)
       (Algebra.self_mem_adjoin_singleton _ _)))
+
 private lemma zsqrtdLoc_isIntegral : Algebra.IsIntegral A (Localization.AtPrime P) := by
   refine ⟨fun x ↦ ?_⟩
   have ht : IsIntegral A (algebraMap (Zsqrtd d) (Localization.AtPrime P) ⟨0, 1⟩) :=
@@ -504,11 +528,13 @@ private noncomputable def zsqrtdLocConj :
     Gal(FractionRing (Localization.AtPrime P) / FractionRing A) :=
   (galRestrict A (FractionRing A) (FractionRing (Localization.AtPrime P))
     (Localization.AtPrime P)).symm (zsqrtdLocStarAlgEquiv P halg hstar)
+
 private lemma galRestrict_zsqrtdLocConj_apply (z : Zsqrtd d) :
     galRestrict A (FractionRing A) (FractionRing (Localization.AtPrime P)) (Localization.AtPrime P)
       (zsqrtdLocConj P halg hstar) (algebraMap (Zsqrtd d) (Localization.AtPrime P) z) =
       algebraMap (Zsqrtd d) (Localization.AtPrime P) (star z) := by
   dsimp only [zsqrtdLocConj]; rw [MulEquiv.apply_symm_apply, zsqrtdLocStarAlgEquiv_apply]
+
 private lemma zsqrtdLocConj_ne_one : zsqrtdLocConj P halg hstar ≠ 1 := fun h1 ↦ by
   have heq : algebraMap (Zsqrtd d) (Localization.AtPrime P) (star ⟨0, 1⟩) =
       algebraMap (Zsqrtd d) (Localization.AtPrime P) ⟨0, 1⟩ := by
@@ -516,6 +542,7 @@ private lemma zsqrtdLocConj_ne_one : zsqrtdLocConj P halg hstar ≠ 1 := fun h1 
   have him := congrArg Zsqrtd.im
     (FaithfulSMul.algebraMap_injective (Zsqrtd d) (Localization.AtPrime P) heq)
   dsimp at him; omega
+
 private lemma zsqrtdLoc_gal_eq_one_or_conj
     (g : Gal(FractionRing (Localization.AtPrime P)/FractionRing A)) :
     g = 1 ∨ g = zsqrtdLocConj P halg hstar := by
@@ -542,6 +569,7 @@ private lemma zsqrtdLoc_gal_eq_one_or_conj
     have hconj : galRestrict A _ _ B (zsqrtdLocConj P halg hstar) iB = -iB := by
       rw [galRestrict_zsqrtdLocConj_apply P halg hstar, ← map_neg]; rfl
     exact hext σ _ ((eq_neg_of_add_eq_zero_left hadd).trans hconj.symm)
+
 private lemma zsqrtdLoc_card_gal :
     Fintype.card Gal(FractionRing (Localization.AtPrime P) / FractionRing A) = 2 := by
   classical
@@ -549,6 +577,7 @@ private lemma zsqrtdLoc_card_gal :
       {1, zsqrtdLocConj P halg hstar} := by
     ext g; simp [zsqrtdLoc_gal_eq_one_or_conj P halg hstar g]
   rw [← Finset.card_univ, huniv, Finset.card_pair (zsqrtdLocConj_ne_one P halg hstar).symm]
+
 private lemma zsqrtdLoc_isPGroup_gal :
     IsPGroup 2 Gal(FractionRing (Localization.AtPrime P) / FractionRing A) :=
   IsPGroup.of_card (n := 1) (by rw [Nat.card_eq_fintype_card, zsqrtdLoc_card_gal P halg hstar]; rfl)
@@ -559,6 +588,7 @@ private lemma zsqrtd_comap_eq_span_two {d : ℤ} (P : Ideal (Zsqrtd d)) [P.IsPri
     Ideal.comap (algebraMap ℤ (Zsqrtd d)) P = Ideal.span {(2 : ℤ)} :=
   ((PrincipalIdealRing.isMaximal_of_irreducible Int.prime_two.irreducible).eq_of_le
     (Ideal.IsPrime.ne_top inferInstance) (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr h2))).symm
+
 private noncomputable def zsqrtdIntLocQuotEquivZModTwo {d : ℤ} (P : Ideal (Zsqrtd d)) [P.IsPrime]
     (h2 : (2 : ℤ) ∈ Ideal.comap (algebraMap ℤ (Zsqrtd d)) P) :
     (Localization.AtPrime (Ideal.comap (algebraMap ℤ (Zsqrtd d)) P) ⧸
@@ -568,12 +598,14 @@ private noncomputable def zsqrtdIntLocQuotEquivZModTwo {d : ℤ} (P : Ideal (Zsq
     hP₀ ▸ PrincipalIdealRing.isMaximal_of_irreducible Int.prime_two.irreducible
   (IsLocalization.AtPrime.equivQuotMaximalIdeal _ _).symm.toRingEquiv.trans
     ((Ideal.quotEquivOfEq hP₀).trans (Int.quotientSpanNatEquivZMod 2))
+
 private lemma zsqrtd_intLoc_charP {d : ℤ} (P : Ideal (Zsqrtd d)) [P.IsPrime]
     (h2 : (2 : ℤ) ∈ Ideal.comap (algebraMap ℤ (Zsqrtd d)) P) :
     CharP (Localization.AtPrime (Ideal.comap (algebraMap ℤ (Zsqrtd d)) P) ⧸
       maximalIdeal (Localization.AtPrime (Ideal.comap (algebraMap ℤ (Zsqrtd d)) P))) 2 :=
   let e := zsqrtdIntLocQuotEquivZModTwo P h2
   ⟨fun k ↦ by rw [← e.injective.eq_iff, map_natCast, map_zero, ZMod.natCast_eq_zero_iff]⟩
+
 private lemma zsqrtdLoc_map_maximalIdeal_eq_sq {d : ℤ} [IsDomain (Zsqrtd d)]
     (P : Ideal (Zsqrtd d)) [P.IsMaximal] {A : Type*} [CommRing A] [IsLocalRing A] [Algebra ℤ A]
     [IsLocalization.AtPrime A (Ideal.comap (algebraMap ℤ (Zsqrtd d)) P)]
@@ -602,8 +634,10 @@ end ZsqrtdLocalizationHelpers
 namespace GaussianInt
 /-- The prime ideal `(1 + i)` of `ℤ[i]`. -/
 def idealOneAddI : Ideal GaussianInt := Ideal.span {(⟨1, 1⟩ : GaussianInt)}
+
 /-- Definitional unfolding of `idealOneAddI`. -/
 theorem idealOneAddI_def : idealOneAddI = Ideal.span {(⟨1, 1⟩ : GaussianInt)} := (rfl)
+
 /-- The ideal `(1 + i)` of `ℤ[i]` is maximal because `N(1 + i) = 2` is prime. -/
 scoped instance instIsMaximalIdealOneAddI : idealOneAddI.IsMaximal := by
   refine PrincipalIdealRing.isMaximal_of_irreducible
@@ -616,6 +650,7 @@ scoped instance instIsMaximalIdealOneAddI : idealOneAddI.IsMaximal := by
     have hb : b.norm.natAbs ≠ 0 := fun h0 ↦ absurd (by rwa [h0, mul_zero] at hn) (by decide)
     nlinarith [show 2 ≤ a.norm.natAbs by omega, show 2 ≤ b.norm.natAbs by omega]
   exact h1.imp Zsqrtd.norm_eq_one_iff.mp Zsqrtd.norm_eq_one_iff.mp
+
 /-- The prime ideal `(1 + i)` of `ℤ[i]` is stable under complex conjugation. -/
 theorem idealOneAddI_comap_star : idealOneAddI =
     Ideal.comap (starRingAut : GaussianInt ≃+* GaussianInt) idealOneAddI := by
@@ -623,59 +658,76 @@ theorem idealOneAddI_comap_star : idealOneAddI =
   rw [idealOneAddI_def, Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe,
     Ideal.mem_comap, Ideal.mem_span_singleton]
   exact ⟨⟨0, -1⟩, by ext <;> decide⟩
+
 private lemma hstarOneAddI : idealOneAddI =
     Ideal.comap (starRingAut : GaussianInt ≃+* GaussianInt).toRingHom idealOneAddI :=
   idealOneAddI_comap_star
+
 private lemma two_mem_comap_idealOneAddI :
     (2 : ℤ) ∈ Ideal.comap (algebraMap ℤ GaussianInt) idealOneAddI :=
   Ideal.mem_span_singleton.mpr ⟨⟨1, -1⟩, by ext <;> decide⟩
+
 /-- The prime ideal `(1 + i)` of `ℤ[i]` contracts to `(2)` in `ℤ`. -/
 theorem comap_idealOneAddI_eq_span_two : Ideal.comap (algebraMap ℤ GaussianInt) idealOneAddI =
     Ideal.span {(2 : ℤ)} := zsqrtd_comap_eq_span_two _ two_mem_comap_idealOneAddI
+
 /-- The `2`-adic localization `ℤ_{(2)}`, realized at `(1 + i)ℤ[i] ∩ ℤ`. -/
 abbrev IntLocTwo : Type :=
   Localization.AtPrime (Ideal.comap (algebraMap ℤ GaussianInt) idealOneAddI)
+
 /-- The `(1 + i)`-adic localization `ℤ[i]_{(1 + i)}`. -/
 abbrev LocOneAddI : Type := Localization.AtPrime idealOneAddI
+
 /-- `IntLocTwo` is a discrete valuation ring. -/
 scoped instance instIsDiscreteValuationRingIntLocTwo : IsDiscreteValuationRing IntLocTwo :=
   zsqrtd_intLoc_isDVR idealOneAddI two_mem_comap_idealOneAddI
+
 /-- `LocOneAddI` is a discrete valuation ring. -/
 scoped instance instIsDiscreteValuationRingLocOneAddI : IsDiscreteValuationRing LocOneAddI :=
   zsqrtd_loc_isDVR (by decide : (⟨1, 1⟩ : GaussianInt) ≠ 0) idealOneAddI idealOneAddI_def
+
 /-- Canonical `IntLocTwo`-algebra structure on `LocOneAddI`. -/
 noncomputable scoped instance instAlgebraIntLocTwoLocOneAddI : Algebra IntLocTwo LocOneAddI :=
   (Localization.localRingHom _ idealOneAddI (algebraMap ℤ GaussianInt) rfl).toAlgebra
+
 private lemma algebraMap_intLocTwo_locOneAddI (n : ℤ) :
     algebraMap IntLocTwo LocOneAddI (algebraMap ℤ IntLocTwo n) =
       algebraMap GaussianInt LocOneAddI (algebraMap ℤ GaussianInt n) :=
   Localization.localRingHom_to_map _ idealOneAddI _ rfl n
+
 /-- `FaithfulSMul` instance for `IntLocTwo →+* LocOneAddI`. -/
 scoped instance instFaithfulSMulIntLocTwoLocOneAddI : FaithfulSMul IntLocTwo LocOneAddI :=
   zsqrtdLoc_faithfulSMul idealOneAddI algebraMap_intLocTwo_locOneAddI
+
 /-- `LocOneAddI` is torsion-free over `IntLocTwo`. -/
 scoped instance instIsTorsionFreeIntLocTwoLocOneAddI :
     Module.IsTorsionFree IntLocTwo LocOneAddI :=
   isTorsionFree_of_faithfulSMul _ _
+
 /-- Induced `FractionRing IntLocTwo`-algebra structure on `FractionRing LocOneAddI`. -/
 noncomputable scoped instance instAlgebraFractionRingLocOneAddI :
     Algebra (FractionRing IntLocTwo) (FractionRing LocOneAddI) :=
   FractionRing.liftAlgebra IntLocTwo (FractionRing LocOneAddI)
+
 /-- Scalar tower compatibility for `IntLocTwo` and its fraction-ring extension. -/
 scoped instance instIsScalarTowerIntLocTwoFractionRing :
     IsScalarTower IntLocTwo (FractionRing IntLocTwo) (FractionRing LocOneAddI) :=
   FractionRing.isScalarTower_liftAlgebra IntLocTwo (FractionRing LocOneAddI)
+
 /-- `LocOneAddI` is integral over `IntLocTwo`. -/
 scoped instance instIsIntegralIntLocTwoLocOneAddI : Algebra.IsIntegral IntLocTwo LocOneAddI :=
   zsqrtdLoc_isIntegral _ algebraMap_intLocTwo_locOneAddI hstarOneAddI
+
 /-- `FractionRing LocOneAddI` is finite-dimensional over `FractionRing IntLocTwo`. -/
 scoped instance instFiniteDimensionalFractionRingLocOneAddI :
     FiniteDimensional (FractionRing IntLocTwo) (FractionRing LocOneAddI) :=
   zsqrtdLocFrac_finiteDimensional _ algebraMap_intLocTwo_locOneAddI hstarOneAddI
+
 /-- `FractionRing LocOneAddI` is Galois over `FractionRing IntLocTwo`. -/
 scoped instance instIsGaloisFractionRingLocOneAddI :
     IsGalois (FractionRing IntLocTwo) (FractionRing LocOneAddI) :=
   zsqrtdLocFrac_isGalois _ algebraMap_intLocTwo_locOneAddI hstarOneAddI
+
 /-- The Galois group `Gal(Frac(ℤ[i]_{(1 + i)}) / Frac(ℤ_{(2)}))` is nontrivial. -/
 theorem nontrivial_gal_locOneAddI :
     Nontrivial Gal(FractionRing LocOneAddI/FractionRing IntLocTwo) :=
@@ -686,18 +738,22 @@ attribute [scoped instance] nontrivial_gal_locOneAddI
 theorem card_gal_locOneAddI :
     Fintype.card Gal(FractionRing LocOneAddI/FractionRing IntLocTwo) = 2 :=
   zsqrtdLoc_card_gal _ algebraMap_intLocTwo_locOneAddI hstarOneAddI
+
 /-- `Gal(Frac(ℤ[i]_{(1 + i)}) / Frac(ℤ_{(2)}))` is a `2`-group. -/
 theorem isPGroup_gal_locOneAddI : IsPGroup 2 Gal(FractionRing LocOneAddI/FractionRing IntLocTwo) :=
   zsqrtdLoc_isPGroup_gal _ algebraMap_intLocTwo_locOneAddI hstarOneAddI
+
 /-- Canonical ring isomorphism `(IntLocTwo ⧸ 𝔪) ≃+* ZMod 2` on the residue field of `ℤ_{(2)}`. -/
 noncomputable def quotientMaximalIdealIntLocTwoEquivZModTwo :
     (IntLocTwo ⧸ IsLocalRing.maximalIdeal IntLocTwo) ≃+* ZMod 2 :=
   zsqrtdIntLocQuotEquivZModTwo idealOneAddI two_mem_comap_idealOneAddI
+
 /-- Inverse of `quotientMaximalIdealIntLocTwoEquivZModTwo` is the canonical `ZMod 2` cast. -/
 @[simp, grind =] theorem quotientMaximalIdealIntLocTwoEquivZModTwo_symm_apply (x : ZMod 2) :
     quotientMaximalIdealIntLocTwoEquivZModTwo.symm x = ZMod.cast x := by
   rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) x with rfl | rfl
   exacts [(map_zero _).trans Nat.cast_zero.symm, (map_one _).trans Nat.cast_one.symm]
+
 /-- `quotientMaximalIdealIntLocTwoEquivZModTwo` reduces `mk' n s` (`2 ∤ s`) to `(n : ZMod 2)`. -/
 @[simp, grind =] theorem quotientMaximalIdealIntLocTwoEquivZModTwo_apply_mk_mk' (n : ℤ)
     (s : (Ideal.comap (algebraMap ℤ GaussianInt) idealOneAddI).primeCompl) :
@@ -713,6 +769,7 @@ noncomputable def quotientMaximalIdealIntLocTwoEquivZModTwo :
   have hq := congrArg (fun y ↦ quotientMaximalIdealIntLocTwoEquivZModTwo (Ideal.Quotient.mk _ y))
     (IsLocalization.mk'_spec' IntLocTwo n s)
   simpa only [map_mul, eq_intCast, map_intCast, hs1, one_mul] using hq
+
 /-- The residue field of `IntLocTwo` has characteristic `2`. -/
 theorem charP_quotient_maximalIdeal_intLocTwo :
     CharP (IntLocTwo ⧸ IsLocalRing.maximalIdeal IntLocTwo) 2 :=
@@ -722,11 +779,13 @@ attribute [scoped instance] charP_quotient_maximalIdeal_intLocTwo
 theorem adjoin_locOneAddI_oneAddI_eq_top :
     Algebra.adjoin IntLocTwo ({algebraMap GaussianInt LocOneAddI ⟨1, 1⟩} : Set LocOneAddI) = ⊤ :=
   zsqrtdLoc_adjoin_eq_top _ algebraMap_intLocTwo_locOneAddI hstarOneAddI 1
+
 /-- The image of `1 + i` lies in the maximal ideal of `LocOneAddI`. -/
 theorem oneAddI_mem_maximalIdeal_locOneAddI :
     algebraMap GaussianInt LocOneAddI ⟨1, 1⟩ ∈ IsLocalRing.maximalIdeal LocOneAddI := by
   rw [← IsLocalization.AtPrime.map_eq_maximalIdeal idealOneAddI LocOneAddI]
   exact Ideal.mem_map_of_mem _ (Ideal.mem_span_singleton_self _)
+
 private lemma notMem_maximalIdeal_pow_locOneAddI {z : GaussianInt} {n : ℕ}
     (hndvd : ¬ (2 : ℤ) ^ n ∣ z.norm) :
     algebraMap GaussianInt LocOneAddI z ∉ IsLocalRing.maximalIdeal LocOneAddI ^ n := fun hmem ↦ by
@@ -737,21 +796,25 @@ private lemma notMem_maximalIdeal_pow_locOneAddI {z : GaussianInt} {n : ℕ}
   obtain ⟨c, hc⟩ := hu; have hn := congrArg (Zsqrtd.normMonoidHom (d := -1)) hc
   rw [map_mul, map_pow] at hn
   exact hndvd ⟨c.norm, by simpa [Zsqrtd.normMonoidHom, Zsqrtd.norm] using hn⟩
+
 /-- The image of `1 + i` is a uniformizer of `LocOneAddI`, hence does not lie in `𝔪^2`. -/
 theorem oneAddI_notMem_maximalIdeal_sq_locOneAddI :
     algebraMap GaussianInt LocOneAddI ⟨1, 1⟩ ∉ IsLocalRing.maximalIdeal LocOneAddI ^ 2 :=
   notMem_maximalIdeal_pow_locOneAddI (by decide)
+
 /-- Total ramification of `(2)` in `ℤ[i]_{(1 + i)}`: the extended maximal ideal is `𝔪^2`. -/
 theorem map_maximalIdeal_intLocTwo :
     (IsLocalRing.maximalIdeal IntLocTwo).map (algebraMap IntLocTwo LocOneAddI) =
       IsLocalRing.maximalIdeal LocOneAddI ^ 2 :=
   zsqrtdLoc_map_maximalIdeal_eq_sq idealOneAddI algebraMap_intLocTwo_locOneAddI
     two_mem_comap_idealOneAddI idealOneAddI_def ⟨⟨0, -1⟩, ⟨0, 1⟩, by decide, by decide⟩ (by decide)
+
 /-- The inertia group `G_0` of `ℤ[i]_{(1 + i)} / ℤ_{(2)}` equals `⊤`. -/
 theorem lowerRamificationGroup_locOneAddI_zero : Algebra.lowerRamificationGroup IntLocTwo
       (FractionRing IntLocTwo) (FractionRing LocOneAddI) LocOneAddI 0 = ⊤ :=
   Algebra.lowerRamificationGroup_zero_eq_top_of_mem_maximalIdeal adjoin_locOneAddI_oneAddI_eq_top
     oneAddI_mem_maximalIdeal_locOneAddI
+
 /-- The first lower ramification group `G_1` of `ℤ[i]_{(1 + i)} / ℤ_{(2)}` equals `⊤`. -/
 theorem lowerRamificationGroup_locOneAddI_one :
     Algebra.lowerRamificationGroup IntLocTwo (FractionRing IntLocTwo)
@@ -769,11 +832,13 @@ theorem lowerRamificationGroup_locOneAddI_one :
       dsimp only [τ]; rw [galRestrict_zsqrtdLocConj_apply, ← map_sub, ← map_pow, ← map_mul]
       exact congrArg _ (by decide)
     exact hsub ▸ Ideal.mul_mem_left _ _ (Ideal.pow_mem_pow oneAddI_mem_maximalIdeal_locOneAddI 2)
+
 /-- The dyadic Gaussian localization `ℤ[i]_{(1 + i)} / ℤ_{(2)}` is wildly ramified (`G_1 ≠ ⊥`). -/
 theorem isWildlyRamified_locOneAddI : Algebra.IsWildlyRamified IntLocTwo (FractionRing IntLocTwo)
       (FractionRing LocOneAddI) LocOneAddI :=
   Algebra.isWildlyRamified_of_lowerRamificationGroup_one_eq_top
     lowerRamificationGroup_locOneAddI_one
+
 /-- The dyadic Gaussian localization `ℤ[i]_{(1 + i)} / ℤ_{(2)}` is weakly ramified (`G_2 = ⊥`). -/
 theorem isWeaklyRamified_locOneAddI : Algebra.IsWeaklyRamified IntLocTwo (FractionRing IntLocTwo)
       (FractionRing LocOneAddI) LocOneAddI := by
@@ -790,6 +855,7 @@ theorem isWeaklyRamified_locOneAddI : Algebra.IsWeaklyRamified IntLocTwo (Fracti
         algebraMap GaussianInt LocOneAddI ⟨0, -2⟩ := by
       dsimp only [τ]; rw [galRestrict_zsqrtdLocConj_apply, ← map_sub]; exact congrArg _ (by decide)
     exact notMem_maximalIdeal_pow_locOneAddI (n := 3) (by decide) (hsub ▸ hmem)
+
 /-- Viewed over its field base `Frac(ℤ_{(2)})`, `Frac(ℤ[i]_{(1 + i)})` is not wildly ramified. -/
 theorem not_isWildlyRamified_fractionRing_locOneAddI : ¬ Algebra.IsWildlyRamified
       (FractionRing IntLocTwo) (FractionRing IntLocTwo) (FractionRing LocOneAddI)
@@ -799,16 +865,20 @@ end GaussianInt
 namespace Zsqrtd
 /-- The quadratic integer ring `ℤ[√2]`. -/
 abbrev ZsqrtdTwo : Type := Zsqrtd (2 : ℕ)
+
 /-- `2` is not a square in `ℕ`. -/
 scoped instance instNonsquareTwo : Nonsquare 2 := ⟨fun n h ↦ by
   rcases lt_trichotomy n 1 with hn | rfl | hn
   · interval_cases n; omega
   · omega
   · nlinarith⟩
+
 /-- The prime ideal `(√2)` of `ℤ[√2]`. -/
 def idealSqrtTwo : Ideal ZsqrtdTwo := Ideal.span {(⟨0, 1⟩ : ZsqrtdTwo)}
+
 /-- Definitional unfolding of `idealSqrtTwo`. -/
 theorem idealSqrtTwo_def : idealSqrtTwo = Ideal.span {(⟨0, 1⟩ : ZsqrtdTwo)} := (rfl)
+
 /-- Maximality of `(√2)` in `ℤ[√2]`. -/
 scoped instance instIsMaximalIdealSqrtTwo : idealSqrtTwo.IsMaximal := by
   rw [Ideal.isMaximal_iff]; refine ⟨fun h ↦ ?_, fun J x hIJ hx hxJ ↦ ?_⟩
@@ -819,6 +889,7 @@ scoped instance instIsMaximalIdealSqrtTwo : idealSqrtTwo.IsMaximal := by
       ext <;> dsimp <;> omega
     have h1 : (1 : ZsqrtdTwo) = x - ⟨0, 1⟩ * ⟨x.im, x.re / 2⟩ := by ext <;> dsimp <;> omega
     exact h1 ▸ J.sub_mem hxJ (hIJ (Ideal.mem_span_singleton.mpr ⟨⟨x.im, x.re / 2⟩, rfl⟩))
+
 /-- The prime ideal `(√2)` of `ℤ[√2]` is stable under conjugation `a + b√2 ↦ a - b√2`. -/
 theorem idealSqrtTwo_comap_star :
     idealSqrtTwo = Ideal.comap (starRingAut : ZsqrtdTwo ≃+* ZsqrtdTwo) idealSqrtTwo := by
@@ -826,62 +897,79 @@ theorem idealSqrtTwo_comap_star :
   rw [idealSqrtTwo_def, Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe,
     Ideal.mem_comap, Ideal.mem_span_singleton]
   exact ⟨⟨-1, 0⟩, by ext <;> decide⟩
+
 private lemma hstarSqrtTwo : idealSqrtTwo =
     Ideal.comap (starRingAut : ZsqrtdTwo ≃+* ZsqrtdTwo).toRingHom idealSqrtTwo :=
   idealSqrtTwo_comap_star
+
 private lemma two_mem_comap_idealSqrtTwo :
     (2 : ℤ) ∈ Ideal.comap (algebraMap ℤ ZsqrtdTwo) idealSqrtTwo :=
   Ideal.mem_span_singleton.mpr ⟨⟨0, 1⟩, by ext <;> decide⟩
+
 /-- The prime ideal `(√2)` of `ℤ[√2]` contracts to `(2)` in `ℤ`. -/
 theorem comap_idealSqrtTwo_eq_span_two : Ideal.comap (algebraMap ℤ ZsqrtdTwo) idealSqrtTwo =
     Ideal.span {(2 : ℤ)} := zsqrtd_comap_eq_span_two _ two_mem_comap_idealSqrtTwo
+
 /-- The `2`-adic localization `ℤ_{((√2) ∩ ℤ)} = ℤ_{(2)}`. -/
 abbrev IntLocTwoSqrtTwo : Type :=
   Localization.AtPrime (Ideal.comap (algebraMap ℤ ZsqrtdTwo) idealSqrtTwo)
+
 /-- The `(√2)`-adic localization `ℤ[√2]_{(√2)}`. -/
 abbrev LocSqrtTwo : Type := Localization.AtPrime idealSqrtTwo
+
 /-- `IntLocTwoSqrtTwo` is a discrete valuation ring. -/
 scoped instance instIsDiscreteValuationRingIntLocTwoSqrtTwo :
     IsDiscreteValuationRing IntLocTwoSqrtTwo :=
   zsqrtd_intLoc_isDVR idealSqrtTwo two_mem_comap_idealSqrtTwo
+
 /-- `LocSqrtTwo` is a discrete valuation ring. -/
 scoped instance instIsDiscreteValuationRingLocSqrtTwo : IsDiscreteValuationRing LocSqrtTwo :=
   zsqrtd_loc_isDVR (by decide : (⟨0, 1⟩ : ZsqrtdTwo) ≠ 0) idealSqrtTwo idealSqrtTwo_def
+
 /-- Canonical `IntLocTwoSqrtTwo`-algebra structure on `LocSqrtTwo`. -/
 noncomputable scoped instance instAlgebraIntLocTwoSqrtTwoLocSqrtTwo :
     Algebra IntLocTwoSqrtTwo LocSqrtTwo :=
   (Localization.localRingHom _ idealSqrtTwo (algebraMap ℤ ZsqrtdTwo) rfl).toAlgebra
+
 private lemma algebraMap_intLocTwoSqrtTwo_locSqrtTwo (n : ℤ) :
     algebraMap IntLocTwoSqrtTwo LocSqrtTwo (algebraMap ℤ IntLocTwoSqrtTwo n) =
       algebraMap ZsqrtdTwo LocSqrtTwo (algebraMap ℤ ZsqrtdTwo n) :=
   Localization.localRingHom_to_map _ idealSqrtTwo _ rfl n
+
 /-- `FaithfulSMul` instance for `IntLocTwoSqrtTwo →+* LocSqrtTwo`. -/
 scoped instance instFaithfulSMulIntLocTwoSqrtTwoLocSqrtTwo :
     FaithfulSMul IntLocTwoSqrtTwo LocSqrtTwo :=
   zsqrtdLoc_faithfulSMul idealSqrtTwo algebraMap_intLocTwoSqrtTwo_locSqrtTwo
+
 /-- `LocSqrtTwo` is torsion-free over `IntLocTwoSqrtTwo`. -/
 scoped instance instIsTorsionFreeIntLocTwoSqrtTwoLocSqrtTwo :
     Module.IsTorsionFree IntLocTwoSqrtTwo LocSqrtTwo := isTorsionFree_of_faithfulSMul _ _
+
 /-- Induced `FractionRing IntLocTwoSqrtTwo`-algebra structure on `FractionRing LocSqrtTwo`. -/
 noncomputable scoped instance instAlgebraFractionRingLocSqrtTwo :
     Algebra (FractionRing IntLocTwoSqrtTwo) (FractionRing LocSqrtTwo) :=
   FractionRing.liftAlgebra IntLocTwoSqrtTwo (FractionRing LocSqrtTwo)
+
 /-- Scalar tower compatibility for `IntLocTwoSqrtTwo` and its fraction-ring extension. -/
 scoped instance instIsScalarTowerIntLocTwoSqrtTwoFractionRing :
     IsScalarTower IntLocTwoSqrtTwo (FractionRing IntLocTwoSqrtTwo) (FractionRing LocSqrtTwo) :=
   FractionRing.isScalarTower_liftAlgebra IntLocTwoSqrtTwo (FractionRing LocSqrtTwo)
+
 /-- `LocSqrtTwo` is integral over `IntLocTwoSqrtTwo`. -/
 scoped instance instIsIntegralIntLocTwoSqrtTwoLocSqrtTwo :
     Algebra.IsIntegral IntLocTwoSqrtTwo LocSqrtTwo :=
   zsqrtdLoc_isIntegral _ algebraMap_intLocTwoSqrtTwo_locSqrtTwo hstarSqrtTwo
+
 /-- `FractionRing LocSqrtTwo` is finite-dimensional over `FractionRing IntLocTwoSqrtTwo`. -/
 scoped instance instFiniteDimensionalFractionRingLocSqrtTwo :
     FiniteDimensional (FractionRing IntLocTwoSqrtTwo) (FractionRing LocSqrtTwo) :=
   zsqrtdLocFrac_finiteDimensional _ algebraMap_intLocTwoSqrtTwo_locSqrtTwo hstarSqrtTwo
+
 /-- `FractionRing LocSqrtTwo` is Galois over `FractionRing IntLocTwoSqrtTwo`. -/
 scoped instance instIsGaloisFractionRingLocSqrtTwo :
     IsGalois (FractionRing IntLocTwoSqrtTwo) (FractionRing LocSqrtTwo) :=
   zsqrtdLocFrac_isGalois _ algebraMap_intLocTwoSqrtTwo_locSqrtTwo hstarSqrtTwo
+
 /-- The Galois group `Gal(Frac(ℤ[√2]_{(√2)}) / Frac(ℤ_{(2)}))` is nontrivial. -/
 theorem nontrivial_gal_locSqrtTwo :
     Nontrivial Gal(FractionRing LocSqrtTwo/FractionRing IntLocTwoSqrtTwo) :=
@@ -892,10 +980,12 @@ attribute [scoped instance] nontrivial_gal_locSqrtTwo
 theorem card_gal_locSqrtTwo :
     Fintype.card Gal(FractionRing LocSqrtTwo/FractionRing IntLocTwoSqrtTwo) = 2 :=
   zsqrtdLoc_card_gal _ algebraMap_intLocTwoSqrtTwo_locSqrtTwo hstarSqrtTwo
+
 /-- `Gal(Frac(ℤ[√2]_{(√2)}) / Frac(ℤ_{(2)}))` is a `2`-group. -/
 theorem isPGroup_gal_locSqrtTwo :
     IsPGroup 2 Gal(FractionRing LocSqrtTwo/FractionRing IntLocTwoSqrtTwo) :=
   zsqrtdLoc_isPGroup_gal _ algebraMap_intLocTwoSqrtTwo_locSqrtTwo hstarSqrtTwo
+
 /-- The residue field of `IntLocTwoSqrtTwo` has characteristic `2`. -/
 theorem charP_quotient_maximalIdeal_intLocTwoSqrtTwo :
     CharP (IntLocTwoSqrtTwo ⧸ IsLocalRing.maximalIdeal IntLocTwoSqrtTwo) 2 :=
@@ -906,12 +996,14 @@ theorem adjoin_locSqrtTwo_sqrtTwo_eq_top :
     Algebra.adjoin IntLocTwoSqrtTwo
       ({algebraMap ZsqrtdTwo LocSqrtTwo ⟨0, 1⟩} : Set LocSqrtTwo) = ⊤ :=
   zsqrtdLoc_adjoin_eq_top _ algebraMap_intLocTwoSqrtTwo_locSqrtTwo hstarSqrtTwo 0
+
 /-- Total ramification of `(2)` in `ℤ[√2]_{(√2)}`: the extended maximal ideal is `𝔪^2`. -/
 theorem map_maximalIdeal_intLocTwoSqrtTwo :
     (IsLocalRing.maximalIdeal IntLocTwoSqrtTwo).map (algebraMap IntLocTwoSqrtTwo LocSqrtTwo) =
       IsLocalRing.maximalIdeal LocSqrtTwo ^ 2 :=
   zsqrtdLoc_map_maximalIdeal_eq_sq idealSqrtTwo algebraMap_intLocTwoSqrtTwo_locSqrtTwo
     two_mem_comap_idealSqrtTwo idealSqrtTwo_def 1 (by decide)
+
 /-- There exists `1 ≠ σ ∈ G_2` in the ramification filtration of `ℤ[√2]_{(√2)} / ℤ_{(2)}`. -/
 theorem exists_mem_lowerRamificationGroup_two_ne_one_locSqrtTwo :
     ∃ σ ∈ Algebra.lowerRamificationGroup IntLocTwoSqrtTwo (FractionRing IntLocTwoSqrtTwo)
@@ -929,6 +1021,7 @@ theorem exists_mem_lowerRamificationGroup_two_ne_one_locSqrtTwo :
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal idealSqrtTwo LocSqrtTwo]
     exact Ideal.mem_map_of_mem _ (Ideal.mem_span_singleton_self _)
   exact hsub ▸ Submodule.neg_mem _ (Ideal.pow_mem_pow htMem 3)
+
 /-- The dyadic extension `ℤ[√2]_{(√2)} / ℤ_{(2)}` is not weakly ramified (`G_2 ≠ ⊥`). -/
 theorem not_isWeaklyRamified_locSqrtTwo : ¬ Algebra.IsWeaklyRamified IntLocTwoSqrtTwo
       (FractionRing IntLocTwoSqrtTwo) (FractionRing LocSqrtTwo) LocSqrtTwo :=
@@ -952,6 +1045,7 @@ theorem exists_isWildlyRamified :
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     GaussianInt.nontrivial_gal_locOneAddI, GaussianInt.isWildlyRamified_locOneAddI⟩
+
 /-- Concrete non-tautology witness (`¬ IsWildlyRamified`) on a nontrivial Galois extension. -/
 theorem exists_not_isWildlyRamified :
     ∃ (A K L B : Type) (cA : CommRing A) (fK : Field K) (fL : Field L) (cB : CommRing B) (aAK :
@@ -966,6 +1060,7 @@ theorem exists_not_isWildlyRamified :
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, GaussianInt.nontrivial_gal_locOneAddI,
     GaussianInt.not_isWildlyRamified_fractionRing_locOneAddI⟩
+
 /-- Concrete positive witness for `IsWeaklyRamified` on `ℤ[i]_{(1 + i)} / ℤ_{(2)}`. -/
 theorem exists_isWeaklyRamified :
     ∃ (A K L B : Type) (cA : CommRing A) (fK : Field K) (fL : Field L) (cB : CommRing B) (aAK :
@@ -979,6 +1074,7 @@ theorem exists_isWeaklyRamified :
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     GaussianInt.nontrivial_gal_locOneAddI, GaussianInt.isWeaklyRamified_locOneAddI⟩
+
 /-- Concrete non-tautology witness (`¬ IsWeaklyRamified`) on `ℤ[√2]_{(√2)} / ℤ_{(2)}`. -/
 theorem exists_not_isWeaklyRamified :
     ∃ (A K L B : Type) (cA : CommRing A) (fK : Field K) (fL : Field L) (cB : CommRing B) (aAK :

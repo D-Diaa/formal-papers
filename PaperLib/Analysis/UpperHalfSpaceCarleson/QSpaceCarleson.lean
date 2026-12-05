@@ -229,8 +229,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 private lemma ennrpow_sq_half_qc (x : ℝ≥0∞) : (x ^ 2) ^ (1 / 2 : ℝ) = x := by
   rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]; norm_num
+
 private lemma ennrpow_half_sq_qc (x : ℝ≥0∞) : (x ^ (1 / 2 : ℝ)) ^ 2 = x := by
   rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]; norm_num
+
 private lemma ofReal_rpow_half_eq_sqrt_qc {a : ℝ} (ha : 0 ≤ a) :
     ENNReal.ofReal a ^ (1 / 2 : ℝ) = ENNReal.ofReal (Real.sqrt a) := by
   rw [ENNReal.ofReal_rpow_of_nonneg ha (by positivity), ← Real.sqrt_eq_rpow]

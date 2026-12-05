@@ -58,13 +58,20 @@ section WeightedProjectiveSpaces
 
 /-- Weight vector `(1, 1, 1, 3)` defining the weighted projective space `ℙ(1, 1, 1, 3)`. -/
 def weights1113 : Fin 4 → ℕ := ![1, 1, 1, 3]
+
 theorem weights1113_def : weights1113 = ![1, 1, 1, 3] := rfl
+
 @[simp, grind =] theorem weights1113_zero : weights1113 0 = 1 := rfl
+
 @[simp, grind =] theorem weights1113_one : weights1113 1 = 1 := rfl
+
 @[simp, grind =] theorem weights1113_two : weights1113 2 = 1 := rfl
+
 @[simp, grind =] theorem weights1113_three : weights1113 3 = 3 := rfl
+
 /-- Every coordinate weight of `ℙ(1, 1, 1, 3)` is nonzero. -/
 theorem weights1113_ne_zero (i : Fin 4) : weights1113 i ≠ 0 := by fin_cases i <;> decide
+
 /-- Explicit evaluation of `Finsupp.weight weights1113` on `e : Fin 4 →₀ ℕ`. -/
 theorem weight_weights1113 (e : Fin 4 →₀ ℕ) :
     Finsupp.weight weights1113 e = e 0 + e 1 + e 2 + 3 * e 3 := by
@@ -74,14 +81,22 @@ theorem weight_weights1113 (e : Fin 4 →₀ ℕ) :
 
 /-- Weight vector `(1, 1, 1, 2, 3)` defining the weighted projective space `ℙ(1, 1, 1, 2, 3)`. -/
 def weights11123 : Fin 5 → ℕ := ![1, 1, 1, 2, 3]
+
 theorem weights11123_def : weights11123 = ![1, 1, 1, 2, 3] := rfl
+
 @[simp, grind =] theorem weights11123_zero : weights11123 0 = 1 := rfl
+
 @[simp, grind =] theorem weights11123_one : weights11123 1 = 1 := rfl
+
 @[simp, grind =] theorem weights11123_two : weights11123 2 = 1 := rfl
+
 @[simp, grind =] theorem weights11123_three : weights11123 3 = 2 := rfl
+
 @[simp, grind =] theorem weights11123_four : weights11123 4 = 3 := rfl
+
 /-- Every coordinate weight of `ℙ(1, 1, 1, 2, 3)` is nonzero. -/
 theorem weights11123_ne_zero (i : Fin 5) : weights11123 i ≠ 0 := by fin_cases i <;> decide
+
 /-- Explicit evaluation of `Finsupp.weight weights11123` on `e : Fin 5 →₀ ℕ`. -/
 theorem weight_weights11123 (e : Fin 5 →₀ ℕ) :
     Finsupp.weight weights11123 e = e 0 + e 1 + e 2 + 2 * e 3 + 3 * e 4 := by
@@ -96,42 +111,52 @@ variable (R : Type u) [CommRing R]
 /-- Degree-`d` weighted homogeneous piece of the coordinate ring of `ℙ(1, 1, 1, 3)`. -/
 def weightedProj1113GradedSubmodule (d : ℕ) : Submodule R (MvPolynomial (Fin 4) R) :=
   MvPolynomial.weightedHomogeneousSubmodule R weights1113 d
+
 theorem weightedProj1113GradedSubmodule_def (d : ℕ) :
     weightedProj1113GradedSubmodule R d =
       MvPolynomial.weightedHomogeneousSubmodule R weights1113 d := rfl
+
 /-- The `(1, 1, 1, 3)`-weighted grading equips `R[x₀, x₁, x₂, w]` with a `GradedAlgebra`. -/
 noncomputable instance instGradedAlgebraWeightedProj1113 :
     GradedAlgebra (weightedProj1113GradedSubmodule R) :=
   MvPolynomial.weightedGradedAlgebra R weights1113
+
 /-- Every graded piece of `ℙ(1, 1, 1, 3)` is a finitely generated `R`-module. -/
 theorem finite_weightedProj1113GradedSubmodule (d : ℕ) :
     Module.Finite R (weightedProj1113GradedSubmodule R d) :=
   Module.Finite.iff_fg.mpr
     (MvPolynomial.weightedHomogeneousSubmodule_fg R weights1113 weights1113_ne_zero d)
+
 /-- The weighted projective space `ℙ(1, 1, 1, 3) = Proj R[x₀, x₁, x₂, w]`. -/
 noncomputable def weightedProj1113 : Scheme.{u} :=
   AlgebraicGeometry.Proj (weightedProj1113GradedSubmodule R)
+
 theorem weightedProj1113_def :
     weightedProj1113 R = AlgebraicGeometry.Proj (weightedProj1113GradedSubmodule R) := rfl
 
 /-- Degree-`d` weighted homogeneous piece of the coordinate ring of `ℙ(1, 1, 1, 2, 3)`. -/
 def weightedProj11123GradedSubmodule (d : ℕ) : Submodule R (MvPolynomial (Fin 5) R) :=
   MvPolynomial.weightedHomogeneousSubmodule R weights11123 d
+
 theorem weightedProj11123GradedSubmodule_def (d : ℕ) :
     weightedProj11123GradedSubmodule R d =
       MvPolynomial.weightedHomogeneousSubmodule R weights11123 d := rfl
+
 /-- The `(1, 1, 1, 2, 3)`-weighted grading equips `R[x₀, x₁, x₂, y, z]` with a `GradedAlgebra`. -/
 noncomputable instance instGradedAlgebraWeightedProj11123 :
     GradedAlgebra (weightedProj11123GradedSubmodule R) :=
   MvPolynomial.weightedGradedAlgebra R weights11123
+
 /-- Every graded piece of `ℙ(1, 1, 1, 2, 3)` is a finitely generated `R`-module. -/
 theorem finite_weightedProj11123GradedSubmodule (d : ℕ) :
     Module.Finite R (weightedProj11123GradedSubmodule R d) :=
   Module.Finite.iff_fg.mpr
     (MvPolynomial.weightedHomogeneousSubmodule_fg R weights11123 weights11123_ne_zero d)
+
 /-- The weighted projective space `ℙ(1, 1, 1, 2, 3) = Proj R[x₀, x₁, x₂, y, z]`. -/
 noncomputable def weightedProj11123 : Scheme.{u} :=
   AlgebraicGeometry.Proj (weightedProj11123GradedSubmodule R)
+
 theorem weightedProj11123_def :
     weightedProj11123 R = AlgebraicGeometry.Proj (weightedProj11123GradedSubmodule R) := rfl
 
@@ -140,6 +165,7 @@ end ProjSchemes
 @[simp, grind =] theorem mem_weightedProj1113GradedSubmodule_iff {R : Type u} [CommRing R] {d : ℕ}
     {p : MvPolynomial (Fin 4) R} :
     p ∈ weightedProj1113GradedSubmodule R d ↔ p.IsWeightedHomogeneous weights1113 d := Iff.rfl
+
 @[simp, grind =] theorem mem_weightedProj11123GradedSubmodule_iff {R : Type u} [CommRing R]
     {d : ℕ} {p : MvPolynomial (Fin 5) R} :
     p ∈ weightedProj11123GradedSubmodule R d ↔ p.IsWeightedHomogeneous weights11123 d := Iff.rfl
@@ -209,14 +235,18 @@ noncomputable def hyperellipticInvolution : MvPolynomial (Fin 4) R ≃ₐ[R] MvP
 /-- Definitional unfolding of `hyperellipticInvolution` on polynomials. -/
 theorem hyperellipticInvolution_def (p : MvPolynomial (Fin 4) R) :
     hyperellipticInvolution R p = aeval (fun i : Fin 4 ↦ if i = 3 then -X 3 else X i) p := rfl
+
 @[simp] theorem hyperellipticInvolution_symm :
     (hyperellipticInvolution R).symm = hyperellipticInvolution R := rfl
+
 @[simp] theorem hyperellipticInvolution_X (i : Fin 4) :
     hyperellipticInvolution R (X i) = if i = 3 then -X 3 else X i := by
   simp [hyperellipticInvolution]
+
 theorem hyperellipticInvolution_X_castSucc (i : Fin 3) :
     hyperellipticInvolution R (X i.castSucc) = X i.castSucc := by
   have hne : i.castSucc ≠ (3 : Fin 4) := Fin.castSucc_ne_last i; simp [hne]
+
 /-- The hyperelliptic involution is involutive: `ι (ι p) = p`. -/
 theorem hyperellipticInvolution_involutive : Function.Involutive (hyperellipticInvolution R) :=
   (hyperellipticInvolution R).symm_apply_apply
@@ -232,13 +262,17 @@ noncomputable def unigonalInvolution : MvPolynomial (Fin 5) R ≃ₐ[R] MvPolyno
 /-- Definitional unfolding of `unigonalInvolution` on polynomials. -/
 theorem unigonalInvolution_def (p : MvPolynomial (Fin 5) R) :
     unigonalInvolution R p = aeval (fun i : Fin 5 ↦ if i = 4 then -X 4 else X i) p := rfl
+
 @[simp] theorem unigonalInvolution_symm :
     (unigonalInvolution R).symm = unigonalInvolution R := rfl
+
 @[simp] theorem unigonalInvolution_X (i : Fin 5) :
     unigonalInvolution R (X i) = if i = 4 then -X 4 else X i := by simp [unigonalInvolution]
+
 theorem unigonalInvolution_X_castSucc (i : Fin 4) :
     unigonalInvolution R (X i.castSucc) = X i.castSucc := by
   have hne : i.castSucc ≠ (4 : Fin 5) := Fin.castSucc_ne_last i; simp [hne]
+
 /-- The unigonal involution is involutive: `ι (ι p) = p`. -/
 theorem unigonalInvolution_involutive : Function.Involutive (unigonalInvolution R) :=
   (unigonalInvolution R).symm_apply_apply
@@ -252,6 +286,7 @@ variable {R : Type*} [CommRing R]
 /-- The hyperelliptic degree-`2` K3 defining polynomial `w² - f₆(x₀, x₁, x₂)`. -/
 noncomputable def hyperellipticPoly (f₆ : MvPolynomial (Fin 3) R) : MvPolynomial (Fin 4) R :=
   X 3 ^ 2 - rename Fin.castSucc f₆
+
 theorem hyperellipticPoly_def (f₆ : MvPolynomial (Fin 3) R) :
     hyperellipticPoly f₆ = X 3 ^ 2 - rename Fin.castSucc f₆ := rfl
 
@@ -293,12 +328,14 @@ theorem isWeightedHomogeneous_hyperellipticInvolution {p : MvPolynomial (Fin 4) 
 /-- The unigonal sextic defining polynomial `z² - f₆(x₀, x₁, x₂, y)`. -/
 noncomputable def unigonalSexticPoly (f₆ : MvPolynomial (Fin 4) R) : MvPolynomial (Fin 5) R :=
   X 4 ^ 2 - rename Fin.castSucc f₆
+
 theorem unigonalSexticPoly_def (f₆ : MvPolynomial (Fin 4) R) :
     unigonalSexticPoly f₆ = X 4 ^ 2 - rename Fin.castSucc f₆ := rfl
 
 /-- The unigonal quadric defining polynomial `f₂(x₀, x₁, x₂)` embedded in `R[x₀, x₁, x₂, y, z]`. -/
 noncomputable def unigonalQuadricPoly (f₂ : MvPolynomial (Fin 3) R) : MvPolynomial (Fin 5) R :=
   rename (Fin.castSucc ∘ Fin.castSucc) f₂
+
 theorem unigonalQuadricPoly_def (f₂ : MvPolynomial (Fin 3) R) :
     unigonalQuadricPoly f₂ = rename (Fin.castSucc ∘ Fin.castSucc) f₂ := rfl
 
@@ -355,8 +392,10 @@ end CommRingModels
 /-- Pointwise coordinate action `(p₀, p₁, p₂, p₃) ↦ (p₀, p₁, p₂, -p₃)`. -/
 def hyperellipticPointInvolution {R : Type*} [Ring R] (p : Fin 4 → R) : Fin 4 → R :=
   fun i ↦ if i = 3 then -p 3 else p i
+
 theorem hyperellipticPointInvolution_def {R : Type*} [Ring R] (p : Fin 4 → R) :
     hyperellipticPointInvolution p = fun i ↦ if i = 3 then -p 3 else p i := rfl
+
 @[simp, grind =] theorem hyperellipticPointInvolution_apply {R : Type*} [Ring R]
     (p : Fin 4 → R) (i : Fin 4) :
     hyperellipticPointInvolution p i = if i = 3 then -p 3 else p i := rfl
@@ -380,8 +419,10 @@ theorem hyperellipticInvolution_fixed_iff {R : Type*} [Ring R] [NoZeroDivisors R
 /-- Pointwise coordinate action `(p₀, p₁, p₂, p₃, p₄) ↦ (p₀, p₁, p₂, p₃, -p₄)`. -/
 def unigonalPointInvolution {R : Type*} [Ring R] (p : Fin 5 → R) : Fin 5 → R :=
   fun i ↦ if i = 4 then -p 4 else p i
+
 theorem unigonalPointInvolution_def {R : Type*} [Ring R] (p : Fin 5 → R) :
     unigonalPointInvolution p = fun i ↦ if i = 4 then -p 4 else p i := rfl
+
 @[simp, grind =] theorem unigonalPointInvolution_apply {R : Type*} [Ring R]
     (p : Fin 5 → R) (i : Fin 5) :
     unigonalPointInvolution p i = if i = 4 then -p 4 else p i := rfl
@@ -424,13 +465,19 @@ private lemma hyperelliptic_hilbert_add_three (m : ℕ) :
 /-- The Hilbert function `h⁰(X, L^{⊗ n})` of a degree-`2` polarized K3 surface `(X, L)`:
 `1` at `n = 0` and `n² + 2` for `n ≥ 1`. -/
 def k3DegreeTwoHilbert (n : ℕ) : ℕ := if n = 0 then 1 else n ^ 2 + 2
+
 theorem k3DegreeTwoHilbert_def (n : ℕ) :
     k3DegreeTwoHilbert n = if n = 0 then 1 else n ^ 2 + 2 := rfl
+
 @[simp, grind =] theorem k3DegreeTwoHilbert_zero : k3DegreeTwoHilbert 0 = 1 := rfl
+
 @[simp, grind =] theorem k3DegreeTwoHilbert_of_pos {n : ℕ} (hn : 0 < n) :
     k3DegreeTwoHilbert n = n ^ 2 + 2 := ite_eq_right (Nat.ne_of_gt hn)
+
 theorem k3DegreeTwoHilbert_one : k3DegreeTwoHilbert 1 = 3 := rfl
+
 theorem k3DegreeTwoHilbert_two : k3DegreeTwoHilbert 2 = 6 := rfl
+
 theorem k3DegreeTwoHilbert_three : k3DegreeTwoHilbert 3 = 11 := rfl
 
 /-- **Hyperelliptic Graded Dimension Identity**: for every `n : ℕ`, the weighted degree-`n`
@@ -448,6 +495,7 @@ theorem hyperelliptic_hilbert_identity (n : ℕ) :
 
 /-- The Hilbert function `2n + 1` of a plane quadric `K[x₀, x₁, x₂] / (f₂)`. -/
 def quadricHilbert (n : ℕ) : ℕ := 2 * n + 1
+
 theorem quadricHilbert_def (n : ℕ) : quadricHilbert n = 2 * n + 1 := rfl
 
 /-- The Hilbert function of a plane quadric equals `choose (n + 2) 2 - choose n 2`. -/
@@ -518,8 +566,10 @@ variable {R : Type*} [CommSemiring R]
 nonzero, ensuring the surface misses `[0 : 0 : 0 : 1 : 0]` in `ℙ(1, 1, 1, 2, 3)`. -/
 def IsNonDegenerateUnigonal (f₆ : MvPolynomial (Fin 4) R) : Prop :=
   f₆.coeff (Finsupp.single 3 3) ≠ 0
+
 theorem isNonDegenerateUnigonal_def (f₆ : MvPolynomial (Fin 4) R) :
     IsNonDegenerateUnigonal f₆ = (f₆.coeff (Finsupp.single 3 3) ≠ 0) := rfl
+
 @[simp, grind =] theorem isNonDegenerateUnigonal_iff (f₆ : MvPolynomial (Fin 4) R) :
     IsNonDegenerateUnigonal f₆ ↔ f₆.coeff (Finsupp.single 3 3) ≠ 0 := Iff.rfl
 
@@ -528,21 +578,27 @@ by substituting `xᵢ ↦ p i` and `y ↦ X`. -/
 noncomputable def restrictUnigonalAtPoint (p : Fin 3 → R) (f₆ : MvPolynomial (Fin 4) R) :
     Polynomial R :=
   MvPolynomial.aeval (Fin.lastCases Polynomial.X (fun i ↦ Polynomial.C (p i))) f₆
+
 theorem restrictUnigonalAtPoint_def (p : Fin 3 → R) (f₆ : MvPolynomial (Fin 4) R) :
     restrictUnigonalAtPoint p f₆ =
       MvPolynomial.aeval (Fin.lastCases Polynomial.X (fun i ↦ Polynomial.C (p i))) f₆ := rfl
+
 @[simp] theorem restrictUnigonalAtPoint_C (p : Fin 3 → R) (c : R) :
     restrictUnigonalAtPoint p (MvPolynomial.C c) = Polynomial.C c := by
   simp [restrictUnigonalAtPoint_def]
+
 @[simp] theorem restrictUnigonalAtPoint_X_castSucc (p : Fin 3 → R) (i : Fin 3) :
     restrictUnigonalAtPoint p (MvPolynomial.X i.castSucc) = Polynomial.C (p i) := by
   simp [restrictUnigonalAtPoint_def]
+
 @[simp] theorem restrictUnigonalAtPoint_X_three (p : Fin 3 → R) :
     restrictUnigonalAtPoint p (MvPolynomial.X 3) = Polynomial.X := by
   rw [restrictUnigonalAtPoint_def, MvPolynomial.aeval_X]; exact Fin.lastCases_last
+
 @[simp] theorem restrictUnigonalAtPoint_mul (p : Fin 3 → R) (f g : MvPolynomial (Fin 4) R) :
     restrictUnigonalAtPoint p (f * g) =
       restrictUnigonalAtPoint p f * restrictUnigonalAtPoint p g := map_mul _ f g
+
 @[simp] theorem restrictUnigonalAtPoint_pow (p : Fin 3 → R) (f : MvPolynomial (Fin 4) R) (n : ℕ) :
     restrictUnigonalAtPoint p (f ^ n) = restrictUnigonalAtPoint p f ^ n := map_pow _ f n
 

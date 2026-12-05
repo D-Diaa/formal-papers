@@ -76,9 +76,11 @@ variable {W : Type*} [NormedAddCommGroup W] {N : ℕ}
 
 private noncomputable def edgeLen (q' : Fin (N + 1) → W) (i : Fin N) : ℝ :=
   ‖q' i.succ - q' i.castSucc‖
+
 private lemma edgeLen_pos {q' : Fin (N + 1) → W}
     (hq'_ne : ∀ i : Fin N, q' i.castSucc ≠ q' i.succ) (i : Fin N) : 0 < edgeLen q' i :=
   norm_pos_iff.mpr (sub_ne_zero.mpr (hq'_ne i).symm)
+
 private noncomputable def edgeDir [NormedSpace ℝ W] (q' : Fin (N + 1) → W) (i : Fin N) : W :=
   (edgeLen q' i)⁻¹ • (q' i.succ - q' i.castSucc)
 
@@ -96,17 +98,21 @@ private lemma norm_edgeDir [NormedSpace ℝ W] {q' : Fin (N + 1) → W}
 
 private noncomputable def minEdgeLen (hN : 0 < N) (q' : Fin (N + 1) → W) : ℝ :=
   let _ : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩; Finset.univ.inf' Finset.univ_nonempty (edgeLen q')
+
 private lemma minEdgeLen_pos (hN : 0 < N) {q' : Fin (N + 1) → W}
     (hq'_ne : ∀ i : Fin N, q' i.castSucc ≠ q' i.succ) : 0 < minEdgeLen hN q' := by
   let _ : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
   exact (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun i _ ↦ edgeLen_pos hq'_ne i
+
 private lemma minEdgeLen_le (hN : 0 < N) (q' : Fin (N + 1) → W) (i : Fin N) :
     minEdgeLen hN q' ≤ edgeLen q' i := by
   let _ : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩; exact Finset.inf'_le (edgeLen q') (Finset.mem_univ i)
 
 private noncomputable def arcTime (q' : Fin (N + 1) → W) (k : Fin (N + 1)) : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i : Fin N ↦ i.1 < k.1), edgeLen q' i
+
 private lemma arcTime_zero (q' : Fin (N + 1) → W) : arcTime q' 0 = 0 := by simp [arcTime]
+
 private lemma arcTime_succ (q' : Fin (N + 1) → W) (i : Fin N) :
     arcTime q' i.succ = arcTime q' i.castSucc + edgeLen q' i := by
   dsimp only [arcTime]
@@ -125,6 +131,7 @@ private lemma arcTime_mono {q' : Fin (N + 1) → W}
 
 private noncomputable def totalArcLen (q' : Fin (N + 1) → W) : ℝ :=
   arcTime q' ⟨N, Nat.lt_succ_self N⟩
+
 private lemma totalArcLen_pos (hN : 0 < N) {q' : Fin (N + 1) → W}
     (hq'_ne : ∀ i : Fin N, q' i.castSucc ≠ q' i.succ) : 0 < totalArcLen q' := by
   have h0 : arcTime q' (⟨0, hN⟩ : Fin N).succ ≤ totalArcLen q' :=
@@ -138,6 +145,7 @@ private noncomputable def inDir (hN : 0 < N) (res₀ : W ≃ₗᵢ[ℝ] W) (q' :
     (i : Fin N) : W :=
   if i.1 = 0 then res₀.symm (edgeDir q' ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩)
   else edgeDir q' ⟨i.1 - 1, by omega⟩
+
 private lemma norm_inDir (hN : 0 < N) (res₀ : W ≃ₗᵢ[ℝ] W) {q' : Fin (N + 1) → W}
     (hq'_ne : ∀ i : Fin N, q' i.castSucc ≠ q' i.succ) (i : Fin N) :
     ‖inDir hN res₀ q' i‖ = 1 := by

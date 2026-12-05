@@ -58,9 +58,11 @@ theorem distalCutEmbed_def {I₁ I₂ : Type*} (x : I₁ ⊕ₗ I₂) :
     distalCutEmbed x = match ofLex x with
       | Sum.inl i₁ => toLex (Sum.inl (toLex (Sum.inl i₁)))
       | Sum.inr i₂ => toLex (Sum.inr i₂) := rfl
+
 /-- Evaluation of `distalCutEmbed` on the left summand `I₁`. -/
 @[simp, grind =] theorem distalCutEmbed_inl {I₁ I₂ : Type*} (i₁ : I₁) :
     distalCutEmbed (toLex (Sum.inl i₁) : I₁ ⊕ₗ I₂) = toLex (Sum.inl (toLex (Sum.inl i₁))) := rfl
+
 /-- Evaluation of `distalCutEmbed` on the right summand `I₂`. -/
 @[simp, grind =] theorem distalCutEmbed_inr {I₁ I₂ : Type*} (i₂ : I₂) :
     distalCutEmbed (toLex (Sum.inr i₂) : I₁ ⊕ₗ I₂) = toLex (Sum.inr i₂) := rfl
@@ -103,6 +105,7 @@ theorem isDistalIn_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
       (a : ((I₁ ⊕ₗ Unit) ⊕ₗ I₂) → Fin m → M),
       L.IsIndiscernibleSeq (∅ : Set M) a → L.IsIndiscernibleSeq A (a ∘ distalCutEmbed) →
       L.IsIndiscernibleSeq A a) := rfl
+
 /-- Unfolding equivalence for `IsDistalIn`. -/
 @[simp, grind =] theorem isDistalIn_iff {L : Language.{u, v}} {M : Type w} [L.Structure M] :
     L.IsDistalIn M ↔ ∀ (m : ℕ) (I₁ I₂ : Type w) [LinearOrder I₁] [NoMaxOrder I₁] [Nonempty I₁]
@@ -123,6 +126,7 @@ private theorem le_foldr_max_of_mem_cells {L : Language.{u, v}} {α : Type u₁}
   | [], _, hc => by cases hc
   | _ :: _, _, hc => (List.mem_cons.mp hc).elim (fun h ↦ h ▸ le_max_left _ _) fun h ↦
       (le_foldr_max_of_mem_cells h).trans (le_max_right _ _)
+
 private theorem exists_formula_of_constants {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {A : Set M} {n m : ℕ} (ψ : L[[A]].Formula (Fin n × Fin m)) :
     ∃ (k : ℕ) (d : Fin k → M), (∀ u, d u ∈ A) ∧
@@ -142,6 +146,7 @@ private theorem exists_formula_of_constants {L : Language.{u, v}} {M : Type w} [
   refine (BoundedFormula.realize_restrictFreeVar (L := L) (φ := φ₀) (f := f)
     (v := Sum.elim d w) (v' := Sum.elim (fun a : A ↦ (L.con a : M)) w) ?_).symm
   rintro ⟨a | p, _⟩ <;> simp [f, d]
+
 private theorem exists_strictMono_above {I : Type*} [LinearOrder I] [NoMaxOrder I] [Nonempty I]
     (o : Option I) (K : ℕ) :
     ∃ g : Fin K → I, StrictMono g ∧ ∀ y ∈ o, ∀ j : Fin K, y < g j := by
@@ -164,6 +169,7 @@ private theorem exists_strictMono_above {I : Type*} [LinearOrder I] [NoMaxOrder 
         simpa only [Fin.snoc_castSucc] using hg_mono (Fin.castSucc_lt_castSucc_iff.mp hij)
       · simpa only [Fin.snoc_last] using (hg_above y hy (Fin.last K')).trans hz
       · simpa only [Fin.snoc_castSucc] using hg_above y hy j₀
+
 private theorem exists_strictMono_below {I : Type*} [LinearOrder I] [NoMinOrder I] [Nonempty I]
     (o : Option I) (K : ℕ) :
     ∃ g : Fin K → I, StrictMono g ∧ ∀ y ∈ o, ∀ j : Fin K, g j < y := by
@@ -172,16 +178,19 @@ private theorem exists_strictMono_below {I : Type*} [LinearOrder I] [NoMinOrder 
   exact ⟨fun j ↦ OrderDual.ofDual (g (Fin.rev j)),
     fun _ _ hij ↦ hg_mono (Fin.rev_lt_rev.mpr hij),
     fun y hy j ↦ hg_above (OrderDual.toDual y) (Option.mem_map_of_mem _ hy) (Fin.rev j)⟩
+
 private def spliceIdx {n : ℕ} (p : Fin n) (K : ℕ) :
     Fin (p.1 + K + (n - (p.1 + 1))) → Fin n ⊕ Fin K := fun t ↦
   if ht₁ : t.1 < p.1 then Sum.inl ⟨t.1, ht₁.trans p.2⟩
   else if ht₂ : t.1 < p.1 + K then Sum.inr ⟨t.1 - p.1, by omega⟩
   else Sum.inl ⟨t.1 - K + 1, by have := p.2; have : t.1 < p.1 + K + (n - (p.1 + 1)) := t.2; omega⟩
+
 private def splicePos {n : ℕ} (p : Fin n) (K : ℕ) (hK : 1 ≤ K) (q : Fin K) (u : Fin n) :
     Fin (p.1 + K + (n - (p.1 + 1))) :=
   if u.1 < p.1 then ⟨u.1, by omega⟩
   else if u.1 = p.1 then ⟨p.1 + q.1, by have := q.2; omega⟩
   else ⟨u.1 + K - 1, by have := p.2; have := u.2; omega⟩
+
 private theorem spliceIdx_splicePos {J : Type*} {n K : ℕ} (f : Fin n → J) (p : Fin n)
     (g : Fin K → J) (hK : 1 ≤ K) (q : Fin K) (u : Fin n) :
     Sum.elim f g (spliceIdx p K (splicePos p K hK q u)) = if u = p then g q else f u := by
@@ -198,6 +207,7 @@ private theorem spliceIdx_splicePos {J : Type*} {n K : ℕ} (f : Fin n → J) (p
       have h2 : ¬ (u.1 + K - 1 < p.1 + K) := by omega
       have hsub : u.1 + K - 1 - K + 1 = u.1 := by omega
       simp [hlt, heq, hup, h1, h2, hsub]
+
 private theorem splice_strictMono_of_bounds {J : Type*} [LinearOrder J] {n K : ℕ}
     {f : Fin n → J} (hf : StrictMono f) (p : Fin n) {g : Fin K → J} (hg : StrictMono g)
     (hlow : ∀ u : Fin n, u < p → ∀ q : Fin K, f u < g q)
@@ -229,6 +239,7 @@ private theorem exists_unembedCut {I₁ I₂ : Type*} (z : (I₁ ⊕ₗ Unit) �
         (ofLex.injective (hx.trans (congrArg Sum.inl (ofLex.injective hy)))).symm⟩
     · exact False.elim (hz (ofLex.injective (hx.trans (congrArg Sum.inl (ofLex.injective hy)))))
   · exact ⟨toLex (Sum.inr i₂), (ofLex.injective hx).symm⟩
+
 private theorem exists_unembedSeq {I₁ I₂ : Type*} [LinearOrder I₁] [LinearOrder I₂]
     {n : ℕ} {f : Fin n → ((I₁ ⊕ₗ Unit) ⊕ₗ I₂)} (hf : StrictMono f)
     (hne : ∀ u, f u ≠ toLex (Sum.inl (toLex (Sum.inr ())))) :
@@ -780,10 +791,12 @@ private theorem isQF_foldr_inf {L : Language.{u, v}} {γ ι : Type*} (l : List �
   | nil => exact BoundedFormula.IsQF.top
   | cons x _ ih =>
     exact (hf x List.mem_cons_self).inf (ih fun y hy ↦ hf y (List.mem_cons_of_mem _ hy))
+
 private theorem realize_foldr_inf {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {γ ι : Type*} (l : List ι) (f : ι → L.Formula γ) (v : γ → M) :
     (l.foldr (fun x acc ↦ f x ⊓ acc) ⊤).Realize v ↔ ∀ x ∈ l, (f x).Realize v := by
   induction l with | nil => simp | cons _ _ ih => simp [ih]
+
 private theorem isQF_foldr_sup {L : Language.{u, v}} {γ ι : Type*} (l : List ι)
     (f : ι → L.Formula γ) (hf : ∀ x ∈ l, BoundedFormula.IsQF (f x)) :
     BoundedFormula.IsQF (l.foldr (fun x acc ↦ f x ⊔ acc) ⊥) := by
@@ -791,6 +804,7 @@ private theorem isQF_foldr_sup {L : Language.{u, v}} {γ ι : Type*} (l : List �
   | nil => exact BoundedFormula.isQF_bot
   | cons x _ ih =>
     exact (hf x List.mem_cons_self).sup (ih fun y hy ↦ hf y (List.mem_cons_of_mem _ hy))
+
 private theorem realize_foldr_sup {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {γ ι : Type*} (l : List ι) (f : ι → L.Formula γ) (v : γ → M) :
     (l.foldr (fun x acc ↦ f x ⊔ acc) ⊥).Realize v ↔ ∃ x ∈ l, (f x).Realize v := by

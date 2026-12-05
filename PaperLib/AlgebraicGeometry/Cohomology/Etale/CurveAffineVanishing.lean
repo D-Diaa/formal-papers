@@ -61,11 +61,17 @@ private local instance (priority := high) instHasExtSmallEtaleAbAV (X : Scheme.{
   (inferInstance : HasExt.{u} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}))
 
 private abbrev AbAV := AddCommGrpCat.{u}
+
 private abbrev EtShAV (X : Scheme.{u}) := Sheaf X.smallEtaleTopology AbAV.{u}
+
 private abbrev cA_AV := @congrArg
+
 private abbrev cH_AV := @ConcreteCategory.congr_hom
+
 private abbrev cAp_AV := @ConcreteCategory.comp_apply
+
 private abbrev etMkAV := @Scheme.Etale.mk
+
 private abbrev crHAV := @CommRingCat.ofHom
 
 private lemma overWAV {X : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]

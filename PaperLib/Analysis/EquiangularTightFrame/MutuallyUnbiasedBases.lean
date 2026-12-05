@@ -747,6 +747,7 @@ end OddPrimePower
 section EvenPrimePower
 
 private lemma zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
+
 private lemma zmod_four_cases (a : ZMod 4) : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by revert a; decide
 
 private lemma zmod_four_xor_polar_diag (x z : ZMod 2) :

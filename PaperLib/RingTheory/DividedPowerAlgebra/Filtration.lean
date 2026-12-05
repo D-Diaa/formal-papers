@@ -59,6 +59,7 @@ def coplethysm :
         (isHomogeneousOfDegree_gamma (R := R)
           (M := homogeneousSubmodule (R := R) (M := M) e) d).comp
           (isHomogeneousOfDegree_gamma (R := R) (M := M) e)⟩
+
 theorem coplethysm_def :
     coplethysm R M d e = (homogeneousLawEquiv R M _ (d * e)).symm
       ⟨(gamma R (homogeneousSubmodule (R := R) (M := M) e) d).comp (gamma R M e),
@@ -72,6 +73,7 @@ variable {R M d e}
       (gamma R (homogeneousSubmodule (R := R) (M := M) e) d).comp (gamma R M e) := by
   rw [← coe_homogeneousLawMap_apply, ← homogeneousLawEquiv_apply, coplethysm_def,
     LinearEquiv.apply_symm_apply]
+
 @[simp, grind =] theorem coplethysm_dp (d e : ℕ) (m : M) :
     coplethysm R M d e ⟨dp R (d * e) m, dp_mem_homogeneousSubmodule (d * e) m⟩ =
       ⟨dp R d ⟨dp R e m, dp_mem_homogeneousSubmodule e m⟩, dp_mem_homogeneousSubmodule d _⟩ := by
@@ -79,6 +81,7 @@ variable {R M d e}
   rw [PolynomialLaw.ground_apply, PolynomialLaw.comp_toFun', Function.comp_apply,
     PolynomialLaw.toFun'_eq_toFun, PolynomialLaw.toFun'_eq_toFun, gamma_toFun_tmul, one_pow,
     gamma_toFun_tmul, one_pow, TensorProduct.lid_tmul, one_smul]
+
 /-- Naturality of `DividedPowerAlgebra.coplethysm` with respect to `f : M →ₗ[R] N`. -/
 theorem coplethysm_comp_mapHomogeneousSubmodule {N : Type*} [AddCommMonoid N] [Module R N]
     (f : M →ₗ[R] N) (d e : ℕ) :
@@ -94,9 +97,11 @@ section Filtration
 variable (R M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M]
 private def dpFiltrationSubmodule (n : ℕ) : Submodule R (DividedPowerAlgebra R M) :=
   ⨆ (d : ℕ) (_ : n ≤ d), homogeneousSubmodule (R := R) (M := M) d
+
 private theorem homogeneousSubmodule_le_dpFiltrationSubmodule {n d : ℕ} (hnd : n ≤ d) :
     homogeneousSubmodule (R := R) (M := M) d ≤ dpFiltrationSubmodule R M n :=
   le_iSup₂ (f := fun (k : ℕ) (_ : n ≤ k) ↦ homogeneousSubmodule (R := R) (M := M) k) d hnd
+
 private theorem mem_dpFiltrationSubmodule_iff {n : ℕ} {z : DividedPowerAlgebra R M} :
     z ∈ dpFiltrationSubmodule R M n ↔ ∀ d < n, homogeneousProj R M d z = 0 := by
   classical
@@ -112,6 +117,7 @@ private theorem mem_dpFiltrationSubmodule_iff {n : ℕ} {z : DividedPowerAlgebra
     · have h0 : dec d = 0 := by simpa [dec, homogeneousProj_apply] using hz d hdn
       rw [h0, ZeroMemClass.coe_zero]; exact Submodule.zero_mem _
     · exact homogeneousSubmodule_le_dpFiltrationSubmodule R M hnd (dec d).2
+
 /-- **Decreasing divided power filtration** `Γ_R^{≥ n}(M)` on `DividedPowerAlgebra R M`, the ideal
 whose underlying `R`-submodule is `⨆ (d : ℕ) (_ : n ≤ d), homogeneousSubmodule d`. -/
 def dpFiltration (n : ℕ) : Ideal (DividedPowerAlgebra R M) where
@@ -127,6 +133,7 @@ def dpFiltration (n : ℕ) : Ideal (DividedPowerAlgebra R M) where
         (mul_mem_homogeneousSubmodule (dec k).2 hy)) : dpFiltrationSubmodule R M n ≤
       (dpFiltrationSubmodule R M n).comap (LinearMap.mulLeft R (dec k : DividedPowerAlgebra R M)))
       hx
+
 /-- The underlying `R`-submodule of `dpFiltration R M n` is the supremum of
 `homogeneousSubmodule d` over all degrees `d ≥ n`. -/
 theorem toSubmodule_dpFiltration (n : ℕ) :
@@ -136,15 +143,19 @@ variable {R M}
 @[simp, grind =] theorem mem_dpFiltration_iff {n : ℕ} {z : DividedPowerAlgebra R M} :
     z ∈ dpFiltration R M n ↔ ∀ d < n, homogeneousProj R M d z = 0 :=
   mem_dpFiltrationSubmodule_iff R M
+
 /-- Every homogeneous piece of degree `d ≥ n` lies inside `dpFiltration R M n`. -/
 theorem homogeneousSubmodule_le_dpFiltration {n d : ℕ} (hnd : n ≤ d) :
     homogeneousSubmodule (R := R) (M := M) d ≤ (dpFiltration R M n).restrictScalars R :=
   homogeneousSubmodule_le_dpFiltrationSubmodule R M hnd
+
 /-- Every divided-power generator `dp R d m` of degree `d ≥ n` belongs to `dpFiltration R M n`. -/
 theorem dp_mem_dpFiltration {n d : ℕ} (hnd : n ≤ d) (m : M) : dp R d m ∈ dpFiltration R M n :=
   homogeneousSubmodule_le_dpFiltration hnd (dp_mem_homogeneousSubmodule d m)
+
 variable (R M) in
 @[simp, grind =] theorem dpFiltration_zero : dpFiltration R M 0 = ⊤ := by ext z; simp
+
 variable (R M) in
 @[simp, grind =] theorem dpFiltration_one : dpFiltration R M 1 = augmentationIdeal R M := by
   ext z; rw [mem_dpFiltration_iff, mem_augmentationIdeal]; refine ⟨fun h ↦ ?_, fun hz d hd ↦ ?_⟩
@@ -171,6 +182,7 @@ theorem dpFiltration_mul_le (m n : ℕ) :
     ((dpFiltration R M (m + n)).restrictScalars R).comap (LinearMap.mulLeft R u)) hy) :
     dpFiltrationSubmodule R M m ≤
       ((dpFiltration R M (m + n)).restrictScalars R).comap (LinearMap.mulRight R y)) hx
+
 variable (R M) in
 @[simp, grind =] theorem iInf_dpFiltration : (⨅ n : ℕ, dpFiltration R M n) = ⊥ := by
   ext z; rw [Ideal.mem_iInf, Ideal.mem_bot]; simp only [mem_dpFiltration_iff]
@@ -226,6 +238,7 @@ section CharTwoFiltration
 theorem dp_two_one_mem_dpFiltration_two_zmod_two :
     dp (ZMod 2) 2 (1 : ZMod 2) ∈ dpFiltration (ZMod 2) (ZMod 2) 2 :=
   dp_mem_dpFiltration le_rfl (1 : ZMod 2)
+
 /-- Over `ZMod 2`, `dp (ZMod 2) 2 1 ∉ augmentationIdeal (ZMod 2) (ZMod 2) ^ 2`. -/
 theorem dp_two_one_notMem_augmentationIdeal_sq_zmod_two :
     dp (ZMod 2) 2 (1 : ZMod 2) ∉ augmentationIdeal (ZMod 2) (ZMod 2) ^ 2 := by
@@ -253,6 +266,7 @@ theorem dp_two_one_notMem_augmentationIdeal_sq_zmod_two :
   rw [hf] at hf2; simp only [OfNat.ofNat_ne_zero, ↓reduceIte] at hf2
   exact one_ne_zero (TrivSqZeroExt.inr_injective (R := ZMod 2)
     (hf2.trans (TrivSqZeroExt.inr_zero (R := ZMod 2)).symm))
+
 /-- Over `ZMod 2`, `augmentationIdeal ^ 2` is strictly smaller than `dpFiltration 2`. -/
 theorem augmentationIdeal_sq_lt_dpFiltration_two_zmod_two :
     augmentationIdeal (ZMod 2) (ZMod 2) ^ 2 < dpFiltration (ZMod 2) (ZMod 2) 2 :=
@@ -267,6 +281,7 @@ variable (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M]
 `DividedPowerAlgebra R M`. -/
 instance instCommRingDividedPowerAlgebra : CommRing (DividedPowerAlgebra R M) :=
   RingCon.instCommRingQuotient (ringCon R M)
+
 /-- **Associated graded piece isomorphism** of the divided power filtration: over any commutative
 ring `R`, `homogeneousProj R M n` induces
 `(dpFiltration R M n ⧸ dpFiltration R M (n + 1)) ≃ₗ[R] Γ_R^n(M)`. -/
@@ -309,14 +324,17 @@ variable {R M}
 @[simp, grind =] theorem dpFiltrationGradedPieceEquiv_mk (n : ℕ) (x : ↥(dpFiltration R M n)) :
     dpFiltrationGradedPieceEquiv R M n (Submodule.Quotient.mk x) = homogeneousProj R M n x.1 := by
   rw [dpFiltrationGradedPieceEquiv]; rfl
+
 @[simp, grind =] theorem dpFiltrationGradedPieceEquiv_symm_apply (n : ℕ)
     (x : homogeneousSubmodule (R := R) (M := M) n) :
     (dpFiltrationGradedPieceEquiv R M n).symm x =
       Submodule.Quotient.mk ⟨x.1, homogeneousSubmodule_le_dpFiltration le_rfl x.2⟩ := by
   rw [dpFiltrationGradedPieceEquiv]; rfl
+
 private theorem homogeneousSubmodule_le_augmentationIdeal {e : ℕ} (he : e ≠ 0) :
     homogeneousSubmodule (R := R) (M := M) e ≤ (augmentationIdeal R M).restrictScalars R := by
   rw [← dpFiltration_one]; exact homogeneousSubmodule_le_dpFiltration (by omega)
+
 /-- Homogeneous degree rule for canonical divided powers (`e ≠ 0`): if `z` is homogeneous of
 positive degree `e`, then `(dividedPowers R M).dpow k z` is homogeneous of degree `k * e`. -/
 theorem dpow_mem_homogeneousSubmodule {e : ℕ} (he : e ≠ 0) (k : ℕ) {z : DividedPowerAlgebra R M}
@@ -356,6 +374,7 @@ theorem dpow_mem_homogeneousSubmodule {e : ℕ} (he : e ≠ 0) (k : ℕ) {z : Di
     rw [Algebra.smul_def, (dividedPowers R M).dpow_mul
       (homogeneousSubmodule_le_augmentationIdeal he hx), ← map_pow, ← Algebra.smul_def]
     exact Submodule.smul_mem _ (r ^ k) (ihx k)
+
 /-- Filtration degree rule for canonical divided powers (`n ≠ 0`): if `z ∈ dpFiltration R M n`,
 then `(dividedPowers R M).dpow k z ∈ dpFiltration R M (k * n)` for all `k : ℕ`. -/
 theorem dpow_mem_dpFiltration {n : ℕ} (hn : n ≠ 0) (k : ℕ) {z : DividedPowerAlgebra R M}
@@ -392,6 +411,7 @@ theorem dpow_mem_dpFiltration {n : ℕ} (hn : n ≠ 0) (k : ℕ) {z : DividedPow
       exact (by rw [← add_mul, Finset.mem_antidiagonal.mp hpq] : pq.1 * n + pq.2 * n = m * n) ▸
         dpFiltration_mul_le R M _ _ (Ideal.mul_mem_mul hp (ih hsn pq.2))
   exact hsum ▸ hind dec.support hmem k
+
 /-- Every positive filtration stage `dpFiltration R M n` (`n ≠ 0`) is a sub-divided-power ideal of
 `dividedPowers R M`. -/
 theorem isSubDPIdeal_dpFiltration {n : ℕ} (hn : n ≠ 0) :
@@ -409,6 +429,7 @@ private def commRingOfAlgebra (S : Type*) [CommSemiring S] [Algebra R S] : CommR
   { (inferInstance : CommSemiring S), g with
     intCast := fun z ↦ algebraMap R S z, intCast_ofNat := by simp
     intCast_negSucc := fun n ↦ by rw [Int.cast_negSucc, map_neg, map_natCast] }
+
 private theorem commRingOfAlgebra_eq (S : Type*) [inst : CommRing S] [Algebra R S] :
     commRingOfAlgebra R S = inst := by
   have hn (x : S) : (-1 : R) • x = -x := by rw [neg_smul, one_smul]
@@ -437,11 +458,13 @@ private def mapScalarExtLin (φ : S →ₐ[R] S') :
       induction x using TensorProduct.inductionOn with
       | tmul _ _ => simp [smul_tmul', smul_eq_mul, map_mul]
       | add _ _ hx hy => rw [smul_add, map_add, hx, hy, map_add, smul_add]
+
 private def mapScalarExt (φ : S →ₐ[R] S') :
     DividedPowerAlgebra S (S ⊗[R] M) →+* DividedPowerAlgebra S' (S' ⊗[R] M) :=
   let alg : Algebra S S' := φ.toRingHom.toAlgebra
   (@map S (S ⊗[R] M) _ _ _ S' _ (S' ⊗[R] M) _ (Module.compHom _ φ.toRingHom) _
     (mapScalarExtLin φ) alg ⟨fun s s' x ↦ mul_smul (φ s) s' x⟩).toRingHom
+
 private theorem baseChangeEquiv_rTensor (φ : S →ₐ[R] S') (x : S ⊗[R] DividedPowerAlgebra R M) :
     baseChangeEquiv R M S' (φ.toLinearMap.rTensor _ x) =
       mapScalarExt (M := M) φ (baseChangeEquiv R M S x) := by
@@ -477,6 +500,7 @@ private def plethysmFun (he : e ≠ 0) (S : Type*) [CommSemiring S] [Algebra R S
   (baseChangeHomogeneousEquiv R M S (d * e)).symm
     ⟨(dividedPowers S (S ⊗[R] M)).dpow d (baseChangeHomogeneousEquiv R M S e u).1,
       dpow_mem_homogeneousSubmodule he d (baseChangeHomogeneousEquiv R M S e u).2⟩
+
 private theorem plethysmFun_rTensor (he : e ≠ 0) {S S' : Type*} [CommSemiring S] [Algebra R S]
     [CommSemiring S'] [Algebra R S'] (φ : S →ₐ[R] S')
     (u : S ⊗[R] homogeneousSubmodule (R := R) (M := M) e) :
@@ -503,6 +527,7 @@ private theorem plethysmFun_rTensor (he : e ≠ 0) {S S' : Type*} [CommSemiring 
     (Module.compHom _ φ.toRingHom) _ ⟨fun s₁ s₂ x ↦ mul_smul (φ s₁) s₂ x⟩
     (mapScalarExtLin φ)).dpow_comp _
     (homogeneousSubmodule_le_augmentationIdeal he (baseChangeHomogeneousEquiv R M S e u).2)).symm
+
 private theorem plethysmFun_smul (he : e ≠ 0) {S : Type*} [CommSemiring S] [Algebra R S]
     (s : S) (u : S ⊗[R] homogeneousSubmodule (R := R) (M := M) e) :
     plethysmFun R M d he S (s • u) = s ^ d • plethysmFun R M d he S u := by
@@ -517,6 +542,7 @@ private theorem plethysmFun_smul (he : e ≠ 0) {S : Type*} [CommSemiring S] [Al
   rw [h1, h2, map_smul, Submodule.coe_smul, Algebra.smul_def, Algebra.smul_def, map_pow]
   exact (dividedPowers S (S ⊗[R] M)).dpow_mul
     (homogeneousSubmodule_le_augmentationIdeal he (baseChangeHomogeneousEquiv R M S e u).2)
+
 private def plethysmLaw (he : e ≠ 0) :
     PolynomialLaw.homogeneousSubmodule R (homogeneousSubmodule (R := R) (M := M) e)
       (homogeneousSubmodule (R := R) (M := M) (d * e)) d :=
@@ -524,6 +550,7 @@ private def plethysmLaw (he : e ≠ 0) :
      isCompat' φ := funext fun u ↦ plethysmFun_rTensor R M d he φ u },
    PolynomialLaw.mem_homogeneousSubmodule.mpr <|
      PolynomialLaw.isHomogeneousOfDegree_iff.mpr fun _ _ _ s u ↦ plethysmFun_smul R M d he s u⟩
+
 private theorem plethysmLaw_toFun (he : e ≠ 0) (S : Type*) [CommRing S] [Algebra R S]
     (u : S ⊗[R] homogeneousSubmodule (R := R) (M := M) e) :
     (plethysmLaw R M d he).1.toFun S u =
@@ -536,6 +563,7 @@ private theorem plethysmLaw_toFun (he : e ≠ 0) (S : Type*) [CommRing S] [Algeb
   rw [plethysmFun_rTensor]; dsimp only [plethysmFun]
   have hcr : commRingOfAlgebra R S = (inferInstance : CommRing S) := commRingOfAlgebra_eq R S
   congr!
+
 /-- **Universal plethysm**: over any commutative ring `R` and `e ≠ 0`, the unique `R`-linear
 homomorphism `Π_{d, e} : Γ_R^d(Γ_R^e(M)) →ₗ[R] Γ_R^{d * e}(M)` whose associated degree-`d`
 homogeneous polynomial law agrees after every scalar extension `S` with
@@ -545,6 +573,7 @@ def plethysm (he : e ≠ 0) :
       homogeneousSubmodule (R := R) (M := M) (d * e) :=
   (homogeneousLawEquiv R (homogeneousSubmodule (R := R) (M := M) e)
     (homogeneousSubmodule (R := R) (M := M) (d * e)) d).symm (plethysmLaw R M d he)
+
 theorem plethysm_def (he : e ≠ 0) :
     plethysm R M d he = (homogeneousLawEquiv R (homogeneousSubmodule (R := R) (M := M) e)
       (homogeneousSubmodule (R := R) (M := M) (d * e)) d).symm
@@ -559,6 +588,7 @@ theorem plethysm_def (he : e ≠ 0) :
                dpow_mem_homogeneousSubmodule he d (baseChangeHomogeneousEquiv R M S e u).2⟩
          isCompat' φ := by exact funext fun u ↦ plethysmFun_rTensor R M d he φ u },
        by exact (plethysmLaw R M d he).2⟩ := by rfl
+
 private theorem plethysm_eq_symm_plethysmLaw (he : e ≠ 0) :
     plethysm R M d he = (homogeneousLawEquiv R (homogeneousSubmodule (R := R) (M := M) e)
       (homogeneousSubmodule (R := R) (M := M) (d * e)) d).symm (plethysmLaw R M d he) := rfl
@@ -598,6 +628,7 @@ theorem eq_plethysm_of_baseChange (he : e ≠ 0)
     PolynomialLaw.toFun'_eq_toFun, PolynomialLaw.toFun'_eq_toFun]
   apply (baseChangeHomogeneousEquiv R M S (d * e)).injective
   rw [hP S u, baseChangeHomogeneousEquiv_toPolynomialLaw_plethysm_comp_gamma_toFun he S u]
+
 @[simp, grind =] theorem plethysm_dp (he : e ≠ 0) (z : homogeneousSubmodule (R := R) (M := M) e) :
     plethysm R M d he ⟨dp R d z, dp_mem_homogeneousSubmodule d z⟩ =
       ⟨(dividedPowers R M).dpow d z.1, dpow_mem_homogeneousSubmodule he d z.2⟩ := by
@@ -620,6 +651,7 @@ theorem eq_plethysm_of_baseChange (he : e ≠ 0)
   exact (congrArg ((dividedPowers R (R ⊗[R] M)).dpow d) (hbc e z)).trans
     (hdp.trans (hbc (d * e) ⟨(dividedPowers R M).dpow d z.1,
       dpow_mem_homogeneousSubmodule he d z.2⟩).symm)
+
 /-- Composite of `coplethysm` and `plethysm` on `dp R (d * e) m` (`e ≠ 0`). -/
 @[grind =] theorem plethysm_coplethysm_dp (he : e ≠ 0) (m : M) :
     plethysm R M d he
@@ -738,12 +770,14 @@ def map (d : ℕ) (f : A →ₐ[R] B) : RobyAlgebra R A d →ₐ[R] RobyAlgebra 
       by simpa using
         isHomogeneousOfDegree_gamma.comp f.toLinearMap.isHomogeneousOfDegree_toPolynomialLaw,
       isMultiplicative_gamma.comp f.isMultiplicative_toPolynomialLaw⟩
+
 theorem map_def (d : ℕ) (f : A →ₐ[R] B) :
     map d f = (algHomEquiv R A d (RobyAlgebra R B d)).symm
       ⟨(gamma R B d).comp f.toLinearMap.toPolynomialLaw,
         by simpa using
           isHomogeneousOfDegree_gamma.comp f.toLinearMap.isHomogeneousOfDegree_toPolynomialLaw,
         isMultiplicative_gamma.comp f.isMultiplicative_toPolynomialLaw⟩ := by rfl
+
 @[simp, grind =] theorem linearEquiv_map_apply (d : ℕ) (f : A →ₐ[R] B) (x : RobyAlgebra R A d) :
     linearEquiv R B d (map d f x) =
       mapHomogeneousSubmodule f.toLinearMap d (linearEquiv R A d x) := by
@@ -766,9 +800,11 @@ theorem map_def (d : ℕ) (f : A →ₐ[R] B) :
     ← LinearMap.toPolynomialLaw_toFun f.toLinearMap, ← PolynomialLaw.toFun_comp_apply,
     DividedPowerAlgebra.gamma_comp_toPolynomialLaw, PolynomialLaw.toFun_comp_apply,
     LinearMap.toPolynomialLaw_toFun]
+
 @[simp, grind =] theorem map_ground_gamma (d : ℕ) (f : A →ₐ[R] B) (a : A) :
     map d f ((gamma R A d).ground a) = (gamma R B d).ground (f a) := by
   rw [map_def, algHomEquiv_symm_apply_ground_gamma]; simp [PolynomialLaw.ground_apply]
+
 @[simp, grind =] theorem map_id (d : ℕ) : map d (AlgHom.id R A) = AlgHom.id R (RobyAlgebra R A d) :=
   AlgHom.ext fun x ↦ (linearEquiv R A d).injective <| by
     rw [linearEquiv_map_apply, AlgHom.toLinearMap_id, mapHomogeneousSubmodule_id,
@@ -787,12 +823,16 @@ def mapEquiv (d : ℕ) (e : A ≃ₐ[R] B) : RobyAlgebra R A d ≃ₐ[R] RobyAlg
   AlgEquiv.ofAlgHom (map d e.toAlgHom) (map d e.symm.toAlgHom)
     (by rw [← map_comp, AlgEquiv.comp_symm, map_id])
     (by rw [← map_comp, AlgEquiv.symm_comp, map_id])
+
 theorem mapEquiv_def (d : ℕ) (e : A ≃ₐ[R] B) : (mapEquiv d e).toAlgHom = map d e.toAlgHom :=
   AlgEquiv.toAlgHom_ofAlgHom ..
+
 @[simp, grind =] theorem mapEquiv_apply (d : ℕ) (e : A ≃ₐ[R] B) (x : RobyAlgebra R A d) :
     mapEquiv d e x = map d e.toAlgHom x := AlgHom.congr_fun (mapEquiv_def d e) x
+
 @[simp, grind =] theorem mapEquiv_symm (d : ℕ) (e : A ≃ₐ[R] B) :
     (mapEquiv d e).symm = mapEquiv d e.symm := by rw [mapEquiv, AlgEquiv.ofAlgHom_symm]; rfl
+
 @[simp, grind =] theorem mapEquiv_refl (d : ℕ) :
     mapEquiv d (AlgEquiv.refl : A ≃ₐ[R] A) = AlgEquiv.refl :=
   AlgEquiv.ext fun x ↦ by
@@ -812,11 +852,13 @@ variable (R A S : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
 private def baseChangeLinearEquiv : S ⊗[R] RobyAlgebra R A d ≃ₗ[S] RobyAlgebra S (S ⊗[R] A) d :=
   (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S S) (linearEquiv R A d)).trans
     ((baseChangeHomogeneousEquiv R A S d).trans (linearEquiv S (S ⊗[R] A) d).symm)
+
 private theorem linearEquiv_baseChangeLinearEquiv (z : S ⊗[R] RobyAlgebra R A d) :
     linearEquiv S (S ⊗[R] A) d (baseChangeLinearEquiv R A S d z) =
       baseChangeHomogeneousEquiv R A S d ((linearEquiv R A d).toLinearMap.baseChange S z) := by
   rw [baseChangeLinearEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     LinearEquiv.apply_symm_apply]; rfl
+
 private theorem coe_homogeneousMul_prod_dp {T : Type*} [CommSemiring T] {B : Type*}
     [Semiring B] [Algebra T B] {p q : ℕ} (m : Fin p → B) (n : Fin q → B)
     (a : Fin p →₀ ℕ) (b : Fin q →₀ ℕ) (ha : ∑ i, a i = d) (hb : ∑ j, b j = d) :
@@ -857,6 +899,7 @@ private theorem coe_homogeneousMul_prod_dp {T : Type*} [CommSemiring T] {B : Typ
   exact Finset.sum_congr rfl fun l hl ↦ by
     rw [decompose_prod_dp (fun ij : Fin p × Fin q ↦ m ij.1 * n ij.2) l
       (Finset.mem_finsuppAntidiag.mp hl).1]
+
 private theorem baseChangeHomogeneousEquiv_one_tmul_homogeneousMul
     (u v : homogeneousSubmodule (R := R) (M := A) d) :
     baseChangeHomogeneousEquiv R A S d (1 ⊗ₜ[R] homogeneousMul R A d u v) =
@@ -950,6 +993,7 @@ variable {R A S d}
     linearEquiv S (S ⊗[R] A) d (baseChangeEquiv R A S d z) =
       baseChangeHomogeneousEquiv R A S d ((linearEquiv R A d).toLinearMap.baseChange S z) := by
   rw [baseChangeEquiv, AlgEquiv.ofLinearEquiv_apply, linearEquiv_baseChangeLinearEquiv]
+
 /-- Evaluation of `RobyAlgebra.baseChangeEquiv` on a pure tensor `s ⊗ₜ[R] x`. -/
 @[grind =] theorem baseChangeEquiv_tmul (s : S) (x : RobyAlgebra R A d) :
     baseChangeEquiv R A S d (s ⊗ₜ[R] x) =
@@ -958,11 +1002,13 @@ variable {R A S d}
   (linearEquiv S (S ⊗[R] A) d).injective <| by
     rw [linearEquiv_baseChangeEquiv, LinearMap.baseChange_tmul, LinearEquiv.coe_coe,
       LinearEquiv.apply_symm_apply]
+
 @[simp, grind =] theorem baseChangeEquiv_one_tmul_ground_gamma (a : A) :
     baseChangeEquiv R A S d (1 ⊗ₜ[R] (gamma R A d).ground a) =
       (gamma S (S ⊗[R] A) d).ground (1 ⊗ₜ[R] a) := by
   rw [baseChangeEquiv_tmul, ground_gamma_apply, LinearEquiv.apply_symm_apply,
     baseChangeHomogeneousEquiv_one_tmul_dp, ground_gamma_apply]
+
 @[simp, grind =] theorem baseChangeEquiv_symm_ground_gamma_tmul (s : S) (a : A) :
     (baseChangeEquiv R A S d).symm ((gamma S (S ⊗[R] A) d).ground (s ⊗ₜ[R] a)) =
       (s ^ d) ⊗ₜ[R] (gamma R A d).ground a :=

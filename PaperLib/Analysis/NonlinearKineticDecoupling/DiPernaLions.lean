@@ -62,9 +62,11 @@ variable {E : Type*} [TopologicalSpace E]
 /-- Open spacetime test-function domain $(-\infty, T) \times E$ for Cauchy transport problems. -/
 def transportTestDomain (T : ℝ) : Opens (ℝ × E) :=
   ⟨Set.Iio T ×ˢ Set.univ, isOpen_Iio.prod isOpen_univ⟩
+
 /-- Definitional equality for `transportTestDomain`. -/
 theorem transportTestDomain_def (T : ℝ) :
     transportTestDomain (E := E) T = ⟨Set.Iio T ×ˢ Set.univ, isOpen_Iio.prod isOpen_univ⟩ := rfl
+
 /-- Underlying carrier set of `transportTestDomain`. -/
 @[simp, grind =]
 theorem coe_transportTestDomain (T : ℝ) :

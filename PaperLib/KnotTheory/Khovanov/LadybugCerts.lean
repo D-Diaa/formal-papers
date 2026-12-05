@@ -932,27 +932,37 @@ private theorem planarFalse_eq :
 
 /-- Kernel verification of planar `t = true` lifts (chunk `0`). -/
 private theorem check_true_0 : planarCertsTrue0.all checkCert3 = true := by decide
+
 /-- Kernel verification of planar `t = true` lifts (chunk `1`). -/
 private theorem check_true_1 : planarCertsTrue1.all checkCert3 = true := by decide
+
 /-- Kernel verification of planar `t = true` lifts (chunk `2`). -/
 private theorem check_true_2 : planarCertsTrue2.all checkCert3 = true := by decide
+
 /-- Kernel verification of planar `t = true` lifts (chunk `3`). -/
 private theorem check_true_3 : planarCertsTrue3.all checkCert3 = true := by decide
+
 /-- Kernel verification of planar `t = true` lifts (chunk `4`). -/
 private theorem check_true_4 : planarCertsTrue4.all checkCert3 = true := by decide
+
 /-- Kernel verification of planar `t = true` lifts (chunk `5`). -/
 private theorem check_true_5 : planarCertsTrue5.all checkCert3 = true := by decide
 
 /-- Kernel verification of planar `t = false` lifts (chunk `0`). -/
 private theorem check_false_0 : planarCertsFalse0.all checkCert3 = true := by decide
+
 /-- Kernel verification of planar `t = false` lifts (chunk `1`). -/
 private theorem check_false_1 : planarCertsFalse1.all checkCert3 = true := by decide
+
 /-- Kernel verification of planar `t = false` lifts (chunk `2`). -/
 private theorem check_false_2 : planarCertsFalse2.all checkCert3 = true := by decide
+
 /-- Kernel verification of planar `t = false` lifts (chunk `3`). -/
 private theorem check_false_3 : planarCertsFalse3.all checkCert3 = true := by decide
+
 /-- Kernel verification of planar `t = false` lifts (chunk `4`). -/
 private theorem check_false_4 : planarCertsFalse4.all checkCert3 = true := by decide
+
 /-- Kernel verification of planar `t = false` lifts (chunk `5`). -/
 private theorem check_false_5 : planarCertsFalse5.all checkCert3 = true := by decide
 

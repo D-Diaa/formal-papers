@@ -43,10 +43,13 @@ open scoped RealInnerProductSpace
 \mathbb{R}^2$ via $\{1, i\}$. -/
 noncomputable def complexEuclideanEquiv : ℂ ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) :=
   Complex.orthonormalBasisOneI.repr
+
 lemma complexEuclideanEquiv_def : complexEuclideanEquiv = Complex.orthonormalBasisOneI.repr := rfl
+
 @[simp, grind =] theorem complexEuclideanEquiv_apply (z : ℂ) :
     complexEuclideanEquiv z = !₂[z.re, z.im] := by
   ext i; fin_cases i <;> simp [complexEuclideanEquiv_def]
+
 @[simp, grind =] theorem complexEuclideanEquiv_symm_apply (x : EuclideanSpace ℝ (Fin 2)) :
     complexEuclideanEquiv.symm x = (x 0 : ℂ) + (x 1 : ℂ) * Complex.I :=
   Complex.orthonormalBasisOneI_repr_symm_apply x
@@ -59,20 +62,25 @@ theorem measurePreserving_complexEuclideanEquiv :
 noncomputable def polarUnitVec (θ : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[Real.cos θ, Real.sin θ]
 
 lemma polarUnitVec_def (θ : ℝ) : polarUnitVec θ = !₂[Real.cos θ, Real.sin θ] := rfl
+
 @[simp, grind =] theorem polarUnitVec_apply_zero (θ : ℝ) : polarUnitVec θ 0 = Real.cos θ := rfl
+
 @[simp, grind =] theorem polarUnitVec_apply_one (θ : ℝ) : polarUnitVec θ 1 = Real.sin θ := rfl
 
 /-- `polarUnitVec` agrees with `TauCeti.circleSphereHomeomorph` on `AddCircle (2 * π)`. -/
 theorem polarUnitVec_eq_circleSphereHomeomorph (θ : ℝ) :
     polarUnitVec θ = (TauCeti.circleSphereHomeomorph θ : EuclideanSpace ℝ (Fin 2)) := by
   rw [TauCeti.circleSphereHomeomorph_coe, polarUnitVec_def]
+
 /-- Every `polarUnitVec` lies on `Metric.sphere 0 1` in `EuclideanSpace ℝ (Fin 2)`. -/
 theorem polarUnitVec_mem_sphere (θ : ℝ) :
     polarUnitVec θ ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 := by
   rw [polarUnitVec_eq_circleSphereHomeomorph]; exact (TauCeti.circleSphereHomeomorph θ).2
+
 /-- Every `polarUnitVec` has Euclidean $L^2$ norm $1$. -/
 @[simp, grind =] theorem norm_polarUnitVec (θ : ℝ) : ‖polarUnitVec θ‖ = 1 :=
   norm_eq_of_mem_sphere ⟨polarUnitVec θ, polarUnitVec_mem_sphere θ⟩
+
 /-- `polarUnitVec` is continuous on $\mathbb{R}$. -/
 @[continuity, fun_prop] theorem continuous_polarUnitVec : Continuous polarUnitVec := by
   rw [show polarUnitVec = fun θ : ℝ ↦
@@ -85,19 +93,24 @@ theorem polarUnitVec_mem_sphere (θ : ℝ) :
 noncomputable def polarOrthVec (θ : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[-Real.sin θ, Real.cos θ]
 
 lemma polarOrthVec_def (θ : ℝ) : polarOrthVec θ = !₂[-Real.sin θ, Real.cos θ] := rfl
+
 @[simp, grind =] theorem polarOrthVec_apply_zero (θ : ℝ) : polarOrthVec θ 0 = -Real.sin θ := rfl
+
 @[simp, grind =] theorem polarOrthVec_apply_one (θ : ℝ) : polarOrthVec θ 1 = Real.cos θ := rfl
 
 /-- `polarOrthVec` equals `polarUnitVec` shifted by $\pi / 2$. -/
 theorem polarOrthVec_eq_polarUnitVec (θ : ℝ) : polarOrthVec θ = polarUnitVec (θ + Real.pi / 2) := by
   ext i; fin_cases i <;> simp [Real.cos_add_pi_div_two, Real.sin_add_pi_div_two]
+
 /-- Every `polarOrthVec` lies on `Metric.sphere 0 1` in `EuclideanSpace ℝ (Fin 2)`. -/
 theorem polarOrthVec_mem_sphere (θ : ℝ) :
     polarOrthVec θ ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 := by
   rw [polarOrthVec_eq_polarUnitVec]; exact polarUnitVec_mem_sphere (θ + Real.pi / 2)
+
 /-- Every `polarOrthVec` has Euclidean $L^2$ norm $1$. -/
 @[simp, grind =] theorem norm_polarOrthVec (θ : ℝ) : ‖polarOrthVec θ‖ = 1 :=
   norm_eq_of_mem_sphere ⟨polarOrthVec θ, polarOrthVec_mem_sphere θ⟩
+
 /-- `polarOrthVec` is continuous on $\mathbb{R}$. -/
 @[continuity, fun_prop] theorem continuous_polarOrthVec : Continuous polarOrthVec := by
   rw [show polarOrthVec = fun θ : ℝ ↦ polarUnitVec (θ + Real.pi / 2) from
@@ -107,6 +120,7 @@ theorem polarOrthVec_mem_sphere (θ : ℝ) :
 /-- Scalar inner-product coordinate of $z \in \mathbb{R}^2$ along `polarUnitVec`. -/
 noncomputable def polarCoordProjUnit (θ : ℝ) (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ⟪polarUnitVec θ, z⟫
+
 lemma polarCoordProjUnit_def (θ : ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
     polarCoordProjUnit θ z = ⟪polarUnitVec θ, z⟫ := rfl
 
@@ -124,6 +138,7 @@ theorem inner_polarUnitVec_right (θ : ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
 /-- Scalar inner-product coordinate of $z \in \mathbb{R}^2$ along `polarOrthVec`. -/
 noncomputable def polarCoordProjOrth (θ : ℝ) (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ⟪polarOrthVec θ, z⟫
+
 lemma polarCoordProjOrth_def (θ : ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
     polarCoordProjOrth θ z = ⟪polarOrthVec θ, z⟫ := rfl
 
@@ -172,27 +187,34 @@ open scoped RealInnerProductSpace
 noncomputable def unitDir (θ : ℝ) : ℂ := Complex.exp (θ * Complex.I)
 
 lemma unitDir_def (θ : ℝ) : unitDir θ = Complex.exp (θ * Complex.I) := rfl
+
 @[simp, grind =] lemma re_unitDir (θ : ℝ) : (unitDir θ).re = Real.cos θ :=
   Complex.exp_ofReal_mul_I_re θ
+
 @[simp, grind =] lemma im_unitDir (θ : ℝ) : (unitDir θ).im = Real.sin θ :=
   Complex.exp_ofReal_mul_I_im θ
 
 /-- Every unit direction $e^{i\theta}$ has complex norm $1$. -/
 @[simp, grind =] theorem norm_unitDir (θ : ℝ) : ‖unitDir θ‖ = 1 := Complex.norm_exp_ofReal_mul_I θ
+
 /-- Under `complexEuclideanEquiv`, $e^{i\theta}$ maps to `polarUnitVec` at $\theta$. -/
 theorem complexEuclideanEquiv_unitDir (θ : ℝ) :
     complexEuclideanEquiv (unitDir θ) = polarUnitVec θ := by ext i; fin_cases i <;> simp
+
 /-- Under `complexEuclideanEquiv`, $i e^{i\theta}$ maps to `polarOrthVec` at $\theta$. -/
 theorem complexEuclideanEquiv_I_mul_unitDir (θ : ℝ) :
     complexEuclideanEquiv (Complex.I * unitDir θ) = polarOrthVec θ := by ext i; fin_cases i <;> simp
 
 /-- Real linear isometric equivalence of $\mathbb{C}$ given by multiplication by $e^{i\theta}$. -/
 noncomputable def unitDirLinearIsometryEquiv (θ : ℝ) : ℂ ≃ₗᵢ[ℝ] ℂ := rotation (Circle.exp θ)
+
 lemma unitDirLinearIsometryEquiv_def (θ : ℝ) :
     unitDirLinearIsometryEquiv θ = rotation (Circle.exp θ) := rfl
+
 @[simp, grind =] theorem unitDirLinearIsometryEquiv_apply (θ : ℝ) (z : ℂ) :
     unitDirLinearIsometryEquiv θ z = unitDir θ * z := by
   rw [unitDirLinearIsometryEquiv_def, rotation_apply, Circle.coe_exp, unitDir_def]
+
 @[simp, grind =] theorem unitDirLinearIsometryEquiv_symm_apply (θ : ℝ) (z : ℂ) :
     (unitDirLinearIsometryEquiv θ).symm z = unitDir (-θ) * z := by
   rw [unitDirLinearIsometryEquiv_def, rotation_symm, ← Circle.exp_neg, rotation_apply,
@@ -204,12 +226,16 @@ noncomputable def lineProjCoord (θ : ℝ) (z : ℂ) : ℝ := z.re * Real.cos θ
 
 lemma lineProjCoord_def (θ : ℝ) (z : ℂ) :
     lineProjCoord θ z = z.re * Real.cos θ + z.im * Real.sin θ := rfl
+
 @[simp, grind =] theorem lineProjCoord_zero_right (θ : ℝ) : lineProjCoord θ 0 = 0 := by
   simp [lineProjCoord_def]
+
 @[simp, grind =] theorem lineProjCoord_zero (z : ℂ) : lineProjCoord 0 z = z.re := by
   simp [lineProjCoord_def]
+
 @[simp, grind =] theorem lineProjCoord_pi_div_two (z : ℂ) :
     lineProjCoord (Real.pi / 2) z = z.im := by simp [lineProjCoord_def]
+
 lemma lineProjCoord_ofReal (θ x : ℝ) : lineProjCoord θ (x : ℂ) = x * Real.cos θ := by
   simp [lineProjCoord_def]
 
@@ -217,27 +243,33 @@ lemma lineProjCoord_ofReal (θ x : ℝ) : lineProjCoord θ (x : ℂ) = x * Real.
 theorem lineProjCoord_add (θ : ℝ) (z w : ℂ) :
     lineProjCoord θ (z + w) = lineProjCoord θ z + lineProjCoord θ w := by
   simp only [lineProjCoord_def, Complex.add_re, Complex.add_im]; ring
+
 /-- `lineProjCoord` preserves subtraction in $z \in \mathbb{C}$. -/
 theorem lineProjCoord_sub (θ : ℝ) (z w : ℂ) :
     lineProjCoord θ (z - w) = lineProjCoord θ z - lineProjCoord θ w := by
   simp only [lineProjCoord_def, Complex.sub_re, Complex.sub_im]; ring
+
 /-- `lineProjCoord` is $\mathbb{R}$-homogeneous. -/
 theorem lineProjCoord_smul (θ r : ℝ) (z : ℂ) :
     lineProjCoord θ (r • z) = r * lineProjCoord θ z := by
   simp only [lineProjCoord_def, Complex.real_smul, Complex.mul_re, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, add_zero]; ring
+
 /-- `lineProjCoord` commutes with real complex multiplication. -/
 theorem lineProjCoord_ofReal_mul (θ r : ℝ) (z : ℂ) :
     lineProjCoord θ ((r : ℂ) * z) = r * lineProjCoord θ z := by
   rw [← Complex.real_smul]; exact lineProjCoord_smul θ r z
+
 /-- Rotating $z$ by $e^{i\varphi}$ shifts the projection angle to $\theta - \varphi$. -/
 theorem lineProjCoord_exp_mul (θ φ : ℝ) (z : ℂ) :
     lineProjCoord θ (Complex.exp (φ * Complex.I) * z) = lineProjCoord (θ - φ) z := by
   simp only [lineProjCoord_def, Complex.mul_re, Complex.mul_im, Complex.exp_ofReal_mul_I_re,
     Complex.exp_ofReal_mul_I_im, Real.cos_sub, Real.sin_sub]; ring
+
 /-- Complex conjugation reflects the projection angle $\theta \mapsto -\theta$. -/
 theorem lineProjCoord_conj (θ : ℝ) (z : ℂ) :
     lineProjCoord θ (starRingEnd ℂ z) = lineProjCoord (-θ) z := by simp [lineProjCoord_def]
+
 /-- Shifting the projection angle by $\pi$ negates `lineProjCoord`. -/
 theorem lineProjCoord_add_pi (θ : ℝ) (z : ℂ) :
     lineProjCoord (θ + Real.pi) z = -lineProjCoord θ z := by
@@ -245,9 +277,11 @@ theorem lineProjCoord_add_pi (θ : ℝ) (z : ℂ) :
 
 @[simp, grind =] lemma lineProjCoord_unitDir_self (θ : ℝ) : lineProjCoord θ (unitDir θ) = 1 := by
   simp only [lineProjCoord_def, re_unitDir, im_unitDir]; linear_combination Real.cos_sq_add_sin_sq θ
+
 lemma lineProjCoord_ofReal_mul_exp (θ t : ℝ) :
     lineProjCoord θ ((t : ℂ) * Complex.exp (θ * Complex.I)) = t := by
   rw [lineProjCoord_ofReal_mul, ← unitDir_def, lineProjCoord_unitDir_self, mul_one]
+
 @[simp, grind =] lemma lineProjCoord_I_mul_unitDir (θ : ℝ) :
     lineProjCoord θ (Complex.I * unitDir θ) = 0 := by
   simp only [lineProjCoord_def, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
@@ -302,9 +336,11 @@ theorem lipschitzWith_lineProjCoord (θ : ℝ) : LipschitzWith 1 (lineProjCoord 
 @[continuity, fun_prop]
 theorem continuous_lineProjCoord_uncurry : Continuous (fun p : ℝ × ℂ ↦ lineProjCoord p.1 p.2) := by
   simp_rw [lineProjCoord_def]; fun_prop
+
 /-- `lineProjCoord` at $\theta$ is continuous. -/
 @[continuity, fun_prop] theorem continuous_lineProjCoord (θ : ℝ) : Continuous (lineProjCoord θ) :=
   (lipschitzWith_lineProjCoord θ).continuous
+
 /-- `lineProjCoord` at $\theta$ is Borel measurable. -/
 @[fun_prop] theorem measurable_lineProjCoord (θ : ℝ) : Measurable (lineProjCoord θ) :=
   (continuous_lineProjCoord θ).measurable
@@ -317,6 +353,7 @@ noncomputable def lineProjCoordCLM (θ : ℝ) : ℂ →L[ℝ] ℝ :=
     1 fun z ↦ by rw [one_mul, Real.norm_eq_abs]; exact abs_lineProjCoord_le_norm θ z
 
 lemma lineProjCoordCLM_def (θ : ℝ) : (lineProjCoordCLM θ : ℂ → ℝ) = lineProjCoord θ := rfl
+
 @[simp, grind =] theorem lineProjCoordCLM_apply (θ : ℝ) (z : ℂ) :
     lineProjCoordCLM θ z = lineProjCoord θ z := rfl
 
@@ -365,6 +402,7 @@ def planarDoubleCone (θ s : ℝ) (z : ℂ) : Set ℂ :=
 
 lemma planarDoubleCone_def (θ s : ℝ) (z : ℂ) :
     planarDoubleCone θ s z = {w : ℂ | |lineProjCoord θ (w - z)| < s * ‖w - z‖} := rfl
+
 @[simp, grind =] theorem mem_planarDoubleCone_iff {θ s : ℝ} {z w : ℂ} :
     w ∈ planarDoubleCone θ s z ↔ |lineProjCoord θ (w - z)| < s * ‖w - z‖ := Iff.rfl
 
@@ -377,10 +415,13 @@ theorem isOpen_planarDoubleCone (θ s : ℝ) (z : ℂ) : IsOpen (planarDoubleCon
 R\}$. -/
 def planarTruncatedCone (θ s R : ℝ) (z : ℂ) : Set ℂ :=
   {w : ℂ | w ∈ planarDoubleCone θ s z ∧ dist w z < R}
+
 lemma planarTruncatedCone_def (θ s R : ℝ) (z : ℂ) :
     planarTruncatedCone θ s R z = {w : ℂ | w ∈ planarDoubleCone θ s z ∧ dist w z < R} := rfl
+
 @[grind =] theorem mem_planarTruncatedCone_iff {θ s R : ℝ} {z w : ℂ} :
     w ∈ planarTruncatedCone θ s R z ↔ w ∈ planarDoubleCone θ s z ∧ dist w z < R := Iff.rfl
+
 /-- Every `planarTruncatedCone` is open in $\mathbb{C}$. -/
 theorem isOpen_planarTruncatedCone (θ s R : ℝ) (z : ℂ) : IsOpen (planarTruncatedCone θ s R z) :=
   (isOpen_planarDoubleCone θ s z).inter
@@ -390,12 +431,15 @@ theorem isOpen_planarTruncatedCone (θ s R : ℝ) (z : ℂ) : IsOpen (planarTrun
 \mathrm{lineProjCoord}_{\theta + \pi/2}(w - z) > 0\}$. -/
 def planarUpperSector (θ s R : ℝ) (z : ℂ) : Set ℂ :=
   {w : ℂ | w ∈ planarTruncatedCone θ s R z ∧ 0 < lineProjCoord (θ + Real.pi / 2) (w - z)}
+
 lemma planarUpperSector_def (θ s R : ℝ) (z : ℂ) :
     planarUpperSector θ s R z =
       {w : ℂ | w ∈ planarTruncatedCone θ s R z ∧ 0 < lineProjCoord (θ + Real.pi / 2) (w - z)} := rfl
+
 @[grind =] theorem mem_planarUpperSector_iff {θ s R : ℝ} {z w : ℂ} :
     w ∈ planarUpperSector θ s R z ↔
       w ∈ planarTruncatedCone θ s R z ∧ 0 < lineProjCoord (θ + Real.pi / 2) (w - z) := Iff.rfl
+
 /-- Every `planarUpperSector` is open in $\mathbb{C}$. -/
 theorem isOpen_planarUpperSector (θ s R : ℝ) (z : ℂ) : IsOpen (planarUpperSector θ s R z) :=
   (isOpen_planarTruncatedCone θ s R z).inter (isOpen_lt continuous_const
@@ -515,23 +559,28 @@ theorem volume_setOf_mem_planarDoubleCone_Icc_le (z w : ℂ) (s : ℝ) :
 theorem I_mem_planarDoubleCone_zero_half : Complex.I ∈ planarDoubleCone 0 (1 / 2) 0 := by
   simp only [mem_planarDoubleCone_iff, sub_zero, lineProjCoord_zero, Complex.I_re, abs_zero,
     Complex.norm_I]; norm_num
+
 /-- Negative witness for `planarDoubleCone`: $1 \notin C(0, 1/2, 0)$. -/
 theorem one_notMem_planarDoubleCone_zero_half : (1 : ℂ) ∉ planarDoubleCone 0 (1 / 2) 0 := by
   simp only [mem_planarDoubleCone_iff, sub_zero, lineProjCoord_zero, Complex.one_re, norm_one]
   norm_num
+
 /-- Nontrivial separation witness on $\mathbb{C}$ for `planarDoubleCone`. -/
 theorem exists_mem_and_notMem_planarDoubleCone :
     (∃ w : ℂ, w ∈ planarDoubleCone 0 (1 / 2) 0) ∧ (∃ w : ℂ, w ∉ planarDoubleCone 0 (1 / 2) 0) :=
   ⟨⟨Complex.I, I_mem_planarDoubleCone_zero_half⟩, ⟨1, one_notMem_planarDoubleCone_zero_half⟩⟩
+
 /-- Positive witness for `planarUpperSector`: $\frac{1}{2} i \in C^+(0, 1/2, 1, 0)$. -/
 theorem half_I_mem_planarUpperSector_zero_half_one :
     ((1 / 2 : ℂ) * Complex.I) ∈ planarUpperSector 0 (1 / 2) 1 0 := by
   simp only [mem_planarUpperSector_iff, mem_planarTruncatedCone_iff, mem_planarDoubleCone_iff,
     sub_zero, zero_add, lineProjCoord_zero, lineProjCoord_pi_div_two, dist_zero_right]; norm_num
+
 /-- Negative witness for `planarUpperSector`: $-\frac{1}{2} i \notin C^+(0, 1/2, 1, 0)$. -/
 theorem neg_half_I_notMem_planarUpperSector_zero_half_one :
     (-(1 / 2 : ℂ) * Complex.I) ∉ planarUpperSector 0 (1 / 2) 1 0 := by
   simp only [mem_planarUpperSector_iff, sub_zero, zero_add, lineProjCoord_pi_div_two]; norm_num
+
 /-- Nontrivial separation witness on $\mathbb{C}$ for `planarUpperSector`. -/
 theorem exists_mem_and_notMem_planarUpperSector :
     (∃ w : ℂ, w ∈ planarUpperSector 0 (1 / 2) 1 0) ∧
@@ -550,16 +599,19 @@ open scoped ENNReal
 def orthNeedleLine (θ t : ℝ) : Set ℂ := {z : ℂ | lineProjCoord θ z = t}
 
 lemma orthNeedleLine_def (θ t : ℝ) : orthNeedleLine θ t = {z : ℂ | lineProjCoord θ z = t} := rfl
+
 @[simp, grind =] theorem mem_orthNeedleLine_iff {θ t : ℝ} {z : ℂ} :
     z ∈ orthNeedleLine θ t ↔ lineProjCoord θ z = t := Iff.rfl
 
 /-- At angle $\theta = 0$, `orthNeedleLine` is $\{z \in \mathbb{C} \mid \mathrm{Re}\,z = t\}$. -/
 theorem orthNeedleLine_zero (t : ℝ) : orthNeedleLine 0 t = {z : ℂ | z.re = t} := by
   rw [orthNeedleLine_def]; ext z; simp
+
 /-- `orthNeedleLine (θ + π) t` coincides with `orthNeedleLine θ (-t)`. -/
 theorem orthNeedleLine_add_pi (θ t : ℝ) :
     orthNeedleLine (θ + Real.pi) t = orthNeedleLine θ (-t) := by
   ext z; simp only [mem_orthNeedleLine_iff, lineProjCoord_add_pi, neg_eq_iff_eq_neg]
+
 /-- Every `orthNeedleLine` is closed in $\mathbb{C}$. -/
 theorem isClosed_orthNeedleLine (θ t : ℝ) : IsClosed (orthNeedleLine θ t) :=
   isClosed_eq (continuous_lineProjCoord θ) continuous_const
@@ -578,8 +630,10 @@ theorem orthNeedleLine_eq_range (θ t : ℝ) :
 
 /-- Positive witness for `orthNeedleLine`: $0 \in L_0^\perp(0)$. -/
 theorem zero_mem_orthNeedleLine_zero_zero : (0 : ℂ) ∈ orthNeedleLine 0 0 := by simp
+
 /-- Negative witness for `orthNeedleLine`: $1 \notin L_0^\perp(0)$. -/
 theorem one_notMem_orthNeedleLine_zero_zero : (1 : ℂ) ∉ orthNeedleLine 0 0 := by simp
+
 /-- Nontrivial separation witness on $\mathbb{C}$ for `orthNeedleLine`. -/
 theorem exists_mem_and_notMem_orthNeedleLine :
     (∃ z : ℂ, z ∈ orthNeedleLine 0 0) ∧ (∃ z : ℂ, z ∉ orthNeedleLine 0 0) :=

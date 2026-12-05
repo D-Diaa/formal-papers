@@ -102,29 +102,37 @@ noncomputable def balayageHittingProb (ν : E → Measure E) (K : Set E) (x : E)
 @[simp, grind =]
 lemma transitionProb_apply (p : ℝ → E → E → ℝ) (t : ℝ) (x : E) (A : Set E) (μ : Measure E) :
     transitionProb p t x A μ = ∫ y in A, p t x y ∂μ := rfl
+
 /-- Transition probability into the empty set is $0$. -/
 lemma transitionProb_empty (p : ℝ → E → E → ℝ) (t : ℝ) (x : E) (μ : Measure E) :
     transitionProb p t x ∅ μ = 0 := by simp [transitionProb_apply]
+
 /-- Transition probability of the zero kernel vanishes identically. -/
 lemma transitionProb_zero_kernel (t : ℝ) (x : E) (A : Set E) (μ : Measure E) :
     transitionProb 0 t x A μ = 0 := by simp [transitionProb_apply]
+
 /-- Evaluation formula for `survivalProb`. -/
 @[simp, grind =]
 lemma survivalProb_apply (p : ℝ → E → E → ℝ) (D : Set E) (t : ℝ) (x : E) (μ : Measure E) :
     survivalProb p D t x μ = ∫ y in D, p t x y ∂μ := rfl
+
 /-- Survival probability on $D$ equals transition probability into $D$. -/
 lemma survivalProb_eq_transitionProb (p : ℝ → E → E → ℝ) (D : Set E) (t : ℝ) (x : E)
     (μ : Measure E) : survivalProb p D t x μ = transitionProb p t x D μ := rfl
+
 /-- Survival probability on the empty domain is $0$. -/
 lemma survivalProb_empty (p : ℝ → E → E → ℝ) (t : ℝ) (x : E) (μ : Measure E) :
     survivalProb p ∅ t x μ = 0 := by simp [survivalProb_apply]
+
 /-- Survival probability of the zero kernel vanishes identically. -/
 lemma survivalProb_zero_kernel (D : Set E) (t : ℝ) (x : E) (μ : Measure E) :
     survivalProb 0 D t x μ = 0 := by simp [survivalProb_apply]
+
 /-- Evaluation formula for `balayageHittingProb`. -/
 @[simp, grind =]
 lemma balayageHittingProb_apply (ν : E → Measure E) (K : Set E) (x : E) :
     balayageHittingProb ν K x = (ν x).real K := rfl
+
 /-- Balayage hitting probabilities are nonnegative. -/
 lemma balayageHittingProb_nonneg (ν : E → Measure E) (K : Set E) (x : E) :
     0 ≤ balayageHittingProb ν K x := measureReal_nonneg
@@ -175,29 +183,37 @@ variable {D : Set E} {p : ℝ → E → E → ℝ} {μ : Measure E}
 
 /-- Measurability of the domain $D$. -/
 lemma measurableSet (hp : IsSymmetricSubMarkovDensity D p μ) : MeasurableSet D := hp.1
+
 /-- Spatial symmetry $p(t, x, y) = p(t, y, x)$ for $t > 0$. -/
 lemma symm (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t) (x y : E) :
     p t x y = p t y x := hp.2.1 t ht x y
+
 /-- Nonnegativity $0 \le p(t, x, y)$ for $t > 0$. -/
 lemma nonneg (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t) (x y : E) :
     0 ≤ p t x y := hp.2.2.1 t ht x y
+
 /-- Joint measurability of $(t, x, y) \mapsto p(t, x, y)$. -/
 lemma measurable (hp : IsSymmetricSubMarkovDensity D p μ) :
     Measurable (fun q : ℝ × E × E ↦ p q.1 q.2.1 q.2.2) := hp.2.2.2.1
+
 /-- Integrability of $y \mapsto p(t, x, y)$ over $D$ for $t > 0$. -/
 lemma integrableOn (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t) (x : E) :
     IntegrableOn (fun y ↦ p t x y) D μ := hp.2.2.2.2.1 t ht x
+
 /-- Integrability of $z \mapsto p(s, x, z) p(t, z, y)$ over $D$ for $s, t > 0$. -/
 lemma integrableOn_mul (hp : IsSymmetricSubMarkovDensity D p μ) {s t : ℝ} (hs : 0 < s)
     (ht : 0 < t) (x y : E) :
     IntegrableOn (fun z ↦ p s x z * p t z y) D μ := hp.2.2.2.2.2.1 s hs t ht x y
+
 /-- Chapman–Kolmogorov semigroup identity on $D$ for $s, t > 0$. -/
 lemma chapmanKolmogorov (hp : IsSymmetricSubMarkovDensity D p μ) {s t : ℝ} (hs : 0 < s)
     (ht : 0 < t) (x y : E) :
     p (s + t) x y = ∫ z in D, p s x z * p t z y ∂μ := hp.2.2.2.2.2.2.1 s hs t ht x y
+
 /-- Sub-Markov survival probability bound $\int_D p(t, x, y)\,\mu(\mathrm{d}y) \le 1$. -/
 lemma survivalProb_le_one (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t) (x : E) :
     survivalProb p D t x μ ≤ 1 := hp.2.2.2.2.2.2.2.1 t ht x
+
 /-- Exterior vanishing $p(t, x, y) = 0$ whenever $x \notin D$ or $y \notin D$. -/
 lemma eq_zero_of_notMem (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t) {x y : E}
     (hxy : x ∉ D ∨ y ∉ D) : p t x y = 0 := hp.2.2.2.2.2.2.2.2 t ht x y hxy
@@ -217,18 +233,22 @@ theorem integrable (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 <
 /-- Integrability of $y \mapsto p(t, x, y)$ on any subset $A \subseteq E$. -/
 theorem integrableOn_set (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t) (x : E)
     (A : Set E) : IntegrableOn (fun y ↦ p t x y) A μ := (hp.integrable ht x).integrableOn
+
 /-- Nonnegativity of survival probabilities for a symmetric sub-Markov transition density. -/
 theorem survivalProb_nonneg (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t)
     (x : E) : 0 ≤ survivalProb p D t x μ := integral_nonneg fun y ↦ hp.nonneg ht x y
+
 /-- Nonnegativity of transition probabilities for a symmetric sub-Markov transition density. -/
 theorem transitionProb_nonneg (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t)
     (x : E) (A : Set E) : 0 ≤ transitionProb p t x A μ := integral_nonneg fun y ↦ hp.nonneg ht x y
+
 /-- Set monotonicity of transition probabilities for a symmetric sub-Markov transition density. -/
 theorem transitionProb_mono_set (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t)
     (x : E) {A B : Set E} (hAB : A ⊆ B) :
     transitionProb p t x A μ ≤ transitionProb p t x B μ :=
   setIntegral_mono_set (hp.integrableOn_set ht x B) (ae_of_all _ fun y ↦ hp.nonneg ht x y)
     hAB.eventuallySubset
+
 /-- Every transition probability is bounded above by the domain survival probability. -/
 theorem transitionProb_le_survivalProb (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ}
     (ht : 0 < t) (x : E) (A : Set E) :
@@ -242,6 +262,7 @@ theorem transitionProb_le_survivalProb (hp : IsSymmetricSubMarkovDensity D p μ)
     · simp [hy, hp.eq_zero_of_notMem ht (Or.inr hy)]
   rw [hsurv_univ]
   exact hp.transitionProb_mono_set ht x (subset_univ A)
+
 /-- Every transition probability of a symmetric sub-Markov transition density is at most $1$. -/
 theorem transitionProb_le_one (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t)
     (x : E) (A : Set E) : transitionProb p t x A μ ≤ 1 :=
@@ -308,6 +329,7 @@ private lemma memLp_two (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht 
   rw [memLp_two_iff_integrable_sq hmeas]
   refine (hp.integrableOn_mul ht ht x x).congr (ae_of_all _ fun z ↦ ?_)
   dsimp only; rw [hp.symm ht z x, sq]
+
 private lemma diag_eq_integral_sq (hp : IsSymmetricSubMarkovDensity D p μ) {t : ℝ} (ht : 0 < t)
     (x : E) : p (2 * t) x x = ∫ z in D, p t x z ^ 2 ∂μ := by
   rw [two_mul, hp.chapmanKolmogorov ht ht x x]
@@ -368,10 +390,12 @@ variable {𝒟 : Set (Set E)} {pD : Set E → ℝ → E → E → ℝ} {μ : Mea
 /-- Each domain $D \in \mathcal{D}$ carries a symmetric sub-Markov transition density $p_D$. -/
 lemma isSymmetricSubMarkovDensity (h : IsKilledSubMarkovFamily 𝒟 pD μ) {D : Set E} (hD : D ∈ 𝒟) :
     IsSymmetricSubMarkovDensity D (pD D) μ := h.1 D hD
+
 /-- Domain monotonicity $p_{D_1}(t, x, y) \le p_{D_2}(t, x, y)$ for $D_1 \subseteq D_2$. -/
 lemma le_of_subset (h : IsKilledSubMarkovFamily 𝒟 pD μ) {D₁ D₂ : Set E} (hD₁ : D₁ ∈ 𝒟)
     (hD₂ : D₂ ∈ 𝒟) (hsub : D₁ ⊆ D₂) {t : ℝ} (ht : 0 < t) (x y : E) :
     pD D₁ t x y ≤ pD D₂ t x y := h.2 D₁ hD₁ D₂ hD₂ hsub t ht x y
+
 /-- Domain monotonicity of transition probabilities for a killed sub-Markov family. -/
 theorem transitionProb_mono_domain (h : IsKilledSubMarkovFamily 𝒟 pD μ) {D₁ D₂ : Set E}
     (hD₁ : D₁ ∈ 𝒟) (hD₂ : D₂ ∈ 𝒟) (hsub : D₁ ⊆ D₂) {t : ℝ} (ht : 0 < t) (x : E) (A : Set E) :
@@ -379,6 +403,7 @@ theorem transitionProb_mono_domain (h : IsKilledSubMarkovFamily 𝒟 pD μ) {D�
   integral_mono ((h.isSymmetricSubMarkovDensity hD₁).integrableOn_set ht x A)
     ((h.isSymmetricSubMarkovDensity hD₂).integrableOn_set ht x A)
     (fun y ↦ h.le_of_subset hD₁ hD₂ hsub ht x y)
+
 /-- Domain monotonicity of survival probabilities for a killed sub-Markov family. -/
 theorem survivalProb_mono_domain (h : IsKilledSubMarkovFamily 𝒟 pD μ) {D₁ D₂ : Set E}
     (hD₁ : D₁ ∈ 𝒟) (hD₂ : D₂ ∈ 𝒟) (hsub : D₁ ⊆ D₂) {t : ℝ} (ht : 0 < t) (x : E) :
@@ -441,22 +466,28 @@ variable {pD : Set (EuclideanSpace ℝ (Fin d)) → ℝ →
 
 /-- Ambient Euclidean dimension satisfies $1 \le d$. -/
 lemma one_le_dim (h : IsConservativeKilledHeatKernelFamily p pD) : 1 ≤ d := h.1
+
 /-- The open-domain family $(p_D)$ is a killed sub-Markov family with respect to `volume`. -/
 lemma isKilledSubMarkovFamily (h : IsConservativeKilledHeatKernelFamily p pD) :
     IsKilledSubMarkovFamily {D : Set (EuclideanSpace ℝ (Fin d)) | IsOpen D} pD volume := h.2.1
+
 /-- On the whole space $\mathbb{R}^d$, $p_{\mathbb{R}^d}$ equals $p$. -/
 lemma pD_univ (h : IsConservativeKilledHeatKernelFamily p pD) : pD Set.univ = p := h.2.2.1
+
 /-- $p_D$ vanishes identically whenever $D$ is not open. -/
 lemma eq_zero_of_not_isOpen (h : IsConservativeKilledHeatKernelFamily p pD)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : ¬ IsOpen D) : pD D = 0 := h.2.2.2.1 D hD
+
 /-- $p_D(t, x, y) = 0$ whenever $t \le 0$. -/
 lemma eq_zero_of_nonpos (h : IsConservativeKilledHeatKernelFamily p pD)
     (D : Set (EuclideanSpace ℝ (Fin d))) {t : ℝ} (ht : t ≤ 0)
     (x y : EuclideanSpace ℝ (Fin d)) : pD D t x y = 0 := h.2.2.2.2.1 D t ht x y
+
 /-- Conservativeness: $\int_{\mathbb{R}^d} p(t, x, y)\,\mathrm{d}y = 1$ for $t > 0$. -/
 lemma conservative (h : IsConservativeKilledHeatKernelFamily p pD) {t : ℝ} (ht : 0 < t)
     (x : EuclideanSpace ℝ (Fin d)) : survivalProb p Set.univ t x volume = 1 :=
   h.2.2.2.2.2.1 t ht x
+
 /-- Joint continuity of $(t, x, y) \mapsto p_D(t, x, y)$ on $(0, \infty) \times D \times D$. -/
 lemma continuousOn (h : IsConservativeKilledHeatKernelFamily p pD)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) :
@@ -469,11 +500,13 @@ theorem isSymmetricSubMarkovDensity (h : IsConservativeKilledHeatKernelFamily p 
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) :
     IsSymmetricSubMarkovDensity D (pD D) volume :=
   h.isKilledSubMarkovFamily.isSymmetricSubMarkovDensity hD
+
 /-- The ambient transition density $p$ is a symmetric sub-Markov transition density on
 $\mathbb{R}^d$. -/
 theorem isSymmetricSubMarkovDensity_ambient (h : IsConservativeKilledHeatKernelFamily p pD) :
     IsSymmetricSubMarkovDensity Set.univ p volume := by
   rw [← h.pD_univ]; exact h.isSymmetricSubMarkovDensity isOpen_univ
+
 /-- Domain monotonicity $p_{D_1}(t, x, y) \le p_{D_2}(t, x, y)$ for open sets $D_1 \subseteq D_2$
 and $t > 0$. -/
 theorem le_of_subset (h : IsConservativeKilledHeatKernelFamily p pD)
@@ -481,12 +514,14 @@ theorem le_of_subset (h : IsConservativeKilledHeatKernelFamily p pD)
     (hsub : D₁ ⊆ D₂) {t : ℝ} (ht : 0 < t) (x y : EuclideanSpace ℝ (Fin d)) :
     pD D₁ t x y ≤ pD D₂ t x y :=
   h.isKilledSubMarkovFamily.le_of_subset hD₁ hD₂ hsub ht x y
+
 /-- Ambient domination $p_D(t, x, y) \le p(t, x, y)$ for every open $D \subseteq \mathbb{R}^d$ and
 $t > 0$. -/
 theorem le_ambient (h : IsConservativeKilledHeatKernelFamily p pD)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) {t : ℝ} (ht : 0 < t)
     (x y : EuclideanSpace ℝ (Fin d)) : pD D t x y ≤ p t x y := by
   rw [← h.pD_univ]; exact h.le_of_subset hD isOpen_univ (subset_univ D) ht x y
+
 /-- Joint spatial continuity of $(x, y) \mapsto p_D(t, x, y)$ on $D \times D$ for open $D$ and
 $t > 0$. -/
 theorem continuousOn_space (h : IsConservativeKilledHeatKernelFamily p pD)
@@ -495,6 +530,7 @@ theorem continuousOn_space (h : IsConservativeKilledHeatKernelFamily p pD)
       pD D t q.1 q.2) (D ×ˢ D) :=
   (h.continuousOn hD).comp (continuous_const.prodMk continuous_id).continuousOn
     (fun _ hq ↦ ⟨ht, hq⟩)
+
 /-- Time-slice continuity of $t \mapsto p_D(t, x, y)$ on $(0, \infty)$ for open $D$ and
 $x, y \in D$. -/
 theorem continuousOn_time (h : IsConservativeKilledHeatKernelFamily p pD)
@@ -503,6 +539,7 @@ theorem continuousOn_time (h : IsConservativeKilledHeatKernelFamily p pD)
     ContinuousOn (fun t : ℝ ↦ pD D t x y) (Ioi 0) :=
   (h.continuousOn hD).comp (continuous_id.prodMk (continuous_const (y := (x, y)))).continuousOn
     (fun _ ht ↦ ⟨ht, hx, hy⟩)
+
 /-- Time integrability of $t \mapsto p_D(t, x, y)$ on $(0, \infty)$ inherited from ambient time
 integrability of $t \mapsto p(t, x, y)$ on $(0, \infty)$. -/
 theorem integrableOn_Ioi_of_ambient (h : IsConservativeKilledHeatKernelFamily p pD)
@@ -516,6 +553,7 @@ theorem integrableOn_Ioi_of_ambient (h : IsConservativeKilledHeatKernelFamily p 
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   rw [Real.norm_of_nonneg (hpD.nonneg ht x y)]
   exact h.le_ambient hD ht x y
+
 /-- Domain monotonicity $G_{D_1}(x, y) \le G_{D_2}(x, y)$ of Green functions across open domains
 $D_1 \subseteq D_2$ whenever $t \mapsto p(t, x, y)$ is integrable on $(0, \infty)$. -/
 theorem greenFunction_mono_domain (h : IsConservativeKilledHeatKernelFamily p pD)
@@ -526,6 +564,7 @@ theorem greenFunction_mono_domain (h : IsConservativeKilledHeatKernelFamily p pD
   setIntegral_mono_on (h.integrableOn_Ioi_of_ambient hD₁ hint)
     (h.integrableOn_Ioi_of_ambient hD₂ hint) measurableSet_Ioi
     (fun _ ht ↦ h.le_of_subset hD₁ hD₂ hsub ht x y)
+
 /-- Ambient Green-function domination $G_D(x, y) \le G(x, y)$ for every open $D \subseteq
 \mathbb{R}^d$ whenever $t \mapsto p(t, x, y)$ is integrable on $(0, \infty)$. -/
 theorem greenFunction_le_ambient (h : IsConservativeKilledHeatKernelFamily p pD)
@@ -554,13 +593,16 @@ lemma gaussianWholeSpaceKernel_of_pos {d : ℕ} {t : ℝ} (ht : 0 < t)
     (x y : EuclideanSpace ℝ (Fin d)) :
     gaussianWholeSpaceKernel t x y = TauCeti.heatKernel (t / 2) (x - y) := by
   simp only [gaussianWholeSpaceKernel, ht, ↓reduceIte]
+
 /-- For $t \le 0$, `gaussianWholeSpaceKernel` vanishes identically. -/
 lemma gaussianWholeSpaceKernel_of_nonpos {d : ℕ} {t : ℝ} (ht : t ≤ 0)
     (x y : EuclideanSpace ℝ (Fin d)) : gaussianWholeSpaceKernel t x y = 0 := by
   simp only [gaussianWholeSpaceKernel, not_lt.mpr ht, ↓reduceIte]
+
 /-- At $t = 0$, `gaussianWholeSpaceKernel` vanishes identically. -/
 @[simp] lemma gaussianWholeSpaceKernel_zero {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) :
     gaussianWholeSpaceKernel 0 x y = 0 := gaussianWholeSpaceKernel_of_nonpos le_rfl x y
+
 /-- Spatial symmetry of `gaussianWholeSpaceKernel`. -/
 lemma gaussianWholeSpaceKernel_symm {d : ℕ} (t : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     gaussianWholeSpaceKernel t x y = gaussianWholeSpaceKernel t y x := by
@@ -569,16 +611,19 @@ lemma gaussianWholeSpaceKernel_symm {d : ℕ} (t : ℝ) (x y : EuclideanSpace �
       ← TauCeti.heatKernel_neg, neg_sub]
   · rw [gaussianWholeSpaceKernel_of_nonpos (not_lt.mp ht),
       gaussianWholeSpaceKernel_of_nonpos (not_lt.mp ht)]
+
 /-- Nonnegativity of `gaussianWholeSpaceKernel`. -/
 lemma gaussianWholeSpaceKernel_nonneg {d : ℕ} (t : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     0 ≤ gaussianWholeSpaceKernel t x y := by
   by_cases ht : 0 < t
   · rw [gaussianWholeSpaceKernel_of_pos ht]; exact (TauCeti.heatKernel_pos (half_pos ht) _).le
   · rw [gaussianWholeSpaceKernel_of_nonpos (not_lt.mp ht)]
+
 /-- Strict positivity of `gaussianWholeSpaceKernel` for $t > 0$. -/
 lemma gaussianWholeSpaceKernel_pos {d : ℕ} {t : ℝ} (ht : 0 < t)
     (x y : EuclideanSpace ℝ (Fin d)) : 0 < gaussianWholeSpaceKernel t x y := by
   rw [gaussianWholeSpaceKernel_of_pos ht]; exact TauCeti.heatKernel_pos (half_pos ht) (x - y)
+
 /-- Pointwise on-diagonal domination $p(t, x, y) \le p(t, x, x)$ for `gaussianWholeSpaceKernel`. -/
 theorem gaussianWholeSpaceKernel_le_onDiag {d : ℕ} (t : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     gaussianWholeSpaceKernel t x y ≤ gaussianWholeSpaceKernel t x x := by
@@ -590,10 +635,12 @@ theorem gaussianWholeSpaceKernel_le_onDiag {d : ℕ} (t : ℝ) (x y : EuclideanS
     rw [hdiag]; exact TauCeti.heatKernel_le (half_pos ht) (x - y)
   · rw [gaussianWholeSpaceKernel_of_nonpos (not_lt.mp ht),
       gaussianWholeSpaceKernel_of_nonpos (not_lt.mp ht)]
+
 /-- Translation invariance of `gaussianWholeSpaceKernel`. -/
 theorem gaussianWholeSpaceKernel_translate {d : ℕ} (t : ℝ) (x y z : EuclideanSpace ℝ (Fin d)) :
     gaussianWholeSpaceKernel t (x + z) (y + z) = gaussianWholeSpaceKernel t x y := by
   simp only [gaussianWholeSpaceKernel, add_sub_add_right_eq_sub]
+
 /-- Orthogonal invariance of `gaussianWholeSpaceKernel` under linear isometry equivalences. -/
 theorem gaussianWholeSpaceKernel_linearIsometryEquiv {d : ℕ}
     (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d)) (t : ℝ)
@@ -602,6 +649,7 @@ theorem gaussianWholeSpaceKernel_linearIsometryEquiv {d : ℕ}
   by_cases ht : 0 < t
   · simp only [gaussianWholeSpaceKernel_of_pos ht, TauCeti.heatKernel_apply, ← map_sub, U.norm_map]
   · simp only [gaussianWholeSpaceKernel_of_nonpos (not_lt.mp ht)]
+
 /-- Total mass one (conservativeness) of `gaussianWholeSpaceKernel` at every positive time $t > 0$
 and every dimension $d \in \mathbb{N}$. -/
 theorem integral_gaussianWholeSpaceKernel_eq_one {d : ℕ} {t : ℝ} (ht : 0 < t)
@@ -611,6 +659,7 @@ theorem integral_gaussianWholeSpaceKernel_eq_one {d : ℕ} {t : ℝ} (ht : 0 < t
     ext y; rw [gaussianWholeSpaceKernel_of_pos ht, ← TauCeti.heatKernel_neg, neg_sub]
   rw [hfn, integral_sub_right_eq_self (TauCeti.heatKernel (t / 2)) x]
   exact TauCeti.integral_heatKernel (half_pos ht)
+
 /-- Chapman–Kolmogorov semigroup identity for `gaussianWholeSpaceKernel` in every dimension
 $d \in \mathbb{N}$. -/
 theorem chapmanKolmogorov_gaussianWholeSpaceKernel {d : ℕ} {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
@@ -637,16 +686,19 @@ theorem chapmanKolmogorov_gaussianWholeSpaceKernel {d : ℕ} {s t : ℝ} (hs : 0
 @[simp] lemma gaussianKilledFamily_univ {d : ℕ} :
     gaussianKilledFamily (d := d) Set.univ = gaussianWholeSpaceKernel := by
   ext t x y; simp [gaussianKilledFamily]
+
 /-- On any proper subset of $\mathbb{R}^d$, `gaussianKilledFamily` vanishes identically. -/
 lemma gaussianKilledFamily_of_ne_univ {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))}
     (hD : D ≠ Set.univ) : gaussianKilledFamily D = 0 := by
   ext t x y; simp [gaussianKilledFamily, hD]
+
 /-- On the empty set, `gaussianKilledFamily` vanishes identically. -/
 @[simp] lemma gaussianKilledFamily_empty {d : ℕ} : gaussianKilledFamily (d := d) ∅ = 0 :=
   gaussianKilledFamily_of_ne_univ fun h ↦ by
     have h0 : (0 : EuclideanSpace ℝ (Fin d)) ∈ (∅ : Set (EuclideanSpace ℝ (Fin d))) :=
       h.symm ▸ mem_univ 0
     exact notMem_empty 0 h0
+
 /-- At $t = 0$, `gaussianKilledFamily` vanishes identically. -/
 @[simp] lemma gaussianKilledFamily_zero {d : ℕ} (D : Set (EuclideanSpace ℝ (Fin d)))
     (x y : EuclideanSpace ℝ (Fin d)) : gaussianKilledFamily D 0 x y = 0 := by
@@ -738,6 +790,7 @@ theorem exists_isConservativeKilledHeatKernelFamily {d : ℕ} (hd : 1 ≤ d) :
   ⟨nontrivial_euclideanSpace_of_one_le hd, gaussianWholeSpaceKernel, gaussianKilledFamily,
     fun _ ht x y ↦ gaussianWholeSpaceKernel_pos ht x y,
     isConservativeKilledHeatKernelFamily_gaussian hd⟩
+
 /-- Non-tautology witness: the identically zero family violates conservativeness in
 `IsConservativeKilledHeatKernelFamily`. -/
 theorem not_isConservativeKilledHeatKernelFamily_zero (d : ℕ) :
@@ -746,6 +799,7 @@ theorem not_isConservativeKilledHeatKernelFamily_zero (d : ℕ) :
       (0 : Set (EuclideanSpace ℝ (Fin d)) → ℝ →
         EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) := by
   intro h; have hcons := h.conservative one_pos 0; simp at hcons
+
 /-- Explicit `Nontrivial` negative witness for `IsConservativeKilledHeatKernelFamily`. -/
 theorem exists_not_isConservativeKilledHeatKernelFamily {d : ℕ} (hd : 1 ≤ d) :
     ∃ (_ : Nontrivial (EuclideanSpace ℝ (Fin d)))
@@ -925,12 +979,15 @@ variable {G : E → E → ℝ} {K : Set E} {ν : E → Measure E}
 
 /-- Sub-probability total mass bound $\nu(x)(E) \le 1$. -/
 lemma measure_univ_le_one (h : IsGreenBalayageKernel G K ν) (x : E) : (ν x) Set.univ ≤ 1 := h.1 x
+
 /-- Support condition $\nu(x)(K^c) = 0$. -/
 lemma measure_compl_eq_zero (h : IsGreenBalayageKernel G K ν) (x : E) : (ν x) Kᶜ = 0 := h.2.1 x
+
 /-- Off-diagonal Green-potential domination $\int_K G(x, z)\,\nu(y)(\mathrm{d}z) \le G(x, y)$ for
 $x \ne y$. -/
 lemma potential_le (h : IsGreenBalayageKernel G K ν) {x y : E} (hxy : x ≠ y) :
     ∫ z in K, G x z ∂(ν y) ≤ G x y := h.2.2.1 x y hxy
+
 /-- Off-diagonal Green-potential reproduction $\int_K G(x, z)\,\nu(y)(\mathrm{d}z) = G(x, y)$ for
 $x \in \mathrm{int} K$ and $x \ne y$. -/
 lemma potential_eq_of_mem (h : IsGreenBalayageKernel G K ν) {x : E} (hx : x ∈ interior K)

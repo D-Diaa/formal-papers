@@ -47,8 +47,10 @@ universe u v
 /-- A kernel $G : S \to S \to \mathbb{R}$ is positive semidefinite if it is a positive
 semidefinite matrix on $S$. -/
 def IsPosSemidefKernel {S : Type*} (G : S → S → ℝ) : Prop := Matrix.PosSemidef G
+
 theorem isPosSemidefKernel_def {S : Type*} (G : S → S → ℝ) :
     IsPosSemidefKernel G = Matrix.PosSemidef G := rfl
+
 @[simp, grind =] theorem isPosSemidefKernel_iff {S : Type*} (G : S → S → ℝ) :
     IsPosSemidefKernel G ↔ Matrix.PosSemidef G := Iff.rfl
 
@@ -98,6 +100,7 @@ that $G(x, y) = \langle \Phi(x), \Phi(y) \rangle_{\mathcal{H}}$ for all $x, y \i
 def IsMercerKernel {S : Type u} (G : S → S → ℝ) : Prop :=
   ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℝ H) (_ : CompleteSpace H)
     (Φ : S → H) (C : ℝ), (∀ x, ‖Φ x‖ ≤ C) ∧ ∀ x y, G x y = ⟪Φ x, Φ y⟫_ℝ
+
 theorem isMercerKernel_def {S : Type u} (G : S → S → ℝ) :
     IsMercerKernel G ↔ ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℝ H)
       (_ : CompleteSpace H) (Φ : S → H) (C : ℝ),
@@ -209,39 +212,53 @@ variable {S : Type*}
 
 /-- A probability profile $q \in \Delta(S)$ satisfies $q \ge 0$ and $\sum_{x \in S} q(x) = 1$. -/
 def IsProbProfile (q : S → ℝ) : Prop := (∀ x, 0 ≤ q x) ∧ HasSum q 1
+
 theorem isProbProfile_def (q : S → ℝ) :
     IsProbProfile q ↔ (∀ x, 0 ≤ q x) ∧ HasSum q 1 := Iff.rfl
+
 @[simp, grind =] theorem isProbProfile_iff (q : S → ℝ) :
     IsProbProfile q ↔ (∀ x, 0 ≤ q x) ∧ HasSum q 1 := Iff.rfl
+
 lemma IsProbProfile.nonneg {q : S → ℝ} (hq : IsProbProfile q) (x : S) : 0 ≤ q x := hq.1 x
+
 lemma IsProbProfile.hasSum {q : S → ℝ} (hq : IsProbProfile q) : HasSum q 1 := hq.2
+
 lemma IsProbProfile.summable {q : S → ℝ} (hq : IsProbProfile q) : Summable q := hq.2.summable
+
 lemma IsProbProfile.tsum_eq_one {q : S → ℝ} (hq : IsProbProfile q) : ∑' x : S, q x = 1 :=
   hq.2.tsum_eq
+
 lemma IsProbProfile.summable_abs {q : S → ℝ} (hq : IsProbProfile q) : Summable fun x ↦ |q x| :=
   hq.summable.congr fun x ↦ (abs_of_nonneg (hq.nonneg x)).symm
+
 lemma IsProbProfile.le_one {q : S → ℝ} (hq : IsProbProfile q) (x : S) : q x ≤ 1 := by
   have := hq.summable.le_tsum x fun y _ ↦ hq.nonneg y; rwa [hq.tsum_eq_one] at this
+
 lemma IsProbProfile.nonempty {q : S → ℝ} (hq : IsProbProfile q) : Nonempty S := by
   by_contra hemp; have : IsEmpty S := not_nonempty_iff.mp hemp
   have h10 : (1 : ℝ) = 0 := hq.hasSum.unique hasSum_empty; norm_num at h10
+
 lemma isProbProfile_single [DecidableEq S] (x₀ : S) : IsProbProfile (Pi.single x₀ (1 : ℝ)) :=
   ⟨fun x ↦ by by_cases hx : x = x₀ <;> simp [hx], by
     convert hasSum_ite_eq x₀ (1 : ℝ) using 1; ext x; simp [Pi.single_apply]⟩
+
 theorem isProbProfile_iff_isProbDist [Fintype S] (q : S → ℝ) :
     IsProbProfile q ↔ ProbabilityTheory.IsProbDist q :=
   ⟨fun h ↦ ⟨h.1, by simpa using h.tsum_eq_one⟩, fun h ↦ ⟨h.nonneg, h.sum_eq_one ▸ hasSum_fintype q⟩⟩
 
 /-- Matrix-vector action $(G q)(x) = \sum_{y \in S} G(x, y) q(y)$. -/
 noncomputable def kernelMulVec (G : S → S → ℝ) (q : S → ℝ) (x : S) : ℝ := ∑' y : S, G x y * q y
+
 theorem kernelMulVec_def (G : S → S → ℝ) (q : S → ℝ) :
     kernelMulVec G q = fun x ↦ ∑' y : S, G x y * q y := rfl
+
 @[simp, grind =] theorem kernelMulVec_apply (G : S → S → ℝ) (q : S → ℝ) (x : S) :
     kernelMulVec G q x = ∑' y : S, G x y * q y := rfl
 
 /-- Quadratic payoff $\langle q, G q \rangle = \sum_{x, y \in S} G(x, y) q(x) q(y)$. -/
 noncomputable def kernelQuadForm (G : S → S → ℝ) (q : S → ℝ) : ℝ :=
   ∑' x : S, ∑' y : S, G x y * q x * q y
+
 theorem kernelQuadForm_def (G : S → S → ℝ) (q : S → ℝ) :
     kernelQuadForm G q = ∑' x : S, ∑' y : S, G x y * q x * q y := rfl
 
@@ -249,6 +266,7 @@ theorem kernelQuadForm_def (G : S → S → ℝ) (q : S → ℝ) :
 $\alpha_{\max} = \sup_{q \in \Delta(S)} \langle q, G q \rangle$. -/
 noncomputable def mercerAlphaMax (G : S → S → ℝ) : ℝ :=
   sSup {r : ℝ | ∃ q : S → ℝ, IsProbProfile q ∧ r = kernelQuadForm G q}
+
 theorem mercerAlphaMax_def (G : S → S → ℝ) :
     mercerAlphaMax G = sSup {r : ℝ | ∃ q : S → ℝ, IsProbProfile q ∧ r = kernelQuadForm G q} := rfl
 

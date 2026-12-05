@@ -123,10 +123,13 @@ theorem ofRetract_def {T : Type*} (e : T) : ofRetract e = (toRetract e).symm := 
 
 @[simp, grind =] theorem toRetract_symm_eq {T : Type*} (e : T) :
     (toRetract e).symm = ofRetract e := rfl
+
 @[simp, grind =] theorem ofRetract_symm_eq {T : Type*} (e : T) :
     (ofRetract e).symm = toRetract e := rfl
+
 @[simp, grind =] theorem ofRetract_toRetract {T : Type*} (e x : T) :
     ofRetract e (toRetract e x) = x := rfl
+
 @[simp, grind =] theorem toRetract_ofRetract {T : Type*} (e : T) (x : Retract e) :
     toRetract e (ofRetract e x) = x := rfl
 
@@ -152,6 +155,7 @@ instance Retract.instFintype {T : Type*} [Fintype T] (e : T) : Fintype (Retract 
 instance Retract.instZero {T : Type*} (e : T) : Zero (Retract e) := ⟨toRetract e e⟩
 
 @[simp, grind =] theorem ofRetract_zero {T : Type*} (e : T) : ofRetract e 0 = e := rfl
+
 @[grind =] theorem toRetract_self {T : Type*} (e : T) : toRetract e e = 0 := rfl
 
 section HeapLaws
@@ -189,8 +193,10 @@ instance Retract.instAddCommGroup (e : T) : AddCommGroup (Retract e) where
 
 @[simp, grind =] theorem ofRetract_add (e : T) (x y : Retract e) :
     ofRetract e (x + y) = heapOp (ofRetract e x) e (ofRetract e y) := rfl
+
 @[simp, grind =] theorem ofRetract_neg (e : T) (x : Retract e) :
     ofRetract e (-x) = heapOp e (ofRetract e x) e := rfl
+
 @[simp, grind =] theorem ofRetract_sub (e : T) (x y : Retract e) :
     ofRetract e (x - y) = heapOp (ofRetract e x) (ofRetract e y) e := rfl
 
@@ -259,6 +265,7 @@ def translateEquiv (a b : T) : T ≃ T where
 
 @[simp, grind =] theorem translateEquiv_apply (a b z : T) :
     translateEquiv a b z = heapOp a b z := rfl
+
 @[simp, grind =] theorem translateEquiv_symm_apply (a b z : T) :
     (translateEquiv a b).symm z = heapOp b a z := rfl
 
@@ -271,6 +278,7 @@ def reflectEquiv (a b : T) : T ≃ T where
   right_inv y := heapOp_cancel_mid a y b
 
 @[simp, grind =] theorem reflectEquiv_apply (a b y : T) : reflectEquiv a b y = heapOp a y b := rfl
+
 @[simp, grind =] theorem reflectEquiv_symm_apply (a b y : T) :
     (reflectEquiv a b).symm y = heapOp a y b := rfl
 
@@ -294,6 +302,7 @@ def retractAddEquiv (e₁ e₂ : T) : Retract e₁ ≃+ Retract e₂ where
 
 @[simp, grind =] theorem ofRetract_retractAddEquiv_apply (e₁ e₂ : T) (x : Retract e₁) :
     ofRetract e₂ (retractAddEquiv e₁ e₂ x) = heapOp (ofRetract e₁ x) e₁ e₂ := rfl
+
 @[simp, grind =] theorem retractAddEquiv_symm (e₁ e₂ : T) :
     (retractAddEquiv e₁ e₂).symm = retractAddEquiv e₂ e₁ := rfl
 
@@ -440,6 +449,7 @@ instance instMulHomClass : MulHomClass (TrussHom T U) T U where
   map_mul f := f.map_mul'
 
 @[simp, grind =] theorem toFun_eq_coe (f : TrussHom T U) : f.toFun = f := rfl
+
 @[simp, grind =] theorem coe_mk (f : T → U) (h₁ h₂) :
     ((⟨f, h₁, h₂⟩ : TrussHom T U) : T → U) = f := rfl
 
@@ -468,8 +478,10 @@ def comp (g : TrussHom U V) (f : TrussHom T U) : TrussHom T V where
 
 @[simp, grind =] theorem comp_apply (g : TrussHom U V) (f : TrussHom T U) (x : T) :
     (g.comp f) x = g (f x) := rfl
+
 @[simp, grind =] theorem comp_id (f : TrussHom T U) : f.comp (TrussHom.id T) = f :=
   DFunLike.ext _ _ fun _ ↦ rfl
+
 @[simp, grind =] theorem id_comp (f : TrussHom T U) : (TrussHom.id U).comp f = f :=
   DFunLike.ext _ _ fun _ ↦ rfl
 
@@ -554,6 +566,7 @@ theorem toTrussHom_def (e : TrussEquiv T U) :
     e.toTrussHom = ⟨e, e.map_heapOp, map_mul e⟩ := rfl
 
 @[simp, grind =] theorem coe_toTrussHom (e : TrussEquiv T U) : (e.toTrussHom : T → U) = e := rfl
+
 @[simp, grind =] theorem toTrussHom_apply (e : TrussEquiv T U) (x : T) :
     e.toTrussHom x = e x := rfl
 
@@ -584,9 +597,12 @@ def symm (e : TrussEquiv T U) : TrussEquiv U T where
 
 @[simp, grind =] theorem symm_apply_apply (e : TrussEquiv T U) (x : T) : e.symm (e x) = x :=
   e.toEquiv.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply (e : TrussEquiv T U) (y : U) : e (e.symm y) = y :=
   e.toEquiv.apply_symm_apply y
+
 @[simp, grind =] theorem symm_symm (e : TrussEquiv T U) : e.symm.symm = e := rfl
+
 @[simp, grind =] theorem toEquiv_symm (e : TrussEquiv T U) : e.symm.toEquiv = e.toEquiv.symm := rfl
 
 /-- Composition of truss isomorphisms $e_1 : T \simeq U$ and $e_2 : U \simeq V$. -/
@@ -647,8 +663,11 @@ def toTrussHom (f : R →+* S) : TrussHom R S where
   map_mul' := map_mul f
 
 @[simp, grind =] theorem coe_toTrussHom (f : R →+* S) : (toTrussHom f : R → S) = f := rfl
+
 @[simp, grind =] theorem toTrussHom_apply (f : R →+* S) (x : R) : toTrussHom f x = f x := rfl
+
 @[simp, grind =] theorem toTrussHom_id : toTrussHom (_root_.RingHom.id R) = TrussHom.id R := rfl
+
 @[simp, grind =] theorem toTrussHom_comp (g : S →+* V) (f : R →+* S) :
     toTrussHom (g.comp f) = (toTrussHom g).comp (toTrussHom f) := rfl
 
@@ -669,13 +688,18 @@ def toTrussEquiv (e : R ≃+* S) : TrussEquiv R S where
   map_mul' := map_mul e
 
 @[simp, grind =] theorem coe_toTrussEquiv (e : R ≃+* S) : (toTrussEquiv e : R → S) = e := rfl
+
 @[simp, grind =] theorem toTrussEquiv_apply (e : R ≃+* S) (x : R) : toTrussEquiv e x = e x := rfl
+
 @[simp, grind =] theorem toTrussEquiv_symm (e : R ≃+* S) :
     toTrussEquiv e.symm = (toTrussEquiv e).symm := rfl
+
 @[simp, grind =] theorem toTrussEquiv_symm_apply (e : R ≃+* S) (y : S) :
     (toTrussEquiv e).symm y = e.symm y := rfl
+
 @[simp, grind =] theorem toTrussEquiv_refl :
     toTrussEquiv (_root_.RingEquiv.refl R) = TrussEquiv.refl R := rfl
+
 @[simp, grind =] theorem toTrussEquiv_trans (e₁ : R ≃+* S) (e₂ : S ≃+* V) :
     toTrussEquiv (e₁.trans e₂) = (toTrussEquiv e₁).trans (toTrussEquiv e₂) := rfl
 
@@ -713,6 +737,7 @@ instance instPartialOrder : PartialOrder (Subtruss T) := PartialOrder.ofSetLike 
   SetLike.ext h
 
 @[simp, grind =] theorem mem_carrier {S : Subtruss T} {x : T} : x ∈ S.carrier ↔ x ∈ S := Iff.rfl
+
 @[simp, grind =] theorem mem_mk {s : Set T} {h₁ h₂} {x : T} :
     x ∈ (⟨s, h₁, h₂⟩ : Subtruss T) ↔ x ∈ s := Iff.rfl
 
@@ -736,6 +761,7 @@ instance instInfSet : InfSet (Subtruss T) :=
 
 @[simp, grind =] theorem mem_sInf {s : Set (Subtruss T)} {x : T} :
     x ∈ sInf s ↔ ∀ S ∈ s, x ∈ S := Set.mem_iInter₂
+
 @[simp, norm_cast] theorem coe_sInf (s : Set (Subtruss T)) :
     ((sInf s : Subtruss T) : Set T) = ⋂ S ∈ s, (S : Set T) := rfl
 
@@ -772,11 +798,16 @@ instance instCompleteLattice : CompleteLattice (Subtruss T) where
 instance instInhabited : Inhabited (Subtruss T) := ⟨⊥⟩
 
 @[simp] theorem mem_top (x : T) : x ∈ (⊤ : Subtruss T) := trivial
+
 @[simp, norm_cast] theorem coe_top : ((⊤ : Subtruss T) : Set T) = Set.univ := rfl
+
 @[simp] theorem notMem_bot (x : T) : x ∉ (⊥ : Subtruss T) := id
+
 @[simp, norm_cast] theorem coe_bot : ((⊥ : Subtruss T) : Set T) = ∅ := rfl
+
 @[simp, grind =] theorem mem_inf {S₁ S₂ : Subtruss T} {x : T} :
     x ∈ S₁ ⊓ S₂ ↔ x ∈ S₁ ∧ x ∈ S₂ := Iff.rfl
+
 @[simp, norm_cast] theorem coe_inf (S₁ S₂ : Subtruss T) :
     ((S₁ ⊓ S₂ : Subtruss T) : Set T) = (S₁ : Set T) ∩ (S₂ : Set T) := rfl
 
@@ -826,6 +857,7 @@ instance instTruss (S : Subtruss T) : Truss S where
 
 @[simp, norm_cast, grind =] theorem coe_heapOp (S : Subtruss T) (x y z : S) :
     ((AbelianHeap.heapOp x y z : S) : T) = AbelianHeap.heapOp (x : T) (y : T) (z : T) := rfl
+
 @[simp, norm_cast, grind =] theorem coe_mul (S : Subtruss T) (x y : S) :
     ((x * y : S) : T) = (x : T) * (y : T) := rfl
 
@@ -849,8 +881,10 @@ def comap (f : TrussHom T U) (S : Subtruss U) : Subtruss T where
 
 @[simp, grind =] theorem mem_comap {f : TrussHom T U} {S : Subtruss U} {x : T} :
     x ∈ S.comap f ↔ f x ∈ S := Iff.rfl
+
 @[simp, norm_cast] theorem coe_comap (f : TrussHom T U) (S : Subtruss U) :
     ((S.comap f : Subtruss T) : Set T) = f ⁻¹' S := rfl
+
 @[simp, grind =] theorem comap_id (S : Subtruss T) : S.comap (TrussHom.id T) = S := rfl
 
 /-- Contravariant functoriality of `Subtruss.comap`. -/
@@ -870,8 +904,10 @@ def map (f : TrussHom T U) (S : Subtruss T) : Subtruss U where
 
 @[simp, grind =] theorem mem_map {f : TrussHom T U} {S : Subtruss T} {y : U} :
     y ∈ S.map f ↔ ∃ x ∈ S, f x = y := Iff.rfl
+
 @[simp, norm_cast] theorem coe_map (f : TrussHom T U) (S : Subtruss T) :
     ((S.map f : Subtruss U) : Set U) = f '' S := rfl
+
 @[simp, grind =] theorem map_id (S : Subtruss T) : S.map (TrussHom.id T) = S := by
   ext x; simp only [mem_map, TrussHom.id_apply, exists_eq_right]
 
@@ -901,6 +937,7 @@ def equivMap (e : TrussEquiv T U) (S : Subtruss T) : TrussEquiv S (S.map e.toTru
 
 @[simp, grind =] theorem coe_equivMap_apply (e : TrussEquiv T U) (S : Subtruss T) (x : S) :
     ((S.equivMap e x : S.map e.toTrussHom) : U) = e x := rfl
+
 @[simp, grind =] theorem coe_equivMap_symm_apply (e : TrussEquiv T U) (S : Subtruss T)
     (y : S.map e.toTrussHom) :
     (((S.equivMap e).symm y : S) : T) = e.symm y := rfl
@@ -1079,15 +1116,21 @@ instance instGroup {T : Type*} [Group T] (e : T) : Group (AbelianHeap.Retract e)
   div_eq_mul_inv x y := Retract.ext (div_eq_mul_inv (ofRetract e x) (ofRetract e y))
 
 @[grind =] theorem ofRetract_one {T : Type*} [Group T] (e : T) : ofRetract e 1 = 1 := rfl
+
 @[grind =] theorem toRetract_one {T : Type*} [Group T] (e : T) : toRetract e 1 = 1 := rfl
+
 @[simp, grind =] theorem ofRetract_mul {T : Type*} [Group T] (e : T)
     (x y : AbelianHeap.Retract e) : ofRetract e (x * y) = ofRetract e x * ofRetract e y := rfl
+
 @[simp, grind =] theorem toRetract_mul {T : Type*} [Group T] (e x y : T) :
     toRetract e (x * y) = toRetract e x * toRetract e y := rfl
+
 @[simp, grind =] theorem ofRetract_inv {T : Type*} [Group T] (e : T) (x : AbelianHeap.Retract e) :
     ofRetract e x⁻¹ = (ofRetract e x)⁻¹ := rfl
+
 @[simp, grind =] theorem toRetract_inv {T : Type*} [Group T] (e x : T) :
     toRetract e x⁻¹ = (toRetract e x)⁻¹ := rfl
+
 @[simp, grind =] theorem ofRetract_div {T : Type*} [Group T] (e : T)
     (x y : AbelianHeap.Retract e) : ofRetract e (x / y) = ofRetract e x / ofRetract e y := rfl
 

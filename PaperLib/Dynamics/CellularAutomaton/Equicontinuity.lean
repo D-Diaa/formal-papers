@@ -60,22 +60,28 @@ variable {X : Type*} [UniformSpace X]
 
 /-- Pointwise equicontinuity of the forward-iterate family `n ↦ F^[n]` of `F : X → X` at `x : X`. -/
 def IsEquicontinuousAt (F : X → X) (x : X) : Prop := EquicontinuousAt (fun n : ℕ ↦ F^[n]) x
+
 theorem isEquicontinuousAt_def (F : X → X) (x : X) :
     IsEquicontinuousAt F x = EquicontinuousAt (fun n : ℕ ↦ F^[n]) x := rfl
+
 @[simp, grind =] theorem isEquicontinuousAt_iff {F : X → X} {x : X} :
     IsEquicontinuousAt F x ↔ EquicontinuousAt (fun n : ℕ ↦ F^[n]) x := Iff.rfl
 
 /-- The set of equicontinuity points of `F : X → X`. -/
 def equicontinuityPoints (F : X → X) : Set X := {x : X | IsEquicontinuousAt F x}
+
 theorem equicontinuityPoints_def (F : X → X) :
     equicontinuityPoints F = {x : X | IsEquicontinuousAt F x} := rfl
+
 @[simp, grind =] theorem mem_equicontinuityPoints_iff {F : X → X} {x : X} :
     x ∈ equicontinuityPoints F ↔ IsEquicontinuousAt F x := Iff.rfl
 
 /-- Global discrete-time equicontinuity of `F : X → X` at every point of `X`. -/
 def IsEquicontinuousIter (F : X → X) : Prop := ∀ x : X, IsEquicontinuousAt F x
+
 theorem isEquicontinuousIter_def (F : X → X) :
     IsEquicontinuousIter F = ∀ x : X, IsEquicontinuousAt F x := rfl
+
 @[simp, grind =] theorem isEquicontinuousIter_iff {F : X → X} :
     IsEquicontinuousIter F ↔ ∀ x : X, IsEquicontinuousAt F x := Iff.rfl
 
@@ -90,8 +96,10 @@ theorem isEquicontinuousIter_iff_equicontinuityPoints_eq_univ {F : X → X} :
 
 /-- `F : X → X` is *almost equicontinuous* if `equicontinuityPoints F` is residual in `X`. -/
 def IsAlmostEquicontinuous (F : X → X) : Prop := equicontinuityPoints F ∈ residual X
+
 theorem isAlmostEquicontinuous_def (F : X → X) :
     IsAlmostEquicontinuous F = (equicontinuityPoints F ∈ residual X) := rfl
+
 @[simp, grind =] theorem isAlmostEquicontinuous_iff {F : X → X} :
     IsAlmostEquicontinuous F ↔ equicontinuityPoints F ∈ residual X := Iff.rfl
 
@@ -289,13 +297,16 @@ section ZdChebyshevMetric
 
 /-- The Chebyshev sup-norm `max_d |u d|` on `Fin D → ℤ` (equal to `0` when `D = 0`). -/
 def zdSupNorm {D : ℕ} (u : Fin D → ℤ) : ℕ := Finset.univ.sup fun d ↦ (u d).natAbs
+
 theorem zdSupNorm_def {D : ℕ} (u : Fin D → ℤ) :
     zdSupNorm u = Finset.univ.sup fun d ↦ (u d).natAbs := rfl
 
 /-- The centered `D`-dimensional Chebyshev cube `[-r, r]^D` in `Fin D → ℤ`. -/
 def zdBox (D r : ℕ) : Finset (Fin D → ℤ) := Fintype.piFinset fun _ ↦ Finset.Icc (-(r : ℤ)) r
+
 theorem zdBox_def (D r : ℕ) :
     zdBox D r = Fintype.piFinset fun _ ↦ Finset.Icc (-(r : ℤ)) r := rfl
+
 @[simp, grind =] theorem mem_zdBox_iff {D r : ℕ} {u : Fin D → ℤ} :
     u ∈ zdBox D r ↔ ∀ d, |u d| ≤ (r : ℤ) := by
   simp only [zdBox_def, Fintype.mem_piFinset, Finset.mem_Icc, abs_le]
@@ -335,26 +346,35 @@ noncomputable def zdFirstDiffRadius (x y : (Fin D → ℤ) → A) : ℕ :=
 /-- Chebyshev shift ultrametric distance on `(Fin D → ℤ) → A`. -/
 noncomputable def zdChebyshevDist (x y : (Fin D → ℤ) → A) : ℝ :=
   @ite _ (x ≠ y) (Classical.propDecidable _) ((2 : ℝ) ^ (-(zdFirstDiffRadius x y : ℤ))) 0
+
 theorem zdChebyshevDist_def (x y : (Fin D → ℤ) → A) :
     zdChebyshevDist x y =
       @ite _ (x ≠ y) (Classical.propDecidable _) ((2 : ℝ) ^ (-(zdFirstDiffRadius x y : ℤ))) 0 :=
   rfl
+
 @[simp, grind =] theorem zdChebyshevDist_self (x : (Fin D → ℤ) → A) : zdChebyshevDist x x = 0 :=
   boxDist_self (zdBox D) exists_mem_zdBox x
+
 theorem zdChebyshevDist_comm (x y : (Fin D → ℤ) → A) : zdChebyshevDist x y = zdChebyshevDist y x :=
   boxDist_comm (zdBox D) exists_mem_zdBox x y
+
 theorem zdChebyshevDist_nonneg (x y : (Fin D → ℤ) → A) : 0 ≤ zdChebyshevDist x y :=
   boxDist_nonneg (zdBox D) exists_mem_zdBox x y
+
 theorem zdChebyshevDist_le_one (x y : (Fin D → ℤ) → A) : zdChebyshevDist x y ≤ 1 :=
   boxDist_le_one (zdBox D) exists_mem_zdBox x y
+
 theorem zdChebyshevDist_eq_inv_two_pow_of_ne {x y : (Fin D → ℤ) → A} (h : x ≠ y) :
     zdChebyshevDist x y = (1 / 2 : ℝ) ^ zdFirstDiffRadius x y :=
   boxDist_eq_inv_two_pow_of_ne exists_mem_zdBox h
+
 theorem zdChebyshevDist_triangle_max (x y z : (Fin D → ℤ) → A) :
     zdChebyshevDist x z ≤ max (zdChebyshevDist x y) (zdChebyshevDist y z) :=
   boxDist_triangle_max exists_mem_zdBox x y z
+
 @[simp, grind =] theorem zdChebyshevDist_eq_zero_iff {x y : (Fin D → ℤ) → A} :
     zdChebyshevDist x y = 0 ↔ x = y := boxDist_eq_zero_iff exists_mem_zdBox
+
 theorem zdChebyshevDist_lt_inv_two_pow_iff {x y : (Fin D → ℤ) → A} {r : ℕ} :
     zdChebyshevDist x y < (1 / 2 : ℝ) ^ r ↔ ∀ u ∈ zdBox D r, x u = y u :=
   boxDist_lt_inv_two_pow_iff (fun _ _ h ↦ zdBox_mono h) exists_mem_zdBox
@@ -380,6 +400,7 @@ section ZdShiftMetricAPI
 variable [TopologicalSpace A] [DiscreteTopology A]
 attribute [local instance] zdShiftMetricSpace
 theorem zdShiftMetricSpace_dist_eq (x y : (Fin D → ℤ) → A) : dist x y = zdChebyshevDist x y := rfl
+
 theorem zdShiftMetricSpace_dist_lt_inv_two_pow_iff {x y : (Fin D → ℤ) → A} {r : ℕ} :
     dist x y < (1 / 2 : ℝ) ^ r ↔ ∀ u ∈ zdBox D r, x u = y u := zdChebyshevDist_lt_inv_two_pow_iff
 end ZdShiftMetricAPI
@@ -409,26 +430,35 @@ noncomputable def z1FirstDiffRadius (x y : ℤ → A) : ℕ :=
 /-- One-dimensional Chebyshev shift ultrametric distance on `ℤ → A`. -/
 noncomputable def z1ChebyshevDist (x y : ℤ → A) : ℝ :=
   @ite _ (x ≠ y) (Classical.propDecidable _) ((2 : ℝ) ^ (-(z1FirstDiffRadius x y : ℤ))) 0
+
 theorem z1ChebyshevDist_def (x y : ℤ → A) :
     z1ChebyshevDist x y =
       @ite _ (x ≠ y) (Classical.propDecidable _) ((2 : ℝ) ^ (-(z1FirstDiffRadius x y : ℤ))) 0 :=
   rfl
+
 @[simp, grind =] theorem z1ChebyshevDist_self (x : ℤ → A) : z1ChebyshevDist x x = 0 :=
   boxDist_self _ exists_mem_z1Box x
+
 theorem z1ChebyshevDist_comm (x y : ℤ → A) : z1ChebyshevDist x y = z1ChebyshevDist y x :=
   boxDist_comm _ exists_mem_z1Box x y
+
 theorem z1ChebyshevDist_nonneg (x y : ℤ → A) : 0 ≤ z1ChebyshevDist x y :=
   boxDist_nonneg _ exists_mem_z1Box x y
+
 theorem z1ChebyshevDist_le_one (x y : ℤ → A) : z1ChebyshevDist x y ≤ 1 :=
   boxDist_le_one _ exists_mem_z1Box x y
+
 theorem z1ChebyshevDist_eq_inv_two_pow_of_ne {x y : ℤ → A} (h : x ≠ y) :
     z1ChebyshevDist x y = (1 / 2 : ℝ) ^ z1FirstDiffRadius x y :=
   boxDist_eq_inv_two_pow_of_ne exists_mem_z1Box h
+
 theorem z1ChebyshevDist_triangle_max (x y z : ℤ → A) :
     z1ChebyshevDist x z ≤ max (z1ChebyshevDist x y) (z1ChebyshevDist y z) :=
   boxDist_triangle_max exists_mem_z1Box x y z
+
 @[simp, grind =] theorem z1ChebyshevDist_eq_zero_iff {x y : ℤ → A} :
     z1ChebyshevDist x y = 0 ↔ x = y := boxDist_eq_zero_iff exists_mem_z1Box
+
 theorem z1ChebyshevDist_lt_inv_two_pow_iff {x y : ℤ → A} {r : ℕ} :
     z1ChebyshevDist x y < (1 / 2 : ℝ) ^ r ↔ ∀ i ∈ Finset.Icc (-(r : ℤ)) r, x i = y i :=
   boxDist_lt_inv_two_pow_iff (fun _ _ h ↦ z1Box_mono h) exists_mem_z1Box
@@ -453,6 +483,7 @@ section Z1ShiftMetricAPI
 variable [TopologicalSpace A] [DiscreteTopology A]
 attribute [local instance] z1ShiftMetricSpace
 theorem z1ShiftMetricSpace_dist_eq (x y : ℤ → A) : dist x y = z1ChebyshevDist x y := rfl
+
 theorem z1ShiftMetricSpace_dist_lt_inv_two_pow_iff {x y : ℤ → A} {r : ℕ} :
     dist x y < (1 / 2 : ℝ) ^ r ↔ ∀ i ∈ Finset.Icc (-(r : ℤ)) r, x i = y i :=
   z1ChebyshevDist_lt_inv_two_pow_iff
@@ -480,29 +511,39 @@ noncomputable def z2FirstDiffRadius (x y : (ℤ × ℤ) → A) : ℕ :=
 /-- Two-dimensional Chebyshev shift ultrametric distance on `(ℤ × ℤ) → A`. -/
 noncomputable def z2ChebyshevDist (x y : (ℤ × ℤ) → A) : ℝ :=
   @ite _ (x ≠ y) (Classical.propDecidable _) ((2 : ℝ) ^ (-(z2FirstDiffRadius x y : ℤ))) 0
+
 theorem z2ChebyshevDist_def (x y : (ℤ × ℤ) → A) :
     z2ChebyshevDist x y =
       @ite _ (x ≠ y) (Classical.propDecidable _) ((2 : ℝ) ^ (-(z2FirstDiffRadius x y : ℤ))) 0 :=
   rfl
+
 @[simp, grind =] theorem z2ChebyshevDist_self (x : (ℤ × ℤ) → A) : z2ChebyshevDist x x = 0 :=
   boxDist_self _ exists_mem_z2Box x
+
 theorem z2ChebyshevDist_comm (x y : (ℤ × ℤ) → A) : z2ChebyshevDist x y = z2ChebyshevDist y x :=
   boxDist_comm _ exists_mem_z2Box x y
+
 theorem z2ChebyshevDist_nonneg (x y : (ℤ × ℤ) → A) : 0 ≤ z2ChebyshevDist x y :=
   boxDist_nonneg _ exists_mem_z2Box x y
+
 theorem z2ChebyshevDist_le_one (x y : (ℤ × ℤ) → A) : z2ChebyshevDist x y ≤ 1 :=
   boxDist_le_one _ exists_mem_z2Box x y
+
 theorem z2ChebyshevDist_eq_inv_two_pow_of_ne {x y : (ℤ × ℤ) → A} (h : x ≠ y) :
     z2ChebyshevDist x y = (1 / 2 : ℝ) ^ z2FirstDiffRadius x y :=
   boxDist_eq_inv_two_pow_of_ne exists_mem_z2Box h
+
 theorem z2ChebyshevDist_triangle_max (x y z : (ℤ × ℤ) → A) :
     z2ChebyshevDist x z ≤ max (z2ChebyshevDist x y) (z2ChebyshevDist y z) :=
   boxDist_triangle_max exists_mem_z2Box x y z
+
 @[simp, grind =] theorem z2ChebyshevDist_eq_zero_iff {x y : (ℤ × ℤ) → A} :
     z2ChebyshevDist x y = 0 ↔ x = y := boxDist_eq_zero_iff exists_mem_z2Box
+
 theorem z2ChebyshevDist_lt_inv_two_pow_iff {x y : (ℤ × ℤ) → A} {r : ℕ} :
     z2ChebyshevDist x y < (1 / 2 : ℝ) ^ r ↔ ∀ p ∈ z2Box r, x p = y p :=
   boxDist_lt_inv_two_pow_iff (fun _ _ h ↦ z2Box_mono h) exists_mem_z2Box
+
 theorem z2ChebyshevDist_lt_inv_two_pow_iff_max_natAbs {x y : (ℤ × ℤ) → A} {r : ℕ} :
     z2ChebyshevDist x y < (1 / 2 : ℝ) ^ r ↔
       ∀ p : ℤ × ℤ, max p.1.natAbs p.2.natAbs ≤ r → x p = y p := by
@@ -528,8 +569,10 @@ section Z2ShiftMetricAPI
 variable [TopologicalSpace A] [DiscreteTopology A]
 attribute [local instance] z2ShiftMetricSpace
 theorem z2ShiftMetricSpace_dist_eq (x y : (ℤ × ℤ) → A) : dist x y = z2ChebyshevDist x y := rfl
+
 theorem z2ShiftMetricSpace_dist_lt_inv_two_pow_iff {x y : (ℤ × ℤ) → A} {r : ℕ} :
     dist x y < (1 / 2 : ℝ) ^ r ↔ ∀ p ∈ z2Box r, x p = y p := z2ChebyshevDist_lt_inv_two_pow_iff
+
 theorem z2ShiftMetricSpace_dist_lt_inv_two_pow_iff_max_natAbs {x y : (ℤ × ℤ) → A} {r : ℕ} :
     dist x y < (1 / 2 : ℝ) ^ r ↔ ∀ p : ℤ × ℤ, max p.1.natAbs p.2.natAbs ≤ r → x p = y p :=
   z2ChebyshevDist_lt_inv_two_pow_iff_max_natAbs
@@ -591,8 +634,10 @@ variable {A : Type*}
 /-- Cylinder set in `ℤ → A` of configurations matching `w : Fin k → A` starting at `pos : ℤ`. -/
 def z1WordCylinder (pos : ℤ) {k : ℕ} (w : Fin k → A) : Set (ℤ → A) :=
   {x | ∀ j : Fin k, x (pos + j.1) = w j}
+
 theorem z1WordCylinder_def (pos : ℤ) {k : ℕ} (w : Fin k → A) :
     z1WordCylinder pos w = {x | ∀ j : Fin k, x (pos + j.1) = w j} := rfl
+
 @[simp, grind =] theorem mem_z1WordCylinder_iff {pos : ℤ} {k : ℕ} {w : Fin k → A} {x : ℤ → A} :
     x ∈ z1WordCylinder pos w ↔ ∀ j : Fin k, x (pos + j.1) = w j := Iff.rfl
 
@@ -613,9 +658,11 @@ two configurations placing `w` at `0` agree on `[p, p + r)` under all forward it
 def IsBlockingWord (F : (ℤ → A) → (ℤ → A)) (r p : ℕ) {k : ℕ} (w : Fin k → A) : Prop :=
   p + r ≤ k ∧ ∀ x ∈ z1WordCylinder 0 w, ∀ y ∈ z1WordCylinder 0 w,
     ∀ n : ℕ, ∀ i : ℕ, i < r → F^[n] x (p + i) = F^[n] y (p + i)
+
 theorem isBlockingWord_def (F : (ℤ → A) → (ℤ → A)) (r p : ℕ) {k : ℕ} (w : Fin k → A) :
     IsBlockingWord F r p w = (p + r ≤ k ∧ ∀ x ∈ z1WordCylinder 0 w, ∀ y ∈ z1WordCylinder 0 w,
       ∀ n : ℕ, ∀ i : ℕ, i < r → F^[n] x (p + i) = F^[n] y (p + i)) := rfl
+
 @[simp, grind =] theorem isBlockingWord_iff {F : (ℤ → A) → (ℤ → A)} {r p k : ℕ} {w : Fin k → A} :
     IsBlockingWord F r p w ↔ p + r ≤ k ∧ ∀ x ∈ z1WordCylinder 0 w, ∀ y ∈ z1WordCylinder 0 w,
       ∀ n : ℕ, ∀ i : ℕ, i < r → F^[n] x (p + i) = F^[n] y (p + i) := Iff.rfl
@@ -624,9 +671,11 @@ theorem isBlockingWord_def (F : (ℤ → A) → (ℤ → A)) (r p : ℕ) {k : �
 and `p : ℕ` such that `IsBlockingWord F r p w`. -/
 def AdmitsBlockingWord (r : ℕ) (F : (ℤ → A) → (ℤ → A)) : Prop :=
   ∃ (k : ℕ) (w : Fin k → A) (p : ℕ), 1 ≤ k ∧ IsBlockingWord F r p w
+
 theorem admitsBlockingWord_def (r : ℕ) (F : (ℤ → A) → (ℤ → A)) :
     AdmitsBlockingWord r F = ∃ (k : ℕ) (w : Fin k → A) (p : ℕ), 1 ≤ k ∧ IsBlockingWord F r p w :=
   rfl
+
 @[simp, grind =] theorem admitsBlockingWord_iff {r : ℕ} {F : (ℤ → A) → (ℤ → A)} :
     AdmitsBlockingWord r F ↔ ∃ (k : ℕ) (w : Fin k → A) (p : ℕ), 1 ≤ k ∧ IsBlockingWord F r p w :=
   Iff.rfl
@@ -809,9 +858,11 @@ variable {D : ℕ} {A : Type*}
 def zdRectCylinder (pos : Fin D → ℤ) {sz : Fin D → ℕ} (w : (∀ d, Fin (sz d)) → A) :
     Set ((Fin D → ℤ) → A) :=
   {x | ∀ idx : (∀ d, Fin (sz d)), x (fun d ↦ pos d + (idx d : ℤ)) = w idx}
+
 theorem zdRectCylinder_def (pos : Fin D → ℤ) {sz : Fin D → ℕ} (w : (∀ d, Fin (sz d)) → A) :
     zdRectCylinder pos w =
       {x | ∀ idx : (∀ d, Fin (sz d)), x (fun d ↦ pos d + (idx d : ℤ)) = w idx} := rfl
+
 @[simp, grind =] theorem mem_zdRectCylinder_iff {pos : Fin D → ℤ} {sz : Fin D → ℕ}
     {w : (∀ d, Fin (sz d)) → A} {x : (Fin D → ℤ) → A} :
     x ∈ zdRectCylinder pos w ↔
@@ -840,12 +891,14 @@ def IsBlockingZdPattern (F : ((Fin D → ℤ) → A) → ((Fin D → ℤ) → A)
   (∀ d, off d + blk d ≤ sz d) ∧ ∀ x ∈ zdRectCylinder 0 w, ∀ y ∈ zdRectCylinder 0 w,
     ∀ n : ℕ, ∀ u : Fin D → ℤ, (∀ d, (off d : ℤ) ≤ u d ∧ u d < (off d + blk d : ℤ)) →
       F^[n] x u = F^[n] y u
+
 theorem isBlockingZdPattern_def (F : ((Fin D → ℤ) → A) → ((Fin D → ℤ) → A)) (blk off : Fin D → ℕ)
     {sz : Fin D → ℕ} (w : (∀ d, Fin (sz d)) → A) :
     IsBlockingZdPattern F blk off w =
       ((∀ d, off d + blk d ≤ sz d) ∧ ∀ x ∈ zdRectCylinder 0 w, ∀ y ∈ zdRectCylinder 0 w,
         ∀ n : ℕ, ∀ u : Fin D → ℤ, (∀ d, (off d : ℤ) ≤ u d ∧ u d < (off d + blk d : ℤ)) →
           F^[n] x u = F^[n] y u) := rfl
+
 @[simp, grind =] theorem isBlockingZdPattern_iff {F : ((Fin D → ℤ) → A) → ((Fin D → ℤ) → A)}
     {blk off sz : Fin D → ℕ} {w : (∀ d, Fin (sz d)) → A} :
     IsBlockingZdPattern F blk off w ↔
@@ -858,11 +911,13 @@ theorem isBlockingZdPattern_def (F : ((Fin D → ℤ) → A) → ((Fin D → ℤ
 def AdmitsBlockingZdPattern (blk : Fin D → ℕ) (F : ((Fin D → ℤ) → A) → ((Fin D → ℤ) → A)) : Prop :=
   ∃ (sz : Fin D → ℕ) (w : (∀ d, Fin (sz d)) → A) (off : Fin D → ℕ),
     (∀ d, 1 ≤ sz d) ∧ IsBlockingZdPattern F blk off w
+
 theorem admitsBlockingZdPattern_def (blk : Fin D → ℕ)
     (F : ((Fin D → ℤ) → A) → ((Fin D → ℤ) → A)) :
     AdmitsBlockingZdPattern blk F =
       ∃ (sz : Fin D → ℕ) (w : (∀ d, Fin (sz d)) → A) (off : Fin D → ℕ),
         (∀ d, 1 ≤ sz d) ∧ IsBlockingZdPattern F blk off w := rfl
+
 @[simp, grind =] theorem admitsBlockingZdPattern_iff {blk : Fin D → ℕ}
     {F : ((Fin D → ℤ) → A) → ((Fin D → ℤ) → A)} :
     AdmitsBlockingZdPattern blk F ↔
@@ -873,6 +928,7 @@ theorem admitsBlockingZdPattern_def (blk : Fin D → ℕ)
 support (`blk = sz`, `off = 0`). -/
 def IsFullyBlockingZdPattern (F : ((Fin D → ℤ) → A) → ((Fin D → ℤ) → A)) {sz : Fin D → ℕ}
     (w : (∀ d, Fin (sz d)) → A) : Prop := IsBlockingZdPattern F sz 0 w
+
 theorem isFullyBlockingZdPattern_def (F : ((Fin D → ℤ) → A) → ((Fin D → ℤ) → A)) {sz : Fin D → ℕ}
     (w : (∀ d, Fin (sz d)) → A) : IsFullyBlockingZdPattern F w = IsBlockingZdPattern F sz 0 w := rfl
 
@@ -1165,6 +1221,7 @@ theorem not_admitsBlockingWord_one_twoSidedShift_bool :
 
 /-- Radius-`1` right-neighbor Boolean OR cellular automaton `x i || x (i + 1)` on `ℤ → Bool`. -/
 def orRightCA : (ℤ → Bool) → (ℤ → Bool) := twoSidedCA 1 (fun w ↦ w 1 || w 2)
+
 theorem orRightCA_def : orRightCA = twoSidedCA 1 (fun w ↦ w 1 || w 2) := rfl
 
 @[simp, grind =]
@@ -1248,6 +1305,7 @@ attribute [local instance] zdShiftMetricSpace
 def orDiagZdCA : ((Fin 2 → ℤ) → Bool) → ((Fin 2 → ℤ) → Bool) :=
   slidingBlockCode (zdBox 2 1) fun blk ↦
     blk ⟨0, zero_mem_zdBox 2 1⟩ || blk ⟨fun _ ↦ 1, mem_zdBox_iff.mpr fun _ ↦ by norm_num⟩
+
 theorem orDiagZdCA_def :
     orDiagZdCA = slidingBlockCode (zdBox 2 1) fun blk ↦
       blk ⟨0, zero_mem_zdBox 2 1⟩ || blk ⟨fun _ ↦ 1, mem_zdBox_iff.mpr fun _ ↦ by norm_num⟩ := rfl

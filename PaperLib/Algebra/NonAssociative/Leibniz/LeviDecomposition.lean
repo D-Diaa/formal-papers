@@ -104,24 +104,35 @@ variable (R : Type w) [AddCommGroup G] [AddCommGroup V]
 
 /-- Zero element of `SemiDirect R G V`. -/
 instance instZero : Zero (SemiDirect R G V) := ⟨⟨0, 0⟩⟩
+
 /-- Componentwise addition on `SemiDirect R G V`. -/
 instance instAdd : Add (SemiDirect R G V) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 /-- Componentwise negation on `SemiDirect R G V`. -/
 instance instNeg : Neg (SemiDirect R G V) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 /-- Componentwise subtraction on `SemiDirect R G V`. -/
 instance instSub : Sub (SemiDirect R G V) :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 /-- `SemiDirect R G V` is inhabited by `0`. -/
 instance instInhabited : Inhabited (SemiDirect R G V) := ⟨0⟩
 
 @[simp] theorem zero_fst : (0 : SemiDirect R G V).fst = 0 := rfl
+
 @[simp] theorem zero_snd : (0 : SemiDirect R G V).snd = 0 := rfl
+
 @[simp] theorem add_fst (x y : SemiDirect R G V) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] theorem add_snd (x y : SemiDirect R G V) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp] theorem neg_fst (x : SemiDirect R G V) : (-x).fst = -x.fst := rfl
+
 @[simp] theorem neg_snd (x : SemiDirect R G V) : (-x).snd = -x.snd := rfl
+
 @[simp] theorem sub_fst (x y : SemiDirect R G V) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp] theorem sub_snd (x y : SemiDirect R G V) : (x - y).snd = x.snd - y.snd := rfl
 
 /-- `AddCommGroup` instance on `SemiDirect R G V`. -/
@@ -141,6 +152,7 @@ variable [CommRing R] [Module R G] [Module R V]
 instance instSMul : SMul R (SemiDirect R G V) := ⟨fun r x ↦ ⟨r • x.fst, r • x.snd⟩⟩
 
 @[simp] theorem smul_fst (r : R) (x : SemiDirect R G V) : (r • x).fst = r • x.fst := rfl
+
 @[simp] theorem smul_snd (r : R) (x : SemiDirect R G V) : (r • x).snd = r • x.snd := rfl
 
 /-- `Module R` instance on `SemiDirect R G V`. -/
@@ -187,6 +199,7 @@ variable {R G V}
 
 @[simp] theorem linearEquiv_apply (x : SemiDirect R G V) :
     linearEquiv R G V x = (x.fst, x.snd) := rfl
+
 @[simp] theorem linearEquiv_symm_apply (p : G × V) :
     (linearEquiv R G V).symm p = ⟨p.1, p.2⟩ := rfl
 
@@ -196,6 +209,7 @@ instance instModuleFinite [Module.Finite R G] [Module.Finite R V] :
   Module.Finite.equiv (linearEquiv R G V).symm
 
 @[simp] theorem inr_apply (v : V) : inr R G V v = ⟨0, v⟩ := rfl
+
 @[simp] theorem sndLinear_apply (x : SemiDirect R G V) : sndLinear R G V x = x.snd := rfl
 
 /-- The linear map `SemiDirect.inr R G V` is injective. -/
@@ -220,6 +234,7 @@ theorem bracket_def (x y : SemiDirect R G V) :
 
 @[simp] theorem bracket_fst (x y : SemiDirect R G V) :
     (⁅x, y⁆ : SemiDirect R G V).fst = ⁅x.fst, y.fst⁆ := rfl
+
 @[simp] theorem bracket_snd (x y : SemiDirect R G V) :
     (⁅x, y⁆ : SemiDirect R G V).snd = rightAct x.snd y.fst := rfl
 
@@ -266,6 +281,7 @@ def fstHom : RightLeibnizHom R (SemiDirect R G V) G where
 variable {R G V}
 
 @[simp] theorem inl_apply (g : G) : inl R G V g = ⟨g, 0⟩ := rfl
+
 @[simp] theorem fstHom_apply (x : SemiDirect R G V) : fstHom R G V x = x.fst := rfl
 
 /-- The projection `SemiDirect.fstHom R G V` is surjective. -/
@@ -331,32 +347,41 @@ variable {R A}
 
 /-- Definitional characterization of `RightLeibnizAlgebra.IsSemisimple`. -/
 theorem isSemisimple_def : IsSemisimple R A = LieAlgebra.IsSemisimple R (Liezation R A) := rfl
+
 @[simp] theorem isSemisimple_iff :
     IsSemisimple R A ↔ LieAlgebra.IsSemisimple R (Liezation R A) := Iff.rfl
+
 /-- Definitional characterization of `RightLeibnizAlgebra.IsSimple`. -/
 theorem isSimple_def :
     IsSimple R A = (LieAlgebra.IsSimple R (Liezation R A) ∧
       ∀ I : RightLeibnizIdeal R A, I = ⊥ ∨ I = leibnizKernelIdeal R A ∨ I = ⊤) := rfl
+
 @[simp] theorem isSimple_iff :
     IsSimple R A ↔ LieAlgebra.IsSimple R (Liezation R A) ∧
       ∀ I : RightLeibnizIdeal R A, I = ⊥ ∨ I = leibnizKernelIdeal R A ∨ I = ⊤ := Iff.rfl
+
 /-- Definitional characterization of `RightLeibnizAlgebra.IsDecomposable`. -/
 theorem isDecomposable_def :
     IsDecomposable R A = (∃ I₁ I₂ : RightLeibnizIdeal R A,
       I₁ ≠ ⊥ ∧ I₂ ≠ ⊥ ∧ IsCompl I₁.toSubmodule I₂.toSubmodule) := rfl
+
 @[simp] theorem isDecomposable_iff :
     IsDecomposable R A ↔ ∃ I₁ I₂ : RightLeibnizIdeal R A,
       I₁ ≠ ⊥ ∧ I₂ ≠ ⊥ ∧ IsCompl I₁.toSubmodule I₂.toSubmodule := Iff.rfl
+
 /-- Definitional characterization of `RightLeibnizAlgebra.IsIndecomposable`. -/
 theorem isIndecomposable_def : IsIndecomposable R A = (Nontrivial A ∧ ¬ IsDecomposable R A) := rfl
+
 @[simp] theorem isIndecomposable_iff :
     IsIndecomposable R A ↔ Nontrivial A ∧ ¬ IsDecomposable R A := Iff.rfl
+
 @[simp] theorem mem_radical_iff {x : A} :
     x ∈ radical R A ↔ mkLiezation R A x ∈ LieAlgebra.radical R (Liezation R A) := Iff.rfl
 
 /-- The Leibniz kernel ideal is always contained in the radical. -/
 theorem leibnizKernelIdeal_le_radical : leibnizKernelIdeal R A ≤ radical R A := fun u hu ↦ by
   rw [mem_radical_iff, mkLiezation_eq_zero_iff.mpr hu]; exact zero_mem _
+
 /-- The underlying submodule of `leibnizKernel R A` is contained in `radical R A`. -/
 theorem leibnizKernel_le_radical : leibnizKernel R A ≤ (radical R A).toSubmodule :=
   leibnizKernelIdeal_le_radical

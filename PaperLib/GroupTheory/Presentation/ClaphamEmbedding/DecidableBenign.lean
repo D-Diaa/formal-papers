@@ -40,30 +40,38 @@ namespace PaperLib.ClaphamEmbedding
 section Helpers
 private lemma primrec_intEquiv : Primrec Equiv.intEquivNatSumNat :=
   Primrec.encode_iff.1 <| Primrec.encode.of_eq fun z ↦ by cases z <;> rfl
+
 private lemma primrec_int_toNat : Primrec Int.toNat :=
   (Primrec.sumCasesOn primrec_intEquiv Primrec.snd.to₂ (Primrec.const 0).to₂).of_eq fun z ↦ by
     cases z <;> rfl
+
 private lemma primrec_int_natAbs : Primrec Int.natAbs :=
   (Primrec.sumCasesOn primrec_intEquiv Primrec.snd.to₂ (Primrec.succ.comp Primrec.snd).to₂).of_eq
     fun z ↦ by cases z <;> rfl
+
 private lemma primrecPred_int_nonneg : PrimrecPred fun z : ℤ ↦ 0 ≤ z :=
   (Primrec.eq.comp (Primrec.sumCasesOn primrec_intEquiv (Primrec.const true).to₂
     (Primrec.const false).to₂) (Primrec.const true)).of_eq fun
       | .ofNat n => iff_of_true rfl (Int.natCast_nonneg n)
       | .negSucc _ => iff_of_false Bool.false_ne_true (by omega)
+
 private lemma primrec_fin_eval {m : ℕ} {σ : Type*} [Primcodable σ] (i : Fin m) :
     Primrec fun v : Fin m → σ ↦ v i := Primrec.fin_app.comp Primrec.id (Primrec.const i)
+
 private lemma computablePred_comap {α β : Type*} [Primcodable α] [Primcodable β]
     {f : α → β} {P : β → Prop} {Q : α → Prop} (hf : Computable f) (hP : ComputablePred P)
     (h : ∀ a, P (f a) ↔ Q a) : ComputablePred Q :=
   (ComputablePred.computable_of_manyOneReducible ⟨f, hf, fun _ ↦ Iff.rfl⟩ hP).of_eq h
+
 private lemma computable_bool_and {α : Type*} [Primcodable α] {f g : α → Bool}
     (hf : Computable f) (hg : Computable g) : Computable fun a ↦ f a && g a :=
   (Computable.cond hf hg (Computable.const false)).of_eq fun a ↦ by cases f a <;> rfl
+
 private lemma computable_list_foldl_simple {α β : Type*} [Primcodable α] [Primcodable β]
     {f : α → β → α} (hf : Computable fun p : α × β ↦ f p.1 p.2) :
     Computable fun p : α × List β ↦ p.2.foldl f p.1 :=
   Computable.list_foldl Computable.snd Computable.fst (hf.comp Computable.snd).to₂
+
 private lemma hasSolvableWordProblem_prod {A B : Type*} [Group A] [Group B]
     (hA : Group.HasSolvableWordProblem A) (hB : Group.HasSolvableWordProblem B) :
     Group.HasSolvableWordProblem (A × B) :=
@@ -71,6 +79,7 @@ private lemma hasSolvableWordProblem_prod {A B : Type*} [Group A] [Group B]
       ({1} : Set A) ×ˢ ({1} : Set B) by ext ⟨a, b⟩; exact Prod.mk_eq_one) ▸
     (Group.hasDecidableMem_singleton_one_iff.mpr hA).prod_set
       (Group.hasDecidableMem_singleton_one_iff.mpr hB)
+
 private lemma hasDecidableMem_map_of_injective {A B : Type*} [Group A] [Group B] [Group.FG A]
     {j : A →* B} (hj : Function.Injective j) (hWPB : Group.HasSolvableWordProblem B)
     (hj_range : Group.HasDecidableMem (j.range : Set B)) {S : Set A}
@@ -88,6 +97,7 @@ private lemma hasDecidableMem_map_of_injective {A B : Type*} [Group A] [Group B]
       (computablePred_comap hlift_comp hS_comp fun _ ↦ Iff.rfl)).of_eq fun w ↦
       ⟨fun ⟨hr, hs⟩ ↦ ⟨φA (lift w), hs, hlift_j w hr⟩,
         fun ⟨a, ha, hja⟩ ↦ ⟨⟨a, hja⟩, hj ((hlift_j w ⟨a, hja⟩).trans hja.symm) ▸ ha⟩⟩)
+
 private lemma subgroup_map_mul_image {A B : Type*} [Group A] [Group B]
     (j : A →* B) (S T : Subgroup A) :
     ((S.map j : Subgroup B) : Set B) * ((T.map j : Subgroup B) : Set B) =
@@ -97,9 +107,11 @@ private lemma subgroup_map_mul_image {A B : Type*} [Group A] [Group B]
       rw [map_mul, h1, h2]; exact h3⟩,
     fun ⟨_, ⟨a, ha, b, hb, h1⟩, h2⟩ ↦ ⟨j a, ⟨a, ha, rfl⟩, j b, ⟨b, hb, rfl⟩, by
       rw [← map_mul, h1]; exact h2⟩⟩
+
 private lemma fg_zpowers {G : Type*} [Group G] (g : G) : Group.FG (Subgroup.zpowers g) :=
   Group.fg_of_surjective (f := (zpowersHom G g).rangeRestrict)
     (zpowersHom G g).rangeRestrict_surjective
+
 private lemma fg_sup {G : Type*} [Group G] {H₁ H₂ : Subgroup G}
     (h₁ : Group.FG H₁) (h₂ : Group.FG H₂) : Group.FG (H₁ ⊔ H₂ : Subgroup G) := by
   obtain ⟨T₁, hT₁, hF₁⟩ := Group.fg_iff.mp h₁; obtain ⟨T₂, hT₂, hF₂⟩ := Group.fg_iff.mp h₂
@@ -112,6 +124,7 @@ private lemma fg_sup {G : Type*} [Group G] {H₁ H₂ : Subgroup G}
       (fun x hx ↦ ⟨i₂ ⟨x, hx⟩, Subgroup.closure_mono Set.subset_union_right
         (by rw [← MonoidHom.map_closure, hT₂]; exact ⟨⟨x, hx⟩, trivial, rfl⟩), rfl⟩)
   ext x; exact ⟨fun _ ↦ trivial, fun _ ↦ (hle x.2).elim fun _ ⟨hy, h⟩ ↦ Subtype.ext h ▸ hy⟩
+
 private lemma freeGroup_mk_cons {α : Type*} (a : α) (b : Bool) (l : List (α × Bool)) :
     FreeGroup.mk ((a, b) :: l) =
       (if b then FreeGroup.of a else (FreeGroup.of a)⁻¹) * FreeGroup.mk l := by
@@ -120,8 +133,10 @@ private lemma freeGroup_mk_cons {α : Type*} (a : α) (b : Bool) (l : List (α �
     rw [← FreeGroup.mul_mk, FreeGroup.inv_mk]; rfl
   · change FreeGroup.mk ([(a, true)] ++ l) = FreeGroup.mk [(a, true)] * FreeGroup.mk l
     exact FreeGroup.mul_mk.symm
+
 private lemma fin1Vec_injective : Function.Injective (fun z : ℤ ↦ (![z] : Fin 1 → ℤ)) :=
   fun _ _ h ↦ by simpa using congrFun h 0
+
 private lemma freeGroup_map_fin1Vec_injective :
     Function.Injective (FreeGroup.map (fun z : ℤ ↦ (![z] : Fin 1 → ℤ))) := fun a b hab ↦ by
   classical
@@ -131,6 +146,7 @@ private lemma freeGroup_map_fin1Vec_injective :
   rw [← FreeGroup.mk_toWord (x := a), ← FreeGroup.mk_toWord (x := b),
     List.map_injective_iff.mpr (fun ⟨_, _⟩ ⟨_, _⟩ h ↦
       Prod.ext (fin1Vec_injective (Prod.mk.inj h).1) (Prod.mk.inj h).2) h1]
+
 private lemma freeGroup_map_congr_toWord {α β : Type*} [DecidableEq α] {f g : α → β}
     {w : FreeGroup α} (h : ∀ p ∈ w.toWord, f p.1 = g p.1) :
     FreeGroup.map f w = FreeGroup.map g w := by
@@ -145,30 +161,40 @@ end Helpers
 section WordCoding
 /-- Base `2 * n + 1` used to encode signed words over `Fin n × Bool` as natural numbers. -/
 def wordBase (n : ℕ) : ℕ := 2 * n + 1
+
 /-- Definitional unfolding of `ClaphamEmbedding.wordBase`. -/
 theorem wordBase_def (n : ℕ) : wordBase n = 2 * n + 1 := (rfl)
+
 /-- Nonzero digit in `{1, ..., 2n}` assigned to a signed letter `ℓ : Fin n × Bool`. -/
 def letterDigit {n : ℕ} (ℓ : Fin n × Bool) : ℕ := 2 * ℓ.1.1 + if ℓ.2 then 1 else 2
+
 /-- Definitional unfolding of `ClaphamEmbedding.letterDigit`. -/
 theorem letterDigit_def {n : ℕ} (ℓ : Fin n × Bool) :
     letterDigit ℓ = 2 * ℓ.1.1 + if ℓ.2 then 1 else 2 := (rfl)
+
 /-- Every letter digit is at least `1`. -/
 theorem letterDigit_pos {n : ℕ} (ℓ : Fin n × Bool) : 1 ≤ letterDigit ℓ := by
   rw [letterDigit_def]; split_ifs <;> omega
+
 /-- Every letter digit is strictly less than `wordBase n = 2 * n + 1`. -/
 theorem letterDigit_lt_wordBase {n : ℕ} (ℓ : Fin n × Bool) : letterDigit ℓ < wordBase n := by
   have := ℓ.1.2; rw [letterDigit_def, wordBase_def]; split_ifs <;> omega
+
 /-- Distinct signed letters receive distinct digits in `{1, ..., 2n}`. -/
 theorem letterDigit_injective {n : ℕ} : Function.Injective (letterDigit (n := n)) := by
   rintro ⟨i₁, b₁⟩ ⟨i₂, b₂⟩ h; rw [letterDigit_def, letterDigit_def] at h
   cases b₁ <;> cases b₂ <;> simp at h <;> first | omega | exact Prod.ext (Fin.ext (by omega)) rfl
+
 /-- Injective base-`(2n + 1)` Gödel code of a signed word `w : List (Fin n × Bool)`. -/
 def wordCode {n : ℕ} : List (Fin n × Bool) → ℕ
   | [] => 0
   | ℓ :: ws => wordBase n * wordCode ws + letterDigit ℓ
+
 @[simp, grind =] theorem wordCode_nil (n : ℕ) : wordCode ([] : List (Fin n × Bool)) = 0 := (rfl)
+
 @[simp, grind =] theorem wordCode_cons {n : ℕ} (ℓ : Fin n × Bool) (ws : List (Fin n × Bool)) :
     wordCode (ℓ :: ws) = wordBase n * wordCode ws + letterDigit ℓ := (rfl)
+
 /-- Unique base-`(2n + 1)` decomposition of a nonzero word code into leading letter and tail. -/
 theorem wordCode_eq_add_iff {n : ℕ} (w : List (Fin n × Bool)) (m : ℕ) (ℓ : Fin n × Bool) :
     wordCode w = wordBase n * m + letterDigit ℓ ↔ ∃ ws, w = ℓ :: ws ∧ wordCode ws = m := by
@@ -184,6 +210,7 @@ theorem wordCode_eq_add_iff {n : ℕ} (w : List (Fin n × Bool)) (m : ℕ) (ℓ 
     rw [Nat.mul_add_div hB, Nat.mul_add_div hB, Nat.div_eq_of_lt (letterDigit_lt_wordBase ℓ'),
       Nat.div_eq_of_lt (letterDigit_lt_wordBase ℓ), Nat.add_zero, Nat.add_zero] at hdiv
     exact ⟨ws, by rw [letterDigit_injective hmod], hdiv⟩
+
 /-- `wordCode` is injective on `List (Fin n × Bool)`. -/
 theorem wordCode_injective {n : ℕ} : Function.Injective (wordCode (n := n)) := by
   intro w₁; induction w₁ with
@@ -192,11 +219,13 @@ theorem wordCode_injective {n : ℕ} : Function.Injective (wordCode (n := n)) :=
   | cons ℓ₁ ws₁ ih =>
     intro w₂ h; obtain ⟨ws₂, rfl, hws⟩ := (wordCode_eq_add_iff w₂ (wordCode ws₁) ℓ₁).mp h.symm
     rw [ih hws.symm]
+
 private def decodeDigit (n r : ℕ) : Option (Fin n × Bool) :=
   if h : 1 ≤ r ∧ r < wordBase n then
     if r % 2 = 1 then some (⟨(r - 1) / 2, by rw [wordBase_def] at h; omega⟩, true)
     else some (⟨(r - 2) / 2, by rw [wordBase_def] at h; omega⟩, false)
   else none
+
 private lemma decodeDigit_eq_some_iff {n r : ℕ} {ℓ : Fin n × Bool} :
     decodeDigit n r = some ℓ ↔ letterDigit ℓ = r := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -213,6 +242,7 @@ private lemma decodeDigit_eq_some_iff {n r : ℕ} {ℓ : Fin n × Bool} :
       | true => rw [letterDigit_def] at h2; simp at h2
       | false => exact congrArg some (Prod.ext (Fin.ext (by dsimp; rw [letterDigit_def]; simp)) rfl)
     · exact (h1 ⟨hpos, hlt⟩).elim
+
 private lemma primrec_decodeDigit (n : ℕ) : Primrec (decodeDigit n) := by
   have hmin : Primrec fun r : ℕ ↦ (⟨min r (wordBase n), by omega⟩ : Fin (wordBase n + 1)) :=
     Primrec.fin_val_iff.1 <| (Primrec.ite (Primrec.nat_le.comp Primrec.id
@@ -223,10 +253,12 @@ private lemma primrec_decodeDigit (n : ℕ) : Primrec (decodeDigit n) := by
   by_cases hr : r < wordBase n
   · simp [Nat.min_eq_left (Nat.le_of_lt hr)]
   · simp [Nat.min_eq_right (Nat.le_of_not_lt hr), decodeDigit, hr]
+
 private def decodeStep (n : ℕ) (st : ℕ × Option (List (Fin n × Bool))) :
     ℕ × Option (List (Fin n × Bool)) :=
   if st.1 = 0 then st else match decodeDigit n (st.1 % wordBase n), st.2 with
     | some ℓ, some acc => (st.1 / wordBase n, some (ℓ :: acc)) | _, _ => (0, none)
+
 private lemma primrec_decodeStep (n : ℕ) : Primrec (decodeStep n) := by
   let S := ℕ × Option (List (Fin n × Bool))
   have hmod : Primrec fun st : S ↦ decodeDigit n (st.1 % wordBase n) :=
@@ -243,14 +275,17 @@ private lemma primrec_decodeStep (n : ℕ) : Primrec (decodeStep n) := by
       dsimp only [decodeStep]; split_ifs with hk
       · rfl
       · cases decodeDigit n (k % wordBase n) <;> cases o <;> rfl
+
 /-- Computable partial inverse to `ClaphamEmbedding.wordCode`, returning `some w` if `k = wordCode
 w` and `none` otherwise. -/
 def decodeWordCode (n k : ℕ) : Option (List (Fin n × Bool)) :=
   (((decodeStep n)^[k] (k, some [])).2).map List.reverse
+
 private lemma decodeStep_iter_zero (n : ℕ) (o : Option (List (Fin n × Bool))) :
     ∀ t : ℕ, (decodeStep n)^[t] (0, o) = (0, o)
   | 0 => rfl
   | t + 1 => by rw [Function.iterate_succ_apply]; simp [decodeStep, decodeStep_iter_zero]
+
 private lemma decodeStep_iter_fst_zero (n : ℕ) :
     ∀ (t k : ℕ) (acc : List (Fin n × Bool)), k ≤ t → ((decodeStep n)^[t] (k, some acc)).1 = 0
   | 0, k, _, hk => by obtain rfl := Nat.eq_zero_of_le_zero hk; rfl
@@ -263,6 +298,7 @@ private lemma decodeStep_iter_fst_zero (n : ℕ) :
         have hB2 : 2 ≤ wordBase n := by have := ℓ.1.2; rw [wordBase_def]; omega
         have hlt : k / wordBase n < k := Nat.div_lt_self (Nat.pos_of_ne_zero hk0) hB2
         exact decodeStep_iter_fst_zero n t (k / wordBase n) (ℓ :: acc) (by omega)
+
 private lemma decodeStep_iter_of_wordCode (n : ℕ) :
     ∀ (w : List (Fin n × Bool)) (t : ℕ) (acc : List (Fin n × Bool)), w.length ≤ t →
       (decodeStep n)^[t] (wordCode w, some acc) = (0, some (w.reverse ++ acc))
@@ -280,12 +316,14 @@ private lemma decodeStep_iter_of_wordCode (n : ℕ) :
     simp only [decodeStep, hpos, ↓reduceIte, decodeDigit_eq_some_iff.mpr hmod.symm, hdiv]
     rw [decodeStep_iter_of_wordCode n ws t (ℓ :: acc) (by simpa using hle)]
     simp [List.reverse_cons]
+
 private lemma length_le_wordCode {n : ℕ} : ∀ w : List (Fin n × Bool), w.length ≤ wordCode w
   | [] => le_rfl
   | ℓ :: ws => by
     have ih := length_le_wordCode ws; have h1 := letterDigit_pos ℓ
     have := Nat.le_mul_of_pos_left (wordCode ws) (show 0 < wordBase n by rw [wordBase_def]; omega)
     simp only [List.length_cons, wordCode_cons]; omega
+
 private lemma decodeStep_iter_sound (n : ℕ) :
     ∀ (t k : ℕ) (acc res : List (Fin n × Bool)), (decodeStep n)^[t] (k, some acc) = (0, some res) →
       ∃ w : List (Fin n × Bool), wordCode w = k ∧ res = w.reverse ++ acc
@@ -303,6 +341,7 @@ private lemma decodeStep_iter_sound (n : ℕ) :
         obtain ⟨ws, hws, hres⟩ := decodeStep_iter_sound n t (k / wordBase n) (ℓ :: acc) res h
         refine ⟨ℓ :: ws, ?_, by simpa [List.reverse_cons] using hres⟩
         rw [wordCode_cons, hws, decodeDigit_eq_some_iff.mp hd]; exact Nat.div_add_mod k (wordBase n)
+
 /-- `decodeWordCode n k = some w` if and only if `wordCode w = k`. -/
 theorem decodeWordCode_eq_some_iff {n k : ℕ} {w : List (Fin n × Bool)} :
     decodeWordCode n k = some w ↔ wordCode w = k := by
@@ -312,6 +351,7 @@ theorem decodeWordCode_eq_some_iff {n k : ℕ} {w : List (Fin n × Bool)} :
       (Prod.ext (decodeStep_iter_fst_zero n k k [] le_rfl) hres)
     exact (show w' = w by simpa [hres'] using hrev) ▸ hw'
   · rintro rfl; rw [decodeStep_iter_of_wordCode n w (wordCode w) [] (length_le_wordCode w)]; simp
+
 /-- `decodeWordCode n` is primitive recursive. -/
 theorem primrec_decodeWordCode (n : ℕ) : Primrec (decodeWordCode n) := by
   have hrec : Primrec₂ fun (k t : ℕ) ↦ (decodeStep n)^[t] (k, some []) := by
@@ -322,6 +362,7 @@ theorem primrec_decodeWordCode (n : ℕ) : Primrec (decodeWordCode n) := by
     | succ t ih => dsimp only at ih ⊢; rw [Function.iterate_succ_apply', ih]
   exact Primrec.option_map (Primrec.snd.comp (hrec.comp Primrec.id Primrec.id))
     (Primrec.list_reverse.comp Primrec.snd).to₂
+
 /-- The range of `wordCode (n := n)` is a computable predicate on `ℕ`. -/
 theorem computablePred_range_wordCode (n : ℕ) :
     ComputablePred (· ∈ Set.range (wordCode (n := n))) := by
@@ -330,6 +371,7 @@ theorem computablePred_range_wordCode (n : ℕ) :
   rw [Option.isSome_iff_exists]
   exact ⟨fun ⟨w, hw⟩ ↦ ⟨w, decodeWordCode_eq_some_iff.mp hw⟩,
     fun ⟨w, hw⟩ ↦ ⟨w, decodeWordCode_eq_some_iff.mpr hw⟩⟩
+
 private def fxEquiv (n : ℕ) : FreeGroup (Option (Fin n)) ≃* FreeGroup (Fin n) ∗ Multiplicative ℤ :=
   let fwd : FreeGroup (Option (Fin n)) →* FreeGroup (Fin n) ∗ Multiplicative ℤ :=
     FreeGroup.lift fun o ↦ match o with
@@ -342,34 +384,43 @@ private def fxEquiv (n : ℕ) : FreeGroup (Option (Fin n)) ≃* FreeGroup (Fin n
     right_inv := fun z ↦ DFunLike.congr_fun (show fwd.comp bwd = MonoidHom.id _ from
       Monoid.Coprod.hom_ext (by ext i; simp [fwd, bwd])
         (MonoidHom.ext_mint (by simp [fwd, bwd, zpowersHom_apply]))) z }
+
 private lemma fxEquiv_of_none (n : ℕ) :
     fxEquiv n (FreeGroup.of none) = Monoid.Coprod.inr (.ofAdd 1) := by simp [fxEquiv]
+
 private lemma fxEquiv_map_some (n : ℕ) (w : FreeGroup (Fin n)) :
     fxEquiv n (FreeGroup.map Option.some w) = Monoid.Coprod.inl w :=
   DFunLike.congr_fun (show (fxEquiv n).toMonoidHom.comp (FreeGroup.map Option.some) =
     Monoid.Coprod.inl by ext i; simp [fxEquiv]) w
+
 private lemma isFinitelyPresented_freeGroup_fin (α : Type) [Finite α] :
     Group.IsFinitelyPresented (FreeGroup α) :=
   Group.IsFinitelyPresented.of_surjective (.id _) Function.surjective_id
     ⟨∅, Set.finite_empty, by simp⟩
+
 private lemma hasSolvableWordProblem_freeGroup_prim (α : Type) [Finite α] [Primcodable α] :
     Group.HasSolvableWordProblem (FreeGroup α) :=
   (Group.hasSolvableWordProblem_iff_of_surjective (φ := MonoidHom.id (FreeGroup α))
     Function.surjective_id).mpr (Computable.id.computablePred_eq (Computable.const 1))
+
 private lemma isFinitelyPresented_fx (n : ℕ) :
     Group.IsFinitelyPresented (FreeGroup (Fin n) ∗ Multiplicative ℤ) :=
   have := isFinitelyPresented_freeGroup_fin (Option (Fin n))
   Group.IsFinitelyPresented.equiv (fxEquiv n)
+
 private lemma hasSolvableWordProblem_fx (n : ℕ) :
     Group.HasSolvableWordProblem (FreeGroup (Fin n) ∗ Multiplicative ℤ) :=
   (fxEquiv n).hasSolvableWordProblem_iff.mp (hasSolvableWordProblem_freeGroup_prim (Option (Fin n)))
+
 private def nfStep1 (acc : FreeGroup ℤ × ℤ) (c : Option (Fin 1) × Bool) : FreeGroup ℤ × ℤ :=
   match c with
   | (none, true) => (acc.1 * FreeGroup.of (-acc.2), acc.2)
   | (none, false) => (acc.1 * (FreeGroup.of (-acc.2))⁻¹, acc.2)
   | (some _, true) => (acc.1, acc.2 + 1) | (some _, false) => (acc.1, acc.2 - 1)
+
 private def higmanBaseNF1 (w : FreeGroup (Option (Fin 1))) : FreeGroup ℤ × ℤ :=
   w.primToWord.foldl nfStep1 (1, 0)
+
 private lemma computable_higmanBaseNF1 : Computable higmanBaseNF1 := by
   have hstep : Computable fun p : (FreeGroup ℤ × ℤ) × (Option (Fin 1) × Bool) ↦
       nfStep1 p.1 p.2 := by
@@ -384,6 +435,7 @@ private lemma computable_higmanBaseNF1 : Computable higmanBaseNF1 := by
       cases o <;> cases b <;> rfl
   exact (computable_list_foldl_simple hstep).comp
     ((Computable.const (1, 0)).pair FreeGroup.computable_primToWord)
+
 private lemma higmanBaseNF1_spec (w : FreeGroup (Option (Fin 1))) :
     higmanBaseEquiv 1 (higmanBaseSurj 1 w) =
       ⟨FreeGroup.map (fun z : ℤ ↦ ![z]) (higmanBaseNF1 w).1,
@@ -426,9 +478,11 @@ private lemma higmanBaseNF1_spec (w : FreeGroup (Option (Fin 1))) :
           show FreeGroup.mk (l' ++ [c]) = FreeGroup.mk l' * FreeGroup.mk [c] from rfl,
           map_mul, map_mul]
   have h := (hfold w.primToWord).symm; rwa [FreeGroup.mk_primToWord] at h
+
 /-- Ascending word-scaling HNN extension of `HigmanBase 1` using `ascendingEquiv`. -/
 abbrev scaleHNN (n : ℕ) : Type :=
   HNNExtension (HigmanBase 1) ⊤ (wordScaleHom n).range (ascendingEquiv (wordScaleHom_injective n))
+
 private lemma hasDecidableMem_wordScaleHom_range (n : ℕ) :
     Group.HasDecidableMem ((wordScaleHom n).range : Set (HigmanBase 1)) := by
   let B : ℕ := 2 * n + 1; have hB_ne : (B : ℤ) ≠ 0 := by positivity
@@ -495,14 +549,17 @@ private lemma hasDecidableMem_wordScaleHom_range (n : ℕ) :
       (FreeGroup.computable_primToWord.comp (Computable.fst.comp computable_higmanBaseNF1))
       ((hmod_c.comp (Computable.fst.comp Computable.snd)).computablePred_eq
         (Computable.const 0)))).of_eq fun w ↦ (hmem_iff w).symm
+
 private lemma fg_top_higmanBase1 : Group.FG (⊤ : Subgroup (HigmanBase 1)) :=
   have : Group.FG (HigmanBase 1) := (hasSolvableWordProblem_higmanBase 1).fg
   Group.fg_of_surjective (f := (Subgroup.topEquiv (G := HigmanBase 1)).symm.toMonoidHom)
     (Subgroup.topEquiv (G := HigmanBase 1)).symm.surjective
+
 private lemma isFinitelyPresented_scaleHNN (n : ℕ) : Group.IsFinitelyPresented (scaleHNN n) :=
   have := isFinitelyPresented_higmanBase 1; have := fg_top_higmanBase1
   isFinitelyPresented_hnnExtension ⊤ (wordScaleHom n).range
     (ascendingEquiv (wordScaleHom_injective n))
+
 private lemma hasSolvableWordProblem_scaleHNN (n : ℕ) :
     Group.HasSolvableWordProblem (scaleHNN n) :=
   have := (hasSolvableWordProblem_higmanBase 1).fg; have := fg_top_higmanBase1
@@ -510,6 +567,7 @@ private lemma hasSolvableWordProblem_scaleHNN (n : ℕ) :
     (ascendingEquiv (wordScaleHom_injective n)) (hasSolvableWordProblem_higmanBase 1)
     (Subgroup.coe_top (G := HigmanBase 1) ▸ Group.hasDecidableMem_univ)
     (hasDecidableMem_wordScaleHom_range n)
+
 private lemma hasDecidableMem_of_range_scaleHNN (n : ℕ) :
     Group.HasDecidableMem (((HNNExtension.of : HigmanBase 1 →* scaleHNN n).range : Subgroup _) :
       Set (scaleHNN n)) :=
@@ -527,13 +585,16 @@ noncomputable def wordGraphGen (n : ℕ) (w : List (Fin n × Bool)) :
   (Monoid.Coprod.inr (.ofAdd 1) * Monoid.Coprod.inl (FreeGroup.mk w),
     HNNExtension.of (φ := ascendingEquiv (wordScaleHom_injective n))
       (conjC 1 ![(wordCode w : ℤ)]))
+
 /-- Definitional unfolding of `ClaphamEmbedding.wordGraphGen`. -/
 theorem wordGraphGen_def (n : ℕ) (w : List (Fin n × Bool)) : wordGraphGen n w =
     (Monoid.Coprod.inr (.ofAdd 1) * Monoid.Coprod.inl (FreeGroup.mk w),
       HNNExtension.of (φ := ascendingEquiv (wordScaleHom_injective n))
         (conjC 1 ![(wordCode w : ℤ)])) := (rfl)
+
 private def letterVal {n : ℕ} (ℓ : Fin n × Bool) : FreeGroup (Fin n) :=
   if ℓ.2 then FreeGroup.of ℓ.1 else (FreeGroup.of ℓ.1)⁻¹
+
 private def letterAut {n : ℕ} (ℓ : Fin n × Bool) :
     MulAut (FreeGroup (Fin n) ∗ Multiplicative ℤ) :=
   let x : FreeGroup (Fin n) ∗ Multiplicative ℤ := Monoid.Coprod.inr (.ofAdd 1)
@@ -549,6 +610,7 @@ private def letterAut {n : ℕ} (ℓ : Fin n × Bool) :
   { toFun := mk (letterVal ℓ), invFun := mk (letterVal ℓ)⁻¹, map_mul' := (mk _).map_mul
     left_inv := fun y ↦ DFunLike.congr_fun (hcomp (letterVal ℓ)) y
     right_inv := fun y ↦ DFunLike.congr_fun (by simpa using hcomp (letterVal ℓ)⁻¹) y }
+
 private lemma letterAut_apply {n : ℕ} (ℓ : Fin n × Bool) (w : FreeGroup (Fin n)) :
     letterAut ℓ (Monoid.Coprod.inr (.ofAdd 1) * Monoid.Coprod.inl w) =
       Monoid.Coprod.inr (.ofAdd 1) * Monoid.Coprod.inl (letterVal ℓ * w) := by
@@ -556,10 +618,12 @@ private lemma letterAut_apply {n : ℕ} (ℓ : Fin n × Bool) (w : FreeGroup (Fi
       Monoid.Coprod.inl (letterVal ℓ) by simp [letterAut, zpowersHom_apply],
     show letterAut ℓ (Monoid.Coprod.inl w) = Monoid.Coprod.inl w by simp [letterAut],
     mul_assoc, ← map_mul]
+
 private noncomputable def scaleConjAut {n : ℕ} (ℓ : Fin n × Bool) : MulAut (scaleHNN n) :=
   MulAut.conj ((HNNExtension.of (φ := ascendingEquiv (wordScaleHom_injective n))
     (baseVec 1 ![(letterDigit ℓ : ℤ)]))⁻¹ *
       HNNExtension.t (φ := ascendingEquiv (wordScaleHom_injective n)))
+
 private lemma scaleConjAut_of_conjC {n : ℕ} (ℓ : Fin n × Bool) (m : ℤ) :
     scaleConjAut ℓ (HNNExtension.of (φ := ascendingEquiv (wordScaleHom_injective n))
         (conjC 1 ![m])) = HNNExtension.of (φ := ascendingEquiv (wordScaleHom_injective n))
@@ -579,6 +643,7 @@ private lemma scaleConjAut_of_conjC {n : ℕ} (ℓ : Fin n × Bool) (m : ℤ) :
   rw [conjC_def, conjC_def, show ![(wordBase n : ℤ) * m + (letterDigit ℓ : ℤ)] =
       ![(wordBase n : ℤ) * m] + ![(letterDigit ℓ : ℤ)] by ext i; fin_cases i; simp,
     baseVec_add, mul_inv_rev]; group
+
 private lemma wordGraph_range_eq_lift {n : ℕ} :
     Subgroup.closure (Set.range (wordGraphGen n)) = (FreeGroup.lift (wordGraphGen n)).range :=
   le_antisymm ((Subgroup.closure_le _).mpr fun _ ⟨w, h⟩ ↦ h ▸ ⟨FreeGroup.of w, by simp⟩)
@@ -586,6 +651,7 @@ private lemma wordGraph_range_eq_lift {n : ℕ} :
       (fun w ↦ by rw [FreeGroup.lift_apply_of]; exact Subgroup.subset_closure ⟨w, rfl⟩)
       (fun _ ih ↦ by rw [map_inv]; exact inv_mem ih)
       (fun _ _ a b ↦ by rw [map_mul]; exact mul_mem a b)
+
 private lemma wordGraph_inf_snd {n : ℕ} (X : Set (Fin 1 → ℤ)) :
     let ofE : HigmanBase 1 →* scaleHNN n := HNNExtension.of
     Subgroup.closure (Set.range (wordGraphGen n)) ⊓
@@ -617,6 +683,7 @@ private lemma wordGraph_inf_snd {n : ℕ} (X : Set (Fin 1 → ℤ)) :
     rw [MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨_, ⟨w, hwX, rfl⟩, rfl⟩; exact Subgroup.subset_closure ⟨w, hwX, by simp [γ]⟩)
     ⟨u, hu_sub, rfl⟩
+
 private lemma computablePred_wordCodeVec (n : ℕ) :
     ComputablePred (· ∈ ({v : Fin 1 → ℤ | ∃ w : List (Fin n × Bool), v 0 = (wordCode w : ℤ)} :
       Set (Fin 1 → ℤ))) :=
@@ -625,6 +692,7 @@ private lemma computablePred_wordCodeVec (n : ℕ) :
       (computablePred_range_wordCode n) fun _ ↦ Iff.rfl)).of_eq fun v ↦
     ⟨fun ⟨h0, w, hw⟩ ↦ ⟨w, by rw [hw, Int.toNat_of_nonneg h0]⟩,
       fun ⟨w, hv⟩ ↦ ⟨by omega, w, by simp [hv]⟩⟩
+
 private lemma hasDecidableMem_wordGraph_mul_top_prod (n : ℕ) {Y : Set (Fin 1 → ℤ)}
     (hY : ComputablePred (· ∈ Y)) :
     let ofE : HigmanBase 1 →* scaleHNN n := HNNExtension.of
@@ -659,8 +727,10 @@ private lemma hasDecidableMem_wordGraph_mul_top_prod (n : ℕ) {Y : Set (Fin 1 �
     (HNNExtension.of_injective _) (hasSolvableWordProblem_scaleHNN n)
     (hasDecidableMem_of_range_scaleHNN n)
     (hasDecidableMem_mul_conjSubgroup 1 (computablePred_wordCodeVec n) hY))
+
 private def genFxWord (n : ℕ) (w : List (Fin n × Bool)) : FreeGroup (Option (Fin n)) :=
   FreeGroup.of none * FreeGroup.mk (w.map fun p ↦ (some p.1, p.2))
+
 private lemma fxEquiv_genFxWord (n : ℕ) (w : List (Fin n × Bool)) :
     fxEquiv n (genFxWord n w) = (wordGraphGen n w).1 := by
   rw [genFxWord, wordGraphGen_def, map_mul, fxEquiv_of_none]; congr 1
@@ -670,14 +740,17 @@ private lemma fxEquiv_genFxWord (n : ℕ) (w : List (Fin n × Bool)) :
       rcases p with ⟨i, b⟩; rw [List.map_cons, freeGroup_mk_cons, freeGroup_mk_cons, map_mul, ih]
       cases b <;> simp
   rw [hm, fxEquiv_map_some]
+
 private def decodeFxHom (n : ℕ) : FreeGroup ℤ →* FreeGroup (Option (Fin n)) :=
   FreeGroup.lift fun z : ℤ ↦ genFxWord n ((decodeWordCode n z.toNat).getD [])
+
 private lemma computable_decodeFxHom (n : ℕ) : Computable (decodeFxHom n) :=
   FreeGroup.computable_lift <| ((Computable.const (FreeGroup.of none)).mul
     (FreeGroup.computable_mk.comp (Primrec.list_map Primrec.id
       ((Primrec.option_some.comp (Primrec.fst.comp Primrec.snd)).pair
         (Primrec.snd.comp Primrec.snd)).to₂).to_comp)).comp
     (Computable.option_getD ((primrec_decodeWordCode n).comp primrec_int_toNat).to_comp (.const []))
+
 private lemma hasDecidableMem_wordGraph (n : ℕ) :
     Group.HasDecidableMem (Subgroup.closure (Set.range (wordGraphGen n)) :
       Set ((FreeGroup (Fin n) ∗ Multiplicative ℤ) × scaleHNN n)) := by
@@ -807,6 +880,7 @@ private lemma hasDecidableMem_wordGraph (n : ℕ) :
         rw [decodeWordCode_eq_some_iff.mpr (show wordCode ws = (wordCode ws : ℤ).toNat by simp),
           Option.getD_some]; exact fxEquiv_genFxWord n ws) u
     · exact congrArg Prod.fst hu
+
 /-- **Strong Benignness of the Word Graph**: `Subgroup.closure (Set.range (wordGraphGen n))` is
 strongly benign in `(FreeGroup (Fin n) ∗ Multiplicative ℤ) × scaleHNN n`. -/
 theorem isStronglyBenign_wordGraph (n : ℕ) :
@@ -928,6 +1002,7 @@ private lemma hasSolvableWordProblem_mint : Group.HasSolvableWordProblem (Multip
         rw [map_zpow, FreeGroup.lift_apply_of, ← ofAdd_zsmul, zsmul_eq_mul, mul_one,
           Int.cast_id, ofAdd_toAdd] }
   eZ.hasSolvableWordProblem_iff.mp (hasSolvableWordProblem_freeGroup_prim (Fin 1))
+
 private lemma amalg_sup_benign_props {H G₁ G₂ : Type} [Group H] [Group G₁] [Group G₂] [Group.FG H]
     (hWP₁ : Group.HasSolvableWordProblem G₁) (hWP₂ : Group.HasSolvableWordProblem G₂)
     {f₁ : H →* G₁} {f₂ : H →* G₂} (hf₁ : Function.Injective f₁) (hf₂ : Function.Injective f₂)
@@ -1186,6 +1261,7 @@ private lemma amalg_sup_benign_props {H G₁ G₂ : Type} [Group H] [Group G₁]
               AmalgProd.eval f₁ f₂ (t.map (Sum.map φ₁ φ₂))) by
           rw [map_mul, map_inv, mul_assoc]; group, htail]
         exact mul_mem (Subgroup.mem_sup_left ⟨_, hdA, rfl⟩) (hall_mem l' hall')
+
 private lemma hasDecidableMem_PR_and_inl_mul {n : ℕ} {R : Subgroup (FreeGroup (Fin n))}
     (hR : ComputablePred (· ∈ R)) :
     let Fx := FreeGroup (Fin n) ∗ Multiplicative ℤ

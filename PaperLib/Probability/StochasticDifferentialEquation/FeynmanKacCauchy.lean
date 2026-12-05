@@ -69,25 +69,34 @@ private lemma integral_Ioc_nnvolume_eq_intervalIntegral {f : ℝ≥0 → ℝ} (t
 
 private def snocVec {d : ℕ} (x : Euc(d)) (y : ℝ) : Euc(d + 1) :=
   WithLp.toLp 2 (Fin.snoc x.ofLp y)
+
 private def initVec {d : ℕ} (z : Euc(d + 1)) : Euc(d) := WithLp.toLp 2 (Fin.init z.ofLp)
+
 private def lastCoord {d : ℕ} (z : Euc(d + 1)) : ℝ := z.ofLp (Fin.last d)
+
 private def splitCLM (d : ℕ) : Euc(d + 1) →L[ℝ] Euc(d) × ℝ :=
   LinearMap.toContinuousLinearMap ⟨⟨fun z ↦ (initVec z, lastCoord z),
     fun _ _ ↦ Prod.ext (by ext i; simp [initVec, Fin.init]) rfl⟩,
     fun _ _ ↦ Prod.ext (by ext i; simp [initVec, Fin.init]) rfl⟩
+
 private lemma initVec_snocVec {d : ℕ} (x : Euc(d)) (y : ℝ) : initVec (snocVec x y) = x := by
   ext i; simp [initVec, snocVec]
+
 private lemma lastCoord_snocVec {d : ℕ} (x : Euc(d)) (y : ℝ) : lastCoord (snocVec x y) = y := by
   simp [lastCoord, snocVec]
+
 private lemma splitCLM_apply {d : ℕ} (z : Euc(d + 1)) :
     splitCLM d z = (initVec z, lastCoord z) := rfl
+
 private lemma norm_sq_snocVec {d : ℕ} (x : Euc(d)) (y : ℝ) :
     ‖snocVec x y‖ ^ 2 = ‖x‖ ^ 2 + y ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_castSucc]
   simp [snocVec, Real.norm_eq_abs, sq_abs]
+
 private lemma snocVec_initVec_lastCoord {d : ℕ} (z : Euc(d + 1)) :
     snocVec (initVec z) (lastCoord z) = z := by
   ext i; exact Fin.lastCases (by simp [snocVec, lastCoord]) (by simp [snocVec, initVec, Fin.init]) i
+
 private lemma norm_initVec_sub_le {d : ℕ} (z₁ z₂ : Euc(d + 1)) :
     ‖initVec z₁ - initVec z₂‖ ≤ ‖z₁ - z₂‖ := by
   have heq := norm_sq_snocVec (initVec (z₁ - z₂)) (lastCoord (z₁ - z₂))
@@ -95,6 +104,7 @@ private lemma norm_initVec_sub_le {d : ℕ} (z₁ z₂ : Euc(d + 1)) :
     ext i; simp [initVec, Fin.init]] at heq
   nlinarith [sq_nonneg (lastCoord (z₁ - z₂)), norm_nonneg (initVec z₁ - initVec z₂),
     norm_nonneg (z₁ - z₂)]
+
 private lemma norm_snocVec_sub_le {d : ℕ} (x₁ x₂ : Euc(d)) (y₁ y₂ : ℝ) :
     ‖snocVec x₁ y₁ - snocVec x₂ y₂‖ ≤ ‖x₁ - x₂‖ + |y₁ - y₂| := by
   rw [show snocVec x₁ y₁ - snocVec x₂ y₂ = snocVec (x₁ - x₂) (y₁ - y₂) by

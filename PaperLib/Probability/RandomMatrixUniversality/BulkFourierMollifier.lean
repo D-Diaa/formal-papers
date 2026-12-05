@@ -523,13 +523,16 @@ open scoped ContDiff
 /-- Unit bounded-Lipschitz observable predicate on `EuclideanSpace ℝ (Fin k)`. -/
 def IsUnitBoundedLipschitz {k : ℕ} (h : EuclideanSpace ℝ (Fin k) → ℝ) : Prop :=
   (∀ x, |h x| ≤ 1) ∧ ∃ L : ℝ≥0, LipschitzWith L h ∧ ∀ x, |h x| + (L : ℝ) ≤ 1
+
 /-- Definitional characterization of `ProbabilityTheory.IsUnitBoundedLipschitz`. -/
 @[simp, grind =] theorem isUnitBoundedLipschitz_iff {k : ℕ} (h : EuclideanSpace ℝ (Fin k) → ℝ) :
     IsUnitBoundedLipschitz h ↔
       (∀ x, |h x| ≤ 1) ∧ ∃ L : ℝ≥0, LipschitzWith L h ∧ ∀ x, |h x| + (L : ℝ) ≤ 1 := Iff.rfl
+
 /-- Every unit bounded-Lipschitz observable satisfies `|h x| ≤ 1`. -/
 theorem IsUnitBoundedLipschitz.abs_le_one {k : ℕ} {h : EuclideanSpace ℝ (Fin k) → ℝ}
     (hh : IsUnitBoundedLipschitz h) (x : EuclideanSpace ℝ (Fin k)) : |h x| ≤ 1 := hh.1 x
+
 /-- Every unit bounded-Lipschitz observable is `1`-Lipschitz: `|h x - h y| ≤ ‖x - y‖`. -/
 theorem IsUnitBoundedLipschitz.abs_sub_le {k : ℕ} {h : EuclideanSpace ℝ (Fin k) → ℝ}
     (hh : IsUnitBoundedLipschitz h) (x y : EuclideanSpace ℝ (Fin k)) :
@@ -539,13 +542,16 @@ theorem IsUnitBoundedLipschitz.abs_sub_le {k : ℕ} {h : EuclideanSpace ℝ (Fin
   have hd := hL.dist_le_mul x y
   rw [Real.dist_eq, dist_eq_norm] at hd
   exact hd.trans (mul_le_of_le_one_left (norm_nonneg _) hL1)
+
 /-- Every unit bounded-Lipschitz observable is continuous. -/
 theorem IsUnitBoundedLipschitz.continuous {k : ℕ} {h : EuclideanSpace ℝ (Fin k) → ℝ}
     (hh : IsUnitBoundedLipschitz h) : Continuous h := let ⟨_, hL, _⟩ := hh.2; hL.continuous
+
 /-- Positive witness: the zero function satisfies `IsUnitBoundedLipschitz`. -/
 theorem isUnitBoundedLipschitz_zero (k : ℕ) :
     IsUnitBoundedLipschitz (fun _ : EuclideanSpace ℝ (Fin k) ↦ (0 : ℝ)) :=
   ⟨fun _ ↦ by norm_num, 0, LipschitzWith.const 0, fun _ ↦ by norm_num⟩
+
 /-- Non-constant positive witness: `x ↦ (1 / 2) * sin (x i₀)` satisfies `IsUnitBoundedLipschitz`. -/
 theorem isUnitBoundedLipschitz_half_sin_coord {k : ℕ} (i₀ : Fin k) :
     IsUnitBoundedLipschitz (fun x : EuclideanSpace ℝ (Fin k) ↦ (1 / 2 : ℝ) * Real.sin (x i₀)) := by
@@ -561,10 +567,12 @@ theorem isUnitBoundedLipschitz_half_sin_coord {k : ℕ} (i₀ : Fin k) :
   have hcoord : |x i₀ - y i₀| ≤ dist x y := by
     simpa [Real.dist_eq, dist_eq_norm] using PiLp.norm_apply_le (x - y) i₀
   exact mul_le_mul_of_nonneg_left (hsin.trans hcoord) (by positivity)
+
 /-- Negative witness: the constant function `2` fails `IsUnitBoundedLipschitz`. -/
 theorem not_isUnitBoundedLipschitz_const_two (k : ℕ) :
     ¬ IsUnitBoundedLipschitz (fun _ : EuclideanSpace ℝ (Fin k) ↦ (2 : ℝ)) := fun h ↦ by
   have := h.abs_le_one 0; norm_num at this
+
 /-- Negative witness showing Lipschitz sharpness: `x ↦ sin (2 * x i₀)` is bounded by `1` yet fails
 `IsUnitBoundedLipschitz`. -/
 theorem not_isUnitBoundedLipschitz_sin_two_mul_coord {k : ℕ} (i₀ : Fin k) :
@@ -582,8 +590,10 @@ theorem not_isUnitBoundedLipschitz_sin_two_mul_coord {k : ℕ} (i₀ : Fin k) :
 
 private def multiIndexToList {k : ℕ} (α : MultiIndex k) : List (Fin k) :=
   (List.finRange k).flatMap fun i ↦ List.replicate (α i) i
+
 private lemma multiIndexToList_zero (k : ℕ) : multiIndexToList (0 : MultiIndex k) = [] := by
   simp [multiIndexToList]
+
 private lemma length_multiIndexToList {k : ℕ} (α : MultiIndex k) :
     (multiIndexToList α).length = α.degree := by
   rw [multiIndexToList, List.length_flatMap, MultiIndex.degree_def]
@@ -593,6 +603,7 @@ private lemma length_multiIndexToList {k : ℕ} (α : MultiIndex k) :
 private def euclidCoordDeriv {k : ℕ} (δ : Fin k) (G : EuclideanSpace ℝ (Fin k) → ℝ)
     (x : EuclideanSpace ℝ (Fin k)) : ℝ :=
   fderiv ℝ G x (EuclideanSpace.single δ 1)
+
 private def euclidPartialDerivList {k : ℕ} :
     List (Fin k) → (EuclideanSpace ℝ (Fin k) → ℝ) → EuclideanSpace ℝ (Fin k) → ℝ
   | [] => fun G ↦ G
@@ -603,6 +614,7 @@ iterating directional derivatives along standard basis vectors `EuclideanSpace.s
 def euclidPartialDeriv {k : ℕ} (α : MultiIndex k) (G : EuclideanSpace ℝ (Fin k) → ℝ) :
     EuclideanSpace ℝ (Fin k) → ℝ :=
   euclidPartialDerivList (multiIndexToList α) G
+
 /-- The zero multi-index partial derivative is the identity operator. -/
 @[simp, grind =] theorem euclidPartialDeriv_zero {k : ℕ} (G : EuclideanSpace ℝ (Fin k) → ℝ) :
     euclidPartialDeriv 0 G = G := by
@@ -794,8 +806,10 @@ private def euclidUnitBump (k : ℕ) : ContDiffBump (0 : EuclideanSpace ℝ (Fin
   rOut := 1
   rIn_pos := by norm_num
   rIn_lt_rOut := by norm_num
+
 private def euclidNormedMollifier (k : ℕ) : EuclideanSpace ℝ (Fin k) → ℝ :=
   (euclidUnitBump k).normed volume
+
 private def euclidRescaledMollifier (k : ℕ) (δ : ℝ) (u : EuclideanSpace ℝ (Fin k)) : ℝ :=
   |δ⁻¹ ^ Module.finrank ℝ (EuclideanSpace ℝ (Fin k))| * euclidNormedMollifier k (δ⁻¹ • u)
 
@@ -999,6 +1013,7 @@ def gaussHermiteOffDiagMeasure : Measure ℝ :=
   (2 / 3 : ENNReal) • Measure.dirac 0 +
     (1 / 6 : ENNReal) • Measure.dirac (Real.sqrt 3) +
     (1 / 6 : ENNReal) • Measure.dirac (-Real.sqrt 3)
+
 /-- Definitional expansion of `ProbabilityTheory.gaussHermiteOffDiagMeasure`. -/
 theorem gaussHermiteOffDiagMeasure_def :
     gaussHermiteOffDiagMeasure =
@@ -1008,8 +1023,10 @@ theorem gaussHermiteOffDiagMeasure_def :
 
 private lemma ennreal_two_div_three_eq : (2 / 3 : ENNReal) = ENNReal.ofReal (2 / 3) := by
   rw [ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 3)]; simp
+
 private lemma ennreal_one_div_six_eq : (1 / 6 : ENNReal) = ENNReal.ofReal (1 / 6) := by
   rw [ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 6)]; simp
+
 private lemma ennreal_one_div_two_eq : (1 / 2 : ENNReal) = ENNReal.ofReal (1 / 2) := by
   rw [ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 2)]; simp
 
@@ -1058,13 +1075,16 @@ theorem integrable_gaussHermiteOffDiagMeasure {E : Type*} [NormedAddCommGroup E]
 /-- First moment of `gaussHermiteOffDiagMeasure` vanishes. -/
 theorem integral_pow_gaussHermiteOffDiagMeasure_one :
     ∫ x : ℝ, x ^ 1 ∂gaussHermiteOffDiagMeasure = 0 := by simp
+
 /-- Second moment of `gaussHermiteOffDiagMeasure` equals `1`. -/
 theorem integral_pow_gaussHermiteOffDiagMeasure_two :
     ∫ x : ℝ, x ^ 2 ∂gaussHermiteOffDiagMeasure = 1 := by
   simp [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; norm_num
+
 /-- Third moment of `gaussHermiteOffDiagMeasure` vanishes. -/
 theorem integral_pow_gaussHermiteOffDiagMeasure_three :
     ∫ x : ℝ, x ^ 3 ∂gaussHermiteOffDiagMeasure = 0 := by simp; ring
+
 /-- Fourth moment of `gaussHermiteOffDiagMeasure` equals `3`. -/
 theorem integral_pow_gaussHermiteOffDiagMeasure_four :
     ∫ x : ℝ, x ^ 4 ∂gaussHermiteOffDiagMeasure = 3 := by
@@ -1103,6 +1123,7 @@ theorem hasSubexpTail_gaussHermiteOffDiagMeasure :
 def gaussHermiteDiagMeasure : Measure ℝ :=
   (1 / 2 : ENNReal) • Measure.dirac (Real.sqrt 2) +
     (1 / 2 : ENNReal) • Measure.dirac (-Real.sqrt 2)
+
 /-- Definitional expansion of `ProbabilityTheory.gaussHermiteDiagMeasure`. -/
 theorem gaussHermiteDiagMeasure_def :
     gaussHermiteDiagMeasure =
@@ -1142,6 +1163,7 @@ theorem integrable_gaussHermiteDiagMeasure {E : Type*} [NormedAddCommGroup E]
 /-- First moment of `gaussHermiteDiagMeasure` vanishes. -/
 theorem integral_pow_gaussHermiteDiagMeasure_one :
     ∫ x : ℝ, x ^ 1 ∂gaussHermiteDiagMeasure = 0 := by simp
+
 /-- Second moment of `gaussHermiteDiagMeasure` equals `2`. -/
 theorem integral_pow_gaussHermiteDiagMeasure_two :
     ∫ x : ℝ, x ^ 2 ∂gaussHermiteDiagMeasure = 2 := by
@@ -1173,18 +1195,22 @@ diagonal entries and `gaussHermiteOffDiagMeasure` to off-diagonal entries. -/
 def gaussHermiteMatrixMeasure (N : ℕ) : Measure (Fin N × Fin N → ℝ) :=
   Measure.pi fun p : Fin N × Fin N ↦
     if p.1 = p.2 then gaussHermiteDiagMeasure else gaussHermiteOffDiagMeasure
+
 /-- Definitional expansion of `ProbabilityTheory.gaussHermiteMatrixMeasure`. -/
 theorem gaussHermiteMatrixMeasure_def (N : ℕ) :
     gaussHermiteMatrixMeasure N = Measure.pi fun p : Fin N × Fin N ↦
       if p.1 = p.2 then gaussHermiteDiagMeasure else gaussHermiteOffDiagMeasure := (rfl)
+
 private instance isProbabilityMeasure_gaussHermiteCoord (N : ℕ) (p : Fin N × Fin N) :
     IsProbabilityMeasure
       (if p.1 = p.2 then gaussHermiteDiagMeasure else gaussHermiteOffDiagMeasure) := by
   split_ifs <;> infer_instance
+
 /-- `gaussHermiteMatrixMeasure N` is a probability measure. -/
 instance isProbabilityMeasure_gaussHermiteMatrixMeasure (N : ℕ) :
     IsProbabilityMeasure (gaussHermiteMatrixMeasure N) := by
   rw [gaussHermiteMatrixMeasure_def]; infer_instance
+
 /-- Marginal law of each coordinate under `gaussHermiteMatrixMeasure N`. -/
 theorem hasLaw_eval_gaussHermiteMatrixMeasure (N : ℕ) (p : Fin N × Fin N) :
     HasLaw (fun x : Fin N × Fin N → ℝ ↦ x p)
@@ -1193,6 +1219,7 @@ theorem hasLaw_eval_gaussHermiteMatrixMeasure (N : ℕ) (p : Fin N × Fin N) :
   (measurePreserving_eval
     (fun q : Fin N × Fin N ↦
       if q.1 = q.2 then gaussHermiteDiagMeasure else gaussHermiteOffDiagMeasure) p).hasLaw
+
 /-- Coordinate projections under `gaussHermiteMatrixMeasure N` are mutually independent. -/
 theorem iIndepFun_eval_gaussHermiteMatrixMeasure (N : ℕ) :
     iIndepFun (fun p : Fin N × Fin N ↦ fun x : Fin N × Fin N → ℝ ↦ x p)
@@ -1204,10 +1231,12 @@ theorem iIndepFun_eval_gaussHermiteMatrixMeasure (N : ℕ) :
 def gaussHermiteWignerMatrix (N : ℕ) (x : Fin N × Fin N → ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun i j ↦
     ((Real.sqrt N)⁻¹ : ℂ) * ((if i ≤ j then x (i, j) else x (j, i) : ℝ) : ℂ)
+
 /-- Definitional expansion of `ProbabilityTheory.gaussHermiteWignerMatrix`. -/
 theorem gaussHermiteWignerMatrix_def (N : ℕ) (x : Fin N × Fin N → ℝ) :
     gaussHermiteWignerMatrix N x = Matrix.of fun i j ↦
       ((Real.sqrt N)⁻¹ : ℂ) * ((if i ≤ j then x (i, j) else x (j, i) : ℝ) : ℂ) := (rfl)
+
 /-- Entrywise evaluation of `ProbabilityTheory.gaussHermiteWignerMatrix`. -/
 @[simp, grind =] theorem gaussHermiteWignerMatrix_apply (N : ℕ) (x : Fin N × Fin N → ℝ)
     (i j : Fin N) : gaussHermiteWignerMatrix N x i j =

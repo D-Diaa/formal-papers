@@ -53,20 +53,26 @@ open scoped ENNReal NNReal Topology
 namespace ProbabilityTheory
 
 private lemma im_real_mul (c : ℝ) (z : ℂ) : ((c : ℂ) * z).im = c * z.im := by simp
+
 private lemma im_add_real_mul (z w : ℂ) (c : ℝ) : (z + (c : ℂ) * w).im = z.im + c * w.im := by simp
+
 private lemma norm_ofReal_mul_nonneg {c : ℝ} (hc : 0 ≤ c) (z : ℂ) : ‖(c : ℂ) * z‖ = c * ‖z‖ := by
   rw [norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg hc]
+
 private lemma exp_mul_exp_neg_half (t : ℝ) :
     (Real.exp (t / 2) : ℂ) * (Real.exp (-t / 2) : ℂ) = 1 := by
   rw [← ofReal_mul, ← Real.exp_add, show t / 2 + -t / 2 = 0 by ring, Real.exp_zero, ofReal_one]
+
 private lemma notMem_support_of_im_pos (ρ : Measure ℝ) {w : ℂ} (hw : 0 < w.im) :
     w ∉ algebraMap ℝ ℂ '' ρ.support := by
   rintro ⟨x, -, hx⟩; exact hw.ne' (by simpa using (congrArg Complex.im hx).symm)
+
 private lemma analyticOnNhd_resolventTransform (ρ : Measure ℝ) [IsFiniteMeasure ρ] :
     AnalyticOnNhd ℂ (resolventTransform ρ) {w : ℂ | 0 < w.im} :=
   DifferentiableOn.analyticOnNhd (fun w hw ↦ (hasDerivAt_resolventTransform w
     (notMem_support_of_im_pos ρ hw)).differentiableAt.differentiableWithinAt)
     (isOpen_lt continuous_const Complex.continuous_im)
+
 private abbrev scaledRes (t : ℝ) (ζ : ℂ) (y : ℝ) : ℂ := (((Real.exp (-t / 2) * y : ℝ) : ℂ) - ζ)⁻¹
 
 /-! ### Poisson convolution and Stieltjes--Poisson identities -/
@@ -82,13 +88,16 @@ theorem poissonConv_def (η : ℝ) (ρ : Measure ℝ) (E : ℝ) :
 
 private lemma toNNReal_ne_zero_of_pos {η : ℝ} (hη : 0 < η) : η.toNNReal ≠ 0 := fun h ↦
   hη.ne' (by simpa [Real.coe_toNNReal η hη.le] using congrArg NNReal.toReal h)
+
 private lemma cauchyPDFReal_zero_nonneg (γ : ℝ≥0) (t : ℝ) : 0 ≤ cauchyPDFReal 0 γ t := by
   rw [cauchyPDFReal_def]; positivity
+
 private lemma cauchyPDFReal_zero_le {η : ℝ} (hη : 0 < η) (t : ℝ) :
     cauchyPDFReal 0 η.toNNReal t ≤ (Real.pi * η)⁻¹ := by
   rw [cauchyPDFReal_def, Real.coe_toNNReal η hη.le, sub_zero]
   exact (mul_le_mul_of_nonneg_left (inv_anti₀ (sq_pos_of_pos hη) (by nlinarith [sq_nonneg t]))
     (by positivity)).trans_eq (by have := Real.pi_ne_zero; have := hη.ne'; field_simp)
+
 private lemma continuous_cauchyPDFReal_zero (γ : ℝ≥0) : Continuous (cauchyPDFReal 0 γ) :=
   (TauCeti.Probability.contDiff_cauchyPDFReal (n := 0) 0 γ).continuous
 
@@ -402,19 +411,23 @@ private lemma sub_scaled_ne_zero (t : ℝ) {ζ : ℂ} (hζ : 0 < ζ.im) (y : ℝ
     ((Real.exp (-t / 2) * y : ℝ) : ℂ) - ζ ≠ 0 := fun h ↦ by
   have := congrArg Complex.im h
   rw [sub_im, ofReal_im, zero_im, zero_sub, neg_eq_zero] at this; exact hζ.ne' this
+
 private lemma norm_scaledRes_le (t : ℝ) {ζ : ℂ} (hζ : 0 < ζ.im) (y : ℝ) :
     ‖scaledRes t ζ y‖ ≤ ζ.im⁻¹ := by
   rw [norm_inv]; refine inv_anti₀ hζ ?_
   have h1 := Complex.abs_im_le_norm (((Real.exp (-t / 2) * y : ℝ) : ℂ) - ζ)
   rwa [sub_im, ofReal_im, zero_sub, abs_neg, abs_of_pos hζ] at h1
+
 private lemma memLp_scaledRes {ρ : Measure ℝ} [IsFiniteMeasure ρ] {t : ℝ} {ζ : ℂ}
     (hζ : 0 < ζ.im) : MemLp (scaledRes t ζ) (ENNReal.ofReal 2) ρ :=
   MemLp.of_bound (((continuous_ofReal.comp (continuous_const.mul continuous_id)).sub
     continuous_const).inv₀ (sub_scaled_ne_zero t hζ)).aestronglyMeasurable ζ.im⁻¹
     (ae_of_all _ (norm_scaledRes_le t hζ))
+
 private lemma integrable_scaledRes {ρ : Measure ℝ} [IsFiniteMeasure ρ] {t : ℝ} {ζ : ℂ}
     (hζ : 0 < ζ.im) : Integrable (scaledRes t ζ) ρ :=
   (memLp_scaledRes hζ).integrable (by norm_num)
+
 private lemma integral_norm_sq_scaledRes {ρ : Measure ℝ} [IsFiniteMeasure ρ] {t : ℝ} {ζ : ℂ}
     (hζ : 0 < ζ.im) :
     ∫ y, ‖scaledRes t ζ y‖ ^ 2 ∂ρ = (rescaledResolventTransform ρ t ζ).im / ζ.im := by
@@ -526,6 +539,7 @@ private lemma hasDerivAt_rescaledResolventTransform {ρ : Measure ℝ} [IsFinite
         rw [ofReal_mul]; linear_combination -(y : ℂ) * exp_mul_exp_neg_half t, mul_inv, mul_pow,
       inv_pow]
     field_simp [ofReal_ne_zero.mpr (Real.exp_ne_zero (t / 2))]
+
 private lemma norm_integral_mul_scaledRes_le {ρ : Measure ℝ} [IsFiniteMeasure ρ]
     {t₁ t₂ : ℝ} {ζ₁ ζ₂ : ℂ} (hζ₁ : 0 < ζ₁.im) (hζ₂ : 0 < ζ₂.im) :
     ‖∫ y, scaledRes t₁ ζ₁ y * scaledRes t₂ ζ₂ y ∂ρ‖ ≤
@@ -539,6 +553,7 @@ private lemma norm_integral_mul_scaledRes_le {ρ : Measure ℝ} [IsFiniteMeasure
       ∫ y, ‖scaledRes t₁ ζ₁ y‖ * ‖scaledRes t₂ ζ₂ y‖ ∂ρ by
     simpa only [norm_mul] using
       norm_integral_le_integral_norm (fun y ↦ scaledRes t₁ ζ₁ y * scaledRes t₂ ζ₂ y)).trans h
+
 private lemma one_sub_scale_mul_deriv_ne_zero {ρ : Measure ℝ} [IsFiniteMeasure ρ]
     {m : ℝ → ℂ → ℂ} (hm : IsSemicircularFlowTransform ρ m) {t : ℝ} (ht : 0 ≤ t)
     {z : ℂ} (hz : 0 < z.im) :
@@ -558,6 +573,7 @@ private lemma one_sub_scale_mul_deriv_ne_zero {ρ : Measure ℝ} [IsFiniteMeasur
           (mul_le_mul_of_nonneg_left hbd hσ).trans_eq (by ring)
       _ < 1 := (div_lt_one (by have := hm.im_pos ht hz; positivity)).2 (by linarith)
   exact fun h0 ↦ lt_irrefl (1 : ℝ) (by rwa [(sub_eq_zero.1 h0).symm, norm_one] at hlt)
+
 private lemma inv_sub_inv_zero {t : ℝ} {ζ z : ℂ} (hζ : 0 < ζ.im) (hz : 0 < z.im) (y : ℝ) :
     scaledRes t ζ y - scaledRes 0 z y =
       (((1 - Real.exp (-t / 2) : ℝ) : ℂ) * (y : ℂ) + (ζ - z)) *
@@ -567,6 +583,7 @@ private lemma inv_sub_inv_zero {t : ℝ} {ζ z : ℂ} (hζ : 0 < ζ.im) (hz : 0 
   simp only [scaledRes, neg_zero, zero_div, Real.exp_zero, one_mul, ofReal_sub, ofReal_one,
     ofReal_mul] at h1' h2' ⊢
   linear_combination -(((Real.exp (-t / 2) : ℂ) * y - ζ)⁻¹) * h2' + ((y : ℂ) - z)⁻¹ * h1'
+
 private lemma semicircularFlow_diff {ρ : Measure ℝ} [IsFiniteMeasure ρ] {m : ℝ → ℂ → ℂ}
     (hm : IsSemicircularFlowTransform ρ m) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
     {u z : ℂ} (hu : 0 < u.im) (hz : 0 < z.im) :
@@ -604,6 +621,7 @@ private lemma semicircularFlow_diff {ρ : Measure ℝ} [IsFiniteMeasure ρ] {m :
       ((c * σ s : ℝ) : ℂ) * (m s u - m t z) by
     simp only [ζs, ζt, ofReal_sub, ofReal_mul]; ring] at hsub
   simp only [ofReal_sub, ofReal_one] at hsub ⊢; linear_combination hsub
+
 private lemma continuousAt_semicircularFlow_prod {ρ : Measure ℝ} [IsFiniteMeasure ρ]
     {m : ℝ → ℂ → ℂ} (hm : IsSemicircularFlowTransform ρ m) {t : ℝ} (ht : 0 < t)
     {z : ℂ} (hz : 0 < z.im) :
@@ -833,6 +851,7 @@ private lemma exp_half_bounds {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
   exact ⟨by linarith [Real.one_le_exp (by positivity : (0 : ℝ) ≤ t / 2)], by linarith, he2, het,
     by rw [show 3 * t / 2 = t + t / 2 by ring, Real.exp_add]
        nlinarith [Real.exp_pos t, Real.exp_pos (t / 2)]⟩
+
 private lemma deriv_rescaledResolventTransform_eq {ρ : Measure ℝ} [IsFiniteMeasure ρ]
     (t : ℝ) {ζ : ℂ} (hζ : 0 < ζ.im) :
     deriv (rescaledResolventTransform ρ t) ζ =
@@ -864,6 +883,7 @@ private lemma deriv_rescaledResolventTransform_eq {ρ : Measure ℝ} [IsFiniteMe
     ((hana.deriv _ (hmul ζ hζ)).differentiableAt.hasDerivAt.comp ζ (hdm ζ)).const_mul _
   rw [hev.deriv_eq, h2.deriv, mul_comm _ (Real.exp (t / 2) : ℂ), ← mul_assoc, ← ofReal_mul,
     ← Real.exp_add, show t + t / 2 = 3 * t / 2 by ring]
+
 private lemma deriv_deriv_flow_eq {ρ : Measure ℝ} [IsFiniteMeasure ρ] {m : ℝ → ℂ → ℂ}
     (hm : IsSemicircularFlowTransform ρ m) {t : ℝ} (ht : 0 ≤ t) {z : ℂ} (hz : 0 < z.im) :
     let σ := semicircularFlowScale t; let ζ := z + (σ : ℂ) * m t z
@@ -891,10 +911,12 @@ private lemma deriv_deriv_flow_eq {ρ : Measure ℝ} [IsFiniteMeasure ρ] {m : �
     hdg.div ((hasDerivAt_const z (1 : ℂ)).sub (hdg.const_mul (σ : ℂ))) hden
   rw [hev.deriv_eq, hdq.deriv]
   dsimp only [g, Function.comp_def] at hden ⊢; simp only [ζ]; field_simp [hden]; ring
+
 private lemma im_ge_of_mem_closedBall {z₀ u : ℂ} {r : ℝ} (hu : u ∈ closedBall z₀ r) :
     z₀.im - r ≤ u.im := by
   rw [mem_closedBall, dist_eq_norm] at hu
   have h1 := (Complex.abs_im_le_norm (u - z₀)).trans hu; rw [sub_im, abs_le] at h1; linarith
+
 private lemma half_rpow_sub_one_le {x α : ℝ} (hx : 0 < x) (hα0 : 0 < α) :
     (x / 2) ^ (α - 1) ≤ 2 * x ^ (α - 1) := by
   rw [div_eq_mul_inv, Real.mul_rpow hx.le (by positivity), Real.inv_rpow (by positivity),
@@ -902,6 +924,7 @@ private lemma half_rpow_sub_one_le {x α : ℝ} (hx : 0 < x) (hα0 : 0 < α) :
   exact mul_le_mul_of_nonneg_right
     ((Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)).trans_eq (Real.rpow_one 2))
     (by positivity)
+
 private lemma norm_exp_mul_shift_sub_le {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (z m : ℂ) :
     ‖(Real.exp (t / 2) : ℂ) * (z + (semicircularFlowScale t : ℂ) * m) - z‖ ≤
       (Real.exp (t / 2) - 1) * ‖z‖ + Real.exp (t / 2) * semicircularFlowScale t * ‖m‖ := by
@@ -914,6 +937,7 @@ private lemma norm_exp_mul_shift_sub_le {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1
   exact (norm_add_le _ _).trans_eq (by
     rw [norm_ofReal_mul_nonneg hpos_e,
       norm_ofReal_mul_nonneg (mul_nonneg (Real.exp_pos _).le hσ0)])
+
 private lemma flow_sub_zero_eq_integral {ρ : Measure ℝ} [IsFiniteMeasure ρ] {m : ℝ → ℂ → ℂ}
     (hm : IsSemicircularFlowTransform ρ m) {t : ℝ} (ht : 0 ≤ t) {z : ℂ} (hz : 0 < z.im) :
     m t z - m 0 z = ∫ y, (scaledRes t (z + (semicircularFlowScale t : ℂ) * m t z) y -
@@ -925,6 +949,7 @@ private lemma flow_sub_zero_eq_integral {ρ : Measure ℝ} [IsFiniteMeasure ρ] 
     rw [hm.at_zero hz, hm.eq_rescaled ht hz, rescaledResolventTransform_eq_integral,
       ← rescaledResolventTransform_zero ρ z, rescaledResolventTransform_eq_integral]
   exact (integral_sub (integrable_scaledRes hζ) (integrable_scaledRes hz)).symm
+
 private lemma norm_flow_num_le {t : ℝ} (ht0 : 0 ≤ t) (y : ℝ) (m : ℂ) :
     ‖((1 - Real.exp (-t / 2) : ℝ) : ℂ) * (y : ℂ) + (semicircularFlowScale t : ℂ) * m‖ ≤
       (t / 2) * |y| + semicircularFlowScale t * ‖m‖ := by

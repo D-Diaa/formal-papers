@@ -50,9 +50,12 @@ namespace InformationTheory
 section BarenblattParametersAndSolutions
 /-- Barenblatt self-similar scaling parameter `μ(n, p) = 2 + n * (p - 1)`. -/
 def barenblattMu (n : ℕ) (p : ℝ) : ℝ := 2 + (n : ℝ) * (p - 1)
+
 theorem barenblattMu_def (n : ℕ) (p : ℝ) : barenblattMu n p = 2 + (n : ℝ) * (p - 1) := rfl
+
 @[simp, grind =] theorem barenblattMu_one (n : ℕ) : barenblattMu n 1 = 2 := by
   simp [barenblattMu_def]
+
 /-- For `n ≥ 1`, `0 < barenblattMu n p` iff `criticalMassExponent n < p`. -/
 theorem barenblattMu_pos_iff {n : ℕ} {p : ℝ} (hn : 1 ≤ n) :
     0 < barenblattMu n p ↔ criticalMassExponent n < p := by
@@ -60,6 +63,7 @@ theorem barenblattMu_pos_iff {n : ℕ} {p : ℝ} (hn : 1 ≤ n) :
   rw [criticalMassExponent_lt_iff hn, barenblattMu_def,
     show 2 + (n : ℝ) * (p - 1) = (n : ℝ) * (2 / (n : ℝ) + p - 1) by field_simp [hn0.ne']; ring,
     mul_pos_iff_of_pos_left hn0]
+
 /-- Above `criticalVarianceExponent n`, `barenblattMu n p` is strictly positive for all `n`. -/
 theorem barenblattMu_pos_of_gt_criticalVarianceExponent {n : ℕ} {p : ℝ}
     (hp : criticalVarianceExponent n < p) : 0 < barenblattMu n p := by
@@ -67,22 +71,28 @@ theorem barenblattMu_pos_of_gt_criticalVarianceExponent {n : ℕ} {p : ℝ}
   · simp [barenblattMu_def]
   · exact (barenblattMu_pos_iff hn).mpr
       ((criticalMassExponent_lt_criticalVarianceExponent hn).trans hp)
+
 /-- Barenblatt quadratic coefficient `(p - 1) / (2 * μ(n, p) * p)`, guarded to `0` when
 `μ(n, p) = 0` or `p = 0`. -/
 def barenblattLambda (n : ℕ) (p : ℝ) : ℝ :=
   if barenblattMu n p = 0 ∨ p = 0 then 0 else (p - 1) / (2 * barenblattMu n p * p)
+
 theorem barenblattLambda_def (n : ℕ) (p : ℝ) : barenblattLambda n p =
     if barenblattMu n p = 0 ∨ p = 0 then 0 else (p - 1) / (2 * barenblattMu n p * p) := rfl
+
 theorem barenblattLambda_of_ne {n : ℕ} {p : ℝ} (hmu : barenblattMu n p ≠ 0) (hp : p ≠ 0) :
     barenblattLambda n p = (p - 1) / (2 * barenblattMu n p * p) :=
   ite_eq_right_iff.mpr fun h ↦ absurd h (not_or.mpr ⟨hmu, hp⟩)
+
 @[simp, grind =] theorem barenblattLambda_one (n : ℕ) : barenblattLambda n 1 = 0 := by
   rw [barenblattLambda_def]; split_ifs <;> simp_all
+
 theorem barenblattLambda_pos {n : ℕ} {p : ℝ} (hp : 1 < p) : 0 < barenblattLambda n p := by
   have hmu : 0 < barenblattMu n p := by
     rw [barenblattMu_def]; linarith [mul_nonneg (Nat.cast_nonneg n) (sub_pos.mpr hp).le]
   rw [barenblattLambda_of_ne hmu.ne' (zero_lt_one.trans hp).ne']
   exact div_pos (sub_pos.mpr hp) (by positivity)
+
 theorem barenblattLambda_neg {n : ℕ} {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (hmu : 0 < barenblattMu n p) : barenblattLambda n p < 0 := by
   rw [barenblattLambda_of_ne hmu.ne' hp0.ne']
@@ -95,22 +105,28 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def barenblattProfile (p C : ℝ) (x : E) : ℝ :=
   if p = 1 then 0
   else (max (C - barenblattLambda (Module.finrank ℝ E) p * ‖x‖ ^ 2) 0) ^ (1 / (p - 1))
+
 theorem barenblattProfile_def (p C : ℝ) (x : E) : barenblattProfile p C x =
     if p = 1 then 0
     else (max (C - barenblattLambda (Module.finrank ℝ E) p * ‖x‖ ^ 2) 0) ^ (1 / (p - 1)) := rfl
+
 theorem barenblattProfile_of_ne_one {p : ℝ} (hp : p ≠ 1) (C : ℝ) (x : E) :
     barenblattProfile p C x =
       (max (C - barenblattLambda (Module.finrank ℝ E) p * ‖x‖ ^ 2) 0) ^ (1 / (p - 1)) :=
   ite_eq_right_iff.mpr fun h ↦ absurd h hp
+
 @[simp, grind =] theorem barenblattProfile_one (C : ℝ) (x : E) : barenblattProfile 1 C x = 0 :=
   ite_eq_left_iff.mpr fun h ↦ absurd rfl h
+
 theorem barenblattProfile_nonneg (p C : ℝ) (x : E) : 0 ≤ barenblattProfile p C x := by
   rw [barenblattProfile_def]; split_ifs
   · exact le_rfl
   · exact Real.rpow_nonneg (le_max_right _ _) _
+
 theorem barenblattProfile_neg (p C : ℝ) (x : E) :
     barenblattProfile p C (-x) = barenblattProfile p C x := by
   simp only [barenblattProfile_def, norm_neg]
+
 /-- For `p ≠ 1`, `barenblattProfile p C x` is positive iff `0 < C - λ(n, p) * ‖x‖²`. -/
 theorem barenblattProfile_pos_iff {p C : ℝ} (hp : p ≠ 1) (x : E) :
     0 < barenblattProfile p C x ↔ 0 < C - barenblattLambda (Module.finrank ℝ E) p * ‖x‖ ^ 2 := by
@@ -119,17 +135,20 @@ theorem barenblattProfile_pos_iff {p C : ℝ} (hp : p ≠ 1) (x : E) :
       rw [max_eq_right hle, Real.zero_rpow (one_div_ne_zero (sub_ne_zero.mpr hp))] at hx
       exact lt_irrefl 0 hx,
     fun hx ↦ by rw [max_eq_left hx.le]; exact Real.rpow_pos_of_pos hx _⟩
+
 /-- For `p ≠ 1`, positivity of `barenblattProfile p C x` implies `0 < C - λ(n, p) * ‖x‖²`. -/
 theorem pos_sub_barenblattLambda_of_barenblattProfile_pos {p C : ℝ} {x : E} (hp : p ≠ 1)
     (hx : 0 < barenblattProfile p C x) :
     0 < C - barenblattLambda (Module.finrank ℝ E) p * ‖x‖ ^ 2 :=
   (barenblattProfile_pos_iff hp x).mp hx
+
 /-- For `0 < p < 1`, `0 < μ(n, p)`, and `0 < C`, `barenblattProfile p C` is everywhere positive. -/
 theorem barenblattProfile_pos_of_lt_one {p C : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (hmu : 0 < barenblattMu (Module.finrank ℝ E) p) (hC : 0 < C) (x : E) :
     0 < barenblattProfile p C x := by
   rw [barenblattProfile_pos_iff hp1.ne]
   have := barenblattLambda_neg hp0 hp1 hmu; nlinarith [sq_nonneg ‖x‖]
+
 /-- For `p ≠ 1` where `0 ≤ C - λ(n, p) * ‖x‖²`, `(M̃_p x) ^ (p - 1) = C - λ(n, p) * ‖x‖²`. -/
 theorem barenblattProfile_rpow_sub_one {p C : ℝ} (hp : p ≠ 1) {x : E}
     (hx : 0 ≤ C - barenblattLambda (Module.finrank ℝ E) p * ‖x‖ ^ 2) :
@@ -137,6 +156,7 @@ theorem barenblattProfile_rpow_sub_one {p C : ℝ} (hp : p ≠ 1) {x : E}
       C - barenblattLambda (Module.finrank ℝ E) p * ‖x‖ ^ 2 := by
   rw [barenblattProfile_of_ne_one hp, max_eq_left hx, ← Real.rpow_mul hx,
     one_div_mul_cancel (sub_ne_zero.mpr hp), Real.rpow_one]
+
 /-- For `1 < p`, `C - λ(n, p) * ‖x‖² ≤ (barenblattProfile p C x) ^ (p - 1)` everywhere. -/
 theorem sub_barenblattLambda_le_barenblattProfile_rpow_sub_one {p C : ℝ} (hp : 1 < p) (x : E) :
     C - barenblattLambda (Module.finrank ℝ E) p * ‖x‖ ^ 2 ≤
@@ -147,9 +167,11 @@ theorem sub_barenblattLambda_le_barenblattProfile_rpow_sub_one {p C : ℝ} (hp :
     rw [barenblattProfile_of_ne_one hp.ne', max_eq_right hx_lt.le,
       Real.zero_rpow (one_div_ne_zero (sub_ne_zero.mpr hp.ne')),
       Real.zero_rpow (sub_ne_zero.mpr hp.ne')]; exact hx_lt.le
+
 private lemma continuous_barenblattQuadratic (p C : ℝ) :
     Continuous (fun y : E ↦ C - barenblattLambda (Module.finrank ℝ E) p * ‖y‖ ^ 2) :=
   continuous_const.sub (continuous_const.mul (continuous_norm.pow 2))
+
 /-- Continuity of `barenblattProfile p C` for `1 < p`, and for `0 < p < 1` with `0 < μ`, `0 < C`. -/
 theorem continuous_barenblattProfile {p C : ℝ}
     (hp : 1 < p ∨ (0 < p ∧ p < 1 ∧ 0 < barenblattMu (Module.finrank ℝ E) p ∧ 0 < C)) :
@@ -164,27 +186,33 @@ theorem continuous_barenblattProfile {p C : ℝ}
     have hpos := pos_sub_barenblattLambda_of_barenblattProfile_pos hp1.ne
       (barenblattProfile_pos_of_lt_one hp0 hp1 hmu hC x)
     rw [max_eq_left hpos.le]; exact hpos.ne'
+
 /-- Self-similar Barenblatt solution
 `M_p(x, t) = dilateDensity (t ^ (-1 / μ)) (barenblattProfile p C) x` for `t > 0`, `μ(n, p) ≠ 0`,
 guarded to `0` otherwise. -/
 def barenblattSolution (p C t : ℝ) (x : E) : ℝ :=
   if t ≤ 0 ∨ barenblattMu (Module.finrank ℝ E) p = 0 then 0
   else dilateDensity (t ^ (-(1 / barenblattMu (Module.finrank ℝ E) p))) (barenblattProfile p C) x
+
 theorem barenblattSolution_def (p C t : ℝ) (x : E) : barenblattSolution p C t x =
     if t ≤ 0 ∨ barenblattMu (Module.finrank ℝ E) p = 0 then 0
     else dilateDensity (t ^ (-(1 / barenblattMu (Module.finrank ℝ E) p)))
       (barenblattProfile p C) x := rfl
+
 @[simp, grind =] theorem barenblattSolution_of_nonpos (p C : ℝ) {t : ℝ} (ht : t ≤ 0) (x : E) :
     barenblattSolution p C t x = 0 := by simp [barenblattSolution_def, ht]
+
 theorem barenblattSolution_nonneg (p C t : ℝ) (x : E) : 0 ≤ barenblattSolution p C t x := by
   rw [barenblattSolution_def]; split_ifs
   · exact le_rfl
   · exact dilateDensity_nonneg _ (barenblattProfile_nonneg p C) x
+
 theorem barenblattSolution_neg (p C t : ℝ) (x : E) :
     barenblattSolution p C t (-x) = barenblattSolution p C t x := by
   rw [barenblattSolution_def, barenblattSolution_def]; split_ifs
   · rfl
   · simp only [dilateDensity_apply, smul_neg, barenblattProfile_neg]
+
 /-- For `0 < t` and `μ(n, p) ≠ 0`, `barenblattSolution p C t` equals the `t ^ (-1 / μ)` density
 dilation of `barenblattProfile p C`. -/
 theorem barenblattSolution_eq_dilateDensity {p C t : ℝ} (ht : 0 < t)
@@ -194,6 +222,7 @@ theorem barenblattSolution_eq_dilateDensity {p C t : ℝ} (ht : 0 < t)
         (barenblattProfile p C) := funext fun x ↦ by
   rw [barenblattSolution_def]
   exact ite_eq_right_iff.mpr fun h ↦ absurd h (not_or.mpr ⟨ht.not_ge, hmu⟩)
+
 theorem barenblattSolution_apply {p C t : ℝ} (ht : 0 < t)
     (hmu : barenblattMu (Module.finrank ℝ E) p ≠ 0) (x : E) :
     barenblattSolution p C t x =
@@ -218,10 +247,12 @@ private lemma densityFirstMoment_eq_zero_of_even {f : E → ℝ} (heven : ∀ x,
       change f (-x) • (-x) = _; rw [heven, smul_neg], integral_neg] at hcomp; exact hcomp.symm
   exact (smul_eq_zero.mp (show (2 : ℝ) • (∫ x : E, f x • x) = 0 by
     rw [two_smul]; exact add_eq_zero_iff_eq_neg.mpr hneg)).resolve_left two_ne_zero
+
 /-- The first moment of `barenblattProfile p C` vanishes by even symmetry. -/
 theorem densityFirstMoment_barenblattProfile (p C : ℝ) :
     densityFirstMoment (barenblattProfile p C : E → ℝ) = 0 :=
   densityFirstMoment_eq_zero_of_even (barenblattProfile_neg p C)
+
 /-- Non-vacuity witness: for every `p > 1`, there exists `C > 0` such that `barenblattProfile p C`
 is a probability density with finite second moment and strictly positive integrable `p`-th power. -/
 theorem exists_hasFiniteSecondMoment_barenblattProfile {p : ℝ} (hp : 1 < p) :
@@ -285,12 +316,14 @@ theorem exists_hasFiniteSecondMoment_barenblattProfile {p : ℝ} (hp : 1 < p) :
     (hcontC.rpow_const fun _ ↦ Or.inr (zero_lt_one.trans hp).le).integrable_of_hasCompactSupport
       ((hcomp C).mono fun x hx h0 ↦ hx (by simp [h0, (zero_lt_one.trans hp).ne'])),
     hpos_int C hC p (zero_lt_one.trans hp)⟩
+
 /-- Mass conservation of `barenblattSolution` for `0 < t` and `μ(n, p) ≠ 0`. -/
 theorem integral_barenblattSolution {p C t : ℝ} (ht : 0 < t)
     (hmu : barenblattMu (Module.finrank ℝ E) p ≠ 0) :
     ∫ x : E, barenblattSolution p C t x = ∫ x : E, barenblattProfile p C x := by
   rw [barenblattSolution_eq_dilateDensity ht hmu,
     integral_dilateDensity (Real.rpow_pos_of_pos ht _).ne']
+
 /-- `barenblattSolution p C t` is a probability density whenever `barenblattProfile p C` is, for
 `0 < t` and `μ(n, p) ≠ 0`. -/
 theorem isProbabilityDensity_barenblattSolution {p C t : ℝ} (ht : 0 < t)
@@ -299,10 +332,12 @@ theorem isProbabilityDensity_barenblattSolution {p C t : ℝ} (ht : 0 < t)
     IsProbabilityDensity (barenblattSolution p C t : E → ℝ) := by
   rw [barenblattSolution_eq_dilateDensity ht hmu]
   exact isProbabilityDensity_dilateDensity (Real.rpow_pos_of_pos ht _).ne' hM
+
 /-- The first moment of `barenblattSolution p C t` vanishes by even symmetry. -/
 theorem densityFirstMoment_barenblattSolution (p C t : ℝ) :
     densityFirstMoment (barenblattSolution p C t : E → ℝ) = 0 :=
   densityFirstMoment_eq_zero_of_even (barenblattSolution_neg p C t)
+
 /-- Scaling of the second moment along `barenblattSolution` for `0 < t` and `μ(n, p) ≠ 0`. -/
 theorem densitySecondMoment_barenblattSolution {p C t : ℝ} (ht : 0 < t)
     (hmu : barenblattMu (Module.finrank ℝ E) p ≠ 0) :
@@ -312,6 +347,7 @@ theorem densitySecondMoment_barenblattSolution {p C t : ℝ} (ht : 0 < t)
   rw [barenblattSolution_eq_dilateDensity ht hmu,
     densitySecondMoment_dilateDensity (Real.rpow_pos_of_pos ht _), ← Real.rpow_mul ht.le]
   congr 2; ring
+
 /-- Scaling of `∫ (barenblattSolution p C t x) ^ p` for `0 < t` and `μ(n, p) ≠ 0`. -/
 theorem integral_rpow_barenblattSolution {p C t : ℝ} (ht : 0 < t)
     (hmu : barenblattMu (Module.finrank ℝ E) p ≠ 0) :
@@ -321,6 +357,7 @@ theorem integral_rpow_barenblattSolution {p C t : ℝ} (ht : 0 < t)
   rw [barenblattSolution_eq_dilateDensity ht hmu,
     integral_rpow_dilateDensity (Real.rpow_pos_of_pos ht _) (barenblattProfile_nonneg p C) p,
     ← Real.rpow_mul ht.le]; congr 2; ring
+
 /-- Logarithmic time-evolution of `renyiDiffEntropy p` along `barenblattSolution` for `0 < t`,
 `p ≠ 1`, `μ(n, p) ≠ 0`, and `0 < ∫ M̃_p ^ p`. -/
 theorem renyiDiffEntropy_barenblattSolution {p C t : ℝ} (ht : 0 < t) (hp : p ≠ 1)
@@ -331,6 +368,7 @@ theorem renyiDiffEntropy_barenblattSolution {p C t : ℝ} (ht : 0 < t) (hp : p �
         ((Module.finrank ℝ E : ℝ) / barenblattMu (Module.finrank ℝ E) p) * Real.log t := by
   rw [barenblattSolution_eq_dilateDensity ht hmu, renyiDiffEntropy_dilateDensity
     (Real.rpow_pos_of_pos ht _) hp (barenblattProfile_nonneg p C) hI, Real.log_rpow ht]; ring
+
 /-- Time-linearity of Rényi entropy power on `barenblattSolution`. -/
 theorem renyiEntropyPower_barenblattSolution {p C t : ℝ} (hdim : 0 < Module.finrank ℝ E)
     (ht : 0 < t) (hp : p ≠ 1) (hmu : barenblattMu (Module.finrank ℝ E) p ≠ 0)
@@ -342,6 +380,7 @@ theorem renyiEntropyPower_barenblattSolution {p C t : ℝ} (hdim : 0 < Module.fi
     ← Real.rpow_mul ht.le, show -(1 / barenblattMu (Module.finrank ℝ E) p) *
       -(2 + (Module.finrank ℝ E : ℝ) * (p - 1)) = 1 by
         rw [barenblattMu_def] at hmu ⊢; field_simp [hmu], Real.rpow_one]
+
 /-- First time derivative of Rényi entropy power along `barenblattSolution`. -/
 theorem hasDerivAt_renyiEntropyPower_barenblattSolution {p C t : ℝ}
     (hdim : 0 < Module.finrank ℝ E) (ht : 0 < t) (hp : p ≠ 1)
@@ -352,6 +391,7 @@ theorem hasDerivAt_renyiEntropyPower_barenblattSolution {p C t : ℝ}
   refine (((hasDerivAt_id t).const_mul _).congr_of_eventuallyEq ?_).congr_deriv (mul_one _)
   filter_upwards [lt_mem_nhds ht] with s hs
   exact renyiEntropyPower_barenblattSolution hdim hs hp hmu hI
+
 /-- Second time derivative of Rényi entropy power along `barenblattSolution` vanishes. -/
 theorem hasDerivAt_deriv_renyiEntropyPower_barenblattSolution {p C t : ℝ}
     (hdim : 0 < Module.finrank ℝ E) (ht : 0 < t) (hp : p ≠ 1)
@@ -376,6 +416,7 @@ private lemma hasFDerivAt_barenblattQuadratic (p C : ℝ) (x : E) :
   refine (((hnorm.const_mul (-barenblattLambda (Module.finrank ℝ E) p)).const_add C)
     |>.congr_of_eventuallyEq (Eventually.of_forall fun _ ↦ by ring)).congr_fderiv ?_
   ext _; simp only [smul_apply, smul_eq_mul]; ring
+
 /-- On `{x | 0 < barenblattProfile p C x}` (`p ≠ 1`), `(M̃_p) ^ (p - 1)` has Fréchet derivative
 `(-2 * λ(n, p)) • innerSL ℝ x`. -/
 theorem hasFDerivAt_barenblattProfile_rpow_sub_one {p C : ℝ} {x : E} (hp : p ≠ 1)
@@ -386,6 +427,7 @@ theorem hasFDerivAt_barenblattProfile_rpow_sub_one {p C : ℝ} {x : E} (hp : p �
   filter_upwards [(continuous_barenblattQuadratic (E := E) p C).tendsto x
     (lt_mem_nhds (pos_sub_barenblattLambda_of_barenblattProfile_pos hp hx))] with y hy
   exact barenblattProfile_rpow_sub_one hp hy.le
+
 /-- Formula for `fderiv ℝ (fun y ↦ (barenblattProfile p C y) ^ (p - 1)) x` on
 `{x | 0 < barenblattProfile p C x}` when `p ≠ 1`. -/
 theorem fderiv_barenblattProfile_rpow_sub_one {p C : ℝ} {x : E} (hp : p ≠ 1)
@@ -393,6 +435,7 @@ theorem fderiv_barenblattProfile_rpow_sub_one {p C : ℝ} {x : E} (hp : p ≠ 1)
     fderiv ℝ (fun y : E ↦ (barenblattProfile p C y) ^ (p - 1)) x =
       (-2 * barenblattLambda (Module.finrank ℝ E) p) • innerSL ℝ x :=
   (hasFDerivAt_barenblattProfile_rpow_sub_one hp hx).fderiv
+
 /-- On `{x | 0 < barenblattProfile p C x}` (`p ≠ 0`, `p ≠ 1`, `μ ≠ 0`), `(M̃_p) ^ p` has Fréchet
 derivative `(-(1 / μ(n, p)) * M̃_p x) • innerSL ℝ x`. -/
 theorem hasFDerivAt_barenblattProfile_rpow {p C : ℝ} {x : E} (hp0 : p ≠ 0) (hp1 : p ≠ 1)
@@ -414,6 +457,7 @@ theorem hasFDerivAt_barenblattProfile_rpow {p C : ℝ} {x : E} (hp0 : p ≠ 0) (
       rw [show p / (p - 1) - 1 = 1 / (p - 1) by field_simp [hp1_ne]; ring,
         barenblattProfile_of_ne_one hp1, max_eq_left hx'.le],
     barenblattLambda_of_ne hmu hp0]; field_simp [hp1_ne, hp0, hmu]
+
 /-- Formula for `fderiv ℝ (fun y ↦ (barenblattProfile p C y) ^ p) x` on
 `{x | 0 < barenblattProfile p C x}` when `p ≠ 0`, `p ≠ 1`, and `μ(n, p) ≠ 0`. -/
 theorem fderiv_barenblattProfile_rpow {p C : ℝ} {x : E} (hp0 : p ≠ 0) (hp1 : p ≠ 1)
@@ -439,6 +483,7 @@ private lemma setIntegral_pos_barenblattProfile_const_mul {p C c : ℝ} (hp1 : p
     densitySecondMoment_def]
   congr 1; exact setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
     have h0 := le_antisymm (not_lt.mp hx) (barenblattProfile_nonneg p C x); simp [h0]
+
 /-- Exact evaluation of `pFisherNumerator` on `barenblattProfile`:
 `J_p(M̃_p) = (1 / μ²) * E(M̃_p)`. -/
 theorem pFisherNumerator_barenblattProfile {p C : ℝ} (hp0 : p ≠ 0) (hp1 : p ≠ 1)
@@ -450,6 +495,7 @@ theorem pFisherNumerator_barenblattProfile {p C : ℝ} (hp0 : p ≠ 0) (hp1 : p 
   exact setIntegral_pos_barenblattProfile_const_mul hp1 fun x hx ↦ by
     rw [fderiv_barenblattProfile_rpow hp0 hp1 hmu hx, norm_smul, Real.norm_eq_abs,
       innerSL_apply_norm, mul_pow, sq_abs]; field_simp [hx.ne', hmu]
+
 /-- Exact radial derivative integral on `{x | 0 < M̃_p x}`:
 `∫_{0 < M̃_p} D(M̃_p ^ p)(x)(x) = -(1 / μ) * E(M̃_p)`. -/
 theorem setIntegral_fderiv_barenblattProfile_rpow_apply {p C : ℝ} (hp0 : p ≠ 0) (hp1 : p ≠ 1)
@@ -461,6 +507,7 @@ theorem setIntegral_fderiv_barenblattProfile_rpow_apply {p C : ℝ} (hp0 : p ≠
   setIntegral_pos_barenblattProfile_const_mul hp1 fun x hx ↦ by
     rw [fderiv_barenblattProfile_rpow hp0 hp1 hmu hx, smul_apply,
       innerSL_apply_apply, real_inner_self_eq_norm_sq, smul_eq_mul]; ring
+
 /-- Second moment of `barenblattProfile` under radial IBP: `E(M̃_p) = n * μ * ∫ M̃_p ^ p`. -/
 theorem densitySecondMoment_barenblattProfile_eq_of_ibp {p C : ℝ} (hp0 : p ≠ 0) (hp1 : p ≠ 1)
     (hmu : barenblattMu (Module.finrank ℝ E) p ≠ 0)
@@ -477,6 +524,7 @@ theorem densitySecondMoment_barenblattProfile_eq_of_ibp {p C : ℝ} (hp0 : p ≠
       densitySecondMoment (barenblattProfile p C : E → ℝ)) =
       -densitySecondMoment (barenblattProfile p C : E → ℝ) := by field_simp [hmu]
   linarith
+
 /-- Exact `p`-Fisher information of `barenblattProfile` under radial IBP: `I_p(M̃_p) = n / μ`. -/
 theorem pFisherInfo_barenblattProfile {p C : ℝ} (hp0 : p ≠ 0) (hp1 : p ≠ 1)
     (hmu : barenblattMu (Module.finrank ℝ E) p ≠ 0)
@@ -488,6 +536,7 @@ theorem pFisherInfo_barenblattProfile {p C : ℝ} (hp0 : p ≠ 0) (hp1 : p ≠ 1
       (Module.finrank ℝ E : ℝ) / barenblattMu (Module.finrank ℝ E) p := by
   rw [pFisherInfo_def, pFisherNumerator_barenblattProfile hp0 hp1 hmu,
     densitySecondMoment_barenblattProfile_eq_of_ibp hp0 hp1 hmu hibp]; field_simp [hmu, hI]
+
 /-- Equality attainment in `p`-Cramér–Rao for `barenblattProfile`. -/
 theorem p_cramerRao_barenblattProfile_eq {p C : ℝ} (hp0 : p ≠ 0) (hp1 : p ≠ 1)
     (hmu : barenblattMu (Module.finrank ℝ E) p ≠ 0)
@@ -500,6 +549,7 @@ theorem p_cramerRao_barenblattProfile_eq {p C : ℝ} (hp0 : p ≠ 0) (hp1 : p �
       (Module.finrank ℝ E : ℝ) ^ 2 * ∫ x : E, (barenblattProfile p C x) ^ p := by
   rw [pFisherInfo_barenblattProfile hp0 hp1 hmu hI hibp,
     densitySecondMoment_barenblattProfile_eq_of_ibp hp0 hp1 hmu hibp]; field_simp [hmu]
+
 /-- Rényi-entropy equality attainment in `p`-Cramér–Rao for `barenblattProfile`. -/
 theorem p_cramerRao_exp_renyiDiffEntropy_barenblattProfile_eq {p C : ℝ} (hp0 : p ≠ 0) (hp1 : p ≠ 1)
     (hmu : barenblattMu (Module.finrank ℝ E) p ≠ 0)
@@ -513,6 +563,7 @@ theorem p_cramerRao_exp_renyiDiffEntropy_barenblattProfile_eq {p C : ℝ} (hp0 :
         Real.exp ((1 - p) * renyiDiffEntropy p (barenblattProfile p C : E → ℝ)) := by
   rw [exp_one_sub_mul_renyiDiffEntropy hp1 hI,
     p_cramerRao_barenblattProfile_eq hp0 hp1 hmu hI.ne' hibp]
+
 /-- Scaling of `pFisherInfo` along `barenblattSolution`: `I_p(M_p(·, t)) = t⁻¹ * I_p(M̃_p)` for
 `0 < t` and `μ(n, p) ≠ 0`. -/
 theorem pFisherInfo_barenblattSolution {p C t : ℝ} (ht : 0 < t)
@@ -524,6 +575,7 @@ theorem pFisherInfo_barenblattSolution {p C t : ℝ} (ht : 0 < t)
     ← Real.rpow_mul ht.le, show -(1 / barenblattMu (Module.finrank ℝ E) p) *
       (2 + (Module.finrank ℝ E : ℝ) * (p - 1)) = -1 by
       rw [barenblattMu_def] at hmu ⊢; field_simp [hmu], Real.rpow_neg_one]
+
 /-- Generalized De Bruijn identity along `barenblattSolution`:
 `d/dt H_p(M_p(·, t)) = I_p(M_p(·, t))`. -/
 theorem hasDerivAt_renyiDiffEntropy_barenblattSolution {p C t : ℝ} (ht : 0 < t) (hp0 : p ≠ 0)
@@ -539,6 +591,7 @@ theorem hasDerivAt_renyiDiffEntropy_barenblattSolution {p C t : ℝ} (ht : 0 < t
         exact renyiDiffEntropy_barenblattSolution hs hp1 hmu hI)).congr_deriv ?_
   rw [pFisherInfo_barenblattSolution ht hmu, pFisherInfo_barenblattProfile hp0 hp1 hmu hI.ne' hibp,
     mul_comm]
+
 /-- Nonlinear second-moment growth along `barenblattSolution` under radial IBP:
 `d/dt E(M_p(·, t)) = 2 * n * ∫ M_p(·, t) ^ p`. -/
 theorem hasDerivAt_densitySecondMoment_barenblattSolution {p C t : ℝ} (ht : 0 < t) (hp0 : p ≠ 0)
@@ -566,6 +619,7 @@ def barenblattIsoperimetricConst (E : Type*) [NormedAddCommGroup E] [InnerProduc
     [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (p C : ℝ) : ℝ :=
   renyiEntropyPower p (barenblattProfile p C : E → ℝ) *
     pFisherInfo p (barenblattProfile p C : E → ℝ)
+
 theorem barenblattIsoperimetricConst_def (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (p C : ℝ) :
     barenblattIsoperimetricConst E p C =
@@ -586,6 +640,7 @@ theorem barenblattIsoperimetricConst_pos {p C : ℝ} (hdim : 0 < Module.finrank 
     0 < barenblattIsoperimetricConst E p C := by
   rw [barenblattIsoperimetricConst_def, pFisherInfo_barenblattProfile hp0 hp1 hmu.ne' hI hibp]
   exact mul_pos (renyiEntropyPower_pos hdim p _) (div_pos (Nat.cast_pos.mpr hdim) hmu)
+
 /-- Time-invariance of the isoperimetric product `N_p * I_p` along `barenblattSolution` for
 `0 < finrank ℝ E`, `0 < t`, `p ≠ 1`, `μ(n, p) ≠ 0`, and `0 < ∫ M̃_p ^ p`. -/
 theorem renyiEntropyPower_mul_pFisherInfo_barenblattSolution {p C t : ℝ}
@@ -795,12 +850,14 @@ theorem bochner_hessian_trace_decomp {n : ℕ} (p : ℝ) (H : Matrix (Fin n) (Fi
   rw [show (∑ i : Fin n, ∑ j : Fin n, if i = j then H i i else 0) = T by simp [T, Matrix.trace],
     show (∑ i : Fin n, ∑ j : Fin n, if i = j then (1 : ℝ) else 0) = (n : ℝ) by simp]
   field_simp [Nat.cast_ne_zero.mpr hn]; ring
+
 /-- For `n ≥ 1`, `0 ≤ 1 / n + p - 1` iff `sobolevThresholdExponent n ≤ p`. -/
 theorem savareToscani_trace_coeff_nonneg_iff {n : ℕ} {p : ℝ} (hn : 1 ≤ n) :
     0 ≤ 1 / (n : ℝ) + p - 1 ↔ sobolevThresholdExponent n ≤ p := by
   rw [sobolevThresholdExponent_of_ne_zero (by omega),
     show 1 / (n : ℝ) + p - 1 = p - ((n : ℝ) - 1) / (n : ℝ) by
       field_simp [(Nat.cast_pos.mpr hn).ne']; ring, sub_nonneg]
+
 /-- For `n ≥ 1` and `sobolevThresholdExponent n ≤ p`, the Bochner–Hessian quadratic form is
 nonnegative for every `H : Matrix (Fin n) (Fin n) ℝ`. -/
 theorem bochner_hessian_quad_nonneg {n : ℕ} (hn : 1 ≤ n) {p : ℝ}
@@ -809,6 +866,7 @@ theorem bochner_hessian_quad_nonneg {n : ℕ} (hn : 1 ≤ n) {p : ℝ}
   rw [bochner_hessian_trace_decomp]
   exact add_nonneg (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
     (mul_nonneg ((savareToscani_trace_coeff_nonneg_iff hn).mpr hp) (sq_nonneg _))
+
 /-- Sharpness counterexample for `n ≥ 3`: there exist `p ∈ (criticalVarianceExponent n,
 sobolevThresholdExponent n)` and `H = 1` making the Bochner–Hessian quadratic form negative. -/
 theorem exists_gt_criticalVarianceExponent_neg_bochner_hessian_quad {n : ℕ} (hn : 3 ≤ n) :
@@ -846,22 +904,26 @@ def delPinoDolbeaultDensity (p : ℝ) (u : E → ℝ) (x : E) : ℝ :=
   let q := MeasureTheory.delPinoDolbeaultQ p
   if (∫ y, |u y| ^ (2 * q)) = 0 then 0
   else (|u x| / (∫ y, |u y| ^ (2 * q)) ^ (1 / (2 * q))) ^ (2 * q)
+
 theorem delPinoDolbeaultDensity_def (p : ℝ) (u : E → ℝ) (x : E) : delPinoDolbeaultDensity p u x =
     let q := MeasureTheory.delPinoDolbeaultQ p
     if (∫ y, |u y| ^ (2 * q)) = 0 then 0
     else (|u x| / (∫ y, |u y| ^ (2 * q)) ^ (1 / (2 * q))) ^ (2 * q) := rfl
+
 theorem delPinoDolbeaultDensity_of_pos {p : ℝ} {u : E → ℝ}
     (hpos : 0 < ∫ y, |u y| ^ (2 * MeasureTheory.delPinoDolbeaultQ p)) (x : E) :
     delPinoDolbeaultDensity p u x =
       (|u x| / (∫ y, |u y| ^ (2 * MeasureTheory.delPinoDolbeaultQ p)) ^
         (1 / (2 * MeasureTheory.delPinoDolbeaultQ p))) ^
         (2 * MeasureTheory.delPinoDolbeaultQ p) := ite_eq_right_iff.mpr fun h ↦ absurd h hpos.ne'
+
 theorem delPinoDolbeaultDensity_nonneg (p : ℝ) (u : E → ℝ) (x : E) :
     0 ≤ delPinoDolbeaultDensity p u x := by
   rw [delPinoDolbeaultDensity_def]; dsimp only; split_ifs
   · exact le_rfl
   · exact Real.rpow_nonneg (div_nonneg (abs_nonneg _) (Real.rpow_nonneg
       (integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _) _)) _
+
 private lemma delPinoDolbeaultDensity_eq_rpow_div {p : ℝ} {u : E → ℝ} (hp : 1 / 2 < p)
     (hpos : 0 < ∫ y, |u y| ^ (2 * MeasureTheory.delPinoDolbeaultQ p)) (x : E) :
     delPinoDolbeaultDensity p u x =
@@ -870,6 +932,7 @@ private lemma delPinoDolbeaultDensity_eq_rpow_div {p : ℝ} {u : E → ℝ} (hp 
   have h2q := (mul_pos two_pos (MeasureTheory.delPinoDolbeaultQ_pos hp)).ne'
   rw [delPinoDolbeaultDensity_of_pos hpos, Real.div_rpow (abs_nonneg _)
     (Real.rpow_nonneg hpos.le _), ← Real.rpow_mul hpos.le, one_div_mul_cancel h2q, Real.rpow_one]
+
 /-- `delPinoDolbeaultDensity p u` is a probability density when `1 / 2 < p` and `|u| ^ (2 * q)`
 is integrable with positive integral. -/
 theorem isProbabilityDensity_delPinoDolbeaultDensity {p : ℝ} {u : E → ℝ} (hp : 1 / 2 < p)
@@ -882,6 +945,7 @@ theorem isProbabilityDensity_delPinoDolbeaultDensity {p : ℝ} {u : E → ℝ} (
     funext (delPinoDolbeaultDensity_eq_rpow_div hp hpos)
   exact ⟨delPinoDolbeaultDensity_nonneg p u, hfun ▸ hint.div_const _,
     by rw [hfun, integral_div, div_self hpos.ne']⟩
+
 /-- For `1 / 2 < p` and `0 < ∫ |u| ^ (2 * q)`, raising `delPinoDolbeaultDensity p u x` to
 `p - 1 / 2` gives `|u x| / (∫ |u| ^ (2 * q)) ^ (1 / (2 * q))`. -/
 theorem delPinoDolbeaultDensity_rpow_sub_half {p : ℝ} {u : E → ℝ} (hp : 1 / 2 < p)
@@ -894,6 +958,7 @@ theorem delPinoDolbeaultDensity_rpow_sub_half {p : ℝ} {u : E → ℝ} (hp : 1 
     ← Real.rpow_mul (div_nonneg (abs_nonneg _) (Real.rpow_nonneg hpos.le _)),
     show 2 * MeasureTheory.delPinoDolbeaultQ p * (p - 1 / 2) = 1 by
       rw [MeasureTheory.delPinoDolbeaultQ_of_ne h2p]; field_simp [h2p], Real.rpow_one]
+
 /-- Evaluation of the `Lᵖ`-power integral of `delPinoDolbeaultDensity p u`. -/
 theorem integral_delPinoDolbeaultDensity_rpow {p : ℝ} {u : E → ℝ} (hp : 1 / 2 < p)
     (hpos : 0 < ∫ y, |u y| ^ (2 * MeasureTheory.delPinoDolbeaultQ p)) :
@@ -911,6 +976,7 @@ theorem integral_delPinoDolbeaultDensity_rpow {p : ℝ} {u : E → ℝ} (hp : 1 
         rw [delPinoDolbeaultDensity_eq_rpow_div hp hpos,
           Real.div_rpow (Real.rpow_nonneg (abs_nonneg _) _) hpos.le,
           ← Real.rpow_mul (abs_nonneg _), h2qp, hp_eq], integral_div]
+
 /-- Exact transformation of `pFisherNumerator` under the Del Pino–Dolbeault density transform for
 nonnegative differentiable `u`. -/
 theorem pFisherNumerator_delPinoDolbeaultDensity {p : ℝ} {u : E → ℝ} (hp : 1 / 2 < p)
@@ -982,21 +1048,25 @@ def delPinoDolbeaultGNConst (n : ℕ) (p γ : ℝ) : ℝ :=
   let θ := if p < 1 then MeasureTheory.delPinoDolbeaultThetaSub n q
     else MeasureTheory.delPinoDolbeaultThetaSuper n q
   (4 * p ^ 2 * q ^ 2 / γ) ^ (θ / 2)
+
 theorem delPinoDolbeaultGNConst_def (n : ℕ) (p γ : ℝ) : delPinoDolbeaultGNConst n p γ =
     let q := MeasureTheory.delPinoDolbeaultQ p
     let θ := if p < 1 then MeasureTheory.delPinoDolbeaultThetaSub n q
       else MeasureTheory.delPinoDolbeaultThetaSuper n q
     (4 * p ^ 2 * q ^ 2 / γ) ^ (θ / 2) := rfl
+
 theorem delPinoDolbeaultGNConst_of_lt_one {n : ℕ} {p : ℝ} (hp : p < 1) (γ : ℝ) :
     delPinoDolbeaultGNConst n p γ =
       (4 * p ^ 2 * (MeasureTheory.delPinoDolbeaultQ p) ^ 2 / γ) ^
         (MeasureTheory.delPinoDolbeaultThetaSub n (MeasureTheory.delPinoDolbeaultQ p) / 2) := by
   rw [delPinoDolbeaultGNConst_def]; dsimp only; rw [ite_eq_left_iff.mpr fun h ↦ absurd hp h]
+
 theorem delPinoDolbeaultGNConst_of_one_le {n : ℕ} {p : ℝ} (hp : 1 ≤ p) (γ : ℝ) :
     delPinoDolbeaultGNConst n p γ =
       (4 * p ^ 2 * (MeasureTheory.delPinoDolbeaultQ p) ^ 2 / γ) ^
         (MeasureTheory.delPinoDolbeaultThetaSuper n (MeasureTheory.delPinoDolbeaultQ p) / 2) := by
   rw [delPinoDolbeaultGNConst_def]; dsimp only; rw [ite_eq_right_iff.mpr fun h ↦ absurd h hp.not_gt]
+
 @[simp, grind =] theorem delPinoDolbeaultGNConst_one (n : ℕ) (γ : ℝ) :
     delPinoDolbeaultGNConst n 1 γ = 1 := by rw [delPinoDolbeaultGNConst_of_one_le le_rfl]; simp
 

@@ -39,17 +39,24 @@ theorem su2Coord_def (M : Matrix (Fin 2) (Fin 2) ℂ) : su2Coord M = ((M 0 0).im
 
 @[simp, grind =] theorem su2Coord_fst (M : Matrix (Fin 2) (Fin 2) ℂ) :
     (su2Coord M).1 = (M 0 0).im := (rfl)
+
 @[simp, grind =] theorem su2Coord_snd (M : Matrix (Fin 2) (Fin 2) ℂ) :
     (su2Coord M).2 = M 0 1 := (rfl)
+
 @[simp, grind =] theorem su2Coord_zero : su2Coord 0 = 0 := by simp [su2Coord_def]
+
 @[simp, grind =] theorem su2Coord_add (A B : Matrix (Fin 2) (Fin 2) ℂ) :
     su2Coord (A + B) = su2Coord A + su2Coord B := by ext <;> simp [su2Coord_def]
+
 @[simp, grind =] theorem su2Coord_neg (A : Matrix (Fin 2) (Fin 2) ℂ) :
     su2Coord (-A) = -su2Coord A := by ext <;> simp [su2Coord_def]
+
 @[simp, grind =] theorem su2Coord_sub (A B : Matrix (Fin 2) (Fin 2) ℂ) :
     su2Coord (A - B) = su2Coord A - su2Coord B := by ext <;> simp [su2Coord_def]
+
 @[simp, grind =] theorem su2Coord_smul (c : ℝ) (A : Matrix (Fin 2) (Fin 2) ℂ) :
     su2Coord (c • A) = c • su2Coord A := by ext <;> simp [su2Coord_def]
+
 @[simp, grind =] theorem su2Coord_su2Bracket (t : ℝ) (z : ℂ) :
     su2Coord (su2Bracket t z) = (t, z) := by simp [su2Coord_def]
 

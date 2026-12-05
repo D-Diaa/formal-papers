@@ -76,27 +76,34 @@ noncomputable def ramifiedValRingEquiv (k : Type u) [CommRing k] (N : ℕ+) :
 /-- `ramifiedValRingEquiv` sends a ramified power series to its underlying power series. -/
 @[simp] theorem ramifiedValRingEquiv_apply (k : Type u) [CommRing k] (N : ℕ+)
     (x : RamifiedPowerSeries k N) : ramifiedValRingEquiv k N x = x.val := by rfl
+
 /-- The inverse of `ramifiedValRingEquiv` wraps a power series via `ofPowerSeries`. -/
 @[simp] theorem ramifiedValRingEquiv_symm_apply (k : Type u) [CommRing k] (N : ℕ+)
     (f : PowerSeries k) : (ramifiedValRingEquiv k N).symm f = ⟨f⟩ := by rfl
+
 /-- Extensionality for `RamifiedPowerSeries k N` via underlying power series values. -/
 theorem ramifiedVal_ext {k : Type u} [CommRing k] {N : ℕ+}
     {x y : RamifiedPowerSeries k N} (h : x.val = y.val) : x = y :=
   (ramifiedValRingEquiv k N).injective h
+
 /-- The underlying power series of `0 : RamifiedPowerSeries k N` is `0`. -/
 @[simp] theorem ramifiedVal_zero (k : Type u) [CommRing k] (N : ℕ+) :
     (0 : RamifiedPowerSeries k N).val = 0 := (ramifiedValRingEquiv k N).map_zero
+
 /-- The underlying power series of `1 : RamifiedPowerSeries k N` is `1`. -/
 @[simp] theorem ramifiedVal_one (k : Type u) [CommRing k] (N : ℕ+) :
     (1 : RamifiedPowerSeries k N).val = 1 := (ramifiedValRingEquiv k N).map_one
+
 /-- Addition in `RamifiedPowerSeries k N` commutes with taking underlying power series. -/
 @[simp] theorem ramifiedVal_add (k : Type u) [CommRing k] (N : ℕ+)
     (x y : RamifiedPowerSeries k N) : (x + y).val = x.val + y.val :=
   (ramifiedValRingEquiv k N).map_add x y
+
 /-- Multiplication in `RamifiedPowerSeries k N` commutes with taking underlying power series. -/
 @[simp] theorem ramifiedVal_mul (k : Type u) [CommRing k] (N : ℕ+)
     (x y : RamifiedPowerSeries k N) : (x * y).val = x.val * y.val :=
   (ramifiedValRingEquiv k N).map_mul x y
+
 /-- Powers in `RamifiedPowerSeries k N` commute with taking underlying power series. -/
 @[simp] theorem ramifiedVal_pow (k : Type u) [CommRing k] (N : ℕ+)
     (x : RamifiedPowerSeries k N) (n : ℕ) : (x ^ n).val = x.val ^ n :=
@@ -110,6 +117,7 @@ noncomputable instance instAlgebraRamifiedPowerSeries (k : Type u) [CommRing k] 
 /-- The underlying power series of `algebraMap f` is `powerSeriesRamify k N f`. -/
 @[simp] theorem ramifiedVal_algebraMap (k : Type u) [CommRing k] (N : ℕ+) (f : PowerSeries k) :
     (algebraMap (PowerSeries k) (RamifiedPowerSeries k N) f).val = powerSeriesRamify k N f := by rfl
+
 /-- Scalar multiplication by `f : PowerSeries k` multiplies underlying values by `t ↦ ϖ^N`. -/
 @[simp] theorem ramifiedVal_smul (k : Type u) [CommRing k] (N : ℕ+)
     (f : PowerSeries k) (x : RamifiedPowerSeries k N) :
@@ -125,6 +133,7 @@ theorem coeff_powerSeriesRamify_mul (k : Type u) [CommRing k] (N : ℕ+)
   rw [HahnSeries.ofPowerSeries_apply_coeff, Nat.cast_mul, laurentRamify_coeff_mul,
     HahnSeries.ofPowerSeries_apply_coeff] at h
   exact h
+
 /-- Coefficients of `powerSeriesRamify k N f` in degrees not divisible by `N` vanish. -/
 theorem coeff_powerSeriesRamify_of_not_dvd (k : Type u) [CommRing k] (N : ℕ+)
     (f : PowerSeries k) {m : ℕ} (hm : ¬ ((N : ℕ) ∣ m)) :
@@ -134,12 +143,14 @@ theorem coeff_powerSeriesRamify_of_not_dvd (k : Type u) [CommRing k] (N : ℕ+)
   rw [HahnSeries.ofPowerSeries_apply_coeff] at h
   rw [h]
   exact laurentRamify_coeff_of_not_dvd k N _ fun hd => hm (Int.ofNat_dvd.mp hd)
+
 /-- `powerSeriesRamify k N` sends the uniformizer `X` to `X ^ N`. -/
 theorem powerSeriesRamify_X (k : Type u) [CommRing k] (N : ℕ+) :
     powerSeriesRamify k N PowerSeries.X = (PowerSeries.X : PowerSeries k) ^ (N : ℕ) := by
   apply HahnSeries.ofPowerSeries_injective (Γ := ℤ) (R := k)
   rw [ofPowerSeries_powerSeriesRamify, map_pow, HahnSeries.ofPowerSeries_X,
     laurentRamify_single, mul_one, HahnSeries.single_pow, one_pow, nsmul_eq_mul, mul_one]
+
 /-- `powerSeriesRamify k N` preserves the constant coefficient. -/
 theorem constantCoeff_powerSeriesRamify (k : Type u) [CommRing k] (N : ℕ+) (f : PowerSeries k) :
     PowerSeries.constantCoeff (powerSeriesRamify k N f) = PowerSeries.constantCoeff f := by
@@ -150,6 +161,7 @@ theorem constantCoeff_powerSeriesRamify (k : Type u) [CommRing k] (N : ℕ+) (f 
 noncomputable def ramifiedCoord (k : Type u) [CommRing k] (N : ℕ+) (j : Fin N)
     (x : RamifiedPowerSeries k N) : PowerSeries k :=
   PowerSeries.mk fun n => PowerSeries.coeff ((N : ℕ) * n + j.1) x.val
+
 /-- The `n`-th coefficient of `ramifiedCoord k N j x` is coefficient `N * n + j` of `x.val`. -/
 theorem coeff_ramifiedCoord (k : Type u) [CommRing k] (N : ℕ+) (j : Fin N)
     (x : RamifiedPowerSeries k N) (n : ℕ) :
@@ -274,10 +286,12 @@ theorem ramifiedBasis_apply (k : Type u) [CommRing k] (N : ℕ+) (j : Fin N) :
     · intro l _ hlj; simp [Pi.single_eq_of_ne hlj]
     · intro h; exact absurd (Finset.mem_univ j) h
   rw [h1, ← h2, LinearEquiv.apply_symm_apply]
+
 /-- The `0`-th basis element of `ramifiedBasis k N` is `1`. -/
 theorem ramifiedBasis_zero (k : Type u) [CommRing k] (N : ℕ+) :
     ramifiedBasis k N ⟨0, N.pos⟩ = 1 := by
   apply ramifiedVal_ext; rw [ramifiedBasis_apply, ramifiedVal_one]; simp
+
 /-- The `j`-th coordinate of `x` in `ramifiedBasis k N` is `ramifiedCoord k N j x`. -/
 theorem ramifiedBasis_repr_apply (k : Type u) [CommRing k] (N : ℕ+)
     (x : RamifiedPowerSeries k N) (j : Fin N) :
@@ -287,14 +301,17 @@ theorem ramifiedBasis_repr_apply (k : Type u) [CommRing k] (N : ℕ+)
 instance instModuleFreeRamifiedPowerSeries (k : Type u) [CommRing k] (N : ℕ+) :
     Module.Free (PowerSeries k) (RamifiedPowerSeries k N) :=
   Module.Free.of_basis (ramifiedBasis k N)
+
 /-- `RamifiedPowerSeries k N` is a finite `PowerSeries k`-module. -/
 instance instModuleFiniteRamifiedPowerSeries (k : Type u) [CommRing k] (N : ℕ+) :
     Module.Finite (PowerSeries k) (RamifiedPowerSeries k N) :=
   Module.Finite.of_basis (ramifiedBasis k N)
+
 /-- `RamifiedPowerSeries k N` is a projective `PowerSeries k`-module. -/
 instance instModuleProjectiveRamifiedPowerSeries (k : Type u) [CommRing k] (N : ℕ+) :
     Module.Projective (PowerSeries k) (RamifiedPowerSeries k N) :=
   inferInstance
+
 /-- `RamifiedPowerSeries k N` is nontrivial whenever `k` is nontrivial. -/
 instance instNontrivialRamifiedPowerSeries (k : Type u) [Nontrivial k] (N : ℕ+) :
     Nontrivial (RamifiedPowerSeries k N) :=
@@ -321,6 +338,7 @@ section RamifyTwist
 
 /-- Character group `Multiplicative (ZMod N)` of the finite diagonalizable group scheme `μ_N`. -/
 abbrev MuNChar (N : ℕ+) : Type := Multiplicative (ZMod N)
+
 /-- Coordinate Hopf algebra `R[Multiplicative (ZMod N)]` of `μ_N` over `R`. -/
 abbrev MuNAlg (R : Type u) [CommRing R] (N : ℕ+) : Type u := MonoidAlgebra R (MuNChar N)
 
@@ -343,6 +361,7 @@ noncomputable def muNUnit (k : Type u) [CommRing k] (N : ℕ+)
     (ψ : MuNAlg (PowerSeries k) N →ₐ[PowerSeries k] T) :
     ((muNUnit k N ψ : Tˣ) : T) =
       ψ (MonoidAlgebra.single (Multiplicative.ofAdd (1 : ZMod N)) 1) := by rfl
+
 /-- The `m`-th power of `muNUnit k N ψ` equals `ψ` evaluated at `single (ofAdd m) 1`. -/
 theorem muNUnit_pow_nat (k : Type u) [CommRing k] (N : ℕ+)
     {T : Type u} [CommRing T] [Algebra (PowerSeries k) T]
@@ -354,12 +373,14 @@ theorem muNUnit_pow_nat (k : Type u) [CommRing k] (N : ℕ+)
   | succ m ih =>
     rw [pow_succ, ih, muNUnit_val, ← map_mul, MonoidAlgebra.single_mul_single, ← ofAdd_add,
       mul_one, Nat.cast_succ]
+
 /-- The `N`-th power of `muNUnit k N ψ` is `1`. -/
 theorem muNUnit_pow_N (k : Type u) [CommRing k] (N : ℕ+)
     {T : Type u} [CommRing T] [Algebra (PowerSeries k) T]
     (ψ : MuNAlg (PowerSeries k) N →ₐ[PowerSeries k] T) :
     ((muNUnit k N ψ : Tˣ) : T) ^ (N : ℕ) = 1 := by
   rw [muNUnit_pow_nat, ZMod.natCast_self, ofAdd_zero, ← MonoidAlgebra.one_def, map_one]
+
 /-- The counit point `1` of `μ_N` maps to the unit `1` under `muNUnit`. -/
 theorem muNUnit_one (k : Type u) [CommRing k] (N : ℕ+)
     {T : Type u} [CommRing T] [Algebra (PowerSeries k) T] :
@@ -368,6 +389,7 @@ theorem muNUnit_one (k : Type u) [CommRing k] (N : ℕ+)
   change ((1 : WithConv (MuNAlg (PowerSeries k) N →ₐ[PowerSeries k] T)).ofConv)
       (MonoidAlgebra.single (Multiplicative.ofAdd (1 : ZMod N)) 1) = 1
   rw [AlgHom.convOne_apply]; simp
+
 /-- `muNUnit` is multiplicative with respect to convolution multiplication on `μ_N`-points. -/
 theorem muNUnit_mul (k : Type u) [CommRing k] (N : ℕ+)
     {T : Type u} [CommRing T] [Algebra (PowerSeries k) T]
@@ -379,6 +401,7 @@ theorem muNUnit_mul (k : Type u) [CommRing k] (N : ℕ+)
   have hgl := (MonoidAlgebra.isGroupLikeElem_single_one (R := PowerSeries k) (A := PowerSeries k)
     (Multiplicative.ofAdd (1 : ZMod N))).comul_eq_tmul_self
   rw [hgl, Algebra.TensorProduct.lift_tmul]; rfl
+
 /-- `muNUnit` is natural with respect to `PowerSeries k`-algebra homomorphisms. -/
 theorem muNUnit_comp (k : Type u) [CommRing k] (N : ℕ+)
     {T T' : Type u} [CommRing T] [Algebra (PowerSeries k) T]
@@ -488,12 +511,14 @@ noncomputable def ramifyTwist (k : Type u) [CommRing k] (N : ℕ+)
     (ramifiedBasis k N j) (1 : RamifiedPowerSeries k N)
     (((muNUnit k N ψ : Tˣ) : T) ^ j.1) t
   rw [mul_one] at h; exact h
+
 /-- `ramifyTwist` fixes pure tensors `1 ⊗ₜ t` from `T`. -/
 @[simp] theorem ramifyTwist_includeRight (k : Type u) [CommRing k] (N : ℕ+)
     (T : Type u) [CommRing T] [Algebra (PowerSeries k) T]
     (ψ : MuNAlg (PowerSeries k) N →ₐ[PowerSeries k] T) (t : T) :
     ramifyTwist k N T ψ ((1 : RamifiedPowerSeries k N) ⊗ₜ[PowerSeries k] t) =
       (1 : RamifiedPowerSeries k N) ⊗ₜ[PowerSeries k] t := by simp [ramifyTwist]
+
 /-- The identity point `1` of `μ_N` acts trivially via `ramifyTwist`. -/
 theorem ramifyTwist_one (k : Type u) [CommRing k] (N : ℕ+)
     (T : Type u) [CommRing T] [Algebra (PowerSeries k) T] :
@@ -503,6 +528,7 @@ theorem ramifyTwist_one (k : Type u) [CommRing k] (N : ℕ+)
   apply Algebra.TensorProduct.ext
   · exact AlgHom.toLinearMap_injective ((ramifiedBasis k N).ext fun j => by simp [muNUnit_one])
   · ext t; simp
+
 /-- `ramifyTwist` is compatible with convolution multiplication on `μ_N`-points. -/
 theorem ramifyTwist_mul (k : Type u) [CommRing k] (N : ℕ+)
     (T : Type u) [CommRing T] [Algebra (PowerSeries k) T]
@@ -513,6 +539,7 @@ theorem ramifyTwist_mul (k : Type u) [CommRing k] (N : ℕ+)
   · exact AlgHom.toLinearMap_injective
       ((ramifiedBasis k N).ext fun j => by simp [muNUnit_mul, mul_pow])
   · ext t; simp
+
 /-- `ramifyTwist` commutes with base change `lTensor` along `φ : T →ₐ[PowerSeries k] T'`. -/
 theorem ramifyTwist_comp_lTensor (k : Type u) [CommRing k] (N : ℕ+)
     {T T' : Type u} [CommRing T] [Algebra (PowerSeries k) T]
@@ -672,21 +699,25 @@ noncomputable def chevalleyPointsMap (D : t.ChevalleyDatum ht) {A B : Type u}
       Matrix.GeneralLinearGroup.map φ (g : Matrix.GeneralLinearGroup (Fin D.dim) A) :=
   GeneralLinear.IntegralPointsPresentation.coe_map
     (D.pointsPresentation A) (D.pointsPresentation B) φ g
+
 /-- `chevalleyPointsMap D` sends the identity ring homomorphism to the identity monoid hom. -/
 theorem chevalleyPointsMap_id (D : t.ChevalleyDatum ht) {A : Type u} [CommRing A] :
     chevalleyPointsMap D (RingHom.id A) = MonoidHom.id (D.points A) :=
   GeneralLinear.IntegralPointsPresentation.map_id _
+
 /-- `chevalleyPointsMap D` is functorial under composition of ring homomorphisms. -/
 theorem chevalleyPointsMap_comp (D : t.ChevalleyDatum ht) {A B C : Type u}
     [CommRing A] [CommRing B] [CommRing C] (ψ : B →+* C) (φ : A →+* B) :
     chevalleyPointsMap D (ψ.comp φ) =
       (chevalleyPointsMap D ψ).comp (chevalleyPointsMap D φ) := by ext g i j; simp
+
 /-- `chevalleyPointsMap D φ` maps diagonal torus points coordinatewise by `Units.map φ`. -/
 theorem chevalleyPointsMap_torusPoints (D : t.ChevalleyDatum ht) {A B : Type u}
     [CommRing A] [CommRing B] (φ : A →+* B) (c : Fin t.rank → Aˣ) :
     chevalleyPointsMap D φ (D.torusPoints A c) =
       D.torusPoints B (fun r => Units.map φ.toMonoidHom (c r)) :=
   Subtype.ext (by rw [coe_chevalleyPointsMap]; exact map_torusPoints_eq D φ c)
+
 /-- `chevalleyPointsMap D φ` is injective whenever `φ` is injective. -/
 theorem chevalleyPointsMap_injective (D : t.ChevalleyDatum ht) {A B : Type u}
     [CommRing A] [CommRing B] {φ : A →+* B} (hφ : Function.Injective φ) :
@@ -778,6 +809,7 @@ theorem facetTorusAt_def (k : Type u) [Field k] (D : t.ChevalleyDatum ht) (x : F
         (Units.map (Algebra.TensorProduct.includeRight (R := PowerSeries k)
           (A := RamifiedPowerSeries k (facetDenom x)) (B := T)).toRingHom.toMonoidHom
             (muNUnit k (facetDenom x) ψ)) ^ facetCocharVec D x r := by rfl
+
 /-- `facetTorusAt` evaluates to `1` at the counit point `1` of `μ_N`. -/
 theorem facetTorusAt_one (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
     (x : Fin t.rank → ℚ) (T : Type u) [CommRing T] [Algebra (PowerSeries k) T] :
@@ -785,6 +817,7 @@ theorem facetTorusAt_one (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
         (1 : WithConv (MuNAlg (PowerSeries k) (facetDenom x) →ₐ[PowerSeries k] T)).ofConv =
       1 := by
   rw [facetTorusAt]; simp only [muNUnit_one, map_one, one_zpow]; exact map_one (D.torusPoints _)
+
 /-- `facetTorusAt` is multiplicative in the convolution product on `μ_N`-points. -/
 theorem facetTorusAt_mul (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
     (x : Fin t.rank → ℚ) (T : Type u) [CommRing T] [Algebra (PowerSeries k) T]
@@ -793,6 +826,7 @@ theorem facetTorusAt_mul (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
       facetTorusAt k D x T ψ₁.ofConv * facetTorusAt k D x T ψ₂.ofConv := by
   rw [facetTorusAt, facetTorusAt, facetTorusAt, ← map_mul]
   congr 1; ext r; simp [muNUnit_mul, mul_zpow]
+
 /-- `facetTorusAt` is natural with respect to `PowerSeries k`-algebra homomorphisms. -/
 theorem facetTorusAt_natural (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
     (x : Fin t.rank → ℚ) {T T' : Type u} [CommRing T] [Algebra (PowerSeries k) T]
@@ -806,6 +840,7 @@ theorem facetTorusAt_natural (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
       facetTorusAt k D x T' (φ.comp ψ) := by
   rw [facetTorusAt, chevalleyPointsMap_torusPoints, facetTorusAt]
   refine congrArg (D.torusPoints _) (funext fun r => ?_); rw [map_zpow]; congr 1
+
 /-- The `ramifyTwist` action fixes every diagonal torus element `facetTorusAt k D x T ψ₂`. -/
 theorem chevalleyPointsMap_ramifyTwist_facetTorusAt (k : Type u) [Field k]
     (D : t.ChevalleyDatum ht) (x : Fin t.rank → ℚ)
@@ -837,6 +872,7 @@ noncomputable def twistAct (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
       (facetTorusAt k D x T ψ)⁻¹ *
         chevalleyPointsMap D (ramifyTwist k (facetDenom x) T ψ).toRingHom g *
         facetTorusAt k D x T ψ := by simp [twistAct]
+
 /-- The identity point `1` of `μ_N` acts trivially via `twistAct`. -/
 theorem twistAct_one (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
     (x : Fin t.rank → ℚ) (T : Type u) [CommRing T] [Algebra (PowerSeries k) T]
@@ -846,6 +882,7 @@ theorem twistAct_one (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
       g := by
   rw [twistAct_apply, facetTorusAt_one, inv_one, one_mul, mul_one, ramifyTwist_one]
   exact congrFun (congrArg DFunLike.coe (chevalleyPointsMap_id D)) g
+
 /-- `twistAct` defines a right action for convolution multiplication on `μ_N`-points. -/
 theorem twistAct_mul (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
     (x : Fin t.rank → ℚ) (T : Type u) [CommRing T] [Algebra (PowerSeries k) T]
@@ -862,6 +899,7 @@ theorem twistAct_mul (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
     chevalleyPointsMap_ramifyTwist_facetTorusAt, ← MonoidHom.comp_apply,
     ← chevalleyPointsMap_comp, hrc, facetTorusAt_mul]
   group
+
 /-- `twistAct` is natural with respect to base change along `φ : T →ₐ[PowerSeries k] T'`. -/
 theorem twistAct_natural (k : Type u) [Field k] (D : t.ChevalleyDatum ht)
     (x : Fin t.rank → ℚ) {T T' : Type u} [CommRing T] [Algebra (PowerSeries k) T]

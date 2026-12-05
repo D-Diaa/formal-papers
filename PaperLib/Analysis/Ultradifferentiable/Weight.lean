@@ -59,23 +59,29 @@ namespace Ultradifferentiable
 /-- A normalized (`M 0 = 1`), monotone, logarithmically convex weight sequence `M : ℕ → ℝ`. -/
 def IsWeightSeq (M : ℕ → ℝ) : Prop :=
   M 0 = 1 ∧ Monotone M ∧ ∀ k ≥ 1, (M k) ^ 2 ≤ M (k - 1) * M (k + 1)
+
 theorem isWeightSeq_def (M : ℕ → ℝ) :
     IsWeightSeq M = (M 0 = 1 ∧ Monotone M ∧ ∀ k ≥ 1, (M k) ^ 2 ≤ M (k - 1) * M (k + 1)) := rfl
+
 @[simp, grind =]
 theorem isWeightSeq_iff (M : ℕ → ℝ) :
     IsWeightSeq M ↔ M 0 = 1 ∧ Monotone M ∧ ∀ k ≥ 1, (M k) ^ 2 ≤ M (k - 1) * M (k + 1) := Iff.rfl
 
 /-- Successive quotient `μ_k = M_k / M_{k - 1}` of a weight sequence `M`. -/
 noncomputable def weightQuot (M : ℕ → ℝ) (k : ℕ) : ℝ := M k / M (k - 1)
+
 theorem weightQuot_def (M : ℕ → ℝ) (k : ℕ) : weightQuot M k = M k / M (k - 1) := rfl
+
 @[simp, grind =]
 theorem weightQuot_succ (M : ℕ → ℝ) (k : ℕ) : weightQuot M (k + 1) = M (k + 1) / M k := rfl
 
 /-- Differentiation stability: `∃ D ≥ 1, ∀ k, M (k + 1) ≤ D ^ (k + 1) * M k`. -/
 def IsDiffStable (M : ℕ → ℝ) : Prop :=
   ∃ D ≥ (1 : ℝ), ∀ k : ℕ, M (k + 1) ≤ D ^ (k + 1) * M k
+
 theorem isDiffStable_def (M : ℕ → ℝ) :
     IsDiffStable M = (∃ D ≥ (1 : ℝ), ∀ k : ℕ, M (k + 1) ≤ D ^ (k + 1) * M k) := rfl
+
 @[simp, grind =]
 theorem isDiffStable_iff (M : ℕ → ℝ) :
     IsDiffStable M ↔ ∃ D ≥ (1 : ℝ), ∀ k : ℕ, M (k + 1) ≤ D ^ (k + 1) * M k := Iff.rfl
@@ -83,8 +89,10 @@ theorem isDiffStable_iff (M : ℕ → ℝ) :
 /-- Denjoy–Carleman quasianalyticity condition: `∑_k M_k / ((k + 1) M_{k + 1}) = ∞`. -/
 def IsQuasianalyticWeight (M : ℕ → ℝ) : Prop :=
   ¬ Summable (fun k : ℕ ↦ M k / ((k + 1 : ℝ) * M (k + 1)))
+
 theorem isQuasianalyticWeight_def (M : ℕ → ℝ) :
     IsQuasianalyticWeight M = ¬ Summable (fun k : ℕ ↦ M k / ((k + 1 : ℝ) * M (k + 1))) := rfl
+
 @[simp, grind =]
 theorem isQuasianalyticWeight_iff (M : ℕ → ℝ) :
     IsQuasianalyticWeight M ↔ ¬ Summable (fun k : ℕ ↦ M k / ((k + 1 : ℝ) * M (k + 1))) := Iff.rfl
@@ -92,8 +100,10 @@ theorem isQuasianalyticWeight_iff (M : ℕ → ℝ) :
 /-- Properness (non-analyticity) of a weight sequence: `M_k ^ (1 / k) → ∞`. -/
 def IsProperWeight (M : ℕ → ℝ) : Prop :=
   Tendsto (fun k : ℕ ↦ (M k) ^ ((k : ℝ)⁻¹)) atTop atTop
+
 theorem isProperWeight_def (M : ℕ → ℝ) :
     IsProperWeight M = Tendsto (fun k : ℕ ↦ (M k) ^ ((k : ℝ)⁻¹)) atTop atTop := rfl
+
 @[simp, grind =]
 theorem isProperWeight_iff (M : ℕ → ℝ) :
     IsProperWeight M ↔ Tendsto (fun k : ℕ ↦ (M k) ^ ((k : ℝ)⁻¹)) atTop atTop := Iff.rfl
@@ -101,8 +111,10 @@ theorem isProperWeight_iff (M : ℕ → ℝ) :
 /-- Moderate growth: `∃ H ≥ 1, ∀ j k, M (j + k) ≤ H ^ (j + k) * M j * M k`. -/
 def HasModerateGrowth (M : ℕ → ℝ) : Prop :=
   ∃ H ≥ (1 : ℝ), ∀ j k : ℕ, M (j + k) ≤ H ^ (j + k) * M j * M k
+
 theorem hasModerateGrowth_def (M : ℕ → ℝ) :
     HasModerateGrowth M = (∃ H ≥ (1 : ℝ), ∀ j k : ℕ, M (j + k) ≤ H ^ (j + k) * M j * M k) := rfl
+
 @[simp, grind =]
 theorem hasModerateGrowth_iff (M : ℕ → ℝ) :
     HasModerateGrowth M ↔ ∃ H ≥ (1 : ℝ), ∀ j k : ℕ, M (j + k) ≤ H ^ (j + k) * M j * M k := Iff.rfl
@@ -110,8 +122,10 @@ theorem hasModerateGrowth_iff (M : ℕ → ℝ) :
 /-- Exponential equivalence: `∃ C ≥ 1, ∀ k, C⁻¹ ^ k * M k ≤ N k ∧ N k ≤ C ^ k * M k`. -/
 def ExpEquiv (M N : ℕ → ℝ) : Prop :=
   ∃ C ≥ (1 : ℝ), ∀ k : ℕ, C⁻¹ ^ k * M k ≤ N k ∧ N k ≤ C ^ k * M k
+
 theorem expEquiv_def (M N : ℕ → ℝ) :
     ExpEquiv M N = (∃ C ≥ (1 : ℝ), ∀ k : ℕ, C⁻¹ ^ k * M k ≤ N k ∧ N k ≤ C ^ k * M k) := rfl
+
 @[simp, grind =]
 theorem expEquiv_iff (M N : ℕ → ℝ) :
     ExpEquiv M N ↔ ∃ C ≥ (1 : ℝ), ∀ k : ℕ, C⁻¹ ^ k * M k ≤ N k ∧ N k ≤ C ^ k * M k := Iff.rfl
@@ -121,16 +135,23 @@ section BasicWeightSeq
 variable {M : ℕ → ℝ}
 
 theorem IsWeightSeq.zero_eq (hM : IsWeightSeq M) : M 0 = 1 := hM.1
+
 theorem IsWeightSeq.monotone (hM : IsWeightSeq M) : Monotone M := hM.2.1
+
 theorem IsWeightSeq.logConvex (hM : IsWeightSeq M) {k : ℕ} (hk : 1 ≤ k) :
     (M k) ^ 2 ≤ M (k - 1) * M (k + 1) := hM.2.2 k hk
+
 theorem IsWeightSeq.one_le (hM : IsWeightSeq M) (k : ℕ) : 1 ≤ M k := by
   rw [← hM.zero_eq]; exact hM.monotone (Nat.zero_le k)
+
 theorem IsWeightSeq.pos (hM : IsWeightSeq M) (k : ℕ) : 0 < M k :=
   lt_of_lt_of_le zero_lt_one (hM.one_le k)
+
 theorem IsWeightSeq.ne_zero (hM : IsWeightSeq M) (k : ℕ) : M k ≠ 0 := ne_of_gt (hM.pos k)
+
 theorem IsWeightSeq.one_le_weightQuot (hM : IsWeightSeq M) (k : ℕ) : 1 ≤ weightQuot M k := by
   rw [weightQuot_def, one_le_div (hM.pos (k - 1))]; exact hM.monotone (Nat.sub_le k 1)
+
 theorem IsWeightSeq.weightQuot_pos (hM : IsWeightSeq M) (k : ℕ) : 0 < weightQuot M k :=
   lt_of_lt_of_le zero_lt_one (hM.one_le_weightQuot k)
 
@@ -324,23 +345,28 @@ end BasicWeightSeq
 
 /-- Infimal associated function `h_M(t) = inf_{k ≥ 0} t^k M_k`. -/
 noncomputable def assocInf (M : ℕ → ℝ) (t : ℝ) : ℝ := ⨅ k : ℕ, t ^ k * M k
+
 theorem assocInf_def (M : ℕ → ℝ) (t : ℝ) : assocInf M t = ⨅ k : ℕ, t ^ k * M k := rfl
 
 /-- Logarithmic associated function `ω_M(T) = sup_{k ≥ 0} log (T^k / M_k)`. -/
 noncomputable def assocWeight (M : ℕ → ℝ) (T : ℝ) : ℝ := ⨆ k : ℕ, Real.log (T ^ k / M k)
+
 theorem assocWeight_def (M : ℕ → ℝ) (T : ℝ) :
     assocWeight M T = ⨆ k : ℕ, Real.log (T ^ k / M k) := rfl
 
 /-- Quotient counting function `N_M(T) = #{k ≥ 1 : μ_k ≤ T}`. -/
 noncomputable def quotCount (M : ℕ → ℝ) (T : ℝ) : ℕ :=
   Nat.card {k : ℕ | 1 ≤ k ∧ weightQuot M k ≤ T}
+
 theorem quotCount_def (M : ℕ → ℝ) (T : ℝ) :
     quotCount M T = Nat.card {k : ℕ | 1 ≤ k ∧ weightQuot M k ≤ T} := rfl
 
 /-- Double-logarithmic associated function `Λ_M(T) = log (ω_M(T))`. -/
 noncomputable def logAssocWeight (M : ℕ → ℝ) (T : ℝ) : ℝ := Real.log (assocWeight M T)
+
 theorem logAssocWeight_def (M : ℕ → ℝ) (T : ℝ) :
     logAssocWeight M T = Real.log (assocWeight M T) := rfl
+
 @[simp, grind =]
 theorem logAssocWeight_apply (M : ℕ → ℝ) (T : ℝ) :
     logAssocWeight M T = Real.log (assocWeight M T) := rfl
@@ -352,16 +378,21 @@ variable {M : ℕ → ℝ}
 theorem IsWeightSeq.assocInf_bddBelow (hM : IsWeightSeq M) {t : ℝ} (ht : 0 ≤ t) :
     BddBelow (Set.range fun k : ℕ ↦ t ^ k * M k) :=
   ⟨0, by rintro _ ⟨k, rfl⟩; exact mul_nonneg (pow_nonneg ht k) (hM.pos k).le⟩
+
 theorem IsWeightSeq.assocInf_nonneg (hM : IsWeightSeq M) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ assocInf M t :=
   le_ciInf fun k ↦ mul_nonneg (pow_nonneg ht k) (hM.pos k).le
+
 theorem IsWeightSeq.assocInf_le (hM : IsWeightSeq M) {t : ℝ} (ht : 0 ≤ t) (k : ℕ) :
     assocInf M t ≤ t ^ k * M k := ciInf_le (hM.assocInf_bddBelow ht) k
+
 theorem IsWeightSeq.assocInf_le_one (hM : IsWeightSeq M) {t : ℝ} (ht : 0 ≤ t) :
     assocInf M t ≤ 1 := by simpa [hM.zero_eq] using hM.assocInf_le ht 0
+
 theorem IsWeightSeq.assocInf_mono (hM : IsWeightSeq M) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
     assocInf M s ≤ assocInf M t :=
   le_ciInf fun k ↦ (hM.assocInf_le hs k).trans
     (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs hst k) (hM.pos k).le)
+
 theorem IsWeightSeq.monotoneOn_assocInf (hM : IsWeightSeq M) :
     MonotoneOn (assocInf M) (Set.Ioi 0) :=
   fun _ hs _ _ hst ↦ hM.assocInf_mono (le_of_lt hs) hst
@@ -474,22 +505,27 @@ theorem IsWeightSeq.assocInf_inv_eq_exp_neg_assocWeight (hM : IsWeightSeq M)
     assocInf M T⁻¹ = Real.exp (-assocWeight M T) := by
   rw [hM.assocWeight_eq_neg_log_assocInf hp hT, neg_neg,
     Real.exp_log (hM.assocInf_pos hp (inv_pos.mpr hT))]
+
 theorem IsWeightSeq.assocWeight_bddAbove (hM : IsWeightSeq M) (hp : IsProperWeight M)
     {T : ℝ} (hT : 0 < T) : BddAbove (Set.range fun k : ℕ ↦ Real.log (T ^ k / M k)) := by
   refine ⟨-Real.log (assocInf M T⁻¹), ?_⟩
   rintro _ ⟨k, rfl⟩; dsimp only; rw [hM.log_div_eq_neg_log_inv_mul hT k, neg_le_neg_iff]
   exact Real.log_le_log (hM.assocInf_pos hp (inv_pos.mpr hT)) (hM.assocInf_le (inv_pos.mpr hT).le k)
+
 theorem IsWeightSeq.le_assocWeight (hM : IsWeightSeq M) (hp : IsProperWeight M)
     {T : ℝ} (hT : 0 < T) (k : ℕ) : Real.log (T ^ k / M k) ≤ assocWeight M T :=
   le_ciSup (hM.assocWeight_bddAbove hp hT) k
+
 theorem IsWeightSeq.pow_mul_exp_neg_assocWeight_le (hM : IsWeightSeq M) (hp : IsProperWeight M)
     {T : ℝ} (hT : 0 < T) (k : ℕ) : T ^ k * Real.exp (-assocWeight M T) ≤ M k := by
   have hexp := Real.exp_le_exp.mpr (hM.le_assocWeight hp hT k)
   rw [Real.exp_log (div_pos (pow_pos hT k) (hM.pos k)), div_le_iff₀ (hM.pos k)] at hexp
   rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)]; linarith
+
 theorem IsWeightSeq.assocWeight_nonneg (hM : IsWeightSeq M) (hp : IsProperWeight M)
     {T : ℝ} (hT : 0 < T) : 0 ≤ assocWeight M T := by
   simpa [hM.zero_eq] using hM.le_assocWeight hp hT 0
+
 theorem IsWeightSeq.monotoneOn_assocWeight (hM : IsWeightSeq M) (hp : IsProperWeight M) :
     MonotoneOn (assocWeight M) (Set.Ioi 0) := fun _ hS _ hT hST ↦ by
   rw [hM.assocWeight_eq_neg_log_assocInf hp hS, hM.assocWeight_eq_neg_log_assocInf hp hT,
@@ -609,9 +645,11 @@ end AssociatedFunctions
 def HasScaleGrowth (M : ℕ → ℝ) (β : ℝ) : Prop :=
   ∃ R > (1 : ℝ), ∃ c > (0 : ℝ),
     ∀ᶠ T in atTop, logAssocWeight M T - logAssocWeight M (T / R) ≥ c * T ^ β
+
 theorem hasScaleGrowth_def (M : ℕ → ℝ) (β : ℝ) :
     HasScaleGrowth M β = (∃ R > (1 : ℝ), ∃ c > (0 : ℝ),
       ∀ᶠ T in atTop, logAssocWeight M T - logAssocWeight M (T / R) ≥ c * T ^ β) := rfl
+
 @[simp, grind =]
 theorem hasScaleGrowth_iff (M : ℕ → ℝ) (β : ℝ) :
     HasScaleGrowth M β ↔ ∃ R > (1 : ℝ), ∃ c > (0 : ℝ),

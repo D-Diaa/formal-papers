@@ -70,13 +70,16 @@ namespace PaperLib.SpinTeukolsky
 
 /-- The azimuthal-spheroidal shift profile $\eta_{s, m, c}(x) = m + s x + c (1 - x^2)$. -/
 def oblateShiftProfile (s m c x : ℝ) : ℝ := m + s * x + c * (1 - x ^ 2)
+
 /-- Function-level defining formula for `oblateShiftProfile`. -/
 theorem oblateShiftProfile_def (s m c : ℝ) : oblateShiftProfile s m c =
     fun x ↦ m + s * x + c * (1 - x ^ 2) := by ext x; simp only [oblateShiftProfile]
+
 /-- Pointwise evaluation of `oblateShiftProfile s m c` at $x$. -/
 @[grind =] theorem oblateShiftProfile_apply (s m c x : ℝ) :
     oblateShiftProfile s m c x = m + s * x + c * (1 - x ^ 2) := by
   simp only [oblateShiftProfile]
+
 /-- Spherical specialization $\eta_{s, m, 0}(x) = m + s x$. -/
 theorem oblateShiftProfile_zero_spheroidal (s m x : ℝ) :
     oblateShiftProfile s m 0 x = m + s * x := by simp [oblateShiftProfile]
@@ -91,16 +94,19 @@ theorem hasDerivAt_oblateShiftProfile (s m c x : ℝ) :
 /-- The oblate Newman--Penrose--Goldberg spin-raising operator $\eth_{s, m, c}$. -/
 noncomputable def spinRaiseOp (s m c : ℝ) (u : ℝ → ℂ) (x : ℝ) : ℂ :=
   Real.sqrt (1 - x ^ 2) * deriv u x + (oblateShiftProfile s m c x / Real.sqrt (1 - x ^ 2) : ℝ) * u x
+
 /-- Function-level defining formula for `spinRaiseOp`. -/
 theorem spinRaiseOp_def (s m c : ℝ) (u : ℝ → ℂ) : spinRaiseOp s m c u = fun x ↦
     Real.sqrt (1 - x ^ 2) * deriv u x +
       (oblateShiftProfile s m c x / Real.sqrt (1 - x ^ 2) : ℝ) * u x := by
   ext x; simp only [spinRaiseOp]
+
 /-- Pointwise evaluation of `spinRaiseOp s m c u` at $x$. -/
 @[grind =] theorem spinRaiseOp_apply (s m c : ℝ) (u : ℝ → ℂ) (x : ℝ) : spinRaiseOp s m c u x =
     Real.sqrt (1 - x ^ 2) * deriv u x +
       (oblateShiftProfile s m c x / Real.sqrt (1 - x ^ 2) : ℝ) * u x := by
   simp only [spinRaiseOp]
+
 /-- Evaluation of $\eth_{s, m, c}$ on the identically zero profile. -/
 theorem spinRaiseOp_zero (s m c x : ℝ) : spinRaiseOp s m c 0 x = 0 := by simp [spinRaiseOp]
 
@@ -109,6 +115,7 @@ theorem spinRaiseOp_add (s m c : ℝ) {u v : ℝ → ℂ} {x : ℝ} (hu : Differ
     (hv : DifferentiableAt ℝ v x) :
     spinRaiseOp s m c (u + v) x = spinRaiseOp s m c u x + spinRaiseOp s m c v x := by
   simp only [spinRaiseOp_apply, Pi.add_apply, deriv_add hu hv]; ring
+
 /-- Complex linearity of $\eth_{s, m, c}$ on functions differentiable at $x$. -/
 theorem spinRaiseOp_smul (s m c : ℝ) (α : ℂ) {u : ℝ → ℂ} {x : ℝ} (hu : DifferentiableAt ℝ u x) :
     spinRaiseOp s m c (α • u) x = α * spinRaiseOp s m c u x := by
@@ -119,16 +126,19 @@ theorem spinRaiseOp_smul (s m c : ℝ) (α : ℂ) {u : ℝ → ℂ} {x : ℝ} (h
 noncomputable def spinLowerOp (s m c : ℝ) (u : ℝ → ℂ) (x : ℝ) : ℂ :=
   -Real.sqrt (1 - x ^ 2) * deriv u x +
     (oblateShiftProfile s m c x / Real.sqrt (1 - x ^ 2) : ℝ) * u x
+
 /-- Function-level defining formula for `spinLowerOp`. -/
 theorem spinLowerOp_def (s m c : ℝ) (u : ℝ → ℂ) :
     spinLowerOp s m c u = fun x ↦ -Real.sqrt (1 - x ^ 2) * deriv u x +
       (oblateShiftProfile s m c x / Real.sqrt (1 - x ^ 2) : ℝ) * u x := by
   ext x; simp only [spinLowerOp]
+
 /-- Pointwise evaluation of `spinLowerOp s m c u` at $x$. -/
 @[grind =] theorem spinLowerOp_apply (s m c : ℝ) (u : ℝ → ℂ) (x : ℝ) :
     spinLowerOp s m c u x = -Real.sqrt (1 - x ^ 2) * deriv u x +
       (oblateShiftProfile s m c x / Real.sqrt (1 - x ^ 2) : ℝ) * u x := by
   simp only [spinLowerOp]
+
 /-- Evaluation of $\bar{\eth}_{s, m, c}$ on the identically zero profile. -/
 theorem spinLowerOp_zero (s m c x : ℝ) : spinLowerOp s m c 0 x = 0 := by simp [spinLowerOp]
 
@@ -137,6 +147,7 @@ theorem spinLowerOp_add (s m c : ℝ) {u v : ℝ → ℂ} {x : ℝ} (hu : Differ
     (hv : DifferentiableAt ℝ v x) :
     spinLowerOp s m c (u + v) x = spinLowerOp s m c u x + spinLowerOp s m c v x := by
   simp only [spinLowerOp_apply, Pi.add_apply, deriv_add hu hv]; ring
+
 /-- Complex linearity of $\bar{\eth}_{s, m, c}$ on functions differentiable at $x$. -/
 theorem spinLowerOp_smul (s m c : ℝ) (α : ℂ) {u : ℝ → ℂ} {x : ℝ} (hu : DifferentiableAt ℝ u x) :
     spinLowerOp s m c (α • u) x = α * spinLowerOp s m c u x := by
@@ -146,10 +157,12 @@ theorem spinLowerOp_smul (s m c : ℝ) (α : ℂ) {u : ℝ → ℂ} {x : ℝ} (h
 /-- Zeroth-order real potential $V_{s, m, c}(x)$ of the oblate spheroidal angular operator. -/
 noncomputable def spheroidalAngularPotential (s m c x : ℝ) : ℝ :=
   (m + s * x) ^ 2 / (1 - x ^ 2) - c ^ 2 * x ^ 2 + 2 * c * s * x + s ^ 2
+
 /-- Function-level defining formula for `spheroidalAngularPotential`. -/
 theorem spheroidalAngularPotential_def (s m c : ℝ) : spheroidalAngularPotential s m c =
     fun x ↦ (m + s * x) ^ 2 / (1 - x ^ 2) - c ^ 2 * x ^ 2 + 2 * c * s * x + s ^ 2 := by
   ext x; simp only [spheroidalAngularPotential]
+
 /-- Pointwise evaluation of `spheroidalAngularPotential s m c` at $x$. -/
 @[grind =] theorem spheroidalAngularPotential_apply (s m c x : ℝ) :
     spheroidalAngularPotential s m c x =
@@ -160,11 +173,13 @@ theorem spheroidalAngularPotential_def (s m c : ℝ) : spheroidalAngularPotentia
 noncomputable def spheroidalAngularOp (s m c : ℝ) (u : ℝ → ℂ) (x : ℝ) : ℂ :=
   -((1 - x ^ 2 : ℝ) : ℂ) * deriv (deriv u) x + (2 * x : ℝ) * deriv u x +
     (spheroidalAngularPotential s m c x : ℂ) * u x
+
 /-- Function-level defining formula for `spheroidalAngularOp`. -/
 theorem spheroidalAngularOp_def (s m c : ℝ) (u : ℝ → ℂ) :
     spheroidalAngularOp s m c u = fun x ↦ -((1 - x ^ 2 : ℝ) : ℂ) * deriv (deriv u) x +
       (2 * x : ℝ) * deriv u x + (spheroidalAngularPotential s m c x : ℂ) * u x := by
   ext x; simp only [spheroidalAngularOp]
+
 /-- Pointwise evaluation of `spheroidalAngularOp s m c u` at $x$. -/
 @[grind =] theorem spheroidalAngularOp_apply (s m c : ℝ) (u : ℝ → ℂ) (x : ℝ) :
     spheroidalAngularOp s m c u x = -((1 - x ^ 2 : ℝ) : ℂ) * deriv (deriv u) x +
@@ -173,6 +188,7 @@ theorem spheroidalAngularOp_def (s m c : ℝ) (u : ℝ → ℂ) :
 
 private lemma hasDerivAt_one_sub_sq (x : ℝ) : HasDerivAt (fun y : ℝ ↦ 1 - y ^ 2) (-2 * x) x := by
   simpa [two_mul] using (hasDerivAt_const x (1 : ℝ)).fun_sub (hasDerivAt_pow 2 x)
+
 private lemma differentiableAt_deriv_of_contDiffAt_two {u : ℝ → ℂ} {x : ℝ}
     (hu : ContDiffAt ℝ 2 u x) : DifferentiableAt ℝ (deriv u) x :=
   (hu.derivWithin (m := 1) (by norm_num)).differentiableAt one_ne_zero
@@ -190,11 +206,13 @@ theorem spheroidalAngularOp_eq_divergence (s m c : ℝ) {u : ℝ → ℂ} {x : �
 def IsSpheroidalAngularEigenmode (s m c : ℝ) (Λ : ℂ) (u : ℝ → ℂ) : Prop :=
   (∀ x ∈ Ioo (-1 : ℝ) 1, ContDiffAt ℝ 2 u x) ∧
     ∀ x ∈ Ioo (-1 : ℝ) 1, spheroidalAngularOp s m c u x = Λ * u x
+
 /-- Definitional equality expanding `IsSpheroidalAngularEigenmode`. -/
 theorem isSpheroidalAngularEigenmode_def (s m c : ℝ) (Λ : ℂ) (u : ℝ → ℂ) :
     IsSpheroidalAngularEigenmode s m c Λ u = ((∀ x ∈ Ioo (-1 : ℝ) 1, ContDiffAt ℝ 2 u x) ∧
       ∀ x ∈ Ioo (-1 : ℝ) 1, spheroidalAngularOp s m c u x = Λ * u x) := by
   simp only [IsSpheroidalAngularEigenmode]
+
 /-- Equivalence characterizing `IsSpheroidalAngularEigenmode`. -/
 theorem isSpheroidalAngularEigenmode_iff (s m c : ℝ) (Λ : ℂ) (u : ℝ → ℂ) :
     IsSpheroidalAngularEigenmode s m c Λ u ↔ (∀ x ∈ Ioo (-1 : ℝ) 1, ContDiffAt ℝ 2 u x) ∧
@@ -203,6 +221,7 @@ theorem isSpheroidalAngularEigenmode_iff (s m c : ℝ) (Λ : ℂ) (u : ℝ → �
 /-- Teukolsky radial separation constant $\lambda_{s, m}(\Lambda, a, \omega)$. -/
 def teukolskySeparationConst (s m Λ a «ω» : ℝ) : ℝ :=
   Λ - 2 * a * m * «ω» + a ^ 2 * «ω» ^ 2 - s * (s + 1)
+
 /-- Evaluation of `teukolskySeparationConst`. -/
 @[grind =] theorem teukolskySeparationConst_apply (s m Λ a «ω» : ℝ) :
     teukolskySeparationConst s m Λ a «ω» = Λ - 2 * a * m * «ω» + a ^ 2 * «ω» ^ 2 - s * (s + 1) := by
@@ -210,6 +229,7 @@ def teukolskySeparationConst (s m Λ a «ω» : ℝ) : ℝ :=
 
 /-- Sesquilinear polar $L^2([-1, 1])$ pairing $\int_{-1}^1 \overline{u(x)}\, v(x)\, dx$. -/
 noncomputable def polarL2Pairing (u v : ℝ → ℂ) : ℂ := ∫ x in (-1 : ℝ)..1, conj (u x) * v x
+
 /-- Definitional evaluation of `polarL2Pairing u v` as an interval integral on $[-1, 1]$. -/
 @[grind =] theorem polarL2Pairing_apply (u v : ℝ → ℂ) :
     polarL2Pairing u v = ∫ x in (-1 : ℝ)..1, conj (u x) * v x := by simp only [polarL2Pairing]
@@ -227,6 +247,7 @@ theorem polarL2Pairing_add_right {u v₁ v₂ : ℝ → ℂ}
     polarL2Pairing u (v₁ + v₂) = polarL2Pairing u v₁ + polarL2Pairing u v₂ := by
   simpa only [polarL2Pairing_apply, Pi.add_apply, mul_add] using
     intervalIntegral.integral_add hv₁ hv₂
+
 /-- Left additivity of the polar $L^2$ pairing under interval integrability. -/
 theorem polarL2Pairing_add_left {u₁ u₂ v : ℝ → ℂ}
     (hu₁ : IntervalIntegrable (fun x ↦ conj (u₁ x) * v x) volume (-1) 1)
@@ -234,26 +255,31 @@ theorem polarL2Pairing_add_left {u₁ u₂ v : ℝ → ℂ}
     polarL2Pairing (u₁ + u₂) v = polarL2Pairing u₁ v + polarL2Pairing u₂ v := by
   simpa only [polarL2Pairing_apply, Pi.add_apply, map_add, add_mul] using
     intervalIntegral.integral_add hu₁ hu₂
+
 /-- Right complex linearity of the polar $L^2$ pairing. -/
 theorem polarL2Pairing_smul_right (α : ℂ) (u v : ℝ → ℂ) :
     polarL2Pairing u (α • v) = α * polarL2Pairing u v := by
   have h : (fun x ↦ conj (u x) * (α • v) x) = fun x ↦ α * (conj (u x) * v x) := by
     ext x; simp [Pi.smul_apply, smul_eq_mul]; ring
   rw [polarL2Pairing_apply, polarL2Pairing_apply, h, intervalIntegral.integral_const_mul]
+
 /-- Left conjugate-linearity of the polar $L^2$ pairing. -/
 theorem polarL2Pairing_smul_left (α : ℂ) (u v : ℝ → ℂ) :
     polarL2Pairing (α • u) v = conj α * polarL2Pairing u v := by
   simpa only [polarL2Pairing_apply, Pi.smul_apply, smul_eq_mul, map_mul, mul_assoc] using
     intervalIntegral.integral_const_mul (conj α) (fun x ↦ conj (u x) * v x)
+
 /-- Representation of $\langle u, u \rangle_{[-1, 1]}$ as the real $L^2$ norm-square integral. -/
 theorem polarL2Pairing_self_eq_ofReal_integral_norm_sq (u : ℝ → ℂ) :
     polarL2Pairing u u = ((∫ x in (-1 : ℝ)..1, ‖u x‖ ^ 2 : ℝ) : ℂ) := by
   have h : (fun x ↦ conj (u x) * u x) = fun x ↦ ((‖u x‖ ^ 2 : ℝ) : ℂ) := by
     ext x; simpa [Complex.ofReal_pow] using Complex.conj_mul' (u x)
   rw [polarL2Pairing_apply, h, intervalIntegral.integral_ofReal]
+
 /-- Vanishing imaginary part of the self-pairing $\langle u, u \rangle_{[-1, 1]}$. -/
 theorem polarL2Pairing_self_im (u : ℝ → ℂ) : (polarL2Pairing u u).im = 0 := by
   rw [polarL2Pairing_self_eq_ofReal_integral_norm_sq, Complex.ofReal_im]
+
 /-- Nonnegativity of the real part of $\langle u, u \rangle_{[-1, 1]}$. -/
 theorem polarL2Pairing_self_re_nonneg (u : ℝ → ℂ) : 0 ≤ (polarL2Pairing u u).re := by
   rw [polarL2Pairing_self_eq_ofReal_integral_norm_sq, Complex.ofReal_re]
@@ -264,19 +290,24 @@ theorem polarL2Pairing_self_re_nonneg (u : ℝ → ℂ) : 0 ≤ (polarL2Pairing 
 private noncomputable def signedSpinOp (σ s m c : ℝ) (u : ℝ → ℂ) (x : ℝ) : ℂ :=
   ((σ * Real.sqrt (1 - x ^ 2) : ℝ) : ℂ) * deriv u x +
     ((oblateShiftProfile s m c x / Real.sqrt (1 - x ^ 2) : ℝ) : ℂ) * u x
+
 private lemma signedSpinOp_def (σ s m c : ℝ) (u : ℝ → ℂ) : signedSpinOp σ s m c u = fun x ↦
     ((σ * Real.sqrt (1 - x ^ 2) : ℝ) : ℂ) * deriv u x +
       ((oblateShiftProfile s m c x / Real.sqrt (1 - x ^ 2) : ℝ) : ℂ) * u x := rfl
+
 private lemma signedSpinOp_one (s m c : ℝ) (u : ℝ → ℂ) :
     signedSpinOp 1 s m c u = spinRaiseOp s m c u := by
   ext x; simp [signedSpinOp, spinRaiseOp_apply]
+
 private lemma signedSpinOp_neg_one (s m c : ℝ) (u : ℝ → ℂ) :
     signedSpinOp (-1) s m c u = spinLowerOp s m c u := by
   ext x; simp [signedSpinOp, spinLowerOp_apply]
+
 private lemma hasDerivAt_polarWeight {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt (fun y : ℝ ↦ Real.sqrt (1 - y ^ 2)) (-x / Real.sqrt (1 - x ^ 2)) x := by
   have hpos : 0 < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
   convert (hasDerivAt_one_sub_sq x).sqrt hpos.ne' using 1; field_simp [Real.sqrt_ne_zero'.mpr hpos]
+
 private lemma hasDerivAt_shiftDivWeight (s m c : ℝ) {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt (fun y : ℝ ↦ oblateShiftProfile s m c y / Real.sqrt (1 - y ^ 2))
       (((s - 2 * c * x) * (1 - x ^ 2) + x * oblateShiftProfile s m c x) /
@@ -285,6 +316,7 @@ private lemma hasDerivAt_shiftDivWeight (s m c : ℝ) {x : ℝ} (hx : x ∈ Ioo 
   have hw := Real.sqrt_ne_zero'.mpr hpos
   convert (hasDerivAt_oblateShiftProfile s m c x).fun_div (hasDerivAt_polarWeight hx) hw using 1
   field_simp [hw, hpos.ne']; rw [Real.sq_sqrt hpos.le]; ring
+
 private lemma hasDerivAt_signedSpinOp (σ s m c : ℝ) {u : ℝ → ℂ} {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hu : ContDiffAt ℝ 2 u x) :
     HasDerivAt (signedSpinOp σ s m c u)
@@ -308,6 +340,7 @@ theorem hasDerivAt_spinRaiseOp (s m c : ℝ) {u : ℝ → ℂ} {x : ℝ} (hx : x
         ((((s - 2 * c * x) * (1 - x ^ 2) + x * oblateShiftProfile s m c x) /
           (Real.sqrt (1 - x ^ 2) * (1 - x ^ 2)) : ℝ) : ℂ) * u x) x := by
   simpa [← signedSpinOp_one] using hasDerivAt_signedSpinOp 1 s m c hx hu
+
 /-- Differentiability of $\eth_{s, m, c} u$ at $x \in (-1, 1)$ when $u$ is $C^2$ at $x$. -/
 theorem differentiableAt_spinRaiseOp (s m c : ℝ) {u : ℝ → ℂ} {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hu : ContDiffAt ℝ 2 u x) : DifferentiableAt ℝ (spinRaiseOp s m c u) x :=
@@ -324,6 +357,7 @@ theorem hasDerivAt_spinLowerOp (s m c : ℝ) {u : ℝ → ℂ} {x : ℝ} (hx : x
   rw [← signedSpinOp_neg_one]; convert hasDerivAt_signedSpinOp (-1) s m c hx hu using 1
   have hx' : (-1 : ℝ) * (-x / Real.sqrt (1 - x ^ 2)) = x / Real.sqrt (1 - x ^ 2) := by ring
   rw [hx']; push_cast; ring
+
 /-- Differentiability of $\bar{\eth}_{s, m, c} u$ at $x \in (-1, 1)$ when $u$ is $C^2$ at $x$. -/
 theorem differentiableAt_spinLowerOp (s m c : ℝ) {u : ℝ → ℂ} {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hu : ContDiffAt ℝ 2 u x) : DifferentiableAt ℝ (spinLowerOp s m c u) x :=
@@ -367,6 +401,7 @@ theorem spheroidalAngularOp_zero_eq_spinLowerOp_spinRaiseOp (s m : ℝ) {u : ℝ
     (hx : x ∈ Ioo (-1 : ℝ) 1) (hu : ContDiffAt ℝ 2 u x) : spheroidalAngularOp s m 0 u x =
       spinLowerOp (s + 1) m 0 (spinRaiseOp s m 0 u) x + ((s * (s + 1) : ℝ) : ℂ) * u x := by
   simpa using spheroidalAngularOp_eq_spinLowerOp_spinRaiseOp s m 0 hx hu
+
 /-- Spherical ($c = 0$) lowering-raising factorization of $\mathcal{A}_{s, m, 0}$. -/
 theorem spheroidalAngularOp_zero_eq_spinRaiseOp_spinLowerOp (s m : ℝ) {u : ℝ → ℂ} {x : ℝ}
     (hx : x ∈ Ioo (-1 : ℝ) 1) (hu : ContDiffAt ℝ 2 u x) : spheroidalAngularOp s m 0 u x =
@@ -376,8 +411,10 @@ theorem spheroidalAngularOp_zero_eq_spinRaiseOp_spinLowerOp (s m : ℝ) {u : ℝ
 private lemma hasDerivAt_neg_comp {u : ℝ → ℂ} {u' : ℂ} {x : ℝ} (hu : HasDerivAt u u' (-x)) :
     HasDerivAt (fun y ↦ u (-y)) (-u') x := by
   simpa only [Function.comp_def, neg_smul, one_smul] using hu.scomp x (hasDerivAt_id x).fun_neg
+
 private lemma hasDerivAt_conj_comp {u : ℝ → ℂ} {u' : ℂ} {x : ℝ} (hu : HasDerivAt u u' x) :
     HasDerivAt (fun y ↦ conj (u y)) (conj u') x := Complex.conjCLE.hasFDerivAt.comp_hasDerivAt x hu
+
 private lemma spheroidalAngularOp_comp_neg_of_potential_eq {s' m' c' s m c x : ℝ} {u : ℝ → ℂ}
     (hu : ContDiffAt ℝ 2 u (-x))
     (hpot : spheroidalAngularPotential s' m' c' x = spheroidalAngularPotential s m c (-x)) :
@@ -396,6 +433,7 @@ theorem spheroidalAngularOp_comp_neg_spin (s m c : ℝ) {u : ℝ → ℂ} {x : �
     spheroidalAngularOp (-s) m c (fun y ↦ u (-y)) x = spheroidalAngularOp s m c u (-x) :=
   spheroidalAngularOp_comp_neg_of_potential_eq hu
     (by simp only [spheroidalAngularPotential_apply]; ring)
+
 /-- Azimuthal-oblate polar reflection symmetry of $\mathcal{A}_{s, m, c}$ for $u$ $C^2$ at $-x$. -/
 theorem spheroidalAngularOp_comp_neg_azimuthal (s m c : ℝ) {u : ℝ → ℂ} {x : ℝ}
     (hu : ContDiffAt ℝ 2 u (-x)) :
@@ -429,6 +467,7 @@ theorem IsSpheroidalAngularEigenmode.comp_neg_spin {s m c : ℝ} {Λ : ℂ} {u :
     IsSpheroidalAngularEigenmode (-s) m c Λ (fun y ↦ u (-y)) :=
   eigenmode_comp_neg_of_potential_eq hu fun _ ↦ by
     simp only [spheroidalAngularPotential_apply]; ring
+
 /-- Polar reflection transfers classical eigenmodes from $(s, m, c)$ to $(s, -m, -c)$. -/
 theorem IsSpheroidalAngularEigenmode.comp_neg_azimuthal {s m c : ℝ} {Λ : ℂ} {u : ℝ → ℂ}
     (hu : IsSpheroidalAngularEigenmode s m c Λ u) :
@@ -447,8 +486,10 @@ theorem IsSpheroidalAngularEigenmode.conj {s m c : ℝ} {Λ : ℂ} {u : ℝ → 
 
 private def HasZeroPolarBoundaryLimit (F : ℝ → ℂ) : Prop :=
   Tendsto F (𝓝[>] (-1 : ℝ)) (𝓝 0) ∧ Tendsto F (𝓝[<] (1 : ℝ)) (𝓝 0)
+
 private noncomputable def polarWronskianFlux (u v : ℝ → ℂ) (x : ℝ) : ℂ :=
   ((1 - x ^ 2 : ℝ) : ℂ) * (conj (deriv v x) * u x - conj (v x) * deriv u x)
+
 private lemma polarWronskianFlux_def (u v : ℝ → ℂ) : polarWronskianFlux u v = fun x ↦
     ((1 - x ^ 2 : ℝ) : ℂ) * (conj (deriv v x) * u x - conj (v x) * deriv u x) := rfl
 
@@ -465,6 +506,7 @@ private lemma contDiffAt_one_signedSpinOp (σ s m c : ℝ) {u : ℝ → ℂ} {x 
     ((contDiffAt_const (c := σ)).mul hw)).mul hv).add
     ((Complex.ofRealCLM.contDiff.contDiffAt.comp x
       (hshift.div hw (Real.sqrt_ne_zero'.mpr hpos))).mul hu)
+
 private lemma continuousOn_signedSpinOp (σ s m c : ℝ) {a b : ℝ} {u : ℝ → ℂ}
     (ha : -1 < a) (hb : b < 1) (hu : ∀ x ∈ Icc a b, ContDiffAt ℝ 1 u x) :
     ContinuousOn (signedSpinOp σ s m c u) (Icc a b) := fun x hx ↦ by
@@ -475,6 +517,7 @@ private lemma continuousOn_signedSpinOp (σ s m c : ℝ) {a b : ℝ} {u : ℝ �
     ((Complex.continuous_ofReal.continuousAt.comp
       ((hasDerivAt_oblateShiftProfile s m c x).continuousAt.div hw
         (Real.sqrt_ne_zero'.mpr hpos))).mul (hu x hx).continuousAt)).continuousWithinAt
+
 private lemma continuousOn_spheroidalAngularOp (s m c : ℝ) {a b : ℝ} {u : ℝ → ℂ}
     (h1 : ∀ x ∈ Icc a b, 1 - x ^ 2 ≠ 0) (hu : ∀ x ∈ Icc a b, ContDiffAt ℝ 2 u x) :
     ContinuousOn (spheroidalAngularOp s m c u) (Icc a b) := fun x hx ↦ by
@@ -587,6 +630,7 @@ theorem integral_conj_mul_spheroidalAngularOp_sub_subinterval (s m c : ℝ) {a b
 private lemma intervalIntegrable_ofReal {f : ℝ → ℝ} {a b : ℝ}
     (hf : IntervalIntegrable f volume a b) : IntervalIntegrable (fun x ↦ (f x : ℂ)) volume a b :=
   ⟨Complex.ofRealCLM.integrable_comp hf.1, Complex.ofRealCLM.integrable_comp hf.2⟩
+
 private lemma eventuallyEq_subinterval_Ioo {α : Type*} (f g : ℝ × ℝ → α)
     (h : ∀ a b : ℝ, a ≤ b → -1 < a → b < 1 → Icc a b ⊆ Ioo (-1 : ℝ) 1 →
       a ∈ [[(-1 : ℝ), 1]] → b ∈ [[(-1 : ℝ), 1]] → f (a, b) = g (a, b)) :
@@ -598,6 +642,7 @@ private lemma eventuallyEq_subinterval_Ioo {α : Type*} (f g : ℝ × ℝ → α
     (fun x hx ↦ ⟨hp.1.1.trans_le hx.1, hx.2.trans_lt hp.2.2⟩) ?_ ?_ <;> rw [uIcc_of_le hle]
   · exact ⟨hp.1.1.le, hp.1.2.le.trans (by norm_num)⟩
   · exact ⟨(by norm_num : (-1 : ℝ) ≤ 0).trans hp.2.1.le, hp.2.2.le⟩
+
 private lemma tendsto_intervalIntegral_Ioo {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : ℝ → E} (hf : IntervalIntegrable f volume (-1) 1) :
     Tendsto (fun p : ℝ × ℝ ↦ ∫ x in p.1..p.2, f x)
@@ -702,6 +747,7 @@ theorem IsSpheroidalAngularEigenmode.polarL2Pairing_eq_zero_of_conj_ne
   have hmul : (Λ₂ - conj Λ₁) * polarL2Pairing u₁ u₂ = 0 := by
     linear_combination eigenmode_pairing_eq hu₁ hu₂ hint ⟨hflux_neg, hflux_pos⟩
   exact (mul_eq_zero.mp hmul).resolve_left (sub_ne_zero.mpr hne.symm)
+
 /-- Mode orthogonality at distinct real eigenvalues $\Lambda_1 \neq \Lambda_2$. -/
 theorem IsSpheroidalAngularEigenmode.polarL2Pairing_eq_zero_of_ne
     {s m c Λ₁ Λ₂ : ℝ} {u₁ u₂ : ℝ → ℂ} (hu₁ : IsSpheroidalAngularEigenmode s m c Λ₁ u₁)
@@ -876,6 +922,7 @@ theorem IsSpheroidalAngularEigenmode.eq_spin_mul_add_one_iff_spinRaiseOp_eq_zero
     (by simpa [sub_zero, intervalIntegral.integral_const_mul] using
       hu.rayleigh_spinRaiseOp hint_u hint_raise hflux_neg hflux_pos)
     (fun x hx ↦ (differentiableAt_spinRaiseOp s m 0 hx (hu.1 x hx)).continuousAt) hint_raise hpos
+
 /-- Spherical saturation: $\Lambda = s(s - 1)$ iff $\bar{\eth}_{s, m, 0} u = 0$ on $(-1, 1)$. -/
 theorem IsSpheroidalAngularEigenmode.eq_spin_mul_sub_one_iff_spinLowerOp_eq_zero
     {s m Λ : ℝ} {u : ℝ → ℂ} (hu : IsSpheroidalAngularEigenmode s m 0 Λ u)
@@ -947,6 +994,7 @@ theorem IsSpheroidalAngularEigenmode.oblate_lower_bound {s m c Λ : ℝ} {u : �
     exact hstep (-1) (by norm_num) (by norm_num) (by simpa [signedSpinOp_neg_one] using hint_lower)
       ⟨by simpa [signedSpinOp_neg_one, neg_mul] using hflux_lower_neg.neg,
        by simpa [signedSpinOp_neg_one, neg_mul] using hflux_lower_pos.neg⟩
+
 /-- Spherical ($c = 0$) spectral coercivity $|s|(|s| + 1) \le \Lambda$. -/
 theorem IsSpheroidalAngularEigenmode.abs_spin_mul_le_of_zero {s m Λ : ℝ} {u : ℝ → ℂ}
     (hu : IsSpheroidalAngularEigenmode s m 0 Λ u)
@@ -969,10 +1017,12 @@ theorem IsSpheroidalAngularEigenmode.abs_spin_mul_le_of_zero {s m Λ : ℝ} {u :
 
 /-- Spin-weighted ground-state harmonic profile $u_s(x) = (1 + x)^s$ for $s \in \mathbb{N}$. -/
 noncomputable def groundHarmonicProfile (s : ℕ) (x : ℝ) : ℂ := ((1 + x : ℝ) : ℂ) ^ s
+
 /-- Function-level defining formula for `groundHarmonicProfile`. -/
 theorem groundHarmonicProfile_def (s : ℕ) :
     groundHarmonicProfile s = fun x ↦ ((1 + x : ℝ) : ℂ) ^ s := by
   ext x; simp only [groundHarmonicProfile]
+
 /-- Pointwise evaluation of `groundHarmonicProfile s` at $x$. -/
 @[grind =] theorem groundHarmonicProfile_apply (s : ℕ) (x : ℝ) :
     groundHarmonicProfile s x = ((1 + x : ℝ) : ℂ) ^ s := by
@@ -982,6 +1032,7 @@ theorem groundHarmonicProfile_def (s : ℕ) :
 theorem contDiff_groundHarmonicProfile (s : ℕ) {n : WithTop ℕ∞} :
     ContDiff ℝ n (groundHarmonicProfile s) :=
   (Complex.ofRealCLM.contDiff.comp (contDiff_const.add contDiff_id)).pow s
+
 /-- First derivative of the ground-state harmonic profile $u_s(x) = (1 + x)^s$. -/
 theorem hasDerivAt_groundHarmonicProfile (s : ℕ) (x : ℝ) :
     HasDerivAt (groundHarmonicProfile s) ((s : ℂ) * ((1 + x : ℝ) : ℂ) ^ (s - 1)) x := by
@@ -1031,6 +1082,7 @@ theorem integral_norm_sq_groundHarmonicProfile (s : ℕ) :
     · simp only [Nat.add_sub_cancel, mul_one]; rw [mul_div_cancel_left₀ _ hne]
   rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     (((continuous_const.add continuous_id).pow (2 * s)).intervalIntegrable (-1) 1)]; norm_num
+
 /-- Strict positivity of the $L^2([-1, 1])$ norm square of $u_s(x) = (1 + x)^s$. -/
 theorem integral_norm_sq_groundHarmonicProfile_pos (s : ℕ) :
     0 < ∫ x in (-1 : ℝ)..1, ‖groundHarmonicProfile s x‖ ^ 2 := by
@@ -1038,10 +1090,12 @@ theorem integral_norm_sq_groundHarmonicProfile_pos (s : ℕ) :
 
 /-- Real-exponent ground-state harmonic profile $u_s(x) = (1 + x)^s$ for real spin weight $s$. -/
 noncomputable def realGroundHarmonicProfile (s x : ℝ) : ℂ := (((1 + x) ^ s : ℝ) : ℂ)
+
 /-- Function-level defining formula for `realGroundHarmonicProfile`. -/
 theorem realGroundHarmonicProfile_def (s : ℝ) :
     realGroundHarmonicProfile s = fun x ↦ (((1 + x) ^ s : ℝ) : ℂ) := by
   ext x; simp only [realGroundHarmonicProfile]
+
 /-- Pointwise evaluation of `realGroundHarmonicProfile s` at $x$. -/
 @[grind =] theorem realGroundHarmonicProfile_apply (s x : ℝ) :
     realGroundHarmonicProfile s x = (((1 + x) ^ s : ℝ) : ℂ) := by

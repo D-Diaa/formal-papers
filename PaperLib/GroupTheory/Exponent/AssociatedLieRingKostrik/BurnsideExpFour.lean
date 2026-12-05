@@ -396,21 +396,27 @@ theorem natCard_closure_involution_le_of_pow_four {G : Type*} [Group G]
 
 private abbrev FreeBurnsideQuot4 (d : ℕ) : Type :=
   FreeGroup (Fin d) ⧸ Subgroup.normalClosure {w ^ 4 | w : FreeGroup (Fin d)}
+
 private def fb4Mk (d : ℕ) : FreeGroup (Fin d) →* FreeBurnsideQuot4 d :=
   QuotientGroup.mk' (Subgroup.normalClosure {w ^ 4 | w : FreeGroup (Fin d)})
+
 private def fb4Of {d : ℕ} (i : Fin d) : FreeBurnsideQuot4 d := fb4Mk d (FreeGroup.of i)
+
 private lemma fb4Pow_eq_one (d : ℕ) (g : FreeBurnsideQuot4 d) : g ^ 4 = 1 := by
   obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective _ g; rw [← map_pow]
   exact (QuotientGroup.eq_one_iff (w ^ 4)).mpr (Subgroup.subset_normalClosure ⟨w, rfl⟩)
+
 private def fb4Lift {G : Type*} [Group G] {d : ℕ} (f : Fin d → G)
     (hf : ∀ g : G, g ^ 4 = 1) : FreeBurnsideQuot4 d →* G :=
   QuotientGroup.lift (Subgroup.normalClosure {w ^ 4 | w : FreeGroup (Fin d)}) (FreeGroup.lift f)
     (fun _ hx ↦ Subgroup.normalClosure_le_normal
       (by rintro _ ⟨w, rfl⟩; simp [MonoidHom.mem_ker, map_pow, hf]) hx)
+
 private lemma fb4Lift_of {G : Type*} [Group G] {d : ℕ} (f : Fin d → G)
     (hf : ∀ g : G, g ^ 4 = 1) (i : Fin d) : fb4Lift f hf (fb4Of i) = f i := by
   change QuotientGroup.lift _ (FreeGroup.lift f) _ (QuotientGroup.mk (FreeGroup.of i)) = f i
   rw [QuotientGroup.lift_mk]; simp
+
 private lemma fb4Hom_ext {G : Type*} [Group G] {d : ℕ} {φ ψ : FreeBurnsideQuot4 d →* G}
     (h : ∀ i : Fin d, φ (fb4Of i) = ψ (fb4Of i)) : φ = ψ := by
   have hcomp : φ.comp (fb4Mk d) = ψ.comp (fb4Mk d) := FreeGroup.ext_hom _ _ h
@@ -867,9 +873,11 @@ theorem natCard_freeBurnsideGroup_two_four_le :
 /-! ### Section 2: Explicit Order-4096 Model of $B(2, 4)$ -/
 
 private abbrev B24Q := ZMod 4 × ZMod 4 × ZMod 2
+
 private abbrev B24A := ZMod 4 × ZMod 4 × ZMod 2 × ZMod 2 × ZMod 2
 
 private def z4ToZ2 (x : ZMod 4) : ZMod 2 := (x.val : ZMod 2)
+
 private def z2ToZ4 (x : ZMod 2) : ZMod 4 := if x = 0 then 0 else 2
 
 private lemma z4ToZ2_add (x y : ZMod 4) : z4ToZ2 (x + y) = z4ToZ2 x + z4ToZ2 y := by
@@ -887,6 +895,7 @@ private lemma qmul_assoc (q1 q2 q3 : B24Q) : qmul (qmul q1 q2) q3 = qmul q1 (qmu
   refine ⟨add_assoc _ _ _, add_assoc _ _ _, ?_⟩; ring
 
 private lemma qmul_zero_left (q : B24Q) : qmul (0, 0, 0) q = q := by revert q; decide
+
 private lemma qmul_zero_right (q : B24Q) : qmul q (0, 0, 0) = q := by revert q; decide
 
 private def rhoA (x : B24A) : B24A :=
@@ -1090,6 +1099,7 @@ private lemma omega_indep_i1 (i1 j1 : ZMod 4) (k1 : ZMod 2) (q2 : B24Q) :
   exact (mulStepC_iter_indep_i q2.2.2.val u1 u0 v1 w1 y1).2
 
 private lemma omega_zero_left (q2 : B24Q) : omega (0, 0, 0) q2 = 0 := by revert q2; decide
+
 private lemma omega_zero_right (q1 : B24Q) : omega q1 (0, 0, 0) = 0 := rfl
 
 private lemma cocycle_genA_base :
@@ -1270,8 +1280,11 @@ theorem burnsideTwoFourModel_natCard : Nat.card BurnsideTwoFourModel = 4096 := b
   rw [h]; exact b24Mul_four g
 
 private def b24GenA : BurnsideTwoFourModel := ((1, 0, 0), 0)
+
 private def b24GenB : BurnsideTwoFourModel := ((0, 1, 0), 0)
+
 private def b24GenC : BurnsideTwoFourModel := ((0, 0, 1), 0)
+
 private def b24EmbA (a : B24A) : BurnsideTwoFourModel := ((0, 0, 0), a)
 
 private lemma b24EmbA_add (a b : B24A) : b24EmbA (a + b) = b24EmbA a * b24EmbA b := by
@@ -1286,10 +1299,15 @@ private lemma b24EmbA_nsmul (n : ℕ) (a : B24A) : b24EmbA (n • a) = (b24EmbA 
   | succ n ih => rw [succ_nsmul, b24EmbA_add, ih, pow_succ]
 
 private lemma b24Comm_AB : ⁅b24GenA, b24GenB⁆ = b24GenC := by decide
+
 private lemma b24Comm_CA : ⁅b24GenC, b24GenA⁆ = b24EmbA (b24Basis 0) := by decide
+
 private lemma b24Comm_CB : ⁅b24GenC, b24GenB⁆ = b24EmbA (b24Basis 1) := by decide
+
 private lemma b24Comm_E0A : ⁅b24EmbA (b24Basis 0), b24GenA⁆ = b24EmbA (b24Basis 2) := by decide
+
 private lemma b24Comm_E0B : ⁅b24EmbA (b24Basis 0), b24GenB⁆ = b24EmbA (b24Basis 3) := by decide
+
 private lemma b24Comm_E1B : ⁅b24EmbA (b24Basis 1), b24GenB⁆ = b24EmbA (b24Basis 4) := by decide
 
 private def burnsideTwoFourToModel : FreeBurnsideQuot4 2 →* BurnsideTwoFourModel :=

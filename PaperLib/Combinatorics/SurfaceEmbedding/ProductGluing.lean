@@ -168,9 +168,11 @@ theorem faceGluedGraph_connected {V₁ : Type u} {V₂ : Type v} {ι : Type w}
 @[simp, grind =] theorem faceGluedDartInl_fst {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (d : G₁.Dart) : (faceGluedDartInl G₁ G₂ u v d).fst = Sum.inl d.fst := rfl
+
 @[simp, grind =] theorem faceGluedDartInl_snd {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (d : G₁.Dart) : (faceGluedDartInl G₁ G₂ u v d).snd = Sum.inl d.snd := rfl
+
 @[simp, grind =] theorem faceGluedDartInl_symm {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (d : G₁.Dart) : (faceGluedDartInl G₁ G₂ u v d).symm = faceGluedDartInl G₁ G₂ u v d.symm := rfl
@@ -183,9 +185,11 @@ theorem faceGluedGraph_connected {V₁ : Type u} {V₂ : Type v} {ι : Type w}
 @[simp, grind =] theorem faceGluedDartInr_fst {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (d : G₂.Dart) : (faceGluedDartInr G₁ G₂ u v d).fst = Sum.inr d.fst := rfl
+
 @[simp, grind =] theorem faceGluedDartInr_snd {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (d : G₂.Dart) : (faceGluedDartInr G₁ G₂ u v d).snd = Sum.inr d.snd := rfl
+
 @[simp, grind =] theorem faceGluedDartInr_symm {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (d : G₂.Dart) : (faceGluedDartInr G₁ G₂ u v d).symm = faceGluedDartInr G₁ G₂ u v d.symm := rfl
@@ -199,6 +203,7 @@ theorem faceGluedGraph_connected {V₁ : Type u} {V₂ : Type v} {ι : Type w}
 @[simp, grind =] theorem faceGluedBridgeInl_fst {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (t : ι) (k : Fin 4) : (faceGluedBridgeInl G₁ G₂ u v t k).fst = Sum.inl (u t k) := rfl
+
 @[simp, grind =] theorem faceGluedBridgeInl_snd {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (t : ι) (k : Fin 4) : (faceGluedBridgeInl G₁ G₂ u v t k).snd = Sum.inr (v t k) := rfl
@@ -212,13 +217,16 @@ theorem faceGluedGraph_connected {V₁ : Type u} {V₂ : Type v} {ι : Type w}
 @[simp, grind =] theorem faceGluedBridgeInr_fst {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (t : ι) (k : Fin 4) : (faceGluedBridgeInr G₁ G₂ u v t k).fst = Sum.inr (v t k) := rfl
+
 @[simp, grind =] theorem faceGluedBridgeInr_snd {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (t : ι) (k : Fin 4) : (faceGluedBridgeInr G₁ G₂ u v t k).snd = Sum.inl (u t k) := rfl
+
 @[simp, grind =] theorem faceGluedBridgeInl_symm {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (t : ι) (k : Fin 4) :
     (faceGluedBridgeInl G₁ G₂ u v t k).symm = faceGluedBridgeInr G₁ G₂ u v t k := rfl
+
 @[simp, grind =] theorem faceGluedBridgeInr_symm {V₁ : Type u} {V₂ : Type v} {ι : Type w}
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (u : ι → Fin 4 → V₁) (v : ι → Fin 4 → V₂)
     (t : ι) (k : Fin 4) :

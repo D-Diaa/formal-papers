@@ -14,7 +14,7 @@ public import TauCeti.NumberTheory.NumberField.Global.RayClass.Finite
 public import TauCeti.NumberTheory.NumberField.NarrowClassGroup.CoprimeRepresentative
 
 /-!
-# Primitive ray class characters, Gauss sums, and twisted theta series
+# Primitive ray class characters and Gauss sums
 
 For a primitive ray class character `ψ : PrimitiveRayClassCharacter K` of conductor
 `𝔪 = (𝔣₀, S)` over a number field `K`, this file constructs:
@@ -23,17 +23,12 @@ For a primitive ray class character `ψ : PrimitiveRayClassCharacter K` of condu
    primitivity at `S` forces the archimedean sign character to be `∏ w ∈ S, sign_w`, and exactness
    of the ray class sequence gives unit compatibility `finiteCharExt ψ u * archSign S u = 1` for
    all `u : (𝓞 K)ˣ`.
-2. **Primitive Gauss sums and root number** (`rayClassGaussSum`, `primitiveGaussSum`,
-   `rootNumber ψ`): for any complementary triple `(𝔟, 𝔠, δ)` with `δ` totally positive and
-   `(δ) = 𝔟 * 𝔣₀ * 𝔇_K * 𝔠`, the Gauss sum factors as
-   `rayClassGaussSum ψ 𝔟 𝔠 δ c = finiteCharExt ψ⁻¹ c * primitiveGaussSum ψ 𝔟 𝔠 δ`
-   (vanishing at non-units by primitivity of `ψ`), satisfies the Parseval identity
-   `‖primitiveGaussSum ψ 𝔟 𝔠 δ‖ = √(Ideal.absNorm 𝔣₀)`, and yields a canonical root number
-   `rootNumber ψ` independent of `(𝔟, 𝔠, δ)` with `‖rootNumber ψ‖ = 1`,
-   `rootNumber ψ * rootNumber ψ⁻¹ = 1`, and `rootNumber 1 = 1`.
-3. **Twisted theta series** (`twistedTheta ψ 𝔟 y`): unit-invariant, continuous, dominated by
-   `archGaussian ((1/2 : ℝ) • y)`, and satisfying the exact Poisson inversion formula
-   `twistedTheta_inv` into `twistedTheta ψ⁻¹ 𝔠`.
+2. **Primitive Gauss sums** (`IsComplementaryTriple`, `rayClassGaussSum`, `primitiveGaussSum`):
+   for any complementary triple `hT : IsComplementaryTriple 𝔪 𝔟 𝔠 δ` with `δ` totally positive
+   and `(δ) = 𝔟 * 𝔣₀ * 𝔇_K * 𝔠`, the Gauss sum factors as
+   `rayClassGaussSum ψ hT c = finiteCharExt ψ⁻¹ c * primitiveGaussSum ψ hT` (vanishing at
+   non-units by primitivity of `ψ`), and satisfies the Parseval identity
+   `‖primitiveGaussSum ψ hT‖ = √(Ideal.absNorm 𝔣₀)`.
 -/
 
 public section

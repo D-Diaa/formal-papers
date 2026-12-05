@@ -266,18 +266,24 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- Ascending eigenvalues `λ₁ ≤ ... ≤ λ_N` of `Γ.symNormLapMatrix`. -/
 noncomputable def lapEigenvaluesInc (Γ : OrientedHypergraph V) : Fin (Fintype.card V) → ℝ :=
   Γ.isHermitian_symNormLapMatrix.eigenvaluesInc
+
 lemma lapEigenvaluesInc_def (Γ : OrientedHypergraph V) :
     Γ.lapEigenvaluesInc = Γ.isHermitian_symNormLapMatrix.eigenvaluesInc := rfl
+
 theorem lapEigenvaluesInc_mono (Γ : OrientedHypergraph V) : Monotone Γ.lapEigenvaluesInc :=
   Γ.isHermitian_symNormLapMatrix.eigenvaluesInc_mono
+
 theorem lapEigenvaluesInc_nonneg (Γ : OrientedHypergraph V) (i : Fin (Fintype.card V)) :
     0 ≤ Γ.lapEigenvaluesInc i := Γ.posSemidef_symNormLapMatrix.eigenvaluesInc_nonneg i
+
 @[simp] theorem negOrient_lapEigenvaluesInc (Γ : OrientedHypergraph V) :
     Γ.negOrient.lapEigenvaluesInc = Γ.lapEigenvaluesInc :=
   Matrix.IsHermitian.eigenvaluesInc_congr Γ.negOrient_symNormLapMatrix _ _
+
 theorem charpoly_symNormLapMatrix (Γ : OrientedHypergraph V) : Γ.symNormLapMatrix.charpoly =
     ∏ i : Fin (Fintype.card V), (Polynomial.X - Polynomial.C (Γ.lapEigenvaluesInc i)) :=
   charpoly_eq_prod_eigenvaluesInc Γ.isHermitian_symNormLapMatrix
+
 theorem roots_charpoly_symNormLapMatrix (Γ : OrientedHypergraph V) :
     Γ.symNormLapMatrix.charpoly.roots = Multiset.map Γ.lapEigenvaluesInc Finset.univ.val :=
   roots_charpoly_eq_map_eigenvaluesInc Γ.isHermitian_symNormLapMatrix
@@ -285,13 +291,17 @@ theorem roots_charpoly_symNormLapMatrix (Γ : OrientedHypergraph V) :
 /-- The smallest normalized Laplacian eigenvalue `λ₁(Γ)`. -/
 noncomputable def smallestLapEig (Γ : OrientedHypergraph V) [Nonempty V] : ℝ :=
   Γ.lapEigenvaluesInc ⟨0, Fintype.card_pos⟩
+
 lemma smallestLapEig_def (Γ : OrientedHypergraph V) [Nonempty V] :
     Γ.smallestLapEig = Γ.lapEigenvaluesInc ⟨0, Fintype.card_pos⟩ := rfl
+
 theorem smallestLapEig_nonneg (Γ : OrientedHypergraph V) [Nonempty V] :
     0 ≤ Γ.smallestLapEig := Γ.lapEigenvaluesInc_nonneg _
+
 theorem smallestLapEig_le_lapEigenvaluesInc (Γ : OrientedHypergraph V) [Nonempty V]
     (i : Fin (Fintype.card V)) : Γ.smallestLapEig ≤ Γ.lapEigenvaluesInc i :=
   Γ.lapEigenvaluesInc_mono (Fin.zero_le i)
+
 @[simp] theorem negOrient_smallestLapEig (Γ : OrientedHypergraph V) [Nonempty V] :
     Γ.negOrient.smallestLapEig = Γ.smallestLapEig := by
   rw [smallestLapEig_def, smallestLapEig_def, negOrient_lapEigenvaluesInc]
@@ -299,15 +309,20 @@ theorem smallestLapEig_le_lapEigenvaluesInc (Γ : OrientedHypergraph V) [Nonempt
 /-- The largest normalized Laplacian eigenvalue `λ_N(Γ)`. -/
 noncomputable def largestLapEig (Γ : OrientedHypergraph V) [Nonempty V] : ℝ :=
   Γ.lapEigenvaluesInc ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩
+
 lemma largestLapEig_def (Γ : OrientedHypergraph V) [Nonempty V] : Γ.largestLapEig =
     Γ.lapEigenvaluesInc ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩ := rfl
+
 theorem largestLapEig_nonneg (Γ : OrientedHypergraph V) [Nonempty V] :
     0 ≤ Γ.largestLapEig := Γ.lapEigenvaluesInc_nonneg _
+
 theorem lapEigenvaluesInc_le_largestLapEig (Γ : OrientedHypergraph V) [Nonempty V]
     (i : Fin (Fintype.card V)) : Γ.lapEigenvaluesInc i ≤ Γ.largestLapEig :=
   Γ.lapEigenvaluesInc_mono (by simpa [Fin.le_def] using Nat.le_sub_one_of_lt i.2)
+
 theorem smallestLapEig_le_largestLapEig (Γ : OrientedHypergraph V) [Nonempty V] :
     Γ.smallestLapEig ≤ Γ.largestLapEig := Γ.smallestLapEig_le_lapEigenvaluesInc _
+
 @[simp] theorem negOrient_largestLapEig (Γ : OrientedHypergraph V) [Nonempty V] :
     Γ.negOrient.largestLapEig = Γ.largestLapEig := by
   rw [largestLapEig_def, largestLapEig_def, negOrient_lapEigenvaluesInc]
@@ -315,18 +330,24 @@ theorem smallestLapEig_le_largestLapEig (Γ : OrientedHypergraph V) [Nonempty V]
 /-- Ascending eigenvalues `μ₁ ≤ ... ≤ μ_M` of the edge Laplacian `Γ.edgeLapMatrix`. -/
 noncomputable def edgeLapEigenvaluesInc (Γ : OrientedHypergraph V) :
     Fin (Fintype.card Γ.Edge) → ℝ := Γ.isHermitian_edgeLapMatrix.eigenvaluesInc
+
 lemma edgeLapEigenvaluesInc_def (Γ : OrientedHypergraph V) :
     Γ.edgeLapEigenvaluesInc = Γ.isHermitian_edgeLapMatrix.eigenvaluesInc := rfl
+
 theorem edgeLapEigenvaluesInc_mono (Γ : OrientedHypergraph V) : Monotone Γ.edgeLapEigenvaluesInc :=
   Γ.isHermitian_edgeLapMatrix.eigenvaluesInc_mono
+
 theorem edgeLapEigenvaluesInc_nonneg (Γ : OrientedHypergraph V) (i : Fin (Fintype.card Γ.Edge)) :
     0 ≤ Γ.edgeLapEigenvaluesInc i := Γ.posSemidef_edgeLapMatrix.eigenvaluesInc_nonneg i
+
 @[simp] theorem negOrient_edgeLapEigenvaluesInc (Γ : OrientedHypergraph V) :
     Γ.negOrient.edgeLapEigenvaluesInc = Γ.edgeLapEigenvaluesInc :=
   Matrix.IsHermitian.eigenvaluesInc_congr Γ.negOrient_edgeLapMatrix _ _
+
 theorem charpoly_edgeLapMatrix (Γ : OrientedHypergraph V) : Γ.edgeLapMatrix.charpoly =
     ∏ i : Fin (Fintype.card Γ.Edge), (Polynomial.X - Polynomial.C (Γ.edgeLapEigenvaluesInc i)) :=
   charpoly_eq_prod_eigenvaluesInc Γ.isHermitian_edgeLapMatrix
+
 theorem roots_charpoly_edgeLapMatrix (Γ : OrientedHypergraph V) :
     Γ.edgeLapMatrix.charpoly.roots = Multiset.map Γ.edgeLapEigenvaluesInc Finset.univ.val :=
   roots_charpoly_eq_map_eigenvaluesInc Γ.isHermitian_edgeLapMatrix
@@ -334,10 +355,13 @@ theorem roots_charpoly_edgeLapMatrix (Γ : OrientedHypergraph V) :
 /-- The smallest edge Laplacian eigenvalue `μ₁(Γ)`. -/
 noncomputable def smallestEdgeLapEig (Γ : OrientedHypergraph V) [Nonempty Γ.Edge] : ℝ :=
   Γ.edgeLapEigenvaluesInc ⟨0, Fintype.card_pos⟩
+
 lemma smallestEdgeLapEig_def (Γ : OrientedHypergraph V) [Nonempty Γ.Edge] :
     Γ.smallestEdgeLapEig = Γ.edgeLapEigenvaluesInc ⟨0, Fintype.card_pos⟩ := rfl
+
 theorem smallestEdgeLapEig_nonneg (Γ : OrientedHypergraph V) [Nonempty Γ.Edge] :
     0 ≤ Γ.smallestEdgeLapEig := Γ.edgeLapEigenvaluesInc_nonneg _
+
 theorem smallestEdgeLapEig_le_edgeLapEigenvaluesInc (Γ : OrientedHypergraph V) [Nonempty Γ.Edge]
     (i : Fin (Fintype.card Γ.Edge)) : Γ.smallestEdgeLapEig ≤ Γ.edgeLapEigenvaluesInc i :=
   Γ.edgeLapEigenvaluesInc_mono (Fin.zero_le i)
@@ -345,22 +369,28 @@ theorem smallestEdgeLapEig_le_edgeLapEigenvaluesInc (Γ : OrientedHypergraph V) 
 /-- The largest edge Laplacian eigenvalue `μ_M(Γ)`. -/
 noncomputable def largestEdgeLapEig (Γ : OrientedHypergraph V) [Nonempty Γ.Edge] : ℝ :=
   Γ.edgeLapEigenvaluesInc ⟨Fintype.card Γ.Edge - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩
+
 lemma largestEdgeLapEig_def (Γ : OrientedHypergraph V) [Nonempty Γ.Edge] :
     Γ.largestEdgeLapEig = Γ.edgeLapEigenvaluesInc
       ⟨Fintype.card Γ.Edge - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩ := rfl
+
 theorem largestEdgeLapEig_nonneg (Γ : OrientedHypergraph V) [Nonempty Γ.Edge] :
     0 ≤ Γ.largestEdgeLapEig := Γ.edgeLapEigenvaluesInc_nonneg _
+
 theorem edgeLapEigenvaluesInc_le_largestEdgeLapEig (Γ : OrientedHypergraph V) [Nonempty Γ.Edge]
     (i : Fin (Fintype.card Γ.Edge)) : Γ.edgeLapEigenvaluesInc i ≤ Γ.largestEdgeLapEig :=
   Γ.edgeLapEigenvaluesInc_mono (by simpa [Fin.le_def] using Nat.le_sub_one_of_lt i.2)
+
 theorem smallestEdgeLapEig_le_largestEdgeLapEig (Γ : OrientedHypergraph V) [Nonempty Γ.Edge] :
     Γ.smallestEdgeLapEig ≤ Γ.largestEdgeLapEig := Γ.smallestEdgeLapEig_le_edgeLapEigenvaluesInc _
 
 /-- Multiplicity `m_Γ(μ)` of `μ` as an eigenvalue of `Γ.symNormLapMatrix`. -/
 noncomputable def lapMultiplicity (Γ : OrientedHypergraph V) (μ : ℝ) : ℕ := by
   classical exact #(Finset.univ.filter fun i ↦ Γ.lapEigenvaluesInc i = μ)
+
 lemma lapMultiplicity_def (Γ : OrientedHypergraph V) (μ : ℝ) : Γ.lapMultiplicity μ =
     by classical exact #(Finset.univ.filter fun i ↦ Γ.lapEigenvaluesInc i = μ) := rfl
+
 @[simp] theorem negOrient_lapMultiplicity (Γ : OrientedHypergraph V) (μ : ℝ) :
     Γ.negOrient.lapMultiplicity μ = Γ.lapMultiplicity μ := by
   classical simp only [lapMultiplicity_def, negOrient_lapEigenvaluesInc]
@@ -368,6 +398,7 @@ lemma lapMultiplicity_def (Γ : OrientedHypergraph V) (μ : ℝ) : Γ.lapMultipl
 /-- Multiplicity `m_Γ¹(μ)` of `μ` as an eigenvalue of `Γ.edgeLapMatrix`. -/
 noncomputable def edgeLapMultiplicity (Γ : OrientedHypergraph V) (μ : ℝ) : ℕ := by
   classical exact #(Finset.univ.filter fun i ↦ Γ.edgeLapEigenvaluesInc i = μ)
+
 lemma edgeLapMultiplicity_def (Γ : OrientedHypergraph V) (μ : ℝ) : Γ.edgeLapMultiplicity μ =
     by classical exact #(Finset.univ.filter fun i ↦ Γ.edgeLapEigenvaluesInc i = μ) := rfl
 

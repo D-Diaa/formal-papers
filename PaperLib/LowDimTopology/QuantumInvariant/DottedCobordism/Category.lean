@@ -95,24 +95,32 @@ section Basic
 variable {n m : ℕ} (M : CobOne n m)
 @[simp, grind =] theorem arc_apply_arc (x : Fin n ⊕ Fin m) : M.arc (M.arc x) = x :=
   M.arc_involutive x
+
 @[simp] theorem arc_inv : M.arc⁻¹ = M.arc :=
   Equiv.ext fun x ↦ M.arc.symm_apply_eq.mpr (M.arc_apply_arc x).symm
+
 @[simp, grind =] theorem dots_arc_apply (x : Fin n ⊕ Fin m) : M.dots (M.arc x) = M.dots x :=
   M.dots_arc x
+
 /-- Predicate that outer endpoint `x` belongs to a 1-arc (`M.arc x = x`). -/
 @[expose] def isOneArc (x : Fin n ⊕ Fin m) : Prop := M.arc x = x
+
 /-- Unfolding characterization of `CobOne.isOneArc`. -/
 theorem isOneArc_def (x : Fin n ⊕ Fin m) : M.isOneArc x ↔ M.arc x = x := Iff.rfl
+
 /-- Predicate that outer endpoint `x` belongs to a 2-arc (`M.arc x ≠ x`). -/
 @[expose] def isTwoArc (x : Fin n ⊕ Fin m) : Prop := M.arc x ≠ x
+
 /-- Unfolding characterization of `CobOne.isTwoArc`. -/
 theorem isTwoArc_def (x : Fin n ⊕ Fin m) : M.isTwoArc x ↔ M.arc x ≠ x := Iff.rfl
+
 /-- Two closed cobordisms in `CobOne 0 0` coincide iff their closed-interval and closed-circle
 histograms are equal. -/
 theorem ext_zero {M₁ M₂ : CobOne 0 0} (hi : M₁.closedIntervals = M₂.closedIntervals)
     (hc : M₁.closedCircles = M₂.closedCircles) : M₁ = M₂ := by
   ext x <;> [exact Fin.elim0 (Sum.elim id id x); exact Fin.elim0 (Sum.elim id id x);
     exact DFunLike.congr_fun hi x; exact DFunLike.congr_fun hc x]
+
 /-- Transport of `CobOne n₁ m₁` along index equalities `n₁ = n₂` and `m₁ = m₂`. -/
 @[expose] def recast {n₁ m₁ n₂ m₂ : ℕ} (hn : n₁ = n₂) (hm : m₁ = m₂) :
     CobOne n₁ m₁ ≃ CobOne n₂ m₂ where
@@ -132,10 +140,13 @@ theorem ext_zero {M₁ M₂ : CobOne 0 0} (hi : M₁.closedIntervals = M₂.clos
   right_inv N := by
     ext x <;> [simp only [Equiv.permCongr_apply, Equiv.apply_symm_apply, Equiv.symm_apply_apply];
       simp only [Equiv.apply_symm_apply]; rfl; rfl]
+
 @[simp] theorem recast_rfl (M : CobOne n m) : recast rfl rfl M = M := by
   ext x <;> [simp [recast]; simp [recast]; rfl; rfl]
+
 @[simp] theorem recast_closedIntervals {n₁ m₁ n₂ m₂ : ℕ} (hn : n₁ = n₂) (hm : m₁ = m₂)
     (M : CobOne n₁ m₁) : (recast hn hm M).closedIntervals = M.closedIntervals := rfl
+
 @[simp] theorem recast_closedCircles {n₁ m₁ n₂ m₂ : ℕ} (hn : n₁ = n₂) (hm : m₁ = m₂)
     (M : CobOne n₁ m₁) : (recast hn hm M).closedCircles = M.closedCircles := rfl
 end Basic
@@ -147,48 +158,70 @@ section BasicOps
 @[expose] def openPart {n m : ℕ} (M : CobOne n m) : CobOne n m where
   arc := M.arc; arc_involutive := M.arc_involutive; dots := M.dots; dots_arc := M.dots_arc
   closedIntervals := 0; closedCircles := 0
+
 /-- Unfolding formula for `CobOne.openPart`. -/
 theorem openPart_def {n m : ℕ} (M : CobOne n m) :
     M.openPart = ⟨M.arc, M.arc_involutive, M.dots, M.dots_arc, 0, 0⟩ := rfl
+
 @[simp] theorem openPart_arc {n m : ℕ} (M : CobOne n m) : M.openPart.arc = M.arc := rfl
+
 @[simp] theorem openPart_dots {n m : ℕ} (M : CobOne n m) : M.openPart.dots = M.dots := rfl
+
 @[simp] theorem openPart_closedIntervals {n m : ℕ} (M : CobOne n m) :
     M.openPart.closedIntervals = 0 := rfl
+
 @[simp] theorem openPart_closedCircles {n m : ℕ} (M : CobOne n m) :
     M.openPart.closedCircles = 0 := rfl
+
 @[simp] theorem openPart_openPart {n m : ℕ} (M : CobOne n m) :
     M.openPart.openPart = M.openPart := rfl
+
 /-- The closed part of `M`, retaining its closed interval and circle multiplicities in
 `CobOne 0 0`. -/
 @[expose] def closedPart {n m : ℕ} (M : CobOne n m) : CobOne 0 0 where
   arc := 1; arc_involutive _ := rfl; dots := 0; dots_arc _ := rfl
   closedIntervals := M.closedIntervals; closedCircles := M.closedCircles
+
 /-- Unfolding formula for `CobOne.closedPart`. -/
 theorem closedPart_def {n m : ℕ} (M : CobOne n m) :
     M.closedPart = ⟨1, fun _ ↦ rfl, 0, fun _ ↦ rfl, M.closedIntervals, M.closedCircles⟩ := rfl
+
 @[simp] theorem closedPart_arc {n m : ℕ} (M : CobOne n m) : M.closedPart.arc = 1 := rfl
+
 @[simp] theorem closedPart_dots {n m : ℕ} (M : CobOne n m) : M.closedPart.dots = 0 := rfl
+
 @[simp] theorem closedPart_closedIntervals {n m : ℕ} (M : CobOne n m) :
     M.closedPart.closedIntervals = M.closedIntervals := rfl
+
 @[simp] theorem closedPart_closedCircles {n m : ℕ} (M : CobOne n m) :
     M.closedPart.closedCircles = M.closedCircles := rfl
+
 @[simp] theorem closedPart_closedPart {n m : ℕ} (M : CobOne n m) :
     M.closedPart.closedPart = M.closedPart := rfl
+
 /-- The identity dotted 1-cobordism `id n : CobOne n n`, pairing `Sum.inl i ↔ Sum.inr i` with zero
 dots and zero closed components. -/
 @[expose] def id (n : ℕ) : CobOne n n where
   arc := Equiv.sumComm (Fin n) (Fin n); arc_involutive := sumComm_involutive (Fin n)
   dots _ := 0; dots_arc _ := rfl; closedIntervals := 0; closedCircles := 0
+
 /-- Unfolding formula for `CobOne.id`. -/
 theorem id_def (n : ℕ) :
     id n = ⟨Equiv.sumComm (Fin n) (Fin n), (id n).arc_involutive,
       fun _ ↦ 0, fun _ ↦ rfl, 0, 0⟩ := rfl
+
 theorem id_arc (n : ℕ) : (id n).arc = Equiv.sumComm (Fin n) (Fin n) := rfl
+
 @[simp, grind =] theorem id_arc_inl (n : ℕ) (i : Fin n) : (id n).arc (Sum.inl i) = Sum.inr i := rfl
+
 @[simp, grind =] theorem id_arc_inr (n : ℕ) (i : Fin n) : (id n).arc (Sum.inr i) = Sum.inl i := rfl
+
 @[simp, grind =] theorem id_dots (n : ℕ) (x : Fin n ⊕ Fin n) : (id n).dots x = 0 := rfl
+
 @[simp] theorem id_closedIntervals (n : ℕ) : (id n).closedIntervals = 0 := rfl
+
 @[simp] theorem id_closedCircles (n : ℕ) : (id n).closedCircles = 0 := rfl
+
 /-- Reflection `refl M : CobOne m n` obtained by conjugating `M : CobOne n m` along
 `Equiv.sumComm (Fin m) (Fin n)`. -/
 @[expose] def refl {n m : ℕ} (M : CobOne n m) : CobOne m n where
@@ -197,26 +230,36 @@ theorem id_arc (n : ℕ) : (id n).arc = Equiv.sumComm (Fin n) (Fin n) := rfl
   dots x := M.dots (Equiv.sumComm (Fin m) (Fin n) x)
   dots_arc x := by simp [Equiv.permCongr_apply]
   closedIntervals := M.closedIntervals; closedCircles := M.closedCircles
+
 /-- Unfolding formula for `CobOne.refl`. -/
 theorem refl_def {n m : ℕ} (M : CobOne n m) :
     refl M = ⟨(Equiv.sumComm (Fin n) (Fin m)).permCongr M.arc,
       fun x ↦ by simp [Equiv.permCongr_apply], fun x ↦ M.dots (Equiv.sumComm (Fin m) (Fin n) x),
       fun x ↦ by simp [Equiv.permCongr_apply], M.closedIntervals, M.closedCircles⟩ := rfl
+
 @[simp, grind =] theorem refl_arc_apply {n m : ℕ} (M : CobOne n m) (x : Fin m ⊕ Fin n) :
     (refl M).arc x = Equiv.sumComm (Fin n) (Fin m) (M.arc (Equiv.sumComm (Fin m) (Fin n) x)) := rfl
+
 @[simp, grind =] theorem refl_dots_apply {n m : ℕ} (M : CobOne n m) (x : Fin m ⊕ Fin n) :
     (refl M).dots x = M.dots (Equiv.sumComm (Fin m) (Fin n) x) := rfl
+
 @[simp] theorem refl_closedIntervals {n m : ℕ} (M : CobOne n m) :
     (refl M).closedIntervals = M.closedIntervals := rfl
+
 @[simp] theorem refl_closedCircles {n m : ℕ} (M : CobOne n m) :
     (refl M).closedCircles = M.closedCircles := rfl
+
 @[simp] theorem refl_refl {n m : ℕ} (M : CobOne n m) : refl (refl M) = M := by
   ext x <;> [rcases x with i | j <;> simp; rcases x with i | j <;> rfl; rfl; rfl]
+
 @[simp] theorem refl_id (n : ℕ) : refl (id n) = id n := by ext x <;> rcases x with i | i <;> rfl
+
 @[simp] theorem refl_openPart {n m : ℕ} (M : CobOne n m) :
     refl M.openPart = (refl M).openPart := rfl
+
 @[simp] theorem closedPart_refl {n m : ℕ} (M : CobOne n m) :
     (refl M).closedPart = M.closedPart := rfl
+
 @[simp] theorem refl_eq_self_of_zero (M : CobOne 0 0) : refl M = M := ext_zero rfl rfl
 end BasicOps
 
@@ -231,16 +274,22 @@ section Composition
       | Sum.inl (Sum.inl i) => Sum.inl (Sum.inl i) | Sum.inl (Sum.inr j) => Sum.inr (Sum.inl j)
       | Sum.inr (Sum.inl j) => Sum.inl (Sum.inr j) | Sum.inr (Sum.inr l) => Sum.inr (Sum.inr l))
     (by rintro ((i | j) | (j | l)) <;> rfl)
+
 theorem interfaceSwap_involutive (n m p : ℕ) : Function.Involutive (interfaceSwap n m p) :=
   fun v ↦ (interfaceSwap n m p).left_inv v
+
 @[simp, grind =] theorem interfaceSwap_inl_inl (n m p : ℕ) (i : Fin n) :
     interfaceSwap n m p (Sum.inl (Sum.inl i)) = Sum.inl (Sum.inl i) := rfl
+
 @[simp, grind =] theorem interfaceSwap_inl_inr (n m p : ℕ) (j : Fin m) :
     interfaceSwap n m p (Sum.inl (Sum.inr j)) = Sum.inr (Sum.inl j) := rfl
+
 @[simp, grind =] theorem interfaceSwap_inr_inl (n m p : ℕ) (j : Fin m) :
     interfaceSwap n m p (Sum.inr (Sum.inl j)) = Sum.inl (Sum.inr j) := rfl
+
 @[simp, grind =] theorem interfaceSwap_inr_inr (n m p : ℕ) (l : Fin p) :
     interfaceSwap n m p (Sum.inr (Sum.inr l)) = Sum.inr (Sum.inr l) := rfl
+
 /-- Weighted two-involution system `gluingSystem M₂ M₁` for sequential composition
 `M₂ ∘ M₁ : n → p` of `M₁ : CobOne n m` and `M₂ : CobOne m p`. -/
 @[expose] def gluingSystem {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) :
@@ -248,17 +297,22 @@ theorem interfaceSwap_involutive (n m p : ℕ) : Function.Involutive (interfaceS
   arc := Equiv.Perm.sumCongr M₁.arc M₂.arc; arc_involutive := by rintro (x | y) <;> simp
   glue := interfaceSwap n m p; glue_involutive := interfaceSwap_involutive n m p
   dots := Sum.elim M₁.dots M₂.dots; dots_arc := by rintro (x | y) <;> simp
+
 /-- Unfolding formula for `CobOne.gluingSystem`. -/
 theorem gluingSystem_def {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) :
     gluingSystem M₂ M₁ =
       ⟨Equiv.Perm.sumCongr M₁.arc M₂.arc, by rintro (x | y) <;> simp, interfaceSwap n m p,
         interfaceSwap_involutive n m p, Sum.elim M₁.dots M₂.dots, by rintro (x | y) <;> simp⟩ := rfl
+
 @[simp] theorem gluingSystem_arc {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) :
     (gluingSystem M₂ M₁).arc = Equiv.Perm.sumCongr M₁.arc M₂.arc := rfl
+
 @[simp] theorem gluingSystem_glue {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) :
     (gluingSystem M₂ M₁).glue = interfaceSwap n m p := rfl
+
 @[simp] theorem gluingSystem_dots {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) :
     (gluingSystem M₂ M₁).dots = Sum.elim M₁.dots M₂.dots := rfl
+
 /-- Canonical identification `(Fin n ⊕ Fin p) ≃ (gluingSystem M₂ M₁).Outer` of the external
 boundary endpoints under composition. -/
 @[expose] def compOuterEquiv {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) :
@@ -271,16 +325,21 @@ boundary endpoints under composition. -/
     | ⟨Sum.inr (Sum.inr l), _⟩ => Sum.inr l
   left_inv := by rintro (i | l) <;> rfl
   right_inv := by rintro ⟨(i | j) | (j | l), h⟩ <;> [rfl; cases h; cases h; rfl]
+
 @[simp, grind =] theorem compOuterEquiv_inl {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m)
     (i : Fin n) : compOuterEquiv M₂ M₁ (Sum.inl i) = ⟨Sum.inl (Sum.inl i), rfl⟩ := rfl
+
 @[simp, grind =] theorem compOuterEquiv_inr {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m)
     (l : Fin p) : compOuterEquiv M₂ M₁ (Sum.inr l) = ⟨Sum.inr (Sum.inr l), rfl⟩ := rfl
+
 @[simp, grind =] theorem compOuterEquiv_symm_inl_inl {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m)
     (i : Fin n) (h : (gluingSystem M₂ M₁).glue (Sum.inl (Sum.inl i)) = Sum.inl (Sum.inl i)) :
     (compOuterEquiv M₂ M₁).symm ⟨Sum.inl (Sum.inl i), h⟩ = Sum.inl i := rfl
+
 @[simp, grind =] theorem compOuterEquiv_symm_inr_inr {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m)
     (l : Fin p) (h : (gluingSystem M₂ M₁).glue (Sum.inr (Sum.inr l)) = Sum.inr (Sum.inr l)) :
     (compOuterEquiv M₂ M₁).symm ⟨Sum.inr (Sum.inr l), h⟩ = Sum.inr l := rfl
+
 /-- Sequential gluing composition `comp M₂ M₁ : CobOne n p` of `M₁ : CobOne n m` followed by
 `M₂ : CobOne m p`. -/
 @[expose] noncomputable def comp {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) : CobOne n p where
@@ -290,6 +349,7 @@ boundary endpoints under composition. -/
   dots_arc x := by simp [Equiv.permCongr_apply]
   closedIntervals := M₁.closedIntervals + M₂.closedIntervals + (gluingSystem M₂ M₁).newIntervals
   closedCircles := M₁.closedCircles + M₂.closedCircles + (gluingSystem M₂ M₁).newCircles
+
 /-- Unfolding formula for `CobOne.comp`. -/
 theorem comp_def {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) :
     comp M₂ M₁ = ⟨(compOuterEquiv M₂ M₁).symm.permCongr (gluingSystem M₂ M₁).inducedArc,
@@ -298,16 +358,20 @@ theorem comp_def {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) :
         fun x ↦ by simp [Equiv.permCongr_apply],
         M₁.closedIntervals + M₂.closedIntervals + (gluingSystem M₂ M₁).newIntervals,
         M₁.closedCircles + M₂.closedCircles + (gluingSystem M₂ M₁).newCircles⟩ := rfl
+
 @[simp, grind =] theorem comp_arc_apply {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m)
     (x : Fin n ⊕ Fin p) :
     (comp M₂ M₁).arc x =
       (compOuterEquiv M₂ M₁).symm ((gluingSystem M₂ M₁).inducedArc (compOuterEquiv M₂ M₁ x)) := rfl
+
 @[simp, grind =] theorem comp_dots_apply {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m)
     (x : Fin n ⊕ Fin p) :
     (comp M₂ M₁).dots x = (gluingSystem M₂ M₁).inducedDots (compOuterEquiv M₂ M₁ x) := rfl
+
 @[simp] theorem comp_closedIntervals {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) :
     (comp M₂ M₁).closedIntervals =
       M₁.closedIntervals + M₂.closedIntervals + (gluingSystem M₂ M₁).newIntervals := rfl
+
 @[simp] theorem comp_closedCircles {n m p : ℕ} (M₂ : CobOne m p) (M₁ : CobOne n m) :
     (comp M₂ M₁).closedCircles =
       M₁.closedCircles + M₂.closedCircles + (gluingSystem M₂ M₁).newCircles := rfl

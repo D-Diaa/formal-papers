@@ -151,9 +151,11 @@ theorem isConjInvariant_conjClassesMk (G : Type*) [Group G] :
 /-- Subgroup `Aut_c(G)` of class-preserving automorphisms sending every `x : G` to a conjugate. -/
 def classPreservingSubgroup (G : Type*) [Group G] : Subgroup (MulAut G) :=
   typePreservingSubgroup (ConjClasses.mk : G → ConjClasses G)
+
 theorem classPreservingSubgroup_def (G : Type*) [Group G] :
     classPreservingSubgroup G = typePreservingSubgroup (ConjClasses.mk : G → ConjClasses G) := by
   rfl
+
 @[grind =] theorem mem_classPreservingSubgroup_iff {G : Type*} [Group G] {φ : MulAut G} :
     φ ∈ classPreservingSubgroup G ↔ ∀ x : G, IsConj (φ x) x := by
   rw [classPreservingSubgroup_def, mem_typePreservingSubgroup_iff]
@@ -199,6 +201,7 @@ namespace OutAut
 /-- Subgroup `Out_c(G)` of class-preserving outer automorphisms of `G`. -/
 def classPreservingSubgroup (G : Type*) [Group G] : Subgroup (MulAut.OutAut G) :=
   typePreservingSubgroup (ConjClasses.mk : G → ConjClasses G)
+
 theorem classPreservingSubgroup_def (G : Type*) [Group G] :
     classPreservingSubgroup G = typePreservingSubgroup (ConjClasses.mk : G → ConjClasses G) := by
   rfl
@@ -336,10 +339,12 @@ namespace Group
 commutative quotient `G ⧸ C`. -/
 def IsCyclicByAbelian (G : Type*) [Group G] : Prop :=
   ∃ C : Subgroup G, ∃ (_ : C.Normal), IsCyclic C ∧ ∀ x y : G ⧸ C, x * y = y * x
+
 theorem isCyclicByAbelian_def (G : Type*) [Group G] :
     IsCyclicByAbelian G =
       (∃ C : Subgroup G, ∃ (_ : C.Normal), IsCyclic C ∧ ∀ x y : G ⧸ C, x * y = y * x) := by
   rfl
+
 @[grind =] theorem isCyclicByAbelian_iff (G : Type*) [Group G] :
     IsCyclicByAbelian G ↔
       ∃ C : Subgroup G, ∃ (_ : C.Normal), IsCyclic C ∧ ∀ x y : G ⧸ C, x * y = y * x := by
@@ -511,12 +516,14 @@ variable {R G : Type*} [Semiring R] [Monoid G]
 def IsAugmentationPreserving (η : MonoidAlgebra R G ≃+* MonoidAlgebra R G) : Prop :=
   ∀ x : MonoidAlgebra R G,
     MonoidAlgebra.augmentation R G (η x) = MonoidAlgebra.augmentation R G x
+
 theorem isAugmentationPreserving_def (η : MonoidAlgebra R G ≃+* MonoidAlgebra R G) :
     IsAugmentationPreserving η =
       ∀ x : MonoidAlgebra R G,
         MonoidAlgebra.augmentation R G (η x) =
           MonoidAlgebra.augmentation R G x := by
   rfl
+
 @[grind =] theorem isAugmentationPreserving_iff {η : MonoidAlgebra R G ≃+* MonoidAlgebra R G} :
     IsAugmentationPreserving η ↔
       ∀ x : MonoidAlgebra R G,
@@ -568,8 +575,10 @@ theorem of_rat_toHomUnits_injective (G : Type*) [Group G] :
 /-- Canonical group basis `G ≤ (MonoidAlgebra ℤ G)ˣ`, the range of `(of ℤ G).toHomUnits`. -/
 noncomputable def canonicalGroupBasis (G : Type*) [Group G] : Subgroup (MonoidAlgebra ℤ G)ˣ :=
   ((of ℤ G).toHomUnits).range
+
 theorem canonicalGroupBasis_def (G : Type*) [Group G] :
     canonicalGroupBasis G = ((of ℤ G).toHomUnits).range := by rfl
+
 @[simp, grind =] theorem mem_canonicalGroupBasis_iff {G : Type*} [Group G]
     {u : (MonoidAlgebra ℤ G)ˣ} :
     u ∈ canonicalGroupBasis G ↔ ∃ g : G, (of ℤ G).toHomUnits g = u := by exact Iff.rfl
@@ -580,8 +589,10 @@ noncomputable def canonicalGroupBasisMulEquiv (G : Type*) [Group G] :
   MulEquiv.ofBijective ((of ℤ G).toHomUnits).rangeRestrict
     ⟨fun _ _ h ↦ of_int_toHomUnits_injective G (congrArg Subtype.val h),
       ((of ℤ G).toHomUnits).rangeRestrict_surjective⟩
+
 @[simp, grind =] theorem coe_canonicalGroupBasisMulEquiv_apply {G : Type*} [Group G] (g : G) :
     (canonicalGroupBasisMulEquiv G g : (MonoidAlgebra ℤ G)ˣ) = (of ℤ G).toHomUnits g := by rfl
+
 @[simp] theorem canonicalGroupBasisMulEquiv_symm_toHomUnits {G : Type*} [Group G] (g : G) :
     (canonicalGroupBasisMulEquiv G).symm
         ⟨(of ℤ G).toHomUnits g, mem_canonicalGroupBasis_iff.mpr ⟨g, rfl⟩⟩ = g :=
@@ -596,9 +607,11 @@ theorem canonicalGroupBasis_le_normalizedUnits (G : Type*) [Group G] :
 noncomputable def imageGroupBasis {G : Type*} [Group G]
     (α : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G) : Subgroup (MonoidAlgebra ℤ G)ˣ :=
   (canonicalGroupBasis G).map (Units.mapEquiv α.toMulEquiv).toMonoidHom
+
 theorem imageGroupBasis_def {G : Type*} [Group G] (α : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G) :
     imageGroupBasis α = (canonicalGroupBasis G).map (Units.mapEquiv α.toMulEquiv).toMonoidHom := by
   rfl
+
 @[simp, grind =] theorem mem_imageGroupBasis_iff {G : Type*} [Group G]
     {α : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G} {u : (MonoidAlgebra ℤ G)ˣ} :
     u ∈ imageGroupBasis α ↔
@@ -613,10 +626,12 @@ noncomputable def imageGroupBasisMulEquiv {G : Type*} [Group G]
   (canonicalGroupBasisMulEquiv G).trans
     (Subgroup.equivMapOfInjective (canonicalGroupBasis G)
       (Units.mapEquiv α.toMulEquiv).toMonoidHom (Units.mapEquiv α.toMulEquiv).injective)
+
 @[simp, grind =] theorem coe_imageGroupBasisMulEquiv_apply {G : Type*} [Group G]
     (α : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G) (g : G) :
     (imageGroupBasisMulEquiv α g : (MonoidAlgebra ℤ G)ˣ) =
       Units.mapEquiv α.toMulEquiv ((of ℤ G).toHomUnits g) := by rfl
+
 @[grind =] theorem val_coe_imageGroupBasisMulEquiv_apply {G : Type*} [Group G]
     (α : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G) (g : G) :
     ((imageGroupBasisMulEquiv α g : (MonoidAlgebra ℤ G)ˣ) : MonoidAlgebra ℤ G) =
@@ -630,6 +645,7 @@ def IsGroupBasis (G : Type*) [Group G] (Y : Subgroup (MonoidAlgebra ℤ G)ˣ) : 
     Submodule.span ℤ
       ((Units.val : (MonoidAlgebra ℤ G)ˣ → MonoidAlgebra ℤ G) ''
         (Y : Set (MonoidAlgebra ℤ G)ˣ)) = ⊤
+
 theorem isGroupBasis_def (G : Type*) [Group G]
     (Y : Subgroup (MonoidAlgebra ℤ G)ˣ) :
     IsGroupBasis G Y =
@@ -637,6 +653,7 @@ theorem isGroupBasis_def (G : Type*) [Group G]
         Submodule.span ℤ
           ((Units.val : (MonoidAlgebra ℤ G)ˣ → MonoidAlgebra ℤ G) ''
             (Y : Set (MonoidAlgebra ℤ G)ˣ)) = ⊤) := by rfl
+
 @[grind =] theorem isGroupBasis_iff {G : Type*} [Group G]
     {Y : Subgroup (MonoidAlgebra ℤ G)ˣ} :
     IsGroupBasis G Y ↔
@@ -696,13 +713,17 @@ section RationalEmbedding
 /-- Canonical ring homomorphism `MonoidAlgebra ℤ G →+* MonoidAlgebra ℚ G` extending coefficients. -/
 noncomputable def intToRatRingHom (G : Type*) [Monoid G] :
     MonoidAlgebra ℤ G →+* MonoidAlgebra ℚ G := mapRingHom G (Int.castRingHom ℚ)
+
 theorem intToRatRingHom_def (G : Type*) [Monoid G] :
     intToRatRingHom G = mapRingHom G (Int.castRingHom ℚ) := by rfl
+
 @[simp, grind =] theorem coeff_intToRatRingHom {G : Type*} [Monoid G] (x : MonoidAlgebra ℤ G)
     (g : G) : (intToRatRingHom G x).coeff g = (x.coeff g : ℚ) := by
   rw [intToRatRingHom_def, coeff_mapRingHom, Int.coe_castRingHom]
+
 @[simp, grind =] theorem intToRatRingHom_single {G : Type*} [Monoid G] (g : G) (n : ℤ) :
     intToRatRingHom G (single g n) = single g (n : ℚ) := by simp [intToRatRingHom_def]
+
 /-- `intToRatRingHom G` maps `of ℤ G g` to `of ℚ G g`. -/
 theorem intToRatRingHom_of {G : Type*} [Monoid G] (g : G) :
     intToRatRingHom G (of ℤ G g) = of ℚ G g := by simp [of_apply]
@@ -716,12 +737,15 @@ theorem intToRatRingHom_injective (G : Type*) [Monoid G] :
 noncomputable def intToRatUnitsHom (G : Type*) [Monoid G] :
     (MonoidAlgebra ℤ G)ˣ →* (MonoidAlgebra ℚ G)ˣ :=
   Units.map (intToRatRingHom G : MonoidAlgebra ℤ G →* MonoidAlgebra ℚ G)
+
 theorem intToRatUnitsHom_def (G : Type*) [Monoid G] :
     intToRatUnitsHom G =
       Units.map (intToRatRingHom G : MonoidAlgebra ℤ G →* MonoidAlgebra ℚ G) := by rfl
+
 @[simp, grind =] theorem coe_intToRatUnitsHom {G : Type*} [Monoid G] (u : (MonoidAlgebra ℤ G)ˣ) :
     (intToRatUnitsHom G u : MonoidAlgebra ℚ G) = intToRatRingHom G (u : MonoidAlgebra ℤ G) := by
   rfl
+
 @[simp] theorem intToRatUnitsHom_toHomUnits_of {G : Type*} [Group G] (g : G) :
     intToRatUnitsHom G ((of ℤ G).toHomUnits g) = (of ℚ G).toHomUnits g := by ext; simp [of_apply]
 
@@ -732,8 +756,10 @@ theorem intToRatUnitsHom_injective (G : Type*) [Monoid G] :
 /-- Canonical subgroup `G ≤ (MonoidAlgebra ℚ G)ˣ`, the range of `(of ℚ G).toHomUnits`. -/
 noncomputable def ratGroupSubgroup (G : Type*) [Group G] : Subgroup (MonoidAlgebra ℚ G)ˣ :=
   ((of ℚ G).toHomUnits).range
+
 theorem ratGroupSubgroup_def (G : Type*) [Group G] :
     ratGroupSubgroup G = ((of ℚ G).toHomUnits).range := by rfl
+
 @[simp, grind =] theorem mem_ratGroupSubgroup_iff {G : Type*} [Group G]
     {u : (MonoidAlgebra ℚ G)ˣ} :
     u ∈ ratGroupSubgroup G ↔ ∃ g : G, (of ℚ G).toHomUnits g = u := by exact Iff.rfl
@@ -743,8 +769,10 @@ noncomputable def ratGroupSubgroupMulEquiv (G : Type*) [Group G] : G ≃* ratGro
   MulEquiv.ofBijective ((of ℚ G).toHomUnits).rangeRestrict
     ⟨fun _ _ h ↦ of_rat_toHomUnits_injective G (congrArg Subtype.val h),
       ((of ℚ G).toHomUnits).rangeRestrict_surjective⟩
+
 @[simp, grind =] theorem coe_ratGroupSubgroupMulEquiv_apply {G : Type*} [Group G] (g : G) :
     (ratGroupSubgroupMulEquiv G g : (MonoidAlgebra ℚ G)ˣ) = (of ℚ G).toHomUnits g := by rfl
+
 @[simp] theorem ratGroupSubgroupMulEquiv_symm_toHomUnits {G : Type*} [Group G] (g : G) :
     (ratGroupSubgroupMulEquiv G).symm
         ⟨(of ℚ G).toHomUnits g, mem_ratGroupSubgroup_iff.mpr ⟨g, rfl⟩⟩ = g :=
@@ -796,11 +824,13 @@ def SatisfiesZC1 (G : Type*) [Group G] : Prop :=
   ∀ u ∈ normalizedUnits ℤ G, IsOfFinOrder u →
     ∃ (x : (MonoidAlgebra ℚ G)ˣ) (g : G),
       x⁻¹ * intToRatUnitsHom G u * x = (of ℚ G).toHomUnits g
+
 theorem satisfiesZC1_def (G : Type*) [Group G] :
     SatisfiesZC1 G =
       ∀ u ∈ normalizedUnits ℤ G, IsOfFinOrder u →
         ∃ (x : (MonoidAlgebra ℚ G)ˣ) (g : G),
           x⁻¹ * intToRatUnitsHom G u * x = (of ℚ G).toHomUnits g := by rfl
+
 @[grind =] theorem satisfiesZC1_iff (G : Type*) [Group G] :
     SatisfiesZC1 G ↔
       ∀ u ∈ normalizedUnits ℤ G, IsOfFinOrder u →
@@ -813,12 +843,14 @@ def SatisfiesZC2 (G : Type*) [Group G] : Prop :=
   ∀ Y : Subgroup (MonoidAlgebra ℤ G)ˣ, IsGroupBasis G Y →
     ∃ x : (MonoidAlgebra ℚ G)ˣ,
       (Y.map (intToRatUnitsHom G)).map (MulAut.conj x⁻¹).toMonoidHom = ratGroupSubgroup G
+
 theorem satisfiesZC2_def (G : Type*) [Group G] :
     SatisfiesZC2 G =
       ∀ Y : Subgroup (MonoidAlgebra ℤ G)ˣ, IsGroupBasis G Y →
         ∃ x : (MonoidAlgebra ℚ G)ˣ,
           (Y.map (intToRatUnitsHom G)).map (MulAut.conj x⁻¹).toMonoidHom = ratGroupSubgroup G := by
   rfl
+
 @[grind =] theorem satisfiesZC2_iff (G : Type*) [Group G] :
     SatisfiesZC2 G ↔
       ∀ Y : Subgroup (MonoidAlgebra ℤ G)ˣ, IsGroupBasis G Y →
@@ -832,12 +864,14 @@ def SatisfiesZC3 (G : Type*) [Group G] : Prop :=
   ∀ Y : Subgroup (MonoidAlgebra ℤ G)ˣ, Y ≤ normalizedUnits ℤ G → Finite Y →
     ∃ x : (MonoidAlgebra ℚ G)ˣ,
       (Y.map (intToRatUnitsHom G)).map (MulAut.conj x⁻¹).toMonoidHom ≤ ratGroupSubgroup G
+
 theorem satisfiesZC3_def (G : Type*) [Group G] :
     SatisfiesZC3 G =
       ∀ Y : Subgroup (MonoidAlgebra ℤ G)ˣ, Y ≤ normalizedUnits ℤ G → Finite Y →
         ∃ x : (MonoidAlgebra ℚ G)ˣ,
           (Y.map (intToRatUnitsHom G)).map (MulAut.conj x⁻¹).toMonoidHom ≤ ratGroupSubgroup G := by
   rfl
+
 @[grind =] theorem satisfiesZC3_iff (G : Type*) [Group G] :
     SatisfiesZC3 G ↔
       ∀ Y : Subgroup (MonoidAlgebra ℤ G)ˣ, Y ≤ normalizedUnits ℤ G → Finite Y →
@@ -913,7 +947,9 @@ variable {R : Type*} [Semiring R]
 /-- A ring automorphism `χ : R ≃+* R` of a semiring `R` is **central** if it fixes `Set.center R`
 pointwise. -/
 def IsCentral (χ : R ≃+* R) : Prop := ∀ z ∈ Set.center R, χ z = z
+
 theorem isCentral_def (χ : R ≃+* R) : χ.IsCentral = ∀ z ∈ Set.center R, χ z = z := by rfl
+
 @[grind =] theorem isCentral_iff {χ : R ≃+* R} : χ.IsCentral ↔ ∀ z ∈ Set.center R, χ z = z := by
   exact Iff.rfl
 
@@ -948,8 +984,11 @@ def conj (u : Rˣ) : R ≃+* R where
   right_inv x := by simp [mul_assoc]
   map_mul' x y := by simp [mul_assoc]
   map_add' x y := by simp [mul_add, add_mul]
+
 theorem conj_def (u : Rˣ) (x : R) : conj u x = (u : R) * x * (↑u⁻¹ : R) := by rfl
+
 @[simp, grind =] theorem conj_apply (u : Rˣ) (x : R) : conj u x = (u : R) * x * (↑u⁻¹ : R) := by rfl
+
 @[simp, grind =] theorem conj_symm_apply (u : Rˣ) (x : R) :
     (conj u).symm x = (↑u⁻¹ : R) * x * (u : R) := by rfl
 
@@ -978,10 +1017,12 @@ variable {G : Type*} [Group G]
 def HasZassenhausFactorization (η : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G) : Prop :=
   ∃ (χ : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G) (τ : MulAut G),
     χ.IsCentral ∧ η = (mapDomainRingEquiv ℤ τ).trans χ
+
 theorem hasZassenhausFactorization_def (η : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G) :
     HasZassenhausFactorization η =
       ∃ (χ : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G) (τ : MulAut G),
         χ.IsCentral ∧ η = (mapDomainRingEquiv ℤ τ).trans χ := by rfl
+
 @[grind =] theorem hasZassenhausFactorization_iff {η : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G} :
     HasZassenhausFactorization η ↔
       ∃ (χ : MonoidAlgebra ℤ G ≃+* MonoidAlgebra ℤ G) (τ : MulAut G),

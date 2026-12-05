@@ -39,30 +39,37 @@ private lemma re_star_dot_self_eq_zero {r : ℕ} {v : Fin r → ℂ} (hv : (star
   have hle := Finset.single_le_sum (fun j _ ↦ Complex.normSq_nonneg (v j)) (Finset.mem_univ i)
   exact Complex.normSq_eq_zero.mp
     (le_antisymm (hle.trans (le_of_eq hsum)) (Complex.normSq_nonneg (v i)))
+
 private lemma eq_zero_of_star_dot_self {r : ℕ} {v : Fin r → ℂ} (hv : star v ⬝ᵥ v = 0) : v = 0 :=
   re_star_dot_self_eq_zero (by rw [hv, Complex.zero_re])
+
 private lemma eq_of_two_smul {r : ℕ} {M₁ M₂ : Matrix (Fin r) (Fin r) ℂ}
     (h : (2 : ℂ) • M₁ = (2 : ℂ) • M₂) : M₁ = M₂ := by
   rw [← one_smul ℂ M₁, ← inv_mul_cancel₀ (two_ne_zero : (2 : ℂ) ≠ 0), mul_smul, h, ← mul_smul,
     inv_mul_cancel₀ two_ne_zero, one_smul]
+
 private lemma isUnit_det_conj {r : ℕ} {A : Matrix (Fin r) (Fin r) ℂ} (hA : IsUnit A.det) :
     IsUnit Aᴴ.det := by simpa [Matrix.det_conjTranspose] using hA.star
+
 private lemma isUnit_det_of_unitary {r : ℕ} {V : Matrix (Fin r) (Fin r) ℂ}
     (hV : V ∈ Matrix.unitaryGroup (Fin r) ℂ) : IsUnit V.det := by
   have hd := congrArg Matrix.det (Matrix.mem_unitaryGroup_iff.mp hV)
   rw [Matrix.det_mul, Matrix.det_one] at hd
   exact IsUnit.of_mul_eq_one (star V).det hd
+
 private lemma inv_eq_of_mul_eq_one {r : ℕ} {A B : Matrix (Fin r) (Fin r) ℂ} (hAB : A * B = 1) :
     A⁻¹ = B := by
   have hd := congrArg Matrix.det hAB
   rw [Matrix.det_mul, Matrix.det_one] at hd
   rw [← Matrix.mul_one A⁻¹, ← hAB, ← Matrix.mul_assoc,
     Matrix.nonsing_inv_mul A (IsUnit.of_mul_eq_one B.det hd), Matrix.one_mul]
+
 private lemma mul_inv_rev_det {r : ℕ} {A B : Matrix (Fin r) (Fin r) ℂ}
     (hA : IsUnit A.det) (hB : IsUnit B.det) : (A * B)⁻¹ = B⁻¹ * A⁻¹ :=
   inv_eq_of_mul_eq_one (by
     calc (A * B) * (B⁻¹ * A⁻¹) = A * (B * B⁻¹) * A⁻¹ := by simp [Matrix.mul_assoc]
          _ = 1 := by rw [Matrix.mul_nonsing_inv B hB, Matrix.mul_one, Matrix.mul_nonsing_inv A hA])
+
 private lemma unitary_conj_mem {r : ℕ} {V U : Matrix (Fin r) (Fin r) ℂ}
     (hV : V ∈ Matrix.unitaryGroup (Fin r) ℂ) (hU : U ∈ Matrix.unitaryGroup (Fin r) ℂ) :
     Vᴴ * U * V ∈ Matrix.unitaryGroup (Fin r) ℂ := by
@@ -73,10 +80,12 @@ private lemma unitary_conj_mem {r : ℕ} {V U : Matrix (Fin r) (Fin r) ℂ}
   calc (Vᴴ * U * V)ᴴ * (Vᴴ * U * V) = Vᴴ * Uᴴ * (V * Vᴴ) * U * V := by
          simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
        _ = 1 := by rw [hVVh, Matrix.mul_one, Matrix.mul_assoc Vᴴ Uᴴ U, hUU, Matrix.mul_one, hVhV]
+
 private lemma conj_add_sq_sub {r : ℕ} (P Q : Matrix (Fin r) (Fin r) ℂ) :
     (P + Q)ᴴ * (P + Q) - (P - Q)ᴴ * (P - Q) = (2 : ℂ) • (Pᴴ * Q + Qᴴ * P) := by
   rw [Matrix.conjTranspose_add, Matrix.conjTranspose_sub, two_smul]
   noncomm_ring
+
 private lemma isUnit_det_hermitian_shift {r : ℕ} {X : Matrix (Fin r) (Fin r) ℂ}
     (hX : X.IsHermitian) : IsUnit (X + Complex.I • 1).det := by
   rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.mulVec_injective_iff_isUnit]
@@ -93,12 +102,14 @@ private lemma isUnit_det_hermitian_shift {r : ℕ} {X : Matrix (Fin r) (Fin r) �
   have him : (star w ⬝ᵥ w).re = 0 := by
     simpa [Complex.add_im, Complex.mul_im, him0] using congrArg Complex.im hdot
   exact sub_eq_zero.mp (re_star_dot_self_eq_zero him)
+
 private lemma isUnit_det_hermitian_sub {r : ℕ} {X : Matrix (Fin r) (Fin r) ℂ}
     (hX : X.IsHermitian) : IsUnit (X - Complex.I • 1).det := by
   have heq : X - Complex.I • (1 : Matrix (Fin r) (Fin r) ℂ) =
       -(-X + Complex.I • (1 : Matrix (Fin r) (Fin r) ℂ)) := by module
   rw [heq, Matrix.det_neg, Fintype.card_fin]
   exact IsUnit.mul (isUnit_neg_one.pow r) (isUnit_det_hermitian_shift hX.neg)
+
 private lemma exists_col_submatrix_rank {m : ℕ} {n : Type*} [Fintype n]
     (M : Matrix (Fin m) n ℂ) {s : ℕ} (hs : s ≤ M.rank) :
     ∃ q : Fin s → n, (M.submatrix id q).rank = s := by
@@ -127,6 +138,7 @@ private lemma exists_col_submatrix_rank {m : ℕ} {n : Type*} [Fintype n]
   refine ⟨q, ?_⟩
   change Module.finrank ℂ ↥(M.submatrix id q).mulVecLin.range = s
   rw [LinearMap.finrank_range_of_inj hinj, Module.finrank_fin_fun]
+
 private lemma rank_le_iff_minor_zero {r k : ℕ} (A : Matrix (Fin r) (Fin r) ℂ) :
     A.rank ≤ k ↔ ∀ (p q : Fin (k + 1) → Fin r), (A.submatrix p q).det = 0 := by
   refine ⟨fun hle p q ↦ by_contra fun hne ↦ ?_, fun hall ↦ by_contra fun hlt ↦ ?_⟩
@@ -154,6 +166,7 @@ private lemma rank_le_iff_minor_zero {r k : ℕ} (A : Matrix (Fin r) (Fin r) ℂ
     change (A.submatrix p q).rank + Module.finrank ℂ ↥(A.submatrix p q).mulVecLin.ker = k + 1 at hrn
     have hkz : Module.finrank ℂ ↥(A.submatrix p q).mulVecLin.ker = 0 := by omega
     exact hnotinj (LinearMap.ker_eq_bot.mp (Submodule.finrank_eq_zero.mp hkz))
+
 private lemma rank_eq_self_iff_isUnit {r : ℕ} (A : Matrix (Fin r) (Fin r) ℂ) :
     A.rank = r ↔ IsUnit A.det := by
   refine ⟨fun hr ↦ ?_, fun hu ↦ ?_⟩
@@ -172,19 +185,24 @@ private lemma rank_eq_self_iff_isUnit {r : ℕ} (A : Matrix (Fin r) (Fin r) ℂ)
 
 /-- Bergman boundary defect $I_r - Z^* Z$ measuring deviation from $U(r)$. -/
 def bergmanDefect (r : ℕ) (Z : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ := 1 - Zᴴ * Z
+
 /-- Cayley boundary defect operator $D(U) = I_r - U$ on $M_r(\mathbb{C})$. -/
 def defectOp (r : ℕ) (U : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ := 1 - U
+
 /-- Complex matrix rank $\mathrm{rank}(I_r - U)$ of the boundary defect operator. -/
 noncomputable def defectRank (r : ℕ) (U : Matrix (Fin r) (Fin r) ℂ) : ℕ := (defectOp r U).rank
+
 /-- Complex nullity $\dim_{\mathbb{C}} \ker(I_r - U)$ of the boundary defect operator. -/
 noncomputable def defectNullity (r : ℕ) (U : Matrix (Fin r) (Fin r) ℂ) : ℕ :=
   Module.finrank ℂ ↥(Matrix.toLin' (defectOp r U)).ker
+
 /-- Membership in $U(r)$ holds if and only if the Bergman defect $I_r - U^* U$ vanishes. -/
 @[scoped simp]
 theorem mem_unitary_iff_bergmanDefect_zero (r : ℕ) (U : Matrix (Fin r) (Fin r) ℂ) :
     U ∈ Matrix.unitaryGroup (Fin r) ℂ ↔ bergmanDefect r U = 0 := by
   rw [Matrix.mem_unitaryGroup_iff', bergmanDefect, Matrix.star_eq_conjTranspose, sub_eq_zero]
   exact eq_comm
+
 /-- Radial contractions $t U$ ($0 < t < 1$) have invertible Bergman defect and tend to $U$. -/
 theorem bergmanDefect_radial_tendsto (r : ℕ) {U : Matrix (Fin r) (Fin r) ℂ}
     (hU : U ∈ Matrix.unitaryGroup (Fin r) ℂ) :
@@ -205,6 +223,7 @@ theorem bergmanDefect_radial_tendsto (r : ℕ) {U : Matrix (Fin r) (Fin r) ℂ}
   · have hcont : Continuous (fun t : ℝ ↦ (t : ℂ) • U) :=
       Complex.continuous_ofReal.smul continuous_const
     simpa using (hcont.tendsto 1).mono_left nhdsWithin_le_nhds
+
 /-- Complex rank-nullity for $I_r - U$: defect rank and nullity sum to $r$. -/
 theorem defectRank_add_defectNullity (r : ℕ) (U : Matrix (Fin r) (Fin r) ℂ) :
     defectRank r U + defectNullity r U = r ∧
@@ -213,9 +232,11 @@ theorem defectRank_add_defectNullity (r : ℕ) (U : Matrix (Fin r) (Fin r) ℂ) 
   rw [Module.finrank_fin_fun] at hrn
   have hsum : defectRank r U + defectNullity r U = r := hrn
   exact ⟨hsum, by omega, by omega⟩
+
 /-- At the base Shilov boundary point $I_r \in U(r)$, the defect rank vanishes. -/
 @[scoped simp]
 theorem defectRank_one (r : ℕ) : defectRank r 1 = 0 := by simp [defectRank, defectOp]
+
 /-- Full defect rank $\mathrm{rank}(I_r - U) = r$ is equivalent to `IsUnit (I_r - U).det`. -/
 theorem defectRank_eq_self_iff_isUnit_det (r : ℕ) (U : Matrix (Fin r) (Fin r) ℂ) :
     defectRank r U = r ↔ IsUnit (defectOp r U).det :=
@@ -226,32 +247,40 @@ theorem defectRank_eq_self_iff_isUnit_det (r : ℕ) (U : Matrix (Fin r) (Fin r) 
 /-- Tube Siegel parabolic action $X \mapsto A X A^* + B$ on $\mathrm{Herm}_r(\mathbb{C})$. -/
 def siegelTubeAct (r : ℕ) (A B X : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ :=
   A * X * Aᴴ + B
+
 /-- Forward Cayley boundary chart $X \mapsto (X - i I_r)(X + i I_r)^{-1}$. -/
 noncomputable def cayleyToUnit (r : ℕ) (X : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ :=
   (X - Complex.I • 1) * (X + Complex.I • 1)⁻¹
+
 /-- Inverse Cayley boundary chart $U \mapsto i (I_r + U)(I_r - U)^{-1}$. -/
 noncomputable def unitToCayley (r : ℕ) (U : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ :=
   Complex.I • ((1 + U) * (1 - U)⁻¹)
+
 /-- Global fractional-linear action of $P_r^{\mathrm{ball}} \subset U(r, r)$ on $U(r)$. -/
 noncomputable def siegelBallAct (r : ℕ) (A B U : Matrix (Fin r) (Fin r) ℂ) :
     Matrix (Fin r) (Fin r) ℂ :=
   (A * (1 + U) - (1 + Complex.I • B) * (Aᴴ)⁻¹ * (1 - U)) *
     (A * (1 + U) + (1 - Complex.I • B) * (Aᴴ)⁻¹ * (1 - U))⁻¹
+
 private noncomputable def siegelNum (r : ℕ) (A B U : Matrix (Fin r) (Fin r) ℂ) :
     Matrix (Fin r) (Fin r) ℂ := A * (1 + U) - (1 + Complex.I • B) * (Aᴴ)⁻¹ * (1 - U)
+
 private noncomputable def siegelDen (r : ℕ) (A B U : Matrix (Fin r) (Fin r) ℂ) :
     Matrix (Fin r) (Fin r) ℂ := A * (1 + U) + (1 - Complex.I • B) * (Aᴴ)⁻¹ * (1 - U)
+
 private lemma siegelDen_sub_siegelNum {r : ℕ} (A B U : Matrix (Fin r) (Fin r) ℂ) :
     siegelDen r A B U - siegelNum r A B U = (2 : ℂ) • ((Aᴴ)⁻¹ * (1 - U)) := by
   rw [siegelDen, siegelNum]
   simp only [Matrix.sub_mul, Matrix.add_mul, Matrix.one_mul, Matrix.smul_mul]
   module
+
 private lemma siegelDen_add_siegelNum {r : ℕ} (A B U : Matrix (Fin r) (Fin r) ℂ) :
     siegelDen r A B U + siegelNum r A B U =
       (2 : ℂ) • (A * (1 + U) - Complex.I • (B * (Aᴴ)⁻¹ * (1 - U))) := by
   rw [siegelDen, siegelNum]
   simp only [Matrix.sub_mul, Matrix.add_mul, Matrix.one_mul, Matrix.smul_mul, Matrix.mul_assoc]
   module
+
 private lemma siegelDen_conj_mul_self {r : ℕ} {A B U : Matrix (Fin r) (Fin r) ℂ}
     (hA : IsUnit A.det) (hB : B.IsHermitian) (hU : U ∈ Matrix.unitaryGroup (Fin r) ℂ) :
     (siegelDen r A B U)ᴴ * siegelDen r A B U = (siegelNum r A B U)ᴴ * siegelNum r A B U := by
@@ -292,6 +321,7 @@ private lemma siegelDen_conj_mul_self {r : ℕ} {A B U : Matrix (Fin r) (Fin r) 
     module)
   rw [hD, hN]
   exact sub_eq_zero.mp (by rw [conj_add_sq_sub X Y, hXY, smul_zero])
+
 private lemma isUnit_det_siegelDen {r : ℕ} {A B U : Matrix (Fin r) (Fin r) ℂ}
     (hA : IsUnit A.det) (hB : B.IsHermitian) (hU : U ∈ Matrix.unitaryGroup (Fin r) ℂ) :
     IsUnit (siegelDen r A B U).det := by
@@ -324,6 +354,7 @@ private lemma isUnit_det_siegelDen {r : ℕ} {A B U : Matrix (Fin r) (Fin r) ℂ
   rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul A hA, Matrix.one_mulVec,
     Matrix.mulVec_zero] at hm
   exact sub_eq_zero.mp hm
+
 private lemma cayleyToUnit_add_sub {r : ℕ} {X : Matrix (Fin r) (Fin r) ℂ} (hX : X.IsHermitian) :
     1 + cayleyToUnit r X = ((2 : ℂ) • X) * (X + Complex.I • 1)⁻¹ ∧
       1 - cayleyToUnit r X = ((2 * Complex.I) : ℂ) • (X + Complex.I • 1)⁻¹ := by
@@ -343,6 +374,7 @@ private lemma cayleyToUnit_add_sub {r : ℕ} {X : Matrix (Fin r) (Fin r) ℂ} (h
   · conv_lhs => rw [h1]
     change P * P⁻¹ - (X - Complex.I • 1) * P⁻¹ = _
     rw [← Matrix.sub_mul, hsub, Matrix.smul_mul, Matrix.one_mul]
+
 /-- `siegelTubeAct` preserves Hermitian matrices and acts transitively on $\mathrm{Herm}_r$. -/
 theorem isHermitian_siegelTubeAct (r : ℕ) (A : Matrix (Fin r) (Fin r) ℂ)
     {B X : Matrix (Fin r) (Fin r) ℂ} (hB : B.IsHermitian) (hX : X.IsHermitian) :
@@ -351,6 +383,7 @@ theorem isHermitian_siegelTubeAct (r : ℕ) (A : Matrix (Fin r) (Fin r) ℂ)
   change (A * X * Aᴴ + B)ᴴ = A * X * Aᴴ + B
   rw [Matrix.conjTranspose_add, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_conjTranspose, hX.eq, hB.eq, Matrix.mul_assoc]
+
 /-- Pure Levi congruence $X \mapsto A X A^*$ preserves rank and is non-transitive ($r \ge 2$). -/
 theorem rank_siegelTubeAct_zero (r : ℕ) (hr : 2 ≤ r) {A : Matrix (Fin r) (Fin r) ℂ}
     (hA : IsUnit A.det) (X : Matrix (Fin r) (Fin r) ℂ) :
@@ -365,10 +398,12 @@ theorem rank_siegelTubeAct_zero (r : ℕ) (hr : 2 ≤ r) {A : Matrix (Fin r) (Fi
     have hrk := congrArg Matrix.rank hG
     simp only [Matrix.rank_zero, Matrix.rank_one, Fintype.card_fin] at hrk
     omega
+
 /-- Every Hermitian $X \in \mathrm{Herm}_r(\mathbb{C})$ has invertible $\det(X \pm i I_r)$. -/
 theorem isUnit_det_add_complexI (r : ℕ) {X : Matrix (Fin r) (Fin r) ℂ} (hX : X.IsHermitian) :
     IsUnit (X + Complex.I • 1).det ∧ IsUnit (X - Complex.I • 1).det :=
   ⟨isUnit_det_hermitian_shift hX, isUnit_det_hermitian_sub hX⟩
+
 /-- `cayleyToUnit` sends Hermitian matrices to $\mathcal{O}_r(r)$, inverted by `unitToCayley`. -/
 theorem cayleyToUnit_mem_openCell (r : ℕ) {X : Matrix (Fin r) (Fin r) ℂ} (hX : X.IsHermitian) :
     cayleyToUnit r X ∈ Matrix.unitaryGroup (Fin r) ℂ ∧
@@ -410,6 +445,7 @@ theorem cayleyToUnit_mem_openCell (r : ℕ) {X : Matrix (Fin r) (Fin r) ℂ} (hX
     Matrix.mul_assoc, Matrix.nonsing_inv_mul A hu, Matrix.mul_one, smul_smul, smul_smul]
   have hsc : Complex.I * (2 * Complex.I : ℂ)⁻¹ * 2 = (2 * Complex.I) * (2 * Complex.I)⁻¹ := by ring
   rw [hsc, mul_inv_cancel₀ h2i, one_smul]
+
 /-- `unitToCayley` sends $\mathcal{O}_r(r)$ to Hermitian matrices inverted by `cayleyToUnit`. -/
 theorem unitToCayley_isHermitian_inv (r : ℕ) {U : Matrix (Fin r) (Fin r) ℂ}
     (hU : U ∈ Matrix.unitaryGroup (Fin r) ℂ) (hr : defectRank r U = r) :
@@ -459,6 +495,7 @@ theorem unitToCayley_isHermitian_inv (r : ℕ) {U : Matrix (Fin r) (Fin r) ℂ}
   rw [cayleyToUnit, hXminus, hinvX, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_mul,
     Matrix.mul_assoc, Matrix.nonsing_inv_mul (1 - U) hu, Matrix.mul_one, smul_smul,
     inv_mul_cancel₀ h2i, one_smul]
+
 /-- Unipotent Hermitian translations act transitively on $\mathcal{O}_r(r)$ via Cayley charts. -/
 theorem exists_siegelTube_cayley_trans (r : ℕ) {U₁ U₂ : Matrix (Fin r) (Fin r) ℂ}
     (hU₁ : U₁ ∈ Matrix.unitaryGroup (Fin r) ℂ) (hr₁ : defectRank r U₁ = r)
@@ -469,6 +506,7 @@ theorem exists_siegelTube_cayley_trans (r : ℕ) {U₁ U₂ : Matrix (Fin r) (Fi
   have h₂ := unitToCayley_isHermitian_inv r hU₂ hr₂
   exact ⟨unitToCayley r U₂ - unitToCayley r U₁, h₂.1.sub h₁.1, by
     rw [(isHermitian_siegelTubeAct r 1 h₂.1 h₁.1).2, h₂.2]⟩
+
 /-- `siegelBallAct` preserves $U(r)$, `defectRank`, and `defectNullity`. -/
 theorem siegelBallAct_mem_and_defectRank (r : ℕ) {A B U : Matrix (Fin r) (Fin r) ℂ}
     (hA : IsUnit A.det) (hB : B.IsHermitian) (hU : U ∈ Matrix.unitaryGroup (Fin r) ℂ) :
@@ -500,6 +538,7 @@ theorem siegelBallAct_mem_and_defectRank (r : ℕ) {A B U : Matrix (Fin r) (Fin 
       Matrix.rank_mul_eq_right_of_isUnit_det _ _ hAh_inv]
   exact ⟨hunit, hrk, (defectRank_add_defectNullity r _).2.2.trans
     (by rw [hrk, (defectRank_add_defectNullity r U).2.2])⟩
+
 /-- Cayley equivariance: `siegelBallAct` intertwines `siegelTubeAct` on $\mathcal{O}_r(r)$. -/
 theorem siegelBallAct_cayleyToUnit (r : ℕ) {A B X : Matrix (Fin r) (Fin r) ℂ}
     (hA : IsUnit A.det) (hB : B.IsHermitian) (hX : X.IsHermitian) :
@@ -544,6 +583,7 @@ theorem siegelBallAct_cayleyToUnit (r : ℕ) {A B X : Matrix (Fin r) (Fin r) ℂ
   rw [hNum, hDen, mul_inv_rev_det huTX huQ, ← Matrix.mul_assoc, Matrix.mul_assoc _ Q Q⁻¹,
     Matrix.mul_nonsing_inv Q huQ, Matrix.mul_one]
   rfl
+
 /-- For $V \in U(r)$, `siegelBallAct r V 0 U` equals $V U V^*$ and preserves `defectRank`. -/
 theorem siegelBallAct_unitary_conj (r : ℕ) {V U : Matrix (Fin r) (Fin r) ℂ}
     (hV : V ∈ Matrix.unitaryGroup (Fin r) ℂ) (hU : U ∈ Matrix.unitaryGroup (Fin r) ℂ) :
@@ -570,18 +610,22 @@ theorem siegelBallAct_unitary_conj (r : ℕ) {V U : Matrix (Fin r) (Fin r) ℂ}
 /-- Rank-$k$ Korányi–Wolf Shilov boundary stratum $\mathcal{O}_k(r)$. -/
 def shilovCell (r k : ℕ) : Set (Matrix (Fin r) (Fin r) ℂ) :=
   {U ∈ Matrix.unitaryGroup (Fin r) ℂ | defectRank r U = k}
+
 /-- Canonical diagonal unitary representative $u_{r, k} \in \mathcal{O}_k(r)$. -/
 def diagOrbitRep (r k : ℕ) : Matrix (Fin r) (Fin r) ℂ :=
   Matrix.diagonal (fun i : Fin r ↦ if i.val < k then -1 else 1)
+
 /-- Orthogonal projection $P_{r, k}$ onto the first $k$ coordinates of $\mathbb{C}^r$. -/
 def projFirst (r k : ℕ) : Matrix (Fin r) (Fin r) ℂ :=
   Matrix.diagonal (fun i : Fin r ↦ if i.val < k then 1 else 0)
+
 /-- Partial Cayley boundary transform on the first $k$ coordinates of $\mathbb{C}^r$. -/
 noncomputable def partialCayley (r k : ℕ) (X : Matrix (Fin r) (Fin r) ℂ) :
     Matrix (Fin r) (Fin r) ℂ :=
   ((projFirst r k * X * projFirst r k) - Complex.I • projFirst r k +
       Complex.I • (1 - projFirst r k)) *
     (projFirst r k * X * projFirst r k + Complex.I • 1)⁻¹
+
 private lemma projFirst_props (r k : ℕ) :
     (projFirst r k).IsHermitian ∧ projFirst r k * projFirst r k = projFirst r k ∧
       projFirst r k * (1 - projFirst r k) = 0 ∧ (1 - projFirst r k) * projFirst r k = 0 := by
@@ -599,6 +643,7 @@ private lemma projFirst_props (r k : ℕ) :
     · simp [hik]
   exact ⟨hh, hidem, by rw [Matrix.mul_sub, Matrix.mul_one, hidem, sub_self],
     by rw [Matrix.sub_mul, Matrix.one_mul, hidem, sub_self]⟩
+
 private lemma diagOrbitRep_eq_projFirst (r k : ℕ) :
     diagOrbitRep r k = (1 - projFirst r k) - projFirst r k ∧
       1 + diagOrbitRep r k = (2 : ℂ) • (1 - projFirst r k) ∧
@@ -617,6 +662,7 @@ private lemma diagOrbitRep_eq_projFirst (r k : ℕ) :
     module
   · rw [heq]
     module
+
 private lemma projFirst_rank (r : ℕ) {k : ℕ} (hk : k ≤ r) : (projFirst r k).rank = k := by
   classical
   rw [projFirst, Matrix.rank_diagonal]
@@ -629,6 +675,7 @@ private lemma projFirst_rank (r : ℕ) {k : ℕ} (hk : k ≤ r) : (projFirst r k
       left_inv := fun _ ↦ Subtype.ext rfl
       right_inv := fun _ ↦ Fin.ext rfl }
   rw [hcard, Fintype.card_fin]
+
 private lemma partialCayley_eq_of_mul {r k : ℕ} {X U₀ : Matrix (Fin r) (Fin r) ℂ}
     (hX : X.IsHermitian)
     (hmul : U₀ * (projFirst r k * X * projFirst r k + Complex.I • 1) =
@@ -640,12 +687,14 @@ private lemma partialCayley_eq_of_mul {r k : ℕ} {X U₀ : Matrix (Fin r) (Fin 
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hP.eq, hX.eq, Matrix.mul_assoc]
   rw [partialCayley, ← hmul, Matrix.mul_assoc,
     Matrix.mul_nonsing_inv _ (isUnit_det_hermitian_shift hXP), Matrix.mul_one]
+
 /-- For $r \ge 2$, `Fin (r + 1)` has exact cardinality $r + 1 \ge 3$. -/
 theorem natCard_orbitIndex (r : ℕ) (hr : 2 ≤ r) :
     Nat.card (Fin (r + 1)) = r + 1 ∧ Fintype.card (Fin (r + 1)) = r + 1 ∧
       3 ≤ Nat.card (Fin (r + 1)) := by
   rw [Nat.card_fin, Fintype.card_fin]
   exact ⟨rfl, rfl, by omega⟩
+
 /-- For $k \le r$, $u_{r, k} \in \mathcal{O}_k(r)$ and has defect nullity $r - k$. -/
 theorem diagOrbitRep_mem_shilovCell (r : ℕ) {k : ℕ} (hk : k ≤ r) :
     diagOrbitRep r k ∈ shilovCell r k ∧ defectNullity r (diagOrbitRep r k) = r - k := by
@@ -667,12 +716,14 @@ theorem diagOrbitRep_mem_shilovCell (r : ℕ) {k : ℕ} (hk : k ≤ r) :
     rw [defectRank, defectOp, hd.2.2, ← Matrix.one_mul (projFirst r k), ← Matrix.smul_mul,
       Matrix.rank_mul_eq_right_of_isUnit_det _ _ hu2, projFirst_rank r hk]
   exact ⟨⟨hunit, hrk⟩, (defectRank_add_defectNullity r _).2.2.trans (by rw [hrk])⟩
+
 /-- All $r + 1$ strata $\mathcal{O}_k(r)$ are nonempty and pairwise disjoint. -/
 theorem shilovCell_nonempty_and_disjoint (r : ℕ) :
     (∀ k : Fin (r + 1), (shilovCell r k.val).Nonempty) ∧
       Pairwise (fun k₁ k₂ : Fin (r + 1) ↦ Disjoint (shilovCell r k₁.val) (shilovCell r k₂.val)) :=
   ⟨fun k ↦ ⟨diagOrbitRep r k.val, (diagOrbitRep_mem_shilovCell r (Nat.lt_succ_iff.mp k.isLt)).1⟩,
     fun _ _ hne ↦ Set.disjoint_left.mpr fun _ h₁ h₂ ↦ hne (Fin.ext (h₁.2.symm.trans h₂.2))⟩
+
 /-- Exhaustive $(r + 1)$-stratum partition of $U(r)$. -/
 theorem iUnion_shilovCell_eq_unitary (r : ℕ) : (⋃ k : Fin (r + 1), shilovCell r k.val) =
       (Matrix.unitaryGroup (Fin r) ℂ : Set (Matrix (Fin r) (Fin r) ℂ)) := by
@@ -680,6 +731,7 @@ theorem iUnion_shilovCell_eq_unitary (r : ℕ) : (⋃ k : Fin (r + 1), shilovCel
   simp only [Set.mem_iUnion, SetLike.mem_coe]
   exact ⟨fun ⟨_, hk⟩ ↦ hk.1, fun hU ↦
     ⟨⟨defectRank r U, Nat.lt_succ_of_le (defectRank_add_defectNullity r U).2.1⟩, hU, rfl⟩⟩
+
 /-- For $k \le r$ and Hermitian $X$, `partialCayley r k X` lies in $\mathcal{O}_k(r)$. -/
 theorem partialCayley_mem_shilovCell (r : ℕ) {k : ℕ} (hk : k ≤ r)
     {X : Matrix (Fin r) (Fin r) ℂ} (hX : X.IsHermitian) :
@@ -728,6 +780,7 @@ theorem partialCayley_mem_shilovCell (r : ℕ) {k : ℕ} (hk : k ≤ r)
   have hact := siegelBallAct_mem_and_defectRank r
     (isUnit_det_of_unitary (Matrix.unitaryGroup (Fin r) ℂ).one_mem) hXP_herm hrep.1
   exact ⟨⟨hsiegel ▸ hact.1, (hsiegel ▸ hact.2.1).trans hrep.2⟩, hsiegel⟩
+
 /-- At $X = 0$, `partialCayley` recovers $u_{r, k}$, and at $k = r$ it equals `cayleyToUnit`. -/
 theorem partialCayley_zero_and_top (r k : ℕ) (X : Matrix (Fin r) (Fin r) ℂ) :
     partialCayley r k 0 = diagOrbitRep r k ∧ partialCayley r r X = cayleyToUnit r X := by
@@ -741,6 +794,7 @@ theorem partialCayley_zero_and_top (r k : ℕ) (X : Matrix (Fin r) (Fin r) ℂ) 
       ext i
       simp [i.isLt]
     simp [partialCayley, cayleyToUnit, hPr]
+
 private lemma exists_unitary_block_frame {r k : ℕ} {U : Matrix (Fin r) (Fin r) ℂ}
     (hU : U ∈ Matrix.unitaryGroup (Fin r) ℂ) (hrk : defectRank r U = k) :
     ∃ V : Matrix (Fin r) (Fin r) ℂ, V ∈ Matrix.unitaryGroup (Fin r) ℂ ∧
@@ -883,6 +937,7 @@ private lemma exists_unitary_block_frame {r k : ℕ} {U : Matrix (Fin r) (Fin r)
   change Q *ᵥ z = w at hz
   rw [← hz, Matrix.mulVec_mulVec, hQQ, hz] at hQw
   exact sub_eq_zero.mp hQw
+
 /-- Every $U \in \mathcal{O}_k(r)$ conjugates to `partialCayley r k X` by some $V \in U(r)$. -/
 theorem exists_partialCayley_conj (r k : ℕ) {U : Matrix (Fin r) (Fin r) ℂ}
     (hU : U ∈ shilovCell r k) :
@@ -982,6 +1037,7 @@ theorem exists_partialCayley_conj (r k : ℕ) {U : Matrix (Fin r) (Fin r) ℂ}
   rw [hPC_eq_U', Matrix.star_eq_conjTranspose]
   calc U = (V * Vᴴ) * U * (V * Vᴴ) := by simp [hVVh]
        _ = V * (Vᴴ * U * V) * Vᴴ := by simp [Matrix.mul_assoc]
+
 /-- **Korányi–Wolf Orbit Theorem**: $\mathcal{O}_k(r) = P_r \cdot u_{r, k}$ for $k \le r$. -/
 theorem shilovCell_eq_siegelOrbit (r : ℕ) {k : ℕ} (hk : k ≤ r) (U : Matrix (Fin r) (Fin r) ℂ) :
     U ∈ shilovCell r k ↔ ∃ A B : Matrix (Fin r) (Fin r) ℂ,
@@ -1020,6 +1076,7 @@ theorem shilovCell_eq_siegelOrbit (r : ℕ) {k : ℕ} (hk : k ≤ r) (U : Matrix
     have hu_rep := (diagOrbitRep_mem_shilovCell r hk).1
     have hact := siegelBallAct_mem_and_defectRank r hA hB hu_rep.1
     exact ⟨hact.1, hact.2.1.trans hu_rep.2⟩
+
 /-- Singular Cayley obstruction: $\det(I_r - U) = 0$ for $k < r$ and $U \in \mathcal{O}_k(r)$. -/
 theorem not_isUnit_det_defect_of_lt (r : ℕ) {k : ℕ} (hk : k < r)
     {U : Matrix (Fin r) (Fin r) ℂ} (hU : U ∈ shilovCell r k) :
@@ -1034,17 +1091,20 @@ theorem not_isUnit_det_defect_of_lt (r : ℕ) {k : ℕ} (hk : k < r)
 /-- Closed Siegel–Weil boundary support stage $F_k(r)$. -/
 def closedStage (r k : ℕ) : Set (Matrix (Fin r) (Fin r) ℂ) :=
   {U ∈ Matrix.unitaryGroup (Fin r) ℂ | defectRank r U ≤ k}
+
 /-- Continuous boundary degeneration curve $t \mapsto u_{r, j, k}(t)$. -/
 noncomputable def degenCurve (r j k : ℕ) (t : ℝ) : Matrix (Fin r) (Fin r) ℂ :=
   Matrix.diagonal (fun i : Fin r ↦
     if i.val < j then -1
     else if i.val < k then (1 - Complex.I * (t : ℂ)) * (1 + Complex.I * (t : ℂ))⁻¹ else 1)
+
 /-- Siegel–Weil vanishing submodule $V_k(r) \subseteq C(U(r), \mathbb{C})$. -/
 def vanishSubmod (r k : ℕ) : Submodule ℂ C(Matrix.unitaryGroup (Fin r) ℂ, ℂ) where
   carrier := {f | ∀ U : Matrix.unitaryGroup (Fin r) ℂ, defectRank r U.val ≤ k → f U = 0}
   add_mem' hf hg U hU := by simp [hf U hU, hg U hU]
   zero_mem' _ _ := rfl
   smul_mem' _ _ hf U hU := by simp [hf U hU]
+
 /-- Principal $(k + 1) \times (k + 1)$ defect-minor test function on $U(r)$. -/
 def minorTest (r k : ℕ) (hk : k < r) : C(Matrix.unitaryGroup (Fin r) ℂ, ℂ) where
   toFun U := ((defectOp r U.val).submatrix (Fin.castLE hk) (Fin.castLE hk)).det
@@ -1055,9 +1115,11 @@ def minorTest (r k : ℕ) (hk : k < r) : C(Matrix.unitaryGroup (Fin r) ℂ, ℂ)
         U.val (Fin.castLE hk i) (Fin.castLE hk j))
     exact continuous_const.sub ((continuous_apply (Fin.castLE hk j)).comp
       ((continuous_apply (Fin.castLE hk i)).comp continuous_subtype_val))
+
 /-- Stage-support predicate $V_k(r) \subseteq \ker \mu$ for boundary linear functionals. -/
 def IsStageSupported (r k : ℕ) (μ : C(Matrix.unitaryGroup (Fin r) ℂ, ℂ) →ₗ[ℂ] ℂ) : Prop :=
   vanishSubmod r k ≤ LinearMap.ker μ
+
 /-- $U \in U(r)$ lies in $F_k(r)$ iff all $(k + 1) \times (k + 1)$ minors of $I_r - U$ vanish. -/
 theorem mem_closedStage_iff_minors (r k : ℕ) {U : Matrix (Fin r) (Fin r) ℂ}
     (hU : U ∈ Matrix.unitaryGroup (Fin r) ℂ) :
@@ -1066,6 +1128,7 @@ theorem mem_closedStage_iff_minors (r k : ℕ) {U : Matrix (Fin r) (Fin r) ℂ}
   change U ∈ Matrix.unitaryGroup (Fin r) ℂ ∧ (defectOp r U).rank ≤ k ↔ _
   simp only [hU, true_and]
   exact rank_le_iff_minor_zero (defectOp r U)
+
 /-- Every stage $F_k(r)$ is closed and equals $\bigcup_{j=0}^k \mathcal{O}_j(r)$. -/
 theorem isClosed_closedStage (r k : ℕ) :
     IsClosed (closedStage r k) ∧ closedStage r k = ⋃ j : Fin (k + 1), shilovCell r j.val := by
@@ -1093,6 +1156,7 @@ theorem isClosed_closedStage (r k : ℕ) :
     simp only [Set.mem_iUnion]
     exact ⟨fun ⟨hU, hle⟩ ↦ ⟨⟨defectRank r U, Nat.lt_succ_of_le hle⟩, hU, rfl⟩,
       fun ⟨j, hU, hrk⟩ ↦ ⟨hU, hrk ▸ Nat.lt_succ_iff.mp j.isLt⟩⟩
+
 /-- For $j \le k \le r$, `degenCurve r j k` ($t > 0$) tends in $\mathcal{O}_k(r)$ to $u_{r, j}$. -/
 theorem degenCurve_tendsto_and_mem (r : ℕ) {j k : ℕ} (hjk : j ≤ k) (hkr : k ≤ r) :
     (∀ t : ℝ, t ∈ Set.Ioi 0 → degenCurve r j k t ∈ shilovCell r k) ∧
@@ -1166,6 +1230,7 @@ theorem degenCurve_tendsto_and_mem (r : ℕ) {j k : ℕ} (hjk : j ≤ k) (hkr : 
   refine ⟨hmem, htend, mem_closure_of_tendsto htend ?_⟩
   filter_upwards [self_mem_nhdsWithin] with t ht
   exact hmem t ht
+
 /-- **Korányi–Wolf Orbit Closure Theorem**: $\overline{\mathcal{O}_k(r)} = F_k(r)$ for $k \le r$. -/
 theorem closure_shilovCell_eq_closedStage (r : ℕ) {k : ℕ} (hk : k ≤ r) :
     closure (shilovCell r k) = closedStage r k := by
@@ -1197,6 +1262,7 @@ theorem closure_shilovCell_eq_closedStage (r : ℕ) {k : ℕ} (hk : k ≤ r) :
     have hdt : degenCurve r j k t ∈ shilovCell r k := hdeg.1 t ht
     have hact := siegelBallAct_mem_and_defectRank r hA hB hdt.1
     exact ⟨hact.1, hact.2.1.trans hdt.2⟩
+
 /-- Strictly increasing filtration $F_0(r) = \{I_r\} \subsetneq \dots \subsetneq F_r(r) = U(r)$. -/
 theorem closedStage_strict_filtration (r : ℕ) :
     closedStage r 0 = {1} ∧
@@ -1223,6 +1289,7 @@ theorem closedStage_strict_filtration (r : ℕ) :
     have hle : defectRank r (diagOrbitRep r (k + 1)) ≤ k := (hsub ⟨hmem.1, le_of_eq hmem.2⟩).2
     rw [hmem.2] at hle
     omega
+
 private lemma minorTest_eval_diagOrbitRep (r : ℕ) {k : ℕ} (hk : k < r) :
     minorTest r k hk ⟨diagOrbitRep r (k + 1),
       (diagOrbitRep_mem_shilovCell r (Nat.succ_le_of_lt hk)).1.1⟩ = (2 : ℂ) ^ (k + 1) := by
@@ -1237,6 +1304,7 @@ private lemma minorTest_eval_diagOrbitRep (r : ℕ) {k : ℕ} (hk : k < r) :
         show Fin.castLE hk a ≠ Fin.castLE hk b from fun h ↦ hab (Fin.castLE_inj.mp h)]
   change ((defectOp r (diagOrbitRep r (k + 1))).submatrix (Fin.castLE hk) (Fin.castLE hk)).det = _
   rw [hsub_eq, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
 /-- Strictly decreasing vanishing filtration separated by principal minors `minorTest`. -/
 theorem vanishSubmod_strict_antitone (r : ℕ) :
     vanishSubmod r r = ⊥ ∧ (∀ j k : ℕ, j ≤ k → vanishSubmod r k ≤ vanishSubmod r j) ∧
@@ -1252,6 +1320,7 @@ theorem vanishSubmod_strict_antitone (r : ℕ) :
     have h0 := hmem ⟨diagOrbitRep r (k + 1), hrep.1⟩ (le_of_eq hrep.2)
     rw [minorTest_eval_diagOrbitRep r hk] at h0
     exact pow_ne_zero (k + 1) two_ne_zero h0
+
 /-- For $k < r$, evaluation at $u_{r, k + 1}$ separates $F_{k + 1}(r)$-support from $F_k(r)$. -/
 theorem exists_isStageSupported_strict (r : ℕ) {k : ℕ} (hk : k < r) :
     ∃ μ : C(Matrix.unitaryGroup (Fin r) ℂ, ℂ) →ₗ[ℂ] ℂ,
@@ -1280,11 +1349,13 @@ structure ShilovStratum (r : ℕ) where
   leviFrame : Matrix (Fin r) (Fin r) ℂ
   /-- Unitary boundary point $U = V \, \mathrm{partialCayley}(r, k, X) \, V^*$. -/
   orbitPt : Matrix (Fin r) (Fin r) ℂ
+
 /-- Structural validity predicate for `S : ShilovStratum r`. -/
 def IsShilovStratum {r : ℕ} (S : ShilovStratum r) : Prop :=
   S.defectIdx ≤ r ∧ S.hermParam.IsHermitian ∧
     S.leviFrame ∈ Matrix.unitaryGroup (Fin r) ℂ ∧
     S.orbitPt = S.leviFrame * partialCayley r S.defectIdx S.hermParam * star S.leviFrame
+
 /-- Every valid `ShilovStratum r` places `S.orbitPt` in $\mathcal{O}_k(r)$ with nullity $r - k$. -/
 theorem IsShilovStratum.mem_and_rank {r : ℕ} {S : ShilovStratum r} (hS : IsShilovStratum S) :
     S.defectIdx ≤ r ∧ S.orbitPt ∈ shilovCell r S.defectIdx ∧
@@ -1298,18 +1369,21 @@ theorem IsShilovStratum.mem_and_rank {r : ℕ} {S : ShilovStratum r} (hS : IsShi
       Matrix.isHermitian_zero hpc.1).1
   have hrk : defectRank r S.orbitPt = S.defectIdx := by rw [hpt, hconj.2, hpc.2]
   exact ⟨hkle, ⟨hVunit, hrk⟩, (defectRank_add_defectNullity r S.orbitPt).2.2.trans (by rw [hrk])⟩
+
 /-- Explicit rank-$2$ singular Shilov boundary chart realization ($r = 2, k = 1$). -/
 def stratumTwo : ShilovStratum 2 where
   defectIdx := 1
   hermParam := Matrix.of ![![(1 : ℂ), 0], ![0, 2]]
   leviFrame := Matrix.of ![![(0 : ℂ), Complex.I], ![1, 0]]
   orbitPt := Matrix.of ![![(1 : ℂ), 0], ![0, -Complex.I]]
+
 /-- Explicit rank-$3$ singular Shilov boundary chart realization ($r = 3, k = 2$). -/
 def stratumThree : ShilovStratum 3 where
   defectIdx := 2
   hermParam := Matrix.of ![![(1 : ℂ), 0, 0], ![0, -1, 0], ![0, 0, 3]]
   leviFrame := Matrix.of ![![(0 : ℂ), 1, 0], ![0, 0, Complex.I], ![1, 0, 0]]
   orbitPt := Matrix.of ![![Complex.I, 0, 0], ![0, (1 : ℂ), 0], ![0, 0, -Complex.I]]
+
 /-- Explicit rank-$4$ singular Shilov boundary chart realization ($r = 4, k = 3$). -/
 def stratumFour : ShilovStratum 4 where
   defectIdx := 3
@@ -1317,6 +1391,7 @@ def stratumFour : ShilovStratum 4 where
     Matrix.of ![![(0 : ℂ), -Complex.I, 0, 0], ![Complex.I, 0, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 2]]
   leviFrame := Matrix.of ![![(0 : ℂ), 1, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, Complex.I], ![1, 0, 0, 0]]
   orbitPt := Matrix.of ![![(0 : ℂ), 0, 0, 1], ![0, -Complex.I, 0, 0], ![0, 0, 1, 0], ![-1, 0, 0, 0]]
+
 /-- Concrete verification of `stratumTwo` ($r = 2, k = 1$). -/
 theorem isShilovStratum_stratumTwo : IsShilovStratum stratumTwo := by
   have hX : stratumTwo.hermParam.IsHermitian := by
@@ -1332,6 +1407,7 @@ theorem isShilovStratum_stratumTwo : IsShilovStratum stratumTwo := by
     simp [Fin.forall_fin_succ, Fin.sum_univ_two, Matrix.mul_apply, stratumTwo]
   · rw [show stratumTwo.defectIdx = 1 from rfl, hpc, Matrix.star_eq_conjTranspose, ← Matrix.ext_iff]
     simp [Fin.forall_fin_succ, Fin.sum_univ_two, Matrix.mul_apply, stratumTwo]
+
 /-- Concrete verification of `stratumThree` ($r = 3, k = 2$). -/
 theorem isShilovStratum_stratumThree : IsShilovStratum stratumThree := by
   have hX : stratumThree.hermParam.IsHermitian := by
@@ -1349,6 +1425,7 @@ theorem isShilovStratum_stratumThree : IsShilovStratum stratumThree := by
   · rw [show stratumThree.defectIdx = 2 from rfl, hpc, Matrix.star_eq_conjTranspose,
       ← Matrix.ext_iff]
     simp [Fin.forall_fin_succ, Fin.sum_univ_three, Matrix.mul_apply, stratumThree]
+
 /-- Concrete verification of `stratumFour` ($r = 4, k = 3$). -/
 theorem isShilovStratum_stratumFour : IsShilovStratum stratumFour := by
   have hX : stratumFour.hermParam.IsHermitian := by
@@ -1366,6 +1443,7 @@ theorem isShilovStratum_stratumFour : IsShilovStratum stratumFour := by
   · rw [show stratumFour.defectIdx = 3 from rfl, hpc, Matrix.star_eq_conjTranspose,
       ← Matrix.ext_iff]
     simp [Fin.forall_fin_succ, Fin.sum_univ_four, Matrix.mul_apply, stratumFour]
+
 /-- Singular defect ranks and determinant obstructions for `stratumTwo`..`stratumFour`. -/
 theorem stratum_defectRank_singular :
     defectRank 2 stratumTwo.orbitPt = 1 ∧ defectRank 3 stratumThree.orbitPt = 2 ∧
@@ -1374,6 +1452,7 @@ theorem stratum_defectRank_singular :
   have m₃ := isShilovStratum_stratumThree.mem_and_rank.2.1
   have m₄ := isShilovStratum_stratumFour.mem_and_rank.2.1
   exact ⟨m₂.2, m₃.2, m₄.2, (not_isUnit_det_defect_of_lt 2 (by simp [stratumTwo]) m₂).1⟩
+
 /-- Every stage $F_k(r)$ is $P_r$-invariant and retains singular defect for $k < r$. -/
 theorem closedStage_siegelBallAct (r k : ℕ) {A B U : Matrix (Fin r) (Fin r) ℂ}
     (hA : IsUnit A.det) (hB : B.IsHermitian) (hU : U ∈ closedStage r k) :
@@ -1385,15 +1464,18 @@ theorem closedStage_siegelBallAct (r k : ℕ) {A B U : Matrix (Fin r) (Fin r) �
   rw [← defectRank_eq_self_iff_isUnit_det]
   have hle := hmem.2
   omega
+
 /-- Point-evaluation functional at $u_{2, 2}$ on $U(2)$ realizing `IsStageSupported`. -/
 def diracRepTwo : C(Matrix.unitaryGroup (Fin 2) ℂ, ℂ) →ₗ[ℂ] ℂ where
   toFun f := f ⟨diagOrbitRep 2 2, (diagOrbitRep_mem_shilovCell 2 (by omega)).1.1⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Ground verification that `diracRepTwo` is supported on the full stage $F_2(2)$. -/
 theorem isStageSupported_diracRepTwo : IsStageSupported 2 2 diracRepTwo := by
   have hrep := (diagOrbitRep_mem_shilovCell 2 (by omega : 2 ≤ 2)).1
   exact fun f hf ↦ hf ⟨diagOrbitRep 2 2, hrep.1⟩ (le_of_eq hrep.2)
+
 /-- Ground verification that `diracRepTwo` is not supported on the singular stage $F_1(2)$. -/
 theorem not_isStageSupported_diracRepTwo : ¬ IsStageSupported 2 1 diracRepTwo := fun hsup ↦ by
   have hk : 1 < 2 := by omega

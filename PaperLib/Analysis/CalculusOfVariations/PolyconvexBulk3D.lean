@@ -631,7 +631,9 @@ theorem minorTuple_snd_snd (y : W1pVec3 Ω p) (x : E3) :
     (minorTuple y x).2.2 = (deformationGradMat y x).det := by rfl
 
 private abbrev MinorSpace : Type := Matrix (Fin 3) (Fin 3) ℝ × Matrix (Fin 3) (Fin 3) ℝ × ℝ
+
 private abbrev MinorIdx : Type := (Fin 3 × Fin 3) ⊕ (Fin 3 × Fin 3) ⊕ Unit
+
 private abbrev MinorEuc : Type := EuclideanSpace ℝ MinorIdx
 
 private def minorToEuc (m : MinorSpace) : MinorEuc :=

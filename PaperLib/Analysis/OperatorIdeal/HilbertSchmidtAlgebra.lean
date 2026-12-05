@@ -500,24 +500,34 @@ theorem ofConj_injective : Function.Injective (ofConj : ConjSpace 𝕜 V → V) 
   fun _ _ ↦ ConjSpace.ext
 
 instance instZero [Zero V] : Zero (ConjSpace 𝕜 V) := ⟨⟨0⟩⟩
+
 instance instAdd [Add V] : Add (ConjSpace 𝕜 V) :=
   ⟨fun x y ↦ ⟨x.ofConj + y.ofConj⟩⟩
+
 instance instNeg [Neg V] : Neg (ConjSpace 𝕜 V) := ⟨fun x ↦ ⟨-x.ofConj⟩⟩
+
 instance instSub [Sub V] : Sub (ConjSpace 𝕜 V) :=
   ⟨fun x y ↦ ⟨x.ofConj - y.ofConj⟩⟩
+
 instance instNSMul [SMul ℕ V] : SMul ℕ (ConjSpace 𝕜 V) :=
   ⟨fun n x ↦ ⟨n • x.ofConj⟩⟩
+
 instance instZSMul [SMul ℤ V] : SMul ℤ (ConjSpace 𝕜 V) :=
   ⟨fun n x ↦ ⟨n • x.ofConj⟩⟩
 
 @[simp, grind =] theorem ofConj_zero [Zero V] : (0 : ConjSpace 𝕜 V).ofConj = 0 := rfl
+
 @[simp, grind =] theorem ofConj_add [Add V] (x y : ConjSpace 𝕜 V) :
     (x + y).ofConj = x.ofConj + y.ofConj := rfl
+
 @[simp, grind =] theorem ofConj_neg [Neg V] (x : ConjSpace 𝕜 V) : (-x).ofConj = -x.ofConj := rfl
+
 @[simp, grind =] theorem ofConj_sub [Sub V] (x y : ConjSpace 𝕜 V) :
     (x - y).ofConj = x.ofConj - y.ofConj := rfl
+
 @[simp, grind =] theorem ofConj_nsmul [SMul ℕ V] (n : ℕ) (x : ConjSpace 𝕜 V) :
     (n • x).ofConj = n • x.ofConj := rfl
+
 @[simp, grind =] theorem ofConj_zsmul [SMul ℤ V] (n : ℤ) (x : ConjSpace 𝕜 V) :
     (n • x).ofConj = n • x.ofConj := rfl
 
@@ -583,6 +593,7 @@ variable (𝕜 V) in
   norm_map' _ := rfl
 
 @[simp, grind =] theorem toConjEquiv_apply (v : V) : toConjEquiv 𝕜 V v = ⟨v⟩ := rfl
+
 @[simp, grind =] theorem toConjEquiv_symm_apply (x : ConjSpace 𝕜 V) :
     (toConjEquiv 𝕜 V).symm x = x.ofConj := rfl
 

@@ -675,7 +675,9 @@ private theorem dimTwoB2CLM_mem : dimTwoB2CLM ∈ lorentzLieAlgebra DimTwoSpace 
   ring
 
 private def dimTwoB0 : lorentzLieAlgebra DimTwoSpace := ⟨dimTwoB0CLM, dimTwoB0CLM_mem⟩
+
 private def dimTwoB1 : lorentzLieAlgebra DimTwoSpace := ⟨dimTwoB1CLM, dimTwoB1CLM_mem⟩
+
 private def dimTwoB2 : lorentzLieAlgebra DimTwoSpace := ⟨dimTwoB2CLM, dimTwoB2CLM_mem⟩
 
 private def dimTwoLieEquiv : lorentzLieAlgebra DimTwoSpace ≃ₗ[ℝ] (Fin 3 → ℝ) where

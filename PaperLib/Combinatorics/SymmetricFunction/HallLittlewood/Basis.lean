@@ -47,27 +47,34 @@ private theorem map_alternant_staircase {R S : Type*} [CommRing R] [CommRing S] 
       alternant (Fin n) S (fun j : Fin n ↦ n - 1 - (j : ℕ)) := by
   rw [alternant_staircase_eq_prod, alternant_staircase_eq_prod, map_prod]
   exact Finset.prod_congr rfl fun _ _ ↦ by rw [map_prod]; simp
+
 private theorem map_hlBlockFactor {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) {n : ℕ}
     (α : Fin n → ℕ) (t : R) :
     MvPolynomial.map f (hlBlockFactor α t) = hlBlockFactor α (f t) := by
   simp only [hlBlockFactor_def, map_mul, map_prod, map_pow, map_sub, map_C, map_X]
+
 private theorem coeff_units_smul {σ R : Type*} [CommRing R] (u : ℤˣ) (p : MvPolynomial σ R)
     (d : σ →₀ ℕ) : (u • p).coeff d = (u : ℤ) • p.coeff d := by
   rw [Units.smul_def, zsmul_eq_mul, zsmul_eq_mul,
     ← map_intCast (C : R →+* MvPolynomial σ R), coeff_C_mul]
+
 private theorem schurPoly_fin_eq_diagramSchurPoly (R : Type*) [CommSemiring R] {d : ℕ} (n : ℕ)
     (μ : d.Partition) : schurPoly (Fin n) R μ = diagramSchurPoly n R (ofPartition μ) := by
   rw [schurPoly_eq_rename, rename_diagramSchurPoly]
+
 private theorem equivFunOnFinite_symm_apply {α M : Type*} [Finite α] [Zero M] (f : α → M)
     (i : α) : Finsupp.equivFunOnFinite.symm f i = f i :=
   congrFun (Finsupp.equivFunOnFinite.apply_symm_apply f) i
+
 private theorem sign_mul_self {n : ℕ} (σ : Perm (Fin n)) : Perm.sign σ * Perm.sign σ = 1 := by
   rcases Int.units_eq_one_or (Perm.sign σ) with h | h <;> [rw [h, one_mul]; (rw [h]; decide)]
+
 private theorem prod_pow_eq_monomial {R : Type*} [CommSemiring R] {n : ℕ} (w : Fin n →₀ ℕ)
     (e : Fin n → ℕ) (h : ∀ i, w i = e i) :
     (∏ i : Fin n, (X i : MvPolynomial (Fin n) R) ^ e i) = monomial w 1 := by
   rw [monomial_eq, map_one, one_mul, Finsupp.prod_fintype _ _ (fun _ ↦ pow_zero _)]
   exact prod_congr rfl fun i _ ↦ by rw [h i]
+
 private theorem sum_filter_lt_succ {n : ℕ} (f : Fin n → ℕ) (i : Fin n) :
     (∑ j ∈ univ.filter (fun j : Fin n ↦ (j : ℕ) < i.1 + 1), f j) =
       f i + ∑ j ∈ univ.filter (fun j : Fin n ↦ (j : ℕ) < i.1), f j := by
@@ -75,6 +82,7 @@ private theorem sum_filter_lt_succ {n : ℕ} (f : Fin n → ℕ) (i : Fin n) :
     insert i (univ.filter fun j : Fin n ↦ (j : ℕ) < i.1) from by
       ext j; simp only [mem_filter, mem_univ, true_and, mem_insert, Fin.ext_iff]; omega,
     sum_insert (by simp)]
+
 private theorem prod_filter_ne_mul_eq {R : Type*} [CommRing R] {n : ℕ} (α : Fin n → ℕ)
     (f : Fin n → Fin n → MvPolynomial (Fin n) R) (i : Fin n) :
     (∏ j ∈ (Ioi i).filter (fun j : Fin n ↦ α j ≠ α i), f i j) *
@@ -83,12 +91,14 @@ private theorem prod_filter_ne_mul_eq {R : Type*} [CommRing R] {n : ℕ} (α : F
   exact prod_congr (by ext j; simp only [mem_union, mem_filter, mem_Ioi]; exact
     ⟨fun h ↦ h.elim And.left And.left,
       fun hij ↦ if he : α j = α i then Or.inr ⟨hij, he⟩ else Or.inl ⟨hij, he⟩⟩) fun _ _ ↦ rfl
+
 private theorem card_filter_lt_eq (n k : ℕ) (hkn : k ≤ n) :
     (univ.filter fun i : Fin n ↦ (i : ℕ) < k).card = k :=
   (card_bij (t := range k) (fun (i : Fin n) _ ↦ (i : ℕ))
     (fun _ hi ↦ mem_range.mpr (mem_filter.mp hi).2) (fun _ _ _ _ h ↦ Fin.ext h)
     (fun j hj ↦ ⟨⟨j, lt_of_lt_of_le (mem_range.mp hj) hkn⟩,
       mem_filter.mpr ⟨mem_univ _, mem_range.mp hj⟩, rfl⟩)).trans (card_range k)
+
 private theorem sum_le_sum_lt_of_antitone {n : ℕ} {α : Fin n → ℕ} (hα : Antitone α)
     (A : Finset (Fin n)) :
     ∑ r ∈ A, α r ≤ ∑ r ∈ univ.filter (fun i : Fin n ↦ (i : ℕ) < A.card), α r := by
@@ -108,6 +118,7 @@ private theorem sum_le_sum_lt_of_antitone {n : ℕ} {α : Fin n → ℕ} (hα : 
     | succ k ih => exact fun hk ↦ Nat.succ_le_of_lt (lt_of_le_of_lt (ih (Nat.lt_of_succ_lt hk))
         (e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self k))))
   exact hle i.1 i.2
+
 private theorem antitone_eq_of_comp_perm {n : ℕ} {f g : Fin n → ℕ} (hf : Antitone f)
     (hg : Antitone g) (σ : Perm (Fin n)) (h : ∀ i, f (σ i) = g i) : f = g := by
   have hle (a b : Fin n → ℕ) (ha : Antitone a) (τ : Perm (Fin n)) (hab : ∀ i, a (τ i) = b i)
@@ -159,6 +170,7 @@ theorem hallLittlewoodP_mul_alternant_eq_sum_quotient (R : Type*) [CommRing R] {
   rw [map_mul, map_alternant_staircase, ← hallLittlewoodP_def, map_sum] at h
   exact h.trans (sum_congr rfl fun q _ ↦ by
     rw [Units.smul_def, Units.smul_def, map_zsmul, map_rename, map_hlBlockFactor]; simp)
+
 private theorem alternant_eq_skewSymmetrize {R : Type*} [CommRing R] (n : ℕ) (e : Fin n → ℕ) :
     alternant (Fin n) R e = skewSymmetrize (∏ i : Fin n, (X i : MvPolynomial (Fin n) R) ^ e i) := by
   rw [alternant_def, Matrix.det_apply, skewSymmetrize_def]
@@ -186,10 +198,12 @@ theorem hallLittlewoodP_eval_zero (R : Type*) [CommRing R] (n : ℕ) (μ : Young
 @[simp] theorem hallLittlewoodP_eval_zero_ofPartition (R : Type*) [CommRing R] {d : ℕ} (n : ℕ)
     (μ : d.Partition) : hallLittlewoodP R n (ofPartition μ) 0 = schurPoly (Fin n) R μ := by
   rw [hallLittlewoodP_eval_zero, schurPoly_fin_eq_diagramSchurPoly]
+
 private theorem map_msymm {σ R S : Type*} [Fintype σ] [DecidableEq σ] [CommSemiring R]
     [CommSemiring S] {d : ℕ} (f : R →+* S) (μ : d.Partition) :
     MvPolynomial.map f (msymm σ R μ) = msymm σ S μ := by
   simp only [msymm, map_sum, map_multiset_prod, Multiset.map_map, Function.comp_def, map_X]
+
 private theorem hlBlockFactor_one {R : Type*} [CommRing R] {n : ℕ} (α : Fin n → ℕ) :
     hlBlockFactor α (1 : R) = (∏ i : Fin n, (X i : MvPolynomial (Fin n) R) ^ α i) *
       alternant (Fin n) R (fun j : Fin n ↦ n - 1 - (j : ℕ)) := by
@@ -271,12 +285,15 @@ end Specializations
 section Basis
 private noncomputable def betaWeight (n : ℕ) {d : ℕ} (ν : d.Partition) : Fin n →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i : Fin n ↦ (ofPartition ν).betaNumber n i
+
 private theorem betaWeight_apply (n : ℕ) {d : ℕ} (ν : d.Partition) (i : Fin n) :
     betaWeight n ν i = (ofPartition ν).betaNumber n i := equivFunOnFinite_symm_apply _ i
+
 private theorem betaNumber_strictAnti (n : ℕ) (μ : YoungDiagram) :
     StrictAnti (fun i : Fin n ↦ μ.betaNumber n i) := fun i j hij ↦ by
   simp only [YoungDiagram.betaNumber_def]; have := μ.rowLen_anti i j hij.le
   have := i.2; have := j.2; omega
+
 private theorem coeff_alternant_betaWeight {R : Type*} [CommRing R] {n d : ℕ}
     (ξ ν : d.Partition) (hξ : ξ.parts.card ≤ n) (hν : ν.parts.card ≤ n) :
     (alternant (Fin n) R (fun j : Fin n ↦ (ofPartition ξ).betaNumber n j)).coeff
@@ -382,9 +399,11 @@ theorem hlBlockTerm_eq_of_mk_eq {R : Type*} [CommRing R] {n : ℕ} {α : Fin n �
     rw [smul_rename_hlBlockFactor_of_mem_blockStab hα t (QuotientGroup.eq.mp h)]
   rw [← h1, Units.smul_def (Perm.sign (σ⁻¹ * τ)), map_zsmul, ← Units.smul_def,
     ← mul_smul, ← Perm.sign_mul, rename_rename, ← Perm.coe_mul, mul_inv_cancel_left]
+
 private noncomputable def pairExp (n : ℕ) (S : Finset {p : Fin n × Fin n // p.1 < p.2}) :
     Fin n →₀ ℕ :=
   ∑ p : {p : Fin n × Fin n // p.1 < p.2}, Finsupp.single (if p ∈ S then p.1.2 else p.1.1) 1
+
 private theorem sum_pairExp_eq (n : ℕ) (S : Finset {p : Fin n × Fin n // p.1 < p.2})
     (A : Finset (Fin n)) : ∑ r ∈ A, pairExp n S r =
       ∑ p : {p : Fin n × Fin n // p.1 < p.2},
@@ -393,6 +412,7 @@ private theorem sum_pairExp_eq (n : ℕ) (S : Finset {p : Fin n × Fin n // p.1 
       (Finsupp.single (if p ∈ S then p.1.2 else p.1.1) 1) r :=
     map_sum (Finsupp.applyAddHom (M := ℕ) r) _ _
   simp_rw [happ]; rw [sum_comm]; exact sum_congr rfl fun _ _ ↦ by simp [Finsupp.single_apply]
+
 private theorem sum_pairs_init_eq (n k : ℕ) :
     (∑ p : {p : Fin n × Fin n // p.1 < p.2},
       if p.1.1 ∈ univ.filter (fun i : Fin n ↦ (i : ℕ) < k) ∨
@@ -412,6 +432,7 @@ private theorem sum_pairs_init_eq (n k : ℕ) :
       (fun q hq ↦ ⟨⟨(q.1, q.2), mem_Ioi.mp (mem_sigma.mp hq).2⟩,
         mem_filter.mpr ⟨mem_univ _, (mem_sigma.mp hq).1⟩, rfl⟩)
   rw [hbij, card_sigma]; exact sum_congr rfl fun r _ ↦ Fin.card_Ioi r
+
 private theorem sum_pairExp_le (n : ℕ) (S : Finset {p : Fin n × Fin n // p.1 < p.2})
     (A : Finset (Fin n)) : ∑ r ∈ A, pairExp n S r ≤
       ∑ r ∈ univ.filter (fun i : Fin n ↦ (i : ℕ) < A.card), (n - 1 - (r : ℕ)) := by
@@ -446,6 +467,7 @@ private theorem sum_pairExp_le (n : ℕ) (S : Finset {p : Fin n × Fin n // p.1 
         mem_filter.mpr ⟨mem_univ _, (e.symm _).2, (e.symm _).2⟩, by
           simp only [Subtype.coe_eta, OrderIso.apply_symm_apply]⟩)
   have h1 := hcompl A; have h2 := hcompl A₀; rw [hcard] at h1; exact hstep.trans (by omega)
+
 private theorem hlBlockFactor_eq_sum_powerset {R : Type*} [CommRing R] {n : ℕ} (α : Fin n → ℕ)
     (t : R) : hlBlockFactor α t = ∑ S : Finset {p : Fin n × Fin n // p.1 < p.2},
       monomial (Finsupp.equivFunOnFinite.symm α + pairExp n S)
@@ -500,6 +522,7 @@ theorem hallLittlewoodP_mem_symmetricHomogeneousSubmodule {R : Type*} [CommRing 
     hallLittlewoodP R n (ofPartition μ) t ∈ symmetricHomogeneousSubmodule (Fin n) R d :=
   mem_symmetricHomogeneousSubmodule.mpr ⟨isSymmetric_hallLittlewoodP R n _ t, by
     simpa only [card_ofPartition] using isHomogeneous_hallLittlewoodP R n (ofPartition μ) t⟩
+
 private theorem schurPolyBasis_repr_eq_coeff_alternant_mul {R : Type*} [CommRing R] {n d : ℕ}
     (p : symmetricHomogeneousSubmodule (Fin n) R d)
     (ν : {ξ : d.Partition // ξ.parts.card ≤ Fintype.card (Fin n)}) :
@@ -522,6 +545,7 @@ private theorem schurPolyBasis_repr_eq_coeff_alternant_mul {R : Type*} [CommRing
       coeff_alternant_betaWeight ξ.1 ν.1 (by simpa using ξ.2) (by simpa using ν.2)]
     split_ifs with h1 h2 <;> simp_all [Subtype.ext_iff]
   simp_rw [hterm, sum_ite_eq']; simp
+
 private theorem sum_take_sort_parts_eq_sum_rowLen {n d : ℕ} (μ : d.Partition) (k : ℕ)
     (hk : k ≤ n) : ((μ.parts.sort (· ≥ ·)).take k).sum =
       ∑ r ∈ univ.filter (fun i : Fin n ↦ (i : ℕ) < k), (ofPartition μ).rowLen r := by
@@ -533,6 +557,7 @@ private theorem sum_take_sort_parts_eq_sum_rowLen {n d : ℕ} (μ : d.Partition)
   exact (sum_bij (fun (r : Fin n) _ ↦ (r : ℕ)) (fun _ hr ↦ mem_range.mpr (mem_filter.mp hr).2)
     (fun _ _ _ _ h ↦ Fin.ext h) (fun i hi ↦ ⟨⟨i, lt_of_lt_of_le (mem_range.mp hi) hk⟩,
       mem_filter.mpr ⟨mem_univ _, mem_range.mp hi⟩, rfl⟩) (fun _ _ ↦ rfl)).symm
+
 private theorem hl_exp_partial_sum_bounds {n d : ℕ} {μ ν : d.Partition}
     (σ : Perm (Fin n)) (S : Finset {p : Fin n × Fin n // p.1 < p.2})
     (heq : Finsupp.mapDomain σ
@@ -655,11 +680,13 @@ theorem schurPolyBasis_repr_hallLittlewoodP_self {R : Type*} [CommRing R] {n d :
       rw [sum_filter_lt_succ, sum_filter_lt_succ] at h1; omega
     rw [← QuotientGroup.out_eq' q, QuotientGroup.eq]; simpa using hstab
   · exact fun h ↦ absurd (mem_univ _) h
+
 private noncomputable def hallLittlewoodPElem (n : ℕ) (R : Type*) [CommRing R] (d : ℕ) (t : R)
     (μ : {ν : d.Partition // ν.parts.card ≤ Fintype.card (Fin n)}) :
     symmetricHomogeneousSubmodule (Fin n) R d :=
   ⟨hallLittlewoodP R n (ofPartition μ.1) t,
     hallLittlewoodP_mem_symmetricHomogeneousSubmodule μ.1 t⟩
+
 open scoped PartitionLex in
 private theorem isUnit_det_hallLittlewoodPElem (n : ℕ) (R : Type*) [CommRing R] (d : ℕ) (t : R) :
     IsUnit ((schurPolyBasis (Fin n) R d).det (hallLittlewoodPElem n R d t)) := by
@@ -705,6 +732,7 @@ section CombinatorialLemmas
 /-- Inversion count of a subset `S ⊆ Fin b`: pairs `i < j` with `i ∉ S` and `j ∈ S`. -/
 @[expose] def subsetInv {b : ℕ} (S : Finset (Fin b)) : ℕ :=
   ((univ : Finset (Fin b × Fin b)).filter fun p ↦ p.1 < p.2 ∧ p.1 ∉ S ∧ p.2 ∈ S).card
+
 private theorem subsetInv_succ_aux {b : ℕ} (T : Finset (Fin b))
     (P : Fin (b + 1) × Fin (b + 1) → Prop) [DecidablePred P]
     (h : ∀ p : Fin (b + 1) × Fin (b + 1), P p ↔ p.1 ≠ 0 ∧
@@ -769,9 +797,11 @@ theorem sum_pow_subsetInv_eq_qBinom {R : Type*} [CommRing R] (t : R) (b a : ℕ)
           cases i using Fin.cases <;> cases j using Fin.cases <;>
             simp [f, Fin.succ_lt_succ_iff, (Fin.succ_injective b).eq_iff, Fin.succ_ne_zero,
               (Fin.succ_ne_zero _).symm])
+
 private def piAsc {α : Type*} [Fintype α] [LinearOrder α] (E : α → α → Prop) [DecidableRel E]
     (f : α → Bool) : ℕ :=
   (univ.filter fun p : α × α ↦ p.1 < p.2 ∧ E p.1 p.2 ∧ f p.1 = false ∧ f p.2 = true).card
+
 private def piPoly {R α : Type*} [CommRing R] [Fintype α] [LinearOrder α] (E : α → α → Prop)
     [DecidableRel E] (x y t : R) : R :=
   ∑ f : α → Bool, t ^ piAsc E f * x ^ (univ.filter fun a ↦ f a = false).card *

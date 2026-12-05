@@ -142,6 +142,7 @@ theorem maxTotalDeletionLoss_odd (h : ℕ) : maxTotalDeletionLoss (2 * h + 1) = 
 /-- For `m ≥ 2`, `maxTotalDeletionLoss m < m ^ 2`. -/
 theorem maxTotalDeletionLoss_lt_sq {m : ℕ} (hm : 2 ≤ m) : maxTotalDeletionLoss m < m ^ 2 := by
   rw [maxTotalDeletionLoss_def, Nat.div_lt_iff_lt_mul (by decide)]; nlinarith
+
 private lemma reachable_pathGraph_induce_of_le {m : ℕ} {S : Set (Fin m)}
     (hconv : ∀ ⦃a b c : Fin m⦄, a ∈ S → c ∈ S → a.val ≤ b.val → b.val ≤ c.val → b ∈ S)
     {x y : S} (hxy : x.1.val ≤ y.1.val) : ((pathGraph m).induce S).Reachable x y := by
@@ -156,6 +157,7 @@ private lemma reachable_pathGraph_induce_of_le {m : ℕ} {S : Set (Fin m)}
     have hzS : z ∈ S := hconv ha hb (by simp [z]) (by simp [z]; omega)
     have hadj : ((pathGraph m).induce S).Adj ⟨a, ha⟩ ⟨z, hzS⟩ := by simp [pathGraph_adj, z]
     exact hadj.reachable.trans (ih z hzS (by simp [z]; omega) (by simp [z]; omega))
+
 private lemma preconnected_pathGraph_induce_of_convex {m : ℕ} {S : Set (Fin m)}
     (hconv : ∀ ⦃a b c : Fin m⦄, a ∈ S → c ∈ S → a.val ≤ b.val → b.val ≤ c.val → b ∈ S) :
     ((pathGraph m).induce S).Preconnected := fun x y ↦ by
@@ -451,6 +453,7 @@ private lemma exists_dist_eq_of_le {V : Type*} {T : SimpleGraph V} (hT : T.IsTre
   have hlt : k < p.support.length := by rw [Walk.length_support]; omega
   rw [← p.support_getElem_eq_getVert hlt]
   exact (hT.uniquePath_isPath r w).support_nodup.idxOf_getElem k hlt
+
 private lemma dist_layers_summary {V : Type*} [Fintype V] {T : SimpleGraph V} (hT : T.IsTree)
     (r : V) : let n := Fintype.card V
     let k := (Finset.univ.image (T.dist r)).card
@@ -478,6 +481,7 @@ private lemma dist_layers_summary {V : Type*} [Fintype V] {T : SimpleGraph V} (h
   refine ⟨⟨hk_pos, hk_le_n⟩, hw_lt, fun j ↦ (hex j).choose, ?_, fun j ↦ (hex j).choose_spec⟩
   intro j₁ j₂ h; exact Fin.ext ((hex j₁).choose_spec.symm.trans
     ((congrArg (T.dist r) h).trans (hex j₂).choose_spec))
+
 private lemma sum_dist_add_one_le_and_eq_iff {V : Type*} [Fintype V] {T : SimpleGraph V} (hT :
     T.IsTree) (r : V) : (∑ w : V, (T.dist r w + 1) ≤ Fintype.card V * (Fintype.card V + 1) / 2) ∧ (∑
     w : V, (T.dist r w + 1) = Fintype.card V * (Fintype.card V + 1) / 2 ↔
@@ -541,6 +545,7 @@ theorem IsTree.sum_rootedSubtreeCard_le {V : Type*} [Fintype V] {T : SimpleGraph
     (r : V) :
     ∑ v : V, IsTree.rootedSubtreeCard hT r v ≤ Fintype.card V * (Fintype.card V + 1) / 2 := by
   rw [sum_rootedSubtreeCard_eq_sum_dist]; exact (sum_dist_add_one_le_and_eq_iff hT r).1
+
 private lemma dist_eq_val_of_pathGraph {n : ℕ} (i : Fin n) :
     (pathGraph n).dist ⟨0, Nat.zero_lt_of_lt i.isLt⟩ i = i.val := by
   obtain ⟨k, hk⟩ : ∃ k : ℕ, i.val = k := ⟨_, rfl⟩
@@ -828,6 +833,7 @@ private lemma branch_rootedSubtreeCard_eq {V : Type*} {T : SimpleGraph V} (hT : 
       rw [hC.mem_sector_iff, hC.isAncestor_def]; exact (hinj hzx) ▸ hz
   rw [IsTree.rootedSubtreeCard_def, IsTree.rootedSubtreeCard_def, ← himg,
     Set.ncard_image_of_injective _ hinj]
+
 private lemma even_branch_lt_ineq {q d M B S2 : ℕ} (hd : M + d = q + 1) (hS2 : S2 ≤ M * (2 * q + 3))
     (h2B : 2 * B + 2 * M = 4 * q + 8 + S2 + (2 * q + 3)) :
     B ≤ (q + 2) * (q + 3) ∧ (B = (q + 2) * (q + 3) → q = 0 ∧ d = 0) := by
@@ -839,12 +845,14 @@ private lemma even_branch_lt_ineq {q d M B S2 : ℕ} (hd : M + d = q + 1) (hS2 :
   refine ⟨by omega, fun hBeq ↦ ?_⟩
   have hq0 : q = 0 := by omega
   subst hq0; exact ⟨rfl, by omega⟩
+
 private lemma even_branch_eq_ineq {q B R2 : ℕ} (hR2 : R2 ≤ (q + 1) * (q + 1))
     (h2B : 2 * B = (2 * q + 4) + (q + 2) ^ 2 + R2 + (2 * q + 3)) :
     B ≤ (q + 2) * (q + 3) ∧ (B = (q + 2) * (q + 3) ↔ R2 = (q + 1) * (q + 1)) := by
   have hpoly : (2 * q + 4) + (q + 2) ^ 2 + (q + 1) * (q + 1) + (2 * q + 3) =
       2 * ((q + 2) * (q + 3)) := by ring
   omega
+
 private lemma odd_branch_lt_ineq {q' d M B S2 : ℕ} (hd : M + d = q' + 1) (hS2 : S2 ≤ M *
     (2 * q' + 4)) (h2B : 2 * B + 2 * M = 4 * q' + 10 + S2 + (2 * q' + 4)) : B < (q' + 3) ^ 2 := by
   have hM : M * (2 * q' + 4) = M * (2 * q' + 2) + 2 * M := by ring
@@ -852,12 +860,14 @@ private lemma odd_branch_lt_ineq {q' d M B S2 : ℕ} (hd : M + d = q' + 1) (hS2 
   have hpoly : (4 * q' + 10) + (2 * q' + 4) + (q' + 1) * (2 * q' + 2) + (2 * q' + 2) =
       2 * ((q' + 3) ^ 2) := by ring
   omega
+
 private lemma odd_branch_eq_ineq {q B R2 : ℕ} (hR2 : R2 ≤ (q + 1) * (q + 1))
     (h2B : 2 * B = (2 * q + 4) + (q + 1) ^ 2 + R2 + (2 * q + 2)) :
     B ≤ (q + 2) ^ 2 ∧ (B = (q + 2) ^ 2 ↔ R2 = (q + 1) * (q + 1)) := by
   have hpoly : (2 * q + 4) + (q + 1) ^ 2 + (q + 1) * (q + 1) + (2 * q + 2) =
       2 * ((q + 2) ^ 2) := by ring
   omega
+
 private lemma branchBound_le_and_eq_iff {ι : Type*} [Fintype ι] (a : ι → ℕ) {M m : ℕ}
     (hm : 3 ≤ m) (hpos : ∀ i, 1 ≤ a i) (hle : ∀ i, a i ≤ M) (hM_mem : ∃ i, a i = M)
     (hM_half : M ≤ m / 2) (hsum : ∑ i : ι, a i = m - 1) :
@@ -981,6 +991,7 @@ private lemma branchBound_le_and_eq_iff {ι : Type*} [Fintype ι] (a : ι → �
       refine ⟨hle_B, ⟨fun hBeq ↦ Or.inl (hiff.mp hBeq), ?_⟩⟩
       rintro (hk2 | ⟨_, _, _⟩); · exact hiff.mpr hk2
       · omega
+
 private lemma iso_pathGraph_of_two_branches {V : Type*} [Fintype V] {T : SimpleGraph V}
     (hT : T.IsTree) (r : V) [Fintype (T.induce ({r}ᶜ : Set V)).ConnectedComponent]
     (hcard2 : Fintype.card (T.induce ({r}ᶜ : Set V)).ConnectedComponent = 2)
@@ -1120,6 +1131,7 @@ private lemma iso_pathGraph_of_two_branches {V : Type*} [Fintype V] {T : SimpleG
   constructor
   · intro hadj; have h := (hadj_inv (e a) (e b)).mp hadj; rwa [ha, hb] at h
   · intro hadj; rw [← ha, ← hb] at hadj; exact (hadj_inv (e a) (e b)).mpr hadj
+
 private lemma iso_starGraph_four_of_three_branches {V : Type*} [Fintype V] {T : SimpleGraph V} (hT :
     T.IsTree) (r : V) (hm4 : Fintype.card V = 4) [Fintype
     (T.induce ({r}ᶜ : Set V)).ConnectedComponent] (hcard3 : Fintype.card
@@ -1148,6 +1160,7 @@ private lemma iso_starGraph_four_of_three_branches {V : Type*} [Fintype V] {T : 
   have her : e r = 0 := by simp [e]
   rw [hT_eq]
   exact ⟨{ toEquiv := e, map_rel_iff' := by simp [starGraph_adj, ← her, e.injective.eq_iff] }⟩
+
 private lemma tree_centroid_branch_decomp {V : Type*} [Fintype V] {T : SimpleGraph V}
     (hT : T.IsTree) (hcard : 3 ≤ Fintype.card V) :
     totalDeletionLoss T ≤ maxTotalDeletionLoss (Fintype.card V) ∧
@@ -1262,6 +1275,7 @@ theorem IsTree.totalDeletionLoss_eq_max_iff {V : Type*} [Fintype V] {T : SimpleG
     rw [Iso.totalDeletionLoss_eq e]; exact totalDeletionLoss_pathGraph (Fintype.card V)
   · obtain ⟨e⟩ := hstar
     rw [Iso.totalDeletionLoss_eq e, hm4]; exact totalDeletionLoss_starGraph (by omega)
+
 private lemma exists_strict_decrease_of_not_adj {V : Type*} [Fintype V] {T : SimpleGraph V}
     (hcard : 3 ≤ Fintype.card V) {a b : V} (hab : a ≠ b) (hnot : ¬T.Adj a b)
     (hext : Nonempty (T ≃g pathGraph (Fintype.card V)) ∨

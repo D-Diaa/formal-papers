@@ -282,6 +282,7 @@ theorem monicPolyWeight_def (χ : MulChar K R) (ψ : AddChar K R) (f : K[X]) :
 /-- `MulChar.monicPolyWeight χ ψ` evaluates to `1` at `1 : K[X]`. -/
 @[simp, grind =] theorem monicPolyWeight_one (χ : MulChar K R) (ψ : AddChar K R) :
     monicPolyWeight χ ψ (1 : K[X]) = 1 := by simp [monicPolyWeight]
+
 private lemma monicPolyWeight_eq_mul_nextCoeff (χ : MulChar K R) (ψ : AddChar K R) {f : K[X]}
     (hf : 0 < f.natDegree) :
     monicPolyWeight χ ψ f = χ ((-1 : K) ^ f.natDegree * f.coeff 0) * ψ (-f.nextCoeff) := by
@@ -434,8 +435,10 @@ section FormalLogDerivEuler
 private noncomputable def unitOfConstOne {R : Type*} [CommRing R] (F : PowerSeries R)
     (hF : PowerSeries.constantCoeff F = 1) : (PowerSeries R)ˣ :=
   ⟨F, PowerSeries.invOfUnit F 1, PowerSeries.mul_invOfUnit F 1 hF, PowerSeries.invOfUnit_mul F 1 hF⟩
+
 private noncomputable def logDerivConstOne {R : Type*} [CommRing R] (F : PowerSeries R) :
     PowerSeries R := PowerSeries.X * PowerSeries.derivative F * PowerSeries.invOfUnit F 1
+
 private lemma logDerivConstOne_mul {R : Type*} [CommRing R] {F G : PowerSeries R}
     (hF : PowerSeries.constantCoeff F = 1) (hG : PowerSeries.constantCoeff G = 1) :
     logDerivConstOne (F * G) = logDerivConstOne F + logDerivConstOne G := by
@@ -457,6 +460,7 @@ private lemma logDerivConstOne_mul {R : Type*} [CommRing R] {F G : PowerSeries R
     _ = PowerSeries.X * PowerSeries.derivative F * PowerSeries.invOfUnit F 1 +
         PowerSeries.X * PowerSeries.derivative G * PowerSeries.invOfUnit G 1 := by
           rw [PowerSeries.mul_invOfUnit G 1 hG, PowerSeries.mul_invOfUnit F 1 hF, mul_one, mul_one]
+
 private lemma logDerivConstOne_prod {R : Type*} [CommRing R] {ι : Type*} (s : Finset ι)
     (F : ι → PowerSeries R) (hF : ∀ i ∈ s, PowerSeries.constantCoeff (F i) = 1) :
     logDerivConstOne (∏ i ∈ s, F i) = ∑ i ∈ s, logDerivConstOne (F i) := by
@@ -468,6 +472,7 @@ private lemma logDerivConstOne_prod {R : Type*} [CommRing R] {ι : Type*} (s : F
     rw [Finset.prod_insert ha, Finset.sum_insert ha,
       logDerivConstOne_mul (hF a (Finset.mem_insert_self a s)) hc,
       ih fun i hi ↦ hF i (Finset.mem_insert_of_mem hi)]
+
 private lemma logDerivConstOne_invOfUnit {R : Type*} [CommRing R] {F : PowerSeries R}
     (hF : PowerSeries.constantCoeff F = 1) :
     logDerivConstOne (PowerSeries.invOfUnit F 1) = -logDerivConstOne F := by
@@ -476,10 +481,12 @@ private lemma logDerivConstOne_invOfUnit {R : Type*} [CommRing R] {F : PowerSeri
   rw [PowerSeries.mul_invOfUnit F 1 hF, show logDerivConstOne (1 : PowerSeries R) = 0 by
     simp [logDerivConstOne]] at h0
   exact eq_neg_of_add_eq_zero_right h0
+
 private lemma constantCoeff_one_sub_C_mul_X_pow {R : Type*} [CommRing R] (a : R) {k : ℕ}
     (hk : 0 < k) : PowerSeries.constantCoeff (1 - PowerSeries.C a * PowerSeries.X ^ k) = 1 := by
   rw [map_sub, map_one, map_mul, map_pow, PowerSeries.constantCoeff_X, zero_pow hk.ne',
     mul_zero, sub_zero]
+
 private lemma coeff_invOfUnit_one_sub_C_mul_X_pow {R : Type*} [CommRing R] (a : R) {k : ℕ}
     (hk : 0 < k) (n : ℕ) :
     PowerSeries.coeff n (PowerSeries.invOfUnit (1 - PowerSeries.C a * PowerSeries.X ^ k) 1) =
@@ -513,6 +520,7 @@ private lemma coeff_invOfUnit_one_sub_C_mul_X_pow {R : Type*} [CommRing R] (a : 
           rw [← mul_assoc, PowerSeries.invOfUnit_mul _ 1 (constantCoeff_one_sub_C_mul_X_pow a hk)]
       _ = PowerSeries.invOfUnit (1 - PowerSeries.C a * PowerSeries.X ^ k) 1 := by rw [hG, mul_one]
   rw [← heq, PowerSeries.coeff_mk]
+
 private lemma coeff_logDerivConstOne_invOfUnit_one_sub {R : Type*} [CommRing R] (a : R) {k : ℕ}
     (hk : 0 < k) {n : ℕ} (hn : 0 < n) :
     PowerSeries.coeff n
@@ -546,6 +554,7 @@ private lemma coeff_logDerivConstOne_invOfUnit_one_sub {R : Type*} [CommRing R] 
     · simp [hdvd, show ¬ k ∣ n - k from fun hd ↦ hdvd
         (by simpa [Nat.sub_add_cancel hkn] using Nat.dvd_add hd (dvd_refl k))]
   · simp [hkn, show ¬ k ∣ n from fun hd ↦ hkn (Nat.le_of_dvd hn hd)]
+
 private lemma coeff_logDerivConstOne_one_add_C_mul_X {R : Type*} [CommRing R] (g : R) {n : ℕ}
     (hn : 0 < n) :
     PowerSeries.coeff n (logDerivConstOne (1 + PowerSeries.C g * PowerSeries.X)) =
@@ -561,6 +570,7 @@ private lemma coeff_logDerivConstOne_one_add_C_mul_X {R : Type*} [CommRing R] (g
     rw [show (-1 : R) ^ n = (-1 : R) * (-1 : R) ^ (n - 1) by
       conv_lhs => rw [← Nat.sub_add_cancel hn, pow_succ']]
   ring
+
 private lemma coeff_logDerivConstOne_eq_of_trunc_eq {R : Type*} [CommRing R]
     {F G : PowerSeries R} {n : ℕ}
     (htrunc : ∀ k ≤ n, PowerSeries.coeff k F = PowerSeries.coeff k G) :
@@ -582,6 +592,7 @@ private lemma coeff_logDerivConstOne_eq_of_trunc_eq {R : Type*} [CommRing R]
     have huv_sum := Finset.mem_antidiagonal.mp huv
     rw [PowerSeries.coeff_derivative, PowerSeries.coeff_derivative,
       htrunc (uv.1 + 1) (by omega), hinv uv.2 (by omega)]
+
 private lemma normalizedFactors_finset_prod_pow {K : Type*} [Field K] [DecidableEq K]
     {S : Finset K[X]} (hmon : ∀ P ∈ S, P.Monic) (hirr : ∀ P ∈ S, Irreducible P) (e : K[X] → ℕ) :
     UniqueFactorizationMonoid.normalizedFactors (∏ P ∈ S, P ^ e P) =
@@ -594,6 +605,7 @@ private lemma normalizedFactors_finset_prod_pow {K : Type*} [Field K] [Decidable
     exact (Multiset.mem_singleton.mp (Multiset.mem_of_mem_nsmul hqP)) ▸ hPS
   rw [hprod, UniqueFactorizationMonoid.normalizedFactors_prod_eq _ fun q hq ↦ hirr q (hmem hq)]
   simpa using Multiset.map_congr rfl fun q hq ↦ (hmon q (hmem hq)).normalize_eq_self
+
 private lemma coeff_prod_euler_monic {K R : Type*} [Field K] [Fintype K] [CommRing R]
     [DecidableEq K[X]] {w : K[X] → R} (hw1 : w 1 = 1)
     (hw_mul : ∀ {f g : K[X]}, f.Monic → g.Monic → w (f * g) = w f * w g)
@@ -756,6 +768,7 @@ private lemma norm_eq_minpoly_coeff_zero_pow {K E : Type*} [Field K] [Field E] [
   rw [IntermediateField.adjoin.finrank hint] at hmul
   rw [Algebra.norm_eq_norm_adjoin K α, hnorm_gen, ← hmul,
     Nat.mul_div_cancel_left _ (minpoly.natDegree_pos hint)]
+
 private lemma trace_eq_minpoly_coeff_nsmul {K E : Type*} [Field K] [Field E] [Algebra K E]
     [FiniteDimensional K E] (α : E) :
     Algebra.trace K E α =
@@ -780,6 +793,7 @@ theorem normLift_mul_traceLift_eq_monicPolyWeight_minpoly {K E R : Type*} [Field
   rw [normLift_apply, AddChar.traceLift_apply, norm_eq_minpoly_coeff_zero_pow α,
     trace_eq_minpoly_coeff_nsmul α, map_pow, ψ.map_nsmul_eq_pow, ← mul_pow]
   simp [monicPolyWeight, hdpos.ne']
+
 private lemma sum_extension_by_minpoly {K E R : Type*} [Field K] [Finite K] [Field E] [Fintype E]
     [Algebra K E] [CommRing R] (w : K[X] → R) :
     ∑ α : E, w (minpoly K α) ^ (Module.finrank K E / (minpoly K α).natDegree) =
@@ -852,6 +866,7 @@ theorem neg_gaussSum_normLift_traceLift {R : Type*} [CommRing R] [IsDomain R]
   rw [gaussSum_normLift_traceLift h, neg_eq_neg_one_mul (gaussSum χ ψ), mul_pow,
     neg_eq_neg_one_mul, ← mul_assoc]; congr 1
   conv_rhs => rw [← Nat.sub_add_cancel (Module.finrank_pos : 1 ≤ Module.finrank K E), pow_succ']
+
 private lemma jacobiSum_normLift_field {F' : Type*} [Field F'] (hchar : ringChar F' ≠ ringChar K)
     {χ₁ χ₂ : MulChar K F'} (hχ : χ₁ * χ₂ ≠ 1) :
     jacobiSum (χ₁.normLift E) (χ₂.normLift E) =

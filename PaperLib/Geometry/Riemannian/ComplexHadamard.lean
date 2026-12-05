@@ -630,12 +630,15 @@ local notation "J" => 𝓘(ℝ, HermMatrix n)
 
 private lemma isHermitian_invSqrt (P : ComplexHadamard n) : (P.mat ^ (-(1 / 2 : ℝ))).IsHermitian :=
   isHermitian_rpow P.posDef (-(1 / 2 : ℝ))
+
 private lemma isHermitian_sqrt (P : ComplexHadamard n) : (P.mat ^ (1 / 2 : ℝ)).IsHermitian :=
   isHermitian_rpow P.posDef (1 / 2 : ℝ)
+
 private lemma isUnit_sqrt (P : ComplexHadamard n) : IsUnit (P.mat ^ (1 / 2 : ℝ)) := by
   open scoped Matrix.Norms.L2Operator in
   exact (isStrictlyPositive_iff_posDef.mp
     (P.posDef.isStrictlyPositive.rpow P.mat (1 / 2 : ℝ))).isUnit
+
 private lemma isUnit_invSqrt (P : ComplexHadamard n) : IsUnit (P.mat ^ (-(1 / 2 : ℝ))) := by
   open scoped Matrix.Norms.L2Operator in
   exact (isStrictlyPositive_iff_posDef.mp
@@ -1428,6 +1431,7 @@ theorem witness_zero_curvature_complexHadamard_fin_two :
           Matrix.diag_apply, Fin.sum_univ_two]
   exact ⟨Matrix.det_gram_ne_zero_iff_linearIndependent.mp (by rw [hgram, Matrix.det_one]; simp),
     hnum, by rw [CovariantDerivative.sectionalCurvature_apply, hnum, zero_div]⟩
+
 /-- Concrete `Fin 2` non-identity geodesic and distance witness: along `V₀ = diag (1, -1)` at `I₂`,
 `γ(t) = diag (exp t, exp (-t))`, `Q = γ(1) ≠ I₂`, and `dist I₂ Q = √2`. -/
 theorem witness_geodesic_dist_complexHadamard_fin_two :

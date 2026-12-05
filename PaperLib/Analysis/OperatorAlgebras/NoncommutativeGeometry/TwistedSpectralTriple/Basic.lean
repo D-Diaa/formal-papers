@@ -95,8 +95,10 @@ variable {𝕜 A H : Type*} [CommSemiring 𝕜] [NonUnitalNonAssocSemiring A] [M
 
 /-- A twisted spectral triple is **compact** when `T.dirac` has compact resolvent. -/
 @[expose] def IsCompact : Prop := T.dirac.HasCompactResolvent
+
 /-- Definitional unfolding of `T.IsCompact` as `T.dirac.HasCompactResolvent`. -/
 theorem isCompact_def : T.IsCompact = T.dirac.HasCompactResolvent := rfl
+
 /-- Characterization of `T.IsCompact` as `T.dirac.HasCompactResolvent`. -/
 @[simp, grind =] theorem isCompact_iff : T.IsCompact ↔ T.dirac.HasCompactResolvent := Iff.rfl
 
@@ -112,12 +114,15 @@ theorem isCompact_def : T.IsCompact = T.dirac.HasCompactResolvent := rfl
 /-- The representation of `ofHasCompactResolvent π ρ D hD hlip hc` is `π`. -/
 @[simp, grind =] theorem ofHasCompactResolvent_rep (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H) (ρ : A ≃⋆ₐ[𝕜] A)
     (D : H →ₗ.[ℂ] H) (hD hlip hc) : (ofHasCompactResolvent π ρ D hD hlip hc).rep = π := rfl
+
 /-- The twist of `ofHasCompactResolvent π ρ D hD hlip hc` is `ρ`. -/
 @[simp, grind =] theorem ofHasCompactResolvent_twist (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H) (ρ : A ≃⋆ₐ[𝕜] A)
     (D : H →ₗ.[ℂ] H) (hD hlip hc) : (ofHasCompactResolvent π ρ D hD hlip hc).twist = ρ := rfl
+
 /-- The Dirac operator of `ofHasCompactResolvent π ρ D hD hlip hc` is `D`. -/
 @[simp, grind =] theorem ofHasCompactResolvent_dirac (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H) (ρ : A ≃⋆ₐ[𝕜] A)
     (D : H →ₗ.[ℂ] H) (hD hlip hc) : (ofHasCompactResolvent π ρ D hD hlip hc).dirac = D := rfl
+
 /-- `ofHasCompactResolvent` produces a compact twisted spectral triple. -/
 theorem isCompact_ofHasCompactResolvent (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H) (ρ : A ≃⋆ₐ[𝕜] A)
     (D : H →ₗ.[ℂ] H) (hD : IsSelfAdjoint D)
@@ -137,14 +142,17 @@ theorem isCompact_ofHasCompactResolvent (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H
 @[simp, grind =] theorem ofFiniteDimensional_rep [FiniteDimensional ℂ H]
     (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H) (ρ : A ≃⋆ₐ[𝕜] A) (D₀ : H →L[ℂ] H) (hD₀) :
     (ofFiniteDimensional π ρ D₀ hD₀).rep = π := rfl
+
 /-- The twist of `ofFiniteDimensional π ρ D₀ hD₀` is `ρ`. -/
 @[simp, grind =] theorem ofFiniteDimensional_twist [FiniteDimensional ℂ H]
     (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H) (ρ : A ≃⋆ₐ[𝕜] A) (D₀ : H →L[ℂ] H) (hD₀) :
     (ofFiniteDimensional π ρ D₀ hD₀).twist = ρ := rfl
+
 /-- The Dirac operator of `ofFiniteDimensional π ρ D₀ hD₀` is `(D₀ : H →ₗ[ℂ] H).toPMap ⊤`. -/
 @[simp, grind =] theorem ofFiniteDimensional_dirac [FiniteDimensional ℂ H]
     (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H) (ρ : A ≃⋆ₐ[𝕜] A) (D₀ : H →L[ℂ] H) (hD₀) :
     (ofFiniteDimensional π ρ D₀ hD₀).dirac = (D₀ : H →ₗ[ℂ] H).toPMap ⊤ := rfl
+
 /-- `ofFiniteDimensional` produces a compact twisted spectral triple. -/
 theorem isCompact_ofFiniteDimensional [FiniteDimensional ℂ H] (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H)
     (ρ : A ≃⋆ₐ[𝕜] A) (D₀ : H →L[ℂ] H) (hD₀ : IsSelfAdjoint D₀) :
@@ -155,6 +163,7 @@ theorem isCompact_ofFiniteDimensional [FiniteDimensional ℂ H] (π : A →⋆�
 /-- The domain of `T.dirac` is dense in `H`. -/
 theorem dense_domain : Dense (T.dirac.domain : Set H) := S_dense where
   S_dense := T.isSelfAdjoint_dirac.dense_domain
+
 /-- Every represented algebra element `T.rep a` preserves `T.dirac.domain`. -/
 theorem rep_mem_domain (a : A) (x : T.dirac.domain) : T.rep a x ∈ T.dirac.domain :=
   (T.isTwistedOperatorLipschitz_rep a).map_mem_domain x
@@ -281,16 +290,20 @@ theorem twistedCommutator_one {A : Type*} [NonAssocSemiring A] [Module 𝕜 A] [
 /-- The representation of `T.symm` is `T.rep`. -/
 @[simp, grind =] theorem symm_rep {A : Type*} [NonUnitalNonAssocSemiring A] [Module 𝕜 A]
     [InvolutiveStar A] (T : TwistedSpectralTriple 𝕜 A H) : T.symm.rep = T.rep := rfl
+
 /-- The twist of `T.symm` is `T.twist.symm`. -/
 @[simp, grind =] theorem symm_twist {A : Type*} [NonUnitalNonAssocSemiring A] [Module 𝕜 A]
     [InvolutiveStar A] (T : TwistedSpectralTriple 𝕜 A H) : T.symm.twist = T.twist.symm := rfl
+
 /-- The Dirac operator of `T.symm` is `T.dirac`. -/
 @[simp, grind =] theorem symm_dirac {A : Type*} [NonUnitalNonAssocSemiring A] [Module 𝕜 A]
     [InvolutiveStar A] (T : TwistedSpectralTriple 𝕜 A H) : T.symm.dirac = T.dirac := rfl
+
 /-- Taking `symm` twice recovers the original twisted spectral triple. -/
 @[simp] theorem symm_symm {A : Type*} [NonUnitalNonAssocSemiring A] [Module 𝕜 A]
     [InvolutiveStar A] (T : TwistedSpectralTriple 𝕜 A H) : T.symm.symm = T :=
   TwistedSpectralTriple.ext rfl rfl rfl
+
 /-- Compactness is invariant under passing to the inverse twist `T.symm`. -/
 @[grind =] theorem isCompact_symm_iff {A : Type*} [NonUnitalNonAssocSemiring A] [Module 𝕜 A]
     [InvolutiveStar A] (T : TwistedSpectralTriple 𝕜 A H) : T.symm.IsCompact ↔ T.IsCompact :=
@@ -490,14 +503,17 @@ variable {𝕜 A H H' : Type*} [CommSemiring 𝕜] [NonUnitalNonAssocSemiring A]
 @[simp, grind =] theorem conj_rep_apply [SMul 𝕜 ℂ] [IsScalarTower 𝕜 ℂ (H →L[ℂ] H)]
     [IsScalarTower 𝕜 ℂ (H' →L[ℂ] H')] (T : TwistedSpectralTriple 𝕜 A H) (U : H ≃ₗᵢ[ℂ] H')
     (a : A) : (T.conj U).rep a = U.conjStarAlgEquiv (T.rep a) := rfl
+
 /-- Unitary conjugation leaves the twist `T.twist` unchanged. -/
 @[simp, grind =] theorem conj_twist [SMul 𝕜 ℂ] [IsScalarTower 𝕜 ℂ (H →L[ℂ] H)]
     [IsScalarTower 𝕜 ℂ (H' →L[ℂ] H')] (T : TwistedSpectralTriple 𝕜 A H) (U : H ≃ₗᵢ[ℂ] H') :
     (T.conj U).twist = T.twist := rfl
+
 /-- The Dirac operator of `T.conj U` is `LinearPMap.unitaryConj U T.dirac`. -/
 @[simp, grind =] theorem conj_dirac [SMul 𝕜 ℂ] [IsScalarTower 𝕜 ℂ (H →L[ℂ] H)]
     [IsScalarTower 𝕜 ℂ (H' →L[ℂ] H')] (T : TwistedSpectralTriple 𝕜 A H) (U : H ≃ₗᵢ[ℂ] H') :
     (T.conj U).dirac = LinearPMap.unitaryConj U T.dirac := rfl
+
 /-- Unitary conjugation transports `T.twistedCommutator a` via `U.conjStarAlgEquiv`. -/
 @[simp] theorem conj_twistedCommutator [SMul 𝕜 ℂ] [IsScalarTower 𝕜 ℂ (H →L[ℂ] H)]
     [IsScalarTower 𝕜 ℂ (H' →L[ℂ] H')] (T : TwistedSpectralTriple 𝕜 A H) (U : H ≃ₗᵢ[ℂ] H')
@@ -535,12 +551,15 @@ theorem isCompact_conj_iff [SMul 𝕜 ℂ] [IsScalarTower 𝕜 ℂ (H →L[ℂ] 
 /-- Bounded perturbation leaves `T.rep` unchanged. -/
 @[simp, grind =] theorem perturb_rep (T : TwistedSpectralTriple 𝕜 A H) (V : H →L[ℂ] H) (hV) :
     (T.perturb V hV).rep = T.rep := rfl
+
 /-- Bounded perturbation leaves `T.twist` unchanged. -/
 @[simp, grind =] theorem perturb_twist (T : TwistedSpectralTriple 𝕜 A H) (V : H →L[ℂ] H) (hV) :
     (T.perturb V hV).twist = T.twist := rfl
+
 /-- The Dirac operator of `T.perturb V hV` is `(V : H →ₗ[ℂ] H) +ᵥ T.dirac`. -/
 @[simp, grind =] theorem perturb_dirac (T : TwistedSpectralTriple 𝕜 A H) (V : H →L[ℂ] H) (hV) :
     (T.perturb V hV).dirac = (V : H →ₗ[ℂ] H) +ᵥ T.dirac := rfl
+
 /-- Perturbation formula: `[V + D, a]_ρ = [D, a]_ρ + (V * π(a) - π(ρ(a)) * V)`. -/
 @[simp] theorem perturb_twistedCommutator (T : TwistedSpectralTriple 𝕜 A H) (V : H →L[ℂ] H)
     (hV : IsSelfAdjoint V) (a : A) :
@@ -573,14 +592,17 @@ theorem IsCompact.perturb {T : TwistedSpectralTriple 𝕜 A H} (hT : T.IsCompact
 @[simp, grind =] theorem ofSpectralTriple_rep {B : Type*} [NonUnitalNonAssocSemiring B]
     [Module ℂ B] [Star B] (S : TauCeti.SpectralTriple B H) :
     (ofSpectralTriple S).rep = S.rep := rfl
+
 /-- The twist of `ofSpectralTriple S` is `StarAlgEquiv.refl ℂ B`. -/
 @[simp, grind =] theorem ofSpectralTriple_twist {B : Type*} [NonUnitalNonAssocSemiring B]
     [Module ℂ B] [Star B] (S : TauCeti.SpectralTriple B H) :
     (ofSpectralTriple S).twist = StarAlgEquiv.refl ℂ B := rfl
+
 /-- The Dirac operator of `ofSpectralTriple S` is `S.dirac`. -/
 @[simp, grind =] theorem ofSpectralTriple_dirac {B : Type*} [NonUnitalNonAssocSemiring B]
     [Module ℂ B] [Star B] (S : TauCeti.SpectralTriple B H) :
     (ofSpectralTriple S).dirac = S.dirac := rfl
+
 /-- `ofSpectralTriple S` is compact iff `S` is compact. -/
 @[grind =] theorem isCompact_ofSpectralTriple_iff {B : Type*}
     [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B] (S : TauCeti.SpectralTriple B H) :
@@ -612,12 +634,15 @@ variable {𝕜 A H H' : Type*} [CommSemiring 𝕜] [NonUnitalNonAssocSemiring A]
 /-- An even twisted spectral triple is **compact** when its underlying triple is compact. -/
 @[expose] def IsCompact (E : EvenTwistedSpectralTriple 𝕜 A H) : Prop :=
   E.toTwistedSpectralTriple.IsCompact
+
 /-- Definitional unfolding of `E.IsCompact`. -/
 theorem isCompact_def (E : EvenTwistedSpectralTriple 𝕜 A H) :
     E.IsCompact = E.toTwistedSpectralTriple.IsCompact := rfl
+
 /-- Characterization of `E.IsCompact` via `E.dirac.HasCompactResolvent`. -/
 @[simp, grind =] theorem isCompact_iff (E : EvenTwistedSpectralTriple 𝕜 A H) :
     E.IsCompact ↔ E.dirac.HasCompactResolvent := Iff.rfl
+
 /-- The grading operator of an even twisted spectral triple is self-adjoint under `star`. -/
 @[simp] theorem star_grading (E : EvenTwistedSpectralTriple 𝕜 A H) :
     star E.grading = E.grading := E.isSelfAdjoint_grading.star_eq
@@ -641,11 +666,13 @@ theorem isCompact_def (E : EvenTwistedSpectralTriple 𝕜 A H) :
     (hγ hγγ hγπ hγD) :
     (ofFiniteDimensional π ρ D₀ hD₀ γ hγ hγγ hγπ hγD).toTwistedSpectralTriple =
       TwistedSpectralTriple.ofFiniteDimensional π ρ D₀ hD₀ := rfl
+
 /-- Grading operator of `EvenTwistedSpectralTriple.ofFiniteDimensional`. -/
 @[simp, grind =] theorem ofFiniteDimensional_grading [FiniteDimensional ℂ H]
     (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H) (ρ : A ≃⋆ₐ[𝕜] A) (D₀ : H →L[ℂ] H) (hD₀) (γ : H →L[ℂ] H)
     (hγ hγγ hγπ hγD) :
     (ofFiniteDimensional π ρ D₀ hD₀ γ hγ hγγ hγπ hγD).grading = γ := rfl
+
 /-- `EvenTwistedSpectralTriple.ofFiniteDimensional` produces a compact triple. -/
 theorem isCompact_ofFiniteDimensional [FiniteDimensional ℂ H] (π : A →⋆ₙₐ[𝕜] H →L[ℂ] H)
     (ρ : A ≃⋆ₐ[𝕜] A) (D₀ : H →L[ℂ] H) (hD₀ : IsSelfAdjoint D₀) (γ : H →L[ℂ] H)
@@ -686,6 +713,7 @@ theorem isCompact_ofFiniteDimensional [FiniteDimensional ℂ H] (π : A →⋆�
 @[simp, grind =] theorem conj_toTwistedSpectralTriple [SMul 𝕜 ℂ] [IsScalarTower 𝕜 ℂ (H →L[ℂ] H)]
     [IsScalarTower 𝕜 ℂ (H' →L[ℂ] H')] (E : EvenTwistedSpectralTriple 𝕜 A H) (U : H ≃ₗᵢ[ℂ] H') :
     (E.conj U).toTwistedSpectralTriple = E.toTwistedSpectralTriple.conj U := rfl
+
 /-- Grading operator of `E.conj U`. -/
 @[simp, grind =] theorem conj_grading [SMul 𝕜 ℂ] [IsScalarTower 𝕜 ℂ (H →L[ℂ] H)]
     [IsScalarTower 𝕜 ℂ (H' →L[ℂ] H')] (E : EvenTwistedSpectralTriple 𝕜 A H) (U : H ≃ₗᵢ[ℂ] H') :
@@ -712,6 +740,7 @@ theorem isCompact_ofFiniteDimensional [FiniteDimensional ℂ H] (π : A →⋆�
 @[simp, grind =] theorem perturb_toTwistedSpectralTriple (E : EvenTwistedSpectralTriple 𝕜 A H)
     (V : H →L[ℂ] H) (hV hγV) :
     (E.perturb V hV hγV).toTwistedSpectralTriple = E.toTwistedSpectralTriple.perturb V hV := rfl
+
 /-- Bounded odd perturbation leaves `E.grading` unchanged. -/
 @[simp, grind =] theorem perturb_grading (E : EvenTwistedSpectralTriple 𝕜 A H) (V : H →L[ℂ] H)
     (hV hγV) : (E.perturb V hV hγV).grading = E.grading := rfl
@@ -730,6 +759,7 @@ theorem isCompact_ofFiniteDimensional [FiniteDimensional ℂ H] (π : A →⋆�
     [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B] (E : TauCeti.EvenSpectralTriple B H) :
     (ofEvenSpectralTriple E).toTwistedSpectralTriple =
       TwistedSpectralTriple.ofSpectralTriple E.toSpectralTriple := rfl
+
 /-- Grading operator of `ofEvenSpectralTriple E`. -/
 @[simp, grind =] theorem ofEvenSpectralTriple_grading {B : Type*} [NonUnitalNonAssocSemiring B]
     [Module ℂ B] [Star B] (E : TauCeti.EvenSpectralTriple B H) :

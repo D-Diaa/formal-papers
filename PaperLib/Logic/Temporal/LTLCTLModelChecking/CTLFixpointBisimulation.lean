@@ -163,8 +163,10 @@ theorem mem_ctlSatSet_iff (M : KripkeTransitionSystem AP W) (φ : CTLFormula AP)
 
 /-- Derived CTL existential eventually operator `EF φ := E[⊤ U φ]`. -/
 def ctlEF (φ : CTLFormula AP) : CTLFormula AP := .eu .top φ
+
 /-- Definitional unfolding of `ctlEF`. -/
 lemma ctlEF_def (φ : CTLFormula AP) : ctlEF φ = .eu .top φ := by rfl
+
 /-- Semantics of `EF φ`. -/
 @[simp, grind =] theorem ctlSatisfies_ef (M : KripkeTransitionSystem AP W) (w : W)
     (φ : CTLFormula AP) :
@@ -173,8 +175,10 @@ lemma ctlEF_def (φ : CTLFormula AP) : ctlEF φ = .eu .top φ := by rfl
 
 /-- Derived CTL universal eventually operator `AF φ := A[⊤ U φ]`. -/
 def ctlAF (φ : CTLFormula AP) : CTLFormula AP := .au .top φ
+
 /-- Definitional unfolding of `ctlAF`. -/
 lemma ctlAF_def (φ : CTLFormula AP) : ctlAF φ = .au .top φ := by rfl
+
 /-- Semantics of `AF φ`. -/
 @[simp, grind =] theorem ctlSatisfies_af (M : KripkeTransitionSystem AP W) (w : W)
     (φ : CTLFormula AP) :
@@ -183,8 +187,10 @@ lemma ctlAF_def (φ : CTLFormula AP) : ctlAF φ = .au .top φ := by rfl
 
 /-- Derived CTL existential globally operator `EG φ := E[⊥ R φ]`. -/
 def ctlEG (φ : CTLFormula AP) : CTLFormula AP := .er .bot φ
+
 /-- Definitional unfolding of `ctlEG`. -/
 lemma ctlEG_def (φ : CTLFormula AP) : ctlEG φ = .er .bot φ := by rfl
+
 /-- Semantics of `EG φ`. -/
 @[simp, grind =] theorem ctlSatisfies_eg (M : KripkeTransitionSystem AP W) (w : W)
     (φ : CTLFormula AP) :
@@ -193,8 +199,10 @@ lemma ctlEG_def (φ : CTLFormula AP) : ctlEG φ = .er .bot φ := by rfl
 
 /-- Derived CTL universal globally operator `AG φ := A[⊥ R φ]`. -/
 def ctlAG (φ : CTLFormula AP) : CTLFormula AP := .ar .bot φ
+
 /-- Definitional unfolding of `ctlAG`. -/
 lemma ctlAG_def (φ : CTLFormula AP) : ctlAG φ = .ar .bot φ := by rfl
+
 /-- Semantics of `AG φ`. -/
 @[simp, grind =] theorem ctlSatisfies_ag (M : KripkeTransitionSystem AP W) (w : W)
     (φ : CTLFormula AP) :
@@ -301,17 +309,20 @@ theorem ltl_until_unfolding_iff (val : W → AP → Prop) (u : ℕ → W) (φ ψ
     LTL.Formula.Satisfies val u (φ.untilOp ψ) ↔ LTL.Formula.Satisfies val u ψ ∨
       (LTL.Formula.Satisfies val u φ ∧ LTL.Formula.Satisfies val u (φ.untilOp ψ).next) :=
   LTL.Formula.satisfies_untilOp_iff_or_next val u φ ψ
+
 /-- Path-level one-step unfolding equivalence for LTL `release`. -/
 theorem ltl_release_unfolding_iff (val : W → AP → Prop) (u : ℕ → W) (φ ψ : LTLFormula AP) :
     LTL.Formula.Satisfies val u (φ.release ψ) ↔ LTL.Formula.Satisfies val u ψ ∧
       (LTL.Formula.Satisfies val u φ ∨ LTL.Formula.Satisfies val u (φ.release ψ).next) := by
   rw [LTL.Formula.release_def, LTL.Formula.satisfies_neg, LTL.Formula.satisfies_untilOp_iff_or_next]
   simp only [LTL.Formula.satisfies_neg, LTL.Formula.satisfies_next, not_or, not_and, not_not]; tauto
+
 /-- Path-level one-step unfolding equivalence for LTL `always`. -/
 theorem ltl_always_unfolding_iff (val : W → AP → Prop) (u : ℕ → W) (φ : LTLFormula AP) :
     LTL.Formula.Satisfies val u φ.always ↔
       LTL.Formula.Satisfies val u φ ∧ LTL.Formula.Satisfies val u φ.always.next :=
   LTL.Formula.satisfies_always_iff_and_next val u φ
+
 /-- Path-level one-step unfolding equivalence for LTL `eventually`. -/
 theorem ltl_eventually_unfolding_iff (val : W → AP → Prop) (u : ℕ → W) (φ : LTLFormula AP) :
     LTL.Formula.Satisfies val u φ.eventually ↔
@@ -323,16 +334,19 @@ theorem ltl_until_unfolding_eq (val : W → AP → Prop) (φ ψ : LTLFormula AP)
     LTL.Formula.language val (φ.untilOp ψ) = LTL.Formula.language val ψ ∪
       (LTL.Formula.language val φ ∩ LTL.Formula.language val (φ.untilOp ψ).next) :=
   Set.ext fun u ↦ ltl_until_unfolding_iff val u φ ψ
+
 /-- Language-level one-step unfolding identity for LTL `release`. -/
 theorem ltl_release_unfolding_eq (val : W → AP → Prop) (φ ψ : LTLFormula AP) :
     LTL.Formula.language val (φ.release ψ) = LTL.Formula.language val ψ ∩
       (LTL.Formula.language val φ ∪ LTL.Formula.language val (φ.release ψ).next) :=
   Set.ext fun u ↦ ltl_release_unfolding_iff val u φ ψ
+
 /-- Language-level one-step unfolding identity for LTL `always`. -/
 theorem ltl_always_unfolding_eq (val : W → AP → Prop) (φ : LTLFormula AP) :
     LTL.Formula.language val φ.always =
       LTL.Formula.language val φ ∩ LTL.Formula.language val φ.always.next :=
   Set.ext fun u ↦ ltl_always_unfolding_iff val u φ
+
 /-- Language-level one-step unfolding identity for LTL `eventually`. -/
 theorem ltl_eventually_unfolding_eq (val : W → AP → Prop) (φ : LTLFormula AP) :
     LTL.Formula.language val φ.eventually =
@@ -343,11 +357,13 @@ theorem ltl_eventually_unfolding_eq (val : W → AP → Prop) (φ : LTLFormula A
 theorem ltl_buchiAutomaton_language_eq [DecidableEq AP] (M : KripkeTransitionSystem AP W)
     (φ : LTLFormula AP) : (φ.toNBA M.val).language = LTL.Formula.language M.val φ :=
   LTL.Formula.language_toNBA M.val φ
+
 /-- Trace acceptance equivalence between `φ.toNBA M.val` and `ltlSatisfies M`. -/
 theorem ltl_buchiAutomaton_accepts_iff [DecidableEq AP] (M : KripkeTransitionSystem AP W)
     (φ : LTLFormula AP) (π : ℕ → W) : (φ.toNBA M.val).Accepts π ↔ ltlSatisfies M π φ := by
   have h := congrFun (congrArg Membership.mem (ltl_buchiAutomaton_language_eq M φ)) π
   simpa [NBA.mem_language_iff, LTL.Formula.mem_language_iff, ltlSatisfies_iff] using h
+
 /-- Existential path satisfaction of LTL on `M` equals existence of an accepting Büchi run. -/
 theorem ltl_buchiAutomaton_path_accepts_iff [DecidableEq AP] (M : KripkeTransitionSystem AP W)
     (w : W) (φ : LTLFormula AP) :
@@ -355,6 +371,7 @@ theorem ltl_buchiAutomaton_path_accepts_iff [DecidableEq AP] (M : KripkeTransiti
       ∃ π, M.IsPathFrom w π ∧ (φ.toNBA M.val).Accepts π :=
   ⟨fun ⟨π, hπ, h⟩ ↦ ⟨π, hπ, (ltl_buchiAutomaton_accepts_iff M φ π).mpr h⟩,
    fun ⟨π, hπ, h⟩ ↦ ⟨π, hπ, (ltl_buchiAutomaton_accepts_iff M φ π).mp h⟩⟩
+
 /-- Explicit exponential cardinality bound on the Vardi–Wolper Büchi automaton state space. -/
 theorem ltl_buchiAutomaton_card_le [DecidableEq AP] (φ : LTLFormula AP) :
     Fintype.card (LTL.Formula.TableauState φ) ≤ 2 ^ (2 * φ.size) * (2 * φ.size + 1) :=
@@ -372,6 +389,7 @@ variable {AP : Type u} {W : Type w}
 def ctlStepEU (M : KripkeTransitionSystem AP W) (A B : Set W) : Set W →o Set W :=
   ⟨fun Z ↦ B ∪ (A ∩ ctlPreExists M Z), fun _ _ h ↦
     Set.union_subset_union_right B (Set.inter_subset_inter_right A (monotone_ctlPreExists M h))⟩
+
 /-- Evaluation rule for `ctlStepEU`. -/
 @[simp, grind =] theorem ctlStepEU_apply (M : KripkeTransitionSystem AP W) (A B Z : Set W) :
     ctlStepEU M A B Z = B ∪ (A ∩ ctlPreExists M Z) := by rfl
@@ -380,6 +398,7 @@ def ctlStepEU (M : KripkeTransitionSystem AP W) (A B : Set W) : Set W →o Set W
 def ctlStepEG (M : KripkeTransitionSystem AP W) (A : Set W) : Set W →o Set W :=
   ⟨fun Z ↦ A ∩ ctlPreExists M Z, fun _ _ h ↦
     Set.inter_subset_inter_right A (monotone_ctlPreExists M h)⟩
+
 /-- Evaluation rule for `ctlStepEG`. -/
 @[simp, grind =] theorem ctlStepEG_apply (M : KripkeTransitionSystem AP W) (A Z : Set W) :
     ctlStepEG M A Z = A ∩ ctlPreExists M Z := by rfl
@@ -388,6 +407,7 @@ def ctlStepEG (M : KripkeTransitionSystem AP W) (A : Set W) : Set W →o Set W :
 def ctlStepAU (M : KripkeTransitionSystem AP W) (A B : Set W) : Set W →o Set W :=
   ⟨fun Z ↦ B ∪ (A ∩ ctlPreAll M Z), fun _ _ h ↦
     Set.union_subset_union_right B (Set.inter_subset_inter_right A (monotone_ctlPreAll M h))⟩
+
 /-- Evaluation rule for `ctlStepAU`. -/
 @[simp, grind =] theorem ctlStepAU_apply (M : KripkeTransitionSystem AP W) (A B Z : Set W) :
     ctlStepAU M A B Z = B ∪ (A ∩ ctlPreAll M Z) := by rfl
@@ -396,6 +416,7 @@ def ctlStepAU (M : KripkeTransitionSystem AP W) (A B : Set W) : Set W →o Set W
 def ctlStepAG (M : KripkeTransitionSystem AP W) (A : Set W) : Set W →o Set W :=
   ⟨fun Z ↦ A ∩ ctlPreAll M Z, fun _ _ h ↦
     Set.inter_subset_inter_right A (monotone_ctlPreAll M h)⟩
+
 /-- Evaluation rule for `ctlStepAG`. -/
 @[simp, grind =] theorem ctlStepAG_apply (M : KripkeTransitionSystem AP W) (A Z : Set W) :
     ctlStepAG M A Z = A ∩ ctlPreAll M Z := by rfl
@@ -404,6 +425,7 @@ def ctlStepAG (M : KripkeTransitionSystem AP W) (A : Set W) : Set W →o Set W :
 def ctlStepER (M : KripkeTransitionSystem AP W) (A B : Set W) : Set W →o Set W :=
   ⟨fun Z ↦ B ∩ (A ∪ ctlPreExists M Z), fun _ _ h ↦
     Set.inter_subset_inter_right B (Set.union_subset_union_right A (monotone_ctlPreExists M h))⟩
+
 /-- Evaluation rule for `ctlStepER`. -/
 @[simp, grind =] theorem ctlStepER_apply (M : KripkeTransitionSystem AP W) (A B Z : Set W) :
     ctlStepER M A B Z = B ∩ (A ∪ ctlPreExists M Z) := by rfl
@@ -412,6 +434,7 @@ def ctlStepER (M : KripkeTransitionSystem AP W) (A B : Set W) : Set W →o Set W
 def ctlStepAR (M : KripkeTransitionSystem AP W) (A B : Set W) : Set W →o Set W :=
   ⟨fun Z ↦ B ∩ (A ∪ ctlPreAll M Z), fun _ _ h ↦
     Set.inter_subset_inter_right B (Set.union_subset_union_right A (monotone_ctlPreAll M h))⟩
+
 /-- Evaluation rule for `ctlStepAR`. -/
 @[simp, grind =] theorem ctlStepAR_apply (M : KripkeTransitionSystem AP W) (A B Z : Set W) :
     ctlStepAR M A B Z = B ∩ (A ∪ ctlPreAll M Z) := by rfl

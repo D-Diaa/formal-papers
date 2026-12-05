@@ -51,71 +51,92 @@ section TriangleSides
 /-- Weak triangle inequalities on `(a, b, c)`. -/
 def IsTriangleSides (a b c : ℝ) : Prop :=
   0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a ≤ b + c ∧ b ≤ a + c ∧ c ≤ a + b
+
 lemma isTriangleSides_def (a b c : ℝ) : IsTriangleSides a b c =
     (0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a ≤ b + c ∧ b ≤ a + c ∧ c ≤ a + b) := by rfl
+
 @[grind =] theorem isTriangleSides_iff {a b c : ℝ} : IsTriangleSides a b c ↔
     0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a ≤ b + c ∧ b ≤ a + c ∧ c ≤ a + b := by rfl
+
 theorem isTriangleSides_iff_abs {a b c : ℝ} :
     IsTriangleSides a b c ↔ |b - c| ≤ a ∧ a ≤ b + c := by
   rw [isTriangleSides_iff, abs_le]
   exact ⟨fun ⟨_, _, _, h1, h2, h3⟩ ↦ ⟨⟨by linarith, by linarith⟩, h1⟩,
     fun ⟨⟨hl, hr⟩, h1⟩ ↦ ⟨by linarith, by linarith, by linarith, h1, by linarith, by linarith⟩⟩
+
 theorem IsTriangleSides.swap_left {a b c : ℝ} (h : IsTriangleSides a b c) :
     IsTriangleSides b a c :=
   ⟨h.2.1, h.1, h.2.2.1, h.2.2.2.2.1, h.2.2.2.1, by linarith [h.2.2.2.2.2]⟩
+
 theorem IsTriangleSides.swap_right {a b c : ℝ} (h : IsTriangleSides a b c) :
     IsTriangleSides a c b :=
   ⟨h.1, h.2.2.1, h.2.1, by linarith [h.2.2.2.1], h.2.2.2.2.2, h.2.2.2.2.1⟩
+
 theorem IsTriangleSides.rot {a b c : ℝ} (h : IsTriangleSides a b c) : IsTriangleSides b c a :=
   h.swap_left.swap_right
 
 /-- Strict triangle inequalities on `(a, b, c)`. -/
 def IsStrictTriangleSides (a b c : ℝ) : Prop :=
   0 < a ∧ 0 < b ∧ 0 < c ∧ a < b + c ∧ b < a + c ∧ c < a + b
+
 lemma isStrictTriangleSides_def (a b c : ℝ) : IsStrictTriangleSides a b c =
     (0 < a ∧ 0 < b ∧ 0 < c ∧ a < b + c ∧ b < a + c ∧ c < a + b) := by rfl
+
 @[grind =] theorem isStrictTriangleSides_iff {a b c : ℝ} : IsStrictTriangleSides a b c ↔
     0 < a ∧ 0 < b ∧ 0 < c ∧ a < b + c ∧ b < a + c ∧ c < a + b := by rfl
+
 theorem isStrictTriangleSides_iff_abs {a b c : ℝ} :
     IsStrictTriangleSides a b c ↔ |b - c| < a ∧ a < b + c := by
   rw [isStrictTriangleSides_iff, abs_lt]
   exact ⟨fun ⟨_, _, _, h1, h2, h3⟩ ↦ ⟨⟨by linarith, by linarith⟩, h1⟩,
     fun ⟨⟨hl, hr⟩, h1⟩ ↦ ⟨by linarith, by linarith, by linarith, h1, by linarith, by linarith⟩⟩
+
 theorem IsStrictTriangleSides.to_weak {a b c : ℝ} (h : IsStrictTriangleSides a b c) :
     IsTriangleSides a b c :=
   ⟨h.1.le, h.2.1.le, h.2.2.1.le, h.2.2.2.1.le, h.2.2.2.2.1.le, h.2.2.2.2.2.le⟩
+
 theorem IsStrictTriangleSides.swap_left {a b c : ℝ} (h : IsStrictTriangleSides a b c) :
     IsStrictTriangleSides b a c :=
   ⟨h.2.1, h.1, h.2.2.1, h.2.2.2.2.1, h.2.2.2.1, by linarith [h.2.2.2.2.2]⟩
+
 theorem IsStrictTriangleSides.swap_right {a b c : ℝ} (h : IsStrictTriangleSides a b c) :
     IsStrictTriangleSides a c b :=
   ⟨h.1, h.2.2.1, h.2.1, by linarith [h.2.2.2.1], h.2.2.2.2.2, h.2.2.2.2.1⟩
+
 theorem IsStrictTriangleSides.rot {a b c : ℝ} (h : IsStrictTriangleSides a b c) :
     IsStrictTriangleSides b c a := h.swap_left.swap_right
 
 theorem isStrictTriangleSides_one : IsStrictTriangleSides 1 1 1 := by
   rw [isStrictTriangleSides_iff]; norm_num
+
 theorem isTriangleSides_not_strict_one_one_two :
     IsTriangleSides 1 1 2 ∧ ¬ IsStrictTriangleSides 1 1 2 := by
   rw [isTriangleSides_iff, isStrictTriangleSides_iff]; norm_num
+
 theorem not_isTriangleSides_one_one_three : ¬ IsTriangleSides 1 1 3 := by
   rw [isTriangleSides_iff]; norm_num
 
 /-- The **hyperbolic hinge radical** `sinh a ^ 2 * sinh b ^ 2 - (cosh a * cosh b - cosh c) ^ 2`. -/
 noncomputable def hingeRadical (a b c : ℝ) : ℝ :=
   Real.sinh a ^ 2 * Real.sinh b ^ 2 - (Real.cosh a * Real.cosh b - Real.cosh c) ^ 2
+
 lemma hingeRadical_def (a b c : ℝ) : hingeRadical a b c =
     Real.sinh a ^ 2 * Real.sinh b ^ 2 - (Real.cosh a * Real.cosh b - Real.cosh c) ^ 2 := by rfl
+
 theorem hingeRadical_eq_poly (a b c : ℝ) : hingeRadical a b c =
     1 + 2 * Real.cosh a * Real.cosh b * Real.cosh c -
       Real.cosh a ^ 2 - Real.cosh b ^ 2 - Real.cosh c ^ 2 := by
   rw [hingeRadical_def, Real.sinh_sq, Real.sinh_sq]; ring
+
 theorem hingeRadical_comm_left (a b c : ℝ) : hingeRadical a b c = hingeRadical b a c := by
   rw [hingeRadical_eq_poly, hingeRadical_eq_poly]; ring
+
 theorem hingeRadical_comm_right (a b c : ℝ) : hingeRadical a b c = hingeRadical a c b := by
   rw [hingeRadical_eq_poly, hingeRadical_eq_poly]; ring
+
 theorem hingeRadical_rot (a b c : ℝ) : hingeRadical b c a = hingeRadical a b c := by
   rw [hingeRadical_eq_poly, hingeRadical_eq_poly]; ring
+
 /-- Positive-radicand factorization `(cosh c - cosh (a - b)) * (cosh (a + b) - cosh c)`. -/
 theorem hingeRadical_eq_sub_cosh_mul (a b c : ℝ) : hingeRadical a b c =
     (Real.cosh c - Real.cosh (a - b)) * (Real.cosh (a + b) - Real.cosh c) := by
@@ -182,8 +203,10 @@ theorem hingeRadical_pos_iff {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0
 
 theorem cosh_sub_sq_nonneg_of_isTriangleSides {a b c : ℝ} (h : IsTriangleSides a b c) :
     0 ≤ hingeRadical a b c := (hingeRadical_nonneg_iff h.1 h.2.1 h.2.2.1).mpr h
+
 theorem cosh_sub_sq_pos_of_isStrictTriangleSides {a b c : ℝ} (h : IsStrictTriangleSides a b c) :
     0 < hingeRadical a b c := (hingeRadical_pos_iff h.1.le h.2.1.le h.2.2.1.le).mpr h
+
 /-- Reversing `(cosh (a + b) - cosh c)` yields a negative radicand for strict triangles. -/
 theorem literal_split_radicand_neg_of_strict {a b c : ℝ} (h : IsStrictTriangleSides a b c) :
     (Real.cosh c - Real.cosh (a + b)) * (Real.cosh c - Real.cosh (a - b)) < 0 := by
@@ -197,10 +220,13 @@ section HingeDefs
 
 /-- First spatial coordinate `(cosh a * cosh b - cosh c) / sinh a` in standard hinge position. -/
 noncomputable def hingeX (a b c : ℝ) : ℝ := (Real.cosh a * Real.cosh b - Real.cosh c) / Real.sinh a
+
 lemma hingeX_def (a b c : ℝ) :
     hingeX a b c = (Real.cosh a * Real.cosh b - Real.cosh c) / Real.sinh a := by rfl
+
 /-- Second spatial coordinate `√(hingeRadical a b c) / sinh a` in standard hinge position. -/
 noncomputable def hingeY (a b c : ℝ) : ℝ := Real.sqrt (hingeRadical a b c) / Real.sinh a
+
 lemma hingeY_def (a b c : ℝ) : hingeY a b c = Real.sqrt (hingeRadical a b c) / Real.sinh a := by rfl
 
 /-- `hingeX a b c ^ 2 + hingeY a b c ^ 2 = sinh b ^ 2` when `a ≠ 0` and `0 ≤ hingeRadical a b c`. -/
@@ -209,6 +235,7 @@ theorem hingeX_sq_add_hingeY_sq {a b c : ℝ} (ha : a ≠ 0) (hr : 0 ≤ hingeRa
   have hsa := sinh_ne_zero ha
   rw [hingeX_def, hingeY_def, div_pow, div_pow, Real.sq_sqrt hr, hingeRadical_def]
   field_simp [hsa]; ring
+
 theorem hingeY_nonneg {a b c : ℝ} (ha : 0 < a) : 0 ≤ hingeY a b c := by
   rw [hingeY_def]; exact div_nonneg (Real.sqrt_nonneg _) (Real.sinh_pos_iff.mpr ha).le
 
@@ -218,23 +245,30 @@ variable (l01 l02 l03 l12 l13 : ℝ)
 noncomputable def hingeCenter : ℝ :=
   Real.cosh l02 * Real.cosh l03 - (Real.cosh l01 * Real.cosh l02 - Real.cosh l12) *
     (Real.cosh l01 * Real.cosh l03 - Real.cosh l13) / Real.sinh l01 ^ 2
+
 lemma hingeCenter_def : hingeCenter l01 l02 l03 l12 l13 = Real.cosh l02 * Real.cosh l03 -
     (Real.cosh l01 * Real.cosh l02 - Real.cosh l12) *
       (Real.cosh l01 * Real.cosh l03 - Real.cosh l13) / Real.sinh l01 ^ 2 := by rfl
+
 theorem hingeCenter_eq_sub_hingeX_mul : hingeCenter l01 l02 l03 l12 l13 =
     Real.cosh l02 * Real.cosh l03 - hingeX l01 l02 l12 * hingeX l01 l03 l13 := by
   rw [hingeCenter_def, hingeX_def, hingeX_def, div_mul_div_comm, ← sq]
+
 /-- The **hinge amplitude** `S` controlling the variation of `cosh l23` around edge `0-1`. -/
 noncomputable def hingeAmplitude : ℝ :=
   Real.sqrt (hingeRadical l01 l02 l12) * Real.sqrt (hingeRadical l01 l03 l13) / Real.sinh l01 ^ 2
+
 lemma hingeAmplitude_def : hingeAmplitude l01 l02 l03 l12 l13 =
     Real.sqrt (hingeRadical l01 l02 l12) * Real.sqrt (hingeRadical l01 l03 l13) /
       Real.sinh l01 ^ 2 := by rfl
+
 theorem hingeAmplitude_eq_hingeY_mul :
     hingeAmplitude l01 l02 l03 l12 l13 = hingeY l01 l02 l12 * hingeY l01 l03 l13 := by
   rw [hingeAmplitude_def, hingeY_def, hingeY_def, div_mul_div_comm, ← sq]
+
 theorem hingeAmplitude_nonneg : 0 ≤ hingeAmplitude l01 l02 l03 l12 l13 := by
   rw [hingeAmplitude_def]; positivity
+
 /-- Positive-radicand split form of `hingeAmplitude` in terms of `cosh` differences. -/
 theorem hingeAmplitude_eq_sqrt_sub_cosh_mul : hingeAmplitude l01 l02 l03 l12 l13 =
     Real.sqrt ((Real.cosh l12 - Real.cosh (l01 - l02)) *
@@ -242,14 +276,18 @@ theorem hingeAmplitude_eq_sqrt_sub_cosh_mul : hingeAmplitude l01 l02 l03 l12 l13
       Real.sqrt ((Real.cosh l13 - Real.cosh (l01 - l03)) *
         (Real.cosh (l01 + l03) - Real.cosh l13)) / Real.sinh l01 ^ 2 := by
   rw [hingeAmplitude_def, hingeRadical_eq_sub_cosh_mul, hingeRadical_eq_sub_cosh_mul]
+
 /-- The **minimum opposite edge length** `arcosh (hingeCenter - hingeAmplitude)` at `θ = 0`. -/
 noncomputable def minOppEdge : ℝ :=
   Real.arcosh (hingeCenter l01 l02 l03 l12 l13 - hingeAmplitude l01 l02 l03 l12 l13)
+
 lemma minOppEdge_def : minOppEdge l01 l02 l03 l12 l13 =
     Real.arcosh (hingeCenter l01 l02 l03 l12 l13 - hingeAmplitude l01 l02 l03 l12 l13) := by rfl
+
 /-- The **maximum opposite edge length** `arcosh (hingeCenter + hingeAmplitude)` at `θ = π`. -/
 noncomputable def maxOppEdge : ℝ :=
   Real.arcosh (hingeCenter l01 l02 l03 l12 l13 + hingeAmplitude l01 l02 l03 l12 l13)
+
 lemma maxOppEdge_def : maxOppEdge l01 l02 l03 l12 l13 =
     Real.arcosh (hingeCenter l01 l02 l03 l12 l13 + hingeAmplitude l01 l02 l03 l12 l13) := by rfl
 end HingeParams
@@ -259,6 +297,7 @@ theorem hingeAmplitude_sq {l01 l02 l03 l12 l13 : ℝ}
     hingeAmplitude l01 l02 l03 l12 l13 ^ 2 =
       hingeRadical l01 l02 l12 * hingeRadical l01 l03 l13 / Real.sinh l01 ^ 4 := by
   rw [hingeAmplitude_def, div_pow, mul_pow, Real.sq_sqrt h12, Real.sq_sqrt h13, ← pow_mul]
+
 theorem hingeAmplitude_pos_of_isStrictTriangleSides {l01 l02 l03 l12 l13 : ℝ}
     (h12 : IsStrictTriangleSides l01 l02 l12) (h13 : IsStrictTriangleSides l01 l03 l13) :
     0 < hingeAmplitude l01 l02 l03 l12 l13 := by
@@ -288,9 +327,11 @@ lemma edgeCosMatrix_def : edgeCosMatrix c01 c02 c03 c12 c13 c23 =
 
 @[simp, grind =] theorem edgeCosMatrix_diag (i : Fin 4) :
     edgeCosMatrix c01 c02 c03 c12 c13 c23 i i = 1 := by fin_cases i <;> rfl
+
 /-- `edgeCosMatrix` is symmetric. -/
 theorem isSymm_edgeCosMatrix : (edgeCosMatrix c01 c02 c03 c12 c13 c23).IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 /-- Explicit polynomial expansion of `(edgeCosMatrix c01 c02 c03 c12 c13 c23).det`. -/
 theorem det_edgeCosMatrix_eq : (edgeCosMatrix c01 c02 c03 c12 c13 c23).det =
     1 - c01 ^ 2 - c02 ^ 2 - c03 ^ 2 - c12 ^ 2 - c13 ^ 2 - c23 ^ 2 +
@@ -330,12 +371,16 @@ lemma hyperboloidCoordMatrix_def : hyperboloidCoordMatrix v = Matrix.of fun i j 
     | 0 => (v i : ℝ × EuclideanSpace ℝ (Fin 3)).1 | 1 => (v i : ℝ × EuclideanSpace ℝ (Fin 3)).2 0
     | 2 => (v i : ℝ × EuclideanSpace ℝ (Fin 3)).2 1
     | 3 => (v i : ℝ × EuclideanSpace ℝ (Fin 3)).2 2 := by rfl
+
 @[simp, grind =] lemma hyperboloidCoordMatrix_zero (i : Fin 4) :
     hyperboloidCoordMatrix v i 0 = (v i : ℝ × EuclideanSpace ℝ (Fin 3)).1 := by rfl
+
 @[simp, grind =] lemma hyperboloidCoordMatrix_one (i : Fin 4) :
     hyperboloidCoordMatrix v i 1 = (v i : ℝ × EuclideanSpace ℝ (Fin 3)).2 0 := by rfl
+
 @[simp, grind =] lemma hyperboloidCoordMatrix_two (i : Fin 4) :
     hyperboloidCoordMatrix v i 2 = (v i : ℝ × EuclideanSpace ℝ (Fin 3)).2 1 := by rfl
+
 @[simp, grind =] lemma hyperboloidCoordMatrix_three (i : Fin 4) :
     hyperboloidCoordMatrix v i 3 = (v i : ℝ × EuclideanSpace ℝ (Fin 3)).2 2 := by rfl
 
@@ -441,18 +486,24 @@ lemma hingedTetrahedron_def : hingedTetrahedron l01 l02 l03 l12 l13 θ = fun i �
     | 2 => parametrization (WithLp.toLp 2 ![hingeX l01 l02 l12, hingeY l01 l02 l12, 0])
     | 3 => parametrization (WithLp.toLp 2 ![hingeX l01 l03 l13,
         hingeY l01 l03 l13 * Real.cos θ, hingeY l01 l03 l13 * Real.sin θ]) := by rfl
+
 @[simp, grind =] lemma hingedTetrahedron_zero : hingedTetrahedron l01 l02 l03 l12 l13 θ 0 =
     parametrization (WithLp.toLp 2 ![0, 0, 0]) := by rfl
+
 @[simp, grind =] lemma hingedTetrahedron_one : hingedTetrahedron l01 l02 l03 l12 l13 θ 1 =
     parametrization (WithLp.toLp 2 ![Real.sinh l01, 0, 0]) := by rfl
+
 @[simp, grind =] lemma hingedTetrahedron_two : hingedTetrahedron l01 l02 l03 l12 l13 θ 2 =
     parametrization (WithLp.toLp 2 ![hingeX l01 l02 l12, hingeY l01 l02 l12, 0]) := by rfl
+
 @[simp, grind =] lemma hingedTetrahedron_three : hingedTetrahedron l01 l02 l03 l12 l13 θ 3 =
     parametrization (WithLp.toLp 2 ![hingeX l01 l03 l13,
       hingeY l01 l03 l13 * Real.cos θ, hingeY l01 l03 l13 * Real.sin θ]) := by rfl
+
 @[grind =] theorem time_hingedTetrahedron_zero :
     (hingedTetrahedron l01 l02 l03 l12 l13 θ 0 : ℝ × EuclideanSpace ℝ (Fin 3)).1 = 1 := by
   simp [norm_sq_toLp_three]
+
 @[grind =] theorem time_hingedTetrahedron_one :
     (hingedTetrahedron l01 l02 l03 l12 l13 θ 1 : ℝ × EuclideanSpace ℝ (Fin 3)).1 =
       Real.cosh l01 := time_param_eq_cosh (by ring)
@@ -463,6 +514,7 @@ variable {l01 l02 l03 l12 l13 θ : ℝ}
 theorem time_hingedTetrahedron_two (hl01 : l01 ≠ 0) (h12 : 0 ≤ hingeRadical l01 l02 l12) :
     (hingedTetrahedron l01 l02 l03 l12 l13 θ 2 : ℝ × EuclideanSpace ℝ (Fin 3)).1 = Real.cosh l02 :=
   time_param_eq_cosh (by linarith [hingeX_sq_add_hingeY_sq hl01 h12])
+
 theorem time_hingedTetrahedron_three (hl01 : l01 ≠ 0) (h13 : 0 ≤ hingeRadical l01 l03 l13) :
     (hingedTetrahedron l01 l02 l03 l12 l13 θ 3 : ℝ × EuclideanSpace ℝ (Fin 3)).1 = Real.cosh l03 :=
   time_param_eq_cosh (by
@@ -488,21 +540,25 @@ theorem hyperboloidDist_hingedTetrahedron_zero_one (hl01 : 0 ≤ l01) :
     hyperboloidDist (hingedTetrahedron l01 l02 l03 l12 l13 θ 0)
       (hingedTetrahedron l01 l02 l03 l12 l13 θ 1) = l01 :=
   dist_zero_of_time hl01 (time_hingedTetrahedron_one l01 l02 l03 l12 l13 θ)
+
 theorem hyperboloidDist_hingedTetrahedron_zero_two (hl01 : l01 ≠ 0) (hl02 : 0 ≤ l02)
     (h12 : 0 ≤ hingeRadical l01 l02 l12) :
     hyperboloidDist (hingedTetrahedron l01 l02 l03 l12 l13 θ 0)
       (hingedTetrahedron l01 l02 l03 l12 l13 θ 2) = l02 :=
   dist_zero_of_time hl02 (time_hingedTetrahedron_two hl01 h12)
+
 theorem hyperboloidDist_hingedTetrahedron_zero_three (hl01 : l01 ≠ 0) (hl03 : 0 ≤ l03)
     (h13 : 0 ≤ hingeRadical l01 l03 l13) :
     hyperboloidDist (hingedTetrahedron l01 l02 l03 l12 l13 θ 0)
       (hingedTetrahedron l01 l02 l03 l12 l13 θ 3) = l03 :=
   dist_zero_of_time hl03 (time_hingedTetrahedron_three hl01 h13)
+
 theorem hyperboloidDist_hingedTetrahedron_one_two (hl01 : l01 ≠ 0) (hl12 : 0 ≤ l12)
     (h12 : 0 ≤ hingeRadical l01 l02 l12) :
     hyperboloidDist (hingedTetrahedron l01 l02 l03 l12 l13 θ 1)
       (hingedTetrahedron l01 l02 l03 l12 l13 θ 2) = l12 :=
   dist_one_of_sq hl01 hl12 (by linarith [hingeX_sq_add_hingeY_sq hl01 h12])
+
 theorem hyperboloidDist_hingedTetrahedron_one_three (hl01 : l01 ≠ 0) (hl13 : 0 ≤ l13)
     (h13 : 0 ≤ hingeRadical l01 l03 l13) :
     hyperboloidDist (hingedTetrahedron l01 l02 l03 l12 l13 θ 1)
@@ -532,29 +588,36 @@ theorem one_le_hingeCenter_sub_amplitude :
     1 ≤ hingeCenter l01 l02 l03 l12 l13 - hingeAmplitude l01 l02 l03 l12 l13 := by
   have h := cosh_hyperboloidDist_hingedTetrahedron_two_three (θ := 0) hl01 h12 h13
   rw [Real.cos_zero, mul_one, cosh_hyperboloidDist] at h; rw [← h]; exact one_le_neg_lorentzForm _ _
+
 theorem cosh_minOppEdge : Real.cosh (minOppEdge l01 l02 l03 l12 l13) =
     hingeCenter l01 l02 l03 l12 l13 - hingeAmplitude l01 l02 l03 l12 l13 :=
   Real.cosh_arcosh (one_le_hingeCenter_sub_amplitude hl01 h12 h13)
+
 theorem cosh_maxOppEdge : Real.cosh (maxOppEdge l01 l02 l03 l12 l13) =
     hingeCenter l01 l02 l03 l12 l13 + hingeAmplitude l01 l02 l03 l12 l13 :=
   Real.cosh_arcosh (by linarith [one_le_hingeCenter_sub_amplitude hl01 h12 h13,
     hingeAmplitude_nonneg l01 l02 l03 l12 l13])
+
 theorem minOppEdge_nonneg : 0 ≤ minOppEdge l01 l02 l03 l12 l13 :=
   Real.arcosh_nonneg (one_le_hingeCenter_sub_amplitude hl01 h12 h13)
+
 theorem maxOppEdge_nonneg : 0 ≤ maxOppEdge l01 l02 l03 l12 l13 :=
   Real.arcosh_nonneg (by linarith [one_le_hingeCenter_sub_amplitude hl01 h12 h13,
     hingeAmplitude_nonneg l01 l02 l03 l12 l13])
+
 theorem minOppEdge_le_maxOppEdge :
     minOppEdge l01 l02 l03 l12 l13 ≤ maxOppEdge l01 l02 l03 l12 l13 := by
   have h1 := one_le_hingeCenter_sub_amplitude hl01 h12 h13
   have ha := hingeAmplitude_nonneg l01 l02 l03 l12 l13
   exact (Real.arcosh_le_arcosh (by linarith) (by linarith)).mpr (by linarith)
+
 theorem hyperboloidDist_hingedTetrahedron_two_three_zero :
     hyperboloidDist (hingedTetrahedron l01 l02 l03 l12 l13 0 2)
       (hingedTetrahedron l01 l02 l03 l12 l13 0 3) = minOppEdge l01 l02 l03 l12 l13 :=
   Real.cosh_injOn (hyperboloidDist_nonneg _ _) (minOppEdge_nonneg hl01 h12 h13) (by
     rw [cosh_hyperboloidDist_hingedTetrahedron_two_three hl01 h12 h13, Real.cos_zero, mul_one,
       cosh_minOppEdge hl01 h12 h13])
+
 theorem hyperboloidDist_hingedTetrahedron_two_three_pi :
     hyperboloidDist (hingedTetrahedron l01 l02 l03 l12 l13 Real.pi 2)
       (hingedTetrahedron l01 l02 l03 l12 l13 Real.pi 3) = maxOppEdge l01 l02 l03 l12 l13 :=
@@ -582,6 +645,7 @@ theorem hyperboloidCosAngle_hingedTetrahedron_zero_one_two (l01 l02 l03 l12 l13 
   rw [hyperboloidCosAngle_eq_cosh, hyperboloidDist_hingedTetrahedron_zero_one hl01.le,
     hyperboloidDist_hingedTetrahedron_zero_two hl01.ne' hl02 h12,
     hyperboloidDist_hingedTetrahedron_one_two hl01.ne' hl12 h12, hingeX_def, div_div]
+
 theorem hyperboloidCosAngle_hingedTetrahedron_zero_one_three (l01 l02 l03 l12 l13 θ : ℝ)
     (hl01 : 0 < l01) (hl03 : 0 ≤ l03) (hl13 : 0 ≤ l13) (h13 : 0 ≤ hingeRadical l01 l03 l13) :
     hyperboloidCosAngle (hingedTetrahedron l01 l02 l03 l12 l13 θ 0)
@@ -627,6 +691,7 @@ theorem hyperboloidCosAngle_hingedTetrahedron_zero_two_three (θ : ℝ) :
     hingeCenter_eq_sub_hingeX_mul, hingeAmplitude_eq_hingeY_mul]
   have hs2 := (Real.sinh_pos_iff.mpr hl02).ne'; have hs3 := (Real.sinh_pos_iff.mpr hl03).ne'
   field_simp [hs2, hs3]; ring
+
 /-- At `θ = 0`, the vertex angle `∠₀(2, 3)` equals `|∠₀(1, 2) - ∠₀(1, 3)|`. -/
 theorem hyperboloidAngle_hingedTetrahedron_zero_two_three_zero :
     let v := hingedTetrahedron l01 l02 l03 l12 l13 0
@@ -641,6 +706,7 @@ theorem hyperboloidAngle_hingedTetrahedron_zero_two_three_zero :
   have h3 := hyperboloidAngle_nonneg (v 0) (v 1) (v 3)
   have h4 := hyperboloidAngle_le_pi (v 0) (v 1) (v 3)
   exact Real.arccos_cos (abs_nonneg _) (abs_le.mpr ⟨by linarith, by linarith⟩)
+
 private lemma cos_hinged_pi :
     let v := hingedTetrahedron l01 l02 l03 l12 l13 Real.pi
     hyperboloidCosAngle (v 0) (v 2) (v 3) =
@@ -648,6 +714,7 @@ private lemma cos_hinged_pi :
   dsimp only; have hc := hyperboloidCosAngle_hingedTetrahedron_zero_two_three
     hl01 hl02 hl03 hl12 hl13 h12 h13 Real.pi
   dsimp only at hc; rw [Real.cos_pi, mul_neg_one, ← sub_eq_add_neg, ← Real.cos_add] at hc; exact hc
+
 /-- At `θ = π` with `∠₀(1, 2) + ∠₀(1, 3) ≤ π`, `∠₀(2, 3) = ∠₀(1, 2) + ∠₀(1, 3)`. -/
 theorem hyperboloidAngle_hingedTetrahedron_zero_two_three_pi_of_add_le
     (hadd : let v := hingedTetrahedron l01 l02 l03 l12 l13 Real.pi
@@ -658,6 +725,7 @@ theorem hyperboloidAngle_hingedTetrahedron_zero_two_three_pi_of_add_le
   dsimp only at hadd ⊢; rw [hyperboloidAngle_def, cos_hinged_pi hl01 hl02 hl03 hl12 hl13 h12 h13]
   exact Real.arccos_cos
     (add_nonneg (hyperboloidAngle_nonneg _ _ _) (hyperboloidAngle_nonneg _ _ _)) hadd
+
 /-- At `θ = π` with `π < ∠₀(1, 2) + ∠₀(1, 3)`, `∠₀(2, 3) = 2 * π - (∠₀(1, 2) + ∠₀(1, 3))`. -/
 theorem hyperboloidAngle_hingedTetrahedron_zero_two_three_pi_of_pi_lt_add
     (hadd : let v := hingedTetrahedron l01 l02 l03 l12 l13 Real.pi
@@ -682,6 +750,7 @@ theorem det_hyperboloidCoordMatrix_hingedTetrahedron (l01 l02 l03 l12 l13 θ : �
     hingedTetrahedron_one, hingedTetrahedron_two, hingedTetrahedron_three, coe_parametrization,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, norm_sq_toLp_three]
   norm_num [mul_assoc]
+
 /-- Linear independence characterization of `hingedTetrahedron` (`0 < l01`). -/
 theorem linearIndependent_hingedTetrahedron_iff {l01 l02 l03 l12 l13 θ : ℝ}
     (hl01 : 0 < l01) (hl02 : 0 ≤ l02) (hl03 : 0 ≤ l03) (hl12 : 0 ≤ l12) (hl13 : 0 ≤ l13) :

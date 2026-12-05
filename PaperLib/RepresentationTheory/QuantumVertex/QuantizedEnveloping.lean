@@ -166,13 +166,16 @@ def antipodeOp :
 @[grind =] theorem comul_e (i : I) :
     Coalgebra.comul (R := K) (e D q i) = e D q i ⊗ₜ[K] 1 + k D q i ⊗ₜ[K] e D q i :=
   DrinfeldJimbo.comul_e D q i
+
 /-- Coproduct of `f D q i`. -/
 @[grind =] theorem comul_f (i : I) :
     Coalgebra.comul (R := K) (f D q i) = f D q i ⊗ₜ[K] kInv D q i + 1 ⊗ₜ[K] f D q i :=
   DrinfeldJimbo.comul_f D q i
+
 /-- Coproduct of `k D q i`. -/
 @[grind =] theorem comul_k (i : I) :
     Coalgebra.comul (R := K) (k D q i) = k D q i ⊗ₜ[K] k D q i := DrinfeldJimbo.comul_k D q i
+
 /-- Coproduct of `kInv D q i`. -/
 @[grind =] theorem comul_kInv (i : I) :
     Coalgebra.comul (R := K) (kInv D q i) = kInv D q i ⊗ₜ[K] kInv D q i :=
@@ -189,12 +192,15 @@ theorem comul_generator (g : DrinfeldJimbo.Generator I) :
 /-- Antipode of `e D q i`. -/
 @[grind =] theorem antipode_e (i : I) :
     HopfAlgebra.antipode K (e D q i) = -(kInv D q i * e D q i) := DrinfeldJimbo.antipode_e D q i
+
 /-- Antipode of `f D q i`. -/
 @[grind =] theorem antipode_f (i : I) :
     HopfAlgebra.antipode K (f D q i) = -(f D q i * k D q i) := DrinfeldJimbo.antipode_f D q i
+
 /-- Antipode of `k D q i`. -/
 @[grind =] theorem antipode_k (i : I) :
     HopfAlgebra.antipode K (k D q i) = kInv D q i := DrinfeldJimbo.antipode_k D q i
+
 /-- Antipode of `kInv D q i`. -/
 @[grind =] theorem antipode_kInv (i : I) :
     HopfAlgebra.antipode K (kInv D q i) = k D q i := DrinfeldJimbo.antipode_kInv D q i
@@ -208,9 +214,11 @@ theorem antipode_generator (g : DrinfeldJimbo.Generator I) :
 /-- `comul D q` agrees with `Coalgebra.comul`. -/
 @[simp] theorem comul_apply (x : DrinfeldJimbo.QuantizedEnveloping D q) :
     comul D q x = Coalgebra.comul x := DrinfeldJimbo.comul_apply D q x
+
 /-- `antipode D q` agrees with `HopfAlgebra.antipode K`. -/
 @[simp] theorem antipode_apply (x : DrinfeldJimbo.QuantizedEnveloping D q) :
     antipode D q x = HopfAlgebra.antipode K x := DrinfeldJimbo.antipode_apply D q x
+
 /-- `antipodeOp D q` agrees with `MulOpposite.op ∘ HopfAlgebra.antipode K`. -/
 @[simp] theorem antipodeOp_apply (x : DrinfeldJimbo.QuantizedEnveloping D q) :
     antipodeOp D q x = MulOpposite.op (HopfAlgebra.antipode K x) :=
@@ -238,10 +246,12 @@ private lemma cartanNum_comm_linear (i : I) (c : ℤ) (a b : K) (t : ℕ) :
       simp only [sub_mul, mul_sub, smul_mul_smul_comm]
       rw [mul_comm x a, mul_comm y b, mul_comm x b, mul_comm y a, k_mul_kInv_comm D q i i]; abel
     rw [cartanNum, mul_assoc, hc, ← mul_assoc, ih, mul_assoc]
+
 private lemma cartanNum_succ' (i : I) (c : ℤ) (t : ℕ) : cartanNum D q i c (t + 1) =
     (qRoot D q i ^ c • k D q i - qRoot D q i ^ (-c) • kInv D q i) * cartanNum D q i (c - 1) t := by
   induction t with | zero => simp [cartanNum] | succ t ih =>
     rw [cartanNum, ih, mul_assoc, cartanNum]; congr 2; congr 2 <;> congr 1 <;> push_cast <;> ring
+
 private lemma neg_one_pow_zsmul {n : ℕ} (x : DrinfeldJimbo.QuantizedEnveloping D q) :
     (-1 : K) ^ n • x = ((-1 : ℤ) ^ n : ℤ) • x := by rw [← Int.cast_smul_eq_zsmul K]; simp
 
@@ -254,10 +264,12 @@ include hq
 theorem isGenericQuantumParameter_qRoot (i : I) :
     TauCeti.IsGenericQuantumParameter (qRoot D q i) := by
   rw [qRoot_def]; exact hq.pow (D.symmetrizer_pos i)
+
 /-- For generic `q`, `[n]_{q_i}! ≠ 0` for every `i : I` and `n : ℕ`. -/
 theorem quantumFactorial_qRoot_ne_zero (i : I) (n : ℕ) :
     TauCeti.quantumFactorial (qRoot D q i) n ≠ 0 :=
   TauCeti.quantumFactorial_ne_zero (isGenericQuantumParameter_qRoot D q hq i) n
+
 /-- For generic `q`, `q_i^{r + 1} - q_i^{-(r + 1)} ≠ 0` for every `i : I` and `r : ℕ`. -/
 theorem qRoot_pow_sub_inv_ne_zero (i : I) (r : ℕ) :
     qRoot D q i ^ (r + 1) - (qRoot D q i ^ (r + 1))⁻¹ ≠ 0 :=
@@ -267,28 +279,35 @@ theorem qRoot_pow_sub_inv_ne_zero (i : I) (r : ℕ) :
 def eDivPow (i : I) (n : ℕ) : DrinfeldJimbo.QuantizedEnveloping D q :=
   ((Units.mk0 (TauCeti.quantumFactorial (qRoot D q i) n)
     (quantumFactorial_qRoot_ne_zero D q hq i n))⁻¹ : K) • e D q i ^ n
+
 /-- Lusztig divided power `F_i^{(n)} = ([n]_{q_i}!)⁻¹ • F_i^n` for generic `q`. -/
 def fDivPow (i : I) (n : ℕ) : DrinfeldJimbo.QuantizedEnveloping D q :=
   ((Units.mk0 (TauCeti.quantumFactorial (qRoot D q i) n)
     (quantumFactorial_qRoot_ne_zero D q hq i n))⁻¹ : K) • f D q i ^ n
+
 /-- Formula for `eDivPow`. -/
 theorem eDivPow_def (i : I) (n : ℕ) :
     eDivPow D q hq i n = (TauCeti.quantumFactorial (qRoot D q i) n)⁻¹ • e D q i ^ n := by
   dsimp only [eDivPow]; rfl
+
 /-- Formula for `fDivPow`. -/
 theorem fDivPow_def (i : I) (n : ℕ) :
     fDivPow D q hq i n = (TauCeti.quantumFactorial (qRoot D q i) n)⁻¹ • f D q i ^ n := by
   dsimp only [fDivPow]; rfl
+
 /-- Degree-`0` divided power `E_i^{(0)} = 1`. -/
 @[simp, grind =] theorem eDivPow_zero (i : I) : eDivPow D q hq i 0 = 1 := by
   simp [eDivPow_def, TauCeti.quantumFactorial_zero]
+
 /-- Degree-`0` divided power `F_i^{(0)} = 1`. -/
 @[simp, grind =] theorem fDivPow_zero (i : I) : fDivPow D q hq i 0 = 1 := by
   simp [fDivPow_def, TauCeti.quantumFactorial_zero]
+
 /-- Degree-`1` divided power `E_i^{(1)} = E_i`. -/
 @[simp, grind =] theorem eDivPow_one (i : I) : eDivPow D q hq i 1 = e D q i := by
   rw [eDivPow_def, TauCeti.quantumFactorial_one, TauCeti.quantumInteger_one
     (isGenericQuantumParameter_qRoot D q hq i).sub_inv_ne_zero, inv_one, one_smul, pow_one]
+
 /-- Degree-`1` divided power `F_i^{(1)} = F_i`. -/
 @[simp, grind =] theorem fDivPow_one (i : I) : fDivPow D q hq i 1 = f D q i := by
   rw [fDivPow_def, TauCeti.quantumFactorial_one, TauCeti.quantumInteger_one
@@ -299,16 +318,19 @@ theorem k_mul_eDivPow (j i : I) (n : ℕ) : k D q j * eDivPow D q hq i n =
     (q ^ D.symmetrizedMatrix j i) ^ n • (eDivPow D q hq i n * k D q j) := by
   rw [eDivPow_def, mul_smul_comm, smul_mul_assoc,
     mul_pow_comm_scalar (A := DrinfeldJimbo.QuantizedEnveloping D q) (k_mul_e D q j i) n, smul_comm]
+
 /-- Cartan commutation with `F_i^{(n)}`. -/
 theorem k_mul_fDivPow (j i : I) (n : ℕ) : k D q j * fDivPow D q hq i n =
     (q ^ (-D.symmetrizedMatrix j i)) ^ n • (fDivPow D q hq i n * k D q j) := by
   rw [fDivPow_def, mul_smul_comm, smul_mul_assoc,
     mul_pow_comm_scalar (A := DrinfeldJimbo.QuantizedEnveloping D q) (k_mul_f D q j i) n, smul_comm]
+
 /-- Action of `DrinfeldJimbo.chevalley` on `eDivPow`. -/
 @[simp, grind =] theorem chevalley_eDivPow (i : I) (n : ℕ) :
     chevalley D q (eDivPow D q hq i n) = (-1 : K) ^ n • fDivPow D q hq i n := by
   rw [eDivPow_def, fDivPow_def, map_smul, map_pow, chevalley_e, ← neg_one_smul K (f D q i),
     smul_pow, smul_comm]
+
 /-- Action of `DrinfeldJimbo.chevalley` on `fDivPow`. -/
 @[simp, grind =] theorem chevalley_fDivPow (i : I) (n : ℕ) :
     chevalley D q (fDivPow D q hq i n) = (-1 : K) ^ n • eDivPow D q hq i n := by
@@ -320,12 +342,15 @@ generic `q`. -/
 def cartanBinomial (i : I) (c : ℤ) (t : ℕ) : DrinfeldJimbo.QuantizedEnveloping D q :=
   (∏ r ∈ Finset.range t, ((Units.mk0 (qRoot D q i ^ (r + 1) - (qRoot D q i ^ (r + 1))⁻¹)
     (qRoot_pow_sub_inv_ne_zero D q hq i r))⁻¹ : K)) • cartanNum D q i c t
+
 private lemma cartanBinomial_def (i : I) (c : ℤ) (t : ℕ) : cartanBinomial D q hq i c t =
     (∏ r ∈ Finset.range t, (qRoot D q i ^ (r + 1) - (qRoot D q i ^ (r + 1))⁻¹)⁻¹) •
       cartanNum D q i c t := by dsimp only [cartanBinomial]; rfl
+
 /-- Degree-`0` Cartan binomial equals `1`. -/
 @[simp, grind =] theorem cartanBinomial_zero (i : I) (c : ℤ) :
     cartanBinomial D q hq i c 0 = 1 := by simp [cartanBinomial_def, cartanNum]
+
 /-- Step recurrence for `cartanBinomial`. -/
 theorem cartanBinomial_succ (i : I) (c : ℤ) (t : ℕ) : cartanBinomial D q hq i c (t + 1) =
     cartanBinomial D q hq i c t * ((qRoot D q i ^ (t + 1) - (qRoot D q i ^ (t + 1))⁻¹)⁻¹ •
@@ -395,13 +420,16 @@ variable (q : K)
 
 /-- Type-1 weight character `i ↦ q^{d_i λ_i}` associated to an integral weight `λ : I → ℤ`. -/
 def typeOneWeight (lam : I → ℤ) : I → K := fun i ↦ q ^ ((D.symmetrizer i : ℤ) * lam i)
+
 /-- Evaluation of `typeOneWeight`. -/
 @[simp, grind =] theorem typeOneWeight_apply (lam : I → ℤ) (i : I) :
     typeOneWeight D q lam i = q ^ ((D.symmetrizer i : ℤ) * lam i) := by rfl
+
 /-- Nonzero vector `v : V` satisfying `E_i • v = 0` and `K_i • v = μ_i • v` for all `i`. -/
 def IsHighestWeightVector {V : Type*} [AddCommGroup V] [Module K V]
     [Module (DrinfeldJimbo.QuantizedEnveloping D q) V] (μ : I → K) (v : V) : Prop :=
   v ≠ 0 ∧ (∀ i : I, e D q i • v = 0) ∧ (∀ i : I, k D q i • v = μ i • v)
+
 /-- Characterization of `IsHighestWeightVector`. -/
 @[simp] theorem isHighestWeightVector_iff {V : Type*} [AddCommGroup V] [Module K V]
     [Module (DrinfeldJimbo.QuantizedEnveloping D q) V] (μ : I → K) (v : V) :
@@ -420,20 +448,25 @@ def weightSpace (μ : I → K) : Submodule K V where
   add_mem' ha hb i := by rw [smul_add, ha i, hb i, smul_add]
   zero_mem' _ := by simp
   smul_mem' _ _ hv i := by rw [smul_comm, hv i, smul_comm]
+
 /-- Membership criterion for `weightSpace`. -/
 @[simp, grind =] theorem mem_weightSpace_iff {μ : I → K} {v : V} :
     v ∈ weightSpace D q V μ ↔ ∀ i : I, k D q i • v = μ i • v := Iff.rfl
+
 /-- A `DrinfeldJimbo.QuantizedEnveloping D q`-module is of type 1 if it is spanned by its type-1
 weight spaces. -/
 def IsTypeOneModule : Prop := ⨆ lam : I → ℤ, weightSpace D q V (typeOneWeight D q lam) = ⊤
+
 /-- Characterization of `IsTypeOneModule`. -/
 @[simp] theorem isTypeOneModule_iff : IsTypeOneModule D q V ↔
     ⨆ lam : I → ℤ, weightSpace D q V (typeOneWeight D q lam) = ⊤ := Iff.rfl
+
 /-- A `DrinfeldJimbo.QuantizedEnveloping D q`-module is integrable if it is of type 1 and
 `E_i, F_i` act locally nilpotently. -/
 def IsIntegrableModule : Prop := IsTypeOneModule D q V ∧
     (∀ (i : I) (v : V), ∃ n : ℕ, e D q i ^ n • v = 0) ∧
     (∀ (i : I) (v : V), ∃ n : ℕ, f D q i ^ n • v = 0)
+
 /-- Characterization of `IsIntegrableModule`. -/
 @[simp] theorem isIntegrableModule_iff : IsIntegrableModule D q V ↔ IsTypeOneModule D q V ∧
     (∀ (i : I) (v : V), ∃ n : ℕ, e D q i ^ n • v = 0) ∧
@@ -447,6 +480,7 @@ def vermaIdeal (lam : I → ℤ) :
   Submodule.span (DrinfeldJimbo.QuantizedEnveloping D q) (Set.range (e D q) ∪
     Set.range fun i ↦ k D q i -
       algebraMap K (DrinfeldJimbo.QuantizedEnveloping D q) (typeOneWeight D q lam i))
+
 /-- Left ideal defining the integrable highest-weight quotient for dominant weight `λ : I → ℕ`. -/
 def integrableIdeal (lam : I → ℕ) :
     Submodule (DrinfeldJimbo.QuantizedEnveloping D q) (DrinfeldJimbo.QuantizedEnveloping D q) :=
@@ -460,6 +494,7 @@ end Core
 /-- Type-1 Verma module $M(\lambda)$ of highest weight `λ : I → ℤ`. -/
 abbrev VermaModule {I : Type*} (D : TauCeti.SymmetrizableDatum I) {K : Type*} [Field K]
     (q : K) (lam : I → ℤ) : Type _ := DrinfeldJimbo.QuantizedEnveloping D q ⧸ vermaIdeal D q lam
+
 /-- Integrable highest-weight quotient module of dominant integral weight `λ : I → ℕ`. -/
 abbrev IntegrableQuotient {I : Type*} (D : TauCeti.SymmetrizableDatum I) {K : Type*} [Field K]
     (q : K) (lam : I → ℕ) : Type _ :=
@@ -477,27 +512,33 @@ private lemma smul_mkQ_one
 
 /-- Canonical highest-weight generator `v_λ = 1 + vermaIdeal` of `VermaModule`. -/
 def vermaGen (lam : I → ℤ) : VermaModule D q lam := Submodule.mkQ (vermaIdeal D q lam) 1
+
 /-- Raising generators annihilate `vermaGen`. -/
 @[simp, grind =] theorem e_smul_vermaGen (lam : I → ℤ) (i : I) :
     e D q i • vermaGen D q lam = 0 := smul_mkQ_one D q (Submodule.subset_span (.inl ⟨i, rfl⟩))
+
 /-- Cartan generators act on `vermaGen` by `typeOneWeight D q lam`. -/
 @[simp, grind =] theorem k_smul_vermaGen (lam : I → ℤ) (i : I) :
     k D q i • vermaGen D q lam = typeOneWeight D q lam i • vermaGen D q lam := by
   rw [← sub_eq_zero, ← algebraMap_smul (DrinfeldJimbo.QuantizedEnveloping D q), ← sub_smul]
   exact smul_mkQ_one D q (Submodule.subset_span (.inr ⟨i, rfl⟩))
+
 /-- Canonical highest-weight generator of `IntegrableQuotient`. -/
 def integrableGen (lam : I → ℕ) : IntegrableQuotient D q lam :=
   Submodule.mkQ (integrableIdeal D q lam) 1
+
 /-- `E_i` annihilates `integrableGen`. -/
 @[simp, grind =] theorem e_smul_integrableGen (lam : I → ℕ) (i : I) :
     e D q i • integrableGen D q lam = 0 :=
   smul_mkQ_one D q (Submodule.mem_sup_left (Submodule.subset_span (.inl ⟨i, rfl⟩)))
+
 /-- `K_i` acts on `integrableGen` by `typeOneWeight D q (fun j ↦ (lam j : ℤ))`. -/
 @[simp, grind =] theorem k_smul_integrableGen (lam : I → ℕ) (i : I) :
     k D q i • integrableGen D q lam =
       typeOneWeight D q (fun j ↦ (lam j : ℤ)) i • integrableGen D q lam := by
   rw [← sub_eq_zero, ← algebraMap_smul (DrinfeldJimbo.QuantizedEnveloping D q), ← sub_smul]
   exact smul_mkQ_one D q (Submodule.mem_sup_left (Submodule.subset_span (.inr ⟨i, rfl⟩)))
+
 /-- Integrability relation `F_i^{λ_i + 1} • integrableGen = 0`. -/
 @[simp, grind =] theorem f_pow_smul_integrableGen (lam : I → ℕ) (i : I) :
     f D q i ^ (lam i + 1) • integrableGen D q lam = 0 :=
@@ -522,9 +563,11 @@ def vermaLift (lam : I → ℤ) (v : V) (he : ∀ i, e D q i • v = 0)
     (hk : ∀ i, k D q i • v = typeOneWeight D q lam i • v) :
     VermaModule D q lam →ₗ[DrinfeldJimbo.QuantizedEnveloping D q] V :=
   Submodule.liftQ _ _ (vermaIdeal_le_ker D q lam v he hk)
+
 /-- Evaluation of `vermaLift` on `vermaGen`. -/
 @[simp, grind =] theorem vermaLift_vermaGen (lam : I → ℤ) (v : V) {he hk} :
     vermaLift D q lam v he hk (vermaGen D q lam) = v := one_smul _ v
+
 omit [Module K V] [IsScalarTower K (DrinfeldJimbo.QuantizedEnveloping D q) V] in
 /-- Two `U_q(D)`-linear maps out of `VermaModule D q lam` agreeing on `vermaGen` are equal. -/
 theorem vermaHom_ext {lam : I → ℤ}
@@ -533,6 +576,7 @@ theorem vermaHom_ext {lam : I → ℤ}
   refine LinearMap.ext fun x ↦ ?_; obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   rw [show (Submodule.Quotient.mk a : VermaModule D q lam) = a • vermaGen D q lam by
     rw [vermaGen, ← map_smul, smul_eq_mul, mul_one]; rfl, map_smul, map_smul, h]
+
 /-- Uniqueness of the universal `U_q(D)`-linear map out of `VermaModule D q lam`. -/
 theorem vermaLift_unique (lam : I → ℤ) (v : V) (he : ∀ i, e D q i • v = 0)
     (hk : ∀ i, k D q i • v = typeOneWeight D q lam i • v)
@@ -547,9 +591,11 @@ def integrableLift (lam : I → ℕ) (v : V) (he : ∀ i, e D q i • v = 0)
     IntegrableQuotient D q lam →ₗ[DrinfeldJimbo.QuantizedEnveloping D q] V :=
   Submodule.liftQ _ _ (sup_le (vermaIdeal_le_ker D q _ v he hk)
     (Submodule.span_le.mpr fun _ ⟨i, hi⟩ ↦ by subst hi; simpa [LinearMap.mem_ker] using hf i))
+
 /-- Evaluation of `integrableLift` on `integrableGen`. -/
 @[simp, grind =] theorem integrableLift_integrableGen (lam : I → ℕ) (v : V) {he hk hf} :
     integrableLift D q lam v he hk hf (integrableGen D q lam) = v := one_smul _ v
+
 omit [Module K V] [IsScalarTower K (DrinfeldJimbo.QuantizedEnveloping D q) V] in
 /-- Two `U_q(D)`-maps out of `IntegrableQuotient D q lam` agreeing on `integrableGen` are equal. -/
 theorem integrableHom_ext {lam : I → ℕ}
@@ -558,6 +604,7 @@ theorem integrableHom_ext {lam : I → ℕ}
   refine LinearMap.ext fun x ↦ ?_; obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   rw [show (Submodule.Quotient.mk a : IntegrableQuotient D q lam) = a • integrableGen D q lam by
     rw [integrableGen, ← map_smul, smul_eq_mul, mul_one]; rfl, map_smul, map_smul, h]
+
 /-- Uniqueness of the universal `U_q(D)`-linear map out of `IntegrableQuotient D q lam`. -/
 theorem integrableLift_unique (lam : I → ℕ) (v : V) (he : ∀ i, e D q i • v = 0)
     (hk : ∀ i, k D q i • v = typeOneWeight D q (fun j ↦ (lam j : ℤ)) i • v)
@@ -598,12 +645,15 @@ private lemma uqSl2AlgEquiv_apply_eq (q : ℂ) (x : DrinfeldJimbo.QuantizedEnvel
 /-- Action of `DrinfeldJimbo.uqSl2AlgEquiv` on the raising generator `E`. -/
 @[simp] theorem uqSl2AlgEquiv_e (q : ℂ) : uqSl2AlgEquiv q (e sl2Datum q ()) = TauCeti.UqSl2.e q :=
   by rw [uqSl2AlgEquiv_apply_eq]; exact lift_e sl2Datum q _ _ _ _ _ ()
+
 /-- Action of `DrinfeldJimbo.uqSl2AlgEquiv` on the lowering generator `F`. -/
 @[simp] theorem uqSl2AlgEquiv_f (q : ℂ) : uqSl2AlgEquiv q (f sl2Datum q ()) = TauCeti.UqSl2.f q :=
   by rw [uqSl2AlgEquiv_apply_eq]; exact lift_f sl2Datum q _ _ _ _ _ ()
+
 /-- Action of `DrinfeldJimbo.uqSl2AlgEquiv` on the Cartan generator `K`. -/
 @[simp] theorem uqSl2AlgEquiv_k (q : ℂ) : uqSl2AlgEquiv q (k sl2Datum q ()) = TauCeti.UqSl2.k q :=
   by rw [uqSl2AlgEquiv_apply_eq]; exact lift_k sl2Datum q _ _ _ _ _ ()
+
 /-- Action of `DrinfeldJimbo.uqSl2AlgEquiv` on the inverse Cartan generator `K⁻¹`. -/
 @[simp] theorem uqSl2AlgEquiv_kInv (q : ℂ) :
     uqSl2AlgEquiv q (kInv sl2Datum q ()) = TauCeti.UqSl2.kInv q := by
@@ -645,9 +695,11 @@ end RankOne
 
 /-- Embed a real unit `q : ℝˣ` as a complex unit via `Complex.ofRealHom`. -/
 def realUnitToComplex (q : ℝˣ) : ℂˣ := Units.map Complex.ofRealHom.toMonoidHom q
+
 /-- Underlying value of `realUnitToComplex q`. -/
 @[simp, grind =] theorem realUnitToComplex_val (q : ℝˣ) :
     ((realUnitToComplex q : ℂˣ) : ℂ) = ((q : ℝ) : ℂ) := by rfl
+
 private theorem realUnitToComplex_inv_val (q : ℝˣ) :
     (((realUnitToComplex q)⁻¹ : ℂˣ) : ℂ) = ((q : ℝ) : ℂ)⁻¹ := by simp
 
@@ -661,22 +713,30 @@ variable (q : ℝˣ)
 
 /-- Ring structure on `QuantumSU2 q`. -/
 instance instRing : Ring (QuantumSU2 q) := inferInstanceAs (Ring (QuantumSL2 ℂ _))
+
 /-- Hopf algebra (and `ℂ`-algebra) structure on `QuantumSU2 q`. -/
 instance instHopfAlgebra : HopfAlgebra ℂ (QuantumSU2 q) :=
   inferInstanceAs (HopfAlgebra ℂ (QuantumSL2 ℂ _))
+
 /-- `QuantumSU2 q` is nontrivial. -/
 instance instNontrivial : Nontrivial (QuantumSU2 q) :=
   inferInstanceAs (Nontrivial (QuantumSL2 ℂ _))
+
 /-- Canonical `ℂ`-algebra isomorphism `QuantumSU2 q ≃ₐ[ℂ] QuantumSL2 ℂ (realUnitToComplex q)`. -/
 def toQuantumSL2Equiv : QuantumSU2 q ≃ₐ[ℂ] QuantumSL2 ℂ (realUnitToComplex q) := AlgEquiv.refl
+
 /-- Matrix coefficient generator `a = t_{00}` of `QuantumSU2 q`. -/
 def a : QuantumSU2 q := QuantumSL2.a (R := ℂ) (realUnitToComplex q)
+
 /-- Matrix coefficient generator `b = t_{01}` of `QuantumSU2 q`. -/
 def b : QuantumSU2 q := QuantumSL2.b (R := ℂ) (realUnitToComplex q)
+
 /-- Matrix coefficient generator `c = t_{10}` of `QuantumSU2 q`. -/
 def c : QuantumSU2 q := QuantumSL2.c (R := ℂ) (realUnitToComplex q)
+
 /-- Matrix coefficient generator `d = t_{11}` of `QuantumSU2 q`. -/
 def d : QuantumSU2 q := QuantumSL2.d (R := ℂ) (realUnitToComplex q)
+
 /-- Fundamental `2 × 2` corepresentation matrix `!![a, b; c, d]` of `QuantumSU2 q`. -/
 def fundMatrix : Matrix (Fin 2) (Fin 2) (QuantumSU2 q) := !![a q, b q; c q, d q]
 
@@ -691,19 +751,29 @@ private lemma comul_gens :
   ⟨QuantumSL2.comul_a _, QuantumSL2.comul_b _, QuantumSL2.comul_c _, QuantumSL2.comul_d _⟩
 
 private def ConjOpp (A : Type*) : Type _ := Aᵐᵒᵖ
+
 private def toC {A : Type*} (x : A) : ConjOpp A := MulOpposite.op x
+
 private def ofC {A : Type*} (x : ConjOpp A) : A := MulOpposite.unop x
+
 private lemma ofC_inj {A : Type*} : Function.Injective (ofC (A := A)) :=
   MulOpposite.unop_injective
+
 private local instance instConjOppRing {A : Type*} [Ring A] : Ring (ConjOpp A) :=
   inferInstanceAs (Ring Aᵐᵒᵖ)
+
 @[local simp] private lemma ofC_to {A : Type*} (x : A) : ofC (toC x) = x := rfl
+
 @[local simp] private lemma ofC_zero {A : Type*} [Ring A] : ofC (0 : ConjOpp A) = 0 := rfl
+
 @[local simp] private lemma ofC_one {A : Type*} [Ring A] : ofC (1 : ConjOpp A) = 1 := rfl
+
 @[local simp] private lemma ofC_add {A : Type*} [Ring A] (x y : ConjOpp A) :
     ofC (x + y) = ofC x + ofC y := rfl
+
 @[local simp] private lemma ofC_sub {A : Type*} [Ring A] (x y : ConjOpp A) :
     ofC (x - y) = ofC x - ofC y := rfl
+
 @[local simp] private lemma ofC_mul {A : Type*} [Ring A] (x y : ConjOpp A) :
     ofC (x * y) = ofC y * ofC x := rfl
 
@@ -713,10 +783,12 @@ private local instance instConjOppAlg {A : Type*} [Ring A] [Algebra ℂ A] :
     { toFun := fun z ↦ toC (algebraMap ℂ A (star z)), map_one' := ofC_inj (by simp)
       map_mul' := fun _ _ ↦ ofC_inj (by simp [star_mul]), map_zero' := ofC_inj (by simp)
       map_add' := fun _ _ ↦ ofC_inj (by simp) } (fun _ _ ↦ ofC_inj (by simp [Algebra.commutes]))
+
 private lemma ofC_smul {A : Type*} [Ring A] [Algebra ℂ A] (z : ℂ) (x : ConjOpp A) :
     ofC (z • x) = star z • ofC x := by
   change ofC (toC (algebraMap ℂ A (star z)) * x) = _
   rw [ofC_mul, ofC_to, ← Algebra.commutes, ← Algebra.smul_def]
+
 private lemma starHomQuad : IsQuantumMatrixQuadruple (realUnitToComplex q) (toC (d q))
     (toC (-((q : ℝ) : ℂ) • c q)) (toC (-((q : ℝ) : ℂ)⁻¹ • b q)) (toC (a q)) := by
   let h := qQuad q; have hq0 : ((q : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr q.ne_zero
@@ -730,6 +802,7 @@ private lemma starHomQuad : IsQuantumMatrixQuadruple (realUnitToComplex q) (toC 
   · rw [h.1]; simp [-Complex.coe_smul, smul_smul, hq0]
   · rw [h.2.2.2.2.1, inv_mul_cancel₀ hq0, mul_inv_cancel₀ hq0]
   · rw [mul_inv_cancel₀ hq0, mul_one]; simpa using h.2.2.2.2.2
+
 private lemma starHomDet : toC (d q) * toC (a q) - (realUnitToComplex q : ℂ) •
     (toC (-((q : ℝ) : ℂ) • c q) * toC (-((q : ℝ) : ℂ)⁻¹ • b q)) = 1 := by
   have hq0 : ((q : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr q.ne_zero
@@ -737,12 +810,16 @@ private lemma starHomDet : toC (d q) * toC (a q) - (realUnitToComplex q : ℂ) �
     Complex.star_def, Complex.conj_ofReal, neg_smul, neg_mul, mul_neg, smul_neg, neg_neg,
     smul_mul_assoc, mul_smul_comm, smul_smul, mul_inv_cancel₀ hq0, mul_one]
   exact QuantumSL2.a_mul_d_sub_q_b_mul_c (realUnitToComplex q)
+
 private def starHom : QuantumSU2 q →ₐ[ℂ] ConjOpp (QuantumSU2 q) :=
   QuantumSL2.lift (realUnitToComplex q) _ _ _ _ (starHomQuad q) (starHomDet q)
+
 /-- Compact $\star$-involution operation on `QuantumSU2 q`. -/
 def starOp (x : QuantumSU2 q) : QuantumSU2 q := ofC (starHom q x)
+
 private lemma starOp_smul (z : ℂ) (x : QuantumSU2 q) :
     starOp q (z • x) = star z • starOp q x := by dsimp only [starOp]; rw [map_smul, ofC_smul]
+
 private lemma starOp_gens : starOp q (a q) = d q ∧ starOp q (b q) = -((q : ℝ) : ℂ) • c q ∧
     starOp q (c q) = -((q : ℝ) : ℂ)⁻¹ • b q ∧ starOp q (d q) = a q :=
   ⟨congrArg ofC (QuantumSL2.lift_a (R := ℂ) _ (starHomQuad q) (starHomDet q)), congrArg ofC
@@ -776,12 +853,16 @@ instance instStarRing : StarRing (QuantumSU2 q) where
 
 /-- Conjugate-linearity of `star` on `QuantumSU2 q`. -/
 instance instStarModule : StarModule ℂ (QuantumSU2 q) where star_smul z x := starOp_smul q z x
+
 /-- `a* = d` in `QuantumSU2 q`. -/
 @[simp, grind =] theorem star_a : star (a q) = d q := (starOp_gens q).1
+
 /-- `b* = -q • c` in `QuantumSU2 q`. -/
 theorem star_b : star (b q) = -((q : ℝ) : ℂ) • c q := (starOp_gens q).2.1
+
 /-- `c* = -q⁻¹ • b` in `QuantumSU2 q`. -/
 theorem star_c : star (c q) = -((q : ℝ) : ℂ)⁻¹ • b q := (starOp_gens q).2.2.1
+
 /-- `d* = a` in `QuantumSU2 q`. -/
 @[simp, grind =] theorem star_d : star (d q) = a q := (starOp_gens q).2.2.2
 
@@ -806,7 +887,9 @@ instance instStarCoalgebra : TauCeti.StarCoalgebra ℂ (QuantumSU2 q) where
 
 private def m3A : Matrix (Fin 3) (Fin 3) ℂ :=
   !![((q : ℝ) : ℂ) ^ 2, 0, 0; 0, ((q : ℝ) : ℂ), 0; 0, 0, 1]
+
 private def m3B : Matrix (Fin 3) (Fin 3) ℂ := !![0, 1, 0; 0, 0, 1; 0, 0, 0]
+
 private def m3D : Matrix (Fin 3) (Fin 3) ℂ :=
   !![(((q : ℝ) : ℂ)⁻¹) ^ 2, 0, ((q : ℝ) : ℂ)⁻¹; 0, ((q : ℝ) : ℂ)⁻¹, 0; 0, 0, 1]
 
@@ -819,16 +902,20 @@ private lemma matrixThreeQuad :
     ext i j; fin_cases i <;> fin_cases j <;> simp [m3B, m3D, sq, hq0]
   refine ⟨hAB, hAB, hBD, hBD, rfl, ?_⟩
   ext i j; fin_cases i <;> fin_cases j <;> simp [m3A, m3B, m3D, sq, mul_assoc, hq0]
+
 private lemma matrixThreeDet : m3A q * m3D q - (realUnitToComplex q : ℂ) • (m3B * m3B) = 1 := by
   have hq0 : ((q : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr q.ne_zero
   ext i j; fin_cases i <;> fin_cases j <;> simp [m3A, m3B, m3D, sq, mul_assoc, hq0]
+
 private def matrixThreeAlgHom : QuantumSU2 q →ₐ[ℂ] Matrix (Fin 3) (Fin 3) ℂ :=
   QuantumSL2.lift (realUnitToComplex q) _ _ _ _ (matrixThreeQuad q) (matrixThreeDet q)
+
 private lemma matrixThree_gens : matrixThreeAlgHom q (a q) = m3A q ∧
     matrixThreeAlgHom q (b q) = m3B ∧ matrixThreeAlgHom q (c q) = m3B :=
   ⟨QuantumSL2.lift_a (R := ℂ) _ (matrixThreeQuad q) (matrixThreeDet q), QuantumSL2.lift_b
     (R := ℂ) _ (matrixThreeQuad q) (matrixThreeDet q), QuantumSL2.lift_c (R := ℂ) _
     (matrixThreeQuad q) (matrixThreeDet q)⟩
+
 private lemma b_mul_c_ne_zero : b q * c q ≠ 0 := fun h ↦ by
   have h02 := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ ↦ M 0 2) (congrArg (matrixThreeAlgHom q) h)
   rw [map_mul, map_zero, (matrixThree_gens q).2.1, (matrixThree_gens q).2.2] at h02
@@ -838,33 +925,42 @@ section Torus
 
 private def torusAlgHom (u : ℂˣ) : QuantumSU2 q →ₐ[ℂ] ℂ :=
   QuantumSL2.torusAlgHom (realUnitToComplex q) u
+
 private lemma torus_gens (u : ℂˣ) : torusAlgHom q u (a q) = u ∧ torusAlgHom q u (b q) = 0 ∧
     torusAlgHom q u (c q) = 0 ∧ torusAlgHom q u (d q) = (u⁻¹ : ℂˣ) :=
   ⟨QuantumSL2.torusAlgHom_a _ u, QuantumSL2.torusAlgHom_b _ u,
    QuantumSL2.torusAlgHom_c _ u, QuantumSL2.torusAlgHom_d _ u⟩
+
 private def leftTorusMap (u : ℂˣ) : QuantumSU2 q ⊗[ℂ] QuantumSU2 q →ₐ[ℂ] QuantumSU2 q :=
   Algebra.TensorProduct.lift ((Algebra.ofId ℂ _).comp (torusAlgHom q u)) (AlgHom.id ℂ _)
     fun x y ↦ Algebra.commutes (torusAlgHom q u x) y
+
 private def rightTorusMap (u : ℂˣ) : QuantumSU2 q ⊗[ℂ] QuantumSU2 q →ₐ[ℂ] QuantumSU2 q :=
   Algebra.TensorProduct.lift (AlgHom.id ℂ _) ((Algebra.ofId ℂ _).comp (torusAlgHom q u))
     fun x y ↦ (Algebra.commutes (torusAlgHom q u y) x).symm
+
 private lemma leftTorusMap_tmul (u : ℂˣ) (x y : QuantumSU2 q) :
     leftTorusMap q u (x ⊗ₜ[ℂ] y) = torusAlgHom q u x • y := by
   change (Algebra.ofId ℂ _) (torusAlgHom q u x) * y = _; rw [Algebra.ofId_apply, Algebra.smul_def]
+
 private lemma rightTorusMap_tmul (u : ℂˣ) (x y : QuantumSU2 q) :
     rightTorusMap q u (x ⊗ₜ[ℂ] y) = torusAlgHom q u y • x := by
   change x * (Algebra.ofId ℂ _) (torusAlgHom q u y) = _
   rw [Algebra.ofId_apply, ← Algebra.commutes, Algebra.smul_def]
+
 private def leftTorusEnd (u : ℂˣ) : QuantumSU2 q →ₐ[ℂ] QuantumSU2 q :=
   (leftTorusMap q u).comp (Bialgebra.comulAlgHom ℂ (QuantumSU2 q))
+
 private def rightTorusEnd (u : ℂˣ) : QuantumSU2 q →ₐ[ℂ] QuantumSU2 q :=
   (rightTorusMap q u).comp (Bialgebra.comulAlgHom ℂ (QuantumSU2 q))
+
 private lemma leftTorusEnd_fundMatrix (u : ℂˣ) (i j : Fin 2) : leftTorusEnd q u (fundMatrix q i j) =
     (if i = 0 then (u : ℂ) else ((u⁻¹ : ℂˣ) : ℂ)) • fundMatrix q i j := by
   obtain ⟨ha, hb, hc, hd⟩ := torus_gens q u; obtain ⟨ca, cb, cc, cd⟩ := comul_gens q
   change leftTorusMap q u (Coalgebra.comul (R := ℂ) (fundMatrix q i j)) = _
   fin_cases i <;> fin_cases j <;> simp [fundMatrix, ca, cb, cc, cd, leftTorusMap_tmul, ha, hb,
     hc, hd]
+
 private lemma rightTorusEnd_fundMatrix (u : ℂˣ) (i j : Fin 2) :
     rightTorusEnd q u (fundMatrix q i j) =
       (if j = 0 then (u : ℂ) else ((u⁻¹ : ℂˣ) : ℂ)) • fundMatrix q i j := by
@@ -872,6 +968,7 @@ private lemma rightTorusEnd_fundMatrix (u : ℂˣ) (i j : Fin 2) :
   change rightTorusMap q u (Coalgebra.comul (R := ℂ) (fundMatrix q i j)) = _
   fin_cases i <;> fin_cases j <;> simp [fundMatrix, ca, cb, cc, cd, rightTorusMap_tmul, ha, hb,
     hc, hd]
+
 private lemma haar_leftTorusEnd (φ : TauCeti.StarPositiveFunctional (QuantumSU2 q))
     (hφ : φ.IsHaarState) (u : ℂˣ) (x : QuantumSU2 q) : φ (leftTorusEnd q u x) = φ x := by
   have h := DFunLike.congr_fun (show φ.toLinearMap.comp (leftTorusMap q u).toLinearMap =
@@ -881,6 +978,7 @@ private lemma haar_leftTorusEnd (φ : TauCeti.StarPositiveFunctional (QuantumSU2
   dsimp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, LinearEquiv.coe_coe] at h
   rwa [LinearMap.isLeftInvariantIntegral_iff.mp hφ.isLeftInvariantIntegral x, map_smul, map_one,
     smul_eq_mul, mul_one] at h
+
 private lemma haar_rightTorusEnd (φ : TauCeti.StarPositiveFunctional (QuantumSU2 q))
     (hφ : φ.IsHaarState) (u : ℂˣ) (x : QuantumSU2 q) : φ (rightTorusEnd q u x) = φ x := by
   have h := DFunLike.congr_fun (show φ.toLinearMap.comp (rightTorusMap q u).toLinearMap =
@@ -890,6 +988,7 @@ private lemma haar_rightTorusEnd (φ : TauCeti.StarPositiveFunctional (QuantumSU
   dsimp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, LinearEquiv.coe_coe] at h
   rwa [LinearMap.isRightInvariantIntegral_iff.mp hφ.isRightInvariantIntegral x, map_smul, map_one,
     smul_eq_mul, mul_one] at h
+
 private lemma haar_eq_zero_of_scale {φ : TauCeti.StarPositiveFunctional (QuantumSU2 q)}
     {x : QuantumSU2 q} {c : ℂ} (hc : c ≠ 1) (h : φ (c • x) = φ x) : φ x = 0 := by
   rw [map_smul, smul_eq_mul] at h; exact (mul_eq_zero.mp (by linear_combination h : (c - 1) *
@@ -899,6 +998,7 @@ end Torus
 
 private lemma su2_a_mul_d_sub : a q * d q - ((q : ℝ) : ℂ) • (b q * c q) = 1 :=
   QuantumSL2.a_mul_d_sub_q_b_mul_c (realUnitToComplex q)
+
 private lemma su2_d_mul_a_sub : d q * a q - ((q : ℝ) : ℂ)⁻¹ • (b q * c q) = 1 := by
   have h : QuantumSL2.d (realUnitToComplex q) * QuantumSL2.a (realUnitToComplex q) -
       ((q : ℝ) : ℂ)⁻¹ • (QuantumSL2.b (realUnitToComplex q) *
@@ -919,10 +1019,13 @@ private lemma haar_fundMatrix (i j : Fin 2) : φ (fundMatrix q i j) = 0 :=
 
 /-- Any Haar state on `QuantumSU2 q` vanishes on `a`. -/
 theorem haar_a : φ (a q) = 0 := haar_fundMatrix φ hφ 0 0
+
 /-- Any Haar state on `QuantumSU2 q` vanishes on `b`. -/
 theorem haar_b : φ (b q) = 0 := haar_fundMatrix φ hφ 0 1
+
 /-- Any Haar state on `QuantumSU2 q` vanishes on `c`. -/
 theorem haar_c : φ (c q) = 0 := haar_fundMatrix φ hφ 1 0
+
 /-- Any Haar state on `QuantumSU2 q` vanishes on `d`. -/
 theorem haar_d : φ (d q) = 0 := haar_fundMatrix φ hφ 1 1
 
@@ -941,10 +1044,13 @@ private lemma haar_fundMatrix_mul_of_eq (i j k l : Fin 2) (h : i = k ∨ j = l) 
 
 /-- Any Haar state on `QuantumSU2 q` vanishes on `a * b`. -/
 theorem haar_a_mul_b : φ (a q * b q) = 0 := haar_fundMatrix_mul_of_eq φ hφ 0 0 0 1 (.inl rfl)
+
 /-- Any Haar state on `QuantumSU2 q` vanishes on `a * c`. -/
 theorem haar_a_mul_c : φ (a q * c q) = 0 := haar_fundMatrix_mul_of_eq φ hφ 0 0 1 0 (.inr rfl)
+
 /-- Any Haar state on `QuantumSU2 q` vanishes on `b ^ 2`. -/
 theorem haar_b_sq : φ (b q ^ 2) = 0 := sq (b q) ▸ haar_fundMatrix_mul_of_eq φ hφ 0 1 0 1 (.inl rfl)
+
 /-- Any Haar state on `QuantumSU2 q` vanishes on `c ^ 2`. -/
 theorem haar_c_sq : φ (c q ^ 2) = 0 := sq (c q) ▸ haar_fundMatrix_mul_of_eq φ hφ 1 0 1 0 (.inl rfl)
 
@@ -970,9 +1076,11 @@ theorem haar_a_mul_d : φ (a q * d q) = (1 + ((q : ℝ) : ℂ) ^ 2)⁻¹ := by
   have hdet := congrArg φ (su2_a_mul_d_sub q)
   rw [map_sub, map_smul, smul_eq_mul, hφ.map_one, haar_bc_eq_neg_q_ad φ hφ] at hdet
   exact eq_inv_of_mul_eq_one_right (by linear_combination hdet)
+
 /-- Exact Haar state value `φ (b * c) = -q / (1 + q²)`. -/
 theorem haar_b_mul_c : φ (b q * c q) = -((q : ℝ) : ℂ) / (1 + ((q : ℝ) : ℂ) ^ 2) := by
   rw [haar_bc_eq_neg_q_ad φ hφ, haar_a_mul_d φ hφ, div_eq_mul_inv]
+
 /-- Exact Haar state value `φ (d * a) = q² / (1 + q²)`. -/
 theorem haar_d_mul_a : φ (d q * a q) = ((q : ℝ) : ℂ) ^ 2 / (1 + ((q : ℝ) : ℂ) ^ 2) := by
   have hq0 : ((q : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr q.ne_zero
@@ -1022,27 +1130,34 @@ section Witnesses
 
 private def sl3E (K : Type*) [Field K] : Fin 2 → Matrix (Fin 3) (Fin 3) K
   | 0 => !![0, 1, 0; 0, 0, 0; 0, 0, 0] | 1 => !![0, 0, 0; 0, 0, 1; 0, 0, 0]
+
 private def sl3F (K : Type*) [Field K] : Fin 2 → Matrix (Fin 3) (Fin 3) K
   | 0 => !![0, 0, 0; 1, 0, 0; 0, 0, 0] | 1 => !![0, 0, 0; 0, 0, 0; 0, 1, 0]
+
 private def sl3K {K : Type*} [Field K] (q : K) : Fin 2 → Matrix (Fin 3) (Fin 3) K
   | 0 => !![q, 0, 0; 0, q⁻¹, 0; 0, 0, 1] | 1 => !![1, 0, 0; 0, q, 0; 0, 0, q⁻¹]
+
 private def sl3KInv {K : Type*} [Field K] (q : K) : Fin 2 → Matrix (Fin 3) (Fin 3) K
   | 0 => !![q⁻¹, 0, 0; 0, q, 0; 0, 0, 1] | 1 => !![1, 0, 0; 0, q⁻¹, 0; 0, 0, q]
 
 private lemma sl3E_sq {K : Type*} [Field K] (i : Fin 2) : sl3E K i ^ 2 = 0 := by
   fin_cases i <;> ext r c <;> fin_cases r <;> fin_cases c <;>
     simp [sl3E, sq, Matrix.mul_apply, Fin.sum_univ_three]
+
 private lemma sl3F_sq {K : Type*} [Field K] (i : Fin 2) : sl3F K i ^ 2 = 0 := by
   fin_cases i <;> ext r c <;> fin_cases r <;> fin_cases c <;>
     simp [sl3F, sq, Matrix.mul_apply, Fin.sum_univ_three]
+
 private lemma sl3E_triple {K : Type*} [Field K] {i j : Fin 2} (h : i ≠ j) :
     sl3E K i * sl3E K j * sl3E K i = 0 := by
   fin_cases i <;> fin_cases j <;> first | exact (h rfl).elim |
     (ext r c; fin_cases r <;> fin_cases c <;> simp [sl3E, Matrix.mul_apply, Fin.sum_univ_three])
+
 private lemma sl3F_triple {K : Type*} [Field K] {i j : Fin 2} (h : i ≠ j) :
     sl3F K i * sl3F K j * sl3F K i = 0 := by
   fin_cases i <;> fin_cases j <;> first | exact (h rfl).elim |
     (ext r c; fin_cases r <;> fin_cases c <;> simp [sl3F, Matrix.mul_apply, Fin.sum_univ_three])
+
 private lemma sl3_serre_of_nilp {K : Type*} [Field K] (q : K)
     (M : Fin 2 → Matrix (Fin 3) (Fin 3) K) (h2 : ∀ i, M i ^ 2 = 0)
     (h3 : ∀ i j, i ≠ j → M i * M j * M i = 0) {i j : Fin 2} (h : i ≠ j) :
@@ -1080,8 +1195,10 @@ def sl3FundRep {K : Type*} [Field K] {q : K} (hq : q - q⁻¹ ≠ 0) :
 
 private lemma sl3FundRep_e {K : Type*} [Field K] {q : K} (hq : q - q⁻¹ ≠ 0) (i : Fin 2) :
     sl3FundRep hq (e sl3Datum q i) = sl3E K i := by dsimp only [sl3FundRep]; exact lift_e ..
+
 private lemma sl3FundRep_f {K : Type*} [Field K] {q : K} (hq : q - q⁻¹ ≠ 0) (i : Fin 2) :
     sl3FundRep hq (f sl3Datum q i) = sl3F K i := by dsimp only [sl3FundRep]; exact lift_f ..
+
 private lemma sl3FundRep_k {K : Type*} [Field K] {q : K} (hq : q - q⁻¹ ≠ 0) (i : Fin 2) :
     sl3FundRep hq (k sl3Datum q i) = sl3K q i := by dsimp only [sl3FundRep]; exact lift_k ..
 
@@ -1178,8 +1295,10 @@ theorem sl3FundRep_two_rat_integrable :
 /-- Asymmetric type-$B_2$ quantum Serre exponents: `(0, 1) ↦ 2` and `(1, 0) ↦ 3`. -/
 theorem so5Datum_serreExponent :
     serreExponent so5Datum 0 1 = 2 ∧ serreExponent so5Datum 1 0 = 3 := ⟨by decide, by decide⟩
+
 /-- The real unit `2 : ℝˣ` used for concrete `QuantumSU2` witnesses. -/
 def twoRealUnit : ℝˣ := Units.mk0 (2 : ℝ) (by norm_num)
+
 /-- At `q = 2`, `QuantumSU2` is genuinely non-commutative (`a * b ≠ b * a`). -/
 theorem quantumSU2_two_a_mul_b_ne_b_mul_a : QuantumSU2.a twoRealUnit * QuantumSU2.b twoRealUnit ≠
     QuantumSU2.b twoRealUnit * QuantumSU2.a twoRealUnit := fun h ↦ by
@@ -1189,6 +1308,7 @@ theorem quantumSU2_two_a_mul_b_ne_b_mul_a : QuantumSU2.a twoRealUnit * QuantumSU
     at h01
   norm_num [QuantumSU2.m3A, QuantumSU2.m3B, Matrix.mul_apply, Fin.sum_univ_three, twoRealUnit]
     at h01
+
 /-- At `q = 2`, the compact $\star$-involution on `QuantumSU2` is nontrivial (`star a ≠ a`). -/
 theorem quantumSU2_two_star_a_ne_a :
     star (QuantumSU2.a twoRealUnit) ≠ QuantumSU2.a twoRealUnit := fun h ↦ by

@@ -163,18 +163,29 @@ def tensor (v w : ChernJet R) : ChernJet R :=
      + (w.rank : R) * v.c2 + (v.rank : R) * w.c2⟩
 
 @[simp] theorem zero_rank : (zero (R := R)).rank = 0 := rfl
+
 @[simp] theorem zero_c1 : (zero (R := R)).c1 = 0 := rfl
+
 @[simp] theorem zero_c2 : (zero (R := R)).c2 = 0 := rfl
+
 @[simp] theorem one_rank : (one (R := R)).rank = 1 := rfl
+
 @[simp] theorem one_c1 : (one (R := R)).c1 = 0 := rfl
+
 @[simp] theorem one_c2 : (one (R := R)).c2 = 0 := rfl
+
 @[simp] theorem directSum_rank (v w : ChernJet R) : (v.directSum w).rank = v.rank + w.rank := rfl
+
 @[simp] theorem directSum_c1 (v w : ChernJet R) : (v.directSum w).c1 = v.c1 + w.c1 := rfl
+
 @[simp] theorem directSum_c2 (v w : ChernJet R) :
     (v.directSum w).c2 = v.c2 + v.c1 * w.c1 + w.c2 := rfl
+
 @[simp] theorem tensor_rank (v w : ChernJet R) : (v.tensor w).rank = v.rank * w.rank := rfl
+
 @[simp] theorem tensor_c1 (v w : ChernJet R) :
     (v.tensor w).c1 = (w.rank : R) * v.c1 + (v.rank : R) * w.c1 := rfl
+
 @[simp] theorem tensor_c2 (v w : ChernJet R) :
     (v.tensor w).c2 =
       ((w.rank.choose 2 : ℕ) : R) * v.c1 ^ 2 + ((v.rank.choose 2 : ℕ) : R) * w.c1 ^ 2
@@ -207,6 +218,7 @@ theorem tensor_comm (v w : ChernJet R) : v.tensor w = w.tensor v := by
   · simp only [tensor_c2, Nat.mul_comm]; ring
 
 @[simp] theorem one_tensor (v : ChernJet R) : (one (R := R)).tensor v = v := by ext <;> simp
+
 @[simp] theorem tensor_one (v : ChernJet R) : v.tensor (one (R := R)) = v := by ext <;> simp
 
 end ChernJet
@@ -215,14 +227,18 @@ end ChernJet
 def lineChernJet (w : R) : ChernJet R := ⟨1, w, 0⟩
 
 @[simp] theorem lineChernJet_rank (w : R) : (lineChernJet w).rank = 1 := rfl
+
 @[simp] theorem lineChernJet_c1 (w : R) : (lineChernJet w).c1 = w := rfl
+
 @[simp] theorem lineChernJet_c2 (w : R) : (lineChernJet w).c2 = 0 := rfl
 
 /-- The rank-`2` Chern jet of an opposite-weight pair `e^w + e^{-w}`. -/
 def pairChernJet (w : R) : ChernJet R := (lineChernJet w).directSum (lineChernJet (-w))
 
 @[simp] theorem pairChernJet_rank (w : R) : (pairChernJet w).rank = 2 := rfl
+
 @[simp] theorem pairChernJet_c1 (w : R) : (pairChernJet w).c1 = 0 := by simp [pairChernJet]
+
 @[simp] theorem pairChernJet_c2 (w : R) : (pairChernJet w).c2 = -(w ^ 2) := by
   simp only [pairChernJet, ChernJet.directSum_c2, lineChernJet_c2, lineChernJet_c1]; ring
 
@@ -232,6 +248,7 @@ def tensorPairChernJet : ∀ {n : ℕ}, (Fin n → R) → ChernJet R
   | _ + 1, x => (tensorPairChernJet (fun i ↦ x i.castSucc)).tensor (pairChernJet (x (Fin.last _)))
 
 @[simp] theorem tensorPairChernJet_zero (x : Fin 0 → R) : tensorPairChernJet x = ChernJet.one := rfl
+
 @[simp] theorem tensorPairChernJet_succ {n : ℕ} (x : Fin (n + 1) → R) :
     tensorPairChernJet x =
       (tensorPairChernJet (fun i ↦ x i.castSucc)).tensor (pairChernJet (x (Fin.last n))) := rfl

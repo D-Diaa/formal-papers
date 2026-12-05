@@ -38,9 +38,11 @@ variable {V V₁ V₂ W : Type*}
 /-- The disjoint union $n K_l$ of `n` complete graphs of order `l`, on `Fin n × Fin l`. -/
 def disjCliques (n l : ℕ) : SimpleGraph (Fin n × Fin l) :=
   ⟨fun a b ↦ a.1 = b.1 ∧ a.2 ≠ b.2, ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩, ⟨fun _ h ↦ h.2 rfl⟩⟩
+
 /-- Decidability of adjacency in `disjCliques n l`. -/
 instance instDecidableRelDisjCliquesAdj (n l : ℕ) : DecidableRel (disjCliques n l).Adj :=
   fun a b ↦ inferInstanceAs (Decidable (a.1 = b.1 ∧ a.2 ≠ b.2))
+
 @[simp, grind =] lemma disjCliques_adj (n l : ℕ) (a b : Fin n × Fin l) :
     (disjCliques n l).Adj a b ↔ a.1 = b.1 ∧ a.2 ≠ b.2 := Iff.rfl
 
@@ -48,8 +50,10 @@ instance instDecidableRelDisjCliquesAdj (n l : ℕ) : DecidableRel (disjCliques 
 def disjCliquesOneIsoTop (l : ℕ) : disjCliques 1 l ≃g (⊤ : SimpleGraph (Fin l)) :=
   ⟨⟨Prod.snd, fun j ↦ (0, j), fun _ ↦ Prod.ext (Subsingleton.elim _ _) rfl, fun _ ↦ rfl⟩,
     fun {a b} ↦ by simp [Subsingleton.elim a.1 b.1]⟩
+
 @[simp] lemma disjCliquesOneIsoTop_apply (l : ℕ) (p : Fin 1 × Fin l) :
     disjCliquesOneIsoTop l p = p.2 := rfl
+
 @[simp] lemma disjCliquesOneIsoTop_symm_apply (l : ℕ) (j : Fin l) :
     (disjCliquesOneIsoTop l).symm j = (0, j) := rfl
 
@@ -57,8 +61,10 @@ def disjCliquesOneIsoTop (l : ℕ) : disjCliques 1 l ≃g (⊤ : SimpleGraph (Fi
 def disjCliquesRightOneIsoBot (n : ℕ) : disjCliques n 1 ≃g (⊥ : SimpleGraph (Fin n)) :=
   ⟨⟨Prod.fst, fun i ↦ (i, 0), fun _ ↦ Prod.ext rfl (Subsingleton.elim _ _), fun _ ↦ rfl⟩,
     fun {a b} ↦ by simp [Subsingleton.elim a.2 b.2]⟩
+
 @[simp] lemma disjCliquesRightOneIsoBot_apply (n : ℕ) (p : Fin n × Fin 1) :
     disjCliquesRightOneIsoBot n p = p.1 := rfl
+
 @[simp] lemma disjCliquesRightOneIsoBot_symm_apply (n : ℕ) (i : Fin n) :
     (disjCliquesRightOneIsoBot n).symm i = (i, 0) := rfl
 
@@ -72,6 +78,7 @@ def disjCliquesEmbeddingOfLe {n₁ n₂ l₁ l₂ : ℕ} (hn : n₁ ≤ n₂) (h
     fun {a b} ↦ by
       change (Fin.castLE hn a.1 = Fin.castLE hn b.1 ∧ Fin.castLE hl a.2 ≠ Fin.castLE hl b.2) ↔ _
       simp [Fin.ext_iff]⟩
+
 @[simp] lemma disjCliquesEmbeddingOfLe_apply {n₁ n₂ l₁ l₂ : ℕ} (hn : n₁ ≤ n₂) (hl : l₁ ≤ l₂)
     (p : Fin n₁ × Fin l₁) :
     disjCliquesEmbeddingOfLe hn hl p = (Fin.castLE hn p.1, Fin.castLE hl p.2) := rfl
@@ -81,8 +88,10 @@ lemma not_isInducedSubgraphFree_of_isEmpty [IsEmpty W] (G : SimpleGraph V) (H : 
     ¬ G.IsInducedSubgraphFree H := by
   rw [isInducedSubgraphFree_iff, not_isEmpty_iff]
   exact ⟨⟨Function.Embedding.ofIsEmpty, fun {a} ↦ isEmptyElim a⟩⟩
+
 lemma not_isInducedSubgraphFree_disjCliques_zero_left (G : SimpleGraph V) (l : ℕ) :
     ¬ G.IsInducedSubgraphFree (disjCliques 0 l) := not_isInducedSubgraphFree_of_isEmpty G _
+
 lemma not_isInducedSubgraphFree_disjCliques_zero_right (G : SimpleGraph V) (n : ℕ) :
     ¬ G.IsInducedSubgraphFree (disjCliques n 0) := not_isInducedSubgraphFree_of_isEmpty G _
 
@@ -112,12 +121,16 @@ lemma isInducedSubgraphFree_disjCliques_one_iff_cliqueFree (G : SimpleGraph V) (
 
 /-- The set of vertices outside `S` that are non-adjacent in `G` to every vertex of `S`. -/
 def nonNeighborsSet (G : SimpleGraph V) (S : Set V) : Set V := {v | v ∉ S ∧ ∀ u ∈ S, ¬ G.Adj v u}
+
 lemma nonNeighborsSet_def (G : SimpleGraph V) (S : Set V) :
     G.nonNeighborsSet S = {v | v ∉ S ∧ ∀ u ∈ S, ¬ G.Adj v u} := rfl
+
 @[simp, grind =] lemma mem_nonNeighborsSet {G : SimpleGraph V} {S : Set V} {v : V} :
     v ∈ G.nonNeighborsSet S ↔ v ∉ S ∧ ∀ u ∈ S, ¬ G.Adj v u := Iff.rfl
+
 @[simp, grind =] lemma nonNeighborsSet_empty (G : SimpleGraph V) :
     G.nonNeighborsSet ∅ = Set.univ := by ext v; simp
+
 lemma nonNeighborsSet_insert (G : SimpleGraph V) (c : V) (S : Set V) :
     G.nonNeighborsSet (insert c S) = G.nonNeighborsSet S ∩ G.nonNeighborsSet {c} := by
   ext v; simp only [Set.mem_inter_iff, mem_nonNeighborsSet, Set.mem_insert_iff, not_or,
@@ -125,12 +138,16 @@ lemma nonNeighborsSet_insert (G : SimpleGraph V) (c : V) (S : Set V) :
 
 /-- The set of vertices outside `S` that are adjacent in `G` to every vertex of `S`. -/
 def commonNeighborsSet (G : SimpleGraph V) (S : Set V) : Set V := {v | v ∉ S ∧ ∀ u ∈ S, G.Adj v u}
+
 lemma commonNeighborsSet_def (G : SimpleGraph V) (S : Set V) :
     G.commonNeighborsSet S = {v | v ∉ S ∧ ∀ u ∈ S, G.Adj v u} := rfl
+
 @[simp, grind =] lemma mem_commonNeighborsSet {G : SimpleGraph V} {S : Set V} {v : V} :
     v ∈ G.commonNeighborsSet S ↔ v ∉ S ∧ ∀ u ∈ S, G.Adj v u := Iff.rfl
+
 @[simp, grind =] lemma commonNeighborsSet_empty (G : SimpleGraph V) :
     G.commonNeighborsSet ∅ = Set.univ := by ext v; simp
+
 lemma commonNeighborsSet_insert (G : SimpleGraph V) (c : V) (S : Set V) :
     G.commonNeighborsSet (insert c S) = G.commonNeighborsSet S ∩ G.neighborSet c := by
   ext v; simp only [Set.mem_inter_iff, mem_commonNeighborsSet, Set.mem_insert_iff, not_or,
@@ -143,6 +160,7 @@ lemma commonNeighborsSet_insert (G : SimpleGraph V) (c : V) (S : Set V) :
   ext v; simp only [mem_nonNeighborsSet, mem_commonNeighborsSet, compl_adj, not_and, not_not]
   exact and_congr_right fun hvS ↦ forall₂_congr fun u huS ↦
     ⟨fun h ↦ h (fun hvu ↦ hvS (hvu ▸ huS)), fun h _ ↦ h⟩
+
 @[simp, grind =] lemma commonNeighborsSet_compl (G : SimpleGraph V) (S : Set V) :
     Gᶜ.commonNeighborsSet S = G.nonNeighborsSet S := by rw [← nonNeighborsSet_compl, compl_compl]
 
@@ -227,18 +245,24 @@ variable {V V₁ V₂ W : Type*}
 
 /-- A vertex subset `S` of `G` is homogeneous (a clique or an independent set in `G`). -/
 def IsCliqueOrIndepSet (G : SimpleGraph V) (S : Set V) : Prop := G.IsClique S ∨ G.IsIndepSet S
+
 lemma isCliqueOrIndepSet_def (G : SimpleGraph V) (S : Set V) :
     G.IsCliqueOrIndepSet S ↔ G.IsClique S ∨ G.IsIndepSet S := Iff.rfl
+
 @[simp, grind =] lemma isCliqueOrIndepSet_compl_iff (G : SimpleGraph V) (S : Set V) :
     Gᶜ.IsCliqueOrIndepSet S ↔ G.IsCliqueOrIndepSet S := by
   simp only [isCliqueOrIndepSet_def, isClique_compl, isIndepSet_compl, or_comm]
+
 lemma IsCliqueOrIndepSet.mono {G : SimpleGraph V} {S T : Set V}
     (h : G.IsCliqueOrIndepSet S) (hTS : T ⊆ S) : G.IsCliqueOrIndepSet T :=
   h.elim (fun hcl ↦ Or.inl (hcl.subset hTS)) (fun hind ↦ Or.inr (hind.mono hTS))
+
 @[simp] lemma isCliqueOrIndepSet_empty (G : SimpleGraph V) : G.IsCliqueOrIndepSet ∅ :=
   Or.inl G.isClique_empty
+
 @[simp] lemma isCliqueOrIndepSet_singleton (G : SimpleGraph V) (v : V) :
     G.IsCliqueOrIndepSet {v} := Or.inl (G.isClique_singleton v)
+
 lemma IsCliqueOrIndepSet.preimage_of_embedding {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {S : Set V₂} (h : G₂.IsCliqueOrIndepSet S) (f : G₁ ↪g G₂) :
     G₁.IsCliqueOrIndepSet (f ⁻¹' S) :=
@@ -246,6 +270,7 @@ lemma IsCliqueOrIndepSet.preimage_of_embedding {G₁ : SimpleGraph V₁} {G₂ :
     (fun hcl ↦ Or.inl fun _ ha _ hb hab ↦ f.map_rel_iff'.mp (hcl ha hb (f.injective.ne hab)))
     (fun hind ↦ Or.inr fun _ ha _ hb hab hadj ↦
       hind ha hb (f.injective.ne hab) (f.map_rel_iff'.mpr hadj))
+
 lemma IsCliqueOrIndepSet.of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
     {S : Set V} (h : G.IsCliqueOrIndepSet S) : H.IsCliqueOrIndepSet (e '' S) := by
   rw [show e '' S = e.symm ⁻¹' S by
@@ -257,6 +282,7 @@ lemma IsCliqueOrIndepSet.of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G �
 which is a clique or an independent set. -/
 def HasCochromaticNumberLE (G : SimpleGraph V) (z : ℕ) : Prop :=
   ∃ P : Fin z → Set V, (⋃ i, P i) = Set.univ ∧ ∀ i, G.IsCliqueOrIndepSet (P i)
+
 lemma hasCochromaticNumberLE_def (G : SimpleGraph V) (z : ℕ) :
     G.HasCochromaticNumberLE z ↔
       ∃ P : Fin z → Set V, (⋃ i, P i) = Set.univ ∧ ∀ i, G.IsCliqueOrIndepSet (P i) := Iff.rfl
@@ -297,12 +323,15 @@ lemma HasCochromaticNumberLE.of_embedding {G₁ : SimpleGraph V₁} {G₂ : Simp
   let ⟨P, hU, hP⟩ := h
   ⟨fun i ↦ f ⁻¹' (P i), by rw [← Set.preimage_iUnion, hU, Set.preimage_univ],
     fun i ↦ (hP i).preimage_of_embedding f⟩
+
 lemma HasCochromaticNumberLE.induce {G : SimpleGraph V} {z : ℕ}
     (h : G.HasCochromaticNumberLE z) (S : Set V) : (G.induce S).HasCochromaticNumberLE z :=
   h.of_embedding (Embedding.induce S)
+
 lemma Iso.hasCochromaticNumberLE_iff {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (e : G₁ ≃g G₂) (z : ℕ) : G₁.HasCochromaticNumberLE z ↔ G₂.HasCochromaticNumberLE z :=
   ⟨fun h ↦ h.of_embedding e.symm.toEmbedding, fun h ↦ h.of_embedding e.toEmbedding⟩
+
 @[simp, grind =] lemma hasCochromaticNumberLE_compl_iff (G : SimpleGraph V) (z : ℕ) :
     Gᶜ.HasCochromaticNumberLE z ↔ G.HasCochromaticNumberLE z := by
   simp only [hasCochromaticNumberLE_def, isCliqueOrIndepSet_compl_iff]
@@ -335,6 +364,7 @@ lemma Colorable.hasCochromaticNumberLE {G : SimpleGraph V} {z : ℕ} (h : G.Colo
   ⟨fun i ↦ C.colorClass i,
     by ext v; simp only [Set.mem_iUnion, Set.mem_univ, iff_true]; exact ⟨C v, C.mem_colorClass v⟩,
     fun i ↦ Or.inr (C.isIndepSet_colorClass i)⟩
+
 lemma Colorable.hasCochromaticNumberLE_of_compl {G : SimpleGraph V} {z : ℕ} (h : Gᶜ.Colorable z) :
     G.HasCochromaticNumberLE z := (hasCochromaticNumberLE_compl_iff G z).mp h.hasCochromaticNumberLE
 
@@ -343,6 +373,7 @@ the minimum number of cliques and independent sets required to partition `V(G)`,
 finite partition exists. -/
 noncomputable def cochromaticNumber (G : SimpleGraph V) : ℕ∞ :=
   ⨅ (z : ℕ) (_ : G.HasCochromaticNumberLE z), (z : ℕ∞)
+
 lemma cochromaticNumber_def (G : SimpleGraph V) :
     G.cochromaticNumber = ⨅ (z : ℕ) (_ : G.HasCochromaticNumberLE z), (z : ℕ∞) := rfl
 
@@ -364,14 +395,17 @@ lemma cochromaticNumber_le_coe_iff (G : SimpleGraph V) (z : ℕ) :
 @[simp, grind =] lemma cochromaticNumber_compl (G : SimpleGraph V) :
     Gᶜ.cochromaticNumber = G.cochromaticNumber := by
   simp only [cochromaticNumber_def, hasCochromaticNumberLE_compl_iff]
+
 lemma cochromaticNumber_le_of_embedding {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (f : G₁ ↪g G₂) : G₁.cochromaticNumber ≤ G₂.cochromaticNumber := by
   rw [cochromaticNumber_def, cochromaticNumber_def]; simp only [le_iInf_iff]
   exact fun z hz ↦ iInf₂_le z (hz.of_embedding f)
+
 lemma Iso.cochromaticNumber_eq {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} (e : G₁ ≃g G₂) :
     G₁.cochromaticNumber = G₂.cochromaticNumber :=
   le_antisymm (cochromaticNumber_le_of_embedding e.toEmbedding)
     (cochromaticNumber_le_of_embedding e.symm.toEmbedding)
+
 lemma cochromaticNumber_induce_le (G : SimpleGraph V) (S : Set V) :
     (G.induce S).cochromaticNumber ≤ G.cochromaticNumber :=
   cochromaticNumber_le_of_embedding (Embedding.induce S)
@@ -400,12 +434,15 @@ variable {V V₁ V₂ W : Type*}
 def IsABSplit (a b : ℕ) (G : SimpleGraph V) : Prop :=
   ∃ A B : Set V, A ∪ B = Set.univ ∧ Disjoint A B ∧
     (G.induce A).CliqueFree a ∧ (G.induce B)ᶜ.CliqueFree b
+
 /-- A graph `G` is **$p$-split** if it is $(p, p)$-split. -/
 def IsPSplit (p : ℕ) (G : SimpleGraph V) : Prop := G.IsABSplit p p
+
 lemma isABSplit_def (a b : ℕ) (G : SimpleGraph V) :
     G.IsABSplit a b ↔
       ∃ A B : Set V, A ∪ B = Set.univ ∧ Disjoint A B ∧
         (G.induce A).CliqueFree a ∧ (G.induce B)ᶜ.CliqueFree b := Iff.rfl
+
 lemma isPSplit_def (p : ℕ) (G : SimpleGraph V) : G.IsPSplit p ↔ G.IsABSplit p p := Iff.rfl
 
 private lemma cliqueFree_induce_mono {G : SimpleGraph V} {S T : Set V} {a : ℕ}
@@ -427,8 +464,10 @@ lemma isABSplit_iff_exists_cover (a b : ℕ) (G : SimpleGraph V) :
 lemma IsABSplit.mono {a₁ a₂ b₁ b₂ : ℕ} {G : SimpleGraph V}
     (h : G.IsABSplit a₁ b₁) (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) : G.IsABSplit a₂ b₂ := by
   obtain ⟨A, B, hU, hdisj, hA, hB⟩ := h; exact ⟨A, B, hU, hdisj, hA.mono ha, hB.mono hb⟩
+
 lemma IsPSplit.mono {p₁ p₂ : ℕ} {G : SimpleGraph V} (h : G.IsPSplit p₁) (hp : p₁ ≤ p₂) :
     G.IsPSplit p₂ := IsABSplit.mono h hp hp
+
 @[simp, grind =] lemma isABSplit_compl_iff (a b : ℕ) (G : SimpleGraph V) :
     Gᶜ.IsABSplit a b ↔ G.IsABSplit b a := by
   rw [isABSplit_def, isABSplit_def]
@@ -436,6 +475,7 @@ lemma IsPSplit.mono {p₁ p₂ : ℕ} {G : SimpleGraph V} (h : G.IsPSplit p₁) 
       by rwa [compl_induce, compl_compl] at hB, by rwa [compl_induce]⟩,
     fun ⟨A, B, hU, hdisj, hA, hB⟩ ↦ ⟨B, A, by rwa [Set.union_comm], hdisj.symm,
       by rwa [← compl_induce], by rwa [compl_induce, compl_compl]⟩⟩
+
 @[simp, grind =] lemma isPSplit_compl_iff (p : ℕ) (G : SimpleGraph V) :
     Gᶜ.IsPSplit p ↔ G.IsPSplit p := isABSplit_compl_iff p p G
 
@@ -450,24 +490,31 @@ lemma IsABSplit.of_embedding {a b : ℕ} {G₁ : SimpleGraph V₁} {G₂ : Simpl
 
 lemma IsABSplit.induce {a b : ℕ} {G : SimpleGraph V} (h : G.IsABSplit a b) (S : Set V) :
     (G.induce S).IsABSplit a b := h.of_embedding (Embedding.induce S)
+
 lemma IsPSplit.of_embedding {p : ℕ} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (h : G₂.IsPSplit p) (f : G₁ ↪g G₂) : G₁.IsPSplit p := IsABSplit.of_embedding h f
+
 lemma IsPSplit.induce {p : ℕ} {G : SimpleGraph V} (h : G.IsPSplit p) (S : Set V) :
     (G.induce S).IsPSplit p := IsABSplit.induce h S
+
 lemma Iso.isABSplit_iff {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} (e : G₁ ≃g G₂) (a b : ℕ) :
     G₁.IsABSplit a b ↔ G₂.IsABSplit a b :=
   ⟨fun h ↦ h.of_embedding e.symm.toEmbedding, fun h ↦ h.of_embedding e.toEmbedding⟩
+
 lemma Iso.isPSplit_iff {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} (e : G₁ ≃g G₂) (p : ℕ) :
     G₁.IsPSplit p ↔ G₂.IsPSplit p := e.isABSplit_iff p p
 
 private lemma cliqueFree_one_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : G.CliqueFree 1 :=
   fun _ hs ↦ let ⟨v, _⟩ := Finset.card_pos.mp (hs.2.symm ▸ Nat.zero_lt_one); isEmptyElim v
+
 lemma isABSplit_one_right_of_cliqueFree {a : ℕ} {G : SimpleGraph V} (h : G.CliqueFree a) :
     G.IsABSplit a 1 :=
   ⟨Set.univ, ∅, Set.union_empty _, disjoint_bot_right,
     h.comap (Embedding.induce Set.univ).toCopy.isContained, cliqueFree_one_of_isEmpty _⟩
+
 lemma isABSplit_one_left_of_compl_cliqueFree {b : ℕ} {G : SimpleGraph V} (h : Gᶜ.CliqueFree b) :
     G.IsABSplit 1 b := (isABSplit_compl_iff b 1 G).mp (isABSplit_one_right_of_cliqueFree h)
+
 lemma isPSplit_one_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : G.IsPSplit 1 :=
   isABSplit_one_right_of_cliqueFree (cliqueFree_one_of_isEmpty G)
 
@@ -901,11 +948,13 @@ theorem hasCochromaticNumberLE_pathGraph_three : (pathGraph 3).HasCochromaticNum
     · change (pathGraph 3).IsCliqueOrIndepSet ({0, 2} : Set (Fin 3))
       exact Or.inr isIndepSet_pathGraph_three_pair
     · simp
+
 /-- Negative witness: `pathGraph 3` does not have cochromatic number at most `1`. -/
 theorem not_hasCochromaticNumberLE_one_pathGraph_three :
     ¬ (pathGraph 3).HasCochromaticNumberLE 1 :=
   not_hasCochromaticNumberLE_one_of_adj_of_not_adj (u := 0) (v := 1) (x := 0) (y := 2)
     (by decide) (by decide) (by decide)
+
 /-- Exact cochromatic number of `pathGraph 3`: $\zeta(P_3) = 2$. -/
 theorem cochromaticNumber_pathGraph_three : (pathGraph 3).cochromaticNumber = 2 := by
   refine le_antisymm
@@ -923,6 +972,7 @@ theorem isPSplit_two_pathGraph_three : (pathGraph 3).IsPSplit 2 := by
       (hK.1 (by simp) (by simp) hab)
   · intro K hK; obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hK.2
     exact hab (Subtype.ext (a.2.trans b.2.symm))
+
 /-- Negative witness: `pathGraph 3` is not `1`-split. -/
 theorem not_isPSplit_one_pathGraph_three : ¬ (pathGraph 3).IsPSplit 1 := by
   rw [isPSplit_one_iff_isEmpty]; exact not_isEmpty_of_nonempty (Fin 3)
@@ -936,6 +986,7 @@ private lemma isIndepSet_of_induce_cliqueFree_two {V : Type*} {G : SimpleGraph V
     Set.mem_singleton_iff] at hx hy
   rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
     first | exact absurd rfl hxy | exact hadj | exact hadj.symm
+
 /-- Negative witness: `cycleGraph 5` is not `2`-split. -/
 theorem not_isPSplit_two_cycleGraph_five : ¬ (cycleGraph 5).IsPSplit 2 := by
   rintro ⟨A, B, hU, _, hA, hB⟩
@@ -961,16 +1012,19 @@ theorem isInducedSubgraphFree_disjCliques_three_two_of_two_two :
   rw [isInducedSubgraphFree_iff]; refine ⟨fun f ↦ ?_⟩
   have h := Fintype.card_le_of_injective f f.injective
   simp only [Fintype.card_prod, Fintype.card_fin] at h; omega
+
 /-- Negative witness for `disjCliques`: $2 K_2$ is not induced-$2 K_2$-free. -/
 theorem not_isInducedSubgraphFree_disjCliques_two_two_self :
     ¬ (disjCliques 2 2).IsInducedSubgraphFree (disjCliques 2 2) :=
   (isInducedSubgraphFree_iff _ _).not.mpr (not_isEmpty_iff.mpr ⟨Embedding.refl⟩)
+
 /-- Positive witness for `disjCliques`: $2 K_2$ has cochromatic number at most `2`. -/
 theorem hasCochromaticNumberLE_two_disjCliques_two_two :
     (disjCliques 2 2).HasCochromaticNumberLE 2 :=
   ⟨fun i ↦ {p | p.1 = i}, by ext p; simp,
     fun _ ↦ Or.inl fun _ ha _ hb hab ↦ ⟨ha.trans hb.symm, fun h2 ↦
       hab (Prod.ext (ha.trans hb.symm) h2)⟩⟩
+
 /-- Negative witness for `disjCliques`: $2 K_2$ does not have cochromatic number at most `1`. -/
 theorem not_hasCochromaticNumberLE_one_disjCliques_two_two :
     ¬ (disjCliques 2 2).HasCochromaticNumberLE 1 :=

@@ -98,7 +98,9 @@ private lemma tsum_div_pow_four_shift (c : ℝ) (n : ℕ) :
 /-! ### Section 2A: Exact overlap for odd quaternary digits -/
 
 private def quatFst (d : Fin 4) : Bool := d = 1 ∨ d = 3
+
 private def quatSnd (d : Fin 4) : Bool := d = 2 ∨ d = 3
+
 private def quatEncode (a b : Bool) : Fin 4 :=
   if b then (if a then 3 else 2) else (if a then 1 else 0)
 

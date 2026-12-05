@@ -37,36 +37,46 @@ section MachineDef
 
 /-- Track $0$: persistent unary input $x$, never modified after startup. -/
 def twX (K : ℕ) : Fin (K + 6) := ⟨0, by omega⟩
+
 /-- Definitional equality for `twX`. -/
 lemma twX_def (K : ℕ) : twX K = ⟨0, by omega⟩ := rfl
+
 /-- Underlying index of `twX`. -/
 @[simp] lemma twX_val (K : ℕ) : (twX K).val = 0 := rfl
 
 /-- Track $1$: monotone deleted-node bitset; only ever written `true`, never cleared. -/
 def twDel (K : ℕ) : Fin (K + 6) := ⟨1, by omega⟩
+
 /-- Definitional equality for `twDel`. -/
 lemma twDel_def (K : ℕ) : twDel K = ⟨1, by omega⟩ := rfl
+
 /-- Underlying index of `twDel`. -/
 @[simp] lemma twDel_val (K : ℕ) : (twDel K).val = 1 := rfl
 
 /-- Track $2$: per-round `hasChild` bitset; written `true` during Mark, cleared between rounds. -/
 def twHasChild (K : ℕ) : Fin (K + 6) := ⟨2, by omega⟩
+
 /-- Definitional equality for `twHasChild`. -/
 lemma twHasChild_def (K : ℕ) : twHasChild K = ⟨2, by omega⟩ := rfl
+
 /-- Underlying index of `twHasChild`. -/
 @[simp] lemma twHasChild_val (K : ℕ) : (twHasChild K).val = 2 := rfl
 
 /-- Track $3$: unary loop counter $u$ (also holds `rootCode` transiently at round start). -/
 def twU (K : ℕ) : Fin (K + 6) := ⟨3, by omega⟩
+
 /-- Definitional equality for `twU`. -/
 lemma twU_def (K : ℕ) : twU K = ⟨3, by omega⟩ := rfl
+
 /-- Underlying index of `twU`. -/
 @[simp] lemma twU_val (K : ℕ) : (twU K).val = 3 := rfl
 
 /-- Tracks $4, \dots, K + 5$: the $K + 2$ registers of the embedded `RegProg (K + 2)` programs. -/
 def twReg (K : ℕ) (r : Fin (K + 2)) : Fin (K + 6) := ⟨4 + r.val, by omega⟩
+
 /-- Definitional equality for `twReg`. -/
 lemma twReg_def (K : ℕ) (r : Fin (K + 2)) : twReg K r = ⟨4 + r.val, by omega⟩ := rfl
+
 /-- Underlying index of `twReg`. -/
 @[simp] lemma twReg_val (K : ℕ) (r : Fin (K + 2)) : (twReg K r).val = 4 + r.val := rfl
 
@@ -81,96 +91,126 @@ lemma twReg_injective (K : ℕ) : Function.Injective (twReg K) := by
 /-- `twX` and `twDel` are distinct tracks. -/
 @[simp] lemma twX_ne_twDel (K : ℕ) : twX K ≠ twDel K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 /-- `twDel` and `twX` are distinct tracks. -/
 @[simp] lemma twDel_ne_twX (K : ℕ) : twDel K ≠ twX K := (twX_ne_twDel K).symm
+
 /-- `twX` and `twHasChild` are distinct tracks. -/
 @[simp] lemma twX_ne_twHasChild (K : ℕ) : twX K ≠ twHasChild K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 /-- `twHasChild` and `twX` are distinct tracks. -/
 @[simp] lemma twHasChild_ne_twX (K : ℕ) : twHasChild K ≠ twX K := (twX_ne_twHasChild K).symm
+
 /-- `twDel` and `twHasChild` are distinct tracks. -/
 @[simp] lemma twDel_ne_twHasChild (K : ℕ) : twDel K ≠ twHasChild K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 /-- `twHasChild` and `twDel` are distinct tracks. -/
 @[simp] lemma twHasChild_ne_twDel (K : ℕ) : twHasChild K ≠ twDel K := (twDel_ne_twHasChild K).symm
+
 /-- `twX` and `twU` are distinct tracks. -/
 @[simp] lemma twX_ne_twU (K : ℕ) : twX K ≠ twU K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 /-- `twU` and `twX` are distinct tracks. -/
 @[simp] lemma twU_ne_twX (K : ℕ) : twU K ≠ twX K := (twX_ne_twU K).symm
+
 /-- `twDel` and `twU` are distinct tracks. -/
 @[simp] lemma twDel_ne_twU (K : ℕ) : twDel K ≠ twU K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 /-- `twU` and `twDel` are distinct tracks. -/
 @[simp] lemma twU_ne_twDel (K : ℕ) : twU K ≠ twDel K := (twDel_ne_twU K).symm
+
 /-- `twHasChild` and `twU` are distinct tracks. -/
 @[simp] lemma twHasChild_ne_twU (K : ℕ) : twHasChild K ≠ twU K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 /-- `twU` and `twHasChild` are distinct tracks. -/
 @[simp] lemma twU_ne_twHasChild (K : ℕ) : twU K ≠ twHasChild K := (twHasChild_ne_twU K).symm
+
 /-- Every register track is distinct from `twX`. -/
 @[simp] lemma twReg_ne_twX (K : ℕ) (r : Fin (K + 2)) : twReg K r ≠ twX K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 /-- `twX` is distinct from every register track. -/
 @[simp] lemma twX_ne_twReg (K : ℕ) (r : Fin (K + 2)) : twX K ≠ twReg K r := (twReg_ne_twX K r).symm
+
 /-- Every register track is distinct from `twDel`. -/
 @[simp] lemma twReg_ne_twDel (K : ℕ) (r : Fin (K + 2)) : twReg K r ≠ twDel K := fun h ↦ by
   have := congrArg Fin.val h; simp at this; omega
+
 /-- `twDel` is distinct from every register track. -/
 @[simp] lemma twDel_ne_twReg (K : ℕ) (r : Fin (K + 2)) : twDel K ≠ twReg K r :=
   (twReg_ne_twDel K r).symm
+
 /-- Every register track is distinct from `twHasChild`. -/
 @[simp] lemma twReg_ne_twHasChild (K : ℕ) (r : Fin (K + 2)) : twReg K r ≠ twHasChild K := fun h ↦ by
   have := congrArg Fin.val h; simp at this; omega
+
 /-- `twHasChild` is distinct from every register track. -/
 @[simp] lemma twHasChild_ne_twReg (K : ℕ) (r : Fin (K + 2)) : twHasChild K ≠ twReg K r :=
   (twReg_ne_twHasChild K r).symm
+
 /-- Every register track is distinct from `twU`. -/
 @[simp] lemma twReg_ne_twU (K : ℕ) (r : Fin (K + 2)) : twReg K r ≠ twU K := fun h ↦ by
   have := congrArg Fin.val h; simp at this; omega
+
 /-- `twU` is distinct from every register track. -/
 @[simp] lemma twU_ne_twReg (K : ℕ) (r : Fin (K + 2)) : twU K ≠ twReg K r := (twReg_ne_twU K r).symm
 
 /-- Flag $0$: `false` during initialization, set `true` permanently at $\omega$. -/
 def tfInited : Fin 4 := 0
+
 /-- Definitional equality for `tfInited`. -/
 lemma tfInited_def : tfInited = 0 := rfl
 
 /-- Flag $1$: `true` during `sweepClear`, reset to `false` immediately after. -/
 def tfWiping : Fin 4 := 1
+
 /-- Definitional equality for `tfWiping`. -/
 lemma tfWiping_def : tfWiping = 1 := rfl
 
 /-- Flag $2$: `false` during Round Start and Mark Pass; `true` during Prune Pass. -/
 def tfMarkDone : Fin 4 := 2
+
 /-- Definitional equality for `tfMarkDone`. -/
 lemma tfMarkDone_def : tfMarkDone = 2 := rfl
 
 /-- Flag $3$: flashed once at the end of every Prune Pass so its `limsup` is `true` at every
 outer limit of rounds. -/
 def tfMacro : Fin 4 := 3
+
 /-- Definitional equality for `tfMacro`. -/
 lemma tfMacro_def : tfMacro = 3 := rfl
 
 /-- Wipe mask clearing `twHasChild`, `twU`, and all `twReg` tracks (tracks $\ge 2$) while
 preserving `twX` and the monotone `twDel` track. -/
 def twMaskRound (K : ℕ) (t : Fin (K + 6)) : Bool := decide (2 ≤ t.val)
+
 /-- Definitional equality for `twMaskRound`. -/
 lemma twMaskRound_def (K : ℕ) (t : Fin (K + 6)) : twMaskRound K t = decide (2 ≤ t.val) := rfl
+
 /-- `twMaskRound` preserves `twX`. -/
 @[simp] lemma twMaskRound_twX (K : ℕ) : twMaskRound K (twX K) = false := rfl
+
 /-- `twMaskRound` preserves `twDel`. -/
 @[simp] lemma twMaskRound_twDel (K : ℕ) : twMaskRound K (twDel K) = false := rfl
 
 /-- Wipe mask clearing `twU` and all `twReg` tracks (tracks $\ge 3$) while preserving `twX`,
 `twDel`, and `twHasChild`. -/
 def twMaskMark (K : ℕ) (t : Fin (K + 6)) : Bool := decide (3 ≤ t.val)
+
 /-- Definitional equality for `twMaskMark`. -/
 lemma twMaskMark_def (K : ℕ) (t : Fin (K + 6)) : twMaskMark K t = decide (3 ≤ t.val) := rfl
+
 /-- `twMaskMark` preserves `twX`. -/
 @[simp] lemma twMaskMark_twX (K : ℕ) : twMaskMark K (twX K) = false := rfl
+
 /-- `twMaskMark` preserves `twDel`. -/
 @[simp] lemma twMaskMark_twDel (K : ℕ) : twMaskMark K (twDel K) = false := rfl
+
 /-- `twMaskMark` preserves `twHasChild`. -/
 @[simp] lemma twMaskMark_twHasChild (K : ℕ) : twMaskMark K (twHasChild K) = false := rfl
 
@@ -1070,15 +1110,19 @@ def twRoundTracks (K x : ℕ) (d : ℕ → Bool) : Fin (K + 6) → ℕ → Bool 
 /-- `twRoundTracks` on `twX`. -/
 @[simp] lemma twRoundTracks_twX (K x : ℕ) (d : ℕ → Bool) :
     twRoundTracks K x d (twX K) = unaryTape x := rfl
+
 /-- `twRoundTracks` on `twDel`. -/
 @[simp] lemma twRoundTracks_twDel (K x : ℕ) (d : ℕ → Bool) :
     twRoundTracks K x d (twDel K) = d := rfl
+
 /-- `twRoundTracks` on `twHasChild`. -/
 @[simp] lemma twRoundTracks_twHasChild (K x : ℕ) (d : ℕ → Bool) :
     twRoundTracks K x d (twHasChild K) = fun _ ↦ false := rfl
+
 /-- `twRoundTracks` on `twU`. -/
 @[simp] lemma twRoundTracks_twU (K x : ℕ) (d : ℕ → Bool) :
     twRoundTracks K x d (twU K) = fun _ ↦ false := rfl
+
 /-- `twRoundTracks` on register tracks. -/
 @[simp] lemma twRoundTracks_twReg (K x : ℕ) (d : ℕ → Bool) (r : Fin (K + 2)) :
     twRoundTracks K x d (twReg K r) = fun _ ↦ false := by
@@ -1093,15 +1137,19 @@ def twMarkTracks (K x : ℕ) (d hc : ℕ → Bool) : Fin (K + 6) → ℕ → Boo
 /-- `twMarkTracks` on `twX`. -/
 @[simp] lemma twMarkTracks_twX (K x : ℕ) (d hc : ℕ → Bool) :
     twMarkTracks K x d hc (twX K) = unaryTape x := rfl
+
 /-- `twMarkTracks` on `twDel`. -/
 @[simp] lemma twMarkTracks_twDel (K x : ℕ) (d hc : ℕ → Bool) :
     twMarkTracks K x d hc (twDel K) = d := rfl
+
 /-- `twMarkTracks` on `twHasChild`. -/
 @[simp] lemma twMarkTracks_twHasChild (K x : ℕ) (d hc : ℕ → Bool) :
     twMarkTracks K x d hc (twHasChild K) = hc := rfl
+
 /-- `twMarkTracks` on `twU`. -/
 @[simp] lemma twMarkTracks_twU (K x : ℕ) (d hc : ℕ → Bool) :
     twMarkTracks K x d hc (twU K) = fun _ ↦ false := rfl
+
 /-- `twMarkTracks` on register tracks. -/
 @[simp] lemma twMarkTracks_twReg (K x : ℕ) (d hc : ℕ → Bool) (r : Fin (K + 2)) :
     twMarkTracks K x d hc (twReg K r) = fun _ ↦ false := by
@@ -1113,10 +1161,13 @@ def twFlags (b0 b1 b2 b3 : Bool) : Fin 4 → Bool
 
 /-- Value of `twFlags` at `tfInited`. -/
 @[simp] lemma twFlags_tfInited (b0 b1 b2 b3 : Bool) : twFlags b0 b1 b2 b3 tfInited = b0 := rfl
+
 /-- Value of `twFlags` at `tfWiping`. -/
 @[simp] lemma twFlags_tfWiping (b0 b1 b2 b3 : Bool) : twFlags b0 b1 b2 b3 tfWiping = b1 := rfl
+
 /-- Value of `twFlags` at `tfMarkDone`. -/
 @[simp] lemma twFlags_tfMarkDone (b0 b1 b2 b3 : Bool) : twFlags b0 b1 b2 b3 tfMarkDone = b2 := rfl
+
 /-- Value of `twFlags` at `tfMacro`. -/
 @[simp] lemma twFlags_tfMacro (b0 b1 b2 b3 : Bool) : twFlags b0 b1 b2 b3 tfMacro = b3 := rfl
 

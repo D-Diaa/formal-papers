@@ -57,21 +57,28 @@ variable {R : SetFmlaRelation L P} {M : Type*} [L.Structure M]
 /-- `SetLike` instance identifying a deductive filter with its carrier subset of `M`. -/
 instance instSetLike : SetLike (DeductiveFilter R M) M where
   coe F := F.carrier; coe_injective | ⟨_, _⟩, ⟨_, _⟩, rfl => rfl
+
 /-- Two deductive filters are equal iff they contain the same elements of `M`. -/
 @[ext] theorem ext {F G : DeductiveFilter R M} (h : ∀ a : M, a ∈ F ↔ a ∈ G) : F = G := SetLike.ext h
+
 /-- Membership in `F.carrier` coincides with membership in `F`. -/
 @[simp] theorem mem_carrier {F : DeductiveFilter R M} {a : M} : a ∈ F.carrier ↔ a ∈ F := by rfl
+
 /-- Membership in `DeductiveFilter.mk s h` coincides with membership in `s`. -/
 @[simp] theorem mem_mk {s : Set M} {h} {a : M} : a ∈ (⟨s, h⟩ : DeductiveFilter R M) ↔ a ∈ s := by
   rfl
+
 /-- Closure of `F` under `R`-deductions. -/
 theorem mem_of_entails (F : DeductiveFilter R M) {Γ : Set (L.Term P)} {φ : L.Term P}
     (hR : R Γ φ) (v : P → M) (hv : ∀ γ ∈ Γ, γ.realize v ∈ F) : φ.realize v ∈ F := F.closed hR v hv
+
 /-- Partial order on `DeductiveFilter R M` given by inclusion of carrier subsets. -/
 instance instPartialOrder : PartialOrder (DeductiveFilter R M) :=
   PartialOrder.lift SetLike.coe SetLike.coe_injective
+
 /-- Order comparison on `DeductiveFilter R M` is inclusion of underlying subsets. -/
 theorem le_def {F G : DeductiveFilter R M} : F ≤ G ↔ (F : Set M) ⊆ (G : Set M) := by rfl
+
 /-- Complete lattice structure on `DeductiveFilter R M` ordered by set inclusion. -/
 instance instCompleteLattice : CompleteLattice (DeductiveFilter R M) where
   inf F G := ⟨(F : Set M) ∩ (G : Set M), fun _ _ hR v hv ↦
@@ -91,16 +98,21 @@ instance instCompleteLattice : CompleteLattice (DeductiveFilter R M) where
   sSup 𝒮 := ⟨{a : M | ∀ H : DeductiveFilter R M, (∀ F ∈ 𝒮, (F : Set M) ⊆ H) → a ∈ H},
     fun _ _ hR v hv H hH ↦ H.closed hR v fun γ hγ ↦ hv γ hγ H hH⟩
   isLUB_sSup _ := ⟨fun _ hF _ ha _ hH ↦ hH _ hF ha, fun K hK _ ha ↦ ha K hK⟩
+
 /-- Membership characterization for binary infima of deductive filters. -/
 @[simp, grind =] theorem mem_inf_iff {F G : DeductiveFilter R M} {a : M} :
     a ∈ F ⊓ G ↔ a ∈ F ∧ a ∈ G := by rfl
+
 /-- Membership characterization for arbitrary infima of deductive filters. -/
 @[simp, grind =] theorem mem_sInf_iff {𝒮 : Set (DeductiveFilter R M)} {a : M} :
     a ∈ sInf 𝒮 ↔ ∀ F ∈ 𝒮, a ∈ F := by rfl
+
 /-- Underlying set of the top deductive filter `⊤` is `Set.univ`. -/
 @[simp, grind =] theorem coe_top : ((⊤ : DeductiveFilter R M) : Set M) = Set.univ := by rfl
+
 /-- Every element of `M` belongs to the top deductive filter `⊤`. -/
 @[simp] theorem mem_top (a : M) : a ∈ (⊤ : DeductiveFilter R M) := trivial
+
 /-- Membership characterization for the bottom deductive filter `⊥`. -/
 @[simp, grind =] theorem mem_bot_iff {a : M} :
     a ∈ (⊥ : DeductiveFilter R M) ↔ ∀ F : DeductiveFilter R M, a ∈ F := by rfl
@@ -121,13 +133,17 @@ variable {V : L.Variety} {M : Type*} [L.Structure M]
 
 /-- Partial order on `VCongruence V M` induced by inclusion of underlying `L`-congruences. -/
 instance instPartialOrder : PartialOrder (VCongruence V M) := Subtype.partialOrder _
+
 /-- Order comparison on `VCongruence V M` is inclusion of underlying congruences. -/
 theorem le_def {c d : VCongruence V M} : c ≤ d ↔ c.1 ≤ d.1 := by rfl
+
 /-- Two `V`-congruences are equal iff their underlying `L`-congruences agree. -/
 @[ext] theorem ext {c d : VCongruence V M} (h : ∀ a b : M, c.1 a b ↔ d.1 a b) : c = d :=
   Subtype.ext (Congruence.ext h)
+
 /-- Every `L`-congruence on a `V`-model `M` is a `V`-congruence. -/
 def ofModels (hM : V.Models M) (c : L.Congruence M) : VCongruence V M := ⟨c, hM.quotient c⟩
+
 /-- Underlying congruence of `VCongruence.ofModels`. -/
 @[simp, grind =] theorem ofModels_val (hM : V.Models M) (c : L.Congruence M) :
     (ofModels hM c).1 = c := by rfl
@@ -377,6 +393,7 @@ def IsAlgebraizableWith.deductiveFilterOrderIso [Infinite P]
     [L.Structure M] [Nonempty M] (hM : V.Models M) (F : DeductiveFilter R M) :
     hAlg.deductiveFilterOrderIso hM F =
       VCongruence.ofModels hM (FirstOrder.Language.leibnizCong L M (F : Set M)) := by rfl
+
 /-- Inverse evaluation of `IsAlgebraizableWith.deductiveFilterOrderIso`. -/
 @[simp, grind =] theorem IsAlgebraizableWith.deductiveFilterOrderIso_symm_apply [Infinite P]
     (hAlg : IsAlgebraizableWith.{u, v, max u w} V Δ E R) {M : Type (max u w)}
@@ -429,13 +446,16 @@ namespace HeytingAlgebra
 /-- Under `HeytingAlgebra.toCommResiduatedLattice H`, monoidal multiplication is binary meet `⊓`. -/
 @[simp, grind =] theorem toCommResiduatedLattice_mul {H : Type*} [HeytingAlgebra H] (x y : H) :
     @HMul.hMul H H H (@instHMul H (toCommResiduatedLattice H).toMul) x y = x ⊓ y := by rfl
+
 /-- Under `HeytingAlgebra.toCommResiduatedLattice H`, the monoidal unit is `⊤`. -/
 @[simp, grind =] theorem toCommResiduatedLattice_one {H : Type*} [HeytingAlgebra H] :
     @One.one H (toCommResiduatedLattice H).toOne = (⊤ : H) := by rfl
+
 /-- Under `HeytingAlgebra.toCommResiduatedLattice H`, left division is Heyting implication `⇨`. -/
 theorem toCommResiduatedLattice_ldiv {H : Type*} [HeytingAlgebra H] (x y : H) :
     @ResiduatedLatticeOps.ldiv H
       (toCommResiduatedLattice H).toResiduatedLattice.toResiduatedLatticeOps x y = x ⇨ y := by rfl
+
 /-- Under `HeytingAlgebra.toCommResiduatedLattice H`, right division `rdiv y x` is `x ⇨ y`. -/
 theorem toCommResiduatedLattice_rdiv {H : Type*} [HeytingAlgebra H] (y x : H) :
     @ResiduatedLatticeOps.rdiv H
@@ -475,6 +495,7 @@ def filterOrderIsoNormalDeductiveFilter (H : Type*) [HeytingAlgebra H] :
 /-- Forward evaluation of `HeytingAlgebra.filterOrderIsoNormalDeductiveFilter`. -/
 @[simp, grind =] theorem filterOrderIsoNormalDeductiveFilter_apply {H : Type*} [HeytingAlgebra H]
     (F : Order.PFilter H) (x : H) : x ∈ filterOrderIsoNormalDeductiveFilter H F ↔ x ∈ F := by rfl
+
 /-- Inverse evaluation of `HeytingAlgebra.filterOrderIsoNormalDeductiveFilter`. -/
 @[simp, grind =] theorem filterOrderIsoNormalDeductiveFilter_symm_apply {H : Type*}
     [HeytingAlgebra H]
@@ -489,6 +510,7 @@ namespace MatrixLogic
 
 /-- Nullary constant symbols `⊥` and `⊤` of `ipcLang`. -/
 inductive IpcConst : Type | bot | top deriving DecidableEq
+
 /-- Binary connective symbols `∧`, `∨`, and `→` of `ipcLang`. -/
 inductive IpcBinOp : Type | meet | join | imp deriving DecidableEq
 
@@ -496,6 +518,7 @@ inductive IpcBinOp : Type | meet | join | imp deriving DecidableEq
 @[expose, reducible] def ipcLang : FirstOrder.Language.{0, 0} where
   Functions | 0 => IpcConst | 2 => IpcBinOp | _ => Empty
   Relations _ := Empty
+
 /-- Decidable equality on function symbols of `ipcLang` in every arity `n`. -/
 instance instDecidableEqIpcFunctions : ∀ n : ℕ, DecidableEq (ipcLang.Functions n)
   | 0 => inferInstanceAs (DecidableEq IpcConst) | 2 => inferInstanceAs (DecidableEq IpcBinOp)
@@ -504,22 +527,28 @@ instance instDecidableEqIpcFunctions : ∀ n : ℕ, DecidableEq (ipcLang.Functio
 /-- Syntactic falsum term `⊥` in `ipcLang.Term α`. -/
 @[expose] def ipcBotTerm {α : Type*} : ipcLang.Term α :=
   .func (L := ipcLang) (l := 0) .bot finZeroElim
+
 /-- Syntactic verum term `⊤` in `ipcLang.Term α`. -/
 @[expose] def ipcTopTerm {α : Type*} : ipcLang.Term α :=
   .func (L := ipcLang) (l := 0) .top finZeroElim
+
 /-- Syntactic conjunction term `s ∧ t` in `ipcLang.Term α`. -/
 @[expose] def ipcMeetTerm {α : Type*} (s t : ipcLang.Term α) : ipcLang.Term α :=
   .func (L := ipcLang) (l := 2) .meet ![s, t]
+
 /-- Syntactic disjunction term `s ∨ t` in `ipcLang.Term α`. -/
 @[expose] def ipcJoinTerm {α : Type*} (s t : ipcLang.Term α) : ipcLang.Term α :=
   .func (L := ipcLang) (l := 2) .join ![s, t]
+
 /-- Syntactic implication term `s → t` in `ipcLang.Term α`. -/
 @[expose] def ipcImpTerm {α : Type*} (s t : ipcLang.Term α) : ipcLang.Term α :=
   .func (L := ipcLang) (l := 2) .imp ![s, t]
+
 private theorem ipcRealize_top {α M : Type*} [ipcLang.Structure M] (v : α → M) :
     (ipcTopTerm : ipcLang.Term α).realize v =
       Structure.funMap (L := ipcLang) (n := 0) IpcConst.top finZeroElim := by
   simp only [ipcTopTerm, Term.realize_func]; exact congrArg _ (Subsingleton.elim _ _)
+
 private theorem ipcRealize_bin {α M : Type*} [ipcLang.Structure M] (op : IpcBinOp)
     (s t : ipcLang.Term α) (v : α → M) :
     (Term.func (L := ipcLang) (l := 2) op ![s, t]).realize v =
@@ -587,12 +616,15 @@ namespace MatrixLogic
 /-- Equivalence system `Δ = {x₀ → x₁, x₁ → x₀}` for Intuitionistic Propositional Calculus. -/
 @[expose] def ipcEquivSys : Finset (ipcLang.Term (Fin 2)) :=
   {ipcImpTerm (Term.var 0) (Term.var 1), ipcImpTerm (Term.var 1) (Term.var 0)}
+
 /-- Defining equation set `E = {(x, ⊤)}` for Intuitionistic Propositional Calculus. -/
 @[expose] def ipcDefEqs : Finset (ipcLang.Term Unit × ipcLang.Term Unit) :=
   {(Term.var (), ipcTopTerm)}
+
 /-- Algebraic consequence relation of Intuitionistic Propositional Calculus `IPC`. -/
 def ipcEntails (P : Type w) : SetFmlaRelation ipcLang P :=
   VarietyEntails.{0, 0, w} heytingVariety ipcDefEqs
+
 /-- Definitional equality for `MatrixLogic.ipcEntails`. -/
 theorem ipcEntails_def (P : Type w) :
     ipcEntails P = VarietyEntails.{0, 0, w} heytingVariety ipcDefEqs := by rfl
@@ -665,6 +697,7 @@ theorem exists_nontrivial_nonBoolean_ipc_model :
 
 /-- Nullary unit constant symbol `1` of `flLang`. -/
 inductive FlConst : Type | one deriving DecidableEq
+
 /-- Binary connective symbols `∧`, `∨`, `*`, `\`, `/` of `flLang`. -/
 inductive FlBinOp : Type | meet | join | mul | ldiv | rdiv deriving DecidableEq
 
@@ -672,6 +705,7 @@ inductive FlBinOp : Type | meet | join | mul | ldiv | rdiv deriving DecidableEq
 @[expose, reducible] def flLang : FirstOrder.Language.{0, 0} where
   Functions | 0 => FlConst | 2 => FlBinOp | _ => Empty
   Relations _ := Empty
+
 /-- Decidable equality on function symbols of `flLang` in every arity `n`. -/
 instance instDecidableEqFlFunctions : ∀ n : ℕ, DecidableEq (flLang.Functions n)
   | 0 => inferInstanceAs (DecidableEq FlConst) | 2 => inferInstanceAs (DecidableEq FlBinOp)
@@ -679,18 +713,23 @@ instance instDecidableEqFlFunctions : ∀ n : ℕ, DecidableEq (flLang.Functions
 
 /-- Syntactic unit constant term `1` in `flLang.Term α`. -/
 @[expose] def flOneTerm {α : Type*} : flLang.Term α := .func (L := flLang) (l := 0) .one finZeroElim
+
 /-- Syntactic meet term `s ∧ t` in `flLang.Term α`. -/
 @[expose] def flMeetTerm {α : Type*} (s t : flLang.Term α) : flLang.Term α :=
   .func (L := flLang) (l := 2) .meet ![s, t]
+
 /-- Syntactic join term `s ∨ t` in `flLang.Term α`. -/
 @[expose] def flJoinTerm {α : Type*} (s t : flLang.Term α) : flLang.Term α :=
   .func (L := flLang) (l := 2) .join ![s, t]
+
 /-- Syntactic multiplication term `s * t` in `flLang.Term α`. -/
 @[expose] def flMulTerm {α : Type*} (s t : flLang.Term α) : flLang.Term α :=
   .func (L := flLang) (l := 2) .mul ![s, t]
+
 /-- Syntactic left division term `s \ t` in `flLang.Term α`. -/
 @[expose] def flLdivTerm {α : Type*} (s t : flLang.Term α) : flLang.Term α :=
   .func (L := flLang) (l := 2) .ldiv ![s, t]
+
 /-- Syntactic right division term `s / t` in `flLang.Term α`. -/
 @[expose] def flRdivTerm {α : Type*} (s t : flLang.Term α) : flLang.Term α :=
   .func (L := flLang) (l := 2) .rdiv ![s, t]
@@ -843,12 +882,15 @@ def residuatedLatticeOfModels (M : Type w) [flLang.Structure M]
 /-- Equivalence system `Δ = {x₀ \ x₁, x₁ \ x₀}` for Full Lambek Calculus `FL`. -/
 @[expose] def flEquivSys : Finset (flLang.Term (Fin 2)) :=
   {flLdivTerm (Term.var 0) (Term.var 1), flLdivTerm (Term.var 1) (Term.var 0)}
+
 /-- Defining equation set `E = {(1, 1 ∧ x)}` (expressing `1 ≤ x`) for Full Lambek Calculus `FL`. -/
 @[expose] def flDefEqs : Finset (flLang.Term Unit × flLang.Term Unit) :=
   {(flOneTerm, flMeetTerm flOneTerm (Term.var ()))}
+
 /-- Algebraic consequence relation of Full Lambek Calculus `FL` over `residuatedLatticeVariety`. -/
 def flEntails (P : Type w) : SetFmlaRelation flLang P :=
   VarietyEntails.{0, 0, w} residuatedLatticeVariety flDefEqs
+
 /-- Definitional equality for `MatrixLogic.flEntails`. -/
 theorem flEntails_def (P : Type w) :
     flEntails P = VarietyEntails.{0, 0, w} residuatedLatticeVariety flDefEqs := by rfl
@@ -931,25 +973,31 @@ theorem deductiveFilterOrderIso_residuatedLattice_compat (P : Type w) [Infinite 
 /-- Exchange equation `x₀ * x₁ ≈ x₁ * x₀` over `flLang`. -/
 def flExchangeEq : flLang.FinEquation :=
   ⟨2, flMulTerm (Term.var 0) (Term.var 1), flMulTerm (Term.var 1) (Term.var 0)⟩
+
 /-- Integrality (weakening) equation `x₀ ∧ 1 ≈ x₀` over `flLang`. -/
 def flWeakeningEq : flLang.FinEquation := ⟨1, flMeetTerm (Term.var 0) flOneTerm, Term.var 0⟩
+
 /-- Contraction (square-increasing) equation `x₀ ∧ (x₀ * x₀) ≈ x₀` over `flLang`. -/
 def flContractionEq : flLang.FinEquation :=
   ⟨1, flMeetTerm (Term.var 0) (flMulTerm (Term.var 0) (Term.var 0)), Term.var 0⟩
 
 /-- The variety of commutative residuated lattices (`FL_e` algebras). -/
 def flEVariety : flLang.Variety := ⟨insert flExchangeEq residuatedLatticeVariety.equations⟩
+
 /-- The variety of commutative integral residuated lattices (`FL_{ew}` algebras). -/
 def flEWVariety : flLang.Variety := ⟨insert flWeakeningEq flEVariety.equations⟩
+
 /-- The variety of commutative contractive residuated lattices (`FL_{ec}` algebras). -/
 def flECVariety : flLang.Variety := ⟨insert flContractionEq flEVariety.equations⟩
 
 /-- Algebraic consequence relation of `FL_e` (Full Lambek with exchange). -/
 def flEEntails (P : Type w) : SetFmlaRelation flLang P :=
   VarietyEntails.{0, 0, w} flEVariety flDefEqs
+
 /-- Algebraic consequence relation of `FL_{ew}` (Full Lambek with exchange and weakening). -/
 def flEWEntails (P : Type w) : SetFmlaRelation flLang P :=
   VarietyEntails.{0, 0, w} flEWVariety flDefEqs
+
 /-- Algebraic consequence relation of `FL_{ec}` (Full Lambek with exchange and contraction). -/
 def flECEntails (P : Type w) : SetFmlaRelation flLang P :=
   VarietyEntails.{0, 0, w} flECVariety flDefEqs
@@ -958,10 +1006,12 @@ def flECEntails (P : Type w) : SetFmlaRelation flLang P :=
 theorem isAlgebraizableWith_flE (P : Type w) :
     IsAlgebraizableWith.{0, 0, w} flEVariety flEquivSys flDefEqs (flEEntails P) :=
   (isAlgebraizableWith_fl P).of_models_imp fun _ _ hM e he ↦ hM e (Set.mem_insert_of_mem _ he)
+
 /-- Algebraizability of `FL_{ew}` over commutative integral residuated lattices (`flEWVariety`). -/
 theorem isAlgebraizableWith_flEW (P : Type w) :
     IsAlgebraizableWith.{0, 0, w} flEWVariety flEquivSys flDefEqs (flEWEntails P) :=
   (isAlgebraizableWith_flE P).of_models_imp fun _ _ hM e he ↦ hM e (Set.mem_insert_of_mem _ he)
+
 /-- Algebraizability of `FL_{ec}` over commutative contractive residuated lattices. -/
 theorem isAlgebraizableWith_flEC (P : Type w) :
     IsAlgebraizableWith.{0, 0, w} flECVariety flEquivSys flDefEqs (flECEntails P) :=
@@ -1049,36 +1099,47 @@ theorem exists_nontrivial_flEW_model :
 
 /-- Nullary constant symbols `⊥` and `⊤` of `modalLang`. -/
 inductive ModalConst : Type | bot | top deriving DecidableEq
+
 /-- Unary connective symbols `¬` and `□` of `modalLang`. -/
 inductive ModalUnOp : Type | neg | box deriving DecidableEq
+
 /-- Binary connective symbols `∧` and `∨` of `modalLang`. -/
 inductive ModalBinOp : Type | meet | join deriving DecidableEq
+
 /-- Algebraic first-order signature `(⊥, ⊤, ¬, □, ∧, ∨)` of normal modal logic `K`. -/
 @[expose, reducible] def modalLang : FirstOrder.Language.{0, 0} where
   Functions | 0 => ModalConst | 1 => ModalUnOp | 2 => ModalBinOp | _ => Empty
   Relations _ := Empty
+
 /-- Decidable equality on function symbols of `modalLang` in every arity `n`. -/
 instance instDecidableEqModalFunctions : ∀ n : ℕ, DecidableEq (modalLang.Functions n)
   | 0 => inferInstanceAs (DecidableEq ModalConst) | 1 => inferInstanceAs (DecidableEq ModalUnOp)
   | 2 => inferInstanceAs (DecidableEq ModalBinOp) | _ + 3 => inferInstanceAs (DecidableEq Empty)
+
 /-- Syntactic falsum term `⊥` in `modalLang.Term α`. -/
 @[expose] def modalBotTerm {α : Type*} : modalLang.Term α :=
   .func (L := modalLang) (l := 0) .bot finZeroElim
+
 /-- Syntactic verum term `⊤` in `modalLang.Term α`. -/
 @[expose] def modalTopTerm {α : Type*} : modalLang.Term α :=
   .func (L := modalLang) (l := 0) .top finZeroElim
+
 /-- Syntactic negation term `¬s` in `modalLang.Term α`. -/
 @[expose] def modalNegTerm {α : Type*} (s : modalLang.Term α) : modalLang.Term α :=
   .func (L := modalLang) (l := 1) .neg ![s]
+
 /-- Syntactic box term `□s` in `modalLang.Term α`. -/
 @[expose] def modalBoxTerm {α : Type*} (s : modalLang.Term α) : modalLang.Term α :=
   .func (L := modalLang) (l := 1) .box ![s]
+
 /-- Syntactic conjunction term `s ∧ t` in `modalLang.Term α`. -/
 @[expose] def modalMeetTerm {α : Type*} (s t : modalLang.Term α) : modalLang.Term α :=
   .func (L := modalLang) (l := 2) .meet ![s, t]
+
 /-- Syntactic disjunction term `s ∨ t` in `modalLang.Term α`. -/
 @[expose] def modalJoinTerm {α : Type*} (s t : modalLang.Term α) : modalLang.Term α :=
   .func (L := modalLang) (l := 2) .join ![s, t]
+
 /-- Derived material implication term `s → t := ¬s ∨ t` in `modalLang.Term α`. -/
 @[expose] def modalImpTerm {α : Type*} (s t : modalLang.Term α) : modalLang.Term α :=
   modalJoinTerm (modalNegTerm s) t
@@ -1087,15 +1148,18 @@ private theorem modalRealize_bot {α M : Type*} [modalLang.Structure M] (v : α 
     (modalBotTerm : modalLang.Term α).realize v =
       Structure.funMap (L := modalLang) (n := 0) ModalConst.bot finZeroElim := by
   simp only [modalBotTerm, Term.realize_func]; exact congrArg _ (Subsingleton.elim _ _)
+
 private theorem modalRealize_top {α M : Type*} [modalLang.Structure M] (v : α → M) :
     (modalTopTerm : modalLang.Term α).realize v =
       Structure.funMap (L := modalLang) (n := 0) ModalConst.top finZeroElim := by
   simp only [modalTopTerm, Term.realize_func]; exact congrArg _ (Subsingleton.elim _ _)
+
 private theorem modalRealize_un {α M : Type*} [modalLang.Structure M] (op : ModalUnOp)
     (s : modalLang.Term α) (v : α → M) :
     (Term.func (L := modalLang) (l := 1) op ![s]).realize v =
       Structure.funMap (L := modalLang) (n := 1) op ![s.realize v] := by
   simp only [Term.realize_func]; refine congrArg _ (funext fun i ↦ ?_); fin_cases i; rfl
+
 private theorem modalRealize_bin {α M : Type*} [modalLang.Structure M] (op : ModalBinOp)
     (s t : modalLang.Term α) (v : α → M) :
     (Term.func (L := modalLang) (l := 2) op ![s, t]).realize v =
@@ -1129,15 +1193,19 @@ private def ModalAx.eq : ModalAx → modalLang.FinEquation
 
 /-- The equational variety of modal algebras over `modalLang`. -/
 def modalVariety : modalLang.Variety := ⟨Set.range ModalAx.eq⟩
+
 /-- Equivalence system `Δ = {¬x₀ ∨ x₁, ¬x₁ ∨ x₀}` for normal modal logic `K`. -/
 @[expose] def modalEquivSys : Finset (modalLang.Term (Fin 2)) :=
   {modalImpTerm (Term.var 0) (Term.var 1), modalImpTerm (Term.var 1) (Term.var 0)}
+
 /-- Defining equation set `E = {(x, ⊤)}` for normal modal logic `K`. -/
 @[expose] def modalDefEqs : Finset (modalLang.Term Unit × modalLang.Term Unit) :=
   {(Term.var (), modalTopTerm)}
+
 /-- Algebraic consequence relation of normal modal logic `K` over `modalVariety`. -/
 def modalKEntails (P : Type w) : SetFmlaRelation modalLang P :=
   VarietyEntails.{0, 0, w} modalVariety modalDefEqs
+
 /-- Definitional equality for `MatrixLogic.modalKEntails`. -/
 theorem modalKEntails_def (P : Type w) :
     modalKEntails P = VarietyEntails.{0, 0, w} modalVariety modalDefEqs := by rfl

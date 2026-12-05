@@ -272,6 +272,7 @@ theorem exists_singularVectors_minNonzeroSingularValue {m n : ℕ} {M : Matrix (
 
 private def rectDiag (p q : ℕ) (f : ℕ → ℝ) : Matrix (Fin p) (Fin q) ℝ :=
   Matrix.of fun i j ↦ if i.1 = j.1 then f i.1 else 0
+
 private lemma rectDiag_mul (p q r : ℕ) (f g : ℕ → ℝ) :
     rectDiag p q f * rectDiag q r g =
       rectDiag p r (fun k ↦ if k < q then f k * g k else 0) := by
@@ -288,11 +289,13 @@ private lemma rectDiag_mul (p q r : ℕ) (f g : ℕ → ℝ) :
       by_cases hik : i.1 = k.1
       · simp [show k.1 ≠ j.1 from fun h ↦ hij (hik.trans h)]
       · simp [hik]
+
 private lemma isSymm_rectDiag (p : ℕ) (f : ℕ → ℝ) : (rectDiag p p f).IsSymm := by
   ext i j; simp only [Matrix.transpose_apply, rectDiag, Matrix.of_apply]
   by_cases hij : i.1 = j.1
   · obtain rfl : i = j := Fin.ext hij; rfl
   · simp [hij, Ne.symm hij]
+
 private lemma pinv_eq_canonicalFullSVD_mul {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) :
     let D := canonicalFullSVD M; let d : ℕ → ℝ := fun k ↦ if h : k < min m n then D.s ⟨k, h⟩ else 0
     M.pinv = D.V * rectDiag n m (fun k ↦ (d k)⁻¹) * D.Uᵀ := by

@@ -153,11 +153,13 @@ lemma higherKunnethLHS_def (actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1)
     (actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1) :
     higherKunnethLHS actX actY =
       (((CX1 ⊗[ℚ] CY0) × (CX0 ⊗[ℚ] CY1)) ⧸ higherKunnethRel actX actY) := by rfl
+
 /-- Additive commutative group structure on `higherKunnethLHS actX actY`. -/
 instance instAddCommGroupHigherKunnethLHS (actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1)
     (actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1) : AddCommGroup (higherKunnethLHS actX actY) :=
   inferInstanceAs
     (AddCommGroup (((CX1 ⊗[ℚ] CY0) × (CX0 ⊗[ℚ] CY1)) ⧸ higherKunnethRel actX actY))
+
 /-- Rational vector space structure on `higherKunnethLHS actX actY`. -/
 instance instModuleHigherKunnethLHS (actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1)
     (actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1) : Module ℚ (higherKunnethLHS actX actY) :=
@@ -169,10 +171,12 @@ variable {actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1} {actY : K1 →ₗ[ℚ] CY0 
 @[expose] def mk (actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1) (actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1) :
     ((CX1 ⊗[ℚ] CY0) × (CX0 ⊗[ℚ] CY1)) →ₗ[ℚ] higherKunnethLHS actX actY :=
   (higherKunnethRel actX actY).mkQ
+
 /-- Unfolding lemma for `higherKunnethLHS.mk`. -/
 lemma mk_def (actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1)
     (actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1) :
     mk actX actY = (higherKunnethRel actX actY).mkQ := by rfl
+
 /-- The canonical quotient map `higherKunnethLHS.mk` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk actX actY) := Submodule.mkQ_surjective _
 
@@ -346,9 +350,11 @@ variable {K1 C0 C1 : Type*} [AddCommGroup K1] [Module ℚ K1]
 induced by a $\mathbb{Q}$-bilinear pairing $K_1 \to_{\mathbb{Q}} C_0 \to_{\mathbb{Q}} C_1$. -/
 @[expose] def baseActionMap (act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1) : (K1 ⊗[ℚ] C0) →ₗ[ℚ] C1 :=
   TensorProduct.lift act
+
 /-- Unfolding lemma for `baseActionMap`. -/
 lemma baseActionMap_def (act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1) :
     baseActionMap act = TensorProduct.lift act := by rfl
+
 /-- Evaluation of `baseActionMap act` on a pure tensor $\alpha \otimes \beta$. -/
 @[simp, grind =]
 theorem baseActionMap_tmul (act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1) (α : K1) (β : C0) :
@@ -357,9 +363,11 @@ theorem baseActionMap_tmul (act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1) (α : K1) (�
 /-- The indecomposable higher Chow quotient $C_1 / \mathrm{im}(K_1 \otimes_{\mathbb{Q}} C_0)$. -/
 @[expose] def IndecomposableHigherChow (act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1) : Type _ :=
   C1 ⧸ LinearMap.range (baseActionMap act)
+
 /-- Unfolding lemma for `IndecomposableHigherChow act`. -/
 lemma indecomposableHigherChow_def (act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1) :
     IndecomposableHigherChow act = (C1 ⧸ LinearMap.range (baseActionMap act)) := by rfl
+
 /-- Additive commutative group structure on `IndecomposableHigherChow act`. -/
 instance instAddCommGroupIndecomposableHigherChow (act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1) :
     AddCommGroup (IndecomposableHigherChow act) :=
@@ -375,15 +383,19 @@ variable {act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1}
 /-- Canonical quotient map $C_1 \to_{\mathbb{Q}} \overline{\mathrm{CH}}^*(X, 1)$. -/
 @[expose] def mk (act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1) : C1 →ₗ[ℚ] IndecomposableHigherChow act :=
   (LinearMap.range (baseActionMap act)).mkQ
+
 /-- Unfolding lemma for `IndecomposableHigherChow.mk`. -/
 lemma mk_def (act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1) :
     mk act = (LinearMap.range (baseActionMap act)).mkQ := by rfl
+
 /-- The quotient map `IndecomposableHigherChow.mk` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk act) := Submodule.mkQ_surjective _
+
 /-- Base scalar products vanish in `IndecomposableHigherChow`. -/
 @[simp, grind =]
 theorem mk_act_eq_zero (α : K1) (β : C0) : mk act (act α β) = 0 :=
   (Submodule.Quotient.mk_eq_zero _).mpr ⟨α ⊗ₜ[ℚ] β, rfl⟩
+
 /-- Universal property of `IndecomposableHigherChow`: any $\mathbb{Q}$-linear map vanishing on
 all base scalar products $\alpha \cdot \beta$ factors uniquely through
 `IndecomposableHigherChow act`. -/
@@ -395,6 +407,7 @@ all base scalar products $\alpha \cdot \beta$ factors uniquely through
     induction x using TensorProduct.inductionOn with
     | tmul α β => exact hf α β
     | add x y hx hy => simp [map_add, hx, hy]
+
 /-- Evaluation of `IndecomposableHigherChow.lift` on a quotient class `mk x`. -/
 @[simp, grind =]
 theorem lift_mk {Z : Type*} [AddCommGroup Z] [Module ℚ Z]
@@ -408,6 +421,7 @@ theorem subsingleton_indecomposableHigherChow_of_surjective {act : K1 →ₗ[ℚ
     (hsurj : Function.Surjective (baseActionMap act)) :
     Subsingleton (IndecomposableHigherChow act) := by
   rw [indecomposableHigherChow_def, LinearMap.range_eq_top.mpr hsurj]; infer_instance
+
 /-- The indecomposable quotient `IndecomposableHigherChow act` is trivial (`Subsingleton`) if and
 only if the base action map `baseActionMap act` is surjective. -/
 theorem subsingleton_indecomposableHigherChow_iff {act : K1 →ₗ[ℚ] C0 →ₗ[ℚ] C1} :
@@ -423,23 +437,30 @@ section ChowKunnethProps
 
 /-- Chow–Künneth generating property (`CKgP`): surjectivity of $\kappa$. -/
 @[expose] def HasCKgP {A B : Type*} (κ : A → B) : Prop := Function.Surjective κ
+
 /-- Unfolding lemma for `HasCKgP`. -/
 lemma hasCKgP_def {A B : Type*} (κ : A → B) : HasCKgP κ = Function.Surjective κ := by rfl
+
 /-- Characterization of `HasCKgP κ` as surjectivity. -/
 @[simp, grind =]
 theorem hasCKgP_iff {A B : Type*} {κ : A → B} : HasCKgP κ ↔ Function.Surjective κ := Iff.rfl
 
 /-- Chow–Künneth property (`CKP`): bijectivity of the exterior product map $\kappa$. -/
 @[expose] def HasCKP {A B : Type*} (κ : A → B) : Prop := Function.Bijective κ
+
 /-- Unfolding lemma for `HasCKP`. -/
 lemma hasCKP_def {A B : Type*} (κ : A → B) : HasCKP κ = Function.Bijective κ := by rfl
+
 /-- Characterization of `HasCKP κ` as bijectivity. -/
 @[simp, grind =]
 theorem hasCKP_iff {A B : Type*} {κ : A → B} : HasCKP κ ↔ Function.Bijective κ := Iff.rfl
+
 /-- `HasCKP` implies `HasCKgP`. -/
 theorem HasCKP.hasCKgP {A B : Type*} {κ : A → B} (h : HasCKP κ) : HasCKgP κ := h.surjective
+
 /-- `HasCKP` implies injectivity. -/
 theorem HasCKP.injective {A B : Type*} {κ : A → B} (h : HasCKP κ) : Function.Injective κ := h.1
+
 /-- Linear equivalence extracted from `HasCKP` for a $\mathbb{Q}$-linear map. -/
 @[expose] noncomputable def HasCKP.toLinearEquiv {A B : Type*} [AddCommGroup A] [Module ℚ A]
     [AddCommGroup B] [Module ℚ B] {κ : A →ₗ[ℚ] B} (h : HasCKP κ) : A ≃ₗ[ℚ] B :=
@@ -449,17 +470,21 @@ theorem HasCKP.injective {A B : Type*} {κ : A → B} (h : HasCKP κ) : Function
 surjectivity of $\kappa_k$ for all $k \le d$. -/
 @[expose] def HasCKgPUpTo {A B : ℕ → Type*} (κ : ∀ k, A k → B k) (d : ℕ) : Prop :=
   ∀ k ≤ d, Function.Surjective (κ k)
+
 /-- Unfolding lemma for `HasCKgPUpTo`. -/
 lemma hasCKgPUpTo_def {A B : ℕ → Type*} (κ : ∀ k, A k → B k) (d : ℕ) :
     HasCKgPUpTo κ d = (∀ k ≤ d, Function.Surjective (κ k)) := by rfl
+
 /-- Characterization of `HasCKgPUpTo κ d`. -/
 @[grind =]
 theorem hasCKgPUpTo_iff {A B : ℕ → Type*} {κ : ∀ k, A k → B k} {d : ℕ} :
     HasCKgPUpTo κ d ↔ ∀ k ≤ d, Function.Surjective (κ k) := Iff.rfl
+
 /-- `HasCKgPUpTo` is antitone in the codimension bound $d$. -/
 theorem HasCKgPUpTo.mono {A B : ℕ → Type*} {κ : ∀ k, A k → B k} {d₁ d₂ : ℕ}
     (h : HasCKgPUpTo κ d₂) (hle : d₁ ≤ d₂) : HasCKgPUpTo κ d₁ :=
   fun k hk ↦ h k (hk.trans hle)
+
 /-- `HasCKgPUpTo κ d` implies `HasCKgP (κ k)` for every $k \le d$. -/
 theorem HasCKgPUpTo.hasCKgP {A B : ℕ → Type*} {κ : ∀ k, A k → B k} {d : ℕ}
     (h : HasCKgPUpTo κ d) {k : ℕ} (hk : k ≤ d) : HasCKgP (κ k) := h k hk
@@ -475,11 +500,13 @@ map out of `higherKunnethLHS actX actY`. -/
 @[expose] def HasHigherCKgP {actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1}
     {actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1}
     (κ₁ : higherKunnethLHS actX actY →ₗ[ℚ] CXY1) : Prop := Function.Surjective κ₁
+
 /-- Unfolding lemma for `HasHigherCKgP`. -/
 lemma hasHigherCKgP_def {actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1}
     {actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1}
     (κ₁ : higherKunnethLHS actX actY →ₗ[ℚ] CXY1) :
     HasHigherCKgP κ₁ = Function.Surjective κ₁ := by rfl
+
 /-- Characterization of `HasHigherCKgP`. -/
 @[simp, grind =]
 theorem hasHigherCKgP_iff {actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1}
@@ -492,17 +519,20 @@ theorem hasHigherCKgP_iff {actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1}
 @[expose] def HasHigherCKP {actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1}
     {actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1}
     (κ₁ : higherKunnethLHS actX actY →ₗ[ℚ] CXY1) : Prop := Function.Bijective κ₁
+
 /-- Unfolding lemma for `HasHigherCKP`. -/
 lemma hasHigherCKP_def {actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1}
     {actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1}
     (κ₁ : higherKunnethLHS actX actY →ₗ[ℚ] CXY1) :
     HasHigherCKP κ₁ = Function.Bijective κ₁ := by rfl
+
 /-- Characterization of `HasHigherCKP`. -/
 @[simp, grind =]
 theorem hasHigherCKP_iff {actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1}
     {actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1}
     {κ₁ : higherKunnethLHS actX actY →ₗ[ℚ] CXY1} :
     HasHigherCKP κ₁ ↔ Function.Bijective κ₁ := Iff.rfl
+
 /-- `HasHigherCKP` implies `HasHigherCKgP`. -/
 theorem HasHigherCKP.hasHigherCKgP {actX : K1 →ₗ[ℚ] CX0 →ₗ[ℚ] CX1}
     {actY : K1 →ₗ[ℚ] CY0 →ₗ[ℚ] CY1}

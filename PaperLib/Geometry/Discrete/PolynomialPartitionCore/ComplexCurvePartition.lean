@@ -41,24 +41,32 @@ namespace PaperLib.PlanarIncidence.PolynomialPartitionCore
 section RealificationAndComplexification
 private lemma fin2_eta {α : Type*} (z : Fin 2 → α) : ![z 0, z 1] = z := by
   ext i; fin_cases i <;> rfl
+
 private lemma comp_01 {α : Type*} (x : Fin 4 → α) : x ∘ (![0, 1] : Fin 2 → Fin 4) = ![x 0, x 1] :=
   _root_.funext fun i ↦ by fin_cases i <;> rfl
+
 private lemma comp_23 {α : Type*} (x : Fin 4 → α) : x ∘ (![2, 3] : Fin 2 → Fin 4) = ![x 2, x 3] :=
   _root_.funext fun i ↦ by fin_cases i <;> rfl
+
 private lemma star_comp_star {σ : Type*} (z : σ → ℂ) : star ∘ (star ∘ z) = z :=
   _root_.funext fun _ ↦ star_star _
+
 private lemma eval_of_mem_zl {σ K : Type*} [Field K] {g : MvPolynomial σ K} {z : σ → K}
     (hz : z ∈ zeroLocus K (Ideal.span {g})) : eval z g = 0 := by
   rw [zeroLocus_span] at hz; simpa [aeval_eq_eval] using hz
+
 private lemma mem_zl_of_eval {σ K : Type*} [Field K] {g : MvPolynomial σ K} {z : σ → K}
     (hz : eval z g = 0) : z ∈ zeroLocus K (Ideal.span {g}) := by
   rw [zeroLocus_span]; simpa [aeval_eq_eval] using hz
+
 private lemma isPrime_span_sing {σ K : Type*} [Field K] {g : MvPolynomial σ K}
     (hg : Irreducible g) : (Ideal.span {g}).IsPrime :=
   (Ideal.span_singleton_prime hg.ne_zero).mpr (irreducible_iff_prime.mp hg)
+
 private lemma isAff_zl {n : ℕ} (I : Ideal (MvPolynomial (Fin n) ℂ)) :
     IsAffineVariety ℂ (zeroLocus ℂ I) :=
   (isAffineVariety_def _).mpr (isClosed_affineZariski_zeroLocus _)
+
 private lemma isIrred_zl {n : ℕ} {I : Ideal (MvPolynomial (Fin n) ℂ)} (hI : I.IsPrime) :
     @IsIrreducible (Fin n → ℂ) (affineZariskiTopology ℂ (Fin n)) (zeroLocus ℂ I) := by
   rw [isIrreducible_affineZariski_iff_isPrime_vanishingIdeal, IsPrime.vanishingIdeal_zeroLocus]
@@ -70,29 +78,38 @@ private lemma isIrred_zl {n : ℕ} {I : Ideal (MvPolynomial (Fin n) ℂ)} (hI : 
   invFun x := ![⟨x 0, x 1⟩, ⟨x 2, x 3⟩]
   left_inv z := by ext i; fin_cases i <;> exact Complex.ext rfl rfl
   right_inv x := by ext i; fin_cases i <;> rfl
+
 /-- Definitional formula for `c2ToR4`. -/
 theorem c2ToR4_def (z : Fin 2 → ℂ) :
     c2ToR4 z = ![(z 0).re, (z 0).im, (z 1).re, (z 1).im] := rfl
+
 /-- Coordinatewise evaluation of `c2ToR4`. -/
 @[simp, grind =] theorem c2ToR4_apply (z : Fin 2 → ℂ) :
     c2ToR4 z = ![(z 0).re, (z 0).im, (z 1).re, (z 1).im] := rfl
+
 /-- Inverse equivalence `r4ToC2 : ℝ⁴ ≃ ℂ²`. -/
 @[expose] def r4ToC2 : (Fin 4 → ℝ) ≃ (Fin 2 → ℂ) := c2ToR4.symm
+
 /-- Definitional formula for `r4ToC2`. -/
 theorem r4ToC2_def (x : Fin 4 → ℝ) : r4ToC2 x = ![⟨x 0, x 1⟩, ⟨x 2, x 3⟩] := rfl
+
 /-- Coordinatewise evaluation of `r4ToC2`. -/
 @[simp, grind =] theorem r4ToC2_apply (x : Fin 4 → ℝ) :
     r4ToC2 x = ![⟨x 0, x 1⟩, ⟨x 2, x 3⟩] := rfl
+
 /-- Symm simplification between `c2ToR4` and `r4ToC2`. -/
 @[simp] theorem c2ToR4_symm : c2ToR4.symm = r4ToC2 := rfl
+
 /-- Symm simplification between `r4ToC2` and `c2ToR4`. -/
 @[simp] theorem r4ToC2_symm : r4ToC2.symm = c2ToR4 := rfl
+
 /-- Continuity of `c2ToR4`. -/
 theorem continuous_c2ToR4 : Continuous c2ToR4 := continuous_pi fun i ↦ by
   fin_cases i <;> [exact Complex.continuous_re.comp (continuous_apply 0);
     exact Complex.continuous_im.comp (continuous_apply 0);
     exact Complex.continuous_re.comp (continuous_apply 1);
     exact Complex.continuous_im.comp (continuous_apply 1)]
+
 /-- Continuity of `r4ToC2`. -/
 theorem continuous_r4ToC2 : Continuous r4ToC2 := by
   rw [show (r4ToC2 : (Fin 4 → ℝ) → (Fin 2 → ℂ)) = fun x ↦
@@ -102,12 +119,15 @@ theorem continuous_r4ToC2 : Continuous r4ToC2 := by
   refine continuous_pi fun i ↦ ?_; fin_cases i <;>
     exact (Complex.continuous_ofReal.comp (continuous_apply _)).add
       ((Complex.continuous_ofReal.comp (continuous_apply _)).mul continuous_const)
+
 /-- Homeomorphism identifying `ℂ²` with `ℝ⁴`. -/
 def c2ToR4Homeomorph : (Fin 2 → ℂ) ≃ₜ (Fin 4 → ℝ) where
   toEquiv := c2ToR4; continuous_toFun := continuous_c2ToR4; continuous_invFun := continuous_r4ToC2
+
 /-- Underlying equivalence of `c2ToR4Homeomorph`. -/
 theorem c2ToR4Homeomorph_toEquiv : c2ToR4Homeomorph.toEquiv = c2ToR4 := by
   unfold c2ToR4Homeomorph; rfl
+
 /-- Evaluation of `c2ToR4Homeomorph`. -/
 @[simp, grind =] theorem c2ToR4Homeomorph_apply (z : Fin 2 → ℂ) :
     c2ToR4Homeomorph z = c2ToR4 z := by unfold c2ToR4Homeomorph; rfl
@@ -115,22 +135,27 @@ theorem c2ToR4Homeomorph_toEquiv : c2ToR4Homeomorph.toEquiv = c2ToR4 := by
 /-- Coefficientwise complex conjugation on multivariate complex polynomials. -/
 noncomputable def conjPoly {σ : Type*} (g : MvPolynomial σ ℂ) : MvPolynomial σ ℂ :=
   g.map (starRingEnd ℂ)
+
 /-- Definitional formula for `conjPoly`. -/
 theorem conjPoly_def {σ : Type*} (g : MvPolynomial σ ℂ) :
     conjPoly g = g.map (starRingEnd ℂ) := by unfold conjPoly; rfl
+
 /-- `conjPoly` is an involution. -/
 @[simp] theorem conjPoly_conjPoly {σ : Type*} (g : MvPolynomial σ ℂ) :
     conjPoly (conjPoly g) = g := by
   rw [conjPoly_def, conjPoly_def, MvPolynomial.map_map,
     show (starRingEnd ℂ).comp (starRingEnd ℂ) = RingHom.id ℂ from by ext x; simp,
     MvPolynomial.map_id]
+
 /-- `conjPoly` preserves multiplication. -/
 @[simp] theorem conjPoly_mul {σ : Type*} (a b : MvPolynomial σ ℂ) :
     conjPoly (a * b) = conjPoly a * conjPoly b := by simp only [conjPoly_def, map_mul]
+
 private noncomputable def conjPolyEquiv {σ : Type*} : MvPolynomial σ ℂ ≃+* MvPolynomial σ ℂ where
   toFun := conjPoly; invFun := conjPoly; left_inv := conjPoly_conjPoly
   right_inv := conjPoly_conjPoly; map_mul' := conjPoly_mul
   map_add' a b := by simp only [conjPoly_def, map_add]
+
 /-- Evaluation of `conjPoly g` at `z` equals the conjugate of `eval (star ∘ z) g`. -/
 @[simp, grind =] theorem eval_conjPoly {σ : Type*} (g : MvPolynomial σ ℂ) (z : σ → ℂ) :
     eval z (conjPoly g) = star (eval (star ∘ z) g) := by
@@ -138,18 +163,22 @@ private noncomputable def conjPolyEquiv {σ : Type*} : MvPolynomial σ ℂ ≃+*
   have h := hom_eval₂ g (RingHom.id ℂ) (starRingEnd ℂ) (star ∘ z)
   rw [show (fun x ↦ (starRingEnd ℂ) ((star ∘ z) x)) = z from _root_.funext fun x ↦ by simp] at h
   simpa using h.symm
+
 private lemma eval_conjPoly_star {g : MvPolynomial (Fin 2) ℂ} {z : Fin 2 → ℂ}
     (hz : eval z g = 0) : eval ![star (z 0), star (z 1)] (conjPoly g) = 0 := by
   rw [show (![star (z 0), star (z 1)] : Fin 2 → ℂ) = star ∘ z from
     _root_.funext fun i ↦ by fin_cases i <;> rfl, eval_conjPoly, star_comp_star, hz, star_zero]
+
 /-- `conjPoly` preserves total degree. -/
 @[simp] theorem totalDegree_conjPoly {σ : Type*} (g : MvPolynomial σ ℂ) :
     (conjPoly g).totalDegree = g.totalDegree := by
   rw [conjPoly_def, totalDegree, support_map_of_injective g (starRingEnd ℂ).injective, totalDegree]
+
 /-- `conjPoly` preserves units. -/
 @[simp] theorem isUnit_conjPoly_iff {σ : Type*} {g : MvPolynomial σ ℂ} :
     IsUnit (conjPoly g) ↔ IsUnit g :=
   MulEquiv.isUnit_map (conjPolyEquiv (σ := σ))
+
 /-- `conjPoly` preserves irreducibility. -/
 theorem irreducible_conjPoly_iff {σ : Type*} {g : MvPolynomial σ ℂ} :
     Irreducible (conjPoly g) ↔ Irreducible g :=
@@ -162,15 +191,18 @@ theorem irreducible_conjPoly_iff {σ : Type*} {g : MvPolynomial σ ℂ} :
 private noncomputable def mapCR {σ : Type*} (φ : ℂ → ℝ) (f : MvPolynomial σ ℂ) :
     MvPolynomial σ ℝ :=
   ∑ s ∈ f.support, monomial s (φ (f.coeff s))
+
 private lemma coeff_mapCR {σ : Type*} {φ : ℂ → ℝ} (h0 : φ 0 = 0) (f : MvPolynomial σ ℂ)
     (m : σ →₀ ℕ) : (mapCR φ f).coeff m = φ (f.coeff m) := by
   classical
   rw [mapCR, coeff_sum]; simp only [coeff_monomial, sum_ite_eq']
   split_ifs with hm <;> [rfl; rw [notMem_support_iff.mp hm, h0]]
+
 private lemma totalDegree_mapCR_le {σ : Type*} (φ : ℂ → ℝ) (f : MvPolynomial σ ℂ) :
     (mapCR φ f).totalDegree ≤ f.totalDegree :=
   (totalDegree_finsetSum _ _).trans (Finset.sup_le fun _ hs ↦
     (totalDegree_monomial_le _ _).trans (le_totalDegree hs))
+
 private lemma eval_mapCR_re_im {σ : Type*} (f : MvPolynomial σ ℂ) (x : σ → ℝ) :
     eval x (mapCR Complex.re f) = (eval (fun i ↦ (x i : ℂ)) f).re ∧
       eval x (mapCR Complex.im f) = (eval (fun i ↦ (x i : ℂ)) f).im := by
@@ -189,10 +221,12 @@ private lemma eval_mapCR_re_im {σ : Type*} (f : MvPolynomial σ ℂ) (x : σ �
 
 private noncomputable def substC2ToR4 : Fin 2 → MvPolynomial (Fin 4) ℂ :=
   ![X 0 + C Complex.I * X 1, X 2 + C Complex.I * X 3]
+
 /-- Real algebraic pair `(rePoly, imPoly)` in `ℝ⁴` cutting out `c2ToR4 '' zeroLocus ℂ {g}`. -/
 noncomputable def complexCurveToR4Variety (g : MvPolynomial (Fin 2) ℂ) :
     Fin 2 → MvPolynomial (Fin 4) ℝ :=
   let G := bind₁ substC2ToR4 g; ![mapCR Complex.re G, mapCR Complex.im G]
+
 private lemma eval_complexCurveToR4Variety_aux (g : MvPolynomial (Fin 2) ℂ) (x : Fin 4 → ℝ) :
     eval x (complexCurveToR4Variety g 0) = (eval (r4ToC2 x) g).re ∧
       eval x (complexCurveToR4Variety g 1) = (eval (r4ToC2 x) g).im := by
@@ -203,14 +237,17 @@ private lemma eval_complexCurveToR4Variety_aux (g : MvPolynomial (Fin 2) ℂ) (x
       aeval_eq_eval]
   simpa only [hev, complexCurveToR4Variety, Matrix.cons_val_zero, Matrix.cons_val_one] using
     eval_mapCR_re_im (bind₁ substC2ToR4 g) x
+
 /-- Evaluation of coordinate `0` of `complexCurveToR4Variety g` gives the real part of `g`. -/
 @[simp, grind =] theorem eval_complexCurveToR4Variety_zero (g : MvPolynomial (Fin 2) ℂ)
     (x : Fin 4 → ℝ) : eval x (complexCurveToR4Variety g 0) = (eval (r4ToC2 x) g).re :=
   (eval_complexCurveToR4Variety_aux g x).1
+
 /-- Evaluation of coordinate `1` of `complexCurveToR4Variety g` gives the imaginary part of `g`. -/
 @[simp, grind =] theorem eval_complexCurveToR4Variety_one (g : MvPolynomial (Fin 2) ℂ)
     (x : Fin 4 → ℝ) : eval x (complexCurveToR4Variety g 1) = (eval (r4ToC2 x) g).im :=
   (eval_complexCurveToR4Variety_aux g x).2
+
 /-- Each defining real polynomial of `complexCurveToR4Variety g` has total degree at most
 `g.totalDegree`. -/
 theorem totalDegree_complexCurveToR4Variety_le (g : MvPolynomial (Fin 2) ℂ) (i : Fin 2) :
@@ -222,6 +259,7 @@ theorem totalDegree_complexCurveToR4Variety_le (g : MvPolynomial (Fin 2) ℂ) (i
   have hG : (bind₁ substC2ToR4 g).totalDegree ≤ g.totalDegree := by
     simpa only [mul_one] using totalDegree_bind₁_le hsub g
   rw [complexCurveToR4Variety]; fin_cases i <;> exact (totalDegree_mapCR_le _ _).trans hG
+
 /-- A point `x : ℝ⁴` belongs to `c2ToR4 '' zeroLocus ℂ {g}` if and only if it lies in the real
 affine zero locus of `complexCurveToR4Variety g`. -/
 theorem mem_zeroLocus_c2ToR4_iff (g : MvPolynomial (Fin 2) ℂ) (x : Fin 4 → ℝ) :
@@ -238,18 +276,22 @@ theorem mem_zeroLocus_c2ToR4_iff (g : MvPolynomial (Fin 2) ℂ) (x : Fin 4 → �
 private noncomputable def substR4ToC4 : Fin 4 → MvPolynomial (Fin 4) ℂ :=
   ![C (1 / 2 : ℂ) * (X 0 + X 2), C (-(Complex.I / 2)) * (X 0 - X 2),
     C (1 / 2 : ℂ) * (X 1 + X 3), C (-(Complex.I / 2)) * (X 1 - X 3)]
+
 private noncomputable def substC4ToR4 : Fin 4 → MvPolynomial (Fin 4) ℂ :=
   ![X 0 + C Complex.I * X 1, X 2 + C Complex.I * X 3,
     X 0 - C Complex.I * X 1, X 2 - C Complex.I * X 3]
+
 /-- Complexification of a real polynomial `Q ∈ ℝ[X₀, X₁, X₂, X₃]` into `ℂ[U₀, U₁, V₀, V₁]`. -/
 noncomputable def r4PolyToC4Poly (Q : MvPolynomial (Fin 4) ℝ) : MvPolynomial (Fin 4) ℂ :=
   bind₁ substR4ToC4 (Q.map (algebraMap ℝ ℂ))
+
 /-- Definitional formula for `r4PolyToC4Poly`. -/
 theorem r4PolyToC4Poly_def (Q : MvPolynomial (Fin 4) ℝ) :
     r4PolyToC4Poly Q = bind₁
       ![C (1 / 2 : ℂ) * (X 0 + X 2), C (-(Complex.I / 2)) * (X 0 - X 2),
         C (1 / 2 : ℂ) * (X 1 + X 3), C (-(Complex.I / 2)) * (X 1 - X 3)]
       (Q.map (algebraMap ℝ ℂ)) := by unfold r4PolyToC4Poly substR4ToC4; rfl
+
 /-- Complexification does not increase total degree. -/
 theorem totalDegree_r4PolyToC4Poly_le (Q : MvPolynomial (Fin 4) ℝ) :
     (r4PolyToC4Poly Q).totalDegree ≤ Q.totalDegree := by
@@ -262,6 +304,7 @@ theorem totalDegree_r4PolyToC4Poly_le (Q : MvPolynomial (Fin 4) ℝ) :
   rw [r4PolyToC4Poly]
   have hbind := totalDegree_bind₁_le hsub (Q.map (algebraMap ℝ ℂ))
   rwa [hdeg, mul_one] at hbind
+
 private noncomputable def c4ToR4AlgEquiv : MvPolynomial (Fin 4) ℂ ≃ₐ[ℂ] MvPolynomial (Fin 4) ℂ :=
   AlgEquiv.ofAlgHom (aeval substR4ToC4) (aeval substC4ToR4)
     (algHom_ext fun i ↦ MvPolynomial.funext fun x ↦ by
@@ -270,10 +313,12 @@ private noncomputable def c4ToR4AlgEquiv : MvPolynomial (Fin 4) ℂ ≃ₐ[ℂ] 
     (algHom_ext fun i ↦ MvPolynomial.funext fun x ↦ by
       simp only [AlgHom.coe_comp, Function.comp_apply, aeval_X, AlgHom.id_apply, ← aeval_eq_eval]
       fin_cases i <;> (apply Complex.ext <;> simp [substC4ToR4, substR4ToC4] <;> ring))
+
 private lemma r4PolyToC4Poly_eq_algEquiv (Q : MvPolynomial (Fin 4) ℝ) :
     r4PolyToC4Poly Q = c4ToR4AlgEquiv (Q.map (algebraMap ℝ ℂ)) := by
   rw [r4PolyToC4Poly, c4ToR4AlgEquiv]; change bind₁ substR4ToC4 _ = aeval substR4ToC4 _
   rw [aeval_eq_bind₁]
+
 /-- Complexification sends nonzero real polynomials to nonzero complex polynomials. -/
 theorem r4PolyToC4Poly_ne_zero {Q : MvPolynomial (Fin 4) ℝ} (hQ : Q ≠ 0) :
     r4PolyToC4Poly Q ≠ 0 := by
@@ -281,6 +326,7 @@ theorem r4PolyToC4Poly_ne_zero {Q : MvPolynomial (Fin 4) ℝ} (hQ : Q ≠ 0) :
     fun h0 ↦ hQ (map_injective _ (algebraMap ℝ ℂ).injective (by simpa using h0))
   rw [r4PolyToC4Poly_eq_algEquiv]
   exact fun h0 ↦ hmap (c4ToR4AlgEquiv.injective (by simpa using h0))
+
 /-- Evaluation of `r4PolyToC4Poly Q` at `(z₀, z₁, star z₀, star z₁)` equals
 `eval (c2ToR4 ![z₀, z₁]) Q`. -/
 theorem eval_r4PolyToC4Poly (Q : MvPolynomial (Fin 4) ℝ) (z₀ z₁ : ℂ) :
@@ -292,6 +338,7 @@ theorem eval_r4PolyToC4Poly (Q : MvPolynomial (Fin 4) ℝ) (z₀ z₁ : ℂ) :
   change (aeval ![z₀, z₁, star z₀, star z₁]) (bind₁ substR4ToC4 (Q.map (algebraMap ℝ ℂ))) = _
   rw [aeval_bind₁, hsub, aeval_eq_eval, eval_map]
   exact (hom_eval₂ Q (RingHom.id ℝ) (algebraMap ℝ ℂ) (c2ToR4 ![z₀, z₁])).symm
+
 /-- The image of a complex plane curve `zeroLocus ℂ {g}` under `c2ToR4` is semialgebraic in
 `ℝ⁴`. -/
 theorem isSemialgebraic_c2ToR4_zeroLocus (g : MvPolynomial (Fin 2) ℂ) :
@@ -315,6 +362,7 @@ private lemma mvPolynomial_eq_zero_of_eval_ofReal_eq_zero_open {k : ℕ} {U : Se
   have hyU : y ∈ U := hball ((dist_pi_lt_iff hr).mpr fun i ↦ by
     rw [Real.dist_eq, abs_lt]; exact ⟨by linarith [(hy_mem i).1], by linarith [(hy_mem i).2]⟩)
   rw [show z = fun i ↦ (y i : ℂ) from funext fun i ↦ (hy_eq i).symm, hf y hyU, map_zero]
+
 private lemma isSemialgebraic_realTrace {n : ℕ} {V : Set (Fin n → ℂ)} (hV : IsAffineVariety ℂ V) :
     TauCeti.IsSemialgebraic {x : Fin n → ℝ | (fun i ↦ (x i : ℂ)) ∈ V} := by
   classical
@@ -328,6 +376,7 @@ private lemma isSemialgebraic_realTrace {n : ℕ} {V : Set (Fin n → ℂ)} (hV 
   | empty => simp [TauCeti.isSemialgebraic_univ]
   | insert p s _ ih =>
     rw [set_biInter_insert]; exact (TauCeti.isSemialgebraic_setOf_eval_ofReal_eq_zero p).inter ih
+
 private lemma semialgebraicDim_realTrace_le_varietyDim_of_isIrreducible {n : ℕ}
     {W : Set (Fin n → ℂ)} (hW : IsAffineVariety ℂ W)
     (hW_irr : @IsIrreducible (Fin n → ℂ) (affineZariskiTopology ℂ (Fin n)) W) :
@@ -360,6 +409,7 @@ private lemma semialgebraicDim_realTrace_le_varietyDim_of_isIrreducible {n : ℕ
     Nat.card_fin, ringKrullDim_quotient_eq_idealDim ‹I.IsPrime›.ne_top, ← varietyDim_def]
     at hkrull_le
   exact hdim_k ▸ hkrull_le
+
 private lemma semialgebraicDim_realTrace_le_of_finset_cover {n k : ℕ} {V : Set (Fin n → ℂ)}
     (hV : IsAffineVariety ℂ V)
     (hcomp_dim : ∀ W ∈ affineZariskiIrreducibleComponents V, varietyDim ℂ W ≤ k) :
@@ -439,15 +489,18 @@ private noncomputable def eSum22 : Fin 2 ⊕ Fin 2 ≃ Fin 4 where
   toFun := Sum.elim ![0, 1] ![2, 3]; invFun := ![Sum.inl 0, Sum.inl 1, Sum.inr 0, Sum.inr 1]
   left_inv x := by rcases x with i | i <;> fin_cases i <;> rfl
   right_inv i := by fin_cases i <;> rfl
+
 private noncomputable def eUV :
     MvPolynomial (Fin 4) ℂ ≃ₐ[ℂ] MvPolynomial (Fin 2) (MvPolynomial (Fin 2) ℂ) :=
   (renameEquiv ℂ eSum22.symm).trans (sumAlgEquiv ℂ (Fin 2) (Fin 2))
+
 private lemma eUV_rename_fst (g : MvPolynomial (Fin 2) ℂ) :
     eUV (rename (![0, 1] : Fin 2 → Fin 4) g) = g.map C := by
   rw [eUV, AlgEquiv.trans_apply, renameEquiv_apply, rename_rename,
     show eSum22.symm ∘ (![0, 1] : Fin 2 → Fin 4) = Sum.inl from
       _root_.funext fun i ↦ by fin_cases i <;> rfl]
   exact DFunLike.congr_fun (sumAlgEquiv_comp_rename_inl (R := ℂ) _ _) g
+
 private lemma eUV_rename_snd (h : MvPolynomial (Fin 2) ℂ) :
     eUV (rename (![2, 3] : Fin 2 → Fin 4) h) = C h := by
   rw [eUV, AlgEquiv.trans_apply, renameEquiv_apply, rename_rename,
@@ -455,6 +508,7 @@ private lemma eUV_rename_snd (h : MvPolynomial (Fin 2) ℂ) :
       _root_.funext fun i ↦ by fin_cases i <;> rfl]
   exact DFunLike.congr_fun
     (sumAlgEquiv_comp_rename_inr (R := ℂ) (S₁ := Fin 2) (S₂ := Fin 2)) h
+
 private lemma exists_root_of_irreducible {g : MvPolynomial (Fin 2) ℂ} (hg : Irreducible g) :
     ∃ z : Fin 2 → ℂ, eval z g = 0 := by
   have hp := isPrime_span_sing hg; by_contra hno; push Not at hno
@@ -463,6 +517,7 @@ private lemma exists_root_of_irreducible {g : MvPolynomial (Fin 2) ℂ} (hg : Ir
       show zeroLocus ℂ (Ideal.span {g}) = ∅ from
         Set.eq_empty_iff_forall_notMem.mpr fun z hz ↦ hno z (eval_of_mem_zl hz)]
     intro _ hx; exact False.elim hx)
+
 private lemma isPrime_rename_fst_of_irreducible {g : MvPolynomial (Fin 2) ℂ} (hg : Irreducible g) :
     (Ideal.span {rename (![0, 1] : Fin 2 → Fin 4) g}).IsPrime := by
   have hpC := isPrime_span_map_of_irreducible (D := MvPolynomial (Fin 2) ℂ) hg
@@ -475,6 +530,7 @@ private lemma isPrime_rename_fst_of_irreducible {g : MvPolynomial (Fin 2) ℂ} (
       Ideal.mem_span_singleton.mpr ⟨eUV.symm w, eUV.injective
         (by rw [map_mul, eUV.apply_symm_apply, eUV_rename_fst]; exact hw)⟩]
   exact Ideal.IsPrime.comap (K := Ideal.span {g.map C}) (hK := hpC) _
+
 private lemma varietyDim_slice_singleton {n : ℕ} {V Z : Set (Fin n → ℂ)} (hV : IsAffineVariety ℂ V)
     (hVi : @IsIrreducible (Fin n → ℂ) (affineZariskiTopology ℂ (Fin n)) V)
     (hd : 1 ≤ varietyDim ℂ V) {f : MvPolynomial (Fin n) ℂ}
@@ -587,18 +643,23 @@ theorem complexCurve_antiDiag_isIrreducible {g : MvPolynomial (Fin 2) ℂ} (hg :
   rw [hV1_dim] at hdim_eq; exact hdim_eq
 
 private noncomputable def c4Ψ (w : Fin 4 → ℂ) (j : Fin 4) : ℂ := eval w (substC4ToR4 j)
+
 private noncomputable def c4Φ (uv : Fin 4 → ℂ) (j : Fin 4) : ℂ := eval uv (substR4ToC4 j)
+
 private lemma eval_c4ToR4_symm (p : MvPolynomial (Fin 4) ℂ) (w : Fin 4 → ℂ) :
     eval w (c4ToR4AlgEquiv.symm p) = eval (c4Ψ w) p := by
   change eval w (aeval substC4ToR4 p) = _; rw [← aeval_eq_eval]
   exact congrArg (fun φ : MvPolynomial (Fin 4) ℂ →ₐ[ℂ] ℂ ↦ φ p) (comp_aeval substC4ToR4 (aeval w))
+
 private lemma eval_c4ToR4 (p : MvPolynomial (Fin 4) ℂ) (uv : Fin 4 → ℂ) :
     eval uv (c4ToR4AlgEquiv p) = eval (c4Φ uv) p := by
   change eval uv (aeval substR4ToC4 p) = _; rw [← aeval_eq_eval]
   exact congrArg (fun φ : MvPolynomial (Fin 4) ℂ →ₐ[ℂ] ℂ ↦ φ p) (comp_aeval substR4ToC4 (aeval uv))
+
 private lemma c4Ψ_c4Φ (uv : Fin 4 → ℂ) : c4Ψ (c4Φ uv) = uv := _root_.funext fun j ↦ by
   have h1 := eval_c4ToR4 (c4ToR4AlgEquiv.symm (X j)) uv
   rw [c4ToR4AlgEquiv.apply_symm_apply, eval_c4ToR4_symm, eval_X, eval_X] at h1; exact h1.symm
+
 private lemma antiDiag_realTrace_sub_and_dim {g : MvPolynomial (Fin 2) ℂ} (hg : Irreducible g) :
     let Z : Set (Fin 4 → ℂ) :=
       {uv : Fin 4 → ℂ | eval ![uv 0, uv 1] g = 0 ∧ eval ![uv 2, uv 3] (conjPoly g) = 0}
@@ -875,6 +936,7 @@ private lemma card_le_totalDegree_of_distinct_prime_dvd {σ R ι : Type*} [Field
   have hw_ne : w ≠ 0 := fun h0 ↦ hz (by rw [hw, h0, mul_zero])
   exact hcard_s.trans
     (by rw [hw, totalDegree_mul_of_isDomain hp_ne hw_ne]; exact Nat.le_add_right _ _)
+
 private lemma not_associated_of_zeroLocus_ne {σ K : Type*} [Field K]
     {g₁ g₂ : MvPolynomial σ K}
     (hne : zeroLocus K (Ideal.span {g₁}) ≠ zeroLocus K (Ideal.span {g₂})) :
@@ -882,6 +944,7 @@ private lemma not_associated_of_zeroLocus_ne {σ K : Type*} [Field K]
   rw [le_antisymm (Ideal.span_le.mpr (singleton_subset_iff.mpr (Ideal.mem_span_singleton.mpr
     ⟨u.inv, by rw [← hu, mul_assoc, u.val_inv, mul_one]⟩)))
     (Ideal.span_le.mpr (singleton_subset_iff.mpr (Ideal.mem_span_singleton.mpr ⟨u, hu.symm⟩)))]
+
 private lemma conjPoly_r4PolyToC4Poly (Q : MvPolynomial (Fin 4) ℝ) :
     conjPoly (r4PolyToC4Poly Q) = rename ![2, 3, 0, 1] (r4PolyToC4Poly Q) := by
   change (r4PolyToC4Poly Q).map (starRingEnd ℂ) = rename ![2, 3, 0, 1] (r4PolyToC4Poly Q)
@@ -894,6 +957,7 @@ private lemma conjPoly_r4PolyToC4Poly (Q : MvPolynomial (Fin 4) ℝ) :
   | C _ => simp
   | add _ _ ha hb => simp [map_add, ha, hb]
   | mul_X _ i hp => simp [map_mul, hp, hsub i]
+
 private lemma eval_star_eUV (Q_UV : MvPolynomial (Fin 4) ℂ) (p v : Fin 2 → ℂ) :
     eval ![star (v 0), star (v 1), star (p 0), star (p 1)] Q_UV =
       eval (star ∘ v) ((eUV Q_UV).map (eval (star ∘ p))) := by
@@ -902,6 +966,7 @@ private lemma eval_star_eUV (Q_UV : MvPolynomial (Fin 4) ℂ) (p v : Fin 2 → �
   | mul_X _ i hq =>
     simp only [map_mul] at hq ⊢; rw [hq]; congr 1
     fin_cases i <;> simp [eUV, eSum22, sumAlgEquiv_X_inl, sumAlgEquiv_X_inr]
+
 private lemma eUV_coeff_totalDegree_le {Q_UV : MvPolynomial (Fin 4) ℂ} {D : ℕ}
     (hQ : Q_UV.totalDegree ≤ D) (α : Fin 2 →₀ ℕ) : ((eUV Q_UV).coeff α).totalDegree ≤ D := by
   classical

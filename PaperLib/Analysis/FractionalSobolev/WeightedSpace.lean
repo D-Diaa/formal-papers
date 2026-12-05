@@ -264,12 +264,16 @@ instance : SMul ℤ (WeightedFracSobolev hs hN hV_meas hV_nn hlam) where
 
 @[simp] theorem toFracSobolev_zero :
     (0 : WeightedFracSobolev hs hN hV_meas hV_nn hlam).toFracSobolev = 0 := by rfl
+
 @[simp] theorem toFracSobolev_add (u v : WeightedFracSobolev hs hN hV_meas hV_nn hlam) :
     (u + v).toFracSobolev = u.toFracSobolev + v.toFracSobolev := by rfl
+
 @[simp] theorem toFracSobolev_neg (u : WeightedFracSobolev hs hN hV_meas hV_nn hlam) :
     (-u).toFracSobolev = -u.toFracSobolev := by rfl
+
 @[simp] theorem toFracSobolev_sub (u v : WeightedFracSobolev hs hN hV_meas hV_nn hlam) :
     (u - v).toFracSobolev = u.toFracSobolev - v.toFracSobolev := by rfl
+
 @[simp] theorem toFracSobolev_smul (c : ℝ) (u : WeightedFracSobolev hs hN hV_meas hV_nn hlam) :
     (c • u).toFracSobolev = c • u.toFracSobolev := by rfl
 

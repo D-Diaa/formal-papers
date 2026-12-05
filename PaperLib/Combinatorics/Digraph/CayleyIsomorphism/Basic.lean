@@ -69,12 +69,16 @@ sending `x ↦ α x`. -/
 
 lemma cayleyMulAutIso_def {G : Type*} [Group G] (α : MulAut G) (S : Set G) :
     (cayleyMulAutIso α S).toEquiv = α.toEquiv := rfl
+
 @[simp] theorem cayleyMulAutIso_apply {G : Type*} [Group G] (α : MulAut G) (S : Set G) (x : G) :
     cayleyMulAutIso α S x = α x := rfl
+
 @[simp] theorem cayleyMulAutIso_symm_apply {G : Type*} [Group G] (α : MulAut G) (S : Set G)
     (x : G) : (cayleyMulAutIso α S).symm x = α.symm x := rfl
+
 @[simp] theorem cayleyMulAutIso_refl {G : Type*} [Group G] (S : Set G) :
     (cayleyMulAutIso (1 : MulAut G) S).toEquiv = Equiv.refl G := rfl
+
 /-- Composition of Cayley automorphism isomorphisms corresponds to multiplication in `MulAut G`. -/
 theorem cayleyMulAutIso_trans {G : Type*} [Group G] (α β : MulAut G) (S : Set G) :
     ((cayleyMulAutIso α S).trans (cayleyMulAutIso β (α '' S))).toEquiv =
@@ -91,8 +95,10 @@ theorem cayleyMulAutIso_trans {G : Type*} [Group G] (α β : MulAut G) (S : Set 
 
 lemma cayleyMulEquivIso_def {G H : Type*} [Group G] [Group H] (e : G ≃* H) (S : Set G) :
     (cayleyMulEquivIso e S).toEquiv = e.toEquiv := rfl
+
 @[simp] theorem cayleyMulEquivIso_apply {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (S : Set G) (x : G) : cayleyMulEquivIso e S x = e x := rfl
+
 @[simp] theorem cayleyMulEquivIso_symm_apply {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (S : Set G) (y : H) : (cayleyMulEquivIso e S).symm y = e.symm y := rfl
 
@@ -105,8 +111,10 @@ lemma cayleyMulEquivIso_def {G H : Type*} [Group G] [Group H] (e : G ≃* H) (S 
 
 lemma cayleyComplIso_def {G : Type*} [Group G] {S T : Set G}
     (φ : (cayley G S).Iso (cayley G T)) : (cayleyComplIso φ).toEquiv = φ.toEquiv := rfl
+
 @[simp] theorem cayleyComplIso_apply {G : Type*} [Group G] {S T : Set G}
     (φ : (cayley G S).Iso (cayley G T)) (x : G) : cayleyComplIso φ x = φ x := rfl
+
 @[simp] theorem cayleyComplIso_symm_apply {G : Type*} [Group G] {S T : Set G}
     (φ : (cayley G S).Iso (cayley G T)) (x : G) : (cayleyComplIso φ).symm x = φ.symm x := rfl
 
@@ -127,8 +135,10 @@ theorem one_mem_iff_of_cayleyIso {G : Type*} [Group G] {S T : Set G}
 lemma cayleySdiffSingletonOneIso_def {G : Type*} [Group G] {S T : Set G}
     (φ : (cayley G S).Iso (cayley G T)) :
     (cayleySdiffSingletonOneIso φ).toEquiv = φ.toEquiv := rfl
+
 @[simp] theorem cayleySdiffSingletonOneIso_apply {G : Type*} [Group G] {S T : Set G}
     (φ : (cayley G S).Iso (cayley G T)) (x : G) : cayleySdiffSingletonOneIso φ x = φ x := rfl
+
 @[simp] theorem cayleySdiffSingletonOneIso_symm_apply {G : Type*} [Group G] {S T : Set G}
     (φ : (cayley G S).Iso (cayley G T)) (x : G) :
     (cayleySdiffSingletonOneIso φ).symm x = φ.symm x := rfl
@@ -151,9 +161,11 @@ lemma cayleySdiffSingletonOneIso_def {G : Type*} [Group G] {S T : Set G}
 lemma cayleyIsoOfSdiffSingletonOne_def {G : Type*} [Group G] {S T : Set G}
     (φ : (cayley G (S \ {1})).Iso (cayley G (T \ {1}))) (h1 : (1 : G) ∈ S ↔ (1 : G) ∈ T) :
     (cayleyIsoOfSdiffSingletonOne φ h1).toEquiv = φ.toEquiv := rfl
+
 @[simp] theorem cayleyIsoOfSdiffSingletonOne_apply {G : Type*} [Group G] {S T : Set G}
     (φ : (cayley G (S \ {1})).Iso (cayley G (T \ {1}))) (h1 : (1 : G) ∈ S ↔ (1 : G) ∈ T)
     (x : G) : cayleyIsoOfSdiffSingletonOne φ h1 x = φ x := rfl
+
 @[simp] theorem cayleyIsoOfSdiffSingletonOne_symm_apply {G : Type*} [Group G] {S T : Set G}
     (φ : (cayley G (S \ {1})).Iso (cayley G (T \ {1}))) (h1 : (1 : G) ∈ S ↔ (1 : G) ∈ T)
     (x : G) : (cayleyIsoOfSdiffSingletonOne φ h1).symm x = φ.symm x := rfl
@@ -188,6 +200,7 @@ arises from a group automorphism `α : MulAut G` mapping `S` onto `T`. -/
 lemma isDCIGroup_def (G : Type*) [Group G] :
     IsDCIGroup G = ∀ S T : Set G,
       Nonempty ((Digraph.cayley G S).Iso (Digraph.cayley G T)) → ∃ α : MulAut G, α '' S = T := rfl
+
 @[simp, grind =] theorem isDCIGroup_iff (G : Type*) [Group G] :
     IsDCIGroup G ↔ ∀ S T : Set G,
       Nonempty ((Digraph.cayley G S).Iso (Digraph.cayley G T)) → ∃ α : MulAut G, α '' S = T :=
@@ -209,6 +222,7 @@ connection sets `S⁻¹ = S` and `T⁻¹ = T` arises from a group automorphism `
 lemma isCIGroup_def (G : Type*) [Group G] :
     IsCIGroup G = ∀ S T : Set G, S⁻¹ = S → T⁻¹ = T →
       Nonempty ((Digraph.cayley G S).Iso (Digraph.cayley G T)) → ∃ α : MulAut G, α '' S = T := rfl
+
 @[simp, grind =] theorem isCIGroup_iff (G : Type*) [Group G] :
     IsCIGroup G ↔ ∀ S T : Set G, S⁻¹ = S → T⁻¹ = T →
       Nonempty ((Digraph.cayley G S).Iso (Digraph.cayley G T)) → ∃ α : MulAut G, α '' S = T :=
@@ -338,6 +352,7 @@ section BabaiAutSubgroup
 lemma cayleyAutSubgroup_def (G : Type*) [Group G] (S : Set G) :
     (cayleyAutSubgroup G S : Set (Equiv.Perm G)) =
       {f : Equiv.Perm G | ∀ x y : G, (cayley G S).Adj (f x) (f y) ↔ (cayley G S).Adj x y} := rfl
+
 @[simp, grind =] theorem mem_cayleyAutSubgroup_iff {G : Type*} [Group G] {S : Set G}
     {f : Equiv.Perm G} :
     f ∈ cayleyAutSubgroup G S ↔ ∀ x y : G, (cayley G S).Adj (f x) (f y) ↔ (cayley G S).Adj x y :=
@@ -357,8 +372,10 @@ lemma mulLeftPermHom_def (G : Type*) [Group G] :
     mulLeftPermHom G =
       { toFun := Equiv.mulLeft, map_one' := Equiv.mulLeft_one, map_mul' := Equiv.mulLeft_mul } :=
   rfl
+
 @[simp] theorem mulLeftPermHom_apply {G : Type*} [Group G] (g : G) :
     mulLeftPermHom G g = Equiv.mulLeft g := rfl
+
 /-- The left regular homomorphism `Group.mulLeftPermHom` is injective. -/
 theorem mulLeftPermHom_injective (G : Type*) [Group G] : Function.Injective (mulLeftPermHom G) := by
   intro a b h; simpa using DFunLike.congr_fun h 1
@@ -366,8 +383,10 @@ theorem mulLeftPermHom_injective (G : Type*) [Group G] : Function.Injective (mul
 /-- The left-regular permutation subgroup `L(G) ≤ Equiv.Perm G` of left translations. -/
 @[expose] def leftMulSubgroup (G : Type*) [Group G] : Subgroup (Equiv.Perm G) :=
   (mulLeftPermHom G).range
+
 lemma leftMulSubgroup_def (G : Type*) [Group G] :
     leftMulSubgroup G = (mulLeftPermHom G).range := rfl
+
 @[simp, grind =] theorem mem_leftMulSubgroup_iff {G : Type*} [Group G] {f : Equiv.Perm G} :
     f ∈ leftMulSubgroup G ↔ ∃ g : G, Equiv.mulLeft g = f := .rfl
 

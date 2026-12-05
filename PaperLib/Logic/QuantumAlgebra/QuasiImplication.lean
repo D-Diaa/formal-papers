@@ -241,16 +241,19 @@ theorem qImp_qImp_eq_one_of_qImp_eq_one {x y z : A} (h : qImp y z = 1) :
 
 /-- Derived orthocomplementation `x · 0` in a bounded quasi-implication algebra. -/
 def qCompl (x : A) : A := qImp x 0
+
 /-- Definitional equality unfolding `BoundedQuasiImplicationAlgebra.qCompl`. -/
 lemma qCompl_def (x : A) : qCompl x = qImp x 0 := rfl
 
 /-- Derived join `((x · y) · (y · x)) · x` in a bounded quasi-implication algebra. -/
 def qSup (x y : A) : A := qImp (qImp (qImp x y) (qImp y x)) x
+
 /-- Definitional equality unfolding `BoundedQuasiImplicationAlgebra.qSup`. -/
 lemma qSup_def (x y : A) : qSup x y = qImp (qImp (qImp x y) (qImp y x)) x := rfl
 
 /-- Derived meet `((x · y) · (x · 0)) · 0` in a bounded quasi-implication algebra. -/
 def qInf (x y : A) : A := qImp (qImp (qImp x y) (qImp x 0)) 0
+
 /-- Definitional equality unfolding `BoundedQuasiImplicationAlgebra.qInf`. -/
 lemma qInf_def (x y : A) : qInf x y = qImp (qImp (qImp x y) (qImp x 0)) 0 := rfl
 

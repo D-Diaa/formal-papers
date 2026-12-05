@@ -44,29 +44,38 @@ namespace Semigroup
 /-- A discrete mean `m` on `S` is **left-invariant** if `m.map (s * ·) = m` for every `s : S`. -/
 def IsLeftInvariantMean {S : Type u} [Mul S] (m : lp.DiscreteMean S) : Prop :=
   ∀ s : S, m.map (s * ·) = m
+
 theorem isLeftInvariantMean_def {S : Type u} [Mul S] (m : lp.DiscreteMean S) :
     IsLeftInvariantMean m = ∀ s : S, m.map (s * ·) = m := (rfl)
+
 @[simp, grind =] theorem isLeftInvariantMean_iff {S : Type u} [Mul S] {m : lp.DiscreteMean S} :
     IsLeftInvariantMean m ↔ ∀ s : S, m.map (s * ·) = m := Iff.rfl
+
 theorem IsLeftInvariantMean.setMeasure_preimage_mul_left {S : Type u} [Mul S]
     {m : lp.DiscreteMean S} (hm : IsLeftInvariantMean m) (s : S) (A : Set S) :
     m.setMeasure ((s * ·) ⁻¹' A) = m.setMeasure A := by
   rw [← lp.DiscreteMean.setMeasure_map, hm s]
+
 /-- A semigroup `S` is **left-amenable** if it admits a left-invariant discrete mean. -/
 def IsLeftAmenable (S : Type u) [Semigroup S] : Prop :=
   ∃ m : lp.DiscreteMean S, IsLeftInvariantMean m
+
 theorem isLeftAmenable_def (S : Type u) [Semigroup S] :
     IsLeftAmenable S = ∃ m : lp.DiscreteMean S, IsLeftInvariantMean m := (rfl)
+
 @[simp, grind =] theorem isLeftAmenable_iff (S : Type u) [Semigroup S] :
     IsLeftAmenable S ↔ ∃ m : lp.DiscreteMean S, IsLeftInvariantMean m := Iff.rfl
+
 theorem IsLeftAmenable.nonempty {S : Type u} [Semigroup S] (hS : IsLeftAmenable S) :
     Nonempty S := let ⟨m, _⟩ := hS; lp.DiscreteMean.nonempty_iff.1 ⟨m⟩
+
 /-- Surjective multiplicative homomorphisms preserve left amenability of semigroups. -/
 theorem IsLeftAmenable.of_surjective {S : Type u} {Q : Type v} [Semigroup S] [Semigroup Q]
     (hS : IsLeftAmenable S) (f : S →ₙ* Q) (hf : Surjective f) : IsLeftAmenable Q := by
   obtain ⟨m, hm⟩ := hS; refine ⟨m.map f, fun q ↦ ?_⟩; obtain ⟨s, rfl⟩ := hf q
   have hcomp : (f s * ·) ∘ f = f ∘ (s * ·) := funext fun t ↦ (map_mul f s t).symm
   rw [lp.DiscreteMean.map_comp, hcomp, ← lp.DiscreteMean.map_comp, hm s]
+
 theorem IsLeftAmenable.congr {S : Type u} {Q : Type v} [Semigroup S] [Semigroup Q] (e : S ≃* Q) :
     IsLeftAmenable S ↔ IsLeftAmenable Q :=
   ⟨fun h ↦ h.of_surjective e.toMulHom e.surjective,
@@ -80,25 +89,31 @@ variable {V : Type v} [AddCommGroup V] [Module ℝ V] {K : Set V}
 def IsConvexCombMap (hK : Convex ℝ K) (g : K → K) : Prop :=
   ∀ (x y : K) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1),
     (g ⟨a • (x : V) + b • (y : V), hK x.2 y.2 ha hb hab⟩ : V) = a • (g x : V) + b • (g y : V)
+
 theorem isConvexCombMap_def (hK : Convex ℝ K) (g : K → K) :
     IsConvexCombMap hK g = ∀ (x y : K) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1),
       (g ⟨a • (x : V) + b • (y : V), hK x.2 y.2 ha hb hab⟩ : V) =
         a • (g x : V) + b • (g y : V) := (rfl)
+
 @[simp, grind =] theorem isConvexCombMap_iff {hK : Convex ℝ K} {g : K → K} :
     IsConvexCombMap hK g ↔ ∀ (x y : K) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1),
       (g ⟨a • (x : V) + b • (y : V), hK x.2 y.2 ha hb hab⟩ : V) =
         a • (g x : V) + b • (g y : V) := Iff.rfl
+
 theorem IsConvexCombMap.id (hK : Convex ℝ K) : IsConvexCombMap hK (fun x : K ↦ x) :=
   fun _ _ _ _ _ _ _ ↦ rfl
+
 theorem IsConvexCombMap.comp {hK : Convex ℝ K} {g₁ g₂ : K → K} (hg₁ : IsConvexCombMap hK g₁)
     (hg₂ : IsConvexCombMap hK g₂) : IsConvexCombMap hK (g₁ ∘ g₂) := fun x y a b ha hb hab ↦ by
   have hsub : g₂ ⟨a • (x : V) + b • (y : V), hK x.2 y.2 ha hb hab⟩ =
       ⟨a • (g₂ x : V) + b • (g₂ y : V), hK (g₂ x).2 (g₂ y).2 ha hb hab⟩ :=
     Subtype.ext (hg₂ x y a b ha hb hab)
   simpa only [Function.comp_apply, hsub] using hg₁ (g₂ x) (g₂ y) a b ha hb hab
+
 theorem finsupp_sum_smul_mem {ι : Type*} (hK : Convex ℝ K) {p : ι →₀ ℝ} (hp0 : 0 ≤ p)
     (hp1 : p.sum (fun _ w ↦ w) = 1) (z : ι → K) : p.sum (fun i w ↦ w • (z i : V)) ∈ K :=
   hK.sum_mem (fun i _ ↦ hp0 i) hp1 (fun i _ ↦ (z i).2)
+
 private theorem isConvexCombMap_finset_sum {ι : Type*} {hK : Convex ℝ K} {g : K → K}
     (hg : IsConvexCombMap hK g) :
     ∀ (E : Finset ι) (w : ι → ℝ) (hw0 : ∀ i ∈ E, 0 ≤ w i) (hw1 : ∑ i ∈ E, w i = 1) (z : ι → K),
@@ -133,6 +148,7 @@ private theorem isConvexCombMap_finset_sum {ι : Type*} {hK : Convex ℝ K} {g :
           ⟨w i₀ • (z i₀ : V) + b • (y : V), hK (z i₀).2 y.2 ha hb hw1'⟩ := Subtype.ext hdecomp
       rw [hsub, hg (z i₀) y (w i₀) b ha hb hw1', ih w' hw'0 hw'1 z, Finset.sum_insert hi₀]
       congr 1; simp only [Finset.smul_sum, w', smul_smul, mul_inv_cancel_left₀ hb0]
+
 /-- Convex-combination-preserving self-maps preserve finitely supported probability combinations. -/
 theorem IsConvexCombMap.map_finsupp_sum {ι : Type*} {hK : Convex ℝ K} {g : K → K}
     (hg : IsConvexCombMap hK g) {p : ι →₀ ℝ} (hp0 : 0 ≤ p) (hp1 : p.sum (fun _ w ↦ w) = 1)
@@ -148,35 +164,47 @@ variable {S : Type u} [Semigroup S] {V : Type v} [AddCommGroup V] [Module ℝ V]
 def IsConvexCombAction (hK : Convex ℝ K) (act : S → K → K) : Prop :=
   (∀ (s₁ s₂ : S) (x : K), act (s₁ * s₂) x = act s₁ (act s₂ x)) ∧
     (∀ s : S, Continuous (act s)) ∧ (∀ s : S, IsConvexCombMap hK (act s))
+
 theorem isConvexCombAction_def (hK : Convex ℝ K) (act : S → K → K) :
     IsConvexCombAction hK act = ((∀ (s₁ s₂ : S) (x : K), act (s₁ * s₂) x = act s₁ (act s₂ x)) ∧
       (∀ s : S, Continuous (act s)) ∧ (∀ s : S, IsConvexCombMap hK (act s))) := (rfl)
+
 @[simp, grind =] theorem isConvexCombAction_iff {hK : Convex ℝ K} {act : S → K → K} :
     IsConvexCombAction hK act ↔ (∀ (s₁ s₂ : S) (x : K), act (s₁ * s₂) x = act s₁ (act s₂ x)) ∧
       (∀ s : S, Continuous (act s)) ∧ (∀ s : S, IsConvexCombMap hK (act s)) := Iff.rfl
+
 theorem IsConvexCombAction.map_mul {hK : Convex ℝ K} {act : S → K → K}
     (hact : IsConvexCombAction hK act) (s₁ s₂ : S) (x : K) :
     act (s₁ * s₂) x = act s₁ (act s₂ x) := hact.1 s₁ s₂ x
+
 theorem IsConvexCombAction.continuous {hK : Convex ℝ K} {act : S → K → K}
     (hact : IsConvexCombAction hK act) (s : S) : Continuous (act s) := hact.2.1 s
+
 theorem IsConvexCombAction.isConvexCombMap {hK : Convex ℝ K} {act : S → K → K}
     (hact : IsConvexCombAction hK act) (s : S) : IsConvexCombMap hK (act s) := hact.2.2 s
+
 /-- Ambient continuous affine left semigroup action of `S` on `V` preserving `K ⊆ V`. -/
 def IsAmbientAffineAction (K : Set V) (A : S → V →ᵃ[ℝ] V) : Prop :=
   (∀ (s₁ s₂ : S) (v : V), A (s₁ * s₂) v = A s₁ (A s₂ v)) ∧
     (∀ s : S, Continuous (A s)) ∧ (∀ s : S, MapsTo (A s) K K)
+
 theorem isAmbientAffineAction_def (K : Set V) (A : S → V →ᵃ[ℝ] V) :
     IsAmbientAffineAction K A = ((∀ (s₁ s₂ : S) (v : V), A (s₁ * s₂) v = A s₁ (A s₂ v)) ∧
       (∀ s : S, Continuous (A s)) ∧ (∀ s : S, MapsTo (A s) K K)) := (rfl)
+
 @[simp, grind =] theorem isAmbientAffineAction_iff {A : S → V →ᵃ[ℝ] V} :
     IsAmbientAffineAction K A ↔ (∀ (s₁ s₂ : S) (v : V), A (s₁ * s₂) v = A s₁ (A s₂ v)) ∧
       (∀ s : S, Continuous (A s)) ∧ (∀ s : S, MapsTo (A s) K K) := Iff.rfl
+
 theorem IsAmbientAffineAction.map_mul {A : S → V →ᵃ[ℝ] V} (hA : IsAmbientAffineAction K A)
     (s₁ s₂ : S) (v : V) : A (s₁ * s₂) v = A s₁ (A s₂ v) := hA.1 s₁ s₂ v
+
 theorem IsAmbientAffineAction.continuous {A : S → V →ᵃ[ℝ] V} (hA : IsAmbientAffineAction K A)
     (s : S) : Continuous (A s) := hA.2.1 s
+
 theorem IsAmbientAffineAction.mapsTo {A : S → V →ᵃ[ℝ] V} (hA : IsAmbientAffineAction K A)
     (s : S) : MapsTo (A s) K K := hA.2.2 s
+
 theorem IsAmbientAffineAction.restrict (hK : Convex ℝ K) {A : S → V →ᵃ[ℝ] V}
     (hA : IsAmbientAffineAction K A) :
     IsConvexCombAction hK (fun s (x : K) ↦ ⟨A s x.1, hA.mapsTo s x.2⟩) := by
@@ -197,31 +225,43 @@ variable {M : Type u} [Monoid M] {V : Type v} [AddCommGroup V] [Module ℝ V]
 /-- Separately continuous convex-combination-preserving unital left monoid action on `K`. -/
 def IsConvexCombAction (hK : Convex ℝ K) (act : M → K → K) : Prop :=
   Semigroup.IsConvexCombAction hK act ∧ act 1 = id
+
 theorem isConvexCombAction_def (hK : Convex ℝ K) (act : M → K → K) :
     IsConvexCombAction hK act = (Semigroup.IsConvexCombAction hK act ∧ act 1 = id) := (rfl)
+
 @[simp, grind =] theorem isConvexCombAction_iff {hK : Convex ℝ K} {act : M → K → K} :
     IsConvexCombAction hK act ↔ Semigroup.IsConvexCombAction hK act ∧ act 1 = id := Iff.rfl
+
 theorem IsConvexCombAction.toSemigroup {hK : Convex ℝ K} {act : M → K → K}
     (hact : IsConvexCombAction hK act) : Semigroup.IsConvexCombAction hK act := hact.1
+
 theorem IsConvexCombAction.map_one {hK : Convex ℝ K} {act : M → K → K}
     (hact : IsConvexCombAction hK act) : act 1 = id := hact.2
+
 theorem IsConvexCombAction.one_apply {hK : Convex ℝ K} {act : M → K → K}
     (hact : IsConvexCombAction hK act) (x : K) : act 1 x = x := congrFun hact.2 x
+
 /-- Ambient continuous affine unital left monoid action of `M` on `V` preserving `K ⊆ V`. -/
 def IsAmbientAffineAction (K : Set V) (A : M → V →ᵃ[ℝ] V) : Prop :=
   Semigroup.IsAmbientAffineAction K A ∧ A 1 = AffineMap.id ℝ V
+
 theorem isAmbientAffineAction_def (K : Set V) (A : M → V →ᵃ[ℝ] V) :
     IsAmbientAffineAction K A = (Semigroup.IsAmbientAffineAction K A ∧ A 1 = AffineMap.id ℝ V) :=
   (rfl)
+
 @[simp, grind =] theorem isAmbientAffineAction_iff {A : M → V →ᵃ[ℝ] V} :
     IsAmbientAffineAction K A ↔ Semigroup.IsAmbientAffineAction K A ∧ A 1 = AffineMap.id ℝ V :=
   Iff.rfl
+
 theorem IsAmbientAffineAction.toSemigroup {A : M → V →ᵃ[ℝ] V} (hA : IsAmbientAffineAction K A) :
     Semigroup.IsAmbientAffineAction K A := hA.1
+
 theorem IsAmbientAffineAction.map_one {A : M → V →ᵃ[ℝ] V} (hA : IsAmbientAffineAction K A) :
     A 1 = AffineMap.id ℝ V := hA.2
+
 theorem IsAmbientAffineAction.one_apply {A : M → V →ᵃ[ℝ] V} (hA : IsAmbientAffineAction K A)
     (v : V) : A 1 v = v := by rw [hA.2, AffineMap.id_apply]
+
 theorem IsAmbientAffineAction.restrict (hK : Convex ℝ K) {A : M → V →ᵃ[ℝ] V}
     (hA : IsAmbientAffineAction K A) :
     IsConvexCombAction hK (fun m (x : K) ↦ ⟨A m x.1, hA.toSemigroup.mapsTo m x.2⟩) :=
@@ -238,6 +278,7 @@ theorem IsLeftAmenable.exists_finsupp_mul_left_l1_lt {S : Type u} [Semigroup S]
     ∃ p : S →₀ ℝ, 0 ≤ p ∧ p.sum (fun _ w ↦ w) = 1 ∧
       ∀ s ∈ F, ∑ t ∈ (p.mapDomain (s * ·) - p).support, |(p.mapDomain (s * ·) - p) t| < ε :=
   let ⟨m, hm⟩ := hS; m.exists_finsupp_map_l1_lt F (fun s t ↦ s * t) (fun s _ ↦ hm s) hε
+
 private theorem exists_delta_smul_mem_of_isCompact {V : Type v} [AddCommGroup V] [Module ℝ V]
     [TopologicalSpace V] [ContinuousSMul ℝ V] {D : Set V} (hD : IsCompact D) {U : Set V}
     (hU : U ∈ 𝓝 (0 : V)) : ∃ δ > 0, ∀ (t : ℝ), |t| < δ → ∀ z ∈ D, t • z ∈ U := by
@@ -253,6 +294,7 @@ private theorem exists_delta_smul_mem_of_isCompact {V : Type v} [AddCommGroup V]
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hA
   exact ⟨D ∩ B, inter_mem_nhdsWithin D hB, δ, hδ, fun t ht w hw ↦ @hAB (t, w)
     ⟨hball (by simpa [Metric.mem_ball, Real.dist_eq] using ht), hw.2⟩⟩
+
 private theorem convexCombAction_sub_mem_smul_diff {S : Type u} [Semigroup S] {V : Type v}
     [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] {K : Set V} (hKconv : Convex ℝ K)
     {act : S → K → K} (hact : IsConvexCombAction hKconv act) (x₀ : K)
@@ -352,11 +394,13 @@ theorem exists_fixedPoint_of_reiter (hKne : K.Nonempty) (hKcomp : IsCompact K)
     (continuous_subtype_val.comp (hact.continuous s)).sub continuous_subtype_val
   exact Subtype.ext (sub_eq_zero.1 (eq_of_nhds_neBot
     (ClusterPt.mono (MapClusterPt.continuousAt_comp hφ.continuousAt hxStar) (htend s)).neBot))
+
 theorem IsLeftAmenable.exists_fixedPoint_convexCombAction (hS : IsLeftAmenable S)
     (hKne : K.Nonempty) (hKcomp : IsCompact K) (hKconv : Convex ℝ K) {act : S → K → K}
     (hact : IsConvexCombAction hKconv act) : ∃ x : K, ∀ s : S, act s x = x :=
   exists_fixedPoint_of_reiter hKne hKcomp hKconv hact fun F _ hε ↦
     hS.exists_finsupp_mul_left_l1_lt F hε
+
 theorem IsLeftAmenable.exists_fixedPoint_ambientAffineAction (hS : IsLeftAmenable S)
     (hKne : K.Nonempty) (hKcomp : IsCompact K) (hKconv : Convex ℝ K) {A : S → V →ᵃ[ℝ] V}
     (hA : IsAmbientAffineAction K A) : ∃ x ∈ K, ∀ s : S, A s x = x :=
@@ -369,33 +413,39 @@ private noncomputable def compRightInftyCLM {X : Type u} (g : X → X) : ℓ^∞
     cont := (LipschitzWith.of_dist_le_mul (K := 1) fun f₁ f₂ ↦ by
       simpa only [dist_eq_norm, ← lp.compRightInfty_sub, NNReal.coe_one, one_mul] using
         lp.norm_compRightInfty_le g (f₁ - f₂)).continuous }
+
 private noncomputable def weakDualPullback {X : Type u} (g : X → X) :
     WeakDual ℝ ℓ^∞(X, ℝ) →ᵃ[ℝ] WeakDual ℝ ℓ^∞(X, ℝ) :=
   ({ toFun := fun φ ↦ StrongDual.toWeakDual ((WeakDual.toStrongDual φ).comp (compRightInftyCLM g))
      map_add' := fun _ _ ↦ DFunLike.ext _ _ fun _ ↦ by simp [compRightInftyCLM]
      map_smul' := fun _ _ ↦ DFunLike.ext _ _ fun _ ↦ by simp [compRightInftyCLM] } :
     WeakDual ℝ ℓ^∞(X, ℝ) →ₗ[ℝ] WeakDual ℝ ℓ^∞(X, ℝ)).toAffineMap
+
 private theorem weakDualPullback_apply_apply {X : Type u} (g : X → X)
     (φ : WeakDual ℝ ℓ^∞(X, ℝ)) (f : ℓ^∞(X, ℝ)) :
     weakDualPullback g φ f = φ (lp.compRightInfty g f) := by
   simp [weakDualPullback, compRightInftyCLM]
+
 private theorem continuous_weakDualPullback {X : Type u} (g : X → X) :
     Continuous (weakDualPullback g) :=
   WeakBilin.continuous_of_continuous_eval (B := topDualPairing ℝ ℓ^∞(X, ℝ)) fun f ↦
     (funext fun a ↦ weakDualPullback_apply_apply g a f) ▸
       WeakDual.eval_continuous (lp.compRightInfty g f)
+
 private theorem mapsTo_weakDualPullback_range {X : Type u} (g : X → X) :
     MapsTo (weakDualPullback g)
       (Set.range (lp.DiscreteMean.toWeakDual : lp.DiscreteMean X → WeakDual ℝ ℓ^∞(X, ℝ)))
       (Set.range (lp.DiscreteMean.toWeakDual : lp.DiscreteMean X → WeakDual ℝ ℓ^∞(X, ℝ))) := by
   rintro _ ⟨m, rfl⟩
   exact ⟨m.map g, DFunLike.ext _ _ fun f ↦ by simp [weakDualPullback_apply_apply]⟩
+
 private theorem convex_range_toWeakDual {X : Type u} :
     Convex ℝ (Set.range (lp.DiscreteMean.toWeakDual : lp.DiscreteMean X → WeakDual ℝ ℓ^∞(X, ℝ))) :=
   fun φ₁ hφ₁ φ₂ hφ₂ a b ha hb hab ↦ by
     rw [lp.DiscreteMean.mem_range_toWeakDual_iff] at hφ₁ hφ₂ ⊢
     refine ⟨fun f hf ↦ add_nonneg (mul_nonneg ha (hφ₁.1 f hf)) (mul_nonneg hb (hφ₂.1 f hf)), ?_⟩
     change a * φ₁ 1 + b * φ₂ 1 = 1; rw [hφ₁.2, hφ₂.2, mul_one, mul_one, hab]
+
 /-- **Day's Fixed-Point and Reiter Equivalence Theorem** for nonempty semigroups (`List.TFAE`). -/
 theorem day_tfae {S : Type u} [Semigroup S] [Nonempty S] : List.TFAE
     [∀ (V : Type u) [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [IsTopologicalAddGroup V]
@@ -426,16 +476,19 @@ theorem day_tfae {S : Type u} [Semigroup S] [Nonempty S] : List.TFAE
   tfae_have 4 → 1 := fun h₄ _ _ _ _ _ _ _ _ hKne hKcomp hKconv _ hact ↦
     exists_fixedPoint_of_reiter hKne hKcomp hKconv hact h₄
   tfae_finish
+
 theorem isLeftAmenable_iff_forall_convexCombAction_fixedPoint {S : Type u} [Semigroup S]
     [Nonempty S] : IsLeftAmenable S ↔ ∀ (V : Type u) [AddCommGroup V] [Module ℝ V]
       [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] (K : Set V),
       K.Nonempty → IsCompact K → ∀ (hKconv : Convex ℝ K) (act : S → K → K),
       IsConvexCombAction hKconv act → ∃ x : K, ∀ s : S, act s x = x := (day_tfae (S := S)).out 3 1
+
 theorem isLeftAmenable_iff_forall_ambientAffineAction_fixedPoint {S : Type u} [Semigroup S]
     [Nonempty S] : IsLeftAmenable S ↔ ∀ (V : Type u) [AddCommGroup V] [Module ℝ V]
       [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] (K : Set V),
       K.Nonempty → IsCompact K → Convex ℝ K → ∀ (A : S → V →ᵃ[ℝ] V),
       IsAmbientAffineAction K A → ∃ x ∈ K, ∀ s : S, A s x = x := (day_tfae (S := S)).out 3 2
+
 theorem isLeftAmenable_iff_reiter {S : Type u} [Semigroup S] :
     IsLeftAmenable S ↔ ∀ (F : Finset S) (ε : ℝ), 0 < ε → ∃ p : S →₀ ℝ, 0 ≤ p ∧
       p.sum (fun _ w ↦ w) = 1 ∧
@@ -445,6 +498,7 @@ theorem isLeftAmenable_iff_reiter {S : Type u} [Semigroup S] :
   · rw [not_nonempty_iff] at hne
     refine ⟨fun hS ↦ False.elim (hne.false hS.nonempty.some), fun hR ↦ ?_⟩
     obtain ⟨p, -, hp1, -⟩ := hR ∅ 1 zero_lt_one; simp [Subsingleton.elim p 0] at hp1
+
 private theorem sum_ite_lt_sub_eq : ∀ {k : ℕ} (u : Fin (k + 1) → ℝ) (r : Fin (k + 1)),
     ∑ j : Fin k, (if j.1 < r.1 then u j.succ - u j.castSucc else 0) = u r - u 0
   | 0, u, r => by rw [Fin.eq_zero r]; simp
@@ -469,6 +523,7 @@ private theorem sum_ite_lt_sub_eq : ∀ {k : ℕ} (u : Fin (k + 1) → ℝ) (r :
         simp only [Fin.val_last, Fin.val_castSucc]; omega
       rw [hsum, sum_ite_lt_sub_eq u' r₀, ite_eq_right_iff.2 fun h ↦ absurd h hnot]
       simp [u']
+
 /-- **Frey's one-sided Følner property** for left-amenable semigroups: for every finite subset
 `S₀ : Finset S` and every `ε > 0`, there exists a finite nonempty subset `A : Finset S` such that
 `|(s A) \ A| < ε |A|` for all `s ∈ S₀`. -/
@@ -625,6 +680,7 @@ theorem exists_fixedPoint_convexCombAction (hM : Semigroup.IsLeftAmenable M) (hK
     (hKcomp : IsCompact K) (hKconv : Convex ℝ K) {act : M → K → K}
     (hact : IsConvexCombAction hKconv act) : ∃ x : K, ∀ m : M, act m x = x :=
   hM.exists_fixedPoint_convexCombAction hKne hKcomp hKconv hact.toSemigroup
+
 theorem exists_fixedPoint_ambientAffineAction (hM : Semigroup.IsLeftAmenable M) (hKne : K.Nonempty)
     (hKcomp : IsCompact K) (hKconv : Convex ℝ K) {A : M → V →ᵃ[ℝ] V}
     (hA : IsAmbientAffineAction K A) : ∃ x ∈ K, ∀ m : M, A m x = x :=
@@ -640,6 +696,7 @@ private theorem weakDualSmulAction {M : Type u} {X : Type v} [Monoid M] [MulActi
     fun _ ↦ Semigroup.mapsTo_weakDualPullback_range _⟩,
    AffineMap.ext fun φ ↦ DFunLike.ext _ _ fun f ↦ by
      simp only [Semigroup.weakDualPullback_apply_apply, AffineMap.id_apply]; congr 1; ext x; simp⟩
+
 /-- **Day's Fixed-Point and Reiter Equivalence Theorem** for monoids and unital actions. -/
 theorem day_tfae {M : Type u} [Monoid M] : List.TFAE
     [∀ (V : Type u) [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [IsTopologicalAddGroup V]
@@ -668,16 +725,19 @@ theorem day_tfae {M : Type u} [Monoid M] : List.TFAE
   tfae_have 4 → 1 := fun h₄ _ _ _ _ _ _ _ _ hKne hKcomp hKconv _ hact ↦
     Semigroup.exists_fixedPoint_of_reiter hKne hKcomp hKconv hact.toSemigroup h₄
   tfae_finish
+
 theorem isLeftAmenable_iff_forall_convexCombAction_fixedPoint {M : Type u} [Monoid M] :
     Semigroup.IsLeftAmenable M ↔ ∀ (V : Type u) [AddCommGroup V] [Module ℝ V]
       [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] (K : Set V),
       K.Nonempty → IsCompact K → ∀ (hKconv : Convex ℝ K) (act : M → K → K),
       IsConvexCombAction hKconv act → ∃ x : K, ∀ m : M, act m x = x := (day_tfae (M := M)).out 3 1
+
 theorem isLeftAmenable_iff_forall_ambientAffineAction_fixedPoint {M : Type u} [Monoid M] :
     Semigroup.IsLeftAmenable M ↔ ∀ (V : Type u) [AddCommGroup V] [Module ℝ V]
       [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] (K : Set V),
       K.Nonempty → IsCompact K → Convex ℝ K → ∀ (A : M → V →ᵃ[ℝ] V),
       IsAmbientAffineAction K A → ∃ x ∈ K, ∀ m : M, A m x = x := (day_tfae (M := M)).out 3 2
+
 theorem isLeftAmenable_iff_reiter {M : Type u} [Monoid M] :
     Semigroup.IsLeftAmenable M ↔ ∀ (F : Finset M) (ε : ℝ), 0 < ε → ∃ p : M →₀ ℝ, 0 ≤ p ∧
       p.sum (fun _ w ↦ w) = 1 ∧
@@ -773,6 +833,7 @@ theorem exists_common_fixedPoint_commuting (hKne : K.Nonempty) (hKcomp : IsCompa
   obtain ⟨xStar, hxStar⟩ := (isLeftAmenable_of_commSemigroup
     (S := M)).exists_fixedPoint_convexCombAction hKne hKcomp hKconv hact
   exact ⟨xStar, fun f hf ↦ hxStar ⟨f, Submonoid.subset_closure hf⟩⟩
+
 theorem exists_fixedPoint_isConvexCombMap (hKne : K.Nonempty) (hKcomp : IsCompact K)
     (hKconv : Convex ℝ K) {T : K → K} (hcont : Continuous T) (hconv : IsConvexCombMap hKconv T) :
     ∃ x : K, T x = x :=
@@ -785,6 +846,7 @@ namespace Monoid
 section MarkovKakutaniAndRightAbsorbing
 theorem isLeftAmenable_of_commMonoid {M : Type u} [CommMonoid M] : Semigroup.IsLeftAmenable M :=
   Semigroup.isLeftAmenable_of_commSemigroup
+
 /-- **Right-absorbing power fixed-point propagation** in any `MulAction M X`. -/
 theorem fixedPoint_of_rightAbsorbing_pow {M : Type u} [Monoid M] {X : Type v} [MulAction M X]
     {t₀ : M} (ht₀ : ∀ m : M, ∃ a b : ℕ, m * t₀ ^ a = t₀ ^ b) {x : X} (hx : t₀ • x = x)
@@ -793,6 +855,7 @@ theorem fixedPoint_of_rightAbsorbing_pow {M : Type u} [Monoid M] {X : Type v} [M
     induction n with | zero => simp | succ n ih => rw [pow_succ', mul_smul, ih, hx]
   obtain ⟨a, b, hab⟩ := ht₀ m; calc m • x = m • ((t₀ ^ a) • x) := by rw [hpow a]
     _ = x := by rw [← mul_smul, hab, hpow b]
+
 /-- **Right-absorbing power amenability criterion** for monoids. -/
 theorem isLeftAmenable_of_rightAbsorbing_pow {M : Type u} [Monoid M]
     (h : ∃ t₀ : M, ∀ m : M, ∃ a b : ℕ, m * t₀ ^ a = t₀ ^ b) : Semigroup.IsLeftAmenable M := by
@@ -858,6 +921,7 @@ private theorem isLeftAmenable_of_semiconj_factors {A : Type u} {B : Type v} {M 
   refine ⟨xStar, fun m ↦ ?_⟩; rcases hgen m with ⟨a, b, rfl⟩ | ⟨b, a, rfl⟩
   · rw [hactS.map_mul, hxB b, hxA a]
   · rw [hactS.map_mul, hxA a, hxB b]
+
 /-- **Right semidirect product permanence** (`Monoid.SemidirectRight`, unconditional). -/
 theorem isLeftAmenable_semidirectRight {S : Type u} {T : Type v} [Monoid S] [Monoid T]
     (ψ : Sᵐᵒᵖ →* Monoid.End T) (hS : Semigroup.IsLeftAmenable S)
@@ -866,6 +930,7 @@ theorem isLeftAmenable_semidirectRight {S : Type u} {T : Type v} [Monoid S] [Mon
     (Monoid.SemidirectRight.inr (ψ := ψ)) (Monoid.SemidirectRight.inl (ψ := ψ))
     (fun s t ↦ ⟨ψ (MulOpposite.op s) t, Monoid.SemidirectRight.inr_mul_inl t s⟩)
     (fun x ↦ Or.inr ⟨x.left, x.right, (Monoid.SemidirectRight.inl_left_mul_inr_right x).symm⟩)
+
 /-- **Left semidirect product permanence** (`Monoid.SemidirectLeft` by surjective endomorphisms). -/
 theorem isLeftAmenable_semidirectLeft_of_surjective {T : Type u} {S : Type v} [Monoid T]
     [Monoid S] (φ : S →* Monoid.End T) (hφ : ∀ s : S, Surjective (φ s))
@@ -875,6 +940,7 @@ theorem isLeftAmenable_semidirectLeft_of_surjective {T : Type u} {S : Type v} [M
     (Monoid.SemidirectLeft.inl (φ := φ)) (Monoid.SemidirectLeft.inr (φ := φ))
     (fun s t ↦ let ⟨t', ht'⟩ := hφ s t; ⟨t', ht' ▸ (Monoid.SemidirectLeft.inr_mul_inl s t').symm⟩)
     (fun x ↦ Or.inl ⟨x.left, x.right, (Monoid.SemidirectLeft.inl_left_mul_inr_right x).symm⟩)
+
 theorem isLeftAmenable_prod {S : Type u} {T : Type v} [Monoid S] [Monoid T]
     (hS : Semigroup.IsLeftAmenable S) (hT : Semigroup.IsLeftAmenable T) :
     Semigroup.IsLeftAmenable (S × T) :=
@@ -909,6 +975,7 @@ theorem exists_invariant_discreteMean_of_isLeftAmenable {M : Type u} {X : Type v
     (weakDualSmulAction (M := M) (X := X))
   refine ⟨μ, fun m ↦ lp.DiscreteMean.toWeakDual_injective (DFunLike.ext _ _ fun f ↦ ?_)⟩
   simpa [Semigroup.weakDualPullback_apply_apply] using DFunLike.congr_fun (hfix m) f
+
 /-- **Disjoint-range non-amenability criterion** via pushforward on `lp.DiscreteMean X`. -/
 theorem not_isLeftAmenable_of_disjoint_smul_range {M : Type u} {X : Type v} [Monoid M]
     [Nonempty X] [MulAction M X]
@@ -933,20 +1000,24 @@ def IsTopologicallyAmenable (M : Type u) [Monoid M] [TopologicalSpace M] : Prop 
     [ContinuousSMul ℝ V] [T2Space V] (K : Set V), K.Nonempty → IsCompact K →
     ∀ (hKconv : Convex ℝ K) (act : M → K → K), IsConvexCombAction hKconv act →
     Continuous (fun p : M × K ↦ act p.1 p.2) → ∃ x : K, ∀ m : M, act m x = x
+
 theorem isTopologicallyAmenable_def (M : Type u) [Monoid M] [TopologicalSpace M] :
     IsTopologicallyAmenable M = ∀ (V : Type u) [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
       [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] (K : Set V), K.Nonempty →
       IsCompact K → ∀ (hKconv : Convex ℝ K) (act : M → K → K), IsConvexCombAction hKconv act →
       Continuous (fun p : M × K ↦ act p.1 p.2) → ∃ x : K, ∀ m : M, act m x = x := (rfl)
+
 theorem isTopologicallyAmenable_iff (M : Type u) [Monoid M] [TopologicalSpace M] :
     IsTopologicallyAmenable M ↔ ∀ (V : Type u) [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
       [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V] (K : Set V), K.Nonempty →
       IsCompact K → ∀ (hKconv : Convex ℝ K) (act : M → K → K), IsConvexCombAction hKconv act →
       Continuous (fun p : M × K ↦ act p.1 p.2) → ∃ x : K, ∀ m : M, act m x = x := Iff.rfl
+
 theorem IsTopologicallyAmenable.of_isLeftAmenable {M : Type u} [Monoid M] [TopologicalSpace M]
     (hM : Semigroup.IsLeftAmenable M) : IsTopologicallyAmenable M :=
   fun _ _ _ _ _ _ _ _ hKne hKcomp hKconv _ hact _ ↦
     exists_fixedPoint_convexCombAction hM hKne hKcomp hKconv hact
+
 theorem isTopologicallyAmenable_iff_isLeftAmenable {M : Type u} [Monoid M] [TopologicalSpace M]
     [DiscreteTopology M] : IsTopologicallyAmenable M ↔ Semigroup.IsLeftAmenable M := by
   refine ⟨fun htop ↦ ?_, IsTopologicallyAmenable.of_isLeftAmenable⟩
@@ -956,6 +1027,7 @@ theorem isTopologicallyAmenable_iff_isLeftAmenable {M : Type u} [Monoid M] [Topo
   rw [nhds_prod_eq]
   refine Filter.mem_prod_iff.2 ⟨{m}, (isOpen_discrete ({m} : Set M)).mem_nhds rfl, act m ⁻¹' W,
     (hact.toSemigroup.continuous m).continuousAt.preimage_mem_nhds hW, fun ⟨_, _⟩ ⟨rfl, h⟩ ↦ h⟩
+
 private theorem fixedPoint_of_denseRange {M₁ : Type u} {M₂ : Type v} {K : Type*}
     [TopologicalSpace M₂] [TopologicalSpace K] [T2Space K] {act : M₂ → K → K}
     (hj : Continuous (fun p : M₂ × K ↦ act p.1 p.2)) {f : M₁ → M₂} (hf : DenseRange f)
@@ -965,6 +1037,7 @@ private theorem fixedPoint_of_denseRange {M₁ : Type u} {M₂ : Type v} {K : Ty
   have hsub : Set.range f ⊆ {m : M₂ | act m xStar = xStar} := by rintro _ ⟨m₁, rfl⟩; exact hx m₁
   exact Set.eq_univ_iff_forall.1
     (Set.eq_univ_of_univ_subset (hf.closure_eq ▸ closure_minimal hsub hZ)) m₂
+
 /-- **Dense-range transfer of topological amenability** along continuous monoid homomorphisms. -/
 theorem IsTopologicallyAmenable.of_continuous_denseRange {M₁ M₂ : Type u}
     [Monoid M₁] [TopologicalSpace M₁] [Monoid M₂] [TopologicalSpace M₂]
@@ -979,6 +1052,7 @@ theorem IsTopologicallyAmenable.of_continuous_denseRange {M₁ M₂ : Type u}
   obtain ⟨xStar, hxStar⟩ := hM₁ V K hKne hKcomp hKconv act₁ hact₁
     (hj.comp (hf_cont.prodMap continuous_id))
   exact ⟨xStar, fixedPoint_of_denseRange hj hf_dense hxStar⟩
+
 /-- **Dense-range transfer from abstractly left-amenable monoids** (no continuity needed on `f`). -/
 theorem IsTopologicallyAmenable.of_isLeftAmenable_denseRange {M₁ : Type u} {M₂ : Type v}
     [Monoid M₁] [Monoid M₂] [TopologicalSpace M₂] (hM₁ : Semigroup.IsLeftAmenable M₁)
@@ -998,6 +1072,7 @@ theorem isLeftAmenable_rightZeroSemigroup {α : Type u} [Nonempty α] :
     IsLeftAmenable (RightZeroSemigroup α) :=
   ⟨lp.DiscreteMean.eval ⟨Classical.arbitrary α⟩, fun s ↦ by
     rw [lp.DiscreteMean.map_eval, RightZeroSemigroup.mul_eq]⟩
+
 theorem not_isLeftAmenable_leftZeroSemigroup {α : Type u} [Nontrivial α] :
     ¬ IsLeftAmenable (LeftZeroSemigroup α) :=
   let ⟨a, b, hab⟩ := exists_pair_ne α
@@ -1008,6 +1083,7 @@ namespace Monoid
 theorem isLeftAmenable_multiplicative_nat :
     Nontrivial (Multiplicative ℕ) ∧ Semigroup.IsLeftAmenable (Multiplicative ℕ) :=
   ⟨⟨Multiplicative.ofAdd 0, Multiplicative.ofAdd 1, by decide⟩, isLeftAmenable_of_commMonoid⟩
+
 theorem not_isLeftAmenable_withOne_leftZeroSemigroup {α : Type u} [Nontrivial α] :
     ¬ Semigroup.IsLeftAmenable (WithOne (Semigroup.LeftZeroSemigroup α)) := by
   obtain ⟨a, b, hab⟩ := exists_pair_ne α; let W := WithOne (Semigroup.LeftZeroSemigroup α)
@@ -1021,6 +1097,7 @@ theorem not_isLeftAmenable_withOne_leftZeroSemigroup {α : Type u} [Nontrivial �
     (e₂ := ((⟨b⟩ : Semigroup.LeftZeroSemigroup α) : W))
     (fun h ↦ hab (congrArg Semigroup.LeftZeroSemigroup.val (WithOne.coe_inj.1 h)))
     (hleft a) (hleft b)
+
 theorem not_isLeftAmenable_freeMonoid {α : Type u} [Nontrivial α] :
     ¬ Semigroup.IsLeftAmenable (FreeMonoid α) := by
   obtain ⟨a, b, hab⟩ := exists_pair_ne α

@@ -141,14 +141,18 @@ theorem instShelfQuotient_unique (c : Setoid S) [IsCongruence c] (inst : Shelf (
 
 /-- Canonical surjective projection shelf homomorphism `S →◃ Quotient c`. -/
 def quotientMk (c : Setoid S) [IsCongruence c] : S →◃ Quotient c := ⟨Quotient.mk c, rfl⟩
+
 /-- Definitional unfolding of `Shelf.quotientMk`. -/
 theorem quotientMk_def (c : Setoid S) [IsCongruence c] : ⇑(quotientMk c) = Quotient.mk c := rfl
+
 /-- Evaluation of `Shelf.quotientMk c` at `x : S`. -/
 @[simp, grind =] theorem quotientMk_apply (c : Setoid S) [IsCongruence c] (x : S) :
     quotientMk c x = Quotient.mk c x := rfl
+
 /-- The canonical quotient projection `Shelf.quotientMk c` is surjective. -/
 theorem surjective_quotientMk (c : Setoid S) [IsCongruence c] :
     Function.Surjective (quotientMk c) := Quotient.mk_surjective
+
 /-- The kernel equivalence relation of `Shelf.quotientMk c` equals `c`. -/
 @[simp, grind =] theorem ker_quotientMk (c : Setoid S) [IsCongruence c] :
     Setoid.ker (quotientMk c) = c := Setoid.ext fun _ _ ↦ Quotient.eq
@@ -163,10 +167,12 @@ def quotientLift (c : Setoid S) [IsCongruence c] (f : S →◃ T)
 /-- Definitional unfolding of `Shelf.quotientLift`. -/
 theorem quotientLift_def (c : Setoid S) [IsCongruence c] (f : S →◃ T)
     (hf : ∀ x x', c x x' → f x = f x') : ⇑(quotientLift c f hf) = Quotient.lift f hf := rfl
+
 /-- Evaluation of `Shelf.quotientLift c f hf` on a quotient class `Quotient.mk c x`. -/
 @[simp, grind =] theorem quotientLift_mk (c : Setoid S) [IsCongruence c] (f : S →◃ T)
     (hf : ∀ x x', c x x' → f x = f x') (x : S) :
     quotientLift c f hf (Quotient.mk c x) = f x := rfl
+
 /-- Composing `Shelf.quotientLift c f hf` with `Shelf.quotientMk c` recovers `f`. -/
 @[simp, grind =] theorem quotientLift_comp_quotientMk (c : Setoid S) [IsCongruence c] (f : S →◃ T)
     (hf : ∀ x x', c x x' → f x = f x') : (quotientLift c f hf).comp (quotientMk c) = f :=
@@ -258,12 +264,15 @@ variable {S T : Type*} [Shelf S] [Shelf T]
 /-- Corestriction of a shelf homomorphism `f : S →◃ T` to its image subshelf `f.srange`. -/
 def rangeRestrict (f : S →◃ T) : S →◃ f.srange :=
   ⟨fun x ↦ ⟨f x, f.mem_srange.mpr ⟨x, rfl⟩⟩, Subtype.ext f.map_act⟩
+
 /-- Definitional unfolding of `ShelfHom.rangeRestrict`. -/
 theorem rangeRestrict_def (f : S →◃ T) (x : S) :
     rangeRestrict f x = ⟨f x, f.mem_srange.mpr ⟨x, rfl⟩⟩ := rfl
+
 /-- Underlying value in `T` of `ShelfHom.rangeRestrict f x`. -/
 @[simp, grind =] theorem coe_rangeRestrict_apply (f : S →◃ T) (x : S) :
     (rangeRestrict f x : T) = f x := rfl
+
 /-- Corestriction `f.rangeRestrict : S →◃ f.srange` is surjective. -/
 theorem surjective_rangeRestrict (f : S →◃ T) : Function.Surjective f.rangeRestrict := by
   rintro ⟨y, hy⟩; obtain ⟨x, rfl⟩ := f.mem_srange.mp hy; exact ⟨x, rfl⟩
@@ -280,9 +289,11 @@ noncomputable def quotientKerEquivRange (f : S →◃ T) : Quotient (Setoid.ker 
 /-- Evaluation of `ShelfHom.quotientKerEquivRange` as a subtype element of `f.srange`. -/
 theorem quotientKerEquivRange_mk (f : S →◃ T) (x : S) :
     quotientKerEquivRange f (Quotient.mk (Setoid.ker f) x) = f.rangeRestrict x := rfl
+
 /-- Underlying value in `T` of `ShelfHom.quotientKerEquivRange f` on a quotient class. -/
 @[simp, grind =] theorem coe_quotientKerEquivRange_mk (f : S →◃ T) (x : S) :
     (quotientKerEquivRange f (Quotient.mk (Setoid.ker f) x) : T) = f x := rfl
+
 /-- Inverse of `ShelfHom.quotientKerEquivRange f` applied to `f.rangeRestrict x`. -/
 @[simp, grind =] theorem quotientKerEquivRange_symm_rangeRestrict (f : S →◃ T) (x : S) :
     (quotientKerEquivRange f).symm (f.rangeRestrict x) = Quotient.mk (Setoid.ker f) x :=
@@ -296,12 +307,15 @@ variable {R T : Type*} [Rack R] [Rack T]
 `f.rackRange`. -/
 def rackRangeRestrict (f : R →◃ T) : R →◃ f.rackRange :=
   ⟨fun x ↦ ⟨f x, f.mem_rackRange.mpr ⟨x, rfl⟩⟩, Subtype.ext f.map_act⟩
+
 /-- Definitional unfolding of `ShelfHom.rackRangeRestrict`. -/
 theorem rackRangeRestrict_def (f : R →◃ T) (x : R) :
     rackRangeRestrict f x = ⟨f x, f.mem_rackRange.mpr ⟨x, rfl⟩⟩ := rfl
+
 /-- Underlying value in `T` of `ShelfHom.rackRangeRestrict f x`. -/
 @[simp, grind =] theorem coe_rackRangeRestrict_apply (f : R →◃ T) (x : R) :
     (rackRangeRestrict f x : T) = f x := rfl
+
 /-- Corestriction `f.rackRangeRestrict : R →◃ f.rackRange` is surjective. -/
 theorem surjective_rackRangeRestrict (f : R →◃ T) : Function.Surjective f.rackRangeRestrict := by
   rintro ⟨y, hy⟩; obtain ⟨x, rfl⟩ := f.mem_rackRange.mp hy; exact ⟨x, rfl⟩
@@ -319,9 +333,11 @@ noncomputable def quotientKerEquivRackRange (f : R →◃ T) :
 /-- Evaluation of `ShelfHom.quotientKerEquivRackRange` as a subtype element of `f.rackRange`. -/
 theorem quotientKerEquivRackRange_mk (f : R →◃ T) (x : R) :
     quotientKerEquivRackRange f (Quotient.mk (Setoid.ker f) x) = f.rackRangeRestrict x := rfl
+
 /-- Underlying value in `T` of `ShelfHom.quotientKerEquivRackRange f` on a quotient class. -/
 @[simp, grind =] theorem coe_quotientKerEquivRackRange_mk (f : R →◃ T) (x : R) :
     (quotientKerEquivRackRange f (Quotient.mk (Setoid.ker f) x) : T) = f x := rfl
+
 /-- Inverse of `ShelfHom.quotientKerEquivRackRange f` applied to `f.rackRangeRestrict x`. -/
 @[simp, grind =] theorem quotientKerEquivRackRange_symm_rackRangeRestrict (f : R →◃ T) (x : R) :
     (quotientKerEquivRackRange f).symm (f.rackRangeRestrict x) = Quotient.mk (Setoid.ker f) x :=
@@ -353,6 +369,7 @@ def nonnegCollapseSetoid : Setoid IntShift where
 /-- Definitional unfolding of `Rack.IntShift.nonnegCollapseSetoid`. -/
 theorem nonnegCollapseSetoid_def :
     nonnegCollapseSetoid.r = fun x y ↦ x = y ∨ (0 ≤ x.val ∧ 0 ≤ y.val) := rfl
+
 /-- Explicit relation characterization for `Rack.IntShift.nonnegCollapseSetoid`. -/
 @[simp, grind =] theorem nonnegCollapseSetoid_rel (x y : IntShift) :
     nonnegCollapseSetoid x y ↔ x = y ∨ (0 ≤ x.val ∧ 0 ≤ y.val) := Iff.rfl
@@ -398,6 +415,7 @@ def retractSetoid : Setoid R where
 variable (R) in
 /-- Definitional unfolding of `Rack.retractSetoid`. -/
 theorem retractSetoid_def : (retractSetoid R).r = fun x y : R ↦ ∀ z : R, x ◃ z = y ◃ z := rfl
+
 /-- Explicit relation characterization for `Rack.retractSetoid R`. -/
 @[simp, grind =] theorem retractSetoid_rel (x y : R) :
     retractSetoid R x y ↔ ∀ z : R, x ◃ z = y ◃ z := Iff.rfl
@@ -424,29 +442,37 @@ instance instIsCongruenceRetractSetoid : IsCongruence (retractSetoid R) := by
 variable (R) in
 /-- The retract quotient carrier `Ret R = R / ~_ret` of a rack `R`. -/
 def Ret : Type _ := Quotient (retractSetoid R)
+
 variable (R) in
 /-- Definitional unfolding of `Rack.Ret`. -/
 theorem ret_def : Ret R = Quotient (retractSetoid R) := rfl
 
 /-- Canonical quotient rack structure on `Rack.Ret R`. -/
 instance instRackRet : Rack (Ret R) := instRackQuotient (retractSetoid R)
+
 /-- `Rack.Ret R` is finite whenever `R` is finite. -/
 instance instFiniteRet [Finite R] : Finite (Ret R) := Quotient.finite (retractSetoid R)
+
 /-- `Rack.Ret R` is nonempty whenever `R` is nonempty. -/
 instance instNonemptyRet [h : Nonempty R] : Nonempty (Ret R) :=
   h.map (Quotient.mk (retractSetoid R))
 
 /-- Canonical projection `R → Rack.Ret R` sending `x` to its retraction class. -/
 def retMk (x : R) : Ret R := Quotient.mk (retractSetoid R) x
+
 /-- Definitional unfolding of `Rack.retMk`. -/
 theorem retMk_def (x : R) : retMk x = Quotient.mk (retractSetoid R) x := rfl
+
 /-- Equality criterion for classes `Rack.retMk x = Rack.retMk y` in `Rack.Ret R`. -/
 @[simp, grind =] theorem retMk_eq_iff {x y : R} :
     retMk x = retMk y ↔ ∀ z : R, x ◃ z = y ◃ z := Quotient.eq
+
 /-- Forward rack action on `Rack.retMk` representatives in `Rack.Ret R`. -/
 @[simp, grind =] theorem retMk_act (x y : R) : retMk x ◃ retMk y = retMk (x ◃ y) := rfl
+
 /-- Inverse rack action on `Rack.retMk` representatives in `Rack.Ret R`. -/
 @[simp, grind =] theorem retMk_invAct (x y : R) : retMk x ◃⁻¹ retMk y = retMk (x ◃⁻¹ y) := rfl
+
 variable (R) in
 /-- Surjectivity of `Rack.retMk : R → Rack.Ret R`. -/
 theorem surjective_retMk : Function.Surjective (retMk : R → Ret R) := Quotient.mk_surjective
@@ -454,14 +480,18 @@ theorem surjective_retMk : Function.Surjective (retMk : R → Ret R) := Quotient
 variable (R) in
 /-- Canonical surjective retraction shelf homomorphism `R →◃ Rack.Ret R`. -/
 def retHom : R →◃ Ret R := Shelf.quotientMk (retractSetoid R)
+
 variable (R) in
 /-- Definitional unfolding of `Rack.retHom`. -/
 theorem retHom_def : retHom R = Shelf.quotientMk (retractSetoid R) := rfl
+
 /-- Evaluation of `Rack.retHom R` at `x : R`. -/
 @[simp, grind =] theorem retHom_apply (x : R) : retHom R x = retMk x := rfl
+
 variable (R) in
 /-- Surjectivity of the retraction homomorphism `Rack.retHom R`. -/
 theorem surjective_retHom : Function.Surjective (retHom R) := Quotient.mk_surjective
+
 variable (R) in
 /-- The kernel equivalence relation of `Rack.retHom R` equals `Rack.retractSetoid R`. -/
 @[simp, grind =] theorem ker_retHom : Setoid.ker (retHom R) = retractSetoid R :=
@@ -681,8 +711,10 @@ exhibiting a non-quandle simple rack with `retractSetoid = ⊤` and `¬ Shelf.Is
 namespace ZModTwoFlip
 /-- Canonical bijection between `Rack.ZModTwoFlip` and `ZMod 2`. -/
 def equiv : ZModTwoFlip ≃ ZMod 2 := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `Rack.ZModTwoFlip.equiv`. -/
 @[simp, grind =] theorem equiv_apply (x : ZModTwoFlip) : equiv x = x.val := rfl
+
 /-- Evaluation of `Rack.ZModTwoFlip.equiv.symm`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : ZMod 2) : equiv.symm x = ofVal x := rfl
 
@@ -691,18 +723,25 @@ instance instRack : Rack ZModTwoFlip where
   act _ y := ⟨y.val + 1⟩; self_distrib := rfl; invAct _ y := ⟨y.val - 1⟩
   left_inv _ y := ZModTwoFlip.ext (add_sub_cancel_right y.val 1)
   right_inv _ y := ZModTwoFlip.ext (sub_add_cancel y.val 1)
+
 /-- Underlying `ZMod 2` value of `x ◃ y` in `Rack.ZModTwoFlip`. -/
 @[simp, grind =] theorem val_act (x y : ZModTwoFlip) : (x ◃ y).val = y.val + 1 := rfl
+
 /-- Underlying `ZMod 2` value of `x ◃⁻¹ y` in `Rack.ZModTwoFlip`. -/
 @[simp, grind =] theorem val_invAct (x y : ZModTwoFlip) : (x ◃⁻¹ y).val = y.val - 1 := rfl
+
 /-- `Rack.ZModTwoFlip` carries a `Fintype` structure inherited from `ZMod 2`. -/
 instance instFintype : Fintype ZModTwoFlip := Fintype.ofEquiv (ZMod 2) equiv.symm
+
 /-- `Rack.ZModTwoFlip` is nontrivial (`0 ≠ 1`). -/
 instance instNontrivial : Nontrivial ZModTwoFlip := equiv.symm.injective.nontrivial
+
 /-- `Rack.ZModTwoFlip` has decidable equality inherited from `ZMod 2`. -/
 instance instDecidableEq : DecidableEq ZModTwoFlip := equiv.decidableEq
+
 /-- `Rack.ZModTwoFlip` has finite cardinality `2`. -/
 @[simp] theorem card_eq_two : Fintype.card ZModTwoFlip = 2 := by decide
+
 /-- `Rack.ZModTwoFlip` has `Nat.card` equal to `2`. -/
 theorem natCard_eq_two : Nat.card ZModTwoFlip = 2 :=
   (Nat.card_congr equiv).trans (Nat.card_zmod 2)

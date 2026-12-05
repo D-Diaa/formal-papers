@@ -332,10 +332,15 @@ instance instGroup : Group (Quotient X G) where
   zpow_neg' n q := by induction q with | h f => exact congrArg mk (DivInvMonoid.zpow_neg' n f)
 
 @[simp, grind =] theorem mk_one : mk (1 : C(X, G)) = 1 := rfl
+
 @[simp, grind =] theorem mk_mul (f g : C(X, G)) : mk (f * g) = mk f * mk g := rfl
+
 @[simp, grind =] theorem mk_inv (f : C(X, G)) : mk f⁻¹ = (mk f)⁻¹ := rfl
+
 @[simp, grind =] theorem mk_div (f g : C(X, G)) : mk (f / g) = mk f / mk g := rfl
+
 @[simp, grind =] theorem mk_pow (f : C(X, G)) (n : ℕ) : mk (f ^ n) = mk f ^ n := rfl
+
 @[simp, grind =] theorem mk_zpow (f : C(X, G)) (z : ℤ) : mk (f ^ z) = mk f ^ z := rfl
 
 /-- A continuous map into a topological group represents `1` in `[X, G]` if and only if it is
@@ -365,6 +370,7 @@ def precompMulHom (φ : C(X', X)) : Quotient X G →* Quotient X' G where
   map_mul' q₁ q₂ := by induction q₁, q₂ using Quotient.ind₂ with | h f g => rfl
 
 theorem precompMulHom_def (φ : C(X', X)) : ⇑(precompMulHom (G := G) φ) = compLeft φ := rfl
+
 theorem precompMulHom_apply (φ : C(X', X)) (q : Quotient X G) :
     precompMulHom φ q = compLeft φ q := rfl
 

@@ -39,17 +39,21 @@ open scoped PaperLib.Group
 private def simpleComm {H : Type*} [Group H] : ∀ k : ℕ, (Fin (k + 1) → H) → H
   | 0, f => f 0
   | k + 1, f => ⁅f 0, simpleComm k (Fin.tail f)⁆
+
 private lemma simpleComm_mem {H : Type*} [Group H] :
     ∀ (k : ℕ) (f : Fin (k + 1) → H), simpleComm k f ∈ lowerCentralSeriesOne H (k + 1)
   | 0, f => mem_lowerCentralSeriesOne_one (f 0)
   | k + 1, f => comm_mem_lowerCentralSeriesOne_succ (f 0) (simpleComm_mem k (Fin.tail f))
+
 private def simpleCommFactor {H : Type*} [Group H] (k : ℕ) (f : Fin (k + 1) → H) :
     LowerCentralFactor H (k + 1) := QuotientGroup.mk ⟨simpleComm k f, simpleComm_mem k f⟩
+
 private lemma simpleCommFactor_succ {H : Type*} [Group H] (k : ℕ) (f : Fin (k + 2) → H) :
     simpleCommFactor (k + 1) f = lowerCentralPairing H (Nat.succ_pos k)
       (QuotientGroup.mk ⟨f 0, mem_lowerCentralSeriesOne_one (f 0)⟩)
       (simpleCommFactor k (Fin.tail f)) := by
   rw [simpleCommFactor, simpleCommFactor, lowerCentralPairing_mk_mk]; rfl
+
 private lemma simpleCommFactor_pow {H : Type*} [Group H] :
     ∀ (k : ℕ) (f : Fin (k + 1) → H) (e : Fin (k + 1) → ℕ),
       simpleCommFactor k (fun i ↦ f i ^ e i) = (simpleCommFactor k f) ^ (∏ i : Fin (k + 1), e i)
@@ -64,6 +68,7 @@ private lemma simpleCommFactor_pow {H : Type*} [Group H] :
         LowerCentralFactor H 1) = (QuotientGroup.mk ⟨f 0, mem_lowerCentralSeriesOne_one _⟩) ^ e 0 :=
       by rw [← QuotientGroup.mk_pow]; congr 1
     rw [hpow0, map_pow, MonoidHom.pow_apply, ← pow_mul]
+
 private lemma inv_mem_cayleyBall {H : Type*} [Group H] {T : Set H} (hinv : T⁻¹ = T) :
     ∀ {n : ℕ} {x : H}, x ∈ cayleyBall T n → x⁻¹ ∈ cayleyBall T n
   | 0, x, hx => by rw [cayleyBall_zero, Set.mem_singleton_iff] at hx ⊢; rw [hx, inv_one]
@@ -71,6 +76,7 @@ private lemma inv_mem_cayleyBall {H : Type*} [Group H] {T : Set H} (hinv : T⁻�
     rw [cayleyBall_succ] at hx; rcases hx with ⟨a, ha, b, hb, rfl⟩
     rw [mul_inv_rev, show n + 1 = 1 + n by omega, cayleyBall_add, cayleyBall_one]
     exact ⟨b⁻¹, hinv ▸ Set.inv_mem_inv.mpr hb, a⁻¹, inv_mem_cayleyBall hinv ha, rfl⟩
+
 private lemma pow_mem_cayleyBall {H : Type*} [Group H] {T : Set H} (h1 : (1 : H) ∈ T) {x : H}
     (hx : x ∈ T) {m n : ℕ} (hmn : m ≤ n) : x ^ m ∈ cayleyBall T n :=
   cayleyBall_mono h1 hmn <| by
@@ -78,6 +84,7 @@ private lemma pow_mem_cayleyBall {H : Type*} [Group H] {T : Set H} (h1 : (1 : H)
     induction m with
     | zero => rw [pow_zero, cayleyBall_zero]; exact Set.mem_singleton 1
     | succ k ih => rw [pow_succ, cayleyBall_succ]; exact ⟨x ^ k, ih, x, hx, rfl⟩
+
 private lemma list_prod_mem_cayleyBall {H : Type*} [Group H] {T : Set H} {α : Type*}
     (g : α → H) (w : α → ℕ) (l : List α) (hw : ∀ a ∈ l, g a ∈ cayleyBall T (w a)) :
     (l.map g).prod ∈ cayleyBall T (l.map w).sum := by
@@ -86,9 +93,11 @@ private lemma list_prod_mem_cayleyBall {H : Type*} [Group H] {T : Set H} {α : T
   | cons a rest ih =>
     simp only [List.map_cons, List.prod_cons, List.sum_cons, cayleyBall_add]
     exact Set.mul_mem_mul (hw a List.mem_cons_self) (ih fun b hb ↦ hw b (List.mem_cons_of_mem a hb))
+
 private def commLen : ℕ → ℕ
   | 0 => 1
   | k + 1 => 2 + 2 * commLen k
+
 private lemma simpleComm_pow_mem_cayleyBall {H : Type*} [Group H] {T : Set H}
     (hT : IsFiniteSymmGenSet T) :
     ∀ (k : ℕ) (f : Fin (k + 1) → H) (_ : ∀ i, f i ∈ T) (e : Fin (k + 1) → ℕ) {n : ℕ}
@@ -104,6 +113,7 @@ private lemma simpleComm_pow_mem_cayleyBall {H : Type*} [Group H] {T : Set H}
       cayleyBall_add, cayleyBall_add, cayleyBall_add]
     exact Set.mul_mem_mul (Set.mul_mem_mul (Set.mul_mem_mul ha hb)
       (inv_mem_cayleyBall hT.inv_eq_self ha)) (inv_mem_cayleyBall hT.inv_eq_self hb)
+
 private lemma base_n_expansion {n : ℕ} (hn : 1 ≤ n) :
     ∀ (k m : ℕ), m < n ^ (k + 1) → ∑ j : Fin (k + 1), ((m / n ^ j.val) % n) * n ^ j.val = m
   | 0, m, hm => by
@@ -117,6 +127,7 @@ private lemma base_n_expansion {n : ℕ} (hn : 1 ≤ n) :
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ ↦ by
         rw [Nat.div_div_eq_div_mul, pow_succ']; ring,
       base_n_expansion hn k (m / n) hq_lt, add_comm, Nat.div_add_mod]
+
 private lemma prod_base_exp (k n d : ℕ) (j : Fin (k + 1)) :
     ∏ i : Fin (k + 1), (if i.val < j.val then n else if i.val = j.val then d else 1) =
       d * n ^ j.val := by
@@ -128,12 +139,15 @@ private lemma prod_base_exp (k n d : ℕ) (j : Fin (k + 1)) :
         Nat.succ_ne_zero, Finset.prod_const_one, mul_one, pow_zero]
     · simp only [Fin.val_zero, Fin.val_succ, Nat.zero_lt_succ, ↓reduceIte,
         Nat.succ_lt_succ_iff, Nat.succ_inj]; rw [ih j', pow_succ']; ring
+
 private lemma list_prod_finRange {M : Type*} [CommMonoid M] (n : ℕ) (g : Fin n → M) :
     ((List.finRange n).map g).prod = ∏ j : Fin n, g j := by
   rw [← Fin.prod_ofFn]; congr 1; exact List.ext_getElem (by simp) fun i hi _ ↦ by simp
+
 private lemma list_sum_finRange (n : ℕ) (g : Fin n → ℕ) :
     ((List.finRange n).map g).sum = ∑ j : Fin n, g j := by
   rw [← Fin.sum_ofFn]; congr 1; exact List.ext_getElem (by simp) fun i hi _ ↦ by simp
+
 private lemma sum_fin_succ_eq_Icc (s : ℕ) (g : ℕ → ℕ) :
     ∑ k' : Fin s, g (k'.val + 1) = ∑ k ∈ Finset.Icc 1 s, g k :=
   Finset.sum_bij (fun k' _ ↦ k'.val + 1) (fun k' _ ↦ Finset.mem_Icc.mpr ⟨Nat.succ_pos _, k'.isLt⟩)

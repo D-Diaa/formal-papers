@@ -44,9 +44,11 @@ satisfies `|p.balayageArea| * (polygonalCCNorm L (0, 0, 1)) ^ 2 ≤ (p.minkowski
 def HasPolygonalBusemannIsoperimetry (L : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
   ∀ p : HorizPolygonalPath, p.endpoint = 0 →
     |p.balayageArea| * (polygonalCCNorm L (0, 0, 1)) ^ 2 ≤ (p.minkowskiLength L) ^ 2
+
 lemma hasPolygonalBusemannIsoperimetry_def (L : Set (EuclideanSpace ℝ (Fin 2))) :
     HasPolygonalBusemannIsoperimetry L = (∀ p : HorizPolygonalPath, p.endpoint = 0 →
       |p.balayageArea| * (polygonalCCNorm L (0, 0, 1)) ^ 2 ≤ (p.minkowskiLength L) ^ 2) := rfl
+
 @[simp, grind =] lemma hasPolygonalBusemannIsoperimetry_iff {L : Set (EuclideanSpace ℝ (Fin 2))} :
     HasPolygonalBusemannIsoperimetry L ↔ ∀ p : HorizPolygonalPath, p.endpoint = 0 →
       |p.balayageArea| * (polygonalCCNorm L (0, 0, 1)) ^ 2 ≤ (p.minkowskiLength L) ^ 2 := Iff.rfl
@@ -55,8 +57,10 @@ lemma hasPolygonalBusemannIsoperimetry_def (L : Set (EuclideanSpace ℝ (Fin 2))
 `polygonalCCNorm L p.toHeisenberg`. -/
 def IsPolygonalCCGeodesic (L : Set (EuclideanSpace ℝ (Fin 2))) (p : HorizPolygonalPath) : Prop :=
   p.minkowskiLength L = polygonalCCNorm L p.toHeisenberg
+
 lemma isPolygonalCCGeodesic_def (L : Set (EuclideanSpace ℝ (Fin 2))) (p : HorizPolygonalPath) :
     IsPolygonalCCGeodesic L p = (p.minkowskiLength L = polygonalCCNorm L p.toHeisenberg) := rfl
+
 @[simp, grind =] lemma isPolygonalCCGeodesic_iff {L : Set (EuclideanSpace ℝ (Fin 2))}
     {p : HorizPolygonalPath} :
     IsPolygonalCCGeodesic L p ↔ p.minkowskiLength L = polygonalCCNorm L p.toHeisenberg := Iff.rfl
@@ -65,10 +69,12 @@ lemma isPolygonalCCGeodesic_def (L : Set (EuclideanSpace ℝ (Fin 2))) (p : Hori
 def IsUnstablePolygonalPath (L : Set (EuclideanSpace ℝ (Fin 2))) (p : HorizPolygonalPath) : Prop :=
   ∃ s₁ s₂ : EuclideanSpace ℝ (Fin 2), Convex.IsAdjacentExtremePair L s₁ s₂ ∧
     ∀ v ∈ p.steps, ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ v = a • s₁ + b • s₂
+
 lemma isUnstablePolygonalPath_def (L : Set (EuclideanSpace ℝ (Fin 2))) (p : HorizPolygonalPath) :
     IsUnstablePolygonalPath L p = (∃ s₁ s₂ : EuclideanSpace ℝ (Fin 2),
       Convex.IsAdjacentExtremePair L s₁ s₂ ∧
       ∀ v ∈ p.steps, ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ v = a • s₁ + b • s₂) := rfl
+
 @[simp, grind =] lemma isUnstablePolygonalPath_iff {L : Set (EuclideanSpace ℝ (Fin 2))}
     {p : HorizPolygonalPath} :
     IsUnstablePolygonalPath L p ↔ ∃ s₁ s₂ : EuclideanSpace ℝ (Fin 2),
@@ -106,9 +112,11 @@ theorem IsUnstablePolygonalPath.isPolygonalCCGeodesic
 /-- Cyclic path traversing `k` consecutive edges of an `n`-periodic side family from `idx`. -/
 def cyclicPolygonPath (n : ℕ) (sides : ℕ → EuclideanSpace ℝ (Fin 2)) (idx k : ℕ) :
     HorizPolygonalPath := ⟨(List.range k).map (fun j ↦ sides ((idx + j) % n))⟩
+
 lemma steps_cyclicPolygonPath (n : ℕ) (sides : ℕ → EuclideanSpace ℝ (Fin 2)) (idx k : ℕ) :
     (cyclicPolygonPath n sides idx k).steps =
       (List.range k).map (fun j ↦ sides ((idx + j) % n)) := rfl
+
 lemma cyclicPolygonPath_add (n : ℕ) (sides : ℕ → EuclideanSpace ℝ (Fin 2)) (idx k₁ k₂ : ℕ) :
     cyclicPolygonPath n sides idx (k₁ + k₂) =
       cyclicPolygonPath n sides idx k₁ ++ cyclicPolygonPath n sides (idx + k₁) k₂ := by
@@ -700,9 +708,13 @@ structure HigherRealHeisenberg (m : ℕ) where
 namespace HigherRealHeisenberg
 
 instance (m : ℕ) : Zero (HigherRealHeisenberg m) := ⟨⟨0, 0⟩⟩
+
 @[simp, grind =] lemma zero_horiz (m : ℕ) : (0 : HigherRealHeisenberg m).horiz = 0 := rfl
+
 @[simp, grind =] lemma zero_vert (m : ℕ) : (0 : HigherRealHeisenberg m).vert = 0 := rfl
+
 instance (m : ℕ) : Nonempty (HigherRealHeisenberg m) := ⟨0⟩
+
 instance instNontrivialOne : Nontrivial (HigherRealHeisenberg 1) :=
   ⟨0, ⟨0, 1⟩, fun h ↦ by simpa using congrArg vert h⟩
 
@@ -710,39 +722,54 @@ instance instNontrivialOne : Nontrivial (HigherRealHeisenberg 1) :=
 def symmMul {m : ℕ} (g h : HigherRealHeisenberg m) : HigherRealHeisenberg m :=
   ⟨g.horiz + h.horiz,
     g.vert + h.vert + (1 / 2) * ∑ i : Fin m, EuclideanGeometry.planarCross (g.horiz i) (h.horiz i)⟩
+
 /-- Group inverse, parabolic dilation, and central embedding `z ↦ (0, z)` on `H_{2m+1}(ℝ)`. -/
 def symmInv {m : ℕ} (g : HigherRealHeisenberg m) : HigherRealHeisenberg m := ⟨-g.horiz, -g.vert⟩
+
 /-- Anisotropic parabolic Carnot dilation `δ_r(x, z) = (r • x, r ^ 2 * z)` on `H_{2m+1}(ℝ)`. -/
 def symmDilation {m : ℕ} (r : ℝ) (g : HigherRealHeisenberg m) : HigherRealHeisenberg m :=
   ⟨r • g.horiz, r ^ 2 * g.vert⟩
+
 /-- Central embedding `z ↦ (0, z)` into `H_{2m+1}(ℝ)`. -/
 def central (m : ℕ) (z : ℝ) : HigherRealHeisenberg m := ⟨0, z⟩
 
 lemma symmMul_def {m : ℕ} (g h : HigherRealHeisenberg m) :
     symmMul g h = ⟨g.horiz + h.horiz, g.vert + h.vert +
       (1 / 2) * ∑ i : Fin m, EuclideanGeometry.planarCross (g.horiz i) (h.horiz i)⟩ := rfl
+
 lemma symmInv_def {m : ℕ} (g : HigherRealHeisenberg m) : symmInv g = ⟨-g.horiz, -g.vert⟩ := rfl
+
 lemma symmDilation_def {m : ℕ} (r : ℝ) (g : HigherRealHeisenberg m) :
     symmDilation r g = ⟨r • g.horiz, r ^ 2 * g.vert⟩ := rfl
+
 lemma central_def (m : ℕ) (z : ℝ) : central m z = ⟨0, z⟩ := rfl
 
 @[simp, grind =] lemma symmMul_horiz {m : ℕ} (g h : HigherRealHeisenberg m) :
     (symmMul g h).horiz = g.horiz + h.horiz := rfl
+
 @[simp, grind =] lemma symmMul_vert {m : ℕ} (g h : HigherRealHeisenberg m) :
     (symmMul g h).vert = g.vert + h.vert +
       (1 / 2) * ∑ i : Fin m, EuclideanGeometry.planarCross (g.horiz i) (h.horiz i) := rfl
+
 @[simp, grind =] lemma symmInv_horiz {m : ℕ} (g : HigherRealHeisenberg m) :
     (symmInv g).horiz = -g.horiz := rfl
+
 @[simp, grind =] lemma symmInv_vert {m : ℕ} (g : HigherRealHeisenberg m) :
     (symmInv g).vert = -g.vert := rfl
+
 @[simp, grind =] lemma symmDilation_horiz {m : ℕ} (r : ℝ) (g : HigherRealHeisenberg m) :
     (symmDilation r g).horiz = r • g.horiz := rfl
+
 @[simp, grind =] lemma symmDilation_vert {m : ℕ} (r : ℝ) (g : HigherRealHeisenberg m) :
     (symmDilation r g).vert = r ^ 2 * g.vert := rfl
+
 @[simp, grind =] lemma central_horiz (m : ℕ) (z : ℝ) : (central m z).horiz = 0 := rfl
+
 @[simp, grind =] lemma central_vert (m : ℕ) (z : ℝ) : (central m z).vert = z := rfl
+
 @[simp, grind =] lemma symmMul_zero {m : ℕ} (g : HigherRealHeisenberg m) :
     symmMul g 0 = g := by ext <;> simp
+
 @[simp, grind =] lemma zero_symmMul {m : ℕ} (g : HigherRealHeisenberg m) :
     symmMul 0 g = g := by ext <;> simp
 
@@ -965,13 +992,17 @@ theorem exists_almost_dead_ends_polygonalCCNormHigherCube {m : ℕ} (hm : 0 < m)
 /-- Canonical lattice homomorphism `TauCeti.HeisenbergGroup ℤ →* (ℝ × ℝ × ℝ, symmMul)`. -/
 def intToSymmHeisenberg (g : TauCeti.HeisenbergGroup ℤ) : ℝ × ℝ × ℝ :=
   ((g.x : ℝ), (g.y : ℝ), (g.z : ℝ) - (g.x : ℝ) * (g.y : ℝ) / 2)
+
 lemma intToSymmHeisenberg_def (g : TauCeti.HeisenbergGroup ℤ) :
     intToSymmHeisenberg g = ((g.x : ℝ), (g.y : ℝ), (g.z : ℝ) - (g.x : ℝ) * (g.y : ℝ) / 2) := rfl
+
 @[simp, grind =] theorem intToSymmHeisenberg_one :
     intToSymmHeisenberg 1 = 0 := by ext <;> simp [intToSymmHeisenberg_def]
+
 @[simp, grind =] theorem intToSymmHeisenberg_mul (a b : TauCeti.HeisenbergGroup ℤ) :
     intToSymmHeisenberg (a * b) = symmMul (intToSymmHeisenberg a) (intToSymmHeisenberg b) := by
   ext <;> simp [intToSymmHeisenberg_def]; ring
+
 @[simp, grind =] theorem intToSymmHeisenberg_inv (a : TauCeti.HeisenbergGroup ℤ) :
     intToSymmHeisenberg a⁻¹ = symmInv (intToSymmHeisenberg a) := by
   ext <;> simp [intToSymmHeisenberg_def]; ring
@@ -990,6 +1021,7 @@ def generatorPolygon {ι : Type*} (P : Group.Generators (TauCeti.HeisenbergGroup
     Set (EuclideanSpace ℝ (Fin 2)) :=
   convexHull ℝ (Set.range (fun i : ι ↦ horizProj (intToSymmHeisenberg (P.val i))) ∪
     Set.range (fun i : ι ↦ -horizProj (intToSymmHeisenberg (P.val i))))
+
 lemma generatorPolygon_def {ι : Type*} (P : Group.Generators (TauCeti.HeisenbergGroup ℤ) ι) :
     generatorPolygon P =
       convexHull ℝ (Set.range (fun i : ι ↦ horizProj (intToSymmHeisenberg (P.val i))) ∪

@@ -44,16 +44,21 @@ noncomputable def toMatrix (p q : ℕ) :
   map_smul' _ _ := by ext i j; simp
   left_inv _ := by ext ⟨i, j⟩; simp
   right_inv _ := by ext i j; simp
+
 @[simp, grind =] theorem toMatrix_apply (p q : ℕ) (Z : EuclideanSpace ℂ (Fin p × Fin q))
     (i : Fin p) (j : Fin q) : toMatrix p q Z i j = Z.ofLp (i, j) := by rfl
+
 @[simp, grind =] theorem ofLp_toMatrix_symm (p q : ℕ) (M : Matrix (Fin p) (Fin q) ℂ)
     (x : Fin p × Fin q) : ((toMatrix p q).symm M).ofLp x = M x.1 x.2 := by rfl
+
 /-- Left-inverse identity `(toMatrix p q).symm (toMatrix p q Z) = Z`. -/
 theorem toMatrix_symm_toMatrix (p q : ℕ) (Z : EuclideanSpace ℂ (Fin p × Fin q)) :
     (toMatrix p q).symm (toMatrix p q Z) = Z := (toMatrix p q).symm_apply_apply Z
+
 /-- Right-inverse identity `toMatrix p q ((toMatrix p q).symm M) = M`. -/
 theorem toMatrix_toMatrix_symm (p q : ℕ) (M : Matrix (Fin p) (Fin q) ℂ) :
     toMatrix p q ((toMatrix p q).symm M) = M := (toMatrix p q).apply_symm_apply M
+
 /-- Frobenius inner product formula `⟪A, B⟫_ℂ = ((toMatrix p q A)ᴴ * toMatrix p q B).trace`. -/
 theorem inner_eq_trace_conjTranspose_mul_toMatrix (p q : ℕ)
     (A B : EuclideanSpace ℂ (Fin p × Fin q)) :
@@ -63,16 +68,19 @@ theorem inner_eq_trace_conjTranspose_mul_toMatrix (p q : ℕ)
     conjTranspose_apply, toMatrix_apply, Complex.star_def]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 /-- Squared Frobenius norm as the trace of `(toMatrix p q Z)ᴴ * toMatrix p q Z`. -/
 @[simp] theorem trace_conjTranspose_mul_toMatrix_self (p q : ℕ)
     (Z : EuclideanSpace ℂ (Fin p × Fin q)) :
     ((toMatrix p q Z)ᴴ * toMatrix p q Z).trace = ((‖Z‖ ^ 2 : ℝ) : ℂ) := by
   rw [← inner_eq_trace_conjTranspose_mul_toMatrix, inner_self_eq_norm_sq_to_K]; push_cast; rfl
+
 /-- Squared Frobenius norm as the trace of `toMatrix p q Z * (toMatrix p q Z)ᴴ`. -/
 @[simp] theorem trace_toMatrix_mul_conjTranspose_self (p q : ℕ)
     (Z : EuclideanSpace ℂ (Fin p × Fin q)) :
     (toMatrix p q Z * (toMatrix p q Z)ᴴ).trace = ((‖Z‖ ^ 2 : ℝ) : ℂ) := by
   rw [trace_mul_comm, trace_conjTranspose_mul_toMatrix_self]
+
 private lemma re_trace_conjTranspose_mul_self {r s : ℕ} (M : Matrix (Fin r) (Fin s) ℂ) :
     (Mᴴ * M).trace.re = ∑ j : Fin s, ∑ i : Fin r, ‖M i j‖ ^ 2 := by
   have htr : (Mᴴ * M).trace = ∑ j : Fin s, ∑ i : Fin r, ((‖M i j‖ ^ 2 : ℝ) : ℂ) := by
@@ -81,6 +89,7 @@ private lemma re_trace_conjTranspose_mul_self {r s : ℕ} (M : Matrix (Fin r) (F
     refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_
     rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
   rw [htr, Complex.re_sum]; simp only [Complex.re_sum, Complex.ofReal_re]
+
 private lemma eq_zero_of_re_trace_conjTranspose_mul_self_eq_zero {r s : ℕ}
     {M : Matrix (Fin r) (Fin s) ℂ} (h : (Mᴴ * M).trace.re = 0) : M = 0 := by
   rw [re_trace_conjTranspose_mul_self] at h; ext i j
@@ -88,6 +97,7 @@ private lemma eq_zero_of_re_trace_conjTranspose_mul_self_eq_zero {r s : ℕ}
     (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp
       ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).mp
         h j (Finset.mem_univ j)) i (Finset.mem_univ i)
+
 private def mkRectTripleMap {E : Type*} [AddCommMonoid E] [Module ℂ E] (f : E → E → E → E)
     (ha₁ : ∀ u₁ u₂ v w, f (u₁ + u₂) v w = f u₁ v w + f u₂ v w)
     (hs₁ : ∀ (c : ℂ) u v w, f (c • u) v w = c • f u v w)
@@ -101,6 +111,7 @@ private def mkRectTripleMap {E : Type*} [AddCommMonoid E] [Module ℂ E] (f : E 
       map_smul' := fun c v ↦ LinearMap.ext fun w ↦ hs₂ c u v w }
   map_add' u₁ u₂ := LinearMap.ext fun v ↦ LinearMap.ext fun w ↦ ha₁ u₁ u₂ v w
   map_smul' c u := LinearMap.ext fun v ↦ LinearMap.ext fun w ↦ hs₁ c u v w
+
 @[simp] private lemma mkRectTripleMap_apply {E : Type*} [AddCommMonoid E] [Module ℂ E]
     (f : E → E → E → E) (ha₁ : ∀ u₁ u₂ v w, f (u₁ + u₂) v w = f u₁ v w + f u₂ v w)
     (hs₁ : ∀ (c : ℂ) u v w, f (c • u) v w = c • f u v w)
@@ -109,6 +120,7 @@ private def mkRectTripleMap {E : Type*} [AddCommMonoid E] [Module ℂ E] (f : E 
     (ha₃ : ∀ u v w₁ w₂, f u v (w₁ + w₂) = f u v w₁ + f u v w₂)
     (hs₃ : ∀ (c : ℂ) u v w, f u v (c • w) = c • f u v w) (u v w : E) :
     mkRectTripleMap f ha₁ hs₁ ha₂ hs₂ ha₃ hs₃ u v w = f u v w := rfl
+
 /-- The classical Type $\mathrm{I}_{p,q}$ positive Hermitian Jordan triple on
 `EuclideanSpace ℂ (Fin p × Fin q)` with `M({A, B, C}) = M(A) M(B)ᴴ M(C) + M(C) M(B)ᴴ M(A)`. -/
 noncomputable def matrixJordanTriple (p q : ℕ) :
@@ -167,17 +179,20 @@ noncomputable def matrixJordanTriple (p q : ℕ) :
     have hM0 : M = 0 := eq_zero_of_re_trace_conjTranspose_mul_self_eq_zero (by linarith)
     refine (inner_self_eq_zero (𝕜 := ℂ)).mp ?_
     rw [inner_eq_trace_conjTranspose_mul_toMatrix]; change M.trace = 0; rw [hM0, trace_zero]
+
 /-- Matrix-level formula for `(matrixJordanTriple p q).triple A B C`. -/
 @[simp] theorem toMatrix_matrixJordanTriple_triple (p q : ℕ)
     (A B C : EuclideanSpace ℂ (Fin p × Fin q)) :
     toMatrix p q ((matrixJordanTriple p q).triple A B C) =
       toMatrix p q A * (toMatrix p q B)ᴴ * toMatrix p q C +
         toMatrix p q C * (toMatrix p q B)ᴴ * toMatrix p q A := (toMatrix p q).apply_symm_apply _
+
 /-- Unfolding formula for `(matrixJordanTriple p q).triple A B C`. -/
 theorem matrixJordanTriple_triple_def (p q : ℕ) (A B C : EuclideanSpace ℂ (Fin p × Fin q)) :
     (matrixJordanTriple p q).triple A B C = (toMatrix p q).symm
       (toMatrix p q A * (toMatrix p q B)ᴴ * toMatrix p q C +
         toMatrix p q C * (toMatrix p q B)ᴴ * toMatrix p q A) := by rfl
+
 @[simp, grind =] theorem matrixJordanTriple_triple_apply (p q : ℕ)
     (A B C : EuclideanSpace ℂ (Fin p × Fin q)) (x : Fin p × Fin q) :
     ((matrixJordanTriple p q).triple A B C).ofLp x =
@@ -186,6 +201,7 @@ theorem matrixJordanTriple_triple_def (p q : ℕ) (A B C : EuclideanSpace ℂ (F
   rw [matrixJordanTriple_triple_def, ofLp_toMatrix_symm]
   simp only [Matrix.add_apply, Matrix.mul_apply, conjTranspose_apply, toMatrix_apply,
     Finset.sum_mul, ← Finset.sum_add_distrib]
+
 /-- Matrix-level formula for the Bergman operator `B(X, Y) Z = (1 - X Yᴴ) * Z * (1 - Yᴴ X)`. -/
 theorem toMatrix_matrixJordanTriple_bergmanOp (p q : ℕ) (X Y Z : EuclideanSpace ℂ (Fin p × Fin q)) :
     toMatrix p q ((matrixJordanTriple p q).bergmanOp X Y Z) =
@@ -199,10 +215,12 @@ theorem toMatrix_matrixJordanTriple_bergmanOp (p q : ℕ) (X Y Z : EuclideanSpac
     toMatrix_matrixJordanTriple_triple, hquad, hquad]
   simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.sub_mul, Matrix.mul_sub,
     Matrix.one_mul, Matrix.mul_one, Matrix.mul_assoc]; abel
+
 private def mulLeftRightLin {p q : ℕ} (P : Matrix (Fin p) (Fin p) ℂ)
     (Q : Matrix (Fin q) (Fin q) ℂ) : Matrix (Fin p) (Fin q) ℂ →ₗ[ℂ] Matrix (Fin p) (Fin q) ℂ where
   toFun U := P * U * Q; map_add' _ _ := by simp only [Matrix.mul_add, Matrix.add_mul]
   map_smul' _ _ := by simp [Matrix.smul_mul, Matrix.mul_smul]
+
 private lemma det_mulLeft_mulRight {p q : ℕ} (P : Matrix (Fin p) (Fin p) ℂ)
     (Q : Matrix (Fin q) (Fin q) ℂ) :
     LinearMap.det (mulLeftRightLin P Q) = P.det ^ q * Q.det ^ p := by
@@ -241,14 +259,17 @@ local notation "LF" => TauCeti.leviForm
 /-- Generic norm `N(Z, W) = det(1 - Z Wᴴ)` on `EuclideanSpace ℂ (Fin p × Fin q)`. -/
 noncomputable def matrixGenericNorm (p q : ℕ) (Z W : EuclideanSpace ℂ (Fin p × Fin q)) : ℂ :=
   (1 - toMatrix p q Z * (toMatrix p q W)ᴴ).det
+
 /-- Definitional unfolding of `Complex.matrixGenericNorm`. -/
 theorem matrixGenericNorm_def (p q : ℕ) (Z W : EuclideanSpace ℂ (Fin p × Fin q)) :
     matrixGenericNorm p q Z W = (1 - toMatrix p q Z * (toMatrix p q W)ᴴ).det := by rfl
+
 /-- Sylvester determinant symmetry `matrixGenericNorm p q Z W = det(1 - Wᴴ Z)`. -/
 theorem matrixGenericNorm_eq_det_one_sub_conjTranspose_mul (p q : ℕ)
     (Z W : EuclideanSpace ℂ (Fin p × Fin q)) :
     matrixGenericNorm p q Z W = (1 - (toMatrix p q W)ᴴ * toMatrix p q Z).det :=
   det_one_sub_mul_comm (toMatrix p q Z) (toMatrix p q W)ᴴ
+
 /-- Determinant of the Bergman operator: `det B(X, Y) = N(X, Y) ^ (p + q)`. -/
 theorem det_matrixJordanTriple_bergmanOp (p q : ℕ) (X Y : EuclideanSpace ℂ (Fin p × Fin q)) :
     LinearMap.det ((matrixJordanTriple p q).bergmanOp X Y) =
@@ -262,26 +283,33 @@ theorem det_matrixJordanTriple_bergmanOp (p q : ℕ) (X Y : EuclideanSpace ℂ (
       toMatrix_matrixJordanTriple_bergmanOp p q X Y ((toMatrix p q).symm M)
   rw [hconj, det_mulLeft_mulRight, ← matrixGenericNorm_def,
     ← matrixGenericNorm_eq_det_one_sub_conjTranspose_mul, ← pow_add, add_comm]
+
 @[simp] theorem matrixGenericNorm_zero_right (p q : ℕ) (Z : EuclideanSpace ℂ (Fin p × Fin q)) :
     matrixGenericNorm p q Z 0 = 1 := by simp [matrixGenericNorm_def]
+
 @[simp] theorem matrixGenericNorm_zero_left (p q : ℕ) (W : EuclideanSpace ℂ (Fin p × Fin q)) :
     matrixGenericNorm p q 0 W = 1 := by simp [matrixGenericNorm_def]
+
 /-- Hermitian symmetry `matrixGenericNorm p q W Z = conj (matrixGenericNorm p q Z W)`. -/
 theorem matrixGenericNorm_conj_symm (p q : ℕ) (Z W : EuclideanSpace ℂ (Fin p × Fin q)) :
     matrixGenericNorm p q W Z = starRingEnd ℂ (matrixGenericNorm p q Z W) := by
   rw [matrixGenericNorm_def, matrixGenericNorm_def, ← Complex.star_def, ← det_conjTranspose,
     conjTranspose_sub, conjTranspose_one, conjTranspose_mul, conjTranspose_conjTranspose]
+
 /-- Evenness of the diagonal generic norm under negation. -/
 @[simp] theorem matrixGenericNorm_neg (p q : ℕ) (Z : EuclideanSpace ℂ (Fin p × Fin q)) :
     matrixGenericNorm p q (-Z) (-Z) = matrixGenericNorm p q Z Z := by simp [matrixGenericNorm_def]
+
 private def HasSepRank {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (F : E → E → ℂ) : Prop :=
   ∃ (R : ℕ) (a b : Fin R → E → ℂ), (∀ r, Differentiable ℂ (a r)) ∧ (∀ r, Differentiable ℂ (b r)) ∧
     ∀ z ξ : E, F z ξ = ∑ r, a r z * starRingEnd ℂ (b r ξ)
+
 private lemma hasSepRank_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (c : ℂ) :
     HasSepRank (fun _ _ : E ↦ c) :=
   ⟨1, fun _ _ ↦ c, fun _ _ ↦ 1, fun _ ↦ differentiable_const c, fun _ ↦ differentiable_const 1,
     fun _ _ ↦ by simp⟩
+
 private lemma hasSepRank_add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {F₁ F₂ : E → E → ℂ} (h₁ : HasSepRank F₁) (h₂ : HasSepRank F₂) :
     HasSepRank (fun z ξ ↦ F₁ z ξ + F₂ z ξ) := by
@@ -292,6 +320,7 @@ private lemma hasSepRank_add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ
   · dsimp only; rcases e.symm r with i | j <;> [exact ha₁ i; exact ha₂ j]
   · dsimp only; rcases e.symm r with i | j <;> [exact hb₁ i; exact hb₂ j]
   · dsimp only; rw [hs₁ z ξ, hs₂ z ξ, ← e.sum_comp]; simp [Fintype.sum_sum_type]
+
 private lemma hasSepRank_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {F₁ F₂ : E → E → ℂ} (h₁ : HasSepRank F₁) (h₂ : HasSepRank F₂) :
     HasSepRank (fun z ξ ↦ F₁ z ξ * F₂ z ξ) := by
@@ -303,6 +332,7 @@ private lemma hasSepRank_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ
   dsimp only; rw [hs₁ z ξ, hs₂ z ξ, ← e.sum_comp]
   simp only [Equiv.symm_apply_apply, map_mul, Fintype.sum_prod_type, Finset.sum_mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma hasSepRank_sum {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (s : Finset ι) {F : ι → E → E → ℂ} (hF : ∀ i ∈ s, HasSepRank (F i)) :
     HasSepRank (fun z ξ ↦ ∑ i ∈ s, F i z ξ) := by
@@ -311,6 +341,7 @@ private lemma hasSepRank_sum {E ι : Type*} [NormedAddCommGroup E] [NormedSpace 
   | insert i s hi ih =>
     simp_rw [Finset.sum_insert hi]; exact hasSepRank_add (hF i (Finset.mem_insert_self i s))
       (ih fun j hj ↦ hF j (Finset.mem_insert_of_mem hj))
+
 private lemma hasSepRank_prod {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (s : Finset ι) {F : ι → E → E → ℂ} (hF : ∀ i ∈ s, HasSepRank (F i)) :
     HasSepRank (fun z ξ ↦ ∏ i ∈ s, F i z ξ) := by
@@ -319,6 +350,7 @@ private lemma hasSepRank_prod {E ι : Type*} [NormedAddCommGroup E] [NormedSpace
   | insert i s hi ih =>
     simp_rw [Finset.prod_insert hi]; exact hasSepRank_mul (hF i (Finset.mem_insert_self i s))
       (ih fun j hj ↦ hF j (Finset.mem_insert_of_mem hj))
+
 /-- The rectangular matrix generic norm `matrixGenericNorm p q` is a normalized Hermitian
 sesqui-polynomial on `EuclideanSpace ℂ (Fin p × Fin q)`. -/
 theorem isSesquiPolynomial_matrixGenericNorm (p q : ℕ) :
@@ -366,18 +398,23 @@ theorem isSesquiPolynomial_matrixGenericNorm (p q : ℕ) :
         _ = matrixGenericNorm p q Z W := by
             rw [matrixGenericNorm_conj_symm, RingHomCompTriple.comp_apply, RingHom.id_apply]
     rw [hconj]; ring
+
 /-- The contractive rectangular matrix ball
 `D^I_{p, q} = {Z | (1 - toMatrix p q Z * (toMatrix p q Z)ᴴ).PosDef}`. -/
 def matrixBall (p q : ℕ) : Set (EuclideanSpace ℂ (Fin p × Fin q)) :=
   {Z | (1 - toMatrix p q Z * (toMatrix p q Z)ᴴ).PosDef}
+
 /-- Definitional unfolding of `Complex.matrixBall`. -/
 theorem matrixBall_def (p q : ℕ) :
     matrixBall p q = {Z | (1 - toMatrix p q Z * (toMatrix p q Z)ᴴ).PosDef} := by rfl
+
 @[simp, grind =] theorem mem_matrixBall_iff {p q : ℕ} {Z : EuclideanSpace ℂ (Fin p × Fin q)} :
     Z ∈ matrixBall p q ↔ (1 - toMatrix p q Z * (toMatrix p q Z)ᴴ).PosDef := by rfl
+
 /-- The origin `0` belongs to `matrixBall p q` for all `p, q : ℕ`. -/
 theorem zero_mem_matrixBall (p q : ℕ) :
     (0 : EuclideanSpace ℂ (Fin p × Fin q)) ∈ matrixBall p q := by simp [Matrix.PosDef.one]
+
 private lemma norm_sq_sub_toEuclideanLin_sq {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℂ)
     (x : Euc (Fin q)) :
     ‖x‖ ^ 2 - ‖M.toEuclideanLin x‖ ^ 2 = (star x.ofLp ⬝ᵥ ((1 - Mᴴ * M) *ᵥ x.ofLp)).re := by
@@ -389,6 +426,7 @@ private lemma norm_sq_sub_toEuclideanLin_sq {p q : ℕ} (M : Matrix (Fin p) (Fin
       EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
     simp [toLpLin_apply, star_mulVec, dotProduct_mulVec]
   rw [hid, hMx, sub_mulVec, one_mulVec, dotProduct_sub, sub_re]
+
 private lemma posDef_one_sub_conjTranspose_mul_iff {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℂ) :
     (1 - Mᴴ * M).PosDef ↔ ∀ x : Euc (Fin q), x ≠ 0 → ‖M.toEuclideanLin x‖ < ‖x‖ := by
   have hH : (1 - Mᴴ * M).IsHermitian := isHermitian_one.sub (isHermitian_conjTranspose_mul_self M)
@@ -405,6 +443,7 @@ private lemma posDef_one_sub_conjTranspose_mul_iff {p q : ℕ} (M : Matrix (Fin 
     have him : (star v ⬝ᵥ ((1 - Mᴴ * M) *ᵥ v)).im = 0 :=
       conj_eq_iff_im.mp (by simpa [Complex.star_def] using hH.star_dotProduct_mulVec_comm v v)
     exact RCLike.pos_iff.mpr ⟨hre, him⟩
+
 private lemma forall_norm_toEuclideanLin_lt_comm {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℂ)
     (h : ∀ x : Euc (Fin q), x ≠ 0 → ‖M.toEuclideanLin x‖ < ‖x‖) :
     ∀ y : Euc (Fin p), y ≠ 0 → ‖Mᴴ.toEuclideanLin y‖ < ‖y‖ := by
@@ -422,6 +461,7 @@ private lemma forall_norm_toEuclideanLin_lt_comm {p q : ℕ} (M : Matrix (Fin p)
         _ ≤ ‖inner ℂ (M.toEuclideanLin x) y‖ := re_le_norm _
         _ ≤ ‖M.toEuclideanLin x‖ * ‖y‖ := norm_inner_le_norm _ _
     nlinarith [mul_lt_mul_of_pos_right (h x hx) hy_pos]
+
 /-- Strict operator-contraction characterization of `matrixBall p q` on nonzero vectors. -/
 theorem mem_matrixBall_iff_norm_toEuclideanLin_lt {p q : ℕ} {Z : EuclideanSpace ℂ (Fin p × Fin q)} :
     Z ∈ matrixBall p q ↔
@@ -433,12 +473,14 @@ theorem mem_matrixBall_iff_norm_toEuclideanLin_lt {p q : ℕ} {Z : EuclideanSpac
   exact ⟨fun h ↦ by
       simpa [conjTranspose_conjTranspose] using forall_norm_toEuclideanLin_lt_comm Mᴴ h,
     forall_norm_toEuclideanLin_lt_comm M⟩
+
 /-- Right defect characterization: `Z ∈ matrixBall p q` iff `1 - Zᴴ Z` is positive definite. -/
 theorem mem_matrixBall_iff_posDef_conjTranspose_mul {p q : ℕ}
     {Z : EuclideanSpace ℂ (Fin p × Fin q)} :
     Z ∈ matrixBall p q ↔ (1 - (toMatrix p q Z)ᴴ * toMatrix p q Z).PosDef :=
   mem_matrixBall_iff_norm_toEuclideanLin_lt.trans
     (posDef_one_sub_conjTranspose_mul_iff (toMatrix p q Z)).symm
+
 /-- Unit-sphere contraction characterization of `matrixBall p q`. -/
 theorem mem_matrixBall_iff_norm_toEuclideanLin_lt_one {p q : ℕ}
     {Z : EuclideanSpace ℂ (Fin p × Fin q)} : Z ∈ matrixBall p q ↔
@@ -451,12 +493,14 @@ theorem mem_matrixBall_iff_norm_toEuclideanLin_lt_one {p q : ℕ}
   have h1 := h _ hu
   rwa [← coe_smul, map_smul, norm_smul, norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hx_pos.le),
     inv_mul_lt_iff₀ hx_pos, mul_one] at h1
+
 private noncomputable def toEuclideanCLM (p q : ℕ) :
     Euc (Fin p × Fin q) →L[ℂ] (Euc (Fin q) →L[ℂ] Euc (Fin p)) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun Z ↦ (toMatrix p q Z).toEuclideanLin.toContinuousLinearMap
       map_add' := fun _ _ ↦ by ext x i; simp
       map_smul' := fun _ _ ↦ by ext x i; simp }
+
 private lemma mem_matrixBall_iff_opNorm_lt_one {p q : ℕ} {Z : Euc (Fin p × Fin q)} :
     Z ∈ matrixBall p q ↔ ‖toEuclideanCLM p q Z‖ < 1 := by
   rw [mem_matrixBall_iff_norm_toEuclideanLin_lt_one]; refine ⟨fun h ↦ ?_, fun h x hx ↦ ?_⟩
@@ -479,11 +523,13 @@ private lemma mem_matrixBall_iff_opNorm_lt_one {p q : ℕ} {Z : Euc (Fin p × Fi
         rwa [← coe_smul, map_smul, norm_smul, norm_real,
           Real.norm_of_nonneg (inv_nonneg.mpr hxp.le), inv_mul_le_iff₀ hxp, mul_comm] at hm
   · exact ((toEuclideanCLM p q Z).le_opNorm x).trans_lt (by rw [hx, mul_one]; exact h)
+
 /-- `matrixBall p q` is open in `EuclideanSpace ℂ (Fin p × Fin q)`. -/
 theorem isOpen_matrixBall (p q : ℕ) : IsOpen (matrixBall p q) := by
   rw [show matrixBall p q = {Z | ‖toEuclideanCLM p q Z‖ < 1} from
     Set.ext fun _ ↦ mem_matrixBall_iff_opNorm_lt_one]
   exact isOpen_lt (continuous_norm.comp (toEuclideanCLM p q).continuous) continuous_const
+
 /-- `matrixBall p q` is bounded in `EuclideanSpace ℂ (Fin p × Fin q)`. -/
 theorem isBounded_matrixBall (p q : ℕ) : Bornology.IsBounded (matrixBall p q) := by
   refine (isBounded_ball (x := (0 : Euc (Fin p × Fin q))) (r := q + 1)).subset fun Z hZ ↦ ?_
@@ -500,6 +546,7 @@ theorem isBounded_matrixBall (p q : ℕ) : Bornology.IsBounded (matrixBall p q) 
       rw [EuclideanSpace.norm_sq_eq]; exact Finset.sum_congr rfl fun _ _ ↦ by simp [toLpLin_apply]
     rw [hnorm]; exact (Finset.sum_le_sum fun j _ ↦ hle j).trans_eq (by simp)
   have hq0 : (0 : ℝ) ≤ q := Nat.cast_nonneg q; by_contra hge; push Not at hge; nlinarith
+
 /-- `matrixBall p q` is convex over `ℝ`. -/
 theorem convex_matrixBall (p q : ℕ) : Convex ℝ (matrixBall p q) := by
   have heq : matrixBall p q = (toEuclideanCLM p q) ⁻¹' Metric.ball 0 1 := by
@@ -507,15 +554,18 @@ theorem convex_matrixBall (p q : ℕ) : Convex ℝ (matrixBall p q) := by
       mem_matrixBall_iff_opNorm_lt_one]
   rw [heq]
   exact (convex_ball 0 1).linear_preimage ((toEuclideanCLM p q).toLinearMap.restrictScalars ℝ)
+
 /-- `matrixBall p q` is balanced over `ℂ`. -/
 theorem balanced_matrixBall (p q : ℕ) : Balanced ℂ (matrixBall p q) := by
   rintro c hc _ ⟨Z, hZ, rfl⟩
   rw [mem_matrixBall_iff_opNorm_lt_one] at hZ ⊢; rw [map_smul, norm_smul]
   exact (mul_le_mul_of_nonneg_right hc (norm_nonneg _)).trans_lt (by linarith)
+
 /-- For every `Z ∈ matrixBall p q`, `(matrixGenericNorm p q Z Z).re > 0`. -/
 theorem re_matrixGenericNorm_pos {p q : ℕ} {Z : EuclideanSpace ℂ (Fin p × Fin q)}
     (hZ : Z ∈ matrixBall p q) : 0 < (matrixGenericNorm p q Z Z).re :=
   (RCLike.pos_iff.mp hZ.det_pos).1
+
 /-- Compactness of `{Z ∈ matrixBall p q | ε ≤ Re N(Z, Z)}` for `0 < ε`. -/
 theorem isCompact_matrixBall_sublevel (p q : ℕ) {ε : ℝ} (hε : 0 < ε) :
     IsCompact {Z ∈ matrixBall p q | ε ≤ (matrixGenericNorm p q Z Z).re} := by
@@ -543,6 +593,7 @@ theorem isCompact_matrixBall_sublevel (p q : ℕ) {ε : ℝ} (hε : 0 < ε) :
   rw [heq]; exact (isClosed_le (continuous_norm.comp (toEuclideanCLM p q).continuous)
     continuous_const).inter (isClosed_le continuous_const
       (isSesquiPolynomial_matrixGenericNorm p q).contDiff_diag.continuous)
+
 private lemma norm_sq_single_toEuclideanLin {p q : ℕ} [NeZero p] [NeZero q] (c : ℂ)
     (x : Euc (Fin q)) : ‖(Matrix.single (0 : Fin p) (0 : Fin q) c).toEuclideanLin x‖ ^ 2 =
       ‖c‖ ^ 2 * ‖x.ofLp 0‖ ^ 2 := by
@@ -556,6 +607,7 @@ private lemma norm_sq_single_toEuclideanLin {p q : ℕ} [NeZero p] [NeZero q] (c
   · simp [toLpLin_apply, hmul, mul_pow]
   · intro i _ hi; simp [toLpLin_apply, hmul, hi]
   · simp
+
 /-- Non-vacuity positive witness: for positive `p, q`, `matrixBall p q` contains a nonzero
 matrix. -/
 theorem exists_ne_zero_mem_matrixBall (p q : ℕ) [NeZero p] [NeZero q] :
@@ -571,6 +623,7 @@ theorem exists_ne_zero_mem_matrixBall (p q : ℕ) [NeZero p] [NeZero q] :
     exact Finset.single_le_sum (f := fun j : Fin q ↦ ‖x.ofLp j‖ ^ 2) (fun _ _ ↦ sq_nonneg _)
       (Finset.mem_univ 0)
   nlinarith [norm_nonneg ((toMatrix p q Z).toEuclideanLin x)]
+
 /-- Non-tautology negative witness: for positive `p, q`, there exists a matrix outside
 `matrixBall p q`. -/
 theorem exists_notMem_matrixBall (p q : ℕ) [NeZero p] [NeZero q] :
@@ -589,17 +642,21 @@ theorem exists_notMem_matrixBall (p q : ℕ) [NeZero p] [NeZero q] :
     rw [show toMatrix p q Z = Matrix.single 0 0 (1 : ℂ) from toMatrix_toMatrix_symm _ _ _,
       norm_sq_single_toEuclideanLin]; simp [x]
   nlinarith [norm_nonneg ((toMatrix p q Z).toEuclideanLin x), norm_nonneg x]
+
 /-- Canonical Bergman–Kähler potential `-log Re N(Z, Z)` on `matrixBall p q`. -/
 noncomputable def matrixPotential (p q : ℕ) (Z : EuclideanSpace ℂ (Fin p × Fin q)) : ℝ :=
   -Real.log (matrixGenericNorm p q Z Z).re
+
 /-- Definitional unfolding of `Complex.matrixPotential`. -/
 theorem matrixPotential_def (p q : ℕ) (Z : EuclideanSpace ℂ (Fin p × Fin q)) :
     matrixPotential p q Z = -Real.log (matrixGenericNorm p q Z Z).re := by rfl
+
 /-- `matrixPotential p q` is smooth (`C^∞`) on `matrixBall p q`. -/
 theorem contDiffOn_matrixPotential (p q : ℕ) :
     ContDiffOn ℝ ⊤ (matrixPotential p q) (matrixBall p q) := fun _ hZ ↦
   (((isSesquiPolynomial_matrixGenericNorm p q).contDiff_diag.contDiffAt.log
     (re_matrixGenericNorm_pos hZ).ne').neg).contDiffWithinAt
+
 private lemma re_lf_ray_sq {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] {g : X → ℝ}
     (hg : ContDiffAt ℝ 2 g 0) {Φ : X → ℝ → ℝ} {c : X → ℝ} (hΦ : ∀ W, ContDiffAt ℝ 2 (Φ W) 0)
     (hd : ∀ W, HasDerivAt (Φ W) (c W) 0) (hray : ∀ W (t : ℝ), g (t • W) = Φ W (t ^ 2)) (U : X) :
@@ -618,6 +675,7 @@ private lemma re_lf_ray_sq {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X
     simp only [map_zero, zero_add, ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] at h2
     linarith [h1.symm.trans (congrArg (fun k ↦ iteratedDeriv 2 k 0) hcomp |>.trans h2)]
   rw [TauCeti.re_leviForm_apply, hdir U, hdir (I • U)]; ring
+
 /-- At `0`, the Levi form of `matrixPotential p q` equals the Frobenius inner product `⟪U, V⟫_ℂ`. -/
 @[simp] theorem leviForm_matrixPotential_zero (p q : ℕ) (U V : EuclideanSpace ℂ (Fin p × Fin q)) :
     TauCeti.leviForm (matrixPotential p q) 0 U V = inner ℂ U V := by
@@ -702,8 +760,10 @@ section TripotentsAndSpin
 local notation "Euc" => EuclideanSpace ℂ
 private def rankOne {p q : ℕ} (u : Euc (Fin p)) (v : Euc (Fin q)) : Matrix (Fin p) (Fin q) ℂ :=
   Matrix.of fun i j ↦ u.ofLp i * conj (v.ofLp j)
+
 private lemma rankOne_conjTranspose {p q : ℕ} (u : Euc (Fin p)) (v : Euc (Fin q)) :
     (rankOne u v)ᴴ = rankOne v u := by ext j i; simp [rankOne, conjTranspose_apply, mul_comm]
+
 private lemma rankOne_mul_conjTranspose {p q r : ℕ} (u₁ : Euc (Fin p)) (v₁ : Euc (Fin q))
     (u₂ : Euc (Fin r)) (v₂ : Euc (Fin q)) :
     rankOne u₁ v₁ * (rankOne u₂ v₂)ᴴ = inner ℂ v₁ v₂ • rankOne u₁ u₂ := by
@@ -712,17 +772,20 @@ private lemma rankOne_mul_conjTranspose {p q r : ℕ} (u₁ : Euc (Fin p)) (v₁
     smul_eq_mul, Complex.star_def, map_mul, conj_conj, PiLp.inner_apply, RCLike.inner_apply,
     Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma rankOne_triple_mul {p q : ℕ} (u₁ u₂ u₃ : Euc (Fin p)) (v₁ v₂ v₃ : Euc (Fin q)) :
     rankOne u₁ v₁ * (rankOne u₂ v₂)ᴴ * rankOne u₃ v₃ =
       (inner ℂ v₁ v₂ * inner ℂ u₂ u₃) • rankOne u₁ v₃ := by
   have hr : rankOne u₃ v₃ = (rankOne v₃ u₃)ᴴ := (rankOne_conjTranspose v₃ u₃).symm
   rw [rankOne_mul_conjTranspose, Matrix.smul_mul, hr, rankOne_mul_conjTranspose, smul_smul]
+
 private lemma toEuclideanLin_rankOne {p q : ℕ} (u : Euc (Fin p)) (v x : Euc (Fin q)) :
     (rankOne u v).toEuclideanLin x = inner ℂ v x • u := by
   ext i
   simp only [toLpLin_apply, Matrix.mulVec, dotProduct, rankOne, Matrix.of_apply, PiLp.smul_apply,
     smul_eq_mul, PiLp.inner_apply, RCLike.inner_apply, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma norm_toMatrix_symm_rankOne {p q : ℕ} (u : Euc (Fin p)) (v : Euc (Fin q)) :
     ‖(toMatrix p q).symm (rankOne u v)‖ = ‖u‖ * ‖v‖ := by
   have htr : ((rankOne u v)ᴴ * rankOne u v).trace = ((‖u‖ ^ 2 * ‖v‖ ^ 2 : ℝ) : ℂ) := by
@@ -738,6 +801,7 @@ private lemma norm_toMatrix_symm_rankOne {p q : ℕ} (u : Euc (Fin p)) (v : Euc 
     linear_combination -(ofReal_injective h)
   nlinarith [norm_nonneg ((toMatrix p q).symm (rankOne u v)), mul_nonneg (norm_nonneg u)
     (norm_nonneg v)]
+
 /-- Unit-tripotent characterization in `matrixJordanTriple p q`: `‖E‖ = 1` and
 `M(E) * M(E)ᴴ * M(E) = M(E)`. -/
 theorem isUnitTripotent_matrixJordanTriple_iff {p q : ℕ} {E : EuclideanSpace ℂ (Fin p × Fin q)} :
@@ -749,12 +813,14 @@ theorem isUnitTripotent_matrixJordanTriple_iff {p q : ℕ} {E : EuclideanSpace �
     rw [toMatrix_matrixJordanTriple_triple, map_smul, ← two_smul ℂ] at hm
     exact smul_right_inj two_ne_zero |>.mp hm
   · apply (toMatrix p q).injective; rw [toMatrix_matrixJordanTriple_triple, map_smul, h, two_smul]
+
 private lemma conjTranspose_mul_sq_of_triple {p q : ℕ} {A : Matrix (Fin p) (Fin q) ℂ}
     (htrip : A * Aᴴ * A = A) : (Aᴴ * A) * (Aᴴ * A) = Aᴴ * A := by
   have hH : Aᴴ * (A * Aᴴ) = Aᴴ := by
     simpa [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc] using
       congrArg Matrix.conjTranspose htrip
   rw [← Matrix.mul_assoc, Matrix.mul_assoc Aᴴ, hH]
+
 private lemma mul_eq_zero_of_isUnitTripotent_of_isBoxOrthogonal {p q : ℕ}
     {E F : Euc (Fin p × Fin q)} (hE : (matrixJordanTriple p q).IsUnitTripotent E)
     (horth : (matrixJordanTriple p q).IsBoxOrthogonal E F) :
@@ -787,6 +853,7 @@ private lemma mul_eq_zero_of_isUnitTripotent_of_isBoxOrthogonal {p q : ℕ}
   · have hz : (A * Bᴴ)ᴴ * (A * Bᴴ) = (B * Q) * Bᴴ := by
       simp [Q, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
     rw [hz, hBQ, Matrix.zero_mul, trace_zero, zero_re]
+
 private lemma card_le_of_orth_proj {m n : ℕ} (P : Fin m → Matrix (Fin n) (Fin n) ℂ)
     (hH : ∀ i, (P i)ᴴ = P i) (hsq : ∀ i, P i * P i = P i) (htr : ∀ i, (P i).trace = 1)
     (horth : ∀ i j, i ≠ j → P i * P j = 0) : m ≤ n := by
@@ -802,6 +869,7 @@ private lemma card_le_of_orth_proj {m n : ℕ} (P : Fin m → Matrix (Fin n) (Fi
     rw [← h1S, re_trace_conjTranspose_mul_self]
     exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   rw [trace_sub, trace_one, Fintype.card_fin, trace_sum] at hnonneg; simpa [htr] using hnonneg
+
 /-- Any pairwise box-orthogonal family of unit tripotents in `matrixJordanTriple p q` has
 cardinality at most `min p q`. -/
 theorem matrix_tripotent_rank_le_min {p q m : ℕ} (e : Fin m → EuclideanSpace ℂ (Fin p × Fin q))
@@ -824,6 +892,7 @@ theorem matrix_tripotent_rank_le_min {p q m : ℕ} (e : Fin m → EuclideanSpace
   · have hz := (mul_eq_zero_of_isUnitTripotent_of_isBoxOrthogonal (he i) (horth i j hij)).2
     dsimp only [Q, A]; rw [Matrix.mul_assoc, ← Matrix.mul_assoc (A i), hz, Matrix.zero_mul,
       Matrix.mul_zero]
+
 private lemma exists_rankOne_of_isUnitTripotent {p q : ℕ} {E : Euc (Fin p × Fin q)}
     (hE : (matrixJordanTriple p q).IsUnitTripotent E) : ∃ (u : Euc (Fin p)) (v : Euc (Fin q)),
       ‖u‖ = 1 ∧ ‖v‖ = 1 ∧ toMatrix p q E = rankOne u v := by
@@ -883,6 +952,7 @@ private lemma exists_rankOne_of_isUnitTripotent {p q : ℕ} {E : Euc (Fin p × F
   have hij := congrArg (fun w : Euc (Fin p) ↦ w.ofLp i)
     (LinearMap.congr_fun hlin (EuclideanSpace.single j 1))
   simpa [toLpLin_apply, Matrix.mulVec, dotProduct] using hij
+
 /-- Along any pairwise box-orthogonal frame of unit tripotents in `matrixJordanTriple p q`, the
 generic norm diagonalizes as `∏ i, (1 - ζ i * conj (η i))`. -/
 theorem matrixGenericNorm_sum_isUnitTripotent {p q m : ℕ}
@@ -935,6 +1005,7 @@ theorem matrixGenericNorm_sum_isUnitTripotent {p q m : ℕ}
           Matrix.smul_mul, hzero, smul_zero, sub_zero]; abel
       rw [← hmul, det_mul, hP_det, ih, Finset.prod_insert hi]
   rw [matrixGenericNorm_def, hprod, hind Finset.univ]
+
 /-- Joint-Peirce spin connectivity: for any distinct indices `i ≠ k` in a pairwise box-orthogonal
 unit-tripotent frame `e` of `matrixJordanTriple p q`, there exists a joint Peirce-one spin element
 `u` satisfying all eight Peirce–Jordan spin relations between `e i` and `e k`. -/

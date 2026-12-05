@@ -56,13 +56,17 @@ variable {Q : Type*} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
 
 /-- Closed zero-mean subspace `ker meanOp` of a normed space `Q`. -/
 def pressureZeroMeanSubmodule (meanOp : Q →L[ℝ] ℝ) : Submodule ℝ Q := meanOp.ker
+
 theorem pressureZeroMeanSubmodule_def (meanOp : Q →L[ℝ] ℝ) :
     pressureZeroMeanSubmodule meanOp = meanOp.ker := by rfl
+
 @[simp, grind =] theorem mem_pressureZeroMeanSubmodule_iff {meanOp : Q →L[ℝ] ℝ} {q : Q} :
     q ∈ pressureZeroMeanSubmodule meanOp ↔ meanOp q = 0 := by rfl
+
 /-- The zero-mean subspace `pressureZeroMeanSubmodule meanOp` is closed in `Q`. -/
 theorem isClosed_pressureZeroMeanSubmodule (meanOp : Q →L[ℝ] ℝ) :
     IsClosed (pressureZeroMeanSubmodule meanOp : Set Q) := meanOp.isClosed_ker
+
 /-- On a Banach space `Q`, `pressureZeroMeanSubmodule meanOp` is complete. -/
 theorem completeSpace_pressureZeroMeanSubmodule [CompleteSpace Q] (meanOp : Q →L[ℝ] ℝ) :
     CompleteSpace (pressureZeroMeanSubmodule meanOp) :=
@@ -75,16 +79,20 @@ variable {V B : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup B] [Module 
 
 /-- Subspace of vector fields with vanishing normal boundary trace `ker normalTrace`. -/
 def zeroNormalTraceSubmodule (normalTrace : V →ₗ[ℝ] B) : Submodule ℝ V := LinearMap.ker normalTrace
+
 theorem zeroNormalTraceSubmodule_def (normalTrace : V →ₗ[ℝ] B) :
     zeroNormalTraceSubmodule normalTrace = LinearMap.ker normalTrace := by rfl
+
 @[simp, grind =] theorem mem_zeroNormalTraceSubmodule_iff {normalTrace : V →ₗ[ℝ] B} {v : V} :
     v ∈ zeroNormalTraceSubmodule normalTrace ↔ normalTrace v = 0 := by rfl
 
 /-- Subspace `H¹ ∩ H₀(div)` of `H¹` fields with vanishing normal trace. -/
 def h1ZeroNormalSubmodule (h1Sub : Submodule ℝ V) (normalTrace : V →ₗ[ℝ] B) : Submodule ℝ V :=
   h1Sub ⊓ zeroNormalTraceSubmodule normalTrace
+
 theorem h1ZeroNormalSubmodule_def (h1Sub : Submodule ℝ V) (normalTrace : V →ₗ[ℝ] B) :
     h1ZeroNormalSubmodule h1Sub normalTrace = h1Sub ⊓ zeroNormalTraceSubmodule normalTrace := by rfl
+
 @[simp, grind =]
 theorem mem_h1ZeroNormalSubmodule_iff {h1Sub : Submodule ℝ V} {normalTrace : V →ₗ[ℝ] B} {v : V} :
     v ∈ h1ZeroNormalSubmodule h1Sub normalTrace ↔ v ∈ h1Sub ∧ normalTrace v = 0 := by rfl
@@ -92,9 +100,11 @@ theorem mem_h1ZeroNormalSubmodule_iff {h1Sub : Submodule ℝ V} {normalTrace : V
 /-- Subspace `H₀(div) ∩ H(curl)` of fields in `hdivSub ∩ hcurlSub` with vanishing normal trace. -/
 def h0DivInterHCurlSubmodule (hdivSub hcurlSub : Submodule ℝ V) (normalTrace : V →ₗ[ℝ] B) :
     Submodule ℝ V := (hdivSub ⊓ zeroNormalTraceSubmodule normalTrace) ⊓ hcurlSub
+
 theorem h0DivInterHCurlSubmodule_def (hdivSub hcurlSub : Submodule ℝ V) (normalTrace : V →ₗ[ℝ] B) :
     h0DivInterHCurlSubmodule hdivSub hcurlSub normalTrace =
       (hdivSub ⊓ zeroNormalTraceSubmodule normalTrace) ⊓ hcurlSub := by rfl
+
 @[simp, grind =] theorem mem_h0DivInterHCurlSubmodule_iff {hdivSub hcurlSub : Submodule ℝ V}
     {normalTrace : V →ₗ[ℝ] B} {v : V} :
     v ∈ h0DivInterHCurlSubmodule hdivSub hcurlSub normalTrace ↔
@@ -128,26 +138,35 @@ variable {V Q W G : Type*} [SeminormedAddCommGroup V] [SeminormedAddCommGroup Q]
 
 /-- Squared `H(div)` graph norm `‖v‖² + ‖divOp v‖²`. -/
 def hdivNormSq (divOp : V → Q) (v : V) : ℝ := ‖v‖ ^ 2 + ‖divOp v‖ ^ 2
+
 /-- `H(div)` graph norm `√(‖v‖² + ‖divOp v‖²)`. -/
 def hdivNorm (divOp : V → Q) (v : V) : ℝ := Real.sqrt (hdivNormSq divOp v)
 
 theorem hdivNormSq_def (divOp : V → Q) (v : V) :
     hdivNormSq divOp v = ‖v‖ ^ 2 + ‖divOp v‖ ^ 2 := by rfl
+
 theorem hdivNorm_def (divOp : V → Q) (v : V) :
     hdivNorm divOp v = Real.sqrt (hdivNormSq divOp v) := by rfl
+
 theorem hdivNormSq_nonneg (divOp : V → Q) (v : V) : 0 ≤ hdivNormSq divOp v := by
   rw [hdivNormSq_def]; positivity
+
 theorem hdivNorm_nonneg (divOp : V → Q) (v : V) : 0 ≤ hdivNorm divOp v := Real.sqrt_nonneg _
+
 @[simp] theorem hdivNorm_sq (divOp : V → Q) (v : V) : hdivNorm divOp v ^ 2 = hdivNormSq divOp v :=
   Real.sq_sqrt (hdivNormSq_nonneg divOp v)
+
 theorem hdivNorm_zero {divOp : V → Q} (h0 : divOp 0 = 0) : hdivNorm divOp 0 = 0 := by
   simp [hdivNorm_def, hdivNormSq_def, h0]
+
 theorem norm_le_hdivNorm (divOp : V → Q) (v : V) : ‖v‖ ≤ hdivNorm divOp v :=
   le_of_sq_le_sq (by rw [hdivNorm_sq, hdivNormSq_def]; linarith [sq_nonneg ‖divOp v‖])
     (hdivNorm_nonneg divOp v)
+
 theorem norm_div_le_hdivNorm (divOp : V → Q) (v : V) : ‖divOp v‖ ≤ hdivNorm divOp v :=
   le_of_sq_le_sq (by rw [hdivNorm_sq, hdivNormSq_def]; linarith [sq_nonneg ‖v‖])
     (hdivNorm_nonneg divOp v)
+
 theorem hdivNorm_add_le {divOp : V → Q} {u v : V} (hadd : divOp (u + v) = divOp u + divOp v) :
     hdivNorm divOp (u + v) ≤ hdivNorm divOp u + hdivNorm divOp v := by
   have h1 : hdivNormSq divOp (u + v) ≤ (‖u‖ + ‖v‖) ^ 2 + (‖divOp u‖ + ‖divOp v‖) ^ 2 := by
@@ -159,49 +178,67 @@ theorem hdivNorm_add_le {divOp : V → Q} {u v : V} (hadd : divOp (u + v) = divO
 
 /-- Squared `H(curl)` graph norm `‖v‖² + ‖curlOp v‖²`. -/
 def hcurlNormSq (curlOp : V → W) (v : V) : ℝ := ‖v‖ ^ 2 + ‖curlOp v‖ ^ 2
+
 /-- `H(curl)` graph norm `√(‖v‖² + ‖curlOp v‖²)`. -/
 def hcurlNorm (curlOp : V → W) (v : V) : ℝ := Real.sqrt (hcurlNormSq curlOp v)
 
 theorem hcurlNormSq_def (curlOp : V → W) (v : V) :
     hcurlNormSq curlOp v = ‖v‖ ^ 2 + ‖curlOp v‖ ^ 2 := by rfl
+
 theorem hcurlNorm_def (curlOp : V → W) (v : V) :
     hcurlNorm curlOp v = Real.sqrt (hcurlNormSq curlOp v) := by rfl
+
 theorem hcurlNormSq_nonneg (curlOp : V → W) (v : V) : 0 ≤ hcurlNormSq curlOp v :=
   hdivNormSq_nonneg curlOp v
+
 theorem hcurlNorm_nonneg (curlOp : V → W) (v : V) : 0 ≤ hcurlNorm curlOp v := Real.sqrt_nonneg _
+
 @[simp] theorem hcurlNorm_sq (curlOp : V → W) (v : V) :
     hcurlNorm curlOp v ^ 2 = hcurlNormSq curlOp v := Real.sq_sqrt (hcurlNormSq_nonneg curlOp v)
+
 theorem hcurlNorm_zero {curlOp : V → W} (h0 : curlOp 0 = 0) : hcurlNorm curlOp 0 = 0 :=
   hdivNorm_zero h0
+
 theorem norm_le_hcurlNorm (curlOp : V → W) (v : V) : ‖v‖ ≤ hcurlNorm curlOp v :=
   norm_le_hdivNorm curlOp v
+
 theorem norm_curl_le_hcurlNorm (curlOp : V → W) (v : V) : ‖curlOp v‖ ≤ hcurlNorm curlOp v :=
   norm_div_le_hdivNorm curlOp v
+
 theorem hcurlNorm_add_le {curlOp : V → W} {u v : V} (hadd : curlOp (u + v) = curlOp u + curlOp v) :
     hcurlNorm curlOp (u + v) ≤ hcurlNorm curlOp u + hcurlNorm curlOp v := hdivNorm_add_le hadd
 
 /-- Squared `H¹` graph norm `‖v‖² + ‖gradOp v‖²`. -/
 def h1GraphNormSq (gradOp : V → G) (v : V) : ℝ := ‖v‖ ^ 2 + ‖gradOp v‖ ^ 2
+
 /-- `H¹` graph norm `√(‖v‖² + ‖gradOp v‖²)`. -/
 def h1GraphNorm (gradOp : V → G) (v : V) : ℝ := Real.sqrt (h1GraphNormSq gradOp v)
 
 theorem h1GraphNormSq_def (gradOp : V → G) (v : V) :
     h1GraphNormSq gradOp v = ‖v‖ ^ 2 + ‖gradOp v‖ ^ 2 := by rfl
+
 theorem h1GraphNorm_def (gradOp : V → G) (v : V) :
     h1GraphNorm gradOp v = Real.sqrt (h1GraphNormSq gradOp v) := by rfl
+
 theorem h1GraphNormSq_nonneg (gradOp : V → G) (v : V) : 0 ≤ h1GraphNormSq gradOp v :=
   hdivNormSq_nonneg gradOp v
+
 theorem h1GraphNorm_nonneg (gradOp : V → G) (v : V) : 0 ≤ h1GraphNorm gradOp v :=
   Real.sqrt_nonneg _
+
 @[simp] theorem h1GraphNorm_sq (gradOp : V → G) (v : V) :
     h1GraphNorm gradOp v ^ 2 = h1GraphNormSq gradOp v :=
   Real.sq_sqrt (h1GraphNormSq_nonneg gradOp v)
+
 theorem h1GraphNorm_zero {gradOp : V → G} (h0 : gradOp 0 = 0) : h1GraphNorm gradOp 0 = 0 :=
   hdivNorm_zero h0
+
 theorem norm_le_h1GraphNorm (gradOp : V → G) (v : V) : ‖v‖ ≤ h1GraphNorm gradOp v :=
   norm_le_hdivNorm gradOp v
+
 theorem norm_grad_le_h1GraphNorm (gradOp : V → G) (v : V) : ‖gradOp v‖ ≤ h1GraphNorm gradOp v :=
   norm_div_le_hdivNorm gradOp v
+
 theorem h1GraphNorm_add_le {gradOp : V → G} {u v : V}
     (hadd : gradOp (u + v) = gradOp u + gradOp v) :
     h1GraphNorm gradOp (u + v) ≤ h1GraphNorm gradOp u + h1GraphNorm gradOp v := hdivNorm_add_le hadd
@@ -209,35 +246,45 @@ theorem h1GraphNorm_add_le {gradOp : V → G} {u v : V}
 /-- Squared `H(div) ∩ H(curl)` graph norm `‖v‖² + ‖divOp v‖² + ‖curlOp v‖²`. -/
 def hdivCurlNormSq (divOp : V → Q) (curlOp : V → W) (v : V) : ℝ :=
   ‖v‖ ^ 2 + ‖divOp v‖ ^ 2 + ‖curlOp v‖ ^ 2
+
 /-- `H(div) ∩ H(curl)` graph norm `√(‖v‖² + ‖divOp v‖² + ‖curlOp v‖²)`. -/
 def hdivCurlNorm (divOp : V → Q) (curlOp : V → W) (v : V) : ℝ :=
   Real.sqrt (hdivCurlNormSq divOp curlOp v)
 
 theorem hdivCurlNormSq_def (divOp : V → Q) (curlOp : V → W) (v : V) :
     hdivCurlNormSq divOp curlOp v = ‖v‖ ^ 2 + ‖divOp v‖ ^ 2 + ‖curlOp v‖ ^ 2 := by rfl
+
 theorem hdivCurlNorm_def (divOp : V → Q) (curlOp : V → W) (v : V) :
     hdivCurlNorm divOp curlOp v = Real.sqrt (hdivCurlNormSq divOp curlOp v) := by rfl
+
 theorem hdivCurlNormSq_nonneg (divOp : V → Q) (curlOp : V → W) (v : V) :
     0 ≤ hdivCurlNormSq divOp curlOp v := by rw [hdivCurlNormSq_def]; positivity
+
 theorem hdivCurlNorm_nonneg (divOp : V → Q) (curlOp : V → W) (v : V) :
     0 ≤ hdivCurlNorm divOp curlOp v := Real.sqrt_nonneg _
+
 @[simp] theorem hdivCurlNorm_sq (divOp : V → Q) (curlOp : V → W) (v : V) :
     hdivCurlNorm divOp curlOp v ^ 2 = hdivCurlNormSq divOp curlOp v :=
   Real.sq_sqrt (hdivCurlNormSq_nonneg divOp curlOp v)
+
 theorem hdivCurlNorm_zero {divOp : V → Q} {curlOp : V → W} (hd : divOp 0 = 0) (hc : curlOp 0 = 0) :
     hdivCurlNorm divOp curlOp 0 = 0 := by simp [hdivCurlNorm_def, hdivCurlNormSq_def, hd, hc]
+
 theorem norm_le_hdivCurlNorm (divOp : V → Q) (curlOp : V → W) (v : V) :
     ‖v‖ ≤ hdivCurlNorm divOp curlOp v :=
   le_of_sq_le_sq (by rw [hdivCurlNorm_sq, hdivCurlNormSq_def]; nlinarith)
     (hdivCurlNorm_nonneg divOp curlOp v)
+
 theorem norm_div_le_hdivCurlNorm (divOp : V → Q) (curlOp : V → W) (v : V) :
     ‖divOp v‖ ≤ hdivCurlNorm divOp curlOp v :=
   le_of_sq_le_sq (by rw [hdivCurlNorm_sq, hdivCurlNormSq_def]; nlinarith)
     (hdivCurlNorm_nonneg divOp curlOp v)
+
 theorem norm_curl_le_hdivCurlNorm (divOp : V → Q) (curlOp : V → W) (v : V) :
     ‖curlOp v‖ ≤ hdivCurlNorm divOp curlOp v :=
   le_of_sq_le_sq (by rw [hdivCurlNorm_sq, hdivCurlNormSq_def]; nlinarith)
     (hdivCurlNorm_nonneg divOp curlOp v)
+
 theorem hdivCurlNorm_add_le {divOp : V → Q} {curlOp : V → W} {u v : V}
     (hd : divOp (u + v) = divOp u + divOp v) (hc : curlOp (u + v) = curlOp u + curlOp v) :
     hdivCurlNorm divOp curlOp (u + v) ≤
@@ -255,10 +302,13 @@ theorem hdivNorm_smul {divOp : V → Q} (c : ℝ) {v : V} (hsmul : divOp (c • 
     hdivNorm divOp (c • v) = |c| * hdivNorm divOp v := by
   simpa [hdivNorm_def, hdivNormSq_def, hsmul, norm_smul, Real.norm_eq_abs] using
     sqrt_triple_smul (a := ‖v‖) (b := ‖divOp v‖) (d := 0) c
+
 theorem hcurlNorm_smul {curlOp : V → W} (c : ℝ) {v : V} (hsmul : curlOp (c • v) = c • curlOp v) :
     hcurlNorm curlOp (c • v) = |c| * hcurlNorm curlOp v := hdivNorm_smul c hsmul
+
 theorem h1GraphNorm_smul {gradOp : V → G} (c : ℝ) {v : V} (hsmul : gradOp (c • v) = c • gradOp v) :
     h1GraphNorm gradOp (c • v) = |c| * h1GraphNorm gradOp v := hdivNorm_smul c hsmul
+
 theorem hdivCurlNorm_smul {divOp : V → Q} {curlOp : V → W} (c : ℝ) {v : V}
     (hd : divOp (c • v) = c • divOp v) (hc : curlOp (c • v) = c • curlOp v) :
     hdivCurlNorm divOp curlOp (c • v) = |c| * hdivCurlNorm divOp curlOp v := by
@@ -280,6 +330,7 @@ variable {V G Q : Type*} [Norm G] [SeminormedAddCommGroup Q] [Module ℝ Q]
 def HasBogovskiiDivRightInverse (L2Zero : Submodule ℝ Q)
     (divOp : V → Q) (gradOp : V → G) (C : ℝ) : Prop :=
   0 < C ∧ ∀ q : Q, q ∈ L2Zero → ∃ v : V, divOp v = q ∧ ‖gradOp v‖ ≤ C * ‖q‖
+
 theorem hasBogovskiiDivRightInverse_def (L2Zero : Submodule ℝ Q)
     (divOp : V → Q) (gradOp : V → G) (C : ℝ) :
     HasBogovskiiDivRightInverse L2Zero divOp gradOp C =
@@ -291,13 +342,17 @@ variable {L2Zero : Submodule ℝ Q} {divOp : V → Q} {gradOp : V → G} {C : �
 @[simp, grind =] theorem hasBogovskiiDivRightInverse_iff :
     HasBogovskiiDivRightInverse L2Zero divOp gradOp C ↔
       0 < C ∧ ∀ q : Q, q ∈ L2Zero → ∃ v : V, divOp v = q ∧ ‖gradOp v‖ ≤ C * ‖q‖ := by rfl
+
 theorem HasBogovskiiDivRightInverse.pos
     (hB : HasBogovskiiDivRightInverse L2Zero divOp gradOp C) : 0 < C := hB.1
+
 /-- Choice of a Bogovskiĭ velocity lifting `v : V` for `q ∈ L2Zero`. -/
 def bogovskiiWitness (hB : HasBogovskiiDivRightInverse L2Zero divOp gradOp C) {q : Q}
     (hq : q ∈ L2Zero) : V := Classical.choose (hB.2 q hq)
+
 theorem divOp_bogovskiiWitness (hB : HasBogovskiiDivRightInverse L2Zero divOp gradOp C) {q : Q}
     (hq : q ∈ L2Zero) : divOp (bogovskiiWitness hB hq) = q := (Classical.choose_spec (hB.2 q hq)).1
+
 theorem norm_gradOp_bogovskiiWitness_le (hB : HasBogovskiiDivRightInverse L2Zero divOp gradOp C)
     {q : Q} (hq : q ∈ L2Zero) : ‖gradOp (bogovskiiWitness hB hq)‖ ≤ C * ‖q‖ :=
   (Classical.choose_spec (hB.2 q hq)).2
@@ -307,6 +362,7 @@ end
 theorem not_hasBogovskiiDivRightInverse_of_nonpos (L2Zero : Submodule ℝ Q)
     (divOp : V → Q) (gradOp : V → G) {C : ℝ} (hC : C ≤ 0) :
     ¬ HasBogovskiiDivRightInverse L2Zero divOp gradOp C := fun h ↦ not_lt_of_ge hC h.1
+
 /-- Non-tautology witness: the zero divergence map fails `HasBogovskiiDivRightInverse` on any
 nontrivial pressure subspace `L2Zero`. -/
 theorem not_hasBogovskiiDivRightInverse_zero_divOp {L2Zero : Submodule ℝ Q}
@@ -460,10 +516,12 @@ variable {V Q W G : Type*} [SeminormedAddCommGroup V] [Module ℝ V]
 /-- **Friedrichs div–curl `L²` bound**: `0 < C` and `‖v‖ ≤ C * (‖divOp v‖ + ‖curlOp v‖)` on `S`. -/
 def HasFriedrichsDivCurlL2Bound (S : Submodule ℝ V) (divOp : V → Q) (curlOp : V → W) (C : ℝ) :
     Prop := 0 < C ∧ ∀ v : V, v ∈ S → ‖v‖ ≤ C * (‖divOp v‖ + ‖curlOp v‖)
+
 /-- **Gaffney `H¹` div–curl bound** (e.g. on `C^{1,1}` domains): `0 < K` and
 `‖gradOp v‖ ≤ K * (‖divOp v‖ + ‖curlOp v‖)` on `S`. -/
 def HasGaffneyH1Bound (S : Submodule ℝ V) (gradOp : V → G) (divOp : V → Q) (curlOp : V → W)
     (K : ℝ) : Prop := 0 < K ∧ ∀ v : V, v ∈ S → ‖gradOp v‖ ≤ K * (‖divOp v‖ + ‖curlOp v‖)
+
 /-- **Convex Gaffney `H¹` div–curl inequality** (on convex polyhedra or smooth convex domains):
 `‖gradOp v‖² ≤ ‖divOp v‖² + ‖curlOp v‖²` on `S`. -/
 def HasConvexGaffneyH1Bound (S : Submodule ℝ V) (gradOp : V → G) (divOp : V → Q)
@@ -472,9 +530,11 @@ def HasConvexGaffneyH1Bound (S : Submodule ℝ V) (gradOp : V → G) (divOp : V 
 theorem hasFriedrichsDivCurlL2Bound_def (S : Submodule ℝ V) (divOp : V → Q) (curlOp : V → W)
     (C : ℝ) : HasFriedrichsDivCurlL2Bound S divOp curlOp C =
       (0 < C ∧ ∀ v : V, v ∈ S → ‖v‖ ≤ C * (‖divOp v‖ + ‖curlOp v‖)) := by rfl
+
 theorem hasGaffneyH1Bound_def (S : Submodule ℝ V) (gradOp : V → G) (divOp : V → Q)
     (curlOp : V → W) (K : ℝ) : HasGaffneyH1Bound S gradOp divOp curlOp K =
       (0 < K ∧ ∀ v : V, v ∈ S → ‖gradOp v‖ ≤ K * (‖divOp v‖ + ‖curlOp v‖)) := by rfl
+
 theorem hasConvexGaffneyH1Bound_def (S : Submodule ℝ V) (gradOp : V → G) (divOp : V → Q)
     (curlOp : V → W) : HasConvexGaffneyH1Bound S gradOp divOp curlOp =
       (∀ v : V, v ∈ S → ‖gradOp v‖ ^ 2 ≤ ‖divOp v‖ ^ 2 + ‖curlOp v‖ ^ 2) := by rfl
@@ -485,18 +545,24 @@ variable {S : Submodule ℝ V} {gradOp : V → G} {divOp : V → Q} {curlOp : V 
 @[simp, grind =] theorem hasFriedrichsDivCurlL2Bound_iff :
     HasFriedrichsDivCurlL2Bound S divOp curlOp C ↔
       0 < C ∧ ∀ v : V, v ∈ S → ‖v‖ ≤ C * (‖divOp v‖ + ‖curlOp v‖) := by rfl
+
 @[simp, grind =] theorem hasGaffneyH1Bound_iff :
     HasGaffneyH1Bound S gradOp divOp curlOp K ↔
       0 < K ∧ ∀ v : V, v ∈ S → ‖gradOp v‖ ≤ K * (‖divOp v‖ + ‖curlOp v‖) := by rfl
+
 @[simp, grind =] theorem hasConvexGaffneyH1Bound_iff :
     HasConvexGaffneyH1Bound S gradOp divOp curlOp ↔
       ∀ v : V, v ∈ S → ‖gradOp v‖ ^ 2 ≤ ‖divOp v‖ ^ 2 + ‖curlOp v‖ ^ 2 := by rfl
+
 theorem HasFriedrichsDivCurlL2Bound.pos (hF : HasFriedrichsDivCurlL2Bound S divOp curlOp C) :
     0 < C := hF.1
+
 theorem HasGaffneyH1Bound.pos (hG : HasGaffneyH1Bound S gradOp divOp curlOp K) : 0 < K := hG.1
+
 theorem HasFriedrichsDivCurlL2Bound.norm_le_mul_norm_curl_of_div_eq_zero
     (hF : HasFriedrichsDivCurlL2Bound S divOp curlOp C) {v : V} (hv : v ∈ S)
     (hdiv : divOp v = 0) : ‖v‖ ≤ C * ‖curlOp v‖ := by simpa [hdiv] using hF.2 v hv
+
 theorem HasGaffneyH1Bound.norm_grad_le_mul_norm_curl_of_div_eq_zero
     (hG : HasGaffneyH1Bound S gradOp divOp curlOp K) {v : V} (hv : v ∈ S)
     (hdiv : divOp v = 0) : ‖gradOp v‖ ≤ K * ‖curlOp v‖ := by simpa [hdiv] using hG.2 v hv

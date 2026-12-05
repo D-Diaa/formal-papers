@@ -1014,37 +1014,55 @@ theorem memℓp (u : LatticeH1 N) : Memℓp (⇑u) 2 := u.toLp.2
 
 /-- Zero element of `LatticeH1 N`. -/
 instance instZero : Zero (LatticeH1 N) := ⟨⟨0⟩⟩
+
 /-- Addition on `LatticeH1 N`. -/
 instance instAdd : Add (LatticeH1 N) := ⟨fun u v ↦ ⟨u.toLp + v.toLp⟩⟩
+
 /-- Negation on `LatticeH1 N`. -/
 instance instNeg : Neg (LatticeH1 N) := ⟨fun u ↦ ⟨-u.toLp⟩⟩
+
 /-- Subtraction on `LatticeH1 N`. -/
 instance instSub : Sub (LatticeH1 N) := ⟨fun u v ↦ ⟨u.toLp - v.toLp⟩⟩
+
 /-- Natural-number scalar multiplication on `LatticeH1 N`. -/
 instance instSMulNat : SMul ℕ (LatticeH1 N) := ⟨fun n u ↦ ⟨n • u.toLp⟩⟩
+
 /-- Integer scalar multiplication on `LatticeH1 N`. -/
 instance instSMulInt : SMul ℤ (LatticeH1 N) := ⟨fun n u ↦ ⟨n • u.toLp⟩⟩
+
 /-- Real scalar multiplication on `LatticeH1 N`. -/
 instance instSMulReal : SMul ℝ (LatticeH1 N) := ⟨fun c u ↦ ⟨c • u.toLp⟩⟩
 
 @[simp, grind =] theorem toLp_zero : (0 : LatticeH1 N).toLp = 0 := rfl
+
 @[simp, grind =] theorem toLp_add (u v : LatticeH1 N) : (u + v).toLp = u.toLp + v.toLp := rfl
+
 @[simp, grind =] theorem toLp_neg (u : LatticeH1 N) : (-u).toLp = -u.toLp := rfl
+
 @[simp, grind =] theorem toLp_sub (u v : LatticeH1 N) : (u - v).toLp = u.toLp - v.toLp := rfl
+
 @[simp, grind =] theorem toLp_smul (c : ℝ) (u : LatticeH1 N) : (c • u).toLp = c • u.toLp := rfl
 
 @[simp, grind =] theorem coe_zero : ⇑(0 : LatticeH1 N) = 0 := rfl
+
 @[simp, grind =] theorem coe_add (u v : LatticeH1 N) : ⇑(u + v) = ⇑u + ⇑v := rfl
+
 @[simp, grind =] theorem coe_neg (u : LatticeH1 N) : ⇑(-u) = -⇑u := rfl
+
 @[simp, grind =] theorem coe_sub (u v : LatticeH1 N) : ⇑(u - v) = ⇑u - ⇑v := rfl
+
 @[simp, grind =] theorem coe_smul (c : ℝ) (u : LatticeH1 N) : ⇑(c • u) = c • ⇑u := rfl
 
 @[simp, grind =] theorem zero_apply (x : Fin N → ℤ) : (0 : LatticeH1 N) x = 0 := rfl
+
 @[simp, grind =]
 theorem add_apply (u v : LatticeH1 N) (x : Fin N → ℤ) : (u + v) x = u x + v x := rfl
+
 @[simp, grind =] theorem neg_apply (u : LatticeH1 N) (x : Fin N → ℤ) : (-u) x = -u x := rfl
+
 @[simp, grind =]
 theorem sub_apply (u v : LatticeH1 N) (x : Fin N → ℤ) : (u - v) x = u x - v x := rfl
+
 @[simp, grind =]
 theorem smul_apply (c : ℝ) (u : LatticeH1 N) (x : Fin N → ℤ) : (c • u) x = c * u x := rfl
 

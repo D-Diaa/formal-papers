@@ -47,8 +47,11 @@ open scoped ContDiff Distributions ENNReal InnerProductSpace LineDeriv NNReal Sc
 section DistributionalUpgrade
 
 private abbrev Euc (N : ℕ) := EuclideanSpace ℝ (Fin N)
+
 private abbrev TopSet (N : ℕ) : Set (Euc N) := ((⊤ : Opens (Euc N)) : Set (Euc N))
+
 private abbrev vol (N : ℕ) : Measure (Euc N) := volume
+
 private abbrev volTop (N : ℕ) : Measure (Euc N) := volume.restrict (TopSet N)
 
 private lemma vol_eq_restrict_top (N : ℕ) : vol N = volTop N := by simp [vol, volTop, TopSet]

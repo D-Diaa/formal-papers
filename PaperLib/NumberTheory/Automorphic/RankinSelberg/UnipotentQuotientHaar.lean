@@ -92,18 +92,21 @@ theorem isInvInvariant_of_mulRightInvariant {G : Type*} [Group G] [MeasurableSpa
           by_contra hntop
           exact hex ⟨t⁻¹, ht.inv, htinv0, hntop⟩
         rw [htinvtop, httop]
+
 /-- Borel measurable single-sided multiplication on subgroups of Borel topological groups. -/
 local instance instMeasurableMulSubgroupUQH {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
     (U : Subgroup G) : MeasurableMul U :=
   ⟨fun _ ↦ ((continuous_const.mul continuous_id).measurable.comp measurable_subtype_coe).subtype_mk,
    fun _ ↦ ((continuous_id.mul continuous_const).measurable.comp measurable_subtype_coe).subtype_mk⟩
+
 /-- Borel measurable multiplication on subgroups of second-countable Borel topological groups. -/
 local instance instMeasurableMul₂SubgroupUQH {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
     (U : Subgroup G) : MeasurableMul₂ U :=
   ⟨((measurable_subtype_coe.comp measurable_fst).mul
     (measurable_subtype_coe.comp measurable_snd)).subtype_mk⟩
+
 /-- Borel measurable inversion on subgroups of Borel topological groups. -/
 local instance instMeasurableInvSubgroupUQH {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
@@ -128,6 +131,7 @@ private lemma measurable_rightMulCoset_borel {G : Type*} [Group G] [TopologicalS
     isQuotientMap_quotient_mk'.continuous_iff.mpr
       (continuous_quot_mk.comp (continuous_id.mul continuous_const))
   exact hcont.borel_measurable
+
 /-- Hausdorff separation on `RightCosetQuotient U` for any closed subgroup `U ≤ G`. -/
 theorem t2Space_rightCosetQuotient_of_isClosed {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] {U : Subgroup G} (hU : IsClosed (U : Set G)) :
@@ -152,6 +156,7 @@ theorem t2Space_rightCosetQuotient_of_isClosed {G : Type*} [Group G] [Topologica
     rw [← hinv_eq]
     exact U.inv_mem hrel
   exact hsub (Set.mk_mem_prod hx₁ hx₂) hrel'
+
 /-- On a second-countable LCH Borel group $G$, the quotient $\sigma$-algebra on
 `RightCosetQuotient U` coincides with `borel` for every closed subgroup $U \le G$. -/
 theorem quotientMeasurableSpace_eq_borel_of_isClosed {G : Type*} [Group G] [TopologicalSpace G]
@@ -176,6 +181,7 @@ theorem quotientMeasurableSpace_eq_borel_of_isClosed {G : Type*} [Group G] [Topo
   have heq : c ⁻¹' (Quotient.mk (QuotientGroup.rightRel U) ⁻¹' S) = S :=
     Set.ext fun y ↦ by simp only [Set.mem_preimage, hc.apply_eq y]
   exact heq ▸ hc.measurable (measurableSet_quotient.mp hS)
+
 /-- Measurability equivalence for `leftCosetEval U` on Borel right-coset quotients of closed
 subgroups. -/
 theorem measurable_leftCosetEval_iff_of_isClosed {G α : Type*} [Group G] [TopologicalSpace G]
@@ -200,6 +206,7 @@ theorem measurable_leftCosetEval_iff_of_isClosed {G α : Type*} [Group G] [Topol
       simp only [Set.mem_preimage, leftCosetEval_mk hinv]
     rw [hpre]
     exact hm hs
+
 /-- Every Haar measure on a closed subgroup $U$ of a second-countable locally compact group $G$ is
 $\sigma$-finite. -/
 theorem sigmaFinite_haar_of_isClosed {G : Type*} [Group G] [TopologicalSpace G]

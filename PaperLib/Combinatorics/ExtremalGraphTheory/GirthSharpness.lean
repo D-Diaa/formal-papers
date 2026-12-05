@@ -462,6 +462,7 @@ private lemma exists_fin_graph_of_subdiv
 /-! ### Theta-graph sharpness at size `n + 1` -/
 
 private def s2 (_ : Fin 3) : Fin 2 := 0
+
 private def t2 (_ : Fin 3) : Fin 2 := 1
 
 private def ℓ2 (n : ℕ) (k : Fin 3) : ℕ :=

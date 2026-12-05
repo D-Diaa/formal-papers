@@ -86,6 +86,7 @@ private lemma hasDerivWithinAt_matrix_toLinfty {m n : Type*} [Fintype m] [Fintyp
     (h : HasDerivWithinAt X X' S t) :
     @HasDerivWithinAt ℝ _ (Matrix m n ℝ) Matrix.linftyOpNormedAddCommGroup.toAddCommGroup
       Matrix.linftyOpNormedSpace.toModule _ _ X X' S t := h
+
 private lemma hasDerivWithinAt_matrix_ofLinfty {m n : Type*} [Fintype m] [Fintype n]
     {X : ℝ → Matrix m n ℝ} {X' : Matrix m n ℝ} {S : Set ℝ} {t : ℝ}
     (h : @HasDerivWithinAt ℝ _ (Matrix m n ℝ) Matrix.linftyOpNormedAddCommGroup.toAddCommGroup
@@ -212,22 +213,28 @@ theorem isMatrixRiccatiSolOn_def (M₁₁ : ℝ → Matrix n n ℝ) (M₁₂ : �
     (M₂₁ : ℝ → Matrix m n ℝ) (M₂₂ : ℝ → Matrix m m ℝ) (W : ℝ → Matrix m n ℝ) (S : Set ℝ) :
     IsMatrixRiccatiSolOn M₁₁ M₁₂ M₂₁ M₂₂ W S = (∀ t ∈ S, HasDerivWithinAt W
       (M₂₁ t + M₂₂ t * W t - W t * M₁₁ t - W t * M₁₂ t * W t) S t) := rfl
+
 @[grind =] theorem isMatrixRiccatiSolOn_iff : IsMatrixRiccatiSolOn M₁₁ M₁₂ M₂₁ M₂₂ W S ↔
     ∀ t ∈ S, HasDerivWithinAt W (M₂₁ t + M₂₂ t * W t - W t * M₁₁ t - W t * M₁₂ t * W t) S t :=
   Iff.rfl
+
 theorem isMatrixRiccatiSol_def (M₁₁ : ℝ → Matrix n n ℝ) (M₁₂ : ℝ → Matrix n m ℝ)
     (M₂₁ : ℝ → Matrix m n ℝ) (M₂₂ : ℝ → Matrix m m ℝ) (W : ℝ → Matrix m n ℝ) :
     IsMatrixRiccatiSol M₁₁ M₁₂ M₂₁ M₂₂ W = (∀ t : ℝ, HasDerivAt W
       (M₂₁ t + M₂₂ t * W t - W t * M₁₁ t - W t * M₁₂ t * W t) t) := rfl
+
 @[grind =] theorem isMatrixRiccatiSol_iff : IsMatrixRiccatiSol M₁₁ M₁₂ M₂₁ M₂₂ W ↔
     ∀ t : ℝ, HasDerivAt W (M₂₁ t + M₂₂ t * W t - W t * M₁₁ t - W t * M₁₂ t * W t) t := Iff.rfl
+
 @[simp] theorem isMatrixRiccatiSolOn_univ :
     IsMatrixRiccatiSolOn M₁₁ M₁₂ M₂₁ M₂₂ W Set.univ ↔ IsMatrixRiccatiSol M₁₁ M₁₂ M₂₁ M₂₂ W :=
   ⟨fun h t ↦ hasDerivWithinAt_univ_tvs.1 (h t (mem_univ t)),
    fun h t _ ↦ hasDerivWithinAt_univ_tvs.2 (h t)⟩
+
 @[simp] theorem isMatrixRiccatiSolOn_empty (M₁₁ : ℝ → Matrix n n ℝ) (M₁₂ : ℝ → Matrix n m ℝ)
     (M₂₁ : ℝ → Matrix m n ℝ) (M₂₂ : ℝ → Matrix m m ℝ) (W : ℝ → Matrix m n ℝ) :
     IsMatrixRiccatiSolOn M₁₁ M₁₂ M₂₁ M₂₂ W ∅ := by simp [isMatrixRiccatiSolOn_iff]
+
 theorem IsMatrixRiccatiSol.isMatrixRiccatiSolOn (hW : IsMatrixRiccatiSol M₁₁ M₁₂ M₂₁ M₂₂ W)
     (S : Set ℝ) : IsMatrixRiccatiSolOn M₁₁ M₁₂ M₂₁ M₂₂ W S := fun t _ ↦ (hW t).hasDerivWithinAt
 
@@ -287,28 +294,34 @@ theorem isRadonLinearSolOn_def (M₁₁ : ℝ → Matrix n n ℝ) (M₁₂ : ℝ
     IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ Q P S =
       ((∀ t ∈ S, HasDerivWithinAt Q (M₁₁ t * Q t + M₁₂ t * P t) S t) ∧
         (∀ t ∈ S, HasDerivWithinAt P (M₂₁ t * Q t + M₂₂ t * P t) S t)) := rfl
+
 @[grind =] theorem isRadonLinearSolOn_iff : IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ Q P S ↔
     (∀ t ∈ S, HasDerivWithinAt Q (M₁₁ t * Q t + M₁₂ t * P t) S t) ∧
       (∀ t ∈ S, HasDerivWithinAt P (M₂₁ t * Q t + M₂₂ t * P t) S t) := Iff.rfl
+
 theorem isRadonLinearSol_def (M₁₁ : ℝ → Matrix n n ℝ) (M₁₂ : ℝ → Matrix n m ℝ)
     (M₂₁ : ℝ → Matrix m n ℝ) (M₂₂ : ℝ → Matrix m m ℝ)
     (Q : ℝ → Matrix n n ℝ) (P : ℝ → Matrix m n ℝ) :
     IsRadonLinearSol M₁₁ M₁₂ M₂₁ M₂₂ Q P =
       ((∀ t : ℝ, HasDerivAt Q (M₁₁ t * Q t + M₁₂ t * P t) t) ∧
         (∀ t : ℝ, HasDerivAt P (M₂₁ t * Q t + M₂₂ t * P t) t)) := rfl
+
 @[grind =] theorem isRadonLinearSol_iff : IsRadonLinearSol M₁₁ M₁₂ M₂₁ M₂₂ Q P ↔
     (∀ t : ℝ, HasDerivAt Q (M₁₁ t * Q t + M₁₂ t * P t) t) ∧
       (∀ t : ℝ, HasDerivAt P (M₂₁ t * Q t + M₂₂ t * P t) t) := Iff.rfl
+
 @[simp] theorem isRadonLinearSolOn_univ :
     IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ Q P Set.univ ↔ IsRadonLinearSol M₁₁ M₁₂ M₂₁ M₂₂ Q P :=
   ⟨fun h ↦ ⟨fun t ↦ hasDerivWithinAt_univ_tvs.1 (h.1 t (mem_univ t)),
       fun t ↦ hasDerivWithinAt_univ_tvs.1 (h.2 t (mem_univ t))⟩,
    fun h ↦ ⟨fun t _ ↦ hasDerivWithinAt_univ_tvs.2 (h.1 t),
       fun t _ ↦ hasDerivWithinAt_univ_tvs.2 (h.2 t)⟩⟩
+
 @[simp] theorem isRadonLinearSolOn_empty (M₁₁ : ℝ → Matrix n n ℝ) (M₁₂ : ℝ → Matrix n m ℝ)
     (M₂₁ : ℝ → Matrix m n ℝ) (M₂₂ : ℝ → Matrix m m ℝ) (Q : ℝ → Matrix n n ℝ)
     (P : ℝ → Matrix m n ℝ) : IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ Q P ∅ := by
   simp [isRadonLinearSolOn_iff]
+
 theorem IsRadonLinearSol.isRadonLinearSolOn (hQP : IsRadonLinearSol M₁₁ M₁₂ M₂₁ M₂₂ Q P)
     (S : Set ℝ) : IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ Q P S :=
   ⟨fun t _ ↦ (hQP.1 t).hasDerivWithinAt, fun t _ ↦ (hQP.2 t).hasDerivWithinAt⟩
@@ -333,10 +346,12 @@ theorem IsRadonLinearSolOn.congr {N₁₁ : ℝ → Matrix n n ℝ} {N₁₂ : �
 theorem IsRadonLinearSolOn.continuousOn (hQP : IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ Q P S) :
     ContinuousOn Q S ∧ ContinuousOn P S :=
   ⟨fun t ht ↦ (hQP.1 t ht).continuousWithinAt, fun t ht ↦ (hQP.2 t ht).continuousWithinAt⟩
+
 theorem IsRadonLinearSol.continuous (hQP : IsRadonLinearSol M₁₁ M₁₂ M₂₁ M₂₂ Q P) :
     Continuous Q ∧ Continuous P :=
   ⟨continuous_iff_continuousAt.mpr fun t ↦ (hQP.1 t).continuousAt,
    continuous_iff_continuousAt.mpr fun t ↦ (hQP.2 t).continuousAt⟩
+
 theorem isRadonLinearSolOn_zero (M₁₁ : ℝ → Matrix n n ℝ) (M₁₂ : ℝ → Matrix n m ℝ)
     (M₂₁ : ℝ → Matrix m n ℝ) (M₂₂ : ℝ → Matrix m m ℝ) (S : Set ℝ) :
     IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ 0 0 S := by
@@ -344,6 +359,7 @@ theorem isRadonLinearSolOn_zero (M₁₁ : ℝ → Matrix n n ℝ) (M₁₂ : �
     fun t _ ↦ hasDerivWithinAt_matrix_iff.2 fun _ _ ↦ ?_⟩ <;>
     simpa only [Pi.zero_apply, Matrix.zero_apply, Matrix.mul_zero, add_zero] using
       hasDerivWithinAt_const t S (0 : ℝ)
+
 theorem IsRadonLinearSolOn.add {Q₂ : ℝ → Matrix n n ℝ} {P₂ : ℝ → Matrix m n ℝ}
     (h₁ : IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ Q P S)
     (h₂ : IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ Q₂ P₂ S) :
@@ -352,12 +368,14 @@ theorem IsRadonLinearSolOn.add {Q₂ : ℝ → Matrix n n ℝ} {P₂ : ℝ → M
       (by simp only [Pi.add_apply, Matrix.mul_add]; abel),
    fun t ht ↦ ((h₁.2 t ht).add (h₂.2 t ht)).congr_deriv
       (by simp only [Pi.add_apply, Matrix.mul_add]; abel)⟩
+
 theorem IsRadonLinearSolOn.mul_const (hQP : IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ Q P S)
     (C : Matrix n n ℝ) : IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ (fun t ↦ Q t * C) (fun t ↦ P t * C) S :=
   ⟨fun t ht ↦ (hasDerivWithinAt_matrix_mul (hQP.1 t ht) (hasDerivWithinAt_const t S C)).congr_deriv
       (by simp only [Matrix.mul_zero, add_zero, Matrix.add_mul, Matrix.mul_assoc]),
    fun t ht ↦ (hasDerivWithinAt_matrix_mul (hQP.2 t ht) (hasDerivWithinAt_const t S C)).congr_deriv
       (by simp only [Matrix.mul_zero, add_zero, Matrix.add_mul, Matrix.mul_assoc])⟩
+
 /-- **Block matrix equivalence for `ODE.IsRadonLinearSolOn`**: `(Q, P)` solves the Radon linear
 system on `S` iff `Y(t) = Matrix.fromRows (Q t) (P t)` solves
 `Y'(t) = Matrix.fromBlocks (M₁₁ t) (M₁₂ t) (M₂₁ t) (M₂₂ t) * Y(t)` within `S`. -/
@@ -366,18 +384,21 @@ theorem isRadonLinearSolOn_iff_fromRows : IsRadonLinearSolOn M₁₁ M₁₂ M�
       (Matrix.fromBlocks (M₁₁ t) (M₁₂ t) (M₂₁ t) (M₂₂ t) * Matrix.fromRows (Q t) (P t)) S t := by
   simp_rw [Matrix.fromBlocks_mul_fromRows, hasDerivWithinAt_fromRows_iff, forall_and,
     isRadonLinearSolOn_iff]
+
 /-- **Global block matrix equivalence for `ODE.IsRadonLinearSol`**. -/
 theorem isRadonLinearSol_iff_fromRows : IsRadonLinearSol M₁₁ M₁₂ M₂₁ M₂₂ Q P ↔
     ∀ t : ℝ, HasDerivAt (fun s ↦ Matrix.fromRows (Q s) (P s))
       (Matrix.fromBlocks (M₁₁ t) (M₁₂ t) (M₂₁ t) (M₂₂ t) * Matrix.fromRows (Q t) (P t)) t := by
   simp_rw [Matrix.fromBlocks_mul_fromRows, hasDerivAt_fromRows_iff, forall_and,
     isRadonLinearSol_iff]
+
 /-- Equivalence between `Y'(t) = Matrix.fromBlocks (M₁₁ t) (M₁₂ t) (M₂₁ t) (M₂₂ t) * Y(t)` on `S`
 and `ODE.IsRadonLinearSolOn` for `(Y.toRows₁, Y.toRows₂)`. -/
 theorem hasDerivWithinAt_fromBlocks_mul_iff_isRadonLinearSolOn {Y : ℝ → Matrix (n ⊕ m) n ℝ} :
     (∀ t ∈ S, HasDerivWithinAt Y (Matrix.fromBlocks (M₁₁ t) (M₁₂ t) (M₂₁ t) (M₂₂ t) * Y t) S t) ↔
       IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ (fun t ↦ (Y t).toRows₁) (fun t ↦ (Y t).toRows₂) S := by
   rw [isRadonLinearSolOn_iff_fromRows]; simp only [Matrix.fromRows_toRows]
+
 /-- Global equivalence between `Y'(t) = Matrix.fromBlocks (M₁₁ t) (M₁₂ t) (M₂₁ t) (M₂₂ t) * Y(t)`
 and `ODE.IsRadonLinearSol` for `(Y.toRows₁, Y.toRows₂)`. -/
 theorem hasDerivAt_fromBlocks_mul_iff_isRadonLinearSol {Y : ℝ → Matrix (n ⊕ m) n ℝ} :
@@ -629,27 +650,34 @@ theorem isVectorRiccatiSolOn_def (m₁₁ : ℝ → ℝ) (m₁₂ m₂₁ : ℝ 
     (m₂₂ : ℝ → Matrix m m ℝ) (w : ℝ → m → ℝ) (S : Set ℝ) :
     IsVectorRiccatiSolOn m₁₁ m₁₂ m₂₁ m₂₂ w S = (∀ t ∈ S, HasDerivWithinAt w
       (m₂₁ t + m₂₂ t *ᵥ w t - m₁₁ t • w t - (m₁₂ t ⬝ᵥ w t) • w t) S t) := rfl
+
 @[grind =] theorem isVectorRiccatiSolOn_iff : IsVectorRiccatiSolOn m₁₁ m₁₂ m₂₁ m₂₂ w S ↔
     ∀ t ∈ S, HasDerivWithinAt w (m₂₁ t + m₂₂ t *ᵥ w t - m₁₁ t • w t - (m₁₂ t ⬝ᵥ w t) • w t) S t :=
   Iff.rfl
+
 theorem isVectorRiccatiSol_def (m₁₁ : ℝ → ℝ) (m₁₂ m₂₁ : ℝ → m → ℝ)
     (m₂₂ : ℝ → Matrix m m ℝ) (w : ℝ → m → ℝ) :
     IsVectorRiccatiSol m₁₁ m₁₂ m₂₁ m₂₂ w = (∀ t : ℝ, HasDerivAt w
       (m₂₁ t + m₂₂ t *ᵥ w t - m₁₁ t • w t - (m₁₂ t ⬝ᵥ w t) • w t) t) := rfl
+
 @[grind =] theorem isVectorRiccatiSol_iff : IsVectorRiccatiSol m₁₁ m₁₂ m₂₁ m₂₂ w ↔
     ∀ t : ℝ, HasDerivAt w (m₂₁ t + m₂₂ t *ᵥ w t - m₁₁ t • w t - (m₁₂ t ⬝ᵥ w t) • w t) t := Iff.rfl
+
 @[simp] theorem isVectorRiccatiSolOn_univ :
     IsVectorRiccatiSolOn m₁₁ m₁₂ m₂₁ m₂₂ w Set.univ ↔ IsVectorRiccatiSol m₁₁ m₁₂ m₂₁ m₂₂ w := by
   simp [isVectorRiccatiSolOn_iff, isVectorRiccatiSol_iff]
+
 @[simp] theorem isVectorRiccatiSolOn_empty (m₁₁ : ℝ → ℝ) (m₁₂ m₂₁ : ℝ → m → ℝ)
     (m₂₂ : ℝ → Matrix m m ℝ) (w : ℝ → m → ℝ) :
     IsVectorRiccatiSolOn m₁₁ m₁₂ m₂₁ m₂₂ w ∅ := by simp [isVectorRiccatiSolOn_iff]
+
 theorem IsVectorRiccatiSol.isVectorRiccatiSolOn (hw : IsVectorRiccatiSol m₁₁ m₁₂ m₂₁ m₂₂ w)
     (S : Set ℝ) : IsVectorRiccatiSolOn m₁₁ m₁₂ m₂₁ m₂₂ w S := fun t _ ↦ (hw t).hasDerivWithinAt
 
 /-- Subset monotonicity for `ODE.IsVectorRiccatiSolOn`. -/
 theorem IsVectorRiccatiSolOn.mono (hw : IsVectorRiccatiSolOn m₁₁ m₁₂ m₂₁ m₂₂ w T)
     (hST : S ⊆ T) : IsVectorRiccatiSolOn m₁₁ m₁₂ m₂₁ m₂₂ w S := fun t ht ↦ (hw t (hST ht)).mono hST
+
 /-- Congruence of `ODE.IsVectorRiccatiSolOn` under pointwise equality on `S`. -/
 theorem IsVectorRiccatiSolOn.congr {n₁₁ : ℝ → ℝ} {n₁₂ n₂₁ : ℝ → m → ℝ}
     {n₂₂ : ℝ → Matrix m m ℝ} {v : ℝ → m → ℝ} (hw : IsVectorRiccatiSolOn m₁₁ m₁₂ m₂₁ m₂₂ w S)
@@ -657,8 +685,10 @@ theorem IsVectorRiccatiSolOn.congr {n₁₁ : ℝ → ℝ} {n₁₂ n₂₁ : �
     (hwv : EqOn w v S) : IsVectorRiccatiSolOn n₁₁ n₁₂ n₂₁ n₂₂ v S := fun t ht ↦
   ((hw t ht).congr hwv.symm (hwv ht).symm).congr_deriv <| by
     rw [h₁₁ ht, h₁₂ ht, h₂₁ ht, h₂₂ ht, hwv ht]
+
 theorem IsVectorRiccatiSolOn.continuousOn (hw : IsVectorRiccatiSolOn m₁₁ m₁₂ m₂₁ m₂₂ w S) :
     ContinuousOn w S := fun t ht ↦ (hw t ht).continuousWithinAt
+
 theorem IsVectorRiccatiSol.continuous (hw : IsVectorRiccatiSol m₁₁ m₁₂ m₂₁ m₂₂ w) :
     Continuous w := continuous_iff_continuousAt.mpr fun t ↦ (hw t).continuousAt
 end
@@ -796,22 +826,30 @@ section Witnesses
 /-- Explicit `1 × 1` tangent, cosine, and sine matrix curves. -/
 noncomputable def tanRiccatiMatrix (t : ℝ) : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ Real.tan t
+
 theorem tanRiccatiMatrix_def (t : ℝ) :
     tanRiccatiMatrix t = Matrix.of fun (_ _ : Fin 1) ↦ Real.tan t := rfl
+
 @[simp, grind =] theorem tanRiccatiMatrix_apply (t : ℝ) (i j : Fin 1) :
     tanRiccatiMatrix t i j = Real.tan t := rfl
+
 /-- Explicit `1 × 1` cosine matrix curve `t ↦ Matrix.of fun _ _ ↦ Real.cos t`. -/
 noncomputable def radonCosMatrix (t : ℝ) : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ Real.cos t
+
 theorem radonCosMatrix_def (t : ℝ) :
     radonCosMatrix t = Matrix.of fun (_ _ : Fin 1) ↦ Real.cos t := rfl
+
 @[simp, grind =] theorem radonCosMatrix_apply (t : ℝ) (i j : Fin 1) :
     radonCosMatrix t i j = Real.cos t := rfl
+
 /-- Explicit `1 × 1` sine matrix curve `t ↦ Matrix.of fun _ _ ↦ Real.sin t`. -/
 noncomputable def radonSinMatrix (t : ℝ) : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ Real.sin t
+
 theorem radonSinMatrix_def (t : ℝ) :
     radonSinMatrix t = Matrix.of fun (_ _ : Fin 1) ↦ Real.sin t := rfl
+
 @[simp, grind =] theorem radonSinMatrix_apply (t : ℝ) (i j : Fin 1) :
     radonSinMatrix t i j = Real.sin t := rfl
 
@@ -855,28 +893,42 @@ theorem tanRiccatiMatrix_isMatrixRiccatiSolOn :
 
 /-- Upper-right row vector `[-1, 0]` for the `2 × 1` vector Radon witness. -/
 def radonVecTwoM12 : Fin 2 → ℝ := fun j ↦ if j = 0 then -1 else 0
+
 theorem radonVecTwoM12_def : radonVecTwoM12 = fun j : Fin 2 ↦ if j = 0 then -1 else 0 := rfl
+
 @[simp, grind =] theorem radonVecTwoM12_apply (j : Fin 2) :
     radonVecTwoM12 j = if j = 0 then -1 else 0 := rfl
+
 /-- Lower-left column vector `[1, 0]` for the `2 × 1` vector Radon witness. -/
 def radonVecTwoM21 : Fin 2 → ℝ := fun i ↦ if i = 0 then 1 else 0
+
 theorem radonVecTwoM21_def : radonVecTwoM21 = fun i : Fin 2 ↦ if i = 0 then 1 else 0 := rfl
+
 @[simp, grind =] theorem radonVecTwoM21_apply (i : Fin 2) :
     radonVecTwoM21 i = if i = 0 then 1 else 0 := rfl
+
 /-- Lower-right `2 × 2` coupling matrix `[[0, 0], [-1, 0]]` for the `2 × 1` vector witness. -/
 def radonVecTwoM22 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 1 ∧ j = 0 then -1 else 0
+
 theorem radonVecTwoM22_def :
     radonVecTwoM22 = Matrix.of fun i j : Fin 2 ↦ if i = 1 ∧ j = 0 then -1 else 0 := rfl
+
 @[simp, grind =] theorem radonVecTwoM22_apply (i j : Fin 2) :
     radonVecTwoM22 i j = if i = 1 ∧ j = 0 then -1 else 0 := rfl
+
 /-- Two-component numerator curve `p(t) = ![sin t, cos t - 1]`. -/
 noncomputable def radonVecTwoP (t : ℝ) : Fin 2 → ℝ := ![Real.sin t, Real.cos t - 1]
+
 theorem radonVecTwoP_def (t : ℝ) : radonVecTwoP t = ![Real.sin t, Real.cos t - 1] := rfl
+
 @[simp, grind =] theorem radonVecTwoP_zero (t : ℝ) : radonVecTwoP t 0 = Real.sin t := rfl
+
 @[simp, grind =] theorem radonVecTwoP_one (t : ℝ) : radonVecTwoP t 1 = Real.cos t - 1 := rfl
+
 /-- Vector Riccati witness `w(t) = (cos t)⁻¹ • ![sin t, cos t - 1]`. -/
 noncomputable def radonVecTwoW (t : ℝ) : Fin 2 → ℝ := (Real.cos t)⁻¹ • radonVecTwoP t
+
 theorem radonVecTwoW_def (t : ℝ) : radonVecTwoW t = (Real.cos t)⁻¹ • radonVecTwoP t := rfl
 
 /-- **Positive `2 × 1` vector witness**: `(cos t, ![sin t, cos t - 1])` solves the coupled linear

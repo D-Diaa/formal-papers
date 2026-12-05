@@ -16,28 +16,28 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Definite Unitary Seesaw Frames, Gram Decorrelation, and Span Share Bounds
+# Hilbert–Schmidt Frame Decorrelation and Span Share Bounds
 
-Core constructions and Hilbert–Schmidt spectral inequalities for multi-translate definite unitary
-seesaw frames in `valueMetric`-whitened Euclidean coordinates:
+Finite-dimensional Hilbert-space spectral and Hilbert–Schmidt inequalities for operator frames,
+building on `gramFrameOp`, `hsNormSq`, `whitenMap`, and `spanOrthComplShare` from
+`WhitenedGramCore`:
 
-1. `valueMetric`-whitened coordinate isometries (`valueMetricWhitenEquiv`, `valueMetricFinEquiv`),
-   exact unitary right-translation (`levelTranslate`), unramified split-place Hecke operators
-   (`levelHeckeSplit`), and seesaw frame constructors (`whitenedOperatorSeesawFrame`,
-   `whitenedSeesawFrame`).
-2. Explicit off-diagonal Hilbert–Schmidt Gram decorrelation bounds (`gramOffDiagDefectSq T ≤ η₀²`)
-   from local unramified spherical matrix-coefficient and Hecke-eigenvalue decay, plus the
-   dimension-free Schur-test upper frame bound (`re_inner_gramFrameOp_le_of_schur_decorr`).
-3. Uniform orthogonal-complement trace-share bounds (`spanOrthComplShare T W ≤ δ < 1`) from
-   lower frame bounds on `gramFrameOp T = ∑_i T_i T_i^*` and congruence-cover corank bounds.
+1. **Cross-Gram Hilbert–Schmidt decorrelation**: `hsNormSq_crossGram_le_of_matrixCoeff_bound`
+   bounds `hsNormSq (L^* ∘ B ∘ L)` and `hsNormSq ((whitenMap L)^* ∘ B ∘ whitenMap L)` from
+   matrix-coefficient decay `‖⟪L φ, B (L ψ)⟫‖ ≤ ε * ‖L φ‖ * ‖L ψ‖`.
+2. **Schur-test upper frame bound**: `re_inner_gramFrameOp_le_of_schur_decorr` proves a
+   dimension-free upper bound on `Re ⟪y, gramFrameOp T y⟫` from blockwise norm bounds and
+   off-diagonal Schur row sums.
+3. **Orthogonal-complement span share bounds**: `re_trace_proj_gramFrameOp_le_mul_proj_span`,
+   `spanOrthComplShare_le_of_frameOp_trace_lower`, `spanOrthComplShare_le_of_frameOp_lower`,
+   `spanOrthComplShare_eq_zero_of_global_frameOp_lower`,
+   `spanOrthComplShare_le_of_schur_decorr_and_frameOp_lower`, and
+   `spanOrthComplShare_le_of_corank_cover` bound `spanOrthComplShare T W` from upper/lower frame
+   bounds on `gramFrameOp T = ∑_i T_i T_i^*` or from a corank bound on the orthogonal complement
+   of the frame span.
 
 ## References
 
-* S. Rallis, *Injectivity properties of liftings associated to Weil representations*,
-  Compositio Math. **52** (1984), no. 2, 139–169.
-* B. H. Gross, *Algebraic modular forms*, Israel J. Math. **113** (1999), 61–93.
-* P. Michel and A. Venkatesh, *The subconvexity problem for $\mathrm{GL}_2$*,
-  Publ. Math. Inst. Hautes Études Sci. **111** (2010), 171–271.
 * R. A. Horn and C. R. Johnson, *Matrix Analysis*, 2nd ed., Cambridge Univ. Press, 2013.
 -/
 
@@ -52,7 +52,7 @@ open scoped BigOperators ComplexConjugate ComplexOrder InnerProductSpace
 
 namespace PaperLib.SiegelWeil
 
-/-! ### Section 1: `valueMetric`-Whitened Coordinates, Adelic Translates & Seesaw Frames -/
+/-! ### Section 1: Linear Isometry Conjugation Helpers -/
 
 
 section SeesawFrameConstructors

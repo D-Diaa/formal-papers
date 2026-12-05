@@ -163,18 +163,25 @@ def branchNodeBranchEquiv (l m r : TernaryTree) :
 
 @[simp] theorem branchNodeBranchEquiv_root (l m r : TernaryTree) :
     branchNodeBranchEquiv l m r .root = Sum.inl () := by rfl
+
 @[simp] theorem branchNodeBranchEquiv_left {l m r : TernaryTree} (b : BranchNode l) :
     branchNodeBranchEquiv l m r (.left b) = Sum.inr (Sum.inl b) := by rfl
+
 @[simp] theorem branchNodeBranchEquiv_mid {l m r : TernaryTree} (b : BranchNode m) :
     branchNodeBranchEquiv l m r (.mid b) = Sum.inr (Sum.inr (Sum.inl b)) := by rfl
+
 @[simp] theorem branchNodeBranchEquiv_right {l m r : TernaryTree} (b : BranchNode r) :
     branchNodeBranchEquiv l m r (.right b) = Sum.inr (Sum.inr (Sum.inr b)) := by rfl
+
 @[simp] theorem branchNodeBranchEquiv_symm_inl (l m r : TernaryTree) :
     (branchNodeBranchEquiv l m r).symm (Sum.inl ()) = .root := by rfl
+
 @[simp] theorem branchNodeBranchEquiv_symm_inr_inl {l m r : TernaryTree} (b : BranchNode l) :
     (branchNodeBranchEquiv l m r).symm (Sum.inr (Sum.inl b)) = .left b := by rfl
+
 @[simp] theorem branchNodeBranchEquiv_symm_inr_inr_inl {l m r : TernaryTree} (b : BranchNode m) :
     (branchNodeBranchEquiv l m r).symm (Sum.inr (Sum.inr (Sum.inl b))) = .mid b := by rfl
+
 @[simp] theorem branchNodeBranchEquiv_symm_inr_inr_inr {l m r : TernaryTree} (b : BranchNode r) :
     (branchNodeBranchEquiv l m r).symm (Sum.inr (Sum.inr (Sum.inr b))) = .right b := by rfl
 
@@ -186,6 +193,7 @@ def leafNodeLeafEquiv : LeafNode .leaf ≃ Unit where
   right_inv _ := rfl
 
 @[simp] theorem leafNodeLeafEquiv_apply (x : LeafNode .leaf) : leafNodeLeafEquiv x = () := by rfl
+
 @[simp] theorem leafNodeLeafEquiv_symm_apply (u : Unit) :
     leafNodeLeafEquiv.symm u = .leaf := by rfl
 
@@ -205,14 +213,19 @@ def leafNodeBranchEquiv (l m r : TernaryTree) :
 
 @[simp] theorem leafNodeBranchEquiv_left {l m r : TernaryTree} (x : LeafNode l) :
     leafNodeBranchEquiv l m r (.left x) = Sum.inl x := by rfl
+
 @[simp] theorem leafNodeBranchEquiv_mid {l m r : TernaryTree} (x : LeafNode m) :
     leafNodeBranchEquiv l m r (.mid x) = Sum.inr (Sum.inl x) := by rfl
+
 @[simp] theorem leafNodeBranchEquiv_right {l m r : TernaryTree} (x : LeafNode r) :
     leafNodeBranchEquiv l m r (.right x) = Sum.inr (Sum.inr x) := by rfl
+
 @[simp] theorem leafNodeBranchEquiv_symm_inl {l m r : TernaryTree} (x : LeafNode l) :
     (leafNodeBranchEquiv l m r).symm (Sum.inl x) = .left x := by rfl
+
 @[simp] theorem leafNodeBranchEquiv_symm_inr_inl {l m r : TernaryTree} (x : LeafNode m) :
     (leafNodeBranchEquiv l m r).symm (Sum.inr (Sum.inl x)) = .mid x := by rfl
+
 @[simp] theorem leafNodeBranchEquiv_symm_inr_inr {l m r : TernaryTree} (x : LeafNode r) :
     (leafNodeBranchEquiv l m r).symm (Sum.inr (Sum.inr x)) = .right x := by rfl
 
@@ -518,8 +531,10 @@ def SignedTree.conj (S : SignedTree) : SignedTree :=
   ⟨S.tree, !S.rootSign⟩
 
 @[simp, grind =] theorem SignedTree.conj_tree (S : SignedTree) : S.conj.tree = S.tree := rfl
+
 @[simp, grind =] theorem SignedTree.conj_rootSign (S : SignedTree) : S.conj.rootSign =
   !S.rootSign := rfl
+
 @[simp, grind =] theorem SignedTree.conj_conj (S : SignedTree) : S.conj.conj = S := by ext <;> simp
 
 /-- Sign of a branching node: left and right children preserve the parent sign; the middle child
@@ -870,8 +885,10 @@ def Couple.diag (T : TernaryTree) : Couple where
 
 @[simp, grind =] theorem Couple.diag_posTree (T : TernaryTree) :
     (Couple.diag T).posTree = T := by rfl
+
 @[simp, grind =] theorem Couple.diag_negTree (T : TernaryTree) :
     (Couple.diag T).negTree = T := by rfl
+
 @[simp, grind =] theorem Couple.diag_order (T : TernaryTree) :
     (Couple.diag T).order = 2 * T.order := by
   simp only [Couple.order_def, Couple.diag_posTree, Couple.diag_negTree]; omega
@@ -886,7 +903,9 @@ theorem Couple.diag_pairing_parts_heq (T : TernaryTree) :
 def Couple.trivial : Couple := Couple.diag .leaf
 
 @[simp, grind =] theorem Couple.trivial_posTree : Couple.trivial.posTree = .leaf := by rfl
+
 @[simp, grind =] theorem Couple.trivial_negTree : Couple.trivial.negTree = .leaf := by rfl
+
 @[simp, grind =] theorem Couple.trivial_order : Couple.trivial.order = 0 := by rfl
 
 private theorem mapFinpartitionUniv_supIndep {α β : Type} [Fintype α]
@@ -964,8 +983,10 @@ def Couple.conj (Q : Couple) : Couple where
 
 @[simp, grind =] theorem Couple.conj_posTree (Q : Couple) :
     Q.conj.posTree = Q.negTree := by rfl
+
 @[simp, grind =] theorem Couple.conj_negTree (Q : Couple) :
     Q.conj.negTree = Q.posTree := by rfl
+
 @[simp] theorem Couple.conj_order (Q : Couple) : Q.conj.order = Q.order := by
   simp [Couple.order_def, Nat.add_comm]
 
@@ -1303,6 +1324,7 @@ def orderOneTree : TernaryTree :=
 theorem orderOneTree_def : orderOneTree = .branch .leaf .leaf .leaf := by rfl
 
 @[simp, grind =] theorem orderOneTree_order : orderOneTree.order = 1 := by rfl
+
 @[simp, grind =] theorem orderOneTree_leafCount : orderOneTree.leafCount = 3 := by rfl
 
 /-- Positive witness: the `(1, 1)`-mini couple pairing two order-`1` trees leaf-for-leaf across
@@ -1315,6 +1337,7 @@ def miniCouple11 : Couple :=
 theorem miniCouple11_def : miniCouple11 = Couple.diag orderOneTree := by rfl
 
 @[simp, grind =] theorem miniCouple11_posTree : miniCouple11.posTree = orderOneTree := by rfl
+
 @[simp, grind =] theorem miniCouple11_negTree : miniCouple11.negTree = orderOneTree := by rfl
 
 /-- The `(1, 1)`-mini couple has order `2`. -/

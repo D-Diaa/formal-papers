@@ -84,6 +84,7 @@ theorem doublingUnitIter_def (A : Type*) [Zero A] [One A] (k : ℕ) :
 
 @[simp] theorem doublingUnitIter_fst (A : Type*) [Zero A] [One A] (k : ℕ) :
     (doublingUnitIter A k).fst = 0 := by rfl
+
 @[simp] theorem doublingUnitIter_snd (A : Type*) [Zero A] [One A] (k : ℕ) :
     (doublingUnitIter A k).snd = 1 := by rfl
 
@@ -534,16 +535,19 @@ def congrIterSucc {A B : Type*} [NonAssocRing A] [StarRing A] [NonAssocRing B] [
     [NonAssocRing B] [StarRing B] {a b : ℕ} (e : CayleyDicksonIter A a ≃+* CayleyDicksonIter B b)
     (hstar : ∀ x : CayleyDicksonIter A a, e (star x) = star (e x))
     (x : CayleyDicksonIter A (a + 1)) : (congrIterSucc e hstar x).fst = e x.fst := by rfl
+
 @[simp] theorem congrIterSucc_apply_snd {A B : Type*} [NonAssocRing A] [StarRing A]
     [NonAssocRing B] [StarRing B] {a b : ℕ} (e : CayleyDicksonIter A a ≃+* CayleyDicksonIter B b)
     (hstar : ∀ x : CayleyDicksonIter A a, e (star x) = star (e x))
     (x : CayleyDicksonIter A (a + 1)) : (congrIterSucc e hstar x).snd = e x.snd := by rfl
+
 @[simp] theorem congrIterSucc_map_star {A B : Type*} [NonAssocRing A] [StarRing A] [NonAssocRing B]
     [StarRing B] {a b : ℕ} (e : CayleyDicksonIter A a ≃+* CayleyDicksonIter B b)
     (hstar : ∀ x : CayleyDicksonIter A a, e (star x) = star (e x))
     (x : CayleyDicksonIter A (a + 1)) :
     congrIterSucc e hstar (star x) = star (congrIterSucc e hstar x) := by
   exact CayleyDickson.ext (by simp [hstar]) (by simp)
+
 @[simp] theorem congrIterSucc_map_smul {R A B : Type*} [Monoid R] [NonAssocRing A] [StarRing A]
     [NonAssocRing B] [StarRing B] [DistribMulAction R A] [DistribMulAction R B]
     {a b : ℕ} (e : CayleyDicksonIter A a ≃+* CayleyDicksonIter B b)
@@ -567,19 +571,25 @@ def iterOneEquivComplex : CayleyDicksonIter ℝ 1 ≃+* ℂ where
 
 @[simp] theorem iterOneEquivComplex_apply_re (x : CayleyDicksonIter ℝ 1) :
     (iterOneEquivComplex x).re = x.fst := by rfl
+
 @[simp] theorem iterOneEquivComplex_apply_im (x : CayleyDicksonIter ℝ 1) :
     (iterOneEquivComplex x).im = x.snd := by rfl
+
 @[simp] theorem iterOneEquivComplex_symm_apply_fst (z : ℂ) :
     (iterOneEquivComplex.symm z).fst = z.re := by rfl
+
 @[simp] theorem iterOneEquivComplex_symm_apply_snd (z : ℂ) :
     (iterOneEquivComplex.symm z).snd = z.im := by rfl
+
 @[simp] theorem iterOneEquivComplex_map_star (x : CayleyDicksonIter ℝ 1) :
     iterOneEquivComplex (star x) = star (iterOneEquivComplex x) := by
   exact Complex.ext (by change (star (x.fst : ℝ) : ℝ) = x.fst; exact star_trivial _) rfl
+
 /-- `iterOneEquivComplex.symm` commutes with conjugation. -/
 theorem iterOneEquivComplex_symm_map_star (z : ℂ) :
     iterOneEquivComplex.symm (star z) = star (iterOneEquivComplex.symm z) := by
   apply iterOneEquivComplex.injective; simp
+
 @[simp] theorem iterOneEquivComplex_map_smul (r : ℝ) (x : CayleyDicksonIter ℝ 1) :
     iterOneEquivComplex (r • x) = r • iterOneEquivComplex x := by
   let a₁ : ℝ := x.fst; let a₂ : ℝ := x.snd; refine Complex.ext ?_ ?_
@@ -587,6 +597,7 @@ theorem iterOneEquivComplex_symm_map_star (z : ℂ) :
     change r • a₁ = r * a₁ - 0 * a₂; rw [smul_eq_mul, zero_mul, sub_zero]
   · rw [iterOneEquivComplex_apply_im, smul_snd_iter, Complex.real_smul, Complex.mul_im]
     change r • a₂ = r * a₂ + 0 * a₁; rw [smul_eq_mul, zero_mul, add_zero]
+
 /-- `iterOneEquivComplex.symm` commutes with real scalar multiplication. -/
 theorem iterOneEquivComplex_symm_map_smul (r : ℝ) (z : ℂ) :
     iterOneEquivComplex.symm (r • z) = r • iterOneEquivComplex.symm z := by
@@ -623,27 +634,36 @@ def iterTwoEquivQuaternion : CayleyDicksonIter R 2 ≃+* ℍ[R] where
 
 @[simp] theorem iterTwoEquivQuaternion_apply_re (x : CayleyDicksonIter R 2) :
     (iterTwoEquivQuaternion R x).re = x.fst.fst := by rfl
+
 @[simp] theorem iterTwoEquivQuaternion_apply_imI (x : CayleyDicksonIter R 2) :
     (iterTwoEquivQuaternion R x).imI = x.fst.snd := by rfl
+
 @[simp] theorem iterTwoEquivQuaternion_apply_imJ (x : CayleyDicksonIter R 2) :
     (iterTwoEquivQuaternion R x).imJ = x.snd.fst := by rfl
+
 @[simp] theorem iterTwoEquivQuaternion_apply_imK (x : CayleyDicksonIter R 2) :
     (iterTwoEquivQuaternion R x).imK = x.snd.snd := by rfl
+
 @[simp] theorem iterTwoEquivQuaternion_symm_apply_fst (q : ℍ[R]) :
     ((iterTwoEquivQuaternion R).symm q).fst = ⟨q.re, q.imI⟩ := by rfl
+
 @[simp] theorem iterTwoEquivQuaternion_symm_apply_snd (q : ℍ[R]) :
     ((iterTwoEquivQuaternion R).symm q).snd = ⟨q.imJ, q.imK⟩ := by rfl
+
 @[simp] theorem iterTwoEquivQuaternion_map_star (x : CayleyDicksonIter R 2) :
     iterTwoEquivQuaternion R (star x) = star (iterTwoEquivQuaternion R x) := by
   let c : R := x.fst.fst; refine QuaternionAlgebra.ext ?_ rfl rfl rfl
   rw [iterTwoEquivQuaternion_apply_re, Quaternion.re_star, star_fst_iter, star_fst_iter]
   change star c = c; exact star_trivial c
+
 @[simp] theorem iterTwoEquivQuaternion_symm_map_star (q : ℍ[R]) :
     (iterTwoEquivQuaternion R).symm (star q) = star ((iterTwoEquivQuaternion R).symm q) := by
   apply (iterTwoEquivQuaternion R).injective; simp
+
 @[simp] theorem iterTwoEquivQuaternion_map_smul (r : R) (x : CayleyDicksonIter R 2) :
     iterTwoEquivQuaternion R (r • x) = r • iterTwoEquivQuaternion R x := by
   exact QuaternionAlgebra.ext rfl rfl rfl rfl
+
 @[simp] theorem iterTwoEquivQuaternion_symm_map_smul (r : R) (q : ℍ[R]) :
     (iterTwoEquivQuaternion R).symm (r • q) = r • (iterTwoEquivQuaternion R).symm q := by
   apply (iterTwoEquivQuaternion R).injective; simp
@@ -664,17 +684,22 @@ def iterThreeEquivOctonion : CayleyDicksonIter R 3 ≃+* CayleyDickson ℍ[R] wh
 
 @[simp] theorem iterThreeEquivOctonion_apply_fst (x : CayleyDicksonIter R 3) :
     (iterThreeEquivOctonion R x).fst = iterTwoEquivQuaternion R x.fst := by rfl
+
 @[simp] theorem iterThreeEquivOctonion_apply_snd (x : CayleyDicksonIter R 3) :
     (iterThreeEquivOctonion R x).snd = iterTwoEquivQuaternion R x.snd := by rfl
+
 @[simp] theorem iterThreeEquivOctonion_map_star (x : CayleyDicksonIter R 3) :
     iterThreeEquivOctonion R (star x) = star (iterThreeEquivOctonion R x) := by
   exact CayleyDickson.ext (by simp) (by simp)
+
 @[simp] theorem iterThreeEquivOctonion_symm_map_star (y : CayleyDickson ℍ[R]) :
     (iterThreeEquivOctonion R).symm (star y) = star ((iterThreeEquivOctonion R).symm y) := by
   apply (iterThreeEquivOctonion R).injective; simp
+
 @[simp] theorem iterThreeEquivOctonion_map_smul (r : R) (x : CayleyDicksonIter R 3) :
     iterThreeEquivOctonion R (r • x) = r • iterThreeEquivOctonion R x := by
   exact CayleyDickson.ext (by simp) (by simp)
+
 @[simp] theorem iterThreeEquivOctonion_symm_map_smul (r : R) (y : CayleyDickson ℍ[R]) :
     (iterThreeEquivOctonion R).symm (r • y) = r • (iterThreeEquivOctonion R).symm y := by
   apply (iterThreeEquivOctonion R).injective; simp
@@ -701,21 +726,27 @@ def iterShiftEquiv (k : ℕ) :
 
 @[simp] theorem iterShiftEquiv_zero_apply (x : CayleyDicksonIter R 3) :
     iterShiftEquiv R 0 x = iterThreeEquivOctonion R x := by rfl
+
 @[simp] theorem iterShiftEquiv_succ_apply_fst (k : ℕ) (x : CayleyDicksonIter R (k + 1 + 3)) :
     (iterShiftEquiv R (k + 1) x).fst = iterShiftEquiv R k x.fst := by rfl
+
 @[simp] theorem iterShiftEquiv_succ_apply_snd (k : ℕ) (x : CayleyDicksonIter R (k + 1 + 3)) :
     (iterShiftEquiv R (k + 1) x).snd = iterShiftEquiv R k x.snd := by rfl
+
 @[simp] theorem iterShiftEquiv_map_star (k : ℕ) (x : CayleyDicksonIter R (k + 3)) :
     iterShiftEquiv R k (star x) = star (iterShiftEquiv R k x) := (iterShiftPair R k).2 x
+
 @[simp] theorem iterShiftEquiv_symm_map_star (k : ℕ)
     (y : CayleyDicksonIter (CayleyDickson ℍ[R]) k) :
     (iterShiftEquiv R k).symm (star y) = star ((iterShiftEquiv R k).symm y) := by
   apply (iterShiftEquiv R k).injective; simp
+
 @[simp] theorem iterShiftEquiv_map_smul (k : ℕ) (r : R) (x : CayleyDicksonIter R (k + 3)) :
     iterShiftEquiv R k (r • x) = r • iterShiftEquiv R k x := by
   induction k with
   | zero => exact iterThreeEquivOctonion_map_smul R r x
   | succ k ih => exact congrIterSucc_map_smul (iterShiftPair R k).1 (iterShiftPair R k).2 r ih x
+
 @[simp] theorem iterShiftEquiv_symm_map_smul (k : ℕ) (r : R)
     (y : CayleyDicksonIter (CayleyDickson ℍ[R]) k) :
     (iterShiftEquiv R k).symm (r • y) = r • (iterShiftEquiv R k).symm y := by

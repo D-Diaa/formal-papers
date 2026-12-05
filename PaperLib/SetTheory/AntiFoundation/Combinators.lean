@@ -52,6 +52,7 @@ theorem realize_bmem {V : Type u} [Language.set.Structure V] {n : ℕ} (i j : Fi
     (v : Empty → V) (xs : Fin n → V) : (bmem i j).Realize v xs ↔ xs i ∈ₛ xs j :=
   (Term.realize_bdMem (Term.var (Sum.inr i)) (Term.var (Sum.inr j)) v xs).trans
     (setMem_iff (xs i) (xs j)).symm
+
 /-- Realization of atomic equality `beq i j`. -/
 @[simp]
 theorem realize_beq {V : Type u} [Language.set.Structure V] {n : ℕ} (i j : Fin n)
@@ -69,21 +70,26 @@ theorem isFn_iff {f : V} : IsFn hV f ↔
       (∀ p : V, p ∈ₛ f → ∃ x y : V, p = kuratowskiPair hV x y) ∧
         ∀ x y₁ y₂ : V,
           kuratowskiPair hV x y₁ ∈ₛ f → kuratowskiPair hV x y₂ ∈ₛ f → y₁ = y₂ := Iff.rfl
+
 /-- Characterization of an internal total map `IsMapInto`. -/
 theorem isMapInto_iff {f a b : V} : IsMapInto hV f a b ↔
       (∀ p : V, p ∈ₛ f → ∃ x y : V, x ∈ₛ a ∧ y ∈ₛ b ∧ p = kuratowskiPair hV x y) ∧
         ∀ x : V, x ∈ₛ a → ∃! y : V, kuratowskiPair hV x y ∈ₛ f := Iff.rfl
+
 /-- Characterization of an internal binary relation `IsRelOn`. -/
 theorem isRelOn_iff {r a : V} : IsRelOn hV r a ↔
       ∀ p : V, p ∈ₛ r → ∃ x y : V, x ∈ₛ a ∧ y ∈ₛ a ∧ p = kuratowskiPair hV x y := Iff.rfl
+
 /-- Value of `fnApp` off the domain of `f`. -/
 theorem fnApp_eq_empty_of_not_exists {f x : V}
     (hx : ¬ ∃ y : V, kuratowskiPair hV x y ∈ₛ f) : fnApp hV f x = emptySet hV := by
   change @dite V (∃ y : V, kuratowskiPair hV x y ∈ₛ f) (Classical.dec _) _ _ = emptySet hV
   split_ifs; rfl
+
 /-- Value of `fnApp` on an ordered pair `(x, y) ∈ f` when `f` is an internal function. -/
 theorem fnApp_eq_of_mem {f x y : V} (hf : IsFn hV f) (hmem : kuratowskiPair hV x y ∈ₛ f) :
     fnApp hV f x = y := (fnApp_eq_iff hV hf ⟨y, hmem⟩).mpr hmem
+
 /-- Extensionality for internal maps agreeing pointwise on their common domain `a`. -/
 theorem isMapInto_ext {f g a b c : V} (hf : IsMapInto hV f a b) (hg : IsMapInto hV g a c)
     (hfg : ∀ x : V, x ∈ₛ a → fnApp hV f x = fnApp hV g x) : f = g := by
@@ -98,45 +104,56 @@ theorem isMapInto_ext {f g a b c : V} (hf : IsMapInto hV f a b) (hg : IsMapInto 
 /-- Reflexivity of an internal binary relation `r` on `a`. -/
 def IsReflOnRel (r a : V) : Prop :=
   IsRelOn hV r a ∧ ∀ x : V, x ∈ₛ a → kuratowskiPair hV x x ∈ₛ r
+
 /-- Characterization of `IsReflOnRel`. -/
 theorem isReflOnRel_iff {r a : V} :
     IsReflOnRel hV r a ↔ IsRelOn hV r a ∧ ∀ x : V, x ∈ₛ a → kuratowskiPair hV x x ∈ₛ r := Iff.rfl
+
 /-- Symmetry of an internal binary relation `r` on `a`. -/
 def IsSymmOnRel (r a : V) : Prop :=
   IsRelOn hV r a ∧
     ∀ x y : V, x ∈ₛ a → y ∈ₛ a → kuratowskiPair hV x y ∈ₛ r → kuratowskiPair hV y x ∈ₛ r
+
 /-- Characterization of `IsSymmOnRel`. -/
 theorem isSymmOnRel_iff {r a : V} : IsSymmOnRel hV r a ↔ IsRelOn hV r a ∧
       ∀ x y : V, x ∈ₛ a → y ∈ₛ a → kuratowskiPair hV x y ∈ₛ r → kuratowskiPair hV y x ∈ₛ r :=
   Iff.rfl
+
 /-- Transitivity of an internal binary relation `r` on `a`. -/
 def IsTransOnRel (r a : V) : Prop :=
   IsRelOn hV r a ∧
     ∀ x y z : V, x ∈ₛ a → y ∈ₛ a → z ∈ₛ a →
       kuratowskiPair hV x y ∈ₛ r → kuratowskiPair hV y z ∈ₛ r → kuratowskiPair hV x z ∈ₛ r
+
 /-- Characterization of `IsTransOnRel`. -/
 theorem isTransOnRel_iff {r a : V} : IsTransOnRel hV r a ↔ IsRelOn hV r a ∧
       ∀ x y z : V, x ∈ₛ a → y ∈ₛ a → z ∈ₛ a →
         kuratowskiPair hV x y ∈ₛ r → kuratowskiPair hV y z ∈ₛ r → kuratowskiPair hV x z ∈ₛ r :=
   Iff.rfl
+
 /-- Equivalence relation `r` on `a` inside `V ⊨ zfcMinusTheory`. -/
 def IsEquivOnRel (r a : V) : Prop :=
   IsReflOnRel hV r a ∧ IsSymmOnRel hV r a ∧ IsTransOnRel hV r a
+
 /-- Characterization of `IsEquivOnRel`. -/
 theorem isEquivOnRel_iff {r a : V} :
     IsEquivOnRel hV r a ↔ IsReflOnRel hV r a ∧ IsSymmOnRel hV r a ∧ IsTransOnRel hV r a := Iff.rfl
+
 /-- Underlying `IsRelOn` projection of `IsEquivOnRel`. -/
 theorem IsEquivOnRel.isRelOn {hV : V ⊨ zfcMinusTheory} {r a : V}
     (hr : IsEquivOnRel hV r a) : IsRelOn hV r a := hr.1.1
+
 /-- Reflexivity projection of `IsEquivOnRel`. -/
 theorem IsEquivOnRel.refl {hV : V ⊨ zfcMinusTheory} {r a x : V}
     (hr : IsEquivOnRel hV r a) (hx : x ∈ₛ a) : kuratowskiPair hV x x ∈ₛ r := hr.1.2 x hx
+
 /-- Symmetry projection of `IsEquivOnRel`. -/
 theorem IsEquivOnRel.symm {hV : V ⊨ zfcMinusTheory} {r a x y : V} (hr : IsEquivOnRel hV r a)
     (hxy : kuratowskiPair hV x y ∈ₛ r) : kuratowskiPair hV y x ∈ₛ r := by
   obtain ⟨x', y', hx', hy', heq⟩ := ((isRelOn_iff hV).mp hr.isRelOn) _ hxy
   obtain ⟨hx_eq, hy_eq⟩ := (kuratowskiPair_inj hV).mp heq
   rw [hx_eq, hy_eq] at hxy ⊢; exact hr.2.1.2 x' y' hx' hy' hxy
+
 /-- Transitivity projection of `IsEquivOnRel`. -/
 theorem IsEquivOnRel.trans {hV : V ⊨ zfcMinusTheory} {r a x y z : V}
     (hr : IsEquivOnRel hV r a) (hxy : kuratowskiPair hV x y ∈ₛ r)
@@ -152,10 +169,12 @@ theorem IsEquivOnRel.trans {hV : V ⊨ zfcMinusTheory} {r a x y z : V}
 def IsInjOn (f a : V) : Prop :=
   ∀ x₁ x₂ y : V, x₁ ∈ₛ a → x₂ ∈ₛ a →
     kuratowskiPair hV x₁ y ∈ₛ f → kuratowskiPair hV x₂ y ∈ₛ f → x₁ = x₂
+
 /-- Characterization of `IsInjOn`. -/
 theorem isInjOn_iff {f a : V} : IsInjOn hV f a ↔
       ∀ x₁ x₂ y : V, x₁ ∈ₛ a → x₂ ∈ₛ a →
         kuratowskiPair hV x₁ y ∈ₛ f → kuratowskiPair hV x₂ y ∈ₛ f → x₁ = x₂ := Iff.rfl
+
 /-- `fnApp` characterization of `IsInjOn` for internal maps. -/
 theorem isInjOn_iff_fnApp {f a b : V} (hf : IsMapInto hV f a b) :
     IsInjOn hV f a ↔
@@ -165,12 +184,15 @@ theorem isInjOn_iff_fnApp {f a b : V} (hf : IsMapInto hV f a b) :
     fun hinj x₁ x₂ _ hx₁ hx₂ h1 h2 ↦ hinj x₁ x₂ hx₁ hx₂
       ((fnApp_eq_of_mem hV (isMapInto_isFn hV hf) h1).trans
         (fnApp_eq_of_mem hV (isMapInto_isFn hV hf) h2).symm)⟩
+
 /-- Surjectivity of `f` from `a` onto `b`. -/
 def IsSurjOnto (f a b : V) : Prop :=
   ∀ y : V, y ∈ₛ b → ∃ x : V, x ∈ₛ a ∧ kuratowskiPair hV x y ∈ₛ f
+
 /-- Characterization of `IsSurjOnto`. -/
 theorem isSurjOnto_iff {f a b : V} : IsSurjOnto hV f a b ↔
       ∀ y : V, y ∈ₛ b → ∃ x : V, x ∈ₛ a ∧ kuratowskiPair hV x y ∈ₛ f := Iff.rfl
+
 /-- `fnApp` characterization of `IsSurjOnto` for internal maps. -/
 theorem isSurjOnto_iff_fnApp {f a b : V} (hf : IsMapInto hV f a b) :
     IsSurjOnto hV f a b ↔ ∀ y : V, y ∈ₛ b → ∃ x : V, x ∈ₛ a ∧ fnApp hV f x = y :=
@@ -178,11 +200,14 @@ theorem isSurjOnto_iff_fnApp {f a b : V} (hf : IsMapInto hV f a b) :
       ⟨x, hx, fnApp_eq_of_mem hV (isMapInto_isFn hV hf) hm⟩,
     fun hsurj y hy ↦ let ⟨x, hx, heq⟩ := hsurj y hy
       ⟨x, hx, heq ▸ (fnApp_mem_of_isMapInto hV hf hx).1⟩⟩
+
 /-- Internal bijection `f : a → b` inside `V ⊨ zfcMinusTheory`. -/
 def IsBijInto (f a b : V) : Prop := IsMapInto hV f a b ∧ IsInjOn hV f a ∧ IsSurjOnto hV f a b
+
 /-- Characterization of `IsBijInto`. -/
 theorem isBijInto_iff {f a b : V} :
     IsBijInto hV f a b ↔ IsMapInto hV f a b ∧ IsInjOn hV f a ∧ IsSurjOnto hV f a b := Iff.rfl
+
 /-- `fnApp` characterization of `IsBijInto`. -/
 theorem isBijInto_iff_fnApp {f a b : V} : IsBijInto hV f a b ↔ IsMapInto hV f a b ∧
       (∀ x₁ x₂ : V, x₁ ∈ₛ a → x₂ ∈ₛ a → fnApp hV f x₁ = fnApp hV f x₂ → x₁ = x₂) ∧
@@ -191,12 +216,15 @@ theorem isBijInto_iff_fnApp {f a b : V} : IsBijInto hV f a b ↔ IsMapInto hV f 
       ⟨hmap, (isInjOn_iff_fnApp hV hmap).mp hinj, (isSurjOnto_iff_fnApp hV hmap).mp hsurj⟩,
     fun ⟨hmap, hinj, hsurj⟩ ↦
       ⟨hmap, (isInjOn_iff_fnApp hV hmap).mpr hinj, (isSurjOnto_iff_fnApp hV hmap).mpr hsurj⟩⟩
+
 /-- Map projection of `IsBijInto`. -/
 theorem IsBijInto.isMapInto {hV : V ⊨ zfcMinusTheory} {f a b : V}
     (hf : IsBijInto hV f a b) : IsMapInto hV f a b := hf.1
+
 /-- Injectivity projection of `IsBijInto`. -/
 theorem IsBijInto.isInjOn {hV : V ⊨ zfcMinusTheory} {f a b : V}
     (hf : IsBijInto hV f a b) : IsInjOn hV f a := hf.2.1
+
 /-- Surjectivity projection of `IsBijInto`. -/
 theorem IsBijInto.isSurjOnto {hV : V ⊨ zfcMinusTheory} {f a b : V}
     (hf : IsBijInto hV f a b) : IsSurjOnto hV f a b := hf.2.2
@@ -208,6 +236,7 @@ noncomputable def invFn (f a b : V) : V :=
       BoundedFormula.isAppliedB (Fin.last 0).castSucc.castSucc.castSucc.castSucc
         (Fin.last 4) (Fin.last 3).castSucc).ex.ex
   sepFormulaSet hV φ ![f] (cartProd hV b a)
+
 /-- Membership characterization for `invFn`. -/
 @[simp]
 theorem setMem_invFn_iff {f a b p : V} :
@@ -221,6 +250,7 @@ theorem setMem_invFn_iff {f a b p : V} :
   rintro ⟨⟨y, x, hy, hx, rfl⟩, y', x', heq, q, hqf, hqeq⟩
   obtain ⟨hy_eq, hx_eq⟩ := (kuratowskiPair_inj hV).mp heq
   exact ⟨y, x, hy, hx, rfl, by rw [hx_eq, hy_eq, ← hqeq]; exact hqf⟩
+
 /-- Ordered-pair membership characterization for `invFn`. -/
 theorem kuratowskiPair_mem_invFn_iff {f a b x y : V} :
     kuratowskiPair hV y x ∈ₛ invFn hV f a b ↔
@@ -230,6 +260,7 @@ theorem kuratowskiPair_mem_invFn_iff {f a b x y : V} :
   rintro ⟨y', x', hy', hx', heq, hxy⟩
   obtain ⟨hy_eq, hx_eq⟩ := (kuratowskiPair_inj hV).mp heq
   rw [hy_eq, hx_eq]; exact ⟨hy', hx', hxy⟩
+
 /-- The inverse `invFn hV f a b` of a bijection `f : a → b` is a bijection `b → a`. -/
 theorem invFn_isBijInto {f a b : V} (hf : IsBijInto hV f a b) :
     IsBijInto hV (invFn hV f a b) b a := by
@@ -245,18 +276,21 @@ theorem invFn_isBijInto {f a b : V} (hf : IsBijInto hV f a b) :
       ((kuratowskiPair_mem_invFn_iff hV).mp h2).2.2
   · intro x hx; obtain ⟨hmem, hyb⟩ := fnApp_mem_of_isMapInto hV hf.isMapInto hx
     exact ⟨fnApp hV f x, hyb, (kuratowskiPair_mem_invFn_iff hV).mpr ⟨hyb, hx, hmem⟩⟩
+
 /-- Left inverse identity for `invFn` on `IsBijInto`. -/
 theorem fnApp_invFn_left {f a b x : V} (hf : IsBijInto hV f a b) (hx : x ∈ₛ a) :
     fnApp hV (invFn hV f a b) (fnApp hV f x) = x :=
   have hmem := fnApp_mem_of_isMapInto hV hf.isMapInto hx
   fnApp_eq_of_mem hV (isMapInto_isFn hV (invFn_isBijInto hV hf).isMapInto)
     ((kuratowskiPair_mem_invFn_iff hV).mpr ⟨hmem.2, hx, hmem.1⟩)
+
 /-- Right inverse identity for `invFn` on `IsBijInto`. -/
 theorem fnApp_invFn_right {f a b y : V} (hf : IsBijInto hV f a b) (hy : y ∈ₛ b) :
     fnApp hV f (fnApp hV (invFn hV f a b) y) = y :=
   have hmem := fnApp_mem_of_isMapInto hV (invFn_isBijInto hV hf).isMapInto hy
   fnApp_eq_of_mem hV (isMapInto_isFn hV hf.isMapInto)
     ((kuratowskiPair_mem_invFn_iff hV).mp hmem.1).2.2
+
 /-- Existence of an internal inverse bijection `g : b → a` for any `IsBijInto hV f a b`. -/
 theorem exists_inv_isBijInto {f a b : V} (hf : IsBijInto hV f a b) : ∃ g : V, IsBijInto hV g b a ∧
       (∀ x : V, x ∈ₛ a → fnApp hV g (fnApp hV f x) = x) ∧
@@ -267,11 +301,13 @@ theorem exists_inv_isBijInto {f a b : V} (hf : IsBijInto hV f a b) : ∃ g : V, 
 /-- Russell's foundation-free fresh element `{z ∈ S | ¬ (z ∈ₛ z)}` in `V ⊨ zfcMinusTheory`. -/
 noncomputable def freshElem (S : V) : V :=
   sepFormulaSet hV (bmem (Fin.last 1) (Fin.last 1)).not ![] S
+
 /-- Membership characterization for `freshElem hV S`. -/
 @[simp]
 theorem setMem_freshElem_iff {S z : V} : z ∈ₛ freshElem hV S ↔ z ∈ₛ S ∧ ¬ (z ∈ₛ z) := by
   dsimp only [freshElem]; rw [setMem_sepFormulaSet_iff]
   simp only [BoundedFormula.realize_not, realize_bmem, Fin.snoc_last]
+
 /-- `freshElem hV S` is never an element of `S` (valid without the Axiom of Foundation). -/
 theorem freshElem_not_setMem (S : V) : ¬ (freshElem hV S ∈ₛ S) := fun hmem ↦
   let h := (setMem_freshElem_iff hV (S := S) (z := freshElem hV S)).mpr
@@ -287,6 +323,7 @@ namespace BoundedFormula
 /-- Existential witness binding `∃ z, witness(xs, z) ∧ body(xs, z)`. -/
 def letExistsB {n : ℕ} (witness body : Language.set.BoundedFormula Empty (n + 1)) :
     Language.set.BoundedFormula Empty n := (witness ⊓ body).ex
+
 /-- Realization of `letExistsB`. -/
 @[simp]
 theorem realize_letExistsB {V : Type u} [Language.set.Structure V] {n : ℕ}
@@ -294,6 +331,7 @@ theorem realize_letExistsB {V : Type u} [Language.set.Structure V] {n : ℕ}
     (letExistsB witness body).Realize v xs ↔
       ∃ z : V, witness.Realize v (Fin.snoc xs z) ∧ body.Realize v (Fin.snoc xs z) := by
   simp [letExistsB]
+
 /-- Substituting a uniquely characterizing witness formula into `letExistsB`. -/
 theorem realize_letExistsB_of_unique {V : Type u} [Language.set.Structure V] {n : ℕ}
     (witness body : Language.set.BoundedFormula Empty (n + 1))
@@ -302,9 +340,11 @@ theorem realize_letExistsB_of_unique {V : Type u} [Language.set.Structure V] {n 
     (letExistsB witness body).Realize v xs ↔ body.Realize v (Fin.snoc xs (f xs)) := by
   rw [realize_letExistsB]
   exact ⟨fun ⟨z, hz, hb⟩ ↦ (hw z).mp hz ▸ hb, fun hb ↦ ⟨f xs, (hw (f xs)).mpr rfl, hb⟩⟩
+
 /-- Substitute bound variable `x : Fin n` for the last bound variable `Fin.last n` in `φ`. -/
 def substFormula1 {n : ℕ} (φ : Language.set.BoundedFormula Empty (n + 1)) (x : Fin n) :
     Language.set.BoundedFormula Empty n := φ.reindexBound (Fin.snoc id x)
+
 /-- Realization of `substFormula1`. -/
 @[simp]
 theorem realize_substFormula1 {V : Type u} [Language.set.Structure V] {n : ℕ}
@@ -313,10 +353,12 @@ theorem realize_substFormula1 {V : Type u} [Language.set.Structure V] {n : ℕ}
   rw [substFormula1, realize_reindexBound]
   exact iff_of_eq (congrArg (φ.Realize v) (funext fun i ↦
     Fin.lastCases (by simp) (fun _ ↦ by simp) i))
+
 /-- Bind a witness `z` into coordinate `i : Fin n` of `body` via `letExistsB`. -/
 def letCoordB {n : ℕ} (i : Fin n) (witness : Language.set.BoundedFormula Empty (n + 1))
     (body : Language.set.BoundedFormula Empty n) : Language.set.BoundedFormula Empty n :=
   letExistsB witness (body.reindexBound (Function.update Fin.castSucc i (Fin.last n)))
+
 /-- Realization of `letCoordB`. -/
 @[simp]
 theorem realize_letCoordB {V : Type u} [Language.set.Structure V] {n : ℕ} (i : Fin n)
@@ -336,6 +378,7 @@ theorem realize_letCoordB {V : Type u} [Language.set.Structure V] {n : ℕ} (i :
 def isInterSetB {n : ℕ} (c a b : Fin n) : Language.set.BoundedFormula Empty n :=
   ((bmem (Fin.last n) c.castSucc).iff
     (bmem (Fin.last n) a.castSucc ⊓ bmem (Fin.last n) b.castSucc)).all
+
 /-- Realization of `isInterSetB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isInterSetB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -344,10 +387,12 @@ theorem realize_isInterSetB {V : Type u} [Language.set.Structure V] (hV : V ⊨ 
   simp only [isInterSetB, BoundedFormula.realize_all, BoundedFormula.realize_iff,
     BoundedFormula.realize_inf, realize_bmem, Fin.snoc_last, Fin.snoc_castSucc]
   exact ⟨fun h ↦ ext_of_model hV fun z ↦ by simp [h z], fun h z ↦ by simp [h]⟩
+
 /-- Formula asserting `c = a \ b`. -/
 def isSdiffSetB {n : ℕ} (c a b : Fin n) : Language.set.BoundedFormula Empty n :=
   ((bmem (Fin.last n) c.castSucc).iff
     (bmem (Fin.last n) a.castSucc ⊓ (bmem (Fin.last n) b.castSucc).not)).all
+
 /-- Realization of `isSdiffSetB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isSdiffSetB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -357,10 +402,12 @@ theorem realize_isSdiffSetB {V : Type u} [Language.set.Structure V] (hV : V ⊨ 
     BoundedFormula.realize_inf, BoundedFormula.realize_not, realize_bmem, Fin.snoc_last,
     Fin.snoc_castSucc]
   exact ⟨fun h ↦ ext_of_model hV fun z ↦ by simp [h z], fun h z ↦ by simp [h]⟩
+
 /-- Formula asserting `r = freshElem hV s`. -/
 def isFreshElemB {n : ℕ} (r s : Fin n) : Language.set.BoundedFormula Empty n :=
   ((bmem (Fin.last n) r.castSucc).iff
     (bmem (Fin.last n) s.castSucc ⊓ (bmem (Fin.last n) (Fin.last n)).not)).all
+
 /-- Realization of `isFreshElemB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isFreshElemB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -370,10 +417,12 @@ theorem realize_isFreshElemB {V : Type u} [Language.set.Structure V] (hV : V ⊨
     BoundedFormula.realize_inf, BoundedFormula.realize_not, realize_bmem, Fin.snoc_last,
     Fin.snoc_castSucc]
   exact ⟨fun h ↦ ext_of_model hV fun z ↦ by simp [h z], fun h z ↦ by simp [h]⟩
+
 /-- Formula asserting `p = cartProd hV a b`. -/
 def isCartProdB {n : ℕ} (p a b : Fin n) : Language.set.BoundedFormula Empty n :=
   ((bmem (Fin.last n) p.castSucc).iff (bdExB a.castSucc (bdExB b.castSucc.castSucc
     (isPairB (Fin.last n).castSucc.castSucc (Fin.last (n + 1)).castSucc (Fin.last (n + 2)))))).all
+
 /-- Realization of `isCartProdB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isCartProdB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -392,6 +441,7 @@ theorem realize_isCartProdB {V : Type u} [Language.set.Structure V] (hV : V ⊨ 
 def isRelOnB {n : ℕ} (r a : Fin n) : Language.set.BoundedFormula Empty n :=
   bdAllB r (bdExB a.castSucc (bdExB a.castSucc.castSucc
     (isPairB (Fin.last n).castSucc.castSucc (Fin.last (n + 1)).castSucc (Fin.last (n + 2)))))
+
 /-- Realization of `isRelOnB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isRelOnB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -401,9 +451,11 @@ theorem realize_isRelOnB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfc
     Fin.snoc_last, Fin.snoc_castSucc, isKuratowskiPair_iff_eq hV, isRelOn_iff hV]
   exact ⟨fun h p hp ↦ let ⟨x, hx, y, hy, heq⟩ := h p hp; ⟨x, y, hx, hy, heq⟩,
     fun h p hp ↦ let ⟨x, y, hx, hy, heq⟩ := h p hp; ⟨x, hx, y, hy, heq⟩⟩
+
 /-- Formula asserting `IsReflOnRel hV r a`. -/
 def isReflOnRelB {n : ℕ} (r a : Fin n) : Language.set.BoundedFormula Empty n :=
   isRelOnB r a ⊓ bdAllB a (isAppliedB r.castSucc (Fin.last n) (Fin.last n))
+
 /-- Realization of `isReflOnRelB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isReflOnRelB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -414,11 +466,13 @@ theorem realize_isReflOnRelB {V : Type u} [Language.set.Structure V] (hV : V ⊨
     isReflOnRel_iff hV]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, fun x hx ↦ let ⟨_, hp, heq⟩ := h2 x hx; heq ▸ hp⟩,
     fun ⟨h1, h2⟩ ↦ ⟨h1, fun x hx ↦ ⟨_, h2 x hx, rfl⟩⟩⟩
+
 /-- Formula asserting `IsSymmOnRel hV r a`. -/
 def isSymmOnRelB {n : ℕ} (r a : Fin n) : Language.set.BoundedFormula Empty n :=
   isRelOnB r a ⊓ bdAllB a (bdAllB a.castSucc
     (isAppliedB r.castSucc.castSucc (Fin.last n).castSucc (Fin.last (n + 1)) ⟹
       isAppliedB r.castSucc.castSucc (Fin.last (n + 1)) (Fin.last n).castSucc))
+
 /-- Realization of `isSymmOnRelB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isSymmOnRelB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -430,6 +484,7 @@ theorem realize_isSymmOnRelB {V : Type u} [Language.set.Structure V] (hV : V ⊨
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, fun x y hx hy hxy ↦
       let ⟨_, hp, heq⟩ := h2 x hx y hy ⟨_, hxy, rfl⟩; heq ▸ hp⟩,
     fun ⟨h1, h2⟩ ↦ ⟨h1, fun x hx y hy ⟨_, hp, heq⟩ ↦ ⟨_, h2 x y hx hy (heq ▸ hp), rfl⟩⟩⟩
+
 /-- Formula asserting `IsTransOnRel hV r a`. -/
 def isTransOnRelB {n : ℕ} (r a : Fin n) : Language.set.BoundedFormula Empty n :=
   isRelOnB r a ⊓ bdAllB a (bdAllB a.castSucc (bdAllB a.castSucc.castSucc
@@ -437,6 +492,7 @@ def isTransOnRelB {n : ℕ} (r a : Fin n) : Language.set.BoundedFormula Empty n 
         (Fin.last (n + 1)).castSucc ⟹
       isAppliedB r.castSucc.castSucc.castSucc (Fin.last (n + 1)).castSucc (Fin.last (n + 2)) ⟹
       isAppliedB r.castSucc.castSucc.castSucc (Fin.last n).castSucc.castSucc (Fin.last (n + 2)))))
+
 /-- Realization of `isTransOnRelB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isTransOnRelB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -449,9 +505,11 @@ theorem realize_isTransOnRelB {V : Type u} [Language.set.Structure V] (hV : V �
       let ⟨_, hp, heq⟩ := h2 x hx y hy z hz ⟨_, hxy, rfl⟩ ⟨_, hyz, rfl⟩; heq ▸ hp⟩,
     fun ⟨h1, h2⟩ ↦ ⟨h1, fun x hx y hy z hz ⟨_, hp1, heq1⟩ ⟨_, hp2, heq2⟩ ↦
       ⟨_, h2 x y z hx hy hz (heq1 ▸ hp1) (heq2 ▸ hp2), rfl⟩⟩⟩
+
 /-- Formula asserting `IsEquivOnRel hV r a`. -/
 def isEquivOnRelB {n : ℕ} (r a : Fin n) : Language.set.BoundedFormula Empty n :=
   isReflOnRelB r a ⊓ isSymmOnRelB r a ⊓ isTransOnRelB r a
+
 /-- Realization of `isEquivOnRelB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isEquivOnRelB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -466,6 +524,7 @@ def isInjOnB {n : ℕ} (f a : Fin n) : Language.set.BoundedFormula Empty n :=
     ((isAppliedB f.castSucc.castSucc.castSucc (Fin.last n).castSucc.castSucc (Fin.last (n + 2)) ⟹
       isAppliedB f.castSucc.castSucc.castSucc (Fin.last (n + 1)).castSucc (Fin.last (n + 2)) ⟹
       beq (Fin.last n).castSucc.castSucc (Fin.last (n + 1)).castSucc).all))
+
 /-- Realization of `isInjOnB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isInjOnB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -477,10 +536,12 @@ theorem realize_isInjOnB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfc
   exact ⟨fun h x₁ x₂ y hx₁ hx₂ h1 h2 ↦ h x₁ hx₁ x₂ hx₂ y ⟨_, h1, rfl⟩ ⟨_, h2, rfl⟩,
     fun h x₁ hx₁ x₂ hx₂ y ⟨_, hp1, heq1⟩ ⟨_, hp2, heq2⟩ ↦
       h x₁ x₂ y hx₁ hx₂ (heq1 ▸ hp1) (heq2 ▸ hp2)⟩
+
 /-- Formula asserting `IsSurjOnto hV f a b`. -/
 def isSurjOntoB {n : ℕ} (f a b : Fin n) : Language.set.BoundedFormula Empty n :=
   bdAllB b (bdExB a.castSucc
     (isAppliedB f.castSucc.castSucc (Fin.last (n + 1)) (Fin.last n).castSucc))
+
 /-- Realization of `isSurjOntoB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isSurjOntoB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -490,9 +551,11 @@ theorem realize_isSurjOntoB {V : Type u} [Language.set.Structure V] (hV : V ⊨ 
     Fin.snoc_castSucc, isKuratowskiPair_iff_eq hV, isSurjOnto_iff hV]
   exact ⟨fun h y hy ↦ let ⟨x, hx, _, hp, heq⟩ := h y hy; ⟨x, hx, heq ▸ hp⟩,
     fun h y hy ↦ let ⟨x, hx, hxy⟩ := h y hy; ⟨x, hx, _, hxy, rfl⟩⟩
+
 /-- Formula asserting `IsBijInto hV f a b`. -/
 def isBijIntoB {n : ℕ} (f a b : Fin n) : Language.set.BoundedFormula Empty n :=
   isMapIntoB f a b ⊓ isInjOnB f a ⊓ isSurjOntoB f a b
+
 /-- Realization of `isBijIntoB` in `V ⊨ zfcMinusTheory`. -/
 @[simp]
 theorem realize_isBijIntoB {V : Type u} [Language.set.Structure V] (hV : V ⊨ zfcMinusTheory)
@@ -552,6 +615,7 @@ def relativizeSet (dom : Language.set.BoundedFormula Empty 1)
   | _, .rel .mem ts => mem.substBound (fun i : Fin 2 ↦ ts i)
   | _, .imp φ₁ φ₂ => relativizeSet dom mem φ₁ ⟹ relativizeSet dom mem φ₂
   | _, .all φ => ((plug1 dom (Fin.last _)).imp (relativizeSet dom mem φ)).all
+
 /-- Semantic correctness of `BoundedFormula.relativizeSet` with respect to `classSetStructure`. -/
 @[simp]
 theorem realize_relativizeSet {V : Type u} [Language.set.Structure V]
@@ -595,6 +659,7 @@ namespace Formula
 def relativizeSentence (dom : Language.set.BoundedFormula Empty 1)
     (mem : Language.set.BoundedFormula Empty 2) (σ : Language.set.Sentence) :
     Language.set.Sentence := BoundedFormula.relativizeSet dom mem σ
+
 /-- A sentence `σ` holds in `classSetStructure V dom mem` iff `relativizeSentence dom mem σ`
 holds in `V`. -/
 @[simp]
@@ -638,14 +703,17 @@ theorem relabel {m n : ℕ} (f : Fin m → Fin n)
   let ⟨φ, hφ⟩ := hP
   ⟨φ.reindexBound f, fun V _ hV xs ↦ (BoundedFormula.realize_reindexBound f φ Empty.elim xs).trans
     (hφ V hV (xs ∘ f))⟩
+
 /-- Equality between two bound variables is `UniformFODef`. -/
 theorem of_eq {n : ℕ} (i j : Fin n) :
     UniformFODef (fun V _ (_ : V ⊨ zfcMinusTheory) (xs : Fin n → V) ↦ xs i = xs j) :=
   ⟨beq i j, fun _ _ _ _ ↦ realize_beq i j _ _⟩
+
 /-- Membership between two bound variables is `UniformFODef`. -/
 theorem of_mem {n : ℕ} (i j : Fin n) :
     UniformFODef (fun V _ (_ : V ⊨ zfcMinusTheory) (xs : Fin n → V) ↦ xs i ∈ₛ xs j) :=
   ⟨bmem i j, fun _ _ _ _ ↦ realize_bmem i j _ _⟩
+
 /-- Disjunction closure for `UniformFODef`. -/
 theorem or {n : ℕ}
     {P Q : ∀ (V : Type u) [Language.set.Structure V], (V ⊨ zfcMinusTheory) → (Fin n → V) → Prop}
@@ -653,6 +721,7 @@ theorem or {n : ℕ}
     UniformFODef (fun V _ hV xs ↦ P V hV xs ∨ Q V hV xs) :=
   let ⟨φ, hφ⟩ := hP; let ⟨ψ, hψ⟩ := hQ
   ⟨φ ⊔ ψ, fun V _ hV xs ↦ by simpa using or_congr (hφ V hV xs) (hψ V hV xs)⟩
+
 /-- Bi-implication closure for `UniformFODef`. -/
 theorem iff {n : ℕ}
     {P Q : ∀ (V : Type u) [Language.set.Structure V], (V ⊨ zfcMinusTheory) → (Fin n → V) → Prop}
@@ -660,12 +729,14 @@ theorem iff {n : ℕ}
     UniformFODef (fun V _ hV xs ↦ P V hV xs ↔ Q V hV xs) :=
   let ⟨φ, hφ⟩ := hP; let ⟨ψ, hψ⟩ := hQ
   ⟨φ.iff ψ, fun V _ hV xs ↦ by simpa using iff_congr (hφ V hV xs) (hψ V hV xs)⟩
+
 /-- Bounded existential closure for `UniformFODef`. -/
 theorem bdEx {n : ℕ} (i : Fin n)
     {P : ∀ (V : Type u) [Language.set.Structure V],
       (V ⊨ zfcMinusTheory) → (Fin (n + 1) → V) → Prop} (hP : UniformFODef P) :
     UniformFODef (fun V _ hV xs ↦ ∃ z : V, z ∈ₛ xs i ∧ P V hV (Fin.snoc xs z)) :=
   ((of_mem (Fin.last n) i.castSucc).and hP).ex.congr fun _ _ _ _ ↦ by simp
+
 /-- Bounded universal closure for `UniformFODef`. -/
 theorem bdAll {n : ℕ} (i : Fin n)
     {P : ∀ (V : Type u) [Language.set.Structure V],
@@ -681,55 +752,67 @@ theorem eq_emptySet {n : ℕ} (i : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs i = emptySet hV) :=
   uniform_of_ext (isEmptyB i) (fun _ _ hV _ ↦ emptySet hV) i
     fun _ _ hV _ ↦ by simp [not_setMem_emptySet hV]
+
 /-- `xs p = pairSet hV (xs a) (xs b)` is `UniformFODef`. -/
 theorem eq_pairSet {n : ℕ} (p a b : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs p = pairSet hV (xs a) (xs b)) :=
   uniform_of_ext (isPairSetB p a b) (fun _ _ hV xs ↦ pairSet hV (xs a) (xs b)) p
     fun _ _ _ _ ↦ by simp
+
 /-- `xs s = singletonSet hV (xs a)` is `UniformFODef`. -/
 theorem eq_singletonSet {n : ℕ} (s a : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs s = singletonSet hV (xs a)) :=
   (eq_pairSet s a a).congr fun _ _ _ _ ↦ Iff.rfl
+
 /-- `xs s = succSet hV (xs x)` is `UniformFODef`. -/
 theorem eq_succSet {n : ℕ} (s x : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs s = succSet hV (xs x)) :=
   uniform_of_ext (isSuccB s x) (fun _ _ hV xs ↦ succSet hV (xs x)) s fun _ _ _ _ ↦ by simp
+
 /-- `xs u = sUnionSet hV (xs x)` is `UniformFODef`. -/
 theorem eq_sUnionSet {n : ℕ} (u x : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs u = sUnionSet hV (xs x)) :=
   uniform_of_ext (isSUnionB u x) (fun _ _ hV xs ↦ sUnionSet hV (xs x)) u fun _ _ _ _ ↦ by simp
+
 /-- `xs u = unionSet hV (xs a) (xs b)` is `UniformFODef`. -/
 theorem eq_unionSet {n : ℕ} (u a b : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs u = unionSet hV (xs a) (xs b)) :=
   uniform_of_ext (isUnionB u a b) (fun _ _ hV xs ↦ unionSet hV (xs a) (xs b)) u
     fun _ _ _ _ ↦ by simp
+
 /-- `xs p = powersetSet hV (xs x)` is `UniformFODef`. -/
 theorem eq_powersetSet {n : ℕ} (p x : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs p = powersetSet hV (xs x)) :=
   uniform_of_ext (isPowersetB p x) (fun _ _ hV xs ↦ powersetSet hV (xs x)) p
     fun _ _ _ _ ↦ by simp
+
 /-- `xs p = kuratowskiPair hV (xs a) (xs b)` is `UniformFODef`. -/
 theorem eq_kuratowskiPair {n : ℕ} (p a b : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs p = kuratowskiPair hV (xs a) (xs b)) :=
   (of_formula (isPairB p a b)).congr fun _ _ hV _ ↦ by
     rw [realize_isPairB_iff_isKuratowskiPair, isKuratowskiPair_iff_eq hV]
+
 /-- `xs t = kuratowskiPair hV (kuratowskiPair hV (xs a) (xs b)) (xs c)` is `UniformFODef`. -/
 theorem eq_triple {n : ℕ} (t a b c : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦
       xs t = kuratowskiPair hV (kuratowskiPair hV (xs a) (xs b)) (xs c)) :=
   (of_formula (isTripleB t a b c)).congr fun _ _ hV _ ↦ by simp [isKuratowskiPair_iff_eq hV]
+
 /-- `xs c = interSet hV (xs a) (xs b)` is `UniformFODef`. -/
 theorem eq_interSet {n : ℕ} (c a b : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs c = interSet hV (xs a) (xs b)) :=
   (of_formula (isInterSetB c a b)).congr fun _ _ hV _ ↦ realize_isInterSetB hV c a b _ _
+
 /-- `xs c = sdiffSet hV (xs a) (xs b)` is `UniformFODef`. -/
 theorem eq_sdiffSet {n : ℕ} (c a b : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs c = sdiffSet hV (xs a) (xs b)) :=
   (of_formula (isSdiffSetB c a b)).congr fun _ _ hV _ ↦ realize_isSdiffSetB hV c a b _ _
+
 /-- `xs r = freshElem hV (xs s)` is `UniformFODef`. -/
 theorem eq_freshElem {n : ℕ} (r s : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs r = freshElem hV (xs s)) :=
   (of_formula (isFreshElemB r s)).congr fun _ _ hV _ ↦ realize_isFreshElemB hV r s _ _
+
 /-- `xs p = cartProd hV (xs a) (xs b)` is `UniformFODef`. -/
 theorem eq_cartProd {n : ℕ} (p a b : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ xs p = cartProd hV (xs a) (xs b)) :=
@@ -739,47 +822,58 @@ theorem eq_cartProd {n : ℕ} (p a b : Fin n) :
 theorem isFn {n : ℕ} (f : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ IsFn hV (xs f)) :=
   (of_formula (isFnB f)).congr fun _ _ hV _ ↦ realize_isFnB hV f _ _
+
 /-- `IsMapInto hV (xs f) (xs a) (xs b)` is `UniformFODef`. -/
 theorem isMapInto {n : ℕ} (f a b : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ IsMapInto hV (xs f) (xs a) (xs b)) :=
   (of_formula (isMapIntoB f a b)).congr fun _ _ hV _ ↦ realize_isMapIntoB hV f a b _ _
+
 /-- `IsRelOn hV (xs r) (xs a)` is `UniformFODef`. -/
 theorem isRelOn {n : ℕ} (r a : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ IsRelOn hV (xs r) (xs a)) :=
   (of_formula (isRelOnB r a)).congr fun _ _ hV _ ↦ realize_isRelOnB hV r a _ _
+
 /-- `IsReflOnRel hV (xs r) (xs a)` is `UniformFODef`. -/
 theorem isReflOnRel {n : ℕ} (r a : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ IsReflOnRel hV (xs r) (xs a)) :=
   (of_formula (isReflOnRelB r a)).congr fun _ _ hV _ ↦ realize_isReflOnRelB hV r a _ _
+
 /-- `IsSymmOnRel hV (xs r) (xs a)` is `UniformFODef`. -/
 theorem isSymmOnRel {n : ℕ} (r a : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ IsSymmOnRel hV (xs r) (xs a)) :=
   (of_formula (isSymmOnRelB r a)).congr fun _ _ hV _ ↦ realize_isSymmOnRelB hV r a _ _
+
 /-- `IsTransOnRel hV (xs r) (xs a)` is `UniformFODef`. -/
 theorem isTransOnRel {n : ℕ} (r a : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ IsTransOnRel hV (xs r) (xs a)) :=
   (of_formula (isTransOnRelB r a)).congr fun _ _ hV _ ↦ realize_isTransOnRelB hV r a _ _
+
 /-- `IsEquivOnRel hV (xs r) (xs a)` is `UniformFODef`. -/
 theorem isEquivOnRel {n : ℕ} (r a : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ IsEquivOnRel hV (xs r) (xs a)) :=
   (of_formula (isEquivOnRelB r a)).congr fun _ _ hV _ ↦ realize_isEquivOnRelB hV r a _ _
+
 /-- `IsInjOn hV (xs f) (xs a)` is `UniformFODef`. -/
 theorem isInjOn {n : ℕ} (f a : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ IsInjOn hV (xs f) (xs a)) :=
   (of_formula (isInjOnB f a)).congr fun _ _ hV _ ↦ realize_isInjOnB hV f a _ _
+
 /-- `IsSurjOnto hV (xs f) (xs a) (xs b)` is `UniformFODef`. -/
 theorem isSurjOnto {n : ℕ} (f a b : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ IsSurjOnto hV (xs f) (xs a) (xs b)) :=
   (of_formula (isSurjOntoB f a b)).congr fun _ _ hV _ ↦ realize_isSurjOntoB hV f a b _ _
+
 /-- `IsBijInto hV (xs f) (xs a) (xs b)` is `UniformFODef`. -/
 theorem isBijInto {n : ℕ} (f a b : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ IsBijInto hV (xs f) (xs a) (xs b)) :=
   (of_formula (isBijIntoB f a b)).congr fun _ _ hV _ ↦ realize_isBijIntoB hV f a b _ _
+
 /-- `∀ z, z ∈ₛ xs a → z ∈ₛ xs b` is `UniformFODef`. -/
 theorem isSubset {n : ℕ} (a b : Fin n) :
     UniformFODef (fun V _ (_ : V ⊨ zfcMinusTheory) (xs : Fin n → V) ↦
       ∀ z : V, z ∈ₛ xs a → z ∈ₛ xs b) :=
   (of_formula (isSubsetB a b)).congr fun _ _ _ _ ↦ realize_isSubsetB a b _ _
+
 /-- `kuratowskiPair hV (xs x) (xs y) ∈ₛ xs f` is `UniformFODef`. -/
 theorem mem_kuratowskiPair {n : ℕ} (f x y : Fin n) :
     UniformFODef (fun V _ hV (xs : Fin n → V) ↦ kuratowskiPair hV (xs x) (xs y) ∈ₛ xs f) :=
@@ -944,6 +1038,7 @@ private lemma realize_emptySentence_iff' {M : Type u} [Language.set.Structure M]
     (M ⊨ emptySentence) ↔ ∃ e : M, ∀ z : M, ¬ (z ∈ₛ e) := by
   change @Sentence.Realize Language.set M _ (((bmem (1 : Fin 2) 0).not.all).ex) ↔ _
   simp [Sentence.Realize, Formula.Realize, Fin.snoc]
+
 private lemma realize_pairingSentence_iff' {M : Type u} [Language.set.Structure M] :
     (M ⊨ pairingSentence) ↔ ∀ x y : M, ∃ p : M, ∀ z : M, z ∈ₛ p ↔ z = x ∨ z = y := by
   change @Sentence.Realize Language.set M _

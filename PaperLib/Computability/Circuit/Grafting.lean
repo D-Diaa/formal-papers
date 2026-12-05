@@ -62,8 +62,10 @@ lemma substInputs_def (wMap : α → Wire β m) (w : Wire α k) :
 
 @[simp, grind =] lemma substInputs_const (wMap : α → Wire β m) (b : Bool) :
     (Wire.const b : Wire α k).substInputs wMap = .const b := rfl
+
 @[simp, grind =] lemma substInputs_input (wMap : α → Wire β m) (x : α) :
     (Wire.input x : Wire α k).substInputs wMap = (wMap x).castLE (Nat.le_add_right m k) := rfl
+
 @[simp, grind =] lemma substInputs_gate (wMap : α → Wire β m) (j : Fin k) :
     (Wire.gate j : Wire α k).substInputs wMap = .gate ⟨m + j.val, by omega⟩ := rfl
 
@@ -181,6 +183,7 @@ variable {α β B : Type*}
 def empty (α : Type*) : GateArray α := ⟨0, fun k ↦ Fin.elim0 k⟩
 
 lemma empty_def (α : Type*) : empty α = ⟨0, fun k ↦ Fin.elim0 k⟩ := rfl
+
 @[simp, grind =] lemma size_empty (α : Type*) : (empty α).size = 0 := rfl
 
 /-- Attaches a stage-`G.size` output wire `out` to `G : GateArray α` to form a `Circuit α`. -/
@@ -188,6 +191,7 @@ def toCircuit (G : GateArray α) (out : Wire α G.size) : Circuit α := ⟨G.siz
 
 lemma toCircuit_def (G : GateArray α) (out : Wire α G.size) :
     G.toCircuit out = ⟨G.size, G.gates, out⟩ := rfl
+
 @[simp, grind =] lemma size_toCircuit (G : GateArray α) (out : Wire α G.size) :
     (G.toCircuit out).size = G.size := rfl
 
@@ -215,11 +219,14 @@ lemma wireVal_def [BooleanAlgebra B] (G : GateArray α) (v : α → B) {k : ℕ}
 
 @[simp, grind =] lemma wireVal_const_bool (G : GateArray α) (v : α → Bool) {k : ℕ}
     (hk : k ≤ G.size) (b : Bool) : G.wireVal v hk (.const b) = b := by cases b <;> rfl
+
 @[simp, grind =] lemma wireVal_input [BooleanAlgebra B] (G : GateArray α) (v : α → B) {k : ℕ}
     (hk : k ≤ G.size) (x : α) : G.wireVal v hk (.input x) = v x := rfl
+
 @[simp, grind =] lemma wireVal_gate [BooleanAlgebra B] (G : GateArray α) (v : α → B) {k : ℕ}
     (hk : k ≤ G.size) (j : Fin k) :
     G.wireVal v hk (.gate j) = G.gateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩ := rfl
+
 @[simp, grind =] lemma wireVal_castLE [BooleanAlgebra B] (G : GateArray α) (v : α → B) {k m : ℕ}
     (hkm : k ≤ m) (hm : m ≤ G.size) (w : Wire α k) :
     G.wireVal v hm (w.castLE hkm) = G.wireVal v (le_trans hkm hm) w := by

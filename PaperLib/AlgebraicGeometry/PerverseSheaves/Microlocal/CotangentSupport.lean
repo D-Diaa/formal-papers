@@ -81,55 +81,69 @@ variable {K : Type u} [Field K] {X : Over (Spec (.of K))}
 /-- A fiberwise subset of the Zariski cotangent bundle of `X` at all `K`-rational points. -/
 abbrev CotangentSubset (X : Over (Spec (.of K))) : Type u :=
   ∀ x : 𝟙_ (Over (Spec (.of K))) ⟶ X, Set (PointedCotangentSpace x)
+
 /-- The zero section `T^*_X X` of `X`, containing `{0}` in every cotangent fiber. -/
 noncomputable def cotangentZeroSection (X : Over (Spec (.of K))) : CotangentSubset X :=
   fun _ ↦ {0}
+
 /-- Unfolding equation for `cotangentZeroSection`. -/
 theorem cotangentZeroSection_def (X : Over (Spec (.of K))) :
     cotangentZeroSection X = fun _ ↦ {0} := by unfold cotangentZeroSection; rfl
+
 @[simp, grind =]
 theorem mem_cotangentZeroSection {x : 𝟙_ (Over (Spec (.of K))) ⟶ X}
     {ω : PointedCotangentSpace x} : ω ∈ cotangentZeroSection X x ↔ ω = 0 := Iff.rfl
+
 /-- A cotangent subset `C` of `X` is **conical** if every fiber is stable under `K`-scaling. -/
 def IsConicalCotangent (C : CotangentSubset X) : Prop :=
   ∀ (x : 𝟙_ (Over (Spec (.of K))) ⟶ X) (ω : PointedCotangentSpace x) (c : K),
     ω ∈ C x → c • ω ∈ C x
+
 /-- Unfolding characterization of `IsConicalCotangent`. -/
 theorem isConicalCotangent_iff (C : CotangentSubset X) :
     IsConicalCotangent C ↔ ∀ (x : 𝟙_ (Over (Spec (.of K))) ⟶ X)
       (ω : PointedCotangentSpace x) (c : K), ω ∈ C x → c • ω ∈ C x := Iff.rfl
+
 /-- The zero section `cotangentZeroSection X` is conical. -/
 theorem isConicalCotangent_zeroSection (X : Over (Spec (.of K))) :
     IsConicalCotangent (cotangentZeroSection X) := fun _ _ _ hω ↦ by
   rw [mem_cotangentZeroSection] at hω ⊢; rw [hω, smul_zero]
+
 /-- The empty cotangent subset `⊥` is conical. -/
 theorem isConicalCotangent_bot : IsConicalCotangent (⊥ : CotangentSubset X) :=
   fun _ _ _ h ↦ h.elim
+
 /-- The full cotangent bundle `⊤` is conical. -/
 theorem isConicalCotangent_top : IsConicalCotangent (⊤ : CotangentSubset X) :=
   fun _ _ _ _ ↦ trivial
+
 /-- The intersection of two conical cotangent subsets is conical. -/
 theorem isConicalCotangent_inf {C₁ C₂ : CotangentSubset X} (h₁ : IsConicalCotangent C₁)
     (h₂ : IsConicalCotangent C₂) : IsConicalCotangent (C₁ ⊓ C₂) :=
   fun x ω c ⟨hω₁, hω₂⟩ ↦ ⟨h₁ x ω c hω₁, h₂ x ω c hω₂⟩
+
 /-- The union of two conical cotangent subsets is conical. -/
 theorem isConicalCotangent_sup {C₁ C₂ : CotangentSubset X} (h₁ : IsConicalCotangent C₁)
     (h₂ : IsConicalCotangent C₂) : IsConicalCotangent (C₁ ⊔ C₂) :=
   fun x ω c hω ↦ hω.elim (fun h ↦ Or.inl (h₁ x ω c h)) (fun h ↦ Or.inr (h₂ x ω c h))
+
 /-- An arbitrary intersection of conical cotangent subsets is conical. -/
 theorem isConicalCotangent_sInf {S : Set (CotangentSubset X)}
     (hS : ∀ C ∈ S, IsConicalCotangent C) : IsConicalCotangent (sInf S) := fun x ω c hω ↦ by
   rw [sInf_apply, Set.iInf_eq_iInter, Set.mem_iInter] at hω ⊢
   rintro ⟨C, hCS⟩; exact hS C hCS x ω c (hω ⟨C, hCS⟩)
+
 /-- An arbitrary union of conical cotangent subsets is conical. -/
 theorem isConicalCotangent_sSup {S : Set (CotangentSubset X)}
     (hS : ∀ C ∈ S, IsConicalCotangent C) : IsConicalCotangent (sSup S) := fun x ω c hω ↦ by
   rw [sSup_apply, Set.iSup_eq_iUnion, Set.mem_iUnion] at hω ⊢
   rcases hω with ⟨⟨C, hCS⟩, hωC⟩; exact ⟨⟨C, hCS⟩, hS C hCS x ω c hωC⟩
+
 /-- An indexed intersection of conical cotangent subsets is conical. -/
 theorem isConicalCotangent_iInf {I : Sort*} {C : I → CotangentSubset X}
     (hC : ∀ i, IsConicalCotangent (C i)) : IsConicalCotangent (⨅ i, C i) :=
   isConicalCotangent_sInf (by rintro _ ⟨i, rfl⟩; exact hC i)
+
 /-- An indexed union of conical cotangent subsets is conical. -/
 theorem isConicalCotangent_iSup {I : Sort*} {C : I → CotangentSubset X}
     (hC : ∀ i, IsConicalCotangent (C i)) : IsConicalCotangent (⨆ i, C i) :=
@@ -146,17 +160,21 @@ variable {K : Type u} [Field K] {X Y Z : Over (Spec (.of K))}
 /-- `f : X ⟶ Y` has **injective codifferential** at `x` if `df^*_x` is injective. -/
 def IsCodiffInjectiveAt (f : X ⟶ Y) (x : 𝟙_ (Over (Spec (.of K))) ⟶ X) : Prop :=
   Function.Injective (pointedCotangentMap (x₀ := x) (y₀ := x ≫ f) f rfl)
+
 /-- Unfolding characterization of `IsCodiffInjectiveAt`. -/
 theorem isCodiffInjectiveAt_iff (f : X ⟶ Y) (x : 𝟙_ (Over (Spec (.of K))) ⟶ X) :
     IsCodiffInjectiveAt f x ↔
       Function.Injective (pointedCotangentMap (x₀ := x) (y₀ := x ≫ f) f rfl) := Iff.rfl
+
 /-- `f : X ⟶ Y` has **injective codifferential** if `df^*_x` is injective at all `K`-points. -/
 def IsCodiffInjective (f : X ⟶ Y) : Prop :=
   ∀ x : 𝟙_ (Over (Spec (.of K))) ⟶ X, IsCodiffInjectiveAt f x
+
 /-- Unfolding characterization of `IsCodiffInjective`. -/
 theorem isCodiffInjective_iff (f : X ⟶ Y) :
     IsCodiffInjective f ↔
       ∀ x : 𝟙_ (Over (Spec (.of K))) ⟶ X, IsCodiffInjectiveAt f x := Iff.rfl
+
 /-- Injectivity of `pointedCotangentMap f hf` is invariant under rewriting the target point. -/
 theorem isCodiffInjectiveAt_iff_of_eq {x : 𝟙_ (Over (Spec (.of K))) ⟶ X}
     {y : 𝟙_ (Over (Spec (.of K))) ⟶ Y} (f : X ⟶ Y) (hf : x ≫ f = y) :
@@ -303,15 +321,18 @@ theorem surjective_pointedTangentMap_of_smooth
     exact RingHom.FormallySmooth.comp
       (RingHom.FormallySmooth.of_bijective (ConcreteCategory.bijective_of_isIso _)) hfs
   exact surjective_pointedTangentMap_of_formallySmooth_stalkMap f hf hpm
+
 /-- Any smooth `K`-morphism `f : X ⟶ Y` has injective codifferential at every `K`-point. -/
 theorem isCodiffInjective_of_smooth (f : X ⟶ Y) [Smooth f.left] : IsCodiffInjective f := fun x ↦
   (isCodiffInjectiveAt_iff f x).mpr <|
     (isCodiffInjectiveAt_iff_surjective_pointedTangentMap f rfl).mpr
       (surjective_pointedTangentMap_of_smooth f rfl)
+
 /-- The identity morphism has injective codifferential. -/
 theorem isCodiffInjective_id (X : Over (Spec (.of K))) : IsCodiffInjective (𝟙 X) := fun x ↦ by
   rw [isCodiffInjectiveAt_iff_of_eq (𝟙 X) (Category.comp_id x), pointedCotangentMap_id]
   exact Function.injective_id
+
 /-- Codifferential injectivity is closed under composition. -/
 theorem isCodiffInjective_comp {f : X ⟶ Y} {g : Y ⟶ Z}
     (hf : IsCodiffInjective f) (hg : IsCodiffInjective g) :
@@ -320,6 +341,7 @@ theorem isCodiffInjective_comp {f : X ⟶ Y} {g : Y ⟶ Z}
     pointedCotangentMap_comp f g rfl rfl]
   exact ((isCodiffInjectiveAt_iff f x).mp (hf x)).comp
     ((isCodiffInjectiveAt_iff g (x ≫ f)).mp (hg (x ≫ f)))
+
 /-- Every isomorphism in `Over (Spec (.of K))` has injective codifferential. -/
 theorem isCodiffInjective_of_isIso (f : X ⟶ Y) [IsIso f] : IsCodiffInjective f := fun x ↦ by
   rw [isCodiffInjectiveAt_iff]; intro ω₁ ω₂ h
@@ -344,45 +366,56 @@ variable {K : Type u} [Field K] {U V X Y Z : Over (Spec (.of K))}
 def IsSourceTransversalAt (h : U ⟶ X) (C : CotangentSubset X)
     (u : 𝟙_ (Over (Spec (.of K))) ⟶ U) : Prop :=
   ∀ ω ∈ C (u ≫ h), pointedCotangentMap h rfl ω = 0 → ω = 0
+
 /-- Unfolding characterization of `IsSourceTransversalAt`. -/
 theorem isSourceTransversalAt_iff (h : U ⟶ X) (C : CotangentSubset X)
     (u : 𝟙_ (Over (Spec (.of K))) ⟶ U) :
     IsSourceTransversalAt h C u ↔
       ∀ ω ∈ C (u ≫ h), pointedCotangentMap h rfl ω = 0 → ω = 0 := Iff.rfl
+
 /-- `h : U ⟶ X` is **source-transversal** to `C` if it is so at every `K`-rational point. -/
 def IsSourceTransversal (h : U ⟶ X) (C : CotangentSubset X) : Prop :=
   ∀ u : 𝟙_ (Over (Spec (.of K))) ⟶ U, IsSourceTransversalAt h C u
+
 /-- Unfolding characterization of `IsSourceTransversal`. -/
 theorem isSourceTransversal_iff (h : U ⟶ X) (C : CotangentSubset X) :
     IsSourceTransversal h C ↔
       ∀ u : 𝟙_ (Over (Spec (.of K))) ⟶ U, IsSourceTransversalAt h C u := Iff.rfl
+
 /-- The **microlocal pullback** `h^\circ(C)` along `h : U ⟶ X`. -/
 noncomputable def cotangentPullback (h : U ⟶ X) (C : CotangentSubset X) : CotangentSubset U :=
   fun u ↦ pointedCotangentMap h rfl '' C (u ≫ h)
+
 /-- `f : U ⟶ Y` is **target-transversal** to `C` at `u` if `df^*_u(ω) ∈ C u → ω = 0`. -/
 def IsTargetTransversalAt (f : U ⟶ Y) (C : CotangentSubset U)
     (u : 𝟙_ (Over (Spec (.of K))) ⟶ U) : Prop :=
   ∀ ω : PointedCotangentSpace (u ≫ f), pointedCotangentMap f rfl ω ∈ C u → ω = 0
+
 /-- Unfolding characterization of `IsTargetTransversalAt`. -/
 theorem isTargetTransversalAt_iff (f : U ⟶ Y) (C : CotangentSubset U)
     (u : 𝟙_ (Over (Spec (.of K))) ⟶ U) :
     IsTargetTransversalAt f C u ↔
       ∀ ω : PointedCotangentSpace (u ≫ f), pointedCotangentMap f rfl ω ∈ C u → ω = 0 := Iff.rfl
+
 /-- `f : U ⟶ Y` is **target-transversal** to `C` if it is so at every `K`-rational point. -/
 def IsTargetTransversal (f : U ⟶ Y) (C : CotangentSubset U) : Prop :=
   ∀ u : 𝟙_ (Over (Spec (.of K))) ⟶ U, IsTargetTransversalAt f C u
+
 /-- Unfolding characterization of `IsTargetTransversal`. -/
 theorem isTargetTransversal_iff (f : U ⟶ Y) (C : CotangentSubset U) :
     IsTargetTransversal f C ↔
       ∀ u : 𝟙_ (Over (Spec (.of K))) ⟶ U, IsTargetTransversalAt f C u := Iff.rfl
+
 /-- `(h, f)` is **`C`-transversal** if `h` is source-transversal to `C` and `f` is
 target-transversal to `h^\circ(C)`. -/
 def IsTransversalPair (h : U ⟶ X) (f : U ⟶ Y) (C : CotangentSubset X) : Prop :=
   IsSourceTransversal h C ∧ IsTargetTransversal f (cotangentPullback h C)
+
 /-- Unfolding characterization of `IsTransversalPair`. -/
 theorem isTransversalPair_iff (h : U ⟶ X) (f : U ⟶ Y) (C : CotangentSubset X) :
     IsTransversalPair h f C ↔
       IsSourceTransversal h C ∧ IsTargetTransversal f (cotangentPullback h C) := Iff.rfl
+
 /-- The **microlocal pushforward** `r_\circ(C)` along `r : Y ⟶ X`. -/
 def cotangentPushforward (r : Y ⟶ X) (C : CotangentSubset Y) : CotangentSubset X :=
   fun x ↦ { ω | ∃ (y : 𝟙_ (Over (Spec (.of K))) ⟶ Y) (hy : y ≫ r = x),
@@ -393,6 +426,7 @@ theorem mem_cotangentPullback {h : U ⟶ X} {C : CotangentSubset X}
     {u : 𝟙_ (Over (Spec (.of K))) ⟶ U} {ξ : PointedCotangentSpace u} :
     ξ ∈ cotangentPullback h C u ↔
       ∃ ω ∈ C (u ≫ h), pointedCotangentMap h rfl ω = ξ := Iff.rfl
+
 @[simp, grind =]
 theorem mem_cotangentPushforward {r : Y ⟶ X} {C : CotangentSubset Y}
     {x : 𝟙_ (Over (Spec (.of K))) ⟶ X} {ω : PointedCotangentSpace x} :
@@ -404,13 +438,16 @@ theorem mem_cotangentPushforward {r : Y ⟶ X} {C : CotangentSubset Y}
 theorem isSourceTransversal_of_isCodiffInjective {h : U ⟶ X} (hh : IsCodiffInjective h)
     (C : CotangentSubset X) : IsSourceTransversal h C :=
   fun u _ _ h0 ↦ (isCodiffInjectiveAt_iff h u).mp (hh u) (h0.trans (map_zero _).symm)
+
 /-- Any smooth morphism is source-transversal to every cotangent subset. -/
 theorem isSourceTransversal_of_smooth (h : U ⟶ X) [Smooth h.left] (C : CotangentSubset X) :
     IsSourceTransversal h C :=
   isSourceTransversal_of_isCodiffInjective (isCodiffInjective_of_smooth h) C
+
 /-- Every morphism is source-transversal to the zero section. -/
 theorem isSourceTransversal_zeroSection (h : U ⟶ X) :
     IsSourceTransversal h (cotangentZeroSection X) := fun _ _ hω _ ↦ hω
+
 /-- `f` is target-transversal to the zero section iff `f` has injective codifferential. -/
 theorem isTargetTransversal_zeroSection_iff (f : U ⟶ Y) :
     IsTargetTransversal f (cotangentZeroSection U) ↔ IsCodiffInjective f :=
@@ -418,32 +455,39 @@ theorem isTargetTransversal_zeroSection_iff (f : U ⟶ Y) :
     sub_eq_zero.mp (hf u (ω₁ - ω₂) (by rw [mem_cotangentZeroSection, map_sub, h, sub_self])),
    fun hf u ω hω ↦ (isCodiffInjectiveAt_iff f u).mp (hf u)
     ((mem_cotangentZeroSection.mp hω).trans (map_zero _).symm)⟩
+
 /-- `h` is source-transversal to `⊤` iff `h` has injective codifferential. -/
 theorem isSourceTransversal_top_iff (h : U ⟶ X) :
     IsSourceTransversal h ⊤ ↔ IsCodiffInjective h :=
   ⟨fun hh u ↦ (isCodiffInjectiveAt_iff h u).mpr fun ω₁ ω₂ heq ↦
     sub_eq_zero.mp (hh u (ω₁ - ω₂) trivial (by rw [map_sub, heq, sub_self])),
    fun hh ↦ isSourceTransversal_of_isCodiffInjective hh ⊤⟩
+
 /-- Source transversality is antitone in `C`. -/
 theorem IsSourceTransversal.mono {h : U ⟶ X} {C₁ C₂ : CotangentSubset X}
     (hC : C₁ ≤ C₂) (ht : IsSourceTransversal h C₂) : IsSourceTransversal h C₁ :=
   fun u ω hω h0 ↦ ht u ω (hC (u ≫ h) hω) h0
+
 /-- Target transversality is antitone in `C`. -/
 theorem IsTargetTransversal.mono {f : U ⟶ Y} {C₁ C₂ : CotangentSubset U}
     (hC : C₁ ≤ C₂) (ht : IsTargetTransversal f C₂) : IsTargetTransversal f C₁ :=
   fun u ω hω ↦ ht u ω (hC u hω)
+
 /-- Microlocal pullback `cotangentPullback h` is monotone. -/
 theorem cotangentPullback_mono {h : U ⟶ X} {C₁ C₂ : CotangentSubset X} (hC : C₁ ≤ C₂) :
     cotangentPullback h C₁ ≤ cotangentPullback h C₂ :=
   fun u _ ⟨ω, hω, hEq⟩ ↦ ⟨ω, hC (u ≫ h) hω, hEq⟩
+
 /-- Transversal pairs are antitone in `C`. -/
 theorem IsTransversalPair.mono {h : U ⟶ X} {f : U ⟶ Y} {C₁ C₂ : CotangentSubset X}
     (hC : C₁ ≤ C₂) (ht : IsTransversalPair h f C₂) : IsTransversalPair h f C₁ :=
   ⟨ht.1.mono hC, ht.2.mono (cotangentPullback_mono hC)⟩
+
 /-- Microlocal pullback preserves conicality. -/
 theorem cotangentPullback_conical {h : U ⟶ X} {C : CotangentSubset X}
     (hC : IsConicalCotangent C) : IsConicalCotangent (cotangentPullback h C) := by
   rintro u ξ c ⟨ω, hω, rfl⟩; exact ⟨c • ω, hC (u ≫ h) ω c hω, map_smul _ c ω⟩
+
 /-- Pulling back along the identity leaves a cotangent subset unchanged. -/
 @[simp, grind =]
 theorem cotangentPullback_id (C : CotangentSubset X) : cotangentPullback (𝟙 X) C = C := by
@@ -452,16 +496,19 @@ theorem cotangentPullback_id (C : CotangentSubset X) : cotangentPullback (𝟙 X
       (∃ ω' ∈ C y, pointedCotangentMap (𝟙 X) hxy ω' = ω) ↔ ω ∈ C x := by
     rintro _ rfl hxy; simp only [pointedCotangentMap_id, LinearMap.id_apply, exists_eq_right]
   exact key (x ≫ 𝟙 X) (Category.comp_id x).symm rfl
+
 private theorem cotangentPullback_comp_aux {h : U ⟶ V} {g : V ⟶ X} (C : CotangentSubset X)
     (u : 𝟙_ (Over (Spec (.of K))) ⟶ U) (y : 𝟙_ (Over (Spec (.of K))) ⟶ X)
     (hy : u ≫ (h ≫ g) = y) (hy' : (u ≫ h) ≫ g = y) :
     pointedCotangentMap (h ≫ g) hy '' C y =
       pointedCotangentMap h rfl '' (pointedCotangentMap g hy' '' C y) := by
   rw [← Set.image_comp, pointedCotangentMap_comp h g rfl hy']; rfl
+
 /-- Contravariant composition law `(h ≫ g)^\circ(C) = h^\circ(g^\circ(C))`. -/
 theorem cotangentPullback_comp (h : U ⟶ V) (g : V ⟶ X) (C : CotangentSubset X) :
     cotangentPullback (h ≫ g) C = cotangentPullback h (cotangentPullback g C) := by
   funext u; exact cotangentPullback_comp_aux C u ((u ≫ h) ≫ g) (Category.assoc u h g).symm rfl
+
 /-- Pulling back the zero section yields the zero section. -/
 @[simp, grind =]
 theorem cotangentPullback_zeroSection (h : U ⟶ X) :
@@ -469,10 +516,12 @@ theorem cotangentPullback_zeroSection (h : U ⟶ X) :
   funext u; ext ξ; simp only [mem_cotangentPullback, mem_cotangentZeroSection]
   exact ⟨fun ⟨_, h0, hEq⟩ ↦ hEq.symm.trans (by rw [h0, map_zero]),
     fun hξ ↦ ⟨0, rfl, (map_zero _).trans hξ.symm⟩⟩
+
 /-- Microlocal pullback preserves binary joins. -/
 theorem cotangentPullback_sup (h : U ⟶ X) (C₁ C₂ : CotangentSubset X) :
     cotangentPullback h (C₁ ⊔ C₂) = cotangentPullback h C₁ ⊔ cotangentPullback h C₂ :=
   funext fun _ ↦ Set.image_union _ _ _
+
 /-- Microlocal pullback preserves arbitrary indexed joins. -/
 theorem cotangentPullback_iSup {I : Sort*} (h : U ⟶ X) (C : I → CotangentSubset X) :
     cotangentPullback h (⨆ i, C i) = ⨆ i, cotangentPullback h (C i) := by
@@ -480,14 +529,17 @@ theorem cotangentPullback_iSup {I : Sort*} (h : U ⟶ X) (C : I → CotangentSub
   simp only [mem_cotangentPullback, iSup_apply, Set.iSup_eq_iUnion, Set.mem_iUnion]
   exact ⟨fun ⟨ω, ⟨i, hω⟩, hEq⟩ ↦ ⟨i, ω, hω, hEq⟩,
     fun ⟨i, ω, hω, hEq⟩ ↦ ⟨ω, ⟨i, hω⟩, hEq⟩⟩
+
 /-- Microlocal pushforward `cotangentPushforward r` is monotone. -/
 theorem cotangentPushforward_mono {r : Y ⟶ X} {C₁ C₂ : CotangentSubset Y}
     (hC : C₁ ≤ C₂) : cotangentPushforward r C₁ ≤ cotangentPushforward r C₂ :=
   fun _ _ ⟨y, hy, hω⟩ ↦ ⟨y, hy, hC y hω⟩
+
 /-- Microlocal pushforward preserves conicality. -/
 theorem cotangentPushforward_conical {r : Y ⟶ X} {C : CotangentSubset Y}
     (hC : IsConicalCotangent C) : IsConicalCotangent (cotangentPushforward r C) := by
   rintro x ω c ⟨y, hy, hω⟩; exact ⟨y, hy, by rw [map_smul]; exact hC y _ c hω⟩
+
 /-- Pushing forward along the identity leaves a cotangent subset unchanged. -/
 @[simp, grind =]
 theorem cotangentPushforward_id (C : CotangentSubset X) :
@@ -496,6 +548,7 @@ theorem cotangentPushforward_id (C : CotangentSubset X) :
   refine ⟨fun ⟨y, hy, hω⟩ ↦ ?_, fun hω ↦ ⟨x, Category.comp_id x, by simpa⟩⟩
   have hyx : y = x := (Category.comp_id y).symm.trans hy
   subst hyx; simpa only [pointedCotangentMap_id, LinearMap.id_apply] using hω
+
 /-- Covariant composition law `(r ≫ s)_\circ(C) = s_\circ(r_\circ(C))`. -/
 theorem cotangentPushforward_comp (r : Z ⟶ Y) (s : Y ⟶ X) (C : CotangentSubset Z) :
     cotangentPushforward (r ≫ s) C = cotangentPushforward s (cotangentPushforward r C) := by
@@ -507,6 +560,7 @@ theorem cotangentPushforward_comp (r : Z ⟶ Y) (s : Y ⟶ X) (C : CotangentSubs
       (pointedCotangentMap_comp r s rfl ((Category.assoc z r s).symm.trans hz)) ω) ▸ hω
   · simpa only [LinearMap.comp_apply] using
       (LinearMap.congr_fun (pointedCotangentMap_comp r s hz hy) ω).symm ▸ hω
+
 /-- Microlocal pushforward preserves binary joins. -/
 theorem cotangentPushforward_sup (r : Y ⟶ X) (C₁ C₂ : CotangentSubset Y) :
     cotangentPushforward r (C₁ ⊔ C₂) =
@@ -516,6 +570,7 @@ theorem cotangentPushforward_sup (r : Y ⟶ X) (C₁ C₂ : CotangentSubset Y) :
       h.elim (fun h₁ ↦ Or.inl ⟨y, hy, h₁⟩) (fun h₂ ↦ Or.inr ⟨y, hy, h₂⟩),
     fun h ↦ h.elim (fun ⟨y, hy, h₁⟩ ↦ ⟨y, hy, Or.inl h₁⟩)
       (fun ⟨y, hy, h₂⟩ ↦ ⟨y, hy, Or.inr h₂⟩)⟩
+
 /-- Microlocal pushforward preserves arbitrary indexed joins. -/
 theorem cotangentPushforward_iSup {I : Sort*} (r : Y ⟶ X) (C : I → CotangentSubset Y) :
     cotangentPushforward r (⨆ i, C i) = ⨆ i, cotangentPushforward r (C i) := by
@@ -523,6 +578,7 @@ theorem cotangentPushforward_iSup {I : Sort*} (r : Y ⟶ X) (C : I → Cotangent
   simp only [mem_cotangentPushforward, iSup_apply, Set.iSup_eq_iUnion, Set.mem_iUnion]
   exact ⟨fun ⟨y, hy, i, h⟩ ↦ ⟨i, y, hy, h⟩,
     fun ⟨i, y, hy, h⟩ ↦ ⟨y, hy, i, h⟩⟩
+
 /-- When `r : Y ⟶ X` has injective codifferential, `r_\circ(r^\circ(C)) ≤ C`. -/
 theorem cotangentPushforward_pullback_le_of_isCodiffInjective {r : Y ⟶ X}
     (hr : IsCodiffInjective r) (C : CotangentSubset X) :
@@ -545,6 +601,7 @@ def IsMicrosupportedOn (LA : ∀ {U Y : Over (Spec (.of K))}, (U ⟶ X) → (U �
     (C : CotangentSubset X) : Prop :=
   IsConicalCotangent C ∧
     ∀ {U Y : Over (Spec (.of K))} (h : U ⟶ X) (f : U ⟶ Y), IsTransversalPair h f C → LA h f
+
 /-- Unfolding characterization of `IsMicrosupportedOn`. -/
 theorem isMicrosupportedOn_iff (LA : ∀ {U Y : Over (Spec (.of K))}, (U ⟶ X) → (U ⟶ Y) → Prop)
     (C : CotangentSubset X) :
@@ -552,30 +609,37 @@ theorem isMicrosupportedOn_iff (LA : ∀ {U Y : Over (Spec (.of K))}, (U ⟶ X) 
       IsConicalCotangent C ∧
         ∀ {U Y : Over (Spec (.of K))} (h : U ⟶ X) (f : U ⟶ Y),
           IsTransversalPair h f C → LA h f := Iff.rfl
+
 /-- `S` is the **singular support** of `LA` if it is the least microsupport bound for `LA`. -/
 def IsSingularSupport (LA : ∀ {U Y : Over (Spec (.of K))}, (U ⟶ X) → (U ⟶ Y) → Prop)
     (S : CotangentSubset X) : Prop :=
   IsMicrosupportedOn LA S ∧ ∀ C : CotangentSubset X, IsMicrosupportedOn LA C → S ≤ C
+
 /-- Unfolding characterization of `IsSingularSupport`. -/
 theorem isSingularSupport_iff (LA : ∀ {U Y : Over (Spec (.of K))}, (U ⟶ X) → (U ⟶ Y) → Prop)
     (S : CotangentSubset X) :
     IsSingularSupport LA S ↔
       IsMicrosupportedOn LA S ∧ ∀ C : CotangentSubset X, IsMicrosupportedOn LA C → S ≤ C := Iff.rfl
+
 /-- Enlarging a conical microsupport bound preserves `IsMicrosupportedOn`. -/
 theorem IsMicrosupportedOn.mono {C₁ C₂ : CotangentSubset X} (hC : C₁ ≤ C₂)
     (hcon : IsConicalCotangent C₂) (hm : IsMicrosupportedOn LA C₁) :
     IsMicrosupportedOn LA C₂ := ⟨hcon, fun h f ht ↦ hm.2 h f (ht.mono hC)⟩
+
 /-- Singular support is unique when it exists. -/
 theorem IsSingularSupport.unique {S₁ S₂ : CotangentSubset X}
     (h₁ : IsSingularSupport LA S₁) (h₂ : IsSingularSupport LA S₂) : S₁ = S₂ :=
   le_antisymm (h₁.2 S₂ h₂.1) (h₂.2 S₁ h₁.1)
+
 /-- For conical `C`, `S ≤ C` iff `C` is a microsupport bound for `LA`. -/
 theorem IsSingularSupport.le_iff {S C : CotangentSubset X} (hS : IsSingularSupport LA S)
     (hcon : IsConicalCotangent C) : S ≤ C ↔ IsMicrosupportedOn LA C :=
   ⟨fun hle ↦ hS.1.mono hle hcon, fun hC ↦ hS.2 C hC⟩
+
 /-- The singular support is conical. -/
 theorem IsSingularSupport.isConical {S : CotangentSubset X} (hS : IsSingularSupport LA S) :
     IsConicalCotangent S := hS.1.1
+
 /-- Whenever singular support exists, it equals the infimum of all microsupport bounds. -/
 theorem IsSingularSupport.eq_sInf {S : CotangentSubset X} (hS : IsSingularSupport LA S) :
     S = sInf { C : CotangentSubset X | IsMicrosupportedOn LA C } :=
@@ -593,20 +657,24 @@ variable {K : Type u} [Field K] {X Y Z : Over (Spec (.of K))}
 def conormalSubset (i : Z ⟶ X) : CotangentSubset X :=
   fun x ↦ { ω | ∃ (z : 𝟙_ (Over (Spec (.of K))) ⟶ Z) (hz : z ≫ i = x),
     pointedCotangentMap i hz ω = 0 }
+
 @[simp, grind =]
 theorem mem_conormalSubset {i : Z ⟶ X} {x : 𝟙_ (Over (Spec (.of K))) ⟶ X}
     {ω : PointedCotangentSpace x} :
     ω ∈ conormalSubset i x ↔
       ∃ (z : 𝟙_ (Over (Spec (.of K))) ⟶ Z) (hz : z ≫ i = x),
         pointedCotangentMap i hz ω = 0 := Iff.rfl
+
 /-- `conormalSubset i` equals `cotangentPushforward i (cotangentZeroSection Z)`. -/
 theorem conormalSubset_eq_cotangentPushforward_zeroSection (i : Z ⟶ X) :
     conormalSubset i = cotangentPushforward i (cotangentZeroSection Z) := by funext x; ext ω; rfl
+
 /-- Every conormal subset is conical. -/
 theorem isConicalCotangent_conormalSubset (i : Z ⟶ X) :
     IsConicalCotangent (conormalSubset i) := by
   rw [conormalSubset_eq_cotangentPushforward_zeroSection]
   exact cotangentPushforward_conical (isConicalCotangent_zeroSection Z)
+
 /-- `ω ∈ conormalSubset i x` iff `ω` annihilates `di_z(T_z Z)` for some `z` over `x`. -/
 theorem mem_conormalSubset_iff_annihilates_tangent {i : Z ⟶ X}
     {x : 𝟙_ (Over (Spec (.of K))) ⟶ X} {ω : PointedCotangentSpace x} :
@@ -618,10 +686,12 @@ theorem mem_conormalSubset_iff_annihilates_tangent {i : Z ⟶ X}
     ⟨fun h0 v ↦ by rw [h0, map_zero], fun hv ↦ ?_⟩
   rw [← Module.forall_dual_apply_eq_zero_iff K]
   intro φ; have h := hv ((pointedTangentEval z).symm φ); rwa [LinearEquiv.apply_symm_apply] at h
+
 /-- `C` is **conormal** to a family of strata `stratum : ∀ a, S a ⟶ X` if
 `C ≤ ⨆ a, conormalSubset (stratum a)`. -/
 def IsConormalTo (C : CotangentSubset X) {I : Type*} {S : I → Over (Spec (.of K))}
     (stratum : ∀ a, S a ⟶ X) : Prop := C ≤ ⨆ a, conormalSubset (stratum a)
+
 /-- Unfolding characterization of `IsConormalTo`. -/
 theorem isConormalTo_iff (C : CotangentSubset X) {I : Type*} {S : I → Over (Spec (.of K))}
     (stratum : ∀ a, S a ⟶ X) :
@@ -676,6 +746,7 @@ theorem section_comp_translation_hom [GrpObj G] [ModObj G X]
     (x : 𝟙_ (Over (Spec (.of K))) ⟶ X) (g : 𝟙_ (Over (Spec (.of K))) ⟶ G) :
     x ≫ (TauCeti.translation X g).hom = g • x := by
   rw [TauCeti.comp_translation_hom, toUnit_unit, Category.id_comp]
+
 /-- The **`G(K)`-cotangent orbit** of `C`, collecting pullbacks `(t_g)^*(ω)` along translations
 `t_g : X ≅ X` for `g : Spec K ⟶ G` and `ω ∈ C(g • x)`. -/
 def cotangentOrbit (G : Over (Spec (.of K))) [GrpObj G] [ModObj G X]
@@ -683,6 +754,7 @@ def cotangentOrbit (G : Over (Spec (.of K))) [GrpObj G] [ModObj G X]
   fun x ↦ { ω | ∃ g : 𝟙_ (Over (Spec (.of K))) ⟶ G,
     ω ∈ pointedCotangentMap (TauCeti.translation X g).hom (section_comp_translation_hom x g) ''
       C (g • x) }
+
 @[simp, grind =]
 theorem mem_cotangentOrbit [GrpObj G] [ModObj G X] {C : CotangentSubset X}
     {x : 𝟙_ (Over (Spec (.of K))) ⟶ X} {ω : PointedCotangentSpace x} :
@@ -690,6 +762,7 @@ theorem mem_cotangentOrbit [GrpObj G] [ModObj G X] {C : CotangentSubset X}
       ∃ (g : 𝟙_ (Over (Spec (.of K))) ⟶ G), ∃ ξ ∈ C (g • x),
         pointedCotangentMap (TauCeti.translation X g).hom
           (section_comp_translation_hom x g) ξ = ω := Iff.rfl
+
 /-- Every cotangent subset is contained in its `G(K)`-cotangent orbit. -/
 theorem le_cotangentOrbit [GrpObj G] [ModObj G X] (C : CotangentSubset X) :
     C ≤ cotangentOrbit G C := by
@@ -700,15 +773,18 @@ theorem le_cotangentOrbit [GrpObj G] [ModObj G X] (C : CotangentSubset X) :
     rintro _ rfl _ rfl hxf; exact ⟨ω, hω, by rw [pointedCotangentMap_id, LinearMap.id_apply]⟩
   exact key _ (one_smul _ x) _ (by rw [TauCeti.translation_one]; rfl)
     (section_comp_translation_hom x 1)
+
 /-- The `G(K)`-cotangent orbit of a conical cotangent subset is conical. -/
 theorem isConicalCotangent_cotangentOrbit [GrpObj G] [ModObj G X] {C : CotangentSubset X}
     (hC : IsConicalCotangent C) : IsConicalCotangent (cotangentOrbit G C) := by
   rintro x ω c ⟨g, ξ, hξ, rfl⟩
   exact ⟨g, c • ξ, hC (g • x) ξ c hξ, map_smul _ c ξ⟩
+
 /-- `cotangentOrbit G` is monotone. -/
 theorem cotangentOrbit_mono [GrpObj G] [ModObj G X] {C₁ C₂ : CotangentSubset X}
     (hC : C₁ ≤ C₂) : cotangentOrbit G C₁ ≤ cotangentOrbit G C₂ := by
   rintro x ω ⟨g, ξ, hξ, rfl⟩; exact ⟨g, ξ, hC (g • x) hξ, rfl⟩
+
 /-- `cotangentOrbit G` is idempotent. -/
 @[simp, grind =]
 theorem cotangentOrbit_idempotent [GrpObj G] [ModObj G X] (C : CotangentSubset X) :
@@ -806,11 +882,14 @@ variable (K : Type u) [Field K]
 /-- The affine line `𝔸¹_K = Spec K[X]` as an object of `Over (Spec (.of K))`. -/
 @[expose] noncomputable def affineLineOver : Over (Spec (.of K)) :=
   Over.mk (Spec.map (CommRingCat.ofHom (Polynomial.C : K →+* K[X])))
+
 /-- Unfolding equation for `affineLineOver`. -/
 theorem affineLineOver_def :
     affineLineOver K = Over.mk (Spec.map (CommRingCat.ofHom (Polynomial.C : K →+* K[X]))) := rfl
+
 @[simp, grind =]
 theorem affineLineOver_left : (affineLineOver K).left = Spec (.of K[X]) := rfl
+
 @[simp, grind =]
 theorem affineLineOver_hom :
     (affineLineOver K).hom = Spec.map (CommRingCat.ofHom (Polynomial.C : K →+* K[X])) := rfl
@@ -825,20 +904,24 @@ theorem affineLineOver_hom :
 /-- The origin `0 : Spec K ⟶ 𝔸¹_K` induced by evaluation at `0`. -/
 @[expose] noncomputable def affineLineOrigin : 𝟙_ (Over (Spec (.of K))) ⟶ affineLineOver K :=
   affineLinePoint K 0
+
 /-- Unfolding equation for `affineLineOrigin`. -/
 theorem affineLineOrigin_def :
     (affineLineOrigin K).left =
       Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom (0 : K))) := rfl
+
 /-- The `n`-th power endomorphism `x ↦ x^n` on `𝔸¹_K`, induced by `X ↦ X^n`. -/
 @[expose] noncomputable def affineLinePow (n : ℕ) : affineLineOver K ⟶ affineLineOver K :=
   Over.homMk (Spec.map (CommRingCat.ofHom
     (Polynomial.aeval ((Polynomial.X : K[X]) ^ n)).toRingHom)) <| by
     change Spec.map _ ≫ Spec.map (CommRingCat.ofHom (Polynomial.C : K →+* K[X])) = Spec.map _
     rw [← Spec.map_comp]; exact congrArg Spec.map (by ext c; simp)
+
 /-- Unfolding equation for `affineLinePow`. -/
 theorem affineLinePow_def (n : ℕ) :
     (affineLinePow K n).left =
       Spec.map (CommRingCat.ofHom (Polynomial.aeval ((Polynomial.X : K[X]) ^ n)).toRingHom) := rfl
+
 /-- For `n ≥ 1`, `affineLinePow K n` fixes `affineLineOrigin K`. -/
 theorem affineLineOrigin_comp_affineLinePow {n : ℕ} (hn : 1 ≤ n) :
     affineLineOrigin K ≫ affineLinePow K n = affineLineOrigin K := by
@@ -981,6 +1064,7 @@ theorem cotangentZeroSection_lt_cotangentPushforward_affineLinePow_of_isAlgClose
       cotangentPushforward (affineLinePow K n) (cotangentZeroSection (affineLineOver K)) :=
   cotangentZeroSection_lt_cotangentPushforward_affineLinePow K hn
     (fun a ↦ IsAlgClosed.exists_pow_nat_eq a (lt_of_lt_of_le (by decide) hn))
+
 /-- Perfect-field Frobenius specialization of the power-map pushforward bound (`n = p`). -/
 theorem cotangentZeroSection_lt_cotangentPushforward_affineLinePow_frobenius
     (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p] :

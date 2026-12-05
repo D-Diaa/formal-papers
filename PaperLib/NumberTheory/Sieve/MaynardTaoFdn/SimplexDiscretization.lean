@@ -48,14 +48,17 @@ open MeasureTheory PaperLib.NumberTheory.Sieve.MaynardTaoFdn.MaynardSimplexRatio
 /-- The discrete `k`-simplex `{a ∈ {0, ..., A - 1}^k : ∑ i, (a i + 1) ≤ A}`. -/
 def discreteSimplex (k A : ℕ) : Finset (Fin k → ℕ) :=
   (Fintype.piFinset (fun _ : Fin k => Finset.range A)).filter (fun a => ∑ i : Fin k, (a i + 1) ≤ A)
+
 /-- Definitional unfolding lemma for `discreteSimplex`. -/
 theorem discreteSimplex_def (k A : ℕ) : discreteSimplex k A =
     (Fintype.piFinset (fun _ : Fin k => Finset.range A)).filter
       (fun a => ∑ i : Fin k, (a i + 1) ≤ A) := by rfl
+
 /-- Membership characterization for `discreteSimplex`. -/
 theorem mem_discreteSimplex_iff {k A : ℕ} {a : Fin k → ℕ} :
     a ∈ discreteSimplex k A ↔ (∀ i : Fin k, a i < A) ∧ ∑ i : Fin k, (a i + 1) ≤ A := by
   simp only [discreteSimplex, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range]
+
 /-- For `k ≥ 1`, the resolution-`0` discrete simplex is empty. -/
 @[simp, grind =] theorem discreteSimplex_zero_right (k : ℕ) : discreteSimplex (k + 1) 0 = ∅ := by
   ext a; simp only [mem_discreteSimplex_iff, Finset.notMem_empty, iff_false, not_and]
@@ -64,12 +67,15 @@ theorem mem_discreteSimplex_iff {k A : ℕ} {a : Fin k → ℕ} :
 /-- The discrete `L^2` simplex quadratic form `A^(-k) ∑_{a ∈ discreteSimplex k A} c(a)^2`. -/
 noncomputable def discreteIntegralI (k A : ℕ) (c : (Fin k → ℕ) → ℝ) : ℝ :=
   ((A : ℝ) ^ k)⁻¹ * ∑ a ∈ discreteSimplex k A, (c a) ^ 2
+
 /-- Definitional unfolding lemma for `discreteIntegralI`. -/
 theorem discreteIntegralI_def (k A : ℕ) (c : (Fin k → ℕ) → ℝ) :
     discreteIntegralI k A c = ((A : ℝ) ^ k)⁻¹ * ∑ a ∈ discreteSimplex k A, (c a) ^ 2 := by rfl
+
 /-- The discrete `L^2` quadratic form vanishes on the zero table. -/
 @[simp, grind =] theorem discreteIntegralI_zero (k A : ℕ) : discreteIntegralI k A 0 = 0 := by
   simp [discreteIntegralI_def]
+
 /-- Nonnegativity of `discreteIntegralI`. -/
 theorem discreteIntegralI_nonneg (k A : ℕ) (c : (Fin k → ℕ) → ℝ) :
     0 ≤ discreteIntegralI k A c := by
@@ -81,13 +87,16 @@ theorem discreteIntegralI_nonneg (k A : ℕ) (c : (Fin k → ℕ) → ℝ) :
 noncomputable def discreteIntegralJ (d A : ℕ) (c : (Fin (d + 1) → ℕ) → ℝ) : ℝ :=
   ((A : ℝ) ^ (d + 2))⁻¹ * ∑ a' ∈ Fintype.piFinset (fun _ : Fin d => Finset.range A),
     (∑ r₀ ∈ Finset.range A, c (Fin.snoc a' r₀)) ^ 2
+
 /-- Definitional unfolding lemma for `discreteIntegralJ`. -/
 theorem discreteIntegralJ_def (d A : ℕ) (c : (Fin (d + 1) → ℕ) → ℝ) : discreteIntegralJ d A c =
     ((A : ℝ) ^ (d + 2))⁻¹ * ∑ a' ∈ Fintype.piFinset (fun _ : Fin d => Finset.range A),
       (∑ r₀ ∈ Finset.range A, c (Fin.snoc a' r₀)) ^ 2 := by rfl
+
 /-- The discrete marginal quadratic form vanishes on the zero table. -/
 @[simp, grind =] theorem discreteIntegralJ_zero (d A : ℕ) : discreteIntegralJ d A 0 = 0 := by
   simp [discreteIntegralJ_def]
+
 /-- Nonnegativity of `discreteIntegralJ`. -/
 theorem discreteIntegralJ_nonneg (d A : ℕ) (c : (Fin (d + 1) → ℕ) → ℝ) :
     0 ≤ discreteIntegralJ d A c := by
@@ -98,9 +107,11 @@ theorem discreteIntegralJ_nonneg (d A : ℕ) (c : (Fin (d + 1) → ℕ) → ℝ)
 /-- Piecewise-constant step function on `ℝ^k` induced by a grid table `c` at resolution `A`. -/
 noncomputable def gridStepFn (k A : ℕ) (c : (Fin k → ℕ) → ℝ) (t : Fin k → ℝ) : ℝ :=
   if ∀ i : Fin k, 0 ≤ t i then c (fun i => ⌊(A : ℝ) * t i⌋₊) else 0
+
 /-- Definitional unfolding lemma for `gridStepFn`. -/
 theorem gridStepFn_def (k A : ℕ) (c : (Fin k → ℕ) → ℝ) (t : Fin k → ℝ) : gridStepFn k A c t =
     if ∀ i : Fin k, 0 ≤ t i then c (fun i => ⌊(A : ℝ) * t i⌋₊) else 0 := by rfl
+
 /-- The step function associated with the zero table vanishes identically. -/
 @[simp, grind =] theorem gridStepFn_zero (k A : ℕ) (t : Fin k → ℝ) : gridStepFn k A 0 t = 0 := by
   simp [gridStepFn_def]
@@ -109,10 +120,12 @@ theorem gridStepFn_def (k A : ℕ) (c : (Fin k → ℕ) → ℝ) (t : Fin k → 
 def IsSymmetricGridTable (k A : ℕ) (c : (Fin k → ℕ) → ℝ) : Prop :=
   (∀ a, 0 ≤ c a ∧ c a ≤ 1) ∧ (∀ a, a ∉ discreteSimplex k A → c a = 0) ∧
     (∀ σ : Equiv.Perm (Fin k), ∀ a, c (a ∘ σ) = c a)
+
 /-- Definitional unfolding lemma for `IsSymmetricGridTable`. -/
 theorem isSymmetricGridTable_def (k A : ℕ) (c : (Fin k → ℕ) → ℝ) : IsSymmetricGridTable k A c ↔
     (∀ a, 0 ≤ c a ∧ c a ≤ 1) ∧ (∀ a, a ∉ discreteSimplex k A → c a = 0) ∧
       (∀ σ : Equiv.Perm (Fin k), ∀ a, c (a ∘ σ) = c a) := Iff.rfl
+
 /-- The zero table is a symmetric grid table for every `k` and `A`. -/
 @[simp] theorem isSymmetricGridTable_zero (k A : ℕ) : IsSymmetricGridTable k A 0 :=
   ⟨fun _ => ⟨le_rfl, zero_le_one⟩, fun _ _ => rfl, fun _ _ => rfl⟩
@@ -121,43 +134,58 @@ theorem isSymmetricGridTable_def (k A : ℕ) (c : (Fin k → ℕ) → ℝ) : IsS
 
 private lemma mem_std_iff {k : ℕ} {t : Fin k → ℝ} :
     t ∈ standardSimplex k ↔ (∀ i : Fin k, 0 ≤ t i) ∧ ∑ i : Fin k, t i ≤ 1 := Iff.rfl
+
 private lemma mem_slc_iff {k : ℕ} {m : Fin k} {x : {i : Fin k // i ≠ m} → ℝ} :
     x ∈ sliceSimplex k m ↔ (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1 := Iff.rfl
+
 private lemma ins_self {k : ℕ} (m : Fin k) (x : {i : Fin k // i ≠ m} → ℝ) (u : ℝ) :
     insertCoord m x u m = u := by
   change (if h : m = m then u else x ⟨m, h⟩) = u; rw [dite_eq_left_iff]; exact fun h => absurd rfl h
+
 private lemma ins_ne {k : ℕ} {m i : Fin k} (h : i ≠ m) (x : {i : Fin k // i ≠ m} → ℝ) (u : ℝ) :
     insertCoord m x u i = x ⟨i, h⟩ := by
   change (if h' : i = m then u else x ⟨i, h'⟩) = x ⟨i, h⟩; split_ifs with h'
   · exact absurd h' h
   · rfl
+
 private lemma simplexI_eq (k : ℕ) (F : (Fin k → ℝ) → ℝ) :
     simplexIntegralI k F = ∫ t in standardSimplex k, (F t) ^ 2 := rfl
+
 private lemma simplexMar_eq (k : ℕ) (m : Fin k) (F : (Fin k → ℝ) → ℝ)
     (x : {i : Fin k // i ≠ m} → ℝ) :
     simplexMarginal k m F x = ∫ u in (0 : ℝ)..(1 - ∑ i, x i), F (insertCoord m x u) := rfl
+
 private lemma simplexJ_eq (k : ℕ) (m : Fin k) (F : (Fin k → ℝ) → ℝ) :
     simplexIntegralJ k m F = ∫ x in sliceSimplex k m, (simplexMarginal k m F x) ^ 2 := rfl
+
 private lemma simplexR_eq (k : ℕ) (F : (Fin k → ℝ) → ℝ) :
     simplexRatio k F = (∑ m : Fin k, simplexIntegralJ k m F) / simplexIntegralI k F := rfl
+
 private lemma factorNS_eq (T : ℝ) (g : ℝ → ℝ) :
     factorNormSq T g = ∫ t in (0 : ℝ)..T, (g t) ^ 2 := rfl
+
 private lemma factorMn_eq (T : ℝ) (g : ℝ → ℝ) :
     factorMean T g = (∫ t in (0 : ℝ)..T, t * (g t) ^ 2) / factorNormSq T g := rfl
+
 private lemma factorVr_eq (T : ℝ) (g : ℝ → ℝ) :
     factorVar T g = (∫ t in (0 : ℝ)..T, (t - factorMean T g) ^ 2 * (g t) ^ 2) / factorNormSq T g :=
   rfl
+
 private lemma maynardG_inv {A T t : ℝ} (h0 : 0 ≤ t) (hT : t ≤ T) :
     maynardG A T t = (1 + A * t)⁻¹ := ite_eq_left_iff.mpr fun h => absurd ⟨h0, hT⟩ h
+
 private lemma abs_le_nn {a b : ℝ} (h0 : 0 ≤ a) (hb : a ≤ b) : |a| ≤ b :=
   (abs_of_nonneg h0).trans_le hb
+
 private lemma meas_abs_sub {α : Type*} [MeasurableSpace α] {f g : α → ℝ}
     (hf : Measurable f) (hg : Measurable g) : Measurable (fun x => |f x - g x|) :=
   continuous_abs.measurable.comp (hf.sub hg)
+
 private lemma ins_sum {k : ℕ} (m : Fin k) (x : {i : Fin k // i ≠ m} → ℝ) (u : ℝ) :
     ∑ i : Fin k, insertCoord m x u i = u + ∑ i, x i := by
   rw [Fintype.sum_eq_add_sum_subtype_ne (insertCoord m x u) m, ins_self]
   exact congrArg (u + ·) (Finset.sum_congr rfl fun i _ => ins_ne i.2 x u)
+
 private lemma ins_mem_std {k : ℕ} {m : Fin k} {x : {i : Fin k // i ≠ m} → ℝ}
     (hx : x ∈ sliceSimplex k m) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 - ∑ i, x i) :
     insertCoord m x u ∈ standardSimplex k := by
@@ -165,40 +193,50 @@ private lemma ins_mem_std {k : ℕ} {m : Fin k} {x : {i : Fin k // i ≠ m} → 
   by_cases h : i = m
   · subst h; rw [ins_self]; exact hu0
   · rw [ins_ne h]; exact (mem_slc_iff.mp hx).1 ⟨i, h⟩
+
 private lemma perm_std_iff {k : ℕ} (σ : Equiv.Perm (Fin k)) (t : Fin k → ℝ) :
     t ∘ σ ∈ standardSimplex k ↔ t ∈ standardSimplex k := by
   simp only [mem_std_iff, Function.comp_apply]
   rw [Fintype.sum_equiv σ (fun i => t (σ i)) t fun _ => rfl]
   exact ⟨fun ⟨h1, h2⟩ => ⟨fun i => by simpa using h1 (σ.symm i), h2⟩,
     fun ⟨h1, h2⟩ => ⟨fun i => h1 (σ i), h2⟩⟩
+
 private lemma perm_disc_iff {k A : ℕ} (σ : Equiv.Perm (Fin k)) (a : Fin k → ℕ) :
     a ∘ σ ∈ discreteSimplex k A ↔ a ∈ discreteSimplex k A := by
   simp only [mem_discreteSimplex_iff, Function.comp_apply]
   rw [Fintype.sum_equiv σ (fun i => a (σ i) + 1) (fun i => a i + 1) fun _ => rfl]
   exact ⟨fun ⟨h1, h2⟩ => ⟨fun i => by simpa using h1 (σ.symm i), h2⟩,
     fun ⟨h1, h2⟩ => ⟨fun i => h1 (σ i), h2⟩⟩
+
 private def genSimplex (ι : Type*) [Fintype ι] : Set (ι → ℝ) := {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1}
+
 private lemma isClosed_genSimplex (ι : Type*) [Fintype ι] : IsClosed (genSimplex ι) := by
   have h1 : IsClosed {x : ι → ℝ | ∀ i, 0 ≤ x i} := by
     rw [show {x : ι → ℝ | ∀ i, 0 ≤ x i} = ⋂ i : ι, {x : ι → ℝ | 0 ≤ x i} by ext _; simp]
     exact isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)
   exact h1.inter (isClosed_le (by fun_prop : Continuous fun x : ι → ℝ => ∑ i, x i) continuous_const)
+
 private lemma isCompact_genSimplex (ι : Type*) [Fintype ι] : IsCompact (genSimplex ι) :=
   isCompact_Icc.of_isClosed_subset (isClosed_genSimplex ι) fun _x hx =>
     ⟨fun i => hx.1 i, fun i =>
       (Finset.single_le_sum (fun j _ => hx.1 j) (Finset.mem_univ i)).trans hx.2⟩
+
 private lemma vol_genSimplex_le_one (ι : Type*) [Fintype ι] : volume (genSimplex ι) ≤ 1 :=
   (measure_mono (show genSimplex ι ⊆ Set.pi Set.univ (fun _ : ι => Set.Icc (0 : ℝ) 1) from
     fun _x hx i _ => ⟨hx.1 i,
       (Finset.single_le_sum (fun j _ => hx.1 j) (Finset.mem_univ i)).trans hx.2⟩)).trans_eq
     (by rw [MeasureTheory.volume_pi_pi]; simp [Real.volume_Icc])
+
 private lemma vol_real_le_one {α : Type*} [MeasurableSpace α] {μ : Measure α} {s : Set α}
     (hs : μ s ≤ 1) : μ.real s ≤ 1 := by
   rw [Measure.real, ← ENNReal.toReal_one]; exact ENNReal.toReal_mono ENNReal.one_ne_top hs
+
 private lemma meas_std (k : ℕ) : MeasurableSet (standardSimplex k) :=
   (isClosed_genSimplex (Fin k)).measurableSet
+
 private lemma meas_slc (k : ℕ) (m : Fin k) : MeasurableSet (sliceSimplex k m) :=
   (isClosed_genSimplex {i : Fin k // i ≠ m}).measurableSet
+
 private def sliceEquiv {d : ℕ} (m : Fin (d + 1)) : Fin d ≃ {i : Fin (d + 1) // i ≠ m} :=
   let σ : Equiv.Perm (Fin (d + 1)) := Equiv.swap m (Fin.last d)
   { toFun := fun j => ⟨σ j.castSucc, fun h => Fin.castSucc_ne_last j
@@ -207,6 +245,7 @@ private def sliceEquiv {d : ℕ} (m : Fin (d + 1)) : Fin d ≃ {i : Fin (d + 1) 
       i.2 (by simpa [σ, Equiv.swap_apply_right] using congrArg σ h)
     left_inv := fun j => by ext; simp [σ]
     right_inv := fun i => by ext; simp [σ] }
+
 private lemma int_slc_eq_std {k : ℕ} (m : Fin (k + 1))
     (e : Fin k ≃ {i : Fin (k + 1) // i ≠ m}) (f : ({i : Fin (k + 1) // i ≠ m} → ℝ) → ℝ) :
     ∫ x in sliceSimplex (k + 1) m, f x =
@@ -223,6 +262,7 @@ private lemma int_slc_eq_std {k : ℕ} (m : Fin (k + 1))
       fun ⟨h1, h2⟩ => ⟨fun i => by rw [← e.apply_symm_apply i, hφa]; exact h1 (e.symm i), h2⟩⟩
   rw [← (MeasureTheory.volume_measurePreserving_piCongrLeft (fun _ => ℝ) e).setIntegral_preimage_emb
     φ.measurableEmbedding f (sliceSimplex (k + 1) m), hpre]
+
 private lemma intervalInt_finset_sum {β : Type*} (s : Finset β) {a b : ℝ} {f : β → ℝ → ℝ}
     (hf : ∀ i ∈ s, IntervalIntegrable (f i) volume a b) :
     ∫ u in a..b, ∑ i ∈ s, f i u = ∑ i ∈ s, ∫ u in a..b, f i u := by
@@ -236,6 +276,7 @@ private lemma intervalInt_finset_sum {β : Type*} (s : Finset β) {a b : ℝ} {f
       exact IntervalIntegrable.sum s hfs
     simp_rw [Finset.sum_insert hx]
     rw [intervalIntegral.integral_add (hf x (Finset.mem_insert_self x s)) hsum, ih hfs]
+
 private lemma sum_ind_unique {α β : Type*} (s : Finset β) (b₀ : β) (P : β → Set α) (v : β → ℝ)
     (x : α) (hx : ∀ b, x ∈ P b ↔ b = b₀) (hv0 : b₀ ∉ s → v b₀ = 0) :
     ∑ b ∈ s, (P b).indicator (fun _ => v b) x = v b₀ := by
@@ -248,6 +289,7 @@ private lemma sum_ind_unique {α β : Type*} (s : Finset β) (b₀ : β) (P : β
   · rw [hv0 hb₀]
     exact Finset.sum_eq_zero fun b hb =>
       Set.indicator_of_notMem (mt (hx b).mp fun h => hb₀ (h ▸ hb)) _
+
 private lemma isSymGrid_of_fn {k A : ℕ} {g : (Fin k → ℝ) → ℝ}
     (hg_r : ∀ t, 0 ≤ g t ∧ g t ≤ 1)
     (hg_s : ∀ (σ : Equiv.Perm (Fin k)) (t : Fin k → ℝ), g (t ∘ σ) = g t) :
@@ -267,8 +309,10 @@ private lemma isSymGrid_of_fn {k A : ℕ} {g : (Fin k → ℝ) → ℝ}
 
 private noncomputable def gridBox (k A : ℕ) (a : Fin k → ℕ) : Set (Fin k → ℝ) :=
   Set.pi Set.univ (fun i : Fin k => Set.Ico ((a i : ℝ) / (A : ℝ)) (((a i : ℝ) + 1) / (A : ℝ)))
+
 private lemma meas_gridBox (k A : ℕ) (a : Fin k → ℕ) : MeasurableSet (gridBox k A a) :=
   MeasurableSet.univ_pi fun _ => measurableSet_Ico
+
 private lemma mem_gridBox_iff {k A : ℕ} (hA : 1 ≤ A) {a : Fin k → ℕ} {t : Fin k → ℝ} :
     t ∈ gridBox k A a ↔ (∀ i : Fin k, 0 ≤ t i) ∧ (fun i => ⌊(A : ℝ) * t i⌋₊) = a := by
   have hAp : (0 : ℝ) < (A : ℝ) := by exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one hA)
@@ -280,6 +324,7 @@ private lemma mem_gridBox_iff {k A : ℕ} (hA : 1 ≤ A) {a : Fin k → ℕ} {t 
     exact ⟨(div_le_iff₀' hAp).mp hi.1, (lt_div_iff₀' hAp).mp hi.2⟩
   · have hb := (Nat.floor_eq_iff (mul_nonneg hAp.le (ht0 i))).mp (congrFun hfl i)
     exact ⟨(div_le_iff₀' hAp).mpr hb.1, (lt_div_iff₀' hAp).mpr hb.2⟩
+
 private lemma gridBox_sub_std {k A : ℕ} (hA : 1 ≤ A) {a : Fin k → ℕ}
     (ha : a ∈ discreteSimplex k A) : gridBox k A a ⊆ standardSimplex k := fun t ht => by
   have hAp : (0 : ℝ) < (A : ℝ) := by exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one hA)
@@ -288,6 +333,7 @@ private lemma gridBox_sub_std {k A : ℕ} (hA : 1 ≤ A) {a : Fin k → ℕ}
   exact ⟨((mem_gridBox_iff hA).mp ht).1, ((Finset.sum_le_sum fun i _ =>
     (ht i (Set.mem_univ i)).2.le).trans_eq (Finset.sum_div ..).symm).trans
     ((div_le_div_of_nonneg_right hc hAp.le).trans_eq (div_self hAp.ne'))⟩
+
 private lemma vol_real_gridBox {k A : ℕ} (hA : 1 ≤ A) (a : Fin k → ℕ) :
     volume.real (gridBox k A a) = ((A : ℝ) ^ k)⁻¹ := by
   have hAp : (0 : ℝ) < (A : ℝ) := by exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one hA)
@@ -300,6 +346,7 @@ private lemma vol_real_gridBox {k A : ℕ} (hA : 1 ≤ A) (a : Fin k → ℕ) :
       Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     rw [← ENNReal.ofReal_pow (inv_nonneg.mpr hAp.le), inv_pow]
   rw [Measure.real, hv, ENNReal.toReal_ofReal (inv_nonneg.mpr (pow_nonneg hAp.le k))]
+
 private lemma gridStep_comp_ind {k A : ℕ} (hA : 1 ≤ A) {c : (Fin k → ℕ) → ℝ}
     (hc : IsSymmetricGridTable k A c) {φ : ℝ → ℝ} (hφ0 : φ 0 = 0) (t : Fin k → ℝ) :
     φ (gridStepFn k A c t) =
@@ -313,17 +360,20 @@ private lemma gridStep_comp_ind {k A : ℕ} (hA : 1 ≤ A) {c : (Fin k → ℕ) 
   · rw [ite_eq_right_iff.mpr fun h => absurd h ht0, hφ0]
     exact (Finset.sum_eq_zero fun a _ =>
       Set.indicator_of_notMem (fun h => ht0 ((mem_gridBox_iff hA).mp h).1) _).symm
+
 private lemma meas_gridStep {k A : ℕ} (hA : 1 ≤ A) {c : (Fin k → ℕ) → ℝ}
     (hc : IsSymmetricGridTable k A c) : Measurable (gridStepFn k A c) := by
   rw [show gridStepFn k A c =
       fun t => ∑ a ∈ discreteSimplex k A, (gridBox k A a).indicator (fun _ => c a) t from
     funext (gridStep_comp_ind hA hc (φ := id) rfl)]
   exact Finset.measurable_sum _ fun a _ => measurable_const.indicator (meas_gridBox k A a)
+
 private lemma gridStep_Icc {k A : ℕ} {c : (Fin k → ℕ) → ℝ} (hc : IsSymmetricGridTable k A c)
     (t : Fin k → ℝ) : 0 ≤ gridStepFn k A c t ∧ gridStepFn k A c t ≤ 1 := by
   rw [gridStepFn_def]; split_ifs
   · exact hc.1 _
   · exact ⟨le_rfl, zero_le_one⟩
+
 private lemma int_gridBox_ind {k A : ℕ} (a : Fin k → ℕ) (v : ℝ) :
     Integrable ((gridBox k A a).indicator (fun _ => v)) (volume.restrict (standardSimplex k)) :=
   (integrableOn_const (by
@@ -345,6 +395,7 @@ theorem simplexIntegralI_gridStepFn {k A : ℕ} (hA : 1 ≤ A)
       rw [MeasureTheory.setIntegral_indicator (meas_gridBox k A a),
         Set.inter_eq_right.mpr (gridBox_sub_std hA ha),
         MeasureTheory.setIntegral_const, smul_eq_mul, vol_real_gridBox hA a], ← Finset.mul_sum]
+
 private lemma gridStep_perm {k A : ℕ} {c : (Fin k → ℕ) → ℝ} (hc : IsSymmetricGridTable k A c)
     (σ : Equiv.Perm (Fin k)) (t : Fin k → ℝ) : gridStepFn k A c (t ∘ σ) = gridStepFn k A c t := by
   simp only [gridStepFn_def, Function.comp_apply]
@@ -355,6 +406,7 @@ private lemma gridStep_perm {k A : ℕ} {c : (Fin k → ℕ) → ℝ} (hc : IsSy
       ite_eq_left_iff.mpr fun h => absurd ht h]; exact hc.2.2 σ (fun i => ⌊(A : ℝ) * t i⌋₊)
   · rw [ite_eq_right_iff.mpr fun h => absurd (hiff.mp h) ht,
       ite_eq_right_iff.mpr fun h => absurd h ht]
+
 private lemma disc_of_snoc {d A : ℕ} {a' : Fin d → ℕ} {r₀ : ℕ}
     (h : Fin.snoc a' r₀ ∈ discreteSimplex (d + 1) A) : a' ∈ discreteSimplex d A := by
   rw [mem_discreteSimplex_iff] at h ⊢
@@ -481,12 +533,14 @@ private lemma intOn_std_bdd {k : ℕ} {f : (Fin k → ℝ) → ℝ} (hf : Measur
     hf.aestronglyMeasurable C
     (by filter_upwards [ae_restrict_mem (meas_std k)] with t ht
         simpa [Real.norm_eq_abs] using hb t ht)
+
 private lemma intOn_std_abs_sub {k : ℕ} {f g : (Fin k → ℝ) → ℝ} (hf : Measurable f)
     (hg : Measurable g) {C₁ C₂ : ℝ} (hb1 : ∀ t ∈ standardSimplex k, |f t| ≤ C₁)
     (hb2 : ∀ t ∈ standardSimplex k, |g t| ≤ C₂) :
     IntegrableOn (fun t => |f t - g t|) (standardSimplex k) volume :=
   intOn_std_bdd (meas_abs_sub hf hg) (C := C₁ + C₂) fun t ht => by
     rw [abs_abs]; exact (abs_sub _ _).trans (add_le_add (hb1 t ht) (hb2 t ht))
+
 private lemma intervalInt_ins_bdd {k : ℕ} (m : Fin k) {f : (Fin k → ℝ) → ℝ} (hf : Measurable f)
     {C : ℝ} (hb : ∀ t ∈ standardSimplex k, |f t| ≤ C) {x : {i : Fin k // i ≠ m} → ℝ}
     (hx : x ∈ sliceSimplex k m) :
@@ -500,6 +554,7 @@ private lemma intervalInt_ins_bdd {k : ℕ} (m : Fin k) {f : (Fin k → ℝ) →
     (hf.comp hi).aestronglyMeasurable C ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
   simpa [Real.norm_eq_abs] using hb _ (ins_mem_std hx hu.1.le hu.2)
+
 private lemma abs_mar_le {k : ℕ} (m : Fin k) {f : (Fin k → ℝ) → ℝ} (hf : Measurable f) {C : ℝ}
     (hC : 0 ≤ C) (hb : ∀ t ∈ standardSimplex k, |f t| ≤ C) {x : {i : Fin k // i ≠ m} → ℝ}
     (hx : x ∈ sliceSimplex k m) : |simplexMarginal k m f x| ≤ C := by
@@ -516,6 +571,7 @@ private lemma abs_mar_le {k : ℕ} (m : Fin k) {f : (Fin k → ℝ) → ℝ} (hf
         intervalIntegrable_const fun u hu => hb _ (ins_mem_std hx hu.1 hu.2)
     _ = (1 - ∑ i, x i) * C := by simp [intervalIntegral.integral_const, smul_eq_mul]
     _ ≤ C := (mul_le_mul_of_nonneg_right hs1 hC).trans_eq (one_mul C)
+
 private lemma aesm_mar_slc {k : ℕ} (m : Fin k) {f : (Fin k → ℝ) → ℝ} (hf : Measurable f) :
     AEStronglyMeasurable (simplexMarginal k m f) (volume.restrict (sliceSimplex k m)) := by
   have hins : Measurable (fun p : ({i : Fin k // i ≠ m} → ℝ) × ℝ => insertCoord m p.1 p.2) :=
@@ -541,6 +597,7 @@ private lemma aesm_mar_slc {k : ℕ} (m : Fin k) {f : (Fin k → ℝ) → ℝ} (
   filter_upwards [ae_restrict_mem (meas_slc k m)] with x hx
   rw [simplexMar_eq, intervalIntegral.integral_of_le (sub_nonneg.mpr (mem_slc_iff.mp hx).2),
     MeasureTheory.integral_indicator measurableSet_Ioc]
+
 private lemma intOn_slc_mar_sq {k : ℕ} (m : Fin k) {f : (Fin k → ℝ) → ℝ} (hf : Measurable f)
     {C : ℝ} (hC : 0 ≤ C) (hb : ∀ t ∈ standardSimplex k, |f t| ≤ C) :
     IntegrableOn (fun x => (simplexMarginal k m f x) ^ 2) (sliceSimplex k m) volume :=
@@ -550,6 +607,7 @@ private lemma intOn_slc_mar_sq {k : ℕ} (m : Fin k) {f : (Fin k → ℝ) → �
     (by filter_upwards [ae_restrict_mem (meas_slc k m)] with x hx
         rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
         simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (abs_mar_le m hf hC hb hx) 2)
+
 private lemma abs_setInt_sq_sub_le {α : Type*} [MeasurableSpace α] {μ : Measure α} {s : Set α}
     (hs : MeasurableSet s) {u v w : α → ℝ} (hu : IntegrableOn (fun x => (u x) ^ 2) s μ)
     (hv : IntegrableOn (fun x => (v x) ^ 2) s μ) (hw : IntegrableOn w s μ)
@@ -566,6 +624,7 @@ private lemma abs_setInt_sq_sub_le {α : Type*} [MeasurableSpace α] {μ : Measu
     rw [show (u x) ^ 2 - (v x) ^ 2 = (u x + v x) * (u x - v x) by ring, abs_mul]
     exact mul_le_mul ((abs_add_le _ _).trans (by linarith)) h3 (abs_nonneg _)
       (by norm_num))).trans_eq (MeasureTheory.integral_const_mul _ _)
+
 private lemma abs_I_sub_le {k : ℕ} {f g : (Fin k → ℝ) → ℝ} (hf : Measurable f) (hg : Measurable g)
     (hbf : ∀ t ∈ standardSimplex k, |f t| ≤ 1) (hbg : ∀ t ∈ standardSimplex k, |g t| ≤ 1) :
     |simplexIntegralI k f - simplexIntegralI k g| ≤ 2 * ∫ t in standardSimplex k, |f t - g t| :=
@@ -577,6 +636,7 @@ private lemma abs_I_sub_le {k : ℕ} {f g : (Fin k → ℝ) → ℝ} (hf : Measu
       rw [abs_of_nonneg (sq_nonneg _)]
       simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (hbg t ht) 2)
     (intOn_std_abs_sub hf hg hbf hbg) fun t ht => ⟨hbf t ht, hbg t ht, le_rfl⟩
+
 private lemma abs_J_sub_le {k : ℕ} (m : Fin k) {f g : (Fin k → ℝ) → ℝ} (hf : Measurable f)
     (hg : Measurable g) (hbf : ∀ t ∈ standardSimplex k, |f t| ≤ 1)
     (hbg : ∀ t ∈ standardSimplex k, |g t| ≤ 1) :
@@ -599,6 +659,7 @@ private lemma abs_J_sub_le {k : ℕ} (m : Fin k) {f g : (Fin k → ℝ) → ℝ}
           (sub_nonneg.mpr (mem_slc_iff.mp hx).2)⟩).trans_eq ?_
   simp_rw [simplexMar_eq]
   rw [← integral_standardSimplex_eq_slice m _ (intOn_std_abs_sub hf hg hbf hbg)]
+
 private lemma preserve_gap_L1 {k : ℕ} {lam : ℝ} {f g : (Fin k → ℝ) → ℝ} (hf : Measurable f)
     (hg : Measurable g) (hbf : ∀ t ∈ standardSimplex k, |f t| ≤ 1)
     (hbg : ∀ t ∈ standardSimplex k, |g t| ≤ 1) (hIf : 0 < simplexIntegralI k f)
@@ -641,6 +702,7 @@ private lemma preserve_gap_L1 {k : ℕ} {lam : ℝ} {f g : (Fin k → ℝ) → �
           |lam| * |simplexIntegralI k f - simplexIntegralI k g|).trans_le
       (mul_le_mul_of_nonneg_left hId (abs_nonneg _)))
   linarith
+
 private lemma setInt_comp_perm {k : ℕ} (σ : Equiv.Perm (Fin k)) (f : (Fin k → ℝ) → ℝ) :
     ∫ t in standardSimplex k, f (t ∘ σ) = ∫ t in standardSimplex k, f t := by
   let φ : (Fin k → ℝ) ≃ᵐ (Fin k → ℝ) := MeasurableEquiv.piCongrLeft (fun _ => ℝ) σ.symm
@@ -652,6 +714,7 @@ private lemma setInt_comp_perm {k : ℕ} (σ : Equiv.Perm (Fin k)) (f : (Fin k �
   rw [← (MeasureTheory.volume_measurePreserving_piCongrLeft (fun _ => ℝ)
     σ.symm).setIntegral_preimage_emb φ.measurableEmbedding f (standardSimplex k), hpre]
   change ∫ t in standardSimplex k, f (t ∘ σ) = ∫ t in standardSimplex k, f (φ t); simp_rw [hφ]
+
 private lemma simplexJ_comp_perm {k : ℕ} (m : Fin k) (σ : Equiv.Perm (Fin k))
     (f : (Fin k → ℝ) → ℝ) :
     simplexIntegralJ k m (fun t => f (t ∘ σ)) = simplexIntegralJ k (σ.symm m) f := by
@@ -687,6 +750,7 @@ private lemma simplexJ_comp_perm {k : ℕ} (m : Fin k) (σ : Equiv.Perm (Fin k))
     (simplexMarginal k (σ.symm m) f (ψ x)) ^ 2
   simp only [simplexMar_eq, hψs]
   exact congrArg (· ^ 2) (intervalIntegral.integral_congr fun u _ => by rw [hins])
+
 private lemma minkowski_rms_int {ι : Type*} [Fintype ι] [Nonempty ι] {a : ℝ} (ha : 0 ≤ a)
     {h : ι → ℝ → ℝ} (hnn : ∀ i u, 0 ≤ h i u) (hi : ∀ i, IntervalIntegrable (h i) volume 0 a)
     (hH : IntervalIntegrable
@@ -723,6 +787,7 @@ private lemma minkowski_rms_int {ι : Type*} [Fintype ι] [Nonempty ι] {a : ℝ
   exact (mul_le_mul_of_nonneg_left
     (by nlinarith : S ≤ N * (∫ u in (0 : ℝ)..a, Real.sqrt (N⁻¹ * ∑ i, (h i u) ^ 2)) ^ 2)
     (inv_nonneg.mpr hNp.le)).trans_eq (by rw [← mul_assoc, inv_mul_cancel₀ hNp.ne', one_mul])
+
 private lemma int_std_one_sub_sum_pow (k r : ℕ) :
     ∫ t in standardSimplex k, (1 - ∑ i : Fin k, t i) ^ r =
       ((r.factorial : ℕ) : ℝ) / (((k + r).factorial : ℕ) : ℝ) := by
@@ -756,10 +821,12 @@ private lemma int_std_one_sub_sum_pow (k r : ℕ) :
         exact_mod_cast Nat.factorial_succ r]
     have hne : ((r + 1 : ℕ) : ℝ) ≠ 0 := by positivity
     field_simp [hne]
+
 private lemma inv_card_sum_const {ι : Type*} [Fintype ι] [Nonempty ι] (x : ℝ) :
     (Fintype.card ι : ℝ)⁻¹ * ∑ _ : ι, x = x := by
   have h : (0 : ℝ) < (Fintype.card ι : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ h.ne', one_mul]
+
 private lemma exists_sym_testFn {k : ℕ} {lam : ℝ} (hlam : lam < maynardSup k) :
     ∃ F : (Fin k → ℝ) → ℝ, Measurable F ∧ (∀ t, 0 ≤ F t) ∧ (∀ t ∈ standardSimplex k, F t ≤ 1) ∧
       (∀ σ : Equiv.Perm (Fin k), ∀ t, F (t ∘ σ) = F t) ∧ 0 < simplexIntegralI k F ∧
@@ -859,6 +926,7 @@ private lemma exists_sym_testFn {k : ℕ} {lam : ℝ} (hlam : lam < maynardSup k
       (M⁻¹) ^ 2 * (lam * simplexIntegralI k F₀)).trans_lt
     (mul_lt_mul_of_pos_left hrat (sq_pos_of_pos (inv_pos.mpr hMp)))).trans_le
     ((Finset.mul_sum ..).trans_le ((Finset.sum_le_sum fun m _ => hJ₁ m).trans hJF))
+
 private lemma abs_sub_clamp_le {a b : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
     |a - max 0 (min 1 b)| ≤ |a - b| := by
   by_cases h1 : b ≤ 0
@@ -869,6 +937,7 @@ private lemma abs_sub_clamp_le {a b : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
     · push Not at h2
       rw [min_eq_left h2.le, max_eq_right zero_le_one,
         abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]; linarith
+
 private lemma exists_cont_sym_testFn {k : ℕ} {lam : ℝ} (hlam : lam < maynardSup k) :
     ∃ g : (Fin k → ℝ) → ℝ, Continuous g ∧ (∀ t, 0 ≤ g t ∧ g t ≤ 1) ∧
       (∀ σ : Equiv.Perm (Fin k), ∀ t, g (t ∘ σ) = g t) ∧ 0 < simplexIntegralI k g ∧
@@ -932,6 +1001,7 @@ private lemma exists_cont_sym_testFn {k : ℕ} {lam : ℝ} (hlam : lam < maynard
     (fun t _ => abs_le_nn (hgr t).1 (hgr t).2) hIF hgap hgL
   exact ⟨g, hgc, hgr, fun τ t => by
     simp only [g]; congr 1; exact Fintype.sum_equiv (Equiv.mulLeft τ) _ _ fun _ => rfl, hIg, hgg⟩
+
 private lemma boundary_shell_le {d A : ℕ} :
     ∫ t in standardSimplex (d + 1),
       {t : Fin (d + 1) → ℝ | 1 - ((d + 1 : ℕ) : ℝ) / (A : ℝ) < ∑ i, t i}.indicator
@@ -1170,6 +1240,7 @@ theorem maynardSup_fifty_gt_three : (3 : ℝ) < maynardSup 50 := by
   simpa [mul_div_assoc] using (show (3 : ℝ) * 81350664 / ((Nat.factorial 54 : ℕ) : ℝ) <
       50 * 278635600 / (55 * ((Nat.factorial 54 : ℕ) : ℝ)) by
     rw [div_lt_div_iff₀ h54p (by positivity)]; nlinarith)
+
 private lemma maynardG_int_aux {A T : ℝ} (hA : 0 < A) (hT : 0 < T) :
     (∫ t in (0 : ℝ)..T, maynardG A T t = Real.log (1 + A * T) / A) ∧
     (factorNormSq T (maynardG A T) = T / (1 + A * T)) ∧
@@ -1244,6 +1315,7 @@ private lemma maynardG_int_aux {A T : ℝ} (hA : 0 < A) (hT : 0 < T) :
   exact (div_le_div_of_nonneg_right (by rw [heq]; linarith [mul_nonneg (sq_nonneg μ) hg2p.le] :
     ∫ t in (0 : ℝ)..T, (t - μ) ^ 2 * (g t) ^ 2 ≤ T / A ^ 2) hg2p.le).trans_eq
     (by rw [h2]; field_simp [hA.ne', hT.ne', h1AT.ne'])
+
 private lemma exp_nat_gt_lt {n : ℕ} (hn : n ≠ 0) :
     (2.7182818283 : ℝ) ^ n < Real.exp (n : ℝ) ∧ Real.exp (n : ℝ) < (2.7182818286 : ℝ) ^ n := by
   rw [show Real.exp (n : ℝ) = (Real.exp 1) ^ n by rw [← Real.exp_nat_mul, mul_one]]

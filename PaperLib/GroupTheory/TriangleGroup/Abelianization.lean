@@ -41,9 +41,12 @@ namespace TauCeti.TriangleGroup
 section Abelianization
 
 private def bezoutU (a b : ℕ) : ℕ := if Nat.gcd a b = 0 then 1 else a / Nat.gcd a b
+
 private def bezoutV (a b : ℕ) : ℕ := if Nat.gcd a b = 0 then 0 else b / Nat.gcd a b
+
 private def bezoutR (a b : ℕ) : ℤ :=
   if Nat.gcd a b = 0 then 1 else Nat.gcdA (a / Nat.gcd a b) (b / Nat.gcd a b)
+
 private def bezoutS (a b : ℕ) : ℤ :=
   if Nat.gcd a b = 0 then 0 else Nat.gcdB (a / Nat.gcd a b) (b / Nat.gcd a b)
 

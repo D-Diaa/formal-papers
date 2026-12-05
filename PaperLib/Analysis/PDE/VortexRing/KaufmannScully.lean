@@ -69,10 +69,13 @@ open scoped ContDiff ENNReal
 /-! ### 1. Kaufmann–Scully vorticity profile and stream function -/
 
 private lemma one_add_sq_add_sq_pos (y : ℝ × ℝ) : 0 < 1 + y.1 ^ 2 + y.2 ^ 2 := by positivity
+
 private lemma one_add_sq_add_sq_ne_zero (y : ℝ × ℝ) : 1 + y.1 ^ 2 + y.2 ^ 2 ≠ 0 :=
   (one_add_sq_add_sq_pos y).ne'
+
 private lemma one_le_one_add_sq_add_sq (y : ℝ × ℝ) : 1 ≤ 1 + y.1 ^ 2 + y.2 ^ 2 := by
   nlinarith [sq_nonneg y.1, sq_nonneg y.2]
+
 private lemma contDiff_one_add_sq_add_sq :
     ContDiff ℝ ∞ (fun y : ℝ × ℝ ↦ 1 + y.1 ^ 2 + y.2 ^ 2) :=
   (contDiff_const.add (contDiff_fst.pow 2)).add (contDiff_snd.pow 2)
@@ -89,6 +92,7 @@ private lemma hasDerivAt_z_denom (y : ℝ × ℝ) :
 
 private lemma partialZ_swap (f : ℝ × ℝ → ℝ) (y : ℝ × ℝ) :
     partialZ (fun p ↦ f (p.2, p.1)) y = partialRho f (y.2, y.1) := rfl
+
 private lemma planarLaplacian_swap (f : ℝ × ℝ → ℝ) (y : ℝ × ℝ) :
     planarLaplacian (fun p ↦ f (p.2, p.1)) y = planarLaplacian f (y.2, y.1) := by
   rw [planarLaplacian_def, planarLaplacian_def]; exact add_comm _ _
@@ -100,15 +104,20 @@ def kaufmannScullyVorticity (y : ℝ × ℝ) : ℝ :=
 
 theorem kaufmannScullyVorticity_def :
     kaufmannScullyVorticity = fun y ↦ 8 / (1 + y.1 ^ 2 + y.2 ^ 2) ^ 2 := by rfl
+
 @[simp] theorem kaufmannScullyVorticity_apply (y : ℝ × ℝ) :
     kaufmannScullyVorticity y = 8 / (1 + y.1 ^ 2 + y.2 ^ 2) ^ 2 := by rfl
+
 theorem kaufmannScullyVorticity_pos (y : ℝ × ℝ) : 0 < kaufmannScullyVorticity y := by
   rw [kaufmannScullyVorticity_apply]; positivity
+
 theorem kaufmannScullyVorticity_nonneg (y : ℝ × ℝ) : 0 ≤ kaufmannScullyVorticity y :=
   (kaufmannScullyVorticity_pos y).le
+
 theorem kaufmannScullyVorticity_le_eight (y : ℝ × ℝ) : kaufmannScullyVorticity y ≤ 8 := by
   rw [kaufmannScullyVorticity_apply]
   exact div_le_self (by norm_num) (by nlinarith [one_le_one_add_sq_add_sq y])
+
 theorem kaufmannScullyVorticity_eq_meridionalRadius (y : ℝ × ℝ) :
     kaufmannScullyVorticity y = 8 / (1 + meridionalRadius y ^ 2) ^ 2 := by
   rw [kaufmannScullyVorticity_apply, meridionalRadius_sq]; ring_nf
@@ -125,15 +134,19 @@ theorem kaufmannScullyVorticity_le_norm_decay (y : ℝ × ℝ) :
 theorem kaufmannScullyVorticity_neg (y : ℝ × ℝ) :
     kaufmannScullyVorticity (-y) = kaufmannScullyVorticity y := by
   simp [kaufmannScullyVorticity_apply]
+
 theorem kaufmannScullyVorticity_reflect_fst (y : ℝ × ℝ) :
     kaufmannScullyVorticity (-y.1, y.2) = kaufmannScullyVorticity y := by
   simp [kaufmannScullyVorticity_apply]
+
 theorem kaufmannScullyVorticity_reflect_snd (y : ℝ × ℝ) :
     kaufmannScullyVorticity (y.1, -y.2) = kaufmannScullyVorticity y := by
   simp [kaufmannScullyVorticity_apply]
+
 theorem kaufmannScullyVorticity_swap (y : ℝ × ℝ) :
     kaufmannScullyVorticity (y.2, y.1) = kaufmannScullyVorticity y := by
   simp only [kaufmannScullyVorticity_apply]; ring_nf
+
 theorem kaufmannScullyVorticity_perpVec (y : ℝ × ℝ) :
     kaufmannScullyVorticity (perpVec y) = kaufmannScullyVorticity y := by
   simp only [kaufmannScullyVorticity_apply, perpVec_fst, perpVec_snd]; ring_nf
@@ -152,21 +165,27 @@ def kaufmannScullyStream (y : ℝ × ℝ) : ℝ :=
 
 theorem kaufmannScullyStream_def :
     kaufmannScullyStream = fun y ↦ Real.log (kaufmannScullyVorticity y) := by rfl
+
 @[simp] theorem kaufmannScullyStream_apply (y : ℝ × ℝ) :
     kaufmannScullyStream y = Real.log (kaufmannScullyVorticity y) := by rfl
+
 theorem exp_kaufmannScullyStream (y : ℝ × ℝ) :
     Real.exp (kaufmannScullyStream y) = kaufmannScullyVorticity y :=
   Real.exp_log (kaufmannScullyVorticity_pos y)
+
 theorem kaufmannScullyStream_eq_log_sub (y : ℝ × ℝ) :
     kaufmannScullyStream y = Real.log 8 - 2 * Real.log (1 + y.1 ^ 2 + y.2 ^ 2) := by
   rw [kaufmannScullyStream_apply, kaufmannScullyVorticity_apply,
     Real.log_div (by norm_num) (pow_ne_zero 2 (one_add_sq_add_sq_ne_zero y)), Real.log_pow]; ring
+
 theorem contDiff_kaufmannScullyStream : ContDiff ℝ ∞ kaufmannScullyStream := by
   rw [kaufmannScullyStream_def]
   exact contDiff_kaufmannScullyVorticity.log fun y ↦ (kaufmannScullyVorticity_pos y).ne'
+
 theorem kaufmannScullyStream_neg (y : ℝ × ℝ) :
     kaufmannScullyStream (-y) = kaufmannScullyStream y := by
   rw [kaufmannScullyStream_apply, kaufmannScullyVorticity_neg, kaufmannScullyStream_apply]
+
 theorem kaufmannScullyStream_swap (y : ℝ × ℝ) :
     kaufmannScullyStream (y.2, y.1) = kaufmannScullyStream y := by
   rw [kaufmannScullyStream_apply, kaufmannScullyVorticity_swap, kaufmannScullyStream_apply]
@@ -350,24 +369,30 @@ def liouvilleLinearOp (φ : ℝ × ℝ → ℝ) (y : ℝ × ℝ) : ℝ :=
 
 theorem liouvilleLinearOp_def :
     liouvilleLinearOp = fun φ y ↦ planarLaplacian φ y + kaufmannScullyVorticity y * φ y := by rfl
+
 theorem liouvilleLinearOp_apply (φ : ℝ × ℝ → ℝ) (y : ℝ × ℝ) :
     liouvilleLinearOp φ y = planarLaplacian φ y + kaufmannScullyVorticity y * φ y := by rfl
+
 @[simp] theorem liouvilleLinearOp_zero (y : ℝ × ℝ) : liouvilleLinearOp 0 y = 0 := by
   rw [liouvilleLinearOp_apply]
   have h0 : (0 : ℝ × ℝ → ℝ) = fun _ ↦ 0 := rfl
   rw [h0, planarLaplacian_const]; ring
+
 theorem liouvilleLinearOp_neg (φ : ℝ × ℝ → ℝ) (y : ℝ × ℝ) :
     liouvilleLinearOp (-φ) y = -liouvilleLinearOp φ y := by
   rw [liouvilleLinearOp_apply, planarLaplacian_neg, Pi.neg_apply, liouvilleLinearOp_apply]; ring
+
 theorem liouvilleLinearOp_smul (c : ℝ) (φ : ℝ × ℝ → ℝ) (y : ℝ × ℝ) :
     liouvilleLinearOp (c • φ) y = c * liouvilleLinearOp φ y := by
   rw [liouvilleLinearOp_apply, planarLaplacian_smul, Pi.smul_apply, smul_eq_mul,
     liouvilleLinearOp_apply]; ring
+
 theorem liouvilleLinearOp_add {φ ψ : ℝ × ℝ → ℝ} {y : ℝ × ℝ}
     (hφ : ContDiffAt ℝ 2 φ y) (hψ : ContDiffAt ℝ 2 ψ y) :
     liouvilleLinearOp (φ + ψ) y = liouvilleLinearOp φ y + liouvilleLinearOp ψ y := by
   rw [liouvilleLinearOp_apply, planarLaplacian_add hφ hψ, Pi.add_apply,
     liouvilleLinearOp_apply, liouvilleLinearOp_apply]; ring
+
 theorem liouvilleLinearOp_sub {φ ψ : ℝ × ℝ → ℝ} {y : ℝ × ℝ}
     (hφ : ContDiffAt ℝ 2 φ y) (hψ : ContDiffAt ℝ 2 ψ y) :
     liouvilleLinearOp (φ - ψ) y = liouvilleLinearOp φ y - liouvilleLinearOp ψ y := by
@@ -380,12 +405,15 @@ def kaufmannScullyKernelZero (y : ℝ × ℝ) : ℝ :=
 
 theorem kaufmannScullyKernelZero_def :
     kaufmannScullyKernelZero = fun y ↦ (1 - (y.1 ^ 2 + y.2 ^ 2)) / (1 + y.1 ^ 2 + y.2 ^ 2) := by rfl
+
 @[simp] theorem kaufmannScullyKernelZero_apply (y : ℝ × ℝ) :
     kaufmannScullyKernelZero y = (1 - (y.1 ^ 2 + y.2 ^ 2)) / (1 + y.1 ^ 2 + y.2 ^ 2) := by rfl
+
 theorem contDiff_kaufmannScullyKernelZero : ContDiff ℝ ∞ kaufmannScullyKernelZero := by
   rw [kaufmannScullyKernelZero_def]
   exact (contDiff_const.sub ((contDiff_fst.pow 2).add (contDiff_snd.pow 2))).div
     contDiff_one_add_sq_add_sq one_add_sq_add_sq_ne_zero
+
 theorem abs_kaufmannScullyKernelZero_le_one (y : ℝ × ℝ) :
     |kaufmannScullyKernelZero y| ≤ 1 := by
   rw [kaufmannScullyKernelZero_apply, abs_div, abs_of_pos (one_add_sq_add_sq_pos y),
@@ -399,21 +427,26 @@ def kaufmannScullyKernelOne (y : ℝ × ℝ) : ℝ :=
 
 theorem kaufmannScullyKernelOne_def :
     kaufmannScullyKernelOne = fun y ↦ -4 * y.1 / (1 + y.1 ^ 2 + y.2 ^ 2) := by rfl
+
 @[simp] theorem kaufmannScullyKernelOne_apply (y : ℝ × ℝ) :
     kaufmannScullyKernelOne y = -4 * y.1 / (1 + y.1 ^ 2 + y.2 ^ 2) := by rfl
+
 theorem kaufmannScullyKernelOne_eq_partialRho :
     kaufmannScullyKernelOne = partialRho kaufmannScullyStream :=
   funext fun y ↦ (partialRho_kaufmannScullyStream y).symm
+
 theorem contDiff_kaufmannScullyKernelOne : ContDiff ℝ ∞ kaufmannScullyKernelOne := by
   rw [kaufmannScullyKernelOne_def]
   exact (contDiff_const.mul contDiff_fst).div
     contDiff_one_add_sq_add_sq one_add_sq_add_sq_ne_zero
+
 theorem abs_kaufmannScullyKernelOne_le_two (y : ℝ × ℝ) :
     |kaufmannScullyKernelOne y| ≤ 2 := by
   rw [kaufmannScullyKernelOne_apply, abs_div, abs_of_pos (one_add_sq_add_sq_pos y),
     div_le_iff₀ (one_add_sq_add_sq_pos y), abs_mul, abs_neg,
     abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4)]
   nlinarith [sq_nonneg (|y.1| - 1), sq_abs y.1, sq_nonneg y.2]
+
 theorem abs_kaufmannScullyKernelOne_le_decay (y : ℝ × ℝ) :
     |kaufmannScullyKernelOne y| ≤ 4 * meridionalRadius y / (1 + meridionalRadius y ^ 2) := by
   rw [kaufmannScullyKernelOne_apply, abs_div, abs_of_pos (one_add_sq_add_sq_pos y),
@@ -430,20 +463,25 @@ def kaufmannScullyKernelTwo (y : ℝ × ℝ) : ℝ :=
 
 theorem kaufmannScullyKernelTwo_def :
     kaufmannScullyKernelTwo = fun y ↦ -4 * y.2 / (1 + y.1 ^ 2 + y.2 ^ 2) := by rfl
+
 @[simp] theorem kaufmannScullyKernelTwo_apply (y : ℝ × ℝ) :
     kaufmannScullyKernelTwo y = -4 * y.2 / (1 + y.1 ^ 2 + y.2 ^ 2) := by rfl
+
 theorem kaufmannScullyKernelTwo_eq_partialZ :
     kaufmannScullyKernelTwo = partialZ kaufmannScullyStream :=
   funext fun y ↦ (partialZ_kaufmannScullyStream y).symm
+
 theorem contDiff_kaufmannScullyKernelTwo : ContDiff ℝ ∞ kaufmannScullyKernelTwo := by
   rw [kaufmannScullyKernelTwo_def]
   exact (contDiff_const.mul contDiff_snd).div
     contDiff_one_add_sq_add_sq one_add_sq_add_sq_ne_zero
+
 theorem abs_kaufmannScullyKernelTwo_le_two (y : ℝ × ℝ) :
     |kaufmannScullyKernelTwo y| ≤ 2 := by
   have heq : kaufmannScullyKernelTwo y = kaufmannScullyKernelOne (y.2, y.1) := by
     simp only [kaufmannScullyKernelTwo_apply, kaufmannScullyKernelOne_apply]; ring_nf
   rw [heq]; exact abs_kaufmannScullyKernelOne_le_two (y.2, y.1)
+
 theorem abs_kaufmannScullyKernelTwo_le_decay (y : ℝ × ℝ) :
     |kaufmannScullyKernelTwo y| ≤ 4 * meridionalRadius y / (1 + meridionalRadius y ^ 2) := by
   have heq : kaufmannScullyKernelTwo y = kaufmannScullyKernelOne (y.2, y.1) := by
@@ -580,24 +618,34 @@ theorem liouvilleLinearOp_kernelLinearComb (c₀ c₁ c₂ : ℝ) (y : ℝ × �
 
 theorem kaufmannScullyVorticity_zero : kaufmannScullyVorticity 0 = 8 := by
   norm_num [kaufmannScullyVorticity_apply]
+
 theorem kaufmannScullyVorticity_one_zero : kaufmannScullyVorticity (1, 0) = 2 := by
   norm_num [kaufmannScullyVorticity_apply]
+
 theorem kaufmannScullyStream_zero : kaufmannScullyStream 0 = Real.log 8 := by
   rw [kaufmannScullyStream_apply, kaufmannScullyVorticity_zero]
+
 theorem kaufmannScullyStream_one_zero : kaufmannScullyStream (1, 0) = Real.log 2 := by
   rw [kaufmannScullyStream_apply, kaufmannScullyVorticity_one_zero]
+
 theorem kaufmannScullyKernelZero_zero : kaufmannScullyKernelZero 0 = 1 := by
   norm_num [kaufmannScullyKernelZero_apply]
+
 theorem kaufmannScullyKernelZero_one_zero : kaufmannScullyKernelZero (1, 0) = 0 := by
   norm_num [kaufmannScullyKernelZero_apply]
+
 theorem kaufmannScullyKernelOne_zero : kaufmannScullyKernelOne 0 = 0 := by
   norm_num [kaufmannScullyKernelOne_apply]
+
 theorem kaufmannScullyKernelOne_one_zero : kaufmannScullyKernelOne (1, 0) = -2 := by
   norm_num [kaufmannScullyKernelOne_apply]
+
 theorem kaufmannScullyKernelTwo_zero : kaufmannScullyKernelTwo 0 = 0 := by
   norm_num [kaufmannScullyKernelTwo_apply]
+
 theorem kaufmannScullyKernelTwo_one_zero : kaufmannScullyKernelTwo (1, 0) = 0 := by
   norm_num [kaufmannScullyKernelTwo_apply]
+
 theorem kaufmannScullyKernelTwo_zero_one : kaufmannScullyKernelTwo (0, 1) = -2 := by
   norm_num [kaufmannScullyKernelTwo_apply]
 

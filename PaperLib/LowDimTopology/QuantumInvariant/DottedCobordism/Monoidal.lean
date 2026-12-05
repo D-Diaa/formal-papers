@@ -72,27 +72,35 @@ section Monoidal
     (Fin (n₁ + n₂) ⊕ Fin (m₁ + m₂)) ≃ ((Fin n₁ ⊕ Fin m₁) ⊕ (Fin n₂ ⊕ Fin m₂)) :=
   (Equiv.sumCongr finSumFinEquiv.symm finSumFinEquiv.symm).trans
     (Equiv.sumSumSumComm (Fin n₁) (Fin n₂) (Fin m₁) (Fin m₂))
+
 @[simp, grind =] theorem tensorBoundaryEquiv_inl_castAdd (n₁ m₁ n₂ m₂ : ℕ) (i₁ : Fin n₁) :
     tensorBoundaryEquiv n₁ m₁ n₂ m₂ (Sum.inl (Fin.castAdd n₂ i₁)) = Sum.inl (Sum.inl i₁) := by
   simp [tensorBoundaryEquiv]
+
 @[simp, grind =] theorem tensorBoundaryEquiv_inl_natAdd (n₁ m₁ n₂ m₂ : ℕ) (i₂ : Fin n₂) :
     tensorBoundaryEquiv n₁ m₁ n₂ m₂ (Sum.inl (Fin.natAdd n₁ i₂)) = Sum.inr (Sum.inl i₂) := by
   simp [tensorBoundaryEquiv]
+
 @[simp, grind =] theorem tensorBoundaryEquiv_inr_castAdd (n₁ m₁ n₂ m₂ : ℕ) (j₁ : Fin m₁) :
     tensorBoundaryEquiv n₁ m₁ n₂ m₂ (Sum.inr (Fin.castAdd m₂ j₁)) = Sum.inl (Sum.inr j₁) := by
   simp [tensorBoundaryEquiv]
+
 @[simp, grind =] theorem tensorBoundaryEquiv_inr_natAdd (n₁ m₁ n₂ m₂ : ℕ) (j₂ : Fin m₂) :
     tensorBoundaryEquiv n₁ m₁ n₂ m₂ (Sum.inr (Fin.natAdd m₁ j₂)) = Sum.inr (Sum.inr j₂) := by
   simp [tensorBoundaryEquiv]
+
 @[simp, grind =] theorem tensorBoundaryEquiv_symm_inl_inl (n₁ m₁ n₂ m₂ : ℕ) (i₁ : Fin n₁) :
     (tensorBoundaryEquiv n₁ m₁ n₂ m₂).symm (Sum.inl (Sum.inl i₁)) =
       Sum.inl (Fin.castAdd n₂ i₁) := by simp [tensorBoundaryEquiv]
+
 @[simp, grind =] theorem tensorBoundaryEquiv_symm_inr_inl (n₁ m₁ n₂ m₂ : ℕ) (i₂ : Fin n₂) :
     (tensorBoundaryEquiv n₁ m₁ n₂ m₂).symm (Sum.inr (Sum.inl i₂)) =
       Sum.inl (Fin.natAdd n₁ i₂) := by simp [tensorBoundaryEquiv]
+
 @[simp, grind =] theorem tensorBoundaryEquiv_symm_inl_inr (n₁ m₁ n₂ m₂ : ℕ) (j₁ : Fin m₁) :
     (tensorBoundaryEquiv n₁ m₁ n₂ m₂).symm (Sum.inl (Sum.inr j₁)) =
       Sum.inr (Fin.castAdd m₂ j₁) := by simp [tensorBoundaryEquiv]
+
 @[simp, grind =] theorem tensorBoundaryEquiv_symm_inr_inr (n₁ m₁ n₂ m₂ : ℕ) (j₂ : Fin m₂) :
     (tensorBoundaryEquiv n₁ m₁ n₂ m₂).symm (Sum.inr (Sum.inr j₂)) =
       Sum.inr (Fin.natAdd m₁ j₂) := by simp [tensorBoundaryEquiv]
@@ -121,15 +129,19 @@ theorem tensor_def {n₁ m₁ n₂ m₂ : ℕ} (M₁ : CobOne n₁ m₁) (M₂ :
         fun x ↦ Sum.elim M₁.dots M₂.dots (tensorBoundaryEquiv n₁ m₁ n₂ m₂ x),
         (tensor M₁ M₂).dots_arc,
         M₁.closedIntervals + M₂.closedIntervals, M₁.closedCircles + M₂.closedCircles⟩ := rfl
+
 @[simp, grind =] theorem tensor_arc_apply {n₁ m₁ n₂ m₂ : ℕ} (M₁ : CobOne n₁ m₁)
     (M₂ : CobOne n₂ m₂) (x : Fin (n₁ + n₂) ⊕ Fin (m₁ + m₂)) :
     (tensor M₁ M₂).arc x = (tensorBoundaryEquiv n₁ m₁ n₂ m₂).symm
         (Equiv.Perm.sumCongr M₁.arc M₂.arc (tensorBoundaryEquiv n₁ m₁ n₂ m₂ x)) := rfl
+
 @[simp, grind =] theorem tensor_dots_apply {n₁ m₁ n₂ m₂ : ℕ} (M₁ : CobOne n₁ m₁)
     (M₂ : CobOne n₂ m₂) (x : Fin (n₁ + n₂) ⊕ Fin (m₁ + m₂)) :
     (tensor M₁ M₂).dots x = Sum.elim M₁.dots M₂.dots (tensorBoundaryEquiv n₁ m₁ n₂ m₂ x) := rfl
+
 @[simp] theorem tensor_closedIntervals {n₁ m₁ n₂ m₂ : ℕ} (M₁ : CobOne n₁ m₁) (M₂ : CobOne n₂ m₂) :
     (tensor M₁ M₂).closedIntervals = M₁.closedIntervals + M₂.closedIntervals := rfl
+
 @[simp] theorem tensor_closedCircles {n₁ m₁ n₂ m₂ : ℕ} (M₁ : CobOne n₁ m₁) (M₂ : CobOne n₂ m₂) :
     (tensor M₁ M₂).closedCircles = M₁.closedCircles + M₂.closedCircles := rfl
 
@@ -415,13 +427,17 @@ section BendingAndCups
 `Sum.inl i ↦ Sum.inr (Fin.castAdd m i)` and `Sum.inr j ↦ Sum.inr (Fin.natAdd n j)`. -/
 @[expose] def bendBoundaryEquiv (n m : ℕ) : (Fin n ⊕ Fin m) ≃ (Fin 0 ⊕ Fin (n + m)) :=
   finSumFinEquiv.trans (Equiv.emptySum (Fin 0) (Fin (n + m))).symm
+
 @[simp, grind =] theorem bendBoundaryEquiv_inl (n m : ℕ) (i : Fin n) :
     bendBoundaryEquiv n m (Sum.inl i) = Sum.inr (Fin.castAdd m i) := rfl
+
 @[simp, grind =] theorem bendBoundaryEquiv_inr (n m : ℕ) (j : Fin m) :
     bendBoundaryEquiv n m (Sum.inr j) = Sum.inr (Fin.natAdd n j) := rfl
+
 @[simp, grind =] theorem bendBoundaryEquiv_symm_inr_castAdd (n m : ℕ) (i : Fin n) :
     (bendBoundaryEquiv n m).symm (Sum.inr (Fin.castAdd m i)) = Sum.inl i := by
   simp [bendBoundaryEquiv]
+
 @[simp, grind =] theorem bendBoundaryEquiv_symm_inr_natAdd (n m : ℕ) (j : Fin m) :
     (bendBoundaryEquiv n m).symm (Sum.inr (Fin.natAdd n j)) = Sum.inr j := by
   simp [bendBoundaryEquiv]
@@ -446,17 +462,22 @@ section BendingAndCups
     ext x <;> [simp [Equiv.permCongr_apply]; simp; rfl; rfl]
   right_inv N := by
     ext x <;> [simp [Equiv.permCongr_apply]; simp; rfl; rfl]
+
 /-- Unfolding formula for `CobOne.bend`. -/
 theorem bend_def {n m : ℕ} (M : CobOne n m) :
     bend M = ⟨(bendBoundaryEquiv n m).permCongr M.arc, (bend M).arc_involutive,
         fun x ↦ M.dots ((bendBoundaryEquiv n m).symm x), (bend M).dots_arc,
         M.closedIntervals, M.closedCircles⟩ := rfl
+
 @[simp, grind =] theorem bend_arc_apply {n m : ℕ} (M : CobOne n m) (x : Fin 0 ⊕ Fin (n + m)) :
     (bend M).arc x = bendBoundaryEquiv n m (M.arc ((bendBoundaryEquiv n m).symm x)) := rfl
+
 @[simp, grind =] theorem bend_dots_apply {n m : ℕ} (M : CobOne n m) (x : Fin 0 ⊕ Fin (n + m)) :
     (bend M).dots x = M.dots ((bendBoundaryEquiv n m).symm x) := rfl
+
 @[simp] theorem bend_closedIntervals {n m : ℕ} (M : CobOne n m) :
     (bend M).closedIntervals = M.closedIntervals := rfl
+
 @[simp] theorem bend_closedCircles {n m : ℕ} (M : CobOne n m) :
     (bend M).closedCircles = M.closedCircles := rfl
 
@@ -467,23 +488,30 @@ components. -/
   arc := (bendBoundaryEquiv n n).permCongr (Equiv.sumComm (Fin n) (Fin n))
   arc_involutive x := by simp [Equiv.permCongr_apply]
   dots _ := 0; dots_arc _ := rfl; closedIntervals := 0; closedCircles := 0
+
 /-- Unfolding formula for `CobOne.cupCob`. -/
 theorem cupCob_def (n : ℕ) :
     cupCob n = ⟨(bendBoundaryEquiv n n).permCongr (Equiv.sumComm (Fin n) (Fin n)),
         (cupCob n).arc_involutive, fun _ ↦ 0, fun _ ↦ rfl, 0, 0⟩ := rfl
+
 /-- The `n`-fold nested cup cobordism `cupCob n` coincides with `bend (id n)`. -/
 theorem cupCob_eq_bend_id (n : ℕ) : cupCob n = bend (id n) := by
   ext x <;> rfl
+
 @[simp, grind =] theorem cupCob_arc_inr_castAdd (n : ℕ) (i : Fin n) :
     (cupCob n).arc (Sum.inr (Fin.castAdd n i)) = Sum.inr (Fin.natAdd n i) := by
   simp [cupCob, Equiv.permCongr_apply]
+
 @[grind =] theorem cupCob_arc_inr_natAdd (n : ℕ) (i : Fin n) :
     (cupCob n).arc (Sum.inr (Fin.natAdd n i)) = Sum.inr (Fin.castAdd n i) := by
   simp only [cupCob, Equiv.permCongr_apply, bendBoundaryEquiv_symm_inr_natAdd,
     Equiv.sumComm_apply, Sum.swap_inr, bendBoundaryEquiv_inl]
+
 @[simp, grind =] theorem cupCob_dots (n : ℕ) (x : Fin 0 ⊕ Fin (n + n)) :
     (cupCob n).dots x = 0 := rfl
+
 @[simp] theorem cupCob_closedIntervals (n : ℕ) : (cupCob n).closedIntervals = 0 := rfl
+
 @[simp] theorem cupCob_closedCircles (n : ℕ) : (cupCob n).closedCircles = 0 := rfl
 
 private lemma cup_chain_inv {n m : ℕ} (M : CobOne n m) (i : Fin n) :
@@ -904,15 +932,19 @@ boundary. -/
   arc := Equiv.Perm.sumCongr f.arc g.arc; arc_involutive := by rintro (x | x) <;> simp
   glue := Equiv.sumComm (Fin n ⊕ Fin m) (Fin n ⊕ Fin m); glue_involutive := sumComm_involutive _
   dots := Sum.elim f.dots g.dots; dots_arc := by rintro (x | x) <;> simp
+
 /-- Unfolding formula for `CobOne.traceGluing`. -/
 theorem traceGluing_def {n m : ℕ} (f g : CobOne n m) :
     traceGluing f g = ⟨Equiv.Perm.sumCongr f.arc g.arc, (traceGluing f g).arc_involutive,
         Equiv.sumComm (Fin n ⊕ Fin m) (Fin n ⊕ Fin m), (traceGluing f g).glue_involutive,
         Sum.elim f.dots g.dots, (traceGluing f g).dots_arc⟩ := rfl
+
 @[simp] theorem traceGluing_arc {n m : ℕ} (f g : CobOne n m) :
     (traceGluing f g).arc = Equiv.Perm.sumCongr f.arc g.arc := rfl
+
 @[simp] theorem traceGluing_glue {n m : ℕ} (f g : CobOne n m) :
     (traceGluing f g).glue = Equiv.sumComm (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) := rfl
+
 @[simp] theorem traceGluing_dots {n m : ℕ} (f g : CobOne n m) :
     (traceGluing f g).dots = Sum.elim f.dots g.dots := rfl
 
@@ -921,14 +953,17 @@ theorem traceGluing_def {n m : ℕ} (f g : CobOne n m) :
   arc := 1; arc_involutive _ := rfl; dots := 0; dots_arc _ := rfl
   closedIntervals := f.closedIntervals + g.closedIntervals + (traceGluing f g).newIntervals
   closedCircles := f.closedCircles + g.closedCircles + (traceGluing f g).newCircles
+
 /-- Unfolding formula for `CobOne.trace`. -/
 theorem trace_def {n m : ℕ} (f g : CobOne n m) :
     trace f g = ⟨1, fun _ ↦ rfl, 0, fun _ ↦ rfl,
         f.closedIntervals + g.closedIntervals + (traceGluing f g).newIntervals,
         f.closedCircles + g.closedCircles + (traceGluing f g).newCircles⟩ := rfl
+
 @[simp] theorem trace_closedIntervals {n m : ℕ} (f g : CobOne n m) :
     (trace f g).closedIntervals =
       f.closedIntervals + g.closedIntervals + (traceGluing f g).newIntervals := rfl
+
 @[simp] theorem trace_closedCircles {n m : ℕ} (f g : CobOne n m) :
     (trace f g).closedCircles =
       f.closedCircles + g.closedCircles + (traceGluing f g).newCircles := rfl
@@ -1137,13 +1172,18 @@ dots and zero closed components. -/
   arc := 1; arc_involutive _ := rfl
   dots | Sum.inl k => Fin.elim0 k | Sum.inr j => if j = 0 then a₁ else a₂
   dots_arc _ := rfl; closedIntervals := 0; closedCircles := 0
+
 @[simp] theorem twoOneArcs_arc (a₁ a₂ : ℕ) : (twoOneArcs a₁ a₂).arc = 1 := rfl
+
 @[simp, grind =] theorem twoOneArcs_dots_inr_zero (a₁ a₂ : ℕ) :
     (twoOneArcs a₁ a₂).dots (Sum.inr 0) = a₁ := rfl
+
 @[simp, grind =] theorem twoOneArcs_dots_inr_one (a₁ a₂ : ℕ) :
     (twoOneArcs a₁ a₂).dots (Sum.inr 1) = a₂ := rfl
+
 @[simp] theorem twoOneArcs_closedIntervals (a₁ a₂ : ℕ) :
     (twoOneArcs a₁ a₂).closedIntervals = 0 := rfl
+
 @[simp] theorem twoOneArcs_closedCircles (a₁ a₂ : ℕ) :
     (twoOneArcs a₁ a₂).closedCircles = 0 := rfl
 
@@ -1153,13 +1193,18 @@ zero closed components. -/
   arc := Equiv.Perm.sumCongr 1 (Equiv.swap (0 : Fin 2) 1)
   arc_involutive := by rintro (k | j) <;> [exact Fin.elim0 k; fin_cases j <;> rfl]
   dots _ := b; dots_arc _ := rfl; closedIntervals := 0; closedCircles := 0
+
 @[simp, grind =] theorem dottedCup_arc_inr_zero (b : ℕ) :
     (dottedCup b).arc (Sum.inr 0) = Sum.inr 1 := rfl
+
 @[simp, grind =] theorem dottedCup_arc_inr_one (b : ℕ) :
     (dottedCup b).arc (Sum.inr 1) = Sum.inr 0 := rfl
+
 @[simp, grind =] theorem dottedCup_dots (b : ℕ) (x : Fin 0 ⊕ Fin 2) :
     (dottedCup b).dots x = b := rfl
+
 @[simp] theorem dottedCup_closedIntervals (b : ℕ) : (dottedCup b).closedIntervals = 0 := rfl
+
 @[simp] theorem dottedCup_closedCircles (b : ℕ) : (dottedCup b).closedCircles = 0 := rfl
 
 /-- The dotless cup `dottedCup 0` coincides with `cupCob 1`. -/

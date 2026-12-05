@@ -98,24 +98,30 @@ variable (γ p : ℝ) (U₀ Uₗ Uᵣ : ℝ × EuclideanSpace ℝ (Fin 1) × ℝ
 theorem eulerWaveOneVelocity_def : eulerWaveOneVelocity γ Uₗ p = if p ≤ eulerPressureOfCons γ Uₗ
     then rarefactionOneVelocity γ Uₗ.1 (velocityOfCons Uₗ 0) (eulerPressureOfCons γ Uₗ) p
     else shockOneVelocity γ Uₗ.1 (velocityOfCons Uₗ 0) (eulerPressureOfCons γ Uₗ) p := rfl
+
 theorem eulerWaveThreeVelocity_def : eulerWaveThreeVelocity γ Uᵣ p =
     if p ≤ eulerPressureOfCons γ Uᵣ
     then rarefactionThreeVelocity γ Uᵣ.1 (velocityOfCons Uᵣ 0) (eulerPressureOfCons γ Uᵣ) p
     else shockThreeVelocity γ Uᵣ.1 (velocityOfCons Uᵣ 0) (eulerPressureOfCons γ Uᵣ) p := rfl
+
 theorem eulerWaveOneState_def : eulerWaveOneState γ Uₗ p =
     if p ≤ eulerPressureOfCons γ Uₗ then rarefactionOneState γ Uₗ p else shockOneState γ Uₗ p :=
   rfl
+
 theorem eulerWaveThreeState_def : eulerWaveThreeState γ Uᵣ p =
     if p ≤ eulerPressureOfCons γ Uᵣ then rarefactionThreeState γ Uᵣ p else shockThreeState γ Uᵣ p :=
   rfl
+
 @[simp, grind =] theorem eulerWaveOneVelocity_self :
     eulerWaveOneVelocity γ U₀ (eulerPressureOfCons γ U₀) = velocityOfCons U₀ 0 := by
   rw [eulerWaveOneVelocity_def, ite_eq_left le_rfl, rarefactionOneVelocity_def]
   by_cases hp₀ : eulerPressureOfCons γ U₀ = 0 <;> simp [hp₀]
+
 @[simp, grind =] theorem eulerWaveThreeVelocity_self :
     eulerWaveThreeVelocity γ U₀ (eulerPressureOfCons γ U₀) = velocityOfCons U₀ 0 := by
   rw [eulerWaveThreeVelocity_def, ite_eq_left le_rfl, rarefactionThreeVelocity_def]
   by_cases hp₀ : eulerPressureOfCons γ U₀ = 0 <;> simp [hp₀]
+
 /-- Reflection identity $u_3(p) = 2 u_0 - u_1(p)$ between 3-wave and 1-wave velocities. -/
 theorem eulerWaveThreeVelocity_eq_two_mul_sub :
     eulerWaveThreeVelocity γ U₀ p = 2 * velocityOfCons U₀ 0 - eulerWaveOneVelocity γ U₀ p := by
@@ -129,23 +135,30 @@ variable {γ p : ℝ} {Uₗ Uᵣ : ℝ × EuclideanSpace ℝ (Fin 1) × ℝ}
 theorem eulerWaveOneVelocity_of_le (hp : p ≤ eulerPressureOfCons γ Uₗ) :
     eulerWaveOneVelocity γ Uₗ p = rarefactionOneVelocity γ Uₗ.1 (velocityOfCons Uₗ 0)
       (eulerPressureOfCons γ Uₗ) p := by simp [eulerWaveOneVelocity_def, hp]
+
 theorem eulerWaveOneVelocity_of_gt (hp : eulerPressureOfCons γ Uₗ < p) :
     eulerWaveOneVelocity γ Uₗ p = shockOneVelocity γ Uₗ.1 (velocityOfCons Uₗ 0)
       (eulerPressureOfCons γ Uₗ) p := by simp [eulerWaveOneVelocity_def, not_le.mpr hp]
+
 theorem eulerWaveThreeVelocity_of_le (hp : p ≤ eulerPressureOfCons γ Uᵣ) :
     eulerWaveThreeVelocity γ Uᵣ p = rarefactionThreeVelocity γ Uᵣ.1 (velocityOfCons Uᵣ 0)
       (eulerPressureOfCons γ Uᵣ) p := by simp [eulerWaveThreeVelocity_def, hp]
+
 theorem eulerWaveThreeVelocity_of_gt (hp : eulerPressureOfCons γ Uᵣ < p) :
     eulerWaveThreeVelocity γ Uᵣ p = shockThreeVelocity γ Uᵣ.1 (velocityOfCons Uᵣ 0)
       (eulerPressureOfCons γ Uᵣ) p := by simp [eulerWaveThreeVelocity_def, not_le.mpr hp]
+
 theorem eulerWaveOneState_of_le (hp : p ≤ eulerPressureOfCons γ Uₗ) :
     eulerWaveOneState γ Uₗ p = rarefactionOneState γ Uₗ p := by simp [eulerWaveOneState_def, hp]
+
 theorem eulerWaveOneState_of_gt (hp : eulerPressureOfCons γ Uₗ < p) :
     eulerWaveOneState γ Uₗ p = shockOneState γ Uₗ p := by
   simp [eulerWaveOneState_def, not_le.mpr hp]
+
 theorem eulerWaveThreeState_of_le (hp : p ≤ eulerPressureOfCons γ Uᵣ) :
     eulerWaveThreeState γ Uᵣ p = rarefactionThreeState γ Uᵣ p := by
   simp [eulerWaveThreeState_def, hp]
+
 theorem eulerWaveThreeState_of_gt (hp : eulerPressureOfCons γ Uᵣ < p) :
     eulerWaveThreeState γ Uᵣ p = shockThreeState γ Uᵣ p := by
   simp [eulerWaveThreeState_def, not_le.mpr hp]
@@ -189,18 +202,21 @@ theorem eulerWaveOneState_mem_eulerAdmissibleSet (hγ : 1 < γ) (hUₗ : Uₗ �
   rw [eulerWaveOneState_def]; split_ifs
   exacts [rarefactionOneState_mem_eulerAdmissibleSet hγ hUₗ hp,
     shockOneState_mem_eulerAdmissibleSet hγ hUₗ hp]
+
 /-- Physical admissibility of `eulerWaveThreeState γ Uᵣ p`. -/
 theorem eulerWaveThreeState_mem_eulerAdmissibleSet (hγ : 1 < γ) (hUᵣ : Uᵣ ∈ eulerAdmissibleSet 1)
     (hp : 0 < p) : eulerWaveThreeState γ Uᵣ p ∈ eulerAdmissibleSet 1 := by
   rw [eulerWaveThreeState_def]; split_ifs
   exacts [rarefactionThreeState_mem_eulerAdmissibleSet hγ hUᵣ hp,
     shockThreeState_mem_eulerAdmissibleSet hγ hUᵣ hp]
+
 /-- Velocity component of `eulerWaveOneState γ Uₗ p` equals `eulerWaveOneVelocity γ Uₗ p`. -/
 theorem velocityOfCons_eulerWaveOneState (hγ : 1 < γ) (hUₗ : Uₗ ∈ eulerAdmissibleSet 1)
     (hp : 0 < p) : velocityOfCons (eulerWaveOneState γ Uₗ p) 0 = eulerWaveOneVelocity γ Uₗ p := by
   rw [eulerWaveOneState_def, eulerWaveOneVelocity_def]; split_ifs
   · rw [rarefactionOneState_def, velocityOfCons_primToCons1D (rarefaction_fst_ne_zero hγ hUₗ hp)]
   · rw [shockOneState_def, velocityOfCons_primToCons1D (shock_fst_ne_zero hγ hUₗ hp)]
+
 /-- Pressure component of `eulerWaveOneState γ Uₗ p` equals $p$. -/
 theorem eulerPressureOfCons_eulerWaveOneState (hγ : 1 < γ) (hUₗ : Uₗ ∈ eulerAdmissibleSet 1)
     (hp : 0 < p) : eulerPressureOfCons γ (eulerWaveOneState γ Uₗ p) = p := by
@@ -209,6 +225,7 @@ theorem eulerPressureOfCons_eulerWaveOneState (hγ : 1 < γ) (hUₗ : Uₗ ∈ e
       eulerPressureOfCons_primToCons1D hγ.ne' (rarefaction_fst_ne_zero hγ hUₗ hp)]
   · rw [shockOneState_def,
       eulerPressureOfCons_primToCons1D hγ.ne' (shock_fst_ne_zero hγ hUₗ hp)]
+
 /-- Velocity component of `eulerWaveThreeState γ Uᵣ p` equals `eulerWaveThreeVelocity γ Uᵣ p`. -/
 theorem velocityOfCons_eulerWaveThreeState (hγ : 1 < γ) (hUᵣ : Uᵣ ∈ eulerAdmissibleSet 1)
     (hp : 0 < p) :
@@ -216,6 +233,7 @@ theorem velocityOfCons_eulerWaveThreeState (hγ : 1 < γ) (hUᵣ : Uᵣ ∈ eule
   rw [eulerWaveThreeState_def, eulerWaveThreeVelocity_def]; split_ifs
   · rw [rarefactionThreeState_def, velocityOfCons_primToCons1D (rarefaction_fst_ne_zero hγ hUᵣ hp)]
   · rw [shockThreeState_def, velocityOfCons_primToCons1D (shock_fst_ne_zero hγ hUᵣ hp)]
+
 /-- Pressure component of `eulerWaveThreeState γ Uᵣ p` equals $p$. -/
 theorem eulerPressureOfCons_eulerWaveThreeState (hγ : 1 < γ) (hUᵣ : Uᵣ ∈ eulerAdmissibleSet 1)
     (hp : 0 < p) : eulerPressureOfCons γ (eulerWaveThreeState γ Uᵣ p) = p := by
@@ -561,30 +579,37 @@ theorem isEulerOneWave1D_def : IsEulerOneWave1D γ U₁ U₂ =
     (U₁ ∈ eulerAdmissibleSet 1 ∧ U₂ ∈ eulerAdmissibleSet 1 ∧ ((U₁ = U₂) ∨
       (∃ σ, IsLaxOneShock1D γ σ U₁ U₂) ∨ (eulerPressureOfCons γ U₂ < eulerPressureOfCons γ U₁ ∧
         U₂ = rarefactionOneState γ U₁ (eulerPressureOfCons γ U₂)))) := rfl
+
 @[simp, grind =] theorem isEulerOneWave1D_iff : IsEulerOneWave1D γ U₁ U₂ ↔
     U₁ ∈ eulerAdmissibleSet 1 ∧ U₂ ∈ eulerAdmissibleSet 1 ∧ ((U₁ = U₂) ∨
       (∃ σ, IsLaxOneShock1D γ σ U₁ U₂) ∨ (eulerPressureOfCons γ U₂ < eulerPressureOfCons γ U₁ ∧
         U₂ = rarefactionOneState γ U₁ (eulerPressureOfCons γ U₂))) := Iff.rfl
+
 theorem isEulerThreeWave1D_def : IsEulerThreeWave1D γ U₁ U₂ =
     (U₁ ∈ eulerAdmissibleSet 1 ∧ U₂ ∈ eulerAdmissibleSet 1 ∧ ((U₁ = U₂) ∨
       (∃ σ, IsLaxThreeShock1D γ σ U₁ U₂) ∨ (eulerPressureOfCons γ U₁ < eulerPressureOfCons γ U₂ ∧
         U₁ = rarefactionThreeState γ U₂ (eulerPressureOfCons γ U₁)))) := rfl
+
 @[simp, grind =] theorem isEulerThreeWave1D_iff : IsEulerThreeWave1D γ U₁ U₂ ↔
     U₁ ∈ eulerAdmissibleSet 1 ∧ U₂ ∈ eulerAdmissibleSet 1 ∧ ((U₁ = U₂) ∨
       (∃ σ, IsLaxThreeShock1D γ σ U₁ U₂) ∨ (eulerPressureOfCons γ U₁ < eulerPressureOfCons γ U₂ ∧
         U₁ = rarefactionThreeState γ U₂ (eulerPressureOfCons γ U₁))) := Iff.rfl
+
 theorem isEulerOneWaveLocatedIn_def : IsEulerOneWaveLocatedIn γ s U₁ U₂ =
     (IsEulerOneWave1D γ U₁ U₂ ∧ (∀ σ, IsLaxOneShock1D γ σ U₁ U₂ → σ ∈ s) ∧
       (eulerPressureOfCons γ U₂ < eulerPressureOfCons γ U₁ →
         Icc (eulerCharSpeeds1D γ U₁ 0) (eulerCharSpeeds1D γ U₂ 0) ⊆ s)) := rfl
+
 @[simp, grind =] theorem isEulerOneWaveLocatedIn_iff : IsEulerOneWaveLocatedIn γ s U₁ U₂ ↔
     IsEulerOneWave1D γ U₁ U₂ ∧ (∀ σ, IsLaxOneShock1D γ σ U₁ U₂ → σ ∈ s) ∧
       (eulerPressureOfCons γ U₂ < eulerPressureOfCons γ U₁ →
         Icc (eulerCharSpeeds1D γ U₁ 0) (eulerCharSpeeds1D γ U₂ 0) ⊆ s) := Iff.rfl
+
 theorem isEulerThreeWaveLocatedIn_def : IsEulerThreeWaveLocatedIn γ s U₁ U₂ =
     (IsEulerThreeWave1D γ U₁ U₂ ∧ (∀ σ, IsLaxThreeShock1D γ σ U₁ U₂ → σ ∈ s) ∧
       (eulerPressureOfCons γ U₁ < eulerPressureOfCons γ U₂ →
         Icc (eulerCharSpeeds1D γ U₁ 2) (eulerCharSpeeds1D γ U₂ 2) ⊆ s)) := rfl
+
 @[simp, grind =] theorem isEulerThreeWaveLocatedIn_iff : IsEulerThreeWaveLocatedIn γ s U₁ U₂ ↔
     IsEulerThreeWave1D γ U₁ U₂ ∧ (∀ σ, IsLaxThreeShock1D γ σ U₁ U₂ → σ ∈ s) ∧
       (eulerPressureOfCons γ U₁ < eulerPressureOfCons γ U₂ →
@@ -651,14 +676,17 @@ theorem IsEulerOneWaveLocatedIn.mono {γ : ℝ} {s t : Set ℝ}
     {U₁ U₂ : ℝ × EuclideanSpace ℝ (Fin 1) × ℝ} (hst : s ⊆ t)
     (h : IsEulerOneWaveLocatedIn γ s U₁ U₂) : IsEulerOneWaveLocatedIn γ t U₁ U₂ :=
   ⟨h.1, fun σ hσ ↦ hst (h.2.1 σ hσ), fun hp ↦ (h.2.2 hp).trans hst⟩
+
 theorem IsEulerThreeWaveLocatedIn.mono {γ : ℝ} {s t : Set ℝ}
     {U₁ U₂ : ℝ × EuclideanSpace ℝ (Fin 1) × ℝ} (hst : s ⊆ t)
     (h : IsEulerThreeWaveLocatedIn γ s U₁ U₂) : IsEulerThreeWaveLocatedIn γ t U₁ U₂ :=
   ⟨h.1, fun σ hσ ↦ hst (h.2.1 σ hσ), fun hp ↦ (h.2.2 hp).trans hst⟩
+
 @[grind =] theorem isEulerOneWaveLocatedIn_univ (γ : ℝ)
     (U₁ U₂ : ℝ × EuclideanSpace ℝ (Fin 1) × ℝ) :
     IsEulerOneWaveLocatedIn γ univ U₁ U₂ ↔ IsEulerOneWave1D γ U₁ U₂ := by
   simp [isEulerOneWaveLocatedIn_iff]
+
 @[grind =] theorem isEulerThreeWaveLocatedIn_univ (γ : ℝ)
     (U₁ U₂ : ℝ × EuclideanSpace ℝ (Fin 1) × ℝ) :
     IsEulerThreeWaveLocatedIn γ univ U₁ U₂ ↔ IsEulerThreeWave1D γ U₁ U₂ := by
@@ -1167,6 +1195,7 @@ $p_R = 1 / 10$). -/
 def sodRightState : ℝ × EuclideanSpace ℝ (Fin 1) × ℝ := primToCons1D (7 / 5) (1 / 8) 0 (1 / 10)
 
 theorem sodLeftState_def : sodLeftState = primToCons1D (7 / 5) 1 0 1 := rfl
+
 theorem sodRightState_def : sodRightState = primToCons1D (7 / 5) (1 / 8) 0 (1 / 10) := rfl
 
 theorem sodLeftState_mem_eulerAdmissibleSet : sodLeftState ∈ eulerAdmissibleSet 1 :=

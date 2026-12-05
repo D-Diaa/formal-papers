@@ -252,6 +252,7 @@ def comapSubringRightIdealOrderEmbedding [IsNoetherian Rᵐᵒᵖ R]
         ← mapSubringRightIdeal_comapSubringRightIdeal hHer T hRT J₂]
       exact mapSubringRightIdeal_mono T hRT h,
     comapSubringRightIdeal_mono T hRT⟩
+
 /-- Evaluation of `comapSubringRightIdealOrderEmbedding` at `J : Submodule Tᵐᵒᵖ T`. -/
 @[simp, grind =] theorem comapSubringRightIdealOrderEmbedding_apply [IsNoetherian Rᵐᵒᵖ R]
     (hHer : IsRightHereditaryRing R) (T : Subring (GoldieQuotient R))
@@ -354,13 +355,16 @@ noncomputable def goldieQuotientSubringUnitsHom (T : Subring (GoldieQuotient R))
   toFun s := Units.mk0 (T.subtype s) fun h0 ↦ nonZeroDivisors.coe_ne_zero s (Subtype.ext h0)
   map_one' := Units.ext rfl
   map_mul' _ _ := Units.ext rfl
+
 /-- Definitional unfolding of `goldieQuotientSubringUnitsHom`. -/
 theorem goldieQuotientSubringUnitsHom_def (T : Subring (GoldieQuotient R)) (s : T⁰) :
     goldieQuotientSubringUnitsHom T s =
       Units.mk0 (T.subtype s) (fun h0 ↦ nonZeroDivisors.coe_ne_zero s (Subtype.ext h0)) := rfl
+
 /-- Underlying element of `goldieQuotientSubringUnitsHom T s` in `GoldieQuotient R`. -/
 @[simp, grind =] theorem val_goldieQuotientSubringUnitsHom (T : Subring (GoldieQuotient R))
     (s : T⁰) : (goldieQuotientSubringUnitsHom T s : GoldieQuotient R) = s := rfl
+
 /-- Compatibility between `T.subtype` and `goldieQuotientSubringUnitsHom` on `T⁰`. -/
 theorem coe_goldieQuotientSubringUnitsHom (T : Subring (GoldieQuotient R)) (s : T⁰) :
     T.subtype (s : T) = ↑(goldieQuotientSubringUnitsHom T s) := rfl
@@ -370,11 +374,13 @@ noncomputable def goldieQuotientSubringHom (T : Subring (GoldieQuotient R))
     [OreLocalization.OreSet T⁰] : GoldieQuotient T →+* GoldieQuotient R :=
   OreLocalization.universalHom T.subtype (goldieQuotientSubringUnitsHom T)
     (coe_goldieQuotientSubringUnitsHom T)
+
 /-- Definitional unfolding of `goldieQuotientSubringHom`. -/
 theorem goldieQuotientSubringHom_def (T : Subring (GoldieQuotient R))
     [OreLocalization.OreSet T⁰] : goldieQuotientSubringHom T =
       OreLocalization.universalHom T.subtype (goldieQuotientSubringUnitsHom T)
         (coe_goldieQuotientSubringUnitsHom T) := rfl
+
 /-- Evaluation of `goldieQuotientSubringHom` on an Ore fraction `t₁ /ₒ t₂` in `GoldieQuotient T`. -/
 @[simp, grind =] theorem goldieQuotientSubringHom_oreDiv (T : Subring (GoldieQuotient R))
     [OreLocalization.OreSet T⁰] (t₁ : T) (t₂ : T⁰) :
@@ -403,12 +409,14 @@ noncomputable def goldieQuotientSubringEquiv (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T)
     [OreLocalization.OreSet T⁰] : GoldieQuotient T ≃+* GoldieQuotient R :=
   RingEquiv.ofBijective (goldieQuotientSubringHom T) (goldieQuotientSubringHom_bijective T hRT)
+
 /-- Underlying ring homomorphism of `goldieQuotientSubringEquiv`. -/
 theorem goldieQuotientSubringEquiv_def (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T)
     [OreLocalization.OreSet T⁰] :
     (goldieQuotientSubringEquiv T hRT : GoldieQuotient T →+* GoldieQuotient R) =
       goldieQuotientSubringHom T := rfl
+
 /-- Forward evaluation of `goldieQuotientSubringEquiv` on an Ore fraction `t₁ /ₒ t₂`. -/
 @[simp, grind =] theorem goldieQuotientSubringEquiv_oreDiv (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T)
@@ -439,6 +447,7 @@ theorem goldieQuotientSubringEquiv_def (T : Subring (GoldieQuotient R))
     (goldieQuotientSubringEquiv T hRT).symm (t : GoldieQuotient R) =
       OreLocalization.numeratorRingHom t := by
   apply (goldieQuotientSubringEquiv T hRT).injective; simp [OreLocalization.numeratorRingHom_apply]
+
 /-- Inverse evaluation of `goldieQuotientSubringEquiv` on `r /ₒ (1 : R⁰)`. -/
 @[simp, grind =] theorem goldieQuotientSubringEquiv_symm_oreDiv_one (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T)

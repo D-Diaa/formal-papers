@@ -47,39 +47,50 @@ variable {n : ℕ} {A B C : Matrix (Fin n) (Fin n) ℂ}
 /-- The symmetric **relative Hermitian transfer matrix** $A^{-1/2} B A^{-1/2}$. -/
 def relTransferMatrix (hA : A.PosDef) (B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   TauCeti.MongeAmpere.posDefInvSqrt hA * B * TauCeti.MongeAmpere.posDefInvSqrt hA
+
 theorem relTransferMatrix_def (hA : A.PosDef) (B : Matrix (Fin n) (Fin n) ℂ) :
     relTransferMatrix hA B =
       TauCeti.MongeAmpere.posDefInvSqrt hA * B * TauCeti.MongeAmpere.posDefInvSqrt hA := rfl
+
 @[simp, grind =] theorem relTransferMatrix_self (hA : A.PosDef) : relTransferMatrix hA A = 1 :=
   TauCeti.MongeAmpere.posDefInvSqrt_mul_self_mul hA
+
 @[simp, grind =] theorem relTransferMatrix_sub (hA : A.PosDef) (B₁ B₂ : Matrix (Fin n) (Fin n) ℂ) :
     relTransferMatrix hA (B₁ - B₂) = relTransferMatrix hA B₁ - relTransferMatrix hA B₂ := by
   simp [relTransferMatrix_def, Matrix.mul_sub, Matrix.sub_mul]
+
 @[simp, grind =]
 theorem relTransferMatrix_smul (hA : A.PosDef) (c : ℂ) (B : Matrix (Fin n) (Fin n) ℂ) :
     relTransferMatrix hA (c • B) = c • relTransferMatrix hA B := by simp [relTransferMatrix_def]
+
 private theorem posSemidef_relTransferMatrix (hA : A.PosDef) (hB : B.PosSemidef) :
     (relTransferMatrix hA B).PosSemidef := by
   rw [relTransferMatrix_def]; nth_rw 1 [← (TauCeti.MongeAmpere.isHermitian_posDefInvSqrt hA).eq]
   exact hB.conjTranspose_mul_mul_same (TauCeti.MongeAmpere.posDefInvSqrt hA)
+
 /-- If $A$ and $B$ are positive definite, then $A^{-1/2} B A^{-1/2}$ is positive definite. -/
 theorem posDef_relTransferMatrix (hA : A.PosDef) (hB : B.PosDef) :
     (relTransferMatrix hA B).PosDef := by
   rw [relTransferMatrix_def]; nth_rw 1 [← (TauCeti.MongeAmpere.isHermitian_posDefInvSqrt hA).eq]
   exact hB.conjTranspose_mul_mul_same
     (Matrix.mulVec_injective_iff_isUnit.mpr (TauCeti.MongeAmpere.isUnit_posDefInvSqrt hA))
+
 private theorem charpoly_relTransferMatrix (hA : A.PosDef) (B : Matrix (Fin n) (Fin n) ℂ) :
     (relTransferMatrix hA B).charpoly = (A⁻¹ * B).charpoly := by
   rw [relTransferMatrix_def, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc,
     TauCeti.MongeAmpere.posDefInvSqrt_sq hA]
+
 /-- **Logarithmic relative eigenvalues** $\frac{1}{2}\log\lambda_i(A^{-1/2} B A^{-1/2})$. -/
 def logRelEig (hA : A.PosDef) (hB : B.PosDef) : Fin n → ℝ :=
   fun i ↦ (1 / 2 : ℝ) * Real.log ((posDef_relTransferMatrix hA hB).isHermitian.eigenvalues i)
+
 theorem logRelEig_def (hA : A.PosDef) (hB : B.PosDef) : logRelEig hA hB =
     fun i ↦ (1 / 2 : ℝ) * Real.log ((posDef_relTransferMatrix hA hB).isHermitian.eigenvalues i) :=
   rfl
+
 theorem logRelEig_apply (hA : A.PosDef) (hB : B.PosDef) (i : Fin n) : logRelEig hA hB i =
     (1 / 2 : ℝ) * Real.log ((posDef_relTransferMatrix hA hB).isHermitian.eigenvalues i) := rfl
+
 private theorem multiset_eigenvalues_eq_of_charpoly_diagonal {M : Matrix (Fin n) (Fin n) ℂ}
     (hM : M.IsHermitian) (d : Fin n → ℝ)
     (hchar : M.charpoly = (diagonal fun i ↦ (d i : ℂ)).charpoly) :
@@ -89,6 +100,7 @@ private theorem multiset_eigenvalues_eq_of_charpoly_diagonal {M : Matrix (Fin n)
       simp [Finset.prod_ne_zero_iff, Polynomial.X_sub_C_ne_zero]
   simpa [Multiset.map_map, Function.comp_def] using
     congrArg (Multiset.map Complex.re) (hM.roots_charpoly_eq_eigenvalues.symm.trans hr)
+
 private theorem eigenvalues_eq_of_eq_smul_one {M : Matrix (Fin n) (Fin n) ℂ} (hM : M.IsHermitian)
     {c : ℝ} (hMc : M = (c : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ)) (i : Fin n) :
     hM.eigenvalues i = c := by
@@ -97,8 +109,10 @@ private theorem eigenvalues_eq_of_eq_smul_one {M : Matrix (Fin n) (Fin n) ℂ} (
   have hms := multiset_eigenvalues_eq_of_charpoly_diagonal hM (fun _ ↦ c) (by rw [hMc, hd])
   obtain ⟨_, _, h⟩ := Multiset.mem_map.mp (hms ▸ Multiset.mem_map_of_mem _ (Finset.mem_univ i))
   exact h.symm
+
 @[simp, grind =] theorem logRelEig_self (hA : A.PosDef) (i : Fin n) : logRelEig hA hA i = 0 := by
   rw [logRelEig_apply, eigenvalues_eq_of_eq_smul_one _ (c := 1) (by simp) i, Real.log_one, mul_zero]
+
 private theorem charpoly_conjTranspose_inv_mul {A B P : Matrix (Fin n) (Fin n) ℂ} (hP : IsUnit P) :
     ((Pᴴ * A * P)⁻¹ * (Pᴴ * B * P)).charpoly = (A⁻¹ * B).charpoly := by
   have hPd : IsUnit P.det := (isUnit_iff_isUnit_det P).mp hP
@@ -110,6 +124,7 @@ private theorem charpoly_conjTranspose_inv_mul {A B P : Matrix (Fin n) (Fin n) �
         rw [nonsing_inv_mul Pᴴ hPHd, Matrix.mul_one]; simp only [Matrix.mul_assoc]
     _ = (A⁻¹ * B).charpoly := by
         rw [charpoly_mul_comm, ← Matrix.mul_assoc, mul_nonsing_inv P hPd, Matrix.one_mul]
+
 /-- Simultaneous congruence by any invertible matrix $P$ preserves `logRelEig`. -/
 theorem logRelEig_conjTranspose_mul_mul {P : Matrix (Fin n) (Fin n) ℂ} (hP : IsUnit P)
     (hA : A.PosDef) (hB : B.PosDef) (hPA : (Pᴴ * A * P).PosDef) (hPB : (Pᴴ * B * P).PosDef) :
@@ -119,6 +134,7 @@ theorem logRelEig_conjTranspose_mul_mul {P : Matrix (Fin n) (Fin n) ℂ} (hP : I
     rw [IsHermitian.eigenvalues_eq_eigenvalues_iff, charpoly_relTransferMatrix,
       charpoly_relTransferMatrix, charpoly_conjTranspose_inv_mul hP]
   ext i; rw [logRelEig_apply, logRelEig_apply, heig]
+
 /-- Scaling $B = e^{2c} A$ sets every `logRelEig hA hB i` to $c$. -/
 theorem logRelEig_smul_exp {c : ℝ} (hA : A.PosDef) (hB : B.PosDef)
     (hBA : B = (Real.exp (2 * c) : ℂ) • A) (i : Fin n) : logRelEig hA hB i = c := by
@@ -133,80 +149,99 @@ $d_p(A, B) = \bigl(\frac{1}{n}\sum_{i=1}^n \lvert\mu_i(A, B)\rvert^p\bigr)^{1/p}
 or $p \le 0$). -/
 def hermitianDist (p : ℝ) (hA : A.PosDef) (hB : B.PosDef) : ℝ :=
   if n = 0 ∨ p ≤ 0 then 0 else ((∑ i : Fin n, |logRelEig hA hB i| ^ p) / (n : ℝ)) ^ p⁻¹
+
 theorem hermitianDist_def (p : ℝ) (hA : A.PosDef) (hB : B.PosDef) : hermitianDist p hA hB =
     if n = 0 ∨ p ≤ 0 then 0 else ((∑ i : Fin n, |logRelEig hA hB i| ^ p) / (n : ℝ)) ^ p⁻¹ := rfl
+
 /-- Active-regime formula for `hermitianDist` when $0 < n$ and $0 < p$. -/
 theorem hermitianDist_of_pos (hn : 0 < n) {p : ℝ} (hp : 0 < p) (hA : A.PosDef) (hB : B.PosDef) :
     hermitianDist p hA hB = ((∑ i : Fin n, |logRelEig hA hB i| ^ p) / (n : ℝ)) ^ p⁻¹ := by
   rw [hermitianDist_def, ite_eq_right_iff.mpr fun h ↦
     (h.elim (fun h0 ↦ absurd (h0 ▸ hn) (Nat.lt_irrefl 0)) (not_lt_of_ge · hp)).elim]
+
 @[simp, grind =] theorem hermitianDist_of_nonpos {p : ℝ} (hp : p ≤ 0)
     (hA : A.PosDef) (hB : B.PosDef) : hermitianDist p hA hB = 0 := by simp [hermitianDist_def, hp]
+
 @[simp, grind =] theorem hermitianDist_zero_dim (p : ℝ) {A B : Matrix (Fin 0) (Fin 0) ℂ}
     (hA : A.PosDef) (hB : B.PosDef) : hermitianDist p hA hB = 0 := by simp [hermitianDist_def]
+
 private theorem hermitianDist_rpow (hn : 0 < n) {p : ℝ} (hp : 0 < p)
     (hA : A.PosDef) (hB : B.PosDef) :
     (hermitianDist p hA hB) ^ p = (∑ i : Fin n, |logRelEig hA hB i| ^ p) / (n : ℝ) := by
   rw [hermitianDist_of_pos hn hp,
     ← Real.rpow_mul (div_nonneg (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) _)
       (Nat.cast_nonneg n)), inv_mul_cancel₀ hp.ne', Real.rpow_one]
+
 /-- **$L^\infty$ multiplicative-gap distance** $d_\infty(A, B) = \max_i \lvert\mu_i(A, B)\rvert$. -/
 def hermitianSupDist (hA : A.PosDef) (hB : B.PosDef) : ℝ :=
   if hn : 0 < n then Finset.univ.sup' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun i ↦ |logRelEig hA hB i|)
   else 0
+
 theorem hermitianSupDist_def (hA : A.PosDef) (hB : B.PosDef) : hermitianSupDist hA hB =
     if hn : 0 < n then Finset.univ.sup' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun i ↦ |logRelEig hA hB i|)
     else 0 := rfl
+
 /-- Active-regime formula for `hermitianSupDist` when $0 < n$. -/
 theorem hermitianSupDist_of_pos (hn : 0 < n) (hA : A.PosDef) (hB : B.PosDef) :
     hermitianSupDist hA hB =
       Finset.univ.sup' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun i ↦ |logRelEig hA hB i|) := by
   simp [hermitianSupDist_def, hn]
+
 @[simp, grind =] theorem hermitianSupDist_zero_dim {A B : Matrix (Fin 0) (Fin 0) ℂ}
     (hA : A.PosDef) (hB : B.PosDef) : hermitianSupDist hA hB = 0 := by simp [hermitianSupDist_def]
+
 private theorem abs_logRelEig_le_hermitianSupDist (hA : A.PosDef) (hB : B.PosDef) (i : Fin n) :
     |logRelEig hA hB i| ≤ hermitianSupDist hA hB := by
   rw [hermitianSupDist_of_pos (Nat.zero_lt_of_lt i.isLt)]
   exact Finset.le_sup' (fun j ↦ |logRelEig hA hB j|) (Finset.mem_univ i)
+
 private theorem hermitianSupDist_le_iff (hA : A.PosDef) (hB : B.PosDef) {c : ℝ} (hc : 0 ≤ c) :
     hermitianSupDist hA hB ≤ c ↔ ∀ i : Fin n, |logRelEig hA hB i| ≤ c := by
   by_cases hn : 0 < n
   · refine ⟨fun h i ↦ (abs_logRelEig_le_hermitianSupDist hA hB i).trans h, fun h ↦ ?_⟩
     rw [hermitianSupDist_of_pos hn]; exact Finset.sup'_le _ _ fun i _ ↦ h i
   · obtain rfl := Nat.eq_zero_of_not_pos hn; simp [hc]
+
 /-- `hermitianDist` is nonnegative for all $p \in \mathbb{R}$. -/
 theorem hermitianDist_nonneg (p : ℝ) (hA : A.PosDef) (hB : B.PosDef) :
     0 ≤ hermitianDist p hA hB := by
   rw [hermitianDist_def]; split_ifs; · exact le_rfl
   exact Real.rpow_nonneg (div_nonneg
     (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) _) (Nat.cast_nonneg n)) _
+
 @[simp, grind =] theorem hermitianDist_self (p : ℝ) (hA : A.PosDef) :
     hermitianDist p hA hA = 0 := by
   rw [hermitianDist_def]; split_ifs with h; · rfl
   push Not at h; simp [Real.zero_rpow h.2.ne', Real.zero_rpow (inv_pos.mpr h.2).ne']
+
 /-- `hermitianSupDist` is nonnegative. -/
 theorem hermitianSupDist_nonneg (hA : A.PosDef) (hB : B.PosDef) : 0 ≤ hermitianSupDist hA hB := by
   by_cases hn : 0 < n
   · exact (abs_nonneg _).trans (abs_logRelEig_le_hermitianSupDist hA hB ⟨0, hn⟩)
   · obtain rfl := Nat.eq_zero_of_not_pos hn; simp
+
 @[simp, grind =] theorem hermitianSupDist_self (hA : A.PosDef) : hermitianSupDist hA hA = 0 :=
   le_antisymm ((hermitianSupDist_le_iff hA hA le_rfl).mpr fun _ ↦ by simp)
     (hermitianSupDist_nonneg hA hA)
+
 /-- Congruence invariance of `hermitianDist`. -/
 theorem hermitianDist_conjTranspose_mul_mul (p : ℝ) {P : Matrix (Fin n) (Fin n) ℂ} (hP : IsUnit P)
     (hA : A.PosDef) (hB : B.PosDef) (hPA : (Pᴴ * A * P).PosDef) (hPB : (Pᴴ * B * P).PosDef) :
     hermitianDist p hPA hPB = hermitianDist p hA hB := by
   simp only [hermitianDist_def, logRelEig_conjTranspose_mul_mul hP hA hB hPA hPB]
+
 /-- Congruence invariance of `hermitianSupDist`. -/
 theorem hermitianSupDist_conjTranspose_mul_mul {P : Matrix (Fin n) (Fin n) ℂ} (hP : IsUnit P)
     (hA : A.PosDef) (hB : B.PosDef) (hPA : (Pᴴ * A * P).PosDef) (hPB : (Pᴴ * B * P).PosDef) :
     hermitianSupDist hPA hPB = hermitianSupDist hA hB := by
   simp only [hermitianSupDist_def, logRelEig_conjTranspose_mul_mul hP hA hB hPA hPB]
+
 private theorem sum_eq_of_multiset_map_eq {α : Type*} (f g : Fin n → α) (φ : α → ℝ)
     (h : Multiset.map f Finset.univ.val = Multiset.map g Finset.univ.val) :
     ∑ i : Fin n, φ (f i) = ∑ i : Fin n, φ (g i) := by
   simpa only [Finset.sum, Multiset.map_map, Function.comp_def] using
     congrArg (fun m ↦ (m.map φ).sum) h
+
 private theorem sup'_eq_of_multiset_map_eq {α : Type*} (hn : 0 < n) (f g : Fin n → α) (φ : α → ℝ)
     (h : Multiset.map f Finset.univ.val = Multiset.map g Finset.univ.val) :
     Finset.univ.sup' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun i ↦ φ (f i)) =
@@ -219,11 +254,13 @@ private theorem sup'_eq_of_multiset_map_eq {α : Type*} (hn : 0 < n) (f g : Fin 
       obtain ⟨j, _, hj⟩ := Multiset.mem_map.mp (huv ▸ Multiset.mem_map_of_mem u (Finset.mem_univ i))
       exact hj ▸ Finset.le_sup' (fun k ↦ φ (v k)) (Finset.mem_univ j)
   exact le_antisymm (hle f g h) (hle g f h.symm)
+
 private theorem inv_diagonal_of_pos {d : Fin n → ℝ} (hd : ∀ i, 0 < d i) :
     (diagonal fun i ↦ (d i : ℂ))⁻¹ = diagonal fun i ↦ (((d i)⁻¹ : ℝ) : ℂ) :=
   Matrix.inv_eq_right_inv <| by
     rw [diagonal_mul_diagonal, ← diagonal_one]; congr 1; ext i
     exact mod_cast mul_inv_cancel₀ (hd i).ne'
+
 private theorem multiset_eigenvalues_relTransferMatrix_of_diag {P : Matrix (Fin n) (Fin n) ℂ}
     {a b : Fin n → ℝ} (hA : A.PosDef) (hB : B.PosDef) (hP : IsUnit P) (ha : ∀ i, 0 < a i)
     (hPA : Pᴴ * A * P = diagonal fun i ↦ (a i : ℂ))
@@ -233,6 +270,7 @@ private theorem multiset_eigenvalues_relTransferMatrix_of_diag {P : Matrix (Fin 
   apply multiset_eigenvalues_eq_of_charpoly_diagonal
   rw [charpoly_relTransferMatrix, ← charpoly_conjTranspose_inv_mul hP, hPA, hPB,
     inv_diagonal_of_pos ha, diagonal_mul_diagonal]; congr 2; ext i; push_cast; ring
+
 /-- **Simultaneous-diagonal evaluation of `hermitianDist`** for an invertible congruence frame. -/
 theorem hermitianDist_eq_of_conjTranspose_mul_eq_diagonal (hn : 0 < n) {p : ℝ} (hp : 0 < p)
     {P : Matrix (Fin n) (Fin n) ℂ} {a b : Fin n → ℝ} (hA : A.PosDef) (hB : B.PosDef)
@@ -242,6 +280,7 @@ theorem hermitianDist_eq_of_conjTranspose_mul_eq_diagonal (hn : 0 < n) {p : ℝ}
   rw [hermitianDist_of_pos hn hp]; simp only [logRelEig_apply,
     sum_eq_of_multiset_map_eq _ _ (fun x ↦ |(1 / 2 : ℝ) * Real.log x| ^ p)
       (multiset_eigenvalues_relTransferMatrix_of_diag hA hB hP ha hPA hPB)]
+
 /-- **Simultaneous-diagonal evaluation of `hermitianSupDist`** for an invertible frame. -/
 theorem hermitianSupDist_eq_of_conjTranspose_mul_eq_diagonal (hn : 0 < n)
     {P : Matrix (Fin n) (Fin n) ℂ} {a b : Fin n → ℝ} (hA : A.PosDef) (hB : B.PosDef)
@@ -252,6 +291,7 @@ theorem hermitianSupDist_eq_of_conjTranspose_mul_eq_diagonal (hn : 0 < n)
   rw [hermitianSupDist_of_pos hn]
   exact sup'_eq_of_multiset_map_eq hn _ _ (fun x ↦ |(1 / 2 : ℝ) * Real.log x|)
     (multiset_eigenvalues_relTransferMatrix_of_diag hA hB hP ha hPA hPB)
+
 /-- Conformal scaling law for `hermitianDist`: when $B = e^{2c} A$, $d_p(A, B) = \lvert c\rvert$. -/
 theorem hermitianDist_smul_exp (hn : 0 < n) {p : ℝ} (hp : 0 < p) {c : ℝ}
     (hA : A.PosDef) (hB : B.PosDef) (hBA : B = (Real.exp (2 * c) : ℂ) • A) :
@@ -260,6 +300,7 @@ theorem hermitianDist_smul_exp (hn : 0 < n) {p : ℝ} (hp : 0 < p) {c : ℝ}
   simp only [logRelEig_smul_exp hA hB hBA, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, mul_div_cancel_left₀ _ hn_ne, ← Real.rpow_mul (abs_nonneg c),
     mul_inv_cancel₀ hp.ne', Real.rpow_one]
+
 private theorem multiset_abs_logRelEig_comm (hA : A.PosDef) (hB : B.PosDef) :
     Multiset.map (fun i ↦ |logRelEig hA hB i|) Finset.univ.val =
       Multiset.map (fun i ↦ |logRelEig hB hA i|) Finset.univ.val := by
@@ -273,11 +314,13 @@ private theorem multiset_abs_logRelEig_comm (hA : A.PosDef) (hB : B.PosDef) :
   simp only [Multiset.map_map, Function.comp_def] at h₁ h₂
   refine h₁.trans (Eq.trans ?_ h₂.symm); congr 1; ext i
   rw [div_one, Real.log_div one_ne_zero (hμ i).ne', Real.log_one, zero_sub, mul_neg, abs_neg]
+
 /-- **Symmetry of `hermitianDist`**: $d_p(A, B) = d_p(B, A)$. -/
 theorem hermitianDist_comm (p : ℝ) (hA : A.PosDef) (hB : B.PosDef) :
     hermitianDist p hA hB = hermitianDist p hB hA := by
   simp only [hermitianDist_def,
     sum_eq_of_multiset_map_eq _ _ (· ^ p) (multiset_abs_logRelEig_comm hA hB)]
+
 /-- **Symmetry of `hermitianSupDist`**: $d_\infty(A, B) = d_\infty(B, A)$. -/
 theorem hermitianSupDist_comm (hA : A.PosDef) (hB : B.PosDef) :
     hermitianSupDist hA hB = hermitianSupDist hB hA := by
@@ -285,6 +328,7 @@ theorem hermitianSupDist_comm (hA : A.PosDef) (hB : B.PosDef) :
   · rw [hermitianSupDist_of_pos hn, hermitianSupDist_of_pos hn]
     exact sup'_eq_of_multiset_map_eq hn _ _ id (multiset_abs_logRelEig_comm hA hB)
   · obtain rfl := Nat.eq_zero_of_not_pos hn; simp
+
 private theorem eq_of_forall_logRelEig_eq_zero (hA : A.PosDef) (hB : B.PosDef)
     (h0 : ∀ i : Fin n, logRelEig hA hB i = 0) : A = B := by
   obtain ⟨P, μ, hP, hμ, hPA, hPB⟩ :=
@@ -301,6 +345,7 @@ private theorem eq_of_forall_logRelEig_eq_zero (hA : A.PosDef) (hB : B.PosDef)
     (isUnit_iff_isUnit_det _).mpr (det_conjTranspose P ▸ ((isUnit_iff_isUnit_det P).mp hP).star)
   have hPB1 : Pᴴ * B * P = 1 := by simpa [hμ1, ← diagonal_one] using hPB
   exact hPH.mul_left_cancel (hP.mul_right_cancel (hPA.trans hPB1.symm))
+
 /-- **Identity of indiscernibles for `hermitianDist`**: for $p > 0$, $d_p(A, B) = 0 \iff A = B$. -/
 theorem hermitianDist_eq_zero_iff {p : ℝ} (hp : 0 < p) (hA : A.PosDef) (hB : B.PosDef) :
     hermitianDist p hA hB = 0 ↔ A = B := by
@@ -312,6 +357,7 @@ theorem hermitianDist_eq_zero_iff {p : ℝ} (hp : 0 < p) (hA : A.PosDef) (hB : B
     refine eq_of_forall_logRelEig_eq_zero hA hB fun i ↦ ?_
     by_contra hne; exact (Real.rpow_pos_of_pos (abs_pos.mpr hne) p).ne' (hsum i (Finset.mem_univ i))
   · obtain rfl := Nat.eq_zero_of_not_pos hn; exact Matrix.ext fun i ↦ i.elim0
+
 /-- **Identity of indiscernibles for `hermitianSupDist`**: $d_\infty(A, B) = 0 \iff A = B$. -/
 theorem hermitianSupDist_eq_zero_iff (hA : A.PosDef) (hB : B.PosDef) :
     hermitianSupDist hA hB = 0 ↔ A = B :=
@@ -323,6 +369,7 @@ private theorem star_dotProduct_mulVec_conj (M P : Matrix (Fin n) (Fin n) ℂ) (
     star (P *ᵥ w) ⬝ᵥ M *ᵥ (P *ᵥ w) = star w ⬝ᵥ (Pᴴ * M * P) *ᵥ w := by
   rw [star_mulVec, dotProduct_mulVec, vecMul_vecMul, dotProduct_mulVec, vecMul_vecMul,
     ← dotProduct_mulVec]
+
 private theorem re_quadForm_diagonal (d : Fin n → ℝ) (w : Fin n → ℂ) :
     (star w ⬝ᵥ diagonal (fun i ↦ (d i : ℂ)) *ᵥ w).re = ∑ i : Fin n, d i * ‖w i‖ ^ 2 := by
   simp only [dotProduct, mulVec_diagonal, Pi.star_apply, Complex.re_sum]
@@ -330,10 +377,12 @@ private theorem re_quadForm_diagonal (d : Fin n → ℝ) (w : Fin n → ℂ) :
   rw [show star (w i) * ((d i : ℂ) * w i) = (d i : ℂ) * (w i * star (w i)) by ring,
     Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, ← Complex.ofReal_mul,
     Complex.ofReal_re]
+
 private theorem re_quadForm_diagonal_single (d : Fin n → ℝ) (i : Fin n) :
     (star (Pi.single i (1 : ℂ)) ⬝ᵥ diagonal (fun j ↦ (d j : ℂ)) *ᵥ Pi.single i 1).re = d i := by
   rw [re_quadForm_diagonal, Finset.sum_eq_single i (fun j _ hji ↦ by simp [Pi.single_eq_of_ne hji])
     (fun hi ↦ absurd (Finset.mem_univ i) hi)]; simp
+
 /-- **Quadratic form characterization of `hermitianSupDist`** ($c \ge 0$). -/
 theorem hermitianSupDist_le_iff_quadForm_bounds (hA : A.PosDef) (hB : B.PosDef) {c : ℝ}
     (hc : 0 ≤ c) : hermitianSupDist hA hB ≤ c ↔ ∀ v : Fin n → ℂ,
@@ -367,11 +416,13 @@ theorem hermitianSupDist_le_iff_quadForm_bounds (hA : A.PosDef) (hB : B.PosDef) 
   · obtain rfl := Nat.eq_zero_of_not_pos hn
     refine ⟨fun _ v ↦ ?_, fun _ ↦ by simp [hc]⟩
     have hv : v = 0 := Subsingleton.elim v 0; subst hv; simp
+
 /-- **Two-sided quadratic form bounds from `hermitianSupDist`**. -/
 theorem quadForm_bounds_of_hermitianSupDist (hA : A.PosDef) (hB : B.PosDef) (v : Fin n → ℂ) :
     Real.exp (-2 * hermitianSupDist hA hB) * (star v ⬝ᵥ A *ᵥ v).re ≤ (star v ⬝ᵥ B *ᵥ v).re ∧
       (star v ⬝ᵥ B *ᵥ v).re ≤ Real.exp (2 * hermitianSupDist hA hB) * (star v ⬝ᵥ A *ᵥ v).re :=
   (hermitianSupDist_le_iff_quadForm_bounds hA hB (hermitianSupDist_nonneg hA hB)).mp le_rfl v
+
 /-- **Variational norm-ratio formula for `hermitianSupDist`** when $0 < n$. -/
 theorem hermitianSupDist_eq_sSup_log_ratio (hn : 0 < n) (hA : A.PosDef) (hB : B.PosDef) :
     hermitianSupDist hA hB = sSup {r : ℝ | ∃ v : Fin n → ℂ, v ≠ 0 ∧
@@ -401,6 +452,7 @@ theorem hermitianSupDist_eq_sSup_log_ratio (hn : 0 < n) (hA : A.PosDef) (hB : B.
     simpa [d, hermitianSupDist_eq_of_conjTranspose_mul_eq_diagonal hn hA hB hP
       (fun _ ↦ zero_lt_one) hPA' hPB, div_one] using hi₀
   exact (IsLUB.csSup_eq ⟨hub, fun _ hb ↦ hb hmem⟩ ⟨d, hmem⟩).symm
+
 /-- **Triangle inequality for `hermitianSupDist`**. -/
 theorem hermitianSupDist_triangle (hA : A.PosDef) (hB : B.PosDef) (hC : C.PosDef) :
     hermitianSupDist hA hC ≤ hermitianSupDist hA hB + hermitianSupDist hB hC := by
@@ -426,6 +478,7 @@ private theorem rpow_sum_div_le_of_forall_le {f : Fin n → ℝ} {c p : ℝ} (hn
     (div_nonneg (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) _) hn_pos.le)
     hdiv (inv_nonneg.mpr hp.le)).trans_eq
       (by rw [← Real.rpow_mul hc, mul_inv_cancel₀ hp.ne', Real.rpow_one])
+
 /-- **`hermitianDist` is bounded above by `hermitianSupDist`** for every $p \in \mathbb{R}$. -/
 theorem hermitianDist_le_hermitianSupDist (p : ℝ) (hA : A.PosDef) (hB : B.PosDef) :
     hermitianDist p hA hB ≤ hermitianSupDist hA hB := by
@@ -434,6 +487,7 @@ theorem hermitianDist_le_hermitianSupDist (p : ℝ) (hA : A.PosDef) (hB : B.PosD
   · push Not at h; rw [hermitianDist_of_pos (Nat.pos_of_ne_zero h.1) h.2]
     exact rpow_sum_div_le_of_forall_le (Nat.pos_of_ne_zero h.1) h.2 (hermitianSupDist_nonneg hA hB)
       (abs_logRelEig_le_hermitianSupDist hA hB)
+
 /-- **Power-mean monotonicity of `hermitianDist`** for $1 \le p \le q$. -/
 theorem hermitianDist_mono_exponent {p q : ℝ} (hp : 1 ≤ p) (hpq : p ≤ q)
     (hA : A.PosDef) (hB : B.PosDef) : hermitianDist p hA hB ≤ hermitianDist q hA hB := by
@@ -457,6 +511,7 @@ theorem hermitianDist_mono_exponent {p q : ℝ} (hp : 1 ≤ p) (hpq : p ≤ q)
         rw [← Real.rpow_mul hbase_p, show (q / p) * q⁻¹ = p⁻¹ by field_simp]]
     exact Real.rpow_le_rpow (Real.rpow_nonneg hbase_p _) hjensen (inv_nonneg.mpr hq_pos.le)
   · obtain rfl := Nat.eq_zero_of_not_pos hn; simp
+
 /-- **Asymptotic convergence $d_p(A, B) \to d_\infty(A, B)$ as $p \to +\infty$**. -/
 theorem tendsto_hermitianDist_atTop (hA : A.PosDef) (hB : B.PosDef) :
     Tendsto (fun p ↦ hermitianDist p hA hB) atTop (𝓝 (hermitianSupDist hA hB)) := by
@@ -490,11 +545,14 @@ theorem tendsto_hermitianDist_atTop (hA : A.PosDef) (hB : B.PosDef) :
 P^{-1}$. -/
 def hermitianGeodesicRay (P : Matrix (Fin n) (Fin n) ℂ) (w : Fin n → ℝ) (t : ℝ) :
     Matrix (Fin n) (Fin n) ℂ := (P⁻¹)ᴴ * diagonal (fun i ↦ (Real.exp (-2 * t * w i) : ℂ)) * P⁻¹
+
 theorem hermitianGeodesicRay_def (P : Matrix (Fin n) (Fin n) ℂ) (w : Fin n → ℝ) (t : ℝ) :
     hermitianGeodesicRay P w t =
       (P⁻¹)ᴴ * diagonal (fun i ↦ (Real.exp (-2 * t * w i) : ℂ)) * P⁻¹ := rfl
+
 @[simp, grind =] theorem hermitianGeodesicRay_zero (P : Matrix (Fin n) (Fin n) ℂ) (w : Fin n → ℝ) :
     hermitianGeodesicRay P w 0 = (P⁻¹)ᴴ * P⁻¹ := by simp [hermitianGeodesicRay_def]
+
 /-- Congruence of `hermitianGeodesicRay P w t` by an invertible frame $P$. -/
 @[simp, grind =] theorem conjTranspose_mul_hermitianGeodesicRay_mul {P : Matrix (Fin n) (Fin n) ℂ}
     (hP : IsUnit P) (w : Fin n → ℝ) (t : ℝ) :
@@ -506,9 +564,11 @@ theorem hermitianGeodesicRay_def (P : Matrix (Fin n) (Fin n) ℂ) (w : Fin n →
         simp only [hermitianGeodesicRay_def, Matrix.mul_assoc]
     _ = diagonal fun i ↦ (Real.exp (-2 * t * w i) : ℂ) := by
         rw [hPH_mul, nonsing_inv_mul P hPd, Matrix.one_mul, Matrix.mul_one]
+
 private theorem posDef_diagonal_of_pos {d : Fin n → ℝ} (hd : ∀ i, 0 < d i) :
     (diagonal fun i ↦ (d i : ℂ)).PosDef :=
   posDef_diagonal_iff.mpr fun i ↦ Complex.pos_iff.mpr ⟨by simpa using hd i, by simp⟩
+
 /-- Every point on `hermitianGeodesicRay P w t` for an invertible frame $P$ is positive definite. -/
 theorem posDef_hermitianGeodesicRay {P : Matrix (Fin n) (Fin n) ℂ} (hP : IsUnit P)
     (w : Fin n → ℝ) (t : ℝ) : (hermitianGeodesicRay P w t).PosDef := by
@@ -516,10 +576,12 @@ theorem posDef_hermitianGeodesicRay {P : Matrix (Fin n) (Fin n) ℂ} (hP : IsUni
     (det_nonsing_inv P ▸ ((isUnit_iff_isUnit_det P).mp hP).ringInverse)
   exact (posDef_diagonal_of_pos fun i ↦ Real.exp_pos (-2 * t * w i)).conjTranspose_mul_mul_same
     (mulVec_injective_iff_isUnit.mpr hPinv)
+
 private theorem abs_half_log_exp_div (t a b : ℝ) :
     |(1 / 2 : ℝ) * Real.log (Real.exp (-2 * t * b) / Real.exp (-2 * t * a))| = |t| * |a - b| := by
   rw [← Real.exp_sub, Real.log_exp,
     show (1 / 2 : ℝ) * (-2 * t * b - -2 * t * a) = t * (a - b) by ring, abs_mul]
+
 /-- **Exact $L^p$ distance between two geodesic rays in the same invertible frame**. -/
 theorem hermitianDist_geodesicRay_same_frame (hn : 0 < n) {p : ℝ} (hp : 0 < p)
     {P : Matrix (Fin n) (Fin n) ℂ} (hP : IsUnit P) (w₁ w₂ : Fin n → ℝ) (t : ℝ) :
@@ -535,6 +597,7 @@ theorem hermitianDist_geodesicRay_same_frame (hn : 0 < n) {p : ℝ} (hp : 0 < p)
   rw [Real.mul_rpow (Real.rpow_nonneg (abs_nonneg t) p)
       (div_nonneg (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) _) hn_pos.le),
     ← Real.rpow_mul (abs_nonneg t), mul_inv_cancel₀ hp.ne', Real.rpow_one]
+
 /-- **Exact $L^\infty$ distance between two geodesic rays in the same invertible frame**. -/
 theorem hermitianSupDist_geodesicRay_same_frame (hn : 0 < n)
     {P : Matrix (Fin n) (Fin n) ℂ} (hP : IsUnit P) (w₁ w₂ : Fin n → ℝ) (t : ℝ) :
@@ -569,6 +632,7 @@ theorem hermitianSupDist_le_max_of_sub_posSemidef (hA : A.PosDef) (hB : B.PosDef
   refine ⟨?_, (hleC hBC).trans (hmAC v).2⟩
   exact (mul_le_mul_of_nonneg_left ((hleC hAC).trans (hmBC v).2) (Real.exp_nonneg _)).trans_eq
     (by rw [← mul_assoc, ← Real.exp_add, show -2 * m + 2 * m = 0 by ring, Real.exp_zero, one_mul])
+
 private theorem mul_eigenvalues_le_of_posSemidef {M₁ M₂ : Matrix (Fin n) (Fin n) ℂ}
     (hM₁ : M₁.IsHermitian) (hM₂ : M₂.IsHermitian) {r : ℝ} (hr : 0 ≤ r)
     (hpsd : (M₂ - (r : ℂ) • M₁).PosSemidef) (i : Fin n) :
@@ -588,6 +652,7 @@ private theorem mul_eigenvalues_le_of_posSemidef {M₁ M₂ : Matrix (Fin n) (Fi
     _ ≤ (hrM₁.add hpsd'.isHermitian).eigenvalues₀ k :=
         hrM₁.le_eigenvalues₀_add hpsd'.isHermitian (by dsimp [j]; have := k.isLt; omega)
     _ = hM₂.eigenvalues i := congrFun hsum_eq i
+
 /-- **Unconditional $L^p$ rooftop join inequality** ($p > 0$, $A \le C$, $B \le C$). -/
 theorem hermitianDist_rpow_le_add_of_sub_posSemidef {p : ℝ} (hp : 0 < p)
     (hA : A.PosDef) (hB : B.PosDef) (hC : C.PosDef)
@@ -697,13 +762,16 @@ theorem abs_hermitianDist_sub_le_of_loewner_bounds (hn : 0 < n) {p : ℝ} (hp : 
   rw [hermitianDist_comm p hA₁ hB, hermitianDist_comm p hA₂ hB,
     hermitianDist_of_pos hn hp_pos hB hA₁, hermitianDist_of_pos hn hp_pos hB hA₂, abs_sub_le_iff]
   exact ⟨hlp u₁ u₂ heig_diff, hlp u₂ u₁ fun i ↦ abs_sub_comm (u₁ i) (u₂ i) ▸ heig_diff i⟩
+
 private theorem isHermitian_real_smul {M : Matrix (Fin n) (Fin n) ℂ} (hM : M.IsHermitian)
     (r : ℝ) : ((r : ℂ) • M).IsHermitian := by
   rw [Matrix.IsHermitian, conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, hM.eq]
+
 private theorem posSemidef_of_isHermitian_re_nonneg {M : Matrix (Fin n) (Fin n) ℂ}
     (hM : M.IsHermitian) (hre : ∀ v : Fin n → ℂ, 0 ≤ (star v ⬝ᵥ M *ᵥ v).re) : M.PosSemidef :=
   posSemidef_iff_dotProduct_mulVec.mpr
     ⟨hM, fun v ↦ Complex.nonneg_iff.mpr ⟨hre v, (hM.im_star_dotProduct_mulVec_self v).symm⟩⟩
+
 /-- **`hermitianSupDist` Lipschitz bound for `hermitianDist`** ($0 < n$, $1 \le p$). -/
 theorem abs_hermitianDist_sub_le_hermitianSupDist (hn : 0 < n) {p : ℝ} (hp : 1 ≤ p)
     {A₁ A₂ B : Matrix (Fin n) (Fin n) ℂ} (hA₁ : A₁.PosDef) (hA₂ : A₂.PosDef) (hB : B.PosDef) :
@@ -719,6 +787,7 @@ theorem abs_hermitianDist_sub_le_hermitianSupDist (hn : 0 < n) {p : ℝ} (hp : 1
       Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
   · linarith [(quadForm_bounds_of_hermitianSupDist hA₁ hA₂ v).1]
   · linarith [(quadForm_bounds_of_hermitianSupDist hA₁ hA₂ v).2]
+
 /-- **General chordal ray convergence for `hermitianDist`** under bounded `hermitianSupDist`. -/
 theorem tendsto_hermitianDist_div_atTop_of_supDist_bounded (hn : 0 < n) {p : ℝ} (hp : 1 ≤ p)
     {P : Matrix (Fin n) (Fin n) ℂ} (hP : IsUnit P) (w₁ w₂ : Fin n → ℝ)
@@ -761,6 +830,7 @@ theorem isHermitian_sum_real_smul (s : Finset ι) (P : ι → Matrix (Fin n) (Fi
     (hP : ∀ x ∈ s, (P x).PosSemidef) (f : ι → ℝ) : (∑ x ∈ s, (f x : ℂ) • P x).IsHermitian := by
   rw [Matrix.IsHermitian, conjTranspose_sum]
   exact Finset.sum_congr rfl fun x hx ↦ isHermitian_real_smul (hP x hx).isHermitian (f x)
+
 private theorem conj_eigenvectorUnitary_diag {T : Matrix (Fin n) (Fin n) ℂ} (hT : T.IsHermitian)
     (M : Matrix (Fin n) (Fin n) ℂ) (i : Fin n) :
     (star (hT.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℂ) * M *
@@ -775,6 +845,7 @@ private theorem conj_eigenvectorUnitary_diag {T : Matrix (Fin n) (Fin n) ℂ} (h
     exact congrArg star (IsHermitian.eigenvectorUnitary_apply hT j i)
   have hUk : U k i = ⇑(hT.eigenvectorBasis i) k := IsHermitian.eigenvectorUnitary_apply hT k i
   rw [hUs, hUk, Pi.star_apply, mul_assoc]
+
 /-- **Berezin–Toeplitz / Peierls–Bogoliubov convex Jensen trace inequality**. -/
 theorem sum_convex_eigenvalues_le_trace_sum {s : Finset ι} {P : ι → Matrix (Fin n) (Fin n) ℂ}
     {f : ι → ℝ} {I : Set ℝ} {Φ : ℝ → ℝ} (hP : ∀ x ∈ s, (P x).PosSemidef)
@@ -807,12 +878,14 @@ theorem sum_convex_eigenvalues_le_trace_sum {s : Finset ι} {P : ι → Matrix (
     simp only [w, ← Complex.re_sum, htr]
   refine (Finset.sum_le_sum fun i _ ↦ hjensen_i i).trans_eq ?_
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun x _ ↦ by rw [← Finset.sum_mul, hcol_sum x]
+
 /-- **$L^p$ Berezin–Toeplitz trace inequality** ($1 \le p$, $f \ge 0$ on $s$). -/
 theorem sum_rpow_eigenvalues_le_trace_sum {s : Finset ι} {P : ι → Matrix (Fin n) (Fin n) ℂ}
     {f : ι → ℝ} {p : ℝ} (hp : 1 ≤ p) (hP : ∀ x ∈ s, (P x).PosSemidef) (hsumP : ∑ x ∈ s, P x = 1)
     (hf : ∀ x ∈ s, 0 ≤ f x) (hT : (∑ x ∈ s, (f x : ℂ) • P x).IsHermitian) :
     ∑ i : Fin n, (hT.eigenvalues i) ^ p ≤ ∑ x ∈ s, ((P x).trace).re * (f x) ^ p :=
   sum_convex_eigenvalues_le_trace_sum hP hsumP hT (convexOn_rpow hp) hf
+
 /-- **Exponential Peierls–Bogoliubov trace inequality** ($\Phi(t) = e^t$). -/
 theorem sum_exp_eigenvalues_le_trace_sum {s : Finset ι} {P : ι → Matrix (Fin n) (Fin n) ℂ}
     (f : ι → ℝ) (hP : ∀ x ∈ s, (P x).PosSemidef) (hsumP : ∑ x ∈ s, P x = 1)
@@ -825,35 +898,46 @@ end ToeplitzJensen
 
 private def witnessFrame : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then -1 else if i = j then 1 else 0
+
 private def witnessGram : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then 1 else if i = j then 1 else 0
+
 private theorem isUnit_witnessFrame : IsUnit witnessFrame :=
   (isUnit_iff_isUnit_det _).mpr (by simp [witnessFrame, det_fin_two])
+
 private theorem posDef_witnessGram_conj {d : Fin 2 → ℝ} (hd : ∀ i, 0 < d i) :
     (witnessGramᴴ * diagonal (fun i ↦ (d i : ℂ)) * witnessGram).PosDef :=
   (posDef_diagonal_of_pos hd).conjTranspose_mul_mul_same <| mulVec_injective_iff_isUnit.mpr
     ((isUnit_iff_isUnit_det _).mpr (by simp [witnessGram, det_fin_two]))
+
 /-- First positive definite $2 \times 2$ witness matrix `[[1, 1], [1, 2]]`. -/
 def hermitianWitnessA : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 1 ∧ j = 1 then 2 else 1
+
 theorem hermitianWitnessA_def :
     hermitianWitnessA = Matrix.of fun i j : Fin 2 ↦ if i = 1 ∧ j = 1 then 2 else 1 := rfl
+
 @[simp, grind =] theorem hermitianWitnessA_apply (i j : Fin 2) :
     hermitianWitnessA i j = if i = 1 ∧ j = 1 then 2 else 1 := rfl
+
 /-- Second positive definite $2 \times 2$ witness matrix with `logRelEig` spectrum $\{1, -2\}$. -/
 def hermitianWitnessB : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 1 ∧ j = 1 then ((Real.exp 2 + Real.exp (-4) : ℝ) : ℂ) else (Real.exp 2 : ℂ)
+
 theorem hermitianWitnessB_def : hermitianWitnessB = Matrix.of fun i j : Fin 2 ↦
     if i = 1 ∧ j = 1 then ((Real.exp 2 + Real.exp (-4) : ℝ) : ℂ) else (Real.exp 2 : ℂ) := rfl
+
 @[simp, grind =] theorem hermitianWitnessB_apply (i j : Fin 2) : hermitianWitnessB i j =
     if i = 1 ∧ j = 1 then ((Real.exp 2 + Real.exp (-4) : ℝ) : ℂ) else (Real.exp 2 : ℂ) := rfl
+
 private theorem witness_frame_diag :
     witnessFrameᴴ * hermitianWitnessA * witnessFrame = diagonal (fun _ : Fin 2 ↦ ((1 : ℝ) : ℂ)) ∧
       witnessFrameᴴ * hermitianWitnessB * witnessFrame =
         diagonal fun i : Fin 2 ↦ ((if i = 0 then Real.exp 2 else Real.exp (-4) : ℝ) : ℂ) := by
   refine ⟨?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     norm_num [witnessFrame, Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- `hermitianWitnessA` is positive definite. -/
 theorem posDef_hermitianWitnessA : hermitianWitnessA.PosDef := by
   have heq : hermitianWitnessA =
@@ -861,6 +945,7 @@ theorem posDef_hermitianWitnessA : hermitianWitnessA.PosDef := by
     ext i j; fin_cases i <;> fin_cases j <;>
       norm_num [witnessGram, Matrix.mul_apply, Fin.sum_univ_two]
   exact heq ▸ posDef_witnessGram_conj fun _ ↦ zero_lt_one
+
 /-- `hermitianWitnessB` is positive definite. -/
 theorem posDef_hermitianWitnessB : hermitianWitnessB.PosDef := by
   have heq : hermitianWitnessB = witnessGramᴴ *
@@ -868,6 +953,7 @@ theorem posDef_hermitianWitnessB : hermitianWitnessB.PosDef := by
       witnessGram := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [witnessGram, Matrix.mul_apply, Fin.sum_univ_two]
   exact heq ▸ posDef_witnessGram_conj fun i ↦ by fin_cases i <;> exact Real.exp_pos _
+
 /-- `hermitianWitnessA` and `hermitianWitnessB` do not commute. -/
 theorem hermitianWitnessA_mul_ne_comm :
     hermitianWitnessA * hermitianWitnessB ≠ hermitianWitnessB * hermitianWitnessA := by
@@ -877,6 +963,7 @@ theorem hermitianWitnessA_mul_ne_comm :
     Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat,
     Complex.im_ofNat, mul_zero, sub_zero] at h01
   linarith [Real.exp_lt_exp.mpr (by norm_num : (-4 : ℝ) < 2)]
+
 /-- Exact $L^\infty$ distance between the non-commuting $2 \times 2$ witnesses. -/
 theorem hermitianSupDist_hermitianWitness :
     hermitianSupDist posDef_hermitianWitnessA posDef_hermitianWitnessB = 2 := by
@@ -888,6 +975,7 @@ theorem hermitianSupDist_hermitianWitness :
     (le_trans (by norm_num [Real.log_exp]) (Finset.le_sup' (fun i : Fin 2 ↦
       |(1 / 2 : ℝ) * Real.log ((if i = 0 then Real.exp 2 else Real.exp (-4)) / 1)|)
       (Finset.mem_univ 1)))
+
 /-- Exact $L^1$ distance between the non-commuting $2 \times 2$ witnesses. -/
 theorem hermitianDist_one_hermitianWitness :
     hermitianDist 1 posDef_hermitianWitnessA posDef_hermitianWitnessB = 3 / 2 := by
@@ -895,16 +983,20 @@ theorem hermitianDist_one_hermitianWitness :
   rw [hermitianDist_eq_of_conjTranspose_mul_eq_diagonal (by norm_num) zero_lt_one
     posDef_hermitianWitnessA posDef_hermitianWitnessB isUnit_witnessFrame (fun _ ↦ zero_lt_one)
     hPA hPB, Fin.sum_univ_two]; norm_num [Real.log_exp]
+
 /-- Non-diagonal $2 \times 2$ positive semidefinite resolution of the identity on `Fin 2`. -/
 def toeplitzWitnessProj (k : Fin 2) : Matrix (Fin 2) (Fin 2) ℂ :=
   if k = 0 then Matrix.of fun i j : Fin 2 ↦ if i = j then (1 / 2 : ℂ) else (1 / 4 : ℂ)
   else Matrix.of fun i j : Fin 2 ↦ if i = j then (1 / 2 : ℂ) else (-1 / 4 : ℂ)
+
 theorem toeplitzWitnessProj_def (k : Fin 2) : toeplitzWitnessProj k =
     if k = 0 then Matrix.of fun i j : Fin 2 ↦ if i = j then (1 / 2 : ℂ) else (1 / 4 : ℂ)
     else Matrix.of fun i j : Fin 2 ↦ if i = j then (1 / 2 : ℂ) else (-1 / 4 : ℂ) := rfl
+
 @[simp, grind =] theorem toeplitzWitnessProj_apply (k i j : Fin 2) : toeplitzWitnessProj k i j =
     if k = 0 then (if i = j then (1 / 2 : ℂ) else (1 / 4 : ℂ))
     else (if i = j then (1 / 2 : ℂ) else (-1 / 4 : ℂ)) := by fin_cases k <;> rfl
+
 /-- **Concrete $2 \times 2$ Berezin–Toeplitz witness** with strict Jensen inequality $10 < 16$. -/
 theorem exists_strict_toeplitz_jensen_two :
     (∀ x : Fin 2, (toeplitzWitnessProj x).PosSemidef) ∧ (∑ x : Fin 2, toeplitzWitnessProj x = 1) ∧

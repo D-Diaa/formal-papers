@@ -412,6 +412,7 @@ end FirstOrder.Ring
 interpretability hypotheses on `ℚ`. -/
 theorem exists_infinite_fg_field_char_ne_two_rat : Infinite ℚ ∧ Field.FG ℚ ∧ ringChar ℚ ≠ 2 :=
   ⟨inferInstance, inferInstance, by simp [ringChar.eq_zero]⟩
+
 /-- Odd positive-characteristic joint satisfiability witness for Scanlon's finitely generated field
 interpretability hypotheses on `RatFunc (ZMod 3)`. -/
 theorem exists_infinite_fg_field_char_ne_two_ratFunc_zmod_three :
@@ -420,6 +421,7 @@ theorem exists_infinite_fg_field_char_ne_two_ratFunc_zmod_three :
   have : Field.FG (ZMod 3) := Field.FG.of_finite (ZMod 3)
   refine ⟨infinite_ratFunc (ZMod 3), field_fg_ratFunc (ZMod 3), ?_⟩
   rw [ringChar_ratFunc (ZMod 3), ZMod.ringChar_zmod_n 3]; decide
+
 /-- Concrete Noskov base case on `BaumslagSolitarOne 2`: finitely generated, solvable, not virtually
 abelian, and injectively interprets `ℤ` with parameters. -/
 theorem BaumslagSolitarOne.unconditional_noskov_base_two :
@@ -430,6 +432,7 @@ theorem BaumslagSolitarOne.unconditional_noskov_base_two :
     open PaperLib.NumberTheory.ArithmeticInterpretability.BaumslagSolitarOne
       (injectiveInterpretable_int_bs1) in
     injectiveInterpretable_int_bs1 (by decide)⟩
+
 /-- Concrete Noskov base case on `BaumslagSolitarOne 3`: finitely generated, solvable, not virtually
 abelian, and injectively interprets `ℤ` with parameters. -/
 theorem BaumslagSolitarOne.unconditional_noskov_base_three :
@@ -731,17 +734,21 @@ theorem not_interpretable_int_of_isAlgClosed (K : Type*) [Field K] [IsAlgClosed 
     ¬ Interpretable Language.ring ℤ Language.ring K := by
   have : Countable Language.ring.Symbols := countable_ring_symbols
   exact (FirstOrder.Field.isStronglyMinimal_of_isAlgClosed K).not_interpretable_int_ring
+
 /-- The complex field `ℂ` does not interpret the ring `ℤ`. -/
 theorem not_interpretable_int_complex : ¬ Interpretable Language.ring ℤ Language.ring ℂ :=
   not_interpretable_int_of_isAlgClosed ℂ
+
 /-- The algebraic closure `AlgebraicClosure ℚ` does not interpret the ring `ℤ`. -/
 theorem not_interpretable_int_algebraicClosure_rat :
     ¬ Interpretable Language.ring ℤ Language.ring (AlgebraicClosure ℚ) :=
   not_interpretable_int_of_isAlgClosed (AlgebraicClosure ℚ)
+
 /-- No finite quotient ring `ZMod p` (`[NeZero p]`) interprets the ring `ℤ`. -/
 theorem not_interpretable_int_zmod (p : ℕ) [NeZero p] :
     ¬ Interpretable Language.ring ℤ Language.ring (ZMod p) :=
   not_interpretable_of_finite_of_infinite
+
 /-- The torsion-free divisible abelian group `Multiplicative ℚ` does not interpret the ring `ℤ`
 in `Language.group`. -/
 theorem not_interpretable_int_group_multiplicative_rat :
@@ -750,11 +757,13 @@ theorem not_interpretable_int_group_multiplicative_rat :
     FirstOrder.Language.group.models_torsionFreeDivisibleGroup_multiplicative_rat
   exact (FirstOrder.Language.group.isStronglyMinimal_of_model_torsionFreeDivisibleGroup
     (Multiplicative ℚ)).not_interpretable_int_ring
+
 /-- The finite symmetric group `Equiv.Perm (Fin 3)` does not interpret the ring `ℤ` in
 `Language.group`. -/
 theorem not_interpretable_int_group_perm_fin_three :
     ¬ Interpretable Language.ring ℤ Language.group (Equiv.Perm (Fin 3)) :=
   not_interpretable_of_finite_of_infinite
+
 /-- The cyclic group `Multiplicative (ZMod 2)` of order $2$ does not interpret the ring `ℤ` in
 `Language.group`. -/
 theorem not_interpretable_int_group_multiplicative_zmod_two :
@@ -768,6 +777,7 @@ to interpret `ℤ` (refuted by `ℂ`). -/
 theorem not_forall_field_charZero_interpretable_int :
     ¬ ∀ (K : Type) [Field K] [CharZero K], Interpretable Language.ring ℤ Language.ring K :=
   fun h ↦ FirstOrder.Ring.not_interpretable_int_complex (h ℂ)
+
 /-- Sharpness of Scanlon's infiniteness hypothesis: finite finitely generated fields of
 characteristic `≠ 2` do not interpret `ℤ` (refuted by `ZMod 3`). -/
 theorem not_forall_fg_field_char_ne_two_interpretable_int :
@@ -776,12 +786,14 @@ theorem not_forall_fg_field_char_ne_two_interpretable_int :
   have : Field.FG (ZMod 3) := Field.FG.of_finite (ZMod 3)
   have hchar : ringChar (ZMod 3) ≠ 2 := by rw [ZMod.ringChar_zmod_n 3]; decide
   exact FirstOrder.Ring.not_interpretable_int_zmod 3 (h (ZMod 3) hchar)
+
 /-- Sharpness of Scanlon's finite-generation hypothesis: infinite fields of characteristic `≠ 2`
 need not interpret `ℤ` (refuted by `ℂ`). -/
 theorem not_forall_infinite_field_char_ne_two_interpretable_int :
     ¬ ∀ (F : Type) [Field F] [Infinite F],
         ringChar F ≠ 2 → Interpretable Language.ring ℤ Language.ring F := fun h ↦
   FirstOrder.Ring.not_interpretable_int_complex (h ℂ (by simp [ringChar.eq_zero]))
+
 /-- Sharpness of AKNS's infiniteness hypothesis: finite finitely generated integral domains do not
 interpret `ℤ` (refuted by `ZMod 2`). -/
 theorem not_forall_fg_domain_interpretable_int :
@@ -791,6 +803,7 @@ theorem not_forall_fg_domain_interpretable_int :
     ⟨Finset.univ, top_unique fun x _ ↦
       Subring.subset_closure (Finset.mem_coe.mpr (Finset.mem_univ x))⟩
   exact FirstOrder.Ring.not_interpretable_int_zmod 2 (h (ZMod 2) hfg)
+
 /-- Sharpness of AKNS's finite-generation hypothesis: infinite integral domains need not interpret
 `ℤ` (refuted by `ℂ`). -/
 theorem not_forall_infinite_domain_interpretable_int :
@@ -810,6 +823,7 @@ theorem not_forall_fg_solvable_nonabelian_interpretable_int :
       (hc.is_comm.comm (Equiv.swap (0 : Fin 3) 1) (Equiv.swap (1 : Fin 3) 2))
     revert hEq; decide
   exact FirstOrder.Ring.not_interpretable_int_group_perm_fin_three (h (Equiv.Perm (Fin 3)) hnc)
+
 /-- Sharpness of Noskov's finite-generation and non-virtually-abelian hypotheses: infinite solvable
 groups need not interpret `ℤ` (refuted by `Multiplicative ℚ`). -/
 theorem not_forall_infinite_solvable_group_interpretable_int :

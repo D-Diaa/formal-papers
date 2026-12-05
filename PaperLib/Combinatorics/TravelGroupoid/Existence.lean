@@ -383,12 +383,16 @@ variable {V : Type*} {G : SimpleGraph V}
 
 private noncomputable def treePath (T : G.SpanningTree) (u v : V) : T.toSimpleGraph.Walk u v :=
   (T.isTree.existsUnique_path u v).choose
+
 private lemma treePath_isPath (T : G.SpanningTree) (u v : V) : (treePath T u v).IsPath :=
   (T.isTree.existsUnique_path u v).choose_spec.1
+
 private lemma eq_treePath_of_isPath (T : G.SpanningTree) {u v : V} {p : T.toSimpleGraph.Walk u v}
     (hp : p.IsPath) : p = treePath T u v := (T.isTree.existsUnique_path u v).choose_spec.2 p hp
+
 private lemma treePath_self (T : G.SpanningTree) (u : V) : treePath T u u = Walk.nil :=
   (eq_treePath_of_isPath T Walk.IsPath.nil).symm
+
 private lemma treePath_eq_append_of_mem_support (T : G.SpanningTree) {u v z : V}
     (hz : z ∈ (treePath T u v).support) :
     treePath T u v = (treePath T u z).append (treePath T z v) := by
@@ -406,8 +410,10 @@ private noncomputable def furthestNeighborAux (T : G.SpanningTree) {u v : V} (hu
 
 private noncomputable def furthestNeighbor (T : G.SpanningTree) (u v : V) : V := by
   classical exact if huv : u = v then u else furthestNeighborAux T huv
+
 private lemma furthestNeighbor_self (T : G.SpanningTree) (u : V) :
     furthestNeighbor T u u = u := by simp [furthestNeighbor]
+
 private lemma furthestNeighbor_of_ne (T : G.SpanningTree) {u v : V} (huv : u ≠ v) :
     furthestNeighbor T u v = furthestNeighborAux T huv := by simp [furthestNeighbor, huv]
 
@@ -903,19 +909,25 @@ variable {V : Type*} {G : SimpleGraph V}
 
 private noncomputable def geodWalk (hG : G.IsGeodetic) (u v : V) : G.Walk u v :=
   (hG.2 u v).choose
+
 private lemma geodWalk_isGeodesic (hG : G.IsGeodetic) (u v : V) : (geodWalk hG u v).IsGeodesic :=
   (hG.2 u v).choose_spec.1
+
 private lemma eq_geodWalk_of_isGeodesic (hG : G.IsGeodetic) {u v : V} {p : G.Walk u v}
     (hp : p.IsGeodesic) : p = geodWalk hG u v := (hG.2 u v).choose_spec.2 p hp
+
 private lemma geodWalk_self (hG : G.IsGeodetic) (u : V) : geodWalk hG u u = Walk.nil :=
   (eq_geodWalk_of_isGeodesic hG (Walk.isGeodesic_iff.mpr (by simp))).symm
+
 private lemma geodWalk_of_adj (hG : G.IsGeodetic) {u v : V} (hadj : G.Adj u v) :
     geodWalk hG u v = Walk.cons hadj Walk.nil :=
   (eq_geodWalk_of_isGeodesic hG
     (Walk.isGeodesic_iff.mpr (by simp [G.dist_eq_one_iff_adj.mpr hadj]))).symm
+
 private lemma geodWalk_reverse (hG : G.IsGeodetic) (u v : V) :
     (geodWalk hG u v).reverse = geodWalk hG v u :=
   eq_geodWalk_of_isGeodesic hG (geodWalk_isGeodesic hG u v).reverse
+
 private lemma geodWalk_tail (hG : G.IsGeodetic) {u v : V} (hnn : ¬ (geodWalk hG u v).Nil) :
     (geodWalk hG u v).tail = geodWalk hG (geodWalk hG u v).snd v :=
   eq_geodWalk_of_isGeodesic hG ((geodWalk_isGeodesic hG u v).subwalk

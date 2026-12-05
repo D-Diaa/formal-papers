@@ -67,11 +67,13 @@ all $k_1, k_2 \in K_G = \mathcal{G}(\mathcal{O}_F)$ and $g \in G(F)$. -/
 def IsBiHyperspecialInvariant (f : LocalPoints F G → ℂ) : Prop :=
   ∀ k₁ ∈ hyperspecialSubgroup F G, ∀ k₂ ∈ hyperspecialSubgroup F G,
     ∀ g : LocalPoints F G, f (k₁ * g * k₂) = f g
+
 /-- Defining formula for `AutomorphicForm.IsBiHyperspecialInvariant`. -/
 theorem isBiHyperspecialInvariant_def (f : LocalPoints F G → ℂ) :
     IsBiHyperspecialInvariant F G f =
       (∀ k₁ ∈ hyperspecialSubgroup F G, ∀ k₂ ∈ hyperspecialSubgroup F G,
         ∀ g : LocalPoints F G, f (k₁ * g * k₂) = f g) := rfl
+
 /-- Characterization of bi-$K_G$-invariance `AutomorphicForm.IsBiHyperspecialInvariant`. -/
 @[simp, grind =] lemma isBiHyperspecialInvariant_iff (f : LocalPoints F G → ℂ) :
     IsBiHyperspecialInvariant F G f ↔
@@ -84,32 +86,39 @@ theorem IsBiHyperspecialInvariant.left_mul {f : LocalPoints F G → ℂ}
     (hf : IsBiHyperspecialInvariant F G f) {k : LocalPoints F G}
     (hk : k ∈ hyperspecialSubgroup F G) (g : LocalPoints F G) : f (k * g) = f g := by
   simpa only [mul_one] using hf k hk 1 (hyperspecialSubgroup F G).one_mem g
+
 /-- Right $K_G$-invariance from `IsBiHyperspecialInvariant`. -/
 theorem IsBiHyperspecialInvariant.right_mul {f : LocalPoints F G → ℂ}
     (hf : IsBiHyperspecialInvariant F G f) (g : LocalPoints F G) {k : LocalPoints F G}
     (hk : k ∈ hyperspecialSubgroup F G) : f (g * k) = f g := by
   simpa only [one_mul] using hf 1 (hyperspecialSubgroup F G).one_mem k hk g
+
 /-- Zero is bi-$K_G$-invariant. -/
 theorem IsBiHyperspecialInvariant.zero :
     IsBiHyperspecialInvariant F G (0 : LocalPoints F G → ℂ) := fun _ _ _ _ _ ↦ rfl
+
 /-- Sum of bi-$K_G$-invariant functions is bi-$K_G$-invariant. -/
 theorem IsBiHyperspecialInvariant.add {f₁ f₂ : LocalPoints F G → ℂ}
     (h₁ : IsBiHyperspecialInvariant F G f₁) (h₂ : IsBiHyperspecialInvariant F G f₂) :
     IsBiHyperspecialInvariant F G (f₁ + f₂) := fun k₁ hk₁ k₂ hk₂ g ↦ by
   simp only [Pi.add_apply, h₁ k₁ hk₁ k₂ hk₂ g, h₂ k₁ hk₁ k₂ hk₂ g]
+
 /-- Negation of a bi-$K_G$-invariant function is bi-$K_G$-invariant. -/
 theorem IsBiHyperspecialInvariant.neg {f : LocalPoints F G → ℂ}
     (hf : IsBiHyperspecialInvariant F G f) : IsBiHyperspecialInvariant F G (-f) :=
   fun k₁ hk₁ k₂ hk₂ g ↦ by simp only [Pi.neg_apply, hf k₁ hk₁ k₂ hk₂ g]
+
 /-- Difference of bi-$K_G$-invariant functions is bi-$K_G$-invariant. -/
 theorem IsBiHyperspecialInvariant.sub {f₁ f₂ : LocalPoints F G → ℂ}
     (h₁ : IsBiHyperspecialInvariant F G f₁) (h₂ : IsBiHyperspecialInvariant F G f₂) :
     IsBiHyperspecialInvariant F G (f₁ - f₂) := fun k₁ hk₁ k₂ hk₂ g ↦ by
   simp only [Pi.sub_apply, h₁ k₁ hk₁ k₂ hk₂ g, h₂ k₁ hk₁ k₂ hk₂ g]
+
 /-- Scalar multiple of a bi-$K_G$-invariant function is bi-$K_G$-invariant. -/
 theorem IsBiHyperspecialInvariant.smul {f : LocalPoints F G → ℂ}
     (c : ℂ) (hf : IsBiHyperspecialInvariant F G f) : IsBiHyperspecialInvariant F G (c • f) :=
   fun k₁ hk₁ k₂ hk₂ g ↦ by simp only [Pi.smul_apply, hf k₁ hk₁ k₂ hk₂ g]
+
 /-- The spherical Hecke unit $\mathbf{1}_{K_G}$ is bi-$K_G$-invariant. -/
 theorem IsBiHyperspecialInvariant.sphericalHeckeUnit :
     IsBiHyperspecialInvariant F G (sphericalHeckeUnit F G) := by
@@ -126,6 +135,7 @@ variable (F G) in
 private noncomputable def leftCosetFiber
     (q : LocalPoints F G ⧸ hyperspecialSubgroup F G) : Set (LocalPoints F G) :=
   (QuotientGroup.mk : LocalPoints F G → LocalPoints F G ⧸ hyperspecialSubgroup F G) ⁻¹' {q}
+
 private lemma leftCosetFiber_eq_preimage (q : LocalPoints F G ⧸ hyperspecialSubgroup F G) :
     leftCosetFiber F G q = (q.out⁻¹ * ·) ⁻¹' (hyperspecialSubgroup F G : Set _) :=
   Set.ext fun y ↦ by
@@ -134,6 +144,7 @@ private lemma leftCosetFiber_eq_preimage (q : LocalPoints F G ⧸ hyperspecialSu
     rw [QuotientGroup.eq]; let K := hyperspecialSubgroup F G
     exact ⟨fun h ↦ by simpa only [mul_inv_rev, inv_inv] using K.inv_mem h,
       fun h ↦ by simpa only [mul_inv_rev, inv_inv] using K.inv_mem h⟩
+
 private lemma eq_finset_sum_indicator_of_right_mul {h : LocalPoints F G → ℂ}
     (hright : ∀ g : LocalPoints F G, ∀ k ∈ hyperspecialSubgroup F G, h (g * k) = h g)
     {S : Finset (LocalPoints F G ⧸ hyperspecialSubgroup F G)}
@@ -163,9 +174,11 @@ variable (G : TauCeti.FiniteTypeCommHopfAlgCat.{u, u} 𝒪[F])
 supported and bi-$K_G$-invariant. -/
 def IsSphericalHeckeFun (f : LocalPoints F G → ℂ) : Prop :=
   HasCompactSupport f ∧ IsBiHyperspecialInvariant F G f
+
 /-- Defining formula for `AutomorphicForm.IsSphericalHeckeFun`. -/
 theorem isSphericalHeckeFun_def (f : LocalPoints F G → ℂ) :
     IsSphericalHeckeFun F G f = (HasCompactSupport f ∧ IsBiHyperspecialInvariant F G f) := rfl
+
 /-- Characterization of `AutomorphicForm.IsSphericalHeckeFun`. -/
 @[simp, grind =] lemma isSphericalHeckeFun_iff (f : LocalPoints F G → ℂ) :
     IsSphericalHeckeFun F G f ↔ HasCompactSupport f ∧ IsBiHyperspecialInvariant F G f := Iff.rfl
@@ -186,17 +199,21 @@ variable {F G}
 /-- Zero satisfies `IsSphericalHeckeFun`. -/
 theorem IsSphericalHeckeFun.zero : IsSphericalHeckeFun F G (0 : LocalPoints F G → ℂ) :=
   ⟨HasCompactSupport.zero, IsBiHyperspecialInvariant.zero⟩
+
 /-- Sum of spherical Hecke functions satisfies `IsSphericalHeckeFun`. -/
 theorem IsSphericalHeckeFun.add {f₁ f₂ : LocalPoints F G → ℂ}
     (h₁ : IsSphericalHeckeFun F G f₁) (h₂ : IsSphericalHeckeFun F G f₂) :
     IsSphericalHeckeFun F G (f₁ + f₂) := ⟨h₁.1.add h₂.1, h₁.2.add h₂.2⟩
+
 /-- Negation of a spherical Hecke function satisfies `IsSphericalHeckeFun`. -/
 theorem IsSphericalHeckeFun.neg {f : LocalPoints F G → ℂ} (hf : IsSphericalHeckeFun F G f) :
     IsSphericalHeckeFun F G (-f) := ⟨hf.1.neg, hf.2.neg⟩
+
 /-- Difference of spherical Hecke functions satisfies `IsSphericalHeckeFun`. -/
 theorem IsSphericalHeckeFun.sub {f₁ f₂ : LocalPoints F G → ℂ}
     (h₁ : IsSphericalHeckeFun F G f₁) (h₂ : IsSphericalHeckeFun F G f₂) :
     IsSphericalHeckeFun F G (f₁ - f₂) := ⟨h₁.1.sub h₂.1, h₁.2.sub h₂.2⟩
+
 /-- Scalar multiple of a spherical Hecke function satisfies `IsSphericalHeckeFun`. -/
 theorem IsSphericalHeckeFun.smul {f : LocalPoints F G → ℂ} (c : ℂ)
     (hf : IsSphericalHeckeFun F G f) : IsSphericalHeckeFun F G (c • f) :=
@@ -207,42 +224,53 @@ instance instFunLikeSphericalHeckeAlgebra :
     FunLike (SphericalHeckeAlgebra F G) (LocalPoints F G) ℂ where
   coe := SphericalHeckeAlgebra.toFun
   coe_injective f g h := by cases f; cases g; congr
+
 /-- Every element of `SphericalHeckeAlgebra` satisfies `IsSphericalHeckeFun`. -/
 theorem SphericalHeckeAlgebra.isSphericalHeckeFun (f : SphericalHeckeAlgebra F G) :
     IsSphericalHeckeFun F G f := ⟨f.hasCompactSupport', f.isBiHyperspecialInvariant'⟩
+
 /-- Zero element of `SphericalHeckeAlgebra`. -/
 instance instZeroSphericalHeckeAlgebra : Zero (SphericalHeckeAlgebra F G) :=
   ⟨⟨0, HasCompactSupport.zero, IsBiHyperspecialInvariant.zero⟩⟩
+
 /-- Pointwise addition on `SphericalHeckeAlgebra`. -/
 instance instAddSphericalHeckeAlgebra : Add (SphericalHeckeAlgebra F G) :=
   ⟨fun f g ↦ ⟨f + g, (f.isSphericalHeckeFun.add g.isSphericalHeckeFun).1,
     (f.isSphericalHeckeFun.add g.isSphericalHeckeFun).2⟩⟩
+
 /-- Pointwise negation on `SphericalHeckeAlgebra`. -/
 instance instNegSphericalHeckeAlgebra : Neg (SphericalHeckeAlgebra F G) :=
   ⟨fun f ↦ ⟨-f, f.isSphericalHeckeFun.neg.1, f.isSphericalHeckeFun.neg.2⟩⟩
+
 /-- Pointwise subtraction on `SphericalHeckeAlgebra`. -/
 instance instSubSphericalHeckeAlgebra : Sub (SphericalHeckeAlgebra F G) :=
   ⟨fun f g ↦ ⟨f - g, (f.isSphericalHeckeFun.sub g.isSphericalHeckeFun).1,
     (f.isSphericalHeckeFun.sub g.isSphericalHeckeFun).2⟩⟩
+
 /-- Complex scalar multiplication on `SphericalHeckeAlgebra`. -/
 instance instSMulComplexSphericalHeckeAlgebra : SMul ℂ (SphericalHeckeAlgebra F G) :=
   ⟨fun c f ↦ ⟨c • (f : LocalPoints F G → ℂ), (f.isSphericalHeckeFun.smul c).1,
     (f.isSphericalHeckeFun.smul c).2⟩⟩
+
 /-- Underlying function of `0 : SphericalHeckeAlgebra F G`. -/
 @[simp] lemma SphericalHeckeAlgebra.coe_zero :
     ((0 : SphericalHeckeAlgebra F G) : LocalPoints F G → ℂ) = 0 := rfl
+
 /-- Underlying function of a sum in `SphericalHeckeAlgebra F G`. -/
 @[simp] lemma SphericalHeckeAlgebra.coe_add (f g : SphericalHeckeAlgebra F G) :
     ((f + g : SphericalHeckeAlgebra F G) : LocalPoints F G → ℂ) =
       (f : LocalPoints F G → ℂ) + (g : LocalPoints F G → ℂ) := rfl
+
 /-- Underlying function of a negation in `SphericalHeckeAlgebra F G`. -/
 @[simp] lemma SphericalHeckeAlgebra.coe_neg (f : SphericalHeckeAlgebra F G) :
     ((-f : SphericalHeckeAlgebra F G) : LocalPoints F G → ℂ) =
       -(f : LocalPoints F G → ℂ) := rfl
+
 /-- Underlying function of a difference in `SphericalHeckeAlgebra F G`. -/
 @[simp] lemma SphericalHeckeAlgebra.coe_sub (f g : SphericalHeckeAlgebra F G) :
     ((f - g : SphericalHeckeAlgebra F G) : LocalPoints F G → ℂ) =
       (f : LocalPoints F G → ℂ) - (g : LocalPoints F G → ℂ) := rfl
+
 /-- Underlying function of a complex scalar multiple in `SphericalHeckeAlgebra F G`. -/
 @[simp] lemma SphericalHeckeAlgebra.coe_smul (c : ℂ) (f : SphericalHeckeAlgebra F G) :
     ((c • f : SphericalHeckeAlgebra F G) : LocalPoints F G → ℂ) =
@@ -263,9 +291,11 @@ theorem IsBiHyperspecialInvariant.isLocallyConstant {f : LocalPoints F G → ℂ
   have hopen := (Homeomorph.mulLeft y).isOpenMap _ (isOpen_hyperspecialSubgroup F G)
   filter_upwards [hopen.mem_nhds ⟨1, (hyperspecialSubgroup F G).one_mem, mul_one y⟩] with x hx
   rcases hx with ⟨k, hk, rfl⟩; exact hf.right_mul y hk
+
 /-- Every bi-$K_G$-invariant function on $G(F)$ is continuous. -/
 theorem IsBiHyperspecialInvariant.continuous {f : LocalPoints F G → ℂ}
     (hf : IsBiHyperspecialInvariant F G f) : Continuous f := hf.isLocallyConstant.continuous
+
 /-- The spherical Hecke unit $\mathbf{1}_{K_G}$ satisfies `IsSphericalHeckeFun`. -/
 theorem IsSphericalHeckeFun.sphericalHeckeUnit :
     IsSphericalHeckeFun F G (sphericalHeckeUnit F G) :=
@@ -277,6 +307,7 @@ private lemma isOpen_leftCosetFiber (q : LocalPoints F G ⧸ hyperspecialSubgrou
     IsOpen (leftCosetFiber F G q) := by
   rw [leftCosetFiber_eq_preimage]
   exact (isOpen_hyperspecialSubgroup F G).preimage (continuous_const_mul _)
+
 private lemma measure_leftCosetFiber (q : LocalPoints F G ⧸ hyperspecialSubgroup F G) :
     hyperspecialHaarMeasure F G (leftCosetFiber F G q) = 1 := by
   let _ : MeasurableSpace (LocalPoints F G) := borel _
@@ -284,11 +315,13 @@ private lemma measure_leftCosetFiber (q : LocalPoints F G ⧸ hyperspecialSubgro
   have _ : Measure.IsHaarMeasure (hyperspecialHaarMeasure F G) :=
     Measure.isHaarMeasure_haarMeasure (hyperspecialPositiveCompacts F G)
   rw [leftCosetFiber_eq_preimage, measure_preimage_mul, hyperspecialHaarMeasure_apply_hyperspecial]
+
 private lemma exists_finset_leftCosetFiber_cover {K : Set (LocalPoints F G)} (hK : IsCompact K) :
     ∃ S : Finset (LocalPoints F G ⧸ hyperspecialSubgroup F G),
       K ⊆ ⋃ q ∈ S, leftCosetFiber F G q :=
   hK.elim_finite_subcover (leftCosetFiber F G) isOpen_leftCosetFiber
     fun x _ ↦ Set.mem_iUnion.mpr ⟨QuotientGroup.mk x, rfl⟩
+
 private lemma integral_indicator_hyperspecial_const (c : ℂ) :
     @MeasureTheory.integral _ ℂ _ _ (borel _) (hyperspecialHaarMeasure F G)
       (Set.indicator (hyperspecialSubgroup F G : Set (LocalPoints F G)) (fun _ ↦ c)) = c := by
@@ -296,6 +329,7 @@ private lemma integral_indicator_hyperspecial_const (c : ℂ) :
   let _ : BorelSpace (LocalPoints F G) := ⟨rfl⟩
   rw [integral_indicator_const _ (isOpen_hyperspecialSubgroup F G).measurableSet, measureReal_def,
     hyperspecialHaarMeasure_apply_hyperspecial, ENNReal.toReal_one, one_smul]
+
 private lemma integral_mul_sphericalHeckeUnit_const {h : LocalPoints F G → ℂ} {c : ℂ}
     (hh : ∀ y ∈ hyperspecialSubgroup F G, h y = c) :
     @MeasureTheory.integral _ ℂ _ _ (borel _) (hyperspecialHaarMeasure F G)
@@ -307,6 +341,7 @@ private lemma integral_mul_sphericalHeckeUnit_const {h : LocalPoints F G → ℂ
       · rw [sphericalHeckeUnit_apply_of_mem F G hy, mul_one, hh y hy, Set.indicator_of_mem hy]
       · rw [sphericalHeckeUnit_apply_of_notMem F G hy, mul_zero, Set.indicator_of_notMem hy]]
   exact integral_indicator_hyperspecial_const c
+
 private lemma integrable_and_integral_eq_sum_of_right_mul {h : LocalPoints F G → ℂ}
     (hright : ∀ g : LocalPoints F G, ∀ k ∈ hyperspecialSubgroup F G, h (g * k) = h g)
     {S : Finset (LocalPoints F G ⧸ hyperspecialSubgroup F G)}
@@ -344,21 +379,25 @@ noncomputable def sphericalHeckeConv (f₁ f₂ : LocalPoints F G → ℂ)
     (g : LocalPoints F G) : ℂ :=
   @MeasureTheory.integral _ ℂ _ _ (borel _) (hyperspecialHaarMeasure F G)
     (fun y ↦ f₁ y * f₂ (y⁻¹ * g))
+
 /-- Defining integral formula for `AutomorphicForm.sphericalHeckeConv`. -/
 theorem sphericalHeckeConv_def (f₁ f₂ : LocalPoints F G → ℂ) :
     sphericalHeckeConv F G f₁ f₂ = fun g ↦
       @MeasureTheory.integral _ ℂ _ _ (borel _) (hyperspecialHaarMeasure F G)
         (fun y ↦ f₁ y * f₂ (y⁻¹ * g)) := rfl
+
 /-- Evaluation of left-Haar convolution `AutomorphicForm.sphericalHeckeConv` at $g \in G(F)$. -/
 @[simp, grind =] lemma sphericalHeckeConv_apply (f₁ f₂ : LocalPoints F G → ℂ)
     (g : LocalPoints F G) :
     sphericalHeckeConv F G f₁ f₂ g =
       @MeasureTheory.integral _ ℂ _ _ (borel _) (hyperspecialHaarMeasure F G)
         (fun y ↦ f₁ y * f₂ (y⁻¹ * g)) := rfl
+
 /-- Left annihilation $0 * f_2 = 0$ for `AutomorphicForm.sphericalHeckeConv`. -/
 @[simp] lemma sphericalHeckeConv_zero_left (f₂ : LocalPoints F G → ℂ) :
     sphericalHeckeConv F G 0 f₂ = 0 := by
   let _ : MeasurableSpace (LocalPoints F G) := borel _; ext g; simp [sphericalHeckeConv_apply]
+
 /-- Right annihilation $f_1 * 0 = 0$ for `AutomorphicForm.sphericalHeckeConv`. -/
 @[simp] lemma sphericalHeckeConv_zero_right (f₁ : LocalPoints F G → ℂ) :
     sphericalHeckeConv F G f₁ 0 = 0 := by
@@ -443,6 +482,7 @@ theorem sphericalHeckeConv_add_left {f₁ f₂ f₃ : LocalPoints F G → ℂ}
   exact integral_add
     (integrable_and_sphericalHeckeConv_eq_sum h₁.2 h₃ ((subset_tsupport f₁).trans hS₁) g).1
     (integrable_and_sphericalHeckeConv_eq_sum h₂.2 h₃ ((subset_tsupport f₂).trans hS₂) g).1
+
 /-- Right distributivity of `sphericalHeckeConv` on spherical Hecke functions. -/
 theorem sphericalHeckeConv_add_right {f₁ f₂ f₃ : LocalPoints F G → ℂ}
     (h₁ : IsSphericalHeckeFun F G f₁) (h₂ : IsBiHyperspecialInvariant F G f₂)
@@ -455,12 +495,14 @@ theorem sphericalHeckeConv_add_right {f₁ f₂ f₃ : LocalPoints F G → ℂ}
   exact integral_add
     (integrable_and_sphericalHeckeConv_eq_sum h₁.2 h₂ ((subset_tsupport f₁).trans hS₁) g).1
     (integrable_and_sphericalHeckeConv_eq_sum h₁.2 h₃ ((subset_tsupport f₁).trans hS₁) g).1
+
 /-- Left scalar compatibility of `sphericalHeckeConv`. -/
 theorem sphericalHeckeConv_smul_left (c : ℂ) (f₁ f₂ : LocalPoints F G → ℂ) :
     sphericalHeckeConv F G (c • f₁) f₂ = c • sphericalHeckeConv F G f₁ f₂ := by
   let _ : MeasurableSpace (LocalPoints F G) := borel _
   ext g; simp only [Pi.smul_apply, sphericalHeckeConv_apply, smul_eq_mul, mul_assoc]
   exact integral_const_mul c _
+
 /-- Right scalar compatibility of `sphericalHeckeConv`. -/
 theorem sphericalHeckeConv_smul_right (c : ℂ) (f₁ f₂ : LocalPoints F G → ℂ) :
     sphericalHeckeConv F G f₁ (c • f₂) = c • sphericalHeckeConv F G f₁ f₂ := by
@@ -577,6 +619,7 @@ theorem isSphericalHeckeFun_groupTestConvolution {f₁ f₂ : LocalPoints F G �
   have _ := isInvInvariant_hyperspecialHaarMeasure_of_isMulRightInvariant (F := F) (G := G)
   rw [← sphericalHeckeConv_eq_groupTestConvolution]
   exact isSphericalHeckeFun_sphericalHeckeConv h₁ h₂
+
 /-- Left unit law for `groupTestConvolution` on unimodular group schemes. -/
 theorem groupTestConvolution_sphericalHeckeUnit_left {f : LocalPoints F G → ℂ}
     (hf : IsBiHyperspecialInvariant F G f) :
@@ -585,6 +628,7 @@ theorem groupTestConvolution_sphericalHeckeUnit_left {f : LocalPoints F G → �
   have _ := isInvInvariant_hyperspecialHaarMeasure_of_isMulRightInvariant (F := F) (G := G)
   rw [← sphericalHeckeConv_eq_groupTestConvolution]
   exact sphericalHeckeConv_sphericalHeckeUnit_left hf
+
 /-- Associativity of `groupTestConvolution` on spherical Hecke functions (unimodular case). -/
 theorem groupTestConvolution_assoc {f₁ f₂ f₃ : LocalPoints F G → ℂ}
     (h₁ : IsSphericalHeckeFun F G f₁) (h₂ : IsSphericalHeckeFun F G f₂)
@@ -606,18 +650,22 @@ end UnimodularGroupTestConvolution
 noncomputable instance instOneSphericalHeckeAlgebra : One (SphericalHeckeAlgebra F G) :=
   ⟨⟨sphericalHeckeUnit F G, IsSphericalHeckeFun.sphericalHeckeUnit.1,
     IsSphericalHeckeFun.sphericalHeckeUnit.2⟩⟩
+
 /-- Convolution multiplication on `SphericalHeckeAlgebra`. -/
 noncomputable instance instMulSphericalHeckeAlgebra : Mul (SphericalHeckeAlgebra F G) :=
   ⟨fun f g ↦ ⟨sphericalHeckeConv F G f g,
     (isSphericalHeckeFun_sphericalHeckeConv f.isSphericalHeckeFun g.isSphericalHeckeFun).1,
     (isSphericalHeckeFun_sphericalHeckeConv f.isSphericalHeckeFun g.isSphericalHeckeFun).2⟩⟩
+
 /-- Underlying function of `1 : SphericalHeckeAlgebra F G`. -/
 @[simp] lemma SphericalHeckeAlgebra.coe_one :
     ((1 : SphericalHeckeAlgebra F G) : LocalPoints F G → ℂ) = sphericalHeckeUnit F G := rfl
+
 /-- Underlying function of a convolution product in `SphericalHeckeAlgebra F G`. -/
 @[simp] lemma SphericalHeckeAlgebra.coe_mul (f g : SphericalHeckeAlgebra F G) :
     ((f * g : SphericalHeckeAlgebra F G) : LocalPoints F G → ℂ) =
       sphericalHeckeConv F G f g := rfl
+
 /-- On a unimodular group scheme, multiplication in `SphericalHeckeAlgebra` agrees with
 `groupTestConvolution`. -/
 theorem SphericalHeckeAlgebra.coe_mul_eq_groupTestConvolution
@@ -650,6 +698,7 @@ noncomputable instance instRingSphericalHeckeAlgebra : Ring (SphericalHeckeAlgeb
     sphericalHeckeConv_assoc f.isSphericalHeckeFun g.isSphericalHeckeFun h.isSphericalHeckeFun
   one_mul f := DFunLike.ext' (sphericalHeckeConv_sphericalHeckeUnit_left f.isSphericalHeckeFun.2)
   mul_one f := DFunLike.ext' (sphericalHeckeConv_sphericalHeckeUnit_right f.isSphericalHeckeFun.2)
+
 /-- Complex vector space structure on `SphericalHeckeAlgebra`. -/
 noncomputable instance instModuleComplexSphericalHeckeAlgebra :
     Module ℂ (SphericalHeckeAlgebra F G) where
@@ -659,16 +708,19 @@ noncomputable instance instModuleComplexSphericalHeckeAlgebra :
   smul_add a f g := DFunLike.ext' (smul_add a (f : LocalPoints F G → ℂ) g)
   add_smul a b f := DFunLike.ext' (add_smul a b (f : LocalPoints F G → ℂ))
   zero_smul f := DFunLike.ext' (zero_smul ℂ (f : LocalPoints F G → ℂ))
+
 /-- Canonical $\mathbb{C}$-algebra structure on `SphericalHeckeAlgebra` ($c \mapsto c \cdot 1$). -/
 noncomputable instance instAlgebraComplexSphericalHeckeAlgebra :
     Algebra ℂ (SphericalHeckeAlgebra F G) :=
   Algebra.ofModule (fun c f g ↦ DFunLike.ext' (sphericalHeckeConv_smul_left c f g))
     (fun c f g ↦ DFunLike.ext' (sphericalHeckeConv_smul_right c f g))
+
 /-- Underlying function of `algebraMap ℂ (SphericalHeckeAlgebra F G) c`. -/
 @[simp] lemma SphericalHeckeAlgebra.coe_algebraMap (c : ℂ) :
     ((algebraMap ℂ (SphericalHeckeAlgebra F G) c : SphericalHeckeAlgebra F G) :
       LocalPoints F G → ℂ) = c • sphericalHeckeUnit F G := by
   rw [Algebra.algebraMap_eq_smul_one, SphericalHeckeAlgebra.coe_smul, SphericalHeckeAlgebra.coe_one]
+
 /-- Every spherical Hecke algebra is nontrivial since $\mathbf{1}_{K_G}(1) = 1 \ne 0$. -/
 instance instNontrivialSphericalHeckeAlgebra : Nontrivial (SphericalHeckeAlgebra F G) :=
   ⟨⟨1, 0, fun h ↦
@@ -687,6 +739,7 @@ theorem orbitalIntegral_neg (γ : LocalPoints F G) (f : LocalPoints F G → ℂ)
   let _ : MeasurableSpace (RightCosetQuotient (centralizerSubgroup F G γ)) := borel _
   simpa only [orbitalIntegral_def, Pi.neg_apply] using
     integral_neg (fun q ↦ f (conjOrbEval F G γ q)) (μ := μ)
+
 /-- Subtraction linearity of rational orbital integrals on integrable test functions. -/
 theorem orbitalIntegral_sub (γ : LocalPoints F G) {f₁ f₂ : LocalPoints F G → ℂ}
     {μ : OrbitMeasure F G γ}
@@ -696,6 +749,7 @@ theorem orbitalIntegral_sub (γ : LocalPoints F G) {f₁ f₂ : LocalPoints F G 
       orbitalIntegral F G γ f₁ μ - orbitalIntegral F G γ f₂ μ :=
   let _ : MeasurableSpace (RightCosetQuotient (centralizerSubgroup F G γ)) := borel _
   integral_sub h₁ h₂
+
 /-- Finite-sum linearity of rational orbital integrals on integrable families. -/
 theorem orbitalIntegral_finset_sum {ι : Type*} (s : Finset ι) (γ : LocalPoints F G)
     (f : ι → LocalPoints F G → ℂ) (μ : OrbitMeasure F G γ)
@@ -706,11 +760,13 @@ theorem orbitalIntegral_finset_sum {ι : Type*} (s : Finset ι) (γ : LocalPoint
   rw [orbitalIntegral_def, show (fun q ↦ (∑ i ∈ s, f i) (conjOrbEval F G γ q)) =
       fun q ↦ ∑ i ∈ s, f i (conjOrbEval F G γ q) from
     funext fun q ↦ Finset.sum_apply (conjOrbEval F G γ q) s f, integral_finsetSum s hf]; rfl
+
 /-- Negation linearity $O_\gamma^\kappa(-f, \mu) = -O_\gamma^\kappa(f, \mu)$. -/
 theorem kappaOrbitalIntegral_neg (γ : LocalPoints F G) (κ : StableConjClassQuot F G γ → ℂ)
     (f : LocalPoints F G → ℂ) (μ : OrbitMeasureFamily F G γ) :
     kappaOrbitalIntegral F G γ κ (-f) μ = -kappaOrbitalIntegral F G γ κ f μ := by
   simp only [kappaOrbitalIntegral_def, orbitalIntegral_neg, mul_neg, tsum_neg]
+
 /-- Additivity of $\kappa$-orbital integrals on integrable, summable test functions. -/
 theorem kappaOrbitalIntegral_add (γ : LocalPoints F G) (κ : StableConjClassQuot F G γ → ℂ)
     {f₁ f₂ : LocalPoints F G → ℂ} {μ : OrbitMeasureFamily F G γ}
@@ -725,6 +781,7 @@ theorem kappaOrbitalIntegral_add (γ : LocalPoints F G) (κ : StableConjClassQuo
   rw [kappaOrbitalIntegral_def, kappaOrbitalIntegral_def, kappaOrbitalIntegral_def,
     ← hs₁.tsum_add hs₂]
   congr 1; funext c; rw [orbitalIntegral_add F G _ (h₁ c) (h₂ c), mul_add]
+
 /-- Subtraction linearity of $\kappa$-orbital integrals on integrable, summable test functions. -/
 theorem kappaOrbitalIntegral_sub (γ : LocalPoints F G) (κ : StableConjClassQuot F G γ → ℂ)
     {f₁ f₂ : LocalPoints F G → ℂ} {μ : OrbitMeasureFamily F G γ}
@@ -739,6 +796,7 @@ theorem kappaOrbitalIntegral_sub (γ : LocalPoints F G) (κ : StableConjClassQuo
   rw [kappaOrbitalIntegral_def, kappaOrbitalIntegral_def, kappaOrbitalIntegral_def,
     ← hs₁.tsum_sub hs₂]
   congr 1; funext c; rw [orbitalIntegral_sub F G _ (h₁ c) (h₂ c), mul_sub]
+
 /-- Finite-sum linearity of $\kappa$-orbital integrals on integrable, summable families. -/
 theorem kappaOrbitalIntegral_finset_sum {ι : Type*} (s : Finset ι) (γ : LocalPoints F G)
     (κ : StableConjClassQuot F G γ → ℂ) (f : ι → LocalPoints F G → ℂ)
@@ -755,11 +813,13 @@ theorem kappaOrbitalIntegral_finset_sum {ι : Type*} (s : Finset ι) (γ : Local
     funext fun c ↦ by
       rw [orbitalIntegral_finset_sum F G s _ f (μ c) (fun i hi ↦ hf i hi c), Finset.mul_sum],
     Summable.tsum_finsetSum hsum]; rfl
+
 /-- Negation linearity $SO_\gamma(-f, \mu) = -SO_\gamma(f, \mu)$ of stable orbital integrals. -/
 theorem stableOrbitalIntegral_neg (γ : LocalPoints F G) (f : LocalPoints F G → ℂ)
     (μ : OrbitMeasureFamily F G γ) :
     stableOrbitalIntegral F G γ (-f) μ = -stableOrbitalIntegral F G γ f μ :=
   kappaOrbitalIntegral_neg F G γ (fun _ ↦ 1) f μ
+
 /-- Additivity of stable orbital integrals on integrable, summable test functions. -/
 theorem stableOrbitalIntegral_add (γ : LocalPoints F G) {f₁ f₂ : LocalPoints F G → ℂ}
     {μ : OrbitMeasureFamily F G γ}
@@ -773,6 +833,7 @@ theorem stableOrbitalIntegral_add (γ : LocalPoints F G) {f₁ f₂ : LocalPoint
       stableOrbitalIntegral F G γ f₁ μ + stableOrbitalIntegral F G γ f₂ μ :=
   kappaOrbitalIntegral_add F G γ (fun _ ↦ 1) h₁ h₂
     (by simpa only [one_mul] using hs₁) (by simpa only [one_mul] using hs₂)
+
 /-- Subtraction linearity of stable orbital integrals on integrable, summable test functions. -/
 theorem stableOrbitalIntegral_sub (γ : LocalPoints F G) {f₁ f₂ : LocalPoints F G → ℂ}
     {μ : OrbitMeasureFamily F G γ}
@@ -786,6 +847,7 @@ theorem stableOrbitalIntegral_sub (γ : LocalPoints F G) {f₁ f₂ : LocalPoint
       stableOrbitalIntegral F G γ f₁ μ - stableOrbitalIntegral F G γ f₂ μ :=
   kappaOrbitalIntegral_sub F G γ (fun _ ↦ 1) h₁ h₂
     (by simpa only [one_mul] using hs₁) (by simpa only [one_mul] using hs₂)
+
 /-- Finite-sum linearity of stable orbital integrals on integrable, summable families. -/
 theorem stableOrbitalIntegral_finset_sum {ι : Type*} (s : Finset ι) (γ : LocalPoints F G)
     (f : ι → LocalPoints F G → ℂ) (μ : OrbitMeasureFamily F G γ)
@@ -808,6 +870,7 @@ theorem orbitalIntegral_eq_apply_of_isCocomm [Coalgebra.IsCocomm 𝒪[F] G.obj]
     rw [conjOrbEval_mk, mul_comm g⁻¹, mul_assoc, inv_mul_cancel, mul_one]
   rw [orbitalIntegral_def]; simp_rw [hconst]
   rw [integral_const, measureReal_def, hμ, ENNReal.toReal_one, one_smul]
+
 /-- On a cocommutative affine group scheme, any normalized stable orbital integral evaluates
 $SO_\gamma(f, \mu) = f(\gamma)$ for every $f \colon G(F) \to \mathbb{C}$. -/
 theorem stableOrbitalIntegral_eq_apply_of_isCocomm [Coalgebra.IsCocomm 𝒪[F] G.obj]
@@ -817,6 +880,7 @@ theorem stableOrbitalIntegral_eq_apply_of_isCocomm [Coalgebra.IsCocomm 𝒪[F] G
   let _ := subsingleton_stableConjClassQuot_of_isCocomm F G γ
   rw [stableOrbitalIntegral_eq_orbitalIntegral_of_subsingleton,
     orbitalIntegral_eq_apply_of_isCocomm F G _ f _ hμ, stableConjRep_basepoint]
+
 /-- On a cocommutative group scheme with $K_G = G(F)$ (e.g. an anisotropic unramified torus), the
 normalized stable orbital integral of $f \in \mathcal{H}(G(F), K_G)$ equals $f(1)$. -/
 theorem stableOrbitalIntegral_eq_apply_one_of_isCocomm_of_hyperspecial_eq_top
@@ -836,14 +900,17 @@ $X_*(T)^{\mathrm{Frob}} = \{0\}$. -/
 def IsFrobAnisotropic {Γur : Type*} [Group Γur] (frob : Γur) (XStarT : Type*)
     [AddCommGroup XStarT] [DistribMulAction Γur XStarT] : Prop :=
   ∀ x : XStarT, frob • x = x → x = 0
+
 /-- Defining formula for `AutomorphicForm.IsFrobAnisotropic`. -/
 theorem isFrobAnisotropic_def {Γur : Type*} [Group Γur] (frob : Γur) (XStarT : Type*)
     [AddCommGroup XStarT] [DistribMulAction Γur XStarT] :
     IsFrobAnisotropic frob XStarT = (∀ x : XStarT, frob • x = x → x = 0) := rfl
+
 /-- Characterization of `AutomorphicForm.IsFrobAnisotropic`. -/
 @[simp, grind =] lemma isFrobAnisotropic_iff {Γur : Type*} [Group Γur] (frob : Γur)
     (XStarT : Type*) [AddCommGroup XStarT] [DistribMulAction Γur XStarT] :
     IsFrobAnisotropic frob XStarT ↔ ∀ x : XStarT, frob • x = x → x = 0 := Iff.rfl
+
 /-- When Frobenius invariance implies $\Gamma_{\mathrm{ur}}$-invariance on $X_*(T)$,
 $X_*(T)^{\Gamma_{\mathrm{ur}}} = \{0\}$ iff $X_*(T)$ is Frobenius-anisotropic. -/
 theorem fixedPoints_addSubgroup_eq_bot_iff_isFrobAnisotropic {Γur XStarT : Type*} [Group Γur]
@@ -852,6 +919,7 @@ theorem fixedPoints_addSubgroup_eq_bot_iff_isFrobAnisotropic {Γur XStarT : Type
     FixedPoints.addSubgroup Γur XStarT = ⊥ ↔ IsFrobAnisotropic frob XStarT := by
   rw [AddSubgroup.eq_bot_iff_forall, isFrobAnisotropic_iff]
   exact ⟨fun h x hx ↦ h x (hgen x hx), fun h x hx ↦ h x (hx frob)⟩
+
 /-- Valuation kernel collapse: for a $\mathrm{Frob}$-equivariant homomorphism
 $\mathrm{val} \colon T(F^{\mathrm{ur}}) \to X_*(T)$ with $X_*(T)$ Frobenius-anisotropic, every
 $\mathrm{Frob}$-fixed point lies in $\ker(\mathrm{val})$ (so $T(F) \subseteq K_T$). -/
@@ -868,12 +936,15 @@ end AnisotropicTorusValuation
 section ConcreteWitnesses
 /-- Local primality fact for $p = 3$ used in $3$-adic spherical Hecke witnesses. -/
 local instance factPrimeThreeHecke : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 /-- Nonvanishing $1 \ne 0$ in $\mathcal{H}(\mathbb{G}_m(\mathbb{Q}_3), \mathbb{Z}_3^\times)$. -/
 theorem one_ne_zero_sphericalHeckeAlgebra_splitTorusGm :
     (1 : SphericalHeckeAlgebra ℚ_[3] splitTorusGm) ≠ 0 := one_ne_zero
+
 /-- Concrete `[Nontrivial]` witness for `SphericalHeckeAlgebra ℚ_[3] splitTorusGm`. -/
 theorem nontrivial_sphericalHeckeAlgebra_splitTorusGm :
     Nontrivial (SphericalHeckeAlgebra ℚ_[3] splitTorusGm) := inferInstance
+
 /-- Positive witness for `IsSphericalHeckeFun` on $\mathbb{G}_m / \mathcal{O}_{\mathbb{Q}_3}$. -/
 theorem exists_isSphericalHeckeFun_splitTorusGm :
     ∃ f : LocalPoints ℚ_[3] splitTorusGm → ℂ,
@@ -881,11 +952,13 @@ theorem exists_isSphericalHeckeFun_splitTorusGm :
   ⟨sphericalHeckeUnit ℚ_[3] splitTorusGm,
     fun h ↦ (one_ne_zero (α := ℂ)) (by simpa [sphericalHeckeUnit_one] using congrFun h 1),
     IsSphericalHeckeFun.sphericalHeckeUnit⟩
+
 /-- Positive concrete witness for `IsBiHyperspecialInvariant ℚ_[3] splitTorusGm`. -/
 theorem exists_isBiHyperspecialInvariant_splitTorusGm :
     ∃ f : LocalPoints ℚ_[3] splitTorusGm → ℂ,
       f ≠ 0 ∧ IsBiHyperspecialInvariant ℚ_[3] splitTorusGm f := by
   obtain ⟨f, hne, hf⟩ := exists_isSphericalHeckeFun_splitTorusGm; exact ⟨f, hne, hf.2⟩
+
 /-- Negative witness for `IsBiHyperspecialInvariant`: $\mathbf{1}_{\{1\}}$ fails invariance at
 $-1 \in \mathbb{Z}_3^\times \setminus \{1\}$. -/
 theorem exists_not_isBiHyperspecialInvariant_splitTorusGm :
@@ -905,6 +978,7 @@ theorem exists_not_isBiHyperspecialInvariant_splitTorusGm :
   rw [mul_one, Set.indicator_of_mem (Set.mem_singleton 1),
     Set.indicator_of_notMem (Set.mem_singleton_iff.not.mpr hne)] at hval
   exact zero_ne_one hval
+
 /-- Negative witness for `IsSphericalHeckeFun` on $\mathbb{G}_m / \mathcal{O}_{\mathbb{Q}_3}$. -/
 theorem exists_not_isSphericalHeckeFun_splitTorusGm :
     ∃ f : LocalPoints ℚ_[3] splitTorusGm → ℂ,
@@ -932,6 +1006,7 @@ theorem exists_isFrobAnisotropic :
     inferInstance, act, Multiplicative.ofAdd 1, fun x hx ↦ ?_⟩
   change SignCharacter.zmod2SignInt (Multiplicative.ofAdd 1) * x = x at hx
   rw [SignCharacter.zmod2SignInt_gen] at hx; omega
+
 /-- Negative `[Nontrivial]` witness for `IsFrobAnisotropic`: $\mathbb{Z}$ with the trivial
 $\mathbb{Z}/2\mathbb{Z}$ action is split (not Frobenius-anisotropic). -/
 theorem exists_not_isFrobAnisotropic :

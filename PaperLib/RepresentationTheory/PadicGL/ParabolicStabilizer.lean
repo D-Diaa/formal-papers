@@ -48,20 +48,24 @@ section StabilizerSubgroups
 def swapLastUnit (R : Type*) [CommRing R] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ 2 * n) :
     GL (Fin (2 * n + 1)) R :=
   permUnit R (Equiv.swap (⟨l - 1, by omega⟩ : Fin (2 * n + 1)) ⟨2 * n, by omega⟩)
+
 /-- Defining matrix formula for `PadicGL.swapLastUnit`. -/
 lemma swapLastUnit_def (R : Type*) [CommRing R] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ 2 * n) :
     (swapLastUnit R hl hln).val = Matrix.of fun i j : Fin (2 * n + 1) ↦
       if i = Equiv.swap (⟨l - 1, by omega⟩ : Fin (2 * n + 1)) ⟨2 * n, by omega⟩ j then 1 else 0 :=
   rfl
+
 @[simp, grind =] lemma swapLastUnit_apply {R : Type*} [CommRing R] {n l : ℕ}
     (hl : 1 ≤ l) (hln : l ≤ 2 * n) (i j : Fin (2 * n + 1)) :
     (swapLastUnit R hl hln).val i j =
       if i = Equiv.swap (⟨l - 1, by omega⟩ : Fin (2 * n + 1)) ⟨2 * n, by omega⟩ j then 1 else 0 :=
   rfl
+
 /-- `swapLastUnit` is an involution: $\omega^{-1} = \omega$. -/
 @[simp] theorem swapLastUnit_inv (R : Type*) [CommRing R] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ 2 * n) :
     (swapLastUnit R hl hln)⁻¹ = swapLastUnit R hl hln :=
   Units.ext (by ext i j; rw [swapLastUnit, permUnit_inv_apply, permUnit_apply, Equiv.symm_swap])
+
 lemma stdSpan_map_swapLastUnit {F : Type*} [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ 2 * n) :
     (stdSpan F (N := 2 * n + 1) l).map (Matrix.toLin' (swapLastUnit F hl hln)⁻¹.val) =
       (stdSpan F (N := 2 * n) (l - 1)).map (liftOdd F n) ⊔
@@ -220,11 +224,13 @@ def grassmannStabilizer (F : Type*) [Field F] {n k : ℕ} (hk : k ≤ n) (a : �
     Subgroup (GL (Fin (2 * n)) F) :=
   antiDiagSymplectic F n ⊓ (twoBlockParabolicFin F k (by omega : k ≤ 2 * n)).map
     (MulAut.conj (grassmannRep F n k a)⁻¹).toMonoidHom
+
 /-- Defining formula for `PadicGL.grassmannStabilizer`. -/
 lemma grassmannStabilizer_def (F : Type*) [Field F] {n k : ℕ} (hk : k ≤ n) (a : ℕ) :
     grassmannStabilizer F hk a = antiDiagSymplectic F n ⊓
       (twoBlockParabolicFin F k (by omega : k ≤ 2 * n)).map
         (MulAut.conj (grassmannRep F n k a)⁻¹).toMonoidHom := rfl
+
 @[simp, grind =] lemma mem_grassmannStabilizer_iff {F : Type*} [Field F] {n k : ℕ}
     (hk : k ≤ n) (a : ℕ) {s : GL (Fin (2 * n)) F} :
     s ∈ grassmannStabilizer F hk a ↔ s ∈ antiDiagSymplectic F n ∧
@@ -236,86 +242,105 @@ lemma grassmannStabilizer_def (F : Type*) [Field F] {n k : ℕ} (hk : k ≤ n) (
       ⟨hs, (show grassmannRep F n k a * s * (grassmannRep F n k a)⁻¹ = p by
         rw [← hpe]; group) ▸ hp⟩,
     fun ⟨hs, hconj⟩ ↦ ⟨hs, _, hconj, by group⟩⟩
+
 /-- First-cell representative $g_a^1 = \mathrm{diag}(w_{l,a}, 1) \in \mathrm{GL}_{2n+1}(F)$. -/
 def oddOrbitRep1 (F : Type*) [Field F] (n l a : ℕ) : GL (Fin (2 * n + 1)) F :=
   embedUpperLeft (2 * n) (grassmannRep F n l a)
+
 /-- Defining formula for `PadicGL.oddOrbitRep1`. -/
 lemma oddOrbitRep1_def (F : Type*) [Field F] (n l a : ℕ) :
     oddOrbitRep1 F n l a = embedUpperLeft (2 * n) (grassmannRep F n l a) := rfl
+
 @[simp] theorem oddOrbitRep1_zero (F : Type*) [Field F] (n l : ℕ) :
     oddOrbitRep1 F n l 0 = 1 := by rw [oddOrbitRep1, grassmannRep_zero, map_one]
+
 /-- Fiber vector $v_{i,a} \in F^{2n}$ ($i \in \{1,2,3\}$) for the second-cell orbits. -/
 def oddOrbitFiberVec (F : Type*) [Field F] (n l : ℕ) (i : Fin 3) (a : ℕ) : Fin (2 * n) → F :=
   match i.1 with
   | 0 => 0
   | 1 => if h : l - 1 - a < 2 * n then Pi.single ⟨l - 1 - a, h⟩ 1 else 0
   | _ => if h : a < 2 * n then Pi.single (⟨a, h⟩ : Fin (2 * n)).rev 1 else 0
+
 /-- Defining formula for `PadicGL.oddOrbitFiberVec`. -/
 lemma oddOrbitFiberVec_def (F : Type*) [Field F] (n l : ℕ) (i : Fin 3) (a : ℕ) :
     oddOrbitFiberVec F n l i a = match i.1 with
       | 0 => 0
       | 1 => if h : l - 1 - a < 2 * n then Pi.single ⟨l - 1 - a, h⟩ 1 else 0
       | _ => if h : a < 2 * n then Pi.single (⟨a, h⟩ : Fin (2 * n)).rev 1 else 0 := rfl
+
 @[simp] lemma oddOrbitFiberVec_zero (F : Type*) [Field F] (n l a : ℕ) :
     oddOrbitFiberVec F n l 0 a = 0 := rfl
+
 lemma oddOrbitFiberVec_one (F : Type*) [Field F] (n l a : ℕ) :
     oddOrbitFiberVec F n l 1 a =
       if h : l - 1 - a < 2 * n then Pi.single ⟨l - 1 - a, h⟩ 1 else 0 := rfl
+
 lemma oddOrbitFiberVec_two (F : Type*) [Field F] (n l a : ℕ) :
     oddOrbitFiberVec F n l 2 a =
       if h : a < 2 * n then Pi.single (⟨a, h⟩ : Fin (2 * n)).rev 1 else 0 := rfl
+
 /-- Second-cell representative $g_{i,a} = \omega u(w_{l-1,a} v_{i,a}) (w_{l-1,a}, 1)$. -/
 def oddOrbitRep2 (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n)
     (i : Fin 3) (a : ℕ) : GL (Fin (2 * n + 1)) F :=
   swapLastUnit F hl (by omega) *
     unipotentLastCol F ((grassmannRep F n (l - 1) a).val.mulVec (oddOrbitFiberVec F n l i a)) *
     embedUpperLeft (2 * n) (grassmannRep F n (l - 1) a)
+
 /-- Defining formula for `PadicGL.oddOrbitRep2`. -/
 lemma oddOrbitRep2_def (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n)
     (i : Fin 3) (a : ℕ) :
     oddOrbitRep2 F hl hln i a = swapLastUnit F hl (by omega) *
       unipotentLastCol F ((grassmannRep F n (l - 1) a).val.mulVec (oddOrbitFiberVec F n l i a)) *
       embedUpperLeft (2 * n) (grassmannRep F n (l - 1) a) := rfl
+
 /-- Stabilizer $H_a^1 = H \cap (g_a^1)^{-1} P g_a^1$ in $\mathrm{Sp}_{2n}(F)$. -/
 def oddOrbitStabH1 (F : Type*) [Field F] {n l : ℕ} (hln : l ≤ n) (a : ℕ) :
     Subgroup (GL (Fin (2 * n + 1)) F) :=
   antiDiagSymplecticOdd F n ⊓ (twoBlockParabolicFin F l (by omega : l ≤ 2 * n + 1)).map
     (MulAut.conj (oddOrbitRep1 F n l a)⁻¹).toMonoidHom
+
 /-- Defining formula for `PadicGL.oddOrbitStabH1`. -/
 lemma oddOrbitStabH1_def (F : Type*) [Field F] {n l : ℕ} (hln : l ≤ n) (a : ℕ) :
     oddOrbitStabH1 F hln a = antiDiagSymplecticOdd F n ⊓
       (twoBlockParabolicFin F l (by omega : l ≤ 2 * n + 1)).map
         (MulAut.conj (oddOrbitRep1 F n l a)⁻¹).toMonoidHom := rfl
+
 /-- Stabilizer $P_a^1 = P \cap g_a^1 H (g_a^1)^{-1}$ in $P_{l,2n+1-l}$. -/
 def oddOrbitStabP1 (F : Type*) [Field F] {n l : ℕ} (hln : l ≤ n) (a : ℕ) :
     Subgroup (GL (Fin (2 * n + 1)) F) :=
   twoBlockParabolicFin F l (by omega : l ≤ 2 * n + 1) ⊓
     (antiDiagSymplecticOdd F n).map (MulAut.conj (oddOrbitRep1 F n l a)).toMonoidHom
+
 /-- Defining formula for `PadicGL.oddOrbitStabP1`. -/
 lemma oddOrbitStabP1_def (F : Type*) [Field F] {n l : ℕ} (hln : l ≤ n) (a : ℕ) :
     oddOrbitStabP1 F hln a = twoBlockParabolicFin F l (by omega : l ≤ 2 * n + 1) ⊓
       (antiDiagSymplecticOdd F n).map (MulAut.conj (oddOrbitRep1 F n l a)).toMonoidHom := rfl
+
 /-- Stabilizer $H_{i,a} = H \cap g_{i,a}^{-1} P g_{i,a}$ in $\mathrm{Sp}_{2n}(F)$. -/
 def oddOrbitStabH (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n)
     (i : Fin 3) (a : ℕ) : Subgroup (GL (Fin (2 * n + 1)) F) :=
   antiDiagSymplecticOdd F n ⊓ (twoBlockParabolicFin F l (by omega : l ≤ 2 * n + 1)).map
     (MulAut.conj (oddOrbitRep2 F hl hln i a)⁻¹).toMonoidHom
+
 /-- Defining formula for `PadicGL.oddOrbitStabH`. -/
 lemma oddOrbitStabH_def (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n)
     (i : Fin 3) (a : ℕ) :
     oddOrbitStabH F hl hln i a = antiDiagSymplecticOdd F n ⊓
       (twoBlockParabolicFin F l (by omega : l ≤ 2 * n + 1)).map
         (MulAut.conj (oddOrbitRep2 F hl hln i a)⁻¹).toMonoidHom := rfl
+
 /-- Stabilizer $P_{i,a} = P \cap g_{i,a} H g_{i,a}^{-1}$ in $P_{l,2n+1-l}$. -/
 def oddOrbitStabP (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n)
     (i : Fin 3) (a : ℕ) : Subgroup (GL (Fin (2 * n + 1)) F) :=
   twoBlockParabolicFin F l (by omega : l ≤ 2 * n + 1) ⊓
     (antiDiagSymplecticOdd F n).map (MulAut.conj (oddOrbitRep2 F hl hln i a)).toMonoidHom
+
 /-- Defining formula for `PadicGL.oddOrbitStabP`. -/
 lemma oddOrbitStabP_def (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n)
     (i : Fin 3) (a : ℕ) :
     oddOrbitStabP F hl hln i a = twoBlockParabolicFin F l (by omega : l ≤ 2 * n + 1) ⊓
       (antiDiagSymplecticOdd F n).map (MulAut.conj (oddOrbitRep2 F hl hln i a)).toMonoidHom := rfl
+
 /-- Index type for the $(P_{l,2n+1-l}, \mathrm{Sp}_{2n})$-double cosets in
 $\mathrm{GL}_{2n+1}(F)$. -/
 inductive OddOrbitIndex (l : ℕ) : Type
@@ -324,6 +349,7 @@ inductive OddOrbitIndex (l : ℕ) : Type
   | cell2_2 (a : ℕ) (ha : a ≤ (l - 1) / 2)
   | cell2_3 (a : ℕ) (ha : 2 * a + 1 ≤ l - 1)
   deriving DecidableEq
+
 /-- Representative in $\mathrm{GL}_{2n+1}(F)$ attached to an `OddOrbitIndex l`. -/
 def oddOrbitRepOfIndex (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n) :
     OddOrbitIndex l → GL (Fin (2 * n + 1)) F
@@ -331,15 +357,19 @@ def oddOrbitRepOfIndex (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l
   | .cell2_1 a _ => oddOrbitRep2 F hl hln 0 a
   | .cell2_2 a _ => oddOrbitRep2 F hl hln 1 a
   | .cell2_3 a _ => oddOrbitRep2 F hl hln 2 a
+
 @[simp] lemma oddOrbitRepOfIndex_cell1 (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n)
     (a : ℕ) (ha : a ≤ l / 2) :
     oddOrbitRepOfIndex F hl hln (.cell1 a ha) = oddOrbitRep1 F n l a := rfl
+
 @[simp] lemma oddOrbitRepOfIndex_cell2_1 (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n)
     (a : ℕ) (ha : a ≤ (l - 1) / 2) :
     oddOrbitRepOfIndex F hl hln (.cell2_1 a ha) = oddOrbitRep2 F hl hln 0 a := rfl
+
 @[simp] lemma oddOrbitRepOfIndex_cell2_2 (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n)
     (a : ℕ) (ha : a ≤ (l - 1) / 2) :
     oddOrbitRepOfIndex F hl hln (.cell2_2 a ha) = oddOrbitRep2 F hl hln 1 a := rfl
+
 @[simp] lemma oddOrbitRepOfIndex_cell2_3 (F : Type*) [Field F] {n l : ℕ} (hl : 1 ≤ l) (hln : l ≤ n)
     (a : ℕ) (ha : 2 * a + 1 ≤ l - 1) :
     oddOrbitRepOfIndex F hl hln (.cell2_3 a ha) = oddOrbitRep2 F hl hln 2 a := rfl

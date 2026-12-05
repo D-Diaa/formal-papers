@@ -85,8 +85,11 @@ private def mat2 {R : Type*} (a b c d : R) : Matrix (Fin 2) (Fin 2) R :=
     | 1, 1 => d
 
 @[simp] private theorem mat2_00 {R : Type*} (a b c d : R) : mat2 a b c d 0 0 = a := rfl
+
 @[simp] private theorem mat2_01 {R : Type*} (a b c d : R) : mat2 a b c d 0 1 = b := rfl
+
 @[simp] private theorem mat2_10 {R : Type*} (a b c d : R) : mat2 a b c d 1 0 = c := rfl
+
 @[simp] private theorem mat2_11 {R : Type*} (a b c d : R) : mat2 a b c d 1 1 = d := rfl
 
 private def sl2BasisE : sl2ComplexLieAlgebra :=
@@ -118,7 +121,9 @@ private def dimThreeMk (t x0 x1 x2 : ℝ) : ℝ × DimThreeSpace :=
   (t, WithLp.toLp 2 (WithLp.toLp 2 (fun i : Fin 2 ↦ match i with | 0 => x0 | 1 => x1), x2))
 
 private def dimThreeX0 (v : ℝ × DimThreeSpace) : ℝ := (WithLp.ofLp v.2).1 0
+
 private def dimThreeX1 (v : ℝ × DimThreeSpace) : ℝ := (WithLp.ofLp v.2).1 1
+
 private def dimThreeX2 (v : ℝ × DimThreeSpace) : ℝ := (WithLp.ofLp v.2).2
 
 private theorem dimThree_ext {u v : ℝ × DimThreeSpace}
@@ -575,8 +580,11 @@ private def sl2ToLorentzLieHom : sl2ComplexLieAlgebra →ₗ[ℝ] lorentzLieAlge
       Algebra.mul_smul_comm, ← smul_add, lorentzOfHerm_smul]; rfl)
 
 private def dimThreeE0 : ℝ × DimThreeSpace := dimThreeMk 1 0 0 0
+
 private def dimThreeE1 : ℝ × DimThreeSpace := dimThreeMk 0 1 0 0
+
 private def dimThreeE2 : ℝ × DimThreeSpace := dimThreeMk 0 0 1 0
+
 private def dimThreeE3 : ℝ × DimThreeSpace := dimThreeMk 0 0 0 1
 
 private theorem dimThree_decomp (v : ℝ × DimThreeSpace) :

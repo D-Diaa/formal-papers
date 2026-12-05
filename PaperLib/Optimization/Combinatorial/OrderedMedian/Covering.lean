@@ -105,46 +105,60 @@ section ExplicitCost
 variable {α : Type*} [Fintype α] (c : α → ℝ)
 /-- The finite set of strictly positive values attained by `c : α → ℝ`. -/
 noncomputable def posCostValues : Finset ℝ := (Finset.univ.image c).filter (0 < ·)
+
 /-- Definitional unfolding of `PaperLib.Optimization.posCostValues`. -/
 theorem posCostValues_def : posCostValues c = (Finset.univ.image c).filter (0 < ·) := by
   unfold posCostValues; rfl
+
 /-- The number of distinct strictly positive values attained by `c : α → ℝ`. -/
 noncomputable def posCostCount : ℕ := (posCostValues c).card
+
 /-- Definitional unfolding of `PaperLib.Optimization.posCostCount`. -/
 theorem posCostCount_def : posCostCount c = (posCostValues c).card := by
   unfold posCostCount; rfl
+
 /-- The number of distinct strictly positive cost values is at most `Fintype.card α`. -/
 theorem posCostCount_le_card : posCostCount c ≤ Fintype.card α := by
   rw [posCostCount_def, posCostValues_def]
   exact (Finset.card_filter_le _ _).trans (Finset.card_image_le.trans_eq Finset.card_univ)
+
 /-- Canonical strictly increasing enumeration `Fin (posCostCount c) ↪o ℝ` of `posCostValues c`. -/
 noncomputable def posCostLevel : Fin (posCostCount c) ↪o ℝ :=
   (posCostValues c).orderEmbOfFin (posCostCount_def c).symm
+
 /-- Definitional unfolding of `PaperLib.Optimization.posCostLevel`. -/
 theorem posCostLevel_def :
     posCostLevel c = (posCostValues c).orderEmbOfFin (posCostCount_def c).symm := by
   unfold posCostLevel; rfl
+
 /-- `PaperLib.Optimization.posCostLevel c` is strictly increasing. -/
 theorem posCostLevel_strictMono : StrictMono (posCostLevel c) := (posCostLevel c).strictMono
+
 /-- Zero-augmented cost level sequence `c_{(0)} = 0 < c_{(1)} < ⋯ < c_{(|H|)}`. -/
 noncomputable def posCostLevelZero (k : Fin (posCostCount c + 1)) : ℝ :=
   Fin.cases 0 (fun h ↦ posCostLevel c h) k
+
 /-- Definitional unfolding of `PaperLib.Optimization.posCostLevelZero`. -/
 theorem posCostLevelZero_def (k : Fin (posCostCount c + 1)) :
     posCostLevelZero c k = Fin.cases 0 (fun h ↦ posCostLevel c h) k := by
   unfold posCostLevelZero; rfl
+
 /-- The baseline cost level `posCostLevelZero c 0` is `0`. -/
 @[simp, grind =] theorem posCostLevelZero_zero : posCostLevelZero c 0 = 0 := Fin.cases_zero
+
 /-- At successor index `h.succ`, `posCostLevelZero c` evaluates to `posCostLevel c h`. -/
 @[simp, grind =] theorem posCostLevelZero_succ (h : Fin (posCostCount c)) :
     posCostLevelZero c h.succ = posCostLevel c h := Fin.cases_succ h
+
 /-- Consecutive positive cost increment `c_{(h)} - c_{(h-1)}` for `h : Fin (posCostCount c)`. -/
 noncomputable def posCostStep (h : Fin (posCostCount c)) : ℝ :=
   posCostLevel c h - posCostLevelZero c h.castSucc
+
 /-- Definitional unfolding of `PaperLib.Optimization.posCostStep`. -/
 theorem posCostStep_def :
     posCostStep c = fun h ↦ posCostLevel c h - posCostLevelZero c h.castSucc := by
   unfold posCostStep; rfl
+
 /-- Entrywise evaluation of `PaperLib.Optimization.posCostStep`. -/
 @[grind =] theorem posCostStep_apply (h : Fin (posCostCount c)) :
     posCostStep c h = posCostLevel c h - posCostLevelZero c h.castSucc := by
@@ -159,15 +173,18 @@ theorem mem_posCostValues_iff {c : α → ℝ} {r : ℝ} :
   rw [posCostValues_def, Finset.mem_filter, Finset.mem_image]; constructor
   · rintro ⟨⟨a, -, ha⟩, hp⟩; exact ⟨hp, a, ha⟩
   · rintro ⟨hp, a, ha⟩; exact ⟨⟨a, Finset.mem_univ a, ha⟩, hp⟩
+
 /-- Every enumerated level `posCostLevel c h` is strictly positive. -/
 theorem posCostLevel_pos (c : α → ℝ) (h : Fin (posCostCount c)) : 0 < posCostLevel c h :=
   (mem_posCostValues_iff.mp
     (Finset.orderEmbOfFin_mem (posCostValues c) (posCostCount_def c).symm h)).1
+
 /-- Every enumerated level `posCostLevel c h` is attained by `c` at some element of `α`. -/
 theorem exists_eq_posCostLevel (c : α → ℝ) (h : Fin (posCostCount c)) :
     ∃ a : α, c a = posCostLevel c h :=
   (mem_posCostValues_iff.mp
     (Finset.orderEmbOfFin_mem (posCostValues c) (posCostCount_def c).symm h)).2
+
 /-- Every strictly positive cost `c a > 0` appears at a unique index of `posCostLevel c`. -/
 theorem existsUnique_posCostLevel_eq_of_pos {c : α → ℝ} {a : α} (ha : 0 < c a) :
     ∃! h : Fin (posCostCount c), posCostLevel c h = c a := by
@@ -175,9 +192,11 @@ theorem existsUnique_posCostLevel_eq_of_pos {c : α → ℝ} {a : α} (ha : 0 < 
     rw [posCostLevel_def, Finset.range_orderEmbOfFin]; exact mem_posCostValues_iff.mpr ⟨ha, a, rfl⟩
   rcases hrange with ⟨h, hh⟩
   exact ⟨h, hh, fun h' hh' ↦ (posCostLevel c).injective (hh'.trans hh.symm)⟩
+
 private lemma posCostLevelZero_nonneg (c : α → ℝ) (k : Fin (posCostCount c + 1)) :
     0 ≤ posCostLevelZero c k := by
   induction k using Fin.cases with | zero => simp | succ h => exact (posCostLevel_pos c h).le
+
 /-- The zero-augmented cost level sequence `posCostLevelZero c` is strictly increasing. -/
 theorem posCostLevelZero_strictMono (c : α → ℝ) : StrictMono (posCostLevelZero c) := by
   intro k₁ k₂ hlt; induction k₁ using Fin.cases with
@@ -188,6 +207,7 @@ theorem posCostLevelZero_strictMono (c : α → ℝ) : StrictMono (posCostLevelZ
     induction k₂ using Fin.cases with
     | zero => exact (Fin.not_lt_zero _ hlt).elim
     | succ h₂ => simpa using posCostLevel_strictMono c (Fin.succ_lt_succ_iff.mp hlt)
+
 private lemma existsUnique_posCostLevelZero_eq_of_nonneg {c : α → ℝ} {a : α} (ha : 0 ≤ c a) :
     ∃! k : Fin (posCostCount c + 1), posCostLevelZero c k = c a := by
   rcases ha.eq_or_lt with hzero | hpos
@@ -196,10 +216,12 @@ private lemma existsUnique_posCostLevelZero_eq_of_nonneg {c : α → ℝ} {a : �
   · obtain ⟨h, hh, -⟩ := existsUnique_posCostLevel_eq_of_pos hpos
     exact ⟨h.succ, by simp [hh],
       fun k hk ↦ (posCostLevelZero_strictMono c).injective (by simp [hk, hh])⟩
+
 /-- Every positive cost increment `posCostStep c h` is strictly positive. -/
 theorem posCostStep_pos (c : α → ℝ) (h : Fin (posCostCount c)) : 0 < posCostStep c h := by
   rw [posCostStep_apply, ← posCostLevelZero_succ]
   exact sub_pos.mpr (posCostLevelZero_strictMono c h.castSucc_lt_succ)
+
 /-- **Telescoping partial sum** of positive cost steps up to `k` equals `posCostLevelZero c k`. -/
 theorem sum_posCostStep_castSucc_lt_eq (c : α → ℝ) (k : Fin (posCostCount c + 1)) :
     ∑ h : Fin (posCostCount c), (if h.castSucc < k then posCostStep c h else 0) =
@@ -217,6 +239,7 @@ theorem sum_posCostStep_castSucc_lt_eq (c : α → ℝ) (k : Fin (posCostCount c
       · simp [not_le_of_gt hgt, not_lt_of_gt hgt, hgt.ne']
     simp_rw [hsplit]; rw [Finset.sum_add_distrib, ih, Finset.sum_ite_eq' Finset.univ j]
     simp [posCostStep_apply]
+
 /-- **Discrete layer-cake telescoping identity** for nonnegative costs `c a ≥ 0`. -/
 theorem sum_posCostStep_le_cost_eq {c : α → ℝ} {a : α} (ha : 0 ≤ c a) :
     ∑ h : Fin (posCostCount c), posCostStep c h * (if posCostLevel c h ≤ c a then 1 else 0) =
@@ -251,12 +274,14 @@ def SortingFiber (c : α → ℝ) (n : ℕ) (x : α → ℝ) : Set (α → Fin n
   {xSort | (∀ a ℓ, 0 ≤ xSort a ℓ ∧ xSort a ℓ ≤ 1) ∧ (∀ a, ∑ ℓ : Fin n, xSort a ℓ = x a) ∧
     (∀ ℓ, ∑ a : α, xSort a ℓ = 1) ∧ (∀ ℓ₁ ℓ₂ : Fin n, (ℓ₁ : ℕ) + 1 = (ℓ₂ : ℕ) →
       ∑ a : α, c a * xSort a ℓ₁ ≤ ∑ a : α, c a * xSort a ℓ₂)}
+
 /-- Membership characterization for `PaperLib.Optimization.SortingFiber`. -/
 theorem mem_sortingFiber_iff {c : α → ℝ} {n : ℕ} {x : α → ℝ}
     {xSort : α → Fin n → ℝ} : xSort ∈ SortingFiber c n x ↔
       (∀ a ℓ, 0 ≤ xSort a ℓ ∧ xSort a ℓ ≤ 1) ∧ (∀ a, ∑ ℓ : Fin n, xSort a ℓ = x a) ∧
       (∀ ℓ, ∑ a : α, xSort a ℓ = 1) ∧ (∀ ℓ₁ ℓ₂ : Fin n, (ℓ₁ : ℕ) + 1 = (ℓ₂ : ℕ) →
         ∑ a : α, c a * xSort a ℓ₁ ≤ ∑ a : α, c a * xSort a ℓ₂) := Iff.rfl
+
 /-- Characterization of `SortingFiber` with full pairwise monotonicity `∀ ℓ₁ ≤ ℓ₂`. -/
 theorem mem_sortingFiber_iff_forall_le {c : α → ℝ} {n : ℕ} {x : α → ℝ} {xSort : α → Fin n → ℝ} :
     xSort ∈ SortingFiber c n x ↔ (∀ a ℓ, 0 ≤ xSort a ℓ ∧ xSort a ℓ ≤ 1) ∧
@@ -266,6 +291,7 @@ theorem mem_sortingFiber_iff_forall_le {c : α → ℝ} {n : ℕ} {x : α → �
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
     ⟨fun h ℓ₁ ℓ₂ hle ↦ monotone_of_succ_le h hle,
       fun h ℓ₁ ℓ₂ hs ↦ h ℓ₁ ℓ₂ (Fin.le_def.mpr (by omega))⟩
+
 /-- **Labbé staircase sorting fiber** over a marginal vector `x : α → ℝ`. -/
 def StaircaseSortingFiber (c : α → ℝ) (n : ℕ) (x : α → ℝ) : Set (α → Fin n → ℝ) :=
   {xSort | (∀ a ℓ, 0 ≤ xSort a ℓ ∧ xSort a ℓ ≤ 1) ∧ (∀ a, ∑ ℓ : Fin n, xSort a ℓ = x a) ∧
@@ -273,6 +299,7 @@ def StaircaseSortingFiber (c : α → ℝ) (n : ℕ) (x : α → ℝ) : Set (α 
     (∀ (h : Fin (posCostCount c)) (ℓ₁ ℓ₂ : Fin n), (ℓ₁ : ℕ) + 1 = (ℓ₂ : ℕ) →
       (∑ a : α, if posCostLevel c h ≤ c a then xSort a ℓ₁ else 0) +
         (∑ a : α, if c a < posCostLevel c h then xSort a ℓ₂ else 0) ≤ 1)}
+
 /-- Membership characterization for `PaperLib.Optimization.StaircaseSortingFiber`. -/
 theorem mem_staircaseSortingFiber_iff {c : α → ℝ} {n : ℕ} {x : α → ℝ}
     {xSort : α → Fin n → ℝ} : xSort ∈ StaircaseSortingFiber c n x ↔
@@ -281,12 +308,14 @@ theorem mem_staircaseSortingFiber_iff {c : α → ℝ} {n : ℕ} {x : α → ℝ
       (∀ (h : Fin (posCostCount c)) (ℓ₁ ℓ₂ : Fin n), (ℓ₁ : ℕ) + 1 = (ℓ₂ : ℕ) →
         (∑ a : α, if posCostLevel c h ≤ c a then xSort a ℓ₁ else 0) +
           (∑ a : α, if c a < posCostLevel c h then xSort a ℓ₂ else 0) ≤ 1) := Iff.rfl
+
 /-- **Marín–Labbé covering fiber** over a marginal vector `x : α → ℝ`. -/
 def CoveringFiber (c : α → ℝ) (n : ℕ) (x : α → ℝ) : Set (Fin n → Fin (posCostCount c) → ℝ) :=
   {u | (∀ ℓ h, 0 ≤ u ℓ h ∧ u ℓ h ≤ 1) ∧
     (∀ h, ∑ ℓ : Fin n, u ℓ h = ∑ a : α, if posCostLevel c h ≤ c a then x a else 0) ∧
     (∀ (h : Fin (posCostCount c)) (ℓ₁ ℓ₂ : Fin n), (ℓ₁ : ℕ) + 1 = (ℓ₂ : ℕ) → u ℓ₁ h ≤ u ℓ₂ h) ∧
     (∀ (ℓ : Fin n) (h₁ h₂ : Fin (posCostCount c)), (h₁ : ℕ) + 1 = (h₂ : ℕ) → u ℓ h₂ ≤ u ℓ h₁)}
+
 /-- Membership characterization for `PaperLib.Optimization.CoveringFiber`. -/
 theorem mem_coveringFiber_iff {c : α → ℝ} {n : ℕ} {x : α → ℝ}
     {u : Fin n → Fin (posCostCount c) → ℝ} : u ∈ CoveringFiber c n x ↔
@@ -295,27 +324,33 @@ theorem mem_coveringFiber_iff {c : α → ℝ} {n : ℕ} {x : α → ℝ}
       (∀ (h : Fin (posCostCount c)) (ℓ₁ ℓ₂ : Fin n), (ℓ₁ : ℕ) + 1 = (ℓ₂ : ℕ) → u ℓ₁ h ≤ u ℓ₂ h) ∧
       (∀ (ℓ : Fin n) (h₁ h₂ : Fin (posCostCount c)), (h₁ : ℕ) + 1 = (h₂ : ℕ) → u ℓ h₂ ≤ u ℓ h₁) :=
   Iff.rfl
+
 /-- Every `u ∈ CoveringFiber c n x` satisfies `u ℓ₁ h ≤ u ℓ₂ h` whenever `ℓ₁ ≤ ℓ₂`. -/
 theorem coveringFiber_le_of_slot_le {c : α → ℝ} {n : ℕ} {x : α → ℝ}
     {u : Fin n → Fin (posCostCount c) → ℝ} (hu : u ∈ CoveringFiber c n x)
     (h : Fin (posCostCount c)) {ℓ₁ ℓ₂ : Fin n} (hℓ : ℓ₁ ≤ ℓ₂) : u ℓ₁ h ≤ u ℓ₂ h :=
   monotone_of_succ_le (hu.2.2.1 h) hℓ
+
 /-- Every `u ∈ CoveringFiber c n x` satisfies `u ℓ h₂ ≤ u ℓ h₁` whenever `h₁ ≤ h₂`. -/
 theorem coveringFiber_le_of_level_le {c : α → ℝ} {n : ℕ} {x : α → ℝ}
     {u : Fin n → Fin (posCostCount c) → ℝ} (hu : u ∈ CoveringFiber c n x) (ℓ : Fin n)
     {h₁ h₂ : Fin (posCostCount c)} (hh : h₁ ≤ h₂) : u ℓ h₂ ≤ u ℓ h₁ :=
   monotone_of_succ_le (β := ℝᵒᵈ) (hu.2.2.2 ℓ) hh
+
 /-- Linear ordered-median objective in sorting variables `xSort` with weights `w : Fin n → ℝ`. -/
 noncomputable def sortingLinearObj {n : ℕ} (w : Fin n → ℝ) (c : α → ℝ) (xSort : α → Fin n → ℝ) :
     ℝ := ∑ ℓ : Fin n, ∑ a : α, w ℓ * c a * xSort a ℓ
+
 /-- Definitional unfolding of `PaperLib.Optimization.sortingLinearObj`. -/
 theorem sortingLinearObj_def {n : ℕ} (w : Fin n → ℝ) (c : α → ℝ) (xSort : α → Fin n → ℝ) :
     sortingLinearObj w c xSort = ∑ ℓ : Fin n, ∑ a : α, w ℓ * c a * xSort a ℓ := by
   unfold sortingLinearObj; rfl
+
 /-- Linear ordered-median objective in covering variables `u` with weights `w : Fin n → ℝ`. -/
 noncomputable def coveringLinearObj {n : ℕ} (w : Fin n → ℝ) (c : α → ℝ)
     (u : Fin n → Fin (posCostCount c) → ℝ) : ℝ :=
   ∑ ℓ : Fin n, ∑ h : Fin (posCostCount c), w ℓ * u ℓ h * posCostStep c h
+
 /-- Definitional unfolding of `PaperLib.Optimization.coveringLinearObj`. -/
 theorem coveringLinearObj_def {n : ℕ} (w : Fin n → ℝ) (c : α → ℝ)
     (u : Fin n → Fin (posCostCount c) → ℝ) : coveringLinearObj w c u =
@@ -326,34 +361,41 @@ variable (c : α → ℝ) {n : ℕ}
 /-- Forward cumulative tail map `f` sending sorting variables `xSort` to covering variables. -/
 noncomputable def toCovering (xSort : α → Fin n → ℝ) (ℓ : Fin n) (h : Fin (posCostCount c)) : ℝ :=
   ∑ a : α, if posCostLevel c h ≤ c a then xSort a ℓ else 0
+
 /-- Definitional unfolding of `PaperLib.Optimization.toCovering`. -/
 theorem toCovering_def (xSort : α → Fin n → ℝ) :
     toCovering c xSort = fun ℓ h ↦ ∑ a : α, if posCostLevel c h ≤ c a then xSort a ℓ else 0 := by
   unfold toCovering; rfl
+
 /-- Entrywise evaluation formula for `PaperLib.Optimization.toCovering`. -/
 @[grind =] theorem toCovering_apply (xSort : α → Fin n → ℝ) (ℓ : Fin n)
     (h : Fin (posCostCount c)) :
     toCovering c xSort ℓ h = ∑ a : α, if posCostLevel c h ≤ c a then xSort a ℓ else 0 := by
   unfold toCovering; rfl
+
 /-- Extended level difference `u_{ℓ, k} - u_{ℓ, k+1}` with `u_{ℓ, 0} := 1`, `u_{ℓ, |H|+1} := 0`. -/
 noncomputable def coveringSlotMass (u : Fin n → Fin (posCostCount c) → ℝ) (ℓ : Fin n)
     (k : Fin (posCostCount c + 1)) : ℝ := Fin.cases (1 : ℝ) (u ℓ) k - Fin.lastCases (0 : ℝ) (u ℓ) k
+
 /-- Definitional unfolding of `PaperLib.Optimization.coveringSlotMass`. -/
 theorem coveringSlotMass_def (u : Fin n → Fin (posCostCount c) → ℝ) (ℓ : Fin n)
     (k : Fin (posCostCount c + 1)) :
     coveringSlotMass c u ℓ k = Fin.cases (1 : ℝ) (u ℓ) k - Fin.lastCases (0 : ℝ) (u ℓ) k := by
   unfold coveringSlotMass; rfl
+
 /-- Evaluation of `PaperLib.Optimization.coveringSlotMass` at successor level `h.succ`. -/
 @[simp, grind =] theorem coveringSlotMass_succ (u : Fin n → Fin (posCostCount c) → ℝ) (ℓ : Fin n)
     (h : Fin (posCostCount c)) :
     coveringSlotMass c u ℓ h.succ = u ℓ h - Fin.lastCases (0 : ℝ) (u ℓ) h.succ := by
   unfold coveringSlotMass; rfl
+
 /-- Proportional level-set splitting map `g` reconstructing sorting variables from `x` and `u`. -/
 noncomputable def fromCovering (x : α → ℝ) (u : Fin n → Fin (posCostCount c) → ℝ) (a : α)
     (ℓ : Fin n) : ℝ :=
   let denom := ∑ b : α, if c b = c a then x b else 0
   if denom = 0 then 0 else (x a / denom) * ∑ k : Fin (posCostCount c + 1),
     if posCostLevelZero c k = c a then coveringSlotMass c u ℓ k else 0
+
 /-- Definitional unfolding of `PaperLib.Optimization.fromCovering`. -/
 theorem fromCovering_def (x : α → ℝ) (u : Fin n → Fin (posCostCount c) → ℝ) (a : α) (ℓ : Fin n) :
     fromCovering c x u a ℓ = let denom := ∑ b : α, if c b = c a then x b else 0
@@ -372,6 +414,7 @@ private lemma ite_le_sub_ite_lt {β : Type*} [LinearOrder β] (a b : β) (v : �
   · simp [not_le_of_gt hlt, not_lt_of_gt hlt, hlt.ne]
   · simp
   · simp [hgt.le, hgt, hgt.ne']
+
 private lemma exists_eq_ite_of_binary_sum_eq_one {β : Type*} [Fintype β] [DecidableEq β]
     {f : β → ℝ} (hbin : ∀ b : β, f b = 0 ∨ f b = 1) (hsum : ∑ b : β, f b = 1) :
     ∃ b₀ : β, ∀ b : β, f b = if b = b₀ then 1 else 0 := by
@@ -385,6 +428,7 @@ private lemma exists_eq_ite_of_binary_sum_eq_one {β : Type*} [Fintype β] [Deci
   have hpair : ∑ x ∈ ({b, b₀} : Finset β), f x = 2 := by rw [Finset.sum_pair hb, hb1, hb₀]; norm_num
   linarith [hpair ▸
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun x _ _ ↦ hnn x]
+
 private lemma sum_ite_eq_indicator {β : Type*} [Fintype β] [DecidableEq β]
     (p : β → Prop) [DecidablePred p] (b₀ : β) :
     (∑ b : β, if p b then (if b = b₀ then (1 : ℝ) else 0) else 0) = if p b₀ then 1 else 0 := by
@@ -398,6 +442,7 @@ private lemma sum_coveringSlotMass_eq_one (c : α → ℝ) {n : ℕ}
     ∑ k : Fin (posCostCount c + 1), coveringSlotMass c u ℓ k = 1 := by
   simp only [coveringSlotMass_def, Finset.sum_sub_distrib]
   rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc]; simp
+
 private lemma sum_coveringSlotMass_ge_succ_eq (c : α → ℝ) {n : ℕ}
     (u : Fin n → Fin (posCostCount c) → ℝ) (ℓ : Fin n) (h : Fin (posCostCount c)) :
     ∑ k : Fin (posCostCount c + 1), (if h.succ ≤ k then coveringSlotMass c u ℓ k else 0) =
@@ -410,6 +455,7 @@ private lemma sum_coveringSlotMass_ge_succ_eq (c : α → ℝ) {n : ℕ}
   simp only [not_le_of_gt (Fin.succ_pos h), ↓reduceIte, Fin.succ_le_succ_iff, Fin.cases_succ,
     zero_add, Fin.lastCases_castSucc, Fin.lastCases_last, ite_self, add_zero,
     Fin.succ_le_castSucc_iff, ← Finset.sum_sub_distrib]; simp_rw [ite_le_sub_ite_lt]; simp
+
 private lemma sum_levelZero_partition {c : α → ℝ} (hc : ∀ a, 0 ≤ c a) (f : α → ℝ) :
     ∑ k : Fin (posCostCount c + 1),
         (∑ a : α, if c a = posCostLevelZero c k then f a else 0) = ∑ a : α, f a := by
@@ -418,12 +464,14 @@ private lemma sum_levelZero_partition {c : α → ℝ} (hc : ∀ a, 0 ≤ c a) (
   have hiff (k : Fin (posCostCount c + 1)) : c a = posCostLevelZero c k ↔ k = k₀ :=
     ⟨fun h ↦ huniq k h.symm, fun h ↦ h ▸ hk₀.symm⟩
   simp only [hiff, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
 private lemma sum_ge_add_sum_lt_eq {c : α → ℝ} (h : Fin (posCostCount c)) (f : α → ℝ) :
     (∑ a : α, if posCostLevel c h ≤ c a then f a else 0) +
         (∑ a : α, if c a < posCostLevel c h then f a else 0) = ∑ a : α, f a := by
   rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun a _ ↦ ?_
   by_cases hle : posCostLevel c h ≤ c a; · simp [hle, not_lt_of_ge hle]
   simp [hle, lt_of_not_ge hle]
+
 private lemma fromCovering_eq_of_levelZero {c : α → ℝ} {n : ℕ} {x : α → ℝ}
     {u : Fin n → Fin (posCostCount c) → ℝ} {a : α} {k : Fin (posCostCount c + 1)}
     (hk : c a = posCostLevelZero c k) (ℓ : Fin n) : fromCovering c x u a ℓ =
@@ -436,6 +484,7 @@ private lemma fromCovering_eq_of_levelZero {c : α → ℝ} {n : ℕ} {x : α �
   have hiff (k' : Fin (posCostCount c + 1)) : posCostLevelZero c k' = c a ↔ k' = k :=
     ⟨fun h ↦ (posCostLevelZero_strictMono c).injective (h.trans hk), fun h ↦ h ▸ hk.symm⟩
   simp only [hdenom, hiff, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
 /-- **Objective preservation under `toCovering`** for nonnegative costs `c ≥ 0`. -/
 theorem coveringLinearObj_toCovering {n : ℕ} (w : Fin n → ℝ) {c : α → ℝ}
     (hc : ∀ a : α, 0 ≤ c a) (xSort : α → Fin n → ℝ) :
@@ -465,6 +514,7 @@ private lemma coveringSlotMass_nonneg {u : Fin n → Fin (posCostCount c) → �
     simp only [Fin.cases_succ]; cases hs : h.succ using Fin.lastCases with
     | last => simp [(hu.1 ℓ h).1]
     | cast h' => simp [sub_nonneg, hu.2.2.2 ℓ h h' (congrArg Fin.val hs)]
+
 private lemma sum_slot_lastCases_eq {u : Fin n → Fin (posCostCount c) → ℝ}
     (hu : u ∈ CoveringFiber c n x) (k : Fin (posCostCount c + 1)) :
     ∑ ℓ : Fin n, Fin.lastCases (0 : ℝ) (u ℓ) k =
@@ -490,6 +540,7 @@ private lemma sum_slot_lastCases_eq {u : Fin n → Fin (posCostCount c) → ℝ}
           (by simpa [posCostLevelZero_succ, hj] using hgt)
         exact ((posCostLevel c).le_iff_le.mpr (Fin.castSucc_lt_succ_iff.mp hlt)).trans_eq hj⟩
     simp only [hiff]
+
 private lemma sum_slot_coveringSlotMass_succ_eq {u : Fin n → Fin (posCostCount c) → ℝ}
     (hu : u ∈ CoveringFiber c n x) (h : Fin (posCostCount c)) :
     ∑ ℓ : Fin n, coveringSlotMass c u ℓ h.succ =
@@ -497,6 +548,7 @@ private lemma sum_slot_coveringSlotMass_succ_eq {u : Fin n → Fin (posCostCount
   simp_rw [coveringSlotMass_def]
   rw [Finset.sum_sub_distrib, sum_slot_lastCases_eq hu h.succ, posCostLevelZero_succ]
   simp only [Fin.cases_succ, hu.2.1 h, ← Finset.sum_sub_distrib]; simp_rw [ite_le_sub_ite_lt]
+
 private lemma sum_slot_coveringSlotMass_eq {u : Fin n → Fin (posCostCount c) → ℝ}
     (hc : ∀ a, 0 ≤ c a) (hsum : ∑ a : α, x a = (n : ℝ)) (hu : u ∈ CoveringFiber c n x)
     (k : Fin (posCostCount c + 1)) : ∑ ℓ : Fin n, coveringSlotMass c u ℓ k =
@@ -512,6 +564,7 @@ private lemma sum_slot_coveringSlotMass_eq {u : Fin n → Fin (posCostCount c) �
       · simp [← hza]
       · simp [hpa, hpa.ne']
   | succ h => simpa only [posCostLevelZero_succ] using sum_slot_coveringSlotMass_succ_eq hu h
+
 private lemma sum_fromCovering_levelZero_eq {u : Fin n → Fin (posCostCount c) → ℝ}
     (hc : ∀ a, 0 ≤ c a) (hsum : ∑ a : α, x a = (n : ℝ)) (hu : u ∈ CoveringFiber c n x)
     (ℓ : Fin n) (k : Fin (posCostCount c + 1)) :
@@ -538,6 +591,7 @@ private lemma sum_fromCovering_levelZero_eq {u : Fin n → Fin (posCostCount c) 
           (coveringSlotMass c u ℓ k / denom) from rfl, Finset.sum_mul]
       exact Finset.sum_congr rfl fun a _ ↦ by split_ifs <;> ring
     rw [hpull, mul_div_cancel₀ _ hd]
+
 /-- **Right-inverse property of `fromCovering`** for `c ≥ 0`, `∑ x = n`, `u ∈ CoveringFiber`. -/
 theorem toCovering_fromCovering {u : Fin n → Fin (posCostCount c) → ℝ} (hc : ∀ a : α, 0 ≤ c a)
     (hsum : ∑ a : α, x a = (n : ℝ)) (hu : u ∈ CoveringFiber c n x) :
@@ -558,11 +612,13 @@ theorem toCovering_fromCovering {u : Fin n → Fin (posCostCount c) → ℝ} (hc
       · simp [ha, show ¬ posCostLevel c h ≤ posCostLevelZero c k from fun hle ↦ hhk (hiff.mp hle)]
       · simp [ha]
   simp_rw [hinner]; exact sum_coveringSlotMass_ge_succ_eq c u ℓ h
+
 /-- **Objective preservation under `fromCovering`** for `c ≥ 0`, `∑ x = n`, `u ∈ CoveringFiber`. -/
 theorem sortingLinearObj_fromCovering (w : Fin n → ℝ) {u : Fin n → Fin (posCostCount c) → ℝ}
     (hc : ∀ a : α, 0 ≤ c a) (hsum : ∑ a : α, x a = (n : ℝ)) (hu : u ∈ CoveringFiber c n x) :
     sortingLinearObj w c (fromCovering c x u) = coveringLinearObj w c u := by
   rw [← coveringLinearObj_toCovering w hc, toCovering_fromCovering hc hsum hu]
+
 /-- **Feasibility of `fromCovering` in `StaircaseSortingFiber`** for `c ≥ 0`, `x ≥ 0`, `∑ x = n`. -/
 theorem fromCovering_mem_staircaseSortingFiber {u : Fin n → Fin (posCostCount c) → ℝ}
     (hc : ∀ a : α, 0 ≤ c a) (hx : ∀ a : α, 0 ≤ x a) (hsum : ∑ a : α, x a = (n : ℝ))
@@ -594,6 +650,7 @@ theorem fromCovering_mem_staircaseSortingFiber {u : Fin n → Fin (posCostCount 
       by simpa [toCovering_apply] using congr_fun (congr_fun htof ℓ₂) h
     have hpart := sum_ge_add_sum_lt_eq h (fun a ↦ fromCovering c x u a ℓ₂)
     rw [hcol ℓ₂, hu₂] at hpart; linarith [hu.2.2.1 h ℓ₁ ℓ₂ hsucc]
+
 /-- **Forward feasibility of `toCovering`** from `StaircaseSortingFiber` to `CoveringFiber`. -/
 theorem toCovering_mem_coveringFiber_of_mem_staircase {xSort : α → Fin n → ℝ}
     (hxSort : xSort ∈ StaircaseSortingFiber c n x) :
@@ -613,6 +670,7 @@ theorem toCovering_mem_coveringFiber_of_mem_staircase {xSort : α → Fin n → 
     refine Finset.sum_le_sum fun a _ ↦ ?_
     by_cases h₂a : posCostLevel c h₂ ≤ c a; · simp [h₂a, hhle.trans h₂a]
     by_cases h₁a : posCostLevel c h₁ ≤ c a <;> simp [h₂a, h₁a, (hxSort.1 a ℓ).1]
+
 /-- **Inclusion of staircase fiber in sorting fiber** for nonnegative costs `c ≥ 0`. -/
 theorem staircaseSortingFiber_subset_sortingFiber (hc : ∀ a : α, 0 ≤ c a) :
     StaircaseSortingFiber c n x ⊆ SortingFiber c n x := by
@@ -629,12 +687,14 @@ theorem staircaseSortingFiber_subset_sortingFiber (hc : ∀ a : α, 0 ≤ c a) :
   rw [hslot ℓ₁, hslot ℓ₂]
   exact Finset.sum_le_sum fun h _ ↦
     mul_le_mul_of_nonneg_left (hu.2.2.1 h ℓ₁ ℓ₂ hsucc) (posCostStep_pos c h).le
+
 /-- **Feasibility of `fromCovering` in `SortingFiber`** for `c ≥ 0`, `x ≥ 0`, `∑ x = n`. -/
 theorem fromCovering_mem_sortingFiber {u : Fin n → Fin (posCostCount c) → ℝ}
     (hc : ∀ a : α, 0 ≤ c a) (hx : ∀ a : α, 0 ≤ x a) (hsum : ∑ a : α, x a = (n : ℝ))
     (hu : u ∈ CoveringFiber c n x) : fromCovering c x u ∈ SortingFiber c n x :=
   staircaseSortingFiber_subset_sortingFiber hc
     (fromCovering_mem_staircaseSortingFiber hc hx hsum hu)
+
 /-- **Exact image of `StaircaseSortingFiber` under `toCovering`** for `c ≥ 0`, `x ≥ 0`, `∑ x = n`.
 -/
 theorem image_toCovering_staircaseSortingFiber_eq (hc : ∀ a : α, 0 ≤ c a)
@@ -644,6 +704,7 @@ theorem image_toCovering_staircaseSortingFiber_eq (hc : ∀ a : α, 0 ≤ c a)
     (by rintro _ ⟨_, hxS, rfl⟩; exact toCovering_mem_coveringFiber_of_mem_staircase hxS)
     (fun u hu ↦ ⟨fromCovering c x u, fromCovering_mem_staircaseSortingFiber hc hx hsum hu,
       toCovering_fromCovering hc hsum hu⟩)
+
 /-- **Nonemptiness characterization of `SortingFiber`** via `x ≥ 0` and `∑ a, x a = n`. -/
 theorem sortingFiber_nonempty_iff :
     (SortingFiber c n x).Nonempty ↔ (∀ a : α, 0 ≤ x a) ∧ ∑ a : α, x a = (n : ℝ) := by
@@ -661,6 +722,7 @@ theorem sortingFiber_nonempty_iff :
       · simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         exact mul_div_cancel₀ _ hn_pos.ne'
       · simp_rw [div_eq_mul_inv, ← Finset.sum_mul, hsum, mul_inv_cancel₀ hn_pos.ne']
+
 /-- **Nonemptiness characterization of `StaircaseSortingFiber`** via `x ≥ 0` and `∑ a, x a = n`. -/
 theorem staircaseSortingFiber_nonempty_iff :
     (StaircaseSortingFiber c n x).Nonempty ↔ (∀ a : α, 0 ≤ x a) ∧ ∑ a : α, x a = (n : ℝ) := by
@@ -681,6 +743,7 @@ theorem staircaseSortingFiber_nonempty_iff :
       · simp_rw [div_eq_mul_inv, ← Finset.sum_mul, hsum, mul_inv_cancel₀ hn_pos.ne']
       · rw [sum_ge_add_sum_lt_eq h (fun a ↦ x a / (n : ℝ))]
         simp_rw [div_eq_mul_inv, ← Finset.sum_mul, hsum, mul_inv_cancel₀ hn_pos.ne']; exact le_rfl
+
 /-- **Nonemptiness characterization of `CoveringFiber` for `0 < n`.** -/
 theorem coveringFiber_nonempty_iff (hn : 0 < n) :
     (CoveringFiber c n x).Nonempty ↔
@@ -702,6 +765,7 @@ theorem coveringFiber_nonempty_iff (hn : 0 < n) :
     · simp only [S, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       exact mul_div_cancel₀ _ hn_pos.ne'
     · exact div_le_div_of_nonneg_right (hanti (Fin.le_def.mpr (by omega))) hn_pos.le
+
 /-- Any nonnegative marginal vector `x : α → ℝ` summing to `n` has a nonempty covering fiber. -/
 theorem coveringFiber_nonempty_of_sum_eq (hx : ∀ a : α, 0 ≤ x a) (hsum : ∑ a : α, x a = (n : ℝ)) :
     (CoveringFiber c n x).Nonempty := by
@@ -717,6 +781,7 @@ theorem coveringFiber_nonempty_of_sum_eq (hx : ∀ a : α, 0 ≤ x a) (hsum : �
     · have hhle := (posCostLevel c).le_iff_le.mpr hh
       by_cases h₂a : posCostLevel c h₂ ≤ c a; · simp [h₂a, hhle.trans h₂a]
       by_cases h₁a : posCostLevel c h₁ ≤ c a <;> simp [h₂a, h₁a, hx a]
+
 /-- **Lower boundedness of the sorting objective** over `SortingFiber c n x`. -/
 theorem bddBelow_sortingLinearObj_sortingFiber (w : Fin n → ℝ) :
     BddBelow (sortingLinearObj w c '' SortingFiber c n x) := by
@@ -732,6 +797,7 @@ theorem bddBelow_sortingLinearObj_sortingFiber (w : Fin n → ℝ) :
       exact mul_le_of_le_one_right (abs_nonneg _) (hxS.1 a ℓ).2
     exact (neg_le_abs _).trans hle
   linarith
+
 /-- **Lower boundedness of the sorting objective** over `StaircaseSortingFiber c n x`. -/
 theorem bddBelow_sortingLinearObj_staircaseSortingFiber (w : Fin n → ℝ) :
     BddBelow (sortingLinearObj w c '' StaircaseSortingFiber c n x) := by
@@ -747,6 +813,7 @@ theorem bddBelow_sortingLinearObj_staircaseSortingFiber (w : Fin n → ℝ) :
       exact mul_le_of_le_one_right (abs_nonneg _) (hxS.1 a ℓ).2
     exact (neg_le_abs _).trans hle
   linarith
+
 /-- **Lower boundedness of the covering objective** over `CoveringFiber c n x`. -/
 theorem bddBelow_coveringLinearObj_coveringFiber (w : Fin n → ℝ) :
     BddBelow (coveringLinearObj w c '' CoveringFiber c n x) := by
@@ -763,6 +830,7 @@ theorem bddBelow_coveringLinearObj_coveringFiber (w : Fin n → ℝ) :
     have heq : w ℓ * u ℓ h * posCostStep c h = w ℓ * posCostStep c h * u ℓ h := by ring
     exact heq ▸ (neg_le_abs _).trans hle
   linarith
+
 /-- **LP relaxation dominance** between `SortingFiber` and `StaircaseSortingFiber`. -/
 theorem sInf_sortingLinearObj_le_sInf_staircaseSortingFiber (w : Fin n → ℝ)
     (hc : ∀ a : α, 0 ≤ c a) (hx : ∀ a : α, 0 ≤ x a) (hsum : ∑ a : α, x a = (n : ℝ)) :
@@ -771,6 +839,7 @@ theorem sInf_sortingLinearObj_le_sInf_staircaseSortingFiber (w : Fin n → ℝ)
   csInf_le_csInf (bddBelow_sortingLinearObj_sortingFiber w)
     ((staircaseSortingFiber_nonempty_iff.mpr ⟨hx, hsum⟩).image _)
     (Set.image_mono (staircaseSortingFiber_subset_sortingFiber hc))
+
 /-- **LP relaxation equality** between `StaircaseSortingFiber` and `CoveringFiber`. -/
 theorem sInf_staircaseSortingFiber_eq_sInf_coveringLinearObj (w : Fin n → ℝ)
     (hc : ∀ a : α, 0 ≤ c a) (hx : ∀ a : α, 0 ≤ x a) (hsum : ∑ a : α, x a = (n : ℝ)) :
@@ -781,6 +850,7 @@ theorem sInf_staircaseSortingFiber_eq_sInf_coveringLinearObj (w : Fin n → ℝ)
     rw [← image_toCovering_staircaseSortingFiber_eq hc hx hsum, Set.image_image]
     exact Set.image_congr fun xSort _ ↦ (coveringLinearObj_toCovering w hc xSort).symm
   rw [himg]
+
 /-- **Binary sorting points map to binary covering points.** -/
 theorem toCovering_mem_coveringFiber_of_binary {xSort : α → Fin n → ℝ}
     (hxSort : xSort ∈ SortingFiber c n x) (hbin : ∀ a ℓ, xSort a ℓ = 0 ∨ xSort a ℓ = 1) :
@@ -808,6 +878,7 @@ theorem toCovering_mem_coveringFiber_of_binary {xSort : α → Fin n → ℝ}
     have hhle := (posCostLevel c).le_iff_le.mpr (Fin.le_def.mpr (by omega) : h₁ ≤ h₂)
     by_cases h₂p : posCostLevel c h₂ ≤ c (pick ℓ); · simp [h₂p, hhle.trans h₂p]
     split_ifs <;> norm_num
+
 /-- **Integral binary reconstruction** for `c ≥ 0` and `{0, 1}`-valued `x` and `u`. -/
 theorem exists_binary_sortingFiber_of_binary_coveringFiber
     {u : Fin n → Fin (posCostCount c) → ℝ} (hc : ∀ a : α, 0 ≤ c a)
@@ -906,6 +977,7 @@ theorem marginal_fibers_eq_of_subset {α : Type*} [Fintype α] (c : α → ℝ) 
       fun x hx ↦ ⟨hx, staircaseSortingFiber_nonempty_iff.mpr (hX hx)⟩,
     Set.Subset.antisymm (fun _ h ↦ h.1)
       fun x hx ↦ ⟨hx, coveringFiber_nonempty_of_sum_eq (hX hx).1 (hX hx).2⟩⟩
+
 /-- **Marginal projection equality** across `CoveringFiber`, `StaircaseSortingFiber`, and
 `SortingFiber` over `{x ≥ 0 | ∑ x = n}`. -/
 theorem marginal_coveringFiber_eq_sortingFiber {α : Type*} [Fintype α] (c : α → ℝ) (n : ℕ) :
@@ -914,6 +986,7 @@ theorem marginal_coveringFiber_eq_sortingFiber {α : Type*} [Fintype α] (c : α
   ext x; simp only [Set.mem_ofPred_eq, sortingFiber_nonempty_iff]; constructor
   · rintro ⟨hx, hsum, -⟩; exact ⟨hx, hsum, hx, hsum⟩
   · rintro ⟨hx, hsum, -⟩; exact ⟨hx, hsum, coveringFiber_nonempty_of_sum_eq hx hsum⟩
+
 /-- **Explicit `Fin 3` (`n = 2`) fractional counterexample** separating `toCovering c ''
 SortingFiber c 2 x` from `CoveringFiber c 2 x` and `StaircaseSortingFiber`. -/
 theorem exists_fin3_mem_sortingFiber_toCovering_not_mem_coveringFiber :
@@ -954,25 +1027,30 @@ noncomputable def posCostIndexEquiv : Fin (posCostCount c) ≃ α where
   right_inv a := hc_inj ((exists_eq_posCostLevel c
     (existsUnique_posCostLevel_eq_of_pos (hc_pos a)).choose).choose_spec.trans
     (existsUnique_posCostLevel_eq_of_pos (hc_pos a)).choose_spec.1)
+
 /-- Evaluating `c` at `posCostIndexEquiv c hc_pos hc_inj h` yields `posCostLevel c h`. -/
 theorem c_posCostIndexEquiv_apply (h : Fin (posCostCount c)) :
     c (posCostIndexEquiv c hc_pos hc_inj h) = posCostLevel c h :=
   (exists_eq_posCostLevel c h).choose_spec
+
 /-- Evaluating `posCostLevel c` at `(posCostIndexEquiv c hc_pos hc_inj).symm a` yields `c a`. -/
 @[simp, grind =] theorem posCostLevel_posCostIndexEquiv_symm_apply (a : α) :
     posCostLevel c ((posCostIndexEquiv c hc_pos hc_inj).symm a) = c a :=
   (existsUnique_posCostLevel_eq_of_pos (hc_pos a)).choose_spec.1
+
 /-- Uniqueness of the ordering equivalence `Fin (posCostCount c) ≃ α` satisfying
 `∀ h, c (e h) = posCostLevel c h` when `c` is injective. -/
 theorem eq_posCostIndexEquiv_of_c_eq {e : Fin (posCostCount c) ≃ α}
     (he : ∀ h : Fin (posCostCount c), c (e h) = posCostLevel c h) :
     e = posCostIndexEquiv c hc_pos hc_inj := by
   ext h; exact hc_inj ((he h).trans (c_posCostIndexEquiv_apply c hc_pos hc_inj h).symm)
+
 /-- Under strictly positive injective `c`, `posCostLevel c h ≤ c (posCostIndexEquiv ... r) ↔ h ≤ r`.
 -/
 theorem posCostLevel_le_c_posCostIndexEquiv_iff (h r : Fin (posCostCount c)) :
     posCostLevel c h ≤ c (posCostIndexEquiv c hc_pos hc_inj r) ↔ h ≤ r := by
   rw [c_posCostIndexEquiv_apply c hc_pos hc_inj r]; exact (posCostLevel c).le_iff_le
+
 /-- Upper-triangular summation formula for `toCovering c xSort` under strictly positive injective
 costs `c`. -/
 theorem toCovering_eq_sum_ge_of_injective {n : ℕ} (xSort : α → Fin n → ℝ) (ℓ : Fin n)
@@ -981,21 +1059,25 @@ theorem toCovering_eq_sum_ge_of_injective {n : ℕ} (xSort : α → Fin n → �
       if h ≤ r then xSort (posCostIndexEquiv c hc_pos hc_inj r) ℓ else 0 := by
   rw [toCovering_apply, ← Equiv.sum_comp (posCostIndexEquiv c hc_pos hc_inj)]
   simp only [posCostLevel_le_c_posCostIndexEquiv_iff]
+
 /-- Explicit bidiagonal difference inverse `f⁻¹` for strictly positive injective costs. -/
 noncomputable def fromCoveringNoTies {n : ℕ} (u : Fin n → Fin (posCostCount c) → ℝ)
     (a : α) (ℓ : Fin n) : ℝ :=
   coveringSlotMass c u ℓ ((posCostIndexEquiv c hc_pos hc_inj).symm a).succ
+
 /-- Definitional unfolding of `PaperLib.Optimization.fromCoveringNoTies`. -/
 theorem fromCoveringNoTies_def {n : ℕ} (u : Fin n → Fin (posCostCount c) → ℝ) (a : α) (ℓ : Fin n) :
     fromCoveringNoTies c hc_pos hc_inj u a ℓ =
       coveringSlotMass c u ℓ ((posCostIndexEquiv c hc_pos hc_inj).symm a).succ := by
   unfold fromCoveringNoTies; rfl
+
 /-- Evaluating `fromCoveringNoTies` at `posCostIndexEquiv c hc_pos hc_inj h` yields the bidiagonal
 difference `u ℓ h - u ℓ (h + 1)`. -/
 @[simp, grind =] theorem fromCoveringNoTies_posCostIndexEquiv {n : ℕ}
     (u : Fin n → Fin (posCostCount c) → ℝ) (h : Fin (posCostCount c)) (ℓ : Fin n) :
     fromCoveringNoTies c hc_pos hc_inj u (posCostIndexEquiv c hc_pos hc_inj h) ℓ =
       u ℓ h - Fin.lastCases (0 : ℝ) (u ℓ) h.succ := by simp [fromCoveringNoTies_def]
+
 /-- **Right inverse on the entire ambient space** for strictly positive injective costs `c`. -/
 @[simp] theorem toCovering_fromCoveringNoTies {n : ℕ} (u : Fin n → Fin (posCostCount c) → ℝ) :
     toCovering c (fromCoveringNoTies c hc_pos hc_inj u) = u := by
@@ -1004,6 +1086,7 @@ difference `u ℓ h - u ℓ (h + 1)`. -/
   simp only [not_le_of_gt (Fin.succ_pos h), ↓reduceIte, Fin.succ_le_succ_iff,
     coveringSlotMass_succ, zero_add] at htail
   simpa only [fromCoveringNoTies_posCostIndexEquiv] using htail
+
 /-- **Left inverse on the entire ambient space** for strictly positive injective costs `c`. -/
 @[simp] theorem fromCoveringNoTies_toCovering {n : ℕ} (xSort : α → Fin n → ℝ) :
     fromCoveringNoTies c hc_pos hc_inj (toCovering c xSort) = xSort := by
@@ -1027,6 +1110,7 @@ difference `u ℓ h - u ℓ (h + 1)`. -/
         simp [show (h' ≤ j ↔ h < j) by simp only [Fin.le_def, Fin.lt_def]; omega]
   rw [hu₁, hu₂, ← Finset.sum_sub_distrib]; simp_rw [ite_le_sub_ite_lt]
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, h, e.apply_symm_apply a]
+
 /-- **Labbé's recursive piecewise-minimum reconstruction formula** under no ties. -/
 noncomputable def labbeFromCovering {n : ℕ} (x : α → ℝ)
     (u : Fin n → Fin (posCostCount c) → ℝ) (a : α) (ℓ : Fin n) : ℝ :=
@@ -1036,6 +1120,7 @@ noncomputable def labbeFromCovering {n : ℕ} (x : α → ℝ)
     labbeFromCovering x u a k.1) (coveringSlotMass c u ℓ h.succ)
 termination_by (ℓ : ℕ)
 decreasing_by exact (Finset.mem_filter.mp k.2).2
+
 /-- Unfolding equation for `PaperLib.Optimization.labbeFromCovering` in terms of
 `∑ k : Fin n, if k < ℓ`. -/
 theorem labbeFromCovering_def {n : ℕ} (x : α → ℝ) (u : Fin n → Fin (posCostCount c) → ℝ)
@@ -1057,10 +1142,12 @@ theorem posCostCount_eq_card_of_injective : posCostCount c = Fintype.card α := 
   rw [posCostCount_def, posCostValues_def, Finset.filter_eq_self.mpr fun r hr ↦ by
     rcases Finset.mem_image.mp hr with ⟨a, -, rfl⟩; exact hc_pos a]
   rw [Finset.card_image_of_injective _ hc_inj, Finset.card_univ]
+
 include hc_pos hc_inj in
 /-- **Injectivity of `toCovering`** under strictly positive injective costs `c`. -/
 theorem injective_toCovering_of_injective {n : ℕ} : Function.Injective (toCovering c (n := n)) :=
   Function.LeftInverse.injective (fromCoveringNoTies_toCovering c hc_pos hc_inj)
+
 private lemma sum_slot_coveringSlotMass_noTies {n : ℕ} {x : α → ℝ}
     {u : Fin n → Fin (posCostCount c) → ℝ} (hu : u ∈ CoveringFiber c n x) (a : α) :
     ∑ k : Fin n, coveringSlotMass c u k ((posCostIndexEquiv c hc_pos hc_inj).symm a).succ =
@@ -1071,6 +1158,7 @@ private lemma sum_slot_coveringSlotMass_noTies {n : ℕ} {x : α → ℝ}
     ⟨fun hb ↦ hc_inj (hb.trans (posCostLevel_posCostIndexEquiv_symm_apply c hc_pos hc_inj a)),
       fun hb ↦ hb ▸ (posCostLevel_posCostIndexEquiv_symm_apply c hc_pos hc_inj a).symm⟩
   simp only [hiff, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
 /-- **Coincidence of `fromCovering` and `fromCoveringNoTies`** on `CoveringFiber c n x`. -/
 theorem fromCovering_eq_fromCoveringNoTies {n : ℕ} {x : α → ℝ}
     {u : Fin n → Fin (posCostCount c) → ℝ} (hu : u ∈ CoveringFiber c n x) :
@@ -1088,6 +1176,7 @@ theorem fromCovering_eq_fromCoveringNoTies {n : ℕ} {x : α → ℝ}
     exact ((Finset.sum_eq_zero_iff_of_nonneg fun ℓ' _ ↦ coveringSlotMass_nonneg hu ℓ' h.succ).mp
       ((sum_slot_coveringSlotMass_noTies hc_pos hc_inj hu a).trans hxa) ℓ (Finset.mem_univ ℓ)).symm
   · simp only [hxa, ↓reduceIte, div_self hxa, one_mul]; rfl
+
 /-- **Feasibility of `fromCoveringNoTies`** in `StaircaseSortingFiber c n x` for
 `u ∈ CoveringFiber c n x` when `c` is strictly positive and injective, `x ≥ 0`, and `∑ x = n`. -/
 theorem fromCoveringNoTies_mem_staircaseSortingFiber {n : ℕ} {x : α → ℝ}
@@ -1096,6 +1185,7 @@ theorem fromCoveringNoTies_mem_staircaseSortingFiber {n : ℕ} {x : α → ℝ}
     fromCoveringNoTies c hc_pos hc_inj u ∈ StaircaseSortingFiber c n x := by
   rw [← fromCovering_eq_fromCoveringNoTies hc_pos hc_inj hu]
   exact fromCovering_mem_staircaseSortingFiber (fun a ↦ (hc_pos a).le) hx hsum hu
+
 include hc_pos hc_inj in
 /-- **Restricted bijection `StaircaseSortingFiber c n x ≃ CoveringFiber c n x`** induced by
 `toCovering c` under strictly positive injective costs `c`, `x ≥ 0`, and `∑ x = n`. -/
@@ -1107,6 +1197,7 @@ theorem bijOn_toCovering_staircaseSortingFiber {n : ℕ} {x : α → ℝ} (hx : 
   exact ⟨fromCoveringNoTies c hc_pos hc_inj u,
     fromCoveringNoTies_mem_staircaseSortingFiber hc_pos hc_inj hx hsum hu,
     toCovering_fromCoveringNoTies c hc_pos hc_inj u⟩
+
 /-- **Coincidence of Labbé's piecewise-minimum formula with `fromCoveringNoTies`**. -/
 theorem labbeFromCovering_eq_fromCoveringNoTies {n : ℕ} {x : α → ℝ}
     {u : Fin n → Fin (posCostCount c) → ℝ} (hu : u ∈ CoveringFiber c n x) :

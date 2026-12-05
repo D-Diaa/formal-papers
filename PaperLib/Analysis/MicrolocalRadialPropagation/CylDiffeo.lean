@@ -62,10 +62,15 @@ lemma ext {H : Type} {x y : ULiftHilbert.{u} H} (h : x.val = y.val) : x = y := b
   congr
 
 instance {H : Type} [Zero H] : Zero (ULiftHilbert.{u} H) := ⟨⟨0⟩⟩
+
 instance {H : Type} [Add H] : Add (ULiftHilbert.{u} H) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance {H : Type} [Neg H] : Neg (ULiftHilbert.{u} H) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance {H : Type} [Sub H] : Sub (ULiftHilbert.{u} H) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance {H : Type} [SMul ℕ H] : SMul ℕ (ULiftHilbert.{u} H) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance {H : Type} [SMul ℤ H] : SMul ℤ (ULiftHilbert.{u} H) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
 
 instance {H : Type} [AddCommGroup H] : AddCommGroup (ULiftHilbert.{u} H) :=

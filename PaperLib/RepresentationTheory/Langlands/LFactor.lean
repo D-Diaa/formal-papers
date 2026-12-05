@@ -178,6 +178,7 @@ noncomputable def Equiv.unramifiedMonodromyLinearEquiv
     (he : e.toIntertwiningMap.IsWeilDeligneHom N₁ N₂)
     (v : unramifiedMonodromySubmodule I ρ₁ N₁) :
     (e.unramifiedMonodromyLinearEquiv I he v : V₂) = e v.1 := by rfl
+
 @[simp, grind =] theorem Equiv.coe_unramifiedMonodromyLinearEquiv_symm_apply
     (he : e.toIntertwiningMap.IsWeilDeligneHom N₁ N₂)
     (w : unramifiedMonodromySubmodule I ρ₂ N₂) :
@@ -242,9 +243,11 @@ noncomputable def unramifiedMonodromyProdLinearEquiv :
 @[simp, grind =] theorem fst_unramifiedMonodromyProdLinearEquiv_apply
     (x : unramifiedMonodromySubmodule I (ρ₁.prod ρ₂) (N₁.prodMap N₂)) :
     ((unramifiedMonodromyProdLinearEquiv I ρ₁ ρ₂ N₁ N₂ x).1 : V₁) = x.1.1 := by rfl
+
 @[simp, grind =] theorem snd_unramifiedMonodromyProdLinearEquiv_apply
     (x : unramifiedMonodromySubmodule I (ρ₁.prod ρ₂) (N₁.prodMap N₂)) :
     ((unramifiedMonodromyProdLinearEquiv I ρ₁ ρ₂ N₁ N₂ x).2 : V₂) = x.1.2 := by rfl
+
 @[simp, grind =] theorem coe_unramifiedMonodromyProdLinearEquiv_symm_apply
     (y : unramifiedMonodromySubmodule I ρ₁ N₁ × unramifiedMonodromySubmodule I ρ₂ N₂) :
     ((unramifiedMonodromyProdLinearEquiv I ρ₁ ρ₂ N₁ N₂).symm y : V₁ × V₂) =
@@ -331,6 +334,7 @@ noncomputable def steinbergUnramifiedLinearEquiv :
 
 @[simp, grind =] theorem coe_steinbergUnramifiedLinearEquiv_apply (c : ℚ) (i : Fin 2) :
     (steinbergUnramifiedLinearEquiv c : Fin 2 → ℚ) i = if i = 0 then c else 0 := by rfl
+
 @[simp, grind =] theorem steinbergUnramifiedLinearEquiv_symm_apply
     (v : unramifiedMonodromySubmodule ⊥ steinbergRep steinbergMonodromy) :
     steinbergUnramifiedLinearEquiv.symm v = v.1 0 := by rfl

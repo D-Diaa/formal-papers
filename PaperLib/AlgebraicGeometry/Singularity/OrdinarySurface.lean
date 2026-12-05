@@ -58,22 +58,28 @@ section PrivateHelpers
 
 private lemma span_mem₀ {α : Type*} [CommRing α] {a : α} {s : Set α} :
     a ∈ Ideal.span (insert a s) := Ideal.subset_span (Set.mem_insert a s)
+
 private lemma span_mem₁ {α : Type*} [CommRing α] {a b : α} {s : Set α} :
     b ∈ Ideal.span (insert a (insert b s)) :=
   Ideal.subset_span (Set.mem_insert_of_mem a (Set.mem_insert b s))
+
 private lemma span_mem₁_last {α : Type*} [CommRing α] {a b : α} :
     b ∈ Ideal.span ({a, b} : Set α) :=
   Ideal.subset_span (Set.mem_insert_of_mem a (Set.mem_singleton b))
+
 private lemma span_mem₂ {α : Type*} [CommRing α] {a b c : α} {s : Set α} :
     c ∈ Ideal.span (insert a (insert b (insert c s))) :=
   Ideal.subset_span (Set.mem_insert_of_mem a (Set.mem_insert_of_mem b (Set.mem_insert c s)))
+
 private lemma span_mem₂_last {α : Type*} [CommRing α] {a b c : α} :
     c ∈ Ideal.span ({a, b, c} : Set α) :=
   Ideal.subset_span (Set.mem_insert_of_mem a (Set.mem_insert_of_mem b (Set.mem_singleton c)))
+
 private lemma span_mem₃_last {α : Type*} [CommRing α] {a b c d : α} :
     d ∈ Ideal.span ({a, b, c, d} : Set α) :=
   Ideal.subset_span (Set.mem_insert_of_mem a (Set.mem_insert_of_mem b
     (Set.mem_insert_of_mem c (Set.mem_singleton d))))
+
 private lemma sq_mem {α : Type*} [CommRing α] {I : Ideal α} {a : α} (h : a ∈ I) :
     a ^ 2 ∈ I := by rw [sq]; exact Ideal.mul_mem_left I a h
 
@@ -173,62 +179,81 @@ variable {R : Type*} [CommRing R]
 
 /-- The normal-crossing double line (nodal surface) polynomial $x^2 - y^2 \in R[x, y, z]$. -/
 noncomputable def nodalSurfacePoly : MvPolynomial (Fin 3) R := X 0 ^ 2 - X 1 ^ 2
+
 theorem nodalSurfacePoly_def :
     (nodalSurfacePoly : MvPolynomial (Fin 3) R) = X 0 ^ 2 - X 1 ^ 2 := by rfl
+
 /-- Factorization of the nodal surface polynomial as $(x - y)(x + y)$. -/
 theorem nodalSurfacePoly_eq_mul :
     (nodalSurfacePoly : MvPolynomial (Fin 3) R) = (X 0 - X 1) * (X 0 + X 1) := by
   rw [nodalSurfacePoly_def]; ring
+
 @[simp, grind =] theorem eval_nodalSurfacePoly (x : Fin 3 → R) :
     eval x nodalSurfacePoly = x 0 ^ 2 - x 1 ^ 2 := by simp [nodalSurfacePoly_def]
+
 @[simp, grind =] theorem aeval_nodalSurfacePoly {S : Type*} [CommRing S] [Algebra R S]
     (x : Fin 3 → S) : aeval x (nodalSurfacePoly (R := R)) = x 0 ^ 2 - x 1 ^ 2 := by
   simp [nodalSurfacePoly_def]
+
 @[simp, grind =] theorem pderiv_nodalSurfacePoly_zero :
     pderiv 0 (nodalSurfacePoly (R := R)) = 2 * X 0 := by simp [nodalSurfacePoly_def]
+
 @[simp, grind =] theorem pderiv_nodalSurfacePoly_one :
     pderiv 1 (nodalSurfacePoly (R := R)) = -(2 * X 1) := by simp [nodalSurfacePoly_def]
+
 @[simp, grind =] theorem pderiv_nodalSurfacePoly_two :
     pderiv 2 (nodalSurfacePoly (R := R)) = 0 := by simp [nodalSurfacePoly_def]
 
 /-- The Whitney umbrella (pinch point) surface polynomial $x^2 - z y^2 \in R[x, y, z]$. -/
 noncomputable def whitneyPinchPoly : MvPolynomial (Fin 3) R := X 0 ^ 2 - X 2 * X 1 ^ 2
+
 theorem whitneyPinchPoly_def :
     (whitneyPinchPoly : MvPolynomial (Fin 3) R) = X 0 ^ 2 - X 2 * X 1 ^ 2 := by rfl
+
 @[simp, grind =] theorem eval_whitneyPinchPoly (x : Fin 3 → R) :
     eval x whitneyPinchPoly = x 0 ^ 2 - x 2 * x 1 ^ 2 := by simp [whitneyPinchPoly_def]
+
 @[simp, grind =] theorem aeval_whitneyPinchPoly {S : Type*} [CommRing S] [Algebra R S]
     (x : Fin 3 → S) : aeval x (whitneyPinchPoly (R := R)) = x 0 ^ 2 - x 2 * x 1 ^ 2 := by
   simp [whitneyPinchPoly_def]
+
 @[simp, grind =] theorem pderiv_whitneyPinchPoly_zero :
     pderiv 0 (whitneyPinchPoly (R := R)) = 2 * X 0 := by simp [whitneyPinchPoly_def]
+
 @[simp, grind =] theorem pderiv_whitneyPinchPoly_one :
     pderiv 1 (whitneyPinchPoly (R := R)) = -(2 * X 1 * X 2) := by
   simp only [whitneyPinchPoly_def, map_sub, pderiv_pow, pderiv_mul, pderiv_X_self,
     pderiv_X_of_ne (by decide : (0 : Fin 3) ≠ 1), pderiv_X_of_ne (by decide : (2 : Fin 3) ≠ 1)]
   ring
+
 @[simp, grind =] theorem pderiv_whitneyPinchPoly_two :
     pderiv 2 (whitneyPinchPoly (R := R)) = -(X 1 ^ 2) := by simp [whitneyPinchPoly_def]
 
 /-- The ordinary triple point surface polynomial $x y z \in R[x, y, z]$. -/
 noncomputable def ordinaryTriplePoly : MvPolynomial (Fin 3) R := X 0 * X 1 * X 2
+
 theorem ordinaryTriplePoly_def :
     (ordinaryTriplePoly : MvPolynomial (Fin 3) R) = X 0 * X 1 * X 2 := by rfl
+
 @[simp, grind =] theorem eval_ordinaryTriplePoly (x : Fin 3 → R) :
     eval x ordinaryTriplePoly = x 0 * x 1 * x 2 := by simp [ordinaryTriplePoly_def]
+
 @[simp, grind =] theorem aeval_ordinaryTriplePoly {S : Type*} [CommRing S] [Algebra R S]
     (x : Fin 3 → S) : aeval x (ordinaryTriplePoly (R := R)) = x 0 * x 1 * x 2 := by
   simp [ordinaryTriplePoly_def]
+
 @[simp, grind =] theorem pderiv_ordinaryTriplePoly_zero :
     pderiv 0 (ordinaryTriplePoly (R := R)) = X 1 * X 2 := by
   simp only [ordinaryTriplePoly_def, pderiv_mul, pderiv_X_self,
     pderiv_X_of_ne (by decide : (1 : Fin 3) ≠ 0), pderiv_X_of_ne (by decide : (2 : Fin 3) ≠ 0)]
   ring
+
 @[simp, grind =] theorem pderiv_ordinaryTriplePoly_one :
     pderiv 1 (ordinaryTriplePoly (R := R)) = X 0 * X 2 := by
   simp only [ordinaryTriplePoly_def, pderiv_mul, pderiv_X_self,
     pderiv_X_of_ne (by decide : (0 : Fin 3) ≠ 1), pderiv_X_of_ne (by decide : (2 : Fin 3) ≠ 1)]
   ring
+
 @[simp, grind =] theorem pderiv_ordinaryTriplePoly_two :
     pderiv 2 (ordinaryTriplePoly (R := R)) = X 0 * X 1 := by simp [ordinaryTriplePoly_def]
 
@@ -236,27 +261,34 @@ theorem ordinaryTriplePoly_def :
 curve polynomial $h \in R[x, y]$. -/
 noncomputable def doubleCoverSurfacePoly (h : MvPolynomial (Fin 2) R) : MvPolynomial (Fin 3) R :=
   X 2 ^ 2 - rename Fin.castSucc h
+
 theorem doubleCoverSurfacePoly_def (h : MvPolynomial (Fin 2) R) :
     doubleCoverSurfacePoly h = X 2 ^ 2 - rename Fin.castSucc h := by rfl
+
 @[simp, grind =] theorem eval_doubleCoverSurfacePoly
     (h : MvPolynomial (Fin 2) R) (x : Fin 3 → R) :
     eval x (doubleCoverSurfacePoly h) = x 2 ^ 2 - eval (x ∘ Fin.castSucc) h := by
   simp [doubleCoverSurfacePoly_def, eval_rename]
+
 @[simp, grind =] theorem aeval_doubleCoverSurfacePoly {S : Type*} [CommRing S] [Algebra R S]
     (h : MvPolynomial (Fin 2) R) (x : Fin 3 → S) :
     aeval x (doubleCoverSurfacePoly h) = x 2 ^ 2 - aeval (x ∘ Fin.castSucc) h := by
   simp [doubleCoverSurfacePoly_def, aeval_rename]
+
 theorem pderiv_doubleCoverSurfacePoly_castSucc (h : MvPolynomial (Fin 2) R) (i : Fin 2) :
     pderiv i.castSucc (doubleCoverSurfacePoly h) = -rename Fin.castSucc (pderiv i h) := by
   have hne : (2 : Fin 3) ≠ i.castSucc := by fin_cases i <;> decide
   rw [doubleCoverSurfacePoly_def, map_sub, pderiv_pow, pderiv_X_of_ne hne, mul_zero, zero_sub,
     pderiv_rename (Fin.castSucc_injective 2)]
+
 @[simp, grind =] theorem pderiv_doubleCoverSurfacePoly_zero (h : MvPolynomial (Fin 2) R) :
     pderiv 0 (doubleCoverSurfacePoly h) = -rename Fin.castSucc (pderiv 0 h) :=
   pderiv_doubleCoverSurfacePoly_castSucc h 0
+
 @[simp, grind =] theorem pderiv_doubleCoverSurfacePoly_one (h : MvPolynomial (Fin 2) R) :
     pderiv 1 (doubleCoverSurfacePoly h) = -rename Fin.castSucc (pderiv 1 h) :=
   pderiv_doubleCoverSurfacePoly_castSucc h 1
+
 @[simp, grind =] theorem pderiv_doubleCoverSurfacePoly_two (h : MvPolynomial (Fin 2) R) :
     pderiv 2 (doubleCoverSurfacePoly h) = 2 * X 2 := by
   have hnot : (2 : Fin 3) ∉ Set.range (Fin.castSucc : Fin 2 → Fin 3) := by
@@ -277,17 +309,22 @@ subscheme of the hypersurface $F = 0$. -/
 noncomputable def singularJacobianIdeal {σ : Type*} (F : MvPolynomial σ R) :
     Ideal (MvPolynomial σ R) :=
   Ideal.span ({F} ∪ Set.range (fun i ↦ pderiv i F))
+
 theorem singularJacobianIdeal_def {σ : Type*} (F : MvPolynomial σ R) :
     singularJacobianIdeal F = Ideal.span ({F} ∪ Set.range (fun i ↦ pderiv i F)) := by rfl
+
 @[simp] theorem self_mem_singularJacobianIdeal {σ : Type*} (F : MvPolynomial σ R) :
     F ∈ singularJacobianIdeal F := Ideal.subset_span (Set.mem_union_left _ rfl)
+
 @[simp] theorem pderiv_mem_singularJacobianIdeal {σ : Type*} (F : MvPolynomial σ R) (i : σ) :
     pderiv i F ∈ singularJacobianIdeal F := Ideal.subset_span (Set.mem_union_right _ ⟨i, rfl⟩)
+
 @[simp, grind =] theorem singularJacobianIdeal_le_iff {σ : Type*} {F : MvPolynomial σ R}
     {I : Ideal (MvPolynomial σ R)} :
     singularJacobianIdeal F ≤ I ↔ F ∈ I ∧ ∀ i, pderiv i F ∈ I := by
   rw [singularJacobianIdeal_def, Ideal.span_le, Set.union_subset_iff, Set.singleton_subset_iff,
     Set.range_subset_iff]; rfl
+
 theorem singularJacobianIdeal_eq_sup {σ : Type*} (F : MvPolynomial σ R) :
     singularJacobianIdeal F = Ideal.span {F} ⊔ Ideal.span (Set.range (fun i ↦ pderiv i F)) := by
   rw [singularJacobianIdeal_def, Ideal.span_union]
@@ -521,6 +558,7 @@ noncomputable def whitneyEmbeddedQuotEquiv :
 @[simp, grind =] theorem whitneyEmbeddedQuotEquiv_mk (P : MvPolynomial (Fin 3) R) :
     whitneyEmbeddedQuotEquiv (Ideal.Quotient.mk _ P) = (eval 0 P, eval 0 (pderiv 1 P)) := by
   change whitneyEmbeddedEvalLin P = _; exact whitneyEmbeddedEvalLin_apply P
+
 @[simp, grind =] theorem whitneyEmbeddedQuotEquiv_symm_apply (ab : R × R) :
     (whitneyEmbeddedQuotEquiv (R := R)).symm ab = Ideal.Quotient.mk _ (C ab.1 + C ab.2 * X 1) := by
   rfl
@@ -601,23 +639,30 @@ $F \in R[X_0, \dots, X_n]$ with respect to a pole $p \in R^{n+1}$. -/
 noncomputable def firstPolar (p : Fin (n + 1) → R) (F : MvPolynomial (Fin (n + 1)) R) :
     MvPolynomial (Fin (n + 1)) R :=
   ∑ i, C (p i) * pderiv i F
+
 theorem firstPolar_def (p : Fin (n + 1) → R) (F : MvPolynomial (Fin (n + 1)) R) :
     firstPolar p F = ∑ i, C (p i) * pderiv i F := by rfl
+
 @[simp, grind =] theorem eval_firstPolar (p x : Fin (n + 1) → R)
     (F : MvPolynomial (Fin (n + 1)) R) :
     eval x (firstPolar p F) = ∑ i, p i * eval x (pderiv i F) := by simp [firstPolar_def]
+
 @[simp, grind =] theorem aeval_firstPolar {S : Type*} [CommSemiring S] [Algebra R S]
     (p : Fin (n + 1) → R) (x : Fin (n + 1) → S) (F : MvPolynomial (Fin (n + 1)) R) :
     aeval x (firstPolar p F) = ∑ i, algebraMap R S (p i) * aeval x (pderiv i F) := by
   simp [firstPolar_def]
+
 @[simp] theorem firstPolar_zero (F : MvPolynomial (Fin (n + 1)) R) :
     firstPolar (0 : Fin (n + 1) → R) F = 0 := by simp [firstPolar_def]
+
 theorem firstPolar_add (p q : Fin (n + 1) → R) (F : MvPolynomial (Fin (n + 1)) R) :
     firstPolar (p + q) F = firstPolar p F + firstPolar q F := by
   simp [firstPolar_def, add_mul, Finset.sum_add_distrib]
+
 theorem firstPolar_smul (c : R) (p : Fin (n + 1) → R) (F : MvPolynomial (Fin (n + 1)) R) :
     firstPolar (c • p) F = C c * firstPolar p F := by
   simp [firstPolar_def, Finset.mul_sum, mul_assoc]
+
 @[simp] theorem firstPolar_single (i : Fin (n + 1)) (c : R) (F : MvPolynomial (Fin (n + 1)) R) :
     firstPolar (Pi.single i c) F = C c * pderiv i F := by
   rw [firstPolar_def, Finset.sum_eq_single i]
@@ -678,12 +723,15 @@ theorem firstPolar_whitneyPinchPoly (p : Fin 3 → R) :
 
 theorem eval_zero_firstPolar_whitneyPinchPoly (p : Fin 3 → R) :
     eval 0 (firstPolar p whitneyPinchPoly) = 0 := by simp [firstPolar_whitneyPinchPoly]
+
 theorem eval_zero_pderiv_firstPolar_whitneyPinchPoly_zero (p : Fin 3 → R) :
     eval 0 (pderiv 0 (firstPolar p whitneyPinchPoly)) = 2 * p 0 := by
   rw [firstPolar_whitneyPinchPoly]; simp
+
 theorem eval_zero_pderiv_firstPolar_whitneyPinchPoly_one (p : Fin 3 → R) :
     eval 0 (pderiv 1 (firstPolar p whitneyPinchPoly)) = 0 := by
   rw [firstPolar_whitneyPinchPoly]; simp
+
 theorem eval_zero_pderiv_firstPolar_whitneyPinchPoly_two (p : Fin 3 → R) :
     eval 0 (pderiv 2 (firstPolar p whitneyPinchPoly)) = 0 := by
   rw [firstPolar_whitneyPinchPoly]; simp

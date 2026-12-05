@@ -61,6 +61,7 @@ private lemma sum_range_eq_of_natDegree_le {F : Type*} [Semiring F] {P : F[X]} {
     Finset.sum_eq_zero fun x _ ↦ by
       rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), zero_mul]
   rw [hzero, add_zero]
+
 private lemma charTwo_add_self {F : Type*} [CommRing F] [CharP F 2] (x : F) : x + x = 0 := by
   have h2 : (2 : F) = 0 := (CharP.cast_eq_zero_iff F 2 2).mpr dvd_rfl
   calc

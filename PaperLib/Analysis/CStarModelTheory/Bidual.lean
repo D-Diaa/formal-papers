@@ -69,13 +69,17 @@ variable {A B C : Type*}
   [NormedAddCommGroup C] [NormedSpace ℂ C]
 
 @[simp] lemma evalBidual_apply (a : A) (f : StrongDual ℂ A) : evalBidual A a f = f a := rfl
+
 @[simp] lemma evalBidual_norm (a : A) : ‖evalBidual A a‖ = ‖a‖ :=
   (NormedSpace.inclusionInDoubleDualLi ℂ).norm_map a
+
 /-- The canonical embedding `evalBidual A` is injective. -/
 lemma evalBidual_injective : Function.Injective (evalBidual A) :=
   (NormedSpace.inclusionInDoubleDualLi (E := A) ℂ).injective
+
 lemma evalBidual_inj {a₁ a₂ : A} : evalBidual A a₁ = evalBidual A a₂ ↔ a₁ = a₂ :=
   evalBidual_injective.eq_iff
+
 lemma opNorm_evalBidual_le_one : ‖evalBidual A‖ ≤ 1 :=
   NormedSpace.inclusionInDoubleDual_norm_le ℂ A
 
@@ -90,6 +94,7 @@ noncomputable def dualMap (T : A →L[ℂ] B) : StrongDual ℂ B →L[ℂ] Stron
 
 @[simp] lemma dualMap_apply (T : A →L[ℂ] B) (f : StrongDual ℂ B) (a : A) :
     dualMap T f a = f (T a) := rfl
+
 lemma opNorm_dualMap_le (T : A →L[ℂ] B) : ‖dualMap T‖ ≤ ‖T‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg T) _
 
@@ -98,12 +103,16 @@ noncomputable def bidualMap (T : A →L[ℂ] B) : Bidual A →L[ℂ] Bidual B :=
 
 @[simp] lemma bidualMap_apply (T : A →L[ℂ] B) (Φ : Bidual A) (f : StrongDual ℂ B) :
     bidualMap T Φ f = Φ (f.comp T) := rfl
+
 @[simp] lemma bidualMap_evalBidual (T : A →L[ℂ] B) (a : A) :
     bidualMap T (evalBidual A a) = evalBidual B (T a) := by ext f; rfl
+
 lemma opNorm_bidualMap_le (T : A →L[ℂ] B) : ‖bidualMap T‖ ≤ ‖T‖ :=
   (opNorm_dualMap_le (dualMap T)).trans (opNorm_dualMap_le T)
+
 @[simp] lemma bidualMap_comp (S : B →L[ℂ] C) (T : A →L[ℂ] B) :
     bidualMap (S.comp T) = (bidualMap S).comp (bidualMap T) := by ext Φ f; rfl
+
 @[simp] lemma bidualMap_id :
     bidualMap (ContinuousLinearMap.id ℂ A) = ContinuousLinearMap.id ℂ (Bidual A) := by ext Φ f; rfl
 
@@ -169,10 +178,13 @@ def twoByTwoContraction {A : Type*} [One A] [Star A] (a : A) :
 
 @[simp] lemma twoByTwoContraction_00 {A : Type*} [One A] [Star A] (a : A) :
     twoByTwoContraction a 0 0 = 1 := rfl
+
 @[simp] lemma twoByTwoContraction_01 {A : Type*} [One A] [Star A] (a : A) :
     twoByTwoContraction a 0 1 = a := rfl
+
 @[simp] lemma twoByTwoContraction_10 {A : Type*} [One A] [Star A] (a : A) :
     twoByTwoContraction a 1 0 = star a := rfl
+
 @[simp] lemma twoByTwoContraction_11 {A : Type*} [One A] [Star A] (a : A) :
     twoByTwoContraction a 1 1 = 1 := rfl
 
@@ -268,7 +280,9 @@ instance instOneHomClass : OneHomClass (UCPMap A B) A B where
   map_one φ := φ.map_one'
 
 @[simp] lemma coe_toLinearMap (φ : UCPMap A B) : ⇑φ.toLinearMap = φ := rfl
+
 @[simp] lemma toLinearMap_apply (φ : UCPMap A B) (a : A) : φ.toLinearMap a = φ a := rfl
+
 @[simp] lemma map_one (φ : UCPMap A B) : φ 1 = 1 := φ.map_one'
 
 @[ext]
@@ -385,7 +399,9 @@ noncomputable def comp (ψ : UCPMap B C) (φ : UCPMap A B) : UCPMap A C where
     exact ψ.map_cstarMatrix_nonneg k (M.map φ) (φ.map_cstarMatrix_nonneg k M hM)
 
 @[simp] lemma comp_apply (ψ : UCPMap B C) (φ : UCPMap A B) (a : A) : ψ.comp φ a = ψ (φ a) := rfl
+
 @[simp] lemma comp_id (φ : UCPMap A B) : φ.comp (UCPMap.id A) = φ := by ext a; rfl
+
 @[simp] lemma id_comp (φ : UCPMap A B) : (UCPMap.id B).comp φ = φ := by ext a; rfl
 
 lemma comp_assoc {D : Type*} [CStarAlgebra D]
@@ -419,12 +435,17 @@ instance instContinuousLinearMapClass : ContinuousLinearMapClass (CCPMap A B) �
   map_continuous φ := φ.toContinuousLinearMap.continuous
 
 @[simp] lemma coe_toContinuousLinearMap (φ : CCPMap A B) : ⇑φ.toContinuousLinearMap = φ := rfl
+
 @[simp] lemma toContinuousLinearMap_apply (φ : CCPMap A B) (a : A) :
     φ.toContinuousLinearMap a = φ a := rfl
+
 @[ext] lemma ext {φ ψ : CCPMap A B} (h : ∀ a : A, φ a = ψ a) : φ = ψ := DFunLike.ext φ ψ h
+
 lemma norm_apply_le (φ : CCPMap A B) (a : A) : ‖φ a‖ ≤ ‖a‖ := φ.norm_apply_le' a
+
 lemma opNorm_toContinuousLinearMap_le_one (φ : CCPMap A B) : ‖φ.toContinuousLinearMap‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun a ↦ by simpa using φ.norm_apply_le a
+
 lemma map_cstarMatrix_nonneg [PartialOrder A] [StarOrderedRing A]
     [PartialOrder B] [StarOrderedRing B] (φ : CCPMap A B)
     (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) A) (hM : 0 ≤ M) :
@@ -675,21 +696,30 @@ instance instContinuousLinearMapClass :
   map_continuous Φ := Φ.toContinuousLinearMap.continuous
 
 @[simp] lemma coe_toContinuousLinearMap (Φ : UCPBidualMap B A) : ⇑Φ.toContinuousLinearMap = Φ := rfl
+
 @[simp] lemma toContinuousLinearMap_apply (Φ : UCPBidualMap B A) (b : B) :
     Φ.toContinuousLinearMap b = Φ b := rfl
+
 @[simp] lemma map_one (Φ : UCPBidualMap B A) : Φ 1 = evalBidual A 1 := Φ.map_one'
+
 @[ext] lemma ext {Φ Ψ : UCPBidualMap B A} (h : ∀ b : B, Φ b = Ψ b) : Φ = Ψ := DFunLike.ext Φ Ψ h
+
 lemma ext_apply {Φ Ψ : UCPBidualMap B A} (h : ∀ (b : B) (f : StrongDual ℂ A), Φ b f = Ψ b f) :
     Φ = Ψ := by ext b f; exact h b f
+
 lemma map_one_apply (Φ : UCPBidualMap B A) (f : StrongDual ℂ A) : Φ 1 f = f 1 := by
   rw [map_one, evalBidual_apply]
+
 lemma norm_apply_le (Φ : UCPBidualMap B A) (b : B) : ‖Φ b‖ ≤ ‖b‖ := Φ.norm_apply_le' b
+
 lemma opNorm_toContinuousLinearMap_le_one (Φ : UCPBidualMap B A) :
     ‖Φ.toContinuousLinearMap‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun b ↦ by simpa using Φ.norm_apply_le b
+
 lemma norm_apply_apply_le (Φ : UCPBidualMap B A) (b : B) (f : StrongDual ℂ A) :
     ‖Φ b f‖ ≤ ‖b‖ * ‖f‖ :=
   (Φ b).le_opNorm f |>.trans (mul_le_mul_of_nonneg_right (Φ.norm_apply_le b) (norm_nonneg f))
+
 lemma map_matrix_nonneg [PartialOrder B] [StarOrderedRing B]
     (Φ : UCPBidualMap B A) (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) B) (hM : 0 ≤ M) :
     IsMatrixPositive k (M.map Φ) := Φ.map_matrix_nonneg' k M hM
@@ -751,8 +781,10 @@ noncomputable def normalExt (Φ : UCPBidualMap C A) : Bidual C →L[ℂ] Bidual 
 
 @[simp] lemma normalExt_apply (Φ : UCPBidualMap C A) (X : Bidual C) (f : StrongDual ℂ A) :
     Φ.normalExt X f = X (Φ.pullbackCLM f) := rfl
+
 @[simp] lemma normalExt_evalBidual (Φ : UCPBidualMap C A) (c : C) :
     Φ.normalExt (evalBidual C c) = Φ c := by ext f; rfl
+
 lemma opNorm_normalExt_le_one (Φ : UCPBidualMap C A) : ‖Φ.normalExt‖ ≤ 1 :=
   (opNorm_dualMap_le Φ.pullbackCLM).trans Φ.opNorm_pullbackCLM_le_one
 
@@ -798,8 +830,10 @@ noncomputable def compUCP (Φ : UCPBidualMap C A) (Ψ : UCPBidualMap B C) : UCPB
 
 @[simp] lemma compUCP_apply (Φ : UCPBidualMap C A) (Ψ : UCPBidualMap B C) (b : B) :
     Φ.compUCP Ψ b = Φ.normalExt (Ψ b) := rfl
+
 lemma compUCP_apply_apply (Φ : UCPBidualMap C A) (Ψ : UCPBidualMap B C) (b : B)
     (f : StrongDual ℂ A) : Φ.compUCP Ψ b f = Ψ b (Φ.pullbackCLM f) := rfl
+
 lemma compUCP_eq_of_eq_evalBidual (Φ : UCPBidualMap C A) (Ψ : UCPBidualMap B C) (b : B) (c : C)
     (h : Ψ b = evalBidual C c) : Φ.compUCP Ψ b = Φ c := by
   rw [compUCP_apply, h, normalExt_evalBidual]

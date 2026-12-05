@@ -47,12 +47,15 @@ namespace WordMorphism
 whenever `w : List α` is square-free. -/
 def IsSquareFree {α : Type*} (φ : WordMorphism α) : Prop :=
   ∀ w : List α, w.IsSquareFree → (φ.expand w).IsSquareFree
+
 /-- Definitional unfolding of `WordMorphism.IsSquareFree`. -/
 lemma isSquareFree_def {α : Type*} (φ : WordMorphism α) :
     φ.IsSquareFree = ∀ w : List α, w.IsSquareFree → (φ.expand w).IsSquareFree := rfl
+
 /-- Logical characterization of `WordMorphism.IsSquareFree`. -/
 @[simp, grind =] lemma isSquareFree_iff {α : Type*} {φ : WordMorphism α} :
     φ.IsSquareFree ↔ ∀ w : List α, w.IsSquareFree → (φ.expand w).IsSquareFree := Iff.rfl
+
 /-- Composition of two square-free word morphisms is square-free. -/
 lemma IsSquareFree.comp {α : Type*} {ψ φ : WordMorphism α}
     (hψ : ψ.IsSquareFree) (hφ : φ.IsSquareFree) : (ψ.comp φ).IsSquareFree := fun w hw ↦ by
@@ -70,29 +73,36 @@ variable {α β : Type*}
 inside `w = u ++ x ++ x ++ v` with a single copy `w' = u ++ x ++ v`. -/
 def SquareStep (w w' : List α) : Prop :=
   ∃ u x v : List α, x ≠ [] ∧ w = u ++ x ++ x ++ v ∧ w' = u ++ x ++ v
+
 /-- Definitional unfolding of `List.SquareStep`. -/
 lemma squareStep_def (w w' : List α) : SquareStep w w' =
     ∃ u x v : List α, x ≠ [] ∧ w = u ++ x ++ x ++ v ∧ w' = u ++ x ++ v := rfl
+
 /-- Logical characterization of `List.SquareStep`. -/
 @[simp, grind =] lemma squareStep_iff {w w' : List α} : SquareStep w w' ↔
     ∃ u x v : List α, x ≠ [] ∧ w = u ++ x ++ x ++ v ∧ w' = u ++ x ++ v := Iff.rfl
+
 /-- Every single square reduction step strictly decreases word length. -/
 lemma SquareStep.length_lt {w w' : List α} (h : SquareStep w w') : w'.length < w.length := by
   rcases h with ⟨u, x, v, hx, rfl, rfl⟩
   have hpos : 0 < x.length := length_pos_of_ne_nil hx
   simp only [length_append]; omega
+
 /-- Every single square reduction step yields a sublist (`w' <+ w`). -/
 lemma SquareStep.sublist {w w' : List α} (h : SquareStep w w') : w' <+ w := by
   rcases h with ⟨u, x, v, _, rfl, rfl⟩
   rw [append_assoc (u ++ x) x v]
   exact (sublist_append_right x v).append_left (u ++ x)
+
 /-- The target of a square reduction step is nonempty. -/
 lemma SquareStep.ne_nil_right {w w' : List α} (h : SquareStep w w') : w' ≠ [] := by
   rcases h with ⟨u, x, v, hx, _, rfl⟩
   exact fun heq ↦ hx (append_eq_nil_iff.mp (append_eq_nil_iff.mp heq).1).2
+
 /-- The source of a square reduction step is nonempty. -/
 lemma SquareStep.ne_nil_left {w w' : List α} (h : SquareStep w w') : w ≠ [] :=
   ne_nil_of_length_pos (Nat.zero_lt_of_lt h.length_lt)
+
 /-- A single square reduction step preserves the first letter `head?`. -/
 lemma SquareStep.head? {w w' : List α} (h : SquareStep w w') : w'.head? = w.head? := by
   rcases h with ⟨u, x, v, hx, rfl, rfl⟩
@@ -100,6 +110,7 @@ lemma SquareStep.head? {w w' : List α} (h : SquareStep w w') : w'.head? = w.hea
   | nil => simp only [nil_append, append_assoc]; rw [head?_append_of_ne_nil x hx,
       head?_append_of_ne_nil x hx]
   | cons _ _ => simp only [cons_append, head?_cons]
+
 /-- A single square reduction step preserves the last letter `getLast?`. -/
 lemma SquareStep.getLast? {w w' : List α} (h : SquareStep w w') : w'.getLast? = w.getLast? := by
   rcases h with ⟨u, x, v, hx, rfl, rfl⟩
@@ -108,30 +119,36 @@ lemma SquareStep.getLast? {w w' : List α} (h : SquareStep w w') : w'.getLast? =
       getLast?_append_of_ne_nil _ hx]
   | cons a t => rw [getLast?_append_of_ne_nil _ (cons_ne_nil a t),
       getLast?_append_of_ne_nil _ (cons_ne_nil a t)]
+
 /-- A single square reduction step preserves the set of occurring letters. -/
 lemma SquareStep.mem_iff {w w' : List α} (h : SquareStep w w') (a : α) : a ∈ w' ↔ a ∈ w := by
   rcases h with ⟨u, x, v, _, rfl, rfl⟩; simp only [mem_append]; tauto
+
 /-- Letterwise mapping preserves `List.SquareStep`. -/
 lemma SquareStep.map (f : α → β) {w w' : List α} (h : SquareStep w w') :
     SquareStep (w.map f) (w'.map f) := by
   rcases h with ⟨u, x, v, hx, rfl, rfl⟩
   exact ⟨u.map f, x.map f, v.map f, by simpa using hx, by simp, by simp⟩
+
 /-- Reversal preserves `List.SquareStep`. -/
 lemma SquareStep.reverse {w w' : List α} (h : SquareStep w w') :
     SquareStep w.reverse w'.reverse := by
   rcases h with ⟨u, x, v, hx, rfl, rfl⟩
   exact ⟨v.reverse, x.reverse, u.reverse, by simpa using hx,
     by simp [append_assoc], by simp [append_assoc]⟩
+
 /-- Prepending a prefix preserves `List.SquareStep`. -/
 lemma SquareStep.append_left (p : List α) {w w' : List α} (h : SquareStep w w') :
     SquareStep (p ++ w) (p ++ w') := by
   rcases h with ⟨u, x, v, hx, rfl, rfl⟩
   exact ⟨p ++ u, x, v, hx, by simp [append_assoc], by simp [append_assoc]⟩
+
 /-- Appending a suffix preserves `List.SquareStep`. -/
 lemma SquareStep.append_right (q : List α) {w w' : List α} (h : SquareStep w w') :
     SquareStep (w ++ q) (w' ++ q) := by
   rcases h with ⟨u, x, v, hx, rfl, rfl⟩
   exact ⟨u, x, v ++ q, hx, by simp [append_assoc], by simp [append_assoc]⟩
+
 /-- A `WordMorphism` maps a square reduction step to a square reduction step whenever all letters
 occurring in `w` have nonempty images. -/
 lemma SquareStep.wordMorphism_expand {φ : WordMorphism α} {w w' : List α}
@@ -142,19 +159,23 @@ lemma SquareStep.wordMorphism_expand {φ : WordMorphism α} {w w' : List α}
   have hfx : φ.expand (a :: t) ≠ [] := by
     rw [WordMorphism.expand_cons]; exact append_ne_nil_of_left_ne_nil (hφ a (by simp)) _
   exact ⟨φ.expand u, φ.expand (a :: t), φ.expand v, hfx, by simp, by simp⟩
+
 /-- A word admitting a square reduction step is not square-free. -/
 lemma not_isSquareFree_of_squareStep {w w' : List α} (h : SquareStep w w') : ¬ w.IsSquareFree := by
   rcases h with ⟨u, x, v, hx, rfl, _⟩; exact fun hsf ↦ hsf x hx ⟨u, v, by simp [append_assoc]⟩
+
 /-- Every non-square-free word admits at least one square reduction step. -/
 lemma exists_squareStep_of_not_isSquareFree {w : List α} (hw : ¬ w.IsSquareFree) :
     ∃ w' : List α, SquareStep w w' := by
   rw [isSquareFree_iff] at hw; push Not at hw
   rcases hw with ⟨x, hx, u, v, hst⟩
   exact ⟨u ++ x ++ v, u, x, v, hx, by simpa [append_assoc] using hst.symm, rfl⟩
+
 /-- A word fails to be square-free iff it admits a square reduction step. -/
 lemma not_isSquareFree_iff_exists_squareStep {w : List α} :
     ¬ w.IsSquareFree ↔ ∃ w' : List α, SquareStep w w' :=
   ⟨exists_squareStep_of_not_isSquareFree, fun ⟨_, h⟩ ↦ not_isSquareFree_of_squareStep h⟩
+
 /-- Pulling back a `SquareStep` along an injective letterwise map. -/
 lemma exists_squareStep_of_squareStep_map_of_injective {f : α → β} (hf : Function.Injective f)
     {w : List α} {w'' : List β} (h : SquareStep (w.map f) w'') :
@@ -170,69 +191,87 @@ lemma exists_squareStep_of_squareStep_map_of_injective {f : α → β} (hf : Fun
 /-- Multi-step square reduction `w →* w'`, defined as the reflexive-transitive closure of
 `List.SquareStep`. -/
 def SquareReduces (w w' : List α) : Prop := Relation.ReflTransGen SquareStep w w'
+
 /-- Definitional unfolding of `List.SquareReduces`. -/
 lemma squareReduces_def (w w' : List α) :
     SquareReduces w w' = Relation.ReflTransGen SquareStep w w' := rfl
+
 /-- Logical characterization of `List.SquareReduces`. -/
 lemma squareReduces_iff {w w' : List α} :
     SquareReduces w w' ↔ Relation.ReflTransGen SquareStep w w' := Iff.rfl
+
 /-- Reflexivity of `List.SquareReduces`. -/
 @[refl, simp] lemma SquareReduces.refl (w : List α) : SquareReduces w w :=
   Relation.ReflTransGen.refl
+
 /-- A single `SquareStep` gives a `SquareReduces` relation. -/
 lemma SquareReduces.single {w w' : List α} (h : SquareStep w w') : SquareReduces w w' :=
   Relation.ReflTransGen.single h
+
 /-- Transitivity of `List.SquareReduces`. -/
 @[trans] lemma SquareReduces.trans {w₁ w₂ w₃ : List α} (h₁ : SquareReduces w₁ w₂)
     (h₂ : SquareReduces w₂ w₃) : SquareReduces w₁ w₃ := Relation.ReflTransGen.trans h₁ h₂
+
 /-- Multi-step square reduction does not increase word length. -/
 lemma SquareReduces.length_le {w w' : List α} (h : SquareReduces w w') : w'.length ≤ w.length := by
   induction h with | refl => exact le_rfl | tail _ hs ih => exact hs.length_lt.le.trans ih
+
 /-- Multi-step square reduction yields a sublist (`w' <+ w`). -/
 lemma SquareReduces.sublist {w w' : List α} (h : SquareReduces w w') : w' <+ w := by
   induction h with | refl => exact Sublist.refl w | tail _ hs ih => exact hs.sublist.trans ih
+
 /-- Multi-step square reduction preserves the first letter `head?`. -/
 lemma SquareReduces.head? {w w' : List α} (h : SquareReduces w w') : w'.head? = w.head? := by
   induction h with | refl => rfl | tail _ hs ih => exact hs.head?.trans ih
+
 /-- Multi-step square reduction preserves the last letter `getLast?`. -/
 lemma SquareReduces.getLast? {w w' : List α} (h : SquareReduces w w') :
     w'.getLast? = w.getLast? := by
   induction h with | refl => rfl | tail _ hs ih => exact hs.getLast?.trans ih
+
 /-- Multi-step square reduction preserves the set of occurring letters. -/
 lemma SquareReduces.mem_iff {w w' : List α} (h : SquareReduces w w') (a : α) : a ∈ w' ↔ a ∈ w := by
   induction h with | refl => rfl | tail _ hs ih => exact (hs.mem_iff a).trans ih
+
 /-- Letterwise mapping preserves `List.SquareReduces`. -/
 lemma SquareReduces.map (f : α → β) {w w' : List α} (h : SquareReduces w w') :
     SquareReduces (w.map f) (w'.map f) := by
   induction h with | refl => exact .refl _ | tail _ hs ih => exact ih.trans (.single (hs.map f))
+
 /-- Reversal preserves `List.SquareReduces`. -/
 lemma SquareReduces.reverse {w w' : List α} (h : SquareReduces w w') :
     SquareReduces w.reverse w'.reverse := by
   induction h with | refl => exact .refl _ | tail _ hs ih => exact ih.trans (.single hs.reverse)
+
 /-- Prepending a prefix preserves `List.SquareReduces`. -/
 lemma SquareReduces.append_left (p : List α) {w w' : List α} (h : SquareReduces w w') :
     SquareReduces (p ++ w) (p ++ w') := by
   induction h with
   | refl => exact .refl _ | tail _ hs ih => exact ih.trans (.single (hs.append_left p))
+
 /-- Two words related by `SquareReduces` with nondecreasing length are identical. -/
 lemma SquareReduces.eq_of_length_le {w w' : List α} (h : SquareReduces w w')
     (hlen : w.length ≤ w'.length) : w = w' := by
   rcases Relation.ReflTransGen.cases_head h with rfl | ⟨_, hs, hrest⟩
   · rfl
   · have := hs.length_lt; have := SquareReduces.length_le hrest; omega
+
 /-- Antisymmetry of `List.SquareReduces`. -/
 lemma SquareReduces.antisymm {w w' : List α} (h₁ : SquareReduces w w')
     (h₂ : SquareReduces w' w) : w = w' :=
   h₁.eq_of_length_le h₂.length_le
+
 /-- Appending a suffix preserves `List.SquareReduces`. -/
 lemma SquareReduces.append_right (q : List α) {w w' : List α} (h : SquareReduces w w') :
     SquareReduces (w ++ q) (w' ++ q) := by
   induction h with
   | refl => exact .refl _ | tail _ hs ih => exact ih.trans (.single (hs.append_right q))
+
 /-- Concatenating two `SquareReduces` relations preserves `List.SquareReduces`. -/
 lemma SquareReduces.append {w₁ w₁' w₂ w₂' : List α} (h₁ : SquareReduces w₁ w₁')
     (h₂ : SquareReduces w₂ w₂') : SquareReduces (w₁ ++ w₂) (w₁' ++ w₂') :=
   (h₁.append_right w₂).trans (h₂.append_left w₁')
+
 /-- Arbitrary word morphisms (even erasing ones) preserve `List.SquareReduces`. -/
 theorem SquareReduces.wordMorphism_expand (φ : WordMorphism α) {w w' : List α}
     (h : SquareReduces w w') : SquareReduces (φ.expand w) (φ.expand w') := by
@@ -243,6 +282,7 @@ theorem SquareReduces.wordMorphism_expand (φ : WordMorphism α) {w w' : List α
     by_cases hfx : φ.expand x = []
     · simp only [WordMorphism.expand_append, hfx, append_nil]; exact .refl _
     · exact .single ⟨φ.expand u, φ.expand x, φ.expand v, hfx, by simp, by simp⟩
+
 /-- Pointwise `SquareReduces` on letter images lifts to `WordMorphism.expand`. -/
 theorem SquareReduces.wordMorphism_expand_of_forall (ψ φ : WordMorphism α) (w : List α)
     (h : ∀ a ∈ w, SquareReduces (ψ.mapLetter a) (φ.mapLetter a)) :
@@ -252,6 +292,7 @@ theorem SquareReduces.wordMorphism_expand_of_forall (ψ φ : WordMorphism α) (w
   | cons a t ih =>
     simp only [WordMorphism.expand_cons]
     exact (h a (by simp)).append (ih fun b hb ↦ h b (by simp [hb]))
+
 /-- Every nonempty constant word `a :: replicate n a` square-reduces to `[a]`. -/
 lemma SquareReduces.replicate_succ_singleton (n : ℕ) (a : α) :
     SquareReduces (a :: replicate n a) [a] := by
@@ -259,6 +300,7 @@ lemma SquareReduces.replicate_succ_singleton (n : ℕ) (a : α) :
   | zero => exact .refl [a]
   | succ n ih => exact (SquareReduces.single ⟨[], [a], replicate n a, cons_ne_nil a [],
       rfl, rfl⟩).trans ih
+
 /-- Every word square-reduces to its consecutive-run collapse `w.collapse`. -/
 lemma SquareReduces.collapse [DecidableEq α] (w : List α) : SquareReduces w w.collapse := by
   induction w using List.twoStepInduction with
@@ -269,6 +311,7 @@ lemma SquareReduces.collapse [DecidableEq α] (w : List α) : SquareReduces w w.
     split_ifs with hab
     · subst hab; exact (SquareReduces.single ⟨[], [a], t, cons_ne_nil a [], rfl, rfl⟩).trans hbt
     · exact hbt.append_left [a]
+
 /-- Pulling back `SquareReduces` along an injective letterwise map. -/
 lemma exists_squareReduces_of_squareReduces_map_of_injective {f : α → β}
     (hf : Function.Injective f) {w : List α} {r' : List β}
@@ -280,6 +323,7 @@ lemma exists_squareReduces_of_squareReduces_map_of_injective {f : α → β}
     rcases ih with ⟨r₁, hr₁, rfl⟩
     obtain ⟨r₂, hr₁₂, hr₂_map⟩ := exists_squareStep_of_squareStep_map_of_injective hf hstep
     exact ⟨r₂, hr₁.trans (.single hr₁₂), hr₂_map⟩
+
 /-- Every finite word square-reduces to at least one square-free word. -/
 theorem exists_squareReduces_isSquareFree (w : List α) :
     ∃ r : List α, SquareReduces w r ∧ r.IsSquareFree := by
@@ -304,20 +348,25 @@ variable {α β : Type*}
 
 /-- The set of all square-free reducts reachable from `w : List α`. -/
 def squareReducts (w : List α) : Set (List α) := {r | w.SquareReduces r ∧ r.IsSquareFree}
+
 /-- Definitional unfolding of `List.squareReducts`. -/
 lemma squareReducts_def (w : List α) :
     w.squareReducts = {r | w.SquareReduces r ∧ r.IsSquareFree} := rfl
+
 /-- Membership characterization for `List.squareReducts`. -/
 @[simp, grind =] lemma mem_squareReducts_iff {w r : List α} :
     r ∈ w.squareReducts ↔ w.SquareReduces r ∧ r.IsSquareFree := Iff.rfl
+
 /-- Every word has at least one square-free reduct. -/
 lemma squareReducts_nonempty (w : List α) : w.squareReducts.Nonempty :=
   exists_squareReduces_isSquareFree w
+
 /-- Every word has finitely many square-free reducts (as all reducts are sublists of `w`). -/
 theorem squareReducts_finite (w : List α) : w.squareReducts.Finite := by
   classical
   refine (w.sublists.toFinset.finite_toSet).subset fun r hr ↦ ?_
   rw [Finset.mem_coe, mem_toFinset, mem_sublists]; exact hr.1.sublist
+
 /-- A square-free word has itself as its unique square-free reduct. -/
 theorem squareReducts_of_isSquareFree {w : List α} (hw : w.IsSquareFree) :
     w.squareReducts = {w} := by
@@ -326,25 +375,31 @@ theorem squareReducts_of_isSquareFree {w : List α} (hw : w.IsSquareFree) :
   rcases Relation.ReflTransGen.cases_head hred with rfl | ⟨_, hs, _⟩
   · rfl
   · exact absurd hw (not_isSquareFree_of_squareStep hs)
+
 /-- Square reduction is anti-monotone on sets of square-free reducts. -/
 lemma squareReducts_subset_of_squareReduces {w w' : List α} (h : w.SquareReduces w') :
     w'.squareReducts ⊆ w.squareReducts := fun _ hr ↦ ⟨h.trans hr.1, hr.2⟩
 
 /-- The number of distinct square-free reducts of a finite word `w : List α`. -/
 noncomputable def squareReductCount (w : List α) : ℕ := w.squareReducts.ncard
+
 /-- Definitional unfolding of `List.squareReductCount`. -/
 lemma squareReductCount_def (w : List α) : w.squareReductCount = w.squareReducts.ncard := rfl
+
 /-- Every word has strictly positive square-free reduct count. -/
 lemma squareReductCount_pos (w : List α) : 0 < w.squareReductCount :=
   (Set.ncard_pos w.squareReducts_finite).mpr w.squareReducts_nonempty
+
 /-- Every square-free word has square-free reduct count `1`. -/
 lemma squareReductCount_eq_one_of_isSquareFree {w : List α} (hw : w.IsSquareFree) :
     w.squareReductCount = 1 := by
   rw [squareReductCount_def, squareReducts_of_isSquareFree hw, Set.ncard_singleton]
+
 /-- Square reduction never increases the square-free reduct count. -/
 lemma squareReductCount_le_of_squareReduces {w w' : List α} (h : w.SquareReduces w') :
     w'.squareReductCount ≤ w.squareReductCount :=
   Set.ncard_le_ncard (squareReducts_subset_of_squareReduces h) w.squareReducts_finite
+
 /-- Transporting square-free reducts along an injective map on `w.squareReducts` yields a
 cardinality inequality `w.squareReductCount ≤ u.squareReductCount`. -/
 lemma squareReductCount_le_of_injOn {w : List α} {u : List β} (f : List α → List β)
@@ -352,19 +407,23 @@ lemma squareReductCount_le_of_injOn {w : List α} {u : List β} (f : List α →
     (hinj : Set.InjOn f w.squareReducts) :
     w.squareReductCount ≤ u.squareReductCount :=
   Set.ncard_le_ncard_of_injOn f hf hinj u.squareReducts_finite
+
 /-- Any set `s` embedded injectively into `w.squareReducts` has `s.ncard ≤ w.squareReductCount`. -/
 lemma le_squareReductCount_of_injOn {w : List α} {s : Set β} (f : β → List α)
     (hf : ∀ b ∈ s, f b ∈ w.squareReducts) (hinj : Set.InjOn f s) :
     s.ncard ≤ w.squareReductCount :=
   Set.ncard_le_ncard_of_injOn f hf hinj w.squareReducts_finite
+
 /-- Repeating the head letter of a nonempty word `w` creates a one-step square reduction to `w`. -/
 lemma squareStep_head_cons {w : List α} (hw : w ≠ []) : SquareStep (w.head hw :: w) w := by
   rcases exists_cons_of_ne_nil hw with ⟨a, t, rfl⟩
   exact ⟨[], [a], t, cons_ne_nil a [], rfl, rfl⟩
+
 /-- Prepending `w.head` to a nonempty word `w` never decreases `squareReductCount`. -/
 lemma squareReductCount_le_cons {w : List α} (hw : w ≠ []) :
     w.squareReductCount ≤ (w.head hw :: w).squareReductCount :=
   squareReductCount_le_of_squareReduces (.single (squareStep_head_cons hw))
+
 /-- Mapping a word along an injective function preserves its square-free reduct count. -/
 theorem squareReductCount_map_of_injective {f : α → β} (hf : Function.Injective f)
     (w : List α) : (w.map f).squareReductCount = w.squareReductCount := by
@@ -377,11 +436,13 @@ theorem squareReductCount_map_of_injective {f : α → β} (hf : Function.Inject
     · rintro ⟨r, ⟨hred, hsf⟩, rfl⟩; exact ⟨hred.map f, hsf.map_of_injective hf⟩
   rw [squareReductCount_def, squareReductCount_def, himg,
     Set.ncard_image_of_injective _ (map_injective_iff.mpr hf)]
+
 /-- A square-free word morphism maps every square-free reduct of `w` into
 `(φ.expand w).squareReducts`. -/
 lemma wordMorphism_expand_mem_squareReducts {φ : WordMorphism α} (hφ : φ.IsSquareFree)
     {w r : List α} (hr : r ∈ w.squareReducts) : φ.expand r ∈ (φ.expand w).squareReducts :=
   ⟨hr.1.wordMorphism_expand φ, hφ r hr.2⟩
+
 /-- An injective square-free word morphism never decreases `squareReductCount`. -/
 theorem squareReductCount_le_wordMorphism_expand {φ : WordMorphism α} (hφ : φ.IsSquareFree)
     (hinj : Function.Injective φ.expand) (w : List α) :
@@ -408,6 +469,7 @@ def squareStepList (w : List α) : List (List α) :=
     if i + 2 * l ≤ w.length ∧ (w.drop i).take l = (w.drop (i + l)).take l then
       some (w.take (i + l) ++ w.drop (i + 2 * l))
     else none
+
 /-- Definitional unfolding of `List.squareStepList`. -/
 lemma squareStepList_def (w : List α) :
     w.squareStepList = (range w.length).flatMap fun i ↦
@@ -416,6 +478,7 @@ lemma squareStepList_def (w : List α) :
         if i + 2 * l ≤ w.length ∧ (w.drop i).take l = (w.drop (i + l)).take l then
           some (w.take (i + l) ++ w.drop (i + 2 * l))
         else none := rfl
+
 /-- Membership in `w.squareStepList` coincides with `w.SquareStep`. -/
 @[simp, grind =] theorem mem_squareStepList_iff {w w' : List α} :
     w' ∈ w.squareStepList ↔ SquareStep w w' := by
@@ -456,12 +519,15 @@ lemma squareStepList_def (w : List α) :
 
 /-- Computable `Finset` of one-step square reducts of `w : List α`. -/
 def squareStepFinset (w : List α) : Finset (List α) := w.squareStepList.toFinset
+
 /-- Definitional unfolding of `List.squareStepFinset`. -/
 lemma squareStepFinset_def (w : List α) : w.squareStepFinset = w.squareStepList.toFinset := rfl
+
 /-- Membership in `w.squareStepFinset` coincides with `w.SquareStep`. -/
 @[simp, grind =] theorem mem_squareStepFinset_iff {w w' : List α} :
     w' ∈ w.squareStepFinset ↔ SquareStep w w' := by
   rw [squareStepFinset_def, mem_toFinset, mem_squareStepList_iff]
+
 /-- A word has no one-step square reducts iff it is square-free. -/
 lemma squareStepFinset_eq_empty_iff {w : List α} : w.squareStepFinset = ∅ ↔ w.IsSquareFree := by
   rw [Finset.eq_empty_iff_forall_notMem]
@@ -474,6 +540,7 @@ def squareReductFinset (w : List α) : Finset (List α) :=
   else w.squareStepFinset.attach.biUnion fun w' ↦ squareReductFinset w'.1
 termination_by w.length
 decreasing_by exact (mem_squareStepFinset_iff.mp w'.2).length_lt
+
 /-- Unfolding equation for `List.squareReductFinset`. -/
 theorem squareReductFinset_def (w : List α) : w.squareReductFinset =
     if w.IsSquareFree then {w} else w.squareStepFinset.biUnion squareReductFinset := by
@@ -481,6 +548,7 @@ theorem squareReductFinset_def (w : List α) : w.squareReductFinset =
   split_ifs
   · rfl
   · ext r; simp only [Finset.mem_biUnion, Finset.mem_attach, true_and, Subtype.exists, exists_prop]
+
 /-- Membership in `w.squareReductFinset` coincides with `w.SquareReduces r ∧ r.IsSquareFree`. -/
 @[simp, grind =] theorem mem_squareReductFinset_iff {w r : List α} :
     r ∈ w.squareReductFinset ↔ w.SquareReduces r ∧ r.IsSquareFree := by
@@ -506,10 +574,12 @@ theorem squareReductFinset_def (w : List α) : w.squareReductFinset =
           · exact ⟨u', mem_squareStepFinset_iff.mpr hu',
               (ih u'.length (hu ▸ hu'.length_lt) u' rfl).mpr ⟨hred', hsf_r⟩⟩
   exact haux w.length w rfl
+
 /-- Coercing `w.squareReductFinset` to a `Set` yields `w.squareReducts`. -/
 theorem coe_squareReductFinset (w : List α) :
     (w.squareReductFinset : Set (List α)) = w.squareReducts := by
   ext r; rw [Finset.mem_coe, mem_squareReductFinset_iff, mem_squareReducts_iff]
+
 /-- The cardinality of `w.squareReductFinset` equals `w.squareReductCount`. -/
 theorem card_squareReductFinset (w : List α) : w.squareReductFinset.card = w.squareReductCount := by
   rw [squareReductCount_def, ← coe_squareReductFinset w, Set.ncard_coe_finset]
@@ -521,18 +591,22 @@ section MaxSquareReductCount
 /-- Maximum number of distinct square-free reducts among words of length `n` over `Fin k`. -/
 noncomputable def maxSquareReductCount (k n : ℕ) : ℕ :=
   (wordsOfLength (Fin k) n).sup squareReductCount
+
 /-- Definitional unfolding of `List.maxSquareReductCount`. -/
 lemma maxSquareReductCount_def (k n : ℕ) :
     maxSquareReductCount k n = (wordsOfLength (Fin k) n).sup squareReductCount := rfl
+
 /-- Computable-card representation of `List.maxSquareReductCount`. -/
 lemma maxSquareReductCount_eq_sup_card (k n : ℕ) : maxSquareReductCount k n =
     (wordsOfLength (Fin k) n).sup (fun w ↦ w.squareReductFinset.card) := by
   rw [maxSquareReductCount_def]
   exact Finset.sup_congr rfl fun w _ ↦ (card_squareReductFinset w).symm
+
 /-- Every `w : List (Fin k)` of length `n` has `w.squareReductCount ≤ maxSquareReductCount k n`. -/
 lemma squareReductCount_le_maxSquareReductCount {k n : ℕ} {w : List (Fin k)}
     (hw : w.length = n) : w.squareReductCount ≤ maxSquareReductCount k n :=
   Finset.le_sup (f := squareReductCount) (mem_wordsOfLength.mpr hw)
+
 /-- Whenever `0 < k` or `n = 0`, `maxSquareReductCount k n ≥ 1`. -/
 lemma one_le_maxSquareReductCount {k n : ℕ} (h : 0 < k ∨ n = 0) :
     1 ≤ maxSquareReductCount k n := by
@@ -541,17 +615,20 @@ lemma one_le_maxSquareReductCount {k n : ℕ} (h : 0 < k ∨ n = 0) :
       (squareReductCount_le_maxSquareReductCount (length_replicate ..))
   · exact (squareReductCount_pos ([] : List (Fin k))).trans_le
       (squareReductCount_le_maxSquareReductCount rfl)
+
 /-- For every alphabet size `k`, `maxSquareReductCount k 0 = 1`. -/
 @[simp, grind =] lemma maxSquareReductCount_zero (k : ℕ) : maxSquareReductCount k 0 = 1 := by
   have hw0 : wordsOfLength (Fin k) 0 = {[]} := by
     ext w; rw [mem_wordsOfLength, Finset.mem_singleton, length_eq_zero_iff]
   rw [maxSquareReductCount_def, hw0, Finset.sup_singleton,
     squareReductCount_eq_one_of_isSquareFree isSquareFree_nil]
+
 /-- For every positive alphabet size `k`, `maxSquareReductCount k 1 = 1`. -/
 lemma maxSquareReductCount_one {k : ℕ} (hk : 0 < k) : maxSquareReductCount k 1 = 1 := by
   refine le_antisymm (Finset.sup_le fun w hw ↦ ?_) (one_le_maxSquareReductCount (Or.inl hk))
   rw [mem_wordsOfLength, length_eq_one_iff] at hw; rcases hw with ⟨a, rfl⟩
   exact (squareReductCount_eq_one_of_isSquareFree (isSquareFree_singleton a)).le
+
 /-- For every positive alphabet size `k`, `n ↦ maxSquareReductCount k n` is monotone. -/
 theorem maxSquareReductCount_mono {k : ℕ} (hk : 0 < k) : Monotone (maxSquareReductCount k) := by
   refine monotone_nat_of_le_succ fun n ↦ Finset.sup_le fun w hw ↦ ?_
@@ -563,6 +640,7 @@ theorem maxSquareReductCount_mono {k : ℕ} (hk : 0 < k) : Monotone (maxSquareRe
   | succ _ =>
     exact (squareReductCount_le_cons (ne_nil_of_length_pos (by rw [hw]; omega))).trans
       (squareReductCount_le_maxSquareReductCount (by simp [hw]))
+
 /-- Increasing alphabet size never decreases `maxSquareReductCount`. -/
 theorem maxSquareReductCount_mono_left {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (n : ℕ) :
     maxSquareReductCount k₁ n ≤ maxSquareReductCount k₂ n := by
@@ -874,9 +952,11 @@ section ReductionGraphsAndMetrics
 whenever `u.1.SquareStep v.1`. -/
 def squareReductDigraph (k : ℕ) : Digraph {w : List (Fin k) // w ≠ []} where
   Adj u v := SquareStep u.1 v.1
+
 /-- Definitional unfolding of `List.squareReductDigraph`. -/
 lemma squareReductDigraph_def (k : ℕ) :
     squareReductDigraph k = ⟨fun u v ↦ SquareStep u.1 v.1⟩ := rfl
+
 /-- Adjacency characterization for `List.squareReductDigraph`. -/
 @[simp, grind =] lemma squareReductDigraph_adj (k : ℕ)
     {u v : {w : List (Fin k) // w ≠ []}} :
@@ -888,9 +968,11 @@ def squareReductGraph (k : ℕ) : SimpleGraph {w : List (Fin k) // w ≠ []} whe
   Adj u v := SquareStep u.1 v.1 ∨ SquareStep v.1 u.1
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨fun _ h ↦ by rcases h with h | h <;> exact Nat.lt_irrefl _ h.length_lt⟩
+
 /-- Definitional unfolding of `List.squareReductGraph`. -/
 lemma squareReductGraph_def (k : ℕ) :
     (squareReductGraph k).Adj = fun u v ↦ SquareStep u.1 v.1 ∨ SquareStep v.1 u.1 := rfl
+
 /-- Adjacency characterization for `List.squareReductGraph`. -/
 @[simp, grind =] lemma squareReductGraph_adj (k : ℕ)
     {u v : {w : List (Fin k) // w ≠ []}} :
@@ -955,11 +1037,13 @@ noncomputable def squareReductGraphTwoComponentEquiv :
 noncomputable instance instFintypeConnectedComponentSquareReductGraphTwo :
     Fintype (squareReductGraph 2).ConnectedComponent :=
   Fintype.ofEquiv _ squareReductGraphTwoComponentEquiv.symm
+
 /-- The undirected binary square-reduction graph has exactly `6` connected components,
 corresponding to the six nonempty binary square-free words. -/
 theorem card_connectedComponent_squareReductGraph_two :
     Fintype.card (squareReductGraph 2).ConnectedComponent = 6 := by
   rw [Fintype.card_congr squareReductGraphTwoComponentEquiv, Fintype.card_coe]; decide
+
 /-- Finiteness of connected components of `squareReductGraph 2`. -/
 theorem finite_connectedComponent_squareReductGraph_two :
     Finite (squareReductGraph 2).ConnectedComponent := inferInstance
@@ -970,17 +1054,21 @@ inductive SquareReducesIn {α : Type*} : ℕ → List α → List α → Prop
   | zero (w : List α) : SquareReducesIn 0 w w
   | succ {n : ℕ} {w w' w'' : List α} :
       SquareStep w w' → SquareReducesIn n w' w'' → SquareReducesIn (n + 1) w w''
+
 /-- Zero-step characterization of `List.SquareReducesIn`. -/
 @[simp, grind =] lemma squareReducesIn_zero_iff {α : Type*} {w w' : List α} :
     SquareReducesIn 0 w w' ↔ w = w' :=
   ⟨fun h ↦ by cases h; rfl, by rintro rfl; exact .zero w⟩
+
 /-- Successor-step characterization of `List.SquareReducesIn`. -/
 lemma squareReducesIn_succ_iff {α : Type*} {n : ℕ} {w w'' : List α} :
     SquareReducesIn (n + 1) w w'' ↔ ∃ w' : List α, SquareStep w w' ∧ SquareReducesIn n w' w'' :=
   ⟨fun h ↦ by cases h with | succ h1 h2 => exact ⟨_, h1, h2⟩, fun ⟨_, h1, h2⟩ ↦ .succ h1 h2⟩
+
 /-- A single `SquareStep` gives a `1`-step reduction. -/
 lemma SquareReducesIn.one {α : Type*} {w w' : List α} (h : SquareStep w w') :
     SquareReducesIn 1 w w' := .succ h (.zero w')
+
 /-- Concatenating `m`-step and `n`-step reductions yields an `(m + n)`-step reduction. -/
 lemma SquareReducesIn.trans {α : Type*} {m n : ℕ} {w₁ w₂ w₃ : List α}
     (h₁ : SquareReducesIn m w₁ w₂) (h₂ : SquareReducesIn n w₂ w₃) :
@@ -988,20 +1076,24 @@ lemma SquareReducesIn.trans {α : Type*} {m n : ℕ} {w₁ w₂ w₃ : List α}
   induction h₁ with
   | zero _ => simpa using h₂
   | succ hs _ ih => rw [Nat.succ_add]; exact .succ hs (ih h₂)
+
 /-- Every `d`-step square reduction decreases length by at least `d`. -/
 lemma SquareReducesIn.length_add_le {α : Type*} {d : ℕ} {w w' : List α}
     (h : SquareReducesIn d w w') : w'.length + d ≤ w.length := by
   induction h with | zero _ => simp | succ hs _ ih => have := hs.length_lt; omega
+
 /-- Forgetting step count maps `SquareReducesIn d w w'` to `SquareReduces w w'`. -/
 lemma SquareReducesIn.to_squareReduces {α : Type*} {d : ℕ} {w w' : List α}
     (h : SquareReducesIn d w w') : SquareReduces w w' := by
   induction h with
   | zero _ => exact .refl _
   | succ hs _ ih => exact (SquareReduces.single hs).trans ih
+
 /-- Mapping along any function preserves `SquareReducesIn`. -/
 lemma SquareReducesIn.map {α β : Type*} (f : α → β) {d : ℕ} {w w' : List α}
     (h : SquareReducesIn d w w') : SquareReducesIn d (w.map f) (w'.map f) := by
   induction h with | zero _ => exact .zero _ | succ hs _ ih => exact .succ (hs.map f) ih
+
 /-- Pulling back `SquareReducesIn` along an injective map preserves step count. -/
 lemma exists_squareReducesIn_of_map_of_injective {α β : Type*} {f : α → β}
     (hf : Function.Injective f) {d : ℕ} {w : List α} {r' : List β}
@@ -1013,6 +1105,7 @@ lemma exists_squareReducesIn_of_map_of_injective {α β : Type*} {f : α → β}
     rw [squareReducesIn_succ_iff] at h; rcases h with ⟨u', hstep, hred⟩
     obtain ⟨u, hstep_u, rfl⟩ := exists_squareStep_of_squareStep_map_of_injective hf hstep
     obtain ⟨r, hred_r, hr_map⟩ := ih hred; exact ⟨r, .succ hstep_u hred_r, hr_map⟩
+
 /-- A word `w` square-reduces to `w'` iff `SquareReducesIn d w w'` holds for some `d : ℕ`. -/
 theorem exists_squareReducesIn_iff_squareReduces {α : Type*} {w w' : List α} :
     (∃ d : ℕ, SquareReducesIn d w w') ↔ SquareReduces w w' := by
@@ -1024,9 +1117,11 @@ theorem exists_squareReducesIn_iff_squareReduces {α : Type*} {w w' : List α} :
 /-- Minimum number of square reduction steps needed to reduce `w` to a square-free word. -/
 noncomputable def squareReductDist {α : Type*} (w : List α) : ℕ :=
   sInf {d : ℕ | ∃ r : List α, r.IsSquareFree ∧ SquareReducesIn d w r}
+
 /-- Definitional unfolding of `List.squareReductDist`. -/
 lemma squareReductDist_def {α : Type*} (w : List α) :
     w.squareReductDist = sInf {d : ℕ | ∃ r : List α, r.IsSquareFree ∧ SquareReducesIn d w r} := rfl
+
 /-- The minimum distance `w.squareReductDist` is achieved by some square-free reduct `r`. -/
 lemma squareReductDist_spec {α : Type*} (w : List α) :
     ∃ r : List α, r.IsSquareFree ∧ SquareReducesIn w.squareReductDist w r := by
@@ -1034,18 +1129,22 @@ lemma squareReductDist_spec {α : Type*} (w : List α) :
   obtain ⟨d, hd⟩ := exists_squareReducesIn_iff_squareReduces.mpr hred
   exact Nat.sInf_mem (s := {d : ℕ | ∃ r : List α, r.IsSquareFree ∧ SquareReducesIn d w r})
     ⟨d, r, hsf, hd⟩
+
 /-- Any `d`-step reduction from `w` to a square-free word bounds `w.squareReductDist ≤ d`. -/
 lemma squareReductDist_le {α : Type*} {w r : List α} {d : ℕ}
     (hsf : r.IsSquareFree) (hd : SquareReducesIn d w r) : w.squareReductDist ≤ d :=
   Nat.sInf_le ⟨r, hsf, hd⟩
+
 /-- `w.squareReductDist = 0` if and only if `w` is already square-free. -/
 lemma squareReductDist_eq_zero_iff {α : Type*} {w : List α} :
     w.squareReductDist = 0 ↔ w.IsSquareFree := by
   refine ⟨fun h0 ↦ ?_, fun hsf ↦ Nat.le_zero.mp (squareReductDist_le hsf (.zero w))⟩
   obtain ⟨r, hsf, hr⟩ := squareReductDist_spec w; rw [h0, squareReducesIn_zero_iff] at hr; rwa [hr]
+
 /-- `w.squareReductDist` never exceeds `w.length`. -/
 lemma squareReductDist_le_length {α : Type*} (w : List α) : w.squareReductDist ≤ w.length := by
   obtain ⟨r, _, hr⟩ := squareReductDist_spec w; have := hr.length_add_le; omega
+
 /-- Every nonempty word satisfies `w.squareReductDist < w.length`. -/
 lemma squareReductDist_lt_length_of_ne_nil {α : Type*} {w : List α} (hw : w ≠ []) :
     w.squareReductDist < w.length := by
@@ -1055,6 +1154,7 @@ lemma squareReductDist_lt_length_of_ne_nil {α : Type*} {w : List α} (hw : w �
     exact hw (head?_eq_none_iff.mp hhd.symm)
   have hr_pos : 0 < r.length := length_pos_of_ne_nil hr_ne
   have := hr.length_add_le; omega
+
 /-- Mapping along an injective function preserves `squareReductDist`. -/
 theorem squareReductDist_map_of_injective {α β : Type*} {f : α → β}
     (hf : Function.Injective f) (w : List α) :
@@ -1072,26 +1172,32 @@ theorem squareReductDist_map_of_injective {α β : Type*} {f : α → β}
 /-- Maximum square-reduction distance over all words of length `n` over `Fin k`. -/
 noncomputable def maxSquareReductDist (k n : ℕ) : ℕ :=
   (wordsOfLength (Fin k) n).sup squareReductDist
+
 /-- Definitional unfolding of `List.maxSquareReductDist`. -/
 lemma maxSquareReductDist_def (k n : ℕ) :
     maxSquareReductDist k n = (wordsOfLength (Fin k) n).sup squareReductDist := rfl
+
 /-- Every word `w : List (Fin k)` of length `n` satisfies
 `w.squareReductDist ≤ maxSquareReductDist k n`. -/
 lemma squareReductDist_le_maxSquareReductDist {k n : ℕ} {w : List (Fin k)}
     (hw : w.length = n) : w.squareReductDist ≤ maxSquareReductDist k n :=
   Finset.le_sup (f := squareReductDist) (mem_wordsOfLength.mpr hw)
+
 /-- For every alphabet size `k`, `maxSquareReductDist k 0 = 0`. -/
 @[simp, grind =] lemma maxSquareReductDist_zero (k : ℕ) : maxSquareReductDist k 0 = 0 :=
   Nat.le_zero.mp (Finset.sup_le fun w hw ↦
     (squareReductDist_le_length w).trans_eq (mem_wordsOfLength.mp hw))
+
 /-- For every alphabet size `k`, `maxSquareReductDist k 1 = 0`. -/
 @[simp, grind =] lemma maxSquareReductDist_one (k : ℕ) : maxSquareReductDist k 1 = 0 := by
   refine Nat.le_zero.mp (Finset.sup_le fun w hw ↦ ?_)
   rw [mem_wordsOfLength, length_eq_one_iff] at hw; rcases hw with ⟨a, rfl⟩
   rw [squareReductDist_eq_zero_iff.mpr (isSquareFree_singleton a)]
+
 /-- For all `k, n`, `maxSquareReductDist k n ≤ n`. -/
 lemma maxSquareReductDist_le_self (k n : ℕ) : maxSquareReductDist k n ≤ n :=
   Finset.sup_le fun w hw ↦ (squareReductDist_le_length w).trans_eq (mem_wordsOfLength.mp hw)
+
 /-- For all `k` and `0 < n`, `maxSquareReductDist k n < n`. -/
 lemma maxSquareReductDist_lt_of_pos (k : ℕ) {n : ℕ} (hn : 0 < n) :
     maxSquareReductDist k n < n := by
@@ -1105,26 +1211,31 @@ lemma maxSquareReductDist_lt_of_pos (k : ℕ) {n : ℕ} (hn : 0 < n) :
 reachable from `w` in a single square reduction step. -/
 noncomputable def squareReductOutDeg {α : Type*} (w : List α) : ℕ :=
   {w' : List α | SquareStep w w'}.ncard
+
 /-- Definitional unfolding of `List.squareReductOutDeg`. -/
 lemma squareReductOutDeg_def {α : Type*} (w : List α) :
     w.squareReductOutDeg = {w' : List α | SquareStep w w'}.ncard := rfl
+
 private lemma squareStepSet_finite {α : Type*} (w : List α) :
     {w' : List α | SquareStep w w'}.Finite := by
   classical
   refine (w.sublists.toFinset.finite_toSet).subset fun w' hw' ↦ ?_
   rw [Finset.mem_coe, mem_toFinset, mem_sublists]; exact hw'.sublist
+
 /-- When `[DecidableEq α]`, `w.squareReductOutDeg` equals `(w.squareStepFinset).card`. -/
 theorem squareReductOutDeg_eq_card_squareStepFinset {α : Type*} [DecidableEq α] (w : List α) :
     w.squareReductOutDeg = w.squareStepFinset.card := by
   have hset : (w.squareStepFinset : Set (List α)) = {w' : List α | SquareStep w w'} := by
     ext w'; rw [Finset.mem_coe, mem_squareStepFinset_iff, Set.mem_ofPred_eq]
   rw [squareReductOutDeg_def, ← hset, Set.ncard_coe_finset]
+
 /-- `w.squareReductOutDeg = 0` if and only if `w` is square-free. -/
 lemma squareReductOutDeg_eq_zero_iff {α : Type*} {w : List α} :
     w.squareReductOutDeg = 0 ↔ w.IsSquareFree := by
   rw [squareReductOutDeg_def, Set.ncard_eq_zero (squareStepSet_finite w),
     Set.eq_empty_iff_forall_notMem]
   simp only [Set.mem_ofPred_eq, ← not_exists, ← not_isSquareFree_iff_exists_squareStep, not_not]
+
 /-- Mapping along an injective function preserves `squareReductOutDeg`. -/
 theorem squareReductOutDeg_map_of_injective {α β : Type*} {f : α → β}
     (hf : Function.Injective f) (w : List α) :
@@ -1140,19 +1251,23 @@ theorem squareReductOutDeg_map_of_injective {α β : Type*} {f : α → β}
 /-- Maximum out-degree in the square-reduction digraph over words of length `n` on `Fin k`. -/
 noncomputable def maxSquareReductOutDeg (k n : ℕ) : ℕ :=
   (wordsOfLength (Fin k) n).sup squareReductOutDeg
+
 /-- Definitional unfolding of `List.maxSquareReductOutDeg`. -/
 lemma maxSquareReductOutDeg_def (k n : ℕ) :
     maxSquareReductOutDeg k n = (wordsOfLength (Fin k) n).sup squareReductOutDeg := rfl
+
 /-- Every word `w : List (Fin k)` of length `n` satisfies
 `w.squareReductOutDeg ≤ maxSquareReductOutDeg k n`. -/
 lemma squareReductOutDeg_le_maxSquareReductOutDeg {k n : ℕ} {w : List (Fin k)}
     (hw : w.length = n) : w.squareReductOutDeg ≤ maxSquareReductOutDeg k n :=
   Finset.le_sup (f := squareReductOutDeg) (mem_wordsOfLength.mpr hw)
+
 /-- For every alphabet size `k`, `maxSquareReductOutDeg k 0 = 0`. -/
 @[simp, grind =] lemma maxSquareReductOutDeg_zero (k : ℕ) : maxSquareReductOutDeg k 0 = 0 := by
   refine Nat.le_zero.mp (Finset.sup_le fun w hw ↦ ?_)
   rw [mem_wordsOfLength, length_eq_zero_iff] at hw; subst hw
   rw [squareReductOutDeg_eq_zero_iff.mpr isSquareFree_nil]
+
 /-- For every alphabet size `k`, `maxSquareReductOutDeg k 1 = 0`. -/
 @[simp, grind =] lemma maxSquareReductOutDeg_one (k : ℕ) : maxSquareReductOutDeg k 1 = 0 := by
   refine Nat.le_zero.mp (Finset.sup_le fun w hw ↦ ?_)
@@ -1167,9 +1282,11 @@ section OpenProblemsAndConjectures
 `Fin 3` having exactly `80` distinct square-free reducts? -/
 def TernaryReductMissingCountProblem80 : Prop :=
   ∃ w : List (Fin 3), w.squareReductCount = 80
+
 /-- Definitional unfolding of `List.TernaryReductMissingCountProblem80`. -/
 lemma ternaryReductMissingCountProblem80_def :
     TernaryReductMissingCountProblem80 = ∃ w : List (Fin 3), w.squareReductCount = 80 := rfl
+
 /-- Logical equivalence for `List.TernaryReductMissingCountProblem80`. -/
 lemma ternaryReductMissingCountProblem80_iff :
     TernaryReductMissingCountProblem80 ↔ ∃ w : List (Fin 3), w.squareReductCount = 80 := Iff.rfl
@@ -1178,9 +1295,11 @@ lemma ternaryReductMissingCountProblem80_iff :
 occur as `w.squareReductCount` for any finite ternary word `w : List (Fin 3)`. -/
 def TernaryReductMissingValuesConjecture : Prop :=
   Set.Infinite {m : ℕ | 0 < m ∧ ¬ ∃ w : List (Fin 3), w.squareReductCount = m}
+
 /-- Definitional unfolding of `List.TernaryReductMissingValuesConjecture`. -/
 lemma ternaryReductMissingValuesConjecture_def : TernaryReductMissingValuesConjecture =
     Set.Infinite {m : ℕ | 0 < m ∧ ¬ ∃ w : List (Fin 3), w.squareReductCount = m} := rfl
+
 /-- Logical equivalence for `List.TernaryReductMissingValuesConjecture`. -/
 lemma ternaryReductMissingValuesConjecture_iff : TernaryReductMissingValuesConjecture ↔
     Set.Infinite {m : ℕ | 0 < m ∧ ¬ ∃ w : List (Fin 3), w.squareReductCount = m} := Iff.rfl
@@ -1191,10 +1310,12 @@ limit as `n → ∞`. -/
 def MaxSquareReductDistLimitConjecture : Prop :=
   ∀ k ≥ 2, ∃ L : ℝ,
     Filter.Tendsto (fun n : ℕ ↦ (maxSquareReductDist k n : ℝ) / n) Filter.atTop (nhds L)
+
 /-- Definitional unfolding of `List.MaxSquareReductDistLimitConjecture`. -/
 lemma maxSquareReductDistLimitConjecture_def : MaxSquareReductDistLimitConjecture =
     ∀ k ≥ 2, ∃ L : ℝ,
       Filter.Tendsto (fun n : ℕ ↦ (maxSquareReductDist k n : ℝ) / n) Filter.atTop (nhds L) := rfl
+
 /-- Logical equivalence for `List.MaxSquareReductDistLimitConjecture`. -/
 lemma maxSquareReductDistLimitConjecture_iff : MaxSquareReductDistLimitConjecture ↔
     ∀ k ≥ 2, ∃ L : ℝ,
@@ -1205,9 +1326,11 @@ lemma maxSquareReductDistLimitConjecture_iff : MaxSquareReductDistLimitConjectur
 and word length `n`, every word of length `n` over `Fin k` has at most `n` single-step square
 reducts (`maxSquareReductOutDeg k n ≤ n`). -/
 def MaxSquareReductOutDegConjecture : Prop := ∀ k ≥ 2, ∀ n : ℕ, maxSquareReductOutDeg k n ≤ n
+
 /-- Definitional unfolding of `List.MaxSquareReductOutDegConjecture`. -/
 lemma maxSquareReductOutDegConjecture_def : MaxSquareReductOutDegConjecture =
     ∀ k ≥ 2, ∀ n : ℕ, maxSquareReductOutDeg k n ≤ n := rfl
+
 /-- Logical equivalence for `List.MaxSquareReductOutDegConjecture`. -/
 lemma maxSquareReductOutDegConjecture_iff : MaxSquareReductOutDegConjecture ↔
     ∀ k ≥ 2, ∀ n : ℕ, maxSquareReductOutDeg k n ≤ n := Iff.rfl
@@ -1217,10 +1340,12 @@ lemma maxSquareReductOutDegConjecture_iff : MaxSquareReductOutDegConjecture ↔
 connected components. -/
 def SquareReductGraphFiniteComponentsConjecture : Prop :=
   ∀ k ≥ 2, Finite (squareReductGraph k).ConnectedComponent
+
 /-- Definitional unfolding of `List.SquareReductGraphFiniteComponentsConjecture`. -/
 lemma squareReductGraphFiniteComponentsConjecture_def :
     SquareReductGraphFiniteComponentsConjecture =
       ∀ k ≥ 2, Finite (squareReductGraph k).ConnectedComponent := rfl
+
 /-- Logical equivalence for `List.SquareReductGraphFiniteComponentsConjecture`. -/
 lemma squareReductGraphFiniteComponentsConjecture_iff :
     SquareReductGraphFiniteComponentsConjecture ↔
@@ -1233,14 +1358,19 @@ section Witnesses
 private lemma squareStepFinset_abcbabcbc :
     ([0, 1, 2, 1, 0, 1, 2, 1, 2] : List (Fin 3)).squareStepFinset =
       {[0, 1, 2, 1, 0, 1, 2], [0, 1, 2, 1, 2]} := by decide
+
 private lemma isSquareFree_abcbabc :
     ([0, 1, 2, 1, 0, 1, 2] : List (Fin 3)).IsSquareFree := by decide
+
 private lemma not_isSquareFree_abcbabcbc :
     ¬ ([0, 1, 2, 1, 0, 1, 2, 1, 2] : List (Fin 3)).IsSquareFree := by decide
+
 private lemma not_isSquareFree_abcbc :
     ¬ ([0, 1, 2, 1, 2] : List (Fin 3)).IsSquareFree := by decide
+
 private lemma squareStepFinset_abcbc :
     ([0, 1, 2, 1, 2] : List (Fin 3)).squareStepFinset = {[0, 1, 2]} := by decide
+
 private lemma isSquareFree_abc : ([0, 1, 2] : List (Fin 3)).IsSquareFree := by decide
 
 /-- Concrete benchmark on `Fin 3`: the word `[0, 1, 2, 1, 0, 1, 2, 1, 2]` (`abcbabcbc`) has

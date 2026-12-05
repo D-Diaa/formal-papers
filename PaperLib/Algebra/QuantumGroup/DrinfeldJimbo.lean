@@ -477,8 +477,11 @@ def k (i : I) : QuantizedEnveloping D q := generator D q (.k i)
 def kInv (i : I) : QuantizedEnveloping D q := generator D q (.kInv i)
 
 @[simp] theorem generator_e (i : I) : generator D q (.e i) = e D q i := (rfl)
+
 @[simp] theorem generator_f (i : I) : generator D q (.f i) = f D q i := (rfl)
+
 @[simp] theorem generator_k (i : I) : generator D q (.k i) = k D q i := (rfl)
+
 @[simp] theorem generator_kInv (i : I) : generator D q (.kInv i) = kInv D q i := (rfl)
 
 @[simp]
@@ -841,10 +844,13 @@ def counit : QuantizedEnveloping D q →ₐ[K] K :=
 
 @[local simp] private theorem counit_eAux (i : I) : counit D q (e D q i) = 0 :=
   lift_e D q _ _ _ _ _ i
+
 @[local simp] private theorem counit_fAux (i : I) : counit D q (f D q i) = 0 :=
   lift_f D q _ _ _ _ _ i
+
 @[local simp] private theorem counit_kAux (i : I) : counit D q (k D q i) = 1 :=
   lift_k D q _ _ _ _ _ i
+
 @[local simp] private theorem counit_kInvAux (i : I) : counit D q (kInv D q i) = 1 :=
   lift_kInv D q _ _ _ _ _ i
 
@@ -937,10 +943,13 @@ def comul : QuantizedEnveloping D q →ₐ[K] QuantizedEnveloping D q ⊗[K] Qua
 
 @[local simp] private theorem comul_eAux (i : I) :
     comul D q (e D q i) = e D q i ⊗ₜ[K] 1 + k D q i ⊗ₜ[K] e D q i := lift_e D q _ _ _ _ _ i
+
 @[local simp] private theorem comul_fAux (i : I) :
     comul D q (f D q i) = f D q i ⊗ₜ[K] kInv D q i + 1 ⊗ₜ[K] f D q i := lift_f D q _ _ _ _ _ i
+
 @[local simp] private theorem comul_kAux (i : I) :
     comul D q (k D q i) = k D q i ⊗ₜ[K] k D q i := lift_k D q _ _ _ _ _ i
+
 @[local simp] private theorem comul_kInvAux (i : I) :
     comul D q (kInv D q i) = kInv D q i ⊗ₜ[K] kInv D q i := lift_kInv D q _ _ _ _ _ i
 
@@ -1021,10 +1030,13 @@ def antipodeOp : QuantizedEnveloping D q →ₐ[K] (QuantizedEnveloping D q)ᵐ�
 @[local simp] private theorem antipodeOp_e (i : I) :
     antipodeOp D q (e D q i) = MulOpposite.op (-(kInv D q i * e D q i)) :=
   lift_e D q _ _ _ _ _ i
+
 @[local simp] private theorem antipodeOp_f (i : I) :
     antipodeOp D q (f D q i) = MulOpposite.op (-(f D q i * k D q i)) := lift_f D q _ _ _ _ _ i
+
 @[local simp] private theorem antipodeOp_k (i : I) :
     antipodeOp D q (k D q i) = MulOpposite.op (kInv D q i) := lift_k D q _ _ _ _ _ i
+
 @[local simp] private theorem antipodeOp_kInv (i : I) :
     antipodeOp D q (kInv D q i) = MulOpposite.op (k D q i) := lift_kInv D q _ _ _ _ _ i
 
@@ -1042,12 +1054,15 @@ instance instHopfAlgebra : HopfAlgebra K (QuantizedEnveloping D q) :=
 /-- Counit vanishes on `e D q i`. -/
 @[simp, grind =] theorem counit_e (i : I) :
     Coalgebra.counit (R := K) (e D q i) = 0 := counit_eAux D q i
+
 /-- Counit vanishes on `f D q i`. -/
 @[simp, grind =] theorem counit_f (i : I) :
     Coalgebra.counit (R := K) (f D q i) = 0 := counit_fAux D q i
+
 /-- Counit sends `k D q i` to `1`. -/
 @[simp, grind =] theorem counit_k (i : I) :
     Coalgebra.counit (R := K) (k D q i) = 1 := counit_kAux D q i
+
 /-- Counit sends `kInv D q i` to `1`. -/
 @[simp, grind =] theorem counit_kInv (i : I) :
     Coalgebra.counit (R := K) (kInv D q i) = 1 := counit_kInvAux D q i
@@ -1056,13 +1071,16 @@ instance instHopfAlgebra : HopfAlgebra K (QuantizedEnveloping D q) :=
 @[simp, grind =] theorem comul_e (i : I) :
     Coalgebra.comul (R := K) (e D q i) = e D q i ⊗ₜ[K] 1 + k D q i ⊗ₜ[K] e D q i :=
   comul_eAux D q i
+
 /-- Coproduct of `f D q i`. -/
 @[simp, grind =] theorem comul_f (i : I) :
     Coalgebra.comul (R := K) (f D q i) = f D q i ⊗ₜ[K] kInv D q i + 1 ⊗ₜ[K] f D q i :=
   comul_fAux D q i
+
 /-- Coproduct of `k D q i`. -/
 @[simp, grind =] theorem comul_k (i : I) :
     Coalgebra.comul (R := K) (k D q i) = k D q i ⊗ₜ[K] k D q i := comul_kAux D q i
+
 /-- Coproduct of `kInv D q i`. -/
 @[simp, grind =] theorem comul_kInv (i : I) :
     Coalgebra.comul (R := K) (kInv D q i) = kInv D q i ⊗ₜ[K] kInv D q i := comul_kInvAux D q i
@@ -1078,12 +1096,15 @@ theorem comul_generator (g : Generator I) :
 /-- Antipode of `e D q i`. -/
 @[simp, grind =] theorem antipode_e (i : I) :
     HopfAlgebra.antipode K (e D q i) = -(kInv D q i * e D q i) := by simp [HopfAlgebra.antipode]
+
 /-- Antipode of `f D q i`. -/
 @[simp, grind =] theorem antipode_f (i : I) :
     HopfAlgebra.antipode K (f D q i) = -(f D q i * k D q i) := by simp [HopfAlgebra.antipode]
+
 /-- Antipode of `k D q i`. -/
 @[simp, grind =] theorem antipode_k (i : I) :
     HopfAlgebra.antipode K (k D q i) = kInv D q i := by simp [HopfAlgebra.antipode]
+
 /-- Antipode of `kInv D q i`. -/
 @[simp, grind =] theorem antipode_kInv (i : I) :
     HopfAlgebra.antipode K (kInv D q i) = k D q i := by simp [HopfAlgebra.antipode]
@@ -1098,12 +1119,15 @@ theorem antipode_generator (g : Generator I) :
 /-- `comul D q` agrees with `Coalgebra.comul`. -/
 @[simp] theorem comul_apply (x : QuantizedEnveloping D q) :
     comul D q x = Coalgebra.comul x := (rfl)
+
 /-- `counit D q` agrees with `Coalgebra.counit`. -/
 @[simp] theorem counit_apply (x : QuantizedEnveloping D q) :
     counit D q x = Coalgebra.counit x := (rfl)
+
 /-- `antipode D q` agrees with `HopfAlgebra.antipode K`. -/
 @[simp] theorem antipode_apply (x : QuantizedEnveloping D q) :
     antipode D q x = HopfAlgebra.antipode K x := (rfl)
+
 /-- `antipodeOp D q` agrees with `MulOpposite.op ∘ HopfAlgebra.antipode K`. -/
 @[simp] theorem antipodeOp_apply (x : QuantizedEnveloping D q) :
     antipodeOp D q x = MulOpposite.op (HopfAlgebra.antipode K x) := (rfl)
@@ -1343,18 +1367,25 @@ def invParam : QuantizedEnveloping D q ≃ₐ[K] QuantizedEnveloping D q⁻¹ :=
 
 @[simp] theorem invParam_e (i : I) : invParam D q (e D q i) = f D q⁻¹ i :=
   lift_e D q _ _ _ _ _ i
+
 @[simp] theorem invParam_f (i : I) : invParam D q (f D q i) = e D q⁻¹ i :=
   lift_f D q _ _ _ _ _ i
+
 @[simp] theorem invParam_k (i : I) : invParam D q (k D q i) = k D q⁻¹ i :=
   lift_k D q _ _ _ _ _ i
+
 @[simp] theorem invParam_kInv (i : I) : invParam D q (kInv D q i) = kInv D q⁻¹ i :=
   lift_kInv D q _ _ _ _ _ i
+
 @[simp] theorem invParam_symm_f (i : I) : (invParam D q).symm (f D q⁻¹ i) = e D q i :=
   lift_f D q⁻¹ _ _ _ _ _ i
+
 @[simp] theorem invParam_symm_e (i : I) : (invParam D q).symm (e D q⁻¹ i) = f D q i :=
   lift_e D q⁻¹ _ _ _ _ _ i
+
 @[simp] theorem invParam_symm_k (i : I) : (invParam D q).symm (k D q⁻¹ i) = k D q i :=
   lift_k D q⁻¹ _ _ _ _ _ i
+
 @[simp] theorem invParam_symm_kInv (i : I) : (invParam D q).symm (kInv D q⁻¹ i) = kInv D q i :=
   lift_kInv D q⁻¹ _ _ _ _ _ i
 

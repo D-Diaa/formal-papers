@@ -486,15 +486,23 @@ theorem val_injective : Function.Injective (val : TorusRealSobolev d s → Torus
   fun _ _ h ↦ TorusRealSobolev.ext h
 
 instance instZero : Zero (TorusRealSobolev d s) := ⟨⟨0, memTorusRealSobolev_zero⟩⟩
+
 instance instAdd : Add (TorusRealSobolev d s) := ⟨fun u v ↦ ⟨u.val + v.val, u.mem.add v.mem⟩⟩
+
 instance instNeg : Neg (TorusRealSobolev d s) := ⟨fun u ↦ ⟨-u.val, u.mem.neg⟩⟩
+
 instance instSub : Sub (TorusRealSobolev d s) := ⟨fun u v ↦ ⟨u.val - v.val, u.mem.sub v.mem⟩⟩
+
 instance instSMulComplex : SMul ℂ (TorusRealSobolev d s) := ⟨fun c u ↦ ⟨c • u.val, u.mem.smul c⟩⟩
 
 @[simp, grind =] theorem val_zero : (0 : TorusRealSobolev d s).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (u v : TorusRealSobolev d s) : (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] theorem val_neg (u : TorusRealSobolev d s) : (-u).val = -u.val := rfl
+
 @[simp, grind =] theorem val_sub (u v : TorusRealSobolev d s) : (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =]
 theorem val_smul (c : ℂ) (u : TorusRealSobolev d s) : (c • u).val = c • u.val := rfl
 

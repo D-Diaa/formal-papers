@@ -603,14 +603,21 @@ theorem gouJafarReducedMatrix_apply_inr_inr (R n : ℕ)
 /-! #### Private combinatorics and polynomial-rank helpers for Case 2 -/
 
 private abbrev BdyIdx (R n : ℕ) : Type := {e : Fin R → Fin (n + 1) // ∃ i, e i = Fin.last n}
+
 private abbrev IntIdx (R n : ℕ) : Type := Fin R → Fin n
+
 private abbrev AllIdx (R n : ℕ) : Type := Fin R → Fin (n + 1)
+
 private abbrev SlotIdx (R n : ℕ) : Type :=
   (Fin R × IntIdx R n) ⊕ (Fin R × BdyIdx R n) ⊕ AllIdx R n
+
 private abbrev SlotVar (R : ℕ) : Type := Fin R ⊕ Fin R
+
 private abbrev Row1Slot (R n : ℕ) (r : Fin R) : Type :=
   ({r₀ : Fin R // r₀ ≠ r} × BdyIdx R n) ⊕ ({r₀ : Fin R // r₀ ≠ r} × IntIdx R n) ⊕ AllIdx R n
+
 private abbrev QIdx (R n : ℕ) : Type := ((Fin R × AllIdx R n) × Fin R) ⊕ (Fin R × BdyIdx R n)
+
 private abbrev FullIdx (R n : ℕ) : Type := QIdx R n ⊕ (Fin R × IntIdx R n)
 
 private def bdyOrIntEquiv (R n : ℕ) : BdyIdx R n ⊕ IntIdx R n ≃ AllIdx R n where
@@ -627,6 +634,7 @@ private def bdyOrIntEquiv (R n : ℕ) : BdyIdx R n ⊕ IntIdx R n ≃ AllIdx R n
 
 private def cycShift {R : ℕ} (hR : 0 < R) (s i : Fin R) : Fin R :=
     ⟨(i.1 + s.1) % R, Nat.mod_lt _ hR⟩
+
 private def cycUnshift {R : ℕ} (hR : 0 < R) (s i : Fin R) : Fin R :=
   ⟨(i.1 + R - s.1) % R, Nat.mod_lt _ hR⟩
 

@@ -43,25 +43,33 @@ namespace Complex.WeightedAnalytic
 
 /-- Consecutive ratios $\mu_p = M_p / M_{p-1}$ for $p \ge 1$, with $\mu_0 = 1$. -/
 @[expose] def quotSeq (M : ℕ → ℝ) (p : ℕ) : ℝ := if p = 0 then 1 else M p / M (p - 1)
+
 theorem quotSeq_def (M : ℕ → ℝ) (p : ℕ) :
     quotSeq M p = if p = 0 then 1 else M p / M (p - 1) := rfl
+
 @[simp, grind =] theorem quotSeq_zero (M : ℕ → ℝ) : quotSeq M 0 = 1 := rfl
+
 @[simp, grind =] theorem quotSeq_succ (M : ℕ → ℝ) (p : ℕ) :
     quotSeq M (p + 1) = M (p + 1) / M p := by simp [quotSeq]
+
 theorem quotSeq_of_pos (M : ℕ → ℝ) {p : ℕ} (hp : 1 ≤ p) : quotSeq M p = M p / M (p - 1) := by
   simp [quotSeq, show p ≠ 0 by omega]
 
 /-- A positive normalized sequence $M$ with $M_p^{1/p} \to \infty$ as $p \to \infty$. -/
 @[expose] def IsWeightSeq (M : ℕ → ℝ) : Prop :=
   (∀ p, 0 < M p) ∧ M 0 = 1 ∧ Tendsto (fun p : ℕ ↦ (M p) ^ ((p : ℝ)⁻¹)) atTop atTop
+
 theorem isWeightSeq_iff (M : ℕ → ℝ) : IsWeightSeq M ↔
     (∀ p, 0 < M p) ∧ M 0 = 1 ∧ Tendsto (fun p : ℕ ↦ (M p) ^ ((p : ℝ)⁻¹)) atTop atTop := Iff.rfl
 
 namespace IsWeightSeq
 variable {M : ℕ → ℝ}
 lemma pos (hM : IsWeightSeq M) (p : ℕ) : 0 < M p := hM.1 p
+
 lemma zero_eq (hM : IsWeightSeq M) : M 0 = 1 := hM.2.1
+
 lemma ne_zero (hM : IsWeightSeq M) (p : ℕ) : M p ≠ 0 := (hM.pos p).ne'
+
 lemma tendsto_root (hM : IsWeightSeq M) :
     Tendsto (fun p : ℕ ↦ (M p) ^ ((p : ℝ)⁻¹)) atTop atTop := hM.2.2
 end IsWeightSeq
@@ -69,17 +77,22 @@ end IsWeightSeq
 /-- A positive sequence satisfying $M_p^2 \le M_{p-1} M_{p+1}$ for all $p \ge 1$. -/
 @[expose] def IsLogConvexSeq (M : ℕ → ℝ) : Prop :=
   (∀ p, 0 < M p) ∧ ∀ p ≥ 1, M p ^ 2 ≤ M (p - 1) * M (p + 1)
+
 theorem isLogConvexSeq_iff (M : ℕ → ℝ) :
     IsLogConvexSeq M ↔ (∀ p, 0 < M p) ∧ ∀ p ≥ 1, M p ^ 2 ≤ M (p - 1) * M (p + 1) := Iff.rfl
 
 namespace IsLogConvexSeq
 variable {M : ℕ → ℝ}
 lemma pos (hM : IsLogConvexSeq M) (p : ℕ) : 0 < M p := hM.1 p
+
 lemma ne_zero (hM : IsLogConvexSeq M) (p : ℕ) : M p ≠ 0 := (hM.pos p).ne'
+
 lemma sq_le (hM : IsLogConvexSeq M) {p : ℕ} (hp : 1 ≤ p) :
     M p ^ 2 ≤ M (p - 1) * M (p + 1) := hM.2 p hp
+
 lemma quotSeq_pos (hM : IsLogConvexSeq M) (p : ℕ) : 0 < quotSeq M p := by
   cases p with | zero => simp | succ n => rw [quotSeq_succ]; exact div_pos (hM.pos _) (hM.pos _)
+
 theorem monotoneOn_quotSeq (hM : IsLogConvexSeq M) : MonotoneOn (quotSeq M) (Set.Ici 1) := by
   have hstep : ∀ n ≥ 1, quotSeq M n ≤ quotSeq M (n + 1) := fun n hn ↦ by
     rw [quotSeq_of_pos M hn, quotSeq_succ, div_le_div_iff₀ (hM.pos (n - 1)) (hM.pos n), ← sq]
@@ -133,19 +146,27 @@ theorem IsLogConvexSeq.root_le_quotSeq {M : ℕ → ℝ} (hM : IsLogConvexSeq M)
 
 /-- A sequence that is both a weight sequence and log-convex. -/
 @[expose] def IsLogConvexWeightSeq (M : ℕ → ℝ) : Prop := IsWeightSeq M ∧ IsLogConvexSeq M
+
 theorem isLogConvexWeightSeq_iff (M : ℕ → ℝ) :
     IsLogConvexWeightSeq M ↔ IsWeightSeq M ∧ IsLogConvexSeq M := Iff.rfl
 
 namespace IsLogConvexWeightSeq
 variable {M : ℕ → ℝ}
 lemma isWeightSeq (hM : IsLogConvexWeightSeq M) : IsWeightSeq M := hM.1
+
 lemma isLogConvexSeq (hM : IsLogConvexWeightSeq M) : IsLogConvexSeq M := hM.2
+
 lemma pos (hM : IsLogConvexWeightSeq M) (p : ℕ) : 0 < M p := hM.1.pos p
+
 lemma ne_zero (hM : IsLogConvexWeightSeq M) (p : ℕ) : M p ≠ 0 := hM.1.ne_zero p
+
 lemma zero_eq (hM : IsLogConvexWeightSeq M) : M 0 = 1 := hM.1.zero_eq
+
 lemma quotSeq_pos (hM : IsLogConvexWeightSeq M) (p : ℕ) : 0 < quotSeq M p := hM.2.quotSeq_pos p
+
 lemma monotoneOn_quotSeq (hM : IsLogConvexWeightSeq M) : MonotoneOn (quotSeq M) (Set.Ici 1) :=
   hM.2.monotoneOn_quotSeq
+
 theorem tendsto_quotSeq (hM : IsLogConvexWeightSeq M) : Tendsto (quotSeq M) atTop atTop :=
   tendsto_atTop_mono' atTop
     (eventually_atTop.mpr ⟨1, fun _ hp ↦ hM.2.root_le_quotSeq hM.zero_eq hp⟩) hM.1.tendsto_root
@@ -153,15 +174,20 @@ end IsLogConvexWeightSeq
 
 /-- A log-convex weight sequence additionally normalized by $1 \le M_1$. -/
 @[expose] def IsLCWeightSeq (M : ℕ → ℝ) : Prop := IsLogConvexWeightSeq M ∧ 1 ≤ M 1
+
 theorem isLCWeightSeq_iff (M : ℕ → ℝ) :
     IsLCWeightSeq M ↔ IsLogConvexWeightSeq M ∧ 1 ≤ M 1 := Iff.rfl
 
 namespace IsLCWeightSeq
 variable {M : ℕ → ℝ}
 lemma isLogConvexWeightSeq (hM : IsLCWeightSeq M) : IsLogConvexWeightSeq M := hM.1
+
 lemma isWeightSeq (hM : IsLCWeightSeq M) : IsWeightSeq M := hM.1.isWeightSeq
+
 lemma isLogConvexSeq (hM : IsLCWeightSeq M) : IsLogConvexSeq M := hM.1.isLogConvexSeq
+
 lemma one_le_one (hM : IsLCWeightSeq M) : 1 ≤ M 1 := hM.2
+
 theorem one_le_quotSeq (hM : IsLCWeightSeq M) (p : ℕ) : 1 ≤ quotSeq M p := by
   cases p with | zero => simp | succ n =>
     have h1 : 1 ≤ quotSeq M 1 := by rw [quotSeq_succ, hM.1.zero_eq, div_one]; exact hM.2
@@ -173,6 +199,7 @@ end IsLCWeightSeq
 /-- Moderate growth (mg): $\exists C \ge 1,\ \forall p, q,\ M_{p+q} \le C^{p+q+1} M_p M_q$. -/
 @[expose] def HasModerateGrowth (M : ℕ → ℝ) : Prop :=
   ∃ C ≥ (1 : ℝ), ∀ p q : ℕ, M (p + q) ≤ C ^ (p + q + 1) * M p * M q
+
 theorem hasModerateGrowth_iff (M : ℕ → ℝ) :
     HasModerateGrowth M ↔ ∃ C ≥ (1 : ℝ), ∀ p q : ℕ, M (p + q) ≤ C ^ (p + q + 1) * M p * M q :=
   Iff.rfl
@@ -180,6 +207,7 @@ theorem hasModerateGrowth_iff (M : ℕ → ℝ) :
 /-- Growth domination $M \preceq N$: $\exists C > 0,\ \forall p \ge 1,\ (M_p / N_p)^{1/p} \le C$. -/
 @[expose] def SeqPreceq (M N : ℕ → ℝ) : Prop :=
   ∃ C > (0 : ℝ), ∀ p ≥ 1, (M p / N p) ^ ((p : ℝ)⁻¹) ≤ C
+
 theorem seqPreceq_iff (M N : ℕ → ℝ) :
     SeqPreceq M N ↔ ∃ C > (0 : ℝ), ∀ p ≥ 1, (M p / N p) ^ ((p : ℝ)⁻¹) ≤ C := Iff.rfl
 
@@ -199,12 +227,15 @@ theorem SeqPreceq.trans {M N K : ℕ → ℝ} (hMN : SeqPreceq M N) (hNK : SeqPr
 
 /-- Growth equivalence $M \approx N$: mutual growth domination $M \preceq N \land N \preceq M$. -/
 @[expose] def SeqEquiv (M N : ℕ → ℝ) : Prop := SeqPreceq M N ∧ SeqPreceq N M
+
 theorem seqEquiv_iff (M N : ℕ → ℝ) :
     SeqEquiv M N ↔ SeqPreceq M N ∧ SeqPreceq N M := Iff.rfl
 
 namespace SeqEquiv
 theorem refl (M : ℕ → ℝ) : SeqEquiv M M := ⟨SeqPreceq.refl M, SeqPreceq.refl M⟩
+
 theorem symm {M N : ℕ → ℝ} (h : SeqEquiv M N) : SeqEquiv N M := ⟨h.2, h.1⟩
+
 theorem trans {M N K : ℕ → ℝ} (hMN : SeqEquiv M N) (hNK : SeqEquiv N K)
     (hM : ∀ p, 0 < M p) (hN : ∀ p, 0 < N p) (hK : ∀ p, 0 < K p) : SeqEquiv M K :=
   ⟨hMN.1.trans hNK.1 hM hN hK, hNK.2.trans hMN.2 hK hN hM⟩
@@ -213,18 +244,22 @@ end SeqEquiv
 /-- Strict growth domination $M \triangleleft N$: $(M_p / N_p)^{1/p} \to 0$ as $p \to \infty$. -/
 @[expose] def SeqTriangle (M N : ℕ → ℝ) : Prop :=
   Tendsto (fun p : ℕ ↦ (M p / N p) ^ ((p : ℝ)⁻¹)) atTop (𝓝 0)
+
 theorem seqTriangle_iff (M N : ℕ → ℝ) :
     SeqTriangle M N ↔ Tendsto (fun p : ℕ ↦ (M p / N p) ^ ((p : ℝ)⁻¹)) atTop (𝓝 0) := Iff.rfl
 
 /-- Exponentially scaled sequence $p \mapsto c^p M_p$. -/
 @[expose] def scaleSeq (M : ℕ → ℝ) (c : ℝ) (p : ℕ) : ℝ := c ^ p * M p
+
 @[simp, grind =] theorem scaleSeq_apply (M : ℕ → ℝ) (c : ℝ) (p : ℕ) :
     scaleSeq M c p = c ^ p * M p := rfl
 
 /-- The Gevrey sequence $G^s_p = (p!)^s$. -/
 @[expose] def gevreySeq (s : ℝ) (p : ℕ) : ℝ := ((p.factorial : ℝ)) ^ s
+
 @[simp, grind =] theorem gevreySeq_apply (s : ℝ) (p : ℕ) :
     gevreySeq s p = ((p.factorial : ℝ)) ^ s := rfl
+
 theorem gevreySeq_one_eq_factorial (p : ℕ) : gevreySeq 1 p = (p.factorial : ℝ) := by simp
 
 theorem quotSeq_gevreySeq (s : ℝ) {p : ℕ} (hp : 1 ≤ p) : quotSeq (gevreySeq s) p = (p : ℝ) ^ s := by
@@ -283,27 +318,37 @@ theorem isLCWeightSeq_gevreySeq {s : ℝ} (hs : 0 < s) : IsLCWeightSeq (gevreySe
 and $0$ for $t \le 0$. -/
 @[expose] def assocFun (M : ℕ → ℝ) (t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else ⨆ p : ℕ, Real.log (M 0 * t ^ p / M p)
+
 theorem assocFun_def (M : ℕ → ℝ) (t : ℝ) :
     assocFun M t = if t ≤ 0 then 0 else ⨆ p : ℕ, Real.log (M 0 * t ^ p / M p) := rfl
+
 @[simp, grind =] theorem assocFun_of_nonpos (M : ℕ → ℝ) {t : ℝ} (ht : t ≤ 0) :
     assocFun M t = 0 := by simp [assocFun, ht]
+
 theorem assocFun_zero (M : ℕ → ℝ) : assocFun M 0 = 0 := assocFun_of_nonpos M le_rfl
+
 theorem assocFun_of_pos (M : ℕ → ℝ) {t : ℝ} (ht : 0 < t) :
     assocFun M t = ⨆ p : ℕ, Real.log (M 0 * t ^ p / M p) := by simp [assocFun, not_le.mpr ht]
 
 /-- The radial entire-function weight $v_M(t) = e^{-\omega_M(t)}$. -/
 @[expose] def seqWeight (M : ℕ → ℝ) (t : ℝ) : ℝ := Real.exp (-assocFun M t)
+
 @[simp, grind =] theorem seqWeight_apply (M : ℕ → ℝ) (t : ℝ) :
     seqWeight M t = Real.exp (-assocFun M t) := rfl
+
 theorem seqWeight_pos (M : ℕ → ℝ) (t : ℝ) : 0 < seqWeight M t := Real.exp_pos _
+
 theorem neg_log_seqWeight (M : ℕ → ℝ) (t : ℝ) : -Real.log (seqWeight M t) = assocFun M t := by
   simp [seqWeight]
 
 /-- The radial unit-disc weight $v_{M,\mathbb{D}}(t) = e^{-\omega_M(1/(1-t))}$. -/
 @[expose] def seqDiskWeight (M : ℕ → ℝ) (t : ℝ) : ℝ := Real.exp (-assocFun M (1 / (1 - t)))
+
 @[simp, grind =] theorem seqDiskWeight_apply (M : ℕ → ℝ) (t : ℝ) :
     seqDiskWeight M t = Real.exp (-assocFun M (1 / (1 - t))) := rfl
+
 theorem seqDiskWeight_pos (M : ℕ → ℝ) (t : ℝ) : 0 < seqDiskWeight M t := Real.exp_pos _
+
 theorem seqDiskWeight_eq_seqWeight (M : ℕ → ℝ) (t : ℝ) :
     seqDiskWeight M t = seqWeight M (1 / (1 - t)) := rfl
 
@@ -418,6 +463,7 @@ theorem continuous_assocFun (hM : IsWeightSeq M) : Continuous (assocFun M) := by
 
 lemma continuousOn_assocFun (hM : IsWeightSeq M) : ContinuousOn (assocFun M) (Set.Ici 0) :=
   hM.continuous_assocFun.continuousOn
+
 lemma continuous_seqWeight (hM : IsWeightSeq M) : Continuous (seqWeight M) :=
   Real.continuous_exp.comp hM.continuous_assocFun.neg
 

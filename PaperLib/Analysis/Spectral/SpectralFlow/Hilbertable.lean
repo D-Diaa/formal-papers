@@ -94,11 +94,15 @@ variable {𝕜 : Type*} {E : Type u}
 
 /-- Wraps an element of `E` into `HilbertableModel 𝕜 E`. -/
 @[expose] def ofVal (x : E) : HilbertableModel 𝕜 E := x
+
 /-- Extracts the underlying element of `E` from `HilbertableModel 𝕜 E`. -/
 @[expose] def val (x : HilbertableModel 𝕜 E) : E := x
+
 /-- Extensionality for `HilbertableModel`. -/
 @[ext] theorem ext {x y : HilbertableModel 𝕜 E} (h : x.val = y.val) : x = y := h
+
 @[simp, grind =] theorem val_ofVal (x : E) : (ofVal x : HilbertableModel 𝕜 E).val = x := rfl
+
 @[simp, grind =] theorem ofVal_val (x : HilbertableModel 𝕜 E) : ofVal x.val = x := rfl
 
 section Instances
@@ -147,8 +151,10 @@ instance instCompleteSpace : CompleteSpace (HilbertableModel 𝕜 E) :=
 
 @[simp] theorem val_zero : (0 : HilbertableModel 𝕜 E).val = 0 :=
   (congrArg val (ofVal_zero (𝕜 := 𝕜) (E := E))).symm
+
 @[simp] theorem ofVal_smul (c : 𝕜) (x : E) :
     (ofVal (c • x) : HilbertableModel 𝕜 E) = c • ofVal x := HilbertableModel.ext (smul_eq c x).symm
+
 @[simp] theorem val_smul (c : 𝕜) (x : HilbertableModel 𝕜 E) : (c • x).val = c • x.val :=
   smul_eq c x.val
 
@@ -179,12 +185,15 @@ namespace IsHilbertable
 theorem modelEquiv_def (𝕜 : Type*) (E : Type u) [RCLike 𝕜] [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] [IsHilbertable 𝕜 E] (x : E) :
     modelEquiv 𝕜 E x = HilbertableModel.ofVal x := rfl
+
 @[simp, grind =] theorem modelEquiv_apply {𝕜 : Type*} {E : Type u} [RCLike 𝕜] [AddCommGroup E]
     [Module 𝕜 E] [TopologicalSpace E] [IsHilbertable 𝕜 E] (x : E) :
     (modelEquiv 𝕜 E x).val = x := rfl
+
 @[simp, grind =] theorem modelEquiv_symm_apply {𝕜 : Type*} {E : Type u} [RCLike 𝕜] [AddCommGroup E]
     [Module 𝕜 E] [TopologicalSpace E] [IsHilbertable 𝕜 E] (y : HilbertableModel 𝕜 E) :
     (modelEquiv 𝕜 E).symm y = y.val := rfl
+
 @[simp] theorem ofVal_modelEquiv_symm {𝕜 : Type*} {E : Type u} [RCLike 𝕜] [AddCommGroup E]
     [Module 𝕜 E] [TopologicalSpace E] [IsHilbertable 𝕜 E] (y : HilbertableModel 𝕜 E) :
     HilbertableModel.ofVal ((modelEquiv 𝕜 E).symm y) = y := rfl
@@ -311,11 +320,14 @@ variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup
 /-- Restriction of a continuous bilinear form `Q : E →L[𝕜] E →L[𝕜] 𝕜` to a submodule `W`. -/
 @[expose] def restrictBilin (Q : E →L[𝕜] E →L[𝕜] 𝕜) (W : Submodule 𝕜 E) : W →L[𝕜] W →L[𝕜] 𝕜 :=
   (W.subtypeL.precomp 𝕜) ∘L Q ∘L W.subtypeL
+
 /-- Definitional unfolding of `ContinuousLinearMap.restrictBilin`. -/
 theorem restrictBilin_def (Q : E →L[𝕜] E →L[𝕜] 𝕜) (W : Submodule 𝕜 E) :
     Q.restrictBilin W = (W.subtypeL.precomp 𝕜) ∘L Q ∘L W.subtypeL := rfl
+
 @[simp, grind =] theorem restrictBilin_apply (Q : E →L[𝕜] E →L[𝕜] 𝕜) (W : Submodule 𝕜 E)
     (u v : W) : Q.restrictBilin W u v = Q u v := rfl
+
 @[simp] theorem toBilinForm_restrictBilin (Q : E →L[𝕜] E →L[𝕜] 𝕜) (W : Submodule 𝕜 E) :
     (Q.restrictBilin W).toBilinForm = Q.toBilinForm.restrict W := by ext u v; rfl
 
@@ -331,19 +343,24 @@ theorem isAlt_toBilinForm_restrictBilin {Q : E →L[𝕜] E →L[𝕜] 𝕜} (hQ
 /-- Pullback (congruence) of `Q : E →L[𝕜] E →L[𝕜] 𝕜` along `e : F ≃L[𝕜] E`. -/
 @[expose] def congrBilin (e : F ≃L[𝕜] E) (Q : E →L[𝕜] E →L[𝕜] 𝕜) : F →L[𝕜] F →L[𝕜] 𝕜 :=
   ((e : F →L[𝕜] E).precomp 𝕜) ∘L Q ∘L (e : F →L[𝕜] E)
+
 /-- Definitional unfolding of `ContinuousLinearMap.congrBilin`. -/
 theorem congrBilin_def (e : F ≃L[𝕜] E) (Q : E →L[𝕜] E →L[𝕜] 𝕜) :
     Q.congrBilin e = ((e : F →L[𝕜] E).precomp 𝕜) ∘L Q ∘L (e : F →L[𝕜] E) := rfl
+
 @[simp, grind =] theorem congrBilin_apply (e : F ≃L[𝕜] E) (Q : E →L[𝕜] E →L[𝕜] 𝕜) (u v : F) :
     Q.congrBilin e u v = Q (e u) (e v) := rfl
+
 @[simp] theorem congrBilin_refl (Q : E →L[𝕜] E →L[𝕜] 𝕜) :
     Q.congrBilin (ContinuousLinearEquiv.refl 𝕜 E) = Q := by ext u v; rfl
+
 @[simp] theorem congrBilin_congrBilin (e₁ : F ≃L[𝕜] E) (e₂ : G ≃L[𝕜] F) (Q : E →L[𝕜] E →L[𝕜] 𝕜) :
     (Q.congrBilin e₁).congrBilin e₂ = Q.congrBilin (e₂.trans e₁) := by ext u v; rfl
 
 private def precompEquiv (e : F ≃L[𝕜] E) : (E →L[𝕜] 𝕜) ≃L[𝕜] (F →L[𝕜] 𝕜) :=
   ContinuousLinearEquiv.equivOfInverse ((e : F →L[𝕜] E).precomp 𝕜)
     ((e.symm : E →L[𝕜] F).precomp 𝕜) (fun φ ↦ by ext x; simp) (fun ψ ↦ by ext y; simp)
+
 private theorem congrBilin_eq_precompEquiv (e : F ≃L[𝕜] E) (Q : E →L[𝕜] E →L[𝕜] 𝕜) :
     Q.congrBilin e =
       ((precompEquiv e : (E →L[𝕜] 𝕜) →L[𝕜] (F →L[𝕜] 𝕜)) ∘L Q) ∘L (e : F →L[𝕜] E) := rfl
@@ -407,29 +424,38 @@ variable (H) in
 /-- Bounded Riesz operator `Q.rieszOp : H →L[ℝ] H` satisfying `⟪Q.rieszOp x, y⟫_ℝ = Q x y`. -/
 @[expose] def rieszOp (Q : H →L[ℝ] H →L[ℝ] ℝ) : H →L[ℝ] H :=
   ((realRieszEquiv H).symm : StrongDual ℝ H →L[ℝ] H) ∘L Q
+
 /-- Definitional unfolding of `ContinuousLinearMap.rieszOp`. -/
 theorem rieszOp_def (Q : H →L[ℝ] H →L[ℝ] ℝ) :
     Q.rieszOp = ((realRieszEquiv H).symm : StrongDual ℝ H →L[ℝ] H) ∘L Q := rfl
+
 @[simp, grind =] theorem inner_rieszOp_left (Q : H →L[ℝ] H →L[ℝ] ℝ) (x y : H) :
     ⟪Q.rieszOp x, y⟫_ℝ = Q x y := InnerProductSpace.toDual_symm_apply
 
 /-- Continuous bilinear form `A.bilinOfOp` associated to `A : H →L[ℝ] H`. -/
 @[expose] def bilinOfOp (A : H →L[ℝ] H) : H →L[ℝ] H →L[ℝ] ℝ :=
   (realRieszEquiv H : H →L[ℝ] StrongDual ℝ H) ∘L A
+
 /-- Definitional unfolding of `ContinuousLinearMap.bilinOfOp`. -/
 theorem bilinOfOp_def (A : H →L[ℝ] H) :
     A.bilinOfOp = (realRieszEquiv H : H →L[ℝ] StrongDual ℝ H) ∘L A := rfl
+
 @[simp, grind =] theorem bilinOfOp_apply (A : H →L[ℝ] H) (x y : H) :
     A.bilinOfOp x y = ⟪A x, y⟫_ℝ := rfl
+
 @[simp] theorem bilinOfOp_rieszOp (Q : H →L[ℝ] H →L[ℝ] ℝ) : Q.rieszOp.bilinOfOp = Q := by
   ext x y; simp
+
 @[simp] theorem rieszOp_bilinOfOp (A : H →L[ℝ] H) : A.bilinOfOp.rieszOp = A := by
   ext x; exact ext_inner_right ℝ fun y ↦ by simp
+
 @[simp] theorem isFredholm_rieszOp_iff (Q : H →L[ℝ] H →L[ℝ] ℝ) :
     Q.rieszOp.IsFredholm ↔ Q.IsFredholm := isFredholm_equiv_comp (f' := (realRieszEquiv H).symm)
+
 @[simp] theorem isInvertible_rieszOp_iff (Q : H →L[ℝ] H →L[ℝ] ℝ) :
     Q.rieszOp.IsInvertible ↔ Q.IsInvertible :=
   isInvertible_equiv_comp (e := (realRieszEquiv H).symm)
+
 @[simp] theorem ker_rieszOp (Q : H →L[ℝ] H →L[ℝ] ℝ) : Q.rieszOp.ker = Q.ker := by
   ext x; exact (realRieszEquiv H).symm.map_eq_zero_iff
 
@@ -639,16 +665,21 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {k : ℕ}
 
 /-- Extensionality for `DimGrassmannian H k`. -/
 @[ext] theorem ext {U₁ U₂ : DimGrassmannian H k} (h : U₁.1 = U₂.1) : U₁ = U₂ := Subtype.ext h
+
 /-- Every subspace in `DimGrassmannian H k` is finite-dimensional. -/
 instance instFiniteDimensionalVal (U : DimGrassmannian H k) : FiniteDimensional ℝ U.1 :=
   FiniteDimensional.of_rank_eq_nat U.2
+
 @[simp] theorem rank_val (U : DimGrassmannian H k) : Module.rank ℝ U.1 = (k : Cardinal) := U.2
+
 @[simp] theorem finrank_val (U : DimGrassmannian H k) : Module.finrank ℝ U.1 = k :=
   Module.finrank_eq_of_rank_eq U.2
+
 /-- Every subspace in `DimGrassmannian H k` admits an orthogonal projection. -/
 instance instHasOrthogonalProjectionVal (U : DimGrassmannian H k) :
     U.1.HasOrthogonalProjection :=
   let _ : CompleteSpace U.1 := FiniteDimensional.completeSpace ℝ U.1; inferInstance
+
 /-- Operator-norm topology on `DimGrassmannian H k` induced by `U ↦ U.1.starProjection`. -/
 instance instTopologicalSpace : TopologicalSpace (DimGrassmannian H k) :=
   TopologicalSpace.induced (fun U : DimGrassmannian H k ↦ U.1.starProjection) inferInstance
@@ -679,11 +710,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {k : ℕ}
 
 /-- Every subspace in `CodimGrassmannian E k` is closed. -/
 instance instIsClosedVal (W : CodimGrassmannian E k) : IsClosed (W.1 : Set E) := W.2.1
+
 /-- Every quotient `E ⧸ W.1` for `W : CodimGrassmannian E k` is finite-dimensional. -/
 instance instFiniteDimensionalQuotient (W : CodimGrassmannian E k) :
     FiniteDimensional ℝ (E ⧸ W.1) := ((cofg_and_finrank_iff (W := W.1) (k := k)).mp W.2.2).1
+
 @[simp] theorem rank_quotient (W : CodimGrassmannian E k) :
     Module.rank ℝ (E ⧸ W.1) = (k : Cardinal) := W.2.2
+
 @[simp] theorem finrank_quotient (W : CodimGrassmannian E k) : Module.finrank ℝ (E ⧸ W.1) = k :=
   ((cofg_and_finrank_iff (W := W.1) (k := k)).mp W.2.2).2
 
@@ -709,17 +743,21 @@ def mapEquiv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (e : E ≃L[
 @[simp] theorem coe_mapEquiv_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (e : E ≃L[ℝ] F) (W : CodimGrassmannian E k) : (mapEquiv e W).1 = W.1.map (e : E →ₗ[ℝ] F) :=
   by rfl
+
 @[simp] theorem mapEquiv_symm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (e : E ≃L[ℝ] F) :
     (mapEquiv (k := k) e).symm = mapEquiv e.symm := by ext W x; rfl
 
 /-- The graph submodule `{u + f u | u ∈ W₀}` associated to `f : W₀ →L[ℝ] C`. -/
 @[expose] def graphSubmodule {W₀ C : Submodule ℝ E} (f : W₀ →L[ℝ] C) : Submodule ℝ E :=
   (W₀.subtypeL + C.subtypeL ∘L f).range
+
 /-- Definitional unfolding of `CodimGrassmannian.graphSubmodule`. -/
 theorem graphSubmodule_def {W₀ C : Submodule ℝ E} (f : W₀ →L[ℝ] C) :
     graphSubmodule f = (W₀.subtypeL + C.subtypeL ∘L f).range := rfl
+
 @[simp, grind =] theorem mem_graphSubmodule_iff {W₀ C : Submodule ℝ E} (f : W₀ →L[ℝ] C) (x : E) :
     x ∈ graphSubmodule f ↔ ∃ u : W₀, (u : E) + (f u : E) = x := Iff.rfl
+
 @[simp] theorem graphSubmodule_zero (W₀ C : Submodule ℝ E) :
     graphSubmodule (0 : W₀ →L[ℝ] C) = W₀ := by ext x; simp
 
@@ -1134,6 +1172,7 @@ def graphChart (W₀ : CodimGrassmannian E k) {C : Submodule ℝ E} (hC : IsComp
 @[simp] theorem coe_graphChart_apply (W₀ : CodimGrassmannian E k) {C : Submodule ℝ E}
     (hC : IsCompl W₀.1 C) (f : W₀.1 →L[ℝ] C) :
     ((graphChart W₀ hC f : CodimGrassmannian E k).1) = graphSubmodule f := by rfl
+
 @[simp] theorem graphChart_zero (W₀ : CodimGrassmannian E k) {C : Submodule ℝ E}
     (hC : IsCompl W₀.1 C) : (graphChart W₀ hC 0 : CodimGrassmannian E k) = W₀ := by ext x; simp
 
@@ -1171,6 +1210,7 @@ def mapHomeomorph {F : Type v} [NormedAddCommGroup F] [NormedSpace ℝ F] [Compl
 @[simp] theorem coe_mapHomeomorph_apply {F : Type v} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] [IsHilbertable ℝ F] (e : E ≃L[ℝ] F) (W : CodimGrassmannian E k) :
     (mapHomeomorph e W).1 = W.1.map (e : E →ₗ[ℝ] F) := by rfl
+
 @[simp] theorem mapHomeomorph_symm {F : Type v} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] [IsHilbertable ℝ F] (e : E ≃L[ℝ] F) :
     (mapHomeomorph (k := k) e).symm = mapHomeomorph e.symm := by ext W x; rfl
@@ -1283,6 +1323,7 @@ def orthogonalHomeomorph : CodimGrassmannian H k ≃ₜ DimGrassmannian H k := b
 
 @[simp] theorem coe_orthogonalHomeomorph_apply (W : CodimGrassmannian H k) :
     (orthogonalHomeomorph H k W).1 = W.1ᗮ := by rfl
+
 @[simp] theorem coe_orthogonalHomeomorph_symm_apply (U : DimGrassmannian H k) :
     ((orthogonalHomeomorph H k).symm U).1 = U.1ᗮ := by rfl
 

@@ -214,6 +214,7 @@ theorem hasIntervalPettisIntegral_def (F : ℝ → X) (a b : ℝ) (x : X) :
     HasIntervalPettisIntegral F a b x = ∀ L : StrongDual ℝ X,
       IntegrableOn (fun τ ↦ L (F τ)) (Set.Ioo a b) volume ∧
         L x = ∫ τ in Set.Ioo a b, L (F τ) := rfl
+
 @[simp, grind =] theorem hasIntervalPettisIntegral_iff {F : ℝ → X} {a b : ℝ} {x : X} :
     HasIntervalPettisIntegral F a b x ↔ ∀ L : StrongDual ℝ X,
       IntegrableOn (fun τ ↦ L (F τ)) (Set.Ioo a b) volume ∧
@@ -225,6 +226,7 @@ theorem hasIntervalPettisIntegral_def (F : ℝ → X) (a b : ℝ) (x : X) :
 
 theorem isIntervalPettisIntegrable_def (F : ℝ → X) (a b : ℝ) :
     IsIntervalPettisIntegrable F a b = ∃ x : X, HasIntervalPettisIntegral F a b x := rfl
+
 @[simp, grind =] theorem isIntervalPettisIntegrable_iff {F : ℝ → X} {a b : ℝ} :
     IsIntervalPettisIntegrable F a b ↔ ∃ x : X, HasIntervalPettisIntegral F a b x := Iff.rfl
 
@@ -287,9 +289,11 @@ theorem IntegrableOn.hasIntervalPettisIntegral [CompleteSpace X] {F : ℝ → X}
     (hF : IntegrableOn F (Set.Ioo a b) volume) :
     HasIntervalPettisIntegral F a b (∫ τ in Set.Ioo a b, F τ) := fun L ↦
   ⟨L.integrable_comp hF, (L.integral_comp_comm hF).symm⟩
+
 theorem IntegrableOn.isIntervalPettisIntegrable [CompleteSpace X] {F : ℝ → X} {a b : ℝ}
     (hF : IntegrableOn F (Set.Ioo a b) volume) : IsIntervalPettisIntegrable F a b :=
   hF.hasIntervalPettisIntegral.isIntervalPettisIntegrable
+
 theorem IntegrableOn.intervalPettisIntegral_eq [CompleteSpace X] {F : ℝ → X} {a b : ℝ}
     (hF : IntegrableOn F (Set.Ioo a b) volume) :
     intervalPettisIntegral F a b = ∫ τ in Set.Ioo a b, F τ :=
@@ -343,11 +347,13 @@ theorem hasIntervalPettisIntegral_smul_comp_line {U : Set X} {A : X → Y} {f : 
     HasIntervalPettisIntegral (fun τ ↦ f τ • A (τ • w)) 0 1
       (∫ τ in Set.Ioo (0 : ℝ) 1, f τ • A (τ • w)) :=
   (hA.integrableOn_smul_comp_line hU_star hf hw).hasIntervalPettisIntegral
+
 theorem isIntervalPettisIntegrable_smul_comp_line {U : Set X} {A : X → Y} {f : ℝ → ℝ}
     (hU_star : ∀ w ∈ U, ∀ τ ∈ Set.Icc (0 : ℝ) 1, τ • w ∈ U) (hA : AnalyticOnNhd ℝ A U)
     (hf : IntegrableOn f (Set.Ioo 0 1) volume) {w : X} (hw : w ∈ U) :
     IsIntervalPettisIntegrable (fun τ ↦ f τ • A (τ • w)) 0 1 :=
   (hA.hasIntervalPettisIntegral_smul_comp_line hU_star hf hw).isIntervalPettisIntegrable
+
 theorem intervalPettisIntegral_smul_comp_line_eq {U : Set X} {A : X → Y} {f : ℝ → ℝ}
     (hU_star : ∀ w ∈ U, ∀ τ ∈ Set.Icc (0 : ℝ) 1, τ • w ∈ U) (hA : AnalyticOnNhd ℝ A U)
     (hf : IntegrableOn f (Set.Ioo 0 1) volume) {w : X} (hw : w ∈ U) :
@@ -471,17 +477,20 @@ theorem setIntegral_Ioo_smul_of_starConvex {U : Set X} {A : X → Y} {f : ℝ �
     (hf : IntegrableOn f (Set.Ioo 0 1) volume) :
     AnalyticOnNhd ℝ (fun w ↦ ∫ τ in Set.Ioo (0 : ℝ) 1, f τ • A (τ • w)) U :=
   hA.setIntegral_Ioo_smul (fun _ hw _ hτ ↦ hU_star.smul_mem hw hτ.1 hτ.2) hf
+
 theorem intervalPettisIntegral_smul_of_starConvex {U : Set X} {A : X → Y} {f : ℝ → ℝ}
     (hU_star : StarConvex ℝ 0 U) (hA : AnalyticOnNhd ℝ A U)
     (hf : IntegrableOn f (Set.Ioo 0 1) volume) :
     AnalyticOnNhd ℝ
       (fun w ↦ MeasureTheory.intervalPettisIntegral (fun τ ↦ f τ • A (τ • w)) 0 1) U :=
   hA.intervalPettisIntegral_smul (fun _ hw _ hτ ↦ hU_star.smul_mem hw hτ.1 hτ.2) hf
+
 theorem setIntegral_Ioo_one_sub_smul {U : Set X} {A : X → Y}
     (hU_star : ∀ w ∈ U, ∀ τ ∈ Set.Icc (0 : ℝ) 1, τ • w ∈ U) (hA : AnalyticOnNhd ℝ A U) :
     AnalyticOnNhd ℝ (fun w ↦ ∫ τ in Set.Ioo (0 : ℝ) 1, (1 - τ) • A (τ • w)) U :=
   hA.setIntegral_Ioo_smul hU_star <| (integrableOn_congr_set_ae Ioo_ae_eq_Icc).mpr
     ((continuous_const.sub continuous_id).continuousOn.integrableOn_compact isCompact_Icc)
+
 theorem setIntegral_Icc_one_sub_smul {U : Set X} {A : X → Y}
     (hU_star : ∀ w ∈ U, ∀ τ ∈ Set.Icc (0 : ℝ) 1, τ • w ∈ U) (hA : AnalyticOnNhd ℝ A U) :
     AnalyticOnNhd ℝ (fun w ↦ ∫ τ in Set.Icc (0 : ℝ) 1, (1 - τ) • A (τ • w)) U :=

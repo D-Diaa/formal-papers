@@ -77,11 +77,14 @@ theorem hasHolderHessianOn_iff :
 
 /-- The Hölder exponent `ν` of `HasHolderHessianOn ν H_ν f Ω` is nonnegative. -/
 theorem HasHolderHessianOn.nu_nonneg (h : HasHolderHessianOn ν H_ν f Ω) : 0 ≤ ν := by exact h.1
+
 /-- The Hölder exponent `ν` of `HasHolderHessianOn ν H_ν f Ω` is at most `1`. -/
 theorem HasHolderHessianOn.nu_le_one (h : HasHolderHessianOn ν H_ν f Ω) : ν ≤ 1 := by exact h.2.1
+
 /-- The Hölder modulus `H_ν` of `HasHolderHessianOn ν H_ν f Ω` is nonnegative. -/
 theorem HasHolderHessianOn.const_nonneg (h : HasHolderHessianOn ν H_ν f Ω) : 0 ≤ H_ν := by
   exact h.2.2.1
+
 /-- A function satisfying `HasHolderHessianOn ν H_ν f Ω` is twice continuously differentiable. -/
 theorem HasHolderHessianOn.contDiff (h : HasHolderHessianOn ν H_ν f Ω) : ContDiff ℝ 2 f := by
   exact h.2.2.2.1
@@ -543,8 +546,11 @@ end Hilbert
 section Witness
 
 private abbrev E₁ := EuclideanSpace ℝ (Fin 1)
+
 private noncomputable def ψ₀ (t : ℝ) : ℝ := (4 / 15 : ℝ) * |t| ^ ((5 : ℝ) / 2)
+
 private noncomputable def ψ₁ (t : ℝ) : ℝ := (2 / 3 : ℝ) * t * |t| ^ ((1 : ℝ) / 2)
+
 private noncomputable def ψ₂ (t : ℝ) : ℝ := |t| ^ ((1 : ℝ) / 2)
 
 private lemma tendsto_zero_nhdsNE {g : ℝ → ℝ} (hg : Continuous g) (h0 : g 0 = 0) :

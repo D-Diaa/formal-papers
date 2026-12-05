@@ -64,18 +64,23 @@ private lemma gamma_add_succ {α : ℝ} (hα : 0 < α) (k : ℕ) :
 section GammaDuality
 /-- Single-site Gamma duality polynomial $d_\alpha(k, x) = x^k \Gamma(\alpha)/\Gamma(\alpha+k)$. -/
 def gammaDualityPoly (α : ℝ) (k : ℕ) (x : ℝ) : ℝ := x ^ k * Gamma α / Gamma (α + k)
+
 theorem gammaDualityPoly_def (α : ℝ) (k : ℕ) (x : ℝ) :
     gammaDualityPoly α k x = x ^ k * Gamma α / Gamma (α + k) := rfl
+
 @[simp, grind =] theorem gammaDualityPoly_zero {α : ℝ} (hα : 0 < α) (x : ℝ) :
     gammaDualityPoly α 0 x = 1 := by simp [gammaDualityPoly, (Gamma_pos_of_pos hα).ne']
+
 @[simp, grind =] theorem gammaDualityPoly_zero_right (α : ℝ) (k : ℕ) :
     gammaDualityPoly α (k + 1) 0 = 0 := by simp [gammaDualityPoly]
+
 /-- At natural-number shape $\alpha = m + 1$,
 `gammaDualityPoly (m + 1) k x = x ^ k * m! / (m + k)!`. -/
 theorem gammaDualityPoly_nat_add_one (m k : ℕ) (x : ℝ) :
     gammaDualityPoly ((m : ℝ) + 1) k x =
       x ^ k * (m.factorial : ℝ) / ((m + k).factorial : ℝ) := by
   rw [gammaDualityPoly, Gamma_nat_eq_factorial, gamma_nat_succ_add]
+
 /-- At shape $\alpha = 2$, `gammaDualityPoly 2 k x = x ^ k / (k + 1)!`. -/
 theorem gammaDualityPoly_of_two (k : ℕ) (x : ℝ) :
     gammaDualityPoly 2 k x = x ^ k / ((k + 1).factorial : ℝ) := by
@@ -83,21 +88,25 @@ theorem gammaDualityPoly_of_two (k : ℕ) (x : ℝ) :
   rw [show ((1 : ℕ) : ℝ) + 1 = (2 : ℝ) by norm_num, Nat.factorial_one, Nat.cast_one,
     mul_one, add_comm 1 k] at h
   exact h
+
 /-- Nonnegativity of `gammaDualityPoly` for positive shape and nonnegative argument. -/
 theorem gammaDualityPoly_nonneg {α : ℝ} (hα : 0 < α) (k : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     0 ≤ gammaDualityPoly α k x :=
   div_nonneg (mul_nonneg (pow_nonneg hx k) (Gamma_pos_of_pos hα).le)
     (Gamma_pos_of_pos (by positivity)).le
+
 /-- Spatial scaling homogeneity of `gammaDualityPoly`. -/
 theorem gammaDualityPoly_mul_scale (α : ℝ) (k : ℕ) (c x : ℝ) :
     gammaDualityPoly α k (c * x) = c ^ k * gammaDualityPoly α k x := by
   simp only [gammaDualityPoly, mul_pow]; ring
+
 /-- Degree-raising recurrence $(\alpha + k) d_\alpha(k + 1, x) = x \, d_\alpha(k, x)$. -/
 theorem gammaDualityPoly_succ_eq_mul_div {α : ℝ} (hα : 0 < α) (k : ℕ) (x : ℝ) :
     (α + k) * gammaDualityPoly α (k + 1) x = x * gammaDualityPoly α k x := by
   rw [gammaDualityPoly, gammaDualityPoly, gamma_add_succ hα k, pow_succ]
   field_simp [(by positivity : (0 : ℝ) < α + k).ne',
     (Gamma_pos_of_pos (by positivity : 0 < α + k)).ne']
+
 /-- `gammaDualityPoly α k` is integrable against `gammaMeasure α r` for `0 < α, 0 < r`. -/
 theorem integrable_gammaDualityPoly_gammaMeasure {α r : ℝ} (hα : 0 < α) (hr : 0 < r) (k : ℕ) :
     Integrable (gammaDualityPoly α k) (gammaMeasure α r) := by
@@ -106,6 +115,7 @@ theorem integrable_gammaDualityPoly_gammaMeasure {α r : ℝ} (hα : 0 < α) (hr
       simpa [rpow_natCast] using (integrable_rpow_gammaMeasure_iff hα hr (k : ℝ)).mpr (by linarith)
     ).const_mul (Gamma α / Gamma (α + k))).congr <|
     Eventually.of_forall fun _ ↦ by rw [gammaDualityPoly]; ring
+
 /-- Exact Gamma moment identity: $\int d_\alpha(k, x)\,\mathrm{d}\mathrm{Gamma}(\alpha, r) =
 r^{-k}$. -/
 theorem integral_gammaDualityPoly_gammaMeasure {α r : ℝ} (hα : 0 < α) (hr : 0 < r) (k : ℕ) :
@@ -115,21 +125,27 @@ theorem integral_gammaDualityPoly_gammaMeasure {α r : ℝ} (hα : 0 < α) (hr :
     integral_const_mul, integral_pow_gammaMeasure hα hr k, inv_pow]
   field_simp [(Gamma_pos_of_pos hα).ne', (Gamma_pos_of_pos (by positivity : 0 < α + k)).ne',
     (pow_pos hr k).ne']
+
 /-- Scale-parametrized Gamma moment identity with rate $\theta^{-1}$ ($\theta > 0$). -/
 theorem integral_gammaDualityPoly_gammaMeasure_inv {α θ : ℝ} (hα : 0 < α) (hθ : 0 < θ) (k : ℕ) :
     ∫ x, gammaDualityPoly α k x ∂gammaMeasure α θ⁻¹ = θ ^ k := by
   rw [integral_gammaDualityPoly_gammaMeasure hα (inv_pos.mpr hθ) k, inv_inv]
+
 /-- Two-site product Gamma duality polynomial $d_\alpha^{(2)}(n, m; x, y)$. -/
 def gammaDualityPoly₂ (α : ℝ) (n m : ℕ) (x y : ℝ) : ℝ :=
   gammaDualityPoly α n x * gammaDualityPoly α m y
+
 theorem gammaDualityPoly₂_def (α : ℝ) (n m : ℕ) (x y : ℝ) :
     gammaDualityPoly₂ α n m x y = gammaDualityPoly α n x * gammaDualityPoly α m y := rfl
+
 @[simp, grind =] theorem gammaDualityPoly₂_zero_zero {α : ℝ} (hα : 0 < α) (x y : ℝ) :
     gammaDualityPoly₂ α 0 0 x y = 1 := by simp [gammaDualityPoly₂, hα]
+
 /-- Nonnegativity of `gammaDualityPoly₂`. -/
 theorem gammaDualityPoly₂_nonneg {α : ℝ} (hα : 0 < α) (n m : ℕ) {x y : ℝ}
     (hx : 0 ≤ x) (hy : 0 ≤ y) : 0 ≤ gammaDualityPoly₂ α n m x y :=
   mul_nonneg (gammaDualityPoly_nonneg hα n hx) (gammaDualityPoly_nonneg hα m hy)
+
 /-- Joint scaling homogeneity of `gammaDualityPoly₂`. -/
 theorem gammaDualityPoly₂_mul_scale (α : ℝ) (n m : ℕ) (c x y : ℝ) :
     gammaDualityPoly₂ α n m (c * x) (c * y) = c ^ (n + m) * gammaDualityPoly₂ α n m x y := by
@@ -140,13 +156,17 @@ end GammaDuality
 section NegBinDuality
 /-- Single-site negative-binomial duality polynomial $D_\alpha(k, n)$. -/
 def negBinDualityPoly (α : ℝ) (k n : ℕ) : ℝ := (n.descFactorial k : ℝ) * Gamma α / Gamma (α + k)
+
 theorem negBinDualityPoly_def (α : ℝ) (k n : ℕ) :
     negBinDualityPoly α k n = (n.descFactorial k : ℝ) * Gamma α / Gamma (α + k) := rfl
+
 @[simp, grind =] theorem negBinDualityPoly_zero_left {α : ℝ} (hα : 0 < α) (n : ℕ) :
     negBinDualityPoly α 0 n = 1 := by simp [negBinDualityPoly, (Gamma_pos_of_pos hα).ne']
+
 @[simp, grind =] theorem negBinDualityPoly_eq_zero_of_lt (α : ℝ) {k n : ℕ} (h : n < k) :
     negBinDualityPoly α k n = 0 := by
   simp [negBinDualityPoly, Nat.descFactorial_eq_zero_iff_lt.mpr h]
+
 /-- Factorial-quotient representation of `negBinDualityPoly α k n` when `k ≤ n`. -/
 theorem negBinDualityPoly_eq_factorial_div (α : ℝ) {k n : ℕ} (h : k ≤ n) :
     negBinDualityPoly α k n =
@@ -155,21 +175,28 @@ theorem negBinDualityPoly_eq_factorial_div (α : ℝ) {k n : ℕ} (h : k ≤ n) 
     exact_mod_cast Nat.factorial_mul_descFactorial h
   rw [negBinDualityPoly, show (n.descFactorial k : ℝ) = n.factorial / (n - k).factorial from
     eq_div_of_mul_eq (by positivity) (by linarith)]; ring
+
 /-- Nonnegativity of `negBinDualityPoly` for positive shape `α`. -/
 theorem negBinDualityPoly_nonneg {α : ℝ} (hα : 0 < α) (k n : ℕ) : 0 ≤ negBinDualityPoly α k n :=
   div_nonneg (mul_nonneg (Nat.cast_nonneg _) (Gamma_pos_of_pos hα).le)
     (Gamma_pos_of_pos (by positivity)).le
+
 /-- Two-site product negative-binomial duality polynomial $D_\alpha^{(2)}(k, l; n, m)$. -/
 def negBinDualityPoly₂ (α : ℝ) (k l n m : ℕ) : ℝ :=
   negBinDualityPoly α k n * negBinDualityPoly α l m
+
 theorem negBinDualityPoly₂_def (α : ℝ) (k l n m : ℕ) :
     negBinDualityPoly₂ α k l n m = negBinDualityPoly α k n * negBinDualityPoly α l m := rfl
+
 @[simp, grind =] theorem negBinDualityPoly₂_zero_left {α : ℝ} (hα : 0 < α) (n m : ℕ) :
     negBinDualityPoly₂ α 0 0 n m = 1 := by simp [negBinDualityPoly₂, hα]
+
 @[simp, grind =] theorem negBinDualityPoly₂_eq_zero_of_lt_left (α : ℝ) {k l n m : ℕ}
     (h : n < k) : negBinDualityPoly₂ α k l n m = 0 := by simp [negBinDualityPoly₂, h]
+
 @[simp, grind =] theorem negBinDualityPoly₂_eq_zero_of_lt_right (α : ℝ) {k l n m : ℕ}
     (h : m < l) : negBinDualityPoly₂ α k l n m = 0 := by simp [negBinDualityPoly₂, h]
+
 /-- Nonnegativity of `negBinDualityPoly₂`. -/
 theorem negBinDualityPoly₂_nonneg {α : ℝ} (hα : 0 < α) (k l n m : ℕ) :
     0 ≤ negBinDualityPoly₂ α k l n m :=
@@ -211,12 +238,14 @@ theorem hasSum_negBinDualityPoly_mul_negativeBinomialWeightReal {α θ : ℝ} (h
   field_simp [(Gamma_pos_of_pos hα).ne', (Gamma_pos_of_pos hαk).ne',
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (m + k)),
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m), (pow_pos h1θ k).ne']
+
 /-- Exact negative-binomial moment identity (`tsum` form). -/
 theorem tsum_negBinDualityPoly_mul_negativeBinomialWeightReal {α θ : ℝ} (hα : 0 < α)
     (hθ₀ : 0 ≤ θ) (hθ₁ : θ < 1) (k : ℕ) :
     ∑' n : ℕ, negBinDualityPoly α k n * negativeBinomialWeightReal α (1 - θ) n =
       (θ / (1 - θ)) ^ k :=
   (hasSum_negBinDualityPoly_mul_negativeBinomialWeightReal hα hθ₀ hθ₁ k).tsum_eq
+
 /-- `negBinDualityPoly α k` is integrable under `negativeBinomialMeasure α (1 - θ)`. -/
 theorem integrable_negBinDualityPoly_negativeBinomialMeasure {α θ : ℝ} (hα : 0 < α)
     (hθ₀ : 0 ≤ θ) (hθ₁ : θ < 1) (k : ℕ) :
@@ -227,6 +256,7 @@ theorem integrable_negBinDualityPoly_negativeBinomialMeasure {α θ : ℝ} (hα 
   simp_rw [negativeBinomialWeight_toReal hα.le hp.le hp1, norm_eq_abs]
   exact (hasSum_negBinDualityPoly_mul_negativeBinomialWeightReal hα hθ₀ hθ₁ k).summable.congr
     fun n ↦ by rw [abs_of_nonneg (negBinDualityPoly_nonneg hα k n), mul_comm]
+
 /-- Exact negative-binomial moment identity as a Bochner integral. -/
 theorem integral_negBinDualityPoly_negativeBinomialMeasure {α θ : ℝ} (hα : 0 < α)
     (hθ₀ : 0 ≤ θ) (hθ₁ : θ < 1) (k : ℕ) :
@@ -277,6 +307,7 @@ theorem tendsto_negBinDualityPoly_floor_div_pow (α : ℝ) (k : ℕ) {x : ℝ} (
   rw [show x ^ k * (Gamma α / Gamma (α + k)) = gammaDualityPoly α k x by
     rw [gammaDualityPoly]; ring] at h
   exact h.congr fun _ ↦ by rw [negBinDualityPoly]; ring
+
 /-- Two-site continuum scaling limit of `negBinDualityPoly₂` to `gammaDualityPoly₂`. -/
 theorem tendsto_negBinDualityPoly₂_floor_div_pow (α : ℝ) (k l : ℕ) {x y : ℝ}
     (hx : 0 ≤ x) (hy : 0 ≤ y) :
@@ -291,17 +322,23 @@ end NegBinDuality
 section DiscreteSU11
 /-- Discrete raising operator $(K^+ f)(n) = (\alpha + n) f(n + 1)$. -/
 def discreteSU11Raise (α : ℝ) (f : ℕ → ℝ) (n : ℕ) : ℝ := (α + n) * f (n + 1)
+
 /-- Discrete lowering operator $(K^- f)(n) = n f(n - 1)$. -/
 def discreteSU11Lower (f : ℕ → ℝ) (n : ℕ) : ℝ := (n : ℝ) * f (n - 1)
+
 /-- Discrete diagonal operator $(K^0 f)(n) = (\alpha / 2 + n) f(n)$. -/
 def discreteSU11Diag (α : ℝ) (f : ℕ → ℝ) (n : ℕ) : ℝ := (α / 2 + n) * f n
 section
 variable (α : ℝ) (f : ℕ → ℝ) (n : ℕ)
 theorem discreteSU11Raise_def : discreteSU11Raise α f n = (α + n) * f (n + 1) := rfl
+
 theorem discreteSU11Lower_def : discreteSU11Lower f n = (n : ℝ) * f (n - 1) := rfl
+
 theorem discreteSU11Diag_def : discreteSU11Diag α f n = (α / 2 + n) * f n := rfl
+
 @[simp, grind =] theorem discreteSU11Lower_zero : discreteSU11Lower f 0 = 0 := by
   simp [discreteSU11Lower]
+
 @[simp, grind =] theorem discreteSU11Lower_succ :
     discreteSU11Lower f (n + 1) = ((n + 1 : ℕ) : ℝ) * f n := by simp [discreteSU11Lower]
 end
@@ -309,10 +346,12 @@ end
 def discreteSU11RaiseLM (α : ℝ) : Module.End ℝ (ℕ → ℝ) :=
   { toFun := discreteSU11Raise α, map_add' := fun _ _ ↦ funext fun _ ↦ mul_add ..,
     map_smul' := fun _ _ ↦ funext fun _ ↦ mul_left_comm .. }
+
 /-- `discreteSU11Lower` as an `ℝ`-linear endomorphism of `ℕ → ℝ`. -/
 def discreteSU11LowerLM : Module.End ℝ (ℕ → ℝ) :=
   { toFun := discreteSU11Lower, map_add' := fun _ _ ↦ funext fun _ ↦ mul_add ..,
     map_smul' := fun _ _ ↦ funext fun _ ↦ mul_left_comm .. }
+
 /-- `discreteSU11Diag α` as an `ℝ`-linear endomorphism of `ℕ → ℝ`. -/
 def discreteSU11DiagLM (α : ℝ) : Module.End ℝ (ℕ → ℝ) :=
   { toFun := discreteSU11Diag α, map_add' := fun _ _ ↦ funext fun _ ↦ mul_add ..,
@@ -321,8 +360,10 @@ section
 variable (α : ℝ) (f : ℕ → ℝ)
 @[simp, grind =] theorem discreteSU11RaiseLM_apply :
     discreteSU11RaiseLM α f = discreteSU11Raise α f := rfl
+
 @[simp, grind =] theorem discreteSU11LowerLM_apply :
     discreteSU11LowerLM f = discreteSU11Lower f := rfl
+
 @[simp, grind =] theorem discreteSU11DiagLM_apply :
     discreteSU11DiagLM α f = discreteSU11Diag α f := rfl
 end
@@ -332,30 +373,36 @@ theorem discreteSU11Raise_discreteSU11Lower_sub (α : ℝ) (f : ℕ → ℝ) (n 
       2 * discreteSU11Diag α f n := by
   cases n <;> simp only [discreteSU11Raise, discreteSU11Lower, discreteSU11Diag,
     Nat.add_sub_cancel] <;> push_cast <;> ring
+
 /-- Pointwise commutator $[K^+, K^0] = K^+$. -/
 theorem discreteSU11Raise_discreteSU11Diag_sub (α : ℝ) (f : ℕ → ℝ) (n : ℕ) :
     discreteSU11Raise α (discreteSU11Diag α f) n -
       discreteSU11Diag α (discreteSU11Raise α f) n = discreteSU11Raise α f n := by
   simp only [discreteSU11Raise, discreteSU11Diag]; push_cast; ring
+
 /-- Pointwise commutator $[K^-, K^0] = -K^-$. -/
 theorem discreteSU11Lower_discreteSU11Diag_sub (α : ℝ) (f : ℕ → ℝ) (n : ℕ) :
     discreteSU11Lower (discreteSU11Diag α f) n - discreteSU11Diag α (discreteSU11Lower f) n =
       -discreteSU11Lower f n := by cases n <;> simp [discreteSU11Lower, discreteSU11Diag]; ring
+
 /-- Endomorphism commutator $[K^+, K^-] = 2 \cdot K^0$. -/
 theorem discreteSU11RaiseLM_comm_lowerLM (α : ℝ) :
     discreteSU11RaiseLM α * discreteSU11LowerLM -
       discreteSU11LowerLM * discreteSU11RaiseLM α = (2 : ℝ) • discreteSU11DiagLM α := by
   ext f n; exact discreteSU11Raise_discreteSU11Lower_sub α f n
+
 /-- Endomorphism commutator $[K^+, K^0] = K^+$. -/
 theorem discreteSU11RaiseLM_comm_diagLM (α : ℝ) :
     discreteSU11RaiseLM α * discreteSU11DiagLM α -
       discreteSU11DiagLM α * discreteSU11RaiseLM α = discreteSU11RaiseLM α := by
   ext f n; exact discreteSU11Raise_discreteSU11Diag_sub α f n
+
 /-- Endomorphism commutator $[K^-, K^0] = -K^-$. -/
 theorem discreteSU11LowerLM_comm_diagLM (α : ℝ) :
     discreteSU11LowerLM * discreteSU11DiagLM α -
       discreteSU11DiagLM α * discreteSU11LowerLM = -discreteSU11LowerLM := by
   ext f n; exact discreteSU11Lower_discreteSU11Diag_sub α f n
+
 /-- Exact $r$-fold iterate of `discreteSU11Raise α` when $\alpha + n > 0$. -/
 theorem discreteSU11Raise_iterate {α : ℝ} (f : ℕ → ℝ) (r n : ℕ) (hn : 0 < α + n) :
     (discreteSU11Raise α)^[r] f n = (Gamma (α + n + r) / Gamma (α + n)) * f (n + r) := by
@@ -367,6 +414,7 @@ theorem discreteSU11Raise_iterate {α : ℝ} (f : ℕ → ℝ) (r n : ℕ) (hn :
       show (α + n) + 1 + r = α + n + ((r + 1 : ℕ) : ℝ) by push_cast; ring,
       show n + 1 + r = n + (r + 1) by omega]
     field_simp [hn.ne', (Gamma_pos_of_pos hn).ne']
+
 /-- Constant scalar multiplication commutes with `(discreteSU11Raise α)^[r]`. -/
 theorem discreteSU11Raise_iterate_const_mul (α c : ℝ) (f : ℕ → ℝ) (r n : ℕ) :
     (discreteSU11Raise α)^[r] (fun k ↦ c * f k) n = c * (discreteSU11Raise α)^[r] f n := by
@@ -379,14 +427,18 @@ end DiscreteSU11
 section ContinuousSU11
 /-- Continuous raising operator $(\mathcal{K}^+ f)(x) = x f(x)$. -/
 def contSU11Raise (f : ℝ → ℝ) (x : ℝ) : ℝ := x * f x
+
 /-- Continuous lowering operator $(\mathcal{K}^- f)(x) = x f''(x) + \alpha f'(x)$. -/
 def contSU11Lower (α : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ := x * deriv (deriv f) x + α * deriv f x
+
 /-- Continuous diagonal operator $(\mathcal{K}^0 f)(x) = x f'(x) + (\alpha / 2) f(x)$. -/
 def contSU11Diag (α : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ := x * deriv f x + (α / 2) * f x
 section
 variable (α : ℝ) (f : ℝ → ℝ) (x : ℝ)
 theorem contSU11Raise_def : contSU11Raise f x = x * f x := rfl
+
 theorem contSU11Lower_def : contSU11Lower α f x = x * deriv (deriv f) x + α * deriv f x := rfl
+
 theorem contSU11Diag_def : contSU11Diag α f x = x * deriv f x + (α / 2) * f x := rfl
 end
 
@@ -404,6 +456,7 @@ theorem contSU11Raise_contSU11Diag_sub (α : ℝ) {f : ℝ → ℝ} {x : ℝ}
   change x * (x * deriv f x + α / 2 * f x) -
     (x * deriv (fun y : ℝ ↦ y * f y) x + α / 2 * (x * f x)) = -(x * f x)
   rw [(hasDerivAt_id_mul hf).deriv]; ring
+
 /-- Continuous commutator $[\mathcal{K}^+, \mathcal{K}^-] = -2 \mathcal{K}^0$ on
 `ContDiff ℝ 2 f`. -/
 theorem contSU11Raise_contSU11Lower_sub (α : ℝ) {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (x : ℝ) :
@@ -418,6 +471,7 @@ theorem contSU11Raise_contSU11Lower_sub (α : ℝ) {f : ℝ → ℝ} (hf : ContD
       (deriv f x + (deriv f x + x * deriv (deriv f) x)) x :=
     (hf1 x).hasDerivAt.add (hasDerivAt_id_mul (hf2 x))
   rw [contSU11Raise, contSU11Lower, contSU11Lower, contSU11Diag, hd1, hd2.deriv]; ring
+
 /-- Continuous commutator $[\mathcal{K}^-, \mathcal{K}^0] = \mathcal{K}^-$ on
 `ContDiff ℝ 3 f`. -/
 theorem contSU11Lower_contSU11Diag_sub (α : ℝ) {f : ℝ → ℝ} (hf : ContDiff ℝ 3 f) (x : ℝ) :
@@ -465,6 +519,7 @@ theorem contSU11Raise_gammaDualityPoly {α : ℝ} (hα : 0 < α) (n : ℕ) (x : 
     contSU11Raise (gammaDualityPoly α n) x =
       discreteSU11Raise α (fun k ↦ gammaDualityPoly α k x) n := by
   rw [contSU11Raise, discreteSU11Raise, gammaDualityPoly_succ_eq_mul_div hα n x]
+
 /-- Single-site lowering intertwining on `gammaDualityPoly`. -/
 theorem contSU11Lower_gammaDualityPoly {α : ℝ} (hα : 0 < α) (n : ℕ) (x : ℝ) :
     contSU11Lower α (gammaDualityPoly α n) x =
@@ -483,6 +538,7 @@ theorem contSU11Lower_gammaDualityPoly {α : ℝ} (hα : 0 < α) (n : ℕ) (x : 
         (Gamma α / ((α + m) * Gamma (α + m))) by ring, hxpow]
     field_simp [(by positivity : 0 < α + m).ne',
       (Gamma_pos_of_pos (by positivity : 0 < α + m)).ne']; ring
+
 /-- Single-site diagonal intertwining on `gammaDualityPoly`. -/
 theorem contSU11Diag_gammaDualityPoly (α : ℝ) (n : ℕ) (x : ℝ) :
     contSU11Diag α (gammaDualityPoly α n) x =
@@ -495,39 +551,56 @@ end ContinuousSU11
 section TwoSiteCoproduct
 /-- First-site discrete raising operator $K_1^+$. -/
 def discreteSU11Raise₁ (α : ℝ) (f : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ := (α + p.1) * f (p.1 + 1, p.2)
+
 /-- Second-site discrete raising operator $K_2^+$. -/
 def discreteSU11Raise₂ (α : ℝ) (f : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ := (α + p.2) * f (p.1, p.2 + 1)
+
 /-- Two-site discrete coproduct raising operator $\Delta(K^+) = K_1^+ + K_2^+$. -/
 def discreteSU11CoprodRaise (α : ℝ) (f : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   discreteSU11Raise₁ α f p + discreteSU11Raise₂ α f p
+
 /-- First-site discrete lowering operator $K_1^-$. -/
 def discreteSU11Lower₁ (f : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ := (p.1 : ℝ) * f (p.1 - 1, p.2)
+
 /-- Second-site discrete lowering operator $K_2^-$. -/
 def discreteSU11Lower₂ (f : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ := (p.2 : ℝ) * f (p.1, p.2 - 1)
+
 /-- Two-site discrete coproduct lowering operator $\Delta(K^-) = K_1^- + K_2^-$. -/
 def discreteSU11CoprodLower (f : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   discreteSU11Lower₁ f p + discreteSU11Lower₂ f p
+
 /-- First-site discrete diagonal operator $K_1^0$. -/
 def discreteSU11Diag₁ (α : ℝ) (f : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ := (α / 2 + p.1) * f p
+
 /-- Second-site discrete diagonal operator $K_2^0$. -/
 def discreteSU11Diag₂ (α : ℝ) (f : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ := (α / 2 + p.2) * f p
+
 /-- Two-site discrete coproduct diagonal operator $\Delta(K^0) = K_1^0 + K_2^0$. -/
 def discreteSU11CoprodDiag (α : ℝ) (f : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   discreteSU11Diag₁ α f p + discreteSU11Diag₂ α f p
 section
 variable (α : ℝ) (f : ℕ × ℕ → ℝ) (p : ℕ × ℕ)
 theorem discreteSU11Raise₁_def : discreteSU11Raise₁ α f p = (α + p.1) * f (p.1 + 1, p.2) := rfl
+
 theorem discreteSU11Raise₂_def : discreteSU11Raise₂ α f p = (α + p.2) * f (p.1, p.2 + 1) := rfl
+
 theorem discreteSU11CoprodRaise_def :
     discreteSU11CoprodRaise α f p = discreteSU11Raise₁ α f p + discreteSU11Raise₂ α f p := rfl
+
 theorem discreteSU11Lower₁_def : discreteSU11Lower₁ f p = (p.1 : ℝ) * f (p.1 - 1, p.2) := rfl
+
 theorem discreteSU11Lower₂_def : discreteSU11Lower₂ f p = (p.2 : ℝ) * f (p.1, p.2 - 1) := rfl
+
 theorem discreteSU11CoprodLower_def :
     discreteSU11CoprodLower f p = discreteSU11Lower₁ f p + discreteSU11Lower₂ f p := rfl
+
 theorem discreteSU11Diag₁_def : discreteSU11Diag₁ α f p = (α / 2 + p.1) * f p := rfl
+
 theorem discreteSU11Diag₂_def : discreteSU11Diag₂ α f p = (α / 2 + p.2) * f p := rfl
+
 theorem discreteSU11CoprodDiag_def :
     discreteSU11CoprodDiag α f p = discreteSU11Diag₁ α f p + discreteSU11Diag₂ α f p := rfl
+
 /-- Closed formula $(\Delta(K^0) f)(n, m) = (\alpha + n + m) f(n, m)$. -/
 theorem discreteSU11CoprodDiag_eq : discreteSU11CoprodDiag α f p = (α + p.1 + p.2) * f p := by
   simp only [discreteSU11CoprodDiag, discreteSU11Diag₁, discreteSU11Diag₂]; ring
@@ -536,32 +609,40 @@ end
 def discreteSU11Raise₁LM (α : ℝ) : Module.End ℝ (ℕ × ℕ → ℝ) :=
   { toFun := discreteSU11Raise₁ α, map_add' := fun _ _ ↦ funext fun _ ↦ mul_add ..,
     map_smul' := fun _ _ ↦ funext fun _ ↦ mul_left_comm .. }
+
 /-- `discreteSU11Raise₂ α` as a linear endomorphism. -/
 def discreteSU11Raise₂LM (α : ℝ) : Module.End ℝ (ℕ × ℕ → ℝ) :=
   { toFun := discreteSU11Raise₂ α, map_add' := fun _ _ ↦ funext fun _ ↦ mul_add ..,
     map_smul' := fun _ _ ↦ funext fun _ ↦ mul_left_comm .. }
+
 /-- `discreteSU11CoprodRaise α` as a linear endomorphism. -/
 def discreteSU11CoprodRaiseLM (α : ℝ) : Module.End ℝ (ℕ × ℕ → ℝ) :=
   discreteSU11Raise₁LM α + discreteSU11Raise₂LM α
+
 /-- `discreteSU11Lower₁` as a linear endomorphism. -/
 def discreteSU11Lower₁LM : Module.End ℝ (ℕ × ℕ → ℝ) :=
   { toFun := discreteSU11Lower₁, map_add' := fun _ _ ↦ funext fun _ ↦ mul_add ..,
     map_smul' := fun _ _ ↦ funext fun _ ↦ mul_left_comm .. }
+
 /-- `discreteSU11Lower₂` as a linear endomorphism. -/
 def discreteSU11Lower₂LM : Module.End ℝ (ℕ × ℕ → ℝ) :=
   { toFun := discreteSU11Lower₂, map_add' := fun _ _ ↦ funext fun _ ↦ mul_add ..,
     map_smul' := fun _ _ ↦ funext fun _ ↦ mul_left_comm .. }
+
 /-- `discreteSU11CoprodLower` as a linear endomorphism. -/
 def discreteSU11CoprodLowerLM : Module.End ℝ (ℕ × ℕ → ℝ) :=
   discreteSU11Lower₁LM + discreteSU11Lower₂LM
+
 /-- `discreteSU11Diag₁ α` as a linear endomorphism. -/
 def discreteSU11Diag₁LM (α : ℝ) : Module.End ℝ (ℕ × ℕ → ℝ) :=
   { toFun := discreteSU11Diag₁ α, map_add' := fun _ _ ↦ funext fun _ ↦ mul_add ..,
     map_smul' := fun _ _ ↦ funext fun _ ↦ mul_left_comm .. }
+
 /-- `discreteSU11Diag₂ α` as a linear endomorphism. -/
 def discreteSU11Diag₂LM (α : ℝ) : Module.End ℝ (ℕ × ℕ → ℝ) :=
   { toFun := discreteSU11Diag₂ α, map_add' := fun _ _ ↦ funext fun _ ↦ mul_add ..,
     map_smul' := fun _ _ ↦ funext fun _ ↦ mul_left_comm .. }
+
 /-- `discreteSU11CoprodDiag α` as a linear endomorphism. -/
 def discreteSU11CoprodDiagLM (α : ℝ) : Module.End ℝ (ℕ × ℕ → ℝ) :=
   discreteSU11Diag₁LM α + discreteSU11Diag₂LM α
@@ -569,20 +650,28 @@ section
 variable (α : ℝ) (f : ℕ × ℕ → ℝ)
 @[simp, grind =] theorem discreteSU11Raise₁LM_apply :
     discreteSU11Raise₁LM α f = discreteSU11Raise₁ α f := rfl
+
 @[simp, grind =] theorem discreteSU11Raise₂LM_apply :
     discreteSU11Raise₂LM α f = discreteSU11Raise₂ α f := rfl
+
 @[simp, grind =] theorem discreteSU11CoprodRaiseLM_apply :
     discreteSU11CoprodRaiseLM α f = discreteSU11CoprodRaise α f := rfl
+
 @[simp, grind =] theorem discreteSU11Lower₁LM_apply :
     discreteSU11Lower₁LM f = discreteSU11Lower₁ f := rfl
+
 @[simp, grind =] theorem discreteSU11Lower₂LM_apply :
     discreteSU11Lower₂LM f = discreteSU11Lower₂ f := rfl
+
 @[simp, grind =] theorem discreteSU11CoprodLowerLM_apply :
     discreteSU11CoprodLowerLM f = discreteSU11CoprodLower f := rfl
+
 @[simp, grind =] theorem discreteSU11Diag₁LM_apply :
     discreteSU11Diag₁LM α f = discreteSU11Diag₁ α f := rfl
+
 @[simp, grind =] theorem discreteSU11Diag₂LM_apply :
     discreteSU11Diag₂LM α f = discreteSU11Diag₂ α f := rfl
+
 @[simp, grind =] theorem discreteSU11CoprodDiagLM_apply :
     discreteSU11CoprodDiagLM α f = discreteSU11CoprodDiag α f := rfl
 end
@@ -591,6 +680,7 @@ theorem commute_discreteSU11Raise₁LM_raise₂LM (α : ℝ) :
     Commute (discreteSU11Raise₁LM α) (discreteSU11Raise₂LM α) := by
   ext f ⟨n, m⟩; simp only [mul_apply_eq_comp, discreteSU11Raise₁LM_apply,
     discreteSU11Raise₂LM_apply, discreteSU11Raise₁, discreteSU11Raise₂]; ring
+
 /-- Coproduct commutator $[\Delta(K^+), \Delta(K^-)] = 2 \cdot \Delta(K^0)$. -/
 theorem discreteSU11CoprodRaiseLM_comm_lowerLM (α : ℝ) :
     discreteSU11CoprodRaiseLM α * discreteSU11CoprodLowerLM -
@@ -602,6 +692,7 @@ theorem discreteSU11CoprodRaiseLM_comm_lowerLM (α : ℝ) :
     discreteSU11CoprodRaise, discreteSU11Raise₁, discreteSU11Raise₂,
     discreteSU11CoprodLower, discreteSU11Lower₁, discreteSU11Lower₂, discreteSU11CoprodDiag_eq]
   cases n <;> cases m <;> simp <;> ring
+
 /-- Coproduct commutator $[\Delta(K^+), \Delta(K^0)] = \Delta(K^+)$. -/
 theorem discreteSU11CoprodRaiseLM_comm_diagLM (α : ℝ) :
     discreteSU11CoprodRaiseLM α * discreteSU11CoprodDiagLM α -
@@ -609,6 +700,7 @@ theorem discreteSU11CoprodRaiseLM_comm_diagLM (α : ℝ) :
   ext f ⟨n, m⟩; simp only [LinearMap.sub_apply, mul_apply_eq_comp, discreteSU11CoprodRaiseLM_apply,
     discreteSU11CoprodDiagLM_apply, Pi.sub_apply, discreteSU11CoprodRaise,
     discreteSU11Raise₁, discreteSU11Raise₂, discreteSU11CoprodDiag_eq]; push_cast; ring
+
 /-- Coproduct commutator $[\Delta(K^-), \Delta(K^0)] = -\Delta(K^-)$. -/
 theorem discreteSU11CoprodLowerLM_comm_diagLM (α : ℝ) :
     discreteSU11CoprodLowerLM * discreteSU11CoprodDiagLM α -
@@ -617,12 +709,15 @@ theorem discreteSU11CoprodLowerLM_comm_diagLM (α : ℝ) :
     discreteSU11CoprodLowerLM_apply, discreteSU11CoprodDiagLM_apply, Pi.sub_apply, Pi.neg_apply,
     discreteSU11CoprodLower, discreteSU11Lower₁, discreteSU11Lower₂, discreteSU11CoprodDiag_eq]
   cases n <;> cases m <;> simp <;> ring
+
 /-- Two-site continuous coproduct raising operator $\Delta(\mathcal{K}^+)$. -/
 def contSU11CoprodRaise (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   contSU11Raise (fun x ↦ f (x, p.2)) p.1 + contSU11Raise (fun y ↦ f (p.1, y)) p.2
+
 /-- Two-site continuous coproduct lowering operator $\Delta(\mathcal{K}^-)$. -/
 def contSU11CoprodLower (α : ℝ) (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   contSU11Lower α (fun x ↦ f (x, p.2)) p.1 + contSU11Lower α (fun y ↦ f (p.1, y)) p.2
+
 /-- Two-site continuous coproduct diagonal operator $\Delta(\mathcal{K}^0)$. -/
 def contSU11CoprodDiag (α : ℝ) (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   contSU11Diag α (fun x ↦ f (x, p.2)) p.1 + contSU11Diag α (fun y ↦ f (p.1, y)) p.2
@@ -630,14 +725,17 @@ section
 variable (α : ℝ) (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ)
 theorem contSU11CoprodRaise_def : contSU11CoprodRaise f p =
     contSU11Raise (fun x ↦ f (x, p.2)) p.1 + contSU11Raise (fun y ↦ f (p.1, y)) p.2 := rfl
+
 theorem contSU11CoprodLower_def : contSU11CoprodLower α f p =
     contSU11Lower α (fun x ↦ f (x, p.2)) p.1 + contSU11Lower α (fun y ↦ f (p.1, y)) p.2 := rfl
+
 theorem contSU11CoprodDiag_def : contSU11CoprodDiag α f p =
     contSU11Diag α (fun x ↦ f (x, p.2)) p.1 + contSU11Diag α (fun y ↦ f (p.1, y)) p.2 := rfl
 end
 
 private lemma deriv_mul_const_fun (f : ℝ → ℝ) (c : ℝ) :
     deriv (fun x ↦ f x * c) = fun x ↦ deriv f x * c := funext fun _ ↦ deriv_mul_const_field c
+
 private lemma deriv_const_mul_fun (c : ℝ) (f : ℝ → ℝ) :
     deriv (fun x ↦ c * f x) = fun x ↦ c * deriv f x := funext fun _ ↦ deriv_const_mul_field c
 
@@ -649,6 +747,7 @@ theorem contSU11CoprodRaise_gammaDualityPoly₂ {α : ℝ} (hα : 0 < α) (n m :
   simp only [contSU11CoprodRaise, contSU11Raise, discreteSU11CoprodRaise, discreteSU11Raise₁,
     discreteSU11Raise₂, discreteSU11Raise, gammaDualityPoly₂] at h1 h2 ⊢
   linear_combination gammaDualityPoly α m y * h1 + gammaDualityPoly α n x * h2
+
 /-- Two-site lowering intertwining on `gammaDualityPoly₂`. -/
 theorem contSU11CoprodLower_gammaDualityPoly₂ {α : ℝ} (hα : 0 < α) (n m : ℕ) (x y : ℝ) :
     contSU11CoprodLower α (fun q ↦ gammaDualityPoly₂ α n m q.1 q.2) (x, y) =
@@ -661,6 +760,7 @@ theorem contSU11CoprodLower_gammaDualityPoly₂ {α : ℝ} (hα : 0 < α) (n m :
   simp only [contSU11Lower, discreteSU11CoprodLower, discreteSU11Lower₁, discreteSU11Lower₂,
     discreteSU11Lower] at h1 h2 ⊢
   linear_combination gammaDualityPoly α m y * h1 + gammaDualityPoly α n x * h2
+
 /-- Two-site diagonal intertwining on `gammaDualityPoly₂`. -/
 theorem contSU11CoprodDiag_gammaDualityPoly₂ (α : ℝ) (n m : ℕ) (x y : ℝ) :
     contSU11CoprodDiag α (fun q ↦ gammaDualityPoly₂ α n m q.1 q.2) (x, y) =
@@ -671,14 +771,17 @@ theorem contSU11CoprodDiag_gammaDualityPoly₂ (α : ℝ) (n m : ℕ) (x y : ℝ
   simp only [contSU11Diag, discreteSU11CoprodDiag, discreteSU11Diag₁, discreteSU11Diag₂,
     discreteSU11Diag] at h1 h2 ⊢
   linear_combination gammaDualityPoly α m y * h1 + gammaDualityPoly α n x * h2
+
 /-- Associative `ℝ`-subalgebra of `Module.End ℝ (ℕ × ℕ → ℝ)` generated by
 $\{\Delta(K^+), \Delta(K^-), \Delta(K^0)\}$. -/
 def discreteSU11CoprodSubalgebra (α : ℝ) : Subalgebra ℝ (Module.End ℝ (ℕ × ℕ → ℝ)) :=
   Algebra.adjoin ℝ
     {discreteSU11CoprodRaiseLM α, discreteSU11CoprodLowerLM, discreteSU11CoprodDiagLM α}
+
 theorem discreteSU11CoprodSubalgebra_def (α : ℝ) :
     discreteSU11CoprodSubalgebra α = Algebra.adjoin ℝ
       {discreteSU11CoprodRaiseLM α, discreteSU11CoprodLowerLM, discreteSU11CoprodDiagLM α} := rfl
+
 /-- Commutation closure across `discreteSU11CoprodSubalgebra α`. -/
 theorem commute_of_mem_discreteSU11CoprodSubalgebra {α : ℝ} {L : Module.End ℝ (ℕ × ℕ → ℝ)}
     (hR : Commute L (discreteSU11CoprodRaiseLM α)) (hL : Commute L discreteSU11CoprodLowerLM)
@@ -846,22 +949,29 @@ section CheapDualityAndTransfer
 /-- Single-site cheap diagonal self-duality kernel. -/
 def cheapNegBinDuality (α : ℝ) (k n : ℕ) : ℝ :=
   if k = n then (n.factorial : ℝ) * Gamma α / Gamma (α + n) else 0
+
 theorem cheapNegBinDuality_def (α : ℝ) (k n : ℕ) : cheapNegBinDuality α k n =
     if k = n then (n.factorial : ℝ) * Gamma α / Gamma (α + n) else 0 := rfl
+
 @[simp, grind =] theorem cheapNegBinDuality_self (α : ℝ) (n : ℕ) :
     cheapNegBinDuality α n n = (n.factorial : ℝ) * Gamma α / Gamma (α + n) := by
   simp [cheapNegBinDuality]
+
 @[simp, grind =] theorem cheapNegBinDuality_of_ne (α : ℝ) {k n : ℕ} (h : k ≠ n) :
     cheapNegBinDuality α k n = 0 := by simp [cheapNegBinDuality, h]
+
 /-- Symmetry of `cheapNegBinDuality` in `(k, n)`. -/
 theorem cheapNegBinDuality_symm (α : ℝ) (k n : ℕ) :
     cheapNegBinDuality α k n = cheapNegBinDuality α n k := by
   by_cases h : k = n <;> [(subst h; rfl); simp [h, Ne.symm h]]
+
 /-- Two-site product cheap diagonal self-duality kernel. -/
 def cheapNegBinDuality₂ (α : ℝ) (k l n m : ℕ) : ℝ :=
   cheapNegBinDuality α k n * cheapNegBinDuality α l m
+
 theorem cheapNegBinDuality₂_def (α : ℝ) (k l n m : ℕ) :
     cheapNegBinDuality₂ α k l n m = cheapNegBinDuality α k n * cheapNegBinDuality α l m := rfl
+
 /-- Symmetry of `cheapNegBinDuality₂` in `(k, l) ↔ (n, m)`. -/
 theorem cheapNegBinDuality₂_symm (α : ℝ) (k l n m : ℕ) :
     cheapNegBinDuality₂ α k l n m = cheapNegBinDuality₂ α n m k l := by
@@ -884,11 +994,13 @@ theorem discreteSU11Raise_iterate_cheapNegBinDuality {α : ℝ} (hα : 0 < α) (
       (Gamma_pos_of_pos (by positivity : 0 < α + k)).ne',
       Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero r)]
   · rw [ite_eq_right hkr, cheapNegBinDuality_of_ne α hkr]; simp
+
 /-- Single-site iterate of `discreteSU11Raise` on `cheapNegBinDuality` vanishes for $r > n$. -/
 theorem discreteSU11Raise_iterate_cheapNegBinDuality_eq_zero_of_gt {α : ℝ} (hα : 0 < α)
     {r k n : ℕ} (hr : n < r) :
     (1 / (r.factorial : ℝ)) * (discreteSU11Raise α)^[r] (fun j ↦ cheapNegBinDuality α j n) k =
       0 := by rw [discreteSU11Raise_iterate_cheapNegBinDuality hα, ite_eq_right (by omega)]
+
 /-- Exact finite exponential raising (single-site). -/
 theorem sum_discreteSU11Raise_iterate_cheapNegBinDuality {α : ℝ} (hα : 0 < α) (k n : ℕ) :
     ∑ r ∈ Finset.range (n + 1), (1 / (r.factorial : ℝ)) *
@@ -900,6 +1012,7 @@ theorem sum_discreteSU11Raise_iterate_cheapNegBinDuality {α : ℝ} (hα : 0 < �
       (fun hmem ↦ absurd (Finset.mem_range.mpr (by omega)) hmem)]; exact ite_eq_left (by omega)
   · rw [negBinDualityPoly_eq_zero_of_lt α (by omega)]
     exact Finset.sum_eq_zero fun _ _ ↦ ite_eq_right (by omega)
+
 /-- Single-site exponential raising (`HasSum` form). -/
 theorem hasSum_discreteSU11Raise_iterate_cheapNegBinDuality {α : ℝ} (hα : 0 < α) (k n : ℕ) :
     HasSum (fun r : ℕ ↦ (1 / (r.factorial : ℝ)) *
@@ -909,6 +1022,7 @@ theorem hasSum_discreteSU11Raise_iterate_cheapNegBinDuality {α : ℝ} (hα : 0 
   exact hasSum_sum_of_ne_finset_zero fun r hr ↦
     discreteSU11Raise_iterate_cheapNegBinDuality_eq_zero_of_gt hα
       (by rw [Finset.mem_range, not_lt] at hr; omega)
+
 /-- Single-site exponential raising (`tsum` form). -/
 theorem tsum_discreteSU11Raise_iterate_cheapNegBinDuality {α : ℝ} (hα : 0 < α) (k n : ℕ) :
     ∑' r : ℕ, (1 / (r.factorial : ℝ)) *
@@ -1011,6 +1125,7 @@ theorem sum_discreteSU11CoprodRaise_iterate_cheapNegBinDuality₂_of_le {α : �
     · rw [negBinDualityPoly₂_eq_zero_of_lt_right α hl]
       exact Finset.sum_eq_zero fun r _ ↦ Finset.sum_eq_zero fun i _ ↦ by
         simp [show l + (r - i) ≠ m by omega]
+
 /-- Exact finite exponential raising (two-site, sharp upper range `n + m + 1`). -/
 theorem sum_discreteSU11CoprodRaise_iterate_cheapNegBinDuality₂ {α : ℝ} (hα : 0 < α)
     (k l n m : ℕ) :
@@ -1018,6 +1133,7 @@ theorem sum_discreteSU11CoprodRaise_iterate_cheapNegBinDuality₂ {α : ℝ} (h�
         (fun p ↦ cheapNegBinDuality₂ α p.1 p.2 n m) (k, l) =
       negBinDualityPoly₂ α k l n m :=
   sum_discreteSU11CoprodRaise_iterate_cheapNegBinDuality₂_of_le hα k l n m le_rfl
+
 /-- Two-site exponential raising (`HasSum` form). -/
 theorem hasSum_discreteSU11CoprodRaise_iterate_cheapNegBinDuality₂ {α : ℝ} (hα : 0 < α)
     (k l n m : ℕ) :
@@ -1028,6 +1144,7 @@ theorem hasSum_discreteSU11CoprodRaise_iterate_cheapNegBinDuality₂ {α : ℝ} 
   exact hasSum_sum_of_ne_finset_zero fun r hr ↦
     discreteSU11CoprodRaise_iterate_cheapNegBinDuality₂_eq_zero_of_gt hα
       (by rw [Finset.mem_range, not_lt] at hr; omega)
+
 /-- Two-site exponential raising (`tsum` form). -/
 theorem tsum_discreteSU11CoprodRaise_iterate_cheapNegBinDuality₂ {α : ℝ} (hα : 0 < α)
     (k l n m : ℕ) :
@@ -1261,6 +1378,7 @@ theorem gammaDualityPoly_two_witness (x : ℝ) :
       gammaDualityPoly 2 2 x = x ^ 2 / 6 := by
   refine ⟨gammaDualityPoly_zero two_pos x, ?_, ?_⟩ <;>
     (rw [gammaDualityPoly_of_two]; norm_num [Nat.factorial])
+
 /-- Concrete evaluation witness for `negBinDualityPoly` and `cheapNegBinDuality` at $\alpha = 2$. -/
 theorem negBinDualityPoly_two_witness :
     negBinDualityPoly 2 1 3 = 3 / 2 ∧ negBinDualityPoly 2 2 3 = 1 ∧
@@ -1271,6 +1389,7 @@ theorem negBinDualityPoly_two_witness :
   · rw [negBinDualityPoly, Gamma_two, hG3]; norm_num [Nat.descFactorial]
   · rw [negBinDualityPoly, Gamma_two, hG4]; norm_num [Nat.descFactorial]
   · rw [cheapNegBinDuality_self, Gamma_two, hG4]; norm_num [Nat.factorial]
+
 /-- Active non-vacuity witness: `LinearMap.id` commutes with every element of
 `discreteSU11CoprodSubalgebra α`. -/
 theorem id_commute_discreteSU11CoprodSubalgebra_witness (α : ℝ)
@@ -1278,6 +1397,7 @@ theorem id_commute_discreteSU11CoprodSubalgebra_witness (α : ℝ)
     Commute (LinearMap.id : Module.End ℝ (ℕ × ℕ → ℝ)) A :=
   commute_of_mem_discreteSU11CoprodSubalgebra
     (Commute.one_left _) (Commute.one_left _) (Commute.one_left _) hA
+
 /-- Sharpness counterexample: dropping the derivative term from `contSU11Diag` violates BOTH
 the commutator $[\mathcal{K}^+, \mathcal{K}^0] = -\mathcal{K}^+$ AND the intertwining relation
 $\mathcal{K}^0 d_\alpha = K^0 d_\alpha$. -/

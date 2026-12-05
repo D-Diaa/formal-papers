@@ -97,18 +97,21 @@ variable {Ω Θ E F G : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
 /-- `X : Θ → ℤ → Ω → E` is $M$-bounded on `D ⊆ Θ`: uniform $L^q(\mu)$ bounds for all `q ≥ 1`. -/
 def IsMBoundedOn (μ : Measure Ω) (X : Θ → ℤ → Ω → E) (D : Set Θ) : Prop :=
   ∀ q : ℝ≥0, 1 ≤ q → ∃ C : ℝ≥0, ∀ θ ∈ D, ∀ n : ℤ, eLpNorm (X θ n) q μ ≤ C
+
 lemma isMBoundedOn_def (μ : Measure Ω) (X : Θ → ℤ → Ω → E) (D : Set Θ) : IsMBoundedOn μ X D ↔
     ∀ q : ℝ≥0, 1 ≤ q → ∃ C : ℝ≥0, ∀ θ ∈ D, ∀ n : ℤ, eLpNorm (X θ n) q μ ≤ C := Iff.rfl
 
 /-- `X : ℤ → Ω → E` is $M$-bounded: uniform $L^q(\mu)$ bounds over `n : ℤ` for all `q ≥ 1`. -/
 def IsMBounded (μ : Measure Ω) (X : ℤ → Ω → E) : Prop :=
   ∀ q : ℝ≥0, 1 ≤ q → ∃ C : ℝ≥0, ∀ n : ℤ, eLpNorm (X n) q μ ≤ C
+
 lemma isMBounded_def (μ : Measure Ω) (X : ℤ → Ω → E) :
     IsMBounded μ X ↔ ∀ q : ℝ≥0, 1 ≤ q → ∃ C : ℝ≥0, ∀ n : ℤ, eLpNorm (X n) q μ ≤ C := Iff.rfl
 
 /-- `X : ℕ → Ω → E` is $O_M(c_N)$: `‖X N‖_{L^q(μ)} ≤ C_q |c N|` for all `q ≥ 1` and `N ≥ 1`. -/
 def IsOMBounded (μ : Measure Ω) (X : ℕ → Ω → E) (c : ℕ → ℝ) : Prop :=
   ∀ q : ℝ≥0, 1 ≤ q → ∃ C : ℝ≥0, ∀ N : ℕ, 1 ≤ N → eLpNorm (X N) q μ ≤ C * ENNReal.ofReal |c N|
+
 lemma isOMBounded_def (μ : Measure Ω) (X : ℕ → Ω → E) (c : ℕ → ℝ) : IsOMBounded μ X c ↔
     ∀ q : ℝ≥0, 1 ≤ q → ∃ C : ℝ≥0, ∀ N : ℕ, 1 ≤ N →
       eLpNorm (X N) q μ ≤ C * ENNReal.ofReal |c N| := Iff.rfl
@@ -116,11 +119,14 @@ lemma isOMBounded_def (μ : Measure Ω) (X : ℕ → Ω → E) (c : ℕ → ℝ)
 lemma IsMBoundedOn.mono {μ : Measure Ω} {X : Θ → ℤ → Ω → E} {D₁ D₂ : Set Θ}
     (hX : IsMBoundedOn μ X D₂) (hD : D₁ ⊆ D₂) : IsMBoundedOn μ X D₁ := fun q hq ↦
   let ⟨C, hC⟩ := hX q hq; ⟨C, fun θ hθ n ↦ hC θ (hD hθ) n⟩
+
 lemma IsMBoundedOn.eval {μ : Measure Ω} {X : Θ → ℤ → Ω → E} {D : Set Θ}
     (hX : IsMBoundedOn μ X D) {θ : Θ} (hθ : θ ∈ D) : IsMBounded μ (X θ) := fun q hq ↦
   let ⟨C, hC⟩ := hX q hq; ⟨C, fun n ↦ hC θ hθ n⟩
+
 lemma isMBounded_zero (μ : Measure Ω) : IsMBounded μ (fun (_ : ℤ) (_ : Ω) ↦ (0 : E)) :=
   fun _ _ ↦ ⟨0, fun _ ↦ by simp⟩
+
 lemma isOMBounded_zero (μ : Measure Ω) (c : ℕ → ℝ) :
     IsOMBounded μ (fun (_ : ℕ) (_ : Ω) ↦ (0 : E)) c := fun _ _ ↦ ⟨0, fun _ _ ↦ by simp⟩
 
@@ -252,9 +258,11 @@ variable {Ω Θ : Type*} [mΩ : MeasurableSpace Ω]
 /-- Past/future $\sigma$-algebra pair: increasing `ℱ`, decreasing `𝒢`, and `Indep (ℱ n) (𝒢 n) μ`. -/
 def IsPastFuturePair (μ : Measure Ω) (ℱ 𝒢 : ℤ → MeasurableSpace Ω) : Prop :=
   (∀ n, ℱ n ≤ mΩ) ∧ (∀ n, 𝒢 n ≤ mΩ) ∧ Monotone ℱ ∧ Antitone 𝒢 ∧ (∀ n, Indep (ℱ n) (𝒢 n) μ)
+
 lemma isPastFuturePair_def (μ : Measure Ω) (ℱ 𝒢 : ℤ → MeasurableSpace Ω) :
     IsPastFuturePair μ ℱ 𝒢 ↔ (∀ n, ℱ n ≤ mΩ) ∧ (∀ n, 𝒢 n ≤ mΩ) ∧ Monotone ℱ ∧ Antitone 𝒢 ∧
       (∀ n, Indep (ℱ n) (𝒢 n) μ) := Iff.rfl
+
 lemma IsPastFuturePair.indep_of_le {μ : Measure Ω} {ℱ 𝒢 : ℤ → MeasurableSpace Ω}
     (hpf : IsPastFuturePair μ ℱ 𝒢) {m n : ℤ} (hmn : m ≤ n) : Indep (ℱ m) (𝒢 n) μ :=
   indep_of_indep_of_le_left (hpf.2.2.2.2 n) (hpf.2.2.1 hmn)
@@ -264,9 +272,11 @@ $\gamma_q(\tau, X) = \sup_n \|X_n - \mathbb{E}[X_n \mid \mathcal{G}_{n - \tau}]\
 noncomputable def lMixingCoeff (μ : Measure Ω) (𝒢 : ℤ → MeasurableSpace Ω)
     (X : ℤ → Ω → ℝ) (q : ℝ≥0) (τ : ℕ) : ℝ≥0∞ :=
   ⨆ n : ℤ, eLpNorm (fun ω ↦ X n ω - (μ[X n | 𝒢 (n - τ)]) ω) q μ
+
 lemma lMixingCoeff_def (μ : Measure Ω) (𝒢 : ℤ → MeasurableSpace Ω) (X : ℤ → Ω → ℝ) (q : ℝ≥0)
     (τ : ℕ) : lMixingCoeff μ 𝒢 X q τ =
       ⨆ n : ℤ, eLpNorm (fun ω ↦ X n ω - (μ[X n | 𝒢 (n - τ)]) ω) q μ := rfl
+
 lemma eLpNorm_sub_condExp_le_lMixingCoeff (μ : Measure Ω) (𝒢 : ℤ → MeasurableSpace Ω)
     (X : ℤ → Ω → ℝ) (q : ℝ≥0) (τ : ℕ) (n : ℤ) :
     eLpNorm (fun ω ↦ X n ω - (μ[X n | 𝒢 (n - τ)]) ω) q μ ≤ lMixingCoeff μ 𝒢 X q τ :=
@@ -276,6 +286,7 @@ lemma eLpNorm_sub_condExp_le_lMixingCoeff (μ : Measure Ω) (𝒢 : ℤ → Meas
 def IsLMixing (μ : Measure Ω) (ℱ 𝒢 : ℤ → MeasurableSpace Ω) (X : ℤ → Ω → ℝ) : Prop :=
   IsPastFuturePair μ ℱ 𝒢 ∧ (∀ n, StronglyMeasurable[ℱ n] (X n)) ∧ IsMBounded μ X ∧
     ∀ q : ℝ≥0, 1 ≤ q → ∑' τ : ℕ, lMixingCoeff μ 𝒢 X q τ < ⊤
+
 lemma isLMixing_def (μ : Measure Ω) (ℱ 𝒢 : ℤ → MeasurableSpace Ω) (X : ℤ → Ω → ℝ) :
     IsLMixing μ ℱ 𝒢 X ↔ IsPastFuturePair μ ℱ 𝒢 ∧ (∀ n, StronglyMeasurable[ℱ n] (X n)) ∧
       IsMBounded μ X ∧ ∀ q : ℝ≥0, 1 ≤ q → ∑' τ : ℕ, lMixingCoeff μ 𝒢 X q τ < ⊤ := Iff.rfl
@@ -285,11 +296,13 @@ def IsUniformlyLMixingOn (μ : Measure Ω) (ℱ 𝒢 : ℤ → MeasurableSpace �
     (X : Θ → ℤ → Ω → ℝ) (D : Set Θ) : Prop :=
   IsPastFuturePair μ ℱ 𝒢 ∧ (∀ θ ∈ D, ∀ n, StronglyMeasurable[ℱ n] (X θ n)) ∧
     IsMBoundedOn μ X D ∧ ∀ q : ℝ≥0, 1 ≤ q → ∑' τ : ℕ, (⨆ θ ∈ D, lMixingCoeff μ 𝒢 (X θ) q τ) < ⊤
+
 lemma isUniformlyLMixingOn_def (μ : Measure Ω) (ℱ 𝒢 : ℤ → MeasurableSpace Ω)
     (X : Θ → ℤ → Ω → ℝ) (D : Set Θ) : IsUniformlyLMixingOn μ ℱ 𝒢 X D ↔
       IsPastFuturePair μ ℱ 𝒢 ∧ (∀ θ ∈ D, ∀ n, StronglyMeasurable[ℱ n] (X θ n)) ∧
         IsMBoundedOn μ X D ∧
         ∀ q : ℝ≥0, 1 ≤ q → ∑' τ : ℕ, (⨆ θ ∈ D, lMixingCoeff μ 𝒢 (X θ) q τ) < ⊤ := Iff.rfl
+
 lemma IsUniformlyLMixingOn.eval {μ : Measure Ω} {ℱ 𝒢 : ℤ → MeasurableSpace Ω}
     {X : Θ → ℤ → Ω → ℝ} {D : Set Θ} (hX : IsUniformlyLMixingOn μ ℱ 𝒢 X D)
     {θ : Θ} (hθ : θ ∈ D) : IsLMixing μ ℱ 𝒢 (X θ) :=
@@ -316,8 +329,10 @@ theorem isPastFuturePair_pastSigma_futureSigma {μ : Measure Ω}
 noncomputable def diffQuotProcess {Θ' Ω' : Type*} [PseudoMetricSpace Θ']
     (X : Θ' → ℤ → Ω' → ℝ) (θ₁ θ₂ : Θ') (n : ℤ) (ω : Ω') : ℝ :=
   (X θ₁ n ω - X θ₂ n ω) / dist θ₁ θ₂
+
 lemma diffQuotProcess_def {Θ' Ω' : Type*} [PseudoMetricSpace Θ'] (X : Θ' → ℤ → Ω' → ℝ) :
     diffQuotProcess X = fun θ₁ θ₂ n ω ↦ (X θ₁ n ω - X θ₂ n ω) / dist θ₁ θ₂ := rfl
+
 @[simp, grind =] lemma diffQuotProcess_apply {Θ' Ω' : Type*} [PseudoMetricSpace Θ']
     (X : Θ' → ℤ → Ω' → ℝ) (θ₁ θ₂ : Θ') (n : ℤ) (ω : Ω') :
     diffQuotProcess X θ₁ θ₂ n ω = (X θ₁ n ω - X θ₂ n ω) / dist θ₁ θ₂ := rfl
@@ -819,8 +834,10 @@ section CounterexampleAndLinearization
 
 /-- The diagonal indicator process `u θ n ω = 1_{ω = θ}` on `ℝ`. -/
 noncomputable def diagIndicatorProcess (θ : ℝ) (_ : ℤ) (ω : ℝ) : ℝ := if ω = θ then 1 else 0
+
 lemma diagIndicatorProcess_def :
     diagIndicatorProcess = fun (θ : ℝ) (_ : ℤ) (ω : ℝ) ↦ if ω = θ then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma diagIndicatorProcess_apply (θ : ℝ) (n : ℤ) (ω : ℝ) :
     diagIndicatorProcess θ n ω = if ω = θ then 1 else 0 := rfl
 
@@ -1019,15 +1036,19 @@ local instance : IsProbabilityMeasure
 /-- Infinite product of fair-coin Bernoulli measures on `ℤ → Bool`. -/
 noncomputable def fairCoinProduct : Measure (ℤ → Bool) := Measure.infinitePi fun _ : ℤ ↦
   (2⁻¹ : ℝ≥0∞) • Measure.dirac true + (2⁻¹ : ℝ≥0∞) • Measure.dirac false
+
 lemma fairCoinProduct_def : fairCoinProduct = Measure.infinitePi fun _ : ℤ ↦
     (2⁻¹ : ℝ≥0∞) • Measure.dirac true + (2⁻¹ : ℝ≥0∞) • Measure.dirac false := rfl
+
 lemma isProbabilityMeasure_fairCoinProduct : IsProbabilityMeasure fairCoinProduct := by
   rw [fairCoinProduct_def]; infer_instance
 
 /-- Concrete i.i.d. Rademacher innovation sequence `ε_n(ω) = ±1` on `ℤ → Bool`. -/
 def rademacherSeq (n : ℤ) (ω : ℤ → Bool) : ℝ := if ω n then 1 else -1
+
 lemma rademacherSeq_def :
     rademacherSeq = fun (n : ℤ) (ω : ℤ → Bool) ↦ if ω n then (1 : ℝ) else -1 := rfl
+
 @[simp, grind =] lemma rademacherSeq_apply (n : ℤ) (ω : ℤ → Bool) :
     rademacherSeq n ω = if ω n then 1 else -1 := rfl
 

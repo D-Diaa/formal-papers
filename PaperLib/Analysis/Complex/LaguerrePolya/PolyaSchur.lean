@@ -76,12 +76,15 @@ section MultiplierSeqDefs
 `multiplierTransform γ p` splits over `ℝ` whenever `p : ℝ[X]` splits over `ℝ`. -/
 def IsMultiplierSeq (γ : ℕ → ℝ) : Prop :=
   ∀ p : ℝ[X], p.Splits → (multiplierTransform γ p).Splits
+
 /-- Definitional expansion of `PaperLib.Polynomial.IsMultiplierSeq`. -/
 lemma isMultiplierSeq_def (γ : ℕ → ℝ) :
     IsMultiplierSeq γ = ∀ p : ℝ[X], p.Splits → (multiplierTransform γ p).Splits := by rfl
+
 /-- Unfolding equivalence for `PaperLib.Polynomial.IsMultiplierSeq`. -/
 @[grind =] lemma isMultiplierSeq_iff (γ : ℕ → ℝ) :
     IsMultiplierSeq γ ↔ ∀ p : ℝ[X], p.Splits → (multiplierTransform γ p).Splits := Iff.rfl
+
 /-- Applying a multiplier sequence to a splitting real polynomial yields a splitting polynomial. -/
 lemma IsMultiplierSeq.splits {γ : ℕ → ℝ} (hγ : IsMultiplierSeq γ) {p : ℝ[X]} (hp : p.Splits) :
     (multiplierTransform γ p).Splits := hγ p hp
@@ -90,22 +93,27 @@ lemma IsMultiplierSeq.splits {γ : ℕ → ℝ} (hγ : IsMultiplierSeq γ) {p : 
 is a classical multiplier sequence and preserves `PaperLib.Polynomial.IsNonposRoots`. -/
 def IsTypeIMultiplierSeq (γ : ℕ → ℝ) : Prop :=
   IsMultiplierSeq γ ∧ ∀ p : ℝ[X], IsNonposRoots p → IsNonposRoots (multiplierTransform γ p)
+
 /-- Definitional expansion of `PaperLib.Polynomial.IsTypeIMultiplierSeq`. -/
 lemma isTypeIMultiplierSeq_def (γ : ℕ → ℝ) :
     IsTypeIMultiplierSeq γ =
       (IsMultiplierSeq γ ∧ ∀ p : ℝ[X], IsNonposRoots p → IsNonposRoots (multiplierTransform γ p)) :=
   by rfl
+
 /-- Unfolding equivalence for `PaperLib.Polynomial.IsTypeIMultiplierSeq`. -/
 @[grind =] lemma isTypeIMultiplierSeq_iff (γ : ℕ → ℝ) :
     IsTypeIMultiplierSeq γ ↔
       IsMultiplierSeq γ ∧ ∀ p : ℝ[X], IsNonposRoots p → IsNonposRoots (multiplierTransform γ p) :=
   Iff.rfl
+
 /-- Every `IsTypeIMultiplierSeq` is a classical `IsMultiplierSeq`. -/
 lemma IsTypeIMultiplierSeq.isMultiplierSeq {γ : ℕ → ℝ} (hγ : IsTypeIMultiplierSeq γ) :
     IsMultiplierSeq γ := hγ.1
+
 /-- Every `IsTypeIMultiplierSeq` preserves `PaperLib.Polynomial.IsNonposRoots`. -/
 lemma IsTypeIMultiplierSeq.isNonposRoots {γ : ℕ → ℝ} (hγ : IsTypeIMultiplierSeq γ) {p : ℝ[X]}
     (hp : IsNonposRoots p) : IsNonposRoots (multiplierTransform γ p) := hγ.2 p hp
+
 /-- Every `IsTypeIMultiplierSeq` preserves splitting over `ℝ`. -/
 lemma IsTypeIMultiplierSeq.splits {γ : ℕ → ℝ} (hγ : IsTypeIMultiplierSeq γ) {p : ℝ[X]}
     (hp : p.Splits) : (multiplierTransform γ p).Splits := hγ.1 p hp
@@ -140,25 +148,31 @@ section MultiplierClosure
 /-- Left zero law for `PaperLib.Polynomial.multiplierTransform`. -/
 @[simp, grind =] lemma multiplierTransform_zero_left {R : Type*} [Semiring R] (p : R[X]) :
     multiplierTransform (0 : ℕ → R) p = 0 := by ext k; simp
+
 /-- Left identity law for `PaperLib.Polynomial.multiplierTransform`. -/
 @[simp, grind =] lemma multiplierTransform_one_left {R : Type*} [Semiring R] (p : R[X]) :
     multiplierTransform (1 : ℕ → R) p = p := by ext k; simp
+
 /-- Scaling the multiplier sequence by `c` scales `multiplierTransform` by `C c`. -/
 lemma multiplierTransform_smul_left {R : Type*} [Semiring R] (c : R) (γ : ℕ → R) (p : R[X]) :
     multiplierTransform (fun k ↦ c * γ k) p = C c * multiplierTransform γ p := by
   ext k; simp [mul_assoc]
+
 /-- Geometric multiplier sequence `fun k ↦ r ^ k` acts by variable scaling `p.comp (C r * X)`. -/
 lemma multiplierTransform_pow {R : Type*} [CommSemiring R] (r : R) (p : R[X]) :
     multiplierTransform (fun k ↦ r ^ k) p = p.comp (C r * X) := by
   ext k; rw [coeff_multiplierTransform, comp_C_mul_X_coeff, mul_comm]
+
 /-- Multiplying a sequence `γ` by `r ^ k` composes `multiplierTransform γ p` with `C r * X`. -/
 lemma multiplierTransform_mul_pow {R : Type*} [CommSemiring R] (r : R) (γ : ℕ → R) (p : R[X]) :
     multiplierTransform (fun k ↦ r ^ k * γ k) p = (multiplierTransform γ p).comp (C r * X) := by
   ext k; rw [coeff_multiplierTransform, comp_C_mul_X_coeff, coeff_multiplierTransform]; ring
+
 /-- Multiplying a sequence `γ` by `(-1) ^ k` reflects `multiplierTransform γ p` via `comp (-X)`. -/
 lemma multiplierTransform_mul_alternating {R : Type*} [CommRing R] (γ : ℕ → R) (p : R[X]) :
     multiplierTransform (fun k ↦ (-1) ^ k * γ k) p = (multiplierTransform γ p).comp (-X) := by
   rw [show (-X : R[X]) = C (-1 : R) * X by simp]; exact multiplierTransform_mul_pow (-1) γ p
+
 /-- Pointwise multiplication of sequences corresponds to composition of `multiplierTransform`. -/
 lemma multiplierTransform_mul {R : Type*} [Semiring R] (γ δ : ℕ → R) (p : R[X]) :
     multiplierTransform (fun k ↦ γ k * δ k) p =
@@ -166,36 +180,45 @@ lemma multiplierTransform_mul {R : Type*} [Semiring R] (γ δ : ℕ → R) (p : 
 
 /-- The zero sequence is a classical multiplier sequence. -/
 lemma isMultiplierSeq_zero : IsMultiplierSeq 0 := fun _ _ ↦ by simp
+
 /-- The zero sequence is a Type I multiplier sequence. -/
 lemma isTypeIMultiplierSeq_zero : IsTypeIMultiplierSeq 0 :=
   ⟨isMultiplierSeq_zero, fun _ _ ↦ by simpa using isNonposRoots_zero⟩
+
 /-- The constant-one sequence is a classical multiplier sequence. -/
 lemma isMultiplierSeq_one : IsMultiplierSeq 1 := fun _ hp ↦ by simpa using hp
+
 /-- The constant-one sequence is a Type I multiplier sequence. -/
 lemma isTypeIMultiplierSeq_one : IsTypeIMultiplierSeq 1 :=
   ⟨isMultiplierSeq_one, fun _ hp ↦ by simpa using hp⟩
+
 /-- Scaling a multiplier sequence by any real constant preserves `IsMultiplierSeq`. -/
 theorem IsMultiplierSeq.smul {γ : ℕ → ℝ} (hγ : IsMultiplierSeq γ) (c : ℝ) :
     IsMultiplierSeq (fun k ↦ c * γ k) := fun p hp ↦ by
   rw [multiplierTransform_smul_left]; exact (hγ p hp).C_mul c
+
 /-- Scaling a Type I multiplier sequence by any real constant preserves `IsTypeIMultiplierSeq`. -/
 theorem IsTypeIMultiplierSeq.smul {γ : ℕ → ℝ} (hγ : IsTypeIMultiplierSeq γ) (c : ℝ) :
     IsTypeIMultiplierSeq (fun k ↦ c * γ k) :=
   ⟨hγ.isMultiplierSeq.smul c, fun p hp ↦ by
     rw [multiplierTransform_smul_left]; exact (isNonposRoots_C c).mul (hγ.isNonposRoots hp)⟩
+
 /-- Multiplying a multiplier sequence by `r ^ k` (`r : ℝ`) preserves `IsMultiplierSeq`. -/
 theorem IsMultiplierSeq.mul_pow {γ : ℕ → ℝ} (hγ : IsMultiplierSeq γ) (r : ℝ) :
     IsMultiplierSeq (fun k ↦ r ^ k * γ k) := fun p hp ↦ by
   rw [multiplierTransform_mul_pow]
   exact (hγ p hp).comp_of_natDegree_le_one ((natDegree_C_mul_le r X).trans (by simp))
+
 /-- Multiplying a multiplier sequence by `(-1) ^ k` preserves `IsMultiplierSeq`. -/
 theorem IsMultiplierSeq.mul_alternating {γ : ℕ → ℝ} (hγ : IsMultiplierSeq γ) :
     IsMultiplierSeq (fun k ↦ (-1) ^ k * γ k) := fun p hp ↦ by
   rw [multiplierTransform_mul_alternating]; exact (hγ p hp).comp_neg_X
+
 /-- The pointwise product of two multiplier sequences is a multiplier sequence. -/
 theorem IsMultiplierSeq.mul {γ δ : ℕ → ℝ} (hγ : IsMultiplierSeq γ) (hδ : IsMultiplierSeq δ) :
     IsMultiplierSeq (fun k ↦ γ k * δ k) := fun p hp ↦ by
   rw [multiplierTransform_mul]; exact hγ _ (hδ p hp)
+
 /-- The pointwise product of two Type I multiplier sequences is a Type I multiplier sequence. -/
 theorem IsTypeIMultiplierSeq.mul {γ δ : ℕ → ℝ} (hγ : IsTypeIMultiplierSeq γ)
     (hδ : IsTypeIMultiplierSeq δ) : IsTypeIMultiplierSeq (fun k ↦ γ k * δ k) :=
@@ -389,25 +412,31 @@ section ExpGenSeries
 $\varphi_\gamma(z) = \sum_{k=0}^\infty \frac{\gamma_k}{k!} z^k$. -/
 noncomputable def expGenSeries (γ : ℕ → ℝ) (z : ℂ) : ℂ :=
   ∑' k : ℕ, ((γ k : ℝ) : ℂ) / (k.factorial : ℂ) * z ^ k
+
 /-- Definitional expansion of `PaperLib.Complex.expGenSeries`. -/
 lemma expGenSeries_def (γ : ℕ → ℝ) (z : ℂ) :
     expGenSeries γ z = ∑' k : ℕ, ((γ k : ℝ) : ℂ) / (k.factorial : ℂ) * z ^ k := by rfl
+
 /-- Evaluating `PaperLib.Complex.expGenSeries γ` at `0` recovers `(γ 0 : ℂ)`. -/
 @[simp, grind =] lemma expGenSeries_zero (γ : ℕ → ℝ) : expGenSeries γ 0 = (γ 0 : ℂ) := by
   rw [expGenSeries_def, tsum_eq_single 0 (fun k hk ↦ by simp [zero_pow hk])]; simp
+
 /-- The exponential generating series of the zero sequence vanishes identically. -/
 @[simp, grind =] lemma expGenSeries_zero_left (z : ℂ) : expGenSeries 0 z = 0 := by
   simp [expGenSeries_def]
+
 /-- Scaling the sequence `γ` by `c : ℝ` scales `PaperLib.Complex.expGenSeries` by `(c : ℂ)`. -/
 lemma expGenSeries_smul (c : ℝ) (γ : ℕ → ℝ) (z : ℂ) :
     expGenSeries (fun k ↦ c * γ k) z = (c : ℂ) * expGenSeries γ z := by
   rw [expGenSeries_def, expGenSeries_def, ← tsum_mul_left]
   exact tsum_congr fun k ↦ by push_cast; ring
+
 /-- Multiplying `γ` by `r ^ k` (`r : ℝ`) rescales the argument of `expGenSeries` by `r`. -/
 lemma expGenSeries_mul_pow (r : ℝ) (γ : ℕ → ℝ) (z : ℂ) :
     expGenSeries (fun k ↦ r ^ k * γ k) z = expGenSeries γ ((r : ℂ) * z) := by
   rw [expGenSeries_def, expGenSeries_def]
   exact tsum_congr fun k ↦ by push_cast; rw [mul_pow]; ring
+
 /-- Multiplying `γ` by `(-1) ^ k` negates the argument of `PaperLib.Complex.expGenSeries`. -/
 lemma expGenSeries_mul_alternating (γ : ℕ → ℝ) (z : ℂ) :
     expGenSeries (fun k ↦ (-1) ^ k * γ k) z = expGenSeries γ (-z) := by
@@ -809,6 +838,7 @@ theorem IsMultiplierSeq.isLaguerrePolyaINeg_expGenSeries_iff_same_sign {γ : ℕ
     (hγ : IsMultiplierSeq γ) :
     PaperLib.Complex.IsLaguerrePolyaINeg (PaperLib.Complex.expGenSeries γ) ↔
       ((∀ k, 0 ≤ γ k) ∨ (∀ k, γ k ≤ 0)) := hγ.tfae_isTypeIMultiplierSeq.out 1 2
+
 /-- For a multiplier sequence `γ`, `IsTypeIMultiplierSeq γ` holds if and only if
 `PaperLib.Complex.expGenSeries γ ∈ PaperLib.Complex.IsLaguerrePolyaINeg`. -/
 theorem IsMultiplierSeq.isTypeIMultiplierSeq_iff_isLaguerrePolyaINeg_expGenSeries {γ : ℕ → ℝ}
@@ -816,11 +846,13 @@ theorem IsMultiplierSeq.isTypeIMultiplierSeq_iff_isLaguerrePolyaINeg_expGenSerie
     IsTypeIMultiplierSeq γ ↔
       PaperLib.Complex.IsLaguerrePolyaINeg (PaperLib.Complex.expGenSeries γ) :=
   hγ.tfae_isTypeIMultiplierSeq.out 3 1
+
 /-- For a multiplier sequence `γ`, `IsTypeIMultiplierSeq γ` holds if and only if `γ` is
 sign-consistent. -/
 theorem IsMultiplierSeq.isTypeIMultiplierSeq_iff_same_sign {γ : ℕ → ℝ} (hγ : IsMultiplierSeq γ) :
     IsTypeIMultiplierSeq γ ↔ ((∀ k, 0 ≤ γ k) ∨ (∀ k, γ k ≤ 0)) :=
   hγ.tfae_isTypeIMultiplierSeq.out 3 2
+
 /-- For a multiplier sequence `γ`, `IsTypeIMultiplierSeq γ` holds if and only if
 `multiplierTransform γ` preserves `PaperLib.Polynomial.IsNonposRoots`. -/
 theorem IsMultiplierSeq.isTypeIMultiplierSeq_iff_forall_isNonposRoots {γ : ℕ → ℝ}
@@ -828,6 +860,7 @@ theorem IsMultiplierSeq.isTypeIMultiplierSeq_iff_forall_isNonposRoots {γ : ℕ 
     IsTypeIMultiplierSeq γ ↔
       ∀ p : ℝ[X], IsNonposRoots p → IsNonposRoots (multiplierTransform γ p) :=
   hγ.tfae_isTypeIMultiplierSeq.out 3 4
+
 /-- For a multiplier sequence `γ`, `IsTypeIMultiplierSeq γ` holds if and only if
 `multiplierTransform γ` preserves splitting polynomials with nonnegative roots. -/
 theorem IsMultiplierSeq.isTypeIMultiplierSeq_iff_forall_nonneg_roots {γ : ℕ → ℝ}
@@ -836,10 +869,12 @@ theorem IsMultiplierSeq.isTypeIMultiplierSeq_iff_forall_nonneg_roots {γ : ℕ �
       ∀ p : ℝ[X], p.Splits → (∀ r ∈ p.roots, 0 ≤ r) →
         (multiplierTransform γ p).Splits ∧ ∀ r ∈ (multiplierTransform γ p).roots, 0 ≤ r :=
   hγ.tfae_isTypeIMultiplierSeq.out 3 5
+
 /-- Every nonnegative classical multiplier sequence is a Type I multiplier sequence. -/
 theorem IsMultiplierSeq.isTypeIMultiplierSeq_of_nonneg {γ : ℕ → ℝ} (hγ : IsMultiplierSeq γ)
     (hpos : ∀ k, 0 ≤ γ k) : IsTypeIMultiplierSeq γ :=
   hγ.isTypeIMultiplierSeq_iff_same_sign.mpr (Or.inl hpos)
+
 /-- Every nonpositive classical multiplier sequence is a Type I multiplier sequence. -/
 theorem IsMultiplierSeq.isTypeIMultiplierSeq_of_nonpos {γ : ℕ → ℝ} (hγ : IsMultiplierSeq γ)
     (hneg : ∀ k, γ k ≤ 0) : IsTypeIMultiplierSeq γ :=
@@ -953,10 +988,12 @@ theorem isMultiplierSeq_pow (r : ℝ) : IsMultiplierSeq (fun k ↦ r ^ k) := by
     PaperLib.Complex.isLaguerrePolyaI_exp_mul r, fun z ↦ ?_⟩
   refine (PaperLib.Complex.hasSum_exp_div_factorial ((r : ℂ) * z)).congr_fun fun k ↦ ?_
   push_cast; rw [mul_pow]; ring
+
 /-- For `0 ≤ r`, the geometric sequence `fun k ↦ r ^ k` is a Type I multiplier sequence. -/
 theorem isTypeIMultiplierSeq_pow {r : ℝ} (hr : 0 ≤ r) :
     IsTypeIMultiplierSeq (fun k ↦ r ^ k) :=
   (isMultiplierSeq_pow r).isTypeIMultiplierSeq_of_nonneg fun k ↦ pow_nonneg hr k
+
 /-- The geometric sequence `fun k ↦ r ^ k` is a Type I multiplier sequence if and only if
 `0 ≤ r`. -/
 theorem isTypeIMultiplierSeq_pow_iff (r : ℝ) :
@@ -974,6 +1011,7 @@ theorem multiplierTransform_add_id (α : ℝ) (p : ℝ[X]) :
   | succ k =>
     rw [coeff_multiplierTransform, coeff_add, coeff_C_mul, coeff_X_mul, coeff_derivative,
       Nat.cast_add, Nat.cast_one]; ring
+
 /-- For `0 ≤ α`, the arithmetic sequence `fun k ↦ α + (k : ℝ)` is a Type I multiplier sequence. -/
 theorem isTypeIMultiplierSeq_add_id {α : ℝ} (hα : 0 ≤ α) :
     IsTypeIMultiplierSeq (fun k ↦ α + (k : ℝ)) := by
@@ -986,6 +1024,7 @@ theorem isTypeIMultiplierSeq_add_id {α : ℝ} (hα : 0 ≤ α) :
   have hexp : PaperLib.Complex.IsLaguerrePolyaINeg Complex.exp := by
     simpa using PaperLib.Complex.isLaguerrePolyaINeg_exp_mul (b := 1) zero_le_one
   exact hlin.mul hexp
+
 /-- For `0 ≤ α`, `fun k ↦ α + (k : ℝ)` is a classical multiplier sequence. -/
 theorem isMultiplierSeq_add_id {α : ℝ} (hα : 0 ≤ α) :
     IsMultiplierSeq (fun k ↦ α + (k : ℝ)) :=

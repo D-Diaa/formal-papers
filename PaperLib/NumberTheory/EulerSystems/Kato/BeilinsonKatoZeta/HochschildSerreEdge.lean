@@ -182,16 +182,19 @@ theorem hsSlant_mem_Z1 (c : F1Z2 G M N) (γ : G) :
 /-- The continuous `1`-cocycle on `N` obtained by slant-contracting `c : F1Z2 G M N` at `γ : G`. -/
 @[expose] def hsSlantCocycle (c : F1Z2 G M N) (γ : G) : Z1 N M :=
   ⟨hsSlant (N₀ := N) (c.1 : G × G → M) γ, hsSlant_mem_Z1 c γ⟩
+
 omit [ContinuousSMul G M] in
 /-- Evaluation of `hsSlantCocycle`. -/
 @[simp] theorem coe_hsSlantCocycle (c : F1Z2 G M N) (γ : G) (n : N) :
     (hsSlantCocycle c γ : N → M) n =
       (c.1 : G × G → M) (γ, γ⁻¹ * (n : G) * γ) - (c.1 : G × G → M) ((n : G), γ) := rfl
+
 omit [ContinuousSMul G M] in
 /-- `hsSlantCocycle` is additive in `c : F1Z2 G M N`. -/
 theorem hsSlantCocycle_add (c₁ c₂ : F1Z2 G M N) (γ : G) :
     hsSlantCocycle (c₁ + c₂) γ = hsSlantCocycle c₁ γ + hsSlantCocycle c₂ γ :=
   Subtype.ext (funext fun n => hsSlant_add (c₁.1 : G × G → M) (c₂.1 : G × G → M) γ n)
+
 omit [ContinuousSMul G M] in
 /-- `hsSlantCocycle` vanishes on `0`. -/
 @[simp] theorem hsSlantCocycle_zero (γ : G) : hsSlantCocycle (0 : F1Z2 G M N) γ = 0 :=
@@ -305,12 +308,14 @@ omit [ContinuousSMul (G ⧸ N) P] in
     (hcont : Continuous fun γ : G => π ((hsSlantCocycle c γ : Z1 N M) : H1 N M)) (γ : G) :
     (hsProjectedCocycle π hπ c hcont : G ⧸ N → P) (γ : G ⧸ N) =
       π ((hsSlantCocycle c γ : Z1 N M) : H1 N M) := rfl
+
 /-- The projected Hochschild–Serre edge class in `H¹(G ⧸ N, P)` attached to `c : F1Z2 G M N`. -/
 @[expose] noncomputable def hsEdgeProjectedClass (π : H1 N M →+ P)
     (hπ : ∀ (g : G) (x : H1 N M), π (g • x) = (g : G ⧸ N) • π x) (c : F1Z2 G M N)
     (hcont : Continuous fun γ : G => π ((hsSlantCocycle c γ : Z1 N M) : H1 N M)) :
     H1 (G ⧸ N) P :=
   (hsProjectedCocycle π hπ c hcont : H1 (G ⧸ N) P)
+
 /-- `hsEdgeProjectedClass` vanishes on the zero `2`-cocycle. -/
 @[simp] theorem hsEdgeProjectedClass_zero (π : H1 N M →+ P)
     (hπ : ∀ (g : G) (x : H1 N M), π (g • x) = (g : G ⧸ N) • π x)
@@ -475,16 +480,19 @@ private theorem lWord_of_mem_normal {U : Subgroup G} (hNU : N ≤ U) (t : G ⧸ 
     (hNU : N₀ ≤ U) (g : G₀) :
     quotientCosetEquivMap hNU (g : G₀ ⧸ U) =
       ((g : G₀ ⧸ N₀) : (G₀ ⧸ N₀) ⧸ U.map (QuotientGroup.mk' N₀)) := rfl
+
 /-- `U.map (QuotientGroup.mk' N)` has finite index in `G ⧸ N` when `U` has finite index in `G`. -/
 theorem finiteIndex_map_quotientMk {G₀ : Type u} [Group G₀] {N₀ U : Subgroup G₀} [N₀.Normal]
     (hNU : N₀ ≤ U) [U.FiniteIndex] : (U.map (QuotientGroup.mk' N₀)).FiniteIndex := by
   have : Finite ((G₀ ⧸ N₀) ⧸ U.map (QuotientGroup.mk' N₀)) :=
     Finite.of_equiv (G₀ ⧸ U) (quotientCosetEquivMap hNU)
   exact Subgroup.finiteIndex_of_finite_quotient
+
 /-- `U.map (QuotientGroup.mk' N)` is open in `G ⧸ N` when `U` is open in `G`. -/
 theorem isOpen_map_quotientMk {U : Subgroup G} (hU : IsOpen (U : Set G)) :
     IsOpen ((U.map (QuotientGroup.mk' N) : Subgroup (G ⧸ N)) : Set (G ⧸ N)) :=
   QuotientGroup.isOpenQuotientMap_mk.isOpenMap _ hU
+
 /-- `U.map (QuotientGroup.mk' N)` is normal in `G ⧸ N` when `U` is normal in `G`. -/
 theorem normal_map_quotientMk {G₀ : Type u} [Group G₀] {N₀ U : Subgroup G₀} [N₀.Normal]
     [U.Normal] : (U.map (QuotientGroup.mk' N₀)).Normal := by
@@ -859,14 +867,19 @@ variable (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 /-- `H¹(N, M)` with discrete topology and quotient conjugation action of `G ⧸ N`. -/
 @[expose] def DiscreteNormalH1 : Type max u v := DiscreteH1 N M
+
 /-- Additive group structure on `DiscreteNormalH1 G M N`. -/
 instance : AddCommGroup (DiscreteNormalH1 G M N) := inferInstanceAs (AddCommGroup (DiscreteH1 N M))
+
 /-- Discrete topology on `DiscreteNormalH1 G M N`. -/
 instance : TopologicalSpace (DiscreteNormalH1 G M N) := ⊥
+
 /-- `DiscreteNormalH1 G M N` carries the discrete topology. -/
 instance : DiscreteTopology (DiscreteNormalH1 G M N) := ⟨rfl⟩
+
 /-- `DiscreteNormalH1 G M N` is a topological additive group. -/
 instance : IsTopologicalAddGroup (DiscreteNormalH1 G M N) := inferInstance
+
 /-- Identification of `DiscreteNormalH1 G M N` with `H¹(N, M)`. -/
 @[expose] def discreteNormalH1Equiv : DiscreteNormalH1 G M N ≃+ H1 N M := discreteH1Equiv N M
 

@@ -479,7 +479,9 @@ def DigitalMap.const (G : SimpleGraph V) (H : SimpleGraph W) (w : W) : DigitalMa
     DigitalMap.const G H w x = w := rfl
 
 @[simp] theorem DigitalMap.id_comp (f : DigitalMap G H) : (DigitalMap.id H).comp f = f := rfl
+
 @[simp] theorem DigitalMap.comp_id (f : DigitalMap G H) : f.comp (DigitalMap.id G) = f := rfl
+
 @[simp] theorem DigitalMap.comp_assoc (h : DigitalMap K L) (g : DigitalMap H K)
     (f : DigitalMap G H) : (h.comp g).comp f = h.comp (g.comp f) := rfl
 

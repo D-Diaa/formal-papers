@@ -121,11 +121,14 @@ variable (B : Order.BratteliDiagram)
 
 private def liveSet (k : ℕ) : Finset (Fin (B.rank k)) := by
   classical exact Finset.univ.filter fun j ↦ bratteliEmbed B k (Pi.single j 1) ≠ 0
+
 private abbrev LiveStage (k : ℕ) : Type :=
   ∀ j : liveSet B k, CStarMatrix (Fin (B.stageDim k j.1)) (Fin (B.stageDim k j.1)) ℂ
+
 private def liveProj (k : ℕ) : BratteliStage B k →⋆ₐ[ℂ] LiveStage B k where
   toFun x j := x j.1; map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl
   map_add' _ _ := rfl; commutes' _ := rfl; map_star' _ := rfl
+
 private def liveIncl (k : ℕ) : LiveStage B k →⋆ₙₐ[ℂ] BratteliStage B k where
   toFun y j := if h : j ∈ liveSet B k then y ⟨j, h⟩ else 0
   map_smul' _ _ := funext fun j ↦ by by_cases h : j ∈ liveSet B k <;> simp [h]
@@ -222,6 +225,7 @@ private lemma liveEmbed_liveConnect {m n : ℕ} (hmn : m ≤ n) (y : LiveStage B
   change bratteliEmbed B n (liveIncl B n (liveProj B n (bratteliConnect B hmn (liveIncl B m y))))
     = _
   rw [bratteliEmbed_liveIncl_liveProj, bratteliEmbed_bratteliConnect]; rfl
+
 private lemma liveConnect_liveProj {m n : ℕ} (hmn : m ≤ n) (x : BratteliStage B m) :
     liveConnect B hmn (liveProj B m x) = liveProj B n (bratteliConnect B hmn x) :=
   liveEmbed_injective B n <| by
@@ -229,6 +233,7 @@ private lemma liveConnect_liveProj {m n : ℕ} (hmn : m ≤ n) (x : BratteliStag
     exact (bratteliEmbed_liveIncl_liveProj B m x).trans
       ((bratteliEmbed_bratteliConnect B hmn x).symm.trans
         (bratteliEmbed_liveIncl_liveProj B n _).symm)
+
 private lemma dense_iUnion_range_liveEmbed : Dense (⋃ k : ℕ, Set.range (liveEmbed B k)) :=
   (dense_iUnion_range_bratteliEmbed B).mono fun _ hz ↦ by
     rcases Set.mem_iUnion.mp hz with ⟨k, x, rfl⟩
@@ -287,6 +292,7 @@ private lemma orderedK0_map_bratteliEmbed_connect {m n : ℕ} (hmn : m ≤ n)
       OrderedK0.map (bratteliEmbed B m) g :=
   DFunLike.congr_fun (orderedK0_map_comp_eq (bratteliEmbed B n) (bratteliConnect B hmn)
     (bratteliEmbed B m) (bratteliEmbed_bratteliConnect B hmn)) g
+
 private lemma orderedK0_map_bratteliConnect_trans {m n k : ℕ} (hmn : m ≤ n) (hnk : n ≤ k)
     (g : OrderedK0 (BratteliStage B m)) :
     OrderedK0.map (bratteliConnect B hnk) (OrderedK0.map (bratteliConnect B hmn) g) =
@@ -498,6 +504,7 @@ def orderedK0BratteliAFEquiv :
   (WithCone.orderAddMonoidIsoMk
     (AddEquiv.ofBijective (limitGroupToOrderedK0 hB) (limitGroupToOrderedK0_bijective hB))
     (limitGroupToOrderedK0_mem_positiveCone_iff hB)).symm
+
 /-- Inverse stage evaluation of `orderedK0BratteliAFEquiv hB` on `B.stageOrderHom n v`. -/
 @[simp] theorem orderedK0BratteliAFEquiv_symm_stageOrderHom (n : ℕ) [∀ i, NeZero (B.stageDim n i)]
     (v : Fin (B.rank n) → ℤ) :
@@ -506,6 +513,7 @@ def orderedK0BratteliAFEquiv :
         (WithCone.ofCone _ ((orderedK0MultiMatrixIsoPi (B.stageDim n)).symm v))) := by
   change WithCone.toCone _ (limitGroupToOrderedK0 hB (Order.simplicialOf B.rank B.intMult n v)) = _
   rw [limitGroupToOrderedK0_simplicialOf]
+
 /-- Stage compatibility of `orderedK0BratteliAFEquiv hB` with `bratteliEmbed B n`. -/
 @[simp] theorem orderedK0BratteliAFEquiv_map_bratteliEmbed (n : ℕ) [∀ i, NeZero (B.stageDim n i)]
     (g : OrderedK0 (BratteliStage B n)) :
@@ -516,6 +524,7 @@ def orderedK0BratteliAFEquiv :
       (orderedK0BratteliAFEquiv hB).symm _
     rw [OrderAddMonoidIso.symm_apply_apply, orderedK0BratteliAFEquiv_symm_stageOrderHom,
       OrderAddMonoidIso.symm_apply_apply, WithCone.ofCone_toCone]
+
 /-- Unit preservation of `orderedK0BratteliAFEquiv hB`: `[1]_0` maps to `B.orderUnit`. -/
 @[simp] theorem orderedK0BratteliAFEquiv_k0Unit :
     orderedK0BratteliAFEquiv hB (WithCone.toCone _ (k0Unit (BratteliAFAlgebra B))) =
@@ -530,6 +539,7 @@ private lemma congrStarAlgEquiv_k0Unit {A B : Type*} [Ring A] [StarRing A] [Ring
     [Module ℂ A] [Module ℂ B] (e : A ≃⋆ₐ[ℂ] B) :
     OrderedK0.congrStarAlgEquiv e (k0Unit A) = k0Unit B := by
   rw [OrderedK0.congrStarAlgEquiv_apply, OrderedK0.map_k0Unit]
+
 /-- Unital $*$-isomorphisms induce pointed ordered group isomorphisms on `DimensionGroup`. -/
 @[expose] def dimensionGroupIsoOfStarAlgEquiv {B₁ B₂ : Order.BratteliDiagram}
     (hB₁ : B₁.IsUnital) (hB₂ : B₂.IsUnital)
@@ -539,6 +549,7 @@ private lemma congrStarAlgEquiv_k0Unit {A B : Type*} [Ring A] [StarRing A] [Ring
     (WithCone.orderAddMonoidIsoMk (OrderedK0.congrStarAlgEquiv e)
       (fun _ ↦ OrderedK0.congrStarAlgEquiv_mem_positiveCone_iff e)).trans
     (orderedK0BratteliAFEquiv hB₂)
+
 /-- Definitional unfolding of `dimensionGroupIsoOfStarAlgEquiv`. -/
 lemma dimensionGroupIsoOfStarAlgEquiv_def {B₁ B₂ : Order.BratteliDiagram}
     (hB₁ : B₁.IsUnital) (hB₂ : B₂.IsUnital)
@@ -548,6 +559,7 @@ lemma dimensionGroupIsoOfStarAlgEquiv_def {B₁ B₂ : Order.BratteliDiagram}
         ((WithCone.orderAddMonoidIsoMk (OrderedK0.congrStarAlgEquiv e)
           (fun _ ↦ OrderedK0.congrStarAlgEquiv_mem_positiveCone_iff e)).trans
           (orderedK0BratteliAFEquiv hB₂)) := rfl
+
 /-- Evaluation of `dimensionGroupIsoOfStarAlgEquiv`. -/
 @[simp] theorem dimensionGroupIsoOfStarAlgEquiv_apply {B₁ B₂ : Order.BratteliDiagram}
     (hB₁ : B₁.IsUnital) (hB₂ : B₂.IsUnital)
@@ -558,6 +570,7 @@ lemma dimensionGroupIsoOfStarAlgEquiv_def {B₁ B₂ : Order.BratteliDiagram}
       orderedK0BratteliAFEquiv hB₂ (WithCone.toCone _ (OrderedK0.congrStarAlgEquiv e g)) := by
   dsimp only [dimensionGroupIsoOfStarAlgEquiv, OrderAddMonoidIso.trans_apply]
   rw [OrderAddMonoidIso.symm_apply_apply, WithCone.orderAddMonoidIsoMk_toCone]
+
 /-- `dimensionGroupIsoOfStarAlgEquiv` preserves the distinguished order unit. -/
 @[simp] theorem dimensionGroupIsoOfStarAlgEquiv_orderUnit {B₁ B₂ : Order.BratteliDiagram}
     (hB₁ : B₁.IsUnital) (hB₂ : B₂.IsUnital)
@@ -576,12 +589,15 @@ namespace NonUnitalK0
 /-- Canonical positive cone on `NonUnitalK0 A`, pulled back from `Unitization ℂ A`. -/
 @[expose] def positiveCone (A : Type*) [NonUnitalCStarAlgebra A] : AddSubmonoid (NonUnitalK0 A) :=
   (StarProjection.positiveCone (Unitization ℂ A)).comap (incl A)
+
 /-- Definitional unfolding of `NonUnitalK0.positiveCone`. -/
 lemma positiveCone_def (A : Type*) [NonUnitalCStarAlgebra A] :
     positiveCone A = (StarProjection.positiveCone (Unitization ℂ A)).comap (incl A) := rfl
+
 /-- Membership in `NonUnitalK0.positiveCone A` is membership of `x.val` in the unitization cone. -/
 @[simp] lemma mem_positiveCone_iff {A : Type*} [NonUnitalCStarAlgebra A] (x : NonUnitalK0 A) :
     x ∈ positiveCone A ↔ x.val ∈ StarProjection.positiveCone (Unitization ℂ A) := Iff.rfl
+
 /-- Every matrix projection class `NonUnitalK0.ofProj p hp` lies in `NonUnitalK0.positiveCone A`. -/
 lemma ofProj_mem_positiveCone {A : Type*} [NonUnitalCStarAlgebra A] {n : ℕ}
     (p : Matrix (Fin n) (Fin n) A) (hp : IsStarProjection p) : ofProj p hp ∈ positiveCone A :=
@@ -650,6 +666,7 @@ theorem mem_positiveCone_iff_exists_ofProj {A : Type*} [NonUnitalCStarAlgebra A]
 lemma map_mem_positiveCone {A B : Type*} [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
     (φ : A →⋆ₙₐ[ℂ] B) {x : NonUnitalK0 A} (hx : x ∈ positiveCone A) : map φ x ∈ positiveCone B :=
   OrderedK0.map_mem_positiveCone (Unitization.starMap φ) hx
+
 /-- Non-unital $*$-isomorphisms preserve and reflect `NonUnitalK0.positiveCone`. -/
 lemma congr_mem_positiveCone_iff {A B : Type*} [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
     (e : A ≃⋆ₐ[ℂ] B) (x : NonUnitalK0 A) : congr e x ∈ positiveCone B ↔ x ∈ positiveCone A :=
@@ -657,6 +674,7 @@ lemma congr_mem_positiveCone_iff {A B : Type*} [NonUnitalCStarAlgebra A] [NonUni
     have h' : (congr e).symm (congr e x) ∈ positiveCone A :=
       map_mem_positiveCone (starAlgEquivToNonUnital e.symm) h
     rwa [AddEquiv.symm_apply_apply] at h', map_mem_positiveCone (starAlgEquivToNonUnital e)⟩
+
 /-- For unital `D`, `NonUnitalK0.unitalEquiv D` identifies the positive cones. -/
 lemma unitalEquiv_mem_positiveCone_iff {D : Type*} [CStarAlgebra D] (x : OrderedK0 D) :
     unitalEquiv D x ∈ positiveCone D ↔ x ∈ StarProjection.positiveCone D := by
@@ -754,6 +772,7 @@ variable (D : Type*) [CStarAlgebra D] [hD : Fact (StarProjection.positiveCone D)
 instance instFactIsPointedPositiveConeCompactStabilization :
     Fact (positiveCone (CompactStabilization D)).IsPointed :=
   ⟨isPointed_positiveCone_compactStabilization hD.out⟩
+
 /-- **Ordered compact stability for $K_0$**: `(K_0(K ⊗ D), +) ≃+o (K_0(D), +)`. -/
 @[expose] def compactStabilizationOrderIso :
     WithCone (positiveCone (CompactStabilization D)) ≃+o WithCone (StarProjection.positiveCone D) :=
@@ -762,10 +781,12 @@ instance instFactIsPointedPositiveConeCompactStabilization :
       (map_cornerToCompact_bijective D)))
     (fun x ↦ (map_cornerToCompact_mem_positiveCone_iff (unitalEquiv D x)).trans
       (unitalEquiv_mem_positiveCone_iff x))).symm
+
 /-- Inverse evaluation of `compactStabilizationOrderIso D`. -/
 @[simp] theorem compactStabilizationOrderIso_symm_toCone (x : OrderedK0 D) :
     (compactStabilizationOrderIso D).symm (WithCone.toCone _ x) =
       WithCone.toCone _ (map (CompactStabilization.cornerToCompact D) (unitalEquiv D x)) := rfl
+
 /-- Evaluation of `compactStabilizationOrderIso D` on the image of `cornerToCompact D`. -/
 @[simp] theorem compactStabilizationOrderIso_map_cornerToCompact (x : OrderedK0 D) :
     compactStabilizationOrderIso D
@@ -785,6 +806,7 @@ end NonUnitalK0
       B.DimensionGroup :=
   (NonUnitalK0.compactStabilizationOrderIso (BratteliAFAlgebra B)).trans
     (orderedK0BratteliAFEquiv hB)
+
 /-- `stabilizedK0BratteliAFEquiv` agrees with `orderedK0BratteliAFEquiv` along `cornerToCompact`. -/
 @[simp] theorem stabilizedK0BratteliAFEquiv_map_cornerToCompact {B : Order.BratteliDiagram}
     (hB : B.IsUnital) (x : OrderedK0 (BratteliAFAlgebra B)) :
@@ -794,6 +816,7 @@ end NonUnitalK0
       orderedK0BratteliAFEquiv hB (WithCone.toCone _ x) := by
   dsimp only [stabilizedK0BratteliAFEquiv, OrderAddMonoidIso.trans_apply]
   rw [NonUnitalK0.compactStabilizationOrderIso_map_cornerToCompact]
+
 /-- **Stable functoriality**: any non-unital $*$-isomorphism between compact stabilizations
 induces an unpointed ordered group isomorphism `B₁.DimensionGroup ≃+o B₂.DimensionGroup`. -/
 @[expose] def dimensionGroupIsoOfStabilizedEquiv {B₁ B₂ : Order.BratteliDiagram}
@@ -804,6 +827,7 @@ induces an unpointed ordered group isomorphism `B₁.DimensionGroup ≃+o B₂.D
     (WithCone.orderAddMonoidIsoMk (NonUnitalK0.congr e)
       (NonUnitalK0.congr_mem_positiveCone_iff e)).trans
     (stabilizedK0BratteliAFEquiv hB₂)
+
 /-- Definitional unfolding of `dimensionGroupIsoOfStabilizedEquiv`. -/
 lemma dimensionGroupIsoOfStabilizedEquiv_def {B₁ B₂ : Order.BratteliDiagram}
     (hB₁ : B₁.IsUnital) (hB₂ : B₂.IsUnital)
@@ -814,6 +838,7 @@ lemma dimensionGroupIsoOfStabilizedEquiv_def {B₁ B₂ : Order.BratteliDiagram}
         ((WithCone.orderAddMonoidIsoMk (NonUnitalK0.congr e)
           (NonUnitalK0.congr_mem_positiveCone_iff e)).trans
           (stabilizedK0BratteliAFEquiv hB₂)) := rfl
+
 /-- Evaluation of `dimensionGroupIsoOfStabilizedEquiv`. -/
 @[simp] theorem dimensionGroupIsoOfStabilizedEquiv_apply {B₁ B₂ : Order.BratteliDiagram}
     (hB₁ : B₁.IsUnital) (hB₂ : B₂.IsUnital)
@@ -842,16 +867,19 @@ section StabilizedInductiveSystem
   map_add' _ _ := by ext i j; simp
   map_mul' _ _ := by ext i j; simp [CStarMatrix.mul_apply, map_sum, map_mul]
   map_star' _ := by ext i j; simp [CStarMatrix.star_apply, map_star]
+
 /-- Entrywise evaluation of `cstarMatrixMapHom`. -/
 @[simp] lemma cstarMatrixMapHom_apply {A B : Type*} [NonUnitalCStarAlgebra A]
     [NonUnitalCStarAlgebra B] (k : ℕ) (φ : A →⋆ₙₐ[ℂ] B)
     (M : CStarMatrix (Fin k) (Fin k) A) (i j : Fin k) :
     cstarMatrixMapHom k φ M i j = φ (M i j) := rfl
+
 /-- `cstarMatrixMapHom` preserves composition. -/
 lemma cstarMatrixMapHom_comp {A B C : Type*} [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
     [NonUnitalCStarAlgebra C] (k : ℕ) (ψ : B →⋆ₙₐ[ℂ] C) (φ : A →⋆ₙₐ[ℂ] B) :
     cstarMatrixMapHom k (ψ.comp φ) = (cstarMatrixMapHom k ψ).comp (cstarMatrixMapHom k φ) :=
   NonUnitalStarAlgHom.ext fun _ ↦ CStarMatrix.ext fun _ _ ↦ rfl
+
 /-- `cstarMatrixMapHom` commutes with `padZeroHom`. -/
 lemma cstarMatrixMapHom_comp_padZeroHom {A B : Type*} [NonUnitalCStarAlgebra A]
     [NonUnitalCStarAlgebra B] {m n : ℕ} (h : m ≤ n) (φ : A →⋆ₙₐ[ℂ] B) :
@@ -908,12 +936,14 @@ private lemma padZeroHom_cornerInclusion {A : Type*} [NonUnitalCStarAlgebra A]
   map_add' _ _ := funext fun _ ↦ CStarMatrix.ext fun _ _ ↦ rfl
   map_smul' _ _ := funext fun _ ↦ CStarMatrix.ext fun _ _ ↦ rfl
   map_star' _ := funext fun _ ↦ CStarMatrix.ext fun _ _ ↦ rfl
+
 /-- Entrywise evaluation of `multiMatrixAmplifyEquiv`. -/
 @[simp] lemma multiMatrixAmplifyEquiv_apply {r : ℕ} (k : ℕ) (d : Fin r → ℕ)
     (M : CStarMatrix (Fin k) (Fin k) (MultiMatrixCStar d)) (i : Fin r) (a b : Fin (k * d i)) :
     multiMatrixAmplifyEquiv k d M i a b =
       M (finProdFinEquiv.symm a).1 (finProdFinEquiv.symm b).1 i
         (finProdFinEquiv.symm a).2 (finProdFinEquiv.symm b).2 := rfl
+
 /-- Entrywise evaluation of `(multiMatrixAmplifyEquiv k d).symm`. -/
 @[simp] lemma multiMatrixAmplifyEquiv_symm_apply {r : ℕ} (k : ℕ) (d : Fin r → ℕ)
     (N : MultiMatrixCStar (fun i ↦ k * d i)) (r₁ r₂ : Fin k) (i : Fin r) (p q : Fin (d i)) :
@@ -930,12 +960,14 @@ variable (B : Order.BratteliDiagram)
   ((CompactStabilization.cornerMat (BratteliAFAlgebra B) k).comp
     (cstarMatrixMapHom k (bratteliEmbed B n).toNonUnitalStarAlgHom)).comp
     (starAlgEquivToNonUnital (multiMatrixAmplifyEquiv k (B.stageDim n)).symm)
+
 /-- Definitional unfolding of `stabilizedStageEmbed`. -/
 lemma stabilizedStageEmbed_def (n k : ℕ) :
     stabilizedStageEmbed B n k =
       ((CompactStabilization.cornerMat (BratteliAFAlgebra B) k).comp
         (cstarMatrixMapHom k (bratteliEmbed B n).toNonUnitalStarAlgHom)).comp
         (starAlgEquivToNonUnital (multiMatrixAmplifyEquiv k (B.stageDim n)).symm) := rfl
+
 /-- Pointwise evaluation of `stabilizedStageEmbed`. -/
 lemma stabilizedStageEmbed_apply (n k : ℕ)
     (x : MultiMatrixCStar (fun i ↦ k * B.stageDim n i)) :
@@ -943,6 +975,7 @@ lemma stabilizedStageEmbed_apply (n k : ℕ)
       CompactStabilization.cornerMat (BratteliAFAlgebra B) k
         (cstarMatrixMapHom k (bratteliEmbed B n).toNonUnitalStarAlgHom
           ((multiMatrixAmplifyEquiv k (B.stageDim n)).symm x)) := rfl
+
 /-- Connecting non-unital $*$-homomorphism between matrix-amplified stages `(m, k)` and `(n, l)`. -/
 @[expose] def stabilizedStageConnect {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ l) :
     MultiMatrixCStar (fun i ↦ k * B.stageDim m i) →⋆ₙₐ[ℂ]
@@ -951,6 +984,7 @@ lemma stabilizedStageEmbed_apply (n k : ℕ)
     ((padZeroHom hkl (BratteliStage B n)).comp
       (cstarMatrixMapHom k (bratteliConnect B hmn).toNonUnitalStarAlgHom))).comp
     (starAlgEquivToNonUnital (multiMatrixAmplifyEquiv k (B.stageDim m)).symm)
+
 /-- Definitional unfolding of `stabilizedStageConnect`. -/
 lemma stabilizedStageConnect_def {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ l) :
     stabilizedStageConnect B hmn hkl =
@@ -958,6 +992,7 @@ lemma stabilizedStageConnect_def {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ l)
         ((padZeroHom hkl (BratteliStage B n)).comp
           (cstarMatrixMapHom k (bratteliConnect B hmn).toNonUnitalStarAlgHom))).comp
         (starAlgEquivToNonUnital (multiMatrixAmplifyEquiv k (B.stageDim m)).symm) := rfl
+
 /-- Pointwise evaluation of `stabilizedStageConnect`. -/
 lemma stabilizedStageConnect_apply {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ l)
     (x : MultiMatrixCStar (fun i ↦ k * B.stageDim m i)) :
@@ -966,6 +1001,7 @@ lemma stabilizedStageConnect_apply {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ 
         (padZeroHom hkl (BratteliStage B n)
           (cstarMatrixMapHom k (bratteliConnect B hmn).toNonUnitalStarAlgHom
             ((multiMatrixAmplifyEquiv k (B.stageDim m)).symm x))) := rfl
+
 /-- Self-connecting stabilized stage homomorphism is the identity. -/
 @[simp] lemma stabilizedStageConnect_refl (n k : ℕ) :
     stabilizedStageConnect B (le_refl n) (le_refl k) =
@@ -979,6 +1015,7 @@ lemma stabilizedStageConnect_apply {m n k l : ℕ} (hmn : m ≤ n) (hkl : k ≤ 
         (multiMatrixAmplifyEquiv k (B.stageDim n)).symm x from
       CStarMatrix.ext fun _ _ ↦ by simp [padZeroHom_apply, bratteliConnect_refl],
       StarAlgEquiv.apply_symm_apply]; rfl
+
 /-- Functoriality of `stabilizedStageConnect` under composition. -/
 lemma stabilizedStageConnect_comp {m₁ m₂ m₃ k₁ k₂ k₃ : ℕ}
     (hm₁ : m₁ ≤ m₂) (hm₂ : m₂ ≤ m₃) (hk₁ : k₁ ≤ k₂) (hk₂ : k₂ ≤ k₃) :
@@ -1001,6 +1038,7 @@ lemma stabilizedStageConnect_comp {m₁ m₂ m₃ k₁ k₂ k₃ : ℕ}
     · simp [hr2, hs2, show ¬ s.1 < k₁ by omega]
     · simp [hr2, show ¬ r.1 < k₁ by omega]
     · simp [hr2, show ¬ r.1 < k₁ by omega]
+
 /-- Stage embeddings commute with `stabilizedStageConnect`. -/
 @[simp] theorem stabilizedStageEmbed_stabilizedStageConnect {m n k l : ℕ}
     (hmn : m ≤ n) (hkl : k ≤ l) (x : MultiMatrixCStar (fun i ↦ k * B.stageDim m i)) :

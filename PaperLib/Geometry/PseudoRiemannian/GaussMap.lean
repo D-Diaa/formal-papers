@@ -74,15 +74,19 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] (B : LinearMap
 /-- The `k × k` Gram matrix of `u, v : Fin k → M` for `B : LinearMap.BilinForm R M`. -/
 def gramMatrix {k : ℕ} (u v : Fin k → M) : Matrix (Fin k) (Fin k) R :=
   Matrix.of fun i j ↦ B (u i) (v j)
+
 /-- Definitional unfolding of `PseudoEuclidean.gramMatrix`. -/
 theorem gramMatrix_def {k : ℕ} (u v : Fin k → M) :
     gramMatrix B u v = Matrix.of fun i j ↦ B (u i) (v j) := rfl
+
 /-- Entry evaluation `(gramMatrix B u v) i j = B (u i) (v j)`. -/
 @[simp, grind =] theorem gramMatrix_apply {k : ℕ} (u v : Fin k → M) (i j : Fin k) :
     gramMatrix B u v i j = B (u i) (v j) := rfl
+
 /-- Left zero vanishing of `PseudoEuclidean.gramMatrix`. -/
 @[simp, grind =] theorem gramMatrix_zero_left {k : ℕ} (v : Fin k → M) :
     gramMatrix B (0 : Fin k → M) v = 0 := by ext i j; simp
+
 /-- Right zero vanishing of `PseudoEuclidean.gramMatrix`. -/
 @[simp, grind =] theorem gramMatrix_zero_right {k : ℕ} (u : Fin k → M) :
     gramMatrix B u (0 : Fin k → M) = 0 := by ext i j; simp
@@ -98,6 +102,7 @@ theorem gramMatrix_eq_diagonal_of_orthogonal {k : ℕ} {u : Fin k → M}
 /-- Induced `k`-th exterior bilinear pairing of pure wedges in `⋀[R]^k M` under `B`. -/
 noncomputable def wedgeGramInner {k : ℕ} (u v : Fin k → M) : R :=
   (B.exteriorPower k) (_root_.exteriorPower.ιMulti R k u) (_root_.exteriorPower.ιMulti R k v)
+
 /-- Definitional unfolding of `PseudoEuclidean.wedgeGramInner`. -/
 theorem wedgeGramInner_def {k : ℕ} (u v : Fin k → M) :
     wedgeGramInner B u v = (B.exteriorPower k) (_root_.exteriorPower.ιMulti R k u)
@@ -106,9 +111,11 @@ theorem wedgeGramInner_def {k : ℕ} (u v : Fin k → M) :
 /-- **Exterior Gram determinant identity**: `wedgeGramInner B u v = (gramMatrix B u v).det`. -/
 @[grind =] theorem wedgeGramInner_eq_det_gramMatrix {k : ℕ} (u v : Fin k → M) :
     wedgeGramInner B u v = (gramMatrix B u v).det := B.exteriorPower_ιMulti_ιMulti k u v
+
 /-- Degree-`0` exterior Gram pairing equals `1`. -/
 @[simp, grind =] theorem wedgeGramInner_zero_deg (u v : Fin 0 → M) :
     wedgeGramInner B u v = 1 := by rw [wedgeGramInner_eq_det_gramMatrix, Matrix.det_fin_zero]
+
 /-- Degree-`1` exterior Gram pairing recovers `B u₁ v₁`. -/
 @[simp, grind =] theorem wedgeGramInner_one (u₁ v₁ : M) :
     wedgeGramInner B ![u₁] ![v₁] = B u₁ v₁ := by
@@ -131,9 +138,11 @@ variable {B}
 /-- For symmetric `B`, transposing `gramMatrix B u v` swaps `u` and `v`. -/
 theorem gramMatrix_transpose (hB : B.IsSymm) {k : ℕ} (u v : Fin k → M) :
     (gramMatrix B u v).transpose = gramMatrix B v u := by ext i j; exact hB.eq (u j) (v i)
+
 /-- For symmetric `B`, the self-Gram matrix `gramMatrix B u u` is symmetric. -/
 theorem isSymm_gramMatrix_self (hB : B.IsSymm) {k : ℕ} (u : Fin k → M) :
     (gramMatrix B u u).IsSymm := gramMatrix_transpose hB u u
+
 /-- For symmetric `B`, `wedgeGramInner B` is symmetric in `u` and `v`. -/
 theorem wedgeGramInner_comm (hB : B.IsSymm) {k : ℕ} (u v : Fin k → M) :
     wedgeGramInner B u v = wedgeGramInner B v u :=
@@ -178,59 +187,79 @@ abbrev Bivector4 : Type := Fin 6 → ℝ
 
 /-- Standard basis bivector `e₁ ∧ e₂` (`(0, 1)`-slot) in `Bivector4`. -/
 def bivE12 : Bivector4 := Pi.single 0 1
+
 /-- Standard basis bivector `e₁ ∧ e₃` (`(0, 2)`-slot) in `Bivector4`. -/
 def bivE13 : Bivector4 := Pi.single 1 1
+
 /-- Standard basis bivector `e₁ ∧ e₄` (`(0, 3)`-slot) in `Bivector4`. -/
 def bivE14 : Bivector4 := Pi.single 2 1
+
 /-- Standard basis bivector `e₂ ∧ e₃` (`(1, 2)`-slot) in `Bivector4`. -/
 def bivE23 : Bivector4 := Pi.single 3 1
+
 /-- Standard basis bivector `e₂ ∧ e₄` (`(1, 3)`-slot) in `Bivector4`. -/
 def bivE24 : Bivector4 := Pi.single 4 1
+
 /-- Standard basis bivector `e₃ ∧ e₄` (`(2, 3)`-slot) in `Bivector4`. -/
 def bivE34 : Bivector4 := Pi.single 5 1
 
 /-- Definitional unfolding of `PseudoEuclidean.bivE12`. -/
 theorem bivE12_def : bivE12 = Pi.single 0 1 := rfl
+
 /-- Definitional unfolding of `PseudoEuclidean.bivE13`. -/
 theorem bivE13_def : bivE13 = Pi.single 1 1 := rfl
+
 /-- Definitional unfolding of `PseudoEuclidean.bivE14`. -/
 theorem bivE14_def : bivE14 = Pi.single 2 1 := rfl
+
 /-- Definitional unfolding of `PseudoEuclidean.bivE23`. -/
 theorem bivE23_def : bivE23 = Pi.single 3 1 := rfl
+
 /-- Definitional unfolding of `PseudoEuclidean.bivE24`. -/
 theorem bivE24_def : bivE24 = Pi.single 4 1 := rfl
+
 /-- Definitional unfolding of `PseudoEuclidean.bivE34`. -/
 theorem bivE34_def : bivE34 = Pi.single 5 1 := rfl
 
 /-- Coordinate evaluation formula for `PseudoEuclidean.bivE12`. -/
 @[simp, grind =] theorem bivE12_apply (k : Fin 6) : bivE12 k = if k = 0 then 1 else 0 :=
   Pi.single_apply 0 1 k
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.bivE13`. -/
 @[simp, grind =] theorem bivE13_apply (k : Fin 6) : bivE13 k = if k = 1 then 1 else 0 :=
   Pi.single_apply 1 1 k
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.bivE14`. -/
 @[simp, grind =] theorem bivE14_apply (k : Fin 6) : bivE14 k = if k = 2 then 1 else 0 :=
   Pi.single_apply 2 1 k
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.bivE23`. -/
 @[simp, grind =] theorem bivE23_apply (k : Fin 6) : bivE23 k = if k = 3 then 1 else 0 :=
   Pi.single_apply 3 1 k
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.bivE24`. -/
 @[simp, grind =] theorem bivE24_apply (k : Fin 6) : bivE24 k = if k = 4 then 1 else 0 :=
   Pi.single_apply 4 1 k
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.bivE34`. -/
 @[simp, grind =] theorem bivE34_apply (k : Fin 6) : bivE34 k = if k = 5 then 1 else 0 :=
   Pi.single_apply 5 1 k
 
 /-- Nonvanishing of the basis bivector `PseudoEuclidean.bivE12`. -/
 theorem bivE12_ne_zero : bivE12 ≠ 0 := fun h ↦ by simpa [h] using bivE12_apply 0
+
 /-- Nonvanishing of the basis bivector `PseudoEuclidean.bivE13`. -/
 theorem bivE13_ne_zero : bivE13 ≠ 0 := fun h ↦ by simpa [h] using bivE13_apply 1
+
 /-- Nonvanishing of the basis bivector `PseudoEuclidean.bivE14`. -/
 theorem bivE14_ne_zero : bivE14 ≠ 0 := fun h ↦ by simpa [h] using bivE14_apply 2
+
 /-- Nonvanishing of the basis bivector `PseudoEuclidean.bivE23`. -/
 theorem bivE23_ne_zero : bivE23 ≠ 0 := fun h ↦ by simpa [h] using bivE23_apply 3
+
 /-- Nonvanishing of the basis bivector `PseudoEuclidean.bivE24`. -/
 theorem bivE24_ne_zero : bivE24 ≠ 0 := fun h ↦ by simpa [h] using bivE24_apply 4
+
 /-- Nonvanishing of the basis bivector `PseudoEuclidean.bivE34`. -/
 theorem bivE34_ne_zero : bivE34 ≠ 0 := fun h ↦ by simpa [h] using bivE34_apply 5
 
@@ -278,18 +307,23 @@ theorem bivector4Equiv_def (x : ⋀[ℝ]^2 (Fin 4 → ℝ)) :
 /-- Coordinate `0` (`(0, 1)`-slot) of `PseudoEuclidean.bivector4Equiv`. -/
 @[simp, grind =] theorem bivector4Equiv_apply_zero (x : ⋀[ℝ]^2 (Fin 4 → ℝ)) :
     bivector4Equiv x 0 = (Pi.basisFun ℝ (Fin 4)).bivectorCoord 0 1 (by decide) x := rfl
+
 /-- Coordinate `1` (`(0, 2)`-slot) of `PseudoEuclidean.bivector4Equiv`. -/
 @[simp, grind =] theorem bivector4Equiv_apply_one (x : ⋀[ℝ]^2 (Fin 4 → ℝ)) :
     bivector4Equiv x 1 = (Pi.basisFun ℝ (Fin 4)).bivectorCoord 0 2 (by decide) x := rfl
+
 /-- Coordinate `2` (`(0, 3)`-slot) of `PseudoEuclidean.bivector4Equiv`. -/
 @[simp, grind =] theorem bivector4Equiv_apply_two (x : ⋀[ℝ]^2 (Fin 4 → ℝ)) :
     bivector4Equiv x 2 = (Pi.basisFun ℝ (Fin 4)).bivectorCoord 0 3 (by decide) x := rfl
+
 /-- Coordinate `3` (`(1, 2)`-slot) of `PseudoEuclidean.bivector4Equiv`. -/
 @[simp, grind =] theorem bivector4Equiv_apply_three (x : ⋀[ℝ]^2 (Fin 4 → ℝ)) :
     bivector4Equiv x 3 = (Pi.basisFun ℝ (Fin 4)).bivectorCoord 1 2 (by decide) x := rfl
+
 /-- Coordinate `4` (`(1, 3)`-slot) of `PseudoEuclidean.bivector4Equiv`. -/
 @[simp, grind =] theorem bivector4Equiv_apply_four (x : ⋀[ℝ]^2 (Fin 4 → ℝ)) :
     bivector4Equiv x 4 = (Pi.basisFun ℝ (Fin 4)).bivectorCoord 1 3 (by decide) x := rfl
+
 /-- Coordinate `5` (`(2, 3)`-slot) of `PseudoEuclidean.bivector4Equiv`. -/
 @[simp, grind =] theorem bivector4Equiv_apply_five (x : ⋀[ℝ]^2 (Fin 4 → ℝ)) :
     bivector4Equiv x 5 = (Pi.basisFun ℝ (Fin 4)).bivectorCoord 2 3 (by decide) x := rfl
@@ -330,21 +364,27 @@ noncomputable def bivectorWedge : (Fin 4 → ℝ) →ₗ[ℝ] (Fin 4 → ℝ) �
 theorem bivectorWedge_def (u v : Fin 4 → ℝ) :
     bivectorWedge u v = bivector4Equiv (_root_.exteriorPower.ιMulti ℝ 2 ![u, v]) := by
   simp [bivectorWedge]
+
 /-- Coordinate `0` (`(0, 1)`-minor) of `PseudoEuclidean.bivectorWedge`. -/
 @[simp, grind =] theorem bivectorWedge_apply_zero (u v : Fin 4 → ℝ) :
     bivectorWedge u v 0 = u 0 * v 1 - u 1 * v 0 := by simp [bivectorWedge_def]
+
 /-- Coordinate `1` (`(0, 2)`-minor) of `PseudoEuclidean.bivectorWedge`. -/
 @[simp, grind =] theorem bivectorWedge_apply_one (u v : Fin 4 → ℝ) :
     bivectorWedge u v 1 = u 0 * v 2 - u 2 * v 0 := by simp [bivectorWedge_def]
+
 /-- Coordinate `2` (`(0, 3)`-minor) of `PseudoEuclidean.bivectorWedge`. -/
 @[simp, grind =] theorem bivectorWedge_apply_two (u v : Fin 4 → ℝ) :
     bivectorWedge u v 2 = u 0 * v 3 - u 3 * v 0 := by simp [bivectorWedge_def]
+
 /-- Coordinate `3` (`(1, 2)`-minor) of `PseudoEuclidean.bivectorWedge`. -/
 @[simp, grind =] theorem bivectorWedge_apply_three (u v : Fin 4 → ℝ) :
     bivectorWedge u v 3 = u 1 * v 2 - u 2 * v 1 := by simp [bivectorWedge_def]
+
 /-- Coordinate `4` (`(1, 3)`-minor) of `PseudoEuclidean.bivectorWedge`. -/
 @[simp, grind =] theorem bivectorWedge_apply_four (u v : Fin 4 → ℝ) :
     bivectorWedge u v 4 = u 1 * v 3 - u 3 * v 1 := by simp [bivectorWedge_def]
+
 /-- Coordinate `5` (`(2, 3)`-minor) of `PseudoEuclidean.bivectorWedge`. -/
 @[simp, grind =] theorem bivectorWedge_apply_five (u v : Fin 4 → ℝ) :
     bivectorWedge u v 5 = u 2 * v 3 - u 3 * v 2 := by simp [bivectorWedge_def]
@@ -422,25 +462,33 @@ variable (ε : Fin 4 → ℝ)
 /-- Induced `6`-component bivector signature weights for `ε : Fin 4 → ℝ`. -/
 def bivectorSign : Fin 6 → ℝ :=
   ![ε 0 * ε 1, ε 0 * ε 2, ε 0 * ε 3, ε 1 * ε 2, ε 1 * ε 3, ε 2 * ε 3]
+
 /-- Definitional unfolding of `PseudoEuclidean.bivectorSign`. -/
 theorem bivectorSign_def :
     bivectorSign ε = ![ε 0 * ε 1, ε 0 * ε 2, ε 0 * ε 3, ε 1 * ε 2, ε 1 * ε 3, ε 2 * ε 3] := rfl
+
 /-- Coordinate `0` (`(0, 1)`-slot) of `PseudoEuclidean.bivectorSign`. -/
 @[simp, grind =] theorem bivectorSign_zero : bivectorSign ε 0 = ε 0 * ε 1 := rfl
+
 /-- Coordinate `1` (`(0, 2)`-slot) of `PseudoEuclidean.bivectorSign`. -/
 @[simp, grind =] theorem bivectorSign_one : bivectorSign ε 1 = ε 0 * ε 2 := rfl
+
 /-- Coordinate `2` (`(0, 3)`-slot) of `PseudoEuclidean.bivectorSign`. -/
 @[simp, grind =] theorem bivectorSign_two : bivectorSign ε 2 = ε 0 * ε 3 := rfl
+
 /-- Coordinate `3` (`(1, 2)`-slot) of `PseudoEuclidean.bivectorSign`. -/
 @[simp, grind =] theorem bivectorSign_three : bivectorSign ε 3 = ε 1 * ε 2 := rfl
+
 /-- Coordinate `4` (`(1, 3)`-slot) of `PseudoEuclidean.bivectorSign`. -/
 @[simp, grind =] theorem bivectorSign_four : bivectorSign ε 4 = ε 1 * ε 3 := rfl
+
 /-- Coordinate `5` (`(2, 3)`-slot) of `PseudoEuclidean.bivectorSign`. -/
 @[simp, grind =] theorem bivectorSign_five : bivectorSign ε 5 = ε 2 * ε 3 := rfl
 
 /-- Diagonal bilinear form `signedBilinForm (bivectorSign ε)` on `Bivector4`. -/
 def bivectorBilinForm : LinearMap.BilinForm ℝ Bivector4 :=
   signedBilinForm (bivectorSign ε)
+
 /-- Definitional unfolding of `PseudoEuclidean.bivectorBilinForm`. -/
 theorem bivectorBilinForm_def :
     bivectorBilinForm ε = signedBilinForm (bivectorSign ε) := rfl
@@ -452,6 +500,7 @@ theorem isSymm_bivectorBilinForm : (bivectorBilinForm ε).IsSymm :=
 /-- Induced inner product `bivectorInner ε x y = signedInner (bivectorSign ε) x y` on
 `Bivector4`. -/
 def bivectorInner (x y : Bivector4) : ℝ := signedInner (bivectorSign ε) x y
+
 /-- Definitional unfolding of `PseudoEuclidean.bivectorInner`. -/
 theorem bivectorInner_def (x y : Bivector4) :
     bivectorInner ε x y = signedInner (bivectorSign ε) x y := rfl
@@ -473,18 +522,23 @@ theorem bivectorInner_pi_single (i j : Fin 6) :
 /-- Self-pairing of `PseudoEuclidean.bivE12` under `bivectorInner ε`. -/
 @[simp, grind =] theorem bivectorInner_bivE12_self : bivectorInner ε bivE12 bivE12 = ε 0 * ε 1 := by
   simp [bivE12_def, bivectorInner_pi_single]
+
 /-- Self-pairing of `PseudoEuclidean.bivE13` under `bivectorInner ε`. -/
 @[simp, grind =] theorem bivectorInner_bivE13_self : bivectorInner ε bivE13 bivE13 = ε 0 * ε 2 := by
   simp [bivE13_def, bivectorInner_pi_single]
+
 /-- Self-pairing of `PseudoEuclidean.bivE14` under `bivectorInner ε`. -/
 @[simp, grind =] theorem bivectorInner_bivE14_self : bivectorInner ε bivE14 bivE14 = ε 0 * ε 3 := by
   simp [bivE14_def, bivectorInner_pi_single]
+
 /-- Self-pairing of `PseudoEuclidean.bivE23` under `bivectorInner ε`. -/
 @[simp, grind =] theorem bivectorInner_bivE23_self : bivectorInner ε bivE23 bivE23 = ε 1 * ε 2 := by
   simp [bivE23_def, bivectorInner_pi_single]
+
 /-- Self-pairing of `PseudoEuclidean.bivE24` under `bivectorInner ε`. -/
 @[simp, grind =] theorem bivectorInner_bivE24_self : bivectorInner ε bivE24 bivE24 = ε 1 * ε 3 := by
   simp [bivE24_def, bivectorInner_pi_single]
+
 /-- Self-pairing of `PseudoEuclidean.bivE34` under `bivectorInner ε`. -/
 @[simp, grind =] theorem bivectorInner_bivE34_self : bivectorInner ε bivE34 bivE34 = ε 2 * ε 3 := by
   simp [bivE34_def, bivectorInner_pi_single]
@@ -583,26 +637,34 @@ section E42AndGaussMap
 
 /-- Induced bivector signature `![1, -1, -1, -1, -1, 1]` on `⋀[ℝ]^2 E₂⁴`. -/
 def e42BivectorSign : Fin 6 → ℝ := bivectorSign e42Sign
+
 /-- Definitional unfolding of `PseudoEuclidean.e42BivectorSign`. -/
 theorem e42BivectorSign_def : e42BivectorSign = bivectorSign e42Sign := rfl
+
 /-- Explicit tuple value `![1, -1, -1, -1, -1, 1]` of `PseudoEuclidean.e42BivectorSign`. -/
 theorem e42BivectorSign_eq : e42BivectorSign = ![1, -1, -1, -1, -1, 1] := by
   ext k; fin_cases k <;> simp [e42BivectorSign_def]
+
 /-- Coordinate `0` of `PseudoEuclidean.e42BivectorSign` equals `1`. -/
 @[simp, grind =] theorem e42BivectorSign_zero : e42BivectorSign 0 = 1 := by
   simp [e42BivectorSign_def]
+
 /-- Coordinate `1` of `PseudoEuclidean.e42BivectorSign` equals `-1`. -/
 @[simp, grind =] theorem e42BivectorSign_one : e42BivectorSign 1 = -1 := by
   simp [e42BivectorSign_def]
+
 /-- Coordinate `2` of `PseudoEuclidean.e42BivectorSign` equals `-1`. -/
 @[simp, grind =] theorem e42BivectorSign_two : e42BivectorSign 2 = -1 := by
   simp [e42BivectorSign_def]
+
 /-- Coordinate `3` of `PseudoEuclidean.e42BivectorSign` equals `-1`. -/
 @[simp, grind =] theorem e42BivectorSign_three : e42BivectorSign 3 = -1 := by
   simp [e42BivectorSign_def]
+
 /-- Coordinate `4` of `PseudoEuclidean.e42BivectorSign` equals `-1`. -/
 @[simp, grind =] theorem e42BivectorSign_four : e42BivectorSign 4 = -1 := by
   simp [e42BivectorSign_def]
+
 /-- Coordinate `5` of `PseudoEuclidean.e42BivectorSign` equals `1`. -/
 @[simp, grind =] theorem e42BivectorSign_five : e42BivectorSign 5 = 1 := by
   simp [e42BivectorSign_def]
@@ -610,6 +672,7 @@ theorem e42BivectorSign_eq : e42BivectorSign = ![1, -1, -1, -1, -1, 1] := by
 /-- Indefinite bivector inner product on `⋀[ℝ]^2 E₂⁴ ≃ Bivector4` of signature
 `(+, -, -, -, -, +)` induced by `e42Sign`. -/
 def e42BivectorInner (x y : Bivector4) : ℝ := bivectorInner e42Sign x y
+
 /-- Definitional unfolding of `PseudoEuclidean.e42BivectorInner`. -/
 theorem e42BivectorInner_def (x y : Bivector4) :
     e42BivectorInner x y = bivectorInner e42Sign x y := rfl
@@ -629,18 +692,23 @@ theorem e42BivectorInner_eq_zero_forall_iff {x : Bivector4} :
 /-- Self-pairing of `PseudoEuclidean.bivE12` under `e42BivectorInner` equals `1`. -/
 @[simp, grind =] theorem e42BivectorInner_bivE12_self : e42BivectorInner bivE12 bivE12 = 1 := by
   simp [e42BivectorInner_def]
+
 /-- Self-pairing of `PseudoEuclidean.bivE13` under `e42BivectorInner` equals `-1`. -/
 @[simp, grind =] theorem e42BivectorInner_bivE13_self : e42BivectorInner bivE13 bivE13 = -1 := by
   simp [e42BivectorInner_def]
+
 /-- Self-pairing of `PseudoEuclidean.bivE14` under `e42BivectorInner` equals `-1`. -/
 @[simp, grind =] theorem e42BivectorInner_bivE14_self : e42BivectorInner bivE14 bivE14 = -1 := by
   simp [e42BivectorInner_def]
+
 /-- Self-pairing of `PseudoEuclidean.bivE23` under `e42BivectorInner` equals `-1`. -/
 @[simp, grind =] theorem e42BivectorInner_bivE23_self : e42BivectorInner bivE23 bivE23 = -1 := by
   simp [e42BivectorInner_def]
+
 /-- Self-pairing of `PseudoEuclidean.bivE24` under `e42BivectorInner` equals `-1`. -/
 @[simp, grind =] theorem e42BivectorInner_bivE24_self : e42BivectorInner bivE24 bivE24 = -1 := by
   simp [e42BivectorInner_def]
+
 /-- Self-pairing of `PseudoEuclidean.bivE34` under `e42BivectorInner` equals `1`. -/
 @[simp, grind =] theorem e42BivectorInner_bivE34_self : e42BivectorInner bivE34 bivE34 = 1 := by
   simp [e42BivectorInner_def]
@@ -661,9 +729,11 @@ theorem hasDerivAt_e42BivectorInner {x y : ℝ → Bivector4} {x' y' : Bivector4
 /-- **Surface Gauss map** `G(p) = e₁(p) ∧ e₂(p) ∈ Bivector4` for `e₁, e₂ : α → Fin 4 → ℝ`. -/
 noncomputable def surfaceGaussMap {α : Type*} (e₁ e₂ : α → Fin 4 → ℝ) (p : α) : Bivector4 :=
   bivectorWedge (e₁ p) (e₂ p)
+
 /-- Definitional unfolding of `PseudoEuclidean.surfaceGaussMap`. -/
 theorem surfaceGaussMap_def {α : Type*} (e₁ e₂ : α → Fin 4 → ℝ) :
     surfaceGaussMap e₁ e₂ = fun p ↦ bivectorWedge (e₁ p) (e₂ p) := rfl
+
 /-- Pointwise evaluation formula `surfaceGaussMap e₁ e₂ p = bivectorWedge (e₁ p) (e₂ p)`. -/
 @[simp, grind =] theorem surfaceGaussMap_apply {α : Type*} (e₁ e₂ : α → Fin 4 → ℝ) (p : α) :
     surfaceGaussMap e₁ e₂ p = bivectorWedge (e₁ p) (e₂ p) := rfl
@@ -711,6 +781,7 @@ def IsFiniteTypeMap (k : ℕ) (x : α → V) : Prop :=
     Function.Injective eig ∧ (∀ i : Fin k, ¬ ∃ c : V, ∀ p : α, comp i p = c) ∧
       (∀ (i : Fin k) (p : α), lap (comp i) p = eig i • comp i p) ∧
       ∀ p : α, x p = x₀ + ∑ i : Fin k, comp i p
+
 /-- Definitional unfolding of `PseudoEuclidean.IsFiniteTypeMap`. -/
 theorem isFiniteTypeMap_def (k : ℕ) (x : α → V) :
     IsFiniteTypeMap lap k x =
@@ -718,6 +789,7 @@ theorem isFiniteTypeMap_def (k : ℕ) (x : α → V) :
         Function.Injective eig ∧ (∀ i : Fin k, ¬ ∃ c : V, ∀ p : α, comp i p = c) ∧
           (∀ (i : Fin k) (p : α), lap (comp i) p = eig i • comp i p) ∧
           ∀ p : α, x p = x₀ + ∑ i : Fin k, comp i p := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsFiniteTypeMap`. -/
 @[simp, grind =] theorem isFiniteTypeMap_iff {lap : (α → V) → (α → V)} {k : ℕ} {x : α → V} :
     IsFiniteTypeMap lap k x ↔
@@ -729,9 +801,11 @@ theorem isFiniteTypeMap_def (k : ℕ) (x : α → V) :
 /-- **Chen–Piccinni `1`-type Gauss map**: `lap G p = lam • (G p + C)` for `lam : ℝ`, `C : V`. -/
 def IsOneTypeGaussMap (G : α → V) : Prop :=
   ∃ (lam : ℝ) (C : V), ∀ p : α, lap G p = lam • (G p + C)
+
 /-- Definitional unfolding of `PseudoEuclidean.IsOneTypeGaussMap`. -/
 theorem isOneTypeGaussMap_def (G : α → V) :
     IsOneTypeGaussMap lap G = ∃ (lam : ℝ) (C : V), ∀ p : α, lap G p = lam • (G p + C) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsOneTypeGaussMap`. -/
 @[simp, grind =] theorem isOneTypeGaussMap_iff {lap : (α → V) → (α → V)} {G : α → V} :
     IsOneTypeGaussMap lap G ↔ ∃ (lam : ℝ) (C : V), ∀ p : α, lap G p = lam • (G p + C) := Iff.rfl
@@ -739,10 +813,12 @@ theorem isOneTypeGaussMap_def (G : α → V) :
 /-- **Pointwise `1`-type Gauss map**: `lap G p = f p • (G p + C)` for `f : α → ℝ`, `C : V`. -/
 def IsPointwiseOneTypeGaussMap (G : α → V) : Prop :=
   ∃ (f : α → ℝ) (C : V), ∀ p : α, lap G p = f p • (G p + C)
+
 /-- Definitional unfolding of `PseudoEuclidean.IsPointwiseOneTypeGaussMap`. -/
 theorem isPointwiseOneTypeGaussMap_def (G : α → V) :
     IsPointwiseOneTypeGaussMap lap G =
       ∃ (f : α → ℝ) (C : V), ∀ p : α, lap G p = f p • (G p + C) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsPointwiseOneTypeGaussMap`. -/
 @[simp, grind =] theorem isPointwiseOneTypeGaussMap_iff {lap : (α → V) → (α → V)} {G : α → V} :
     IsPointwiseOneTypeGaussMap lap G ↔
@@ -751,9 +827,11 @@ theorem isPointwiseOneTypeGaussMap_def (G : α → V) :
 /-- **Pointwise `1`-type Gauss map of the first kind**: `lap G p = f p • G p` (`C = 0`). -/
 def IsPointwiseOneTypeFirstKind (G : α → V) : Prop :=
   ∃ f : α → ℝ, ∀ p : α, lap G p = f p • G p
+
 /-- Definitional unfolding of `PseudoEuclidean.IsPointwiseOneTypeFirstKind`. -/
 theorem isPointwiseOneTypeFirstKind_def (G : α → V) :
     IsPointwiseOneTypeFirstKind lap G = ∃ f : α → ℝ, ∀ p : α, lap G p = f p • G p := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsPointwiseOneTypeFirstKind`. -/
 @[simp, grind =] theorem isPointwiseOneTypeFirstKind_iff {lap : (α → V) → (α → V)} {G : α → V} :
     IsPointwiseOneTypeFirstKind lap G ↔ ∃ f : α → ℝ, ∀ p : α, lap G p = f p • G p := Iff.rfl
@@ -763,11 +841,13 @@ exist `f : α → ℝ` and `C ≠ 0` with `lap G p = f p • (G p + C)` for all 
 def IsPointwiseOneTypeSecondKind (G : α → V) : Prop :=
   ¬ IsPointwiseOneTypeFirstKind lap G ∧
     ∃ (f : α → ℝ) (C : V), C ≠ 0 ∧ ∀ p : α, lap G p = f p • (G p + C)
+
 /-- Definitional unfolding of `PseudoEuclidean.IsPointwiseOneTypeSecondKind`. -/
 theorem isPointwiseOneTypeSecondKind_def (G : α → V) :
     IsPointwiseOneTypeSecondKind lap G =
       (¬ IsPointwiseOneTypeFirstKind lap G ∧
         ∃ (f : α → ℝ) (C : V), C ≠ 0 ∧ ∀ p : α, lap G p = f p • (G p + C)) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsPointwiseOneTypeSecondKind`. -/
 @[simp, grind =] theorem isPointwiseOneTypeSecondKind_iff {lap : (α → V) → (α → V)} {G : α → V} :
     IsPointwiseOneTypeSecondKind lap G ↔
@@ -834,23 +914,29 @@ theorem isFiniteTypeMap_one_iff_isOneTypeGaussMap
 /-- Every `lap`-harmonic map (`∀ p, lap G p = 0`) has `1`-type Gauss map (`lam = 0`, `C = 0`). -/
 theorem isOneTypeGaussMap_of_harmonic {G : α → V} (h : ∀ p : α, lap G p = 0) :
     IsOneTypeGaussMap lap G := ⟨0, 0, fun p ↦ by simp [h p]⟩
+
 /-- Any eigenmap `∀ p, lap G p = lam • G p` has `1`-type Gauss map (`C = 0`). -/
 theorem isOneTypeGaussMap_of_smul {G : α → V} {lam : ℝ} (h : ∀ p : α, lap G p = lam • G p) :
     IsOneTypeGaussMap lap G := ⟨lam, 0, fun p ↦ by simp [h p]⟩
+
 /-- Every `1`-type Gauss map is a pointwise `1`-type Gauss map. -/
 theorem isPointwiseOneTypeGaussMap_of_isOneType {G : α → V} (h : IsOneTypeGaussMap lap G) :
     IsPointwiseOneTypeGaussMap lap G := let ⟨lam, C, hG⟩ := h; ⟨fun _ ↦ lam, C, hG⟩
+
 /-- Every `lap`-harmonic map has pointwise `1`-type Gauss map of the first kind (`f = 0`). -/
 theorem isPointwiseOneTypeFirstKind_of_harmonic {G : α → V} (h : ∀ p : α, lap G p = 0) :
     IsPointwiseOneTypeFirstKind lap G := ⟨0, fun p ↦ by simp [h p]⟩
+
 /-- Every `lap`-harmonic map has pointwise `1`-type Gauss map. -/
 theorem isPointwiseOneTypeGaussMap_of_harmonic {G : α → V} (h : ∀ p : α, lap G p = 0) :
     IsPointwiseOneTypeGaussMap lap G :=
   isPointwiseOneTypeGaussMap_of_isOneType (isOneTypeGaussMap_of_harmonic h)
+
 /-- Every first-kind pointwise `1`-type map is pointwise `1`-type. -/
 theorem isPointwiseOneTypeGaussMap_of_firstKind {G : α → V}
     (h : IsPointwiseOneTypeFirstKind lap G) : IsPointwiseOneTypeGaussMap lap G := by
   obtain ⟨f, hf⟩ := h; exact ⟨f, 0, fun p ↦ by simpa using hf p⟩
+
 /-- Every second-kind pointwise `1`-type map is pointwise `1`-type. -/
 theorem isPointwiseOneTypeGaussMap_of_secondKind {G : α → V}
     (h : IsPointwiseOneTypeSecondKind lap G) : IsPointwiseOneTypeGaussMap lap G :=

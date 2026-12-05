@@ -91,6 +91,7 @@ theorem isBallHardyAtom_def (μ : Measure X) (q : ℝ≥0∞) (a : X → F) :
     IsBallHardyAtom μ q a = (Integrable a μ ∧ ∃ (c : X) (r : ℝ), 0 < r ∧ 0 < μ (ball c r) ∧
       μ (ball c r) < ∞ ∧ (∀ x ∉ ball c r, a x = 0) ∧ ∫ x, a x ∂μ = 0 ∧
       eLpNorm a q μ ≤ μ (ball c r) ^ ((1 / q).toReal - 1)) := rfl
+
 @[simp, grind =] theorem isBallHardyAtom_iff {μ : Measure X} {q : ℝ≥0∞} {a : X → F} :
     IsBallHardyAtom μ q a ↔ Integrable a μ ∧ ∃ (c : X) (r : ℝ), 0 < r ∧ 0 < μ (ball c r) ∧
       μ (ball c r) < ∞ ∧ (∀ x ∉ ball c r, a x = 0) ∧ ∫ x, a x ∂μ = 0 ∧
@@ -105,6 +106,7 @@ theorem isBallHardyAtom_top_iff {μ : Measure X} {a : X → F} :
 /-- Extraction of Bochner integrability from `IsBallHardyAtom`. -/
 theorem IsBallHardyAtom.integrable {μ : Measure X} {q : ℝ≥0∞} {a : X → F}
     (h : IsBallHardyAtom μ q a) : Integrable a μ := h.1
+
 /-- Extraction of vanishing Bochner integral from `IsBallHardyAtom`. -/
 theorem IsBallHardyAtom.integral_eq_zero {μ : Measure X} {q : ℝ≥0∞} {a : X → F}
     (h : IsBallHardyAtom μ q a) : ∫ x, a x ∂μ = 0 := let ⟨_, _, _, _, _, _, _, hmean, _⟩ := h; hmean
@@ -125,6 +127,7 @@ def IsAtomicHardyDecomp (μ : Measure X) (q : ℝ≥0∞) (f : X → F) (lam : �
 theorem isAtomicHardyDecomp_def (μ : Measure X) (q : ℝ≥0∞) (f : X → F) (lam : ℕ → ℝ)
     (a : ℕ → X → F) : IsAtomicHardyDecomp μ q f lam a = (Summable (fun k ↦ |lam k|) ∧
       (∀ k, IsBallHardyAtom μ q (a k)) ∧ (f =ᵐ[μ] fun x ↦ ∑' k, lam k • a k x)) := rfl
+
 @[simp, grind =] theorem isAtomicHardyDecomp_iff {μ : Measure X} {q : ℝ≥0∞} {f : X → F}
     {lam : ℕ → ℝ} {a : ℕ → X → F} : IsAtomicHardyDecomp μ q f lam a ↔ Summable (fun k ↦ |lam k|) ∧
       (∀ k, IsBallHardyAtom μ q (a k)) ∧ (f =ᵐ[μ] fun x ↦ ∑' k, lam k • a k x) := Iff.rfl
@@ -135,6 +138,7 @@ def MemAtomicHardy (μ : Measure X) (q : ℝ≥0∞) (f : X → F) : Prop :=
 
 theorem memAtomicHardy_def (μ : Measure X) (q : ℝ≥0∞) (f : X → F) :
     MemAtomicHardy μ q f = ∃ lam a, IsAtomicHardyDecomp μ q f lam a := rfl
+
 @[simp, grind =] theorem memAtomicHardy_iff {μ : Measure X} {q : ℝ≥0∞} {f : X → F} :
     MemAtomicHardy μ q f ↔ ∃ lam a, IsAtomicHardyDecomp μ q f lam a := Iff.rfl
 
@@ -147,6 +151,7 @@ noncomputable def eAtomicHardyNorm (μ : Measure X) (q : ℝ≥0∞) (f : X → 
 theorem eAtomicHardyNorm_def (μ : Measure X) (q : ℝ≥0∞) (f : X → F) :
     eAtomicHardyNorm μ q f = sInf {S : ℝ≥0∞ | ∃ (lam : ℕ → ℝ) (a : ℕ → X → F),
       IsAtomicHardyDecomp μ q f lam a ∧ S = ∑' k, ‖lam k‖ₑ} := rfl
+
 /-- Any `(1, q)`-atomic decomposition bounds `eAtomicHardyNorm` by its `ℓ¹` coefficient sum. -/
 theorem IsAtomicHardyDecomp.eAtomicHardyNorm_le {μ : Measure X} {q : ℝ≥0∞} {f : X → F}
     {lam : ℕ → ℝ} {a : ℕ → X → F} (h : IsAtomicHardyDecomp μ q f lam a) :
@@ -748,11 +753,13 @@ theorem bmoTestingAtom_def (μ : Measure X) (b : X → ℝ) (c : X) (r : ℝ) :
       (let s : X → ℝ := (ball c r).indicator fun x ↦ Real.sign (b x - ⨍ y in ball c r, b y ∂μ)
       fun x ↦ (2 * μ.real (ball c r))⁻¹ *
         (s x - (ball c r).indicator (fun _ ↦ ⨍ y in ball c r, s y ∂μ) x)) := rfl
+
 @[simp, grind =] theorem bmoTestingAtom_apply (μ : Measure X) (b : X → ℝ) (c : X) (r : ℝ) (x : X) :
     bmoTestingAtom μ b c r x = (2 * μ.real (ball c r))⁻¹ *
       ((ball c r).indicator (fun z ↦ Real.sign (b z - ⨍ y in ball c r, b y ∂μ)) x -
         (ball c r).indicator (fun _ ↦ ⨍ y in ball c r,
           (ball c r).indicator (fun z ↦ Real.sign (b z - ⨍ w in ball c r, b w ∂μ)) y ∂μ) x) := rfl
+
 /-- `bmoTestingAtom μ b c r` vanishes outside `ball c r`. -/
 theorem bmoTestingAtom_of_notMem {μ : Measure X} {b : X → ℝ} {c : X} {r : ℝ} {x : X}
     (hx : x ∉ ball c r) : bmoTestingAtom μ b c r x = 0 := by
@@ -915,11 +922,14 @@ noncomputable def realHaarAtom (x : ℝ) : ℝ :=
 
 theorem realHaarAtom_def (x : ℝ) : realHaarAtom x =
     (if x ∈ Ioo (-1 : ℝ) 0 then (2 : ℝ)⁻¹ else if x ∈ Ioo (0 : ℝ) 1 then -(2 : ℝ)⁻¹ else 0) := rfl
+
 @[simp] theorem realHaarAtom_of_mem_Ioo_neg_one_zero {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 0) :
     realHaarAtom x = (2 : ℝ)⁻¹ := by simp [realHaarAtom, hx]
+
 @[simp] theorem realHaarAtom_of_mem_Ioo_zero_one {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     realHaarAtom x = -(2 : ℝ)⁻¹ := by
   simp [realHaarAtom, show x ∉ Ioo (-1 : ℝ) 0 from fun h ↦ hx.1.not_gt h.2, hx]
+
 @[simp] theorem realHaarAtom_of_notMem {x : ℝ} (hx₁ : x ∉ Ioo (-1 : ℝ) 0)
     (hx₂ : x ∉ Ioo (0 : ℝ) 1) : realHaarAtom x = 0 := by simp [realHaarAtom, hx₁, hx₂]
 
@@ -959,6 +969,7 @@ theorem isBallHardyAtom_top_realHaarAtom : IsBallHardyAtom volume ∞ realHaarAt
 theorem isBallHardyAtom_realHaarAtom {q : ℝ≥0∞} (hq : 1 ≤ q) :
     IsBallHardyAtom volume q realHaarAtom :=
   isBallHardyAtom_top_realHaarAtom.mono_exponent (zero_lt_one.trans_le hq) le_top
+
 /-- `realHaarAtom` belongs to `MemAtomicHardy volume q` for every `1 ≤ q ≤ ∞`. -/
 theorem memAtomicHardy_realHaarAtom {q : ℝ≥0∞} (hq : 1 ≤ q) :
     MemAtomicHardy volume q realHaarAtom := (isBallHardyAtom_realHaarAtom hq).memAtomicHardy
@@ -1003,6 +1014,7 @@ theorem eAtomicHardyNorm_realHaarAtom_pos {q : ℝ≥0∞} (hq : 1 ≤ q) :
 theorem integrable_indicator_Ioo_neg_one_one_real :
     Integrable ((Ioo (-1 : ℝ) 1).indicator (1 : ℝ → ℝ)) volume :=
   (integrableOn_const (by simp)).integrable_indicator measurableSet_Ioo
+
 /-- `Set.indicator (Ioo (-1 : ℝ) 1) 1` does not belong to `MemAtomicHardy volume q` for `1 ≤ q`. -/
 theorem not_memAtomicHardy_indicator_Ioo_neg_one_one_real {q : ℝ≥0∞} (hq : 1 ≤ q) :
     ¬ MemAtomicHardy volume q ((Ioo (-1 : ℝ) 1).indicator (1 : ℝ → ℝ)) := by

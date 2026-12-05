@@ -273,12 +273,16 @@ instance instNontrivial : Nontrivial HyperbolicSixAlg :=
 instance instMul : Mul HyperbolicSixAlg := ⟨mulOp⟩
 
 @[simp] private lemma zero_apply (i : Fin 6) : (0 : HyperbolicSixAlg) i = 0 := rfl
+
 @[simp] private lemma add_apply (x y : HyperbolicSixAlg) (i : Fin 6) :
     (x + y) i = x i + y i := rfl
+
 @[simp] private lemma sub_apply (x y : HyperbolicSixAlg) (i : Fin 6) :
     (x - y) i = x i - y i := rfl
+
 @[simp] private lemma smul_apply (r : ℚ) (x : HyperbolicSixAlg) (i : Fin 6) :
     (r • x) i = r * x i := rfl
+
 @[simp] private lemma mul_apply (x y : HyperbolicSixAlg) (i : Fin 6) :
     (x * y) i = mulOp x y i := rfl
 

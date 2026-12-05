@@ -44,6 +44,7 @@ open PaperLib.SequenceSpace (MemBSSeq memBSSeq_def multiplierSpace mem_multiplie
   gammaDual gammaDual_def mem_gammaDual_iff)
 
 private lemma Ico_succ_eq_Icc (k n : ℕ) : Finset.Ico k (n + 1) = Finset.Icc k n := by ext j; simp
+
 private lemma Icc_zero_eq_range (n : ℕ) : Finset.Icc 0 n = Finset.range (n + 1) := by ext j; simp
 
 /-! ### Section 1: Backward-difference and prefix-sum triangle matrices -/
@@ -56,10 +57,13 @@ variable [Zero 𝕜] [One 𝕜] [Neg 𝕜]
 
 /-- The backward-difference matrix `Δ` (`Δ_{n,n} = 1`, `Δ_{n,n-1} = -1`, and `0` elsewhere). -/
 def backDiffMatrix : ℕ → ℕ → 𝕜 := fun n k ↦ if n = k then 1 else if n = k + 1 then -1 else 0
+
 theorem backDiffMatrix_def : (backDiffMatrix : ℕ → ℕ → 𝕜) =
       fun n k ↦ if n = k then 1 else if n = k + 1 then -1 else 0 := (rfl)
+
 @[simp, grind =] theorem backDiffMatrix_apply (n k : ℕ) : (backDiffMatrix : ℕ → ℕ → 𝕜) n k =
       if n = k then 1 else if n = k + 1 then -1 else 0 := (rfl)
+
 /-- `backDiffMatrix` is lower-triangular. -/
 theorem isLowerTriangularMatrix_backDiffMatrix :
     IsLowerTriangularMatrix (backDiffMatrix : ℕ → ℕ → 𝕜) :=
@@ -77,9 +81,12 @@ variable [Zero 𝕜] [One 𝕜]
 
 /-- The lower-triangular prefix-sum matrix `Σ` (`Σ_{n,k} = 1` for `k ≤ n`, `0` for `n < k`). -/
 def sumMatrix : ℕ → ℕ → 𝕜 := fun n k ↦ if k ≤ n then 1 else 0
+
 theorem sumMatrix_def : (sumMatrix : ℕ → ℕ → 𝕜) = fun n k ↦ if k ≤ n then 1 else 0 := (rfl)
+
 @[simp, grind =] theorem sumMatrix_apply (n k : ℕ) :
     (sumMatrix : ℕ → ℕ → 𝕜) n k = if k ≤ n then 1 else 0 := (rfl)
+
 /-- `sumMatrix` is lower-triangular. -/
 theorem isLowerTriangularMatrix_sumMatrix : IsLowerTriangularMatrix (sumMatrix : ℕ → ℕ → 𝕜) :=
   (isLowerTriangularMatrix_def _).2 fun n k hnk ↦ by
@@ -168,14 +175,18 @@ variable [AddCommMonoid 𝕜] [TopologicalSpace 𝕜]
 /-- Membership in `c₀s`: sequences whose partial sums converge to `0`. -/
 def MemC0SSeq (x : ℕ → 𝕜) : Prop :=
   Tendsto (fun n ↦ ∑ k ∈ Finset.range (n + 1), x k) atTop (𝓝 0)
+
 theorem memC0SSeq_def (x : ℕ → 𝕜) :
     MemC0SSeq x ↔ Tendsto (fun n ↦ ∑ k ∈ Finset.range (n + 1), x k) atTop (𝓝 0) := Iff.rfl
+
 theorem memC0SSeq_iff_memC0Seq_sum (x : ℕ → 𝕜) :
     MemC0SSeq x ↔ MemC0Seq fun n ↦ ∑ k ∈ Finset.range (n + 1), x k := by
   rw [memC0SSeq_def, memC0Seq_def]
+
 /-- Every `c₀s` sequence belongs to `cs` (`c₀s ⊆ cs`). -/
 theorem MemC0SSeq.memCSSeq {x : ℕ → 𝕜} (hx : MemC0SSeq x) : MemCSSeq x :=
   (memCSSeq_def x).2 ⟨0, (memC0SSeq_def x).1 hx⟩
+
 /-- Every `c₀s` sequence has conditional series limit `0`. -/
 theorem MemC0SSeq.seriesLim_eq_zero [T2Space 𝕜] {x : ℕ → 𝕜} (hx : MemC0SSeq x) : seriesLim x = 0 :=
   seriesLim_eq_of_tendsto ((memC0SSeq_def x).1 hx)
@@ -209,14 +220,18 @@ variable [Ring 𝕜] [TopologicalSpace 𝕜] [Norm 𝕜]
 
 /-- Membership in `bv`: sequences of bounded variation (`Δ x ∈ ℓ_1`). -/
 def MemBVSeq (x : ℕ → 𝕜) : Prop := MemL1Seq (matrixTransform backDiffMatrix x)
+
 theorem memBVSeq_def (x : ℕ → 𝕜) : MemBVSeq x ↔ MemL1Seq (matrixTransform backDiffMatrix x) :=
   Iff.rfl
+
 theorem memBVSeq_iff_mem_matrixDomain_backDiffMatrix (x : ℕ → 𝕜) :
     MemBVSeq x ↔ x ∈ matrixDomain backDiffMatrix {y | MemL1Seq y} := by
   rw [mem_matrixDomain_iff, Set.mem_ofPred_eq, memBVSeq_def]
   exact ⟨fun h ↦ ⟨isLowerTriangularMatrix_backDiffMatrix.memCSSeq_mul x, h⟩, fun h ↦ h.2⟩
+
 /-- Membership in `bv₀ = bv ∩ c₀`: null sequences of bounded variation. -/
 def MemBV0Seq (x : ℕ → 𝕜) : Prop := MemBVSeq x ∧ MemC0Seq x
+
 theorem memBV0Seq_def (x : ℕ → 𝕜) : MemBV0Seq x ↔ MemBVSeq x ∧ MemC0Seq x := Iff.rfl
 end BVDefs
 
@@ -262,10 +277,13 @@ variable {𝕜 : Type*}
 
 /-- The diagonal infinite matrix `D_a` with `(D_a)_{n,n} = a_n` and `0` off the diagonal. -/
 def diagMatrix [Zero 𝕜] (a : ℕ → 𝕜) : ℕ → ℕ → 𝕜 := fun n k ↦ if n = k then a n else 0
+
 theorem diagMatrix_def [Zero 𝕜] (a : ℕ → 𝕜) :
     diagMatrix a = fun n k ↦ if n = k then a n else 0 := (rfl)
+
 @[simp, grind =] theorem diagMatrix_apply [Zero 𝕜] (a : ℕ → 𝕜) (n k : ℕ) :
     diagMatrix a n k = if n = k then a n else 0 := (rfl)
+
 /-- Every diagonal matrix is lower-triangular. -/
 theorem isLowerTriangularMatrix_diagMatrix [Zero 𝕜] (a : ℕ → 𝕜) :
     IsLowerTriangularMatrix (diagMatrix a) :=
@@ -299,15 +317,19 @@ variable [DivisionRing 𝕜]
 /-- The conjugated diagonal lower-triangular matrix `U D_a U⁻¹` governing multipliers on `X_U`. -/
 noncomputable def triConjDiagMatrix (U : ℕ → ℕ → 𝕜) (a : ℕ → 𝕜) : ℕ → ℕ → 𝕜 :=
   triMatrixMul U (triMatrixMul (diagMatrix a) (triMatrixInv U))
+
 theorem triConjDiagMatrix_def (U : ℕ → ℕ → 𝕜) (a : ℕ → 𝕜) :
     triConjDiagMatrix U a = triMatrixMul U (triMatrixMul (diagMatrix a) (triMatrixInv U)) := (rfl)
+
 private theorem isLowerTriangularMatrix_triMatrixInv (U : ℕ → ℕ → 𝕜) :
     IsLowerTriangularMatrix (triMatrixInv U) :=
   (isLowerTriangularMatrix_def _).2 fun _ _ h ↦ triMatrixInv_of_lt U h
+
 /-- `triConjDiagMatrix U a` is lower-triangular. -/
 theorem isLowerTriangularMatrix_triConjDiagMatrix (U : ℕ → ℕ → 𝕜) (a : ℕ → 𝕜) :
     IsLowerTriangularMatrix (triConjDiagMatrix U a) :=
   ((isLowerTriangularMatrix_triMatrixInv U).triMatrixMul (diagMatrix a)).triMatrixMul U
+
 theorem triConjDiagMatrix_apply_of_gt (U : ℕ → ℕ → 𝕜) (a : ℕ → 𝕜) {n k : ℕ} (h : n < k) :
     triConjDiagMatrix U a n k = 0 :=
   (isLowerTriangularMatrix_def _).1 (isLowerTriangularMatrix_triConjDiagMatrix U a) n k h
@@ -315,16 +337,20 @@ theorem triConjDiagMatrix_apply_of_gt (U : ℕ → ℕ → 𝕜) (a : ℕ → �
 /-- The lower-triangular dual matrix `B^{U,a}_{n,k} = ∑_{j=k}^n a_j (U⁻¹)_{j,k}` (`k ≤ n`). -/
 noncomputable def triDualMatrix (U : ℕ → ℕ → 𝕜) (a : ℕ → 𝕜) : ℕ → ℕ → 𝕜 :=
   fun n k ↦ if k ≤ n then ∑ j ∈ Finset.Icc k n, a j * triMatrixInv U j k else 0
+
 theorem triDualMatrix_def (U : ℕ → ℕ → 𝕜) (a : ℕ → 𝕜) : triDualMatrix U a =
       fun n k ↦ if k ≤ n then ∑ j ∈ Finset.Icc k n, a j * triMatrixInv U j k else 0 := (rfl)
+
 /-- `triDualMatrix U a` is lower-triangular. -/
 theorem isLowerTriangularMatrix_triDualMatrix (U : ℕ → ℕ → 𝕜) (a : ℕ → 𝕜) :
     IsLowerTriangularMatrix (triDualMatrix U a) :=
   (isLowerTriangularMatrix_def _).2 fun n k hnk ↦ by
     rw [triDualMatrix_def]; dsimp only; rw [ite_eq_right (not_le.2 hnk)]
+
 theorem triDualMatrix_apply_of_le (U : ℕ → ℕ → 𝕜) (a : ℕ → 𝕜) {n k : ℕ} (h : k ≤ n) :
     triDualMatrix U a n k = ∑ j ∈ Finset.Icc k n, a j * triMatrixInv U j k := by
   rw [triDualMatrix_def]; dsimp only; rw [ite_eq_left h]
+
 theorem triDualMatrix_apply_of_gt (U : ℕ → ℕ → 𝕜) (a : ℕ → 𝕜) {n k : ℕ} (h : n < k) :
     triDualMatrix U a n k = 0 :=
   (isLowerTriangularMatrix_def _).1 (isLowerTriangularMatrix_triDualMatrix U a) n k h
@@ -577,12 +603,15 @@ theorem memMatrixClass_l1_l1_iff_finset (A : ℕ → ℕ → 𝕜) :
 private lemma bv_eq_dom :
     ({x : ℕ → 𝕜 | MemBVSeq x}) = matrixDomain backDiffMatrix {x | MemL1Seq x} :=
   Set.ext memBVSeq_iff_mem_matrixDomain_backDiffMatrix
+
 private lemma bs_eq_dom :
     ({x : ℕ → 𝕜 | MemBSSeq x}) = matrixDomain sumMatrix {x | MemLInftySeq x} :=
   Set.ext memBSSeq_iff_mem_matrixDomain_sumMatrix
+
 private lemma cs_eq_dom :
     ({x : ℕ → 𝕜 | MemCSSeq x}) = matrixDomain sumMatrix {x | MemConvergentSeq x} :=
   Set.ext memCSSeq_iff_mem_matrixDomain_sumMatrix
+
 private lemma c0s_eq_dom : ({x : ℕ → 𝕜 | MemC0SSeq x}) = matrixDomain sumMatrix {x | MemC0Seq x} :=
   Set.ext memC0SSeq_iff_mem_matrixDomain_sumMatrix
 

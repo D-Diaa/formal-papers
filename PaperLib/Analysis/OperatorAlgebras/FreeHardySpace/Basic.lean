@@ -138,11 +138,14 @@ noncomputable def basisVec {d : ℕ} (w : FreeMonoid (Fin d)) : FreeHardySpace d
 /-- Definitional characterization of `FreeHardySpace.basisVec` via `lp.single`. -/
 lemma basisVec_def {d : ℕ} (w : FreeMonoid (Fin d)) :
     basisVec w = lp.single (E := fun _ : FreeMonoid (Fin d) ↦ ℂ) 2 w 1 := by rfl
+
 @[simp, grind =] lemma basisVec_apply {d : ℕ} (w u : FreeMonoid (Fin d)) [Decidable (u = w)] :
     basisVec w u = if u = w then 1 else 0 := by
   by_cases h : u = w <;> simp [basisVec_def, lp.single_apply, h]
+
 @[simp] lemma norm_basisVec {d : ℕ} (w : FreeMonoid (Fin d)) : ‖basisVec w‖ = 1 := by
   rw [basisVec_def, lp.norm_single (by norm_num : 0 < (2 : ℝ≥0∞)), norm_one]
+
 @[simp] lemma inner_basisVec {d : ℕ} (u v : FreeMonoid (Fin d)) [Decidable (u = v)] :
     ⟪basisVec (d := d) u, basisVec v⟫_ℂ = if u = v then 1 else 0 := by
   rw [basisVec_def, lp.inner_single_left, basisVec_apply]
@@ -159,6 +162,7 @@ noncomputable def hilbertBasis (d : ℕ) : HilbertBasis (FreeMonoid (Fin d)) ℂ
 /-- Definitional characterization of `FreeHardySpace.hilbertBasis` via `HilbertBasis.ofRepr`. -/
 lemma hilbertBasis_def (d : ℕ) :
     hilbertBasis d = HilbertBasis.ofRepr (LinearIsometryEquiv.refl ℂ (FreeHardySpace d)) := by rfl
+
 @[simp, grind =] lemma hilbertBasis_apply {d : ℕ} (w : FreeMonoid (Fin d)) :
     hilbertBasis d w = basisVec w := by
   rw [← (hilbertBasis d).repr_symm_single w, hilbertBasis_def]; rfl
@@ -182,6 +186,7 @@ noncomputable def vacuum (d : ℕ) : FreeHardySpace d := basisVec 1
 
 /-- Definitional characterization of `FreeHardySpace.vacuum` as `basisVec 1`. -/
 lemma vacuum_def (d : ℕ) : vacuum d = basisVec 1 := by rfl
+
 @[simp] lemma norm_vacuum (d : ℕ) : ‖vacuum d‖ = 1 := norm_basisVec 1
 
 /-- The vacuum vector in `FreeHardySpace d` is nonzero. -/
@@ -229,17 +234,22 @@ noncomputable def wordReversal (d : ℕ) : FreeHardySpace d ≃ₗᵢ[ℂ] FreeH
 /-- Definitional characterization of `FreeHardySpace.wordReversal` on `lp` coordinates. -/
 lemma wordReversal_def {d : ℕ} (f : FreeHardySpace d) :
     (wordReversal d f : FreeMonoid (Fin d) → ℂ) = fun w ↦ f (star w) := by rfl
+
 @[simp, grind =] lemma wordReversal_apply_lp {d : ℕ} (f : FreeHardySpace d)
     (w : FreeMonoid (Fin d)) : wordReversal d f w = f (star w) := by rfl
+
 @[simp] lemma wordReversal_symm (d : ℕ) : (wordReversal d).symm = wordReversal d := by rfl
+
 @[simp] lemma wordReversal_wordReversal {d : ℕ} (f : FreeHardySpace d) :
     wordReversal d (wordReversal d f) = f := by ext w; simp
+
 @[simp] lemma wordReversal_basisVec {d : ℕ} (w : FreeMonoid (Fin d)) :
     wordReversal d (basisVec w) = basisVec (star w) := by
   ext u
   have heq : (star u = w) ↔ (u = star w) :=
     ⟨fun h ↦ by rw [← h, star_star], fun h ↦ by rw [h, star_star]⟩
   simp only [wordReversal_apply_lp, basisVec_apply, heq]
+
 @[simp] lemma wordReversal_vacuum (d : ℕ) : wordReversal d (vacuum d) = vacuum d := by
   rw [vacuum_def, wordReversal_basisVec, star_one]
 
@@ -312,17 +322,20 @@ noncomputable def rightCreation {d : ℕ} (j : Fin d) : FreeHardySpace d →L[�
 lemma rightCreation_def {d : ℕ} (j : Fin d) : rightCreation j =
       (wordReversal d : FreeHardySpace d →L[ℂ] FreeHardySpace d) * leftCreation j *
         (wordReversal d : FreeHardySpace d →L[ℂ] FreeHardySpace d) := by rfl
+
 @[simp, grind =] lemma leftCreation_basisVec {d : ℕ} (j : Fin d) (w : FreeMonoid (Fin d)) :
     leftCreation j (basisVec w) = basisVec (FreeMonoid.of j * w) := by
   ext v; refine FreeMonoid.mulCasesOn v ?_ fun i u ↦ ?_
   · simp [leftCreation_def, basisVec_apply, (of_mul_ne_one j w).symm]
   · by_cases hij : i = j <;> simp [leftCreation_def, basisVec_apply, of_mul_eq_of_mul_iff, hij]
+
 @[simp, grind =] lemma rightCreation_basisVec {d : ℕ} (j : Fin d) (w : FreeMonoid (Fin d)) :
     rightCreation j (basisVec w) = basisVec (w * FreeMonoid.of j) := by
   change wordReversal d (leftCreation j (wordReversal d (basisVec w))) =
     basisVec (w * FreeMonoid.of j)
   rw [wordReversal_basisVec, leftCreation_basisVec, wordReversal_basisVec, star_mul, star_star,
     FreeMonoid.star_of]
+
 @[simp] lemma freeMonoidLift_leftCreation_vacuum {d : ℕ} (w : FreeMonoid (Fin d)) :
     FreeMonoid.lift (leftCreation (d := d)) w (vacuum d) = basisVec w := by
   induction w using FreeMonoid.inductionOn' with
@@ -337,9 +350,11 @@ private lemma adjoint_leftCreation_apply_lp {d : ℕ} (i : Fin d) (f : FreeHardy
     simpa [basisVec_def] using lp.inner_single_left (𝕜 := ℂ) v (1 : ℂ) g
   rw [← hinner ((leftCreation i).adjoint f) u, ContinuousLinearMap.adjoint_inner_right,
     leftCreation_basisVec, hinner]
+
 @[simp] lemma adjoint_leftCreation_vacuum {d : ℕ} (j : Fin d) :
     (leftCreation j).adjoint (vacuum d) = 0 := by
   ext u; simp [adjoint_leftCreation_apply_lp, vacuum_def, basisVec_apply, of_mul_ne_one j u]
+
 @[simp] lemma adjoint_leftCreation_basisVec_of_mul {d : ℕ} (i j : Fin d) (w : FreeMonoid (Fin d)) :
     (leftCreation i).adjoint (basisVec (FreeMonoid.of j * w)) =
       if i = j then basisVec w else 0 := by
@@ -353,17 +368,21 @@ theorem isometry_leftCreation {d : ℕ} (j : Fin d) : Isometry (leftCreation j) 
 /-- Every right creation operator `rightCreation j` on `FreeHardySpace d` is an isometry. -/
 theorem isometry_rightCreation {d : ℕ} (j : Fin d) : Isometry (rightCreation j) :=
   (wordReversal d).isometry.comp ((isometry_leftCreation j).comp (wordReversal d).isometry)
+
 @[simp] lemma norm_leftCreation {d : ℕ} (j : Fin d) : ‖leftCreation j‖ = 1 :=
   (leftCreationLI j).norm_toContinuousLinearMap
+
 @[simp] lemma norm_rightCreation {d : ℕ} (j : Fin d) : ‖rightCreation j‖ = 1 :=
   ((wordReversal d).toLinearIsometry.comp
     ((leftCreationLI j).comp (wordReversal d).toLinearIsometry)).norm_toContinuousLinearMap
+
 @[simp] lemma adjoint_leftCreation_mul_leftCreation {d : ℕ} (i j : Fin d) :
     (leftCreation i).adjoint * leftCreation j = if i = j then 1 else 0 := by
   refine ext_basisVec fun w ↦ ?_
   rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, leftCreation_basisVec,
     adjoint_leftCreation_basisVec_of_mul]
   by_cases hij : i = j <;> simp [hij]
+
 @[simp] lemma adjoint_rightCreation_mul_rightCreation {d : ℕ} (i j : Fin d) :
     (rightCreation i).adjoint * rightCreation j = if i = j then 1 else 0 := by
   refine ext_basisVec fun w ↦ ?_
@@ -390,8 +409,10 @@ noncomputable def vacuumProj (d : ℕ) : FreeHardySpace d →L[ℂ] FreeHardySpa
 /-- Definitional characterization of `FreeHardySpace.vacuumProj` via `InnerProductSpace.rankOne`. -/
 lemma vacuumProj_def (d : ℕ) :
     vacuumProj d = InnerProductSpace.rankOne ℂ (vacuum d) (vacuum d) := by rfl
+
 @[simp] lemma vacuumProj_vacuum (d : ℕ) : vacuumProj d (vacuum d) = vacuum d := by
   rw [vacuumProj_def, InnerProductSpace.rankOne_apply, vacuum_def, inner_basisVec]; simp
+
 @[simp] lemma vacuumProj_basisVec_of_ne_one {d : ℕ} {w : FreeMonoid (Fin d)} (hw : w ≠ 1) :
     vacuumProj d (basisVec w) = 0 := by
   rw [vacuumProj_def, InnerProductSpace.rankOne_apply, vacuum_def, inner_basisVec]; simp [hw.symm]
@@ -455,6 +476,7 @@ noncomputable def rowCLM (T : ι → (H →L[ℂ] H)) : PiLp 2 (fun _ : ι ↦ H
 projection sum. -/
 lemma rowCLM_def (T : ι → (H →L[ℂ] H)) :
     rowCLM T = ∑ j : ι, (T j).comp (PiLp.proj 2 (fun _ : ι ↦ H) j) := by rfl
+
 @[simp, grind =] lemma rowCLM_apply (T : ι → (H →L[ℂ] H)) (ξ : PiLp 2 (fun _ : ι ↦ H)) :
     rowCLM T ξ = ∑ j : ι, T j (ξ j) := by simp [rowCLM_def]
 
@@ -464,6 +486,7 @@ def IsRowContraction (T : ι → (H →L[ℂ] H)) : Prop := ‖rowCLM T‖ ≤ 1
 
 /-- Definitional characterization of `PaperLib.ContinuousLinearMap.IsRowContraction`. -/
 lemma isRowContraction_def (T : ι → (H →L[ℂ] H)) : IsRowContraction T = (‖rowCLM T‖ ≤ 1) := by rfl
+
 @[simp, grind =] lemma isRowContraction_iff {T : ι → (H →L[ℂ] H)} :
     IsRowContraction T ↔ ‖rowCLM T‖ ≤ 1 := by rfl
 
@@ -473,6 +496,7 @@ def IsRowIsometry (T : ι → (H →L[ℂ] H)) : Prop := Isometry (rowCLM T)
 
 /-- Definitional characterization of `PaperLib.ContinuousLinearMap.IsRowIsometry`. -/
 lemma isRowIsometry_def (T : ι → (H →L[ℂ] H)) : IsRowIsometry T = Isometry (rowCLM T) := by rfl
+
 @[simp, grind =] lemma isRowIsometry_iff {T : ι → (H →L[ℂ] H)} :
     IsRowIsometry T ↔ Isometry (rowCLM T) := by rfl
 
@@ -500,6 +524,7 @@ noncomputable def colCLM (T : ι → (H →L[ℂ] H)) : H →L[ℂ] PiLp 2 (fun 
 lemma colCLM_def (T : ι → (H →L[ℂ] H)) : colCLM T =
       (PiLp.continuousLinearEquiv 2 ℂ (fun _ : ι ↦ H)).symm.toContinuousLinearMap.comp
         (_root_.ContinuousLinearMap.pi fun j ↦ (T j).adjoint) := by rfl
+
 @[simp, grind =] lemma colCLM_apply (T : ι → (H →L[ℂ] H)) (x : H) (j : ι) :
     colCLM T x j = (T j).adjoint x := by rfl
 
@@ -513,6 +538,7 @@ variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Comple
     rw [adjoint_inner_left, rowCLM_apply, inner_sum, PiLp.inner_apply]
     exact Finset.sum_congr rfl fun j _ ↦ by
       rw [colCLM_apply, adjoint_inner_left]
+
 @[simp] lemma adjoint_colCLM (T : ι → (H →L[ℂ] H)) : (colCLM T).adjoint = rowCLM T := by
   rw [← adjoint_rowCLM, adjoint_adjoint]
 
@@ -607,6 +633,7 @@ def IsRowCoisometry (T : ι → (H →L[ℂ] H)) : Prop := ∑ j : ι, T j * (T 
 /-- Definitional characterization of `PaperLib.ContinuousLinearMap.IsRowCoisometry`. -/
 lemma isRowCoisometry_def (T : ι → (H →L[ℂ] H)) :
     IsRowCoisometry T = (∑ j : ι, T j * (T j).adjoint = 1) := by rfl
+
 @[simp, grind =] lemma isRowCoisometry_iff {T : ι → (H →L[ℂ] H)} :
     IsRowCoisometry T ↔ ∑ j : ι, T j * (T j).adjoint = 1 := by rfl
 
@@ -664,6 +691,7 @@ def IsCuntzTuple (T : ι → (H →L[ℂ] H)) : Prop := IsRowIsometry T ∧ IsRo
 /-- Definitional characterization of `PaperLib.ContinuousLinearMap.IsCuntzTuple`. -/
 lemma isCuntzTuple_def (T : ι → (H →L[ℂ] H)) :
     IsCuntzTuple T = (IsRowIsometry T ∧ IsRowCoisometry T) := by rfl
+
 @[grind =] lemma isCuntzTuple_iff {T : ι → (H →L[ℂ] H)} :
     IsCuntzTuple T ↔ IsRowIsometry T ∧ IsRowCoisometry T := by rfl
 
@@ -703,6 +731,7 @@ def IsRowIsometryTuple {A ι : Type*} [CStarAlgebra A] (t : ι → A) : Prop :=
 /-- Definitional characterization of `PaperLib.CStarAlgebra.IsRowIsometryTuple`. -/
 lemma isRowIsometryTuple_def {A ι : Type*} [CStarAlgebra A] (t : ι → A) : IsRowIsometryTuple t =
       ((∀ i : ι, star (t i) * t i = 1) ∧ ∀ ⦃i j : ι⦄, i ≠ j → star (t i) * t j = 0) := by rfl
+
 @[grind =] lemma isRowIsometryTuple_iff {A ι : Type*} [CStarAlgebra A] {t : ι → A} :
     IsRowIsometryTuple t ↔
       (∀ i : ι, star (t i) * t i = 1) ∧ ∀ ⦃i j : ι⦄, i ≠ j → star (t i) * t j = 0 := by rfl
@@ -741,6 +770,7 @@ def IsCuntzTuple {A ι : Type*} [Fintype ι] [CStarAlgebra A] (t : ι → A) : P
 /-- Definitional characterization of `PaperLib.CStarAlgebra.IsCuntzTuple`. -/
 lemma isCuntzTuple_def {A ι : Type*} [Fintype ι] [CStarAlgebra A] (t : ι → A) :
     IsCuntzTuple t = (IsRowIsometryTuple t ∧ ∑ j : ι, t j * star (t j) = 1) := by rfl
+
 @[grind =] lemma isCuntzTuple_iff {A ι : Type*} [Fintype ι] [CStarAlgebra A] {t : ι → A} :
     IsCuntzTuple t ↔ IsRowIsometryTuple t ∧ ∑ j : ι, t j * star (t j) = 1 := by rfl
 
@@ -795,6 +825,7 @@ def IsCyclicTupleVector (T : ι → (H →L[ℂ] H)) (v : H) : Prop :=
 lemma isCyclicTupleVector_def (T : ι → (H →L[ℂ] H)) (v : H) : IsCyclicTupleVector T v =
       Dense (Submodule.span ℂ (Set.range fun w : FreeMonoid ι ↦ FreeMonoid.lift T w v) : Set H) :=
   by rfl
+
 @[simp, grind =] lemma isCyclicTupleVector_iff {T : ι → (H →L[ℂ] H)} {v : H} :
     IsCyclicTupleVector T v ↔
       Dense (Submodule.span ℂ (Set.range fun w : FreeMonoid ι ↦ FreeMonoid.lift T w v) : Set H) :=
@@ -830,6 +861,7 @@ lemma isIrreducibleTuple_def (T : ι → (H →L[ℂ] H)) : IsIrreducibleTuple T
       (Nontrivial H ∧
         ∀ K : Submodule ℂ H, IsClosed (K : Set H) → (∀ j : ι, ∀ x ∈ K, T j x ∈ K) →
           K = ⊥ ∨ K = ⊤) := by rfl
+
 @[grind =] lemma isIrreducibleTuple_iff {T : ι → (H →L[ℂ] H)} : IsIrreducibleTuple T ↔
       Nontrivial H ∧
         ∀ K : Submodule ℂ H, IsClosed (K : Set H) → (∀ j : ι, ∀ x ∈ K, T j x ∈ K) →

@@ -54,7 +54,9 @@ negating the sign solely at `k`. -/
 def signFlip {n : ℕ} (k : Fin n) : SignedPerm n := ⟨1, fun m ↦ m == k⟩
 
 lemma signFlip_def (k : Fin n) : signFlip k = ⟨1, fun m ↦ m == k⟩ := rfl
+
 @[simp, grind =] lemma signFlip_perm (k : Fin n) : (signFlip k).perm = 1 := rfl
+
 @[simp, grind =] lemma signFlip_sign (k m : Fin n) : (signFlip k).sign m = (m == k) := rfl
 
 /-- `signFlip k` coincides with the length-`1` signed interval reversal `signedRevRange k k`. -/
@@ -176,8 +178,10 @@ def adjTransp {n : ℕ} (i : Fin (n - 1)) : SignedPerm n :=
 
 lemma adjTransp_def (i : Fin (n - 1)) :
     adjTransp i = permEmbedHom n (Equiv.swap ⟨i.val, by omega⟩ ⟨i.val + 1, by omega⟩) := rfl
+
 @[simp, grind =] lemma adjTransp_perm (i : Fin (n - 1)) :
     (adjTransp i).perm = Equiv.swap ⟨i.val, by omega⟩ ⟨i.val + 1, by omega⟩ := rfl
+
 @[simp, grind =] lemma adjTransp_sign (i : Fin (n - 1)) (k : Fin n) :
     (adjTransp i).sign k = false := rfl
 
@@ -318,6 +322,7 @@ theorem simpleGen_injective : Function.Injective (simpleGen (n := n)) := by
 def simpleGenerators (n : ℕ) : Set (SignedPerm n) := Set.range (simpleGen (n := n))
 
 lemma simpleGenerators_def (n : ℕ) : simpleGenerators n = Set.range (simpleGen (n := n)) := rfl
+
 @[simp, grind =] lemma mem_simpleGenerators_iff {w : SignedPerm n} :
     w ∈ simpleGenerators n ↔ ∃ k : Fin n, simpleGen k = w := Iff.rfl
 
@@ -403,7 +408,9 @@ theorem closure_simpleGenerators (n : ℕ) : Subgroup.closure (simpleGenerators 
 def longestElem (n : ℕ) : SignedPerm n := ⟨1, fun _ ↦ true⟩
 
 lemma longestElem_def (n : ℕ) : longestElem n = ⟨1, fun _ ↦ true⟩ := rfl
+
 @[simp, grind =] lemma longestElem_perm (n : ℕ) : (longestElem n).perm = 1 := rfl
+
 @[simp, grind =] lemma longestElem_sign (n : ℕ) (k : Fin n) : (longestElem n).sign k = true := rfl
 
 /-- `longestElem n` equals the full sign-flip product $t_0 t_1 \cdots t_{n-1}$. -/

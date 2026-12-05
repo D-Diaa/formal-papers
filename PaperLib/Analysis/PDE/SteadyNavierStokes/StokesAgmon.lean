@@ -53,12 +53,16 @@ private theorem holderTriple_3_6_2 : ENNReal.HolderTriple (3 : ℝ≥0∞) 6 2 :
       rw [← ENNReal.mul_inv_cancel (a := (2 : ℝ≥0∞)) (by norm_num) (by norm_num)]; ring,
     mul_comm (3 : ℝ≥0∞), mul_assoc, ENNReal.mul_inv_cancel (by norm_num) (by norm_num),
     mul_one]⟩
+
 private theorem holderTriple_2_2_1 : ENNReal.HolderTriple (2 : ℝ≥0∞) 2 1 :=
   ⟨by rw [inv_one, ← two_mul, ENNReal.mul_inv_cancel (by norm_num) (by norm_num)]⟩
+
 private theorem holderTriple_2_top_2 : ENNReal.HolderTriple (2 : ℝ≥0∞) ⊤ 2 := ⟨by simp⟩
+
 private theorem abs_half_sub_le {a b A B : ℝ} (ha : |a| ≤ A) (hb : |b| ≤ B) :
     |(1 / 2 : ℝ) * (a - b)| ≤ (1 / 2 : ℝ) * (A + B) := by
   rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith [abs_sub a b]
+
 private theorem higher_order_combine {a b d C6 Cag vL2 Rw zG : ℝ}
     (hC6 : 0 < C6) (hvL2 : 0 ≤ vL2) (hRw : 0 ≤ Rw) (hzG : 0 ≤ zG)
     (h1 : |a| ≤ d ^ 2 * C6 * Cag * vL2 * Rw * zG) (h2 : |b| ≤ d ^ 2 * Cag * vL2 * Rw * zG) :
@@ -69,6 +73,7 @@ private theorem higher_order_combine {a b d C6 Cag vL2 Rw zG : ℝ}
   exact (by linarith : |(1 / 2 : ℝ) * (a - b)| ≤
       (1 / 2 : ℝ) * d ^ 2 * (C6 + 1) * Cag * (vL2 * Rw * zG)).trans
     ((mul_le_mul_of_nonneg_right hmono (mul_nonneg (mul_nonneg hvL2 hRw) hzG)).trans_eq (by ring))
+
 private theorem abs_sum_sum_le {ι : Type*} [Fintype ι] (f : ι → ι → ℝ) (B : ℝ)
     (hf : ∀ i j, |f i j| ≤ B) :
     |∑ i : ι, ∑ j : ι, f i j| ≤ (Fintype.card ι : ℝ) ^ 2 * B :=
@@ -76,6 +81,7 @@ private theorem abs_sum_sum_le {ι : Type*} [Fintype ι] (f : ι → ι → ℝ)
     (Finset.sum_le_sum fun _ _ ↦ Finset.abs_sum_le_sum_abs _ _).trans <|
       (Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ hf i j).trans_eq <| by
         simp [Finset.sum_const, Finset.card_univ, sq]; ring
+
 private theorem integrable_and_abs_integral_mul_mul_le {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {p q r s : ℝ≥0∞} [ENNReal.HolderTriple p q s]
     [ENNReal.HolderTriple s r 1] {f g h : α → ℝ}
@@ -98,6 +104,7 @@ private theorem integrable_and_abs_integral_mul_mul_le {α : Type*} [MeasurableS
   exact ⟨hint, h1.trans ((ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.mul_ne_top
     hf.eLpNorm_ne_top hg.eLpNorm_ne_top) hh.eLpNorm_ne_top) h2).trans_eq
     (by rw [ENNReal.toReal_mul, ENNReal.toReal_mul]))⟩
+
 private theorem integrable_and_abs_integral_mul_mul_le_mid {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {p q r s : ℝ≥0∞} [ENNReal.HolderTriple p r s]
     [ENNReal.HolderTriple s q 1] {f g h : α → ℝ}
@@ -141,15 +148,19 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 /-- High-priority local `NormedAddCommGroup` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) instStokesNormedAddCommGroup :
     NormedAddCommGroup (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `InnerProductSpace` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) instStokesInnerProductSpace :
     InnerProductSpace ℝ (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `NormedSpace` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) instStokesNormedSpace :
     NormedSpace ℝ (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `AddCommGroup` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) instStokesAddCommGroup :
     AddCommGroup (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `Module` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) instStokesModule :
     Module ℝ (SobolevH10Vec Ω) := inferInstance
@@ -157,8 +168,10 @@ local instance (priority := high) instStokesModule :
 private def restrictMeas (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
     Measure (EuclideanSpace ℝ (Fin d)) :=
   volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))
+
 private def valAt (u : SobolevH10Vec Ω) (i : Fin d) : EuclideanSpace ℝ (Fin d) → ℝ :=
   W1p.value (u i : W1p volume Ω 2)
+
 private def pderivAt (u : SobolevH10Vec Ω) (i j : Fin d) : EuclideanSpace ℝ (Fin d) → ℝ :=
   w1pPartialDerivL i (u j : W1p volume Ω 2)
 
@@ -168,6 +181,7 @@ private theorem w1p_value_smul_ae (c : ℝ) (u : SobolevH10Vec Ω) (i : Fin d) :
   rw [← sobolevH10VecValueL_apply, map_smul, PiLp.smul_apply, sobolevH10VecValueL_apply]
   filter_upwards [Lp.coeFn_smul c (W1p.value (u i : W1p volume Ω 2))] with x hx
   simpa only [Pi.smul_apply, smul_eq_mul] using hx
+
 private theorem w1pPartialDerivL_smul_ae (c : ℝ) (u : SobolevH10Vec Ω) (i j : Fin d) :
     ∀ᵐ x ∂restrictMeas Ω, pderivAt (c • u) i j x = c * pderivAt u i j x := by
   dsimp only [pderivAt, restrictMeas]
@@ -175,6 +189,7 @@ private theorem w1pPartialDerivL_smul_ae (c : ℝ) (u : SobolevH10Vec Ω) (i j :
     sobolevH10VecGradL_apply]
   filter_upwards [Lp.coeFn_smul c (w1pPartialDerivL i (u j : W1p volume Ω 2))] with x hx
   simpa only [Pi.smul_apply, smul_eq_mul] using hx
+
 private theorem eLpNorm_w1pPartialDerivL_le_formNorm_grad (w : SobolevH10Vec Ω) (i j : Fin d) :
     (eLpNorm (pderivAt w i j) 2 (restrictMeas Ω)).toReal ≤ formNorm (velocityGradForm Ω) w := by
   dsimp only [pderivAt, restrictMeas]; rw [← Lp.norm_def, formNorm_velocityGradForm_eq]
@@ -182,6 +197,7 @@ private theorem eLpNorm_w1pPartialDerivL_le_formNorm_grad (w : SobolevH10Vec Ω)
     (le_of_sq_le_sq ?_ (norm_nonneg _)); rw [norm_sobolevH10VecGradL_sq_eq]
   exact Finset.single_le_sum (fun k _ ↦ sq_nonneg ‖W1p.gradient (w k : W1p volume Ω 2)‖)
     (Finset.mem_univ j)
+
 private theorem eLpNorm_value_two_le_formNorm_L2 (v : SobolevH10Vec Ω) (i : Fin d) :
     (eLpNorm (valAt v i) 2 (restrictMeas Ω)).toReal ≤ formNorm (velocityL2Form Ω) v := by
   dsimp only [valAt, restrictMeas]; rw [← Lp.norm_def, formNorm_velocityL2Form_eq]
@@ -194,15 +210,19 @@ section GalerkinFormsAndStokesAgmon
 /-- Galerkin restriction of `velocityGradForm Ω` to `Vh ≤ H¹₀(Ω; ℝ^d)`. -/
 def galerkinGradForm (Vh : Submodule ℝ (SobolevH10Vec Ω)) : Vh →ₗ[ℝ] Vh →ₗ[ℝ] ℝ :=
   (velocityGradForm Ω).compl₁₂ Vh.subtype Vh.subtype
+
 theorem galerkinGradForm_def (Vh : Submodule ℝ (SobolevH10Vec Ω)) :
     galerkinGradForm Vh = (velocityGradForm Ω).compl₁₂ Vh.subtype Vh.subtype := by rfl
+
 @[simp, grind =]
 theorem galerkinGradForm_apply (Vh : Submodule ℝ (SobolevH10Vec Ω)) (u v : Vh) :
     galerkinGradForm Vh u v = velocityGradForm Ω u.1 v.1 := by rfl
+
 @[simp, grind =]
 theorem formNorm_galerkinGradForm_eq (Vh : Submodule ℝ (SobolevH10Vec Ω)) (u : Vh) :
     formNorm (galerkinGradForm Vh) u = formNorm (velocityGradForm Ω) u.1 := by
   rw [galerkinGradForm_def, formNorm_compl₁₂]; rfl
+
 theorem isInnerProductForm_galerkinGradForm (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (Vh : Submodule ℝ (SobolevH10Vec Ω)) : IsInnerProductForm (galerkinGradForm Vh) :=
   (isInnerProductForm_velocityGradForm hb).compl₁₂ Subtype.val_injective
@@ -210,15 +230,19 @@ theorem isInnerProductForm_galerkinGradForm (hb : IsBounded (Ω : Set (Euclidean
 /-- Galerkin restriction of `velocityL2Form Ω` to `Vh ≤ H¹₀(Ω; ℝ^d)`. -/
 def galerkinL2Form (Vh : Submodule ℝ (SobolevH10Vec Ω)) : Vh →ₗ[ℝ] Vh →ₗ[ℝ] ℝ :=
   (velocityL2Form Ω).compl₁₂ Vh.subtype Vh.subtype
+
 theorem galerkinL2Form_def (Vh : Submodule ℝ (SobolevH10Vec Ω)) :
     galerkinL2Form Vh = (velocityL2Form Ω).compl₁₂ Vh.subtype Vh.subtype := by rfl
+
 @[simp, grind =]
 theorem galerkinL2Form_apply (Vh : Submodule ℝ (SobolevH10Vec Ω)) (u v : Vh) :
     galerkinL2Form Vh u v = velocityL2Form Ω u.1 v.1 := by rfl
+
 @[simp, grind =]
 theorem formNorm_galerkinL2Form_eq (Vh : Submodule ℝ (SobolevH10Vec Ω)) (u : Vh) :
     formNorm (galerkinL2Form Vh) u = formNorm (velocityL2Form Ω) u.1 := by
   rw [galerkinL2Form_def, formNorm_compl₁₂]; rfl
+
 theorem isInnerProductForm_galerkinL2Form (Vh : Submodule ℝ (SobolevH10Vec Ω)) :
     IsInnerProductForm (galerkinL2Form Vh) :=
   (isInnerProductForm_velocityL2Form (Ω := Ω)).compl₁₂ Subtype.val_injective
@@ -228,10 +252,12 @@ def velocityDiscreteStokesOp (Vh : Submodule ℝ (SobolevH10Vec Ω)) [FiniteDime
     Vh →ₗ[ℝ] Vh :=
   formDiscreteStokesOp (galerkinGradForm Vh) (galerkinL2Form Vh)
     (isInnerProductForm_galerkinL2Form Vh)
+
 theorem velocityDiscreteStokesOp_def (Vh : Submodule ℝ (SobolevH10Vec Ω))
     [FiniteDimensional ℝ Vh] :
     velocityDiscreteStokesOp Vh = formDiscreteStokesOp (galerkinGradForm Vh) (galerkinL2Form Vh)
       (isInnerProductForm_galerkinL2Form Vh) := by rfl
+
 @[grind =]
 theorem velocityDiscreteStokesOp_spec (Vh : Submodule ℝ (SobolevH10Vec Ω))
     [FiniteDimensional ℝ Vh] (u v : Vh) :
@@ -254,6 +280,7 @@ def SatisfiesDiscreteStokesAgmon (Vh : Submodule ℝ (SobolevH10Vec Ω)) [Finite
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal ≤
       Cag * Real.sqrt (formNorm (galerkinGradForm Vh) w) *
         Real.sqrt (formNorm (galerkinL2Form Vh) (velocityDiscreteStokesOp Vh w))
+
 theorem satisfiesDiscreteStokesAgmon_iff (Vh : Submodule ℝ (SobolevH10Vec Ω))
     [FiniteDimensional ℝ Vh] (Cag : ℝ) :
     SatisfiesDiscreteStokesAgmon Vh Cag ↔ 0 ≤ Cag ∧ ∀ (w : Vh) (i j : Fin d),

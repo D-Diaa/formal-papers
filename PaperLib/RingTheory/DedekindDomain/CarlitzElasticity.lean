@@ -82,12 +82,15 @@ $I = \top$. -/
 /-- An ideal $I$ of a commutative semiring $S$ is a *nontrivial principal ideal* if $I$ is
 principal, nonzero ($I \ne \bot$), and proper ($I \ne \top$). -/
 def IsNontrivialPrincipalIdeal (I : Ideal S) : Prop := I.IsPrincipal ∧ I ≠ ⊥ ∧ I ≠ ⊤
+
 /-- Characterization of `Ideal.IsNontrivialPrincipalIdeal`. -/
 @[simp, grind =] theorem isNontrivialPrincipalIdeal_iff {I : Ideal S} :
     I.IsNontrivialPrincipalIdeal ↔ I.IsPrincipal ∧ I ≠ ⊥ ∧ I ≠ ⊤ := Iff.rfl
+
 /-- The bottom ideal $\bot$ of a commutative semiring is not a nontrivial principal ideal. -/
 theorem not_isNontrivialPrincipalIdeal_bot : ¬ (⊥ : Ideal S).IsNontrivialPrincipalIdeal :=
   fun ⟨_, h, _⟩ ↦ h rfl
+
 /-- The top ideal $\top$ of a commutative semiring is not a nontrivial principal ideal. -/
 theorem not_isNontrivialPrincipalIdeal_top : ¬ (⊤ : Ideal S).IsNontrivialPrincipalIdeal :=
   fun ⟨_, _, h⟩ ↦ h rfl
@@ -126,10 +129,12 @@ ideal. -/
 theorem isNontrivialPrincipalIdeal_span_two_int :
     (Ideal.span ({(2 : ℤ)} : Set ℤ)).IsNontrivialPrincipalIdeal := by
   rw [isNontrivialPrincipalIdeal_span_singleton_iff, Int.isUnit_iff]; decide
+
 /-- Non-vacuity witness for `Ideal.IsNontrivialPrincipalIdeal` on an integral domain. -/
 theorem exists_isNontrivialPrincipalIdeal :
     ∃ (S : Type) (_ : CommRing S) (_ : IsDomain S) (I : Ideal S), I.IsNontrivialPrincipalIdeal :=
   ⟨ℤ, inferInstance, inferInstance, Ideal.span {(2 : ℤ)}, isNontrivialPrincipalIdeal_span_two_int⟩
+
 /-- Non-tautology witness for `Ideal.IsNontrivialPrincipalIdeal` on an integral domain. -/
 theorem exists_not_isNontrivialPrincipalIdeal :
     ∃ (S : Type) (_ : CommRing S) (_ : IsDomain S) (I : Ideal S), ¬ I.IsNontrivialPrincipalIdeal :=
@@ -425,14 +430,17 @@ namespace HeightOneSpectrum
 height-one prime ideal $v$ of a Dedekind domain $R$. -/
 noncomputable def primeIdealClass (v : HeightOneSpectrum R) : Additive (ClassGroup R) :=
   Additive.ofMul (ClassGroup.mk0 ⟨v.asIdeal, mem_nonZeroDivisors_iff_ne_zero.mpr v.ne_bot⟩)
+
 /-- Unfolding equation for `IsDedekindDomain.HeightOneSpectrum.primeIdealClass`. -/
 theorem primeIdealClass_def (v : HeightOneSpectrum R) : v.primeIdealClass =
     Additive.ofMul (ClassGroup.mk0 ⟨v.asIdeal, mem_nonZeroDivisors_iff_ne_zero.mpr v.ne_bot⟩) :=
   rfl
+
 /-- `primeIdealClass v` agrees with `Additive.ofMul (IsDedekindDomain.idealClass v.asIdeal)`. -/
 theorem primeIdealClass_eq_idealClass (v : HeightOneSpectrum R) :
     v.primeIdealClass = Additive.ofMul (idealClass v.asIdeal) := by
   rw [primeIdealClass_def, idealClass_eq_mk0 v.ne_bot]
+
 /-- A height-one prime ideal $v$ of a Dedekind domain $R$ has zero additive ideal class if and only
 if `v.asIdeal` is principal. -/
 @[simp, grind =] theorem primeIdealClass_eq_zero_iff (v : HeightOneSpectrum R) :

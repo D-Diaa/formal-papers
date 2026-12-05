@@ -51,8 +51,11 @@ open scoped BigOperators ContDiff ENNReal InnerProductSpace Interval NNReal
 namespace PaperLib.SymplecticFloer.ClarkeContactTorunczykCore
 
 private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Phase (n : ℕ) := E n × E n
+
 private abbrev CSpace (n : ℕ) := EuclideanSpace ℂ (Fin n)
+
 private abbrev IccZ (N : ℕ) : Finset ℤ := Finset.Icc (-(N : ℤ)) N
 
 private lemma int_add {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f g : ℝ → F}

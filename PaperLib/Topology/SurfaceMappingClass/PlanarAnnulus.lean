@@ -48,6 +48,7 @@ namespace TauCeti
 section Semicircles
 
 private def upperSemicircle : Set Circle := {z : Circle | 0 ≤ (z : ℂ).im}
+
 private def lowerSemicircle : Set Circle := {z : Circle | (z : ℂ).im ≤ 0}
 
 private lemma isClosed_upperSemicircle : IsClosed upperSemicircle :=

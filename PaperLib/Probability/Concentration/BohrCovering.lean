@@ -56,20 +56,28 @@ namespace PaperLib.ProbabilityTheory
 section EllipsoidAndPolytope
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev qForm {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (v : Euc n) : ℝ :=
   v.ofLp ⬝ᵥ Matrix.mulVec M v.ofLp
+
 private abbrev td (x : ℝ) : ℝ := _root_.ProbabilityTheory.torusDist x
+
 private abbrev roundSpan {d : ℕ} (B : Set ℝ) (z : Fin d → ℝ) : Submodule ℤ (Euc d) :=
   Submodule.span ℤ (Set.range fun u : B ↦ WithLp.toLp 2 (fun j ↦ (roundingVec z u.1 j : ℝ)))
+
 private abbrev unitBallVol (n : ℕ) : ℝ := volume.real (ConvexBody.euclideanUnitBall n : Set (Euc n))
+
 private abbrev wVec {d : ℕ} (q : ℝ → Fin d → ℚ) (z : Fin d → ℝ) (y : ℝ) : Euc (d + 1) :=
   WithLp.toLp 2 (Fin.cons (y - ∑ j : Fin d, (q y j : ℝ) * z j) (fun j ↦ (q y j : ℝ)))
+
 private abbrev torusSqAvg (A : Set ℝ) (y : ℝ) : ℝ := (volume.real A)⁻¹ * ∫ u in A, td (u * y) ^ 2
+
 private abbrev cgapUncov (Y : Finset ℝ) (r m : ℕ) : Prop :=
   ∀ K : Set ℝ, _root_.ProbabilityTheory.IsCGAP r m K →
     ¬ ((Y : Set ℝ) ⊆ _root_.ProbabilityTheory.closedNhbd K (1 / 2))
 
 private lemma r_nn (r : ℕ) : (0 : ℝ) ≤ r := Nat.cast_nonneg r
+
 private lemma r1_ge1 (r : ℕ) : (1 : ℝ) ≤ (r : ℝ) + 1 := by linarith [r_nn r]
 
 private lemma ne_top_Icc {S : Set ℝ} (hS : S ⊆ Set.Icc (-1 : ℝ) 1) : volume S ≠ ⊤ :=
@@ -223,11 +231,14 @@ private lemma theta_succ_lt (r k : ℕ) : theta r (k + 1) < theta r k :=
 
 private lemma thetaTilde_lt (r k : ℕ) : thetaTilde r k < theta r k := by
   dsimp only [thetaTilde]; linarith [theta_succ_lt r k]
+
 private lemma thetaTilde_ge (r k : ℕ) (hk : k ≤ r) : 1 / (1000 * ((r : ℝ) + 1) ^ 2) ≤
     thetaTilde r k := by
   dsimp only [thetaTilde]; linarith [theta_ge r k (by omega), theta_ge r (k + 1) (by omega)]
+
 private lemma thetaTilde_pos (r k : ℕ) (hk : k ≤ r) : 0 < thetaTilde r k :=
     lt_of_lt_of_le (by positivity) (thetaTilde_ge r k hk)
+
 private lemma thetaTilde_le (r k : ℕ) : thetaTilde r k ≤ 2 / (1000 * ((r : ℝ) + 1) ^ 2) := by
   dsimp only [thetaTilde]; linarith [theta_le r k, theta_le r (k + 1)]
 

@@ -70,17 +70,22 @@ theorem isMetricFun_iff_eq_zero {d : X → X → ℝ} : IsMetricFun d ↔
 
 lemma IsMetricFun.nonneg {d : X → X → ℝ} (hd : IsMetricFun d) (x y : X) : 0 ≤ d x y := by
   exact hd.1 x y
+
 lemma IsMetricFun.self {d : X → X → ℝ} (hd : IsMetricFun d) (x : X) : d x x = 0 := by
   exact hd.2.1 x
+
 lemma IsMetricFun.eq_of_eq_zero {d : X → X → ℝ} (hd : IsMetricFun d) {x y : X}
     (h : d x y = 0) : x = y := by
   exact hd.2.2.1 x y h
+
 lemma IsMetricFun.eq_zero_iff {d : X → X → ℝ} (hd : IsMetricFun d) {x y : X} :
     d x y = 0 ↔ x = y := by
   exact ⟨hd.eq_of_eq_zero, fun h ↦ h ▸ hd.self x⟩
+
 lemma IsMetricFun.comm {d : X → X → ℝ} (hd : IsMetricFun d) (x y : X) :
     d x y = d y x := by
   exact hd.2.2.2.1 x y
+
 lemma IsMetricFun.triangle {d : X → X → ℝ} (hd : IsMetricFun d) (x y z : X) :
     d x z ≤ d x y + d y z := by
   exact hd.2.2.2.2 x y z

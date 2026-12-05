@@ -175,19 +175,25 @@ section DomSubAndSwitching
 $u = +\infty$ and to $u - v$ when $u < +\infty$. -/
 noncomputable def erealDomSub (u v : EReal) : EReal := by
   classical exact if u = ⊤ then ⊤ else u - v
+
 /-- Definitional unfolding of `erealDomSub`. -/
 theorem erealDomSub_def (u v : EReal) :
     erealDomSub u v = (by classical exact if u = ⊤ then ⊤ else u - v) := rfl
+
 @[simp, grind =] theorem erealDomSub_top_left (v : EReal) : erealDomSub ⊤ v = ⊤ := by
   rw [erealDomSub_def]; simp
+
 /-- When $u \neq +\infty$, domain-guarded subtraction reduces to standard `EReal` subtraction. -/
 theorem erealDomSub_of_ne_top {u : EReal} (hu : u ≠ ⊤) (v : EReal) :
     erealDomSub u v = u - v := by rw [erealDomSub_def]; simp [hu]
+
 @[simp] theorem erealDomSub_coe_left (r : ℝ) (v : EReal) :
     erealDomSub (r : EReal) v = (r : EReal) - v := erealDomSub_of_ne_top (EReal.coe_ne_top r) v
+
 /-- Domain-guarded subtraction of two coerced real numbers agrees with real subtraction. -/
 theorem erealDomSub_coe_coe (r s : ℝ) :
     erealDomSub (r : EReal) (s : EReal) = ((r - s : ℝ) : EReal) := by simp
+
 @[simp] theorem erealDomSub_zero_right (u : EReal) : erealDomSub u 0 = u := by
   rcases eq_or_ne u ⊤ with rfl | hu; · simp
   rw [erealDomSub_of_ne_top hu, sub_zero]
@@ -424,17 +430,21 @@ theorem isRockafellarEssentiallySmooth_def (f : H → EReal) :
       (∀ x ∈ frontier (interior {x : H | f x ≠ ⊤}), ∀ u : ℕ → H,
         (∀ k, u k ∈ interior {x : H | f x ≠ ⊤}) → Tendsto u atTop (𝓝 x) →
         Tendsto (fun k ↦ ‖gradient (fun z ↦ (f z).toReal) (u k)‖) atTop atTop)) := rfl
+
 @[grind =] theorem isRockafellarEssentiallySmooth_iff {f : H → EReal} :
     IsRockafellarEssentiallySmooth f ↔ (interior {x : H | f x ≠ ⊤}).Nonempty ∧
       (∀ x ∈ interior {x : H | f x ≠ ⊤}, DifferentiableAt ℝ (fun z ↦ (f z).toReal) x) ∧
       (∀ x ∈ frontier (interior {x : H | f x ≠ ⊤}), ∀ u : ℕ → H,
         (∀ k, u k ∈ interior {x : H | f x ≠ ⊤}) → Tendsto u atTop (𝓝 x) →
         Tendsto (fun k ↦ ‖gradient (fun z ↦ (f z).toReal) (u k)‖) atTop atTop) := Iff.rfl
+
 theorem IsRockafellarEssentiallySmooth.nonempty_interior_effDom {f : H → EReal}
     (h : IsRockafellarEssentiallySmooth f) : (interior {x : H | f x ≠ ⊤}).Nonempty := h.1
+
 theorem IsRockafellarEssentiallySmooth.differentiableAt_toReal {f : H → EReal}
     (h : IsRockafellarEssentiallySmooth f) {x : H} (hx : x ∈ interior {z : H | f z ≠ ⊤}) :
     DifferentiableAt ℝ (fun z ↦ (f z).toReal) x := h.2.1 x hx
+
 theorem IsRockafellarEssentiallySmooth.tendsto_norm_gradient_atTop {f : H → EReal}
     (h : IsRockafellarEssentiallySmooth f) {x : H}
     (hx : x ∈ frontier (interior {z : H | f z ≠ ⊤})) {u : ℕ → H}

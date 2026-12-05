@@ -251,15 +251,19 @@ variable {B : Type*} [Semigroup B]
 $a b = a \land b a = a$. -/
 theorem IsBand.regularLE_iff (hB : IsBand B) {a b : B} :
     RegularLE a b ↔ a * b = a ∧ b * a = a := regularLE_idempotents_iff (hB a) (hB b)
+
 /-- In any band, Green's $\le_{\mathcal{L}}$ quasi-order coincides with $a b = a$. -/
 theorem IsBand.greenLLE_iff (hB : IsBand B) {a b : B} : GreenLLE a b ↔ a * b = a :=
   ⟨IsIdempotentElem.mul_eq_left_of_greenLLE (hB b), fun h ↦ h ▸ greenLLE_mul_left a b⟩
+
 /-- In any band, Green's $\le_{\mathcal{R}}$ quasi-order coincides with $b a = a$. -/
 theorem IsBand.greenRLE_iff (hB : IsBand B) {a b : B} : GreenRLE a b ↔ b * a = a :=
   ⟨IsIdempotentElem.mul_eq_right_of_greenRLE (hB b), fun h ↦ h ▸ greenRLE_mul_right b a⟩
+
 /-- In any band, Green's $\mathcal{L}$-equivalence coincides with $a b = a \land b a = b$. -/
 theorem IsBand.greenL_iff (hB : IsBand B) {a b : B} : GreenL a b ↔ a * b = a ∧ b * a = b :=
   and_congr hB.greenLLE_iff hB.greenLLE_iff
+
 /-- In any band, Green's $\mathcal{R}$-equivalence coincides with $b a = a \land a b = b$. -/
 theorem IsBand.greenR_iff (hB : IsBand B) {a b : B} : GreenR a b ↔ b * a = a ∧ a * b = b :=
   and_congr hB.greenRLE_iff hB.greenRLE_iff
@@ -270,14 +274,19 @@ section BandOrderSynonym
 
 /-- Type synonym equipping a band `B` with its natural partial order `Semigroup.RegularLE`. -/
 def BandOrder (B : Type*) : Type _ := B
+
 /-- Definitional unfolding of `Semigroup.BandOrder`. -/
 lemma bandOrder_def (B : Type*) : BandOrder B = B := rfl
+
 /-- Canonical bijection from `B` to `BandOrder B`. -/
 def toBandOrder {B : Type*} : B ≃ BandOrder B := Equiv.refl B
+
 /-- Canonical bijection from `BandOrder B` to `B`. -/
 def ofBandOrder {B : Type*} : BandOrder B ≃ B := Equiv.refl B
+
 @[simp, grind =] theorem ofBandOrder_toBandOrder {B : Type*} (a : B) :
     ofBandOrder (toBandOrder a) = a := rfl
+
 @[simp, grind =] theorem toBandOrder_ofBandOrder {B : Type*} (x : BandOrder B) :
     toBandOrder (ofBandOrder x) = x := rfl
 
@@ -291,6 +300,7 @@ instance instPartialOrderBandOrder (B : Type*) [Semigroup B] [IsNormalBand B] :
 
 @[simp, grind =] theorem bandOrder_le_iff {B : Type*} [Semigroup B] [IsNormalBand B] {a b : B} :
     toBandOrder a ≤ toBandOrder b ↔ RegularLE a b := Iff.rfl
+
 /-- Multiplicative characterization of the natural partial order on `BandOrder B`:
 $a \le b \iff a b = a \land b a = a$. -/
 theorem bandOrder_le_iff_mul {B : Type*} [Semigroup B] [IsNormalBand B] {a b : B} :
@@ -849,10 +859,13 @@ lemma twoLevelBot_def (l r : Bool) :
 
 @[simp, grind =] theorem twoLevelTop_mul_twoLevelTop (r₁ r₂ : Bool) :
     twoLevelTop r₁ * twoLevelTop r₂ = twoLevelTop r₂ := rfl
+
 @[simp, grind =] theorem twoLevelBot_mul_twoLevelBot (l₁ r₁ l₂ r₂ : Bool) :
     twoLevelBot l₁ r₁ * twoLevelBot l₂ r₂ = twoLevelBot l₁ r₂ := rfl
+
 @[simp, grind =] theorem twoLevelTop_mul_twoLevelBot (r₁ l₂ r₂ : Bool) :
     twoLevelTop r₁ * twoLevelBot l₂ r₂ = twoLevelBot false r₂ := rfl
+
 @[simp, grind =] theorem twoLevelBot_mul_twoLevelTop (l₁ r₁ r₂ : Bool) :
     twoLevelBot l₁ r₁ * twoLevelTop r₂ = twoLevelBot l₁ r₂ := rfl
 

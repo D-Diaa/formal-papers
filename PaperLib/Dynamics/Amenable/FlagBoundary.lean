@@ -33,8 +33,11 @@ open scoped ENNReal Pointwise Topology
 namespace Matrix.SpecialLinearGroup
 
 private abbrev SL3R := SpecialLinearGroup (Fin 3) ℝ
+
 private abbrev SL3Z := SpecialLinearGroup (Fin 3) ℤ
+
 private abbrev M3R := Matrix (Fin 3) (Fin 3) ℝ
+
 private abbrev castR : SL3Z →* SL3R := SpecialLinearGroup.map (Int.castRingHom ℝ)
 
 /-! ### 1. Two-sided actions on groups and Stone–Čech boundaries -/
@@ -367,8 +370,10 @@ private lemma isCompact_frobUnitSphereSet : IsCompact frobUnitSphereSet := by
   exact abs_le.mp habs
 
 private abbrev FrobUnitSphere := ↥frobUnitSphereSet
+
 private instance instCompactSpaceFrobUnitSphere : CompactSpace FrobUnitSphere :=
   isCompact_iff_compactSpace.mp isCompact_frobUnitSphereSet
+
 private def normalizedSphereMap (γ : SL3Z) : FrobUnitSphere :=
   ⟨normalizedMatrix (castR γ), frobNorm_normalizedMatrix _⟩
 
@@ -1025,8 +1030,10 @@ theorem twoSidedFlagBoundaryContinuousConstSMul : @ContinuousConstSMul
     (twoSidedFlagBoundaryMulAction_smul p ω).symm⟩
 
 private def vecNorm (v : Fin 3 → ℝ) : ℝ := Real.sqrt (v ⬝ᵥ v)
+
 private lemma vecNorm_pos_of_ne_zero {v : Fin 3 → ℝ} (hv : v ≠ 0) : 0 < vecNorm v :=
   Real.sqrt_pos.mpr (dotProduct_self_pos_of_ne_zero hv)
+
 private def unitVec (v : Fin 3 → ℝ) : Fin 3 → ℝ := (vecNorm v)⁻¹ • v
 
 private lemma unitVec_dot_unitVec {v : Fin 3 → ℝ} (hv : v ≠ 0) : unitVec v ⬝ᵥ unitVec v = 1 := by

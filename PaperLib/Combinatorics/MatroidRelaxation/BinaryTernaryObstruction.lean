@@ -118,26 +118,34 @@ private lemma disjointSum_mapEmbedding_rank {α β : Type*} (M : Matroid α) (N 
 
 private lemma unif_two_four_isNonloop (p : Fin 4) : (unif 2 4).IsNonloop p := by
   rw [← indep_singleton, unif_indep_iff, encard_singleton]; decide
+
 private lemma unif_two_four_not_isColoop_zero : ¬ (unif 2 4).IsColoop (0 : Fin 4) := by
   rw [isColoop_iff_forall_mem_isBase]; push Not
   exact ⟨{1, 2}, (unif_isBase_iff (by decide)).mpr (by rw [encard_pair (by decide)]; decide),
     by decide⟩
+
 private lemma fanoMatroid_ncard_ground : fanoMatroid.E.ncard = 7 := by
   rw [fanoMatroid_ground, ncard_univ, Nat.card_fin]
+
 private lemma fanoMatroid_ground_ne_singleton (x : Fin 7) : fanoMatroid.E ≠ {x} := fun hEq ↦ by
   have h1 := congr_arg Set.ncard hEq; rw [fanoMatroid_ncard_ground, ncard_singleton] at h1; omega
+
 private lemma fanoMatroid_isNonloop (x : Fin 7) : fanoMatroid.IsNonloop x := by
   have : fanoMatroid.Connected := fanoMatroid_connected
   exact (not_isLoop_iff (mem_univ x)).mp (fun hL ↦
     fanoMatroid_ground_ne_singleton x hL.eq_singleton_of_connected)
+
 private lemma fanoMatroid_not_isColoop (x : Fin 7) : ¬ fanoMatroid.IsColoop x := by
   have : fanoMatroid.Connected := fanoMatroid_connected
   exact fun hC ↦ fanoMatroid_ground_ne_singleton x hC.eq_singleton_of_connected
+
 private lemma fanoMatroid_dual_isNonloop (x : Fin 7) : fanoMatroid✶.IsNonloop x :=
   (not_isLoop_iff (mem_univ x)).mp
     (by rw [dual_isLoop_iff_isColoop]; exact fanoMatroid_not_isColoop x)
+
 private lemma fanoMatroid_dual_not_isColoop (x : Fin 7) : ¬ fanoMatroid✶.IsColoop x := by
   rw [dual_isColoop_iff_isLoop]; exact (fanoMatroid_isNonloop x).not_isLoop
+
 private lemma fanoMatroid_dual_rank : fanoMatroid✶.rank = 4 := by
   have h := fanoMatroid.rank_add_dual_rank; rw [fanoMatroid_rank, fanoMatroid_ncard_ground] at h
   omega
@@ -145,11 +153,13 @@ private lemma fanoMatroid_dual_rank : fanoMatroid✶.rank = 4 := by
 private lemma IsIso.ncard_ground_eq {α β : Type*} {M : Matroid α} {N : Matroid β}
     (h : M.IsIso N) : M.E.ncard = N.E.ncard := by
   obtain ⟨e⟩ := h; have h1 := e.ncard_image Subset.rfl; rw [e.image_ground] at h1; exact h1.symm
+
 private lemma IsIso.finite_of {α β : Type*} {M : Matroid α} {N : Matroid β}
     (h : M.IsIso N) [N.Finite] : M.Finite :=
   let ⟨e⟩ := h
   have : Finite N.E := N.ground_finite.to_subtype
   ⟨Set.finite_coe_iff.mp (Finite.of_equiv N.E e.toEquiv.symm)⟩
+
 private lemma zmod3_ne_zero_iff (x : ZMod 3) (hx : x ≠ 0) : x = 1 ∨ x = -1 := by
   fin_cases x; exacts [absurd rfl hx, Or.inl rfl, Or.inr rfl]
 
@@ -214,15 +224,20 @@ section UniformObstructions
 /-- Ground-set cardinality of $U_{2, 5}$. -/
 theorem unif_two_five_ncard_ground : (unif 2 5).E.ncard = 5 := by
   rw [unif_ground, ncard_univ, Nat.card_fin]
+
 /-- Ground-set cardinality of $U_{3, 5}$. -/
 theorem unif_three_five_ncard_ground : (unif 3 5).E.ncard = 5 := by
   rw [unif_ground, ncard_univ, Nat.card_fin]
+
 /-- Rank of $U_{2, 5}$. -/
 theorem unif_two_five_rank : (unif 2 5).rank = 2 := by rw [unif_rank_eq]; decide
+
 /-- Rank of $U_{3, 5}$. -/
 theorem unif_three_five_rank : (unif 3 5).rank = 3 := by rw [unif_rank_eq]; decide
+
 /-- Duality between $U_{2, 5}$ and $U_{3, 5}$: `(unif 2 5)✶ = unif 3 5`. -/
 theorem unif_two_five_dual_eq : (unif 2 5)✶ = unif 3 5 := unif_dual_eq (by decide)
+
 /-- The five-point line `unif 2 5` ($U_{2, 5}$) is not binary. -/
 theorem not_isBinary_unif_two_five : ¬ (unif 2 5).IsBinary :=
   isExcludedMinorOf_isBinary_unif_two_four_and_not_two_five.2.1
@@ -273,12 +288,15 @@ theorem not_isTernary_unif_two_five : ¬ (unif 2 5).IsTernary := fun hT ↦ by
 /-- The five-point line `unif 2 5` ($U_{2, 5}$) is neither binary nor ternary. -/
 theorem not_isBinaryOrTernary_unif_two_five : ¬ (unif 2 5).IsBinaryOrTernary :=
   fun h ↦ h.elim not_isBinary_unif_two_five not_isTernary_unif_two_five
+
 /-- The uniform matroid `unif 3 5` ($U_{3, 5}$) is not binary. -/
 theorem not_isBinary_unif_three_five : ¬ (unif 3 5).IsBinary := by
   rw [← unif_two_five_dual_eq, isBinary_dual_iff]; exact not_isBinary_unif_two_five
+
 /-- The uniform matroid `unif 3 5` ($U_{3, 5}$) is not ternary. -/
 theorem not_isTernary_unif_three_five : ¬ (unif 3 5).IsTernary := by
   rw [← unif_two_five_dual_eq, isTernary_dual_iff]; exact not_isTernary_unif_two_five
+
 /-- The uniform matroid `unif 3 5` ($U_{3, 5}$) is neither binary nor ternary. -/
 theorem not_isBinaryOrTernary_unif_three_five : ¬ (unif 3 5).IsBinaryOrTernary := by
   rw [← unif_two_five_dual_eq, isBinaryOrTernary_dual_iff]
@@ -295,30 +313,37 @@ noncomputable def unifTwoFourDirectSumFano : Matroid (Fin 4 ⊕ Fin 7) :=
   ((unif 2 4).mapEmbedding Function.Embedding.inl).disjointSum
     (fanoMatroid.mapEmbedding Function.Embedding.inr)
     (disjoint_mapEmbedding_inl_inr (unif 2 4) fanoMatroid)
+
 /-- Unfolded definition of `Matroid.unifTwoFourDirectSumFano`. -/
 lemma unifTwoFourDirectSumFano_def : unifTwoFourDirectSumFano =
     ((unif 2 4).mapEmbedding Function.Embedding.inl).disjointSum
       (fanoMatroid.mapEmbedding Function.Embedding.inr)
       (disjoint_mapEmbedding_inl_inr (unif 2 4) fanoMatroid) := rfl
+
 /-- Canonical realization of $U_{2, 4} \oplus F_7^*$ on `Fin 4 ⊕ Fin 7`. -/
 noncomputable def unifTwoFourDirectSumFanoDual : Matroid (Fin 4 ⊕ Fin 7) :=
   ((unif 2 4).mapEmbedding Function.Embedding.inl).disjointSum
     (fanoMatroid✶.mapEmbedding Function.Embedding.inr)
     (disjoint_mapEmbedding_inl_inr (unif 2 4) fanoMatroid✶)
+
 /-- Unfolded definition of `Matroid.unifTwoFourDirectSumFanoDual`. -/
 lemma unifTwoFourDirectSumFanoDual_def : unifTwoFourDirectSumFanoDual =
     ((unif 2 4).mapEmbedding Function.Embedding.inl).disjointSum
       (fanoMatroid✶.mapEmbedding Function.Embedding.inr)
       (disjoint_mapEmbedding_inl_inr (unif 2 4) fanoMatroid✶) := rfl
+
 /-- Canonical realization of $U_{2, 4} \oplus_2 F_7$ on `Fin 4 ⊕ Fin 7`. -/
 noncomputable def unifTwoFourTwoSumFano : Matroid (Fin 4 ⊕ Fin 7) :=
   twoSumSum (unif 2 4) fanoMatroid 0 0
+
 /-- Unfolded definition of `Matroid.unifTwoFourTwoSumFano`. -/
 lemma unifTwoFourTwoSumFano_def :
     unifTwoFourTwoSumFano = twoSumSum (unif 2 4) fanoMatroid 0 0 := rfl
+
 /-- Canonical realization of $U_{2, 4} \oplus_2 F_7^*$ on `Fin 4 ⊕ Fin 7`. -/
 noncomputable def unifTwoFourTwoSumFanoDual : Matroid (Fin 4 ⊕ Fin 7) :=
   twoSumSum (unif 2 4) fanoMatroid✶ 0 0
+
 /-- Unfolded definition of `Matroid.unifTwoFourTwoSumFanoDual`. -/
 lemma unifTwoFourTwoSumFanoDual_def :
     unifTwoFourTwoSumFanoDual = twoSumSum (unif 2 4) fanoMatroid✶ 0 0 := rfl
@@ -326,11 +351,14 @@ lemma unifTwoFourTwoSumFanoDual_def :
 /-- Finiteness of `unifTwoFourDirectSumFano`. -/
 instance instFiniteUnifTwoFourDirectSumFano : unifTwoFourDirectSumFano.Finite :=
   ⟨Set.toFinite _⟩
+
 /-- Finiteness of `unifTwoFourDirectSumFanoDual`. -/
 instance instFiniteUnifTwoFourDirectSumFanoDual : unifTwoFourDirectSumFanoDual.Finite :=
   ⟨Set.toFinite _⟩
+
 /-- Finiteness of `unifTwoFourTwoSumFano`. -/
 instance instFiniteUnifTwoFourTwoSumFano : unifTwoFourTwoSumFano.Finite := ⟨Set.toFinite _⟩
+
 /-- Finiteness of `unifTwoFourTwoSumFanoDual`. -/
 instance instFiniteUnifTwoFourTwoSumFanoDual : unifTwoFourTwoSumFanoDual.Finite :=
   ⟨Set.toFinite _⟩
@@ -339,25 +367,30 @@ instance instFiniteUnifTwoFourTwoSumFanoDual : unifTwoFourTwoSumFanoDual.Finite 
 theorem unifTwoFourDirectSumFano_ncard_ground : unifTwoFourDirectSumFano.E.ncard = 11 := by
   rw [unifTwoFourDirectSumFano_def, disjointSum_mapEmbedding_ncard_ground, unif_ground,
     ncard_univ, Nat.card_fin, fanoMatroid_ncard_ground]
+
 /-- Ground-set cardinality of $U_{2, 4} \oplus F_7^*$: `11`. -/
 theorem unifTwoFourDirectSumFanoDual_ncard_ground :
     unifTwoFourDirectSumFanoDual.E.ncard = 11 := by
   rw [unifTwoFourDirectSumFanoDual_def, disjointSum_mapEmbedding_ncard_ground, unif_ground,
     ncard_univ, Nat.card_fin, dual_ground, fanoMatroid_ncard_ground]
+
 /-- Rank of $U_{2, 4} \oplus F_7$: `5`. -/
 theorem unifTwoFourDirectSumFano_rank : unifTwoFourDirectSumFano.rank = 5 := by
   rw [unifTwoFourDirectSumFano_def, disjointSum_mapEmbedding_rank, unif_rank_eq, fanoMatroid_rank]
   decide
+
 /-- Rank of $U_{2, 4} \oplus F_7^*$: `6`. -/
 theorem unifTwoFourDirectSumFanoDual_rank : unifTwoFourDirectSumFanoDual.rank = 6 := by
   rw [unifTwoFourDirectSumFanoDual_def, disjointSum_mapEmbedding_rank, unif_rank_eq,
     fanoMatroid_dual_rank]; decide
+
 /-- Ground-set cardinality of $U_{2, 4} \oplus_2 F_7$: `9`. -/
 theorem unifTwoFourTwoSumFano_ncard_ground : unifTwoFourTwoSumFano.E.ncard = 9 := by
   have h := twoSumSum_ncard_ground (N₁ := unif 2 4) (N₂ := fanoMatroid) (p₁ := 0) (p₂ := 0)
     (mem_univ 0) (mem_univ 0)
   rw [← unifTwoFourTwoSumFano_def, unif_ground, ncard_univ, Nat.card_fin,
     fanoMatroid_ncard_ground] at h; omega
+
 /-- Ground-set cardinality of $U_{2, 4} \oplus_2 F_7^*$: `9`. -/
 theorem unifTwoFourTwoSumFanoDual_ncard_ground :
     unifTwoFourTwoSumFanoDual.E.ncard = 9 := by
@@ -365,12 +398,14 @@ theorem unifTwoFourTwoSumFanoDual_ncard_ground :
     (mem_univ 0) (mem_univ 0)
   rw [← unifTwoFourTwoSumFanoDual_def, unif_ground, ncard_univ, Nat.card_fin, dual_ground,
     fanoMatroid_ncard_ground] at h; omega
+
 /-- Rank of $U_{2, 4} \oplus_2 F_7$: `4`. -/
 theorem unifTwoFourTwoSumFano_rank : unifTwoFourTwoSumFano.rank = 4 := by
   have h := twoSumSum_rank (N₁ := unif 2 4) (N₂ := fanoMatroid) (p₁ := 0) (p₂ := 0)
     (unif_two_four_isNonloop 0) (fanoMatroid_isNonloop 0)
     (Or.inl unif_two_four_not_isColoop_zero)
   rw [← unifTwoFourTwoSumFano_def, unif_rank_eq, fanoMatroid_rank] at h; omega
+
 /-- Rank of $U_{2, 4} \oplus_2 F_7^*$: `5`. -/
 theorem unifTwoFourTwoSumFanoDual_rank : unifTwoFourTwoSumFanoDual.rank = 5 := by
   have h := twoSumSum_rank (N₁ := unif 2 4) (N₂ := fanoMatroid✶) (p₁ := 0) (p₂ := 0)
@@ -384,6 +419,7 @@ theorem not_isBinaryOrTernary_unifTwoFourDirectSumFano :
   not_isBinaryOrTernary_of_hasIsoMinor
     (disjointSum_mapEmbedding_hasIsoMinor_left (unif 2 4) fanoMatroid) not_isBinary_unif_two_four
     (disjointSum_mapEmbedding_hasIsoMinor_right (unif 2 4) fanoMatroid) not_isTernary_fanoMatroid
+
 /-- $U_{2, 4} \oplus F_7^*$ is neither binary nor ternary. -/
 theorem not_isBinaryOrTernary_unifTwoFourDirectSumFanoDual :
     ¬ unifTwoFourDirectSumFanoDual.IsBinaryOrTernary :=
@@ -391,12 +427,14 @@ theorem not_isBinaryOrTernary_unifTwoFourDirectSumFanoDual :
     (disjointSum_mapEmbedding_hasIsoMinor_left (unif 2 4) fanoMatroid✶) not_isBinary_unif_two_four
     (disjointSum_mapEmbedding_hasIsoMinor_right (unif 2 4) fanoMatroid✶)
     not_isTernary_fanoMatroid_dual
+
 /-- $U_{2, 4} \oplus_2 F_7$ is neither binary nor ternary. -/
 theorem not_isBinaryOrTernary_unifTwoFourTwoSumFano :
     ¬ unifTwoFourTwoSumFano.IsBinaryOrTernary :=
   not_isBinaryOrTernary_twoSumSum (unif_two_four_isNonloop 0) (fanoMatroid_isNonloop 0)
     unif_two_four_not_isColoop_zero (fanoMatroid_not_isColoop 0)
     not_isBinary_unif_two_four not_isTernary_fanoMatroid
+
 /-- $U_{2, 4} \oplus_2 F_7^*$ is neither binary nor ternary. -/
 theorem not_isBinaryOrTernary_unifTwoFourTwoSumFanoDual :
     ¬ unifTwoFourTwoSumFanoDual.IsBinaryOrTernary :=
@@ -713,10 +751,13 @@ private def borderedCoreBin {m : ℕ} (B : Matrix (Fin m) (Fin m) ℤ) :
 
 private lemma borderedCoreBin_zero_zero {m : ℕ} (B : Matrix (Fin m) (Fin m) ℤ) :
     borderedCoreBin B 0 0 = 0 := rfl
+
 private lemma borderedCoreBin_zero_succ {m : ℕ} (B : Matrix (Fin m) (Fin m) ℤ) (j : Fin m) :
     borderedCoreBin B 0 j.succ = 1 := rfl
+
 private lemma borderedCoreBin_succ_zero {m : ℕ} (B : Matrix (Fin m) (Fin m) ℤ) (i : Fin m) :
     borderedCoreBin B i.succ 0 = 1 := rfl
+
 private lemma borderedCoreBin_succ_succ {m : ℕ} (B : Matrix (Fin m) (Fin m) ℤ) (i j : Fin m) :
     borderedCoreBin B i.succ j.succ = (B i j : ZMod 2) := rfl
 
@@ -962,18 +1003,23 @@ theorem not_isTernary_relax_borderedD2_of_det_eq_two {m : ℕ} (B : Matrix (Fin 
 def ag32Matrix : Matrix (Fin 4) (Fin 4) (ZMod 2) :=
   Matrix.of fun i j ↦ Fin.cases (Fin.cases 0 (fun _ ↦ 1) j)
     (fun i' ↦ Fin.cases 1 (fun j' ↦ (Matrix.oddCycleCoreThree i' j' : ZMod 2)) j) i
+
 /-- Unfolded definition of `Matroid.ag32Matrix`. -/
 lemma ag32Matrix_def : ag32Matrix = Matrix.of fun i j ↦ Fin.cases (Fin.cases 0 (fun _ ↦ 1) j)
     (fun i' ↦ Fin.cases 1 (fun j' ↦ (Matrix.oddCycleCoreThree i' j' : ZMod 2)) j) i := rfl
+
 /-- The rank-4 binary affine geometry $\mathrm{AG}(3, 2) = M[I_4 \mid D_2(C_3)]$ on
 `Fin 4 ⊕ Fin 4`. -/
 def ag32Matroid : Matroid (Fin 4 ⊕ Fin 4) := reducedVectorMatroid (ZMod 2) ag32Matrix
+
 /-- Unfolded definition of `Matroid.ag32Matroid`. -/
 lemma ag32Matroid_def : ag32Matroid = reducedVectorMatroid (ZMod 2) ag32Matrix := rfl
+
 /-- The canonical obstruction $\mathrm{AG}(3, 2)'$, obtained from `ag32Matroid` by relaxing
 `singleExchangeSet 0 0`. -/
 noncomputable def ag32PrimeMatroid : Matroid (Fin 4 ⊕ Fin 4) :=
   ag32Matroid.relax (singleExchangeSet 0 0)
+
 /-- Unfolded definition of `Matroid.ag32PrimeMatroid`. -/
 lemma ag32PrimeMatroid_def :
     ag32PrimeMatroid = ag32Matroid.relax (singleExchangeSet 0 0) := rfl
@@ -982,26 +1028,34 @@ lemma ag32PrimeMatroid_def :
 def t12Matrix : Matrix (Fin 6) (Fin 6) (ZMod 2) :=
   Matrix.of fun i j ↦ Fin.cases (Fin.cases 0 (fun _ ↦ 1) j)
     (fun i' ↦ Fin.cases 1 (fun j' ↦ (Matrix.oddCycleCoreFive i' j' : ZMod 2)) j) i
+
 /-- Unfolded definition of `Matroid.t12Matrix`. -/
 lemma t12Matrix_def : t12Matrix = Matrix.of fun i j ↦ Fin.cases (Fin.cases 0 (fun _ ↦ 1) j)
     (fun i' ↦ Fin.cases 1 (fun j' ↦ (Matrix.oddCycleCoreFive i' j' : ZMod 2)) j) i := rfl
+
 /-- The rank-6 binary matroid $T_{12} = M[I_6 \mid D_2(C_5)]$ on `Fin 6 ⊕ Fin 6`. -/
 def t12Matroid : Matroid (Fin 6 ⊕ Fin 6) := reducedVectorMatroid (ZMod 2) t12Matrix
+
 /-- Unfolded definition of `Matroid.t12Matroid`. -/
 lemma t12Matroid_def : t12Matroid = reducedVectorMatroid (ZMod 2) t12Matrix := rfl
+
 /-- The canonical obstruction $T_{12}'$, obtained from `t12Matroid` by relaxing
 `singleExchangeSet 0 0`. -/
 noncomputable def t12PrimeMatroid : Matroid (Fin 6 ⊕ Fin 6) :=
   t12Matroid.relax (singleExchangeSet 0 0)
+
 /-- Unfolded definition of `Matroid.t12PrimeMatroid`. -/
 lemma t12PrimeMatroid_def : t12PrimeMatroid = t12Matroid.relax (singleExchangeSet 0 0) := rfl
 
 /-- Finiteness of `ag32Matroid`. -/
 instance instFiniteAg32Matroid : ag32Matroid.Finite := ⟨Set.toFinite _⟩
+
 /-- Finiteness of `ag32PrimeMatroid`. -/
 instance instFiniteAg32PrimeMatroid : ag32PrimeMatroid.Finite := ⟨Set.toFinite _⟩
+
 /-- Finiteness of `t12Matroid`. -/
 instance instFiniteT12Matroid : t12Matroid.Finite := ⟨Set.toFinite _⟩
+
 /-- Finiteness of `t12PrimeMatroid`. -/
 instance instFiniteT12PrimeMatroid : t12PrimeMatroid.Finite := ⟨Set.toFinite _⟩
 
@@ -1009,15 +1063,18 @@ instance instFiniteT12PrimeMatroid : t12PrimeMatroid.Finite := ⟨Set.toFinite _
 theorem isCircuitHyperplane_singleExchangeSet_ag32Matroid :
     ag32Matroid.IsCircuitHyperplane (singleExchangeSet (0 : Fin 4) (0 : Fin 4)) :=
   isCircuitHyperplane_singleExchangeSet_borderedCoreBin Matrix.oddCycleCoreThree
+
 /-- `(singleExchangeSet 0 0)ᶜ` is a circuit–hyperplane of `ag32Matroid`. -/
 theorem isCircuitHyperplane_compl_singleExchangeSet_ag32Matroid :
     ag32Matroid.IsCircuitHyperplane (singleExchangeSet (0 : Fin 4) (0 : Fin 4))ᶜ :=
   isCircuitHyperplane_compl_singleExchangeSet_borderedCoreBin Matrix.oddCycleCoreThree
     (by decide) (by decide) (by decide) (by decide)
+
 /-- `singleExchangeSet 0 0` is a circuit–hyperplane of `t12Matroid`. -/
 theorem isCircuitHyperplane_singleExchangeSet_t12Matroid :
     t12Matroid.IsCircuitHyperplane (singleExchangeSet (0 : Fin 6) (0 : Fin 6)) :=
   isCircuitHyperplane_singleExchangeSet_borderedCoreBin Matrix.oddCycleCoreFive
+
 /-- `(singleExchangeSet 0 0)ᶜ` is a circuit–hyperplane of `t12Matroid`. -/
 theorem isCircuitHyperplane_compl_singleExchangeSet_t12Matroid :
     t12Matroid.IsCircuitHyperplane (singleExchangeSet (0 : Fin 6) (0 : Fin 6))ᶜ :=
@@ -1027,25 +1084,32 @@ theorem isCircuitHyperplane_compl_singleExchangeSet_t12Matroid :
 /-- Ground-set cardinality of $\mathrm{AG}(3, 2)$: `8`. -/
 theorem ag32Matroid_ncard_ground : ag32Matroid.E.ncard = 8 := by
   rw [ag32Matroid_def, reducedVectorMatroid_ncard_ground, Fintype.card_fin]
+
 /-- Ground-set cardinality of $\mathrm{AG}(3, 2)'$: `8`. -/
 theorem ag32PrimeMatroid_ncard_ground : ag32PrimeMatroid.E.ncard = 8 := by
   rw [ag32PrimeMatroid_def, relax_ground, ag32Matroid_ncard_ground]
+
 /-- Rank of $\mathrm{AG}(3, 2)$: `4`. -/
 theorem ag32Matroid_rank : ag32Matroid.rank = 4 := by
   rw [ag32Matroid_def, reducedVectorMatroid_rank, Fintype.card_fin]
+
 /-- Rank of $\mathrm{AG}(3, 2)'$: `4`. -/
 theorem ag32PrimeMatroid_rank : ag32PrimeMatroid.rank = 4 := by
   rw [ag32PrimeMatroid_def, isCircuitHyperplane_singleExchangeSet_ag32Matroid.relax_rank,
     ag32Matroid_rank]
+
 /-- Ground-set cardinality of $T_{12}$: `12`. -/
 theorem t12Matroid_ncard_ground : t12Matroid.E.ncard = 12 := by
   rw [t12Matroid_def, reducedVectorMatroid_ncard_ground, Fintype.card_fin]
+
 /-- Ground-set cardinality of $T_{12}'$: `12`. -/
 theorem t12PrimeMatroid_ncard_ground : t12PrimeMatroid.E.ncard = 12 := by
   rw [t12PrimeMatroid_def, relax_ground, t12Matroid_ncard_ground]
+
 /-- Rank of $T_{12}$: `6`. -/
 theorem t12Matroid_rank : t12Matroid.rank = 6 := by
   rw [t12Matroid_def, reducedVectorMatroid_rank, Fintype.card_fin]
+
 /-- Rank of $T_{12}'$: `6`. -/
 theorem t12PrimeMatroid_rank : t12PrimeMatroid.rank = 6 := by
   rw [t12PrimeMatroid_def, isCircuitHyperplane_singleExchangeSet_t12Matroid.relax_rank,
@@ -1057,24 +1121,29 @@ theorem not_isBinary_ag32PrimeMatroid : ¬ ag32PrimeMatroid.IsBinary :=
     isCircuitHyperplane_singleExchangeSet_ag32Matroid
     isCircuitHyperplane_compl_singleExchangeSet_ag32Matroid
     disjoint_compl_right (by rw [ag32Matroid_rank]; omega)
+
 /-- $\mathrm{AG}(3, 2)'$ is not ternary. -/
 theorem not_isTernary_ag32PrimeMatroid : ¬ ag32PrimeMatroid.IsTernary :=
   not_isTernary_relax_borderedD2_of_det_eq_two Matrix.oddCycleCoreThree
     (fun i j ↦ by fin_cases i <;> fin_cases j <;> decide) (by rw [Matrix.det_fin_three]; decide)
+
 /-- $\mathrm{AG}(3, 2)'$ is neither binary nor ternary. -/
 theorem not_isBinaryOrTernary_ag32PrimeMatroid : ¬ ag32PrimeMatroid.IsBinaryOrTernary :=
   fun h ↦ h.elim not_isBinary_ag32PrimeMatroid not_isTernary_ag32PrimeMatroid
+
 /-- $T_{12}'$ is not binary. -/
 theorem not_isBinary_t12PrimeMatroid : ¬ t12PrimeMatroid.IsBinary :=
   relax_not_isBinary_of_disjoint_isCircuitHyperplane
     isCircuitHyperplane_singleExchangeSet_t12Matroid
     isCircuitHyperplane_compl_singleExchangeSet_t12Matroid
     disjoint_compl_right (by rw [t12Matroid_rank]; omega)
+
 /-- $T_{12}'$ is not ternary. -/
 theorem not_isTernary_t12PrimeMatroid : ¬ t12PrimeMatroid.IsTernary :=
   not_isTernary_relax_borderedD2_of_det_eq_two Matrix.oddCycleCoreFive
     (fun i j ↦ by fin_cases i <;> fin_cases j <;> decide)
     (by rw [Matrix.det_succ_row_zero]; decide)
+
 /-- $T_{12}'$ is neither binary nor ternary. -/
 theorem not_isBinaryOrTernary_t12PrimeMatroid : ¬ t12PrimeMatroid.IsBinaryOrTernary :=
   fun h ↦ h.elim not_isBinary_t12PrimeMatroid not_isTernary_t12PrimeMatroid
@@ -1094,6 +1163,7 @@ def IsBinaryTernaryObstruction {α : Type*} (M : Matroid α) : Prop :=
   M.IsIso unifTwoFourDirectSumFano ∨ M.IsIso unifTwoFourDirectSumFanoDual ∨
   M.IsIso unifTwoFourTwoSumFano ∨ M.IsIso unifTwoFourTwoSumFanoDual ∨
   M.IsIso ag32PrimeMatroid ∨ M.IsIso t12PrimeMatroid
+
 /-- Unfolded definition of `Matroid.IsBinaryTernaryObstruction`. -/
 theorem isBinaryTernaryObstruction_def {α : Type*} (M : Matroid α) :
     M.IsBinaryTernaryObstruction =
@@ -1101,6 +1171,7 @@ theorem isBinaryTernaryObstruction_def {α : Type*} (M : Matroid α) :
        M.IsIso unifTwoFourDirectSumFano ∨ M.IsIso unifTwoFourDirectSumFanoDual ∨
        M.IsIso unifTwoFourTwoSumFano ∨ M.IsIso unifTwoFourTwoSumFanoDual ∨
        M.IsIso ag32PrimeMatroid ∨ M.IsIso t12PrimeMatroid) := rfl
+
 /-- Characterization of `Matroid.IsBinaryTernaryObstruction`. -/
 @[simp, grind =]
 theorem isBinaryTernaryObstruction_iff {α : Type*} {M : Matroid α} :
@@ -1191,14 +1262,17 @@ section Witnesses
 theorem ag32PrimeMatroid_isBinaryTernaryObstruction :
     ag32PrimeMatroid.IsBinaryTernaryObstruction :=
   Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inl (isIso_refl _)
+
 /-- Concrete positive witness: `t12PrimeMatroid` satisfies `IsBinaryTernaryObstruction`. -/
 theorem t12PrimeMatroid_isBinaryTernaryObstruction :
     t12PrimeMatroid.IsBinaryTernaryObstruction :=
   Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr (isIso_refl _)
+
 /-- Concrete negative witness: `unif 2 4` does not satisfy `IsBinaryTernaryObstruction`. -/
 theorem not_isBinaryTernaryObstruction_unif_two_four :
     ¬ (unif 2 4).IsBinaryTernaryObstruction := fun h ↦
   h.not_isBinaryOrTernary isTernary_unif_two_four.isBinaryOrTernary
+
 /-- Non-vacuity and non-tautology witnesses for `Matroid.IsBinaryTernaryObstruction`. -/
 theorem exists_isBinaryTernaryObstruction_and_not :
     (∃ M : Matroid (Fin 4 ⊕ Fin 4), M.IsBinaryTernaryObstruction) ∧

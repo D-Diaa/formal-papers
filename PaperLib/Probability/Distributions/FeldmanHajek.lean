@@ -77,18 +77,22 @@ private lemma countable_of_hilbertBasis {ι : Type*} (b : HilbertBasis ι ℝ H)
 
 private lemma memℓp_infty_of_abs_le {ι : Type*} {f : ι → ℝ} {C : ℝ} (h : ∀ i, |f i| ≤ C) :
     Memℓp f ∞ := ⟨C, by rintro _ ⟨i, rfl⟩; simpa [Real.norm_eq_abs] using h i⟩
+
 private lemma memℓp_infty_of_summable {ι : Type*} {f : ι → ℝ} (hf : Summable fun i ↦ |f i|) :
     Memℓp f ∞ := memℓp_infty_of_abs_le fun i ↦ hf.le_tsum i fun _ _ ↦ abs_nonneg _
+
 omit [CompleteSpace H] [SecondCountableTopology H] [MeasurableSpace H] [BorelSpace H] in
 private lemma clm_eq_of_basis {ι : Type*} (b : HilbertBasis ι ℝ H) {A B : H →L[ℝ] H}
     (h : ∀ j, A (b j) = B (b j)) : A = B :=
   ContinuousLinearMap.ext_on (Submodule.dense_iff_topologicalClosure_eq_top.2 b.dense_span)
     (by rintro _ ⟨j, rfl⟩; exact h j)
+
 omit [CompleteSpace H] [SecondCountableTopology H] [MeasurableSpace H] [BorelSpace H] in
 private lemma clm_eq_of_basis_inner {ι : Type*} (b : HilbertBasis ι ℝ H) {A B : H →L[ℝ] H}
     (h : ∀ i j, ⟪b i, A (b j)⟫_ℝ = ⟪b i, B (b j)⟫_ℝ) : A = B :=
   clm_eq_of_basis b fun j ↦ b.repr.injective (lp.ext (funext fun i ↦ by
     simp only [HilbertBasis.repr_apply_apply, h i j]))
+
 private lemma symm_isSymmetric_of_bijective {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (T : E →L[ℝ] E)
     (hT_symm : (T : E →ₗ[ℝ] E).IsSymmetric) (hT_bi : Function.Bijective (T : E →ₗ[ℝ] E)) :
@@ -105,6 +109,7 @@ private lemma symm_isSymmetric_of_bijective {E : Type*} [NormedAddCommGroup E]
         rw [← ContinuousLinearMap.comp_apply, hr, one_apply_eq_self]
     _ = ⟪T (T_inv x), T_inv y⟫_ℝ := (hT_symm _ _).symm
     _ = ⟪x, T_inv y⟫_ℝ := by rw [← ContinuousLinearMap.comp_apply, hr, one_apply_eq_self]
+
 private lemma denseRange_of_isSymmetric_ker_eq_bot {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] (T : E →L[ℝ] E)
     (hT_symm : (T : E →ₗ[ℝ] E).IsSymmetric) (hT_ker : LinearMap.ker (T : E →ₗ[ℝ] E) = ⊥) :
@@ -119,6 +124,7 @@ private lemma denseRange_of_isSymmetric_ker_eq_bot {E : Type*} [NormedAddCommGro
     exact (Submodule.eq_bot_iff _).1 hT_ker y (LinearMap.mem_ker.2 hTy)
   ext x; simp only [Set.mem_univ, iff_true]
   have hx : x ∈ (⊤ : Submodule ℝ E) := Submodule.mem_top; rwa [← hcl] at hx
+
 private lemma isGaussian_eq_of_charFun_hasSum {s : Type*} {ν μ : Measure H}
     [IsProbabilityMeasure ν] [IsGaussian μ] (hmean : μ[id] = 0)
     (hcf : ∀ t : H, ∃ f : s → ℝ, HasSum f ⟪centeredCovarianceOperator μ t, t⟫_ℝ ∧
@@ -126,6 +132,7 @@ private lemma isGaussian_eq_of_charFun_hasSum {s : Type*} {ν μ : Measure H}
     ν = μ := by
   refine Measure.ext_of_charFun (funext fun t ↦ ?_)
   obtain ⟨f, hf, hcf_t⟩ := hcf t; rw [hcf_t, hf.tsum_eq, IsGaussian.charFun_inner_eq t, hmean]
+
 private lemma infinitePi_gaussianReal_measureEquiv_of_countable {ι : Type*} [Countable ι]
     {lam : ι → ℝ} (hlam : ∀ i, 0 < lam i) (hsum : Summable fun i : ι ↦ (lam i - 1) ^ 2) :
     MeasureEquiv (Measure.infinitePi fun i : ι ↦ gaussianReal 0 (NNReal.mk (lam i) (hlam i).le))

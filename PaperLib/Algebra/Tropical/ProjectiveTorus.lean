@@ -85,6 +85,7 @@ theorem vecAdd_assoc (u v w : ι → ℝ) : vecAdd (vecAdd u v) w = vecAdd u (ve
   funext fun _ ↦ max_assoc _ _ _
 
 @[simp] theorem vecAdd_self (v : ι → ℝ) : vecAdd v v = v := funext fun i ↦ max_self (v i)
+
 @[simp] theorem zero_vecSmul (v : ι → ℝ) : vecSmul 0 v = v := funext fun i ↦ zero_add (v i)
 
 theorem add_vecSmul (a b : ℝ) (v : ι → ℝ) : vecSmul (a + b) v = vecSmul a (vecSmul b v) :=
@@ -188,6 +189,7 @@ def toQuotientEquiv :
 
 @[simp, grind =] theorem toQuotientEquiv_apply (x : TropicalProjectiveTorus ι) :
     toQuotientEquiv x = x.toQuotient := by rfl
+
 @[simp, grind =] theorem toQuotientEquiv_symm_apply
     (q : (ι → ℝ) ⧸ Submodule.span ℝ {(1 : ι → ℝ)}) :
     toQuotientEquiv.symm q = ofQuot q := by rfl
@@ -223,10 +225,13 @@ theorem mk_eq_mk_iff_sub {x y : ι → ℝ} : mk x = mk y ↔ ∃ c : ℝ, ∀ i
 
 @[simp] theorem mk_const (c : ℝ) : mk (Function.const ι c) = 0 := by
   rw [← map_zero (mk (ι := ι)), mk_eq_mk_iff]; exact ⟨c, fun _ ↦ by simp⟩
+
 @[simp] theorem mk_add_const (x : ι → ℝ) (c : ℝ) : mk (fun i ↦ x i + c) = mk x :=
   mk_eq_mk_iff.mpr ⟨c, fun _ ↦ rfl⟩
+
 @[simp] theorem mk_const_add (c : ℝ) (x : ι → ℝ) : mk (fun i ↦ c + x i) = mk x :=
   mk_eq_mk_iff.mpr ⟨c, fun i ↦ add_comm c (x i)⟩
+
 @[simp] theorem mk_vecSmul (a : ℝ) (v : ι → ℝ) : mk (MaxTropical.vecSmul a v) = mk v :=
   mk_const_add a v
 
@@ -248,10 +253,13 @@ def repAt (i₀ : ι) : TropicalProjectiveTorus ι →ₗ[ℝ] (ι → ℝ) :=
     (diagSpan_le_ker_repAtAux i₀)).comp toQuotientEquiv.toLinearMap
 
 theorem repAt_def (i₀ : ι) (x : ι → ℝ) : repAt i₀ (mk x) = fun i ↦ x i - x i₀ := by rfl
+
 @[simp, grind =] theorem repAt_apply_mk (i₀ : ι) (x : ι → ℝ) (i : ι) :
     repAt i₀ (mk x) i = x i - x i₀ := by rfl
+
 @[simp] theorem repAt_apply_self (i₀ : ι) (x : TropicalProjectiveTorus ι) :
     repAt i₀ x i₀ = 0 := by obtain ⟨v, rfl⟩ := exists_mk x; simp
+
 @[simp] theorem mk_repAt (i₀ : ι) (x : TropicalProjectiveTorus ι) : mk (repAt i₀ x) = x := by
   obtain ⟨v, rfl⟩ := exists_mk x
   exact mk_eq_mk_iff.mpr ⟨-v i₀, fun i ↦ by simp [sub_eq_add_neg]⟩
@@ -263,8 +271,10 @@ theorem repAt_unique {i₀ : ι} {v : ι → ℝ} {x : TropicalProjectiveTorus �
 theorem repAt_changeBase (i₀ i₁ : ι) (x : TropicalProjectiveTorus ι) (i : ι) :
     repAt i₁ x i = repAt i₀ x i - repAt i₀ x i₁ := by
   obtain ⟨v, rfl⟩ := exists_mk x; simp only [repAt_apply_mk]; ring
+
 theorem repAt_add (i₀ : ι) (x y : TropicalProjectiveTorus ι) :
     repAt i₀ (x + y) = repAt i₀ x + repAt i₀ y := map_add (repAt i₀) x y
+
 theorem repAt_smul (i₀ : ι) (c : ℝ) (x : TropicalProjectiveTorus ι) :
     repAt i₀ (c • x) = c • repAt i₀ x := map_smul (repAt i₀) c x
 
@@ -298,10 +308,13 @@ noncomputable def equivCoordDiff (i₀ : ι) :
 
 theorem equivCoordDiff_def (i₀ : ι) (x : TropicalProjectiveTorus ι) :
     equivCoordDiff i₀ x = fun i ↦ repAt i₀ x i.1 := by rfl
+
 @[simp, grind =] theorem equivCoordDiff_apply (i₀ : ι) (x : ι → ℝ) (i : {j : ι // j ≠ i₀}) :
     equivCoordDiff i₀ (mk x) i = x i.1 - x i₀ := by rfl
+
 theorem equivCoordDiff_apply_repAt (i₀ : ι) (x : TropicalProjectiveTorus ι)
     (i : {j : ι // j ≠ i₀}) : equivCoordDiff i₀ x i = repAt i₀ x i.1 := by rfl
+
 @[simp, grind =] theorem repAt_equivCoordDiff_symm_of_ne (i₀ : ι) (y : {j : ι // j ≠ i₀} → ℝ)
     {i : ι} (hi : i ≠ i₀) : repAt i₀ ((equivCoordDiff i₀).symm y) i = y ⟨i, hi⟩ :=
   congrFun ((equivCoordDiff i₀).apply_symm_apply y) ⟨i, hi⟩
@@ -514,6 +527,7 @@ def permuteLinearEquiv (σ : Equiv.Perm ι) :
 
 @[simp, grind =] theorem permuteLinearEquiv_apply_mk (σ : Equiv.Perm ι) (x : ι → ℝ) :
     permuteLinearEquiv σ (mk x) = mk (fun i ↦ x (σ⁻¹ i)) := by rfl
+
 @[simp, grind =] theorem permuteLinearEquiv_symm_apply_mk (σ : Equiv.Perm ι) (x : ι → ℝ) :
     (permuteLinearEquiv σ).symm (mk x) = mk (fun i ↦ x (σ i)) := by
   change mk (fun i ↦ x ((σ⁻¹)⁻¹ i)) = _; simp
@@ -544,9 +558,11 @@ noncomputable def permuteEquiv [Fintype ι] [Nonempty ι] (σ : Equiv.Perm ι) :
 
 theorem permuteEquiv_def [Fintype ι] [Nonempty ι] (σ : Equiv.Perm ι)
     (v : TropicalProjectiveTorus ι) : permuteEquiv σ v = permuteLinearEquiv σ v := by rfl
+
 @[simp, grind =] theorem permuteEquiv_apply_mk [Fintype ι] [Nonempty ι]
     (σ : Equiv.Perm ι) (x : ι → ℝ) :
     permuteEquiv σ (mk x) = mk (fun i ↦ x (σ⁻¹ i)) := permuteLinearEquiv_apply_mk σ x
+
 @[simp, grind =] theorem permuteEquiv_symm_apply_mk [Fintype ι] [Nonempty ι]
     (σ : Equiv.Perm ι) (x : ι → ℝ) :
     (permuteEquiv σ).symm (mk x) = mk (fun i ↦ x (σ i)) := permuteLinearEquiv_symm_apply_mk σ x
@@ -633,6 +649,7 @@ noncomputable def coordDiffHomeomorph (i₀ : ι) :
 
 @[simp, grind =] theorem coordDiffHomeomorph_apply (i₀ : ι) (x : TropicalProjectiveTorus ι) :
     coordDiffHomeomorph i₀ x = equivCoordDiff i₀ x := by rfl
+
 @[simp, grind =] theorem coordDiffHomeomorph_symm_apply
     (i₀ : ι) (y : {i : ι // i ≠ i₀} → ℝ) :
     (coordDiffHomeomorph i₀).symm y = (equivCoordDiff i₀).symm y := by rfl
@@ -701,6 +718,7 @@ noncomputable def toQuotientIsometryEquiv :
 
 @[simp, grind =] theorem toQuotientIsometryEquiv_apply (u : TropicalProjectiveTorus ι) :
     toQuotientIsometryEquiv u = (2 : ℝ) • toQuotientEquiv u := by rfl
+
 @[simp, grind =] theorem toQuotientIsometryEquiv_symm_apply
     (q : (ι → ℝ) ⧸ Submodule.span ℝ {(1 : ι → ℝ)}) :
     toQuotientIsometryEquiv.symm q = (2⁻¹ : ℝ) • toQuotientEquiv.symm q := by rfl
@@ -726,6 +744,7 @@ noncomputable def quotientHomeomorph :
 
 @[simp, grind =] theorem quotientHomeomorph_apply (u : TropicalProjectiveTorus ι) :
     quotientHomeomorph u = toQuotientEquiv u := by rfl
+
 @[simp, grind =] theorem quotientHomeomorph_symm_apply
     (q : (ι → ℝ) ⧸ Submodule.span ℝ {(1 : ι → ℝ)}) :
     quotientHomeomorph.symm q = toQuotientEquiv.symm q := by rfl
@@ -814,11 +833,14 @@ theorem isTropConvex_iff_repAt (i₀ : ι) (S : Set (TropicalProjectiveTorus ι)
 
 theorem isTropConvex_univ : IsTropConvex (Set.univ : Set (TropicalProjectiveTorus ι)) :=
   fun _ _ _ _ _ _ ↦ Set.mem_univ _
+
 theorem isTropConvex_empty : IsTropConvex (∅ : Set (TropicalProjectiveTorus ι)) :=
   fun _ _ hu ↦ False.elim hu
+
 theorem isTropConvex_sInter {𝒞 : Set (Set (TropicalProjectiveTorus ι))}
     (h𝒞 : ∀ S ∈ 𝒞, IsTropConvex S) : IsTropConvex (⋂₀ 𝒞) :=
   fun _ _ hu hv x y S hS ↦ h𝒞 S hS (hu S hS) (hv S hS) x y
+
 theorem isTropConvex_inter {S T : Set (TropicalProjectiveTorus ι)}
     (hS : IsTropConvex S) (hT : IsTropConvex T) : IsTropConvex (S ∩ T) :=
   fun _ _ hu hv x y ↦ ⟨hS hu.1 hv.1 x y, hT hu.2 hv.2 x y⟩
@@ -829,15 +851,20 @@ def tropConvHull (V : Set (TropicalProjectiveTorus ι)) : Set (TropicalProjectiv
 
 theorem tropConvHull_def (V : Set (TropicalProjectiveTorus ι)) :
     tropConvHull V = ⋂₀ {S : Set (TropicalProjectiveTorus ι) | V ⊆ S ∧ IsTropConvex S} := by rfl
+
 theorem subset_tropConvHull (V : Set (TropicalProjectiveTorus ι)) : V ⊆ tropConvHull V :=
   fun _ hx _ hS ↦ hS.1 hx
+
 theorem isTropConvex_tropConvHull (V : Set (TropicalProjectiveTorus ι)) :
     IsTropConvex (tropConvHull V) := isTropConvex_sInter fun _ hS ↦ hS.2
+
 theorem tropConvHull_min {V S : Set (TropicalProjectiveTorus ι)}
     (hVS : V ⊆ S) (hS : IsTropConvex S) : tropConvHull V ⊆ S := Set.sInter_subset_of_mem ⟨hVS, hS⟩
+
 theorem tropConvHull_mono {U V : Set (TropicalProjectiveTorus ι)} (hUV : U ⊆ V) :
     tropConvHull U ⊆ tropConvHull V :=
   tropConvHull_min (hUV.trans (subset_tropConvHull V)) (isTropConvex_tropConvHull V)
+
 theorem tropConvHull_eq_self {S : Set (TropicalProjectiveTorus ι)} (hS : IsTropConvex S) :
     tropConvHull S = S :=
   Set.Subset.antisymm (tropConvHull_min Set.Subset.rfl hS) (subset_tropConvHull S)
@@ -995,6 +1022,7 @@ theorem tropConvHull_range_eq_tropFinConvHull {κ : Type*} [Fintype κ] [Nonempt
 
 theorem left_mem_tropSegment (u v : TropicalProjectiveTorus ι) : u ∈ tropSegment u v :=
   apply_mem_tropFinConvHull ![u, v] 0
+
 theorem right_mem_tropSegment (u v : TropicalProjectiveTorus ι) : v ∈ tropSegment u v :=
   apply_mem_tropFinConvHull ![u, v] 1
 

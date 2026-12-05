@@ -121,6 +121,7 @@ theorem roumieuNorm_nonneg {ω : ℝ → ℝ} {n : ℕ} (lam : ℝ) (f : Periodi
   by_cases hne : {C : ℝ | HasRoumieuBound ω lam f C}.Nonempty
   · exact le_csInf hne fun _ hC ↦ hC.2.2.1
   · rw [roumieuNorm, Set.not_nonempty_iff_eq_empty.1 hne, Real.sInf_empty]
+
 theorem hasRoumieuBound_roumieuNorm {ω : ℝ → ℝ} {n : ℕ} {lam : ℝ} {f : PeriodicTorus n → ℂ}
     (hf : ∃ C, HasRoumieuBound ω lam f C) :
     HasRoumieuBound ω lam f (roumieuNorm ω lam f) := by
@@ -131,9 +132,11 @@ theorem hasRoumieuBound_roumieuNorm {ω : ℝ → ℝ} {n : ℕ} {lam : ℝ} {f 
   rw [← div_le_iff₀ hw]
   exact le_csInf ⟨C₀, hC₀⟩ fun C hC ↦ (div_le_iff₀ hw).2
     (by simpa only [bmtMatrixSeq_eq_exp_youngConjugate] using hC.2.2.2 α x)
+
 theorem roumieuNorm_le_of_bound {ω : ℝ → ℝ} {n : ℕ} {lam C : ℝ} {f : PeriodicTorus n → ℂ}
     (hf : HasRoumieuBound ω lam f C) : roumieuNorm ω lam f ≤ C :=
   csInf_le ⟨0, fun _ h ↦ h.2.2.1⟩ hf
+
 theorem roumieuNorm_zero {ω : ℝ → ℝ} {n : ℕ} {lam : ℝ} (hlam : 0 < lam) :
     roumieuNorm ω lam (0 : PeriodicTorus n → ℂ) = 0 :=
   le_antisymm (roumieuNorm_le_of_bound (hasRoumieuBound_zero ω hlam)) (roumieuNorm_nonneg _ _)
@@ -163,15 +166,21 @@ instance : CoeFun (RoumieuBanach ω n k) (fun _ ↦ PeriodicTorus n → ℂ) := 
 theorem ext {f g : RoumieuBanach ω n k} (h : (f : PeriodicTorus n → ℂ) = g) : f = g := Subtype.ext h
 
 instance : Zero (RoumieuBanach ω n k) := ⟨⟨0, 0, hasRoumieuBound_zero ω (by positivity)⟩⟩
+
 instance : Inhabited (RoumieuBanach ω n k) := ⟨0⟩
+
 instance : Add (RoumieuBanach ω n k) :=
   ⟨fun f g ↦ ⟨f.1 + g.1, let ⟨Cf, hf⟩ := f.2; let ⟨Cg, hg⟩ := g.2; ⟨Cf + Cg, hf.add hg⟩⟩⟩
+
 instance : Neg (RoumieuBanach ω n k) := ⟨fun f ↦ ⟨-f.1, let ⟨C, hf⟩ := f.2; ⟨C, hf.neg⟩⟩⟩
+
 instance : Sub (RoumieuBanach ω n k) :=
   ⟨fun f g ↦ ⟨f.1 - g.1, let ⟨Cf, hf⟩ := f.2; let ⟨Cg, hg⟩ := g.2
     ⟨Cf + Cg, by simpa only [sub_eq_add_neg] using hf.add hg.neg⟩⟩⟩
+
 instance : SMul ℂ (RoumieuBanach ω n k) :=
   ⟨fun c f ↦ ⟨c • f.1, let ⟨C, hf⟩ := f.2; ⟨‖c‖ * C, hf.smul c⟩⟩⟩
+
 instance : SMul ℝ (RoumieuBanach ω n k) := ⟨fun r f ↦ (r : ℂ) • f⟩
 
 instance : AddCommGroup (RoumieuBanach ω n k) where
@@ -201,6 +210,7 @@ instance : IsScalarTower ℝ ℂ (RoumieuBanach ω n k) :=
 
 @[simp] theorem coe_neg (f : RoumieuBanach ω n k) :
     ((-f : RoumieuBanach ω n k) : PeriodicTorus n → ℂ) = -f.1 := rfl
+
 @[simp] theorem coe_sub (f g : RoumieuBanach ω n k) :
     ((f - g : RoumieuBanach ω n k) : PeriodicTorus n → ℂ) = f.1 - g.1 := rfl
 

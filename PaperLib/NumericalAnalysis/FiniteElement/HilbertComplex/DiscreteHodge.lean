@@ -51,27 +51,33 @@ variable {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
 @[expose] def projSubspaceL [CompleteSpace W] (V : Submodule ℝ W) (hV : IsClosed (V : Set W)) :
     W →L[ℝ] W :=
   have : CompleteSpace V := hV.completeSpace_coe; V.starProjection
+
 /-- Every value of `projSubspaceL V hV` lies in `V`. -/
 theorem projSubspaceL_mem [CompleteSpace W] (V : Submodule ℝ W) (hV : IsClosed (V : Set W))
     (u : W) : projSubspaceL V hV u ∈ V :=
   have : CompleteSpace V := hV.completeSpace_coe; V.starProjection_apply_mem u
+
 /-- `projSubspaceL V hV` fixes every element of `V`. -/
 @[simp] theorem projSubspaceL_of_mem [CompleteSpace W] (V : Submodule ℝ W)
     (hV : IsClosed (V : Set W)) {v : W} (hv : v ∈ V) : projSubspaceL V hV v = v :=
   have : CompleteSpace V := hV.completeSpace_coe; Submodule.starProjection_eq_self_iff.mpr hv
+
 /-- The residual `u - projSubspaceL V hV u` is orthogonal to `V`. -/
 theorem sub_projSubspaceL_mem_orthogonal [CompleteSpace W] (V : Submodule ℝ W)
     (hV : IsClosed (V : Set W)) (u : W) : u - projSubspaceL V hV u ∈ Vᗮ :=
   have : CompleteSpace V := hV.completeSpace_coe; V.sub_starProjection_mem_orthogonal u
+
 /-- If `u` is orthogonal to `V`, then `projSubspaceL V hV u = 0`. -/
 theorem projSubspaceL_eq_zero_of_mem_orthogonal [CompleteSpace W] {V : Submodule ℝ W}
     (hV : IsClosed (V : Set W)) {u : W} (hu : u ∈ Vᗮ) : projSubspaceL V hV u = 0 := by
   have : CompleteSpace V := hV.completeSpace_coe
   exact Submodule.eq_starProjection_of_mem_orthogonal V.zero_mem (by rwa [sub_zero])
+
 /-- Orthogonal projection `projSubspaceL V hV` is nonexpansive: `‖P_V u‖ ≤ ‖u‖`. -/
 theorem norm_projSubspaceL_le [CompleteSpace W] (V : Submodule ℝ W) (hV : IsClosed (V : Set W))
     (u : W) : ‖projSubspaceL V hV u‖ ≤ ‖u‖ :=
   have : CompleteSpace V := hV.completeSpace_coe; V.norm_starProjection_apply_le u
+
 /-- Best-approximation property of `projSubspaceL V hV` in `W`. -/
 theorem norm_sub_projSubspaceL_le [CompleteSpace W] (V : Submodule ℝ W)
     (hV : IsClosed (V : Set W)) (u : W) {v : W} (hv : v ∈ V) :
@@ -83,18 +89,23 @@ theorem norm_sub_projSubspaceL_le [CompleteSpace W] (V : Submodule ℝ W)
   rw [show u - v = (u - projSubspaceL V hV u) + (projSubspaceL V hV u - v) by abel,
     norm_add_sq_real, horth]
   linarith [sq_nonneg ‖projSubspaceL V hV u - v‖]
+
 /-- The best-approximation error `inf_{v ∈ V} ‖u - v‖` of `u` from a submodule `V`. -/
 @[expose] def bestApproxError (V : Submodule ℝ W) (u : W) : ℝ := Metric.infDist u (V : Set W)
+
 /-- Definitional unfolding of `bestApproxError`. -/
 theorem bestApproxError_def (V : Submodule ℝ W) (u : W) :
     bestApproxError V u = Metric.infDist u (V : Set W) := rfl
+
 /-- `bestApproxError V u` is nonnegative. -/
 theorem bestApproxError_nonneg (V : Submodule ℝ W) (u : W) : 0 ≤ bestApproxError V u :=
   Metric.infDist_nonneg
+
 /-- `bestApproxError V u` is bounded above by `‖u - v‖` for any `v ∈ V`. -/
 theorem bestApproxError_le (V : Submodule ℝ W) (u : W) {v : W} (hv : v ∈ V) :
     bestApproxError V u ≤ ‖u - v‖ := by
   rw [bestApproxError_def, ← dist_eq_norm]; exact Metric.infDist_le_dist_of_mem hv
+
 /-- Characterization of `bestApproxError V u` as an infimum over `V`. -/
 theorem bestApproxError_eq_sInf (V : Submodule ℝ W) (u : W) :
     bestApproxError V u = sInf ((fun v : V ↦ ‖u - (v : W)‖) '' Set.univ) := by
@@ -104,6 +115,7 @@ theorem bestApproxError_eq_sInf (V : Submodule ℝ W) (u : W) :
   refine le_antisymm (le_csInf hne fun _ ⟨v, _, hv⟩ ↦ hv ▸ bestApproxError_le V u v.2) ?_
   rw [bestApproxError_def, Metric.infDist_eq_iInf]
   exact le_ciInf fun v ↦ (dist_eq_norm u v.1).symm ▸ csInf_le hbdd ⟨v, trivial, rfl⟩
+
 /-- On a Hilbert space, `bestApproxError V u` is attained by `projSubspaceL V hV u`. -/
 theorem bestApproxError_eq_norm_sub_projSubspaceL [CompleteSpace W] (V : Submodule ℝ W)
     (hV : IsClosed (V : Set W)) (u : W) : bestApproxError V u = ‖u - projSubspaceL V hV u‖ := by
@@ -130,12 +142,14 @@ structure IsDiscreteSubcomplexStep (d : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodul
   le_domain : V₀ ≤ d.domain
   /-- `d` maps `V₀` into `V₁`. -/
   apply_mem : ∀ {x : W₀}, x ∈ V₀ → ∀ hdom : x ∈ d.domain, d ⟨x, hdom⟩ ∈ V₁
+
 @[grind =] theorem isDiscreteSubcomplexStep_iff {d : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀}
     {V₁ : Submodule ℝ W₁} :
     IsDiscreteSubcomplexStep d V₀ V₁ ↔ IsClosed (V₀ : Set W₀) ∧ IsClosed (V₁ : Set W₁) ∧
       V₀ ≤ d.domain ∧ ∀ {x : W₀}, x ∈ V₀ → ∀ hdom : x ∈ d.domain, d ⟨x, hdom⟩ ∈ V₁ :=
   ⟨fun h ↦ ⟨h.isClosed_dom, h.isClosed_cod, h.le_domain, h.apply_mem⟩,
     fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩⟩
+
 /-- Finite-dimensional conforming subspaces automatically form a closed discrete subcomplex step. -/
 theorem IsDiscreteSubcomplexStep.of_finiteDimensional {d : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀}
     {V₁ : Submodule ℝ W₁} [FiniteDimensional ℝ V₀] [FiniteDimensional ℝ V₁]
@@ -143,6 +157,7 @@ theorem IsDiscreteSubcomplexStep.of_finiteDimensional {d : W₀ →ₗ.[ℝ] W�
     (happ : ∀ {x : W₀}, x ∈ V₀ → ∀ hd : x ∈ d.domain, d ⟨x, hd⟩ ∈ V₁) :
     IsDiscreteSubcomplexStep d V₀ V₁ :=
   ⟨V₀.isClosed_of_finiteDimensional, V₁.isClosed_of_finiteDimensional, hdom, happ⟩
+
 /-- A conforming discrete subcomplex `(V₀, V₁, V₂)` for a cochain pair `(d₀, d₁)`. -/
 structure IsDiscreteSubcomplex (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂) (V₀ : Submodule ℝ W₀)
     (V₁ : Submodule ℝ W₁) (V₂ : Submodule ℝ W₂) : Prop where
@@ -150,6 +165,7 @@ structure IsDiscreteSubcomplex (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →�
   fst : IsDiscreteSubcomplexStep d₀ V₀ V₁
   /-- Second discrete subcomplex step `(V₁, V₂)` for `d₁`. -/
   snd : IsDiscreteSubcomplexStep d₁ V₁ V₂
+
 @[simp, grind =] theorem isDiscreteSubcomplex_iff {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W₁ →ₗ.[ℝ] W₂}
     {V₀ : Submodule ℝ W₀} {V₁ : Submodule ℝ W₁} {V₂ : Submodule ℝ W₂} :
     IsDiscreteSubcomplex d₀ d₁ V₀ V₁ V₂ ↔
@@ -181,30 +197,37 @@ variable {W₀ W₁ : Type*} [NormedAddCommGroup W₀] [InnerProductSpace ℝ W�
       rintro ⟨z, hz1, hz2⟩
       exact Subtype.ext <| hz2.symm.trans (congrArg (fun w ↦ d w) (Subtype.ext hz1))
     rw [hpre]; exact hcl.preimage (continuous_subtype_val.prodMap continuous_subtype_val)
+
 /-- Pointwise evaluation of `discreteDiffL hcl hstep` agrees with `d`. -/
 @[simp] theorem discreteDiffL_coe_apply (hcl : d.IsClosed)
     (hstep : IsDiscreteSubcomplexStep d V₀ V₁) (x : V₀) :
     (discreteDiffL hcl hstep x : W₁) = d ⟨x.1, hstep.le_domain x.2⟩ := rfl
+
 /-- Discrete differential as an everywhere-defined closed partial linear map `V₀ →ₗ.[ℝ] V₁`. -/
 @[expose] def discreteDiff (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexStep d V₀ V₁) :
     V₀ →ₗ.[ℝ] V₁ :=
   toClosedLinearPMap (discreteDiffL hcl hstep)
+
 /-- Definitional unfolding of `discreteDiff`. -/
 theorem discreteDiff_def (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexStep d V₀ V₁) :
     discreteDiff hcl hstep = toClosedLinearPMap (discreteDiffL hcl hstep) := rfl
+
 /-- `discreteDiff hcl hstep` is a closed partial linear operator. -/
 theorem isClosed_discreteDiff (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexStep d V₀ V₁) :
     (discreteDiff hcl hstep).IsClosed := isClosed_toClosedLinearPMap _
+
 /-- `discreteDiff hcl hstep` has dense domain `⊤` in `V₀`. -/
 theorem dense_discreteDiff_domain (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexStep d V₀ V₁) :
     Dense ((discreteDiff hcl hstep).domain : Set V₀) :=
   dense_toClosedLinearPMap_domain _
+
 /-- Bounded discrete codifferential `(discreteDiffL hcl hstep)* : V₁ →L[ℝ] V₀`. -/
 @[expose] def discreteCodiffL (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexStep d V₀ V₁) :
     V₁ →L[ℝ] V₀ :=
   have : CompleteSpace V₀ := hstep.isClosed_dom.completeSpace_coe
   have : CompleteSpace V₁ := hstep.isClosed_cod.completeSpace_coe
   ContinuousLinearMap.adjoint (discreteDiffL hcl hstep)
+
 /-- Adjoint characterization `⟪d_h* y, u⟫ = ⟪y, d u⟫` of `discreteCodiffL`. -/
 theorem inner_discreteCodiffL (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
     (y : V₁) (u : V₀) :
@@ -214,6 +237,7 @@ theorem inner_discreteCodiffL (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexSt
   have : CompleteSpace V₁ := hstep.isClosed_cod.completeSpace_coe
   change ⟪ContinuousLinearMap.adjoint (discreteDiffL hcl hstep) y, u⟫_ℝ = _
   rw [ContinuousLinearMap.adjoint_inner_left]; rfl
+
 /-- Isometric equivalence between `graphL2 d ∩ graphFstL⁻¹(V₀)` and `graphL2 (discreteDiff _ _)`. -/
 @[expose] def discreteGraphL2Equiv (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexStep d V₀ V₁) :
     (V₀.comap (graphFstL d).toLinearMap) ≃ₗᵢ[ℝ] graphL2 (discreteDiff hcl hstep) :=
@@ -258,6 +282,7 @@ theorem inner_discreteCodiffL (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexSt
       have h2 : ‖discreteDiff hcl hstep ⟨⟨graphFstL d u.1, u.2⟩, hdom _⟩‖ =
           ‖graphApplyL d u.1‖ := congrArg norm (ext_fn u)
       rw [h1, h2, ← graphL2_norm_sq]; rfl }
+
 /-- The continuous and discrete graph-`L²` norms agree on `V₀`. -/
 theorem norm_mkGraphL2_eq_discreteDiff (hcl : d.IsClosed)
     (hstep : IsDiscreteSubcomplexStep d V₀ V₁) (x : V₀) :
@@ -265,6 +290,7 @@ theorem norm_mkGraphL2_eq_discreteDiff (hcl : d.IsClosed)
       ‖mkGraphL2 (discreteDiff hcl hstep) ⟨x, trivial⟩‖ :=
   ((discreteGraphL2Equiv hcl hstep).norm_map
     ⟨mkGraphL2 d ⟨x.1, hstep.le_domain x.2⟩, x.2⟩).symm
+
 /-- Discrete differentials `(d_{0,h}, d_{1,h})` of a conforming subcomplex form a cochain pair. -/
 theorem isCochainPair_discreteDiff {d₀ : W₀ →ₗ.[ℝ] W₁} {W₂ : Type*} [NormedAddCommGroup W₂]
     [InnerProductSpace ℝ W₂] [CompleteSpace W₂] {d₁ : W₁ →ₗ.[ℝ] W₂} {V₂ : Submodule ℝ W₂}
@@ -289,47 +315,60 @@ variable {W₀ W₁ W₂ : Type*} [NormedAddCommGroup W₀] [InnerProductSpace �
 /-- Discrete cocycles `𝔷_h = ker(d) ∩ V₀` viewed as a submodule of `W₀`. -/
 @[expose] def discreteCocycleSubmodule (d : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀) : Submodule ℝ W₀ :=
   d.ker ⊓ V₀
+
 theorem discreteCocycleSubmodule_def (d : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀) :
     discreteCocycleSubmodule d V₀ = d.ker ⊓ V₀ := rfl
+
 /-- Discrete exact forms `𝔅_h = d₀(V₀)` viewed as a submodule of `W₁`. -/
 @[expose] def discreteExactSubmodule (d₀ : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀) : Submodule ℝ W₁ :=
   (V₀.comap d₀.domain.subtype).map d₀.toFun
+
 theorem discreteExactSubmodule_def (d₀ : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀) :
     discreteExactSubmodule d₀ V₀ = (V₀.comap d₀.domain.subtype).map d₀.toFun := rfl
+
 @[simp, grind =] theorem mem_discreteExactSubmodule {d₀ : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀}
     {y : W₁} : y ∈ discreteExactSubmodule d₀ V₀ ↔ ∃ x : d₀.domain, (x : W₀) ∈ V₀ ∧ d₀ x = y := by
   rw [discreteExactSubmodule_def, Submodule.mem_map]; rfl
+
 /-- Discrete exact forms are contained in continuous exact forms `d₀.range`. -/
 theorem discreteExactSubmodule_le_range (d₀ : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀) :
     discreteExactSubmodule d₀ V₀ ≤ PaperLib.LinearPMap.range d₀ := fun _ hy ↦
   let ⟨x, _, hxy⟩ := mem_discreteExactSubmodule.mp hy
   PaperLib.LinearPMap.mem_range.mpr ⟨x, hxy⟩
+
 /-- For a conforming subcomplex step `(V₀, V₁)`, `discreteExactSubmodule d₀ V₀ ≤ V₁`. -/
 theorem discreteExactSubmodule_le_cod {d₀ : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀}
     {V₁ : Submodule ℝ W₁} (hstep : IsDiscreteSubcomplexStep d₀ V₀ V₁) :
     discreteExactSubmodule d₀ V₀ ≤ V₁ := fun _ hy ↦
   let ⟨x, hx, hxy⟩ := mem_discreteExactSubmodule.mp hy; hxy ▸ hstep.apply_mem hx x.2
+
 /-- Discrete coexact forms `𝔅_h* = (𝔷_h)ᗮ ∩ V₀` viewed as a submodule of `W₀`. -/
 @[expose] def discreteCoexactSubmodule (d : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀) : Submodule ℝ W₀ :=
   (discreteCocycleSubmodule d V₀)ᗮ ⊓ V₀
+
 theorem discreteCoexactSubmodule_def (d : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀) :
     discreteCoexactSubmodule d V₀ = (discreteCocycleSubmodule d V₀)ᗮ ⊓ V₀ := rfl
+
 /-- Discrete harmonic forms `ℌ_h = 𝔷_h¹ ∩ (𝔅_h¹)ᗮ` viewed as a submodule of `W₁`. -/
 @[expose] def discreteHarmonicSubmodule (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂)
     (V₀ : Submodule ℝ W₀) (V₁ : Submodule ℝ W₁) : Submodule ℝ W₁ :=
   discreteCocycleSubmodule d₁ V₁ ⊓ (discreteExactSubmodule d₀ V₀)ᗮ
+
 theorem discreteHarmonicSubmodule_def (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂)
     (V₀ : Submodule ℝ W₀) (V₁ : Submodule ℝ W₁) :
     discreteHarmonicSubmodule d₀ d₁ V₀ V₁ =
       discreteCocycleSubmodule d₁ V₁ ⊓ (discreteExactSubmodule d₀ V₀)ᗮ := rfl
+
 /-- `discreteCocycleSubmodule d V₀` is closed whenever `d` and `V₀` are closed. -/
 theorem isClosed_discreteCocycleSubmodule {d : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀}
     (hd : d.IsClosed) (hV₀ : IsClosed (V₀ : Set W₀)) :
     IsClosed (discreteCocycleSubmodule d V₀ : Set W₀) := (LinearPMap.isClosed_ker hd).inter hV₀
+
 /-- `discreteCoexactSubmodule d V₀` is closed whenever `V₀` is closed. -/
 theorem isClosed_discreteCoexactSubmodule (d : W₀ →ₗ.[ℝ] W₁) {V₀ : Submodule ℝ W₀}
     (hV₀ : IsClosed (V₀ : Set W₀)) : IsClosed (discreteCoexactSubmodule d V₀ : Set W₀) :=
   (Submodule.isClosed_orthogonal _).inter hV₀
+
 /-- `discreteHarmonicSubmodule d₀ d₁ V₀ V₁` is closed when `d₁` and `V₁` are closed. -/
 theorem isClosed_discreteHarmonicSubmodule {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W₁ →ₗ.[ℝ] W₂}
     {V₀ : Submodule ℝ W₀} {V₁ : Submodule ℝ W₁} (hd₁ : d₁.IsClosed)
@@ -351,6 +390,7 @@ theorem discreteCocycleSubmodule_eq_map (hcl : d.IsClosed)
       Subtype.ext (LinearPMap.coe_mem_ker_iff (x := ⟨x, hstep.le_domain hxV⟩) |>.mp hxk)⟩, rfl⟩,
     fun ⟨v, hvk, hvx⟩ ↦ hvx ▸ ⟨LinearPMap.mem_ker_iff.mpr ⟨⟨v.1, hstep.le_domain v.2⟩, rfl,
       congrArg Subtype.val (LinearPMap.coe_mem_ker_iff (x := ⟨v, trivial⟩) |>.mp hvk)⟩, v.2⟩⟩
+
 /-- `discreteExactSubmodule d₀ V₀` is the image of `(discreteDiff hcl hstep).range` in `W₁`. -/
 theorem discreteExactSubmodule_eq_map {d₀ : W₀ →ₗ.[ℝ] W₁} (hcl : d₀.IsClosed)
     (hstep : IsDiscreteSubcomplexStep d₀ V₀ V₁) :
@@ -361,6 +401,7 @@ theorem discreteExactSubmodule_eq_map {d₀ : W₀ →ₗ.[ℝ] W₁} (hcl : d�
       PaperLib.LinearPMap.mem_range.mpr ⟨⟨⟨x.1, hxV⟩, trivial⟩, Subtype.ext rfl⟩, rfl⟩,
     fun ⟨w, hw, hwy⟩ ↦ let ⟨v, hv⟩ := PaperLib.LinearPMap.mem_range.mp hw
       hwy ▸ ⟨⟨v.1.1, hstep.le_domain v.1.2⟩, v.1.2, congrArg Subtype.val hv⟩⟩
+
 /-- `discreteCoexactSubmodule d V₀` is the image of `(discreteDiff hcl hstep).kerᗮ` in `W₀`. -/
 theorem discreteCoexactSubmodule_eq_map (hcl : d.IsClosed)
     (hstep : IsDiscreteSubcomplexStep d V₀ V₁) :
@@ -371,6 +412,7 @@ theorem discreteCoexactSubmodule_eq_map (hcl : d.IsClosed)
       (Submodule.mem_orthogonal _ x).mp hx_orth z.1 ⟨z, hz, rfl⟩, rfl⟩,
     fun ⟨v, hv_orth, hvx⟩ ↦ hvx ▸ ⟨(Submodule.mem_orthogonal _ v.1).mpr fun _ ⟨z, hz, hzx⟩ ↦
       hzx ▸ (Submodule.mem_orthogonal _ v).mp hv_orth z hz, v.2⟩⟩
+
 /-- `discreteHarmonicSubmodule` is the image of the discrete complex's `harmonicSubmodule`. -/
 theorem discreteHarmonicSubmodule_eq_map {d₀ : W₀ →ₗ.[ℝ] W₁} {W₂ : Type*} [NormedAddCommGroup W₂]
     [InnerProductSpace ℝ W₂] [CompleteSpace W₂] {d₁ : W₁ →ₗ.[ℝ] W₂} {V₂ : Submodule ℝ W₂}
@@ -387,6 +429,7 @@ theorem discreteHarmonicSubmodule_eq_map {d₀ : W₀ →ₗ.[ℝ] W₁} {W₂ :
   · rintro ⟨v, ⟨hv_ker, hv_orth⟩, rfl⟩
     exact ⟨⟨v, hv_ker, rfl⟩, (Submodule.mem_orthogonal _ v.1).mpr fun _ ⟨b, hb, hby⟩ ↦
       hby ▸ (Submodule.mem_orthogonal _ v).mp hv_orth b hb⟩
+
 /-- The kernel of `discreteCodiffL hcl hstep` maps onto `(discreteExactSubmodule d V₀)ᗮ ⊓ V₁`. -/
 theorem ker_discreteCodiffL_map (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexStep d V₀ V₁) :
     (discreteCodiffL hcl hstep).ker.map V₁.subtype = (discreteExactSubmodule d V₀)ᗮ ⊓ V₁ := by
@@ -403,6 +446,7 @@ theorem ker_discreteCodiffL_map (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplex
     rw [inner_zero_left, inner_discreteCodiffL hcl hstep ⟨y, hyV⟩ u, real_inner_comm]
     exact (Submodule.mem_orthogonal _ y).mp hy_orth _
       (mem_discreteExactSubmodule.mpr ⟨⟨u.1, hstep.le_domain u.2⟩, u.2, rfl⟩)
+
 /-- When `discreteExactSubmodule d V₀` is closed, `range(discreteCodiffL)` maps onto
 `discreteCoexactSubmodule d V₀`. -/
 theorem range_discreteCodiffL_map (hcl : d.IsClosed) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
@@ -434,38 +478,46 @@ variable {W₀ W₁ W₂ : Type*} [NormedAddCommGroup W₀] [InnerProductSpace �
 @[expose] def projDiscreteCocycleL [CompleteSpace W₀] (d : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀)
     (hd : d.IsClosed) (hV₀ : IsClosed (V₀ : Set W₀)) : W₀ →L[ℝ] W₀ :=
   projSubspaceL (discreteCocycleSubmodule d V₀) (isClosed_discreteCocycleSubmodule hd hV₀)
+
 /-- Range membership for `projDiscreteCocycleL`. -/
 theorem projDiscreteCocycleL_mem [CompleteSpace W₀] (d : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀)
     (hd : d.IsClosed) (hV₀ : IsClosed (V₀ : Set W₀)) (u : W₀) :
     projDiscreteCocycleL d V₀ hd hV₀ u ∈ discreteCocycleSubmodule d V₀ := projSubspaceL_mem _ _ u
+
 /-- Orthogonal projector onto `discreteExactSubmodule d₀ V₀` in `W₁`. -/
 @[expose] def projDiscreteExactL [CompleteSpace W₁] (d₀ : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀)
     (hB : IsClosed (discreteExactSubmodule d₀ V₀ : Set W₁)) : W₁ →L[ℝ] W₁ :=
   projSubspaceL (discreteExactSubmodule d₀ V₀) hB
+
 /-- Range membership for `projDiscreteExactL`. -/
 theorem projDiscreteExactL_mem [CompleteSpace W₁] (d₀ : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀)
     (hB : IsClosed (discreteExactSubmodule d₀ V₀ : Set W₁)) (u : W₁) :
     projDiscreteExactL d₀ V₀ hB u ∈ discreteExactSubmodule d₀ V₀ := projSubspaceL_mem _ _ u
+
 /-- Orthogonal projector onto `discreteCoexactSubmodule d V₀` in `W₀`. -/
 @[expose] def projDiscreteCoexactL [CompleteSpace W₀] (d : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀)
     (hV₀ : IsClosed (V₀ : Set W₀)) : W₀ →L[ℝ] W₀ :=
   projSubspaceL (discreteCoexactSubmodule d V₀) (isClosed_discreteCoexactSubmodule d hV₀)
+
 /-- Range membership for `projDiscreteCoexactL`. -/
 theorem projDiscreteCoexactL_mem [CompleteSpace W₀] (d : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodule ℝ W₀)
     (hV₀ : IsClosed (V₀ : Set W₀)) (u : W₀) :
     projDiscreteCoexactL d V₀ hV₀ u ∈ discreteCoexactSubmodule d V₀ := projSubspaceL_mem _ _ u
+
 /-- Orthogonal projector onto `discreteHarmonicSubmodule d₀ d₁ V₀ V₁` in `W₁`. -/
 @[expose] def projDiscreteHarmonicL [CompleteSpace W₁] (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂)
     (V₀ : Submodule ℝ W₀) (V₁ : Submodule ℝ W₁) (hd₁ : d₁.IsClosed)
     (hV₁ : IsClosed (V₁ : Set W₁)) : W₁ →L[ℝ] W₁ :=
   projSubspaceL (discreteHarmonicSubmodule d₀ d₁ V₀ V₁)
     (isClosed_discreteHarmonicSubmodule hd₁ hV₁)
+
 /-- Range membership for `projDiscreteHarmonicL`. -/
 theorem projDiscreteHarmonicL_mem [CompleteSpace W₁] (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂)
     (V₀ : Submodule ℝ W₀) (V₁ : Submodule ℝ W₁) (hd₁ : d₁.IsClosed)
     (hV₁ : IsClosed (V₁ : Set W₁)) (u : W₁) :
     projDiscreteHarmonicL d₀ d₁ V₀ V₁ hd₁ hV₁ u ∈ discreteHarmonicSubmodule d₀ d₁ V₀ V₁ :=
   projSubspaceL_mem _ _ u
+
 /-- Orthogonal splitting `u = P_{𝔷_h} u + P_{𝔅_h*} u` for `u ∈ V₀`. -/
 theorem eq_projDiscreteCocycleL_add_projDiscreteCoexactL [CompleteSpace W₀] {d : W₀ →ₗ.[ℝ] W₁}
     {V₀ : Submodule ℝ W₀} (hd : d.IsClosed) (hV₀ : IsClosed (V₀ : Set W₀)) {u : W₀}
@@ -481,6 +533,7 @@ theorem eq_projDiscreteCocycleL_add_projDiscreteCoexactL [CompleteSpace W₀] {d
     exact Submodule.orthogonal_le inf_le_left
       (Submodule.le_orthogonal_orthogonal _ (projDiscreteCocycleL_mem d V₀ hd hV₀ u))
   rw [hcoex]; abel
+
 /-- Orthogonal splitting `P_{𝔷_h¹} u = P_{𝔅_h¹} u + P_{ℌ_h¹} u` whenever `𝔅_h¹ ≤ 𝔷_h¹` is closed. -/
 theorem projDiscreteCocycleL_eq_projDiscreteExactL_add_projDiscreteHarmonicL [CompleteSpace W₁]
     {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W₁ →ₗ.[ℝ] W₂} {V₀ : Submodule ℝ W₀} {V₁ : Submodule ℝ W₁}
@@ -514,6 +567,7 @@ theorem projDiscreteCocycleL_eq_projDiscreteExactL_add_projDiscreteHarmonicL [Co
       rw [show u - (p₁ + p₂) = u - p₁ - p₂ by abel, show u - p₁ - p₂ = u - p₂ - p₁ by abel]
       simp only [inner_sub_left]; ring,
     h1, h2, h3, h4, sub_zero, add_zero]
+
 /-- **Discrete Hodge decomposition** and Pythagorean norm identity on `V₁`. -/
 theorem discrete_hodge_decomposition [CompleteSpace W₁] {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W₁ →ₗ.[ℝ] W₂}
     {V₀ : Submodule ℝ W₀} {V₁ : Submodule ℝ W₁} {V₂ : Submodule ℝ W₂}
@@ -551,6 +605,7 @@ theorem discrete_hodge_decomposition [CompleteSpace W₁] {d₀ : W₀ →ₗ.[�
       (projDiscreteCoexactL_mem d₁ V₁ hsub.snd.isClosed_dom u).1
   conv_lhs => rw [hdecomp]
   rw [norm_add_sq_real, norm_add_sq_real, h12, inner_add_left, h13, h23]; ring
+
 /-- The `d₁`-graph norm of `projDiscreteHarmonicL u` equals its `W₁`-norm. -/
 theorem norm_mkGraphL2_projDiscreteHarmonicL [CompleteSpace W₁] {d₀ : W₀ →ₗ.[ℝ] W₁}
     {d₁ : W₁ →ₗ.[ℝ] W₂} {V₀ : Submodule ℝ W₀} {V₁ : Submodule ℝ W₁} (hd₁ : d₁.IsClosed)
@@ -582,6 +637,7 @@ structure IsBoundedCochainProjStep (d : W₀ →ₗ.[ℝ] W₁) (V₀ : Submodul
   fix_cod : ∀ {v : W₁}, v ∈ V₁ → π₁ v = v
   /-- Cochain commutation `d (π₀ u) = π₁ (d u)` on `D(d)`. -/
   commute : ∀ (u : d.domain) (hπu : π₀ u.1 ∈ d.domain), d ⟨π₀ u.1, hπu⟩ = π₁ (d u)
+
 @[grind =] theorem isBoundedCochainProjStep_iff {d : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀}
     {V₁ : Submodule ℝ W₁} {π₀ : W₀ →L[ℝ] W₀} {π₁ : W₁ →L[ℝ] W₁} :
     IsBoundedCochainProjStep d V₀ V₁ π₀ π₁ ↔ π₀.range ≤ V₀ ∧ (∀ {v : W₀}, v ∈ V₀ → π₀ v = v) ∧
@@ -595,9 +651,11 @@ variable {d : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀} {V₁ : Submod
 /-- `π₀` maps `W₀` into `V₀`. -/
 theorem IsBoundedCochainProjStep.mem_dom (hπ : IsBoundedCochainProjStep d V₀ V₁ π₀ π₁) (x : W₀) :
     π₀ x ∈ V₀ := hπ.range_dom_le ⟨x, rfl⟩
+
 /-- `π₁` maps `W₁` into `V₁`. -/
 theorem IsBoundedCochainProjStep.mem_cod (hπ : IsBoundedCochainProjStep d V₀ V₁ π₀ π₁) (y : W₁) :
     π₁ y ∈ V₁ := hπ.range_cod_le ⟨y, rfl⟩
+
 /-- `π₀` maps continuous cocycles `ker(d)` into discrete cocycles `𝔷_h`. -/
 theorem IsBoundedCochainProjStep.map_ker_mem (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
     (hπ : IsBoundedCochainProjStep d V₀ V₁ π₀ π₁) {u : W₀} (hu : u ∈ d.ker) :
@@ -605,6 +663,7 @@ theorem IsBoundedCochainProjStep.map_ker_mem (hstep : IsDiscreteSubcomplexStep d
   have hπu : π₀ u ∈ d.domain := hstep.le_domain (hπ.mem_dom u)
   refine ⟨LinearPMap.mem_ker_iff.mpr ⟨⟨π₀ u, hπu⟩, rfl, ?_⟩, hπ.mem_dom u⟩
   rw [hπ.commute ⟨u, LinearPMap.ker_le_domain hu⟩ hπu, LinearPMap.coe_mem_ker_iff.mp hu, map_zero]
+
 /-- `π₁` maps continuous exact forms `range(d)` into discrete exact forms `𝔅_h`. -/
 theorem IsBoundedCochainProjStep.map_range_mem (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
     (hπ : IsBoundedCochainProjStep d V₀ V₁ π₀ π₁) {y : W₁} (hy : y ∈ PaperLib.LinearPMap.range d) :
@@ -621,12 +680,14 @@ structure IsBoundedCochainProj (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →�
   fst : IsBoundedCochainProjStep d₀ V₀ V₁ π₀ π₁
   /-- Second bounded cochain projection step `(π₁, π₂)` for `d₁`. -/
   snd : IsBoundedCochainProjStep d₁ V₁ V₂ π₁ π₂
+
 @[simp, grind =] theorem isBoundedCochainProj_iff {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W₁ →ₗ.[ℝ] W₂}
     {V₀ : Submodule ℝ W₀} {V₁ : Submodule ℝ W₁} {V₂ : Submodule ℝ W₂}
     {π₀ : W₀ →L[ℝ] W₀} {π₁ : W₁ →L[ℝ] W₁} {π₂ : W₂ →L[ℝ] W₂} :
     IsBoundedCochainProj d₀ d₁ V₀ V₁ V₂ π₀ π₁ π₂ ↔
       IsBoundedCochainProjStep d₀ V₀ V₁ π₀ π₁ ∧ IsBoundedCochainProjStep d₁ V₁ V₂ π₁ π₂ :=
   ⟨fun h ↦ ⟨h.fst, h.snd⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
+
 /-- **Céa / Lebesgue quasi-optimality** for any bounded projection fixing `V₀`. -/
 theorem cea_quasi_optimality {V₀ : Submodule ℝ W₀} {π₀ : W₀ →L[ℝ] W₀}
     (hfix : ∀ {v : W₀}, v ∈ V₀ → π₀ v = v) (u : W₀) :
@@ -638,23 +699,27 @@ theorem cea_quasi_optimality {V₀ : Submodule ℝ W₀} {π₀ : W₀ →L[ℝ]
     _ ≤ ‖u - v.1‖ + ‖π₀ (u - v.1)‖ := norm_sub_le _ _
     _ ≤ ‖u - v.1‖ + ‖π₀‖ * ‖u - v.1‖ := by gcongr; exact π₀.le_opNorm _
     _ = (1 + ‖π₀‖) * ‖u - v.1‖ := by ring
+
 /-- Any bounded linear operator fixing a nontrivial subspace `V₀` has operator norm at least `1`. -/
 theorem one_le_opNorm_of_fix_nontrivial {V₀ : Submodule ℝ W₀} {π₀ : W₀ →L[ℝ] W₀}
     [Nontrivial V₀] (hfix : ∀ {v : W₀}, v ∈ V₀ → π₀ v = v) : 1 ≤ ‖π₀‖ := by
   obtain ⟨v, hv0⟩ := exists_ne (0 : V₀)
   have hnv : 0 < ‖(v : W₀)‖ := norm_pos_iff.mpr fun h ↦ hv0 (Subtype.ext h)
   exact le_of_mul_le_mul_right (by simpa only [one_mul, hfix v.2] using π₀.le_opNorm (v : W₀)) hnv
+
 /-- Continuous extension of a `W₀`-bounded linear map `d.domain →ₗ[ℝ] V₀` to `W₀ →L[ℝ] W₀`. -/
 @[expose] def extendCochainProjL {d : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀} [CompleteSpace W₀]
     (hV₀_cl : IsClosed (V₀ : Set W₀)) (π_raw : d.domain →ₗ[ℝ] V₀) : W₀ →L[ℝ] W₀ :=
   have : CompleteSpace V₀ := hV₀_cl.completeSpace_coe
   V₀.subtypeL.comp (π_raw.extendOfNorm d.domain.subtype)
+
 /-- The range of `extendCochainProjL hV₀_cl π_raw` is contained in `V₀`. -/
 theorem extendCochainProjL_range_le {d : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀} [CompleteSpace W₀]
     (hV₀_cl : IsClosed (V₀ : Set W₀)) (π_raw : d.domain →ₗ[ℝ] V₀) :
     (extendCochainProjL hV₀_cl π_raw).range ≤ V₀ := by
   rintro _ ⟨x, rfl⟩; have : CompleteSpace V₀ := hV₀_cl.completeSpace_coe
   exact (π_raw.extendOfNorm d.domain.subtype x).2
+
 /-- Specification of `extendCochainProjL`: agreement on `D(d)`, fixing `V₀`, operator-norm bound,
 sharp unit-ball supremum formula, and uniqueness among continuous extensions. -/
 theorem extendCochainProjL_spec {d : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀} [CompleteSpace W₀]
@@ -750,6 +815,7 @@ theorem discrete_poincare_norm_le [CompleteSpace W₀] (hcl : d.IsClosed)
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hz_bound (norm_nonneg _))
           (norm_nonneg _)
     _ = ‖z_h‖ * (c_P * ‖π₀‖ * ‖d ⟨z_h, hstep.le_domain hzV⟩‖) := by ring
+
 /-- **Discrete Poincaré inequality** in `graphL2 d` norm for `z_h ∈ 𝔅_h*`. -/
 theorem discrete_poincare_graph_norm_le [CompleteSpace W₀] (hcl : d.IsClosed)
     (hp : HasPoincareBound d c_P) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
@@ -764,6 +830,7 @@ theorem discrete_poincare_graph_norm_le [CompleteSpace W₀] (hcl : d.IsClosed)
     (mul_nonneg (mul_nonneg hp.pos.le (norm_nonneg π₀)) (norm_nonneg _))).mpr
     (discrete_poincare_norm_le hcl hp hstep hπ hz)
   nlinarith
+
 /-- The discrete differential `discreteDiff hcl hstep` has Poincaré bound `c_P * max ‖π₀‖ 1`. -/
 theorem discreteDiff_hasPoincareBound [CompleteSpace W₀] [CompleteSpace W₁] (hcl : d.IsClosed)
     (hp : HasPoincareBound d c_P) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
@@ -776,6 +843,7 @@ theorem discreteDiff_hasPoincareBound [CompleteSpace W₀] [CompleteSpace W₁] 
   rw [hd_eq]
   exact (discrete_poincare_norm_le hcl hp hstep hπ hcoex).trans (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left (le_max_left _ _) hp.pos.le) (norm_nonneg _))
+
 /-- When `V₀` is nontrivial, `discreteDiff hcl hstep` satisfies Poincaré bound `c_P * ‖π₀‖`. -/
 theorem discreteDiff_hasPoincareBound_of_nontrivial [CompleteSpace W₀] [CompleteSpace W₁]
     (hcl : d.IsClosed) (hp : HasPoincareBound d c_P) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
@@ -783,6 +851,7 @@ theorem discreteDiff_hasPoincareBound_of_nontrivial [CompleteSpace W₀] [Comple
     HasPoincareBound (discreteDiff hcl hstep) (c_P * ‖π₀‖) := by
   simpa only [max_eq_left (one_le_opNorm_of_fix_nontrivial hπ.fix_dom)] using
     discreteDiff_hasPoincareBound hcl hp hstep hπ
+
 /-- A bounded cochain projection step implies closedness of `discreteExactSubmodule d V₀`. -/
 theorem isClosed_discreteExactSubmodule [CompleteSpace W₀] [CompleteSpace W₁] (hcl : d.IsClosed)
     (hp : HasPoincareBound d c_P) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
@@ -793,6 +862,7 @@ theorem isClosed_discreteExactSubmodule [CompleteSpace W₀] [CompleteSpace W₁
     (discreteDiff_hasPoincareBound hcl hp hstep hπ).isClosed_range (isClosed_discreteDiff hcl hstep)
   rw [discreteExactSubmodule_eq_map hcl hstep]
   exact hstep.isClosed_cod.isClosedEmbedding_subtypeVal.isClosedMap _ hr_cl
+
 /-- Bounded discrete Poincaré lift `R_{k, h} : 𝔅_h →L[ℝ] graphL2 d` landing in `𝔅_h*`. -/
 @[expose] def discretePoincareLiftL [CompleteSpace W₀] [CompleteSpace W₁] (hcl : d.IsClosed)
     (hp : HasPoincareBound d c_P) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
@@ -815,6 +885,7 @@ theorem isClosed_discreteExactSubmodule [CompleteSpace W₀] [CompleteSpace W₁
     (discreteGraphL2Equiv hcl hstep).symm.toLinearIsometry.toContinuousLinearMap.comp <|
       (poincareLiftL (isClosed_discreteDiff hcl hstep)
         (discreteDiff_hasPoincareBound hcl hp hstep hπ)).comp toRng
+
 /-- `discretePoincareLiftL` is a right inverse to `graphApplyL d`. -/
 theorem graphApplyL_discretePoincareLiftL [CompleteSpace W₀] [CompleteSpace W₁] (hcl : d.IsClosed)
     (hp : HasPoincareBound d c_P) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
@@ -839,6 +910,7 @@ theorem graphApplyL_discretePoincareLiftL [CompleteSpace W₀] [CompleteSpace W�
       (graphApplyL (discreteDiff hcl hstep) w : W₁) :=
     (congrArg Subtype.val (graphApplyL_eq_apply w).symm).symm
   rw [h1, h2, congrArg Subtype.val (graphApplyL_poincareLiftL _ _ _)]
+
 /-- Domain component of `discretePoincareLiftL ... y` lies in `discreteCoexactSubmodule d V₀`. -/
 theorem graphFstL_discretePoincareLiftL_mem [CompleteSpace W₀] [CompleteSpace W₁]
     (hcl : d.IsClosed) (hp : HasPoincareBound d c_P) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
@@ -856,6 +928,7 @@ theorem graphFstL_discretePoincareLiftL_mem [CompleteSpace W₀] [CompleteSpace 
   exact ⟨_, graphFstL_poincareLiftL_mem_orthogonal_ker
     (isClosed_discreteDiff hcl hstep) (discreteDiff_hasPoincareBound hcl hp hstep hπ)
     ⟨⟨y.1, discreteExactSubmodule_le_cod hstep y.2⟩, hy_rng⟩, rfl⟩
+
 /-- Sharp `W₀`-norm stability bound `‖graphFstL d (R_{k,h} y)‖ ≤ c_P ‖π₀‖ ‖y‖`. -/
 theorem norm_graphFstL_discretePoincareLiftL_le [CompleteSpace W₀] [CompleteSpace W₁]
     (hcl : d.IsClosed) (hp : HasPoincareBound d c_P) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
@@ -864,6 +937,7 @@ theorem norm_graphFstL_discretePoincareLiftL_le [CompleteSpace W₀] [CompleteSp
   have hle := discrete_poincare_norm_le hcl hp hstep hπ
     (graphFstL_discretePoincareLiftL_mem hcl hp hstep hπ y)
   rwa [graphApplyL_eq_apply, graphApplyL_discretePoincareLiftL] at hle
+
 /-- Sharp graph-`L²` stability bound `‖R_{k,h} y‖ ≤ √(1 + c_P² ‖π₀‖²) ‖y‖`. -/
 theorem norm_discretePoincareLiftL_le [CompleteSpace W₀] [CompleteSpace W₁] (hcl : d.IsClosed)
     (hp : HasPoincareBound d c_P) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)
@@ -873,6 +947,7 @@ theorem norm_discretePoincareLiftL_le [CompleteSpace W₀] [CompleteSpace W₁] 
     (graphFstL_discretePoincareLiftL_mem hcl hp hstep hπ y)
   rwa [mkGraphL2_graphFstL, graphApplyL_eq_apply,
     graphApplyL_discretePoincareLiftL] at hle
+
 /-- Uniqueness of the discrete coexact lift `discretePoincareLiftL`. -/
 theorem eq_discretePoincareLiftL_of_mem_discreteCoexact [CompleteSpace W₀] [CompleteSpace W₁]
     (hcl : d.IsClosed) (hp : HasPoincareBound d c_P) (hstep : IsDiscreteSubcomplexStep d V₀ V₁)

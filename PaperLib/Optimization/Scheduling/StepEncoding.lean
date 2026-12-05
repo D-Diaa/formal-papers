@@ -819,14 +819,19 @@ def symToRevTriplet (s : StepDetSymbol) : List Bool := (symToTriplet s).reverse
 
 @[simp, grind =] theorem symToRevTriplet_bit0 : symToRevTriplet .bit0 = [false, false, false] := by
   rfl
+
 @[simp, grind =] theorem symToRevTriplet_bit1 : symToRevTriplet .bit1 = [true, false, false] := by
   rfl
+
 @[simp, grind =] theorem symToRevTriplet_negSign :
     symToRevTriplet .negSign = [false, true, false] := by rfl
+
 @[simp, grind =] theorem symToRevTriplet_fieldSep :
     symToRevTriplet .fieldSep = [true, true, false] := by rfl
+
 @[simp, grind =] theorem symToRevTriplet_jobSep :
     symToRevTriplet .jobSep = [false, false, true] := by rfl
+
 @[simp, grind =] theorem symToRevTriplet_threshSep :
     symToRevTriplet .threshSep = [true, false, true] := by rfl
 

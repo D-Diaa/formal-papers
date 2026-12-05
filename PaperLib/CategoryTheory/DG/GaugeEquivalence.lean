@@ -251,6 +251,7 @@ noncomputable instance instDiv : Div (DGDegZeroAut R X) where div u v := u * v�
 
 /-- Forward endomorphism of `1 : DGDegZeroAut R X`. -/
 @[simp, grind =] theorem one_hom : (1 : DGDegZeroAut R X).hom = dgId R X := rfl
+
 /-- Inverse endomorphism of `1 : DGDegZeroAut R X`. -/
 @[simp, grind =] theorem one_inv : (1 : DGDegZeroAut R X).inv = dgId R X := rfl
 
@@ -264,6 +265,7 @@ theorem mul_inv (u v : DGDegZeroAut R X) : (u * v).inv = dgComp R u.inv v.inv (z
 
 /-- Forward endomorphism of `u⁻¹` is `u.inv`. -/
 @[simp, grind =] theorem inv_hom_apply (u : DGDegZeroAut R X) : (u⁻¹).hom = u.inv := rfl
+
 /-- Inverse endomorphism of `u⁻¹` is `u.hom`. -/
 @[simp, grind =] theorem inv_inv_apply (u : DGDegZeroAut R X) : (u⁻¹).inv = u.hom := rfl
 

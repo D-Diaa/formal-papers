@@ -244,42 +244,56 @@ section DovetailMachineDef
 
 /-- Track $0$: persistent unary input `unaryTape x`, never modified after startup. -/
 def dtX : Fin 11 := 0
+
 /-- Track $1$: interleaved input tapes of simulated copies (`Nat.pair m i`). -/
 def dtIn : Fin 11 := 1
+
 /-- Track $2$: interleaved scratch tapes of simulated copies (`Nat.pair m i`). -/
 def dtScr : Fin 11 := 2
+
 /-- Track $3$: interleaved output tapes of simulated copies (`Nat.pair m i`). -/
 def dtOut : Fin 11 := 3
+
 /-- Track $4$: unary head encodings of simulated copies (cleared only at outer limits). -/
 def dtHead : Fin 11 := 4
+
 /-- Track $5$: one-hot active working-state encodings (cleared only at outer limits). -/
 def dtState : Fin 11 := 5
+
 /-- Track $6$: scratch unary register storing the current copy index $m$. -/
 def dtM : Fin 11 := 6
+
 /-- Track $7$: scratch unary register used for tape limit, state probe index, and head scan. -/
 def dtLim : Fin 11 := 7
+
 /-- Track $8$: scratch unary register storing the output of `Nat.pair`. -/
 def dtIdx : Fin 11 := 8
+
 /-- Track $9$: internal scratch register `A` for the pairing subroutine. -/
 def dtA : Fin 11 := 9
+
 /-- Track $10$: internal scratch register `B` for the pairing subroutine. -/
 def dtB : Fin 11 := 10
 
 /-- Flag $0$: `false` during initial setup (`init`), set to `true` permanently at $\omega$. -/
 def dfInited : Fin 3 := 0
+
 /-- Flag $1$: `true` while `sweepClear` is executing, `false` otherwise. -/
 def dfWiping : Fin 3 := 1
+
 /-- Flag $2$: flashed once at the end of every simulated ordinal round so its `limsup` is `true`
 at every outer limit of rounds. -/
 def dfMacro : Fin 3 := 2
 
 /-- Wipe mask clearing only scratch registers `dtM, dtLim, dtIdx, dtA, dtB` ($6 \dots 10$). -/
 def dtMaskScratch (t : Fin 11) : Bool := decide (6 ≤ t.val)
+
 /-- Definitional equality for `dtMaskScratch`. -/
 lemma dtMaskScratch_def (t : Fin 11) : dtMaskScratch t = decide (6 ≤ t.val) := rfl
 
 /-- Wipe mask clearing `dtHead`, `dtState`, and all scratch registers (tracks $4 \dots 10$). -/
 def dtMaskLimit (t : Fin 11) : Bool := decide (4 ≤ t.val)
+
 /-- Definitional equality for `dtMaskLimit`. -/
 lemma dtMaskLimit_def (t : Fin 11) : dtMaskLimit t = decide (4 ≤ t.val) := rfl
 
@@ -682,13 +696,14 @@ def dovetailSearchTCM {C : ℕ} (M : ITTM3 C) : TCMMachine 11 3 (DovetailQ C) wh
 
 /-- Working-state budget of `dovetailSearchITTM3 M` for any $M \in \mathrm{ITTM3}\, C$. -/
 noncomputable def dovetailStateCount (C : ℕ) : ℕ := tcmStateCount 11 3 (DovetailQ C)
+
 /-- Definitional equality for `dovetailStateCount`. -/
 lemma dovetailStateCount_def (C : ℕ) :
     dovetailStateCount C = tcmStateCount 11 3 (DovetailQ C) := rfl
 
-/-- Compiled $3$-tape ITTM performing parallel ordinal dovetailing search for `M : ITTM3 C` on
-`unaryTape (Nat.pair x m)` over all $m \in \mathbb{N}$, halting with `unaryTape m` for the least
-$m$ halting at the earliest halting ordinal stage. -/
+/-- Compiled $3$-tape ITTM `(dovetailSearchTCM M).toITTM3` implementing parallel ordinal
+dovetailing simulation of `M : ITTM3 C` on `unaryTape (Nat.pair x m)` over all
+$m \in \mathbb{N}$. -/
 noncomputable def dovetailSearchITTM3 {C : ℕ} (M : ITTM3 C) : ITTM3 (dovetailStateCount C) :=
   (dovetailSearchTCM M).toITTM3
 

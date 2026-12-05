@@ -35,6 +35,7 @@ open Complex Filter MeasureTheory Set Topology
 namespace ProbabilityTheory
 
 private lemma sqrt3_pos_su : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma sqrt3_sq_su : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
 
 /-! ### Section 1: Carleson–Cardy Barycentric Coordinates on the Equilateral Triangle -/
@@ -57,8 +58,11 @@ def cardyF (w : ℂ) : ℂ :=
   unfold cardyHA cardyHB cardyHC; ring
 
 @[simp] theorem cardyHA_zero : cardyHA 0 = 0 := by simp [cardyHA]
+
 @[simp] theorem cardyHB_zero : cardyHB 0 = 1 := by simp [cardyHB]
+
 @[simp] theorem cardyHC_zero : cardyHC 0 = 0 := by simp [cardyHC]
+
 @[simp] theorem cardyF_zero : cardyF 0 = smirnovOmega := by simp [cardyF]
 
 theorem cardyHA_eq_zero_of_mem_sideA {w : ℂ} (hw : w ∈ segment ℝ (0 : ℂ) 1) :

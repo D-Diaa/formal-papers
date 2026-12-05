@@ -42,16 +42,19 @@ namespace PaperLib.AlgebraicGeometry.Cohomology.Etale.ProjBundle
     AddMonoidHom.ext fun _ ↦ LocallyConstant.ext fun _ ↦ e.symm_apply_apply _
   inv_hom_id := Sheaf.hom_ext <| NatTrans.ext <| funext fun _ ↦ AddCommGrpCat.hom_ext <|
     AddMonoidHom.ext fun _ ↦ LocallyConstant.ext fun _ ↦ e.apply_symm_apply _
+
 /-- For any connected scheme `X`, `H⁰_ét(X, smallEtaleMuTwist k X n i) ≃+ muTensorPower k n i`. -/
 @[expose] def smallEtaleMuTwistH0AddEquiv (k : Type u) [CommMonoid k] (X : Scheme.{u})
     [ConnectedSpace X] (n : ℕ) (i : ℤ) :
     (smallEtaleMuTwist k X n i).H.{u} 0 ≃+ muTensorPower k n i :=
   X.smallEtaleLocallyConstantH0AddEquivOfConnected (muTensorPower k n i)
+
 /-- Modulus-reduction morphism `smallEtaleMuTwist k X m' i ⟶ smallEtaleMuTwist k X m i`. -/
 @[expose] def smallEtaleMuTwistReduce (k : Type u) [CommMonoid k] (X : Scheme.{u}) {m m' : ℕ}
     [NeZero m] [NeZero m'] (hdvd : m ∣ m') (i : ℤ) :
     smallEtaleMuTwist k X m' i ⟶ smallEtaleMuTwist k X m i :=
   X.smallEtaleLocallyConstantAbMap (muTensorPowerReduce k hdvd i).toAddMonoidHom
+
 /-- Canonical isomorphism `X.smallEtaleZMod n ≅ smallEtaleMuTwist k X n 0`. -/
 @[expose] def smallEtaleZModIsoTwistZero (k : Type u) [CommMonoid k] (X : Scheme.{u}) (n : ℕ) :
     X.smallEtaleZMod n ≅ smallEtaleMuTwist k X n 0 where
@@ -65,6 +68,7 @@ namespace PaperLib.AlgebraicGeometry.Cohomology.Etale.ProjBundle
     AddMonoidHom.ext fun _ ↦ LocallyConstant.ext fun _ ↦ rfl
   inv_hom_id := Sheaf.hom_ext <| NatTrans.ext <| funext fun _ ↦ AddCommGrpCat.hom_ext <|
     AddMonoidHom.ext fun _ ↦ LocallyConstant.ext fun _ ↦ rfl
+
 /-- Choice-free shift morphism `μ_n(k) ⟶ μ_n(k)^{⊗ (i + 1)}` determined by `a : μ_n^{⊗ i}`. -/
 @[expose] def smallEtaleMuShiftHom (k : Type u) [CommMonoid k] (X : Scheme.{u}) (n : ℕ) (i : ℤ)
     (a : muTensorPower k n i) :
@@ -73,31 +77,42 @@ namespace PaperLib.AlgebraicGeometry.Cohomology.Etale.ProjBundle
     { toFun := fun ζ ↦ muTensorPowerShiftSuccHom k n i (a ⊗ₜ[ULift.{u} (ZMod n)] ζ)
       map_zero' := by rw [TensorProduct.tmul_zero, map_zero]
       map_add' := fun _ _ ↦ by rw [TensorProduct.tmul_add, map_add] }
+
 /-- Canonical isomorphism `X.smallEtaleMu n ≅ smallEtaleMuTwist k X n 1`. -/
 @[expose] def smallEtaleMuIsoTwistOne {k : Type u} [Field k] [IsSepClosed k] {X : Scheme.{u}}
     (π : X ⟶ Spec (.of k)) (n : ℕ) [NeZero n] (hn : IsUnit (n : k)) :
     X.smallEtaleMu n ≅ smallEtaleMuTwist k X n 1 :=
   smallEtaleMuIsoLocallyConstant π n hn ≪≫
     smallEtaleLocallyConstantAbIsoOfAddEquiv X (muTensorPowerOneEquiv k n).symm.toAddEquiv
+
 private lemma abExt {A B : AddCommGrpCat.{u}} {f g : A ⟶ B} (h : ∀ x, f x = g x) : f = g :=
   AddCommGrpCat.hom_ext (AddMonoidHom.ext h)
+
 private abbrev specHom {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) :
     Spec (.of S) ⟶ Spec (.of R) := Spec.map (CommRingCat.ofHom f)
+
 private abbrev Laur (k : Type u) [Field k] := Localization.Away (Polynomial.X : k[X])
+
 private abbrev gIsoHom (R : Type u) [CommRing R] := (Scheme.ΓSpecIso (.of R)).hom.hom
+
 private abbrev gIsoInv (R : Type u) [CommRing R] := (Scheme.ΓSpecIso (.of R)).inv.hom
+
 private abbrev uMap {A B : Type u} [Monoid A] [Monoid B] (f : A →* B) := Units.map f
+
 private lemma isUnit_base_top {k : Type u} [CommRing k] {X : Scheme.{u}} (π : X ⟶ Spec (.of k))
     {n : ℕ} (hn : IsUnit (n : k)) : IsUnit (n : Γ(X, ⊤)) := by
   have h := (hn.map (gIsoInv k)).map π.appTop.hom; rwa [map_natCast, map_natCast] at h
+
 private abbrev baseRingHom {k : Type u} [CommRing k] {X : Scheme.{u}} (π : X ⟶ Spec (.of k))
     (U : X.Etale) : k →+* Γ(U.left, ⊤) := ((U.hom ≫ π).appTop.hom).comp (gIsoInv k)
+
 private lemma baseRingHom_comp {k : Type u} [CommRing k] {X : Scheme.{u}} (π : X ⟶ Spec (.of k))
     {U V : X.Etale} (f : V ⟶ U) (a : k) :
     f.left.appTop.hom (baseRingHom π U a) = baseRingHom π V a := by
   change f.left.appTop ((U.hom ≫ π).appTop _) = (V.hom ≫ π).appTop _
   rw [← MorphismProperty.Over.w f, Category.assoc, Scheme.Hom.comp_appTop,
     Scheme.Hom.comp_appTop]; rfl
+
 private lemma isDomain_laur {k : Type u} [Field k] : IsDomain (Laur k) :=
   IsLocalization.isDomain_of_le_nonZeroDivisors _
     (Submonoid.powers_le.mpr (mem_nonZeroDivisors_of_ne_zero (Polynomial.X_ne_zero (R := k))))
@@ -116,12 +131,15 @@ private lemma poly_dvd_X_pow {k : Type u} [Field k] :
       exact ⟨c, r + 1, h ▸ by ring⟩
     · exact poly_dvd_X_pow N (mul_left_cancel₀ Polynomial.X_ne_zero <| by
         rw [← mul_assoc, mul_comm Polynomial.X p, mul_assoc, hpq, pow_succ'])
+
 private abbrev uX_laur (k : Type u) [Field k] : (Laur k)ˣ :=
   (IsLocalization.Away.algebraMap_isUnit (Polynomial.X : k[X])).unit
+
 private def laurentUnitsTo (k : Type u) [Field k] : kˣ × Multiplicative ℤ →* (Laur k)ˣ where
   toFun p := uMap (algebraMap k (Laur k)).toMonoidHom p.1 * uX_laur k ^ (Multiplicative.toAdd p.2)
   map_one' := by simp
   map_mul' _ _ := by simp only [Prod.fst_mul, Prod.snd_mul, map_mul, toAdd_mul, zpow_add]; ac_rfl
+
 private lemma bijective_laurentUnitsTo (k : Type u) [Field k] :
     Function.Bijective (laurentUnitsTo k) := by
   let L := Laur k; let uX := uX_laur k
@@ -172,18 +190,22 @@ private lemma bijective_laurentUnitsTo (k : Type u) [Field k] :
     rw [IsScalarTower.algebraMap_apply k k[X] L, Polynomial.algebraMap_eq]
     exact congrArg (algebraMap k[X] L (Polynomial.C (c : k)) * · ^ r)
       (IsLocalization.Away.algebraMap_isUnit (Polynomial.X : k[X])).unit_spec
+
 /-- Canonical multiplicative isomorphism `(k[X, X⁻¹])ˣ ≃* kˣ × Multiplicative ℤ`. -/
 def laurentUnitsEquiv (k : Type u) [Field k] :
     (Localization.Away (Polynomial.X : k[X]))ˣ ≃* kˣ × Multiplicative ℤ :=
   (MulEquiv.ofBijective (laurentUnitsTo k) (bijective_laurentUnitsTo k)).symm
+
 private lemma laurentUnitsEquiv_symm_apply (k : Type u) [Field k] (p : kˣ × Multiplicative ℤ) :
     (laurentUnitsEquiv k).symm p = laurentUnitsTo k p := rfl
+
 /-- Inverse formula for `laurentUnitsEquiv k`. -/
 lemma laurentUnitsEquiv_symm_eq (k : Type u) [Field k] (c : kˣ) (m : Multiplicative ℤ) :
     (laurentUnitsEquiv k).symm (c, m) =
       Units.map (algebraMap k (Localization.Away (Polynomial.X : k[X]))).toMonoidHom c *
         (IsLocalization.Away.algebraMap_isUnit (Polynomial.X : k[X])).unit ^
           (Multiplicative.toAdd m) := by rfl
+
 /-- `laurentUnitsEquiv k` sends a scalar unit `c : kˣ` to `(c, 1)`. -/
 @[simp] lemma laurentUnitsEquiv_algebraMap (k : Type u) [Field k] (c : kˣ) :
     laurentUnitsEquiv k
@@ -191,6 +213,7 @@ lemma laurentUnitsEquiv_symm_eq (k : Type u) [Field k] (c : kˣ) (m : Multiplica
   (laurentUnitsEquiv k).symm.injective <| by
     rw [MulEquiv.symm_apply_apply, laurentUnitsEquiv_symm_eq, toAdd_one, zpow_zero, mul_one]
     rfl
+
 /-- `laurentUnitsEquiv k` sends the coordinate unit `X` to `(1, Multiplicative.ofAdd 1)`. -/
 @[simp] lemma laurentUnitsEquiv_X (k : Type u) [Field k] :
     laurentUnitsEquiv k (IsLocalization.Away.algebraMap_isUnit (Polynomial.X : k[X])).unit =
@@ -198,6 +221,7 @@ lemma laurentUnitsEquiv_symm_eq (k : Type u) [Field k] (c : kˣ) (m : Multiplica
   (laurentUnitsEquiv k).symm.injective <| by
     rw [MulEquiv.symm_apply_apply, laurentUnitsEquiv_symm_eq, map_one, one_mul, toAdd_ofAdd,
       zpow_one]
+
 /-- The canonical two-chart Mayer–Vietoris square on `ℙ¹_k`. -/
 @[expose] def projLineMVSquare (k : Type u) [Field k] :
     (projectiveLine k).smallEtaleTopology.MayerVietorisSquare := by
@@ -239,17 +263,20 @@ lemma laurentUnitsEquiv_symm_eq (k : Type u) [Field k] (c : kˣ) (m : Multiplica
     · exact ⟨X3, f34, ⟨p, h1⟩, Sieve.ofArrows_mk _ _ WalkingPair.right,
         (congrArg CommaMorphism.left ((Scheme.Etale.forgetFullyFaithful _).map_preimage _)) ▸ rfl⟩
   exact GrothendieckTopology.MayerVietorisSquare.mk_of_isPullback sq hpb hcov
+
 /-- Open immersion `Spec k[X, X⁻¹] ⟶ ℙ¹_k` identifying `D₊(X₀) ⊓ D₊(X₁)`. -/
 @[expose] def projLineOverlapι (k : Type u) [Field k] :
     Spec (.of (Localization.Away (Polynomial.X : k[X]))) ⟶ projectiveLine k :=
   Spec.map (CommRingCat.ofHom (algebraMap k[X] (Localization.Away (Polynomial.X : k[X])))) ≫
     projectiveLine.polynomialChartι k 0
+
 /-- `projLineOverlapι k` is an open immersion. -/
 instance instIsOpenImmersionProjLineOverlapι (k : Type u) [Field k] :
     IsOpenImmersion (projLineOverlapι k) :=
   have := IsOpenImmersion.of_isLocalization (R := k[X])
     (S := Localization.Away (Polynomial.X : k[X])) (Polynomial.X : k[X])
   by unfold projLineOverlapι; infer_instance
+
 private lemma opensRange_projLineOverlapι (k : Type u) [Field k] :
     (projLineOverlapι k).opensRange = (projectiveLine.polynomialChartι k 0).opensRange ⊓
       (projectiveLine.polynomialChartι k 1).opensRange := by
@@ -265,12 +292,14 @@ private lemma opensRange_projLineOverlapι (k : Type u) [Field k] :
       (PrimeSpectrum.localization_away_comap_range L (Polynomial.X : k[X])).symm ▸
         (projectiveLine.polynomialChartι_mem_range_iff k 0 q).mp h1
     exact ⟨z, (Scheme.Hom.comp_apply locMap _ z).trans (congrArg _ hz)⟩
+
 /-- Isomorphism `Spec k[X, X⁻¹] ≅ (projLineX1 k).left`. -/
 def projLineOverlapIso (k : Type u) [Field k] :
     Spec (.of (Localization.Away (Polynomial.X : k[X]))) ≅ (projLineMVSquare k).X₁.left :=
   (projLineOverlapι k).isoOpensRange ≪≫
     eqToIso (congrArg (fun W : (projectiveLine k).Opens ↦ (W : Scheme))
       (opensRange_projLineOverlapι k))
+
 /-- `projLineOverlapIso k` identifies `Spec k[X, X⁻¹]` with `(projLineMVSquare k).X₁.left` over
 `ℙ¹_k`. -/
 @[simp] lemma projLineOverlapIso_hom_comp (k : Type u) [Field k] :
@@ -280,35 +309,43 @@ def projLineOverlapIso (k : Type u) [Field k] :
       ∀ {A B : (projectiveLine k).Opens} (h : A = B),
         (eqToIso (congrArg (fun W : (projectiveLine k).Opens ↦ (W : Scheme)) h)).hom ≫ B.ι = A.ι)
       (opensRange_projLineOverlapι k))).trans (Scheme.Hom.isoOpensRange_hom_ι _)
+
 private def projLineOverlapRingEquiv (k : Type u) [Field k] :
     Localization.Away (Polynomial.X : k[X]) ≃+* Γ((projLineMVSquare k).X₁.left, ⊤) :=
   ((Scheme.ΓSpecIso (.of (Localization.Away (Polynomial.X : k[X])))).symm ≪≫
     Scheme.Γ.mapIso (projLineOverlapIso k).symm.op).commRingCatIsoToRingEquiv
+
 /-- Canonical transition unit `X ∈ Γ(D₊(X₀) ⊓ D₊(X₁), ⊤)ˣ` defining `𝒪(1)` on `ℙ¹_k`. -/
 def projLineTransitionUnit (k : Type u) [Field k] :
     (projectiveLine k).smallEtaleGm.obj.obj (op (projLineMVSquare k).X₁) :=
   Additive.ofMul (uMap (projLineOverlapRingEquiv k).toMonoidHom (uX_laur k))
+
 /-- Defining equation of `projLineTransitionUnit k` via `projLineOverlapIso k`. -/
 lemma projLineTransitionUnit_eq (k : Type u) [Field k] :
     projLineTransitionUnit k = Additive.ofMul (Units.map
       (((Scheme.ΓSpecIso (.of (Localization.Away (Polynomial.X : k[X])))).symm ≪≫
         Scheme.Γ.mapIso (projLineOverlapIso k).symm.op).commRingCatIsoToRingEquiv.toMonoidHom)
       (IsLocalization.Away.algebraMap_isUnit (Polynomial.X : k[X])).unit) := by rfl
+
 private def smallEtaleGmSecEquiv {X : Scheme.{u}} (U : X.Etale) :
     X.smallEtaleGm.obj.obj (op U) ≃+ Additive Γ(U.left, ⊤)ˣ :=
   (eqToIso (X.smallEtaleGm_obj U)).addCommGroupIsoToAddEquiv
+
 private lemma projLineTransitionUnit_zsmul (k : Type u) [Field k] (m : ℤ) :
     (smallEtaleGmSecEquiv (projLineMVSquare k).X₁ (m • projLineTransitionUnit k)).toMul =
       uMap (projLineOverlapRingEquiv k).toMonoidHom (uX_laur k ^ m) :=
   (congrArg Additive.toMul (map_zsmul (smallEtaleGmSecEquiv _) m (projLineTransitionUnit k))).trans
     <| (toMul_zsmul m _).trans
       (map_zpow (uMap (projLineOverlapRingEquiv k).toMonoidHom) (uX_laur k) m).symm
+
 private def projLineX4Term (k : Type u) [Field k] :
     IsTerminal (projLineMVSquare k).X₄ := Scheme.Etale.mkIdTerminal (projectiveLine k)
+
 /-- Canonical class `[𝒪(1)] ∈ H¹_ét(ℙ¹_k, 𝔾_m)` via the Mayer–Vietoris connecting homomorphism. -/
 def projLineO1Class (k : Type u) [Field k] : (projectiveLine k).smallEtaleGm.H.{u} 1 :=
   ((projectiveLine k).smallEtaleGm.cohomologyPresheafObjIsoH 1 (projLineX4Term k)).hom
     (mayerVietorisSectionClass (projLineMVSquare k) _ (projLineTransitionUnit k))
+
 /-- Defining equation of `projLineO1Class k` as the Mayer–Vietoris boundary of
 `projLineTransitionUnit k`. -/
 lemma projLineO1Class_eq (k : Type u) [Field k] :
@@ -316,6 +353,7 @@ lemma projLineO1Class_eq (k : Type u) [Field k] :
       (Scheme.Etale.mkIdTerminal (projectiveLine k))).hom
         (mayerVietorisSectionClass (projLineMVSquare k) (projectiveLine k).smallEtaleGm
           (projLineTransitionUnit k)) := by rfl
+
 /-- Canonical first Chern class `c₁(𝒪(1)) ∈ H²_ét(ℙ¹_k, μ_n)` via the Kummer boundary map. -/
 @[expose] def projLineChernClass (k : Type u) [Field k] (n : ℕ) (hn : IsUnit (n : k)) :
     ((projectiveLine k).smallEtaleMu n).H.{u} 2 :=
@@ -323,6 +361,7 @@ lemma projLineO1Class_eq (k : Type u) [Field k] :
     have h := (hn.map (Scheme.ΓSpecIso (.of k)).inv.hom).map
       (projectiveLine k ↘ Spec (.of k)).appTop.hom
     rwa [map_natCast, map_natCast] at h)) 1 2 rfl (projLineO1Class k)
+
 /-- Defining equation of `projLineChernClass k n hn` as the Kummer coboundary of
 `projLineO1Class k`. -/
 lemma projLineChernClass_eq (k : Type u) [Field k] (n : ℕ) (hn : IsUnit (n : k))
@@ -330,6 +369,7 @@ lemma projLineChernClass_eq (k : Type u) [Field k] (n : ℕ) (hn : IsUnit (n : k
     projLineChernClass k n hn =
       Sheaf.H.δ (Scheme.shortExact_smallEtaleKummerShortComplex (projectiveLine k) n hP1) 1 2 rfl
         (projLineO1Class k) := rfl
+
 /-- Modulus-reduction compatibility of `projLineChernClass` for `m ∣ m'`. -/
 theorem smallEtaleMuReduce_projLineChernClass (k : Type u) [Field k] {m m' : ℕ} (hdvd : m ∣ m')
     (hm' : IsUnit (m' : k)) :
@@ -357,15 +397,19 @@ theorem smallEtaleMuReduce_projLineChernClass (k : Type u) [Field k] {m m' : ℕ
           (P1.smallEtalePowHom_app_apply m' U.unop u).symm }
   exact (Sheaf.H.δ_naturality 1 2 rfl h1 h2 φ (projLineO1Class k)).symm.trans
     (congrArg (Sheaf.H.δ h2 1 2 rfl) (Sheaf.H.map_id_apply (projLineO1Class k)))
+
 private def projLineH1GmFromZ (k : Type u) [Field k] :
     ℤ →+ (projectiveLine k).smallEtaleGm.H.{u} 1 :=
   AddMonoidHom.mk' (fun m ↦ m • projLineO1Class k) fun _ _ ↦ add_zsmul _ _ _
+
 private lemma uMap_ringEquiv_injective {A B : Type u} [CommRing A] [CommRing B] (e : A ≃+* B) :
     Function.Injective (uMap e.toMonoidHom) :=
   fun _ _ h ↦ Units.ext (e.injective (congrArg Units.val h))
+
 private def projLineH1GmEquiv (k : Type u) [Field k] :=
   ((projectiveLine k).smallEtaleGm.cohomologyPresheafObjIsoH 1
     (projLineX4Term k)).addCommGroupIsoToAddEquiv
+
 private lemma projLineOverlapRingEquiv_algebraMap (k : Type u) [Field k] (c : k) :
     projLineOverlapRingEquiv k (algebraMap k (Laur k) c) =
       baseRingHom (projectiveLine k ↘ Spec (.of k)) (projLineMVSquare k).X₁ c :=
@@ -379,6 +423,7 @@ private lemma projLineOverlapRingEquiv_algebraMap (k : Type u) [Field k] (c : k)
       ((projLineMVSquare k).X₁.hom ≫ (projectiveLine k ↘ Spec (.of k))).appTop by
     rw [← h1, Scheme.Hom.comp_appTop, ← Category.assoc, Scheme.ΓSpecIso_inv_naturality,
       Category.assoc]) c
+
 private lemma injective_projLineH1GmFromZ (k : Type u) [Field k] :
     Function.Injective (projLineH1GmFromZ k) := by
   let P1 := projectiveLine k; let mv := projLineMVSquare k; let π := P1 ↘ Spec (.of k)
@@ -428,6 +473,7 @@ private lemma injective_projLineH1GmFromZ (k : Type u) [Field k] :
   have hEq := (laurentUnitsEquiv k).symm.injective <| uMap_ringEquiv_injective eR <|
     hL.symm.trans ((congrArg (fun z ↦ (toA z).toMul) hs).trans hR)
   exact (Multiplicative.ofAdd.injective (congrArg Prod.snd hEq)).symm
+
 private lemma surjective_projLineH1GmFromZ (k : Type u) [Field k]
     (hA1 : Subsingleton ((Spec (.of k[X])).smallEtaleGm.H.{u} 1)) :
     Function.Surjective (projLineH1GmFromZ k) := fun y ↦ by
@@ -466,28 +512,33 @@ private lemma surjective_projLineH1GmFromZ (k : Type u) [Field k]
   exact (show uMap (algebraMap k (Laur k)).toMonoidHom cm.1⁻¹ =
     uX_laur k ^ (Multiplicative.toAdd cm.2) * u⁻¹ by
     rw [hu, mul_inv, mul_left_comm, mul_inv_cancel, mul_one, map_inv])
+
 /-- `H¹_ét(ℙ¹_k, 𝔾_m) ≃+ ℤ` sending `1 ↦ projLineO1Class k` whenever `H¹_ét(𝔸¹_k, 𝔾_m) = 0`. -/
 def projLineH1GmAddEquiv (k : Type u) [Field k]
     (hA1 : Subsingleton ((Spec (.of k[X])).smallEtaleGm.H.{u} 1)) :
     (projectiveLine k).smallEtaleGm.H.{u} 1 ≃+ ℤ :=
   (AddEquiv.ofBijective (projLineH1GmFromZ k)
     ⟨injective_projLineH1GmFromZ k, surjective_projLineH1GmFromZ k hA1⟩).symm
+
 /-- The inverse of `projLineH1GmAddEquiv` maps `1 : ℤ` to `projLineO1Class k`. -/
 @[simp] lemma projLineH1GmAddEquiv_symm_one (k : Type u) [Field k]
     (hA1 : Subsingleton ((Spec (.of k[X])).smallEtaleGm.H.{u} 1)) :
     (projLineH1GmAddEquiv k hA1).symm 1 = projLineO1Class k := by exact one_zsmul _
+
 /-- `projLineH1GmAddEquiv` maps `projLineO1Class k` to `1 : ℤ`. -/
 @[simp] lemma projLineH1GmAddEquiv_o1Class (k : Type u) [Field k]
     (hA1 : Subsingleton ((Spec (.of k[X])).smallEtaleGm.H.{u} 1)) :
     projLineH1GmAddEquiv k hA1 (projLineO1Class k) = 1 :=
   (projLineH1GmAddEquiv k hA1).symm.injective <| by
     rw [AddEquiv.symm_apply_apply, projLineH1GmAddEquiv_symm_one]
+
 private lemma subsingleton_A1_H_succ_gm (k : Type u) [Field k] [IsAlgClosed k] (r : ℕ) :
     Subsingleton ((Spec (.of k[X])).smallEtaleGm.H.{u} (r + 1)) :=
   @Equiv.subsingleton _ _ (smallEtaleGmHAddEquivOfSchemeIso (Scheme.Spec.mapIso
     (IsLocalization.atUnits k[X] (Submonoid.powers (1 : k[X])) (S := Localization.Away (1 : k[X]))
       (by rintro _ ⟨_, rfl⟩; simp)).toRingEquiv.toCommRingCatIso.op) (r + 1)).symm.toEquiv
     (subsingleton_H_succ_smallEtaleGm_localization_away_polynomial (k := k) (f := 1) one_ne_zero r)
+
 /-- Over any algebraically closed field `k`, `Pic(ℙ¹_k) ≃ H¹_ét(ℙ¹_k, 𝔾_m) ≃+ ℤ`. -/
 @[expose] def projLineH1GmAddEquivOfAlgClosed (k : Type u) [Field k] [IsAlgClosed k] :
     (projectiveLine k).smallEtaleGm.H.{u} 1 ≃+ ℤ :=
@@ -497,10 +548,12 @@ private lemma subsingleton_A1_H_succ_gm (k : Type u) [Field k] [IsAlgClosed k] (
         (by rintro _ ⟨_, rfl⟩; simp)).toRingEquiv.toCommRingCatIso.op) 1).symm.toEquiv
       (subsingleton_H_succ_smallEtaleGm_localization_away_polynomial (k := k) (f := 1)
         one_ne_zero 0))
+
 /-- `projLineH1GmAddEquivOfAlgClosed` maps `projLineO1Class k` to `1 : ℤ`. -/
 @[simp] lemma projLineH1GmAddEquivOfAlgClosed_o1Class (k : Type u) [Field k] [IsAlgClosed k] :
     projLineH1GmAddEquivOfAlgClosed k (projLineO1Class k) = 1 :=
   projLineH1GmAddEquiv_o1Class k _
+
 private def rootsOfUnityAlgClosureEquiv (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
     (hn : IsUnit (n : k)) :
     Additive (rootsOfUnity n k) ≃+ Additive (rootsOfUnity n (AlgebraicClosure k)) :=
@@ -514,6 +567,7 @@ private def rootsOfUnityAlgClosureEquiv (k : Type u) [Field k] [IsSepClosed k] (
     obtain ⟨e₂⟩ := exists_linearEquiv_rootsOfUnity L n (by simpa using hn.map (algebraMap k L))
     have h' := Finite.injective_iff_bijective.mp (e₂.symm.injective.comp (hinj.comp e₁.injective))
     exact ⟨hinj, fun y ↦ let ⟨x, hx⟩ := h'.2 (e₂.symm y); ⟨e₁ x, e₂.symm.injective hx⟩⟩
+
 private def smallEtaleMuBaseChangeAddEquiv {k A B : Type u} [Field k] [IsSepClosed k] [CommRing A]
     [Nontrivial A] [Algebra k A] [CommRing B] [Algebra (AlgebraicClosure k) B]
     (e : TensorProduct k (AlgebraicClosure k) A ≃+* B) (n : ℕ) [NeZero n] (hn : IsUnit (n : k))
@@ -524,6 +578,7 @@ private def smallEtaleMuBaseChangeAddEquiv {k A B : Type u} [Field k] [IsSepClos
         (rootsOfUnityAlgClosureEquiv k n hn)) r).trans
         (sheafHMapAddEquiv (smallEtaleMuIsoLocallyConstant (specHom (algebraMap _ B)) n
           (hn.map (algebraMap k (AlgebraicClosure k)))) r).symm
+
 private lemma subsingleton_H_succ_smallEtaleMu_of_gm {L R : Type u} [Field L] [CommRing R]
     [Algebra L R] (n : ℕ) (hn : IsUnit (n : L))
     (hGm : ∀ r : ℕ, Subsingleton ((Spec (.of R)).smallEtaleGm.H.{u} (r + 1)))
@@ -543,6 +598,7 @@ private lemma subsingleton_H_succ_smallEtaleMu_of_gm {L R : Type u} [Field L] [C
         change gIsoHom R ((gIsoInv R v.1) ^ n) = _
         rw [← map_pow, (Scheme.ΓSpecIso (.of R)).inv_hom_id_apply]; exact congrArg Units.val hv⟩
   | succ q => exact Sheaf.H.subsingleton_X₁ hsc (q + 1) (q + 2) rfl (hGm q) (hGm (q + 1))
+
 private def laurentTensorEquiv (k L : Type u) [Field k] [Field L] [Algebra k L] :
     TensorProduct k L (Laur k) ≃+* Laur L := by
   let f : TensorProduct k L (Laur k) →ₐ[L] Laur L :=
@@ -585,6 +641,7 @@ private def laurentTensorEquiv (k L : Type u) [Field k] [Field L] [Algebra k L] 
             Algebra.smul_def, mul_one, IsScalarTower.algebraMap_apply k k[X] (Laur k),
             Polynomial.algebraMap_eq])
         (by change g (f ((1 : L) ⊗ₜ[k] algebraMap k[X] _ Polynomial.X)) = _; simp [f, g, gP])
+
 private lemma subsingleton_affineLine_H_succ_mu (k : Type u) [Field k] [IsSepClosed k] (n : ℕ)
     [NeZero n] (hn : IsUnit (n : k)) (q : ℕ) :
     Subsingleton (((Spec (.of k[X])).smallEtaleMu n).H.{u} (q + 1)) := by
@@ -600,6 +657,7 @@ private lemma subsingleton_affineLine_H_succ_mu (k : Type u) [Field k] [IsSepClo
           hcU.ne_zero (by rw [← ha, h0, zero_pow (NeZero.ne n)])
         exact ⟨uMap Polynomial.C.toMonoidHom haU.unit,
           Units.ext (by simp [Units.val_pow_eq_pow_val, ← map_pow, ha, hcEq])⟩) q
+
 private lemma gmLine_cohomology_aux (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
     (hn : IsUnit (n : k)) :
     (∃ f : ZMod n →+ ((Spec (.of (Laur k))).smallEtaleMu n).H.{u} 1, Function.Surjective f) ∧
@@ -657,6 +715,7 @@ private lemma gmLine_cohomology_aux (k : Type u) [Field k] [IsSepClosed k] (n : 
       uX_laur L ^ (Multiplicative.toAdd cm.2) from (map_zpow _ _ _).trans <|
         congrArg (· ^ _) (Units.ext ((Scheme.ΓSpecIso (.of (Laur L))).inv_hom_id_apply _)),
     mul_left_comm, mul_inv_cancel, mul_one]
+
 private def projLine_H'_mu_iso (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
     (hn : IsUnit (n : k)) {R : Type u} [CommRing R] [Algebra k R] (U : (projectiveLine k).Etale)
     (eU : Spec (.of R) ≅ U.left) (r : ℕ) :
@@ -667,6 +726,7 @@ private def projLine_H'_mu_iso (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) 
       smallEtaleSliceRestrictLocallyConstantIso U _) r).trans <|
     (smallEtaleLocallyConstantHAddEquivOfSchemeIso eU _ r).symm.trans <|
       (sheafHMapAddEquiv (smallEtaleMuIsoLocallyConstant (specHom (algebraMap k R)) n hn) r).symm
+
 private lemma subsingleton_projLine_H'_mu_charts (k : Type u) [Field k] [IsSepClosed k] (n : ℕ)
     [NeZero n] (hn : IsUnit (n : k)) (r : ℕ) :
     Subsingleton (((projectiveLine k).smallEtaleMu n).H' (r + 1) (projLineMVSquare k).X₂) ∧
@@ -675,11 +735,13 @@ private lemma subsingleton_projLine_H'_mu_charts (k : Type u) [Field k] [IsSepCl
   let f (i : Fin 2) := (projectiveLine.polynomialChartι k i).isoOpensRange
   ⟨@Equiv.subsingleton _ _ (projLine_H'_mu_iso k n hn _ (f 0) (r + 1)).toEquiv hA,
    @Equiv.subsingleton _ _ (projLine_H'_mu_iso k n hn _ (f 1) (r + 1)).toEquiv hA⟩
+
 /-- **Part (a), `H⁰_ét(ℙ¹_k, underline(μ_n(k)^{⊗ i})) ≃+ μ_n(k)^{⊗ i}`** for any field `k`,
 `n : ℕ`, `i : ℤ` (agreeing with `μ_{n,ℙ¹_k}^{⊗ i}` when `k` is separably closed and `n ∈ kˣ`). -/
 @[expose] def projLineH0MuTwistAddEquiv (k : Type u) [Field k] (n : ℕ) (i : ℤ) :
     (smallEtaleMuTwist k (projectiveLine k) n i).H.{u} 0 ≃+ muTensorPower k n i :=
   smallEtaleMuTwistH0AddEquiv k (projectiveLine k) n i
+
 private lemma projLineChernClass_eq_mv_delta (k : Type u) [Field k] (n : ℕ) (hn : IsUnit (n : k)) :
     let P1 := projectiveLine k; let mv := projLineMVSquare k
     let hK := Scheme.shortExact_smallEtaleKummerShortComplex P1 n (isUnit_base_top (P1 ↘ _) hn)
@@ -703,6 +765,7 @@ private lemma projLineChernClass_eq_mv_delta (k : Type u) [Field k] (n : ℕ) (h
   exact (Abelian.Ext.comp_assoc _ _ _ (zero_add 1) (show 1 + 1 = 2 from rfl) rfl).trans <|
     congrArg (Abelian.Ext.comp _ · (zero_add 2))
       (Abelian.Ext.comp_assoc _ _ _ (add_zero 1) (zero_add 1) rfl)
+
 private lemma nsmul_projLineChernClass_eq_zero (k : Type u) [Field k] (n : ℕ)
     (hn : IsUnit (n : k)) : (n : ℤ) • projLineChernClass k n hn = 0 := by
   let P1 := projectiveLine k; let mv := projLineMVSquare k; let F := P1.smallEtaleMu n
@@ -734,10 +797,12 @@ private lemma nsmul_projLineChernClass_eq_zero (k : Type u) [Field k] (n : ℕ)
     (congrArg (mv.δ F 1 2 rfl) <|
       (map_zsmul (hK.extClass.postcomp X1 (zero_add 1)) (n : ℤ) x0).symm.trans hzero).trans
       (map_zero (mv.δ F 1 2 rfl).hom)).trans (map_zero eH2)
+
 private def projLineH2MuFromZMod (k : Type u) [Field k] (n : ℕ) (hn : IsUnit (n : k)) :
     ZMod n →+ ((projectiveLine k).smallEtaleMu n).H.{u} 2 :=
   ZMod.lift n ⟨AddMonoidHom.mk' (fun m ↦ m • projLineChernClass k n hn) fun _ _ ↦ add_zsmul _ _ _,
     nsmul_projLineChernClass_eq_zero k n hn⟩
+
 private lemma bijective_projLineH2MuFromZMod (k : Type u) [Field k] [IsSepClosed k] (n : ℕ)
     [NeZero n] (hn : IsUnit (n : k)) : Function.Bijective (projLineH2MuFromZMod k n hn) := by
   let P1 := projectiveLine k; let mv := projLineMVSquare k; let F := P1.smallEtaleMu n
@@ -800,10 +865,12 @@ private lemma bijective_projLineH2MuFromZMod (k : Type u) [Field k] [IsSepClosed
   have hbij := (Finite.injective_iff_bijective).mp ((Function.injective_surjInv hgSurj).comp hinj)
   exact ⟨hinj, fun y ↦ let ⟨b, hb⟩ := hgSurj y; let ⟨a, ha⟩ := hbij.2 b
     ⟨a, (Function.surjInv_eq hgSurj _).symm.trans ((congrArg gSurj ha).trans hb)⟩⟩
+
 /-- **Part (a), `H²_ét(ℙ¹_k, μ_n) ≃+ ZMod n`** via Kummer `c₁(𝒪(1))` over separably closed `k`. -/
 def projLineH2MuAddEquiv (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
     (hn : IsUnit (n : k)) : ((projectiveLine k).smallEtaleMu n).H.{u} 2 ≃+ ZMod n :=
   (AddEquiv.ofBijective (projLineH2MuFromZMod k n hn) (bijective_projLineH2MuFromZMod k n hn)).symm
+
 /-- `projLineH2MuAddEquiv` maps `projLineChernClass k n hn` to `1 : ZMod n`. -/
 @[simp] lemma projLineH2MuAddEquiv_chernClass (k : Type u) [Field k] [IsSepClosed k] (n : ℕ)
     [NeZero n] (hn : IsUnit (n : k)) :
@@ -812,6 +879,7 @@ def projLineH2MuAddEquiv (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZer
     rw [AddEquiv.symm_apply_apply, show (1 : ZMod n) = ((1 : ℤ) : ZMod n) from Int.cast_one.symm]
     change projLineChernClass k n hn = projLineH2MuFromZMod k n hn ((1 : ℤ) : ZMod n)
     rw [projLineH2MuFromZMod, ZMod.lift_coe]; exact (one_zsmul _).symm
+
 /-- Modulus-reduction compatibility of `projLineH2MuAddEquiv` for `m ∣ m'`. -/
 theorem projLineH2MuAddEquiv_reduce (k : Type u) [Field k] [IsSepClosed k] {m m' : ℕ} [NeZero m]
     [NeZero m'] (hdvd : m ∣ m') (hm' : IsUnit (m' : k))
@@ -826,6 +894,7 @@ theorem projLineH2MuAddEquiv_reduce (k : Type u) [Field k] [IsSepClosed k] {m m'
     ← projLineH2MuAddEquiv_chernClass k m' hm', map_zsmul (projLineH2MuAddEquiv k m' hm').symm r,
     AddEquiv.symm_apply_apply, map_zsmul, smallEtaleMuReduce_projLineChernClass k hdvd hm',
     map_zsmul, projLineH2MuAddEquiv_chernClass, zsmul_one]
+
 private def projLineH2MuTwistFrom (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
     (hn : IsUnit (n : k)) (i : ℤ) :
     muTensorPower k n (i - 1) →+ (smallEtaleMuTwist k (projectiveLine k) n i).H.{u} 2 :=
@@ -841,6 +910,7 @@ private def projLineH2MuTwistFrom (k : Type u) [Field k] [IsSepClosed k] (n : �
   AddMonoidHom.mk' (fun a ↦ Sheaf.H.map ((smallEtaleMuIsoLocallyConstant π n hn).hom ≫
       smallEtaleMuShiftHom k P1 n (i - 1) a ≫ eCongr.hom) 2 (projLineChernClass k n hn))
     fun a b ↦ by rw [h1 a b, Preadditive.add_comp, Preadditive.comp_add, Sheaf.H.map_add_apply]
+
 private lemma bijective_projLineH2MuTwistFrom (k : Type u) [Field k] [IsSepClosed k] (n : ℕ)
     [NeZero n] (hn : IsUnit (n : k)) (i : ℤ) :
     Function.Bijective (projLineH2MuTwistFrom k n hn i) := by
@@ -870,11 +940,13 @@ private lemma bijective_projLineH2MuTwistFrom (k : Type u) [Field k] [IsSepClose
     rw [(projLineH2MuAddEquiv k n hn).symm.injective (eFull.injective hab)]
   · exact ⟨projLineH2MuAddEquiv k n hn (eFull.symm y) • x₀, by
       rw [hψ_zmod, AddEquiv.symm_apply_apply, AddEquiv.apply_symm_apply]⟩
+
 /-- **Part (a), choice-free `H²_ét(ℙ¹_k, μ_n^{⊗ i}) ≃+ μ_n^{⊗ (i - 1)}`** via `c₁(𝒪(1))`. -/
 def projLineH2MuTwistAddEquiv (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
     (hn : IsUnit (n : k)) (i : ℤ) :
     (smallEtaleMuTwist k (projectiveLine k) n i).H.{u} 2 ≃+ muTensorPower k n (i - 1) :=
   (AddEquiv.ofBijective _ (bijective_projLineH2MuTwistFrom k n hn i)).symm
+
 /-- Evaluation of `(projLineH2MuTwistAddEquiv k n hn i).symm` via `projLineChernClass` and
 `smallEtaleMuShiftHom`. -/
 lemma projLineH2MuTwistAddEquiv_symm_apply (k : Type u) [Field k] [IsSepClosed k] (n : ℕ)
@@ -885,6 +957,7 @@ lemma projLineH2MuTwistAddEquiv_symm_apply (k : Type u) [Field k] [IsSepClosed k
         (smallEtaleLocallyConstantAbIsoOfAddEquiv (projectiveLine k)
           (muTensorPowerCongr k n (sub_add_cancel i 1)).toAddEquiv).hom) 2
         (projLineChernClass k n hn) := by rfl
+
 /-- At twist `i = 1`, `projLineH2MuTwistAddEquiv` maps the image of `projLineChernClass` under
 `smallEtaleMuIsoTwistOne` to `(muTensorPowerZeroEquiv k n).symm 1`. -/
 @[simp] lemma projLineH2MuTwistAddEquiv_one_chernClass (k : Type u) [Field k] [IsSepClosed k]
@@ -902,6 +975,7 @@ lemma projLineH2MuTwistAddEquiv_symm_apply (k : Type u) [Field k] [IsSepClosed k
         change (TensorProduct.rid (ULift.{u} (ZMod n)) _).symm (c y) =
           TensorProduct.comm (ULift.{u} (ZMod n)) _ _ ((1 : ULift.{u} (ZMod n)) ⊗ₜ c y)
         rw [TensorProduct.rid_symm_apply, TensorProduct.comm_tmul]
+
 /-- At twist `i = 1`, `projLineH2MuTwistAddEquiv` agrees with `projLineH2MuAddEquiv` under
 `smallEtaleMuIsoTwistOne` and `muTensorPowerZeroEquiv`. -/
 lemma projLineH2MuTwistAddEquiv_one (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
@@ -916,6 +990,7 @@ lemma projLineH2MuTwistAddEquiv_one (k : Type u) [Field k] [IsSepClosed k] (n : 
     AddEquiv.symm_apply_apply, map_zsmul, map_zsmul, map_zsmul,
     projLineH2MuTwistAddEquiv_one_chernClass, AddEquiv.apply_symm_apply,
     projLineH2MuAddEquiv_chernClass, zsmul_one]
+
 /-- Modulus-reduction compatibility of `projLineH2MuTwistAddEquiv` for `m ∣ m'`. -/
 theorem projLineH2MuTwistAddEquiv_reduce (k : Type u) [Field k] [IsSepClosed k] {m m' : ℕ}
     [NeZero m] [NeZero m'] (hdvd : m ∣ m') (hm' : IsUnit (m' : k)) (i : ℤ)
@@ -942,6 +1017,7 @@ theorem projLineH2MuTwistAddEquiv_reduce (k : Type u) [Field k] [IsSepClosed k] 
       (hcongr (sub_add_cancel i 1) _).trans <|
         congrArg (muTensorPowerCongr k m (sub_add_cancel i 1))
           (muTensorPowerReduce_shiftSuccHom k hdvd (i - 1) a _)
+
 /-- **Part (a), vanishing `H^q_ét(ℙ¹_k, μ_n^{⊗ i}) = 0`** for all `q ∉ {0, 2}` and `i : ℤ`. -/
 theorem subsingleton_projLine_H_muTwist_of_ne_zero_ne_two (k : Type u) [Field k] [IsSepClosed k]
     (n : ℕ) [NeZero n] (hn : IsUnit (n : k)) (i : ℤ) {q : ℕ} (hq0 : q ≠ 0) (hq2 : q ≠ 2) :
@@ -985,6 +1061,7 @@ theorem subsingleton_projLine_H_muTwist_of_ne_zero_ne_two (k : Type u) [Field k]
     exact @Equiv.subsingleton _ _
       ((F.cohomologyPresheafObjIsoH (r + 3) hT).addCommGroupIsoToAddEquiv.symm.toEquiv)
       (mv.subsingleton_H'_X₄ F (r + 2) (r + 3) rfl hX1 (hU0 (r + 2)) (hU1 (r + 2)))
+
 /-- Direct `smallEtaleMu` vanishing `H^q_ét(ℙ¹_k, μ_n) = 0` for `q ∉ {0, 2}`. -/
 theorem subsingleton_projLine_H_mu_of_ne_zero_ne_two (k : Type u) [Field k] [IsSepClosed k]
     (n : ℕ) [NeZero n] (hn : IsUnit (n : k)) {q : ℕ} (hq0 : q ≠ 0) (hq2 : q ≠ 2) :
@@ -998,21 +1075,25 @@ section AffineSpaceEtale
 /-- Affine `d`-space `𝔸^d_k = Spec k[X_0, …, X_{d-1}]`. -/
 @[expose] def affineSpace (k : Type u) [CommRing k] (d : ℕ) : Scheme.{u} :=
   Spec (.of (MvPolynomial (Fin d) k))
+
 /-- Projection `𝔸^{d+1}_k ⟶ 𝔸^d_k` forgetting the last coordinate. -/
 @[expose] def affineSpaceProj (k : Type u) [CommRing k] (d : ℕ) :
     affineSpace k (d + 1) ⟶ affineSpace k d :=
   Spec.map (CommRingCat.ofHom (MvPolynomial.rename Fin.castSucc).toRingHom)
+
 /-- `𝔸^d_k` is connected over any integral domain `k`. -/
 instance instConnectedSpaceAffineSpace (k : Type u) [CommRing k] [IsDomain k] (d : ℕ) :
     ConnectedSpace (affineSpace k d) :=
   have : IrreducibleSpace (affineSpace k d) :=
     inferInstanceAs (IrreducibleSpace (PrimeSpectrum (MvPolynomial (Fin d) k)))
   inferInstance
+
 /-- **Part (b), `H⁰_ét(𝔸^d_k, underline(μ_n(k)^{⊗ i})) ≃+ μ_n(k)^{⊗ i}`** for any field `k`,
 `d, n : ℕ`, `i : ℤ` (agreeing with `μ_{n,𝔸^d}^{⊗ i}` when `k` is separably closed and `n ∈ kˣ`). -/
 @[expose] def affineSpaceH0MuTwistAddEquiv (k : Type u) [Field k] (d n : ℕ) (i : ℤ) :
     (smallEtaleMuTwist k (affineSpace k d) n i).H.{u} 0 ≃+ muTensorPower k n i :=
   smallEtaleMuTwistH0AddEquiv k (affineSpace k d) n i
+
 /-- Modulus-reduction compatibility of `affineSpaceH0MuTwistAddEquiv` for `m ∣ m'`. -/
 theorem affineSpaceH0MuTwistAddEquiv_reduce (k : Type u) [Field k] (d : ℕ) {m m' : ℕ} [NeZero m]
     [NeZero m'] (hdvd : m ∣ m') (i : ℤ) (x : (smallEtaleMuTwist k (affineSpace k d) m' i).H.{u} 0) :
@@ -1027,6 +1108,7 @@ theorem affineSpaceH0MuTwistAddEquiv_reduce (k : Type u) [Field k] (d : ℕ) {m 
         (smallEtaleMuTwistReduce k Ad hdvd i) x).symm).trans <|
     congrArg (muTensorPowerReduce k hdvd i)
       (Ad.smallEtaleLocallyConstantH0AddEquiv_apply_of_connected (muTensorPower k m' i) x s₀)
+
 private lemma subsingleton_affineSpace_zero_H_succ_muTwist (k : Type u) [Field k] [IsSepClosed k]
     (n : ℕ) (i : ℤ) (q : ℕ) :
     Subsingleton ((smallEtaleMuTwist k (affineSpace k 0) n i).H.{u} (q + 1)) :=
@@ -1035,6 +1117,7 @@ private lemma subsingleton_affineSpace_zero_H_succ_muTwist (k : Type u) [Field k
     (muTensorPower k n i) (q + 1)).symm.toEquiv
     (Scheme.subsingleton_H_succ_of_isSepClosed k
       ((Spec (.of k)).smallEtaleLocallyConstantAb (muTensorPower k n i)) q)
+
 /-- **Part (b), unconditional `H^{q+1}_ét(𝔸^d_k, μ_n^{⊗ i}) = 0` for `d ≤ 1`** over separably
 closed `k` with `IsUnit (n : k)`. -/
 theorem subsingleton_affineSpace_H_succ_muTwist_of_le_one (k : Type u) [Field k] [IsSepClosed k]
@@ -1052,6 +1135,7 @@ theorem subsingleton_affineSpace_H_succ_muTwist_of_le_one (k : Type u) [Field k]
         (specHom (algebraMap k k[X])) n hn ≪≫ smallEtaleLocallyConstantAbIsoOfAddEquiv _
         (e₁.symm.trans e₂).toAddEquiv) (q + 1)).symm).toEquiv
       (subsingleton_affineLine_H_succ_mu k n hn q)
+
 /-- **Part (b), unconditional pushforward isomorphism
 `π_* underline(μ_n(k)^{⊗ i}) ≅ underline(μ_n(k)^{⊗ i})`** along `affineSpaceProj k d` for any field
 `k`, `d, n : ℕ`, `i : ℤ` (agreeing with `μ_n^{⊗ i}` when `k` is separably closed and `n ∈ kˣ`). -/
@@ -1103,11 +1187,13 @@ def affineSpaceProjPushforwardIso (k : Type u) [Field k] (d n : ℕ) (i : ℤ) :
         inferInstanceAs (IrreducibleSpace (PrimeSpectrum (D x)[X]))
       exact ⟨hconnV, isoPB.inv.homeomorph.connectedSpace_iff.mp inferInstance⟩
   exact @asIso _ _ _ _ _ hIso
+
 /-- The forward morphism of `affineSpaceProjPushforwardIso` is the canonical pushforward map. -/
 @[simp] lemma affineSpaceProjPushforwardIso_hom (k : Type u) [Field k] (d n : ℕ) (i : ℤ) :
     (affineSpaceProjPushforwardIso k d n i).hom =
       smallEtaleLocallyConstantPushforwardHom (affineSpaceProj k d) (muTensorPower k n i) := by
   rfl
+
 /-- **Part (b), Leray homotopy reduction**: `R^{r+1} π_* (μ_n^{⊗ i}) = 0` along
 `𝔸^{d'+1}_k ⟶ 𝔸^{d'}_k` (`d' < d`) implies `H^{q+1}_ét(𝔸^d_k, μ_n^{⊗ i}) = 0`. -/
 theorem subsingleton_affineSpace_H_succ_muTwist_of_higherDirectImage_zero (k : Type u) [Field k]
@@ -1123,19 +1209,24 @@ theorem subsingleton_affineSpace_H_succ_muTwist_of_higherDirectImage_zero (k : T
         ((affineSpaceProj k d).bijective_smallEtaleLerayEdge_of_isZero_higherDirectImage
           (hR d (Nat.lt_succ_self d)) (q + 1)))).symm.toEquiv
       (ih fun d' hd' ↦ hR d' (Nat.lt_succ_of_lt hd'))
+
 /- Closed 0-binder non-vacuity checks over `AlgebraicClosure (ULift ℚ)`. -/
 private abbrev Qbar := AlgebraicClosure (ULift.{u} ℚ)
+
 private lemma isUnit_two_qbar : IsUnit (2 : Qbar.{u}) := isUnit_iff_ne_zero.mpr fun h ↦
   two_ne_zero (congrArg ULift.down ((algebraMap (ULift.{u} ℚ) Qbar.{u}).injective
     ((map_ofNat (algebraMap (ULift.{u} ℚ) Qbar.{u}) 2).trans (h.trans (map_zero _).symm))))
+
 example : Nonempty (((projectiveLine Qbar.{u}).smallEtaleMu 2).H.{u} 2 ≃+ ZMod 2) ∧
     Subsingleton (((projectiveLine Qbar.{u}).smallEtaleMu 2).H.{u} 1) :=
   ⟨⟨projLineH2MuAddEquiv _ 2 isUnit_two_qbar⟩,
     subsingleton_projLine_H_mu_of_ne_zero_ne_two _ 2 isUnit_two_qbar one_ne_zero (by decide)⟩
+
 example : Nonempty ((smallEtaleMuTwist Qbar.{u} (affineSpace Qbar.{u} 2) 2 0).H.{u} 0 ≃+ ZMod 2) ∧
     Subsingleton ((smallEtaleMuTwist Qbar.{u} (affineSpace Qbar.{u} 1) 2 1).H.{u} 1) :=
   ⟨⟨(affineSpaceH0MuTwistAddEquiv _ 2 2 0).trans (muTensorPowerZeroEquiv _ 2)⟩,
     subsingleton_affineSpace_H_succ_muTwist_of_le_one _ le_rfl 2 isUnit_two_qbar 1 0⟩
+
 private lemma nontrivial_H1_smallEtaleMu_two_of_rat_section {X : Scheme.{u}}
     (π : X ⟶ Spec (.of (ULift.{u} ℚ))) (ev : Γ(X, ⊤) →+* ℚ) :
     Nontrivial ((X.smallEtaleMu 2).H.{u} 1) := by
@@ -1144,17 +1235,20 @@ private lemma nontrivial_H1_smallEtaleMu_two_of_rat_section {X : Scheme.{u}}
   obtain ⟨z, hz⟩ := (X.kummerDelta_eq_zero_iff 2 h2X (Additive.ofMul (-1))).mp h0
   have hsq : (ev z.1) ^ 2 = -1 := by simpa using congrArg ev (congrArg Units.val hz)
   exact (show ¬((0 : ℚ) ≤ -1) by decide) (hsq ▸ sq_nonneg (ev z.1))
+
 /-- Sharpness (non-separably-closed base): `H¹_ét(ℙ¹_ℚ, μ_2)` is nontrivial. -/
 theorem nontrivial_projLine_H1_smallEtaleMu_two_rat :
     Nontrivial (((projectiveLine (ULift.{u} ℚ)).smallEtaleMu 2).H.{u} 1) :=
   nontrivial_H1_smallEtaleMu_two_of_rat_section (projectiveLine _ ↘ Spec (.of _))
     ((ULift.ringEquiv (R := ℚ)).toRingHom.comp <| (gIsoHom (ULift.{u} ℚ)).comp
       (projectiveLine.infinitySection (ULift.{u} ℚ)).appTop.hom)
+
 /-- Sharpness (non-separably-closed base): `H¹_ét(𝔸^d_ℚ, μ_2)` is nontrivial for every `d : ℕ`. -/
 theorem nontrivial_affineSpace_H1_smallEtaleMu_two_rat (d : ℕ) :
     Nontrivial (((affineSpace (ULift.{u} ℚ) d).smallEtaleMu 2).H.{u} 1) :=
   nontrivial_H1_smallEtaleMu_two_of_rat_section (specHom MvPolynomial.C)
     ((ULift.ringEquiv (R := ℚ)).toRingHom.comp <| (MvPolynomial.eval 0).comp (gIsoHom _))
+
 /-- Sharpness (`char(k) = p = n`): `H¹_ét(𝔸^{d+1}_k, ℤ/p)` is nontrivial (Artin–Schreier). -/
 theorem nontrivial_affineSpace_H1_smallEtaleZMod_charP (k : Type u) [Field k] (p : ℕ)
     [Fact p.Prime] [CharP k p] (d : ℕ) :
@@ -1188,6 +1282,7 @@ theorem nontrivial_affineSpace_H1_smallEtaleZMod_charP (k : Type u) [Field k] (p
         (by rwa [Polynomial.natDegree_neg])
     rw [hq, Polynomial.natDegree_X, Polynomial.natDegree_pow] at hsub
     have := Nat.mul_le_mul (Fact.out : p.Prime).two_le hpos; omega
+
 /-- Sharpness (`char(k) = p = n`): on `ℙ¹_k` in characteristic `p`, `μ_p` is zero. -/
 theorem isZero_projLine_smallEtaleMu_charP (k : Type u) [Field k] (p : ℕ) [Fact p.Prime]
     [CharP k p] : IsZero ((projectiveLine k).smallEtaleMu p) := by

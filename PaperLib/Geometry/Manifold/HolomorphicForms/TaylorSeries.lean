@@ -96,14 +96,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 def polydiscTaylorCoeff (f : (Fin n → ℂ) → E) (α : Fin n → ℕ) : E :=
   ((2 * Real.pi * Complex.I : ℂ)⁻¹ ^ n) •
     (∯ z in T((0 : Fin n → ℂ), (fun _ : Fin n ↦ (1 : ℝ))), (∏ i : Fin n, z i ^ (α i + 1))⁻¹ • f z)
+
 theorem polydiscTaylorCoeff_def (f : (Fin n → ℂ) → E) (α : Fin n → ℕ) :
     polydiscTaylorCoeff f α =
       ((2 * Real.pi * Complex.I : ℂ)⁻¹ ^ n) •
         (∯ z in T((0 : Fin n → ℂ), (fun _ : Fin n ↦ (1 : ℝ))),
           (∏ i : Fin n, z i ^ (α i + 1))⁻¹ • f z) := by rfl
+
 @[simp] theorem polydiscTaylorCoeff_zero (α : Fin n → ℕ) :
     polydiscTaylorCoeff (0 : (Fin n → ℂ) → E) α = 0 := by
   simp [polydiscTaylorCoeff_def, torusIntegral]
+
 private lemma differentiableAt_update_slice {f : (Fin n → ℂ) → E} (hf : Differentiable ℂ f)
     (z : Fin n → ℂ) (i : Fin n) : DifferentiableAt ℂ (fun t ↦ f (Function.update z i t)) (z i) :=
   (hf _).comp (z i) (differentiableAt_pi.2 fun j ↦ by
@@ -434,6 +437,7 @@ def monomialMap (M : Matrix (Fin m) (Fin n) ℕ) (y : Fin n → ℂ) : Fin m →
 
 theorem monomialMap_def (M : Matrix (Fin m) (Fin n) ℕ) (y : Fin n → ℂ) :
     monomialMap M y = fun j ↦ ∏ k : Fin n, y k ^ M j k := by rfl
+
 @[simp, grind =] theorem monomialMap_apply (M : Matrix (Fin m) (Fin n) ℕ)
     (y : Fin n → ℂ) (j : Fin m) : monomialMap M y j = ∏ k : Fin n, y k ^ M j k := by rfl
 

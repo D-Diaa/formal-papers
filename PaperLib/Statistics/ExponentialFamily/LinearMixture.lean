@@ -182,6 +182,7 @@ lemma isDirectionallyContinuousOn_def (g : F → G) (O : Set F) :
     IsDirectionallyContinuousOn g O ↔
       ∀ ξ ∈ O, ∀ x : F, ‖x‖ = 1 → Tendsto (fun t : ℝ ↦ g (ξ + t • x)) (𝓝[>] 0) (𝓝 (g ξ)) := by
   rfl
+
 /-- Any map continuous on an open set `O` is directionally continuous on `O`. -/
 theorem ContinuousOn.isDirectionallyContinuousOn {g : F → G} {O : Set F}
     (hg : ContinuousOn g O) (hO : IsOpen O) : IsDirectionallyContinuousOn g O := by
@@ -190,6 +191,7 @@ theorem ContinuousOn.isDirectionallyContinuousOn {g : F → G} {O : Set F}
     continuous_const.add (continuous_id.smul continuous_const)
   exact ((hg.continuousAt (hO.mem_nhds hξ)).tendsto.comp
     (by simpa using hc.tendsto 0)).mono_left nhdsWithin_le_nhds
+
 /-- Non-vacuity witness for `IsDirectionallyContinuousOn`. -/
 theorem exists_isDirectionallyContinuousOn_witness :
     IsDirectionallyContinuousOn (fun x : ℝ ↦ x ^ 2) (Set.Ioo 0 2) :=

@@ -843,7 +843,7 @@ lemma mapMat_divPowF {F' : Type*} [Field F'] {R : Subring F} (φ : R →+* F')
       apply Subtype.ext; dsimp only; rw [qUnit_val, ← zpow_natCast, ← zpow_mul]
     rw [hqeq, map_zpow_of_map_v φ hv hvi hφv _, qUnit_val, ← zpow_natCast, ← zpow_mul]
 
-/-! ### 3. Quantum Binomial Theorem, Divided-Power Relations, and Tensor Splitting -/
+/-! ### 3. Quantum Binomial Theorem and Divided-Power Relations -/
 
 /-- General noncommutative $q$-binomial formula: if $B A = q^2 A B$ in an $F$-algebra, then
 $(A + B)^r = \sum_{s=0}^r q^{s(r-s)} [r; s]_q A^{r-s} B^s$. -/

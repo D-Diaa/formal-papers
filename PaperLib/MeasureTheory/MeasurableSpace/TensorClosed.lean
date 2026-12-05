@@ -192,6 +192,7 @@ def toProdEquiv (X Y : Type*) : TensorProd X Y ≃ X × Y where
 
 @[simp, grind =]
 theorem toProdEquiv_apply (p : TensorProd X Y) : toProdEquiv X Y p = (p.fst, p.snd) := rfl
+
 @[simp, grind =]
 theorem toProdEquiv_symm_apply (p : X × Y) : (toProdEquiv X Y).symm p = ⟨p.1, p.2⟩ := rfl
 
@@ -203,14 +204,18 @@ instance instMeasurableSpace [mX : MeasurableSpace X] [mY : MeasurableSpace Y] :
 
 /-- Constant-left slice inclusion `y ↦ ⟨x, y⟩` into `TensorProd X Y`. -/
 @[expose] def sliceLeft (x : X) (y : Y) : TensorProd X Y := ⟨x, y⟩
+
 /-- Constant-right slice inclusion `x ↦ ⟨x, y⟩` into `TensorProd X Y`. -/
 @[expose] def sliceRight (y : Y) (x : X) : TensorProd X Y := ⟨x, y⟩
+
 @[simp, grind =] theorem sliceLeft_apply (x : X) (y : Y) : sliceLeft x y = ⟨x, y⟩ := rfl
+
 @[simp, grind =] theorem sliceRight_apply (y : Y) (x : X) : sliceRight y x = ⟨x, y⟩ := rfl
 
 /-- Functorial action of a pair of maps on `TensorProd`. -/
 @[expose]
 def map (f : X → X') (g : Y → Y') (p : TensorProd X Y) : TensorProd X' Y' := ⟨f p.fst, g p.snd⟩
+
 @[simp, grind =]
 theorem map_apply (f : X → X') (g : Y → Y') (p : TensorProd X Y) :
     map f g p = ⟨f p.fst, g p.snd⟩ := rfl
@@ -245,23 +250,28 @@ theorem measurable_iff {g : TensorProd X Y → Z} :
 @[fun_prop]
 theorem measurable_sliceLeft (x : X) : Measurable (sliceLeft x : Y → TensorProd X Y) :=
   fun _ hs ↦ (measurableSet_iff.mp hs).1 x
+
 /-- Every right slice `sliceRight y : X → TensorProd X Y` is measurable. -/
 @[fun_prop]
 theorem measurable_sliceRight (y : Y) : Measurable (sliceRight y : X → TensorProd X Y) :=
   fun _ hs ↦ (measurableSet_iff.mp hs).2 y
+
 /-- The first projection `TensorProd.fst : TensorProd X Y → X` is measurable. -/
 @[fun_prop]
 theorem measurable_fst : Measurable (TensorProd.fst : TensorProd X Y → X) :=
   measurable_iff.mpr ⟨fun _ ↦ measurable_const, fun _ ↦ measurable_id⟩
+
 /-- The second projection `TensorProd.snd : TensorProd X Y → Y` is measurable. -/
 @[fun_prop]
 theorem measurable_snd : Measurable (TensorProd.snd : TensorProd X Y → Y) :=
   measurable_iff.mpr ⟨fun _ ↦ measurable_id, fun _ ↦ measurable_const⟩
+
 /-- The forgetful bijection `toProdEquiv X Y : TensorProd X Y → X × Y` is measurable, reflecting
 the inclusion `prod_le_tensorProd`. -/
 @[fun_prop]
 theorem measurable_toProd : Measurable (toProdEquiv X Y : TensorProd X Y → X × Y) :=
   measurable_fst.prodMk measurable_snd
+
 /-- Functoriality of `TensorProd`: if `f` and `g` are measurable, so is `TensorProd.map f g`. -/
 @[fun_prop]
 theorem measurable_map {f : X → X'} {g : Y → Y'} (hf : Measurable f) (hg : Measurable g) :
@@ -320,26 +330,37 @@ variable [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpace Z] [Measurable
 
 @[simp, grind =] theorem assoc_apply (p : TensorProd (TensorProd X Y) Z) :
     assoc X Y Z p = ⟨p.fst.fst, ⟨p.fst.snd, p.snd⟩⟩ := rfl
+
 @[simp, grind =] theorem assoc_symm_apply (p : TensorProd X (TensorProd Y Z)) :
     (assoc X Y Z).symm p = ⟨⟨p.fst, p.snd.fst⟩, p.snd.snd⟩ := rfl
+
 @[simp, grind =] theorem comm_apply (p : TensorProd X Y) : comm X Y p = ⟨p.snd, p.fst⟩ := rfl
+
 @[simp, grind =]
 theorem comm_symm_apply (p : TensorProd Y X) : (comm X Y).symm p = ⟨p.snd, p.fst⟩ := rfl
+
 /-- Symmetry involution coherence: swapping twice is the identity. -/
 theorem comm_comm (p : TensorProd X Y) : comm Y X (comm X Y p) = p := rfl
+
 @[simp, grind =] theorem leftUnitor_apply (p : TensorProd PUnit X) : leftUnitor X p = p.snd := rfl
+
 @[simp, grind =]
 theorem leftUnitor_symm_apply (x : X) : (leftUnitor X).symm x = ⟨PUnit.unit, x⟩ := rfl
+
 @[simp, grind =] theorem rightUnitor_apply (p : TensorProd X PUnit) : rightUnitor X p = p.fst := rfl
+
 @[simp, grind =]
 theorem rightUnitor_symm_apply (x : X) : (rightUnitor X).symm x = ⟨x, PUnit.unit⟩ := rfl
+
 /-- Mac Lane pentagon coherence for `TensorProd.assoc`. -/
 theorem pentagon (p : TensorProd (TensorProd (TensorProd X Y) Z) W) :
     map id (assoc Y Z W) (assoc X (TensorProd Y Z) W (map (assoc X Y Z) id p)) =
       assoc X Y (TensorProd Z W) (assoc (TensorProd X Y) Z W p) := rfl
+
 /-- Mac Lane triangle coherence for `TensorProd.assoc`, `leftUnitor`, and `rightUnitor`. -/
 theorem triangle (p : TensorProd (TensorProd X PUnit) Y) :
     map id (leftUnitor Y) (assoc X PUnit Y p) = map (rightUnitor X) id p := rfl
+
 /-- Hexagon coherence for `TensorProd.assoc` and `TensorProd.comm`. -/
 theorem hexagon (p : TensorProd (TensorProd X Y) Z) :
     map id (comm X Z) (assoc Y X Z (map (comm X Y) id p)) =
@@ -460,11 +481,14 @@ instance instFunLike : FunLike (MeasurableFunc X Y) X Y where
 @[simp, grind =]
 theorem coe_mk (f : X → Y) (hf : Measurable f) : ((⟨f, hf⟩ : MeasurableFunc X Y) : X → Y) = f :=
   rfl
+
 /-- Every `f : MeasurableFunc X Y` is measurable as a function `X → Y`. -/
 @[fun_prop]
 theorem measurable (f : MeasurableFunc X Y) : Measurable f := f.measurable'
+
 /-- Pointwise evaluation map `f ↦ f x` on `MeasurableFunc X Y`. -/
 @[expose] def evalAt (x : X) (f : MeasurableFunc X Y) : Y := f x
+
 @[simp, grind =] theorem evalAt_apply (x : X) (f : MeasurableFunc X Y) : evalAt x f = f x := rfl
 
 /-- The cylindrical σ-algebra on `MeasurableFunc X Y`, induced by all point evaluations
@@ -511,7 +535,9 @@ the constant-right slice `x ↦ ⟨x, z⟩`. -/
 @[expose]
 def tensorUnit (z : Z) : MeasurableFunc X (TensorProd X Z) :=
   ⟨TensorProd.sliceRight z, TensorProd.measurable_sliceRight z⟩
+
 @[simp, grind =] theorem tensorUnit_apply (z : Z) (x : X) : tensorUnit z x = ⟨x, z⟩ := rfl
+
 /-- The SMCC adjunction unit `tensorUnit : Z → MeasurableFunc X (TensorProd X Z)` is measurable. -/
 @[fun_prop]
 theorem measurable_tensorUnit :
@@ -523,10 +549,13 @@ theorem measurable_tensorUnit :
 @[expose]
 def graphMap (f : MeasurableFunc X Y) : MeasurableFunc X (X × Y) :=
   ⟨fun x ↦ (x, f x), measurable_id.prodMk f.measurable⟩
+
 @[simp, grind =]
 theorem graphMap_apply (f : MeasurableFunc X Y) (x : X) : graphMap f x = (x, f x) := rfl
+
 /-- Evaluating the graph map `graphMap f` at `x` yields `(x, f x)`. -/
 theorem evalAt_graphMap (f : MeasurableFunc X Y) (x : X) : evalAt x (graphMap f) = (x, f x) := rfl
+
 /-- The graph map `graphMap : MeasurableFunc X Y → MeasurableFunc X (X × Y)` is measurable. -/
 @[fun_prop]
 theorem measurable_graphMap :
@@ -537,8 +566,10 @@ theorem measurable_graphMap :
 `x ↦ TensorProd.sliceLeft x (f x)` in the product space `X → TensorProd X Y`. -/
 @[expose]
 def graphToPi (f : MeasurableFunc X Y) (x : X) : TensorProd X Y := TensorProd.sliceLeft x (f x)
+
 @[simp, grind =] theorem graphToPi_apply (f : MeasurableFunc X Y) (x : X) :
     graphToPi f x = TensorProd.sliceLeft x (f x) := rfl
+
 /-- The pointwise tensor-graph map `graphToPi : MeasurableFunc X Y → (X → TensorProd X Y)` is
 measurable for the product σ-algebra on `X → TensorProd X Y`. -/
 @[fun_prop]
@@ -582,10 +613,13 @@ variable {X Y Z : Type*} [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpac
 
 @[simp, grind =] theorem toSubtypeEquiv_apply (f : MeasurableFunc X Y) :
     (toSubtypeEquiv X Y f : X → Y) = (f : X → Y) := rfl
+
 @[simp, grind =] theorem toSubtypeEquiv_symm_apply (f : {g : X → Y // Measurable g}) (x : X) :
     (toSubtypeEquiv X Y).symm f x = f.1 x := rfl
+
 @[simp, grind =] theorem curryEquiv_apply (g : MeasurableFunc (TensorProd X Z) Y) (z : Z) (x : X) :
     curryEquiv X Z Y g z x = g ⟨x, z⟩ := rfl
+
 @[simp, grind =]
 theorem curryEquiv_symm_apply (h : MeasurableFunc Z (MeasurableFunc X Y)) (p : TensorProd X Z) :
     (curryEquiv X Z Y).symm h p = h p.snd p.fst := rfl
@@ -688,17 +722,22 @@ theorem isAtomSeparated_iff_injOn_measurableAtom {s : Set X} :
 theorem isAtomSeparated_of_measurableSingletonClass [MeasurableSingletonClass X] (s : Set X) :
     IsAtomSeparated s := fun x _ _ _ hxy ↦
   ⟨{x}, measurableSet_singleton x, mem_singleton x, fun hy ↦ hxy (mem_singleton_iff.mp hy).symm⟩
+
 /-- Monotonicity of atom separation under subset inclusion. -/
 theorem IsAtomSeparated.mono {s t : Set X} (ht : IsAtomSeparated t) (hst : s ⊆ t) :
     IsAtomSeparated s := fun x hx y hy hne ↦ ht x (hst hx) y (hst hy) hne
+
 /-- A subset `s ⊆ X` is *atom-unseparated* if it is contained in a single measurable atom. -/
 @[expose] def IsAtomUnseparated (s : Set X) : Prop := ∃ a : X, s ⊆ measurableAtom a
+
 /-- Definitional unfolding of `IsAtomUnseparated`. -/
 theorem isAtomUnseparated_def (s : Set X) :
     IsAtomUnseparated s = (∃ a : X, s ⊆ measurableAtom a) := rfl
+
 /-- Characterization of `IsAtomUnseparated` as containment in a single measurable atom. -/
 @[simp, grind =] theorem isAtomUnseparated_iff {s : Set X} :
     IsAtomUnseparated s ↔ ∃ a : X, s ⊆ measurableAtom a := Iff.rfl
+
 /-- A subset that is both atom-separated and atom-unseparated is a subsingleton. -/
 theorem IsAtomSeparated.subsingleton_of_isAtomUnseparated {s : Set X}
     (hsep : IsAtomSeparated s) (hunsep : IsAtomUnseparated s) : s.Subsingleton := by
@@ -930,6 +969,7 @@ instance Measure.isProbabilityMeasure_toMeasurableFunc [MeasurableSingletonClass
     IsProbabilityMeasure (Measure.toMeasurableFunc μ) :=
   ⟨by simpa only [preimage_univ] using
     (Measure.toMeasurableFunc_preimage μ MeasurableSet.univ).trans MeasureTheory.measure_univ⟩
+
 /-- The transferred measure of a finite measure on `X → Y` is a finite measure on
 `MeasurableFunc X Y`. -/
 instance Measure.isFiniteMeasure_toMeasurableFunc [MeasurableSingletonClass X] [Nonempty Y]
@@ -937,6 +977,7 @@ instance Measure.isFiniteMeasure_toMeasurableFunc [MeasurableSingletonClass X] [
     IsFiniteMeasure (Measure.toMeasurableFunc μ) :=
   ⟨by simpa only [preimage_univ] using
     (Measure.toMeasurableFunc_preimage μ MeasurableSet.univ).trans_lt (measure_lt_top μ univ)⟩
+
 /-- Uniqueness of the transferred measure on `MeasurableFunc X Y`: any measure `ν` whose
 pushforward along `MeasurableFunc X Y → (X → Y)` equals `μ` equals `Measure.toMeasurableFunc μ`. -/
 theorem Measure.toMeasurableFunc_unique [MeasurableSingletonClass X] [Nonempty Y]
@@ -962,6 +1003,7 @@ namespace MeasurableSpace
 /-- Positive witness: on `Bool` with its discrete σ-algebra, `Set.univ` is atom-separated. -/
 theorem isAtomSeparated_bool_univ : IsAtomSeparated (Set.univ : Set Bool) :=
   isAtomSeparated_of_measurableSingletonClass Set.univ
+
 /-- Negative witness: on `Bool` with the indiscrete σ-algebra `⊥`, `Set.univ` is not
 atom-separated. -/
 theorem not_isAtomSeparated_bot_bool_univ : ¬ @IsAtomSeparated Bool ⊥ Set.univ := by
@@ -970,6 +1012,7 @@ theorem not_isAtomSeparated_bot_bool_univ : ¬ @IsAtomSeparated Bool ⊥ Set.uni
   rcases MeasurableSpace.measurableSet_bot_iff.mp hB with rfl | rfl
   · exact htrue
   · exact hfalse (mem_univ false)
+
 /-- Companion witness: on `Bool` with the indiscrete σ-algebra `⊥`, `Set.univ` is
 atom-unseparated. -/
 theorem isAtomUnseparated_bot_bool_univ : @IsAtomUnseparated Bool ⊥ Set.univ := by

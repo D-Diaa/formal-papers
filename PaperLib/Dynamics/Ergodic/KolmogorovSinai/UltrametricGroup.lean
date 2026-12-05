@@ -103,21 +103,26 @@ def ballAddSubgroup (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
 /-- Definitional unfolding of `Dynamics.ballAddSubgroup`. -/
 lemma ballAddSubgroup_def (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
     {ε : ℝ} (hε : 0 < ε) : (ballAddSubgroup G hdist hε : Set G) = Metric.ball (0 : G) ε := rfl
+
 /-- Membership characterization for `Dynamics.ballAddSubgroup`. -/
 @[simp, grind =]
 lemma mem_ballAddSubgroup_iff {hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y}
     {ε : ℝ} {hε : 0 < ε} {x : G} : x ∈ ballAddSubgroup G hdist hε ↔ dist x 0 < ε := Iff.rfl
+
 /-- `ballAddSubgroup G hdist hε` is open in `G`. -/
 theorem isOpen_ballAddSubgroup (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
     {ε : ℝ} (hε : 0 < ε) : IsOpen (ballAddSubgroup G hdist hε : Set G) := Metric.isOpen_ball
+
 /-- `ballAddSubgroup G hdist hε` is closed in `G`. -/
 theorem isClosed_ballAddSubgroup (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
     {ε : ℝ} (hε : 0 < ε) : IsClosed (ballAddSubgroup G hdist hε : Set G) :=
   IsUltrametricDist.isClosed_ball 0 ε
+
 /-- `ballAddSubgroup G hdist hε` is clopen in `G`. -/
 theorem isClopen_ballAddSubgroup (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
     {ε : ℝ} (hε : 0 < ε) : IsClopen (ballAddSubgroup G hdist hε : Set G) :=
   IsUltrametricDist.isClopen_ball 0 ε
+
 /-- Each coset `x +ᵥ ballAddSubgroup G hdist hε` equals the open ball `Metric.ball x ε`. -/
 theorem vadd_coe_ballAddSubgroup (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
     {ε : ℝ} (hε : 0 < ε) (x : G) :
@@ -148,22 +153,26 @@ def bowenBallAddSubgroup (T : G →+ G) (hdist : ∀ x y z : G, dist (x + z) (y 
 lemma bowenBallAddSubgroup_def (T : G →+ G) (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
     (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
     (bowenBallAddSubgroup T hdist n hε : Set G) = bowenBall T n 0 ε := rfl
+
 /-- Membership characterization for `Dynamics.bowenBallAddSubgroup`. -/
 @[simp, grind =]
 lemma mem_bowenBallAddSubgroup_iff {T : G →+ G}
     {hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y} {n : ℕ} {ε : ℝ} {hε : 0 < ε} {x : G} :
     x ∈ bowenBallAddSubgroup T hdist n hε ↔ ∀ k < n, dist (T^[k] x) 0 < ε := by
   change (∀ k < n, dist (T^[k] x) (T^[k] 0) < ε) ↔ _; simp
+
 /-- At time `n = 0`, `bowenBallAddSubgroup` is the whole group `⊤`. -/
 @[simp]
 lemma bowenBallAddSubgroup_zero (T : G →+ G)
     (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y) {ε : ℝ} (hε : 0 < ε) :
     bowenBallAddSubgroup T hdist 0 hε = ⊤ := by ext; simp
+
 /-- At time `n = 1`, `bowenBallAddSubgroup` equals `ballAddSubgroup`. -/
 @[simp]
 lemma bowenBallAddSubgroup_one (T : G →+ G)
     (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y) {ε : ℝ} (hε : 0 < ε) :
     bowenBallAddSubgroup T hdist 1 hε = ballAddSubgroup G hdist hε := by ext; simp
+
 /-- Recursive identity `H_{n + 1} = H_1 ⊓ T⁻¹(H_n)` for Bowen-ball subgroups. -/
 theorem bowenBallAddSubgroup_succ (T : G →+ G)
     (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y) (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
@@ -177,6 +186,7 @@ theorem bowenBallAddSubgroup_succ (T : G →+ G)
   cases k with
   | zero => simpa using h0
   | succ j => simpa [Function.iterate_succ_apply] using h1 j (Nat.lt_of_succ_lt_succ hk)
+
 /-- `bowenBallAddSubgroup T hdist n hε` is open when `T` is continuous. -/
 theorem isOpen_bowenBallAddSubgroup (T : G →+ G)
     (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y) {ε : ℝ} (hε : 0 < ε)
@@ -186,6 +196,7 @@ theorem isOpen_bowenBallAddSubgroup (T : G →+ G)
     rw [bowenBallAddSubgroup_succ, AddSubgroup.coe_inf, AddSubgroup.coe_comap]
     exact (isOpen_ballAddSubgroup hdist hε).inter
       ((isOpen_bowenBallAddSubgroup T hdist hε hT n).preimage hT)
+
 /-- `bowenBallAddSubgroup T hdist n hε` is closed when `T` is continuous. -/
 theorem isClosed_bowenBallAddSubgroup (T : G →+ G)
     (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y) {ε : ℝ} (hε : 0 < ε)
@@ -195,11 +206,13 @@ theorem isClosed_bowenBallAddSubgroup (T : G →+ G)
     rw [bowenBallAddSubgroup_succ, AddSubgroup.coe_inf, AddSubgroup.coe_comap]
     exact (isClosed_ballAddSubgroup hdist hε).inter
       ((isClosed_bowenBallAddSubgroup T hdist hε hT n).preimage hT)
+
 /-- `bowenBallAddSubgroup T hdist n hε` is clopen when `T` is continuous. -/
 theorem isClopen_bowenBallAddSubgroup (T : G →+ G)
     (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y) {ε : ℝ} (hε : 0 < ε)
     (hT : Continuous T) (n : ℕ) : IsClopen (bowenBallAddSubgroup T hdist n hε : Set G) :=
   ⟨isClosed_bowenBallAddSubgroup T hdist hε hT n, isOpen_bowenBallAddSubgroup T hdist hε hT n⟩
+
 /-- Each coset `x +ᵥ bowenBallAddSubgroup T hdist n hε` equals `bowenBall T n x ε`. -/
 theorem vadd_coe_bowenBallAddSubgroup (T : G →+ G)
     (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y) (n : ℕ) {ε : ℝ} (hε : 0 < ε) (x : G) :
@@ -211,6 +224,7 @@ theorem vadd_coe_bowenBallAddSubgroup (T : G →+ G)
       rw [← dist_sub_zero_eq hdist, ← iterate_map_sub, add_sub_cancel_left]; exact hh k hk,
     fun hyx ↦ ⟨y - x, fun k hk ↦ by rw [iterate_map_sub, dist_sub_zero_eq hdist]; exact hyx k hk,
       add_sub_cancel x y⟩⟩
+
 /-- Elements `x, y : G` share a coset modulo `bowenBallAddSubgroup` iff `y ∈ bowenBall T n x ε`. -/
 theorem quotient_mk_eq_iff_mem_bowenBall (T : G →+ G)
     (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
@@ -220,6 +234,7 @@ theorem quotient_mk_eq_iff_mem_bowenBall (T : G →+ G)
   rw [QuotientAddGroup.eq, show -y + x = -(y - x) by abel,
     AddSubgroup.neg_mem_iff, mem_bowenBallAddSubgroup_iff, mem_bowenBall_iff]
   exact forall₂_congr fun k _ ↦ by rw [iterate_map_sub, dist_sub_zero_eq hdist]
+
 /-- Every open Bowen ball `bowenBall T n x ε` is open when `T` is continuous. -/
 theorem isOpen_bowenBall [IsTopologicalAddGroup G] (T : G →+ G)
     (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
@@ -231,16 +246,19 @@ theorem isOpen_bowenBall [IsTopologicalAddGroup G] (T : G →+ G)
         exact ⟨fun ⟨h, hh, hxy⟩ ↦ by rw [← hxy, neg_add_cancel_left]; exact hh,
           fun hy ↦ ⟨-x + y, hy, add_neg_cancel_left x y⟩⟩]
   exact (isOpen_bowenBallAddSubgroup T hdist hε hT n).preimage (continuous_const_add (-x))
+
 /-- Every open Bowen ball `bowenBall T n x ε` is Borel measurable when `T` is continuous. -/
 theorem measurableSet_bowenBall [IsTopologicalAddGroup G] [MeasurableSpace G] [BorelSpace G]
     (T : G →+ G) (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
     (hT : Continuous T) (n : ℕ) (x : G) {ε : ℝ} (hε : 0 < ε) :
     MeasurableSet (bowenBall T n x ε) := (isOpen_bowenBall T hdist hT n x hε).measurableSet
+
 /-- On a compact topological ultrametric additive group, `ballAddSubgroup` has finite index. -/
 instance instFiniteQuotientBallAddSubgroup [CompactSpace G] [IsTopologicalAddGroup G]
     (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y) {ε : ℝ} (hε : 0 < ε) :
     Finite (G ⧸ ballAddSubgroup G hdist hε) :=
   AddSubgroup.quotient_finite_of_isOpen _ (isOpen_ballAddSubgroup hdist hε)
+
 /-- On a compact topological ultrametric additive group, `bowenBallAddSubgroup` has finite index
 for any endomorphism `T : G →+ G` (without assuming continuity of `T`). -/
 instance instFiniteQuotientBowenBallAddSubgroup [CompactSpace G] [IsTopologicalAddGroup G]
@@ -282,17 +300,21 @@ private lemma fiber_mk'_eq_vadd (H : AddSubgroup G) (x : G) :
 /-- Finite partition of `Set.univ : Set G` into the cosets of a finite-index subgroup `H`. -/
 noncomputable def cosetFinpartition (H : AddSubgroup G) [Finite (G ⧸ H)] :
     Finpartition (Set.univ : Set G) := Finpartition.ofFibers (QuotientAddGroup.mk' H)
+
 /-- Definitional unfolding of `Dynamics.cosetFinpartition`. -/
 lemma cosetFinpartition_def (H : AddSubgroup G) [Finite (G ⧸ H)] :
     cosetFinpartition H = Finpartition.ofFibers (QuotientAddGroup.mk' H) := rfl
+
 /-- Congruence lemma for `cosetFinpartition` across equal finite-index subgroups. -/
 theorem cosetFinpartition_congr {H₁ H₂ : AddSubgroup G} [Finite (G ⧸ H₁)] [Finite (G ⧸ H₂)]
     (h : H₁ = H₂) : cosetFinpartition H₁ = cosetFinpartition H₂ := by subst h; rfl
+
 /-- The parts of `cosetFinpartition H` are precisely the additive cosets `x +ᵥ (H : Set G)`. -/
 theorem mem_parts_cosetFinpartition_iff (H : AddSubgroup G) [Finite (G ⧸ H)] {s : Set G} :
     s ∈ (cosetFinpartition H).parts ↔ ∃ x : G, x +ᵥ (H : Set G) = s := by
   rw [cosetFinpartition_def, Finpartition.mem_ofFibers_parts]
   exact exists_congr fun x ↦ by rw [fiber_mk'_eq_vadd]
+
 /-- The number of parts of `cosetFinpartition H` equals the subgroup index `Nat.card (G ⧸ H)`. -/
 theorem card_parts_cosetFinpartition (H : AddSubgroup G) [Finite (G ⧸ H)] :
     (cosetFinpartition H).parts.card = Nat.card (G ⧸ H) := by
@@ -308,11 +330,13 @@ theorem card_parts_cosetFinpartition (H : AddSubgroup G) [Finite (G ⧸ H)] :
     obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective q₁
     have hx : x ∈ φ (QuotientAddGroup.mk x) := rfl; rwa [h] at hx
   rw [← himg, Finset.card_image_of_injective _ hinj, Finset.card_univ, Nat.card_eq_fintype_card]
+
 /-- Every part of `cosetFinpartition H` is measurable whenever `H` is measurable. -/
 theorem measurableSet_of_mem_cosetFinpartition [MeasurableSpace G] [MeasurableAdd G]
     {H : AddSubgroup G} [Finite (G ⧸ H)] (hH : MeasurableSet (H : Set G))
     {A : Set G} (hA : A ∈ (cosetFinpartition H).parts) : MeasurableSet A :=
   let ⟨x, hx⟩ := (mem_parts_cosetFinpartition_iff H).mp hA; hx ▸ hH.const_vadd x
+
 /-- The coset partition of `⊤` is the indiscrete top partition `⊤`. -/
 @[simp]
 theorem cosetFinpartition_top : cosetFinpartition (⊤ : AddSubgroup G) = ⊤ := by
@@ -321,6 +345,7 @@ theorem cosetFinpartition_top : cosetFinpartition (⊤ : AddSubgroup G) = ⊤ :=
   refine ⟨fun ⟨x, hx⟩ ↦ ?_, fun hs ↦ ⟨0, by simpa using hs.symm⟩⟩
   rw [← hx, AddSubgroup.coe_top]
   ext y; exact ⟨fun _ ↦ trivial, fun _ ↦ ⟨y - x, trivial, add_sub_cancel x y⟩⟩
+
 /-- Pulling back a coset partition along a group homomorphism yields `H.comap f`. -/
 theorem cosetFinpartition_preimage {G₁ G₂ : Type*} [AddCommGroup G₁] [AddCommGroup G₂]
     (f : G₁ →+ G₂) (H : AddSubgroup G₂) [Finite (G₂ ⧸ H)] [Finite (G₁ ⧸ H.comap f)] :
@@ -344,6 +369,7 @@ theorem cosetFinpartition_preimage {G₁ G₂ : Type*} [AddCommGroup G₁] [AddC
       vadd_eq_add]
     exact ⟨fun ⟨h, hh, hfz⟩ ↦ ⟨z - x, by rwa [map_sub, ← hfz, add_sub_cancel_left],
         add_sub_cancel x z⟩, fun ⟨h, hh, hzx⟩ ↦ ⟨f h, hh, by rw [← hzx, map_add]⟩⟩
+
 /-- Common refinement of two coset partitions is the coset partition of their intersection. -/
 theorem cosetFinpartition_inf (H₁ H₂ : AddSubgroup G)
     [Finite (G ⧸ H₁)] [Finite (G ⧸ H₂)] [Finite (G ⧸ (H₁ ⊓ H₂))] :
@@ -392,11 +418,13 @@ theorem natCard_quotient_mul_measure_subgroup (H : AddSubgroup G) [Finite (G ⧸
   rw [Finset.sum_congr rfl hval, Finset.sum_const, nsmul_eq_mul,
     card_parts_cosetFinpartition H] at hsum
   exact hsum
+
 /-- Every measurable finite-index subgroup has strictly positive measure. -/
 theorem measure_subgroup_pos (H : AddSubgroup G) [Finite (G ⧸ H)]
     (hH : MeasurableSet (H : Set G)) : 0 < μ (H : Set G) := by
   by_contra h; have h0 : μ (H : Set G) = 0 := nonpos_iff_eq_zero.mp (le_of_not_gt h)
   have h1 := natCard_quotient_mul_measure_subgroup (μ := μ) H hH; simp [h0] at h1
+
 /-- Exact subgroup measure identity `μ H = (Nat.card (G ⧸ H))⁻¹` in `ℝ≥0∞`. -/
 theorem measure_subgroup_eq_inv_natCard (H : AddSubgroup G) [Finite (G ⧸ H)]
     (hH : MeasurableSet (H : Set G)) : μ (H : Set G) = (Nat.card (G ⧸ H) : ℝ≥0∞)⁻¹ := by
@@ -404,15 +432,18 @@ theorem measure_subgroup_eq_inv_natCard (H : AddSubgroup G) [Finite (G ⧸ H)]
   have hnet : (Nat.card (G ⧸ H) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
   rw [← ENNReal.mul_right_inj hne0 hnet, natCard_quotient_mul_measure_subgroup (μ := μ) H hH,
     ENNReal.mul_inv_cancel hne0 hnet]
+
 /-- Exact real subgroup measure identity `μ.real H = (Nat.card (G ⧸ H))⁻¹`. -/
 theorem measureReal_subgroup_eq_inv_natCard (H : AddSubgroup G) [Finite (G ⧸ H)]
     (hH : MeasurableSet (H : Set G)) : μ.real (H : Set G) = (Nat.card (G ⧸ H) : ℝ)⁻¹ := by
   rw [Measure.real, measure_subgroup_eq_inv_natCard H hH, ENNReal.toReal_inv,
     ENNReal.toReal_natCast]
+
 /-- Every measurable finite-index subgroup has strictly positive real measure. -/
 theorem measureReal_subgroup_pos (H : AddSubgroup G) [Finite (G ⧸ H)]
     (hH : MeasurableSet (H : Set G)) : 0 < μ.real (H : Set G) :=
   measureReal_subgroup_eq_inv_natCard (μ := μ) H hH ▸ inv_pos.mpr (Nat.cast_pos.mpr Nat.card_pos)
+
 /-- Exact Shannon entropy of the coset partition: `H_μ(cosetFinpartition H) = log [G : H]`. -/
 theorem partitionEntropy_cosetFinpartition (H : AddSubgroup G) [Finite (G ⧸ H)]
     (hH : MeasurableSet (H : Set G)) :
@@ -426,6 +457,7 @@ theorem partitionEntropy_cosetFinpartition (H : AddSubgroup G) [Finite (G ⧸ H)
   rw [partitionEntropy_def, Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul,
     card_parts_cosetFinpartition H, Real.negMulLog, Real.log_inv]
   field_simp [hpos.ne']
+
 /-- Exact Shannon entropy of the coset partition: `H_μ(cosetFinpartition H) = -log (μ.real H)`. -/
 theorem partitionEntropy_cosetFinpartition_eq_neg_log_measureReal (H : AddSubgroup G)
     [Finite (G ⧸ H)] (hH : MeasurableSet (H : Set G)) :
@@ -474,6 +506,7 @@ theorem measure_bowenBall_eq_center [MeasurableSpace G] [MeasurableAdd G] {μ : 
     [μ.IsAddLeftInvariant] (T : G →+ G) (hdist : ∀ x y z : G, dist (x + z) (y + z) = dist x y)
     (n : ℕ) (x : G) {ε : ℝ} (hε : 0 < ε) : μ (bowenBall T n x ε) = μ (bowenBall T n 0 ε) := by
   rw [← vadd_coe_bowenBallAddSubgroup T hdist n hε x, measure_vadd, bowenBallAddSubgroup_def]
+
 /-- Index–measure identity for Bowen balls:
 `(Nat.card (G ⧸ bowenBallAddSubgroup T hdist n hε) : ℝ≥0∞) * μ (bowenBall T n 0 ε) = 1`. -/
 theorem natCard_quotient_bowenBall_mul_measure [CompactSpace G] [IsTopologicalAddGroup G]
@@ -483,6 +516,7 @@ theorem natCard_quotient_bowenBall_mul_measure [CompactSpace G] [IsTopologicalAd
     (Nat.card (G ⧸ bowenBallAddSubgroup T hdist n hε) : ℝ≥0∞) * μ (bowenBall T n 0 ε) = 1 :=
   natCard_quotient_mul_measure_subgroup (bowenBallAddSubgroup T hdist n hε)
     (isOpen_bowenBallAddSubgroup T hdist hε hT n).measurableSet
+
 /-- Strict positivity of real Haar measure of Bowen balls: `0 < μ.real (bowenBall T n 0 ε)`. -/
 theorem measureReal_bowenBall_pos [CompactSpace G] [IsTopologicalAddGroup G]
     [MeasurableSpace G] [BorelSpace G] {μ : Measure G} [μ.IsAddLeftInvariant]
@@ -490,6 +524,7 @@ theorem measureReal_bowenBall_pos [CompactSpace G] [IsTopologicalAddGroup G]
     (hT : Continuous T) (n : ℕ) {ε : ℝ} (hε : 0 < ε) : 0 < μ.real (bowenBall T n 0 ε) :=
   measureReal_subgroup_pos (bowenBallAddSubgroup T hdist n hε)
     (isOpen_bowenBallAddSubgroup T hdist hε hT n).measurableSet
+
 /-- Real index–measure identity for Bowen balls:
 `(Nat.card (G ⧸ bowenBallAddSubgroup T hdist n hε) : ℝ) = (μ.real (bowenBall T n 0 ε))⁻¹`. -/
 theorem natCard_quotient_bowenBall_eq_inv_measureReal [CompactSpace G] [IsTopologicalAddGroup G]
@@ -500,6 +535,7 @@ theorem natCard_quotient_bowenBall_eq_inv_measureReal [CompactSpace G] [IsTopolo
       (μ.real (bowenBall T n 0 ε))⁻¹ := by
   rw [← bowenBallAddSubgroup_def T hdist n hε, measureReal_subgroup_eq_inv_natCard _
     (isOpen_bowenBallAddSubgroup T hdist hε hT n).measurableSet, inv_inv]
+
 /-- Exact Shannon entropy of the `n`-step dynamical refinement of the `ε`-ball coset partition:
 `H_μ((cosetFinpartition (B(0, ε)))_T^{(n)}) = -Real.log (μ.real (bowenBall T n 0 ε))`. -/
 theorem partitionEntropy_dynamicalRefinement_ball [CompactSpace G] [IsTopologicalAddGroup G]
@@ -637,6 +673,7 @@ theorem tendsto_neg_log_measureReal_bowenBall_div {ε : ℝ} (hε : 0 < ε) :
   refine (hmp.tendsto_partitionEntropy_div fun _ hA ↦ measurableSet_of_mem_cosetFinpartition
     (isOpen_ballAddSubgroup hdist hε).measurableSet hA).congr fun n ↦ ?_
   rw [partitionEntropy_dynamicalRefinement_ball T hdist hT_cont n hε]
+
 /-- Equivalent Fekete convergence for `Real.log (Nat.card (G ⧸ bowenBallAddSubgroup T n ε)) / n`. -/
 theorem tendsto_log_natCard_bowenBallAddSubgroup_div {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ ↦
@@ -646,6 +683,7 @@ theorem tendsto_log_natCard_bowenBallAddSubgroup_div {ε : ℝ} (hε : 0 < ε) :
     fun n ↦ ?_
   rw [← bowenBallAddSubgroup_def T hdist n hε, measureReal_subgroup_eq_inv_natCard _
     (isOpen_bowenBallAddSubgroup T hdist hε hT_cont n).measurableSet, Real.log_inv, neg_neg]
+
 private lemma tendsto_log_metricSpan_div_ereal {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ ↦ ENNReal.log (metricSpanMincard T Set.univ n ε : ℝ≥0∞) / (n : EReal))
       atTop (𝓝 (dynamicalPartitionEntropy T μ
@@ -660,18 +698,21 @@ private lemma tendsto_log_metricSpan_div_ereal {ε : ℝ} (hε : 0 < ε) :
     show ((Nat.card (G ⧸ bowenBallAddSubgroup T hdist n hε) : ℕ∞) : ℝ≥0∞) =
       ENNReal.ofReal (Nat.card (G ⧸ bowenBallAddSubgroup T hdist n hε) : ℝ) by simp,
     ENNReal.log_ofReal_of_pos hpos, ← EReal.coe_natCast, ← EReal.coe_div]
+
 /-- `expGrowthSup` of `metricSpanMincard` equals `dynamicalPartitionEntropy` of the `ε`-ball
 coset partition. -/
 theorem expGrowthSup_metricSpanMincard_eq_dynamicalPartitionEntropy {ε : ℝ} (hε : 0 < ε) :
     expGrowthSup (fun n ↦ (metricSpanMincard T Set.univ n ε : ℝ≥0∞)) =
       (dynamicalPartitionEntropy T μ (cosetFinpartition (ballAddSubgroup G hdist hε)) : EReal) :=
   (tendsto_log_metricSpan_div_ereal (μ := μ) hdist hT_cont hT_surj hε).limsup_eq
+
 /-- `expGrowthInf` of `metricSpanMincard` equals `dynamicalPartitionEntropy` of the `ε`-ball
 coset partition. -/
 theorem expGrowthInf_metricSpanMincard_eq_dynamicalPartitionEntropy {ε : ℝ} (hε : 0 < ε) :
     expGrowthInf (fun n ↦ (metricSpanMincard T Set.univ n ε : ℝ≥0∞)) =
       (dynamicalPartitionEntropy T μ (cosetFinpartition (ballAddSubgroup G hdist hε)) : EReal) :=
   (tendsto_log_metricSpan_div_ereal (μ := μ) hdist hT_cont hT_surj hε).liminf_eq
+
 /-- `expGrowthSup (n ↦ (μ (bowenBall T n 0 ε))⁻¹)` equals the scale-`ε` partition entropy. -/
 theorem expGrowthSup_inv_measure_bowenBall_eq_dynamicalPartitionEntropy {ε : ℝ} (hε : 0 < ε) :
     expGrowthSup (fun n ↦ (μ (bowenBall T n 0 ε))⁻¹) =
@@ -680,6 +721,7 @@ theorem expGrowthSup_inv_measure_bowenBall_eq_dynamicalPartitionEntropy {ε : �
     (μ := μ) hdist hT_cont hT_surj hε]
   exact expGrowthSup_congr (Eventually.of_forall fun n ↦
     (metricSpanMincard_coe_eq_inv_measure_bowenBall T hdist hT_cont n hε).symm)
+
 /-- `expGrowthInf (n ↦ (μ (bowenBall T n 0 ε))⁻¹)` equals the scale-`ε` partition entropy. -/
 theorem expGrowthInf_inv_measure_bowenBall_eq_dynamicalPartitionEntropy {ε : ℝ} (hε : 0 < ε) :
     expGrowthInf (fun n ↦ (μ (bowenBall T n 0 ε))⁻¹) =
@@ -688,12 +730,14 @@ theorem expGrowthInf_inv_measure_bowenBall_eq_dynamicalPartitionEntropy {ε : �
     (μ := μ) hdist hT_cont hT_surj hε]
   exact expGrowthInf_congr (Eventually.of_forall fun n ↦
     (metricSpanMincard_coe_eq_inv_measure_bowenBall T hdist hT_cont n hε).symm)
+
 /-- `limsup (-log (μ.real (bowenBall T n 0 ε)) / n)` in `EReal` equals the scale-`ε` entropy. -/
 theorem limsup_neg_log_bowenBall_div_eq_dynamicalPartitionEntropy {ε : ℝ} (hε : 0 < ε) :
     limsup (fun n : ℕ ↦ ((-Real.log (μ.real (bowenBall T n 0 ε)) / (n : ℝ) : ℝ) : EReal)) atTop =
       (dynamicalPartitionEntropy T μ (cosetFinpartition (ballAddSubgroup G hdist hε)) : EReal) :=
   (EReal.tendsto_coe.mpr
     (tendsto_neg_log_measureReal_bowenBall_div (μ := μ) hdist hT_cont hT_surj hε)).limsup_eq
+
 /-- `liminf (-log (μ.real (bowenBall T n 0 ε)) / n)` in `EReal` equals the scale-`ε` entropy. -/
 theorem liminf_neg_log_bowenBall_div_eq_dynamicalPartitionEntropy {ε : ℝ} (hε : 0 < ε) :
     liminf (fun n : ℕ ↦ ((-Real.log (μ.real (bowenBall T n 0 ε)) / (n : ℝ) : ℝ) : EReal)) atTop =

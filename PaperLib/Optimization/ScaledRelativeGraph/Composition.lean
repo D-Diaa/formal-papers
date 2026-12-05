@@ -412,6 +412,7 @@ theorem not_hasChordProperty_imagUnitClass : ¬ HasChordProperty imagUnitClass.{
   rw [finiteClassSRG_imagUnitClass] at h0; simp [Complex.ext_iff] at h0
 
 private abbrev E3 := EuclideanSpace ℝ (ULift.{u} (Fin 3))
+
 private noncomputable def basis3 (k : Fin 3) : E3.{u} :=
   WithLp.toLp 2 fun i ↦ if i.down = k then 1 else 0
 

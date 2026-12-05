@@ -327,17 +327,22 @@ variable {X : Type*}
 
 /-- **Forward-Euler step operator** `(I + δ M)(f) := f + δ • M f` at step size `δ : ℝ`. -/
 def rateEulerStep (M : (X → ℝ) → (X → ℝ)) (δ : ℝ) (f : X → ℝ) : X → ℝ := f + δ • M f
+
 /-- Definitional expansion of `ProbabilityTheory.rateEulerStep`. -/
 theorem rateEulerStep_def (M : (X → ℝ) → (X → ℝ)) (δ : ℝ) :
     rateEulerStep M δ = fun f ↦ f + δ • M f := by rfl
+
 @[simp, grind =] theorem rateEulerStep_apply (M : (X → ℝ) → (X → ℝ)) (δ : ℝ) (f : X → ℝ) :
     rateEulerStep M δ f = f + δ • M f := by rfl
+
 @[simp] theorem rateEulerStep_zero (M : (X → ℝ) → (X → ℝ)) :
     rateEulerStep M 0 = id := by ext f x; simp
+
 /-- Conjugacy commutes with `rateEulerStep`. -/
 theorem conjugateOp_rateEulerStep (M : (X → ℝ) → (X → ℝ)) (δ : ℝ) :
     conjugateOp (rateEulerStep M δ) = rateEulerStep (conjugateOp M) δ :=
   conjugateOp_id_add_smul M δ
+
 /-- Conjugacy commutes with `n`-fold iteration of `rateEulerStep`. -/
 theorem conjugateOp_rateEulerStep_iterate (M : (X → ℝ) → (X → ℝ)) (δ : ℝ) (n : ℕ) :
     conjugateOp ((rateEulerStep M δ)^[n]) = (rateEulerStep (conjugateOp M) δ)^[n] := by
@@ -985,8 +990,10 @@ end DuhamelDomination
 
 section MeasurableSelectorAttainment
 private def rowSqSum {X : Type*} [Fintype X] (r : X → ℝ) : ℝ := ∑ y : X, (r y) ^ 2
+
 private lemma continuous_rowSqSum {X : Type*} [Fintype X] : Continuous (rowSqSum (X := X)) :=
   continuous_finsetSum _ fun y _ ↦ (continuous_apply y).pow 2
+
 private lemma rowSqSum_nonneg {X : Type*} [Fintype X] (r : X → ℝ) : 0 ≤ rowSqSum r :=
   Finset.sum_nonneg fun y _ ↦ sq_nonneg (r y)
 

@@ -70,20 +70,25 @@ def oddJacobiChar (m : ℕ) (hm : Odd m) : DirichletCharacter ℂ m :=
   change (jacobiSym ((a : ZMod m).val : ℤ) m : ℂ) = (jacobiSym a m : ℂ)
   congr 1; exact jacobiSym.mod_left' <| (ZMod.intCast_eq_intCast_iff _ _ _).mp
     (by rw [Int.cast_natCast, ZMod.natCast_zmod_val] : (((a : ZMod m).val : ℤ) : ZMod m) = a)
+
 @[simp] theorem oddJacobiChar_natCast {m : ℕ} (hm : Odd m) (a : ℕ) :
     oddJacobiChar m hm (a : ZMod m) = (jacobiSym a m : ℂ) := by
   simpa using oddJacobiChar_intCast hm (a : ℤ)
+
 /-- For every odd `m`, `oddJacobiChar m hm` is a quadratic character. -/
 theorem oddJacobiChar_isQuadratic {m : ℕ} (hm : Odd m) : (oddJacobiChar m hm).IsQuadratic := by
   intro x; obtain ⟨a, rfl⟩ := ZMod.intCast_surjective x
   rw [oddJacobiChar_intCast hm]; rcases jacobiSym.trichotomy a m with h | h | h <;> simp [h]
+
 @[simp] theorem oddJacobiChar_inv {m : ℕ} (hm : Odd m) :
     (oddJacobiChar m hm)⁻¹ = oddJacobiChar m hm := (oddJacobiChar_isQuadratic hm).inv
+
 /-- Evaluation of `oddJacobiChar m hm` at `-1` via the supplementary character `χ₄`. -/
 theorem oddJacobiChar_neg_one {m : ℕ} (hm : Odd m) :
     oddJacobiChar m hm (-1) = (ZMod.χ₄ m : ℂ) := by
   rw [← Int.cast_one (R := ZMod m), ← Int.cast_neg, oddJacobiChar_intCast hm,
     jacobiSym.at_neg_one hm]
+
 /-- For odd squarefree `m`, `oddJacobiChar m hm` is primitive modulo `m`. -/
 theorem oddJacobiChar_isPrimitive {m : ℕ} (hm : Odd m) (hsf : Squarefree m) :
     (oddJacobiChar m hm).IsPrimitive := by
@@ -102,6 +107,7 @@ theorem oddJacobiChar_isPrimitive {m : ℕ} (hm : Odd m) (hsf : Squarefree m) :
     hfund.modEq_four hfund.ne_zero) hprim fun a ↦ ?_
   rw [TauCeti.kroneckerChar_intCast, TauCeti.kroneckerSym_eq_jacobiSym_natAbs hmod, habs,
     oddJacobiChar_intCast hm]
+
 /-- Exact Gauss sum of `oddJacobiChar m hm` for odd squarefree `m`. -/
 theorem gaussSum_oddJacobiChar {m : ℕ} [NeZero m] (hm : Odd m) (hsf : Squarefree m) :
     gaussSum (oddJacobiChar m hm) ZMod.stdAddChar =
@@ -114,17 +120,22 @@ theorem gaussSum_oddJacobiChar {m : ℕ} [NeZero m] (hm : Odd m) (hsf : Squarefr
         exact oddJacobiChar_natCast hm x.val]
   rw [gaussSum, hsum, ZMod.sum_jacobiSym_mul_stdAddChar_of_squarefree hm hsf,
     ZMod.quadGaussSum_one_of_odd_eq_oddPrimeDiscriminant_cpow hm]
+
 /-- The parity-dependent character `ε_m^n` modulo `m`: `1` for even `n`, `oddJacobiChar` for odd. -/
 def miyakeChar (m n : ℕ) (hm : Odd m) : DirichletCharacter ℂ m :=
   if Even n then 1 else oddJacobiChar m hm
+
 theorem miyakeChar_def (m n : ℕ) (hm : Odd m) :
     miyakeChar m n hm = if Even n then 1 else oddJacobiChar m hm := by rfl
+
 /-- For even `n`, `miyakeChar m n hm` is the trivial Dirichlet character modulo `m`. -/
 theorem miyakeChar_of_even {m n : ℕ} (hm : Odd m) (hn : Even n) :
     miyakeChar m n hm = 1 := ite_eq_left hn
+
 /-- For odd `n`, `miyakeChar m n hm` equals `oddJacobiChar m hm`. -/
 theorem miyakeChar_of_odd {m n : ℕ} (hm : Odd m) (hn : Odd n) :
     miyakeChar m n hm = oddJacobiChar m hm := ite_eq_right (Nat.not_even_iff_odd.mpr hn)
+
 /-- Identification of `miyakeChar m n hm` with the `n`-th power `(oddJacobiChar m hm) ^ n`. -/
 theorem miyakeChar_eq_pow {m n : ℕ} (hm : Odd m) :
     miyakeChar m n hm = (oddJacobiChar m hm) ^ n := by
@@ -141,9 +152,11 @@ theorem miyakeChar_eq_pow {m n : ℕ} (hm : Odd m) :
   rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · rw [miyakeChar_of_even hm ⟨k, rfl⟩, ← two_mul, pow_mul, hsq, one_pow]
   · rw [miyakeChar_of_odd hm ⟨k, rfl⟩, pow_add, pow_mul, hsq, one_pow, one_mul, pow_one]
+
 @[simp] theorem miyakeChar_inv {m n : ℕ} (hm : Odd m) :
     (miyakeChar m n hm)⁻¹ = miyakeChar m n hm := by
   rcases Nat.even_or_odd n with h | h <;> simp [miyakeChar_of_even, miyakeChar_of_odd, h]
+
 /-- Product of `miyakeChar r n` and `miyakeChar (D / r) n` lifted to `D` is `miyakeChar D n`. -/
 theorem changeLevel_miyakeChar_mul {D r n : ℕ} (hD_odd : Odd D) (hr : r ∣ D) :
     have hr_odd : Odd r := hD_odd.of_dvd_nat hr
@@ -163,12 +176,15 @@ theorem changeLevel_miyakeChar_mul {D r n : ℕ} (hD_odd : Odd D) (hr : r ∣ D)
       DirichletCharacter.changeLevel_natCast_of_coprime (Nat.div_dvd_of_dvd hr) _ hv_cop,
       oddJacobiChar_natCast hr_odd, oddJacobiChar_natCast hr'_odd, oddJacobiChar_natCast hD_odd,
       ← Int.cast_mul, ← jacobiSym.mul_right, Nat.mul_div_cancel' hr]
+
 /-- The Euler-deleted Dirichlet `L`-value `L_D(n, ε^n)` at integer `n ≥ 2`. -/
 def eulerDeletedLValue (D n : ℕ) (hD_odd : Odd D) : ℂ :=
   have : NeZero D := ⟨hD_odd.pos.ne'⟩; (miyakeChar D n hD_odd).LFunction (n : ℂ)
+
 theorem eulerDeletedLValue_def (D n : ℕ) (hD_odd : Odd D) :
     have : NeZero D := ⟨hD_odd.pos.ne'⟩
     eulerDeletedLValue D n hD_odd = (miyakeChar D n hD_odd).LFunction (n : ℂ) := by rfl
+
 /-- Nonvanishing of the Euler-deleted Dirichlet `L`-value `L_D(n, ε^n)` for `n ≥ 2`. -/
 theorem eulerDeletedLValue_ne_zero {D n : ℕ} (hD_odd : Odd D) (hn : 2 ≤ n) :
     eulerDeletedLValue D n hD_odd ≠ 0 := by

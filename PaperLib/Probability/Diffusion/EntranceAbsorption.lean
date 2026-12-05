@@ -65,12 +65,16 @@ namespace HasContinuousSecondDerivOn
 variable {s : Set ℝ} {f : ℝ → ℝ}
 protected lemma hasDerivAt (hf : HasContinuousSecondDerivOn s f) {x : ℝ} (hx : x ∈ s) :
     HasDerivAt f (deriv f x) x := (hf.1 x hx).1
+
 protected lemma hasDerivAt_deriv (hf : HasContinuousSecondDerivOn s f) {x : ℝ} (hx : x ∈ s) :
     HasDerivAt (deriv f) (deriv (deriv f) x) x := (hf.1 x hx).2
+
 protected lemma continuousOn (hf : HasContinuousSecondDerivOn s f) : ContinuousOn f s :=
   fun _ hx ↦ (hf.hasDerivAt hx).continuousAt.continuousWithinAt
+
 protected lemma continuousOn_deriv (hf : HasContinuousSecondDerivOn s f) :
     ContinuousOn (deriv f) s := fun _ hx ↦ (hf.hasDerivAt_deriv hx).continuousAt.continuousWithinAt
+
 protected lemma continuousOn_deriv_deriv (hf : HasContinuousSecondDerivOn s f) :
     ContinuousOn (deriv (deriv f)) s := hf.2
 
@@ -110,11 +114,15 @@ def IsEntranceScaleOn (a b : ℝ) (φ : ℝ → ℝ) : Prop :=
 namespace IsEntranceScaleOn
 variable {a b : ℝ} {φ : ℝ → ℝ}
 protected lemma lt (hφ : IsEntranceScaleOn a b φ) : a < b := hφ.1
+
 protected lemma hasContinuousSecondDerivOn (hφ : IsEntranceScaleOn a b φ) :
     HasContinuousSecondDerivOn (Icc a b) φ := hφ.2.1
+
 protected lemma apply_left (hφ : IsEntranceScaleOn a b φ) : φ a = 0 := hφ.2.2.1
+
 protected lemma deriv_pos_of_mem_Ioo (hφ : IsEntranceScaleOn a b φ) {x : ℝ} (hx : x ∈ Ioo a b) :
     0 < deriv φ x := hφ.2.2.2.1 x hx
+
 protected lemma deriv_left (hφ : IsEntranceScaleOn a b φ) : deriv φ a = 0 := hφ.2.2.2.2
 
 /-- Constructor for `IsEntranceScaleOn` from global `ContDiff ℝ 2`. -/
@@ -507,15 +515,24 @@ variable (hX : IsEntranceAbsorptionDiffusion P ℱ B a b drift X τ)
 include hX
 
 protected lemma lt : a < b := hX.1
+
 protected lemma isFilteredPreBrownianReal : IsFilteredPreBrownianReal ℱ B P := hX.2.choose
+
 protected lemma isProbabilityMeasure : IsProbabilityMeasure P :=
   (hX.isFilteredPreBrownianReal.hasLaw_eval 0).isProbabilityMeasure
+
 protected lemma ae_continuous_brownian : ∀ᵐ ω ∂P, Continuous (fun t ↦ B t ω) := hX.2.choose_spec.1
+
 protected lemma adapted : Adapted ℱ X := hX.2.choose_spec.2.1
+
 protected lemma measurable_hittingTime : Measurable τ := hX.2.choose_spec.2.2.1
+
 protected lemma ae_continuous : ∀ᵐ ω ∂P, Continuous (fun t ↦ X t ω) := hX.2.choose_spec.2.2.2.1
+
 protected lemma ae_apply_zero : ∀ᵐ ω ∂P, X 0 ω = a := hX.2.choose_spec.2.2.2.2.1
+
 protected lemma ae_apply_hittingTime : ∀ᵐ ω ∂P, X (τ ω) ω = b := hX.2.choose_spec.2.2.2.2.2.1
+
 protected lemma ae_mem_Icc : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, t ≤ τ ω → X t ω ∈ Icc a b :=
   hX.2.choose_spec.2.2.2.2.2.2.1
 

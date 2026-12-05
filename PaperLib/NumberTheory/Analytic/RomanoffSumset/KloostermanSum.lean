@@ -146,8 +146,11 @@ def quatSign : Fin 4 → ℤ
   | ⟨3, _⟩ => -1
 
 @[simp] theorem quatSign_zero : quatSign 0 = 1 := by rfl
+
 @[simp] theorem quatSign_one : quatSign 1 = 1 := by rfl
+
 @[simp] theorem quatSign_two : quatSign 2 = -1 := by rfl
+
 @[simp] theorem quatSign_three : quatSign 3 = -1 := by rfl
 
 /-- Every entry of `quatSign` squares to `1`. -/

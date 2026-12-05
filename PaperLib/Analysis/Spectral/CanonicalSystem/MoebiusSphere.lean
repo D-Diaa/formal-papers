@@ -67,26 +67,34 @@ def closedUpperHalfSphere : Set (OnePoint ℂ) :=
 
 theorem extendedReals_def :
     extendedReals = insert ∞ (((↑) : ℂ → OnePoint ℂ) '' Set.range Complex.ofReal) := by rfl
+
 theorem openUpperHalfSphere_def :
     openUpperHalfSphere = ((↑) : ℂ → OnePoint ℂ) '' UpperHalfPlane.upperHalfPlaneSet := by rfl
+
 theorem closedUpperHalfSphere_def :
     closedUpperHalfSphere = insert ∞ (((↑) : ℂ → OnePoint ℂ) '' {z : ℂ | 0 ≤ z.im}) := by rfl
 
 @[simp] theorem infty_mem_extendedReals : (∞ : OnePoint ℂ) ∈ extendedReals := Set.mem_insert _ _
+
 @[simp, grind =] theorem coe_mem_extendedReals_iff (z : ℂ) :
     (z : OnePoint ℂ) ∈ extendedReals ↔ z.im = 0 := by
   simp only [extendedReals, Set.mem_insert_iff, OnePoint.coe_ne_infty, false_or, Set.mem_image,
     Set.mem_range, OnePoint.coe_eq_coe, exists_exists_eq_and]
   exact ⟨fun ⟨x, hx⟩ ↦ by rw [← hx]; simp, fun h ↦ ⟨z.re, Complex.ext rfl h.symm⟩⟩
+
 /-- Every real number embeds into `extendedReals`. -/
 theorem ofReal_mem_extendedReals (x : ℝ) : ((x : ℂ) : OnePoint ℂ) ∈ extendedReals := by simp
+
 @[simp, grind =] theorem coe_mem_openUpperHalfSphere_iff (z : ℂ) :
     (z : OnePoint ℂ) ∈ openUpperHalfSphere ↔ 0 < z.im := by
   simp [openUpperHalfSphere, UpperHalfPlane.upperHalfPlaneSet]
+
 @[simp] theorem infty_not_mem_openUpperHalfSphere : (∞ : OnePoint ℂ) ∉ openUpperHalfSphere := by
   simp [openUpperHalfSphere]
+
 @[simp, grind =] theorem coe_mem_closedUpperHalfSphere_iff (z : ℂ) :
     (z : OnePoint ℂ) ∈ closedUpperHalfSphere ↔ 0 ≤ z.im := by simp [closedUpperHalfSphere]
+
 @[simp] theorem infty_mem_closedUpperHalfSphere : (∞ : OnePoint ℂ) ∈ closedUpperHalfSphere :=
   Set.mem_insert _ _
 
@@ -183,15 +191,21 @@ noncomputable def sphereNeg (w : OnePoint ℂ) : OnePoint ℂ :=
 
 theorem sphereNeg_def (w : OnePoint ℂ) :
     sphereNeg w = w.elim ∞ (fun z : ℂ ↦ ((-z : ℂ) : OnePoint ℂ)) := by rfl
+
 @[simp, grind =] theorem sphereNeg_infty : sphereNeg ∞ = ∞ := by rfl
+
 @[simp, grind =] theorem sphereNeg_coe (z : ℂ) :
     sphereNeg (z : OnePoint ℂ) = ((-z : ℂ) : OnePoint ℂ) := by rfl
+
 @[simp, grind =] theorem sphereNeg_sphereNeg (w : OnePoint ℂ) :
     sphereNeg (sphereNeg w) = w := by induction w using OnePoint.rec <;> simp
+
 /-- Sphere negation is an involution on `OnePoint ℂ`. -/
 theorem sphereNeg_involutive : Function.Involutive sphereNeg := sphereNeg_sphereNeg
+
 /-- Sphere negation is a bijection on `OnePoint ℂ`. -/
 theorem sphereNeg_bijective : Function.Bijective sphereNeg := sphereNeg_involutive.bijective
+
 @[simp, grind =] theorem sphereNeg_mem_extendedReals_iff {w : OnePoint ℂ} :
     sphereNeg w ∈ extendedReals ↔ w ∈ extendedReals := by induction w using OnePoint.rec <;> simp
 
@@ -216,12 +230,15 @@ noncomputable def projSphere (v : Fin 2 → ℂ) : OnePoint ℂ :=
 
 theorem projSphere_def (v : Fin 2 → ℂ) :
     projSphere v = if v 1 = 0 then ∞ else ((v 0 / v 1 : ℂ) : OnePoint ℂ) := by rfl
+
 /-- When the second coordinate vanishes, homogeneous projection evaluates to $\infty$. -/
 theorem projSphere_of_snd_eq_zero {v : Fin 2 → ℂ} (hv : v 1 = 0) : projSphere v = ∞ := by
   simp [projSphere_def, hv]
+
 /-- When the second coordinate is nonzero, homogeneous projection evaluates to $v_0 / v_1$. -/
 theorem projSphere_of_snd_ne_zero {v : Fin 2 → ℂ} (hv : v 1 ≠ 0) :
     projSphere v = ((v 0 / v 1 : ℂ) : OnePoint ℂ) := by simp [projSphere_def, hv]
+
 @[simp, grind =] theorem projSphere_smul {c : ℂ} (hc : c ≠ 0) (v : Fin 2 → ℂ) :
     projSphere (c • v) = projSphere v := by
   by_cases hv : v 1 = 0 <;> simp [projSphere_def, hv, hc]; field_simp
@@ -276,14 +293,18 @@ noncomputable def extendedRealVec (x : OnePoint ℂ) : Fin 2 → ℝ :=
 
 theorem extendedRealVec_def (x : OnePoint ℂ) :
     extendedRealVec x = x.elim ![1, 0] (fun z : ℂ ↦ ![z.re, 1]) := by rfl
+
 @[simp, grind =] theorem extendedRealVec_infty : extendedRealVec ∞ = ![1, 0] := by rfl
+
 @[simp, grind =] theorem extendedRealVec_coe (z : ℂ) :
     extendedRealVec (z : OnePoint ℂ) = ![z.re, 1] := by rfl
+
 /-- The canonical representative vector `extendedRealVec x` is always nonzero. -/
 theorem extendedRealVec_ne_zero (x : OnePoint ℂ) : extendedRealVec x ≠ 0 := by
   induction x using OnePoint.rec with
   | infty => exact fun h ↦ one_ne_zero (congrFun h 0)
   | coe z => exact fun h ↦ one_ne_zero (congrFun h 1)
+
 /-- For $x \in \mathbb{R}_\infty$, the homogeneous projection of `extendedRealVec x` equals $x$. -/
 theorem projSphere_extendedRealVec {x : OnePoint ℂ} (hx : x ∈ extendedReals) :
     projSphere (Complex.ofReal ∘ extendedRealVec x) = x := by
@@ -302,8 +323,10 @@ noncomputable def moebiusAct (B : Matrix (Fin 2) (Fin 2) ℂ) (w : OnePoint ℂ)
 theorem moebiusAct_def (B : Matrix (Fin 2) (Fin 2) ℂ) (w : OnePoint ℂ) :
     moebiusAct B w = w.elim (projSphere ![B 0 0, B 1 0])
       (fun z : ℂ ↦ projSphere ![B 0 0 * z + B 0 1, B 1 0 * z + B 1 1]) := by rfl
+
 @[simp, grind =] theorem moebiusAct_infty (B : Matrix (Fin 2) (Fin 2) ℂ) :
     moebiusAct B ∞ = projSphere ![B 0 0, B 1 0] := by rfl
+
 @[simp, grind =] theorem moebiusAct_coe (B : Matrix (Fin 2) (Fin 2) ℂ) (z : ℂ) :
     moebiusAct B (z : OnePoint ℂ) =
       projSphere ![B 0 0 * z + B 0 1, B 1 0 * z + B 1 1] := by rfl

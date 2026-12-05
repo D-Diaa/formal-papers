@@ -61,9 +61,11 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 def IsCenteredDensity (φ : E → ℝ) : Prop :=
   InformationTheory.IsProbabilityDensity φ ∧ Integrable (fun x : E ↦ φ x • x) volume ∧
     InformationTheory.densityFirstMoment φ = 0
+
 theorem isCenteredDensity_def (φ : E → ℝ) : IsCenteredDensity φ ↔
     InformationTheory.IsProbabilityDensity φ ∧ Integrable (fun x : E ↦ φ x • x) volume ∧
       InformationTheory.densityFirstMoment φ = 0 := Iff.rfl
+
 @[simp, grind =] theorem isCenteredDensity_iff {φ : E → ℝ} : IsCenteredDensity φ ↔
     InformationTheory.IsProbabilityDensity φ ∧ Integrable (fun x : E ↦ φ x • x) volume ∧
       InformationTheory.densityFirstMoment φ = 0 := Iff.rfl
@@ -72,12 +74,15 @@ namespace IsCenteredDensity
 /-- Extract `InformationTheory.IsProbabilityDensity` from `IsCenteredDensity`. -/
 theorem isProbabilityDensity {φ : E → ℝ} (hφ : IsCenteredDensity φ) :
     InformationTheory.IsProbabilityDensity φ := hφ.1
+
 /-- Extract `Integrable (fun x ↦ φ x • x)` from `IsCenteredDensity`. -/
 theorem integrable_smul {φ : E → ℝ} (hφ : IsCenteredDensity φ) :
     Integrable (fun x : E ↦ φ x • x) volume := hφ.2.1
+
 /-- Extract `densityFirstMoment φ = 0` from `IsCenteredDensity`. -/
 theorem densityFirstMoment_eq_zero {φ : E → ℝ} (hφ : IsCenteredDensity φ) :
     InformationTheory.densityFirstMoment φ = 0 := hφ.2.2
+
 /-- Every linear directional first moment `∫ x, ⟪v, x⟫ * φ x` vanishes for a centered density. -/
 theorem integral_inner_mul_eq_zero {φ : E → ℝ} (hφ : IsCenteredDensity φ) (v : E) :
     ∫ x : E, ⟪v, x⟫ * φ x = 0 := by
@@ -86,6 +91,7 @@ theorem integral_inner_mul_eq_zero {φ : E → ℝ} (hφ : IsCenteredDensity φ)
       ← InformationTheory.densityFirstMoment_def, hφ.2.2, map_zero]
   exact (integral_congr_ae (ae_of_all _ fun x ↦ by
     change ⟪v, x⟫ * φ x = ⟪v, φ x • x⟫; rw [inner_smul_right, mul_comm])).trans h1
+
 /-- A centered density has integrable directional linear moment `x ↦ ⟪v, x⟫ * φ x`. -/
 theorem integrable_inner_mul {φ : E → ℝ} (hφ : IsCenteredDensity φ) (v : E) :
     Integrable (fun x : E ↦ ⟪v, x⟫ * φ x) volume :=
@@ -106,9 +112,11 @@ theorem isCenteredDensity_congr_ae {φ ψ : E → ℝ} (hφ : IsCenteredDensity 
 def IsIsotropicDensity (φ : E → ℝ) : Prop :=
   IsCenteredDensity φ ∧ ∀ u v : E,
     Integrable (fun x : E ↦ ⟪x, u⟫ * ⟪x, v⟫ * φ x) volume ∧ ∫ x : E, ⟪x, u⟫ * ⟪x, v⟫ * φ x = ⟪u, v⟫
+
 theorem isIsotropicDensity_def (φ : E → ℝ) : IsIsotropicDensity φ ↔ IsCenteredDensity φ ∧
     ∀ u v : E, Integrable (fun x : E ↦ ⟪x, u⟫ * ⟪x, v⟫ * φ x) volume ∧
       ∫ x : E, ⟪x, u⟫ * ⟪x, v⟫ * φ x = ⟪u, v⟫ := Iff.rfl
+
 @[simp, grind =] theorem isIsotropicDensity_iff {φ : E → ℝ} : IsIsotropicDensity φ ↔
     IsCenteredDensity φ ∧ ∀ u v : E, Integrable (fun x : E ↦ ⟪x, u⟫ * ⟪x, v⟫ * φ x) volume ∧
       ∫ x : E, ⟪x, u⟫ * ⟪x, v⟫ * φ x = ⟪u, v⟫ := Iff.rfl
@@ -116,9 +124,11 @@ theorem isIsotropicDensity_def (φ : E → ℝ) : IsIsotropicDensity φ ↔ IsCe
 namespace IsIsotropicDensity
 /-- Extract `IsCenteredDensity` from `IsIsotropicDensity`. -/
 theorem isCenteredDensity {φ : E → ℝ} (hφ : IsIsotropicDensity φ) : IsCenteredDensity φ := hφ.1
+
 /-- Extract `InformationTheory.IsProbabilityDensity` from `IsIsotropicDensity`. -/
 theorem isProbabilityDensity {φ : E → ℝ} (hφ : IsIsotropicDensity φ) :
     InformationTheory.IsProbabilityDensity φ := hφ.1.1
+
 /-- Directional second-moment identity `∫ x, ⟪x, u⟫ ^ 2 * φ x = ‖u‖ ^ 2`. -/
 theorem integral_inner_sq_mul {φ : E → ℝ} (hφ : IsIsotropicDensity φ) (u : E) :
     ∫ x : E, ⟪x, u⟫ ^ 2 * φ x = ‖u‖ ^ 2 := by
@@ -136,9 +146,11 @@ theorem integrable_norm_sq_mul {φ : E → ℝ} (hφ : IsIsotropicDensity φ) :
     Integrable (fun x : E ↦ ‖x‖ ^ 2 * φ x) volume := by
   let b := stdOrthonormalBasis ℝ E; rw [norm_sq_mul_eq_sum_inner φ b]
   exact integrable_finsetSum Finset.univ fun i _ ↦ (hφ.2 (b i) (b i)).1
+
 /-- Every isotropic density has finite second moment (`InformationTheory.HasFiniteSecondMoment`). -/
 theorem hasFiniteSecondMoment {φ : E → ℝ} (hφ : IsIsotropicDensity φ) :
     InformationTheory.HasFiniteSecondMoment φ := ⟨hφ.1.1, hφ.integrable_norm_sq_mul⟩
+
 /-- The second moment `∫ x, ‖x‖ ^ 2 * φ x` of an isotropic density equals `Module.finrank ℝ E`. -/
 theorem integral_norm_sq_mul_eq_finrank {φ : E → ℝ} (hφ : IsIsotropicDensity φ) :
     ∫ x : E, ‖x‖ ^ 2 * φ x = Module.finrank ℝ E := by
@@ -146,6 +158,7 @@ theorem integral_norm_sq_mul_eq_finrank {φ : E → ℝ} (hφ : IsIsotropicDensi
   rw [norm_sq_mul_eq_sum_inner φ b, integral_finsetSum Finset.univ fun i _ ↦ (hφ.2 (b i) (b i)).1]
   simp_rw [(hφ.2 _ _).2, real_inner_self_eq_norm_sq, b.orthonormal.1, one_pow,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+
 /-- `InformationTheory.densitySecondMoment φ = Module.finrank ℝ E` for an isotropic density. -/
 theorem densitySecondMoment_eq_finrank {φ : E → ℝ} (hφ : IsIsotropicDensity φ) :
     InformationTheory.densitySecondMoment φ = Module.finrank ℝ E :=
@@ -155,9 +168,11 @@ end IsIsotropicDensity
 /-- `φ : E → ℝ` is a **log-concave probability density** (`TauCeti.LogConcave (ofReal ∘ φ)`). -/
 def IsLogConcaveDensity (φ : E → ℝ) : Prop :=
   InformationTheory.IsProbabilityDensity φ ∧ TauCeti.LogConcave (fun x : E ↦ ENNReal.ofReal (φ x))
+
 theorem isLogConcaveDensity_def (φ : E → ℝ) : IsLogConcaveDensity φ ↔
     InformationTheory.IsProbabilityDensity φ ∧
       TauCeti.LogConcave (fun x : E ↦ ENNReal.ofReal (φ x)) := Iff.rfl
+
 @[simp, grind =] theorem isLogConcaveDensity_iff {φ : E → ℝ} : IsLogConcaveDensity φ ↔
     InformationTheory.IsProbabilityDensity φ ∧
       TauCeti.LogConcave (fun x : E ↦ ENNReal.ofReal (φ x)) := Iff.rfl
@@ -166,9 +181,11 @@ namespace IsLogConcaveDensity
 /-- Extract `InformationTheory.IsProbabilityDensity` from `IsLogConcaveDensity`. -/
 theorem isProbabilityDensity {φ : E → ℝ} (hφ : IsLogConcaveDensity φ) :
     InformationTheory.IsProbabilityDensity φ := hφ.1
+
 /-- Extract `TauCeti.LogConcave` from `IsLogConcaveDensity`. -/
 theorem logConcave {φ : E → ℝ} (hφ : IsLogConcaveDensity φ) :
     TauCeti.LogConcave (fun x : E ↦ ENNReal.ofReal (φ x)) := hφ.2
+
 /-- The algebraic support `Function.support φ` of a log-concave density is convex. -/
 theorem convex_support {φ : E → ℝ} (hφ : IsLogConcaveDensity φ) :
     Convex ℝ (Function.support φ) := by

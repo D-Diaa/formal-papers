@@ -40,6 +40,7 @@ private lemma isProbabilityMeasure_smul_add_smul {X : Type*} [MeasurableSpace X]
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
     IsProbabilityMeasure (ENNReal.ofReal a • P₁ + ENNReal.ofReal b • P₂) :=
   ⟨by simp [← ENNReal.ofReal_add ha hb, hab]⟩
+
 private lemma renyiDiv_eq_of_lt_one {X : Type*} [MeasurableSpace X] {α : ℝ≥0∞}
     (h0 : α ≠ 0) (hlt1 : α < 1) (μ ν : Measure X) :
     renyiDiv α μ ν = ENNReal.ofReal (1 - α.toReal)⁻¹ *
@@ -63,6 +64,7 @@ private lemma lintegral_rnDeriv_comp_map {μ ρ : Measure X} {ρ' : Measure Y} {
     ∫⁻ x, μ.rnDeriv ρ x * h (g x) ∂ρ = ∫⁻ y, (μ.map g).rnDeriv ρ' y * h y ∂ρ' :=
   (lintegral_rnDeriv_mul hμρ (f := fun x ↦ h (g x)) (hh.comp hg).aemeasurable).trans
     ((lintegral_map hh hg).symm.trans (lintegral_rnDeriv_mul hμ'ρ' hh.aemeasurable).symm)
+
 private lemma ae_rnDeriv_eq_zero_of_map_eq_zero {μ ρ : Measure X} {ρ' : Measure Y} {g : X → Y}
     [SigmaFinite μ] [SigmaFinite ρ] [SigmaFinite ρ']
     (hμρ : μ ≪ ρ) (hμ'ρ' : μ.map g ≪ ρ') (hg : Measurable g) :
@@ -79,6 +81,7 @@ private lemma ae_rnDeriv_eq_zero_of_map_eq_zero {μ ρ : Measure X} {ρ' : Measu
   rw [lintegral_eq_zero_iff hm_ind] at hint; filter_upwards [hint] with x hx hgx
   have hx' : μ.rnDeriv ρ x * Z.indicator (fun _ ↦ 1) (g x) = 0 := hx
   rwa [indicator_of_mem hgx, mul_one] at hx'
+
 private lemma ae_rnDeriv_map_ne_top (μ : Measure X) {ρ : Measure X} {ρ' : Measure Y} {g : X → Y}
     [SigmaFinite (μ.map g)] (hρ_map : ρ.map g = ρ') (hg : Measurable g) :
     ∀ᵐ x ∂ρ, (μ.map g).rnDeriv ρ' (g x) ≠ ∞ := by
@@ -87,6 +90,7 @@ private lemma ae_rnDeriv_map_ne_top (μ : Measure X) {ρ : Measure X} {ρ' : Mea
       measurableSet_eq_fun (Measure.measurable_rnDeriv (μ.map g) ρ') (measurable_const (a := ∞))
   rw [ae_iff]; change ρ (g ⁻¹' {y : Y | ¬ (μ.map g).rnDeriv ρ' y ≠ ∞}) = 0
   rw [← Measure.map_apply hg htop_set, hρ_map]; exact ae_iff.1 (Measure.rnDeriv_ne_top (μ.map g) ρ')
+
 private lemma hellingerIntegral_zero_le_map {μ ν : Measure X} {g : X → Y}
     [SigmaFinite μ] [SigmaFinite (ν.map g)]
     (hg : Measurable g) : hellingerIntegral 0 μ ν ≤ hellingerIntegral 0 (μ.map g) (ν.map g) := by
@@ -108,6 +112,7 @@ private lemma hellingerIntegral_zero_le_map {μ ν : Measure X} {g : X → Y}
     ae_iff.2 (show ν {x | ¬ g x ∈ T} = 0 from (Measure.map_apply hg hT.compl).symm.trans hνTc)]
     with x hx_zero hx_mem hx_pos
   exact pos_iff_ne_zero.2 fun hgy ↦ (show 0 < μ.rnDeriv ν x from hx_pos).ne' (hx_zero ⟨hgy, hx_mem⟩)
+
 private lemma hellingerIntegral_one_le_map {μ ν : Measure X} {g : X → Y}
     [SigmaFinite μ] [SigmaFinite (ν.map g)]
     (hg : Measurable g) : hellingerIntegral 1 μ ν ≤ hellingerIntegral 1 (μ.map g) (ν.map g) := by
@@ -124,11 +129,13 @@ private lemma hellingerIntegral_one_le_map {μ ν : Measure X} {g : X → Y}
         rw [_root_.add_apply, hμT, zero_add]
     _ ≤ ∫⁻ y, (μ.map g).rnDeriv (ν.map g) y ∂(ν.map g) := by
         rw [← setLIntegral_univ, ← withDensity_apply _ .univ]; exact measure_mono (subset_univ _)
+
 private lemma mul_div_inv_rpow_le {a b : ℝ≥0∞} {p : ℝ} (hp : 0 ≤ p) (ha0 : a ≠ 0) (hatop : a ≠ ∞) :
     a * (b * a⁻¹) ^ p ≤ a ^ (1 - p) * b ^ p := by
   rw [ENNReal.mul_rpow_of_nonneg _ _ hp, ENNReal.inv_rpow, ← ENNReal.rpow_neg,
     show a * (b ^ p * a ^ (-p)) = (a ^ (1 : ℝ) * a ^ (-p)) * b ^ p by rw [ENNReal.rpow_one]; ring,
     ← ENNReal.rpow_add _ _ ha0 hatop, sub_eq_add_neg]
+
 /-- **Pushforward monotonicity of Hellinger integrals ($0 \le \alpha \le 1$)**: for $\sigma$-finite
 $\mu, \nu$ with $\sigma$-finite pushforwards under measurable $g : X \to Y$,
 $H_\alpha(\mu \Vert \nu) \le H_\alpha(g_* \mu \Vert g_* \nu)$. -/
@@ -200,6 +207,7 @@ theorem hellingerIntegral_le_map {μ ν : Measure X} {g : X → Y}
   exact (add_le_add (mul_le_mul_right (lintegral_mono hφ_le) _)
     (mul_le_mul_right (lintegral_mono hψ_le) _)).trans_eq
       (by rw [← add_mul, ← ENNReal.coe_add, hw, ENNReal.coe_one, one_mul])
+
 private lemma ennreal_mul_rpow_sub_one_le {α : ℝ} (hα : 1 < α) (t s : ℝ≥0∞) :
     ENNReal.ofReal α * (t * s ^ (α - 1)) ≤ t ^ α + ENNReal.ofReal (α - 1) * s ^ α := by
   have hα₀ : 0 < α := zero_lt_one.trans hα; let w₁ : ℝ≥0 := ⟨α⁻¹, inv_nonneg.2 hα₀.le⟩
@@ -218,6 +226,7 @@ private lemma ennreal_mul_rpow_sub_one_le {α : ℝ} (hα : 1 < α) (t s : ℝ�
   rw [mul_add, ← mul_assoc, ← mul_assoc, hw₁, hw₂, ← ENNReal.ofReal_mul hα₀.le,
     mul_inv_cancel₀ hα₀.ne', ENNReal.ofReal_one, one_mul, ← ENNReal.ofReal_mul hα₀.le,
     mul_sub, mul_one, mul_inv_cancel₀ hα₀.ne']
+
 /-- **Pushforward monotonicity of Hellinger integrals ($\alpha > 1$)**: for finite $\mu, \nu$,
 real order $\alpha > 1$, and measurable $g : X \to Y$,
 $H_\alpha(g_* \mu \Vert g_* \nu) \le H_\alpha(\mu \Vert \nu)$. -/
@@ -289,6 +298,7 @@ theorem hellingerIntegral_map_le {μ ν : Measure X} [IsFiniteMeasure μ] [IsFin
         exact (ENNReal.ofReal_le_ofReal hn).trans_eq (ENNReal.ofReal_natCast n)
       exact le_iSup_of_le n (by simp [F, indicator_of_mem hyn])
   rw [← lintegral_congr_ae hae_sup, lintegral_iSup hF_meas hF_mono]; exact iSup_le hIn_bound
+
 private lemma maxDiv_map_le (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     {g : X → Y} (hg : Measurable g) : maxDiv (μ.map g) (ν.map g) ≤ maxDiv μ ν := by
   rcases eq_or_ne (maxDiv μ ν) ∞ with htop | hfin; · rw [htop]; exact le_top
@@ -296,6 +306,7 @@ private lemma maxDiv_map_le (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMe
   have hdom := (maxDiv_le_iff hfin).1 (le_refl (maxDiv μ ν)); intro B hB
   rw [Measure.map_apply hg hB, _root_.smul_apply, Measure.map_apply hg hB, ← _root_.smul_apply]
   exact hdom (g ⁻¹' B)
+
 /-- **Data processing inequality for extended-order Rényi divergence under measurable maps**: for
 probability measures $\mu, \nu$, order $\alpha \in [0, \infty]$, and measurable $g : X \to Y$,
 $D_\alpha(g_* \mu \Vert g_* \nu) \le D_\alpha(\mu \Vert \nu)$. -/
@@ -319,6 +330,7 @@ theorem renyiDiv_map_le {μ ν : Measure X} [IsProbabilityMeasure μ] [IsProbabi
   · exact EReal.toENNReal_le_toENNReal (mul_le_mul_of_nonneg_left
       (ENNReal.log_monotone (hellingerIntegral_map_le hgt hg))
       (EReal.coe_nonneg.2 (inv_nonneg.2 (sub_nonneg.2 hgt.le))))
+
 /-- **Invariance of Rényi divergence under measurable equivalences**: for probability measures
 $\mu, \nu$, order $\alpha \in [0, \infty]$, and $e : X \simeq_m Y$,
 $D_\alpha(e_* \mu \Vert e_* \nu) = D_\alpha(\mu \Vert \nu)$. -/
@@ -330,6 +342,7 @@ theorem renyiDiv_map_measurableEquiv {μ ν : Measure X}
   let : IsProbabilityMeasure (ν.map e) := ⟨by simp [Measure.map_apply e.measurable .univ]⟩
   simpa [Measure.map_map e.symm.measurable e.measurable, e.symm_comp_self] using
     renyiDiv_map_le (μ := μ.map e) (ν := ν.map e) α e.symm.measurable
+
 private lemma hellingerIntegral_compProd_left {μ ν : Measure X}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (r : ℝ) (κ : Kernel X Y) [IsMarkovKernel κ] :
     hellingerIntegral r (μ ⊗ₘ κ) (ν ⊗ₘ κ) = hellingerIntegral r μ ν := by
@@ -354,6 +367,7 @@ private lemma hellingerIntegral_compProd_left {μ ν : Measure X}
       · rw [hellingerIntegral_of_one_lt_of_not_ac hr1
           (mt Measure.absolutelyContinuous_compProd_left_iff.1 hμν),
           hellingerIntegral_of_one_lt_of_not_ac hr1 hμν]
+
 /-- **Markov-kernel isometric dilation**: for probability measures $\mu, \nu$, Markov kernel
 $\kappa$, and $\alpha \in [0, \infty]$,
 $D_\alpha(\mu \otimes \kappa \Vert \nu \otimes \kappa) = D_\alpha(\mu \Vert \nu)$. -/
@@ -377,6 +391,7 @@ theorem renyiDiv_compProd_left {μ ν : Measure X} [IsProbabilityMeasure μ] [Is
       exact renyiDiv_map_le ∞ measurable_fst
   rw [renyiDiv_of_ne h0 h1 htop, renyiDiv_of_ne h0 h1 htop,
     hellingerIntegral_compProd_left α.toReal κ]
+
 /-- **Data processing inequality for Markov channels**: for probability measures $\mu, \nu$, Markov
 kernel $\kappa$, and $\alpha \in [0, \infty]$,
 $D_\alpha(\kappa \circ \mu \Vert \kappa \circ \nu) \le D_\alpha(\mu \Vert \nu)$. -/
@@ -448,6 +463,7 @@ private lemma rnDeriv_prod (μ₁ ν₁ : Measure X) (μ₂ ν₂ : Measure Y)
   rw [hdecomp]; filter_upwards [Measure.rnDeriv_add' σ (μ₁ac.prod μ₂ac) (ν₁.prod ν₂), hσ_rn, hwd_rn]
     with p hadd hp0 hpwd
   simp [hadd, hp0, hpwd]
+
 /-- **Multiplicativity of Hellinger integrals on product spaces ($0 \le \alpha \le 1$)**: for
 $\sigma$-finite $\mu_1, \nu_1$ on $X$ and $\mu_2, \nu_2$ on $Y$,
 $H_\alpha(\mu_1 \times \mu_2 \Vert \nu_1 \times \nu_2) =
@@ -467,6 +483,7 @@ theorem hellingerIntegral_prod_of_le_one {μ₁ ν₁ : Measure X} {μ₂ ν₂ 
       rw [hp, ENNReal.mul_rpow_of_nonneg _ _ hα₀.le])).trans
       (lintegral_prod_mul ((Measure.measurable_rnDeriv μ₁ ν₁).pow_const α).aemeasurable
         ((Measure.measurable_rnDeriv μ₂ ν₂).pow_const α).aemeasurable)
+
 private lemma hellingerIntegral_ne_zero_of_one_lt {Z : Type*} [MeasurableSpace Z]
     {μ ν : Measure Z} [SigmaFinite μ] [SigmaFinite ν] {α : ℝ} (hα : 1 < α) (hμ : μ ≠ 0) :
     hellingerIntegral α μ ν ≠ 0 := by
@@ -478,6 +495,7 @@ private lemma hellingerIntegral_ne_zero_of_one_lt {Z : Type*} [MeasurableSpace Z
     exact hμ (Measure.measure_univ_eq_zero.1
       ((Measure.lintegral_rnDeriv hμν).symm.trans ((lintegral_congr_ae hrn0).trans lintegral_zero)))
   · rw [hellingerIntegral_of_one_lt_of_not_ac hα hμν]; exact ENNReal.top_ne_zero
+
 /-- **Multiplicativity of Hellinger integrals on product spaces ($\alpha > 1$)**: for nonzero
 $\sigma$-finite $\mu_1 \ne 0$, $\mu_2 \ne 0$ and $\sigma$-finite $\nu_1, \nu_2$,
 $H_\alpha(\mu_1 \times \mu_2 \Vert \nu_1 \times \nu_2) =
@@ -513,6 +531,7 @@ theorem hellingerIntegral_prod_of_one_lt {μ₁ ν₁ : Measure X} {μ₂ ν₂ 
     rw [hellingerIntegral_of_one_lt_of_not_ac hα hnac,
       hellingerIntegral_of_one_lt_of_not_ac hα hac₁,
       ENNReal.top_mul (hellingerIntegral_ne_zero_of_one_lt hα hμ₂)]
+
 private lemma exists_set_exp_sub_mul_lt {Z : Type*} [MeasurableSpace Z]
     {μ' ν' : Measure Z} [IsProbabilityMeasure μ'] [IsProbabilityMeasure ν']
     (h0 : maxDiv μ' ν' ≠ 0) (htop : maxDiv μ' ν' ≠ ∞)
@@ -525,6 +544,7 @@ private lemma exists_set_exp_sub_mul_lt {Z : Type*} [MeasurableSpace Z]
     rwa [ENNReal.ofReal_toReal htop] at hlt
   rw [Measure.le_iff] at hnot_dom; push Not at hnot_dom
   obtain ⟨S, _, hS⟩ := hnot_dom; exact ⟨S, by simpa [_root_.smul_apply, smul_eq_mul] using hS⟩
+
 private lemma maxDiv_prod {μ₁ ν₁ : Measure X} {μ₂ ν₂ : Measure Y}
     [IsProbabilityMeasure μ₁] [IsProbabilityMeasure ν₁]
     [IsProbabilityMeasure μ₂] [IsProbabilityMeasure ν₂] :
@@ -583,6 +603,7 @@ private lemma maxDiv_prod {μ₁ ν₁ : Measure X} {μ₂ ν₂ : Measure Y}
       lt_of_not_ge fun hge ↦ not_lt_of_ge (mul_le_mul_of_nonneg_right hge zero_le) hprod_lt
     have hreal_lt := Real.exp_lt_exp.1 ((ENNReal.ofReal_lt_ofReal_iff (Real.exp_pos _)).1 hexp_lt)
     have hδ_le : δ ≤ (d₁.toReal + d₂.toReal - d.toReal) / 3 := min_le_right _ _; linarith
+
 /-- **Additivity of extended-order Rényi divergence on product probability measures**: for
 probability measures $\mu_1, \nu_1$ on $X$, $\mu_2, \nu_2$ on $Y$, and $\alpha \in [0, \infty]$,
 $D_\alpha(\mu_1 \times \mu_2 \Vert \nu_1 \times \nu_2) =
@@ -627,15 +648,19 @@ end Tensorization
 section Convexity
 private noncomputable def boolMix (a b : ℝ) : Measure Bool :=
   ENNReal.ofReal a • Measure.dirac true + ENNReal.ofReal b • Measure.dirac false
+
 private instance instIsFiniteMeasureBoolMix (a b : ℝ) : IsFiniteMeasure (boolMix a b) :=
   ⟨by simp [boolMix, ENNReal.add_lt_top]⟩
+
 private noncomputable def boolKernel {X : Type*} [MeasurableSpace X]
     (M₁ M₂ : Measure X) : Kernel Bool X :=
   ⟨fun z ↦ if z then M₁ else M₂, measurable_of_countable _⟩
+
 private instance instIsMarkovKernelBoolKernel {X : Type*} [MeasurableSpace X]
     (M₁ M₂ : Measure X) [IsProbabilityMeasure M₁] [IsProbabilityMeasure M₂] :
     IsMarkovKernel (boolKernel M₁ M₂) :=
   ⟨fun z ↦ by dsimp [boolKernel]; split_ifs <;> infer_instance⟩
+
 private lemma neg_log_le_of_arith_le {H₁ H₂ H : ℝ≥0∞} {a b : ℝ}
     (hle : ENNReal.ofReal a * H₁ + ENNReal.ofReal b * H₂ ≤ H)
     (hH₁ : H₁ ≤ 1) (hH₂ : H₂ ≤ 1) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
@@ -673,6 +698,7 @@ private lemma map_snd_compProd_boolKernel (M₁ M₂ : Measure X)
   rw [← Measure.snd, Measure.snd_compProd]; ext A hA
   rw [Measure.bind_apply hA (Kernel.aemeasurable _), lintegral_fintype, Fintype.sum_bool]
   simp [boolMix, boolKernel, mul_comm]
+
 private lemma compProd_boolKernel_apply (M₁ M₂ : Measure X)
     [IsProbabilityMeasure M₁] [IsProbabilityMeasure M₂] (a b : ℝ) {E : Set (Bool × X)}
     (hE : MeasurableSet E) :
@@ -680,6 +706,7 @@ private lemma compProd_boolKernel_apply (M₁ M₂ : Measure X)
       ENNReal.ofReal a * M₁ (Prod.mk true ⁻¹' E) + ENNReal.ofReal b * M₂ (Prod.mk false ⁻¹' E) := by
   rw [Measure.compProd_apply hE, lintegral_fintype, Fintype.sum_bool]
   simp [boolMix, boolKernel, mul_comm]
+
 private lemma hellingerIntegral_compProd_boolKernel
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {α : ℝ} (hα : 0 ≤ α) :
     hellingerIntegral α (boolMix a b ⊗ₘ boolKernel P₁ P₂) (boolMix a b ⊗ₘ boolKernel Q₁ Q₂) =
@@ -749,6 +776,7 @@ private lemma hellingerIntegral_compProd_boolKernel
         · rw [hellingerIntegral_of_one_lt_of_not_ac hα₁ (fun h₂ ↦ h₁₂ ⟨h₁, h₂⟩),
             ENNReal.mul_top hb0, add_top]
         · rw [hellingerIntegral_of_one_lt_of_not_ac hα₁ h₁, ENNReal.mul_top ha0, top_add]
+
 /-- **Joint concavity of Hellinger integrals ($0 < \alpha < 1$)**: for probability measures
 $P_1, P_2, Q_1, Q_2$, real weights $a, b \ge 0$ with $a + b = 1$, and $0 < \alpha < 1$,
 $a H_\alpha(P_1 \Vert Q_1) + b H_\alpha(P_2 \Vert Q_2) \le
@@ -763,6 +791,7 @@ theorem add_hellingerIntegral_le_smul_add_smul {a b : ℝ} (ha : 0 ≤ a) (hb : 
   rw [← hellingerIntegral_compProd_boolKernel ha_pos hb_pos hα₀.le,
     ← map_snd_compProd_boolKernel P₁ P₂ a b, ← map_snd_compProd_boolKernel Q₁ Q₂ a b]
   exact hellingerIntegral_le_map hα₀.le hα₁.le measurable_snd
+
 /-- **Joint convexity of Hellinger integrals ($\alpha > 1$)**: for probability measures
 $P_1, P_2, Q_1, Q_2$, real weights $a, b \ge 0$ with $a + b = 1$, and $\alpha > 1$,
 $H_\alpha(a P_1 + b P_2 \Vert a Q_1 + b Q_2) \le
@@ -778,6 +807,7 @@ theorem hellingerIntegral_smul_add_smul_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 �
   rw [← hellingerIntegral_compProd_boolKernel ha_pos hb_pos (zero_le_one.trans hα.le),
     ← map_snd_compProd_boolKernel P₁ P₂ a b, ← map_snd_compProd_boolKernel Q₁ Q₂ a b]
   exact hellingerIntegral_map_le hα measurable_snd
+
 private lemma klDiv_joint_convex (a b : ℝ) :
     klDiv (ENNReal.ofReal a • P₁ + ENNReal.ofReal b • P₂)
       (ENNReal.ofReal a • Q₁ + ENNReal.ofReal b • Q₂) ≤
@@ -786,6 +816,7 @@ private lemma klDiv_joint_convex (a b : ℝ) :
   refine (klDiv_map_le _ _ measurable_snd).trans_eq ?_
   rw [TauCeti.klDiv_compProd_right, lintegral_fintype, Fintype.sum_bool]
   simp [boolMix, boolKernel, mul_comm]
+
 /-- **Joint convexity of extended-order Rényi divergence for $\alpha \in [0, 1]$**: for probability
 measures $P_1, P_2, Q_1, Q_2$, real weights $a, b \ge 0$ with $a + b = 1$, and $\alpha \le 1$,
 $D_\alpha(a P_1 + b P_2 \Vert a Q_1 + b Q_2) \le
@@ -819,6 +850,7 @@ theorem renyiDiv_smul_add_smul_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab
       ha hb hab hr₀ hr₁)
     (hellingerIntegral_le_one hr₁.le) (hellingerIntegral_le_one hr₁.le) ha_pos hb_pos hab
   exact (mul_le_mul_right hlog _).trans_eq (by ring)
+
 /-- **Global joint quasi-convexity of extended-order Rényi divergence**: for probability measures
 $P_1, P_2, Q_1, Q_2$, real weights $a, b \ge 0$ with $a + b = 1$, and $\alpha \in [0, \infty]$,
 $D_\alpha(a P_1 + b P_2 \Vert a Q_1 + b Q_2) \le
@@ -897,6 +929,7 @@ private lemma renyiDiv_two_bool_eq_ofReal_log {μ Q : Measure Bool}
   rw [renyiDiv_of_ne two_ne_zero (by norm_num) ENNReal.ofNat_ne_top,
     show (2 : ℝ≥0∞).toReal = 2 by norm_num, hH2, show ((2 - 1)⁻¹ : ℝ) = 1 by norm_num,
     EReal.coe_one, one_mul, ENNReal.log_ofReal_of_pos hsum_pos, EReal.real_coe_toENNReal]
+
 /-- **Failure of convexity at supercritical order $\alpha = 2$**: on `Bool`, the probability
 measures $P_1 = \delta_{\mathrm{true}}$, $P_2 = \delta_{\mathrm{false}}$, and
 $Q = \frac{1}{20}\delta_{\mathrm{false}} + \frac{19}{20}\delta_{\mathrm{true}}$ satisfy

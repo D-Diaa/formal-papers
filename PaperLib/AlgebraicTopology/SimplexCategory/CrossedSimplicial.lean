@@ -46,6 +46,7 @@ open Simplicial PaperLib
 namespace SymmetricSimplicialCategory
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := rfl
+
 @[simp] theorem mk_len (x : SymmetricSimplicialCategory) : mk x.len = x := rfl
 
 /-- Morphisms `X ⟶ Y` in `ΔS`: a permutation `perm : Equiv.Perm (Fin (X.len + 1))` together with
@@ -88,8 +89,10 @@ noncomputable instance smallCategory : SmallCategory.{0} SymmetricSimplicialCate
 
 @[simp] theorem id_perm (X : SymmetricSimplicialCategory) :
     (𝟙 X : X ⟶ X).perm = 1 := rfl
+
 @[simp] theorem id_simplex (X : SymmetricSimplicialCategory) :
     (𝟙 X : X ⟶ X).simplex = 𝟙 ⦋X.len⦌ := rfl
+
 @[simp] theorem toFasHomEquiv_comp {X Y Z : SymmetricSimplicialCategory} (f : X ⟶ Y) (g : Y ⟶ Z) :
     toFasHomEquiv X Z (f ≫ g) = toFasHomEquiv X Y f ≫ toFasHomEquiv Y Z g :=
   (toFasHomEquiv X Z).apply_symm_apply _
@@ -239,6 +242,7 @@ end SymmetricSimplicialCategory
 namespace HyperoctahedralCategory
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := rfl
+
 @[simp] theorem mk_len (x : HyperoctahedralCategory) : mk x.len = x := rfl
 
 /-- Morphisms `X ⟶ Y` in `ΔH`: a hyperoctahedral element `hyp : Hyperoctahedral (X.len + 1)`
@@ -282,8 +286,10 @@ noncomputable instance smallCategory : SmallCategory.{0} HyperoctahedralCategory
 
 @[simp] theorem id_hyp (X : HyperoctahedralCategory) :
     (𝟙 X : X ⟶ X).hyp = 1 := rfl
+
 @[simp] theorem id_simplex (X : HyperoctahedralCategory) :
     (𝟙 X : X ⟶ X).simplex = 𝟙 ⦋X.len⦌ := rfl
+
 @[simp] theorem toIFasHomEquiv_comp {X Y Z : HyperoctahedralCategory} (f : X ⟶ Y) (g : Y ⟶ Z) :
     toIFasHomEquiv X Z (f ≫ g) = toIFasHomEquiv X Y f ≫ toIFasHomEquiv Y Z g :=
   (toIFasHomEquiv X Z).apply_symm_apply _

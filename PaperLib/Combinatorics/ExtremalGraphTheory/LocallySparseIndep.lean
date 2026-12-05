@@ -119,6 +119,7 @@ end GreedyBound
 /-! ### 2. Closed-Neighborhood Deletion and Shearer's Triangle-Free Bound -/
 
 private noncomputable def shearerPhi (x : ℝ) : ℝ := (2 / 3 : ℝ) * Real.log (x + 2) / (x + 1)
+
 private noncomputable def shearerPhiDeriv (x : ℝ) : ℝ :=
   (2 / 3 : ℝ) * ((x + 1) / (x + 2) - Real.log (x + 2)) / (x + 1) ^ 2
 
@@ -133,6 +134,7 @@ private lemma monotoneOn_Ici_zero_of_hasDerivAt {f f' : ℝ → ℝ}
 
 private lemma shearerPhi_pos {x : ℝ} (hx : 0 ≤ x) : 0 < shearerPhi x := by
   unfold shearerPhi; have := Real.log_pos (by linarith : 1 < x + 2); positivity
+
 private lemma hasDerivAt_shearerPhi {x : ℝ} (hx : -1 < x) :
     HasDerivAt shearerPhi (shearerPhiDeriv x) x := by
   unfold shearerPhi shearerPhiDeriv
@@ -158,6 +160,7 @@ private lemma shearerPhiDeriv_neg {x : ℝ} (hx : 0 ≤ x) : shearerPhiDeriv x <
 
 private lemma shearerPhiDeriv_nonpos {x : ℝ} (hx : 0 ≤ x) : shearerPhiDeriv x ≤ 0 :=
   (shearerPhiDeriv_neg hx).le
+
 private lemma antitoneOn_shearerPhi : AntitoneOn shearerPhi (Set.Ici 0) :=
   antitoneOn_of_hasDerivWithinAt_nonpos (f' := shearerPhiDeriv) (convex_Ici 0)
     (fun x hx ↦
@@ -166,6 +169,7 @@ private lemma antitoneOn_shearerPhi : AntitoneOn shearerPhi (Set.Ici 0) :=
       rw [interior_Ici] at hx
       exact (hasDerivAt_shearerPhi (by linarith [Set.mem_Ioi.mp hx])).hasDerivWithinAt)
     (fun x hx ↦ by rw [interior_Ici] at hx; exact shearerPhiDeriv_nonpos (Set.mem_Ioi.mp hx).le)
+
 private lemma monotoneOn_shearerPhiDeriv : MonotoneOn shearerPhiDeriv (Set.Ici 0) := by
   let M : ℝ → ℝ := fun y ↦ 2 * Real.log (y + 2) - 3 + 4 / (y + 2) - 1 / (y + 2) ^ 2
   let M' : ℝ → ℝ := fun y ↦ 2 * (y + 1) ^ 2 / (y + 2) ^ 3
@@ -191,6 +195,7 @@ private lemma monotoneOn_shearerPhiDeriv : MonotoneOn shearerPhiDeriv (Set.Ici 0
   exact monotoneOn_Ici_zero_of_hasDerivAt hφ'_deriv fun y hy ↦ by
     have hMy : 0 < M y := lt_of_lt_of_le hM0 (hM_mono (le_rfl : (0 : ℝ) ∈ Set.Ici 0) hy.le hy.le)
     dsimp only [φ'']; positivity
+
 private lemma shearerPhi_supporting_tangent {x z : ℝ} (hx : 0 ≤ x) (hz : 0 ≤ z) :
     shearerPhi x + shearerPhiDeriv x * (z - x) ≤ shearerPhi z := by
   rcases lt_trichotomy x z with hxz | rfl | hzx
@@ -205,6 +210,7 @@ private lemma shearerPhi_supporting_tangent {x z : ℝ} (hx : 0 ≤ x) (hz : 0 �
       (fun y hy ↦ hasDerivAt_shearerPhi (by linarith [hy.1]))
     have hle := monotoneOn_shearerPhiDeriv (hz.trans hc.1.le) hx hc.2.le
     rw [eq_div_iff (by linarith)] at hslope; nlinarith
+
 private lemma shearerPhi_diff_ineq {x : ℝ} (hx : 0 ≤ x) :
     (x + 1) * shearerPhi x + x * (x - 1) * shearerPhiDeriv x ≤ 1 := by
   let t : ℝ := x + 1
@@ -234,6 +240,7 @@ private lemma shearerPhi_diff_ineq {x : ℝ} (hx : 0 ≤ x) :
         ((3 * t - 2) * (t + 1) * Real.log (t + 1) + t * (t - 1) * (t - 2))) /
         (t ^ 2 * (t + 1)) := by field_simp; ring
   rw [hrewrite]; exact div_nonneg (mul_nonneg (by norm_num) (by linarith)) hdenom.le
+
 private lemma two_mul_card_edgeFinset_induce {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj]
     (s : Finset V) :
     2 * #(G.induce (s : Set V)).edgeFinset = #((s ×ˢ s).filter fun p : V × V ↦ G.Adj p.1 p.2) := by
@@ -248,6 +255,7 @@ private lemma two_mul_card_edgeFinset_induce {V : Type*} (G : SimpleGraph V) [De
       Function.Embedding.coe_subtype] at hpq
     exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨pq.1.2, pq.2.2⟩, hpq⟩
   · intro xy hxy; simp only [Finset.mem_filter, Finset.mem_product] at hxy; simp [hxy.2]
+
 private lemma shearerPhi_linear_induce_le {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj]
     (s : Finset V) {x : ℝ} (hx : 0 ≤ x)
     (hsh : (Fintype.card (s : Set V) : ℝ) *
@@ -525,10 +533,12 @@ theorem indepNum_ge_shearer_maxDegree_of_cliqueFree_three {V : Type*} [Fintype V
 
 private def bernoulliWeight {α : Type*} (N : ℕ) (p : ℝ) (W : Finset α) : ℝ :=
   p ^ W.card * (1 - p) ^ (N - W.card)
+
 private lemma bernoulliWeight_nonneg {α : Type*} {N : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (W : Finset α) : 0 ≤ bernoulliWeight N p W := by
   unfold bernoulliWeight; have : 0 ≤ 1 - p := by linarith
   positivity
+
 private lemma sum_powerset_bernoulli {α : Type*} (S : Finset α) (p : ℝ) :
     ∑ B ∈ S.powerset, p ^ B.card * (1 - p) ^ (S.card - B.card) = 1 := by
   rw [Finset.sum_powerset]
@@ -540,6 +550,7 @@ private lemma sum_powerset_bernoulli {α : Type*} (S : Finset α) (p : ℝ) :
       Finset.sum_congr rfl fun B hB ↦ by rw [(Finset.mem_powersetCard.mp hB).2]
     rw [hcongr, Finset.sum_const, Finset.card_powersetCard, nsmul_eq_mul, mul_comm]
   rw [Finset.sum_congr rfl hinner, ← add_pow, add_sub_cancel, one_pow]
+
 private lemma sum_bernoulliWeight_superset {V : Type*} [Fintype V] [DecidableEq V] (A : Finset V)
     (p : ℝ) :
     ∑ W ∈ Finset.univ.filter (fun W : Finset V ↦ A ⊆ W),
@@ -570,11 +581,13 @@ private lemma sum_bernoulliWeight_superset {V : Type*} [Fintype V] [DecidableEq 
       show Fintype.card V - (A.card + (W \ A).card) = Fintype.card V - A.card - (W \ A).card by
         omega]; ring
   rw [hbij, ← Finset.mul_sum, sum_powerset_bernoulli, mul_one]
+
 private lemma sum_bernoulliWeight_eq_one {V : Type*} [Fintype V] (p : ℝ) :
     ∑ W : Finset V, bernoulliWeight (Fintype.card V) p W = 1 := by
   classical
   have hfilt : (Finset.univ.filter fun W : Finset V ↦ ∅ ⊆ W) = Finset.univ := by ext W; simp
   simpa [hfilt] using sum_bernoulliWeight_superset (∅ : Finset V) p
+
 private lemma sum_count_superset_mul_bernoulliWeight {ι V : Type*} [Fintype V] [DecidableEq V]
     (S : Finset ι) (f : ι → Finset V) {k : ℕ} (hk : ∀ i ∈ S, #(f i) = k) (p : ℝ) :
     ∑ W : Finset V, (#(S.filter fun i ↦ f i ⊆ W) : ℝ) * bernoulliWeight (Fintype.card V) p W =
@@ -588,6 +601,7 @@ private lemma sum_count_superset_mul_bernoulliWeight {ι V : Type*} [Fintype V] 
       (∑ W : Finset V, if f i ⊆ W then bernoulliWeight (Fintype.card V) p W else 0) = p ^ k :=
     fun i hi ↦ by rw [← Finset.sum_filter, sum_bernoulliWeight_superset, hk i hi]
   rw [Finset.sum_congr rfl hinner, Finset.sum_const, nsmul_eq_mul]
+
 private lemma sum_card_mul_bernoulliWeight {V : Type*} [Fintype V] (p : ℝ) :
     ∑ W : Finset V, (W.card : ℝ) * bernoulliWeight (Fintype.card V) p W =
       (Fintype.card V : ℝ) * p := by
@@ -597,6 +611,7 @@ private lemma sum_card_mul_bernoulliWeight {V : Type*} [Fintype V] (p : ℝ) :
   have hcard : ∀ W : Finset V, #(Finset.univ.filter fun v : V ↦ ({v} : Finset V) ⊆ W) = #W :=
     fun W ↦ by simp [Finset.singleton_subset_iff]
   simpa [hcard] using h
+
 private lemma sum_two_mul_edge_mul_bernoulliWeight {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (p : ℝ) :
     ∑ W : Finset V,
@@ -615,6 +630,7 @@ private lemma sum_two_mul_edge_mul_bernoulliWeight {V : Type*} [Fintype V] (G : 
       Finset.insert_subset_iff, Finset.singleton_subset_iff]; tauto
   have hD : (#D : ℝ) = 2 * (#G.edgeFinset : ℝ) := by exact_mod_cast G.two_mul_card_edgeFinset.symm
   simpa only [hcard, hD] using h
+
 private lemma indepNum_induce_le {V : Type*} [Finite V] (G : SimpleGraph V) (U : Finset V) :
     (G.induce (U : Set V)).indepNum ≤ G.indepNum := by
   obtain ⟨I', hI'_indep, hI'_card⟩ := (G.induce (U : Set V)).exists_isNIndepSet_indepNum
@@ -625,6 +641,7 @@ private lemma indepNum_induce_le {V : Type*} [Finite V] (G : SimpleGraph V) (U :
     obtain ⟨u, hu, rfl⟩ := ha; obtain ⟨w, hw, rfl⟩ := hb
     exact hI'_indep hu hw (fun h ↦ hab (congrArg Subtype.val h)) hadj
   simpa [I, hI'_card] using hI_indep.card_le_indepNum
+
 private lemma bollobas_algebraic_bound {N Δ t₃ T e2 α : ℝ} (hN : 0 < N) (hΔ : 0 < Δ)
     (ht₃ : t₃ ≤ T) (hVT : N ≤ T) (he2 : e2 ≤ N * Δ) (hα0 : 0 ≤ α)
     (hmom : ∀ {p z₀ : ℝ}, 0 ≤ p → p ≤ 1 → 0 < z₀ →

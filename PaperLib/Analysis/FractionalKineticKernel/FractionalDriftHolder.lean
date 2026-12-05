@@ -46,6 +46,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 private def dirDriftKernel (β : ℝ) (e a : V) : ℝ :=
   ⟪a, e⟫ / ‖a‖ ^ ((finrank ℝ V : ℝ) + 2 - β)
+
 private theorem dirDriftKernel_neg (β : ℝ) (e a : V) :
     dirDriftKernel β e (-a) = -dirDriftKernel β e a := by simp [dirDriftKernel, neg_div]
 

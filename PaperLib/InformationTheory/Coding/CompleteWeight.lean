@@ -72,27 +72,34 @@ variable {ι α : Type*} [Fintype ι]
 /-- Number of coordinates `i : ι` at which a word `v : ι → α` takes the symbol `a : α`. -/
 noncomputable def wordSymbolCount (v : ι → α) (a : α) : ℕ := by
   classical exact #{i : ι | v i = a}
+
 theorem wordSymbolCount_def (v : ι → α) (a : α) :
     wordSymbolCount v a =
       (@Finset.filter ι (fun i ↦ v i = a) (fun i ↦ Classical.propDecidable (v i = a))
         Finset.univ).card := rfl
+
 theorem wordSymbolCount_eq_card_filter [DecidableEq α] (v : ι → α) (a : α) :
     wordSymbolCount v a = #{i : ι | v i = a} := by
   rw [wordSymbolCount_def]; congr 1; ext i; simp
+
 theorem wordSymbolCount_eq_natCard (v : ι → α) (a : α) :
     wordSymbolCount v a = Nat.card {i : ι // v i = a} := by
   classical
   rw [wordSymbolCount_eq_card_filter, Nat.card_eq_fintype_card,
     Fintype.card_subtype (fun i : ι ↦ v i = a)]
+
 theorem wordSymbolCount_le_card (v : ι → α) (a : α) :
     wordSymbolCount v a ≤ Fintype.card ι := by
   classical rw [wordSymbolCount_eq_card_filter]; exact card_filter_le _ _
+
 theorem wordSymbolCount_pos_iff {v : ι → α} {a : α} :
     0 < wordSymbolCount v a ↔ ∃ i : ι, v i = a := by
   classical rw [wordSymbolCount_eq_card_filter, Finset.card_pos]; simp [Finset.Nonempty]
+
 theorem wordSymbolCount_eq_zero_iff {v : ι → α} {a : α} :
     wordSymbolCount v a = 0 ↔ ∀ i : ι, v i ≠ a := by
   classical rw [wordSymbolCount_eq_card_filter, Finset.card_eq_zero]; simp [Finset.ext_iff]
+
 theorem wordSymbolCount_eq_card_iff {v : ι → α} {a : α} :
     wordSymbolCount v a = Fintype.card ι ↔ ∀ i : ι, v i = a := by
   classical
@@ -107,6 +114,7 @@ theorem wordSymbolCount_const [DecidableEq α] (b a : α) :
 theorem wordSymbolCount_zero [Zero α] [DecidableEq α] (a : α) :
     wordSymbolCount (0 : ι → α) a = if a = 0 then Fintype.card ι else 0 := by
   rw [wordSymbolCount_eq_card_filter]; split_ifs with ha <;> simp [ha, Ne.symm]
+
 theorem wordSymbolCount_zero_of_ne [Zero α] {a : α} (ha : a ≠ 0) :
     wordSymbolCount (0 : ι → α) a = 0 := by classical simp [ha]
 
@@ -124,6 +132,7 @@ theorem wordSymbolCount_zero_add_hammingNorm [Zero α] [DecidableEq α] (v : ι 
     wordSymbolCount v 0 + hammingNorm v = Fintype.card ι := by
   rw [wordSymbolCount_eq_card_filter, hammingNorm, Finset.card_filter_add_card_filter_not,
     Finset.card_univ]
+
 theorem wordSymbolCount_zero_eq_card_sub_hammingNorm [Zero α] [DecidableEq α] (v : ι → α) :
     wordSymbolCount v 0 = Fintype.card ι - hammingNorm v := by
   have := wordSymbolCount_zero_add_hammingNorm v; omega
@@ -147,22 +156,27 @@ theorem wordSymbolCount_comp_equiv {κ : Type*} [Fintype κ] (e : κ ≃ ι) (v 
   simp only [wordSymbolCount_eq_card_filter, Function.comp_apply]
   exact Finset.card_bij (fun j _ ↦ e j) (fun j hj ↦ by simpa using hj)
     (fun _ _ _ _ h ↦ e.injective h) (fun i hi ↦ ⟨e.symm i, by simpa using hi, e.apply_symm_apply i⟩)
+
 theorem wordSymbolCount_comp_left_of_injective {β : Type*} {f : α → β}
     (hf : Function.Injective f) (v : ι → α) (a : α) :
     wordSymbolCount (f ∘ v) (f a) = wordSymbolCount v a := by
   classical simp only [wordSymbolCount_eq_card_filter, Function.comp_apply, hf.eq_iff]
+
 theorem wordSymbolCount_add_const {G : Type*} [AddGroup G] (v : ι → G) (b a : G) :
     wordSymbolCount (fun i ↦ v i + b) a = wordSymbolCount v (a - b) := by
   classical simp only [wordSymbolCount_eq_card_filter, eq_sub_iff_add_eq]
+
 theorem wordSymbolCount_neg {G : Type*} [AddGroup G] (v : ι → G) (a : G) :
     wordSymbolCount (-v) a = wordSymbolCount v (-a) := by
   classical simp only [wordSymbolCount_eq_card_filter, Pi.neg_apply, neg_eq_iff_eq_neg]
+
 theorem wordSymbolCount_smul_of_ne_zero {F : Type*} [DivisionRing F] {c : F} (hc : c ≠ 0)
     (v : ι → F) (a : F) : wordSymbolCount (c • v) a = wordSymbolCount v (c⁻¹ * a) := by
   classical
   have hiff : ∀ i : ι, c * v i = a ↔ v i = c⁻¹ * a := fun i ↦
     ⟨fun h ↦ by rw [← h, inv_mul_cancel_left₀ hc], fun h ↦ by rw [h, mul_inv_cancel_left₀ hc]⟩
   simp only [wordSymbolCount_eq_card_filter, Pi.smul_apply, smul_eq_mul, hiff]
+
 theorem wordSymbolCount_smul_self {F : Type*} [DivisionRing F] {c : F} (hc : c ≠ 0)
     (v : ι → F) (a : F) : wordSymbolCount (c • v) (c * a) = wordSymbolCount v a := by
   rw [wordSymbolCount_smul_of_ne_zero hc, inv_mul_cancel_left₀ hc]
@@ -200,16 +214,19 @@ section IndexedWeightHelpers
 /-- Multivariate monomial `∏ j : κ, X j ^ f j` associated with an exponent tuple `f : κ → ℕ`. -/
 noncomputable def completeWeightMonomial {κ : Type*} [Fintype κ] (f : κ → ℕ) : MvPolynomial κ ℤ :=
   ∏ j : κ, MvPolynomial.X j ^ f j
+
 theorem completeWeightMonomial_def {κ : Type*} [Fintype κ] (f : κ → ℕ) :
     completeWeightMonomial f = ∏ j : κ, MvPolynomial.X j ^ f j := rfl
 
 @[simp] theorem completeWeightMonomial_zero {κ : Type*} [Fintype κ] :
     completeWeightMonomial (0 : κ → ℕ) = 1 := by simp [completeWeightMonomial_def]
+
 theorem completeWeightMonomial_eq_monomial {κ : Type*} [Fintype κ] (f : κ → ℕ) :
     completeWeightMonomial f = MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm f) 1 := by
   classical
   rw [MvPolynomial.monomial_eq, map_one, one_mul,
     Finsupp.prod_fintype _ _ (fun _ ↦ pow_zero _), completeWeightMonomial_def]; rfl
+
 theorem isHomogeneous_completeWeightMonomial {κ : Type*} [Fintype κ] (f : κ → ℕ) :
     (completeWeightMonomial f).IsHomogeneous (∑ j : κ, f j) :=
   MvPolynomial.IsHomogeneous.prod Finset.univ (fun j ↦ MvPolynomial.X j ^ f j) f
@@ -218,6 +235,7 @@ theorem isHomogeneous_completeWeightMonomial {κ : Type*} [Fintype κ] (f : κ �
 /-- The `u`-indexed complete weight of a word `v : ι → α` along a symbol family `u : κ → α`. -/
 noncomputable def indexedCompleteWeight {ι α κ : Type*} [Fintype ι] (u : κ → α) (v : ι → α) :
     κ → ℕ := fun j ↦ wordSymbolCount v (u j)
+
 theorem indexedCompleteWeight_def {ι α κ : Type*} [Fintype ι] (u : κ → α) (v : ι → α) :
     indexedCompleteWeight u v = fun j ↦ wordSymbolCount v (u j) := rfl
 
@@ -231,6 +249,7 @@ theorem indexedCompleteWeight_def {ι α κ : Type*} [Fintype ι] (u : κ → α
 @[simp] theorem indexedCompleteWeight_cyclicShift {R κ : Type*} [Semiring R] (n : ℕ) (u : κ → R)
     (v : Fin n → R) : indexedCompleteWeight u (cyclicShift R n v) = indexedCompleteWeight u v := by
   ext j; simp
+
 theorem indexedCompleteWeight_zero {ι α κ : Type*} [Fintype ι] [Zero α] {u : κ → α}
     (hu_ne : ∀ j, u j ≠ 0) : indexedCompleteWeight u (0 : ι → α) = 0 :=
   funext fun j ↦ wordSymbolCount_zero_of_ne (hu_ne j)
@@ -273,15 +292,18 @@ theorem zero_count_eq_card_sub_sum_indexedCompleteWeight {ι α κ : Type*} [Fin
 /-- Dehomogenization assignment sending `u j ↦ X j` and symbols outside `range u` to `1`. -/
 noncomputable def evalToIndexedVar {α κ : Type*} (u : κ → α) (a : α) : MvPolynomial κ ℤ := by
   classical exact if h : ∃ j, u j = a then MvPolynomial.X h.choose else 1
+
 theorem evalToIndexedVar_def {α κ : Type*} (u : κ → α) (a : α) :
     evalToIndexedVar u a =
       @dite _ (∃ j, u j = a) (Classical.propDecidable _)
         (fun h ↦ MvPolynomial.X h.choose) (fun _ ↦ 1) := rfl
+
 theorem evalToIndexedVar_zero {α κ : Type*} [Zero α] {u : κ → α} (hu_ne : ∀ j, u j ≠ 0) :
     evalToIndexedVar u 0 = 1 := by
   rw [evalToIndexedVar_def]; split_ifs with hex
   · obtain ⟨j, hj⟩ := hex; exact absurd hj (hu_ne j)
   · rfl
+
 theorem evalToIndexedVar_apply_u {α κ : Type*} {u : κ → α} (hu_inj : Function.Injective u)
     (j : κ) : evalToIndexedVar u (u j) = MvPolynomial.X j := by
   rw [evalToIndexedVar_def]; split_ifs with hex
@@ -298,6 +320,7 @@ noncomputable def homogenizeAt {α κ R : Type*} [CommSemiring R] (u : κ → α
   map_smul' _ _ := by
     simp only [AlgHom.map_smul_of_tower, LinearMap.map_smul, smul_mul_assoc, Finset.smul_sum,
       RingHom.id_apply]
+
 theorem homogenizeAt_def {α κ R : Type*} [CommSemiring R] (u : κ → α) (a₀ : α) (n : ℕ)
     (p : MvPolynomial κ R) :
     homogenizeAt u a₀ n p = ∑ m ∈ Finset.range (n + 1),
@@ -310,12 +333,14 @@ theorem homogenizeAt_apply {α κ R : Type*} [CommSemiring R] (u : κ → α) (a
     homogenizeAt u a₀ n p = ∑ m ∈ Finset.range (n + 1),
       MvPolynomial.homogeneousComponent m (MvPolynomial.rename u p) *
         MvPolynomial.X a₀ ^ (n - m) := rfl
+
 theorem isHomogeneous_homogenizeAt {α κ R : Type*} [CommSemiring R] (u : κ → α) (a₀ : α) (n : ℕ)
     (p : MvPolynomial κ R) : (homogenizeAt u a₀ n p).IsHomogeneous n := by
   refine MvPolynomial.IsHomogeneous.sum _ _ _ fun m hm ↦ ?_
   have h := (MvPolynomial.homogeneousComponent_isHomogeneous m (MvPolynomial.rename u p)).mul
     (MvPolynomial.isHomogeneous_X_pow a₀ (n - m))
   rwa [Nat.add_sub_cancel' (Finset.mem_range_succ_iff.mp hm)] at h
+
 theorem homogenizeAt_completeWeightMonomial {α κ : Type*} [Fintype κ] (u : κ → α) (a₀ : α)
     {n : ℕ} {f : κ → ℕ} (hf : ∑ j : κ, f j ≤ n) :
     homogenizeAt u a₀ n (completeWeightMonomial f) =
@@ -341,6 +366,7 @@ private lemma univ_erase_zero_eq_image {α κ : Type*} [Fintype α] [Fintype κ]
     (Finset.univ : Finset α).erase 0 = Finset.univ.image u := by
   ext a; simp only [Finset.mem_erase, Finset.mem_image, Finset.mem_univ, true_and, and_true]
   exact ⟨fun ha ↦ hu_surj a ha, fun ⟨j, hj⟩ ↦ hj ▸ hu_ne j⟩
+
 private lemma eq_of_card_two_of_ne_zero {α : Type*} [Fintype α] [Zero α]
     (hcard : Fintype.card α = 2) {a₁ : α} (ha₁ : a₁ ≠ 0) (a : α) (ha : a ≠ 0) : a = a₁ := by
   classical
@@ -358,9 +384,11 @@ variable {ι α κ : Type*} [Fintype ι]
 /-- Number of codewords in `C` with `u`-indexed complete weight `w : κ → ℕ`. -/
 noncomputable def indexedCompleteWeightDist (u : κ → α) (C : Set (ι → α)) (w : κ → ℕ) : ℕ :=
   Nat.card {x : ι → α // x ∈ C ∧ CodingTheory.indexedCompleteWeight u x = w}
+
 theorem indexedCompleteWeightDist_def (u : κ → α) (C : Set (ι → α)) (w : κ → ℕ) :
     C.indexedCompleteWeightDist u w =
       Nat.card {x : ι → α // x ∈ C ∧ CodingTheory.indexedCompleteWeight u x = w} := rfl
+
 theorem indexedCompleteWeightDist_eq_card_filter (u : κ → α) {C : Set (ι → α)} (hC : C.Finite)
     (w : κ → ℕ) :
     C.indexedCompleteWeightDist u w = by
@@ -370,6 +398,7 @@ theorem indexedCompleteWeightDist_eq_card_filter (u : κ → α) {C : Set (ι �
     (hC.subset (t := {x | x ∈ C ∧ CodingTheory.indexedCompleteWeight u x = w})
       fun _ hx ↦ hx.1)).trans ?_
   congr 1; ext x; simp
+
 theorem indexedCompleteWeightDist_eq_zero_of_lt {u : κ → α} {C : Set (ι → α)} {w : κ → ℕ} {j : κ}
     (hw : Fintype.card ι < w j) : C.indexedCompleteWeightDist u w = 0 := by
   rw [indexedCompleteWeightDist_def, Nat.card_eq_zero]; refine .inl ⟨fun x ↦ ?_⟩
@@ -380,6 +409,7 @@ theorem indexedCompleteWeightDist_eq_zero_of_lt {u : κ → α} {C : Set (ι →
 noncomputable def nonzeroCompleteWeights [Zero α] (u : κ → α) {C : Set (ι → α)} (hC : C.Finite) :
     Finset (κ → ℕ) := by
   classical exact (hC.toFinset.filter (· ≠ 0)).image (CodingTheory.indexedCompleteWeight u)
+
 theorem nonzeroCompleteWeights_def [Zero α] (u : κ → α) {C : Set (ι → α)} (hC : C.Finite) :
     C.nonzeroCompleteWeights u hC = by
       classical
@@ -397,17 +427,20 @@ noncomputable def indexedCompleteWeightEnumerator [Fintype κ] (u : κ → α) (
     MvPolynomial κ ℤ := by
   classical exact ∑ w ∈ Fintype.piFinset (fun _ : κ ↦ Finset.range (Fintype.card ι + 1)),
     MvPolynomial.C (C.indexedCompleteWeightDist u w : ℤ) * CodingTheory.completeWeightMonomial w
+
 theorem indexedCompleteWeightEnumerator_def [Fintype κ] (u : κ → α) (C : Set (ι → α)) :
     C.indexedCompleteWeightEnumerator u = by
       classical exact ∑ w ∈ Fintype.piFinset (fun _ : κ ↦ Finset.range (Fintype.card ι + 1)),
         MvPolynomial.C (C.indexedCompleteWeightDist u w : ℤ) *
           CodingTheory.completeWeightMonomial w := rfl
+
 private lemma indexedCompleteWeightEnumerator_eq_sum_piFinset [Fintype κ] [DecidableEq κ]
     (u : κ → α) (C : Set (ι → α)) : C.indexedCompleteWeightEnumerator u =
       ∑ w ∈ Fintype.piFinset (fun _ : κ ↦ Finset.range (Fintype.card ι + 1)),
         MvPolynomial.C (C.indexedCompleteWeightDist u w : ℤ) *
           CodingTheory.completeWeightMonomial w := by
   unfold indexedCompleteWeightEnumerator; congr 1; ext w; simp [Fintype.mem_piFinset]
+
 theorem indexedCompleteWeightEnumerator_eq_sum [Fintype κ] (u : κ → α) {C : Set (ι → α)}
     (hC : C.Finite) :
     C.indexedCompleteWeightEnumerator u =
@@ -461,13 +494,16 @@ variable {ι α : Type*} [Fintype ι] {C : Set (ι → α)}
 /-- Number of codewords in `C` with symbol composition `w : α → ℕ`. -/
 noncomputable def completeWeightDistribution (C : Set (ι → α)) (w : α → ℕ) : ℕ :=
   Nat.card {x : ι → α // x ∈ C ∧ CodingTheory.wordSymbolCount x = w}
+
 theorem completeWeightDistribution_def (C : Set (ι → α)) (w : α → ℕ) :
     C.completeWeightDistribution w =
       Nat.card {x : ι → α // x ∈ C ∧ CodingTheory.wordSymbolCount x = w} := rfl
+
 theorem completeWeightDistribution_eq_card_filter (hC : C.Finite) (w : α → ℕ) :
     C.completeWeightDistribution w = by
       classical exact #{x ∈ hC.toFinset | CodingTheory.wordSymbolCount x = w} :=
   indexedCompleteWeightDist_eq_card_filter id hC w
+
 theorem completeWeightDistribution_eq_zero_of_sum_ne [Fintype α] {w : α → ℕ}
     (hw : ∑ a : α, w a ≠ Fintype.card ι) : C.completeWeightDistribution w = 0 := by
   rw [completeWeightDistribution_def, Nat.card_eq_zero]
@@ -478,12 +514,14 @@ noncomputable def completeWeightEnumerator [Fintype α] (C : Set (ι → α)) : 
   classical
   exact ∑ w ∈ Fintype.piFinset (fun _ : α ↦ Finset.range (Fintype.card ι + 1)),
     MvPolynomial.C (C.completeWeightDistribution w : ℤ) * ∏ a : α, MvPolynomial.X a ^ w a
+
 theorem completeWeightEnumerator_def [Fintype α] (C : Set (ι → α)) :
     C.completeWeightEnumerator = by
       classical
       exact ∑ w ∈ Fintype.piFinset (fun _ : α ↦ Finset.range (Fintype.card ι + 1)),
         MvPolynomial.C (C.completeWeightDistribution w : ℤ) * ∏ a : α, MvPolynomial.X a ^ w a :=
   rfl
+
 theorem completeWeightEnumerator_eq_sum [Fintype α] (hC : C.Finite) :
     C.completeWeightEnumerator =
       ∑ c ∈ hC.toFinset, ∏ a : α, MvPolynomial.X a ^ CodingTheory.wordSymbolCount c a :=
@@ -529,6 +567,7 @@ theorem aeval_completeWeightEnumerator_eq_weightEnumerator [Fintype α] [Zero α
         (fun a ha ↦ by simp [(Finset.mem_filter.mp ha).2]),
       Finset.prod_pow_eq_pow_sum, CodingTheory.sum_nonzero_wordSymbolCount_eq_hammingNorm]
   rw [hprod, CodingTheory.wordSymbolCount_zero_eq_card_sub_hammingNorm]
+
 theorem aeval_completeWeightEnumerator_eq_weightPolynomial [Fintype α] [Zero α] [DecidableEq α]
     (C : Set (ι → α)) : MvPolynomial.aeval
       (fun a : α ↦ if a = 0 then (1 : Polynomial ℤ) else Polynomial.X)
@@ -696,6 +735,7 @@ theorem aeval_weightPolynomial_eq_indexedCompleteWeightEnumerator_fin_one [Zero 
       (MvPolynomial.aeval (fun _ : Fin 1 ↦ (Polynomial.X : Polynomial ℤ))) = AlgHom.id ℤ _ := by
     ext j; fin_cases j; simp
   exact AlgHom.congr_fun hcomp (C.indexedCompleteWeightEnumerator u)
+
 theorem aeval_weightPolynomial_eq_indexedCompleteWeightEnumerator_of_card_two [Fintype α]
     [Zero α] [DecidableEq α] (hcard : Fintype.card α = 2) {a₁ : α} (ha₁ : a₁ ≠ 0)
     (C : Set (ι → α)) : Polynomial.aeval (MvPolynomial.X (0 : Fin 1)) C.weightPolynomial =
@@ -745,6 +785,7 @@ theorem rename_weightEnumerator_eq_completeWeightEnumerator_of_card_two [Fintype
       Finset.prod_const, CodingTheory.wordSymbolCount_eq_card_filter]
   simp_rw [hprod]
   rw [← Fintype.prod_sum (fun (_ : ι) (a : α) ↦ (MvPolynomial.X a : MvPolynomial α ℤ))]; simp
+
 theorem indexedCompleteWeightEnumerator_univ [Fintype κ] [Zero α] {u : κ → α}
     (hu_ne : ∀ j, u j ≠ 0) (hu_inj : Function.Injective u)
     (hu_surj : ∀ a, a ≠ 0 → ∃ j, u j = a) :
@@ -822,19 +863,24 @@ variable {K S T : Type*} [Fintype K] [Fintype S] [Fintype T]
 noncomputable def impersonationProb (e : K → S → T) : ℚ :=
   (((Finset.univ : Finset (S × T)).sup fun st ↦
     (wordSymbolCount (fun k : K ↦ e k st.1) st.2 : ℚ≥0) / (Fintype.card K : ℚ≥0)) : ℚ≥0)
+
 theorem impersonationProb_def (e : K → S → T) :
     impersonationProb e = (((Finset.univ : Finset (S × T)).sup fun st ↦
       (wordSymbolCount (fun k : K ↦ e k st.1) st.2 : ℚ≥0) / (Fintype.card K : ℚ≥0)) : ℚ≥0) := rfl
+
 theorem impersonationProb_nonneg (e : K → S → T) : 0 ≤ impersonationProb e := NNRat.cast_nonneg _
+
 theorem impersonationProb_le_one (e : K → S → T) : impersonationProb e ≤ 1 := by
   rw [impersonationProb_def]
   exact_mod_cast Finset.sup_le fun st _ ↦
     div_le_one_of_le₀ (Nat.cast_le.mpr (wordSymbolCount_le_card _ _)) (Nat.cast_nonneg _)
+
 theorem impersonationProb_eq_sup' [Nonempty S] [Nonempty T] (e : K → S → T) :
     impersonationProb e = (Finset.univ : Finset (S × T)).sup' Finset.univ_nonempty fun st ↦
       (wordSymbolCount (fun k : K ↦ e k st.1) st.2 : ℚ) / (Fintype.card K : ℚ) := by
   rw [impersonationProb_def, coe_sup_nnrat_eq_sup' Finset.univ_nonempty]
   exact Finset.sup'_congr Finset.univ_nonempty rfl fun _ _ ↦ by push_cast; rfl
+
 theorem impersonationProb_le_iff [Nonempty S] [Nonempty T] (e : K → S → T) {r : ℚ} :
     impersonationProb e ≤ r ↔ ∀ s : S, ∀ t : T,
       (wordSymbolCount (fun k : K ↦ e k s) t : ℚ) / (Fintype.card K : ℚ) ≤ r := by
@@ -884,6 +930,7 @@ theorem impersonationProb_eq_one_div_card_iff [Nonempty S] [Nonempty T] [Nonempt
 and `s' ≠ s`. -/
 noncomputable def validSubstitutionQueries (e : K → S → T) : Finset ((S × T) × (S × T)) := by
   classical exact Finset.univ.filter fun q ↦ (∃ k : K, e k q.1.1 = q.1.2) ∧ q.2.1 ≠ q.1.1
+
 theorem validSubstitutionQueries_def (e : K → S → T) :
     validSubstitutionQueries e = by
       classical
@@ -893,6 +940,7 @@ theorem validSubstitutionQueries_def (e : K → S → T) :
 theorem mem_validSubstitutionQueries_iff {e : K → S → T} {q : (S × T) × (S × T)} :
     q ∈ validSubstitutionQueries e ↔ (∃ k : K, e k q.1.1 = q.1.2) ∧ q.2.1 ≠ q.1.1 := by
   unfold validSubstitutionQueries; simp
+
 theorem validSubstitutionQueries_nonempty [Nontrivial S] [Nonempty K] (e : K → S → T) :
     (validSubstitutionQueries e).Nonempty := by
   obtain ⟨k₀⟩ := ‹Nonempty K›; obtain ⟨s, s', hne⟩ := exists_pair_ne S
@@ -905,11 +953,14 @@ noncomputable def substitutionProb (e : K → S → T) : ℚ :=
   (((validSubstitutionQueries e).sup fun q ↦
     (wordSymbolCount (fun k : K ↦ (e k q.1.1, e k q.2.1)) (q.1.2, q.2.2) : ℚ≥0) /
       (wordSymbolCount (fun k : K ↦ e k q.1.1) q.1.2 : ℚ≥0)) : ℚ≥0)
+
 theorem substitutionProb_def (e : K → S → T) :
     substitutionProb e = (((validSubstitutionQueries e).sup fun q ↦
       (wordSymbolCount (fun k : K ↦ (e k q.1.1, e k q.2.1)) (q.1.2, q.2.2) : ℚ≥0) /
         (wordSymbolCount (fun k : K ↦ e k q.1.1) q.1.2 : ℚ≥0)) : ℚ≥0) := rfl
+
 theorem substitutionProb_nonneg (e : K → S → T) : 0 ≤ substitutionProb e := NNRat.cast_nonneg _
+
 theorem substitutionProb_le_one (e : K → S → T) : substitutionProb e ≤ 1 := by
   classical
   rw [substitutionProb_def]
@@ -918,6 +969,7 @@ theorem substitutionProb_le_one (e : K → S → T) : substitutionProb e ≤ 1 :
   rw [wordSymbolCount_eq_card_filter, wordSymbolCount_eq_card_filter]
   exact Finset.card_le_card fun k hk ↦ by
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Prod.mk.injEq] at hk ⊢; exact hk.1
+
 theorem substitutionProb_eq_sup' [Nontrivial S] [Nonempty K] (e : K → S → T) :
     substitutionProb e =
       (validSubstitutionQueries e).sup' (validSubstitutionQueries_nonempty e) fun q ↦
@@ -925,6 +977,7 @@ theorem substitutionProb_eq_sup' [Nontrivial S] [Nonempty K] (e : K → S → T)
           (wordSymbolCount (fun k : K ↦ e k q.1.1) q.1.2 : ℚ) := by
   rw [substitutionProb_def, coe_sup_nnrat_eq_sup' (validSubstitutionQueries_nonempty e)]
   exact Finset.sup'_congr (validSubstitutionQueries_nonempty e) rfl fun _ _ ↦ by push_cast; rfl
+
 theorem substitutionProb_le_iff [Nontrivial S] [Nonempty K] (e : K → S → T) {r : ℚ} :
     substitutionProb e ≤ r ↔
       ∀ s : S, ∀ t : T, (∃ k : K, e k s = t) → ∀ s' : S, s' ≠ s → ∀ t' : T,
@@ -947,6 +1000,7 @@ section LinearCodeAuthentication
 associated with a linear code `C ≤ (ι → F)` and source bijection `enc : S ≃ C`. -/
 def linearCodeAuthRule {ι F S : Type*} [Semiring F] (C : LinearCode F ι) (enc : S ≃ C)
     (k : ι × F) (s : S) : F := (enc s : ι → F) k.1 + k.2
+
 theorem linearCodeAuthRule_def {ι F S : Type*} [Semiring F] (C : LinearCode F ι) (enc : S ≃ C)
     (k : ι × F) (s : S) : linearCodeAuthRule C enc k s = (enc s : ι → F) k.1 + k.2 := rfl
 
@@ -957,6 +1011,7 @@ theorem linearCodeAuthRule_apply {ι F S : Type*} [Semiring F] (C : LinearCode F
 /-- Canonical linear-code systematic authentication rules with source state space `C` itself. -/
 abbrev canonicalLinearCodeAuthRule {ι F : Type*} [Semiring F] (C : LinearCode F ι) :
     (ι × F) → C → F := linearCodeAuthRule C (Equiv.refl C)
+
 private lemma wordSymbolCount_linearCodeAuthRule {ι F S : Type*} [Ring F] [Fintype F] [Fintype ι]
     (C : LinearCode F ι) (enc : S ≃ C) (s : S) (t : F) :
     wordSymbolCount (fun k : ι × F ↦ linearCodeAuthRule C enc k s) t = Fintype.card ι := by
@@ -968,6 +1023,7 @@ private lemma wordSymbolCount_linearCodeAuthRule {ι F S : Type*} [Ring F] [Fint
     have e2 : (enc s : ι → F) k₂.1 + k₂.2 = t := (Finset.mem_filter.mp hk₂).2
     rw [h1] at e1; exact Prod.ext h1 (add_left_cancel (e1.trans e2.symm))
   · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [linearCodeAuthRule_apply]⟩
+
 private lemma wordSymbolCount_pair_linearCodeAuthRule {ι F S : Type*} [Ring F] [Fintype F]
     [Fintype ι] (C : LinearCode F ι) (enc : S ≃ C) (s s' : S) (t t' : F) :
     wordSymbolCount (fun k : ι × F ↦
@@ -998,6 +1054,7 @@ linear-code authentication code. -/
 noncomputable def nonzeroCodewordSymbolPairs {ι F : Type*} [Semiring F] [Fintype F] [Fintype ι]
     (C : LinearCode F ι) : Finset ((ι → F) × F) := by
   classical exact ((Set.toFinite (C : Set (ι → F))).toFinset.filter (· ≠ 0)) ×ˢ Finset.univ
+
 theorem nonzeroCodewordSymbolPairs_def {ι F : Type*} [Semiring F] [Fintype F] [Fintype ι]
     (C : LinearCode F ι) : nonzeroCodewordSymbolPairs C = by
       classical
@@ -1007,6 +1064,7 @@ theorem nonzeroCodewordSymbolPairs_def {ι F : Type*} [Semiring F] [Fintype F] [
     [Fintype F] [Fintype ι] {C : LinearCode F ι} {cu : (ι → F) × F} :
     cu ∈ nonzeroCodewordSymbolPairs C ↔ cu.1 ∈ C ∧ cu.1 ≠ 0 := by
   unfold nonzeroCodewordSymbolPairs; simp
+
 theorem nonzeroCodewordSymbolPairs_nonempty {ι F : Type*} [Semiring F] [Fintype F] [Fintype ι]
     (C : LinearCode F ι) (hC : Nontrivial C) : (nonzeroCodewordSymbolPairs C).Nonempty := by
   obtain ⟨c, hc⟩ := exists_ne (0 : C)
@@ -1058,6 +1116,7 @@ theorem substitutionProb_linearCodeAuthRule [Nonempty ι] [Fintype S] (C : Linea
     rw [wordSymbolCount_pair_linearCodeAuthRule, wordSymbolCount_linearCodeAuthRule] at hle
     have hsub : ((enc s' - enc s : C) : ι → F) = cu.1 := by simp [s, s']
     rwa [hsub, sub_zero] at hle
+
 theorem substitutionProb_linearCodeAuthRule_le_iff [Nonempty ι] [Fintype S] (C : LinearCode F ι)
     (enc : S ≃ C) (hC : Nontrivial C) {r : ℚ} :
     substitutionProb (linearCodeAuthRule C enc) ≤ r ↔
@@ -1109,6 +1168,7 @@ def IsOptimalLinearAuthCode [Finite S] (C : LinearCode F ι) (enc : S ≃ C) : P
   let _ : Fintype S := Fintype.ofFinite S
   exact substitutionProb (linearCodeAuthRule C enc) =
     1 - (Set.hammingMinDist (C : Set (ι → F)) : ℚ) / (Fintype.card ι : ℚ)
+
 theorem isOptimalLinearAuthCode_def [Finite S] (C : LinearCode F ι) (enc : S ≃ C) :
     IsOptimalLinearAuthCode C enc = by
       classical
@@ -1133,6 +1193,7 @@ def IsAlmostOptimalLinearAuthCode [Finite S] (C : LinearCode F ι) (enc : S ≃ 
   let _ : Fintype S := Fintype.ofFinite S
   exact substitutionProb (linearCodeAuthRule C enc) =
     1 - ((Set.hammingMinDist (C : Set (ι → F)) : ℚ) - 1) / (Fintype.card ι : ℚ)
+
 theorem isAlmostOptimalLinearAuthCode_def [Finite S] (C : LinearCode F ι) (enc : S ≃ C) :
     IsAlmostOptimalLinearAuthCode C enc = by
       classical
@@ -1149,6 +1210,7 @@ theorem isAlmostOptimalLinearAuthCode_def [Finite S] (C : LinearCode F ι) (enc 
       Set.hammingMinDist (C : Set (ι → F)) :=
     Subsingleton.elim (fun _ : ι ↦ Classical.decEq F) (fun _ : ι ↦ ‹DecidableEq F›) ▸ rfl
   rw [show Fintype.ofFinite S = ‹Fintype S› from Subsingleton.elim _ _, hd]
+
 private lemma subProb_congr {S₂ : Type*} [Nonempty ι] [Fintype S] [Fintype S₂]
     (C : LinearCode F ι) (enc₁ : S ≃ C) (enc₂ : S₂ ≃ C) :
     substitutionProb (linearCodeAuthRule C enc₁) =
@@ -1246,6 +1308,7 @@ theorem mem_ternaryAuthOptimalCode_iff {v : Fin 4 → ZMod 3} :
   simp [ternaryAuthOptimalCode, Prod.ext_iff]
 
 private def ternaryOptVec (a b : ZMod 3) : Fin 4 → ZMod 3 := ![a, b, -a, -b]
+
 private lemma mem_ternaryAuthOptimalCode_iff_exists {v : Fin 4 → ZMod 3} :
     v ∈ ternaryAuthOptimalCode ↔ ∃ a b : ZMod 3, ternaryOptVec a b = v := by
   rw [mem_ternaryAuthOptimalCode_iff]
@@ -1256,10 +1319,12 @@ private lemma mem_ternaryAuthOptimalCode_iff_exists {v : Fin 4 → ZMod 3} :
 instance : Nontrivial ternaryAuthOptimalCode :=
   ⟨⟨![1, 0, 2, 0], mem_ternaryAuthOptimalCode_iff.mpr (by decide)⟩, 0, by
     intro h; have := congrFun (congrArg Subtype.val h) 0; revert this; decide⟩
+
 theorem isCyclicCode_ternaryAuthOptimalCode : IsCyclicCode ternaryAuthOptimalCode := by
   intro v hv; obtain ⟨h0, h1⟩ := mem_ternaryAuthOptimalCode_iff.mp hv
   rw [mem_ternaryAuthOptimalCode_iff]; change v 3 + v 1 = 0 ∧ v 0 + v 2 = 0
   rw [add_comm (v 3) (v 1)]; exact ⟨h1, h0⟩
+
 theorem hammingMinDist_ternaryAuthOptimalCode :
     Set.hammingMinDist (ternaryAuthOptimalCode : Set (Fin 4 → ZMod 3)) = 2 :=
   hammingMinDist_eq_of_witness ternaryAuthOptimalCode (w := ![1, 0, 2, 0])
@@ -1325,7 +1390,9 @@ theorem isOptimalLinearAuthCode_ternaryAuthOptimalCode :
     rw [isOptimalLinearAuthCode_iff, hps, hammingMinDist_ternaryAuthOptimalCode, Fintype.card_fin]
     norm_num
   exact ⟨hopt, hopt.not_isAlmostOptimalLinearAuthCode⟩
+
 private def spcVec3 (R : Type*) [AddGroup R] (a b : R) : Fin 3 → R := ![a, b, -(a + b)]
+
 private lemma mem_spc_fin_three_iff {R : Type*} [Ring R] {v : Fin 3 → R} :
     v ∈ singleParityCheckCode R (Fin 3) ↔ ∃ a b : R, spcVec3 R a b = v := by
   rw [mem_singleParityCheckCode, Fin.sum_univ_three]

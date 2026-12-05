@@ -87,44 +87,57 @@ variable {a b : ℝ}
 /-- Minimum value of `L.p` on `[a, b]`. -/
 def pMin (L : RegularOperator a b) : ℝ :=
   L.p (isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr L.hab.le) L.hp_cont).choose
+
 private lemma exists_p_eq_pMin (L : RegularOperator a b) : ∃ x ∈ Icc a b, L.p x = L.pMin :=
   let h := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr L.hab.le) L.hp_cont
   ⟨h.choose, h.choose_spec.1, rfl⟩
+
 /-- `L.pMin` is strictly positive. -/
 theorem pMin_pos (L : RegularOperator a b) : 0 < L.pMin :=
   let ⟨x, hx, hfx⟩ := L.exists_p_eq_pMin; hfx ▸ L.hp_pos x hx
+
 /-- `L.pMin` bounds `L.p` below on `[a, b]`. -/
 theorem pMin_le (L : RegularOperator a b) {x : ℝ} (hx : x ∈ Icc a b) : L.pMin ≤ L.p x :=
   (isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr L.hab.le) L.hp_cont).choose_spec.2 hx
+
 /-- Maximum value of `L.p` on `[a, b]`. -/
 def pMax (L : RegularOperator a b) : ℝ :=
   L.p (isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr L.hab.le) L.hp_cont).choose
+
 /-- `L.pMax` bounds `L.p` above on `[a, b]`. -/
 theorem le_pMax (L : RegularOperator a b) {x : ℝ} (hx : x ∈ Icc a b) : L.p x ≤ L.pMax :=
   (isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr L.hab.le) L.hp_cont).choose_spec.2 hx
+
 /-- Minimum value of `L.w` on `[a, b]`. -/
 def wMin (L : RegularOperator a b) : ℝ :=
   L.w (isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr L.hab.le) L.hw_cont).choose
+
 /-- `L.wMin` is strictly positive. -/
 theorem wMin_pos (L : RegularOperator a b) : 0 < L.wMin :=
   let h := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr L.hab.le) L.hw_cont
   L.hw_pos h.choose h.choose_spec.1
+
 /-- `L.wMin` bounds `L.w` below on `[a, b]`. -/
 theorem wMin_le (L : RegularOperator a b) {x : ℝ} (hx : x ∈ Icc a b) : L.wMin ≤ L.w x :=
   (isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr L.hab.le) L.hw_cont).choose_spec.2 hx
+
 /-- Maximum value of `L.w` on `[a, b]`. -/
 def wMax (L : RegularOperator a b) : ℝ :=
   L.w (isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr L.hab.le) L.hw_cont).choose
+
 /-- `L.wMax` bounds `L.w` above on `[a, b]`. -/
 theorem le_wMax (L : RegularOperator a b) {x : ℝ} (hx : x ∈ Icc a b) : L.w x ≤ L.wMax :=
   (isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr L.hab.le) L.hw_cont).choose_spec.2 hx
+
 /-- Maximum value of `L.q` on `[a, b]`. -/
 def qMax (L : RegularOperator a b) : ℝ :=
   L.q (isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr L.hab.le) L.hq_cont).choose
+
 /-- `L.qMax` is nonnegative. -/
 theorem qMax_nonneg (L : RegularOperator a b) : 0 ≤ L.qMax :=
   let h := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr L.hab.le) L.hq_cont
   L.hq_nonneg h.choose h.choose_spec.1
+
 /-- `L.qMax` bounds `L.q` above on `[a, b]`. -/
 theorem le_qMax (L : RegularOperator a b) {x : ℝ} (hx : x ∈ Icc a b) : L.q x ≤ L.qMax :=
   (isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr L.hab.le) L.hq_cont).choose_spec.2 hx
@@ -1436,9 +1449,11 @@ def constLaplacianOp (a b : ℝ) (hab : a < b) : RegularOperator a b where
 @[simp]
 theorem constLaplacianOp_p (a b : ℝ) (hab : a < b) (x : ℝ) :
     (constLaplacianOp a b hab).p x = 1 := rfl
+
 @[simp]
 theorem constLaplacianOp_w (a b : ℝ) (hab : a < b) (x : ℝ) :
     (constLaplacianOp a b hab).w x = 1 := rfl
+
 @[simp]
 theorem constLaplacianOp_q (a b : ℝ) (hab : a < b) (x : ℝ) :
     (constLaplacianOp a b hab).q x = 0 := rfl

@@ -97,12 +97,16 @@ section EpsInsensitiveLoss
 
 /-- Vapnik's $\varepsilon$-insensitive loss $\ell_\varepsilon(u) = \max(0, |u| - \varepsilon)$. -/
 noncomputable def epsInsensitiveLoss (ε u : ℝ) : ℝ := max 0 (|u| - ε)
+
 lemma epsInsensitiveLoss_def (ε u : ℝ) : epsInsensitiveLoss ε u = max 0 (|u| - ε) := by rfl
+
 @[simp, grind =] lemma epsInsensitiveLoss_zero_left (u : ℝ) : epsInsensitiveLoss 0 u = |u| := by
   simp [epsInsensitiveLoss_def, abs_nonneg]
+
 @[simp, grind =] lemma epsInsensitiveLoss_zero_right {ε : ℝ} (hε : 0 ≤ ε) :
     epsInsensitiveLoss ε 0 = 0 := by
   rw [epsInsensitiveLoss_def, abs_zero, zero_sub, max_eq_left (neg_nonpos.mpr hε)]
+
 @[simp, grind =] lemma epsInsensitiveLoss_neg (ε u : ℝ) :
     epsInsensitiveLoss ε (-u) = epsInsensitiveLoss ε u := by
   simp [epsInsensitiveLoss_def]
@@ -186,21 +190,27 @@ theorem convexOn_epsInsensitiveLoss (ε : ℝ) : ConvexOn ℝ Set.univ (epsInsen
 $y - \hat{y} \le \varepsilon + \xi^+$, and $\hat{y} - y \le \varepsilon + \xi^-$. -/
 def IsEpsTubeSlack (ε y pred ξPos ξNeg : ℝ) : Prop :=
   0 ≤ ξPos ∧ 0 ≤ ξNeg ∧ y - pred ≤ ε + ξPos ∧ pred - y ≤ ε + ξNeg
+
 lemma isEpsTubeSlack_def (ε y pred ξPos ξNeg : ℝ) :
     IsEpsTubeSlack ε y pred ξPos ξNeg =
       (0 ≤ ξPos ∧ 0 ≤ ξNeg ∧ y - pred ≤ ε + ξPos ∧ pred - y ≤ ε + ξNeg) := by rfl
+
 @[grind =] lemma isEpsTubeSlack_iff {ε y pred ξPos ξNeg : ℝ} :
     IsEpsTubeSlack ε y pred ξPos ξNeg ↔
       0 ≤ ξPos ∧ 0 ≤ ξNeg ∧ y - pred ≤ ε + ξPos ∧ pred - y ≤ ε + ξNeg := Iff.rfl
+
 /-- Upper slack nonnegativity from `IsEpsTubeSlack`. -/
 theorem IsEpsTubeSlack.xiPos_nonneg {ε y pred ξPos ξNeg : ℝ}
     (h : IsEpsTubeSlack ε y pred ξPos ξNeg) : 0 ≤ ξPos := h.1
+
 /-- Lower slack nonnegativity from `IsEpsTubeSlack`. -/
 theorem IsEpsTubeSlack.xiNeg_nonneg {ε y pred ξPos ξNeg : ℝ}
     (h : IsEpsTubeSlack ε y pred ξPos ξNeg) : 0 ≤ ξNeg := h.2.1
+
 /-- Upper tube inequality $y - \hat{y} \le \varepsilon + \xi^+$ from `IsEpsTubeSlack`. -/
 theorem IsEpsTubeSlack.sub_le_add_xiPos {ε y pred ξPos ξNeg : ℝ}
     (h : IsEpsTubeSlack ε y pred ξPos ξNeg) : y - pred ≤ ε + ξPos := h.2.2.1
+
 /-- Lower tube inequality $\hat{y} - y \le \varepsilon + \xi^-$ from `IsEpsTubeSlack`. -/
 theorem IsEpsTubeSlack.sub_le_add_xiNeg {ε y pred ξPos ξNeg : ℝ}
     (h : IsEpsTubeSlack ε y pred ξPos ξNeg) : pred - y ≤ ε + ξNeg := h.2.2.2
@@ -220,17 +230,23 @@ theorem epsInsensitiveLoss_sub_le_add_of_isEpsTubeSlack {ε y pred ξPos ξNeg :
 /-- Minimal upper tube slack $\xi^+_\varepsilon(y, \hat{y}) = \max(0, y - \hat{y} - \varepsilon)$.
 -/
 noncomputable def posTubeSlack (ε y pred : ℝ) : ℝ := max 0 (y - pred - ε)
+
 lemma posTubeSlack_def (ε y pred : ℝ) : posTubeSlack ε y pred = max 0 (y - pred - ε) := by rfl
+
 /-- Minimal lower tube slack $\xi^-_\varepsilon(y, \hat{y}) = \max(0, \hat{y} - y - \varepsilon)$.
 -/
 noncomputable def negTubeSlack (ε y pred : ℝ) : ℝ := max 0 (pred - y - ε)
+
 lemma negTubeSlack_def (ε y pred : ℝ) : negTubeSlack ε y pred = max 0 (pred - y - ε) := by rfl
+
 /-- Nonnegativity of `posTubeSlack`. -/
 theorem posTubeSlack_nonneg (ε y pred : ℝ) : 0 ≤ posTubeSlack ε y pred :=
   le_max_left 0 (y - pred - ε)
+
 /-- Nonnegativity of `negTubeSlack`. -/
 theorem negTubeSlack_nonneg (ε y pred : ℝ) : 0 ≤ negTubeSlack ε y pred :=
   le_max_left 0 (pred - y - ε)
+
 @[simp, grind =] lemma negTubeSlack_eq_posTubeSlack_swap (ε y pred : ℝ) :
     negTubeSlack ε y pred = posTubeSlack ε pred y := by rfl
 
@@ -281,8 +297,10 @@ variable {X ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Affine feature-space predictor $f_{w,b}(z) = \langle w, \Phi(z) \rangle + b$. -/
 def svrLinearPredictor (Φ : X → H) (w : H) (b : ℝ) (z : X) : ℝ := ⟪w, Φ z⟫_ℝ + b
+
 lemma svrLinearPredictor_def (Φ : X → H) (w : H) (b : ℝ) :
     svrLinearPredictor Φ w b = fun z ↦ ⟪w, Φ z⟫_ℝ + b := by rfl
+
 @[simp, grind =] lemma svrLinearPredictor_apply (Φ : X → H) (w : H) (b : ℝ) (z : X) :
     svrLinearPredictor Φ w b z = ⟪w, Φ z⟫_ℝ + b := by rfl
 
@@ -290,10 +308,12 @@ lemma svrLinearPredictor_def (Φ : X → H) (w : H) (b : ℝ) :
 def IsSVRPrimalFeasible (Φ : X → H) (x : ι → X) (y : ι → ℝ) (ε : ℝ) (w : H) (b : ℝ)
     (ξPos ξNeg : ι → ℝ) : Prop :=
   ∀ i : ι, IsEpsTubeSlack ε (y i) (svrLinearPredictor Φ w b (x i)) (ξPos i) (ξNeg i)
+
 lemma isSVRPrimalFeasible_def (Φ : X → H) (x : ι → X) (y : ι → ℝ) (ε : ℝ) (w : H) (b : ℝ)
     (ξPos ξNeg : ι → ℝ) :
     IsSVRPrimalFeasible Φ x y ε w b ξPos ξNeg =
       (∀ i : ι, IsEpsTubeSlack ε (y i) (svrLinearPredictor Φ w b (x i)) (ξPos i) (ξNeg i)) := by rfl
+
 @[grind =] lemma isSVRPrimalFeasible_iff {Φ : X → H} {x : ι → X} {y : ι → ℝ} {ε : ℝ}
     {w : H} {b : ℝ} {ξPos ξNeg : ι → ℝ} :
     IsSVRPrimalFeasible Φ x y ε w b ξPos ξNeg ↔
@@ -304,9 +324,11 @@ for the slack-constrained $\varepsilon$-SVR program. -/
 def svrPrimalFeasibleSet (Φ : X → H) (x : ι → X) (y : ι → ℝ) (ε : ℝ) :
     Set (H × ℝ × (ι → ℝ) × (ι → ℝ)) :=
   {p | IsSVRPrimalFeasible Φ x y ε p.1 p.2.1 p.2.2.1 p.2.2.2}
+
 lemma svrPrimalFeasibleSet_def (Φ : X → H) (x : ι → X) (y : ι → ℝ) (ε : ℝ) :
     svrPrimalFeasibleSet Φ x y ε =
       {p | IsSVRPrimalFeasible Φ x y ε p.1 p.2.1 p.2.2.1 p.2.2.2} := by rfl
+
 @[simp, grind =] lemma mem_svrPrimalFeasibleSet_iff {Φ : X → H} {x : ι → X} {y : ι → ℝ} {ε : ℝ}
     {p : H × ℝ × (ι → ℝ) × (ι → ℝ)} :
     p ∈ svrPrimalFeasibleSet Φ x y ε ↔
@@ -406,9 +428,11 @@ variable {ι H : Type*} [Fintype ι] [NormedAddCommGroup H]
 $P_C(w, \xi^+, \xi^-) = \frac{1}{2}\|w\|^2 + C \sum_i (\xi_i^+ + \xi_i^-)$. -/
 noncomputable def svrPrimalSlackObj (C : ℝ) (w : H) (ξPos ξNeg : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ‖w‖ ^ 2 + C * ∑ i : ι, (ξPos i + ξNeg i)
+
 lemma svrPrimalSlackObj_def (C : ℝ) (w : H) (ξPos ξNeg : ι → ℝ) :
     svrPrimalSlackObj C w ξPos ξNeg = (1 / 2 : ℝ) * ‖w‖ ^ 2 + C * ∑ i : ι, (ξPos i + ξNeg i) := by
   rfl
+
 @[simp, grind =] lemma svrPrimalSlackObj_zero (C : ℝ) :
     svrPrimalSlackObj C (0 : H) (0 : ι → ℝ) (0 : ι → ℝ) = 0 := by
   simp [svrPrimalSlackObj_def]
@@ -426,12 +450,15 @@ noncomputable def svrRegularizedRisk (Φ : X → H) (x : ι → X) (y : ι → �
     (wb : H × ℝ) : ℝ :=
   (1 / 2 : ℝ) * ‖wb.1‖ ^ 2 +
     C * ∑ i : ι, epsInsensitiveLoss ε (y i - svrLinearPredictor Φ wb.1 wb.2 (x i))
+
 lemma svrRegularizedRisk_def (Φ : X → H) (x : ι → X) (y : ι → ℝ) (C ε : ℝ) (wb : H × ℝ) :
     svrRegularizedRisk Φ x y C ε wb = (1 / 2 : ℝ) * ‖wb.1‖ ^ 2 +
       C * ∑ i : ι, epsInsensitiveLoss ε (y i - svrLinearPredictor Φ wb.1 wb.2 (x i)) := by rfl
+
 lemma svrRegularizedRisk_pair (Φ : X → H) (x : ι → X) (y : ι → ℝ) (C ε : ℝ) (w : H) (b : ℝ) :
     svrRegularizedRisk Φ x y C ε (w, b) = (1 / 2 : ℝ) * ‖w‖ ^ 2 +
       C * ∑ i : ι, epsInsensitiveLoss ε (y i - svrLinearPredictor Φ w b (x i)) := by rfl
+
 @[simp, grind =] lemma svrRegularizedRisk_zero_reg (Φ : X → H) (x : ι → X) (y : ι → ℝ) (ε : ℝ)
     (wb : H × ℝ) : svrRegularizedRisk Φ x y 0 ε wb = (1 / 2 : ℝ) * ‖wb.1‖ ^ 2 := by
   simp [svrRegularizedRisk_def]
@@ -564,8 +591,10 @@ variable {X ι H : Type*}
 /-- Sample Gram matrix $G_{ij} = K(x_i, x_j)$ associated with a scalar kernel `K` and sample `x`. -/
 def svrGramMatrix (K : X → X → ℝ) (x : ι → X) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ K (x i) (x j)
+
 lemma svrGramMatrix_def (K : X → X → ℝ) (x : ι → X) :
     svrGramMatrix K x = Matrix.of fun i j ↦ K (x i) (x j) := by rfl
+
 @[simp, grind =] lemma svrGramMatrix_apply (K : X → X → ℝ) (x : ι → X) (i j : ι) :
     svrGramMatrix K x i j = K (x i) (x j) := by rfl
 
@@ -585,7 +614,9 @@ theorem posSemidef_svrGramMatrix_of_inner_eq [SeminormedAddCommGroup H] [InnerPr
 
 /-- Net dual multiplier vector $\beta = \alpha^+ - \alpha^-$. -/
 def svrNetDual (αPos αNeg : ι → ℝ) : ι → ℝ := αPos - αNeg
+
 lemma svrNetDual_def (αPos αNeg : ι → ℝ) : svrNetDual αPos αNeg = αPos - αNeg := by rfl
+
 @[simp, grind =] lemma svrNetDual_apply (αPos αNeg : ι → ℝ) (i : ι) :
     svrNetDual αPos αNeg i = αPos i - αNeg i := by rfl
 
@@ -594,6 +625,7 @@ minimization form of the $\varepsilon$-SVR dual quadratic program. -/
 def svrDualHessian (K : X → X → ℝ) (x : ι → X) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   Matrix.fromBlocks (svrGramMatrix K x) (-svrGramMatrix K x)
     (-svrGramMatrix K x) (svrGramMatrix K x)
+
 lemma svrDualHessian_def (K : X → X → ℝ) (x : ι → X) :
     svrDualHessian K x = Matrix.fromBlocks (svrGramMatrix K x) (-svrGramMatrix K x)
       (-svrGramMatrix K x) (svrGramMatrix K x) := by rfl
@@ -602,10 +634,13 @@ lemma svrDualHessian_def (K : X → X → ℝ) (x : ι → X) :
 $\varepsilon$-SVR dual quadratic program. -/
 def svrDualLinearVec (y : ι → ℝ) (ε : ℝ) : ι ⊕ ι → ℝ :=
   Sum.elim (fun i ↦ ε - y i) (fun i ↦ ε + y i)
+
 lemma svrDualLinearVec_def (y : ι → ℝ) (ε : ℝ) :
     svrDualLinearVec y ε = Sum.elim (fun i ↦ ε - y i) (fun i ↦ ε + y i) := by rfl
+
 @[simp, grind =] lemma svrDualLinearVec_inl (y : ι → ℝ) (ε : ℝ) (i : ι) :
     svrDualLinearVec y ε (Sum.inl i) = ε - y i := by rfl
+
 @[simp, grind =] lemma svrDualLinearVec_inr (y : ι → ℝ) (ε : ℝ) (i : ι) :
     svrDualLinearVec y ε (Sum.inr i) = ε + y i := by rfl
 
@@ -640,8 +675,10 @@ variable [Fintype ι]
 /-- Kernel expansion predictor $g(z) = \sum_{i \in \iota} \alpha_i K(x_i, z) + b$. -/
 def svrKernelPredictor (K : X → X → ℝ) (x : ι → X) (α : ι → ℝ) (b : ℝ) (z : X) : ℝ :=
   (∑ i : ι, α i * K (x i) z) + b
+
 lemma svrKernelPredictor_def (K : X → X → ℝ) (x : ι → X) (α : ι → ℝ) (b : ℝ) :
     svrKernelPredictor K x α b = fun z ↦ (∑ i : ι, α i * K (x i) z) + b := by rfl
+
 @[simp, grind =] lemma svrKernelPredictor_apply (K : X → X → ℝ) (x : ι → X) (α : ι → ℝ) (b : ℝ)
     (z : X) : svrKernelPredictor K x α b z = (∑ i : ι, α i * K (x i) z) + b := by rfl
 
@@ -650,26 +687,33 @@ $0 \le \alpha_i^+ \le C$, $0 \le \alpha_i^- \le C$, and $\sum_i (\alpha_i^+ - \a
 def IsSVRDualFeasible (C : ℝ) (αPos αNeg : ι → ℝ) : Prop :=
   (∀ i : ι, 0 ≤ αPos i ∧ αPos i ≤ C) ∧
     (∀ i : ι, 0 ≤ αNeg i ∧ αNeg i ≤ C) ∧ ∑ i : ι, (αPos i - αNeg i) = 0
+
 lemma isSVRDualFeasible_def (C : ℝ) (αPos αNeg : ι → ℝ) :
     IsSVRDualFeasible C αPos αNeg =
       ((∀ i : ι, 0 ≤ αPos i ∧ αPos i ≤ C) ∧
         (∀ i : ι, 0 ≤ αNeg i ∧ αNeg i ≤ C) ∧ ∑ i : ι, (αPos i - αNeg i) = 0) := by rfl
+
 @[grind =] lemma isSVRDualFeasible_iff {C : ℝ} {αPos αNeg : ι → ℝ} :
     IsSVRDualFeasible C αPos αNeg ↔
       (∀ i : ι, 0 ≤ αPos i ∧ αPos i ≤ C) ∧
         (∀ i : ι, 0 ≤ αNeg i ∧ αNeg i ≤ C) ∧ ∑ i : ι, (αPos i - αNeg i) = 0 := Iff.rfl
+
 /-- Lower bound $0 \le \alpha_i^+$ from `IsSVRDualFeasible`. -/
 theorem IsSVRDualFeasible.alphaPos_nonneg {C : ℝ} {αPos αNeg : ι → ℝ}
     (h : IsSVRDualFeasible C αPos αNeg) (i : ι) : 0 ≤ αPos i := (h.1 i).1
+
 /-- Upper box bound $\alpha_i^+ \le C$ from `IsSVRDualFeasible`. -/
 theorem IsSVRDualFeasible.alphaPos_le {C : ℝ} {αPos αNeg : ι → ℝ}
     (h : IsSVRDualFeasible C αPos αNeg) (i : ι) : αPos i ≤ C := (h.1 i).2
+
 /-- Lower bound $0 \le \alpha_i^-$ from `IsSVRDualFeasible`. -/
 theorem IsSVRDualFeasible.alphaNeg_nonneg {C : ℝ} {αPos αNeg : ι → ℝ}
     (h : IsSVRDualFeasible C αPos αNeg) (i : ι) : 0 ≤ αNeg i := (h.2.1 i).1
+
 /-- Upper box bound $\alpha_i^- \le C$ from `IsSVRDualFeasible`. -/
 theorem IsSVRDualFeasible.alphaNeg_le {C : ℝ} {αPos αNeg : ι → ℝ}
     (h : IsSVRDualFeasible C αPos αNeg) (i : ι) : αNeg i ≤ C := (h.2.1 i).2
+
 /-- Zero-sum balance $\sum_i (\alpha_i^+ - \alpha_i^-) = 0$ from `IsSVRDualFeasible`. -/
 theorem IsSVRDualFeasible.sum_sub_eq_zero {C : ℝ} {αPos αNeg : ι → ℝ}
     (h : IsSVRDualFeasible C αPos αNeg) : ∑ i : ι, (αPos i - αNeg i) = 0 := h.2.2
@@ -678,8 +722,10 @@ theorem IsSVRDualFeasible.sum_sub_eq_zero {C : ℝ} {αPos αNeg : ι → ℝ}
 $(\iota \to \mathbb{R}) \times (\iota \to \mathbb{R})$. -/
 def svrDualFeasibleSet (C : ℝ) : Set ((ι → ℝ) × (ι → ℝ)) :=
   {p | IsSVRDualFeasible C p.1 p.2}
+
 lemma svrDualFeasibleSet_def (C : ℝ) :
     svrDualFeasibleSet (ι := ι) C = {p | IsSVRDualFeasible C p.1 p.2} := by rfl
+
 @[simp, grind =] lemma mem_svrDualFeasibleSet_iff {C : ℝ} {p : (ι → ℝ) × (ι → ℝ)} :
     p ∈ svrDualFeasibleSet C ↔ IsSVRDualFeasible C p.1 p.2 := Iff.rfl
 
@@ -748,10 +794,12 @@ noncomputable def svrDualObj (K : X → X → ℝ) (x : ι → X) (y : ι → �
     (αPos αNeg : ι → ℝ) : ℝ :=
   -(1 / 2 : ℝ) * (svrNetDual αPos αNeg ⬝ᵥ (svrGramMatrix K x *ᵥ svrNetDual αPos αNeg)) -
     ε * (∑ i : ι, (αPos i + αNeg i)) + ∑ i : ι, y i * (αPos i - αNeg i)
+
 lemma svrDualObj_def (K : X → X → ℝ) (x : ι → X) (y : ι → ℝ) (ε : ℝ) (αPos αNeg : ι → ℝ) :
     svrDualObj K x y ε αPos αNeg =
       -(1 / 2 : ℝ) * (svrNetDual αPos αNeg ⬝ᵥ (svrGramMatrix K x *ᵥ svrNetDual αPos αNeg)) -
         ε * (∑ i : ι, (αPos i + αNeg i)) + ∑ i : ι, y i * (αPos i - αNeg i) := by rfl
+
 @[simp, grind =] lemma svrDualObj_zero (K : X → X → ℝ) (x : ι → X) (y : ι → ℝ) (ε : ℝ) :
     svrDualObj K x y ε 0 0 = 0 := by
   simp [svrDualObj_def, svrNetDual_def]
@@ -761,8 +809,10 @@ $\iota \oplus \iota \to \mathbb{R}$. -/
 noncomputable def svrDualMinObj (K : X → X → ℝ) (x : ι → X) (y : ι → ℝ) (ε : ℝ)
     (u : ι ⊕ ι → ℝ) : ℝ :=
   -svrDualObj K x y ε (u ∘ Sum.inl) (u ∘ Sum.inr)
+
 lemma svrDualMinObj_def (K : X → X → ℝ) (x : ι → X) (y : ι → ℝ) (ε : ℝ) :
     svrDualMinObj K x y ε = fun u ↦ -svrDualObj K x y ε (u ∘ Sum.inl) (u ∘ Sum.inr) := by rfl
+
 @[simp, grind =] lemma svrDualMinObj_apply (K : X → X → ℝ) (x : ι → X) (y : ι → ℝ) (ε : ℝ)
     (u : ι ⊕ ι → ℝ) :
     svrDualMinObj K x y ε u = -svrDualObj K x y ε (u ∘ Sum.inl) (u ∘ Sum.inr) := by rfl
@@ -853,8 +903,10 @@ variable {X ι H : Type*} [Fintype ι] [NormedAddCommGroup H] [InnerProductSpace
 
 /-- Dual representer weight vector $w(\alpha) = \sum_{i \in \iota} \alpha_i \Phi(x_i) \in H$. -/
 def svrDualWeight (Φ : X → H) (x : ι → X) (α : ι → ℝ) : H := ∑ i : ι, α i • Φ (x i)
+
 lemma svrDualWeight_def (Φ : X → H) (x : ι → X) (α : ι → ℝ) :
     svrDualWeight Φ x α = ∑ i : ι, α i • Φ (x i) := by rfl
+
 @[simp, grind =] lemma svrDualWeight_zero (Φ : X → H) (x : ι → X) :
     svrDualWeight Φ x 0 = 0 := by simp [svrDualWeight_def]
 
@@ -974,6 +1026,7 @@ def IsSVRKKT (Φ : X → H) (x : ι → X) (y : ι → ℝ) (C ε : ℝ) (w : H)
     (∀ i : ι, αNeg i * (ε + ξNeg i - (svrLinearPredictor Φ w b (x i) - y i)) = 0) ∧
     (∀ i : ι, (C - αPos i) * ξPos i = 0) ∧
     (∀ i : ι, (C - αNeg i) * ξNeg i = 0)
+
 lemma isSVRKKT_def (Φ : X → H) (x : ι → X) (y : ι → ℝ) (C ε : ℝ) (w : H) (b : ℝ)
     (ξPos ξNeg αPos αNeg : ι → ℝ) :
     IsSVRKKT Φ x y C ε w b ξPos ξNeg αPos αNeg =
@@ -999,24 +1052,31 @@ variable {Φ : X → H} {x : ι → X} {y : ι → ℝ} {C ε : ℝ} {w : H} {b 
         (∀ i : ι, αNeg i * (ε + ξNeg i - (svrLinearPredictor Φ w b (x i) - y i)) = 0) ∧
         (∀ i : ι, (C - αPos i) * ξPos i = 0) ∧
         (∀ i : ι, (C - αNeg i) * ξNeg i = 0) := Iff.rfl
+
 /-- Primal feasibility projection from `IsSVRKKT`. -/
 theorem IsSVRKKT.primalFeasible (h : IsSVRKKT Φ x y C ε w b ξPos ξNeg αPos αNeg) :
     IsSVRPrimalFeasible Φ x y ε w b ξPos ξNeg := h.1
+
 /-- Dual feasibility projection from `IsSVRKKT`. -/
 theorem IsSVRKKT.dualFeasible (h : IsSVRKKT Φ x y C ε w b ξPos ξNeg αPos αNeg) :
     IsSVRDualFeasible C αPos αNeg := h.2.1
+
 /-- Representer weight identity from `IsSVRKKT`. -/
 theorem IsSVRKKT.weight_eq (h : IsSVRKKT Φ x y C ε w b ξPos ξNeg αPos αNeg) :
     w = svrDualWeight Φ x (svrNetDual αPos αNeg) := h.2.2.1
+
 /-- Upper tube complementary slackness from `IsSVRKKT`. -/
 theorem IsSVRKKT.comp_pos_tube (h : IsSVRKKT Φ x y C ε w b ξPos ξNeg αPos αNeg) (i : ι) :
     αPos i * (ε + ξPos i - (y i - svrLinearPredictor Φ w b (x i))) = 0 := h.2.2.2.1 i
+
 /-- Lower tube complementary slackness from `IsSVRKKT`. -/
 theorem IsSVRKKT.comp_neg_tube (h : IsSVRKKT Φ x y C ε w b ξPos ξNeg αPos αNeg) (i : ι) :
     αNeg i * (ε + ξNeg i - (svrLinearPredictor Φ w b (x i) - y i)) = 0 := h.2.2.2.2.1 i
+
 /-- Upper box complementary slackness from `IsSVRKKT`. -/
 theorem IsSVRKKT.comp_pos_box (h : IsSVRKKT Φ x y C ε w b ξPos ξNeg αPos αNeg) (i : ι) :
     (C - αPos i) * ξPos i = 0 := h.2.2.2.2.2.1 i
+
 /-- Lower box complementary slackness from `IsSVRKKT`. -/
 theorem IsSVRKKT.comp_neg_box (h : IsSVRKKT Φ x y C ε w b ξPos ξNeg αPos αNeg) (i : ι) :
     (C - αNeg i) * ξNeg i = 0 := h.2.2.2.2.2.2 i
@@ -1206,12 +1266,17 @@ end GapAndKKT
 section Witnesses
 
 private abbrev SVR1D := EuclideanSpace ℝ (Fin 1)
+
 private def vec1D (t : ℝ) : SVR1D := WithLp.toLp 2 fun _ : Fin 1 ↦ t
+
 private lemma inner_vec1D (s t : ℝ) : ⟪vec1D s, vec1D t⟫_ℝ = s * t := by
   simp [vec1D, PiLp.inner_apply, mul_comm]
+
 private lemma norm_sq_vec1D (t : ℝ) : ‖vec1D t‖ ^ 2 = t ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_vec1D, sq]
+
 private lemma vec1D_smul (r t : ℝ) : r • vec1D t = vec1D (r * t) := by ext; rfl
+
 private lemma vec1D_add (s t : ℝ) : vec1D s + vec1D t = vec1D (s + t) := by ext; rfl
 
 /-- Non-degenerate two-sample soft-margin $\varepsilon$-SVR KKT witness on

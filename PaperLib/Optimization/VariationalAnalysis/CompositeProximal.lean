@@ -94,17 +94,21 @@ section EffectiveDomainBridges
 /-- Membership in `VariationalAnalysis.effectiveDomain ψ` expressed via `ψ u ≠ ⊤`. -/
 theorem mem_effectiveDomain_iff_ne_top {U : Type*} {ψ : U → EReal} {u : U} :
     u ∈ effectiveDomain ψ ↔ ψ u ≠ ⊤ := mem_effectiveDomain_iff.trans lt_top_iff_ne_top
+
 /-- The identically $+\infty$ functional has empty effective domain. -/
 @[simp] theorem effectiveDomain_top {U : Type*} :
     effectiveDomain (fun _ : U ↦ (⊤ : EReal)) = ∅ := by ext u; simp
+
 /-- The effective domain of a characteristic indicator $\delta_S$ equals $S$. -/
 @[simp] theorem effectiveDomain_charIndicator {U : Type*} (S : Set U) :
     effectiveDomain (charIndicator S) = S := by
   rw [effectiveDomain_eq_setOf_ne_top, setOf_charIndicator_ne_top]
+
 /-- Every proper extended-real potential has nonempty effective domain. -/
 theorem IsProperPotential.nonempty_effectiveDomain {U : Type*} {ψ : U → EReal}
     (hψ : IsProperPotential ψ) : (effectiveDomain ψ).Nonempty :=
   let ⟨u₀, hu₀⟩ := hψ.exists_ne_top; ⟨u₀, mem_effectiveDomain_iff_ne_top.mpr hu₀⟩
+
 /-- Any point admitting a subgradient belongs to the effective domain of $\psi$. -/
 theorem mem_effectiveDomain_of_mem_subdifferential {E F : Type*} [AddCommGroup E] [Module ℝ E]
     [AddCommMonoid F] [Module ℝ F] {B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ} {ψ : E → EReal} {u : E} {w : F}
@@ -121,20 +125,26 @@ variable {U : Type*} [SeminormedAddCommGroup U]
 the *quadratically shifted potential* is $\psi_\alpha(u) := \psi(u) - \frac{\alpha}{2}\|u\|^2$. -/
 noncomputable def shiftedPotential (ψ : U → EReal) (α : ℝ) (u : U) : EReal :=
   ψ u - ((α / 2 * ‖u‖ ^ 2 : ℝ) : EReal)
+
 /-- Definitional unfolding of `shiftedPotential`. -/
 theorem shiftedPotential_def (ψ : U → EReal) (α : ℝ) :
     shiftedPotential ψ α = fun u ↦ ψ u - ((α / 2 * ‖u‖ ^ 2 : ℝ) : EReal) := rfl
+
 /-- Pointwise evaluation formula for `shiftedPotential`. -/
 @[simp, grind =] theorem shiftedPotential_apply (ψ : U → EReal) (α : ℝ) (u : U) :
     shiftedPotential ψ α u = ψ u - ((α / 2 * ‖u‖ ^ 2 : ℝ) : EReal) := rfl
+
 /-- Adding back the quadratic term recovers $\psi(u)$ without finiteness guards. -/
 theorem shiftedPotential_add_quad (ψ : U → EReal) (α : ℝ) (u : U) :
     shiftedPotential ψ α u + ((α / 2 * ‖u‖ ^ 2 : ℝ) : EReal) = ψ u := EReal.sub_add_cancel
+
 /-- Reconstruction identity $\psi(u) = \psi_\alpha(u) + \frac{\alpha}{2}\|u\|^2$. -/
 theorem eq_shiftedPotential_add_quad (ψ : U → EReal) (α : ℝ) (u : U) :
     ψ u = shiftedPotential ψ α u + ((α / 2 * ‖u‖ ^ 2 : ℝ) : EReal) := EReal.sub_add_cancel.symm
+
 /-- Shifting by $\alpha = 0$ leaves $\psi$ unchanged. -/
 @[simp] theorem shiftedPotential_zero (ψ : U → EReal) : shiftedPotential ψ 0 = ψ := by ext u; simp
+
 /-- Iterated quadratic shifts add their parameters: $(\psi_\alpha)_\beta = \psi_{\alpha + \beta}$.
 -/
 theorem shiftedPotential_shiftedPotential (ψ : U → EReal) (α β : ℝ) :
@@ -144,6 +154,7 @@ theorem shiftedPotential_shiftedPotential (ψ : U → EReal) (α β : ℝ) :
   | bot => simp [sub_eq_add_neg]
   | top => rw [EReal.top_sub_coe, EReal.top_sub_coe, EReal.top_sub_coe]
   | coe r => simp only [← EReal.coe_sub, EReal.coe_eq_coe_iff]; ring
+
 /-- $\psi_\alpha(u) = -\infty$ if and only if $\psi(u) = -\infty$. -/
 theorem shiftedPotential_eq_bot_iff {ψ : U → EReal} {α : ℝ} {u : U} :
     shiftedPotential ψ α u = ⊥ ↔ ψ u = ⊥ := by
@@ -154,9 +165,11 @@ theorem shiftedPotential_eq_bot_iff {ψ : U → EReal} {α : ℝ} {u : U} :
     rw [← EReal.coe_sub]
     exact iff_of_false (EReal.coe_ne_bot _) (EReal.coe_ne_bot _)
   | top => rw [EReal.top_sub_coe]
+
 /-- $\psi_\alpha(u) \neq -\infty$ if and only if $\psi(u) \neq -\infty$. -/
 theorem shiftedPotential_ne_bot_iff {ψ : U → EReal} {α : ℝ} {u : U} :
     shiftedPotential ψ α u ≠ ⊥ ↔ ψ u ≠ ⊥ := shiftedPotential_eq_bot_iff.not
+
 /-- $\psi_\alpha(u) = +\infty$ if and only if $\psi(u) = +\infty$. -/
 theorem shiftedPotential_eq_top_iff {ψ : U → EReal} {α : ℝ} {u : U} :
     shiftedPotential ψ α u = ⊤ ↔ ψ u = ⊤ := by
@@ -167,23 +180,28 @@ theorem shiftedPotential_eq_top_iff {ψ : U → EReal} {α : ℝ} {u : U} :
     rw [← EReal.coe_sub]
     exact iff_of_false (EReal.coe_ne_top _) (EReal.coe_ne_top _)
   | top => rw [EReal.top_sub_coe]
+
 /-- $\psi_\alpha(u) \neq +\infty$ if and only if $\psi(u) \neq +\infty$. -/
 theorem shiftedPotential_ne_top_iff {ψ : U → EReal} {α : ℝ} {u : U} :
     shiftedPotential ψ α u ≠ ⊤ ↔ ψ u ≠ ⊤ := shiftedPotential_eq_top_iff.not
+
 /-- Real-value evaluation of $\psi_\alpha(u)$ when $\psi(u)$ is finite. -/
 theorem toReal_shiftedPotential {ψ : U → EReal} {α : ℝ} {u : U} (hb : ψ u ≠ ⊥) (ht : ψ u ≠ ⊤) :
     (shiftedPotential ψ α u).toReal = (ψ u).toReal - α / 2 * ‖u‖ ^ 2 := by
   rw [shiftedPotential_apply]; conv_lhs => rw [← EReal.coe_toReal ht hb]
   rw [← EReal.coe_sub, EReal.toReal_coe]
+
 /-- Shifting by a quadratic term preserves the effective domain:
 $\mathrm{dom}(\psi_\alpha) = \mathrm{dom}(\psi)$. -/
 @[simp] theorem effectiveDomain_shiftedPotential (ψ : U → EReal) (α : ℝ) :
     effectiveDomain (shiftedPotential ψ α) = effectiveDomain ψ :=
   Set.ext fun _ ↦ by simp only [mem_effectiveDomain_iff_ne_top, shiftedPotential_ne_top_iff]
+
 /-- Properness is invariant under quadratic shifting: $\psi_\alpha$ is proper iff $\psi$ is. -/
 theorem isProperPotential_shiftedPotential_iff {ψ : U → EReal} {α : ℝ} :
     IsProperPotential (shiftedPotential ψ α) ↔ IsProperPotential ψ := by
   simp only [isProperPotential_iff, shiftedPotential_ne_bot_iff, shiftedPotential_ne_top_iff]
+
 private lemma lowerSemicontinuous_shiftedPotential_of_lsc {ψ : U → EReal} (α : ℝ)
     (hψ : LowerSemicontinuous ψ) : LowerSemicontinuous (shiftedPotential ψ α) := by
   have hcont : Continuous (fun u : U ↦ ((-(α / 2 * ‖u‖ ^ 2) : ℝ) : EReal)) :=
@@ -193,6 +211,7 @@ private lemma lowerSemicontinuous_shiftedPotential_of_lsc {ψ : U → EReal} (α
   rw [heq]
   exact hψ.add' hcont.lowerSemicontinuous fun u ↦
     EReal.continuousAt_add (.inr (EReal.coe_ne_bot _)) (.inr (EReal.coe_ne_top _))
+
 /-- Lower semicontinuity is invariant under quadratic shifting: $\psi_\alpha$ is lower
 semicontinuous if and only if $\psi$ is lower semicontinuous. -/
 theorem lowerSemicontinuous_shiftedPotential_iff {ψ : U → EReal} {α : ℝ} :
@@ -200,6 +219,7 @@ theorem lowerSemicontinuous_shiftedPotential_iff {ψ : U → EReal} {α : ℝ} :
   refine ⟨fun h ↦ ?_, lowerSemicontinuous_shiftedPotential_of_lsc α⟩
   have h' := lowerSemicontinuous_shiftedPotential_of_lsc (-α) h
   rwa [shiftedPotential_shiftedPotential, add_neg_cancel, shiftedPotential_zero] at h'
+
 /-- Pointwise simplification of the shifted potential of
 $u \mapsto (\frac{\alpha}{2}\|u\|^2 + f(u)) + \delta_S(u)$ to $f(u) + \delta_S(u)$. -/
 theorem shiftedPotential_quad_add_indicator (S : Set U) (f : U → ℝ) (α : ℝ) (u : U) :
@@ -209,6 +229,7 @@ theorem shiftedPotential_quad_add_indicator (S : Set U) (f : U → ℝ) (α : �
   by_cases hu : u ∈ S
   · rw [charIndicator_of_mem hu, add_zero, add_zero, ← EReal.coe_sub]; congr 1; ring
   · rw [charIndicator_of_notMem hu, EReal.coe_add_top, EReal.coe_add_top, EReal.top_sub_coe]
+
 /-- The effective domain of $u \mapsto (\frac{\alpha}{2}\|u\|^2 + f(u)) + \delta_S(u)$ equals $S$.
 -/
 theorem effectiveDomain_quad_add_indicator (S : Set U) (f : U → ℝ) (α : ℝ) :
@@ -219,6 +240,7 @@ theorem effectiveDomain_quad_add_indicator (S : Set U) (f : U → ℝ) (α : ℝ
   · rw [charIndicator_of_mem hu, add_zero]
     exact ⟨fun _ ↦ hu, fun _ ↦ EReal.coe_ne_top _⟩
   · rw [charIndicator_of_notMem hu, EReal.coe_add_top]; simp [hu]
+
 /-- Properness characterization for $u \mapsto (\frac{\alpha}{2}\|u\|^2 + f(u)) + \delta_S(u)$. -/
 theorem isProperPotential_quad_add_indicator_iff (S : Set U) (f : U → ℝ) (α : ℝ) :
     IsProperPotential (fun z ↦ ((α / 2 * ‖z‖ ^ 2 + f z : ℝ) : EReal) + charIndicator S z) ↔
@@ -233,6 +255,7 @@ theorem isProperPotential_quad_add_indicator_iff (S : Set U) (f : U → ℝ) (α
     rw [Set.nonempty_def]
     simp only [mem_effectiveDomain_iff_ne_top]
   exact ⟨fun h ↦ hdom.mp h.2, fun h ↦ ⟨hbot, hdom.mpr h⟩⟩
+
 /-- Lower semicontinuity of $u \mapsto (\frac{\alpha}{2}\|u\|^2 + f(u)) + \delta_S(u)$ when $S$ is
 closed and $f$ is continuous on $S$. -/
 theorem lowerSemicontinuous_quad_add_indicator {S : Set U} {f : U → ℝ} (α : ℝ)
@@ -265,29 +288,36 @@ value $-\infty$, and the quadratically shifted potential $\psi_\alpha(u) = \psi(
 \frac{\alpha}{2}\|u\|^2$ has convex real epigraph in $U \times \mathbb{R}$. -/
 def IsStronglyConvexPotential (ψ : U → EReal) (α : ℝ) : Prop :=
   0 < α ∧ (∀ u, ψ u ≠ ⊥) ∧ Convex ℝ {q : U × ℝ | shiftedPotential ψ α q.1 ≤ q.2}
+
 /-- Definitional unfolding of `IsStronglyConvexPotential`. -/
 theorem isStronglyConvexPotential_def (ψ : U → EReal) (α : ℝ) :
     IsStronglyConvexPotential ψ α =
       (0 < α ∧ (∀ u, ψ u ≠ ⊥) ∧ Convex ℝ {q : U × ℝ | shiftedPotential ψ α q.1 ≤ q.2}) := rfl
+
 /-- Characterization of `IsStronglyConvexPotential` in simp-normal form. -/
 @[simp, grind =] theorem isStronglyConvexPotential_iff {ψ : U → EReal} {α : ℝ} :
     IsStronglyConvexPotential ψ α ↔
       0 < α ∧ (∀ u, ψ u ≠ ⊥) ∧
         Convex ℝ {q : U × ℝ | ψ q.1 - ((α / 2 * ‖q.1‖ ^ 2 : ℝ) : EReal) ≤ q.2} := Iff.rfl
+
 /-- Strong convexity parameter positivity $\alpha > 0$. -/
 theorem IsStronglyConvexPotential.alpha_pos {ψ : U → EReal} {α : ℝ}
     (h : IsStronglyConvexPotential ψ α) : 0 < α := h.1
+
 /-- A strongly convex potential never takes the value $-\infty$. -/
 theorem IsStronglyConvexPotential.ne_bot {ψ : U → EReal} {α : ℝ}
     (h : IsStronglyConvexPotential ψ α) (u : U) : ψ u ≠ ⊥ := h.2.1 u
+
 /-- The shifted potential $\psi_\alpha$ of a strongly convex potential never takes $-\infty$. -/
 theorem IsStronglyConvexPotential.shiftedPotential_ne_bot {ψ : U → EReal} {α : ℝ}
     (h : IsStronglyConvexPotential ψ α) (u : U) : shiftedPotential ψ α u ≠ ⊥ :=
   shiftedPotential_ne_bot_iff.mpr (h.ne_bot u)
+
 /-- Convexity of the real epigraph of $\psi_\alpha$. -/
 theorem IsStronglyConvexPotential.convex_epigraph_shiftedPotential {ψ : U → EReal} {α : ℝ}
     (h : IsStronglyConvexPotential ψ α) :
     Convex ℝ {q : U × ℝ | shiftedPotential ψ α q.1 ≤ q.2} := h.2.2
+
 private lemma norm_comb_sq_le (u₁ u₂ : U) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
     ‖a • u₁ + b • u₂‖ ^ 2 ≤ a * ‖u₁‖ ^ 2 + b * ‖u₂‖ ^ 2 := by
   have htri : ‖a • u₁ + b • u₂‖ ≤ a * ‖u₁‖ + b * ‖u₂‖ := (norm_add_le _ _).trans_eq <| by
@@ -297,6 +327,7 @@ private lemma norm_comb_sq_le (u₁ u₂ : U) {a b : ℝ} (ha : 0 ≤ a) (hb : 0
       a * b * (‖u₁‖ - ‖u₂‖) ^ 2 := by
     linear_combination (a * ‖u₁‖ ^ 2 + b * ‖u₂‖ ^ 2) * hab.symm
   nlinarith [sq_nonneg (‖u₁‖ - ‖u₂‖), mul_nonneg ha hb]
+
 private lemma convex_epigraph_shiftedPotential_of_le {ψ : U → EReal} {μ α : ℝ} (hμα : μ ≤ α)
     (hbot : ∀ u, ψ u ≠ ⊥) (hconv : Convex ℝ {q : U × ℝ | shiftedPotential ψ α q.1 ≤ q.2}) :
     Convex ℝ {q : U × ℝ | shiftedPotential ψ μ q.1 ≤ q.2} := by
@@ -326,22 +357,26 @@ private lemma convex_epigraph_shiftedPotential_of_le {ψ : U → EReal} {μ α :
   | coe s =>
     rw [hψm, ← EReal.coe_sub, EReal.coe_le_coe_iff] at hcomb
     rw [← EReal.coe_sub, EReal.coe_le_coe_iff]; dsimp only [δ] at hcomb hqnorm; linarith
+
 /-- Monotonicity of strong convexity in the parameter: if $0 < \mu \le \alpha$ and $\psi$ is
 $\alpha$-strongly convex, then $\psi$ is $\mu$-strongly convex. -/
 theorem IsStronglyConvexPotential.mono {ψ : U → EReal} {μ α : ℝ} (hμ : 0 < μ) (hμα : μ ≤ α)
     (h : IsStronglyConvexPotential ψ α) : IsStronglyConvexPotential ψ μ :=
   ⟨hμ, h.ne_bot, convex_epigraph_shiftedPotential_of_le hμα h.ne_bot
     h.convex_epigraph_shiftedPotential⟩
+
 /-- Every strongly convex extended-real potential has convex real epigraph. -/
 theorem IsStronglyConvexPotential.convex_epigraph {ψ : U → EReal} {α : ℝ}
     (h : IsStronglyConvexPotential ψ α) : Convex ℝ {q : U × ℝ | ψ q.1 ≤ q.2} := by
   simpa only [shiftedPotential_zero] using
     convex_epigraph_shiftedPotential_of_le h.alpha_pos.le h.ne_bot
       h.convex_epigraph_shiftedPotential
+
 /-- Every strongly convex extended-real potential has convex effective domain. -/
 theorem IsStronglyConvexPotential.convex_effectiveDomain {ψ : U → EReal} {α : ℝ}
     (h : IsStronglyConvexPotential ψ α) : Convex ℝ (effectiveDomain ψ) :=
   effectiveDomain_eq_setOf_ne_top ψ ▸ TauCeti.convex_setOf_ne_top h.convex_epigraph
+
 /-- **Quadratic-plus-convex-plus-indicator strong convexity constructor**: if $\alpha > 0$ and
 $f : U \to \mathbb{R}$ is convex on a convex set $S \subseteq U$, then
 $u \mapsto (\frac{\alpha}{2}\|u\|^2 + f(u)) + \delta_S(u)$ is a strongly convex potential with
@@ -358,6 +393,7 @@ theorem isStronglyConvexPotential_quad_add_indicator {S : Set U} {f : U → ℝ}
     α u ≤ r ↔ _
   rw [shiftedPotential_quad_add_indicator]
   by_cases hu : u ∈ S <;> simp [hu]
+
 /-- **Quadratic-plus-indicator strong convexity constructor** ($f = 0$ specialization): if
 $\alpha > 0$ and $S \subseteq U$ is convex, then $u \mapsto \frac{\alpha}{2}\|u\|^2 + \delta_S(u)$
 is a strongly convex potential with parameter $\alpha$. -/
@@ -435,6 +471,7 @@ theorem mem_subdifferential_iff_sub_smul_mem_shiftedPotential {ψ : U → EReal}
       rw [norm_add_sq_real u (v - u), real_inner_comm u (v - u)]
     have hα_nn : 0 ≤ α / 2 * ‖v - u‖ ^ 2 := by have := hψ.alpha_pos; positivity
     rw [hnorm] at hineq; linarith
+
 /-- Strong paraboloid subgradient inequality for an $\alpha$-strongly convex potential $\psi$:
 whenever $w \in \partial \psi(u)$ and $v \in \mathrm{dom}(\psi)$,
 $\mathrm{re}(\psi(u)) + \langle v - u, w \rangle + \frac{\alpha}{2}\|v - u\|^2 \le
@@ -469,12 +506,14 @@ def HasRelGateauxDerivAt {U : Type*} [SeminormedAddCommGroup U] [NormedSpace ℝ
     (G : U → ℝ) (U₁ : Set U) (L : U →L[ℝ] ℝ) (v : U) : Prop :=
   ∀ h : U, (∃ lam > (0 : ℝ), v + lam • h ∈ U₁) →
     Tendsto (fun t : ℝ ↦ t⁻¹ * (G (v + t • h) - G v)) (𝓝[>] 0) (𝓝 (L h))
+
 /-- Definitional unfolding of `HasRelGateauxDerivAt`. -/
 theorem hasRelGateauxDerivAt_def {U : Type*} [SeminormedAddCommGroup U] [NormedSpace ℝ U]
     (G : U → ℝ) (U₁ : Set U) (L : U →L[ℝ] ℝ) (v : U) :
     HasRelGateauxDerivAt G U₁ L v =
       (∀ h : U, (∃ lam > (0 : ℝ), v + lam • h ∈ U₁) →
         Tendsto (fun t : ℝ ↦ t⁻¹ * (G (v + t • h) - G v)) (𝓝[>] 0) (𝓝 (L h))) := rfl
+
 /-- Characterization of `HasRelGateauxDerivAt`. -/
 @[simp, grind =] theorem hasRelGateauxDerivAt_iff {U : Type*} [SeminormedAddCommGroup U]
     [NormedSpace ℝ U] {G : U → ℝ} {U₁ : Set U} {L : U →L[ℝ] ℝ} {v : U} :
@@ -489,51 +528,64 @@ $g \in U$ relative to $U_1$ at $v$* if it has relative Gâteaux derivative $h \m
 \langle g, h \rangle$ relative to $U_1$ at $v$. -/
 def HasRelGateauxGradAt (G : U → ℝ) (U₁ : Set U) (g : U) (v : U) : Prop :=
   HasRelGateauxDerivAt G U₁ (innerSL ℝ g) v
+
 /-- Definitional unfolding of `HasRelGateauxGradAt`. -/
 theorem hasRelGateauxGradAt_def (G : U → ℝ) (U₁ : Set U) (g : U) (v : U) :
     HasRelGateauxGradAt G U₁ g v = HasRelGateauxDerivAt G U₁ (innerSL ℝ g) v := rfl
+
 /-- Equivalence between `HasRelGateauxGradAt` and `HasRelGateauxDerivAt` with `innerSL ℝ g`. -/
 theorem hasRelGateauxGradAt_eq_hasRelGateauxDerivAt {G : U → ℝ} {U₁ : Set U} {g v : U} :
     HasRelGateauxGradAt G U₁ g v ↔ HasRelGateauxDerivAt G U₁ (innerSL ℝ g) v := Iff.rfl
+
 /-- Characterization of `HasRelGateauxGradAt` via right-sided directional limits. -/
 @[simp, grind =] theorem hasRelGateauxGradAt_iff {G : U → ℝ} {U₁ : Set U} {g v : U} :
     HasRelGateauxGradAt G U₁ g v ↔
       ∀ h : U, (∃ lam : ℝ, 0 < lam ∧ v + lam • h ∈ U₁) →
         Tendsto (fun t : ℝ ↦ t⁻¹ * (G (v + t • h) - G v)) (𝓝[>] 0) (𝓝 ⟪g, h⟫_ℝ) := Iff.rfl
+
 /-- $G : U \to \mathbb{R}$ is *relatively Gâteaux differentiable relative to $U_1$ at $v$* if it
 admits a relative Gâteaux gradient $g \in U$ relative to $U_1$ at $v$. -/
 def DifferentiableRelGateauxAt (G : U → ℝ) (U₁ : Set U) (v : U) : Prop :=
   ∃ g : U, HasRelGateauxGradAt G U₁ g v
+
 /-- Definitional unfolding of `DifferentiableRelGateauxAt`. -/
 theorem differentiableRelGateauxAt_def (G : U → ℝ) (U₁ : Set U) (v : U) :
     DifferentiableRelGateauxAt G U₁ v = (∃ g : U, HasRelGateauxGradAt G U₁ g v) := rfl
+
 /-- Existential characterization of `DifferentiableRelGateauxAt`. -/
 @[grind =] theorem differentiableRelGateauxAt_exists {G : U → ℝ} {U₁ : Set U} {v : U} :
     DifferentiableRelGateauxAt G U₁ v ↔ ∃ g : U, HasRelGateauxGradAt G U₁ g v := Iff.rfl
+
 /-- $G : U \to \mathbb{R}$ is *relatively Gâteaux differentiable on $U_2$ relative to $U_1$* if it
 is relatively Gâteaux differentiable relative to $U_1$ at every $v \in U_2$. -/
 def DifferentiableRelGateauxOn (G : U → ℝ) (U₁ U₂ : Set U) : Prop :=
   ∀ v ∈ U₂, DifferentiableRelGateauxAt G U₁ v
+
 /-- Definitional unfolding of `DifferentiableRelGateauxOn`. -/
 theorem differentiableRelGateauxOn_def (G : U → ℝ) (U₁ U₂ : Set U) :
     DifferentiableRelGateauxOn G U₁ U₂ = (∀ v ∈ U₂, DifferentiableRelGateauxAt G U₁ v) := rfl
+
 /-- Pointwise characterization of `DifferentiableRelGateauxOn`. -/
 @[simp, grind =] theorem differentiableRelGateauxOn_forall {G : U → ℝ} {U₁ U₂ : Set U} :
     DifferentiableRelGateauxOn G U₁ U₂ ↔ ∀ v ∈ U₂, DifferentiableRelGateauxAt G U₁ v := Iff.rfl
+
 /-- Selected relative Gâteaux gradient $\nabla_{U_1} G(v) \in U$, returning a witness of
 `DifferentiableRelGateauxAt G U₁ v` when one exists and $0$ otherwise. -/
 noncomputable def relGateauxGrad (G : U → ℝ) (U₁ : Set U) (v : U) : U := by
   classical exact if h : DifferentiableRelGateauxAt G U₁ v then h.choose else 0
+
 /-- Definitional unfolding of `relGateauxGrad`. -/
 theorem relGateauxGrad_def (G : U → ℝ) (U₁ : Set U) (v : U) :
     relGateauxGrad G U₁ v =
       (by classical exact if h : DifferentiableRelGateauxAt G U₁ v then h.choose else 0) := rfl
+
 /-- When $G$ is relatively Gâteaux differentiable relative to $U_1$ at $v$, `relGateauxGrad G U₁ v`
 is a relative Gâteaux gradient of $G$ relative to $U_1$ at $v$. -/
 theorem hasRelGateauxGradAt_relGateauxGrad {G : U → ℝ} {U₁ : Set U} {v : U}
     (h : DifferentiableRelGateauxAt G U₁ v) :
     HasRelGateauxGradAt G U₁ (relGateauxGrad G U₁ v) v := by
   rw [relGateauxGrad_def]; classical simp only [h, ↓reduceDIte]; exact h.choose_spec
+
 /-- Outside the relative Gâteaux differentiability locus, `relGateauxGrad` returns $0$. -/
 theorem relGateauxGrad_of_not_differentiableRelGateauxAt {G : U → ℝ} {U₁ : Set U} {v : U}
     (h : ¬ DifferentiableRelGateauxAt G U₁ v) : relGateauxGrad G U₁ v = 0 := by
@@ -548,11 +600,13 @@ theorem HasRelGateauxDerivAt.mono_set {U : Type*} [SeminormedAddCommGroup U] [No
     {G : U → ℝ} {U₁ U₁' : Set U} {L : U →L[ℝ] ℝ} {v : U}
     (h : HasRelGateauxDerivAt G U₁ L v) (hsub : U₁' ⊆ U₁) :
     HasRelGateauxDerivAt G U₁' L v := fun d ⟨lam, hlam, hmem⟩ ↦ h d ⟨lam, hlam, hsub hmem⟩
+
 /-- Shrinking the reference domain $U_1' \subseteq U_1$ preserves `HasRelGateauxGradAt`. -/
 theorem HasRelGateauxGradAt.mono_set {U : Type*} [SeminormedAddCommGroup U] [InnerProductSpace ℝ U]
     {G : U → ℝ} {U₁ U₁' : Set U} {g v : U}
     (h : HasRelGateauxGradAt G U₁ g v) (hsub : U₁' ⊆ U₁) :
     HasRelGateauxGradAt G U₁' g v := HasRelGateauxDerivAt.mono_set h hsub
+
 /-- **Uniqueness of relative Gâteaux derivatives under dense radial span**: if the $\mathbb{R}$-span
 of $\{h \in U \mid \exists \lambda > 0,\ v + \lambda h \in U_1\}$ is dense in $U$, then any two
 relative Gâteaux derivatives of $G$ relative to $U_1$ at $v$ coincide. -/
@@ -567,6 +621,7 @@ theorem HasRelGateauxDerivAt.unique_of_dense {U : Type*} [SeminormedAddCommGroup
   have hzero : ⇑(L₁ - L₂) = 0 := Continuous.ext_on hdense (L₁ - L₂).continuous continuous_zero
     fun x hx ↦ hker hx
   ext x; exact sub_eq_zero.mp (congrFun hzero x)
+
 /-- **Uniqueness of relative Gâteaux gradients under dense radial span**: on a normed real inner
 product space $U$, if the $\mathbb{R}$-span of $\{h \in U \mid \exists \lambda > 0,\ v + \lambda h
 \in U_1\}$ is dense in $U$, then any two relative Gâteaux gradients of $G$ relative to $U_1$ at $v$
@@ -579,6 +634,7 @@ theorem HasRelGateauxGradAt.unique_of_dense {U : Type*} [NormedAddCommGroup U]
   have hL := HasRelGateauxDerivAt.unique_of_dense hdense h₁ h₂
   refine ext_inner_right ℝ fun u ↦ ?_
   simpa only [innerSL_apply_apply] using DFunLike.congr_fun hL u
+
 /-- Under dense radial span at $v$, `relGateauxGrad G U₁ v` equals any relative Gâteaux gradient
 $g$ of $G$ relative to $U_1$ at $v$. -/
 theorem relGateauxGrad_eq_of_dense {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U]
@@ -587,6 +643,7 @@ theorem relGateauxGrad_eq_of_dense {U : Type*} [NormedAddCommGroup U] [InnerProd
     (hg : HasRelGateauxGradAt G U₁ g v) :
     relGateauxGrad G U₁ v = g :=
   (hasRelGateauxGradAt_relGateauxGrad ⟨g, hg⟩).unique_of_dense hdense hg
+
 /-- At any interior point $v \in \mathrm{int}(U_1)$, every $h \in U$ is radial and the radial span
 is dense in $U$. -/
 theorem dense_span_radial_of_mem_interior {U : Type*} [SeminormedAddCommGroup U] [NormedSpace ℝ U]
@@ -601,6 +658,7 @@ theorem dense_span_radial_of_mem_interior {U : Type*} [SeminormedAddCommGroup U]
     obtain ⟨lam, hmem, hpos⟩ := (hev.and self_mem_nhdsWithin).exists
     exact ⟨lam, hpos, hmem⟩
   rw [huniv, Submodule.span_univ, Submodule.top_coe]; exact dense_univ
+
 /-- Fréchet differentiability within a convex set $U_1$ at $v \in U_1$ implies relative Gâteaux
 differentiability relative to $U_1$ at $v$. -/
 theorem hasRelGateauxDerivAt_of_hasFDerivWithinAt {U : Type*} [SeminormedAddCommGroup U]
@@ -632,6 +690,7 @@ theorem hasRelGateauxDerivAt_of_hasFDerivWithinAt {U : Type*} [SeminormedAddComm
   have hle := mul_le_mul_of_nonneg_left ht_bound (inv_nonneg.mpr ht.le)
   have hrhs : t⁻¹ * (ε / 2 * t) = ε / 2 := by field_simp [ht.ne']
   linarith
+
 /-- Ambient Fréchet differentiability at $v$ implies relative Gâteaux differentiability relative to
 any subset $U_1 \subseteq U$. -/
 theorem hasRelGateauxDerivAt_of_hasFDerivAt {U : Type*} [SeminormedAddCommGroup U]
@@ -639,6 +698,7 @@ theorem hasRelGateauxDerivAt_of_hasFDerivAt {U : Type*} [SeminormedAddCommGroup 
     (hd : HasFDerivAt G L v) (U₁ : Set U) : HasRelGateauxDerivAt G U₁ L v :=
   (hasRelGateauxDerivAt_of_hasFDerivWithinAt convex_univ (mem_univ v)
     (hasFDerivWithinAt_univ.mpr hd)).mono_set (subset_univ U₁)
+
 /-- Ambient Hilbert gradient `HasGradientAt G g v` implies `HasRelGateauxGradAt G U₁ g v` relative
 to any subset $U_1 \subseteq U$. -/
 theorem hasRelGateauxGradAt_of_hasGradientAt {U : Type*} [NormedAddCommGroup U]
@@ -659,30 +719,36 @@ variable [NormedSpace ℝ U] {U₁ : Set U} {v : U}
 /-- A constant function has relative Gâteaux derivative $0$. -/
 theorem hasRelGateauxDerivAt_const (c : ℝ) (U₁ : Set U) (v : U) :
     HasRelGateauxDerivAt (fun _ : U ↦ c) U₁ 0 v := fun _ _ ↦ by simp
+
 /-- Sum rule for `HasRelGateauxDerivAt`. -/
 theorem HasRelGateauxDerivAt.add {G₁ G₂ : U → ℝ} {L₁ L₂ : U →L[ℝ] ℝ}
     (h₁ : HasRelGateauxDerivAt G₁ U₁ L₁ v) (h₂ : HasRelGateauxDerivAt G₂ U₁ L₂ v) :
     HasRelGateauxDerivAt (fun u ↦ G₁ u + G₂ u) U₁ (L₁ + L₂) v := fun h hh ↦ by
   convert (h₁ h hh).add (h₂ h hh) using 2 with t; ring
+
 /-- Negation rule for `HasRelGateauxDerivAt`. -/
 theorem HasRelGateauxDerivAt.neg {G : U → ℝ} {L : U →L[ℝ] ℝ}
     (hG : HasRelGateauxDerivAt G U₁ L v) :
     HasRelGateauxDerivAt (fun u ↦ -G u) U₁ (-L) v := fun h hh ↦ by
   convert (hG h hh).neg using 2 with t; ring
+
 /-- Difference rule for `HasRelGateauxDerivAt`. -/
 theorem HasRelGateauxDerivAt.sub {G₁ G₂ : U → ℝ} {L₁ L₂ : U →L[ℝ] ℝ}
     (h₁ : HasRelGateauxDerivAt G₁ U₁ L₁ v) (h₂ : HasRelGateauxDerivAt G₂ U₁ L₂ v) :
     HasRelGateauxDerivAt (fun u ↦ G₁ u - G₂ u) U₁ (L₁ - L₂) v := fun h hh ↦ by
   convert (h₁ h hh).sub (h₂ h hh) using 2 with t; ring
+
 /-- Scalar action rule for `HasRelGateauxDerivAt`. -/
 theorem HasRelGateauxDerivAt.const_smul {G : U → ℝ} {L : U →L[ℝ] ℝ} (c : ℝ)
     (hG : HasRelGateauxDerivAt G U₁ L v) :
     HasRelGateauxDerivAt (fun u ↦ c • G u) U₁ (c • L) v := fun h hh ↦ by
   convert (hG h hh).const_mul c using 2 with t; simp only [smul_eq_mul]; ring
+
 /-- Constant multiplication rule for `HasRelGateauxDerivAt`. -/
 theorem HasRelGateauxDerivAt.const_mul {G : U → ℝ} {L : U →L[ℝ] ℝ} (c : ℝ)
     (hG : HasRelGateauxDerivAt G U₁ L v) :
     HasRelGateauxDerivAt (fun u ↦ c * G u) U₁ (c • L) v := hG.const_smul c
+
 /-- Finite-sum rule for `HasRelGateauxDerivAt`. -/
 theorem hasRelGateauxDerivAt_finset_sum {ι : Type*} (s : Finset ι) {F : ι → U → ℝ}
     {L : ι → U →L[ℝ] ℝ} (hF : ∀ i ∈ s, HasRelGateauxDerivAt (F i) U₁ (L i) v) :
@@ -706,36 +772,43 @@ theorem hasRelGateauxGradAt_const (c : ℝ) (U₁ : Set U) (v : U) :
     HasRelGateauxGradAt (fun _ : U ↦ c) U₁ 0 v := by
   simpa only [hasRelGateauxGradAt_eq_hasRelGateauxDerivAt, map_zero] using
     hasRelGateauxDerivAt_const c U₁ v
+
 /-- Sum rule for `HasRelGateauxGradAt`. -/
 theorem HasRelGateauxGradAt.add {G₁ G₂ : U → ℝ} {g₁ g₂ : U}
     (h₁ : HasRelGateauxGradAt G₁ U₁ g₁ v) (h₂ : HasRelGateauxGradAt G₂ U₁ g₂ v) :
     HasRelGateauxGradAt (fun u ↦ G₁ u + G₂ u) U₁ (g₁ + g₂) v := by
   rw [hasRelGateauxGradAt_eq_hasRelGateauxDerivAt, map_add]; exact HasRelGateauxDerivAt.add h₁ h₂
+
 /-- Negation rule for `HasRelGateauxGradAt`. -/
 theorem HasRelGateauxGradAt.neg {G : U → ℝ} {g : U} (hG : HasRelGateauxGradAt G U₁ g v) :
     HasRelGateauxGradAt (fun u ↦ -G u) U₁ (-g) v := by
   rw [hasRelGateauxGradAt_eq_hasRelGateauxDerivAt, map_neg]; exact HasRelGateauxDerivAt.neg hG
+
 /-- Difference rule for `HasRelGateauxGradAt`. -/
 theorem HasRelGateauxGradAt.sub {G₁ G₂ : U → ℝ} {g₁ g₂ : U}
     (h₁ : HasRelGateauxGradAt G₁ U₁ g₁ v) (h₂ : HasRelGateauxGradAt G₂ U₁ g₂ v) :
     HasRelGateauxGradAt (fun u ↦ G₁ u - G₂ u) U₁ (g₁ - g₂) v := by
   rw [hasRelGateauxGradAt_eq_hasRelGateauxDerivAt, map_sub]; exact HasRelGateauxDerivAt.sub h₁ h₂
+
 /-- Scalar action rule for `HasRelGateauxGradAt`. -/
 theorem HasRelGateauxGradAt.const_smul {G : U → ℝ} {g : U} (c : ℝ)
     (hG : HasRelGateauxGradAt G U₁ g v) :
     HasRelGateauxGradAt (fun u ↦ c • G u) U₁ (c • g) v := by
   rw [hasRelGateauxGradAt_iff] at hG ⊢; intro h hh; rw [real_inner_smul_left]
   convert (hG h hh).const_mul c using 2 with t; simp only [smul_eq_mul]; ring
+
 /-- Constant multiplication rule for `HasRelGateauxGradAt`. -/
 theorem HasRelGateauxGradAt.const_mul {G : U → ℝ} {g : U} (c : ℝ)
     (hG : HasRelGateauxGradAt G U₁ g v) :
     HasRelGateauxGradAt (fun u ↦ c * G u) U₁ (c • g) v := hG.const_smul c
+
 /-- Finite-sum rule for `HasRelGateauxGradAt`. -/
 theorem hasRelGateauxGradAt_finset_sum {ι : Type*} (s : Finset ι) {F : ι → U → ℝ} {g : ι → U}
     (hF : ∀ i ∈ s, HasRelGateauxGradAt (F i) U₁ (g i) v) :
     HasRelGateauxGradAt (fun u ↦ ∑ i ∈ s, F i u) U₁ (∑ i ∈ s, g i) v := by
   rw [hasRelGateauxGradAt_eq_hasRelGateauxDerivAt, map_sum]
   exact hasRelGateauxDerivAt_finset_sum s hF
+
 /-- Empirical-average rule for `HasRelGateauxGradAt` over `Fin N`:
 $u \mapsto N^{-1} \sum_{i = 0}^{N - 1} F_i(u)$ has relative Gâteaux gradient
 $N^{-1} \sum_{i = 0}^{N - 1} g_i$. -/
@@ -811,16 +884,20 @@ variable {U : Type*}
 
 /-- Extended-real composite objective functional $F_{G, \psi}(u) := G(u) + \psi(u)$. -/
 noncomputable def compositeObj (G : U → ℝ) (ψ : U → EReal) (u : U) : EReal := (G u : EReal) + ψ u
+
 /-- Definitional unfolding of `compositeObj`. -/
 theorem compositeObj_def (G : U → ℝ) (ψ : U → EReal) :
     compositeObj G ψ = fun u ↦ (G u : EReal) + ψ u := rfl
+
 /-- Pointwise evaluation formula for `compositeObj`. -/
 @[simp, grind =] theorem compositeObj_apply (G : U → ℝ) (ψ : U → EReal) (u : U) :
     compositeObj G ψ u = (G u : EReal) + ψ u := rfl
+
 /-- `compositeObj G ψ u ≠ ⊥` if and only if `ψ u ≠ ⊥`. -/
 theorem compositeObj_ne_bot_iff {G : U → ℝ} {ψ : U → EReal} {u : U} :
     compositeObj G ψ u ≠ ⊥ ↔ ψ u ≠ ⊥ := by
   rw [compositeObj_apply, ne_eq, EReal.add_eq_bot_iff]; simp [EReal.coe_ne_bot]
+
 /-- `compositeObj G ψ u ≠ ⊤` if and only if `ψ u ≠ ⊤`. -/
 theorem compositeObj_ne_top_iff {G : U → ℝ} {ψ : U → EReal} {u : U} :
     compositeObj G ψ u ≠ ⊤ ↔ ψ u ≠ ⊤ := by
@@ -829,16 +906,19 @@ theorem compositeObj_ne_top_iff {G : U → ℝ} {ψ : U → EReal} {u : U} :
   | bot => simp
   | coe r => rw [← EReal.coe_add]; simp
   | top => simp
+
 /-- Adding a finite real functional preserves the effective domain:
 $\mathrm{dom}(G + \psi) = \mathrm{dom}(\psi)$. -/
 @[simp] theorem effectiveDomain_compositeObj (G : U → ℝ) (ψ : U → EReal) :
     effectiveDomain (compositeObj G ψ) = effectiveDomain ψ :=
   Set.ext fun _ ↦ by simp only [mem_effectiveDomain_iff_ne_top, compositeObj_ne_top_iff]
+
 /-- Real-value evaluation of `compositeObj G ψ u` on the finite locus of $\psi$. -/
 theorem toReal_compositeObj {G : U → ℝ} {ψ : U → EReal} {u : U} (hb : ψ u ≠ ⊥) (ht : ψ u ≠ ⊤) :
     (compositeObj G ψ u).toReal = G u + (ψ u).toReal := by
   rw [compositeObj_apply]; conv_lhs => rw [← EReal.coe_toReal ht hb]
   rw [← EReal.coe_add, EReal.toReal_coe]
+
 /-- At any point $\bar u \in \mathrm{dom}(\psi)$, minimizing `compositeObj G ψ` over
 $\mathrm{dom}(\psi)$ is equivalent to minimizing `compositeObj G ψ` over `Set.univ`. -/
 theorem isMinOn_compositeObj_effectiveDomain_iff_univ {G : U → ℝ} {ψ : U → EReal} {ū : U} :
@@ -911,6 +991,7 @@ theorem neg_mem_subdifferential_of_isLocalMinOn_compositeObj_of_convex
   have hnonneg := ge_of_tendsto hlim_sum hev_ineq
   rw [innerₗ_apply_apply, inner_neg_right, real_inner_comm g h]
   dsimp only [h] at hnonneg ⊢; linarith
+
 /-- **Necessary first-order optimality condition for strongly convex composite problems** (local
 minimizer form): if $\psi$ is $\alpha$-strongly convex, $\mathrm{dom}(\psi) \subseteq U_1$,
 $\bar u \in \mathrm{dom}(\psi)$ locally minimizes $G + \psi$ on $\mathrm{dom}(\psi)$, and $G$ has
@@ -925,6 +1006,7 @@ theorem neg_mem_subdifferential_of_isLocalMinOn_compositeObj
     -g ∈ TauCeti.subdifferential (innerₗ U) ψ ū :=
   neg_mem_subdifferential_of_isLocalMinOn_compositeObj_of_convex hψ_sc.ne_bot
     hψ_sc.convex_epigraph hdom hū hmin hg
+
 /-- **Necessary first-order optimality condition for strongly convex composite problems** (global
 minimizer form): if $\psi$ is $\alpha$-strongly convex, $\mathrm{dom}(\psi) \subseteq U_1$,
 $\bar u \in \mathrm{dom}(\psi)$ minimizes $G + \psi$ on $\mathrm{dom}(\psi)$, and $G$ has relative
@@ -948,14 +1030,17 @@ group $U$ with $\mathbb{R}$-action. -/
 noncomputable def compositeCriticality {U : Type*} [SeminormedAddCommGroup U] [SMul ℝ U]
     (ψ : U → EReal) (α : ℝ) (g u : U) : ℝ :=
   ‖u - proximalOp (shiftedPotential ψ α) 1 (u - g - α • u)‖
+
 /-- Definitional unfolding of `compositeCriticality`. -/
 theorem compositeCriticality_def {U : Type*} [SeminormedAddCommGroup U] [SMul ℝ U]
     (ψ : U → EReal) (α : ℝ) (g u : U) :
     compositeCriticality ψ α g u = ‖u - proximalOp (shiftedPotential ψ α) 1 (u - g - α • u)‖ := rfl
+
 /-- Evaluation formula for `compositeCriticality`. -/
 @[simp, grind =] theorem compositeCriticality_apply {U : Type*} [SeminormedAddCommGroup U]
     [SMul ℝ U] (ψ : U → EReal) (α : ℝ) (g u : U) :
     compositeCriticality ψ α g u = ‖u - proximalOp (shiftedPotential ψ α) 1 (u - g - α • u)‖ := rfl
+
 /-- The proximal criticality measure is everywhere nonnegative. -/
 theorem compositeCriticality_nonneg {U : Type*} [SeminormedAddCommGroup U] [SMul ℝ U]
     (ψ : U → EReal) (α : ℝ) (g u : U) : 0 ≤ compositeCriticality ψ α g u := norm_nonneg _
@@ -977,12 +1062,14 @@ theorem proximalOp_shiftedPotential_mem_effectiveDomain {γ : ℝ≥0} (hγ : 0 
   exact apply_proximalOp_ne_top (isProperPotential_shiftedPotential_iff.mpr hψ_prop)
     hψ_sc.convex_epigraph_shiftedPotential
     (lowerSemicontinuous_shiftedPotential_iff.mpr hψ_lsc) hγ x
+
 /-- Any point $\bar u \in U$ represented as $\bar u = \mathrm{prox}_{\gamma \psi_\alpha}(x)$ for
 some $\gamma > 0$ automatically belongs to $\mathrm{dom}(\psi)$. -/
 theorem mem_effectiveDomain_of_eq_proximalOp_shiftedPotential {γ : ℝ≥0} (hγ : 0 < γ)
     {ū x : U} (h : ū = proximalOp (shiftedPotential ψ α) γ x) :
     ū ∈ effectiveDomain ψ :=
   h ▸ proximalOp_shiftedPotential_mem_effectiveDomain hψ_prop hψ_lsc hψ_sc hγ x
+
 /-- **Single-step proximal fixed-point characterization of composite stationarity**: for any fixed
 $\gamma > 0$, $-g \in \partial \psi(\bar u) \iff \bar u = \mathrm{prox}_{\gamma \psi_\alpha}(\bar u
 - \gamma g - \alpha \gamma \bar u)$. -/
@@ -1000,6 +1087,7 @@ theorem neg_mem_subdifferential_iff_eq_proximalOp_shiftedPotential {γ : ℝ≥0
       rw [mul_comm α (γ : ℝ), mul_smul, smul_sub, smul_neg]; abel
     rw [hsub, inv_smul_smul₀ hγ_ne]
   rw [hvec]
+
 /-- **Universal-step proximal fixed-point characterization**: $-g \in \partial \psi(\bar u)$ holds
 if and only if $\bar u = \mathrm{prox}_{\gamma \psi_\alpha}(\bar u - \gamma g - \alpha \gamma
 \bar u)$ for every $\gamma > 0$. -/
@@ -1011,6 +1099,7 @@ theorem neg_mem_subdifferential_iff_forall_eq_proximalOp_shiftedPotential {g ū 
     (neg_mem_subdifferential_iff_eq_proximalOp_shiftedPotential hψ_prop hψ_lsc hψ_sc hγ).mp h,
     fun h ↦ (neg_mem_subdifferential_iff_eq_proximalOp_shiftedPotential
       hψ_prop hψ_lsc hψ_sc zero_lt_one).mpr (h 1 zero_lt_one)⟩
+
 /-- **Existential-step proximal fixed-point characterization**: $-g \in \partial \psi(\bar u)$
 holds if and only if there exists $\gamma > 0$ such that
 $\bar u = \mathrm{prox}_{\gamma \psi_\alpha}(\bar u - \gamma g - \alpha \gamma \bar u)$. -/
@@ -1023,6 +1112,7 @@ theorem neg_mem_subdifferential_iff_exists_eq_proximalOp_shiftedPotential {g ū 
       hψ_prop hψ_lsc hψ_sc zero_lt_one).mp h⟩,
     fun ⟨_, hγ, heq⟩ ↦ (neg_mem_subdifferential_iff_eq_proximalOp_shiftedPotential
       hψ_prop hψ_lsc hψ_sc hγ).mpr heq⟩
+
 /-- **Unit-step ($\gamma = 1$) proximal fixed-point characterization**:
 $-g \in \partial \psi(\bar u) \iff \bar u = \mathrm{prox}_{\psi_\alpha}(\bar u - g - \alpha
 \bar u)$. -/
@@ -1032,6 +1122,7 @@ theorem neg_mem_subdifferential_iff_eq_proximalOp_shiftedPotential_one {g ū : U
   simpa only [NNReal.coe_one, one_smul, mul_one] using
     neg_mem_subdifferential_iff_eq_proximalOp_shiftedPotential hψ_prop hψ_lsc hψ_sc zero_lt_one
       (g := g) (ū := ū)
+
 /-- **Inverse-curvature-step ($\gamma = 1/\alpha$) proximal fixed-point characterization**:
 $-g \in \partial \psi(\bar u) \iff \bar u = \mathrm{prox}_{(1/\alpha)\psi_\alpha}(-(1/\alpha) g)$,
 eliminating $\bar u$ from the right-hand argument. -/
@@ -1047,6 +1138,7 @@ theorem neg_mem_subdifferential_iff_eq_proximalOp_shiftedPotential_inv_alpha {g 
     rw [Real.coe_toNNReal (1 / α) hinv_pos.le, mul_one_div_cancel hα_pos.ne', one_smul, neg_smul]
     abel
   rw [harg]
+
 /-- **Five-way equivalence (`List.TFAE`) for composite critical points** bundling subdifferential
 stationarity, universal $\gamma > 0$ fixed-point stationarity, existential $\gamma > 0$ fixed-point
 stationarity, the unit-step $\gamma = 1$ residual equation, and the rescaled $\gamma = 1/\alpha$
@@ -1072,6 +1164,7 @@ theorem composite_critical_tfae (g ū : U) :
       hψ_prop hψ_lsc hψ_sc).symm
   · exact (neg_mem_subdifferential_iff_eq_proximalOp_shiftedPotential_inv_alpha
       hψ_prop hψ_lsc hψ_sc).symm
+
 /-- **Exact stationarity characterization of `compositeCriticality`**:
 $\chi_{\psi, \alpha}(g, u) = 0 \iff u \in \mathrm{dom}(\psi) \land -g \in \partial \psi(u)$. -/
 theorem compositeCriticality_eq_zero_iff {g u : U} :
@@ -1080,12 +1173,14 @@ theorem compositeCriticality_eq_zero_iff {g u : U} :
   rw [compositeCriticality_apply, norm_eq_zero, sub_eq_zero,
     ← neg_mem_subdifferential_iff_eq_proximalOp_shiftedPotential_one hψ_prop hψ_lsc hψ_sc]
   exact ⟨fun h ↦ ⟨mem_effectiveDomain_of_mem_subdifferential h, h⟩, fun h ↦ h.2⟩
+
 private lemma norm_proximalOp_shiftedPotential_sub_le {γ : ℝ≥0} (hγ : 0 < γ) (x y : U) :
     ‖proximalOp (shiftedPotential ψ α) γ x - proximalOp (shiftedPotential ψ α) γ y‖ ≤ ‖x - y‖ := by
   have hlip := (lipschitzWith_one_proximalOp (isProperPotential_shiftedPotential_iff.mpr hψ_prop)
     hψ_sc.convex_epigraph_shiftedPotential
     (lowerSemicontinuous_shiftedPotential_iff.mpr hψ_lsc) hγ).dist_le_mul x y
   simpa only [NNReal.coe_one, one_mul, dist_eq_norm] using hlip
+
 /-- **$1$-Lipschitz gradient perturbation bound for `compositeCriticality`**:
 $|\chi_{\psi, \alpha}(g_1, u) - \chi_{\psi, \alpha}(g_2, u)| \le \|g_1 - g_2\|$. -/
 theorem abs_compositeCriticality_sub_le (g₁ g₂ u : U) :
@@ -1100,6 +1195,7 @@ theorem abs_compositeCriticality_sub_le (g₁ g₂ u : U) :
       norm_proximalOp_shiftedPotential_sub_le hψ_prop hψ_lsc hψ_sc zero_lt_one _ _
     _ = ‖g₁ - g₂‖ := by
       rw [show (u - g₁ - α • u) - (u - g₂ - α • u) = -(g₁ - g₂) by abel, norm_neg]
+
 /-- **Lipschitz regularity of $u \mapsto \chi_{\psi, \alpha}(g(u), u)$**: if $g : U \to U$ is
 $L$-Lipschitz on $S \subseteq U$, then $u \mapsto \chi_{\psi, \alpha}(g(u), u)$ is
 $(1 + |1 - \alpha| + L)$-Lipschitz on $S$. -/
@@ -1131,6 +1227,7 @@ theorem lipschitzOnWith_compositeCriticality {S : Set U} {g : U → U} {L : ℝ�
     _ ≤ ‖u₁ - u₂‖ + ‖p₁ - p₂‖ := norm_sub_le _ _
     _ ≤ ‖u₁ - u₂‖ + (|1 - α| * ‖u₁ - u₂‖ + (L : ℝ) * ‖u₁ - u₂‖) := by linarith
     _ = (1 + |1 - α| + (L : ℝ)) * ‖u₁ - u₂‖ := by ring
+
 /-- **Continuity of $u \mapsto \chi_{\psi, \alpha}(g(u), u)$ on $S$** whenever $g : U \to U$ is
 continuous on $S \subseteq U$. -/
 theorem continuousOn_compositeCriticality {S : Set U} {g : U → U} (hg : ContinuousOn g S) :
@@ -1142,12 +1239,14 @@ theorem continuousOn_compositeCriticality {S : Set U} {g : U → U} (hg : Contin
   have harg : ContinuousOn (fun u ↦ u - g u - α • u) S :=
     (continuousOn_id.sub hg).sub (continuous_const.smul continuous_id).continuousOn
   exact (continuousOn_id.sub (hprox_cont.comp_continuousOn harg)).norm
+
 /-- **Global continuity of $u \mapsto \chi_{\psi, \alpha}(g(u), u)$** whenever $g : U \to U$ is
 continuous (yielding Borel measurability of $\omega \mapsto \chi_{\psi, \alpha}(g(u(\omega)),
 u(\omega))$ for measurable $u$). -/
 theorem continuous_compositeCriticality {g : U → U} (hg : Continuous g) :
     Continuous (fun u ↦ compositeCriticality ψ α (g u) u) :=
   continuousOn_univ.mp (continuousOn_compositeCriticality hψ_prop hψ_lsc hψ_sc hg.continuousOn)
+
 /-- **Rescaled $\alpha^{-1}$-Lipschitz proximal bound**: for all $w_1, w_2 \in U$,
 $\|\mathrm{prox}_{(1/\alpha)\psi_\alpha}(-(1/\alpha) w_1) -
 \mathrm{prox}_{(1/\alpha)\psi_\alpha}(-(1/\alpha) w_2)\| \le \frac{1}{\alpha}\|w_1 - w_2\|$. -/
@@ -1180,6 +1279,7 @@ private lemma halfNormSq_regularity (U : Type*) [SeminormedAddCommGroup U] [Norm
     (continuous_coe_real_ereal.comp
       (continuous_const.mul (continuous_norm.pow 2))).lowerSemicontinuous, ?_⟩
   rw [heq]; exact isStronglyConvexPotential_quad_add_charIndicator zero_lt_one convex_univ
+
 /-- On any nontrivial real normed space $U$, $\psi(u) := \frac{1}{2}\|u\|^2$ is a nonconstant,
 proper, lower semicontinuous, $1$-strongly convex extended-real potential. -/
 theorem exists_nontrivial_isStronglyConvexPotential (U : Type*) [NormedAddCommGroup U]
@@ -1192,6 +1292,7 @@ theorem exists_nontrivial_isStronglyConvexPotential (U : Type*) [NormedAddCommGr
   rw [ne_eq, EReal.coe_eq_coe_iff, norm_zero]
   have hpos : 0 < ‖e‖ := norm_pos_iff.mpr he
   nlinarith
+
 /-- On any nontrivial real normed space $U$, the constant zero potential $\psi \equiv 0$ fails
 `IsStronglyConvexPotential` for every $\alpha \in \mathbb{R}$. -/
 theorem not_isStronglyConvexPotential_const_zero (U : Type*) [NormedAddCommGroup U]
@@ -1218,6 +1319,7 @@ theorem not_isStronglyConvexPotential_const_zero (U : Type*) [NormedAddCommGroup
   have hr_nonneg : 0 ≤ r := EReal.coe_nonneg.mp hmid
   dsimp only [r] at hr_nonneg
   nlinarith [mul_pos (half_pos hα) (sq_pos_of_pos he_pos)]
+
 /-- On any nontrivial real normed space $U$, the norm potential $\psi(u) := \|u\|$ is nonconstant,
 proper, lower semicontinuous, and has convex real epigraph, yet fails `IsStronglyConvexPotential`
 for every $\alpha \in \mathbb{R}$. -/
@@ -1259,6 +1361,7 @@ theorem exists_nontrivial_not_isStronglyConvexPotential (U : Type*) [NormedAddCo
     have hr_nonneg : 0 ≤ r := EReal.coe_nonneg.mp hmid
     have hr_val : r = -(4 / α) := by dsimp only [r]; rw [hw_norm]; field_simp [hα.ne']; ring
     linarith [div_pos (by norm_num : (0 : ℝ) < 4) hα]
+
 /-- On any nontrivial real normed inner product space $U$, there exist a convex half-space
 $U_1 \subseteq U$ containing $0$ and a functional $G : U \to \mathbb{R}$ that is relatively Gâteaux
 differentiable relative to $U_1$ at $0$, yet not relatively Gâteaux differentiable relative to
@@ -1304,6 +1407,7 @@ theorem exists_nontrivial_differentiableRelGateauxAt (U : Type*) [NormedAddCommG
       field_simp [ht.ne']
     exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' hev)
   rw [inner_neg_right] at hgne; linarith
+
 /-- Non-tautology witness for `DifferentiableRelGateauxAt`: on any nontrivial real normed inner
 product space $U$, there exists a nonconstant functional that is not relatively Gâteaux
 differentiable relative to `Set.univ` at $0$. -/
@@ -1320,6 +1424,7 @@ theorem exists_nontrivial_not_differentiableRelGateauxAt (U : Type*) [NormedAddC
     · exact (hconst 0 u (Ne.symm hu)).symm
   rw [hG_const] at hnot
   exact hnot ⟨0, hasRelGateauxGradAt_const (G 0) Set.univ 0⟩
+
 /-- Closed-form evaluation of `compositeCriticality` for $\psi(u) = \frac{1}{2}\|u\|^2$ ($\alpha =
 1$) on a complete real Hilbert space: $\chi_{\psi, 1}(g, u) = \|u + g\|$. -/
 theorem compositeCriticality_half_norm_sq {U : Type*} [NormedAddCommGroup U]
@@ -1340,6 +1445,7 @@ theorem compositeCriticality_half_norm_sq {U : Type*} [NormedAddCommGroup U]
       (isMinOn_univ_iff.mpr fun _ ↦ le_rfl)
   rw [compositeCriticality_apply, hsh, hprox_id, one_smul]
   congr 1; abel
+
 /-- Positive witness for composite stationarity on any nontrivial complete real Hilbert space:
 there exist a strongly convex proper lower-semicontinuous potential $\psi$ and nonzero $g, u \in U$
 with $\chi_{\psi, 1}(g, u) = 0$. -/
@@ -1352,6 +1458,7 @@ theorem exists_nontrivial_compositeCriticality_eq_zero (U : Type*) [NormedAddCom
   refine ⟨fun z ↦ ((1 / 2 * ‖z‖ ^ 2 : ℝ) : EReal), e, -e, he, neg_ne_zero.mpr he,
     hprop, hlsc, hsc, ?_⟩
   rw [compositeCriticality_half_norm_sq, neg_add_cancel, norm_zero]
+
 /-- Non-stationarity witness on any nontrivial complete real Hilbert space: there exist a strongly
 convex proper lower-semicontinuous potential $\psi$ and $g, u \in U$ with
 $\chi_{\psi, 1}(g, u) > 0$. -/

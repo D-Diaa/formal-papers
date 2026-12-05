@@ -24,13 +24,12 @@ import TauCeti.Topology.VectorBundle.Orientation.Whitney
 import TauCeti.Topology.VectorBundle.Thom.FiberwiseEquiv
 
 /-!
-# Mod-`ℓ` Complex Top Chern Classes, Whitney Splitting, and Character Line Bundles
+# Mod-`ℓ` Complex Top Chern Classes and Whitney Splitting
 
 This module constructs mod-`ℓ` top Chern / Euler classes for finite-rank complex vector bundles
 (`TauCeti.FiniteRankBundleCore ℂ B`) and finite-dimensional complex group representations via
 `TauCeti.VectorBundleOrientation.thomClassOfModel` and `eulerClass_thomClassOfModel_prod`,
-establishing all properties required for Quillen's (1972) Chern-class construction on
-`GL_N(𝔽_q)` without needing `ℂP^∞` or splitting-principle machinery:
+without needing `ℂP^∞` or splitting-principle machinery:
 
 1. **Mod-`ℓ` Top Chern Class on `FiniteRankBundleCore ℂ B`**:
    - Inductive local model classes `modLModelClass ℓ n` on `(Fin n → ℂ, (Fin n → ℂ) \ {0})` built
@@ -43,20 +42,10 @@ establishing all properties required for Quillen's (1972) Chern-class constructi
 2. **Representation Top Chern Classes in `CohomologyRing (ZMod ℓ) G`**:
    - `repTopChern ℓ G ρ : CohomologyRing (ZMod ℓ) G` via `associatedFiniteRankBundle` and
      `classifyingSpaceCohomologyRingEquiv`.
-   - Conjugation/isomorphism invariance, functoriality under arbitrary group homomorphisms,
-     trivial-representation vanishing, and splitting for direct sums of characters.
-3. **Character Line Bundles, Nonvanishing, and Primitivity**:
-   - Explicit primitive character `primitiveCyclicChar n : CyclicGrp n →* ℂˣ`.
-   - Direct `K(ℤ, 1)` quotient-covering proof (`(EC_n × ℂ) / ℤ ≃ L_{χ_n} \ {0}`) that
-     `repTopChern ℓ (CyclicGrp n) (Bundle.characterRep (primitiveCyclicChar n)) ≠ 0` whenever
-     `ℓ ∣ n`, giving a unit `repChernUnit ℓ n : (ZMod ℓ)ˣ` with
-     `repTopChern ℓ (CyclicGrp n) (Bundle.characterRep (primitiveCyclicChar n)) =
-       (repChernUnit ℓ n : ZMod ℓ) • cyclicRingX ℓ n`.
-   - Direct inhomogeneous 2-cocycle proof that `cyclicRingX ℓ n` is primitive under multiplication
-     `C_n × C_n →* C_n`, yielding exact additivity
-     `repTopChern ℓ G (Bundle.characterRep (χ₁ * χ₂)) =
-       repTopChern ℓ G (Bundle.characterRep χ₁) + repTopChern ℓ G (Bundle.characterRep χ₂)`
-     for all characters factoring through `primitiveCyclicChar n`.
+   - Conjugation/isomorphism invariance (`repTopChern_eq_of_equiv`), functoriality under arbitrary
+     group homomorphisms (`repTopChern_comp`), trivial-representation vanishing
+     (`repTopChern_one_of_pos`), and splitting for direct sums of characters (`diagCharRep`,
+     `repTopChern_diagCharRep`).
 
 ## References
 

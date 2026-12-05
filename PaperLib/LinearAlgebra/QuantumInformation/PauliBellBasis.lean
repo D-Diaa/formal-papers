@@ -512,10 +512,13 @@ theorem pauliBellEigenvalue_def (x z : Bool) :
 
 @[simp] theorem pauliBellEigenvalue_false_false (b : Bool × Bool) :
     pauliBellEigenvalue false false b = 1 := by rfl
+
 @[simp] theorem pauliBellEigenvalue_false_true (b : Bool × Bool) :
     pauliBellEigenvalue false true b = if b.1 = false then 1 else -1 := by rfl
+
 @[simp] theorem pauliBellEigenvalue_true_false (b : Bool × Bool) :
     pauliBellEigenvalue true false b = if b.2 = false then 1 else -1 := by rfl
+
 @[simp] theorem pauliBellEigenvalue_true_true (b : Bool × Bool) :
     pauliBellEigenvalue true true b = if b.1 ≠ b.2 then 1 else -1 := by rfl
 

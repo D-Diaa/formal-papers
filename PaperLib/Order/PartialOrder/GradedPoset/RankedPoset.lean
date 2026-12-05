@@ -404,7 +404,9 @@ instance instFintype : Fintype TwoChainPlusPoint where
   | .a => 0 | .b => 1 | .c => 0
 
 @[simp] theorem rank_a : rank .a = 0 := rfl
+
 @[simp] theorem rank_b : rank .b = 1 := rfl
+
 @[simp] theorem rank_c : rank .c = 0 := rfl
 
 /-- `PaperLib.Order.TwoChainPlusPoint.rank` is a rank function. -/

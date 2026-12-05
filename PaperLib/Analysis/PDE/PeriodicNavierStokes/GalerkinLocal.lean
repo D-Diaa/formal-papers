@@ -42,11 +42,16 @@ namespace PeriodicNavierStokes
 section GalerkinExistence
 
 private abbrev incl01 : VecSobolev 1 →L[ℂ] VecSobolev 0 := vecInclusion (by norm_num)
+
 private abbrev incl12 : VecSobolev 2 →L[ℂ] VecSobolev 1 := vecInclusion (by norm_num)
+
 private abbrev incl02 : VecSobolev 2 →L[ℂ] VecSobolev 0 := vecInclusion (by norm_num)
+
 private abbrev lap0CLM : VecSobolev 2 →L[ℂ] VecSobolev 0 :=
   vecNegLaplacian.comp (vecInclusion (by norm_num : (0 : ℝ) + 2 ≤ 2))
+
 private abbrev lift12 (N : ℕ) : VecSobolev 1 →L[ℂ] VecSobolev 2 := galerkinLift N (by norm_num)
+
 private abbrev lift01 (N : ℕ) : VecSobolev 0 →L[ℂ] VecSobolev 1 := galerkinLift N (by norm_num)
 
 private theorem norm_lap0_le (v : VecSobolev 2) : ‖lap0CLM v‖ ≤ ‖v‖ :=

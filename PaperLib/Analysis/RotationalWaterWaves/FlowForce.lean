@@ -51,18 +51,22 @@ section Definitions
 /-- Vertical relative mass flux $M_{\mathrm{flux}}(u, c, d, \eta, x) =
 \int_{-d}^{\eta(x)} (u(x, y) - c)\,dy$ across $[-d, \eta(x)]$. -/
 def massFlux (u : ℝ → ℝ → ℝ) (c d : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ := ∫ y in (-d)..(η x), (u x y - c)
+
 /-- Definitional function formula for `massFlux`. -/
 lemma massFlux_def (u : ℝ → ℝ → ℝ) (c d : ℝ) (η : ℝ → ℝ) :
     massFlux u c d η = fun x ↦ ∫ y in (-d)..(η x), (u x y - c) := rfl
+
 /-- Pointwise evaluation of `massFlux`. -/
 @[simp, grind =] lemma massFlux_apply (u : ℝ → ℝ → ℝ) (c d : ℝ) (η : ℝ → ℝ) (x : ℝ) :
     massFlux u c d η x = ∫ y in (-d)..(η x), (u x y - c) := rfl
 
 /-- Pointwise momentum-flux density $s_{\mathrm{ff}}(u, P, c, x, y) = P(x, y) + (u(x, y) - c)^2$. -/
 def flowForceDensity (u P : ℝ → ℝ → ℝ) (c x y : ℝ) : ℝ := P x y + (u x y - c) ^ 2
+
 /-- Definitional function formula for `flowForceDensity`. -/
 lemma flowForceDensity_def (u P : ℝ → ℝ → ℝ) (c : ℝ) :
     flowForceDensity u P c = fun x y ↦ P x y + (u x y - c) ^ 2 := rfl
+
 /-- Pointwise evaluation of `flowForceDensity`. -/
 @[simp, grind =] lemma flowForceDensity_apply (u P : ℝ → ℝ → ℝ) (c x y : ℝ) :
     flowForceDensity u P c x y = P x y + (u x y - c) ^ 2 := rfl
@@ -71,9 +75,11 @@ lemma flowForceDensity_def (u P : ℝ → ℝ → ℝ) (c : ℝ) :
 $S_{\mathrm{ff}}(u, P, c, d, \eta, x) = \int_{-d}^{\eta(x)} (P(x, y) + (u(x, y) - c)^2)\,dy$. -/
 def flowForce (u P : ℝ → ℝ → ℝ) (c d : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ y in (-d)..(η x), flowForceDensity u P c x y
+
 /-- Definitional function formula for `flowForce`. -/
 lemma flowForce_def (u P : ℝ → ℝ → ℝ) (c d : ℝ) (η : ℝ → ℝ) :
     flowForce u P c d η = fun x ↦ ∫ y in (-d)..(η x), flowForceDensity u P c x y := rfl
+
 /-- Pointwise evaluation of `flowForce`. -/
 @[simp, grind =] lemma flowForce_apply (u P : ℝ → ℝ → ℝ) (c d : ℝ) (η : ℝ → ℝ) (x : ℝ) :
     flowForce u P c d η x = ∫ y in (-d)..(η x), flowForceDensity u P c x y := rfl
@@ -84,10 +90,12 @@ $S_{\mathrm{stream}}(\psi, \Gamma, d, g, Q, \eta, x) = \int_{-d}^{\eta(x)} (\fra
 def streamFlowForce (ψ : ℝ → ℝ → ℝ) (Γ : ℝ → ℝ) (d g Q : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ y in (-d)..(η x), (Q / 2 - g * (y + d) +
     (curriedPartialY ψ x y ^ 2 - curriedPartialX ψ x y ^ 2) / 2 - Γ (ψ x y) + Γ 0)
+
 /-- Definitional function formula for `streamFlowForce`. -/
 lemma streamFlowForce_def (ψ : ℝ → ℝ → ℝ) (Γ : ℝ → ℝ) (d g Q : ℝ) (η : ℝ → ℝ) :
     streamFlowForce ψ Γ d g Q η = fun x ↦ ∫ y in (-d)..(η x), (Q / 2 - g * (y + d) +
       (curriedPartialY ψ x y ^ 2 - curriedPartialX ψ x y ^ 2) / 2 - Γ (ψ x y) + Γ 0) := rfl
+
 /-- Pointwise evaluation of `streamFlowForce`. -/
 @[simp, grind =] lemma streamFlowForce_apply (ψ : ℝ → ℝ → ℝ) (Γ : ℝ → ℝ) (d g Q : ℝ) (η : ℝ → ℝ)
     (x : ℝ) : streamFlowForce ψ Γ d g Q η x = ∫ y in (-d)..(η x), (Q / 2 - g * (y + d) +

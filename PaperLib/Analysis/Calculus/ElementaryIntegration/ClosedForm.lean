@@ -146,24 +146,34 @@ theorem ofPoly_def (p : Polynomial ℝ) : ofPoly p = ofPolyAux p p.natDegree := 
 
 @[simp] theorem subst_const (σ : ℕ → ClosedFormExpr) (c : ℝ) :
     (const c).subst σ = .const c := rfl
+
 @[simp] theorem subst_var (σ : ℕ → ClosedFormExpr) (idx : ℕ) :
     (var idx).subst σ = σ idx := rfl
+
 @[simp] theorem subst_neg (σ : ℕ → ClosedFormExpr) (e : ClosedFormExpr) :
     (neg e).subst σ = .neg (e.subst σ) := rfl
+
 @[simp] theorem subst_add (σ : ℕ → ClosedFormExpr) (e₁ e₂ : ClosedFormExpr) :
     (add e₁ e₂).subst σ = .add (e₁.subst σ) (e₂.subst σ) := rfl
+
 @[simp] theorem subst_mul (σ : ℕ → ClosedFormExpr) (e₁ e₂ : ClosedFormExpr) :
     (mul e₁ e₂).subst σ = .mul (e₁.subst σ) (e₂.subst σ) := rfl
+
 @[simp] theorem subst_inv (σ : ℕ → ClosedFormExpr) (e : ClosedFormExpr) :
     (inv e).subst σ = .inv (e.subst σ) := rfl
+
 @[simp] theorem subst_sqrt (σ : ℕ → ClosedFormExpr) (e : ClosedFormExpr) :
     (sqrt e).subst σ = .sqrt (e.subst σ) := rfl
+
 @[simp] theorem subst_log (σ : ℕ → ClosedFormExpr) (e : ClosedFormExpr) :
     (log e).subst σ = .log (e.subst σ) := rfl
+
 @[simp] theorem subst_arctan (σ : ℕ → ClosedFormExpr) (e : ClosedFormExpr) :
     (arctan e).subst σ = .arctan (e.subst σ) := rfl
+
 @[simp] theorem subst_sin (σ : ℕ → ClosedFormExpr) (e : ClosedFormExpr) :
     (sin e).subst σ = .sin (e.subst σ) := rfl
+
 @[simp] theorem subst_cos (σ : ℕ → ClosedFormExpr) (e : ClosedFormExpr) :
     (cos e).subst σ = .cos (e.subst σ) := rfl
 
@@ -192,23 +202,33 @@ noncomputable def eval (env : ℕ → ℝ) : ClosedFormExpr → ℝ
   | .cos e => Real.cos (e.eval env)
 
 @[simp] theorem eval_const (env : ℕ → ℝ) (c : ℝ) : (const c).eval env = c := by rfl
+
 @[simp] theorem eval_var (env : ℕ → ℝ) (idx : ℕ) : (var idx).eval env = env idx := by rfl
+
 @[simp] theorem eval_neg (env : ℕ → ℝ) (e : ClosedFormExpr) :
     (neg e).eval env = -(e.eval env) := by rfl
+
 @[simp] theorem eval_add (env : ℕ → ℝ) (e₁ e₂ : ClosedFormExpr) :
     (add e₁ e₂).eval env = e₁.eval env + e₂.eval env := by rfl
+
 @[simp] theorem eval_mul (env : ℕ → ℝ) (e₁ e₂ : ClosedFormExpr) :
     (mul e₁ e₂).eval env = e₁.eval env * e₂.eval env := by rfl
+
 @[simp] theorem eval_inv (env : ℕ → ℝ) (e : ClosedFormExpr) :
     (inv e).eval env = (e.eval env)⁻¹ := by rfl
+
 @[simp] theorem eval_sqrt (env : ℕ → ℝ) (e : ClosedFormExpr) :
     (sqrt e).eval env = Real.sqrt (e.eval env) := by rfl
+
 @[simp] theorem eval_log (env : ℕ → ℝ) (e : ClosedFormExpr) :
     (log e).eval env = Real.log (e.eval env) := by rfl
+
 @[simp] theorem eval_arctan (env : ℕ → ℝ) (e : ClosedFormExpr) :
     (arctan e).eval env = Real.arctan (e.eval env) := by rfl
+
 @[simp] theorem eval_sin (env : ℕ → ℝ) (e : ClosedFormExpr) :
     (sin e).eval env = Real.sin (e.eval env) := by rfl
+
 @[simp] theorem eval_cos (env : ℕ → ℝ) (e : ClosedFormExpr) :
     (cos e).eval env = Real.cos (e.eval env) := by rfl
 
@@ -253,23 +273,33 @@ noncomputable def eval₁ (e : ClosedFormExpr) (x : ℝ) : ℝ := e.eval (fun _ 
 theorem eval₁_def (e : ClosedFormExpr) (x : ℝ) : e.eval₁ x = e.eval (fun _ ↦ x) := by rfl
 
 @[simp] theorem eval₁_const (c x : ℝ) : (const c).eval₁ x = c := by rfl
+
 @[simp] theorem eval₁_var (idx : ℕ) (x : ℝ) : (var idx).eval₁ x = x := by rfl
+
 @[simp] theorem eval₁_neg (e : ClosedFormExpr) (x : ℝ) :
     (neg e).eval₁ x = -(e.eval₁ x) := by rfl
+
 @[simp] theorem eval₁_add (e₁ e₂ : ClosedFormExpr) (x : ℝ) :
     (add e₁ e₂).eval₁ x = e₁.eval₁ x + e₂.eval₁ x := by rfl
+
 @[simp] theorem eval₁_mul (e₁ e₂ : ClosedFormExpr) (x : ℝ) :
     (mul e₁ e₂).eval₁ x = e₁.eval₁ x * e₂.eval₁ x := by rfl
+
 @[simp] theorem eval₁_inv (e : ClosedFormExpr) (x : ℝ) :
     (inv e).eval₁ x = (e.eval₁ x)⁻¹ := by rfl
+
 @[simp] theorem eval₁_sqrt (e : ClosedFormExpr) (x : ℝ) :
     (sqrt e).eval₁ x = Real.sqrt (e.eval₁ x) := by rfl
+
 @[simp] theorem eval₁_log (e : ClosedFormExpr) (x : ℝ) :
     (log e).eval₁ x = Real.log (e.eval₁ x) := by rfl
+
 @[simp] theorem eval₁_arctan (e : ClosedFormExpr) (x : ℝ) :
     (arctan e).eval₁ x = Real.arctan (e.eval₁ x) := by rfl
+
 @[simp] theorem eval₁_sin (e : ClosedFormExpr) (x : ℝ) :
     (sin e).eval₁ x = Real.sin (e.eval₁ x) := by rfl
+
 @[simp] theorem eval₁_cos (e : ClosedFormExpr) (x : ℝ) :
     (cos e).eval₁ x = Real.cos (e.eval₁ x) := by rfl
 
@@ -312,17 +342,27 @@ section SizeAndFragment
   | .cos e => 1 + e.size
 
 @[simp] theorem size_const (c : ℝ) : (const c).size = 1 := rfl
+
 @[simp] theorem size_var (idx : ℕ) : (var idx).size = 1 := rfl
+
 @[simp] theorem size_neg (e : ClosedFormExpr) : (neg e).size = 1 + e.size := rfl
+
 @[simp] theorem size_add (e₁ e₂ : ClosedFormExpr) :
     (add e₁ e₂).size = 1 + e₁.size + e₂.size := rfl
+
 @[simp] theorem size_mul (e₁ e₂ : ClosedFormExpr) :
     (mul e₁ e₂).size = 1 + e₁.size + e₂.size := rfl
+
 @[simp] theorem size_inv (e : ClosedFormExpr) : (inv e).size = 1 + e.size := rfl
+
 @[simp] theorem size_sqrt (e : ClosedFormExpr) : (sqrt e).size = 1 + e.size := rfl
+
 @[simp] theorem size_log (e : ClosedFormExpr) : (log e).size = 1 + e.size := rfl
+
 @[simp] theorem size_arctan (e : ClosedFormExpr) : (arctan e).size = 1 + e.size := rfl
+
 @[simp] theorem size_sin (e : ClosedFormExpr) : (sin e).size = 1 + e.size := rfl
+
 @[simp] theorem size_cos (e : ClosedFormExpr) : (cos e).size = 1 + e.size := rfl
 
 @[simp] theorem size_sub (e₁ e₂ : ClosedFormExpr) :
@@ -355,24 +395,34 @@ arithmetic (`neg`, `add`, `mul`, `inv`), logarithms (`log`), and arctangents (`a
 
 @[simp, grind =] theorem isRatLogArctan_const (c : ℝ) : (const c).IsRatLogArctan ↔ True :=
   Iff.rfl
+
 @[simp, grind =] theorem isRatLogArctan_var (idx : ℕ) : (var idx).IsRatLogArctan ↔ True :=
   Iff.rfl
+
 @[simp, grind =] theorem isRatLogArctan_neg (e : ClosedFormExpr) :
     (neg e).IsRatLogArctan ↔ e.IsRatLogArctan := Iff.rfl
+
 @[simp, grind =] theorem isRatLogArctan_add (e₁ e₂ : ClosedFormExpr) :
     (add e₁ e₂).IsRatLogArctan ↔ e₁.IsRatLogArctan ∧ e₂.IsRatLogArctan := Iff.rfl
+
 @[simp, grind =] theorem isRatLogArctan_mul (e₁ e₂ : ClosedFormExpr) :
     (mul e₁ e₂).IsRatLogArctan ↔ e₁.IsRatLogArctan ∧ e₂.IsRatLogArctan := Iff.rfl
+
 @[simp, grind =] theorem isRatLogArctan_inv (e : ClosedFormExpr) :
     (inv e).IsRatLogArctan ↔ e.IsRatLogArctan := Iff.rfl
+
 @[simp, grind =] theorem isRatLogArctan_sqrt (e : ClosedFormExpr) :
     (sqrt e).IsRatLogArctan ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isRatLogArctan_log (e : ClosedFormExpr) :
     (log e).IsRatLogArctan ↔ e.IsRatLogArctan := Iff.rfl
+
 @[simp, grind =] theorem isRatLogArctan_arctan (e : ClosedFormExpr) :
     (arctan e).IsRatLogArctan ↔ e.IsRatLogArctan := Iff.rfl
+
 @[simp, grind =] theorem isRatLogArctan_sin (e : ClosedFormExpr) :
     (sin e).IsRatLogArctan ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isRatLogArctan_cos (e : ClosedFormExpr) :
     (cos e).IsRatLogArctan ↔ False := Iff.rfl
 
@@ -425,23 +475,33 @@ occurring inside `e` satisfies `k < n`. -/
   | .cos e => e.VarsLt n
 
 @[simp, grind =] theorem varsLt_const (n : ℕ) (c : ℝ) : (const c).VarsLt n ↔ True := Iff.rfl
+
 @[simp, grind =] theorem varsLt_var (n k : ℕ) : (var k).VarsLt n ↔ k < n := Iff.rfl
+
 @[simp, grind =] theorem varsLt_neg (n : ℕ) (e : ClosedFormExpr) :
     (neg e).VarsLt n ↔ e.VarsLt n := Iff.rfl
+
 @[simp, grind =] theorem varsLt_add (n : ℕ) (e₁ e₂ : ClosedFormExpr) :
     (add e₁ e₂).VarsLt n ↔ e₁.VarsLt n ∧ e₂.VarsLt n := Iff.rfl
+
 @[simp, grind =] theorem varsLt_mul (n : ℕ) (e₁ e₂ : ClosedFormExpr) :
     (mul e₁ e₂).VarsLt n ↔ e₁.VarsLt n ∧ e₂.VarsLt n := Iff.rfl
+
 @[simp, grind =] theorem varsLt_inv (n : ℕ) (e : ClosedFormExpr) :
     (inv e).VarsLt n ↔ e.VarsLt n := Iff.rfl
+
 @[simp, grind =] theorem varsLt_sqrt (n : ℕ) (e : ClosedFormExpr) :
     (sqrt e).VarsLt n ↔ e.VarsLt n := Iff.rfl
+
 @[simp, grind =] theorem varsLt_log (n : ℕ) (e : ClosedFormExpr) :
     (log e).VarsLt n ↔ e.VarsLt n := Iff.rfl
+
 @[simp, grind =] theorem varsLt_arctan (n : ℕ) (e : ClosedFormExpr) :
     (arctan e).VarsLt n ↔ e.VarsLt n := Iff.rfl
+
 @[simp, grind =] theorem varsLt_sin (n : ℕ) (e : ClosedFormExpr) :
     (sin e).VarsLt n ↔ e.VarsLt n := Iff.rfl
+
 @[simp, grind =] theorem varsLt_cos (n : ℕ) (e : ClosedFormExpr) :
     (cos e).VarsLt n ↔ e.VarsLt n := Iff.rfl
 

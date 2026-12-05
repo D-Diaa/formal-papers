@@ -47,32 +47,46 @@ section LocalCombinators
 variable {α β γ αΓ βΓ γΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ} {eg : γ → List γΓ}
 private abbrev PTime (ea : α → List αΓ) (eb : β → List βΓ) (f : α → β) :=
   ComputableInPolyTime ea eb f
+
 private abbrev PNat (ea : α → List αΓ) (f : α → ℕ) := PTime ea unaryUnit f
+
 private lemma pfst [Finite αΓ] [Finite βΓ] : PTime (encodeProdList ea eb) ea Prod.fst :=
   computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] : PTime (encodeProdList ea eb) eb Prod.snd :=
   computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) : PTime ea eb (fun _ ↦ b) :=
   computableInPolyTime_const ea eb b
+
 private lemma pbin [Finite βΓ] {f g : α → β} (hf : PTime ea eb f)
     (hg : PTime ea eb g) {op : β × β → γ} (hop : PTime (encodeProdList eb eb) eg op) :
     PTime ea eg (fun x ↦ op (f x, g x)) := (hf.prodMk hg).comp hop
+
 private abbrev padd {f g : α → ℕ} (hf : PNat ea f) (hg : PNat ea g) :=
   pbin hf hg computableInPolyTime_add_unary
+
 private abbrev pmul {f g : α → ℕ} (hf : PNat ea f) (hg : PNat ea g) :=
   pbin hf hg computableInPolyTime_mul_unary
+
 private abbrev psub {f g : α → ℕ} (hf : PNat ea f) (hg : PNat ea g) :=
   pbin hf hg computableInPolyTime_sub_unary
+
 private abbrev pdiv {f g : α → ℕ} (hf : PNat ea f) (hg : PNat ea g) :=
   pbin hf hg computableInPolyTime_div_unary
+
 private abbrev pmod {f g : α → ℕ} (hf : PNat ea f) (hg : PNat ea g) :=
   pbin hf hg computableInPolyTime_mod_unary
+
 private abbrev ple {f g : α → ℕ} (hf : PNat ea f) (hg : PNat ea g) :=
   pbin hf hg computableInPolyTime_le_unary
+
 private abbrev plt {f g : α → ℕ} (hf : PNat ea f) (hg : PNat ea g) :=
   pbin hf hg computableInPolyTime_lt_unary
+
 private abbrev peq {f g : α → ℕ} (hf : PNat ea f) (hg : PNat ea g) :=
   pbin hf hg computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : PTime ea id f)
     (hg : PNat ea g) : PTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
@@ -347,11 +361,17 @@ private lemma gjMainDirAdjBool_iff_arith (I : IndependentSetInstance) {x y : ℕ
       · exact Or.inr ⟨⟨h5, h0⟩, hnext⟩
 
 private noncomputable abbrev encIS1 := encodeProdList encodeIndependentSet unaryUnit
+
 private noncomputable abbrev encIS2 := encodeProdList encIS1 unaryUnit
+
 private noncomputable abbrev encIS3 := encodeProdList encIS2 unaryUnit
+
 private noncomputable abbrev encIS4 := encodeProdList encIS3 unaryUnit
+
 private lemma p2_I : PTime encIS2 encodeIndependentSet (fun q ↦ q.1.1) := pfst.comp pfst
+
 private lemma p2_x : PNat encIS2 (fun q ↦ q.1.2) := pfst.comp psnd
+
 private lemma p3_I : PTime encIS3 encodeIndependentSet (fun r ↦ r.1.1.1) := pfst.comp p2_I
 
 private lemma poly_graphBits : PTime encodeIndependentSet (id : List Bool → List Bool)

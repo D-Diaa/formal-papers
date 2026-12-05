@@ -40,13 +40,17 @@ namespace TauCeti
 /-- Real `α` satisfies `p`-LC if $\inf_{n \ge 1} n |n|_p |\langle n \alpha \rangle| = 0$. -/
 def SatisfiesPadicLittlewood (p : ℕ) (α : ℝ) : Prop := sInf (Set.range (fun n : ℕ+ ↦
   (n : ℝ) * (p : ℝ) ^ (-(padicValNat p n : ℤ)) * |(n : ℝ) * α - round ((n : ℝ) * α)|)) = 0
+
 lemma satisfiesPadicLittlewood_def (p : ℕ) (α : ℝ) : SatisfiesPadicLittlewood p α ↔
     sInf (Set.range (fun n : ℕ+ ↦ (n : ℝ) * (p : ℝ) ^ (-(padicValNat p n : ℤ)) *
       |(n : ℝ) * α - round ((n : ℝ) * α)|)) = 0 := Iff.rfl
+
 /-- **The $p$-adic Littlewood Conjecture** (de Mathan–Teulié, 2004). -/
 def PadicLittlewoodConjecture : Prop := ∀ (p : ℕ), p.Prime → ∀ α : ℝ, SatisfiesPadicLittlewood p α
+
 lemma padicLittlewoodConjecture_def : PadicLittlewoodConjecture ↔
     ∀ (p : ℕ), p.Prime → ∀ α : ℝ, SatisfiesPadicLittlewood p α := Iff.rfl
+
 /-- Equivalence between `SatisfiesPadicLittlewood p α` and its $\varepsilon$-$n$ formulation. -/
 theorem satisfiesPadicLittlewood_iff_forall_pos {p : ℕ} {α : ℝ} :
     SatisfiesPadicLittlewood p α ↔ ∀ ε > (0 : ℝ), ∃ n : ℕ, 0 < n ∧
@@ -61,16 +65,20 @@ theorem satisfiesPadicLittlewood_iff_forall_pos {p : ℕ} {α : ℝ} :
     exact ⟨n.1, n.2, hn⟩
   · refine le_of_forall_pos_le_add fun ε hε ↦ ?_; obtain ⟨n, hn, hfn⟩ := h ε hε; rw [zero_add]
     exact (csInf_le ⟨0, Set.forall_mem_range.mpr hf⟩ ⟨⟨n, hn⟩, rfl⟩).trans hfn.le
+
 /-- Every rational number unconditionally satisfies the $p$-adic Littlewood property. -/
 theorem satisfiesPadicLittlewood_rat (p : ℕ) (r : ℚ) : SatisfiesPadicLittlewood p (r : ℝ) := by
   rw [satisfiesPadicLittlewood_iff_forall_pos]; refine fun ε hε ↦ ⟨r.den, r.den_pos, ?_⟩
   have hmul : (r.den : ℝ) * (r : ℝ) = (r.num : ℝ) := by exact_mod_cast Rat.den_mul_eq_num r
   simpa [hmul, round_intCast] using hε
+
 theorem satisfiesPadicLittlewood_of_padicLittlewoodConjecture (h : PadicLittlewoodConjecture)
     {p : ℕ} (hp : p.Prime) (α : ℝ) : SatisfiesPadicLittlewood p α := h p hp α
+
 /-- Active positive witness: `1 / 3` satisfies `2`-LC. -/
 theorem satisfiesPadicLittlewood_two_one_third :
     SatisfiesPadicLittlewood 2 ((1 / 3 : ℚ) : ℝ) := satisfiesPadicLittlewood_rat 2 (1 / 3)
+
 /-- Negative sharpness witness at `p = 1`: $\sqrt{2}$ fails `1`-LC. -/
 theorem not_satisfiesPadicLittlewood_one_sqrt_two : ¬ SatisfiesPadicLittlewood 1 √2 := by
   intro h; obtain ⟨c, hc, hsqrt⟩ := badlyApproximable_iff.mp badlyApproximable_sqrt_two
@@ -79,6 +87,7 @@ theorem not_satisfiesPadicLittlewood_one_sqrt_two : ¬ SatisfiesPadicLittlewood 
     multiplicity_eq_zero_of_not_finiteMultiplicity fun ⟨_, hk⟩ ↦ hk (by simp)] at hlt
   simp only [Nat.cast_zero, neg_zero, zpow_zero, Nat.cast_one, mul_one] at hlt
   exact (hsqrt n hn).not_gt hlt
+
 /-- Negative sharpness witness at `p = 0`: $\sqrt{2}$ fails `0`-LC. -/
 theorem not_satisfiesPadicLittlewood_zero_sqrt_two : ¬ SatisfiesPadicLittlewood 0 √2 := by
   intro h; obtain ⟨c, hc, hsqrt⟩ := badlyApproximable_iff.mp badlyApproximable_sqrt_two
@@ -93,6 +102,7 @@ end TauCeti
 namespace LaurentSeries
 private noncomputable def toInf (k : Type*) [Field k] : k[X] →+* LaurentSeries k :=
   (RatFunc.toLaurentInf k).toRingHom.comp (algebraMap k[X] (RatFunc k))
+
 private lemma toInf_apply {k : Type*} [Field k] (P : k[X]) :
     toInf k P = RatFunc.toLaurentInf k (algebraMap k[X] (RatFunc k) P) := rfl
 
@@ -100,9 +110,12 @@ section PolyVal
 variable {k : Type*} [Field k]
 /-- The $p$-adic polynomial valuation $\nu_p(N) \in \mathbb{N}$ on $k[X]$. -/
 noncomputable def polyVal (p N : k[X]) : ℕ := multiplicity p N
+
 lemma polyVal_def (p N : k[X]) : polyVal p N = multiplicity p N := rfl
+
 @[simp, grind =] theorem polyVal_zero_right (p : k[X]) : polyVal p 0 = 0 :=
   multiplicity_eq_zero_of_not_finiteMultiplicity fun ⟨_, hn⟩ ↦ hn (dvd_zero _)
+
 theorem polyVal_of_natDegree_eq_zero {p : k[X]} (hp : p.natDegree = 0) (N : k[X]) :
     polyVal p N = 0 := by
   rw [polyVal_def]; rcases eq_or_ne p 0 with rfl | hp0
@@ -114,22 +127,27 @@ theorem polyVal_of_natDegree_eq_zero {p : k[X]} (hp : p.natDegree = 0) (N : k[X]
       by rw [Polynomial.eq_C_of_natDegree_eq_zero hp] at hp0; simpa using hp0,
       (Polynomial.eq_C_of_natDegree_eq_zero hp).symm⟩
     exact multiplicity_eq_zero_of_not_finiteMultiplicity fun ⟨_, hn⟩ ↦ hn (hu.pow _).dvd
+
 theorem pow_polyVal_dvd (p N : k[X]) : p ^ polyVal p N ∣ N := pow_multiplicity_dvd p N
+
 theorem not_pow_succ_polyVal_dvd {p N : k[X]} (hp : 0 < p.natDegree) (hN : N ≠ 0) :
     ¬ p ^ (polyVal p N + 1) ∣ N :=
   (FiniteMultiplicity.of_not_isUnit (Polynomial.not_isUnit_of_natDegree_pos p hp)
     hN).not_pow_dvd_of_multiplicity_lt (Nat.lt_succ_self _)
+
 theorem polyVal_eq_iff {p N : k[X]} (hp : 0 < p.natDegree) (hN : N ≠ 0) {e : ℕ} :
     polyVal p N = e ↔ p ^ e ∣ N ∧ ¬ p ^ (e + 1) ∣ N :=
   ⟨fun h ↦ h ▸ ⟨pow_polyVal_dvd p N, not_pow_succ_polyVal_dvd hp hN⟩, fun ⟨hd, hnd⟩ ↦ le_antisymm
     (by_contra fun hlt ↦ hnd ((pow_dvd_pow p (Nat.succ_le_of_lt (Nat.lt_of_not_ge hlt))).trans
       (pow_polyVal_dvd p N))) (by_contra fun hlt ↦ not_pow_succ_polyVal_dvd hp hN
         ((pow_dvd_pow p (Nat.succ_le_of_lt (Nat.lt_of_not_ge hlt))).trans hd))⟩
+
 theorem pow_dvd_iff_le_polyVal {p N : k[X]} (hp : 0 < p.natDegree) (hN : N ≠ 0) {e : ℕ} :
     p ^ e ∣ N ↔ e ≤ polyVal p N :=
   ⟨fun h ↦ by_contra fun hlt ↦ not_pow_succ_polyVal_dvd hp hN
       ((pow_dvd_pow p (Nat.lt_of_not_ge hlt)).trans h),
    fun h ↦ (pow_dvd_pow p h).trans (pow_polyVal_dvd p N)⟩
+
 theorem polyVal_mul_pow {p N : k[X]} (hp : 0 < p.natDegree) (hN : N ≠ 0) (m : ℕ) :
     polyVal p (p ^ m * N) = m + polyVal p N := by
   have hp0 := Polynomial.ne_zero_of_natDegree_gt hp
@@ -137,8 +155,10 @@ theorem polyVal_mul_pow {p N : k[X]} (hp : 0 < p.natDegree) (hN : N ≠ 0) (m : 
   refine ⟨pow_add p m _ ▸ mul_dvd_mul_left (p ^ m) (pow_polyVal_dvd p N), ?_⟩
   rw [add_assoc, pow_add, mul_dvd_mul_iff_left (pow_ne_zero m hp0)]
   exact not_pow_succ_polyVal_dvd hp hN
+
 theorem polyVal_pow_mul {p N : k[X]} (hp : 0 < p.natDegree) (hN : N ≠ 0) (m : ℕ) :
     polyVal p (N * p ^ m) = polyVal p N + m := by rw [mul_comm, polyVal_mul_pow hp hN m, add_comm]
+
 @[simp, grind =] theorem polyVal_X_eq_natTrailingDegree (N : k[X]) :
     polyVal (Polynomial.X : k[X]) N = N.natTrailingDegree := by
   rcases eq_or_ne N 0 with rfl | hN; · simp
@@ -147,6 +167,7 @@ theorem polyVal_pow_mul {p N : k[X]} (hp : 0 < p.natDegree) (hN : N ≠ 0) (m : 
     Polynomial.coeff_eq_zero_of_lt_natTrailingDegree hd, ?_⟩
   rw [Polynomial.X_pow_dvd_iff]; push Not
   exact ⟨N.natTrailingDegree, Nat.lt_succ_self _, Polynomial.coeff_natTrailingDegree_ne_zero.mpr hN⟩
+
 theorem exists_eq_X_pow_mul_coeff_zero_ne_zero {N : k[X]} (hN : N ≠ 0) :
     ∃ M : k[X], M.coeff 0 ≠ 0 ∧ N = Polynomial.X ^ N.natTrailingDegree * M := by
   obtain ⟨M, hM⟩ := Polynomial.X_pow_dvd_iff.mpr fun (d : ℕ) hd ↦
@@ -162,21 +183,28 @@ variable {k : Type*} [Field k]
 /-- The $p(t)$-adic norm $|N|_{p(t)} = q^{-\deg(p) \nu_p(N)}$ (with $|0|_{p(t)} = 0$) on $k[T]$. -/
 noncomputable def polyPadicNorm (q : ℝ) (p N : k[X]) : ℝ :=
   @ite _ (N = 0) (Classical.propDecidable _) 0 ((q ^ p.natDegree) ^ (-(polyVal p N : ℤ)))
+
 lemma polyPadicNorm_def (q : ℝ) (p N : k[X]) : polyPadicNorm q p N =
     @ite _ (N = 0) (Classical.propDecidable _) 0 ((q ^ p.natDegree) ^ (-(polyVal p N : ℤ))) := rfl
+
 @[simp, grind =] theorem polyPadicNorm_zero (q : ℝ) (p : k[X]) :
     polyPadicNorm q p 0 = 0 := ite_eq_left rfl
+
 theorem polyPadicNorm_of_ne_zero (q : ℝ) (p : k[X]) {N : k[X]} (hN : N ≠ 0) :
     polyPadicNorm q p N = (q ^ p.natDegree) ^ (-(polyVal p N : ℤ)) := ite_eq_right hN
+
 theorem polyPadicNorm_nonneg {q : ℝ} (hq : 0 ≤ q) (p N : k[X]) : 0 ≤ polyPadicNorm q p N := by
   rcases eq_or_ne N 0 with rfl | hN <;>
     [simp; exact polyPadicNorm_of_ne_zero q p hN ▸ zpow_nonneg (pow_nonneg hq _) _]
+
 theorem polyPadicNorm_pos {q : ℝ} (hq : 0 < q) (p : k[X]) {N : k[X]} (hN : N ≠ 0) :
     0 < polyPadicNorm q p N := polyPadicNorm_of_ne_zero q p hN ▸ zpow_pos (pow_pos hq _) _
+
 theorem polyPadicNorm_X (q : ℝ) {N : k[X]} (hN : N ≠ 0) :
     polyPadicNorm q (Polynomial.X : k[X]) N = q ^ (-(N.natTrailingDegree : ℤ)) := by
   rw [polyPadicNorm_of_ne_zero q Polynomial.X hN, Polynomial.natDegree_X, pow_one,
     polyVal_X_eq_natTrailingDegree]
+
 theorem infNorm_mul_polyPadicNorm_X {q : ℝ} (hq : q ≠ 0) {N : k[X]} (hN : N ≠ 0) :
     infNorm q (RatFunc.toLaurentInf k (algebraMap k[X] (RatFunc k) N)) *
       polyPadicNorm q (Polynomial.X : k[X]) N = q ^ ((N.natDegree : ℤ) - N.natTrailingDegree) := by
@@ -191,46 +219,61 @@ variable {k : Type*} [Field k]
 noncomputable def padicLittlewoodProd (q : ℝ) (p : k[X]) (Θ : LaurentSeries k) (N : k[X]) : ℝ :=
   infNorm q (RatFunc.toLaurentInf k (algebraMap k[X] (RatFunc k) N)) * polyPadicNorm q p N *
     infNorm q (infFracPart k (RatFunc.toLaurentInf k (algebraMap k[X] (RatFunc k) N) * Θ))
+
 lemma padicLittlewoodProd_def (q : ℝ) (p : k[X]) (Θ : LaurentSeries k) (N : k[X]) :
     padicLittlewoodProd q p Θ N =
       infNorm q (RatFunc.toLaurentInf k (algebraMap k[X] (RatFunc k) N)) * polyPadicNorm q p N *
         infNorm q (infFracPart k (RatFunc.toLaurentInf k (algebraMap k[X] (RatFunc k) N) * Θ)) :=
   rfl
+
 @[simp, grind =] theorem padicLittlewoodProd_zero (q : ℝ) (p : k[X]) (Θ : LaurentSeries k) :
     padicLittlewoodProd q p Θ 0 = 0 := by simp [padicLittlewoodProd_def]
+
 theorem padicLittlewoodProd_nonneg {q : ℝ} (hq : 0 ≤ q) (p : k[X]) (Θ : LaurentSeries k)
     (N : k[X]) : 0 ≤ padicLittlewoodProd q p Θ N :=
   mul_nonneg (mul_nonneg (infNorm_nonneg hq _) (polyPadicNorm_nonneg hq p N)) (infNorm_nonneg hq _)
+
 /-- The $p(t)$-adic Littlewood infimum over nonzero $N \in k[X]$. -/
 noncomputable def padicLittlewoodInf (q : ℝ) (p : k[X]) (Θ : LaurentSeries k) : ℝ :=
   sInf (Set.range (fun N : {f : k[X] // f ≠ 0} ↦ padicLittlewoodProd q p Θ N.1))
+
 lemma padicLittlewoodInf_def (q : ℝ) (p : k[X]) (Θ : LaurentSeries k) : padicLittlewoodInf q p Θ =
     sInf (Set.range (fun N : {f : k[X] // f ≠ 0} ↦ padicLittlewoodProd q p Θ N.1)) := rfl
+
 /-- The $t$-adic Littlewood infimum (`p = X`). -/
 noncomputable def tAdicLittlewoodInf (q : ℝ) (Θ : LaurentSeries k) : ℝ :=
   padicLittlewoodInf q Polynomial.X Θ
+
 lemma tAdicLittlewoodInf_def (q : ℝ) (Θ : LaurentSeries k) :
     tAdicLittlewoodInf q Θ = padicLittlewoodInf q Polynomial.X Θ := rfl
+
 /-- $\Theta \in k((T^{-1}))$ satisfies $p(t)$-LC with base $q$. -/
 def SatisfiesPadicLittlewood (q : ℝ) (p : k[X]) (Θ : LaurentSeries k) : Prop :=
   padicLittlewoodInf q p Θ = 0
+
 lemma satisfiesPadicLittlewood_def (q : ℝ) (p : k[X]) (Θ : LaurentSeries k) :
     SatisfiesPadicLittlewood q p Θ ↔ padicLittlewoodInf q p Θ = 0 := Iff.rfl
+
 /-- $\Theta \in k((T^{-1}))$ satisfies $t$-LC with base $q$. -/
 def SatisfiesTAdicLittlewood (q : ℝ) (Θ : LaurentSeries k) : Prop :=
   SatisfiesPadicLittlewood q Polynomial.X Θ
+
 lemma satisfiesTAdicLittlewood_def (q : ℝ) (Θ : LaurentSeries k) :
     SatisfiesTAdicLittlewood q Θ ↔ SatisfiesPadicLittlewood q Polynomial.X Θ := Iff.rfl
+
 /-- **The Function-Field $p(t)$-adic Littlewood Conjecture** ($p(t)$-LC). -/
 def FunctionFieldPadicLittlewoodConjecture : Prop :=
   ∀ (K : Type) [Field K] [Fintype K] (Θ : LaurentSeries K) (p : K[X]),
     Irreducible p → SatisfiesPadicLittlewood (Fintype.card K : ℝ) p Θ
+
 lemma functionFieldPadicLittlewoodConjecture_def : FunctionFieldPadicLittlewoodConjecture ↔
     ∀ (K : Type) [Field K] [Fintype K] (Θ : LaurentSeries K) (p : K[X]),
       Irreducible p → SatisfiesPadicLittlewood (Fintype.card K : ℝ) p Θ := Iff.rfl
+
 theorem padicLittlewoodInf_nonneg {q : ℝ} (hq : 0 ≤ q) (p : k[X]) (Θ : LaurentSeries k) :
     0 ≤ padicLittlewoodInf q p Θ :=
   Real.sInf_nonneg fun _ ⟨N, hN⟩ ↦ hN ▸ padicLittlewoodProd_nonneg hq p Θ N.1
+
 theorem le_padicLittlewoodInf_iff {q : ℝ} (hq : 0 ≤ q) (p : k[X]) (Θ : LaurentSeries k) {c : ℝ} :
     c ≤ padicLittlewoodInf q p Θ ↔ ∀ N : k[X], N ≠ 0 → c ≤ padicLittlewoodProd q p Θ N := by
   let f : {f : k[X] // f ≠ 0} → ℝ := fun N ↦ padicLittlewoodProd q p Θ N.1
@@ -239,9 +282,11 @@ theorem le_padicLittlewoodInf_iff {q : ℝ} (hq : 0 ≤ q) (p : k[X]) (Θ : Laur
   have hne : (Set.range f).Nonempty := ⟨f ⟨1, one_ne_zero⟩, ⟨⟨1, one_ne_zero⟩, rfl⟩⟩
   rw [padicLittlewoodInf_def]; change c ≤ sInf (Set.range f) ↔ _; rw [le_csInf_iff hbdd hne]
   exact ⟨fun h N hN ↦ h (f ⟨N, hN⟩) ⟨⟨N, hN⟩, rfl⟩, fun h _ ⟨N, hN⟩ ↦ hN ▸ h N.1 N.2⟩
+
 theorem padicLittlewoodInf_le_of_ne_zero {q : ℝ} (hq : 0 ≤ q) (p : k[X]) (Θ : LaurentSeries k)
     {N : k[X]} (hN : N ≠ 0) : padicLittlewoodInf q p Θ ≤ padicLittlewoodProd q p Θ N :=
   csInf_le ⟨0, fun _ ⟨M, hM⟩ ↦ hM ▸ padicLittlewoodProd_nonneg hq p Θ M.1⟩ ⟨⟨N, hN⟩, rfl⟩
+
 theorem satisfiesPadicLittlewood_iff_forall_pos {q : ℝ} (hq : 0 ≤ q) (p : k[X])
     (Θ : LaurentSeries k) : SatisfiesPadicLittlewood q p Θ ↔
       ∀ ε > (0 : ℝ), ∃ N : k[X], N ≠ 0 ∧ padicLittlewoodProd q p Θ N < ε := by
@@ -252,6 +297,7 @@ theorem satisfiesPadicLittlewood_iff_forall_pos {q : ℝ} (hq : 0 ≤ q) (p : k[
   · obtain ⟨_, ⟨N, rfl⟩, hN⟩ := exists_lt_of_csInf_lt hne (h ▸ hε); exact ⟨N.1, N.2, hN⟩
   · refine le_of_forall_pos_le_add fun ε hε ↦ ?_; obtain ⟨N, hN, hprod⟩ := h ε hε; rw [zero_add]
     exact (padicLittlewoodInf_le_of_ne_zero hq p Θ hN).trans hprod.le
+
 /-- Every rational function $f \in k(T)$ satisfies $p(t)$-LC for all $q \ge 0$ and $p \in k[T]$. -/
 theorem satisfiesPadicLittlewood_toLaurentInf_ratFunc {q : ℝ} (hq : 0 ≤ q) (p : k[X])
     (f : RatFunc k) : SatisfiesPadicLittlewood q p (RatFunc.toLaurentInf k f) := by
@@ -263,11 +309,13 @@ theorem satisfiesPadicLittlewood_toLaurentInf_ratFunc {q : ℝ} (hq : 0 ≤ q) (
       (RatFunc.denom_ne_zero f))
   rw [padicLittlewoodProd_def, ← map_mul, hmul, infFracPart_toLaurentInf_poly, infNorm_zero,
     mul_zero]; exact hε
+
 /-- Active positive witness over $\mathbb{F}_2$: $T^{-1}$ satisfies `p`-LC for all $p$. -/
 theorem satisfiesPadicLittlewood_inv_X_zmod2 (p : (ZMod 2)[X]) :
     SatisfiesPadicLittlewood 2 p (HahnSeries.single (1 : ℤ) (1 : ZMod 2)) := by
   simpa [RatFunc.toLaurentInf_inv_X] using satisfiesPadicLittlewood_toLaurentInf_ratFunc
     (k := ZMod 2) (by norm_num : (0 : ℝ) ≤ 2) p (RatFunc.X : RatFunc (ZMod 2))⁻¹
+
 /-- Closed-form exponent for `padicLittlewoodProd q X Θ (X ^ e * M)`. -/
 theorem tAdicLittlewoodProd_eq_zpow {q : ℝ} (hq : q ≠ 0) (Θ : LaurentSeries k) {e : ℕ} {M : k[X]}
     (hM : M.coeff 0 ≠ 0) (hR : infFracPart k (RatFunc.toLaurentInf k
@@ -282,6 +330,7 @@ theorem tAdicLittlewoodProd_eq_zpow {q : ℝ} (hq : q ≠ 0) (Θ : LaurentSeries
     Polynomial.natTrailingDegree_mul hXe hM0, Polynomial.natTrailingDegree_X_pow,
     Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr hM), add_zero, infNorm_of_ne_zero q hR,
     ← zpow_add₀ hq]; congr 1; omega
+
 /-- Lower-bound criterion for `tAdicLittlewoodInf`. -/
 theorem le_tAdicLittlewoodInf_of_forall_infDeg {q : ℝ} (hq : 1 < q) (Θ : LaurentSeries k) (L : ℤ)
     (h : ∀ (e : ℕ) (M : k[X]), M.coeff 0 ≠ 0 →
@@ -300,32 +349,40 @@ section BaseChange
 /-- Coefficientwise base change of a Laurent series along `φ : k →+* K`. -/
 noncomputable def mapLaurent {k K : Type*} [CommSemiring k] [CommSemiring K] (φ : k →+* K) :
     LaurentSeries k →+* LaurentSeries K := HahnSeries.mapRingHom φ
+
 lemma mapLaurent_def {k K : Type*} [CommSemiring k] [CommSemiring K] (φ : k →+* K) :
     mapLaurent φ = HahnSeries.mapRingHom φ := rfl
+
 @[simp, grind =] theorem coeff_mapLaurent {k K : Type*} [CommSemiring k] [CommSemiring K]
     (φ : k →+* K) (Θ : LaurentSeries k) (n : ℤ) :
     (mapLaurent φ Θ).coeff n = φ (Θ.coeff n) := HahnSeries.coeff_mapRingHom φ Θ n
+
 theorem mapLaurent_eq_zero_iff {k K : Type*} [Field k] [Field K] (φ : k →+* K)
     {Θ : LaurentSeries k} : mapLaurent φ Θ = 0 ↔ Θ = 0 :=
   map_eq_zero_iff (mapLaurent φ) (HahnSeries.mapRingHom_injective φ.injective)
+
 theorem infDeg_mapLaurent {k K : Type*} [Field k] [Field K] (φ : k →+* K) (Θ : LaurentSeries k) :
     infDeg (mapLaurent φ Θ) = infDeg Θ := by
   rw [infDeg_def, infDeg_def, mapLaurent_def, HahnSeries.mapRingHom_apply,
     HahnSeries.order_map_of_injective _ φ.injective]
+
 theorem infNorm_mapLaurent {k K : Type*} [Field k] [Field K] (φ : k →+* K) (q : ℝ)
     (Θ : LaurentSeries k) : infNorm q (mapLaurent φ Θ) = infNorm q Θ := by
   rcases eq_or_ne Θ 0 with rfl | hΘ; · simp
   rw [infNorm_of_ne_zero q (mt (mapLaurent_eq_zero_iff φ).mp hΘ), infNorm_of_ne_zero q hΘ,
     infDeg_mapLaurent]
+
 theorem mapLaurent_toLaurentInf_poly {k K : Type*} [Field k] [Field K] (φ : k →+* K) (N : k[X]) :
     mapLaurent φ (RatFunc.toLaurentInf k (algebraMap k[X] (RatFunc k) N)) =
       RatFunc.toLaurentInf K (algebraMap K[X] (RatFunc K) (N.map φ)) := by
   ext n; rw [coeff_mapLaurent, RatFunc.coeff_toLaurentInf_poly, RatFunc.coeff_toLaurentInf_poly]
   split_ifs with hn <;> [exact (Polynomial.coeff_map φ _).symm; exact map_zero φ]
+
 theorem infFracPart_mapLaurent {k K : Type*} [CommSemiring k] [CommSemiring K] (φ : k →+* K)
     (Θ : LaurentSeries k) : infFracPart K (mapLaurent φ Θ) = mapLaurent φ (infFracPart k Θ) := by
   ext n; rw [coeff_infFracPart, coeff_mapLaurent, coeff_mapLaurent, coeff_infFracPart]
   split_ifs with hn <;> [rfl; exact (map_zero φ).symm]
+
 private lemma natTrailingDegree_map_eq {k K : Type*} [Field k] [Field K] (φ : k →+* K) (N : k[X]) :
     (N.map φ).natTrailingDegree = N.natTrailingDegree := by
   rcases eq_or_ne N 0 with rfl | hN; · simp
@@ -336,6 +393,7 @@ private lemma natTrailingDegree_map_eq {k K : Type*} [Field k] [Field K] (φ : k
   · have hnz := Polynomial.coeff_natTrailingDegree_ne_zero.mpr
       ((Polynomial.map_ne_zero hN) : N.map φ ≠ 0)
     rwa [Polynomial.coeff_map, ne_eq, map_eq_zero_iff φ φ.injective] at hnz
+
 private lemma coeff_toInf_mul {k : Type*} [Field k] (N : k[X]) (Θ : LaurentSeries k)
     {M : ℕ} (hM : N.natDegree < M) (n : ℤ) :
     (toInf k N * Θ).coeff n = ∑ i ∈ Finset.range M, N.coeff i * Θ.coeff (n + i) := by
@@ -411,6 +469,7 @@ theorem tAdicLittlewoodInf_map_eq {k K : Type*} [Field k] [Field K] (φ : k →+
     · rw [infNorm_toLaurentInf_poly q hN'0, infNorm_toLaurentInf_poly q hN]
       exact pow_le_pow_right₀ hq.le hdeg'
     · rw [polyPadicNorm_X q hN'0, polyPadicNorm_X q hN, zpow_le_zpow_iff_right₀ hq]; omega
+
 /-- Field-extension invariance of `SatisfiesTAdicLittlewood` for `1 < q`. -/
 theorem satisfiesTAdicLittlewood_map_iff {k K : Type*} [Field k] [Field K] (φ : k →+* K)
     {q : ℝ} (hq : 1 < q) (Θ : LaurentSeries k) :
@@ -427,24 +486,31 @@ variable {k : Type*} [Field k]
 noncomputable def substInv (p : k[X]) (Θ : LaurentSeries k) : LaurentSeries k :=
   PowerSeries.heval (RatFunc.toLaurentInf k (algebraMap k[X] (RatFunc k) p))⁻¹
     (toPowerSeriesLinearMap k (infFracPart k Θ))
+
 lemma substInv_def (p : k[X]) (Θ : LaurentSeries k) : substInv p Θ =
     PowerSeries.heval (RatFunc.toLaurentInf k (algebraMap k[X] (RatFunc k) p))⁻¹
       (toPowerSeriesLinearMap k (infFracPart k Θ)) := rfl
+
 @[simp, grind =] theorem substInv_zero (p : k[X]) : substInv p (0 : LaurentSeries k) = 0 := by
   rw [substInv_def, map_zero, map_zero, map_zero]
+
 theorem substInv_add (p : k[X]) (Θ₁ Θ₂ : LaurentSeries k) :
     substInv p (Θ₁ + Θ₂) = substInv p Θ₁ + substInv p Θ₂ := by
   rw [substInv_def, map_add, map_add, map_add, substInv_def, substInv_def]
+
 theorem substInv_smul (p : k[X]) (c : k) (Θ : LaurentSeries k) :
     substInv p (c • Θ) = c • substInv p Θ := by
   rw [substInv_def, map_smul, map_smul, map_smul, substInv_def]
+
 @[simp, grind =] theorem substInv_infFracPart (p : k[X]) (Θ : LaurentSeries k) :
     substInv p (infFracPart k Θ) = substInv p Θ := by
   rw [substInv_def, infFracPart_infFracPart, substInv_def]
+
 private lemma toInf_ne_zero {p : k[X]} (hp : 0 < p.natDegree) : toInf k p ≠ 0 :=
   (map_ne_zero_iff _ (RatFunc.toLaurentInf_injective k)).mpr
     ((map_ne_zero_iff _ (IsFractionRing.injective k[X] (RatFunc k))).mpr
       (Polynomial.ne_zero_of_natDegree_gt hp))
+
 private lemma inv_toInf_orderTop_pos {p : k[X]} (hp : 0 < p.natDegree) :
     (0 : WithTop ℤ) < (toInf k p)⁻¹.orderTop := by
   have hord : (toInf k p)⁻¹.order = p.natDegree := by
@@ -453,6 +519,7 @@ private lemma inv_toInf_orderTop_pos {p : k[X]} (hp : 0 < p.natDegree) :
     rw [hp_deg, infDeg_def] at h; omega
   rw [← HahnSeries.order_eq_orderTop_of_ne_zero (inv_ne_zero (toInf_ne_zero hp)), hord]
   exact WithTop.coe_pos.mpr (Int.natCast_pos.mpr hp)
+
 private lemma coeff_heval_of_lt {x : LaurentSeries k} (hx : (0 : WithTop ℤ) < x.orderTop)
     (f : PowerSeries k) {n : ℤ} (hn : n < 0) : (PowerSeries.heval x f).coeff n = 0 := by
   rw [PowerSeries.coeff_heval]; refine finsum_eq_zero_of_forall_eq_zero fun m ↦ ?_
@@ -462,6 +529,7 @@ private lemma coeff_heval_of_lt {x : LaurentSeries k} (hx : (0 : WithTop ℤ) < 
   rcases m with _ | m; · simp [hn]
   exact lt_of_lt_of_le (WithTop.coe_lt_zero.mpr hn)
     (le_trans (nsmul_nonneg hx.le (m + 1)) HahnSeries.orderTop_nsmul_le_orderTop_pow)
+
 theorem coeff_substInv_of_le_zero {p : k[X]} (hp : 0 < p.natDegree) (Θ : LaurentSeries k)
     {n : ℤ} (hn : n ≤ 0) : (substInv p Θ).coeff n = 0 := by
   rcases lt_or_eq_of_le hn with hlt | rfl
@@ -526,6 +594,7 @@ theorem infDeg_substInv {p : k[X]} (hp : 0 < p.natDegree) {R : LaurentSeries k}
       infDeg_mul (pow_ne_zero (r + 1) hx) hg_ne, infDeg_pow hx (r + 1), hx_deg, hlead_deg,
       infDeg_def, infDeg_def, ← hr_coe, Nat.cast_add, Nat.cast_one]; nlinarith
   exact ⟨add_ne_zero_of_infDeg_lt hlt, (infDeg_add_eq_left hlead_ne htail hlt).trans hlead_deg⟩
+
 private lemma toInf_X_mul_substInv {p : k[X]} (hp : 0 < p.natDegree) (Θ : LaurentSeries k) :
     toInf k p * substInv p Θ = toInf k (Polynomial.C (Θ.coeff 1)) +
       substInv p (infFracPart k (toInf k Polynomial.X * Θ)) := by
@@ -546,6 +615,7 @@ private lemma toInf_X_mul_substInv {p : k[X]} (hp : 0 < p.natDegree) (Θ : Laure
   have hmul := congrArg (toInf k p * ·) heval_eq
   rw [← mul_assoc, mul_inv_cancel₀ (toInf_ne_zero hp), one_mul, hC1] at hmul
   simpa only [substInv_def, toInf_apply, infFracPart_infFracPart, R₁] using hmul
+
 private lemma toInf_X_pow_mul_substInv {p : k[X]} (hp : 0 < p.natDegree) (d : ℕ)
     {Θ : LaurentSeries k} (hΘ : ∀ n ≤ 0, Θ.coeff n = 0) :
     toInf k (p ^ d) * substInv p Θ =
@@ -602,6 +672,7 @@ theorem toLaurentInf_comp_mul_substInv {p : k[X]} (hp : 0 < p.natDegree) {Θ : L
     rw [hc, map_smul, map_smul, Polynomial.smul_eq_C_mul, Polynomial.mul_comp,
       Polynomial.mul_comp, Polynomial.C_comp, Polynomial.X_pow_comp, substInv_smul,
       map_mul, mul_assoc, toInf_X_pow_mul_substInv hp d hΘ, mul_add, ← map_mul, hsm]
+
 theorem infFracPart_toLaurentInf_comp_mul_substInv {p : k[X]} (hp : 0 < p.natDegree)
     {Θ : LaurentSeries k} (hΘ : ∀ n ≤ 0, Θ.coeff n = 0) (M : k[X]) :
     infFracPart k (RatFunc.toLaurentInf k (algebraMap k[X] (RatFunc k) (M.comp p)) *
@@ -685,6 +756,7 @@ private lemma comp_ne_zero_of_natDegree_pos {p f : k[X]} (hp : 0 < p.natDegree) 
   rcases Polynomial.comp_eq_zero_iff.mp h with rfl | ⟨_, hpC⟩
   · exact hf rfl
   · rw [hpC, Polynomial.natDegree_C] at hp; exact lt_irrefl 0 hp
+
 private lemma basePDecomp_inj {p : k[X]} (hp : 0 < p.natDegree) (f : Fin p.natDegree → k[X]) :
     ∀ a ∈ (Finset.univ : Finset (Fin p.natDegree)), ∀ b ∈ (Finset.univ : Finset (Fin p.natDegree)),
       Polynomial.X ^ a.1 * (f a).comp p ≠ 0 → Polynomial.X ^ b.1 * (f b).comp p ≠ 0 →
@@ -701,6 +773,7 @@ private lemma basePDecomp_inj {p : k[X]} (hp : 0 < p.natDegree) (f : Fin p.natDe
   rw [Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt a.2,
     Nat.mod_eq_of_lt b.2] at hmod
   exact hab (Fin.ext hmod)
+
 private lemma basePDecomp_sum_ne_zero_and_deg_le {p : k[X]} (hp : 0 < p.natDegree)
     (f : Fin p.natDegree → k[X]) {j : Fin p.natDegree} (hj : f j ≠ 0) :
     ∑ i : Fin p.natDegree, Polynomial.X ^ i.1 * (f i).comp p ≠ 0 ∧
@@ -721,6 +794,7 @@ private lemma basePDecomp_sum_ne_zero_and_deg_le {p : k[X]} (hp : 0 < p.natDegre
       (comp_ne_zero_of_natDegree_pos hp hj), Polynomial.natDegree_X_pow,
       Polynomial.natDegree_comp, Nat.mul_comm]
   exact ⟨hne, hdeg ▸ hle⟩
+
 /-- Uniqueness of the base-`p` polynomial decomposition. -/
 theorem eq_of_sum_X_pow_mul_comp_eq {p : k[X]} (hp : 0 < p.natDegree)
     {f g : Fin p.natDegree → k[X]}
@@ -730,6 +804,7 @@ theorem eq_of_sum_X_pow_mul_comp_eq {p : k[X]} (hp : 0 < p.natDegree)
   have h0 : ∑ i : Fin p.natDegree, Polynomial.X ^ i.1 * (f i - g i).comp p = 0 := by
     simp_rw [Polynomial.sub_comp, mul_sub, Finset.sum_sub_distrib, h, sub_self]
   exact (basePDecomp_sum_ne_zero_and_deg_le hp (fun i ↦ f i - g i) (sub_ne_zero.mpr hne)).1 h0
+
 private lemma basePDecomp_natDegree_and_polyVal {p N : k[X]} (hp : 0 < p.natDegree)
     {f : Fin p.natDegree → k[X]} (hN : N = ∑ j : Fin p.natDegree, Polynomial.X ^ j.1 * (f j).comp p)
     {j : Fin p.natDegree} (hj : f j ≠ 0) :
@@ -744,6 +819,7 @@ private lemma basePDecomp_natDegree_and_polyVal {p N : k[X]} (hp : 0 < p.natDegr
       rw [Polynomial.mul_comp, Polynomial.X_pow_comp]; ring
   exact (pow_dvd_iff_le_polyVal (by simp) hj).mp
     ⟨g j, congrFun (eq_of_sum_X_pow_mul_comp_eq hp hN') j⟩
+
 private lemma polyVal_comp_of_coeff_zero_ne_zero {p M : k[X]} (hp : 0 < p.natDegree)
     (hM : M.coeff 0 ≠ 0) : polyVal p (M.comp p) = 0 := by
   rw [polyVal_eq_iff hp (comp_ne_zero_of_natDegree_pos hp fun h ↦ hM (by simp [h])),
@@ -900,6 +976,7 @@ theorem padicLittlewoodInf_substInv_eq_pow {q : ℝ} (hq : 1 < q) {p : k[X]}
     (hp : 0 < p.natDegree) {Θ : LaurentSeries k} (hΘ : ∀ n ≤ 0, Θ.coeff n = 0) :
     padicLittlewoodInf q p (substInv p Θ) = (tAdicLittlewoodInf q Θ) ^ p.natDegree :=
   le_antisymm (padicLittlewoodInf_substInv_le hq hp hΘ) (le_padicLittlewoodInf_substInv hq hp hΘ)
+
 /-- Exact exponent corollary: if $\mathrm{inf}_T(\Theta) = q^{-l}$, then
 $\mathrm{inf}_p(\Theta(p)) = q^{-l \deg p}$. -/
 theorem padicLittlewoodInf_substInv_eq_zpow {q : ℝ} (hq : 1 < q) {p : k[X]}
@@ -907,6 +984,7 @@ theorem padicLittlewoodInf_substInv_eq_zpow {q : ℝ} (hq : 1 < q) {p : k[X]}
     (hinf : tAdicLittlewoodInf q Θ = q ^ (-l)) :
     padicLittlewoodInf q p (substInv p Θ) = q ^ (-(l * p.natDegree)) := by
   rw [padicLittlewoodInf_substInv_eq_pow hq hp hΘ, hinf, ← zpow_natCast, ← zpow_mul]; congr 1; ring
+
 /-- Counterexample transfer: if $\Theta$ fails $t$-LC, then $\Theta(p)$ fails $p(t)$-LC. -/
 theorem not_satisfiesPadicLittlewood_substInv {q : ℝ} (hq : 1 < q) {p : k[X]}
     (hp : 0 < p.natDegree) {Θ : LaurentSeries k} (hΘ : ∀ n ≤ 0, Θ.coeff n = 0)
@@ -915,6 +993,7 @@ theorem not_satisfiesPadicLittlewood_substInv {q : ℝ} (hq : 1 < q) {p : k[X]}
     rw [satisfiesTAdicLittlewood_def, satisfiesPadicLittlewood_def, ← tAdicLittlewoodInf_def]
     rw [satisfiesPadicLittlewood_def, padicLittlewoodInf_substInv_eq_pow hq hp hΘ] at hsat
     exact eq_zero_of_pow_eq_zero hsat
+
 /-- Active witness for `substInv` and Robertson's theorem over $\mathbb{F}_2$. -/
 theorem satisfiesPadicLittlewood_substInv_inv_X_zmod2 :
     let p : (ZMod 2)[X] := Polynomial.X ^ 2 + Polynomial.X + 1

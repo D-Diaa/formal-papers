@@ -235,6 +235,7 @@ theorem hit_iUnion {ι : Sort*} (Q : ι → Set X) : hit (⋃ i, Q i) = ⋃ i, h
   ext A; simp [Set.Nonempty, Set.subset_def]
 
 @[simp, grind =] theorem miss_univ : miss (Set.univ : Set X) = Set.univ := by ext A; simp
+
 @[simp, grind =] theorem hit_empty : hit (∅ : Set X) = ∅ := by ext A; simp
 
 @[simp, grind =] theorem hit_univ : hit (Set.univ : Set X) = Set.univ := by

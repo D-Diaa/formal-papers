@@ -102,24 +102,29 @@ def ScaleCaputoIntegrable (α a : ℝ) (g : ℝ → ℝ) (f : ℝ → E) (x : �
 theorem scaleRiemannLiouvilleIntegrable_of_le {α a x : ℝ} (h : x ≤ a) (g : ℝ → ℝ) (f : ℝ → E) :
     ScaleRiemannLiouvilleIntegrable α a g f x := by
   rw [scaleRiemannLiouvilleIntegrable_iff, Ioo_eq_empty_of_le h]; exact integrableOn_empty
+
 /-- At $x = a$, every function is `ScaleRiemannLiouvilleIntegrable`. -/
 theorem scaleRiemannLiouvilleIntegrable_same (α a : ℝ) (g : ℝ → ℝ) (f : ℝ → E) :
     ScaleRiemannLiouvilleIntegrable α a g f a := scaleRiemannLiouvilleIntegrable_of_le le_rfl g f
+
 /-- The zero function is `ScaleRiemannLiouvilleIntegrable` everywhere. -/
 theorem scaleRiemannLiouvilleIntegrable_zero (α a : ℝ) (g : ℝ → ℝ) (x : ℝ) :
     ScaleRiemannLiouvilleIntegrable α a g (0 : ℝ → E) x := by
   simp [scaleRiemannLiouvilleIntegrable_iff]
+
 /-- `ScaleRiemannLiouvilleIntegrable` is closed under negation. -/
 theorem ScaleRiemannLiouvilleIntegrable.neg {α a x : ℝ} {g : ℝ → ℝ} {f : ℝ → E}
     (hf : ScaleRiemannLiouvilleIntegrable α a g f x) :
     ScaleRiemannLiouvilleIntegrable α a g (-f) x := by
   rw [scaleRiemannLiouvilleIntegrable_iff] at hf ⊢; simp_rw [Pi.neg_apply, smul_neg]; exact hf.neg
+
 /-- `ScaleRiemannLiouvilleIntegrable` is closed under real scalar multiplication. -/
 theorem ScaleRiemannLiouvilleIntegrable.const_smul {α a x : ℝ} {g : ℝ → ℝ} {f : ℝ → E} (c : ℝ)
     (hf : ScaleRiemannLiouvilleIntegrable α a g f x) :
     ScaleRiemannLiouvilleIntegrable α a g (c • f) x := by
   rw [scaleRiemannLiouvilleIntegrable_iff] at hf ⊢
   simp_rw [Pi.smul_apply, smul_comm _ c]; exact hf.smul c
+
 /-- `ScaleRiemannLiouvilleIntegrable` is closed under addition. -/
 theorem ScaleRiemannLiouvilleIntegrable.add {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (hf₁ : ScaleRiemannLiouvilleIntegrable α a g f₁ x)
@@ -127,6 +132,7 @@ theorem ScaleRiemannLiouvilleIntegrable.add {α a x : ℝ} {g : ℝ → ℝ} {f�
     ScaleRiemannLiouvilleIntegrable α a g (f₁ + f₂) x := by
   rw [scaleRiemannLiouvilleIntegrable_iff] at hf₁ hf₂ ⊢
   simp_rw [Pi.add_apply, smul_add]; exact hf₁.add hf₂
+
 /-- `ScaleRiemannLiouvilleIntegrable` is closed under subtraction. -/
 theorem ScaleRiemannLiouvilleIntegrable.sub {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (hf₁ : ScaleRiemannLiouvilleIntegrable α a g f₁ x)
@@ -139,21 +145,26 @@ theorem ScaleRiemannLiouvilleIntegrable.sub {α a x : ℝ} {g : ℝ → ℝ} {f�
 @[grind =] theorem scaleRiemannLiouvilleIntegral_of_le {α a x : ℝ} (h : x ≤ a)
     (g : ℝ → ℝ) (f : ℝ → E) : scaleRiemannLiouvilleIntegral α a g f x = 0 := by
   rw [scaleRiemannLiouvilleIntegral_def, Ioo_eq_empty_of_le h, setIntegral_empty]
+
 @[simp, grind =] theorem scaleRiemannLiouvilleIntegral_same (α a : ℝ) (g : ℝ → ℝ) (f : ℝ → E) :
     scaleRiemannLiouvilleIntegral α a g f a = 0 := scaleRiemannLiouvilleIntegral_of_le le_rfl g f
+
 @[simp, grind =] theorem scaleRiemannLiouvilleIntegral_zero (α a : ℝ) (g : ℝ → ℝ) (x : ℝ) :
     scaleRiemannLiouvilleIntegral α a g (0 : ℝ → E) x = 0 := by
   simp [scaleRiemannLiouvilleIntegral_def]
+
 @[simp, grind =] theorem scaleRiemannLiouvilleIntegral_neg
     (α a : ℝ) (g : ℝ → ℝ) (f : ℝ → E) (x : ℝ) :
     scaleRiemannLiouvilleIntegral α a g (-f) x = -scaleRiemannLiouvilleIntegral α a g f x := by
   simp [scaleRiemannLiouvilleIntegral_def, integral_neg]
+
 @[simp, grind =] theorem scaleRiemannLiouvilleIntegral_const_smul
     (α a c : ℝ) (g : ℝ → ℝ) (f : ℝ → E) (x : ℝ) :
     scaleRiemannLiouvilleIntegral α a g (c • f) x =
       c • scaleRiemannLiouvilleIntegral α a g f x := by
   rw [scaleRiemannLiouvilleIntegral_def, scaleRiemannLiouvilleIntegral_def, ← integral_smul]
   exact setIntegral_congr_fun measurableSet_Ioo fun t _ ↦ smul_comm _ c (f t)
+
 /-- Additivity of `scaleRiemannLiouvilleIntegral` on integrable functions. -/
 theorem scaleRiemannLiouvilleIntegral_add {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (hf₁ : ScaleRiemannLiouvilleIntegrable α a g f₁ x)
@@ -161,6 +172,7 @@ theorem scaleRiemannLiouvilleIntegral_add {α a x : ℝ} {g : ℝ → ℝ} {f₁
     scaleRiemannLiouvilleIntegral α a g (f₁ + f₂) x =
       scaleRiemannLiouvilleIntegral α a g f₁ x + scaleRiemannLiouvilleIntegral α a g f₂ x := by
   simp only [scaleRiemannLiouvilleIntegral_def, Pi.add_apply, smul_add]; exact integral_add hf₁ hf₂
+
 /-- Subtractivity of `scaleRiemannLiouvilleIntegral` on integrable functions. -/
 theorem scaleRiemannLiouvilleIntegral_sub {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (hf₁ : ScaleRiemannLiouvilleIntegrable α a g f₁ x)
@@ -173,27 +185,33 @@ theorem scaleRiemannLiouvilleIntegral_sub {α a x : ℝ} {g : ℝ → ℝ} {f₁
 theorem scaleCaputoIntegrable_of_le {α a x : ℝ} (h : x ≤ a) (g : ℝ → ℝ) (f : ℝ → E) :
     ScaleCaputoIntegrable α a g f x := by
   rw [scaleCaputoIntegrable_iff, Ioo_eq_empty_of_le h]; exact integrableOn_empty
+
 /-- At $x = a$, every function is `ScaleCaputoIntegrable`. -/
 theorem scaleCaputoIntegrable_same (α a : ℝ) (g : ℝ → ℝ) (f : ℝ → E) :
     ScaleCaputoIntegrable α a g f a := scaleCaputoIntegrable_of_le le_rfl g f
+
 /-- Constant functions are `ScaleCaputoIntegrable` everywhere. -/
 theorem scaleCaputoIntegrable_const (α a : ℝ) (g : ℝ → ℝ) (c : E) (x : ℝ) :
     ScaleCaputoIntegrable α a g (fun _ ↦ c) x := by simp [scaleCaputoIntegrable_iff]
+
 /-- The zero function is `ScaleCaputoIntegrable` everywhere. -/
 theorem scaleCaputoIntegrable_zero (α a : ℝ) (g : ℝ → ℝ) (x : ℝ) :
     ScaleCaputoIntegrable α a g (0 : ℝ → E) x := scaleCaputoIntegrable_const α a g 0 x
+
 /-- `ScaleCaputoIntegrable` is closed under negation. -/
 theorem ScaleCaputoIntegrable.neg {α a x : ℝ} {g : ℝ → ℝ} {f : ℝ → E}
     (hf : ScaleCaputoIntegrable α a g f x) : ScaleCaputoIntegrable α a g (-f) x := by
   rw [scaleCaputoIntegrable_iff] at hf ⊢
   have hneg : deriv (-f) = -deriv f := by ext t; exact deriv.neg
   rw [hneg]; simp_rw [Pi.neg_apply, smul_neg]; exact hf.neg
+
 /-- `ScaleCaputoIntegrable` is closed under real scalar multiplication. -/
 theorem ScaleCaputoIntegrable.const_smul {α a x : ℝ} {g : ℝ → ℝ} {f : ℝ → E} (c : ℝ)
     (hf : ScaleCaputoIntegrable α a g f x) : ScaleCaputoIntegrable α a g (c • f) x := by
   rw [scaleCaputoIntegrable_iff] at hf ⊢
   have hsmul : deriv (c • f) = c • deriv f := by ext t; exact deriv_const_smul_field c f
   rw [hsmul]; simp_rw [Pi.smul_apply, smul_comm _ c]; exact hf.smul c
+
 /-- `ScaleCaputoIntegrable` is closed under addition on functions differentiable on $(a, x)$. -/
 theorem ScaleCaputoIntegrable.add {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (hd₁ : DifferentiableOn ℝ f₁ (Ioo a x)) (hd₂ : DifferentiableOn ℝ f₂ (Ioo a x))
@@ -204,6 +222,7 @@ theorem ScaleCaputoIntegrable.add {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : 
   have hmem := Ioo_mem_nhds ht.1 ht.2
   dsimp only [Pi.add_apply]
   rw [← smul_add, deriv_add (hd₁.differentiableAt hmem) (hd₂.differentiableAt hmem)]
+
 /-- `ScaleCaputoIntegrable` is closed under subtraction on functions differentiable on $(a, x)$. -/
 theorem ScaleCaputoIntegrable.sub {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (hd₁ : DifferentiableOn ℝ f₁ (Ioo a x)) (hd₂ : DifferentiableOn ℝ f₂ (Ioo a x))
@@ -219,23 +238,29 @@ theorem ScaleCaputoIntegrable.sub {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : 
 @[grind =] theorem scaleCaputoDeriv_of_le {α a x : ℝ} (h : x ≤ a) (g : ℝ → ℝ) (f : ℝ → E) :
     scaleCaputoDeriv α a g f x = 0 := by
   rw [scaleCaputoDeriv_def, Ioo_eq_empty_of_le h, setIntegral_empty]
+
 @[simp, grind =] theorem scaleCaputoDeriv_same (α a : ℝ) (g : ℝ → ℝ) (f : ℝ → E) :
     scaleCaputoDeriv α a g f a = 0 := scaleCaputoDeriv_of_le le_rfl g f
+
 /-- `scaleCaputoDeriv` annihilates constant functions. -/
 @[simp] theorem scaleCaputoDeriv_const (α a : ℝ) (g : ℝ → ℝ) (c : E) (x : ℝ) :
     scaleCaputoDeriv α a g (fun _ ↦ c) x = 0 := by simp [scaleCaputoDeriv_def]
+
 @[simp, grind =] theorem scaleCaputoDeriv_zero (α a : ℝ) (g : ℝ → ℝ) (x : ℝ) :
     scaleCaputoDeriv α a g (0 : ℝ → E) x = 0 := scaleCaputoDeriv_const α a g 0 x
+
 @[simp, grind =] theorem scaleCaputoDeriv_neg (α a : ℝ) (g : ℝ → ℝ) (f : ℝ → E) (x : ℝ) :
     scaleCaputoDeriv α a g (-f) x = -scaleCaputoDeriv α a g f x := by
   rw [scaleCaputoDeriv_def, scaleCaputoDeriv_def, ← integral_neg]
   exact setIntegral_congr_fun measurableSet_Ioo fun _ _ ↦ by rw [deriv.neg, smul_neg]
+
 @[simp, grind =] theorem scaleCaputoDeriv_const_smul
     (α a c : ℝ) (g : ℝ → ℝ) (f : ℝ → E) (x : ℝ) :
     scaleCaputoDeriv α a g (c • f) x = c • scaleCaputoDeriv α a g f x := by
   rw [scaleCaputoDeriv_def, scaleCaputoDeriv_def, ← integral_smul]
   exact setIntegral_congr_fun measurableSet_Ioo fun _ _ ↦ by
     rw [deriv_const_smul_field c f, smul_comm]
+
 /-- Additivity of `scaleCaputoDeriv` on differentiable scale-Caputo integrable functions. -/
 theorem scaleCaputoDeriv_add {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (hd₁ : DifferentiableOn ℝ f₁ (Ioo a x)) (hd₂ : DifferentiableOn ℝ f₂ (Ioo a x))
@@ -246,6 +271,7 @@ theorem scaleCaputoDeriv_add {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : ℝ �
   refine setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
   have hmem := Ioo_mem_nhds ht.1 ht.2
   rw [deriv_add (hd₁.differentiableAt hmem) (hd₂.differentiableAt hmem), smul_add]
+
 /-- Subtractivity of `scaleCaputoDeriv` on differentiable scale-Caputo integrable functions. -/
 theorem scaleCaputoDeriv_sub {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (hd₁ : DifferentiableOn ℝ f₁ (Ioo a x)) (hd₂ : DifferentiableOn ℝ f₂ (Ioo a x))
@@ -262,15 +288,18 @@ theorem scaleCaputoDeriv_sub {α a x : ℝ} {g : ℝ → ℝ} {f₁ f₂ : ℝ �
 theorem scaleRiemannLiouvilleIntegrable_id_iff {α a : ℝ} {f : ℝ → E} {x : ℝ} :
     ScaleRiemannLiouvilleIntegrable α a id f x ↔ RiemannLiouvilleIntegrable α a f x := by
   simp [scaleRiemannLiouvilleIntegrable_iff, riemannLiouvilleIntegrable_iff]
+
 @[simp, grind =] theorem scaleRiemannLiouvilleIntegral_id (α a : ℝ) (f : ℝ → E) (x : ℝ) :
     scaleRiemannLiouvilleIntegral α a id f x = riemannLiouvilleIntegral α a f x := by
   simp [scaleRiemannLiouvilleIntegral_def, riemannLiouvilleIntegral_def]
+
 /-- At $g = \mathrm{id}$, `ScaleCaputoIntegrable` reduces to
 `RiemannLiouvilleIntegrable (1 - α) a (deriv f) x`. -/
 theorem scaleCaputoIntegrable_id_iff {α a : ℝ} {f : ℝ → E} {x : ℝ} :
     ScaleCaputoIntegrable α a id f x ↔ RiemannLiouvilleIntegrable (1 - α) a (deriv f) x := by
   rw [scaleCaputoIntegrable_iff, riemannLiouvilleIntegrable_iff]
   simp [show (1 : ℝ) - α - 1 = -α by ring]
+
 @[simp, grind =] theorem scaleCaputoDeriv_id (α a : ℝ) (f : ℝ → E) (x : ℝ) :
     scaleCaputoDeriv α a id f x = caputoDeriv α a f x := by
   rw [scaleCaputoDeriv_def, caputoDeriv_def, riemannLiouvilleIntegral_def]
@@ -289,6 +318,7 @@ theorem scaleRiemannLiouvilleIntegrable_congr {α a x : ℝ} {g₁ g₂ : ℝ �
     refine integrableOn_congr_fun (fun t ht ↦ ?_) measurableSet_Ioo
     have hg_oo := hg.mono Ioo_subset_Icc_self
     rw [hg_oo.deriv isOpen_Ioo ht, hg ⟨hax.le, le_rfl⟩, hg_oo ht, hf ht]
+
 /-- Local congruence of `scaleRiemannLiouvilleIntegral` when scales agree on $[a, x]$ and
 integrands agree on $(a, x)$. -/
 theorem scaleRiemannLiouvilleIntegral_congr {α a x : ℝ} {g₁ g₂ : ℝ → ℝ} {f₁ f₂ : ℝ → E}
@@ -300,6 +330,7 @@ theorem scaleRiemannLiouvilleIntegral_congr {α a x : ℝ} {g₁ g₂ : ℝ → 
     refine setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
     have hg_oo := hg.mono Ioo_subset_Icc_self
     rw [hg_oo.deriv isOpen_Ioo ht, hg ⟨hax.le, le_rfl⟩, hg_oo ht, hf ht]
+
 /-- Local congruence of `ScaleCaputoIntegrable` when scales agree on $[a, x]$ and functions agree
 on $(a, x)$. -/
 theorem scaleCaputoIntegrable_congr {α a x : ℝ} {g₁ g₂ : ℝ → ℝ} {f₁ f₂ : ℝ → E}
@@ -310,6 +341,7 @@ theorem scaleCaputoIntegrable_congr {α a x : ℝ} {g₁ g₂ : ℝ → ℝ} {f�
   · rw [scaleCaputoIntegrable_iff, scaleCaputoIntegrable_iff]
     refine integrableOn_congr_fun (fun t ht ↦ ?_) measurableSet_Ioo
     rw [hg ⟨hax.le, le_rfl⟩, hg (Ioo_subset_Icc_self ht), hf.deriv isOpen_Ioo ht]
+
 /-- Local congruence of `scaleCaputoDeriv` when scales agree on $[a, x]$ and functions agree on
 $(a, x)$. -/
 theorem scaleCaputoDeriv_congr {α a x : ℝ} {g₁ g₂ : ℝ → ℝ} {f₁ f₂ : ℝ → E}

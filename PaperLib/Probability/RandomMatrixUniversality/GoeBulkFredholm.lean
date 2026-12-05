@@ -8,21 +8,19 @@ import PaperLib.Probability.RandomMatrixUniversality.FredholmDyadic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Finite-Interval `2 × 2` Block GOE Fredholm Determinant Identities (Even and Odd `N`)
+# Finite-Interval `2 × 2` Block GOE Fredholm Determinant Identity (Even `N`)
 
 This module establishes the finite-interval `(Ioc a b) × Fin 2` `2 × 2` block Fredholm
 determinant identity for the squared GOE expectation of `∏ i, (1 - h (x_i))` on rescaled
-eigenvalues `x_i = √(N / 2) μ_i`, for ANY bounded measurable `h` supported on `Ioc a b` and
-BOTH parities of `N`:
+eigenvalues `x_i = √(N / 2) μ_i`, for even `N = 2 * (m + 1)` and bounded continuous `h`
+vanishing outside `Ioc a b` (`a < b`):
 1. `twBlockMeasIoc a b`: finite product measure `(volume.restrict (Ioc a b)).prod Measure.count`,
    with multiplicativity `measureFredholmDet_kernelCompSub_Ioc` via shifted `2^n`-cell dyadic
    approximations.
 2. `goeHermiteISmooth_eq_intervalIntegral`: `goeHermiteISmooth m x y = ∫ t in y..x, S_{2m}(t, y)`.
 3. `integral_goe_one_sub_sq_even_eq_fredholmDet`: for even `N = 2 * (m + 1)` and bounded
-   measurable `h` vanishing outside `Ioc a b`,
+   continuous `h` vanishing outside `Ioc a b` (`a < b`),
    `(E[∏ i, (1 - h(x_i))])^2 = det(I - h ⊗_R blockKernel2 (goeHermiteS (m+1)) ...)`.
-4. `goeOddS`, `goeOddD`, `goeOddISmooth`, `goeOddI`, and
-   `integral_goe_one_sub_sq_odd_eq_fredholmDet`: the exact odd-`N = 2 * m + 1` analogue.
 -/
 
 @[expose] public section

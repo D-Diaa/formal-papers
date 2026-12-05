@@ -35,7 +35,7 @@ strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 3. **Continuous 1-Cocycle Cohomology & Continuous Inflation--Restriction**: `ContinuousH1 A` via
    continuous 1-cocycles modulo coboundaries, injectivity of `H¹_cts → H¹`, exactness of
    continuous inflation--restriction for normal subgroups `N ◁ G`, and injectivity of continuous
-   restriction for `ad⁰ ρ` and `ad⁺ ρ`.
+   restriction whenever `H⁰(N, A) = 0`.
 
 ## Main definitions
 
@@ -61,10 +61,8 @@ strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
   `resH1ToInvariants_polarizedAdRep_injective`, `H1_eq_zero_of_finite_invertible_card`,
   `resH1ToInvariants_injective_of_coprime_index`: algebraic inflation--restriction and descent.
 * `continuousH1ToH1_injective`, `continuousInfRes_exact`,
-  `continuousRes_injective_of_invariants_eq_bot`, `continuous_adZeroRep_action`,
-  `continuous_polarizedAdRep_action`, `continuousRes_adZeroRep_injective`,
-  `continuousRes_polarizedAdRep_injective`: continuous inflation--restriction exactness and
-  restriction injectivity for `ad⁰ ρ` and `ad⁺ ρ`.
+  `continuousRes_injective_of_invariants_eq_bot`: injectivity of `H¹_cts → H¹`, continuous
+  inflation--restriction exactness, and continuous restriction injectivity when `H⁰(N, A) = 0`.
 
 ## References
 

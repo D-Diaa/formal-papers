@@ -916,6 +916,7 @@ def snd {R : Type*} (x : AsymTwoDimDialgebra R) : R := x.2
   Prod.ext h₁ h₂
 
 @[simp] theorem fst_mk {R : Type*} (x₀ x₁ : R) : (mk x₀ x₁).fst = x₀ := rfl
+
 @[simp] theorem snd_mk {R : Type*} (x₀ x₁ : R) : (mk x₀ x₁).snd = x₁ := rfl
 
 section Instances
@@ -934,14 +935,23 @@ instance instNontrivial [Nontrivial R] : Nontrivial (AsymTwoDimDialgebra R) :=
   inferInstanceAs (Nontrivial (R × R))
 
 @[simp] theorem fst_zero : (0 : AsymTwoDimDialgebra R).fst = 0 := rfl
+
 @[simp] theorem snd_zero : (0 : AsymTwoDimDialgebra R).snd = 0 := rfl
+
 @[simp] theorem fst_add (x y : AsymTwoDimDialgebra R) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] theorem snd_add (x y : AsymTwoDimDialgebra R) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp] theorem fst_neg (x : AsymTwoDimDialgebra R) : (-x).fst = -x.fst := rfl
+
 @[simp] theorem snd_neg (x : AsymTwoDimDialgebra R) : (-x).snd = -x.snd := rfl
+
 @[simp] theorem fst_sub (x y : AsymTwoDimDialgebra R) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp] theorem snd_sub (x y : AsymTwoDimDialgebra R) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp] theorem fst_smul (r : R) (x : AsymTwoDimDialgebra R) : (r • x).fst = r * x.fst := rfl
+
 @[simp] theorem snd_smul (r : R) (x : AsymTwoDimDialgebra R) : (r • x).snd = r * x.snd := rfl
 
 /-- `DialgebraRing` structure on `AsymTwoDimDialgebra R`. -/
@@ -956,10 +966,13 @@ instance instDialgebraRing : DialgebraRing (AsymTwoDimDialgebra R) where
 
 @[simp] theorem vdash_fst (x y : AsymTwoDimDialgebra R) :
     (DialgebraRing.vdash x y).fst = x.fst * y.fst := rfl
+
 @[simp] theorem vdash_snd (x y : AsymTwoDimDialgebra R) :
     (DialgebraRing.vdash x y).snd = x.fst * y.snd := rfl
+
 @[simp] theorem dashv_fst (x y : AsymTwoDimDialgebra R) :
     (DialgebraRing.dashv x y).fst = x.fst * y.fst := rfl
+
 @[simp] theorem dashv_snd (x y : AsymTwoDimDialgebra R) :
     (DialgebraRing.dashv x y).snd = 0 := rfl
 
@@ -990,8 +1003,11 @@ def e₀ (R : Type*) [Zero R] [One R] : AsymTwoDimDialgebra R := mk 1 0
 def e₁ (R : Type*) [Zero R] [One R] : AsymTwoDimDialgebra R := mk 0 1
 
 @[simp] theorem e₀_fst {R : Type*} [Zero R] [One R] : (e₀ R).fst = 1 := rfl
+
 @[simp] theorem e₀_snd {R : Type*} [Zero R] [One R] : (e₀ R).snd = 0 := rfl
+
 @[simp] theorem e₁_fst {R : Type*} [Zero R] [One R] : (e₁ R).fst = 0 := rfl
+
 @[simp] theorem e₁_snd {R : Type*} [Zero R] [One R] : (e₁ R).snd = 1 := rfl
 
 variable {R : Type*} [CommRing R] [Nontrivial R]

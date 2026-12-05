@@ -81,9 +81,11 @@ def conjComplexUnit : ℂˣ →* ℂˣ := Units.map (starRingEnd ℂ).toMonoidHo
 
 @[simp, grind =]
 theorem coe_conjComplexUnit (u : ℂˣ) : (conjComplexUnit u : ℂ) = conj (u : ℂ) := (rfl)
+
 @[simp]
 theorem conjComplexUnit_conjComplexUnit (u : ℂˣ) : conjComplexUnit (conjComplexUnit u) = u :=
   Units.ext (Complex.conj_conj (u : ℂ))
+
 @[simp]
 theorem conjComplexUnit_neg_one : conjComplexUnit (-1) = -1 := Units.ext (by simp)
 
@@ -104,14 +106,19 @@ instance instInvRealWeilGroup : Inv RealWeilGroup :=
 
 namespace RealWeilGroup
 @[simp, grind =] theorem one_z : (1 : RealWeilGroup).z = 1 := (rfl)
+
 @[simp, grind =] theorem one_parity : (1 : RealWeilGroup).parity = 0 := (rfl)
+
 @[simp, grind =] theorem mul_z (x y : RealWeilGroup) : (x * y).z =
     (if x.parity = 1 ∧ y.parity = 1 then -1 else 1) * x.z *
       (if x.parity = 0 then y.z else conjComplexUnit y.z) := (rfl)
+
 @[simp, grind =] theorem mul_parity (x y : RealWeilGroup) :
     (x * y).parity = x.parity + y.parity := (rfl)
+
 @[simp, grind =] theorem inv_z (x : RealWeilGroup) :
     x⁻¹.z = if x.parity = 0 then x.z⁻¹ else -(conjComplexUnit x.z)⁻¹ := (rfl)
+
 @[simp, grind =] theorem inv_parity (x : RealWeilGroup) : x⁻¹.parity = -x.parity := (rfl)
 end RealWeilGroup
 
@@ -145,13 +152,16 @@ def inl : ℂˣ →* RealWeilGroup where
   map_mul' _ _ := by ext <;> simp
 
 @[simp, grind =] theorem inl_z (u : ℂˣ) : (inl u).z = u := (rfl)
+
 @[simp, grind =] theorem inl_parity (u : ℂˣ) : (inl u).parity = 0 := (rfl)
+
 theorem inl_injective : Function.Injective inl := fun _ _ h ↦ congrArg RealWeilGroup.z h
 
 /-- Canonical order-`4` element `j = (1, 1) ∈ W_ℝ` lifting complex conjugation. -/
 def j : RealWeilGroup := ⟨1, 1⟩
 
 @[simp, grind =] theorem j_z : j.z = 1 := (rfl)
+
 @[simp, grind =] theorem j_parity : j.parity = 1 := (rfl)
 
 /-- Fundamental relation `j ^ 2 = inl (-1)` in `W_ℝ`. -/
@@ -222,6 +232,7 @@ def realWeilExtension : GroupExtension ℂˣ RealWeilGroup (ℂ ≃ₐ[ℝ] ℂ)
   rightHom_surjective := RealWeilGroup.proj_surjective
 
 @[simp] theorem realWeilExtension_inl : realWeilExtension.inl = RealWeilGroup.inl := (rfl)
+
 @[simp] theorem realWeilExtension_rightHom : realWeilExtension.rightHom = RealWeilGroup.proj :=
   (rfl)
 
@@ -383,6 +394,7 @@ def globalWeilReciprocityEquiv :
 
 @[simp, grind =] theorem globalWeilTransferEquiv_symm :
     (globalWeilTransferEquiv K L).symm = globalWeilReciprocityEquiv K L := (rfl)
+
 @[simp, grind =] theorem globalWeilReciprocityEquiv_symm :
     (globalWeilReciprocityEquiv K L).symm = globalWeilTransferEquiv K L := (rfl)
 

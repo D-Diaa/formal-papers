@@ -113,9 +113,12 @@ theorem sqFreePart_def [DecidableEq F] (f : F[X]) [Decidable (f = 0)] :
   subst h1; subst h2; rfl
 
 @[simp, grind =] theorem sqPart_zero : sqPart (0 : F[X]) = 0 := by classical simp [sqPart_def]
+
 @[simp, grind =] theorem sqFreePart_zero : sqFreePart (0 : F[X]) = 0 := by
   classical simp [sqFreePart_def]
+
 @[simp, grind =] theorem sqPart_one : sqPart (1 : F[X]) = 1 := by classical simp [sqPart_def]
+
 @[simp, grind =] theorem sqFreePart_one : sqFreePart (1 : F[X]) = 1 := by
   classical simp [sqFreePart_def]
 

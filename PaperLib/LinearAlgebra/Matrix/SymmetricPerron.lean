@@ -58,10 +58,12 @@ private lemma eigenvectorBasis_ne_zero [DecidableEq n] (hA : A.IsHermitian) (i :
   have h1 := hA.eigenvectorBasis.orthonormal.1 i
   have h0 : hA.eigenvectorBasis i = 0 := by ext k; exact congrFun h k
   simp [h0] at h1
+
 private lemma dotProduct_self_pos_of_apply_ne_zero {α : n → ℝ} {i : n} (hi : α i ≠ 0) :
     0 < α ⬝ᵥ α :=
   lt_of_lt_of_le (mul_self_pos.mpr hi)
     (Finset.single_le_sum (fun j _ ↦ mul_self_nonneg (α j)) (Finset.mem_univ i))
+
 private lemma map_ofReal_mulVec_eq_smul {v : n → ℝ} {μ : ℝ} (hv0 : v ≠ 0)
     (heig : A *ᵥ v = μ • v) :
     let z : n → ℂ := fun i ↦ (v i : ℂ)
@@ -71,6 +73,7 @@ private lemma map_ofReal_mulVec_eq_smul {v : n → ℝ} {μ : ℝ} (hv0 : v ≠ 
   have hi := congrFun heig i
   simp only [mulVec, dotProduct, Matrix.map_apply, Pi.smul_apply, smul_eq_mul] at hi ⊢
   exact_mod_cast hi
+
 private lemma abs_le_perronRoot_of_mulVec_eq_smul {v : n → ℝ} {μ : ℝ} (hv0 : v ≠ 0)
     (heig : A *ᵥ v = μ • v) : |μ| ≤ perronRoot A := by
   classical
@@ -89,9 +92,11 @@ private lemma abs_le_perronRoot_of_mulVec_eq_smul {v : n → ℝ} {μ : ℝ} (hv
 theorem IsHermitian.abs_eigenvalues_le_perronRoot [DecidableEq n] (hA : A.IsHermitian) (i : n) :
     |hA.eigenvalues i| ≤ perronRoot A :=
   abs_le_perronRoot_of_mulVec_eq_smul (eigenvectorBasis_ne_zero hA i) (hA.mulVec_eigenvectorBasis i)
+
 /-- Every eigenvalue of a real Hermitian matrix is at most `perronRoot A`. -/
 theorem IsHermitian.eigenvalues_le_perronRoot [DecidableEq n] (hA : A.IsHermitian) (i : n) :
     hA.eigenvalues i ≤ perronRoot A := (le_abs_self _).trans (hA.abs_eigenvalues_le_perronRoot i)
+
 /-- Every entrywise nonnegative real Hermitian matrix on a nonempty finite type attains
 `perronRoot A` as one of its eigenvalues. -/
 theorem IsHermitian.exists_eigenvalues_eq_perronRoot [DecidableEq n] [Nonempty n]
@@ -102,6 +107,7 @@ theorem IsHermitian.exists_eigenvalues_eq_perronRoot [DecidableEq n] [Nonempty n
   have hmem : r ∈ spectrum ℝ A := mem_spectrum_iff_exists_mulVec_eq_smul.mpr ⟨v, hv0, hAv⟩
   rw [hA.spectrum_real_eq_range_eigenvalues] at hmem
   obtain ⟨i, hi⟩ := hmem; exact ⟨i, hi.trans hr_eq.symm⟩
+
 /-- For an entrywise nonnegative real Hermitian matrix on a nonempty finite index type,
 `perronRoot A` equals the maximum of `hA.eigenvalues`. -/
 theorem IsHermitian.perronRoot_eq_sup'_eigenvalues [DecidableEq n] [Nonempty n]
@@ -110,6 +116,7 @@ theorem IsHermitian.perronRoot_eq_sup'_eigenvalues [DecidableEq n] [Nonempty n]
   refine le_antisymm ?_ (Finset.sup'_le _ _ fun i _ ↦ hA.eigenvalues_le_perronRoot i)
   obtain ⟨i, hi⟩ := hA.exists_eigenvalues_eq_perronRoot hnn
   exact hi ▸ Finset.le_sup' hA.eigenvalues (Finset.mem_univ i)
+
 /-- For an entrywise nonnegative real Hermitian matrix on a nonempty finite index type, the largest
 ordered eigenvalue `hA.eigenvalues₀ 0` equals `perronRoot A`. -/
 theorem IsHermitian.eigenvalues₀_zero_eq_perronRoot [DecidableEq n] [Nonempty n]
@@ -130,11 +137,13 @@ private lemma dotProduct_eq_sum_repr_sq [DecidableEq n] (hA : A.IsHermitian) (x 
   have hparseval := hA.eigenvectorBasis.sum_sq_norm_inner_right u
   simp_rw [← hA.eigenvectorBasis.repr_apply_apply, Real.norm_eq_abs, sq_abs] at hparseval
   rw [← hinner, real_inner_self_eq_norm_sq, ← hparseval]
+
 private lemma sum_repr_eigenvectorBasis [DecidableEq n] (hA : A.IsHermitian) (x : n → ℝ) :
     x = ∑ i : n, hA.eigenvectorBasis.repr (WithLp.toLp 2 x) i •
       (⇑(hA.eigenvectorBasis i) : n → ℝ) := by
   ext k; simpa using congrArg (fun v : EuclideanSpace ℝ n ↦ v k)
     (hA.eigenvectorBasis.sum_repr (WithLp.toLp 2 x)).symm
+
 private lemma mulVec_eq_sum_repr_eigenvalues [DecidableEq n] (hA : A.IsHermitian) (x : n → ℝ) :
     A *ᵥ x = ∑ i : n, (hA.eigenvectorBasis.repr (WithLp.toLp 2 x) i * hA.eigenvalues i) •
       (⇑(hA.eigenvectorBasis i) : n → ℝ) := by
@@ -142,6 +151,7 @@ private lemma mulVec_eq_sum_repr_eigenvalues [DecidableEq n] (hA : A.IsHermitian
   rw [mulVec_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [mulVec_smul, hA.mulVec_eigenvectorBasis i, smul_smul]
+
 private lemma dotProduct_mulVec_eq_sum_eigenvalues [DecidableEq n] (hA : A.IsHermitian)
     (x : n → ℝ) : x ⬝ᵥ (A *ᵥ x) =
       ∑ i : n, hA.eigenvalues i * (hA.eigenvectorBasis.repr (WithLp.toLp 2 x) i) ^ 2 := by
@@ -171,11 +181,13 @@ theorem IsHermitian.abs_dotProduct_mulVec_le_perronRoot_mul_dotProduct (hA : A.I
         rw [abs_mul, abs_of_nonneg (sq_nonneg (c i))]
     _ ≤ ∑ i : n, perronRoot A * c i ^ 2 := Finset.sum_le_sum fun i _ ↦
         mul_le_mul_of_nonneg_right (hA.abs_eigenvalues_le_perronRoot i) (sq_nonneg _)
+
 /-- Rayleigh-quotient upper bound for any real Hermitian matrix:
 `x ⬝ᵥ (A *ᵥ x) ≤ perronRoot A * (x ⬝ᵥ x)`. -/
 theorem IsHermitian.dotProduct_mulVec_le_perronRoot_mul_dotProduct (hA : A.IsHermitian)
     (x : n → ℝ) : x ⬝ᵥ (A *ᵥ x) ≤ perronRoot A * (x ⬝ᵥ x) :=
   (le_abs_self _).trans (hA.abs_dotProduct_mulVec_le_perronRoot_mul_dotProduct x)
+
 /-- Equality in the Rayleigh-quotient bound holds for a real Hermitian matrix `A` iff `x` is a
 (possibly zero) eigenvector for `perronRoot A`. -/
 theorem IsHermitian.mulVec_eq_perronRoot_smul_iff_dotProduct_mulVec_eq (hA : A.IsHermitian)
@@ -233,38 +245,46 @@ theorem exists_unit_perronVec [Nonempty n] {A : Matrix n n ℝ} (hA : A.IsIrredu
 noncomputable def perronVec (A : Matrix n n ℝ) : n → ℝ :=
   @dite _ (Nonempty n ∧ A.IsIrreducible) (Classical.propDecidable _)
     (fun h ↦ (@exists_unit_perronVec n _ h.1 A h.2).choose) (fun _ ↦ 0)
+
 /-- Definitional unfolding of `Matrix.perronVec`. -/
 theorem perronVec_def (A : Matrix n n ℝ) :
     perronVec A = @dite _ (Nonempty n ∧ A.IsIrreducible) (Classical.propDecidable _)
       (fun h ↦ (@exists_unit_perronVec n _ h.1 A h.2).choose) (fun _ ↦ 0) := rfl
+
 /-- When `A` is not irreducible, `perronVec A` defaults to `0`. -/
 theorem perronVec_of_not_isIrreducible {A : Matrix n n ℝ} (hA : ¬ A.IsIrreducible) :
     perronVec A = 0 := by rw [perronVec_def, dite_eq_right (fun h ↦ absurd h.2 hA)]
+
 /-- When `A` is irreducible, every coordinate of `perronVec A` is strictly positive. -/
 theorem perronVec_pos {A : Matrix n n ℝ} (hA : A.IsIrreducible) (i : n) : 0 < perronVec A i := by
   have hne : Nonempty n := ⟨i⟩; rw [perronVec_def, dite_eq_left ⟨hne, hA⟩]
   exact (exists_unit_perronVec hA).choose_spec.1 i
+
 /-- Every coordinate of `perronVec A` is nonnegative for any matrix `A`. -/
 theorem perronVec_nonneg (A : Matrix n n ℝ) (i : n) : 0 ≤ perronVec A i := by
   by_cases hA : A.IsIrreducible
   · exact (perronVec_pos hA i).le
   · simp [perronVec_of_not_isIrreducible hA]
+
 /-- For an irreducible matrix on a nonempty finite index type, `perronVec A` is nonzero. -/
 theorem perronVec_ne_zero [Nonempty n] {A : Matrix n n ℝ} (hA : A.IsIrreducible) :
     perronVec A ≠ 0 := by
   obtain ⟨i₀⟩ := ‹Nonempty n›
   exact fun h ↦ (perronVec_pos hA i₀).ne' (congrFun h i₀)
+
 /-- For an irreducible matrix on a nonempty finite index type, `perronVec A` has unit L2 norm. -/
 @[simp] theorem perronVec_dotProduct_self [Nonempty n] {A : Matrix n n ℝ} (hA : A.IsIrreducible) :
     perronVec A ⬝ᵥ perronVec A = 1 := by
   rw [perronVec_def, dite_eq_left ⟨‹Nonempty n›, hA⟩]
   exact (exists_unit_perronVec hA).choose_spec.2.1
+
 /-- `perronVec A` is a right eigenvector for `perronRoot A` when `A` is irreducible. -/
 theorem mulVec_perronVec {A : Matrix n n ℝ} (hA : A.IsIrreducible) :
     A *ᵥ perronVec A = perronRoot A • perronVec A := by
   rcases isEmpty_or_nonempty n with _ | hN
   · exact funext isEmptyElim
   · rw [perronVec_def, dite_eq_left ⟨hN, hA⟩]; exact (exists_unit_perronVec hA).choose_spec.2.2
+
 /-- For a symmetric irreducible matrix `A`, `perronVec A` is also a left Perron eigenvector. -/
 theorem vecMul_perronVec {A : Matrix n n ℝ} (hA : A.IsIrreducible) (hAs : A.IsSymm) :
     perronVec A ᵥ* A = perronRoot A • perronVec A := by
@@ -277,12 +297,14 @@ theorem eq_smul_perronVec_of_mulVec_eq {A : Matrix n n ℝ} (hA : A.IsIrreducibl
   rcases isEmpty_or_nonempty n with _ | _
   · exact ⟨0, funext isEmptyElim⟩
   · exact hA.exists_eq_smul_of_mulVec_eq_smul (perronVec_pos hA) (mulVec_perronVec hA) hv
+
 /-- Every nonzero nonnegative eigenvector of an irreducible matrix `A` has eigenvalue
 `perronRoot A`. -/
 theorem eigenvalue_eq_perronRoot_of_nonneg {A : Matrix n n ℝ} (hA : A.IsIrreducible)
     {v : n → ℝ} {μ : ℝ} (hv_nn : 0 ≤ v) (hv0 : v ≠ 0) (heig : A *ᵥ v = μ • v) :
     μ = perronRoot A :=
   hA.eq_of_mulVec_eq_smul_of_nonneg (perronVec_pos hA) (mulVec_perronVec hA) hv_nn hv0 heig
+
 /-- Uniqueness of `perronVec A`: any nonnegative eigenvector of an irreducible matrix `A` with
 unit L2 norm equals `perronVec A`. -/
 theorem eq_perronVec_of_mulVec_eq_of_nonneg_norm {A : Matrix n n ℝ} (hA : A.IsIrreducible)
@@ -296,6 +318,7 @@ theorem eq_perronVec_of_mulVec_eq_of_nonneg_norm {A : Matrix n n ℝ} (hA : A.Is
     simpa [smul_dotProduct, dotProduct_smul, smul_eq_mul, perronVec_dotProduct_self hA, sq]
       using hv_norm
   rw [show c = 1 by nlinarith, one_smul]
+
 /-- For an irreducible real Hermitian matrix, equality in the Rayleigh bound holds iff `x` is a
 scalar multiple of `perronVec A`. -/
 theorem IsHermitian.dotProduct_mulVec_eq_perronRoot_iff_exists_smul {A : Matrix n n ℝ}
@@ -339,6 +362,7 @@ theorem IsHermitian.eigenvalues₀_lt_perronRoot_of_isIrreducible (hH : A.IsHerm
   rcases mul_eq_zero.mp hc01 with rfl | rfl
   · exact eigenvectorBasis_ne_zero hH (e ⟨0, Fintype.card_pos⟩) (by simpa using hc₀)
   · exact eigenvectorBasis_ne_zero hH (e k) (by simpa using hc₁)
+
 /-- Every real eigenvalue `μ ≠ perronRoot A` of a primitive matrix `A` satisfies
 `|μ| < perronRoot A`. -/
 theorem abs_eigenvalue_lt_perronRoot_of_ne (hA : A.IsPrimitive) {v : n → ℝ} {μ : ℝ}
@@ -348,12 +372,14 @@ theorem abs_eigenvalue_lt_perronRoot_of_ne (hA : A.IsPrimitive) {v : n → ℝ} 
   have hne : (μ : ℂ) ≠ (perronRoot A : ℂ) := by exact_mod_cast hμ
   simpa [Complex.norm_real, Real.norm_eq_abs] using hA.norm_lt_of_mulVec_eq_smul
     (perronVec_pos hA.isIrreducible) (mulVec_perronVec hA.isIrreducible) hz hAz hne
+
 /-- Every eigenvalue of a primitive real Hermitian matrix distinct from `perronRoot A` has
 absolute value strictly less than `perronRoot A`. -/
 theorem IsHermitian.abs_eigenvalues_lt_perronRoot_of_ne (hH : A.IsHermitian) (hA : A.IsPrimitive)
     {i : n} (hi : hH.eigenvalues i ≠ perronRoot A) : |hH.eigenvalues i| < perronRoot A :=
   abs_eigenvalue_lt_perronRoot_of_ne hA (eigenvectorBasis_ne_zero hH i)
     (hH.mulVec_eigenvectorBasis i) hi
+
 /-- Every ordered eigenvalue after index `0` of a primitive real Hermitian matrix satisfies
 `|hH.eigenvalues₀ k| < perronRoot A`. -/
 theorem IsHermitian.abs_eigenvalues₀_lt_perronRoot_of_isPrimitive (hH : A.IsHermitian)
@@ -376,16 +402,20 @@ variable {n : Type*}
 eigenvector `α` and eigenvalue `r`. -/
 noncomputable def doobStochastic (A : Matrix n n ℝ) (α : n → ℝ) (r : ℝ) : Matrix n n ℝ :=
   Matrix.of fun i j ↦ (α j / (r * α i)) * A i j
+
 theorem doobStochastic_def (A : Matrix n n ℝ) (α : n → ℝ) (r : ℝ) :
     doobStochastic A α r = Matrix.of fun i j ↦ (α j / (r * α i)) * A i j := rfl
+
 @[simp, grind =]
 theorem doobStochastic_apply (A : Matrix n n ℝ) (α : n → ℝ) (r : ℝ) (i j : n) :
     doobStochastic A α r i j = (α j / (r * α i)) * A i j := rfl
+
 /-- Entrywise nonnegativity of `doobStochastic A α r`. -/
 theorem doobStochastic_nonneg {A : Matrix n n ℝ} (hA : ∀ i j, 0 ≤ A i j) {α : n → ℝ}
     (hα : ∀ i, 0 ≤ α i) {r : ℝ} (hr : 0 ≤ r) (i j : n) :
     0 ≤ doobStochastic A α r i j :=
   mul_nonneg (div_nonneg (hα j) (mul_nonneg hr (hα i))) (hA i j)
+
 /-- Entrywise strict positivity `0 < doobStochastic A α r i j ↔ 0 < A i j` for `α, r > 0`. -/
 @[grind =]
 theorem doobStochastic_pos_iff (A : Matrix n n ℝ) {α : n → ℝ} (hα : ∀ i, 0 < α i)
@@ -414,6 +444,7 @@ theorem isIrreducible_doobStochastic_iff {A : Matrix n n ℝ} (hA : ∀ i j, 0 �
   ⟨isIrreducible_of_pos_iff hA (doobStochastic_pos_iff A hα hr),
     isIrreducible_of_pos_iff (doobStochastic_nonneg hA (fun k ↦ (hα k).le) hr.le)
       (fun i j ↦ (doobStochastic_pos_iff A hα hr i j).symm)⟩
+
 /-- Doob Markovization preserves irreducibility. -/
 theorem isIrreducible_doobStochastic {A : Matrix n n ℝ} (hA : A.IsIrreducible)
     {α : n → ℝ} (hα : ∀ i, 0 < α i) {r : ℝ} (hr : 0 < r) :
@@ -426,24 +457,31 @@ variable [Fintype n]
 /-- Squared-amplitude stationary probability distribution `π_i = α_i ^ 2 / (α ⬝ᵥ α)`. -/
 noncomputable def doobStationaryVec (α : n → ℝ) : n → ℝ :=
   fun i ↦ α i ^ 2 / (α ⬝ᵥ α)
+
 theorem doobStationaryVec_def (α : n → ℝ) :
     doobStationaryVec α = fun i ↦ α i ^ 2 / (α ⬝ᵥ α) := rfl
+
 @[simp, grind =] theorem doobStationaryVec_apply (α : n → ℝ) (i : n) :
     doobStationaryVec α i = α i ^ 2 / (α ⬝ᵥ α) := rfl
+
 /-- For a unit-norm vector `α` (`α ⬝ᵥ α = 1`), `doobStationaryVec α i = α i ^ 2`. -/
 theorem doobStationaryVec_apply_of_dotProduct_eq_one {α : n → ℝ} (hα : α ⬝ᵥ α = 1)
     (i : n) : doobStationaryVec α i = α i ^ 2 := by simp [doobStationaryVec_apply, hα]
+
 /-- Every entry of `doobStationaryVec α` is nonnegative. -/
 theorem doobStationaryVec_nonneg (α : n → ℝ) (i : n) : 0 ≤ doobStationaryVec α i :=
   div_nonneg (sq_nonneg _) (Finset.sum_nonneg fun j _ ↦ mul_self_nonneg (α j))
+
 /-- A coordinate of `doobStationaryVec α` is strictly positive iff `α i ≠ 0`. -/
 @[grind =] theorem doobStationaryVec_pos_iff (α : n → ℝ) (i : n) :
     0 < doobStationaryVec α i ↔ α i ≠ 0 :=
   ⟨fun h h0 ↦ by simp [doobStationaryVec_apply, h0] at h,
     fun hi ↦ div_pos (sq_pos_of_ne_zero hi) (dotProduct_self_pos_of_apply_ne_zero hi)⟩
+
 /-- Strict positivity of `doobStationaryVec α i` when `α i ≠ 0`. -/
 theorem doobStationaryVec_pos {α : n → ℝ} {i : n} (hα : α i ≠ 0) :
     0 < doobStationaryVec α i := (doobStationaryVec_pos_iff α i).mpr hα
+
 /-- For any nonzero vector `α`, the coordinates of `doobStationaryVec α` sum to `1`. -/
 theorem sum_doobStationaryVec_eq_one {α : n → ℝ} (hα : α ≠ 0) :
     ∑ i : n, doobStationaryVec α i = 1 := by
@@ -451,6 +489,7 @@ theorem sum_doobStationaryVec_eq_one {α : n → ℝ} (hα : α ≠ 0) :
   have hsum : ∑ i : n, α i ^ 2 = α ⬝ᵥ α := Finset.sum_congr rfl fun i _ ↦ sq (α i)
   simp only [doobStationaryVec_apply, ← Finset.sum_div, hsum,
     div_self (dotProduct_self_pos_of_apply_ne_zero hi₀).ne']
+
 /-- For any nonzero vector `α`, `doobStationaryVec α` is a finite probability distribution. -/
 theorem isProbDist_doobStationaryVec {α : n → ℝ} (hα : α ≠ 0) :
     IsProbDist (doobStationaryVec α) :=
@@ -466,6 +505,7 @@ theorem sum_doobStochastic_eq_one {A : Matrix n n ℝ} {α : n → ℝ} (hα : �
   have hrew : ∑ j : n, doobStochastic A α r i j = (∑ j : n, A i j * α j) / (r * α i) := by
     rw [Finset.sum_div]; exact Finset.sum_congr rfl fun j _ ↦ by rw [doobStochastic_apply]; ring
   rw [hrew, hi, div_self (mul_ne_zero hr (hα i))]
+
 /-- When `A` is entrywise nonnegative and `A *ᵥ α = r • α` with `r > 0` and `α > 0`,
 `doobStochastic A α r` is a row-stochastic matrix. -/
 theorem isStochasticMatrix_doobStochastic {A : Matrix n n ℝ} (hA : ∀ i j, 0 ≤ A i j)
@@ -542,10 +582,12 @@ noncomputable def doobRowStochastic {A : Matrix n n ℝ} (hA : ∀ i j, 0 ≤ A 
     refine ⟨fun _ _ ↦ zero_le, fun i ↦ NNReal.coe_injective ?_⟩
     rw [NNReal.coe_sum, NNReal.coe_one]
     exact sum_doobStochastic_eq_one (fun k ↦ (hα k).ne') hr.ne' heig i⟩
+
 theorem doobRowStochastic_def {A : Matrix n n ℝ} (hA : ∀ i j, 0 ≤ A i j)
     {α : n → ℝ} (hα : ∀ i, 0 < α i) {r : ℝ} (hr : 0 < r) (heig : A *ᵥ α = r • α) :
     (doobRowStochastic hA hα hr heig).val = Matrix.of fun i j ↦ ⟨doobStochastic A α r i j,
       doobStochastic_nonneg hA (fun k ↦ (hα k).le) hr.le i j⟩ := rfl
+
 @[simp, grind =]
 theorem doobRowStochastic_val_apply {A : Matrix n n ℝ} (hA : ∀ i j, 0 ≤ A i j)
     {α : n → ℝ} (hα : ∀ i, 0 < α i) {r : ℝ} (hr : 0 < r) (heig : A *ᵥ α = r • α)
@@ -571,6 +613,7 @@ theorem isReversible_toKernel_doobRowStochastic [Nonempty n]
     hprob.toReal_toPMF_apply k
   rw [hcoe i, hcoe j]
   exact doobStationaryVec_mul_doobStochastic_comm hAs (fun k ↦ (hα k).ne') hr.ne' j i
+
 /-- Kernel-level stationarity of `doobStationaryVec α` under `rowStochastic.toKernel`. -/
 theorem invariant_toKernel_doobRowStochastic [Nonempty n]
     [MeasurableSpace n] [MeasurableSingletonClass n] {A : Matrix n n ℝ}
@@ -588,6 +631,7 @@ theorem doobStochastic_eq_conj (A : Matrix n n ℝ) (α : n → ℝ) (r : ℝ) :
   change (α j / (r * α i)) * A i j =
     r⁻¹ * ((diagonal (fun i ↦ (α i)⁻¹) * A * diagonal α) i j)
   rw [mul_diagonal, diagonal_mul, div_eq_mul_inv, mul_inv]; ring
+
 /-- Matrix-power conjugation for `doobStochastic A α r`. -/
 theorem pow_doobStochastic (A : Matrix n n ℝ) {α : n → ℝ} (hα : ∀ i, α i ≠ 0) (r : ℝ)
     (k : ℕ) : doobStochastic A α r ^ k =
@@ -612,6 +656,7 @@ theorem pow_doobStochastic (A : Matrix n n ℝ) {α : n → ℝ} (hα : ∀ i, �
       rw [← Matrix.mul_assoc (diagonal α), hdiag, Matrix.one_mul, pow_succ]
       simp only [Matrix.mul_assoc]
     rw [hmul]; congr 1; rw [pow_succ, mul_inv]
+
 /-- Entrywise power formula for `doobStochastic A α r ^ k`. -/
 theorem pow_doobStochastic_apply (A : Matrix n n ℝ) {α : n → ℝ} (hα : ∀ i, α i ≠ 0)
     (r : ℝ) (k : ℕ) (i j : n) :
@@ -632,6 +677,7 @@ theorem isPrimitive_doobStochastic_iff {A : Matrix n n ℝ} (hA : ∀ i j, 0 ≤
     exact (mul_pos_iff_of_pos_left (div_pos (hα j) (mul_pos (pow_pos hr k) (hα i)))).mp h
   · rw [pow_doobStochastic_apply A (fun l ↦ (hα l).ne') r k i j]
     exact mul_pos (div_pos (hα j) (mul_pos (pow_pos hr k) (hα i))) (hpos i j)
+
 /-- Doob Markovization preserves primitivity. -/
 theorem isPrimitive_doobStochastic {A : Matrix n n ℝ} (hA : A.IsPrimitive)
     {α : n → ℝ} (hα : ∀ i, 0 < α i) {r : ℝ} (hr : 0 < r) :
@@ -652,12 +698,14 @@ theorem diagonal_sqrt_mul_doobStochastic_mul_inv (A : Matrix n n ℝ) {α : n �
   change (diagonal (fun i ↦ Real.sqrt (doobStationaryVec α i)) * doobStochastic A α r *
       diagonal (fun i ↦ (Real.sqrt (doobStationaryVec α i))⁻¹)) i j = r⁻¹ * A i j
   simp only [mul_diagonal, diagonal_mul, doobStochastic_apply, hsqrt]; field_simp
+
 /-- Reverse reconstruction `A = r • (D_π^{1/2} * P * D_π^{-1/2})`. -/
 theorem eq_smul_diagonal_sqrt_mul_doobStochastic_mul_inv (A : Matrix n n ℝ) {α : n → ℝ}
     (hα : ∀ i, 0 < α i) {r : ℝ} (hr : r ≠ 0) :
     A = r • (diagonal (fun i ↦ Real.sqrt (doobStationaryVec α i)) * doobStochastic A α r *
         diagonal (fun i ↦ (Real.sqrt (doobStationaryVec α i))⁻¹)) := by
   rw [diagonal_sqrt_mul_doobStochastic_mul_inv A hα hr, smul_smul, mul_inv_cancel₀ hr, one_smul]
+
 /-- For symmetric `A`, the time-reversal conjugation `D_π * P * D_π⁻¹` equals `Pᵀ`. -/
 theorem diagonal_mul_doobStochastic_mul_inv_eq_transpose {A : Matrix n n ℝ} (hAs : A.IsSymm)
     {α : n → ℝ} (hα : ∀ i, α i ≠ 0) {r : ℝ} (hr : r ≠ 0) :
@@ -666,6 +714,7 @@ theorem diagonal_mul_doobStochastic_mul_inv_eq_transpose {A : Matrix n n ℝ} (h
   ext i j; simp only [mul_diagonal, diagonal_mul, transpose_apply]
   rw [doobStationaryVec_mul_doobStochastic_comm hAs hα hr i j, mul_right_comm,
     mul_inv_cancel₀ (doobStationaryVec_pos (hα j)).ne', one_mul]
+
 /-- Reverse reconstruction via time-reversal `P̂ = D_π * P * D_π⁻¹`. -/
 theorem eq_smul_diagonal_inv_sqrt_mul_rev_mul_sqrt (A : Matrix n n ℝ) {α : n → ℝ}
     (hα : ∀ i, 0 < α i) {r : ℝ} (hr : r ≠ 0) :
@@ -683,6 +732,7 @@ theorem eq_smul_diagonal_inv_sqrt_mul_rev_mul_sqrt (A : Matrix n n ℝ) {α : n 
   have hsj : Real.sqrt pj ≠ 0 := (Real.sqrt_pos.mpr hpj).ne'
   have hpne : pj ≠ 0 := hpj.ne'
   field_simp; rw [Real.sq_sqrt hpi.le, Real.sq_sqrt hpj.le]; ring
+
 /-- Reverse reconstruction via `Pᵀ` when `A` is symmetric. -/
 theorem eq_smul_diagonal_inv_sqrt_mul_transpose_mul_sqrt {A : Matrix n n ℝ} (hAs : A.IsSymm)
     {α : n → ℝ} (hα : ∀ i, 0 < α i) {r : ℝ} (hr : r ≠ 0) :
@@ -690,6 +740,7 @@ theorem eq_smul_diagonal_inv_sqrt_mul_transpose_mul_sqrt {A : Matrix n n ℝ} (h
         (doobStochastic A α r)ᵀ * diagonal (fun i ↦ Real.sqrt (doobStationaryVec α i))) := by
   rw [← diagonal_mul_doobStochastic_mul_inv_eq_transpose hAs (fun i ↦ (hα i).ne') hr]
   exact eq_smul_diagonal_inv_sqrt_mul_rev_mul_sqrt A hα hr
+
 /-- When `A` is symmetric, the symmetrized matrix `D_π^{1/2} * P * D_π^{-1/2}` is symmetric. -/
 theorem isSymm_diagonal_sqrt_mul_doobStochastic_mul_inv {A : Matrix n n ℝ} (hAs : A.IsSymm)
     {α : n → ℝ} (hα : ∀ i, 0 < α i) {r : ℝ} (hr : r ≠ 0) :
@@ -709,23 +760,29 @@ section Witnesses
 integer eigenvalues `6` and `1` and non-uniform Perron eigenvector `(1, 2)`. -/
 def symmPrimWitness : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 then 2 else if j = 0 then 2 else 5
+
 /-- Positive eigenvector `(1, 2)` of `symmPrimWitness` for Perron root `6`. -/
 def symmPrimWitnessVec : Fin 2 → ℝ := fun i ↦ if i = 0 then 1 else 2
+
 /-- `symmPrimWitness` is symmetric. -/
 theorem isSymm_symmPrimWitness : symmPrimWitness.IsSymm := by
   rw [Matrix.IsSymm.ext_iff]; intro i j; fin_cases i <;> fin_cases j <;> simp [symmPrimWitness]
+
 /-- Every entry of `symmPrimWitness` is strictly positive. -/
 theorem symmPrimWitness_pos (i j : Fin 2) : 0 < symmPrimWitness i j := by
   fin_cases i <;> fin_cases j <;> simp [symmPrimWitness]
+
 /-- `symmPrimWitness` is primitive (with exponent `1`). -/
 theorem isPrimitive_symmPrimWitness : symmPrimWitness.IsPrimitive :=
   ⟨fun i j ↦ (symmPrimWitness_pos i j).le, 1, Nat.zero_lt_one,
     fun i j ↦ by simpa using symmPrimWitness_pos i j⟩
+
 /-- Eigenvector identity `symmPrimWitness *ᵥ (1, 2) = 6 • (1, 2)`. -/
 theorem mulVec_symmPrimWitness :
     symmPrimWitness *ᵥ symmPrimWitnessVec = (6 : ℝ) • symmPrimWitnessVec := by
   ext i; fin_cases i <;>
     simp [symmPrimWitness, symmPrimWitnessVec, mulVec, dotProduct, Fin.sum_univ_two] <;> norm_num
+
 /-- `perronRoot symmPrimWitness = 6`. -/
 theorem perronRoot_symmPrimWitness : perronRoot symmPrimWitness = 6 :=
   perronRoot_eq_of_isIrreducible_mulVec isPrimitive_symmPrimWitness.isIrreducible
@@ -768,6 +825,7 @@ theorem isReversible_toKernel_symmPrimWitness :
 /-- Negative symmetry witness `[[1, 2], [1, 1]]`: primitive yet not symmetric. -/
 def asymPrimWitness : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 2 else 1
+
 /-- `asymPrimWitness` is primitive yet not symmetric. -/
 theorem not_isSymm_asymPrimWitness : asymPrimWitness.IsPrimitive ∧ ¬ asymPrimWitness.IsSymm := by
   refine ⟨⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [asymPrimWitness],
@@ -777,9 +835,11 @@ theorem not_isSymm_asymPrimWitness : asymPrimWitness.IsPrimitive ∧ ¬ asymPrim
 
 /-- Negative primitivity witness `[[0, 1], [1, 0]]`: symmetric and irreducible, not primitive. -/
 def swapWitness : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = j then 0 else 1
+
 private lemma swapWitness_sq : swapWitness ^ 2 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [pow_two, Matrix.mul_apply, swapWitness, Fin.sum_univ_two]
+
 /-- `swapWitness` is symmetric and irreducible. -/
 theorem isIrreducible_swapWitness : swapWitness.IsSymm ∧ swapWitness.IsIrreducible := by
   have hnn : ∀ i j, 0 ≤ swapWitness i j := fun i j ↦ by
@@ -790,6 +850,7 @@ theorem isIrreducible_swapWitness : swapWitness.IsSymm ∧ swapWitness.IsIrreduc
   by_cases hij : i = j
   · subst hij; exact ⟨2, by omega, by rw [swapWitness_sq]; simp⟩
   · exact ⟨1, by omega, by simp [swapWitness, hij]⟩
+
 /-- `swapWitness` is not primitive: every positive power has a zero entry. -/
 theorem not_isPrimitive_swapWitness : ¬ swapWitness.IsPrimitive := by
   intro ⟨_, k, _, hpos⟩

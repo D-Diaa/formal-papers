@@ -77,16 +77,22 @@ def rot2 (θ : ℝ) : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace �
 
 @[simp, grind =] theorem rot2_apply_zero (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     rot2 θ x 0 = cos θ * x 0 + sin θ * x 1 := rfl
+
 @[simp, grind =] theorem rot2_apply_one (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     rot2 θ x 1 = -sin θ * x 0 + cos θ * x 1 := rfl
+
 @[simp] theorem rot2_zero : rot2 0 = LinearIsometryEquiv.refl ℝ (EuclideanSpace ℝ (Fin 2)) := by
   ext x i; fin_cases i <;> simp
+
 theorem rot2_add (θ₁ θ₂ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     rot2 (θ₁ + θ₂) x = rot2 θ₁ (rot2 θ₂ x) := by
   ext i; fin_cases i <;> simp [cos_add, sin_add] <;> ring
+
 @[simp] theorem rot2_symm (θ : ℝ) : (rot2 θ).symm = rot2 (-θ) := by ext x i; fin_cases i <;> rfl
+
 theorem rot2_two_pi : rot2 (2 * π) = LinearIsometryEquiv.refl ℝ (EuclideanSpace ℝ (Fin 2)) := by
   ext x i; fin_cases i <;> simp
+
 theorem rot2_measurePreserving (θ : ℝ) : MeasurePreserving (rot2 θ) volume volume :=
   (rot2 θ).measurePreserving
 
@@ -124,18 +130,25 @@ def rotZ (θ : ℝ) : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace �
 
 @[simp, grind =] theorem rotZ_apply_zero (θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     rotZ θ x 0 = cos θ * x 0 + sin θ * x 1 := rfl
+
 @[simp, grind =] theorem rotZ_apply_one (θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     rotZ θ x 1 = -sin θ * x 0 + cos θ * x 1 := rfl
+
 @[simp, grind =] theorem rotZ_apply_two (θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     rotZ θ x 2 = x 2 := rfl
+
 @[simp] theorem rotZ_zero : rotZ 0 = LinearIsometryEquiv.refl ℝ (EuclideanSpace ℝ (Fin 3)) := by
   ext x i; fin_cases i <;> simp
+
 theorem rotZ_add (θ₁ θ₂ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     rotZ (θ₁ + θ₂) x = rotZ θ₁ (rotZ θ₂ x) := by
   ext i; fin_cases i <;> simp [cos_add, sin_add] <;> ring
+
 @[simp] theorem rotZ_symm (θ : ℝ) : (rotZ θ).symm = rotZ (-θ) := by ext x i; fin_cases i <;> rfl
+
 theorem rotZ_two_pi : rotZ (2 * π) = LinearIsometryEquiv.refl ℝ (EuclideanSpace ℝ (Fin 3)) := by
   ext x i; fin_cases i <;> simp
+
 theorem rotZ_two_pi_mul_int (k : ℤ) :
     rotZ (2 * π * k) = LinearIsometryEquiv.refl ℝ (EuclideanSpace ℝ (Fin 3)) := by
   have hcos : cos (2 * π * (k : ℝ)) = 1 := by simpa [mul_comm] using cos_int_mul_two_pi k
@@ -143,6 +156,7 @@ theorem rotZ_two_pi_mul_int (k : ℤ) :
     simpa [show 2 * π * (k : ℝ) = ((2 * k : ℤ) : ℝ) * π by push_cast; ring] using
       sin_int_mul_pi (2 * k)
   ext x i; fin_cases i <;> simp [hcos, hsin]
+
 theorem fderiv_rotZ (θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     fderiv ℝ (rotZ θ) x = (rotZ θ).toContinuousLinearEquiv.toContinuousLinearMap :=
   (rotZ θ).toContinuousLinearEquiv.toContinuousLinearMap.fderiv
@@ -182,21 +196,28 @@ def helicalScrew (σ θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace
 
 theorem helicalScrew_def (σ θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     helicalScrew σ θ x = rotZ (σ * θ) x + θ • EuclideanSpace.single 2 1 := rfl
+
 @[simp, grind =] theorem helicalScrew_apply_zero (σ θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     helicalScrew σ θ x 0 = cos (σ * θ) * x 0 + sin (σ * θ) * x 1 := by simp [helicalScrew_def]
+
 @[simp, grind =] theorem helicalScrew_apply_one (σ θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     helicalScrew σ θ x 1 = -sin (σ * θ) * x 0 + cos (σ * θ) * x 1 := by simp [helicalScrew_def]
+
 @[simp, grind =] theorem helicalScrew_apply_two (σ θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     helicalScrew σ θ x 2 = x 2 + θ := by simp [helicalScrew_def]
+
 @[simp] theorem helicalScrew_zero (σ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     helicalScrew σ 0 x = x := by simp [helicalScrew_def]
+
 theorem helicalScrew_add (σ θ₁ θ₂ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     helicalScrew σ (θ₁ + θ₂) x = helicalScrew σ θ₁ (helicalScrew σ θ₂ x) := by
   ext i; fin_cases i <;>
     [simp [mul_add, cos_add, sin_add]; simp [mul_add, cos_add, sin_add]; simp] <;> ring
+
 @[simp] theorem helicalScrew_neg_comp (σ θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     helicalScrew σ (-θ) (helicalScrew σ θ x) = x := by
   rw [← helicalScrew_add, neg_add_cancel, helicalScrew_zero]
+
 @[simp] theorem helicalScrew_comp_neg (σ θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     helicalScrew σ θ (helicalScrew σ (-θ) x) = x := by
   rw [← helicalScrew_add, add_neg_cancel, helicalScrew_zero]
@@ -265,62 +286,83 @@ def HasVanishingHelicalSwirl (σ : ℝ)
 
 theorem isHelicalScalar_def (σ : ℝ) (f : EuclideanSpace ℝ (Fin 3) → ℝ) :
     IsHelicalScalar σ f = (∀ θ x, f (helicalScrew σ θ x) = f x) := rfl
+
 theorem isHelicalVector_def (σ : ℝ) (v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) :
     IsHelicalVector σ v = (∀ θ x, v (helicalScrew σ θ x) = rotZ (σ * θ) (v x)) := rfl
+
 theorem hasVanishingHelicalSwirl_def (σ : ℝ)
     (v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) :
     HasVanishingHelicalSwirl σ v =
       (∀ x, inner ℝ (v x) (toLp 2 ![σ * x 1, -σ * x 0, 1]) = 0) := rfl
+
 @[simp, grind =] theorem isHelicalScalar_iff {σ : ℝ} {f : EuclideanSpace ℝ (Fin 3) → ℝ} :
     IsHelicalScalar σ f ↔ ∀ θ x, f (helicalScrew σ θ x) = f x := Iff.rfl
+
 @[simp, grind =] theorem isHelicalVector_iff {σ : ℝ}
     {v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)} :
     IsHelicalVector σ v ↔ ∀ θ x, v (helicalScrew σ θ x) = rotZ (σ * θ) (v x) := Iff.rfl
+
 @[simp, grind =] theorem hasVanishingHelicalSwirl_iff {σ : ℝ}
     {v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)} :
     HasVanishingHelicalSwirl σ v ↔
       ∀ x, inner ℝ (v x) (toLp 2 ![σ * x 1, -σ * x 0, 1]) = 0 := Iff.rfl
 
 theorem isHelicalScalar_const (σ c : ℝ) : IsHelicalScalar σ (fun _ ↦ c) := fun _ _ ↦ rfl
+
 theorem isHelicalScalar_zero (σ : ℝ) : IsHelicalScalar σ 0 := isHelicalScalar_const σ 0
+
 theorem IsHelicalScalar.neg {σ : ℝ} {f : EuclideanSpace ℝ (Fin 3) → ℝ} (hf : IsHelicalScalar σ f) :
     IsHelicalScalar σ (-f) := fun θ x ↦ by simp [hf θ x]
+
 theorem IsHelicalScalar.add {σ : ℝ} {f g : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hf : IsHelicalScalar σ f) (hg : IsHelicalScalar σ g) : IsHelicalScalar σ (f + g) :=
   fun θ x ↦ by simp [hf θ x, hg θ x]
+
 theorem IsHelicalScalar.sub {σ : ℝ} {f g : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hf : IsHelicalScalar σ f) (hg : IsHelicalScalar σ g) : IsHelicalScalar σ (f - g) :=
   fun θ x ↦ by simp [hf θ x, hg θ x]
+
 theorem IsHelicalScalar.smul {σ : ℝ} {f : EuclideanSpace ℝ (Fin 3) → ℝ} (c : ℝ)
     (hf : IsHelicalScalar σ f) : IsHelicalScalar σ (c • f) := fun θ x ↦ by simp [hf θ x]
+
 theorem IsHelicalScalar.mul {σ : ℝ} {f g : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hf : IsHelicalScalar σ f) (hg : IsHelicalScalar σ g) : IsHelicalScalar σ (f * g) :=
   fun θ x ↦ by simp [hf θ x, hg θ x]
+
 theorem isHelicalVector_zero (σ : ℝ) : IsHelicalVector σ 0 := fun _ _ ↦ by simp
+
 theorem IsHelicalVector.neg {σ : ℝ} {v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     (hv : IsHelicalVector σ v) : IsHelicalVector σ (-v) := fun θ x ↦ by simp [hv θ x]
+
 theorem IsHelicalVector.add {σ : ℝ} {v w : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     (hv : IsHelicalVector σ v) (hw : IsHelicalVector σ w) : IsHelicalVector σ (v + w) :=
   fun θ x ↦ by simp [hv θ x, hw θ x]
+
 theorem IsHelicalVector.sub {σ : ℝ} {v w : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     (hv : IsHelicalVector σ v) (hw : IsHelicalVector σ w) : IsHelicalVector σ (v - w) :=
   fun θ x ↦ by simp [hv θ x, hw θ x]
+
 theorem IsHelicalVector.smul {σ : ℝ} {v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     (c : ℝ) (hv : IsHelicalVector σ v) : IsHelicalVector σ (c • v) := fun θ x ↦ by simp [hv θ x]
+
 theorem hasVanishingHelicalSwirl_zero (σ : ℝ) : HasVanishingHelicalSwirl σ 0 := fun _ ↦ by simp
+
 theorem HasVanishingHelicalSwirl.neg {σ : ℝ}
     {v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)} (hv : HasVanishingHelicalSwirl σ v) :
     HasVanishingHelicalSwirl σ (-v) := fun x ↦ by rw [Pi.neg_apply, inner_neg_left, hv x, neg_zero]
+
 theorem HasVanishingHelicalSwirl.add {σ : ℝ}
     {v w : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     (hv : HasVanishingHelicalSwirl σ v) (hw : HasVanishingHelicalSwirl σ w) :
     HasVanishingHelicalSwirl σ (v + w) := fun x ↦ by
   rw [Pi.add_apply, inner_add_left, hv x, hw x, add_zero]
+
 theorem HasVanishingHelicalSwirl.sub {σ : ℝ}
     {v w : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     (hv : HasVanishingHelicalSwirl σ v) (hw : HasVanishingHelicalSwirl σ w) :
     HasVanishingHelicalSwirl σ (v - w) := fun x ↦ by
   rw [Pi.sub_apply, inner_sub_left, hv x, hw x, sub_zero]
+
 theorem HasVanishingHelicalSwirl.smul {σ : ℝ}
     {v : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)} (c : ℝ)
     (hv : HasVanishingHelicalSwirl σ v) : HasVanishingHelicalSwirl σ (c • v) := fun x ↦ by
@@ -377,27 +419,33 @@ theorem IsHelicalVector.eq_rotZ_slice {σ : ℝ}
 theorem isHelicalScalar_horiz_norm_sq (σ : ℝ) :
     IsHelicalScalar σ (fun x : EuclideanSpace ℝ (Fin 3) ↦ x 0 ^ 2 + x 1 ^ 2) :=
   fun θ x ↦ helicalScrew_norm_horiz_sq σ θ x
+
 /-- Negative witness for `IsHelicalScalar`: `x ↦ x₂`. -/
 theorem not_isHelicalScalar_coord_two (σ : ℝ) :
     ¬ IsHelicalScalar σ (fun x : EuclideanSpace ℝ (Fin 3) ↦ x 2) := fun h ↦ by
   have h1 := h 1 0; simp at h1
+
 /-- Positive witness for `IsHelicalVector`: `(x₀, x₁, 0)`. -/
 theorem isHelicalVector_horiz_radial (σ : ℝ) :
     IsHelicalVector σ (fun x : EuclideanSpace ℝ (Fin 3) ↦ toLp 2 ![x 0, x 1, 0]) := fun θ x ↦ by
   ext i; fin_cases i <;> simp
+
 /-- Positive witness for `IsHelicalVector`: `(σ x₁, -σ x₀, 1)`. -/
 theorem isHelicalVector_helicalKilling (σ : ℝ) :
     IsHelicalVector σ (fun x : EuclideanSpace ℝ (Fin 3) ↦ toLp 2 ![σ * x 1, -σ * x 0, 1]) :=
   fun θ x ↦ by ext i; fin_cases i <;> simp <;> ring
+
 /-- Negative witness for `IsHelicalVector`: `(0, 0, x₂)`. -/
 theorem not_isHelicalVector_coord_two (σ : ℝ) :
     ¬ IsHelicalVector σ
       (fun x : EuclideanSpace ℝ (Fin 3) ↦ x 2 • EuclideanSpace.single 2 (1 : ℝ)) := fun h ↦ by
   have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 2) (h 1 0); simp at h1
+
 /-- Positive witness for `HasVanishingHelicalSwirl`: `(x₀, x₁, 0)`. -/
 theorem hasVanishingHelicalSwirl_horiz_radial (σ : ℝ) :
     HasVanishingHelicalSwirl σ (fun x : EuclideanSpace ℝ (Fin 3) ↦ toLp 2 ![x 0, x 1, 0]) :=
   fun x ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [Fin.isValue]; ring
+
 /-- Negative witness for `HasVanishingHelicalSwirl`: `(σ x₁, -σ x₀, 1)`. -/
 theorem not_hasVanishingHelicalSwirl_helicalKilling (σ : ℝ) :
     ¬ HasVanishingHelicalSwirl σ
@@ -417,8 +465,10 @@ def slabCylinder (x : EuclideanSpace ℝ (Fin 3)) (r : ℝ) : Set (EuclideanSpac
 
 theorem slabCylinder_def (x : EuclideanSpace ℝ (Fin 3)) (r : ℝ) :
     slabCylinder x r = {y | (y 0 - x 0) ^ 2 + (y 1 - x 1) ^ 2 < r ^ 2 ∧ y 2 ∈ Ico (-π) π} := rfl
+
 @[simp, grind =] theorem mem_slabCylinder {x y : EuclideanSpace ℝ (Fin 3)} {r : ℝ} :
     y ∈ slabCylinder x r ↔ (y 0 - x 0) ^ 2 + (y 1 - x 1) ^ 2 < r ^ 2 ∧ y 2 ∈ Ico (-π) π := Iff.rfl
+
 @[measurability] theorem measurableSet_slabCylinder (x : EuclideanSpace ℝ (Fin 3)) (r : ℝ) :
     MeasurableSet (slabCylinder x r) :=
   ((((PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 0).sub continuous_const).pow 2 |>.add
@@ -434,20 +484,28 @@ def lift23 (w : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : EuclideanSpace ℝ (Fin 
   toLp 2 ![w 0, w 1, z]
 
 theorem projXY_def (x : EuclideanSpace ℝ (Fin 3)) : projXY x = toLp 2 ![x 0, x 1] := rfl
+
 theorem lift23_def (w : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     lift23 w z = toLp 2 ![w 0, w 1, z] := rfl
+
 @[simp, grind =] theorem projXY_apply_zero (x : EuclideanSpace ℝ (Fin 3)) :
     projXY x 0 = x 0 := rfl
+
 @[simp, grind =] theorem projXY_apply_one (x : EuclideanSpace ℝ (Fin 3)) :
     projXY x 1 = x 1 := rfl
+
 @[simp, grind =] theorem lift23_apply_zero (w : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     lift23 w z 0 = w 0 := rfl
+
 @[simp, grind =] theorem lift23_apply_one (w : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     lift23 w z 1 = w 1 := rfl
+
 @[simp, grind =] theorem lift23_apply_two (w : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     lift23 w z 2 = z := rfl
+
 @[simp] theorem projXY_lift23 (w : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     projXY (lift23 w z) = w := by ext i; fin_cases i <;> rfl
+
 @[simp] theorem lift23_projXY (x : EuclideanSpace ℝ (Fin 3)) :
     lift23 (projXY x) (x 2) = x := by ext i; fin_cases i <;> rfl
 
@@ -478,6 +536,7 @@ def vec3EquivProd : EuclideanSpace ℝ (Fin 3) ≃ᵐ EuclideanSpace ℝ (Fin 2)
 
 @[simp, grind =] theorem vec3EquivProd_apply (y : EuclideanSpace ℝ (Fin 3)) :
     vec3EquivProd y = (projXY y, y 2) := rfl
+
 @[simp, grind =] theorem vec3EquivProd_symm_apply (p : EuclideanSpace ℝ (Fin 2) × ℝ) :
     vec3EquivProd.symm p = lift23 p.1 p.2 := rfl
 
@@ -730,30 +789,38 @@ def helicalScrewCyl3 (σ θ : ℝ) (p : Cyl3) : Cyl3 :=
 
 theorem helicalScrewCyl3_def (σ θ : ℝ) (p : Cyl3) :
     helicalScrewCyl3 σ θ p = (rot2 (σ * θ) p.1, p.2 + (θ : AddCircle (2 * π))) := rfl
+
 @[simp] theorem helicalScrewCyl3_zero (σ : ℝ) (p : Cyl3) : helicalScrewCyl3 σ 0 p = p := by
   simp [helicalScrewCyl3_def]
+
 theorem helicalScrewCyl3_add (σ θ₁ θ₂ : ℝ) (p : Cyl3) :
     helicalScrewCyl3 σ (θ₁ + θ₂) p = helicalScrewCyl3 σ θ₁ (helicalScrewCyl3 σ θ₂ p) := by
   ext <;> [simp [helicalScrewCyl3_def, mul_add, rot2_add];
     (simp only [helicalScrewCyl3_def, AddCircle.coe_add]; abel)]
+
 @[simp] theorem helicalScrewCyl3_vec3ToCyl3 (σ θ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     helicalScrewCyl3 σ θ (vec3ToCyl3 x) = vec3ToCyl3 (helicalScrew σ θ x) := by
   ext i <;> [fin_cases i <;> simp [helicalScrewCyl3_def]; simp [helicalScrewCyl3_def]]
+
 theorem helicalScrewCyl3_measurePreserving (σ θ : ℝ) :
     MeasurePreserving (helicalScrewCyl3 σ θ) cyl3Measure cyl3Measure := by
   rw [cyl3Measure_def]
   exact (rot2_measurePreserving (σ * θ)).prod (measurePreserving_add_right volume _)
+
 @[simp] theorem dist_helicalScrewCyl3 (σ θ : ℝ) (p q : Cyl3) :
     dist (helicalScrewCyl3 σ θ p) (helicalScrewCyl3 σ θ q) = dist p q := by
   rw [Prod.dist_eq, Prod.dist_eq]
   simp only [helicalScrewCyl3_def, dist_eq_norm, ← map_sub, (rot2 (σ * θ)).norm_map,
     add_sub_add_right_eq_sub]
+
 @[simp] theorem cyl3Dist_helicalScrewCyl3 (σ θ : ℝ) (p q : Cyl3) :
     cyl3Dist (helicalScrewCyl3 σ θ p) (helicalScrewCyl3 σ θ q) = cyl3Dist p q := by
   simp [cyl3Dist_def, helicalScrewCyl3_def, ← map_sub]
+
 theorem preimage_helicalScrewCyl3_verticalCylinder (σ θ R : ℝ) :
     helicalScrewCyl3 σ θ ⁻¹' verticalCylinder 0 R = verticalCylinder 0 R := by
   ext p; simp [verticalCylinder_def, helicalScrewCyl3_def]
+
 theorem preimage_helicalScrewCyl3_closedBall (σ θ : ℝ) (x₀ : Cyl3) (R : ℝ) :
     helicalScrewCyl3 σ θ ⁻¹' closedBall x₀ R = closedBall (helicalScrewCyl3 σ (-θ) x₀) R := by
   ext p; simp only [Set.mem_preimage, mem_closedBall]

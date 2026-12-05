@@ -1103,7 +1103,8 @@ private lemma cosetIdealSum_sq_mul (hFdeg : Module.finrank ℚ F = 2)
     Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
 /-- Vanishing of the class-averaged twisted ideal-coset exponential sum when
-`ψ.character ^ 2 ≠ 1`. -/
+`ψ.character ^ 2 ≠ 1` and `finiteMulChar ψ.character` is trivial on integers coprime to
+`Ideal.absNorm ψ.conductor.finitePart`. -/
 theorem sum_cosetIdealSum_eq_zero (hFdeg : Module.finrank ℚ F = 2)
     (hFdisc : NumberField.discr F < 0) (ψ : PrimitiveRayClassCharacter F)
     (hψ2 : ψ.character ^ 2 ≠ 1)

@@ -54,7 +54,9 @@ theorem bromwichBorel_def :
   rfl
 
 private noncomputable abbrev vpt (a y : ℝ) : ℂ := (a : ℂ) + (y : ℂ) * Complex.I
+
 private noncomputable abbrev tpi : ℂ := ((2 * Real.pi : ℝ) : ℂ)⁻¹
+
 private abbrev BHyp (R C K : ℝ) (f : ℂ → ℂ) (c : ℕ → ℂ) : Prop :=
   0 < R ∧ 0 ≤ C ∧ 0 < K ∧ DifferentiableOn ℂ f (sokalDisk R) ∧ HasSokalRemainderBound R C K 0 f c
 
@@ -63,26 +65,35 @@ variable {R C K : ℝ} {f : ℂ → ℂ} {c : ℕ → ℂ}
 
 private def taylorRem (f : ℂ → ℂ) (c : ℕ → ℂ) (q : ℕ) (z : ℂ) : ℂ :=
   f z - ∑ k ∈ range q, c k * z ^ k
+
 private noncomputable def bromwichJ (f : ℂ → ℂ) (c : ℕ → ℂ) (q j : ℕ) (a x : ℝ) : ℂ :=
   ∫ y : ℝ, Complex.exp ((x : ℂ) * vpt a y) * (vpt a y) ^ j * taylorRem f c q (vpt a y)⁻¹ /
     vpt a y
+
 private noncomputable def bromwichQ (f : ℂ → ℂ) (c : ℕ → ℂ) (q : ℕ) (a x : ℝ) : ℂ :=
   (∑ k ∈ range q, (c k / (k.factorial : ℂ)) * (x : ℂ) ^ k) + tpi * bromwichJ f c q 0 a x
+
 private lemma bromwichBorel_eq_bromwichQ_one (f : ℂ → ℂ) (c : ℕ → ℂ) (a x : ℝ) :
     bromwichBorel f c a x = bromwichQ f c 1 a x := by
   unfold bromwichBorel bromwichQ bromwichJ taylorRem; simp [tpi, vpt]
+
 private lemma vpt_sq_norm (a y : ℝ) : ‖vpt a y‖ ^ 2 = a ^ 2 + y ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply]; simp [sq]
+
 private lemma re_le_norm (ζ : ℂ) : ζ.re ≤ ‖ζ‖ := (le_abs_self _).trans (Complex.abs_re_le_norm ζ)
+
 private lemma vpt_ne_zero {a : ℝ} (ha : 0 < a) (y : ℝ) : vpt a y ≠ 0 := fun h0 ↦ by
   have := congrArg Complex.re h0; simp at this; linarith
+
 private lemma exp_vpt_re (x a y : ℝ) : ((x : ℂ) * vpt a y).re = x * a := by
   rw [Complex.re_ofReal_mul]; simp
+
 private lemma inv_mem_sokalDisk_of_re_gt (hR : 0 < R) {ζ : ℂ} (hζ : R⁻¹ < ζ.re) :
     ζ ≠ 0 ∧ ζ⁻¹ ∈ sokalDisk R := by
   have hpos : 0 < ζ.re := (inv_pos.mpr hR).trans hζ
   have hne : ζ ≠ 0 := fun h0 ↦ by simp [h0] at hpos
   exact ⟨hne, mem_sokalDisk_iff.mpr ⟨inv_ne_zero hne, by simpa [inv_inv] using hζ⟩⟩
+
 private lemma differentiableAt_taylorRem_inv (hR : 0 < R)
     (hf_holo : DifferentiableOn ℂ f (sokalDisk R)) (q : ℕ) {ζ : ℂ} (hζ : R⁻¹ < ζ.re) :
     DifferentiableAt ℂ (fun w ↦ taylorRem f c q w⁻¹) ζ :=
@@ -90,31 +101,37 @@ private lemma differentiableAt_taylorRem_inv (hR : 0 < R)
   ((hf_holo.differentiableAt ((isOpen_sokalDisk R).mem_nhds hmem)).sub (DifferentiableAt.fun_sum
     fun k _ ↦ (differentiableAt_const _).mul (differentiableAt_pow k))).comp ζ
     (differentiableAt_inv hne)
+
 private lemma exp_taylorRem_diffOn (hR : 0 < R) (hf_holo : DifferentiableOn ℂ f (sokalDisk R))
     (x : ℝ) : DifferentiableOn ℂ (fun ζ ↦ Complex.exp ((x : ℂ) * ζ) * taylorRem f c 1 ζ⁻¹ / ζ)
       {ζ : ℂ | R⁻¹ < ζ.re} := fun ζ (hζ : R⁻¹ < ζ.re) ↦
   (((differentiableAt_id.const_mul (x : ℂ)).cexp.mul
     (differentiableAt_taylorRem_inv hR hf_holo 1 hζ)).div differentiableAt_id
       (inv_mem_sokalDisk_of_re_gt hR hζ).1).differentiableWithinAt
+
 private lemma norm_taylorRem_inv_le (h : BHyp R C K f c) (q : ℕ) {ζ : ℂ} (hζ : R⁻¹ < ζ.re) :
     ‖taylorRem f c q ζ⁻¹‖ ≤ C * K ^ q * (q.factorial : ℝ) / ‖ζ‖ ^ q := by
   have hb := hasSokalRemainderBound_iff.mp h.2.2.2.2 q (Nat.zero_le q) ζ⁻¹
     (inv_mem_sokalDisk_of_re_gt h.1 hζ).2
   rw [norm_inv, inv_pow] at hb; exact hb.trans_eq (by rw [div_eq_mul_inv]; ring)
+
 private lemma integrable_inv_add_sq {a : ℝ} (ha : 0 < a) :
     Integrable (fun y : ℝ ↦ (a ^ 2 + y ^ 2)⁻¹) volume :=
   ((integrable_inv_one_add_sq.comp_mul_left' (inv_ne_zero ha.ne')).const_mul (a⁻¹ ^ 2)).congr
     (Eventually.of_forall fun y ↦ by dsimp; field_simp [ha.ne'])
+
 private lemma integral_inv_add_sq {a : ℝ} (ha : 0 < a) :
     (∫ y : ℝ, (a ^ 2 + y ^ 2)⁻¹) = Real.pi / a := by
   rw [show (fun y : ℝ ↦ (a ^ 2 + y ^ 2)⁻¹) = fun y ↦ a⁻¹ ^ 2 * ((1 + (a⁻¹ * y) ^ 2)⁻¹) by
       ext y; field_simp [ha.ne'], integral_const_mul,
     Measure.integral_comp_mul_left (fun u : ℝ ↦ (1 + u ^ 2)⁻¹) a⁻¹,
     integral_univ_inv_one_add_sq, inv_inv, abs_of_pos ha, smul_eq_mul]; field_simp [ha.ne']
+
 private lemma integrable_vertical_bound {E : Type*} [NormedAddCommGroup E] {a M : ℝ} (ha : 0 < a)
     {g : ℝ → E} (hg : Continuous g) (hbd : ∀ y : ℝ, ‖g y‖ ≤ M * (a ^ 2 + y ^ 2)⁻¹) :
     Integrable g volume :=
   ((integrable_inv_add_sq ha).const_mul M).mono' hg.aestronglyMeasurable (Eventually.of_forall hbd)
+
 private lemma vertical_integral_eq_of_gt {g : ℂ → ℂ} {σ a₁ a₂ M : ℝ} (ha₁ : σ < a₁)
     (ha₁₂ : a₁ ≤ a₂) (hM : 0 ≤ M) (hg_diff : DifferentiableOn ℂ g {ζ : ℂ | σ < ζ.re})
     (hg_bd : ∀ ζ : ℂ, a₁ ≤ ζ.re → ζ.re ≤ a₂ → 0 < ‖ζ‖ → ‖g ζ‖ ≤ M / ‖ζ‖ ^ 2)
@@ -152,6 +169,7 @@ private lemma vertical_integral_eq_of_gt {g : ℂ → ℂ} {σ a₁ a₂ M : ℝ
     ((eventually_gt_atTop (0 : ℝ)).mono fun Y _ ↦ (hrect Y).symm))
   simp only [sub_zero, zero_add, smul_eq_mul, ← mul_sub, mul_eq_zero, Complex.I_ne_zero,
     false_or, sub_eq_zero] at hzero; exact hzero.symm
+
 private lemma vertical_integral_eq_zero {g : ℂ → ℂ} {σ a M : ℝ} (ha : σ < a) (ha_pos : 0 < a)
     (hM : 0 ≤ M) (hg_diff : DifferentiableOn ℂ g {ζ : ℂ | σ < ζ.re})
     (hg_bd : ∀ ζ : ℂ, a ≤ ζ.re → 0 < ‖ζ‖ → ‖g ζ‖ ≤ M / ‖ζ‖ ^ 2) : (∫ y : ℝ, g (vpt a y)) = 0 := by
@@ -172,6 +190,7 @@ private lemma vertical_integral_eq_zero {g : ℂ → ℂ} {σ a M : ℝ} (ha : �
       M * Real.pi < (M + 1) * Real.pi) hb_pos).trans_le ((div_le_div_of_nonneg_left (by positivity)
     (by positivity) (le_max_right _ _)).trans_eq
     (by field_simp [show (M + 1 : ℝ) ≠ 0 by positivity, Real.pi_ne_zero, hε.ne'])))
+
 private lemma bromwich_zero_integral_eq_zero (h : BHyp R C K f c) {a : ℝ} (ha : R⁻¹ < a) {q : ℕ}
     (hq : 1 ≤ q) : (∫ y : ℝ, taylorRem f c q (vpt a y)⁻¹ / vpt a y) = 0 := by
   have ⟨hR, hC, hK, hf_holo, _⟩ := h; have ha_pos : 0 < a := (inv_pos.mpr hR).trans ha
@@ -185,6 +204,7 @@ private lemma bromwich_zero_integral_eq_zero (h : BHyp R C K f c) {a : ℝ} (ha 
         (norm_nonneg _)).trans ?_
       rw [div_div, show ‖ζ‖ ^ q * ‖ζ‖ = ‖ζ‖ ^ (q - 1) * ‖ζ‖ ^ 2 by
         rw [← pow_succ, ← pow_add, show q - 1 + 2 = q + 1 by omega], ← div_div]; gcongr
+
 private lemma vertical_inv_pow_integral_eq_zero {a : ℝ} (ha : 0 < a) {k : ℕ} (hk : 1 ≤ k) :
     (∫ y : ℝ, ((vpt a y) ^ (k + 1))⁻¹) = 0 := by
   refine vertical_integral_eq_zero (σ := 0) (g := fun ζ : ℂ ↦ (ζ ^ (k + 1))⁻¹) ha ha
@@ -194,6 +214,7 @@ private lemma vertical_inv_pow_integral_eq_zero {a : ℝ} (ha : 0 < a) {k : ℕ}
       have hnorm_ge : a ≤ ‖ζ‖ := h1.trans (re_le_norm ζ)
       rw [norm_inv, norm_pow, show k + 1 = (k - 1) + 2 by omega, pow_add, mul_inv, ← one_div,
         ← div_eq_mul_inv]; gcongr
+
 private lemma monomial_bromwich_one {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
     tpi * (∫ y : ℝ, Complex.exp ((x : ℂ) * vpt a y) / (vpt a y) ^ 2) = (x : ℂ) := by
   let g : ℂ → ℂ := fun z ↦ Complex.exp (-(x : ℂ) * z); let F : ℂ → ℂ := dslope g (a : ℂ)
@@ -262,6 +283,7 @@ private lemma monomial_bromwich_one {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
       Complex.exp ((x : ℂ) * vpt a y) / (vpt a y) ^ 2 - ((vpt a y) ^ 2)⁻¹ from funext fun y ↦ by
       rw [sub_div, one_div], integral_sub hint1 hint2, vertical_inv_pow_integral_eq_zero ha le_rfl,
     sub_zero] at hcauchy'
+
 private lemma hasDerivAt_vertical_exp_integral {H : ℝ → ℂ} {a B₀ B₁ : ℝ} (ha : 0 < a)
     (hH_cont : Continuous H) (hH₀ : ∀ y : ℝ, ‖H y‖ ≤ B₀ * (a ^ 2 + y ^ 2)⁻¹)
     (hH₁ : ∀ y : ℝ, ‖vpt a y * H y‖ ≤ B₁ * (a ^ 2 + y ^ 2)⁻¹) (x : ℝ) :
@@ -285,6 +307,7 @@ private lemma hasDerivAt_vertical_exp_integral {H : ℝ → ℂ} {a B₀ B₁ : 
     ((integrable_inv_add_sq ha).const_mul (Real.exp ((|x| + 1) * a) * B₁))
     (Eventually.of_forall fun y v _ ↦ (((Complex.ofRealCLM.hasDerivAt.mul_const
       (vpt a y)).cexp.mul_const (H y)).congr_deriv (by dsimp [F']; simp; ring)))).2
+
 private lemma monomial_bromwich_integral {k : ℕ} (hk : 1 ≤ k) {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
     tpi * (∫ y : ℝ, Complex.exp ((x : ℂ) * vpt a y) / (vpt a y) ^ (k + 1)) =
       (x : ℂ) ^ k / (k.factorial : ℂ) := by
@@ -321,6 +344,7 @@ private lemma monomial_bromwich_integral {k : ℕ} (hk : 1 ≤ k) {a x : ℝ} (h
       simp only [intervalIntegral.integral_zero, show M 0 = P 0 by simp [M, P,
         vertical_inv_pow_integral_eq_zero ha (by omega : 1 ≤ k + 1)], sub_self, sub_zero] at hftc
       simpa [M, P, div_eq_mul_inv] using sub_eq_zero.mp hftc.symm
+
 private lemma bromwich_rem_kernel_bound (h : BHyp R C K f c) {q j : ℕ} (hqj : j + 1 ≤ q) {a : ℝ}
     (ha : R⁻¹ < a) (y : ℝ) : ‖(vpt a y) ^ j * taylorRem f c q (vpt a y)⁻¹ / vpt a y‖ ≤
       (C * K ^ q * (q.factorial : ℝ) / a ^ (q - j - 1)) * (a ^ 2 + y ^ 2)⁻¹ := by
@@ -337,6 +361,7 @@ private lemma bromwich_rem_kernel_bound (h : BHyp R C K f c) {q j : ℕ} (hqj : 
       (C * K ^ q * (q.factorial : ℝ) / ‖ζ‖ ^ (q - j - 1)) * (‖ζ‖ ^ 2)⁻¹ by
       field_simp [pow_ne_zero j hζ_pos.ne']]
   dsimp [ζ]; rw [← vpt_sq_norm]; gcongr; simpa [ζ] using re_le_norm ζ
+
 private lemma continuous_bromwich_rem_kernel (hR : 0 < R)
     (hf_holo : DifferentiableOn ℂ f (sokalDisk R)) (q j : ℕ) {a : ℝ} (ha : R⁻¹ < a) :
     Continuous fun y : ℝ ↦ (vpt a y) ^ j * taylorRem f c q (vpt a y)⁻¹ / vpt a y := by
@@ -347,6 +372,7 @@ private lemma continuous_bromwich_rem_kernel (hR : 0 < R)
   exact Continuous.div ((by fun_prop : Continuous _).mul (hf_cont.sub (continuous_finsetSum _
     fun k _ ↦ continuous_const.mul ((Continuous.inv₀ (by fun_prop) (vpt_ne_zero ha_pos)).pow k))))
     (by fun_prop) (vpt_ne_zero ha_pos)
+
 private lemma integrable_bromwich_rem (h : BHyp R C K f c) {q j : ℕ} (hqj : j + 1 ≤ q) {a : ℝ}
     (ha : R⁻¹ < a) (x : ℝ) : Integrable (fun y : ℝ ↦
       Complex.exp ((x : ℂ) * vpt a y) * (vpt a y) ^ j * taylorRem f c q (vpt a y)⁻¹ / vpt a y)
@@ -360,6 +386,7 @@ private lemma integrable_bromwich_rem (h : BHyp R C K f c) {q j : ℕ} (hqj : j 
     fun y ↦ by rw [norm_mul, Complex.norm_exp, exp_vpt_re, mul_assoc]; exact
       mul_le_mul_of_nonneg_left (bromwich_rem_kernel_bound h hqj ha y) (by positivity)).congr
     (Eventually.of_forall fun y ↦ by dsimp; ring)
+
 private lemma bromwichBorel_eq_bromwichQ (h : BHyp R C K f c) {q : ℕ} (hq : 1 ≤ q) {a x : ℝ}
     (ha : R⁻¹ < a) (hx : 0 ≤ x) : bromwichBorel f c a x = bromwichQ f c q a x := by
   have ⟨hR, _, _, _, _⟩ := h; have ha_pos : 0 < a := (inv_pos.mpr hR).trans ha
@@ -386,6 +413,7 @@ private lemma bromwichBorel_eq_bromwichQ (h : BHyp R C K f c) {q : ℕ} (hq : 1 
           have hy := congrFun hcongr y; simp only [Pi.sub_apply]; linear_combination hy)
       rw [hcongr, integral_add hi_q1 hi_mon, integral_const_mul, sum_range_succ]
       linear_combination c q * monomial_bromwich_integral hq ha_pos hx
+
 private lemma factorial_mul_exp_le {q : ℕ} (hq : 1 ≤ q) :
     (q.factorial : ℝ) * Real.exp q ≤ Real.exp 1 * (q : ℝ) ^ (q + 1) := by
   induction q, hq using Nat.le_induction with
@@ -410,6 +438,7 @@ private lemma factorial_mul_exp_le {q : ℕ} (hq : 1 ≤ q) :
         _ ≤ Real.exp 1 * ((q : ℝ) + 1) * ((q : ℝ) + 1) ^ (q + 1) :=
             mul_le_mul_of_nonneg_left h3 (by positivity)
         _ = Real.exp 1 * ((q : ℝ) + 1) ^ (q + 1 + 1) := by rw [pow_succ' _ (q + 1)]; ring
+
 private lemma norm_bromwichJ_le (h : BHyp R C K f c) {q j : ℕ} (hqj : j + 1 ≤ q) {a : ℝ}
     (ha : R⁻¹ < a) (x : ℝ) : ‖bromwichJ f c q j a x‖ ≤ Real.exp (x * a) *
       (C * K ^ q * (q.factorial : ℝ) * Real.pi / a ^ (q - j)) := by
@@ -423,6 +452,7 @@ private lemma norm_bromwichJ_le (h : BHyp R C K f c) {q j : ℕ} (hqj : j + 1 �
   rw [integral_const_mul, integral_const_mul, integral_inv_add_sq ha_pos, ← show a ^ (q - j - 1) *
     a = a ^ (q - j) by rw [← pow_succ, show q - j - 1 + 1 = q - j by omega]]
   field_simp [ha_pos.ne']
+
 private lemma hasDerivAt_bromwichJ (h : BHyp R C K f c) {q j : ℕ} (hqj : j + 2 ≤ q) {a : ℝ}
     (ha : R⁻¹ < a) (x : ℝ) : HasDerivAt (bromwichJ f c q j a) (bromwichJ f c q (j + 1) a x) x := by
   have ⟨hR, _, _, hf_holo, _⟩ := h
@@ -438,6 +468,7 @@ private lemma hasDerivAt_bromwichJ (h : BHyp R C K f c) {q j : ℕ} (hqj : j + 2
     exact integral_congr_ae (Eventually.of_forall fun y ↦ by dsimp [H]; ring)] at hd
   exact hd.congr_deriv (by unfold bromwichJ; exact integral_congr_ae (Eventually.of_forall
     fun y ↦ by dsimp only; rw [h1 y]; ring))
+
 private lemma continuous_bromwichJ (h : BHyp R C K f c) {q j : ℕ} (hqj : j + 1 ≤ q) {a : ℝ}
     (ha : R⁻¹ < a) : Continuous (bromwichJ f c q j a) := by
   have ⟨hR, hC, hK, _, _⟩ := h; rw [continuous_iff_continuousAt]; intro x₀
@@ -455,6 +486,7 @@ private lemma continuous_bromwichJ (h : BHyp R C K f c) {q j : ℕ} (hqj : j + 1
       ((integrable_inv_add_sq ha_pos).const_mul B) (Eventually.of_forall fun y ↦ by fun_prop)
   exact Metric.isOpen_ball.continuousOn_iff.mp
     (continuousOn_iff_continuous_domRestrict.mpr hcont_sub) (Metric.mem_ball_self zero_lt_one)
+
 private lemma contDiff_iteratedDeriv_bromwichJ (h : BHyp R C K f c) (n : ℕ) {q j : ℕ}
     (hqj : j + n + 1 ≤ q) {a : ℝ} (ha : R⁻¹ < a) : ContDiff ℝ (n : ℕ∞) (bromwichJ f c q j a) ∧
       ∀ x : ℝ, iteratedDeriv n (bromwichJ f c q j a) x = bromwichJ f c q (j + n) a x := by
@@ -468,6 +500,7 @@ private lemma contDiff_iteratedDeriv_bromwichJ (h : BHyp R C K f c) (n : ℕ) {q
       exact ⟨contDiff_succ_iff_deriv.mpr ⟨fun x ↦ (hd x).differentiableAt, fun h ↦ by simp at h,
         hderiv_eq ▸ hcd⟩, fun x ↦ by
           rw [iteratedDeriv_succ', hderiv_eq, hiter x, show j + 1 + n = j + (n + 1) by omega]⟩
+
 private lemma iteratedDeriv_ofReal_pow (k m : ℕ) (x : ℝ) :
     iteratedDeriv m (fun u : ℝ ↦ (u : ℂ) ^ k) x = (k.descFactorial m : ℂ) * (x : ℂ) ^ (k - m) := by
   induction m generalizing k x with | zero => simp | succ m ih =>
@@ -481,6 +514,7 @@ private lemma iteratedDeriv_ofReal_pow (k m : ℕ) (x : ℝ) :
       cases k with | zero => simp | succ k =>
         simp only [Nat.sub_zero, Nat.succ_descFactorial_succ, Nat.succ_sub_succ_eq_sub]
         push_cast; ring
+
 private lemma iteratedDeriv_bromwichBorel_eq (h : BHyp R C K f c) {a x₀ : ℝ} (ha : R⁻¹ < a)
     (hx₀ : 0 < x₀) (m : ℕ) : iteratedDeriv m (bromwichBorel f c a) x₀ =
       c m + c (m + 1) * (x₀ : ℂ) + tpi * bromwichJ f c (m + 2) m a x₀ := by
@@ -510,6 +544,7 @@ private lemma iteratedDeriv_bromwichBorel_eq (h : BHyp R C K f c) {a x₀ : ℝ}
     Nat.descFactorial_self, Nat.sub_self, pow_zero, hdesc1, show m + 1 - m = 1 by omega, pow_one]
   field_simp [Nat.cast_ne_zero.mpr m.factorial_ne_zero,
     Nat.cast_ne_zero.mpr (m + 1).factorial_ne_zero]
+
 private lemma bromwichBorel_eq_of_nonpos (h : BHyp R C K f c) {a x : ℝ} (ha : R⁻¹ < a)
     (hx : x ≤ 0) : bromwichBorel f c a x = c 0 := by
   have ⟨hR, hC, hK, hf_holo, _⟩ := h; have ha_pos : 0 < a := (inv_pos.mpr hR).trans ha
@@ -523,6 +558,7 @@ private lemma bromwichBorel_eq_of_nonpos (h : BHyp R C K f c) {a x : ℝ} (ha : 
       rw [norm_div, norm_mul]; exact (div_le_div_of_nonneg_right (mul_le_mul hexp
         (by simpa using norm_taylorRem_inv_le h 1 (ha.trans_le h1)) (norm_nonneg _) zero_le_one)
         (norm_nonneg _)).trans_eq (by ring), mul_zero, add_zero]
+
 private lemma iteratedDeriv_eq_zero_of_eqOn_Iic {g : ℝ → ℂ} {c₀ : ℂ}
     (hg : ∀ x ≤ (0 : ℝ), g x = c₀) : ∀ m : ℕ, 1 ≤ m → ∀ x ≤ (0 : ℝ), iteratedDeriv m g x = 0 := by
   classical

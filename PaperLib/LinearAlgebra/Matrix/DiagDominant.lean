@@ -84,6 +84,7 @@ theorem offDiagColSum_eq_offDiagRowSum_transpose (A : Matrix n n R) (j : n) :
 /-- The `i`-th off-diagonal row sum of `Aᵀ` equals the `i`-th off-diagonal column sum of `A`. -/
 @[simp, grind =] theorem offDiagRowSum_transpose (A : Matrix n n R) (i : n) :
     Aᵀ.offDiagRowSum i = A.offDiagColSum i := rfl
+
 /-- The `j`-th off-diagonal column sum of `Aᵀ` equals the `j`-th off-diagonal row sum of `A`. -/
 @[simp, grind =] theorem offDiagColSum_transpose (A : Matrix n n R) (j : n) :
     Aᵀ.offDiagColSum j = A.offDiagRowSum j := rfl
@@ -101,6 +102,7 @@ def IsRowDiagDominant (A : Matrix n n R) : Prop := ∀ i, A.offDiagRowSum i ≤ 
 /-- Definitional expansion of `Matrix.IsRowDiagDominant`. -/
 theorem isRowDiagDominant_def (A : Matrix n n R) :
     A.IsRowDiagDominant ↔ ∀ i, A.offDiagRowSum i ≤ ‖A i i‖ := Iff.rfl
+
 /-- `A.IsRowDiagDominant` holds if and only if `A.offDiagRowSum i ≤ ‖A i i‖` for every `i`. -/
 @[grind =] theorem isRowDiagDominant_iff {A : Matrix n n R} :
     A.IsRowDiagDominant ↔ ∀ i, A.offDiagRowSum i ≤ ‖A i i‖ := Iff.rfl
@@ -116,6 +118,7 @@ def IsStrictlyRowDiagDominant (A : Matrix n n R) : Prop := ∀ i, A.offDiagRowSu
 /-- Definitional expansion of `Matrix.IsStrictlyRowDiagDominant`. -/
 theorem isStrictlyRowDiagDominant_def (A : Matrix n n R) :
     A.IsStrictlyRowDiagDominant ↔ ∀ i, A.offDiagRowSum i < ‖A i i‖ := Iff.rfl
+
 /-- `A.IsStrictlyRowDiagDominant` holds if and only if `A.offDiagRowSum i < ‖A i i‖` for all `i`. -/
 @[grind =] theorem isStrictlyRowDiagDominant_iff {A : Matrix n n R} :
     A.IsStrictlyRowDiagDominant ↔ ∀ i, A.offDiagRowSum i < ‖A i i‖ := Iff.rfl
@@ -135,6 +138,7 @@ def IsColDiagDominant (A : Matrix n n R) : Prop := ∀ j, A.offDiagColSum j ≤ 
 /-- Definitional expansion of `Matrix.IsColDiagDominant`. -/
 theorem isColDiagDominant_def (A : Matrix n n R) :
     A.IsColDiagDominant ↔ ∀ j, A.offDiagColSum j ≤ ‖A j j‖ := Iff.rfl
+
 /-- `A.IsColDiagDominant` holds if and only if `A.offDiagColSum j ≤ ‖A j j‖` for every `j`. -/
 @[grind =] theorem isColDiagDominant_iff {A : Matrix n n R} :
     A.IsColDiagDominant ↔ ∀ j, A.offDiagColSum j ≤ ‖A j j‖ := Iff.rfl
@@ -149,6 +153,7 @@ def IsStrictlyColDiagDominant (A : Matrix n n R) : Prop := ∀ j, A.offDiagColSu
 /-- Definitional expansion of `Matrix.IsStrictlyColDiagDominant`. -/
 theorem isStrictlyColDiagDominant_def (A : Matrix n n R) :
     A.IsStrictlyColDiagDominant ↔ ∀ j, A.offDiagColSum j < ‖A j j‖ := Iff.rfl
+
 /-- `A.IsStrictlyColDiagDominant` holds iff `A.offDiagColSum j < ‖A j j‖` for every `j`. -/
 @[grind =] theorem isStrictlyColDiagDominant_iff {A : Matrix n n R} :
     A.IsStrictlyColDiagDominant ↔ ∀ j, A.offDiagColSum j < ‖A j j‖ := Iff.rfl
@@ -252,6 +257,7 @@ theorem offDiagColSum_nonneg (A : Matrix n n R) (j : n) : 0 ≤ A.offDiagColSum 
 /-- Every off-diagonal row sum of the zero matrix is `0`. -/
 @[simp, grind =] theorem offDiagRowSum_zero (i : n) : (0 : Matrix n n R).offDiagRowSum i = 0 := by
   simp [offDiagRowSum_def]
+
 /-- Every off-diagonal column sum of the zero matrix is `0`. -/
 @[simp, grind =] theorem offDiagColSum_zero (j : n) : (0 : Matrix n n R).offDiagColSum j = 0 := by
   simp [offDiagColSum_def]
@@ -451,6 +457,7 @@ def OffDiagAdj (A : Matrix n n R) (i j : n) : Prop := i ≠ j ∧ A i j ≠ 0
 /-- Definitional expansion of `Matrix.OffDiagAdj`. -/
 theorem offDiagAdj_def (A : Matrix n n R) (i j : n) :
     A.OffDiagAdj i j ↔ i ≠ j ∧ A i j ≠ 0 := Iff.rfl
+
 /-- Characterization of `Matrix.OffDiagAdj A i j` as `i ≠ j ∧ A i j ≠ 0`. -/
 @[simp, grind =] theorem offDiagAdj_iff {A : Matrix n n R} {i j : n} :
     A.OffDiagAdj i j ↔ i ≠ j ∧ A i j ≠ 0 := Iff.rfl

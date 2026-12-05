@@ -60,10 +60,13 @@ private def projUpper : (V_pos ⊕ Fin (2 * w) ⊕ V_pos) → (V_pos ⊕ Fin (2 
 
 @[simp] private lemma projUpper_inl (v : V_pos) :
     (projUpper (.inl v) : V_pos ⊕ Fin (2 * w)) = .inl v := rfl
+
 @[simp] private lemma projUpper_axis (k : Fin (2 * w)) :
     (projUpper (.inr (.inl k)) : V_pos ⊕ Fin (2 * w)) = .inr k := rfl
+
 @[simp] private lemma projUpper_inr (v : V_pos) :
     (projUpper (.inr (.inr v)) : V_pos ⊕ Fin (2 * w)) = .inl v := rfl
+
 @[simp] private lemma projUpper_reflectSymm (x : V_pos ⊕ Fin (2 * w) ⊕ V_pos) :
     projUpper (reflectSymm x) = projUpper x := by rcases x with v | (k | v) <;> rfl
 

@@ -927,6 +927,7 @@ theorem map_fst_eq_map_snd (u : BanachIntersection ιE ιF) : ιE u.fst = ιF u.
     u = v := Subtype.ext (Prod.ext h1 h2)
 
 @[simp] theorem fst_mk (x : E) (y : F) (h : ιE x = ιF y) : (mk x y h).fst = x := rfl
+
 @[simp] theorem snd_mk (x : E) (y : F) (h : ιE x = ιF y) : (mk x y h).snd = y := rfl
 
 /-- Additive commutative group structure on `BanachIntersection ιE ιF`. -/
@@ -952,12 +953,19 @@ instance instAddCommGroup : AddCommGroup (BanachIntersection ιE ιF) where
   zsmul_neg' _ _ := ext (SubNegMonoid.zsmul_neg' _ _) (SubNegMonoid.zsmul_neg' _ _)
 
 @[simp] theorem fst_zero : (0 : BanachIntersection ιE ιF).fst = 0 := rfl
+
 @[simp] theorem snd_zero : (0 : BanachIntersection ιE ιF).snd = 0 := rfl
+
 @[simp] theorem fst_add (u v : BanachIntersection ιE ιF) : (u + v).fst = u.fst + v.fst := rfl
+
 @[simp] theorem snd_add (u v : BanachIntersection ιE ιF) : (u + v).snd = u.snd + v.snd := rfl
+
 @[simp] theorem fst_neg (u : BanachIntersection ιE ιF) : (-u).fst = -u.fst := rfl
+
 @[simp] theorem snd_neg (u : BanachIntersection ιE ιF) : (-u).snd = -u.snd := rfl
+
 @[simp] theorem fst_sub (u v : BanachIntersection ιE ιF) : (u - v).fst = u.fst - v.fst := rfl
+
 @[simp] theorem snd_sub (u v : BanachIntersection ιE ιF) : (u - v).snd = u.snd - v.snd := rfl
 
 /-- `𝕜`-module structure on `BanachIntersection ιE ιF`. -/
@@ -971,6 +979,7 @@ instance instModule : Module 𝕜 (BanachIntersection ιE ιF) where
   zero_smul _ := ext (zero_smul _ _) (zero_smul _ _)
 
 @[simp] theorem fst_smul (c : 𝕜) (u : BanachIntersection ιE ιF) : (c • u).fst = c • u.fst := rfl
+
 @[simp] theorem snd_smul (c : 𝕜) (u : BanachIntersection ιE ιF) : (c • u).snd = c • u.snd := rfl
 
 /-- The sum norm `‖u‖ = ‖u.fst‖ + ‖u.snd‖` on `BanachIntersection ιE ιF`. -/
@@ -1020,6 +1029,7 @@ noncomputable def sndCLM (ιE : E →L[𝕜] X) (ιF : F →L[𝕜] X) : BanachI
     change ‖u.snd‖ ≤ 1 * ‖u‖; simpa only [one_mul] using norm_snd_le u
 
 @[simp] theorem fstCLM_apply (u : BanachIntersection ιE ιF) : fstCLM ιE ιF u = u.fst := by rfl
+
 @[simp] theorem sndCLM_apply (u : BanachIntersection ιE ιF) : sndCLM ιE ιF u = u.snd := by rfl
 
 /-- The first-coordinate projection `fstCLM ιE ιF` has operator norm at most `1`. -/

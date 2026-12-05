@@ -46,6 +46,7 @@ theorem isSheaf_addCommGrpCat_of_isSheaf_forget {C : Type*} [Category.{u} C]
     (hP : Presheaf.IsSheaf J (P ⋙ forget AddCommGrpCat.{u})) : Presheaf.IsSheaf J P :=
   fun E _ S hS ↦ (Presieve.isSheafFor_comp_forget_addCommGrpCat_iff S.arrows P).mp
     ((isSheaf_iff_isSheaf_of_type J _).mp hP S hS) (op E)
+
 /-- Transport of sheaf cohomology along a sheaf isomorphism `e : F ≅ G`. -/
 @[expose] def sheafHMapAddEquiv {C : Type*} [Category.{u} C] {J : GrothendieckTopology C}
     [HasSheafify J AddCommGrpCat.{u}] [HasExt.{u} (Sheaf J AddCommGrpCat.{u})]
@@ -53,33 +54,42 @@ theorem isSheaf_addCommGrpCat_of_isSheaf_forget {C : Type*} [Category.{u} C]
   toFun := Sheaf.H.map e.hom q; invFun := Sheaf.H.map e.inv q; map_add' := map_add _
   left_inv _ := by rw [← Sheaf.H.map_comp_apply, e.hom_inv_id, Sheaf.H.map_id_apply]
   right_inv _ := by rw [← Sheaf.H.map_comp_apply, e.inv_hom_id, Sheaf.H.map_id_apply]
+
 private abbrev specHom {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) :=
   Spec.map (CommRingCat.ofHom f)
+
 private lemma specHom_comp_eq {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     {f : A →+* B} {g : B →+* C} {h : A →+* C} (heq : ∀ x, g (f x) = h x) :
     specHom g ≫ specHom f = specHom h :=
   (Spec.map_comp _ _).symm.trans (congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext heq)))
+
 private lemma abExt {A B : AddCommGrpCat.{u}} {f g : A ⟶ B} (h : ∀ x, f x = g x) : f = g :=
   AddCommGrpCat.hom_ext (AddMonoidHom.ext h)
+
 private def piIso {ι : Type u} (G : ι → AddCommGrpCat.{u}) :=
   (AddCommGrpCat.HasLimit.productLimitCone G).isLimit.conePointUniqueUpToIso (limit.isLimit _)
+
 private lemma piIso_inv_apply {ι : Type u} (G : ι → AddCommGrpCat.{u}) (x) (i : ι) :
     (piIso G).inv x i = Pi.π G i x := ConcreteCategory.congr_hom
   ((AddCommGrpCat.HasLimit.productLimitCone G).isLimit.conePointUniqueUpToIso_inv_comp
     (limit.isLimit _) ⟨i⟩) x
+
 private lemma pi_ext {ι : Type u} {G : ι → AddCommGrpCat.{u}} {x y : (∏ᶜ G : AddCommGrpCat.{u})}
     (h : ∀ i, Pi.π G i x = Pi.π G i y) : x = y :=
   (ConcreteCategory.bijective_of_isIso (piIso G).inv).1 <|
     funext fun i ↦ (piIso_inv_apply G x i).trans <| (h i).trans (piIso_inv_apply G y i).symm
+
 private lemma piIso_hom_π {ι : Type u} (G : ι → AddCommGrpCat.{u}) (f : ∀ i, G i) (i : ι) :
     Pi.π G i ((piIso G).hom f) = f i := ConcreteCategory.congr_hom
   ((AddCommGrpCat.HasLimit.productLimitCone G).isLimit.conePointUniqueUpToIso_hom_comp
     (limit.isLimit _) ⟨i⟩) f
+
 private lemma piIso_inv_map' {α β : Type u} {F : α → AddCommGrpCat.{u}} {G : β → AddCommGrpCat.{u}}
     (p : β → α) (q : ∀ b, F (p b) ⟶ G b) (x) (b : β) :
     (piIso G).inv (Limits.Pi.map' p q x) b = q b ((piIso F).inv x (p b)) := by
   rw [piIso_inv_apply, ← ConcreteCategory.comp_apply (Limits.Pi.map' p q) (Pi.π G b) x,
     Limits.Pi.map'_comp_π p q b, ConcreteCategory.comp_apply, piIso_inv_apply]
+
 private lemma exists_type_pullback {C : Type*} [Category.{u} C] [HasPullbacks C] (F : C ⥤ Type u)
     [PreservesLimitsOfShape WalkingCospan F] {U V₁ V₂ : C} (f₁ : V₁ ⟶ U) (f₂ : V₂ ⟶ U)
     {v₁ : F.obj V₁} {v₂ : F.obj V₂} (h : F.map f₁ v₁ = F.map f₂ v₂) :
@@ -89,7 +99,9 @@ private lemma exists_type_pullback {C : Type*} [Category.{u} C] [HasPullbacks C]
   ⟨(hpb.isoPullback ≪≫ Types.pullbackIsoPullback _ _).inv ⟨⟨v₁, v₂⟩, h⟩,
     (ch hpb.isoPullback_inv_fst _).trans (ch (Types.pullbackIsoPullback_inv_fst _ _) _),
     (ch hpb.isoPullback_inv_snd _).trans (ch (Types.pullbackIsoPullback_inv_snd _ _) _)⟩
+
 /-! ### 1. Skyscraper Acyclicity -/
+
 /-- Any skyscraper sheaf at a point of a site has vanishing higher cohomology over every object. -/
 theorem subsingleton_H'_succ_skyscraper {C : Type*} [Category.{u} C] {J : GrothendieckTopology C}
     [HasSheafify J AddCommGrpCat.{u}] [HasExt.{u} (Sheaf J AddCommGrpCat.{u})] (Φ : J.Point.{u})
@@ -131,49 +143,64 @@ section FieldGaloisComparison
 open TauCeti TauCeti.ContCohomology
 variable (K : Type u) [Field K]
 private abbrev GK := AbsoluteGaloisGroup K
+
 private abbrev Ks := SeparableClosure K
+
 /-- Geometric point `Spec Kˢ ⟶ Spec K` of `(Spec K).smallEtaleTopology`. -/
 @[expose] def specSepClosurePt : (Spec (.of K)).smallEtaleTopology.Point.{u} :=
   Scheme.pointSmallEtale (Spec.map (CommRingCat.ofHom (algebraMap K (SeparableClosure K))))
+
 /-- Defining equation for `specSepClosurePt`. -/
 @[simp] theorem specSepClosurePt_eq : specSepClosurePt K =
     Scheme.pointSmallEtale (Spec.map (CommRingCat.ofHom (algebraMap K (SeparableClosure K)))) :=
   rfl
+
 private abbrev ΦK := specSepClosurePt K
+
 private lemma isConservative_sepClosurePt :
     (ObjectProperty.ofObj fun _ : Unit ↦ (ΦK K)).IsConservativeFamilyOfPoints :=
   Scheme.isConservative_pointSmallEtale _ <| Set.eq_univ_of_forall fun _ ↦
     Set.mem_iUnion.mpr ⟨(), default, Subsingleton.elim _ _⟩
+
 private def sepPtLeft {U : (Spec (.of K)).Etale} (u : (ΦK K).fiber.obj U) := u.left
+
 private lemma sepPtLeft_w {U : (Spec (.of K)).Etale} (u : (ΦK K).fiber.obj U) :
     sepPtLeft K u ≫ U.hom = specHom (algebraMap K (Ks K)) := Over.w u
+
 private lemma sepPt_ext {U : (Spec (.of K)).Etale} {u v : (ΦK K).fiber.obj U}
     (h : sepPtLeft K u = sepPtLeft K v) : u = v := Over.OverMorphism.ext h
+
 private def sepPtMk {U : (Spec (.of K)).Etale} (f : Spec (.of (Ks K)) ⟶ U.left)
     (hf : f ≫ U.hom = specHom (algebraMap K (Ks K))) : (ΦK K).fiber.obj U :=
   Over.homMk (U := Over.mk (specHom (algebraMap K (Ks K))))
     (V := (Scheme.Etale.forget _).obj U) f hf
+
 private def galoisFiberAction {U : (Spec (.of K)).Etale} (g : GK K) (u : (ΦK K).fiber.obj U) :
     (ΦK K).fiber.obj U := sepPtMk K (specHom g.toRingHom ≫ sepPtLeft K u) <|
   (Category.assoc _ (sepPtLeft K u) _).trans <|
     (congrArg (_ ≫ ·) (sepPtLeft_w K u)).trans (specHom_comp_eq g.commutes)
+
 private lemma galoisFiberAction_one {U : (Spec (.of K)).Etale} (u : (ΦK K).fiber.obj U) :
     galoisFiberAction K 1 u = u :=
   sepPt_ext K ((congrArg (· ≫ sepPtLeft K u) (Spec.map_id (.of (Ks K)))).trans (Category.id_comp _))
+
 private lemma galoisFiberAction_mul {U : (Spec (.of K)).Etale} (g₁ g₂ : GK K)
     (u : (ΦK K).fiber.obj U) :
     galoisFiberAction K (g₁ * g₂) u = galoisFiberAction K g₁ (galoisFiberAction K g₂ u) :=
   sepPt_ext K <| (congrArg (· ≫ sepPtLeft K u) (Spec.map_comp (CommRingCat.ofHom g₂.toRingHom)
     (CommRingCat.ofHom g₁.toRingHom))).trans (Category.assoc ..)
+
 private lemma galoisFiberAction_map {U V : (Spec (.of K)).Etale} (f : V ⟶ U) (g : GK K) (v) :
     (ΦK K).fiber.map f (galoisFiberAction K g v) = galoisFiberAction K g ((ΦK K).fiber.map f v) :=
   sepPt_ext K (Category.assoc ..)
+
 private def galoisSections (M : Type u) [AddCommGroup M] [DistribMulAction (GK K) M]
     (U : (Spec (.of K)).Etale) : AddSubgroup ((ΦK K).fiber.obj U → M) where
   carrier := { f | ∀ g u, f (galoisFiberAction K g u) = g • f u }
   zero_mem' _ _ := (smul_zero _).symm
   add_mem' ha hb g u := (congrArg₂ (· + ·) (ha g u) (hb g u)).trans (smul_add g _ _).symm
   neg_mem' ha g u := (congrArg Neg.neg (ha g u)).trans (smul_neg g _).symm
+
 private def galoisPresheaf (M : Type u) [AddCommGroup M] [DistribMulAction (GK K) M] :
     (Spec (.of K)).Etaleᵒᵖ ⥤ AddCommGrpCat.{u} where
   obj U := AddCommGrpCat.of (galoisSections K M U.unop)
@@ -181,6 +208,7 @@ private def galoisPresheaf (M : Type u) [AddCommGroup M] [DistribMulAction (GK K
     ⟨fun v ↦ s.1 ((ΦK K).fiber.map h.unop v), fun g _ ↦
       (congrArg s.1 (galoisFiberAction_map K h.unop g _)).trans (s.2 g _)⟩) fun _ _ ↦ rfl)
   map_id _ := abExt fun _ ↦ Subtype.ext rfl; map_comp _ _ := abExt fun _ ↦ Subtype.ext rfl
+
 private theorem isSheaf_galoisPresheaf (M : Type u) [AddCommGroup M] [DistribMulAction (GK K) M] :
     Presheaf.IsSheaf (Spec (.of K)).smallEtaleTopology (galoisPresheaf K M) :=
   isSheaf_addCommGrpCat_of_isSheaf_forget _ <| (isSheaf_iff_isSheaf_of_type _ _).mpr fun {U} R hR
@@ -199,10 +227,12 @@ private theorem isSheaf_galoisPresheaf (M : Type u) [AddCommGroup M] [DistribMul
     · have h1 := congrArg (fun s : galoisSections K M _ ↦ s.1 (v₀ u)) (ht' (f₀ u) (hRf₀ u))
       change (t : galoisSections K M U).1 _ = tF u at h1
       dsimp only [Quiver.Hom.unop_op] at h1; rwa [hv₀ u] at h1
+
 /-- `galoisSheaf K M` on `(Spec K).smallEtaleTopology` for a discrete `G_K`-module `M`. -/
 def galoisSheaf (M : Type u) [AddCommGroup M] [DistribMulAction (AbsoluteGaloisGroup K) M] :
     Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{u} :=
   ⟨galoisPresheaf K M, isSheaf_galoisPresheaf K M⟩
+
 /-- Functoriality of `galoisSheaf K` on `G_K`-equivariant additive homomorphisms. -/
 def galoisSheafMap {M N : Type u} [AddCommGroup M] [AddCommGroup N]
     [DistribMulAction (AbsoluteGaloisGroup K) M] [DistribMulAction (AbsoluteGaloisGroup K) N]
@@ -211,11 +241,13 @@ def galoisSheafMap {M N : Type u} [AddCommGroup M] [AddCommGroup N]
   ⟨{ app := fun U ↦ AddCommGrpCat.ofHom (AddMonoidHom.mk' (fun (s : galoisSections K M U.unop) ↦
        ⟨fun u ↦ φ (s.1 u), fun g u ↦ (congrArg φ (s.2 g u)).trans (hφ g _)⟩)
        fun _ _ ↦ Subtype.ext (funext fun _ ↦ map_add φ _ _)), naturality := fun _ _ _ ↦ rfl }⟩
+
 /-- `galoisSheafMap` preserves the identity homomorphism. -/
 @[simp] lemma galoisSheafMap_id (M : Type u) [AddCommGroup M]
     [DistribMulAction (AbsoluteGaloisGroup K) M] :
     galoisSheafMap K (AddMonoidHom.id M) (fun _ _ ↦ rfl) = 𝟙 (galoisSheaf K M) :=
   Sheaf.hom_ext <| NatTrans.ext <| funext fun _ ↦ abExt fun _ ↦ Subtype.ext rfl
+
 /-- `galoisSheafMap` preserves composition of `G_K`-equivariant homomorphisms. -/
 lemma galoisSheafMap_comp {A B C : Type u} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
     [DistribMulAction (AbsoluteGaloisGroup K) A] [DistribMulAction (AbsoluteGaloisGroup K) B]
@@ -225,15 +257,18 @@ lemma galoisSheafMap_comp {A B C : Type u} [AddCommGroup A] [AddCommGroup B] [Ad
     galoisSheafMap K φ hφ ≫ galoisSheafMap K ψ hψ =
       galoisSheafMap K (ψ.comp φ) (fun g a ↦ (congrArg ψ (hφ g a)).trans (hψ g _)) :=
   Sheaf.hom_ext <| NatTrans.ext <| funext fun _ ↦ abExt fun _ ↦ Subtype.ext rfl
+
 private abbrev interFieldEtale (L : IntermediateField K (Ks K)) [FiniteDimensional K L] :
     (Spec (.of K)).Etale :=
   have : Algebra.Etale K L := ⟨(Algebra.FormallyEtale.iff_isSeparable K L).mpr inferInstance,
     Algebra.FinitePresentation.of_finiteType.mp inferInstance⟩
   @Scheme.Etale.mk _ _ (specHom (algebraMap K L))
     ((HasRingHomProperty.Spec_iff (P := @Etale)).mpr (RingHom.etale_algebraMap.mpr ‹_›))
+
 private def interFieldFiberPt (L : IntermediateField K (Ks K)) [FiniteDimensional K L] :
     (ΦK K).fiber.obj (interFieldEtale K L) :=
   sepPtMk K (specHom L.val.toRingHom) (Spec.map_comp _ _).symm
+
 private lemma galoisFiber_transitive (L : IntermediateField K (Ks K)) [FiniteDimensional K L]
     (v' : (ΦK K).fiber.obj (interFieldEtale K L)) :
     ∃ g : (GK K), galoisFiberAction K g (interFieldFiberPt K L) = v' :=
@@ -245,6 +280,7 @@ private lemma galoisFiber_transitive (L : IntermediateField K (Ks K)) [FiniteDim
     change Spec.map _ ≫ Spec.map _ = vL; rw [← Scheme.Spec.map_preimage vL, ← Spec.map_comp]
     exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext fun x ↦
       φ.liftNormal_commutes (Ks K) x))⟩
+
 private lemma exists_field_factor_of_etale {U : (Spec (.of K)).Etale} (u : (ΦK K).fiber.obj U) :
     ∃ (L : IntermediateField K (Ks K)) (_ : FiniteDimensional K L)
       (m : interFieldEtale K L ⟶ U), (ΦK K).fiber.map m (interFieldFiberPt K L) = u := by
@@ -287,6 +323,7 @@ private lemma exists_field_factor_of_etale {U : (Spec (.of K)).Etale} (u : (ΦK 
     ((Scheme.Etale.forgetFullyFaithful _).map_preimage _)]
   exact (Category.assoc (sepPtLeft K (interFieldFiberPt K F)) (specHom p.toRingHom) j).symm.trans <|
     (congrArg (· ≫ j) ((specHom_comp_eq fun _ ↦ rfl).trans hgB)).trans huB
+
 private lemma isOpen_stabilizer_galoisFiberAction {U : (Spec (.of K)).Etale}
     (u : (ΦK K).fiber.obj U) : IsOpen { g : (GK K) | galoisFiberAction K g u = u } := by
   obtain ⟨L, _, m, hmv⟩ := exists_field_factor_of_etale K u
@@ -297,17 +334,20 @@ private lemma isOpen_stabilizer_galoisFiberAction {U : (Spec (.of K)).Etale}
   exact isOpen_iff_mem_nhds.mpr fun g hg ↦ Filter.mem_of_superset ((isOpenMap_mul_left g _
     ((InfiniteGalois.isOpen_iff_finite L).mpr ‹_›)).mem_nhds ⟨1, Subgroup.one_mem _, mul_one g⟩)
     fun _ ⟨_, hh, heq⟩ ↦ by rw [← heq, Set.mem_ofPred_eq, galoisFiberAction_mul, hsub hh, hg]
+
 private def galoisSheafStalkEv (M : Type u) [AddCommGroup M] [DistribMulAction (GK K) M] :
     ((ΦK K).sheafFiber (A := AddCommGrpCat.{u})).obj (galoisSheaf K M) ⟶ AddCommGrpCat.of M :=
   (ΦK K).presheafFiberDesc (P := (galoisSheaf K M).obj) (fun U u ↦ AddCommGrpCat.ofHom
     (AddMonoidHom.mk' (fun (s : galoisSections K M U) ↦ s.1 u) fun _ _ ↦ rfl))
     (fun _ _ _ _ ↦ abExt fun _ ↦ rfl)
+
 private lemma galoisSheafStalkEv_toPresheafFiber {M : Type u} [AddCommGroup M]
     [DistribMulAction (GK K) M] (U : (Spec (.of K)).Etale) (u : (ΦK K).fiber.obj U) (s) :
     galoisSheafStalkEv K M ((ΦK K).toPresheafFiber U u (galoisSheaf K M).obj s) = s.1 u :=
   (ConcreteCategory.comp_apply ((ΦK K).toPresheafFiber U u (galoisSheaf K M).obj)
     (galoisSheafStalkEv K M) s).symm.trans <| ConcreteCategory.congr_hom
       ((ΦK K).toPresheafFiber_presheafFiberDesc (P := (galoisSheaf K M).obj) _ _ U u) s
+
 /-- The stalk of `galoisSheaf K M` at `Spec Kˢ ⟶ Spec K` is canonically isomorphic to `M`. -/
 def galoisSheafStalkAddEquiv (M : Type u) [AddCommGroup M] [TopologicalSpace M]
     [DiscreteTopology M] [DistribMulAction (AbsoluteGaloisGroup K) M]
@@ -353,6 +393,7 @@ def galoisSheafStalkAddEquiv (M : Type u) [AddCommGroup M] [TopologicalSpace M]
           (galoisFiberAction_mul K g _ v₀).symm).trans (mul_smul g _ m)⟩
     exact ⟨(ΦK K).toPresheafFiber V v₀ (galoisSheaf K M).obj s, (hev V v₀ s).trans <|
       (hst _ 1 ((htr v₀).choose_spec.trans (galoisFiberAction_one K v₀).symm)).trans (one_smul _ m)⟩
+
 private lemma galoisSheafStalk_map {M : Type u} [AddCommGroup M] [TopologicalSpace M]
     [DiscreteTopology M] [DistribMulAction (GK K) M] [ContinuousSMul (GK K) M]
     {F : Sheaf (Spec (.of K)).smallEtaleTopology AddCommGrpCat.{u}} (α : F ⟶ galoisSheaf K M)
@@ -361,6 +402,7 @@ private lemma galoisSheafStalk_map {M : Type u} [AddCommGroup M] [TopologicalSpa
       ((ΦK K).toPresheafFiber U u F.obj s)) = (α.hom.app (op U) s).1 u :=
   (congrArg (galoisSheafStalkAddEquiv K M) (ConcreteCategory.congr_hom
     ((ΦK K).toPresheafFiber_naturality α.hom U u) s)).trans (galoisSheafStalkEv_toPresheafFiber ..)
+
 /-- Composition of `galoisSheafMap` morphisms vanishes when underlying maps compose to `0`. -/
 lemma galoisSheafMap_comp_eq_zero {A B C : Type u} [AddCommGroup A] [AddCommGroup B]
     [AddCommGroup C] [DistribMulAction (AbsoluteGaloisGroup K) A]
@@ -370,6 +412,7 @@ lemma galoisSheafMap_comp_eq_zero {A B C : Type u} [AddCommGroup A] [AddCommGrou
     (h0 : ∀ a, ψ (φ a) = 0) : galoisSheafMap K φ hφ ≫ galoisSheafMap K ψ hψ = 0 :=
   Sheaf.hom_ext <| NatTrans.ext <| funext fun _ ↦ abExt fun (s : galoisSections K A _) ↦
     Subtype.ext <| funext fun u ↦ h0 (s.1 u)
+
 /-- `galoisSheaf K` sends every `DiscreteShortExact` sequence to a short exact sheaf sequence. -/
 theorem shortExact_galoisSheaf {A B C : Type u} [AddCommGroup A] [TopologicalSpace A]
     [DiscreteTopology A] [DistribMulAction (AbsoluteGaloisGroup K) A]
@@ -407,6 +450,7 @@ theorem shortExact_galoisSheaf {A B C : Type u} [AddCommGroup A] [TopologicalSpa
       let ⟨b, hb⟩ := S.proj_surjective (eC z)
       ⟨eB.symm b, eC.injective <| (hP _).trans <|
         (congrArg S.proj (eB.apply_symm_apply b)).trans hb⟩)
+
 /-- `galoisSheaf K (DiscreteCoind G_K ⊥ M)` is isomorphic to the skyscraper sheaf at `Spec Kˢ`. -/
 def galoisSheafCoindIsoSkyscraper (M : Type u) [AddCommGroup M]
     [DistribMulAction (⊥ : Subgroup (AbsoluteGaloisGroup K)) M] :
@@ -449,10 +493,13 @@ def galoisSheafCoindIsoSkyscraper (M : Type u) [AddCommGroup M]
       (ConcreteCategory.bijective_of_isIso (e U.unop).inv).1 <| funext fun u ↦
         (he U.unop (fun w ↦ (e U.unop).inv t (galoisFiberAction K 1 w)) u).trans
           (congrArg ((e U.unop).inv t) (galoisFiberAction_one K u)) }
+
 private def idFiberPt : (ΦK K).fiber.obj (Scheme.Etale.mk (𝟙 (Spec (.of K)))) :=
   sepPtMk K (specHom (algebraMap K (Ks K))) (Category.comp_id _)
+
 private lemma eq_idFiberPt (u : (ΦK K).fiber.obj (Scheme.Etale.mk (𝟙 (Spec (.of K))))) :
     u = idFiberPt K := sepPt_ext K ((Category.comp_id _).symm.trans (sepPtLeft_w K u))
+
 /-- Degree-zero comparison `H⁰_ét(Spec K, galoisSheaf K M) ≃+ H⁰_cont(G_K, M)`. -/
 def galoisSheafH0AddEquiv (M : Type u) [AddCommGroup M] [TopologicalSpace M] [DiscreteTopology M]
     [DistribMulAction (AbsoluteGaloisGroup K) M] : Sheaf.H.{u} (galoisSheaf K M) 0 ≃+
@@ -465,6 +512,7 @@ def galoisSheafH0AddEquiv (M : Type u) [AddCommGroup M] [TopologicalSpace M] [Di
        right_inv := fun _ ↦ Subtype.ext rfl, map_add' := fun _ _ ↦ rfl } :
       galoisSections K M _ ≃+ H0 (GK K) M).trans
     (explicitH0IsoContinuousCohomology (GK K) M).toContinuousLinearEquiv.toAddEquiv
+
 /-- Naturality of `galoisSheafH0AddEquiv` with respect to `galoisSheafMap`. -/
 lemma galoisSheafH0AddEquiv_map {M N : Type u} [AddCommGroup M] [TopologicalSpace M]
     [DiscreteTopology M] [DistribMulAction (AbsoluteGaloisGroup K) M]
@@ -490,17 +538,21 @@ variable (M : Type u) [AddCommGroup M] [TopologicalSpace M] [DiscreteTopology M]
   [DistribMulAction (AbsoluteGaloisGroup K) M] [ContinuousSMul (AbsoluteGaloisGroup K) M]
 private abbrev coindQuot :=
   DiscreteCoind (GK K) ⊥ M ⧸ (DiscreteCoind.unit (GK K) ⊥ M).toAddMonoidHom.range
+
 private lemma cRng (g : GK K) :
     ∀ x ∈ (DiscreteCoind.unit (GK K) ⊥ M).toAddMonoidHom.range,
       g • x ∈ (DiscreteCoind.unit (GK K) ⊥ M).toAddMonoidHom.range :=
   fun _ ⟨m, hm⟩ ↦ ⟨g • m, hm ▸ map_smul (DiscreteCoind.unit (GK K) ⊥ M) g m⟩
+
 private scoped instance instDistribMulActionCoindQuot : DistribMulAction (GK K) (coindQuot K M) :=
   have : ContinuousAdd (DiscreteCoind (GK K) ⊥ M) := ⟨continuous_of_discreteTopology⟩
   (DiscreteCoind.unit (GK K) ⊥ M).toAddMonoidHom.range.quotientDistribMulAction (cRng K M)
+
 private scoped instance instContinuousSMulCoindQuot : ContinuousSMul (GK K) (coindQuot K M) :=
   have : ContinuousAdd (DiscreteCoind (GK K) ⊥ M) := ⟨continuous_of_discreteTopology⟩
   (DiscreteCoind.unit (GK K) ⊥ M).toAddMonoidHom.range.quotientDistribMulAction_continuousSMul
     (cRng K M)
+
 private def coindDiscreteShortExact :
     DiscreteShortExact (GK K) M (DiscreteCoind (GK K) ⊥ M) (coindQuot K M) :=
   ⟨(DiscreteCoind.unit (GK K) ⊥ M).toAddMonoidHom, QuotientAddGroup.mk' _,
@@ -534,6 +586,7 @@ private lemma galoisH1_sub {A B C : Type u} [AddCommGroup A]
       DiscreteShortExact.projDistribMulActionHom_apply]; rfl
   exact (Sheaf.H.exact_map_δ hSh 0 1 rfl z).mpr ⟨x, (galoisSheafH0AddEquiv K C).injective <|
     hcomm.trans ((congrArg _ ((galoisSheafH0AddEquiv K B).apply_symm_apply w)).trans hw)⟩
+
 /-- Positive-degree Galois–étale vanishing comparison on `Spec K`. -/
 theorem subsingleton_galoisSheafH_succ_of_cont (q : ℕ) :
     ∀ (M : Type u) [AddCommGroup M] [TopologicalSpace M] [DiscreteTopology M]
@@ -558,6 +611,7 @@ theorem subsingleton_galoisSheafH_succ_of_cont (q : ℕ) :
         hb.symm.trans ((congrArg _ (@Subsingleton.elim _
           (subsingleton_continuousCohomology_discreteCoind_bot_int (GK K) M q) b 0)).trans
             (map_zero _)))
+
 /-- Canonical isomorphism `(Spec K).smallEtaleGm ≅ galoisSheaf K (UnitsCoeff K)`. -/
 def specSmallEtaleGmIsoGalois : (Spec (.of K)).smallEtaleGm ≅ galoisSheaf K (UnitsCoeff K) := by
   let S := Spec (.of K); let ΓK := Scheme.ΓSpecIso (.of (Ks K))
@@ -626,6 +680,7 @@ open TauCeti.CategoryTheory
 scoped instance instHasFiniteProductsOverAffineEtale (S : Scheme.{u}) (V : S.AffineEtale) :
     HasFiniteProducts (Over V) := @hasFiniteProducts_of_has_binary_and_terminal _ _
   Over.ConstructProducts.over_binaryProduct_of_pullback (Over.over_hasTerminal V)
+
 /-- `Scheme.AffineEtale.Spec S` preserves pullbacks. -/
 lemma preservesPullbacks_affineEtaleSpec (S : Scheme.{u}) :
     PreservesLimitsOfShape WalkingCospan (Scheme.AffineEtale.Spec S) := by
@@ -645,6 +700,7 @@ lemma preservesPullbacks_affineEtaleSpec (S : Scheme.{u}) :
     IsLimit.ofIsoLimit (limit.isLimit _)
       (Cone.ext ePQ.symm fun j ↦ by rcases j with _ | _ | _ <;> simp [pullback.condition])
   exact preservesLimit_of_preserves_limit_cone (isLimitOfReflects F hL) hL
+
 private lemma exactAt_cechComplexFunctor_obj_over_injective {S : Scheme.{u}}
     (I : Sheaf (Scheme.AffineEtale.topology S) AddCommGrpCat.{u}) [Injective I]
     (V : S.AffineEtale) {ι : Type u} (W : ι → S.AffineEtale) (f : ∀ i, W i ⟶ V) (n : ℕ) :
@@ -715,6 +771,7 @@ private lemma exactAt_cechComplexFunctor_obj_over_injective {S : Scheme.{u}}
         simp only [Li, f', NatTrans.comp_app, Sigma.ι_map_assoc, Sigma.ι_comp_desc] at h1
         exact h1⟩⟩
   exact exactAt_cechComplexFunctor_obj_of_injective (fun i ↦ Over.mk (f i)) _ n
+
 private lemma exists_finite_affineEtale_subcover {S : Scheme.{u}} {V : S.AffineEtale}
     {R : Sieve V} (hR : R ∈ Scheme.AffineEtale.topology S V) :
     ∃ (ι : Type u) (_ : Finite ι) (W : ι → S.AffineEtale) (f : ∀ i, W i ⟶ V),
@@ -738,6 +795,7 @@ private lemma exists_finite_affineEtale_subcover {S : Scheme.{u}} {V : S.AffineE
     fun i ↦ (hFsub i.2).choose_spec.choose_spec.1, Set.eq_univ_of_forall fun pt ↦
       let ⟨U, hUF, hpt⟩ := Set.mem_iUnion₂.mp (hFcov (Set.mem_univ pt))
       Set.mem_iUnion.mpr ⟨⟨U, hUF⟩, (hFsub hUF).choose_spec.choose_spec.2 ▸ hpt⟩⟩
+
 private lemma quasiIsoAt_zero_cechAugmentation_of_cover {S : Scheme.{u}}
     (F : Sheaf (Scheme.AffineEtale.topology S) AddCommGrpCat.{u}) {V : S.AffineEtale} {ι : Type u}
     (W : ι → S.AffineEtale) (f : ∀ i, W i ⟶ V)
@@ -753,6 +811,7 @@ private lemma quasiIsoAt_zero_cechAugmentation_of_cover {S : Scheme.{u}}
       (G := Scheme.AffineEtale.Spec S) (J := Scheme.AffineEtale.topology S)
       (K := S.smallEtaleTopology), Sieve.functorPushforward_ofArrows,
       Scheme.ofArrows_mem_smallEtaleTopology_iff]; exact hf
+
 /-- Degree-`1` Čech criterion on `S.AffineEtale` for finite surjective affine étale covers. -/
 theorem subsingleton_H'_one_affineEtale_of_cech_exact₁ {S : Scheme.{u}}
     (F : Sheaf (Scheme.AffineEtale.topology S) AddCommGrpCat.{u}) (V : S.AffineEtale)
@@ -828,6 +887,7 @@ theorem subsingleton_H'_one_affineEtale_of_cech_exact₁ {S : Scheme.{u}}
   exact (cEq₂ (congrArg (fun α ↦ α.f 0) (cechAugmentation_naturality Uf tV PI wg)).symm x).trans <|
     by rw [show (cechAugmentation Uf tV PI).f 0 x = t0 - (C.map wf).f 0 v from hx, map_sub, hcomp0,
       sub_zero, ht0]
+
 /-- **Cartan's Čech-to-derived vanishing criterion on `S.AffineEtale`**. -/
 theorem subsingleton_H'_succ_affineEtale_of_cech_exact {S : Scheme.{u}}
     (F : Sheaf (Scheme.AffineEtale.topology S) AddCommGrpCat.{u})
@@ -855,22 +915,28 @@ theorem subsingleton_H'_succ_affineEtale_of_cech_exact {S : Scheme.{u}}
         (Functor.whiskeringLeft (Over V')ᵒᵖ S.AffineEtaleᵒᵖ AddCommGrpCat.{u}).obj
           (Over.forget V').op)) (hsec V')
       (fun n a ↦ hsec (∏ᶜ fun j : Fin (n + 1) ↦ Over.mk (f (a j))).left) (hF V' ι W' f hf) hI
+
 /-- Fiber of a small-étale point `Φ` at an affine étale object `U : S.AffineEtale`. -/
 abbrev affPtFib {S : Scheme.{u}} (Φ : S.smallEtaleTopology.Point.{u}) (U : S.AffineEtale) :=
   Φ.fiber.obj ((Scheme.AffineEtale.Spec S).obj U)
+
 /-- Action of a morphism `f : V ⟶ U` in `S.AffineEtale` on the fiber of `Φ`. -/
 abbrev affPtMap {S : Scheme.{u}} (Φ : S.smallEtaleTopology.Point.{u}) {U V : S.AffineEtale}
     (f : V ⟶ U) (v : affPtFib Φ V) := Φ.fiber.map ((Scheme.AffineEtale.Spec S).map f) v
+
 /-- Identity law for `affPtMap`. -/
 @[simp] lemma affPtMap_id {S : Scheme.{u}} (Φ : S.smallEtaleTopology.Point.{u}) (U) (u) :
     affPtMap Φ (𝟙 U) u = u := by simp [affPtMap]
+
 /-- Composition law for `affPtMap`. -/
 @[simp] lemma affPtMap_comp {S : Scheme.{u}} (Φ : S.smallEtaleTopology.Point.{u})
     {U V W : S.AffineEtale} (g : W ⟶ V) (f : V ⟶ U) (w) :
     affPtMap Φ (g ≫ f) w = affPtMap Φ f (affPtMap Φ g w) := by simp [affPtMap, Functor.map_comp]
+
 /-- Sections of the direct sum of `ℤ`-skyscrapers at `Φ : I → S.smallEtaleTopology.Point`. -/
 abbrev DirectSumSkyscraperSec {S : Scheme.{u}} {I : Type u}
     (Φ : I → S.smallEtaleTopology.Point.{u}) (U : S.AffineEtale) := (Σ a : I, affPtFib (Φ a) U) →₀ ℤ
+
 private lemma affPtFib_lift_ofArrows {S : Scheme.{u}} (Φ : S.smallEtaleTopology.Point.{u})
     {V : S.AffineEtale} {ι : Type u} {W : ι → S.AffineEtale} (f : ∀ i, W i ⟶ V)
     (hf : ⋃ i, Set.range (Spec.map (f i).left.unop).base = Set.univ) (v : affPtFib Φ V) :
@@ -892,10 +958,12 @@ variable {S : Scheme.{u}} {I : Type u} (Φ : I → S.smallEtaleTopology.Point.{u
     (fun p ↦ s ⟨p.1, affPtMap (Φ p.1) f p.2⟩) fun p hp ↦ Finset.mem_sigma.mpr
       ⟨Finset.mem_image.mpr ⟨_, Finsupp.mem_support_iff.mpr hp, rfl⟩, @Finset.mem_univ _
         (Fintype.ofFinite _) _⟩) fun _ _ ↦ Finsupp.ext fun _ ↦ rfl
+
 /-- Evaluation of `directSumSkyscraperMap`. -/
 @[simp] lemma directSumSkyscraperMap_apply {U V : S.AffineEtale} (f : V ⟶ U) (s) (a : I) (u) :
     directSumSkyscraperMap Φ hfin f s ⟨a, u⟩ = s ⟨a, affPtMap (Φ a) f u⟩ := by
   simp [directSumSkyscraperMap]
+
 /-- Underlying presheaf of `directSumSkyscraper Φ hfin` on `S.AffineEtaleᵒᵖ`. -/
 @[expose] def directSumSkyscraperPresheaf : S.AffineEtaleᵒᵖ ⥤ AddCommGrpCat.{u} where
   obj U := AddCommGrpCat.of (DirectSumSkyscraperSec Φ U.unop)
@@ -904,6 +972,7 @@ variable {S : Scheme.{u}} {I : Type u} (Φ : I → S.smallEtaleTopology.Point.{u
     Finsupp.ext fun ⟨a, u⟩ ↦ congrArg (fun v ↦ s ⟨a, v⟩) (affPtMap_id _ _ u)
   map_comp _ _ := AddCommGrpCat.hom_ext <| AddMonoidHom.ext fun (s : DirectSumSkyscraperSec Φ _) ↦
     Finsupp.ext fun ⟨a, u⟩ ↦ congrArg (fun v ↦ s ⟨a, v⟩) (affPtMap_comp _ _ _ u)
+
 /-- `directSumSkyscraperPresheaf Φ hfin` is an abelian sheaf on `S.AffineEtale`. -/
 theorem isSheaf_directSumSkyscraper :
     Presheaf.IsSheaf (Scheme.AffineEtale.topology S) (directSumSkyscraperPresheaf Φ hfin) := by
@@ -945,9 +1014,11 @@ theorem isSheaf_directSumSkyscraper :
       have h1 := congrArg (fun s : DirectSumSkyscraperSec Φ _ ↦ s ⟨a, w₀ a v⟩) (ht' _ (hf₀ a v))
       change directSumSkyscraperMap Φ hfin (f₀ a v) (toS t') ⟨a, w₀ a v⟩ = _ at h1
       rwa [directSumSkyscraperMap_apply, hw₀ a v] at h1⟩
+
 /-- Direct sum of `ℤ`-skyscrapers at `Φ : I → S.smallEtaleTopology.Point` on `S.AffineEtale`. -/
 @[expose] def directSumSkyscraper : Sheaf (Scheme.AffineEtale.topology S) AddCommGrpCat.{u} :=
   ⟨directSumSkyscraperPresheaf Φ hfin, isSheaf_directSumSkyscraper Φ hfin⟩
+
 private def cechConsIso {S : Scheme.{u}} {V : S.AffineEtale} {ι : Type u}
     (W : ι → S.AffineEtale) (f : ∀ i, W i ⟶ V) {m : ℕ} (i : ι) (k : Fin (m + 1) → ι) :
     (∏ᶜ fun j : Fin (m + 2) ↦ Over.mk (f (Fin.cons (α := fun _ ↦ ι) i k j)) : Over V) ≅
@@ -970,6 +1041,7 @@ private def cechConsIso {S : Scheme.{u}} {V : S.AffineEtale} {ι : Type u}
         (Category.assoc invM _ _).trans <| (congrArg (invM ≫ ·) (prod.lift_snd_assoc ..)).trans <|
         (congrArg (invM ≫ ·) (Pi.lift_comp_π _ j)).trans <|
         (Pi.lift_comp_π _ j.succ).trans (Category.id_comp _).symm) }
+
 private lemma existsUnique_cechCons_fiber {S : Scheme.{u}} (Φ : S.smallEtaleTopology.Point.{u})
     {V : S.AffineEtale} {ι : Type u} {W : ι → S.AffineEtale} (f : ∀ i, W i ⟶ V) {m : ℕ}
     (i : ι) (k : Fin (m + 1) → ι) (w : affPtFib Φ (W i))
@@ -1003,6 +1075,7 @@ private lemma existsUnique_cechCons_fiber {S : Scheme.{u}} (Φ : S.smallEtaleTop
      (h2 _).symm.trans (congrArg (fun x ↦ x.1.2) (e.apply_symm_apply _))⟩, fun q ⟨hq1, hq2⟩ ↦
     e.injective <| Subtype.ext <| (Prod.ext ((h1 q).trans hq1) ((h2 q).trans hq2)).trans
       (congrArg Subtype.val (e.apply_symm_apply _)).symm⟩
+
 /-- Positive-degree Čech exactness of `directSumSkyscraper Φ hfin` for every finite cover. -/
 theorem cech_exact_directSumSkyscraper (V : S.AffineEtale) {ι : Type u} [Finite ι]
     (W : ι → S.AffineEtale) (f : ∀ i, W i ⟶ V)
@@ -1126,6 +1199,7 @@ theorem cech_exact_directSumSkyscraper (V : S.AffineEtale) {ι : Type u} [Finite
     exact (congrArg (· * _) (by rw [Fin.val_succ, pow_succ, mul_neg_one])).trans <|
       (neg_mul _ _).trans (congrArg (fun t ↦ -((-1 : ℤ) ^ (r : ℕ) * t)) hyr.symm)
   exact (sub_eq_zero.mp ((sub_eq_add_neg _ _).trans ((congrArg (_ + ·) hneg.symm).trans hdz0))).symm
+
 /-- Direct sums of `ℤ`-skyscrapers with finite affine étale fibers are acyclic on `AffineEtale`. -/
 theorem subsingleton_H'_succ_directSumSkyscraper (q : ℕ) (V : S.AffineEtale) :
     Subsingleton ((directSumSkyscraper Φ hfin).H' (q + 1) V) :=

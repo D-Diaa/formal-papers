@@ -93,19 +93,26 @@ instance instContinuousLinearMapClass :
 
 @[ext] lemma ext {U₁ U₂ : UnitaryEquiv A E F} (h : ∀ x, U₁ x = U₂ x) : U₁ = U₂ :=
   DFunLike.ext U₁ U₂ h
+
 @[simp, grind =] lemma toAdjointableMap_apply (U : UnitaryEquiv A E F) (x : E) :
     U.toAdjointableMap x = U x := rfl
+
 @[simp, grind =] lemma left_inv (U : UnitaryEquiv A E F) (x : E) :
     U.invAdjointableMap (U x) = x := U.left_inv' x
+
 @[simp, grind =] lemma right_inv (U : UnitaryEquiv A E F) (y : F) :
     U (U.invAdjointableMap y) = y := U.right_inv' y
+
 @[simp, grind =] lemma adjoint_toAdjointableMap (U : UnitaryEquiv A E F) :
     U.toAdjointableMap.adjoint = U.invAdjointableMap.toContinuousLinearMap := U.adjoint_eq_inv
+
 @[simp, grind =] lemma symm_toAdjointableMap (U : UnitaryEquiv A E F) :
     U.toAdjointableMap.symm = U.invAdjointableMap :=
   AdjointableMap.toContinuousLinearMap_injective U.adjoint_eq_inv
+
 @[simp, grind =] lemma inv_comp_self (U : UnitaryEquiv A E F) :
     U.invAdjointableMap.comp U.toAdjointableMap = .id := AdjointableMap.ext U.left_inv
+
 @[simp, grind =] lemma self_comp_inv (U : UnitaryEquiv A E F) :
     U.toAdjointableMap.comp U.invAdjointableMap = .id := AdjointableMap.ext U.right_inv
 
@@ -128,7 +135,9 @@ instance instContinuousLinearMapClass :
 
 /-- Identity unitary equivalence on `E`. -/
 def refl : UnitaryEquiv A E E := ⟨.id, .id, fun _ ↦ rfl, fun _ ↦ rfl, rfl⟩
+
 @[simp, grind =] lemma refl_apply (x : E) : (refl : UnitaryEquiv A E E) x = x := rfl
+
 @[simp, grind =] lemma toAdjointableMap_refl :
     (refl : UnitaryEquiv A E E).toAdjointableMap = .id := rfl
 
@@ -139,12 +148,16 @@ def symm (U : UnitaryEquiv A E F) : UnitaryEquiv A F E :=
 
 @[simp, grind =] lemma symm_apply_apply (U : UnitaryEquiv A E F) (x : E) :
     U.symm (U x) = x := U.left_inv x
+
 @[simp, grind =] lemma apply_symm_apply (U : UnitaryEquiv A E F) (y : F) :
     U (U.symm y) = y := U.right_inv y
+
 @[simp, grind =] lemma toAdjointableMap_symm (U : UnitaryEquiv A E F) :
     U.symm.toAdjointableMap = U.invAdjointableMap := rfl
+
 @[simp, grind =] lemma invAdjointableMap_symm (U : UnitaryEquiv A E F) :
     U.symm.invAdjointableMap = U.toAdjointableMap := rfl
+
 @[simp, grind =] lemma symm_symm (U : UnitaryEquiv A E F) : U.symm.symm = U := ext fun _ ↦ rfl
 
 /-- Composition of unitary equivalences `U.trans V : UnitaryEquiv A E G`. -/
@@ -182,6 +195,7 @@ def conjStarAlgEquiv (U : UnitaryEquiv A E F) : AdjointableEnd A E ≃⋆ₐ[ℂ
 
 @[simp, grind =] lemma conjStarAlgEquiv_apply (U : UnitaryEquiv A E F) (T : AdjointableEnd A E) :
     U.conjStarAlgEquiv T = (U.toAdjointableMap.comp T).comp U.invAdjointableMap := rfl
+
 @[simp, grind =] lemma conjStarAlgEquiv_symm (U : UnitaryEquiv A E F) :
     U.conjStarAlgEquiv.symm = U.symm.conjStarAlgEquiv := rfl
 
@@ -210,15 +224,21 @@ noncomputable def inr : AdjointableMap A E₂ C⋆ᵐᵒᵈ(A, E₁ × E₂) :=
 
 /-- First coordinate projection `(x₁, x₂) ↦ x₁` out of `C⋆ᵐᵒᵈ(A, E₁ × E₂)`. -/
 noncomputable def fst : AdjointableMap A C⋆ᵐᵒᵈ(A, E₁ × E₂) E₁ := (inl A E₁ E₂).symm
+
 /-- Second coordinate projection `(x₁, x₂) ↦ x₂` out of `C⋆ᵐᵒᵈ(A, E₁ × E₂)`. -/
 noncomputable def snd : AdjointableMap A C⋆ᵐᵒᵈ(A, E₁ × E₂) E₂ := (inr A E₁ E₂).symm
 
 variable {A E₁ E₂}
 @[simp, grind =] lemma inl_fst (x₁ : E₁) : (inl A E₁ E₂ x₁).fst = x₁ := rfl
+
 @[simp, grind =] lemma inl_snd (x₁ : E₁) : (inl A E₁ E₂ x₁).snd = 0 := rfl
+
 @[simp, grind =] lemma inr_fst (x₂ : E₂) : (inr A E₁ E₂ x₂).fst = 0 := rfl
+
 @[simp, grind =] lemma inr_snd (x₂ : E₂) : (inr A E₁ E₂ x₂).snd = x₂ := rfl
+
 @[simp, grind =] lemma fst_apply (x : C⋆ᵐᵒᵈ(A, E₁ × E₂)) : fst A E₁ E₂ x = x.fst := rfl
+
 @[simp, grind =] lemma snd_apply (x : C⋆ᵐᵒᵈ(A, E₁ × E₂)) : snd A E₁ E₂ x = x.snd := rfl
 
 end ProdMapCoords
@@ -243,14 +263,18 @@ lemma prodMap_def (T₁ : AdjointableMap A E₁ F₁) (T₂ : AdjointableMap A E
 
 @[simp, grind =] lemma prodMap_fst (T₁ : AdjointableMap A E₁ F₁) (T₂ : AdjointableMap A E₂ F₂)
     (x : C⋆ᵐᵒᵈ(A, E₁ × E₂)) : (prodMap T₁ T₂ x).fst = T₁ x.fst := by simp [prodMap_def]
+
 @[simp, grind =] lemma prodMap_snd (T₁ : AdjointableMap A E₁ F₁) (T₂ : AdjointableMap A E₂ F₂)
     (x : C⋆ᵐᵒᵈ(A, E₁ × E₂)) : (prodMap T₁ T₂ x).snd = T₂ x.snd := by simp [prodMap_def]
+
 @[simp, grind =] lemma prodMap_symm (T₁ : AdjointableMap A E₁ F₁) (T₂ : AdjointableMap A E₂ F₂) :
     (prodMap T₁ T₂).symm = prodMap T₁.symm T₂.symm := by
   ext y; apply (equiv A (E₁ × E₂)).injective; ext <;> rfl
+
 @[simp, grind =] lemma prodMap_id :
     prodMap (id : AdjointableEnd A E₁) (id : AdjointableEnd A E₂) = id := by
   ext x; apply (equiv A (E₁ × E₂)).injective; ext <;> simp
+
 @[simp, grind =] lemma prodMap_comp {G₁ G₂ : Type*}
     [NormedAddCommGroup G₁] [NormedSpace ℂ G₁] [SMul A G₁] [CStarModule A G₁]
     [NormedAddCommGroup G₂] [NormedSpace ℂ G₂] [SMul A G₂] [CStarModule A G₂]
@@ -312,12 +336,16 @@ variable {A E F G : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrder
   [NormedAddCommGroup G] [NormedSpace ℂ G] [SMul A G] [CStarModule A G]
 
 lemma rankOne_def (ξ : F) (η : E) : ⇑(rankOne A ξ η) = fun ζ ↦ ⟪η, ζ⟫_A • ξ := rfl
+
 @[simp, grind =] lemma rankOne_apply (ξ : F) (η ζ : E) : rankOne A ξ η ζ = ⟪η, ζ⟫_A • ξ := rfl
+
 @[simp, grind =] lemma symm_rankOne (ξ : F) (η : E) :
     (rankOne A ξ η).symm = rankOne A η ξ := ext fun _ ↦ rfl
+
 /-- The continuous linear adjoint of `θ_{ξ, η}` is `θ_{η, ξ}`. -/
 @[simp, grind =] lemma adjoint_rankOne (ξ : F) (η : E) :
     (rankOne A ξ η).adjoint = (rankOne A η ξ).toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma star_rankOne (ξ η : E) :
     star (rankOne A ξ η : AdjointableEnd A E) = rankOne A η ξ := ext fun _ ↦ rfl
 
@@ -327,17 +355,22 @@ theorem norm_rankOne_le (ξ : F) (η : E) : ‖rankOne A ξ η‖ ≤ ‖ξ‖ *
     nlinarith [norm_inner_le (A := A) E (x := η) (y := ζ), norm_nonneg ξ]
 
 @[simp, grind =] lemma rankOne_zero_left (η : E) : rankOne A (0 : F) η = 0 := ext fun _ ↦ by simp
+
 @[simp, grind =] lemma rankOne_zero_right (ξ : F) : rankOne A ξ (0 : E) = 0 := ext fun _ ↦ by simp
+
 /-- Additivity of generalized rank-one operators `θ_{ξ, η}` in the first argument `ξ`. -/
 lemma rankOne_add_left (ξ₁ ξ₂ : F) (η : E) :
     rankOne A (ξ₁ + ξ₂) η = rankOne A ξ₁ η + rankOne A ξ₂ η := ext fun _ ↦ op_smul_add _ _ _
+
 /-- Additivity of generalized rank-one operators `θ_{ξ, η}` in the second argument `η`. -/
 lemma rankOne_add_right (ξ : F) (η₁ η₂ : E) :
     rankOne A ξ (η₁ + η₂) = rankOne A ξ η₁ + rankOne A ξ η₂ :=
   ext fun _ ↦ by rw [rankOne_apply, inner_add_left, add_op_smul]; rfl
+
 /-- Complex linearity of generalized rank-one operators `θ_{ξ, η}` in the first argument `ξ`. -/
 lemma rankOne_smul_left (c : ℂ) (ξ : F) (η : E) :
     rankOne A (c • ξ) η = c • rankOne A ξ η := ext fun _ ↦ op_smul_comm_complex _ _ _
+
 /-- Complex conjugate-linearity of `θ_{ξ, η}` in the second argument `η`. -/
 lemma rankOne_smul_right (c : ℂ) (ξ : F) (η : E) :
     rankOne A ξ (c • η) = star c • rankOne A ξ η :=
@@ -346,11 +379,14 @@ lemma rankOne_smul_right (c : ℂ) (ξ : F) (η : E) :
 /-- Left absorption `T ∘ θ_{ξ, η} = θ_{T ξ, η}` for any adjointable operator `T`. -/
 @[simp, grind =] theorem comp_rankOne (T : AdjointableMap A F G) (ξ : F) (η : E) :
     T.comp (rankOne A ξ η) = rankOne A (T ξ) η := ext fun _ ↦ by simp
+
 /-- Right absorption `θ_{ξ, η} ∘ T = θ_{ξ, T* η}` for any adjointable operator `T`. -/
 @[simp, grind =] theorem rankOne_comp (ξ : G) (η : F) (T : AdjointableMap A E F) :
     (rankOne A ξ η).comp T = rankOne A ξ (T.adjoint η) := ext fun _ ↦ by simp [T.inner_map_right]
+
 @[simp, grind =] lemma mul_rankOne (T : AdjointableEnd A E) (ξ η : E) :
     T * rankOne A ξ η = rankOne A (T ξ) η := comp_rankOne T ξ η
+
 @[simp, grind =] lemma rankOne_mul (ξ η : E) (T : AdjointableEnd A E) :
     rankOne A ξ η * T = rankOne A ξ (T.adjoint η) := rankOne_comp ξ η T
 
@@ -391,6 +427,7 @@ noncomputable def sandwichCLM (P : AdjointableMap A E F) (Q : AdjointableMap A F
 
 lemma sandwichCLM_def (P : AdjointableMap A E F) (Q : AdjointableMap A F E) :
     ⇑(sandwichCLM P Q) = fun T ↦ (P.comp T).comp Q := rfl
+
 @[simp, grind =] lemma sandwichCLM_apply (P : AdjointableMap A E F) (Q : AdjointableMap A F E)
     (T : AdjointableEnd A E) : sandwichCLM P Q T = (P.comp T).comp Q := rfl
 

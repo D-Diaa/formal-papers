@@ -80,6 +80,7 @@ private lemma exists_block_sum_coeff {𝕜 Y : Type*} [Semiring 𝕜] [AddCommMo
   refine ⟨g, hg, ?_⟩; rw [Finset.sum_biUnion (hdisj.subset (Set.subset_univ _))]
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   rw [hu k, Finset.smul_sum]; exact Finset.sum_congr rfl fun i hi ↦ by rw [hg k hk i hi, mul_smul]
+
 private lemma isQuasiEquivalentSeq_of_norm_sum_eq {𝕜 X Y : Type*} [NontriviallyNormedField 𝕜]
     [SeminormedAddCommGroup X] [Module 𝕜 X] [SeminormedAddCommGroup Y] [Module 𝕜 Y]
     {u : ℕ → X} {v : ℕ → Y}
@@ -122,10 +123,12 @@ theorem IsPerfectlyHomogeneous.isNormalized {b : SchauderBasis 𝕜 X}
 private def IsNormalizedBlockSeq (b : SchauderBasis 𝕜 X) (u : ℕ → X) : Prop :=
   ∃ (m n : ℕ → ℕ) (c : ℕ → 𝕜), StrictMono m ∧ (∀ k, m k ≤ n k ∧ n k < m (k + 1)) ∧
     (∀ k, u k = ∑ i ∈ Finset.Icc (m k) (n k), c i • b i) ∧ (∀ k, ‖u k‖ = 1)
+
 private lemma isNormalizedBlockSeq_comp_strictMono {b : SchauderBasis 𝕜 X} (hb : b.IsNormalized)
     {φ : ℕ → ℕ} (hφ : StrictMono φ) : IsNormalizedBlockSeq b (⇑b ∘ φ) :=
   ⟨φ, φ, fun _ ↦ 1, hφ, fun k ↦ ⟨le_rfl, hφ (Nat.lt_succ_self k)⟩,
     fun k ↦ by simp, fun k ↦ GeneralSchauderBasis.isNormalized_iff.mp hb (φ k)⟩
+
 private lemma isNormalizedBlockSeq_smul {b : SchauderBasis 𝕜 X} (hb : b.IsNormalized)
     {ε : ℕ → 𝕜} (hε : ∀ k, ‖ε k‖ = 1) : IsNormalizedBlockSeq b (fun k ↦ ε k • b k) :=
   ⟨id, id, ε, strictMono_id, fun k ↦ ⟨le_rfl, Nat.lt_succ_self k⟩, fun k ↦ by simp,
@@ -178,14 +181,17 @@ private lemma isNormalizedBlockSeq_of_family {b : SchauderBasis 𝕜 X} {m n : �
   · rw [show h.choose = k by
       by_contra hne; exact Finset.disjoint_left.mp (hdisj trivial trivial hne) h.choose_spec hi]
   · exact absurd ⟨k, hi⟩ h
+
 private noncomputable def stageOf (f : ℕ → ℕ) (hf : StrictMono f) (k : ℕ) : ℕ :=
   Nat.find (⟨k, by have h := hf.id_le (k + 1); dsimp at h; omega⟩ : ∃ r, k < f (r + 1))
+
 private lemma stageOf_spec {f : ℕ → ℕ} (hf0 : f 0 = 0) (hf : StrictMono f) (k : ℕ) :
     f (stageOf f hf k) ≤ k ∧ k < f (stageOf f hf k + 1) := by
   have hex : ∃ r, k < f (r + 1) := ⟨k, by have h := hf.id_le (k + 1); dsimp at h; omega⟩
   dsimp only [stageOf]; refine ⟨?_, Nat.find_spec hex⟩; rcases h : Nat.find hex with _ | r'
   · simp [hf0]
   · exact not_lt.mp (Nat.find_min hex (by omega : r' < Nat.find hex))
+
 private lemma stageOf_eq_iff {f : ℕ → ℕ} (hf0 : f 0 = 0) (hf : StrictMono f) {k r : ℕ} :
     stageOf f hf k = r ↔ f r ≤ k ∧ k < f (r + 1) := by
   refine ⟨fun h ↦ h ▸ stageOf_spec hf0 hf k, fun ⟨h1, h2⟩ ↦ ?_⟩
@@ -194,6 +200,7 @@ private lemma stageOf_eq_iff {f : ℕ → ℕ} (hf0 : f 0 = 0) (hf : StrictMono 
   · exact absurd (s2.trans_le (hf.monotone (Nat.succ_le_of_lt hlt))) (not_lt_of_ge h1)
   · exact heq
   · exact absurd (h2.trans_le (hf.monotone (Nat.succ_le_of_lt hgt))) (not_lt_of_ge s1)
+
 private lemma exists_strictMono_image_range_eq {U : Finset ℕ} (hU : U.Nonempty) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ (Finset.range U.card).image φ = U := by
   let e : Fin U.card ≃o U := U.orderIsoOfFin rfl
@@ -210,6 +217,7 @@ private lemma exists_strictMono_image_range_eq {U : Finset ℕ} (hU : U.Nonempty
   dsimp only [φ]; split_ifs with h
   · exact congrArg Subtype.val (e.apply_symm_apply ⟨x, hx⟩)
   · exact absurd (e.symm ⟨x, hx⟩).2 h
+
 private lemma proj_cut_sum_block (b : SchauderBasis 𝕜 X) {u : ℕ → X} {m n : ℕ → ℕ} {d : ℕ → 𝕜}
     (hmn : ∀ k, m k ≤ n k ∧ n k < m (k + 1))
     (hu : ∀ k, u k = ∑ i ∈ Finset.Icc (m k) (n k), d i • b i) (s : Finset ℕ) (a : ℕ → 𝕜) (P : ℕ) :
@@ -227,6 +235,7 @@ private lemma proj_cut_sum_block (b : SchauderBasis 𝕜 X) {u : ℕ → X} {m n
     rw [Finset.sum_eq_zero fun i hi ↦ by
       rw [map_smul, SchauderBasis.proj_apply_basis_mem, ite_eq_right_iff.mpr fun h ↦
         absurd h (not_lt_of_ge (hle.trans (Finset.mem_Icc.mp hi).1)), smul_zero], smul_zero]
+
 private lemma norm_sum_le_of_tail_block_bound [CompleteSpace X] (b : SchauderBasis 𝕜 X)
     {v₁ v₂ : ℕ → X} (hv₁ : IsNormalizedBlockSeq b v₁) (hv₂ : IsNormalizedBlockSeq b v₂)
     {P : ℕ} {R : ℝ} (hR : 0 ≤ R) {s : Finset ℕ} {a : ℕ → 𝕜}
@@ -442,6 +451,7 @@ private lemma norm_sum_ofReal_dom {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommG
   rwa [show (∑ k ∈ s, ((w₁ k / w₂ k : ℝ) : 𝕜) • (w₂ k : 𝕜) • b k) = ∑ k ∈ s, (w₁ k : 𝕜) • b k from
     Finset.sum_congr rfl fun k hk ↦ by
       rw [smul_smul, ← RCLike.ofReal_mul, div_mul_cancel₀ _ (hw₂ k hk).ne'], ← mul_assoc] at hcoef
+
 private lemma norm_sum_smul_inv_ofReal {𝕜 Y : Type*} [RCLike 𝕜] [NormedAddCommGroup Y]
     [NormedSpace 𝕜 Y] {m₀ : ℝ} (hm₀ : 0 < m₀) (s : Finset ℕ) (a : ℕ → 𝕜) (v : ℕ → Y) :
     ‖∑ k ∈ s, a k • v k‖ = m₀ * ‖∑ k ∈ s, (((m₀⁻¹ : ℝ) : 𝕜) * a k) • v k‖ := by
@@ -480,6 +490,7 @@ theorem IsPerfectlyHomogeneous.exists_subset_norm_sum_le {b : SchauderBasis 𝕜
     rw [← RCLike.norm_ofNat (K := 𝕜), ← norm_smul, ← havg]
     exact (norm_add_le _ _).trans ((add_le_add le_rfl hε_le).trans_eq (by ring))
   linarith
+
 omit [CompleteSpace X] in
 private lemma contiguous_block_sum_bounds {b : SchauderBasis 𝕜 X} (hb : b.IsPerfectlyHomogeneous)
     {c C K_sub : ℝ} (hc : 0 < c) (hC : 0 < C) (hK_sub : 0 < K_sub)
@@ -692,6 +703,7 @@ theorem IsPerfectlyHomogeneous.exists_rpow_bounds_fundamentalFunction {b : Schau
   have h1 := (inv_mul_le_iff₀ hK_pos).mp ((hdyad r).1.trans (hmono hm_low))
   have h2 := hrpow_high.trans hrpow_succ; rw [inv_mul_le_iff₀ (by positivity)]
   linarith [show K * (K * b.fundamentalFunction m) = K ^ 2 * b.fundamentalFunction m by ring]
+
 private lemma isQuasiEquivalentSeq_lp_of_rpow {b : SchauderBasis 𝕜 X}
     (hb : b.IsPerfectlyHomogeneous) {α c₁ c₂ : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1)
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hrpow : ∀ m : ℕ, m ≥ 1 →

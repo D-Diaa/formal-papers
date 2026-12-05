@@ -149,34 +149,45 @@ section PlanarOperatorsAPI
 variable (Ω : Set (ℝ × ℝ)) (ε c : ℝ) (b f u : ℝ × ℝ → ℝ) (x y : ℝ) (pt : ℝ × ℝ)
 
 lemma planarPartialX_def : planarPartialX u x y = deriv (fun t ↦ u (t, y)) x := rfl
+
 lemma planarPartialY_def : planarPartialY u x y = deriv (fun t ↦ u (x, t)) y := rfl
+
 lemma planarIteratedPartial_def (α₁ α₂ : ℕ) :
     planarIteratedPartial α₁ α₂ u x y =
       iteratedDeriv α₁ (fun s ↦ iteratedDeriv α₂ (fun t ↦ u (s, t)) y) x := rfl
+
 lemma planarLaplacian_def :
     planarLaplacian u pt =
       planarIteratedPartial 2 0 u pt.1 pt.2 + planarIteratedPartial 0 2 u pt.1 pt.2 := rfl
+
 lemma reactionDiffusionOp2D_def :
     reactionDiffusionOp2D ε b u pt = -ε ^ 2 * planarLaplacian u pt + b pt * u pt := rfl
+
 lemma satisfiesReactionDiffusionPDE2D_iff :
     SatisfiesReactionDiffusionPDE2D Ω ε b f u ↔
       ∀ p ∈ Ω, reactionDiffusionOp2D ε b u p = f p := Iff.rfl
+
 lemma satisfiesPlanarDirichletBC_iff :
     SatisfiesPlanarDirichletBC Ω u ↔ ∀ p ∈ frontier Ω, u p = 0 := Iff.rfl
+
 lemma satisfiesReactionDiffusionBVP2D_iff :
     SatisfiesReactionDiffusionBVP2D Ω ε b f u ↔
       SatisfiesReactionDiffusionPDE2D Ω ε b f u ∧ SatisfiesPlanarDirichletBC Ω u := Iff.rfl
 
 @[simp] lemma planarIteratedPartial_zero_zero : planarIteratedPartial 0 0 u x y = u (x, y) := by
   simp [planarIteratedPartial]
+
 @[simp] lemma planarIteratedPartial_one_zero :
     planarIteratedPartial 1 0 u x y = planarPartialX u x y := by
   simp [planarIteratedPartial, planarPartialX]
+
 @[simp] lemma planarIteratedPartial_zero_one :
     planarIteratedPartial 0 1 u x y = planarPartialY u x y := by
   simp [planarIteratedPartial, planarPartialY]
+
 @[simp] lemma planarPartialX_const : planarPartialX (fun _ ↦ c) x y = 0 := by
   simp [planarPartialX]
+
 @[simp] lemma planarPartialY_const : planarPartialY (fun _ ↦ c) x y = 0 := by
   simp [planarPartialY]
 
@@ -190,6 +201,7 @@ lemma planarIteratedPartial_const (α₁ α₂ : ℕ) :
 
 @[simp] lemma planarLaplacian_const : planarLaplacian (fun _ ↦ c) pt = 0 := by
   simp [planarLaplacian_def, planarIteratedPartial_const]
+
 @[simp] lemma reactionDiffusionOp2D_zero :
     reactionDiffusionOp2D ε b (fun _ ↦ 0) pt = 0 := by
   simp [reactionDiffusionOp2D_def]
@@ -566,11 +578,13 @@ theorem isAnalyticReactionDiffusion2D_const (Ω : Set (ℝ × ℝ)) {b₀ : ℝ}
 /-- Canonical coordinate map `EuclideanSpace ℝ (Fin 2) → ℝ × ℝ`. -/
 @[expose]
 def eucTwoToProd (x : EuclideanSpace ℝ (Fin 2)) : ℝ × ℝ := (x 0, x 1)
+
 lemma eucTwoToProd_def (x : EuclideanSpace ℝ (Fin 2)) : eucTwoToProd x = (x 0, x 1) := rfl
 
 /-- Canonical coordinate map `ℝ × ℝ → EuclideanSpace ℝ (Fin 2)`. -/
 @[expose]
 def prodToEucTwo (p : ℝ × ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[p.1, p.2]
+
 lemma prodToEucTwo_def (p : ℝ × ℝ) : prodToEucTwo p = !₂[p.1, p.2] := rfl
 
 /-- Continuous linear equivalence between `EuclideanSpace ℝ (Fin 2)` and `ℝ × ℝ`. -/
@@ -586,10 +600,13 @@ def eucTwoEquivProd : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] (ℝ × ℝ) :=
 
 @[simp] lemma eucTwoEquivProd_apply (x : EuclideanSpace ℝ (Fin 2)) :
     eucTwoEquivProd x = eucTwoToProd x := rfl
+
 @[simp] lemma eucTwoEquivProd_symm_apply (p : ℝ × ℝ) :
     eucTwoEquivProd.symm p = prodToEucTwo p := rfl
+
 @[simp] lemma eucTwoToProd_prodToEucTwo (p : ℝ × ℝ) :
     eucTwoToProd (prodToEucTwo p) = p := rfl
+
 @[simp] lemma prodToEucTwo_eucTwoToProd (x : EuclideanSpace ℝ (Fin 2)) :
     prodToEucTwo (eucTwoToProd x) = x := by
   ext i; fin_cases i <;> rfl

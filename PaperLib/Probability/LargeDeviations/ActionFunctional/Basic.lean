@@ -79,11 +79,15 @@ variable {d : ℕ} (σ Q : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d)
 
 /-- The diffusion covariance matrix `Q(x) = σ(x) σ(x)ᵀ` of a volatility field `σ`. -/
 noncomputable def diffusionCovariance : Matrix (Fin d) (Fin d) ℝ := σ x * (σ x)ᵀ
+
 theorem diffusionCovariance_def : diffusionCovariance σ = fun y ↦ σ y * (σ y)ᵀ := by rfl
+
 @[grind =] theorem diffusionCovariance_apply : diffusionCovariance σ x = σ x * (σ x)ᵀ := by rfl
+
 @[simp, grind =] theorem diffusionCovariance_entry (i j : Fin d) :
     diffusionCovariance σ x i j = ∑ k : Fin d, σ x i k * σ x j k := by
   simp [diffusionCovariance, Matrix.mul_apply]
+
 @[simp, grind =] theorem diffusionCovariance_const_one :
     diffusionCovariance (fun _ ↦ (1 : Matrix (Fin d) (Fin d) ℝ)) x = 1 := by
   simp [diffusionCovariance]
@@ -104,34 +108,53 @@ theorem posDef_diffusionCovariance_iff :
 
 /-- The inverse-covariance weighted inner product `⟪v, Q(x)⁻¹ w⟫_ℝ`. -/
 noncomputable def covInner : ℝ := ⟪v, Matrix.toEuclideanLin (Q x)⁻¹ w⟫_ℝ
+
 /-- The squared inverse-covariance norm `‖v‖_{Q(x)}² = ⟪v, Q(x)⁻¹ v⟫_ℝ`. -/
 noncomputable def covNormSq : ℝ := covInner Q x v v
+
 /-- The inverse-covariance norm `‖v‖_{Q(x)} = √(⟪v, Q(x)⁻¹ v⟫_ℝ)`. -/
 noncomputable def covNorm : ℝ := Real.sqrt (covNormSq Q x v)
 
 theorem covInner_def : covInner Q = fun y u z ↦ ⟪u, Matrix.toEuclideanLin (Q y)⁻¹ z⟫_ℝ := by rfl
+
 @[grind =]
 theorem covInner_apply : covInner Q x v w = ⟪v, Matrix.toEuclideanLin (Q x)⁻¹ w⟫_ℝ := by rfl
+
 theorem covNormSq_def : covNormSq Q = fun y u ↦ covInner Q y u u := by rfl
+
 @[grind =] theorem covNormSq_apply : covNormSq Q x v = covInner Q x v v := by rfl
+
 theorem covNorm_def : covNorm Q = fun y u ↦ Real.sqrt (covNormSq Q y u) := by rfl
+
 @[grind =] theorem covNorm_apply : covNorm Q x v = Real.sqrt (covNormSq Q x v) := by rfl
+
 @[simp, grind =] theorem covInner_zero_left : covInner Q x 0 w = 0 := by simp [covInner]
+
 @[simp, grind =] theorem covInner_zero_right : covInner Q x v 0 = 0 := by simp [covInner]
+
 @[simp, grind =] theorem covInner_neg_left : covInner Q x (-v) w = -covInner Q x v w := by
   simp [covInner]
+
 @[simp, grind =] theorem covInner_neg_right : covInner Q x v (-w) = -covInner Q x v w := by
   simp [covInner]
+
 @[simp, grind =] theorem covInner_const_one :
     covInner (fun _ ↦ (1 : Matrix (Fin d) (Fin d) ℝ)) x v w = ⟪v, w⟫_ℝ := by
   simp [covInner, Matrix.toLpLin_one]
+
 @[simp, grind =] theorem covNormSq_zero : covNormSq Q x 0 = 0 := by simp [covNormSq]
+
 @[simp, grind =] theorem covNormSq_neg : covNormSq Q x (-v) = covNormSq Q x v := by simp [covNormSq]
+
 @[simp, grind =] theorem covNorm_zero : covNorm Q x 0 = 0 := by simp [covNorm]
+
 @[simp, grind =] theorem covNorm_neg : covNorm Q x (-v) = covNorm Q x v := by simp [covNorm]
+
 theorem covNorm_nonneg : 0 ≤ covNorm Q x v := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem covNormSq_const_one :
     covNormSq (fun _ ↦ (1 : Matrix (Fin d) (Fin d) ℝ)) x v = ‖v‖ ^ 2 := by simp [covNormSq]
+
 @[simp, grind =] theorem covNorm_const_one :
     covNorm (fun _ ↦ (1 : Matrix (Fin d) (Fin d) ℝ)) x v = ‖v‖ := by simp [covNorm]
 end CovarianceDefs
@@ -143,16 +166,21 @@ variable {d : ℕ} (Q : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) �
 theorem covInner_add_left (v₁ v₂ w : EuclideanSpace ℝ (Fin d)) :
     covInner Q x (v₁ + v₂) w = covInner Q x v₁ w + covInner Q x v₂ w := by
   simp [covInner_apply, inner_add_left]
+
 theorem covInner_add_right (v w₁ w₂ : EuclideanSpace ℝ (Fin d)) :
     covInner Q x v (w₁ + w₂) = covInner Q x v w₁ + covInner Q x v w₂ := by
   rw [covInner_apply, map_add, inner_add_right, ← covInner_apply, ← covInner_apply]
+
 @[simp, grind =] theorem covInner_smul_left (c : ℝ) (v w : EuclideanSpace ℝ (Fin d)) :
     covInner Q x (c • v) w = c * covInner Q x v w := by simp [covInner_apply, real_inner_smul_left]
+
 @[simp, grind =] theorem covInner_smul_right (c : ℝ) (v w : EuclideanSpace ℝ (Fin d)) :
     covInner Q x v (c • w) = c * covInner Q x v w := by simp [covInner_apply, real_inner_smul_right]
+
 @[simp, grind =] theorem covNormSq_smul (c : ℝ) (v : EuclideanSpace ℝ (Fin d)) :
     covNormSq Q x (c • v) = c ^ 2 * covNormSq Q x v := by
   rw [covNormSq_apply, covInner_smul_left, covInner_smul_right, ← covNormSq_apply]; ring
+
 @[simp, grind =] theorem covNorm_smul (c : ℝ) (v : EuclideanSpace ℝ (Fin d)) :
     covNorm Q x (c • v) = |c| * covNorm Q x v := by
   rw [covNorm_apply, covNormSq_smul, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs,
@@ -182,17 +210,20 @@ theorem covNormSq_nonneg (hQ : (Q x).PosDef) (v : EuclideanSpace ℝ (Fin d)) :
     0 ≤ covNormSq Q x v := by
   rw [covNormSq_eq_dotProduct_mulVec]
   simpa using hQ.inv.posSemidef.dotProduct_mulVec_nonneg v.ofLp
+
 /-- Strict positivity characterization `0 < covNormSq Q x v ↔ v ≠ 0` under `(Q x).PosDef`. -/
 theorem covNormSq_pos_iff (hQ : (Q x).PosDef) {v : EuclideanSpace ℝ (Fin d)} :
     0 < covNormSq Q x v ↔ v ≠ 0 := by
   refine ⟨fun h hv ↦ by simp [hv] at h, fun hv ↦ ?_⟩
   rw [covNormSq_eq_dotProduct_mulVec]
   exact hQ.inv.dotProduct_mulVec_pos fun h ↦ hv ((WithLp.ofLp_eq_zero _).mp h)
+
 /-- Definite vanishing characterization `covNormSq Q x v = 0 ↔ v = 0` under `(Q x).PosDef`. -/
 theorem covNormSq_eq_zero_iff (hQ : (Q x).PosDef) {v : EuclideanSpace ℝ (Fin d)} :
     covNormSq Q x v = 0 ↔ v = 0 := by
   refine ⟨fun h ↦ ?_, fun hv ↦ by simp [hv]⟩
   by_contra hv; exact ((covNormSq_pos_iff hQ).mpr hv).ne' h
+
 @[simp] theorem sq_covNorm (hQ : (Q x).PosDef) (v : EuclideanSpace ℝ (Fin d)) :
     covNorm Q x v ^ 2 = covNormSq Q x v := Real.sq_sqrt (covNormSq_nonneg hQ v)
 
@@ -279,28 +310,36 @@ variable {d : ℕ} (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d
 /-- The Jacobian matrix `(Db(x))_{i, j} = ∂_{x_j} b_i(x)` of `b` on `EuclideanSpace ℝ (Fin d)`. -/
 noncomputable def jacobianMatrix : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ fderiv ℝ b x (EuclideanSpace.single j 1) i
+
 theorem jacobianMatrix_def :
     jacobianMatrix b x = Matrix.of fun i j ↦ fderiv ℝ b x (EuclideanSpace.single j 1) i := by rfl
+
 @[simp, grind =] theorem jacobianMatrix_apply (i j : Fin d) :
     jacobianMatrix b x i j = fderiv ℝ b x (EuclideanSpace.single j 1) i := by rfl
 
 /-- The divergence `∇ · b(x) = ∑ i, ∂_{x_i} b_i(x)` of `b` on `EuclideanSpace ℝ (Fin d)`. -/
 noncomputable def vecFieldDiv : ℝ := ∑ i : Fin d, fderiv ℝ b x (EuclideanSpace.single i 1) i
+
 theorem vecFieldDiv_def :
     vecFieldDiv b = fun y ↦ ∑ i : Fin d, fderiv ℝ b y (EuclideanSpace.single i 1) i := by rfl
+
 @[grind =] theorem vecFieldDiv_apply :
     vecFieldDiv b x = ∑ i : Fin d, fderiv ℝ b x (EuclideanSpace.single i 1) i := by rfl
+
 /-- The trace of `jacobianMatrix b x` equals `vecFieldDiv b x`. -/
 @[simp, grind =] theorem trace_jacobianMatrix_eq_vecFieldDiv :
     (jacobianMatrix b x).trace = vecFieldDiv b x := by simp [Matrix.trace, vecFieldDiv_apply]
+
 @[simp, grind =] theorem vecFieldDiv_neg : vecFieldDiv (-b) x = -vecFieldDiv b x := by
   simp [vecFieldDiv_apply, fderiv_neg]
 
 /-- A vector field `b` is a gradient vector field if `b = -∇V` for some differentiable `V`. -/
 def IsGradientField : Prop :=
   ∃ V : EuclideanSpace ℝ (Fin d) → ℝ, Differentiable ℝ V ∧ ∀ y, gradient V y = -b y
+
 theorem isGradientField_def : IsGradientField b =
     ∃ V : EuclideanSpace ℝ (Fin d) → ℝ, Differentiable ℝ V ∧ ∀ y, gradient V y = -b y := by rfl
+
 @[grind =] theorem isGradientField_iff : IsGradientField b ↔
     ∃ V : EuclideanSpace ℝ (Fin d) → ℝ, Differentiable ℝ V ∧ ∀ y, gradient V y = -b y := by rfl
 end DivergenceDefs
@@ -310,6 +349,7 @@ variable {d : ℕ}
 
 theorem vecFieldDiv_const (c x : EuclideanSpace ℝ (Fin d)) : vecFieldDiv (fun _ ↦ c) x = 0 := by
   simp [vecFieldDiv_apply]
+
 @[simp, grind =] theorem vecFieldDiv_smul (c : ℝ)
     (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d)) :
     vecFieldDiv (c • b) x = c * vecFieldDiv b x := by
@@ -391,32 +431,43 @@ end DivergenceProps
 section PlanarSaddle
 /-- The characteristic discriminant `(tr A)² - 4 det A` of a `2 × 2` real matrix `A`. -/
 def planarDiscriminant (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := A.trace ^ 2 - 4 * A.det
+
 /-- The negative (contracting) eigenvalue `(tr A - √Δ(A)) / 2` of a planar hyperbolic saddle. -/
 noncomputable def saddleNegEig (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   (A.trace - Real.sqrt (planarDiscriminant A)) / 2
+
 /-- The positive (expanding) eigenvalue `(tr A + √Δ(A)) / 2` of a planar hyperbolic saddle. -/
 noncomputable def saddlePosEig (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   (A.trace + Real.sqrt (planarDiscriminant A)) / 2
+
 /-- The saddle eigenvalue ratio `μ(A) = |λ_-(A)| / λ_+(A)` of a planar `2 × 2` matrix. -/
 noncomputable def saddleEigRatio (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   |saddleNegEig A| / saddlePosEig A
 
 theorem planarDiscriminant_def :
     planarDiscriminant = fun A : Matrix (Fin 2) (Fin 2) ℝ ↦ A.trace ^ 2 - 4 * A.det := by rfl
+
 @[grind =] theorem planarDiscriminant_apply (A : Matrix (Fin 2) (Fin 2) ℝ) :
     planarDiscriminant A = A.trace ^ 2 - 4 * A.det := by rfl
+
 theorem saddleNegEig_def : saddleNegEig = fun A : Matrix (Fin 2) (Fin 2) ℝ ↦
     (A.trace - Real.sqrt (planarDiscriminant A)) / 2 := by rfl
+
 @[grind =] theorem saddleNegEig_apply (A : Matrix (Fin 2) (Fin 2) ℝ) :
     saddleNegEig A = (A.trace - Real.sqrt (planarDiscriminant A)) / 2 := by rfl
+
 theorem saddlePosEig_def : saddlePosEig = fun A : Matrix (Fin 2) (Fin 2) ℝ ↦
     (A.trace + Real.sqrt (planarDiscriminant A)) / 2 := by rfl
+
 @[grind =] theorem saddlePosEig_apply (A : Matrix (Fin 2) (Fin 2) ℝ) :
     saddlePosEig A = (A.trace + Real.sqrt (planarDiscriminant A)) / 2 := by rfl
+
 theorem saddleEigRatio_def :
     saddleEigRatio = fun A : Matrix (Fin 2) (Fin 2) ℝ ↦ |saddleNegEig A| / saddlePosEig A := by rfl
+
 @[grind =] theorem saddleEigRatio_apply (A : Matrix (Fin 2) (Fin 2) ℝ) :
     saddleEigRatio A = |saddleNegEig A| / saddlePosEig A := by rfl
+
 @[simp, grind =] theorem saddlePosEig_add_saddleNegEig (A : Matrix (Fin 2) (Fin 2) ℝ) :
     saddlePosEig A + saddleNegEig A = A.trace := by
   rw [saddlePosEig_apply, saddleNegEig_apply]; ring
@@ -425,21 +476,26 @@ variable {A : Matrix (Fin 2) (Fin 2) ℝ}
 /-- If `A.det < 0`, then `planarDiscriminant A > 0`. -/
 theorem planarDiscriminant_pos_of_det_neg (hdet : A.det < 0) : 0 < planarDiscriminant A := by
   rw [planarDiscriminant_apply]; nlinarith [sq_nonneg A.trace]
+
 private lemma abs_trace_lt_sqrt_planarDiscriminant (hdet : A.det < 0) :
     |A.trace| < Real.sqrt (planarDiscriminant A) := by
   rw [← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_lt_sqrt (sq_nonneg A.trace) (by rw [planarDiscriminant_apply]; linarith)
+
 /-- If `A.det < 0`, then `saddleNegEig A < 0`. -/
 theorem saddleNegEig_lt_zero (hdet : A.det < 0) : saddleNegEig A < 0 := by
   have h := (abs_lt.mp (abs_trace_lt_sqrt_planarDiscriminant hdet)).2
   rw [saddleNegEig_apply]; linarith
+
 /-- If `A.det < 0`, then `0 < saddlePosEig A`. -/
 theorem saddlePosEig_pos (hdet : A.det < 0) : 0 < saddlePosEig A := by
   have h := (abs_lt.mp (abs_trace_lt_sqrt_planarDiscriminant hdet)).1
   rw [saddlePosEig_apply]; linarith
+
 /-- If `A.det < 0`, then `0 < saddleEigRatio A`. -/
 theorem saddleEigRatio_pos (hdet : A.det < 0) : 0 < saddleEigRatio A :=
   div_pos (abs_pos.mpr (saddleNegEig_lt_zero hdet).ne) (saddlePosEig_pos hdet)
+
 /-- Vieta product identity `λ_+(A) * λ_-(A) = det A` when `A.det < 0`. -/
 theorem saddlePosEig_mul_saddleNegEig (hdet : A.det < 0) :
     saddlePosEig A * saddleNegEig A = A.det := by
@@ -455,15 +511,18 @@ private lemma charpoly_eval_of_vieta {r s : ℝ} (hsum : r + s = A.trace) (hmul 
   rw [Matrix.charpoly_fin_two, ← hsum, ← hmul]
   simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_pow,
     Polynomial.eval_X, Polynomial.eval_C]; ring
+
 /-- `saddleNegEig A` is a root of `A.charpoly` when `A.det < 0`. -/
 theorem charpoly_eval_saddleNegEig (hdet : A.det < 0) :
     Polynomial.eval (saddleNegEig A) A.charpoly = 0 :=
   charpoly_eval_of_vieta (by rw [add_comm, saddlePosEig_add_saddleNegEig])
     (by rw [mul_comm, saddlePosEig_mul_saddleNegEig hdet])
+
 /-- `saddlePosEig A` is a root of `A.charpoly` when `A.det < 0`. -/
 theorem charpoly_eval_saddlePosEig (hdet : A.det < 0) :
     Polynomial.eval (saddlePosEig A) A.charpoly = 0 :=
   charpoly_eval_of_vieta (saddlePosEig_add_saddleNegEig A) (saddlePosEig_mul_saddleNegEig hdet)
+
 /-- For a planar hyperbolic saddle (`A.det < 0`), `saddleEigRatio A < 1 ↔ 0 < A.trace`. -/
 theorem saddleEigRatio_lt_one_iff_trace_pos (hdet : A.det < 0) :
     saddleEigRatio A < 1 ↔ 0 < A.trace := by
@@ -495,9 +554,11 @@ variable {d : ℕ} (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d
 def IsForwardOrbit (x₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ → EuclideanSpace ℝ (Fin d)) : Prop :=
   γ 0 = x₀ ∧ ContinuousOn γ (Set.Ici 0) ∧
     ∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt γ (b (γ t)) (Set.Ici 0) t
+
 theorem isForwardOrbit_def (x₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ → EuclideanSpace ℝ (Fin d)) :
     IsForwardOrbit b x₀ γ = (γ 0 = x₀ ∧ ContinuousOn γ (Set.Ici 0) ∧
       ∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt γ (b (γ t)) (Set.Ici 0) t) := by rfl
+
 @[grind =] theorem isForwardOrbit_iff (x₀ : EuclideanSpace ℝ (Fin d))
     (γ : ℝ → EuclideanSpace ℝ (Fin d)) :
     IsForwardOrbit b x₀ γ ↔ γ 0 = x₀ ∧ ContinuousOn γ (Set.Ici 0) ∧
@@ -506,9 +567,11 @@ theorem isForwardOrbit_def (x₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ → Euc
 /-- The basin of attraction `{x₀ | ∃ γ, IsForwardOrbit b x₀ γ ∧ Tendsto γ atTop (nhds xStar)}`. -/
 def basinOfAttraction (xStar : EuclideanSpace ℝ (Fin d)) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x₀ | ∃ γ, IsForwardOrbit b x₀ γ ∧ Filter.Tendsto γ Filter.atTop (nhds xStar)}
+
 theorem basinOfAttraction_def (xStar : EuclideanSpace ℝ (Fin d)) :
     basinOfAttraction b xStar =
       {x₀ | ∃ γ, IsForwardOrbit b x₀ γ ∧ Filter.Tendsto γ Filter.atTop (nhds xStar)} := by rfl
+
 @[grind =] theorem mem_basinOfAttraction_iff (xStar x₀ : EuclideanSpace ℝ (Fin d)) :
     x₀ ∈ basinOfAttraction b xStar ↔
       ∃ γ, IsForwardOrbit b x₀ γ ∧ Filter.Tendsto γ Filter.atTop (nhds xStar) := by rfl
@@ -915,10 +978,12 @@ theorem basinOfAttraction_planarRotLinearDrift_eq_univ (ω : ℝ) :
 
 /-- Concrete planar hyperbolic saddle `diag(2, -1)` with positive trace (`μ < 1`). -/
 @[expose] def planarSaddlePosTrace : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, -1]
+
 /-- Concrete non-diagonal planar hyperbolic saddle `[[1, 2], [2, -1]]` with zero trace (`μ = 1`). -/
 @[expose] def planarSaddleZeroTrace : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 0 then (if j = 0 then 1 else 2) else (if j = 0 then 2 else -1)
+
 /-- Concrete planar hyperbolic saddle `diag(1, -2)` with negative trace (`μ > 1`). -/
 @[expose] def planarSaddleNegTrace : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, -2]
 

@@ -1539,6 +1539,9 @@ _CTR_NUMBERWITHIN_RE = re.compile(
 _CTR_THE_FMT_RE = re.compile(
     r"\\renewcommand\*?\s*\{\\the([A-Za-z@]+)\}\s*\{\\(Alph|alph|Roman|roman|arabic)\s*\{\1\}\}"
 )
+_CTR_THE_WITHIN_RE = re.compile(
+    r"\\renewcommand\*?\s*\{\\the([A-Za-z@]+)\}\s*\{\\the(section|subsection|subsubsection)\s*\.\s*\\(?:arabic|Alph|alph|Roman|roman)\s*\{\1\}\}"
+)
 _CTR_INPUT_RE = re.compile(r"\\(?:input|include|subfile)\s*\{([^{}\s]+)\}")
 _CTR_BEGIN_ENV_RE = re.compile(r"\\begin\{([A-Za-z@*]+)\}(?:\s*\[([^\]]*)\])?")
 _CTR_RESTATABLE_RE = re.compile(r"\\begin\{restatable\*?\}(?:\s*\[([^\]]*)\])?\s*\{([A-Za-z@*]+)\}")
@@ -1707,6 +1710,8 @@ def simulate_tex_counters(source_dir: Path, *, main_tex: Path | None = None) -> 
 
   for m in _CTR_NUMBERWITHIN_RE.finditer(preamble):
     counter_within[m.group(1)] = m.group(2)
+  for m in _CTR_THE_WITHIN_RE.finditer(preamble):
+    counter_within.setdefault(m.group(1), m.group(2))
   counter_fmt = {m.group(1): m.group(2) for m in _CTR_THE_FMT_RE.finditer(preamble)}
 
   counters: dict[str, int] = {"section": 0, "subsection": 0, "subsubsection": 0, "equation": 0}

@@ -17,23 +17,26 @@ namespace PaperLib.ModelTheory.Geometric.HrushovskiGroupConfig
 open Filter Set
 
 /-!
-# Hrushovski Group Configuration Theorem and Weil Birational Group Chunk
+# Pregeometry Dimension, Group Configurations, and Germ Groups
 
-This module develops three interconnected results of geometric stability theory and algebraic
-group theory:
+This module develops foundational tools for geometric stability theory and generic group actions:
 
-1. **Finite Pregeometry Dimension and Abstract Group Configurations**:
-   Finite dimension `HasPregeomDim`, algebraic independence `IsAlgIndepOver`, and abstract
-   group configurations (`GroupConfig` and `GroupConfig.IsMinimal`) in a pregeometry.
-2. **Weil Birational Group Chunk Theorem**:
-   Construction of the germ group `GermEquiv ℱ` of generic partial bijections with respect to
-   a proper filter `ℱ` (instantiated both for Zariski-open sets on an irreducible space and
-   for co-closed sets in a pregeometry), and recovery of a unique group `G` from a
-   `WeilGroupChunk X ℱ`.
-3. **Hrushovski Group Configuration Theorem**:
-   From a generic group configuration system (`GroupConfigSystem`), generic associativity of
-   the induced composition law is derived from quadrangle compatibility via the germ action,
-   yielding a `WeilGroupChunk` and recovering the acting group `G` and its generic action.
+1. **Finite Pregeometry Dimension and Algebraic Independence**:
+   Interalgebraicity (`IsInteralgebraic`), finite dimension (`HasPregeomDim`) with uniqueness and
+   the addition formula, and algebraic independence (`IsAlgIndepOver`) with finite-dimensional
+   symmetry.
+2. **Abstract Group Configurations (Hrushovski Quadrangles)**:
+   The structure `GroupConfig` and minimality predicate `GroupConfig.IsMinimal`, dimension
+   identities, invariance under interalgebraicity (`GroupConfig.of_isInteralgebraic`), quadrangle
+   involution symmetry (`GroupConfig.swapXY`), and the forward construction from an algebraic
+   group action (`GroupConfig.of_groupAction`).
+3. **Generic Partial Bijections and the Germ Group**:
+   The structure `GenericEquiv ℱ` of `ℱ`-generic partial bijections and the quotient group
+   `GermEquiv ℱ` modulo `ℱ`-almost-everywhere agreement.
+4. **Generic Filters on Irreducible Spaces and Pregeometries**:
+   The Zariski-open generic filter `irredGenericFilter` on an irreducible topological space and
+   the co-closed filter `coClosedFilter` in a pregeometry, together with properness (`NeBot`)
+   results.
 -/
 
 /-! ### Section 1: Finite Pregeometry Dimension and Algebraic Independence -/

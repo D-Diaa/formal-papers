@@ -1162,10 +1162,13 @@ def pawGraphIsoJoinSumPathGraph :
 
 @[simp] theorem pawGraphIsoJoinSumPathGraph_zero :
     pawGraphIsoJoinSumPathGraph 0 = .inl (.inl 0) := rfl
+
 @[simp] theorem pawGraphIsoJoinSumPathGraph_one :
     pawGraphIsoJoinSumPathGraph 1 = .inl (.inl 1) := rfl
+
 @[simp] theorem pawGraphIsoJoinSumPathGraph_two :
     pawGraphIsoJoinSumPathGraph 2 = .inr 0 := rfl
+
 @[simp] theorem pawGraphIsoJoinSumPathGraph_three :
     pawGraphIsoJoinSumPathGraph 3 = .inl (.inr 0) := rfl
 

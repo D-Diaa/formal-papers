@@ -80,14 +80,19 @@ def bookGraphOneIsoTopThree : bookGraph 1 ≃g (⊤ : SimpleGraph (Fin 3)) where
 
 @[simp, grind =] theorem bookGraphOneIsoTopThree_apply_inl_zero :
     bookGraphOneIsoTopThree (.inl 0) = 0 := rfl
+
 @[simp, grind =] theorem bookGraphOneIsoTopThree_apply_inl_one :
     bookGraphOneIsoTopThree (.inl 1) = 1 := rfl
+
 @[simp, grind =] theorem bookGraphOneIsoTopThree_apply_inr (j : Fin 1) :
     bookGraphOneIsoTopThree (.inr j) = 2 := rfl
+
 @[simp, grind =] theorem bookGraphOneIsoTopThree_symm_apply_zero :
     bookGraphOneIsoTopThree.symm 0 = .inl 0 := rfl
+
 @[simp, grind =] theorem bookGraphOneIsoTopThree_symm_apply_one :
     bookGraphOneIsoTopThree.symm 1 = .inl 1 := rfl
+
 @[simp, grind =] theorem bookGraphOneIsoTopThree_symm_apply_two :
     bookGraphOneIsoTopThree.symm 2 = .inr 0 := rfl
 
@@ -106,18 +111,25 @@ def bookGraphTwoIsoTopFourDeleteEdge :
 
 @[simp, grind =] theorem bookGraphTwoIsoTopFourDeleteEdge_apply_inr_zero :
     bookGraphTwoIsoTopFourDeleteEdge (.inr 0) = 0 := rfl
+
 @[simp, grind =] theorem bookGraphTwoIsoTopFourDeleteEdge_apply_inr_one :
     bookGraphTwoIsoTopFourDeleteEdge (.inr 1) = 1 := rfl
+
 @[simp, grind =] theorem bookGraphTwoIsoTopFourDeleteEdge_apply_inl_zero :
     bookGraphTwoIsoTopFourDeleteEdge (.inl 0) = 2 := rfl
+
 @[simp, grind =] theorem bookGraphTwoIsoTopFourDeleteEdge_apply_inl_one :
     bookGraphTwoIsoTopFourDeleteEdge (.inl 1) = 3 := rfl
+
 @[simp, grind =] theorem bookGraphTwoIsoTopFourDeleteEdge_symm_apply_zero :
     bookGraphTwoIsoTopFourDeleteEdge.symm 0 = .inr 0 := rfl
+
 @[simp, grind =] theorem bookGraphTwoIsoTopFourDeleteEdge_symm_apply_one :
     bookGraphTwoIsoTopFourDeleteEdge.symm 1 = .inr 1 := rfl
+
 @[simp, grind =] theorem bookGraphTwoIsoTopFourDeleteEdge_symm_apply_two :
     bookGraphTwoIsoTopFourDeleteEdge.symm 2 = .inl 0 := rfl
+
 @[simp, grind =] theorem bookGraphTwoIsoTopFourDeleteEdge_symm_apply_three :
     bookGraphTwoIsoTopFourDeleteEdge.symm 3 = .inl 1 := rfl
 
@@ -159,10 +171,12 @@ noncomputable def Copy.bookGraphOfCommonNeighbors {V : Type*} (G : SimpleGraph V
     (G : SimpleGraph V) {u v : V} (huv : G.Adj u v) {S : Finset V}
     (hS : ∀ w ∈ S, G.Adj u w ∧ G.Adj v w) {n : ℕ} (hn : n ≤ S.card) :
     Copy.bookGraphOfCommonNeighbors G huv hS hn (.inl 0) = u := rfl
+
 @[simp, grind =] theorem Copy.bookGraphOfCommonNeighbors_apply_inl_one {V : Type*}
     (G : SimpleGraph V) {u v : V} (huv : G.Adj u v) {S : Finset V}
     (hS : ∀ w ∈ S, G.Adj u w ∧ G.Adj v w) {n : ℕ} (hn : n ≤ S.card) :
     Copy.bookGraphOfCommonNeighbors G huv hS hn (.inl 1) = v := rfl
+
 @[simp] theorem Copy.bookGraphOfCommonNeighbors_apply_inr_mem {V : Type*}
     (G : SimpleGraph V) {u v : V} (huv : G.Adj u v) {S : Finset V}
     (hS : ∀ w ∈ S, G.Adj u w ∧ G.Adj v w) {n : ℕ} (hn : n ≤ S.card) (j : Fin n) :
@@ -196,10 +210,12 @@ noncomputable def Copy.completeBipartiteGraphTwoOfCommonNeighbors {V : Type*} (G
     {V : Type*} (G : SimpleGraph V) {u v : V} (huv : u ≠ v) {S : Finset V} (huS : u ∉ S)
     (hvS : v ∉ S) (hS : ∀ w ∈ S, G.Adj u w ∧ G.Adj v w) {n : ℕ} (hn : n ≤ S.card) :
     Copy.completeBipartiteGraphTwoOfCommonNeighbors G huv huS hvS hS hn (.inl 0) = u := rfl
+
 @[simp, grind =] theorem Copy.completeBipartiteGraphTwoOfCommonNeighbors_apply_inl_one
     {V : Type*} (G : SimpleGraph V) {u v : V} (huv : u ≠ v) {S : Finset V} (huS : u ∉ S)
     (hvS : v ∉ S) (hS : ∀ w ∈ S, G.Adj u w ∧ G.Adj v w) {n : ℕ} (hn : n ≤ S.card) :
     Copy.completeBipartiteGraphTwoOfCommonNeighbors G huv huS hvS hS hn (.inl 1) = v := rfl
+
 @[simp] theorem Copy.completeBipartiteGraphTwoOfCommonNeighbors_apply_inr_mem
     {V : Type*} (G : SimpleGraph V) {u v : V} (huv : u ≠ v) {S : Finset V} (huS : u ∉ S)
     (hvS : v ∉ S) (hS : ∀ w ∈ S, G.Adj u w ∧ G.Adj v w) {n : ℕ} (hn : n ≤ S.card) (j : Fin n) :
@@ -759,10 +775,13 @@ instance instDecidableRelBookFiveCriticalAdj : DecidableRel bookFiveCritical.Adj
 
 @[simp, grind =] theorem bookFiveCritical_adj_zero_zero {x y : ZMod 10} :
     bookFiveCritical.Adj (0, x) (0, y) ↔ x ≠ y ∧ y - x ∈ ({1, 2, 8, 9} : Finset _) := Iff.rfl
+
 @[simp, grind =] theorem bookFiveCritical_adj_one_one {x y : ZMod 10} :
     bookFiveCritical.Adj (1, x) (1, y) ↔ x ≠ y ∧ y - x ∈ ({3, 4, 6, 7} : Finset _) := Iff.rfl
+
 @[simp, grind =] theorem bookFiveCritical_adj_zero_one {x y : ZMod 10} :
     bookFiveCritical.Adj (0, x) (1, y) ↔ y - x ∈ ({0, 2, 3, 4, 6} : Finset _) := Iff.rfl
+
 @[simp, grind =] theorem bookFiveCritical_adj_one_zero {x y : ZMod 10} :
     bookFiveCritical.Adj (1, x) (0, y) ↔ x - y ∈ ({0, 2, 3, 4, 6} : Finset _) := Iff.rfl
 

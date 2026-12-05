@@ -180,6 +180,7 @@ variable (Θ : EmbeddingTensor R L V)
 def ofVal (x : V) : EmbeddedCarrier Θ := ⟨x⟩
 
 @[simp] theorem val_ofVal (x : V) : (ofVal Θ x).val = x := by rfl
+
 @[simp] theorem ofVal_val (x : EmbeddedCarrier Θ) : ofVal Θ x.val = x := by rfl
 
 instance instLeftLeibnizRing : LeftLeibnizRing (EmbeddedCarrier Θ) where

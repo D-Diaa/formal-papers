@@ -77,6 +77,7 @@ section HalfPlaneDerivs
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 private def d1Half (h : ℝ × ℝ → G) (p : ℝ × ℝ) : G := fderivWithin ℝ h halfPlaneProd p (1, 0)
+
 private def d2Half (h : ℝ × ℝ → G) (p : ℝ × ℝ) : G := fderivWithin ℝ h halfPlaneProd p (0, 1)
 
 private theorem contDiffOn_d1Half {h : ℝ × ℝ → G} (hh : ContDiffOn ℝ ∞ h halfPlaneProd) :

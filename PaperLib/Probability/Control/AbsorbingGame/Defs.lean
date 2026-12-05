@@ -102,14 +102,18 @@ def ofStarred (A : Matrix I J ℝ) (star : Matrix I J Bool) : AbsorbingGame I J 
   ⟨A, Matrix.of fun i j ↦ if star i j then 1 else 0, A,
     fun i j ↦ by simp only [Matrix.of_apply]; split_ifs <;> norm_num,
     fun i j ↦ by simp only [Matrix.of_apply]; split_ifs <;> norm_num⟩
+
 lemma ofStarred_def (A : Matrix I J ℝ) (star : Matrix I J Bool) :
     ofStarred A star = ⟨A, Matrix.of (fun i j ↦ if star i j then 1 else 0), A,
       fun i j ↦ by simp only [Matrix.of_apply]; split_ifs <;> norm_num,
       fun i j ↦ by simp only [Matrix.of_apply]; split_ifs <;> norm_num⟩ := by rfl
+
 @[simp, grind =] lemma ofStarred_g (A : Matrix I J ℝ) (star : Matrix I J Bool) :
     (ofStarred A star).g = A := by rfl
+
 @[simp, grind =] lemma ofStarred_q (A : Matrix I J ℝ) (star : Matrix I J Bool) :
     (ofStarred A star).q = Matrix.of fun i j ↦ if star i j then 1 else 0 := by rfl
+
 @[simp, grind =] lemma ofStarred_w (A : Matrix I J ℝ) (star : Matrix I J Bool) :
     (ofStarred A star).w = A := by rfl
 
@@ -120,32 +124,40 @@ def ofRat (g q w : Matrix I J ℚ) (hq₀ : ∀ i j, 0 ≤ q i j) (hq₁ : ∀ i
     Matrix.of fun i j ↦ (w i j : ℝ),
     fun i j ↦ by simp only [Matrix.of_apply]; exact_mod_cast hq₀ i j,
     fun i j ↦ by simp only [Matrix.of_apply]; exact_mod_cast hq₁ i j⟩
+
 lemma ofRat_def (g q w : Matrix I J ℚ) (hq₀ : ∀ i j, 0 ≤ q i j) (hq₁ : ∀ i j, q i j ≤ 1) :
     ofRat g q w hq₀ hq₁ = ⟨Matrix.of fun i j ↦ (g i j : ℝ), Matrix.of fun i j ↦ (q i j : ℝ),
       Matrix.of fun i j ↦ (w i j : ℝ),
       fun i j ↦ by simp only [Matrix.of_apply]; exact_mod_cast hq₀ i j,
       fun i j ↦ by simp only [Matrix.of_apply]; exact_mod_cast hq₁ i j⟩ := by rfl
+
 @[simp, grind =] lemma ofRat_g (g q w : Matrix I J ℚ) (hq₀ : ∀ i j, 0 ≤ q i j)
     (hq₁ : ∀ i j, q i j ≤ 1) :
     (ofRat g q w hq₀ hq₁).g = Matrix.of fun i j ↦ (g i j : ℝ) := by rfl
+
 @[simp, grind =] lemma ofRat_q (g q w : Matrix I J ℚ) (hq₀ : ∀ i j, 0 ≤ q i j)
     (hq₁ : ∀ i j, q i j ≤ 1) :
     (ofRat g q w hq₀ hq₁).q = Matrix.of fun i j ↦ (q i j : ℝ) := by rfl
+
 @[simp, grind =] lemma ofRat_w (g q w : Matrix I J ℚ) (hq₀ : ∀ i j, 0 ≤ q i j)
     (hq₁ : ∀ i j, q i j ≤ 1) :
     (ofRat g q w hq₀ hq₁).w = Matrix.of fun i j ↦ (w i j : ℝ) := by rfl
 
 /-- Deterministic transition predicate $q_{ij} \in \{0, 1\}$ everywhere. -/
 def IsDeterministic (G : AbsorbingGame I J) : Prop := ∀ i j, G.q i j = 0 ∨ G.q i j = 1
+
 lemma isDeterministic_def (G : AbsorbingGame I J) :
     G.IsDeterministic = ∀ i j, G.q i j = 0 ∨ G.q i j = 1 := by rfl
+
 @[grind =] lemma isDeterministic_iff {G : AbsorbingGame I J} :
     G.IsDeterministic ↔ ∀ i j, G.q i j = 0 ∨ G.q i j = 1 := Iff.rfl
 
 /-- Starred matrix-game predicate: deterministic transitions and $w = g$. -/
 def IsStarred (G : AbsorbingGame I J) : Prop := G.IsDeterministic ∧ G.w = G.g
+
 lemma isStarred_def (G : AbsorbingGame I J) :
     G.IsStarred = (G.IsDeterministic ∧ G.w = G.g) := by rfl
+
 @[grind =] lemma isStarred_iff {G : AbsorbingGame I J} :
     G.IsStarred ↔ (∀ i j, G.q i j = 0 ∨ G.q i j = 1) ∧ G.w = G.g := Iff.rfl
 
@@ -154,9 +166,11 @@ $\mathrm{range}(\mathbb{Q} \to \mathbb{R})$. -/
 def IsRational (G : AbsorbingGame I J) : Prop :=
   ∀ i j, G.g i j ∈ Set.range ((↑) : ℚ → ℝ) ∧ G.q i j ∈ Set.range ((↑) : ℚ → ℝ) ∧
     G.w i j ∈ Set.range ((↑) : ℚ → ℝ)
+
 lemma isRational_def (G : AbsorbingGame I J) :
     G.IsRational = ∀ i j, G.g i j ∈ Set.range ((↑) : ℚ → ℝ) ∧
       G.q i j ∈ Set.range ((↑) : ℚ → ℝ) ∧ G.w i j ∈ Set.range ((↑) : ℚ → ℝ) := by rfl
+
 @[grind =] lemma isRational_iff {G : AbsorbingGame I J} :
     G.IsRational ↔ ∀ i j, G.g i j ∈ Set.range ((↑) : ℚ → ℝ) ∧
       G.q i j ∈ Set.range ((↑) : ℚ → ℝ) ∧ G.w i j ∈ Set.range ((↑) : ℚ → ℝ) := Iff.rfl
@@ -183,8 +197,10 @@ theorem isRational_ofStarred {A : Matrix I J ℝ} (star : Matrix I J Bool)
 
 /-- Symmetry predicate $g^\top = g$, $q^\top = q$, $w^\top = w$ on a square absorbing game. -/
 def IsSymmetric (G : AbsorbingGame I I) : Prop := G.g.IsSymm ∧ G.q.IsSymm ∧ G.w.IsSymm
+
 lemma isSymmetric_def (G : AbsorbingGame I I) :
     G.IsSymmetric = (G.g.IsSymm ∧ G.q.IsSymm ∧ G.w.IsSymm) := by rfl
+
 @[grind =] lemma isSymmetric_iff {G : AbsorbingGame I I} :
     G.IsSymmetric ↔ G.g.IsSymm ∧ G.q.IsSymm ∧ G.w.IsSymm := Iff.rfl
 
@@ -192,13 +208,17 @@ lemma isSymmetric_def (G : AbsorbingGame I I) :
 def affineScale (G : AbsorbingGame I J) (a b : ℝ) : AbsorbingGame I J :=
   ⟨a • G.g + Matrix.of (fun _ _ ↦ b), G.q, a • G.w + Matrix.of (fun _ _ ↦ b),
     G.q_nonneg, G.q_le_one⟩
+
 lemma affineScale_def (G : AbsorbingGame I J) (a b : ℝ) :
     G.affineScale a b = ⟨a • G.g + Matrix.of (fun _ _ ↦ b), G.q,
       a • G.w + Matrix.of (fun _ _ ↦ b), G.q_nonneg, G.q_le_one⟩ := by rfl
+
 @[simp, grind =] lemma affineScale_g (G : AbsorbingGame I J) (a b : ℝ) :
     (G.affineScale a b).g = a • G.g + Matrix.of (fun _ _ ↦ b) := by rfl
+
 @[simp, grind =] lemma affineScale_q (G : AbsorbingGame I J) (a b : ℝ) :
     (G.affineScale a b).q = G.q := by rfl
+
 @[simp, grind =] lemma affineScale_w (G : AbsorbingGame I J) (a b : ℝ) :
     (G.affineScale a b).w = a • G.w + Matrix.of (fun _ _ ↦ b) := by rfl
 
@@ -206,15 +226,20 @@ lemma affineScale_def (G : AbsorbingGame I J) (a b : ℝ) :
 def transposeNeg (G : AbsorbingGame I J) : AbsorbingGame J I :=
   ⟨-G.g.transpose, G.q.transpose, -G.w.transpose, fun j i ↦ G.q_nonneg i j,
     fun j i ↦ G.q_le_one i j⟩
+
 lemma transposeNeg_def (G : AbsorbingGame I J) :
     G.transposeNeg = ⟨-G.g.transpose, G.q.transpose, -G.w.transpose,
       fun j i ↦ G.q_nonneg i j, fun j i ↦ G.q_le_one i j⟩ := by rfl
+
 @[simp, grind =] lemma transposeNeg_g (G : AbsorbingGame I J) :
     G.transposeNeg.g = -G.g.transpose := by rfl
+
 @[simp, grind =] lemma transposeNeg_q (G : AbsorbingGame I J) :
     G.transposeNeg.q = G.q.transpose := by rfl
+
 @[simp, grind =] lemma transposeNeg_w (G : AbsorbingGame I J) :
     G.transposeNeg.w = -G.w.transpose := by rfl
+
 @[simp, grind =] lemma transposeNeg_transposeNeg (G : AbsorbingGame I J) :
     G.transposeNeg.transposeNeg = G := by ext <;> simp
 
@@ -438,12 +463,15 @@ lemma markovKernel_def [DecidableEq I] [DecidableEq J] (G : AbsorbingGame I J) :
 @[simp, grind =] lemma markovKernel_inl_inl [DecidableEq I] [DecidableEq J]
     (G : AbsorbingGame I J) (i : I) (j : J) :
     G.markovKernel (Sum.inl ()) i j (Sum.inl ()) = 1 - G.q i j := by rfl
+
 @[simp, grind =] lemma markovKernel_inl_inr [DecidableEq I] [DecidableEq J]
     (G : AbsorbingGame I J) (i : I) (j : J) (p : I × J) :
     G.markovKernel (Sum.inl ()) i j (Sum.inr p) = if p = (i, j) then G.q i j else 0 := by rfl
+
 @[simp, grind =] lemma markovKernel_inr_inl [DecidableEq I] [DecidableEq J]
     (G : AbsorbingGame I J) (p : I × J) (i : I) (j : J) :
     G.markovKernel (Sum.inr p) i j (Sum.inl ()) = 0 := by rfl
+
 @[simp, grind =] lemma markovKernel_inr_inr [DecidableEq I] [DecidableEq J]
     (G : AbsorbingGame I J) (p : I × J) (i : I) (j : J) (p' : I × J) :
     G.markovKernel (Sum.inr p) i j (Sum.inr p') = if p' = p then 1 else 0 := by rfl
@@ -459,6 +487,7 @@ lemma markovPayoff_def (G : AbsorbingGame I J) :
 
 @[simp, grind =] lemma markovPayoff_inl (G : AbsorbingGame I J) (i : I) (j : J) :
     G.markovPayoff (Sum.inl ()) i j = G.g i j := by rfl
+
 @[simp, grind =] lemma markovPayoff_inr (G : AbsorbingGame I J) (p : I × J) (i : I) (j : J) :
     G.markovPayoff (Sum.inr p) i j = G.w p.1 p.2 := by rfl
 

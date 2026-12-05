@@ -282,8 +282,11 @@ theorem length_def (p : DPath V w) : p.length = p.letters.length := rfl
   compatible := rfl
 
 @[simp, grind =] theorem vertex_src (u : V) : (DPath.vertex (w := w) u).src = u := rfl
+
 @[simp, grind =] theorem vertex_tgt (u : V) : (DPath.vertex (w := w) u).tgt = u := rfl
+
 @[simp, grind =] theorem vertex_letters (u : V) : (DPath.vertex (w := w) u).letters = [] := rfl
+
 @[simp, grind =] theorem vertex_length (u : V) : (DPath.vertex (w := w) u).length = 0 := rfl
 
 /-- A d-path with empty letter list is `DPath.vertex p.src`. -/
@@ -299,8 +302,11 @@ theorem eq_vertex_of_letters_nil {p : DPath V w} (h : p.letters = []) :
   compatible := ⟨rfl, rfl⟩
 
 @[simp, grind =] theorem single_src (l : DLetter V w) : (DPath.single l).src = l.src := rfl
+
 @[simp, grind =] theorem single_tgt (l : DLetter V w) : (DPath.single l).tgt = l.tgt := rfl
+
 @[simp, grind =] theorem single_letters (l : DLetter V w) : (DPath.single l).letters = [l] := rfl
+
 @[simp, grind =] theorem single_length (l : DLetter V w) : (DPath.single l).length = 1 := rfl
 
 /-- Prepend a compatible letter `l` to a d-path `p`. -/
@@ -404,9 +410,12 @@ theorem exists_comp_of_letters_eq_append {p : DPath V w} {ls₁ ls₂ : List (DL
   compatible := isLetterChain_reverse_map_invol p.compatible
 
 @[simp, grind =] theorem invol_src (p : DPath V w) : p.invol.src = p.tgt := rfl
+
 @[simp, grind =] theorem invol_tgt (p : DPath V w) : p.invol.tgt = p.src := rfl
+
 @[simp, grind =] theorem invol_letters (p : DPath V w) :
     p.invol.letters = p.letters.reverse.map DLetter.invol := rfl
+
 @[simp, grind =] theorem invol_length (p : DPath V w) : p.invol.length = p.length := by
   simp [length, invol]
 

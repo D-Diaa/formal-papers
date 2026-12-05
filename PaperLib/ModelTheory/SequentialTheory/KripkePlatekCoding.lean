@@ -51,14 +51,19 @@ private lemma fin_snoc_eq_ite {n : ℕ} {α : Type*} (xs : Fin n → α) (a : α
 
 private lemma vec_mk_zero {α : Type*} {n : ℕ} (a : α) (v : Fin n → α) (h : 0 < n + 1) :
     Matrix.vecCons a v ⟨0, h⟩ = a := rfl
+
 private lemma vec_mk_succ {α : Type*} {n : ℕ} (a : α) (v : Fin n → α) {i : ℕ}
     (h : i + 1 < n + 1) : Matrix.vecCons a v ⟨i + 1, h⟩ = v ⟨i, Nat.lt_of_succ_lt_succ h⟩ := rfl
+
 private lemma fin_snoc_single {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_pair {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_triple {α : Type*} (a b c d : α) :
     Fin.snoc ![a, b, c] d = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_quad {α : Type*} (a b c d e : α) :
     Fin.snoc ![a, b, c, d] e = ![a, b, c, d, e] := by ext i; fin_cases i <;> rfl
 
@@ -558,12 +563,15 @@ private lemma ordLe_evalFinOrd_iff {M : Type*} [Language.setTheory.Structure M]
 /-- Bounded addition witness `(∃ t ∈ &0) isAddTableFormula(&1, &2, &3, t)`, `IsLevyDelta0`. -/
 def inSetAddFormula : Language.setTheory.BoundedFormula Empty 4 :=
   bdExMem (&0) (isAddTableFormula.substBound ![&1, &2, &3, &4])
+
 theorem isLevyDelta0_inSetAddFormula : inSetAddFormula.IsLevyDelta0 :=
   .bdExMem _ (isLevyDelta0_substBound isLevyDelta0_isAddTableFormula _)
+
 private lemma realize_inSetAddFormula_iff {M : Type*} [Language.setTheory.Structure M]
     (A a b s : M) : inSetAddFormula.Realize Empty.elim ![A, a, b, s] ↔
       ∃ t : M, memM t A ∧ isAddTableFormula.Realize Empty.elim ![a, b, s, t] := by
   simp only [inSetAddFormula, realize_bdExMem, realize_subst4, realize_bvar_M, fin_snoc_quad]; rfl
+
 private lemma inSetAdd_implies_addFormula {M : Type*} [Language.setTheory.Structure M]
     {A a b s : M} (h : inSetAddFormula.Realize Empty.elim ![A, a, b, s]) :
     addFormula.Realize Empty.elim ![a, b, s] := by
@@ -573,8 +581,10 @@ private lemma inSetAdd_implies_addFormula {M : Type*} [Language.setTheory.Struct
 /-- Bounded multiplication witness `(∃ f G ∈ &0) isMulTableFormula(&1, &2, &3, f, G)`. -/
 def inSetMulFormula : Language.setTheory.BoundedFormula Empty 4 :=
   bdExMem (&0) (bdExMem (&0) (isMulTableFormula.substBound ![&1, &2, &3, &4, &5]))
+
 theorem isLevyDelta0_inSetMulFormula : inSetMulFormula.IsLevyDelta0 :=
   .bdExMem _ (.bdExMem _ (isLevyDelta0_substBound isLevyDelta0_isMulTableFormula _))
+
 private lemma realize_inSetMulFormula_iff {M : Type*} [Language.setTheory.Structure M]
     (A a b p : M) : inSetMulFormula.Realize Empty.elim ![A, a, b, p] ↔
       ∃ f G : M, memM f A ∧ memM G A ∧ isMulTableFormula.Realize Empty.elim ![a, b, p, f, G] := by
@@ -582,6 +592,7 @@ private lemma realize_inSetMulFormula_iff {M : Type*} [Language.setTheory.Struct
     Fin.coe_ofNat_eq_mod, Nat.reduceAdd, Nat.reduceMod, Nat.reduceLT, dite_true, dite_false,
     vec_mk_zero, vec_mk_succ]
   exact ⟨fun ⟨f, hf, G, hG, hm⟩ ↦ ⟨f, G, hf, hG, hm⟩, fun ⟨f, G, hf, hG, hm⟩ ↦ ⟨f, hf, G, hG, hm⟩⟩
+
 private lemma inSetMul_implies_mulFormula {M : Type*} [Language.setTheory.Structure M]
     {A a b p : M} (h : inSetMulFormula.Realize Empty.elim ![A, a, b, p]) :
     mulFormula.Realize Empty.elim ![a, b, p] := by

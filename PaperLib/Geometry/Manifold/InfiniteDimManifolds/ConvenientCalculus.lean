@@ -329,8 +329,11 @@ structure WithCInftyTopology (E : Type*) where
 @[expose] def ofCInfty {E : Type*} : WithCInftyTopology E ≃ E := toCInfty.symm
 
 @[simp] theorem toCInfty_symm {E : Type*} : (toCInfty (E := E)).symm = ofCInfty := rfl
+
 @[simp] theorem ofCInfty_symm {E : Type*} : (ofCInfty (E := E)).symm = toCInfty := rfl
+
 @[simp] theorem ofCInfty_toCInfty {E : Type*} (x : E) : ofCInfty (toCInfty x) = x := rfl
+
 @[simp] theorem toCInfty_ofCInfty {E : Type*} (x : WithCInftyTopology E) :
     toCInfty (ofCInfty x) = x := rfl
 
@@ -442,7 +445,9 @@ private noncomputable def specialBump : ContDiffBump (0 : ℝ) :=
   { rIn := 1 / 2, rOut := 1, rIn_pos := by norm_num, rIn_lt_rOut := by norm_num }
 
 private noncomputable def specialTime (k : ℕ) : ℝ := (2 : ℝ)⁻¹ ^ (k + 1)
+
 private noncomputable def specialRadius (k : ℕ) : ℝ := (2 : ℝ)⁻¹ ^ (k + 3)
+
 private noncomputable def specialBumpTerm (k : ℕ) (s : ℝ) : ℝ :=
   specialBump ((specialRadius k)⁻¹ * (s - specialTime k))
 

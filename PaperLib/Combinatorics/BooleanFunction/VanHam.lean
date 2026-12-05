@@ -79,8 +79,10 @@ abbrev VanHamIndex {n : ℕ} (k : Fin n → ℕ) : Type := (i : Fin n) × Fin (k
 /-- Total Boolean dimension $K = \sum_{i=0}^{n-1} (k_i - 1)$ of Van Ham Booleanization. -/
 @[expose]
 def vanHamLen {n : ℕ} (k : Fin n → ℕ) : ℕ := ∑ i : Fin n, (k i - 1)
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.vanHamLen`. -/
 lemma vanHamLen_def {n : ℕ} (k : Fin n → ℕ) : vanHamLen k = ∑ i : Fin n, (k i - 1) := rfl
+
 /-- Cardinality of `VanHamIndex k` equals `vanHamLen k`. -/
 theorem card_vanHamIndex {n : ℕ} (k : Fin n → ℕ) : Fintype.card (VanHamIndex k) = vanHamLen k := by
   simp [vanHamLen]
@@ -88,15 +90,18 @@ theorem card_vanHamIndex {n : ℕ} (k : Fin n → ℕ) : Fintype.card (VanHamInd
 /-- Block-lexicographic equivalence `VanHamIndex k ≃ Fin (vanHamLen k)`. -/
 def vanHamIndexEquivFin {n : ℕ} (k : Fin n → ℕ) : VanHamIndex k ≃ Fin (vanHamLen k) :=
   finSigmaFinEquiv
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.vanHamIndexEquivFin`. -/
 lemma vanHamIndexEquivFin_def {n : ℕ} (k : Fin n → ℕ) :
     vanHamIndexEquivFin k = finSigmaFinEquiv := by
   rw [vanHamIndexEquivFin]
+
 /-- Evaluation of `vanHamIndexEquivFin`. -/
 lemma vanHamIndexEquivFin_apply {n : ℕ} (k : Fin n → ℕ) (ia : VanHamIndex k) :
     vanHamIndexEquivFin k ia = finSigmaFinEquiv ia := by
   rw [vanHamIndexEquivFin_def]
   rfl
+
 /-- Explicit block-offset formula for `(vanHamIndexEquivFin k ia : ℕ)`. -/
 @[simp, grind =]
 lemma vanHamIndexEquivFin_apply_val {n : ℕ} (k : Fin n → ℕ) (ia : VanHamIndex k) :
@@ -107,14 +112,17 @@ lemma vanHamIndexEquivFin_apply_val {n : ℕ} (k : Fin n → ℕ) (ia : VanHamIn
 /-- Single thermometer bit at `(i, a) : VanHamIndex k`: `true` if `a + 1 ≤ x i`, else `false`. -/
 def vanHamBit {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k i))
     (ia : VanHamIndex k) : Bool := decide (ia.2.1 + 1 ≤ (x ia.1).1)
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.vanHamBit`. -/
 lemma vanHamBit_def {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k i))
     (ia : VanHamIndex k) : vanHamBit k x ia = decide (ia.2.1 + 1 ≤ (x ia.1).1) := by
   rw [vanHamBit]
+
 @[simp, grind =]
 lemma vanHamBit_eq_true_iff {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k i))
     (ia : VanHamIndex k) : vanHamBit k x ia = true ↔ ia.2.1 + 1 ≤ (x ia.1).1 := by
   rw [vanHamBit_def, decide_eq_true_iff]
+
 @[simp, grind =]
 lemma vanHamBit_eq_false_iff {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k i))
     (ia : VanHamIndex k) : vanHamBit k x ia = false ↔ (x ia.1).1 ≤ ia.2.1 := by
@@ -123,10 +131,12 @@ lemma vanHamBit_eq_false_iff {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → 
 /-- The Van Ham map sending `x : (i : Fin n) → Fin (k i)` to `VanHamIndex k → Bool`. -/
 def vanHamMap {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k i)) : VanHamIndex k → Bool :=
   vanHamBit k x
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.vanHamMap`. -/
 lemma vanHamMap_def {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k i)) :
     vanHamMap k x = vanHamBit k x := by
   rw [vanHamMap]
+
 @[simp, grind =]
 lemma vanHamMap_apply {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k i))
     (ia : VanHamIndex k) : vanHamMap k x ia = vanHamBit k x ia := by
@@ -135,16 +145,19 @@ lemma vanHamMap_apply {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k 
 /-- Flattened Van Ham Boolean vector on `Fin (vanHamLen k)`. -/
 def vanHamVec {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k i)) :
     Fin (vanHamLen k) → Bool := fun j ↦ vanHamMap k x ((vanHamIndexEquivFin k).symm j)
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.vanHamVec`. -/
 lemma vanHamVec_def {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k i)) :
     vanHamVec k x = fun j ↦ vanHamMap k x ((vanHamIndexEquivFin k).symm j) := by
   funext j
   rw [vanHamVec]
+
 @[simp, grind =]
 lemma vanHamVec_apply {n : ℕ} (k : Fin n → ℕ) (x : (i : Fin n) → Fin (k i))
     (j : Fin (vanHamLen k)) :
     vanHamVec k x j = vanHamBit k x ((vanHamIndexEquivFin k).symm j) := by
   rw [vanHamVec, vanHamMap_apply]
+
 @[simp, grind =]
 lemma vanHamVec_comp_vanHamIndexEquivFin {n : ℕ} (k : Fin n → ℕ)
     (x : (i : Fin n) → Fin (k i)) : vanHamVec k x ∘ vanHamIndexEquivFin k = vanHamMap k x := by
@@ -153,11 +166,13 @@ lemma vanHamVec_comp_vanHamIndexEquivFin {n : ℕ} (k : Fin n → ℕ)
 /-- Monotone thermometer admissibility predicate on `VanHamIndex k → Bool`. -/
 def IsAdmissible {n : ℕ} (k : Fin n → ℕ) (y : VanHamIndex k → Bool) : Prop :=
   ∀ (i : Fin n) (a b : Fin (k i - 1)), a ≤ b → y ⟨i, b⟩ = true → y ⟨i, a⟩ = true
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.IsAdmissible`. -/
 lemma isAdmissible_def {n : ℕ} (k : Fin n → ℕ) (y : VanHamIndex k → Bool) :
     IsAdmissible k y =
       ∀ (i : Fin n) (a b : Fin (k i - 1)), a ≤ b → y ⟨i, b⟩ = true → y ⟨i, a⟩ = true := by
   rw [IsAdmissible]
+
 /-- Logical characterization of `PaperLib.MultivaluedFunction.IsAdmissible`. -/
 lemma isAdmissible_iff {n : ℕ} (k : Fin n → ℕ) (y : VanHamIndex k → Bool) :
     IsAdmissible k y ↔
@@ -166,8 +181,10 @@ lemma isAdmissible_iff {n : ℕ} (k : Fin n → ℕ) (y : VanHamIndex k → Bool
 /-- The admissible monotone locus in `VanHamIndex k → Bool`. -/
 @[expose]
 def admissibleSet {n : ℕ} (k : Fin n → ℕ) : Set (VanHamIndex k → Bool) := {y | IsAdmissible k y}
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.admissibleSet`. -/
 lemma admissibleSet_def {n : ℕ} (k : Fin n → ℕ) : admissibleSet k = {y | IsAdmissible k y} := rfl
+
 @[simp, grind =]
 lemma mem_admissibleSet_iff {n : ℕ} (k : Fin n → ℕ) (y : VanHamIndex k → Bool) :
     y ∈ admissibleSet k ↔ IsAdmissible k y := Iff.rfl
@@ -176,9 +193,11 @@ lemma mem_admissibleSet_iff {n : ℕ} (k : Fin n → ℕ) (y : VanHamIndex k →
 @[expose]
 def admissibleVecSet {n : ℕ} (k : Fin n → ℕ) : Set (Fin (vanHamLen k) → Bool) :=
   {y | IsAdmissible k (y ∘ vanHamIndexEquivFin k)}
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.admissibleVecSet`. -/
 lemma admissibleVecSet_def {n : ℕ} (k : Fin n → ℕ) :
     admissibleVecSet k = {y | IsAdmissible k (y ∘ vanHamIndexEquivFin k)} := rfl
+
 @[simp, grind =]
 lemma mem_admissibleVecSet_iff {n : ℕ} (k : Fin n → ℕ) (y : Fin (vanHamLen k) → Bool) :
     y ∈ admissibleVecSet k ↔ IsAdmissible k (y ∘ vanHamIndexEquivFin k) := Iff.rfl
@@ -204,11 +223,13 @@ def vanHamInv {n : ℕ} (k : Fin n → ℕ) (hk : ∀ i, 0 < k i)
       simpa using Finset.card_filter_le (Finset.univ : Finset (Fin (k i - 1)))
         (fun a ↦ y ⟨i, a⟩ = true)
     have hki := hk i; omega⟩
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.vanHamInv`. -/
 lemma vanHamInv_def {n : ℕ} (k : Fin n → ℕ) (hk : ∀ i, 0 < k i)
     (y : VanHamIndex k → Bool) (i : Fin n) :
     (vanHamInv k hk y i : ℕ) = #{a : Fin (k i - 1) | y ⟨i, a⟩ = true} := by
   rw [vanHamInv]
+
 /-- Value of `(vanHamInv k hk y i : ℕ)` as the block Hamming weight. -/
 lemma vanHamInv_val {n : ℕ} (k : Fin n → ℕ) (hk : ∀ i, 0 < k i)
     (y : VanHamIndex k → Bool) (i : Fin n) :
@@ -283,12 +304,14 @@ def vanHamEquiv {n : ℕ} (k : Fin n → ℕ) (hk : ∀ i, 0 < k i) :
   invFun y := vanHamInv k hk y.1
   left_inv x := vanHamInv_vanHamMap k hk x
   right_inv y := Subtype.ext (vanHamMap_vanHamInv k hk y.1 y.2)
+
 @[simp]
 lemma vanHamEquiv_apply {n : ℕ} (k : Fin n → ℕ) (hk : ∀ i, 0 < k i)
     (x : (i : Fin n) → Fin (k i)) :
     (vanHamEquiv k hk x : VanHamIndex k → Bool) = vanHamMap k x := by
   rw [vanHamEquiv]
   rfl
+
 @[simp]
 lemma vanHamEquiv_symm_apply {n : ℕ} (k : Fin n → ℕ) (hk : ∀ i, 0 < k i) (y : admissibleSet k) :
     (vanHamEquiv k hk).symm y = vanHamInv k hk y.1 := by
@@ -323,12 +346,14 @@ def vanHamVecEquiv {n : ℕ} (k : Fin n → ℕ) (hk : ∀ i, 0 < k i) :
   right_inv y := Subtype.ext <| by
     have hmap := vanHamMap_vanHamInv k hk (y.1 ∘ vanHamIndexEquivFin k) y.2
     ext j; simpa [vanHamVec_apply] using congrFun hmap ((vanHamIndexEquivFin k).symm j)
+
 @[simp]
 lemma vanHamVecEquiv_apply {n : ℕ} (k : Fin n → ℕ) (hk : ∀ i, 0 < k i)
     (x : (i : Fin n) → Fin (k i)) :
     (vanHamVecEquiv k hk x : Fin (vanHamLen k) → Bool) = vanHamVec k x := by
   rw [vanHamVecEquiv]
   rfl
+
 @[simp]
 lemma vanHamVecEquiv_symm_apply {n : ℕ} (k : Fin n → ℕ) (hk : ∀ i, 0 < k i)
     (y : admissibleVecSet k) :
@@ -340,17 +365,20 @@ lemma vanHamVecEquiv_symm_apply {n : ℕ} (k : Fin n → ℕ) (hk : ∀ i, 0 < k
 def booleanizeFun {n m : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (f : ((i : Fin n) → Fin (k i)) → Fin m) (a : Fin (m - 1)) (y : admissibleSet k) : Bool :=
   decide (a.1 + 1 ≤ (f (vanHamInv k hk y.1)).1)
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.booleanizeFun`. -/
 lemma booleanizeFun_def {n m : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (f : ((i : Fin n) → Fin (k i)) → Fin m) (a : Fin (m - 1)) :
     booleanizeFun hk f a = fun y ↦ decide (a.1 + 1 ≤ (f (vanHamInv k hk y.1)).1) := by
   funext y
   rw [booleanizeFun]
+
 @[simp, grind =]
 lemma booleanizeFun_apply {n m : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (f : ((i : Fin n) → Fin (k i)) → Fin m) (a : Fin (m - 1)) (y : admissibleSet k) :
     booleanizeFun hk f a y = decide (a.1 + 1 ≤ (f (vanHamInv k hk y.1)).1) := by
   rw [booleanizeFun]
+
 lemma booleanizeFun_eq_true_iff {n m : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (f : ((i : Fin n) → Fin (k i)) → Fin m) (a : Fin (m - 1)) (y : admissibleSet k) :
     booleanizeFun hk f a y = true ↔ a.1 + 1 ≤ (f (vanHamInv k hk y.1)).1 := by
@@ -361,6 +389,7 @@ def booleanizeFunVec {n m : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (f : ((i : Fin n) → Fin (k i)) → Fin m) (a : Fin (m - 1))
     (y : admissibleVecSet k) : Bool :=
   decide (a.1 + 1 ≤ (f (vanHamInv k hk (y.1 ∘ vanHamIndexEquivFin k))).1)
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.booleanizeFunVec`. -/
 lemma booleanizeFunVec_def {n m : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (f : ((i : Fin n) → Fin (k i)) → Fin m) (a : Fin (m - 1)) :
@@ -368,17 +397,20 @@ lemma booleanizeFunVec_def {n m : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
       fun y ↦ decide (a.1 + 1 ≤ (f (vanHamInv k hk (y.1 ∘ vanHamIndexEquivFin k))).1) := by
   funext y
   rw [booleanizeFunVec]
+
 @[simp, grind =]
 lemma booleanizeFunVec_apply {n m : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (f : ((i : Fin n) → Fin (k i)) → Fin m) (a : Fin (m - 1)) (y : admissibleVecSet k) :
     booleanizeFunVec hk f a y =
       decide (a.1 + 1 ≤ (f (vanHamInv k hk (y.1 ∘ vanHamIndexEquivFin k))).1) := by
   rw [booleanizeFunVec]
+
 lemma booleanizeFunVec_eq_true_iff {n m : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (f : ((i : Fin n) → Fin (k i)) → Fin m) (a : Fin (m - 1)) (y : admissibleVecSet k) :
     booleanizeFunVec hk f a y = true ↔
       a.1 + 1 ≤ (f (vanHamInv k hk (y.1 ∘ vanHamIndexEquivFin k))).1 := by
   rw [booleanizeFunVec_apply, decide_eq_true_iff]
+
 lemma booleanizeFunVec_eq_booleanizeFun {n m : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (f : ((i : Fin n) → Fin (k i)) → Fin m) (a : Fin (m - 1)) (y : admissibleVecSet k) :
     booleanizeFunVec hk f a y = booleanizeFun hk f a ⟨y.1 ∘ vanHamIndexEquivFin k, y.2⟩ := by
@@ -389,6 +421,7 @@ def booleanizeNet {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i)))
     (y : admissibleSet k) : admissibleSet k :=
   ⟨vanHamMap k (F (vanHamInv k hk y.1)), vanHamMap_mem_admissibleSet k _⟩
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.booleanizeNet`. -/
 lemma booleanizeNet_def {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i))) :
@@ -396,16 +429,19 @@ lemma booleanizeNet_def {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
       fun y ↦ ⟨vanHamMap k (F (vanHamInv k hk y.1)), vanHamMap_mem_admissibleSet k _⟩ := by
   funext y
   rw [booleanizeNet]
+
 @[simp, grind =]
 lemma booleanizeNet_apply {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i))) (y : admissibleSet k) :
     (booleanizeNet hk F y : VanHamIndex k → Bool) = vanHamMap k (F (vanHamInv k hk y.1)) := by
   rw [booleanizeNet]
+
 lemma booleanizeNet_vanHamMap {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i))) (x : (i : Fin n) → Fin (k i)) :
     booleanizeNet hk F ⟨vanHamMap k x, vanHamMap_mem_admissibleSet k x⟩ =
       ⟨vanHamMap k (F x), vanHamMap_mem_admissibleSet k (F x)⟩ := by
   apply Subtype.ext; simp
+
 lemma booleanizeNet_coord_eq_booleanizeFun {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i)))
     (y : admissibleSet k) (ia : VanHamIndex k) :
@@ -418,6 +454,7 @@ def booleanizeNetVec {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (y : admissibleVecSet k) : admissibleVecSet k :=
   ⟨vanHamVec k (F (vanHamInv k hk (y.1 ∘ vanHamIndexEquivFin k))),
     vanHamVec_mem_admissibleVecSet k _⟩
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.booleanizeNetVec`. -/
 lemma booleanizeNetVec_def {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i))) :
@@ -426,17 +463,20 @@ lemma booleanizeNetVec_def {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
         vanHamVec_mem_admissibleVecSet k _⟩ := by
   funext y
   rw [booleanizeNetVec]
+
 @[simp, grind =]
 lemma booleanizeNetVec_apply {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i))) (y : admissibleVecSet k) :
     (booleanizeNetVec hk F y : Fin (vanHamLen k) → Bool) =
       vanHamVec k (F (vanHamInv k hk (y.1 ∘ vanHamIndexEquivFin k))) := by
   rw [booleanizeNetVec]
+
 lemma booleanizeNetVec_vanHamVec {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i))) (x : (i : Fin n) → Fin (k i)) :
     booleanizeNetVec hk F ⟨vanHamVec k x, vanHamVec_mem_admissibleVecSet k x⟩ =
       ⟨vanHamVec k (F x), vanHamVec_mem_admissibleVecSet k (F x)⟩ := by
   apply Subtype.ext; simp
+
 lemma booleanizeNetVec_coord_eq_booleanizeFunVec {n : ℕ} {k : Fin n → ℕ} (hk : ∀ i, 0 < k i)
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i)))
     (y : admissibleVecSet k) (j : Fin (vanHamLen k)) :
@@ -454,16 +494,20 @@ section IsometryAndDigraph
 /-- Discrete $\ell^1$ distance $\sum_{i=0}^{n-1} |x_i - x'_i|$ on `(i : Fin n) → Fin (k i)`. -/
 def l1Dist {n : ℕ} {k : Fin n → ℕ} (x x' : (i : Fin n) → Fin (k i)) : ℕ :=
   ∑ i : Fin n, Int.natAbs ((x i : ℤ) - (x' i : ℤ))
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.l1Dist`. -/
 lemma l1Dist_def {n : ℕ} {k : Fin n → ℕ} (x x' : (i : Fin n) → Fin (k i)) :
     l1Dist x x' = ∑ i : Fin n, Int.natAbs ((x i : ℤ) - (x' i : ℤ)) := by
   rw [l1Dist]
+
 @[simp]
 theorem l1Dist_self {n : ℕ} {k : Fin n → ℕ} (x : (i : Fin n) → Fin (k i)) : l1Dist x x = 0 := by
   simp [l1Dist]
+
 theorem l1Dist_comm {n : ℕ} {k : Fin n → ℕ} (x x' : (i : Fin n) → Fin (k i)) :
     l1Dist x x' = l1Dist x' x := by
   simp only [l1Dist]; refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [← Int.natAbs_neg, neg_sub]
+
 @[simp]
 theorem l1Dist_eq_zero {n : ℕ} {k : Fin n → ℕ} (x x' : (i : Fin n) → Fin (k i)) :
     l1Dist x x' = 0 ↔ x = x' := by
@@ -608,6 +652,7 @@ def asyncDigraphMV {n : ℕ} {k : Fin n → ℕ}
   Adj x y := (y = x ∧ F x = x) ∨
     (l1Dist x y = 1 ∧ ∀ i : Fin n, x i ≠ y i →
       (y i : ℤ) = (x i : ℤ) + Int.sign ((F x i : ℤ) - (x i : ℤ)))
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.asyncDigraphMV`. -/
 lemma asyncDigraphMV_def {n : ℕ} {k : Fin n → ℕ}
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i))) :
@@ -615,6 +660,7 @@ lemma asyncDigraphMV_def {n : ℕ} {k : Fin n → ℕ}
       (l1Dist x y = 1 ∧ ∀ i : Fin n, x i ≠ y i →
         (y i : ℤ) = (x i : ℤ) + Int.sign ((F x i : ℤ) - (x i : ℤ)))⟩ := by
   rw [asyncDigraphMV]
+
 @[simp, grind =]
 lemma asyncDigraphMV_adj {n : ℕ} {k : Fin n → ℕ}
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i)))
@@ -627,11 +673,13 @@ lemma asyncDigraphMV_adj {n : ℕ} {k : Fin n → ℕ}
 def asyncDigraphMVLoopless {n : ℕ} {k : Fin n → ℕ}
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i))) :
     Digraph ((i : Fin n) → Fin (k i)) := (asyncDigraphMV F).loopless
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.asyncDigraphMVLoopless`. -/
 lemma asyncDigraphMVLoopless_def {n : ℕ} {k : Fin n → ℕ}
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i))) :
     asyncDigraphMVLoopless F = (asyncDigraphMV F).loopless := by
   rw [asyncDigraphMVLoopless]
+
 @[simp, grind =]
 lemma asyncDigraphMVLoopless_adj {n : ℕ} {k : Fin n → ℕ}
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i)))
@@ -647,6 +695,7 @@ lemma asyncDigraphMVLoopless_adj {n : ℕ} {k : Fin n → ℕ}
   · intro h
     refine ⟨Or.inr h, fun hxy ↦ ?_⟩
     have hl1 := h.1; rw [hxy, l1Dist_self] at hl1; omega
+
 theorem isLoopless_asyncDigraphMVLoopless {n : ℕ} {k : Fin n → ℕ}
     (F : ((i : Fin n) → Fin (k i)) → ((i : Fin n) → Fin (k i))) :
     (asyncDigraphMVLoopless F).IsLoopless := Digraph.isLoopless_loopless _
@@ -656,11 +705,13 @@ network `G : X → X`. -/
 def asyncDigraphBool {ι : Type*} [Fintype ι] {X : Set (ι → Bool)} (G : X → X) : Digraph X where
   Adj u v := (v = u ∧ G u = u) ∨
     (hammingDist u.1 v.1 = 1 ∧ ∀ j : ι, u.1 j ≠ v.1 j → v.1 j = (G u).1 j)
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.asyncDigraphBool`. -/
 lemma asyncDigraphBool_def {ι : Type*} [Fintype ι] {X : Set (ι → Bool)} (G : X → X) :
     asyncDigraphBool G = ⟨fun u v ↦ (v = u ∧ G u = u) ∨
       (hammingDist u.1 v.1 = 1 ∧ ∀ j : ι, u.1 j ≠ v.1 j → v.1 j = (G u).1 j)⟩ := by
   rw [asyncDigraphBool]
+
 @[simp, grind =]
 lemma asyncDigraphBool_adj {ι : Type*} [Fintype ι] {X : Set (ι → Bool)} (G : X → X) (u v : X) :
     (asyncDigraphBool G).Adj u v ↔ (v = u ∧ G u = u) ∨
@@ -669,10 +720,12 @@ lemma asyncDigraphBool_adj {ι : Type*} [Fintype ι] {X : Set (ι → Bool)} (G 
 /-- Loopless asynchronous state-transition digraph of a partial Boolean network `G : X → X`. -/
 def asyncDigraphBoolLoopless {ι : Type*} [Fintype ι] {X : Set (ι → Bool)} (G : X → X) :
     Digraph X := (asyncDigraphBool G).loopless
+
 /-- Definitional unfolding of `PaperLib.MultivaluedFunction.asyncDigraphBoolLoopless`. -/
 lemma asyncDigraphBoolLoopless_def {ι : Type*} [Fintype ι] {X : Set (ι → Bool)} (G : X → X) :
     asyncDigraphBoolLoopless G = (asyncDigraphBool G).loopless := by
   rw [asyncDigraphBoolLoopless]
+
 @[simp, grind =]
 lemma asyncDigraphBoolLoopless_adj {ι : Type*} [Fintype ι] {X : Set (ι → Bool)} (G : X → X)
     (u v : X) :
@@ -686,6 +739,7 @@ lemma asyncDigraphBoolLoopless_adj {ι : Type*} [Fintype ι] {X : Set (ι → Bo
   · intro h
     refine ⟨Or.inr h, fun huv ↦ ?_⟩
     have hhd := h.1; rw [huv, hammingDist_self] at hhd; omega
+
 theorem isLoopless_asyncDigraphBoolLoopless {ι : Type*} [Fintype ι] {X : Set (ι → Bool)}
     (G : X → X) : (asyncDigraphBoolLoopless G).IsLoopless := Digraph.isLoopless_loopless _
 

@@ -33,25 +33,34 @@ section CircumcircleAngle
 /-- Counterclockwise `90°` rotation `(x, y) ↦ (-y, x)` on `EuclideanSpace ℝ (Fin 2)`. -/
 def rot90H2 (v : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-v 1, v 0]
+
 lemma rot90H2_def (v : EuclideanSpace ℝ (Fin 2)) : rot90H2 v = WithLp.toLp 2 ![-v 1, v 0] := by rfl
+
 @[simp, grind =] theorem rot90H2_zero (v : EuclideanSpace ℝ (Fin 2)) : (rot90H2 v) 0 = -v 1 := by
   rfl
+
 @[simp, grind =] theorem rot90H2_one (v : EuclideanSpace ℝ (Fin 2)) : (rot90H2 v) 1 = v 0 := by rfl
+
 @[simp, grind =] theorem inner_rot90H2_self (v : EuclideanSpace ℝ (Fin 2)) :
     ⟪rot90H2 v, v⟫_ℝ = 0 := by rw [PiLp.inner_apply, Fin.sum_univ_two]; simp; ring
+
 @[simp, grind =] theorem inner_self_rot90H2 (v : EuclideanSpace ℝ (Fin 2)) :
     ⟪v, rot90H2 v⟫_ℝ = 0 := by rw [real_inner_comm, inner_rot90H2_self]
+
 @[simp, grind =] theorem norm_rot90H2 (v : EuclideanSpace ℝ (Fin 2)) : ‖rot90H2 v‖ = ‖v‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs, rot90H2_zero,
     rot90H2_one]; ring
+
 @[simp, grind =] theorem rot90H2_rot90H2 (v : EuclideanSpace ℝ (Fin 2)) :
     rot90H2 (rot90H2 v) = -v := by ext i; fin_cases i <;> simp
+
 @[simp, grind =] theorem rot90H2_neg (v : EuclideanSpace ℝ (Fin 2)) :
     rot90H2 (-v) = -rot90H2 v := by
   ext i; fin_cases i
   · simp [rot90H2_def]
   · simp [rot90H2_def]
+
 private lemma orth_decomp_H2 {u : EuclideanSpace ℝ (Fin 2)} (hu : ‖u‖ = 1)
     (w : EuclideanSpace ℝ (Fin 2)) : w = ⟪w, u⟫_ℝ • u + ⟪w, rot90H2 u⟫_ℝ • rot90H2 u := by
   have hu_sq : u 0 ^ 2 + u 1 ^ 2 = 1 := by
@@ -67,19 +76,24 @@ private lemma orth_decomp_H2 {u : EuclideanSpace ℝ (Fin 2)} (hu : ‖u‖ = 1)
     rw [hw_u, hw_ru]; linear_combination -w 0 * hu_sq
   · change w 1 = ⟪w, u⟫_ℝ * u 1 + ⟪w, rot90H2 u⟫_ℝ * u 0
     rw [hw_u, hw_ru]; linear_combination -w 1 * hu_sq
+
 /-- Orthogonal linear reflection across `ℝ ∙ u` for unit `u : EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def reflectAcrossDir (u v : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   (2 * ⟪v, u⟫_ℝ) • u - v
+
 lemma reflectAcrossDir_def (u v : EuclideanSpace ℝ (Fin 2)) :
     reflectAcrossDir u v = (2 * ⟪v, u⟫_ℝ) • u - v := by rfl
+
 private lemma reflectAcrossDir_sub (u x y : EuclideanSpace ℝ (Fin 2)) :
     reflectAcrossDir u x - reflectAcrossDir u y = reflectAcrossDir u (x - y) := by
   simp only [reflectAcrossDir_def, inner_sub_left]; module
+
 private lemma reflectAcrossDir_involutive {u : EuclideanSpace ℝ (Fin 2)} (hu : ‖u‖ = 1) :
     Function.Involutive (reflectAcrossDir u) := fun v ↦ by
   have hu2 : ⟪u, u⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hu, one_pow]
   simp only [reflectAcrossDir_def, inner_sub_left, inner_smul_left, RCLike.conj_to_real, hu2,
     mul_one]; module
+
 private lemma norm_reflectAcrossDir {u : EuclideanSpace ℝ (Fin 2)} (hu : ‖u‖ = 1)
     (v : EuclideanSpace ℝ (Fin 2)) : ‖reflectAcrossDir u v‖ = ‖v‖ := by
   have hu2 : ⟪u, u⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hu, one_pow]
@@ -88,50 +102,65 @@ private lemma norm_reflectAcrossDir {u : EuclideanSpace ℝ (Fin 2)} (hu : ‖u�
     inner_sub_left, inner_sub_right, inner_sub_right, inner_smul_left, inner_smul_right,
     inner_smul_left, inner_smul_right]
   simp only [RCLike.conj_to_real, hu2, real_inner_comm u v]; ring
+
 private lemma inner_reflectAcrossDir_rot90H2 (u v : EuclideanSpace ℝ (Fin 2)) :
     ⟪reflectAcrossDir u v, rot90H2 u⟫_ℝ = -⟪v, rot90H2 u⟫_ℝ := by
   rw [reflectAcrossDir_def, inner_sub_left, inner_smul_left, RCLike.conj_to_real,
     inner_self_rot90H2, mul_zero, zero_sub]
+
 /-- Unit chord direction `(‖q - p‖)⁻¹ • (q - p)` from `p` to `q`. -/
 noncomputable def chordUnitDir (p q : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   (‖q - p‖)⁻¹ • (q - p)
+
 lemma chordUnitDir_def (p q : EuclideanSpace ℝ (Fin 2)) :
     chordUnitDir p q = (‖q - p‖)⁻¹ • (q - p) := by rfl
+
 /-- Unit left-hand normal `rot90H2 (chordUnitDir p q)` to the directed chord `pq`. -/
 noncomputable def chordUnitNormal (p q : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   rot90H2 (chordUnitDir p q)
+
 lemma chordUnitNormal_def (p q : EuclideanSpace ℝ (Fin 2)) :
     chordUnitNormal p q = rot90H2 (chordUnitDir p q) := by rfl
+
 private lemma norm_chordUnitDir {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) :
     ‖chordUnitDir p q‖ = 1 := by
   rw [chordUnitDir_def, norm_smul, Real.norm_eq_abs, abs_inv, abs_norm,
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hpq.symm))]
+
 private lemma norm_chordUnitNormal {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) :
     ‖chordUnitNormal p q‖ = 1 := by rw [chordUnitNormal_def, norm_rot90H2, norm_chordUnitDir hpq]
+
 private lemma chordUnitDir_swap (p q : EuclideanSpace ℝ (Fin 2)) :
     chordUnitDir q p = -chordUnitDir p q := by
   rw [chordUnitDir_def, chordUnitDir_def, norm_sub_rev, ← neg_sub q p, smul_neg]
+
 private lemma chordUnitNormal_swap (p q : EuclideanSpace ℝ (Fin 2)) :
     chordUnitNormal q p = -chordUnitNormal p q := by
   rw [chordUnitNormal_def, chordUnitNormal_def, chordUnitDir_swap, rot90H2_neg]
+
 /-- Orthogonal affine reflection across the line through `p` and `q` in `ℝ²`. -/
 noncomputable def reflectAcrossLine (p q x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   p + reflectAcrossDir (chordUnitDir p q) (x - p)
+
 lemma reflectAcrossLine_def (p q x : EuclideanSpace ℝ (Fin 2)) :
     reflectAcrossLine p q x = p + reflectAcrossDir (chordUnitDir p q) (x - p) := by rfl
+
 /-- `reflectAcrossLine p q` is an involution whenever `p ≠ q`. -/
 theorem reflectAcrossLine_involutive {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) :
     Function.Involutive (reflectAcrossLine p q) := fun x ↦ by
   rw [reflectAcrossLine_def, reflectAcrossLine_def, add_sub_cancel_left,
     reflectAcrossDir_involutive (norm_chordUnitDir hpq), add_sub_cancel]
+
 @[simp, grind =] theorem reflectAcrossLine_left (p q : EuclideanSpace ℝ (Fin 2)) :
     reflectAcrossLine p q p = p := by simp [reflectAcrossLine_def, reflectAcrossDir_def]
+
 @[simp, grind =] theorem reflectAcrossLine_right {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q) :
     reflectAcrossLine p q q = q := by
   have hne : ‖q - p‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr hpq.symm)
   rw [reflectAcrossLine_def, reflectAcrossDir_def, chordUnitDir_def, inner_smul_right,
     real_inner_self_eq_norm_sq, smul_smul,
     show 2 * (‖q - p‖⁻¹ * ‖q - p‖ ^ 2) * ‖q - p‖⁻¹ = 2 by field_simp [hne]]; module
+
 /-- `reflectAcrossLine p q` preserves Euclidean distances whenever `p ≠ q`. -/
 theorem dist_reflectAcrossLine {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q)
     (x y : EuclideanSpace ℝ (Fin 2)) :
@@ -139,18 +168,22 @@ theorem dist_reflectAcrossLine {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q
   rw [dist_eq_norm, dist_eq_norm, reflectAcrossLine_def, reflectAcrossLine_def,
     add_sub_add_left_eq_sub, reflectAcrossDir_sub,
     norm_reflectAcrossDir (norm_chordUnitDir hpq), sub_sub_sub_cancel_right]
+
 /-- Angle `arccos (⟪c - midpoint ℝ p q, chordUnitNormal p q⟫ / R) ∈ [0, π]` between a circle of
 center `c` and radius `R` through `p, q` and the directed chord `pq` on its left-hand side. -/
 noncomputable def circumcircleChordAngle (p q c : EuclideanSpace ℝ (Fin 2)) (R : ℝ) : ℝ :=
   Real.arccos (⟪c - midpoint ℝ p q, chordUnitNormal p q⟫_ℝ / R)
+
 lemma circumcircleChordAngle_def (p q c : EuclideanSpace ℝ (Fin 2)) (R : ℝ) :
     circumcircleChordAngle p q c R =
       Real.arccos (⟪c - midpoint ℝ p q, chordUnitNormal p q⟫_ℝ / R) := by rfl
+
 /-- Reversing the orientation of `pq` replaces `circumcircleChordAngle` by `π - θ`. -/
 theorem circumcircleChordAngle_swap (p q c : EuclideanSpace ℝ (Fin 2)) (R : ℝ) :
     circumcircleChordAngle q p c R = Real.pi - circumcircleChordAngle p q c R := by
   rw [circumcircleChordAngle_def, circumcircleChordAngle_def, midpoint_comm q p,
     chordUnitNormal_swap, inner_neg_right, neg_div, Real.arccos_neg]
+
 /-- Reflecting the center `c` across `pq` replaces `circumcircleChordAngle` by `π - θ`. -/
 theorem circumcircleChordAngle_reflectAcrossLine {p q : EuclideanSpace ℝ (Fin 2)} (hpq : p ≠ q)
     (c : EuclideanSpace ℝ (Fin 2)) (R : ℝ) :
@@ -171,10 +204,12 @@ theorem circumcircleChordAngle_reflectAcrossLine {p q : EuclideanSpace ℝ (Fin 
       reflectAcrossDir_sub, sub_sub_sub_cancel_right]
   rw [circumcircleChordAngle_def, circumcircleChordAngle_def, hsub, chordUnitNormal_def,
     inner_reflectAcrossDir_rot90H2, neg_div, Real.arccos_neg]
+
 /-- Interior intersection angle `θ₁ + θ₂` of two circumcircles sharing the chord `pq`. -/
 noncomputable def circumcircleIntersectionAngle
     (p q c₁ c₂ : EuclideanSpace ℝ (Fin 2)) (R₁ R₂ : ℝ) : ℝ :=
   circumcircleChordAngle p q c₁ R₁ + circumcircleChordAngle q p c₂ R₂
+
 lemma circumcircleIntersectionAngle_def (p q c₁ c₂ : EuclideanSpace ℝ (Fin 2)) (R₁ R₂ : ℝ) :
     circumcircleIntersectionAngle p q c₁ c₂ R₁ R₂ =
       circumcircleChordAngle p q c₁ R₁ + circumcircleChordAngle q p c₂ R₂ := by rfl
@@ -222,6 +257,7 @@ theorem circumcenter_chord_decomp {p q c : EuclideanSpace ℝ (Fin 2)} {R : ℝ}
     rw [abs_div, abs_of_pos hR, div_lt_one hR]
     exact (sq_lt_sq₀ (abs_nonneg h) hR.le).mp (by rw [sq_abs]; nlinarith [sq_pos_of_pos hpos])
   exact ⟨hdec, hpyth, habs⟩
+
 /-- Cosine of the circumcircle intersection angle in terms of center distance and radii. -/
 theorem cos_circumcircleIntersectionAngle_eq {p q c₁ c₂ : EuclideanSpace ℝ (Fin 2)} {R₁ R₂ : ℝ}
     (hpq : p ≠ q) (hR₁ : 0 < R₁) (hR₂ : 0 < R₂) (hp₁ : dist c₁ p = R₁) (hq₁ : dist c₁ q = R₁)
@@ -252,6 +288,7 @@ theorem cos_circumcircleIntersectionAngle_eq {p q c₁ c₂ : EuclideanSpace ℝ
       hdec₁, hdec₂, ← sub_smul, norm_smul, norm_chordUnitNormal hpq, mul_one, Real.norm_eq_abs,
       sq_abs]
   rw [hd]; field_simp [hR₁.ne', hR₂.ne']; rw [← hpyth₁, ← hpyth₂]; ring
+
 private lemma strictMono_div_sqrt_add_sq {d : ℝ} (hd : 0 < d) :
     StrictMono (fun h : ℝ ↦ h / Real.sqrt (d ^ 2 + h ^ 2)) := by
   have hnonneg : ∀ {a b : ℝ}, 0 ≤ a → a < b →
@@ -267,6 +304,7 @@ private lemma strictMono_div_sqrt_add_sq {d : ℝ} (hd : 0 < d) :
     · simpa [neg_sq, neg_div] using neg_lt_neg (hnonneg (neg_nonneg.mpr hy) (neg_lt_neg hxy))
     · exact (div_neg_of_neg_of_pos hx (Real.sqrt_pos.mpr (by positivity))).trans
         (div_pos hy (Real.sqrt_pos.mpr (by positivity)))
+
 private lemma circumcircleIntersectionAngle_eq_arccos_add_pi_sub
     {p q c₁ c₂ : EuclideanSpace ℝ (Fin 2)} {R₁ R₂ : ℝ} (hpq : p ≠ q) (hR₁ : 0 < R₁) (hR₂ : 0 < R₂)
     (hp₁ : dist c₁ p = R₁) (hq₁ : dist c₁ q = R₁) (hp₂ : dist c₂ p = R₂) (hq₂ : dist c₂ q = R₂) :
@@ -285,6 +323,7 @@ private lemma circumcircleIntersectionAngle_eq_arccos_add_pi_sub
       circumcircleChordAngle_def, circumcircleChordAngle_def]
   · rw [← Real.sqrt_sq hR₁.le, hpyth₁]
   · rw [← Real.sqrt_sq hR₂.le, hpyth₂]
+
 /-- **Delaunay convexity angle criterion**: `θ ≤ π` iff `h₂ ≤ h₁`. -/
 theorem circumcircleIntersectionAngle_le_pi_iff {p q c₁ c₂ : EuclideanSpace ℝ (Fin 2)} {R₁ R₂ : ℝ}
     (hpq : p ≠ q) (hR₁ : 0 < R₁) (hR₂ : 0 < R₂) (hp₁ : dist c₁ p = R₁) (hq₁ : dist c₁ q = R₁)
@@ -305,6 +344,7 @@ theorem circumcircleIntersectionAngle_le_pi_iff {p q c₁ c₂ : EuclideanSpace 
       rwa [Real.cos_arccos hm₂.1.le hm₂.2.le, Real.cos_arccos hm₁.1.le hm₁.2.le] at hc,
       Real.arccos_le_arccos⟩
   rw [heq, hle_pi, hle_arccos, hR₁_eq, hR₂_eq]; exact hsm.le_iff_le
+
 /-- **Strict Delaunay angle criterion**: `θ < π` iff `h₂ < h₁`. -/
 theorem circumcircleIntersectionAngle_lt_pi_iff {p q c₁ c₂ : EuclideanSpace ℝ (Fin 2)} {R₁ R₂ : ℝ}
     (hpq : p ≠ q) (hR₁ : 0 < R₁) (hR₂ : 0 < R₂) (hp₁ : dist c₁ p = R₁) (hq₁ : dist c₁ q = R₁)
@@ -325,6 +365,7 @@ theorem circumcircleIntersectionAngle_lt_pi_iff {p q c₁ c₂ : EuclideanSpace 
       rwa [Real.cos_arccos hm₂.1.le hm₂.2.le, Real.cos_arccos hm₁.1.le hm₁.2.le] at hc,
       fun h ↦ Real.arccos_lt_arccos hm₂.1.le h hm₁.2.le⟩
   rw [heq, hlt_pi, hlt_arccos, hR₁_eq, hR₂_eq]; exact hsm.lt_iff_lt
+
 /-- **Cocircularity angle criterion**: `θ = π` iff `c₁ = c₂` (and hence `R₁ = R₂`). -/
 theorem circumcircleIntersectionAngle_eq_pi_iff {p q c₁ c₂ : EuclideanSpace ℝ (Fin 2)} {R₁ R₂ : ℝ}
     (hpq : p ≠ q) (hR₁ : 0 < R₁) (hR₂ : 0 < R₂) (hp₁ : dist c₁ p = R₁) (hq₁ : dist c₁ q = R₁)

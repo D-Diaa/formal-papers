@@ -87,16 +87,20 @@ namespace CStarAlgCat
 
 /-- Bundle a `NonUnitalCStarAlgebra` as an object of `CStarAlgCat`. -/
 @[expose] def of (A : Type u) [NonUnitalCStarAlgebra A] : CStarAlgCat.{u} := ⟨A⟩
+
 @[simp, grind =] lemma of_carrier (A : Type u) [NonUnitalCStarAlgebra A] :
     (of A).Carrier = A := rfl
+
 /-- Morphisms in `CStarAlgCat` are non-unital `ℂ`-`⋆`-algebra homomorphisms. -/
 abbrev Hom (A B : CStarAlgCat.{u}) : Type u := A.Carrier →⋆ₙₐ[ℂ] B.Carrier
+
 /-- Category instance on `CStarAlgCat`. -/
 instance instCategory : Category CStarAlgCat.{u} where
   Hom := Hom; id A := NonUnitalStarAlgHom.id ℂ A.Carrier; comp f g := g.comp f
 
 @[simp, grind =] lemma id_apply {A : CStarAlgCat.{u}} (a : A.Carrier) :
     DFunLike.coe (F := A.Carrier →⋆ₙₐ[ℂ] A.Carrier) (𝟙 A) a = a := rfl
+
 @[simp, grind =] lemma comp_apply {A B C : CStarAlgCat.{u}} (f : A ⟶ B) (g : B ⟶ C)
     (a : A.Carrier) :
     DFunLike.coe (F := A.Carrier →⋆ₙₐ[ℂ] C.Carrier) (f ≫ g) a =
@@ -128,6 +132,7 @@ namespace Hom
 /-- Identity equivariant morphism on a `𝕋`-`C*`-algebra. -/
 @[expose] def id (A : CircleCStarAlgCat.{u}) : Hom A A :=
   ⟨NonUnitalStarAlgHom.id ℂ A.Carrier, TauCeti.CStarAction.IsEquivariant.id⟩
+
 /-- Composition of equivariant morphisms (`g ∘ f`). -/
 @[expose] def comp {A B C : CircleCStarAlgCat.{u}} (g : Hom B C) (f : Hom A B) : Hom A C :=
   ⟨g.toStarAlgHom.comp f.toStarAlgHom, g.equivariant.comp f.equivariant⟩
@@ -139,6 +144,7 @@ instance instCategory : Category CircleCStarAlgCat.{u} where
 
 @[simp, grind =] lemma id_toStarAlgHom (A : CircleCStarAlgCat.{u}) :
     (𝟙 A : Hom A A).toStarAlgHom = NonUnitalStarAlgHom.id ℂ A.Carrier := rfl
+
 @[simp, grind =] lemma comp_toStarAlgHom {A B C : CircleCStarAlgCat.{u}}
     (f : A ⟶ B) (g : B ⟶ C) : (f ≫ g).toStarAlgHom = g.toStarAlgHom.comp f.toStarAlgHom := rfl
 
@@ -148,6 +154,7 @@ instance instCategory : Category CircleCStarAlgCat.{u} where
 
 @[simp, grind =] lemma forget_obj_carrier (A : CircleCStarAlgCat.{u}) :
     (forget.obj A).Carrier = A.Carrier := rfl
+
 @[simp, grind =] lemma forget_map {A B : CircleCStarAlgCat.{u}} (f : A ⟶ B) :
     forget.map f = f.toStarAlgHom := rfl
 
@@ -193,28 +200,40 @@ variable {X : CStarCorrespondence.{u}}
 
 @[simp, grind =] lemma rightInner_add_left (ξ₁ ξ₂ η : X.Carrier) :
     X.rightInner (ξ₁ + ξ₂) η = X.rightInner ξ₁ η + X.rightInner ξ₂ η := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_add_right (ξ η₁ η₂ : X.Carrier) :
     X.rightInner ξ (η₁ + η₂) = X.rightInner ξ η₁ + X.rightInner ξ η₂ := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_smul_right (a : X.Coeff) (ξ η : X.Carrier) :
     X.rightInner ξ (op a • η) = X.rightInner ξ η * a := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_smul_left (a : X.Coeff) (ξ η : X.Carrier) :
     X.rightInner (op a • ξ) η = star a * X.rightInner ξ η := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_smul_right_complex (c : ℂ) (ξ η : X.Carrier) :
     X.rightInner ξ (c • η) = c • X.rightInner ξ η := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_smul_left_complex (c : ℂ) (ξ η : X.Carrier) :
     X.rightInner (c • ξ) η = star c • X.rightInner ξ η := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_zero_left (η : X.Carrier) :
     X.rightInner 0 η = 0 := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_zero_right (ξ : X.Carrier) :
     X.rightInner ξ 0 = 0 := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_neg_left (ξ η : X.Carrier) :
     X.rightInner (-ξ) η = -X.rightInner ξ η := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_neg_right (ξ η : X.Carrier) :
     X.rightInner ξ (-η) = -X.rightInner ξ η := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_sub_left (ξ₁ ξ₂ η : X.Carrier) :
     X.rightInner (ξ₁ - ξ₂) η = X.rightInner ξ₁ η - X.rightInner ξ₂ η := by simp [rightInner_def]
+
 @[simp, grind =] lemma rightInner_sub_right (ξ η₁ η₂ : X.Carrier) :
     X.rightInner ξ (η₁ - η₂) = X.rightInner ξ η₁ - X.rightInner ξ η₂ := by simp [rightInner_def]
+
 @[simp, grind =] lemma star_rightInner (ξ η : X.Carrier) :
     star (X.rightInner ξ η) = X.rightInner η ξ := by
   rw [rightInner_def, rightInner_def, ← unop_star, CStarModule.star_inner]
@@ -251,6 +270,7 @@ right actions given by multiplication and inner product `⟨a, b⟩_A = star a *
 
 @[simp, grind =] lemma leftAct_self {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] (a b : A) : (self A).leftAct a b = a * b := rfl
+
 @[simp, grind =] lemma rightInner_self {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] (a b : A) : (self A).rightInner a b = star a * b := rfl
 
@@ -378,10 +398,13 @@ instance instCategory : Category CStarCorrespondence.{u} where
 
 @[simp, grind =] lemma id_mapVec (X : CStarCorrespondence.{u}) (ξ : X.Carrier) :
     (𝟙 X : Hom X X).mapVec ξ = ξ := rfl
+
 @[simp, grind =] lemma id_mapCoeff (X : CStarCorrespondence.{u}) (a : X.Coeff) :
     (𝟙 X : Hom X X).mapCoeff a = a := rfl
+
 @[simp, grind =] lemma comp_mapVec {X Y Z : CStarCorrespondence.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     (ξ : X.Carrier) : (f ≫ g).mapVec ξ = g.mapVec (f.mapVec ξ) := rfl
+
 @[simp, grind =] lemma comp_mapCoeff {X Y Z : CStarCorrespondence.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     (a : X.Coeff) : (f ≫ g).mapCoeff a = g.mapCoeff (f.mapCoeff a) := rfl
 
@@ -914,6 +937,7 @@ variable {A B : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedR
 
 @[simp, grind =] lemma ofStarAlgHom_mapVec (π : A →⋆ₙₐ[ℂ] B) (a : A) :
     (ofStarAlgHom π).mapVec a = π a := rfl
+
 @[simp, grind =] lemma ofStarAlgHom_mapCoeff (π : A →⋆ₙₐ[ℂ] B) (a : A) :
     (ofStarAlgHom π).mapCoeff a = π a := rfl
 
@@ -963,6 +987,7 @@ namespace Hom
 /-- Identity morphism in `Corr*_cov`. -/
 @[expose] def id (X : Cov.{u}) : Hom X X :=
   ⟨CStarCorrespondence.Hom.id X.toCorrespondence, CStarCorrespondence.Hom.IsCovariant.id _⟩
+
 /-- Composition of covariant morphisms (`g ∘ f`). -/
 @[expose] def comp {X Y Z : Cov.{u}} (g : Hom Y Z) (f : Hom X Y) : Hom X Z :=
   ⟨g.toHom.comp f.toHom, g.isCovariant.comp f.isCovariant⟩
@@ -973,6 +998,7 @@ instance instCategory : Category Cov.{u} where Hom := Hom; id := Hom.id; comp f 
 
 @[simp, grind =] lemma id_toHom (X : Cov.{u}) :
     (𝟙 X : Hom X X).toHom = CStarCorrespondence.Hom.id X.toCorrespondence := rfl
+
 @[simp, grind =] lemma comp_toHom {X Y Z : Cov.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).toHom = g.toHom.comp f.toHom := rfl
 
@@ -981,6 +1007,7 @@ instance instCategory : Category Cov.{u} where Hom := Hom; id := Hom.id; comp f 
   obj X := X.toCorrespondence; map f := f.toHom
 
 @[simp, grind =] lemma forget_obj (X : Cov.{u}) : forget.obj X = X.toCorrespondence := rfl
+
 @[simp, grind =] lemma forget_map {X Y : Cov.{u}} (f : X ⟶ Y) : forget.map f = f.toHom := rfl
 
 end Cov

@@ -500,12 +500,16 @@ instance instModule : Module ℂ (AssiamouaBlock m H p) where
 
 @[simp] theorem zero_apply (ξ η : EuclideanSpace ℂ (Fin m.dim)) :
     (0 : AssiamouaBlock m H p) ξ η = 0 := rfl
+
 @[simp] theorem add_apply (Φ Ψ : AssiamouaBlock m H p) (ξ η : EuclideanSpace ℂ (Fin m.dim)) :
     (Φ + Ψ) ξ η = Φ ξ η + Ψ ξ η := rfl
+
 @[simp] theorem neg_apply (Φ : AssiamouaBlock m H p) (ξ η : EuclideanSpace ℂ (Fin m.dim)) :
     (-Φ) ξ η = -Φ ξ η := rfl
+
 @[simp] theorem sub_apply (Φ Ψ : AssiamouaBlock m H p) (ξ η : EuclideanSpace ℂ (Fin m.dim)) :
     (Φ - Ψ) ξ η = Φ ξ η - Ψ ξ η := rfl
+
 @[simp] theorem smul_apply (c : ℂ) (Φ : AssiamouaBlock m H p)
     (ξ η : EuclideanSpace ℂ (Fin m.dim)) : (c • Φ) ξ η = c • Φ ξ η := rfl
 
@@ -517,22 +521,29 @@ instance instModule : Module ℂ (AssiamouaBlock m H p) where
 
 theorem map_zero_left (Φ : AssiamouaBlock m H p) (η : EuclideanSpace ℂ (Fin m.dim)) :
     Φ 0 η = 0 := by rw [← toLinearMap_apply, map_zero, LinearMap.zero_apply]
+
 @[simp] theorem map_zero_right (Φ : AssiamouaBlock m H p) (ξ : EuclideanSpace ℂ (Fin m.dim)) :
     Φ ξ 0 = 0 := by rw [← toLinearMap_apply, map_zero]
+
 theorem map_add_left (Φ : AssiamouaBlock m H p) (ξ₁ ξ₂ η : EuclideanSpace ℂ (Fin m.dim)) :
     Φ (ξ₁ + ξ₂) η = Φ ξ₁ η + Φ ξ₂ η := by rw [← toLinearMap_apply, map_add, LinearMap.add_apply]
+
 theorem map_add_right (Φ : AssiamouaBlock m H p) (ξ η₁ η₂ : EuclideanSpace ℂ (Fin m.dim)) :
     Φ ξ (η₁ + η₂) = Φ ξ η₁ + Φ ξ η₂ := by rw [← toLinearMap_apply, map_add]
+
 theorem map_smul_left (Φ : AssiamouaBlock m H p) (c : ℂ)
     (ξ η : EuclideanSpace ℂ (Fin m.dim)) :
     Φ (c • ξ) η = c • Φ ξ η := by rw [← toLinearMap_apply, map_smul, LinearMap.smul_apply]
+
 theorem map_smul_right (Φ : AssiamouaBlock m H p) (c : ℂ)
     (ξ η : EuclideanSpace ℂ (Fin m.dim)) :
     Φ ξ (c • η) = starRingEnd ℂ c • Φ ξ η := by rw [← toLinearMap_apply, map_smulₛₗ]
+
 theorem map_sum_left {κ : Type*} (Φ : AssiamouaBlock m H p) (s : Finset κ)
     (u : κ → EuclideanSpace ℂ (Fin m.dim)) (η : EuclideanSpace ℂ (Fin m.dim)) :
     Φ (∑ k ∈ s, u k) η = ∑ k ∈ s, Φ (u k) η := by
   rw [← toLinearMap_apply, map_sum, LinearMap.sum_apply]
+
 theorem map_sum_right {κ : Type*} (Φ : AssiamouaBlock m H p)
     (ξ : EuclideanSpace ℂ (Fin m.dim)) (s : Finset κ) (v : κ → EuclideanSpace ℂ (Fin m.dim)) :
     Φ ξ (∑ k ∈ s, v k) = ∑ k ∈ s, Φ ξ (v k) := by rw [← toLinearMap_apply, map_sum]

@@ -56,6 +56,7 @@ private lemma hessian_congr_of_eventuallyEq {f g : M → ℝ} {x : M}
     |>.congr_of_eventuallyEq ((contMDiffAt_mgradient (n := 1) hf).mdifferentiableAt (by simp))
       ((contMDiffAt_mgradient (n := 1) (hf.congr_of_eventuallyEq hfg.symm)).mdifferentiableAt
         (by simp)) Filter.univ_mem hm]
+
 private lemma hessian_add_const_at {f : M → ℝ} {x : M} (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) (c : ℝ)
     (v w : TangentSpace I x) : hessian I (f + fun _ ↦ c) x v w = hessian I f x v w := by
   let _ : IsManifold I 1 M := IsManifold.of_le (n := 2) (by norm_num)
@@ -71,6 +72,7 @@ private lemma hessian_add_const_at {f : M → ℝ} {x : M} (hf : ContMDiffAt I �
     rw [mvfderiv_add hfy (mdifferentiableAt_const (c := c)), mvfderiv_const, add_zero]
   rw [h1, h2, hev.mvfderiv_eq, mvfderiv_add (hf.mdifferentiableAt (by simp))
     (mdifferentiableAt_const (c := c)), mvfderiv_const, add_zero]
+
 private lemma hessian_comp_normedSpace {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {û : F → ℝ} {ψ : M → F} {x : M} (hû : ContDiffAt ℝ 2 û (ψ x))
     (hψ : ContMDiffAt I 𝓘(ℝ, F) 2 ψ x) (v w : TangentSpace I x) :
@@ -123,10 +125,12 @@ variable {F H' N : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDime
 private def extChartCoordFun (J : ModelWithCorners ℝ F H') (y₀ : N)
     (α : Fin (Module.finrank ℝ F)) (y : N) : ℝ :=
   (Module.finBasis ℝ F).coord α (extChartAt J y₀ y - extChartAt J y₀ y₀)
+
 private lemma contMDiffAt_extChartCoordFun (y₀ : N) (α : Fin (Module.finrank ℝ F)) :
     ContMDiffAt J 𝓘(ℝ) 2 (extChartCoordFun J y₀ α) y₀ :=
   ((Module.finBasis ℝ F).coord α).toContinuousLinearMap.contMDiff.contMDiffAt.comp y₀
     (contMDiffAt_extChartAt.sub contMDiffAt_const)
+
 private lemma mvfderiv_extChartCoordFun_self [IsManifold J 1 N] (y₀ : N)
     (α : Fin (Module.finrank ℝ F)) (z : TangentSpace J y₀) :
     mvfderiv J (extChartCoordFun J y₀ α) y₀ z =

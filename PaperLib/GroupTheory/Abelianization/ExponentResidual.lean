@@ -66,6 +66,7 @@ instance instCharacteristicNTorsion (n : ℕ) : (nTorsion A n).Characteristic :=
   rw [mem_nTorsion_iff.mp ha, map_one]
 
 @[simp, grind =] theorem nTorsion_zero : nTorsion A 0 = ⊤ := by ext a; simp
+
 @[simp, grind =] theorem nTorsion_one : nTorsion A 1 = ⊥ := by ext a; simp
 
 variable {A}

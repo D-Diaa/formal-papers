@@ -40,16 +40,22 @@ namespace ModularForm
 /-! ### 1. Bivariate Smoothness and Diagonal Restriction on `ℍ × ℍ` -/
 
 private abbrev upperSet : Set ℂ := {w : ℂ | 0 < w.im}
+
 private abbrev bivarUpperSet : Set (ℂ × ℂ) := upperSet ×ˢ upperSet
+
 private abbrev bivarOfComplex : ℂ × ℂ → ℍ × ℍ :=
   Prod.map UpperHalfPlane.ofComplex UpperHalfPlane.ofComplex
+
 private abbrev bivarCoe (p : ℍ × ℍ) : ℂ × ℂ := ((p.1 : ℂ), (p.2 : ℂ))
+
 private abbrev bivarSwap (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ := F (p.2, p.1)
 
 private lemma isOpen_bivarUpperSet : IsOpen bivarUpperSet :=
   UpperHalfPlane.isOpen_upperHalfPlaneSet.prod UpperHalfPlane.isOpen_upperHalfPlaneSet
+
 private lemma bivarUpperSet_mem_nhds (p : ℍ × ℍ) : bivarUpperSet ∈ 𝓝 (bivarCoe p) :=
   isOpen_bivarUpperSet.mem_nhds ⟨p.1.im_pos, p.2.im_pos⟩
+
 private lemma bivarOfComplex_apply_of_mem {w : ℂ × ℂ} (hw : w ∈ bivarUpperSet) :
     bivarOfComplex w = (⟨w.1, hw.1⟩, ⟨w.2, hw.2⟩) := by
   rcases w with ⟨w₁, w₂⟩
@@ -79,32 +85,42 @@ theorem isSmoothOnBivarUpperHalfPlane_iff (F : ℍ × ℍ → ℂ) :
 def bivarDiag (F : ℍ × ℍ → ℂ) (τ : ℍ) : ℂ := F (τ, τ)
 
 theorem bivarDiag_def (F : ℍ × ℍ → ℂ) : bivarDiag F = fun τ : ℍ ↦ F (τ, τ) := rfl
+
 @[simp, grind =] theorem bivarDiag_apply (F : ℍ × ℍ → ℂ) (τ : ℍ) : bivarDiag F τ = F (τ, τ) := rfl
+
 @[simp] theorem bivarDiag_zero : bivarDiag 0 = 0 := rfl
+
 @[simp] theorem bivarDiag_add (F G : ℍ × ℍ → ℂ) :
     bivarDiag (F + G) = bivarDiag F + bivarDiag G := rfl
+
 @[simp] theorem bivarDiag_smul (c : ℂ) (F : ℍ × ℍ → ℂ) : bivarDiag (c • F) = c • bivarDiag F := rfl
 
 /-- Constant functions on `ℍ × ℍ` are smooth. -/
 theorem isSmoothOnBivarUpperHalfPlane_const (c : ℂ) :
     IsSmoothOnBivarUpperHalfPlane (fun _ ↦ c) := contDiffOn_const
+
 /-- The zero function on `ℍ × ℍ` is smooth. -/
 theorem isSmoothOnBivarUpperHalfPlane_zero : IsSmoothOnBivarUpperHalfPlane 0 := contDiffOn_const
+
 /-- Smooth bivariate functions are closed under addition. -/
 theorem IsSmoothOnBivarUpperHalfPlane.add {F G : ℍ × ℍ → ℂ} (hF : IsSmoothOnBivarUpperHalfPlane F)
     (hG : IsSmoothOnBivarUpperHalfPlane G) : IsSmoothOnBivarUpperHalfPlane (F + G) :=
   ContDiffOn.add hF hG
+
 /-- Smooth bivariate functions are closed under scalar multiplication. -/
 theorem IsSmoothOnBivarUpperHalfPlane.smul (c : ℂ) {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) : IsSmoothOnBivarUpperHalfPlane (c • F) :=
   contDiffOn_const.mul hF
+
 /-- Smooth bivariate functions are closed under negation. -/
 theorem IsSmoothOnBivarUpperHalfPlane.neg {F : ℍ × ℍ → ℂ} (hF : IsSmoothOnBivarUpperHalfPlane F) :
     IsSmoothOnBivarUpperHalfPlane (-F) := ContDiffOn.neg hF
+
 /-- Smooth bivariate functions are closed under subtraction. -/
 theorem IsSmoothOnBivarUpperHalfPlane.sub {F G : ℍ × ℍ → ℂ} (hF : IsSmoothOnBivarUpperHalfPlane F)
     (hG : IsSmoothOnBivarUpperHalfPlane G) : IsSmoothOnBivarUpperHalfPlane (F - G) :=
   ContDiffOn.sub hF hG
+
 /-- Smooth bivariate functions are closed under pointwise multiplication. -/
 theorem IsSmoothOnBivarUpperHalfPlane.mul {F G : ℍ × ℍ → ℂ} (hF : IsSmoothOnBivarUpperHalfPlane F)
     (hG : IsSmoothOnBivarUpperHalfPlane G) : IsSmoothOnBivarUpperHalfPlane (F * G) :=
@@ -125,18 +141,22 @@ theorem IsSmoothOnBivarUpperHalfPlane.finset_sum {ι : Type*} (s : Finset ι) (F
 theorem IsSmoothOnBivarUpperHalfPlane.swap {F : ℍ × ℍ → ℂ} (hF : IsSmoothOnBivarUpperHalfPlane F) :
     IsSmoothOnBivarUpperHalfPlane (fun p : ℍ × ℍ ↦ F (p.2, p.1)) :=
   hF.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn fun _ hw ↦ ⟨hw.2, hw.1⟩
+
 /-- First-projection pullback preserves smoothness from `ℍ` to `ℍ × ℍ`. -/
 theorem IsSmoothOnUpperHalfPlane.fst_bivar {f : ℍ → ℂ} (hf : IsSmoothOnUpperHalfPlane f) :
     IsSmoothOnBivarUpperHalfPlane (fun p : ℍ × ℍ ↦ f p.1) :=
   ((isSmoothOnUpperHalfPlane_iff f).mp hf).comp contDiff_fst.contDiffOn fun _ hw ↦ hw.1
+
 /-- Second-projection pullback preserves smoothness from `ℍ` to `ℍ × ℍ`. -/
 theorem IsSmoothOnUpperHalfPlane.snd_bivar {f : ℍ → ℂ} (hf : IsSmoothOnUpperHalfPlane f) :
     IsSmoothOnBivarUpperHalfPlane (fun p : ℍ × ℍ ↦ f p.2) := hf.fst_bivar.swap
+
 /-- Exterior products of smooth functions on `ℍ` are smooth on `ℍ × ℍ`. -/
 theorem IsSmoothOnUpperHalfPlane.mul_bivar {f₁ f₂ : ℍ → ℂ}
     (hf₁ : IsSmoothOnUpperHalfPlane f₁) (hf₂ : IsSmoothOnUpperHalfPlane f₂) :
     IsSmoothOnBivarUpperHalfPlane (fun p : ℍ × ℍ ↦ f₁ p.1 * f₂ p.2) :=
   hf₁.fst_bivar.mul hf₂.snd_bivar
+
 /-- Fixing the first coordinate of a smooth bivariate function yields a smooth function on `ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.curry_left {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) (τ₁ : ℍ) :
@@ -144,10 +164,12 @@ theorem IsSmoothOnBivarUpperHalfPlane.curry_left {F : ℍ × ℍ → ℂ}
   (isSmoothOnUpperHalfPlane_iff _).mpr <|
     (hF.comp (contDiff_const.prodMk contDiff_id).contDiffOn (fun _ hw ↦ ⟨τ₁.im_pos, hw⟩)).congr
       fun _ _ ↦ by simp [Function.comp_apply, UpperHalfPlane.ofComplex_apply]
+
 /-- Fixing the second coordinate of a smooth bivariate function yields a smooth function on `ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.curry_right {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) (τ₂ : ℍ) :
     IsSmoothOnUpperHalfPlane (fun τ₁ : ℍ ↦ F (τ₁, τ₂)) := hF.swap.curry_left τ₂
+
 /-- Diagonal restriction preserves smoothness from `ℍ × ℍ` to `ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.diag {F : ℍ × ℍ → ℂ} (hF : IsSmoothOnBivarUpperHalfPlane F) :
     IsSmoothOnUpperHalfPlane (bivarDiag F) :=
@@ -185,52 +207,67 @@ theorem not_isSmoothOnBivarUpperHalfPlane_ite_im :
 
 /-- Partial holomorphic Wirtinger derivative `∂_{τ₁}` in the first variable on `ℍ × ℍ`. -/
 def bivarD₁ (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ := dUpperHalfPlane (fun τ₁ ↦ F (τ₁, p.2)) p.1
+
 /-- Partial holomorphic Wirtinger derivative `∂_{τ₂}` in the second variable on `ℍ × ℍ`. -/
 def bivarD₂ (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ := dUpperHalfPlane (fun τ₂ ↦ F (p.1, τ₂)) p.2
 
 private abbrev bivarDbar₁ (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ :=
   dbarUpperHalfPlane (fun τ₁ ↦ F (τ₁, p.2)) p.1
+
 private abbrev bivarDbar₂ (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ :=
   dbarUpperHalfPlane (fun τ₂ ↦ F (p.1, τ₂)) p.2
 
 /-- Partial weight-`k` Maass raising operator `R_{τ₁, k}` in the first variable on `ℍ × ℍ`. -/
 def bivarMaassRaising₁ (k : ℂ) (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ :=
   maassRaising k (fun τ₁ ↦ F (τ₁, p.2)) p.1
+
 /-- Partial weight-`k` Maass raising operator `R_{τ₂, k}` in the second variable on `ℍ × ℍ`. -/
 def bivarMaassRaising₂ (k : ℂ) (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ :=
   maassRaising k (fun τ₂ ↦ F (p.1, τ₂)) p.2
+
 /-- Partial `r`-th iterated normalized Maass raising operator `R̃^r_{τ₁, k}` in `τ₁`. -/
 def bivarIterNormMaassRaising₁ (k : ℂ) (r : ℕ) (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ :=
   iterNormMaassRaising k r (fun τ₁ ↦ F (τ₁, p.2)) p.1
+
 /-- Partial `r`-th iterated normalized Maass raising operator `R̃^r_{τ₂, k}` in `τ₂`. -/
 def bivarIterNormMaassRaising₂ (k : ℂ) (r : ℕ) (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ :=
   iterNormMaassRaising k r (fun τ₂ ↦ F (p.1, τ₂)) p.2
+
 /-- Partial Maass lowering operator `L_{τ₁}` in the first variable on `ℍ × ℍ`. -/
 def bivarMaassLowering₁ (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ :=
   maassLowering (fun τ₁ ↦ F (τ₁, p.2)) p.1
+
 /-- Partial Maass lowering operator `L_{τ₂}` in the second variable on `ℍ × ℍ`. -/
 def bivarMaassLowering₂ (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) : ℂ :=
   maassLowering (fun τ₂ ↦ F (p.1, τ₂)) p.2
 
 theorem bivarD₁_def (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) :
     bivarD₁ F p = dUpperHalfPlane (fun τ₁ ↦ F (τ₁, p.2)) p.1 := rfl
+
 theorem bivarD₂_def (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) :
     bivarD₂ F p = dUpperHalfPlane (fun τ₂ ↦ F (p.1, τ₂)) p.2 := rfl
+
 theorem bivarMaassRaising₁_def (k : ℂ) (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) :
     bivarMaassRaising₁ k F p = maassRaising k (fun τ₁ ↦ F (τ₁, p.2)) p.1 := rfl
+
 theorem bivarMaassRaising₂_def (k : ℂ) (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) :
     bivarMaassRaising₂ k F p = maassRaising k (fun τ₂ ↦ F (p.1, τ₂)) p.2 := rfl
+
 theorem bivarIterNormMaassRaising₁_def (k : ℂ) (r : ℕ) (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) :
     bivarIterNormMaassRaising₁ k r F p = iterNormMaassRaising k r (fun τ₁ ↦ F (τ₁, p.2)) p.1 := rfl
+
 theorem bivarIterNormMaassRaising₂_def (k : ℂ) (r : ℕ) (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) :
     bivarIterNormMaassRaising₂ k r F p = iterNormMaassRaising k r (fun τ₂ ↦ F (p.1, τ₂)) p.2 := rfl
+
 theorem bivarMaassLowering₁_def (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) :
     bivarMaassLowering₁ F p = maassLowering (fun τ₁ ↦ F (τ₁, p.2)) p.1 := rfl
+
 theorem bivarMaassLowering₂_def (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) :
     bivarMaassLowering₂ F p = maassLowering (fun τ₂ ↦ F (p.1, τ₂)) p.2 := rfl
 
 @[simp, grind =] theorem bivarIterNormMaassRaising₁_zero (k : ℂ) (F : ℍ × ℍ → ℂ) :
     bivarIterNormMaassRaising₁ k 0 F = F := by ext p; simp [bivarIterNormMaassRaising₁]
+
 @[simp, grind =] theorem bivarIterNormMaassRaising₂_zero (k : ℂ) (F : ℍ × ℍ → ℂ) :
     bivarIterNormMaassRaising₂ k 0 F = F := by ext p; simp [bivarIterNormMaassRaising₂]
 
@@ -240,6 +277,7 @@ theorem bivarIterNormMaassRaising₁_succ (k : ℂ) (r : ℕ) (F : ℍ × ℍ �
       (4 * Real.pi : ℂ)⁻¹ •
         bivarMaassRaising₁ (k + 2 * (r : ℂ)) (bivarIterNormMaassRaising₁ k r F) := by
   ext p; simp [bivarIterNormMaassRaising₁, bivarMaassRaising₁, normMaassRaising_def]
+
 /-- Step recurrence for `bivarIterNormMaassRaising₂` in terms of `bivarMaassRaising₂`. -/
 theorem bivarIterNormMaassRaising₂_succ (k : ℂ) (r : ℕ) (F : ℍ × ℍ → ℂ) :
     bivarIterNormMaassRaising₂ k (r + 1) F =
@@ -255,6 +293,7 @@ theorem iterate_bivarD₁_apply (n : ℕ) (F : ℍ × ℍ → ℂ) (p : ℍ × �
   | succ n ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     exact congrArg (fun g ↦ dUpperHalfPlane g p.1) (funext fun τ₁ ↦ ih (τ₁, p.2))
+
 /-- Evaluation of `bivarD₂^[n]` via univariate `dUpperHalfPlane^[n]` in the second variable. -/
 theorem iterate_bivarD₂_apply (n : ℕ) (F : ℍ × ℍ → ℂ) (p : ℍ × ℍ) :
     (bivarD₂^[n] F) p = (dUpperHalfPlane^[n] (fun τ₂ ↦ F (p.1, τ₂))) p.2 := by
@@ -344,6 +383,7 @@ theorem IsSmoothOnBivarUpperHalfPlane.bivarD₁ {F : ℍ × ℍ → ℂ}
   (contDiffOn_bivar_combo hF (1, 0) (I, 0) (-I)).congr fun w hw ↦ by
     simpa [Function.comp_apply, bivarOfComplex_apply_of_mem hw, bivarCoe, sub_eq_add_neg,
       neg_mul] using (bivar_wirtinger_eq_fderiv hF (⟨w.1, hw.1⟩, ⟨w.2, hw.2⟩)).1
+
 /-- `bivarD₂` preserves smoothness on `ℍ × ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.bivarD₂ {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) :
@@ -362,6 +402,7 @@ theorem IsSmoothOnBivarUpperHalfPlane.iterate_bivarD₁ {F : ℍ × ℍ → ℂ}
   induction n with
   | zero => exact hF
   | succ _ ih => simpa [Function.iterate_succ_apply'] using ih.bivarD₁
+
 /-- Iterated `bivarD₂` preserves smoothness on `ℍ × ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.iterate_bivarD₂ {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) (n : ℕ) :
@@ -369,6 +410,7 @@ theorem IsSmoothOnBivarUpperHalfPlane.iterate_bivarD₂ {F : ℍ × ℍ → ℂ}
   induction n with
   | zero => exact hF
   | succ _ ih => simpa [Function.iterate_succ_apply'] using ih.bivarD₂
+
 /-- `bivarMaassRaising₁` preserves smoothness on `ℍ × ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.bivarMaassRaising₁ (k : ℂ) {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) :
@@ -379,11 +421,13 @@ theorem IsSmoothOnBivarUpperHalfPlane.bivarMaassRaising₁ (k : ℂ) {F : ℍ ×
       div_eq_mul_inv, mul_assoc]
   exact heq ▸ (hF.bivarD₁.smul (2 * I)).add
     ((((isSmoothOnUpperHalfPlane_im_zpow (-1)).fst_bivar).smul k).mul hF)
+
 /-- `bivarMaassRaising₂` preserves smoothness on `ℍ × ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.bivarMaassRaising₂ (k : ℂ) {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) :
     IsSmoothOnBivarUpperHalfPlane (ModularForm.bivarMaassRaising₂ k F) :=
   (hF.swap.bivarMaassRaising₁ k).swap
+
 /-- `bivarIterNormMaassRaising₁` preserves smoothness on `ℍ × ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.bivarIterNormMaassRaising₁ (k : ℂ) (r : ℕ) {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) :
@@ -391,11 +435,13 @@ theorem IsSmoothOnBivarUpperHalfPlane.bivarIterNormMaassRaising₁ (k : ℂ) (r 
   induction r with
   | zero => simpa using hF
   | succ _ ih => rw [bivarIterNormMaassRaising₁_succ]; exact (ih.bivarMaassRaising₁ _).smul _
+
 /-- `bivarIterNormMaassRaising₂` preserves smoothness on `ℍ × ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.bivarIterNormMaassRaising₂ (k : ℂ) (r : ℕ) {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) :
     IsSmoothOnBivarUpperHalfPlane (ModularForm.bivarIterNormMaassRaising₂ k r F) :=
   (hF.swap.bivarIterNormMaassRaising₁ k r).swap
+
 /-- `bivarMaassLowering₁` preserves smoothness on `ℍ × ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.bivarMaassLowering₁ {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) :
@@ -406,6 +452,7 @@ theorem IsSmoothOnBivarUpperHalfPlane.bivarMaassLowering₁ {F : ℍ × ℍ → 
       mul_assoc]
   exact heq ▸ (((isSmoothOnUpperHalfPlane_im_zpow 2).fst_bivar).smul (-2 * I)).mul
     (isSmooth_bivarDbar₁ hF)
+
 /-- `bivarMaassLowering₂` preserves smoothness on `ℍ × ℍ`. -/
 theorem IsSmoothOnBivarUpperHalfPlane.bivarMaassLowering₂ {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) :
@@ -648,6 +695,7 @@ def bivarSlash (k₁ k₂ : ℤ) (F : ℍ × ℍ → ℂ) (g₁ g₂ : GL (Fin 2
 theorem bivarSlash_def (k₁ k₂ : ℤ) (F : ℍ × ℍ → ℂ) (g₁ g₂ : GL (Fin 2) ℝ) :
     bivarSlash k₁ k₂ F g₁ g₂ =
       fun p : ℍ × ℍ ↦ ((fun τ₁ ↦ ((fun τ₂ ↦ F (τ₁, τ₂)) ∣[k₂] g₂) p.2) ∣[k₁] g₁) p.1 := rfl
+
 @[simp, grind =] theorem bivarSlash_apply (k₁ k₂ : ℤ) (F : ℍ × ℍ → ℂ) (g₁ g₂ : GL (Fin 2) ℝ)
     (p : ℍ × ℍ) :
     bivarSlash k₁ k₂ F g₁ g₂ p =
@@ -754,16 +802,19 @@ theorem bivarRankinCohen_def (k₁ k₂ : ℚ) (r : ℕ) (F : ℍ × ℍ → ℂ
       ∑ s ∈ Finset.range (r + 1), (-1 : ℂ) ^ s * (Ring.choose (k₁ + (r : ℚ) - 1) s : ℂ) *
         (Ring.choose (k₂ + (r : ℚ) - 1) (r - s) : ℂ) *
         (bivarD₁^[r - s] (bivarD₂^[s] F)) (τ, τ) := rfl
+
 @[simp, grind =] theorem bivarRankinCohen_apply (k₁ k₂ : ℚ) (r : ℕ) (F : ℍ × ℍ → ℂ) (τ : ℍ) :
     bivarRankinCohen k₁ k₂ r F τ = ((2 * Real.pi * I) ^ r)⁻¹ *
       ∑ s ∈ Finset.range (r + 1), (-1 : ℂ) ^ s * (Ring.choose (k₁ + (r : ℚ) - 1) s : ℂ) *
         (Ring.choose (k₂ + (r : ℚ) - 1) (r - s) : ℂ) *
         (bivarD₁^[r - s] (bivarD₂^[s] F)) (τ, τ) := rfl
+
 theorem realAnalyticRankinCohen_def (k₁ k₂ : ℚ) (r : ℕ) (f₁ f₂ : ℍ → ℂ) :
     realAnalyticRankinCohen k₁ k₂ r f₁ f₂ = fun τ : ℍ ↦ ((2 * Real.pi * I) ^ r)⁻¹ *
       ∑ s ∈ Finset.range (r + 1), (-1 : ℂ) ^ s * (Ring.choose (k₁ + (r : ℚ) - 1) s : ℂ) *
         (Ring.choose (k₂ + (r : ℚ) - 1) (r - s) : ℂ) *
         (dUpperHalfPlane^[r - s] f₁) τ * (dUpperHalfPlane^[s] f₂) τ := rfl
+
 @[simp, grind =] theorem realAnalyticRankinCohen_apply (k₁ k₂ : ℚ) (r : ℕ) (f₁ f₂ : ℍ → ℂ)
     (τ : ℍ) :
     realAnalyticRankinCohen k₁ k₂ r f₁ f₂ τ = ((2 * Real.pi * I) ^ r)⁻¹ *
@@ -773,6 +824,7 @@ theorem realAnalyticRankinCohen_def (k₁ k₂ : ℚ) (r : ℕ) (f₁ f₂ : ℍ
 
 @[simp, grind =] theorem bivarRankinCohen_zero (k₁ k₂ : ℚ) (F : ℍ × ℍ → ℂ) :
     bivarRankinCohen k₁ k₂ 0 F = bivarDiag F := by ext τ; simp
+
 @[simp, grind =] theorem realAnalyticRankinCohen_zero (k₁ k₂ : ℚ) (f₁ f₂ : ℍ → ℂ) :
     realAnalyticRankinCohen k₁ k₂ 0 f₁ f₂ = f₁ * f₂ := by ext τ; simp
 
@@ -792,6 +844,7 @@ theorem iterate_dUpperHalfPlane_zero (n : ℕ) : (dUpperHalfPlane^[n] 0) = 0 := 
 
 @[simp, grind =] theorem realAnalyticRankinCohen_zero_left (k₁ k₂ : ℚ) (r : ℕ) (f₂ : ℍ → ℂ) :
     realAnalyticRankinCohen k₁ k₂ r 0 f₂ = 0 := by ext τ; simp [iterate_dUpperHalfPlane_zero]
+
 @[simp, grind =] theorem realAnalyticRankinCohen_zero_right (k₁ k₂ : ℚ) (r : ℕ) (f₁ : ℍ → ℂ) :
     realAnalyticRankinCohen k₁ k₂ r f₁ 0 = 0 := by ext τ; simp [iterate_dUpperHalfPlane_zero]
 
@@ -806,6 +859,7 @@ theorem iterate_dUpperHalfPlane_add (n : ℕ) {f g : ℍ → ℂ} (hf : IsSmooth
       ih]
     exact funext (dUpperHalfPlane_add (hf.iterate_dUpperHalfPlane n).isC1
       (hg.iterate_dUpperHalfPlane n).isC1)
+
 /-- Scalar linearity of `dUpperHalfPlane^[n]` on smooth functions on `ℍ`. -/
 theorem iterate_dUpperHalfPlane_smul (n : ℕ) (c : ℂ) {f : ℍ → ℂ} (hf : IsSmoothOnUpperHalfPlane f) :
     dUpperHalfPlane^[n] (c • f) = c • dUpperHalfPlane^[n] f := by
@@ -846,6 +900,7 @@ theorem IsSmoothOnBivarUpperHalfPlane.bivarRankinCohen (k₁ k₂ : ℚ) (r : �
     ext τ; simp [ModularForm.bivarRankinCohen]
   exact heq ▸ (IsSmoothOnUpperHalfPlane.finset_sum _ _ fun s _ ↦
     ((((hF.iterate_bivarD₂ s).iterate_bivarD₁ (r - s)).diag).smul _)).smul _
+
 /-- `realAnalyticRankinCohen` preserves smoothness on `ℍ`. -/
 theorem IsSmoothOnUpperHalfPlane.realAnalyticRankinCohen (k₁ k₂ : ℚ) (r : ℕ) {f₁ f₂ : ℍ → ℂ}
     (hf₁ : IsSmoothOnUpperHalfPlane f₁) (hf₂ : IsSmoothOnUpperHalfPlane f₂) :
@@ -935,6 +990,7 @@ theorem realAnalyticRankinCohen_add_left (k₁ k₂ : ℚ) (r : ℕ) {f₁ g₁ 
   simp only [realAnalyticRankinCohen_apply, Pi.add_apply, ← mul_add, ← Finset.sum_add_distrib]
   exact congrArg _ (Finset.sum_congr rfl fun s _ ↦ by
     rw [iterate_dUpperHalfPlane_add (r - s) hf₁ hg₁, Pi.add_apply]; ring)
+
 /-- Right additivity of `realAnalyticRankinCohen` on smooth functions. -/
 theorem realAnalyticRankinCohen_add_right (k₁ k₂ : ℚ) (r : ℕ) (f₁ : ℍ → ℂ) {f₂ g₂ : ℍ → ℂ}
     (hf₂ : IsSmoothOnUpperHalfPlane f₂) (hg₂ : IsSmoothOnUpperHalfPlane g₂) :
@@ -944,6 +1000,7 @@ theorem realAnalyticRankinCohen_add_right (k₁ k₂ : ℚ) (r : ℕ) (f₁ : �
   simp only [realAnalyticRankinCohen_apply, Pi.add_apply, ← mul_add, ← Finset.sum_add_distrib]
   exact congrArg _ (Finset.sum_congr rfl fun s _ ↦ by
     rw [iterate_dUpperHalfPlane_add s hf₂ hg₂, Pi.add_apply, mul_add])
+
 /-- Left scalar linearity of `realAnalyticRankinCohen` on smooth functions. -/
 theorem realAnalyticRankinCohen_smul_left (k₁ k₂ : ℚ) (r : ℕ) (c : ℂ) {f₁ : ℍ → ℂ}
     (hf₁ : IsSmoothOnUpperHalfPlane f₁) (f₂ : ℍ → ℂ) :
@@ -951,6 +1008,7 @@ theorem realAnalyticRankinCohen_smul_left (k₁ k₂ : ℚ) (r : ℕ) (c : ℂ) 
   ext τ; simp only [realAnalyticRankinCohen_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun s _ ↦ by
     rw [iterate_dUpperHalfPlane_smul (r - s) c hf₁, Pi.smul_apply, smul_eq_mul]; ring
+
 /-- Right scalar linearity of `realAnalyticRankinCohen` on smooth functions. -/
 theorem realAnalyticRankinCohen_smul_right (k₁ k₂ : ℚ) (r : ℕ) (c : ℂ) (f₁ : ℍ → ℂ)
     {f₂ : ℍ → ℂ} (hf₂ : IsSmoothOnUpperHalfPlane f₂) :
@@ -958,6 +1016,7 @@ theorem realAnalyticRankinCohen_smul_right (k₁ k₂ : ℚ) (r : ℕ) (c : ℂ)
   ext τ; simp only [realAnalyticRankinCohen_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun s _ ↦ by
     rw [iterate_dUpperHalfPlane_smul s c hf₂, Pi.smul_apply, smul_eq_mul]; ring
+
 /-- Left subtraction linearity of `realAnalyticRankinCohen` on smooth functions. -/
 theorem realAnalyticRankinCohen_sub_left (k₁ k₂ : ℚ) (r : ℕ) {f₁ g₁ f₂ : ℍ → ℂ}
     (hf₁ : IsSmoothOnUpperHalfPlane f₁) (hg₁ : IsSmoothOnUpperHalfPlane g₁) :
@@ -966,6 +1025,7 @@ theorem realAnalyticRankinCohen_sub_left (k₁ k₂ : ℚ) (r : ℕ) {f₁ g₁ 
   rw [sub_eq_add_neg, realAnalyticRankinCohen_add_left k₁ k₂ r hf₁ hg₁.neg,
     show -g₁ = (-1 : ℂ) • g₁ by ext; simp, realAnalyticRankinCohen_smul_left k₁ k₂ r (-1) hg₁ f₂,
     neg_one_smul, sub_eq_add_neg]
+
 /-- Right subtraction linearity of `realAnalyticRankinCohen` on smooth functions. -/
 theorem realAnalyticRankinCohen_sub_right (k₁ k₂ : ℚ) (r : ℕ) (f₁ : ℍ → ℂ) {f₂ g₂ : ℍ → ℂ}
     (hf₂ : IsSmoothOnUpperHalfPlane f₂) (hg₂ : IsSmoothOnUpperHalfPlane g₂) :

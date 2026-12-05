@@ -694,14 +694,18 @@ theorem vecWeightedL1Norm_def (w x : K → ℝ) :
 
 @[simp, grind =] theorem vecWeightedL1Norm_zero (w : K → ℝ) : vecWeightedL1Norm w 0 = 0 := by
   simp [vecWeightedL1Norm_def]
+
 @[simp, grind =] theorem vecWeightedL1Norm_neg (w x : K → ℝ) :
     vecWeightedL1Norm w (-x) = vecWeightedL1Norm w x := by simp [vecWeightedL1Norm_def]
+
 @[simp, grind =] theorem vecWeightedL1Norm_smul (w : K → ℝ) (c : ℝ) (x : K → ℝ) :
     vecWeightedL1Norm w (c • x) = |c| * vecWeightedL1Norm w x := by
   simp only [vecWeightedL1Norm_def, Pi.smul_apply, smul_eq_mul, abs_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp, grind =] theorem vecWeightedL1Norm_one (x : K → ℝ) :
     vecWeightedL1Norm (fun _ ↦ 1) x = vecL1Norm x := by simp [vecWeightedL1Norm_def, vecL1Norm_def]
+
 theorem vecWeightedL1Norm_nonneg {w : K → ℝ} (hw : ∀ k, 0 ≤ w k) (x : K → ℝ) :
     0 ≤ vecWeightedL1Norm w x := Finset.sum_nonneg fun k _ ↦ mul_nonneg (hw k) (abs_nonneg _)
 
@@ -709,9 +713,11 @@ theorem vecWeightedL1Norm_nonneg {w : K → ℝ} (hw : ∀ k, 0 ≤ w k) (x : K 
 `vecL1Norm` among all feasible vectors. -/
 def IsBasisPursuitMinimizer (Φ : Matrix d K ℝ) (y : d → ℝ) (x : K → ℝ) : Prop :=
   Φ *ᵥ x = y ∧ ∀ u : K → ℝ, Φ *ᵥ u = y → vecL1Norm x ≤ vecL1Norm u
+
 theorem isBasisPursuitMinimizer_def (Φ : Matrix d K ℝ) (y : d → ℝ) (x : K → ℝ) :
     IsBasisPursuitMinimizer Φ y x =
       (Φ *ᵥ x = y ∧ ∀ u : K → ℝ, Φ *ᵥ u = y → vecL1Norm x ≤ vecL1Norm u) := rfl
+
 @[simp, grind =] theorem isBasisPursuitMinimizer_iff {Φ : Matrix d K ℝ} {y : d → ℝ} {x : K → ℝ} :
     IsBasisPursuitMinimizer Φ y x ↔
       Φ *ᵥ x = y ∧ ∀ u : K → ℝ, Φ *ᵥ u = y → vecL1Norm x ≤ vecL1Norm u := Iff.rfl
@@ -720,9 +726,11 @@ theorem isBasisPursuitMinimizer_def (Φ : Matrix d K ℝ) (y : d → ℝ) (x : K
 minimizes `vecL1Norm` over all feasible vectors `u ≠ x`. -/
 def IsUniqueBasisPursuitMinimizer (Φ : Matrix d K ℝ) (y : d → ℝ) (x : K → ℝ) : Prop :=
   Φ *ᵥ x = y ∧ ∀ u : K → ℝ, Φ *ᵥ u = y → u ≠ x → vecL1Norm x < vecL1Norm u
+
 theorem isUniqueBasisPursuitMinimizer_def (Φ : Matrix d K ℝ) (y : d → ℝ) (x : K → ℝ) :
     IsUniqueBasisPursuitMinimizer Φ y x =
       (Φ *ᵥ x = y ∧ ∀ u : K → ℝ, Φ *ᵥ u = y → u ≠ x → vecL1Norm x < vecL1Norm u) := rfl
+
 @[simp, grind =]
 theorem isUniqueBasisPursuitMinimizer_iff {Φ : Matrix d K ℝ} {y : d → ℝ} {x : K → ℝ} :
     IsUniqueBasisPursuitMinimizer Φ y x ↔
@@ -744,10 +752,12 @@ minimizes `vecWeightedL1Norm w` among all feasible vectors. -/
 def IsWeightedBasisPursuitMinimizer (Φ : Matrix d K ℝ) (w : K → ℝ) (y : d → ℝ) (x : K → ℝ) :
     Prop :=
   Φ *ᵥ x = y ∧ ∀ u : K → ℝ, Φ *ᵥ u = y → vecWeightedL1Norm w x ≤ vecWeightedL1Norm w u
+
 theorem isWeightedBasisPursuitMinimizer_def (Φ : Matrix d K ℝ) (w : K → ℝ) (y : d → ℝ) (x : K → ℝ) :
     IsWeightedBasisPursuitMinimizer Φ w y x =
       (Φ *ᵥ x = y ∧ ∀ u : K → ℝ, Φ *ᵥ u = y → vecWeightedL1Norm w x ≤ vecWeightedL1Norm w u) :=
   rfl
+
 @[simp, grind =]
 theorem isWeightedBasisPursuitMinimizer_iff {Φ : Matrix d K ℝ} {w : K → ℝ} {y : d → ℝ} {x : K → ℝ} :
     IsWeightedBasisPursuitMinimizer Φ w y x ↔
@@ -759,11 +769,13 @@ strictly minimizes `vecWeightedL1Norm w` over all feasible vectors `u ≠ x`. -/
 def IsUniqueWeightedBasisPursuitMinimizer (Φ : Matrix d K ℝ) (w : K → ℝ) (y : d → ℝ) (x : K → ℝ) :
     Prop :=
   Φ *ᵥ x = y ∧ ∀ u : K → ℝ, Φ *ᵥ u = y → u ≠ x → vecWeightedL1Norm w x < vecWeightedL1Norm w u
+
 theorem isUniqueWeightedBasisPursuitMinimizer_def (Φ : Matrix d K ℝ) (w : K → ℝ) (y : d → ℝ)
     (x : K → ℝ) :
     IsUniqueWeightedBasisPursuitMinimizer Φ w y x =
       (Φ *ᵥ x = y ∧
         ∀ u : K → ℝ, Φ *ᵥ u = y → u ≠ x → vecWeightedL1Norm w x < vecWeightedL1Norm w u) := rfl
+
 @[simp, grind =]
 theorem isUniqueWeightedBasisPursuitMinimizer_iff {Φ : Matrix d K ℝ} {w : K → ℝ} {y : d → ℝ}
     {x : K → ℝ} :

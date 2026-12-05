@@ -13,7 +13,8 @@ import PaperLib.KnotTheory.TristramLevine.Jump
 
 This module develops word-evaluation formulas for one-sided limits and jumps, discrete braid
 symmetries (strand reversal, orientation reversal, group inversion, mirror reflection, and
-amphicheirality), connected-sum and disjoint-union additivity laws for signature, nullity,
+amphicheirality), connected-sum and disjoint-union laws for signature, nullity (with the `+ 1`
+shift for disjoint unions away from `ω = 1`), and, under nonzero Alexander polynomial hypotheses,
 one-sided limits, jumps, and averaged signature, Murasugi--Tristram loop-rank and word-length
 bounds, and the semigroup homomorphism `MarkovQuotient.tristramLevineSignatureMulHom`.
 

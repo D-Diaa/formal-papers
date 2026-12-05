@@ -371,11 +371,15 @@ omit [Field K] in
 @[simp, grind =] theorem AWQuintic.rev_rev (A : AWQuintic K) : A.rev.rev = A := rfl
 
 instance : Zero (AWQuintic K) := ⟨⟨0, 0, 0, 0, 0⟩⟩
+
 instance : Add (AWQuintic K) := ⟨fun A B ↦
   ⟨A.a0 + B.a0, A.a1 + B.a1, A.a2 + B.a2, A.a3 + B.a3, A.a4 + B.a4⟩⟩
+
 instance : Neg (AWQuintic K) := ⟨fun A ↦ ⟨-A.a0, -A.a1, -A.a2, -A.a3, -A.a4⟩⟩
+
 instance : Sub (AWQuintic K) := ⟨fun A B ↦
   ⟨A.a0 - B.a0, A.a1 - B.a1, A.a2 - B.a2, A.a3 - B.a3, A.a4 - B.a4⟩⟩
+
 instance : SMul K (AWQuintic K) := ⟨fun c A ↦
   ⟨c * A.a0, c * A.a1, c * A.a2, c * A.a3, c * A.a4⟩⟩
 
@@ -480,14 +484,23 @@ theorem natDegree_awDiffOpPolyG_le (r : K) (A : AWQuintic K) :
     ((natDegree_C _).trans_le (Nat.zero_le 1)))
 
 @[simp] theorem AWQuintic.add_a0 (A B : AWQuintic K) : (A + B).a0 = A.a0 + B.a0 := rfl
+
 @[simp] theorem AWQuintic.add_a1 (A B : AWQuintic K) : (A + B).a1 = A.a1 + B.a1 := rfl
+
 @[simp] theorem AWQuintic.add_a2 (A B : AWQuintic K) : (A + B).a2 = A.a2 + B.a2 := rfl
+
 @[simp] theorem AWQuintic.add_a3 (A B : AWQuintic K) : (A + B).a3 = A.a3 + B.a3 := rfl
+
 @[simp] theorem AWQuintic.add_a4 (A B : AWQuintic K) : (A + B).a4 = A.a4 + B.a4 := rfl
+
 @[simp] theorem AWQuintic.smul_a0 (c : K) (A : AWQuintic K) : (c • A).a0 = c * A.a0 := rfl
+
 @[simp] theorem AWQuintic.smul_a1 (c : K) (A : AWQuintic K) : (c • A).a1 = c * A.a1 := rfl
+
 @[simp] theorem AWQuintic.smul_a2 (c : K) (A : AWQuintic K) : (c • A).a2 = c * A.a2 := rfl
+
 @[simp] theorem AWQuintic.smul_a3 (c : K) (A : AWQuintic K) : (c • A).a3 = c * A.a3 := rfl
+
 @[simp] theorem AWQuintic.smul_a4 (c : K) (A : AWQuintic K) : (c • A).a4 = c * A.a4 := rfl
 
 end DiffOpBase

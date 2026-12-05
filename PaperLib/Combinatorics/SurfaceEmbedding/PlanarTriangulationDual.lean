@@ -71,8 +71,10 @@ variable {V : Type u} {G : SimpleGraph V} (Φ : G.SurfaceEmbedding.{u, w})
 
 /-- A closed 2-cell embedding is a *triangulation* if it is strong and every face has `3` sides. -/
 def IsTriangulation : Prop := Φ.IsStrong ∧ ∀ f : Φ.Face, Φ.sides f = 3
+
 theorem isTriangulation_def :
     Φ.IsTriangulation = (Φ.IsStrong ∧ ∀ f : Φ.Face, Φ.sides f = 3) := by rfl
+
 @[simp, grind =] theorem isTriangulation_iff :
     Φ.IsTriangulation ↔ Φ.IsStrong ∧ ∀ f : Φ.Face, Φ.sides f = 3 := Iff.rfl
 
@@ -83,11 +85,13 @@ def IsConsistentOrientation : Prop :=
     G.toSerreGraph.toGeomEdge (Φ.toSurfaceModel.outgoing c₁) =
       G.toSerreGraph.toGeomEdge (Φ.toSurfaceModel.outgoing c₂) →
     Φ.toSurfaceModel.outgoing c₂ = (Φ.toSurfaceModel.outgoing c₁).symm
+
 theorem isConsistentOrientation_def : Φ.IsConsistentOrientation =
     (∀ c₁ c₂ : Φ.toSurfaceModel.Corner, c₁ ≠ c₂ →
       G.toSerreGraph.toGeomEdge (Φ.toSurfaceModel.outgoing c₁) =
         G.toSerreGraph.toGeomEdge (Φ.toSurfaceModel.outgoing c₂) →
       Φ.toSurfaceModel.outgoing c₂ = (Φ.toSurfaceModel.outgoing c₁).symm) := by rfl
+
 @[simp, grind =] theorem isConsistentOrientation_iff : Φ.IsConsistentOrientation ↔
     ∀ c₁ c₂ : Φ.toSurfaceModel.Corner, c₁ ≠ c₂ →
       G.toSerreGraph.toGeomEdge (Φ.toSurfaceModel.outgoing c₁) =
@@ -104,8 +108,10 @@ theorem IsConsistentOrientation.isOrientable (h : Φ.IsConsistentOrientation) : 
 /-- An *oriented planar triangulation* is a consistently oriented triangulation with `χ = 2`. -/
 def IsOrientedPlanarTriangulation : Prop :=
   Φ.IsTriangulation ∧ Φ.IsConsistentOrientation ∧ Φ.eulerChar = 2
+
 theorem isOrientedPlanarTriangulation_def : Φ.IsOrientedPlanarTriangulation =
     (Φ.IsTriangulation ∧ Φ.IsConsistentOrientation ∧ Φ.eulerChar = 2) := by rfl
+
 @[simp, grind =] theorem isOrientedPlanarTriangulation_iff : Φ.IsOrientedPlanarTriangulation ↔
     Φ.IsTriangulation ∧ Φ.IsConsistentOrientation ∧ Φ.eulerChar = 2 := Iff.rfl
 
@@ -135,36 +141,44 @@ theorem outgoing_bijective (ho : Φ.IsConsistentOrientation) :
 noncomputable def cornerDartEquiv (ho : Φ.IsConsistentOrientation) :
     Φ.toSurfaceModel.Corner ≃ G.Dart :=
   Equiv.ofBijective Φ.toSurfaceModel.outgoing (Φ.outgoing_bijective ho)
+
 @[simp, grind =] theorem cornerDartEquiv_apply (ho : Φ.IsConsistentOrientation)
     (c : Φ.toSurfaceModel.Corner) : Φ.cornerDartEquiv ho c = Φ.toSurfaceModel.outgoing c := by rfl
 
 /-- The unique corner of a consistently oriented embedding whose outgoing boundary dart is `d`. -/
 noncomputable def cornerOfDart (ho : Φ.IsConsistentOrientation) (d : G.Dart) :
     Φ.toSurfaceModel.Corner := (Φ.cornerDartEquiv ho).symm d
+
 theorem cornerOfDart_def (ho : Φ.IsConsistentOrientation) (d : G.Dart) :
     Φ.cornerOfDart ho d = (Φ.cornerDartEquiv ho).symm d := by rfl
+
 @[simp, grind =] theorem cornerDartEquiv_symm_apply (ho : Φ.IsConsistentOrientation) (d : G.Dart) :
     (Φ.cornerDartEquiv ho).symm d = Φ.cornerOfDart ho d := by rfl
 
 /-- The unique face of a consistently oriented embedding containing `d` as a boundary side. -/
 @[expose] noncomputable def faceOfDart (ho : Φ.IsConsistentOrientation) (d : G.Dart) : Φ.Face :=
   (Φ.cornerOfDart ho d).1
+
 theorem faceOfDart_def (ho : Φ.IsConsistentOrientation) (d : G.Dart) :
     Φ.faceOfDart ho d = (Φ.cornerOfDart ho d).1 := by rfl
 
 @[simp, grind =] theorem outgoing_cornerOfDart (ho : Φ.IsConsistentOrientation) (d : G.Dart) :
     Φ.toSurfaceModel.outgoing (Φ.cornerOfDart ho d) = d := (Φ.cornerDartEquiv ho).apply_symm_apply d
+
 @[simp, grind =] theorem side_cornerOfDart (ho : Φ.IsConsistentOrientation) (d : G.Dart) :
     Φ.side (Φ.faceOfDart ho d) (Φ.cornerOfDart ho d).2 = d := by
   have h := Φ.outgoing_cornerOfDart ho d; rwa [Φ.toSurfaceModel.outgoing_def] at h
+
 @[simp, grind =] theorem cornerOfDart_outgoing (ho : Φ.IsConsistentOrientation)
     (c : Φ.toSurfaceModel.Corner) : Φ.cornerOfDart ho (Φ.toSurfaceModel.outgoing c) = c :=
   (Φ.cornerDartEquiv ho).symm_apply_apply c
+
 @[simp, grind =] theorem cornerOfDart_side (ho : Φ.IsConsistentOrientation) (f : Φ.Face)
     (i : Fin (Φ.sides f)) : Φ.cornerOfDart ho (Φ.side f i) = ⟨f, i⟩ := by
   have h : Φ.toSurfaceModel.outgoing (⟨f, i⟩ : Φ.toSurfaceModel.Corner) = Φ.side f i :=
     Φ.toSurfaceModel.outgoing_def ⟨f, i⟩
   simpa [h] using Φ.cornerOfDart_outgoing ho ⟨f, i⟩
+
 @[simp, grind =] theorem faceOfDart_side (ho : Φ.IsConsistentOrientation) (f : Φ.Face)
     (i : Fin (Φ.sides f)) : Φ.faceOfDart ho (Φ.side f i) = f := by
   rw [faceOfDart_def, cornerOfDart_side]
@@ -440,22 +454,27 @@ noncomputable def dualDartEquiv (hstr : Φ.IsStrong) (ho : Φ.IsConsistentOrient
 @[simp, grind =] theorem dualDartEquiv_symm_fst (hstr : Φ.IsStrong)
     (ho : Φ.IsConsistentOrientation) (hsd : Φ.IsSimpleDual) (d : G.Dart) :
     ((Φ.dualDartEquiv hstr ho hsd).symm d).fst = Φ.faceOfDart ho d := by rfl
+
 @[simp, grind =] theorem dualDartEquiv_symm_snd (hstr : Φ.IsStrong)
     (ho : Φ.IsConsistentOrientation) (hsd : Φ.IsSimpleDual) (d : G.Dart) :
     ((Φ.dualDartEquiv hstr ho hsd).symm d).snd = Φ.faceOfDart ho d.symm := by rfl
+
 @[simp, grind =] theorem dualDartEquiv_symm_map_symm (hstr : Φ.IsStrong)
     (ho : Φ.IsConsistentOrientation) (hsd : Φ.IsSimpleDual) (d : G.Dart) :
     (Φ.dualDartEquiv hstr ho hsd).symm d.symm = ((Φ.dualDartEquiv hstr ho hsd).symm d).symm := by
   ext <;> simp
+
 @[simp, grind =] theorem dualDartEquiv_map_symm (hstr : Φ.IsStrong)
     (ho : Φ.IsConsistentOrientation) (hsd : Φ.IsSimpleDual) (e : Φ.dualGraph.Dart) :
     Φ.dualDartEquiv hstr ho hsd e.symm = (Φ.dualDartEquiv hstr ho hsd e).symm := by
   apply (Φ.dualDartEquiv hstr ho hsd).symm.injective
   rw [Equiv.symm_apply_apply, dualDartEquiv_symm_map_symm, Equiv.symm_apply_apply]
+
 @[simp, grind =] theorem faceOfDart_dualDartEquiv (hstr : Φ.IsStrong)
     (ho : Φ.IsConsistentOrientation) (hsd : Φ.IsSimpleDual) (e : Φ.dualGraph.Dart) :
     Φ.faceOfDart ho (Φ.dualDartEquiv hstr ho hsd e) = e.fst :=
   congrArg (fun z : Φ.dualGraph.Dart ↦ z.fst) ((Φ.dualDartEquiv hstr ho hsd).symm_apply_apply e)
+
 @[simp, grind =] theorem faceOfDart_dualDartEquiv_symm (hstr : Φ.IsStrong)
     (ho : Φ.IsConsistentOrientation) (hsd : Φ.IsSimpleDual) (e : Φ.dualGraph.Dart) :
     Φ.faceOfDart ho (Φ.dualDartEquiv hstr ho hsd e).symm = e.snd :=
@@ -568,6 +587,7 @@ theorem vertexRotPerm_sameCycle (ho : Φ.IsConsistentOrientation) {d₁ d₂ : G
 
 /-- The length of the vertex link around a primal vertex `v`. -/
 noncomputable def linkLen (v : V) : ℕ := Nat.card (Φ.toSurfaceModel.vertexLink v).V
+
 theorem linkLen_def (v : V) : Φ.linkLen v = Nat.card {d : G.Dart // d.fst = v} := by rfl
 
 /-- Every vertex link of a surface embedding has positive length. -/
@@ -676,8 +696,10 @@ theorem vertexLinkDart_bijective (ho : Φ.IsConsistentOrientation) (v : V) :
 /-- The cyclic sequence of dual faces incident to primal vertex `v`. -/
 noncomputable def vertexLinkFaces (ho : Φ.IsConsistentOrientation) (v : V) :
     Fin (Φ.linkLen v) → Φ.Face := fun m ↦ Φ.faceOfDart ho (Φ.vertexLinkDart ho v m)
+
 theorem vertexLinkFaces_def (ho : Φ.IsConsistentOrientation) (v : V) (m : Fin (Φ.linkLen v)) :
     Φ.vertexLinkFaces ho v m = Φ.faceOfDart ho (Φ.vertexLinkDart ho v m) := by rfl
+
 /-- Advancing one step along `vertexLinkFaces ho v` crosses to the face of the reversed dart. -/
 @[grind =] theorem vertexLinkFaces_finRotate (ho : Φ.IsConsistentOrientation) (v : V)
     (m : Fin (Φ.linkLen v)) : Φ.vertexLinkFaces ho v (finRotate (Φ.linkLen v) m) =

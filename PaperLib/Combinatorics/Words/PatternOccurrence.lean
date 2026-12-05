@@ -75,7 +75,9 @@ def wordsOn (A : Finset α) : ℕ → Finset (List α)
 
 lemma wordsOn_def (A : Finset α) (n : ℕ) : wordsOn A n = match n with
   | 0 => {[]} | m + 1 => A.biUnion fun a ↦ (wordsOn A m).image (a :: ·) := by cases n <;> rfl
+
 @[simp, grind =] lemma wordsOn_zero (A : Finset α) : wordsOn A 0 = {[]} := rfl
+
 @[simp, grind =] lemma wordsOn_succ (A : Finset α) (n : ℕ) :
     wordsOn A (n + 1) = A.biUnion fun a ↦ (wordsOn A n).image (a :: ·) := rfl
 
@@ -265,6 +267,7 @@ instance instFunLike : FunLike (PatternOccEmbedding u v) (Fin u.length) (Fin v.l
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
 
 @[simp] theorem coe_toOrderEmbedding (f : PatternOccEmbedding u v) : ⇑f.toOrderEmbedding = ⇑f := rfl
+
 @[ext] theorem ext {f g : PatternOccEmbedding u v} (h : ∀ i, f i = g i) : f = g :=
   DFunLike.ext f g h
 
@@ -273,8 +276,10 @@ instance instDecidableEq : DecidableEq (PatternOccEmbedding u v) := fun f g ↦
   decidable_of_iff (∀ i, f i = g i) ⟨ext, fun h i ↦ congrArg (· i) h⟩
 
 theorem strictMono (f : PatternOccEmbedding u v) : StrictMono f := f.toOrderEmbedding.strictMono
+
 theorem injective (f : PatternOccEmbedding u v) : Function.Injective f :=
   f.toOrderEmbedding.injective
+
 theorem get_apply_lt_iff (f : PatternOccEmbedding u v) (i j : Fin u.length) :
     v.get (f i) < v.get (f j) ↔ u.get i < u.get j := f.orderIso_values i j
 
@@ -300,6 +305,7 @@ def img (f : PatternOccEmbedding u v) : Finset (Fin v.length) :=
 
 @[simp, grind =] theorem mem_img {f : PatternOccEmbedding u v} {x : Fin v.length} :
     x ∈ f.img ↔ ∃ i, f i = x := by simp [img]
+
 @[simp, grind =] theorem card_img (f : PatternOccEmbedding u v) : f.img.card = u.length := by
   simp [img]
 
@@ -382,8 +388,10 @@ def patternOccCount (v : List α) (w : List β) : ℕ := (patternOccFinset v w).
 
 theorem patternOccCount_def (v : List α) (w : List β) :
     patternOccCount v w = (patternOccFinset v w).card := rfl
+
 theorem patternOccCount_eq_card_fintype (v : List α) (w : List β) :
     patternOccCount v w = Fintype.card (PatternOccEmbedding v w) := rfl
+
 theorem patternOccCount_pos_iff (v : List α) (w : List β) :
     0 < patternOccCount v w ↔ Nonempty (PatternOccEmbedding v w) := by
   rw [patternOccCount_eq_card_fintype, Fintype.card_pos_iff]
@@ -393,9 +401,11 @@ def AvoidsWordPattern (v : List α) (w : List β) : Prop := patternOccCount v w 
 
 theorem avoidsWordPattern_def (v : List α) (w : List β) :
     AvoidsWordPattern v w ↔ patternOccCount v w = 0 := Iff.rfl
+
 theorem avoidsWordPattern_iff_isEmpty (v : List α) (w : List β) :
     AvoidsWordPattern v w ↔ IsEmpty (PatternOccEmbedding v w) := by
   rw [avoidsWordPattern_def, patternOccCount_eq_card_fintype, Fintype.card_eq_zero_iff]
+
 theorem avoidsWordPattern_iff_forall (v : List α) (w : List β) :
     AvoidsWordPattern v w ↔
       ∀ f : Fin v.length ↪o Fin w.length, ¬ IsOrderIsomorphic (fun i ↦ w.get (f i)) v.get := by
@@ -411,6 +421,7 @@ def patternSetOccCount (P : Finset (List α)) (w : List β) : ℕ := ∑ v ∈ P
 
 theorem patternSetOccCount_def (P : Finset (List α)) (w : List β) :
     patternSetOccCount P w = ∑ v ∈ P, patternOccCount v w := rfl
+
 @[simp, grind =] theorem patternSetOccCount_singleton (v : List α) (w : List β) :
     patternSetOccCount {v} w = patternOccCount v w := by simp [patternSetOccCount_def]
 
@@ -420,6 +431,7 @@ def AvoidsWordPatternSet (P : Finset (List α)) (w : List β) : Prop :=
 
 theorem avoidsWordPatternSet_def (P : Finset (List α)) (w : List β) :
     AvoidsWordPatternSet P w ↔ ∀ v ∈ P, AvoidsWordPattern v w := Iff.rfl
+
 @[simp, grind =] theorem avoidsWordPatternSet_singleton (v : List α) (w : List β) :
     AvoidsWordPatternSet {v} w ↔ AvoidsWordPattern v w := by simp [avoidsWordPatternSet_def]
 
@@ -641,8 +653,10 @@ variable {α β γ : Type*} [LinearOrder α] [LinearOrder β]
 /-- Words of length `n` over `A : Finset β` with exact occurrence count `r` of `v`. -/
 def exactOccWords (v : List α) (r : ℕ) (A : Finset β) (n : ℕ) : Finset (List β) :=
   (wordsOn A n).filter fun w ↦ patternOccCount v w = r
+
 lemma exactOccWords_def (v : List α) (r : ℕ) (A : Finset β) (n : ℕ) :
     exactOccWords v r A n = (wordsOn A n).filter fun w ↦ patternOccCount v w = r := rfl
+
 @[simp, grind =] theorem mem_exactOccWords {v : List α} {r : ℕ} {A : Finset β} {n : ℕ}
     {w : List β} : w ∈ exactOccWords v r A n ↔ w ∈ wordsOn A n ∧ patternOccCount v w = r := by
   simp [exactOccWords_def]
@@ -650,21 +664,26 @@ lemma exactOccWords_def (v : List α) (r : ℕ) (A : Finset β) (n : ℕ) :
 /-- Words of length `n` over `A : Finset β` with exact total occurrence count `r` across `P`. -/
 def exactOccSetWords (P : Finset (List α)) (r : ℕ) (A : Finset β) (n : ℕ) : Finset (List β) :=
   (wordsOn A n).filter fun w ↦ patternSetOccCount P w = r
+
 lemma exactOccSetWords_def (P : Finset (List α)) (r : ℕ) (A : Finset β) (n : ℕ) :
     exactOccSetWords P r A n = (wordsOn A n).filter fun w ↦ patternSetOccCount P w = r := rfl
+
 @[simp, grind =] theorem mem_exactOccSetWords {P : Finset (List α)} {r : ℕ} {A : Finset β}
     {n : ℕ} {w : List β} :
     w ∈ exactOccSetWords P r A n ↔ w ∈ wordsOn A n ∧ patternSetOccCount P w = r := by
   simp [exactOccSetWords_def]
+
 @[simp, grind =] theorem exactOccSetWords_singleton (v : List α) (r : ℕ) (A : Finset β)
     (n : ℕ) : exactOccSetWords {v} r A n = exactOccWords v r A n := by ext w; simp
 
 /-- Exact-letter words of length `n` over `A : Finset β` with exact occurrence count `r` of `v`. -/
 def exactOccExactLetterWords (v : List α) (r : ℕ) (A : Finset β) (n : ℕ) : Finset (List β) :=
   (exactLetterWords A n).filter fun w ↦ patternOccCount v w = r
+
 lemma exactOccExactLetterWords_def (v : List α) (r : ℕ) (A : Finset β) (n : ℕ) :
     exactOccExactLetterWords v r A n =
       (exactLetterWords A n).filter fun w ↦ patternOccCount v w = r := rfl
+
 @[simp, grind =] theorem mem_exactOccExactLetterWords {v : List α} {r : ℕ} {A : Finset β}
     {n : ℕ} {w : List β} : w ∈ exactOccExactLetterWords v r A n ↔
       w ∈ exactLetterWords A n ∧ patternOccCount v w = r := by simp [exactOccExactLetterWords_def]
@@ -672,13 +691,16 @@ lemma exactOccExactLetterWords_def (v : List α) (r : ℕ) (A : Finset β) (n : 
 /-- Exact-letter words of length `n` over `A` with exact total occurrence count `r` across `P`. -/
 def exactOccSetExactLetterWords (P : Finset (List α)) (r : ℕ) (A : Finset β) (n : ℕ) :
     Finset (List β) := (exactLetterWords A n).filter fun w ↦ patternSetOccCount P w = r
+
 lemma exactOccSetExactLetterWords_def (P : Finset (List α)) (r : ℕ) (A : Finset β) (n : ℕ) :
     exactOccSetExactLetterWords P r A n =
       (exactLetterWords A n).filter fun w ↦ patternSetOccCount P w = r := rfl
+
 @[simp, grind =] theorem mem_exactOccSetExactLetterWords {P : Finset (List α)} {r : ℕ}
     {A : Finset β} {n : ℕ} {w : List β} : w ∈ exactOccSetExactLetterWords P r A n ↔
       w ∈ exactLetterWords A n ∧ patternSetOccCount P w = r := by
   simp [exactOccSetExactLetterWords_def]
+
 @[simp, grind =] theorem exactOccSetExactLetterWords_singleton (v : List α) (r : ℕ) (A : Finset β)
     (n : ℕ) : exactOccSetExactLetterWords {v} r A n = exactOccExactLetterWords v r A n := by
   ext w; simp
@@ -686,20 +708,25 @@ lemma exactOccSetExactLetterWords_def (P : Finset (List α)) (r : ℕ) (A : Fins
 /-- Permutations in `Equiv.Perm (Fin n)` with exact occurrence count `r` of `v`. -/
 def exactOccPerm (v : List α) (r n : ℕ) : Finset (Equiv.Perm (Fin n)) :=
   (Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun ω ↦ patternOccCount v ω.toWord = r
+
 lemma exactOccPerm_def (v : List α) (r n : ℕ) : exactOccPerm v r n =
     (Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun ω ↦ patternOccCount v ω.toWord = r := rfl
+
 @[simp, grind =] theorem mem_exactOccPerm {v : List α} {r n : ℕ} {ω : Equiv.Perm (Fin n)} :
     ω ∈ exactOccPerm v r n ↔ patternOccCount v ω.toWord = r := by simp [exactOccPerm_def]
 
 /-- Permutations in `Equiv.Perm (Fin n)` with exact total occurrence count `r` across `P`. -/
 def exactOccSetPerm (P : Finset (List α)) (r n : ℕ) : Finset (Equiv.Perm (Fin n)) :=
   (Finset.univ : Finset (Equiv.Perm (Fin n))).filter fun ω ↦ patternSetOccCount P ω.toWord = r
+
 lemma exactOccSetPerm_def (P : Finset (List α)) (r n : ℕ) : exactOccSetPerm P r n =
     (Finset.univ : Finset (Equiv.Perm (Fin n))).filter
       fun ω ↦ patternSetOccCount P ω.toWord = r := rfl
+
 @[simp, grind =] theorem mem_exactOccSetPerm {P : Finset (List α)} {r n : ℕ}
     {ω : Equiv.Perm (Fin n)} :
     ω ∈ exactOccSetPerm P r n ↔ patternSetOccCount P ω.toWord = r := by simp [exactOccSetPerm_def]
+
 @[simp, grind =] theorem exactOccSetPerm_singleton (v : List α) (r n : ℕ) :
     exactOccSetPerm {v} r n = exactOccPerm v r n := by ext ω; simp
 
@@ -799,14 +826,17 @@ section Witnesses
 /-- Positive pattern occurrence count witness on `List ℕ`. -/
 theorem patternOccCount_witness_nat : patternOccCount ([1, 2] : List ℕ) [1, 3, 2, 4] = 5 := by
   decide
+
 /-- Positive and negative single-pattern avoidance witnesses on `List ℕ`. -/
 theorem avoidsWordPattern_witness_nat :
     AvoidsWordPattern ([1, 2] : List ℕ) [3, 2, 1] ∧
       ¬ AvoidsWordPattern ([1, 2] : List ℕ) [1, 3, 2, 4] := by decide
+
 /-- Positive and negative pattern-set avoidance witnesses on `List ℕ`. -/
 theorem avoidsWordPatternSet_witness_nat :
     AvoidsWordPatternSet ({[1, 2], [2, 1]} : Finset (List ℕ)) [1, 1, 1] ∧
       ¬ AvoidsWordPatternSet ({[1, 2], [2, 1]} : Finset (List ℕ)) [1, 2, 1] := by decide
+
 /-- Exact word and permutation occurrence count witnesses on `Fin n` (including `n = 0`). -/
 theorem exactOcc_fin_witness :
     (exactOccWords ([0, 1] : List (Fin 2)) 0 (Finset.univ : Finset (Fin 3)) 2).card = 6 ∧

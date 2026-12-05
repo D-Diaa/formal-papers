@@ -7,10 +7,11 @@ import PaperLib.KnotTheory.Concordance.LevineAlgebraicGroup.MetabolicSeifertTris
 /-!
 # PID Metabolic Characterization, Block Sums, and S-Equivalence Invariance
 
-This module provides PID direct-summand characterizations of `IsMetabolicSeifertMatrix`, even-size
-and block orthogonal-sum characterizations for `IsKnotSeifertMatrix` over `ℤ`, `(V - Vᵀ).det ≠ 0`-
-free enlargement cancellation for integer metabolic matrices, and unconditional `S`-equivalence
-invariance of metabolicity and algebraic sliceness under standard Lean axioms.
+This module provides a PID direct-summand characterization of `IsMetabolicSeifertMatrix`,
+even-size for integral square matrices with `(V - Vᵀ).det ≠ 0`, block orthogonal-sum
+characterization for `IsKnotSeifertMatrix` over `ℤ`, enlargement cancellation for integer
+metabolic matrices without determinant hypotheses, and `S`-equivalence invariance of metabolicity
+and algebraic sliceness over `ℤ`.
 
 ## Main results
 
@@ -18,13 +19,16 @@ invariance of metabolicity and algebraic sliceness under standard Lean axioms.
   PID direct-summand metabolizer characterization.
 - `PaperLib.KnotTheory.ConcordanceUnknotLegend.even_card_of_det_sub_transpose_ne_zero` and
   `PaperLib.KnotTheory.ConcordanceUnknotLegend.isKnotSeifertMatrix_fromBlocks_zero_int_iff`:
-  even-size and block orthogonal-sum characterizations for integral knot Seifert matrices.
-- `PaperLib.KnotTheory.ConcordanceUnknotLegend.isMetabolicSeifertMatrix_enlargeColumn_int_iff` and
-  `PaperLib.KnotTheory.ConcordanceUnknotLegend.isMetabolicSeifertMatrix_enlargeRow_int_iff` (with
-  `Fin` variants): `(V - Vᵀ).det ≠ 0`-free enlargement cancellation over `ℤ`.
+  even-size for `(V - Vᵀ).det ≠ 0` and block orthogonal-sum characterization for integral knot
+  Seifert matrices.
+- `PaperLib.KnotTheory.ConcordanceUnknotLegend.isMetabolicSeifertMatrix_enlargeColumn_int_iff`,
+  `PaperLib.KnotTheory.ConcordanceUnknotLegend.isMetabolicSeifertMatrix_enlargeRow_int_iff`,
+  `PaperLib.KnotTheory.ConcordanceUnknotLegend.isMetabolicSeifertMatrix_enlargeColumnFin_int_iff`,
+  `PaperLib.KnotTheory.ConcordanceUnknotLegend.isMetabolicSeifertMatrix_enlargeRowFin_int_iff`:
+  enlargement cancellation for integer metabolic matrices without determinant hypotheses.
 - `PaperLib.KnotTheory.ConcordanceUnknotLegend.sEquivalent_isMetabolicSeifertMatrix_iff` and
   `PaperLib.KnotTheory.ConcordanceUnknotLegend.isAlgebraicallySlice_iff_isMetabolicSeifertMatrix`:
-  unconditional `S`-equivalence invariance of metabolicity and algebraic sliceness over `ℤ`.
+  `S`-equivalence invariance of metabolicity and algebraic sliceness over `ℤ`.
 
 ## References
 

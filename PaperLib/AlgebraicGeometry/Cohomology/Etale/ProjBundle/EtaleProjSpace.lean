@@ -1303,8 +1303,9 @@ private theorem projSpaceEtaleCohomology_ind (Ω : Type u) [Field Ω] [IsSepClos
                 (AddEquiv.ofBijective _ (htoH'_bij i r)).symm.injective.subsingleton
               exact (F.cohomologyPresheafObjIsoH (r + 2)
                 hT).addCommGroupIsoToAddEquiv.symm.injective.subsingleton
-/-- **Étale cohomology of $\mathbb{P}^{N-1}_\Omega$ in even degrees $0 \le 2j < 2N$**: the
-canonical map $a \mapsto \pi^*(a) \smile \xi^j$ is an isomorphism of abelian groups
+/-- **Étale cohomology of $\mathbb{P}^{N-1}_\Omega$ in even degrees $0 \le 2j < 2N$**: assuming
+`IsEtaleAffineAcyclic` and `HasHyperplaneGysin` for all $1 \le d < N$, the canonical map
+$a \mapsto \pi^*(a) \smile \xi^j$ is an isomorphism of abelian groups
 $H^0_{\mathrm{ét}}(\mathrm{Spec}(\Omega), \mu_n^{\otimes (i - j)}) \xrightarrow{\sim}
 H^{2j}_{\mathrm{ét}}(\mathbb{P}^{N-1}_\Omega, \mu_n^{\otimes i})$. -/
 def projSpaceEtaleCohomologyEvenEquiv (Ω : Type u) [Field Ω] [IsSepClosed Ω]
@@ -1325,7 +1326,8 @@ def projSpaceEtaleCohomologyEvenEquiv (Ω : Type u) [Field Ω] [IsSepClosed Ω]
       projSpaceCohomologyTermMap (Spec (.of Ω)) N n (isUnitSpecOfField hn) i j 0 a :=
   AddEquiv.ofBijective_apply _ _ _
 /-- **Vanishing of étale cohomology of $\mathbb{P}^{N-1}_\Omega$** in all odd degrees and all
-degrees $q \ge 2N$. -/
+degrees $q \ge 2N$ (for $N \ge 1$), assuming `IsEtaleAffineAcyclic` and `HasHyperplaneGysin` for
+all $1 \le d < N$. -/
 theorem subsingleton_projSpaceEtaleCohomology (Ω : Type u) [Field Ω] [IsSepClosed Ω]
     (N n : ℕ) [NeZero n] (hn : IsUnit (n : Ω)) (hN : 1 ≤ N) (i : ℤ) (q : ℕ)
     (hq : Odd q ∨ 2 * N ≤ q)
@@ -1334,9 +1336,10 @@ theorem subsingleton_projSpaceEtaleCohomology (Ω : Type u) [Field Ω] [IsSepClo
     Subsingleton ((smallEtaleTateTwist (projSpaceOver (Spec (.of Ω)) N) n i).H q) :=
   (projSpaceEtaleCohomology_ind Ω n hn N hN hAff hGysin).2 i q hq
 /-- **Triviality of the $\mathrm{GL}_N(\Omega)$-action on
-$H^q_{\mathrm{ét}}(\mathbb{P}^{N-1}_\Omega,
-\mu_n^{\otimes i})$**: every $g \in \mathrm{GL}_N(\Omega)$ acts as the identity in every degree
-$q \in \mathbb{N}$ and twist $i \in \mathbb{Z}$. -/
+$H^q_{\mathrm{ét}}(\mathbb{P}^{N-1}_\Omega, \mu_n^{\otimes i})$**: for $N \ge 1$, assuming
+`IsEtaleAffineAcyclic` and `HasHyperplaneGysin` for all $1 \le d < N$, every
+$g \in \mathrm{GL}_N(\Omega)$ acts as the identity in every degree $q \in \mathbb{N}$ and twist
+$i \in \mathbb{Z}$. -/
 theorem projSpaceEtaleCohomology_gl_trivial (Ω : Type u) [Field Ω] [IsSepClosed Ω]
     (N n : ℕ) [NeZero n] (hn : IsUnit (n : Ω)) (hN : 1 ≤ N)
     (g : Matrix.GeneralLinearGroup (Fin N) Ω) (i : ℤ) (q : ℕ)

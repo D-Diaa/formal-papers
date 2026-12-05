@@ -131,9 +131,11 @@ theorem computable_list_filter {α β : Type*} [Primcodable α] [Primcodable β]
 
 private lemma computable_rat_ltB : Computable₂ (fun a b : ℚ ↦ decide (a < b)) :=
   Computable₂.mk <| computablePred_rat_lt.decide.of_eq fun _ ↦ rfl
+
 private lemma computable_rat_min : Computable₂ (min : ℚ → ℚ → ℚ) :=
   Computable₂.mk <| (Computable.cond computablePred_rat_le.decide
     Computable.fst Computable.snd).of_eq fun _ ↦ by simp [Bool.cond_eq_ite, min_def]
+
 private lemma computable_rat_max : Computable₂ (max : ℚ → ℚ → ℚ) :=
   Computable₂.mk <| (Computable.cond computablePred_rat_le.decide
     Computable.snd Computable.fst).of_eq fun _ ↦ by simp [Bool.cond_eq_ite, max_def]
@@ -147,6 +149,7 @@ section RatIntervalEvents
 /-- Evaluation of `l : List (ℚ × ℚ)` as `⋃ p ∈ l, [p.1, p.2) ∩ [0, 1)` inside `UnitIco`. -/
 def evalRatIntervalUnion (l : List (ℚ × ℚ)) : Set UnitIco :=
   ⋃ p ∈ l, Subtype.val ⁻¹' Set.Ico (p.1 : ℝ) (p.2 : ℝ)
+
 /-- Definitional unfolding of `evalRatIntervalUnion`. -/
 theorem evalRatIntervalUnion_def (l : List (ℚ × ℚ)) :
     evalRatIntervalUnion l = ⋃ p ∈ l, Subtype.val ⁻¹' Set.Ico (p.1 : ℝ) (p.2 : ℝ) := by rfl
@@ -154,12 +157,15 @@ theorem evalRatIntervalUnion_def (l : List (ℚ × ℚ)) :
 @[grind =] theorem mem_evalRatIntervalUnion_iff {l : List (ℚ × ℚ)} {x : UnitIco} :
     x ∈ evalRatIntervalUnion l ↔ ∃ p ∈ l, (p.1 : ℝ) ≤ x.1 ∧ x.1 < (p.2 : ℝ) := by
   simp only [evalRatIntervalUnion, mem_iUnion, mem_preimage, mem_Ico, exists_prop]
+
 @[simp, grind =] theorem evalRatIntervalUnion_nil : evalRatIntervalUnion [] = ∅ := by
   simp [evalRatIntervalUnion]
+
 @[simp, grind =] theorem evalRatIntervalUnion_cons (p : ℚ × ℚ) (l : List (ℚ × ℚ)) :
     evalRatIntervalUnion (p :: l) =
       Subtype.val ⁻¹' Set.Ico (p.1 : ℝ) (p.2 : ℝ) ∪ evalRatIntervalUnion l := by
   ext x; simp [mem_evalRatIntervalUnion_iff]
+
 @[simp, grind =] theorem evalRatIntervalUnion_append (l₁ l₂ : List (ℚ × ℚ)) :
     evalRatIntervalUnion (l₁ ++ l₂) = evalRatIntervalUnion l₁ ∪ evalRatIntervalUnion l₂ := by
   ext x; simp [mem_evalRatIntervalUnion_iff, or_and_right, exists_or]
@@ -175,6 +181,7 @@ theorem measurableSet_evalRatIntervalUnion (l : List (ℚ × ℚ)) :
 /-- The measure-algebra event in `MeasureAlgebra unitIcoMeasure` represented by `l`. -/
 noncomputable def evalRatEvent (l : List (ℚ × ℚ)) : MeasureAlgebra unitIcoMeasure :=
   MeasureAlgebra.mk unitIcoMeasure (evalRatIntervalUnion l) (measurableSet_evalRatIntervalUnion l)
+
 /-- Definitional unfolding of `evalRatEvent`. -/
 theorem evalRatEvent_def (l : List (ℚ × ℚ)) :
     evalRatEvent l = MeasureAlgebra.mk unitIcoMeasure (evalRatIntervalUnion l)
@@ -187,20 +194,26 @@ private lemma mk_eq_of_set_eq {A B : Set UnitIco} {hA : MeasurableSet A} {hB : M
 
 /-- Syntactic bottom element `[]` representing `∅`. -/
 def ratEventBot : List (ℚ × ℚ) := []
+
 /-- Definitional unfolding of `ratEventBot`. -/
 theorem ratEventBot_def : ratEventBot = [] := by rfl
+
 /-- Syntactic top element `[(0, 1)]` representing `[0, 1)`. -/
 def ratEventTop : List (ℚ × ℚ) := [(0, 1)]
+
 /-- Definitional unfolding of `ratEventTop`. -/
 theorem ratEventTop_def : ratEventTop = [(0, 1)] := by rfl
+
 /-- Syntactic union of rational interval lists. -/
 def ratEventUnion (l₁ l₂ : List (ℚ × ℚ)) : List (ℚ × ℚ) := l₁ ++ l₂
+
 /-- Definitional unfolding of `ratEventUnion`. -/
 theorem ratEventUnion_def (l₁ l₂ : List (ℚ × ℚ)) : ratEventUnion l₁ l₂ = l₁ ++ l₂ := by rfl
 
 /-- Syntactic intersection of two rational interval lists. -/
 def ratEventInter (l₁ l₂ : List (ℚ × ℚ)) : List (ℚ × ℚ) :=
   l₁.flatMap fun p ↦ l₂.map fun q ↦ (max p.1 q.1, min p.2 q.2)
+
 /-- Definitional unfolding of `ratEventInter`. -/
 theorem ratEventInter_def (l₁ l₂ : List (ℚ × ℚ)) :
     ratEventInter l₁ l₂ = l₁.flatMap fun p ↦ l₂.map fun q ↦ (max p.1 q.1, min p.2 q.2) := by rfl
@@ -208,6 +221,7 @@ theorem ratEventInter_def (l₁ l₂ : List (ℚ × ℚ)) :
 /-- Subtract a single half-open interval `[q.1, q.2)` from a list of half-open intervals. -/
 def ratListDiffOne (l : List (ℚ × ℚ)) (q : ℚ × ℚ) : List (ℚ × ℚ) :=
   if q.1 < q.2 then l.flatMap fun p ↦ [(p.1, min p.2 q.1), (max p.1 q.2, p.2)] else l
+
 /-- Definitional unfolding of `ratListDiffOne`. -/
 theorem ratListDiffOne_def (l : List (ℚ × ℚ)) (q : ℚ × ℚ) : ratListDiffOne l q =
     if q.1 < q.2 then l.flatMap fun p ↦ [(p.1, min p.2 q.1), (max p.1 q.2, p.2)] else l := by rfl
@@ -215,6 +229,7 @@ theorem ratListDiffOne_def (l : List (ℚ × ℚ)) (q : ℚ × ℚ) : ratListDif
 /-- Syntactic complement of a rational interval list inside `[0, 1)`. -/
 def ratEventCompl (l : List (ℚ × ℚ)) : List (ℚ × ℚ) :=
   l.foldr (fun q acc ↦ ratListDiffOne acc q) ratEventTop
+
 /-- Definitional unfolding of `ratEventCompl`. -/
 theorem ratEventCompl_def (l : List (ℚ × ℚ)) :
     ratEventCompl l = l.foldr (fun q acc ↦ ratListDiffOne acc q) ratEventTop := by rfl
@@ -222,6 +237,7 @@ theorem ratEventCompl_def (l : List (ℚ × ℚ)) :
 /-- Syntactic symmetric difference of two rational interval lists inside `[0, 1)`. -/
 def ratEventSymmDiff (l₁ l₂ : List (ℚ × ℚ)) : List (ℚ × ℚ) :=
   ratEventUnion (ratEventInter l₁ (ratEventCompl l₂)) (ratEventInter (ratEventCompl l₁) l₂)
+
 /-- Definitional unfolding of `ratEventSymmDiff`. -/
 theorem ratEventSymmDiff_def (l₁ l₂ : List (ℚ × ℚ)) : ratEventSymmDiff l₁ l₂ =
     ratEventUnion (ratEventInter l₁ (ratEventCompl l₂)) (ratEventInter (ratEventCompl l₁) l₂) := by
@@ -230,6 +246,7 @@ theorem ratEventSymmDiff_def (l₁ l₂ : List (ℚ × ℚ)) : ratEventSymmDiff 
 /-- Exact computable rational measure of a finite union of rational intervals on `UnitIco`. -/
 def ratIntervalUnionMeasure (l : List (ℚ × ℚ)) : ℚ :=
   1 - ((ratEventCompl l).map fun p ↦ max (0 : ℚ) (p.2 - p.1)).sum
+
 /-- Definitional unfolding of `ratIntervalUnionMeasure`. -/
 theorem ratIntervalUnionMeasure_def (l : List (ℚ × ℚ)) : ratIntervalUnionMeasure l =
     1 - ((ratEventCompl l).map fun p ↦ max (0 : ℚ) (p.2 - p.1)).sum := by rfl
@@ -403,6 +420,7 @@ private lemma computable_ratListDiffOne : Computable₂ ratListDiffOne := by
 
 /-- `ratEventUnion` is computable. -/
 theorem computable_ratEventUnion : Computable₂ ratEventUnion := Computable.list_append
+
 /-- `ratEventInter` is computable. -/
 theorem computable_ratEventInter : Computable₂ ratEventInter :=
   Computable₂.mk <| computable_list_flatMap Computable.fst <| Computable.to₂ <|
@@ -411,11 +429,13 @@ theorem computable_ratEventInter : Computable₂ ratEventInter :=
         (Computable.fst.comp Computable.snd)).pair
       (computable_rat_min.comp (Computable.snd.comp (Computable.snd.comp Computable.fst))
         (Computable.snd.comp Computable.snd))
+
 /-- `ratEventCompl` is computable. -/
 theorem computable_ratEventCompl : Computable ratEventCompl :=
   (computable_list_foldr Computable.id (Computable.const ratEventTop)
     (computable_ratListDiffOne.comp (Computable.snd.comp Computable.snd)
       (Computable.fst.comp Computable.snd)).to₂).of_eq fun _ ↦ rfl
+
 /-- `ratEventSymmDiff` is computable. -/
 theorem computable_ratEventSymmDiff : Computable₂ ratEventSymmDiff :=
   Computable₂.mk <| computable_ratEventUnion.comp
@@ -585,6 +605,7 @@ theorem evalRatSimpleRV_def {α : Type*} [Inhabited α] [MeasurableSpace α]
 
 /-- Code for the constant random variable taking value `a` everywhere on `[0, 1)`. -/
 def ratSimpleConst {α : Type*} (a : α) : List ((ℚ × ℚ) × α) := [((0, 1), a)]
+
 /-- Definitional unfolding of `ratSimpleConst`. -/
 theorem ratSimpleConst_def {α : Type*} (a : α) : ratSimpleConst a = [((0, 1), a)] := by rfl
 
@@ -599,6 +620,7 @@ theorem ratSimpleConst_def {α : Type*} (a : α) : ratSimpleConst a = [((0, 1), 
 /-- Code for the two-piece simple function taking value `a` on `[0, 1/2)` and `b` on `[1/2, 1)`. -/
 def ratSimpleTwoPiece {α : Type*} (a b : α) : List ((ℚ × ℚ) × α) :=
   [((0, 1 / 2), a), ((1 / 2, 1), b)]
+
 /-- Definitional unfolding of `ratSimpleTwoPiece`. -/
 theorem ratSimpleTwoPiece_def {α : Type*} (a b : α) :
     ratSimpleTwoPiece a b = [((0, 1 / 2), a), ((1 / 2, 1), b)] := by rfl
@@ -789,6 +811,7 @@ section ParameterizedRatSimpleRV
 /-- Pointwise evaluation of a `ℕ`-valued rational simple code pushed forward along `e : ℕ → M`. -/
 noncomputable def evalRatSimpleOn {M : Type*} (e : ℕ → M) (l : List ((ℚ × ℚ) × ℕ))
     (x : UnitIco) : M := e (evalRatSimple l x)
+
 /-- Definitional unfolding of `evalRatSimpleOn`. -/
 theorem evalRatSimpleOn_def {M : Type*} (e : ℕ → M) (l : List ((ℚ × ℚ) × ℕ)) (x : UnitIco) :
     evalRatSimpleOn e l x = e (evalRatSimple l x) := by rfl
@@ -803,6 +826,7 @@ theorem measurable_evalRatSimpleOn {M : Type*} [MeasurableSpace M]
 noncomputable def evalRatSimpleOnRV {M : Type*} [MeasurableSpace M]
     (e : ℕ → M) (l : List ((ℚ × ℚ) × ℕ)) : RandomVar M unitIcoMeasure :=
   RandomVar.mk unitIcoMeasure (evalRatSimpleOn e l) (measurable_evalRatSimpleOn e l)
+
 /-- Definitional unfolding of `evalRatSimpleOnRV`. -/
 theorem evalRatSimpleOnRV_def {M : Type*} [MeasurableSpace M]
     (e : ℕ → M) (l : List ((ℚ × ℚ) × ℕ)) : evalRatSimpleOnRV e l =

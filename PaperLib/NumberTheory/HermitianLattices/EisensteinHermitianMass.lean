@@ -113,33 +113,57 @@ namespace EisensteinInt
 def omega : EisensteinInt := ⟨0, 1⟩
 
 instance instZero : Zero EisensteinInt := ⟨⟨0, 0⟩⟩
+
 instance instOne : One EisensteinInt := ⟨⟨1, 0⟩⟩
+
 instance instAdd : Add EisensteinInt := ⟨fun z w ↦ ⟨z.re + w.re, z.im + w.im⟩⟩
+
 instance instNeg : Neg EisensteinInt := ⟨fun z ↦ ⟨-z.re, -z.im⟩⟩
+
 instance instSub : Sub EisensteinInt := ⟨fun z w ↦ ⟨z.re - w.re, z.im - w.im⟩⟩
+
 instance instMul : Mul EisensteinInt :=
   ⟨fun z w ↦ ⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re - z.im * w.im⟩⟩
+
 instance instNatCast : NatCast EisensteinInt := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 instance instIntCast : IntCast EisensteinInt := ⟨fun k ↦ ⟨k, 0⟩⟩
 
 @[simp] theorem omega_re : omega.re = 0 := rfl
+
 @[simp] theorem omega_im : omega.im = 1 := rfl
+
 @[simp] theorem zero_re : (0 : EisensteinInt).re = 0 := rfl
+
 @[simp] theorem zero_im : (0 : EisensteinInt).im = 0 := rfl
+
 @[simp] theorem one_re : (1 : EisensteinInt).re = 1 := rfl
+
 @[simp] theorem one_im : (1 : EisensteinInt).im = 0 := rfl
+
 @[simp] theorem add_re (z w : EisensteinInt) : (z + w).re = z.re + w.re := rfl
+
 @[simp] theorem add_im (z w : EisensteinInt) : (z + w).im = z.im + w.im := rfl
+
 @[simp] theorem neg_re (z : EisensteinInt) : (-z).re = -z.re := rfl
+
 @[simp] theorem neg_im (z : EisensteinInt) : (-z).im = -z.im := rfl
+
 @[simp] theorem sub_re (z w : EisensteinInt) : (z - w).re = z.re - w.re := rfl
+
 @[simp] theorem sub_im (z w : EisensteinInt) : (z - w).im = z.im - w.im := rfl
+
 @[simp] theorem mul_re (z w : EisensteinInt) : (z * w).re = z.re * w.re - z.im * w.im := rfl
+
 @[simp] theorem mul_im (z w : EisensteinInt) :
     (z * w).im = z.re * w.im + z.im * w.re - z.im * w.im := rfl
+
 @[simp] theorem natCast_re (n : ℕ) : (n : EisensteinInt).re = n := rfl
+
 @[simp] theorem natCast_im (n : ℕ) : (n : EisensteinInt).im = 0 := rfl
+
 @[simp] theorem intCast_re (k : ℤ) : (k : EisensteinInt).re = k := rfl
+
 @[simp] theorem intCast_im (k : ℤ) : (k : EisensteinInt).im = 0 := rfl
 
 instance instCommRing : CommRing EisensteinInt where
@@ -203,6 +227,7 @@ instance instStar : Star EisensteinInt where
   star z := ⟨z.re - z.im, -z.im⟩
 
 @[simp] theorem star_re (z : EisensteinInt) : (star z).re = z.re - z.im := rfl
+
 @[simp] theorem star_im (z : EisensteinInt) : (star z).im = -z.im := rfl
 
 instance instStarRing : StarRing EisensteinInt where
@@ -224,6 +249,7 @@ def eisensteinNorm (z : EisensteinInt) : ℤ :=
   z.re ^ 2 - z.re * z.im + z.im ^ 2
 
 @[simp] theorem eisensteinNorm_zero : eisensteinNorm 0 = 0 := rfl
+
 @[simp] theorem eisensteinNorm_one : eisensteinNorm 1 = 1 := rfl
 
 /-- Cyclotomic relation `ω² + ω + 1 = 0` in `EisensteinInt`
@@ -389,6 +415,7 @@ def unitsEquivFin6 : EisensteinIntˣ ≃ Fin 6 where
 noncomputable def omegaComplex : ℂ := ⟨-(1 / 2), Real.sqrt 3 / 2⟩
 
 @[simp] theorem omegaComplex_re : omegaComplex.re = -(1 / 2) := rfl
+
 @[simp] theorem omegaComplex_im : omegaComplex.im = Real.sqrt 3 / 2 := rfl
 
 private lemma omegaComplex_sq : omegaComplex * omegaComplex = -1 - omegaComplex := by

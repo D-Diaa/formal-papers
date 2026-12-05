@@ -33,27 +33,43 @@ section ConcreteCalculations
 namespace Heisenberg
 variable {R : Type*} [CommRing R]
 private instance : One (Heisenberg R) := ⟨⟨0, 0, 0⟩⟩
+
 private instance : Mul (Heisenberg R) := ⟨fun x y ↦ ⟨x.a + y.a, x.b + y.b, x.c + y.c + x.a * y.b⟩⟩
+
 private instance : Inv (Heisenberg R) := ⟨fun x ↦ ⟨-x.a, -x.b, -x.c + x.a * x.b⟩⟩
+
 @[simp] private lemma one_a : (1 : Heisenberg R).a = 0 := rfl
+
 @[simp] private lemma one_b : (1 : Heisenberg R).b = 0 := rfl
+
 @[simp] private lemma one_c : (1 : Heisenberg R).c = 0 := rfl
+
 @[simp] private lemma mul_a (x y : Heisenberg R) : (x * y).a = x.a + y.a := rfl
+
 @[simp] private lemma mul_b (x y : Heisenberg R) : (x * y).b = x.b + y.b := rfl
+
 @[simp] private lemma mul_c (x y : Heisenberg R) : (x * y).c = x.c + y.c + x.a * y.b := rfl
+
 @[simp] private lemma inv_a (x : Heisenberg R) : x⁻¹.a = -x.a := rfl
+
 @[simp] private lemma inv_b (x : Heisenberg R) : x⁻¹.b = -x.b := rfl
+
 @[simp] private lemma inv_c (x : Heisenberg R) : x⁻¹.c = -x.c + x.a * x.b := rfl
+
 private instance : Group (Heisenberg R) :=
   { mul_assoc := fun _ _ _ ↦ by ext <;> simp <;> ring, one_mul := fun _ ↦ by ext <;> simp,
     mul_one := fun _ ↦ by ext <;> simp, inv_mul_cancel := fun _ ↦ by ext <;> simp }
+
 variable (R) in
 private def freeTwoLift : FreeGroup (Fin 2) →* Heisenberg R :=
   FreeGroup.lift fun i ↦ if i = 0 then ⟨1, 0, 0⟩ else ⟨0, 1, 0⟩
+
 @[simp] private lemma freeTwoLift_of_zero :
     freeTwoLift R (FreeGroup.of 0) = ⟨1, 0, 0⟩ := by simp [freeTwoLift]
+
 @[simp] private lemma freeTwoLift_of_one :
     freeTwoLift R (FreeGroup.of 1) = ⟨0, 1, 0⟩ := by simp [freeTwoLift]
+
 private lemma ab_zero_of_mem_commutator {w : FreeGroup (Fin 2)}
     (hw : w ∈ commutator (FreeGroup (Fin 2))) :
     (freeTwoLift R w).a = 0 ∧ (freeTwoLift R w).b = 0 :=
@@ -76,10 +92,12 @@ private lemma commute_closure_pair {Q : Type*} [Group Q] {x y : Q} (hxy : Commut
       (Commute.one_right _) (fun _ _ _ _ ha hb ↦ ha.mul_right hb) (fun _ _ ha ↦ ha.inv_right) hv
   exact fun u hu v hv ↦ Subgroup.closure_induction (fun z hz ↦ hg0 z hz v hv)
     (Commute.one_left _) (fun _ _ _ _ ha hb ↦ ha.mul_left hb) (fun _ _ ha ↦ ha.inv_left) hu
+
 private def basicCommTwo : commutator (FreeGroup (Fin 2)) :=
   ⟨⁅FreeGroup.of (0 : Fin 2), FreeGroup.of (1 : Fin 2)⁆, by
     rw [commutator_def]
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)⟩
+
 private lemma commutator_freeTwo_zpow_surjective (x : commutator (FreeGroup (Fin 2))) :
     ∃ n : ℤ, QuotientGroup.mk (s := ⁅(⊤ : Subgroup (FreeGroup (Fin 2))),
         commutator (FreeGroup (Fin 2))⁆.subgroupOf (commutator (FreeGroup (Fin 2)))) x =
@@ -119,6 +137,7 @@ private lemma commutator_freeTwo_zpow_surjective (x : commutator (FreeGroup (Fin
   have hn' : QuotientGroup.mk (s := N) (basicCommTwo.1 ^ n) = QuotientGroup.mk (s := N) w := by
     simpa [π] using hn
   rw [QuotientGroup.eq] at hn'; simpa using N.inv_mem hn'
+
 private lemma freeTwoLift_c_eq_zero_of_ab_zero {R : Type*} [CommRing R]
     {K : Subgroup (FreeGroup (Fin 2))} [K.Normal]
     (hK : ∀ r ∈ K, (freeTwoLift R r).a = 0 ∧ (freeTwoLift R r).b = 0)
@@ -131,12 +150,14 @@ private lemma freeTwoLift_c_eq_zero_of_ab_zero {R : Type*} [CommRing R]
     (by simp) (fun u _ hu _ ihu ihv ↦ by
       simp [(hK u (Subgroup.commutator_le_right ⊤ K hu)).1, ihu, ihv])
     (fun u hu ihu ↦ by simp [(hK u (Subgroup.commutator_le_right ⊤ K hu)).1, ihu]) hw
+
 /-- The basic commutator `[x_0, x_1]` in `FreeGroup (Fin 2)` does not lie in `[F₂, [F₂, F₂]]`. -/
 theorem basic_commutator_notMem_mutualCommutator :
     ⁅FreeGroup.of (0 : Fin 2), FreeGroup.of (1 : Fin 2)⁆ ∉
       ⁅(⊤ : Subgroup (FreeGroup (Fin 2))), commutator (FreeGroup (Fin 2))⁆ := fun hmem ↦ by
   have h0 := freeTwoLift_c_eq_zero_of_ab_zero (R := ℤ) (fun _ ↦ ab_zero_of_mem_commutator) hmem
   simp [commutatorElement_def] at h0
+
 private def heisCenterLift {R : Type*} [CommRing R] {H K : Subgroup (FreeGroup (Fin 2))} [K.Normal]
     [(⁅(⊤ : Subgroup (FreeGroup (Fin 2))), K⁆.subgroupOf H).Normal] (hHK : H ≤ K)
     (hK : ∀ r ∈ K, (freeTwoLift R r).a = 0 ∧ (freeTwoLift R r).b = 0) :
@@ -144,6 +165,7 @@ private def heisCenterLift {R : Type*} [CommRing R] {H K : Subgroup (FreeGroup (
   QuotientGroup.lift _ ⟨⟨fun x ↦ Multiplicative.ofAdd (freeTwoLift R x.1).c, rfl⟩, fun x y ↦ by
       simp [Subgroup.coe_mul, (hK x.1 (hHK x.2)).1, ofAdd_add]⟩
     fun x hx ↦ ofAdd_eq_one.2 (freeTwoLift_c_eq_zero_of_ab_zero hK hx)
+
 /-- **Rank-2 Free-Abelian Hopf Quotient**: `[F₂, F₂] ⧸ [F₂, [F₂, F₂]] ≃* Multiplicative ℤ`. -/
 def commutatorFreeTwoQuotientMulEquiv : commutator (FreeGroup (Fin 2)) ⧸
       ⁅(⊤ : Subgroup (FreeGroup (Fin 2))),
@@ -163,6 +185,7 @@ def commutatorFreeTwoQuotientMulEquiv : commutator (FreeGroup (Fin 2)) ⧸
       rw [hn, hq, zpow_zero, Subgroup.mem_bot],
      fun m ↦ ⟨(QuotientGroup.mk basicCommTwo) ^ m.toAdd, by
       rw [map_zpow, hc0, ← ofAdd_zsmul, zsmul_one, Int.cast_id, ofAdd_toAdd]⟩⟩
+
 /-- **Second Homology of `F₂^ab`**: `H₂(F₂^ab, ℤ) ≃+ Additive ([F₂, F₂] ⧸ [F₂, [F₂, F₂]])`. -/
 def H2AbelianizationFreeTwoAddEquiv :
     groupHomology (Rep.trivial ℤ (Group.Abelianization (FreeGroup (Fin 2))) ℤ) 2 ≃+
@@ -191,16 +214,20 @@ def H2AbelianizationFreeTwoAddEquiv :
       obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective q
       exact ⟨QuotientGroup.mk ⟨c.1, (Group.Abelianization.ker_of F₂).symm ▸ c.2, c.2⟩,
         rfl⟩⟩).toAdditive
+
 /-- Standard two-generator free presentation `FreeGroup (Fin 2) →* Multiplicative (ℤ × ℤ)`. -/
 def freeAbelianTwoPres : FreeGroup (Fin 2) →* Multiplicative (ℤ × ℤ) :=
   FreeGroup.lift fun i ↦ if i = 0 then Multiplicative.ofAdd (1, 0) else Multiplicative.ofAdd (0, 1)
+
 /-- Defining expression for `groupHomology.freeAbelianTwoPres`. -/
 theorem freeAbelianTwoPres_def : freeAbelianTwoPres = FreeGroup.lift fun i ↦
     if i = 0 then Multiplicative.ofAdd (1, 0) else Multiplicative.ofAdd (0, 1) := (rfl)
+
 /-- `groupHomology.freeAbelianTwoPres` is surjective onto `Multiplicative (ℤ × ℤ)`. -/
 theorem freeAbelianTwoPres_surjective : Function.Surjective freeAbelianTwoPres := fun m ↦ by
   refine ⟨FreeGroup.of 0 ^ m.toAdd.1 * FreeGroup.of 1 ^ m.toAdd.2, ?_⟩
   apply Multiplicative.toAdd.injective; ext <;> simp [freeAbelianTwoPres, toAdd_mul, toAdd_zpow]
+
 private def abFreeTwoMulEquiv : Group.Abelianization (FreeGroup (Fin 2)) ≃* Multiplicative (ℤ × ℤ)
     := by
   let invH : Multiplicative (ℤ × ℤ) →* Group.Abelianization (FreeGroup (Fin 2)) :=
@@ -215,10 +242,12 @@ private def abFreeTwoMulEquiv : Group.Abelianization (FreeGroup (Fin 2)) ≃* Mu
   exact ⟨⟨Group.Abelianization.lift freeAbelianTwoPres, invH, fun g ↦ DFunLike.congr_fun hcomp g,
     fun m ↦ Multiplicative.toAdd.injective <| by
       ext <;> simp [invH, freeAbelianTwoPres, toAdd_mul, toAdd_zpow]⟩, map_mul _⟩
+
 private def h2FreeTwoBridge {k : Type} [CommRing k] :
     groupHomology (Rep.trivial k (Multiplicative (ℤ × ℤ)) k) 2 ≅
       groupHomology (Rep.trivial k (Group.Abelianization (FreeGroup (Fin 2))) k) 2 :=
   mapIso abFreeTwoMulEquiv.symm (LinearEquiv.refl k k) (fun _ ↦ rfl) 2
+
 /-- **Second Integral Homology of `ℤ × ℤ`**: `H₂(Multiplicative (ℤ × ℤ), ℤ) ≃+ ℤ`. -/
 def H2FreeAbelianTwoAddEquiv : groupHomology (Rep.trivial ℤ (Multiplicative (ℤ × ℤ)) ℤ) 2 ≃+ ℤ :=
   (h2FreeTwoBridge (k := ℤ)).toLinearEquiv.toAddEquiv.trans
@@ -226,22 +255,29 @@ def H2FreeAbelianTwoAddEquiv : groupHomology (Rep.trivial ℤ (Multiplicative (�
       (commutatorFreeTwoQuotientMulEquiv.toAdditive.trans
         ⟨⟨fun x ↦ x.toMul.toAdd, fun n ↦ Additive.ofMul (Multiplicative.ofAdd n),
           fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩))
+
 /-- `H₂(Multiplicative (ℤ × ℤ), ℤ)` is nontrivial (`≃+ ℤ`). -/
 theorem nontrivial_H2_freeAbelianTwo :
     Nontrivial (groupHomology (Rep.trivial ℤ (Multiplicative (ℤ × ℤ)) ℤ) 2) :=
   H2FreeAbelianTwoAddEquiv.toEquiv.nontrivial
+
 /-- The Klein four-group `C₂ × C₂ = Multiplicative (ZMod 2) × Multiplicative (ZMod 2)`. -/
 abbrev KleinFour : Type := Multiplicative (ZMod 2) × Multiplicative (ZMod 2)
+
 /-- Standard free presentation `FreeGroup (Fin 2) →* KleinFour` of `C₂ × C₂`. -/
 def kleinFourPres : FreeGroup (Fin 2) →* KleinFour := FreeGroup.lift fun i ↦
   if i = 0 then (Multiplicative.ofAdd 1, 1) else (1, Multiplicative.ofAdd 1)
+
 /-- Defining expression for `groupHomology.kleinFourPres`. -/
 theorem kleinFourPres_def : kleinFourPres = FreeGroup.lift fun i ↦
     if i = 0 then (Multiplicative.ofAdd 1, 1) else (1, Multiplicative.ofAdd 1) := (rfl)
+
 @[simp, grind =] theorem kleinFourPres_of_zero :
     kleinFourPres (FreeGroup.of 0) = (Multiplicative.ofAdd 1, 1) := by simp [kleinFourPres]
+
 @[simp, grind =] theorem kleinFourPres_of_one :
     kleinFourPres (FreeGroup.of 1) = (1, Multiplicative.ofAdd 1) := by simp [kleinFourPres]
+
 /-- `groupHomology.kleinFourPres` is surjective onto `KleinFour`. -/
 theorem kleinFourPres_surjective : Function.Surjective kleinFourPres := fun ⟨x, y⟩ ↦ by
   have h2 : ∀ z : Multiplicative (ZMod 2), z.toAdd = 0 ∨ z.toAdd = 1 := fun z ↦ by
@@ -251,6 +287,7 @@ theorem kleinFourPres_surjective : Function.Surjective kleinFourPres := fun ⟨x
     ⟨FreeGroup.of 1, by ext <;> simp [kleinFourPres, hx0, hy1]⟩,
     ⟨FreeGroup.of 0, by ext <;> simp [kleinFourPres, hx1, hy0]⟩,
     ⟨FreeGroup.of 0 * FreeGroup.of 1, by ext <;> simp [kleinFourPres, hx1, hy1]⟩]
+
 private lemma freeTwoLift_zmod2_mem_ker {w : FreeGroup (Fin 2)} (hw : w ∈ kleinFourPres.ker) :
     (freeTwoLift (ZMod 2) w).a = 0 ∧ (freeTwoLift (ZMod 2) w).b = 0 := by
   let proj : Heisenberg (ZMod 2) →* KleinFour :=
@@ -260,6 +297,7 @@ private lemma freeTwoLift_zmod2_mem_ker {w : FreeGroup (Fin 2)} (hw : w ∈ klei
     FreeGroup.ext_hom _ _ fun i ↦ by fin_cases i <;> rfl
   have h := (DFunLike.congr_fun hcomp w).trans (MonoidHom.mem_ker.1 hw)
   exact ⟨ofAdd_eq_one.1 (Prod.ext_iff.1 h).1, ofAdd_eq_one.1 (Prod.ext_iff.1 h).2⟩
+
 private lemma basic_commutator_sq_mem_mutual_kleinFour :
     ⁅FreeGroup.of (0 : Fin 2), FreeGroup.of (1 : Fin 2)⁆ ^ 2 ∈
       ⁅(⊤ : Subgroup (FreeGroup (Fin 2))), kleinFourPres.ker⁆ := by
@@ -274,6 +312,7 @@ private lemma basic_commutator_sq_mem_mutual_kleinFour :
   exact hid ▸ Subgroup.mul_mem _
     (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator (Subgroup.mem_top x) hxy_ker))
     (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator (Subgroup.mem_top y) hx2))
+
 /-- **Klein-Four Hopf Quotient Calculation**: Hopf quotient of `kleinFourPres` `≃+ ZMod 2`. -/
 def kleinFourHopfAddEquiv : Additive (↥(kleinFourPres.ker ⊓ commutator (FreeGroup (Fin 2))) ⧸
       ⁅(⊤ : Subgroup (FreeGroup (Fin 2))), kleinFourPres.ker⁆.subgroupOf
@@ -314,15 +353,19 @@ def kleinFourHopfAddEquiv : Additive (↥(kleinFourPres.ker ⊓ commutator (Free
       rcases hq with ⟨m, rfl⟩
       rw [hqn, mul_comm, mul_smul, hg₀2, smul_zero, AddSubgroup.mem_bot],
      fun z ↦ ⟨z.val • g₀, by rw [map_nsmul, hfg₀, nsmul_one, ZMod.natCast_zmod_val]⟩⟩
+
 /-- **Second Integral Homology of the Klein Four-Group**: `H₂(KleinFour, ℤ) ≃+ ZMod 2`. -/
 def H2KleinFourAddEquiv : groupHomology (Rep.trivial ℤ KleinFour ℤ) 2 ≃+ ZMod 2 :=
   (hopfFreeAddEquiv kleinFourPres kleinFourPres_surjective).trans kleinFourHopfAddEquiv
+
 /-- `H₂(KleinFour, ℤ)` has cardinality `2`. -/
 theorem natCard_H2_kleinFour : Nat.card (groupHomology (Rep.trivial ℤ KleinFour ℤ) 2) = 2 :=
   (Nat.card_congr H2KleinFourAddEquiv.toEquiv).trans (Nat.card_zmod 2)
+
 /-- `H₂(KleinFour, ℤ)` is nontrivial, in contrast with `isZero_H2_cyclicTwo` (`H₂(C₂, ℤ) = 0`). -/
 theorem nontrivial_H2_kleinFour : Nontrivial (groupHomology (Rep.trivial ℤ KleinFour ℤ) 2) :=
   H2KleinFourAddEquiv.toEquiv.nontrivial
+
 /-- Second integral homology `H₂(C₂, ℤ)` of the cyclic group of order `2` vanishes. -/
 theorem isZero_H2_cyclicTwo :
     IsZero (groupHomology (Rep.trivial ℤ (Multiplicative (ZMod 2)) ℤ) 2) :=

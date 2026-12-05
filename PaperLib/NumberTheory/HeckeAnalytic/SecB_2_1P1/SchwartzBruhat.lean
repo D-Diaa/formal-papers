@@ -93,11 +93,15 @@ theorem expPullback_def (φ : ℝ → ℂ) : expPullback φ = fun x ↦ φ (Real
 theorem expPullback_apply (φ : ℝ → ℂ) (x : ℝ) : expPullback φ x = φ (Real.exp x) := rfl
 
 @[simp] theorem expPullback_zero : expPullback (0 : ℝ → ℂ) = 0 := rfl
+
 @[simp] theorem expPullback_add (φ₁ φ₂ : ℝ → ℂ) :
     expPullback (φ₁ + φ₂) = expPullback φ₁ + expPullback φ₂ := rfl
+
 @[simp] theorem expPullback_neg (φ : ℝ → ℂ) : expPullback (-φ) = -expPullback φ := rfl
+
 @[simp] theorem expPullback_sub (φ₁ φ₂ : ℝ → ℂ) :
     expPullback (φ₁ - φ₂) = expPullback φ₁ - expPullback φ₂ := rfl
+
 @[simp] theorem expPullback_smul {𝕜 : Type*} [SMul 𝕜 ℂ] (c : 𝕜) (φ : ℝ → ℂ) :
     expPullback (c • φ) = c • expPullback φ := rfl
 
@@ -125,15 +129,19 @@ theorem logPushforward_expPullback_of_pos (φ : ℝ → ℂ) {t : ℝ} (ht : 0 <
 
 @[simp] theorem logPushforward_zero : logPushforward (0 : ℝ → ℂ) = 0 := by
   ext t; by_cases ht : 0 < t <;> simp [ht, not_lt.mp]
+
 @[simp] theorem logPushforward_add (ψ₁ ψ₂ : ℝ → ℂ) :
     logPushforward (ψ₁ + ψ₂) = logPushforward ψ₁ + logPushforward ψ₂ := by
   ext t; by_cases ht : 0 < t <;> simp [ht, not_lt.mp]
+
 @[simp] theorem logPushforward_neg (ψ : ℝ → ℂ) :
     logPushforward (-ψ) = -logPushforward ψ := by
   ext t; by_cases ht : 0 < t <;> simp [ht, not_lt.mp]
+
 @[simp] theorem logPushforward_sub (ψ₁ ψ₂ : ℝ → ℂ) :
     logPushforward (ψ₁ - ψ₂) = logPushforward ψ₁ - logPushforward ψ₂ := by
   ext t; by_cases ht : 0 < t <;> simp [ht, not_lt.mp]
+
 @[simp] theorem logPushforward_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ]
     (c : 𝕜) (ψ : ℝ → ℂ) : logPushforward (c • ψ) = c • logPushforward ψ := by
   ext t; by_cases ht : 0 < t <;> simp [ht, not_lt.mp]
@@ -374,8 +382,10 @@ theorem eq_zero_of_nonpos (φ : SchwartzBruhatPos) {t : ℝ} (ht : t ≤ 0) : φ
 
 /-- Zero element of `SchwartzBruhatPos`. -/
 instance instZero : Zero SchwartzBruhatPos := ⟨⟨0, IsSchwartzBruhatPos.zero, fun _ _ ↦ rfl⟩⟩
+
 /-- `SchwartzBruhatPos` is inhabited by `0`. -/
 instance instInhabited : Inhabited SchwartzBruhatPos := ⟨0⟩
+
 /-- Pointwise evaluation of `0 : SchwartzBruhatPos`. -/
 instance instIsZeroApply : IsZeroApply SchwartzBruhatPos where
 
@@ -383,6 +393,7 @@ instance instIsZeroApply : IsZeroApply SchwartzBruhatPos where
 instance instNeg : Neg SchwartzBruhatPos :=
   ⟨fun φ ↦ ⟨-φ, φ.isSchwartzBruhatPos'.neg, fun t ht ↦
     show -(φ : ℝ → ℂ) t = 0 by rw [φ.eq_zero_of_nonpos ht, neg_zero]⟩⟩
+
 /-- Pointwise evaluation of negation on `SchwartzBruhatPos`. -/
 instance instIsNegApply : IsNegApply SchwartzBruhatPos where
 
@@ -391,6 +402,7 @@ instance instAdd : Add SchwartzBruhatPos :=
   ⟨fun φ₁ φ₂ ↦ ⟨φ₁ + φ₂, φ₁.isSchwartzBruhatPos'.add φ₂.isSchwartzBruhatPos', fun t ht ↦
     show (φ₁ : ℝ → ℂ) t + φ₂ t = 0 by
       rw [φ₁.eq_zero_of_nonpos ht, φ₂.eq_zero_of_nonpos ht, add_zero]⟩⟩
+
 /-- Pointwise evaluation of addition on `SchwartzBruhatPos`. -/
 instance instIsAddApply : IsAddApply SchwartzBruhatPos where
 
@@ -399,6 +411,7 @@ instance instSub : Sub SchwartzBruhatPos :=
   ⟨fun φ₁ φ₂ ↦ ⟨φ₁ - φ₂, φ₁.isSchwartzBruhatPos'.sub φ₂.isSchwartzBruhatPos', fun t ht ↦
     show (φ₁ : ℝ → ℂ) t - φ₂ t = 0 by
       rw [φ₁.eq_zero_of_nonpos ht, φ₂.eq_zero_of_nonpos ht, sub_zero]⟩⟩
+
 /-- Pointwise evaluation of subtraction on `SchwartzBruhatPos`. -/
 instance instIsSubApply : IsSubApply SchwartzBruhatPos where
 
@@ -407,6 +420,7 @@ instance instSMul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ] [SMul
     SMul 𝕜 SchwartzBruhatPos :=
   ⟨fun c φ ↦ ⟨c • (φ : ℝ → ℂ), φ.isSchwartzBruhatPos'.smul c, fun t ht ↦
     show c • (φ : ℝ → ℂ) t = 0 by rw [φ.eq_zero_of_nonpos ht, smul_zero]⟩⟩
+
 /-- Pointwise evaluation of scalar multiplication on `SchwartzBruhatPos`. -/
 instance instIsSMulApply {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ] [SMulCommClass ℝ 𝕜 ℂ] :
     IsSMulApply 𝕜 SchwartzBruhatPos where
@@ -425,6 +439,7 @@ instance instNSMul : SMul ℕ SchwartzBruhatPos :=
       funext fun t ↦ (Nat.cast_smul_eq_nsmul ℝ n (φ t)).symm
     rw [heq]; exact φ.isSchwartzBruhatPos'.smul (n : ℝ),
     fun t ht ↦ show n • (φ : ℝ → ℂ) t = 0 by rw [φ.eq_zero_of_nonpos ht, smul_zero]⟩⟩
+
 /-- Pointwise evaluation of `ℕ`-scalar multiplication on `SchwartzBruhatPos`. -/
 instance instIsSMulApplyNat : IsSMulApply ℕ SchwartzBruhatPos where
 
@@ -435,6 +450,7 @@ instance instZSMul : SMul ℤ SchwartzBruhatPos :=
       funext fun t ↦ (Int.cast_smul_eq_zsmul ℝ n (φ t)).symm
     rw [heq]; exact φ.isSchwartzBruhatPos'.smul (n : ℝ),
     fun t ht ↦ show n • (φ : ℝ → ℂ) t = 0 by rw [φ.eq_zero_of_nonpos ht, smul_zero]⟩⟩
+
 /-- Pointwise evaluation of `ℤ`-scalar multiplication on `SchwartzBruhatPos`. -/
 instance instIsSMulApplyInt : IsSMulApply ℤ SchwartzBruhatPos where
 
@@ -892,28 +908,36 @@ theorem HasBackwardSemiExpDecay.comp_mul_left {c : ℝ} (hc : 0 < c) {φ : ℝ �
 /-- Zero satisfies `HasExpDecayPos`. -/
 theorem HasExpDecayPos.zero : HasExpDecayPos 0 :=
   ⟨HasForwardSemiExpDecay.zero, HasBackwardSemiExpDecay.zero⟩
+
 /-- `HasExpDecayPos` is closed under addition. -/
 theorem HasExpDecayPos.add {φ₁ φ₂ : ℝ → ℂ} (h₁ : HasExpDecayPos φ₁) (h₂ : HasExpDecayPos φ₂) :
     HasExpDecayPos (φ₁ + φ₂) := ⟨h₁.1.add h₂.1, h₁.2.add h₂.2⟩
+
 /-- `HasExpDecayPos` is closed under negation. -/
 theorem HasExpDecayPos.neg {φ : ℝ → ℂ} (h : HasExpDecayPos φ) : HasExpDecayPos (-φ) :=
   ⟨h.1.neg, h.2.neg⟩
+
 /-- `HasExpDecayPos` is closed under subtraction. -/
 theorem HasExpDecayPos.sub {φ₁ φ₂ : ℝ → ℂ} (h₁ : HasExpDecayPos φ₁) (h₂ : HasExpDecayPos φ₂) :
     HasExpDecayPos (φ₁ - φ₂) := ⟨h₁.1.sub h₂.1, h₁.2.sub h₂.2⟩
+
 /-- `HasExpDecayPos` is closed under complex scalar multiplication. -/
 theorem HasExpDecayPos.smul (c : ℂ) {φ : ℝ → ℂ} (h : HasExpDecayPos φ) :
     HasExpDecayPos (c • φ) := ⟨h.1.smul c, h.2.smul c⟩
+
 /-- `HasExpDecayPos` is preserved by `eulerHomogOp`. -/
 theorem HasExpDecayPos.eulerHomogOp {φ : ℝ → ℂ} (h : HasExpDecayPos φ) :
     HasExpDecayPos (MeasureTheory.eulerHomogOp φ) := ⟨h.1.eulerHomogOp, h.2.eulerHomogOp⟩
+
 /-- `HasExpDecayPos` is preserved by `eulerHomogOp^[n]`. -/
 theorem HasExpDecayPos.eulerHomogOp_iterate (n : ℕ) {φ : ℝ → ℂ} (h : HasExpDecayPos φ) :
     HasExpDecayPos (MeasureTheory.eulerHomogOp^[n] φ) :=
   ⟨h.1.eulerHomogOp_iterate n, h.2.eulerHomogOp_iterate n⟩
+
 /-- `HasExpDecayPos` is preserved by positive multiplicative dilations `t ↦ φ (c * t)`. -/
 theorem HasExpDecayPos.comp_mul_left {c : ℝ} (hc : 0 < c) {φ : ℝ → ℂ} (h : HasExpDecayPos φ) :
     HasExpDecayPos (fun t ↦ φ (c * t)) := ⟨h.1.comp_mul_left hc, h.2.comp_mul_left hc⟩
+
 /-- `HasExpDecayPos` is preserved by multiplicative inversion `t ↦ φ t⁻¹`. -/
 theorem HasExpDecayPos.comp_inv {φ : ℝ → ℂ} (h : HasExpDecayPos φ) :
     HasExpDecayPos (fun t ↦ φ t⁻¹) := (hasExpDecayPos_iff_comp_inv φ).2 h

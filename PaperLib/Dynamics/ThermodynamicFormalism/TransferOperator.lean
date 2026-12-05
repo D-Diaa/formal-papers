@@ -37,9 +37,11 @@ variable {α : Type*}
 /-- The Ruelle transfer matrix of `M` and `φ`, with entries `M i j * Real.exp (φ (i, j))`. -/
 noncomputable def ruelleMatrix (M : Matrix α α ℝ) (φ : α × α → ℝ) : Matrix α α ℝ :=
   Matrix.of fun i j ↦ M i j * Real.exp (φ (i, j))
+
 /-- Definitional unfolding of `ruelleMatrix`. -/
 lemma ruelleMatrix_def (M : Matrix α α ℝ) (φ : α × α → ℝ) :
     ruelleMatrix M φ = Matrix.of fun i j ↦ M i j * Real.exp (φ (i, j)) := rfl
+
 /-- Entrywise evaluation of `ruelleMatrix`. -/
 @[simp, grind =] lemma ruelleMatrix_apply (M : Matrix α α ℝ) (φ : α × α → ℝ) (i j : α) :
     ruelleMatrix M φ i j = M i j * Real.exp (φ (i, j)) := rfl
@@ -135,9 +137,11 @@ variable {α : Type*} [Fintype α]
 /-- The finite-state Ruelle transfer operator `f ↦ ruelleMatrix M φ *ᵥ f`. -/
 noncomputable def ruelleOp (M : Matrix α α ℝ) (φ : α × α → ℝ) (f : α → ℝ) : α → ℝ :=
   ruelleMatrix M φ *ᵥ f
+
 /-- Definitional unfolding of `ruelleOp`. -/
 lemma ruelleOp_def (M : Matrix α α ℝ) (φ : α × α → ℝ) (f : α → ℝ) :
     ruelleOp M φ f = ruelleMatrix M φ *ᵥ f := rfl
+
 /-- Coordinatewise evaluation of `ruelleOp`. -/
 @[simp, grind =] lemma ruelleOp_apply (M : Matrix α α ℝ) (φ : α × α → ℝ) (f : α → ℝ) (i : α) :
     ruelleOp M φ f i = ∑ j : α, M i j * Real.exp (φ (i, j)) * f j := rfl
@@ -235,6 +239,7 @@ theorem exists_pos_ruelleRightEigenvector (hM : M.IsIrreducible) (φ : α × α 
 /-- The Perron–Frobenius eigenvalue `λ(M, φ) > 0` of `ruelleMatrix M φ`. -/
 noncomputable def ruelleEigenvalue (hM : M.IsIrreducible) (φ : α × α → ℝ) : ℝ :=
   (exists_pos_ruelleRightEigenvector hM φ).choose
+
 /-- Definitional unfolding of `ruelleEigenvalue`. -/
 lemma ruelleEigenvalue_def (hM : M.IsIrreducible) (φ : α × α → ℝ) :
     ruelleEigenvalue hM φ = (exists_pos_ruelleRightEigenvector hM φ).choose := rfl
@@ -242,6 +247,7 @@ lemma ruelleEigenvalue_def (hM : M.IsIrreducible) (φ : α × α → ℝ) :
 /-- The unique positive right Perron eigenvector `r_{M, φ}` normalized by `∑ i, r_{M, φ} i = 1`. -/
 noncomputable def ruelleRightEigenvector (hM : M.IsIrreducible) (φ : α × α → ℝ) : α → ℝ :=
   (exists_pos_ruelleRightEigenvector hM φ).choose_spec.2.choose
+
 /-- Definitional unfolding of `ruelleRightEigenvector`. -/
 lemma ruelleRightEigenvector_def (hM : M.IsIrreducible) (φ : α × α → ℝ) :
     ruelleRightEigenvector hM φ =
@@ -300,6 +306,7 @@ theorem exists_pos_ruelleLeftEigenvector (hM : M.IsIrreducible) (φ : α × α �
 /-- The unique positive left Perron eigenvector `ℓ_{M, φ}` with `∑ i, ℓ i * r i = 1`. -/
 noncomputable def ruelleLeftEigenvector (hM : M.IsIrreducible) (φ : α × α → ℝ) : α → ℝ :=
   (exists_pos_ruelleLeftEigenvector hM φ).choose
+
 /-- Definitional unfolding of `ruelleLeftEigenvector`. -/
 lemma ruelleLeftEigenvector_def (hM : M.IsIrreducible) (φ : α × α → ℝ) :
     ruelleLeftEigenvector hM φ = (exists_pos_ruelleLeftEigenvector hM φ).choose := rfl
@@ -328,6 +335,7 @@ theorem transpose_mulVec_ruelleLeftEigenvector (hM : M.IsIrreducible) (φ : α �
 /-- The spectral pressure `P_spec(M, φ) := log λ(M, φ)` of an irreducible matrix `M` with `φ`. -/
 noncomputable def spectralPressure (hM : M.IsIrreducible) (φ : α × α → ℝ) : ℝ :=
   Real.log (ruelleEigenvalue hM φ)
+
 /-- Definitional unfolding of `spectralPressure`. -/
 lemma spectralPressure_def (hM : M.IsIrreducible) (φ : α × α → ℝ) :
     spectralPressure hM φ = Real.log (ruelleEigenvalue hM φ) := rfl
@@ -341,11 +349,13 @@ lemma spectralPressure_def (hM : M.IsIrreducible) (φ : α × α → ℝ) :
 noncomputable def doobTransitionMatrix (hM : M.IsIrreducible) (φ : α × α → ℝ) : Matrix α α ℝ :=
   Matrix.of fun i j ↦ (ruelleMatrix M φ i j * ruelleRightEigenvector hM φ j) /
     (ruelleEigenvalue hM φ * ruelleRightEigenvector hM φ i)
+
 /-- Definitional unfolding of `doobTransitionMatrix`. -/
 lemma doobTransitionMatrix_def (hM : M.IsIrreducible) (φ : α × α → ℝ) :
     doobTransitionMatrix hM φ = Matrix.of fun i j ↦
       (ruelleMatrix M φ i j * ruelleRightEigenvector hM φ j) /
         (ruelleEigenvalue hM φ * ruelleRightEigenvector hM φ i) := rfl
+
 /-- Entrywise evaluation of `doobTransitionMatrix`. -/
 @[simp, grind =] lemma doobTransitionMatrix_apply (hM : M.IsIrreducible) (φ : α × α → ℝ)
     (i j : α) : doobTransitionMatrix hM φ i j =
@@ -355,10 +365,12 @@ lemma doobTransitionMatrix_def (hM : M.IsIrreducible) (φ : α × α → ℝ) :
 /-- The stationary Parry–Gibbs probability vector `π_{M, φ}(i) := ℓ_{M, φ}(i) * r_{M, φ}(i)`. -/
 noncomputable def gibbsStationaryVec (hM : M.IsIrreducible) (φ : α × α → ℝ) (i : α) : ℝ :=
   ruelleLeftEigenvector hM φ i * ruelleRightEigenvector hM φ i
+
 /-- Definitional unfolding of `gibbsStationaryVec`. -/
 lemma gibbsStationaryVec_def (hM : M.IsIrreducible) (φ : α × α → ℝ) :
     gibbsStationaryVec hM φ = fun i ↦
       ruelleLeftEigenvector hM φ i * ruelleRightEigenvector hM φ i := rfl
+
 /-- Coordinatewise evaluation of `gibbsStationaryVec`. -/
 @[simp, grind =] lemma gibbsStationaryVec_apply (hM : M.IsIrreducible) (φ : α × α → ℝ) (i : α) :
     gibbsStationaryVec hM φ i = ruelleLeftEigenvector hM φ i * ruelleRightEigenvector hM φ i := rfl
@@ -752,6 +764,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 /-- The `n`-step Ruelle partition function `Z_n(M, φ) := ∑ i, ∑ j, (ruelleMatrix M φ ^ n) i j`. -/
 noncomputable def ruellePartitionFunction (M : Matrix α α ℝ) (φ : α × α → ℝ) (n : ℕ) : ℝ :=
   ∑ i : α, ∑ j : α, (ruelleMatrix M φ ^ n) i j
+
 /-- Definitional unfolding of `ruellePartitionFunction`. -/
 lemma ruellePartitionFunction_def (M : Matrix α α ℝ) (φ : α × α → ℝ) (n : ℕ) :
     ruellePartitionFunction M φ n = ∑ i : α, ∑ j : α, (ruelleMatrix M φ ^ n) i j := rfl
@@ -897,9 +910,11 @@ theorem spectralPressure_ones_eq_logSumExp {α : Type*} [Fintype α] [Nonempty �
 /-- The `2 × 2` golden-mean adjacency matrix on `Fin 2` forbidding only `(1, 1)`. -/
 def goldenMeanMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 1 ∧ j = 1 then (0 : ℝ) else 1
+
 /-- Definitional unfolding of `goldenMeanMatrix`. -/
 lemma goldenMeanMatrix_def :
     goldenMeanMatrix = Matrix.of fun i j : Fin 2 ↦ if i = 1 ∧ j = 1 then (0 : ℝ) else 1 := rfl
+
 /-- Entrywise evaluation of `goldenMeanMatrix`. -/
 @[simp, grind =] lemma goldenMeanMatrix_apply (i j : Fin 2) :
     goldenMeanMatrix i j = if i = 1 ∧ j = 1 then (0 : ℝ) else 1 := rfl

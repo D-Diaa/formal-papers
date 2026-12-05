@@ -146,10 +146,12 @@ variable {C : Type u} [Category.{v} C] (M : MultiInitialFamily.{w} C)
 
 /-- The unique index in `M.I` whose object maps to `X`. -/
 @[expose] def index (X : C) : M.I := (M.uniqueHom X).default.1
+
 /-- The unique morphism from `M.obj (M.index X)` to `X`. -/
 @[expose] def toObj (X : C) : M.obj (M.index X) ⟶ X := (M.uniqueHom X).default.2
 
 lemma index_def (X : C) : M.index X = (M.uniqueHom X).default.1 := rfl
+
 lemma toObj_def (X : C) : M.toObj X = (M.uniqueHom X).default.2 := rfl
 
 lemma index_eq_of_hom {i : M.I} {X : C} (f : M.obj i ⟶ X) : i = M.index X :=
@@ -216,10 +218,12 @@ variable {C : Type u} [Category.{v} C] (M : MultiTerminalFamily.{w} C)
 
 /-- The unique index in `M.I` whose object receives a morphism from `X`. -/
 @[expose] def index (X : C) : M.I := (M.uniqueHom X).default.1
+
 /-- The unique morphism from `X` to `M.obj (M.index X)`. -/
 @[expose] def fromObj (X : C) : X ⟶ M.obj (M.index X) := (M.uniqueHom X).default.2
 
 lemma index_def (X : C) : M.index X = (M.uniqueHom X).default.1 := rfl
+
 lemma fromObj_def (X : C) : M.fromObj X = (M.uniqueHom X).default.2 := rfl
 
 lemma index_eq_of_hom {i : M.I} {X : C} (f : X ⟶ M.obj i) : i = M.index X :=
@@ -296,10 +300,13 @@ variable {J : Type u₁} [Category.{v₁} J] {C : Type u} [Category.{v} C]
 
 /-- A `w`-small multilimit of `F : J ⥤ C` is a `w`-small multi-terminal family in `Cone F`. -/
 abbrev MultiLimit (F : J ⥤ C) := MultiTerminalFamily.{w} (Cone F)
+
 /-- Existence of a `w`-small multilimit of `F`. -/
 abbrev HasMultiLimit (F : J ⥤ C) : Prop := HasMultiTerminalFamily.{w} (Cone F)
+
 /-- A `w`-small multicolimit of `F : J ⥤ C` is a `w`-small multi-initial family in `Cocone F`. -/
 abbrev MultiColimit (F : J ⥤ C) := MultiInitialFamily.{w} (Cocone F)
+
 /-- Existence of a `w`-small multicolimit of `F`. -/
 abbrev HasMultiColimit (F : J ⥤ C) : Prop := HasMultiInitialFamily.{w} (Cocone F)
 
@@ -530,9 +537,11 @@ variable {U : C ⥤ D} (H : LocalAdjunction U)
 
 /-- The local left-adjoint object `A_f := ((H.L A).obj (Over.mk f)).left`. -/
 abbrev localObj (A : C) {B : D} (f : B ⟶ U.obj A) : C := ((H.L A).obj (Over.mk f)).left
+
 /-- The local left-adjoint structure morphism `L_A(f) : A_f ⟶ A`. -/
 abbrev localLeftMap (A : C) {B : D} (f : B ⟶ U.obj A) : H.localObj A f ⟶ A :=
   ((H.L A).obj (Over.mk f)).hom
+
 /-- The local unit `η^A_f : B ⟶ U.obj (A_f)`. -/
 abbrev localUnit (A : C) {B : D} (f : B ⟶ U.obj A) : B ⟶ U.obj (H.localObj A f) :=
   ((H.adj A).unit.app (Over.mk f)).left
@@ -1008,6 +1017,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
 @[simp]
 lemma coNerve_obj_obj (B : Dᵒᵖ) (A : C) : ((coNerve U).obj B).obj A = (unop B ⟶ U.obj A) := rfl
+
 lemma coNerve_obj_map (B : Dᵒᵖ) {A₁ A₂ : C} (u : A₁ ⟶ A₂) (f : unop B ⟶ U.obj A₁) :
     ((coNerve U).obj B).map u f = f ≫ U.map u := rfl
 

@@ -19,41 +19,34 @@ import Mathlib.LinearAlgebra.TensorProduct.Basis
 import Mathlib.RingTheory.Noetherian.Basic
 
 /-!
-# Ribet's Lemma and Non-Split Residual Galois Lattice Extensions
+# Residual Lattice Reductions, Pullback Sublattices, and One-Step Ribet Flips
 
-Canonical textbook theory of residual reductions of stable lattices over complete discrete
-valuation rings, lattice homotheties, pullback sublattices, one-step Ribet flips, and **Ribet's
-Lemma** extracting non-split residual extensions (in either constituent order) from irreducible
-representations with reducible residual reductions, proved under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`).
+Lattice-theoretic foundations for residual reductions over local rings and discrete valuation
+rings: homothetic scaling of full lattices, canonical mod-`𝔪` residual reductions `k ⊗[𝒪] Λ`,
+pullback sublattices `π⁻¹(U)`, exactness of the one-step Ribet flip maps, and `ϖ`-adic Cauchy
+convergence in free finitely generated lattices over complete discrete valuation rings.
 
 ## Main definitions
 
-* `IsInvariantSubspace`, `subrep`, `quotientRep`: invariant subspaces, subrepresentations, and
-  quotient representations for `Representation k G V`.
-* `IsIrreducibleRep`, `IsSplitSubrep`, `IsIndecomposableRep`: irreducibility, splitting of an
-  invariant subrepresentation, and indecomposability of a linear representation.
-* `residualSpace`, `residualMk`, `residualLinearRep`: canonical mod-`𝔪` residual reduction
-  `k ⊗[𝒪] Λ` of a `G`-stable `𝒪`-lattice `Λ` over a local ring `𝒪` with residue field `k`.
-* `homothetyLattice`, `pullbackLattice`, `ribetFlipMap`, `ribetFlipSubspace`,
-  `ribetPullbackInclMap`: homothety scaling `c • Λ`, pullback sublattice `π⁻¹(U)`, and the
-  canonical `k[G]`-linear maps exchanging subrepresentation and quotient constituents.
+* `homothetyLattice`: homothetic scaling `c • Λ` of an `𝒪`-submodule by a scalar `c : L`.
+* `residualSpace`, `residualMk`: canonical mod-`𝔪` residual vector space `k ⊗[𝒪] Λ` and
+  reduction map `Λ →ₗ[𝒪] k ⊗[𝒪] Λ` over a local ring `𝒪` with residue field `k`.
+* `pullbackLattice`: pullback sublattice `π⁻¹(U) ≤ Λ` of a `k`-subspace `U ≤ k ⊗[𝒪] Λ`.
+* `mulUniformizerToPullback`, `ribetFlipMap`, `ribetFlipSubspace`, `ribetPullbackInclMap`:
+  uniformizer-scaling and inclusion maps between `k ⊗[𝒪] Λ` and `k ⊗[𝒪] pullbackLattice 𝒪 Λ U`.
 
 ## Main results
 
-* `isSplitSubrep_iff_exists_equivariant_section`: characterization of split subrepresentations by
-  `G`-equivariant linear sections.
-* `unique_proper_invariant_subspace_of_nonSplit_irreducible`,
-  `isIndecomposableRep_of_nonSplit_irreducible`: uniqueness of the proper nonzero invariant
-  subspace and indecomposability for a non-split extension of two irreducible representations.
+* `isFullLattice_homothetyLattice`, `isFullLattice_pullbackLattice`: preservation of
+  `IsFullLattice` under nonzero homothety scaling and pullback of residual subspaces over a DVR.
 * `residualMk_surjective`, `ker_residualMk_of_free`, `finrank_residualSpace_eq`,
-  `residualLinearRepHomothetyEquiv`: surjectivity, kernel `𝔪 • Λ`, rank preservation, and
-  homothety invariance of residual lattice reductions.
-* `isFullLattice_pullbackLattice`, `ribetFlipSubrepEquiv`, `ribetFlipQuotientRepEquiv`:
-  the one-step Ribet flip swaps the residual subrepresentation and quotient constituents.
-* `exists_nonSplit_residual_extension_of_irreducible`,
-  `exists_nonSplit_residual_extension_swapped`: **Ribet's Lemma** over complete discrete valuation
-  rings extracting non-split residual extensions in both constituent orders.
+  `residualMk_eq_zero_iff_exists_smul`: surjectivity, kernel `𝔪 • Λ`, dimension preservation,
+  and uniformizer divisibility for residual lattice reductions.
+* `ker_ribetFlipMap`, `range_ribetPullbackInclMap`, `ker_ribetPullbackInclMap`: exactness of
+  the one-step Ribet flip maps (`ker(ribetFlipMap) = U = range(ribetPullbackInclMap)` and
+  `ker(ribetPullbackInclMap) = ribetFlipSubspace`).
+* `exists_adic_limit_in_lattice`: `ϖ`-adic Cauchy convergence in a free finitely generated
+  `𝒪`-lattice over a complete discrete valuation ring.
 
 ## References
 
@@ -77,7 +70,7 @@ open PaperLib.GaloisLatticeReduction
 
 universe u
 
-/-! ### Section 1: Invariant Subspaces, Sub/Quotient Representations & Splitness -/
+/-! ### Section 1: Ambient Context -/
 
 section RepSplitness
 
@@ -339,7 +332,7 @@ theorem isFullLattice_pullbackLattice {L : Type*} [Field L] [Algebra 𝒪 L] [Is
 
 end ResidualLatticeDVR
 
-/-! ### Section 3: One-Step Ribet Flip & Constituent-Swapping Exact Sequence -/
+/-! ### Section 3: One-Step Ribet Flip Maps & Exactness -/
 
 section RibetFlip
 
@@ -482,7 +475,7 @@ theorem ker_ribetPullbackInclMap {L : Type*} [Field L] [Algebra 𝒪 L] [IsFract
 
 end RibetFlip
 
-/-! ### Section 4: Complete-DVR $\varpi$-Adic Cauchy Limits & Ribet's Lemma -/
+/-! ### Section 4: Complete-DVR $\varpi$-Adic Cauchy Convergence -/
 
 section SmulLatticeHelpers
 
@@ -575,7 +568,7 @@ theorem exists_adic_limit_in_lattice [IsAdicComplete (IsLocalRing.maximalIdeal �
 
 end RibetLemma
 
-/-! ### Section 5: Compact-Group `ℤ_[ℓ]`/`ℚ_[ℓ]` Specialization & Witness -/
+/-! ### End of Module -/
 
 
 end PaperLib.RibetLatticeExtension

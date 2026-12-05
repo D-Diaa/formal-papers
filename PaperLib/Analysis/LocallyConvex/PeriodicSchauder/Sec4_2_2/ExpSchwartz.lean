@@ -426,12 +426,17 @@ instance : SMul ℂ ExpSchwartzPosReal where
 instance : SMul ℝ ExpSchwartzPosReal where smul r f := (r : ℂ) • f
 
 @[simp] lemma logFun_zero : (0 : ExpSchwartzPosReal).logFun = 0 := rfl
+
 @[simp] lemma logFun_add (f g : ExpSchwartzPosReal) : (f + g).logFun = f.logFun + g.logFun := rfl
+
 @[simp] lemma logFun_neg (f : ExpSchwartzPosReal) : (-f).logFun = -f.logFun := rfl
+
 @[simp] lemma logFun_sub (f g : ExpSchwartzPosReal) : (f - g).logFun = f.logFun - g.logFun := by
   change f.logFun + -g.logFun = f.logFun - g.logFun; rw [sub_eq_add_neg]
+
 @[simp] lemma logFun_smul (c : ℂ) (f : ExpSchwartzPosReal) :
     (c • f).logFun = c • f.logFun := rfl
+
 @[simp] lemma logFun_real_smul (r : ℝ) (f : ExpSchwartzPosReal) :
     (r • f).logFun = r • f.logFun := by
   ext u; change (r : ℂ) * f.logFun u = r • f.logFun u; rw [Complex.real_smul]

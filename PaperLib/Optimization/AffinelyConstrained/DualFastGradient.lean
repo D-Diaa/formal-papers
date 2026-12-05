@@ -51,8 +51,10 @@ section ConjugateDefs
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 /-- Real-valued Legendre–Fenchel conjugate `F^*(q) = sSup (Set.range fun x ↦ ⟪q, x⟫_ℝ - F x)`. -/
 def fenchelConjReal (F : X → ℝ) (q : X) : ℝ := sSup (Set.range fun x : X ↦ ⟪q, x⟫_ℝ - F x)
+
 theorem fenchelConjReal_def (F : X → ℝ) (q : X) :
     fenchelConjReal F q = sSup (Set.range fun x : X ↦ ⟪q, x⟫_ℝ - F x) := rfl
+
 /-- Bridge to `TauCeti.fenchelConjugate` when `x ↦ ⟪q, x⟫_ℝ - F x` is bounded above. -/
 theorem coe_fenchelConjReal_eq_fenchelConjugate {F : X → ℝ} {q : X}
     (hbdd : BddAbove (Set.range fun x : X ↦ ⟪q, x⟫_ℝ - F x)) :
@@ -71,22 +73,28 @@ theorem coe_fenchelConjReal_eq_fenchelConjugate {F : X → ℝ} {q : X}
   | top => exact le_top
   | coe r => exact EReal.coe_le_coe_iff.2 <|
       csSup_le (range_nonempty _) fun _ ⟨x, hx⟩ ↦ hx ▸ EReal.coe_le_coe_iff.1 (hle x)
+
 /-- Constrained Legendre–Fenchel conjugate `F^*_K(v) = sSup ((fun x ↦ ⟪v, x⟫_ℝ - F x) '' K)`. -/
 def constrainedConjReal (F : X → ℝ) (K : Set X) (v : X) : ℝ :=
   sSup ((fun x : X ↦ ⟪v, x⟫_ℝ - F x) '' K)
+
 theorem constrainedConjReal_def (F : X → ℝ) (K : Set X) (v : X) :
     constrainedConjReal F K v = sSup ((fun x : X ↦ ⟪v, x⟫_ℝ - F x) '' K) := rfl
+
 /-- Over `Set.univ`, `constrainedConjReal` coincides with `fenchelConjReal`. -/
 @[simp, grind =] theorem constrainedConjReal_univ (F : X → ℝ) (v : X) :
     constrainedConjReal F Set.univ v = fenchelConjReal F v := by
   rw [constrainedConjReal_def, fenchelConjReal_def, Set.image_univ]
+
 @[simp, grind =] theorem constrainedConjReal_empty (F : X → ℝ) (v : X) :
     constrainedConjReal F ∅ v = 0 := by
   rw [constrainedConjReal_def, Set.image_empty, Real.sSup_empty]
+
 /-- Primal recovery map `x^*(q)` selecting a global maximizer of `z ↦ ⟪q, z⟫_ℝ - F z` on `univ`. -/
 def dualPrimalMap (F : X → ℝ) (q : X) : X := by
   classical exact let P := fun x : X ↦ IsMaxOn (fun z ↦ ⟪q, z⟫_ℝ - F z) Set.univ x
     if h : ∃ x, P x then Classical.choose h else 0
+
 theorem dualPrimalMap_def (F : X → ℝ) (q : X) : dualPrimalMap F q = (by classical
   exact let P := fun x : X ↦ IsMaxOn (fun z ↦ ⟪q, z⟫_ℝ - F z) Set.univ x
     if h : ∃ x, P x then Classical.choose h else 0) := rfl
@@ -98,6 +106,7 @@ private lemma strongConvexOn_convexOn_of_nonneg {E : Type*} [NormedAddCommGroup 
     ConvexOn ℝ s f := ⟨hf.1, fun x hx y hy a b ha hb hab ↦ by
   have hnn : 0 ≤ a * b * (μ / 2 * ‖x - y‖ ^ 2) := by positivity
   have hle := hf.2 hx hy ha hb hab; simp only [smul_eq_mul] at hle ⊢; linarith⟩
+
 private lemma strongConcaveOn_inner_sub {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     {μ : ℝ} {F : X → ℝ} (hconv : StrongConvexOn Set.univ μ F) (q : X) :
     StrongConcaveOn Set.univ μ (fun x : X ↦ ⟪q, x⟫_ℝ - F x) := by
@@ -105,17 +114,21 @@ private lemma strongConcaveOn_inner_sub {X : Type*} [NormedAddCommGroup X] [Inne
   refine ⟨convex_univ, fun x hx y hy _ _ ha hb hab ↦ ?_⟩
   have hF := hconv.2 hx hy ha hb hab
   simp only [Pi.neg_apply, smul_eq_mul, inner_add_right, real_inner_smul_right] at hF ⊢; linarith
+
 private lemma hasFDerivAt_inner_sub {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     {F : X → ℝ} {gx x : X} (hd : HasFDerivAt F (innerSL ℝ gx) x) (q : X) :
     HasFDerivAt (fun z : X ↦ ⟪q, z⟫_ℝ - F z) (innerSL ℝ (q - gx)) x :=
   (((innerSL ℝ q).hasFDerivAt).sub hd).congr_fderiv (by ext v; simp)
+
 private lemma isMaxOn_neg_iff_isMinOn {α : Type*} {s : Set α} {f : α → ℝ} {x : α} :
     IsMaxOn (-f) s x ↔ IsMinOn f s x :=
   ⟨fun h _ hy ↦ neg_le_neg_iff.1 (h hy), fun h _ hy ↦ neg_le_neg (h hy)⟩
+
 private lemma norm_le_sqrt_mul_of_sq_le {LA a b : ℝ} (hLA0 : 0 ≤ LA) (hb : 0 ≤ b)
     (hsq : a ^ 2 ≤ LA * b ^ 2) : a ≤ Real.sqrt LA * b := by
   have hrhs_sq : (Real.sqrt LA * b) ^ 2 = LA * b ^ 2 := by rw [mul_pow, Real.sq_sqrt hLA0]
   nlinarith [mul_nonneg (Real.sqrt_nonneg LA) hb]
+
 private lemma adjoint_norm_le_sqrt_mul {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] {A : X →L[ℝ] Y} {AT : Y →L[ℝ] X} {LA : ℝ}
     (hLA0 : 0 ≤ LA) (hadj : ∀ x y, ⟪A x, y⟫_ℝ = ⟪x, AT y⟫_ℝ)
@@ -145,6 +158,7 @@ theorem isMaxOn_dualPrimalMap (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ
   have heq : dualPrimalMap F q = Classical.choose hex := by
     simp only [dualPrimalMap_def, hex, ↓reduceDIte]
   rw [heq]; exact Classical.choose_spec hex
+
 /-- Unique-maximizer characterization `IsMaxOn (fun z ↦ ⟪q, z⟫_ℝ - F z) Set.univ x ↔ x = x^*(q)`. -/
 theorem isMaxOn_iff_eq_dualPrimalMap (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) (q x : X) :
@@ -156,6 +170,7 @@ theorem isMaxOn_iff_eq_dualPrimalMap (hμ : 0 < μ) (hconv : StrongConvexOn Set.
     huniq _ ⟨mem_univ _, isMaxOn_dualPrimalMap hμ hconv hsmooth q⟩
   exact ⟨fun hx ↦ (huniq x ⟨mem_univ x, hx⟩).trans hdp.symm,
     fun hx ↦ hx ▸ isMaxOn_dualPrimalMap hμ hconv hsmooth q⟩
+
 /-- First-order gradient inversion (right inverse): `g (dualPrimalMap F q) = q`. -/
 theorem grad_dualPrimalMap (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) (q : X) : g (dualPrimalMap F q) = q := by
@@ -165,6 +180,7 @@ theorem grad_dualPrimalMap (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
   exact (sub_eq_zero.1 ((isMaxOn_univ_iff_grad_eq_zero_of_concaveOn hconc
     (hasFDerivAt_inner_sub (hsmooth.hasFDerivAt (dualPrimalMap F q)) q)).1
     (isMaxOn_dualPrimalMap hμ hconv hsmooth q))).symm
+
 /-- First-order gradient inversion (left inverse): `dualPrimalMap F (g x) = x`. -/
 theorem dualPrimalMap_grad (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) (x : X) : dualPrimalMap F (g x) = x := by
@@ -174,12 +190,14 @@ theorem dualPrimalMap_grad (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
       (strongConcaveOn_iff_strongConvexOn_neg.1 (strongConcaveOn_inner_sub hconv (g x))) hμ.le).neg
   exact (isMaxOn_univ_iff_grad_eq_zero_of_concaveOn hconc
     (hasFDerivAt_inner_sub (hsmooth.hasFDerivAt x) (g x))).2 (sub_self (g x))
+
 /-- Exact attainment of `fenchelConjReal F q` at `dualPrimalMap F q`. -/
 theorem fenchelConjReal_eq_eval_dualPrimalMap (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) (q : X) :
     fenchelConjReal F q = ⟪q, dualPrimalMap F q⟫_ℝ - F (dualPrimalMap F q) := by
   rw [fenchelConjReal_def, ← Set.image_univ]
   exact sSup_image_eq_of_isMaxOn (mem_univ _) (isMaxOn_dualPrimalMap hμ hconv hsmooth q)
+
 /-- Smoothness of `fenchelConjReal F`: `(1 / μ)`-Lipschitz gradient `dualPrimalMap F`. -/
 theorem hasLipschitzGrad_fenchelConjReal (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) :
@@ -216,6 +234,7 @@ theorem hasLipschitzGrad_fenchelConjReal (hμ : 0 < μ) (hconv : StrongConvexOn 
     hcont.continuousAt (Eventually.of_forall hφ) continuous_snd.continuousAt
   rwa [show (fun q ↦ sSup ((φ q) '' Set.univ)) = fenchelConjReal F from
     funext fun q ↦ by rw [Set.image_univ, fenchelConjReal_def]] at hdanskin
+
 /-- Strong convexity `(1 / L)` of `fenchelConjReal F` on `Set.univ` for `0 < μ ≤ L`. -/
 theorem strongConvexOn_fenchelConjReal (hμ : 0 < μ) (hμL : μ ≤ L)
     (hconv : StrongConvexOn Set.univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g) :
@@ -242,33 +261,43 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 /-- Composite Fenchel dual objective `Φ(y) = F^*(AT y)`. -/
 def compositeDualObj (F : X → ℝ) (AT : Y →L[ℝ] X) (y : Y) : ℝ := fenchelConjReal F (AT y)
+
 theorem compositeDualObj_def (F : X → ℝ) (AT : Y →L[ℝ] X) (y : Y) :
     compositeDualObj F AT y = fenchelConjReal F (AT y) := rfl
+
 @[simp, grind =] theorem compositeDualObj_zero (F : X → ℝ) (AT : Y →L[ℝ] X) :
     compositeDualObj F AT 0 = fenchelConjReal F 0 := by rw [compositeDualObj_def, map_zero]
+
 /-- Saddle variational representation `compositeDualObj F AT y = sSup_x (-F x + ⟪y, A x⟫_ℝ)`. -/
 theorem compositeDualObj_eq_sSup (F : X → ℝ) {A : X →L[ℝ] Y} {AT : Y →L[ℝ] X}
     (hadj : ∀ x y, ⟪A x, y⟫_ℝ = ⟪x, AT y⟫_ℝ) (y : Y) :
     compositeDualObj F AT y = sSup (Set.range fun x : X ↦ -F x + ⟪y, A x⟫_ℝ) := by
   rw [compositeDualObj_def, fenchelConjReal_def]; congr 2; funext x
   rw [real_inner_comm x (AT y), ← hadj x y, real_inner_comm y (A x)]; ring
+
 /-- Composite dual gradient map `∇Φ(y) = A (dualPrimalMap F (AT y))`. -/
 def compositeDualGrad (F : X → ℝ) (A : X →L[ℝ] Y) (AT : Y →L[ℝ] X) (y : Y) : Y :=
   A (dualPrimalMap F (AT y))
+
 theorem compositeDualGrad_def (F : X → ℝ) (A : X →L[ℝ] Y) (AT : Y →L[ℝ] X) (y : Y) :
     compositeDualGrad F A AT y = A (dualPrimalMap F (AT y)) := rfl
+
 @[simp, grind =] theorem compositeDualGrad_zero_left (F : X → ℝ) (AT : Y →L[ℝ] X) (y : Y) :
     compositeDualGrad F (0 : X →L[ℝ] Y) AT y = 0 := by simp [compositeDualGrad_def]
+
 /-- Primal residual identity `A (dualPrimalMap F (AT y)) = compositeDualGrad F A AT y`. -/
 theorem apply_dualPrimalMap_eq_compositeDualGrad (F : X → ℝ) (A : X →L[ℝ] Y) (AT : Y →L[ℝ] X)
     (y : Y) : A (dualPrimalMap F (AT y)) = compositeDualGrad F A AT y := rfl
+
 /-- Any dual-gradient norm bound `‖compositeDualGrad F A AT y‖ ≤ ε` bounds primal infeasibility. -/
 theorem norm_apply_dualPrimalMap_le {F : X → ℝ} {A : X →L[ℝ] Y} {AT : Y →L[ℝ] X} {y : Y} {ε : ℝ}
     (h : ‖compositeDualGrad F A AT y‖ ≤ ε) : ‖A (dualPrimalMap F (AT y))‖ ≤ ε := h
+
 /-- Cauchy–Schwarz bound `⟪y, ∇Φ(y)⟫_ℝ ≤ ‖y‖ * ‖compositeDualGrad F A AT y‖`. -/
 theorem inner_compositeDualGrad_le_norm_mul (F : X → ℝ) (A : X →L[ℝ] Y) (AT : Y →L[ℝ] X) (y : Y) :
     ⟪y, compositeDualGrad F A AT y⟫_ℝ ≤ ‖y‖ * ‖compositeDualGrad F A AT y‖ :=
   real_inner_le_norm y (compositeDualGrad F A AT y)
+
 private lemma inner_AT_dualPrimalMap (F : X → ℝ) {A : X →L[ℝ] Y} {AT : Y →L[ℝ] X}
     (hadj : ∀ x y, ⟪A x, y⟫_ℝ = ⟪x, AT y⟫_ℝ) (z w : Y) :
     ⟪AT z, dualPrimalMap F (AT w)⟫_ℝ = ⟪z, compositeDualGrad F A AT w⟫_ℝ := by
@@ -301,6 +330,7 @@ theorem hasLipschitzGrad_compositeDualObj (hμ : 0 < μ) (hLA0 : 0 ≤ LA)
     have hroot : Real.sqrt LA * Real.sqrt LA = LA := by simpa only [sq] using Real.sq_sqrt hLA0
     exact h1.trans_eq (by rw [show Real.sqrt LA * ((1 / μ) * (Real.sqrt LA * ‖y₁ - y₂‖)) =
       (Real.sqrt LA * Real.sqrt LA) * (1 / μ) * ‖y₁ - y₂‖ by ring, hroot]; ring)
+
 /-- Restricted `(μA / L)`-strong convexity of `compositeDualObj F AT` on `S : Submodule ℝ Y`. -/
 theorem strongConvexOn_compositeDualObj (hμ : 0 < μ) (hμL : μ ≤ L)
     (hconv : StrongConvexOn Set.univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -315,6 +345,7 @@ theorem strongConvexOn_compositeDualObj (hμ : 0 < μ) (hμL : μ ≤ L)
       mul_le_mul_of_nonneg_left (hμA (y₁ - y₂) (S.sub_mem hy₁ hy₂)) (by positivity : 0 ≤ 1 / L)
   have hab_nn : 0 ≤ a * b := mul_nonneg ha hb
   simp only [compositeDualObj_def, map_add, map_smul, smul_eq_mul] at hstep ⊢; nlinarith
+
 /-- Any minimizer `yStar ∈ S` of `compositeDualObj F AT` on `S` satisfies `∇Φ(yStar) = 0`. -/
 theorem compositeDualGrad_eq_zero_of_isMinOn (hμ : 0 < μ) (hLA0 : 0 ≤ LA)
     (hconv : StrongConvexOn Set.univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -332,6 +363,7 @@ theorem compositeDualGrad_eq_zero_of_isMinOn (hμ : 0 < μ) (hLA0 : 0 ≤ LA)
   rw [sub_sub_cancel_left, inner_neg_left, inner_neg_right, neg_neg,
     real_inner_self_eq_norm_sq] at hle
   exact norm_eq_zero.1 (by nlinarith [norm_nonneg (compositeDualGrad F A AT yStar)])
+
 /-- Any stationary point `compositeDualGrad F A AT yStar = 0` globally minimizes `Φ` on `univ`. -/
 theorem isMinOn_univ_compositeDualObj (hμ : 0 < μ) (hμL : μ ≤ L) (hLA0 : 0 ≤ LA)
     (hconv : StrongConvexOn Set.univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -351,6 +383,7 @@ theorem isMinOn_univ_compositeDualObj (hμ : 0 < μ) (hμL : μ ≤ L) (hLA0 : 0
     (hd_sm.hasFDerivAt yStar).hasFDerivWithinAt
   simp only [innerSL_apply_apply, hgrad0, inner_zero_left, zero_div, zero_mul, add_zero] at h1
   exact h1
+
 /-- Primal KKT optimality, strong duality, and primal-dual quadratic growth at `x^*(AT yStar)`. -/
 theorem primal_kkt_of_compositeDualGrad_zero (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) (hadj : ∀ x y, ⟪A x, y⟫_ℝ = ⟪x, AT y⟫_ℝ)
@@ -380,6 +413,7 @@ theorem primal_kkt_of_compositeDualGrad_zero (hμ : 0 < μ) (hconv : StrongConve
     inner_AT_dualPrimalMap F hadj z yStar, hgrad0, inner_zero_right, zero_sub] at htan
   rw [compositeDualObj_def]
   linarith [fenchelConjReal_eq_eval_dualPrimalMap hμ hconv hsmooth (AT z)]
+
 /-- Unique primal optimality of `dualPrimalMap F (AT yStar)` on `{x : X | A x = 0}`. -/
 theorem existsUnique_isMinOn_ker_of_compositeDualGrad_zero (hμ : 0 < μ)
     (hconv : StrongConvexOn Set.univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -391,6 +425,7 @@ theorem existsUnique_isMinOn_ker_of_compositeDualGrad_zero (hμ : 0 < μ)
   have hg1 := hgrow x hxA; have hle : F x ≤ F (dualPrimalMap F (AT yStar)) := hxmin hAx
   have hsq : ‖x - dualPrimalMap F (AT yStar)‖ ^ 2 ≤ 0 := by nlinarith
   exact sub_eq_zero.1 (norm_eq_zero.1 (by nlinarith [norm_nonneg (x - dualPrimalMap F (AT yStar))]))
+
 /-- Lower primal suboptimality bound from dual stationarity `compositeDualGrad F A AT yStar = 0`. -/
 theorem neg_norm_mul_le_sub_primal (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) (hadj : ∀ x y, ⟪A x, y⟫_ℝ = ⟪x, AT y⟫_ℝ)
@@ -403,6 +438,7 @@ theorem neg_norm_mul_le_sub_primal (hμ : 0 < μ) (hconv : StrongConvexOn Set.un
   rw [inner_AT_dualPrimalMap F hadj yStar y, inner_AT_dualPrimalMap F hadj yStar yStar, hgrad0,
     inner_zero_right] at hmax
   linarith [(abs_le.1 (abs_real_inner_le_norm yStar (compositeDualGrad F A AT y))).1]
+
 /-- Upper primal suboptimality bound `F(x(y)) - F(x^*) ≤ ⟪y, compositeDualGrad F A AT y⟫_ℝ`. -/
 theorem sub_primal_le_inner_compositeDualGrad (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) (hadj : ∀ x y, ⟪A x, y⟫_ℝ = ⟪x, AT y⟫_ℝ)
@@ -414,6 +450,7 @@ theorem sub_primal_le_inner_compositeDualGrad (hμ : 0 < μ) (hconv : StrongConv
     ⟪AT y, dualPrimalMap F (AT y)⟫_ℝ - F (dualPrimalMap F (AT y)) at hmax
   rw [inner_AT_dualPrimalMap F hadj y yStar, hgrad0, inner_zero_right,
     inner_AT_dualPrimalMap F hadj y y] at hmax; linarith
+
 private lemma sub_primal_le_norm_mul (hμ : 0 < μ) (hconv : StrongConvexOn Set.univ μ F)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) (hadj : ∀ x y, ⟪A x, y⟫_ℝ = ⟪x, AT y⟫_ℝ)
     (hgrad0 : compositeDualGrad F A AT yStar = 0) (y : Y) :
@@ -421,6 +458,7 @@ private lemma sub_primal_le_norm_mul (hμ : 0 < μ) (hconv : StrongConvexOn Set.
       ‖y‖ * ‖compositeDualGrad F A AT y‖ :=
   (sub_primal_le_inner_compositeDualGrad hμ hconv hsmooth hadj hgrad0 y).trans
     (inner_compositeDualGrad_le_norm_mul F A AT y)
+
 /-- Primal suboptimality `≤ 2 * ε` when `0 < Ry`, `‖y‖ ≤ 2 * Ry`, and `‖∇Φ(y)‖ ≤ ε / Ry`. -/
 theorem sub_primal_le_two_mul_of_norm_compositeDualGrad_le (hμ : 0 < μ)
     (hconv : StrongConvexOn Set.univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -429,6 +467,7 @@ theorem sub_primal_le_two_mul_of_norm_compositeDualGrad_le (hμ : 0 < μ)
     F (dualPrimalMap F (AT y)) - F (dualPrimalMap F (AT yStar)) ≤ 2 * ε :=
   (sub_primal_le_norm_mul hμ hconv hsmooth hadj hgrad0 y).trans <|
     (mul_le_mul hy hg_le (norm_nonneg _) (by positivity)).trans_eq (by field_simp [hRy.ne'])
+
 /-- Sharpened `ε` primal suboptimality bound when `‖y‖ ≤ 2 * Ry` and `‖∇Φ(y)‖ ≤ ε / (2 * Ry)`. -/
 theorem sub_primal_le_of_norm_compositeDualGrad_le_div_two (hμ : 0 < μ)
     (hconv : StrongConvexOn Set.univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -437,6 +476,7 @@ theorem sub_primal_le_of_norm_compositeDualGrad_le_div_two (hμ : 0 < μ)
     F (dualPrimalMap F (AT y)) - F (dualPrimalMap F (AT yStar)) ≤ ε :=
   (sub_primal_le_norm_mul hμ hconv hsmooth hadj hgrad0 y).trans <|
     (mul_le_mul hy hg_le (norm_nonneg _) (by positivity)).trans_eq (by field_simp [hRy.ne'])
+
 /-- Sharpened `ε` primal suboptimality bound when `‖y‖ ≤ Ry` and `‖∇Φ(y)‖ ≤ ε / Ry`. -/
 theorem sub_primal_le_of_norm_le_of_norm_compositeDualGrad_le (hμ : 0 < μ)
     (hconv : StrongConvexOn Set.univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -445,6 +485,7 @@ theorem sub_primal_le_of_norm_le_of_norm_compositeDualGrad_le (hμ : 0 < μ)
     F (dualPrimalMap F (AT y)) - F (dualPrimalMap F (AT yStar)) ≤ ε :=
   (sub_primal_le_norm_mul hμ hconv hsmooth hadj hgrad0 y).trans <|
     (mul_le_mul hy hg_le (norm_nonneg _) hRy.le).trans_eq (mul_div_cancel₀ ε hRy.ne')
+
 /-- Dual gradient-to-gap bound from `(LA / μ)`-smoothness at a global dual minimizer `yStar`. -/
 theorem norm_compositeDualGrad_sq_le_two_mul_sub (hμ : 0 < μ) (hLA0 : 0 ≤ LA)
     (hconv : StrongConvexOn Set.univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -486,36 +527,50 @@ section DualFGMDefs
   cur : Y
   /-- Previous iterate `y^{k-1}`. -/
   prev : Y
+
 /-- Canonical stationary initialization `(y0, y0)` with `y^{-1} = y^0 = y0`. -/
 def dualFGMInit {Y : Type*} (y0 : Y) : DualFGMState Y := ⟨y0, y0⟩
+
 theorem dualFGMInit_def {Y : Type*} (y0 : Y) : dualFGMInit y0 = ⟨y0, y0⟩ := rfl
+
 @[simp, grind =] theorem dualFGMInit_cur {Y : Type*} (y0 : Y) : (dualFGMInit y0).cur = y0 := rfl
+
 @[simp, grind =] theorem dualFGMInit_prev {Y : Type*} (y0 : Y) : (dualFGMInit y0).prev = y0 := rfl
 section ModuleState
 variable {Y : Type*} [AddCommGroup Y] [Module ℝ Y]
 /-- Nesterov constant-momentum extrapolation `w = s.cur + β • (s.cur - s.prev)`. -/
 def dualFGMExtrap (β : ℝ) (s : DualFGMState Y) : Y := s.cur + β • (s.cur - s.prev)
+
 theorem dualFGMExtrap_def (β : ℝ) (s : DualFGMState Y) :
     dualFGMExtrap β s = s.cur + β • (s.cur - s.prev) := rfl
+
 @[simp, grind =] theorem dualFGMExtrap_init (β : ℝ) (y0 : Y) :
     dualFGMExtrap β (dualFGMInit y0) = y0 := by simp [dualFGMExtrap_def]
+
 /-- One step of the constant-momentum fast gradient method. -/
 def dualFGMStep (η β : ℝ) (grad : Y → Y) (s : DualFGMState Y) : DualFGMState Y :=
   let w := dualFGMExtrap β s; ⟨w - η • grad w, s.cur⟩
+
 theorem dualFGMStep_def (η β : ℝ) (grad : Y → Y) (s : DualFGMState Y) :
     dualFGMStep η β grad s = (let w := dualFGMExtrap β s; ⟨w - η • grad w, s.cur⟩) := rfl
+
 @[simp, grind =] theorem dualFGMStep_cur (η β : ℝ) (grad : Y → Y) (s : DualFGMState Y) :
     (dualFGMStep η β grad s).cur = dualFGMExtrap β s - η • grad (dualFGMExtrap β s) := rfl
+
 @[simp, grind =] theorem dualFGMStep_prev (η β : ℝ) (grad : Y → Y) (s : DualFGMState Y) :
     (dualFGMStep η β grad s).prev = s.cur := rfl
+
 /-- Iterated constant-momentum fast gradient sequence starting from `dualFGMInit y0`. -/
 def dualFGMIter (η β : ℝ) (grad : Y → Y) (y0 : Y) : ℕ → DualFGMState Y
   | 0 => dualFGMInit y0
   | k + 1 => dualFGMStep η β grad (dualFGMIter η β grad y0 k)
+
 @[simp, grind =] theorem dualFGMIter_zero (η β : ℝ) (grad : Y → Y) (y0 : Y) :
     dualFGMIter η β grad y0 0 = dualFGMInit y0 := rfl
+
 @[simp, grind =] theorem dualFGMIter_succ (η β : ℝ) (grad : Y → Y) (y0 : Y) (k : ℕ) :
     dualFGMIter η β grad y0 (k + 1) = dualFGMStep η β grad (dualFGMIter η β grad y0 k) := rfl
+
 private def dualFGMAux (q μΦ η β : ℝ) (grad : Y → Y) (y0 : Y) : ℕ → Y
   | 0 => y0
   | k + 1 => let w := dualFGMExtrap β (dualFGMIter η β grad y0 k)
@@ -529,6 +584,7 @@ variable {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 private def dualFGMPotential (Φ : Y → ℝ) (yStar : Y) (q μΦ η β : ℝ) (grad : Y → Y) (y0 : Y)
     (k : ℕ) : ℝ := Φ (dualFGMIter η β grad y0 k).cur - Φ yStar +
   (μΦ / 2) * ‖dualFGMAux q μΦ η β grad y0 k - yStar‖ ^ 2
+
 /-- For `0 < μΦ < MΦ`, the inverse square-root condition ratio `q = √(μΦ / MΦ)` lies in `(0, 1)`. -/
 theorem sqrt_div_mem_Ioo (hμΦ : 0 < μΦ) (hμM : μΦ < MΦ) :
     Real.sqrt (μΦ / MΦ) ∈ Set.Ioo (0 : ℝ) 1 := by
@@ -537,11 +593,13 @@ theorem sqrt_div_mem_Ioo (hμΦ : 0 < μΦ) (hμM : μΦ < MΦ) :
   have hdiv_lt : μΦ / MΦ < 1 := (div_lt_one hMΦ).2 hμM
   have hsq : Real.sqrt (μΦ / MΦ) ^ 2 = μΦ / MΦ := Real.sq_sqrt hdiv_pos.le
   exact ⟨Real.sqrt_pos.2 hdiv_pos, by nlinarith [Real.sqrt_nonneg (μΦ / MΦ)]⟩
+
 /-- For `q ∈ (0, 1)`, Nesterov's constant momentum `β = (1 - q) / (1 + q)` lies in `(0, 1)`. -/
 theorem nesterovMomentum_mem_Ioo {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1) :
     (1 - q) / (1 + q) ∈ Set.Ioo (0 : ℝ) 1 :=
   ⟨div_pos (sub_pos.2 hq.2) (by linarith [hq.1]),
     (div_lt_one (by linarith [hq.1])).2 (by linarith [hq.1])⟩
+
 private lemma dualFGMIter_mem_pair (hgradS : ∀ y ∈ S, grad y ∈ S) (hy0 : y0 ∈ S) :
     ∀ k : ℕ, (dualFGMIter η β grad y0 k).cur ∈ S ∧ (dualFGMIter η β grad y0 k).prev ∈ S
   | 0 => ⟨hy0, hy0⟩
@@ -549,17 +607,21 @@ private lemma dualFGMIter_mem_pair (hgradS : ∀ y ∈ S, grad y ∈ S) (hy0 : y
     obtain ⟨hcur, hprev⟩ := dualFGMIter_mem_pair hgradS hy0 k
     have hw := S.add_mem hcur (S.smul_mem β (S.sub_mem hcur hprev))
     exact ⟨S.sub_mem hw (S.smul_mem η (hgradS _ hw)), hcur⟩
+
 /-- Subspace invariance of `(dualFGMIter η β grad y0 k).cur`. -/
 theorem dualFGMIter_cur_mem (hgradS : ∀ y ∈ S, grad y ∈ S) (hy0 : y0 ∈ S) (k : ℕ) :
     (dualFGMIter η β grad y0 k).cur ∈ S := (dualFGMIter_mem_pair hgradS hy0 k).1
+
 /-- Subspace invariance of `(dualFGMIter η β grad y0 k).prev`. -/
 theorem dualFGMIter_prev_mem (hgradS : ∀ y ∈ S, grad y ∈ S) (hy0 : y0 ∈ S) (k : ℕ) :
     (dualFGMIter η β grad y0 k).prev ∈ S := (dualFGMIter_mem_pair hgradS hy0 k).2
+
 /-- Subspace invariance of `dualFGMExtrap β (dualFGMIter η β grad y0 k)`. -/
 theorem dualFGMExtrap_iter_mem (hgradS : ∀ y ∈ S, grad y ∈ S) (hy0 : y0 ∈ S) (k : ℕ) :
     dualFGMExtrap β (dualFGMIter η β grad y0 k) ∈ S := by
   obtain ⟨hcur, hprev⟩ := dualFGMIter_mem_pair hgradS hy0 k
   exact S.add_mem hcur (S.smul_mem β (S.sub_mem hcur hprev))
+
 private lemma one_add_smul_dualFGMExtrap_iter (hμΦ : 0 < μΦ) (hμM : μΦ < MΦ) (grad : Y → Y)
     (y0 : Y) : let q := Real.sqrt (μΦ / MΦ); let β := (1 - q) / (1 + q); let η := 1 / MΦ
     ∀ k : ℕ, (1 + q) • dualFGMExtrap β (dualFGMIter η β grad y0 k) =
@@ -594,12 +656,14 @@ private lemma one_add_smul_dualFGMExtrap_iter (hμΦ : 0 < μΦ) (hμM : μΦ < 
         rw [add_smul, one_smul, smul_sub]; abel
       rw [hcomb, smul_sub, smul_smul, smul_smul, hbeta1, hbeta2]
     exact hlhs.trans hrhs.symm
+
 private lemma norm_convex_comb_sq_le {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (a b : Y) :
     ‖(1 - q) • a + q • b‖ ^ 2 ≤ (1 - q) * ‖a‖ ^ 2 + q * ‖b‖ ^ 2 := by
   have h1 := norm_add_sq_real ((1 - q) • a) (q • b); have h2 := norm_sub_sq_real a b
   rw [norm_smul, norm_smul, real_inner_smul_left, real_inner_smul_right,
     Real.norm_of_nonneg (sub_nonneg.2 hq1), Real.norm_of_nonneg hq0, mul_pow, mul_pow] at h1
   nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hq1) hq0) (sq_nonneg ‖a - b‖)]
+
 private lemma half_mul_norm_sub_sq_le_sub_of_grad_eq_zero
     (hsmooth : TauCeti.HasLipschitzGrad MΦ Φ grad) (hconv : StrongConvexOn (S : Set Y) μΦ Φ)
     (hyStar : yStar ∈ S) (hgrad0 : grad yStar = 0) {y : Y} (hy : y ∈ S) :
@@ -607,6 +671,7 @@ private lemma half_mul_norm_sub_sq_le_sub_of_grad_eq_zero
   have h1 := hconv.add_add_le_of_hasFDerivWithinAt hyStar hy
     (hsmooth.hasFDerivAt yStar).hasFDerivWithinAt
   simp only [innerSL_apply_apply, hgrad0, inner_zero_left, add_zero] at h1; linarith
+
 /-- **Linear convergence of subspace-invariant Nesterov constant-momentum FGM** (potential form):
 `Φ y^k - Φ y^* ≤ (1 - q) ^ k * (Φ y0 - Φ y^* + (μΦ / 2) * ‖y0 - y^*‖ ^ 2)`. -/
 theorem dualFGMIter_sub_le (hμΦ : 0 < μΦ) (hμM : μΦ < MΦ)
@@ -688,6 +753,7 @@ theorem dualFGMIter_sub_le (hμΦ : 0 < μΦ) (hμM : μΦ < MΦ)
   have hk := hpot_le k
   dsimp only [dualFGMPotential, dualFGMIter_zero, dualFGMInit_cur, dualFGMAux] at hk
   linarith [show 0 ≤ (μΦ / 2) * ‖dualFGMAux q μΦ η β grad y0 k - yStar‖ ^ 2 by positivity]
+
 /-- **Linear convergence of subspace-invariant Nesterov constant-momentum FGM** (squared-distance
 form): `Φ y^k - Φ y^* ≤ (1 - q) ^ k * ((MΦ + μΦ) / 2 * ‖y0 - y^*‖ ^ 2)`. -/
 theorem dualFGMIter_sub_le_norm_sq (hμΦ : 0 < μΦ) (hμM : μΦ < MΦ)
@@ -702,6 +768,7 @@ theorem dualFGMIter_sub_le_norm_sq (hμΦ : 0 < μΦ) (hμM : μΦ < MΦ)
     rw [hgrad0, inner_zero_left, add_zero] at h; linarith
   have h1q_pow : 0 ≤ (1 - q) ^ k := pow_nonneg (sub_nonneg.2 (sqrt_div_mem_Ioo hμΦ hμM).2.le) k
   exact hbase.trans (mul_le_mul_of_nonneg_left (by linarith) h1q_pow)
+
 /-- Iterate quadratic growth `(μΦ / 2) * ‖y^k - y^*‖ ^ 2 ≤ Φ(y^k) - Φ(y^*)` along `dualFGMIter`. -/
 theorem half_mul_norm_dualFGMIter_sub_sq_le (hsmooth : TauCeti.HasLipschitzGrad MΦ Φ grad)
     (hconv : StrongConvexOn (S : Set Y) μΦ Φ) (hgradS : ∀ y ∈ S, grad y ∈ S)
@@ -710,6 +777,7 @@ theorem half_mul_norm_dualFGMIter_sub_sq_le (hsmooth : TauCeti.HasLipschitzGrad 
       Φ (dualFGMIter η β grad y0 k).cur - Φ yStar :=
   half_mul_norm_sub_sq_le_sub_of_grad_eq_zero hsmooth hconv hyStar hgrad0
     (dualFGMIter_cur_mem hgradS hy0 k)
+
 /-- Dual-iterate radius bound: `‖yStar‖ ≤ Ry` and `Φ y^k - Φ yStar ≤ (μΦ / 2) * Ry ^ 2` imply
 `‖y^k‖ ≤ 2 * Ry`. -/
 theorem norm_dualFGMIter_cur_le_two_mul {k : ℕ} (hμΦ : 0 < μΦ)
@@ -733,20 +801,26 @@ variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 /-- One step of the primal-space adjoint dual fast gradient method. -/
 def adjointDualStep (η β : ℝ) (F : X → ℝ) (ATA : X →ₗ[ℝ] X) (s : DualFGMState X) :
     DualFGMState X := let w := dualFGMExtrap β s; ⟨w - η • ATA (dualPrimalMap F w), s.cur⟩
+
 theorem adjointDualStep_def (η β : ℝ) (F : X → ℝ) (ATA : X →ₗ[ℝ] X) (s : DualFGMState X) :
     adjointDualStep η β F ATA s =
       (let w := dualFGMExtrap β s; ⟨w - η • ATA (dualPrimalMap F w), s.cur⟩) := rfl
+
 @[simp, grind =] theorem adjointDualStep_cur (η β : ℝ) (F : X → ℝ) (ATA : X →ₗ[ℝ] X)
     (s : DualFGMState X) : (adjointDualStep η β F ATA s).cur =
       dualFGMExtrap β s - η • ATA (dualPrimalMap F (dualFGMExtrap β s)) := rfl
+
 @[simp, grind =] theorem adjointDualStep_prev (η β : ℝ) (F : X → ℝ) (ATA : X →ₗ[ℝ] X)
     (s : DualFGMState X) : (adjointDualStep η β F ATA s).prev = s.cur := rfl
+
 /-- Iterated primal-space adjoint dual fast gradient sequence initialized at `(p0, p0)`. -/
 def adjointDualIter (η β : ℝ) (F : X → ℝ) (ATA : X →ₗ[ℝ] X) (p0 : X) : ℕ → DualFGMState X
   | 0 => dualFGMInit p0
   | k + 1 => adjointDualStep η β F ATA (adjointDualIter η β F ATA p0 k)
+
 @[simp, grind =] theorem adjointDualIter_zero (η β : ℝ) (F : X → ℝ) (ATA : X →ₗ[ℝ] X) (p0 : X) :
     adjointDualIter η β F ATA p0 0 = dualFGMInit p0 := rfl
+
 @[simp, grind =] theorem adjointDualIter_succ (η β : ℝ) (F : X → ℝ) (ATA : X →ₗ[ℝ] X) (p0 : X)
     (k : ℕ) : adjointDualIter η β F ATA p0 (k + 1) =
       adjointDualStep η β F ATA (adjointDualIter η β F ATA p0 k) := rfl
@@ -771,22 +845,26 @@ private lemma adjointDualIter_intertwine (η β : ℝ) (F : X → ℝ) (A : X �
     refine ⟨?_, hcur⟩
     simp only [adjointDualIter_succ, adjointDualStep_cur, dualFGMIter_succ, dualFGMStep_cur, hw,
       LinearMap.comp_apply, ContinuousLinearMap.coe_coe, map_sub, map_smul, compositeDualGrad_def]
+
 /-- Exact intertwining between `adjointDualIter` on `X` and `AT ∘ dualFGMIter` on `Y` (`.cur`). -/
 theorem adjointDualIter_cur_eq (η β : ℝ) (F : X → ℝ) (A : X →L[ℝ] Y) (AT : Y →L[ℝ] X)
     (y0 : Y) (k : ℕ) : (adjointDualIter η β F (AT.toLinearMap.comp A.toLinearMap) (AT y0) k).cur =
       AT (dualFGMIter η β (compositeDualGrad F A AT) y0 k).cur :=
   (adjointDualIter_intertwine η β F A AT y0 k).1
+
 /-- Exact intertwining between `adjointDualIter` on `X` and `AT ∘ dualFGMIter` on `Y` (`.prev`). -/
 theorem adjointDualIter_prev_eq (η β : ℝ) (F : X → ℝ) (A : X →L[ℝ] Y) (AT : Y →L[ℝ] X)
     (y0 : Y) (k : ℕ) : (adjointDualIter η β F (AT.toLinearMap.comp A.toLinearMap) (AT y0) k).prev =
       AT (dualFGMIter η β (compositeDualGrad F A AT) y0 k).prev :=
   (adjointDualIter_intertwine η β F A AT y0 k).2
+
 /-- Range invariance: `(adjointDualIter ... k).cur ∈ LinearMap.range AT.toLinearMap`. -/
 theorem adjointDualIter_cur_mem_range (η β : ℝ) (F : X → ℝ) (A : X →L[ℝ] Y) (AT : Y →L[ℝ] X)
     {p0 : X} (hp0 : p0 ∈ LinearMap.range AT.toLinearMap) (k : ℕ) :
     (adjointDualIter η β F (AT.toLinearMap.comp A.toLinearMap) p0 k).cur ∈
       LinearMap.range AT.toLinearMap := by
   obtain ⟨y0, rfl⟩ := hp0; exact ⟨_, (adjointDualIter_cur_eq η β F A AT y0 k).symm⟩
+
 /-- Range invariance: `(adjointDualIter ... k).prev ∈ LinearMap.range AT.toLinearMap`. -/
 theorem adjointDualIter_prev_mem_range (η β : ℝ) (F : X → ℝ) (A : X →L[ℝ] Y) (AT : Y →L[ℝ] X)
     {p0 : X} (hp0 : p0 ∈ LinearMap.range AT.toLinearMap) (k : ℕ) :
@@ -812,6 +890,7 @@ theorem adjointDual_rate_bounds (hμ : 0 < μ) (hμL : μ ≤ L) (hμA : 0 < μA
   have hlt : μΦ < MΦ := by dsimp only [μΦ, MΦ]; linarith
   have hq := sqrt_div_mem_Ioo hμΦ_pos hlt
   exact ⟨hμΦ_pos, hlt, hq, nesterovMomentum_mem_Ioo hq⟩
+
 /-- Linear convergence of the dual objective along `adjointDualIter`. -/
 theorem adjointDualIter_dual_sub_le (hμ : 0 < μ) (hμL : μ ≤ L) (hμA_pos : 0 < μA)
     (hμALA : μA ≤ LA) (hconv : StrongConvexOn Set.univ μ F)
@@ -833,6 +912,7 @@ theorem adjointDualIter_dual_sub_le (hμ : 0 < μ) (hμL : μ ≤ L) (hμA_pos :
   exact dualFGMIter_sub_le_norm_sq hμΦ_pos hlt hd_sm
     (strongConvexOn_compositeDualObj hμ hμL hconv hsmooth hμA)
     (fun y _ ↦ hrange ⟨dualPrimalMap F (AT y), rfl⟩) hyStar hgrad0 hy0 k
+
 /-- Linear convergence of `x^k := dualPrimalMap F p^k` along `adjointDualIter`. -/
 theorem adjointDualIter_primal_norm_sub_sq_le (hμ : 0 < μ) (hμL : μ ≤ L) (hμA_pos : 0 < μA)
     (hμALA : μA ≤ LA) (hconv : StrongConvexOn Set.univ μ F)
@@ -861,9 +941,12 @@ variable {X T : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [NormedAddCommGroup T] [InnerProductSpace ℝ T]
 /-- Reduced primal objective `H(t) := F(E t)` along `E : T →L[ℝ] X`. -/
 def reducedObj (F : X → ℝ) (E : T →L[ℝ] X) (t : T) : ℝ := F (E t)
+
 theorem reducedObj_def (F : X → ℝ) (E : T →L[ℝ] X) (t : T) : reducedObj F E t = F (E t) := rfl
+
 @[simp, grind =] theorem reducedObj_apply (F : X → ℝ) (E : T →L[ℝ] X) (t : T) :
     reducedObj F E t = F (E t) := rfl
+
 private lemma adjoint_comp_isometry_eq_self {E : T →L[ℝ] X} {ET : X →L[ℝ] T}
     (hisom : ∀ t : T, ‖E t‖ = ‖t‖) (hadj : ∀ t x, ⟪E t, x⟫_ℝ = ⟪t, ET x⟫_ℝ) (s : T) :
     ET (E s) = s := by
@@ -875,6 +958,7 @@ private lemma adjoint_comp_isometry_eq_self {E : T →L[ℝ] X} {ET : X →L[ℝ
   have hzero : ⟪ET (E s) - s, ET (E s) - s⟫_ℝ = 0 := by
     rw [inner_sub_right, ← hadj (ET (E s) - s) (E s), hpol (ET (E s) - s), sub_self]
   exact sub_eq_zero.1 (inner_self_eq_zero.1 hzero)
+
 private lemma norm_adjoint_of_isometry_le {E : T →L[ℝ] X} {ET : X →L[ℝ] T}
     (hisom : ∀ t : T, ‖E t‖ = ‖t‖) (hadj : ∀ t x, ⟪E t, x⟫_ℝ = ⟪t, ET x⟫_ℝ) (x : X) :
     ‖ET x‖ ≤ ‖x‖ := by
@@ -885,6 +969,7 @@ private lemma norm_adjoint_of_isometry_le {E : T →L[ℝ] X} {ET : X →L[ℝ] 
       rw [hadj (ET x) x, real_inner_self_eq_norm_sq, sq, hisom (ET x), mul_comm ‖ET x‖ ‖x‖] at hcs
       exact hcs
     exact le_of_mul_le_mul_right hin (norm_pos_iff.2 h0)
+
 /-- Preservation of `μ`-strong convexity under an isometric linear parametrization `E`. -/
 theorem strongConvexOn_reducedObj {μ : ℝ} {F : X → ℝ} {E : T →L[ℝ] X}
     (hisom : ∀ t : T, ‖E t‖ = ‖t‖) (hconv : StrongConvexOn Set.univ μ F) :
@@ -892,6 +977,7 @@ theorem strongConvexOn_reducedObj {μ : ℝ} {F : X → ℝ} {E : T →L[ℝ] X}
   refine ⟨convex_univ, fun t₁ _ t₂ _ a b ha hb hab ↦ ?_⟩
   have h := hconv.2 (mem_univ (E t₁)) (mem_univ (E t₂)) ha hb hab
   simp only [reducedObj_apply, map_add, map_smul, ← map_sub, hisom (t₁ - t₂)] at h ⊢; exact h
+
 /-- Preservation of `L`-smoothness under an isometric parametrization `E` with adjoint `ET`. -/
 theorem hasLipschitzGrad_reducedObj {L : ℝ} {F : X → ℝ} {g : X → X}
     {E : T →L[ℝ] X} {ET : X →L[ℝ] T}
@@ -905,6 +991,7 @@ theorem hasLipschitzGrad_reducedObj {L : ℝ} {F : X → ℝ} {g : X → X}
   · rw [← map_sub]
     exact (norm_adjoint_of_isometry_le hisom hadj _).trans
       ((hsmooth.lipschitz (E t₁) (E t₂)).trans_eq (by rw [← map_sub, hisom (t₁ - t₂)]))
+
 /-- Constrained-to-reduced conjugate identity `constrainedConjReal F (range E) v = H^*(ET v)`. -/
 theorem constrainedConjReal_range_eq_fenchelConjReal_reducedObj (F : X → ℝ)
     {E : T →L[ℝ] X} {ET : X →L[ℝ] T} (hadj : ∀ t x, ⟪E t, x⟫_ℝ = ⟪t, ET x⟫_ℝ) (v : X) :
@@ -912,6 +999,7 @@ theorem constrainedConjReal_range_eq_fenchelConjReal_reducedObj (F : X → ℝ)
   rw [constrainedConjReal_def, fenchelConjReal_def, ← Set.range_comp]; congr 2; funext t
   simp only [Function.comp_apply, reducedObj_apply]
   rw [real_inner_comm (E t) v, hadj t v, real_inner_comm (ET v) t]
+
 /-- Reduced-to-constrained conjugate identity `H^*(z) = constrainedConjReal F (range E) (E z)`. -/
 theorem fenchelConjReal_reducedObj_eq_constrainedConjReal_range (F : X → ℝ)
     {E : T →L[ℝ] X} {ET : X →L[ℝ] T}
@@ -930,12 +1018,14 @@ theorem strongConvexOn_half_sq_real :
   rw [strongConvexOn_iff_convex, show (fun x : ℝ ↦ x ^ 2 / 2 - 1 / 2 * ‖x‖ ^ 2) = fun _ ↦ (0 : ℝ)
     from funext fun x ↦ by rw [Real.norm_eq_abs, sq_abs]; ring]
   exact convexOn_const (0 : ℝ) convex_univ
+
 /-- Scalar quadratic `x ↦ x ^ 2 / 2` on `ℝ` has `1`-Lipschitz gradient `id`. -/
 theorem hasLipschitzGrad_half_sq_real :
     TauCeti.HasLipschitzGrad (1 : ℝ) (fun x : ℝ ↦ x ^ 2 / 2) id := by
   have h := TauCeti.hasLipschitzGrad_half_norm_sq (E := ℝ)
   rwa [show (fun x : ℝ ↦ ‖x‖ ^ 2 / 2) = fun x : ℝ ↦ x ^ 2 / 2 from
     funext fun x ↦ by rw [Real.norm_eq_abs, sq_abs]] at h
+
 /-- **Smoothness sharpness without isometry**: `E = (2 : ℝ) • id` fails `HasLipschitzGrad 1`. -/
 theorem not_hasLipschitzGrad_one_reducedObj_two_mul (gH : ℝ → ℝ) :
     ¬ TauCeti.HasLipschitzGrad (1 : ℝ)
@@ -952,6 +1042,7 @@ theorem not_hasLipschitzGrad_one_reducedObj_two_mul (gH : ℝ → ℝ) :
     simpa [Real.inner_apply] using DFunLike.congr_fun ((h.hasFDerivAt t).unique (hd_true t)) 1
   have hlip := h.lipschitz 1 0
   rw [hg_eq 1, hg_eq 0, Real.norm_eq_abs, Real.norm_eq_abs] at hlip; norm_num at hlip
+
 /-- **Strong-convexity sharpness without isometry**: `E = (1 / 2 : ℝ) • id` fails `μ = 1`. -/
 theorem not_strongConvexOn_one_reducedObj_half_mul :
     ¬ StrongConvexOn Set.univ (1 : ℝ)
@@ -961,6 +1052,7 @@ theorem not_strongConvexOn_one_reducedObj_half_mul :
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
   simp only [reducedObj_apply, smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul,
     Real.norm_eq_abs] at hmid; norm_num at hmid
+
 /-- **Intended-domain non-vacuity witness on `EuclideanSpace ℝ (Fin 2)`**: rank-deficient `A`
 (`ker A ≠ {0}`) where `compositeDualObj F A` is `1`-strongly convex on `S` (`¬` on `univ`). -/
 theorem exists_singular_compositeDual_subspace_witness :

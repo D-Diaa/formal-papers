@@ -71,8 +71,10 @@ variable {ι : Type*}
 /-- The scaled `R`-simplex `{x : ι → ℝ | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = R}` on a finite type `ι`. -/
 def scaledSimplex (ι : Type*) [Fintype ι] (R : ℝ) : Set (ι → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = R}
+
 lemma scaledSimplex_def (ι : Type*) [Fintype ι] (R : ℝ) :
     scaledSimplex ι R = {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = R} := rfl
+
 @[simp, grind =] lemma mem_scaledSimplex_iff [Fintype ι] {R : ℝ} {x : ι → ℝ} :
     x ∈ scaledSimplex ι R ↔ (∀ i, 0 ≤ x i) ∧ ∑ i, x i = R := Iff.rfl
 
@@ -191,18 +193,23 @@ the slack `R - ∑ i, (y i : ℝ)` into the reservoir bin `Sum.inr ()`. -/
 def photonLift [Fintype ι] (R : ℝ) (y : ι → ℕ) : ι ⊕ Unit → ℝ
   | Sum.inl i => (y i : ℝ)
   | Sum.inr () => R - ∑ i : ι, (y i : ℝ)
+
 lemma photonLift_def [Fintype ι] (R : ℝ) (y : ι → ℕ) :
     photonLift R y = fun z ↦ match z with
       | Sum.inl i => (y i : ℝ)
       | Sum.inr () => R - ∑ i : ι, (y i : ℝ) := rfl
+
 @[simp, grind =] lemma photonLift_inl [Fintype ι] (R : ℝ) (y : ι → ℕ) (i : ι) :
     photonLift R y (Sum.inl i) = (y i : ℝ) := rfl
+
 @[simp, grind =] lemma photonLift_inr [Fintype ι] (R : ℝ) (y : ι → ℕ) (u : Unit) :
     photonLift R y (Sum.inr u) = R - ∑ i : ι, (y i : ℝ) := by rcases u with ⟨⟩; rfl
 
 /-- Coordinate projection decoding the primary `ι`-modes from `(ι ⊕ Unit) → ℝ`. -/
 def photonDecode (p : ι ⊕ Unit → ℝ) (i : ι) : ℝ := p (Sum.inl i)
+
 lemma photonDecode_def (p : ι ⊕ Unit → ℝ) : photonDecode p = fun i ↦ p (Sum.inl i) := rfl
+
 @[simp, grind =] lemma photonDecode_apply (p : ι ⊕ Unit → ℝ) (i : ι) :
     photonDecode p i = p (Sum.inl i) := rfl
 
@@ -253,8 +260,10 @@ variable {r s d : ℕ} {ι : Type*}
 `σ : Equiv.Perm (Fin r)` leaves `T` invariant. -/
 def IsSymmTensor (T : (Fin r → ι) → ℝ) : Prop :=
   ∀ (σ : Equiv.Perm (Fin r)) (idx : Fin r → ι), T (idx ∘ σ) = T idx
+
 lemma isSymmTensor_def (T : (Fin r → ι) → ℝ) :
     IsSymmTensor T = ∀ (σ : Equiv.Perm (Fin r)) (idx : Fin r → ι), T (idx ∘ σ) = T idx := rfl
+
 @[simp, grind =] lemma isSymmTensor_iff {T : (Fin r → ι) → ℝ} :
     IsSymmTensor T ↔ ∀ (σ : Equiv.Perm (Fin r)) (idx : Fin r → ι), T (idx ∘ σ) = T idx := Iff.rfl
 
@@ -275,8 +284,10 @@ theorem IsSymmTensor.smul {T : (Fin r → ι) → ℝ} (c : ℝ) (hT : IsSymmTen
 `∑ idx : Fin r → ι, T idx * ∏ k : Fin r, x (idx k)`. -/
 def evalTensorForm [Fintype ι] (T : (Fin r → ι) → ℝ) (x : ι → ℝ) : ℝ :=
   ∑ idx : Fin r → ι, T idx * ∏ k : Fin r, x (idx k)
+
 lemma evalTensorForm_def [Fintype ι] (T : (Fin r → ι) → ℝ) (x : ι → ℝ) :
     evalTensorForm T x = ∑ idx : Fin r → ι, T idx * ∏ k : Fin r, x (idx k) := rfl
+
 @[simp, grind =] lemma evalTensorForm_apply [Fintype ι] (T : (Fin r → ι) → ℝ) (x : ι → ℝ) :
     evalTensorForm T x = ∑ idx : Fin r → ι, T idx * ∏ k : Fin r, x (idx k) := rfl
 
@@ -317,9 +328,11 @@ theorem continuous_evalTensorForm [Fintype ι] (T : (Fin r → ι) → ℝ) :
 of an order-`r` tensor `T`. -/
 noncomputable def symmetrizeTensor (T : (Fin r → ι) → ℝ) (idx : Fin r → ι) : ℝ :=
   ((r.factorial : ℝ))⁻¹ * ∑ σ : Equiv.Perm (Fin r), T (idx ∘ σ)
+
 lemma symmetrizeTensor_def (T : (Fin r → ι) → ℝ) :
     symmetrizeTensor T =
       fun idx ↦ ((r.factorial : ℝ))⁻¹ * ∑ σ : Equiv.Perm (Fin r), T (idx ∘ σ) := rfl
+
 @[simp, grind =] lemma symmetrizeTensor_apply (T : (Fin r → ι) → ℝ) (idx : Fin r → ι) :
     symmetrizeTensor T idx =
       ((r.factorial : ℝ))⁻¹ * ∑ σ : Equiv.Perm (Fin r), T (idx ∘ σ) := rfl
@@ -375,8 +388,10 @@ theorem evalTensorForm_symmetrizeTensor [Fintype ι] (T : (Fin r → ι) → ℝ
 tensor forms of degrees `1, …, d`. -/
 def evalPolyUpTo [Fintype ι] (coeff : ∀ m : Fin d, (Fin (m.1 + 1) → ι) → ℝ) (x : ι → ℝ) : ℝ :=
   ∑ m : Fin d, evalTensorForm (coeff m) x
+
 lemma evalPolyUpTo_def [Fintype ι] (coeff : ∀ m : Fin d, (Fin (m.1 + 1) → ι) → ℝ) (x : ι → ℝ) :
     evalPolyUpTo coeff x = ∑ m : Fin d, evalTensorForm (coeff m) x := rfl
+
 @[simp, grind =] lemma evalPolyUpTo_apply [Fintype ι]
     (coeff : ∀ m : Fin d, (Fin (m.1 + 1) → ι) → ℝ) (x : ι → ℝ) :
     evalPolyUpTo coeff x =
@@ -406,8 +421,10 @@ theorem exists_isMinOn_evalPolyUpTo_scaledSimplex [Fintype ι] [Nonempty ι] {R 
 `R⁻¹ * ∑ i, x i = 1` along the final tensor axis. -/
 noncomputable def liftTensorSucc (R : ℝ) (T : (Fin r → ι) → ℝ) (idx : Fin (r + 1) → ι) : ℝ :=
   R⁻¹ * T (idx ∘ Fin.castSucc)
+
 lemma liftTensorSucc_def (R : ℝ) (T : (Fin r → ι) → ℝ) :
     liftTensorSucc R T = fun idx ↦ R⁻¹ * T (idx ∘ Fin.castSucc) := rfl
+
 @[simp, grind =] lemma liftTensorSucc_apply (R : ℝ) (T : (Fin r → ι) → ℝ)
     (idx : Fin (r + 1) → ι) :
     liftTensorSucc R T idx = R⁻¹ * T (idx ∘ Fin.castSucc) := rfl
@@ -441,8 +458,10 @@ theorem evalTensorForm_liftTensorSucc [Fintype ι] {R : ℝ} (hR : R ≠ 0)
 noncomputable def liftTensorCast (hrs : r ≤ s) (R : ℝ) (T : (Fin r → ι) → ℝ)
     (idx : Fin s → ι) : ℝ :=
   (R ^ (s - r))⁻¹ * T (idx ∘ Fin.castLE hrs)
+
 lemma liftTensorCast_def (hrs : r ≤ s) (R : ℝ) (T : (Fin r → ι) → ℝ) :
     liftTensorCast hrs R T = fun idx ↦ (R ^ (s - r))⁻¹ * T (idx ∘ Fin.castLE hrs) := rfl
+
 @[simp, grind =] lemma liftTensorCast_apply (hrs : r ≤ s) (R : ℝ) (T : (Fin r → ι) → ℝ)
     (idx : Fin s → ι) :
     liftTensorCast hrs R T idx = (R ^ (s - r))⁻¹ * T (idx ∘ Fin.castLE hrs) := rfl
@@ -471,6 +490,7 @@ symmetric order-`d` tensor on `scaledSimplex ι R`. -/
 noncomputable def homogenizePolyUpTo (R : ℝ)
     (coeff : ∀ m : Fin d, (Fin (m.1 + 1) → ι) → ℝ) : (Fin d → ι) → ℝ :=
   symmetrizeTensor (∑ m : Fin d, liftTensorCast (Nat.succ_le_of_lt m.2) R (coeff m))
+
 lemma homogenizePolyUpTo_def (R : ℝ) (coeff : ∀ m : Fin d, (Fin (m.1 + 1) → ι) → ℝ) :
     homogenizePolyUpTo R coeff =
       symmetrizeTensor (∑ m : Fin d, liftTensorCast (Nat.succ_le_of_lt m.2) R (coeff m)) := rfl
@@ -502,17 +522,21 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 /-- Squared Euclidean residual `∑ i, ((A *ᵥ y) i - b i)^2` for the linear system `A *ᵥ y = b`. -/
 def linEqPenalty (A : Matrix m n ℝ) (b : m → ℝ) (y : n → ℝ) : ℝ :=
   ∑ i : m, ((A *ᵥ y) i - b i) ^ 2
+
 lemma linEqPenalty_def (A : Matrix m n ℝ) (b : m → ℝ) (y : n → ℝ) :
     linEqPenalty A b y = ∑ i : m, ((A *ᵥ y) i - b i) ^ 2 := rfl
+
 @[simp, grind =] lemma linEqPenalty_apply (A : Matrix m n ℝ) (b : m → ℝ) (y : n → ℝ) :
     linEqPenalty A b y = ∑ i : m, ((A *ᵥ y) i - b i) ^ 2 := rfl
 
 /-- Penalized linear-objective Hamiltonian `c ⬝ᵥ y + α * linEqPenalty A b y`. -/
 def penalizedHamiltonian (c : n → ℝ) (A : Matrix m n ℝ) (b : m → ℝ) (α : ℝ) (y : n → ℝ) : ℝ :=
   c ⬝ᵥ y + α * linEqPenalty A b y
+
 lemma penalizedHamiltonian_def (c : n → ℝ) (A : Matrix m n ℝ) (b : m → ℝ) (α : ℝ)
     (y : n → ℝ) :
     penalizedHamiltonian c A b α y = c ⬝ᵥ y + α * linEqPenalty A b y := rfl
+
 @[simp, grind =] lemma penalizedHamiltonian_apply (c : n → ℝ) (A : Matrix m n ℝ) (b : m → ℝ)
     (α : ℝ) (y : n → ℝ) :
     penalizedHamiltonian c A b α y = c ⬝ᵥ y + α * ∑ i : m, ((A *ᵥ y) i - b i) ^ 2 := rfl
@@ -698,6 +722,7 @@ noncomputable def coeffDynamicRatio (S : Finset ℝ) : ℝ :=
     ((S.filter (· ≠ 0)).image abs).max' (h.image abs) /
       ((S.filter (· ≠ 0)).image abs).min' (h.image abs)
   else 1
+
 lemma coeffDynamicRatio_def (S : Finset ℝ) :
     coeffDynamicRatio S =
       if h : (S.filter (· ≠ 0)).Nonempty then
@@ -756,6 +781,7 @@ theorem coeffDynamicRatio_pos (S : Finset ℝ) : 0 < coeffDynamicRatio S :=
 /-- Coefficient dynamic range in decibels `10 * Real.logb 10 (coeffDynamicRatio S)`. -/
 noncomputable def dynamicRangeDb (S : Finset ℝ) : ℝ :=
   10 * Real.logb 10 (coeffDynamicRatio S)
+
 lemma dynamicRangeDb_def (S : Finset ℝ) :
     dynamicRangeDb S = 10 * Real.logb 10 (coeffDynamicRatio S) := rfl
 
@@ -971,8 +997,10 @@ section BinaryWitnesses
 /-- Non-symmetric order-`2` tensor on `Fin 2` supported on the off-diagonal entry `(0, 1)`. -/
 def upperTriTensor (idx : Fin 2 → Fin 2) : ℝ :=
   if idx 0 = 0 ∧ idx 1 = 1 then 1 else 0
+
 lemma upperTriTensor_def :
     upperTriTensor = fun idx : Fin 2 → Fin 2 ↦ if idx 0 = 0 ∧ idx 1 = 1 then 1 else 0 := rfl
+
 @[simp, grind =] lemma upperTriTensor_apply (idx : Fin 2 → Fin 2) :
     upperTriTensor idx = if idx 0 = 0 ∧ idx 1 = 1 then 1 else 0 := rfl
 

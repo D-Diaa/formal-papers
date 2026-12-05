@@ -823,16 +823,19 @@ section SO3TorusCyclicDihedral
 /-- Canonical injective circle homomorphism $S^1 \hookrightarrow \mathrm{SO}(3)$ parametrizing
 `Matrix.specialOrthogonalThreeTorus` as block rotations around the $z$-axis. -/
 noncomputable def so3TorusHom : Circle →* specialOrthogonalGroup (Fin 3) ℝ := so3TorusAux
+
 /-- Entrywise matrix evaluation of `Matrix.so3TorusHom`. -/
 @[simp, grind =]
 theorem coe_so3TorusHom (z : Circle) :
     (so3TorusHom z : Matrix (Fin 3) (Fin 3) ℝ) =
       !![(z : ℂ).re, (z : ℂ).im, 0; -(z : ℂ).im, (z : ℂ).re, 0; 0, 0, 1] := by rfl
+
 /-- `Matrix.so3TorusHom` is injective. -/
 theorem so3TorusHom_injective : Function.Injective so3TorusHom := fun _ _ h ↦
   Circle.ext (Complex.ext
     (by simpa [coe_so3TorusHom] using congrFun (congrFun (congrArg Subtype.val h) 0) 0)
     (by simpa [coe_so3TorusHom] using congrFun (congrFun (congrArg Subtype.val h) 0) 1))
+
 /-- On the maximal torus of $\mathrm{SU}(2)$, `TauCeti.SU2.toSO3` squares the circle parameter. -/
 theorem toSO3_torusHom (z : Circle) : toSO3 (torusHom z) = so3TorusHom (z ^ 2) := toSO3_torusAux z
 
@@ -877,10 +880,12 @@ noncomputable def so3TorusEquiv : Circle ≃* specialOrthogonalThreeTorus :=
       rw [specialOrthogonalThreeTorus_eq_map_su2Torus] at hR
       obtain ⟨g, hg, rfl⟩ := hR; obtain ⟨z, rfl⟩ := mem_torus_iff_exists_torusHom.mp hg
       exact ⟨z ^ 2, Subtype.ext (toSO3_torusHom z).symm⟩⟩
+
 /-- Matrix evaluation of `Matrix.so3TorusEquiv`. -/
 @[simp, grind =]
 theorem coe_so3TorusEquiv_apply (z : Circle) :
     (so3TorusEquiv z : specialOrthogonalGroup (Fin 3) ℝ) = so3TorusHom z := by rfl
+
 /-- `Matrix.specialOrthogonalThreeTorus` is closed in $\mathrm{SO}(3)$. -/
 theorem isClosed_specialOrthogonalThreeTorus :
     IsClosed (specialOrthogonalThreeTorus : Set (specialOrthogonalGroup (Fin 3) ℝ)) := by
@@ -894,14 +899,17 @@ theorem isClosed_specialOrthogonalThreeTorus :
 ($\cong \mathrm{O}(2)$). -/
 noncomputable def so3TorusNormalizer : Subgroup (specialOrthogonalGroup (Fin 3) ℝ) :=
   pin2Subgroup.map toSO3
+
 /-- Unfolding characterization of `Matrix.so3TorusNormalizer`. -/
 theorem so3TorusNormalizer_def : so3TorusNormalizer = pin2Subgroup.map toSO3 := by rfl
 
 private lemma so3V4Axis_one_mem_so3TorusNormalizer : so3V4Axis 1 ∈ so3TorusNormalizer :=
   ⟨weylElement, weylElement_mem_pin2Subgroup, toSO3_weylElement⟩
+
 private lemma so3V4Axis_one_mul_so3TorusHom (z : Circle) :
     so3V4Axis 1 * so3TorusHom z = so3TorusHom z⁻¹ * so3V4Axis 1 := by
   apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [-map_inv, so3V4Axis]
+
 private lemma so3TorusHom_mul_so3V4Axis_one (z : Circle) :
     so3TorusHom z * so3V4Axis 1 = so3V4Axis 1 * so3TorusHom z⁻¹ := by
   rw [← inv_inv z, ← so3V4Axis_one_mul_so3TorusHom, inv_inv]
@@ -938,11 +946,13 @@ theorem isClosed_so3TorusNormalizer :
     IsClosed (so3TorusNormalizer : Set (specialOrthogonalGroup (Fin 3) ℝ)) :=
   so3TorusNormalizer_def ▸
     Subgroup.isClosed_map isClosed_pin2Subgroup.isCompact toSO3 continuous_toSO3
+
 /-- `Matrix.specialOrthogonalThreeTorus` is contained in `Matrix.so3TorusNormalizer`. -/
 theorem specialOrthogonalThreeTorus_le_so3TorusNormalizer :
     specialOrthogonalThreeTorus ≤ so3TorusNormalizer := by
   rw [specialOrthogonalThreeTorus_eq_map_su2Torus, so3TorusNormalizer_def]
   exact Subgroup.map_mono torus_le_pin2Subgroup
+
 /-- The normalizer of `Matrix.specialOrthogonalThreeTorus` in $\mathrm{SO}(3)$ is
 `Matrix.so3TorusNormalizer`. -/
 theorem normalizer_specialOrthogonalThreeTorus :
@@ -950,18 +960,21 @@ theorem normalizer_specialOrthogonalThreeTorus :
       so3TorusNormalizer := by
   rw [specialOrthogonalThreeTorus_eq_map_su2Torus, normalizer_map_toSO3 (torusHom_mem_torus (-1)),
     normalizer_su2Torus_eq_pin2Subgroup, so3TorusNormalizer_def]
+
 /-- Canonical Weyl-group isomorphism $W_{\mathrm{SO}(3)}(T_{\mathrm{SO}(3)}) \simeq^* C_2$. -/
 noncomputable def so3TorusNormalizerQuotientEquiv :
     specialOrthogonalThreeTorus.normalizerQuotient ≃* Multiplicative (ZMod 2) :=
   (Subgroup.normalizerQuotientCongr specialOrthogonalThreeTorus_eq_map_su2Torus).trans
     ((normalizerQuotientMapToSO3Equiv (torusHom_mem_torus (-1))).trans
       su2TorusNormalizerQuotientEquiv)
+
 /-- `Matrix.so3TorusNormalizer` ($\cong \mathrm{O}(2)$) is self-normalizing in $\mathrm{SO}(3)$. -/
 theorem normalizer_so3TorusNormalizer :
     Subgroup.normalizer (so3TorusNormalizer : Set (specialOrthogonalGroup (Fin 3) ℝ)) =
       so3TorusNormalizer := by
   rw [so3TorusNormalizer_def, normalizer_map_toSO3 torusHom_neg_one_mem_pin2Subgroup,
     normalizer_pin2Subgroup]
+
 /-- The Weyl group $W_{\mathrm{SO}(3)}(\mathrm{O}(2))$ is trivial. -/
 theorem subsingleton_so3TorusNormalizer_normalizerQuotient :
     Subsingleton so3TorusNormalizer.normalizerQuotient :=
@@ -976,9 +989,11 @@ private lemma zmod_toCircle_two_mul_sq (n : ℕ) [NeZero n] (k : ℕ) :
 /-- The cyclic rotation subgroup $C_n \le T_{\mathrm{SO}(3)}$ of order $n$ ($n \ge 1$). -/
 noncomputable def so3CyclicSubgroup (n : ℕ) [NeZero n] :
     Subgroup (specialOrthogonalGroup (Fin 3) ℝ) := (su2CyclicSubgroup (2 * n)).map toSO3
+
 /-- Unfolding characterization of `Matrix.so3CyclicSubgroup`. -/
 theorem so3CyclicSubgroup_def (n : ℕ) [NeZero n] :
     so3CyclicSubgroup n = (su2CyclicSubgroup (2 * n)).map toSO3 := by rfl
+
 /-- Membership criterion for `Matrix.so3CyclicSubgroup`. -/
 @[simp, grind =]
 theorem mem_so3CyclicSubgroup_iff (n : ℕ) [NeZero n] {R : specialOrthogonalGroup (Fin 3) ℝ} :
@@ -990,6 +1005,7 @@ theorem mem_so3CyclicSubgroup_iff (n : ℕ) [NeZero n] {R : specialOrthogonalGro
   · rintro ⟨j, rfl⟩; exact ⟨torusHom (ZMod.toCircle (j.val : ZMod (2 * n))),
       (mem_su2CyclicSubgroup_iff (2 * n)).mpr ⟨_, rfl⟩, by
       rw [toSO3_torusHom, zmod_toCircle_two_mul_sq n j.val, ZMod.natCast_zmod_val]⟩
+
 /-- Canonical isomorphism `Multiplicative (ZMod n) ≃* so3CyclicSubgroup n`. -/
 noncomputable def so3CyclicSubgroupEquiv (n : ℕ) [NeZero n] :
     Multiplicative (ZMod n) ≃* so3CyclicSubgroup n :=
@@ -1000,26 +1016,32 @@ noncomputable def so3CyclicSubgroupEquiv (n : ℕ) [NeZero n] :
         (ZMod.injective_toCircle (so3TorusHom_injective (congrArg Subtype.val h))),
      fun ⟨_, hR⟩ ↦ let ⟨j, hj⟩ := (mem_so3CyclicSubgroup_iff n).mp hR
        ⟨Multiplicative.ofAdd j, Subtype.ext hj⟩⟩
+
 /-- `Matrix.so3CyclicSubgroup n` is finite for every nonzero $n$. -/
 instance instFiniteSO3CyclicSubgroup (n : ℕ) [NeZero n] : Finite (so3CyclicSubgroup n) :=
   Finite.of_equiv _ (so3CyclicSubgroupEquiv n).toEquiv
+
 /-- `Matrix.so3CyclicSubgroup n` is a cyclic group. -/
 instance instIsCyclicSO3CyclicSubgroup (n : ℕ) [NeZero n] : IsCyclic (so3CyclicSubgroup n) :=
   isCyclic_of_surjective
     (so3CyclicSubgroupEquiv n).toMonoidHom (so3CyclicSubgroupEquiv n).surjective
+
 /-- `Matrix.so3CyclicSubgroup n` is closed in $\mathrm{SO}(3)$. -/
 theorem isClosed_so3CyclicSubgroup (n : ℕ) [NeZero n] :
     IsClosed (so3CyclicSubgroup n : Set (specialOrthogonalGroup (Fin 3) ℝ)) :=
   isClosed_of_finite_so3
+
 /-- Exact cardinality $|C_n| = n$ in $\mathrm{SO}(3)$. -/
 theorem natCard_so3CyclicSubgroup (n : ℕ) [NeZero n] : Nat.card (so3CyclicSubgroup n) = n := by
   rw [← Nat.card_congr (so3CyclicSubgroupEquiv n).toEquiv, Nat.card_eq_fintype_card,
     Fintype.card_multiplicative, ZMod.card]
+
 /-- `Matrix.so3CyclicSubgroup n` is contained in `Matrix.specialOrthogonalThreeTorus`. -/
 theorem so3CyclicSubgroup_le_specialOrthogonalThreeTorus (n : ℕ) [NeZero n] :
     so3CyclicSubgroup n ≤ specialOrthogonalThreeTorus := by
   rw [so3CyclicSubgroup_def, specialOrthogonalThreeTorus_eq_map_su2Torus]
   exact Subgroup.map_mono (su2CyclicSubgroup_le_torus (2 * n))
+
 /-- For $n \ge 2$, the normalizer of $C_n$ in $\mathrm{SO}(3)$ is `Matrix.so3TorusNormalizer`. -/
 theorem normalizer_so3CyclicSubgroup (n : ℕ) [NeZero n] (hn : 2 ≤ n) :
     Subgroup.normalizer (so3CyclicSubgroup n : Set (specialOrthogonalGroup (Fin 3) ℝ)) =
@@ -1154,9 +1176,11 @@ noncomputable def so3CyclicNormalizerQuotientEquiv (n : ℕ) [NeZero n] (hn : 2 
 /-- The dihedral subgroup $D_n \le \mathrm{O}(2) \le \mathrm{SO}(3)$ of order $2n$ ($n \ge 1$). -/
 noncomputable def so3DihedralSubgroup (n : ℕ) [NeZero n] :
     Subgroup (specialOrthogonalGroup (Fin 3) ℝ) := (binaryDihedralSubgroup n).map toSO3
+
 /-- Unfolding characterization of `Matrix.so3DihedralSubgroup`. -/
 theorem so3DihedralSubgroup_def (n : ℕ) [NeZero n] :
     so3DihedralSubgroup n = (binaryDihedralSubgroup n).map toSO3 := by rfl
+
 /-- Membership criterion for `Matrix.so3DihedralSubgroup`. -/
 theorem mem_so3DihedralSubgroup_iff (n : ℕ) [NeZero n] {R : specialOrthogonalGroup (Fin 3) ℝ} :
     R ∈ so3DihedralSubgroup n ↔ ∃ j : ZMod n, R = so3TorusHom (ZMod.toCircle j) ∨
@@ -1180,22 +1204,27 @@ theorem mem_so3DihedralSubgroup_iff (n : ℕ) [NeZero n] {R : specialOrthogonalG
         binaryDihedralHom_mem_binaryDihedralSubgroup n _, by
         rw [binaryDihedralHom_xa, map_mul, toSO3_weylElement_inv, toSO3_weylElement, toSO3_torusHom,
           zmod_toCircle_two_mul_sq n j.val, ZMod.natCast_zmod_val]⟩
+
 /-- `Matrix.so3DihedralSubgroup n` is finite for every nonzero $n$. -/
 instance instFiniteSO3DihedralSubgroup (n : ℕ) [NeZero n] : Finite (so3DihedralSubgroup n) :=
   finite_map_toSO3
+
 /-- `Matrix.so3DihedralSubgroup n` is closed in $\mathrm{SO}(3)$. -/
 theorem isClosed_so3DihedralSubgroup (n : ℕ) [NeZero n] :
     IsClosed (so3DihedralSubgroup n : Set (specialOrthogonalGroup (Fin 3) ℝ)) :=
   isClosed_of_finite_so3
+
 /-- Exact cardinality $|D_n| = 2n$ in $\mathrm{SO}(3)$. -/
 theorem natCard_so3DihedralSubgroup (n : ℕ) [NeZero n] :
     Nat.card (so3DihedralSubgroup n) = 2 * n := by
   have h := natCard_map_toSO3 (torusHom_neg_one_mem_binaryDihedralSubgroup n)
   rw [← so3DihedralSubgroup_def, natCard_binaryDihedralSubgroup] at h; omega
+
 /-- Every dihedral subgroup $D_n \le \mathrm{SO}(3)$ lies in `Matrix.so3TorusNormalizer`. -/
 theorem so3DihedralSubgroup_le_so3TorusNormalizer (n : ℕ) [NeZero n] :
     so3DihedralSubgroup n ≤ so3TorusNormalizer :=
   Subgroup.map_mono (binaryDihedralSubgroup_le_pin2Subgroup n)
+
 /-- At $n = 1$, $D_1 \le \mathrm{SO}(3)$ (order $2$) is conjugate to
 $C_2 \le T_{\mathrm{SO}(3)}$. -/
 theorem so3DihedralSubgroup_one_conj_so3CyclicSubgroup_two :
@@ -1209,18 +1238,21 @@ theorem so3DihedralSubgroup_one_conj_so3CyclicSubgroup_two :
       toSO3 : SU2 →* specialOrthogonalGroup (Fin 3) ℝ) =
       toSO3.comp (MulAut.conj g).toMonoidHom by ext x; simp,
     ← Subgroup.map_map, hg, h4, ← so3CyclicSubgroup_def]
+
 /-- For $n \ge 3$, the normalizer of $D_n$ in $\mathrm{SO}(3)$ equals $D_{2n}$. -/
 theorem normalizer_so3DihedralSubgroup (n : ℕ) [NeZero n] (hn : 3 ≤ n) :
     Subgroup.normalizer (so3DihedralSubgroup n : Set (specialOrthogonalGroup (Fin 3) ℝ)) =
       so3DihedralSubgroup (2 * n) := by
   rw [so3DihedralSubgroup_def, normalizer_map_toSO3 (torusHom_neg_one_mem_binaryDihedralSubgroup n),
     normalizer_binaryDihedralSubgroup n hn, so3DihedralSubgroup_def]
+
 /-- For $n \ge 3$, the Weyl group $W_{\mathrm{SO}(3)}(D_n)$ has cardinality $2$. -/
 theorem natCard_so3DihedralSubgroup_normalizerQuotient (n : ℕ) [NeZero n] (hn : 3 ≤ n) :
     Nat.card (so3DihedralSubgroup n).normalizerQuotient = 2 := by
   rw [so3DihedralSubgroup_def, Nat.card_congr
       (normalizerQuotientMapToSO3Equiv (torusHom_neg_one_mem_binaryDihedralSubgroup n)).toEquiv,
     natCard_binaryDihedralSubgroup_normalizerQuotient n hn]
+
 /-- Canonical Weyl-group isomorphism $W_{\mathrm{SO}(3)}(D_n) \simeq^* C_2$ for $n \ge 3$. -/
 noncomputable def so3DihedralNormalizerQuotientEquiv (n : ℕ) [NeZero n] (hn : 3 ≤ n) :
     (so3DihedralSubgroup n).normalizerQuotient ≃* Multiplicative (ZMod 2) :=
@@ -1234,20 +1266,26 @@ section SO3Polyhedral
 /-- The tetrahedral subgroup $A_4 \le \mathrm{SO}(3)$ of order $12$. -/
 noncomputable def tetrahedralSO3 : Subgroup (specialOrthogonalGroup (Fin 3) ℝ) :=
   binaryTetrahedralSU2.map toSO3
+
 /-- Unfolding characterization of `Matrix.tetrahedralSO3`. -/
 theorem tetrahedralSO3_def : tetrahedralSO3 = binaryTetrahedralSU2.map toSO3 := by rfl
+
 /-- Membership criterion for `Matrix.tetrahedralSO3`. -/
 theorem mem_tetrahedralSO3_iff {R : specialOrthogonalGroup (Fin 3) ℝ} :
     R ∈ tetrahedralSO3 ↔ ∃ g ∈ binaryTetrahedralSU2, toSO3 g = R := Subgroup.mem_map
+
 /-- `Matrix.tetrahedralSO3` is finite. -/
 instance instFiniteTetrahedralSO3 : Finite tetrahedralSO3 := finite_map_toSO3
+
 /-- `Matrix.tetrahedralSO3` is closed in $\mathrm{SO}(3)$. -/
 theorem isClosed_tetrahedralSO3 :
     IsClosed (tetrahedralSO3 : Set (specialOrthogonalGroup (Fin 3) ℝ)) := isClosed_of_finite_so3
+
 /-- Exact cardinality $|A_4| = 12$ in $\mathrm{SO}(3)$. -/
 theorem natCard_tetrahedralSO3 : Nat.card tetrahedralSO3 = 12 := by
   have h := natCard_map_toSO3 torusHom_neg_one_mem_binaryTetrahedralSU2
   rw [← tetrahedralSO3_def, natCard_binaryTetrahedralSU2] at h; omega
+
 /-- The Klein four-group $D_2 \le \mathrm{SO}(3)$ lies in `Matrix.tetrahedralSO3`. -/
 theorem so3DihedralSubgroup_two_le_tetrahedralSO3 : so3DihedralSubgroup 2 ≤ tetrahedralSO3 :=
   Subgroup.map_mono binaryDihedralSubgroup_two_le_binaryTetrahedralSU2
@@ -1255,20 +1293,26 @@ theorem so3DihedralSubgroup_two_le_tetrahedralSO3 : so3DihedralSubgroup 2 ≤ te
 /-- The octahedral subgroup $\Sigma_4 \le \mathrm{SO}(3)$ of order $24$. -/
 noncomputable def octahedralSO3 : Subgroup (specialOrthogonalGroup (Fin 3) ℝ) :=
   binaryOctahedralSU2.map toSO3
+
 /-- Unfolding characterization of `Matrix.octahedralSO3`. -/
 theorem octahedralSO3_def : octahedralSO3 = binaryOctahedralSU2.map toSO3 := by rfl
+
 /-- Membership criterion for `Matrix.octahedralSO3`. -/
 theorem mem_octahedralSO3_iff {R : specialOrthogonalGroup (Fin 3) ℝ} :
     R ∈ octahedralSO3 ↔ ∃ g ∈ binaryOctahedralSU2, toSO3 g = R := Subgroup.mem_map
+
 /-- `Matrix.octahedralSO3` is finite. -/
 instance instFiniteOctahedralSO3 : Finite octahedralSO3 := finite_map_toSO3
+
 /-- `Matrix.octahedralSO3` is closed in $\mathrm{SO}(3)$. -/
 theorem isClosed_octahedralSO3 :
     IsClosed (octahedralSO3 : Set (specialOrthogonalGroup (Fin 3) ℝ)) := isClosed_of_finite_so3
+
 /-- Exact cardinality $|\Sigma_4| = 24$ in $\mathrm{SO}(3)$. -/
 theorem natCard_octahedralSO3 : Nat.card octahedralSO3 = 24 := by
   have h := natCard_map_toSO3 torusHom_neg_one_mem_binaryOctahedralSU2
   rw [← octahedralSO3_def, natCard_binaryOctahedralSU2] at h; omega
+
 /-- `Matrix.tetrahedralSO3` is a subgroup of `Matrix.octahedralSO3`. -/
 theorem tetrahedralSO3_le_octahedralSO3 : tetrahedralSO3 ≤ octahedralSO3 :=
   Subgroup.map_mono binaryTetrahedralSU2_le_binaryOctahedralSU2
@@ -1276,20 +1320,26 @@ theorem tetrahedralSO3_le_octahedralSO3 : tetrahedralSO3 ≤ octahedralSO3 :=
 /-- The icosahedral subgroup $A_5 \le \mathrm{SO}(3)$ of order $60$. -/
 noncomputable def icosahedralSO3 : Subgroup (specialOrthogonalGroup (Fin 3) ℝ) :=
   binaryIcosahedralSU2.map toSO3
+
 /-- Unfolding characterization of `Matrix.icosahedralSO3`. -/
 theorem icosahedralSO3_def : icosahedralSO3 = binaryIcosahedralSU2.map toSO3 := by rfl
+
 /-- Membership criterion for `Matrix.icosahedralSO3`. -/
 theorem mem_icosahedralSO3_iff {R : specialOrthogonalGroup (Fin 3) ℝ} :
     R ∈ icosahedralSO3 ↔ ∃ g ∈ binaryIcosahedralSU2, toSO3 g = R := Subgroup.mem_map
+
 /-- `Matrix.icosahedralSO3` is finite. -/
 instance instFiniteIcosahedralSO3 : Finite icosahedralSO3 := finite_map_toSO3
+
 /-- `Matrix.icosahedralSO3` is closed in $\mathrm{SO}(3)$. -/
 theorem isClosed_icosahedralSO3 :
     IsClosed (icosahedralSO3 : Set (specialOrthogonalGroup (Fin 3) ℝ)) := isClosed_of_finite_so3
+
 /-- Exact cardinality $|A_5| = 60$ in $\mathrm{SO}(3)$. -/
 theorem natCard_icosahedralSO3 : Nat.card icosahedralSO3 = 60 := by
   have h := natCard_map_toSO3 torusHom_neg_one_mem_binaryIcosahedralSU2
   rw [← icosahedralSO3_def, natCard_binaryIcosahedralSU2] at h; omega
+
 /-- `Matrix.tetrahedralSO3` is a subgroup of `Matrix.icosahedralSO3`. -/
 theorem tetrahedralSO3_le_icosahedralSO3 : tetrahedralSO3 ≤ icosahedralSO3 :=
   Subgroup.map_mono binaryTetrahedralSU2_le_binaryIcosahedralSU2
@@ -1300,12 +1350,14 @@ theorem normalizer_tetrahedralSO3 :
       octahedralSO3 := by
   rw [tetrahedralSO3_def, normalizer_map_toSO3 torusHom_neg_one_mem_binaryTetrahedralSU2,
     normalizer_binaryTetrahedralSU2, octahedralSO3_def]
+
 /-- The Weyl group $W_{\mathrm{SO}(3)}(A_4)$ has cardinality $2$. -/
 theorem natCard_tetrahedralSO3_normalizerQuotient :
     Nat.card tetrahedralSO3.normalizerQuotient = 2 := by
   rw [tetrahedralSO3_def, Nat.card_congr
       (normalizerQuotientMapToSO3Equiv torusHom_neg_one_mem_binaryTetrahedralSU2).toEquiv,
     natCard_binaryTetrahedralSU2_normalizerQuotient]
+
 /-- Canonical Weyl-group isomorphism $W_{\mathrm{SO}(3)}(A_4) \simeq^* C_2$. -/
 noncomputable def tetrahedralNormalizerQuotientEquiv :
     tetrahedralSO3.normalizerQuotient ≃* Multiplicative (ZMod 2) :=
@@ -1318,12 +1370,14 @@ theorem normalizer_so3DihedralSubgroup_two :
       octahedralSO3 := by
   rw [so3DihedralSubgroup_def, normalizer_map_toSO3 (torusHom_neg_one_mem_binaryDihedralSubgroup 2),
     normalizer_binaryDihedralSubgroup_two, octahedralSO3_def]
+
 /-- The Weyl group $W_{\mathrm{SO}(3)}(D_2)$ has cardinality $6$. -/
 theorem natCard_so3DihedralSubgroup_two_normalizerQuotient :
     Nat.card (so3DihedralSubgroup 2).normalizerQuotient = 6 := by
   rw [so3DihedralSubgroup_def, Nat.card_congr
       (normalizerQuotientMapToSO3Equiv (torusHom_neg_one_mem_binaryDihedralSubgroup 2)).toEquiv,
     natCard_binaryDihedralSubgroup_two_normalizerQuotient]
+
 /-- Canonical Weyl-group isomorphism $W_{\mathrm{SO}(3)}(D_2) \simeq^* D_3$ (order $6$). -/
 noncomputable def so3DihedralTwoNormalizerQuotientEquiv :
     (so3DihedralSubgroup 2).normalizerQuotient ≃* DihedralGroup 3 :=
@@ -1336,6 +1390,7 @@ theorem normalizer_octahedralSO3 :
       octahedralSO3 := by
   rw [octahedralSO3_def, normalizer_map_toSO3 torusHom_neg_one_mem_binaryOctahedralSU2,
     normalizer_binaryOctahedralSU2]
+
 /-- The Weyl group $W_{\mathrm{SO}(3)}(\Sigma_4)$ is trivial. -/
 theorem subsingleton_octahedralSO3_normalizerQuotient :
     Subsingleton octahedralSO3.normalizerQuotient :=
@@ -1347,10 +1402,12 @@ theorem normalizer_icosahedralSO3 :
       icosahedralSO3 := by
   rw [icosahedralSO3_def, normalizer_map_toSO3 torusHom_neg_one_mem_binaryIcosahedralSU2,
     normalizer_binaryIcosahedralSU2]
+
 /-- The Weyl group $W_{\mathrm{SO}(3)}(A_5)$ is trivial. -/
 theorem subsingleton_icosahedralSO3_normalizerQuotient :
     Subsingleton icosahedralSO3.normalizerQuotient :=
   subsingleton_normalizerQuotient_of_eq normalizer_icosahedralSO3
+
 /-- **The icosahedral subgroup `Matrix.icosahedralSO3` ($A_5$) is perfect**: its abelianization
 is trivial. -/
 theorem subsingleton_abelianization_icosahedralSO3 :

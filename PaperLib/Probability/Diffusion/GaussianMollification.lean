@@ -41,23 +41,29 @@ private abbrev ESp (d : ℕ) := EuclideanSpace ℝ (Fin d)
 private lemma continuous_of_hasGradientAt {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d}
     (hgrad : ∀ x, HasGradientAt U (gradU x) x) : Continuous U :=
   continuous_iff_continuousAt.mpr fun x ↦ (hgrad x).continuousAt
+
 private lemma norm_lipschitz_le {d : ℕ} {g : ESp d → ESp d} {K : ℝ≥0} (hg : LipschitzWith K g)
     (x : ESp d) : ‖g x‖ ≤ ‖g 0‖ + (K : ℝ) * ‖x‖ := by
   have := norm_add_le (g 0) (g x - g 0); rw [add_sub_cancel] at this
   linarith [show ‖g x - g 0‖ ≤ (K : ℝ) * ‖x‖ by simpa [dist_eq_norm] using hg.dist_le_mul x 0]
+
 private lemma norm_add_sq_le_gm {E : Type*} [SeminormedAddCommGroup E] (x y : E) :
     ‖x + y‖ ^ 2 ≤ 2 * ‖x‖ ^ 2 + 2 * ‖y‖ ^ 2 := by
   have := pow_le_pow_left₀ (norm_nonneg _) (norm_add_le x y) 2; nlinarith [sq_nonneg (‖x‖ - ‖y‖)]
+
 private lemma integrable_of_abs_le {E : Type*} [MeasurableSpace E] {μ : Measure E} {f g : E → ℝ}
     (hg : Integrable g μ) (hf : AEStronglyMeasurable f μ) (hb : ∀ x, |f x| ≤ g x) : Integrable f μ
     := hg.mono' hf (Eventually.of_forall fun x ↦ (Real.norm_eq_abs _).trans_le (hb x))
+
 private lemma integrable_of_nonneg_lintegral {E : Type*} [MeasurableSpace E] [TopologicalSpace E]
     [BorelSpace E] {μ : Measure E} {f : E → ℝ} (hc : Continuous f) (hnn : ∀ x, 0 ≤ f x) (hlt : (∫⁻
     x, ENNReal.ofReal (f x) ∂μ) < ⊤) : Integrable f μ := ⟨hc.aestronglyMeasurable,
     hasFiniteIntegral_iff_eNorm.mpr (by simpa [Real.eNorm_eq_ofReal (hnn _)] using hlt)⟩
+
 private lemma lip_sub_le {d : ℕ} {g : ESp d → ESp d} {K : ℝ≥0} (hg : LipschitzWith K g)
     (x z : ESp d) : ‖g (x - z) - g x‖ ≤ (K : ℝ) * ‖z‖ := by
   simpa [dist_eq_norm, sub_sub_cancel_left, norm_neg] using hg.dist_le_mul (x - z) x
+
 private lemma lintegral_exp_neg_mul_norm_sq_lt_top (d : ℕ) {a : ℝ} (ha : 0 < a) :
     (∫⁻ y : ESp d, ENNReal.ofReal (Real.exp (-a * ‖y‖ ^ 2)) ∂volume) < ⊤ := by
   let h := 1 / (4 * a); let C := (4 * Real.pi * h) ^ ((d : ℝ) / 2)
@@ -71,9 +77,11 @@ private lemma lintegral_exp_neg_mul_norm_sq_lt_top (d : ℕ) {a : ℝ} (ha : 0 <
       show (d : ℝ) / 2 + -(d : ℝ) / 2 = 0 by ring, Real.rpow_zero, one_mul]
   simp_rw [hC, ENNReal.ofReal_mul (by dsimp [C]; positivity : 0 ≤ C),
     lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, h1, mul_one, ENNReal.ofReal_lt_top]
+
 private lemma integrable_exp_neg_mul_norm_sq (d : ℕ) {a : ℝ} (ha : 0 < a) : Integrable (fun y :
     ESp d ↦ Real.exp (-a * ‖y‖ ^ 2)) volume := integrable_of_nonneg_lintegral (by fun_prop) (fun _
     ↦ Real.exp_nonneg _) (lintegral_exp_neg_mul_norm_sq_lt_top d ha)
+
 private lemma norm_pow_mul_exp_neg_le {r a : ℝ} (hr : 0 ≤ r) (ha : 0 < a) (p : ℕ) :
     r ^ p * Real.exp (-(2 * a) * r ^ 2) ≤
       (1 + ((p + 1 : ℕ) / a) ^ (p + 1)) * Real.exp (-a * r ^ 2) := by
@@ -145,10 +153,12 @@ private lemma inner_integral_left {d : ℕ} {μ : Measure (ESp d)} {f : ESp d �
     (hf : Integrable f μ) (v : ESp d) : ⟪∫ z, f z ∂μ, v⟫_ℝ = ∫ z, ⟪f z, v⟫_ℝ ∂μ := by
   simpa only [InnerProductSpace.toDual_apply_apply, real_inner_comm v] using
     (((InnerProductSpace.toDual ℝ (ESp d)) v).integral_comp_comm hf).symm
+
 private lemma integrable_inner_left {d : ℕ} {μ : Measure (ESp d)} {f : ESp d → ESp d}
     (hf : Integrable f μ) (v : ESp d) : Integrable (fun z ↦ ⟪f z, v⟫_ℝ) μ := by
   simpa only [InnerProductSpace.toDual_apply_apply, real_inner_comm v] using
     ((InnerProductSpace.toDual ℝ (ESp d)) v).integrable_comp hf
+
 private lemma integrable_ulaNoise_poly3 {d : ℕ} {h : ℝ} (hh : 0 ≤ h) {f : ESp d → ℝ} (hf :
     Continuous f) (C : ℝ) (hbd : ∀ z, |f z| ≤ C * (1 + ‖z‖ ^ 3)) : Integrable f (ulaGaussianNoise
     d h) := integrable_of_abs_le (((integrable_const (2 : ℝ)).add
@@ -159,10 +169,12 @@ private lemma integrable_ulaNoise_poly3 {d : ℕ} {h : ℝ} (hh : 0 ≤ h) {f : 
       · linarith [pow_le_one₀ (norm_nonneg z) h1 (n := 3), pow_nonneg (norm_nonneg z) 4]
       · nlinarith [mul_nonneg (pow_nonneg (norm_nonneg z) 3) (sub_nonneg.mpr h1)]
     exact (hbd z).trans (mul_le_mul_of_nonneg_left h3 hC)
+
 private lemma poly_cube_dom {r : ℝ} (hr : 0 ≤ r) :
     r ≤ 1 + r ^ 3 ∧ r ^ 2 ≤ 1 + r ^ 3 ∧ (1 + r) ^ 3 ≤ 4 * (1 + r ^ 3) := by
   have := mul_nonneg (sq_nonneg (r - 1)) (by linarith : 0 ≤ r + 1)
   exact ⟨by nlinarith [sq_nonneg r], by nlinarith, by nlinarith [sq_nonneg r]⟩
+
 private lemma potential_taylor_sub_le {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d} {K : ℝ≥0}
     (hgrad : ∀ x, HasGradientAt U (gradU x) x) (hlip : LipschitzWith K gradU) (x v : ESp d) :
     |U (x + v) - U x - ⟪gradU x, v⟫_ℝ| ≤ ((K : ℝ) / 2) * ‖v‖ ^ 2 := by
@@ -184,6 +196,7 @@ private lemma potential_taylor_sub_le {d : ℕ} {U : ESp d → ℝ} {gradU : ESp
     simpa [dist_eq_norm, norm_smul, Real.norm_of_nonneg hs.1] using hlip.dist_le_mul (x + s • v) x
   dsimp [g]; rw [← inner_sub_left]; exact ((abs_real_inner_le_norm _ _).trans
     (mul_le_mul_of_nonneg_right hdl (norm_nonneg v))).trans_eq (by ring)
+
 private lemma abs_potential_sub_le {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d} {K : ℝ≥0}
     (hgrad : ∀ x, HasGradientAt U (gradU x) x) (hlip : LipschitzWith K gradU) (x z : ESp d) :
     |U (x - z) - U x| ≤ ‖gradU x‖ * ‖z‖ + ((K : ℝ) / 2) * ‖z‖ ^ 2 := by
@@ -192,6 +205,7 @@ private lemma abs_potential_sub_le {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d 
   have h2 := abs_add_le (U (x - z) - U x + ⟪gradU x, z⟫_ℝ) (-⟪gradU x, z⟫_ℝ)
   rw [add_neg_cancel_right, abs_neg] at h2
   linarith [abs_real_inner_le_norm (gradU x) z, abs_le.mp ht]
+
 private lemma integrable_comp_sub_potential {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d}
     {K : ℝ≥0} (hgrad : ∀ x, HasGradientAt U (gradU x) x) (hlip : LipschitzWith K gradU)
     (ε : ℝ) (x : ESp d) : Integrable (fun z ↦ U (x - z)) (mollifierMeasure d ε) := by
@@ -202,6 +216,7 @@ private lemma integrable_comp_sub_potential {d : ℕ} {U : ESp d → ℝ} {gradU
   rcases poly_cube_dom (norm_nonneg z) with ⟨hle1, hle2, -⟩
   nlinarith [abs_potential_sub_le hgrad hlip x z, abs_nonneg (U x), norm_nonneg (gradU x),
     K.coe_nonneg, pow_nonneg (norm_nonneg z) 3]
+
 private lemma integrable_comp_sub_grad {d : ℕ} {gradU : ESp d → ESp d} {K : ℝ≥0} (hlip :
     LipschitzWith K gradU) (ε : ℝ) (x : ESp d) : Integrable (fun z ↦ gradU (x - z))
     (mollifierMeasure d ε) := ((integrable_const ‖gradU x‖).add ((ulaGaussianNoise_moments (d :=
@@ -210,15 +225,18 @@ private lemma integrable_comp_sub_grad {d : ℕ} {gradU : ESp d → ESp d} {K : 
     (Eventually.of_forall fun z ↦ by
       have ha := norm_add_le (gradU x) (gradU (x - z) - gradU x); rw [add_sub_cancel] at ha
       change ‖gradU (x - z)‖ ≤ ‖gradU x‖ + (K : ℝ) * ‖z‖; linarith [lip_sub_le hlip x z])
+
 private lemma sqrt_two_mul_half_sq {d : ℕ} {ε : ℝ} (hε : 0 ≤ ε) :
     Real.sqrt (2 * (d : ℝ) * (ε ^ 2 / 2)) = Real.sqrt d * ε := by
   rw [show 2 * (d : ℝ) * (ε ^ 2 / 2) = (d : ℝ) * ε ^ 2 by ring,
     Real.sqrt_mul (Nat.cast_nonneg d), Real.sqrt_sq hε]
+
 private lemma integral_sub_const_mollify {d : ℕ} {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [CompleteSpace F] {ε : ℝ} {f : ESp d → F}
     (hf : Integrable f (mollifierMeasure d ε)) (c : F) :
     (∫ z, f z ∂mollifierMeasure d ε) - c = ∫ z, (f z - c) ∂mollifierMeasure d ε := by
   rw [integral_sub hf (integrable_const _), integral_const, probReal_univ, one_smul]
+
 private lemma norm_integral_le_const_mollify {d : ℕ} {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {ε : ℝ} {f : ESp d → F} (hf : Integrable f (mollifierMeasure d ε))
     {C : ℝ} (hbd : ∀ z, ‖f z‖ ≤ C) : ‖∫ z, f z ∂mollifierMeasure d ε‖ ≤ C :=
@@ -329,17 +347,22 @@ private lemma integrable_poly3_exp_neg_shift {d : ℕ} {a : ℝ} (ha : 0 < a) (v
   rw [show -(2 * (a / 2)) * ‖v - u‖ ^ 2 = -a * ‖v - u‖ ^ 2 by ring] at h2
   rw [abs_of_nonneg (by positivity), add_mul, one_mul]
   exact (add_le_add h1 h2).trans_eq (by dsimp [C]; norm_num; ring)
+
 private noncomputable def mK0 {d : ℕ} (ε : ℝ) (x Δ : ESp d) (t : ℝ) (u : ESp d) : ℝ :=
   ulaDensity d 0 (ε ^ 2 / 2) 0 (x + t • Δ - u)
+
 private noncomputable def mK1 {d : ℕ} (ε : ℝ) (x Δ : ESp d) (t : ℝ) (u : ESp d) : ℝ :=
   -(⟪x + t • Δ - u, Δ⟫ / ε ^ 2) * mK0 ε x Δ t u
+
 private noncomputable def mK2 {d : ℕ} (ε : ℝ) (x Δ : ESp d) (t : ℝ) (u : ESp d) : ℝ :=
   ((⟪x + t • Δ - u, Δ⟫ / ε ^ 2) ^ 2 - ‖Δ‖ ^ 2 / ε ^ 2) * mK0 ε x Δ t u
+
 private lemma mK0_eq {d : ℕ} (ε : ℝ) (x Δ : ESp d) (t : ℝ) (u : ESp d) : mK0 ε x Δ t u =
     (4 * Real.pi * (ε ^ 2 / 2)) ^ (-(d : ℝ) / 2) *
       Real.exp (-‖x + t • Δ - u‖ ^ 2 / (2 * ε ^ 2)) := by
   rw [mK0, ulaDensity_def]; dsimp only; rw [Pi.zero_apply, smul_zero, add_zero, sub_zero]
   congr 2; ring
+
 private lemma hasDerivAt_mK {d : ℕ} {ε : ℝ} (hε : 0 < ε) (x Δ u : ESp d) (t : ℝ) :
     HasDerivAt (fun s ↦ mK0 ε x Δ s u) (mK1 ε x Δ t u) t ∧
     HasDerivAt (fun s ↦ mK1 ε x Δ s u) (mK2 ε x Δ t u) t := by
@@ -362,6 +385,7 @@ private lemma hasDerivAt_mK {d : ℕ} {ε : ℝ} (hε : 0 < ε) (x Δ u : ESp d)
   exact (((((hasDerivAt_const t ⟪w, Δ⟫).add ((hasDerivAt_id t).mul_const
     (‖Δ‖ ^ 2))).neg).div_const (ε ^ 2)).mul hd0).congr_deriv
     (by dsimp only [Pi.neg_apply, Pi.add_apply, id_eq]; rw [mK2, mK1, ← hlin t]; ring)
+
 private lemma mollifyKernel_ball_bound {d : ℕ} {ε : ℝ} (hε : 0 < ε) (x Δ : ESp d)
     {F : ESp d → ℝ} (A B : ℝ) (hA : 0 ≤ A) (hB : 0 ≤ B) (hF_le : ∀ u, |F u| ≤ A + B * ‖u‖)
     (s₀ : ℝ) : ∃ b : ESp d → ℝ, Integrable b volume ∧ ∀ u, ∀ t ∈ Metric.ball s₀ 1,
@@ -424,6 +448,7 @@ private lemma mollifyKernel_ball_bound {d : ℕ} {ε : ℝ} (hε : 0 < ε) (x Δ
   · rw [mK1, mul_assoc]; exact hME (c := α₁) (k := 1) hα1 (by linarith) (by omega)
       (by simpa [abs_neg, abs_div, abs_of_pos (sq_pos_of_pos hε)] using hinn)
   · rw [mK2, mul_assoc]; exact hME (c := α₂) (k := 2) hα2 (by linarith) le_rfl hsq_le
+
 private lemma mollify_param_deriv2 {d : ℕ} {ε : ℝ} (hε : 0 < ε) (x Δ : ESp d) {F : ESp d → ℝ}
     (hF_meas : Measurable F) (A B : ℝ) (hA : 0 ≤ A) (hB : 0 ≤ B) (hF_le : ∀ u, |F u| ≤ A + B *
     ‖u‖) : Continuous (fun t ↦ ∫ u, mK2 ε x Δ t u * F u ∂volume) ∧ (∀ s : ℝ, HasDerivAt (fun t ↦ ∫
@@ -457,6 +482,7 @@ private lemma mollify_param_deriv2 {d : ℕ} {ε : ℝ} (hε : 0 < ε) (x Δ : E
       fun u t ht ↦ ⟨(hb u t ht).2.1, (hb u t ht).2.2⟩⟩
   exact ⟨continuous_iff_continuousAt.mpr fun s₀ ↦ (hpt s₀).1, fun s ↦ (hpt s).2.1,
     fun s ↦ (hpt s).2.2⟩
+
 private lemma mollify_quad_weight_bound {ε : ℝ} (hε : 0 < ε) {d : ℕ} (z Δ : ESp d) :
     |(⟪z, Δ⟫ / ε ^ 2) ^ 2 - ‖Δ‖ ^ 2 / ε ^ 2| ≤ (‖Δ‖ / ε ^ 2) ^ 2 * ‖z‖ ^ 2 + ‖Δ‖ ^ 2 / ε ^ 2 := by
   have ht := abs_sub ((⟪z, Δ⟫ / ε ^ 2) ^ 2) (‖Δ‖ ^ 2 / ε ^ 2)
@@ -465,6 +491,7 @@ private lemma mollify_quad_weight_bound {ε : ℝ} (hε : 0 < ε) {d : ℕ} (z �
   linarith [pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_right
     (abs_real_inner_le_norm z Δ) (sq_nonneg ε)) 2,
     show (‖z‖ * ‖Δ‖ / ε ^ 2) ^ 2 = (‖Δ‖ / ε ^ 2) ^ 2 * ‖z‖ ^ 2 by ring]
+
 private lemma integral_mollifierMeasure_eq {d : ℕ} {ε : ℝ} (hε : 0 < ε) (G : ESp d → ℝ) :
     (∫ z, G z ∂mollifierMeasure d ε) = ∫ z, ulaDensity d 0 (ε ^ 2 / 2) 0 z * G z ∂volume := by
   have h1 := eulerMaruyamaUlaKernel_apply (d := d) (gradU := 0) measurable_const (ε ^ 2 / 2) 0
@@ -479,6 +506,7 @@ private lemma integral_mollifierMeasure_eq {d : ℕ} {ε : ℝ} (hε : 0 < ε) (
       fun _ ↦ ENNReal.ofReal_lt_top) G]
   exact integral_congr_ae (Eventually.of_forall fun z ↦ by
     dsimp only; rw [ENNReal.toReal_ofReal (ulaDensity_nonneg 0 (by positivity) 0 z), smul_eq_mul])
+
 private lemma integrable_mollify_quad_mul_linear {d : ℕ} {ε : ℝ} (hε : 0 < ε) (Δ : ESp d)
     (A B : ℝ) (hA : 0 ≤ A) (hB : 0 ≤ B) {g : ESp d → ℝ} (hg : Continuous g)
     (hg_bd : ∀ z, |g z| ≤ A + B * ‖z‖) : Integrable (fun z ↦ ((⟪z, Δ⟫ / ε ^ 2) ^ 2 -
@@ -493,6 +521,7 @@ private lemma integrable_mollify_quad_mul_linear {d : ℕ} {ε : ℝ} (hε : 0 <
     mul_nonneg (by dsimp [C₀]; positivity : 0 ≤ C₀) hB,
     mul_nonneg (by dsimp [C₂]; positivity : 0 ≤ C₂) hA,
     mul_nonneg (by dsimp [C₂]; positivity : 0 ≤ C₂) hB]
+
 private lemma mollify_integral_d2_eq {d : ℕ} {ε : ℝ} (hε : 0 < ε) (x Δ : ESp d)
     (gradU : ESp d → ESp d) {K : ℝ≥0} (hlip : LipschitzWith K gradU) (s : ℝ) :
     |(∫ u, mK2 ε x Δ s u * ⟪gradU u, Δ⟫_ℝ ∂volume)| ≤ ((K : ℝ) / ε ^ 2) *

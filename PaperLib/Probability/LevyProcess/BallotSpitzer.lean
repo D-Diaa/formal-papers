@@ -65,16 +65,20 @@ private def cyclicShiftEquiv {n : ℕ} (j : Fin n) : Fin n ≃ Fin n where
 /-- Cyclic prefix sum of length `k` starting from index `j` in `a : Fin n → ℝ`. -/
 @[expose] def cyclicPrefixSum {n : ℕ} (a : Fin n → ℝ) (j : Fin n) (k : ℕ) : ℝ :=
   ∑ i ∈ Finset.range k, a ⟨(j.val + i) % n, Nat.mod_lt _ (Fin.pos j)⟩
+
 /-- Definitional expansion of `cyclicPrefixSum`. -/
 theorem cyclicPrefixSum_def {n : ℕ} (a : Fin n → ℝ) (j : Fin n) (k : ℕ) :
     cyclicPrefixSum a j k = ∑ i ∈ Finset.range k, a ⟨(j.val + i) % n, Nat.mod_lt _ (Fin.pos j)⟩ :=
   rfl
+
 @[simp, grind =] theorem cyclicPrefixSum_zero {n : ℕ} (a : Fin n → ℝ) (j : Fin n) :
     cyclicPrefixSum a j 0 = 0 := by simp [cyclicPrefixSum]
+
 @[simp, grind =] theorem cyclicPrefixSum_succ {n : ℕ} (a : Fin n → ℝ) (j : Fin n) (k : ℕ) :
     cyclicPrefixSum a j (k + 1) =
       cyclicPrefixSum a j k + a ⟨(j.val + k) % n, Nat.mod_lt _ (Fin.pos j)⟩ := by
   simp [cyclicPrefixSum, Finset.sum_range_succ]
+
 theorem cyclicPrefixSum_one {n : ℕ} (a : Fin n → ℝ) (j : Fin n) :
     cyclicPrefixSum a j 1 = a j := by simp [cyclicPrefixSum, Nat.mod_eq_of_lt j.isLt]
 
@@ -93,15 +97,19 @@ private lemma cyclicPrefixSum_shift {n : ℕ} (hn : 0 < n) (a : Fin n → ℝ) (
 @[expose] def cyclicWalkMax {n : ℕ} (a : Fin n → ℝ) (j : Fin n) (m : ℕ) : ℝ :=
   (Finset.range (m + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ m)⟩
     (fun k ↦ cyclicPrefixSum a j k)
+
 /-- Definitional expansion of `cyclicWalkMax`. -/
 theorem cyclicWalkMax_def {n : ℕ} (a : Fin n → ℝ) (j : Fin n) (m : ℕ) :
     cyclicWalkMax a j m = (Finset.range (m + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ m)⟩
       (fun k ↦ cyclicPrefixSum a j k) := rfl
+
 @[simp, grind =] theorem cyclicWalkMax_zero {n : ℕ} (a : Fin n → ℝ) (j : Fin n) :
     cyclicWalkMax a j 0 = 0 := by simp [cyclicWalkMax]
+
 @[simp, grind =] theorem cyclicWalkMax_succ {n : ℕ} (a : Fin n → ℝ) (j : Fin n) (m : ℕ) :
     cyclicWalkMax a j (m + 1) = max (cyclicWalkMax a j m) (cyclicPrefixSum a j (m + 1)) := by
   simp only [cyclicWalkMax, Finset.range_add_one]; rw [Finset.sup'_insert, max_comm]
+
 theorem cyclicWalkMax_nonneg {n : ℕ} (a : Fin n → ℝ) (j : Fin n) (m : ℕ) :
     0 ≤ cyclicWalkMax a j m :=
   (cyclicPrefixSum_zero a j).symm.trans_le
@@ -110,11 +118,13 @@ theorem cyclicWalkMax_nonneg {n : ℕ} (a : Fin n → ℝ) (j : Fin n) (m : ℕ)
 /-- Indices `j : Fin n` with `cyclicPrefixSum a j k ≤ k * h` for all `1 ≤ k ≤ n`. -/
 noncomputable def ballotGoodSet {n : ℕ} (a : Fin n → ℝ) (h : ℝ) : Finset (Fin n) := by
   classical exact Finset.univ.filter fun j ↦ ∀ k ∈ Finset.Icc 1 n, cyclicPrefixSum a j k ≤ k * h
+
 /-- Definitional expansion of `ballotGoodSet`. -/
 theorem ballotGoodSet_def {n : ℕ} (a : Fin n → ℝ) (h : ℝ) :
     ballotGoodSet a h = (by classical
       exact Finset.univ.filter fun j ↦ ∀ k ∈ Finset.Icc 1 n, cyclicPrefixSum a j k ≤ k * h) := by
   rfl
+
 @[grind =] theorem mem_ballotGoodSet {n : ℕ} {a : Fin n → ℝ} {h : ℝ} {j : Fin n} :
     j ∈ ballotGoodSet a h ↔ ∀ k ∈ Finset.Icc 1 n, cyclicPrefixSum a j k ≤ (k : ℝ) * h := by
   classical simp [ballotGoodSet]
@@ -122,11 +132,13 @@ theorem ballotGoodSet_def {n : ℕ} (a : Fin n → ℝ) (h : ℝ) :
 /-- Indices `j : Fin n` with `cyclicPrefixSum a j k < k * h` for all `1 ≤ k ≤ n`. -/
 noncomputable def ballotStrictGoodSet {n : ℕ} (a : Fin n → ℝ) (h : ℝ) : Finset (Fin n) := by
   classical exact Finset.univ.filter fun j ↦ ∀ k ∈ Finset.Icc 1 n, cyclicPrefixSum a j k < k * h
+
 /-- Definitional expansion of `ballotStrictGoodSet`. -/
 theorem ballotStrictGoodSet_def {n : ℕ} (a : Fin n → ℝ) (h : ℝ) :
     ballotStrictGoodSet a h = (by classical
       exact Finset.univ.filter fun j ↦ ∀ k ∈ Finset.Icc 1 n, cyclicPrefixSum a j k < k * h) := by
   rfl
+
 @[grind =] theorem mem_ballotStrictGoodSet {n : ℕ} {a : Fin n → ℝ} {h : ℝ} {j : Fin n} :
     j ∈ ballotStrictGoodSet a h ↔ ∀ k ∈ Finset.Icc 1 n, cyclicPrefixSum a j k < (k : ℝ) * h := by
   classical simp [ballotStrictGoodSet]
@@ -139,6 +151,7 @@ theorem ballotStrictGoodSet_subset_ballotGoodSet {n : ℕ} (a : Fin n → ℝ) (
 /-- Number of strictly positive coordinates of `a : Fin n → ℝ`. -/
 noncomputable def posSupportCount {n : ℕ} (a : Fin n → ℝ) : ℕ := by
   classical exact (Finset.univ.filter fun i ↦ 0 < a i).card
+
 /-- Definitional expansion of `posSupportCount`. -/
 theorem posSupportCount_def {n : ℕ} (a : Fin n → ℝ) :
     posSupportCount a = (by classical exact (Finset.univ.filter fun i ↦ 0 < a i).card) := by
@@ -148,6 +161,7 @@ section BallotAux
 variable {n : ℕ} (hn : 0 < n) (a : Fin n → ℝ) (h : ℝ)
 
 private def ballotSurplus (r : ℕ) : ℝ := ∑ i ∈ Finset.range r, (h - a ⟨i % n, Nat.mod_lt i hn⟩)
+
 private lemma ballotSurplus_add (r k : ℕ) :
     ballotSurplus hn a h (r + k) - ballotSurplus hn a h r =
       (k : ℝ) * h - cyclicPrefixSum a ⟨r % n, Nat.mod_lt r hn⟩ k := by
@@ -155,12 +169,15 @@ private lemma ballotSurplus_add (r k : ℕ) :
   rw [Finset.sum_range_add, add_sub_cancel_left, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_range, nsmul_eq_mul]
   congr 1; exact Finset.sum_congr rfl fun _ _ ↦ by congr 1; ext; simp [Nat.add_mod]
+
 private lemma ballotSurplus_add_period (r : ℕ) :
     ballotSurplus hn a h (r + n) = ballotSurplus hn a h r + ((n : ℝ) * h - ∑ i, a i) := by
   have h1 := ballotSurplus_add hn a h r n; rw [cyclicPrefixSum_self] at h1; linarith
+
 private def ballotWindowMin (r : ℕ) : ℝ :=
   (Finset.Ico r (r + n)).inf' ⟨r, Finset.mem_Ico.mpr ⟨le_rfl, Nat.lt_add_of_pos_right hn⟩⟩
     (ballotSurplus hn a h)
+
 private lemma ballotWindowMin_le {r u : ℕ} (hu : u ∈ Finset.Ico r (r + n)) :
     ballotWindowMin hn a h r ≤ ballotSurplus hn a h u := Finset.inf'_le _ hu
 
@@ -175,6 +192,7 @@ private lemma ballotWindowMin_add_period (r : ℕ) :
     rw [show u - n + n = u by omega] at h2
     linarith [ballotWindowMin_le hn a h (r := r) (u := u - n)
       (Finset.mem_Ico.mpr ⟨by omega, by omega⟩)]
+
 private lemma ballotWindowMin_mono_step (hpos : 0 ≤ (n : ℝ) * h - ∑ i, a i) (r : ℕ) :
     ballotWindowMin hn a h r ≤ ballotWindowMin hn a h (r + 1) := by
   refine Finset.le_inf' _ _ fun u hu ↦ ?_; simp only [Finset.mem_Ico] at hu
@@ -183,6 +201,7 @@ private lemma ballotWindowMin_mono_step (hpos : 0 ≤ (n : ℝ) * h - ∑ i, a i
   · rw [show u = r + n by omega, ballotSurplus_add_period]
     linarith [ballotWindowMin_le hn a h (r := r) (u := r)
       (Finset.mem_Ico.mpr ⟨le_rfl, Nat.lt_add_of_pos_right hn⟩)]
+
 private lemma ballotWindowMin_eq_self_iff (hpos : 0 ≤ (n : ℝ) * h - ∑ i, a i) (r : ℕ) :
     ballotWindowMin hn a h r = ballotSurplus hn a h r ↔
       (⟨r % n, Nat.mod_lt r hn⟩ : Fin n) ∈ ballotGoodSet a h := by
@@ -200,6 +219,7 @@ private lemma ballotWindowMin_eq_self_iff (hpos : 0 ≤ (n : ℝ) * h - ∑ i, a
     · rw [hur]
     · have hsub := ballotSurplus_add hn a h r (u - r); rw [show r + (u - r) = u by omega] at hsub
       linarith [hgood (u - r) (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)]
+
 private lemma ballotWindowMin_succ_eq_of_notMem (hpos : 0 ≤ (n : ℝ) * h - ∑ i, a i) (r : ℕ)
     (hnot : (⟨r % n, Nat.mod_lt r hn⟩ : Fin n) ∉ ballotGoodSet a h) :
     ballotWindowMin hn a h (r + 1) = ballotWindowMin hn a h r := by
@@ -209,6 +229,7 @@ private lemma ballotWindowMin_succ_eq_of_notMem (hpos : 0 ≤ (n : ℝ) * h - �
   have hne : u ≠ r := fun hur ↦ hnot ((ballotWindowMin_eq_self_iff hn a h hpos r).mp (hur ▸ hu_eq))
   simp only [Finset.mem_Ico] at hu
   exact (ballotWindowMin_le hn a h (Finset.mem_Ico.mpr ⟨by omega, by omega⟩)).trans_eq hu_eq.symm
+
 private lemma ballotWindowMin_step_le (hpos : 0 ≤ (n : ℝ) * h - ∑ i, a i) (r : ℕ)
     (hmem : (⟨r % n, Nat.mod_lt r hn⟩ : Fin n) ∈ ballotGoodSet a h) :
     ballotWindowMin hn a h (r + 1) - ballotWindowMin hn a h r ≤ h - a ⟨r % n, Nat.mod_lt r hn⟩ := by
@@ -217,6 +238,7 @@ private lemma ballotWindowMin_step_le (hpos : 0 ≤ (n : ℝ) * h - ∑ i, a i) 
   linarith [(ballotWindowMin_eq_self_iff hn a h hpos r).mpr hmem,
     ballotWindowMin_le hn a h (Finset.mem_Ico.mpr ⟨le_rfl, Nat.lt_add_of_pos_right hn⟩)
       (r := r + 1)]
+
 private lemma sum_ballotWindowMin_steps_eq (hpos : 0 ≤ (n : ℝ) * h - ∑ i, a i) :
     ∑ j ∈ ballotGoodSet a h, (ballotWindowMin hn a h (j.val + 1) - ballotWindowMin hn a h j.val) =
       (n : ℝ) * h - ∑ i, a i := by
@@ -586,13 +608,17 @@ section DiscreteWienerHopf
 /-- Partial sum `∑_{i < n} ξ i ω` of a sequence of real-valued random variables. -/
 @[expose] def walkSum {Ω : Type*} (ξ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
   ∑ i ∈ Finset.range n, ξ i ω
+
 /-- Definitional expansion of `walkSum`. -/
 theorem walkSum_def {Ω : Type*} (ξ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     walkSum ξ n ω = ∑ i ∈ Finset.range n, ξ i ω := rfl
+
 @[simp, grind =] theorem walkSum_zero {Ω : Type*} (ξ : ℕ → Ω → ℝ) (ω : Ω) :
     walkSum ξ 0 ω = 0 := by simp [walkSum]
+
 @[simp, grind =] theorem walkSum_succ {Ω : Type*} (ξ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     walkSum ξ (n + 1) ω = walkSum ξ n ω + ξ n ω := by simp [walkSum, Finset.sum_range_succ]
+
 theorem walkSum_add {Ω : Type*} (ξ : ℕ → Ω → ℝ) (k m : ℕ) (ω : Ω) :
     walkSum ξ (k + m) ω = walkSum ξ k ω + walkSum (fun i ↦ ξ (k + i)) m ω := by
   simp [walkSum, Finset.sum_range_add]
@@ -600,20 +626,26 @@ theorem walkSum_add {Ω : Type*} (ξ : ℕ → Ω → ℝ) (k m : ℕ) (ω : Ω)
 /-- Running maximum `max_{0 ≤ k ≤ n} walkSum ξ k ω` of a real-valued random walk. -/
 @[expose] def walkMax {Ω : Type*} (ξ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
   (Finset.range (n + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ n)⟩ (fun k ↦ walkSum ξ k ω)
+
 /-- Definitional expansion of `walkMax`. -/
 theorem walkMax_def {Ω : Type*} (ξ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     walkMax ξ n ω = (Finset.range (n + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ n)⟩
       (fun k ↦ walkSum ξ k ω) := rfl
+
 @[simp, grind =] theorem walkMax_zero {Ω : Type*} (ξ : ℕ → Ω → ℝ) (ω : Ω) :
     walkMax ξ 0 ω = 0 := by simp [walkMax]
+
 @[simp, grind =] theorem walkMax_succ {Ω : Type*} (ξ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     walkMax ξ (n + 1) ω = max (walkMax ξ n ω) (walkSum ξ (n + 1) ω) := by
   simp only [walkMax, Finset.range_add_one]; rw [Finset.sup'_insert, max_comm]
+
 theorem walkSum_le_walkMax {Ω : Type*} (ξ : ℕ → Ω → ℝ) {k n : ℕ} (hk : k ≤ n) (ω : Ω) :
     walkSum ξ k ω ≤ walkMax ξ n ω :=
   Finset.le_sup' (fun j ↦ walkSum ξ j ω) (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))
+
 theorem walkMax_nonneg {Ω : Type*} (ξ : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : 0 ≤ walkMax ξ n ω := by
   simpa using walkSum_le_walkMax ξ (Nat.zero_le n) ω
+
 theorem walkMax_mono {Ω : Type*} (ξ : ℕ → Ω → ℝ) {m n : ℕ} (hmn : m ≤ n) (ω : Ω) :
     walkMax ξ m ω ≤ walkMax ξ n ω :=
   Finset.sup'_le _ _ fun _ hk ↦
@@ -622,6 +654,7 @@ theorem walkMax_mono {Ω : Type*} (ξ : ℕ → Ω → ℝ) {m n : ℕ} (hmn : m
 private lemma aemeasurable_walkSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {ξ : ℕ → Ω → ℝ} (hξ : ∀ i, AEMeasurable (ξ i) P) (n : ℕ) : AEMeasurable (walkSum ξ n) P :=
   Finset.aemeasurable_fun_sum _ fun i _ ↦ hξ i
+
 private lemma aemeasurable_walkMax {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {ξ : ℕ → Ω → ℝ} (hξ : ∀ i, AEMeasurable (ξ i) P) (n : ℕ) : AEMeasurable (walkMax ξ n) P := by
   induction n with
@@ -630,23 +663,29 @@ private lemma aemeasurable_walkMax {Ω : Type*} [MeasurableSpace Ω] {P : Measur
       by ext; simp) ▸ ih.sup (aemeasurable_walkSum hξ (m + 1))
 
 private def finPref {m : ℕ} (x : Fin m → ℝ) (r : ℕ) : ℝ := ∑ i : Fin m with i.1 < r, x i
+
 private lemma measurable_finPref {m : ℕ} (r : ℕ) : Measurable (fun x : Fin m → ℝ ↦ finPref x r) :=
   Finset.measurable_sum _ fun _ _ ↦ measurable_pi_apply _
+
 private lemma finPref_eq_walkSum {Ω : Type*} (ξ : ℕ → Ω → ℝ) (s m r : ℕ) (hr : r ≤ m) (ω : Ω) :
     finPref (fun i : Fin m ↦ ξ (s + i.1) ω) r = walkSum (fun i ↦ ξ (s + i)) r ω :=
   Finset.sum_nbij (fun i ↦ i.1) (fun _ hi ↦ Finset.mem_range.mpr (Finset.mem_filter.mp hi).2)
     (fun _ _ _ _ h12 ↦ Fin.ext h12) (fun j hj ↦ ⟨⟨j, lt_of_lt_of_le (Finset.mem_range.mp hj) hr⟩,
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_range.mp hj⟩, rfl⟩) (fun _ _ ↦ rfl)
+
 private noncomputable def preInd (f : ℝ → ℝ) (k : ℕ) (x : Fin k → ℝ) : ℝ :=
   ({y : Fin k → ℝ | ∀ j : Fin k, finPref y j.1 < finPref y k}).indicator (fun y ↦ f (finPref y k)) x
+
 private noncomputable def postInd (g : ℝ → ℝ) (m : ℕ) (x : Fin m → ℝ) : ℝ :=
   ({y : Fin m → ℝ | ∀ r : Fin (m + 1), finPref y r.1 ≤ 0}).indicator (fun y ↦ g (finPref y m)) x
+
 private lemma measurable_preInd {f : ℝ → ℝ} (hf : Measurable f) (k : ℕ) : Measurable (preInd f k) :=
   (hf.comp (measurable_finPref k)).indicator (by
     rw [show {y : Fin k → ℝ | ∀ j : Fin k, finPref y j.1 < finPref y k} =
         ⋂ j : Fin k, {y | finPref y j.1 < finPref y k} by ext; simp]
     exact MeasurableSet.iInter fun _ ↦
       measurableSet_lt (measurable_finPref _) (measurable_finPref _))
+
 private lemma measurable_postInd {g : ℝ → ℝ} (hg : Measurable g) (m : ℕ) :
     Measurable (postInd g m) :=
   (hg.comp (measurable_finPref m)).indicator (by

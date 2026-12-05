@@ -1130,6 +1130,7 @@ namespace ZMod
 section Witnesses
 
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
+
 local instance instFactPrimeTwentyThree : Fact (Nat.Prime 23) := ⟨by decide⟩
 
 /-- At `q = 3` and `p = 7`, `2 : ZMod 7` is a primitive `3`-rd root of unity. -/

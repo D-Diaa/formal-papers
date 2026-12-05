@@ -114,6 +114,7 @@ def kappaUnit : (AddMonoidAlgebra ℚ (ℕ × ℤ))ˣ where
 
 /-- Underlying element $e_{0, 1}$ of `RatLaurentBorel.kappaUnit`. -/
 theorem val_kappaUnit : (kappaUnit : AddMonoidAlgebra ℚ (ℕ × ℤ)) = basis (0, 1) := rfl
+
 /-- Underlying element $e_{0, -1}$ of `RatLaurentBorel.kappaUnit⁻¹`. -/
 theorem val_inv_kappaUnit : (↑kappaUnit⁻¹ : AddMonoidAlgebra ℚ (ℕ × ℤ)) = basis (0, -1) := rfl
 
@@ -206,24 +207,34 @@ theorem toRaw_injective : Function.Injective toRaw := fun a b h ↦ by cases a; 
 
 /-- Zero element of `PosRatLaurentBorel`. -/
 instance instZero : Zero PosRatLaurentBorel := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity of `PosRatLaurentBorel`. -/
 instance instOne : One PosRatLaurentBorel := ⟨⟨1⟩⟩
+
 /-- Addition on `PosRatLaurentBorel`. -/
 instance instAdd : Add PosRatLaurentBorel := ⟨fun a b ↦ ⟨a.1 + b.1⟩⟩
+
 /-- Multiplication on `PosRatLaurentBorel`. -/
 instance instMul : Mul PosRatLaurentBorel := ⟨fun a b ↦ ⟨a.1 * b.1⟩⟩
+
 /-- Negation on `PosRatLaurentBorel`. -/
 instance instNeg : Neg PosRatLaurentBorel := ⟨fun a ↦ ⟨-a.1⟩⟩
+
 /-- Subtraction on `PosRatLaurentBorel`. -/
 instance instSub : Sub PosRatLaurentBorel := ⟨fun a b ↦ ⟨a.1 - b.1⟩⟩
+
 /-- Natural-number scalar multiplication on `PosRatLaurentBorel`. -/
 instance instSMulNat : SMul ℕ PosRatLaurentBorel := ⟨fun n a ↦ ⟨n • a.1⟩⟩
+
 /-- Integer scalar multiplication on `PosRatLaurentBorel`. -/
 instance instSMulInt : SMul ℤ PosRatLaurentBorel := ⟨fun n a ↦ ⟨n • a.1⟩⟩
+
 /-- Natural-number exponentiation on `PosRatLaurentBorel`. -/
 instance instPowNat : Pow PosRatLaurentBorel ℕ := ⟨fun a n ↦ ⟨a.1 ^ n⟩⟩
+
 /-- Natural-number cast into `PosRatLaurentBorel`. -/
 instance instNatCast : NatCast PosRatLaurentBorel := ⟨fun n ↦ ⟨n⟩⟩
+
 /-- Integer cast into `PosRatLaurentBorel`. -/
 instance instIntCast : IntCast PosRatLaurentBorel := ⟨fun n ↦ ⟨n⟩⟩
 
@@ -258,6 +269,7 @@ theorem rawAlgEquiv_def : rawAlgEquiv = { rawRingEquiv with commutes' _ := rfl }
 
 /-- Forward evaluation of `PosRatLaurentBorel.rawAlgEquiv`. -/
 theorem rawAlgEquiv_apply (a : PosRatLaurentBorel) : rawAlgEquiv a = a.toRaw := rfl
+
 /-- Inverse evaluation of `PosRatLaurentBorel.rawAlgEquiv`. -/
 theorem rawAlgEquiv_symm_apply (x : AddMonoidAlgebra ℚ (ℕ × ℤ)) :
     rawAlgEquiv.symm x = ofRaw x := rfl
@@ -424,6 +436,7 @@ theorem comulAlgHom_kappaUnit :
 
 /-- On `bPos`, `counitAlgHom` evaluates to `0`. -/
 @[simp, grind =] theorem counitAlgHom_bPos : counitAlgHom bPos = 0 := by simp [counitAlgHom]
+
 /-- On `kappaUnit`, `counitAlgHom` evaluates to `1`. -/
 @[simp, grind =] theorem counitAlgHom_kappaUnit :
     counitAlgHom (kappaUnit : PosRatLaurentBorel) = 1 := by simp [counitAlgHom]
@@ -468,6 +481,7 @@ theorem posBorelComulAlgHom_eq_bialgComulAlgHom :
 
 /-- Counit of `bPos` in `PosRatLaurentBorel` is `0`. -/
 @[simp, grind =] theorem counit_bPos : Coalgebra.counit (R := ℚ) bPos = 0 := counitAlgHom_bPos
+
 /-- Counit of `kappaUnit` in `PosRatLaurentBorel` is `1`. -/
 @[simp, grind =] theorem counit_kappaUnit :
     Coalgebra.counit (R := ℚ) (kappaUnit : PosRatLaurentBorel) = 1 := counitAlgHom_kappaUnit
@@ -539,24 +553,34 @@ theorem toRaw_injective : Function.Injective toRaw := fun a b h ↦ by cases a; 
 
 /-- Zero element of `NegRatLaurentBorel`. -/
 instance instZero : Zero NegRatLaurentBorel := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity of `NegRatLaurentBorel`. -/
 instance instOne : One NegRatLaurentBorel := ⟨⟨1⟩⟩
+
 /-- Addition on `NegRatLaurentBorel`. -/
 instance instAdd : Add NegRatLaurentBorel := ⟨fun a b ↦ ⟨a.1 + b.1⟩⟩
+
 /-- Multiplication on `NegRatLaurentBorel`. -/
 instance instMul : Mul NegRatLaurentBorel := ⟨fun a b ↦ ⟨a.1 * b.1⟩⟩
+
 /-- Negation on `NegRatLaurentBorel`. -/
 instance instNeg : Neg NegRatLaurentBorel := ⟨fun a ↦ ⟨-a.1⟩⟩
+
 /-- Subtraction on `NegRatLaurentBorel`. -/
 instance instSub : Sub NegRatLaurentBorel := ⟨fun a b ↦ ⟨a.1 - b.1⟩⟩
+
 /-- Natural-number scalar multiplication on `NegRatLaurentBorel`. -/
 instance instSMulNat : SMul ℕ NegRatLaurentBorel := ⟨fun n a ↦ ⟨n • a.1⟩⟩
+
 /-- Integer scalar multiplication on `NegRatLaurentBorel`. -/
 instance instSMulInt : SMul ℤ NegRatLaurentBorel := ⟨fun n a ↦ ⟨n • a.1⟩⟩
+
 /-- Natural-number exponentiation on `NegRatLaurentBorel`. -/
 instance instPowNat : Pow NegRatLaurentBorel ℕ := ⟨fun a n ↦ ⟨a.1 ^ n⟩⟩
+
 /-- Natural-number cast into `NegRatLaurentBorel`. -/
 instance instNatCast : NatCast NegRatLaurentBorel := ⟨fun n ↦ ⟨n⟩⟩
+
 /-- Integer cast into `NegRatLaurentBorel`. -/
 instance instIntCast : IntCast NegRatLaurentBorel := ⟨fun n ↦ ⟨n⟩⟩
 
@@ -591,6 +615,7 @@ theorem rawAlgEquiv_def : rawAlgEquiv = { rawRingEquiv with commutes' _ := rfl }
 
 /-- Forward evaluation of `NegRatLaurentBorel.rawAlgEquiv`. -/
 theorem rawAlgEquiv_apply (a : NegRatLaurentBorel) : rawAlgEquiv a = a.toRaw := rfl
+
 /-- Inverse evaluation of `NegRatLaurentBorel.rawAlgEquiv`. -/
 theorem rawAlgEquiv_symm_apply (x : AddMonoidAlgebra ℚ (ℕ × ℤ)) :
     rawAlgEquiv.symm x = ofRaw x := rfl
@@ -758,6 +783,7 @@ theorem comulAlgHom_lamUnit :
 
 /-- On `bNeg`, `counitAlgHom` evaluates to `0`. -/
 @[simp, grind =] theorem counitAlgHom_bNeg : counitAlgHom bNeg = 0 := by simp [counitAlgHom]
+
 /-- On `lamUnit`, `counitAlgHom` evaluates to `1`. -/
 @[simp, grind =] theorem counitAlgHom_lamUnit :
     counitAlgHom (lamUnit : NegRatLaurentBorel) = 1 := by simp [counitAlgHom]
@@ -802,6 +828,7 @@ theorem negBorelComulAlgHom_eq_bialgComulAlgHom :
 
 /-- Counit of `bNeg` in `NegRatLaurentBorel` is `0`. -/
 @[simp, grind =] theorem counit_bNeg : Coalgebra.counit (R := ℚ) bNeg = 0 := counitAlgHom_bNeg
+
 /-- Counit of `lamUnit` in `NegRatLaurentBorel` is `1`. -/
 @[simp, grind =] theorem counit_lamUnit :
     Coalgebra.counit (R := ℚ) (lamUnit : NegRatLaurentBorel) = 1 := counitAlgHom_lamUnit

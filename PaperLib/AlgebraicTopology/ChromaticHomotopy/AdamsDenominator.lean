@@ -192,8 +192,10 @@ theorem eps_def : eps = toDualNumber.symm DualNumber.eps := (rfl)
 
 /-- The isomorphism `SphereTangentK0.toDualNumber` maps `eps` to `DualNumber.eps`. -/
 @[simp, grind =] theorem toDualNumber_eps : toDualNumber eps = DualNumber.eps := (rfl)
+
 /-- The degree-$0$ coordinate of `SphereTangentK0.eps` in `DualNumber ℤ` is `0`. -/
 @[grind =] theorem fst_toDualNumber_eps : (toDualNumber eps).fst = 0 := (rfl)
+
 /-- The $\varepsilon$-coordinate of `SphereTangentK0.eps` in `DualNumber ℤ` is `1`. -/
 @[grind =] theorem snd_toDualNumber_eps : (toDualNumber eps).snd = 1 := (rfl)
 

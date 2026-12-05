@@ -71,11 +71,15 @@ namespace SignedMeasure
 def radonNorm (μ : SignedMeasure α) : ℝ := μ.totalVariation.real Set.univ
 
 theorem radonNorm_def (μ : SignedMeasure α) : μ.radonNorm = μ.totalVariation.real Set.univ := rfl
+
 theorem radonNorm_nonneg (μ : SignedMeasure α) : 0 ≤ μ.radonNorm := measureReal_nonneg
+
 @[simp] theorem radonNorm_zero : (0 : SignedMeasure α).radonNorm = 0 := by
   simp [radonNorm_def, totalVariation_zero]
+
 @[simp] theorem radonNorm_neg (μ : SignedMeasure α) : (-μ).radonNorm = μ.radonNorm := by
   simp [radonNorm_def, totalVariation_neg]
+
 @[simp] theorem radonNorm_smul (c : ℝ) (μ : SignedMeasure α) :
     (c • μ).radonNorm = |c| * μ.radonNorm := by
   simp [radonNorm_def, totalVariation_eq_variation, VectorMeasure.variation_smul, measureReal_def,
@@ -368,16 +372,21 @@ def measureIota (ν : Measure α) (f : α → ℝ) : SignedMeasure α := ν.with
 theorem measureIota_def (ν : Measure α) (f : α → ℝ) : measureIota ν f = ν.withDensityᵥ f := rfl
 
 @[simp] theorem measureIota_zero (ν : Measure α) : measureIota ν 0 = 0 := withDensityᵥ_zero
+
 @[simp] theorem measureIota_neg (ν : Measure α) (f : α → ℝ) :
     measureIota ν (-f) = -measureIota ν f := withDensityᵥ_neg
+
 theorem measureIota_add {ν : Measure α} {f g : α → ℝ}
     (hf : Integrable f ν) (hg : Integrable g ν) :
     measureIota ν (f + g) = measureIota ν f + measureIota ν g := withDensityᵥ_add hf hg
+
 @[simp] theorem measureIota_smul (ν : Measure α) (c : ℝ) (f : α → ℝ) :
     measureIota ν (c • f) = c • measureIota ν f := withDensityᵥ_smul f c
+
 theorem measureIota_apply {ν : Measure α} {f : α → ℝ} (hf : Integrable f ν)
     {s : Set α} (hs : MeasurableSet s) : measureIota ν f s = ∫ x in s, f x ∂ν :=
   withDensityᵥ_apply hf hs
+
 theorem measureIota_absolutelyContinuous (ν : Measure α) (f : α → ℝ) :
     measureIota ν f ≪ᵥ ν.toENNRealVectorMeasure := Measure.withDensityᵥ_absolutelyContinuous ν f
 
@@ -484,6 +493,7 @@ def measurePiFn (μ : SignedMeasure α) (ν : Measure α) : α → ℝ := μ.rnD
 
 theorem measurePiFn_def (μ : SignedMeasure α) (ν : Measure α) :
     μ.measurePiFn ν = μ.rnDeriv ν := rfl
+
 theorem integrable_measurePiFn (μ : SignedMeasure α) (ν : Measure α) :
     Integrable (μ.measurePiFn ν) ν := integrable_rnDeriv μ ν
 
@@ -567,16 +577,21 @@ def IsDiffuseSignedMeasure (μ : SignedMeasure α) : Prop := ∀ x : α, μ {x} 
 
 @[simp, grind =, nolint simpNF] theorem isDiffuseSignedMeasure_iff (μ : SignedMeasure α) :
     IsDiffuseSignedMeasure μ ↔ ∀ x : α, μ {x} = 0 := Iff.rfl
+
 theorem isDiffuseSignedMeasure_zero : IsDiffuseSignedMeasure (0 : SignedMeasure α) :=
   fun _ ↦ rfl
+
 theorem IsDiffuseSignedMeasure.neg {μ : SignedMeasure α} (h : IsDiffuseSignedMeasure μ) :
     IsDiffuseSignedMeasure (-μ) := fun x ↦ by simp [h x]
+
 theorem IsDiffuseSignedMeasure.add {μ ν : SignedMeasure α}
     (hμ : IsDiffuseSignedMeasure μ) (hν : IsDiffuseSignedMeasure ν) :
     IsDiffuseSignedMeasure (μ + ν) := fun x ↦ by simp [hμ x, hν x]
+
 theorem IsDiffuseSignedMeasure.sub {μ ν : SignedMeasure α}
     (hμ : IsDiffuseSignedMeasure μ) (hν : IsDiffuseSignedMeasure ν) :
     IsDiffuseSignedMeasure (μ - ν) := fun x ↦ by simp [hμ x, hν x]
+
 theorem IsDiffuseSignedMeasure.smul {μ : SignedMeasure α} (c : ℝ)
     (h : IsDiffuseSignedMeasure μ) : IsDiffuseSignedMeasure (c • μ) := fun x ↦ by simp [h x]
 
@@ -586,9 +601,11 @@ def IsPurelyAtomicSignedMeasure (μ : SignedMeasure α) : Prop :=
 
 @[simp, grind =] theorem isPurelyAtomicSignedMeasure_iff (μ : SignedMeasure α) :
     IsPurelyAtomicSignedMeasure μ ↔ ∃ S : Set α, S.Countable ∧ μ.totalVariation Sᶜ = 0 := Iff.rfl
+
 theorem isPurelyAtomicSignedMeasure_zero :
     IsPurelyAtomicSignedMeasure (0 : SignedMeasure α) :=
   ⟨∅, countable_empty, by simp [SignedMeasure.totalVariation_zero]⟩
+
 theorem IsPurelyAtomicSignedMeasure.neg {μ : SignedMeasure α}
     (h : IsPurelyAtomicSignedMeasure μ) : IsPurelyAtomicSignedMeasure (-μ) :=
   let ⟨S, hSc, hS⟩ := h; ⟨S, hSc, by simpa [SignedMeasure.totalVariation_neg] using hS⟩
@@ -682,9 +699,11 @@ def singularContinuousPart (μ : SignedMeasure α) (ν : Measure α) : SignedMea
 theorem atomicPart_def (μ : SignedMeasure α) :
     μ.atomicPart = μ.toJordanDecomposition.posPart.atomicPart.toSignedMeasure -
       μ.toJordanDecomposition.negPart.atomicPart.toSignedMeasure := rfl
+
 theorem diffusePart_def (μ : SignedMeasure α) :
     μ.diffusePart = μ.toJordanDecomposition.posPart.diffusePart.toSignedMeasure -
       μ.toJordanDecomposition.negPart.diffusePart.toSignedMeasure := rfl
+
 theorem singularContinuousPart_def (μ : SignedMeasure α) (ν : Measure α) :
     μ.singularContinuousPart ν = (μ.singularPart ν).diffusePart := rfl
 
@@ -957,8 +976,10 @@ namespace SignedMeasure
 def weightedDirac (c : ℝ) (x : α) : SignedMeasure α := c • (Measure.dirac x).toSignedMeasure
 
 @[simp] theorem weightedDirac_zero (x : α) : weightedDirac (0 : ℝ) x = 0 := by simp [weightedDirac]
+
 @[simp] theorem weightedDirac_neg (c : ℝ) (x : α) : weightedDirac (-c) x = -weightedDirac c x := by
   simp [weightedDirac]
+
 @[simp] theorem weightedDirac_smul (a c : ℝ) (x : α) :
     weightedDirac (a * c) x = a • weightedDirac c x := by simp [weightedDirac, smul_smul]
 
@@ -1095,19 +1116,24 @@ def IsSmoothCompactSupportOn (φ : ℝ → ℝ) (Ω : Set ℝ) : Prop :=
 
 @[simp, grind =] theorem isSmoothCompactSupportOn_iff (φ : ℝ → ℝ) (Ω : Set ℝ) :
     IsSmoothCompactSupportOn φ Ω ↔ ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ Ω := Iff.rfl
+
 theorem IsSmoothCompactSupportOn.zero (Ω : Set ℝ) : IsSmoothCompactSupportOn 0 Ω :=
   ⟨contDiff_zero_fun, HasCompactSupport.zero, by simp⟩
+
 theorem IsSmoothCompactSupportOn.neg {φ : ℝ → ℝ} {Ω : Set ℝ}
     (h : IsSmoothCompactSupportOn φ Ω) : IsSmoothCompactSupportOn (-φ) Ω :=
   ⟨h.1.neg, h.2.1.neg, (tsupport_neg φ).subset.trans h.2.2⟩
+
 theorem IsSmoothCompactSupportOn.add {φ ψ : ℝ → ℝ} {Ω : Set ℝ}
     (hφ : IsSmoothCompactSupportOn φ Ω) (hψ : IsSmoothCompactSupportOn ψ Ω) :
     IsSmoothCompactSupportOn (φ + ψ) Ω :=
   ⟨hφ.1.add hψ.1, hφ.2.1.add hψ.2.1, (tsupport_add φ ψ).trans (union_subset hφ.2.2 hψ.2.2)⟩
+
 theorem IsSmoothCompactSupportOn.smul {φ : ℝ → ℝ} {Ω : Set ℝ} (c : ℝ)
     (hφ : IsSmoothCompactSupportOn φ Ω) : IsSmoothCompactSupportOn (c • φ) Ω :=
   ⟨contDiff_const.smul hφ.1, hφ.2.1.smul_left,
     (tsupport_smul_subset_right (fun _ ↦ c) φ).trans hφ.2.2⟩
+
 theorem IsSmoothCompactSupportOn.deriv {φ : ℝ → ℝ} {Ω : Set ℝ}
     (h : IsSmoothCompactSupportOn φ Ω) : IsSmoothCompactSupportOn (deriv φ) Ω :=
   ⟨(contDiff_infty_iff_deriv.mp h.1).2, h.2.1.deriv, (tsupport_deriv_subset (f := φ)).trans h.2.2⟩

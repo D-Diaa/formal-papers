@@ -344,10 +344,15 @@ instance instIsScalarTowerRealComplex :
   smul_assoc r c u := WaveFrontDistribution.ext (smul_assoc r c u.val)
 
 @[simp] theorem zero_val : (0 : WaveFrontDistribution Ω Γ).val = 0 := rfl
+
 @[simp] theorem add_val (u v : WaveFrontDistribution Ω Γ) : (u + v).val = u.val + v.val := rfl
+
 @[simp] theorem neg_val (u : WaveFrontDistribution Ω Γ) : (-u).val = -u.val := rfl
+
 @[simp] theorem sub_val (u v : WaveFrontDistribution Ω Γ) : (u - v).val = u.val - v.val := rfl
+
 @[simp] theorem smul_val (c : ℂ) (u : WaveFrontDistribution Ω Γ) : (c • u).val = c • u.val := rfl
+
 @[simp] theorem real_smul_val (r : ℝ) (u : WaveFrontDistribution Ω Γ) :
     (r • u).val = (r : ℂ) • u.val := rfl
 

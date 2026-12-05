@@ -73,22 +73,31 @@ namespace SingularityTheory
 section PrivateHelpers
 
 private abbrev BallC (n : ℕ) (r : ℝ) : Set (Fin n → ℂ) := ball (0 : Fin n → ℂ) r
+
 private abbrev flowInterval : Set ℝ := Icc (-1 / 2 : ℝ) (3 / 2 : ℝ)
+
 private lemma le_flowInterval : (-1 / 2 : ℝ) ≤ (3 / 2 : ℝ) := by norm_num
+
 private def clampFlow (τ : ℝ) : flowInterval := projIcc (-1 / 2 : ℝ) (3 / 2 : ℝ) le_flowInterval τ
+
 private lemma continuous_clampFlow : Continuous clampFlow :=
   continuous_projIcc (h := le_flowInterval)
+
 private lemma clampFlow_coe_of_mem {τ : ℝ} (hτ : τ ∈ flowInterval) : (clampFlow τ : ℝ) = τ :=
   congrArg Subtype.val (projIcc_of_mem le_flowInterval hτ)
+
 private lemma abs_coe_flowInterval_le (t : flowInterval) : |(t : ℝ)| ≤ 2 :=
   abs_le.mpr ⟨by linarith [t.2.1], by linarith [t.2.2]⟩
+
 private lemma Icc_zero_one_subset_flowInterval : Icc (0 : ℝ) 1 ⊆ flowInterval :=
   fun _ ht ↦ ⟨by linarith [ht.1], by linarith [ht.2]⟩
+
 private def clampCurve (s₀ s : ℂ) (τ : ℝ) : ℂ := s₀ + ((clampFlow τ : ℝ) : ℂ) * (s - s₀)
 
 private lemma continuous_clampCurve (s₀ s : ℂ) : Continuous (clampCurve s₀ s) :=
   continuous_const.add ((Complex.continuous_ofReal.comp
     (continuous_subtype_val.comp continuous_clampFlow)).mul continuous_const)
+
 private lemma clampCurve_mem_ball {s₀ s : ℂ} {δ : ℝ} (hδ : 2 * ‖s - s₀‖ < δ) (τ : ℝ) :
     clampCurve s₀ s τ ∈ ball s₀ δ := by
   rw [mem_ball, dist_eq_norm]
@@ -98,18 +107,22 @@ private lemma clampCurve_mem_ball {s₀ s : ℂ} {δ : ℝ} (hδ : 2 * ‖s - s�
     _ ≤ 2 * ‖s - s₀‖ :=
         mul_le_mul_of_nonneg_right (abs_coe_flowInterval_le (clampFlow τ)) (norm_nonneg _)
     _ < δ := hδ
+
 private lemma continuous_apply_bcf {α β : Type*} [TopologicalSpace α] [PseudoMetricSpace β]
     (x : α) : Continuous (fun g : α →ᵇ β ↦ g x) :=
   (LipschitzWith.of_dist_le_mul (K := 1) fun f g ↦ by
     simpa only [NNReal.coe_one, one_mul] using
       BoundedContinuousFunction.dist_coe_le_dist x).continuous
+
 private def extendOnBall {V E : Type*} [SeminormedAddCommGroup V] [SeminormedAddCommGroup E]
     {R : ℝ} (g : ball (0 : V) R →ᵇ E) (x : V) : E := by
   classical exact if hx : x ∈ ball (0 : V) R then g ⟨x, hx⟩ else 0
+
 private lemma extendOnBall_of_mem {V E : Type*} [SeminormedAddCommGroup V]
     [SeminormedAddCommGroup E] {R : ℝ} (g : ball (0 : V) R →ᵇ E) {x : V} (hx : x ∈ ball (0 : V) R) :
     extendOnBall g x = g ⟨x, hx⟩ := by
   unfold extendOnBall; exact dite_eq_left_of_eq_true (eq_true hx)
+
 private lemma add_disp_mem_ball {E : Type*} [SeminormedAddCommGroup E] {r R : ℝ}
     (hr : 0 < r) (h4r : 4 * r ≤ R) {g : ball (0 : E) (2 * r) →ᵇ E} (hg : ‖g‖ ≤ r / 2)
     (x : ball (0 : E) (2 * r)) : (x : E) + g x ∈ ball (0 : E) R := by
@@ -117,6 +130,7 @@ private lemma add_disp_mem_ball {E : Type*} [SeminormedAddCommGroup E] {r R : �
   have hx_lt : ‖(x : E)‖ < 2 * r := mem_ball_zero_iff.mp x.2
   have hg_x : ‖g x‖ ≤ r / 2 := (BoundedContinuousFunction.norm_coe_le_norm g x).trans hg
   exact (norm_add_le _ _).trans_lt (by linarith)
+
 private lemma exists_ball_prod_nhds {E₁ E₂ : Type*} [PseudoMetricSpace E₁] [PseudoMetricSpace E₂]
     {x₀ : E₁} {y₀ : E₂} {P : E₁ × E₂ → Prop} (hP : ∀ᶠ p in 𝓝 (x₀, y₀), P p) :
     ∃ R > 0, ∃ δ > 0, ∀ p ∈ ball x₀ R ×ˢ ball y₀ δ, P p := by
@@ -125,6 +139,7 @@ private lemma exists_ball_prod_nhds {E₁ E₂ : Type*} [PseudoMetricSpace E₁]
   obtain ⟨R, hR, hRU⟩ := Metric.mem_nhds_iff.mp hU₁
   obtain ⟨δ, hδ, hδU⟩ := Metric.mem_nhds_iff.mp hU₂
   exact ⟨R, hR, δ, hδ, fun ⟨x, y⟩ ⟨hx, hy⟩ ↦ hU (hRU hx) (hδU hy)⟩
+
 private lemma exists_cle_of_norm_lt_one {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] {A : E →L[ℂ] E} (hA : ‖A‖ < 1) :
     ∃ L : E ≃L[ℂ] E, ContinuousLinearMap.id ℂ E + A = (L : E →L[ℂ] E) := by
@@ -133,6 +148,7 @@ private lemma exists_cle_of_norm_lt_one {E : Type*} [NormedAddCommGroup E] [Norm
     u.val_inv u.inv_val, ?_⟩
   change ContinuousLinearMap.id ℂ E + A = (u : E →L[ℂ] E)
   rw [Units.val_oneSub, sub_neg_eq_add]; rfl
+
 private lemma hasComplexFDerivAt_intervalIntegral {H E : Type*}
     [NormedAddCommGroup H] [NormedSpace ℂ H] [NormedAddCommGroup E] [NormedSpace ℂ E]
     {F : H → ℝ → E} {F' : H → ℝ → H →L[ℂ] E} {s : Set H} {x₀ : H} {a b C : ℝ}
@@ -149,6 +165,7 @@ private lemma hasComplexFDerivAt_intervalIntegral {H E : Type*}
       (ae_of_all _ fun τ x hx ↦ h_bound τ x hx) (integrableOn_const measure_Ioc_lt_top.ne)
       (ae_of_all _ fun τ x hx ↦ h_diff τ x hx)
   exact ((half a b).sub (half b a)).congr_of_eventuallyEq .rfl
+
 private lemma continuous_intervalIntegral_of_bounded {α E : Type*} [TopologicalSpace α]
     [FirstCountableTopology α] [NormedAddCommGroup E] [NormedSpace ℝ E] {F : α → ℝ → E} {a b C : ℝ}
     (hF_tau : ∀ x : α, Continuous (F x)) (hF_x : ∀ τ : ℝ, Continuous (fun x ↦ F x τ))
@@ -158,6 +175,7 @@ private lemma continuous_intervalIntegral_of_bounded {α E : Type*} [Topological
       (fun x ↦ (hF_tau x).aestronglyMeasurable) (fun x ↦ ae_of_all _ fun τ ↦ h_bound x τ)
       (integrableOn_const measure_Ioc_lt_top.ne) (ae_of_all _ fun τ ↦ hF_x τ)
   exact continuous_sub.comp ((half a b).prodMk (half b a))
+
 private abbrev DispSpace (n : ℕ) (r : ℝ) : Type := flowInterval →ᵇ (BallC n (2 * r) →ᵇ (Fin n → ℂ))
 
 private lemma differentiableOn_intervalIntegral_comp_disp {n : ℕ} {F : Type*}
@@ -314,21 +332,27 @@ section HolomorphicFlow
 
 private def zeroInTwoBall {n : ℕ} {r : ℝ} (hr : 0 < r) : BallC n (2 * r) :=
   ⟨0, mem_ball_self (by positivity)⟩
+
 private def picardSet {n : ℕ} {r : ℝ} (hr : 0 < r) : Set (DispSpace n r) :=
   closedBall 0 (r / 2) ∩ (⋂ t : flowInterval, {Ψ : DispSpace n r | Ψ t (zeroInTwoBall hr) = 0})
+
 private lemma isClosed_picardSet {n : ℕ} {r : ℝ} (hr : 0 < r) : IsClosed (picardSet (n := n) hr) :=
   isClosed_closedBall.inter (isClosed_iInter fun t ↦
     isClosed_eq ((continuous_apply_bcf (zeroInTwoBall hr)).comp (continuous_apply_bcf t))
       continuous_const)
+
 private lemma zero_mem_picardSet {n : ℕ} {r : ℝ} (hr : 0 < r) :
     (0 : DispSpace n r) ∈ picardSet hr :=
   ⟨mem_closedBall_self (by positivity), mem_iInter.mpr fun _ ↦ rfl⟩
+
 private lemma norm_slice_le_of_mem_picardSet {n : ℕ} {r : ℝ} {hr : 0 < r}
     (Ψ : ↥(picardSet (n := n) hr)) (t : flowInterval) : ‖Ψ.1 t‖ ≤ r / 2 :=
   (BoundedContinuousFunction.norm_coe_le_norm Ψ.1 t).trans (mem_closedBall_zero_iff.mp Ψ.2.1)
+
 private def picardRhs {n : ℕ} (V : (Fin n → ℂ) × ℂ → (Fin n → ℂ)) (s₀ s : ℂ) {r : ℝ}
     (Ψ : DispSpace n r) (x : BallC n (2 * r)) (τ : ℝ) : Fin n → ℂ :=
   (s₀ - s) • V ((x : Fin n → ℂ) + Ψ (clampFlow τ) x, clampCurve s₀ s τ)
+
 private lemma continuous_picardRhs_tau {n : ℕ} {V : (Fin n → ℂ) × ℂ → (Fin n → ℂ)}
     {s₀ s : ℂ} {R₁ δ₁ M r : ℝ} (hr : 0 < r) (h4r : 4 * r ≤ R₁) (hs_δ₁ : 2 * ‖s - s₀‖ < δ₁)
     (h_an_bd : ∀ p ∈ BallC n R₁ ×ˢ ball s₀ δ₁, AnalyticAt ℂ V p ∧ ‖fderiv ℂ V p‖ ≤ M)
@@ -341,6 +365,7 @@ private lemma continuous_picardRhs_tau {n : ℕ} {V : (Fin n → ℂ) × ℂ →
     (h_an_bd ((x : Fin n → ℂ) + Ψ.1 (clampFlow τ) x, clampCurve s₀ s τ)
       ⟨add_disp_mem_ball hr h4r (norm_slice_le_of_mem_picardSet Ψ (clampFlow τ)) x,
         clampCurve_mem_ball hs_δ₁ τ⟩).1.continuousAt.comp_of_eq harg.continuousAt rfl) (s₀ - s)
+
 private lemma norm_picardRhs_le {n : ℕ} {V : (Fin n → ℂ) × ℂ → (Fin n → ℂ)}
     {s₀ s : ℂ} {R₁ δ₁ M r : ℝ} (hr : 0 < r) (h4r : 4 * r ≤ R₁) (hM : 0 < M)
     (hs_δ₁ : 2 * ‖s - s₀‖ < δ₁)
@@ -360,6 +385,7 @@ private lemma norm_picardRhs_le {n : ℕ} {V : (Fin n → ℂ) × ℂ → (Fin n
             _ (clampCurve_mem_ball hs_δ₁ τ)).trans
             (mul_le_mul_of_nonneg_left hsum_le hM.le)) (norm_nonneg _)
     _ = 3 * M * r * ‖s - s₀‖ := by ring
+
 private def picardStep {n : ℕ} {V : (Fin n → ℂ) × ℂ → (Fin n → ℂ)}
     {s₀ s : ℂ} {R₁ δ₁ M r : ℝ} (hr : 0 < r) (h4r : 4 * r ≤ R₁) (hM : 0 < M)
     (hs_δ₁ : 2 * ‖s - s₀‖ < δ₁) (hs_M : 12 * M * ‖s - s₀‖ ≤ 1)
@@ -416,6 +442,7 @@ private def picardStep {n : ℕ} {V : (Fin n → ℂ) × ℂ → (Fin n → ℂ)
     change (s₀ - s) • V (0 + Ψ.1 (clampFlow τ) (zeroInTwoBall hr), clampCurve s₀ s τ) = 0
     rw [hΨ0, add_zero, h_zero _ (clampCurve_mem_ball hs_δ₁ τ), smul_zero]
   simp [hrhs0]
+
 private lemma picardStep_apply {n : ℕ} {V : (Fin n → ℂ) × ℂ → (Fin n → ℂ)}
     {s₀ s : ℂ} {R₁ δ₁ M r : ℝ} (hr : 0 < r) (h4r : 4 * r ≤ R₁) (hM : 0 < M)
     (hs_δ₁ : 2 * ‖s - s₀‖ < δ₁) (hs_M : 12 * M * ‖s - s₀‖ ≤ 1)
@@ -425,6 +452,7 @@ private lemma picardStep_apply {n : ℕ} {V : (Fin n → ℂ) × ℂ → (Fin n 
     (Ψ : ↥(picardSet (n := n) hr)) (t : flowInterval) (x : BallC n (2 * r)) :
     (picardStep hr h4r hM hs_δ₁ hs_M h_an_bd h_zero h_norm Ψ).1 t x =
       ∫ τ in (0 : ℝ)..(t : ℝ), picardRhs V s₀ s Ψ.1 x τ := rfl
+
 private lemma exists_picard_fixedPoint {n : ℕ}
     {V : (Fin n → ℂ) × ℂ → (Fin n → ℂ)} {s₀ s : ℂ} {R₁ δ₁ M r : ℝ}
     (hr : 0 < r) (h4r : 4 * r ≤ R₁) (hM : 0 < M) (hs_δ₁ : 2 * ‖s - s₀‖ < δ₁)
@@ -522,6 +550,7 @@ private lemma exists_picard_fixedPoint {n : ℕ}
   have h1 : (picardStep hr h4r hM hs_δ₁ hs_M h_an_bd h_zero h_norm Ψ_fix).1 t x = Ψ_fix.1 t x :=
     DFunLike.congr_fun (DFunLike.congr_fun (congrArg Subtype.val hfix.eq) t) x
   rw [← h1, picardStep_apply]
+
 private lemma exists_holomorphic_flow_aux {n : ℕ}
     {V : (Fin n → ℂ) × ℂ → (Fin n → ℂ)} {s₀ : ℂ} {R_max δ_max : ℝ}
     (hV : AnalyticAt ℂ V (0, s₀)) (hV0 : ∀ᶠ s in 𝓝 s₀, V (0, s) = 0)

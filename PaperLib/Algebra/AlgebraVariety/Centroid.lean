@@ -89,8 +89,10 @@ def commCenterEquivOfAlgEquiv (e : A ≃ₙₐ[R] B) : commCenter R A ≃ₗ[R] 
   right_inv w := Subtype.ext (e.apply_symm_apply w.1)
   map_add' z₁ z₂ := Subtype.ext (map_add e z₁.1 z₂.1)
   map_smul' r z := Subtype.ext (map_smul e r z.1)
+
 @[simp, grind =] theorem commCenterEquivOfAlgEquiv_apply (e : A ≃ₙₐ[R] B) (z : commCenter R A) :
     (commCenterEquivOfAlgEquiv e z : B) = e z.1 := (rfl)
+
 @[simp, grind =] theorem commCenterEquivOfAlgEquiv_symm_apply (e : A ≃ₙₐ[R] B)
     (w : commCenter R B) : ((commCenterEquivOfAlgEquiv e).symm w : A) = e.symm w.1 := (rfl)
 end CommCenterEquiv
@@ -109,8 +111,10 @@ def adEnd : A →ₗ[R] Module.End R A where
   map_smul' r a := LinearMap.ext fun x ↦ by
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.mulLeft_apply,
       LinearMap.mulRight_apply, RingHom.id_apply, smul_mul_assoc, mul_smul_comm, smul_sub]
+
 /-- Definitional unfolding of `NonAssocRing.adEnd`. -/
 theorem adEnd_def (a : A) : adEnd R a = LinearMap.mulLeft R a - LinearMap.mulRight R a := (rfl)
+
 @[simp, grind =] theorem adEnd_apply (a x : A) : adEnd R a x = a * x - x * a := (rfl)
 
 /-- For any `a : A` in a non-unital associative `R`-algebra, `adEnd R a` is a derivation. -/
@@ -127,6 +131,7 @@ def innerDerivation : A →ₗ[R] TauCeti.derivationLieAlgebra R A where
 variable {R}
 @[simp, grind =] theorem coe_innerDerivation (a : A) :
     (innerDerivation R a : Module.End R A) = adEnd R a := (rfl)
+
 /-- Pointwise evaluation of `NonAssocRing.innerDerivation`. -/
 theorem innerDerivation_apply (a x : A) :
     (innerDerivation R a : Module.End R A) x = a * x - x * a := (rfl)
@@ -140,6 +145,7 @@ theorem lie_derivation_innerDerivation (D : TauCeti.derivationLieAlgebra R A) (a
   simp only [LieSubalgebra.coe_bracket, Ring.lie_def, LinearMap.sub_apply,
     _root_.mul_apply_eq_comp, coe_innerDerivation, adEnd_apply, map_sub,
     TauCeti.derivationLieAlgebra.leibniz]; abel
+
 /-- The Lie bracket of two inner derivations is `innerDerivation R (a * b - b * a)`. -/
 theorem lie_innerDerivation_innerDerivation (a b : A) :
     ⁅innerDerivation R a, innerDerivation R b⁆ = innerDerivation R (a * b - b * a) := by
@@ -156,6 +162,7 @@ theorem coe_innerDerivation_eq_tauCeti (R : Type*) {B : Type*} [CommRing R] [Rin
     (b : B) :
     (innerDerivation R b : Module.End R B) = (TauCeti.innerDerivation R b : Module.End R B) := by
   ext x; simp [Ring.lie_def]
+
 /-- On a unital associative `R`-algebra `B`, `NonAssocRing.innerDerivation` agrees with
 `TauCeti.innerDerivation`. -/
 theorem innerDerivation_eq_tauCeti (R : Type*) {B : Type*} [CommRing R] [Ring B] [Algebra R B]
@@ -170,6 +177,7 @@ variable (R A : Type*) [CommRing R] [NonUnitalRing A] [Module R A]
 
 /-- The `R`-submodule `Inn_R(A) ⊆ End_R(A)` of inner derivations of `A`. -/
 def innerDerivationSubmodule : Submodule R (Module.End R A) := LinearMap.range (adEnd R (A := A))
+
 /-- Definitional unfolding of `NonAssocRing.innerDerivationSubmodule`. -/
 theorem innerDerivationSubmodule_def :
     innerDerivationSubmodule R A = LinearMap.range (adEnd R (A := A)) := (rfl)
@@ -177,9 +185,11 @@ theorem innerDerivationSubmodule_def :
 variable {R A}
 @[simp, grind =] theorem mem_innerDerivationSubmodule_iff {D : Module.End R A} :
     D ∈ innerDerivationSubmodule R A ↔ ∃ a : A, adEnd R a = D := Iff.rfl
+
 /-- Every `adEnd R a` belongs to `innerDerivationSubmodule R A`. -/
 theorem adEnd_mem_innerDerivationSubmodule (a : A) :
     adEnd R a ∈ innerDerivationSubmodule R A := ⟨a, rfl⟩
+
 /-- Right-commutator characterization: `D ∈ innerDerivationSubmodule R A` iff `D x = x * w - w * x`
 for some `w : A`. -/
 theorem mem_innerDerivationSubmodule_iff_right_commutator {D : Module.End R A} :
@@ -188,6 +198,7 @@ theorem mem_innerDerivationSubmodule_iff_right_commutator {D : Module.End R A} :
   refine ⟨fun ⟨a, ha⟩ ↦ ⟨-a, fun x ↦ ?_⟩, fun ⟨w, hw⟩ ↦ ⟨-w, LinearMap.ext fun x ↦ ?_⟩⟩
   · rw [← ha, adEnd_apply, mul_neg, neg_mul]; abel
   · rw [adEnd_apply, hw x, neg_mul, mul_neg]; abel
+
 /-- Every element of `innerDerivationSubmodule R A` belongs to `TauCeti.derivationLieAlgebra R A`.
 -/
 theorem mem_derivationLieAlgebra_of_mem_innerDerivationSubmodule {D : Module.End R A}
@@ -210,6 +221,7 @@ def innerDerivationIdeal : LieIdeal R (TauCeti.derivationLieAlgebra R A) where
   toSubmodule := LinearMap.range (innerDerivation R (A := A))
   lie_mem := by
     rintro D _ ⟨a, rfl⟩; exact ⟨(D : Module.End R A) a, (lie_derivation_innerDerivation D a).symm⟩
+
 @[simp, grind =] theorem mem_innerDerivationIdeal_iff {D : TauCeti.derivationLieAlgebra R A} :
     D ∈ innerDerivationIdeal R A ↔ ∃ a : A, innerDerivation R a = D := Iff.rfl
 
@@ -226,9 +238,11 @@ def innerDerivationIdealEquivSubmodule :
   right_inv _ := Subtype.ext rfl
   map_add' _ _ := Subtype.ext rfl
   map_smul' _ _ := Subtype.ext rfl
+
 @[simp, grind =] theorem innerDerivationIdealEquivSubmodule_apply
     (D : innerDerivationIdeal R A) :
     (innerDerivationIdealEquivSubmodule R A D : Module.End R A) = (D.1 : Module.End R A) := (rfl)
+
 @[simp, grind =] theorem innerDerivationIdealEquivSubmodule_symm_apply
     (E : innerDerivationSubmodule R A) :
     (((innerDerivationIdealEquivSubmodule R A).symm E).1 : Module.End R A) = E.1 := (rfl)
@@ -237,6 +251,7 @@ def innerDerivationIdealEquivSubmodule :
 theorem ker_adEnd_eq_commCenter : LinearMap.ker (adEnd R (A := A)) = commCenter R A := by
   ext a; simp only [LinearMap.mem_ker, LinearMap.ext_iff, LinearMap.zero_apply, adEnd_apply,
     sub_eq_zero, mem_commCenter_iff]
+
 /-- The kernel of `innerDerivation R` equals `commCenter R A`. -/
 theorem ker_innerDerivation_eq_commCenter :
     LinearMap.ker (innerDerivation R (A := A)) = commCenter R A := by
@@ -252,9 +267,11 @@ noncomputable def quotientCommCenterEquivInnerDerivationSubmodule :
   ((Submodule.quotEquivOfEq (commCenter R A) (LinearMap.ker (adEnd R (A := A)))
     ker_adEnd_eq_commCenter.symm).trans (adEnd R (A := A)).quotKerEquivRange).trans
     (LinearEquiv.ofEq _ _ (innerDerivationSubmodule_def R A).symm)
+
 @[simp, grind =] theorem quotientCommCenterEquivInnerDerivationSubmodule_mk_apply (a : A) :
     (quotientCommCenterEquivInnerDerivationSubmodule R A (Submodule.Quotient.mk a) :
       Module.End R A) = adEnd R a := by simp [quotientCommCenterEquivInnerDerivationSubmodule]
+
 /-- `innerDerivationSubmodule R A = ⊥` if and only if `commCenter R A = ⊤`. -/
 theorem innerDerivationSubmodule_eq_bot_iff_commCenter_eq_top :
     innerDerivationSubmodule R A = ⊥ ↔ commCenter R A = ⊤ := by
@@ -272,11 +289,13 @@ theorem finrank_commCenter_add_finrank_innerDerivationSubmodule :
       Module.finrank K A := by
   have h := LinearMap.finrank_range_add_finrank_ker (adEnd K (A := A))
   rw [← innerDerivationSubmodule_def, ker_adEnd_eq_commCenter, add_comm] at h; exact h
+
 /-- Dimension formula `finrank Inn_K(A) = finrank A - finrank Z_comm(A)`. -/
 theorem finrank_innerDerivationSubmodule_eq_sub_commCenter :
     Module.finrank K (innerDerivationSubmodule K A) =
       Module.finrank K A - Module.finrank K (commCenter K A) := by
   have h := finrank_commCenter_add_finrank_innerDerivationSubmodule (K := K) (A := A); omega
+
 /-- Over a field `K`, `finrank Inn_K(A) ≤ finrank Der_K(A)`. -/
 theorem finrank_innerDerivationSubmodule_le_derivationLieAlgebra :
     Module.finrank K (innerDerivationSubmodule K A) ≤
@@ -292,6 +311,7 @@ theorem finrank_innerDerivationSubmodule_le_derivationLieAlgebra :
   have hinj : Function.Injective incl := fun _ _ h ↦
     Subtype.ext (congrArg (fun E : TauCeti.derivationLieAlgebra K A ↦ (E : Module.End K A)) h)
   exact LinearMap.finrank_le_finrank_of_injective hinj
+
 /-- Over a field `K`, `finrank Inn_K(A) = 0` if and only if `commCenter K A = ⊤`. -/
 theorem finrank_innerDerivationSubmodule_eq_zero_iff :
     Module.finrank K (innerDerivationSubmodule K A) = 0 ↔ commCenter K A = ⊤ := by
@@ -307,6 +327,7 @@ variable {R A B : Type*} [CommRing R]
 theorem adEnd_conj_algEquiv (e : A ≃ₙₐ[R] B) (a : A) (y : B) :
     e (adEnd R a (e.symm y)) = adEnd R (e a) y := by
   simp only [adEnd_apply, map_sub, map_mul, e.apply_symm_apply]
+
 /-- A non-unital algebra equivalence `e : A ≃ₙₐ[R] B` induces an `R`-linear equivalence between
 `innerDerivationSubmodule R A` and `innerDerivationSubmodule R B` by conjugation. -/
 def innerDerivationSubmoduleEquivOfAlgEquiv (e : A ≃ₙₐ[R] B) :
@@ -329,9 +350,11 @@ def innerDerivationSubmoduleEquivOfAlgEquiv (e : A ≃ₙₐ[R] B) :
     change e ((D₁.1 + D₂.1) (e.symm y)) = e (D₁.1 (e.symm y)) + e (D₂.1 (e.symm y)); simp
   map_smul' r D := Subtype.ext <| LinearMap.ext fun y ↦ by
     change e ((r • D.1) (e.symm y)) = r • e (D.1 (e.symm y)); simp
+
 @[simp, grind =] theorem innerDerivationSubmoduleEquivOfAlgEquiv_apply (e : A ≃ₙₐ[R] B)
     (D : innerDerivationSubmodule R A) (y : B) :
     (innerDerivationSubmoduleEquivOfAlgEquiv e D : Module.End R B) y = e (D.1 (e.symm y)) := (rfl)
+
 @[simp, grind =] theorem innerDerivationSubmoduleEquivOfAlgEquiv_symm_apply (e : A ≃ₙₐ[R] B)
     (E : innerDerivationSubmodule R B) (x : A) :
     ((innerDerivationSubmoduleEquivOfAlgEquiv e).symm E : Module.End R A) x =
@@ -349,6 +372,7 @@ section AssocCommIdentities
 noncomputable def assocIdentity (R : Type*) [CommRing R] : AlgIdentity R :=
   let x := FreeNonUnitalNonAssocAlgebra.of R (X := Fin 3)
   ⟨3, (x 0 * x 1) * x 2 - x 0 * (x 1 * x 2)⟩
+
 /-- Characterization of `assocIdentity`: `(x * y) * z = x * (y * z)` for all `x, y, z : A`. -/
 theorem satisfiesIdentity_assocIdentity_iff {R A : Type*} [CommRing R] [NonUnitalNonAssocRing A]
     [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] :
@@ -358,9 +382,11 @@ theorem satisfiesIdentity_assocIdentity_iff {R A : Type*} [CommRing R] [NonUnita
     FreeNonUnitalNonAssocAlgebra.lift R v ((x 0 * x 1) * x 2 - x 0 * (x 1 * x 2)) = 0) ↔ _
   simp only [x, map_sub, map_mul, FreeNonUnitalNonAssocAlgebra.lift_of_apply, sub_eq_zero]
   exact ⟨fun h a b c ↦ by simpa using h ![a, b, c], fun h v ↦ h (v 0) (v 1) (v 2)⟩
+
 /-- The commutative polynomial identity `x₀ * x₁ - x₁ * x₀ = 0` of arity `2`. -/
 noncomputable def commIdentity (R : Type*) [CommRing R] : AlgIdentity R :=
   let x := FreeNonUnitalNonAssocAlgebra.of R (X := Fin 2); ⟨2, x 0 * x 1 - x 1 * x 0⟩
+
 /-- Characterization of `commIdentity`: `x * y = y * x` for all `x, y : A`. -/
 theorem satisfiesIdentity_commIdentity_iff {R A : Type*} [CommRing R] [NonUnitalNonAssocRing A]
     [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] :
@@ -465,13 +491,16 @@ variable {R : Type*} [CommRing R] {n : ℕ}
 /-- The `R`-linear endomorphism of `c.Alg` represented in the standard basis by `M`. -/
 def AlgStruct.endOfMatrix (c : AlgStruct R n) (M : Matrix (Fin n) (Fin n) R) :
     Module.End R c.Alg := (LinearMap.toBilinAlg c.toBilinMap).conj (Matrix.toLin' M)
+
 /-- Definitional unfolding of `AlgStruct.endOfMatrix`. -/
 theorem AlgStruct.endOfMatrix_def (c : AlgStruct R n) (M : Matrix (Fin n) (Fin n) R) :
     c.endOfMatrix M = (LinearMap.toBilinAlg c.toBilinMap).conj (Matrix.toLin' M) := (rfl)
+
 @[simp, grind =] theorem AlgStruct.endOfMatrix_val (c : AlgStruct R n)
     (M : Matrix (Fin n) (Fin n) R) (x : c.Alg) : (c.endOfMatrix M x).val = M *ᵥ x.val := by
   rw [AlgStruct.endOfMatrix_def, LinearEquiv.conj_apply_apply, LinearMap.toBilinAlg_val,
     Matrix.toLin'_apply]; rfl
+
 @[simp, grind =] theorem AlgStruct.endOfMatrix_basisElem (c : AlgStruct R n)
     (M : Matrix (Fin n) (Fin n) R) (j : Fin n) :
     c.endOfMatrix M (c.basisElem j) = ∑ i, M i j • c.basisElem i := by
@@ -485,18 +514,23 @@ theorem AlgStruct.endOfMatrix_def (c : AlgStruct R n) (M : Matrix (Fin n) (Fin n
 /-- `AlgStruct.endOfMatrix` is injective. -/
 theorem AlgStruct.endOfMatrix_injective (c : AlgStruct R n) : Function.Injective c.endOfMatrix :=
   (LinearMap.toBilinAlg c.toBilinMap).conj.injective.comp Matrix.toLin'.injective
+
 @[simp, grind =] theorem AlgStruct.endOfMatrix_add (c : AlgStruct R n)
     (M₁ M₂ : Matrix (Fin n) (Fin n) R) :
     c.endOfMatrix (M₁ + M₂) = c.endOfMatrix M₁ + c.endOfMatrix M₂ := by
   simp only [AlgStruct.endOfMatrix_def, map_add]
+
 @[simp, grind =] theorem AlgStruct.endOfMatrix_smul (c : AlgStruct R n) (r : R)
     (M : Matrix (Fin n) (Fin n) R) : c.endOfMatrix (r • M) = r • c.endOfMatrix M := by
   simp only [AlgStruct.endOfMatrix_def, map_smul]
+
 @[simp, grind =] theorem AlgStruct.endOfMatrix_zero (c : AlgStruct R n) : c.endOfMatrix 0 = 0 := by
   simp only [AlgStruct.endOfMatrix_def, map_zero]
+
 @[simp, grind =] theorem AlgStruct.endOfMatrix_neg (c : AlgStruct R n)
     (M : Matrix (Fin n) (Fin n) R) : c.endOfMatrix (-M) = -c.endOfMatrix M := by
   simp only [AlgStruct.endOfMatrix_def, map_neg]
+
 @[simp, grind =] theorem AlgStruct.endOfMatrix_sub (c : AlgStruct R n)
     (M₁ M₂ : Matrix (Fin n) (Fin n) R) :
     c.endOfMatrix (M₁ - M₂) = c.endOfMatrix M₁ - c.endOfMatrix M₂ := by
@@ -506,17 +540,22 @@ theorem AlgStruct.endOfMatrix_injective (c : AlgStruct R n) : Function.Injective
 def AlgStruct.matrixOfEnd (c : AlgStruct R n) :
     Module.End R c.Alg ≃ₗ[R] Matrix (Fin n) (Fin n) R :=
   (LinearMap.toBilinAlg c.toBilinMap).conj.symm.trans LinearMap.toMatrix'
+
 /-- Definitional unfolding of `AlgStruct.matrixOfEnd`. -/
 theorem AlgStruct.matrixOfEnd_def (c : AlgStruct R n) :
     c.matrixOfEnd = (LinearMap.toBilinAlg c.toBilinMap).conj.symm.trans LinearMap.toMatrix' :=
   (rfl)
+
 @[simp, grind =] theorem AlgStruct.matrixOfEnd_symm_apply (c : AlgStruct R n)
     (M : Matrix (Fin n) (Fin n) R) : c.matrixOfEnd.symm M = c.endOfMatrix M := (rfl)
+
 @[simp, grind =] theorem AlgStruct.matrixOfEnd_apply (c : AlgStruct R n) (φ : Module.End R c.Alg)
     (i j : Fin n) : c.matrixOfEnd φ i j = (φ (c.basisElem j)).val i := (rfl)
+
 @[simp, grind =] theorem AlgStruct.matrixOfEnd_endOfMatrix (c : AlgStruct R n)
     (M : Matrix (Fin n) (Fin n) R) : c.matrixOfEnd (c.endOfMatrix M) = M :=
   c.matrixOfEnd.apply_symm_apply M
+
 @[simp, grind =] theorem AlgStruct.endOfMatrix_matrixOfEnd (c : AlgStruct R n)
     (φ : Module.End R c.Alg) : c.endOfMatrix (c.matrixOfEnd φ) = φ :=
   c.matrixOfEnd.symm_apply_apply φ
@@ -543,9 +582,11 @@ theorem AlgStruct.endOfMatrix_mem_derivationLieAlgebra_iff (c : AlgStruct R n)
 /-- Matrix of the right-commutator endomorphism `x ↦ x * w - w * x` on `c.Alg`. -/
 def AlgStruct.rightAdMatrix (c : AlgStruct R n) (w : Fin n → R) : Matrix (Fin n) (Fin n) R :=
   Matrix.of fun j i ↦ ∑ t, w t * (c (i, t, j) - c (t, i, j))
+
 /-- Definitional unfolding of `AlgStruct.rightAdMatrix`. -/
 theorem AlgStruct.rightAdMatrix_def (c : AlgStruct R n) (w : Fin n → R) :
     c.rightAdMatrix w = Matrix.of fun j i ↦ ∑ t, w t * (c (i, t, j) - c (t, i, j)) := (rfl)
+
 @[simp, grind =] theorem AlgStruct.rightAdMatrix_apply (c : AlgStruct R n) (w : Fin n → R)
     (j i : Fin n) : c.rightAdMatrix w j i = ∑ t, w t * (c (i, t, j) - c (t, i, j)) := (rfl)
 
@@ -588,9 +629,11 @@ def centroidSystemMatrix (c : AlgStruct R n) :
   Matrix.of fun ⟨b, i, j, p⟩ ⟨r, s⟩ ↦ match b with
     | false => (if p = r then c (i, j, s) else 0) - (if i = s then c (r, j, p) else 0)
     | true => (if p = r then c (i, j, s) else 0) - (if j = s then c (i, r, p) else 0)
+
 @[simp, grind =] theorem centroidSystemMatrix_apply_false (c : AlgStruct R n)
     (i j p r s : Fin n) : centroidSystemMatrix c (false, i, j, p) (r, s) =
       (if p = r then c (i, j, s) else 0) - (if i = s then c (r, j, p) else 0) := (rfl)
+
 @[simp, grind =] theorem centroidSystemMatrix_apply_true (c : AlgStruct R n)
     (i j p r s : Fin n) : centroidSystemMatrix c (true, i, j, p) (r, s) =
       (if p = r then c (i, j, s) else 0) - (if j = s then c (i, r, p) else 0) := (rfl)
@@ -727,16 +770,19 @@ def centroidSubmoduleEquivOfAlgEquiv {A B : Type*}
     change e ((φ₁.1 + φ₂.1) (e.symm y)) = e (φ₁.1 (e.symm y)) + e (φ₂.1 (e.symm y)); simp
   map_smul' r φ := Subtype.ext <| LinearMap.ext fun y ↦ by
     change e ((r • φ.1) (e.symm y)) = r • e (φ.1 (e.symm y)); simp
+
 @[simp, grind =] theorem centroidSubmoduleEquivOfAlgEquiv_apply {A B : Type*}
     [NonUnitalNonAssocRing A] [Module R A] [SMulCommClass R A A] [IsScalarTower R A A]
     [NonUnitalNonAssocRing B] [Module R B] [SMulCommClass R B B] [IsScalarTower R B B]
     (e : A ≃ₙₐ[R] B) (φ : NonAssocRing.centroidSubmodule R A) (y : B) :
     (centroidSubmoduleEquivOfAlgEquiv e φ : Module.End R B) y = e (φ.1 (e.symm y)) := (rfl)
+
 @[simp, grind =] theorem centroidSubmoduleEquivOfAlgEquiv_symm_apply {A B : Type*}
     [NonUnitalNonAssocRing A] [Module R A] [SMulCommClass R A A] [IsScalarTower R A A]
     [NonUnitalNonAssocRing B] [Module R B] [SMulCommClass R B B] [IsScalarTower R B B]
     (e : A ≃ₙₐ[R] B) (ψ : NonAssocRing.centroidSubmodule R B) (x : A) :
     ((centroidSubmoduleEquivOfAlgEquiv e).symm ψ : Module.End R A) x = e.symm (ψ.1 (e x)) := (rfl)
+
 /-- Isomorphic structure constant tensors have linearly isomorphic centroid submodules. -/
 theorem nonempty_centroidSubmodule_equiv_of_isomorphic {c₁ c₂ : AlgStruct R n}
     (h : Isomorphic c₁ c₂) :
@@ -758,10 +804,12 @@ theorem finrank_centroidSubmodule_eq_sub_rank (c : AlgStruct K n) :
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_prod, Fintype.card_fin, ← sq] at h
   change (centroidSystemMatrix c).rank +
     Module.finrank K (LinearMap.ker (centroidSystemMatrix c).mulVecLin) = n ^ 2 at h; omega
+
 /-- Over a field `K`, the centroid dimension of any `n`-dimensional algebra is at most `n²`. -/
 theorem finrank_centroidSubmodule_le_sq (c : AlgStruct K n) :
     Module.finrank K (NonAssocRing.centroidSubmodule K c.Alg) ≤ n ^ 2 := by
   rw [finrank_centroidSubmodule_eq_sub_rank]; exact Nat.sub_le _ _
+
 variable (K n) in
 /-- Over a field `K`, the zero `n`-dimensional algebra has centroid dimension `n²`. -/
 @[simp] theorem finrank_centroidSubmodule_zero :
@@ -770,6 +818,7 @@ variable (K n) in
   have h0 : centroidSystemMatrix (0 : AlgStruct K n) = 0 := by
     ext ⟨b, i, j, p⟩ ⟨r, s⟩; cases b <;> simp [centroidSystemMatrix_apply_false]
   rw [h0, Matrix.rank_zero, Nat.sub_zero]
+
 /-- Isomorphic structure constant tensors over a field have equal centroid dimensions. -/
 theorem finrank_centroidSubmodule_eq_of_isomorphic {c₁ c₂ : AlgStruct K n}
     (h : Isomorphic c₁ c₂) :
@@ -850,6 +899,7 @@ noncomputable def equivFinFunOfRangeEq {R V : Type*} [CommRing R] [AddCommGroup 
     {d : ℕ} {S : Submodule R V} (f : (Fin d → R) →ₗ[R] V)
     (hf : Function.Injective f) (hS : LinearMap.range f = S) : (Fin d → R) ≃ₗ[R] S :=
   (LinearEquiv.ofInjective f hf).trans (LinearEquiv.ofEq _ _ hS)
+
 @[simp, grind =] theorem equivFinFunOfRangeEq_apply {R V : Type*} [CommRing R] [AddCommGroup V]
     [Module R V] {d : ℕ} {S : Submodule R V} (f : (Fin d → R) →ₗ[R] V)
     (hf : Function.Injective f) (hS : LinearMap.range f = S) (p : Fin d → R) :
@@ -926,6 +976,7 @@ section Witness
 with single nonzero basis product `e₀ * e₁ = e₂`. -/
 def strictUpperTriStruct (R : Type*) [CommRing R] : AlgStruct R 3 :=
   fun p ↦ if p = (0, 1, 2) then 1 else 0
+
 @[simp, grind =] theorem strictUpperTriStruct_apply (R : Type*) [CommRing R] (i j k : Fin 3) :
     strictUpperTriStruct R (i, j, k) = if i = 0 ∧ j = 1 ∧ k = 2 then 1 else 0 := by
   simp [strictUpperTriStruct, Prod.ext_iff]

@@ -62,14 +62,17 @@ section DiracSpinor
 /-- The negative-definite Euclidean quadratic form `-∑ j, x_j^2` on `Fin (2 * k) → ℝ`. -/
 @[expose] noncomputable def diracQuadForm (k : ℕ) : QuadraticForm ℝ (Fin (2 * k) → ℝ) :=
   QuadraticMap.weightedSumSquares ℝ (fun _ : Fin (2 * k) ↦ (-1 : ℝ))
+
 /-- Evaluation of `diracQuadForm k` on a coordinate vector. -/
 @[simp] theorem diracQuadForm_apply (k : ℕ) (x : Fin (2 * k) → ℝ) :
     diracQuadForm k x = -∑ j, x j ^ 2 := by
   simp [diracQuadForm, QuadraticMap.weightedSumSquares_apply, sq, Finset.sum_neg_distrib]
+
 /-- Every standard basis vector has value `-1` under `diracQuadForm k`. -/
 theorem diracQuadForm_basis (k : ℕ) (j : Fin (2 * k)) :
     diracQuadForm k (Pi.basisFun ℝ (Fin (2 * k)) j) = -1 := by
   rw [diracQuadForm_apply, Pi.basisFun_apply]; simp [Pi.single_apply]
+
 /-- The standard basis `Pi.basisFun ℝ (Fin (2 * k))` is orthogonal for `diracQuadForm k`. -/
 theorem diracQuadForm_isOrtho (k : ℕ) :
     (QuadraticMap.associated (diracQuadForm k)).IsOrthoᵢ (Pi.basisFun ℝ (Fin (2 * k))) := by
@@ -88,15 +91,19 @@ theorem diracQuadForm_isOrtho (k : ℕ) :
       -(∑ x, Pi.basisFun ℝ (Fin (2 * k)) i x ^ 2) -
       -(∑ x, Pi.basisFun ℝ (Fin (2 * k)) j x ^ 2) = 0 from by
     simp_rw [hzero, Finset.sum_add_distrib]; ring, smul_zero]
+
 /-- The `2 × 2` Pauli block `σ₁ = diag(i, -i)`. -/
 @[expose] noncomputable def pauliSigma1 : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => Complex.I | 1, 1 => -Complex.I | _, _ => 0
+
 /-- The `2 × 2` Pauli block `σ₂ = [[0, -1], [1, 0]]`. -/
 @[expose] def pauliSigma2 : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ match i, j with | 0, 1 => -1 | 1, 0 => 1 | _, _ => 0
+
 /-- The `2 × 2` chirality grading block `γ = [[0, 1], [1, 0]]`. -/
 @[expose] def pauliGamma : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ match i, j with | 0, 1 => 1 | 1, 0 => 1 | _, _ => 0
+
 private lemma pauli_rels :
     pauliSigma1 * pauliSigma1 = -1 ∧ pauliSigma2 * pauliSigma2 = -1 ∧ pauliGamma * pauliGamma = 1 ∧
       pauliSigma1 * pauliSigma2 = -(pauliSigma2 * pauliSigma1) ∧
@@ -106,6 +113,7 @@ private lemma pauli_rels :
       pauliGamma = Complex.I • (pauliSigma1 * pauliSigma2) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [pauliSigma1, pauliSigma2, pauliGamma, Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma pauli_mem_range_gaussianInt :
     (∀ i j, ∃ g : GaussianInt, pauliSigma1 i j = g) ∧
     (∀ i j, ∃ g : GaussianInt, pauliSigma2 i j = g) ∧
@@ -123,33 +131,42 @@ private lemma pauli_mem_range_gaussianInt :
   · exact ⟨1, by simp [pauliGamma]⟩
   · exact ⟨1, by simp [pauliGamma]⟩
   · exact ⟨0, by simp [pauliGamma]⟩
+
 private noncomputable def kronStepAlgEquiv (k : ℕ) : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ ⊗[ℂ]
     Matrix (Fin 2) (Fin 2) ℂ ≃ₐ[ℂ] Matrix (Fin (2 ^ (k + 1))) (Fin (2 ^ (k + 1))) ℂ :=
   Matrix.kroneckerFinAlgEquiv (2 ^ k) 2 ℂ
+
 private noncomputable def kronStep {k : ℕ} (A : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ)
     (B : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin (2 ^ (k + 1))) (Fin (2 ^ (k + 1))) ℂ :=
   kronStepAlgEquiv k (A ⊗ₜ[ℂ] B)
+
 private lemma kronStep_apply {k : ℕ} (A : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ)
     (B : Matrix (Fin 2) (Fin 2) ℂ) (r c : Fin (2 ^ (k + 1))) : kronStep A B r c =
       A (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm c).1 *
         B (finProdFinEquiv.symm r).2 (finProdFinEquiv.symm c).2 :=
   congrArg (fun M : Matrix (Fin (2 ^ (k + 1))) (Fin (2 ^ (k + 1))) ℂ ↦ M r c)
     (Matrix.kroneckerFinAlgEquiv_tmul (2 ^ k) 2 ℂ A B)
+
 private lemma kronStep_mul {k : ℕ} (A₁ A₂ : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ)
     (B₁ B₂ : Matrix (Fin 2) (Fin 2) ℂ) : kronStep A₁ B₁ * kronStep A₂ B₂ =
       kronStep (A₁ * A₂) (B₁ * B₂) := by
   rw [kronStep, kronStep, kronStep, ← map_mul, Algebra.TensorProduct.tmul_mul_tmul]
+
 private lemma kronStep_one_one (k : ℕ) : kronStep (k := k) 1 1 = 1 := by
   rw [kronStep, ← Algebra.TensorProduct.one_def, map_one]
+
 private lemma kronStep_neg_left {k : ℕ} (A : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ)
     (B : Matrix (Fin 2) (Fin 2) ℂ) : kronStep (-A) B = -kronStep A B := by
   rw [kronStep, kronStep, TensorProduct.neg_tmul, map_neg]
+
 private lemma kronStep_neg_right {k : ℕ} (A : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ)
     (B : Matrix (Fin 2) (Fin 2) ℂ) : kronStep A (-B) = -kronStep A B := by
   rw [kronStep, kronStep, TensorProduct.tmul_neg, map_neg]
+
 private lemma kronStep_conjTranspose {k : ℕ} (A : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ)
     (B : Matrix (Fin 2) (Fin 2) ℂ) : (kronStep A B)ᴴ = kronStep Aᴴ Bᴴ := by
   ext r c; rw [Matrix.conjTranspose_apply, kronStep_apply, kronStep_apply, star_mul']; rfl
+
 private lemma kronStep_mem_range_gaussianInt {k : ℕ}
     {A : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ} {B : Matrix (Fin 2) (Fin 2) ℂ}
     (hA : ∀ i j, ∃ g : GaussianInt, A i j = g) (hB : ∀ i j, ∃ g : GaussianInt, B i j = g)
@@ -157,6 +174,7 @@ private lemma kronStep_mem_range_gaussianInt {k : ℕ}
   rw [kronStep_apply]; obtain ⟨g₁, hg₁⟩ := hA (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm c).1
   obtain ⟨g₂, hg₂⟩ := hB (finProdFinEquiv.symm r).2 (finProdFinEquiv.symm c).2
   exact ⟨g₁ * g₂, by rw [hg₁, hg₂, GaussianInt.toComplex_mul]⟩
+
 /-- Inductive `GaussianInt`-integral Dirac matrices `diracGamma k` in dimension `2 * k` of size
 `2 ^ k × 2 ^ k`, built from `pauliSigma1`, `pauliSigma2`, and `pauliGamma`. -/
 noncomputable def diracGamma :
@@ -164,6 +182,7 @@ noncomputable def diracGamma :
   | 0 => Fin.elim0
   | k + 1 => fun j ↦ if h : (j : ℕ) < 2 * k then kronStep (diracGamma k ⟨j, h⟩) pauliGamma
     else if (j : ℕ) = 2 * k then kronStep 1 pauliSigma1 else kronStep 1 pauliSigma2
+
 /-- Every Dirac gamma matrix squares to `-1`. -/
 @[simp] theorem diracGamma_sq (k : ℕ) (j : Fin (2 * k)) :
     diracGamma k j * diracGamma k j = -1 := by
@@ -174,6 +193,7 @@ noncomputable def diracGamma :
     · rw [kronStep_mul, ih ⟨j, h1⟩, pauli_rels.2.2.1, kronStep_neg_left, kronStep_one_one]
     · rw [kronStep_mul, one_mul, pauli_rels.1, kronStep_neg_right, kronStep_one_one]
     · rw [kronStep_mul, one_mul, pauli_rels.2.1, kronStep_neg_right, kronStep_one_one]
+
 /-- Distinct Dirac gamma matrices anticommute: `Γ_j Γ_l = - Γ_l Γ_j` for `j ≠ l`. -/
 theorem diracGamma_mul_anticomm (k : ℕ) {j l : Fin (2 * k)} (hjl : j ≠ l) :
     diracGamma k j * diracGamma k l = -(diracGamma k l * diracGamma k j) := by
@@ -197,6 +217,7 @@ theorem diracGamma_mul_anticomm (k : ℕ) {j l : Fin (2 * k)} (hjl : j ≠ l) :
     · rw [kronStep_mul, kronStep_mul, one_mul,
         neg_eq_iff_eq_neg.mp pauli_rels.2.2.2.1.symm, kronStep_neg_right]
     · exfalso; omega
+
 /-- Every Dirac gamma matrix is skew-Hermitian: `(diracGamma k j)ᴴ = -diracGamma k j`. -/
 @[simp] theorem diracGamma_conjTranspose (k : ℕ) (j : Fin (2 * k)) :
     (diracGamma k j)ᴴ = -diracGamma k j := by
@@ -209,6 +230,7 @@ theorem diracGamma_mul_anticomm (k : ℕ) {j l : Fin (2 * k)} (hjl : j ≠ l) :
         kronStep_neg_right]
     · rw [kronStep_conjTranspose, Matrix.conjTranspose_one, pauli_rels.2.2.2.2.2.2.2.1,
         kronStep_neg_right]
+
 /-- Every entry of `diracGamma k j` is a Gaussian integer. -/
 theorem diracGamma_mem_range_gaussianInt (k : ℕ) (j : Fin (2 * k)) (r c : Fin (2 ^ k)) :
     ∃ g : GaussianInt, diracGamma k j r c = g := by
@@ -223,6 +245,7 @@ theorem diracGamma_mem_range_gaussianInt (k : ℕ) (j : Fin (2 * k)) (r c : Fin 
     · exact kronStep_mem_range_gaussianInt (ih ⟨j, h1⟩) pauli_mem_range_gaussianInt.2.2 r c
     · exact kronStep_mem_range_gaussianInt hone pauli_mem_range_gaussianInt.1 r c
     · exact kronStep_mem_range_gaussianInt hone pauli_mem_range_gaussianInt.2.1 r c
+
 private lemma tmul_eq_sum_piBasisFun (k : ℕ) (z : ℂ) (v : Fin (2 * k) → ℝ) :
     z ⊗ₜ[ℝ] v = ∑ j, (z * (v j : ℂ)) • (1 ⊗ₜ[ℝ] Pi.basisFun ℝ (Fin (2 * k)) j) := by
   conv_lhs => rw [show v = ∑ j, v j • Pi.basisFun ℝ (Fin (2 * k)) j from by
@@ -233,12 +256,14 @@ private lemma tmul_eq_sum_piBasisFun (k : ℕ) (z : ℂ) (v : Fin (2 * k) → �
     _ = ((z * (v j : ℂ)) • (1 : ℂ)) ⊗ₜ[ℝ] Pi.basisFun ℝ (Fin (2 * k)) j := by
         rw [Complex.real_smul, mul_comm (v j : ℂ) z, smul_eq_mul, mul_one]
     _ = _ := TensorProduct.smul_tmul' _ _ _
+
 private noncomputable def diracVectorMap (k : ℕ) :
     (Fin (2 * k) → ℝ) →ₗ[ℝ] Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ where
   toFun v := ∑ j, (v j : ℂ) • diracGamma k j
   map_add' _ _ := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' r v := by simp only [Pi.smul_apply, smul_eq_mul, Complex.ofReal_mul, ← smul_smul,
     RingHom.id_apply, Complex.coe_smul, ← Finset.smul_sum]
+
 private lemma diracVectorMap_liftBaseChange_sq (k : ℕ) (w : ℂ ⊗[ℝ] (Fin (2 * k) → ℝ)) :
     (diracVectorMap k).liftBaseChange ℂ w * (diracVectorMap k).liftBaseChange ℂ w =
       algebraMap ℂ _ ((diracQuadForm k).baseChange ℂ w) := by
@@ -286,6 +311,7 @@ private lemma diracVectorMap_liftBaseChange_sq (k : ℕ) (w : ℂ ⊗[ℝ] (Fin 
         simpa [diracQuadForm] using (e.map_app w).symm, QuadraticMap.weightedSumSquares_apply]
     simp_rw [he2, smul_eq_mul, neg_one_mul, Finset.sum_neg_distrib]
   rw [hfw, hsum_sq, hQw, Algebra.algebraMap_eq_smul_one]
+
 private lemma pauli_adjoin_eq_top :
     Algebra.adjoin ℂ ({pauliSigma1, pauliSigma2} : Set (Matrix (Fin 2) (Fin 2) ℂ)) = ⊤ := by
   let S := Algebra.adjoin ℂ ({pauliSigma1, pauliSigma2} : Set (Matrix (Fin 2) (Fin 2) ℂ))
@@ -311,14 +337,17 @@ private lemma pauli_adjoin_eq_top :
   exact sum_mem fun a _ ↦ sum_mem fun b _ ↦ by
     rw [show Matrix.single a b (M a b) = M a b • Matrix.single a b (1 : ℂ) by simp]
     exact S.smul_mem (hsingle a b) _
+
 private noncomputable def diracMatrixAlgHom (k : ℕ) :
     CliffordAlgebra ((diracQuadForm k).baseChange ℂ) →ₐ[ℂ] Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ :=
   CliffordAlgebra.lift ((diracQuadForm k).baseChange ℂ)
     ⟨(diracVectorMap k).liftBaseChange ℂ, diracVectorMap_liftBaseChange_sq k⟩
+
 private lemma diracMatrixAlgHom_ι_single (k : ℕ) (j : Fin (2 * k)) :
     diracMatrixAlgHom k (ι ((diracQuadForm k).baseChange ℂ) (1 ⊗ₜ Pi.basisFun ℝ (Fin (2 * k)) j)) =
       diracGamma k j := by
   rw [diracMatrixAlgHom, CliffordAlgebra.lift_ι_apply]; simp [diracVectorMap, Pi.basisFun_apply]
+
 private lemma diracMatrixAlgHom_bijective (k : ℕ) : Function.Bijective (diracMatrixAlgHom k) := by
   have hsurj : ∀ m, Function.Surjective (diracMatrixAlgHom m) := by
     intro m; rw [← AlgHom.range_eq_top]; induction m with
@@ -388,29 +417,35 @@ private lemma diracMatrixAlgHom_bijective (k : ℕ) : Function.Bijective (diracM
       Module.finrank_matrix, Fintype.card_fin, Module.finrank_self, mul_one, ← pow_add, ← two_mul]
   exact ⟨fun _ _ h ↦ (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     (f := (diracMatrixAlgHom k).toLinearMap) hdim).mpr (hsurj k) h, hsurj k⟩
+
 /-- **Dirac matrix isomorphism**: `CliffordAlgebra ((diracQuadForm k).baseChange ℂ)` is
 `ℂ`-algebra isomorphic to `Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ` for every `k : ℕ`. -/
 noncomputable def diracMatrixAlgEquiv (k : ℕ) :
     CliffordAlgebra ((diracQuadForm k).baseChange ℂ) ≃ₐ[ℂ] Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ :=
   AlgEquiv.ofBijective (diracMatrixAlgHom k) (diracMatrixAlgHom_bijective k)
+
 /-- `diracMatrixAlgEquiv k` sends the `j`-th real basis generator to `diracGamma k j`. -/
 theorem diracMatrixAlgEquiv_ι_single (k : ℕ) (j : Fin (2 * k)) :
     diracMatrixAlgEquiv k (ι ((diracQuadForm k).baseChange ℂ)
       (1 ⊗ₜ Pi.basisFun ℝ (Fin (2 * k)) j)) = diracGamma k j := diracMatrixAlgHom_ι_single k j
+
 /-- **Dirac spinor representation**: `CliffordAlgebra ((diracQuadForm k).baseChange ℂ)` is
 `ℂ`-algebra isomorphic to `Module.End ℂ (Fin (2 ^ k) → ℂ)` for every `k : ℕ`. -/
 @[expose] noncomputable def diracSpinorEquiv (k : ℕ) :
     CliffordAlgebra ((diracQuadForm k).baseChange ℂ) ≃ₐ[ℂ] Module.End ℂ (Fin (2 ^ k) → ℂ) :=
   (diracMatrixAlgEquiv k).trans Matrix.toLinAlgEquiv'
+
 /-- `diracSpinorEquiv k` acts on spinors by matrix multiplication of `diracMatrixAlgEquiv k`. -/
 @[simp] theorem diracSpinorEquiv_apply (k : ℕ)
     (a : CliffordAlgebra ((diracQuadForm k).baseChange ℂ)) (x : Fin (2 ^ k) → ℂ) :
     diracSpinorEquiv k a x = diracMatrixAlgEquiv k a *ᵥ x := rfl
+
 /-- **Euclidean Dirac spinor representation** on `EuclideanSpace ℂ (Fin (2 ^ k))`. -/
 @[expose] noncomputable def diracEuclideanSpinorEquiv (k : ℕ) :
     CliffordAlgebra ((diracQuadForm k).baseChange ℂ) ≃ₐ[ℂ]
       Module.End ℂ (EuclideanSpace ℂ (Fin (2 ^ k))) :=
   (diracMatrixAlgEquiv k).trans (Matrix.toLpLinAlgEquiv 2)
+
 /-- `diracMatrixAlgEquiv k` maps `complexIntSubring` into matrices with `GaussianInt` entries. -/
 theorem diracMatrixAlgEquiv_mem_range_gaussianInt (k : ℕ)
     {a : CliffordAlgebra ((diracQuadForm k).baseChange ℂ)}
@@ -453,6 +488,7 @@ theorem diracMatrixAlgEquiv_mem_range_gaussianInt (k : ℕ)
           GaussianInt.toComplex_def ⟨0, 1⟩]
         simp⟩
   exact hmem r c
+
 /-- `diracMatrixAlgEquiv k` intertwines `conjStar` with conjugate transpose (`ᴴ`). -/
 theorem diracMatrixAlgEquiv_conjStar (k : ℕ)
     (a : CliffordAlgebra ((diracQuadForm k).baseChange ℂ)) :
@@ -469,6 +505,7 @@ theorem diracMatrixAlgEquiv_conjStar (k : ℕ)
     | add _ _ hw hw' => simp only [map_add, hw, hw', Matrix.conjTranspose_add]
   | add _ _ hx hy => simp only [map_add, hx, hy, Matrix.conjTranspose_add]
   | mul _ _ hx hy => simp only [conjStar_mul, map_mul, hx, hy, Matrix.conjTranspose_mul]
+
 /-- Compatibility of `diracSpinorEquiv k` with the Hermitian pairing `dotProduct (star u) v`. -/
 theorem dotProduct_star_diracSpinorEquiv (k : ℕ)
     (a : CliffordAlgebra ((diracQuadForm k).baseChange ℂ)) (x y : Fin (2 ^ k) → ℂ) :
@@ -476,6 +513,7 @@ theorem dotProduct_star_diracSpinorEquiv (k : ℕ)
       star x ⬝ᵥ diracSpinorEquiv k (conjStar (diracQuadForm k) a) y := by
   simp only [diracSpinorEquiv_apply, diracMatrixAlgEquiv_conjStar, Matrix.star_mulVec,
     Matrix.dotProduct_mulVec]
+
 /-- Compatibility of `diracSpinorEquiv k` with the standard Euclidean Hermitian inner product on
 `Fin (2 ^ k) → ℂ`. -/
 theorem inner_diracSpinorEquiv_left (k : ℕ)
@@ -484,6 +522,7 @@ theorem inner_diracSpinorEquiv_left (k : ℕ)
       ⟪WithLp.toLp 2 x, WithLp.toLp 2 (diracSpinorEquiv k (conjStar (diracQuadForm k) a) y)⟫_ℂ := by
   simpa only [PiLp.inner_apply, RCLike.inner_apply, starRingEnd_apply, dotProduct, Pi.star_apply,
     mul_comm] using dotProduct_star_diracSpinorEquiv k a x y
+
 /-- Compatibility of `diracEuclideanSpinorEquiv k` with the Hermitian inner product on
 `EuclideanSpace ℂ (Fin (2 ^ k))`. -/
 theorem inner_diracEuclideanSpinorEquiv_left (k : ℕ)

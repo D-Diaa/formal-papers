@@ -65,26 +65,32 @@ lemma principalEval_def (f : LaurentPolynomialZ d)
 
 @[simp] lemma principalEval_zero (f : LaurentPolynomialZ d) (n : Fin d → ℤ) :
     principalEval f 0 n = 0 := by simp [principalEval, Finsupp.sum]
+
 @[simp] lemma principalEval_zero_left
     (x : ShiftSpace (Multiplicative (Fin d → ℤ)) UnitAddCircle) (n : Fin d → ℤ) :
     principalEval 0 x n = 0 := by simp [principalEval]
+
 @[simp] lemma principalEval_add (f : LaurentPolynomialZ d)
     (x y : ShiftSpace (Multiplicative (Fin d → ℤ)) UnitAddCircle) (n : Fin d → ℤ) :
     principalEval f (x + y) n = principalEval f x n + principalEval f y n := by
   simp only [principalEval, Finsupp.sum, ShiftSpace.add_apply, smul_add, Finset.sum_add_distrib]
+
 @[simp] lemma principalEval_neg (f : LaurentPolynomialZ d)
     (x : ShiftSpace (Multiplicative (Fin d → ℤ)) UnitAddCircle) (n : Fin d → ℤ) :
     principalEval f (-x) n = -principalEval f x n := by
   simp only [principalEval, Finsupp.sum, ShiftSpace.neg_apply, smul_neg, Finset.sum_neg_distrib]
+
 @[simp] lemma principalEval_add_left (f g : LaurentPolynomialZ d)
     (x : ShiftSpace (Multiplicative (Fin d → ℤ)) UnitAddCircle) (n : Fin d → ℤ) :
     principalEval (f + g) x n = principalEval f x n + principalEval g x n := by
   simp only [principalEval, AddMonoidAlgebra.coeff_add]
   exact Finsupp.sum_add_index' (fun _ ↦ zero_smul ℤ _) (fun _ _ _ ↦ add_smul _ _ _)
+
 @[simp] lemma principalEval_monomialZ (m : Fin d → ℤ) (c : ℤ)
     (x : ShiftSpace (Multiplicative (Fin d → ℤ)) UnitAddCircle) (n : Fin d → ℤ) :
     principalEval (monomialZ d m c) x n = c • x (Multiplicative.ofAdd (n + m)) := by
   simp [principalEval, monomialZ_def, Finsupp.sum_single_index]
+
 @[simp] lemma principalEval_smul (f : LaurentPolynomialZ d) (γ : Multiplicative (Fin d → ℤ))
     (x : ShiftSpace (Multiplicative (Fin d → ℤ)) UnitAddCircle) (n : Fin d → ℤ) :
     principalEval f (γ • x) n = principalEval f x (n - Multiplicative.toAdd γ) := by
@@ -174,9 +180,11 @@ instance instContinuousConstSMulPrincipalSubshift (d : ℕ) (f : LaurentPolynomi
 
 private lemma compactSpace_unitAddCircle : CompactSpace UnitAddCircle := by
   have : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩; exact AddCircle.compactSpace 1
+
 private lemma secondCountableTopology_unitAddCircle : SecondCountableTopology UnitAddCircle :=
   (QuotientAddGroup.isOpenQuotientMap_mk
     (N := AddSubgroup.zmultiples (1 : ℝ))).secondCountableTopology
+
 private lemma countable_multiplicative_zd (d : ℕ) : Countable (Multiplicative (Fin d → ℤ)) :=
   (Equiv.countable_iff Multiplicative.toAdd).mpr inferInstance
 

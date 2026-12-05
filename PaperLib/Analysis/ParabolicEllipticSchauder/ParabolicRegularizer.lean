@@ -33,12 +33,15 @@ namespace TauCeti.PDE
 
 private local instance instNormedGradReg (n : ℕ) :
     NormedAddCommGroup (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedSpaceGradReg (n : ℕ) :
     NormedSpace ℝ (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedHessReg (n : ℕ) :
     NormedAddCommGroup
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=
   inferInstance
+
 private local instance instNormedSpaceHessReg (n : ℕ) :
     NormedSpace ℝ
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=

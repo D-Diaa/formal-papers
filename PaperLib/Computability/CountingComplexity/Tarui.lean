@@ -58,6 +58,7 @@ theorem inSigmaPAlt_hasBPOddP {α αΓ : Type} {ea : α → List αΓ} {k : ℕ}
   | succ k ih =>
     rcases inSigmaPAlt_succ.mp hL with ⟨q, S, hSc, hL⟩
     exact HasBPOddP.exists_bits (by simpa only [compl_compl] using (ih hSc).compl) hL
+
 /-- Toda's Theorem (Part 1): $\mathrm{PH} \subseteq \mathrm{BP}\cdot\oplus\mathrm{P}$ over any
 finite-alphabet encoding `ea`. -/
 theorem inPH_hasBPOddP {α αΓ : Type} {ea : α → List αΓ} {L : Set α} (hL : InPH ea L) :
@@ -68,14 +69,18 @@ end TodaPartOne
 section ModulusAmplification
 /-- Toda's modulus-amplifying polynomial $P(y) = 3 y^4 + 4 y^3$. -/
 def todaPoly (y : ℕ) : ℕ := 3 * y ^ 4 + 4 * y ^ 3
+
 /-- Definitional unfolding of `todaPoly`. -/
 lemma todaPoly_def (y : ℕ) : todaPoly y = 3 * y ^ 4 + 4 * y ^ 3 := by rfl
+
 @[simp, grind =] lemma todaPoly_zero : todaPoly 0 = 0 := by rfl
+
 /-- Zero-congruence squaring: $2^k \mid y \implies 2^{2k} \mid P(y)$. -/
 theorem todaPoly_dvd_of_dvd {k y : ℕ} (h : 2 ^ k ∣ y) : 2 ^ (2 * k) ∣ todaPoly y := by
   rcases h with ⟨m, rfl⟩
   refine ⟨3 * (2 ^ k) ^ 2 * m ^ 4 + 4 * 2 ^ k * m ^ 3, ?_⟩
   rw [todaPoly_def, show 2 * k = k * 2 by omega, pow_mul]; ring
+
 /-- Minus-one congruence squaring: $2^k \mid y + 1 \implies 2^{2k} \mid P(y) + 1$. -/
 theorem todaPoly_succ_dvd_of_succ_dvd {k y : ℕ} (h : 2 ^ k ∣ y + 1) :
     2 ^ (2 * k) ∣ todaPoly y + 1 := by
@@ -85,11 +90,13 @@ theorem todaPoly_succ_dvd_of_succ_dvd {k y : ℕ} (h : 2 ^ k ∣ y + 1) :
     simp only [todaPoly_def]; push_cast; ring
   rw [hz, hm]; refine ⟨(m : ℤ) ^ 2 * (3 * (y : ℤ) ^ 2 - 2 * (y : ℤ) + 1), ?_⟩
   push_cast; rw [show 2 * k = k * 2 by omega, pow_mul]; ring
+
 /-- Iterated modulus amplification on even integers: $2^{2^d} \mid P^{[d]}(y)$. -/
 theorem todaPoly_iter_even (d : ℕ) {y : ℕ} (hy : Even y) : 2 ^ (2 ^ d) ∣ todaPoly^[d] y := by
   induction d with
   | zero => simpa using even_iff_two_dvd.mp hy
   | succ d ih => rw [Function.iterate_succ_apply', pow_succ']; exact todaPoly_dvd_of_dvd ih
+
 /-- Iterated modulus amplification on odd integers: $2^{2^d} \mid P^{[d]}(y) + 1$. -/
 theorem todaPoly_iter_odd (d : ℕ) {y : ℕ} (hy : Odd y) : 2 ^ (2 ^ d) ∣ todaPoly^[d] y + 1 := by
   induction d with
@@ -103,52 +110,65 @@ variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ
 
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ}
     (hf : ComputableInPolyTime ea (id : List Bool → List Bool) f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma pappend {f g : α → List Bool}
     (hf : ComputableInPolyTime ea (id : List Bool → List Bool) f)
     (hg : ComputableInPolyTime ea (id : List Bool → List Bool) g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma pslice [Finite αΓ] {w : α → List Bool} {start len : α → ℕ}
     (hw : ComputableInPolyTime ea (id : List Bool → List Bool) w)
     (hstart : ComputableInPolyTime ea unaryUnit start)
@@ -165,6 +185,7 @@ private lemma pslice [Finite αΓ] {w : α → List Bool} {start len : α → �
   simp only [List.length_map, List.length_range, lt_min_iff] at hi
   simp [List.getElem_take, List.getElem_drop, List.getD_eq_getElem?_getD,
     List.getElem?_eq_getElem (show start x + i < (w x).length by omega)]
+
 private lemma pow2_clog_le_two_mul (m : ℕ) (hm : 1 ≤ m) : 2 ^ Nat.clog 2 m ≤ 2 * m := by
   set d := Nat.clog 2 m
   rcases Nat.eq_zero_or_pos d with hd | hd
@@ -173,6 +194,7 @@ private lemma pow2_clog_le_two_mul (m : ℕ) (hm : 1 ≤ m) : 2 ^ Nat.clog 2 m �
     have hpow : 2 ^ d = 2 * 2 ^ (d - 1) := by
       conv_lhs => rw [show d = (d - 1) + 1 by omega, pow_succ']
     omega
+
 private lemma computableInPolyTime_pow2_clog :
     ComputableInPolyTime unaryUnit unaryUnit (fun m ↦ 2 ^ Nat.clog 2 m) := by
   let encS := encodeProdList (encodeProdList unaryUnit unaryUnit) (id : List Bool → List Bool)
@@ -215,16 +237,23 @@ private def nInt : ℕ → ℕ | 0 => 0 | d + 1 => 4 * nInt d + 1
 
 private lemma three_mul_nInt (d : ℕ) : 3 * nInt d + 1 = 4 ^ d := by
   induction d with | zero => rfl | succ d ih => simp only [nInt, pow_succ']; omega
+
 private lemma nInt_eq_div (d : ℕ) : nInt d = (4 ^ d - 1) / 3 := by have := three_mul_nInt d; omega
+
 private lemma nInt_succ_eq_add_pow (d : ℕ) : nInt (d + 1) = nInt d + 4 ^ d := by
   have := three_mul_nInt d; simp only [nInt]; omega
+
 private lemma nInt_le_pow (d : ℕ) : nInt d ≤ 4 ^ d := by have := three_mul_nInt d; omega
+
 private lemma nInt_pos_succ (d : ℕ) : 0 < nInt (d + 1) := by simp [nInt]
+
 private lemma nInt_lt_succ {d x : ℕ} (h : x < nInt d) : x < nInt (d + 1) := by
   have := nInt_succ_eq_add_pow d; have h4 : 0 < 4 ^ d := Nat.pow_pos (by decide); omega
 
 private def chValid (c : Fin 3 → Bool) : Bool := !(c 0 && c 1 && c 2)
+
 private def chZero (c : Fin 3 → Bool) : Bool := !(c 0) && !(c 1) && !(c 2)
+
 private def chFour (c : Fin 3 → Bool) : Bool := !(c 0) && !(c 1 && c 2)
 
 private lemma sum_chValid_weight (Y : ℕ) :
@@ -954,13 +983,17 @@ section ValMSBAndPairCodec
 def valMSB : List Bool → ℕ
   | [] => 0
   | b :: bs => (if b then 2 ^ bs.length else 0) + valMSB bs
+
 /-- Definitional unfolding of `valMSB`. -/
 lemma valMSB_def (bs : List Bool) :
     valMSB bs = match bs with
       | [] => 0 | b :: bs => (if b then 2 ^ bs.length else 0) + valMSB bs := by cases bs <;> rfl
+
 @[simp, grind =] lemma valMSB_nil : valMSB [] = 0 := by rfl
+
 @[simp, grind =] lemma valMSB_cons (b : Bool) (bs : List Bool) :
     valMSB (b :: bs) = (if b then 2 ^ bs.length else 0) + valMSB bs := by rfl
+
 /-- Concatenation law for `valMSB`: `valMSB (a ++ b) = valMSB a * 2 ^ b.length + valMSB b`. -/
 theorem valMSB_append (a b : List Bool) :
     valMSB (a ++ b) = valMSB a * 2 ^ b.length + valMSB b := by
@@ -969,18 +1002,22 @@ theorem valMSB_append (a b : List Bool) :
   | cons x xs ih =>
     simp only [List.cons_append, valMSB_cons, List.length_append, ih, pow_add]
     cases x <;> [simp; (simp; ring)]
+
 @[simp, grind =] lemma valMSB_replicate_false (n : ℕ) :
     valMSB (List.replicate n false) = 0 := by
   induction n with | zero => rfl | succ n ih => simp [List.replicate_succ, ih]
+
 /-- Appending `n` trailing `false` bits multiplies `valMSB` by `2 ^ n`. -/
 @[simp, grind =] theorem valMSB_append_replicate_false (a : List Bool) (n : ℕ) :
     valMSB (a ++ List.replicate n false) = valMSB a * 2 ^ n := by
   rw [valMSB_append, valMSB_replicate_false, List.length_replicate, add_zero]
+
 /-- Strict upper bound `valMSB bs < 2 ^ bs.length`. -/
 theorem valMSB_lt_two_pow (bs : List Bool) : valMSB bs < 2 ^ bs.length := by
   induction bs with
   | nil => simp
   | cons b bs ih => simp only [valMSB_cons, List.length_cons, pow_succ]; cases b <;> simp <;> omega
+
 /-- Every `n < 2 ^ L` admits a length-`L` MSB-first binary representation. -/
 theorem exists_valMSB_eq (n L : ℕ) (h : n < 2 ^ L) :
     ∃ bs : List Bool, bs.length = L ∧ valMSB bs = n := by
@@ -993,6 +1030,7 @@ theorem exists_valMSB_eq (n L : ℕ) (h : n < 2 ^ L) :
     rw [valMSB_append, hval]
     simp only [List.length_cons, List.length_nil, valMSB_cons, pow_zero, valMSB_nil, add_zero]
     rcases Nat.mod_two_eq_zero_or_one n with hm | hm <;> simp [hm] <;> omega
+
 /-- Bit extraction for `valMSB`: for `j < bs.length`, `(valMSB bs / 2 ^ j) % 2` equals the bit
 at index `bs.length - 1 - j`. -/
 theorem valMSB_div_pow_mod_two (bs : List Bool) (j : ℕ) (hj : j < bs.length) :
@@ -1011,6 +1049,7 @@ theorem valMSB_div_pow_mod_two (bs : List Bool) (j : ℕ) (hj : j < bs.length) :
   have hget : bs.getD idx false = b := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx]; rfl
   rw [hdiv, hget]; cases b <;> simp
+
 /-- Injectivity of `valMSB` on bit-strings of equal length. -/
 theorem valMSB_inj_of_length_eq {a b : List Bool} (hlen : a.length = b.length)
     (hval : valMSB a = valMSB b) : a = b := by
@@ -1028,10 +1067,12 @@ theorem valMSB_inj_of_length_eq {a b : List Bool} (hlen : a.length = b.length)
       · exfalso; simp at hval; omega
       · exfalso; simp at hval; omega
       · exact congrArg (true :: ·) (ih hlen' (by simpa using hval))
+
 private def lexLtBool (w t : List Bool) : Bool :=
   (List.range t.length).any fun i ↦
     ((List.range i).all fun j ↦ w.getD j false == t.getD j false) &&
       !(w.getD i false) && t.getD i false
+
 private lemma lexLtBool_eq_true_iff {w t : List Bool} (hlen : w.length = t.length) :
     lexLtBool w t = true ↔ valMSB w < valMSB t := by
   induction t generalizing w with
@@ -1060,11 +1101,14 @@ private lemma lexLtBool_eq_true_iff {w t : List Bool} (hlen : w.length = t.lengt
               by simpa using hai⟩
             cases j with | zero => rfl | succ j => exact hall j (Nat.lt_of_succ_lt_succ hj)
       rw [hstep, ih hlen']; simp only [valMSB_cons, hlen']; cases b <;> cases a <;> simp <;> omega
+
 private noncomputable def mkValMSB (n L : ℕ) (h : n < 2 ^ L) : List Bool :=
   Classical.choose (exists_valMSB_eq n L h)
+
 private lemma mkValMSB_spec (n L : ℕ) (h : n < 2 ^ L) :
     (mkValMSB n L h).length = L ∧ valMSB (mkValMSB n L h) = n :=
   Classical.choose_spec (exists_valMSB_eq n L h)
+
 /-- MSB-first binary evaluation `valMSB : List Bool → ℕ` belongs to `InExactSharpP id`. -/
 theorem inSharpP_valMSB : InExactSharpP (id : List Bool → List Bool) valMSB := by
   let enc := encodeProdList (id : List Bool → List Bool) (id : List Bool → List Bool)
@@ -1097,25 +1141,32 @@ theorem inSharpP_valMSB : InExactSharpP (id : List Bool → List Bool) valMSB :=
           (mkValMSB_spec (valMSB w) t.length hlt').2)
       right_inv := fun k ↦
         Fin.ext (mkValMSB_spec k.1 t.length (lt_trans k.2 (valMSB_lt_two_pow t))).2 }).symm
+
 /-! #### Bit-doubling binary pair encoder and decoder -/
+
 /-- Delimited binary pair encoding: doubles each bit of `a`, appends the delimiter
 `[true, false]`, and appends `b`. -/
 def encPairBool (a b : List Bool) : List Bool :=
   (List.range (2 * a.length)).map (fun i ↦ a.getD (i / 2) false) ++ [true, false] ++ b
+
 /-- Definitional unfolding of `encPairBool`. -/
 lemma encPairBool_def (a b : List Bool) :
     encPairBool a b =
       (List.range (2 * a.length)).map (fun i ↦ a.getD (i / 2) false) ++ [true, false] ++ b := by
   rfl
+
 private def sepIdxBool (w : List Bool) : ℕ :=
   ((List.range (w.length / 2)).filter fun i ↦
     (List.range (i + 1)).all fun j ↦ w.getD (2 * j) false == w.getD (2 * j + 1) false).length
+
 /-- First projection decoder for `encPairBool`. -/
 def decPairBoolFst (w : List Bool) : List Bool :=
   (List.range (sepIdxBool w)).map fun i ↦ w.getD (2 * i) false
+
 /-- Second projection decoder for `encPairBool`. -/
 def decPairBoolSnd (w : List Bool) : List Bool :=
   (w.drop (2 * sepIdxBool w + 2)).take w.length
+
 private lemma list_range_add_tarui (a b : ℕ) :
     List.range (a + b) = List.range a ++ (List.range b).map (a + ·) := by
   induction b with
@@ -1123,6 +1174,7 @@ private lemma list_range_add_tarui (a b : ℕ) :
   | succ b ih =>
     rw [show a + (b + 1) = (a + b) + 1 by omega, List.range_succ, ih, List.range_succ,
       List.map_append, List.map_cons, List.map_nil, List.append_assoc]
+
 private lemma sepIdxBool_encPairBool (a b : List Bool) :
     sepIdxBool (encPairBool a b) = a.length := by
   let dbl := (List.range (2 * a.length)).map (fun i ↦ a.getD (i / 2) false)
@@ -1156,6 +1208,7 @@ private lemma sepIdxBool_encPairBool (a b : List Bool) :
     List.length_eq_zero_iff.mpr (List.filter_eq_nil_iff.mpr fun i hi ↦ by
       rcases List.mem_map.mp hi with ⟨_, _, rfl⟩; simp)
   omega
+
 /-- Left-inverse law for `decPairBoolFst` on `encPairBool`. -/
 @[simp, grind =] theorem decPairBoolFst_encPairBool (a b : List Bool) :
     decPairBoolFst (encPairBool a b) = a := by
@@ -1169,6 +1222,7 @@ private lemma sepIdxBool_encPairBool (a b : List Bool) :
   simp only [dbl, List.getElem?_map, List.getElem?_range (show 2 * i < 2 * a.length by omega),
     Option.map_some, Option.getD_some, show 2 * i / 2 = i by omega]
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]; rfl
+
 /-- Left-inverse law for `decPairBoolSnd` on `encPairBool`. -/
 @[simp, grind =] theorem decPairBoolSnd_encPairBool (a b : List Bool) :
     decPairBoolSnd (encPairBool a b) = b := by
@@ -1179,6 +1233,7 @@ private lemma sepIdxBool_encPairBool (a b : List Bool) :
   have hdrop : (encPairBool a b).drop (2 * a.length + 2) = b := by
     rw [hW, List.drop_append_of_le_length (by omega), ← hlen, List.drop_length, List.nil_append]
   rw [hdrop, List.take_of_length_le (by rw [hW, List.length_append]; omega)]
+
 /-- `encPairBool` is computable in polynomial time. -/
 theorem computableInPolyTime_encPairBool :
     ComputableInPolyTime (encodeProdList (id : List Bool → List Bool) id)
@@ -1190,16 +1245,19 @@ theorem computableInPolyTime_encPairBool :
     (pmul (pconst 2) (pfst.comp (computableInPolyTime_length id))).build_bool_list
       (pgetD (pfst.comp pfst) (pdiv psnd (pconst 2)))
   exact pappend (pappend hdbl (pconst [true, false])) psnd
+
 private lemma computableInPolyTime_sepIdxBool :
     ComputableInPolyTime (id : List Bool → List Bool) unaryUnit sepIdxBool :=
   (pdiv (computableInPolyTime_length id) (pconst 2)).count_lt
     ((psnd.comp computableInPolyTime_succ_unary).forall_lt
       ((pgetD (pfst.comp pfst) (pmul (pconst 2) psnd)).beq_bool
         (pgetD (pfst.comp pfst) (padd (pmul (pconst 2) psnd) (pconst 1)))))
+
 /-- `decPairBoolFst` is computable in polynomial time. -/
 theorem computableInPolyTime_decPairBoolFst :
     ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) decPairBoolFst :=
   computableInPolyTime_sepIdxBool.build_bool_list (pgetD pfst (pmul (pconst 2) psnd))
+
 /-- `decPairBoolSnd` is computable in polynomial time. -/
 theorem computableInPolyTime_decPairBoolSnd :
     ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) decPairBoolSnd :=

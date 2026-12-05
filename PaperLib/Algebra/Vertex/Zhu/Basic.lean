@@ -51,11 +51,13 @@ private lemma finsum_eq_sum_range_of_vanish {M : Type*} [AddCommGroup M] (f : �
     (hf : ∀ i : ℕ, K ≤ i → f i = 0) : ∑ᶠ i : ℕ, f i = ∑ i ∈ range K, f i :=
   finsum_eq_sum_of_support_subset f fun i hi ↦ by
     rw [mem_coe, mem_range]; by_contra! hge; exact hi (hf i hge)
+
 private def extendByWeight {K V P : Type*} [Field K] [AddCommGroup V] [Module K V]
     [AddCommGroup P] [Module K P] {weight : ℤ → Submodule K V}
     (h : DirectSum.IsInternal weight) (f : ∀ k : ℤ, weight k →ₗ[K] P) : V →ₗ[K] P :=
   DirectSum.toModule K ℤ P f ∘ₗ
     (LinearEquiv.ofBijective (DirectSum.coeLinearMap weight) h).symm.toLinearMap
+
 private lemma extendByWeight_of_mem {K V P : Type*} [Field K] [AddCommGroup V] [Module K V]
     [AddCommGroup P] [Module K P] {weight : ℤ → Submodule K V}
     (h : DirectSum.IsInternal weight) (f : ∀ k : ℤ, weight k →ₗ[K] P)
@@ -66,17 +68,20 @@ private lemma extendByWeight_of_mem {K V P : Type*} [Field K] [AddCommGroup V] [
       rw [LinearEquiv.apply_symm_apply]
       exact (DirectSum.coeLinearMap_lof (fun i ↦ weight i) k ⟨a, ha⟩).symm
   rw [extendByWeight, LinearMap.comp_apply, LinearEquiv.coe_coe, hsymm, DirectSum.toModule_lof]
+
 private lemma forall_mem_of_linear_weight {K V P : Type*} [Field K] [AddCommGroup V] [Module K V]
     [AddCommGroup P] [Module K P] {weight : ℤ → Submodule K V} (h : DirectSum.IsInternal weight)
     (S : Submodule K P) (f : V →ₗ[K] P) (hf : ∀ k : ℤ, ∀ a ∈ weight k, f a ∈ S) (a : V) :
     f a ∈ S := (show (⊤ : Submodule K V) ≤ S.comap f by
     rw [← h.submodule_iSup_eq_top]; exact iSup_le fun k x hx ↦ hf k x hx) Submodule.mem_top
+
 private lemma forall_mem_of_bilin_weight {K V P : Type*} [Field K] [AddCommGroup V] [Module K V]
     [AddCommGroup P] [Module K P] {weight : ℤ → Submodule K V} (h : DirectSum.IsInternal weight)
     (S : Submodule K P) (B : V →ₗ[K] V →ₗ[K] P)
     (hB : ∀ k l : ℤ, ∀ a ∈ weight k, ∀ b ∈ weight l, B a b ∈ S) (a b : V) : B a b ∈ S :=
   forall_mem_of_linear_weight h S (B.flip b)
     (fun k x hx ↦ forall_mem_of_linear_weight h S (B x) (fun l y hy ↦ hB k l x hx y hy) b) a
+
 private lemma linearMap_eq_of_mem_weight {K V P : Type*} [Field K] [AddCommGroup V] [Module K V]
     [AddCommGroup P] [Module K P] {weight : ℤ → Submodule K V} (h : DirectSum.IsInternal weight)
     {f g : V →ₗ[K] P} (hfg : ∀ k : ℤ, ∀ a ∈ weight k, f a = g a) : f = g := by
@@ -84,9 +89,11 @@ private lemma linearMap_eq_of_mem_weight {K V P : Type*} [Field K] [AddCommGroup
   have ha := forall_mem_of_linear_weight h (⊥ : Submodule K P) (f - g) (fun k x hx ↦ by
     rw [Submodule.mem_bot, LinearMap.sub_apply, sub_eq_zero]; exact hfg k x hx) a
   rwa [Submodule.mem_bot, LinearMap.sub_apply, sub_eq_zero] at ha
+
 private lemma zsmul_mem_submodule {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (S : Submodule K V) (z : ℤ) {x : V} (hx : x ∈ S) : z • x ∈ S := by
   rw [← Int.cast_smul_eq_zsmul K]; exact S.smul_mem (z : K) hx
+
 private lemma sum_range_antidiag_general {M : Type*} [AddCommGroup M] (c : ℕ → ℕ → ℤ) (f : ℕ → M)
     {T : ℕ} (hf : ∀ t : ℕ, T ≤ t → f t = 0) : ∑ u ∈ range T, ∑ p ∈ range T, c u p • f (u + p) =
       ∑ t ∈ range T, (∑ up ∈ HasAntidiagonal.antidiagonal t, c up.1 up.2) • f t := by
@@ -110,6 +117,7 @@ private lemma sum_range_antidiag_general {M : Type*} [AddCommGroup M] (c : ℕ �
   · intro _ _; rfl
   · intro x hx; rcases mem_sigma.mp hx with ⟨_, hup⟩
     exact Sigma.ext (HasAntidiagonal.mem_antidiagonal.mp hup) (heq_of_eq rfl)
+
 private lemma sum_range_shift_choose_vandermonde {M : Type*} [AddCommGroup M]
     (k l : ℤ) (s I J T : ℕ) (hI : s + T ≤ I) (hJ : T ≤ J) (f : ℕ → M)
     (hf : ∀ t : ℕ, T ≤ t → f t = 0) : ∑ i ∈ range I, ∑ j ∈ range J,
@@ -137,11 +145,14 @@ private lemma sum_range_shift_choose_vandermonde {M : Type*} [AddCommGroup M]
         (sum_congr rfl fun _ _ ↦ mul_smul _ _ _)
   rw [hreidx, sum_range_antidiag_general _ f hf]
   exact sum_congr rfl fun t _ ↦ by rw [← Ring.add_choose_eq t (Commute.all (k - s) l)]
+
 private lemma neg_one_pow_mul_self (n : ℕ) : (-1 : ℤ) ^ n * (-1 : ℤ) ^ n = 1 := by
   rw [← pow_add, ← two_mul, (even_two_mul n).neg_one_pow]
+
 private lemma ring_choose_mul_choose_nat (k : ℤ) {i p : ℕ} (hpi : p ≤ i) :
     Ring.choose k i * (i.choose p : ℤ) = Ring.choose k p * Ring.choose (k - p) (i - p) := by
   have h := Ring.choose_smul_choose k hpi; rwa [nsmul_eq_mul, mul_comm] at h
+
 private lemma sum_antidiagonal_skew_choose (k l : ℤ) (s : ℕ) :
     ∑ jr ∈ HasAntidiagonal.antidiagonal s,
         (-1 : ℤ) ^ jr.1 * Ring.choose k jr.1 * Ring.choose (k + l - jr.1 - 1) jr.2 =
@@ -164,12 +175,14 @@ private lemma sum_antidiagonal_skew_choose (k l : ℤ) (s : ℕ) :
   rw [sum_congr rfl hterm, ← mul_sum, ← Ring.add_choose_eq s (Commute.all k ((s : ℤ) - k - l)),
     show k + ((s : ℤ) - k - l) = -(l - (s : ℤ)) by ring, hneg_id, ← mul_assoc,
     neg_one_pow_mul_self, one_mul, show l - (s : ℤ) + (s : ℤ) - 1 = l - 1 by ring]
+
 private lemma finsum_choose_eq_sum {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (A : FormalVertexAxioms K V) (k m : ℤ) (a b : V) {M : ℕ}
     (hM : ∀ j : ℕ, M ≤ j → ((A.field a)[[j + m]]) b = 0) :
     ∑ᶠ j : ℕ, Ring.choose k j • ((A.field a)[[j + m]]) b =
       ∑ j ∈ range M, Ring.choose k j • ((A.field a)[[j + m]]) b :=
   finsum_eq_sum_range_of_vanish (K := M) _ fun j hj ↦ by rw [hM j hj, smul_zero]
+
 private def zhuBinomRight {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (A : FormalVertexAxioms K V) (k m : ℤ) (a : V) : V →ₗ[K] V where
   toFun b := ∑ᶠ j : ℕ, Ring.choose k j • ((A.field a)[[j + m]]) b
@@ -188,9 +201,11 @@ private def zhuBinomRight {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
           (fun _ _ ↦ by rw [map_smul, hN _ (by omega), smul_zero]),
       finsum_choose_eq_sum A k m a b (M := N + m.natAbs) (fun _ _ ↦ hN _ (by omega)), smul_sum]
     exact sum_congr rfl fun _ _ ↦ by rw [map_smul, smul_comm]
+
 private lemma zhuBinomRight_apply {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (A : FormalVertexAxioms K V) (k m : ℤ) (a b : V) :
     zhuBinomRight A k m a b = ∑ᶠ j : ℕ, Ring.choose k j • ((A.field a)[[j + m]]) b := by rfl
+
 private def zhuBinomOp {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (A : FormalVertexAxioms K V) (k m : ℤ) : V →ₗ[K] V →ₗ[K] V where
   toFun := zhuBinomRight A k m
@@ -213,6 +228,7 @@ private def zhuBinomOp {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
       finsum_choose_eq_sum A k m a b (M := N + m.natAbs) (fun _ _ ↦ hN _ (by omega)), smul_sum]
     exact sum_congr rfl fun _ _ ↦ by
       rw [map_smul, map_smul, Pi.smul_apply, LinearMap.smul_apply, smul_comm]
+
 private lemma zhuBinom_succ_left {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (A : FormalVertexAxioms K V) (a b : V) (k m : ℤ) :
     (∑ᶠ j : ℕ, Ring.choose (k + 1) j • ((A.field a)[[j + m]]) b) =
@@ -230,6 +246,7 @@ private lemma zhuBinom_succ_left {K V : Type*} [Field K] [AddCommGroup V] [Modul
     rw [← sum_add_distrib]; refine sum_congr rfl fun j _ ↦ ?_
     rw [Ring.choose_succ_succ, add_smul, show (↑(j + 1) : ℤ) + m = j + (m + 1) by omega, add_comm]
   rw [htail]; abel
+
 private lemma finsum_triple_swap {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (I J P : ℕ) (g a b : ℕ → ℤ) (F : ℕ → ℕ → V →ₗ[K] V) (v : ℕ → ℕ → V)
     (hv : ∀ i p, I ≤ i ∨ P ≤ p → v i p = 0) (hF : ∀ i j p, J ≤ j → F i j (v i p) = 0) :
@@ -251,6 +268,7 @@ private lemma finsum_triple_swap {K V : Type*} [Field K] [AddCommGroup V] [Modul
     exact sum_congr rfl fun p _ ↦ by rw [map_zsmul]; simp only [← mul_smul]; congr 1; ring
   rw [hstep, sum_comm]; refine sum_congr rfl fun j _ ↦ ?_
   rw [sum_comm]; exact sum_congr rfl fun _ _ ↦ by simp only [smul_sum]
+
 private lemma borcherds_zhu_master {K V : Type*} [Field K] [CharZero K] [AddCommGroup V]
     [Module K V] (A : FormalVertexAxioms K V) (a b c : V) (k l q n₀ : ℤ) :
     ∑ᶠ i : ℕ, Ring.choose k i • (∑ᶠ t : ℕ, Ring.choose (k + l - i) t •
@@ -383,29 +401,36 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 $a \in V_{(k)}$, extended $K$-bilinearly to $V \times V$ via the internal weight decomposition. -/
 def zhuCirc (hgr : A.IsGradingRestricted L0 weight) : V →ₗ[K] V →ₗ[K] V :=
   extendByWeight hgr.isInternal fun k ↦ (zhuBinomOp A k (-2)).comp (weight k).subtype
+
 /-- Evaluation of `zhuCirc hgr` on a homogeneous state $a \in V_{(k)}$ and any $b \in V$. -/
 theorem zhuCirc_of_mem_weight (hgr : A.IsGradingRestricted L0 weight) {k : ℤ} {a : V}
     (ha : a ∈ weight k) (b : V) :
     zhuCirc hgr a b = ∑ᶠ j : ℕ, Ring.choose k j • ((A.field a)[[j - 2]]) b := by
   rw [zhuCirc, extendByWeight_of_mem hgr.isInternal _ ha]; rfl
+
 /-- Zhu's star product $a * b = \sum_{j \ge 0} \binom{k}{j} a_{(j - 1)} b$ for homogeneous
 $a \in V_{(k)}$, extended $K$-bilinearly to $V \times V$ via the internal weight decomposition. -/
 def zhuStar (hgr : A.IsGradingRestricted L0 weight) : V →ₗ[K] V →ₗ[K] V :=
   extendByWeight hgr.isInternal fun k ↦ (zhuBinomOp A k (-1)).comp (weight k).subtype
+
 /-- Evaluation of `zhuStar hgr` on a homogeneous state $a \in V_{(k)}$ and any $b \in V$. -/
 theorem zhuStar_of_mem_weight (hgr : A.IsGradingRestricted L0 weight) {k : ℤ} {a : V}
     (ha : a ∈ weight k) (b : V) :
     zhuStar hgr a b = ∑ᶠ j : ℕ, Ring.choose k j • ((A.field a)[[j - 1]]) b := by
   rw [zhuStar, extendByWeight_of_mem hgr.isInternal _ ha]; rfl
+
 /-- Zhu's subspace $O(V) = \mathrm{span}_K \{a \circ b \mid a, b \in V\} \subseteq V$. -/
 def zhuIdeal (hgr : A.IsGradingRestricted L0 weight) : Submodule K V :=
   Submodule.span K { x : V | ∃ a b : V, x = zhuCirc hgr a b }
+
 /-- Definitional equation for `VertexAlgebra.zhuIdeal`. -/
 lemma zhuIdeal_def (hgr : A.IsGradingRestricted L0 weight) :
     zhuIdeal hgr = Submodule.span K { x : V | ∃ a b : V, x = zhuCirc hgr a b } := by rfl
+
 /-- Every circle product `zhuCirc hgr a b` lies in `zhuIdeal hgr`. -/
 theorem zhuCirc_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) (a b : V) :
     zhuCirc hgr a b ∈ zhuIdeal hgr := Submodule.subset_span ⟨a, b, rfl⟩
+
 /-- On the vacuum vector, `a ∘ |0⟩ = T a + L₀ a` for every state $a \in V$. -/
 theorem zhuCirc_vacuum_right (hgr : A.IsGradingRestricted L0 weight) (a : V) :
     zhuCirc hgr a A.vacuum = A.translation a + L0 a := by
@@ -420,16 +445,19 @@ theorem zhuCirc_vacuum_right (hgr : A.IsGradingRestricted L0 weight) (a : V) :
       A.ncoeff_neg_one_field_apply_vacuum, ← A.translation_apply, hgr.eigenspace k hx,
       Int.cast_smul_eq_zsmul K]
   simpa using LinearMap.congr_fun hlin a
+
 /-- For every state $a \in V$, $T a + L_0 a \in O(V)$. -/
 theorem translation_add_L0_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) (a : V) :
     A.translation a + L0 a ∈ zhuIdeal hgr := by
   rw [← zhuCirc_vacuum_right hgr a]; exact zhuCirc_mem_zhuIdeal hgr a A.vacuum
+
 @[simp] theorem zhuStar_vacuum_left (hgr : A.IsGradingRestricted L0 weight) (b : V) :
     zhuStar hgr A.vacuum b = b := by
   rw [zhuStar_of_mem_weight hgr hgr.vacuum_mem,
     finsum_eq_sum_range_of_vanish (K := 1) _ (fun j hj ↦ by
       rw [A.ncoeff_field_vacuum_of_ne (by omega), LinearMap.zero_apply, smul_zero]), sum_range_one]
   simp
+
 @[simp] theorem zhuStar_vacuum_right (hgr : A.IsGradingRestricted L0 weight) (a : V) :
     zhuStar hgr a A.vacuum = a := by
   have hlin : (zhuStar hgr).flip A.vacuum = LinearMap.id := by
@@ -438,16 +466,19 @@ theorem translation_add_L0_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) 
     rw [finsum_eq_sum_range_of_vanish (K := 1) _ (fun j hj ↦ by
       rw [A.ncoeff_field_apply_vacuum_of_nonneg x _ (by omega), smul_zero]), sum_range_one]; simp
   simpa using LinearMap.congr_fun hlin a
+
 /-- Right-unit congruence for the vacuum vector modulo `zhuIdeal hgr`: `a * |0⟩ - a ∈ O(V)`. -/
 theorem zhuStar_vacuum_right_sub_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) (a : V) :
     zhuStar hgr a A.vacuum - a ∈ zhuIdeal hgr := by
   rw [zhuStar_vacuum_right, sub_self]; exact Submodule.zero_mem _
+
 private lemma translation_pow_mem_weight (hgr : A.IsGradingRestricted L0 weight) :
     ∀ (r : ℕ) {w : ℤ} {x : V}, x ∈ weight w → (A.translation ^ r) x ∈ weight (w + r)
   | 0, _, _, hx => by simpa using hx
   | r + 1, w, _, hx => by
     rw [pow_succ', mul_apply_eq_comp, show w + ↑(r + 1) = (w + r) + 1 by omega]
     exact hgr.translation_mem (translation_pow_mem_weight hgr r hx)
+
 private lemma finsum_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) (f : ℕ → V)
     (hf : ∀ i : ℕ, f i ∈ zhuIdeal hgr) : ∑ᶠ i : ℕ, f i ∈ zhuIdeal hgr := by
   by_cases hfin : (Function.support f).Finite
@@ -462,6 +493,7 @@ decomposition for $L_0 = \omega_{(1)}$ over a characteristic-zero field. -/
 theorem mem_weight_two_of_isConformalVector {ω : V} {c : K} (hω : A.IsConformalVector ω c)
     (hgr : A.IsGradingRestricted (A.virasoroMode ω 0) weight) : ω ∈ weight 2 :=
   (hgr.mem_weight_iff 2 ω).mpr (by simpa [virasoroMode_apply] using hω.ncoeff_one_apply_self)
+
 private lemma zhuCirc_shift_zero_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) (m : ℕ) :
     ∀ {k : ℤ} {a : V}, a ∈ weight k → ∀ b : V,
       ∑ᶠ j : ℕ, Ring.choose k j • ((A.field a)[[j - 2 - m]]) b ∈ zhuIdeal hgr := by
@@ -508,6 +540,7 @@ private lemma zhuCirc_shift_zero_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 we
     have hne : ((2 + m : ℤ) : K) ≠ 0 := by exact_mod_cast (show (2 + m : ℤ) ≠ 0 by omega)
     have hinv := (zhuIdeal hgr).smul_mem (((2 + m : ℤ) : K)⁻¹) hmul_mem
     rwa [← Int.cast_smul_eq_zsmul K, smul_smul, inv_mul_cancel₀ hne, one_smul] at hinv
+
 /-- **Shifted-pole Zhu subspace membership**: for any homogeneous $a \in V_{(k)}$, $b \in V$, and
 $n \le m$, $\sum_{j \ge 0} \binom{k + n}{j} a_{(j - 2 - m)} b \in O(V)$. -/
 theorem zhuCirc_shift_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) {k : ℤ} {a : V}
@@ -525,6 +558,7 @@ theorem zhuCirc_shift_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) {k : 
         show ∀ j : ℕ, (j : ℤ) + (-2 - ↑(m' + 1)) = j - 2 - ↑(m' + 1) by omega,
         show ∀ j : ℕ, (j : ℤ) + (-2 - ↑(m' + 1) + 1) = j - 2 - m' by omega] using hpas
     rw [hpas']; exact (zhuIdeal hgr).add_mem (ih (m := m' + 1) (by omega)) (ih (m := m') (by omega))
+
 private lemma inv_factorial_translation_pow_sub_mem_zhuIdeal
     (hgr : A.IsGradingRestricted L0 weight) (r : ℕ) {w : ℤ} {x : V} (hx : x ∈ weight w) :
     algebraMap ℚ K (r.factorial : ℚ)⁻¹ • (A.translation ^ r) x -
@@ -573,6 +607,7 @@ private lemma inv_factorial_translation_pow_sub_mem_zhuIdeal
         _ = ((r + 1 : ℕ) : K) * -((((-1 : ℤ) ^ r * -1 : ℤ) : K) *
               ((Ring.choose (w + r) (r + 1) : ℤ) : K)) := by push_cast; ring
     rw [smul_sub, hcoeff, sub_neg_eq_add] at hcomb; convert hcomb using 1; abel
+
 /-- **Zhu's skew-symmetry congruence**: for any $a \in V$ and homogeneous $b \in V_{(l)}$,
 $a * b - \sum_{j \ge 0} \binom{l - 1}{j} b_{(j - 1)} a \in O(V)$. -/
 theorem zhuStar_sub_symm_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) (a : V) {l : ℤ}
@@ -621,6 +656,7 @@ theorem zhuStar_sub_symm_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) (a
   have hmem := inv_factorial_translation_pow_sub_mem_zhuIdeal hgr r hwt
   rw [show k + l - (j : ℤ) - r + r - 1 = k + l - j - 1 by omega] at hmem
   exact zsmul_mem_submodule _ _ (zsmul_mem_submodule _ _ hmem)
+
 /-- **Zhu's commutator formula modulo `O(V)`**: for homogeneous $a \in V_{(k)}$ and any $b \in V$,
 $a * b - b * a - \sum_{i \ge 0} \binom{k - 1}{i} a_{(i)} b \in O(V)$. -/
 theorem zhuStar_comm_sub_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) {k : ℤ} {a : V}
@@ -637,6 +673,7 @@ theorem zhuStar_comm_sub_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) {k
       -(zhuStar hgr b a - ∑ᶠ j : ℕ, Ring.choose (k - 1) j • ((A.field a)[[j - 1]]) b) := by
     rw [hdiff]; abel
   rwa [heq]
+
 /-- **Normal-ordered product reduction modulo `O(V)`**: for $k \ge 1$ and homogeneous
 $a \in V_{(k)}$,
 $a_{(-1)} b \equiv b * a - \sum_{i = 0}^{k - 2} \binom{k - 1}{i + 1} a_{(i)} b \pmod{O(V)}$. -/
@@ -661,6 +698,7 @@ theorem ncoeff_neg_one_sub_zhuStar_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 
       -(zhuStar hgr b a - ∑ᶠ j : ℕ, Ring.choose ((k : ℤ) - 1) j • ((A.field a)[[j - 1]]) b) := by
     rw [hsum]; abel
   rwa [heq]
+
 private lemma borcherds_zhu_rhs_one_sub_mem (hgr : A.IsGradingRestricted L0 weight)
     {k l : ℤ} {a' b' : V} (ha' : a' ∈ weight k) (c : V) (n₀ : ℤ) :
     (∑ᶠ i : ℕ, (-1 : ℤ) ^ i • Ring.choose (-1 : ℤ) i •
@@ -686,6 +724,7 @@ private lemma borcherds_zhu_rhs_one_sub_mem (hgr : A.IsGradingRestricted L0 weig
     (m := r) (n := 0) (Nat.zero_le r)
   simpa only [Nat.cast_zero, add_zero,
     show ∀ j : ℕ, (j : ℤ) - 2 - r = j + (-1) - ↑(r + 1) by omega] using hsh
+
 private lemma borcherds_zhu_rhs_two_mem (hgr : A.IsGradingRestricted L0 weight)
     {k l : ℤ} {a' b' : V} (hb' : b' ∈ weight l) (c : V) {q n₀ : ℤ} (hqn : q + n₀ ≤ -2) :
     (∑ᶠ i : ℕ, (-1 : ℤ) ^ i • Ring.choose q i • (q.negOnePow : ℤ) •
@@ -697,6 +736,7 @@ private lemma borcherds_zhu_rhs_two_mem (hgr : A.IsGradingRestricted L0 weight)
     (∑ᶠ j : ℕ, Ring.choose k j • ((A.field a')[[j + i]]) c) (m := d + i) (n := 0) (Nat.zero_le _)
   simpa only [Nat.cast_zero, add_zero,
     show ∀ p : ℕ, (p : ℤ) - 2 - ↑(d + i) = p + n₀ + q - i by omega] using hsh
+
 /-- **Left ideal closure of `O(V)`**: for all $x \in O(V)$ and $c \in V$, $x * c \in O(V)$. -/
 theorem zhuStar_mem_zhuIdeal_left (hgr : A.IsGradingRestricted L0 weight) {x : V}
     (hx : x ∈ zhuIdeal hgr) (c : V) : zhuStar hgr x c ∈ zhuIdeal hgr := by
@@ -743,6 +783,7 @@ theorem zhuStar_mem_zhuIdeal_left (hgr : A.IsGradingRestricted L0 weight) {x : V
       show ∀ t : ℕ, (t : ℤ) + (-1 + 1) = t + 0 by omega] using
       zhuBinom_succ_left A (((A.field a')[[i - 2]]) b') c (k + l - i) (-1)
   rw [hsum]; exact (zhuIdeal hgr).add_mem (hmem_n (-1) (by omega)) (hmem_n 0 (by omega))
+
 /-- **Right ideal closure of `O(V)`**: for all $a \in V$ and $y \in O(V)$, $a * y \in O(V)$. -/
 theorem zhuStar_mem_zhuIdeal_right (hgr : A.IsGradingRestricted L0 weight) (a : V) {y : V}
     (hy : y ∈ zhuIdeal hgr) : zhuStar hgr a y ∈ zhuIdeal hgr := by
@@ -770,6 +811,7 @@ theorem zhuStar_mem_zhuIdeal_right (hgr : A.IsGradingRestricted L0 weight) (a : 
   have hsub := (zhuIdeal hgr).sub_mem hadd h1; rw [sub_sub_cancel] at hsub
   simpa only [zhuCirc_of_mem_weight hgr hb', show ∀ p : ℕ, (p : ℤ) + (-2) = p - 2 by omega]
     using hsub
+
 /-- **Associativity of Zhu's star product modulo `O(V)`**: for all $a, b, c \in V$,
 $(a * b) * c - a * (b * c) \in O(V)$. -/
 theorem zhuStar_assoc_sub_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) (a b c : V) :
@@ -800,6 +842,7 @@ theorem zhuStar_assoc_sub_mem_zhuIdeal (hgr : A.IsGradingRestricted L0 weight) (
   exact (zhuIdeal hgr).sub_mem
     (by simpa only [zhuStar_of_mem_weight hgr hb',
           show ∀ p : ℕ, (p : ℤ) + (-1) = p - 1 by omega] using h1) h2
+
 /-- **Centrality of the conformal vector modulo `O(V)`**: for any conformal vector $\omega$ and
 grading-restricted decomposition for $L_0 = \omega_{(1)}$, $\omega * a - a * \omega \in O(V)$. -/
 theorem zhuStar_conformal_comm_sub_mem_zhuIdeal {ω : V} {c : K} (hω : A.IsConformalVector ω c)
@@ -829,20 +872,26 @@ wrapped as a dedicated carrier so its `Ring` and `Algebra K` instances are non-o
 structure ZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) where
   /-- The underlying quotient class in `V ⧸ zhuIdeal hgr`. -/
   val : V ⧸ zhuIdeal hgr
+
 /-- Zero element of `ZhuAlgebra hgr`. -/
 instance instZeroZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) : Zero (ZhuAlgebra hgr) := ⟨⟨0⟩⟩
+
 /-- Addition on `ZhuAlgebra hgr`. -/
 instance instAddZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
     Add (ZhuAlgebra hgr) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `ZhuAlgebra hgr`. -/
 instance instNegZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
     Neg (ZhuAlgebra hgr) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `ZhuAlgebra hgr`. -/
 instance instSubZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
     Sub (ZhuAlgebra hgr) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication by `K` on `ZhuAlgebra hgr`. -/
 instance instSMulZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
     SMul K (ZhuAlgebra hgr) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 /-- Additive commutative group structure on `ZhuAlgebra hgr`. -/
 instance instAddCommGroupZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
     AddCommGroup (ZhuAlgebra hgr) where
@@ -856,6 +905,7 @@ instance instAddCommGroupZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
   sub_eq_add_neg x y := ZhuAlgebra.ext (sub_eq_add_neg x.val y.val)
   neg_add_cancel x := ZhuAlgebra.ext (neg_add_cancel x.val)
   add_comm x y := ZhuAlgebra.ext (add_comm x.val y.val)
+
 /-- `K`-module structure on `ZhuAlgebra hgr`. -/
 instance instModuleZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
     Module K (ZhuAlgebra hgr) where
@@ -864,47 +914,62 @@ instance instModuleZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
   smul_add r x y := ZhuAlgebra.ext (smul_add r x.val y.val)
   add_smul r s x := ZhuAlgebra.ext (add_smul r s x.val)
   zero_smul x := ZhuAlgebra.ext (zero_smul K x.val)
+
 /-- The canonical `K`-linear equivalence identifying `ZhuAlgebra hgr` with `V ⧸ zhuIdeal hgr`. -/
 def zhuEquiv (hgr : A.IsGradingRestricted L0 weight) : ZhuAlgebra hgr ≃ₗ[K] V ⧸ zhuIdeal hgr where
   toFun := ZhuAlgebra.val; invFun := ZhuAlgebra.mk
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem zhuEquiv_apply (hgr : A.IsGradingRestricted L0 weight)
     (x : ZhuAlgebra hgr) : zhuEquiv hgr x = x.val := by rfl
+
 @[simp, grind =] theorem zhuEquiv_symm_apply (hgr : A.IsGradingRestricted L0 weight)
     (x : V ⧸ zhuIdeal hgr) : (zhuEquiv hgr).symm x = ⟨x⟩ := by rfl
+
 /-- The canonical surjective `K`-linear quotient projection $V \to A(V)$. -/
 def zhuMk (hgr : A.IsGradingRestricted L0 weight) : V →ₗ[K] ZhuAlgebra hgr :=
   (zhuEquiv hgr).symm.toLinearMap ∘ₗ (zhuIdeal hgr).mkQ
+
 /-- Definitional unfolding of `VertexAlgebra.zhuMk`. -/
 lemma zhuMk_def (hgr : A.IsGradingRestricted L0 weight) (a : V) :
     zhuMk hgr a = ⟨Submodule.Quotient.mk a⟩ := by rfl
+
 @[simp, grind =] theorem val_zhuMk (hgr : A.IsGradingRestricted L0 weight) (a : V) :
     (zhuMk hgr a).val = Submodule.Quotient.mk a := by rfl
+
 /-- The quotient projection `zhuMk hgr : V →ₗ[K] ZhuAlgebra hgr` is surjective. -/
 theorem zhuMk_surjective (hgr : A.IsGradingRestricted L0 weight) :
     Function.Surjective (zhuMk hgr) :=
   (zhuEquiv hgr).symm.surjective.comp (Submodule.mkQ_surjective (zhuIdeal hgr))
+
 @[simp] theorem ker_zhuMk (hgr : A.IsGradingRestricted L0 weight) :
     LinearMap.ker (zhuMk hgr) = zhuIdeal hgr := by
   ext a; rw [LinearMap.mem_ker, ZhuAlgebra.ext_iff, val_zhuMk]
   exact Submodule.Quotient.mk_eq_zero _
+
 @[simp, grind =] theorem zhuMk_eq_zero_iff (hgr : A.IsGradingRestricted L0 weight) {a : V} :
     zhuMk hgr a = 0 ↔ a ∈ zhuIdeal hgr := by rw [← LinearMap.mem_ker, ker_zhuMk]
+
 /-- `zhuMk hgr a = zhuMk hgr b` if and only if `a - b ∈ zhuIdeal hgr`. -/
 theorem zhuMk_eq_iff (hgr : A.IsGradingRestricted L0 weight) {a b : V} :
     zhuMk hgr a = zhuMk hgr b ↔ a - b ∈ zhuIdeal hgr := by
   rw [← sub_eq_zero, ← map_sub, zhuMk_eq_zero_iff]
+
 /-- Every element of `zhuIdeal hgr` maps to `0` under `zhuMk hgr`. -/
 theorem zhuMk_eq_zero_of_mem (hgr : A.IsGradingRestricted L0 weight) {a : V}
     (ha : a ∈ zhuIdeal hgr) : zhuMk hgr a = 0 := (zhuMk_eq_zero_iff hgr).mpr ha
+
 @[simp] theorem zhuMk_zhuCirc (hgr : A.IsGradingRestricted L0 weight) (a b : V) :
     zhuMk hgr (zhuCirc hgr a b) = 0 := zhuMk_eq_zero_of_mem hgr (zhuCirc_mem_zhuIdeal hgr a b)
+
 @[simp] theorem zhuMk_translation_add_L0 (hgr : A.IsGradingRestricted L0 weight) (a : V) :
     zhuMk hgr (A.translation a + L0 a) = 0 :=
   zhuMk_eq_zero_of_mem hgr (translation_add_L0_mem_zhuIdeal hgr a)
+
 /-- Multiplicative unit `1 = [|0⟩]` of `ZhuAlgebra hgr`. -/
 instance instOneZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
     One (ZhuAlgebra hgr) := ⟨zhuMk hgr A.vacuum⟩
+
 @[simp, grind =] theorem zhuMk_vacuum (hgr : A.IsGradingRestricted L0 weight) :
     zhuMk hgr A.vacuum = 1 := by rfl
 end ZhuAlgebraLinear
@@ -916,8 +981,10 @@ private def zhuMulRight (hgr : A.IsGradingRestricted L0 weight) (a : V) :
   ((zhuIdeal hgr).liftQ (zhuMk hgr ∘ₗ zhuStar hgr a) fun _ hy ↦
     LinearMap.mem_ker.mpr (zhuMk_eq_zero_of_mem hgr (zhuStar_mem_zhuIdeal_right hgr a hy))) ∘ₗ
     (zhuEquiv hgr).toLinearMap
+
 private lemma zhuMulRight_mk (hgr : A.IsGradingRestricted L0 weight) (a b : V) :
     zhuMulRight hgr a (zhuMk hgr b) = zhuMk hgr (zhuStar hgr a b) := by rfl
+
 /-- The `K`-bilinear multiplication map on `ZhuAlgebra hgr` induced by `zhuStar hgr`. -/
 def zhuMulLinear (hgr : A.IsGradingRestricted L0 weight) :
     ZhuAlgebra hgr →ₗ[K] ZhuAlgebra hgr →ₗ[K] ZhuAlgebra hgr :=
@@ -934,11 +1001,14 @@ def zhuMulLinear (hgr : A.IsGradingRestricted L0 weight) :
       obtain ⟨b, rfl⟩ := zhuMk_surjective hgr y
       exact zhuMk_eq_zero_of_mem hgr (zhuStar_mem_zhuIdeal_left hgr hx b)) ∘ₗ
     (zhuEquiv hgr).toLinearMap
+
 /-- Associative multiplication `[a] * [b] = [a * b]` on `ZhuAlgebra hgr`. -/
 instance instMulZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
     Mul (ZhuAlgebra hgr) := ⟨fun x y ↦ zhuMulLinear hgr x y⟩
+
 @[simp, grind =] theorem zhuMk_zhuStar (hgr : A.IsGradingRestricted L0 weight) (a b : V) :
     zhuMk hgr (zhuStar hgr a b) = zhuMk hgr a * zhuMk hgr b := by rfl
+
 /-- Associative unital ring structure on `ZhuAlgebra hgr`. -/
 instance instRingZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) : Ring (ZhuAlgebra hgr) :=
   { instAddCommGroupZhuAlgebra hgr with
@@ -960,18 +1030,21 @@ instance instRingZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) : Ring (ZhuA
     mul_one := fun x ↦ by
       obtain ⟨a, rfl⟩ := zhuMk_surjective hgr x
       rw [← zhuMk_vacuum, ← zhuMk_zhuStar, zhuStar_vacuum_right] }
+
 /-- Associative unital `K`-algebra structure on `ZhuAlgebra hgr`. -/
 instance instAlgebraZhuAlgebra (hgr : A.IsGradingRestricted L0 weight) :
     Algebra K (ZhuAlgebra hgr) := Algebra.ofModule
     (fun r x y ↦ by
       change zhuMulLinear hgr (r • x) y = r • zhuMulLinear hgr x y
       rw [map_smul, LinearMap.smul_apply]) (fun r x y ↦ map_smul (zhuMulLinear hgr x) r y)
+
 /-- Centrality of any conformal vector $\omega$ in `ZhuAlgebra hgr`: `[ω] * x = x * [ω]`. -/
 theorem zhuMk_conformal_comm {ω : V} {c : K} (hω : A.IsConformalVector ω c)
     (hgr : A.IsGradingRestricted (A.virasoroMode ω 0) weight) (x : ZhuAlgebra hgr) :
     zhuMk hgr ω * x = x * zhuMk hgr ω := by
   obtain ⟨a, rfl⟩ := zhuMk_surjective hgr x; rw [← zhuMk_zhuStar, ← zhuMk_zhuStar, zhuMk_eq_iff]
   exact zhuStar_conformal_comm_sub_mem_zhuIdeal hω hgr a
+
 /-- Commutator formula in `ZhuAlgebra hgr` for a homogeneous state $a \in V_{(k)}$. -/
 theorem zhuMk_comm_of_mem_weight (hgr : A.IsGradingRestricted L0 weight) {k : ℤ} {a : V}
     (ha : a ∈ weight k) (b : V) :
@@ -979,6 +1052,7 @@ theorem zhuMk_comm_of_mem_weight (hgr : A.IsGradingRestricted L0 weight) {k : �
       zhuMk hgr (∑ᶠ i : ℕ, Ring.choose (k - 1) i • ((A.field a)[[i]]) b) := by
   rw [← zhuMk_zhuStar, ← zhuMk_zhuStar, ← map_sub, zhuMk_eq_iff]
   exact zhuStar_comm_sub_mem_zhuIdeal hgr ha b
+
 /-- Reduction of the `(-1)`-product in `ZhuAlgebra hgr` for $a \in V_{(k)}$ with $k \ge 1$. -/
 theorem zhuMk_ncoeff_neg_one_of_mem_weight (hgr : A.IsGradingRestricted L0 weight) {k : ℕ}
     (hk : 1 ≤ k) {a : V} (ha : a ∈ weight (k : ℤ)) (b : V) :
@@ -1006,11 +1080,13 @@ def singularSubmodule (W : FormalVertexModule A M) (weight : ℤ → Submodule R
   zero_mem' _ _ _ _ _ := map_zero _
   add_mem' {w₁ w₂} hw₁ hw₂ k v hv m hm := by rw [map_add, hw₁ k hv m hm, hw₂ k hv m hm, add_zero]
   smul_mem' r {w} hw k v hv m hm := by rw [map_smul, hw k hv m hm, smul_zero]
+
 /-- Definitional carrier of `VertexAlgebra.singularSubmodule`. -/
 lemma singularSubmodule_def (W : FormalVertexModule A M) (weight : ℤ → Submodule R V) :
     (singularSubmodule W weight : Set M) =
       { w : M | ∀ (k : ℤ) ⦃v : V⦄, v ∈ weight k → ∀ m : ℤ, k ≤ m → ((W.field v)[[m]]) w = 0 } :=
   by rfl
+
 @[simp, grind =] theorem mem_singularSubmodule_iff {W : FormalVertexModule A M}
     {weight : ℤ → Submodule R V} {w : M} : w ∈ singularSubmodule W weight ↔
       ∀ (k : ℤ) ⦃v : V⦄, v ∈ weight k → ∀ m : ℤ, k ≤ m → ((W.field v)[[m]]) w = 0 := by rfl
@@ -1023,12 +1099,14 @@ private def moduleModeAt (W : FormalVertexModule A M) (n : ℤ) : V →ₗ[K] Mo
   toFun v := (W.field v)[[n]]
   map_add' _ _ := by simp
   map_smul' _ _ := by simp
+
 /-- The **zero-mode operator map** $o_M : V \to_K \mathrm{End}_K(M)$ on a vertex module `W`,
 sending each homogeneous state $v \in V_{(k)}$ to its degree-preserving mode $v^M_{(k - 1)}$. -/
 def moduleZeroMode (W : FormalVertexModule A M) (hgr : A.IsGradingRestricted L0 weight) :
     V →ₗ[K] Module.End K M := DirectSum.toModule K ℤ (Module.End K M)
     (fun k ↦ (moduleModeAt W (k - 1)).comp (weight k).subtype) ∘ₗ
     (LinearEquiv.ofBijective (DirectSum.coeLinearMap weight) hgr.isInternal).symm.toLinearMap
+
 /-- Evaluation of `moduleZeroMode W hgr` on a homogeneous state $v \in V_{(k)}$:
 `moduleZeroMode W hgr v = (W.field v)[[k - 1]]`. -/
 theorem moduleZeroMode_of_mem_weight (W : FormalVertexModule A M)
@@ -1040,9 +1118,11 @@ theorem moduleZeroMode_of_mem_weight (W : FormalVertexModule A M)
       rw [LinearEquiv.apply_symm_apply]
       exact (DirectSum.coeLinearMap_lof (fun i ↦ weight i) k ⟨v, hv⟩).symm
   rw [moduleZeroMode, LinearMap.comp_apply, LinearEquiv.coe_coe, hsymm, DirectSum.toModule_lof]; rfl
+
 @[simp] theorem moduleZeroMode_vacuum (W : FormalVertexModule A M)
     (hgr : A.IsGradingRestricted L0 weight) : moduleZeroMode W hgr A.vacuum = 1 := by
   rw [moduleZeroMode_of_mem_weight W hgr hgr.vacuum_mem, zero_sub, W.ncoeff_neg_one_field_vacuum]
+
 /-- On any conformal formal vertex algebra `(A, ω, c)`, the zero mode of `ω` is `(W.field ω)[[1]]`.
 -/
 theorem moduleZeroMode_conformal [CharZero K] (W : FormalVertexModule A M) {ω : V} {c : K}
@@ -1050,11 +1130,13 @@ theorem moduleZeroMode_conformal [CharZero K] (W : FormalVertexModule A M) {ω :
     moduleZeroMode W hgr ω = (W.field ω)[[1]] := by
   rw [moduleZeroMode_of_mem_weight W hgr (mem_weight_two_of_isConformalVector hω hgr),
     show (2 : ℤ) - 1 = 1 by omega]
+
 private lemma forall_mem_weight_linear {P : Type*} [AddCommGroup P] [Module K P]
     (h : DirectSum.IsInternal weight) (S : Submodule K P) (f : V →ₗ[K] P)
     (hf : ∀ k : ℤ, ∀ a ∈ weight k, f a ∈ S) (a : V) : f a ∈ S :=
   (show (⊤ : Submodule K V) ≤ S.comap f by
     rw [← h.submodule_iSup_eq_top]; exact iSup_le fun k x hx ↦ hf k x hx) Submodule.mem_top
+
 /-- **Stability of the singular subspace**: for every state $a \in V$, the zero mode
 `moduleZeroMode W hgr a` preserves `singularSubmodule W weight`. -/
 theorem moduleZeroMode_mem_singularSubmodule (W : FormalVertexModule A M)
@@ -1075,6 +1157,7 @@ theorem moduleZeroMode_mem_singularSubmodule (W : FormalVertexModule A M)
     hw l hb m hm, map_zero, sub_zero] at hlie
   rw [hlie]; exact finsum_eq_zero_of_forall_eq_zero fun r ↦ by
     rw [hw (l + k - r - 1) (hgr.ncoeff_mem r hb ha') (m + (k - 1) - r) (by omega), smul_zero]
+
 private lemma moduleZeroMode_borcherds_eval (W : FormalVertexModule A M)
     (hgr : A.IsGradingRestricted L0 weight) {k l : ℤ} {a' b' : V} (ha' : a' ∈ weight k)
     (hb' : b' ∈ weight l) (q n : ℤ) (hqn : q + n = -2) (w : M) :
@@ -1091,6 +1174,7 @@ private lemma moduleZeroMode_borcherds_eval (W : FormalVertexModule A M)
   refine sum_congr rfl fun i _ ↦ ?_
   rw [map_zsmul, LinearMap.smul_apply, moduleZeroMode_of_mem_weight W hgr
     (hgr.ncoeff_mem (q + i) ha' hb'), show k + l - (q + (i : ℤ)) - 1 - 1 = k + l + n - i by omega]
+
 /-- **Vanishing of `O(V)` on the singular subspace**: every $x \in O(V)$ acts as zero on
 `singularSubmodule W weight` via `moduleZeroMode W hgr`. -/
 theorem moduleZeroMode_eq_zero_of_mem_zhuIdeal (W : FormalVertexModule A M)
@@ -1122,6 +1206,7 @@ theorem moduleZeroMode_eq_zero_of_mem_zhuIdeal (W : FormalVertexModule A M)
     finsum_eq_zero_of_forall_eq_zero fun i ↦ by
       rw [hw k ha' (k + i) (by omega), map_zero, smul_zero, smul_zero, smul_zero]
   rw [h1, h2, sub_zero] at hborch; simpa only [add_zero] using hborch
+
 /-- **Multiplicativity of zero modes on the singular subspace**: for all $a, b \in V$ and
 $w \in \Omega(M)$, `o(a * b) w = o(a) (o(b) w)`. -/
 theorem moduleZeroMode_zhuStar (W : FormalVertexModule A M)
@@ -1161,6 +1246,7 @@ theorem moduleZeroMode_zhuStar (W : FormalVertexModule A M)
       rw [hw k ha' (k + i) (by omega), map_zero, smul_zero, smul_zero, smul_zero]
   rw [h1, h2, sub_zero] at hborch; rw [← hborch]
   exact finsum_congr fun i ↦ by rw [show k + l + (-1) - (i : ℤ) = k + (l - 1) - i by omega]
+
 /-- The `K`-algebra representation `ZhuAlgebra hgr →ₐ[K] Module.End K (singularSubmodule W weight)`
 sending `[v]` to the restriction of `moduleZeroMode W hgr v` to `singularSubmodule W weight`. -/
 def zhuActionHom [CharZero K] (W : FormalVertexModule A M)
@@ -1187,15 +1273,18 @@ def zhuActionHom [CharZero K] (W : FormalVertexModule A M)
     commutes' := fun r ↦ by
       ext ⟨w, hw⟩; change moduleZeroMode W hgr (r • A.vacuum) w = r • w
       rw [map_smul, LinearMap.smul_apply, moduleZeroMode_vacuum W, one_apply_eq_self] }
+
 @[simp, grind =] theorem zhuActionHom_zhuMk_apply [CharZero K] (W : FormalVertexModule A M)
     (hgr : A.IsGradingRestricted L0 weight) (v : V) (w : singularSubmodule W weight) :
     ((zhuActionHom W hgr (zhuMk hgr v) w : singularSubmodule W weight) : M) =
       moduleZeroMode W hgr v w := by rfl
+
 /-- Canonical `ZhuAlgebra hgr`-module structure on `singularSubmodule W weight`. -/
 instance instModuleZhuAlgebraSingularSubmodule [CharZero K] (W : FormalVertexModule A M)
     (hgr : A.IsGradingRestricted L0 weight) :
     Module (ZhuAlgebra hgr) (singularSubmodule W weight) :=
   Module.compHom (singularSubmodule W weight) (zhuActionHom W hgr).toRingHom
+
 /-- Scalar tower compatibility between `K`, `ZhuAlgebra hgr`, and `singularSubmodule W weight`. -/
 instance instIsScalarTowerZhuAlgebraSingularSubmodule [CharZero K] (W : FormalVertexModule A M)
     (hgr : A.IsGradingRestricted L0 weight) :
@@ -1203,9 +1292,11 @@ instance instIsScalarTowerZhuAlgebraSingularSubmodule [CharZero K] (W : FormalVe
   smul_assoc r x w := by
     change zhuActionHom W hgr (r • x) w = r • zhuActionHom W hgr x w
     rw [map_smul, LinearMap.smul_apply]
+
 @[simp, grind =] theorem zhuMk_smul_singularSubmodule [CharZero K] (W : FormalVertexModule A M)
     (hgr : A.IsGradingRestricted L0 weight) (v : V) (w : singularSubmodule W weight) :
     ((zhuMk hgr v • w : singularSubmodule W weight) : M) = moduleZeroMode W hgr v w := by rfl
+
 /-- Action of a conformal vector class `[ω]` on `singularSubmodule W weight` is `L_0^M = ω^M_{(1)}`.
 -/
 theorem zhuMk_conformal_smul_singularSubmodule [CharZero K] (W : FormalVertexModule A M)
@@ -1226,6 +1317,7 @@ private lemma ncoeff_zero_derivation_of_ne_neg_one {R A : Type*} [CommRing R] [C
   · obtain ⟨j, rfl⟩ : ∃ j : ℕ, k = -(j + 1 : ℕ) - 1 := ⟨(-k - 2).toNat, by omega⟩
     rw [Derivation.ncoeff_formalVertexAxioms_field_neg (0 : Derivation R A A) a (j + 1)]
     simp [pow_succ]
+
 /-- **Positive witness 1**: on $(\mathbb{C}, 0)$, `zhuIdeal` vanishes identically (`= ⊥`). -/
 theorem zhuIdeal_zero_derivation_complex :
     zhuIdeal isGradingRestricted_zero_derivation_complex.1 = ⊥ := by
@@ -1240,6 +1332,7 @@ theorem zhuIdeal_zero_derivation_complex :
   | succ j =>
     rw [show (0 : ℤ) = ((0 : ℕ) : ℤ) from rfl, Ring.choose_natCast, Nat.choose_zero_succ,
       Nat.cast_zero, zero_smul]
+
 /-- Explicit $\mathbb{C}$-algebra isomorphism `ZhuAlgebra (ℂ, 0) ≃ₐ[ℂ] ℂ`. -/
 def zhuAlgebraZeroDerivationComplexEquiv :
     ZhuAlgebra isGradingRestricted_zero_derivation_complex.1 ≃ₐ[ℂ] ℂ :=
@@ -1268,14 +1361,17 @@ def zhuAlgebraZeroDerivationComplexEquiv :
       obtain ⟨a, rfl⟩ := zhuMk_surjective hgr x
       change algebraMap ℂ (ZhuAlgebra hgr) (toLin (zhuMk hgr a)) = zhuMk hgr a
       rw [hmk, Algebra.algebraMap_eq_smul_one, ← zhuMk_vacuum, ← map_smul]; simp)
+
 @[simp, grind =] theorem zhuAlgebraZeroDerivationComplexEquiv_zhuMk (z : ℂ) :
     zhuAlgebraZeroDerivationComplexEquiv
       (zhuMk isGradingRestricted_zero_derivation_complex.1 z) = z := by rfl
+
 @[simp, grind =] theorem zhuAlgebraZeroDerivationComplexEquiv_symm_apply (z : ℂ) :
     zhuAlgebraZeroDerivationComplexEquiv.symm z =
       zhuMk isGradingRestricted_zero_derivation_complex.1 z := by
   apply zhuAlgebraZeroDerivationComplexEquiv.injective
   rw [AlgEquiv.apply_symm_apply, zhuAlgebraZeroDerivationComplexEquiv_zhuMk]
+
 /-- Active module-action witness on the adjoint module of $(\mathbb{C}, 0)$: `1` lies in the
 singular subspace and `[z] • 1 = z`. -/
 theorem singularSubmodule_zero_derivation_complex_witness (z : ℂ) :
@@ -1291,6 +1387,7 @@ theorem singularSubmodule_zero_derivation_complex_witness (z : ℂ) :
     · simp only [hk, ↓reduceIte, Submodule.mem_bot] at hv; simp [hv]
   refine ⟨h1, ?_⟩; have hz : z ∈ (if (0 : ℤ) = 0 then (⊤ : Submodule ℂ ℂ) else ⊥) := by simp
   rw [zhuMk_smul_singularSubmodule W hgr, moduleZeroMode_of_mem_weight W hgr hz]; simp [W]
+
 /-- **Separation witness**: on $(\mathbb{C}[X], 0)$ with the Euler grading,
 `Polynomial.X ∈ zhuIdeal`. -/
 theorem X_mem_zhuIdeal_euler_polynomial_complex :
@@ -1302,14 +1399,17 @@ theorem X_mem_zhuIdeal_euler_polynomial_complex :
   have hT : (0 : Derivation ℂ (Polynomial ℂ) (Polynomial ℂ)).formalVertexAxioms.translation
       Polynomial.X = 0 := by rw [Derivation.formalVertexAxioms_translation]; rfl
   rwa [hT, hL0, zero_add] at h
+
 @[simp] theorem zhuMk_X_euler_polynomial_complex :
     zhuMk isGradingRestricted_euler_polynomial_complex.1 Polynomial.X = 0 :=
   (zhuMk_eq_zero_iff _).mpr X_mem_zhuIdeal_euler_polynomial_complex
+
 /-- On $(\mathbb{C}[X], 0)$ with the Euler grading, `zhuIdeal` is nonzero (`≠ ⊥`). -/
 theorem zhuIdeal_ne_bot_euler_polynomial_complex :
     zhuIdeal isGradingRestricted_euler_polynomial_complex.1 ≠ ⊥ := by
   intro hbot; have hX := X_mem_zhuIdeal_euler_polynomial_complex
   rw [hbot, Submodule.mem_bot] at hX; exact Polynomial.X_ne_zero hX
+
 /-- On $(\mathbb{C}[X], 0)$ with the Euler grading, `zhuMk _ 1 = 1` and `1 ≠ 0` in the Zhu algebra.
 -/
 theorem zhuMk_one_euler_polynomial_complex :
@@ -1341,6 +1441,7 @@ theorem zhuMk_one_euler_polynomial_complex :
             smul_zero, smul_zero]
     exact LinearMap.mem_ker.mp hmem
   intro h1; have hc := LinearMap.mem_ker.mp (hle h1); simp [Polynomial.lcoeff_apply] at hc
+
 /-- Concrete `[Nontrivial]` separation witness: the Zhu algebra of $(\mathbb{C}[X], 0)$ with the
 Euler grading is nontrivial despite having nontrivial ideal `zhuIdeal ≠ ⊥`. -/
 theorem nontrivial_zhuAlgebra_euler_polynomial_complex :

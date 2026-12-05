@@ -844,14 +844,19 @@ section Witnesses
 
 private lemma ne_zero_100 : (![1, 0, 0] : Fin 3 → ZMod 3) ≠ 0 := by
   intro h; simpa using congrFun h 0
+
 private lemma ne_zero_010 : (![0, 1, 0] : Fin 3 → ZMod 3) ≠ 0 := by
   intro h; simpa using congrFun h 1
+
 private lemma ne_zero_001 : (![0, 0, 1] : Fin 3 → ZMod 3) ≠ 0 := by
   intro h; simpa using congrFun h 2
+
 private lemma ne_zero_120 : (![1, 2, 0] : Fin 3 → ZMod 3) ≠ 0 := by
   intro h; simpa using congrFun h 0
+
 private lemma ne_zero_012 : (![0, 1, 2] : Fin 3 → ZMod 3) ≠ 0 := by
   intro h; simpa using congrFun h 1
+
 private lemma ne_zero_201 : (![2, 0, 1] : Fin 3 → ZMod 3) ≠ 0 := by
   intro h; simpa using congrFun h 2
 

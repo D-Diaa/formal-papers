@@ -57,18 +57,23 @@ when `μ Q ≠ 0`, and `0` when `μ Q = 0`. -/
 noncomputable def dyadicAvg (μ : Measure (ι → ℝ)) (Q : Set (ι → ℝ))
     (h : (ι → ℝ) → ℝ≥0∞) : ℝ≥0∞ :=
   if μ Q = 0 then 0 else (∫⁻ x in Q, h x ∂μ) / μ Q
+
 lemma dyadicAvg_def (μ : Measure (ι → ℝ)) (Q : Set (ι → ℝ)) (h : (ι → ℝ) → ℝ≥0∞) :
     dyadicAvg μ Q h = if μ Q = 0 then 0 else (∫⁻ x in Q, h x ∂μ) / μ Q := rfl
+
 @[simp, grind =] theorem dyadicAvg_of_measure_eq_zero {μ : Measure (ι → ℝ)} {Q : Set (ι → ℝ)}
     (hμ : μ Q = 0) (h : (ι → ℝ) → ℝ≥0∞) : dyadicAvg μ Q h = 0 := by
   rw [dyadicAvg_def, ite_eq_left hμ]
+
 /-- Unfolding of `dyadicAvg μ Q h` when `μ Q ≠ 0`. -/
 theorem dyadicAvg_of_measure_ne_zero {μ : Measure (ι → ℝ)} {Q : Set (ι → ℝ)}
     (hμ : μ Q ≠ 0) (h : (ι → ℝ) → ℝ≥0∞) : dyadicAvg μ Q h = (∫⁻ x in Q, h x ∂μ) / μ Q := by
   rw [dyadicAvg_def, ite_eq_right hμ]
+
 /-- Vanishing of `dyadicAvg` with respect to the zero measure. -/
 theorem dyadicAvg_zero_measure (Q : Set (ι → ℝ)) (h : (ι → ℝ) → ℝ≥0∞) :
     dyadicAvg 0 Q h = 0 := by simp
+
 @[simp] theorem dyadicAvg_zero (μ : Measure (ι → ℝ)) (Q : Set (ι → ℝ)) :
     dyadicAvg μ Q 0 = 0 := by simp [dyadicAvg_def]
 
@@ -79,6 +84,7 @@ theorem dyadicAvg_mono {μ : Measure (ι → ℝ)} {Q : Set (ι → ℝ)}
   · simp [h0]
   · rw [dyadicAvg_of_measure_ne_zero h0, dyadicAvg_of_measure_ne_zero h0]
     exact ENNReal.div_le_div_right (lintegral_mono hle) _
+
 /-- `dyadicAvg` is invariant under `μ`-almost-everywhere equality of integrands. -/
 theorem dyadicAvg_congr_ae {μ : Measure (ι → ℝ)} {Q : Set (ι → ℝ)}
     {h₁ h₂ : (ι → ℝ) → ℝ≥0∞} (heq : h₁ =ᵐ[μ] h₂) : dyadicAvg μ Q h₁ = dyadicAvg μ Q h₂ := by
@@ -86,6 +92,7 @@ theorem dyadicAvg_congr_ae {μ : Measure (ι → ℝ)} {Q : Set (ι → ℝ)}
   · simp [h0]
   · rw [dyadicAvg_of_measure_ne_zero h0, dyadicAvg_of_measure_ne_zero h0,
       lintegral_congr_ae (ae_restrict_of_ae heq)]
+
 /-- Exact mass recovery: whenever `μ Q ≠ ∞`, `dyadicAvg μ Q h * μ Q = ∫⁻ x in Q, h x ∂μ`. -/
 theorem dyadicAvg_mul_measure_eq (μ : Measure (ι → ℝ)) {Q : Set (ι → ℝ)} (hQ : μ Q ≠ ∞)
     (h : (ι → ℝ) → ℝ≥0∞) : dyadicAvg μ Q h * μ Q = ∫⁻ x in Q, h x ∂μ := by
@@ -93,6 +100,7 @@ theorem dyadicAvg_mul_measure_eq (μ : Measure (ι → ℝ)) {Q : Set (ι → �
   · rw [dyadicAvg_of_measure_eq_zero h0, zero_mul, Measure.restrict_eq_zero.2 h0,
       lintegral_zero_measure]
   · rw [dyadicAvg_of_measure_ne_zero h0, ENNReal.div_mul_cancel h0 hQ]
+
 /-- Upper bound `dyadicAvg μ Q h ≤ K` whenever `h ≤ K` on `Q`. -/
 theorem dyadicAvg_le_of_forall_le {μ : Measure (ι → ℝ)} {Q : Set (ι → ℝ)}
     (hQ : MeasurableSet Q) {h : (ι → ℝ) → ℝ≥0∞} {K : ℝ≥0∞} (hle : ∀ x ∈ Q, h x ≤ K) :
@@ -110,9 +118,11 @@ theorem dyadicAvg_le_of_forall_le {μ : Measure (ι → ℝ)} {Q : Set (ι → �
 noncomputable def dyadicTreeMaximal (μ : Measure (ι → ℝ)) (R : Set (ι → ℝ))
     (h : (ι → ℝ) → ℝ≥0∞) (x : ι → ℝ) : ℝ≥0∞ :=
   ⨆ Q ∈ dyadicSubtree R, Set.indicator Q (fun _ ↦ dyadicAvg μ Q h) x
+
 lemma dyadicTreeMaximal_def (μ : Measure (ι → ℝ)) (R : Set (ι → ℝ)) (h : (ι → ℝ) → ℝ≥0∞) :
     dyadicTreeMaximal μ R h =
       fun x ↦ ⨆ Q ∈ dyadicSubtree R, Set.indicator Q (fun _ ↦ dyadicAvg μ Q h) x := rfl
+
 @[simp, grind =] theorem dyadicTreeMaximal_apply (μ : Measure (ι → ℝ)) (R : Set (ι → ℝ))
     (h : (ι → ℝ) → ℝ≥0∞) (x : ι → ℝ) : dyadicTreeMaximal μ R h x =
       ⨆ Q ∈ dyadicSubtree R, Set.indicator Q (fun _ ↦ dyadicAvg μ Q h) x := rfl
@@ -167,8 +177,10 @@ section Helpers
 /-- Maximal cubes under inclusion inside a subfamily `𝒢` of cubes. -/
 private def maximalSubcubes {ι : Type*} (𝒢 : Set (Set (ι → ℝ))) : Set (Set (ι → ℝ)) :=
   {P ∈ 𝒢 | ∀ ⦃Q⦄, Q ∈ 𝒢 → P ⊆ Q → P = Q}
+
 private lemma maximalSubcubes_subset {ι : Type*} (𝒢 : Set (Set (ι → ℝ))) :
     maximalSubcubes 𝒢 ⊆ 𝒢 := sep_subset _ _
+
 private lemma pairwiseDisjoint_maximalSubcubes {ι : Type*} {R : Set (ι → ℝ)}
     {𝒢 : Set (Set (ι → ℝ))} (h𝒢 : 𝒢 ⊆ dyadicSubtree R) :
     (maximalSubcubes 𝒢).PairwiseDisjoint id := by

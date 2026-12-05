@@ -70,14 +70,17 @@ variable {d : ℕ}
 noncomputable def weingartenRetractMatrix (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   1 - h • euclideanHessian φ x
+
 lemma weingartenRetractMatrix_def (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     weingartenRetractMatrix φ h x = 1 - h • euclideanHessian φ x := rfl
+
 lemma weingartenRetractMatrix_apply (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (i j : Fin d) :
     weingartenRetractMatrix φ h x i j =
       (if i = j then (1 : ℝ) else 0) - h * euclideanHessian φ x i j := by
   simp [weingartenRetractMatrix_def, Matrix.one_apply]
+
 @[simp, grind =] lemma weingartenRetractMatrix_zero (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : weingartenRetractMatrix φ 0 x = 1 := by
   simp [weingartenRetractMatrix_def]
@@ -87,29 +90,36 @@ lemma weingartenRetractMatrix_apply (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h
 noncomputable def weingartenShiftMatrix (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (y : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   1 + h • euclideanHessian φ y
+
 lemma weingartenShiftMatrix_def (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (y : EuclideanSpace ℝ (Fin d)) :
     weingartenShiftMatrix φ h y = 1 + h • euclideanHessian φ y := rfl
+
 lemma weingartenShiftMatrix_apply (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (y : EuclideanSpace ℝ (Fin d)) (i j : Fin d) :
     weingartenShiftMatrix φ h y i j =
       (if i = j then (1 : ℝ) else 0) + h * euclideanHessian φ y i j := by
   simp [weingartenShiftMatrix_def, Matrix.one_apply]
+
 @[simp, grind =] lemma weingartenShiftMatrix_zero (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (y : EuclideanSpace ℝ (Fin d)) : weingartenShiftMatrix φ 0 y = 1 := by
   simp [weingartenShiftMatrix_def]
+
 lemma weingartenRetractMatrix_neg (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     weingartenRetractMatrix φ (-h) x = weingartenShiftMatrix φ h x := by
   simp [weingartenRetractMatrix_def, weingartenShiftMatrix_def, sub_neg_eq_add]
+
 lemma weingartenShiftMatrix_neg (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (y : EuclideanSpace ℝ (Fin d)) :
     weingartenShiftMatrix φ (-h) y = weingartenRetractMatrix φ h y := by
   simp [weingartenRetractMatrix_def, weingartenShiftMatrix_def, sub_eq_add_neg]
+
 lemma matVecMul_weingartenRetractMatrix (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (x v : EuclideanSpace ℝ (Fin d)) :
     matVecMul (weingartenRetractMatrix φ h x) v = v - h • matVecMul (euclideanHessian φ x) v := by
   simp [weingartenRetractMatrix_def]
+
 lemma matVecMul_weingartenShiftMatrix (φ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (y v : EuclideanSpace ℝ (Fin d)) :
     matVecMul (weingartenShiftMatrix φ h y) v = v + h • matVecMul (euclideanHessian φ y) v := by
@@ -681,8 +691,10 @@ variable {d : ℕ}
 noncomputable def tubeJacobian (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (weingartenRetractMatrix φ (φ x) x).det
+
 lemma tubeJacobian_def (φ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     tubeJacobian φ x = (weingartenRetractMatrix φ (φ x) x).det := rfl
+
 lemma tubeJacobian_of_mem_levelSet_zero {φ : EuclideanSpace ℝ (Fin d) → ℝ}
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ levelSet φ 0) : tubeJacobian φ x = 1 := by
   simp [tubeJacobian_def, mem_levelSet_iff.mp hx]
@@ -693,10 +705,12 @@ noncomputable def pushforwardField (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   matVecMul (weingartenRetractMatrix φ (φ x) x)⁻¹ (F (closestPointMap φ x))
+
 lemma pushforwardField_def (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d)) :
     pushforwardField φ F x =
       matVecMul (weingartenRetractMatrix φ (φ x) x)⁻¹ (F (closestPointMap φ x)) := rfl
+
 lemma pushforwardField_of_mem_levelSet_zero {φ : EuclideanSpace ℝ (Fin d) → ℝ}
     (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ levelSet φ 0) :

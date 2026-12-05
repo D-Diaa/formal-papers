@@ -622,6 +622,7 @@ def diracBilin : C_c(ℝ, ℝ) →ₗ[ℝ] C_c(ℝ, ℝ) →ₗ[ℝ] ℝ :=
     (fun _ _ _ ↦ by simp only [coe_smul, Pi.smul_apply, smul_eq_mul]; ring)
 
 lemma diracBilin_def (f g : C_c(ℝ, ℝ)) : diracBilin f g = f 0 * g 0 := rfl
+
 @[simp, grind =] lemma diracBilin_apply (f g : C_c(ℝ, ℝ)) : diracBilin f g = f 0 * g 0 := rfl
 
 /-- Positive witness: `diracBilin` is positive, local, monotone, and represented by
@@ -649,6 +650,7 @@ def nonlocalPairBilin : C_c(ℝ, ℝ) →ₗ[ℝ] C_c(ℝ, ℝ) →ₗ[ℝ] ℝ 
 
 lemma nonlocalPairBilin_def (f g : C_c(ℝ, ℝ)) :
     nonlocalPairBilin f g = (f 0 + f 1) * (g 0 + g 1) := rfl
+
 @[simp, grind =] lemma nonlocalPairBilin_apply (f g : C_c(ℝ, ℝ)) :
     nonlocalPairBilin f g = (f 0 + f 1) * (g 0 + g 1) := rfl
 

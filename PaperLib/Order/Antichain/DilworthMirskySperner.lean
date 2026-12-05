@@ -32,8 +32,10 @@ variable (P : Type*) [LE P]
 /-- A finite family `𝒜` of finite subsets of `P` is an *antichain cover* of `P`. -/
 def IsAntichainCover (𝒜 : Finset (Finset P)) : Prop :=
   (∀ A ∈ 𝒜, IsAntichain (· ≤ ·) (A : Set P)) ∧ ∀ x : P, ∃ A ∈ 𝒜, x ∈ A
+
 theorem isAntichainCover_def (𝒜 : Finset (Finset P)) : IsAntichainCover P 𝒜 =
     ((∀ A ∈ 𝒜, IsAntichain (· ≤ ·) (A : Set P)) ∧ ∀ x : P, ∃ A ∈ 𝒜, x ∈ A) := by rfl
+
 @[grind =] theorem isAntichainCover_iff (𝒜 : Finset (Finset P)) : IsAntichainCover P 𝒜 ↔
     (∀ A ∈ 𝒜, IsAntichain (· ≤ ·) (A : Set P)) ∧ ∀ x : P, ∃ A ∈ 𝒜, x ∈ A := by rfl
 
@@ -41,9 +43,11 @@ theorem isAntichainCover_def (𝒜 : Finset (Finset P)) : IsAntichainCover P �
 def IsAntichainPartition (𝒜 : Finset (Finset P)) : Prop :=
   (∀ A ∈ 𝒜, A.Nonempty ∧ IsAntichain (· ≤ ·) (A : Set P)) ∧
     (𝒜 : Set (Finset P)).PairwiseDisjoint id ∧ ∀ x : P, ∃ A ∈ 𝒜, x ∈ A
+
 theorem isAntichainPartition_def (𝒜 : Finset (Finset P)) : IsAntichainPartition P 𝒜 =
     ((∀ A ∈ 𝒜, A.Nonempty ∧ IsAntichain (· ≤ ·) (A : Set P)) ∧
       (𝒜 : Set (Finset P)).PairwiseDisjoint id ∧ ∀ x : P, ∃ A ∈ 𝒜, x ∈ A) := by rfl
+
 @[grind =] theorem isAntichainPartition_iff (𝒜 : Finset (Finset P)) :
     IsAntichainPartition P 𝒜 ↔ (∀ A ∈ 𝒜, A.Nonempty ∧ IsAntichain (· ≤ ·) (A : Set P)) ∧
       (𝒜 : Set (Finset P)).PairwiseDisjoint id ∧ ∀ x : P, ∃ A ∈ 𝒜, x ∈ A := by rfl
@@ -51,8 +55,10 @@ theorem isAntichainPartition_def (𝒜 : Finset (Finset P)) : IsAntichainPartiti
 /-- `P` admits an antichain partition of cardinality at most `k`. -/
 def HasAntichainPartition (k : ℕ) : Prop :=
   ∃ 𝒜 : Finset (Finset P), 𝒜.card ≤ k ∧ IsAntichainPartition P 𝒜
+
 theorem hasAntichainPartition_def (k : ℕ) : HasAntichainPartition P k =
     ∃ 𝒜 : Finset (Finset P), 𝒜.card ≤ k ∧ IsAntichainPartition P 𝒜 := by rfl
+
 @[grind =] theorem hasAntichainPartition_iff (k : ℕ) : HasAntichainPartition P k ↔
     ∃ 𝒜 : Finset (Finset P), 𝒜.card ≤ k ∧ IsAntichainPartition P 𝒜 := by rfl
 
@@ -60,12 +66,14 @@ theorem hasAntichainPartition_def (k : ℕ) : HasAntichainPartition P k =
 when no finite antichain cover exists, e.g. on infinite `P`). -/
 noncomputable def minAntichainCover : ℕ :=
   sInf {k : ℕ | ∃ 𝒜 : Finset (Finset P), 𝒜.card ≤ k ∧ IsAntichainCover P 𝒜}
+
 theorem minAntichainCover_def : minAntichainCover P =
     sInf {k : ℕ | ∃ 𝒜 : Finset (Finset P), 𝒜.card ≤ k ∧ IsAntichainCover P 𝒜} := by rfl
 
 /-- The maximum cardinality of a finite chain in a finite type `P` equipped with `≤`. -/
 noncomputable def maxChainCard [Fintype P] : ℕ :=
   sSup {m : ℕ | m ≤ Fintype.card P ∧ ∃ C : Finset P, IsChain (· ≤ ·) (C : Set P) ∧ C.card = m}
+
 theorem maxChainCard_def [Fintype P] : maxChainCard P = sSup {m : ℕ | m ≤ Fintype.card P ∧
     ∃ C : Finset P, IsChain (· ≤ ·) (C : Set P) ∧ C.card = m} := by rfl
 
@@ -922,8 +930,10 @@ theorem sperner_maxAntichain_card {n : ℕ} {𝒜 : Finset (Finset (Fin n))}
 /-- Lift `A : Finset (Fin n)` into `Finset (Fin (n + 1))` via `Fin.castSucc`. -/
 def liftCastSucc {n : ℕ} (A : Finset (Fin n)) : Finset (Fin (n + 1)) :=
   A.map Fin.castSuccEmb
+
 theorem liftCastSucc_def {n : ℕ} (A : Finset (Fin n)) :
     liftCastSucc A = A.map Fin.castSuccEmb := by rfl
+
 @[grind =] theorem mem_liftCastSucc_iff {n : ℕ} {A : Finset (Fin n)} {i : Fin (n + 1)} :
     i ∈ liftCastSucc A ↔ ∃ j ∈ A, j.castSucc = i := by
   unfold liftCastSucc; exact Finset.mem_map
@@ -931,8 +941,10 @@ theorem liftCastSucc_def {n : ℕ} (A : Finset (Fin n)) :
 /-- Lift `A : Finset (Fin n)` into `Finset (Fin (n + 1))` and adjoin `Fin.last n`. -/
 def liftInsertLast {n : ℕ} (A : Finset (Fin n)) : Finset (Fin (n + 1)) :=
   insert (Fin.last n) (liftCastSucc A)
+
 theorem liftInsertLast_def {n : ℕ} (A : Finset (Fin n)) :
     liftInsertLast A = insert (Fin.last n) (liftCastSucc A) := by rfl
+
 @[grind =] theorem mem_liftInsertLast_iff {n : ℕ} {A : Finset (Fin n)} {i : Fin (n + 1)} :
     i ∈ liftInsertLast A ↔ i = Fin.last n ∨ ∃ j ∈ A, j.castSucc = i := by
   simp [liftInsertLast_def, liftCastSucc_def]

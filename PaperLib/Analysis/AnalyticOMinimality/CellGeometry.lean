@@ -395,7 +395,9 @@ def dim : {n : ℕ} → CellType n → ℕ
   | _, .band τ => τ.dim + 1
 
 @[simp] theorem dim_nil : (CellType.nil).dim = 0 := rfl
+
 @[simp] theorem dim_graph {n : ℕ} (τ : CellType n) : (CellType.graph τ).dim = τ.dim := rfl
+
 @[simp] theorem dim_band {n : ℕ} (τ : CellType n) : (CellType.band τ).dim = τ.dim + 1 := rfl
 
 /-- Strictly increasing index map selecting the `τ.dim` open (`band`) coordinates of `τ`. -/

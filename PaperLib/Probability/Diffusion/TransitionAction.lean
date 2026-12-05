@@ -184,29 +184,37 @@ include h
 
 /-- Lower ellipticity constant `lam0` is strictly positive. -/
 theorem lam0_pos : 0 < lam0 := h.1
+
 /-- Ordering `lam0 ≤ lam1` of ellipticity constants. -/
 theorem lam0_le_lam1 : lam0 ≤ lam1 := h.2.1
+
 /-- Upper ellipticity constant `lam1` is strictly positive. -/
 theorem lam1_pos : 0 < lam1 := h.lam0_pos.trans_le h.lam0_le_lam1
+
 /-- Smallest eigenvalue of `diffCovMat g x` is bounded below by `lam0`. -/
 theorem eigenvalues₀_last_ge (x : EuclideanSpace ℝ ι) :
     lam0 ≤ (isHermitian_diffCovMat g x).eigenvalues₀
       ⟨Fintype.card ι - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩ := (h.2.2 x).1
+
 /-- Largest eigenvalue of `diffCovMat g x` is bounded above by `lam1`. -/
 theorem eigenvalues₀_zero_le (x : EuclideanSpace ℝ ι) :
     (isHermitian_diffCovMat g x).eigenvalues₀ ⟨0, Fintype.card_pos⟩ ≤ lam1 := (h.2.2 x).2
+
 /-- Lower Rayleigh quotient bound `lam0 * ‖w‖ ^ 2 ≤ ⟪w, toEuclideanCLM (diffCovMat g x) w⟫`. -/
 theorem rayleigh_lower (x w : EuclideanSpace ℝ ι) :
     lam0 * ‖w‖ ^ 2 ≤ ⟪w, Matrix.toEuclideanCLM (𝕜 := ℝ) (diffCovMat g x) w⟫_ℝ :=
   (((isUniformlyEllipticDiffCoeff_iff_rayleigh g lam0 lam1).mp h).2.2 x w).1
+
 /-- Upper Rayleigh quotient bound `⟪w, toEuclideanCLM (diffCovMat g x) w⟫ ≤ lam1 * ‖w‖ ^ 2`. -/
 theorem rayleigh_upper (x w : EuclideanSpace ℝ ι) :
     ⟪w, Matrix.toEuclideanCLM (𝕜 := ℝ) (diffCovMat g x) w⟫_ℝ ≤ lam1 * ‖w‖ ^ 2 :=
   (((isUniformlyEllipticDiffCoeff_iff_rayleigh g lam0 lam1).mp h).2.2 x w).2
+
 /-- `diffCovMat g x` is positive definite for every `x`. -/
 theorem posDef_diffCovMat (x : EuclideanSpace ℝ ι) : (diffCovMat g x).PosDef :=
   (isHermitian_diffCovMat g x).posDef_of_eigenvalues₀_last_pos
     (h.lam0_pos.trans_le (h.eigenvalues₀_last_ge x))
+
 /-- Determinant `(diffCovMat g x).det` is strictly positive for every `x`. -/
 theorem det_diffCovMat_pos (x : EuclideanSpace ℝ ι) : 0 < (diffCovMat g x).det :=
   (h.posDef_diffCovMat x).det_pos
@@ -311,27 +319,35 @@ include h
 
 /-- Driving independent filtered pre-Brownian motion `IsFilteredIndepPreBrownian ℱ W P`. -/
 theorem isFilteredIndepPreBrownian : IsFilteredIndepPreBrownian ℱ W P := h.choose
+
 /-- Underlying probability measure property `IsProbabilityMeasure P`. -/
 theorem isProbabilityMeasure : IsProbabilityMeasure P :=
   h.isFilteredIndepPreBrownian.isProbabilityMeasure
+
 /-- Positivity `0 < T` of the time horizon. -/
 theorem horizon_pos : 0 < T := h.choose_spec.1
+
 /-- Almost-sure sample-path continuity of every Brownian coordinate `W j`. -/
 theorem ae_continuous_driver (j : ι) : ∀ᵐ ω ∂P, Continuous (fun t ↦ W j t ω) :=
   h.choose_spec.2.1 j
+
 /-- `ℱ`-adaptedness of every coordinate `(X x · ω).ofLp i`. -/
 theorem adapted (x : EuclideanSpace ℝ ι) (i : ι) : Adapted ℱ (fun t ω ↦ (X x t ω).ofLp i) :=
   h.choose_spec.2.2.1 x i
+
 /-- Almost-sure sample-path continuity of `t ↦ X x t ω`. -/
 theorem ae_continuous_state (x : EuclideanSpace ℝ ι) : ∀ᵐ ω ∂P, Continuous (fun t ↦ X x t ω) :=
   h.choose_spec.2.2.2.1 x
+
 /-- Local Brownian integrability of the dispersion integrand `g (X x s ω) i j`. -/
 theorem locallyBrownianIntegrable (x : EuclideanSpace ℝ ι) (i j : ι) :
     LocallyBrownianIntegrable ℱ P (fun s ω ↦ g (X x s ω) i j) := h.choose_spec.2.2.2.2.1 x i j
+
 /-- Almost-sure interval integrability of the drift `(f (X x s.toNNReal ω)).ofLp i` on `[0, T]`. -/
 theorem ae_intervalIntegrable_drift (x : EuclideanSpace ℝ ι) (i : ι) :
     ∀ᵐ ω ∂P, IntervalIntegrable (fun s : ℝ ↦ (f (X x s.toNNReal ω)).ofLp i) volume 0 T :=
   h.choose_spec.2.2.2.2.2.1 x i
+
 /-- Almost-sure integral SDE representation up to `T.toNNReal` for any proof
 `hW' : IsFilteredIndepPreBrownian ℱ W P`. -/
 theorem ae_sde_integral_eq (hW' : IsFilteredIndepPreBrownian ℱ W P)
@@ -341,13 +357,17 @@ theorem ae_sde_integral_eq (hW' : IsFilteredIndepPreBrownian ℱ W P)
         (∫ s in (0 : ℝ)..(t : ℝ), (f (X x s.toNNReal ω)).ofLp i) +
         multiLocalItoIntegral hW' (fun j s ω ↦ g (X x s ω) i j) t ω := by
   simpa only [Subsingleton.elim h.choose hW'] using h.choose_spec.2.2.2.2.2.2.1 x i
+
 /-- Nonnegativity `0 ≤ p x y` of the transition density. -/
 theorem density_nonneg (x y : EuclideanSpace ℝ ι) : 0 ≤ p x y := h.choose_spec.2.2.2.2.2.2.2.1 x y
+
 /-- Joint continuity of `(x, y) ↦ p x y`. -/
 theorem density_continuous : Continuous (Function.uncurry p) := h.choose_spec.2.2.2.2.2.2.2.2.1
+
 /-- Joint measurability of `(x, ω) ↦ X x T.toNNReal ω`. -/
 theorem joint_measurable : Measurable (fun q : EuclideanSpace ℝ ι × Ω ↦ X q.1 T.toNNReal q.2) :=
   h.choose_spec.2.2.2.2.2.2.2.2.2.1
+
 /-- Pushforward law identity
 `Measure.map (X x T.toNNReal ·) P = volume.withDensity (ENNReal.ofReal ∘ p x)`. -/
 theorem map_eq_withDensity (x : EuclideanSpace ℝ ι) :
@@ -405,10 +425,13 @@ include h
 
 /-- Lower prefactor `k1` is strictly positive. -/
 theorem k1_pos : 0 < k1 := h.1
+
 /-- Upper prefactor `k2` is strictly positive. -/
 theorem k2_pos : 0 < k2 := h.2.1
+
 /-- Lower exponent factor `c1` is strictly positive. -/
 theorem c1_pos : 0 < c1 := h.2.2.1
+
 /-- Upper exponent factor `c2` is strictly positive. -/
 theorem c2_pos : 0 < c2 := h.2.2.2.1
 

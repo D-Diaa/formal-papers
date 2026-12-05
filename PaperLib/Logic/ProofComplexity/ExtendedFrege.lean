@@ -70,7 +70,9 @@ theorem propConst_def (b : Bool) : (propConst b : PropFormula σ) = if b then .t
   rfl
 
 @[simp, grind =] theorem propConst_true : (propConst true : PropFormula σ) = .top := by rfl
+
 @[simp, grind =] theorem propConst_false : (propConst false : PropFormula σ) = .bot := by rfl
+
 @[simp, grind =] theorem eval_propConst (a : σ → Bool) (b : Bool) :
     PropositionalLogic.eval a (propConst b) = b := by cases b <;> rfl
 
@@ -92,19 +94,27 @@ theorem propSize_def (φ : PropFormula σ) :
       | .or φ₁ φ₂ => propSize φ₁ + propSize φ₂ + 1 := by cases φ <;> rfl
 
 @[simp, grind =] theorem propSize_var (x : σ) : propSize (PropFormula.var x) = 1 := by rfl
+
 @[simp, grind =] theorem propSize_top : propSize (PropFormula.top : PropFormula σ) = 1 := by rfl
+
 @[simp, grind =] theorem propSize_bot : propSize (PropFormula.bot : PropFormula σ) = 1 := by rfl
+
 @[simp, grind =] theorem propSize_propConst (b : Bool) :
     propSize (propConst b : PropFormula σ) = 1 := by cases b <;> rfl
+
 @[simp, grind =] theorem propSize_neg (φ : PropFormula σ) :
     propSize (.neg φ) = propSize φ + 1 := by rfl
+
 @[simp, grind =] theorem propSize_and (φ ψ : PropFormula σ) :
     propSize (.and φ ψ) = propSize φ + propSize ψ + 1 := by rfl
+
 @[simp, grind =] theorem propSize_or (φ ψ : PropFormula σ) :
     propSize (.or φ ψ) = propSize φ + propSize ψ + 1 := by rfl
+
 @[simp, grind =] theorem propSize_imp (φ ψ : PropFormula σ) :
     propSize (imp φ ψ) = propSize φ + propSize ψ + 2 := by
   rw [imp_def, propSize_or, propSize_neg]; omega
+
 @[simp, grind =] theorem propSize_iff (φ ψ : PropFormula σ) :
     propSize (PropositionalLogic.iff φ ψ) = 2 * propSize φ + 2 * propSize ψ + 5 := by
   rw [PropositionalLogic.iff_def, propSize_and, propSize_imp, propSize_imp]; omega
@@ -131,20 +141,28 @@ theorem propVars_def [DecidableEq σ] (φ : PropFormula σ) :
 
 @[simp, grind =] theorem propVars_var [DecidableEq σ] (x : σ) :
     propVars (PropFormula.var x) = {x} := by rfl
+
 @[simp, grind =] theorem propVars_top [DecidableEq σ] :
     propVars (PropFormula.top : PropFormula σ) = ∅ := by rfl
+
 @[simp, grind =] theorem propVars_bot [DecidableEq σ] :
     propVars (PropFormula.bot : PropFormula σ) = ∅ := by rfl
+
 @[simp, grind =] theorem propVars_propConst [DecidableEq σ] (b : Bool) :
     propVars (propConst b : PropFormula σ) = ∅ := by cases b <;> rfl
+
 @[simp, grind =] theorem propVars_neg [DecidableEq σ] (φ : PropFormula σ) :
     propVars (.neg φ) = propVars φ := by rfl
+
 @[simp, grind =] theorem propVars_and [DecidableEq σ] (φ ψ : PropFormula σ) :
     propVars (.and φ ψ) = propVars φ ∪ propVars ψ := by rfl
+
 @[simp, grind =] theorem propVars_or [DecidableEq σ] (φ ψ : PropFormula σ) :
     propVars (.or φ ψ) = propVars φ ∪ propVars ψ := by rfl
+
 @[simp, grind =] theorem propVars_imp [DecidableEq σ] (φ ψ : PropFormula σ) :
     propVars (imp φ ψ) = propVars φ ∪ propVars ψ := by rfl
+
 @[simp, grind =] theorem propVars_iff [DecidableEq σ] (φ ψ : PropFormula σ) :
     propVars (PropositionalLogic.iff φ ψ) = propVars φ ∪ propVars ψ := by
   rw [PropositionalLogic.iff_def, propVars_and, propVars_imp, propVars_imp,
@@ -169,20 +187,28 @@ theorem propSubst_def (f : σ → PropFormula τ) (φ : PropFormula σ) :
 
 @[simp, grind =] theorem propSubst_var (f : σ → PropFormula τ) (x : σ) :
     propSubst f (.var x) = f x := by rfl
+
 @[simp, grind =] theorem propSubst_top (f : σ → PropFormula τ) :
     propSubst f .top = .top := by rfl
+
 @[simp, grind =] theorem propSubst_bot (f : σ → PropFormula τ) :
     propSubst f .bot = .bot := by rfl
+
 @[simp, grind =] theorem propSubst_propConst (f : σ → PropFormula τ) (b : Bool) :
     propSubst f (propConst b) = propConst b := by cases b <;> rfl
+
 @[simp, grind =] theorem propSubst_neg (f : σ → PropFormula τ) (φ : PropFormula σ) :
     propSubst f (.neg φ) = .neg (propSubst f φ) := by rfl
+
 @[simp, grind =] theorem propSubst_and (f : σ → PropFormula τ) (φ ψ : PropFormula σ) :
     propSubst f (.and φ ψ) = .and (propSubst f φ) (propSubst f ψ) := by rfl
+
 @[simp, grind =] theorem propSubst_or (f : σ → PropFormula τ) (φ ψ : PropFormula σ) :
     propSubst f (.or φ ψ) = .or (propSubst f φ) (propSubst f ψ) := by rfl
+
 @[simp, grind =] theorem propSubst_imp (f : σ → PropFormula τ) (φ ψ : PropFormula σ) :
     propSubst f (imp φ ψ) = imp (propSubst f φ) (propSubst f ψ) := by rfl
+
 @[simp, grind =] theorem propSubst_iff (f : σ → PropFormula τ) (φ ψ : PropFormula σ) :
     propSubst f (PropositionalLogic.iff φ ψ) =
       PropositionalLogic.iff (propSubst f φ) (propSubst f ψ) := by rfl
@@ -203,16 +229,23 @@ theorem propRelabel_def (f : σ → τ) (φ : PropFormula σ) :
 
 @[simp, grind =] theorem propRelabel_var (f : σ → τ) (x : σ) :
     propRelabel f (.var x) = .var (f x) := by rfl
+
 @[simp, grind =] theorem propRelabel_top (f : σ → τ) : propRelabel f .top = .top := by rfl
+
 @[simp, grind =] theorem propRelabel_bot (f : σ → τ) : propRelabel f .bot = .bot := by rfl
+
 @[simp, grind =] theorem propRelabel_neg (f : σ → τ) (φ : PropFormula σ) :
     propRelabel f (.neg φ) = .neg (propRelabel f φ) := by rfl
+
 @[simp, grind =] theorem propRelabel_and (f : σ → τ) (φ ψ : PropFormula σ) :
     propRelabel f (.and φ ψ) = .and (propRelabel f φ) (propRelabel f ψ) := by rfl
+
 @[simp, grind =] theorem propRelabel_or (f : σ → τ) (φ ψ : PropFormula σ) :
     propRelabel f (.or φ ψ) = .or (propRelabel f φ) (propRelabel f ψ) := by rfl
+
 @[simp, grind =] theorem propRelabel_imp (f : σ → τ) (φ ψ : PropFormula σ) :
     propRelabel f (imp φ ψ) = imp (propRelabel f φ) (propRelabel f ψ) := by rfl
+
 @[simp, grind =] theorem propRelabel_iff (f : σ → τ) (φ ψ : PropFormula σ) :
     propRelabel f (PropositionalLogic.iff φ ψ) =
       PropositionalLogic.iff (propRelabel f φ) (propRelabel f ψ) := by rfl
@@ -220,8 +253,10 @@ theorem propRelabel_def (f : σ → τ) (φ : PropFormula σ) :
 @[simp, grind =] theorem eval_propRelabel (f : σ → τ) (φ : PropFormula σ) (a : τ → Bool) :
     PropositionalLogic.eval a (propRelabel f φ) = PropositionalLogic.eval (a ∘ f) φ := by
   rw [propRelabel_def, eval_propSubst]; rfl
+
 @[simp, grind =] theorem propSize_propRelabel (f : σ → τ) (φ : PropFormula σ) :
     propSize (propRelabel f φ) = propSize φ := by induction φ <;> simp [*]
+
 @[simp, grind =] theorem propVars_propRelabel [DecidableEq σ] [DecidableEq τ] (f : σ → τ)
     (φ : PropFormula σ) : propVars (propRelabel f φ) = (propVars φ).image f := by
   induction φ <;> simp [Finset.image_union, *]
@@ -264,20 +299,28 @@ theorem toModPFormula_def (p : ℕ) (φ : PropFormula σ) :
 
 @[simp, grind =] theorem toModPFormula_var (p : ℕ) (x : σ) :
     toModPFormula p (.var x) = .var x := by rfl
+
 @[simp, grind =] theorem toModPFormula_top (p : ℕ) :
     toModPFormula p (.top : PropFormula σ) = .const true := by rfl
+
 @[simp, grind =] theorem toModPFormula_bot (p : ℕ) :
     toModPFormula p (.bot : PropFormula σ) = .const false := by rfl
+
 @[simp, grind =] theorem toModPFormula_propConst (p : ℕ) (b : Bool) :
     toModPFormula p (propConst b : PropFormula σ) = .const b := by cases b <;> rfl
+
 @[simp, grind =] theorem toModPFormula_neg (p : ℕ) (φ : PropFormula σ) :
     toModPFormula p (.neg φ) = (toModPFormula p φ).neg := by rfl
+
 @[simp, grind =] theorem toModPFormula_and (p : ℕ) (φ ψ : PropFormula σ) :
     toModPFormula p (.and φ ψ) = (toModPFormula p φ).and (toModPFormula p ψ) := by rfl
+
 @[simp, grind =] theorem toModPFormula_or (p : ℕ) (φ ψ : PropFormula σ) :
     toModPFormula p (.or φ ψ) = (toModPFormula p φ).or (toModPFormula p ψ) := by rfl
+
 @[simp, grind =] theorem toModPFormula_imp (p : ℕ) (φ ψ : PropFormula σ) :
     toModPFormula p (imp φ ψ) = (toModPFormula p φ).imp (toModPFormula p ψ) := by rfl
+
 @[simp, grind =] theorem toModPFormula_iff (p : ℕ) (φ ψ : PropFormula σ) :
     toModPFormula p (PropositionalLogic.iff φ ψ) =
       (toModPFormula p φ).iff (toModPFormula p ψ) := by rfl
@@ -313,16 +356,22 @@ theorem instProp_def (ρ : ℕ → PropFormula σ) (s : DeMorganSchema) :
 
 @[simp, grind =] theorem instProp_const (ρ : ℕ → PropFormula σ) (b : Bool) :
     instProp ρ (.const b) = propConst b := by rfl
+
 @[simp, grind =] theorem instProp_var (ρ : ℕ → PropFormula σ) (n : ℕ) :
     instProp ρ (.var n) = ρ n := by rfl
+
 @[simp, grind =] theorem instProp_neg (ρ : ℕ → PropFormula σ) (s : DeMorganSchema) :
     instProp ρ s.neg = .neg (instProp ρ s) := by rfl
+
 @[simp, grind =] theorem instProp_or (ρ : ℕ → PropFormula σ) (s₁ s₂ : DeMorganSchema) :
     instProp ρ (s₁.or s₂) = .or (instProp ρ s₁) (instProp ρ s₂) := by rfl
+
 @[simp, grind =] theorem instProp_and (ρ : ℕ → PropFormula σ) (s₁ s₂ : DeMorganSchema) :
     instProp ρ (s₁.and s₂) = .and (instProp ρ s₁) (instProp ρ s₂) := by rfl
+
 @[simp, grind =] theorem instProp_imp (ρ : ℕ → PropFormula σ) (s₁ s₂ : DeMorganSchema) :
     instProp ρ (s₁.imp s₂) = PropositionalLogic.imp (instProp ρ s₁) (instProp ρ s₂) := by rfl
+
 @[simp, grind =] theorem instProp_iff (ρ : ℕ → PropFormula σ) (s₁ s₂ : DeMorganSchema) :
     instProp ρ (s₁.iff s₂) = PropositionalLogic.iff (instProp ρ s₁) (instProp ρ s₂) := by rfl
 
@@ -362,27 +411,33 @@ variable {F : FregeCalculus} {σ : Type*} {H : Finset (PropFormula σ)}
 
 /-- Number of lines (proof steps) in a Frege derivation. -/
 def steps (π : FregeProof F H) : ℕ := π.lines.length
+
 /-- Definitional expansion of `FregeProof.steps`. -/
 theorem steps_def (π : FregeProof F H) : π.steps = π.lines.length := by rfl
 
 /-- Total syntactic size of a Frege derivation. -/
 def size (π : FregeProof F H) : ℕ := (π.lines.map propSize).sum
+
 /-- Definitional expansion of `FregeProof.size`. -/
 theorem size_def (π : FregeProof F H) : π.size = (π.lines.map propSize).sum := by rfl
 
 /-- Predicate asserting that `π` derives `φ`. -/
 def Proves (π : FregeProof F H) (φ : PropFormula σ) : Prop := φ ∈ π.lines
+
 /-- Definitional expansion of `FregeProof.Proves`. -/
 theorem proves_def (π : FregeProof F H) (φ : PropFormula σ) : π.Proves φ = (φ ∈ π.lines) := by rfl
+
 /-- Characterization of `FregeProof.Proves`. -/
 @[simp, grind =] theorem proves_iff (π : FregeProof F H) (φ : PropFormula σ) :
     π.Proves φ ↔ φ ∈ π.lines := by rfl
 
 /-- Predicate asserting that `π` is a refutation of `H` (derives `PropFormula.bot`). -/
 def IsRefutation (π : FregeProof F H) : Prop := PropFormula.bot ∈ π.lines
+
 /-- Definitional expansion of `FregeProof.IsRefutation`. -/
 theorem isRefutation_def (π : FregeProof F H) :
     π.IsRefutation = (PropFormula.bot ∈ π.lines) := by rfl
+
 /-- Characterization of `FregeProof.IsRefutation`. -/
 @[simp, grind =] theorem isRefutation_iff (π : FregeProof F H) :
     π.IsRefutation ↔ PropFormula.bot ∈ π.lines := by rfl
@@ -433,8 +488,10 @@ def append (π₁ π₂ : FregeProof F H) : FregeProof F H where
 
 @[simp, grind =] theorem lines_append (π₁ π₂ : FregeProof F H) :
     (π₁.append π₂).lines = π₁.lines ++ π₂.lines := by rfl
+
 @[simp, grind =] theorem steps_append (π₁ π₂ : FregeProof F H) :
     (π₁.append π₂).steps = π₁.steps + π₂.steps := by simp [steps_def]
+
 @[simp, grind =] theorem size_append (π₁ π₂ : FregeProof F H) :
     (π₁.append π₂).size = π₁.size + π₂.size := by simp [size_def]
 
@@ -507,29 +564,35 @@ variable {F : FregeCalculus} {σ : Type*} [DecidableEq σ] {H : Finset (PropForm
 
 /-- Number of lines (proof steps) in an Extended Frege derivation. -/
 def steps (π : ExtendedFregeProof F H) : ℕ := π.lines.length
+
 /-- Definitional expansion of `ExtendedFregeProof.steps`. -/
 theorem steps_def (π : ExtendedFregeProof F H) : π.steps = π.lines.length := by rfl
 
 /-- Total syntactic size of an Extended Frege derivation. -/
 def size (π : ExtendedFregeProof F H) : ℕ := (π.lines.map propSize).sum
+
 /-- Definitional expansion of `ExtendedFregeProof.size`. -/
 theorem size_def (π : ExtendedFregeProof F H) :
     π.size = (π.lines.map propSize).sum := by rfl
 
 /-- Predicate asserting that `π` derives `φ`. -/
 def Proves (π : ExtendedFregeProof F H) (φ : PropFormula σ) : Prop := φ ∈ π.lines
+
 /-- Definitional expansion of `ExtendedFregeProof.Proves`. -/
 theorem proves_def (π : ExtendedFregeProof F H) (φ : PropFormula σ) :
     π.Proves φ = (φ ∈ π.lines) := by rfl
+
 /-- Characterization of `ExtendedFregeProof.Proves`. -/
 @[simp, grind =] theorem proves_iff (π : ExtendedFregeProof F H) (φ : PropFormula σ) :
     π.Proves φ ↔ φ ∈ π.lines := by rfl
 
 /-- Predicate asserting that `π` is a refutation of `H` (derives `PropFormula.bot`). -/
 def IsRefutation (π : ExtendedFregeProof F H) : Prop := PropFormula.bot ∈ π.lines
+
 /-- Definitional expansion of `ExtendedFregeProof.IsRefutation`. -/
 theorem isRefutation_def (π : ExtendedFregeProof F H) :
     π.IsRefutation = (PropFormula.bot ∈ π.lines) := by rfl
+
 /-- Characterization of `ExtendedFregeProof.IsRefutation`. -/
 @[simp, grind =] theorem isRefutation_iff (π : ExtendedFregeProof F H) :
     π.IsRefutation ↔ PropFormula.bot ∈ π.lines := by rfl
@@ -543,6 +606,7 @@ def empty (F : FregeCalculus) (H : Finset (PropFormula σ)) : ExtendedFregeProof
   valid _ hk := by simp at hk
 
 @[simp, grind =] theorem lines_empty : (empty F H).lines = [] := by rfl
+
 @[simp, grind =] theorem extVars_empty : (empty F H).extVars = ∅ := by rfl
 
 private theorem extVars_mem_append (π : ExtendedFregeProof F H) (φ : PropFormula σ)
@@ -589,6 +653,7 @@ def extendHyp (π : ExtendedFregeProof F H) (φ : PropFormula σ) (hφ : φ ∈ 
 
 @[simp, grind =] theorem lines_extendHyp (π : ExtendedFregeProof F H) (φ : PropFormula σ)
     (hφ : φ ∈ H) : (π.extendHyp φ hφ).lines = π.lines ++ [φ] := by rfl
+
 @[simp, grind =] theorem extVars_extendHyp (π : ExtendedFregeProof F H) (φ : PropFormula σ)
     (hφ : φ ∈ H) : (π.extendHyp φ hφ).extVars = π.extVars := by rfl
 
@@ -615,6 +680,7 @@ def extendRule (π : ExtendedFregeProof F H) (r : FregeRule) (hr : r ∈ F.rules
     (hprem : ∀ s ∈ r.premises, DeMorganSchema.instProp ρ s ∈ π.lines) :
     (π.extendRule r hr ρ hprem).lines = π.lines ++ [DeMorganSchema.instProp ρ r.conclusion] := by
       rfl
+
 @[simp, grind =] theorem extVars_extendRule (π : ExtendedFregeProof F H) (r : FregeRule)
     (hr : r ∈ F.rules) (ρ : ℕ → PropFormula σ)
     (hprem : ∀ s ∈ r.premises, DeMorganSchema.instProp ρ s ∈ π.lines) :
@@ -645,6 +711,7 @@ def extendExt (π : ExtendedFregeProof F H) (q : σ) (ψ : PropFormula σ)
 @[simp, grind =] theorem lines_extendExt (π : ExtendedFregeProof F H) (q : σ) (ψ : PropFormula σ)
     (hH : ∀ χ ∈ H, q ∉ propVars χ) (hψ : q ∉ propVars ψ) (hlines : ∀ χ ∈ π.lines, q ∉ propVars χ) :
     (π.extendExt q ψ hH hψ hlines).lines = π.lines ++ [PropositionalLogic.iff (.var q) ψ] := by rfl
+
 @[simp, grind =] theorem extVars_extendExt (π : ExtendedFregeProof F H) (q : σ) (ψ : PropFormula σ)
     (hH : ∀ χ ∈ H, q ∉ propVars χ) (hψ : q ∉ propVars ψ) (hlines : ∀ χ ∈ π.lines, q ∉ propVars χ) :
     (π.extendExt q ψ hH hψ hlines).extVars = insert q π.extVars := by rfl
@@ -730,12 +797,15 @@ def FregeProof.toExtendedFregeProof {F : FregeCalculus} {σ : Type*} [DecidableE
 @[simp, grind =] theorem FregeProof.lines_toExtendedFregeProof {F : FregeCalculus} {σ : Type*}
     [DecidableEq σ] {H : Finset (PropFormula σ)} (π : FregeProof F H) :
     π.toExtendedFregeProof.lines = π.lines := by rfl
+
 @[simp, grind =] theorem FregeProof.extVars_toExtendedFregeProof {F : FregeCalculus} {σ : Type*}
     [DecidableEq σ] {H : Finset (PropFormula σ)} (π : FregeProof F H) :
     π.toExtendedFregeProof.extVars = ∅ := by rfl
+
 @[simp, grind =] theorem FregeProof.steps_toExtendedFregeProof {F : FregeCalculus} {σ : Type*}
     [DecidableEq σ] {H : Finset (PropFormula σ)} (π : FregeProof F H) :
     π.toExtendedFregeProof.steps = π.steps := by rfl
+
 @[simp, grind =] theorem FregeProof.size_toExtendedFregeProof {F : FregeCalculus} {σ : Type*}
     [DecidableEq σ] {H : Finset (PropFormula σ)} (π : FregeProof F H) :
     π.toExtendedFregeProof.size = π.size := by rfl
@@ -743,6 +813,7 @@ def FregeProof.toExtendedFregeProof {F : FregeCalculus} {σ : Type*} [DecidableE
 theorem FregeProof.proves_toExtendedFregeProof {F : FregeCalculus} {σ : Type*} [DecidableEq σ]
     {H : Finset (PropFormula σ)} (π : FregeProof F H) (φ : PropFormula σ) :
     π.toExtendedFregeProof.Proves φ ↔ π.Proves φ := by rfl
+
 theorem FregeProof.isRefutation_toExtendedFregeProof {F : FregeCalculus} {σ : Type*}
     [DecidableEq σ] {H : Finset (PropFormula σ)} (π : FregeProof F H) :
     π.toExtendedFregeProof.IsRefutation ↔ π.IsRefutation := by rfl
@@ -750,9 +821,11 @@ theorem FregeProof.isRefutation_toExtendedFregeProof {F : FregeCalculus} {σ : T
 /-- The set of unsatisfiable finite sets of propositional formulas over `σ`. -/
 def UnsatFinset (σ : Type*) : Set (Finset (PropFormula σ)) :=
   {H | ¬ ∃ a : σ → Bool, ∀ φ ∈ H, PropositionalLogic.eval a φ = true}
+
 /-- Definitional expansion of `UnsatFinset`. -/
 theorem unsatFinset_def (σ : Type*) :
     UnsatFinset σ = {H | ¬ ∃ a : σ → Bool, ∀ φ ∈ H, PropositionalLogic.eval a φ = true} := by rfl
+
 /-- Membership characterization for `UnsatFinset`. -/
 @[simp, grind =] theorem mem_unsatFinset_iff {σ : Type*} {H : Finset (PropFormula σ)} :
     H ∈ UnsatFinset σ ↔ ¬ ∃ a : σ → Bool, ∀ φ ∈ H, PropositionalLogic.eval a φ = true := by rfl
@@ -808,8 +881,10 @@ theorem tseitinWireFormula_def {σ : Type*} {n k : ℕ} (hk : k ≤ n) (w : Wire
 
 @[simp, grind =] theorem tseitinWireFormula_const {σ : Type*} {n k : ℕ} (hk : k ≤ n) (b : Bool) :
     tseitinWireFormula (σ := σ) hk (.const b) = propConst b := by rfl
+
 @[simp, grind =] theorem tseitinWireFormula_input {σ : Type*} {n k : ℕ} (hk : k ≤ n) (x : σ) :
     tseitinWireFormula (σ := σ) hk (.input x) = .var (Sum.inl x) := by rfl
+
 @[simp, grind =] theorem tseitinWireFormula_gate {σ : Type*} {n k : ℕ} (hk : k ≤ n) (j : Fin k) :
     tseitinWireFormula (σ := σ) hk (.gate j) =
       .var (Sum.inr ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩) := by rfl
@@ -992,10 +1067,12 @@ def tseitinExtensionProof {σ : Type*} [DecidableEq σ] (C : Circuit σ) (F : Fr
     (F : FregeCalculus) (H : Finset (PropFormula (σ ⊕ Fin C.size)))
     (hH : ∀ i : Fin C.size, ∀ χ ∈ H, Sum.inr i ∉ propVars χ) :
     (tseitinExtensionProof C F H hH).lines = tseitinExtensionAxioms C := by rfl
+
 @[simp, grind =] theorem extVars_tseitinExtensionProof {σ : Type*} [DecidableEq σ] (C : Circuit σ)
     (F : FregeCalculus) (H : Finset (PropFormula (σ ⊕ Fin C.size)))
     (hH : ∀ i : Fin C.size, ∀ χ ∈ H, Sum.inr i ∉ propVars χ) :
     (tseitinExtensionProof C F H hH).extVars = Finset.univ.image Sum.inr := by rfl
+
 @[simp, grind =] theorem steps_tseitinExtensionProof {σ : Type*} [DecidableEq σ] (C : Circuit σ)
     (F : FregeCalculus) (H : Finset (PropFormula (σ ⊕ Fin C.size)))
     (hH : ∀ i : Fin C.size, ∀ χ ∈ H, Sum.inr i ∉ propVars χ) :

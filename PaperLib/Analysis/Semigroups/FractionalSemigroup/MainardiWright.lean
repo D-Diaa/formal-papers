@@ -71,15 +71,19 @@ namespace PaperLib.ProbabilityTheory
 for $\theta > 0$, extended by $0$ on $(-\infty, 0]$. -/
 noncomputable def mainardiWrightDensity (α θ : ℝ) : ℝ :=
   if 0 < θ then (α * θ)⁻¹ * stableSubDensity (2 * α) θ 1 else 0
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.mainardiWrightDensity`. -/
 lemma mainardiWrightDensity_def (α θ : ℝ) : mainardiWrightDensity α θ =
     if 0 < θ then (α * θ)⁻¹ * stableSubDensity (2 * α) θ 1 else 0 := by rfl
+
 /-- Evaluation of `PaperLib.ProbabilityTheory.mainardiWrightDensity` at $\theta = 0$. -/
 @[simp, grind =] theorem mainardiWrightDensity_zero (α : ℝ) : mainardiWrightDensity α 0 = 0 := by
   simp [mainardiWrightDensity_def]
+
 /-- `PaperLib.ProbabilityTheory.mainardiWrightDensity` vanishes on $(-\infty, 0]$. -/
 theorem mainardiWrightDensity_of_nonpos (α : ℝ) {θ : ℝ} (hθ : θ ≤ 0) :
     mainardiWrightDensity α θ = 0 := by rw [mainardiWrightDensity_def, ite_eq_right (not_lt.mpr hθ)]
+
 /-- On $(0, \infty)$, `mainardiWrightDensity α θ = (α * θ)⁻¹ * stableSubDensity (2 * α) θ 1`. -/
 theorem mainardiWrightDensity_of_pos (α : ℝ) {θ : ℝ} (hθ : 0 < θ) :
     mainardiWrightDensity α θ = (α * θ)⁻¹ * stableSubDensity (2 * α) θ 1 := by
@@ -95,6 +99,7 @@ theorem mainardiWrightDensity_nonneg (α θ : ℝ) : 0 ≤ mainardiWrightDensity
     · rw [stableSubDensity_def, ite_eq_left hθ,
         TauCeti.Probability.stablePDFReal_of_invalid (Or.inl (by linarith)), mul_zero]
   · rw [mainardiWrightDensity_of_nonpos α (not_lt.mp hθ)]
+
 /-- For $\alpha \in (0, 1)$, `mainardiWrightDensity α θ > 0` holds if and only if $\theta > 0$. -/
 theorem mainardiWrightDensity_pos_iff {α θ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     0 < mainardiWrightDensity α θ ↔ 0 < θ := by
@@ -102,6 +107,7 @@ theorem mainardiWrightDensity_pos_iff {α θ : ℝ} (hα0 : 0 < α) (hα1 : α <
   · by_contra hle; exact lt_irrefl 0 ((mainardiWrightDensity_of_nonpos α (not_lt.mp hle)) ▸ h)
   · rw [mainardiWrightDensity_of_pos α hθ]; exact mul_pos (inv_pos.mpr (mul_pos hα0 hθ))
       ((stableSubDensity_pos_iff (by linarith) (by linarith) hθ).mpr zero_lt_one)
+
 /-- Borel measurability of `PaperLib.ProbabilityTheory.mainardiWrightDensity` for
 $\alpha \in (0, 1)$. -/
 theorem measurable_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
@@ -114,11 +120,13 @@ theorem measurable_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α <
   rw [heq]; exact (((measurable_const.mul measurable_id).inv).mul
     ((measurable_uncurry_stableSubDensity (by linarith) (by linarith)).comp
       (measurable_id.prodMk measurable_const))).indicator measurableSet_Ioi
+
 /-- Strong measurability of `PaperLib.ProbabilityTheory.mainardiWrightDensity` for
 $\alpha \in (0, 1)$. -/
 theorem stronglyMeasurable_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     StronglyMeasurable (mainardiWrightDensity α) :=
   (measurable_mainardiWrightDensity hα0 hα1).stronglyMeasurable
+
 private lemma lintegral_comp_mul_left_set {f : ℝ → ℝ≥0∞} (hf : Measurable f) {c : ℝ} (hc : 0 < c)
     {S : Set ℝ} (hS : MeasurableSet S) :
     (∫⁻ s in (fun s : ℝ ↦ c * s) ⁻¹' S, f (c * s)) = ENNReal.ofReal c⁻¹ * ∫⁻ y in S, f y := by
@@ -128,6 +136,7 @@ private lemma lintegral_comp_mul_left_set {f : ℝ → ℝ≥0∞} (hf : Measura
   have h1 := lintegral_map (μ := volume) (hf.indicator hS) hm
   rw [hvol, lintegral_smul_measure, smul_eq_mul, lintegral_indicator hS] at h1
   rw [h1, ← lintegral_indicator (hm hS)]; rfl
+
 private lemma stableSubDensity_scale_two_mul {α u t : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hu : 0 < u)
     (ht : 0 < t) : stableSubDensity (2 * α) u t = t⁻¹ * stableSubDensity (2 * α) (u / t ^ α) 1 := by
   have h2α0 : 0 < 2 * α := by linarith
@@ -181,6 +190,7 @@ private lemma stableSubDensity_scale_two_mul {α u t : ℝ} (hα0 : 0 < α) (hα
       (continuous_id.div_const t))).continuousOn
     (continuous_stableSubDensity (2 * α) u).continuousOn ht
   simpa [div_self ht.ne'] using hpt.symm
+
 /-- Unit-time stable-subordinator representation: for $\alpha \in (0, 1)$ and $\theta > 0$,
 $\phi_\alpha(\theta) = \alpha^{-1} \theta^{-1 - 1/\alpha} \eta_{2\alpha}(1, \theta^{-1/\alpha})$. -/
 theorem mainardiWrightDensity_eq_stableSubDensity_inv_rpow {α θ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -195,6 +205,7 @@ theorem mainardiWrightDensity_eq_stableSubDensity_inv_rpow {α θ : ℝ} (hα0 :
     rw [hsc, ← mul_assoc, ← Real.rpow_add hθ, neg_add_cancel, Real.rpow_zero, one_mul]
   rw [mainardiWrightDensity_of_pos α hθ, hmul, mul_inv, ← mul_assoc, mul_assoc α⁻¹,
     ← Real.rpow_neg_one θ, ← Real.rpow_add hθ, sub_eq_add_neg]
+
 /-- Self-similar scaling bridge: for $\alpha \in (0, 1)$, $u > 0$, and $t > 0$,
 $\eta_{2\alpha}(u, t) = t^{-1 - \alpha} \alpha u\,\phi_\alpha(t^{-\alpha} u)$. -/
 theorem stableSubDensity_eq_mainardiWrightDensity {α u t : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -212,6 +223,7 @@ theorem stableSubDensity_eq_mainardiWrightDensity {α u t : ℝ} (hα0 : 0 < α)
           field_simp [hα0.ne', hu.ne', ht_ne]
       _ = t⁻¹ := by rw [ht_pow, mul_inv_cancel₀ (mul_pos hα0 hu).ne', mul_one]
   rw [← mul_assoc, hcancel]
+
 /-- Rescaled subordination identity $t^\alpha \eta_{2\alpha}(t^\alpha \theta, t) =
 t^{\alpha - 1} \alpha \theta\,\phi_\alpha(\theta)$ for $\alpha \in (0, 1)$ and $\theta, t > 0$. -/
 theorem rpow_mul_stableSubDensity_eq_mainardiWrightDensity {α θ t : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -223,6 +235,7 @@ theorem rpow_mul_stableSubDensity_eq_mainardiWrightDensity {α θ t : ℝ} (hα0
   have hpow : t ^ α * (t ^ (-1 - α) * t ^ α) = t ^ (α - 1) := by
     rw [← Real.rpow_add ht, ← Real.rpow_add ht]; congr 1; ring
   rw [hθ_eq]; linear_combination α * θ * mainardiWrightDensity α θ * hpow
+
 /-- Continuity of `mainardiWrightDensity α` on $(0, \infty)$ for $\alpha \in (0, 1)$. -/
 theorem continuousOn_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     ContinuousOn (mainardiWrightDensity α) (Ioi 0) := by
@@ -232,6 +245,7 @@ theorem continuousOn_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α
     (ContinuousOn.rpow_const continuousOn_id fun θ hθ ↦ Or.inl (mem_Ioi.mp hθ).ne')).mul
     ((continuous_stableSubDensity (2 * α) 1).comp_continuousOn
       (ContinuousOn.rpow_const continuousOn_id fun θ hθ ↦ Or.inl (mem_Ioi.mp hθ).ne'))
+
 private lemma rpow_mul_mainardiWrightDensity_eq_comp {α β θ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hθ : 0 < θ) : (|(-α⁻¹)| * θ ^ (-α⁻¹ - 1)) •
       ((θ ^ (-α⁻¹)) ^ (-α * β) * stableSubDensity (2 * α) 1 (θ ^ (-α⁻¹))) =
@@ -240,6 +254,7 @@ private lemma rpow_mul_mainardiWrightDensity_eq_comp {α β θ : ℝ} (hα0 : 0 
     show -α⁻¹ * (-α * β) = β by field_simp [hα0.ne'],
     mainardiWrightDensity_eq_stableSubDensity_inv_rpow hα0 hα1 hθ,
     show -α⁻¹ - 1 = -1 - α⁻¹ by ring]; ring
+
 /-- Integrability of `mainardiWrightDensity α` on $(0, \infty)$ for $\alpha \in (0, 1)$. -/
 theorem integrableOn_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     IntegrableOn (mainardiWrightDensity α) (Ioi 0) :=
@@ -247,17 +262,20 @@ theorem integrableOn_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α
     (neg_ne_zero.mpr (inv_ne_zero hα0.ne'))).mpr (integrableOn_stableSubDensity (2 * α) 1))
     (fun _ hθ ↦ by simpa using rpow_mul_mainardiWrightDensity_eq_comp (β := 0) hα0 hα1 hθ)
     measurableSet_Ioi
+
 private lemma indicator_Ioi_mainardiWrightDensity (α : ℝ) :
     (Ioi (0 : ℝ)).indicator (mainardiWrightDensity α) = mainardiWrightDensity α := by
   ext θ; by_cases hθ : 0 < θ
   · exact indicator_of_mem hθ _
   · rw [indicator_of_notMem hθ, mainardiWrightDensity_of_nonpos α (not_lt.mp hθ)]
+
 /-- Global Lebesgue integrability of `mainardiWrightDensity α` on $\mathbb{R}$ for
 $\alpha \in (0, 1)$. -/
 theorem integrable_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     Integrable (mainardiWrightDensity α) :=
   (integrable_indicator_iff measurableSet_Ioi).mpr (integrableOn_mainardiWrightDensity hα0 hα1)
     |> (indicator_Ioi_mainardiWrightDensity α ▸ ·)
+
 /-- Probability normalization $\int_0^\infty \phi_\alpha(\theta)\,\mathrm{d}\theta = 1$ for
 $\alpha \in (0, 1)$. -/
 theorem integral_mainardiWrightDensity_Ioi {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
@@ -269,6 +287,7 @@ theorem integral_mainardiWrightDensity_Ioi {α : ℝ} (hα0 : 0 < α) (hα1 : α
   rw [hcongr, integral_comp_rpow_Ioi (stableSubDensity (2 * α) 1)
       (neg_ne_zero.mpr (inv_ne_zero hα0.ne')),
     setIntegral_stableSubDensity_Ioi (by linarith) (by linarith) zero_lt_one]
+
 /-- Global probability normalization $\int_{\mathbb{R}} \phi_\alpha(\theta)\,\mathrm{d}\theta = 1$
 for $\alpha \in (0, 1)$. -/
 theorem integral_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
@@ -287,6 +306,7 @@ private lemma integrableOn_exp_neg_mul_stableSubDensity {α u z : ℝ} (hz : 0 �
   rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_pos _).le (stableSubDensity_nonneg _ _ _))]
   exact mul_le_of_le_one_left (stableSubDensity_nonneg _ _ _)
     (Real.exp_le_one_iff.mpr (by nlinarith [hz, (mem_Ioi.mp hs).le]))
+
 private lemma integrableOn_rpow_mul_exp_neg_mul_Ioi {a q : ℝ} (ha : 0 < a) (hq : -1 < q) :
     IntegrableOn (fun z : ℝ ↦ z ^ q * Real.exp (-(a * z))) (Ioi 0) := by
   have h0 : IntegrableOn (fun w : ℝ ↦ w ^ q * Real.exp (-w)) (Ioi 0) := by
@@ -295,6 +315,7 @@ private lemma integrableOn_rpow_mul_exp_neg_mul_Ioi {a q : ℝ} (ha : 0 < a) (hq
     (fun w : ℝ ↦ w ^ q * Real.exp (-w)) 0 ha).mpr (by simpa using h0)
   refine IntegrableOn.congr_fun (h1.const_mul (a ^ q)⁻¹) (fun z hz ↦ ?_) measurableSet_Ioi
   rw [Real.mul_rpow ha.le (mem_Ioi.mp hz).le]; field_simp [(Real.rpow_pos_of_pos ha q).ne']
+
 private lemma integrableOn_and_integral_of_lintegral {f : ℝ → ℝ} {I : ℝ}
     (hm : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
     (hnn : 0 ≤ᵐ[volume.restrict (Ioi (0 : ℝ))] f) (hI : 0 ≤ I)
@@ -307,6 +328,7 @@ private lemma integrableOn_and_integral_of_lintegral {f : ℝ → ℝ} {I : ℝ}
   exact ⟨hint, by rw [← ENNReal.toReal_ofReal hI, ← hlint,
     ← ofReal_integral_eq_lintegral_ofReal hint hnn,
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn)]⟩
+
 private lemma lintegral_mul_stableSubDensity_eq {α c : ℝ} {g k : ℝ → ℝ} {φ : ℝ → ℝ → ℝ}
     (hc : 0 ≤ c) (hk : Measurable k) (hk_nn : ∀ z > 0, 0 ≤ k z)
     (hφ : Measurable (Function.uncurry φ)) (hφ_nn : ∀ s > 0, ∀ z > 0, 0 ≤ φ z s)
@@ -345,6 +367,7 @@ private lemma lintegral_mul_stableSubDensity_eq {α c : ℝ} {g k : ℝ → ℝ}
       (ae_restrict_of_forall_mem measurableSet_Ioi fun s hs ↦
         mul_nonneg (hφ_nn s hs z hz) (stableSubDensity_nonneg _ _ _)),
     ← ENNReal.ofReal_mul (hk_nn z hz)]
+
 private lemma lintegral_rpow_neg_mul_stableSubDensity {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hβ : 0 < β) :
     (∫⁻ s in Ioi (0 : ℝ), ENNReal.ofReal (s ^ (-α * β) * stableSubDensity (2 * α) 1 s)) =
@@ -386,6 +409,7 @@ private lemma lintegral_rpow_neg_mul_stableSubDensity {α β : ℝ} (hα0 : 0 < 
   rw [hrα, show 1 + β = β + 1 by ring, show 1 + α * β = r + 1 by dsimp [r]; ring,
     Real.Gamma_add_one hβ.ne', Real.Gamma_add_one hr.ne']; dsimp [r]
   field_simp [hα0.ne', hβ.ne', hΓr.ne']
+
 private lemma lintegral_rpow_pos_mul_stableSubDensity {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hβ0 : β < 0) (hβ1 : -1 < β) :
     (∫⁻ s in Ioi (0 : ℝ), ENNReal.ofReal (s ^ (-α * β) * stableSubDensity (2 * α) 1 s)) =
@@ -441,6 +465,7 @@ private lemma lintegral_rpow_pos_mul_stableSubDensity {α β : ℝ} (hα0 : 0 < 
   rw [show 1 - γ / α = 1 + β by dsimp [γ]; field_simp [hα0.ne']; ring,
     show 1 - γ = 1 + α * β by dsimp [γ]; ring]
   field_simp [hγ0.ne', (Real.Gamma_pos_of_pos (by linarith : 0 < 1 + α * β)).ne']
+
 private lemma integrableOn_and_integral_rpow_stableSubDensity {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hβ : -1 < β) : IntegrableOn (fun s : ℝ ↦ s ^ (-α * β) * stableSubDensity (2 * α) 1 s) (Ioi 0) ∧
       (∫ s in Ioi (0 : ℝ), s ^ (-α * β) * stableSubDensity (2 * α) 1 s) =
@@ -459,6 +484,7 @@ private lemma integrableOn_and_integral_rpow_stableSubDensity {α β : ℝ} (hα
         (ae_of_all _ fun _ ↦ stableSubDensity_nonneg _ _ _),
       setIntegral_stableSubDensity_Ioi (by linarith) (by linarith) zero_lt_one]
   · exact lintegral_rpow_neg_mul_stableSubDensity hα0 hα1 hgt
+
 /-- Fractional moment integrability of `mainardiWrightDensity α` for $\alpha \in (0, 1)$,
 $\beta > -1$. -/
 theorem integrableOn_rpow_mul_mainardiWrightDensity {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -468,6 +494,7 @@ theorem integrableOn_rpow_mul_mainardiWrightDensity {α β : ℝ} (hα0 : 0 < α
       (neg_ne_zero.mpr (inv_ne_zero hα0.ne'))).mpr
       (integrableOn_and_integral_rpow_stableSubDensity hα0 hα1 hβ).1)
     (fun _ hθ ↦ rpow_mul_mainardiWrightDensity_eq_comp hα0 hα1 hθ) measurableSet_Ioi
+
 /-- Exact fractional moment formula $\int_0^\infty \theta^\beta \phi_\alpha(\theta)\,
 \mathrm{d}\theta = \Gamma(1 + \beta) / \Gamma(1 + \alpha \beta)$ for $\alpha \in (0, 1)$ and
 $\beta > -1$. -/
@@ -482,6 +509,7 @@ theorem integral_rpow_mul_mainardiWrightDensity {α β : ℝ} (hα0 : 0 < α) (h
   rw [hcongr, integral_comp_rpow_Ioi (fun s : ℝ ↦ s ^ (-α * β) * stableSubDensity (2 * α) 1 s)
       (neg_ne_zero.mpr (inv_ne_zero hα0.ne')),
     (integrableOn_and_integral_rpow_stableSubDensity hα0 hα1 hβ).2]
+
 /-- First-moment integrability $\theta \mapsto \theta \phi_\alpha(\theta) \in L^1(0, \infty)$ for
 $\alpha \in (0, 1)$. -/
 theorem integrableOn_id_mul_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
@@ -489,6 +517,7 @@ theorem integrableOn_id_mul_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (h�
   IntegrableOn.congr_fun
     (integrableOn_rpow_mul_mainardiWrightDensity (β := 1) hα0 hα1 (by norm_num))
     (fun _ _ ↦ by rw [Real.rpow_one]) measurableSet_Ioi
+
 /-- First-moment evaluation $\int_0^\infty \theta \phi_\alpha(\theta)\,\mathrm{d}\theta =
 \Gamma(1 + \alpha)^{-1}$ for $\alpha \in (0, 1)$. -/
 theorem integral_id_mul_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
@@ -498,6 +527,7 @@ theorem integral_id_mul_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 :
     setIntegral_congr_fun measurableSet_Ioi fun θ _ ↦ by rw [Real.rpow_one]
   rw [hcongr, integral_rpow_mul_mainardiWrightDensity (β := 1) hα0 hα1 (by norm_num),
     Real.Gamma_add_one one_ne_zero, Real.Gamma_one, mul_one, mul_one, one_div]
+
 /-- Normalized first-moment evaluation
 $\alpha \int_0^\infty \theta \phi_\alpha(\theta)\,\mathrm{d}\theta = \Gamma(\alpha)^{-1}$ for
 $\alpha \in (0, 1)$. -/
@@ -505,6 +535,7 @@ theorem alpha_mul_integral_id_mul_mainardiWrightDensity {α : ℝ} (hα0 : 0 < �
     α * ∫ θ in Ioi (0 : ℝ), θ * mainardiWrightDensity α θ = (Real.Gamma α)⁻¹ := by
   rw [integral_id_mul_mainardiWrightDensity hα0 hα1, add_comm 1 α, Real.Gamma_add_one hα0.ne',
     mul_inv, ← mul_assoc, mul_inv_cancel₀ hα0.ne', one_mul]
+
 /-- Critical $\beta = -1$ sharpness: for $\alpha \in (0, 1)$, $\theta \mapsto \theta^{-1}
 \phi_\alpha(\theta)$ is not integrable on $(0, \infty)$. -/
 theorem not_integrableOn_inv_mul_mainardiWrightDensity {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
@@ -558,12 +589,14 @@ private lemma norm_exp_neg_mul_mw_le {α ξ θ : ℝ} (hξ : 0 ≤ ξ) (hθ : 0 
   rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_pos _).le (mainardiWrightDensity_nonneg α θ))]
   exact mul_le_of_le_one_left (mainardiWrightDensity_nonneg α θ)
     (Real.exp_le_one_iff.mpr (by nlinarith))
+
 private lemma norm_id_mul_exp_neg_mul_mw_le {α ξ θ : ℝ} (hξ : 0 ≤ ξ) (hθ : 0 ≤ θ) :
     ‖θ * Real.exp (-ξ * θ) * mainardiWrightDensity α θ‖ ≤ θ * mainardiWrightDensity α θ := by
   rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg hθ (Real.exp_pos _).le)
     (mainardiWrightDensity_nonneg α θ)), mul_right_comm]
   exact mul_le_of_le_one_right (mul_nonneg hθ (mainardiWrightDensity_nonneg α θ))
     (Real.exp_le_one_iff.mpr (by nlinarith))
+
 /-- Integrability of $\theta \mapsto \mathrm{e}^{-\xi \theta} \phi_\alpha(\theta)$ on $(0, \infty)$
 for $\alpha \in (0, 1)$ and $\xi \ge 0$. -/
 theorem integrableOn_exp_neg_mul_mainardiWrightDensity {α ξ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -574,6 +607,7 @@ theorem integrableOn_exp_neg_mul_mainardiWrightDensity {α ξ : ℝ} (hα0 : 0 <
       (measurable_mainardiWrightDensity hα0 hα1)).aestronglyMeasurable)
     (ae_restrict_of_forall_mem measurableSet_Ioi fun _ hθ ↦
       norm_exp_neg_mul_mw_le hξ (mem_Ioi.mp hθ).le)
+
 /-- Integrability of $\theta \mapsto \theta \mathrm{e}^{-\xi \theta} \phi_\alpha(\theta)$ on
 $(0, \infty)$ for $\alpha \in (0, 1)$ and $\xi \ge 0$. -/
 theorem integrableOn_id_mul_exp_neg_mul_mainardiWrightDensity {α ξ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -584,6 +618,7 @@ theorem integrableOn_id_mul_exp_neg_mul_mainardiWrightDensity {α ξ : ℝ} (hα
       (measurable_mainardiWrightDensity hα0 hα1)).aestronglyMeasurable)
     (ae_restrict_of_forall_mem measurableSet_Ioi fun _ hθ ↦
       norm_id_mul_exp_neg_mul_mw_le hξ (mem_Ioi.mp hθ).le)
+
 /-- First-moment Mittag-Leffler Laplace transform
 $\alpha \int_0^\infty \theta \mathrm{e}^{-\xi \theta} \phi_\alpha(\theta)\,\mathrm{d}\theta
 = E_{\alpha, \alpha}(-\xi)$ for $\alpha \in (0, 1)$ and $\xi \ge 0$. -/
@@ -599,6 +634,7 @@ theorem alpha_mul_integral_id_mul_exp_neg_mul_mainardiWrightDensity {α ξ : ℝ
     refine setIntegral_congr_fun measurableSet_Ioi fun θ hθ ↦ ?_
     have hθ_pos : 0 < θ := mem_Ioi.mp hθ
     rw [mainardiWrightDensity_of_pos α hθ_pos]; field_simp [hα0.ne', hθ_pos.ne']
+
 /-- Mittag-Leffler Laplace transform $\int_0^\infty \mathrm{e}^{-\xi \theta} \phi_\alpha(\theta)\,
 \mathrm{d}\theta = E_{\alpha, 1}(-\xi)$ for $\alpha \in (0, 1)$ and $\xi \ge 0$. -/
 theorem integral_exp_neg_mul_mainardiWrightDensity {α ξ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -673,6 +709,7 @@ theorem riemannLiouvilleIntegrable_stableSubDensity {α u t : ℝ} (hα1 : α < 
     MeasureTheory.RiemannLiouvilleIntegrable (1 - α) 0 (fun s ↦ stableSubDensity (2 * α) u s) t :=
   MeasureTheory.ContinuousOn.riemannLiouvilleIntegrable (sub_pos.mpr hα1)
     (continuous_stableSubDensity (2 * α) u).continuousOn
+
 private lemma continuousOn_rl_stableSubDensity {α : ℝ} (hα1 : α < 1) (u : ℝ) :
     ContinuousOn (MeasureTheory.riemannLiouvilleIntegral (1 - α) 0
       (fun τ ↦ stableSubDensity (2 * α) u τ)) (Ioi 0) := fun t₀ ht₀ ↦
@@ -680,6 +717,7 @@ private lemma continuousOn_rl_stableSubDensity {α : ℝ} (hα1 : α < 1) (u : �
     (by linarith [mem_Ioi.mp ht₀] : (0 : ℝ) ≤ t₀ + 1)
     (continuous_stableSubDensity (2 * α) u).continuousOn).continuousAt
     (Icc_mem_nhds (mem_Ioi.mp ht₀) (by linarith))).continuousWithinAt
+
 private lemma integrableOn_and_laplace_rl_stableSubDensity {α u s : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hu : 0 < u) (hs : 0 < s) :
     IntegrableOn (fun t : ℝ ↦ Real.exp (-(s * t)) * MeasureTheory.riemannLiouvilleIntegral (1 - α) 0
@@ -776,6 +814,7 @@ private lemma integrableOn_and_laplace_rl_stableSubDensity {α u s : ℝ} (hα0 
         fun _ _ ↦ stableSubDensity_nonneg _ _ _))
     (mul_nonneg (Real.rpow_nonneg hs.le _) (Real.exp_pos _).le) ?_
   rw [hlhs, lintegral_lintegral_swap (f := fun t τ ↦ K (t, τ)) hK_meas.aemeasurable, hrhs]
+
 private lemma integrableOn_and_laplace_mul_stableSubDensity {α u s : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hu : 0 < u) (hs : 0 < s) : IntegrableOn (fun t : ℝ ↦ Real.exp (-(s * t)) *
         (t / (α * u) * stableSubDensity (2 * α) u t)) (Ioi 0) ∧
@@ -835,6 +874,7 @@ private lemma integrableOn_and_laplace_mul_stableSubDensity {α u s : ℝ} (hα0
     rw [← integral_const_mul]; exact setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ by
       dsimp only [F']; field_simp [hα0.ne', hu.ne']
   rw [hR_eq, hint_eq]; field_simp [hα0.ne', hu.ne']
+
 /-- Riemann–Liouville fractional integral identity $(I_{0^+}^{1 - \alpha} \eta_{2\alpha}(u, \cdot))
 (t) = \frac{t}{\alpha u}\,\eta_{2\alpha}(u, t)$ for $\alpha \in (0, 1)$, $u > 0$, and $t > 0$. -/
 theorem riemannLiouvilleIntegral_stableSubDensity {α u t : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -850,6 +890,7 @@ theorem riemannLiouvilleIntegral_stableSubDensity {α u t : ℝ} (hα0 : 0 < α)
       have hs_pos : 0 < s := lt_of_lt_of_le zero_lt_one hs
       rw [(integrableOn_and_laplace_rl_stableSubDensity hα0 hα1 hu hs_pos).2,
         (integrableOn_and_laplace_mul_stableSubDensity hα0 hα1 hu hs_pos).2]) ht
+
 /-- Equivalent Mainardi–Wright form of `riemannLiouvilleIntegral_stableSubDensity` for
 $\alpha \in (0, 1)$, $\theta > 0$, and $t > 0$. -/
 theorem riemannLiouvilleIntegral_mainardiWrightDensity {α θ t : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -978,6 +1019,7 @@ theorem nonlinear_fractional_gronwall_running_sup {β T c : ℝ} {u Φ : ℝ →
         fractional_gronwall_rpow_mittagLeffler hβ zero_lt_one hc
           (fun s hs ↦ hu_nn s ⟨hs.1.le, hs.2⟩) (hu_cont.intervalIntegrable_of_Icc hT_pos.le)
           hg_nn hg_mono hlin_step ⟨ht_pos, ht.2⟩ le_rfl
+
 /-- Threshold bootstrap for the nonlinear Mittag-Leffler Bihari–Grönwall inequality on $[0, T]$. -/
 theorem nonlinear_fractional_gronwall_threshold {β T c R : ℝ} {u Φ : ℝ → ℝ} (hβ : 0 < β)
     (hT : 0 ≤ T) (hc : 0 ≤ c) (hu_cont : ContinuousOn u (Icc 0 T)) (hu_nn : ∀ t ∈ Icc 0 T, 0 ≤ u t)
@@ -1047,6 +1089,7 @@ theorem nonlinear_fractional_gronwall_threshold {β T c R : ℝ} {u Φ : ℝ →
     exact lt_irrefl R ((hut₀_eq.symm.trans_le (ht₀_le.trans (mul_le_mul_of_nonneg_left hml_T hc)))
       |>.trans_lt hR_lt)
   exact ⟨hbound_of_le t ht fun s hs ↦ (hall_lt s ⟨hs.1, hs.2.trans ht.2⟩).le, hall_lt t ht⟩
+
 /-- Finite-time blowup sharpness without the Mittag-Leffler threshold condition at $\beta = 1$,
 $c = 1$, and $\Phi(z) = \max(z, 0)$. -/
 theorem nonlinear_fractional_gronwall_blowup_sharpness :

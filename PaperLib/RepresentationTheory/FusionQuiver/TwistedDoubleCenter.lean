@@ -84,25 +84,32 @@ private lemma toGradedMap_apply {X Y : TwistedDoubleRep k G ω} (φ : X ⟶ Y) (
     (v : X.gradeSubmodule g) :
     ((toGradedMap φ).app g).hom.hom v = ⟨φ.hom.hom.hom v.1, φ.map_mem_gradeSubmodule g v.2⟩ :=
   rfl
+
 omit [DecidableEq G] in
 private lemma toGradedMap_coe {X Y : TwistedDoubleRep k G ω} (φ : X ⟶ Y) (g : G)
     (v : X.gradeSubmodule g) : (((toGradedMap φ).app g).hom.hom v).1 = φ.hom.hom.hom v.1 := rfl
+
 omit [DecidableEq G] in
 private lemma toGraded_degEquiv_coe {X : TwistedDoubleRep k G ω} {p q : G} (e : p = q)
     (z : (toGraded X).deg p) : (PointedGradedVec.degEquiv (V := toGraded X) e z).1 = z.1 := by
   cases e; rfl
+
 omit [DecidableEq G] in
 private lemma ρGrade_coe (X : TwistedDoubleRep k G ω) (x a b : G) (hab : x * a * x⁻¹ = b)
     (v : X.gradeSubmodule a) : (ρGrade X x a b hab v).1 = X.ρ x v.1 := rfl
 
 private lemma pgv_whiskerLeft (U : PointedGradedVec k G ω) {V W : PointedGradedVec k G ω}
     (f : V ⟶ W) : U ◁ f = PointedGradedVec.whiskerLeft U f := rfl
+
 private lemma pgv_whiskerRight {U V : PointedGradedVec k G ω} (f : U ⟶ V)
     (W : PointedGradedVec k G ω) : f ▷ W = PointedGradedVec.whiskerRight f W := rfl
+
 private lemma pgv_associator (U V W : PointedGradedVec k G ω) :
     α_ U V W = PointedGradedVec.associator U V W := rfl
+
 private lemma pgv_leftUnitor (U : PointedGradedVec k G ω) :
     λ_ U = PointedGradedVec.leftUnitor U := rfl
+
 private lemma pgv_rightUnitor (U : PointedGradedVec k G ω) :
     ρ_ U = PointedGradedVec.rightUnitor U := rfl
 
@@ -1133,6 +1140,7 @@ private def fromProj (Z : Center (PointedGradedVec k G ω)) (g : G) :
     (∀ a : G, Z.1.deg a) →ₗ[k] (∀ a : G, Z.1.deg a) :=
   LinearMap.single k (fun h ↦ (Z.1.deg h : Type (max u v))) g ∘ₗ
     LinearMap.proj (R := k) (φ := fun h ↦ (Z.1.deg h : Type (max u v))) g
+
 private lemma fromProj_apply (Z : Center (PointedGradedVec k G ω)) (g : G)
     (f : ∀ a : G, Z.1.deg a) : fromProj Z g f = Pi.single g (f g) := rfl
 
@@ -1142,6 +1150,7 @@ private def fromRho (Z : Center (PointedGradedVec k G ω)) (x : G) :
     PointedGradedVec.degEquiv (V := Z.1) (show x * (x⁻¹ * g * x) * x⁻¹ = g by group) ∘ₗ
       centerRhoDeg Z x (x⁻¹ * g * x) ∘ₗ
       LinearMap.proj (R := k) (φ := fun h ↦ (Z.1.deg h : Type (max u v))) (x⁻¹ * g * x)
+
 private lemma fromRho_apply (Z : Center (PointedGradedVec k G ω)) (x : G)
     (f : ∀ a : G, Z.1.deg a) (g : G) :
     fromRho Z x f g =
@@ -1419,11 +1428,14 @@ instance instHasFiniteLimits : HasFiniteLimits (TwistedDoubleRep k G ω) := by
   classical
   exact ⟨fun _ ↦ Adjunction.hasLimitsOfShape_of_equivalence
     (twistedDoubleEquivCenter k G ω).functor⟩
+
 instance instHasFiniteBiproducts : HasFiniteBiproducts (TwistedDoubleRep k G ω) :=
   HasFiniteBiproducts.of_hasFiniteProducts
+
 instance instAbelian : Abelian (TwistedDoubleRep k G ω) := by
   classical
   exact abelianOfEquivalence (twistedDoubleEquivCenter k G ω).functor
+
 instance instRigidCategory : RigidCategory (TwistedDoubleRep k G ω) := by
   classical
   have : (twistedDoubleEquivCenter k G ω).functor.Monoidal := by

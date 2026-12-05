@@ -672,47 +672,69 @@ private lemma mul_pow_mul_eq_zero_of_invariant {n d z : Type*} [Fintype n] [Deci
 
 /-- Positive `Fin 2` witness state matrix $A = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$. -/
 def ddpPosAFinTwo : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i ≠ j then 1 else 0
+
 theorem ddpPosAFinTwo_def :
     ddpPosAFinTwo = Matrix.of fun (i j : Fin 2) ↦ if i ≠ j then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpPosAFinTwo_apply (i j : Fin 2) :
     ddpPosAFinTwo i j = if i ≠ j then 1 else 0 := rfl
+
 /-- Positive `Fin 2` witness control matrix $B = \begin{pmatrix} 1 \\ 0 \end{pmatrix}$. -/
 def ddpPosBFinTwo : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun i _ ↦ if i = 0 then 1 else 0
+
 theorem ddpPosBFinTwo_def : ddpPosBFinTwo = Matrix.of fun i _ ↦ if i = 0 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpPosBFinTwo_apply (i : Fin 2) (j : Fin 1) :
     ddpPosBFinTwo i j = if i = 0 then 1 else 0 := rfl
+
 /-- Positive `Fin 2` witness measurement matrix $C = \begin{pmatrix} 0 & 1 \end{pmatrix}$. -/
 def ddpPosCFinTwo : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ j ↦ if j = 1 then 1 else 0
+
 theorem ddpPosCFinTwo_def : ddpPosCFinTwo = Matrix.of fun _ j ↦ if j = 1 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpPosCFinTwo_apply (i : Fin 1) (j : Fin 2) :
     ddpPosCFinTwo i j = if j = 1 then 1 else 0 := rfl
+
 /-- Positive `Fin 2` witness disturbance matrix $D = \begin{pmatrix} 0 \\ 1 \end{pmatrix}$. -/
 def ddpPosDFinTwo : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun i _ ↦ if i = 1 then 1 else 0
+
 theorem ddpPosDFinTwo_def : ddpPosDFinTwo = Matrix.of fun i _ ↦ if i = 1 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpPosDFinTwo_apply (i : Fin 2) (j : Fin 1) :
     ddpPosDFinTwo i j = if i = 1 then 1 else 0 := rfl
+
 /-- Positive `Fin 2` witness regulated output matrix $T = \begin{pmatrix} 1 & 0 \end{pmatrix}$. -/
 def ddpPosTFinTwo : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ j ↦ if j = 0 then 1 else 0
+
 theorem ddpPosTFinTwo_def : ddpPosTFinTwo = Matrix.of fun _ j ↦ if j = 0 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpPosTFinTwo_apply (i : Fin 1) (j : Fin 2) :
     ddpPosTFinTwo i j = if j = 0 then 1 else 0 := rfl
+
 /-- Positive `Fin 2` witness static output-feedback gain $G = (1)$. -/
 def ddpPosGFinTwo : Matrix (Fin 1) (Fin 1) ℝ := 1
+
 theorem ddpPosGFinTwo_def : ddpPosGFinTwo = (1 : Matrix (Fin 1) (Fin 1) ℝ) := rfl
+
 @[simp, grind =] lemma ddpPosGFinTwo_apply (i j : Fin 1) : ddpPosGFinTwo i j = 1 := by
   fin_cases i; fin_cases j; rfl
+
 /-- Intermediate $(A, B)$- and $(C, A)$-invariant subspace $\{x \in \mathbb{R}^2 : x_0 = 0\}$
 for the `Fin 2` positive witness. -/
 def ddpPosSubmoduleFinTwo : Submodule ℝ (Fin 2 → ℝ) := LinearMap.ker ddpPosTFinTwo.mulVecLin
+
 theorem ddpPosSubmoduleFinTwo_def :
     ddpPosSubmoduleFinTwo = LinearMap.ker ddpPosTFinTwo.mulVecLin := rfl
+
 @[simp, grind =] lemma mem_ddpPosSubmoduleFinTwo_iff (x : Fin 2 → ℝ) :
     x ∈ ddpPosSubmoduleFinTwo ↔ x 0 = 0 := by
   simp [ddpPosSubmoduleFinTwo, LinearMap.mem_ker, funext_iff, Matrix.mulVec, dotProduct]
+
 /-- Open-loop decoupling fails on the `Fin 2` positive witness: $T A^1 D \neq 0$. -/
 theorem ddpPosFinTwo_openLoop_ne_zero :
     ddpPosTFinTwo * ddpPosAFinTwo ^ 1 * ddpPosDFinTwo ≠ 0 := by
   intro h; have h00 := congrFun (congrFun h 0) 0; simp [Matrix.mul_apply] at h00
+
 /-- The intermediate subspace `Matrix.ddpPosSubmoduleFinTwo` is proper and nontrivial
 ($\bot < W < \top$). -/
 theorem ddpPosSubmoduleFinTwo_nontrivial :
@@ -772,13 +794,18 @@ theorem ddpPosFinTwo_closedLoop_decoupled :
 /-- Negative `Fin 2` witness state matrix $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$. -/
 def ddpNegAFinTwo : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else 0
+
 theorem ddpNegAFinTwo_def :
     ddpNegAFinTwo = Matrix.of fun (i j : Fin 2) ↦ if i = 0 ∧ j = 1 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpNegAFinTwo_apply (i j : Fin 2) :
     ddpNegAFinTwo i j = if i = 0 ∧ j = 1 then 1 else 0 := rfl
+
 /-- Negative `Fin 2` witness control matrix $B = \begin{pmatrix} 0 \\ 1 \end{pmatrix}$. -/
 def ddpNegBFinTwo : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun i _ ↦ if i = 1 then 1 else 0
+
 theorem ddpNegBFinTwo_def : ddpNegBFinTwo = Matrix.of fun i _ ↦ if i = 1 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpNegBFinTwo_apply (i : Fin 2) (j : Fin 1) :
     ddpNegBFinTwo i j = if i = 1 then 1 else 0 := rfl
 
@@ -818,43 +845,59 @@ $A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{pmatrix}$. -/
 def ddpPosAFinThree : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then 1 else 0
+
 theorem ddpPosAFinThree_def :
     ddpPosAFinThree = Matrix.of fun (i j : Fin 3) ↦
       if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpPosAFinThree_apply (i j : Fin 3) :
     ddpPosAFinThree i j =
       if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then 1 else 0 := rfl
+
 /-- Positive `Fin 3` witness control matrix $B = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}$. -/
 def ddpPosBFinThree : Matrix (Fin 3) (Fin 1) ℝ := Matrix.of fun i _ ↦ if i = 0 then 1 else 0
+
 theorem ddpPosBFinThree_def :
     ddpPosBFinThree = Matrix.of fun i _ ↦ if i = 0 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpPosBFinThree_apply (i : Fin 3) (j : Fin 1) :
     ddpPosBFinThree i j = if i = 0 then 1 else 0 := rfl
+
 /-- Positive `Fin 3` witness measurement matrix $C = \begin{pmatrix} 0 & 1 & 0 \end{pmatrix}$. -/
 def ddpPosCFinThree : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of fun _ j ↦ if j = 1 then 1 else 0
+
 theorem ddpPosCFinThree_def :
     ddpPosCFinThree = Matrix.of fun _ j ↦ if j = 1 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpPosCFinThree_apply (i : Fin 1) (j : Fin 3) :
     ddpPosCFinThree i j = if j = 1 then 1 else 0 := rfl
+
 /-- Positive `Fin 3` witness disturbance matrix $D = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}$. -/
 def ddpPosDFinThree : Matrix (Fin 3) (Fin 1) ℝ := Matrix.of fun i _ ↦ if i = 2 then 1 else 0
+
 theorem ddpPosDFinThree_def :
     ddpPosDFinThree = Matrix.of fun i _ ↦ if i = 2 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpPosDFinThree_apply (i : Fin 3) (j : Fin 1) :
     ddpPosDFinThree i j = if i = 2 then 1 else 0 := rfl
+
 /-- Positive `Fin 3` witness regulated output matrix
 $T = \begin{pmatrix} 1 & 0 & 0 \end{pmatrix}$. -/
 def ddpPosTFinThree : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of fun _ j ↦ if j = 0 then 1 else 0
+
 theorem ddpPosTFinThree_def :
     ddpPosTFinThree = Matrix.of fun _ j ↦ if j = 0 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpPosTFinThree_apply (i : Fin 1) (j : Fin 3) :
     ddpPosTFinThree i j = if j = 0 then 1 else 0 := rfl
 
 /-- Intermediate $(A, B)$- and $(C, A)$-invariant subspace $\{x \in \mathbb{R}^3 : x_0 = 0\}$
 for the `Fin 3` positive witness. -/
 def ddpPosSubmoduleFinThree : Submodule ℝ (Fin 3 → ℝ) := LinearMap.ker ddpPosTFinThree.mulVecLin
+
 theorem ddpPosSubmoduleFinThree_def :
     ddpPosSubmoduleFinThree = LinearMap.ker ddpPosTFinThree.mulVecLin := rfl
+
 @[simp, grind =] lemma mem_ddpPosSubmoduleFinThree_iff (x : Fin 3 → ℝ) :
     x ∈ ddpPosSubmoduleFinThree ↔ x 0 = 0 := by
   simp [ddpPosSubmoduleFinThree, LinearMap.mem_ker, funext_iff, Matrix.mulVec, dotProduct]
@@ -953,9 +996,11 @@ theorem ddpPosFinThree_closedLoop_decoupled :
 $A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 0 \end{pmatrix}$. -/
 def ddpNegAFinThree : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) then 1 else 0
+
 theorem ddpNegAFinThree_def :
     ddpNegAFinThree = Matrix.of fun (i j : Fin 3) ↦
       if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma ddpNegAFinThree_apply (i j : Fin 3) :
     ddpNegAFinThree i j = if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) then 1 else 0 := rfl
 

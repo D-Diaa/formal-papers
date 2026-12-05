@@ -78,30 +78,38 @@ theorem coordSplice_def (S : Set ι) (x y : ∀ i, α i) (i : ι) :
 /-- Evaluating `coordSplice S x y` at `i ∈ S` yields `y i`. -/
 @[simp, grind =] theorem coordSplice_of_mem {S : Set ι} (x y : ∀ i, α i) {i : ι} (hi : i ∈ S) :
     coordSplice S x y i = y i := by classical simp [coordSplice_def, hi]
+
 /-- Evaluating `coordSplice S x y` at `i ∉ S` yields `x i`. -/
 @[simp, grind =] theorem coordSplice_of_notMem {S : Set ι} (x y : ∀ i, α i) {i : ι} (hi : i ∉ S) :
     coordSplice S x y i = x i := by classical simp [coordSplice_def, hi]
+
 /-- Splicing over `∅` leaves the base vector `x` unchanged. -/
 @[simp, grind =] theorem coordSplice_empty (x y : ∀ i, α i) : coordSplice ∅ x y = x := by
   ext i; simp
+
 /-- Splicing over `Set.univ` replaces every coordinate by `y`. -/
 @[simp, grind =] theorem coordSplice_univ (x y : ∀ i, α i) : coordSplice Set.univ x y = y := by
   ext i; simp
+
 /-- Splicing `x` with itself over any subset `S` returns `x`. -/
 @[simp, grind =] theorem coordSplice_self (S : Set ι) (x : ∀ i, α i) : coordSplice S x x = x := by
   classical ext i; by_cases hi : i ∈ S <;> simp [hi]
+
 /-- Left idempotence of `coordSplice` on the same subset `S`. -/
 @[simp, grind =] theorem coordSplice_idem_left (S : Set ι) (x y z : ∀ i, α i) :
     coordSplice S (coordSplice S x y) z = coordSplice S x z := by
   classical ext i; by_cases hi : i ∈ S <;> simp [hi]
+
 /-- Right idempotence of `coordSplice` on the same subset `S`. -/
 @[simp, grind =] theorem coordSplice_idem_right (S : Set ι) (x y z : ∀ i, α i) :
     coordSplice S x (coordSplice S y z) = coordSplice S x z := by
   classical ext i; by_cases hi : i ∈ S <;> simp [hi]
+
 /-- Complement symmetry: splicing over `Sᶜ` swaps the two vector arguments. -/
 @[simp, grind =] theorem coordSplice_compl (S : Set ι) (x y : ∀ i, α i) :
     coordSplice Sᶜ x y = coordSplice S y x := by
   classical ext i; by_cases hi : i ∈ S <;> simp [hi]
+
 /-- Splicing over a singleton `{i}` agrees with `Function.update x i (y i)`. -/
 @[simp, grind =] theorem coordSplice_singleton_eq_update [DecidableEq ι] (i : ι)
     (x y : ∀ j, α j) : coordSplice {i} x y = Function.update x i (y i) := by
@@ -115,20 +123,24 @@ theorem coordSplice_assoc_left (S T : Set ι) (x y z : ∀ i, α i) :
   classical ext i; by_cases hT : i ∈ T
   · simp [hT]
   · by_cases hS : i ∈ S <;> simp [hS, hT]
+
 /-- Right nested associativity of coordinate splicing across subsets `S` and `T`. -/
 theorem coordSplice_assoc_right (S T : Set ι) (x y z : ∀ i, α i) :
     coordSplice S x (coordSplice T y z) = coordSplice (S ∩ T) (coordSplice (S \ T) x y) z := by
   classical ext i; by_cases hS : i ∈ S <;> by_cases hT : i ∈ T <;> simp [hS, hT]
+
 /-- Sequential splicing with the same vector `y` over `S` then `T` splices over `S ∪ T`. -/
 theorem coordSplice_union_same_right (S T : Set ι) (x y : ∀ i, α i) :
     coordSplice T (coordSplice S x y) y = coordSplice (S ∪ T) x y := by
   rw [coordSplice_assoc_left, coordSplice_self]
+
 /-- Splices over disjoint coordinate subsets `S` and `T` commute in the override slots. -/
 theorem coordSplice_comm_of_disjoint {S T : Set ι} (hST : Disjoint S T) (z x y : ∀ i, α i) :
     coordSplice S (coordSplice T z x) y = coordSplice T (coordSplice S z y) x := by
   classical ext i; by_cases hS : i ∈ S
   · simp [hS, Disjoint.notMem_of_mem_left hST hS]
   · by_cases hT : i ∈ T <;> simp [hS, hT]
+
 /-- Cartesian box sets `Set.pi I Ω` are closed under `coordSplice` for every subset `S`. -/
 theorem coordSplice_mem_pi {S I : Set ι} {Ω : ∀ i, Set (α i)} {x y : ∀ i, α i}
     (hx : x ∈ Set.pi I Ω) (hy : y ∈ Set.pi I Ω) : coordSplice S x y ∈ Set.pi I Ω := by
@@ -148,8 +160,10 @@ variable {ι : Type*} {α : ι → Type*} {β γ : Type*}
 agree on `S`. -/
 @[expose] def DependsOnlyOn (S : Set ι) (f : (∀ i, α i) → β) : Prop :=
   ∀ ⦃x y : ∀ i, α i⦄, (∀ i ∈ S, x i = y i) → f x = f y
+
 theorem dependsOnlyOn_def (S : Set ι) (f : (∀ i, α i) → β) :
     DependsOnlyOn S f = (∀ ⦃x y : ∀ i, α i⦄, (∀ i ∈ S, x i = y i) → f x = f y) := by rfl
+
 @[grind =] theorem dependsOnlyOn_iff {S : Set ι} {f : (∀ i, α i) → β} :
     DependsOnlyOn S f ↔ ∀ ⦃x y : ∀ i, α i⦄, (∀ i ∈ S, x i = y i) → f x = f y := Iff.rfl
 
@@ -193,44 +207,55 @@ theorem dependsOnlyOn_iff_coordSplice_compl {S : Set ι} {f : (∀ i, α i) → 
 /-- Every constant map depends only on any subset `S`. -/
 theorem dependsOnlyOn_const (S : Set ι) (b : β) : DependsOnlyOn S (fun _ : ∀ i, α i ↦ b) :=
   fun _ _ _ ↦ rfl
+
 /-- Depending only on `∅` is equivalent to being constant on `∀ i, α i`. -/
 theorem dependsOnlyOn_empty_iff {f : (∀ i, α i) → β} :
     DependsOnlyOn (∅ : Set ι) f ↔ ∀ x y : ∀ i, α i, f x = f y :=
   ⟨fun hf x y ↦ @hf x y fun _ hi ↦ False.elim hi, fun h x y _ ↦ h x y⟩
+
 /-- Every function on `∀ i, α i` depends only on `Set.univ`. -/
 theorem dependsOnlyOn_univ (f : (∀ i, α i) → β) : DependsOnlyOn Set.univ f :=
   fun _ _ h ↦ congrArg f (funext fun i ↦ h i (Set.mem_univ i))
+
 /-- Coordinate evaluation at `i` depends only on `S` whenever `i ∈ S`. -/
 theorem dependsOnlyOn_eval {i : ι} {S : Set ι} (hi : i ∈ S) :
     DependsOnlyOn S (fun x : ∀ j, α j ↦ x i) := fun _ _ h ↦ h i hi
+
 /-- Upward monotonicity of `DependsOnlyOn` in the coordinate set. -/
 theorem DependsOnlyOn.mono {S T : Set ι} {f : (∀ i, α i) → β}
     (hf : DependsOnlyOn S f) (hST : S ⊆ T) : DependsOnlyOn T f :=
   fun _ _ h ↦ hf fun i hi ↦ h i (hST hi)
+
 /-- Closure of `DependsOnlyOn` under post-composition. -/
 theorem DependsOnlyOn.comp {S : Set ι} {f : (∀ i, α i) → β}
     (hf : DependsOnlyOn S f) (g : β → γ) : DependsOnlyOn S (g ∘ f) :=
   fun _ _ h ↦ congrArg g (hf h)
+
 /-- Closure of `DependsOnlyOn` under pointwise addition. -/
 theorem DependsOnlyOn.add [Add β] {S : Set ι} {f g : (∀ i, α i) → β}
     (hf : DependsOnlyOn S f) (hg : DependsOnlyOn S g) : DependsOnlyOn S (fun x ↦ f x + g x) :=
   fun _ _ h ↦ congrArg₂ (· + ·) (hf h) (hg h)
+
 /-- Closure of `DependsOnlyOn` under pointwise subtraction. -/
 theorem DependsOnlyOn.sub [Sub β] {S : Set ι} {f g : (∀ i, α i) → β}
     (hf : DependsOnlyOn S f) (hg : DependsOnlyOn S g) : DependsOnlyOn S (fun x ↦ f x - g x) :=
   fun _ _ h ↦ congrArg₂ (· - ·) (hf h) (hg h)
+
 /-- Closure of `DependsOnlyOn` under pointwise negation. -/
 theorem DependsOnlyOn.neg [Neg β] {S : Set ι} {f : (∀ i, α i) → β} (hf : DependsOnlyOn S f) :
     DependsOnlyOn S (fun x ↦ -f x) := fun _ _ h ↦ congrArg Neg.neg (hf h)
+
 /-- Closure of `DependsOnlyOn` under pointwise multiplication. -/
 theorem DependsOnlyOn.mul [Mul β] {S : Set ι} {f g : (∀ i, α i) → β}
     (hf : DependsOnlyOn S f) (hg : DependsOnlyOn S g) : DependsOnlyOn S (fun x ↦ f x * g x) :=
   fun _ _ h ↦ congrArg₂ (· * ·) (hf h) (hg h)
+
 /-- Closure of `DependsOnlyOn` under finite sums. -/
 theorem DependsOnlyOn.sum {κ : Type*} [AddCommMonoid β] {S : Set ι} {s : Finset κ}
     {g : κ → (∀ i, α i) → β} (hg : ∀ k ∈ s, DependsOnlyOn S (g k)) :
     DependsOnlyOn S (fun x ↦ ∑ k ∈ s, g k x) :=
   fun _ _ h ↦ Finset.sum_congr rfl fun k hk ↦ hg k hk h
+
 /-- Closure of `DependsOnlyOn` under finite products. -/
 theorem DependsOnlyOn.prod {κ : Type*} [CommMonoid β] {S : Set ι} {s : Finset κ}
     {g : κ → (∀ i, α i) → β} (hg : ∀ k ∈ s, DependsOnlyOn S (g k)) :
@@ -252,10 +277,12 @@ variable {ι κ : Type*} {α : ι → Type*} {β : Type*} [Preorder β]
     (f : (∀ i, α i) → β) : Prop :=
   ∀ ⦃x : ∀ i, α i⦄, x ∈ Ω →
     (IsMinOn f Ω x ↔ ∀ k : κ, IsMinOn (fun y ↦ f (coordSplice (G k) c y)) Ω x)
+
 theorem isArgminSeparableOn_def (Ω : Set (∀ i, α i)) (G : κ → Set ι) (c : ∀ i, α i)
     (f : (∀ i, α i) → β) :
     IsArgminSeparableOn Ω G c f = (∀ ⦃x : ∀ i, α i⦄, x ∈ Ω →
       (IsMinOn f Ω x ↔ ∀ k : κ, IsMinOn (fun y ↦ f (coordSplice (G k) c y)) Ω x)) := by rfl
+
 @[grind =] theorem isArgminSeparableOn_iff {Ω : Set (∀ i, α i)} {G : κ → Set ι}
     {c : ∀ i, α i} {f : (∀ i, α i) → β} :
     IsArgminSeparableOn Ω G c f ↔ ∀ ⦃x : ∀ i, α i⦄, x ∈ Ω →
@@ -266,13 +293,16 @@ theorem isArgminSeparableOn_def (Ω : Set (∀ i, α i)) (G : κ → Set ι) (c 
     Prop :=
   ∀ ⦃x : ∀ i, α i⦄, x ∈ Ω →
     (IsMinOn f Ω x ↔ ∀ i : ι, IsMinOn (fun y ↦ f (coordSplice {i} c y)) Ω x)
+
 theorem isCoordSeparableOn_def (Ω : Set (∀ i, α i)) (c : ∀ i, α i) (f : (∀ i, α i) → β) :
     IsCoordSeparableOn Ω c f = (∀ ⦃x : ∀ i, α i⦄, x ∈ Ω →
       (IsMinOn f Ω x ↔ ∀ i : ι, IsMinOn (fun y ↦ f (coordSplice {i} c y)) Ω x)) := by rfl
+
 @[grind =] theorem isCoordSeparableOn_iff {Ω : Set (∀ i, α i)} {c : ∀ i, α i}
     {f : (∀ i, α i) → β} :
     IsCoordSeparableOn Ω c f ↔ ∀ ⦃x : ∀ i, α i⦄, x ∈ Ω →
       (IsMinOn f Ω x ↔ ∀ i : ι, IsMinOn (fun y ↦ f (coordSplice {i} c y)) Ω x) := Iff.rfl
+
 /-- `IsCoordSeparableOn` coincides with `IsArgminSeparableOn` across singletons `i ↦ {i}`. -/
 theorem isCoordSeparableOn_iff_isArgminSeparableOn {Ω : Set (∀ i, α i)} {c : ∀ i, α i}
     {f : (∀ i, α i) → β} :
@@ -285,10 +315,12 @@ theorem isCoordSeparableOn_iff_isArgminSeparableOn {Ω : Set (∀ i, α i)} {c :
   ∀ ⦃c₁ c₂ x : ∀ j, α j⦄, c₁ ∈ Ω → c₂ ∈ Ω → x ∈ Ω →
     (IsMinOn (fun y ↦ f (coordSplice {i} c₁ y)) Ω x ↔
       IsMinOn (fun y ↦ f (coordSplice {i} c₂ y)) Ω x)
+
 theorem hasCoordMinShiftInvarianceOn_def (Ω : Set (∀ j, α j)) (i : ι) (f : (∀ j, α j) → β) :
     HasCoordMinShiftInvarianceOn Ω i f = (∀ ⦃c₁ c₂ x : ∀ j, α j⦄, c₁ ∈ Ω → c₂ ∈ Ω → x ∈ Ω →
       (IsMinOn (fun y ↦ f (coordSplice {i} c₁ y)) Ω x ↔
         IsMinOn (fun y ↦ f (coordSplice {i} c₂ y)) Ω x)) := by rfl
+
 @[grind =] theorem hasCoordMinShiftInvarianceOn_iff {Ω : Set (∀ j, α j)} {i : ι}
     {f : (∀ j, α j) → β} :
     HasCoordMinShiftInvarianceOn Ω i f ↔ ∀ ⦃c₁ c₂ x : ∀ j, α j⦄, c₁ ∈ Ω → c₂ ∈ Ω → x ∈ Ω →
@@ -375,16 +407,19 @@ variable {ι κ : Type*} {α : ι → Type*} {β : Type*} [AddCommMonoid β]
   (s : Set κ).PairwiseDisjoint G ∧
     ∃ g : κ → (∀ i, α i) → β,
       (∀ k ∈ s, DependsOnlyOn (G k) (g k)) ∧ ∀ x ∈ Ω, f x = ∑ k ∈ s, g k x
+
 theorem isAdditivelySeparableOn_def (Ω : Set (∀ i, α i)) (s : Finset κ) (G : κ → Set ι)
     (f : (∀ i, α i) → β) :
     IsAdditivelySeparableOn Ω s G f = ((s : Set κ).PairwiseDisjoint G ∧
       ∃ g : κ → (∀ i, α i) → β,
         (∀ k ∈ s, DependsOnlyOn (G k) (g k)) ∧ ∀ x ∈ Ω, f x = ∑ k ∈ s, g k x) := by rfl
+
 @[grind =] theorem isAdditivelySeparableOn_iff {Ω : Set (∀ i, α i)} {s : Finset κ}
     {G : κ → Set ι} {f : (∀ i, α i) → β} :
     IsAdditivelySeparableOn Ω s G f ↔ (s : Set κ).PairwiseDisjoint G ∧
       ∃ g : κ → (∀ i, α i) → β,
         (∀ k ∈ s, DependsOnlyOn (G k) (g k)) ∧ ∀ x ∈ Ω, f x = ∑ k ∈ s, g k x := Iff.rfl
+
 /-- Constructor for `IsAdditivelySeparableOn` from an explicit sum `∑ k ∈ s, g k x`. -/
 theorem IsAdditivelySeparableOn.of_sum (Ω : Set (∀ i, α i)) {s : Finset κ} {G : κ → Set ι}
     {g : κ → (∀ i, α i) → β} (hdisj : (s : Set κ).PairwiseDisjoint G)
@@ -518,16 +553,19 @@ variable {ι κ : Type*} {α : ι → Type*} {β : Type*} [CommMonoid β]
   (s : Set κ).PairwiseDisjoint G ∧
     ∃ g : κ → (∀ i, α i) → β,
       (∀ k ∈ s, DependsOnlyOn (G k) (g k)) ∧ ∀ x ∈ Ω, f x = ∏ k ∈ s, g k x
+
 theorem isMultiplicativelySeparableOn_def (Ω : Set (∀ i, α i)) (s : Finset κ) (G : κ → Set ι)
     (f : (∀ i, α i) → β) :
     IsMultiplicativelySeparableOn Ω s G f = ((s : Set κ).PairwiseDisjoint G ∧
       ∃ g : κ → (∀ i, α i) → β,
         (∀ k ∈ s, DependsOnlyOn (G k) (g k)) ∧ ∀ x ∈ Ω, f x = ∏ k ∈ s, g k x) := by rfl
+
 @[grind =] theorem isMultiplicativelySeparableOn_iff {Ω : Set (∀ i, α i)} {s : Finset κ}
     {G : κ → Set ι} {f : (∀ i, α i) → β} :
     IsMultiplicativelySeparableOn Ω s G f ↔ (s : Set κ).PairwiseDisjoint G ∧
       ∃ g : κ → (∀ i, α i) → β,
         (∀ k ∈ s, DependsOnlyOn (G k) (g k)) ∧ ∀ x ∈ Ω, f x = ∏ k ∈ s, g k x := Iff.rfl
+
 /-- Constructor for `IsMultiplicativelySeparableOn` from an explicit product `∏ k ∈ s, g k x`. -/
 theorem IsMultiplicativelySeparableOn.of_prod (Ω : Set (∀ i, α i)) {s : Finset κ} {G : κ → Set ι}
     {g : κ → (∀ i, α i) → β} (hdisj : (s : Set κ).PairwiseDisjoint G)
@@ -798,10 +836,12 @@ on `Ω` with `H ∘ g` for an argmin-separable `g` and `StrictMonoOn H (g '' Ω)
     (G : κ → Set ι) (c : ∀ i, α i) (f : (∀ i, α i) → β) : Prop :=
   ∃ (g : (∀ i, α i) → β) (H : β → β),
     IsArgminSeparableOn Ω G c g ∧ StrictMonoOn H (g '' Ω) ∧ ∀ x ∈ Ω, f x = H (g x)
+
 theorem isCompositelySeparableOn_def {β : Type*} [Preorder β] (Ω : Set (∀ i, α i))
     (G : κ → Set ι) (c : ∀ i, α i) (f : (∀ i, α i) → β) :
     IsCompositelySeparableOn Ω G c f = (∃ (g : (∀ i, α i) → β) (H : β → β),
       IsArgminSeparableOn Ω G c g ∧ StrictMonoOn H (g '' Ω) ∧ ∀ x ∈ Ω, f x = H (g x)) := by rfl
+
 @[grind =] theorem isCompositelySeparableOn_iff {β : Type*} [Preorder β]
     {Ω : Set (∀ i, α i)} {G : κ → Set ι} {c : ∀ i, α i} {f : (∀ i, α i) → β} :
     IsCompositelySeparableOn Ω G c f ↔ ∃ (g : (∀ i, α i) → β) (H : β → β),
@@ -812,6 +852,7 @@ theorem isMinOn_comp_of_monotoneOn {X β γ : Type*} [Preorder β] [Preorder γ]
     {g : X → β} {H : β → γ} (hH : MonotoneOn H (g '' Ω)) {x : X} (hx : x ∈ Ω)
     (hmin : IsMinOn g Ω x) : IsMinOn (H ∘ g) Ω x :=
   fun _ hy ↦ hH (Set.mem_image_of_mem g hx) (Set.mem_image_of_mem g hy) (hmin hy)
+
 /-- Forward spliced-slice minimizer preservation on a Cartesian box under `MonotoneOn H`. -/
 theorem isMinOn_coordSplice_comp_of_monotoneOn {β γ : Type*} [Preorder β] [Preorder γ]
     {Ω : ∀ i, Set (α i)} {S : Set ι} {c x : ∀ i, α i}
@@ -821,6 +862,7 @@ theorem isMinOn_coordSplice_comp_of_monotoneOn {β γ : Type*} [Preorder β] [Pr
     IsMinOn (fun y ↦ (H ∘ g) (coordSplice S c y)) (Set.pi Set.univ Ω) x :=
   fun _ hy ↦ hH (Set.mem_image_of_mem g (coordSplice_mem_pi hc hx))
     (Set.mem_image_of_mem g (coordSplice_mem_pi hc hy)) (hmin hy)
+
 /-- Exact minimizer equivalence under `StrictMonoOn H (g '' Ω)` when `β` is linearly ordered. -/
 theorem isMinOn_comp_iff_of_strictMonoOn {X β γ : Type*} [LinearOrder β] [Preorder γ] {Ω : Set X}
     {g : X → β} {H : β → γ} (hH : StrictMonoOn H (g '' Ω)) {x : X} (hx : x ∈ Ω) :
@@ -828,6 +870,7 @@ theorem isMinOn_comp_iff_of_strictMonoOn {X β γ : Type*} [LinearOrder β] [Pre
   simp only [isMinOn_iff, Function.comp_apply]
   exact forall₂_congr fun y hy ↦
     hH.le_iff_le (Set.mem_image_of_mem g hx) (Set.mem_image_of_mem g hy)
+
 /-- Exact spliced-slice minimizer equivalence on `Set.pi Set.univ Ω` under `StrictMonoOn H`. -/
 theorem isMinOn_coordSplice_pi_comp_iff_of_strictMonoOn {β γ : Type*} [LinearOrder β] [Preorder γ]
     {Ω : ∀ i, Set (α i)} {S : Set ι} {c x : ∀ i, α i}
@@ -839,6 +882,7 @@ theorem isMinOn_coordSplice_pi_comp_iff_of_strictMonoOn {β γ : Type*} [LinearO
   exact forall₂_congr fun y hy ↦ hH.le_iff_le
     (Set.mem_image_of_mem g (coordSplice_mem_pi hc hx))
     (Set.mem_image_of_mem g (coordSplice_mem_pi hc hy))
+
 /-- Exact argmin-separability equivalence on `Set.pi Set.univ Ω` under `StrictMonoOn H`. -/
 theorem isArgminSeparableOn_pi_comp_iff_of_strictMonoOn {β γ : Type*} [LinearOrder β] [Preorder γ]
     {Ω : ∀ i, Set (α i)} {G : κ → Set ι} {c : ∀ i, α i} (hc : c ∈ Set.pi Set.univ Ω)
@@ -849,6 +893,7 @@ theorem isArgminSeparableOn_pi_comp_iff_of_strictMonoOn {β γ : Type*} [LinearO
   rw [isMinOn_comp_iff_of_strictMonoOn hH hx]
   exact iff_congr Iff.rfl
     (forall_congr' fun k ↦ isMinOn_coordSplice_pi_comp_iff_of_strictMonoOn hc hx hH)
+
 /-- Exact single-coordinate separability equivalence on `Set.pi Set.univ Ω` under
 `StrictMonoOn H`. -/
 theorem isCoordSeparableOn_pi_comp_iff_of_strictMonoOn {β γ : Type*} [LinearOrder β] [Preorder γ]
@@ -857,6 +902,7 @@ theorem isCoordSeparableOn_pi_comp_iff_of_strictMonoOn {β γ : Type*} [LinearOr
     IsCoordSeparableOn (Set.pi Set.univ Ω) c (H ∘ g) ↔
       IsCoordSeparableOn (Set.pi Set.univ Ω) c g :=
   isArgminSeparableOn_pi_comp_iff_of_strictMonoOn hc hH
+
 /-- Exact minimum-points-shift invariance equivalence on `Set.pi Set.univ Ω` under
 `StrictMonoOn H`. -/
 theorem hasCoordMinShiftInvarianceOn_pi_comp_iff_of_strictMonoOn {β γ : Type*}
@@ -869,6 +915,7 @@ theorem hasCoordMinShiftInvarianceOn_pi_comp_iff_of_strictMonoOn {β γ : Type*}
   refine imp_congr_right fun hc₁ ↦ imp_congr_right fun hc₂ ↦ imp_congr_right fun hx ↦ ?_
   rw [isMinOn_coordSplice_pi_comp_iff_of_strictMonoOn hc₁ hx hH,
     isMinOn_coordSplice_pi_comp_iff_of_strictMonoOn hc₂ hx hH]
+
 /-- Every compositely separable function on `Set.pi Set.univ Ω` is argmin-separable at `c`. -/
 theorem IsCompositelySeparableOn.isArgminSeparableOn {β : Type*} [LinearOrder β]
     {Ω : ∀ i, Set (α i)} {G : κ → Set ι} {c : ∀ i, α i} (hc : c ∈ Set.pi Set.univ Ω)

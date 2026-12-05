@@ -70,6 +70,7 @@ def autSubgroupClosure (S : Set (L ≃ₗ⁅R⁆ L)) : Set (L ≃ₗ⁅R⁆ L) :
 
 theorem autSubgroupClosure_def (S : Set (L ≃ₗ⁅R⁆ L)) :
     autSubgroupClosure S = sInf { G : Set (L ≃ₗ⁅R⁆ L) | IsAutSubgroup G ∧ S ⊆ G } := rfl
+
 @[simp, grind =] theorem mem_autSubgroupClosure_iff {S : Set (L ≃ₗ⁅R⁆ L)} {g : L ≃ₗ⁅R⁆ L} :
     g ∈ autSubgroupClosure S ↔ ∀ G : Set (L ≃ₗ⁅R⁆ L), IsAutSubgroup G → S ⊆ G → g ∈ G := by
   simp [autSubgroupClosure]
@@ -87,6 +88,7 @@ theorem isAutSubgroup_autSubgroupClosure (S : Set (L ≃ₗ⁅R⁆ L)) :
 /-- Every generator set `S` is contained in `autSubgroupClosure S`. -/
 theorem subset_autSubgroupClosure (S : Set (L ≃ₗ⁅R⁆ L)) : S ⊆ autSubgroupClosure S :=
   fun _ hg ↦ mem_autSubgroupClosure_iff.mpr fun _ _ hSG ↦ hSG hg
+
 /-- `autSubgroupClosure S` is contained in every automorphism subgroup containing `S`. -/
 theorem autSubgroupClosure_minimal {S G : Set (L ≃ₗ⁅R⁆ L)} (hG : IsAutSubgroup G) (hSG : S ⊆ G) :
     autSubgroupClosure S ⊆ G := fun _ hg ↦ mem_autSubgroupClosure_iff.mp hg G hG hSG
@@ -125,13 +127,17 @@ def shiftAllAut (w : Fin n → R) (v : Fin n → R) : DiagonalWeight R w ≃ₗ�
 
 theorem shiftAllAut_def (w : Fin n → R) (v : Fin n → R) (x : DiagonalWeight R w) :
     shiftAllAut w v x = ⟨fun i ↦ x.ab i + v i * w i * x.scale, x.scale⟩ := rfl
+
 @[simp, grind =] theorem shiftAllAut_ab (w : Fin n → R) (v : Fin n → R)
     (x : DiagonalWeight R w) (i : Fin n) :
     (shiftAllAut w v x).ab i = x.ab i + v i * w i * x.scale := rfl
+
 @[simp, grind =] theorem shiftAllAut_scale (w : Fin n → R) (v : Fin n → R)
     (x : DiagonalWeight R w) : (shiftAllAut w v x).scale = x.scale := rfl
+
 @[simp] theorem shiftAllAut_zero (w : Fin n → R) : shiftAllAut w 0 = LieEquiv.refl := by
   ext x i <;> simp
+
 @[simp] theorem shiftAllAut_symm (w : Fin n → R) (v : Fin n → R) :
     (shiftAllAut w v).symm = shiftAllAut w (-v) := by
   ext x i
@@ -141,12 +147,15 @@ theorem shiftAllAut_def (w : Fin n → R) (v : Fin n → R) (x : DiagonalWeight 
 /-- Addition of shift vectors corresponds to composition of `shiftAllAut`. -/
 theorem shiftAllAut_add (w : Fin n → R) (u v : Fin n → R) :
     shiftAllAut w (u + v) = (shiftAllAut w u).trans (shiftAllAut w v) := by ext x i <;> simp; ring
+
 /-- Every element with zero scaling coordinate is fixed by `shiftAllAut`. -/
 theorem shiftAllAut_of_scale_eq_zero (w : Fin n → R) (v : Fin n → R) {x : DiagonalWeight R w}
     (hx : x.scale = 0) : shiftAllAut w v x = x := by ext i <;> simp [hx]
+
 /-- Every abelian ideal generator `abGen w i` is fixed by `shiftAllAut w v`. -/
 theorem shiftAllAut_abGen (w : Fin n → R) (v : Fin n → R) (i : Fin n) :
     shiftAllAut w v (abGen w i) = abGen w i := shiftAllAut_of_scale_eq_zero w v (abGen_scale w i)
+
 /-- Action of `shiftAllAut w v` on `scaleGen w`. -/
 theorem shiftAllAut_scaleGen (w : Fin n → R) (v : Fin n → R) :
     shiftAllAut w v (scaleGen w) = scaleGen w + ∑ i : Fin n, (v i * w i) • abGen w i := by
@@ -159,13 +168,17 @@ def shiftAut (w : Fin n → R) (i : Fin n) (s : R) : DiagonalWeight R w ≃ₗ�
 
 theorem shiftAut_def (w : Fin n → R) (i : Fin n) (s : R) :
     shiftAut w i s = shiftAllAut w (Pi.single i (-s)) := rfl
+
 @[simp, grind =] theorem shiftAut_ab_self (w : Fin n → R) (i : Fin n) (s : R)
     (x : DiagonalWeight R w) : (shiftAut w i s x).ab i = x.ab i - s * w i * x.scale := by
   simp [shiftAut_def, sub_eq_add_neg]
+
 @[simp, grind =] theorem shiftAut_scale (w : Fin n → R) (i : Fin n) (s : R)
     (x : DiagonalWeight R w) : (shiftAut w i s x).scale = x.scale := rfl
+
 @[simp] theorem shiftAut_zero (w : Fin n → R) (i : Fin n) : shiftAut w i 0 = LieEquiv.refl := by
   simp [shiftAut_def]
+
 @[simp] theorem shiftAut_symm (w : Fin n → R) (i : Fin n) (s : R) :
     (shiftAut w i s).symm = shiftAut w i (-s) := by simp [shiftAut_def, ← Pi.single_neg]
 
@@ -173,13 +186,16 @@ theorem shiftAut_def (w : Fin n → R) (i : Fin n) (s : R) :
 theorem shiftAut_ab_of_ne (w : Fin n → R) {i j : Fin n} (hij : j ≠ i) (s : R)
     (x : DiagonalWeight R w) : (shiftAut w i s x).ab j = x.ab j := by
   simp [shiftAut_def, Pi.single_eq_of_ne hij]
+
 /-- One-parameter additivity of `shiftAut w i`. -/
 theorem shiftAut_add (w : Fin n → R) (i : Fin n) (s t : R) :
     shiftAut w i (s + t) = (shiftAut w i s).trans (shiftAut w i t) := by
   rw [shiftAut_def, shiftAut_def, shiftAut_def, ← shiftAllAut_add, neg_add, Pi.single_add]
+
 /-- Every abelian ideal generator `abGen w j` is fixed by `shiftAut w i s`. -/
 theorem shiftAut_abGen (w : Fin n → R) (i j : Fin n) (s : R) :
     shiftAut w i s (abGen w j) = abGen w j := shiftAllAut_abGen w _ j
+
 /-- Action of `shiftAut w i s` on `scaleGen w`. -/
 theorem shiftAut_scaleGen (w : Fin n → R) (i : Fin n) (s : R) :
     shiftAut w i s (scaleGen w) = scaleGen w - (s * w i) • abGen w i := by
@@ -206,14 +222,17 @@ theorem shiftAllAut_mem_of_isAutSubgroup {w : Fin n → R}
 theorem ad_sq_eq_zero_of_scale_eq_zero {w : Fin n → R} {x : DiagonalWeight R w}
     (hx : x.scale = 0) : (LieAlgebra.ad R (DiagonalWeight R w) x) ^ 2 = 0 := by
   ext y i <;> simp [sq, hx]
+
 /-- For every `i` and `s : R`, `ad R (DiagonalWeight R w) (-s • abGen w i)` squares to `0`. -/
 theorem ad_abGen_sq_eq_zero (w : Fin n → R) (i : Fin n) (s : R) :
     (LieAlgebra.ad R (DiagonalWeight R w) (-s • abGen w i)) ^ 2 = 0 :=
   ad_sq_eq_zero_of_scale_eq_zero (by simp)
+
 /-- Every element of `DiagonalWeight R w` with `scale = 0` is `ad`-nilpotent. -/
 theorem isNilpotent_ad_of_scale_eq_zero {w : Fin n → R} {x : DiagonalWeight R w}
     (hx : x.scale = 0) : IsNilpotent (LieAlgebra.ad R (DiagonalWeight R w) x) :=
   ⟨2, ad_sq_eq_zero_of_scale_eq_zero hx⟩
+
 /-- Nilpotency of `ad R (DiagonalWeight R w) (-s • abGen w i)`. -/
 theorem isNilpotent_ad_neg_smul_abGen (w : Fin n → R) (i : Fin n) (s : R) :
     IsNilpotent (LieAlgebra.ad R (DiagonalWeight R w) (-s • abGen w i)) :=
@@ -280,12 +299,16 @@ noncomputable def scaleAut (w : Fin n → ℝ) (s : ℝ) :
 
 theorem scaleAut_def (w : Fin n → ℝ) (s : ℝ) (x : DiagonalWeight ℝ w) :
     scaleAut w s x = ⟨fun i ↦ Real.exp (w i * s) * x.ab i, x.scale⟩ := rfl
+
 @[simp, grind =] theorem scaleAut_ab (w : Fin n → ℝ) (s : ℝ) (x : DiagonalWeight ℝ w) (i : Fin n) :
     (scaleAut w s x).ab i = Real.exp (w i * s) * x.ab i := rfl
+
 @[simp, grind =] theorem scaleAut_scale (w : Fin n → ℝ) (s : ℝ) (x : DiagonalWeight ℝ w) :
     (scaleAut w s x).scale = x.scale := rfl
+
 @[simp] theorem scaleAut_zero (w : Fin n → ℝ) : scaleAut w 0 = LieEquiv.refl := by
   ext x i <;> simp
+
 @[simp] theorem scaleAut_symm (w : Fin n → ℝ) (s : ℝ) :
     (scaleAut w s).symm = scaleAut w (-s) := by
   ext x i
@@ -298,6 +321,7 @@ theorem scaleAut_add (w : Fin n → ℝ) (s t : ℝ) :
   ext x i
   · simp [mul_add, Real.exp_add]; ring
   · rfl
+
 /-- Action of `scaleAut w s` on `abGen w i`. -/
 theorem scaleAut_abGen (w : Fin n → ℝ) (s : ℝ) (i : Fin n) :
     scaleAut w s (abGen w i) = Real.exp (w i * s) • abGen w i := by
@@ -306,6 +330,7 @@ theorem scaleAut_abGen (w : Fin n → ℝ) (s : ℝ) (i : Fin n) :
     · subst hj; simp
     · simp [Pi.single_eq_of_ne hj]
   · simp
+
 /-- `scaleAut w s` fixes `scaleGen w`. -/
 theorem scaleAut_scaleGen (w : Fin n → ℝ) (s : ℝ) :
     scaleAut w s (scaleGen w) = scaleGen w := by ext i <;> simp
@@ -314,10 +339,12 @@ theorem scaleAut_scaleGen (w : Fin n → ℝ) (s : ℝ) :
 theorem hasDerivAt_scaleAut_ab (w : Fin n → ℝ) (x : DiagonalWeight ℝ w) (i : Fin n) :
     HasDerivAt (fun s ↦ (scaleAut w s x).ab i) ((-⁅scaleGen w, x⁆).ab i) 0 := by
   simpa using (((hasDerivAt_id (0 : ℝ)).const_mul (w i)).exp.mul_const (x.ab i))
+
 /-- Derivative at `s = 0` of `(scaleAut w s x).scale` equals `(-⁅scaleGen w, x⁆).scale`. -/
 theorem hasDerivAt_scaleAut_scale (w : Fin n → ℝ) (x : DiagonalWeight ℝ w) :
     HasDerivAt (fun s ↦ (scaleAut w s x).scale) ((-⁅scaleGen w, x⁆).scale) 0 := by
   simpa using hasDerivAt_const (0 : ℝ) x.scale
+
 /-- Derivative at `s = 0` of `(shiftAut w i s x).ab j` equals `(-⁅abGen w i, x⁆).ab j`. -/
 theorem hasDerivAt_shiftAut_ab (w : Fin n → ℝ) (i j : Fin n) (x : DiagonalWeight ℝ w) :
     HasDerivAt (fun s ↦ (shiftAut w i s x).ab j) ((-⁅abGen w i, x⁆).ab j) 0 := by
@@ -327,6 +354,7 @@ theorem hasDerivAt_shiftAut_ab (w : Fin n → ℝ) (i j : Fin n) (x : DiagonalWe
       ((hasDerivAt_id (0 : ℝ)).mul_const (w j * x.scale))
   · simp only [shiftAut_ab_of_ne w hj]
     simpa [Pi.single_eq_of_ne hj] using hasDerivAt_const (0 : ℝ) (x.ab j)
+
 /-- Derivative at `s = 0` of `(shiftAut w i s x).scale` equals `(-⁅abGen w i, x⁆).scale`. -/
 theorem hasDerivAt_shiftAut_scale (w : Fin n → ℝ) (i : Fin n) (x : DiagonalWeight ℝ w) :
     HasDerivAt (fun s ↦ (shiftAut w i s x).scale) ((-⁅abGen w i, x⁆).scale) 0 := by
@@ -340,6 +368,7 @@ def adjointAutGroup (w : Fin n → ℝ) : Set (DiagonalWeight ℝ w ≃ₗ⁅ℝ
 theorem adjointAutGroup_def (w : Fin n → ℝ) :
     adjointAutGroup w =
       { g | ∃ (s : ℝ) (v : Fin n → ℝ), (scaleAut w s).trans (shiftAllAut w v) = g } := rfl
+
 @[simp, grind =] theorem mem_adjointAutGroup_iff {w : Fin n → ℝ}
     {g : DiagonalWeight ℝ w ≃ₗ⁅ℝ⁆ DiagonalWeight ℝ w} :
     g ∈ adjointAutGroup w ↔
@@ -348,15 +377,19 @@ theorem adjointAutGroup_def (w : Fin n → ℝ) :
 /-- Every composite `(scaleAut w s).trans (shiftAllAut w v)` lies in `adjointAutGroup w`. -/
 theorem scaleAut_trans_shiftAllAut_mem_adjointAutGroup (w : Fin n → ℝ) (s : ℝ) (v : Fin n → ℝ) :
     (scaleAut w s).trans (shiftAllAut w v) ∈ adjointAutGroup w := ⟨s, v, rfl⟩
+
 /-- Every multi-coordinate shift `shiftAllAut w v` lies in `adjointAutGroup w`. -/
 theorem shiftAllAut_mem_adjointAutGroup (w : Fin n → ℝ) (v : Fin n → ℝ) :
     shiftAllAut w v ∈ adjointAutGroup w := ⟨0, v, by ext x i <;> simp⟩
+
 /-- Every elementary coordinate shift `shiftAut w i s` lies in `adjointAutGroup w`. -/
 theorem shiftAut_mem_adjointAutGroup (w : Fin n → ℝ) (i : Fin n) (s : ℝ) :
     shiftAut w i s ∈ adjointAutGroup w := shiftAllAut_mem_adjointAutGroup w (Pi.single i (-s))
+
 /-- Every diagonal scaling automorphism `scaleAut w s` lies in `adjointAutGroup w`. -/
 theorem scaleAut_mem_adjointAutGroup (w : Fin n → ℝ) (s : ℝ) :
     scaleAut w s ∈ adjointAutGroup w := ⟨s, 0, by ext x i <;> simp⟩
+
 /-- Every automorphism in `adjointAutGroup w` preserves the scaling coordinate. -/
 theorem scale_apply_of_mem_adjointAutGroup {w : Fin n → ℝ}
     {g : DiagonalWeight ℝ w ≃ₗ⁅ℝ⁆ DiagonalWeight ℝ w} (hg : g ∈ adjointAutGroup w)

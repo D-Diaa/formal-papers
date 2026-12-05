@@ -75,30 +75,39 @@ open scoped ENNReal InnerProductSpace NNReal
 
 private lemma bilin_zero_left {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : E →L[ℝ] E →L[ℝ] ℝ) (v : E) : B 0 v = 0 := by rw [map_zero, zero_apply]
+
 private lemma bilin_add_left {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : E →L[ℝ] E →L[ℝ] ℝ) (u₁ u₂ v : E) : B (u₁ + u₂) v = B u₁ v + B u₂ v := by
   rw [map_add, add_apply]
+
 private lemma bilin_sub_smul_left {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : E →L[ℝ] E →L[ℝ] ℝ) (c : ℝ) (u₁ u₂ v : E) :
     B (u₁ - c • u₂) v = B u₁ v - c * B u₂ v := by
   rw [map_sub, sub_apply, map_smul, smul_apply, smul_eq_mul]
+
 private lemma bilin_neg_left {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : E →L[ℝ] E →L[ℝ] ℝ) (u v : E) : B (-u) v = -B u v := by rw [map_neg, neg_apply]
+
 private lemma bilin_smul_left {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : E →L[ℝ] E →L[ℝ] ℝ) (c : ℝ) (u v : E) : B (c • u) v = c * B u v := by
   rw [map_smul, smul_apply, smul_eq_mul]
+
 private lemma bilin_smul_right {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : E →L[ℝ] E →L[ℝ] ℝ) (c : ℝ) (u v : E) : B u (c • v) = c * B u v := by
   rw [map_smul, smul_eq_mul]
+
 private lemma bilin_sum_left {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : E →L[ℝ] E →L[ℝ] ℝ) (s : Finset ι) (f : ι → E) (x : E) :
     B (∑ k ∈ s, f k) x = ∑ k ∈ s, B (f k) x := by rw [map_sum, FunLike.coe_sum, Finset.sum_apply]
+
 private lemma bilin_sum_right {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : E →L[ℝ] E →L[ℝ] ℝ) (u : E) (s : Finset ι) (f : ι → E) :
     B u (∑ k ∈ s, f k) = ∑ k ∈ s, B u (f k) := map_sum (B u) f s
+
 private lemma bilin_sub_self {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : E →L[ℝ] E →L[ℝ] ℝ) (u v : E) (huv : B u v = B v u) :
     B (u - v) (u - v) = B u u - 2 * B v u + B v v := by simp only [map_sub, sub_apply, huv]; ring
+
 private lemma bilin_add_smul_self {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (B : E →L[ℝ] E →L[ℝ] ℝ) (a b : ℝ) (u v : E) (huv : B u v = B v u) :
     B (a • u + b • v) (a • u + b • v) = a ^ 2 * B u u + 2 * a * b * B u v + b ^ 2 * B v v := by
@@ -670,6 +679,7 @@ theorem monotone_weightedRobinFirstEig (hne : (Ω : Set (EuclideanSpace ℝ (Fin
       mul_le_mul_of_nonneg_right hα (weightedBoundaryFormL_self_nonneg hΩ w hw u)]
   exact le_of_mul_le_mul_right (h1.trans (h2.trans_eq (hu_eq u)))
     (weightedMassFormL_self_pos Ω (isBounded_of_isBoundedLipschitzDomain hΩ) w hw hu_ne)
+
 /-- **Monotonicity of `λ_{2,α}` in `α`**. -/
 theorem monotone_weightedRobinSecondEig (hne : (Ω : Set (EuclideanSpace ℝ (Fin m))).Nonempty) :
     Monotone (fun α ↦ weightedRobinSecondEig hΩ w hw α) := by

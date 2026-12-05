@@ -59,16 +59,20 @@ variable {X : Type*}
 /-- Unicritical fiber polynomial $P_x(z) = a(x) z^d + b(x)$ over $x \in X$. -/
 def unicriticalFiberMap (d : ℕ) (a : X → ℝ) (b : X → ℂ) (x : X) (z : ℂ) : ℂ :=
   (a x : ℂ) * z ^ d + b x
+
 lemma unicriticalFiberMap_def (d : ℕ) (a : X → ℝ) (b : X → ℂ) :
     unicriticalFiberMap d a b = fun x z ↦ (a x : ℂ) * z ^ d + b x := rfl
+
 @[simp, grind =] lemma unicriticalFiberMap_apply (d : ℕ) (a : X → ℝ) (b : X → ℂ) (x : X) (z : ℂ) :
     unicriticalFiberMap d a b x z = (a x : ℂ) * z ^ d + b x := rfl
 
 /-- Skew-product map $(x, z) \mapsto (\tau(x), a(x) z^d + b(x))$ on $X \times \mathbb{C}$. -/
 def unicriticalSkewMap (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X → X) (p : X × ℂ) : X × ℂ :=
   (τ p.1, unicriticalFiberMap d a b p.1 p.2)
+
 lemma unicriticalSkewMap_def (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X → X) :
     unicriticalSkewMap d a b τ = fun p ↦ (τ p.1, unicriticalFiberMap d a b p.1 p.2) := rfl
+
 @[simp, grind =] lemma unicriticalSkewMap_apply (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X → X)
     (p : X × ℂ) :
     unicriticalSkewMap d a b τ p = (τ p.1, unicriticalFiberMap d a b p.1 p.2) := rfl
@@ -78,12 +82,15 @@ of the unicritical fibered polynomial. -/
 def unicriticalFiberIter (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X → X) : ℕ → X → ℂ → ℂ
   | 0, _, z => z
   | n + 1, x, z => unicriticalFiberMap d a b (τ^[n] x) (unicriticalFiberIter d a b τ n x z)
+
 @[simp, grind =] lemma unicriticalFiberIter_zero (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X → X)
     (x : X) (z : ℂ) : unicriticalFiberIter d a b τ 0 x z = z := rfl
+
 @[simp, grind =] lemma unicriticalFiberIter_succ (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X → X)
     (n : ℕ) (x : X) (z : ℂ) :
     unicriticalFiberIter d a b τ (n + 1) x z =
       unicriticalFiberMap d a b (τ^[n] x) (unicriticalFiberIter d a b τ n x z) := rfl
+
 lemma unicriticalFiberIter_add (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X → X) (m n : ℕ) (x : X)
     (z : ℂ) :
     unicriticalFiberIter d a b τ (m + n) x z =
@@ -106,17 +113,22 @@ lemma unicriticalFiberIter_add (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X
 
 /-- Monic depressed unicritical fiber polynomial $P_x(z) = z^d + c(x)$. -/
 def monicFiberMap (d : ℕ) (c : X → ℂ) (x : X) (z : ℂ) : ℂ := z ^ d + c x
+
 lemma monicFiberMap_def (d : ℕ) (c : X → ℂ) : monicFiberMap d c = fun x z ↦ z ^ d + c x := rfl
+
 @[simp, grind =] lemma monicFiberMap_apply (d : ℕ) (c : X → ℂ) (x : X) (z : ℂ) :
     monicFiberMap d c x z = z ^ d + c x := rfl
+
 lemma unicriticalFiberMap_one_eq_monicFiberMap (d : ℕ) (c : X → ℂ) (x : X) (z : ℂ) :
     unicriticalFiberMap d (fun _ ↦ 1) c x z = monicFiberMap d c x z := by simp
 
 /-- Monic depressed skew-product map $(x, z) \mapsto (\tau(x), z^d + c(x))$. -/
 def monicFiberSkewMap (d : ℕ) (c : X → ℂ) (τ : X → X) (p : X × ℂ) : X × ℂ :=
   (τ p.1, monicFiberMap d c p.1 p.2)
+
 lemma monicFiberSkewMap_def (d : ℕ) (c : X → ℂ) (τ : X → X) :
     monicFiberSkewMap d c τ = fun p ↦ (τ p.1, monicFiberMap d c p.1 p.2) := rfl
+
 @[simp, grind =] lemma monicFiberSkewMap_apply (d : ℕ) (c : X → ℂ) (τ : X → X) (p : X × ℂ) :
     monicFiberSkewMap d c τ p = (τ p.1, monicFiberMap d c p.1 p.2) := rfl
 
@@ -125,12 +137,15 @@ of $z \mapsto z^d + c(x)$. -/
 def monicFiberIter (d : ℕ) (c : X → ℂ) (τ : X → X) : ℕ → X → ℂ → ℂ
   | 0, _, z => z
   | n + 1, x, z => monicFiberMap d c (τ^[n] x) (monicFiberIter d c τ n x z)
+
 @[simp, grind =] lemma monicFiberIter_zero (d : ℕ) (c : X → ℂ) (τ : X → X) (x : X) (z : ℂ) :
     monicFiberIter d c τ 0 x z = z := rfl
+
 @[simp, grind =] lemma monicFiberIter_succ (d : ℕ) (c : X → ℂ) (τ : X → X) (n : ℕ) (x : X)
     (z : ℂ) :
     monicFiberIter d c τ (n + 1) x z =
       monicFiberMap d c (τ^[n] x) (monicFiberIter d c τ n x z) := rfl
+
 lemma monicFiberIter_add (d : ℕ) (c : X → ℂ) (τ : X → X) (m n : ℕ) (x : X) (z : ℂ) :
     monicFiberIter d c τ (m + n) x z =
       monicFiberIter d c τ m (τ^[n] x) (monicFiberIter d c τ n x z) := by
@@ -138,6 +153,7 @@ lemma monicFiberIter_add (d : ℕ) (c : X → ℂ) (τ : X → X) (m n : ℕ) (x
   | zero => simp
   | succ m ih =>
     rw [Nat.succ_add, monicFiberIter_succ, ih, monicFiberIter_succ, ← Function.iterate_add_apply]
+
 lemma monicFiberIter_succ' (d : ℕ) (c : X → ℂ) (τ : X → X) (n : ℕ) (x : X) (z : ℂ) :
     monicFiberIter d c τ (n + 1) x z = monicFiberIter d c τ n (τ x) (monicFiberMap d c x z) := by
   simpa only [Function.iterate_one, monicFiberIter_succ, monicFiberIter_zero,
@@ -196,20 +212,25 @@ $\lambda(x) = \exp\bigl(\sum_{i=0}^\infty d^{-(i+1)} \log a(\tau^i(x))\bigr)$ co
 $a(x) z^d + b(x)$ to its monic depressed form. -/
 noncomputable def fiberScalingFactor (d : ℕ) (a : X → ℝ) (τ : X → X) (x : X) : ℝ :=
   Real.exp (∑' i : ℕ, (1 / (d : ℝ) ^ (i + 1)) * Real.log (a (τ^[i] x)))
+
 lemma fiberScalingFactor_def (d : ℕ) (a : X → ℝ) (τ : X → X) :
     fiberScalingFactor d a τ =
       fun x ↦ Real.exp (∑' i : ℕ, (1 / (d : ℝ) ^ (i + 1)) * Real.log (a (τ^[i] x))) := rfl
+
 /-- `fiberScalingFactor` is strictly positive everywhere. -/
 @[simp, grind .] theorem fiberScalingFactor_pos (d : ℕ) (a : X → ℝ) (τ : X → X) (x : X) :
     0 < fiberScalingFactor d a τ x := Real.exp_pos _
+
 @[simp] lemma fiberScalingFactor_ne_zero (d : ℕ) (a : X → ℝ) (τ : X → X) (x : X) :
     fiberScalingFactor d a τ x ≠ 0 := (fiberScalingFactor_pos d a τ x).ne'
 
 /-- Depressed monic parameter $c(x) = \lambda(\tau(x)) b(x)$. -/
 noncomputable def fiberDepressedParam (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X → X) (x : X) : ℂ :=
   (fiberScalingFactor d a τ (τ x) : ℂ) * b x
+
 lemma fiberDepressedParam_def (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X → X) :
     fiberDepressedParam d a b τ = fun x ↦ (fiberScalingFactor d a τ (τ x) : ℂ) * b x := rfl
+
 @[simp, grind =] lemma fiberDepressedParam_apply (d : ℕ) (a : X → ℝ) (b : X → ℂ) (τ : X → X)
     (x : X) : fiberDepressedParam d a b τ x = (fiberScalingFactor d a τ (τ x) : ℂ) * b x := rfl
 
@@ -220,14 +241,17 @@ theorem one_le_fiberScalingFactor (d : ℕ) {a : X → ℝ} (ha_ge : ∀ y, 1 �
 
 private lemma inv_nat_lt_one {d : ℕ} (hd : 2 ≤ d) : (d : ℝ)⁻¹ < 1 :=
   inv_lt_one_of_one_lt₀ (by exact_mod_cast (by omega : 1 < d))
+
 private lemma summable_one_div_pow {d : ℕ} (hd : 2 ≤ d) :
     Summable (fun k : ℕ ↦ 1 / (d : ℝ) ^ k) :=
   (summable_geometric_of_lt_one (by positivity) (inv_nat_lt_one hd)).congr fun k ↦ by
     rw [one_div, inv_pow]
+
 private lemma summable_one_div_pow_succ {d : ℕ} (hd : 2 ≤ d) :
     Summable (fun i : ℕ ↦ 1 / (d : ℝ) ^ (i + 1)) :=
   ((summable_one_div_pow hd).mul_left (d : ℝ)⁻¹).congr fun i ↦ by
     rw [one_div, one_div, pow_succ', mul_inv]
+
 private lemma tsum_one_div_pow_succ {d : ℕ} (hd : 2 ≤ d) :
     ∑' i : ℕ, (1 / (d : ℝ) ^ (i + 1)) = 1 / ((d : ℝ) - 1) := by
   have hd_pos : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
@@ -331,10 +355,12 @@ noncomputable def fiberScalingHomeomorph {d : ℕ} (hd : 2 ≤ d) {a : X → ℝ
   continuous_invFun := continuous_fst.prodMk <| ((Complex.continuous_ofReal.comp
     ((continuous_fiberScalingFactor hd ha_cont ha_pos hτ).comp continuous_fst)).inv₀ fun p ↦
       Complex.ofReal_ne_zero.mpr (fiberScalingFactor_ne_zero d a τ p.1)).mul continuous_snd
+
 @[simp, grind =] lemma fiberScalingHomeomorph_apply {d : ℕ} (hd : 2 ≤ d) {a : X → ℝ}
     (ha_cont : Continuous a) (ha_pos : ∀ x, 0 < a x) {τ : X → X} (hτ : Continuous τ) (p : X × ℂ) :
     fiberScalingHomeomorph hd ha_cont ha_pos hτ p =
       (p.1, (fiberScalingFactor d a τ p.1 : ℂ) * p.2) := rfl
+
 @[simp, grind =] lemma fiberScalingHomeomorph_symm_apply {d : ℕ} (hd : 2 ≤ d) {a : X → ℝ}
     (ha_cont : Continuous a) (ha_pos : ∀ x, 0 < a x) {τ : X → X} (hτ : Continuous τ) (p : X × ℂ) :
     (fiberScalingHomeomorph hd ha_cont ha_pos hτ).symm p =
@@ -380,9 +406,11 @@ variable {X : Type*}
 /-- Global filled-in Julia set $\mathbf{K} \subseteq X \times \mathbb{C}$ of bounded orbits. -/
 def globalFilledJulia (d : ℕ) (c : X → ℂ) (τ : X → X) : Set (X × ℂ) :=
   {p | IsBounded (Set.range (fun n ↦ monicFiberIter d c τ n p.1 p.2))}
+
 lemma globalFilledJulia_def (d : ℕ) (c : X → ℂ) (τ : X → X) :
     globalFilledJulia d c τ =
       {p | IsBounded (Set.range (fun n ↦ monicFiberIter d c τ n p.1 p.2))} := rfl
+
 @[simp, grind =] lemma mem_globalFilledJulia_iff {d : ℕ} {c : X → ℂ} {τ : X → X} {p : X × ℂ} :
     p ∈ globalFilledJulia d c τ ↔
       IsBounded (Set.range (fun n ↦ monicFiberIter d c τ n p.1 p.2)) := Iff.rfl
@@ -390,8 +418,10 @@ lemma globalFilledJulia_def (d : ℕ) (c : X → ℂ) (τ : X → X) :
 /-- Fibered filled-in Julia set $K_x = \{z \in \mathbb{C} \mid (x, z) \in \mathbf{K}\}$. -/
 def fiberFilledJulia (d : ℕ) (c : X → ℂ) (τ : X → X) (x : X) : Set ℂ :=
   {z | (x, z) ∈ globalFilledJulia d c τ}
+
 lemma fiberFilledJulia_def (d : ℕ) (c : X → ℂ) (τ : X → X) (x : X) :
     fiberFilledJulia d c τ x = {z | (x, z) ∈ globalFilledJulia d c τ} := rfl
+
 @[simp, grind =] lemma mem_fiberFilledJulia_iff {d : ℕ} {c : X → ℂ} {τ : X → X} {x : X} {z : ℂ} :
     z ∈ fiberFilledJulia d c τ x ↔
       IsBounded (Set.range (fun n ↦ monicFiberIter d c τ n x z)) := Iff.rfl
@@ -399,14 +429,17 @@ lemma fiberFilledJulia_def (d : ℕ) (c : X → ℂ) (τ : X → X) (x : X) :
 /-- Fibered Julia set $J_x = \partial K_x$ over $x \in X$. -/
 noncomputable def fiberJulia (d : ℕ) (c : X → ℂ) (τ : X → X) (x : X) : Set ℂ :=
   frontier (fiberFilledJulia d c τ x)
+
 lemma fiberJulia_def (d : ℕ) (c : X → ℂ) (τ : X → X) (x : X) :
     fiberJulia d c τ x = frontier (fiberFilledJulia d c τ x) := rfl
+
 @[simp, grind =] lemma mem_fiberJulia_iff {d : ℕ} {c : X → ℂ} {τ : X → X} {x : X} {z : ℂ} :
     z ∈ fiberJulia d c τ x ↔ z ∈ frontier (fiberFilledJulia d c τ x) := Iff.rfl
 
 /-- Global Julia set $\mathbf{J} = \overline{\bigcup_{x \in X} \{x\} \times J_x}$. -/
 noncomputable def globalJulia [TopologicalSpace X] (d : ℕ) (c : X → ℂ) (τ : X → X) : Set (X × ℂ) :=
   closure (⋃ x : X, ({x} : Set X) ×ˢ fiberJulia d c τ x)
+
 lemma globalJulia_def [TopologicalSpace X] (d : ℕ) (c : X → ℂ) (τ : X → X) :
     globalJulia d c τ = closure (⋃ x : X, ({x} : Set X) ×ˢ fiberJulia d c τ x) := rfl
 
@@ -606,14 +639,18 @@ variable {X : Type*}
 /-- The $n$-th approximant $g_n(x, z) = d^{-n} \log \max(1, \|P_x^n(z)\|)$. -/
 noncomputable def fiberGreenApprox (d : ℕ) (c : X → ℂ) (τ : X → X) (n : ℕ) (x : X) (z : ℂ) : ℝ :=
   (1 / (d : ℝ) ^ n) * Real.log (max 1 ‖monicFiberIter d c τ n x z‖)
+
 lemma fiberGreenApprox_def (d : ℕ) (c : X → ℂ) (τ : X → X) (n : ℕ) (x : X) (z : ℂ) :
     fiberGreenApprox d c τ n x z =
       (1 / (d : ℝ) ^ n) * Real.log (max 1 ‖monicFiberIter d c τ n x z‖) := rfl
+
 @[simp, grind =] lemma fiberGreenApprox_zero (d : ℕ) (c : X → ℂ) (τ : X → X) (x : X) (z : ℂ) :
     fiberGreenApprox d c τ 0 x z = Real.log (max 1 ‖z‖) := by simp [fiberGreenApprox_def]
+
 lemma fiberGreenApprox_nonneg (d : ℕ) (c : X → ℂ) (τ : X → X) (n : ℕ) (x : X) (z : ℂ) :
     0 ≤ fiberGreenApprox d c τ n x z :=
   mul_nonneg (by positivity) (Real.log_nonneg (le_max_left 1 _))
+
 lemma continuous_fiberGreenApprox [TopologicalSpace X] {d : ℕ} {c : X → ℂ} {τ : X → X}
     (hc : Continuous c) (hτ : Continuous τ) (n : ℕ) :
     Continuous (fun p : X × ℂ ↦ fiberGreenApprox d c τ n p.1 p.2) :=
@@ -624,6 +661,7 @@ lemma continuous_fiberGreenApprox [TopologicalSpace X] {d : ℕ} {c : X → ℂ}
 $G(x, z) = \lim_{n \to \infty} d^{-n} \log \max(1, \|P_x^n(z)\|)$. -/
 noncomputable def fiberGreen (d : ℕ) (c : X → ℂ) (τ : X → X) (x : X) (z : ℂ) : ℝ :=
   limUnder atTop (fun n ↦ fiberGreenApprox d c τ n x z)
+
 lemma fiberGreen_def (d : ℕ) (c : X → ℂ) (τ : X → X) (x : X) (z : ℂ) :
     fiberGreen d c τ x z = limUnder atTop (fun n ↦ fiberGreenApprox d c τ n x z) := rfl
 
@@ -953,10 +991,12 @@ def IsHausdorffUpper [TopologicalSpace X] [PseudoMetricSpace E]
     (F : X → TopologicalSpace.NonemptyCompacts E) : Prop :=
   ∀ x₀ : X, ∀ ε > 0, ∀ᶠ x in 𝓝 x₀,
     Metric.hausdorffSemidist (F x : Set E) (F x₀ : Set E) < ε
+
 lemma isHausdorffUpper_def [TopologicalSpace X] [PseudoMetricSpace E]
     (F : X → TopologicalSpace.NonemptyCompacts E) :
     IsHausdorffUpper F = ∀ x₀ : X, ∀ ε > 0, ∀ᶠ x in 𝓝 x₀,
       Metric.hausdorffSemidist (F x : Set E) (F x₀ : Set E) < ε := rfl
+
 @[simp, grind =] lemma isHausdorffUpper_iff [TopologicalSpace X] [PseudoMetricSpace E]
     {F : X → TopologicalSpace.NonemptyCompacts E} :
     IsHausdorffUpper F ↔ ∀ x₀ : X, ∀ ε > 0, ∀ᶠ x in 𝓝 x₀,
@@ -968,10 +1008,12 @@ def IsHausdorffLower [TopologicalSpace X] [PseudoMetricSpace E]
     (F : X → TopologicalSpace.NonemptyCompacts E) : Prop :=
   ∀ x₀ : X, ∀ ε > 0, ∀ᶠ x in 𝓝 x₀,
     Metric.hausdorffSemidist (F x₀ : Set E) (F x : Set E) < ε
+
 lemma isHausdorffLower_def [TopologicalSpace X] [PseudoMetricSpace E]
     (F : X → TopologicalSpace.NonemptyCompacts E) :
     IsHausdorffLower F = ∀ x₀ : X, ∀ ε > 0, ∀ᶠ x in 𝓝 x₀,
       Metric.hausdorffSemidist (F x₀ : Set E) (F x : Set E) < ε := rfl
+
 @[simp, grind =] lemma isHausdorffLower_iff [TopologicalSpace X] [PseudoMetricSpace E]
     {F : X → TopologicalSpace.NonemptyCompacts E} :
     IsHausdorffLower F ↔ ∀ x₀ : X, ∀ ε > 0, ∀ᶠ x in 𝓝 x₀,
@@ -980,6 +1022,7 @@ lemma isHausdorffLower_def [TopologicalSpace X] [PseudoMetricSpace E]
 lemma isHausdorffUpper_const [TopologicalSpace X] [PseudoMetricSpace E]
     (K : TopologicalSpace.NonemptyCompacts E) : IsHausdorffUpper (fun _ : X ↦ K) :=
   fun _ _ hε ↦ Eventually.of_forall fun _ ↦ by simpa using hε
+
 lemma isHausdorffLower_const [TopologicalSpace X] [PseudoMetricSpace E]
     (K : TopologicalSpace.NonemptyCompacts E) : IsHausdorffLower (fun _ : X ↦ K) :=
   fun _ _ hε ↦ Eventually.of_forall fun _ ↦ by simpa using hε
@@ -992,6 +1035,7 @@ noncomputable def nonemptyCompactsAffineImage (a b : X → ℂ)
   carrier := (fun z : ℂ ↦ a x * z + b x) '' (F x : Set ℂ)
   isCompact' := (F x).isCompact.image ((continuous_const.mul continuous_id).add continuous_const)
   nonempty' := (F x).nonempty.image _
+
 @[simp, grind =] lemma coe_nonemptyCompactsAffineImage (a b : X → ℂ)
     (F : X → TopologicalSpace.NonemptyCompacts ℂ) (x : X) :
     (nonemptyCompactsAffineImage a b F x : Set ℂ) =
@@ -1077,6 +1121,7 @@ noncomputable def fiberFilledJuliaNonemptyCompacts {d : ℕ} (hd : 2 ≤ d) {c :
   carrier := fiberFilledJulia d c τ x
   isCompact' := isCompact_fiberFilledJulia hd hc τ x
   nonempty' := fiberFilledJulia_nonempty hd hc τ x
+
 @[simp, grind =] lemma coe_fiberFilledJuliaNonemptyCompacts {d : ℕ} (hd : 2 ≤ d) {c : X → ℂ}
     (hc : Continuous c) (τ : X → X) (x : X) :
     (fiberFilledJuliaNonemptyCompacts hd hc τ x : Set ℂ) = fiberFilledJulia d c τ x := rfl
@@ -1087,6 +1132,7 @@ noncomputable def fiberJuliaNonemptyCompacts {d : ℕ} (hd : 2 ≤ d) {c : X →
   carrier := fiberJulia d c τ x
   isCompact' := isCompact_fiberJulia hd hc τ x
   nonempty' := fiberJulia_nonempty hd hc τ x
+
 @[simp, grind =] lemma coe_fiberJuliaNonemptyCompacts {d : ℕ} (hd : 2 ≤ d) {c : X → ℂ}
     (hc : Continuous c) (τ : X → X) (x : X) :
     (fiberJuliaNonemptyCompacts hd hc τ x : Set ℂ) = fiberJulia d c τ x := rfl

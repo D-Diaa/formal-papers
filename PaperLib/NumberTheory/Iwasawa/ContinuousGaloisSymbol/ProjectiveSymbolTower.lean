@@ -306,8 +306,10 @@ theorem explicitCoeff2_eval_succ (s : ProjectiveH2Tower G ℓ P π) (n : ℕ) :
 
 theorem ext_eval {s t : ProjectiveH2Tower G ℓ P π} (h : ∀ n : ℕ, eval n s = eval n t) : s = t :=
   ext h
+
 theorem eq_zero_iff_forall_eval_eq_zero {s : ProjectiveH2Tower G ℓ P π} :
     s = 0 ↔ ∀ n : ℕ, eval n s = 0 := ⟨fun hs n ↦ by rw [hs, map_zero], fun h ↦ ext_eval h⟩
+
 /-- The intersection of the kernels of all evaluation maps is trivial (`⊥`). -/
 theorem iInf_ker_eval_eq_bot :
     (⨅ n : ℕ, (eval (G := G) (ℓ := ℓ) (P := P) (π := π) n).ker) = ⊥ := by
@@ -405,15 +407,18 @@ theorem eval_natCast_smul (n k : ℕ) (s : ProjectiveH2Tower G ℓ P π) :
   have _hn : NeZero (ℓ ^ n) := ⟨pow_ne_zero n (Fact.out : Nat.Prime ℓ).ne_zero⟩
   rw [eval_smul, map_natCast, ZMod.val_natCast,
     ← projTower_nsmul_eq_mod_nsmul (nsmul_eval_eq_zero n s) k]
+
 /-- **Evaluation at level `n` kills $\ell^n$-multiples in `ProjectiveH2Tower`**. -/
 theorem eval_prime_pow_smul_eq_zero (n : ℕ) (s : ProjectiveH2Tower G ℓ P π) :
     eval n (((ℓ : ℤ_[ℓ]) ^ n) • s) = 0 := by
   have hcast : ((ℓ : ℤ_[ℓ]) ^ n) = ((ℓ ^ n : ℕ) : ℤ_[ℓ]) := (Nat.cast_pow ℓ n).symm
   rw [hcast, eval_natCast_smul, nsmul_eval_eq_zero]
+
 theorem eval_smul_eq_zero_of_dvd {n : ℕ} {a : ℤ_[ℓ]} (ha : (ℓ : ℤ_[ℓ]) ^ n ∣ a)
     (s : ProjectiveH2Tower G ℓ P π) : eval n (a • s) = 0 := by
   obtain ⟨b, rfl⟩ := ha
   rw [mul_comm, mul_smul, eval_smul, eval_prime_pow_smul_eq_zero, nsmul_zero]
+
 /-- **Functorial $\mathbb{Z}_\ell$-linear map between projective $H^2$ towers**. -/
 @[expose]
 def mapLinearMap {H : Type w} [Group H] [TopologicalSpace H] [ContinuousMul H]
@@ -429,6 +434,7 @@ def mapLinearMap {H : Type w} [Group H] [TopologicalSpace H] [ContinuousMul H]
   map_add' s t := ext_eval fun n ↦ map_add (Φ n) (eval n s) (eval n t)
   map_smul' a s := Subtype.ext <| funext fun n ↦
     map_nsmul (Φ n) (PadicInt.toZModPow n a).val (eval n s)
+
 @[simp]
 theorem eval_mapLinearMap {H : Type w} [Group H] [TopologicalSpace H] [ContinuousMul H]
     {Q : ℕ → Type*} [∀ n, AddCommGroup (Q n)] [∀ n, TopologicalSpace (Q n)]
@@ -438,11 +444,13 @@ theorem eval_mapLinearMap {H : Type w} [Group H] [TopologicalSpace H] [Continuou
     (hΦ : ∀ n x, explicitCoeff2 H (Q (n + 1)) (ρ n) continuous_of_discreteTopology (Φ (n + 1) x) =
       Φ n (explicitCoeff2 G (P (n + 1)) (π n) continuous_of_discreteTopology x))
     (s : ProjectiveH2Tower G ℓ P π) (n : ℕ) : eval n (mapLinearMap Φ hΦ s) = Φ n (eval n s) := rfl
+
 /-- **Universal $\mathbb{Z}_\ell$-linear base-change extension** from `ℤ_[ℓ] ⊗[ℤ] M`. -/
 @[expose]
 def liftPadicTensor {M : Type*} [AddCommGroup M] (φ : M →+ ProjectiveH2Tower G ℓ P π) :
     TensorProduct ℤ ℤ_[ℓ] M →ₗ[ℤ_[ℓ]] ProjectiveH2Tower G ℓ P π :=
   LinearMap.liftBaseChange ℤ_[ℓ] φ.toIntLinearMap
+
 @[simp]
 theorem liftPadicTensor_tmul {M : Type*} [AddCommGroup M]
     (φ : M →+ ProjectiveH2Tower G ℓ P π) (a : ℤ_[ℓ]) (m : M) :
@@ -461,10 +469,12 @@ def projectiveSteinbergSubgroup (F : Type u) [Field F] :
     AddSubgroup (TensorProduct ℤ (Additive Fˣ) (Additive Fˣ)) :=
   AddSubgroup.closure
     { z | ∃ a b : Fˣ, (a : F) + b = 1 ∧ z = Additive.ofMul a ⊗ₜ[ℤ] Additive.ofMul b }
+
 /-- Quotient of `Additive Fˣ ⊗[ℤ] Additive Fˣ` by the Steinberg relation subgroup. -/
 @[expose]
 def ProjectiveSteinbergQuotient (F : Type u) [Field F] : Type u :=
   TensorProduct ℤ (Additive Fˣ) (Additive Fˣ) ⧸ projectiveSteinbergSubgroup F
+
 /-- Quotient additive commutative group structure on `ProjectiveSteinbergQuotient F`. -/
 scoped instance instAddCommGroupProjectiveSteinbergQuotient {F : Type u} [Field F] :
     AddCommGroup (ProjectiveSteinbergQuotient F) :=
@@ -992,6 +1002,7 @@ scoped instance instAddCommGroupKummerTensorSquare {F : Type u} [Field F] {m : �
   neg_add_cancel a := KummerTensorSquare.ext (neg_add_cancel a.raw)
   sub_eq_add_neg a b := KummerTensorSquare.ext (sub_eq_add_neg a.raw b.raw)
   add_comm a b := KummerTensorSquare.ext (add_comm a.raw b.raw)
+
 /-- `(ZMod m)`-module structure on `KummerTensorSquare F m`. -/
 scoped instance instModuleZModKummerTensorSquare {F : Type u} [Field F] {m : ℕ} :
     Module (ZMod m) (KummerTensorSquare F m) where
@@ -1002,9 +1013,11 @@ scoped instance instModuleZModKummerTensorSquare {F : Type u} [Field F] {m : ℕ
   smul_add c a b := KummerTensorSquare.ext (smul_add c a.raw b.raw)
   add_smul c d a := KummerTensorSquare.ext (add_smul c d a.raw)
   zero_smul a := KummerTensorSquare.ext (zero_smul (ZMod m) a.raw)
+
 /-- Discrete topological space on `KummerTensorSquare F m`. -/
 scoped instance instTopologicalSpaceKummerTensorSquare {F : Type u} [Field F] {m : ℕ} :
     TopologicalSpace (KummerTensorSquare F m) := ⊥
+
 scoped instance instDiscreteTopologyKummerTensorSquare {F : Type u} [Field F] {m : ℕ} :
     DiscreteTopology (KummerTensorSquare F m) := ⟨rfl⟩
 namespace KummerTensorSquare
@@ -1014,17 +1027,20 @@ def rawAddEquiv (F : Type u) [Field F] (m : ℕ) :
     KummerTensorSquare F m ≃+ TensorProduct (ZMod m) (KummerCoeff F m) (KummerCoeff F m) :=
   { toFun := raw, invFun := mk, left_inv := fun ⟨_⟩ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl }
+
 /-- Additive action of `g : AbsoluteGaloisGroup F` on `KummerCoeff F m`. -/
 @[expose]
 def coeffSmulHom (F : Type u) [Field F] (m : ℕ) (g : AbsoluteGaloisGroup F) :
     KummerCoeff F m →+ KummerCoeff F m :=
   { toFun := (g • ·), map_zero' := smul_zero g, map_add' := smul_add g }
+
 /-- Diagonal `ZMod m`-linear Galois map on `KummerCoeff F m ⊗[ZMod m] KummerCoeff F m`. -/
 abbrev rawGaloisMap (F : Type u) [Field F] (m : ℕ) (g : AbsoluteGaloisGroup F) :
     TensorProduct (ZMod m) (KummerCoeff F m) (KummerCoeff F m) →ₗ[ZMod m]
       TensorProduct (ZMod m) (KummerCoeff F m) (KummerCoeff F m) :=
   TensorProduct.map ((coeffSmulHom F m g).toZModLinearMap m)
     ((coeffSmulHom F m g).toZModLinearMap m)
+
 /-- **Canonical biadditive tensor-square pairing** `μₘ × μₘ → μₘ^{\otimes 2}`. -/
 @[expose]
 def pairing (F : Type u) [Field F] (m : ℕ) :
@@ -1122,6 +1138,7 @@ def mapOfDvdBil {F : Type u} [Field F] {E : Type v} [Field E] {d m : ℕ} (hd : 
       change pairing E d (f x) (f (c • y)) = (ZMod.castHom hd (ZMod d) c) • pairing E d (f x) (f y)
       rw [← c.intCast_zmod_cast, Int.cast_smul_eq_zsmul, map_zsmul,
         AddMonoidHom.map_zsmul (pairing E d (f x)), map_intCast, Int.cast_smul_eq_zsmul])
+
 /-- Induced homomorphism `KummerTensorSquare F m →+ KummerTensorSquare E d` for `d ∣ m`. -/
 @[expose]
 def mapOfDvd {F : Type u} [Field F] {E : Type v} [Field E] {d m : ℕ} (hd : d ∣ m)
@@ -1131,12 +1148,14 @@ def mapOfDvd {F : Type u} [Field F] {E : Type v} [Field E] {d m : ℕ} (hd : d �
   { toFun := fun z ↦ TensorProduct.lift (mapOfDvdBil hd f) z.raw
     map_zero' := map_zero (TensorProduct.lift (mapOfDvdBil hd f))
     map_add' := fun a b ↦ map_add (TensorProduct.lift (mapOfDvdBil hd f)) a.raw b.raw }
+
 @[simp]
 theorem mapOfDvd_pairing {F : Type u} [Field F] {E : Type v} [Field E] {d m : ℕ} (hd : d ∣ m)
     (f : KummerCoeff F m →+ KummerCoeff E d) (x y : KummerCoeff F m) :
     mapOfDvd hd f (pairing F m x y) = pairing E d (f x) (f y) := by
   let _alg : Algebra (ZMod m) (ZMod d) := (ZMod.castHom hd (ZMod d)).toAlgebra
   exact TensorProduct.lift.tmul (f' := mapOfDvdBil hd f) x y
+
 /-- **Equivariant power transition** $\mu_m^{\otimes 2} \to \mu_d^{\otimes 2}$ for `d ∣ m`. -/
 @[expose]
 def powTransition (F : Type u) [Field F] {d m : ℕ} (hd : d ∣ m) :
@@ -1157,6 +1176,7 @@ def powTransition (F : Type u) [Field F] {d m : ℕ} (hd : d ∣ m) :
     (fun t₁ t₂ ih₁ ih₂ ↦ by
       have hadd : (⟨t₁ + t₂⟩ : KummerTensorSquare F m) = ⟨t₁⟩ + ⟨t₂⟩ := rfl
       rw [hadd, smul_add, map_add, map_add, smul_add, ih₁, ih₂])
+
 @[simp]
 theorem powTransition_pairing {F : Type u} [Field F] {d m : ℕ} (hd : d ∣ m)
     (x y : KummerCoeff F m) :
@@ -1188,20 +1208,24 @@ attribute [local instance] TopRep.distribMulAction
 local instance instContinuousSMulTrivialF2 (F : Type u) [Field F] :
     ContinuousSMul (AbsoluteGaloisGroup F) (trivialF2 (AbsoluteGaloisGroup F)).V :=
   (isSmoothDiscrete_trivialF2 (AbsoluteGaloisGroup F)).continuousSMul
+
 local instance instLocallyCompactSpaceAbsoluteGaloisGroup (F : Type u) [Field F] :
     LocallyCompactSpace (AbsoluteGaloisGroup F) :=
   have : R1Space (AbsoluteGaloisGroup F) := @T2Space.r1Space _ _ krullTopology_t2
   have : WeaklyLocallyCompactSpace (AbsoluteGaloisGroup F) :=
     ⟨fun _ ↦ ⟨Set.univ, isCompact_univ, Filter.univ_mem⟩⟩
   WeaklyLocallyCompactSpace.locallyCompactSpace
+
 private theorem projTower_eq_zero_iff_of_eq {X : Type*} [Zero X] {x y : X} (h : x = y) :
     x = 0 ↔ y = 0 := ⟨h.symm.trans, h.trans⟩
+
 private theorem projTower_continuousCohomology2_eqToHom_eq_zero
     {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] {M N : TopRep ℤ G}
     (h : M = N) (z : continuousCohomology 2 M) :
     (eqToHom (congrArg (continuousCohomology 2) h)).hom z = 0 ↔ z = 0 := by
   subst h
   rfl
+
 /-- Additive equivalence `KummerTensorSquare F 2 ≃+ ZMod 2` when `2` is invertible in `F`. -/
 @[expose]
 def kummerTensorSquareTwoEquivZMod2 (F : Type u) [Field F] [Invertible (2 : F)] :
@@ -1210,6 +1234,7 @@ def kummerTensorSquareTwoEquivZMod2 (F : Type u) [Field F] [Invertible (2 : F)] 
     (((TensorProduct.congr ((mu2EquivZMod2 F).toLinearEquiv (ZMod.map_smul _))
       ((mu2EquivZMod2 F).toLinearEquiv (ZMod.map_smul _))).trans
         (TensorProduct.lid (ZMod 2) (ZMod 2))).toAddEquiv)
+
 /-- Additive equivalence between `KummerTensorSquare F 2` and `(trivialF2 G_F).V`. -/
 @[expose]
 def kummerTensorSquareTwoEquivTrivialF2 (F : Type u) [Field F] [Invertible (2 : F)] :
@@ -1338,6 +1363,7 @@ theorem eval_one_tatePadicSymbolHom_eq_zero_iff (F : Type u) [Field F] [Invertib
   exact (AddEquiv.map_eq_zero_iff _).symm.trans ((projTower_eq_zero_iff_of_eq hcupEq).trans
     (projTower_cup_explicitH1_eq_zero_iff F a b (projTowerModTwoLeg F a) (projTowerModTwoLeg F b)
       (projTower_kummerClass_explicitH1 F a) (projTower_kummerClass_explicitH1 F b)))
+
 private theorem projTower_eval_one_neg_one_ne_zero_of_ordered (F : Type u) [Field F]
     [LinearOrder F] [IsStrictOrderedRing F] :
     ProjectiveH2Tower.eval 1
@@ -1347,22 +1373,26 @@ private theorem projTower_eval_one_neg_one_ne_zero_of_ordered (F : Type u) [Fiel
   obtain ⟨x, y, hxy⟩ := (eval_one_tatePadicSymbolHom_eq_zero_iff F (-1 : Fˣ) (-1 : Fˣ)).1 hzero
   simp only [Units.val_neg, Units.val_one] at hxy
   linarith [sq_nonneg x, sq_nonneg y]
+
 /-- **Concrete $0$-axiom witness over $\mathbb{Q}$**: `ProjectiveH2Tower.eval 1` at `(-1, -1)` is
 nonzero in `H²(G_ℚ, KummerTensorSquare ℚ 2)`. -/
 theorem eval_one_tatePadicSymbolHom_rat_neg_one_ne_zero :
     ProjectiveH2Tower.eval 1
       (tatePadicSymbolHom ℚ 2 two_ne_zero.isUnit (.ofMul (-1 : ℚˣ)) (.ofMul (-1 : ℚˣ))) ≠ 0 :=
   projTower_eval_one_neg_one_ne_zero_of_ordered ℚ
+
 /-- **Non-triviality of `TateTwistedH2Tower ℚ 2`**: `(-1, -1)_{ℚ,2} ≠ 0`. -/
 theorem tatePadicSymbolHom_rat_neg_one_ne_zero :
     tatePadicSymbolHom ℚ 2 two_ne_zero.isUnit (.ofMul (-1 : ℚˣ)) (.ofMul (-1 : ℚˣ)) ≠ 0 :=
   fun h0 ↦ eval_one_tatePadicSymbolHom_rat_neg_one_ne_zero (h0 ▸ map_zero _)
+
 /-- **Concrete $0$-axiom witness over $\mathbb{R}$**: `ProjectiveH2Tower.eval 1` at `(-1, -1)` is
 nonzero in `H²(G_ℝ, KummerTensorSquare ℝ 2)`. -/
 theorem eval_one_tatePadicSymbolHom_real_neg_one_ne_zero :
     ProjectiveH2Tower.eval 1
       (tatePadicSymbolHom ℝ 2 two_ne_zero.isUnit (.ofMul (-1 : ℝˣ)) (.ofMul (-1 : ℝˣ))) ≠ 0 :=
   projTower_eval_one_neg_one_ne_zero_of_ordered ℝ
+
 /-- **Non-triviality of `TateTwistedH2Tower ℝ 2`**: `(-1, -1)_{ℝ,2} ≠ 0`. -/
 theorem tatePadicSymbolHom_real_neg_one_ne_zero :
     tatePadicSymbolHom ℝ 2 two_ne_zero.isUnit (.ofMul (-1 : ℝˣ)) (.ofMul (-1 : ℝˣ)) ≠ 0 :=
@@ -1407,6 +1437,7 @@ theorem subsingleton_projectiveH2Tower_of_subsingleton_levels
     fun n ↦ ?_
   have _hP : Subsingleton (P n) := hsub n
   exact Subsingleton.elim _ _
+
 /-- Over `ZMod ℓ`, Tate's twisted `H²` tower collapses identically to `0`, proving that Tate's
 invertibility hypothesis `IsUnit (ℓ : F)` is indispensable. -/
 theorem tateTwistedH2Tower_zmod_eq_zero (ℓ : ℕ) [Fact (Nat.Prime ℓ)]

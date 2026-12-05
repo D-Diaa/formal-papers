@@ -45,32 +45,39 @@ def symplecticInner (u v : E × E) : ℝ := ⟪u.1, v.1⟫_ℝ + ⟪u.2, v.2⟫_
 /-- Definitional unfolding of `symplecticInner`. -/
 theorem symplecticInner_def (u v : E × E) :
     symplecticInner u v = ⟪u.1, v.1⟫_ℝ + ⟪u.2, v.2⟫_ℝ := (rfl)
+
 @[simp, grind =] theorem symplecticInner_apply (u v : E × E) :
     symplecticInner u v = ⟪u.1, v.1⟫_ℝ + ⟪u.2, v.2⟫_ℝ := (rfl)
 
 /-- `symplecticInner` is symmetric. -/
 theorem symplecticInner_comm (u v : E × E) : symplecticInner u v = symplecticInner v u := by
   simp only [symplecticInner_apply, real_inner_comm]
+
 /-- Left additivity of `symplecticInner`. -/
 theorem symplecticInner_add_left (u₁ u₂ v : E × E) :
     symplecticInner (u₁ + u₂) v = symplecticInner u₁ v + symplecticInner u₂ v := by
   simp only [symplecticInner_apply, Prod.fst_add, Prod.snd_add, inner_add_left]; ring
+
 /-- Right additivity of `symplecticInner`. -/
 theorem symplecticInner_add_right (u v₁ v₂ : E × E) :
     symplecticInner u (v₁ + v₂) = symplecticInner u v₁ + symplecticInner u v₂ := by
   simp only [symplecticInner_apply, Prod.fst_add, Prod.snd_add, inner_add_right]; ring
+
 /-- Left scalar linearity of `symplecticInner`. -/
 theorem symplecticInner_smul_left (c : ℝ) (u v : E × E) :
     symplecticInner (c • u) v = c * symplecticInner u v := by
   simp only [symplecticInner_apply, Prod.smul_fst, Prod.smul_snd, real_inner_smul_left]; ring
+
 /-- Right scalar linearity of `symplecticInner`. -/
 theorem symplecticInner_smul_right (u : E × E) (c : ℝ) (v : E × E) :
     symplecticInner u (c • v) = c * symplecticInner u v := by
   simp only [symplecticInner_apply, Prod.smul_fst, Prod.smul_snd, real_inner_smul_right]; ring
+
 /-- Left negation law for `symplecticInner`. -/
 theorem symplecticInner_neg_left (u v : E × E) :
     symplecticInner (-u) v = -symplecticInner u v := by
   simp only [symplecticInner_apply, Prod.fst_neg, Prod.snd_neg, inner_neg_left]; ring
+
 /-- Right negation law for `symplecticInner`. -/
 theorem symplecticInner_neg_right (u v : E × E) :
     symplecticInner u (-v) = -symplecticInner u v := by

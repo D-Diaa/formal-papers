@@ -218,14 +218,18 @@ variable (u v : W1p (volume : Measure E) (⊤ : Opens E) 2)
 theorem W1p.toLp_toRealFracSobolevOne :
     (W1p.toRealFracSobolevOne u).toLp =
       castLpₗᵢ (𝕜 := ℝ) (W1p.volume_restrict_top (E := E)) (W1p.value u) := rfl
+
 theorem W1p.toLp_toRealFracSobolevOne_apply (x : E) :
     (W1p.toRealFracSobolevOne u).toLp x = W1p.value u x := coeFn_castLpₗᵢ _ (W1p.value u) x
+
 theorem W1p.toLp_toRealFracSobolevOne_ae :
     ((W1p.toRealFracSobolevOne u).toLp : E → ℝ) =ᵐ[volume] W1p.value u :=
   .of_forall (W1p.toLp_toRealFracSobolevOne_apply u)
+
 theorem W1p.norm_toLp_toRealFracSobolevOne :
     ‖(W1p.toRealFracSobolevOne u).toLp‖ = ‖W1p.value u‖ := by
   rw [W1p.toLp_toRealFracSobolevOne, LinearIsometryEquiv.norm_map]
+
 theorem W1p.inner_toLp_toRealFracSobolevOne :
     ⟪(W1p.toRealFracSobolevOne u).toLp, (W1p.toRealFracSobolevOne v).toLp⟫_ℝ =
       ⟪W1p.value u, W1p.value v⟫_ℝ := by
@@ -316,26 +320,33 @@ variable {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
 theorem W1p.toLp_toRealFracSobolev :
     (W1p.toRealFracSobolev hs0 hs1 u).toLp =
       castLpₗᵢ (𝕜 := ℝ) (W1p.volume_restrict_top (E := E)) (W1p.value u) := rfl
+
 theorem W1p.toLp_toRealFracSobolev_apply (x : E) :
     (W1p.toRealFracSobolev hs0 hs1 u).toLp x = W1p.value u x := coeFn_castLpₗᵢ _ (W1p.value u) x
+
 theorem W1p.toLp_toRealFracSobolev_ae :
     ((W1p.toRealFracSobolev hs0 hs1 u).toLp : E → ℝ) =ᵐ[volume] W1p.value u :=
   .of_forall (W1p.toLp_toRealFracSobolev_apply hs0 hs1 u)
+
 theorem W1p.norm_toLp_toRealFracSobolev :
     ‖(W1p.toRealFracSobolev hs0 hs1 u).toLp‖ = ‖W1p.value u‖ := by
   rw [W1p.toLp_toRealFracSobolev, LinearIsometryEquiv.norm_map]
+
 theorem W1p.inner_toLp_toRealFracSobolev :
     ⟪(W1p.toRealFracSobolev hs0 hs1 u).toLp, (W1p.toRealFracSobolev hs0 hs1 v).toLp⟫_ℝ =
       ⟪W1p.value u, W1p.value v⟫_ℝ := by
   rw [W1p.toLp_toRealFracSobolev, W1p.toLp_toRealFracSobolev, LinearIsometryEquiv.inner_map_map]
+
 theorem W1p.fourierLp_toRealFracSobolev :
     (W1p.toRealFracSobolev hs0 hs1 u).fourierLp = (W1p.toRealFracSobolevOne u).fourierLp := by
   rw [RealFracSobolev.fourierLp_def, RealFracSobolev.fourierLp_def,
     W1p.toLp_toRealFracSobolev, W1p.toLp_toRealFracSobolevOne]
+
 theorem W1p.toRealFracSobolev_one :
     W1p.toRealFracSobolev zero_le_one le_rfl u = W1p.toRealFracSobolevOne u :=
   RealFracSobolev.ext ((W1p.toLp_toRealFracSobolev zero_le_one le_rfl u).trans
     (W1p.toLp_toRealFracSobolevOne u).symm)
+
 theorem W1p.fracSeminormSq_toRealFracSobolev_le :
     (W1p.toRealFracSobolev hs0 hs1 u).fracSeminormSq ≤ ‖u‖ ^ 2 :=
   fracSeminormSq_mono_le hs0 hs1 u
@@ -362,60 +373,75 @@ def mixedSeminormSq : ℝ := mixedDirichletForm α hs0 hs1 u u
 
 theorem mixedSeminormSq_def :
     mixedSeminormSq α hs0 hs1 u = mixedDirichletForm α hs0 hs1 u u := rfl
+
 theorem mixedSeminormSq_eq :
     mixedSeminormSq α hs0 hs1 u =
       ‖W1p.gradient u‖ ^ 2 + α * (W1p.toRealFracSobolev hs0 hs1 u).fracSeminormSq := by
   rw [mixedSeminormSq_def, mixedDirichletForm_def, real_inner_self_eq_norm_sq,
     RealFracSobolev.fracSeminormSq_def]
+
 theorem mixedDirichletForm_symm :
     mixedDirichletForm α hs0 hs1 u v = mixedDirichletForm α hs0 hs1 v u := by
   rw [mixedDirichletForm_def, mixedDirichletForm_def, real_inner_comm,
     RealFracSobolev.fracDirichletForm_symm]
+
 @[simp] theorem mixedDirichletForm_zero_left : mixedDirichletForm α hs0 hs1 0 v = 0 := by
   rw [mixedDirichletForm_def, ← W1p.gradientL_apply, map_zero, inner_zero_left, map_zero,
     RealFracSobolev.fracDirichletForm_zero_left, mul_zero, add_zero]
+
 @[simp] theorem mixedDirichletForm_zero_right : mixedDirichletForm α hs0 hs1 u 0 = 0 := by
   rw [mixedDirichletForm_symm, mixedDirichletForm_zero_left]
+
 theorem mixedDirichletForm_add_left :
     mixedDirichletForm α hs0 hs1 (u₁ + u₂) v =
       mixedDirichletForm α hs0 hs1 u₁ v + mixedDirichletForm α hs0 hs1 u₂ v := by
   rw [mixedDirichletForm_def, mixedDirichletForm_def, mixedDirichletForm_def,
     W1p.gradient_add, inner_add_left, map_add, RealFracSobolev.fracDirichletForm_add_left]; ring
+
 theorem mixedDirichletForm_add_right :
     mixedDirichletForm α hs0 hs1 u (v₁ + v₂) =
       mixedDirichletForm α hs0 hs1 u v₁ + mixedDirichletForm α hs0 hs1 u v₂ := by
   rw [mixedDirichletForm_symm, mixedDirichletForm_add_left,
     mixedDirichletForm_symm α hs0 hs1 v₁ u, mixedDirichletForm_symm α hs0 hs1 v₂ u]
+
 theorem mixedDirichletForm_neg_left :
     mixedDirichletForm α hs0 hs1 (-u) v = -mixedDirichletForm α hs0 hs1 u v := by
   rw [mixedDirichletForm_def, mixedDirichletForm_def, W1p.gradient_neg, inner_neg_left, map_neg,
     RealFracSobolev.fracDirichletForm_neg_left]; ring
+
 theorem mixedDirichletForm_neg_right :
     mixedDirichletForm α hs0 hs1 u (-v) = -mixedDirichletForm α hs0 hs1 u v := by
   rw [mixedDirichletForm_symm, mixedDirichletForm_neg_left, mixedDirichletForm_symm]
+
 theorem mixedDirichletForm_sub_left :
     mixedDirichletForm α hs0 hs1 (u₁ - u₂) v =
       mixedDirichletForm α hs0 hs1 u₁ v - mixedDirichletForm α hs0 hs1 u₂ v := by
   rw [sub_eq_add_neg, mixedDirichletForm_add_left, mixedDirichletForm_neg_left, ← sub_eq_add_neg]
+
 theorem mixedDirichletForm_sub_right :
     mixedDirichletForm α hs0 hs1 u (v₁ - v₂) =
       mixedDirichletForm α hs0 hs1 u v₁ - mixedDirichletForm α hs0 hs1 u v₂ := by
   rw [sub_eq_add_neg, mixedDirichletForm_add_right, mixedDirichletForm_neg_right,
     ← sub_eq_add_neg]
+
 theorem mixedDirichletForm_smul_left :
     mixedDirichletForm α hs0 hs1 (c • u) v = c * mixedDirichletForm α hs0 hs1 u v := by
   rw [mixedDirichletForm_def, mixedDirichletForm_def, ← W1p.gradientL_apply, map_smul,
     W1p.gradientL_apply, inner_smul_left, conj_trivial, map_smul,
     RealFracSobolev.fracDirichletForm_smul_left]; ring
+
 theorem mixedDirichletForm_smul_right :
     mixedDirichletForm α hs0 hs1 u (c • v) = c * mixedDirichletForm α hs0 hs1 u v := by
   rw [mixedDirichletForm_symm, mixedDirichletForm_smul_left, mixedDirichletForm_symm]
+
 @[simp] theorem mixedSeminormSq_zero : mixedSeminormSq (E := E) α hs0 hs1 0 = 0 := by
   rw [mixedSeminormSq_def, mixedDirichletForm_zero_left]
+
 @[simp] theorem mixedSeminormSq_neg :
     mixedSeminormSq α hs0 hs1 (-u) = mixedSeminormSq α hs0 hs1 u := by
   rw [mixedSeminormSq_def, mixedDirichletForm_neg_left, mixedDirichletForm_neg_right, neg_neg,
     mixedSeminormSq_def]
+
 theorem mixedSeminormSq_smul :
     mixedSeminormSq α hs0 hs1 (c • u) = c ^ 2 * mixedSeminormSq α hs0 hs1 u := by
   rw [mixedSeminormSq_def, mixedDirichletForm_smul_left, mixedDirichletForm_smul_right,

@@ -173,16 +173,20 @@ def spectralInner (ev : ι → ℝ) (s : ℝ) (x y : H) : ℝ := ∑' i, (ev i) 
 
 theorem spectralInner_def (ev : ι → ℝ) (s : ℝ) (x y : H) :
     b.spectralInner ev s x y = ∑' i, (ev i) ^ s * b.repr x i * b.repr y i := (rfl)
+
 @[simp, grind =] theorem spectralInner_self (ev : ι → ℝ) (s : ℝ) (x : H) :
     b.spectralInner ev s x x = b.spectralNormSq ev s x := by
   rw [spectralInner_def, b.spectralNormSq_def]; exact tsum_congr fun _ ↦ by ring
+
 theorem spectralInner_comm (ev : ι → ℝ) (s : ℝ) (x y : H) :
     b.spectralInner ev s x y = b.spectralInner ev s y x := by
   rw [spectralInner_def, spectralInner_def]; exact tsum_congr fun _ ↦ by ring
+
 theorem spectralInner_zero_exp (ev : ι → ℝ) (x y : H) : b.spectralInner ev 0 x y = ⟪x, y⟫_ℝ := by
   rw [spectralInner_def, ← (b.hasSum_inner_mul_inner x y).tsum_eq]
   exact tsum_congr fun i ↦ by
     rw [Real.rpow_zero, one_mul, real_inner_comm (b i), ← b.repr_apply_apply, ← b.repr_apply_apply]
+
 theorem spectralNormSq_eq_spectralScaleEnergy (ev : ι → ℝ) (s : ℝ) (x : H) :
     b.spectralNormSq ev s x = lp.spectralScaleEnergy ev s (b.repr x) := by
   rw [b.spectralNormSq_def, lp.spectralScaleEnergy_def]
@@ -312,10 +316,13 @@ def multiscaleDetail (P : ℕ → H →L[ℝ] H) : ℕ → H →L[ℝ] H
   | k + 1 => P (k + 1) - P k
 
 theorem multiscaleDetail_zero (P : ℕ → H →L[ℝ] H) : multiscaleDetail P 0 = P 0 := (rfl)
+
 theorem multiscaleDetail_succ (P : ℕ → H →L[ℝ] H) (k : ℕ) :
     multiscaleDetail P (k + 1) = P (k + 1) - P k := (rfl)
+
 @[simp, grind =] theorem multiscaleDetail_zero_apply (P : ℕ → H →L[ℝ] H) (x : H) :
     multiscaleDetail P 0 x = P 0 x := (rfl)
+
 @[simp, grind =] theorem multiscaleDetail_succ_apply (P : ℕ → H →L[ℝ] H) (k : ℕ) (x : H) :
     multiscaleDetail P (k + 1) x = P (k + 1) x - P k x := (rfl)
 

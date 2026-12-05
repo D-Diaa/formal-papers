@@ -57,7 +57,9 @@ theorem macdonaldA2Chi_def (n : ℤ) :
     macdonaldA2Chi n = if n % 3 = 0 then 1 else if n % 3 = 1 then -1 else 0 := rfl
 
 @[simp, grind =] theorem macdonaldA2Chi_zero : macdonaldA2Chi 0 = 1 := rfl
+
 @[simp, grind =] theorem macdonaldA2Chi_one : macdonaldA2Chi 1 = -1 := rfl
+
 @[simp, grind =] theorem macdonaldA2Chi_two : macdonaldA2Chi 2 = 0 := rfl
 
 /-- Evaluation of `macdonaldA2Chi n` when `n % 3 = 0`. -/
@@ -604,7 +606,9 @@ private def wVec (l₀ l₁ : ℤ) (i : Fin 3) : ℤ :=
   if i = 0 then -1 - 3 * l₀ else if i = 1 then -3 * l₁ else 1 + 3 * (l₀ + l₁)
 
 @[simp] private lemma wVec_zero (l₀ l₁ : ℤ) : wVec l₀ l₁ 0 = -1 - 3 * l₀ := rfl
+
 @[simp] private lemma wVec_one (l₀ l₁ : ℤ) : wVec l₀ l₁ 1 = -3 * l₁ := rfl
+
 @[simp] private lemma wVec_two (l₀ l₁ : ℤ) : wVec l₀ l₁ 2 = 1 + 3 * (l₀ + l₁) := rfl
 
 private lemma wVec_eq_sub_lVec (l₀ l₁ : ℤ) (i : Fin 3) :
@@ -673,7 +677,9 @@ private def nCoord (a b : ℤ) (i : Fin 3) : ℤ :=
   if i = 0 then a - 1 else if i = 1 then b - a else 1 - b
 
 @[simp] private lemma nCoord_zero (a b : ℤ) : nCoord a b 0 = a - 1 := rfl
+
 @[simp] private lemma nCoord_one (a b : ℤ) : nCoord a b 1 = b - a := rfl
+
 @[simp] private lemma nCoord_two (a b : ℤ) : nCoord a b 2 = 1 - b := rfl
 
 private def macdonaldOrbitEquiv :

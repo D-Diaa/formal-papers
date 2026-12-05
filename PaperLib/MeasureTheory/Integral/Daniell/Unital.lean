@@ -245,27 +245,33 @@ variable {Ω : Type*}
 
 private abbrev UpSeq (H : Submodule ℝ (Ω → ℝ)) : Type _ :=
   {u : ℕ → H // Monotone u ∧ ∀ n : ℕ, 0 ≤ u n}
+
 private noncomputable def upLimFun {H : Submodule ℝ (Ω → ℝ)} (u : UpSeq H) (ω : Ω) : ℝ≥0∞ :=
   ⨆ n : ℕ, ENNReal.ofReal ((u.1 n).1 ω)
+
 private noncomputable def upLimInt {H : Submodule ℝ (Ω → ℝ)} (I : H →ₚ[ℝ] ℝ) (u : UpSeq H) :
     ℝ≥0∞ := ⨆ n : ℕ, ENNReal.ofReal (I (u.1 n))
+
 private lemma coe_finset_sum_apply {ι : Type*} {H : Submodule ℝ (Ω → ℝ)} (s : Finset ι)
     (F : ι → H) (ω : Ω) : (∑ i ∈ s, F i).1 ω = ∑ i ∈ s, (F i).1 ω := by
   classical induction s using Finset.induction with
   | empty => rfl
   | insert a s ha _ => simp [Finset.sum_insert ha]
+
 private lemma iSup_add_of_monotone {a b : ℕ → ℝ≥0∞} (ha : Monotone a) (hb : Monotone b) :
     (⨆ n : ℕ, (a n + b n)) = (⨆ n : ℕ, a n) + ⨆ n : ℕ, b n := by
   refine le_antisymm (iSup_le fun n ↦ add_le_add (le_iSup a n) (le_iSup b n)) ?_
   rw [ENNReal.add_iSup]; refine iSup_le fun j ↦ ?_; rw [ENNReal.iSup_add]
   exact iSup_le fun i ↦ (add_le_add (ha (le_max_left i j)) (hb (le_max_right i j))).trans
     (le_iSup (fun n ↦ a n + b n) (max i j))
+
 private lemma iSup_inf_of_monotone {a b : ℕ → ℝ≥0∞} (ha : Monotone a) (hb : Monotone b) :
     (⨆ n : ℕ, (a n ⊓ b n)) = (⨆ n : ℕ, a n) ⊓ ⨆ n : ℕ, b n := by
   refine le_antisymm (le_inf (iSup_mono fun _ ↦ inf_le_left) (iSup_mono fun _ ↦ inf_le_right)) ?_
   rw [iSup_inf_eq]; refine iSup_le fun i ↦ ?_; rw [inf_iSup_eq]
   exact iSup_le fun j ↦ (inf_le_inf (ha (le_max_left i j)) (hb (le_max_right i j))).trans
     (le_iSup (fun n ↦ a n ⊓ b n) (max i j))
+
 private lemma finset_sum_iSup_of_monotone {ι : Type*} (s : Finset ι) {F : ι → ℕ → ℝ≥0∞}
     (hF : ∀ i ∈ s, Monotone (F i)) : (∑ i ∈ s, ⨆ m : ℕ, F i m) = ⨆ m : ℕ, ∑ i ∈ s, F i m := by
   classical induction s using Finset.induction with
@@ -275,15 +281,21 @@ private lemma finset_sum_iSup_of_monotone {ι : Type*} (s : Finset ι) {F : ι �
     simp only [Finset.sum_insert ha, ih hFs]
     exact (iSup_add_of_monotone (hF a (Finset.mem_insert_self a s))
       (fun _ _ hm ↦ Finset.sum_le_sum fun i hi ↦ hFs i hi hm)).symm
+
 private lemma inv_two_pow_pos (n : ℕ) : 0 < ((2 : ℝ)⁻¹) ^ n := pow_pos (by norm_num) n
+
 private lemma mul_two_pow_inv (x : ℝ) (n : ℕ) : x * (2 : ℝ) ^ n * ((2 : ℝ)⁻¹) ^ n = x := by
   rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ two_ne_zero, one_pow, mul_one]
+
 private lemma mul_inv_two_pow (x : ℝ) (n : ℕ) : x * ((2 : ℝ)⁻¹) ^ n * (2 : ℝ) ^ n = x := by
   rw [mul_assoc, ← mul_pow, inv_mul_cancel₀ two_ne_zero, one_pow, mul_one]
+
 private noncomputable def dyadicStep (n k : ℕ) : ℝ := ((k : ℝ) + 1) * ((2 : ℝ)⁻¹) ^ n
+
 private noncomputable def dyadicSimple (f : Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ≥0∞ :=
   ∑ k ∈ Finset.range (4 ^ n),
     ENNReal.ofReal (((2 : ℝ)⁻¹) ^ n) * {ω' : Ω | dyadicStep n k < f ω'}.indicator 1 ω
+
 private lemma sum_range_two_mul (M : ℕ) (term : ℕ → ℝ) :
     ∑ j ∈ Finset.range (2 * M), term j =
       ∑ k ∈ Finset.range M, (term (2 * k) + term (2 * k + 1)) := by
@@ -339,6 +351,7 @@ private lemma upLimInt_le_of_upLimFun_le (h1 : (1 : Ω → ℝ) ∈ H) (hlat : I
     simpa only [one_div, zero_mul] using tendsto_one_div_add_atTop_nhds_zero_nat.mul_const (I oneH)
   exact ge_of_tendsto (by simpa only [add_zero] using tendsto_const_nhds.add h0)
     (Eventually.of_forall hbound)
+
 private noncomputable def daniellOuterMeasure (H : Submodule ℝ (Ω → ℝ)) (I : H →ₚ[ℝ] ℝ) :
     OuterMeasure Ω where
   measureOf S := ⨅ (u : UpSeq H) (_ : ∀ ω ∈ S, 1 ≤ upLimFun u ω), upLimInt I u
@@ -390,6 +403,7 @@ private noncomputable def daniellOuterMeasure (H : Submodule ℝ (Ω → ℝ)) (
       _ ≤ ∑' j : ℕ, (raw (A j) + (δ j : ℝ≥0∞)) := tsum_le_tsum hu_le
       _ = (∑' j : ℕ, raw (A j)) + ∑' j : ℕ, (δ j : ℝ≥0∞) := tsum_add
       _ ≤ (∑' j : ℕ, raw (A j)) + ε := by gcongr
+
 private def daniellRamp (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H) (f : H) (a : ℝ)
     (m : ℕ) : H :=
   ⟨fun ω ↦ min (1 : ℝ) (((m : ℝ) + 1) * max (f.1 ω - a) 0), by
@@ -398,17 +412,21 @@ private def daniellRamp (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice
     have hscaled : (fun ω ↦ ((m : ℝ) + 1) * max (f.1 ω - a) 0) ∈ H := by
       simpa [Pi.smul_def] using H.smul_mem ((m : ℝ) + 1) (hlat.posPart_mem hdiff)
     simpa only [min_comm] using hlat.min_const_mem h1 hscaled 1⟩
+
 private lemma daniellRamp_nonneg (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H) (f : H)
     (a : ℝ) (m : ℕ) (ω : Ω) : 0 ≤ (daniellRamp h1 hlat f a m).1 ω :=
   le_min zero_le_one (mul_nonneg (Nat.cast_add_one_pos m).le (le_max_right _ 0))
+
 private lemma daniellRamp_mono (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H) (f : H)
     (a : ℝ) : Monotone (daniellRamp h1 hlat f a) :=
   fun _ _ hm _ ↦ min_le_min_left 1
     (mul_le_mul_of_nonneg_right (add_le_add_left (Nat.cast_le.mpr hm) 1) (le_max_right _ 0))
+
 private lemma daniellRamp_eq_zero_of_le (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H)
     (f : H) {a : ℝ} {ω : Ω} (h : f.1 ω ≤ a) (m : ℕ) :
     (daniellRamp h1 hlat f a m).1 ω = 0 := by
   simp only [daniellRamp, max_eq_right (sub_nonpos.mpr h), mul_zero, min_eq_right zero_le_one]
+
 private lemma exists_daniellRamp_eq_one_of_lt (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H)
     (f : H) {a : ℝ} {ω : Ω} (h : a < f.1 ω) :
     ∃ M : ℕ, ∀ m ≥ M, (daniellRamp h1 hlat f a m).1 ω = 1 := by
@@ -418,6 +436,7 @@ private lemma exists_daniellRamp_eq_one_of_lt (h1 : (1 : Ω → ℝ) ∈ H) (hla
   have hM' : (f.1 ω - a)⁻¹ ≤ (m : ℝ) + 1 :=
     hM.le.trans ((Nat.cast_le.mpr hm).trans (le_add_of_nonneg_right zero_le_one))
   exact (inv_mul_cancel₀ hpos.ne').symm.le.trans (mul_le_mul_of_nonneg_right hM' hpos.le)
+
 private lemma daniellRamp_upLimFun (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H)
     (f : H) (a : ℝ) (ω : Ω) :
     upLimFun ⟨daniellRamp h1 hlat f a, daniellRamp_mono h1 hlat f a,
@@ -431,6 +450,7 @@ private lemma daniellRamp_upLimFun (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVecto
   · have hnmem : ω ∉ {ω' : Ω | a < f.1 ω'} := h
     rw [indicator_of_notMem hnmem]
     simp [upLimFun, daniellRamp_eq_zero_of_le h1 hlat f (not_lt.mp h)]
+
 private lemma isCaratheodory_daniellOuterMeasure_setOf_lt (h1 : (1 : Ω → ℝ) ∈ H)
     (hlat : IsVectorSublattice H) {I : H →ₚ[ℝ] ℝ} (f : H) (a : ℝ) :
     (daniellOuterMeasure H I).IsCaratheodory {ω : Ω | a < f.1 ω} := by
@@ -498,6 +518,7 @@ private lemma isCaratheodory_daniellOuterMeasure_setOf_lt (h1 : (1 : Ω → ℝ)
         (add_le_add (le_iSup (fun n ↦ ENNReal.ofReal (I ((v k).1 n))) k) (hw_cov k)).trans_eq
           (hvw_add k)
     _ ≤ upLimInt I u := hu'_int
+
 private lemma latticeGeneratedMeasurableSpace_le_caratheodory (h1 : (1 : Ω → ℝ) ∈ H)
     (hlat : IsVectorSublattice H) (I : H →ₚ[ℝ] ℝ) :
     latticeGeneratedMeasurableSpace H ≤ (daniellOuterMeasure H I).caratheodory := by
@@ -506,11 +527,13 @@ private lemma latticeGeneratedMeasurableSpace_le_caratheodory (h1 : (1 : Ω → 
     MeasurableSpace.comap_generateFrom]
   refine MeasurableSpace.generateFrom_le ?_; rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
   exact isCaratheodory_daniellOuterMeasure_setOf_lt h1 hlat f a
+
 private noncomputable def daniellMeasure (H : Submodule ℝ (Ω → ℝ)) (h1 : (1 : Ω → ℝ) ∈ H)
     (hlat : IsVectorSublattice H) (I : H →ₚ[ℝ] ℝ) :
     @Measure Ω (latticeGeneratedMeasurableSpace H) :=
   @OuterMeasure.toMeasure Ω (latticeGeneratedMeasurableSpace H) (daniellOuterMeasure H I)
     (latticeGeneratedMeasurableSpace_le_caratheodory h1 hlat I)
+
 private lemma daniellMeasure_setOf_lt (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H)
     {I : H →ₚ[ℝ] ℝ} (hdaniell : IsDaniellIntegral H I) (f : H) (a : ℝ) :
     daniellMeasure H h1 hlat I {ω : Ω | a < f.1 ω} =
@@ -530,14 +553,17 @@ private lemma daniellMeasure_setOf_lt (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVe
   by_cases hω : ω ∈ {ω' : Ω | a < f.1 ω'}
   · rw [indicator_of_mem hω, Pi.one_apply]; exact hu ω hω
   · rw [indicator_of_notMem hω]; exact zero_le
+
 private noncomputable def dyadicRampSum (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H)
     (f : H) (n m : ℕ) : H :=
   ∑ k ∈ Finset.range (4 ^ n), (((2 : ℝ)⁻¹) ^ n) • daniellRamp h1 hlat f (dyadicStep n k) m
+
 private lemma dyadicRampSum_apply (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H)
     (f : H) (n m : ℕ) (ω : Ω) : (dyadicRampSum h1 hlat f n m).1 ω =
       ∑ k ∈ Finset.range (4 ^ n),
         ((2 : ℝ)⁻¹) ^ n * (daniellRamp h1 hlat f (dyadicStep n k) m).1 ω := by
   rw [dyadicRampSum, coe_finset_sum_apply]; rfl
+
 private lemma dyadicSimple_eq_iSup (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H)
     (f : H) (n : ℕ) (ω : Ω) :
     dyadicSimple f.1 n ω = ⨆ m : ℕ, ENNReal.ofReal ((dyadicRampSum h1 hlat f n m).1 ω) := by
@@ -554,6 +580,7 @@ private lemma dyadicSimple_eq_iSup (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVecto
       (daniellRamp_mono h1 hlat f _ hm ω) (inv_two_pow_pos n).le)]
   exact iSup_congr fun m ↦ by rw [dyadicRampSum_apply, ENNReal.ofReal_sum_of_nonneg fun k _ ↦
     mul_nonneg (inv_two_pow_pos n).le (daniellRamp_nonneg h1 hlat f _ m ω)]
+
 private lemma dyadicRampSum_mono_left (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H)
     (f : H) (n m : ℕ) : dyadicRampSum h1 hlat f n m ≤ dyadicRampSum h1 hlat f (n + 1) m :=
   fun ω ↦ by
@@ -577,6 +604,7 @@ private lemma dyadicRampSum_mono_left (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVe
     exact (Finset.sum_le_sum hpair).trans ((sum_range_two_mul (4 ^ n) term).symm.trans_le
       (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by rw [pow_succ]; omega))
         fun _ _ _ ↦ mul_nonneg (inv_two_pow_pos (n + 1)).le (daniellRamp_nonneg h1 hlat f _ m ω)))
+
 private lemma dyadicSimple_le_ofReal {f : Ω → ℝ} (hf : ∀ ω, 0 ≤ f ω) (n : ℕ) (ω : Ω) :
     dyadicSimple f n ω ≤ ENNReal.ofReal (f ω) := by
   classical
@@ -602,6 +630,7 @@ private lemma dyadicSimple_le_ofReal {f : Ω → ℝ} (hf : ∀ ω, 0 ≤ f ω) 
     (inv_two_pow_pos n).le).trans ((mul_le_mul_of_nonneg_right
     (Nat.floor_le (mul_nonneg (hf ω) (pow_pos two_r_pos n).le)) (inv_two_pow_pos n).le).trans_eq
     (mul_two_pow_inv (f ω) n)))
+
 private lemma ofReal_le_iSup_dyadicRampSum_diag (h1 : (1 : Ω → ℝ) ∈ H)
     (hlat : IsVectorSublattice H) (f : H) (ω : Ω) :
     ENNReal.ofReal (f.1 ω) ≤ ⨆ n : ℕ, ENNReal.ofReal ((dyadicRampSum h1 hlat f n n).1 ω) := by
@@ -666,6 +695,7 @@ private lemma ofReal_le_iSup_dyadicRampSum_diag (h1 : (1 : Ω → ℝ) ∈ H)
     (ENNReal.ofReal_le_iff_le_toReal hZ).mp
       (le_iSup (fun m ↦ ENNReal.ofReal ((dyadicRampSum h1 hlat f m m).1 ω)) n)
   linarith [show c = f.1 ω - ε from rfl]
+
 private lemma lintegral_ofReal_eq_aux [mΩ : MeasurableSpace Ω]
     (hmΩ : mΩ = latticeGeneratedMeasurableSpace H) (h1 : (1 : Ω → ℝ) ∈ H)
     (hlat : IsVectorSublattice H) {I : H →ₚ[ℝ] ℝ} (hdaniell : IsDaniellIntegral H I)
@@ -739,6 +769,7 @@ private lemma lintegral_ofReal_eq_aux [mΩ : MeasurableSpace Ω]
     simpa only [upLimFun, fUp, ciSup_const] using ofReal_le_iSup_dyadicRampSum_diag h1 hlat f ω
   exact hIf_le.trans (iSup_mono fun n ↦
     le_iSup (fun m ↦ ENNReal.ofReal (I (dyadicRampSum h1 hlat f n m))) n)
+
 private lemma integrable_and_integral_aux [mΩ : MeasurableSpace Ω]
     (hmΩ : mΩ = latticeGeneratedMeasurableSpace H) (hlat : IsVectorSublattice H) (I : H →ₚ[ℝ] ℝ)
     (μ : Measure Ω)
@@ -763,20 +794,24 @@ private lemma integrable_and_integral_aux [mΩ : MeasurableSpace Ω]
   have hf_fun : f.1 = fPos.1 - fNeg.1 := congrArg Subtype.val hf_decomp
   refine ⟨hf_fun ▸ hint_pos.sub hint_neg, ?_⟩
   rw [hf_fun, Pi.sub_def, integral_sub hint_pos hint_neg, hval_pos, hval_neg, hf_decomp, map_sub]
+
 private def superlevelCyl (l : List (H × ℝ)) : Set Ω :=
   l.foldr (fun p acc ↦ {ω : Ω | p.2 < p.1.1 ω} ∩ acc) univ
+
 private lemma superlevelCyl_append (l₁ l₂ : List (H × ℝ)) :
     superlevelCyl (l₁ ++ l₂) = superlevelCyl l₁ ∩ superlevelCyl l₂ := by
   induction l₁ with
   | nil => simp [superlevelCyl]
   | cons p l₁ ih =>
     simp only [List.cons_append, superlevelCyl, List.foldr_cons] at ih ⊢; rw [ih, inter_assoc]
+
 private def superlevelCylRamp (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H) :
     List (H × ℝ) → ℕ → H
   | [], _ => ⟨1, h1⟩
   | p :: l, m =>
     ⟨fun ω ↦ min ((daniellRamp h1 hlat p.1 p.2 m).1 ω) ((superlevelCylRamp h1 hlat l m).1 ω),
       hlat.min_mem (daniellRamp h1 hlat p.1 p.2 m).2 (superlevelCylRamp h1 hlat l m).2⟩
+
 private lemma superlevelCylRamp_props (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVectorSublattice H)
     (l : List (H × ℝ)) :
     (∀ m ω, 0 ≤ (superlevelCylRamp h1 hlat l m).1 ω) ∧ Monotone (superlevelCylRamp h1 hlat l) ∧
@@ -804,6 +839,7 @@ private lemma superlevelCylRamp_props (h1 : (1 : Ω → ℝ) ∈ H) (hlat : IsVe
     by_cases hp : ω ∈ {ω' : Ω | p.2 < p.1.1 ω'}
     · by_cases hl : ω ∈ superlevelCyl l <;> simp [hp, hl]
     · simp [hp]
+
 private lemma measure_eq_aux [mΩ : MeasurableSpace Ω]
     (hmΩ : mΩ = latticeGeneratedMeasurableSpace H) (h1 : (1 : Ω → ℝ) ∈ H)
     (hlat : IsVectorSublattice H) (I : H →ₚ[ℝ] ℝ) {μ ν : Measure Ω} [IsFiniteMeasure μ]
@@ -929,6 +965,7 @@ def boundedMeasurableSubmodule (m₀ : MeasurableSpace Ω) : Submodule ℝ (Ω �
 theorem boundedMeasurableSubmodule_def (m₀ : MeasurableSpace Ω) :
     (boundedMeasurableSubmodule m₀ : Set (Ω → ℝ)) =
       {f : Ω → ℝ | Measurable[m₀] f ∧ ∃ C : ℝ, ∀ ω : Ω, |f ω| ≤ C} := by rfl
+
 @[grind =]
 theorem mem_boundedMeasurableSubmodule_iff {m₀ : MeasurableSpace Ω} {f : Ω → ℝ} :
     f ∈ boundedMeasurableSubmodule m₀ ↔ Measurable[m₀] f ∧ ∃ C : ℝ, ∀ ω : Ω, |f ω| ≤ C := by rfl
@@ -982,10 +1019,12 @@ noncomputable def boundedMeasurableIntegral [m₀ : MeasurableSpace Ω] (μ : Me
 theorem boundedMeasurableIntegral_def [m₀ : MeasurableSpace Ω] (μ : Measure Ω)
     [IsFiniteMeasure μ] : (boundedMeasurableIntegral μ : boundedMeasurableSubmodule m₀ → ℝ) =
       fun f ↦ ∫ ω, f.1 ω ∂μ := by rfl
+
 @[simp, grind =]
 theorem boundedMeasurableIntegral_apply [m₀ : MeasurableSpace Ω] (μ : Measure Ω)
     [IsFiniteMeasure μ] (f : boundedMeasurableSubmodule m₀) :
     boundedMeasurableIntegral μ f = ∫ ω, f.1 ω ∂μ := by rfl
+
 /-- Normalization `boundedMeasurableIntegral P ⟨1, _⟩ = 1` for a probability measure `P`. -/
 theorem boundedMeasurableIntegral_one [m₀ : MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] :
@@ -1042,6 +1081,7 @@ def convergentSeqSubmodule : Submodule ℝ (ℕ → ℝ) where
 
 theorem convergentSeqSubmodule_def :
     (convergentSeqSubmodule : Set (ℕ → ℝ)) = {x : ℕ → ℝ | ∃ L : ℝ, Tendsto x atTop (𝓝 L)} := by rfl
+
 @[grind =]
 theorem mem_convergentSeqSubmodule_iff {x : ℕ → ℝ} :
     x ∈ convergentSeqSubmodule ↔ ∃ L : ℝ, Tendsto x atTop (𝓝 L) := by rfl
@@ -1076,9 +1116,11 @@ theorem tendsto_seqLimitFunctional (x : convergentSeqSubmodule) :
 theorem seqLimitFunctional_eq_iff {x : convergentSeqSubmodule} {L : ℝ} :
     seqLimitFunctional x = L ↔ Tendsto x.1 atTop (𝓝 L) :=
   ⟨fun h ↦ h ▸ tendsto_seqLimitFunctional x, tendsto_nhds_unique (tendsto_seqLimitFunctional x)⟩
+
 @[simp, grind =]
 theorem seqLimitFunctional_one : seqLimitFunctional ⟨1, one_mem_convergentSeqSubmodule⟩ = 1 :=
   seqLimitFunctional_eq_iff.mpr tendsto_const_nhds
+
 @[simp, grind =]
 theorem latticeGeneratedMeasurableSpace_convergentSeqSubmodule :
     latticeGeneratedMeasurableSpace convergentSeqSubmodule = ⊤ := by

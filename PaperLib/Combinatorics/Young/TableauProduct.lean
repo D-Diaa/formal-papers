@@ -26,7 +26,9 @@ public section
 
 namespace SemistandardYoungTableau
 private abbrev SSYT := SemistandardYoungTableau
+
 private abbrev Skew := TauCeti.SkewSemistandardYoungTableau
+
 private abbrev LR := TauCeti.LRTableau
 open Plactic (colInsert colInsertCell colInsertEquiv colInsertEquiv_apply_coe
   isCorner_tableauShape_iff colInsertCell_fst_lt_of_lt
@@ -41,35 +43,47 @@ open Finset (mem_filter mem_range Ico mem_Ico mem_insert mem_sdiff)
 open List (getD_eq_getElem getElem_take getElem_ofFn length_ofFn length_take take_length
   foldr_cons foldr_append foldr_reverse length_cons range'_succ)
 private abbrev Tab := {T : List (List ℕ) // T.IsTableauRows}
+
 private abbrev sh (T : Tab) := T.1.tableauShape T.2
+
 private abbrev insR (w : List ℕ) (T : List (List ℕ)) := w.foldl (fun V x ↦ colInsert x V) T
 
 section ColumnShift
 private theorem msd {a b : YoungDiagram} {c : ℕ × ℕ} :
     c ∈ a.cells \ b.cells ↔ c ∈ a ∧ c ∉ b := by simp [mem_sdiff, mem_cells]
+
 private def shC (β : YoungDiagram) : YoungDiagram where
   cells := β.cells.filter fun c ↦ (c.1, c.2 + 1) ∈ β
   isLowerSet _ _ h hb := by
     simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_cells] at hb ⊢
     exact ⟨β.isLowerSet h hb.1, β.isLowerSet (Prod.mk_le_mk.mpr ⟨h.1, Nat.succ_le_succ h.2⟩) hb.2⟩
+
 private theorem mShC {β : YoungDiagram} {i j : ℕ} : (i, j) ∈ shC β ↔ (i, j + 1) ∈ β := by
   rw [← mem_cells]; simp only [shC, mem_filter, mem_cells, and_iff_right_iff_imp]
   exact fun h ↦ β.up_left_mem le_rfl (Nat.le_succ j) h
+
 private theorem shC_rL (β : YoungDiagram) (i : ℕ) : (shC β).rowLen i = β.rowLen i - 1 :=
   eq_of_forall_lt_iff fun _ ↦ by rw [← mem_iff_lt_rowLen, mShC, mem_iff_lt_rowLen]; omega
+
 private theorem shC_cL (β : YoungDiagram) : (shC β).colLen 0 ≤ β.colLen 0 :=
   colLen_le_of_le (fun ⟨_, _⟩ h ↦ β.up_left_mem le_rfl (Nat.le_succ _) (mShC.mp h)) 0
+
 private theorem bot_rL0 {β : YoungDiagram} (h : β.rowLen 0 = 0) : β = ⊥ := by
   ext ⟨i, j⟩; simp only [mem_cells, YoungDiagram.notMem_bot, iff_false]; intro hm
   have := (mem_iff_lt_rowLen.mp hm).trans_le (β.rowLen_anti 0 i (Nat.zero_le i)); omega
+
 private def c0 {β : YoungDiagram} (P : SSYT β) : List ℕ :=
   List.ofFn fun i : Fin (β.colLen 0) ↦ P i 0
+
 private theorem len_c0 {β : YoungDiagram} (P : SSYT β) : (c0 P).length = β.colLen 0 := by simp [c0]
+
 private theorem get_c0 {β : YoungDiagram} (P : SSYT β) {i : ℕ} (hi : i < (c0 P).length) :
     (c0 P)[i]'hi = P i 0 := by simp [c0]
+
 private theorem sLT_c0 {β : YoungDiagram} (P : SSYT β) : (c0 P).SortedLT :=
   List.sortedLT_iff_pairwise.mpr <| List.pairwise_ofFn.mpr fun _ j hij ↦
     P.col_strict hij (mem_iff_lt_colLen.mpr j.isLt)
+
 private def shT {β : YoungDiagram} (P : SSYT β) : SSYT (shC β) where
   entry i j := if (i, j) ∈ shC β then P i (j + 1) else 0
   row_weak' {i j₁ j₂} hj h2 := by
@@ -79,13 +93,16 @@ private def shT {β : YoungDiagram} (P : SSYT β) : SSYT (shC β) where
     simp only [(shC β).up_left_mem hi.le le_rfl h2, h2, ↓reduceIte]
     exact P.col_strict hi (mShC.mp h2)
   zeros' h := ite_eq_right fun hm ↦ absurd hm h
+
 private theorem shT_ap {β : YoungDiagram} (P : SSYT β) (i j : ℕ) :
     shT P i j = if (i, j) ∈ shC β then P i (j + 1) else 0 := rfl
+
 private theorem c0_le_shT {β : YoungDiagram} (P : SSYT β) (i : ℕ) (hi : i < (shC β).colLen 0) :
     (c0 P)[i]'(by rw [len_c0]; exact hi.trans_le (shC_cL β)) ≤
       (c0 (shT P))[i]'(by rw [len_c0]; exact hi) := by
   have hm : (i, 0) ∈ shC β := mem_iff_lt_colLen.mpr hi
   rw [get_c0, get_c0, shT_ap, ite_eq_left hm]; exact P.row_weak Nat.zero_lt_one (mShC.mp hm)
+
 private def csT (β : YoungDiagram) (col : List ℕ) (hl : col.length = β.colLen 0) (hs : col.SortedLT)
     (P' : SSYT (shC β)) (hr0 : ∀ i (hi : i < (shC β).colLen 0),
       col[i]'(hi.trans_le ((shC_cL β).trans_eq hl.symm)) ≤ P' i 0) : SSYT β where
@@ -104,16 +121,20 @@ private def csT (β : YoungDiagram) (col : List ℕ) (hl : col.length = β.colLe
       exact (List.pairwise_iff_getElem.mp hs.pairwise) i₁ i₂ (hi.trans hi2) hi2 hi
     · exact P'.col_strict hi (mShC.mpr h2)
   zeros' h := ite_eq_right fun hm ↦ absurd hm h
+
 private theorem csT_ap {β : YoungDiagram} (col : List ℕ) (hl : col.length = β.colLen 0)
     (hs : col.SortedLT) (P' : SSYT (shC β)) (hr0) (i j : ℕ) : csT β col hl hs P' hr0 i j =
       if (i, j) ∈ β then match j with | 0 => col.getD i 0 | j + 1 => P' i j else 0 := rfl
+
 private theorem c0_csT {β : YoungDiagram} (col : List ℕ) (hl : col.length = β.colLen 0)
     (hs : col.SortedLT) (P' : SSYT (shC β)) (hr0) : c0 (csT β col hl hs P' hr0) = col :=
   List.ext_getElem (by rw [len_c0, hl]) fun i _ hi₂ ↦ by
     rw [get_c0, csT_ap, ite_eq_left (mem_iff_lt_colLen.mpr (hl ▸ hi₂)), getD_eq_getElem _ _ hi₂]
+
 private theorem shT_csT {β : YoungDiagram} (col : List ℕ) (hl : col.length = β.colLen 0)
     (hs : col.SortedLT) (P' : SSYT (shC β)) (hr0) : shT (csT β col hl hs P' hr0) = P' :=
   ext fun i j ↦ by by_cases hm : (i, j) ∈ shC β <;> simp [shT_ap, csT_ap, hm, P'.zeros, mShC.mp]
+
 private theorem len_tr {β : YoungDiagram} (P : SSYT β) :
     (Plactic.transposeTableau P.toRows).length = β.rowLen 0 := by
   rw [Plactic.length_transposeTableau]; rcases Nat.eq_zero_or_pos (β.rowLen 0) with h0 | hp
@@ -122,6 +143,7 @@ private theorem len_tr {β : YoungDiagram} (P : SSYT β) :
       (mem_iff_lt_rowLen.mpr hp)
     obtain ⟨_, _, hrs⟩ := List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hc0)
     rw [show P.toRows.headD [] = P.toRows.getD 0 [] from by rw [hrs]; rfl, P.length_getD_toRows 0]
+
 private theorem tr_pos {β : YoungDiagram} (hp : 0 < β.rowLen 0) (P : SSYT β) :
     Plactic.transposeTableau P.toRows = c0 P :: Plactic.transposeTableau (shT P).toRows := by
   have hl : (Plactic.transposeTableau P.toRows).length =
@@ -144,6 +166,7 @@ private theorem tr_pos {β : YoungDiagram} (hp : 0 < β.rowLen 0) (P : SSYT β) 
       P.getElem?_getD_toRows, (shT P).getElem?_getD_toRows]
     by_cases hm : (i, k + 1) ∈ β <;>
       simp [hm, mShC.mpr, show (i, k) ∈ shC β ↔ (i, k + 1) ∈ β from mShC, shT_ap]
+
 private theorem cw_pos {β : YoungDiagram} (hp : 0 < β.rowLen 0) (P : SSYT β) :
     P.colWord = (c0 P).reverse ++ (shT P).colWord := by
   rw [colWord_def, colWord_def, tr_pos hp P, Plactic.colReadingWord_cons]
@@ -154,26 +177,35 @@ private def skC {inner o₁ o₂ : YoungDiagram} (h : o₁ = o₂) (T : Skew inn
   entry := T; le := h ▸ T.le; row_weak' hj h₁ h₂ := T.row_weak' hj h₁ (h ▸ h₂)
   col_strict' hi h₁ h₂ := T.col_strict' hi h₁ (h ▸ h₂)
   zeros_inner' h₁ := T.zeros_of_mem_inner h₁; zeros' h₁ := T.zeros (h ▸ h₁)
+
 private theorem skC_ap {inner o₁ o₂ : YoungDiagram} (h : o₁ = o₂) (T : Skew inner o₁) (i j : ℕ) :
     skC h T i j = T i j := rfl
+
 private theorem skC_cnt {inner o₁ o₂ : YoungDiagram} (h : o₁ = o₂) (T : Skew inner o₁) (a : ℕ) :
     (skC h T).content a = T.content a := by subst h; congr 1
+
 private theorem skC_rw {inner o₁ o₂ : YoungDiagram} (h : o₁ = o₂) (T : Skew inner o₁) :
     (skC h T).readingWord = T.readingWord := by subst h; congr 1
+
 private theorem skC_rm {inner o₁ o₂ : YoungDiagram} (h : o₁ = o₂) (T : Skew inner o₁) {k : ℕ}
     (hk₁ : 0 < T.content k) (hk₂ : 0 < (skC h T).content k) :
     (skC h T).rightmostCell k hk₂ = T.rightmostCell k hk₁ := by subst h; rfl
+
 private def lrC {β₀ β₁ γ₁ γ₂ : YoungDiagram} (h : γ₁ = γ₂) (S : LR β₀ γ₁ β₁) : LR β₀ γ₂ β₁ :=
   ⟨skC h S.1, by subst h; exact S.2.1, by subst h; exact S.2.2⟩
+
 private theorem isTR_l {T : List (List ℕ)} (hT : T.IsTableauRows) (w : List ℕ) :
     (insR w T).IsTableauRows := by
   induction w generalizing T with | nil => exact hT | cons x _ ih => exact ih (hT.colInsert x)
+
 private theorem isTR_r {T : List (List ℕ)} (hT : T.IsTableauRows) (w : List ℕ) :
     (w.foldr colInsert T).IsTableauRows := by
   induction w with | nil => exact hT | cons x _ ih => exact ih.colInsert x
+
 private theorem ins_tk (T₀ : List (List ℕ)) {col : List ℕ} {k : ℕ} (hk : k < col.length) :
     insR (col.take (k + 1)) T₀ = colInsert col[k] (insR (col.take k) T₀) := by
   rw [insR, List.take_add_one, List.getElem?_eq_getElem hk, Option.toList_some, List.foldl_concat]
+
 private theorem addCell_eq {T : List (List ℕ)} (hT : T.IsTableauRows) (x : ℕ) :
     (T.tableauShape hT).IsAddable (colInsertCell x T) ∧
       (T.tableauShape hT).addCell (colInsertCell x T) =
@@ -193,6 +225,7 @@ private theorem addCell_eq {T : List (List ℕ)} (hT : T.IsTableauRows) (x : ℕ
     rw [hc.mem_erase_iff, show γ' = _ from rfl, Plactic.mem_tableauShape_colInsert_iff hT x]
     exact ⟨fun h ↦ ⟨Or.inl h, fun heq ↦ hn (heq ▸ h)⟩, fun ⟨h, hne⟩ ↦ h.resolve_right hne⟩
   exact ⟨he ▸ hc.isAddable_erase, he ▸ hc.addCell_erase⟩
+
 private theorem cFst_lt {T₀ : List (List ℕ)} (hT₀ : T₀.IsTableauRows) {col : List ℕ}
     (hc : col.SortedLT) {i k : ℕ} (hik : i < k) (hk : k < col.length) :
     (colInsertCell (col[i]'(hik.trans hk)) (insR (col.take i) T₀)).1 <
@@ -205,6 +238,7 @@ private theorem cFst_lt {T₀ : List (List ℕ)} (hT₀ : T₀.IsTableauRows) {c
     rcases (Nat.lt_succ_iff.mp hik).eq_or_lt with rfl | hi
     · exact hlt
     · exact (ih hi (Nat.lt_of_succ_lt hk)).trans hlt
+
 private theorem cSnd_le {T₀ : List (List ℕ)} (hT₀ : T₀.IsTableauRows) {col : List ℕ}
     (hc : col.SortedLT) {i k : ℕ} (hik : i ≤ k) (hk : k < col.length) :
     (colInsertCell (col[k]'hk) (insR (col.take k) T₀)).2 ≤
@@ -222,13 +256,17 @@ end SkewAndInsertHelpers
 section ForwardConstruction
 private def pRows {β₀ β₁ : YoungDiagram} (P₀ : SSYT β₀) (P₁ : SSYT β₁) : List (List ℕ) :=
   P₁.colWord.foldr colInsert P₀.toRows
+
 private theorem isTR_pR {β₀ β₁ : YoungDiagram} (P₀ : SSYT β₀) (P₁ : SSYT β₁) :
     (pRows P₀ P₁).IsTableauRows := isTR_r P₀.isTableauRows_toRows _
+
 private def pSh {β₀ β₁ : YoungDiagram} (P₀ : SSYT β₀) (P₁ : SSYT β₁) : YoungDiagram :=
   (pRows P₀ P₁).tableauShape (isTR_pR P₀ P₁)
+
 private theorem pR_c0 {β₀ β₁ : YoungDiagram} (hp : 0 < β₁.rowLen 0) (P₀ : SSYT β₀)
     (P₁ : SSYT β₁) : pRows P₀ P₁ = insR (c0 P₁) (pRows P₀ (shT P₁)) := by
   rw [pRows, cw_pos hp P₁, foldr_append, foldr_reverse]; rfl
+
 private abbrev BaseD (β₀ β₁ : YoungDiagram) (Tb : List (List ℕ)) (hTb : Tb.IsTableauRows)
     (Sb : LR β₀ (Tb.tableauShape hTb) (shC β₁)) (c₀ : List ℕ) (hl0 : c₀.length = β₁.colLen 0) :=
   0 < (shC β₁).colLen 0 →
@@ -237,16 +275,21 @@ private abbrev BaseD (β₀ β₁ : YoungDiagram) (Tb : List (List ℕ)) (hTb : 
     (∀ m (hm : m < c1.length), c₀[m]'(hm.trans_le (hl1 ▸ (shC_cL β₁).trans_eq hl0.symm)) ≤
       c1[m]'hm) ∧ ∀ m (hm : m < c1.length), ∃ hS : 0 < Sb.1.content m,
         Sb.1.rightmostCell m hS = colInsertCell (c1[m]'hm) (insR (c1.take m) Tp)
+
 private abbrev sT (Tb : List (List ℕ)) (col₀ : List ℕ) (k : ℕ) := insR (col₀.take k) Tb
+
 private abbrev sS {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows) (col₀ : List ℕ) (k : ℕ) :=
   (sT Tb col₀ k).tableauShape (isTR_l hTb _)
+
 private abbrev sC (Tb : List (List ℕ)) (col₀ : List ℕ) (m : ℕ) (hm : m < col₀.length) :=
   colInsertCell (col₀[m]'hm) (sT Tb col₀ m)
+
 private theorem sS_add {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows) (col₀ : List ℕ) {k : ℕ}
     (hk : k < col₀.length) : (sS hTb col₀ k).IsAddable (sC Tb col₀ k hk) ∧
       (sS hTb col₀ k).addCell (sC Tb col₀ k hk) = sS hTb col₀ (k + 1) := by
   have h := addCell_eq (isTR_l hTb (col₀.take k)) col₀[k]
   exact ⟨h.1, by simpa only [sS, sT, ins_tk Tb hk] using h.2⟩
+
 private theorem sS_le {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows) (col₀ : List ℕ) {a b : ℕ}
     (hab : a ≤ b) (hb : b ≤ col₀.length) : sS hTb col₀ a ≤ sS hTb col₀ b := by
   induction b with | zero => obtain rfl := Nat.le_zero.mp hab; exact le_rfl | succ b ih =>
@@ -254,10 +297,12 @@ private theorem sS_le {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows) (col₀ : 
     obtain ⟨ha, he⟩ := sS_add hTb col₀ hb
     exact (ih (Nat.lt_succ_iff.mp hlt) (Nat.le_of_succ_le hb)).trans
       (he ▸ fun _ hc ↦ ha.mem_addCell_iff.mpr (Or.inl hc))
+
 private theorem sC_nmem {β₀ : YoungDiagram} {Tb : List (List ℕ)} {hTb : Tb.IsTableauRows}
     (Sb : Skew β₀ (Tb.tableauShape hTb)) (col₀ : List ℕ) {k : ℕ} (hk : k < col₀.length) :
     sC Tb col₀ k hk ∉ β₀ := fun h ↦
   (sS_add hTb col₀ hk).1.notMem (sS_le hTb col₀ (Nat.zero_le k) hk.le (Sb.le h))
+
 private theorem mem_sS {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows) (col₀ : List ℕ) {k : ℕ}
     (hk : k ≤ col₀.length) (c : ℕ × ℕ) : c ∈ sS hTb col₀ k ↔ c ∈ Tb.tableauShape hTb ∨
       ∃ m, ∃ hm : m < k, c = sC Tb col₀ m (hm.trans_le hk) := by
@@ -268,6 +313,7 @@ private theorem mem_sS {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows) (col₀ :
       by rintro (h | ⟨m, hm, rfl⟩); · exact Or.inl (Or.inl h)
          rcases (Nat.lt_succ_iff.mp hm).eq_or_lt with rfl | hmk
          exacts [Or.inr rfl, Or.inl (Or.inr ⟨m, hmk, rfl⟩)]⟩
+
 private theorem base_cmp {β₀ β₁ : YoungDiagram} {Tb : List (List ℕ)} {hTb : Tb.IsTableauRows}
     {Sb : LR β₀ (Tb.tableauShape hTb) (shC β₁)} {col₀ : List ℕ}
     {hl0 : col₀.length = β₁.colLen 0} (hs0 : col₀.SortedLT)
@@ -290,11 +336,13 @@ private theorem base_cmp {β₀ β₁ : YoungDiagram} {Tb : List (List ℕ)} {hT
     rw [← hk_rm] at *; omega
   · have := cFst_lt hTp hs1 hlt hk_len; have := Sb.1.rightmostCell_fst_le hkS hc rfl
     rw [← hk_rm] at *; omega
+
 private def ov (Tb : List (List ℕ)) (col₀ : List ℕ) (Sb : ℕ → ℕ → ℕ) (i j : ℕ) : ℕ → ℕ
   | 0 => Sb i j
   | k + 1 => if h : k < col₀.length then
       if (i, j) = sC Tb col₀ k h then k else ov Tb col₀ Sb i j k
     else ov Tb col₀ Sb i j k
+
 private theorem ov_mem {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows) (col₀ : List ℕ)
     (Sb : ℕ → ℕ → ℕ) {k n : ℕ} (hkn : k ≤ n) (hn : n ≤ col₀.length) {i j : ℕ}
     (hm : (i, j) ∈ sS hTb col₀ k) : ov Tb col₀ Sb i j n = ov Tb col₀ Sb i j k := by
@@ -304,12 +352,14 @@ private theorem ov_mem {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows) (col₀ :
       (h ▸ sS_le hTb col₀ (Nat.lt_succ_iff.mp hlt) (Nat.le_of_succ_le hn) hm)
     simp only [ov, dite_eq_left (show n < col₀.length from hn), ite_eq_right hne]
     exact ih (Nat.lt_succ_iff.mp hlt) (Nat.le_of_succ_le hn)
+
 private theorem ov_sC {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows) (col₀ : List ℕ)
     (Sb : ℕ → ℕ → ℕ) {m n : ℕ} (hm : m < n) (hn : n ≤ col₀.length) :
     ov Tb col₀ Sb (sC Tb col₀ m (hm.trans_le hn)).1
       (sC Tb col₀ m (hm.trans_le hn)).2 n = m := by
   rw [ov_mem hTb col₀ Sb hm hn ((mem_sS hTb col₀ (hm.trans_le hn) _).mpr
     (Or.inr ⟨m, Nat.lt_succ_self m, rfl⟩)), ov, dite_eq_left (hm.trans_le hn), ite_eq_left rfl]
+
 private theorem ov_nmem (Tb : List (List ℕ)) (hTb : Tb.IsTableauRows) (col₀ : List ℕ)
     (Sb : ℕ → ℕ → ℕ) {k i j : ℕ} (hk : k ≤ col₀.length) (hnot : (i, j) ∉ sS hTb col₀ k) :
     ov Tb col₀ Sb i j k = Sb i j := by
@@ -318,9 +368,11 @@ private theorem ov_nmem (Tb : List (List ℕ)) (hTb : Tb.IsTableauRows) (col₀ 
       hnot ((mem_sS hTb col₀ hk _).mpr (Or.inr ⟨k, Nat.lt_succ_self k, h⟩))
     simp only [ov, dite_eq_left (show k < col₀.length from hk), ite_eq_right hne]
     exact ih (Nat.le_of_succ_le hk) fun h ↦ hnot (sS_le hTb col₀ (Nat.le_succ k) hk h)
+
 private theorem ov_base {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows) (col₀ : List ℕ)
     (Sb : ℕ → ℕ → ℕ) {n i j : ℕ} (hn : n ≤ col₀.length) (hm : (i, j) ∈ Tb.tableauShape hTb) :
     ov Tb col₀ Sb i j n = Sb i j := ov_mem hTb col₀ Sb (Nat.zero_le n) hn hm
+
 private theorem ov_rCnt {β₀ : YoungDiagram} {Tb : List (List ℕ)} (hTb : Tb.IsTableauRows)
     (Sb : Skew β₀ (Tb.tableauShape hTb)) (col₀ : List ℕ) (k : ℕ) (hk : k ≤ col₀.length)
     (r m : ℕ) : ((Ico (β₀.rowLen r) ((sS hTb col₀ k).rowLen r)).filter fun j ↦
@@ -358,6 +410,7 @@ private theorem ov_rCnt {β₀ : YoungDiagram} {Tb : List (List ℕ)} (hTb : Tb.
       · rw [dite_eq_right (Nat.lt_irrefl m), dite_eq_left (Nat.lt_succ_self m),
           ite_eq_right (Ne.symm hr)]
       · simp [not_lt.mpr hmk.le, show ¬ m < k + 1 by omega]
+
 private def insSk {β₀ β₁ : YoungDiagram} (Tb : List (List ℕ)) (hTb : Tb.IsTableauRows)
     (Sb : LR β₀ (Tb.tableauShape hTb) (shC β₁)) (col₀ : List ℕ) (hl0 : col₀.length = β₁.colLen 0)
     (hs0 : col₀.SortedLT) (hb : BaseD β₀ β₁ Tb hTb Sb col₀ hl0) :
@@ -403,6 +456,7 @@ private def insSk {β₀ β₁ : YoungDiagram} (Tb : List (List ℕ)) (hTb : Tb.
   zeros_inner' h := (ov_base hTb col₀ (⇑Sb.1) le_rfl (Sb.1.le h)).trans (Sb.1.zeros_of_mem_inner h)
   zeros' h := (ov_nmem Tb hTb col₀ (⇑Sb.1) le_rfl h).trans
     (Sb.1.zeros fun hm ↦ h (sS_le hTb col₀ (Nat.zero_le _) le_rfl hm))
+
 private def insLR {β₀ β₁ : YoungDiagram} (_hp : 0 < β₁.rowLen 0) (Tb : List (List ℕ))
     (hTb : Tb.IsTableauRows) (Sb : LR β₀ (Tb.tableauShape hTb) (shC β₁)) (col₀ : List ℕ)
     (hl0 : col₀.length = β₁.colLen 0) (hs0 : col₀.SortedLT) (hb : BaseD β₀ β₁ Tb hTb Sb col₀ hl0) :
@@ -465,12 +519,15 @@ private def insLR {β₀ β₁ : YoungDiagram} (_hp : 0 < β₁.rowLen 0) (Tb : 
     · exact Or.inr ⟨msd.mpr ⟨hb', hab2⟩, hagree a b hb'⟩
     · have hv : Sk a b = k := by have h := ov_sC hTb col₀ (⇑Sb.1) hk le_rfl; rwa [← heq] at h
       exact Or.inl ⟨k, hk, heq, hv⟩⟩
+
 private abbrev pCell {β₀ β₁ : YoungDiagram} (P₀ : SSYT β₀) (P₁ : SSYT β₁) (k : ℕ)
     (hk : k < β₁.colLen 0) :=
   colInsertCell ((c0 P₁)[k]'(by rw [len_c0]; exact hk)) (insR ((c0 P₁).take k) (pRows P₀ (shT P₁)))
+
 private abbrev FwdRM {β₀ β₁ : YoungDiagram} (P₀ : SSYT β₀) (P₁ : SSYT β₁)
     (S : LR β₀ (pSh P₀ P₁) β₁) := 0 < β₁.rowLen 0 → ∀ k (hk : k < β₁.colLen 0),
   ∃ hkS : 0 < S.1.content k, S.1.rightmostCell k hkS = pCell P₀ P₁ k hk
+
 private noncomputable def fwdStep {β₀ β₁ : YoungDiagram} (hp : 0 < β₁.rowLen 0) (P₀ : SSYT β₀)
     (P₁ : SSYT β₁) (ih : {S : LR β₀ (pSh P₀ (shT P₁)) (shC β₁) // FwdRM P₀ (shT P₁) S}) :
     {S : LR β₀ (pSh P₀ P₁) β₁ // FwdRM P₀ P₁ S ∧
@@ -493,6 +550,7 @@ private noncomputable def fwdStep {β₀ β₁ : YoungDiagram} (hp : 0 < β₁.r
     res.2.2.1, fun a b hab ↦ by
       rcases res.2.2.2 a b (hsh ▸ hab) with ⟨k, hk, heq, hval⟩ | ⟨hm, hval⟩
       exacts [Or.inl ⟨k, len_c0 P₁ ▸ hk, heq, hval⟩, Or.inr ⟨hm, hval⟩]⟩
+
 private noncomputable def fwdAux {β₀ : YoungDiagram} :
     ∀ (n : ℕ) (β₁ : YoungDiagram), β₁.rowLen 0 = n → ∀ (P₀ : SSYT β₀) (P₁ : SSYT β₁),
       {S : LR β₀ (pSh P₀ P₁) β₁ // FwdRM P₀ P₁ S}
@@ -505,15 +563,19 @@ private noncomputable def fwdAux {β₀ : YoungDiagram} :
   | n + 1 => fun β₁ hn P₀ P₁ ↦
     let r := fwdStep (by omega) P₀ P₁ (fwdAux n (shC β₁) (by rw [shC_rL, hn]; omega) P₀ (shT P₁))
     ⟨r.1, r.2.1⟩
+
 private noncomputable def pSke {β₀ β₁ : YoungDiagram} (P₀ : SSYT β₀) (P₁ : SSYT β₁) :
     LR β₀ (pSh P₀ P₁) β₁ := (fwdAux (β₁.rowLen 0) β₁ rfl P₀ P₁).1
+
 private theorem rm_pSke {β₀ β₁ : YoungDiagram} (hp : 0 < β₁.rowLen 0) (P₀ : SSYT β₀)
     (P₁ : SSYT β₁) {k : ℕ} (hk : k < β₁.colLen 0) :
     ∃ hkS : 0 < (pSke P₀ P₁).1.content k, (pSke P₀ P₁).1.rightmostCell k hkS = pCell P₀ P₁ k hk :=
   (fwdAux (β₁.rowLen 0) β₁ rfl P₀ P₁).2 hp k hk
+
 private theorem fwdAux_eq {β₀ β₁ : YoungDiagram} {n₁ n₂ : ℕ} (h : n₁ = n₂) (h₁ : β₁.rowLen 0 = n₁)
     (h₂ : β₁.rowLen 0 = n₂) (P₀ : SSYT β₀) (P₁ : SSYT β₁) :
     (fwdAux n₁ β₁ h₁ P₀ P₁).1 = (fwdAux n₂ β₁ h₂ P₀ P₁).1 := by subst h; rfl
+
 private theorem pSke_spec {β₀ β₁ : YoungDiagram} (hp : 0 < β₁.rowLen 0) (P₀ : SSYT β₀)
     (P₁ : SSYT β₁) :
     (∀ i j, (i, j) ∈ pSh P₀ (shT P₁) → (pSke P₀ P₁).1 i j = (pSke P₀ (shT P₁)).1 i j) ∧
@@ -541,6 +603,7 @@ private structure ExSt (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (d : ℕ) 
   cnt : ∀ a, S.content a = β₁.rowLen a - if β₁.colLen 0 - d ≤ a ∧ a < β₁.colLen 0 then 1 else 0
   del : ∀ c ∈ (sh T₀).cells \ (sh T).cells, β₁.colLen 0 - d ≤ S₀.1 c.1 c.2 ∧
     ∀ c' ∈ (sh T₀).cells \ β₀.cells, S₀.1 c'.1 c'.2 = S₀.1 c.1 c.2 → c'.2 ≤ c.2
+
 private structure Ex1 (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (d : ℕ) (hd : d + 1 ≤ β₁.colLen 0)
     (st : ExSt T₀ S₀ d) where
   next : ExSt T₀ S₀ (d + 1)
@@ -554,6 +617,7 @@ private structure Ex1 (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (d : ℕ) (
   hshape : sh next.T = (sh st.T).erase rc
   hsymm : colInsertEquiv.symm ⟨(st.T.1, rc), st.T.2, (isCorner_tableauShape_iff st.T.2).mp
     hcorner⟩ = (next.T, x)
+
 private noncomputable def ex1 (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (d : ℕ)
     (hd : d + 1 ≤ β₁.colLen 0) (st : ExSt T₀ S₀ d) : Ex1 T₀ S₀ d hd st :=
   let k := β₁.colLen 0 - (d + 1); have hsk : β₁.colLen 0 - d = k + 1 := by omega
@@ -617,25 +681,31 @@ private noncomputable def ex1 (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (d 
       by_cases hak : a = k; · subst hak; simp [show k < β₁.colLen 0 by omega]
       · simp [hak]; split_ifs <;> omega
     del := hdel}, q.2, rc, hkp, rfl, hc, hins, hcell, hsh, rfl⟩
+
 private noncomputable def exSt (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) :
     ∀ d, d ≤ β₁.colLen 0 → ExSt T₀ S₀ d
   | 0, _ => { T := T₀, S := S₀.1, hle := le_rfl, agree := fun _ _ _ ↦ rfl, rw_eq := (by simp)
               lat := S₀.2.2, del := fun _ hc ↦ (by simp at hc)
               cnt := fun a ↦ by simp [congrFun S₀.2.1 a]; split_ifs <;> omega }
   | d + 1, hd => (ex1 T₀ S₀ d hd (exSt T₀ S₀ d (by omega))).next
+
 private theorem exSt_T (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) {d₁ d₂ : ℕ} (hd : d₁ = d₂)
     (h₁ : d₁ ≤ β₁.colLen 0) (h₂ : d₂ ≤ β₁.colLen 0) :
     (exSt T₀ S₀ d₁ h₁).T.1 = (exSt T₀ S₀ d₂ h₂).T.1 := by subst hd; rfl
+
 private noncomputable def exStep (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (i : ℕ)
     (hi : i < β₁.colLen 0) :=
   ex1 T₀ S₀ (β₁.colLen 0 - (i + 1)) (by omega) (exSt T₀ S₀ _ (by omega))
+
 private noncomputable def exCol (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) : List ℕ :=
   List.ofFn fun i : Fin (β₁.colLen 0) ↦ (exStep T₀ S₀ i.1 i.2).x
+
 private theorem exSt_cnt (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) :
     ⇑(exSt T₀ S₀ (β₁.colLen 0) le_rfl).S.content = (shC β₁).rowLen := funext fun a ↦ by
   rw [(exSt T₀ S₀ (β₁.colLen 0) le_rfl).cnt, shC_rL, Nat.sub_self]
   by_cases ha : a < β₁.colLen 0; · simp [ha]
   · simp [ha, rowLen_eq_zero_of_colLen_le (not_lt.mp ha)]
+
 private theorem exSt_foldl (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (k : ℕ) (hk : k ≤ β₁.colLen 0) :
     (exSt T₀ S₀ (β₁.colLen 0 - k) (by omega)).T.1 =
       insR ((exCol T₀ S₀).take k) (exSt T₀ S₀ (β₁.colLen 0) le_rfl).T.1 := by
@@ -644,6 +714,7 @@ private theorem exSt_foldl (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (k : �
       exSt_T T₀ S₀ (show β₁.colLen 0 - i = (β₁.colLen 0 - (i + 1)) + 1 by omega)
         (by omega) (by omega), exSt]
     simpa [exCol, exStep] using (exStep T₀ S₀ i hk).hins.symm
+
 private theorem exSt_hle (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂)
     (h₁ : d₁ ≤ β₁.colLen 0) (h₂ : d₂ ≤ β₁.colLen 0) :
     sh (exSt T₀ S₀ d₂ h₂).T ≤ sh (exSt T₀ S₀ d₁ h₁).T := by
@@ -653,12 +724,14 @@ private theorem exSt_hle (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) {d₁ d�
       change sh (ex1 T₀ S₀ d₂ h₂ (exSt T₀ S₀ d₂ (by omega))).next.T ≤ _
       rw [(ex1 T₀ S₀ d₂ h₂ _).hshape]; exact erase_le _ _
     exact hle.trans (ih (Nat.lt_succ_iff.mp hlt) (Nat.le_of_succ_le h₂))
+
 private theorem ex1_eq (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) {d₁ d₂ : ℕ} (hd : d₁ = d₂)
     (h₁ : d₁ + 1 ≤ β₁.colLen 0) (h₂ : d₂ + 1 ≤ β₁.colLen 0) :
     (ex1 T₀ S₀ d₁ h₁ (exSt T₀ S₀ d₁ (by omega))).x =
       (ex1 T₀ S₀ d₂ h₂ (exSt T₀ S₀ d₂ (by omega))).x ∧
     (ex1 T₀ S₀ d₁ h₁ (exSt T₀ S₀ d₁ (by omega))).rc =
       (ex1 T₀ S₀ d₂ h₂ (exSt T₀ S₀ d₂ (by omega))).rc := by subst hd; exact ⟨rfl, rfl⟩
+
 private theorem exStep_rc (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) {i : ℕ} (hi : i < β₁.colLen 0) :
     (exStep T₀ S₀ i hi).rc = colInsertCell ((exCol T₀ S₀)[i]'(by simp [exCol, hi]))
       (insR ((exCol T₀ S₀).take i) (exSt T₀ S₀ (β₁.colLen 0) le_rfl).T.1) := by
@@ -666,6 +739,7 @@ private theorem exStep_rc (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) {i : �
     (by omega) (by omega)).symm
   rw [← (exStep T₀ S₀ i hi).hcell, show (exStep T₀ S₀ i hi).next.T.1 = _ from hT,
     exSt_foldl T₀ S₀ i hi.le]; simp [exCol, exStep]
+
 private theorem exStep_spec (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) {i : ℕ} (hi : i < β₁.colLen 0) :
     let st := exSt T₀ S₀ (β₁.colLen 0 - (i + 1)) (by omega)
     ∃ hk : 0 < st.S.content i, (exStep T₀ S₀ i hi).rc = st.S.rightmostCell i hk ∧
@@ -679,6 +753,7 @@ private theorem exStep_spec (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) {i : 
     st.S.content_apply i ▸ Finset.card_pos.mpr ⟨s.rc, mem_filter.mpr ⟨hmem, hval⟩⟩
   exact ⟨hk, (st.S.eq_rightmostCell_iff hk).mpr ⟨hmem, hval, fun c' hc' he ↦ s.hrc_def ▸
     st.S.snd_le_rightmostCell s.hk_pos hc' (he.trans hke.symm)⟩, hmem, hval⟩
+
 private theorem exStep_lt (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) {i : ℕ} (hi1 : i + 1 < β₁.colLen 0) :
     (exStep T₀ S₀ i (Nat.lt_of_succ_lt hi1)).rc.1 < (exStep T₀ S₀ (i + 1) hi1).rc.1 := by
   set h₀ := β₁.colLen 0; set d₁ := h₀ - (i + 2); set st₁ := exSt T₀ S₀ d₁ (by omega)
@@ -702,6 +777,7 @@ private theorem exStep_lt (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) {i : �
   rw [heq0, show (exStep T₀ S₀ (i + 1) hi1).rc = e₁.rc from rfl, h0_eq, e₁.hrc_def]
   exact st₁.S.rightmostCell_fst_lt_of_lt st₁.lat hi1' (Nat.lt_succ_self i)
     (st₁.S.rightmostCell_mem e₁.hk_pos) ((st₁.S.apply_rightmostCell e₁.hk_pos).trans (by omega))
+
 private theorem sLT_exCol (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) : (exCol T₀ S₀).SortedLT := by
   set col := exCol T₀ S₀; have hlen : col.length = β₁.colLen 0 := by simp [col, exCol]
   have hsucc : ∀ i (hi1 : i + 1 < col.length), col[i]'(by omega) < col[i + 1]'hi1 := fun i hi1 ↦ by
@@ -717,6 +793,7 @@ private theorem sLT_exCol (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) : (exCo
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hij
   induction d with | zero => exact hsucc i hj | succ d ih =>
     exact (ih (by omega) (by omega)).trans (hsucc (i + 1 + d) hj)
+
 private theorem inv_hrow0 (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (P₀ : SSYT β₀)
     (P₁' : SSYT (shC β₁)) (hbr : pRows P₀ P₁' = (exSt T₀ S₀ (β₁.colLen 0) le_rfl).T.1)
     (hbS : ∀ i j, (pSke P₀ P₁').1 i j = (exSt T₀ S₀ (β₁.colLen 0) le_rfl).S i j) :
@@ -752,6 +829,7 @@ private theorem inv_hrow0 (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (P₀ :
     exact h2.2 rfl
   rw [hstep_rc] at hne ⊢
   exact hm.S.snd_lt_rightmostCell_of_ne hmm (msd.mpr ⟨hin, (msd.mp hmem1).2⟩) hval hne
+
 private theorem inv_Seq (T₀ : Tab) (S₀ : LR β₀ (sh T₀) β₁) (hp : 0 < β₁.rowLen 0)
     (P₀ : SSYT β₀) (P₁' : SSYT (shC β₁)) (hlc : (exCol T₀ S₀).length = β₁.colLen 0)
     (hsc0 : (exCol T₀ S₀).SortedLT) (hr0)
@@ -810,19 +888,23 @@ private noncomputable def invAux {β₀ : YoungDiagram} :
       rwa [exSt_T T₀ S₀ (Nat.sub_self h₀) (by omega) (Nat.zero_le _),
         show col.take h₀ = col by rw [← hc, take_length], eq_comm] at h0
     ⟨(ih.1.1, P₁), hpe, inv_Seq T₀ S₀ hp ih.1.1 ih.1.2 hc hs hr0 ih.2.1 ih.2.2 hpe⟩
+
 private noncomputable def pSSYT {β₀ β₁ : YoungDiagram} (P₀ : SSYT β₀) (P₁ : SSYT β₁) :
     SSYT (pSh P₀ P₁) :=
   ofRowsOfShape _ (pRows P₀ P₁) (isTR_pR P₀ P₁) (List.rowLens_tableauShape _ _).symm
+
 private noncomputable def pLRInv (β₀ β₁ : YoungDiagram)
     (p : Σ γ : YoungDiagram, SSYT γ × LR β₀ γ β₁) : SSYT β₀ × SSYT β₁ :=
   (invAux (β₁.rowLen 0) β₁ rfl ⟨p.2.1.toRows, p.2.1.isTableauRows_toRows⟩
     (lrC p.2.1.tableauShape_toRows.symm p.2.2)).1
+
 private theorem sigHeq {β₀ β₁ γ₁ γ₂ : YoungDiagram} (h : γ₁ = γ₂) {P₁ : SSYT γ₁} {P₂ : SSYT γ₂}
     {S₁ : LR β₀ γ₁ β₁} {S₂ : LR β₀ γ₂ β₁} (hP : P₁.toRows = P₂.toRows)
     (hS : ∀ i j, S₁.1 i j = S₂.1 i j) :
     (⟨γ₁, (P₁, S₁)⟩ : Σ γ, SSYT γ × LR β₀ γ β₁) = ⟨γ₂, (P₂, S₂)⟩ := by
   subst h; exact Sigma.ext rfl (heq_of_eq (Prod.ext (toRows_injective hP)
     (Subtype.ext (TauCeti.SkewSemistandardYoungTableau.ext hS))))
+
 private theorem pLR_right (β₀ β₁ : YoungDiagram) (p : Σ γ : YoungDiagram, SSYT γ × LR β₀ γ β₁) :
     (⟨pSh (pLRInv β₀ β₁ p).1 (pLRInv β₀ β₁ p).2, (pSSYT (pLRInv β₀ β₁ p).1 (pLRInv β₀ β₁ p).2,
       pSke (pLRInv β₀ β₁ p).1 (pLRInv β₀ β₁ p).2)⟩ :
@@ -832,6 +914,7 @@ private theorem pLR_right (β₀ β₁ : YoungDiagram) (p : Σ γ : YoungDiagram
     (lrC P.tableauShape_toRows.symm S)).2
   exact sigHeq (by rw [pSh]; simp only [pLRInv, h.1, P.tableauShape_toRows])
     ((toRows_ofRowsOfShape _ _ _ _).trans h.1) h.2
+
 private theorem inv_fwd {β₀ : YoungDiagram} :
     ∀ (n : ℕ) (β₁ : YoungDiagram) (hn : β₁.rowLen 0 = n) (P₀ : SSYT β₀) (P₁ : SSYT β₁)
       (T₀ : Tab) (S : LR β₀ (sh T₀) β₁), T₀.1 = pRows P₀ P₁ →
@@ -896,6 +979,7 @@ private theorem inv_fwd {β₀ : YoungDiagram} :
         simp only [exCol, getElem_ofFn]; rw [hbotX i (by omega) hi, get_c0]
       · dsimp only; rw [hsnd, shT_ap, ite_eq_left (mShC.mpr hij)]
     · rw [ite_eq_right hij, P₁.zeros hij]
+
 private theorem pLR_left (β₀ β₁ : YoungDiagram) (p : SSYT β₀ × SSYT β₁) :
     pLRInv β₀ β₁ ⟨pSh p.1 p.2, (pSSYT p.1 p.2, pSke p.1 p.2)⟩ = p :=
   inv_fwd (β₁.rowLen 0) β₁ rfl p.1 p.2

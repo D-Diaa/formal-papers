@@ -206,7 +206,9 @@ private def mkEuc3 (x y z : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   (EuclideanSpace.equiv (Fin 3) ℝ).symm ![x, y, z]
 
 @[simp] private lemma mkEuc3_0 (x y z : ℝ) : mkEuc3 x y z 0 = x := rfl
+
 @[simp] private lemma mkEuc3_1 (x y z : ℝ) : mkEuc3 x y z 1 = y := rfl
+
 @[simp] private lemma mkEuc3_2 (x y z : ℝ) : mkEuc3 x y z 2 = z := rfl
 
 /-- Horizontal dual momentum `P_X = p_x - (1/2) y p_z` paired with the left-invariant frame field

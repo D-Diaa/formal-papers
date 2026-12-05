@@ -95,6 +95,7 @@ variable {R : Type r} [CommRing R] {I : Type u} {Q : ShiftQuiver I}
   {W : WeightRealization.{u, w} Q}
 
 @[simp] theorem weight_of (μ : W.Weight) : (of μ : KacMoodyTwoCat R Q W).weight = μ := rfl
+
 @[simp] theorem of_weight (X : KacMoodyTwoCat R Q W) : of X.weight = X := rfl
 
 /-- 1-morphism `CategoryStruct` on `KacMoodyTwoCat R Q W`. -/

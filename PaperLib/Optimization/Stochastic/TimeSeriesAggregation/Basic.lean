@@ -80,19 +80,23 @@ variable {K : ℕ}
 under taking intervals in `Fin K`. -/
 def IsChronoCluster (s : Finset (Fin K)) : Prop :=
   s.Nonempty ∧ ∀ a ∈ s, ∀ b ∈ s, ∀ k : Fin K, a ≤ k → k ≤ b → k ∈ s
+
 lemma isChronoCluster_def (s : Finset (Fin K)) :
     IsChronoCluster s =
       (s.Nonempty ∧ ∀ a ∈ s, ∀ b ∈ s, ∀ k : Fin K, a ≤ k → k ≤ b → k ∈ s) := by rfl
+
 @[grind =] lemma isChronoCluster_iff {s : Finset (Fin K)} :
     IsChronoCluster s ↔
       s.Nonempty ∧ ∀ a ∈ s, ∀ b ∈ s, ∀ k : Fin K, a ≤ k → k ≤ b → k ∈ s := Iff.rfl
 
 /-- Every chronological cluster is nonempty. -/
 theorem IsChronoCluster.nonempty {s : Finset (Fin K)} (hs : IsChronoCluster s) : s.Nonempty := hs.1
+
 /-- A chronological cluster contains every index between any two of its members. -/
 theorem IsChronoCluster.mem_of_between {s : Finset (Fin K)} (hs : IsChronoCluster s)
     {a b k : Fin K} (ha : a ∈ s) (hb : b ∈ s) (hak : a ≤ k) (hkb : k ≤ b) : k ∈ s :=
   hs.2 a ha b hb k hak hkb
+
 /-- Every chronological cluster `s` equals the closed interval `Finset.Icc (min' s) (max' s)`. -/
 theorem IsChronoCluster.eq_Icc {s : Finset (Fin K)} (hs : IsChronoCluster s) :
     s = Finset.Icc (s.min' hs.nonempty) (s.max' hs.nonempty) := by
@@ -100,11 +104,13 @@ theorem IsChronoCluster.eq_Icc {s : Finset (Fin K)} (hs : IsChronoCluster s) :
   exact ⟨fun hk ↦ ⟨Finset.min'_le s k hk, Finset.le_max' s k hk⟩,
     fun ⟨hmin, hmax⟩ ↦ hs.mem_of_between (Finset.min'_mem s hs.nonempty)
       (Finset.max'_mem s hs.nonempty) hmin hmax⟩
+
 /-- Membership characterization of a chronological cluster via its endpoints. -/
 theorem IsChronoCluster.mem_iff_le {s : Finset (Fin K)} (hs : IsChronoCluster s) {k : Fin K} :
     k ∈ s ↔ s.min' hs.nonempty ≤ k ∧ k ≤ s.max' hs.nonempty := by
   conv_lhs => rw [hs.eq_Icc]
   exact Finset.mem_Icc
+
 /-- Cardinality of a chronological cluster in terms of its endpoints. -/
 theorem IsChronoCluster.card_eq {s : Finset (Fin K)} (hs : IsChronoCluster s) :
     s.card = (s.max' hs.nonempty).val - (s.min' hs.nonempty).val + 1 := by
@@ -113,14 +119,17 @@ theorem IsChronoCluster.card_eq {s : Finset (Fin K)} (hs : IsChronoCluster s) :
   have hle : (s.min' hs.nonempty).val ≤ (s.max' hs.nonempty).val :=
     Finset.min'_le s _ (Finset.max'_mem s hs.nonempty)
   omega
+
 /-- Every nonempty interval `Finset.Icc a b` in `Fin K` (`a ≤ b`) is a chronological cluster. -/
 theorem isChronoCluster_Icc {a b : Fin K} (hab : a ≤ b) : IsChronoCluster (Finset.Icc a b) :=
   ⟨⟨a, Finset.left_mem_Icc.mpr hab⟩, fun _ ha _ hb _ hak hkb ↦
     Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp ha).1.trans hak, hkb.trans (Finset.mem_Icc.mp hb).2⟩⟩
+
 /-- Every singleton `{k}` in `Fin K` is a chronological cluster. -/
 theorem isChronoCluster_singleton (k : Fin K) : IsChronoCluster ({k} : Finset (Fin K)) :=
   ⟨Finset.singleton_nonempty k, fun a ha b hb _ ham hmb ↦ by
     rw [Finset.mem_singleton] at ha hb ⊢; subst ha hb; exact le_antisymm hmb ham⟩
+
 /-- When `0 < K`, `Finset.univ : Finset (Fin K)` is a chronological cluster. -/
 theorem isChronoCluster_univ (hK : 0 < K) : IsChronoCluster (Finset.univ : Finset (Fin K)) :=
   ⟨⟨⟨0, hK⟩, Finset.mem_univ _⟩, fun _ _ _ _ k _ _ ↦ Finset.mem_univ k⟩
@@ -137,6 +146,7 @@ def IsChronoPartition (cluster : Fin R → Finset (Fin K)) : Prop :=
     (∀ k : Fin K, ∃ r : Fin R, k ∈ cluster r) ∧
     (∀ r : Fin R, IsChronoCluster (cluster r)) ∧
     (∀ r₁ r₂ : Fin R, r₁ < r₂ → ∀ k₁ ∈ cluster r₁, ∀ k₂ ∈ cluster r₂, k₁ < k₂)
+
 lemma isChronoPartition_def (cluster : Fin R → Finset (Fin K)) :
     IsChronoPartition cluster =
       ((∀ r : Fin R, (cluster r).Nonempty) ∧
@@ -144,6 +154,7 @@ lemma isChronoPartition_def (cluster : Fin R → Finset (Fin K)) :
         (∀ k : Fin K, ∃ r : Fin R, k ∈ cluster r) ∧
         (∀ r : Fin R, IsChronoCluster (cluster r)) ∧
         (∀ r₁ r₂ : Fin R, r₁ < r₂ → ∀ k₁ ∈ cluster r₁, ∀ k₂ ∈ cluster r₂, k₁ < k₂)) := by rfl
+
 @[grind =] lemma isChronoPartition_iff {cluster : Fin R → Finset (Fin K)} :
     IsChronoPartition cluster ↔
       (∀ r : Fin R, (cluster r).Nonempty) ∧
@@ -179,21 +190,26 @@ private lemma isChronoPartition_of_Icc {cluster : Fin R → Finset (Fin K)}
 /-- Every cluster in a chronological partition is nonempty. -/
 theorem IsChronoPartition.nonempty {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (r : Fin R) : (cluster r).Nonempty := h.1 r
+
 /-- Distinct cluster indices in a chronological partition have disjoint clusters. -/
 theorem IsChronoPartition.disjoint {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) {r₁ r₂ : Fin R} (hne : r₁ ≠ r₂) :
     Disjoint (cluster r₁) (cluster r₂) := h.2.1 hne
+
 /-- Every time index `k : Fin K` lies in some cluster of a chronological partition. -/
 theorem IsChronoPartition.exists_mem {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (k : Fin K) : ∃ r : Fin R, k ∈ cluster r := h.2.2.1 k
+
 /-- Every cluster in a chronological partition is a chronological cluster. -/
 theorem IsChronoPartition.isChronoCluster {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (r : Fin R) : IsChronoCluster (cluster r) := h.2.2.2.1 r
+
 /-- Time indices in strictly ordered clusters are strictly ordered in `Fin K`. -/
 theorem IsChronoPartition.lt_of_lt {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) {r₁ r₂ : Fin R} (hr : r₁ < r₂)
     {k₁ k₂ : Fin K} (hk₁ : k₁ ∈ cluster r₁) (hk₂ : k₂ ∈ cluster r₂) : k₁ < k₂ :=
   h.2.2.2.2 r₁ r₂ hr k₁ hk₁ k₂ hk₂
+
 /-- Any chronological partition induces an `Optimization.IsScenarioPartition`. -/
 theorem IsChronoPartition.isScenarioPartition {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) : _root_.Optimization.IsScenarioPartition cluster :=
@@ -202,35 +218,46 @@ theorem IsChronoPartition.isScenarioPartition {cluster : Fin R → Finset (Fin K
 /-- The earliest time index in cluster `r` of a chronological partition. -/
 def clusterMin {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster) (r : Fin R) :
     Fin K := (cluster r).min' (h.nonempty r)
+
 lemma clusterMin_def {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster)
     (r : Fin R) : clusterMin h r = (cluster r).min' (h.nonempty r) := by rfl
+
 @[simp, grind =] lemma clusterMin_apply {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (r : Fin R) :
     clusterMin h r = (cluster r).min' (h.nonempty r) := by rfl
+
 /-- The earliest index `clusterMin h r` belongs to `cluster r`. -/
 theorem clusterMin_mem {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster)
     (r : Fin R) : clusterMin h r ∈ cluster r := Finset.min'_mem (cluster r) (h.nonempty r)
+
 /-- Every index in `cluster r` is at least `clusterMin h r`. -/
 theorem clusterMin_le {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster)
     {r : Fin R} {k : Fin K} (hk : k ∈ cluster r) : clusterMin h r ≤ k := Finset.min'_le _ k hk
+
 /-- Any lower bound on `cluster r` is at most `clusterMin h r`. -/
 theorem le_clusterMin {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster)
     {r : Fin R} {k : Fin K} (hk : ∀ x ∈ cluster r, k ≤ x) : k ≤ clusterMin h r :=
   Finset.le_min' _ _ k hk
+
 /-- The latest time index in cluster `r` of a chronological partition. -/
 def clusterMax {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster) (r : Fin R) :
     Fin K := (cluster r).max' (h.nonempty r)
+
 lemma clusterMax_def {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster)
     (r : Fin R) : clusterMax h r = (cluster r).max' (h.nonempty r) := by rfl
+
 @[simp, grind =] lemma clusterMax_apply {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (r : Fin R) :
     clusterMax h r = (cluster r).max' (h.nonempty r) := by rfl
+
 /-- The latest index `clusterMax h r` belongs to `cluster r`. -/
 theorem clusterMax_mem {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster)
     (r : Fin R) : clusterMax h r ∈ cluster r := Finset.max'_mem (cluster r) (h.nonempty r)
+
 /-- Every index in `cluster r` is at most `clusterMax h r`. -/
 theorem le_clusterMax {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster)
     {r : Fin R} {k : Fin K} (hk : k ∈ cluster r) : k ≤ clusterMax h r := Finset.le_max' _ k hk
+
 /-- Any upper bound on `cluster r` is at least `clusterMax h r`. -/
 theorem clusterMax_le {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster)
     {r : Fin R} {k : Fin K} (hk : ∀ x ∈ cluster r, x ≤ k) : clusterMax h r ≤ k :=
@@ -240,43 +267,53 @@ theorem clusterMax_le {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartitio
 theorem IsChronoPartition.clusterMin_le_clusterMax {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (r : Fin R) : clusterMin h r ≤ clusterMax h r :=
   clusterMin_le h (clusterMax_mem h r)
+
 /-- Every cluster `cluster r` equals `Finset.Icc (clusterMin h r) (clusterMax h r)`. -/
 theorem IsChronoPartition.cluster_eq_Icc {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (r : Fin R) :
     cluster r = Finset.Icc (clusterMin h r) (clusterMax h r) := (h.isChronoCluster r).eq_Icc
+
 /-- Membership in `cluster r` is equivalent to `clusterMin h r ≤ k ∧ k ≤ clusterMax h r`. -/
 theorem IsChronoPartition.mem_iff_Icc {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) {r : Fin R} {k : Fin K} :
     k ∈ cluster r ↔ clusterMin h r ≤ k ∧ k ≤ clusterMax h r := (h.isChronoCluster r).mem_iff_le
+
 /-- Every cluster in a chronological partition has positive cardinality. -/
 theorem IsChronoPartition.card_cluster_pos {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (r : Fin R) : 0 < (cluster r).card := (h.nonempty r).card_pos
+
 /-- Exact cardinality of `cluster r` in terms of `clusterMin` and `clusterMax`. -/
 theorem IsChronoPartition.card_cluster_eq {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (r : Fin R) :
     (cluster r).card = (clusterMax h r).val - (clusterMin h r).val + 1 :=
   (h.isChronoCluster r).card_eq
+
 /-- Cluster cardinalities sum to `K`. -/
 theorem IsChronoPartition.sum_card_eq {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) : ∑ r : Fin R, (cluster r).card = K := by
   simpa using h.isScenarioPartition.sum_card_eq
+
 /-- A chronological partition of `Fin K` into `R` clusters satisfies `R ≤ K`. -/
 theorem IsChronoPartition.card_le_len {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) : R ≤ K := by simpa using h.isScenarioPartition.card_le
+
 /-- Nested cluster summation equals the total sum over `Fin K`. -/
 theorem IsChronoPartition.sum_cluster_sum_eq {M : Type*} [AddCommMonoid M]
     {cluster : Fin R → Finset (Fin K)} (h : IsChronoPartition cluster) (f : Fin K → M) :
     ∑ r : Fin R, ∑ k ∈ cluster r, f k = ∑ k : Fin K, f k :=
   h.isScenarioPartition.sum_eq_sum f
+
 /-- If `r₁ < r₂`, then `clusterMax h r₁ < clusterMin h r₂`. -/
 theorem IsChronoPartition.clusterMax_lt_clusterMin {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) {r₁ r₂ : Fin R} (hr : r₁ < r₂) :
     clusterMax h r₁ < clusterMin h r₂ :=
   h.lt_of_lt hr (clusterMax_mem h r₁) (clusterMin_mem h r₂)
+
 /-- `clusterMin h` is strictly monotone in the cluster index. -/
 theorem IsChronoPartition.clusterMin_strictMono {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) : StrictMono (clusterMin h) := fun _ _ hr ↦
   lt_of_le_of_lt (h.clusterMin_le_clusterMax _) (h.clusterMax_lt_clusterMin hr)
+
 /-- `clusterMax h` is strictly monotone in the cluster index. -/
 theorem IsChronoPartition.clusterMax_strictMono {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) : StrictMono (clusterMax h) := fun _ _ hr ↦
@@ -293,6 +330,7 @@ theorem IsChronoPartition.clusterMin_zero_val {cluster : Fin R → Finset (Fin K
     exact Nat.eq_zero_of_le_zero (clusterMin_le h hr)
   · exact absurd (h.lt_of_lt (Fin.mk_lt_mk.mpr hpos) (clusterMin_mem h ⟨0, hR⟩) hr)
       (by simp [Fin.lt_def])
+
 /-- For positive `R` and `K`, `clusterMin h ⟨0, hR⟩ = ⟨0, hK⟩`. -/
 theorem IsChronoPartition.clusterMin_zero {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (hR : 0 < R) (hK : 0 < K) :
@@ -317,6 +355,7 @@ theorem IsChronoPartition.clusterMax_last_val {cluster : Fin R → Finset (Fin K
     have hltK' : (clusterMax h lastR).val < K := (clusterMax h lastR).isLt
     change K - 1 < (clusterMax h lastR).val at hltK
     omega
+
 /-- For positive `R` and `K`, `clusterMax h ⟨R - 1, _⟩ = ⟨K - 1, _⟩`. -/
 theorem IsChronoPartition.clusterMax_last {cluster : Fin R → Finset (Fin K)}
     (h : IsChronoPartition cluster) (hR : 0 < R) (hK : 0 < K) :
@@ -364,13 +403,17 @@ section CanonicalChronoPartitions
 
 /-- The finest chronological partition `k ↦ {k}` on `Fin K`. -/
 def chronoSingletonPartition (K : ℕ) : Fin K → Finset (Fin K) := fun k ↦ {k}
+
 lemma chronoSingletonPartition_def (K : ℕ) :
     chronoSingletonPartition K = fun k ↦ {k} := by rfl
+
 @[simp, grind =] lemma chronoSingletonPartition_apply (K : ℕ) (k : Fin K) :
     chronoSingletonPartition K k = {k} := by rfl
+
 /-- `chronoSingletonPartition K` equals `Optimization.singletonPartition (Fin K)`. -/
 theorem chronoSingletonPartition_eq_singletonPartition (K : ℕ) :
     chronoSingletonPartition K = _root_.Optimization.singletonPartition (Fin K) := by rfl
+
 /-- `chronoSingletonPartition K` is a chronological interval partition of `Fin K`. -/
 theorem isChronoPartition_chronoSingletonPartition (K : ℕ) :
     IsChronoPartition (chronoSingletonPartition K) := by
@@ -382,13 +425,17 @@ theorem isChronoPartition_chronoSingletonPartition (K : ℕ) :
 
 /-- The coarsest (single-cluster) chronological partition `Fin 1 → Finset (Fin K)`. -/
 def chronoTrivialPartition (K : ℕ) : Fin 1 → Finset (Fin K) := fun _ ↦ Finset.univ
+
 lemma chronoTrivialPartition_def (K : ℕ) :
     chronoTrivialPartition K = fun _ ↦ Finset.univ := by rfl
+
 @[simp, grind =] lemma chronoTrivialPartition_apply (K : ℕ) (r : Fin 1) :
     chronoTrivialPartition K r = Finset.univ := by rfl
+
 /-- `chronoTrivialPartition K` equals `Optimization.trivialPartition (Fin K)`. -/
 theorem chronoTrivialPartition_eq_trivialPartition (K : ℕ) :
     chronoTrivialPartition K = _root_.Optimization.trivialPartition (Fin K) := by rfl
+
 /-- On any positive horizon `0 < K`, `chronoTrivialPartition K` is a chronological partition. -/
 theorem isChronoPartition_chronoTrivialPartition {K : ℕ} (hK : 0 < K) :
     IsChronoPartition (chronoTrivialPartition K) :=
@@ -430,16 +477,21 @@ variable {K d : ℕ}
 noncomputable def clusterCentroid (a : Fin K → EuclideanSpace ℝ (Fin d))
     (S : Finset (Fin K)) : EuclideanSpace ℝ (Fin d) :=
   ((S.card : ℝ)⁻¹) • ∑ k ∈ S, a k
+
 lemma clusterCentroid_def (a : Fin K → EuclideanSpace ℝ (Fin d)) (S : Finset (Fin K)) :
     clusterCentroid a S = ((S.card : ℝ)⁻¹) • ∑ k ∈ S, a k := by rfl
+
 @[simp, grind =] lemma clusterCentroid_apply (a : Fin K → EuclideanSpace ℝ (Fin d))
     (S : Finset (Fin K)) : clusterCentroid a S = ((S.card : ℝ)⁻¹) • ∑ k ∈ S, a k := by rfl
+
 /-- The centroid of the empty cluster is `0`. -/
 theorem clusterCentroid_empty (a : Fin K → EuclideanSpace ℝ (Fin d)) :
     clusterCentroid a ∅ = 0 := by simp [clusterCentroid_apply]
+
 /-- The centroid of a singleton `{k}` equals `a k`. -/
 theorem clusterCentroid_singleton (a : Fin K → EuclideanSpace ℝ (Fin d)) (k : Fin K) :
     clusterCentroid a {k} = a k := by simp [clusterCentroid_apply]
+
 /-- Scaling `clusterCentroid a S` by `(S.card : ℝ)` recovers `∑ k ∈ S, a k`. -/
 theorem card_smul_clusterCentroid (a : Fin K → EuclideanSpace ℝ (Fin d)) (S : Finset (Fin K)) :
     (S.card : ℝ) • clusterCentroid a S = ∑ k ∈ S, a k := by
@@ -447,17 +499,20 @@ theorem card_smul_clusterCentroid (a : Fin K → EuclideanSpace ℝ (Fin d)) (S 
   · simp
   · have hpos : (S.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hS.card_pos.ne'
     rw [clusterCentroid_apply, smul_smul, mul_inv_cancel₀ hpos, one_smul]
+
 /-- `clusterCentroid a S` coincides with `Finset.centerMass` with unit weights. -/
 theorem clusterCentroid_eq_centerMass (a : Fin K → EuclideanSpace ℝ (Fin d))
     (S : Finset (Fin K)) :
     clusterCentroid a S = S.centerMass (fun _ ↦ (1 : ℝ)) a := by
   simp [clusterCentroid_apply, Finset.centerMass]
+
 /-- `clusterCentroid a S` equals `TauCeti.finiteMean ℝ (fun k : S ↦ a k.1)`. -/
 theorem clusterCentroid_eq_finiteMean (a : Fin K → EuclideanSpace ℝ (Fin d))
     (S : Finset (Fin K)) :
     clusterCentroid a S = TauCeti.finiteMean ℝ (fun k : S ↦ a k.1) := by
   rw [clusterCentroid_apply, TauCeti.finiteMean_eq_inv_smul_sum, Fintype.card_coe]
   congr 1; exact (Finset.sum_attach S a).symm
+
 /-- For nonempty `S`, `clusterCentroid a S` lies in `convexHull ℝ (a '' S)`. -/
 theorem clusterCentroid_mem_convexHull (a : Fin K → EuclideanSpace ℝ (Fin d))
     {S : Finset (Fin K)} (hS : S.Nonempty) :
@@ -465,6 +520,7 @@ theorem clusterCentroid_mem_convexHull (a : Fin K → EuclideanSpace ℝ (Fin d)
   rw [clusterCentroid_eq_centerMass]
   exact Finset.centerMass_mem_convexHull S (fun _ _ ↦ zero_le_one)
     (by simp [hS.card_pos]) (fun k hk ↦ Set.mem_image_of_mem a hk)
+
 /-- Appending `k ∉ S` updates `clusterCentroid` via `Optimization.incrementalCentroid`. -/
 theorem incrementalCentroid_clusterCentroid (a : Fin K → EuclideanSpace ℝ (Fin d))
     {S : Finset (Fin K)} {k : Fin K} (hk : k ∉ S) :
@@ -479,25 +535,31 @@ from `clusterCentroid a S`. -/
 def SatisfiesClusterRadius (a : Fin K → EuclideanSpace ℝ (Fin d)) (ζ : ℝ)
     (S : Finset (Fin K)) : Prop :=
   ∀ k ∈ S, ‖a k - clusterCentroid a S‖ ≤ ζ
+
 lemma satisfiesClusterRadius_def (a : Fin K → EuclideanSpace ℝ (Fin d)) (ζ : ℝ)
     (S : Finset (Fin K)) :
     SatisfiesClusterRadius a ζ S = (∀ k ∈ S, ‖a k - clusterCentroid a S‖ ≤ ζ) := by rfl
+
 @[grind =] lemma satisfiesClusterRadius_iff {a : Fin K → EuclideanSpace ℝ (Fin d)}
     {ζ : ℝ} {S : Finset (Fin K)} :
     SatisfiesClusterRadius a ζ S ↔ ∀ k ∈ S, ‖a k - clusterCentroid a S‖ ≤ ζ := Iff.rfl
+
 /-- `SatisfiesClusterRadius` is monotone in the radius threshold `ζ`. -/
 theorem SatisfiesClusterRadius.mono {a : Fin K → EuclideanSpace ℝ (Fin d)}
     {ζ₁ ζ₂ : ℝ} {S : Finset (Fin K)} (h : SatisfiesClusterRadius a ζ₁ S) (hζ : ζ₁ ≤ ζ₂) :
     SatisfiesClusterRadius a ζ₂ S := fun k hk ↦ (h k hk).trans hζ
+
 /-- Any singleton cluster satisfies `SatisfiesClusterRadius` for every `ζ ≥ 0`. -/
 theorem satisfiesClusterRadius_singleton (a : Fin K → EuclideanSpace ℝ (Fin d))
     {ζ : ℝ} (hζ : 0 ≤ ζ) (k : Fin K) : SatisfiesClusterRadius a ζ {k} := by
   intro j hj; rw [Finset.mem_singleton] at hj; subst hj; simpa using hζ
+
 /-- Every cluster of `chronoSingletonPartition K` satisfies radius `ζ ≥ 0`. -/
 theorem satisfiesClusterRadius_chronoSingletonPartition (a : Fin K → EuclideanSpace ℝ (Fin d))
     {ζ : ℝ} (hζ : 0 ≤ ζ) (k : Fin K) :
     SatisfiesClusterRadius a ζ (chronoSingletonPartition K k) :=
   satisfiesClusterRadius_singleton a hζ k
+
 /-- If every pair of points in nonempty `S` has distance at most `ζ`, then `S` satisfies cluster
 radius `ζ`. -/
 theorem satisfiesClusterRadius_of_pairwise_dist (a : Fin K → EuclideanSpace ℝ (Fin d))
@@ -518,6 +580,7 @@ theorem satisfiesClusterRadius_of_pairwise_dist (a : Fin K → EuclideanSpace �
         mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j hj ↦ hdiam k hk j hj)
           (inv_nonneg.mpr hcard_pos.le)
     _ = ζ := by rw [Finset.sum_const, nsmul_eq_mul, inv_mul_cancel_left₀ hcard_pos.ne']
+
 /-- Any two points in a cluster satisfying radius `ζ` have distance at most `2 * ζ`. -/
 theorem dist_le_two_mul_of_satisfiesClusterRadius {a : Fin K → EuclideanSpace ℝ (Fin d)}
     {ζ : ℝ} {S : Finset (Fin K)} (h : SatisfiesClusterRadius a ζ S)
@@ -528,6 +591,7 @@ theorem dist_le_two_mul_of_satisfiesClusterRadius {a : Fin K → EuclideanSpace 
     _ ≤ ‖a i - clusterCentroid a S‖ + ‖a j - clusterCentroid a S‖ := norm_sub_le _ _
     _ ≤ ζ + ζ := add_le_add (h i hi) (h j hj)
     _ = 2 * ζ := by ring
+
 /-- Exact radius criterion for a pair `{i, j}` (`i ≠ j`): `SatisfiesClusterRadius a ζ {i, j}`
 holds iff `‖a i - a j‖ ≤ 2 * ζ`. -/
 theorem satisfiesClusterRadius_pair_iff (a : Fin K → EuclideanSpace ℝ (Fin d))
@@ -564,6 +628,7 @@ def IsSlidingWindowPartition (a : Fin K → EuclideanSpace ℝ (Fin d)) (ζ : �
     ∀ (r : ℕ) (hr : r + 1 < R) (hNe : (cluster ⟨r + 1, hr⟩).Nonempty),
       ¬ SatisfiesClusterRadius a ζ
         (insert ((cluster ⟨r + 1, hr⟩).min' hNe) (cluster ⟨r, Nat.lt_of_succ_lt hr⟩))
+
 lemma isSlidingWindowPartition_def (a : Fin K → EuclideanSpace ℝ (Fin d)) (ζ : ℝ)
     (cluster : Fin R → Finset (Fin K)) :
     IsSlidingWindowPartition a ζ cluster =
@@ -573,6 +638,7 @@ lemma isSlidingWindowPartition_def (a : Fin K → EuclideanSpace ℝ (Fin d)) (�
           ¬ SatisfiesClusterRadius a ζ
             (insert ((cluster ⟨r + 1, hr⟩).min' hNe) (cluster ⟨r, Nat.lt_of_succ_lt hr⟩))) := by
   rfl
+
 @[grind =] lemma isSlidingWindowPartition_iff {a : Fin K → EuclideanSpace ℝ (Fin d)}
     {ζ : ℝ} {cluster : Fin R → Finset (Fin K)} :
     IsSlidingWindowPartition a ζ cluster ↔
@@ -586,10 +652,12 @@ lemma isSlidingWindowPartition_def (a : Fin K → EuclideanSpace ℝ (Fin d)) (�
 theorem IsSlidingWindowPartition.isChronoPartition {a : Fin K → EuclideanSpace ℝ (Fin d)}
     {ζ : ℝ} {cluster : Fin R → Finset (Fin K)} (h : IsSlidingWindowPartition a ζ cluster) :
     IsChronoPartition cluster := h.1
+
 /-- Every cluster in a sliding-window partition satisfies radius `ζ`. -/
 theorem IsSlidingWindowPartition.radius {a : Fin K → EuclideanSpace ℝ (Fin d)}
     {ζ : ℝ} {cluster : Fin R → Finset (Fin K)} (h : IsSlidingWindowPartition a ζ cluster)
     (r : Fin R) : SatisfiesClusterRadius a ζ (cluster r) := h.2.1 r
+
 /-- Adding `clusterMin` of cluster `r + 1` to cluster `r` violates radius `ζ`. -/
 theorem IsSlidingWindowPartition.greedy_next {a : Fin K → EuclideanSpace ℝ (Fin d)}
     {ζ : ℝ} {cluster : Fin R → Finset (Fin K)} (h : IsSlidingWindowPartition a ζ cluster)
@@ -598,6 +666,7 @@ theorem IsSlidingWindowPartition.greedy_next {a : Fin K → EuclideanSpace ℝ (
       (insert (clusterMin h.isChronoPartition ⟨r + 1, hr⟩)
         (cluster ⟨r, Nat.lt_of_succ_lt hr⟩)) :=
   h.2.2 r hr (h.isChronoPartition.nonempty ⟨r + 1, hr⟩)
+
 /-- Equivalent greedy termination statement in terms of `(clusterMax h r).val + 1`. -/
 theorem IsSlidingWindowPartition.greedy_succ_val {a : Fin K → EuclideanSpace ℝ (Fin d)}
     {ζ : ℝ} {cluster : Fin R → Finset (Fin K)} (h : IsSlidingWindowPartition a ζ cluster)
@@ -878,11 +947,14 @@ section RampingBounds
 `p : Fin K → ℝ`. -/
 noncomputable def clusterMean {K R : ℕ} (cluster : Fin R → Finset (Fin K)) (p : Fin K → ℝ)
     (r : Fin R) : ℝ := ((cluster r).card : ℝ)⁻¹ * ∑ k ∈ cluster r, p k
+
 lemma clusterMean_def {K R : ℕ} (cluster : Fin R → Finset (Fin K)) (p : Fin K → ℝ) (r : Fin R) :
     clusterMean cluster p r = ((cluster r).card : ℝ)⁻¹ * ∑ k ∈ cluster r, p k := by rfl
+
 @[simp, grind =] lemma clusterMean_apply {K R : ℕ} (cluster : Fin R → Finset (Fin K))
     (p : Fin K → ℝ) (r : Fin R) :
     clusterMean cluster p r = ((cluster r).card : ℝ)⁻¹ * ∑ k ∈ cluster r, p k := by rfl
+
 /-- When `cluster r` is nonempty, `clusterMean cluster p r * (cluster r).card` equals
 `∑ k ∈ cluster r, p k`. -/
 theorem clusterMean_mul_card {K R : ℕ} {cluster : Fin R → Finset (Fin K)}

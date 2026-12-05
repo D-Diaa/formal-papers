@@ -137,10 +137,15 @@ theorem swap_def (order : SicOrder) :
   cases order <;> rfl
 
 @[simp] theorem uI_indoorFirst : uI .indoorFirst = 1 := by rfl
+
 @[simp] theorem uI_outdoorFirst : uI .outdoorFirst = 0 := by rfl
+
 @[simp] theorem uO_indoorFirst : uO .indoorFirst = 0 := by rfl
+
 @[simp] theorem uO_outdoorFirst : uO .outdoorFirst = 1 := by rfl
+
 @[simp] theorem swap_indoorFirst : swap .indoorFirst = .outdoorFirst := by rfl
+
 @[simp] theorem swap_outdoorFirst : swap .outdoorFirst = .indoorFirst := by rfl
 
 /-- The two SIC indicator weights sum to $1$: $u_{\mathrm{I}} + u_{\mathrm{O}} = 1$. -/

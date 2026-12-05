@@ -48,39 +48,49 @@ variable {α κ κ' : Type*} [Fintype κ] [Fintype κ']
 private lemma univ_pi_units_congr (d₁ d₂ : DecidableEq κ) :
     @Finset.univ (κ → ℤˣ) (@Pi.instFintype κ (fun _ ↦ ℤˣ) d₁ _ _) =
       @Finset.univ (κ → ℤˣ) (@Pi.instFintype κ (fun _ ↦ ℤˣ) d₂ _ _) := by ext; simp
+
 /-- One-sided sign-cube Rademacher complexity of $T \subseteq \mathbb{R}^\kappa$. -/
 def rademacherComplexity (T : Set (κ → ℝ)) : ℝ := let _ := Classical.decEq κ;
   𝔼 ε : κ → ℤˣ, sSup ((fun v : κ → ℝ ↦ (Fintype.card κ : ℝ)⁻¹ * ∑ i, ((ε i : ℤ) : ℝ) * v i) '' T)
+
 /-- Definitional expansion of `rademacherComplexity`. -/
 lemma rademacherComplexity_def (T : Set (κ → ℝ)) :
     let _ := Classical.decEq κ; rademacherComplexity T = 𝔼 ε : κ → ℤˣ,
       sSup ((fun v : κ → ℝ ↦ (Fintype.card κ : ℝ)⁻¹ * ∑ i, ((ε i : ℤ) : ℝ) * v i) '' T) := rfl
+
 /-- Absolute sign-cube Rademacher complexity of $T \subseteq \mathbb{R}^\kappa$. -/
 def absRademacherComplexity (T : Set (κ → ℝ)) : ℝ := let _ := Classical.decEq κ;
   𝔼 ε : κ → ℤˣ, sSup ((fun v : κ → ℝ ↦ |(Fintype.card κ : ℝ)⁻¹ * ∑ i, ((ε i : ℤ) : ℝ) * v i|) '' T)
+
 /-- Definitional expansion of `absRademacherComplexity`. -/
 lemma absRademacherComplexity_def (T : Set (κ → ℝ)) :
     let _ := Classical.decEq κ; absRademacherComplexity T = 𝔼 ε : κ → ℤˣ,
       sSup ((fun v : κ → ℝ ↦ |(Fintype.card κ : ℝ)⁻¹ * ∑ i, ((ε i : ℤ) : ℝ) * v i|) '' T) := rfl
+
 /-- One-sided empirical Rademacher complexity $\widehat{\mathfrak{R}}_x(\mathcal{F})$. -/
 def empiricalRademacherComplexity (ℱ : Set (α → ℝ)) (x : κ → α) : ℝ := let _ := Classical.decEq κ;
   𝔼 ε : κ → ℤˣ, sSup ((fun f : α → ℝ ↦ (Fintype.card κ : ℝ)⁻¹ * ∑ i, ((ε i : ℤ) : ℝ) * f (x i)) ''
       ℱ)
+
 /-- Definitional expansion of `empiricalRademacherComplexity`. -/
 lemma empiricalRademacherComplexity_def (ℱ : Set (α → ℝ)) (x : κ → α) :
     let _ := Classical.decEq κ; empiricalRademacherComplexity ℱ x = 𝔼 ε : κ → ℤˣ,
       sSup ((fun f : α → ℝ ↦ (Fintype.card κ : ℝ)⁻¹ * ∑ i, ((ε i : ℤ) : ℝ) * f (x i)) '' ℱ) := rfl
+
 /-- Absolute empirical Rademacher complexity of $\mathcal{F}$ on $x : \kappa \to \alpha$. -/
 def absEmpiricalRademacherComplexity (ℱ : Set (α → ℝ)) (x : κ → α) : ℝ := let _ := cDec κ;
   𝔼 ε : κ → ℤˣ, sSup ((fun f : α → ℝ ↦ |(Fintype.card κ : ℝ)⁻¹ * ∑ i, z[ε i] * f (x i)|) '' ℱ)
+
 /-- Definitional expansion of `absEmpiricalRademacherComplexity`. -/
 lemma absEmpiricalRademacherComplexity_def (ℱ : Set (α → ℝ)) (x : κ → α) :
     let _ := Classical.decEq κ; absEmpiricalRademacherComplexity ℱ x = 𝔼 ε : κ → ℤˣ,
       sSup ((fun f : α → ℝ ↦ |(Fintype.card κ : ℝ)⁻¹ * ∑ i, ((ε i : ℤ) : ℝ) * f (x i)|) '' ℱ) := rfl
+
 /-- `empiricalRademacherComplexity` equals `rademacherComplexity` of the sample evaluation image. -/
 theorem empiricalRademacherComplexity_eq_rademacherComplexity (ℱ : Set (α → ℝ)) (x : κ → α) :
     empiricalRademacherComplexity ℱ x = rademacherComplexity ((fun f i ↦ f (x i)) '' ℱ) := by
   simp only [empiricalRademacherComplexity_def, rademacherComplexity_def, Set.image_image]
+
 /-- `absEmpiricalRademacherComplexity` equals `absRademacherComplexity` of the evaluation image. -/
 theorem absEmpiricalRademacherComplexity_eq_absRademacherComplexity (ℱ : Set (α → ℝ)) (x : κ → α) :
     absEmpiricalRademacherComplexity ℱ x = absRademacherComplexity ((fun f i ↦ f (x i)) '' ℱ) := by
@@ -93,39 +103,50 @@ private lemma expect_sign_zero [DecidableEq κ] (v₀ : κ → ℝ) :
     rw [← Finset.expect_neg_distrib]; exact Fintype.expect_equiv (Equiv.neg (κ → ℤˣ)) _ _ fun _ ↦
       by simp [Finset.sum_neg_distrib]
   linarith
+
 /-- The one-sided Rademacher complexity of the empty set is `0`. -/
 @[simp] theorem rademacherComplexity_empty : rademacherComplexity (∅ : Set (κ → ℝ)) = 0 := by
   simp [rademacherComplexity_def]
+
 /-- The absolute Rademacher complexity of the empty set is `0`. -/
 @[simp] theorem absRademacherComplexity_empty : absRademacherComplexity (∅ : Set (κ → ℝ)) = 0 := by
   simp [absRademacherComplexity_def]
+
 /-- The one-sided empirical Rademacher complexity of the empty class is `0`. -/
 @[simp] theorem empiricalRademacherComplexity_empty (x : κ → α) :
     empiricalRademacherComplexity (∅ : Set (α → ℝ)) x = 0 := by simp [eRad_rad]
+
 /-- The absolute empirical Rademacher complexity of the empty class is `0`. -/
 @[simp] theorem absEmpiricalRademacherComplexity_empty (x : κ → α) :
     absEmpiricalRademacherComplexity (∅ : Set (α → ℝ)) x = 0 := by simp [aeRad_rad]
+
 /-- On an empty index type, `rademacherComplexity` equals `0`. -/
 @[simp] theorem rademacherComplexity_of_isEmpty [IsEmpty κ] (T : Set (κ → ℝ)) : rademacherComplexity
     T = 0 := by simp [rademacherComplexity_def, Fintype.card_eq_zero, sSup_zero_img]
+
 /-- On an empty index type, `absRademacherComplexity` equals `0`. -/
 @[simp] theorem absRademacherComplexity_of_isEmpty [IsEmpty κ] (T : Set (κ → ℝ)) :
     absRademacherComplexity T = 0 := by
   simp [absRademacherComplexity_def, Fintype.card_eq_zero, sSup_zero_img]
+
 /-- On an empty index type, `empiricalRademacherComplexity` equals `0`. -/
 @[simp] theorem empiricalRademacherComplexity_of_isEmpty [IsEmpty κ] (ℱ : Set (α → ℝ)) (x : κ → α) :
     empiricalRademacherComplexity ℱ x = 0 := by simp [eRad_rad]
+
 /-- On an empty index type, `absEmpiricalRademacherComplexity` equals `0`. -/
 @[simp] theorem absEmpiricalRademacherComplexity_of_isEmpty [IsEmpty κ] (ℱ : Set (α → ℝ)) (x : κ →
     α) : absEmpiricalRademacherComplexity ℱ x = 0 := by simp [aeRad_rad]
+
 /-- The one-sided Rademacher complexity of a singleton `{v₀}` vanishes. -/
 @[simp] theorem rademacherComplexity_singleton (v₀ : κ → ℝ) : rademacherComplexity ({v₀} : Set (κ →
     ℝ)) = 0 := by
   let _ := cDec κ; simp only [rademacherComplexity_def, image_singleton,
     csSup_singleton, ← Finset.mul_expect, expect_sign_zero, mul_zero]
+
 /-- The one-sided empirical Rademacher complexity of a singleton class `{f₀}` vanishes. -/
 @[simp] theorem empiricalRademacherComplexity_singleton (f₀ : α → ℝ) (x : κ → α) :
     empiricalRademacherComplexity ({f₀} : Set (α → ℝ)) x = 0 := by simp [eRad_rad]
+
 private lemma expect_sSup_comp_equiv (e : κ' ≃ κ) (T : Set (κ → ℝ)) (g : ℝ → ℝ) :
     (let _ := cDec κ'; 𝔼 δ : κ' → ℤˣ, sSup ((fun v ↦ g ((Fintype.card κ' : ℝ)⁻¹ * ∑ j, z[δ j] * v
       j)) '' ((· ∘ e) '' T))) = (let _ := cDec κ; 𝔼 ε : κ → ℤˣ, sSup ((fun v ↦ g ((Fintype.card κ :
@@ -133,29 +154,35 @@ private lemma expect_sSup_comp_equiv (e : κ' ≃ κ) (T : Set (κ → ℝ)) (g 
   let _ := cDec κ; let _ := cDec κ'; dsimp only; rw [Fintype.card_congr e]; refine
     Fintype.expect_equiv (e.arrowCongr (Equiv.refl ℤˣ)) _ _ fun δ ↦ ?_; rw [← image_comp]; congr 1
   ext; exact exists_congr fun v ↦ and_congr_right fun _ ↦ by dsimp only; rw [← e.sum_comp]; simp
+
 /-- Reindexing coordinates along an equivalence `e : κ' ≃ κ` preserves `rademacherComplexity`. -/
 @[simp] theorem rademacherComplexity_comp_equiv (e : κ' ≃ κ) (T : Set (κ → ℝ)) :
     rademacherComplexity ((fun v : κ → ℝ ↦ v ∘ e) '' T) = rademacherComplexity T :=
     expect_sSup_comp_equiv e T id
+
 /-- Reindexing coordinates along an equivalence `e : κ' ≃ κ` preserves
 `absRademacherComplexity`. -/
 @[simp] theorem absRademacherComplexity_comp_equiv (e : κ' ≃ κ) (T : Set (κ → ℝ)) :
     absRademacherComplexity ((fun v : κ → ℝ ↦ v ∘ e) '' T) = absRademacherComplexity T :=
     expect_sSup_comp_equiv e T abs
+
 /-- Reindexing a sample along an equivalence `e : κ' ≃ κ` preserves
 `empiricalRademacherComplexity`. -/
 @[simp] theorem empiricalRademacherComplexity_comp_equiv (e : κ' ≃ κ) (ℱ : Set (α → ℝ)) (x : κ → α)
     : empiricalRademacherComplexity ℱ (x ∘ e) = empiricalRademacherComplexity ℱ x := by
   simp_rw [eRad_rad, ← rademacherComplexity_comp_equiv e, ← image_comp]; rfl
+
 /-- Reindexing a sample along an equivalence `e : κ' ≃ κ` preserves
 `absEmpiricalRademacherComplexity`. -/
 @[simp] theorem absEmpiricalRademacherComplexity_comp_equiv (e : κ' ≃ κ) (ℱ : Set (α → ℝ)) (x : κ →
     α) : absEmpiricalRademacherComplexity ℱ (x ∘ e) = absEmpiricalRademacherComplexity ℱ x := by
   simp_rw [aeRad_rad, ← absRademacherComplexity_comp_equiv e, ← image_comp]; rfl
+
 /-- Finite-set `Finset.sup'` form of `rademacherComplexity`. -/
 theorem rademacherComplexity_coe_finset (S : Finset (κ → ℝ)) (hS : S.Nonempty) : let _ := cDec κ;
     rademacherComplexity (S : Set (κ → ℝ)) = 𝔼 ε : κ → ℤˣ, S.sup' hS fun v ↦
       (Fintype.card κ : ℝ)⁻¹ * ∑ i, z[ε i] * v i := exp_congr rfl fun _ _ ↦ (sup'_csSup _ _ _).symm
+
 /-- Finite-set `Finset.sup'` form of `absRademacherComplexity`. -/
 theorem absRademacherComplexity_coe_finset (S : Finset (κ → ℝ)) (hS : S.Nonempty) : let _ := cDec κ;
     absRademacherComplexity (S : Set (κ → ℝ)) = 𝔼 ε : κ → ℤˣ, S.sup' hS fun v ↦
@@ -167,27 +194,35 @@ variable {α : Type*} [MeasurableSpace α] (κ : Type*) [Fintype κ] (P : Measur
 /-- One-sided population Rademacher complexity $\mathfrak{R}_{\kappa, P}(\mathcal{F})$. -/
 def populationRademacherComplexity (ℱ : Set (α → ℝ)) : ℝ :=
   ∫ x : κ → α, empiricalRademacherComplexity ℱ x ∂Measure.pi (fun _ : κ ↦ P)
+
 /-- Definitional expansion of `populationRademacherComplexity`. -/
 lemma populationRademacherComplexity_def (ℱ : Set (α → ℝ)) : populationRademacherComplexity κ P ℱ =
     ∫ x : κ → α, empiricalRademacherComplexity ℱ x ∂Measure.pi (fun _ : κ ↦ P) := rfl
+
 /-- Absolute population Rademacher complexity over $(\kappa, P)$. -/
 def absPopulationRademacherComplexity (ℱ : Set (α → ℝ)) : ℝ :=
   ∫ x : κ → α, absEmpiricalRademacherComplexity ℱ x ∂Measure.pi (fun _ : κ ↦ P)
+
 /-- Definitional expansion of `absPopulationRademacherComplexity`. -/
 lemma absPopulationRademacherComplexity_def (ℱ : Set (α → ℝ)) : absPopulationRademacherComplexity κ
     P ℱ = ∫ x : κ → α, absEmpiricalRademacherComplexity ℱ x ∂Measure.pi (fun _ : κ ↦ P) := rfl
+
 /-- The one-sided population Rademacher complexity of the empty class is `0`. -/
 @[simp] theorem populationRademacherComplexity_empty : populationRademacherComplexity κ P (∅ : Set
     (α → ℝ)) = 0 := by simp [populationRademacherComplexity_def]
+
 /-- The absolute population Rademacher complexity of the empty class is `0`. -/
 @[simp] theorem absPopulationRademacherComplexity_empty : absPopulationRademacherComplexity κ P (∅ :
     Set (α → ℝ)) = 0 := by simp [absPopulationRademacherComplexity_def]
+
 /-- On an empty index type, `populationRademacherComplexity` equals `0`. -/
 @[simp] theorem populationRademacherComplexity_of_isEmpty [IsEmpty κ] (ℱ : Set (α → ℝ)) :
     populationRademacherComplexity κ P ℱ = 0 := by simp [populationRademacherComplexity_def]
+
 /-- On an empty index type, `absPopulationRademacherComplexity` equals `0`. -/
 @[simp] theorem absPopulationRademacherComplexity_of_isEmpty [IsEmpty κ] (ℱ : Set (α → ℝ)) :
     absPopulationRademacherComplexity κ P ℱ = 0 := by simp [absPopulationRademacherComplexity_def]
+
 /-- The one-sided population Rademacher complexity of a singleton class `{f₀}` vanishes. -/
 @[simp] theorem populationRademacherComplexity_singleton (f₀ : α → ℝ) :
     populationRademacherComplexity κ P ({f₀} : Set (α → ℝ)) = 0 := by
@@ -199,11 +234,13 @@ private lemma integral_pi_comp_equiv (e : κ' ≃ κ) (P : Measure α) [SigmaFin
     : ∫ y, g y ∂Measure.pi (fun _ : κ' ↦ P) = ∫ x, g (x ∘ e) ∂Measure.pi (fun _ : κ ↦ P) := by
   have mp := (measurePreserving_piCongrLeft (fun _ : κ ↦ P) e).symm; rw [← mp.integral_comp
     (MeasurableEquiv.measurableEmbedding _)]; rfl
+
 /-- Reindexing invariance of `populationRademacherComplexity` along `e : κ' ≃ κ`. -/
 theorem populationRademacherComplexity_comp_equiv (e : κ' ≃ κ) (P : Measure α) [SigmaFinite P] (ℱ :
     Set (α → ℝ)) : populationRademacherComplexity κ' P ℱ = populationRademacherComplexity κ P ℱ :=
   by simp_rw [populationRademacherComplexity_def, integral_pi_comp_equiv e P,
     empiricalRademacherComplexity_comp_equiv]
+
 /-- Reindexing invariance of `absPopulationRademacherComplexity` along `e : κ' ≃ κ`. -/
 theorem absPopulationRademacherComplexity_comp_equiv (e : κ' ≃ κ) (P : Measure α) [SigmaFinite P] (ℱ
     : Set (α → ℝ)) : absPopulationRademacherComplexity κ' P ℱ = absPopulationRademacherComplexity κ
@@ -224,6 +261,7 @@ local notation "aeRad_rad" => absEmpiricalRademacherComplexity_eq_absRademacherC
 section RademacherCalculus
 private lemma abs_unit_mul (u : ℤˣ) (r : ℝ) : |z[u] * r| = |r| := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+
 private lemma sSup_abs_image (A : Set ℝ) : sSup (abs '' A) = sSup (A ∪ (-·) '' A) := by
   rcases A.eq_empty_or_nonempty with rfl | hA; · simp
   have hiff (C : ℝ) : C ∈ upperBounds (abs '' A) ↔ C ∈ upperBounds (A ∪ (-·) '' A) :=
@@ -237,11 +275,13 @@ private lemma sSup_abs_image (A : Set ℝ) : sSup (abs '' A) = sSup (A ∪ (-·)
       (csSup_le (hA.mono subset_union_left) ((hiff _).mp fun _ hx ↦ le_csSup ⟨C, hC⟩ hx))
   · exact (Real.sSup_of_not_bddAbove hb).trans
       (Real.sSup_of_not_bddAbove fun ⟨C, hC⟩ ↦ hb ⟨C, (hiff C).mpr hC⟩).symm
+
 private lemma bdd_union_neg {α κ : Type*} {ℱ : Set (α → ℝ)} {x : κ → α}
     (hbdd : ∃ C, ∀ f ∈ ℱ, ∀ i : κ, |f (x i)| ≤ C) :
     ∃ C, ∀ h ∈ ℱ ∪ (-·) '' ℱ, ∀ i : κ, |h (x i)| ≤ C := by
   obtain ⟨C, hC⟩ := hbdd; refine ⟨C, ?_⟩
   rintro h (hf | ⟨f, hf, rfl⟩) i; exacts [hC h hf i, (abs_neg _).trans_le (hC f hf i)]
+
 private lemma bdd_cvx {α κ : Type*} {ℱ : Set (α → ℝ)} {x : κ → α} (hbdd : ∃ C, ∀ f ∈ ℱ, ∀ i : κ, |f
     (x i)| ≤ C) : ∃ C, ∀ g ∈ convexHull ℝ ℱ, ∀ i : κ, |g (x i)| ≤ C := by
   obtain ⟨C, hC⟩ := hbdd; refine ⟨max C 0, fun g hg i ↦ ?_⟩; refine mem_convexHull_iff.mp hg {h : α
@@ -252,6 +292,7 @@ private lemma bdd_cvx {α κ : Type*} {ℱ : Set (α → ℝ)} {x : κ → α} (
     |a * u (x i)| + |b * v (x i)| = a * |u (x i)| + b * |v (x i)|).trans_le ((add_le_add
       (mul_le_left hu ha) (mul_le_left hv hb)).trans_eq
         (by rw [← add_mul, hab, one_mul])))
+
 private lemma sSup_smul_eq {α : Type*} {c s : ℝ} (hc : 0 ≤ c) (ℱ : Set (α → ℝ)) (q : (α → ℝ) → ℝ)
     (hsq : ∀ f, q (s • f) = c * q f) : sSup (q '' ((s • ·) '' ℱ)) = c * sSup (q '' ℱ) := by
   rw [show q '' ((s • ·) '' ℱ) = c • (q '' ℱ) by
@@ -260,18 +301,24 @@ private lemma sSup_smul_eq {α : Type*} {c s : ℝ} (hc : 0 ≤ c) (ℱ : Set (�
     Real.sSup_smul_of_nonneg hc, smul_eq_mul]
 variable {α κ : Type*} [Fintype κ]
 private abbrev radPair (ε : κ → ℤˣ) (v : κ → ℝ) : ℝ := (Fintype.card κ : ℝ)⁻¹ * ∑ i, z[ε i] * v i
+
 private lemma empRad_eq [DecidableEq κ] (ℱ : Set (α → ℝ)) (x : κ → α) : eRad ℱ x = 𝔼 ε : κ → ℤˣ,
     sSup ((fun f ↦ radPair ε (f ∘ x)) '' ℱ) := by
   rw [empiricalRademacherComplexity_def, univ_pi_units_congr (cDec κ) ‹DecidableEq κ›]; rfl
+
 private lemma absEmpRad_eq [DecidableEq κ] (ℱ : Set (α → ℝ)) (x : κ → α) : aeRad ℱ x = 𝔼 ε : κ → ℤˣ,
     sSup ((fun f ↦ |radPair ε (f ∘ x)|) '' ℱ) := by
   rw [absEmpiricalRademacherComplexity_def, univ_pi_units_congr (cDec κ) ‹DecidableEq κ›]; rfl
+
 private lemma radPair_add (ε : κ → ℤˣ) (u v : κ → ℝ) : radPair ε (u + v) = radPair ε u + radPair ε v
     := by simp only [radPair, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 private lemma radPair_neg (ε : κ → ℤˣ) (v : κ → ℝ) : radPair ε (-v) = -radPair ε v := by
   simp [radPair, Finset.sum_neg_distrib, mul_neg]
+
 private lemma radPair_smul (ε : κ → ℤˣ) (c : ℝ) (v : κ → ℝ) : radPair ε (c • v) = c * radPair ε v :=
     by simp only [radPair, Pi.smul_apply, smul_eq_mul, mul_left_comm _ c, ← Finset.mul_sum]
+
 private lemma abs_radPair_le_of_bdd (ε : κ → ℤˣ) {v : κ → ℝ} {C : ℝ} (hC : 0 ≤ C)
     (hv : ∀ i, |v i| ≤ C) : |radPair ε v| ≤ C := by
   rcases isEmpty_or_nonempty κ with hκ | hκ; · simpa [radPair, Fintype.card_eq_zero] using hC
@@ -280,6 +327,7 @@ private lemma abs_radPair_le_of_bdd (ε : κ → ℤˣ) {v : κ → ℝ} {C : �
     ((Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_congr rfl fun i _ ↦ abs_unit_mul (ε i)
       (v i)).trans_le (Finset.sum_le_sum fun i _ ↦ hv i))) (inv_nonneg.mpr hp.le)).trans_eq
         (by simp [hp.ne'])
+
 private lemma bdd_radPair {ℱ : Set (α → ℝ)} {x : κ → α} (hbdd : ∃ C, ∀ f ∈ ℱ, ∀ i : κ, |f (x i)| ≤
     C) (ε : κ → ℤˣ) : BddAbove ((fun f ↦ radPair ε (f ∘ x)) '' ℱ) ∧
       BddAbove ((fun f ↦ |radPair ε (f ∘ x)|) '' ℱ) := by
@@ -287,19 +335,23 @@ private lemma bdd_radPair {ℱ : Set (α → ℝ)} {x : κ → α} (hbdd : ∃ C
     abs_radPair_le_of_bdd ε (le_max_right C 0) fun i ↦ (hC f hf i).trans (le_max_left C 0)
   exact ⟨⟨max C 0, fun _ ⟨f, hf, h⟩ ↦ h ▸ (le_abs_self _).trans (hle f hf)⟩,
     ⟨max C 0, fun _ ⟨f, hf, h⟩ ↦ h ▸ hle f hf⟩⟩
+
 /-- `absEmpiricalRademacherComplexity ℱ x` is unconditionally nonnegative. -/
 theorem absEmpiricalRademacherComplexity_nonneg (ℱ : Set (α → ℝ)) (x : κ → α) :
     0 ≤ absEmpiricalRademacherComplexity ℱ x := let _ := cDec κ; (absEmpRad_eq ℱ x).symm ▸
   Finset.expect_nonneg fun _ _ ↦ Real.sSup_nonneg fun _ ⟨_, _, h⟩ ↦ h ▸ abs_nonneg _
+
 /-- `absRademacherComplexity T` is unconditionally nonnegative. -/
 theorem absRademacherComplexity_nonneg (T : Set (κ → ℝ)) : 0 ≤ absRademacherComplexity T :=
   absEmpiricalRademacherComplexity_nonneg T id
+
 /-- Unconditional nonnegative scalar homogeneity of `empiricalRademacherComplexity`. -/
 theorem empiricalRademacherComplexity_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (ℱ : Set (α → ℝ)) (x : κ →
     α) : empiricalRademacherComplexity ((c • ·) '' ℱ) x = c * empiricalRademacherComplexity ℱ x :=
   let _ := cDec κ; (empRad_eq _ x).trans (((exp_congr rfl fun ε _ ↦
     sSup_smul_eq hc ℱ _ fun f ↦ radPair_smul ε c (f ∘ x)).trans (Finset.mul_expect _ _
       _).symm).trans (congrArg (c * ·) (empRad_eq ℱ x).symm))
+
 /-- Unconditional negation symmetry of `empiricalRademacherComplexity`. -/
 theorem empiricalRademacherComplexity_neg (ℱ : Set (α → ℝ)) (x : κ → α) :
     empiricalRademacherComplexity ((-·) '' ℱ) x = empiricalRademacherComplexity ℱ x := by
@@ -308,6 +360,7 @@ theorem empiricalRademacherComplexity_neg (ℱ : Set (α → ℝ)) (x : κ → �
   exact exists_congr fun f ↦ and_congr_right fun _ ↦ by
     simp only [Function.comp_apply, Equiv.neg_apply]; simp [radPair, Finset.sum_neg_distrib,
       mul_neg]
+
 /-- Unconditional scalar homogeneity of `absEmpiricalRademacherComplexity`. -/
 theorem absEmpiricalRademacherComplexity_smul (s : ℝ) (ℱ : Set (α → ℝ)) (x : κ → α) :
     absEmpiricalRademacherComplexity ((s • ·) '' ℱ) x =
@@ -315,6 +368,7 @@ theorem absEmpiricalRademacherComplexity_smul (s : ℝ) (ℱ : Set (α → ℝ))
   let _ := cDec κ; rw [absEmpRad_eq, absEmpRad_eq, Finset.mul_expect]
   exact exp_congr rfl fun ε _ ↦ sSup_smul_eq (abs_nonneg s) ℱ (fun f ↦ |radPair ε (f ∘ x)|) fun f ↦
     by rw [show (s • f) ∘ x = s • (f ∘ x) from rfl, radPair_smul, abs_mul]
+
 /-- Unconditional symmetrized union identity for `absEmpiricalRademacherComplexity`. -/
 theorem absEmpiricalRademacherComplexity_eq_union_neg (ℱ : Set (α → ℝ)) (x : κ → α) :
     absEmpiricalRademacherComplexity ℱ x = empiricalRademacherComplexity (ℱ ∪ (-·) '' ℱ) x := by
@@ -325,6 +379,7 @@ theorem absEmpiricalRademacherComplexity_eq_union_neg (ℱ : Set (α → ℝ)) (
   congr 2; rw [← image_comp, ← image_comp]; ext y; simp only [mem_image, Function.comp_apply]
   exact exists_congr fun f ↦ and_congr_right fun _ ↦ by
     rw [show (-f) ∘ x = -(f ∘ x) from rfl, radPair_neg]
+
 /-- Symmetric-class equality of absolute and one-sided empirical Rademacher complexities. -/
 theorem absEmpiricalRademacherComplexity_eq_of_neg_eq {ℱ : Set (α → ℝ)} (hsym : (-·) '' ℱ = ℱ) (x :
     κ → α) : absEmpiricalRademacherComplexity ℱ x = empiricalRademacherComplexity ℱ x :=
@@ -337,6 +392,7 @@ theorem empiricalRademacherComplexity_nonneg (hbdd : ∃ C, ∀ f ∈ ℱ, ∀ i
   let _ := cDec κ; rw [empRad_eq]; have hz : (𝔼 ε : κ → ℤˣ, radPair ε (f₀ ∘ x)) = 0 := by
     dsimp only [radPair]; rw [← Finset.mul_expect, expect_sign_zero, mul_zero]
   exact hz ▸ exp_le fun ε _ ↦ le_csSup (bdd_radPair hbdd ε).1 (mem_image_of_mem _ hf₀)
+
 /-- Monotonicity of `empiricalRademacherComplexity` under $\mathcal{F} \subseteq \mathcal{G}$. -/
 theorem empiricalRademacherComplexity_mono (hsub : ℱ ⊆ 𝒢) (hbdd : ∃ C, ∀ g ∈ 𝒢, ∀ i : κ, |g (x i)| ≤
     C) : empiricalRademacherComplexity ℱ x ≤ empiricalRademacherComplexity 𝒢 x := by
@@ -344,6 +400,7 @@ theorem empiricalRademacherComplexity_mono (hsub : ℱ ⊆ 𝒢) (hbdd : ∃ C, 
   · simpa using empiricalRademacherComplexity_nonneg hbdd
   let _ := cDec κ; rw [empRad_eq, empRad_eq]; exact exp_le fun ε _ ↦ csSup_le_csSup (bdd_radPair
     hbdd ε).1 (hℱ.image _) (image_mono hsub)
+
 /-- Monotonicity of `absEmpiricalRademacherComplexity` under $\mathcal{F} \subseteq \mathcal{G}$. -/
 theorem absEmpiricalRademacherComplexity_mono (hsub : ℱ ⊆ 𝒢) (hbdd : ∃ C, ∀ g ∈ 𝒢, ∀ i : κ, |g (x
     i)| ≤ C) : absEmpiricalRademacherComplexity ℱ x ≤ absEmpiricalRademacherComplexity 𝒢 x := by
@@ -351,6 +408,7 @@ theorem absEmpiricalRademacherComplexity_mono (hsub : ℱ ⊆ 𝒢) (hbdd : ∃ 
   · simpa using absEmpiricalRademacherComplexity_nonneg 𝒢 x
   let _ := cDec κ; rw [absEmpRad_eq, absEmpRad_eq]; exact exp_le fun ε _ ↦ csSup_le_csSup
     (bdd_radPair hbdd ε).2 (hℱ.image _) (image_mono hsub)
+
 /-- Translation invariance of `empiricalRademacherComplexity` for bounded $\mathcal{F}$ on $x$. -/
 theorem empiricalRademacherComplexity_translate (hbdd : ∃ C, ∀ f ∈ ℱ, ∀ i : κ, |f (x i)| ≤ C)
     (g₀ : α → ℝ) :
@@ -363,12 +421,14 @@ theorem empiricalRademacherComplexity_translate (hbdd : ∃ C, ∀ f ∈ ℱ, �
       (bdd_radPair hbdd ε).1, ← image_comp, ← image_comp]; congr 2; ext f; exact radPair_add _ _ _
   simp_rw [h, Finset.expect_add_distrib, radPair, ← Finset.mul_expect, expect_sign_zero, mul_zero,
     add_zero]
+
 /-- One-sided empirical Rademacher complexity is at most absolute for bounded $\mathcal{F}$. -/
 theorem empiricalRademacherComplexity_le_absEmpiricalRademacherComplexity
     (hbdd : ∃ C, ∀ f ∈ ℱ, ∀ i : κ, |f (x i)| ≤ C) :
     empiricalRademacherComplexity ℱ x ≤ absEmpiricalRademacherComplexity ℱ x :=
   (empiricalRademacherComplexity_mono subset_union_left (bdd_union_neg hbdd)).trans_eq
     (absEmpiricalRademacherComplexity_eq_union_neg ℱ x).symm
+
 /-- Convex-hull invariance of `empiricalRademacherComplexity` for bounded $\mathcal{F}$ on $x$. -/
 theorem empiricalRademacherComplexity_convexHull (hbdd : ∃ C, ∀ f ∈ ℱ, ∀ i : κ, |f (x i)| ≤ C) :
     empiricalRademacherComplexity (convexHull ℝ ℱ) x = empiricalRademacherComplexity ℱ x := by
@@ -381,6 +441,7 @@ theorem empiricalRademacherComplexity_convexHull (hbdd : ∃ C, ∀ f ∈ ℱ, �
   simp only [mem_ofPred_eq] at hu hv ⊢; rw [show (a • u + b • v) ∘ x = a • (u ∘ x) + b • (v ∘ x)
     from rfl, radPair_add, radPair_smul, radPair_smul]
   exact (add_le_add (mul_le_left hu ha) (mul_le_left hv hb)).trans_eq (by rw [← add_mul, hab]; simp)
+
 /-- Convex-hull invariance of `absEmpiricalRademacherComplexity` for bounded $\mathcal{F}$. -/
 theorem absEmpiricalRademacherComplexity_convexHull (hbdd : ∃ C, ∀ f ∈ ℱ, ∀ i : κ, |f (x i)| ≤ C) :
     absEmpiricalRademacherComplexity (convexHull ℝ ℱ) x = absEmpiricalRademacherComplexity ℱ x := by
@@ -391,6 +452,7 @@ theorem absEmpiricalRademacherComplexity_convexHull (hbdd : ∃ C, ∀ f ∈ ℱ
   exact empiricalRademacherComplexity_mono (union_subset (convexHull_mono subset_union_left)
     (((-LinearMap.id : (α → ℝ) →ₗ[ℝ] (α → ℝ)).image_convexHull ℱ) ▸
       convexHull_mono subset_union_right)) (bdd_cvx (bdd_union_neg hbdd))
+
 /-- Uniform envelope bound `absEmpiricalRademacherComplexity ℱ x ≤ M` for $|f(x_i)| \le M$. -/
 theorem absEmpiricalRademacherComplexity_le_of_bdd {M : ℝ} (hM : 0 ≤ M) (hbdd : ∀ f ∈ ℱ, ∀ i : κ, |f
     (x i)| ≤ M) : absEmpiricalRademacherComplexity ℱ x ≤ M := by
@@ -430,6 +492,7 @@ private lemma expect_exp_le (v : κ → ℝ) (t : ℝ) : (𝔼 ε : κ → ℤˣ
     _ = exp (t ^ 2 * (∑ i, (v i) ^ 2) / 2) := by
         rw [← Real.exp_sum]; congr 1
         simp_rw [mul_pow, div_eq_mul_inv, ← Finset.sum_mul, ← Finset.mul_sum]
+
 /-- **Massart's Euclidean-radius Rademacher maximal inequality** (one-sided unnormalized form). -/
 theorem expect_sup'_sum_rademacher_le {A : Finset (κ → ℝ)} (hA : A.Nonempty) {R : ℝ} (hR : 0 ≤ R)
     (ha : ∀ a ∈ A, √(∑ i, (a i) ^ 2) ≤ R) : (𝔼 ε : κ → ℤˣ, A.sup' hA fun a ↦ ∑ i, ((ε i : ℤ) : ℝ) *
@@ -460,6 +523,7 @@ theorem expect_sup'_sum_rademacher_le {A : Finset (κ → ℝ)} (hA : A.Nonempty
   · have hs_pos : 0 < √(2 * log A.card) := sqrt_pos.mpr (mul_pos zero_lt_two hlog_pos); refine
       (hbound (t := √(2 * log A.card) / R) (div_pos hs_pos hR_pos)).trans_eq ?_
     have := hR_pos.ne'; have := hs_pos.ne'; field_simp; rw [sq_sqrt (by positivity)]; ring
+
 /-- **Massart's Euclidean-radius Rademacher maximal inequality** (two-sided unnormalized form). -/
 theorem expect_sup'_abs_sum_rademacher_le {A : Finset (κ → ℝ)} (hA : A.Nonempty) {R : ℝ} (hR : 0 ≤
     R) (ha : ∀ a ∈ A, √(∑ i, (a i) ^ 2) ≤ R) : (𝔼 ε : κ → ℤˣ, A.sup' hA fun a ↦ |∑ i, ((ε i : ℤ) :
@@ -489,6 +553,7 @@ theorem rademacherComplexity_finset_le (A : Finset (κ → ℝ)) (hA : A.Nonempt
   rw [rademacherComplexity_coe_finset A hA, div_eq_inv_mul]
   simp_rw [← Finset.mul₀_sup' hnn _ A hA, ← Finset.mul_expect]
   exact mul_le_left (expect_sup'_sum_rademacher_le hA hR ha) hnn
+
 /-- **Massart's finite-class lemma** (two-sided normalized form). -/
 theorem absRademacherComplexity_finset_le (A : Finset (κ → ℝ)) (hA : A.Nonempty) {R : ℝ}
     (hR : 0 ≤ R) (ha : ∀ a ∈ A, √(∑ i, (a i) ^ 2) ≤ R) :
@@ -497,6 +562,7 @@ theorem absRademacherComplexity_finset_le (A : Finset (κ → ℝ)) (hA : A.None
   rw [absRademacherComplexity_coe_finset A hA, div_eq_inv_mul]
   simp_rw [abs_mul, abs_of_nonneg hnn, ← Finset.mul₀_sup' hnn _ A hA, ← Finset.mul_expect]
   exact mul_le_left (expect_sup'_abs_sum_rademacher_le hA hR ha) hnn
+
 private lemma eucl_le_of_bdd {v : κ → ℝ} {M : ℝ} (hM : 0 ≤ M) (hv : ∀ i : κ, |v i| ≤ M) : √(∑ i, (v
     i) ^ 2) ≤ M * √(Fintype.card κ : ℝ) :=
   (sqrt_le_sqrt ((Finset.sum_le_sum fun i _ ↦ (sq_abs (v i)).symm.trans_le
@@ -510,6 +576,7 @@ private lemma rad_sup_norm {M A : ℝ} (hA : 0 ≤ A) : (M * √(Fintype.card κ
   rw [mul_assoc, mul_div_assoc]; congr 1; refine (sq_eq_sq₀ (by positivity) (by positivity)).mp ?_
   rw [div_pow, mul_pow, sq_sqrt hpos.le, sq_sqrt hA, sq_sqrt (div_nonneg hA hpos.le)]; have :=
     hpos.ne'; field_simp
+
 /-- Evaluation-`Finset` Massart bound (two-sided) on $S \subseteq [-M, M]^\kappa$. -/
 theorem absEmpiricalRademacherComplexity_le_of_eval_finset {ℱ : Set (α → ℝ)} {x : κ → α} {S : Finset
     (κ → ℝ)} (hS : S.Nonempty) (hsub : (fun f : α → ℝ ↦ fun i : κ ↦ f (x i)) '' ℱ ⊆ (S : Set (κ →
@@ -521,6 +588,7 @@ theorem absEmpiricalRademacherComplexity_le_of_eval_finset {ℱ : Set (α → �
   exact (absEmpiricalRademacherComplexity_mono (x := id) hsub ⟨M, hbdd⟩).trans
     ((absRademacherComplexity_finset_le S hS (by positivity)
       fun v hv ↦ eucl_le_of_bdd hM (hbdd v hv)).trans_eq (rad_sup_norm (κ := κ) hlog_nn))
+
 /-- **Massart's finite-class bound** (one-sided) for nonempty finite bounded $\mathcal{F}$. -/
 theorem empiricalRademacherComplexity_finset_le (ℱ : Finset (α → ℝ)) (hℱ : ℱ.Nonempty) (x : κ → α)
     {M : ℝ} (hM : 0 ≤ M) (hbdd : ∀ f ∈ ℱ, ∀ i : κ, |f (x i)| ≤ M) : empiricalRademacherComplexity (ℱ
@@ -534,6 +602,7 @@ theorem empiricalRademacherComplexity_finset_le (ℱ : Finset (α → ℝ)) (h�
   · obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hv; exact eucl_le_of_bdd hM (hbdd f hf)
   · have hlog : log S.card ≤ log ℱ.card :=
       log_le_log (Nat.cast_pos.mpr hS.card_pos) (by exact_mod_cast Finset.card_image_le); gcongr
+
 /-- **Massart's finite-class bound** (two-sided) for nonempty finite bounded $\mathcal{F}$. -/
 theorem absEmpiricalRademacherComplexity_finset_le (ℱ : Finset (α → ℝ)) (hℱ : ℱ.Nonempty)
     (x : κ → α) {M : ℝ} (hM : 0 ≤ M) (hbdd : ∀ f ∈ ℱ, ∀ i : κ, |f (x i)| ≤ M) :
@@ -563,6 +632,7 @@ private lemma coord_sup' {ι : Type*} {S : Finset ι} (hS : S.Nonempty) (a c d :
       (le_abs_self _).trans (hlip.trans_eq (by rw [abs_of_nonpos (sub_nonpos.mpr huv), neg_sub]))
     linarith [Finset.le_sup' (fun w ↦ (c w + a w) + d w) hv, Finset.le_sup' (fun w ↦ (c w - a w) + d
       w) hu]
+
 private lemma fin_offset_sup' (n : ℕ) {ι : Type*} {S : Finset ι} (hS : S.Nonempty) (v : ι → Fin n →
     ℝ) (c : ι → ℝ) (φ : Fin n → ℝ → ℝ) (hφ : ∀ i x y, |φ i x - φ i y| ≤ |x - y|) : (𝔼 ε : Fin n →
     ℤˣ, S.sup' hS fun u ↦ c u + ∑ i, z[ε i] * φ i (v u i)) ≤ 𝔼 ε : Fin n → ℤˣ, S.sup' hS fun u ↦ c u
@@ -619,6 +689,7 @@ theorem expect_sup'_sum_rademacher_lipschitz_le {T : Finset (κ → ℝ)} (hT : 
           rw [zero_add, ← e.sum_comp]; refine Finset.sum_congr rfl fun j _ ↦ ?_; simp
     rw [hreindex (fun t i ↦ ψ i (t i)), hreindex (fun t ↦ t)]; exact fin_offset_sup' (Fintype.card
       κ) hT (fun t j ↦ t (e j)) (fun _ ↦ 0) (fun j ↦ ψ (e j)) (fun j ↦ hψ (e j))
+
 /-- **Ledoux–Talagrand Lipschitz contraction** (two-sided centered finite-set form). -/
 theorem expect_sup'_abs_sum_rademacher_lipschitz_le {T : Finset (κ → ℝ)} (hT : T.Nonempty) {L : ℝ}
     (hL : 0 ≤ L) (φ : κ → ℝ → ℝ) (hφ : ∀ i a b, |φ i a - φ i b| ≤ L * |a - b|) (hφ0 : ∀ i, φ i 0 =
@@ -683,6 +754,7 @@ private lemma emp_contr_aux [DecidableEq κ] (hℱ : ℱ.Nonempty) (g : ℝ → 
       (mem_image_of_mem _ (hf_mem δ)))
   have hmid := (mul_le_left (hT T₀ hT₀) hnn).trans_eq (mul_left_comm _ K _); linarith [hlhs.trans
     (hmid.trans (mul_le_left hrhs hK))]
+
 /-- **Ledoux–Talagrand contraction** (one-sided) for `empiricalRademacherComplexity`. -/
 theorem empiricalRademacherComplexity_comp_lipschitz_le (hbdd : ∃ C, ∀ f ∈ ℱ, ∀ i : κ, |f (x i)| ≤
     C) {L : ℝ} (hL : 0 ≤ L) (φ : ℝ → ℝ) (hφ : ∀ a b, |φ a - φ b| ≤ L * |a - b|) :
@@ -692,6 +764,7 @@ theorem empiricalRademacherComplexity_comp_lipschitz_le (hbdd : ∃ C, ∀ f ∈
   let _ := cDec κ; rw [empRad_eq, empRad_eq]; exact emp_contr_aux hℱ id (fun _ _ ↦ rfl)
     (fun ε ↦ (bdd_radPair hbdd ε).1) hL φ fun T₀ hT₀ ↦
       expect_sup'_sum_rademacher_lipschitz_le hT₀ hL (fun _ ↦ φ) fun _ ↦ hφ
+
 /-- **Ledoux–Talagrand contraction** (two-sided) for `absEmpiricalRademacherComplexity`. -/
 theorem absEmpiricalRademacherComplexity_comp_lipschitz_le (hbdd : ∃ C, ∀ f ∈ ℱ, ∀ i : κ, |f (x i)|
     ≤ C) {L : ℝ} (hL : 0 ≤ L) (φ : ℝ → ℝ) (hφ : ∀ a b, |φ a - φ b| ≤ L * |a - b|) (hφ0 : φ 0 = 0) :
@@ -707,6 +780,7 @@ end LedouxTalagrandContraction
 section Symmetrization
 private def coordSwap {α κ : Type*} (ε : κ → ℤˣ) (p : (κ → α) × (κ → α)) : (κ → α) × (κ → α) := (fun
     i ↦ if ε i = 1 then p.1 i else p.2 i, fun i ↦ if ε i = 1 then p.2 i else p.1 i)
+
 private lemma mp_coordSwap {α κ : Type*} [MeasurableSpace α] [Fintype κ] (P : Measure α)
     [IsProbabilityMeasure P] (ε : κ → ℤˣ) : MeasurePreserving (coordSwap (α := α) ε)
       ((Measure.pi fun _ : κ ↦ P).prod (Measure.pi fun _ : κ ↦ P))
@@ -720,6 +794,7 @@ private lemma mp_coordSwap {α κ : Type*} [MeasurableSpace α] [Fintype κ] (P 
     ext p i <;> by_cases h : ε i = 1 <;> simp [e1, f, coordSwap, h,
       MeasurableEquiv.arrowProdEquivProdArrow, Equiv.arrowProdEquivProdArrow]]
   exact mp2.comp ((measurePreserving_pi _ _ mp_f).comp mp2.symm)
+
 private lemma meas_sup' {β ι : Type*} [MeasurableSpace β] (S : Finset ι) (hS : S.Nonempty)
     (g : ι → β → ℝ) (hg : ∀ j ∈ S, Measurable (g j)) :
     Measurable (fun x ↦ S.sup' hS fun j ↦ g j x) := by
@@ -728,6 +803,7 @@ private lemma meas_sup' {β ι : Type*} [MeasurableSpace β] (S : Finset ι) (hS
   | cons a s _ hs ih =>
     simp_rw [Finset.sup'_cons hs]
     exact (hg a (Finset.mem_cons_self a s)).max (ih fun j hj ↦ hg j (Finset.mem_cons_of_mem hj))
+
 private lemma int_sup' {β ι : Type*} [MeasurableSpace β] {ν : Measure β} (S : Finset ι) (hS :
     S.Nonempty) (g : ι → β → ℝ) (hg_meas : ∀ j ∈ S, Measurable (g j)) (hg_int : ∀ j ∈ S, Integrable
     (g j) ν) : Integrable (fun x ↦ S.sup' hS fun j ↦ g j x) ν := by
@@ -735,11 +811,13 @@ private lemma int_sup' {β ι : Type*} [MeasurableSpace β] {ν : Measure β} (S
     hg_meas).aestronglyMeasurable (ae_of_all _ fun x ↦ ?_); obtain ⟨j₀, hj₀, hsup⟩ :=
     S.exists_mem_eq_sup' hS fun j ↦ g j x; rw [hsup]; exact Finset.single_le_sum (fun j _ ↦
     norm_nonneg (g j x)) hj₀
+
 private lemma forall_pm {α : Type*} {ℱ : Finset (α → ℝ)} [DecidableEq (α → ℝ)]
     {Q : (α → ℝ) → Prop} (hQ : ∀ f ∈ ℱ, Q f) (hneg : ∀ {f}, Q f → Q (-f)) :
     ∀ h ∈ ℱ ∪ ℱ.image (-·), Q h := fun h hh ↦ by
   rcases Finset.mem_union.mp hh with hf | hn; · exact hQ h hf
   obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hn; exact hneg (hQ f hf)
+
 private lemma tendsto_sup'_range {ι : Type*} (u : ℕ → ι) (φ : ι → ℝ) (hbdd : BddAbove (range fun k ↦
     φ (u k))) : Tendsto (fun n : ℕ ↦ (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one fun k
     ↦ φ (u k)) atTop (𝓝 (sSup (range fun k ↦ φ (u k)))) :=
@@ -752,6 +830,7 @@ variable {α κ : Type*} [MeasurableSpace α] [Fintype κ]
 private lemma meas_radPair (ε : κ → ℤˣ) {f : α → ℝ} (hf : Measurable f) : Measurable (fun x : κ → α
     ↦ radPair ε fun i ↦ f (x i)) := measurable_const.mul (Finset.measurable_sum _ fun i _ ↦
     measurable_const.mul (hf.comp (measurable_pi_apply i)))
+
 /-- Product Borel measurability of `empiricalRademacherComplexity ℱ` for countable classes. -/
 theorem measurable_empiricalRademacherComplexity {ℱ : Set (α → ℝ)} (hcount : ℱ.Countable) (hm : ∀ f
     ∈ ℱ, Measurable f) : Measurable (empiricalRademacherComplexity ℱ : (κ → α) → ℝ) := by
@@ -759,12 +838,14 @@ theorem measurable_empiricalRademacherComplexity {ℱ : Set (α → ℝ)} (hcoun
     radPair ε (f ∘ x)) '' ℱ) from funext (empRad_eq ℱ)]; simp_rw [exp_div_card]; exact
     (Finset.measurable_sum _ fun ε _ ↦ Measurable.sSup hcount fun f hf ↦ meas_radPair ε (hm f
     hf)).div_const _
+
 /-- Product Borel measurability of `absEmpiricalRademacherComplexity ℱ` for countable classes. -/
 theorem measurable_absEmpiricalRademacherComplexity {ℱ : Set (α → ℝ)} (hcount : ℱ.Countable) (hm : ∀
     f ∈ ℱ, Measurable f) : Measurable (absEmpiricalRademacherComplexity ℱ : (κ → α) → ℝ) := by
   rw [show (aeRad ℱ : (κ → α) → ℝ) = eRad (ℱ ∪ (-·) '' ℱ) from funext (aeRad_un ℱ)]
   exact measurable_empiricalRademacherComplexity (hcount.union (hcount.image _))
     (by rintro h (hf | ⟨f, hf, rfl⟩); exacts [hm h hf, (hm f hf).neg])
+
 private lemma empSupDisc_eq_pm (P : Measure α) (ℱ : Set (α → ℝ)) (x : κ → α) :
     eDisc P ℱ x = eSup P (ℱ ∪ (-·) '' ℱ) x := by
   let dev (f : α → ℝ) : ℝ := eExp x f - ∫ a, f a ∂P
@@ -780,6 +861,7 @@ local notation "πP" => Measure.pi (fun _ : κ ↦ P)
 private lemma int_radPair (ε : κ → ℤˣ) {f : α → ℝ} (hf : Integrable f P) : Integrable (fun x : κ → α
     ↦ radPair ε fun i ↦ f (x i)) (πP) := (integrable_finsetSum _ fun _ _ ↦ (integrable_comp_eval (μ
     := fun _ : κ ↦ P) hf).const_mul _).const_mul _
+
 private lemma int_empExp_pi {f : α → ℝ} (hf : Integrable f P) : Integrable (fun x : κ → α ↦ eExp x
     f) (πP) := integrable_empiricalExpectation (fun i ↦ measurable_pi_apply i) (fun i ↦
     (measurePreserving_eval (fun _ : κ ↦ P) i).map_eq) hf
@@ -794,12 +876,14 @@ theorem integrable_empiricalSupExcess_finset (hm : ∀ f ∈ ℱ, Measurable f) 
     (measurable_empiricalExpectation (hm f hf)).sub measurable_const) (fun f hf ↦ (int_empExp_pi P
     (hi f hf)).sub (integrable_const _))).congr (ae_of_all _ fun x ↦
     (empiricalSupExcess_coe_finset_eq_sup' P hℱ x).symm)
+
 /-- Product integrability of `empiricalSupDiscrepancy` for finite $P$-integrable classes. -/
 theorem integrable_empiricalSupDiscrepancy_finset (hm : ∀ f ∈ ℱ, Measurable f) (hi : ∀ f ∈ ℱ,
     Integrable f P) : Integrable (empiricalSupDiscrepancy P ↑ℱ) (Measure.pi fun _ : κ ↦ P) :=
   let _ := cDec (α → ℝ); (integrable_empiricalSupExcess_finset P (forall_pm hm Measurable.neg)
     (forall_pm hi Integrable.neg)).congr (ae_of_all _ fun x ↦ by
       rw [empSupDisc_eq_pm, Finset.coe_union, Finset.coe_image])
+
 /-- Product integrability of `empiricalRademacherComplexity` for finite $P$-integrable classes. -/
 theorem integrable_empiricalRademacherComplexity_finset (hm : ∀ f ∈ ℱ, Measurable f) (hi : ∀ f ∈ ℱ,
     Integrable f P) : Integrable (empiricalRademacherComplexity ↑ℱ) (Measure.pi fun _ : κ ↦ P) := by
@@ -809,6 +893,7 @@ theorem integrable_empiricalRademacherComplexity_finset (hm : ∀ f ∈ ℱ, Mea
     radPair ε (f ∘ x)) (fun f hf ↦ meas_radPair ε (hm f hf)) (fun f hf ↦ int_radPair P ε (hi f
     hf))).div_const (Fintype.card (κ → ℤˣ) : ℝ)).congr (ae_of_all _ fun x ↦ ?_); rw [empRad_eq,
     exp_div_card]; exact congrArg (· / _) (Finset.sum_congr rfl fun _ _ ↦ sup'_csSup _ _ _)
+
 /-- Product integrability of `absEmpiricalRademacherComplexity` for finite $P$-integrable sets. -/
 theorem integrable_absEmpiricalRademacherComplexity_finset (hm : ∀ f ∈ ℱ, Measurable f)
     (hi : ∀ f ∈ ℱ, Integrable f P) :
@@ -826,6 +911,7 @@ theorem integrable_absEmpiricalRademacherComplexity_of_bdd (hcount : ℱ.Countab
     (measurable_absEmpiricalRademacherComplexity hcount hm).aestronglyMeasurable (ae_of_all _ fun x
     ↦ (Real.norm_of_nonneg (absEmpiricalRademacherComplexity_nonneg ℱ x)).trans_le
     (absEmpiricalRademacherComplexity_le_of_bdd hM fun f hf i ↦ hbdd f hf (x i)))
+
 /-- Product integrability of `empiricalRademacherComplexity` for countable bounded classes. -/
 theorem integrable_empiricalRademacherComplexity_of_bdd (hcount : ℱ.Countable) (hm : ∀ f ∈ ℱ,
     Measurable f) {M : ℝ} (hM : 0 ≤ M) (hbdd : ∀ f ∈ ℱ, ∀ a : α, |f a| ≤ M) : Integrable
@@ -846,6 +932,7 @@ theorem integrable_empiricalSupExcess_of_bdd (hcount : ℱ.Countable) (hm : ∀ 
       (ae_of_all P fun a ↦ (Real.norm_eq_abs _).trans_le (hbdd f hf a)))
     (mul_nonneg zero_le_two hM)
     (fun f hf a b ↦ by linarith [abs_sub (f a) (f b), hbdd f hf a, hbdd f hf b])
+
 /-- Product integrability of `empiricalSupDiscrepancy` for countable uniformly bounded classes. -/
 theorem integrable_empiricalSupDiscrepancy_of_bdd (hcount : ℱ.Countable) (hm : ∀ f ∈ ℱ,
     Measurable f) {M : ℝ} (hM : 0 ≤ M) (hbdd : ∀ f ∈ ℱ, ∀ a : α, |f a| ≤ M) : Integrable
@@ -855,6 +942,7 @@ theorem integrable_empiricalSupDiscrepancy_of_bdd (hcount : ℱ.Countable) (hm :
       (ae_of_all P fun a ↦ (Real.norm_eq_abs _).trans_le (hbdd f hf a)))
     (mul_nonneg zero_le_two hM)
     (fun f hf a b ↦ by linarith [abs_sub (f a) (f b), hbdd f hf a, hbdd f hf b])
+
 /-- **Gini–Vapnik–Chervonenkis one-sided symmetrization** for nonempty finite classes. -/
 theorem integral_empiricalSupExcess_finset_le {ℱ : Finset (α → ℝ)} (hℱ : ℱ.Nonempty)
     (hm : ∀ f ∈ ℱ, Measurable f) (hi : ∀ f ∈ ℱ, Integrable f P) :
@@ -906,6 +994,7 @@ theorem integral_empiricalSupExcess_finset_le {ℱ : Finset (α → ℝ)} (hℱ 
       ε, ← integral_div]; refine integral_congr_ae (ae_of_all _ fun x ↦ ?_); rw [empRad_eq,
       exp_div_card]; exact congrArg (· / _) (Finset.sum_congr rfl fun _ _ ↦ sup'_csSup _ _ _)
   rw [Finset.expect_add_distrib, hneg, hexp_int] at havg; linarith
+
 /-- **Gini–Vapnik–Chervonenkis two-sided symmetrization** for nonempty finite classes. -/
 theorem integral_empiricalSupDiscrepancy_finset_le {ℱ : Finset (α → ℝ)} (hℱ : ℱ.Nonempty) (hm : ∀ f
     ∈ ℱ, Measurable f) (hi : ∀ f ∈ ℱ, Integrable f P) : ∫ x : κ → α, empiricalSupDiscrepancy P (ℱ :
@@ -917,6 +1006,7 @@ theorem integral_empiricalSupDiscrepancy_finset_le {ℱ : Finset (α → ℝ)} (
   simp_rw [empSupDisc_eq_pm, absPopulationRademacherComplexity_def, aeRad_un, ←
     populationRademacherComplexity_def, ← hcoe]; exact integral_empiricalSupExcess_finset_le P
     (hℱ.mono Finset.subset_union_left) (forall_pm hm Measurable.neg) (forall_pm hi Integrable.neg)
+
 /-- **Gini–Vapnik–Chervonenkis one-sided symmetrization** for countable bounded classes. -/
 theorem integral_empiricalSupExcess_le_two_mul_of_bdd (hcount : ℱ.Countable)
     (hm : ∀ f ∈ ℱ, Measurable f) {M : ℝ} (hM : 0 ≤ M) (hbdd : ∀ f ∈ ℱ, ∀ a : α, |f a| ≤ M) :
@@ -956,6 +1046,7 @@ theorem integral_empiricalSupExcess_le_two_mul_of_bdd (hcount : ℱ.Countable)
       (le_abs_self _).trans (abs_empiricalExpectation_sub_integral_le_of_osc P (hint_f (g k)
       (mem_range_self k)) (hosc (g k) (mem_range_self k)) x)⟩
   exact le_of_tendsto htend (Eventually.of_forall hstep)
+
 /-- **Gini–Vapnik–Chervonenkis two-sided symmetrization** for countable bounded classes. -/
 theorem integral_empiricalSupDiscrepancy_le_two_mul_of_bdd (hcount : ℱ.Countable)
     (hm : ∀ f ∈ ℱ, Measurable f) {M : ℝ} (hM : 0 ≤ M) (hbdd : ∀ f ∈ ℱ, ∀ a : α, |f a| ≤ M) : ∫ x : κ
@@ -983,12 +1074,14 @@ private lemma rad_finTwo_pair :
     Finset.sum_pair (by decide), Finset.sum_pair (by decide), Finset.sum_pair (by decide)]
   simp only [show ∀ a b : ℤˣ, e (a, b) 0 = a from fun _ _ ↦ rfl, show ∀ a b : ℤˣ, e (a, b) 1 = b
     from fun _ _ ↦ rfl, Units.val_one, Int.cast_one, Units.val_neg, Int.cast_neg]; norm_num
+
 /-- `[Nontrivial]` positive and zero separation witness on `Fin 2 → ℝ`. -/
 theorem exists_rademacherComplexity_pos_and_zero : ∃ Tpos Tzero : Set (Fin 2 → ℝ), Tpos.Nonempty ∧
     Bornology.IsBounded Tpos ∧ 0 < rademacherComplexity Tpos ∧ Tzero.Nonempty ∧ Bornology.IsBounded
     Tzero ∧ rademacherComplexity Tzero = 0 := ⟨{(-1 : Fin 2 → ℝ), 1}, {0}, ⟨-1, mem_insert _ _⟩,
   ((finite_singleton _).insert _).isBounded, by rw [rad_finTwo_pair]; norm_num,
   singleton_nonempty 0, (finite_singleton 0).isBounded, rademacherComplexity_singleton 0⟩
+
 /-- `[Nontrivial]` strict contraction witness on `Fin 2 → ℝ` for the `1`-Lipschitz map `abs`. -/
 theorem exists_strict_lipschitz_contraction : ∃ (T : Set (Fin 2 → ℝ)) (φ : ℝ → ℝ), T.Nonempty ∧
     Bornology.IsBounded T ∧ φ 0 = 0 ∧ (∀ a b, |φ a - φ b| ≤ 1 * |a - b|) ∧ rademacherComplexity

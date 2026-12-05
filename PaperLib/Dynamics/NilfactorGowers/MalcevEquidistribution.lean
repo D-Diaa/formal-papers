@@ -726,6 +726,7 @@ def euclideanIntLattice (d : ℕ) : Subgroup (Multiplicative (EuclideanSpace ℝ
     ⟨ka + kb, by simp [toAdd_mul, hka, hkb]⟩
   one_mem' _ := ⟨0, by simp⟩
   inv_mem' ha i := let ⟨k, hk⟩ := ha i; ⟨-k, by simp [toAdd_inv, hk]⟩
+
 @[simp, grind =] theorem mem_euclideanIntLattice_iff {d : ℕ}
     {g : Multiplicative (EuclideanSpace ℝ (Fin d))} :
     g ∈ euclideanIntLattice d ↔
@@ -769,6 +770,7 @@ variable (d : ℕ)
 noncomputable def euclideanTorusHaar :
     Measure (Multiplicative (EuclideanSpace ℝ (Fin d)) ⧸ euclideanIntLattice d) :=
   Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts _)
+
 lemma euclideanTorusHaar_def :
     euclideanTorusHaar d = Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts _) := rfl
 
@@ -797,6 +799,7 @@ noncomputable def euclideanMalcevBasis (d : ℕ) :
   (EuclideanSpace.basisFun (Fin d) ℝ).toBasis.map
     (leftInvariantDerivationLinearIsometryEquivModelVectorSpace
       (I := 𝓡 d) (G := Multiplicative (EuclideanSpace ℝ (Fin d)))).toLinearEquiv.symm
+
 lemma euclideanMalcevBasis_apply (d : ℕ) (r : Fin d) :
     euclideanMalcevBasis d r =
       (leftInvariantDerivationLinearIsometryEquivModelVectorSpace
@@ -968,6 +971,7 @@ theorem hasMalcevComplexityAtMost_euclideanTorus {s d : ℕ} (hs : 1 ≤ s) (hd 
 def euclideanHorizChar (d : ℕ) (k : Fin d → ℤ)
     (g : Multiplicative (EuclideanSpace ℝ (Fin d))) : AddCircle (1 : ℝ) :=
   QuotientAddGroup.mk (∑ i : Fin d, (k i : ℝ) * (Multiplicative.toAdd g).ofLp i)
+
 @[simp, grind =] lemma euclideanHorizChar_def (d : ℕ) (k : Fin d → ℤ)
     (g : Multiplicative (EuclideanSpace ℝ (Fin d))) :
     euclideanHorizChar d k g =
@@ -1008,13 +1012,16 @@ theorem isHorizontalCharacter_euclideanIntLattice_iff {d : ℕ}
 def euclideanBinomPoly (s d : ℕ) (α : ℕ → EuclideanSpace ℝ (Fin d)) (n : ℤ) :
     Multiplicative (EuclideanSpace ℝ (Fin d)) :=
   Multiplicative.ofAdd (∑ j ∈ Finset.range (s + 1), Ring.choose n j • α j)
+
 lemma euclideanBinomPoly_def (s d : ℕ) (α : ℕ → EuclideanSpace ℝ (Fin d)) (n : ℤ) :
     euclideanBinomPoly s d α n =
       Multiplicative.ofAdd (∑ j ∈ Finset.range (s + 1), Ring.choose n j • α j) := rfl
+
 @[simp, grind =] theorem toAdd_euclideanBinomPoly (s d : ℕ)
     (α : ℕ → EuclideanSpace ℝ (Fin d)) (n : ℤ) :
     Multiplicative.toAdd (euclideanBinomPoly s d α n) =
       ∑ j ∈ Finset.range (s + 1), Ring.choose n j • α j := rfl
+
 @[simp] theorem euclideanBinomPoly_zero (s d : ℕ) (n : ℤ) :
     euclideanBinomPoly s d (0 : ℕ → EuclideanSpace ℝ (Fin d)) n = 1 := by
   simp [euclideanBinomPoly_def]

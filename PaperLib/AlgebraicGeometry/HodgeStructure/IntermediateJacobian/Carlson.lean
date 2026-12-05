@@ -49,6 +49,7 @@ variable (Vℚ) in
 /-- Increasing rational weight filtration on `Vℚ × ℚ` for Carlson's extension of `ℤ(0)` by `hs`. -/
 def carlsonWeightFiltration (n k : ℤ) : Submodule ℚ (Vℚ × ℚ) :=
   if k < n then ⊥ else if k < 0 then (⊤ : Submodule ℚ Vℚ).prod ⊥ else ⊤
+
 variable (Vℚ) in
 /-- Unfolding identity for `carlsonWeightFiltration`. -/
 theorem carlsonWeightFiltration_def (n k : ℤ) :

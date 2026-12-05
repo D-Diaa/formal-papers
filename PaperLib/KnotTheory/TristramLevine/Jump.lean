@@ -71,11 +71,13 @@ theorem eventually_negInertia_le_of_continuousAt (hB : ∀ x, (B x).IsHermitian)
     with x hx
   rw [hquad, hquad, (hB x₀).sigNeg_toQuadraticForm'_realify,
     (hB x).sigNeg_toQuadraticForm'_realify] at hx; omega
+
 /-- **Lower semicontinuity of the positive Hermitian inertia index** at `x₀`. -/
 theorem eventually_posInertia_le_of_continuousAt (hB : ∀ x, (B x).IsHermitian)
     (hc : ContinuousAt B x₀) : ∀ᶠ x in 𝓝 x₀, (hB x₀).posInertia ≤ (hB x).posInertia := by
   filter_upwards [eventually_negInertia_le_of_continuousAt (fun x ↦ (hB x).neg) hc.neg] with x hx
   rwa [(hB x₀).negInertia_neg, (hB x).negInertia_neg] at hx
+
 /-- **Local signature oscillation bound via nullity drop**:
 `|(hB x).signature - (hB x₀).signature| ≤ (B x₀).nullity - (B x).nullity` near `x₀`. -/
 theorem eventually_abs_signature_sub_le_nullity_sub_of_continuousAt (hB : ∀ x, (B x).IsHermitian)
@@ -87,6 +89,7 @@ theorem eventually_abs_signature_sub_le_nullity_sub_of_continuousAt (hB : ∀ x,
   have hs0 := (hB x₀).signature_eq_posInertia_sub_negInertia
   have hsumx := (hB x).posInertia_add_negInertia_add_nullity
   have hsum0 := (hB x₀).posInertia_add_negInertia_add_nullity; rw [abs_le]; constructor <;> omega
+
 /-- **Local signature oscillation bound via point nullity**:
 `|(hB x).signature - (hB x₀).signature| ≤ (B x₀).nullity` near `x₀`. -/
 theorem eventually_abs_signature_sub_le_nullity_of_continuousAt (hB : ∀ x, (B x).IsHermitian)
@@ -109,6 +112,7 @@ theorem eventually_abs_tristramLevineSignature_sub_le_nullity_sub (V : Matrix ι
   filter_upwards [Matrix.IsHermitian.eventually_abs_signature_sub_le_nullity_sub_of_continuousAt
     (isHermitian_tristramLevineForm V) (continuous_tristramLevineForm V).continuousAt] with z hz
   simpa only [tristramLevineSignature_def, tristramLevineNullity_def] using hz
+
 /-- Along `ℂ`, `|σ_z(V) - σ_ω(V)| ≤ η_ω(V)` for all `z` in a neighborhood of `ω`. -/
 theorem eventually_abs_tristramLevineSignature_sub_le_nullity (V : Matrix ι ι ℝ) (ω : ℂ) :
     ∀ᶠ z : ℂ in 𝓝 ω,
@@ -124,14 +128,17 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {V : Matrix ι ι ℝ}
 theorem tristramLevineLeftLim_one_of_det_sub_transpose_ne_zero (hdet : (V - Vᵀ).det ≠ 0) :
     tristramLevineLeftLim V 1 = 0 :=
   leftLim_tristramLevineSignature_one_of_det_sub_transpose_ne_zero hdet
+
 /-- When `(V - Vᵀ).det ≠ 0`, the counterclockwise limit `tristramLevineRightLim V 1` vanishes. -/
 theorem tristramLevineRightLim_one_of_det_sub_transpose_ne_zero (hdet : (V - Vᵀ).det ≠ 0) :
     tristramLevineRightLim V 1 = 0 :=
   rightLim_tristramLevineSignature_one_of_det_sub_transpose_ne_zero hdet
+
 /-- For `1 : Matrix ι ι ℝ`, `tristramLevineLeftLim 1 1 = Fintype.card ι`. -/
 @[simp] theorem tristramLevineLeftLim_one_matrix :
     tristramLevineLeftLim (1 : Matrix ι ι ℝ) 1 = Fintype.card ι :=
   leftLim_tristramLevineSignature_one_matrix
+
 /-- For `1 : Matrix ι ι ℝ`, `tristramLevineRightLim 1 1 = Fintype.card ι`. -/
 @[simp] theorem tristramLevineRightLim_one_matrix :
     tristramLevineRightLim (1 : Matrix ι ι ℝ) 1 = Fintype.card ι :=
@@ -152,6 +159,7 @@ theorem abs_tristramLevineLeftLim_sub_le_nullity
       (eventually_abs_tristramLevineSignature_sub_le_nullity V (ω : ℂ))).filter_mono
       nhdsWithin_le_nhds)).exists
   rw [tristramLevineLeftLim_def, ← ht_eq]; exact ht_le
+
 /-- **Counterclockwise limit deviation bound**: `|σ_ω⁺(V) - σ_ω(V)| ≤ η_ω(V)`. -/
 theorem abs_tristramLevineRightLim_sub_le_nullity
     (hdet : ∀ᶠ z : Circle in 𝓝[≠] ω, (tristramLevineForm V z).det ≠ 0) :
@@ -163,6 +171,7 @@ theorem abs_tristramLevineRightLim_sub_le_nullity
         (eventually_abs_tristramLevineSignature_sub_le_nullity V (ω : ℂ))).filter_mono
         nhdsWithin_le_nhds)).exists
   rw [tristramLevineRightLim_def, ← ht_eq]; exact ht_le
+
 /-- Under punctured-neighborhood nonsingularity at `ω`, `σ_ω⁻(V) ≡ |ι| (mod 2)`. -/
 theorem tristramLevineLeftLim_modEq_two
     (hdet : ∀ᶠ z : Circle in 𝓝[≠] ω, (tristramLevineForm V z).det ≠ 0) :
@@ -174,6 +183,7 @@ theorem tristramLevineLeftLim_modEq_two
     (Matrix.nullity_eq_zero_iff_det_ne_zero _).mpr ht_det
   have hm := tristramLevineSignature_add_nullity_modEq_two V ↑(ω * Circle.exp t)
   rw [tristramLevineLeftLim_def, ← ht_eq]; rwa [h0, Nat.cast_zero, add_zero] at hm
+
 /-- Under punctured-neighborhood nonsingularity at `ω`, `σ_ω⁺(V) ≡ |ι| (mod 2)`. -/
 theorem tristramLevineRightLim_modEq_two
     (hdet : ∀ᶠ z : Circle in 𝓝[≠] ω, (tristramLevineForm V z).det ≠ 0) :
@@ -185,12 +195,14 @@ theorem tristramLevineRightLim_modEq_two
     (Matrix.nullity_eq_zero_iff_det_ne_zero _).mpr ht_det
   have hm := tristramLevineSignature_add_nullity_modEq_two V ↑(ω * Circle.exp t)
   rw [tristramLevineRightLim_def, ← ht_eq]; rwa [h0, Nat.cast_zero, add_zero] at hm
+
 /-- **Evenness of the Tristram--Levine signature jump** under punctured nonsingularity at `ω`. -/
 theorem even_tristramLevineJump (hdet : ∀ᶠ z : Circle in 𝓝[≠] ω, (tristramLevineForm V z).det ≠ 0) :
     Even (tristramLevineJump V ω) :=
   let ⟨k, hk⟩ := Int.modEq_iff_dvd.mp
     ((tristramLevineLeftLim_modEq_two hdet).trans (tristramLevineRightLim_modEq_two hdet).symm)
   ⟨k, by rw [tristramLevineJump_def, hk]; ring⟩
+
 /-- **Jump--nullity bound**: under punctured nonsingularity at `ω`, `|j_ω(V)| ≤ 2 * η_ω(V)`. -/
 theorem abs_tristramLevineJump_le_two_mul_nullity
     (hdet : ∀ᶠ z : Circle in 𝓝[≠] ω, (tristramLevineForm V z).det ≠ 0) :
@@ -203,12 +215,14 @@ theorem abs_tristramLevineJump_le_two_mul_nullity
   rw [heq]
   linarith [abs_sub (tristramLevineRightLim V ω - tristramLevineSignature V ω)
     (tristramLevineLeftLim V ω - tristramLevineSignature V ω)]
+
 /-- Half-jump bound in `ℕ`: `(tristramLevineJump V ω).natAbs / 2 ≤ tristramLevineNullity V ω`. -/
 theorem natAbs_tristramLevineJump_div_two_le_nullity
     (hdet : ∀ᶠ z : Circle in 𝓝[≠] ω, (tristramLevineForm V z).det ≠ 0) :
     (tristramLevineJump V ω).natAbs / 2 ≤ tristramLevineNullity V ω := by
   have := abs_tristramLevineJump_le_two_mul_nullity hdet
   have := Int.natCast_natAbs (tristramLevineJump V ω); omega
+
 /-- **Averaged signature deviation bound**: `|σ_ω^avg(V) - σ_ω(V)| ≤ η_ω(V)` in `ℚ`. -/
 theorem abs_averagedTristramLevineSignature_sub_le_nullity
     (hdet : ∀ᶠ z : Circle in 𝓝[≠] ω, (tristramLevineForm V z).det ≠ 0) :
@@ -225,25 +239,30 @@ theorem abs_averagedTristramLevineSignature_sub_le_nullity
     abs_div, abs_of_pos (by norm_num : (0 : ℚ) < 2)]
   linarith [abs_add_le ((tristramLevineLeftLim V ω : ℚ) - tristramLevineSignature V ω)
     ((tristramLevineRightLim V ω : ℚ) - tristramLevineSignature V ω)]
+
 /-- When `alexander V ≠ 0`, `|σ_ω⁻(V) - σ_ω(V)| ≤ η_ω(V)` everywhere on `Circle`. -/
 theorem abs_tristramLevineLeftLim_sub_le_nullity_of_alexander_ne_zero
     (hΔ : alexander V ≠ 0) (ω : Circle) :
     |tristramLevineLeftLim V ω - tristramLevineSignature V ω| ≤ (tristramLevineNullity V ω : ℤ) :=
   abs_tristramLevineLeftLim_sub_le_nullity (eventually_det_tristramLevineForm_ne_zero hΔ ω)
+
 /-- When `alexander V ≠ 0`, `|σ_ω⁺(V) - σ_ω(V)| ≤ η_ω(V)` everywhere on `Circle`. -/
 theorem abs_tristramLevineRightLim_sub_le_nullity_of_alexander_ne_zero
     (hΔ : alexander V ≠ 0) (ω : Circle) :
     |tristramLevineRightLim V ω - tristramLevineSignature V ω| ≤ (tristramLevineNullity V ω : ℤ) :=
   abs_tristramLevineRightLim_sub_le_nullity (eventually_det_tristramLevineForm_ne_zero hΔ ω)
+
 /-- When `alexander V ≠ 0`, `Even (tristramLevineJump V ω)` everywhere on `Circle`. -/
 theorem even_tristramLevineJump_of_alexander_ne_zero (hΔ : alexander V ≠ 0) (ω : Circle) :
     Even (tristramLevineJump V ω) :=
   even_tristramLevineJump (eventually_det_tristramLevineForm_ne_zero hΔ ω)
+
 /-- When `alexander V ≠ 0`, `|j_ω(V)| ≤ 2 * η_ω(V)` everywhere on `Circle`. -/
 theorem abs_tristramLevineJump_le_two_mul_nullity_of_alexander_ne_zero
     (hΔ : alexander V ≠ 0) (ω : Circle) :
     |tristramLevineJump V ω| ≤ 2 * (tristramLevineNullity V ω : ℤ) :=
   abs_tristramLevineJump_le_two_mul_nullity (eventually_det_tristramLevineForm_ne_zero hΔ ω)
+
 /-- When `alexander V ≠ 0`, `|σ_ω^avg(V) - σ_ω(V)| ≤ η_ω(V)` everywhere on `Circle`. -/
 theorem abs_averagedTristramLevineSignature_sub_le_nullity_of_alexander_ne_zero
     (hΔ : alexander V ≠ 0) (ω : Circle) :
@@ -251,6 +270,7 @@ theorem abs_averagedTristramLevineSignature_sub_le_nullity_of_alexander_ne_zero
       (tristramLevineNullity V ω : ℚ) :=
   abs_averagedTristramLevineSignature_sub_le_nullity
     (eventually_det_tristramLevineForm_ne_zero hΔ ω)
+
 /-- **Block additivity of `tristramLevineLeftLim`** under isolated singularities at `ω`. -/
 theorem tristramLevineLeftLim_fromBlocks_zero [Fintype κ] [DecidableEq κ] {W : Matrix κ κ ℝ}
     (hV : ∀ᶠ z : Circle in 𝓝[≠] ω, (tristramLevineForm V z).det ≠ 0)
@@ -262,6 +282,7 @@ theorem tristramLevineLeftLim_fromBlocks_zero [Fintype κ] [DecidableEq κ] {W :
       (eventually_tristramLevineSignature_mul_exp_eq_leftLim hW)).mono fun _ h ↦ by
       rw [tristramLevineSignature_fromBlocks_zero, h.1, h.2,
         ← tristramLevineLeftLim_def, ← tristramLevineLeftLim_def]
+
 /-- **Block additivity of `tristramLevineRightLim`** under isolated singularities at `ω`. -/
 theorem tristramLevineRightLim_fromBlocks_zero [Fintype κ] [DecidableEq κ] {W : Matrix κ κ ℝ}
     (hV : ∀ᶠ z : Circle in 𝓝[≠] ω, (tristramLevineForm V z).det ≠ 0)
@@ -273,6 +294,7 @@ theorem tristramLevineRightLim_fromBlocks_zero [Fintype κ] [DecidableEq κ] {W 
       (eventually_tristramLevineSignature_mul_exp_eq_rightLim hW)).mono fun _ h ↦ by
       rw [tristramLevineSignature_fromBlocks_zero, h.1, h.2,
         ← tristramLevineRightLim_def, ← tristramLevineRightLim_def]
+
 /-- **Block additivity of `tristramLevineJump`** under isolated singularities at `ω`. -/
 theorem tristramLevineJump_fromBlocks_zero [Fintype κ] [DecidableEq κ] {W : Matrix κ κ ℝ}
     (hV : ∀ᶠ z : Circle in 𝓝[≠] ω, (tristramLevineForm V z).det ≠ 0)
@@ -296,6 +318,7 @@ private lemma eventually_tristramLevineSignature_eq_zero_of_metabolic {ι : Type
   filter_upwards [(Circle.tendsto_mul_exp_nhdsNE ω).eventually hdet] with t ht
   rw [← tristramLevineSignature_submatrix_equiv_self e V]
   exact tristramLevineSignature_eq_zero_of_congr_zero_block_of_det_ne_zero _ P hP hzero _ ht
+
 /-- For a real metabolic `V` with `alexander V ≠ 0`, `tristramLevineLeftLim` vanishes. -/
 theorem IsMetabolicSeifertMatrix.tristramLevineLeftLim_eq_zero {ι : Type*} [Fintype ι]
     [DecidableEq ι] {V : Matrix ι ι ℝ} (hV : IsMetabolicSeifertMatrix V) (hΔ : alexander V ≠ 0)
@@ -303,17 +326,20 @@ theorem IsMetabolicSeifertMatrix.tristramLevineLeftLim_eq_zero {ι : Type*} [Fin
   tristramLevineLeftLim_eq_of_eventually <|
     (eventually_tristramLevineSignature_eq_zero_of_metabolic hV hΔ ω).filter_mono
       (nhdsLT_le_nhdsNE 0)
+
 /-- For a real metabolic `V` with `alexander V ≠ 0`, `tristramLevineRightLim` vanishes. -/
 theorem IsMetabolicSeifertMatrix.tristramLevineRightLim_eq_zero {ι : Type*} [Fintype ι]
     [DecidableEq ι] {V : Matrix ι ι ℝ} (hV : IsMetabolicSeifertMatrix V) (hΔ : alexander V ≠ 0)
     (ω : Circle) : tristramLevineRightLim V ω = 0 := by
   simpa using hV.tristramLevineLeftLim_eq_zero hΔ ω⁻¹
+
 /-- **Metabolic vanishing of signature jumps** when `alexander V ≠ 0`. -/
 theorem IsMetabolicSeifertMatrix.tristramLevineJump_eq_zero {ι : Type*} [Fintype ι]
     [DecidableEq ι] {V : Matrix ι ι ℝ} (hV : IsMetabolicSeifertMatrix V) (hΔ : alexander V ≠ 0)
     (ω : Circle) : tristramLevineJump V ω = 0 := by
   simp [tristramLevineJump_def, hV.tristramLevineRightLim_eq_zero hΔ,
     hV.tristramLevineLeftLim_eq_zero hΔ]
+
 private lemma IsMetabolicSeifertMatrix.tristramLevineLeftLim_map_eq_zero {ι : Type*} [Fintype ι]
     [DecidableEq ι] {V : Matrix ι ι ℤ} (hV : IsMetabolicSeifertMatrix V) (hΔ : alexander V ≠ 0)
     (ω : Circle) : tristramLevineLeftLim (V.map ((↑) : ℤ → ℝ)) ω = 0 :=
@@ -328,23 +354,27 @@ theorem IsAlgebraicallySlice.tristramLevineLeftLim_eq_zero {X : IntegralSquareMa
   obtain ⟨Y, hXY, hY⟩ := (isAlgebraicallySlice_iff X).mp hX
   rw [hXY.tristramLevineLeftLim_eq]
   exact hY.tristramLevineLeftLim_map_eq_zero (hXY.alexander_eq ▸ hΔ) ω
+
 /-- For an algebraically slice `X` with `alexander X.2 ≠ 0`, `tristramLevineRightLim` vanishes. -/
 theorem IsAlgebraicallySlice.tristramLevineRightLim_eq_zero {X : IntegralSquareMatrix}
     (hX : IsAlgebraicallySlice X) (hΔ : alexander X.2 ≠ 0) (ω : Circle) :
     tristramLevineRightLim (X.2.map ((↑) : ℤ → ℝ)) ω = 0 := by
   simpa using hX.tristramLevineLeftLim_eq_zero hΔ ω⁻¹
+
 /-- **Slice vanishing of signature jumps** when `alexander X.2 ≠ 0`. -/
 theorem IsAlgebraicallySlice.tristramLevineJump_eq_zero {X : IntegralSquareMatrix}
     (hX : IsAlgebraicallySlice X) (hΔ : alexander X.2 ≠ 0) (ω : Circle) :
     tristramLevineJump (X.2.map ((↑) : ℤ → ℝ)) ω = 0 := by
   simp [tristramLevineJump_def, hX.tristramLevineRightLim_eq_zero hΔ,
     hX.tristramLevineLeftLim_eq_zero hΔ]
+
 /-- Unconditional slice vanishing of `tristramLevineJump` when `(X.2 - X.2ᵀ).det ≠ 0`. -/
 theorem IsAlgebraicallySlice.tristramLevineJump_eq_zero_of_det_ne_zero {X : IntegralSquareMatrix}
     (hX : IsAlgebraicallySlice X) (hdet : (X.2 - X.2ᵀ).det ≠ 0) (ω : Circle) :
     tristramLevineJump (X.2.map ((↑) : ℤ → ℝ)) ω = 0 :=
   hX.tristramLevineJump_eq_zero
     (fun h0 ↦ hdet (by rw [← eval₂_one_alexander X.2, h0, map_zero])) ω
+
 /-- **Algebraic concordance invariance of `tristramLevineLeftLim`** when `Δ ≠ 0`. -/
 theorem AlgebraicallyConcordant.tristramLevineLeftLim_eq {X Y : IntegralSquareMatrix}
     (hXY : AlgebraicallyConcordant X Y) (hΔX : alexander X.2 ≠ 0) (hΔY : alexander Y.2 ≠ 0)
@@ -366,12 +396,14 @@ theorem AlgebraicallyConcordant.tristramLevineLeftLim_eq {X Y : IntegralSquareMa
         (det_tristramLevineForm_neg_ne_zero_iff _ _).mpr),
     tristramLevineLeftLim_neg] at hzero'
   omega
+
 /-- **Algebraic concordance invariance of `tristramLevineRightLim`** when `Δ ≠ 0`. -/
 theorem AlgebraicallyConcordant.tristramLevineRightLim_eq {X Y : IntegralSquareMatrix}
     (hXY : AlgebraicallyConcordant X Y) (hΔX : alexander X.2 ≠ 0) (hΔY : alexander Y.2 ≠ 0)
     (ω : Circle) : tristramLevineRightLim (X.2.map ((↑) : ℤ → ℝ)) ω =
       tristramLevineRightLim (Y.2.map ((↑) : ℤ → ℝ)) ω := by
   simpa using hXY.tristramLevineLeftLim_eq hΔX hΔY ω⁻¹
+
 /-- **Algebraic concordance invariance of `tristramLevineJump`** when `Δ ≠ 0`. -/
 theorem AlgebraicallyConcordant.tristramLevineJump_eq {X Y : IntegralSquareMatrix}
     (hXY : AlgebraicallyConcordant X Y) (hΔX : alexander X.2 ≠ 0) (hΔY : alexander Y.2 ≠ 0)
@@ -394,6 +426,7 @@ theorem tristramLevineNullity_eq_zero_of_pow_prime_pow_eq_one {V : Matrix ι ι 
     tristramLevineNullity (V.map ((↑) : ℤ → ℝ)) (ω : ℂ) = 0 := by
   rw [tristramLevineNullity_def, Matrix.nullity_eq_zero_iff_det_ne_zero]
   exact det_tristramLevineForm_ne_zero_of_pow_prime_pow_eq_one hp hdet hω hne
+
 /-- Under `IsUnit (V - Vᵀ).det`, `tristramLevineNullity` vanishes at prime-power roots `ω ≠ 1`. -/
 theorem tristramLevineNullity_eq_zero_of_isUnit_det_of_pow_prime_pow_eq_one {V : Matrix ι ι ℤ}
     (hdet : IsUnit (V - Vᵀ).det) {p : ℕ} (hp : p.Prime) {m : ℕ} {ω : Circle}
@@ -401,6 +434,7 @@ theorem tristramLevineNullity_eq_zero_of_isUnit_det_of_pow_prime_pow_eq_one {V :
     tristramLevineNullity (V.map ((↑) : ℤ → ℝ)) (ω : ℂ) = 0 :=
   tristramLevineNullity_eq_zero_of_pow_prime_pow_eq_one hp
     (mt (isUnit_of_dvd_unit · hdet) (Nat.prime_iff_prime_int.mp hp).not_isUnit) hω hne
+
 /-- **Tristram's prime-power jump vanishing**: if `p` is prime and `¬ ((p : ℤ) ∣ (V - Vᵀ).det)`,
 then `tristramLevineJump (V.map (↑)) ω = 0` at every `p ^ m`-th root of unity (including `1`). -/
 theorem tristramLevineJump_eq_zero_of_pow_prime_pow_eq_one {V : Matrix ι ι ℤ} {p : ℕ}
@@ -409,12 +443,14 @@ theorem tristramLevineJump_eq_zero_of_pow_prime_pow_eq_one {V : Matrix ι ι ℤ
   rw [tristramLevineJump_def, tristramLevineRightLim_def, tristramLevineLeftLim_def,
     rightLim_tristramLevineSignature_eq_of_pow_prime_pow_eq_one hp hdet hω,
     leftLim_tristramLevineSignature_eq_of_pow_prime_pow_eq_one hp hdet hω, sub_self]
+
 /-- Under `IsUnit (V - Vᵀ).det`, `tristramLevineJump` vanishes at all prime-power roots. -/
 theorem tristramLevineJump_eq_zero_of_isUnit_det_of_pow_prime_pow_eq_one {V : Matrix ι ι ℤ}
     (hdet : IsUnit (V - Vᵀ).det) {p : ℕ} (hp : p.Prime) {m : ℕ} {ω : Circle}
     (hω : ω ^ (p ^ m) = 1) : tristramLevineJump (V.map ((↑) : ℤ → ℝ)) ω = 0 :=
   tristramLevineJump_eq_zero_of_pow_prime_pow_eq_one hp
     (mt (isUnit_of_dvd_unit · hdet) (Nat.prime_iff_prime_int.mp hp).not_isUnit) hω
+
 /-- **`p`-divisible determinant nullity witness**: at `ζ₃ = Circle.exp (2 * Real.pi / 3)`,
 `threeDivisibleSeifertMatrix` (`det(V - Vᵀ) = 9`) has `tristramLevineNullity = 1`. -/
 theorem tristramLevineNullity_threeDivisibleSeifertMatrix_exp_two_pi_div_three :
@@ -481,6 +517,7 @@ theorem tristramLevineSignature_trefoilSeifertMatrix (ω : Circle) :
     · rw [show 2 * z.re - 1 = 0 by linarith, ← heq]; norm_num
     · rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hlt.le),
         ite_eq_right_iff.mpr fun h ↦ absurd h (ne_of_lt hlt)]; split_ifs <;> linarith
+
 /-- **Exact Tristram--Levine nullity formula for `trefoilSeifertMatrix` on `Circle`**. -/
 theorem tristramLevineNullity_trefoilSeifertMatrix (ω : Circle) :
     tristramLevineNullity (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ)) ω =
@@ -504,11 +541,13 @@ theorem tristramLevineNullity_trefoilSeifertMatrix (ω : Circle) :
     · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hre, tristramLevineNullity_def,
         Matrix.nullity_eq_zero_iff_det_ne_zero]
       exact (det_tristramLevineForm_trefoilSeifertMatrix_ne_zero_iff ω hω1).mpr hre
+
 /-- On `Circle`, `(ω : ℂ).re = 1 / 2` iff `ω = Circle.exp (±(Real.pi / 3))`. -/
 private theorem circle_re_eq_half_iff (ω : Circle) :
     (ω : ℂ).re = 1 / 2 ↔ ω = Circle.exp (Real.pi / 3) ∨ ω = Circle.exp (-(Real.pi / 3)) := by
   rw [← Real.cos_pi_div_three, Circle.exp_neg]
   exact Circle.re_eq_cos_iff (by positivity) (by linarith [Real.pi_pos]) ω
+
 /-- At `ω₊ = Circle.exp (Real.pi / 3)`, `trefoilSeifertMatrix` has `tristramLevineNullity = 1`. -/
 theorem tristramLevineNullity_trefoilSeifertMatrix_exp_pi_div_three :
     tristramLevineNullity (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ))
@@ -516,6 +555,7 @@ theorem tristramLevineNullity_trefoilSeifertMatrix_exp_pi_div_three :
   rw [tristramLevineNullity_trefoilSeifertMatrix,
     ite_eq_right_iff.mpr fun h ↦ absurd (Circle.coe_eq_one.mp h) exp_pi_div_three_ne_one,
     Circle.re_exp_pi_div_three]; norm_num
+
 /-- Clockwise limit at `ω₊ = Circle.exp (Real.pi / 3)` for the trefoil is `0`. -/
 theorem tristramLevineLeftLim_trefoilSeifertMatrix_exp_pi_div_three :
     tristramLevineLeftLim (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ))
@@ -528,6 +568,7 @@ theorem tristramLevineLeftLim_trefoilSeifertMatrix_exp_pi_div_three :
     exact Real.cos_lt_cos_of_nonneg_of_le_pi (by linarith [ht.1])
       (by linarith [Real.pi_pos]) (by linarith [ht.2])
   exact ite_eq_left_iff.mpr fun h ↦ absurd hcos h
+
 /-- Counterclockwise limit at `ω₊ = Circle.exp (Real.pi / 3)` for the trefoil is `-2`. -/
 theorem tristramLevineRightLim_trefoilSeifertMatrix_exp_pi_div_three :
     tristramLevineRightLim (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ))
@@ -541,12 +582,14 @@ theorem tristramLevineRightLim_trefoilSeifertMatrix_exp_pi_div_three :
       (by linarith [ht.2, Real.pi_pos]) (by linarith [ht.1])
   rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hcos.le),
     ite_eq_right_iff.mpr fun h ↦ absurd h (ne_of_lt hcos)]
+
 /-- **Jump at `ω₊ = Circle.exp (Real.pi / 3)` for the trefoil**: `j_{ω₊}(V_{3₁}) = -2`. -/
 theorem tristramLevineJump_trefoilSeifertMatrix_exp_pi_div_three :
     tristramLevineJump (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ))
       (Circle.exp (Real.pi / 3)) = -2 := by
   rw [tristramLevineJump_def, tristramLevineRightLim_trefoilSeifertMatrix_exp_pi_div_three,
     tristramLevineLeftLim_trefoilSeifertMatrix_exp_pi_div_three]; norm_num
+
 /-- Averaged signature at `ω₊ = Circle.exp (Real.pi / 3)` for the trefoil is `-1`. -/
 theorem averagedTristramLevineSignature_trefoilSeifertMatrix_exp_pi_div_three :
     averagedTristramLevineSignature (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ))
@@ -554,36 +597,42 @@ theorem averagedTristramLevineSignature_trefoilSeifertMatrix_exp_pi_div_three :
   rw [averagedTristramLevineSignature_eq_half_add,
     tristramLevineLeftLim_trefoilSeifertMatrix_exp_pi_div_three,
     tristramLevineRightLim_trefoilSeifertMatrix_exp_pi_div_three]; norm_num
+
 /-- At `ω₋ = Circle.exp (-(Real.pi / 3))`, `tristramLevineNullity = 1`. -/
 theorem tristramLevineNullity_trefoilSeifertMatrix_exp_neg_pi_div_three :
     tristramLevineNullity (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ))
       (Circle.exp (-(Real.pi / 3))) = 1 := by
   rw [Circle.exp_neg, Circle.coe_inv_eq_conj, tristramLevineNullity_conj,
     tristramLevineNullity_trefoilSeifertMatrix_exp_pi_div_three]
+
 /-- Clockwise limit at `ω₋ = Circle.exp (-(Real.pi / 3))` for the trefoil is `-2`. -/
 theorem tristramLevineLeftLim_trefoilSeifertMatrix_exp_neg_pi_div_three :
     tristramLevineLeftLim (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ))
       (Circle.exp (-(Real.pi / 3))) = -2 := by
   rw [Circle.exp_neg, tristramLevineLeftLim_inv,
     tristramLevineRightLim_trefoilSeifertMatrix_exp_pi_div_three]
+
 /-- Counterclockwise limit at `ω₋ = Circle.exp (-(Real.pi / 3))` for the trefoil is `0`. -/
 theorem tristramLevineRightLim_trefoilSeifertMatrix_exp_neg_pi_div_three :
     tristramLevineRightLim (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ))
       (Circle.exp (-(Real.pi / 3))) = 0 := by
   rw [Circle.exp_neg, tristramLevineRightLim_inv,
     tristramLevineLeftLim_trefoilSeifertMatrix_exp_pi_div_three]
+
 /-- **Jump at `ω₋ = Circle.exp (-(Real.pi / 3))` for the trefoil**: `j_{ω₋}(V_{3₁}) = 2`. -/
 theorem tristramLevineJump_trefoilSeifertMatrix_exp_neg_pi_div_three :
     tristramLevineJump (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ))
       (Circle.exp (-(Real.pi / 3))) = 2 := by
   rw [Circle.exp_neg, tristramLevineJump_inv,
     tristramLevineJump_trefoilSeifertMatrix_exp_pi_div_three]; norm_num
+
 /-- Averaged signature at `ω₋ = Circle.exp (-(Real.pi / 3))` for the trefoil is `-1`. -/
 theorem averagedTristramLevineSignature_trefoilSeifertMatrix_exp_neg_pi_div_three :
     averagedTristramLevineSignature (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ))
       (Circle.exp (-(Real.pi / 3))) = -1 := by
   rw [Circle.exp_neg, averagedTristramLevineSignature_inv,
     averagedTristramLevineSignature_trefoilSeifertMatrix_exp_pi_div_three]
+
 /-- Away from `Circle.exp (±(Real.pi / 3))`, the trefoil signature jump vanishes on `Circle`. -/
 theorem tristramLevineJump_trefoilSeifertMatrix_eq_zero_of_ne {ω : Circle}
     (hpos : ω ≠ Circle.exp (Real.pi / 3)) (hneg : ω ≠ Circle.exp (-(Real.pi / 3))) :
@@ -593,6 +642,7 @@ theorem tristramLevineJump_trefoilSeifertMatrix_eq_zero_of_ne {ω : Circle}
   · exact tristramLevineJump_eq_zero_of_det_ne_zero
       ((det_tristramLevineForm_trefoilSeifertMatrix_ne_zero_iff ω hω1).mpr
         fun h ↦ ((circle_re_eq_half_iff ω).mp h).elim hpos hneg)
+
 /-- **Global agreement of averaged and unaveraged signatures for the trefoil** on `Circle`. -/
 theorem averagedTristramLevineSignature_trefoilSeifertMatrix (ω : Circle) :
     averagedTristramLevineSignature (trefoilSeifertMatrix.map ((↑) : ℤ → ℝ)) ω =

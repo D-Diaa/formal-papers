@@ -67,6 +67,7 @@ private lemma modSumCongr_eq_one_of_isEmpty_right {α β : Type*} [IsEmpty β]
   · rcases h : σ⁻¹ (.inl a) with a' | b'; · simp [Equiv.permCongr_apply, h]
     exact isEmptyElim b'
   · exact isEmptyElim b
+
 private lemma modSumCongr_eq_one_of_isEmpty_left {α β : Type*} [IsEmpty α]
     (q : Perm.ModSumCongr α β) : q = Quotient.mk'' 1 := by
   induction q using Quotient.inductionOn' with | h σ =>
@@ -75,44 +76,55 @@ private lemma modSumCongr_eq_one_of_isEmpty_left {α β : Type*} [IsEmpty α]
   ext (a | b); · exact isEmptyElim a
   rcases h : σ⁻¹ (.inr b) with a' | b'; · exact isEmptyElim a'
   simp [Equiv.permCongr_apply, h]
+
 private def sumSuccEquivLeft (k l : ℕ) : Fin (k + 1) ⊕ Fin l ≃ Option (Fin k ⊕ Fin l) where
   toFun | .inl i => (finSuccEquiv k i).map Sum.inl | .inr j => some (.inr j)
   invFun | none => .inl 0 | some (.inl i) => .inl i.succ | some (.inr j) => .inr j
   left_inv | .inl i => by cases i using Fin.cases <;> simp | .inr _ => rfl
   right_inv | none => rfl | some (.inl i) => by simp | some (.inr _) => rfl
+
 private def sumSuccEquivRight (k l : ℕ) : Fin k ⊕ Fin (l + 1) ≃ Option (Fin k ⊕ Fin l) where
   toFun | .inl i => some (.inl i) | .inr j => (finSuccEquiv l j).map Sum.inr
   invFun | none => .inr 0 | some (.inl i) => .inl i | some (.inr j) => .inr j.succ
   left_inv | .inl _ => rfl | .inr j => by cases j using Fin.cases <;> simp
   right_inv | none => rfl | some (.inl _) => rfl | some (.inr j) => by simp
+
 private def liftPermLeft {k l : ℕ} : Perm (Fin k ⊕ Fin l) →* Perm (Fin (k + 1) ⊕ Fin l) where
   toFun τ := (sumSuccEquivLeft k l).symm.permCongr τ.optionCongr
   map_one' := by ext x; simp [Equiv.permCongr_apply]
   map_mul' τ₁ τ₂ := by ext x; simp [Equiv.permCongr_apply, Perm.mul_apply, Option.map_map]
+
 private def liftPermRight {k l : ℕ} : Perm (Fin k ⊕ Fin l) →* Perm (Fin k ⊕ Fin (l + 1)) where
   toFun τ := (sumSuccEquivRight k l).symm.permCongr τ.optionCongr
   map_one' := by ext x; simp [Equiv.permCongr_apply]
   map_mul' τ₁ τ₂ := by ext x; simp [Equiv.permCongr_apply, Perm.mul_apply, Option.map_map]
+
 private theorem liftPermLeft_inl_zero {k l : ℕ} (τ : Perm (Fin k ⊕ Fin l)) :
     liftPermLeft τ (.inl 0) = .inl 0 := by simp [liftPermLeft, sumSuccEquivLeft, permCongr_apply]
+
 private theorem liftPermRight_inl {k l : ℕ} (τ : Perm (Fin k ⊕ Fin l)) (i : Fin k) :
     liftPermRight τ (.inl i) = (sumSuccEquivRight k l).symm (some (τ (.inl i))) := by
   simp [liftPermRight, sumSuccEquivRight, permCongr_apply]
+
 private theorem liftPermRight_inr_zero {k l : ℕ} (τ : Perm (Fin k ⊕ Fin l)) :
     liftPermRight τ (.inr 0) = .inr 0 := by simp [liftPermRight, sumSuccEquivRight, permCongr_apply]
+
 private theorem liftPermRight_inr_succ {k l : ℕ} (τ : Perm (Fin k ⊕ Fin l)) (j : Fin l) :
     liftPermRight τ (.inr j.succ) = (sumSuccEquivRight k l).symm (some (τ (.inr j))) := by
   simp [liftPermRight, sumSuccEquivRight, permCongr_apply]
+
 private theorem liftPermLeft_sumCongr {k l : ℕ} (tl : Perm (Fin k)) (tr : Perm (Fin l)) :
     liftPermLeft (Perm.sumCongr tl tr) =
       Perm.sumCongr ((finSuccEquiv k).symm.permCongr tl.optionCongr) tr := by
   ext (i | j); · cases i using Fin.cases <;> simp [liftPermLeft, sumSuccEquivLeft, permCongr_apply]
   simp [liftPermLeft, sumSuccEquivLeft, permCongr_apply]
+
 private theorem liftPermRight_sumCongr {k l : ℕ} (tl : Perm (Fin k)) (tr : Perm (Fin l)) :
     liftPermRight (Perm.sumCongr tl tr) =
       Perm.sumCongr tl ((finSuccEquiv l).symm.permCongr tr.optionCongr) := by
   ext (i | j); · simp [liftPermRight, sumSuccEquivRight, permCongr_apply]
   cases j using Fin.cases <;> simp [liftPermRight, sumSuccEquivRight, permCongr_apply]
+
 private theorem liftPermLeft_mem_range_iff {k l : ℕ} {τ : Perm (Fin k ⊕ Fin l)} :
     liftPermLeft τ ∈ (Perm.sumCongrHom (Fin (k + 1)) (Fin l)).range ↔
       τ ∈ (Perm.sumCongrHom (Fin k) (Fin l)).range := by
@@ -125,6 +137,7 @@ private theorem liftPermLeft_mem_range_iff {k l : ℕ} {τ : Perm (Fin k ⊕ Fin
   change liftPermLeft _ = liftPermLeft τ
   rw [← h, Perm.sumCongrHom_apply, liftPermLeft_sumCongr]; congr 1
   apply (finSuccEquiv k).permCongr.injective; ext y; simp [h0, Perm.mul_apply]
+
 private theorem liftPermRight_mem_range_iff {k l : ℕ} {τ : Perm (Fin k ⊕ Fin l)} :
     liftPermRight τ ∈ (Perm.sumCongrHom (Fin k) (Fin (l + 1))).range ↔
       τ ∈ (Perm.sumCongrHom (Fin k) (Fin l)).range := by
@@ -137,27 +150,33 @@ private theorem liftPermRight_mem_range_iff {k l : ℕ} {τ : Perm (Fin k ⊕ Fi
   change liftPermRight _ = liftPermRight τ
   rw [← h, Perm.sumCongrHom_apply, liftPermRight_sumCongr]; congr 1
   apply (finSuccEquiv l).permCongr.injective; ext y; simp [h0, Perm.mul_apply]
+
 private def shiftCycle (k l : ℕ) : Perm (Fin (k + 1) ⊕ Fin (l + 1)) :=
   finSumFinEquiv.symm.permCongr (Fin.cycleRange (finSumFinEquiv (.inr 0)))
+
 private theorem sign_shiftCycle (k l : ℕ) :
     Perm.sign (shiftCycle k l) = (-1) ^ (k + 1) := by simp [shiftCycle]
+
 private theorem shiftCycle_inr_zero (k l : ℕ) :
     shiftCycle k l (.inr 0) = .inl 0 := by
   have : NeZero (k + 1 + (l + 1)) := ⟨by omega⟩
   simp only [shiftCycle, Equiv.permCongr_apply, Equiv.symm_symm, Fin.cycleRange_self]
   exact finSumFinEquiv.symm_apply_eq.mpr (Fin.ext (by simp))
+
 private theorem finSumFinEquiv_shiftCycle_inl {k l : ℕ} (i : Fin (k + 1)) :
     finSumFinEquiv (shiftCycle k l (.inl i)) = Fin.succ (Fin.castAdd l i) := by
   simp only [shiftCycle, Equiv.permCongr_apply, Equiv.symm_symm, Equiv.apply_symm_apply,
     finSumFinEquiv_apply_left, finSumFinEquiv_apply_right]
   ext; rw [Fin.coe_cycleRange_of_lt]; · simp
   · simpa [Fin.lt_def] using i.isLt
+
 private theorem finSumFinEquiv_shiftCycle_inr_succ {k l : ℕ} (j : Fin l) :
     finSumFinEquiv (shiftCycle k l (.inr j.succ)) = Fin.succ (Fin.natAdd (k + 1) j) := by
   simp only [shiftCycle, Equiv.permCongr_apply, Equiv.symm_symm, Equiv.apply_symm_apply,
     finSumFinEquiv_apply_right]
   ext; rw [Fin.cycleRange_of_gt]; · simp; omega
   · simp [Fin.lt_def]
+
 private def modSumIsLeft {k l : ℕ} (q : Perm.ModSumCongr (Fin (k + 1)) (Fin (l + 1))) : Bool :=
   Quotient.liftOn' q (fun σ ↦ (σ⁻¹ (.inl 0)).isLeft) fun σ₁ σ₂ h ↦ by
     rw [QuotientGroup.leftRel_apply] at h
@@ -166,6 +185,7 @@ private def modSumIsLeft {k l : ℕ} (q : Perm.ModSumCongr (Fin (k + 1)) (Fin (l
     simp only [mul_inv_rev, Perm.coe_mul, Function.comp_apply] at happ
     rw [happ]
     rcases σ₁⁻¹ (.inl 0) with a | b <;> simp [Perm.sumCongrHom_apply, ← Perm.inv_def]
+
 private def modLeftEmb (k l : ℕ) :
     Perm.ModSumCongr (Fin k) (Fin (l + 1)) ↪ Perm.ModSumCongr (Fin (k + 1)) (Fin (l + 1)) where
   toFun := Quotient.map' liftPermLeft fun τ₁ τ₂ h ↦ by
@@ -177,6 +197,7 @@ private def modLeftEmb (k l : ℕ) :
     apply Quotient.sound'; have h' := Quotient.exact' h
     rw [QuotientGroup.leftRel_apply] at h' ⊢
     rwa [← map_inv, ← map_mul, liftPermLeft_mem_range_iff] at h'
+
 private theorem shiftCycle_liftPermRight_rel_iff {k l : ℕ}
     {τ₁ τ₂ : Perm (Fin (k + 1) ⊕ Fin l)} :
     QuotientGroup.leftRel (Perm.sumCongrHom (Fin (k + 1)) (Fin (l + 1))).range
@@ -184,6 +205,7 @@ private theorem shiftCycle_liftPermRight_rel_iff {k l : ℕ}
       QuotientGroup.leftRel (Perm.sumCongrHom (Fin (k + 1)) (Fin l)).range τ₁ τ₂ := by
   rw [QuotientGroup.leftRel_apply, QuotientGroup.leftRel_apply, mul_inv_rev, mul_assoc,
     inv_mul_cancel_left, ← map_inv, ← map_mul, liftPermRight_mem_range_iff]
+
 private def modRightEmb (k l : ℕ) :
     Perm.ModSumCongr (Fin (k + 1)) (Fin l) ↪ Perm.ModSumCongr (Fin (k + 1)) (Fin (l + 1)) where
   toFun := Quotient.map' (fun τ ↦ shiftCycle k l * liftPermRight τ) fun _ _ h ↦
@@ -192,12 +214,14 @@ private def modRightEmb (k l : ℕ) :
     induction q₁ using Quotient.inductionOn' with | h τ₁ =>
     induction q₂ using Quotient.inductionOn' with | h τ₂ =>
     exact Quotient.sound' (shiftCycle_liftPermRight_rel_iff.mp (Quotient.exact' h))
+
 private theorem modSumIsLeft_modLeftEmb {k l : ℕ}
     (q : Perm.ModSumCongr (Fin k) (Fin (l + 1))) :
     modSumIsLeft (modLeftEmb k l q) = true := by
   induction q using Quotient.inductionOn' with | h τ =>
   change ((liftPermLeft τ)⁻¹ (.inl 0)).isLeft = true
   rw [Perm.inv_eq_iff_eq.mpr (liftPermLeft_inl_zero τ).symm]; rfl
+
 private theorem modSumIsLeft_modRightEmb {k l : ℕ}
     (q : Perm.ModSumCongr (Fin (k + 1)) (Fin l)) :
     modSumIsLeft (modRightEmb k l q) = false := by
@@ -206,6 +230,7 @@ private theorem modSumIsLeft_modRightEmb {k l : ℕ}
   have h0 : (shiftCycle k l * liftPermRight τ) (.inr 0) = .inl 0 := by
     rw [Perm.mul_apply, liftPermRight_inr_zero, shiftCycle_inr_zero]
   rw [Perm.inv_eq_iff_eq.mpr h0.symm]; rfl
+
 private theorem map_modLeftEmb_eq_filter {k l : ℕ} :
     Finset.univ.map (modLeftEmb k l) =
       Finset.univ.filter (fun q ↦ modSumIsLeft q = true) := by
@@ -227,6 +252,7 @@ private theorem map_modLeftEmb_eq_filter {k l : ℕ} :
     change (liftPermLeft τ)⁻¹ * σ ∈ _
     exact hτ ▸ ⟨((swap 0 i₀)⁻¹, 1), by simp [σ', mul_assoc]⟩
   · simp [h0] at hq
+
 private theorem map_modRightEmb_eq_filter {k l : ℕ} :
     Finset.univ.map (modRightEmb k l) =
       Finset.univ.filter (fun q ↦ modSumIsLeft q = false) := by
@@ -251,6 +277,7 @@ private theorem map_modRightEmb_eq_filter {k l : ℕ} :
       ext y; simp [liftPermRight, τ, hnone, Perm.mul_apply]
     change (shiftCycle k l * liftPermRight τ)⁻¹ * σ ∈ _
     exact hτ ▸ ⟨(1, (swap 0 j₀)⁻¹), by simp [σ', mul_assoc]⟩
+
 private theorem vecCons_finSumFinEquiv_liftPermLeft {M : Type*} {k l : ℕ} (x : M)
     (w : Fin (k + 1 + l) → M) (y : Fin k ⊕ Fin (l + 1)) :
     Matrix.vecCons x w (finSumFinEquiv ((sumSuccEquivLeft k (l + 1)).symm (some y))) =
@@ -263,6 +290,7 @@ private theorem vecCons_finSumFinEquiv_liftPermLeft {M : Type*} {k l : ℕ} (x :
   · rw [show finSumFinEquiv ((sumSuccEquivLeft k (l + 1)).symm (some (.inr j))) =
       Fin.succ (Fin.cast hk (Fin.natAdd k j)) from Fin.ext (by simp [sumSuccEquivLeft]; omega),
       Matrix.cons_val_succ, finSumFinEquiv_apply_right]
+
 private theorem vecCons_finSumFinEquiv_shiftCycle_liftPermRight {M : Type*} {k l : ℕ}
     (x : M) (w : Fin (k + 1 + l) → M) (y : Fin (k + 1) ⊕ Fin l) :
     Matrix.vecCons x w
@@ -415,10 +443,12 @@ def pairedWedgeBilin {k l : ℕ} (B : N₁ →ₗ[R] N₂ →ₗ[R] N₃) :
     (φ : M [⋀^Fin k]→ₗ[R] N₁) (ψ : M [⋀^Fin l]→ₗ[R] N₂) :
     pairedWedge (B₁ - B₂) φ ψ = pairedWedge B₁ φ ψ - pairedWedge B₂ φ ψ := by
   rw [sub_eq_add_neg, add_pairedWedge, neg_pairedWedge, ← sub_eq_add_neg]
+
 private theorem pairedWedge_zsmul_left {k l : ℕ} (B : N₁ →ₗ[R] N₂ →ₗ[R] N₃) (n : ℤ)
     (φ : M [⋀^Fin k]→ₗ[R] N₁) (ψ : M [⋀^Fin l]→ₗ[R] N₂) :
     pairedWedge B (n • φ) ψ = n • pairedWedge B φ ψ :=
   congr($(_root_.map_zsmul (pairedWedgeBilin B) n φ) ψ)
+
 private theorem pairedWedge_zsmul_right {k l : ℕ} (B : N₁ →ₗ[R] N₂ →ₗ[R] N₃) (n : ℤ)
     (φ : M [⋀^Fin k]→ₗ[R] N₁) (ψ : M [⋀^Fin l]→ₗ[R] N₂) :
     pairedWedge B φ (n • ψ) = n • pairedWedge B φ ψ :=
@@ -526,6 +556,7 @@ theorem pairedWedge_zero_deg_right {k : ℕ} (B : N₁ →ₗ[R] N₂ →ₗ[R] 
 theorem pairedWedge_zero_deg_right_apply {k : ℕ} (B : N₁ →ₗ[R] N₂ →ₗ[R] N₃)
     (φ : M [⋀^Fin k]→ₗ[R] N₁) (ψ : M [⋀^Fin 0]→ₗ[R] N₂) (v : Fin k → M) :
     pairedWedge B φ ψ v = B (φ v) (ψ 0) := by simp
+
 /-- Pointwise evaluation of a paired wedge with a degree-`0` map on the left. -/
 @[simp]
 theorem pairedWedge_zero_deg_left_apply {l : ℕ} (B : N₁ →ₗ[R] N₂ →ₗ[R] N₃)
@@ -661,6 +692,7 @@ theorem curryLeft_pairedWedge {k l : ℕ} (B : N₁ →ₗ[R] N₂ →ₗ[R] N�
 theorem curryLeft_pairedWedge_zero_right {k : ℕ} (B : N₁ →ₗ[R] N₂ →ₗ[R] N₃)
     (φ : M [⋀^Fin (k + 1)]→ₗ[R] N₁) (ψ : M [⋀^Fin 0]→ₗ[R] N₂) (x : M) :
     (pairedWedge B φ ψ).curryLeft x = pairedWedge B (φ.curryLeft x) ψ := by simp
+
 /-- Specialization of interior contraction on `pairedWedge B φ ψ` when `φ` has degree `0`. -/
 theorem curryLeft_pairedWedge_zero_left {l : ℕ} (B : N₁ →ₗ[R] N₂ →ₗ[R] N₃)
     (φ : M [⋀^Fin 0]→ₗ[R] N₁) (ψ : M [⋀^Fin (l + 1)]→ₗ[R] N₂) (x : M) :

@@ -295,21 +295,30 @@ instance Semidirect.instSMul (ρ : Bimodule R L V) : SMul R ρ.Semidirect :=
 instance Semidirect.instInhabited (ρ : Bimodule R L V) : Inhabited ρ.Semidirect := ⟨0⟩
 
 @[simp] theorem Semidirect.zero_fst (ρ : Bimodule R L V) : (0 : ρ.Semidirect).fst = 0 := by rfl
+
 @[simp] theorem Semidirect.zero_snd (ρ : Bimodule R L V) : (0 : ρ.Semidirect).snd = 0 := by rfl
+
 @[simp] theorem Semidirect.add_fst (ρ : Bimodule R L V) (p q : ρ.Semidirect) :
     (p + q).fst = p.fst + q.fst := by rfl
+
 @[simp] theorem Semidirect.add_snd (ρ : Bimodule R L V) (p q : ρ.Semidirect) :
     (p + q).snd = p.snd + q.snd := by rfl
+
 @[simp] theorem Semidirect.sub_fst (ρ : Bimodule R L V) (p q : ρ.Semidirect) :
     (p - q).fst = p.fst - q.fst := by rfl
+
 @[simp] theorem Semidirect.sub_snd (ρ : Bimodule R L V) (p q : ρ.Semidirect) :
     (p - q).snd = p.snd - q.snd := by rfl
+
 @[simp] theorem Semidirect.neg_fst (ρ : Bimodule R L V) (p : ρ.Semidirect) :
     (-p).fst = -p.fst := by rfl
+
 @[simp] theorem Semidirect.neg_snd (ρ : Bimodule R L V) (p : ρ.Semidirect) :
     (-p).snd = -p.snd := by rfl
+
 @[simp] theorem Semidirect.smul_fst (ρ : Bimodule R L V) (c : R) (p : ρ.Semidirect) :
     (c • p).fst = c • p.fst := by rfl
+
 @[simp] theorem Semidirect.smul_snd (ρ : Bimodule R L V) (c : R) (p : ρ.Semidirect) :
     (c • p).snd = c • p.snd := by rfl
 

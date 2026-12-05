@@ -44,35 +44,46 @@ variable {m : ℕ} (A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ)
 /-- Dispersion matrix $\eta A_0 + \lambda A_1 + i B$. -/
 def dispersionMatrix (η : ℝ) (lam : ℂ) : Matrix (Fin m) (Fin m) ℂ :=
   (η : ℂ) • A₀ + lam • A₁ + Complex.I • B
+
 theorem dispersionMatrix_def (η : ℝ) (lam : ℂ) : dispersionMatrix A₀ A₁ B η lam =
     (η : ℂ) • A₀ + lam • A₁ + Complex.I • B := by simp only [dispersionMatrix]
+
 @[simp, grind =] theorem dispersionMatrix_apply (η : ℝ) (lam : ℂ) (i j : Fin m) :
     dispersionMatrix A₀ A₁ B η lam i j = (η : ℂ) * A₀ i j + lam * A₁ i j + Complex.I * B i j := by
   simp [dispersionMatrix]
+
 /-- Transpose symmetry of `dispersionMatrix` when $A_0, A_1, B$ are symmetric. -/
 theorem dispersionMatrix_isSymm {m : ℕ} {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ} (hA₀ : A₀.IsSymm)
     (hA₁ : A₁.IsSymm) (hB : B.IsSymm) (η : ℝ) (lam : ℂ) :
     (dispersionMatrix A₀ A₁ B η lam).IsSymm := by
   rw [dispersionMatrix_def, Matrix.IsSymm]; simp [hA₀.eq, hA₁.eq, hB.eq]
+
 /-- Half-space ODE system matrix $\mathfrak{A}(\eta) = -A_1^{-1}(\eta A_0 + i B)$. -/
 def halfSpaceSystemMatrix (η : ℝ) : Matrix (Fin m) (Fin m) ℂ :=
   -A₁⁻¹ * ((η : ℂ) • A₀ + Complex.I • B)
+
 theorem halfSpaceSystemMatrix_def (η : ℝ) : halfSpaceSystemMatrix A₀ A₁ B η =
     -A₁⁻¹ * ((η : ℂ) • A₀ + Complex.I • B) := by simp only [halfSpaceSystemMatrix]
+
 /-- Dispersion polynomial $P_\eta(\lambda) = \det(\lambda I - \mathfrak{A}(\eta))$. -/
 def dispersionPoly (η : ℝ) : Polynomial ℂ := (halfSpaceSystemMatrix A₀ A₁ B η).charpoly
+
 theorem dispersionPoly_def (η : ℝ) :
     dispersionPoly A₀ A₁ B η = (halfSpaceSystemMatrix A₀ A₁ B η).charpoly := by
   simp only [dispersionPoly]
+
 /-- `dispersionPoly A₀ A₁ B η` is monic. -/
 theorem dispersionPoly_monic (η : ℝ) : (dispersionPoly A₀ A₁ B η).Monic :=
   dispersionPoly_def A₀ A₁ B η ▸ charpoly_monic _
+
 /-- `dispersionPoly A₀ A₁ B η` has degree $m$. -/
 theorem dispersionPoly_natDegree (η : ℝ) : (dispersionPoly A₀ A₁ B η).natDegree = m := by
   rw [dispersionPoly_def, charpoly_natDegree_eq_dim, Fintype.card_fin]
+
 /-- Over $\mathbb{C}$, `dispersionPoly A₀ A₁ B η` has $m$ roots counted with multiplicity. -/
 theorem dispersionPoly_roots_card (η : ℝ) : (dispersionPoly A₀ A₁ B η).roots.card = m := by
   rw [← (IsAlgClosed.splits _).natDegree_eq_card_roots, dispersionPoly_natDegree]
+
 /-- Factorization $M(\eta, \lambda) = A_1(\lambda I - \mathfrak{A}(\eta))$. -/
 theorem dispersionMatrix_eq_mul_sub (hA₁ : IsUnit A₁.det) (η : ℝ) (lam : ℂ) :
     dispersionMatrix A₀ A₁ B η lam =
@@ -80,15 +91,18 @@ theorem dispersionMatrix_eq_mul_sub (hA₁ : IsUnit A₁.det) (η : ℝ) (lam : 
   rw [dispersionMatrix_def, halfSpaceSystemMatrix_def, Matrix.neg_mul, Matrix.mul_sub,
     Matrix.mul_neg, sub_neg_eq_add, ← mul_assoc, mul_nonsing_inv _ hA₁, one_mul,
     show A₁ * scalar (Fin m) lam = lam • A₁ by ext i j; simp [scalar_apply, mul_comm]]; abel
+
 /-- Determinant identity $\det M(\eta, \lambda) = \det(A_1)\, P_\eta(\lambda)$. -/
 theorem dispersionMatrix_det_eq_mul_eval (hA₁ : IsUnit A₁.det) (η : ℝ) (lam : ℂ) :
     (dispersionMatrix A₀ A₁ B η lam).det = A₁.det * (dispersionPoly A₀ A₁ B η).eval lam := by
   rw [dispersionMatrix_eq_mul_sub A₀ A₁ B hA₁ η lam, det_mul, dispersionPoly_def, eval_charpoly]
+
 /-- Characterization of $\det M(\eta, \lambda) = 0$ as a root of `dispersionPoly`. -/
 theorem dispersionMatrix_det_eq_zero_iff (hA₁ : IsUnit A₁.det) (η : ℝ) (lam : ℂ) :
     (dispersionMatrix A₀ A₁ B η lam).det = 0 ↔ (dispersionPoly A₀ A₁ B η).IsRoot lam := by
   rw [dispersionMatrix_det_eq_mul_eval A₀ A₁ B hA₁ η lam, mul_eq_zero,
     or_iff_right hA₁.ne_zero, IsRoot]
+
 /-- Characterization of $\det M(\eta, \lambda) = 0$ via `(dispersionPoly ...).roots`. -/
 theorem dispersionMatrix_det_eq_zero_iff_mem_roots (hA₁ : IsUnit A₁.det) (η : ℝ) (lam : ℂ) :
     (dispersionMatrix A₀ A₁ B η lam).det = 0 ↔ lam ∈ (dispersionPoly A₀ A₁ B η).roots := by
@@ -101,26 +115,33 @@ variable {m : ℕ}
 /-- **1-shock signature condition**: $A_1$ is invertible Hermitian with signature $m - 2$. -/
 def IsOneShockSignature (A₁ : Matrix (Fin m) (Fin m) ℂ) : Prop :=
   ∃ hA₁ : A₁.IsHermitian, IsUnit A₁.det ∧ hA₁.signature = (m : ℤ) - 2
+
 theorem isOneShockSignature_iff (A₁ : Matrix (Fin m) (Fin m) ℂ) : IsOneShockSignature A₁ ↔
     ∃ hA₁ : A₁.IsHermitian, IsUnit A₁.det ∧ hA₁.signature = (m : ℤ) - 2 := by
   simp only [IsOneShockSignature]
+
 theorem isOneShockSignature_iff_of_isHermitian {A₁ : Matrix (Fin m) (Fin m) ℂ}
     (hA₁ : A₁.IsHermitian) :
     IsOneShockSignature A₁ ↔ IsUnit A₁.det ∧ hA₁.signature = (m : ℤ) - 2 := by
   rw [isOneShockSignature_iff]; exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hA₁, h⟩⟩
+
 theorem IsOneShockSignature.isHermitian {A₁ : Matrix (Fin m) (Fin m) ℂ}
     (h : IsOneShockSignature A₁) : A₁.IsHermitian := (isOneShockSignature_iff A₁).mp h |>.1
+
 theorem IsOneShockSignature.isUnit_det {A₁ : Matrix (Fin m) (Fin m) ℂ}
     (h : IsOneShockSignature A₁) : IsUnit A₁.det := (isOneShockSignature_iff A₁).mp h |>.2.1
+
 theorem IsOneShockSignature.signature_eq {A₁ : Matrix (Fin m) (Fin m) ℂ}
     (h : IsOneShockSignature A₁) : h.isHermitian.signature = (m : ℤ) - 2 :=
   (isOneShockSignature_iff A₁).mp h |>.2.2
+
 /-- Congruence invariance of `IsOneShockSignature` under $A_1 \mapsto P A_1 P^{\mathrm{H}}$. -/
 theorem IsOneShockSignature.congr {A₁ P : Matrix (Fin m) (Fin m) ℂ} (hP : IsUnit P.det)
     (h : IsOneShockSignature A₁) : IsOneShockSignature (P * A₁ * Pᴴ) :=
   (isOneShockSignature_iff_of_isHermitian (isHermitian_mul_mul_conjTranspose P h.isHermitian)).mpr
     ⟨by simpa [det_mul, det_conjTranspose] using (hP.mul h.isUnit_det).mul hP.star,
      by rw [IsHermitian.signature_congr hP h.isHermitian, h.signature_eq]⟩
+
 /-- `IsOneShockSignature A₁` yields a unique negative eigenvalue index, all others positive. -/
 theorem IsOneShockSignature.exists_unique_neg_eigenvalue {A₁ : Matrix (Fin m) (Fin m) ℂ}
     (h : IsOneShockSignature A₁) : ∃! i₀ : Fin m, h.isHermitian.eigenvalues i₀ < 0 ∧
@@ -147,6 +168,7 @@ private lemma im_star_dotProduct_mulVec_eq_zero {M : Matrix (Fin m) (Fin m) ℂ}
   have hs : star (star v ⬝ᵥ (M *ᵥ v)) = star v ⬝ᵥ (M *ᵥ v) := by
     conv_lhs => rw [star_dotProduct, star_star, star_mulVec, ← dotProduct_mulVec, hM.eq]
   have him := congrArg Complex.im hs; simp only [Complex.star_def, conj_im] at him; linarith
+
 /-- **Hersh's Lemma (imaginary axis nonvanishing):** `dispersionMatrix` is nonsingular on
 $\mathrm{Re}\,\lambda = 0$. -/
 theorem dispersionMatrix_det_ne_zero_of_re_eq_zero {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ}
@@ -159,12 +181,14 @@ theorem dispersionMatrix_det_ne_zero_of_re_eq_zero {A₀ A₁ B : Matrix (Fin m)
     im_star_dotProduct_mulVec_eq_zero hA₀.1 v, im_star_dotProduct_mulVec_eq_zero hA₁ v,
     im_star_dotProduct_mulVec_eq_zero hB v] at h1
   nlinarith [show 0 < (star v ⬝ᵥ (A₀ *ᵥ v)).re from by simpa using hA₀.re_dotProduct_pos hv]
+
 /-- Every root of `dispersionPoly A₀ A₁ B η` has nonzero real part under Hersh's hypotheses. -/
 theorem hersh_root_re_ne_zero {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ} (hA₀ : A₀.PosDef)
     (hA₁ : IsOneShockSignature A₁) (hB : B.IsHermitian) {η : ℝ} (hη : 0 < η) {z : ℂ}
     (hz : z ∈ (dispersionPoly A₀ A₁ B η).roots) : z.re ≠ 0 :=
   fun hre ↦ dispersionMatrix_det_ne_zero_of_re_eq_zero hA₀ hA₁.isHermitian hB hη hre
     ((dispersionMatrix_det_eq_zero_iff_mem_roots A₀ A₁ B hA₁.isUnit_det η z).mpr hz)
+
 private lemma exists_posDef_factor {A₀ : Matrix (Fin m) (Fin m) ℂ} (hA₀ : A₀.PosDef) :
     ∃ S : Matrix (Fin m) (Fin m) ℂ, IsUnit S.det ∧ S * Sᴴ = A₀ := by
   let U := (hA₀.1.eigenvectorUnitary : Matrix (Fin m) (Fin m) ℂ)
@@ -178,6 +202,7 @@ private lemma exists_posDef_factor {A₀ : Matrix (Fin m) (Fin m) ℂ} (hA₀ : 
       simp [D, h, ← ofReal_mul, Real.mul_self_sqrt (hA₀.eigenvalues_pos _).le]
   rw [conjTranspose_mul, mul_assoc, ← mul_assoc D Dᴴ Uᴴ, hDD, ← mul_assoc]
   simpa [U, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using hA₀.1.spectral_theorem.symm
+
 private lemma hersh_unstable_root_count_zero {A₀ A₁ : Matrix (Fin m) (Fin m) ℂ}
     (hA₀ : A₀.PosDef) (hA₁ : IsOneShockSignature A₁) {η : ℝ} (hη : 0 < η) :
     (dispersionPoly A₀ A₁ 0 η).roots.countP (fun z : ℂ ↦ 0 < z.re) = 1 := by
@@ -219,6 +244,7 @@ private lemma hersh_unstable_root_count_zero {A₀ A₁ : Matrix (Fin m) (Fin m)
     ⟨by simpa using div_pos_of_neg_of_neg (neg_lt_zero.mpr hη) hi₀.1, fun i hi ↦ by_contra
       fun hn ↦ (div_neg_of_neg_of_pos (neg_lt_zero.mpr hη) (hi₀.2 i hn)).not_gt
         (by simpa using hi)⟩⟩
+
 private lemma countP_eq_of_rel {α : Type*} {R : α → α → Prop} {s t : Multiset α}
     (hrel : s.Rel R t) {p : α → Prop} [DecidablePred p]
     (himp : ∀ a ∈ s, ∀ b ∈ t, R a b → (p a ↔ p b)) : s.countP p = t.countP p := by
@@ -227,6 +253,7 @@ private lemma countP_eq_of_rel {α : Type*} {R : α → α → Prop} {s t : Mult
   | @cons a b _ _ hab _ ih => simp only [Multiset.countP_cons, ih fun x hx y hy ↦
       himp x (Multiset.mem_cons_of_mem hx) y (Multiset.mem_cons_of_mem hy),
       himp a (by simp) b (by simp) hab]
+
 /-- **Hersh's Lemma (unstable root count):** `dispersionPoly` has $1$ root with
 $\mathrm{Re}\,z > 0$. -/
 theorem hersh_unstable_root_count {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ}
@@ -265,6 +292,7 @@ theorem hersh_unstable_root_count {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ}
       simp [countPos, F],
     hloc.apply_eq_of_isPreconnected isPreconnected_univ (Set.mem_univ 1) (Set.mem_univ 0)]
   simpa [countPos, F] using hersh_unstable_root_count_zero hA₀ hA₁ hη
+
 /-- **Hersh's Lemma (stable root count):** `dispersionPoly` has $m - 1$ roots with
 $\mathrm{Re}\,z < 0$. -/
 theorem hersh_stable_root_count {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ}
@@ -278,6 +306,7 @@ theorem hersh_stable_root_count {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ}
       (hersh_root_re_ne_zero hA₀ hA₁ hB hη hz), fun h ↦ not_lt.mpr h.le⟩
   simp only [Multiset.card_add, ← Multiset.countP_eq_card_filter,
     hersh_unstable_root_count hA₀ hA₁ hB hη, hcongr, dispersionPoly_roots_card] at hsplit; omega
+
 /-- **Hersh's Lemma (unique unstable mode):** unique $\lambda \in \mathbb{C}$ with
 $\mathrm{Re}\,\lambda > 0$ and $\det M(\eta, \lambda) = 0$. -/
 theorem existsUnique_hersh_unstable_root {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ}
@@ -300,21 +329,26 @@ $U'(x_1) = \mathfrak{A} U(x_1)$ on $[0, \infty)$ with $U(0) = U_0$ admits a boun
 def IsBoundedHalfSpaceMode (𝔄 : Matrix (Fin m) (Fin m) ℂ) (U₀ : Fin m → ℂ) : Prop :=
   ∃ U : ℝ → (Fin m → ℂ), (∀ x₁ : ℝ, 0 ≤ x₁ → HasDerivAt U (𝔄 *ᵥ U x₁) x₁) ∧
     U 0 = U₀ ∧ Bornology.IsBounded (Set.range (fun x₁ : ℝ ↦ U (max 0 x₁)))
+
 theorem isBoundedHalfSpaceMode_iff (𝔄 : Matrix (Fin m) (Fin m) ℂ) (U₀ : Fin m → ℂ) :
     IsBoundedHalfSpaceMode 𝔄 U₀ ↔
       ∃ U : ℝ → (Fin m → ℂ), (∀ x₁ : ℝ, 0 ≤ x₁ → HasDerivAt U (𝔄 *ᵥ U x₁) x₁) ∧
         U 0 = U₀ ∧ Bornology.IsBounded (Set.range (fun x₁ : ℝ ↦ U (max 0 x₁))) := by
   simp only [IsBoundedHalfSpaceMode]
+
 private lemma scalar_mulVec (c : ℂ) (v : Fin m → ℂ) : scalar (Fin m) c *ᵥ v = c • v := by
   ext i; simp [scalar_apply]
+
 private lemma hasDerivAt_exp_smul_clm (T : (Fin m → ℂ) →L[ℂ] (Fin m → ℂ))
     (v : Fin m → ℂ) (s : ℝ) :
     HasDerivAt (fun r : ℝ ↦ NormedSpace.exp (r • T) v) (T (NormedSpace.exp (s • T) v)) s := by
   convert ((ContinuousLinearMap.apply ℂ (Fin m → ℂ) v).restrictScalars
     ℝ).hasFDerivAt.comp_hasDerivAt s (hasDerivAt_exp_smul_const' T s) <;> simp
+
 private lemma hasDerivAt_complex_exp_real_mul (z : ℂ) (s : ℝ) :
     HasDerivAt (fun r : ℝ ↦ Complex.exp (z * (r : ℂ))) (z * Complex.exp (z * (s : ℂ))) s := by
   simpa only [exp_eq_exp_ℂ, real_smul, mul_comm] using hasDerivAt_exp_smul_const' z s
+
 private lemma exp_decay_of_root_list (T : (Fin m → ℂ) →L[ℂ] (Fin m → ℂ)) :
     ∀ L : List ℂ, (∀ μ ∈ L, μ.re < 0) → ∃ α > (0 : ℝ), ∀ v : Fin m → ℂ,
       (aeval T (L.map (fun μ ↦ X - C μ)).prod) v = 0 →
@@ -377,6 +411,7 @@ private lemma exp_decay_of_root_list (T : (Fin m → ℂ) →L[ℂ] (Fin m → �
           have : C' * (x * Real.exp (-α * x)) ≤ C' / α :=
             (mul_le_mul_of_nonneg_left hx_exp hC'0).trans_eq (by ring)
           nlinarith [Real.exp_pos (-α * x), norm_nonneg v, hexp_mu]
+
 private lemma vecMul_halfSpaceSystemMatrix_eq {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ}
     (hA₁ : IsUnit A₁.det) {η : ℝ} {lamPlus : ℂ} {X : Fin m → ℂ}
     (hXmul : vecMul X (dispersionMatrix A₀ A₁ B η lamPlus) = 0) :
@@ -385,12 +420,14 @@ private lemma vecMul_halfSpaceSystemMatrix_eq {A₀ A₁ B : Matrix (Fin m) (Fin
       0 := by rw [vecMul_vecMul, ← dispersionMatrix_eq_mul_sub A₀ A₁ B hA₁ η lamPlus, hXmul]
   rwa [vecMul_sub, show vecMul (vecMul X A₁) (scalar (Fin m) lamPlus) = lamPlus • vecMul X A₁ by
     ext j; simp [vecMul, scalar_apply, mul_comm], sub_eq_zero, eq_comm] at h1
+
 private lemma dispersionMatrix_det_sub_eq_zero {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ}
     (hA₁ : IsUnit A₁.det) {η : ℝ} {lamPlus : ℂ}
     (hdet : (dispersionMatrix A₀ A₁ B η lamPlus).det = 0) :
     (scalar (Fin m) lamPlus - halfSpaceSystemMatrix A₀ A₁ B η).det = 0 := by
   rw [dispersionMatrix_det_eq_mul_eval A₀ A₁ B hA₁ η lamPlus, dispersionPoly_def,
     eval_charpoly] at hdet; exact (mul_eq_zero.mp hdet).resolve_left hA₁.ne_zero
+
 private lemma simple_root_ker_range_info (𝔄 : Matrix (Fin m) (Fin m) ℂ) {lamPlus : ℂ}
     (hdet : (scalar (Fin m) lamPlus - 𝔄).det = 0)
     (hsimple : (derivative 𝔄.charpoly).eval lamPlus ≠ 0) :
@@ -432,6 +469,7 @@ private lemma simple_root_ker_range_info (𝔄 : Matrix (Fin m) (Fin m) ℂ) {la
         ← charpoly_toLin', LinearMap.aeval_self_charpoly, LinearMap.zero_apply]
     exact (smul_eq_zero.mp (h1.symm.trans h2)).resolve_left hq_eval
   exact ⟨q, hPq, hq_eval, le_antisymm hker_le hker_pos, hdisj, hann⟩
+
 private lemma dotProduct_aeval_eq (𝔄 : Matrix (Fin m) (Fin m) ℂ) (Y : Fin m → ℂ)
     {lam : ℂ} (hY : vecMul Y 𝔄 = lam • Y) (r : Polynomial ℂ) (u : Fin m → ℂ) :
     Y ⬝ᵥ (aeval 𝔄.toLin' r u) = r.eval lam * (Y ⬝ᵥ u) := by
@@ -441,6 +479,7 @@ private lemma dotProduct_aeval_eq (𝔄 : Matrix (Fin m) (Fin m) ℂ) (Y : Fin m
   | monomial _ _ ih =>
     intro u; rw [pow_succ, ← mul_assoc, aeval_mul, mul_apply_eq_comp, aeval_X, ih, toLin'_apply,
       dotProduct_mulVec, hY, smul_dotProduct, smul_eq_mul]; simp [mul_assoc]
+
 /-- **1-Shock Bounded Half-Space Mode Characterization:** at a simple unstable root $\lambda^+$
 with left nullvector $X \neq 0$, $U_0$ gives a bounded mode iff $(A_1 U_0) \cdot X = 0$. -/
 theorem oneShock_isBoundedHalfSpaceMode_iff {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ}
@@ -541,10 +580,13 @@ variable (M : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) (row₀ : Fin (m + 1) → 
 /-- The **Lopatinski matrix** obtained by replacing row `0` of $M$ with `row₀`. -/
 def lopatinskiMatrix : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ :=
   Matrix.of fun i j ↦ if i = 0 then row₀ j else M i j
+
 theorem lopatinskiMatrix_def : lopatinskiMatrix M row₀ =
     Matrix.of fun i j ↦ if i = 0 then row₀ j else M i j := by simp only [lopatinskiMatrix]
+
 @[simp] theorem lopatinskiMatrix_apply_zero (j : Fin (m + 1)) :
     lopatinskiMatrix M row₀ 0 j = row₀ j := by simp [lopatinskiMatrix]
+
 @[simp] theorem lopatinskiMatrix_apply_succ (i : Fin m) (j : Fin (m + 1)) :
     lopatinskiMatrix M row₀ i.succ j = M i.succ j := by simp [lopatinskiMatrix, Fin.succ_ne_zero]
 end LopatinskiDefs
@@ -577,6 +619,7 @@ theorem lopatinskiMatrix_det_ne_zero_iff (M : Matrix (Fin (m + 1)) (Fin (m + 1))
   obtain ⟨c, rfl⟩ := hvker
   rw [dotProduct_smul, smul_eq_mul] at h0
   exact (mul_eq_zero.mp h0).resolve_left fun hc0 ↦ hv (by simp [hc0])
+
 private lemma dispersionMatrix_finrank_ker_eq_one {A₀ A₁ B : Matrix (Fin m) (Fin m) ℂ}
     (hA₁ : IsUnit A₁.det) {η : ℝ} {lamPlus : ℂ}
     (hdet : (dispersionMatrix A₀ A₁ B η lamPlus).det = 0)
@@ -594,6 +637,7 @@ private lemma dispersionMatrix_finrank_ker_eq_one {A₀ A₁ B : Matrix (Fin m) 
       dispersionMatrix_eq_mul_sub A₀ A₁ B hA₁ η lamPlus, ← mulVec_mulVec, hmul, sub_mulVec,
       scalar_mulVec, LinearMap.sub_apply, toLin'_apply, LinearMap.smul_apply, LinearMap.id_apply,
       sub_eq_zero, eq_comm]; rfl]
+
 private lemma dotProduct_mulVec_ne_zero_iff (A₁ : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ)
     {B_bdy : Matrix (Fin m) (Fin (m + 1)) ℂ} {U₀ X : Fin (m + 1) → ℂ} (hU₀ : U₀ ≠ 0)
     (hBbdy : ∀ v : Fin (m + 1) → ℂ, B_bdy *ᵥ v = 0 ↔ ∃ c : ℂ, v = c • U₀) :
@@ -602,6 +646,7 @@ private lemma dotProduct_mulVec_ne_zero_iff (A₁ : Matrix (Fin (m + 1)) (Fin (m
   refine ⟨fun hne v hvB hvdot ↦ ?_, fun hfor hz ↦ hU₀ (hfor U₀ ((hBbdy U₀).mpr ⟨1, by simp⟩) hz)⟩
   obtain ⟨c, rfl⟩ := (hBbdy v).mp hvB; rw [mulVec_smul, smul_dotProduct, smul_eq_mul] at hvdot
   simp [(mul_eq_zero.mp hvdot).resolve_right hne]
+
 /-- **1-Shock Lopatinski Determinant (symmetric case):** $\det \mathfrak{L}(M, A_1 U_0) \neq 0$
 iff no nonzero $v \in \ker B_{\mathrm{bdy}}$ satisfies $(A_1 v) \cdot X = 0$. -/
 theorem oneShock_lopatinskiDet_ne_zero_iff {A₀ A₁ B : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ}
@@ -618,6 +663,7 @@ theorem oneShock_lopatinskiDet_ne_zero_iff {A₀ A₁ B : Matrix (Fin (m + 1)) (
   rw [lopatinskiMatrix_det_ne_zero_iff M (dispersionMatrix_finrank_ker_eq_one hA₁ hdet hsimple)
     hXmul hX0 hX (by rw [← vecMul_transpose, hMsymm.eq, hXmul]) (A₁ *ᵥ U₀),
     dotProduct_mulVec_ne_zero_iff A₁ hU₀ hBbdy]
+
 /-- **1-Shock Lopatinski Determinant vs. Bounded Modes (symmetric case):**
 $\det \mathfrak{L}(M, A_1 U_0) \neq 0$ iff $\ker B_{\mathrm{bdy}}$ has no nonzero bounded mode. -/
 theorem oneShock_lopatinskiDet_ne_zero_iff_noBoundedMode {A₀ A₁ B :
@@ -635,6 +681,7 @@ theorem oneShock_lopatinskiDet_ne_zero_iff_noBoundedMode {A₀ A₁ B :
   rw [oneShock_lopatinskiDet_ne_zero_iff hA₁.isUnit_det hdet hsimple hMsymm hX hXmul hX0 hU₀ hBbdy]
   exact forall₂_congr fun v _ ↦ by
     rw [oneShock_isBoundedHalfSpaceMode_iff hA₀ hA₁ hB hη hre hdet hsimple hX hXmul v]
+
 /-- **1-Shock Lopatinski Determinant (general non-symmetric Hermitian case):**
 $\det \mathfrak{L}(M^{\top}, A_1 U_0) \neq 0$ iff $\ker B_{\mathrm{bdy}}$ has no nonzero
 bounded mode. -/
@@ -673,6 +720,7 @@ private lemma signature_eq_of_map_diagonal {m : ℕ} {M : Matrix (Fin m) (Fin m)
     (hM : M.IsHermitian) (d : Fin m → ℝ) (hdiag : M = (diagonal d).map ((↑) : ℝ → ℂ)) :
     hM.signature = ∑ i : Fin m, if 0 < d i then (1 : ℤ) else if d i < 0 then -1 else 0 := by
   subst hdiag; rw [IsHermitian.signature_map_ofReal, signature_diagonal]
+
 /-- Base case (`1 × 1` scalar transport): $A_1 = -1$ satisfies `IsOneShockSignature`. -/
 theorem scalarTransport_isOneShockSignature :
     IsOneShockSignature (-1 : Matrix (Fin 1) (Fin 1) ℂ) := by
@@ -681,6 +729,7 @@ theorem scalarTransport_isOneShockSignature :
   refine (isOneShockSignature_iff_of_isHermitian hA₁).mpr ⟨by simp, ?_⟩
   rw [signature_eq_of_map_diagonal hA₁ (fun _ ↦ (-1 : ℝ))
     (by ext i j; fin_cases i; fin_cases j; simp)]; norm_num
+
 /-- Base case (`1 × 1` scalar transport): $\lambda^+ = \eta$ is the unique unstable root. -/
 theorem scalarTransport_existsUnique_unstable_root {η : ℝ} (hη : 0 < η) :
     (∃! lam : ℂ, 0 < lam.re ∧
@@ -690,6 +739,7 @@ theorem scalarTransport_existsUnique_unstable_root {η : ℝ} (hη : 0 < η) :
   ⟨existsUnique_hersh_unstable_root (PosDef.one : (1 : Matrix (Fin 1) (Fin 1) ℂ).PosDef)
     scalarTransport_isOneShockSignature isHermitian_zero hη,
     by simpa using hη, by simp [dispersionMatrix_def]⟩
+
 /-- Base case (`2 × 2` symmetric system): $A_1 = \mathrm{diag}(1, -1)$ has 1-shock signature. -/
 theorem twoByTwoSymmetric_isOneShockSignature :
     IsOneShockSignature (diagonal (fun i : Fin 2 ↦ if i = 0 then (1 : ℂ) else -1)) := by
@@ -699,6 +749,7 @@ theorem twoByTwoSymmetric_isOneShockSignature :
   refine (isOneShockSignature_iff_of_isHermitian hA₁).mpr ⟨by simp [Fin.prod_univ_two], ?_⟩
   rw [signature_eq_of_map_diagonal hA₁ d (by ext i j; fin_cases i <;> fin_cases j <;> simp [d])]
   simp [d, Fin.sum_univ_two]; norm_num
+
 /-- Base case (`2 × 2` symmetric system): $\lambda^+ = \eta$ is the unique unstable root. -/
 theorem twoByTwoSymmetric_existsUnique_unstable_root {η : ℝ} (hη : 0 < η) :
     let A₁ : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -710,6 +761,7 @@ theorem twoByTwoSymmetric_existsUnique_unstable_root {η : ℝ} (hη : 0 < η) :
   ⟨existsUnique_hersh_unstable_root (PosDef.one : (1 : Matrix (Fin 2) (Fin 2) ℂ).PosDef)
     twoByTwoSymmetric_isOneShockSignature isHermitian_zero hη,
     by simpa using hη, by simp [dispersionMatrix_def, det_fin_two]⟩
+
 /-- Sharpness: $A_1 = I_2$ fails `IsOneShockSignature` and gives $0$ unstable roots. -/
 theorem twoByTwoIdentity_sharpness {η : ℝ} (hη : 0 < η) :
     ¬ IsOneShockSignature (1 : Matrix (Fin 2) (Fin 2) ℂ) ∧

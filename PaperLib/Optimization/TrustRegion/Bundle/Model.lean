@@ -122,6 +122,7 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 /-- Axiom $(M_2)$: for every $x \in E$, $f(y) \le \phi(y, x) + o(\|y - x\|)$ as $y \to x$. -/
 @[expose] def IsFirstOrderModelM2 (f : E → ℝ) (φ : E → E → ℝ) : Prop :=
   ∀ x : E, ∀ ε > (0 : ℝ), ∀ᶠ y in 𝓝 x, f y ≤ φ y x + ε * ‖y - x‖
+
 @[grind =] theorem isFirstOrderModelM2_iff {f : E → ℝ} {φ : E → E → ℝ} :
     IsFirstOrderModelM2 f φ ↔
       ∀ x : E, ∀ ε > (0 : ℝ), ∀ᶠ y in 𝓝 x, f y ≤ φ y x + ε * ‖y - x‖ := Iff.rfl
@@ -130,6 +131,7 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 $f(y) \le \phi(y, x') + o(\|y - x'\|)$. -/
 @[expose] def IsStrictFirstOrderModelM2 (f : E → ℝ) (φ : E → E → ℝ) : Prop :=
   ∀ x : E, ∀ ε > (0 : ℝ), ∀ᶠ p : E × E in 𝓝 (x, x), f p.1 ≤ φ p.1 p.2 + ε * ‖p.1 - p.2‖
+
 @[grind =] theorem isStrictFirstOrderModelM2_iff {f : E → ℝ} {φ : E → E → ℝ} :
     IsStrictFirstOrderModelM2 f φ ↔
       ∀ x : E, ∀ ε > (0 : ℝ), ∀ᶠ p : E × E in 𝓝 (x, x), f p.1 ≤ φ p.1 p.2 + ε * ‖p.1 - p.2‖ :=
@@ -144,6 +146,7 @@ theorem IsStrictFirstOrderModelM2.toIsFirstOrderModelM2 {f : E → ℝ} {φ : E 
 /-- Axiom $(M_3)$: joint upper semicontinuity of $(y, x) \mapsto \phi(y, x)$ on $E \times E$. -/
 @[expose] def IsFirstOrderModelM3 (φ : E → E → ℝ) : Prop :=
   UpperSemicontinuous (fun p : E × E ↦ φ p.1 p.2)
+
 @[simp, grind =] theorem isFirstOrderModelM3_iff {φ : E → E → ℝ} :
     IsFirstOrderModelM3 φ ↔ UpperSemicontinuous (fun p : E × E ↦ φ p.1 p.2) := Iff.rfl
 
@@ -210,11 +213,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- First-variable convex subdifferential $\partial_1 \phi(y, x)$ of $\phi$ at $(y, x)$. -/
 @[expose] def firstVarSubdiff (φ : E → E → ℝ) (y x : E) : Set E :=
   {g : E | ∀ z : E, φ y x + ⟪g, z - y⟫_ℝ ≤ φ z x}
+
 /-- Definitional unfolding of `PaperLib.BundleTrustRegion.firstVarSubdiff`. -/
 theorem firstVarSubdiff_def (φ : E → E → ℝ) (y x : E) :
     firstVarSubdiff φ y x = {g : E | ∀ z : E, φ y x + ⟪g, z - y⟫_ℝ ≤ φ z x} := rfl
+
 @[grind =] theorem mem_firstVarSubdiff_iff {φ : E → E → ℝ} {y x g : E} :
     g ∈ firstVarSubdiff φ y x ↔ ∀ z : E, φ y x + ⟪g, z - y⟫_ℝ ≤ φ z x := Iff.rfl
+
 theorem zero_mem_firstVarSubdiff_iff {φ : E → E → ℝ} {y x : E} :
     (0 : E) ∈ firstVarSubdiff φ y x ↔ ∀ z : E, φ y x ≤ φ z x := by simp [mem_firstVarSubdiff_iff]
 
@@ -235,6 +241,7 @@ $\partial_1 \phi(x, x) \subseteq \partial_C^H f(x)$ for every $x \in E$. -/
 @[expose] def IsFirstOrderModelM1 (f : E → ℝ) (φ : E → E → ℝ) : Prop :=
   (∀ x : E, ConvexOn ℝ Set.univ (fun y ↦ φ y x)) ∧ (∀ x : E, φ x x = f x) ∧
   (∀ x : E, firstVarSubdiff φ x x ⊆ VariationalAnalysis.clarkeGradSubdiff f x)
+
 @[grind =] theorem isFirstOrderModelM1_iff {f : E → ℝ} {φ : E → E → ℝ} :
     IsFirstOrderModelM1 f φ ↔
       (∀ x : E, ConvexOn ℝ Set.univ (fun y ↦ φ y x)) ∧ (∀ x : E, φ x x = f x) ∧
@@ -243,6 +250,7 @@ $\partial_1 \phi(x, x) \subseteq \partial_C^H f(x)$ for every $x \in E$. -/
 /-- A *first-order model* $\phi$ of $f$ satisfies axioms $(M_1)$, $(M_2)$, and $(M_3)$. -/
 @[expose] def IsFirstOrderModel (f : E → ℝ) (φ : E → E → ℝ) : Prop :=
   IsFirstOrderModelM1 f φ ∧ IsFirstOrderModelM2 f φ ∧ IsFirstOrderModelM3 φ
+
 @[grind =] theorem isFirstOrderModel_iff {f : E → ℝ} {φ : E → E → ℝ} :
     IsFirstOrderModel f φ ↔
       IsFirstOrderModelM1 f φ ∧ IsFirstOrderModelM2 f φ ∧ IsFirstOrderModelM3 φ := Iff.rfl
@@ -250,6 +258,7 @@ $\partial_1 \phi(x, x) \subseteq \partial_C^H f(x)$ for every $x \in E$. -/
 /-- A *strict first-order model* $\phi$ of $f$ satisfies $(M_1)$, $(\widehat{M}_2)$, and $(M_3)$. -/
 @[expose] def IsStrictFirstOrderModel (f : E → ℝ) (φ : E → E → ℝ) : Prop :=
   IsFirstOrderModelM1 f φ ∧ IsStrictFirstOrderModelM2 f φ ∧ IsFirstOrderModelM3 φ
+
 @[grind =] theorem isStrictFirstOrderModel_iff {f : E → ℝ} {φ : E → E → ℝ} :
     IsStrictFirstOrderModel f φ ↔
       IsFirstOrderModelM1 f φ ∧ IsStrictFirstOrderModelM2 f φ ∧ IsFirstOrderModelM3 φ := Iff.rfl
@@ -267,8 +276,10 @@ theorem IsFirstOrderModel.exact_subdiff_mem_clarkeGradSubdiff {f : E → ℝ} {�
 
 /-- Affine plane $y \mapsto a + \langle g, y - y_0 \rangle$ through $(y_0, a)$ with slope $g$. -/
 def affinePlane (a : ℝ) (g y₀ y : E) : ℝ := a + ⟪g, y - y₀⟫_ℝ
+
 @[grind =] theorem affinePlane_def (a : ℝ) (g y₀ y : E) :
     affinePlane a g y₀ y = a + ⟪g, y - y₀⟫_ℝ := by rfl
+
 @[simp] theorem affinePlane_self (a : ℝ) (g y₀ : E) : affinePlane a g y₀ y₀ = a := by
   simp [affinePlane_def]
 
@@ -282,8 +293,10 @@ theorem convexOn_affinePlane (a : ℝ) (g y₀ : E) : ConvexOn ℝ Set.univ (aff
 
 /-- First-order linear Taylor model $\phi(y, x) = f(x) + \langle \nabla f(x), y - x \rangle$. -/
 def linearModel (f : E → ℝ) (grad : E → E) (y x : E) : ℝ := affinePlane (f x) (grad x) x y
+
 @[grind =] theorem linearModel_def (f : E → ℝ) (grad : E → E) (y x : E) :
     linearModel f grad y x = f x + ⟪grad x, y - x⟫_ℝ := by rfl
+
 @[simp] theorem linearModel_self (f : E → ℝ) (grad : E → E) (x : E) :
     linearModel f grad x x = f x := by simp [linearModel_def]
 
@@ -320,6 +333,7 @@ variable {E 𝕜 : Type*} [RCLike 𝕜] {m : ℕ} [NeZero m]
 noncomputable def maxEigObj (F : E → Matrix (Fin m) (Fin m) 𝕜)
     (hF : ∀ x : E, (F x).IsHermitian) (x : E) : ℝ :=
   (hF x).eigenvalues₀ ⟨0, by simpa using NeZero.pos m⟩
+
 @[grind =] theorem maxEigObj_def (F : E → Matrix (Fin m) (Fin m) 𝕜)
     (hF : ∀ x : E, (F x).IsHermitian) (x : E) :
     maxEigObj F hF x = (hF x).eigenvalues₀ ⟨0, by simpa using NeZero.pos m⟩ := by rfl
@@ -400,8 +414,10 @@ variable (F : E → Matrix (Fin m) (Fin m) 𝕜) (F' : E → E →L[ℝ] Matrix 
 $\phi(y, x) = \lambda_{\max}(F(x) + F'(x)(y - x))$. -/
 noncomputable def maxEigLinearModel (y x : E) : ℝ :=
   ((hF x).add (hF' x (y - x))).eigenvalues₀ ⟨0, by simpa using NeZero.pos m⟩
+
 @[grind =] theorem maxEigLinearModel_def (y x : E) : maxEigLinearModel F F' hF hF' y x =
     ((hF x).add (hF' x (y - x))).eigenvalues₀ ⟨0, by simpa using NeZero.pos m⟩ := by rfl
+
 theorem maxEigLinearModel_self (x : E) :
     maxEigLinearModel F F' hF hF' x x = maxEigObj F hF x :=
   eigenvalues₀_eq_of_eq _ (hF x) (by simp) _
@@ -489,20 +505,26 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Cutting plane $m_z(y, x) = \phi(z, x) + \langle g, y - z \rangle$ at $(z, x)$. -/
 def cuttingPlane (φ : E → E → ℝ) (z x g y : E) : ℝ := affinePlane (φ z x) g z y
+
 @[grind =] theorem cuttingPlane_def (φ : E → E → ℝ) (z x g y : E) :
     cuttingPlane φ z x g y = φ z x + ⟪g, y - z⟫_ℝ := by rfl
+
 @[simp] theorem cuttingPlane_self (φ : E → E → ℝ) (z x g : E) :
     cuttingPlane φ z x g z = φ z x := by simp [cuttingPlane_def]
+
 /-- A cutting plane generated from $g \in \partial_1 \phi(z, x)$ lies below $\phi(\cdot, x)$. -/
 theorem cuttingPlane_le_of_mem_firstVarSubdiff {φ : E → E → ℝ} {z x g : E}
     (hg : g ∈ firstVarSubdiff φ z x) (y : E) : cuttingPlane φ z x g y ≤ φ y x := hg y
 
 /-- Exactness plane $m_x(y, x) = f(x) + \langle g, y - x \rangle$ at serious iterate $x$. -/
 def exactnessPlane (f : E → ℝ) (x g y : E) : ℝ := affinePlane (f x) g x y
+
 @[grind =] theorem exactnessPlane_def (f : E → ℝ) (x g y : E) :
     exactnessPlane f x g y = f x + ⟪g, y - x⟫_ℝ := by rfl
+
 @[simp] theorem exactnessPlane_self (f : E → ℝ) (x g : E) :
     exactnessPlane f x g x = f x := by simp [exactnessPlane_def]
+
 /-- When $\phi(x, x) = f(x)$, a cutting plane at $z = x$ coincides with the exactness plane. -/
 theorem cuttingPlane_self_eq_exactnessPlane {f : E → ℝ} {φ : E → E → ℝ} {x g y : E}
     (hdiag : φ x x = f x) : cuttingPlane φ x x g y = exactnessPlane f x g y := by
@@ -513,10 +535,12 @@ and dominating an exactness plane from some $g_0 \in \partial_1 \phi(x, x)$. -/
 @[expose] def IsWorkingModelAt (f : E → ℝ) (φ : E → E → ℝ) (x : E) (φk : E → ℝ) : Prop :=
   ConvexOn ℝ Set.univ φk ∧ (∀ y : E, φk y ≤ φ y x) ∧
   (∃ g₀ ∈ firstVarSubdiff φ x x, ∀ y : E, exactnessPlane f x g₀ y ≤ φk y)
+
 @[grind =] theorem isWorkingModelAt_iff {f : E → ℝ} {φ : E → E → ℝ} {x : E} {φk : E → ℝ} :
     IsWorkingModelAt f φ x φk ↔
       ConvexOn ℝ Set.univ φk ∧ (∀ y : E, φk y ≤ φ y x) ∧
       (∃ g₀ ∈ firstVarSubdiff φ x x, ∀ y : E, exactnessPlane f x g₀ y ≤ φk y) := Iff.rfl
+
 /-- Every working model at $x$ is exact at $x$ whenever $\phi(x, x) = f(x)$. -/
 theorem IsWorkingModelAt.eval_self {f : E → ℝ} {φ : E → E → ℝ} {x : E} {φk : E → ℝ}
     (hw : IsWorkingModelAt f φ x φk) (hdiag : φ x x = f x) : φk x = f x := by
@@ -527,8 +551,10 @@ theorem IsWorkingModelAt.eval_self {f : E → ℝ} {φ : E → E → ℝ} {x : E
 $\Phi_k(y) = \phi_k(y) + \frac{1}{2} \langle y - x, Q(y - x) \rangle$. -/
 noncomputable def secondOrderModel (φk : E → ℝ) (Q : E →L[ℝ] E) (x y : E) : ℝ :=
   φk y + (1 / 2 : ℝ) * ⟪y - x, Q (y - x)⟫_ℝ
+
 @[grind =] theorem secondOrderModel_def (φk : E → ℝ) (Q : E →L[ℝ] E) (x y : E) :
     secondOrderModel φk Q x y = φk y + (1 / 2 : ℝ) * ⟪y - x, Q (y - x)⟫_ℝ := by rfl
+
 @[simp] theorem secondOrderModel_self (φk : E → ℝ) (Q : E →L[ℝ] E) (x : E) :
     secondOrderModel φk Q x x = φk x := by simp [secondOrderModel_def]
 
@@ -608,10 +634,13 @@ theorem firstVarSubdiff_secondOrderModel {φk : E → ℝ} {Q : E →L[ℝ] E} {
 
 /-- Aggregate plane $m_k^*(y) = \phi_k(y^k) + \langle g_k^*, y - y^k \rangle$. -/
 def aggregatePlane (φk : E → ℝ) (yk gkStar y : E) : ℝ := affinePlane (φk yk) gkStar yk y
+
 @[grind =] theorem aggregatePlane_def (φk : E → ℝ) (yk gkStar y : E) :
     aggregatePlane φk yk gkStar y = φk yk + ⟪gkStar, y - yk⟫_ℝ := by rfl
+
 @[simp] theorem aggregatePlane_self (φk : E → ℝ) (yk gkStar : E) :
     aggregatePlane φk yk gkStar yk = φk yk := by simp [aggregatePlane_def]
+
 /-- When $g_k^* \in \partial \phi_k(y^k)$, the aggregate plane lies below $\phi_k$. -/
 theorem aggregatePlane_le_workingModel {φk : E → ℝ} {x yk gkStar : E}
     (hg : gkStar ∈ firstVarSubdiff (fun z _ ↦ φk z) yk x) (y : E) :
@@ -621,13 +650,16 @@ theorem aggregatePlane_le_workingModel {φk : E → ℝ} {x yk gkStar : E}
 $\Phi_k^*(y) = m_k^*(y) + \frac{1}{2} \langle y - x, Q(y - x) \rangle$. -/
 noncomputable def quadraticAggregateModel (φk : E → ℝ) (Q : E →L[ℝ] E) (x yk gkStar y : E) : ℝ :=
   secondOrderModel (aggregatePlane φk yk gkStar) Q x y
+
 @[grind =] theorem quadraticAggregateModel_def (φk : E → ℝ) (Q : E →L[ℝ] E)
     (x yk gkStar y : E) :
     quadraticAggregateModel φk Q x yk gkStar y =
       φk yk + ⟪gkStar, y - yk⟫_ℝ + (1 / 2 : ℝ) * ⟪y - x, Q (y - x)⟫_ℝ := by rfl
+
 @[simp] theorem quadraticAggregateModel_self (φk : E → ℝ) (Q : E →L[ℝ] E) (x yk gkStar : E) :
     quadraticAggregateModel φk Q x yk gkStar yk = secondOrderModel φk Q x yk := by
   simp [quadraticAggregateModel_def, secondOrderModel_def]
+
 /-- Exact quadratic expansion of $\Phi_k^*$ around $y^k$. -/
 theorem quadraticAggregateModel_expansion {φk : E → ℝ} {Q : E →L[ℝ] E}
     (hQ_symm : ∀ u v : E, ⟪Q u, v⟫_ℝ = ⟪u, Q v⟫_ℝ) (x yk gkStar y : E) :
@@ -642,6 +674,7 @@ planes. -/
 def kiwielThreePlaneModel (f : E → ℝ) (φ : E → E → ℝ) (φk : E → ℝ)
     (x yk zk g0 gkStar gk y : E) : ℝ :=
   max (max (exactnessPlane f x g0 y) (aggregatePlane φk yk gkStar y)) (cuttingPlane φ zk x gk y)
+
 @[grind =] theorem kiwielThreePlaneModel_def (f : E → ℝ) (φ : E → E → ℝ) (φk : E → ℝ)
     (x yk zk g0 gkStar gk y : E) :
     kiwielThreePlaneModel f φ φk x yk zk g0 gkStar gk y =
@@ -654,6 +687,7 @@ def kiwielThreePlaneModel (f : E → ℝ) (φ : E → E → ℝ) (φk : E → �
   IsWorkingModelAt f φ x φkNext ∧ (∀ y : E, exactnessPlane f x g0 y ≤ φkNext y) ∧
   (∀ y : E, aggregatePlane φk yk gkStar y ≤ φkNext y) ∧
   (∀ y : E, cuttingPlane φ zk x gk y ≤ φkNext y)
+
 @[grind =] theorem isKiwielAggregatedWorkingModel_iff {f : E → ℝ} {φ : E → E → ℝ}
     {φk : E → ℝ} {x yk zk g0 gkStar gk : E} {φkNext : E → ℝ} :
     IsKiwielAggregatedWorkingModel f φ φk x yk zk g0 gkStar gk φkNext ↔

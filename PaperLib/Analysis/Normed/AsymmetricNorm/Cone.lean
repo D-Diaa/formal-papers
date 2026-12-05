@@ -102,6 +102,7 @@ instance instFunLike : FunLike (NormedCone X) X ℝ where
     | ⟨_, _, _, _, _⟩, ⟨_, _, _, _, _⟩, rfl => rfl
 
 @[ext] theorem ext ⦃p q : NormedCone X⦄ (h : ∀ x, p x = q x) : p = q := DFunLike.ext p q h
+
 @[simp] lemma coe_mk (f : X → ℝ) (h₁ h₂ h₃ h₄) : ⇑(mk f h₁ h₂ h₃ h₄) = f := rfl
 
 /-- Nonnegativity $0 \le p(x)$ of a cone norm. -/

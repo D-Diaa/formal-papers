@@ -40,6 +40,7 @@ open scoped ContDiff ENNReal Gradient InnerProductSpace
 namespace MeasureTheory
 
 private abbrev Euclid2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev HalfSpaceAmbient := WithLp 2 (ℝ × Euclid2)
 
 /-! ### Fixed smooth mollifier and vertical cutoff -/

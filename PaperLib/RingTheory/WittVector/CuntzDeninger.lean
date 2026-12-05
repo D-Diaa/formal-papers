@@ -74,6 +74,7 @@ theorem cuntzDeningerV_def (f : ℕ → R) :
 variable {p R}
 
 @[simp, grind =] theorem cuntzDeningerV_zero (f : ℕ → R) : cuntzDeningerV p R f 0 = 0 := rfl
+
 @[simp, grind =] theorem cuntzDeningerV_succ (f : ℕ → R) (n : ℕ) :
     cuntzDeningerV p R f (n + 1) = (p : R) * f n := rfl
 

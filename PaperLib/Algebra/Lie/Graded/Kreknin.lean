@@ -41,7 +41,9 @@ def krekninBound (n : ℕ) : ℕ := 2 ^ (n - 1) - 1
 theorem krekninBound_def (n : ℕ) : krekninBound n = 2 ^ (n - 1) - 1 := by rfl
 
 @[simp] theorem krekninBound_zero : krekninBound 0 = 0 := by rfl
+
 @[simp] theorem krekninBound_one : krekninBound 1 = 0 := by rfl
+
 @[simp] theorem krekninBound_two : krekninBound 2 = 1 := by rfl
 
 private def krekninInner (k a : ℕ) : ℕ := ∑ j ∈ Finset.Ico (k - a) k, 2 ^ (j - 1)

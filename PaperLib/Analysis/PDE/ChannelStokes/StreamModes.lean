@@ -37,7 +37,9 @@ namespace TauCeti.PDE.ChannelStokes
 open PaperLib.Analysis.PDE.ChannelStokes
 
 private abbrev μY : Measure ℝ := volume.restrict (Ioo (-1 : ℝ) 1)
+
 private abbrev Ioo1 : Opens ℝ := ⟨Ioo (-1 : ℝ) 1, isOpen_Ioo⟩
+
 private abbrev I1 : Set ℝ := Set.Icc (-1 : ℝ) 1
 
 private lemma neg_one_le_one : (-1 : ℝ) ≤ 1 := by norm_num

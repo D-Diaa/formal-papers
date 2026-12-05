@@ -88,9 +88,12 @@ lemma cachedSize_def (t : TwoThreeTree α μ) :
       | .node3 cs _ _ _ _ _ => cs := rfl
 
 @[simp, grind =] lemma cachedSize_empty : (.empty : TwoThreeTree α μ).cachedSize = 0 := rfl
+
 @[simp, grind =] lemma cachedSize_leaf (x : α) (c : μ) : (leaf x c).cachedSize = 1 := rfl
+
 @[simp, grind =] lemma cachedSize_node2 (cs ch : ℕ) (c : μ) (l r : TwoThreeTree α μ) :
     (node2 cs ch c l r).cachedSize = cs := rfl
+
 @[simp, grind =] lemma cachedSize_node3 (cs ch : ℕ) (c : μ) (l m r : TwoThreeTree α μ) :
     (node3 cs ch c l m r).cachedSize = cs := rfl
 
@@ -110,9 +113,12 @@ lemma cachedHeight_def (t : TwoThreeTree α μ) :
       | .node3 _ ch _ _ _ _ => ch := rfl
 
 @[simp, grind =] lemma cachedHeight_empty : (.empty : TwoThreeTree α μ).cachedHeight = 0 := rfl
+
 @[simp, grind =] lemma cachedHeight_leaf (x : α) (c : μ) : (leaf x c).cachedHeight = 0 := rfl
+
 @[simp, grind =] lemma cachedHeight_node2 (cs ch : ℕ) (c : μ) (l r : TwoThreeTree α μ) :
     (node2 cs ch c l r).cachedHeight = ch := rfl
+
 @[simp, grind =] lemma cachedHeight_node3 (cs ch : ℕ) (c : μ) (l m r : TwoThreeTree α μ) :
     (node3 cs ch c l m r).cachedHeight = ch := rfl
 
@@ -133,10 +139,13 @@ lemma cachedMeasure_def [One μ] (t : TwoThreeTree α μ) :
 
 @[simp, grind =] lemma cachedMeasure_empty [One μ] :
     (.empty : TwoThreeTree α μ).cachedMeasure = 1 := rfl
+
 @[simp, grind =] lemma cachedMeasure_leaf [One μ] (x : α) (c : μ) :
     (leaf x c).cachedMeasure = c := rfl
+
 @[simp, grind =] lemma cachedMeasure_node2 [One μ] (cs ch : ℕ) (c : μ)
     (l r : TwoThreeTree α μ) : (node2 cs ch c l r).cachedMeasure = c := rfl
+
 @[simp, grind =] lemma cachedMeasure_node3 [One μ] (cs ch : ℕ) (c : μ)
     (l m r : TwoThreeTree α μ) : (node3 cs ch c l m r).cachedMeasure = c := rfl
 
@@ -157,9 +166,12 @@ lemma height_def (t : TwoThreeTree α μ) :
   cases t <;> rfl
 
 @[simp, grind =] lemma height_empty : (.empty : TwoThreeTree α μ).height = 0 := rfl
+
 @[simp, grind =] lemma height_leaf (x : α) (c : μ) : (leaf x c).height = 0 := rfl
+
 @[simp, grind =] lemma height_node2 (cs ch : ℕ) (c : μ) (l r : TwoThreeTree α μ) :
     (node2 cs ch c l r).height = max l.height r.height + 1 := rfl
+
 @[simp, grind =] lemma height_node3 (cs ch : ℕ) (c : μ) (l m r : TwoThreeTree α μ) :
     (node3 cs ch c l m r).height = max l.height (max m.height r.height) + 1 := rfl
 
@@ -175,9 +187,12 @@ lemma rank_def (t : TwoThreeTree α μ) :
       | t => t.height + 1 := by cases t <;> rfl
 
 @[simp, grind =] lemma rank_empty : (.empty : TwoThreeTree α μ).rank = 0 := rfl
+
 @[simp, grind =] lemma rank_leaf (x : α) (c : μ) : (leaf x c).rank = 1 := rfl
+
 @[simp, grind =] lemma rank_node2 (cs ch : ℕ) (c : μ) (l r : TwoThreeTree α μ) :
     (node2 cs ch c l r).rank = (node2 cs ch c l r).height + 1 := rfl
+
 @[simp, grind =] lemma rank_node3 (cs ch : ℕ) (c : μ) (l m r : TwoThreeTree α μ) :
     (node3 cs ch c l m r).rank = (node3 cs ch c l m r).height + 1 := rfl
 
@@ -198,9 +213,12 @@ lemma size_def (t : TwoThreeTree α μ) :
   cases t <;> rfl
 
 @[simp, grind =] lemma size_empty : (.empty : TwoThreeTree α μ).size = 0 := rfl
+
 @[simp, grind =] lemma size_leaf (x : α) (c : μ) : (leaf x c).size = 1 := rfl
+
 @[simp, grind =] lemma size_node2 (cs ch : ℕ) (c : μ) (l r : TwoThreeTree α μ) :
     (node2 cs ch c l r).size = l.size + r.size := rfl
+
 @[simp, grind =] lemma size_node3 (cs ch : ℕ) (c : μ) (l m r : TwoThreeTree α μ) :
     (node3 cs ch c l m r).size = l.size + m.size + r.size := rfl
 
@@ -221,9 +239,12 @@ lemma nodeCount_def (t : TwoThreeTree α μ) :
   cases t <;> rfl
 
 @[simp, grind =] lemma nodeCount_empty : (.empty : TwoThreeTree α μ).nodeCount = 0 := rfl
+
 @[simp, grind =] lemma nodeCount_leaf (x : α) (c : μ) : (leaf x c).nodeCount = 1 := rfl
+
 @[simp, grind =] lemma nodeCount_node2 (cs ch : ℕ) (c : μ) (l r : TwoThreeTree α μ) :
     (node2 cs ch c l r).nodeCount = 1 + l.nodeCount + r.nodeCount := rfl
+
 @[simp, grind =] lemma nodeCount_node3 (cs ch : ℕ) (c : μ) (l m r : TwoThreeTree α μ) :
     (node3 cs ch c l m r).nodeCount = 1 + l.nodeCount + m.nodeCount + r.nodeCount := rfl
 
@@ -244,9 +265,12 @@ lemma node3Count_def (t : TwoThreeTree α μ) :
   cases t <;> rfl
 
 @[simp, grind =] lemma node3Count_empty : (.empty : TwoThreeTree α μ).node3Count = 0 := rfl
+
 @[simp, grind =] lemma node3Count_leaf (x : α) (c : μ) : (leaf x c).node3Count = 0 := rfl
+
 @[simp, grind =] lemma node3Count_node2 (cs ch : ℕ) (c : μ) (l r : TwoThreeTree α μ) :
     (node2 cs ch c l r).node3Count = l.node3Count + r.node3Count := rfl
+
 @[simp, grind =] lemma node3Count_node3 (cs ch : ℕ) (c : μ) (l m r : TwoThreeTree α μ) :
     (node3 cs ch c l m r).node3Count = 1 + l.node3Count + m.node3Count + r.node3Count := rfl
 
@@ -267,9 +291,12 @@ lemma toList_def (t : TwoThreeTree α μ) :
   cases t <;> rfl
 
 @[simp, grind =] lemma toList_empty : (.empty : TwoThreeTree α μ).toList = [] := rfl
+
 @[simp, grind =] lemma toList_leaf (x : α) (c : μ) : (leaf x c).toList = [x] := rfl
+
 @[simp, grind =] lemma toList_node2 (cs ch : ℕ) (c : μ) (l r : TwoThreeTree α μ) :
     (node2 cs ch c l r).toList = l.toList ++ r.toList := rfl
+
 @[simp, grind =] lemma toList_node3 (cs ch : ℕ) (c : μ) (l m r : TwoThreeTree α μ) :
     (node3 cs ch c l m r).toList = l.toList ++ m.toList ++ r.toList := rfl
 
@@ -304,8 +331,10 @@ lemma mkNode2_def [MulOneClass μ] (l r : TwoThreeTree α μ) :
 
 @[simp, grind =] lemma toList_mkNode2 [MulOneClass μ] (l r : TwoThreeTree α μ) :
     (mkNode2 l r).toList = l.toList ++ r.toList := rfl
+
 @[simp, grind =] lemma size_mkNode2 [MulOneClass μ] (l r : TwoThreeTree α μ) :
     (mkNode2 l r).size = l.size + r.size := rfl
+
 @[simp, grind =] lemma node3Count_mkNode2 [MulOneClass μ] (l r : TwoThreeTree α μ) :
     (mkNode2 l r).node3Count = l.node3Count + r.node3Count := rfl
 
@@ -324,8 +353,10 @@ lemma mkNode3_def [MulOneClass μ] (l m r : TwoThreeTree α μ) :
 
 @[simp, grind =] lemma toList_mkNode3 [MulOneClass μ] (l m r : TwoThreeTree α μ) :
     (mkNode3 l m r).toList = l.toList ++ m.toList ++ r.toList := rfl
+
 @[simp, grind =] lemma size_mkNode3 [MulOneClass μ] (l m r : TwoThreeTree α μ) :
     (mkNode3 l m r).size = l.size + m.size + r.size := rfl
+
 @[simp, grind =] lemma node3Count_mkNode3 [MulOneClass μ] (l m r : TwoThreeTree α μ) :
     (mkNode3 l m r).node3Count = 1 + l.node3Count + m.node3Count + r.node3Count := rfl
 

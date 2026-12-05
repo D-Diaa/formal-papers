@@ -186,7 +186,9 @@ noncomputable def cr3bpPrimary1 (μ : ℝ) : EuclideanSpace ℝ (Fin 3) := WithL
 lemma cr3bpPrimary1_def (μ : ℝ) : cr3bpPrimary1 μ = WithLp.toLp 2 ![-μ, 0, 0] := by rfl
 
 @[simp, grind =] lemma cr3bpPrimary1_apply_zero (μ : ℝ) : cr3bpPrimary1 μ 0 = -μ := by rfl
+
 @[simp, grind =] lemma cr3bpPrimary1_apply_one (μ : ℝ) : cr3bpPrimary1 μ 1 = 0 := by rfl
+
 @[simp, grind =] lemma cr3bpPrimary1_apply_two (μ : ℝ) : cr3bpPrimary1 μ 2 = 0 := by rfl
 
 /-- Position $(1 - \mu, 0, 0)$ of the second primary (of normalized mass $\mu$) in synodic
@@ -196,7 +198,9 @@ noncomputable def cr3bpPrimary2 (μ : ℝ) : EuclideanSpace ℝ (Fin 3) := WithL
 lemma cr3bpPrimary2_def (μ : ℝ) : cr3bpPrimary2 μ = WithLp.toLp 2 ![1 - μ, 0, 0] := by rfl
 
 @[simp, grind =] lemma cr3bpPrimary2_apply_zero (μ : ℝ) : cr3bpPrimary2 μ 0 = 1 - μ := by rfl
+
 @[simp, grind =] lemma cr3bpPrimary2_apply_one (μ : ℝ) : cr3bpPrimary2 μ 1 = 0 := by rfl
+
 @[simp, grind =] lemma cr3bpPrimary2_apply_two (μ : ℝ) : cr3bpPrimary2 μ 2 = 0 := by rfl
 
 /-- The two synodic primary positions $(-\mu, 0, 0)$ and $(1 - \mu, 0, 0)$ are distinct for every
@@ -254,6 +258,7 @@ theorem cr3bpDist2_eq_sqrt (μ : ℝ) (q : EuclideanSpace ℝ (Fin 3)) :
     cr3bpPrimary2_apply_two, sub_zero, Real.norm_eq_abs, sq_abs]
 
 lemma cr3bpDist1_nonneg (μ : ℝ) (q : EuclideanSpace ℝ (Fin 3)) : 0 ≤ cr3bpDist1 μ q := norm_nonneg _
+
 lemma cr3bpDist2_nonneg (μ : ℝ) (q : EuclideanSpace ℝ (Fin 3)) : 0 ≤ cr3bpDist2 μ q := norm_nonneg _
 
 @[simp, grind =]
@@ -744,8 +749,10 @@ lemma cr3bpLagrangeL4_def (μ : ℝ) :
 
 @[simp, grind =] lemma cr3bpLagrangeL4_apply_zero (μ : ℝ) :
     cr3bpLagrangeL4 μ 0 = 1 / 2 - μ := by rfl
+
 @[simp, grind =] lemma cr3bpLagrangeL4_apply_one (μ : ℝ) :
     cr3bpLagrangeL4 μ 1 = Real.sqrt 3 / 2 := by rfl
+
 @[simp, grind =] lemma cr3bpLagrangeL4_apply_two (μ : ℝ) : cr3bpLagrangeL4 μ 2 = 0 := by rfl
 
 /-- Fifth (equilateral triangular) Lagrange point
@@ -758,8 +765,10 @@ lemma cr3bpLagrangeL5_def (μ : ℝ) :
 
 @[simp, grind =] lemma cr3bpLagrangeL5_apply_zero (μ : ℝ) :
     cr3bpLagrangeL5 μ 0 = 1 / 2 - μ := by rfl
+
 @[simp, grind =] lemma cr3bpLagrangeL5_apply_one (μ : ℝ) :
     cr3bpLagrangeL5 μ 1 = -Real.sqrt 3 / 2 := by rfl
+
 @[simp, grind =] lemma cr3bpLagrangeL5_apply_two (μ : ℝ) : cr3bpLagrangeL5 μ 2 = 0 := by rfl
 
 /-- Unit distance from $L_4(\mu)$ to the first primary. -/
@@ -1048,8 +1057,10 @@ lemma cr3bpCircularOrbit_def (R ω t : ℝ) :
 
 @[simp, grind =] lemma cr3bpCircularOrbit_apply_zero (R ω t : ℝ) :
     cr3bpCircularOrbit R ω t 0 = R * Real.cos (ω * t) := by rfl
+
 @[simp, grind =] lemma cr3bpCircularOrbit_apply_one (R ω t : ℝ) :
     cr3bpCircularOrbit R ω t 1 = R * Real.sin (ω * t) := by rfl
+
 @[simp, grind =] lemma cr3bpCircularOrbit_apply_two (R ω t : ℝ) :
     cr3bpCircularOrbit R ω t 2 = 0 := by rfl
 

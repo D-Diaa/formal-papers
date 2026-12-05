@@ -80,9 +80,11 @@ variable {L : Language.{u, v}} {A : Type w} [L.Structure A]
 have identical membership in `F`. -/
 def IsCompatibleWith (c : L.Congruence A) (F : Set A) : Prop :=
   ∀ ⦃a b : A⦄, c a b → (a ∈ F ↔ b ∈ F)
+
 /-- Definitional equality for `Congruence.IsCompatibleWith`. -/
 theorem isCompatibleWith_def (c : L.Congruence A) (F : Set A) :
     c.IsCompatibleWith F = ∀ ⦃a b : A⦄, c a b → (a ∈ F ↔ b ∈ F) := rfl
+
 /-- Unfolding characterization for `Congruence.IsCompatibleWith`. -/
 @[grind =] theorem isCompatibleWith_iff {c : L.Congruence A} {F : Set A} :
     c.IsCompatibleWith F ↔ ∀ ⦃a b : A⦄, c a b → (a ∈ F ↔ b ∈ F) := Iff.rfl
@@ -99,9 +101,11 @@ theorem isCompatibleWith_iff_imp {c : L.Congruence A} {F : Set A} :
 /-- Every congruence is compatible with the empty set `∅`. -/
 @[simp] theorem isCompatibleWith_empty (c : L.Congruence A) : c.IsCompatibleWith (∅ : Set A) :=
   fun _ _ _ ↦ Iff.rfl
+
 /-- Every congruence is compatible with `Set.univ`. -/
 @[simp] theorem isCompatibleWith_univ (c : L.Congruence A) :
     c.IsCompatibleWith (Set.univ : Set A) := fun _ _ _ ↦ Iff.rfl
+
 /-- The equality congruence `⊥` is compatible with every subset `F : Set A`. -/
 @[simp] theorem bot_isCompatibleWith (F : Set A) : (⊥ : L.Congruence A).IsCompatibleWith F :=
   fun _ _ hab ↦ by rw [bot_rel.mp hab]
@@ -239,6 +243,7 @@ theorem leibnizCong_eq_sSup_compatible (F : Set A) :
 /-- The Leibniz congruence of the empty subset `∅` is `⊤`. -/
 @[simp] theorem leibnizCong_empty : leibnizCong L A (∅ : Set A) = ⊤ :=
   eq_top_iff.mpr (le_leibnizCong_iff.mpr (Congruence.isCompatibleWith_empty ⊤))
+
 /-- The Leibniz congruence of `Set.univ` is `⊤`. -/
 @[simp] theorem leibnizCong_univ : leibnizCong L A (Set.univ : Set A) = ⊤ :=
   eq_top_iff.mpr (le_leibnizCong_iff.mpr (Congruence.isCompatibleWith_univ ⊤))
@@ -285,6 +290,7 @@ variable {L : Language.{u, v}} {Var : Type uV}
 `Λ`-filters containing `X`. -/
 def filterGen (Λ : L.VarSententialLogic Var) {A : Type w} [L.Structure A] (X : Set A) : Set A :=
   ⋂₀ {G : Set A | Λ.IsLogicFilter G ∧ X ⊆ G}
+
 /-- Definitional equality for `VarSententialLogic.filterGen`. -/
 theorem filterGen_def (Λ : L.VarSententialLogic Var) {A : Type w} [L.Structure A] (X : Set A) :
     Λ.filterGen X = ⋂₀ {G : Set A | Λ.IsLogicFilter G ∧ X ⊆ G} := rfl
@@ -322,6 +328,7 @@ as the infimum of `leibnizCong L A G` over all `Λ`-filters `G ⊇ F` on `A`. -/
 def suszkoCong {L : Language.{u, v}} {Var : Type uV} (Λ : L.VarSententialLogic Var) (A : Type w)
     [L.Structure A] (F : Set A) : L.Congruence A :=
   ⨅ (G : Set A) (_ : Λ.IsLogicFilter G) (_ : F ⊆ G), leibnizCong L A G
+
 /-- Definitional equality for `suszkoCong`. -/
 theorem suszkoCong_def {L : Language.{u, v}} {Var : Type uV} (Λ : L.VarSententialLogic Var)
     (A : Type w) [L.Structure A] (F : Set A) :
@@ -401,9 +408,11 @@ variable {L : Language.{u, v}}
 /-- A logical matrix `M` is *Leibniz-reduced* when `leibnizCong L M M.designated = ⊥`. -/
 def IsLeibnizReduced (M : L.LogicalMatrix.{u, v, w}) : Prop :=
   leibnizCong L M M.designated = ⊥
+
 /-- Definitional equality for `LogicalMatrix.IsLeibnizReduced`. -/
 theorem isLeibnizReduced_def (M : L.LogicalMatrix.{u, v, w}) :
     M.IsLeibnizReduced = (leibnizCong L M M.designated = ⊥) := rfl
+
 /-- Unfolding characterization for `LogicalMatrix.IsLeibnizReduced`. -/
 @[grind =] theorem isLeibnizReduced_iff {M : L.LogicalMatrix.{u, v, w}} :
     M.IsLeibnizReduced ↔ leibnizCong L M M.designated = ⊥ := Iff.rfl
@@ -413,10 +422,12 @@ model of `Λ` and `suszkoCong Λ M M.designated = ⊥`. -/
 def IsReducedModelOf (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     (Λ : L.VarSententialLogic Var) : Prop :=
   M.IsModelOf Λ ∧ suszkoCong Λ M M.designated = ⊥
+
 /-- Definitional equality for `LogicalMatrix.IsReducedModelOf`. -/
 theorem isReducedModelOf_def (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     (Λ : L.VarSententialLogic Var) :
     M.IsReducedModelOf Λ = (M.IsModelOf Λ ∧ suszkoCong Λ M M.designated = ⊥) := rfl
+
 /-- Unfolding characterization for `LogicalMatrix.IsReducedModelOf`. -/
 @[grind =] theorem isReducedModelOf_iff {M : L.LogicalMatrix.{u, v, w}} {Var : Type uV}
     {Λ : L.VarSententialLogic Var} :
@@ -425,6 +436,7 @@ theorem isReducedModelOf_def (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
 /-- Every reduced model of `Λ` is a matrix model of `Λ`. -/
 theorem IsReducedModelOf.isModelOf {M : L.LogicalMatrix.{u, v, w}} {Var : Type uV}
     {Λ : L.VarSententialLogic Var} (h : M.IsReducedModelOf Λ) : M.IsModelOf Λ := h.1
+
 /-- In any reduced model `M` of `Λ`, `suszkoCong Λ M M.designated = ⊥`. -/
 theorem IsReducedModelOf.suszkoCong_eq_bot {M : L.LogicalMatrix.{u, v, w}} {Var : Type uV}
     {Λ : L.VarSententialLogic Var} (h : M.IsReducedModelOf Λ) :
@@ -440,11 +452,14 @@ theorem IsModelOf.isReducedModelOf_of_isLeibnizReduced {M : L.LogicalMatrix.{u, 
 `L`-congruence `c : L.Congruence M`. -/
 def quotient (M : L.LogicalMatrix.{u, v, w}) (c : L.Congruence M) : L.LogicalMatrix.{u, v, w} :=
   LogicalMatrix.of L c.Quotient (c.toQuotient '' M.designated)
+
 /-- Definitional equality for `LogicalMatrix.quotient`. -/
 theorem quotient_def (M : L.LogicalMatrix.{u, v, w}) (c : L.Congruence M) :
     M.quotient c = LogicalMatrix.of L c.Quotient (c.toQuotient '' M.designated) := rfl
+
 @[simp] theorem coe_quotient (M : L.LogicalMatrix.{u, v, w}) (c : L.Congruence M) :
     (M.quotient c : Type w) = c.Quotient := rfl
+
 @[simp, grind =] theorem designated_quotient (M : L.LogicalMatrix.{u, v, w})
     (c : L.Congruence M) : (M.quotient c).designated = c.toQuotient '' M.designated := rfl
 
@@ -502,6 +517,7 @@ theorem isModelOf_quotient_iff {M : L.LogicalMatrix.{u, v, w}} {c : L.Congruence
 def suszkoQuotient (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     (Λ : L.VarSententialLogic Var) : L.LogicalMatrix.{u, v, w} :=
   M.quotient (suszkoCong Λ M M.designated)
+
 /-- Definitional equality for `LogicalMatrix.suszkoQuotient`. -/
 theorem suszkoQuotient_def (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     (Λ : L.VarSententialLogic Var) :
@@ -572,6 +588,7 @@ def IsNValuedAt (Λ : L.VarSententialLogic.{u, v, uV} Var) (n : ℕ) : Prop :=
       Finite M ∧ M.IsCharacteristicFor Λ ∧ M.IsReducedModelOf Λ ∧ Nat.card M = n) ∧
     ∀ (M : L.LogicalMatrix.{u, v, w}),
       Finite M → M.IsCharacteristicFor Λ → M.IsReducedModelOf Λ → n ≤ Nat.card M
+
 /-- Definitional equality for `VarSententialLogic.IsNValuedAt`. -/
 theorem isNValuedAt_def (Λ : L.VarSententialLogic.{u, v, uV} Var) (n : ℕ) :
     Λ.IsNValuedAt.{u, v, uV, w} n =
@@ -579,6 +596,7 @@ theorem isNValuedAt_def (Λ : L.VarSententialLogic.{u, v, uV} Var) (n : ℕ) :
           Finite M ∧ M.IsCharacteristicFor Λ ∧ M.IsReducedModelOf Λ ∧ Nat.card M = n) ∧
         ∀ (M : L.LogicalMatrix.{u, v, w}),
           Finite M → M.IsCharacteristicFor Λ → M.IsReducedModelOf Λ → n ≤ Nat.card M) := rfl
+
 /-- Unfolding characterization for `VarSententialLogic.IsNValuedAt`. -/
 @[grind =] theorem isNValuedAt_iff {Λ : L.VarSententialLogic.{u, v, uV} Var} {n : ℕ} :
     Λ.IsNValuedAt.{u, v, uV, w} n ↔
@@ -615,11 +633,13 @@ consisting of all bundled `L`-structures `A` carrying a designated subset `F` fo
 a reduced matrix model of `Λ`. -/
 def algClass (Λ : L.VarSententialLogic.{u, v, uV} Var) : Set (Bundled.{w} L.Structure) :=
   {A : Bundled.{w} L.Structure | ∃ F : Set A, (LogicalMatrix.of L A F).IsReducedModelOf Λ}
+
 /-- Definitional equality for `VarSententialLogic.algClass`. -/
 theorem algClass_def (Λ : L.VarSententialLogic.{u, v, uV} Var) :
     Λ.algClass.{u, v, uV, w} =
       {A : Bundled.{w} L.Structure | ∃ F : Set A, (LogicalMatrix.of L A F).IsReducedModelOf Λ} :=
   rfl
+
 /-- Membership characterization for `VarSententialLogic.algClass`. -/
 @[simp, grind =] theorem mem_algClass_iff {Λ : L.VarSententialLogic.{u, v, uV} Var}
     {A : Bundled.{w} L.Structure} :
@@ -652,22 +672,27 @@ variable {L : Language.{u, v}}
 some `A ∈ K`. -/
 def classI (K : Set (Bundled.{w} L.Structure)) : Set (Bundled.{w} L.Structure) :=
   {B : Bundled.{w} L.Structure | ∃ A ∈ K, Nonempty (B ≃[L] A)}
+
 /-- Definitional equality for `classI`. -/
 theorem classI_def (K : Set (Bundled.{w} L.Structure)) :
     classI K = {B : Bundled.{w} L.Structure | ∃ A ∈ K, Nonempty (B ≃[L] A)} := rfl
+
 /-- Membership characterization of `classI K` via `L`-isomorphisms to members of `K`. -/
 @[simp, grind =] theorem mem_classI_iff {K : Set (Bundled.{w} L.Structure)}
     {B : Bundled.{w} L.Structure} :
     B ∈ classI K ↔ ∃ A ∈ K, Nonempty (B ≃[L] A) := Iff.rfl
+
 /-- The isomorphic-copy closure of the empty class is empty. -/
 @[simp] theorem classI_empty : classI (∅ : Set (Bundled.{w} L.Structure)) = ∅ := by ext; simp
 
 /-- `classI` is extensive: `K ⊆ classI K`. -/
 theorem subset_classI (K : Set (Bundled.{w} L.Structure)) : K ⊆ classI K :=
   fun A hA ↦ ⟨A, hA, ⟨Equiv.refl L A⟩⟩
+
 /-- `classI` is monotone with respect to class inclusion. -/
 theorem classI_mono {K₁ K₂ : Set (Bundled.{w} L.Structure)} (h : K₁ ⊆ K₂) :
     classI K₁ ⊆ classI K₂ := fun _ ⟨A, hA, e⟩ ↦ ⟨A, h hA, e⟩
+
 /-- `classI` is idempotent: `I(I(K)) = I(K)`. -/
 @[simp] theorem classI_idem (K : Set (Bundled.{w} L.Structure)) :
     classI (classI K) = classI K :=
@@ -677,10 +702,12 @@ theorem classI_mono {K₁ K₂ : Set (Bundled.{w} L.Structure)} (h : K₁ ⊆ K�
 @[simp] theorem classI_classS (K : Set (Bundled.{w} L.Structure)) :
     classI (classS K) = classS K :=
   Set.Subset.antisymm (fun _ ⟨_, hA, ⟨e⟩⟩ ↦ mem_classS_of_equiv hA e.symm) (subset_classI _)
+
 /-- `classP K` absorbs `classI` on the left: `I(P(K)) = P(K)`. -/
 @[simp] theorem classI_classP (K : Set (Bundled.{w} L.Structure)) :
     classI (classP K) = classP K :=
   Set.Subset.antisymm (fun _ ⟨_, hA, ⟨e⟩⟩ ↦ mem_classP_of_equiv hA e.symm) (subset_classI _)
+
 /-- `classH K` absorbs `classI` on the left: `I(H(K)) = H(K)`. -/
 @[simp] theorem classI_classH (K : Set (Bundled.{w} L.Structure)) :
     classI (classH K) = classH K :=
@@ -691,10 +718,12 @@ theorem classI_mono {K₁ K₂ : Set (Bundled.{w} L.Structure)} (h : K₁ ⊆ K�
 def classPs (K : Set (Bundled.{w} L.Structure)) : Set (Bundled.{w} L.Structure) :=
   {B : Bundled.{w} L.Structure | ∃ (ι : Type w) (N : ι → Bundled.{w} L.Structure),
     (∀ i, N i ∈ K) ∧ ∃ e : B ↪[L] ∀ i, N i, e.IsSubdirect}
+
 /-- Definitional equality for `classPs`. -/
 theorem classPs_def (K : Set (Bundled.{w} L.Structure)) :
     classPs K = {B : Bundled.{w} L.Structure | ∃ (ι : Type w) (N : ι → Bundled.{w} L.Structure),
       (∀ i, N i ∈ K) ∧ ∃ e : B ↪[L] ∀ i, N i, e.IsSubdirect} := rfl
+
 /-- Membership characterization for `classPs K`. -/
 @[simp, grind =] theorem mem_classPs_iff {K : Set (Bundled.{w} L.Structure)}
     {B : Bundled.{w} L.Structure} :
@@ -717,12 +746,15 @@ theorem punit_mem_classPs (K : Set (Bundled.{w} L.Structure)) :
 /-- Quasivariety-generation operator `ISP(K) := I(S(P(K)))` on classes of bundled `L`-structures. -/
 def classISP (K : Set (Bundled.{w} L.Structure)) : Set (Bundled.{w} L.Structure) :=
   classI (classS (classP K))
+
 /-- Definitional equality for `classISP`. -/
 theorem classISP_def (K : Set (Bundled.{w} L.Structure)) :
     classISP K = classI (classS (classP K)) := rfl
+
 /-- Operator simplification `ISP(K) = S(P(K))` since `classS` already closes under isomorphisms. -/
 theorem classISP_eq_classS_classP (K : Set (Bundled.{w} L.Structure)) :
     classISP K = classS (classP K) := classI_classS (classP K)
+
 /-- Unfolding characterization for `B ∈ classISP K`. -/
 @[grind =] theorem mem_classISP_iff {K : Set (Bundled.{w} L.Structure)}
     {B : Bundled.{w} L.Structure} :
@@ -731,6 +763,7 @@ theorem classISP_eq_classS_classP (K : Set (Bundled.{w} L.Structure)) :
 /-- `classISP` is extensive: `K ⊆ classISP K`. -/
 theorem subset_classISP (K : Set (Bundled.{w} L.Structure)) : K ⊆ classISP K :=
   (subset_classP K).trans ((subset_classS _).trans (subset_classI _))
+
 /-- `classISP` is monotone with respect to class inclusion. -/
 theorem classISP_mono {K₁ K₂ : Set (Bundled.{w} L.Structure)} (h : K₁ ⊆ K₂) :
     classISP K₁ ⊆ classISP K₂ := classI_mono (classS_mono (classP_mono h))
@@ -745,9 +778,11 @@ theorem classPs_subset_classISP (K : Set (Bundled.{w} L.Structure)) :
 /-- `classISP K` is closed under `classI`. -/
 @[simp] theorem classI_classISP (K : Set (Bundled.{w} L.Structure)) :
     classI (classISP K) = classISP K := classI_idem _
+
 /-- `classISP K` is closed under `classS`. -/
 @[simp] theorem classS_classISP (K : Set (Bundled.{w} L.Structure)) :
     classS (classISP K) = classISP K := by rw [classISP_eq_classS_classP, classS_idem]
+
 /-- `classISP K` is closed under `classP`. -/
 @[simp] theorem classP_classISP (K : Set (Bundled.{w} L.Structure)) :
     classP (classISP K) = classISP K := by
@@ -755,6 +790,7 @@ theorem classPs_subset_classISP (K : Set (Bundled.{w} L.Structure)) :
   exact Set.Subset.antisymm
     ((classP_classS_subset (classP K)).trans_eq (congrArg classS (classP_idem K)))
     (subset_classP _)
+
 /-- `classISP` is idempotent: `ISP(ISP(K)) = ISP(K)`. -/
 @[simp] theorem classISP_idem (K : Set (Bundled.{w} L.Structure)) :
     classISP (classISP K) = classISP K := by
@@ -1053,7 +1089,9 @@ private structure DiscreteElem (α : Type w) : Type w where
   val : α
 
 private instance {α : Type w} : TopologicalSpace (DiscreteElem α) := ⊥
+
 private instance {α : Type w} : DiscreteTopology (DiscreteElem α) := ⟨rfl⟩
+
 private instance {α : Type w} [Finite α] : Finite (DiscreteElem α) :=
   Finite.of_injective DiscreteElem.val fun ⟨_⟩ ⟨_⟩ h ↦ congrArg DiscreteElem.ofVal h
 

@@ -43,7 +43,7 @@ open scoped AdicCompletionExtension Matrix NumberField Pointwise TensorProduct V
   UnitLatticeSplitting SemilocalFiberLattices LocalWittTransporters SplitFiberLattices
 
 namespace PaperLib.NumberTheory.ShimuraVariety.HermitianGenusMass.GenusFiberGlue
-/-! ### 2. Split Semilocal Isotropic Decomposition, Transitivity, and Split Fibers -/
+/-! ### 1. Split Semilocal Idempotents -/
 
 section SplitSemilocalLattice
 
@@ -402,7 +402,7 @@ private theorem split_idempotents_props {F E : Type*} [Field F] [NumberField F]
 end SplitSemilocalLattice
 
 
-/-! ### 1. Split Semilocal Projectors, Isotropic Pairings, and Unitary Transitivity -/
+/-! ### 2. Split Semilocal Projectors, Isotropic Pairings, and Dual Lattices -/
 
 section SplitUnitaryTransitivity
 
@@ -643,8 +643,7 @@ theorem splitProj_lattice_props {F E U : Type*} [Field F] [NumberField F]
       rw [map_add, (hP₁_u₁ v₁).2, (hP₂_u₂ v₂).1, zero_add, (hP₂_u₂ u₂).1] at hp
       exact (Subtype.ext hp : v₂ = u₂) ▸ hv₂
 
-/-- `E`-linear maps base-changed to `F_𝔭` intertwine `splitProjFst` and `splitProjSnd`, and every
-`ψ ∈ localAdicUnitary` commutes with `splitProjFst` and `splitProjSnd`. -/
+/-- An `F_𝔭`-linear map commuting with the base-changed `E`-action intertwines `etaleEnd`. -/
 private theorem etaleEnd_intertwine {F E U W : Type*} [Field F] [NumberField F]
     [Field E] [Algebra F E]
     [AddCommGroup U] [Module E U] [Module F U] [IsScalarTower F E U]
@@ -1093,7 +1092,7 @@ theorem split_pairing_rank_dual_props {F E U : Type*} [Field F] [NumberField F]
     rw [← hr₁, ← hr₂]
     exact add_mem r₁.2 r₂.2
 
-/-- Evaluation linear isomorphism from `U₂` onto `Module.Dual K₀ U₁` induced by `B`. -/
+/-- Evaluation linear isomorphism `U₂ ≃ₗ[K₀] (Fin m → K₀)` induced by `B` and a basis `bK₁`. -/
 @[expose]
 def evalBEquiv {K₀ U₁ U₂ : Type*} [Field K₀]
     [AddCommGroup U₁] [Module K₀ U₁]

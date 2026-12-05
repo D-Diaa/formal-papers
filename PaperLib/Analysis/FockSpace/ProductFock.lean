@@ -443,11 +443,13 @@ namespace MultiBargmannFockSpace
 instance instNormedAddCommGroup (α : ℝ) (d : ℕ) :
     NormedAddCommGroup (MultiBargmannFockSpace α d) :=
   inferInstanceAs (NormedAddCommGroup ↥(multiBargmannFockSubmodule α d))
+
 /-- Complex inner product space structure on `MultiBargmannFockSpace α d` inherited from
 `L²(μ_{α, d})`. -/
 instance instInnerProductSpace (α : ℝ) (d : ℕ) :
     InnerProductSpace ℂ (MultiBargmannFockSpace α d) :=
   inferInstanceAs (InnerProductSpace ℂ ↥(multiBargmannFockSubmodule α d))
+
 /-- Completeness of `MultiBargmannFockSpace α d` as a Hilbert space for `α > 0`. -/
 instance instCompleteSpace (α : ℝ) [hα : Fact (0 < α)] (d : ℕ) :
     CompleteSpace (MultiBargmannFockSpace α d) :=
@@ -457,26 +459,33 @@ instance instCompleteSpace (α : ℝ) [hα : Fact (0 < α)] (d : ℕ) :
 def toLp {α : ℝ} {d : ℕ} (f : MultiBargmannFockSpace α d) :
     Lp ℂ 2 (gaussianPiMeasure α d) :=
   (f : ↥(multiBargmannFockSubmodule α d)).1
+
 /-- Injectivity of the embedding `MultiBargmannFockSpace.toLp`. -/
 theorem toLp_injective {α : ℝ} {d : ℕ} :
     Function.Injective (toLp (α := α) (d := d)) := fun _ _ h ↦ Subtype.ext h
 
 /-- The embedding `toLp` preserves `0`. -/
 @[simp] theorem toLp_zero (α : ℝ) (d : ℕ) : (0 : MultiBargmannFockSpace α d).toLp = 0 := rfl
+
 /-- The embedding `toLp` preserves negation. -/
 @[simp] theorem toLp_neg {α : ℝ} {d : ℕ} (f : MultiBargmannFockSpace α d) : (-f).toLp = -f.toLp :=
   rfl
+
 /-- The embedding `toLp` preserves the `L²` norm. -/
 @[simp] theorem norm_toLp {α : ℝ} {d : ℕ} (f : MultiBargmannFockSpace α d) : ‖f.toLp‖ = ‖f‖ := rfl
+
 /-- The embedding `toLp` preserves addition. -/
 @[simp] theorem toLp_add {α : ℝ} {d : ℕ} (f g : MultiBargmannFockSpace α d) :
     (f + g).toLp = f.toLp + g.toLp := rfl
+
 /-- The embedding `toLp` preserves subtraction. -/
 @[simp] theorem toLp_sub {α : ℝ} {d : ℕ} (f g : MultiBargmannFockSpace α d) :
     (f - g).toLp = f.toLp - g.toLp := rfl
+
 /-- The embedding `toLp` preserves complex scalar multiplication. -/
 @[simp] theorem toLp_smul {α : ℝ} {d : ℕ} (c : ℂ) (f : MultiBargmannFockSpace α d) :
     (c • f).toLp = c • f.toLp := rfl
+
 /-- The embedding `toLp` preserves the `L²` inner product. -/
 @[simp] theorem inner_toLp {α : ℝ} {d : ℕ} (f g : MultiBargmannFockSpace α d) :
     ⟪f.toLp, g.toLp⟫_ℂ = ⟪f, g⟫_ℂ := rfl
@@ -485,6 +494,7 @@ theorem toLp_injective {α : ℝ} {d : ℕ} :
 def ofEntire {α : ℝ} {d : ℕ} {f : (Fin d → ℂ) → ℂ} (hf : Differentiable ℂ f)
     (hm : MemLp f 2 (gaussianPiMeasure α d)) : MultiBargmannFockSpace α d :=
   ⟨hm.toLp f, ⟨f, hf, hm.coeFn_toLp⟩⟩
+
 /-- Definitional equation for `MultiBargmannFockSpace.ofEntire`. -/
 theorem ofEntire_def {α : ℝ} {d : ℕ} {f : (Fin d → ℂ) → ℂ} (hf : Differentiable ℂ f)
     (hm : MemLp f 2 (gaussianPiMeasure α d)) :
@@ -509,17 +519,21 @@ variable {α : ℝ} {d : ℕ}
 /-- Extensionality for `MultiBargmannFockSpace α d` via pointwise evaluation. -/
 @[ext] theorem ext {f g : MultiBargmannFockSpace α d} (h : ∀ z, f z = g z) : f = g :=
   DFunLike.ext f g h
+
 /-- Every element of `MultiBargmannFockSpace α d` coerces to an entire function on `Fin d → ℂ`. -/
 @[fun_prop] theorem differentiable (f : MultiBargmannFockSpace α d) :
     Differentiable ℂ (f : (Fin d → ℂ) → ℂ) :=
   (f : ↥(multiBargmannFockSubmodule α d)).2.choose_spec.1
+
 /-- Every element of `MultiBargmannFockSpace α d` coerces to a continuous function. -/
 @[fun_prop] theorem continuous (f : MultiBargmannFockSpace α d) :
     Continuous (f : (Fin d → ℂ) → ℂ) := (differentiable f).continuous
+
 /-- `(f : (Fin d → ℂ) → ℂ)` agrees `gaussianPiMeasure α d`-almost everywhere with `f.toLp`. -/
 theorem coeFn_ae_eq (f : MultiBargmannFockSpace α d) :
     f.toLp =ᵐ[gaussianPiMeasure α d] (f : (Fin d → ℂ) → ℂ) :=
   (f : ↥(multiBargmannFockSubmodule α d)).2.choose_spec.2
+
 /-- Every `f : MultiBargmannFockSpace α d` satisfies `MemLp f 2 (gaussianPiMeasure α d)`. -/
 theorem memLp (f : MultiBargmannFockSpace α d) :
     MemLp (f : (Fin d → ℂ) → ℂ) 2 (gaussianPiMeasure α d) :=
@@ -569,33 +583,40 @@ theorem eq_of_ae_eq (f : MultiBargmannFockSpace α d) {g : (Fin d → ℂ) → �
     (hg : Differentiable ℂ g) (hu : f.toLp =ᵐ[gaussianPiMeasure α d] g) :
     (f : (Fin d → ℂ) → ℂ) = g :=
   Measure.eq_of_ae_eq ((coeFn_ae_eq f).symm.trans hu) (continuous f) hg.continuous
+
 /-- Pointwise evaluation of `MultiBargmannFockSpace.ofEntire hf hm` agrees with `f`. -/
 @[simp, grind =] theorem ofEntire_apply {f : (Fin d → ℂ) → ℂ} (hf : Differentiable ℂ f)
     (hm : MemLp f 2 (gaussianPiMeasure α d)) (z : Fin d → ℂ) : ofEntire hf hm z = f z :=
   congrFun (eq_of_ae_eq (ofEntire hf hm) hf hm.coeFn_toLp) z
+
 /-- Function coercion of `MultiBargmannFockSpace.ofEntire hf hm` equals `f`. -/
 @[simp] theorem coe_ofEntire {f : (Fin d → ℂ) → ℂ} (hf : Differentiable ℂ f)
     (hm : MemLp f 2 (gaussianPiMeasure α d)) :
     ((ofEntire hf hm : MultiBargmannFockSpace α d) : (Fin d → ℂ) → ℂ) = f :=
   funext (ofEntire_apply hf hm)
+
 /-- Evaluation of `0 : MultiBargmannFockSpace α d` vanishes identically. -/
 @[simp] theorem zero_apply (z : Fin d → ℂ) : (0 : MultiBargmannFockSpace α d) z = 0 :=
   congrFun (eq_of_ae_eq 0 (differentiable_const 0)
     (show (0 : MultiBargmannFockSpace α d).toLp =ᵐ[gaussianPiMeasure α d] fun _ ↦ (0 : ℂ) from
       Lp.coeFn_zero ℂ 2 _)) z
+
 /-- Pointwise evaluation commutes with negation in `MultiBargmannFockSpace α d`. -/
 @[simp] theorem neg_apply (f : MultiBargmannFockSpace α d) (z : Fin d → ℂ) : (-f) z = -f z :=
   congrFun (eq_of_ae_eq (-f) f.differentiable.neg ((Lp.coeFn_neg f.toLp).trans f.coeFn_ae_eq.neg)) z
+
 /-- Pointwise evaluation commutes with addition in `MultiBargmannFockSpace α d`. -/
 @[simp] theorem add_apply (f g : MultiBargmannFockSpace α d) (z : Fin d → ℂ) :
     (f + g) z = f z + g z :=
   congrFun (eq_of_ae_eq (f + g) (f.differentiable.add g.differentiable)
     ((Lp.coeFn_add f.toLp g.toLp).trans (f.coeFn_ae_eq.add g.coeFn_ae_eq))) z
+
 /-- Pointwise evaluation commutes with subtraction in `MultiBargmannFockSpace α d`. -/
 @[simp] theorem sub_apply (f g : MultiBargmannFockSpace α d) (z : Fin d → ℂ) :
     (f - g) z = f z - g z :=
   congrFun (eq_of_ae_eq (f - g) (f.differentiable.sub g.differentiable)
     ((Lp.coeFn_sub f.toLp g.toLp).trans (f.coeFn_ae_eq.sub g.coeFn_ae_eq))) z
+
 /-- Pointwise evaluation commutes with complex scalar multiplication. -/
 @[simp] theorem smul_apply (c : ℂ) (f : MultiBargmannFockSpace α d) (z : Fin d → ℂ) :
     (c • f) z = c * f z :=
@@ -633,17 +654,20 @@ variable {α : ℝ} [Fact (0 < α)] {d : ℕ}
 theorem multiBargmannFockProjection_def :
     multiBargmannFockProjection α d = (multiBargmannFockSubmodule α d).orthogonalProjectionOnto :=
   rfl
+
 /-- Orthogonal projection adjointness on the right:
 `⟪v, multiBargmannFockProjection α d u⟫_ℂ = ⟪v.toLp, u⟫_ℂ`. -/
 theorem inner_multiBargmannFockProjection_right (v : MultiBargmannFockSpace α d)
     (u : Lp ℂ 2 (gaussianPiMeasure α d)) :
     ⟪v, multiBargmannFockProjection α d u⟫_ℂ = ⟪v.toLp, u⟫_ℂ :=
   Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left v u
+
 /-- `multiBargmannFockProjection α d` fixes every element in `multiBargmannFockSubmodule α d`. -/
 theorem multiBargmannFockProjection_of_mem {u : Lp ℂ 2 (gaussianPiMeasure α d)}
     (hu : u ∈ multiBargmannFockSubmodule α d) :
     multiBargmannFockProjection α d u = (⟨u, hu⟩ : MultiBargmannFockSpace α d) :=
   Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨u, hu⟩
+
 /-- `multiBargmannFockProjection α d` fixes `v.toLp` for every `v : MultiBargmannFockSpace α d`. -/
 @[simp] theorem multiBargmannFockProjection_toLp (v : MultiBargmannFockSpace α d) :
     multiBargmannFockProjection α d v.toLp = v :=
@@ -687,6 +711,7 @@ theorem multiFockMonomial_def {d : ℕ} (β : Fin d → ℕ) :
       (f := fun z : Fin d → ℂ ↦
         ((Real.sqrt (α ^ (∑ j, β j) / (∏ j, (β j).factorial : ℝ)) : ℝ) : ℂ) * ∏ j, z j ^ β j)
       (by fun_prop) ((memLp_monomial_gaussianPiMeasure hα.out β).const_mul _) := rfl
+
 /-- Pointwise evaluation `multiFockMonomial α d β z = √(α ^ |β| / β!) * ∏ j, z j ^ β j`. -/
 @[simp, grind =] theorem multiFockMonomial_apply {d : ℕ} (β : Fin d → ℕ) (z : Fin d → ℂ) :
     multiFockMonomial α d β z =

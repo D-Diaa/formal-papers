@@ -104,10 +104,13 @@ private lemma pvm_diag_add_le (P : ProjValMeasure X H) (x y : H) :
     ENNReal.ofReal_mul zero_le_two] using hof
 
 private lemma pvm_integral_zero (P : ProjValMeasure X H) : P.integral 0 = 0 := by simp
+
 private lemma pvm_integral_add (P : ProjValMeasure X H) (f g : BoundedBorelFunction X) :
     P.integral (f + g) = P.integral f + P.integral g := by simp
+
 private lemma pvm_integral_sub (P : ProjValMeasure X H) (f g : BoundedBorelFunction X) :
     P.integral (f - g) = P.integral f - P.integral g := by simp
+
 private lemma pvm_integral_smul (P : ProjValMeasure X H) (c : ℂ) (f : BoundedBorelFunction X) :
     P.integral (c • f) = c • P.integral f := by simp
 

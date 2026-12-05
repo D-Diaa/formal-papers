@@ -60,11 +60,14 @@ variable {A G V W : Type*} [Ring A] [Monoid G] [AddCommGroup V] [Module A V]
   isIntertwining' g := by
     apply Submodule.linearMap_qext U.toSubmodule
     ext v; exact Representation.IntertwiningMap.isIntertwining ρ σ φ g v
+
 theorem liftQ_def (U : Subrepresentation ρ) (φ : Representation.IntertwiningMap ρ σ)
     (hU : U ≤ φ.ker) : (liftQ U φ hU).toLinearMap = U.toSubmodule.liftQ φ.toLinearMap hU := rfl
+
 @[simp, grind =] theorem liftQ_apply_mk (U : Subrepresentation ρ)
     (φ : Representation.IntertwiningMap ρ σ) (hU : U ≤ φ.ker) (v : V) :
     liftQ U φ hU (Submodule.Quotient.mk v) = φ v := rfl
+
 @[simp] theorem liftQ_comp_quotientMk (U : Subrepresentation ρ)
     (φ : Representation.IntertwiningMap ρ σ) (hU : U ≤ φ.ker) :
     (liftQ U φ hU).comp U.quotientMk = φ :=
@@ -72,17 +75,22 @@ theorem liftQ_def (U : Subrepresentation ρ) (φ : Representation.IntertwiningMa
     simp only [Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply,
       Representation.IntertwiningMap.toLinearMap_apply, coe_quotientMk, Submodule.mkQ_apply,
       liftQ_apply_mk])
+
 /-- Canonical surjection `U₂ → U₂ / U₁` onto `Subrepresentation.subquotient h`. -/
 @[expose] def subquotientMk {U₁ U₂ : Subrepresentation ρ} (h : U₁ ≤ U₂) :
     Representation.IntertwiningMap U₂.toRepresentation (subquotient h) where
   toLinearMap := (ofLe h).toSubmodule.mkQ
   isIntertwining' g := LinearMap.ext fun x ↦ (subquotient_apply_mk h g x).symm
+
 theorem subquotientMk_def {U₁ U₂ : Subrepresentation ρ} (h : U₁ ≤ U₂) :
     (subquotientMk h).toLinearMap = (ofLe h).toSubmodule.mkQ := rfl
+
 @[simp, grind =] theorem subquotientMk_apply {U₁ U₂ : Subrepresentation ρ} (h : U₁ ≤ U₂)
     (x : U₂.toSubmodule) : subquotientMk h x = Submodule.Quotient.mk x := rfl
+
 theorem subquotientMk_surjective {U₁ U₂ : Subrepresentation ρ} (h : U₁ ≤ U₂) :
     Function.Surjective (subquotientMk h) := Submodule.mkQ_surjective (ofLe h).toSubmodule
+
 /-- Descend `φ : U₂ → σ` vanishing on `ofLe h` to `subquotient h → σ`. -/
 @[expose] def subquotientLiftQ {U₁ U₂ : Subrepresentation ρ} (h : U₁ ≤ U₂)
     (φ : Representation.IntertwiningMap U₂.toRepresentation σ) (hker : ofLe h ≤ φ.ker) :
@@ -93,9 +101,11 @@ theorem subquotientMk_surjective {U₁ U₂ : Subrepresentation ρ} (h : U₁ �
     ext x
     simp only [LinearMap.comp_apply, Submodule.mkQ_apply, subquotient_apply_mk]
     exact Representation.IntertwiningMap.isIntertwining U₂.toRepresentation σ φ g x
+
 theorem subquotientLiftQ_def {U₁ U₂ : Subrepresentation ρ} (h : U₁ ≤ U₂)
     (φ : Representation.IntertwiningMap U₂.toRepresentation σ) (hker : ofLe h ≤ φ.ker) :
     (subquotientLiftQ h φ hker).toLinearMap = (ofLe h).toSubmodule.liftQ φ.toLinearMap hker := rfl
+
 @[simp, grind =] theorem subquotientLiftQ_apply_mk {U₁ U₂ : Subrepresentation ρ}
     (h : U₁ ≤ U₂) (φ : Representation.IntertwiningMap U₂.toRepresentation σ)
     (hker : ofLe h ≤ φ.ker) (x : U₂.toSubmodule) :
@@ -111,6 +121,7 @@ variable {A : Type u} {G : Type v} [CommRing A] [Group G] [TopologicalSpace G]
 @[ext] theorem hom_ext_apply {M N : Rep.Smooth.{u, v, w} A G} {f g : M ⟶ N}
     (h : ∀ v : M.obj.V, f.hom.hom v = g.hom.hom v) : f = g :=
   ObjectProperty.hom_ext _ (Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext h)))
+
 /-- The smoothness predicate on `Rep A G` contains the canonical zero representation. -/
 instance instContainsZeroIsSmooth :
     ObjectProperty.ContainsZero (fun M : Rep.{w} A G ↦ M.ρ.IsSmooth) where
@@ -119,15 +130,18 @@ instance instContainsZeroIsSmooth :
       have hzero : 𝟙 (0 : Rep.{w} A G) = 0 := (isZero_zero (Rep.{w} A G)).eq_of_src _ _
       have hv : v = 0 := congrArg (fun f : (0 : Rep.{w} A G) ⟶ 0 ↦ f.hom v) hzero
       rw [hv, map_zero]⟩⟩
+
 /-- Smooth representations in `Rep A G` are closed under subobjects (hence under kernels and
 isomorphisms). -/
 instance instIsClosedUnderSubobjectsIsSmooth :
     ObjectProperty.IsClosedUnderSubobjects (fun M : Rep.{w} A G ↦ M.ρ.IsSmooth) where
   prop_of_mono f _ hY := hY.of_injective f.hom ((Rep.mono_iff_injective f).mp inferInstance)
+
 /-- Smooth representations in `Rep A G` are closed under quotients (hence under cokernels). -/
 instance instIsClosedUnderQuotientsIsSmooth :
     ObjectProperty.IsClosedUnderQuotients (fun M : Rep.{w} A G ↦ M.ρ.IsSmooth) where
   prop_of_epi f _ hX := hX.of_surjective f.hom ((Rep.epi_iff_surjective f).mp inferInstance)
+
 /-- Smooth representations in `Rep A G` are closed under binary products. -/
 instance instIsClosedUnderBinaryProductsIsSmooth :
     ObjectProperty.IsClosedUnderBinaryProducts (fun M : Rep.{w} A G ↦ M.ρ.IsSmooth) :=
@@ -143,6 +157,7 @@ instance instIsClosedUnderBinaryProductsIsSmooth :
     have hprod : (Rep.of (X.ρ.prod Y.ρ)).ρ.IsSmooth :=
       Representation.isSmooth_prod_iff.mpr ⟨hF ⟨WalkingPair.left⟩, hF ⟨WalkingPair.right⟩⟩
     exact ObjectProperty.prop_of_iso (P := fun M : Rep.{w} A G ↦ M.ρ.IsSmooth) hiso.symm hprod
+
 /-- Smooth representations in `Rep A G` are closed under finite products, yielding `Abelian` and
 `Linear A` structures on `Rep.Smooth A G`. -/
 instance instIsClosedUnderFiniteProductsIsSmooth :
@@ -173,9 +188,11 @@ smooth representation `M` via `M.obj.ρ z`. -/
 variable {A G}
 theorem centerToCatCenter_def (z : Subgroup.center G) (M : Rep.Smooth.{u, v, w} A G) :
     ((centerToCatCenter.{u, v, w} A G z).app M).hom.hom.toLinearMap = M.obj.ρ z.1 := rfl
+
 @[simp, grind =] theorem centerToCatCenter_apply_app_hom_apply (z : Subgroup.center G)
     (M : Rep.Smooth.{u, v, w} A G) (v : M.obj.V) :
     ((centerToCatCenter.{u, v, w} A G z).app M).hom.hom v = M.obj.ρ z.1 v := rfl
+
 /-- `centerToCatCenter A G z` acts as `a • 𝟙 M` iff `M.obj.ρ z.1 v = a • v` for all `v`. -/
 theorem centerToCatCenter_app_eq_smul_id_iff (z : Subgroup.center G)
     (M : Rep.Smooth.{u, v, w} A G) (a : A) :
@@ -189,25 +206,31 @@ variable {A : Type u} {G : Type v} [CommRing A] [Group G] [TopologicalSpace G]
 @[expose] def ofSubrepresentation (M : Rep.Smooth.{u, v, w} A G)
     (U : Subrepresentation M.obj.ρ) : Rep.Smooth.{u, v, w} A G :=
   ⟨Rep.of U.toRepresentation, M.property.of_injective U.subtype U.subtype_injective⟩
+
 theorem ofSubrepresentation_def (M : Rep.Smooth.{u, v, w} A G) (U : Subrepresentation M.obj.ρ) :
     (ofSubrepresentation M U).obj = Rep.of U.toRepresentation := rfl
+
 @[simp, grind =] theorem ofSubrepresentation_ρ_apply (M : Rep.Smooth.{u, v, w} A G)
     (U : Subrepresentation M.obj.ρ) (g : G) (x : U.toSubmodule) :
     ((ofSubrepresentation M U).obj.ρ g x : U.toSubmodule).1 = M.obj.ρ g x.1 := rfl
+
 /-- A subquotient `U₂ / U₁` of `M : Rep.Smooth A G` bundled as an object of `Rep.Smooth A G`. -/
 @[expose] def ofSubquotient (M : Rep.Smooth.{u, v, w} A G)
     {U₁ U₂ : Subrepresentation M.obj.ρ} (h : U₁ ≤ U₂) : Rep.Smooth.{u, v, w} A G :=
   ⟨Rep.of (Subrepresentation.subquotient h),
     (M.property.of_injective U₂.subtype U₂.subtype_injective).of_surjective
       (Subrepresentation.subquotientMk h) (Subrepresentation.subquotientMk_surjective h)⟩
+
 theorem ofSubquotient_def (M : Rep.Smooth.{u, v, w} A G)
     {U₁ U₂ : Subrepresentation M.obj.ρ} (h : U₁ ≤ U₂) :
     (ofSubquotient M h).obj = Rep.of (Subrepresentation.subquotient h) := rfl
+
 @[simp, grind =] theorem ofSubquotient_ρ_apply_mk (M : Rep.Smooth.{u, v, w} A G)
     {U₁ U₂ : Subrepresentation M.obj.ρ} (h : U₁ ≤ U₂) (g : G) (x : U₂.toSubmodule) :
     (ofSubquotient M h).obj.ρ g (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (U₂.toRepresentation g x) :=
   Subrepresentation.subquotient_apply_mk h g x
+
 /-- The bottom subrepresentation `⊥` gives a zero object in `Rep.Smooth A G`. -/
 theorem isZero_ofSubrepresentation_bot (M : Rep.Smooth.{u, v, w} A G) :
     IsZero (ofSubrepresentation M ⊥) := by
@@ -216,6 +239,7 @@ theorem isZero_ofSubrepresentation_bot (M : Rep.Smooth.{u, v, w} A G) :
   have hx : x.1 ∈ (⊥ : Submodule A M.obj.V) :=
     Subrepresentation.toSubmodule_bot (ρ := M.obj.ρ) ▸ x.2
   exact (Submodule.mem_bot A).mp hx
+
 /-- Canonical isomorphism `ofSubrepresentation M ⊤ ≅ M` in `Rep.Smooth A G`. -/
 @[expose] def ofSubrepresentationTopIso (M : Rep.Smooth.{u, v, w} A G) :
     ofSubrepresentation M ⊤ ≅ M where
@@ -231,6 +255,7 @@ theorem isZero_ofSubrepresentation_bot (M : Rep.Smooth.{u, v, w} A G) :
   inv_hom_id := hom_ext_apply fun v ↦ by
     change (⊤ : Subrepresentation M.obj.ρ).subtype ⟨v, Submodule.mem_top⟩ = v
     rw [Subrepresentation.coe_subtype]
+
 /-- Composing `U₁ ⟶ U₂` with `U₂ ⟶ U₂ / U₁` gives `0` in `Rep.Smooth A G`. -/
 theorem inclusion_comp_subquotientMk_eq_zero (M : Rep.Smooth.{u, v, w} A G)
     {U₁ U₂ : Subrepresentation M.obj.ρ} (h : U₁ ≤ U₂) :
@@ -244,6 +269,7 @@ theorem inclusion_comp_subquotientMk_eq_zero (M : Rep.Smooth.{u, v, w} A G)
       Subrepresentation.mem_toSubmodule, Subrepresentation.mem_ofLe,
       Subrepresentation.coe_inclusion_apply]
     exact x.2
+
 /-- Short exactness of `0 → U₁ → U₂ → U₂ / U₁ → 0` inside `Rep.Smooth A G`. -/
 theorem shortExact_ofSubrepresentation_ofSubquotient (M : Rep.Smooth.{u, v, w} A G)
     {U₁ U₂ : Subrepresentation M.obj.ρ} (h : U₁ ≤ U₂) :
@@ -269,6 +295,7 @@ theorem shortExact_ofSubrepresentation_ofSubquotient (M : Rep.Smooth.{u, v, w} A
   have hval : (x : M.obj.V) = y.1 := (Subrepresentation.coe_inclusion_apply h x).symm.trans
     (congrArg Subtype.val hx)
   exact hval ▸ x.2
+
 private lemma filtrationStep {M : Rep.Smooth.{u, v, w} A G} {n : ℕ}
     (V : Fin (n + 1) → Subrepresentation M.obj.ρ) (hVmono : Monotone V) (i : Fin n) :
     ∃ (f : ofSubrepresentation M (V i.castSucc) ⟶ ofSubrepresentation M (V i.succ))
@@ -302,12 +329,15 @@ theorem sub_smul_eq_zero_of_catCenter {z : CatCenter C} {X Y : C} {a b : A}
     simpa only [id_mapExactFunctor] using mapExactFunctor_comp_mk₀_natTransApp α z.asHom
   rw [hY, hX, ← smul_eq_comp_mk₀, mk₀_smul, smul_comp, mk₀_id_comp] at hcomm
   rw [sub_smul, hcomm, sub_self]
+
 private lemma eq_zero_of_isZero_left {X Y : C} (hX : IsZero X) (k : ℕ) (α : Ext.{w} X Y k) :
     α = 0 := by
   rw [← mk₀_id_comp α, hX.eq_of_src (𝟙 X) 0, mk₀_zero, zero_comp]
+
 private lemma eq_zero_of_isZero_right {X Y : C} (hY : IsZero Y) (k : ℕ) (α : Ext.{w} X Y k) :
     α = 0 := by
   rw [← comp_mk₀_id α, hY.eq_of_src (𝟙 Y) 0, mk₀_zero, comp_zero]
+
 /-- Scalar annihilation of `Abelian.Ext` transfers across isomorphisms in both arguments. -/
 theorem smul_eq_zero_of_iso {X X' Y Y' : C} (eX : X ≅ X') (eY : Y ≅ Y') {k : ℕ} {a : A}
     (h : ∀ β : Ext.{w} X' Y' k, a • β = 0) (α : Ext.{w} X Y k) : a • α = 0 := by
@@ -333,6 +363,7 @@ theorem mul_smul_eq_zero_of_shortExact_left {S : ShortComplex C} (hS : S.ShortEx
   have hker : (mk₀ S.f).comp (a₁ • α) (zero_add k) = 0 := by rw [comp_smul, h₁]
   obtain ⟨γ, hγ⟩ := contravariant_sequence_exact₂ hS Y (a₁ • α) hker
   rw [mul_comm, mul_smul, ← hγ, ← comp_smul, h₃ γ, comp_zero]
+
 /-- **Short-exact annihilation (second argument)**: if `S.ShortExact`,
 `a₁ • Ext X S.X₁ k = 0`, and `a₃ • Ext X S.X₃ k = 0`, then `(a₁ * a₃) • Ext X S.X₂ k = 0`. -/
 theorem mul_smul_eq_zero_of_shortExact_right (X : C) {S : ShortComplex C} (hS : S.ShortExact)
@@ -342,6 +373,7 @@ theorem mul_smul_eq_zero_of_shortExact_right (X : C) {S : ShortComplex C} (hS : 
   have hker : (a₃ • α).comp (mk₀ S.g) (add_zero k) = 0 := by rw [smul_comp, h₃]
   obtain ⟨β, hβ⟩ := covariant_sequence_exact₂ X hS (a₃ • α) hker
   rw [mul_smul, ← hβ, ← smul_comp, h₁ β, zero_comp]
+
 /-- **Finite-filtration annihilation (first argument)**: if `0 = V 0 → … → V n` has quotients
 `QV i` with `a i • Ext (QV i) Y k = 0`, then `(∏ i, a i) • Ext (V (Fin.last n)) Y k = 0`. -/
 theorem prod_smul_eq_zero_of_filtration_left {n : ℕ} (V : Fin (n + 1) → C) (QV : Fin n → C)
@@ -361,6 +393,7 @@ theorem prod_smul_eq_zero_of_filtration_left {n : ℕ} (V : Fin (n + 1) → C) (
     exact mul_smul_eq_zero_of_shortExact_left hS Y k
       (ih (fun i ↦ V i.castSucc) (fun i ↦ QV i.castSucc) hV0 (fun i ↦ hV i.castSucc)
         (fun i ↦ a i.castSucc) (fun i ↦ ha i.castSucc)) (ha (Fin.last n)) α
+
 /-- **Finite-filtration annihilation (second argument)**: if `0 = W 0 → … → W m` has quotients
 `QW j` with `b j • Ext X (QW j) k = 0`, then `(∏ j, b j) • Ext X (W (Fin.last m)) k = 0`. -/
 theorem prod_smul_eq_zero_of_filtration_right (X : C) {m : ℕ} (W : Fin (m + 1) → C)
@@ -402,6 +435,7 @@ theorem prod_smul_eq_zero_of_filtrations (k : ℕ)
     (fun i β ↦ prod_smul_eq_zero_of_filtration_right (QV i) W QW hW0 hW k
       (fun j ↦ mu j - lam i)
       (fun j γ ↦ sub_smul_eq_zero_of_catCenter (hlam i j) (hmu i j) k γ) β) α
+
 /-- **Unit-difference vanishing of `Abelian.Ext`**: if every `mu j - lam i` is a unit in `A`, then
 every class `α : Ext (V (Fin.last n)) (W (Fin.last m)) k` vanishes. -/
 theorem eq_zero_of_filtrations_isUnit (hunit : ∀ i j, IsUnit (mu j - lam i))
@@ -409,6 +443,7 @@ theorem eq_zero_of_filtrations_isUnit (hunit : ∀ i j, IsUnit (mu j - lam i))
   eq_zero_of_isUnit_smul
     (IsUnit.prod_univ_iff.mpr fun i ↦ IsUnit.prod_univ_iff.mpr fun j ↦ hunit i j)
     (prod_smul_eq_zero_of_filtrations V QV hV0 hV W QW hW0 hW z lam mu hlam hmu k α)
+
 /-- Subsingleton form of `eq_zero_of_filtrations_isUnit`. -/
 theorem subsingleton_of_filtrations_isUnit (hunit : ∀ i j, IsUnit (mu j - lam i)) (k : ℕ) :
     Subsingleton (Ext.{w} (V (Fin.last n)) (W (Fin.last m)) k) :=
@@ -462,6 +497,7 @@ theorem ext_prod_smul_eq_zero_of_filtrations (k : ℕ) (α : Abelian.Ext.{w'} M 
       (fun i j ↦ centerToCatCenter.{u, v, w} A G (z i j)) lam mu
       (fun i j ↦ (centerToCatCenter_app_eq_smul_id_iff (z i j) (QV i) (lam i)).mpr (hlam i j))
       (fun i j ↦ (centerToCatCenter_app_eq_smul_id_iff (z i j) (QW j) (mu j)).mpr (hmu i j)) k) α
+
 /-- **Unit-difference vanishing of `Abelian.Ext` in `Rep.Smooth A G`**: if every `mu j - lam i` is
 a unit in `A`, then every class `α : Abelian.Ext M N k` vanishes. -/
 theorem ext_eq_zero_of_filtrations_isUnit (hunit : ∀ i j, IsUnit (mu j - lam i))
@@ -469,6 +505,7 @@ theorem ext_eq_zero_of_filtrations_isUnit (hunit : ∀ i j, IsUnit (mu j - lam i
   eq_zero_of_isUnit_smul
     (IsUnit.prod_univ_iff.mpr fun i ↦ IsUnit.prod_univ_iff.mpr fun j ↦ hunit i j)
     (ext_prod_smul_eq_zero_of_filtrations V hVmono hV0 hVn W hWmono hW0 hWm z lam mu hlam hmu k α)
+
 /-- Subsingleton form of `ext_eq_zero_of_filtrations_isUnit`. -/
 theorem subsingleton_ext_of_filtrations_isUnit (hunit : ∀ i j, IsUnit (mu j - lam i)) (k : ℕ) :
     Subsingleton (Abelian.Ext.{w'} M N k) :=
@@ -492,10 +529,13 @@ variable (A K : Type*) [CommRing A] [CommRing K] [Algebra A K] {G : Type*} [Mono
   apply_mem_toSubmodule g _ hv := by
     rw [Representation.charTwist_apply_apply, Representation.trivial_apply]
     exact Submodule.smul_mem _ (η g : A) hv
+
 @[simp, grind =] theorem toSubmodule_rangeAlgebraMapSubrep (η : G →* Aˣ) :
     (rangeAlgebraMapSubrep A K η).toSubmodule = LinearMap.range (Algebra.linearMap A K) := rfl
+
 @[simp, grind =] theorem mem_rangeAlgebraMapSubrep_iff (η : G →* Aˣ) {y : K} :
     y ∈ rangeAlgebraMapSubrep A K η ↔ y ∈ Set.range (algebraMap A K) := Iff.rfl
+
 /-- The quotient of `(Representation.trivial A G K).charTwist η` by `rangeAlgebraMapSubrep A K η`
 coincides with the `η`-twisted trivial representation on
 `K ⧸ LinearMap.range (Algebra.linearMap A K)`. -/
@@ -510,6 +550,7 @@ theorem quotient_rangeAlgebraMapSubrep (η : G →* Aˣ) :
   rw [Representation.charTwist_apply_apply, Representation.charTwist_apply_apply,
     Representation.trivial_apply, Representation.trivial_apply]
   rfl
+
 /-- When `algebraMap A K` is injective, `rangeAlgebraMapSubrep A K η` is equivalent to
 `Representation.ofLinearCharacter η`. -/
 noncomputable def rangeAlgebraMapSubrepEquivOfInjective (η : G →* Aˣ)
@@ -525,6 +566,7 @@ noncomputable def rangeAlgebraMapSubrepEquivOfInjective (η : G →* Aˣ)
     rw [he, Representation.ofLinearCharacter_apply, map_mul, ← Algebra.smul_def, he]
     change (Representation.charTwist η (Representation.trivial A G K) g y.1) = (η g : A) • y.1
     rw [Representation.charTwist_apply_apply, Representation.trivial_apply]
+
 @[grind =] theorem algebraMap_rangeAlgebraMapSubrepEquivOfInjective_apply (η : G →* Aˣ)
     (hinj : Function.Injective (algebraMap A K)) (y : (rangeAlgebraMapSubrep A K η).toSubmodule) :
     algebraMap A K (rangeAlgebraMapSubrepEquivOfInjective A K η hinj y) = y.1 :=
@@ -587,15 +629,18 @@ include V hVmono hVtop hx hJ0
 then `(∏ i, x i) • J` maps all of `M` into `W'`. -/
 theorem prod_smul_apply_mem_of_filtration (v : M) : ((∏ i : Fin n, x i) • J) v ∈ W' :=
   prod_smul_apply_mem_of_filtration_aux V hVmono W' x hx J hJ0 (hVtop.symm ▸ Submodule.mem_top)
+
 /-- Codomain-restricted intertwining map `ρV → W'.toRepresentation` from
 `prod_smul_apply_mem_of_filtration`. -/
 @[expose] def prodSmulCodRestrictOfFiltration : IntertwiningMap ρV W'.toRepresentation :=
   ((∏ i : Fin n, x i) • J).codRestrict W'
     (prod_smul_apply_mem_of_filtration V hVmono hVtop W' x hx J hJ0)
+
 theorem prodSmulCodRestrictOfFiltration_def :
     prodSmulCodRestrictOfFiltration V hVmono hVtop W' x hx J hJ0 =
       ((∏ i : Fin n, x i) • J).codRestrict W'
         (prod_smul_apply_mem_of_filtration V hVmono hVtop W' x hx J hJ0) := rfl
+
 @[simp, grind =] theorem coe_prodSmulCodRestrictOfFiltration_apply (v : M) :
     (prodSmulCodRestrictOfFiltration V hVmono hVtop W' x hx J hJ0 v : N) =
       ((∏ i : Fin n, x i) • J) v :=
@@ -642,6 +687,7 @@ noncomputable def prodSmulToLinearCharacterOfFiltration :
     (IsFractionRing.injective A (FractionRing A))).toIntertwiningMap.comp <|
     prodSmulCodRestrictOfFiltration V hVmono hVtop (rangeAlgebraMapSubrep A (FractionRing A) η) x
       (by rw [quotient_rangeAlgebraMapSubrep]; exact hx) J hJ0
+
 @[simp, grind =] theorem algebraMap_prodSmulToLinearCharacterOfFiltration_apply (v : M) :
     algebraMap A (FractionRing A)
         (prodSmulToLinearCharacterOfFiltration η V hVmono hVtop x hx J hJ0 v) =
@@ -659,12 +705,15 @@ end Representation
 /-! ### 5. Domain-authentic `[Nontrivial]` witnesses on `Multiplicative (ZMod 2)` -/
 section ZMod2Witnesses
 private abbrev ZMod2Group := Multiplicative (ZMod 2)
+
 private def zmod2Gen : ZMod2Group := Multiplicative.ofAdd (1 : ZMod 2)
+
 private lemma zmod2_cases (g : ZMod2Group) : g = 1 ∨ g = zmod2Gen := by
   have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
   exact (h (Multiplicative.toAdd g)).imp
     (fun h0 ↦ Multiplicative.toAdd.injective h0)
     (fun h1 ↦ Multiplicative.toAdd.injective h1)
+
 private def zmod2SignCharRat : ZMod2Group →* ℚˣ where
   toFun g := if Multiplicative.toAdd g = 0 then 1 else -1
   map_one' := by simp
@@ -673,6 +722,7 @@ private def zmod2SignCharRat : ZMod2Group →* ℚˣ where
     have h10 : (1 : ZMod 2) ≠ 0 := by decide
     rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
       simp [zmod2Gen, h11, h10]
+
 private def zmod2SwapRepInt : Representation ℤ ZMod2Group (ℤ × ℤ) where
   toFun g :=
     if Multiplicative.toAdd g = 0 then LinearMap.id
@@ -686,6 +736,7 @@ private def zmod2SwapRepInt : Representation ℤ ZMod2Group (ℤ × ℤ) where
     · simp [zmod2Gen, h10, Module.End.mul_eq_comp]
     · simp [zmod2Gen, h10, Module.End.mul_eq_comp]
     · refine LinearMap.ext fun p ↦ ?_; simp [zmod2Gen, h11, h10, Module.End.mul_eq_comp]
+
 private lemma zmod2SwapRepInt_gen (p : ℤ × ℤ) : zmod2SwapRepInt zmod2Gen p = (p.2, p.1) := by
   have h10 : (1 : ZMod 2) ≠ 0 := by decide
   change (if (1 : ZMod 2) = 0 then LinearMap.id

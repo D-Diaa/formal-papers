@@ -67,6 +67,7 @@ nonempty and, for every `w ∈ X`, there exists `P ⊆ ℤ` with no two consecut
 @[expose] def IsMarkerSet (X : Set ((Fin d → ℤ) → α)) (i : Fin d) (M : Set α) : Prop :=
   M.Nonempty ∧
     ∀ w ∈ X, ∃ P : Set ℤ, (∀ n : Fin d → ℤ, w n ∈ M ↔ n i ∈ P) ∧ ∀ a ∈ P, ∀ b ∈ P, b - a ≠ 1
+
 /-- Definitional expansion of `IsMarkerSet`. -/
 theorem isMarkerSet_def (X : Set ((Fin d → ℤ) → α)) (i : Fin d) (M : Set α) :
     IsMarkerSet X i M = (M.Nonempty ∧ ∀ w ∈ X, ∃ P : Set ℤ,
@@ -75,28 +76,35 @@ section
 variable {X : Set ((Fin d → ℤ) → α)} {i : Fin d} {M : Set α}
 @[grind =] theorem isMarkerSet_iff : IsMarkerSet X i M ↔ M.Nonempty ∧ ∀ w ∈ X,
     ∃ P : Set ℤ, (∀ n : Fin d → ℤ, w n ∈ M ↔ n i ∈ P) ∧ ∀ a ∈ P, ∀ b ∈ P, b - a ≠ 1 := Iff.rfl
+
 /-- A marker set is nonempty. -/
 theorem IsMarkerSet.nonempty (hM : IsMarkerSet X i M) : M.Nonempty := hM.1
+
 /-- Membership in a direction-`i` marker set depends only on the `i`-th coordinate. -/
 theorem IsMarkerSet.mem_iff_of_coord_eq (hM : IsMarkerSet X i M) {w : (Fin d → ℤ) → α} (hw : w ∈ X)
     {m n : Fin d → ℤ} (hmn : m i = n i) : w m ∈ M ↔ w n ∈ M := by
   obtain ⟨P, hP, _⟩ := hM.2 w hw; rw [hP m, hP n, hmn]
+
 /-- Membership of `w n` in `M` coincides with membership at `Pi.single i (n i)`. -/
 theorem IsMarkerSet.layer_iff (hM : IsMarkerSet X i M) {w : (Fin d → ℤ) → α} (hw : w ∈ X)
     (n : Fin d → ℤ) : w n ∈ M ↔ w (Pi.single i (n i)) ∈ M := hM.mem_iff_of_coord_eq hw (by simp)
+
 /-- No two adjacent layers `n` and `n + Pi.single i 1` along axis `i` both belong to `M`. -/
 theorem IsMarkerSet.not_mem_add_single (hM : IsMarkerSet X i M) {w : (Fin d → ℤ) → α} (hw : w ∈ X)
     {n : Fin d → ℤ} (hn : w n ∈ M) : w (n + Pi.single i 1) ∉ M := fun hn1 ↦ by
   obtain ⟨P, hP, hgap⟩ := hM.2 w hw
   exact hgap _ ((hP n).mp hn) _ (by simpa using (hP (n + Pi.single i 1)).mp hn1) (by omega)
+
 /-- No two adjacent layers `n - Pi.single i 1` and `n` along axis `i` both belong to `M`. -/
 theorem IsMarkerSet.not_mem_sub_single (hM : IsMarkerSet X i M) {w : (Fin d → ℤ) → α} (hw : w ∈ X)
     {n : Fin d → ℤ} (hn : w n ∈ M) : w (n - Pi.single i 1) ∉ M := fun hn1 ↦ by
   have h := hM.not_mem_add_single hw hn1; rw [sub_add_cancel] at h; exact h hn
+
 /-- A marker set on a nonempty configuration set cannot be the whole alphabet. -/
 theorem IsMarkerSet.ne_univ (hX : X.Nonempty) (hM : IsMarkerSet X i M) : M ≠ univ := fun hEq ↦ by
   obtain ⟨w, hw⟩ := hX
   exact hM.not_mem_add_single hw (n := 0) (by rw [hEq]; trivial) (by rw [hEq]; trivial)
+
 /-- A marker set on a nonempty configuration set is a proper subset of `Set.univ`. -/
 theorem IsMarkerSet.ssubset_univ (hX : X.Nonempty) (hM : IsMarkerSet X i M) : M ⊂ univ :=
   ssubset_univ_iff.mpr (hM.ne_univ hX)
@@ -178,6 +186,7 @@ private lemma isClosed_preimageCarrier (rule : WordRule d α β) (hpos : IsPosRu
     refine ⟨cylinder {n, n + Pi.single j₁ 1} y, fun y' hy' ⟨hcomp', _⟩ ↦ ?_,
       isOpen_cylinder _ y, fun _ _ ↦ rfl⟩
     have h3 := hcomp' n j₁ j₂ hne; rw [hy' n (by simp), hy' _ (by simp)] at h3; exact hsh h3
+
 /-- The preimage subshift of `X : Subshift β (Fin d → ℤ)` under a positive substitution rule
 `rule : WordRule d α β` over a discrete source alphabet `α`. -/
 noncomputable def WordRule.preimageSubshift (rule : WordRule d α β) (hpos : IsPosRule rule)
@@ -201,24 +210,29 @@ noncomputable def WordRule.preimageSubshift (rule : WordRule d α β) (hpos : Is
         rule.applyConfig y₁ hp₁ hc₁ = rule.applyConfig y₂ hp₂ hc₂ := by
       rintro y₁ y₂ rfl hp₁ hc₁ _ _; rfl
     rw [← hsh.trans (hcongr (congrArg (fun q' ↦ shift q' y) hq) _ _ _ _)]; exact X.mapsTo w hyX
+
 /-- Carrier formula for `WordRule.preimageSubshift`. -/
 theorem WordRule.preimageSubshift_def (rule : WordRule d α β) (hpos : IsPosRule rule)
     (X : Subshift β (Fin d → ℤ)) : (rule.preimageSubshift hpos X).carrier = {y | ∃ hcomp :
       IsRuleCompatible rule y, rule.applyConfig y (fun _ _ ↦ hpos _ _) hcomp ∈ (X : Set _)} := by
   rfl
+
 @[simp, norm_cast] theorem WordRule.coe_preimageSubshift (rule : WordRule d α β)
     (hpos : IsPosRule rule) (X : Subshift β (Fin d → ℤ)) :
     ((rule.preimageSubshift hpos X : Subshift α (Fin d → ℤ)) : Set ((Fin d → ℤ) → α)) =
       {y | ∃ hcomp : IsRuleCompatible rule y,
         rule.applyConfig y (fun _ _ ↦ hpos _ _) hcomp ∈ (X : Set ((Fin d → ℤ) → β))} := by rfl
+
 @[grind =] theorem WordRule.mem_preimageSubshift_iff {rule : WordRule d α β}
     {hpos : IsPosRule rule} {X : Subshift β (Fin d → ℤ)} {y : (Fin d → ℤ) → α} :
     y ∈ rule.preimageSubshift hpos X ↔ ∃ hcomp : IsRuleCompatible rule y,
       rule.applyConfig y (fun _ _ ↦ hpos _ _) hcomp ∈ (X : Set ((Fin d → ℤ) → β)) := by rfl
+
 /-- Every configuration in `rule.preimageSubshift hpos X` is compatible with `rule`. -/
 theorem WordRule.isRuleCompatible_of_mem_preimageSubshift {rule : WordRule d α β}
     {hpos : IsPosRule rule} {X : Subshift β (Fin d → ℤ)} {y : (Fin d → ℤ) → α}
     (hy : y ∈ rule.preimageSubshift hpos X) : IsRuleCompatible rule y := hy.1
+
 /-- The shift closure of `rule.preimageSubshift hpos X` under `rule` is contained in `X`. -/
 theorem WordRule.shiftClosure_preimageSubshift_subset (rule : WordRule d α β)
     (hpos : IsPosRule rule) (X : Subshift β (Fin d → ℤ)) :
@@ -231,33 +245,43 @@ section Gap2Engine
 variable {d : ℕ} {α : Type*}
 /-- The `1 × ⋯ × 1` `d`-dimensional word containing the single letter `a`. -/
 @[expose] def markerWord1 (a : α) : WordND d α := ⟨fun _ ↦ 1, fun _ ↦ a⟩
+
 /-- Definitional expansion of `markerWord1`. -/
 theorem markerWord1_def (a : α) : markerWord1 (d := d) a = ⟨fun _ ↦ 1, fun _ ↦ a⟩ := rfl
+
 @[simp, grind =] theorem shape_markerWord1 (a : α) (j : Fin d) :
     (markerWord1 (d := d) a).shape j = 1 := rfl
+
 @[simp, grind =] theorem entry_markerWord1 (a : α)
     (p : ∀ j : Fin d, Fin ((markerWord1 (d := d) a).shape j)) :
     (markerWord1 (d := d) a).entry p = a := rfl
+
 /-- The `d`-dimensional domino word of length `2` along axis `i` (entry `a` at `0`, `b` at `1`)
 and length `1` along every other axis `j ≠ i`. -/
 @[expose] def markerWord2 (i : Fin d) (a b : α) : WordND d α :=
   ⟨Function.update (fun _ ↦ 1) i 2, fun p ↦ if (p i).1 = 0 then a else b⟩
+
 /-- Definitional expansion of `markerWord2`. -/
 theorem markerWord2_def (i : Fin d) (a b : α) :
     markerWord2 i a b = ⟨Function.update (fun _ ↦ 1) i 2, fun p ↦ if (p i).1 = 0 then a else b⟩ :=
   rfl
+
 @[simp, grind =] theorem shape_markerWord2_self (i : Fin d) (a b : α) :
     (markerWord2 i a b).shape i = 2 := by simp [markerWord2]
+
 @[simp, grind =] theorem shape_markerWord2_ne {i j : Fin d} (hj : j ≠ i) (a b : α) :
     (markerWord2 i a b).shape j = 1 := by simp [markerWord2, hj]
+
 /-- Entry of `markerWord2 i a b` at axis-`i` coordinate `0`. -/
 theorem entry_markerWord2_zero (i : Fin d) (a b : α)
     (p : ∀ j : Fin d, Fin ((markerWord2 i a b).shape j)) (hp : (p i).1 = 0) :
     (markerWord2 i a b).entry p = a := by simp [markerWord2, hp]
+
 /-- Entry of `markerWord2 i a b` at axis-`i` coordinate `1`. -/
 theorem entry_markerWord2_one (i : Fin d) (a b : α)
     (p : ∀ j : Fin d, Fin ((markerWord2 i a b).shape j)) (hp : (p i).1 = 1) :
     (markerWord2 i a b).entry p = b := by simp [markerWord2, hp]
+
 /-- `markerWord2 i a b` is the axis-`i` concatenation of `markerWord1 a` and `markerWord1 b`. -/
 theorem markerWord2_eq_concat (i : Fin d) (a b : α) :
     markerWord2 i a b = (markerWord1 (d := d) a).concat i
@@ -272,24 +296,31 @@ theorem markerWord2_eq_concat (i : Fin d) (a b : α) :
 
 private lemma entry_eq_of_markerWord1 {u : WordND d α} {a : α} (h : u = markerWord1 a)
     (p : ∀ j, Fin (u.shape j)) : u.entry p = a := by subst h; rfl
+
 private lemma entry_eq_of_markerWord2 {u : WordND d α} {i : Fin d} {a b : α}
     (h : u = markerWord2 i a b) (p : ∀ j, Fin (u.shape j)) :
     u.entry p = if (p i).1 = 0 then a else b := by subst h; rfl
+
 private lemma markerWord1_inj {a b : α} (h : markerWord1 (d := d) a = markerWord1 (d := d) b) :
     a = b := congrFun (eq_of_heq (WordND.mk.inj h).2) fun _ ↦ ⟨0, Nat.zero_lt_one⟩
+
 private lemma markerWord2_inj {i : Fin d} {a₁ b₁ a₂ b₂ : α}
     (h : markerWord2 i a₁ b₁ = markerWord2 i a₂ b₂) : a₁ = a₂ ∧ b₁ = b₂ :=
   let he := eq_of_heq (WordND.mk.inj h).2
   ⟨by simpa using congrFun he fun j ↦ ⟨0, by by_cases hj : j = i <;> simp [hj]⟩,
    by simpa using congrFun he fun j ↦
      if hj : j = i then ⟨1, by subst hj; simp⟩ else ⟨0, by simp [hj]⟩⟩
+
 private noncomputable def gap2Next (S : Set ℤ) (k : ℤ) : ℤ :=
   @ite _ (k + 1 ∈ S) (Classical.propDecidable _) (k + 1) (k + 2)
+
 private noncomputable def gap2Prev (S : Set ℤ) (k : ℤ) : ℤ :=
   @ite _ (k - 1 ∈ S) (Classical.propDecidable _) (k - 1) (k - 2)
+
 private noncomputable def gap2Enum (S : Set ℤ) : ℤ → ℤ
   | Int.ofNat n => (gap2Next S)^[n] (@ite _ (0 ∈ S) (Classical.propDecidable _) 0 (-1))
   | Int.negSucc n => (gap2Prev S)^[n + 1] (@ite _ (0 ∈ S) (Classical.propDecidable _) 0 (-1))
+
 private lemma gap2Enum_spec {S : Set ℤ} (hS : ∀ k : ℤ, k ∈ S ∨ k + 1 ∈ S) :
     (∀ t, gap2Enum S t ∈ S) ∧ (∀ t, gap2Enum S (t + 1) = gap2Next S (gap2Enum S t)) ∧
       (gap2Enum S 0 ≤ 0 ∧ 0 < gap2Enum S 1) := by
@@ -326,6 +357,7 @@ private lemma gap2Enum_spec {S : Set ℤ} (hS : ∀ k : ℤ, k ∈ S ∨ k + 1 �
   dsimp only [gap2Next]; by_cases h0 : 0 ∈ S
   · simp only [h0, ↓reduceIte]; split_ifs <;> omega
   · simp only [h0, ↓reduceIte, show (-1 : ℤ) + 1 = 0 by omega]; omega
+
 private lemma axisPartition_eq_id_of_shape_one {β : Type*} {rule : WordRule d α β}
     {y : (Fin d → ℤ) → α} {j : Fin d} (h1 : ∀ a, (rule a).shape j = 1) (t : ℤ) :
     axisPartition rule y j t = t := by
@@ -335,6 +367,7 @@ private lemma axisPartition_eq_id_of_shape_one {β : Type*} {rule : WordRule d �
   | pred n ih =>
     have h := axisPartition_add_one rule y j (-(n : ℤ) - 1)
     rw [show -(n : ℤ) - 1 + 1 = -(n : ℤ) by ring, h1] at h; omega
+
 private lemma marker_unique_of_range_eq {β : Type*} {rule : WordRule d β α} {i : Fin d}
     (hshape_ne : ∀ c (j : Fin d), j ≠ i → (rule c).shape j = 1) (hinj : Function.Injective rule)
     {w : (Fin d → ℤ) → α} {y₁ y₂ : (Fin d → ℤ) → β} {k₁ k₂ : Fin d → ℤ}
@@ -398,6 +431,7 @@ private lemma marker_unique_of_range_eq {β : Type*} {rule : WordRule d β α} {
     change k₂ j + z j = _; dsimp only [z]; rw [← hpart_eq j (q j), hkeq]; simp
   have hwz := congrFun (hw₁.symm.trans hw₂) z; simp only [shift_apply] at hwz
   exact h1.symm.trans (hwz.trans h2)
+
 private lemma gap2_desubstitution {β : Type*} [TopologicalSpace α] [TopologicalSpace β]
     [DiscreteTopology β] {rule : WordRule d β α} {hpos : IsPosRule rule} {i : Fin d}
     (hshape_ne : ∀ c (j : Fin d), j ≠ i → (rule c).shape j = 1) (hinj : Function.Injective rule)
@@ -486,6 +520,7 @@ private lemma gap2_desubstitution {β : Type*} [TopologicalSpace α] [Topologica
   refine ⟨fun _ hy ↦ hy.1, Subset.antisymm (rule.shiftClosure_preimageSubshift_subset hpos X)
     fun w hw ↦ ?_, hrec⟩
   obtain ⟨y, k, hyY, ⟨hpy, hcomp, _, hweq⟩, _⟩ := hrec w hw; exact ⟨y, hyY, hpy, hcomp, k, hweq⟩
+
 private lemma centered_axis_eval {β : Type*} {rule : WordRule d β α} {i : Fin d}
     (hshape_ne : ∀ c (j : Fin d), j ≠ i → (rule c).shape j = 1) {w : (Fin d → ℤ) → α}
     {y : (Fin d → ℤ) → β} {k : Fin d → ℤ} (hp : IsCenteredPreimage rule w y k)
@@ -505,6 +540,7 @@ private lemma centered_axis_eval {β : Type*} {rule : WordRule d β α} {i : Fin
   · subst hj
     simpa only [Pi.add_apply, Pi.single_eq_same, p, ↓reduceDIte, Fin.val_cast] using hpos_eq
   · rw [axisPartition_eq_id_of_shape_one (fun c ↦ hshape_ne c j hj)]; simp [p, hj, hkj j hj]
+
 private lemma mem_range_axisPartition_sub_iff {β : Type*} {rule : WordRule d β α}
     {y : (Fin d → ℤ) → β} (hpos : ∀ n j, 0 < (rule (y n)).shape j) (i : Fin d) (ki z : ℤ) :
     (z ∈ range (fun t ↦ axisPartition rule y i t - ki)) ↔
@@ -524,23 +560,30 @@ variable {d : ℕ} {α : Type*}
 /-- The right-marker alphabet `(\alpha \setminus M) \cup ((\alpha \setminus M) \times M)`. -/
 abbrev MarkerRightAlphabet (α : Type*) (M : Set α) :=
   {a : α // a ∉ M} ⊕ ({a : α // a ∉ M} × {m : α // m ∈ M})
+
 /-- The `d`-dimensional substitution rule placing markers on the right along axis `i`. -/
 @[expose] def markerRightRule (i : Fin d) (M : Set α) : WordRule d (MarkerRightAlphabet α M) α
   | .inl a => markerWord1 a.1 | .inr (a, m) => markerWord2 i a.1 m.1
+
 /-- Definitional expansion of `markerRightRule`. -/
 theorem markerRightRule_def (i : Fin d) (M : Set α) (c : MarkerRightAlphabet α M) :
     markerRightRule i M c = match c with
       | .inl a => markerWord1 a.1 | .inr (a, m) => markerWord2 i a.1 m.1 := rfl
+
 @[simp, grind =] theorem markerRightRule_inl (i : Fin d) (M : Set α) (a : {a : α // a ∉ M}) :
     markerRightRule i M (.inl a) = markerWord1 a.1 := rfl
+
 @[simp, grind =] theorem markerRightRule_inr (i : Fin d) (M : Set α) (a : {a : α // a ∉ M})
     (m : {m : α // m ∈ M}) : markerRightRule i M (.inr (a, m)) = markerWord2 i a.1 m.1 := rfl
+
 @[simp, grind =] theorem shape_markerRightRule_ne {i j : Fin d} (hj : j ≠ i) (M : Set α)
     (c : MarkerRightAlphabet α M) : (markerRightRule i M c).shape j = 1 := by
   rcases c with _ | ⟨_, _⟩ <;> simp [hj]
+
 /-- `markerRightRule i M` is a positive substitution rule. -/
 theorem isPosRule_markerRightRule (i : Fin d) (M : Set α) : IsPosRule (markerRightRule i M) := by
   rintro (_ | ⟨_, _⟩) j <;> [simp; (by_cases hj : j = i <;> simp [hj])]
+
 /-- `markerRightRule i M` is injective on `MarkerRightAlphabet α M`. -/
 theorem markerRightRule_injective (i : Fin d) (M : Set α) :
     Function.Injective (markerRightRule i M)
@@ -550,6 +593,7 @@ theorem markerRightRule_injective (i : Fin d) (M : Set α) :
   | .inr (_, _), .inr (_, _), h =>
     congrArg Sum.inr (Prod.ext (Subtype.ext (markerWord2_inj h).1)
       (Subtype.ext (markerWord2_inj h).2))
+
 /-- Every image under `markerRightRule i M` is a singleton in `Mᶜ` or `Mᶜ ⊙^i M`. -/
 theorem markerRightRule_mem_range_image (i : Fin d) (M : Set α) (c : MarkerRightAlphabet α M) :
     (∃ a ∉ M, markerRightRule i M c = markerWord1 a) ∨ (∃ a ∉ M, ∃ m ∈ M,
@@ -564,20 +608,24 @@ variable [TopologicalSpace α] [DiscreteTopology α]
 noncomputable def markerRightSubshift (X : Subshift α (Fin d → ℤ)) (i : Fin d) (M : Set α) :
     Subshift (MarkerRightAlphabet α M) (Fin d → ℤ) :=
   (markerRightRule i M).preimageSubshift (isPosRule_markerRightRule i M) X
+
 /-- Definitional expansion of `markerRightSubshift`. -/
 theorem markerRightSubshift_def (X : Subshift α (Fin d → ℤ)) (i : Fin d) (M : Set α) :
     markerRightSubshift X i M =
       (markerRightRule i M).preimageSubshift (isPosRule_markerRightRule i M) X := by rfl
+
 @[simp, norm_cast] theorem coe_markerRightSubshift (X : Subshift α (Fin d → ℤ)) (i : Fin d)
     (M : Set α) : ((markerRightSubshift X i M : Subshift (MarkerRightAlphabet α M) (Fin d → ℤ)) :
       Set ((Fin d → ℤ) → MarkerRightAlphabet α M)) = {y | ∃ hcomp : IsRuleCompatible
         (markerRightRule i M) y, (markerRightRule i M).applyConfig y
           (fun _ _ ↦ isPosRule_markerRightRule i M _ _) hcomp ∈ (X : Set _)} := by rfl
+
 @[grind =] theorem mem_markerRightSubshift_iff {X : Subshift α (Fin d → ℤ)} {i : Fin d}
     {M : Set α} {y : (Fin d → ℤ) → MarkerRightAlphabet α M} :
     y ∈ markerRightSubshift X i M ↔ ∃ hcomp : IsRuleCompatible (markerRightRule i M) y,
       (markerRightRule i M).applyConfig y
         (fun _ _ ↦ isPosRule_markerRightRule i M _ _) hcomp ∈ (X : Set ((Fin d → ℤ) → α)) := by rfl
+
 /-- **Marker desubstitution on the right**: if `M` is a marker set in direction `i` for a subshift
 `X` over discrete `α`, then `markerRightSubshift X i M` gives a recognizable desubstitution. -/
 theorem exists_markerDesubstitution_right (X : Subshift α (Fin d → ℤ)) (i : Fin d) (M : Set α)
@@ -628,23 +676,30 @@ variable {d : ℕ} {α : Type*}
 /-- The left-marker alphabet `(\alpha \setminus M) \cup (M \times (\alpha \setminus M))`. -/
 abbrev MarkerLeftAlphabet (α : Type*) (M : Set α) :=
   {a : α // a ∉ M} ⊕ ({m : α // m ∈ M} × {a : α // a ∉ M})
+
 /-- The `d`-dimensional substitution rule placing markers on the left along axis `i`. -/
 @[expose] def markerLeftRule (i : Fin d) (M : Set α) : WordRule d (MarkerLeftAlphabet α M) α
   | .inl a => markerWord1 a.1 | .inr (m, a) => markerWord2 i m.1 a.1
+
 /-- Definitional expansion of `markerLeftRule`. -/
 theorem markerLeftRule_def (i : Fin d) (M : Set α) (c : MarkerLeftAlphabet α M) :
     markerLeftRule i M c = match c with
       | .inl a => markerWord1 a.1 | .inr (m, a) => markerWord2 i m.1 a.1 := rfl
+
 @[simp, grind =] theorem markerLeftRule_inl (i : Fin d) (M : Set α) (a : {a : α // a ∉ M}) :
     markerLeftRule i M (.inl a) = markerWord1 a.1 := rfl
+
 @[simp, grind =] theorem markerLeftRule_inr (i : Fin d) (M : Set α) (m : {m : α // m ∈ M})
     (a : {a : α // a ∉ M}) : markerLeftRule i M (.inr (m, a)) = markerWord2 i m.1 a.1 := rfl
+
 @[simp, grind =] theorem shape_markerLeftRule_ne {i j : Fin d} (hj : j ≠ i) (M : Set α)
     (c : MarkerLeftAlphabet α M) : (markerLeftRule i M c).shape j = 1 := by
   rcases c with _ | ⟨_, _⟩ <;> simp [hj]
+
 /-- `markerLeftRule i M` is a positive substitution rule. -/
 theorem isPosRule_markerLeftRule (i : Fin d) (M : Set α) : IsPosRule (markerLeftRule i M) := by
   rintro (_ | ⟨_, _⟩) j <;> [simp; (by_cases hj : j = i <;> simp [hj])]
+
 /-- `markerLeftRule i M` is injective on `MarkerLeftAlphabet α M`. -/
 theorem markerLeftRule_injective (i : Fin d) (M : Set α) :
     Function.Injective (markerLeftRule i M)
@@ -654,6 +709,7 @@ theorem markerLeftRule_injective (i : Fin d) (M : Set α) :
   | .inr (_, _), .inr (_, _), h =>
     congrArg Sum.inr (Prod.ext (Subtype.ext (markerWord2_inj h).1)
       (Subtype.ext (markerWord2_inj h).2))
+
 /-- Every image under `markerLeftRule i M` is a singleton in `Mᶜ` or `M ⊙^i Mᶜ`. -/
 theorem markerLeftRule_mem_range_image (i : Fin d) (M : Set α) (c : MarkerLeftAlphabet α M) :
     (∃ a ∉ M, markerLeftRule i M c = markerWord1 a) ∨ (∃ m ∈ M, ∃ a ∉ M,
@@ -668,20 +724,24 @@ variable [TopologicalSpace α] [DiscreteTopology α]
 noncomputable def markerLeftSubshift (X : Subshift α (Fin d → ℤ)) (i : Fin d) (M : Set α) :
     Subshift (MarkerLeftAlphabet α M) (Fin d → ℤ) :=
   (markerLeftRule i M).preimageSubshift (isPosRule_markerLeftRule i M) X
+
 /-- Definitional expansion of `markerLeftSubshift`. -/
 theorem markerLeftSubshift_def (X : Subshift α (Fin d → ℤ)) (i : Fin d) (M : Set α) :
     markerLeftSubshift X i M =
       (markerLeftRule i M).preimageSubshift (isPosRule_markerLeftRule i M) X := by rfl
+
 @[simp, norm_cast] theorem coe_markerLeftSubshift (X : Subshift α (Fin d → ℤ)) (i : Fin d)
     (M : Set α) : ((markerLeftSubshift X i M : Subshift (MarkerLeftAlphabet α M) (Fin d → ℤ)) :
       Set ((Fin d → ℤ) → MarkerLeftAlphabet α M)) = {y | ∃ hcomp : IsRuleCompatible
         (markerLeftRule i M) y, (markerLeftRule i M).applyConfig y
           (fun _ _ ↦ isPosRule_markerLeftRule i M _ _) hcomp ∈ (X : Set _)} := by rfl
+
 @[grind =] theorem mem_markerLeftSubshift_iff {X : Subshift α (Fin d → ℤ)} {i : Fin d}
     {M : Set α} {y : (Fin d → ℤ) → MarkerLeftAlphabet α M} :
     y ∈ markerLeftSubshift X i M ↔ ∃ hcomp : IsRuleCompatible (markerLeftRule i M) y,
       (markerLeftRule i M).applyConfig y
         (fun _ _ ↦ isPosRule_markerLeftRule i M _ _) hcomp ∈ (X : Set ((Fin d → ℤ) → α)) := by rfl
+
 /-- **Marker desubstitution on the left**: if `M` is a marker set in direction `i` for a subshift
 `X` over discrete `α`, then `markerLeftSubshift X i M` gives a recognizable desubstitution. -/
 theorem exists_markerDesubstitution_left (X : Subshift α (Fin d → ℤ)) (i : Fin d) (M : Set α)
@@ -751,21 +811,27 @@ def altColSubshift : Subshift Bool (Fin 2 → ℤ) where
       (continuous_of_discreteTopology.comp (continuous_apply _))).inter
       (isClosed_eq (continuous_apply n) (continuous_apply _))
   mapsTo g w hw n := by simpa only [shift_apply, add_assoc] using hw (g + n)
+
 /-- Definitional expansion of `altColSubshift`. -/
 theorem altColSubshift_def : altColSubshift.carrier = {w : (Fin 2 → ℤ) → Bool |
     ∀ n : Fin 2 → ℤ, w n = !w (n + Pi.single 0 1) ∧ w n = w (n + Pi.single 1 1)} := by rfl
+
 @[grind =] theorem mem_altColSubshift_iff {w : (Fin 2 → ℤ) → Bool} : w ∈ altColSubshift ↔
     ∀ n : Fin 2 → ℤ, w n = !w (n + Pi.single 0 1) ∧ w n = w (n + Pi.single 1 1) := by rfl
+
 /-- Concrete alternating-column configuration `(m, n) ↦ decide (m % 2 = 0)`. -/
 def altColConfig : (Fin 2 → ℤ) → Bool := fun n ↦ decide (n 0 % 2 = 0)
+
 /-- `altColConfig` lies in `altColSubshift`. -/
 theorem altColConfig_mem_altColSubshift : altColConfig ∈ altColSubshift := fun n ↦
   ⟨by simp only [altColConfig, Pi.add_apply, Pi.single_eq_same]; by_cases h : n 0 % 2 = 0
       · simp [h, show (n 0 + 1) % 2 ≠ 0 by omega]
       · simp [h, show (n 0 + 1) % 2 = 0 by omega], by simp [altColConfig]⟩
+
 /-- `altColSubshift` is nonempty. -/
 theorem altColSubshift_nonempty : (altColSubshift : Set ((Fin 2 → ℤ) → Bool)).Nonempty :=
   ⟨altColConfig, altColConfig_mem_altColSubshift⟩
+
 /-- Positive witness: `{true}` is a marker set in direction `0` for `altColSubshift`. -/
 theorem isMarkerSet_altColSubshift :
     IsMarkerSet (altColSubshift : Set ((Fin 2 → ℤ) → Bool)) 0 {true} := by
@@ -786,6 +852,7 @@ theorem isMarkerSet_altColSubshift :
   · have hstep := (hw (Pi.single 0 a)).1
     rw [show (Pi.single 0 a + Pi.single 0 (1 : ℤ) : Fin 2 → ℤ) = Pi.single 0 b by
       ext j; fin_cases j <;> simp; omega, ha, hb] at hstep; exact Bool.noConfusion hstep
+
 /-- Non-vacuity instantiation of `exists_markerDesubstitution_right` on `altColSubshift`. -/
 theorem altColSubshift_markerDesubstitution_right :
     ∃ Y : Subshift (MarkerRightAlphabet Bool {true}) (Fin 2 → ℤ),
@@ -793,6 +860,7 @@ theorem altColSubshift_markerDesubstitution_right :
       (markerRightRule (d := 2) 0 {true}).shiftClosure (Y : Set _) = (altColSubshift : Set _) ∧
       IsRecognizableOn (markerRightRule (d := 2) 0 {true}) (Y : Set _) (altColSubshift : Set _) :=
   exists_markerDesubstitution_right altColSubshift 0 {true} isMarkerSet_altColSubshift
+
 /-- Non-vacuity instantiation of `exists_markerDesubstitution_left` on `altColSubshift`. -/
 theorem altColSubshift_markerDesubstitution_left :
     ∃ Y : Subshift (MarkerLeftAlphabet Bool {true}) (Fin 2 → ℤ),
@@ -800,15 +868,19 @@ theorem altColSubshift_markerDesubstitution_left :
       (markerLeftRule (d := 2) 0 {true}).shiftClosure (Y : Set _) = (altColSubshift : Set _) ∧
       IsRecognizableOn (markerLeftRule (d := 2) 0 {true}) (Y : Set _) (altColSubshift : Set _) :=
   exists_markerDesubstitution_left altColSubshift 0 {true} isMarkerSet_altColSubshift
+
 /-- The constant-`true` singleton subshift on `Bool` in dimension `2`. -/
 def constTrueSubshift : Subshift Bool (Fin 2 → ℤ) where
   carrier := {fun _ ↦ true}; isClosed := isClosed_singleton
   mapsTo _ _ hw := by rw [mem_singleton_iff] at hw ⊢; subst hw; rfl
+
 /-- Definitional expansion of `constTrueSubshift`. -/
 theorem constTrueSubshift_def :
     constTrueSubshift.carrier = ({fun _ ↦ true} : Set ((Fin 2 → ℤ) → Bool)) := by rfl
+
 @[simp, grind =] theorem mem_constTrueSubshift_iff {w : (Fin 2 → ℤ) → Bool} :
     w ∈ constTrueSubshift ↔ w = fun _ ↦ true := by rfl
+
 /-- Negative witness: `{true}` fails to be a marker set for `constTrueSubshift`. -/
 theorem not_isMarkerSet_constTrueSubshift :
     ¬ IsMarkerSet (constTrueSubshift : Set ((Fin 2 → ℤ) → Bool)) 0 {true} := fun hM ↦

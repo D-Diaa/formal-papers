@@ -887,7 +887,9 @@ noncomputable def ratTripleVal : Fin 3 → AbsoluteValue ℚ ℝ
   | 2 => Rat.AbsoluteValue.padic 3
 
 @[simp] theorem ratTripleVal_zero : ratTripleVal 0 = Rat.AbsoluteValue.real := rfl
+
 @[simp] theorem ratTripleVal_one : ratTripleVal 1 = Rat.AbsoluteValue.padic 2 := rfl
+
 @[simp] theorem ratTripleVal_two : ratTripleVal 2 = Rat.AbsoluteValue.padic 3 := rfl
 
 /-- Concrete `PlaceFamily ℚ (Fin 3)` consisting of the places `(∞, 2, 3)` on `ℚ`. -/
@@ -913,7 +915,9 @@ noncomputable def ratOddTripleVal : Fin 3 → AbsoluteValue ℚ ℝ
   | 2 => @Rat.AbsoluteValue.padic 5 ⟨by decide⟩
 
 @[simp] theorem ratOddTripleVal_zero : ratOddTripleVal 0 = Rat.AbsoluteValue.real := rfl
+
 @[simp] theorem ratOddTripleVal_one : ratOddTripleVal 1 = Rat.AbsoluteValue.padic 3 := rfl
+
 @[simp] theorem ratOddTripleVal_two :
     ratOddTripleVal 2 = @Rat.AbsoluteValue.padic 5 ⟨by decide⟩ := rfl
 

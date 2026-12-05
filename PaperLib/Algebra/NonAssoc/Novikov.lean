@@ -538,31 +538,42 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A] {D : Derivation R
 
 /-- Zero element of `GelfandDorfman D c`. -/
 instance instZero : Zero (GelfandDorfman D c) := ⟨⟨0⟩⟩
+
 /-- Inhabited instance on `GelfandDorfman D c` given by zero. -/
 instance instInhabited : Inhabited (GelfandDorfman D c) := ⟨0⟩
+
 /-- Addition on `GelfandDorfman D c` inherited from `A`. -/
 instance instAdd : Add (GelfandDorfman D c) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `GelfandDorfman D c` inherited from `A`. -/
 instance instNeg : Neg (GelfandDorfman D c) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `GelfandDorfman D c` inherited from `A`. -/
 instance instSub : Sub (GelfandDorfman D c) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication on `GelfandDorfman D c` inherited from `A`. -/
 instance instSMul {S : Type*} [SMul S A] : SMul S (GelfandDorfman D c) := ⟨fun s x ↦ ⟨s • x.val⟩⟩
+
 /-- Deformed Gel'fand–Dorfman–Filipov multiplication `x * y = x * D y + c * x * y`. -/
 instance instMul : Mul (GelfandDorfman D c) :=
   ⟨fun x y ↦ ⟨x.val * D y.val + c * x.val * y.val⟩⟩
 
 /-- Underlying value of `0` in `GelfandDorfman D c`. -/
 @[simp, grind =] theorem zero_val : (0 : GelfandDorfman D c).val = 0 := rfl
+
 /-- Underlying value of a sum in `GelfandDorfman D c`. -/
 @[simp, grind =] theorem add_val (x y : GelfandDorfman D c) : (x + y).val = x.val + y.val := rfl
+
 /-- Underlying value of a negation in `GelfandDorfman D c`. -/
 @[simp, grind =] theorem neg_val (x : GelfandDorfman D c) : (-x).val = -x.val := rfl
+
 /-- Underlying value of a difference in `GelfandDorfman D c`. -/
 @[simp, grind =] theorem sub_val (x y : GelfandDorfman D c) : (x - y).val = x.val - y.val := rfl
+
 /-- Underlying value of a scalar multiple in `GelfandDorfman D c`. -/
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S A] (s : S) (x : GelfandDorfman D c) :
     (s • x).val = s • x.val := rfl
+
 /-- Underlying value of a product in `GelfandDorfman D c`. -/
 @[simp, grind =] theorem mul_val (x y : GelfandDorfman D c) :
     (x * y).val = x.val * D y.val + c * x.val * y.val := rfl
@@ -600,15 +611,19 @@ theorem toGelfandDorfman_def :
 /-- Unwrapping after wrapping in `GelfandDorfman D c` is the identity. -/
 @[simp, grind =] theorem toGelfandDorfman_ofGelfandDorfman (a : A) :
     toGelfandDorfman (ofGelfandDorfman (D := D) (c := c) a) = a := rfl
+
 /-- Wrapping after unwrapping in `GelfandDorfman D c` is the identity. -/
 @[simp, grind =] theorem ofGelfandDorfman_toGelfandDorfman (x : GelfandDorfman D c) :
     ofGelfandDorfman (toGelfandDorfman x) = x := rfl
+
 /-- The inverse of `ofGelfandDorfman` is `toGelfandDorfman`. -/
 @[simp] theorem ofGelfandDorfman_symm :
     (ofGelfandDorfman (D := D) (c := c)).symm = toGelfandDorfman := rfl
+
 /-- The inverse of `toGelfandDorfman` is `ofGelfandDorfman`. -/
 @[simp] theorem toGelfandDorfman_symm :
     (toGelfandDorfman (D := D) (c := c)).symm = ofGelfandDorfman := rfl
+
 /-- Underlying `val` of a wrapped element `ofGelfandDorfman a`. -/
 @[simp, grind =] theorem val_ofGelfandDorfman (a : A) :
     (ofGelfandDorfman (D := D) (c := c) a).val = a := rfl

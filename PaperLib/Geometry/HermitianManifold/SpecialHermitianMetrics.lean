@@ -69,12 +69,19 @@ namespace HermitianManifold
 open SmoothAlmostComplexStructure
 
 private abbrev clmRe₁ : ℂ × ℂ →L[ℝ] ℝ := Complex.reCLM.comp (ContinuousLinearMap.fst ℝ ℂ ℂ)
+
 private abbrev clmIm₁ : ℂ × ℂ →L[ℝ] ℝ := Complex.imCLM.comp (ContinuousLinearMap.fst ℝ ℂ ℂ)
+
 private abbrev clmRe₂ : ℂ × ℂ →L[ℝ] ℝ := Complex.reCLM.comp (ContinuousLinearMap.snd ℝ ℂ ℂ)
+
 private abbrev clmIm₂ : ℂ × ℂ →L[ℝ] ℝ := Complex.imCLM.comp (ContinuousLinearMap.snd ℝ ℂ ℂ)
+
 private theorem clmRe₁_apply (w : ℂ × ℂ) : clmRe₁ w = w.1.re := rfl
+
 private theorem clmIm₁_apply (w : ℂ × ℂ) : clmIm₁ w = w.1.im := rfl
+
 private theorem clmRe₂_apply (w : ℂ × ℂ) : clmRe₂ w = w.2.re := rfl
+
 private theorem clmIm₂_apply (w : ℂ × ℂ) : clmIm₂ w = w.2.im := rfl
 
 private theorem fromTangentSpace_ofComplexManifold_apply {V : Type*} [NormedAddCommGroup V]
@@ -323,8 +330,10 @@ theorem isKahler_complexTwoSpaceStdKahlerForm :
 
 private def twoSpaceOmega1 : SmoothTwoForm 𝓘(ℝ, ℂ × ℂ) (ℂ × ℂ) :=
   SmoothForm.mpullback Prod.fst contDiff_fst.contMDiff complexPlaneKahlerForm
+
 private def twoSpaceOmega2 : SmoothTwoForm 𝓘(ℝ, ℂ × ℂ) (ℂ × ℂ) :=
   SmoothForm.mpullback Prod.snd contDiff_snd.contMDiff complexPlaneKahlerForm
+
 private def twoSpaceNormSqFst : C^∞⟮𝓘(ℝ, ℂ × ℂ), ℂ × ℂ; 𝓘(ℝ, ℝ), ℝ⟯ :=
   -(complexPlaneNegNormSq.comp ⟨Prod.fst, contDiff_fst.contMDiff⟩)
 
@@ -511,6 +520,7 @@ private theorem isOfType_complexDzBar :
 private def twoSpaceCosX2 : C^∞⟮𝓘(ℝ, ℂ × ℂ), ℂ × ℂ; 𝓘(ℝ, ℝ), ℝ⟯ :=
   ⟨fun q ↦ Real.cos q.2.re,
     (Real.contDiff_cos.comp (Complex.reCLM.contDiff.comp contDiff_snd)).contMDiff⟩
+
 private def twoSpaceAlpha : SmoothForm 𝓘(ℝ, ℂ × ℂ) (ℂ × ℂ) ℂ 1 :=
   SmoothForm.funSMulₗ twoSpaceCosX2
     (SmoothForm.mpullback Prod.fst contDiff_fst.contMDiff SmoothForm.complexDzBar)
@@ -799,23 +809,31 @@ theorem complexThreeSpaceBalancedNotKahlerForm_def :
             complexPlaneKahlerForm) := by rfl
 
 private abbrev E₃Space := ℂ × (ℂ × ℂ)
+
 private abbrev threeSpaceL1 : E₃Space →L[ℝ] ℂ := ContinuousLinearMap.fst ℝ ℂ (ℂ × ℂ)
+
 private abbrev threeSpaceL2 : E₃Space →L[ℝ] ℂ :=
   (ContinuousLinearMap.fst ℝ ℂ ℂ).comp (ContinuousLinearMap.snd ℝ ℂ (ℂ × ℂ))
+
 private abbrev threeSpaceL3 : E₃Space →L[ℝ] ℂ :=
   (ContinuousLinearMap.snd ℝ ℂ ℂ).comp (ContinuousLinearMap.snd ℝ ℂ (ℂ × ℂ))
+
 private theorem hasFDerivAt_threeSpace1 (q : E₃Space) : HasFDerivAt Prod.fst threeSpaceL1 q :=
   hasFDerivAt_fst
+
 private theorem hasFDerivAt_threeSpace2 (q : E₃Space) :
     HasFDerivAt (Prod.fst ∘ Prod.snd) threeSpaceL2 q := hasFDerivAt_fst.comp q hasFDerivAt_snd
+
 private theorem hasFDerivAt_threeSpace3 (q : E₃Space) :
     HasFDerivAt (Prod.snd ∘ Prod.snd) threeSpaceL3 q := hasFDerivAt_snd.comp q hasFDerivAt_snd
 
 private def threeSpaceOmega1 : SmoothTwoForm 𝓘(ℝ, E₃Space) E₃Space :=
   SmoothForm.mpullback Prod.fst contDiff_fst.contMDiff complexPlaneKahlerForm
+
 private def threeSpaceOmega2 : SmoothTwoForm 𝓘(ℝ, E₃Space) E₃Space :=
   SmoothForm.mpullback (Prod.fst ∘ Prod.snd) (contDiff_fst.comp contDiff_snd).contMDiff
     complexPlaneKahlerForm
+
 private def threeSpaceOmega3 : SmoothTwoForm 𝓘(ℝ, E₃Space) E₃Space :=
   SmoothForm.mpullback (Prod.snd ∘ Prod.snd) (contDiff_snd.comp contDiff_snd).contMDiff
     complexPlaneKahlerForm
@@ -899,6 +917,7 @@ private def threeSpaceUSqPlane : C^∞⟮𝓘(ℝ, ℂ), ℂ; 𝓘(ℝ, ℝ), �
   ⟨fun z ↦ (2 + Real.sin z.re) * (2 + Real.sin z.re),
     ((contDiff_const.add (Real.contDiff_sin.comp Complex.reCLM.contDiff)).mul
       (contDiff_const.add (Real.contDiff_sin.comp Complex.reCLM.contDiff))).contMDiff⟩
+
 private def threeSpaceOmega2Sq : SmoothTwoForm 𝓘(ℝ, E₃Space) E₃Space :=
   SmoothForm.mpullback (Prod.fst ∘ Prod.snd) (contDiff_fst.comp contDiff_snd).contMDiff
     (SmoothForm.funSMulₗ threeSpaceUSqPlane complexPlaneKahlerForm)

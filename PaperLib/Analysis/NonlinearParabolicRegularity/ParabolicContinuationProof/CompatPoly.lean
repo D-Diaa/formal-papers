@@ -42,7 +42,9 @@ open scoped ContDiff Matrix.Norms.Elementwise NNReal ENNReal BoundedContinuousFu
 variable {n : ℕ}
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+
 private abbrev Jet4 (n : ℕ) := Euc n × ℝ × Euc n × Mat n
 
 /-! ### Section 1: Autonomous fully nonlinear spatial operator and compatibility polynomials -/

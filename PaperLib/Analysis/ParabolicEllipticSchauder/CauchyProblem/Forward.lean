@@ -66,9 +66,12 @@ section ForwardCauchyIsomorphism
 variable {α : ℝ≥0} {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 private local instance : NormedAddCommGroup (EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ (EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedAddCommGroup
     (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ
     (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
 
@@ -510,8 +513,11 @@ section LinearTimeWitness
 variable {α : ℝ≥0} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {t₀ t₁ : ℝ}
 
 private local instance : NormedAddCommGroup (E →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ (E →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
 
 /-- Spatially homogeneous linear-in-time profile `p ↦ p.time - t₀` in

@@ -80,12 +80,15 @@ section DynamicRegretAndVariation
 /-- Dynamic regret of iterate sequence `x` against comparator sequence `xStar` over horizon `T`. -/
 def dynamicRegret {E : Type*} (f : ℕ → E → ℝ) (x xStar : ℕ → E) (T : ℕ) : ℝ :=
   ∑ t ∈ Finset.range T, (f t (x t) - f t (xStar t))
+
 /-- Definitional unfolding of `Optimization.dynamicRegret`. -/
 theorem dynamicRegret_def {E : Type*} (f : ℕ → E → ℝ) (x xStar : ℕ → E) (T : ℕ) :
     dynamicRegret f x xStar T = ∑ t ∈ Finset.range T, (f t (x t) - f t (xStar t)) := rfl
+
 /-- Over horizon `0`, `Optimization.dynamicRegret` vanishes. -/
 @[simp] theorem dynamicRegret_zero {E : Type*} (f : ℕ → E → ℝ) (x xStar : ℕ → E) :
     dynamicRegret f x xStar 0 = 0 := by simp [dynamicRegret_def]
+
 /-- Successor recurrence for `Optimization.dynamicRegret`. -/
 theorem dynamicRegret_succ {E : Type*} (f : ℕ → E → ℝ) (x xStar : ℕ → E) (T : ℕ) :
     dynamicRegret f x xStar (T + 1) =
@@ -96,13 +99,16 @@ theorem dynamicRegret_succ {E : Type*} (f : ℕ → E → ℝ) (x xStar : ℕ �
 over a feasible set `X` and horizon `T`. -/
 noncomputable def functionSupVariation {E : Type*} (f : ℕ → E → ℝ) (X : Set E) (T : ℕ) : ℝ :=
   ∑ t ∈ Finset.range (T - 1), sSup ((fun x ↦ |f (t + 1) x - f t x|) '' X)
+
 /-- Definitional unfolding of `Optimization.functionSupVariation`. -/
 theorem functionSupVariation_def {E : Type*} (f : ℕ → E → ℝ) (X : Set E) (T : ℕ) :
     functionSupVariation f X T =
       ∑ t ∈ Finset.range (T - 1), sSup ((fun x ↦ |f (t + 1) x - f t x|) '' X) := rfl
+
 /-- At horizon `0`, `Optimization.functionSupVariation` is `0`. -/
 @[simp] theorem functionSupVariation_zero {E : Type*} (f : ℕ → E → ℝ) (X : Set E) :
     functionSupVariation f X 0 = 0 := by simp [functionSupVariation_def]
+
 /-- At horizon `1`, `Optimization.functionSupVariation` is `0`. -/
 @[simp] theorem functionSupVariation_one {E : Type*} (f : ℕ → E → ℝ) (X : Set E) :
     functionSupVariation f X 1 = 0 := by simp [functionSupVariation_def]
@@ -122,23 +128,29 @@ section BlockPartitions
 
 /-- Start index `j * Δ` of the `j`-th block of size `Δ`. -/
 def blockStart (Δ j : ℕ) : ℕ := j * Δ
+
 /-- Definitional unfolding of `Optimization.blockStart`. -/
 theorem blockStart_def (Δ j : ℕ) : blockStart Δ j = j * Δ := rfl
+
 /-- The `0`-th block starts at `0`. -/
 @[simp] theorem blockStart_zero (Δ : ℕ) : blockStart Δ 0 = 0 := by simp [blockStart_def]
 
 /-- Exclusive end index `min T ((j + 1) * Δ)` of the `j`-th block over horizon `T`. -/
 def blockEnd (T Δ j : ℕ) : ℕ := min T ((j + 1) * Δ)
+
 /-- Definitional unfolding of `Optimization.blockEnd`. -/
 theorem blockEnd_def (T Δ j : ℕ) : blockEnd T Δ j = min T ((j + 1) * Δ) := rfl
+
 /-- At horizon `0`, `Optimization.blockEnd` is `0`. -/
 @[simp] theorem blockEnd_zero (Δ j : ℕ) : blockEnd 0 Δ j = 0 := by simp [blockEnd_def]
 
 /-- Index finset `[blockStart Δ j, blockEnd T Δ j)` of the `j`-th horizon block. -/
 def blockRange (T Δ j : ℕ) : Finset ℕ := Finset.Ico (blockStart Δ j) (blockEnd T Δ j)
+
 /-- Definitional unfolding of `Optimization.blockRange`. -/
 theorem blockRange_def (T Δ j : ℕ) :
     blockRange T Δ j = Finset.Ico (blockStart Δ j) (blockEnd T Δ j) := rfl
+
 /-- Membership characterization for `Optimization.blockRange`. -/
 @[simp, grind =] theorem mem_blockRange {T Δ j t : ℕ} :
     t ∈ blockRange T Δ j ↔ blockStart Δ j ≤ t ∧ t < blockEnd T Δ j := Finset.mem_Ico
@@ -146,8 +158,10 @@ theorem blockRange_def (T Δ j : ℕ) :
 /-- Number of blocks `⌈T / Δ⌉ = (T + Δ - 1) / Δ` partitioning `[0, T)` into blocks of length
 at most `Δ`. -/
 def numBlocks (T Δ : ℕ) : ℕ := (T + Δ - 1) / Δ
+
 /-- Definitional unfolding of `Optimization.numBlocks`. -/
 theorem numBlocks_def (T Δ : ℕ) : numBlocks T Δ = (T + Δ - 1) / Δ := rfl
+
 /-- At horizon `0`, `Optimization.numBlocks` is `0`. -/
 @[simp] theorem numBlocks_zero (Δ : ℕ) : numBlocks 0 Δ = 0 := by
   rw [numBlocks_def, zero_add]
@@ -613,9 +627,11 @@ section ShrunkSet
 /-- The shrunk feasible set `shrunkSet X δ r = (1 - δ / r) • X`. -/
 noncomputable def shrunkSet {E : Type*} [SMul ℝ E] (X : Set E) (δ r : ℝ) : Set E :=
   (1 - δ / r) • X
+
 /-- Definitional unfolding of `Optimization.shrunkSet`. -/
 theorem shrunkSet_def {E : Type*} [SMul ℝ E] (X : Set E) (δ r : ℝ) :
     shrunkSet X δ r = (1 - δ / r) • X := rfl
+
 /-- Shrinking by `δ = 0` leaves `X` unchanged. -/
 @[simp] theorem shrunkSet_zero {E : Type*} [AddCommGroup E] [Module ℝ E] (X : Set E) (r : ℝ) :
     shrunkSet X 0 r = X := by simp [shrunkSet_def]
@@ -640,9 +656,11 @@ theorem shrunkSet_subset {E : Type*} [AddCommGroup E] [Module ℝ E] {X : Set E}
 theorem shrunkSet_nonempty {E : Type*} [AddCommGroup E] [Module ℝ E] {X : Set E}
     (hne : X.Nonempty) (δ r : ℝ) : (shrunkSet X δ r).Nonempty := by
   obtain ⟨x, hx⟩ := hne; exact ⟨(1 - δ / r) • x, x, hx, rfl⟩
+
 /-- Shrinking preserves convexity. -/
 theorem shrunkSet_convex {E : Type*} [AddCommGroup E] [Module ℝ E] {X : Set E}
     (hconv : Convex ℝ X) (δ r : ℝ) : Convex ℝ (shrunkSet X δ r) := hconv.smul (1 - δ / r)
+
 /-- For closed `X`, `0 < r`, and `δ < r`, `shrunkSet X δ r` is closed. -/
 theorem shrunkSet_isClosed {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {X : Set E}
     (hclosed : IsClosed X) {δ r : ℝ} (hr : 0 < r) (hδr : δ < r) :
@@ -719,9 +737,11 @@ section Witnesses
 private lemma witness_e₀_norm :
     ‖(WithLp.toLp 2 ![(1 : ℝ), 0] : EuclideanSpace ℝ (Fin 2))‖ = 1 := by
   rw [EuclideanSpace.norm_eq]; simp
+
 private lemma witness_e₁_norm :
     ‖(WithLp.toLp 2 ![(0 : ℝ), 1] : EuclideanSpace ℝ (Fin 2))‖ = 1 := by
   rw [EuclideanSpace.norm_eq]; simp
+
 private lemma closedBall_unit_diam :
     ∀ u ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1,
       ∀ v ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1, ‖u - v‖ ≤ 2 := by
@@ -909,12 +929,14 @@ theorem dynamicRegret_projectedGradient_closedBall_witness :
 private noncomputable def twoBoolUniform : Measure (Bool × Bool) :=
   (4⁻¹ : ENNReal) • (Measure.dirac (false, false) + Measure.dirac (false, true) +
     Measure.dirac (true, false) + Measure.dirac (true, true))
+
 private lemma isProbabilityMeasure_twoBoolUniform : IsProbabilityMeasure twoBoolUniform := by
   refine ⟨?_⟩
   simp only [twoBoolUniform, smul_apply, smul_eq_mul, add_apply,
     Measure.dirac_apply_of_mem (Set.mem_univ _)]
   rw [show (1 : ENNReal) + 1 + 1 + 1 = 4 by norm_num]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
+
 private lemma integral_twoBoolUniform (h : Bool × Bool → ℝ) :
     ∫ ω, h ω ∂twoBoolUniform =
       (4⁻¹ : ℝ) * (h (false, false) + h (false, true) + h (true, false) + h (true, true)) := by

@@ -47,18 +47,24 @@ variable {α β : Type*} [Fintype α] [Zero β]
 /-- Decidability-free finite support $\{x \in \alpha \mid f(x) \ne 0\}$ on a `Fintype`. -/
 noncomputable def supportFinset (f : α → β) : Finset α :=
   (Set.toFinite (Function.support f)).toFinset
+
 /-- Definitional unfolding of `Function.supportFinset`. -/
 lemma supportFinset_def (f : α → β) :
     supportFinset f = (Set.toFinite (Function.support f)).toFinset := rfl
+
 @[simp, grind =] lemma mem_supportFinset_iff {f : α → β} {x : α} :
     x ∈ supportFinset f ↔ f x ≠ 0 := by simp [supportFinset]
+
 @[simp, grind =] lemma coe_supportFinset (f : α → β) :
     (supportFinset f : Set α) = Function.support f := by simp [supportFinset]
+
 @[simp, grind =] lemma supportFinset_eq_empty_iff {f : α → β} :
     supportFinset f = ∅ ↔ f = 0 := by simp [Finset.ext_iff, funext_iff]
+
 @[simp, grind =] lemma supportFinset_nonempty_iff {f : α → β} :
     (supportFinset f).Nonempty ↔ f ≠ 0 := by
   rw [Finset.nonempty_iff_ne_empty, not_iff_not, supportFinset_eq_empty_iff]
+
 @[simp] lemma supportFinset_zero : supportFinset (0 : α → β) = ∅ :=
   supportFinset_eq_empty_iff.mpr rfl
 end SupportFinset
@@ -70,6 +76,7 @@ theorem supportFinset_smul_of_ne_zero {α R M : Type*} [Fintype α] [Semiring R]
     supportFinset (c • f) = supportFinset f := by
   rw [← Finset.coe_inj, coe_supportFinset, coe_supportFinset,
     Function.support_const_smul_of_ne_zero c f hc]
+
 /-- Precomposing with an equivalence preserves the cardinality of `Function.supportFinset`. -/
 theorem card_supportFinset_comp_equiv {α α' β : Type*} [Fintype α] [Fintype α'] [Zero β]
     (f : α' → β) (e : α ≃ α') : #(supportFinset (f ∘ e)) = #(supportFinset f) := by
@@ -88,6 +95,7 @@ private lemma cubeShift_comp_addEquiv {k : ℕ} {G G' : Type*} [AddCommGroup G] 
     e (cubeShift ω h) = cubeShift ω (e ∘ h) := by
   rw [cubeShift_def, cubeShift_def, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by split_ifs <;> simp
+
 /-- Transport of `AddCommGroup.gowersNorm` across any additive equivalence $e : G \simeq_+ G'$. -/
 theorem gowersNorm_comp_addEquiv {G G' : Type*} [AddCommGroup G] [Fintype G]
     [AddCommGroup G'] [Fintype G'] (k : ℕ) (f : G' → ℂ) (e : G ≃+ G') :
@@ -107,70 +115,86 @@ namespace ZMod
 section ProdDFT
 private lemma prodDFTScale_pos (N d : ℕ) [NeZero N] : 0 < (N : ℝ) ^ (-(d : ℝ) / 2) :=
   Real.rpow_pos_of_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne N))) _
+
 private lemma prodDFTScale_sq (N d : ℕ) [NeZero N] :
     ((N : ℝ) ^ (-(d : ℝ) / 2)) * ((N : ℝ) ^ (-(d : ℝ) / 2)) = (((N : ℝ) ^ d))⁻¹ := by
   have hN : 0 < (N : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne N))
   rw [← Real.rpow_add hN, show -(d : ℝ) / 2 + -(d : ℝ) / 2 = -(d : ℝ) by ring,
     Real.rpow_neg hN.le, Real.rpow_natCast]
+
 private lemma prodDFTScale_mul_self_complex (N d : ℕ) [NeZero N] :
     ((((N : ℝ) ^ (-(d : ℝ) / 2) : ℝ) : ℂ) * (((N : ℝ) ^ (-(d : ℝ) / 2) : ℝ) : ℂ)) *
       (N ^ d : ℂ) = 1 := by
   have hN : (N : ℂ) ^ d ≠ 0 := pow_ne_zero d (Nat.cast_ne_zero.mpr (NeZero.ne N))
   rw [← Complex.ofReal_mul, prodDFTScale_sq, Complex.ofReal_inv, Complex.ofReal_pow,
     Complex.ofReal_natCast, inv_mul_cancel₀ hN]
+
 private lemma stdAddChar_eq_one_iff {N : ℕ} [NeZero N] {t : ZMod N} :
     ZMod.stdAddChar t = 1 ↔ t = 0 := by
   rw [← (ZMod.stdAddChar (N := N)).map_zero_eq_one, ZMod.injective_stdAddChar.eq_iff]
+
 private lemma stdAddChar_ne_zero {N : ℕ} [NeZero N] (t : ZMod N) :
     (ZMod.stdAddChar t : ℂ) ≠ 0 := by
   rw [← norm_ne_zero_iff, AddChar.norm_apply]; exact one_ne_zero
+
 private noncomputable def dotAddChar {N d : ℕ} [NeZero N] (a : Fin d → ZMod N) :
     AddChar (Fin d → ZMod N) ℂ where
   toFun x := ZMod.stdAddChar (dotProduct a x)
   map_zero_eq_one' := by simp
   map_add_eq_mul' x y := by rw [dotProduct_add, AddChar.map_add_eq_mul]
+
 @[simp] private lemma dotAddChar_apply {N d : ℕ} [NeZero N] (a x : Fin d → ZMod N) :
     dotAddChar a x = ZMod.stdAddChar (dotProduct a x) := rfl
+
 private lemma dotAddChar_eq_zero_iff {N d : ℕ} [NeZero N] {a : Fin d → ZMod N} :
     dotAddChar a = 0 ↔ a = 0 := by
   refine ⟨fun h ↦ funext fun i ↦ ?_, fun ha ↦ by ext x; simp [ha]⟩
   have hi : ZMod.stdAddChar (dotProduct a (Pi.single i 1)) = 1 :=
     DFunLike.congr_fun h (Pi.single i 1)
   simpa [dotProduct_single] using stdAddChar_eq_one_iff.mp hi
+
 /-- Unitary discrete Fourier transform $\widehat{f}(m) = N^{-d/2} \sum_x f(x)\,\chi(-m \cdot x)$. -/
 noncomputable def prodDFT {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ)
     (m : Fin d → ZMod N) : ℂ :=
   (((N : ℝ) ^ (-(d : ℝ) / 2) : ℝ) : ℂ) *
     ∑ x : Fin d → ZMod N, f x * ZMod.stdAddChar (-dotProduct m x)
+
 /-- Definitional unfolding of `ZMod.prodDFT`. -/
 lemma prodDFT_def {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ) :
     prodDFT f = fun m ↦ (((N : ℝ) ^ (-(d : ℝ) / 2) : ℝ) : ℂ) *
       ∑ x : Fin d → ZMod N, f x * ZMod.stdAddChar (-dotProduct m x) := rfl
+
 @[simp, grind =] lemma prodDFT_apply {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ)
     (m : Fin d → ZMod N) : prodDFT f m = (((N : ℝ) ^ (-(d : ℝ) / 2) : ℝ) : ℂ) *
       ∑ x : Fin d → ZMod N, f x * ZMod.stdAddChar (-dotProduct m x) := rfl
+
 @[simp] lemma prodDFT_zero {N d : ℕ} [NeZero N] : prodDFT (0 : (Fin d → ZMod N) → ℂ) = 0 := by
   ext m; simp
+
 /-- Linearity of `ZMod.prodDFT` under pointwise addition. -/
 theorem prodDFT_add {N d : ℕ} [NeZero N] (f g : (Fin d → ZMod N) → ℂ) :
     prodDFT (f + g) = prodDFT f + prodDFT g := by
   ext m; simp only [prodDFT_apply, Pi.add_apply, add_mul, sum_add_distrib, mul_add]
+
 /-- Linearity of `ZMod.prodDFT` under complex scalar multiplication. -/
 theorem prodDFT_smul {N d : ℕ} [NeZero N] (c : ℂ) (f : (Fin d → ZMod N) → ℂ) :
     prodDFT (c • f) = c • prodDFT f := by
   ext m; simp only [prodDFT_apply, Pi.smul_apply, smul_eq_mul, mul_assoc, ← mul_sum, mul_left_comm]
+
 /-- Reflection equivariance $\widehat{x \mapsto f(-x)}(m) = \widehat{f}(-m)$ of `ZMod.prodDFT`. -/
 theorem prodDFT_comp_neg {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ)
     (m : Fin d → ZMod N) : prodDFT (fun x ↦ f (-x)) m = prodDFT f (-m) := by
   simp only [prodDFT_apply]; congr 1
   exact Fintype.sum_equiv (Equiv.neg (Fin d → ZMod N)) _ _ fun x ↦ by
     simp [dotProduct_neg, neg_dotProduct]
+
 /-- Character orthogonality $\sum_x \chi(a \cdot x) = N^d\,\mathbf{1}_{a = 0}$. -/
 theorem sum_stdAddChar_dotProduct {N d : ℕ} [NeZero N] (a : Fin d → ZMod N) :
     (∑ x : Fin d → ZMod N, ZMod.stdAddChar (dotProduct a x)) =
       if a = 0 then (N ^ d : ℂ) else 0 := by
   simpa only [dotAddChar_apply, dotAddChar_eq_zero_iff, Fintype.card_fun, ZMod.card,
     Fintype.card_fin, Nat.cast_pow] using AddChar.sum_eq_ite (dotAddChar a)
+
 /-- Double discrete Fourier transform law $\widehat{\widehat{f}}(\xi) = f(-\xi)$. -/
 theorem prodDFT_prodDFT {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ)
     (ξ : Fin d → ZMod N) : prodDFT (prodDFT f) ξ = f (-ξ) := by
@@ -197,27 +221,32 @@ theorem prodDFT_prodDFT {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ)
   simp_rw [hite]; rw [Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _),
     show s * (s * f (-ξ) * (N ^ d : ℂ)) = f (-ξ) * ((s * s) * (N ^ d : ℂ)) by ring,
     prodDFTScale_mul_self_complex, mul_one]
+
 /-- Unitary Fourier inversion $N^{-d/2} \sum_m \widehat{f}(m)\,\chi(m \cdot x) = f(x)$. -/
 theorem sum_prodDFT_mul_stdAddChar {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ)
     (x : Fin d → ZMod N) : (((N : ℝ) ^ (-(d : ℝ) / 2) : ℝ) : ℂ) *
       (∑ m : Fin d → ZMod N, prodDFT f m * ZMod.stdAddChar (dotProduct m x)) = f x := by
   have h := prodDFT_prodDFT f (-x); rw [neg_neg] at h; rw [← h, prodDFT_apply]
   congr 2; ext m; rw [neg_dotProduct, neg_neg, dotProduct_comm]
+
 private lemma parityConj_sum {ι : Type*} (s : Finset ι) (k : ℕ) (g : ι → ℂ) :
     AddCommGroup.parityConj k (∑ i ∈ s, g i) = ∑ i ∈ s, AddCommGroup.parityConj k (g i) := by
   rw [AddCommGroup.parityConj_def]; split_ifs with hk
   · simp [AddCommGroup.parityConj_of_even hk]
   · rw [map_sum]; exact Finset.sum_congr rfl fun i _ ↦
       (AddCommGroup.parityConj_of_odd (Nat.not_even_iff_odd.mp hk) (g i)).symm
+
 private lemma parityConj_ofReal (k : ℕ) (r : ℝ) :
     AddCommGroup.parityConj k (r : ℂ) = (r : ℂ) := by
   rw [AddCommGroup.parityConj_def]; split_ifs <;> simp
+
 private lemma parityConj_stdAddChar {N : ℕ} [NeZero N] (k : ℕ) (t : ZMod N) :
     AddCommGroup.parityConj k (ZMod.stdAddChar t) = ZMod.stdAddChar ((-1 : ℤ) ^ k • t) := by
   rw [AddCommGroup.parityConj_def]; split_ifs with hk
   · rw [Even.neg_one_pow hk, one_smul]
   · rw [Odd.neg_one_pow (Nat.not_even_iff_odd.mp hk), neg_one_smul, ← AddChar.inv_apply_eq_conj,
       AddChar.map_neg_eq_inv]
+
 /-- Parity-conjugated Fourier inversion on `Fin d → ZMod N`. -/
 theorem parityConj_apply_eq_sum_prodDFT {N d : ℕ} [NeZero N] (k : ℕ)
     (g : (Fin d → ZMod N) → ℂ) (y : Fin d → ZMod N) :
@@ -228,6 +257,7 @@ theorem parityConj_apply_eq_sum_prodDFT {N d : ℕ} [NeZero N] (k : ℕ)
   rw [AddCommGroup.parityConj_mul_right, parityConj_ofReal, parityConj_sum]; congr 1
   exact Finset.sum_congr rfl fun ξ _ ↦ by
     rw [AddCommGroup.parityConj_mul_right, parityConj_stdAddChar]
+
 /-- `ZMod.prodDFT` bundled as a `ℂ`-linear equivalence on `(Fin d → ZMod N) → ℂ`. -/
 noncomputable def prodDFTLinearEquiv (N d : ℕ) [NeZero N] :
     ((Fin d → ZMod N) → ℂ) ≃ₗ[ℂ] ((Fin d → ZMod N) → ℂ) where
@@ -237,16 +267,21 @@ noncomputable def prodDFTLinearEquiv (N d : ℕ) [NeZero N] :
   invFun g x := prodDFT g (-x)
   left_inv f := funext fun x ↦ by dsimp only; rw [prodDFT_prodDFT, neg_neg]
   right_inv g := funext fun m ↦ by dsimp only; rw [prodDFT_comp_neg, prodDFT_prodDFT, neg_neg]
+
 @[simp] lemma prodDFTLinearEquiv_apply {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ) :
     prodDFTLinearEquiv N d f = prodDFT f := rfl
+
 @[simp] lemma prodDFTLinearEquiv_symm_apply {N d : ℕ} [NeZero N] (g : (Fin d → ZMod N) → ℂ)
     (x : Fin d → ZMod N) : (prodDFTLinearEquiv N d).symm g x = prodDFT g (-x) := rfl
+
 /-- Vanishing equivalence $\widehat{f} = 0 \iff f = 0$ for `ZMod.prodDFT`. -/
 @[simp] theorem prodDFT_eq_zero_iff {N d : ℕ} [NeZero N] {f : (Fin d → ZMod N) → ℂ} :
     prodDFT f = 0 ↔ f = 0 := (prodDFTLinearEquiv N d).map_eq_zero_iff
+
 /-- Nonvanishing equivalence $\widehat{f} \ne 0 \iff f \ne 0$ for `ZMod.prodDFT`. -/
 theorem prodDFT_ne_zero_iff {N d : ℕ} [NeZero N] {f : (Fin d → ZMod N) → ℂ} :
     prodDFT f ≠ 0 ↔ f ≠ 0 := prodDFT_eq_zero_iff.not
+
 /-- Plancherel's identity $\sum_m \|\widehat{f}(m)\|^2 = \sum_x \|f(x)\|^2$ for `ZMod.prodDFT`. -/
 theorem sum_norm_prodDFT_sq {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ) :
     (∑ m : Fin d → ZMod N, ‖prodDFT f m‖ ^ 2) = ∑ x : Fin d → ZMod N, ‖f x‖ ^ 2 := by
@@ -264,6 +299,7 @@ theorem sum_norm_prodDFT_sq {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → �
   simp_rw [hterm]; rw [sum_comm]
   exact Finset.sum_congr rfl fun x _ ↦ by
     rw [← mul_sum, ← mul_sum, sum_prodDFT_mul_stdAddChar, mul_comm]
+
 /-- Canonical additive equivalence `(Fin 1 → ZMod N) ≃+ ZMod N` evaluating at `0`. -/
 def finOneAddEquiv (N : ℕ) : (Fin 1 → ZMod N) ≃+ ZMod N where
   toFun x := x 0
@@ -271,9 +307,12 @@ def finOneAddEquiv (N : ℕ) : (Fin 1 → ZMod N) ≃+ ZMod N where
   left_inv x := funext fun i ↦ by rw [Fin.eq_zero i]
   right_inv _ := rfl
   map_add' _ _ := rfl
+
 @[simp] lemma finOneAddEquiv_apply (N : ℕ) (x : Fin 1 → ZMod N) : finOneAddEquiv N x = x 0 := rfl
+
 @[simp] lemma finOneAddEquiv_symm_apply (N : ℕ) (a : ZMod N) (i : Fin 1) :
     (finOneAddEquiv N).symm a i = a := rfl
+
 /-- Compatibility between `ZMod.prodDFT` at dimension $d = 1$ and Mathlib's `ZMod.dft`. -/
 theorem prodDFT_finOne_eq_dft {N : ℕ} [NeZero N] (g : ZMod N → ℂ) (m : Fin 1 → ZMod N) :
     prodDFT (fun x ↦ g (x 0)) m = (((N : ℝ) ^ (-(1 : ℝ) / 2) : ℝ) : ℂ) * ZMod.dft g (m 0) := by
@@ -296,11 +335,13 @@ private lemma card_addSubgroup_toFinset {α : Type*} [AddGroup α] [Finite α]
     ext x; rw [Set.Finite.mem_toFinset, Finset.mem_filter, SetLike.mem_coe]
     exact ⟨fun h ↦ ⟨Finset.mem_univ x, h⟩, And.right⟩
   rw [hf, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
+
 private lemma sum_supportFinset_eq_univ {α β γ : Type*} [Fintype α] [Zero β] [AddCommMonoid γ]
     (f : α → β) (g : α → γ) (hg : ∀ x, f x = 0 → g x = 0) :
     ∑ x ∈ Function.supportFinset f, g x = ∑ x : α, g x :=
   Finset.sum_subset (Finset.subset_univ _) fun x _ hx ↦
     hg x (not_not.mp (mt Function.mem_supportFinset_iff.mpr hx))
+
 /-- Dot-product orthogonal annihilator subgroup
 $H^\perp = \{m \mid \forall h \in H, m \cdot h = 0\}$. -/
 def dotOrtho {N d : ℕ} (H : AddSubgroup (Fin d → ZMod N)) : AddSubgroup (Fin d → ZMod N) where
@@ -308,11 +349,14 @@ def dotOrtho {N d : ℕ} (H : AddSubgroup (Fin d → ZMod N)) : AddSubgroup (Fin
   zero_mem' _ _ := zero_dotProduct _
   add_mem' ha hb h hh := by rw [add_dotProduct, ha h hh, hb h hh, add_zero]
   neg_mem' ha h hh := by rw [neg_dotProduct, ha h hh, neg_zero]
+
 /-- Definitional carrier formula for `ZMod.dotOrtho`. -/
 lemma dotOrtho_def {N d : ℕ} (H : AddSubgroup (Fin d → ZMod N)) :
     (dotOrtho H : Set (Fin d → ZMod N)) = {m | ∀ h ∈ H, dotProduct m h = 0} := rfl
+
 @[simp, grind =] lemma mem_dotOrtho_iff {N d : ℕ} {H : AddSubgroup (Fin d → ZMod N)}
     {m : Fin d → ZMod N} : m ∈ dotOrtho H ↔ ∀ h ∈ H, dotProduct m h = 0 := Iff.rfl
+
 private lemma card_coset_finset {N d : ℕ} [NeZero N]
     (y : Fin d → ZMod N) (H : AddSubgroup (Fin d → ZMod N)) :
     #(Set.toFinite (y +ᵥ (H : Set (Fin d → ZMod N)))).toFinset = Nat.card H := by
@@ -322,6 +366,7 @@ private lemma card_coset_finset {N d : ℕ} [NeZero N]
   · intro x hx; simp only [Set.Finite.mem_toFinset] at hx ⊢; exact (mem_leftAddCoset_iff y).mp hx
   · intro h hh; simp only [Set.Finite.mem_toFinset] at hh ⊢
     exact ⟨y + h, mem_leftAddCoset y hh, neg_add_cancel_left y h⟩
+
 private lemma sum_subgroup_stdAddChar {N d : ℕ} [NeZero N]
     (H : AddSubgroup (Fin d → ZMod N)) (a : Fin d → ZMod N) :
     (∑ x : Fin d → ZMod N, (H : Set (Fin d → ZMod N)).indicator
@@ -357,6 +402,7 @@ private lemma sum_subgroup_stdAddChar {N d : ℕ} [NeZero N]
       rw [sub_mul, one_mul, sub_eq_zero]; exact hshift
     exact (mul_eq_zero.mp hzero).resolve_left
       (sub_ne_zero.mpr (Ne.symm (mt stdAddChar_eq_one_iff.mp hne)))
+
 private lemma prodDFT_modulatedCoset_apply {N d : ℕ} [NeZero N] {c : ℂ}
     {ξ y : Fin d → ZMod N} {H : AddSubgroup (Fin d → ZMod N)}
     [DecidablePred (· ∈ y +ᵥ (H : Set (Fin d → ZMod N)))] {f : (Fin d → ZMod N) → ℂ}
@@ -391,6 +437,7 @@ private lemma prodDFT_modulatedCoset_apply {N d : ℕ} [NeZero N] {c : ℂ}
   by_cases hm : m ∈ ξ +ᵥ (dotOrtho H : Set (Fin d → ZMod N))
   · rw [ite_eq_left (hcoset.mpr hm), ite_eq_left hm]; ring
   · rw [ite_eq_right (mt hcoset.mp hm), ite_eq_right hm]; ring
+
 /-- Order-duality product formula $|H| \cdot |H^\perp| = N^d$ on `Fin d → ZMod N`. -/
 theorem card_mul_card_dotOrtho {N d : ℕ} [NeZero N] (H : AddSubgroup (Fin d → ZMod N)) :
     Nat.card H * Nat.card (dotOrtho H) = N ^ d := by
@@ -427,6 +474,7 @@ theorem card_mul_card_dotOrtho {N d : ℕ} [NeZero N] (H : AddSubgroup (Fin d �
       ((Nat.card H : ℝ) * ((Nat.card H : ℝ) * (Nat.card (dotOrtho H) : ℝ))) by ring,
     inv_mul_cancel₀ hN_ne, one_mul] at h1
   exact_mod_cast mul_left_cancel₀ hH_pos.ne' h1
+
 /-- Double-orthogonal involutivity $(H^\perp)^\perp = H$ on `Fin d → ZMod N`. -/
 @[simp] theorem dotOrtho_dotOrtho {N d : ℕ} [NeZero N] (H : AddSubgroup (Fin d → ZMod N)) :
     dotOrtho (dotOrtho H) = H := by
@@ -440,6 +488,7 @@ theorem card_mul_card_dotOrtho {N d : ℕ} [NeZero N] (H : AddSubgroup (Fin d �
   have hfeq := Finset.eq_of_subset_of_card_le hfsub (by
     rw [card_addSubgroup_toFinset, card_addSubgroup_toFinset]; nlinarith)
   ext x; simpa using (Finset.ext_iff.mp hfeq x).symm
+
 /-- Predicate asserting that $f$ is a nonzero modulated coset indicator
 $c\,\chi(\xi \cdot x)\,\mathbf{1}_{y + H}(x)$. -/
 def IsModulatedCosetIndicator {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ) : Prop :=
@@ -447,6 +496,7 @@ def IsModulatedCosetIndicator {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) →
     let _ : DecidablePred (· ∈ y +ᵥ (H : Set (Fin d → ZMod N))) := Classical.decPred _
     ∀ x, f x = if x ∈ y +ᵥ (H : Set (Fin d → ZMod N)) then
       c * ZMod.stdAddChar (dotProduct ξ x) else 0
+
 /-- Definitional unfolding of `ZMod.IsModulatedCosetIndicator`. -/
 lemma isModulatedCosetIndicator_def {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ) :
     IsModulatedCosetIndicator f ↔
@@ -454,6 +504,7 @@ lemma isModulatedCosetIndicator_def {N d : ℕ} [NeZero N] (f : (Fin d → ZMod 
         let _ : DecidablePred (· ∈ y +ᵥ (H : Set (Fin d → ZMod N))) := Classical.decPred _
         ∀ x, f x = if x ∈ y +ᵥ (H : Set (Fin d → ZMod N)) then
           c * ZMod.stdAddChar (dotProduct ξ x) else 0 := Iff.rfl
+
 /-- Exact support set $y + H$ of a nonzero modulated coset indicator. -/
 theorem coe_supportFinset_of_modulatedCoset {N d : ℕ} [NeZero N] {c : ℂ} (hc : c ≠ 0)
     {ξ y : Fin d → ZMod N} {H : AddSubgroup (Fin d → ZMod N)}
@@ -465,6 +516,7 @@ theorem coe_supportFinset_of_modulatedCoset {N d : ℕ} [NeZero N] {c : ℂ} (hc
   split_ifs with hx
   · exact iff_of_true (mul_ne_zero hc (stdAddChar_ne_zero _)) hx
   · exact iff_of_false (not_not.mpr rfl) hx
+
 /-- Support cardinality `Nat.card H` of a nonzero modulated coset indicator. -/
 theorem card_supportFinset_of_modulatedCoset {N d : ℕ} [NeZero N] {c : ℂ} (hc : c ≠ 0)
     {ξ y : Fin d → ZMod N} {H : AddSubgroup (Fin d → ZMod N)}
@@ -475,6 +527,7 @@ theorem card_supportFinset_of_modulatedCoset {N d : ℕ} [NeZero N] {c : ℂ} (h
   rw [show Function.supportFinset f = (Set.toFinite (y +ᵥ (H : Set (Fin d → ZMod N)))).toFinset by
     rw [← Finset.coe_inj, coe_supportFinset_of_modulatedCoset hc hf, Set.Finite.coe_toFinset],
     card_coset_finset]
+
 /-- Exact Fourier support set $\xi + H^\perp$ of a nonzero modulated coset indicator. -/
 theorem coe_supportFinset_prodDFT_of_modulatedCoset {N d : ℕ} [NeZero N] {c : ℂ} (hc : c ≠ 0)
     {ξ y : Fin d → ZMod N} {H : AddSubgroup (Fin d → ZMod N)}
@@ -494,6 +547,7 @@ theorem coe_supportFinset_prodDFT_of_modulatedCoset {N d : ℕ} [NeZero N] {c : 
   split_ifs with hm
   · exact iff_of_true hne hm
   · exact iff_of_false (not_not.mpr rfl) hm
+
 /-- Fourier support cardinality `Nat.card (dotOrtho H)` of a nonzero modulated coset indicator. -/
 theorem card_supportFinset_prodDFT_of_modulatedCoset {N d : ℕ} [NeZero N] {c : ℂ} (hc : c ≠ 0)
     {ξ y : Fin d → ZMod N} {H : AddSubgroup (Fin d → ZMod N)}
@@ -505,6 +559,7 @@ theorem card_supportFinset_prodDFT_of_modulatedCoset {N d : ℕ} [NeZero N] {c :
       (Set.toFinite (ξ +ᵥ (dotOrtho H : Set (Fin d → ZMod N)))).toFinset by
     rw [← Finset.coe_inj, coe_supportFinset_prodDFT_of_modulatedCoset hc hf,
       Set.Finite.coe_toFinset], card_coset_finset]
+
 /-- Every modulated coset indicator attains $|\mathrm{supp}(f)|\cdot |\mathrm{supp}(\widehat{f})| =
 N^d$. -/
 theorem card_supportFinset_mul_prodDFT_of_isModulatedCosetIndicator {N d : ℕ} [NeZero N]
@@ -514,6 +569,7 @@ theorem card_supportFinset_mul_prodDFT_of_isModulatedCosetIndicator {N d : ℕ} 
   let _ : DecidablePred (· ∈ y +ᵥ (H : Set (Fin d → ZMod N))) := Classical.decPred _
   rw [card_supportFinset_of_modulatedCoset hc hfx,
     card_supportFinset_prodDFT_of_modulatedCoset hc hfx, card_mul_card_dotOrtho]
+
 /-- Every pure coset indicator $\mathbf{1}_{y + H}$ satisfies `ZMod.IsModulatedCosetIndicator`. -/
 theorem isModulatedCosetIndicator_cosetIndicator {N d : ℕ} [NeZero N]
     (y : Fin d → ZMod N) (H : AddSubgroup (Fin d → ZMod N)) :
@@ -521,12 +577,14 @@ theorem isModulatedCosetIndicator_cosetIndicator {N d : ℕ} [NeZero N]
   refine ⟨1, one_ne_zero, 0, y, H, ?_⟩
   dsimp only; let _ : DecidablePred (· ∈ y +ᵥ (H : Set (Fin d → ZMod N))) := Classical.decPred _
   intro x; rw [Set.indicator_apply]; simp
+
 private lemma cosetIndicator_eq_ite {N d : ℕ} [NeZero N] (y : Fin d → ZMod N)
     (H : AddSubgroup (Fin d → ZMod N)) [DecidablePred (· ∈ y +ᵥ (H : Set (Fin d → ZMod N)))]
     (x : Fin d → ZMod N) :
     ((y +ᵥ (H : Set (Fin d → ZMod N))).indicator (1 : (Fin d → ZMod N) → ℂ)) x =
       if x ∈ y +ᵥ (H : Set (Fin d → ZMod N)) then
         (1 : ℂ) * ZMod.stdAddChar (dotProduct 0 x) else 0 := by rw [Set.indicator_apply]; simp
+
 /-- Exact support set $y + H$ of the pure coset indicator $\mathbf{1}_{y + H}$. -/
 theorem coe_supportFinset_cosetIndicator {N d : ℕ} [NeZero N]
     (y : Fin d → ZMod N) (H : AddSubgroup (Fin d → ZMod N)) :
@@ -535,6 +593,7 @@ theorem coe_supportFinset_cosetIndicator {N d : ℕ} [NeZero N]
         Set (Fin d → ZMod N)) = y +ᵥ (H : Set (Fin d → ZMod N)) := by
   classical
   exact coe_supportFinset_of_modulatedCoset one_ne_zero (cosetIndicator_eq_ite y H)
+
 /-- Support cardinality `Nat.card H` of the pure coset indicator $\mathbf{1}_{y + H}$. -/
 theorem card_supportFinset_cosetIndicator {N d : ℕ} [NeZero N]
     (y : Fin d → ZMod N) (H : AddSubgroup (Fin d → ZMod N)) :
@@ -542,6 +601,7 @@ theorem card_supportFinset_cosetIndicator {N d : ℕ} [NeZero N]
       ((y +ᵥ (H : Set (Fin d → ZMod N))).indicator (1 : (Fin d → ZMod N) → ℂ))) = Nat.card H := by
   classical
   exact card_supportFinset_of_modulatedCoset one_ne_zero (cosetIndicator_eq_ite y H)
+
 /-- For a pure coset indicator $f = \mathbf{1}_{y + H}$, the Fourier support is $H^\perp$. -/
 theorem coe_supportFinset_prodDFT_cosetIndicator {N d : ℕ} [NeZero N]
     (y : Fin d → ZMod N) (H : AddSubgroup (Fin d → ZMod N)) :
@@ -551,6 +611,7 @@ theorem coe_supportFinset_prodDFT_cosetIndicator {N d : ℕ} [NeZero N]
   classical
   simpa [zero_vadd] using
     coe_supportFinset_prodDFT_of_modulatedCoset one_ne_zero (cosetIndicator_eq_ite y H)
+
 /-- Fourier support cardinality `Nat.card (dotOrtho H)` of the pure coset indicator
 $\mathbf{1}_{y + H}$. -/
 theorem card_supportFinset_prodDFT_cosetIndicator {N d : ℕ} [NeZero N]
@@ -559,6 +620,7 @@ theorem card_supportFinset_prodDFT_cosetIndicator {N d : ℕ} [NeZero N]
       Nat.card (dotOrtho H) := by
   classical
   exact card_supportFinset_prodDFT_of_modulatedCoset one_ne_zero (cosetIndicator_eq_ite y H)
+
 private lemma norm_sq_mul_pow_le_card_support_prodDFT {N d : ℕ} [NeZero N]
     (f : (Fin d → ZMod N) → ℂ) (x : Fin d → ZMod N) :
     (N : ℝ) ^ d * ‖f x‖ ^ 2 ≤
@@ -583,9 +645,11 @@ private lemma norm_sq_mul_pow_le_card_support_prodDFT {N d : ℕ} [NeZero N]
     rw [norm_mul, Complex.norm_of_nonneg (prodDFTScale_pos N d).le, mul_pow,
       sq ((N : ℝ) ^ (-(d : ℝ) / 2)), prodDFTScale_sq]
   rwa [hfx_sq, ← mul_assoc, mul_inv_cancel₀ hN_pos.ne', one_mul]
+
 private lemma sum_support_norm_sq {α : Type*} [Fintype α] (f : α → ℂ) :
     (∑ x ∈ Function.supportFinset f, ‖f x‖ ^ 2) = ∑ x : α, ‖f x‖ ^ 2 :=
   sum_supportFinset_eq_univ f _ fun x hx ↦ by simp [hx]
+
 /-- **Donoho–Stark uncertainty principle**:
 $N^d \le |\mathrm{supp}(f)|\cdot |\mathrm{supp}(\widehat{f})|$
 for every nonzero $f : (\mathbb{Z}/N\mathbb{Z})^d \to \mathbb{C}$. -/
@@ -602,6 +666,7 @@ theorem donoho_stark_uncertainty {N d : ℕ} [NeZero N] {f : (Fin d → ZMod N) 
     refine (Finset.sum_le_sum fun x _ ↦ norm_sq_mul_pow_le_card_support_prodDFT f x).trans_eq ?_
     rw [Finset.sum_const, nsmul_eq_mul, mul_assoc, sum_support_norm_sq]
   exact_mod_cast le_of_mul_le_mul_right hsum_le hS_pos
+
 private lemma norm_sq_eq_of_donoho_stark_eq {N d : ℕ} [NeZero N] {f : (Fin d → ZMod N) → ℂ}
     (heq : N ^ d = #(Function.supportFinset f) * #(Function.supportFinset (prodDFT f)))
     {x : Fin d → ZMod N} (hx : x ∈ Function.supportFinset f) :
@@ -616,6 +681,7 @@ private lemma norm_sq_eq_of_donoho_stark_eq {N d : ℕ} [NeZero N] {f : (Fin d �
     rw [← mul_sum, sum_support_norm_sq, Finset.sum_const, nsmul_eq_mul, heqR, mul_assoc]
   exact (Finset.sum_eq_sum_iff_of_le
     (fun z _ ↦ norm_sq_mul_pow_le_card_support_prodDFT f z)).mp hsum_eq x hx
+
 private lemma eq_one_of_norm_eq_one_of_norm_sum_eq_card {ι : Type*} {s : Finset ι} {w : ι → ℂ}
     (hnorm : ∀ i ∈ s, ‖w i‖ = 1) (hsum : ‖∑ i ∈ s, w i‖ = #s)
     {i₀ : ι} (hi₀ : i₀ ∈ s) (hw₀ : w i₀ = 1) : ∀ i ∈ s, w i = 1 := by
@@ -650,6 +716,7 @@ private lemma eq_one_of_norm_eq_one_of_norm_sum_eq_card {ι : Type*} {s : Finset
   have hu_eq : u = 1 :=
     (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (hall i₀ hi₀)))).symm.trans hw₀
   exact fun i hi ↦ (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (hall i hi)))).trans hu_eq
+
 private lemma extremizer_eq_one_on_support {N d : ℕ} [NeZero N] {g : (Fin d → ZMod N) → ℂ}
     (hg0 : g 0 = 1) (hdft0 : prodDFT g 0 ≠ 0)
     (heq : N ^ d = #(Function.supportFinset g) * #(Function.supportFinset (prodDFT g))) :
@@ -684,6 +751,7 @@ private lemma extremizer_eq_one_on_support {N d : ℕ} [NeZero N] {g : (Fin d �
   have hsum_norm : ‖∑ x ∈ Eg, g x‖ = #Eg :=
     (sq_eq_sq₀ (norm_nonneg (∑ x ∈ Eg, g x)) (Nat.cast_nonneg #Eg)).mp (by linarith)
   exact eq_one_of_norm_eq_one_of_norm_sum_eq_card hnorm_g hsum_norm h0_mem hg0
+
 private lemma exists_subgroup_of_normalized_extremizer {N d : ℕ} [NeZero N]
     {g : (Fin d → ZMod N) → ℂ} (hg0 : g 0 = 1) (hdft_g0 : prodDFT g 0 ≠ 0)
     (heq_g : N ^ d = #(Function.supportFinset g) * #(Function.supportFinset (prodDFT g))) :
@@ -767,6 +835,7 @@ private lemma exists_subgroup_of_normalized_extremizer {N d : ℕ} [NeZero N]
       fun hxH ↦ not_not.mp (mt Function.mem_supportFinset_iff.mpr ?_)⟩⟩
   · rw [hEg_eq, Set.Finite.mem_toFinset]; exact hxH
   · intro hx; apply hxH; rw [hEg_eq, Set.Finite.mem_toFinset] at hx; exact hx
+
 /-- **Matolcsi–Szűcs equality characterization** for Donoho–Stark uncertainty on
 `Fin d → ZMod N`: $N^d = |\mathrm{supp}(f)|\cdot |\mathrm{supp}(\widehat{f})|$ iff $f$ is a
 modulated coset indicator. -/
@@ -865,12 +934,15 @@ def cubeParamHom (N d k : ℕ) :
         (∑ i : Fin k, if ω i then p.2 i else 0) + ∑ i : Fin k, if ω i then q.2 i else 0 by
       rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun i _ ↦ by split_ifs <;> abel]
     abel
+
 /-- Definitional unfolding of `ZMod.cubeParamHom`. -/
 lemma cubeParamHom_def (N d k : ℕ) (p : (Fin d → ZMod N) × (Fin k → Fin d → ZMod N)) :
     cubeParamHom N d k p = fun ω ↦ p.1 + AddCommGroup.cubeShift ω p.2 := rfl
+
 @[simp, grind =] lemma cubeParamHom_apply (N d k : ℕ)
     (p : (Fin d → ZMod N) × (Fin k → Fin d → ZMod N)) (ω : Fin k → Bool) :
     cubeParamHom N d k p ω = p.1 + AddCommGroup.cubeShift ω p.2 := rfl
+
 /-- Injectivity of the hypercube parametrization `ZMod.cubeParamHom`. -/
 theorem cubeParamHom_injective (N d k : ℕ) : Function.Injective (cubeParamHom N d k) := by
   rw [injective_iff_map_eq_zero]; intro p hp
@@ -880,14 +952,18 @@ theorem cubeParamHom_injective (N d k : ℕ) : Function.Injective (cubeParamHom 
     simpa only [cubeParamHom_apply, h0, zero_add, AddCommGroup.cubeShift_def, Pi.zero_apply,
       decide_eq_true_eq, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] using hi
   exact Prod.ext h0 hh
+
 /-- Primal cube subgroup $H_k = \mathrm{range}(\mathrm{cubeParamHom})$. -/
 def cubeSubgroup (N d k : ℕ) : AddSubgroup ((Fin k → Bool) → Fin d → ZMod N) :=
   (cubeParamHom N d k).range
+
 /-- Definitional unfolding of `ZMod.cubeSubgroup`. -/
 lemma cubeSubgroup_def (N d k : ℕ) : cubeSubgroup N d k = (cubeParamHom N d k).range := rfl
+
 @[simp, grind =] lemma mem_cubeSubgroup_iff {N d k : ℕ} {ξ : (Fin k → Bool) → Fin d → ZMod N} :
     ξ ∈ cubeSubgroup N d k ↔
       ∃ p : (Fin d → ZMod N) × (Fin k → Fin d → ZMod N), cubeParamHom N d k p = ξ := Iff.rfl
+
 /-- Order of the primal cube subgroup $H_k$: $|H_k| = N^{d(k+1)}$. -/
 theorem card_cubeSubgroup {N d k : ℕ} [NeZero N] :
     Nat.card (cubeSubgroup N d k) = N ^ (d * (k + 1)) := by
@@ -895,6 +971,7 @@ theorem card_cubeSubgroup {N d k : ℕ} [NeZero N] :
   change Nat.card (Set.range (cubeParamHom N d k)) = N ^ (d * (k + 1))
   rw [← heq]; simp only [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_fun, ZMod.card,
     Fintype.card_fin, ← pow_mul, ← pow_add]; ring_nf
+
 /-- Dual phase subgroup $L_k \le ((\mathbb{Z}/N\mathbb{Z})^d)^{\{0,1\}^k}$ cut out by the $k + 1$
 signed hypercube balance equations. -/
 def dualCubeSubgroup (N d k : ℕ) : AddSubgroup ((Fin k → Bool) → Fin d → ZMod N) where
@@ -911,21 +988,25 @@ def dualCubeSubgroup (N d k : ℕ) : AddSubgroup ((Fin k → Bool) → Fin d →
       simp_rw [Pi.neg_apply, smul_neg]; rw [Finset.sum_neg_distrib, ha.1, neg_zero],
     fun i ↦ by
       simp_rw [Pi.neg_apply, smul_neg]; rw [Finset.sum_neg_distrib, ha.2 i, neg_zero]⟩
+
 /-- Definitional carrier formula for `ZMod.dualCubeSubgroup`. -/
 lemma dualCubeSubgroup_def (N d k : ℕ) :
     (dualCubeSubgroup N d k : Set ((Fin k → Bool) → Fin d → ZMod N)) =
       {ξ | (∑ ω : Fin k → Bool, (-1 : ℤ) ^ AddCommGroup.cubeWeight ω • ξ ω = 0) ∧
         ∀ i : Fin k, (∑ ω : Fin k → Bool with ω i = true,
           (-1 : ℤ) ^ AddCommGroup.cubeWeight ω • ξ ω = 0)} := rfl
+
 @[simp, grind =] lemma mem_dualCubeSubgroup_iff {N d k : ℕ} {ξ : (Fin k → Bool) → Fin d → ZMod N} :
     ξ ∈ dualCubeSubgroup N d k ↔
       (∑ ω : Fin k → Bool, (-1 : ℤ) ^ AddCommGroup.cubeWeight ω • ξ ω = 0) ∧
       ∀ i : Fin k,
         (∑ ω : Fin k → Bool with ω i = true, (-1 : ℤ) ^ AddCommGroup.cubeWeight ω • ξ ω = 0) :=
   Iff.rfl
+
 private lemma zsmul_dotProduct_left {N d : ℕ} (c : ℤ) (u v : Fin d → ZMod N) :
     c • dotProduct u v = dotProduct (c • u) v := by
   simp only [dotProduct, Finset.smul_sum, Pi.smul_apply, zsmul_eq_mul, mul_assoc]
+
 private lemma sum_signed_dotProduct_cubeParam {N d k : ℕ}
     (ξ : (Fin k → Bool) → Fin d → ZMod N) (x : Fin d → ZMod N) (h : Fin k → Fin d → ZMod N) :
     (∑ ω : Fin k → Bool, (-1 : ℤ) ^ AddCommGroup.cubeWeight ω •
@@ -942,12 +1023,14 @@ private lemma sum_signed_dotProduct_cubeParam {N d k : ℕ}
     congr 1; exact Finset.sum_congr rfl fun i _ ↦ by split_ifs <;> simp
   simp_rw [hterm]; rw [Finset.sum_add_distrib, ← sum_dotProduct, Finset.sum_comm]; congr 1
   exact Finset.sum_congr rfl fun i _ ↦ by rw [← Finset.sum_filter, ← sum_dotProduct]
+
 private lemma stdAddChar_sum {N : ℕ} [NeZero N] {ι : Type*} (s : Finset ι) (f : ι → ZMod N) :
     ZMod.stdAddChar (∑ i ∈ s, f i) = ∏ i ∈ s, ZMod.stdAddChar (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, AddChar.map_add_eq_mul, ih, Finset.prod_insert ha]
+
 private lemma sum_cubeParam_stdAddChar {N d k : ℕ} [NeZero N]
     (ξ : (Fin k → Bool) → Fin d → ZMod N) [Decidable (ξ ∈ dualCubeSubgroup N d k)] :
     (∑ x : Fin d → ZMod N, ∑ h : (Fin k → Fin d → ZMod N),
@@ -974,6 +1057,7 @@ private lemma sum_cubeParam_stdAddChar {N d k : ℕ} [NeZero N]
       rw [Finset.prod_eq_zero (Finset.mem_univ i₀) (ite_eq_right hi₀), mul_zero]
   · rw [ite_eq_right (fun hmem ↦ h0 (mem_dualCubeSubgroup_iff.mp hmem).1),
       ite_eq_right h0, zero_mul]
+
 private lemma add_one_le_two_pow {k : ℕ} (hk : 1 ≤ k) : k + 1 ≤ 2 ^ k := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk; clear hk
   induction m with
@@ -981,6 +1065,7 @@ private lemma add_one_le_two_pow {k : ℕ} (hk : 1 ≤ k) : k + 1 ≤ 2 ^ k := b
   | succ m ih =>
     calc m + 1 + 1 + 1 ≤ 2 ^ (m + 1) + 2 ^ (m + 1) := Nat.add_le_add ih Nat.one_le_two_pow
       _ = 2 ^ (m + 1 + 1) := by ring
+
 /-- Order of the dual phase subgroup $L_k$ for $k \ge 1$: $|L_k| = N^{d(2^k - (k+1))}$. -/
 theorem card_dualCubeSubgroup {N d k : ℕ} [NeZero N] (hk : 1 ≤ k) :
     Nat.card (dualCubeSubgroup N d k) = N ^ (d * (2 ^ k - (k + 1))) := by
@@ -1040,6 +1125,7 @@ theorem card_dualCubeSubgroup {N d k : ℕ} [NeZero N] (hk : 1 ≤ k) :
         ((N ^ (d * 2 ^ k) : ℕ) : ℂ) := by push_cast; exact h1.symm.trans h2
     rw [Nat.cast_inj.mp hC, ← pow_add, ← Nat.mul_add, Nat.sub_add_cancel (add_one_le_two_pow hk)]
   exact Nat.eq_of_mul_eq_mul_right (Nat.pow_pos (Nat.pos_of_ne_zero (NeZero.ne N))) heqNat
+
 /-- **Fourier expansion of $\|g\|_{U^k}^{2^k}$** over the dual phase subgroup $L_k$ ($k \ge 1$). -/
 theorem gowersNorm_pow_two_pow_eq_sum_dualCubeSubgroup {N d k : ℕ} [NeZero N] (hk : 1 ≤ k)
     (g : (Fin d → ZMod N) → ℂ) :
@@ -1101,11 +1187,13 @@ theorem gowersNorm_pow_two_pow_eq_sum_dualCubeSubgroup {N d k : ℕ} [NeZero N] 
   refine Finset.sum_congr ?_ fun _ _ ↦ rfl
   ext ξ; rw [Finset.mem_filter, Set.Finite.mem_toFinset, SetLike.mem_coe]
   exact ⟨And.right, fun h ↦ ⟨Finset.mem_univ ξ, h⟩⟩
+
 private def boolPairEquivFinTwo : (Bool × Bool) ≃ (Fin 2 → Bool) where
   toFun p i := if i = 0 then p.1 else p.2
   invFun ω := (ω 0, ω 1)
   left_inv p := by cases p; simp
   right_inv ω := funext fun i ↦ by fin_cases i <;> simp
+
 private lemma mem_dualCubeSubgroup_two_iff {N d : ℕ} {ξ : (Fin 2 → Bool) → Fin d → ZMod N} :
     ξ ∈ dualCubeSubgroup N d 2 ↔ ∀ ω, ξ ω = ξ (fun _ ↦ false) := by
   let v (a b : Bool) : Fin 2 → Bool := boolPairEquivFinTwo (a, b)
@@ -1143,6 +1231,7 @@ private lemma mem_dualCubeSubgroup_two_iff {N d : ℕ} {ξ : (Fin 2 → Bool) �
       fin_cases i <;> decide
     exact ⟨by rw [← Finset.sum_smul, hc_tot, zero_smul],
       fun i ↦ by rw [← Finset.sum_smul, hc_i i, zero_smul]⟩
+
 /-- **Exact $U^2$ fourth-moment identity** $\|\widehat{f}\|_{U^2}^4 = N^{-2d} \sum_x \|f(x)\|^4$. -/
 theorem gowersNorm_two_prodDFT_pow_four {N d : ℕ} [NeZero N] (f : (Fin d → ZMod N) → ℂ) :
     (AddCommGroup.gowersNorm 2 (prodDFT f)) ^ 4 =
@@ -1184,6 +1273,7 @@ theorem gowersNorm_two_prodDFT_pow_four {N d : ℕ} [NeZero N] (f : (Fin d → Z
   rw [Fintype.sum_equiv (Equiv.neg (Fin d → ZMod N))
     (fun y ↦ ((‖f (-y)‖ ^ 4 : ℝ) : ℂ)) (fun x ↦ ((‖f x‖ ^ 4 : ℝ) : ℂ)) (fun _ ↦ rfl)]
   push_cast; rfl
+
 private lemma cubeSubgroup_three_le_dualCubeSubgroup (N d : ℕ) :
     cubeSubgroup N d 3 ≤ dualCubeSubgroup N d 3 := by
   rintro ξ ⟨⟨x, h⟩, rfl⟩; rw [mem_dualCubeSubgroup_iff]
@@ -1214,6 +1304,7 @@ private lemma cubeSubgroup_three_le_dualCubeSubgroup (N d : ℕ) :
     exact Finset.sum_eq_zero fun j _ ↦ by rw [hc0_j j, zero_smul]
   · rw [hexp, hci i, zero_smul, zero_add]
     exact Finset.sum_eq_zero fun j _ ↦ by rw [hci_j i j, zero_smul]
+
 /-- **Structural self-duality at $k = 3$**: $H_3 = L_3$ on `Fin d → ZMod N`. -/
 theorem cubeSubgroup_eq_dualCubeSubgroup_three {N d : ℕ} [NeZero N] :
     cubeSubgroup N d 3 = dualCubeSubgroup N d 3 := by
@@ -1229,6 +1320,7 @@ theorem cubeSubgroup_eq_dualCubeSubgroup_three {N d : ℕ} [NeZero N] :
     exact le_refl _)
   ext ξ; have hξ := Finset.ext_iff.mp hfeq ξ
   rwa [Set.Finite.mem_toFinset, Set.Finite.mem_toFinset, SetLike.mem_coe, SetLike.mem_coe] at hξ
+
 private lemma two_mul_add_one_eq_two_pow_iff {k : ℕ} (hk : 1 ≤ k) :
     2 * (k + 1) = 2 ^ k ↔ k = 3 := by
   refine ⟨fun h ↦ ?_, fun hk3 ↦ by subst hk3; rfl⟩
@@ -1245,6 +1337,7 @@ private lemma two_mul_add_one_eq_two_pow_iff {k : ℕ} (hk : 1 ≤ k) :
           _ < 2 ^ (m + 4) + 2 ^ (m + 4) := Nat.add_lt_add ih hpos
           _ = 2 ^ (m + 1 + 4) := by ring
     omega
+
 /-- Among all degrees $k \ge 1$ on `Fin d → ZMod N` ($N \ge 2$, $d \ge 1$),
 $H_k = L_k \iff k = 3$. -/
 theorem cubeSubgroup_eq_dualCubeSubgroup_iff {N d k : ℕ} [NeZero N] (hN : 2 ≤ N)
@@ -1255,6 +1348,7 @@ theorem cubeSubgroup_eq_dualCubeSubgroup_iff {N d k : ℕ} [NeZero N] (hN : 2 �
   have hsub := Nat.eq_of_mul_eq_mul_left hd (Nat.pow_right_injective hN hcard)
   have hle := add_one_le_two_pow hk
   exact (two_mul_add_one_eq_two_pow_iff hk).mp (by omega)
+
 /-- **Exact eighth-moment $U^3$ self-duality**: $\|\widehat{f}\|_{U^3}^8 = \|f\|_{U^3}^8$. -/
 theorem gowersNorm_three_prodDFT_pow_eight {N d : ℕ} [NeZero N]
     (f : (Fin d → ZMod N) → ℂ) :
@@ -1304,6 +1398,7 @@ theorem gowersNorm_three_prodDFT_pow_eight {N d : ℕ} [NeZero N]
     simp only [Fintype.card_fun, ZMod.card, Fintype.card_fin, Nat.cast_pow, ← mul_inv,
       ← pow_mul, ← pow_add]; congr 2; ring
   rw [← hrhs, Complex.ofReal_pow]; rfl
+
 /-- **Exact $U^3$ Fourier self-duality**:
 $\|\widehat{f}\|_{U^3} = \|f\|_{U^3}$ on `Fin d → ZMod N`. -/
 @[simp, grind =] theorem gowersNorm_three_prodDFT {N d : ℕ} [NeZero N]
@@ -1314,6 +1409,7 @@ $\|\widehat{f}\|_{U^3} = \|f\|_{U^3}$ on `Fin d → ZMod N`. -/
     congr_arg (fun r : ℝ ↦ r ^ (((8 : ℕ) : ℝ)⁻¹)) (gowersNorm_three_prodDFT_pow_eight f)
   rwa [Real.pow_rpow_inv_natCast (AddCommGroup.gowersNorm_nonneg (by decide) _) (by decide),
     Real.pow_rpow_inv_natCast (AddCommGroup.gowersNorm_nonneg (by decide) _) (by decide)] at h8
+
 /-- Failure of $U^k$ Fourier self-duality for every $k \ne 3$ ($k \ge 1$, $N \ge 2$, $d \ge 1$),
 witnessed by `Pi.single 0 1`. -/
 theorem exists_gowersNorm_prodDFT_ne {N d k : ℕ} [NeZero N] (hN : 2 ≤ N) (hd : 1 ≤ d)

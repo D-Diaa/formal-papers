@@ -709,8 +709,11 @@ theorem stdHopfMatrix_def (ω : ℝ) :
   rfl
 
 @[simp, grind =] theorem stdHopfMatrix_zero_zero (ω : ℝ) : stdHopfMatrix ω 0 0 = 0 := rfl
+
 @[simp, grind =] theorem stdHopfMatrix_zero_one (ω : ℝ) : stdHopfMatrix ω 0 1 = -ω := rfl
+
 @[simp, grind =] theorem stdHopfMatrix_one_zero (ω : ℝ) : stdHopfMatrix ω 1 0 = ω := rfl
+
 @[simp, grind =] theorem stdHopfMatrix_one_one (ω : ℝ) : stdHopfMatrix ω 1 1 = 0 := rfl
 
 /-- For `0 < ω`, `ODE.stdHopfMatrix ω` is a planar Hopf linearization with frequency `ω`. -/

@@ -161,6 +161,7 @@ instance instBot : Bot (unitInterval M) where bot := ⟨0, le_rfl, zero_le_one�
 instance instTop : Top (unitInterval M) where top := ⟨1, zero_le_one, le_rfl⟩
 
 @[simp] theorem coe_bot (M : VonNeumannAlgebra H) : ((⊥ : unitInterval M) : M) = 0 := rfl
+
 @[simp] theorem coe_top (M : VonNeumannAlgebra H) : ((⊤ : unitInterval M) : M) = 1 := rfl
 
 /-- Order-bounded instance on `unitInterval M`. -/
@@ -698,15 +699,21 @@ theorem coe_proj_apply [DecidableEq ι] (i : ι) (x : (piProduct M).alg) (v : (M
   rw [proj_val_eq_of_eq_mapCLM M hx' i, hx', lp.mapCLM_single, lp.single_apply_self]
 
 @[simp] theorem proj_one (i : ι) : proj M i 1 = 1 := map_one (proj M i)
+
 @[simp] theorem proj_zero (i : ι) : proj M i 0 = 0 := map_zero (proj M i)
+
 @[simp] theorem proj_mul (i : ι) (x y : (piProduct M).alg) :
     proj M i (x * y) = proj M i x * proj M i y := map_mul (proj M i) x y
+
 @[simp] theorem proj_add (i : ι) (x y : (piProduct M).alg) :
     proj M i (x + y) = proj M i x + proj M i y := map_add (proj M i) x y
+
 @[simp] theorem proj_sub (i : ι) (x y : (piProduct M).alg) :
     proj M i (x - y) = proj M i x - proj M i y := map_sub (proj M i) x y
+
 theorem proj_smul (i : ι) (c : ℂ) (x : (piProduct M).alg) :
     proj M i (c • x) = c • proj M i x := map_smul (proj M i) c x
+
 @[simp] theorem proj_star (i : ι) (x : (piProduct M).alg) :
     proj M i (star x) = star (proj M i x) := map_star (proj M i) x
 

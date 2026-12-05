@@ -113,10 +113,13 @@ private def liftLast {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) :
 
 @[simp] private lemma liftLast_castSucc_castSucc {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜)
     (i j : Fin m) : liftLast U i.castSucc j.castSucc = U i j := by simp [liftLast]
+
 @[simp] private lemma liftLast_castSucc_last {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜)
     (i : Fin m) : liftLast U i.castSucc (Fin.last m) = 0 := by simp [liftLast]
+
 @[simp] private lemma liftLast_last_castSucc {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜)
     (j : Fin m) : liftLast U (Fin.last m) j.castSucc = 0 := by simp [liftLast]
+
 @[simp] private lemma liftLast_last_last {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) :
     liftLast U (Fin.last m) (Fin.last m) = 1 := by simp [liftLast]
 

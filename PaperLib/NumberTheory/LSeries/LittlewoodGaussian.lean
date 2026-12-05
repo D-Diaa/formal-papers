@@ -424,6 +424,7 @@ private lemma re_tsum_psi1_zeroTerm_eq_tsum_nat (hRH : RiemannHypothesis) {u : �
   dsimp only [g]
   rw [hpow, mul_div_assoc, Complex.re_ofReal_mul]
   ring
+
 private noncomputable def psi1Remainder (x : ℝ) : ℝ :=
   (∫ t in (0 : ℝ)..x, Chebyshev.psi t) - x ^ 2 / 2
 

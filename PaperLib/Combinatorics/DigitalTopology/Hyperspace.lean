@@ -122,11 +122,15 @@ theorem singleton_def (x : V) : singleton x = ⟨{x}, Finset.singleton_nonempty 
 instance instSingleton : Singleton V (NonemptyFinset V) := ⟨singleton⟩
 
 @[simp, grind =] theorem singleton_eq (x : V) : singleton x = {x} := rfl
+
 @[simp, grind =] theorem val_singleton (x : V) : ({x} : NonemptyFinset V).val = {x} := rfl
+
 @[simp, grind =] theorem mem_singleton {x y : V} : y ∈ ({x} : NonemptyFinset V) ↔ y = x :=
   Finset.mem_singleton
+
 @[simp, grind =] theorem toSet_singleton (x : V) : ({x} : NonemptyFinset V).toSet = {x} := by
   ext; simp
+
 @[simp] theorem singleton_inj {x y : V} : ({x} : NonemptyFinset V) = {y} ↔ x = y :=
   ⟨fun h ↦ mem_singleton.mp (h ▸ mem_singleton.mpr rfl), fun h ↦ h ▸ rfl⟩
 
@@ -622,11 +626,14 @@ noncomputable def DigitalMap.connectedHyperspaceMap (f : DigitalMap G H) :
 
 @[simp] theorem hyperspaceMap_id (G : SimpleGraph V) :
     (DigitalMap.id G).hyperspaceMap = DigitalMap.id G.hyperspaceGraph := by ext A; simp
+
 @[simp] theorem hyperspaceMap_comp (g : DigitalMap H K) (f : DigitalMap G H) :
     (g.comp f).hyperspaceMap = g.hyperspaceMap.comp f.hyperspaceMap := by ext A; simp
+
 @[simp] theorem connectedHyperspaceMap_id (G : SimpleGraph V) :
     (DigitalMap.id G).connectedHyperspaceMap = DigitalMap.id G.connectedHyperspace := by
   ext A x; simp
+
 @[simp] theorem connectedHyperspaceMap_comp (g : DigitalMap H K) (f : DigitalMap G H) :
     (g.comp f).connectedHyperspaceMap =
       g.connectedHyperspaceMap.comp f.connectedHyperspaceMap := by ext A x; simp
@@ -669,6 +676,7 @@ noncomputable def Iso.hyperspace (e : G ≃g H) : G.hyperspaceGraph ≃g H.hyper
 
 @[simp] theorem Iso.hyperspace_apply (e : G ≃g H) (A : NonemptyFinset V) :
     e.hyperspace A = A.image e := rfl
+
 @[simp] theorem Iso.hyperspace_symm_apply (e : G ≃g H) (B : NonemptyFinset W) :
     e.hyperspace.symm B = B.image e.symm := rfl
 
@@ -685,6 +693,7 @@ noncomputable def Iso.connectedHyperspace (e : G ≃g H) :
 @[simp] theorem Iso.connectedHyperspace_apply (e : G ≃g H) (A : G.connectedSubset) :
     e.connectedHyperspace A =
       ⟨A.1.image e, e.toDigitalMap.hyperspaceMapFun_mem_connectedSubset A.2⟩ := rfl
+
 @[simp] theorem Iso.connectedHyperspace_symm_apply (e : G ≃g H) (B : H.connectedSubset) :
     e.connectedHyperspace.symm B =
       ⟨B.1.image e.symm, e.symm.toDigitalMap.hyperspaceMapFun_mem_connectedSubset B.2⟩ := rfl
@@ -784,6 +793,7 @@ noncomputable def hyperspaceInduceIso (G : SimpleGraph V) (Y : Set V) :
 
 @[simp] theorem hyperspaceInduceIso_apply (G : SimpleGraph V) (Y : Set V)
     (A : NonemptyFinset Y) : (G.hyperspaceInduceIso Y A).1 = A.image Subtype.val := rfl
+
 @[simp] theorem hyperspaceInduceIso_symm_apply (G : SimpleGraph V) (Y : Set V)
     (B : { A : NonemptyFinset V | A.toSet ⊆ Y }) :
     (G.hyperspaceInduceIso Y).symm B = B.1.subtype (· ∈ Y) (fun _ hx ↦ B.2 hx) := rfl
@@ -835,6 +845,7 @@ noncomputable def connectedHyperspaceInduceIso (G : SimpleGraph V) (Y : Set V) :
 @[simp] theorem connectedHyperspaceInduceIso_apply_val (G : SimpleGraph V) (Y : Set V)
     (A : (G.induce Y).connectedSubset) :
     (G.connectedHyperspaceInduceIso Y A).1.1 = A.1.image Subtype.val := rfl
+
 @[simp] theorem connectedHyperspaceInduceIso_symm_apply_val (G : SimpleGraph V) (Y : Set V)
     (B : { A : G.connectedSubset | A.1.toSet ⊆ Y }) :
     ((G.connectedHyperspaceInduceIso Y).symm B).1 =

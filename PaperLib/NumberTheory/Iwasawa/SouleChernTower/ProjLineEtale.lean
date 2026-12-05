@@ -35,16 +35,19 @@ commutative ring `A` (with ZERO division by `N!` and ZERO `N < r` restriction):
    \mathbb{A}^{N-1-p}_R$):
    constructs the exterior-ambient cochain complex `ExtAmbCochain A N k p` and interior contraction
    `extContract` commuting strictly with `extAmbDiff`, defines the torus-exterior kernel subcomplex
-   `TorusExtCochain A N k p := LinearMap.ker (extContract A N k p)`, proves split surjectivity of
-   `extContract` (`extContract_split`), and proves by induction on `k` via the exact connecting
-   isomorphism that the cohomology `TorusExtCohom A N k p` satisfies
-   - `TorusExtCohom A N k k ≃ₗ[A] A` for every `0 ≤ k < N`,
-   - `Subsingleton (TorusExtCohom A N k p)` whenever `p ≠ k` or `N ≤ k`.
-3. **Projective Line $\mathbb{P}^1_R$ Standard Cover & Mayer–Vietoris Leray–Hirsch Splitting**:
-   identifies `projSpaceScheme R 2 = projectiveLine R`, records its two-chart affine cover and
-   $\mathcal{O}(1)$ transition unit on `D₊(X₀) ∩ D₊(X₁)`, and proves the exact two-chart
-   Leray–Hirsch splitting for any graded ring with $\mathbb{A}^1$-invariance and
-   $\mathbb{G}_m$-splitting.
+   `TorusExtCochain A N k p` (as `ExtAmbCochain A N 0 p` for `k = 0` and
+   `LinearMap.ker (extContract A N k p)` for `k + 1`), proves surjectivity of
+   `extContractToTorus` (`surjective_extContractToTorus`), and proves by induction on `k` via the
+   exact connecting isomorphism `torusExtConnectingEquiv` that `TorusExtCohom A N k p` satisfies
+   - `TorusExtCohom A N k k ≃ₗ[A] A` for every `0 ≤ k < N` (`torusExtCohomDiagEquiv`),
+   - `Subsingleton (TorusExtCohom A N k p)` whenever `p ≠ k` or `N ≤ k`
+     (`subsingleton_torusExtCohom_of_ne`, `subsingleton_torusExtCohom_of_ge`).
+3. **Projective Line $\mathbb{P}^1_R$ Standard Cover and Two-Chart Basis Bijection**:
+   identifies `projSpaceScheme R 2 = projectiveLine R` (`projSpaceScheme_two_eq_projectiveLine`),
+   proves that the two standard charts `projBasicOpen R 2 0` and `projBasicOpen R 2 1` cover
+   $\mathbb{P}^1_R$ (`projBasicOpen_two_sup_eq_top`), and proves the algebraic splitting bijection
+   `projLine_twoChart_basis` showing that `p ↦ π p.1 + π p.2 * ξ` is bijective from `A × A` to `B`
+   for any exact sequence `0 → A →[π] B →[res] A` with `res (π a * ξ) = a`.
 -/
 
 public noncomputable section
@@ -1437,7 +1440,7 @@ theorem subsingleton_torusExtCohom_of_ge {k p : ℕ} (hNk : N ≤ k) :
 
 end ExteriorCollapse
 
-/-! ### 3. Projective Line $\mathbb{P}^1_R$ Standard Cover and Two-Chart Leray–Hirsch Splitting -/
+/-! ### 3. Projective Line $\mathbb{P}^1_R$ Standard Cover and Two-Chart Basis Bijection -/
 
 section ProjectiveLineBridge
 
@@ -1458,10 +1461,10 @@ theorem projBasicOpen_two_sup_eq_top :
     · exact le_sup_left
     · exact le_sup_right
 
-/-- **Exact Two-Chart Leray–Hirsch Splitting for $\mathbb{P}^1$**
-(`\label{thm:sct-ple-p1-split}`): if a ring homomorphism `π : A →+* B` and an element `ξ : B`
-sit in a short exact sequence `0 → A →[π] B →[res] A → 0` with `res (π a * ξ) = a` for all `a : A`
-and `ξ ^ 2 = 0`, then `{1, ξ}` is a free `A`-basis of `B` and `B ≃+* A[X]/(X^2)`. -/
+/-- **Two-Chart Basis Bijection** (`\label{thm:sct-ple-p1-split}`): if a ring homomorphism
+`π : A →+* B`, an additive map `res : B →+ A`, and an element `ξ : B` satisfy exactness
+`0 → A →[π] B →[res] A` with `res (π a * ξ) = a` for all `a : A`, then the map
+`p ↦ π p.1 + π p.2 * ξ` from `A × A` to `B` is bijective. -/
 theorem projLine_twoChart_basis {A B : Type*} [CommRing A] [CommRing B]
     (π : A →+* B) (res : B →+ A) (ξ : B)
     (hπ_inj : Function.Injective π)

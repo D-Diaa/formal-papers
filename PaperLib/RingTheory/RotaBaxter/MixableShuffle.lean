@@ -44,21 +44,27 @@ variable (R A) in
 /-- Prepend a single letter into `TensorWords R A` via `reducedInclusion`. -/
 noncomputable def prependWord : A →ₗ[R] TensorWords R A →ₗ[R] TensorWords R A :=
   (prepend R A).compr₂ (reducedInclusion R A)
+
 private lemma prependWord_apply (a : A) (α : TensorWords R A) :
     prependWord R A a α = reducedInclusion R A (prepend R A a α) := rfl
+
 private lemma of_zero_tprod_eq_one (x : Fin 0 → A) : of R A 0 (PiTensorProduct.tprod R x) = 1 := by
   rw [one_eq_of_zero]; exact of_tprod_congr R A fun i ↦ i.elim0
+
 private lemma of_succ_tprod_eq_prependWord {m : ℕ} (x : Fin (m + 1) → A) :
     of R A (m + 1) (PiTensorProduct.tprod R x) =
       prependWord R A (x 0) (of R A m (PiTensorProduct.tprod R (Fin.tail x))) := by
   rw [prependWord_apply, prepend_of_tprod, reducedInclusion_of]
   exact of_tprod_congr R A fun i ↦ congrFun (Fin.cons_self_tail x).symm i
+
 private lemma algebraMap₀_symm_empty : (TensorPower.algebraMap₀ (R := R) (M := A)).symm
       (PiTensorProduct.tprod R fun i : Fin 0 ↦ (i.elim0 : A)) = 1 := by
   rw [← counit_of_zero R A, ← one_eq_of_zero, counit_one]
+
 private lemma splitAt_tail_eq {α : Type*} {m : ℕ} (x : Fin (m + 1) → α) :
     (fun j : Fin (m + 1 - 1) ↦ x ⟨1 + j.1, by omega⟩) = Fin.tail x :=
   funext fun j ↦ congrArg x (Fin.ext (Nat.add_comm 1 j.1))
+
 private lemma bilinear_ext {N : Type*} [AddCommMonoid N] [Module R N]
     {L₁ L₂ : TensorWords R A →ₗ[R] TensorWords R A →ₗ[R] N}
     (hpure : ∀ (m : ℕ) (x : Fin m → A) (n : ℕ) (y : Fin n → A),
@@ -67,6 +73,7 @@ private lemma bilinear_ext {N : Type*} [AddCommMonoid N] [Module R N]
     (α β : TensorWords R A) : L₁ α β = L₂ α β :=
   LinearMap.congr_fun (LinearMap.congr_fun
     (linearMap_ext R A fun m x ↦ linearMap_ext R A fun n y ↦ hpure m x n y) α) β
+
 private lemma bilinear_ind {N : Type*} [AddCommMonoid N] [Module R N]
     (L₁ L₂ : TensorWords R A →ₗ[R] TensorWords R A →ₗ[R] N)
     (hL : ∀ β, L₁ 1 β = L₂ 1 β) (hR : ∀ α, L₁ α 1 = L₂ α 1)
@@ -158,6 +165,7 @@ private lemma mixableShuffleMul_of_of (m n : ℕ) (x : TensorPower R m A) (y : T
 @[simp, grind =] theorem mixableShuffleMul_algebraMap_left (r : R) (α : TensorWords R A) :
     mixableShuffleMul R w A (algebraMap R (TensorWords R A) r) α = r • α := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, LinearMap.smul_apply, mixableShuffleMul_one_left]
+
 @[simp, grind =] theorem mixableShuffleMul_algebraMap_right (α : TensorWords R A) (r : R) :
     mixableShuffleMul R w A α (algebraMap R (TensorWords R A) r) = r • α := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, mixableShuffleMul_one_right]
@@ -353,6 +361,7 @@ noncomputable instance instAddCommMonoid : AddCommMonoid (MixableShuffleAlgebra 
   add_assoc _ _ _ := ext (add_assoc _ _ _); zero_add _ := ext (zero_add _)
   add_zero _ := ext (add_zero _); add_comm _ _ := ext (add_comm _ _)
   nsmul_zero _ := ext (zero_smul ℕ _); nsmul_succ _ _ := ext (succ_nsmul _ _)
+
 /-- $R$-module structure on `MixableShuffleAlgebra R w A`. -/
 noncomputable instance instModule : Module R (MixableShuffleAlgebra R w A) where
   smul r x := ⟨r • x.toTensor⟩; one_smul _ := ext (one_smul R _)
@@ -361,8 +370,10 @@ noncomputable instance instModule : Module R (MixableShuffleAlgebra R w A) where
   zero_smul _ := ext (zero_smul R _)
 
 @[simp, grind =] lemma toTensor_zero : (0 : MixableShuffleAlgebra R w A).toTensor = 0 := rfl
+
 @[simp, grind =] lemma toTensor_add (x y : MixableShuffleAlgebra R w A) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 @[simp, grind =] lemma toTensor_smul (r : R) (x : MixableShuffleAlgebra R w A) :
     (r • x).toTensor = r • x.toTensor := rfl
 
@@ -371,24 +382,30 @@ variable (R w A) in
 noncomputable def toLinearEquiv :
     MixableShuffleAlgebra R w A ≃ₗ[R] A ⊗[R] TauCeti.TensorWords R A :=
   ⟨⟨⟨toTensor, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma toLinearEquiv_apply (x : MixableShuffleAlgebra R w A) :
     toLinearEquiv R w A x = x.toTensor := rfl
+
 @[simp, grind =] lemma toLinearEquiv_symm_apply (z : A ⊗[R] TauCeti.TensorWords R A) :
     (toLinearEquiv R w A).symm z = ⟨z⟩ := rfl
 
 /-- Elementary tensor $a_0 \otimes \alpha$ in `MixableShuffleAlgebra R w A`. -/
 noncomputable def tmulWord (a₀ : A) (α : TauCeti.TensorWords R A) : MixableShuffleAlgebra R w A :=
   ⟨a₀ ⊗ₜ[R] α⟩
+
 @[simp, grind =] lemma toTensor_tmulWord (a₀ : A) (α : TauCeti.TensorWords R A) :
     (tmulWord (w := w) a₀ α).toTensor = a₀ ⊗ₜ[R] α := rfl
+
 @[simp, grind =] lemma tmulWord_zero_left (α : TauCeti.TensorWords R A) :
     tmulWord (w := w) (0 : A) α = 0 := ext (TensorProduct.zero_tmul _ _)
+
 @[simp, grind =] lemma tmulWord_zero_right (a₀ : A) :
     tmulWord (w := w) a₀ (0 : TauCeti.TensorWords R A) = 0 := ext (TensorProduct.tmul_zero _ _)
 
 /-- Pure tensor word $a_0 \otimes (x_0 \otimes \cdots \otimes x_{m-1})$. -/
 noncomputable def pureWord (a₀ : A) (m : ℕ) (x : Fin m → A) : MixableShuffleAlgebra R w A :=
   tmulWord (w := w) a₀ (TauCeti.TensorWords.of R A m (PiTensorProduct.tprod R x))
+
 lemma pureWord_def (a₀ : A) (m : ℕ) (x : Fin m → A) : pureWord (w := w) a₀ m x =
     tmulWord (w := w) a₀ (TauCeti.TensorWords.of R A m (PiTensorProduct.tprod R x)) := rfl
 
@@ -400,6 +417,7 @@ theorem linearMap_ext_tmulWord {N : Type*} [AddCommMonoid N] [Module R N]
   have h' : f ∘ₗ (toLinearEquiv R w A).symm.toLinearMap =
       g ∘ₗ (toLinearEquiv R w A).symm.toLinearMap := TensorProduct.ext' h
   exact LinearMap.ext fun x ↦ LinearMap.congr_fun h' x.toTensor
+
 /-- Two $R$-bilinear maps on `MixableShuffleAlgebra R w A` agree if they agree on `tmulWord`. -/
 theorem linearMap_ext_tmulWord₂ {N : Type*} [AddCommMonoid N] [Module R N]
     {f g : MixableShuffleAlgebra R w A →ₗ[R] MixableShuffleAlgebra R w A →ₗ[R] N}
@@ -407,6 +425,7 @@ theorem linearMap_ext_tmulWord₂ {N : Type*} [AddCommMonoid N] [Module R N]
       f (tmulWord (w := w) a₀ α) (tmulWord (w := w) b₀ β) =
         g (tmulWord (w := w) a₀ α) (tmulWord (w := w) b₀ β)) : f = g :=
   linearMap_ext_tmulWord fun a₀ α ↦ linearMap_ext_tmulWord (h a₀ α)
+
 /-- Two $R$-linear maps out of `MixableShuffleAlgebra R w A` agree if they agree on `pureWord`. -/
 theorem linearMap_ext {N : Type*} [AddCommMonoid N] [Module R N]
     {f g : MixableShuffleAlgebra R w A →ₗ[R] N}
@@ -422,6 +441,7 @@ variable (R w A) in
 noncomputable def ofSummand (m : ℕ) : A ⊗[R] TensorPower R m A →ₗ[R] MixableShuffleAlgebra R w A :=
   (toLinearEquiv R w A).symm.toLinearMap ∘ₗ
     TensorProduct.map LinearMap.id (TauCeti.TensorWords.of R A m)
+
 variable (R w A) in
 /-- Projection from `MixableShuffleAlgebra R w A` onto $A \otimes_R A^{\otimes m}$. -/
 noncomputable def projSummand (m : ℕ) :
@@ -431,14 +451,17 @@ noncomputable def projSummand (m : ℕ) :
 
 @[simp, grind =] lemma ofSummand_tmul (m : ℕ) (a₀ : A) (z : TensorPower R m A) :
     ofSummand R w A m (a₀ ⊗ₜ[R] z) = tmulWord (w := w) a₀ (TauCeti.TensorWords.of R A m z) := rfl
+
 @[simp, grind =] lemma projSummand_tmulWord (m : ℕ) (a₀ : A) (α : TauCeti.TensorWords R A) :
     projSummand R w A m (tmulWord (w := w) a₀ α) =
       a₀ ⊗ₜ[R] TauCeti.TensorWords.component R A m α := rfl
+
 @[simp, grind =] theorem projSummand_ofSummand_self (m : ℕ) (z : A ⊗[R] TensorPower R m A) :
     projSummand R w A m (ofSummand R w A m z) = z := by
   have h : projSummand R w A m ∘ₗ ofSummand R w A m = LinearMap.id :=
     TensorProduct.ext' fun _ _ ↦ by simp
   exact LinearMap.congr_fun h z
+
 @[simp, grind =] theorem projSummand_ofSummand_ne {m n : ℕ} (h : m ≠ n)
     (z : A ⊗[R] TensorPower R n A) : projSummand R w A m (ofSummand R w A n z) = 0 := by
   have h0 : projSummand R w A m ∘ₗ ofSummand R w A n = 0 :=
@@ -504,8 +527,10 @@ noncomputable def mulLinear : MixableShuffleAlgebra R w A →ₗ[R] MixableShuff
 
 /-- Multiplicative identity $1_A \otimes 1$ of `MixableShuffleAlgebra R w A`. -/
 noncomputable instance instOne : One (MixableShuffleAlgebra R w A) := ⟨tmulWord (w := w) 1 1⟩
+
 /-- Mixable shuffle multiplication on `MixableShuffleAlgebra R w A`. -/
 noncomputable instance instMul : Mul (MixableShuffleAlgebra R w A) := ⟨(mulLinear R w A · ·)⟩
+
 @[simp, grind =] theorem tmulWord_mul_tmulWord (a₀ b₀ : A) (α β : TauCeti.TensorWords R A) :
     tmulWord (w := w) a₀ α * tmulWord (w := w) b₀ β =
       tmulWord (w := w) (a₀ * b₀) (TauCeti.TensorWords.mixableShuffleMul R w A α β) := rfl
@@ -564,12 +589,14 @@ noncomputable instance instCommSemiring {R : Type u} {w : R} {A : Type v}
         tmulWord (w := w) b₀ β * tmulWord (w := w) a₀ α
       rw [tmulWord_mul_tmulWord, tmulWord_mul_tmulWord, mul_comm a₀ b₀,
         TauCeti.TensorWords.mixableShuffleMul_comm]) x) y
+
 /-- Associative ring structure on `MixableShuffleAlgebra R w A` over a commutative ring `R`. -/
 noncomputable instance instRing {R : Type u} {w : R} {A : Type v}
     [CommRing R] [Ring A] [Algebra R A] : Ring (MixableShuffleAlgebra R w A) where
   neg_add_cancel := neg_add_cancel; sub_eq_add_neg := sub_eq_add_neg; zsmul := (· • ·)
   zsmul_zero' := zero_zsmul; zsmul_succ' := SubNegMonoid.zsmul_succ'
   zsmul_neg' := SubNegMonoid.zsmul_neg'
+
 /-- Commutative ring structure on `MixableShuffleAlgebra R w A` for commutative rings `R, A`. -/
 noncomputable instance instCommRing {R : Type u} {w : R} {A : Type v}
     [CommRing R] [CommRing A] [Algebra R A] : CommRing (MixableShuffleAlgebra R w A) where
@@ -589,6 +616,7 @@ noncomputable def ι : A →ₐ[R] MixableShuffleAlgebra R w A where
   map_add' _ _ := ext (TensorProduct.add_tmul _ _ _); commutes' _ := rfl
 
 lemma ι_apply (a : A) : ι R w A a = tmulWord (w := w) a 1 := rfl
+
 @[simp, grind =] theorem pureWord_zero (a₀ : A) (x : Fin 0 → A) :
     pureWord (w := w) a₀ 0 x = ι R w A a₀ := by
   rw [pureWord_def, ι_apply, TauCeti.TensorWords.one_eq_of_zero]
@@ -629,9 +657,11 @@ variable (R w A) in
 /-- `MixableShuffleAlgebra.op R w A` satisfies the Rota–Baxter identity of weight `w`. -/
 theorem isRotaBaxterOperator_op : IsRotaBaxterOperator w (op R w A).toLinearMap :=
   (op R w A).isRotaBaxterOperator
+
 @[simp, grind =] lemma op_tmulWord (a₀ : A) (α : TauCeti.TensorWords R A) :
     op R w A (tmulWord (w := w) a₀ α) = tmulWord (w := w) 1
       (TauCeti.TensorWords.reducedInclusion R A (TauCeti.TensorWords.prepend R A a₀ α)) := rfl
+
 @[simp, grind =] lemma op_ι (a : A) : op R w A (ι R w A a) = tmulWord (w := w) 1
     (TauCeti.TensorWords.reducedInclusion R A (TauCeti.ReducedTensorWords.ofLetter R A a)) := by
   rw [ι_apply, op_tmulWord, TauCeti.TensorWords.prepend_one]
@@ -645,6 +675,7 @@ theorem pureWord_succ (a₀ : A) (m : ℕ) (x : Fin (m + 1) → A) :
     TauCeti.TensorWords.reducedInclusion_of]
   exact congrArg (tmulWord (w := w) a₀)
     (TauCeti.TensorWords.of_tprod_congr R A fun i ↦ congrFun (Fin.cons_self_tail x).symm i)
+
 /-- The Rota–Baxter identity on `op R w A 1`: `P(1) * P(1) = 2 • P(P(1)) + w • P(1)`. -/
 theorem op_one_mul_op_one :
     op R w A 1 * op R w A 1 = 2 • op R w A (op R w A 1) + w • op R w A 1 := by
@@ -661,6 +692,7 @@ noncomputable def evalPower (P : RotaBaxterOperator w B) (f : A →ₐ[R] B) :
   | m + 1 => P.toLinearMap ∘ₗ TensorProduct.lift ((LinearMap.mul R B).compl₁₂
       (f.toLinearMap ∘ₗ (TauCeti.TensorPower.oneEquiv R A).toLinearMap) (evalPower P f m)) ∘ₗ
       TensorPower.splitAt R A (m + 1) 1 (by omega)
+
 /-- Linear evaluation of `TauCeti.TensorWords R A` into a Rota–Baxter algebra $(B, P)$. -/
 noncomputable def evalWord (P : RotaBaxterOperator w B) (f : A →ₐ[R] B) :
     TauCeti.TensorWords R A →ₗ[R] B := DirectSum.toModule R ℕ B (evalPower P f)
@@ -669,6 +701,7 @@ private lemma evalWord_one (P : RotaBaxterOperator w B) (f : A →ₐ[R] B) : ev
   rw [TauCeti.TensorWords.one_eq_of_zero, evalWord, TauCeti.TensorWords.toModule_of, evalPower,
     LinearMap.comp_apply, LinearEquiv.coe_coe, TauCeti.TensorWords.algebraMap₀_symm_empty,
     Algebra.linearMap_apply, map_one]
+
 private lemma evalWord_prepend (P : RotaBaxterOperator w B) (f : A →ₐ[R] B)
     (a : A) (α : TauCeti.TensorWords R A) :
     evalWord P f (TauCeti.TensorWords.reducedInclusion R A (TauCeti.TensorWords.prepend R A a α)) =
@@ -711,6 +744,7 @@ noncomputable def liftLinear (P : RotaBaxterOperator w B) (f : A →ₐ[R] B) :
     MixableShuffleAlgebra R w A →ₗ[R] B :=
   TensorProduct.lift ((LinearMap.mul R B).compl₁₂ f.toLinearMap (evalWord P f)) ∘ₗ
     (toLinearEquiv R w A).toLinearMap
+
 private lemma liftLinear_tmulWord (P : RotaBaxterOperator w B) (f : A →ₐ[R] B)
     (a₀ : A) (α : TauCeti.TensorWords R A) :
     liftLinear P f (tmulWord (w := w) a₀ α) = f a₀ * evalWord P f α := rfl
@@ -740,8 +774,10 @@ noncomputable def lift (P : RotaBaxterOperator w B) (f : A →ₐ[R] B) :
     lift P f (ι R w A a) = f a := by
   change liftLinear P f (tmulWord (w := w) a 1) = f a
   rw [liftLinear_tmulWord, evalWord_one, mul_one]
+
 @[simp, grind =] theorem lift_comp_ι (P : RotaBaxterOperator w B) (f : A →ₐ[R] B) :
     (lift P f).comp (ι R w A) = f := AlgHom.ext (lift_ι P f)
+
 /-- `lift P f` intertwines `MixableShuffleAlgebra.op R w A` with `P`. -/
 @[simp, grind =] theorem lift_op_apply (P : RotaBaxterOperator w B) (f : A →ₐ[R] B)
     (x : MixableShuffleAlgebra R w A) : lift P f (op R w A x) = P (lift P f x) :=
@@ -751,6 +787,7 @@ noncomputable def lift (P : RotaBaxterOperator w B) (f : A →ₐ[R] B) :
         P (liftLinear P f (tmulWord (w := w) a₀ α))
       rw [op_tmulWord, liftLinear_tmulWord, liftLinear_tmulWord, map_one, one_mul,
         evalWord_prepend]) x
+
 /-- `lift P f` is a Rota–Baxter homomorphism from `(MixableShuffleAlgebra R w A, op R w A)` to
 `(B, P)`. -/
 theorem isRotaBaxterHom_lift (P : RotaBaxterOperator w B) (f : A →ₐ[R] B) :
@@ -768,6 +805,7 @@ theorem hom_ext (P : RotaBaxterOperator w B) {g₁ g₂ : MixableShuffleAlgebra 
       | succ m ih =>
         simp only [AlgHom.toLinearMap_apply, pureWord_succ, map_mul, hι, hg₁, hg₂]
         congr 2; exact ih (x 0) (Fin.tail x)) z
+
 /-- Uniqueness of the universal lift `MixableShuffleAlgebra.lift P f`. -/
 theorem lift_unique (P : RotaBaxterOperator w B) {f : A →ₐ[R] B}
     {g : MixableShuffleAlgebra R w A →ₐ[R] B}
@@ -783,14 +821,17 @@ noncomputable def liftEquiv (P : RotaBaxterOperator w B) :
         IsRotaBaxterHom (op R w A).toLinearMap P.toLinearMap g.toLinearMap } ≃ (A →ₐ[R] B) where
   toFun g := g.1.comp (ι R w A); invFun f := ⟨lift P f, isRotaBaxterHom_lift P f⟩
   left_inv g := Subtype.ext (lift_unique P g.2 rfl).symm; right_inv f := lift_comp_ι P f
+
 variable (R w A) in
 lemma liftEquiv_def (P : RotaBaxterOperator w B) : liftEquiv R w A P =
     ⟨fun g ↦ g.1.comp (ι R w A), fun f ↦ ⟨lift P f, isRotaBaxterHom_lift P f⟩,
       fun g ↦ Subtype.ext (lift_unique P g.2 rfl).symm, fun f ↦ lift_comp_ι P f⟩ := rfl
+
 @[simp, grind =] lemma liftEquiv_apply (P : RotaBaxterOperator w B)
     (g : { g : MixableShuffleAlgebra R w A →ₐ[R] B //
       IsRotaBaxterHom (op R w A).toLinearMap P.toLinearMap g.toLinearMap }) :
     liftEquiv R w A P g = g.1.comp (ι R w A) := rfl
+
 @[simp, grind =] lemma liftEquiv_symm_apply (P : RotaBaxterOperator w B) (f : A →ₐ[R] B) :
     (liftEquiv R w A P).symm f = ⟨lift P f, isRotaBaxterHom_lift P f⟩ := rfl
 end UniversalProperty
@@ -804,18 +845,23 @@ variable {R : Type u} {A : Type v} {B : Type w'}
 noncomputable def map (w : R) (f : A →ₐ[R] B) :
     MixableShuffleAlgebra R w A →ₐ[R] MixableShuffleAlgebra R w B :=
   lift (op R w B) ((ι R w B).comp f)
+
 @[simp, grind =] theorem map_ι (w : R) (f : A →ₐ[R] B) (a : A) :
     map w f (ι R w A a) = ι R w B (f a) := lift_ι (op R w B) ((ι R w B).comp f) a
+
 @[simp, grind =] theorem map_op (w : R) (f : A →ₐ[R] B) (x : MixableShuffleAlgebra R w A) :
     map w f (op R w A x) = op R w B (map w f x) := lift_op_apply (op R w B) ((ι R w B).comp f) x
+
 /-- `MixableShuffleAlgebra.map w f` is a Rota–Baxter homomorphism. -/
 theorem isRotaBaxterHom_map (w : R) (f : A →ₐ[R] B) :
     IsRotaBaxterHom (op R w A).toLinearMap (op R w B).toLinearMap (map w f).toLinearMap :=
   isRotaBaxterHom_lift (op R w B) ((ι R w B).comp f)
+
 /-- `MixableShuffleAlgebra.map w` preserves the identity homomorphism. -/
 @[simp, grind =] theorem map_id (w : R) :
     map w (AlgHom.id R A) = AlgHom.id R (MixableShuffleAlgebra R w A) :=
   hom_ext (op R w A) (map_op w (AlgHom.id R A)) (fun _ ↦ rfl) fun _ ↦ by simp
+
 /-- `MixableShuffleAlgebra.map w` preserves composition of algebra homomorphisms. -/
 @[simp, grind =] theorem map_comp {C : Type*} [CommSemiring C] [Algebra R C] (w : R)
     (g : B →ₐ[R] C) (f : A →ₐ[R] B) : map w (g.comp f) = (map w g).comp (map w f) :=
@@ -860,10 +906,13 @@ theorem map_ofSummand (w : R) (f : A →ₐ[R] B) (m : ℕ) (z : A ⊗[R] Tensor
 /-- Canonical augmentation `MixableShuffleAlgebra R w A →ₐ[R] R` extending `ε : A →ₐ[R] R`. -/
 noncomputable def augLift (w : R) (ε : A →ₐ[R] R) : MixableShuffleAlgebra R w A →ₐ[R] R :=
   lift (0 : RotaBaxterOperator w R) ε
+
 @[simp, grind =] theorem augLift_ι (w : R) (ε : A →ₐ[R] R) (a : A) :
     augLift w ε (ι R w A a) = ε a := lift_ι (0 : RotaBaxterOperator w R) ε a
+
 @[simp, grind =] theorem augLift_op (w : R) (ε : A →ₐ[R] R) (x : MixableShuffleAlgebra R w A) :
     augLift w ε (op R w A x) = 0 := lift_op_apply (0 : RotaBaxterOperator w R) ε x
+
 /-- `augLift w ε` is a Rota–Baxter homomorphism into `(R, 0)`. -/
 theorem isRotaBaxterHom_augLift (w : R) (ε : A →ₐ[R] R) :
     IsRotaBaxterHom (op R w A).toLinearMap (0 : R →ₗ[R] R) (augLift w ε).toLinearMap :=

@@ -73,8 +73,10 @@ variable {E : Type*}
 /-- The Cartesian box of interval cost scenarios `[l e, u e]^E` in `E → ℝ`. -/
 def intervalScenarioBox (l u : E → ℝ) : Set (E → ℝ) :=
   Set.pi Set.univ (fun e ↦ Set.Icc (l e) (u e))
+
 lemma intervalScenarioBox_def (l u : E → ℝ) :
     intervalScenarioBox l u = Set.pi Set.univ (fun e ↦ Set.Icc (l e) (u e)) := rfl
+
 @[simp, grind =] lemma mem_intervalScenarioBox_iff {l u c : E → ℝ} :
     c ∈ intervalScenarioBox l u ↔ ∀ e, l e ≤ c e ∧ c e ≤ u e := by
   simp only [intervalScenarioBox_def, Set.mem_pi, Set.mem_univ, Set.mem_Icc, true_implies]
@@ -100,7 +102,9 @@ theorem intervalScenarioBox_diag (l : E → ℝ) : intervalScenarioBox l l = {l}
 
 /-- Deterministic cost `∑ e ∈ x, c e` of a finite subset `x : Finset E` under cost vector `c`. -/
 def detSolutionCost (c : E → ℝ) (x : Finset E) : ℝ := ∑ e ∈ x, c e
+
 lemma detSolutionCost_def (c : E → ℝ) (x : Finset E) : detSolutionCost c x = ∑ e ∈ x, c e := rfl
+
 @[simp, grind =] lemma detSolutionCost_apply (c : E → ℝ) (x : Finset E) :
     detSolutionCost c x = ∑ e ∈ x, c e := rfl
 
@@ -129,8 +133,10 @@ theorem detSolutionCost_nonneg {c : E → ℝ} {x : Finset E} (hc : ∀ e ∈ x,
 
 /-- Optimal deterministic cost `sInf (detSolutionCost c '' Φ)` over feasible family `Φ`. -/
 noncomputable def optDetValue (Φ : Set (Finset E)) (c : E → ℝ) : ℝ := sInf (detSolutionCost c '' Φ)
+
 lemma optDetValue_def (Φ : Set (Finset E)) (c : E → ℝ) :
     optDetValue Φ c = sInf (detSolutionCost c '' Φ) := rfl
+
 @[simp, grind =] lemma optDetValue_apply (Φ : Set (Finset E)) (c : E → ℝ) :
     optDetValue Φ c = sInf (detSolutionCost c '' Φ) := rfl
 
@@ -181,8 +187,10 @@ theorem exists_optDetValue_eq_detSolutionCost_of_finite {Φ : Set (Finset E)}
 `detSolutionCost c x - optDetValue Φ c`. -/
 noncomputable def scenarioRegret (Φ : Set (Finset E)) (c : E → ℝ) (x : Finset E) : ℝ :=
   detSolutionCost c x - optDetValue Φ c
+
 lemma scenarioRegret_def (Φ : Set (Finset E)) (c : E → ℝ) (x : Finset E) :
     scenarioRegret Φ c x = detSolutionCost c x - optDetValue Φ c := rfl
+
 @[simp, grind =] lemma scenarioRegret_apply (Φ : Set (Finset E)) (c : E → ℝ) (x : Finset E) :
     scenarioRegret Φ c x = detSolutionCost c x - optDetValue Φ c := rfl
 
@@ -199,8 +207,10 @@ theorem scenarioRegret_eq_zero_of_isMinOn {Φ : Set (Finset E)} {c : E → ℝ} 
 /-- Worst-case scenario `S^x` for `x : Finset E`: `u e` on `x` and `l e` outside `x`. -/
 def worstCaseScenario [DecidableEq E] (l u : E → ℝ) (x : Finset E) : E → ℝ :=
   fun e ↦ if e ∈ x then u e else l e
+
 lemma worstCaseScenario_def [DecidableEq E] (l u : E → ℝ) (x : Finset E) :
     worstCaseScenario l u x = fun e ↦ if e ∈ x then u e else l e := rfl
+
 @[simp, grind =] lemma worstCaseScenario_apply [DecidableEq E] (l u : E → ℝ) (x : Finset E)
     (e : E) : worstCaseScenario l u x e = if e ∈ x then u e else l e := rfl
 
@@ -229,8 +239,10 @@ theorem detSolutionCost_worstCaseScenario_self [DecidableEq E] (l u : E → ℝ)
 /-- Robust cost (maximum regret) of `x : Finset E`: regret of `x` in its worst-case scenario. -/
 noncomputable def robustCost [DecidableEq E] (l u : E → ℝ) (Φ : Set (Finset E))
     (x : Finset E) : ℝ := scenarioRegret Φ (worstCaseScenario l u x) x
+
 lemma robustCost_def [DecidableEq E] (l u : E → ℝ) (Φ : Set (Finset E)) (x : Finset E) :
     robustCost l u Φ x = scenarioRegret Φ (worstCaseScenario l u x) x := rfl
+
 @[simp, grind =] lemma robustCost_apply [DecidableEq E] (l u : E → ℝ) (Φ : Set (Finset E))
     (x : Finset E) : robustCost l u Φ x = scenarioRegret Φ (worstCaseScenario l u x) x := rfl
 
@@ -249,8 +261,10 @@ theorem robustCost_nonneg_of_finite [DecidableEq E] (l u : E → ℝ) {Φ : Set 
 /-- Optimal min-max regret value `sInf (robustCost l u Φ '' Φ)` over `Φ`. -/
 noncomputable def optRobustCost [DecidableEq E] (l u : E → ℝ) (Φ : Set (Finset E)) : ℝ :=
   sInf (robustCost l u Φ '' Φ)
+
 lemma optRobustCost_def [DecidableEq E] (l u : E → ℝ) (Φ : Set (Finset E)) :
     optRobustCost l u Φ = sInf (robustCost l u Φ '' Φ) := rfl
+
 @[simp, grind =] lemma optRobustCost_apply [DecidableEq E] (l u : E → ℝ) (Φ : Set (Finset E)) :
     optRobustCost l u Φ = sInf (robustCost l u Φ '' Φ) := rfl
 
@@ -271,8 +285,10 @@ theorem exists_isMinOn_robustCost_of_finite [DecidableEq E] {l u : E → ℝ} {�
 
 /-- The midpoint cost scenario `e ↦ (l e + u e) / 2`. -/
 noncomputable def midpointScenario (l u : E → ℝ) : E → ℝ := fun e ↦ (l e + u e) / 2
+
 lemma midpointScenario_def (l u : E → ℝ) :
     midpointScenario l u = fun e ↦ (l e + u e) / 2 := rfl
+
 @[simp, grind =] lemma midpointScenario_apply (l u : E → ℝ) (e : E) :
     midpointScenario l u e = (l e + u e) / 2 := rfl
 
@@ -443,8 +459,10 @@ variable {E : Type*}
 
 /-- Master objective `detSolutionCost u x - θ` in the interval-regret Benders master problem. -/
 def regretMasterObj (u : E → ℝ) (x : Finset E) (θ : ℝ) : ℝ := detSolutionCost u x - θ
+
 lemma regretMasterObj_def (u : E → ℝ) (x : Finset E) (θ : ℝ) :
     regretMasterObj u x θ = detSolutionCost u x - θ := rfl
+
 @[simp, grind =] lemma regretMasterObj_apply (u : E → ℝ) (x : Finset E) (θ : ℝ) :
     regretMasterObj u x θ = detSolutionCost u x - θ := rfl
 
@@ -461,8 +479,10 @@ variable {E : Type*} [DecidableEq E]
 /-- Benders optimality cut generated by `z : Finset E`:
 `-detSolutionCost (worstCaseScenario l u x) z`. -/
 def regretCut (l u : E → ℝ) (z x : Finset E) : ℝ := -detSolutionCost (worstCaseScenario l u x) z
+
 lemma regretCut_def (l u : E → ℝ) (z x : Finset E) :
     regretCut l u z x = -detSolutionCost (worstCaseScenario l u x) z := rfl
+
 @[simp, grind =] lemma regretCut_apply (l u : E → ℝ) (z x : Finset E) :
     regretCut l u z x = -detSolutionCost (worstCaseScenario l u x) z := rfl
 
@@ -486,9 +506,11 @@ theorem isBendersCutFamily_regretCut {l u : E → ℝ} {Φ Γ : Set (Finset E)} 
 /-- Feasibility of `(x, θ)` in the interval-regret Benders master relaxation over cut pool `Γ`. -/
 def regretMasterFeasible (l u : E → ℝ) (Φ Γ : Set (Finset E)) (x : Finset E) (θ : ℝ) : Prop :=
   x ∈ Φ ∧ ∀ z ∈ Γ, θ ≤ detSolutionCost (worstCaseScenario l u x) z
+
 lemma regretMasterFeasible_def (l u : E → ℝ) (Φ Γ : Set (Finset E)) (x : Finset E) (θ : ℝ) :
     regretMasterFeasible l u Φ Γ x θ =
       (x ∈ Φ ∧ ∀ z ∈ Γ, θ ≤ detSolutionCost (worstCaseScenario l u x) z) := rfl
+
 @[simp, grind =] lemma regretMasterFeasible_iff {l u : E → ℝ} {Φ Γ : Set (Finset E)}
     {x : Finset E} {θ : ℝ} :
     regretMasterFeasible l u Φ Γ x θ ↔
@@ -506,9 +528,11 @@ theorem regretMasterFeasible_iff_bendersMasterFeasible {l u : E → ℝ} {Φ Γ 
 /-- Optimal value (lower bound) of the interval-regret Benders master relaxation over `Γ`. -/
 noncomputable def regretMasterLowerBound (l u : E → ℝ) (Φ Γ : Set (Finset E)) : ℝ :=
   sInf {v | ∃ x θ, regretMasterFeasible l u Φ Γ x θ ∧ v = regretMasterObj u x θ}
+
 lemma regretMasterLowerBound_def (l u : E → ℝ) (Φ Γ : Set (Finset E)) :
     regretMasterLowerBound l u Φ Γ =
       sInf {v | ∃ x θ, regretMasterFeasible l u Φ Γ x θ ∧ v = regretMasterObj u x θ} := rfl
+
 @[simp, grind =] lemma regretMasterLowerBound_apply (l u : E → ℝ) (Φ Γ : Set (Finset E)) :
     regretMasterLowerBound l u Φ Γ =
       sInf {v | ∃ x θ, regretMasterFeasible l u Φ Γ x θ ∧ v = regretMasterObj u x θ} := rfl

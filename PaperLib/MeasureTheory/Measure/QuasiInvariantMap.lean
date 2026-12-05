@@ -85,22 +85,32 @@ theorem mutuallyAbsolutelyContinuous_iff (μ ν : Measure α) :
 namespace MutuallyAbsolutelyContinuous
 
 theorem absolutelyContinuous_left (h : MutuallyAbsolutelyContinuous μ ν) : μ ≪ ν := h.1
+
 theorem absolutelyContinuous_right (h : MutuallyAbsolutelyContinuous μ ν) : ν ≪ μ := h.2
+
 @[refl] protected theorem refl (μ : Measure α) : MutuallyAbsolutelyContinuous μ μ :=
   ⟨.refl μ, .refl μ⟩
+
 protected theorem rfl : MutuallyAbsolutelyContinuous μ μ := .refl μ
+
 @[symm] protected theorem symm (h : MutuallyAbsolutelyContinuous μ ν) :
     MutuallyAbsolutelyContinuous ν μ := ⟨h.2, h.1⟩
+
 @[trans] protected theorem trans (h₁ : MutuallyAbsolutelyContinuous μ ν)
     (h₂ : MutuallyAbsolutelyContinuous ν ρ) : MutuallyAbsolutelyContinuous μ ρ :=
   ⟨h₁.1.trans h₂.1, h₂.2.trans h₁.2⟩
+
 theorem of_eq (h : μ = ν) : MutuallyAbsolutelyContinuous μ ν := h ▸ .rfl
+
 theorem measure_eq_zero_iff (h : MutuallyAbsolutelyContinuous μ ν) (s : Set α) :
     μ s = 0 ↔ ν s = 0 := ⟨fun hs ↦ h.2 hs, fun hs ↦ h.1 hs⟩
+
 theorem ae_eq (h : MutuallyAbsolutelyContinuous μ ν) : ae μ = ae ν :=
   le_antisymm h.1.ae_le h.2.ae_le
+
 theorem ae_iff (h : MutuallyAbsolutelyContinuous μ ν) {p : α → Prop} :
     (∀ᵐ x ∂μ, p x) ↔ (∀ᵐ x ∂ν, p x) := by rw [h.ae_eq]
+
 theorem ae_eq_iff (h : MutuallyAbsolutelyContinuous μ ν) {f g : α → δ} :
     f =ᵐ[μ] g ↔ f =ᵐ[ν] g := by rw [Filter.EventuallyEq, Filter.EventuallyEq, h.ae_eq]
 
@@ -163,10 +173,14 @@ theorem isQuasiInvariantUnder_iff (μ : Measure α) (f : α → α) :
 namespace IsQuasiInvariantUnder
 
 protected theorem measurable (h : IsQuasiInvariantUnder μ f) : Measurable f := h.1
+
 protected theorem mutuallyAbsolutelyContinuous (h : IsQuasiInvariantUnder μ f) :
     MutuallyAbsolutelyContinuous μ (μ.map f) := h.2
+
 protected theorem absolutelyContinuous_map (h : IsQuasiInvariantUnder μ f) : μ ≪ μ.map f := h.2.1
+
 protected theorem map_absolutelyContinuous (h : IsQuasiInvariantUnder μ f) : μ.map f ≪ μ := h.2.2
+
 protected theorem quasiMeasurePreserving (h : IsQuasiInvariantUnder μ f) :
     QuasiMeasurePreserving f μ μ := ⟨h.measurable.aemeasurable, h.map_absolutelyContinuous⟩
 
@@ -310,11 +324,13 @@ theorem le_rnDeriv_iff_smul_le [μ.HaveLebesgueDecomposition ν] [SigmaFinite ν
 theorem rnDeriv_pos_ae_of_mutuallyAbsolutelyContinuous [μ.HaveLebesgueDecomposition ν]
     (h : MutuallyAbsolutelyContinuous μ ν) : ∀ᵐ x ∂ν, 0 < μ.rnDeriv ν x :=
   h.2.ae_le (Measure.rnDeriv_pos h.1)
+
 /-- Under mutual absolute continuity with `σ`-finite `μ`, `0 < μ.rnDeriv ν x ≠ ∞` `ν`-a.e. -/
 theorem rnDeriv_pos_and_ne_top_ae_of_mutuallyAbsolutelyContinuous [SigmaFinite μ]
     [μ.HaveLebesgueDecomposition ν] (h : MutuallyAbsolutelyContinuous μ ν) :
     ∀ᵐ x ∂ν, 0 < μ.rnDeriv ν x ∧ μ.rnDeriv ν x ≠ ∞ :=
   (rnDeriv_pos_ae_of_mutuallyAbsolutelyContinuous h).and (Measure.rnDeriv_ne_top μ ν)
+
 /-- Under mutual absolute continuity with `σ`-finite `μ`, `(μ.rnDeriv ν ·).toReal > 0` `ν`-a.e. -/
 theorem rnDeriv_toReal_pos_ae_of_mutuallyAbsolutelyContinuous [SigmaFinite μ]
     [μ.HaveLebesgueDecomposition ν] (h : MutuallyAbsolutelyContinuous μ ν) :
@@ -326,11 +342,13 @@ theorem rnDeriv_toReal_pos_ae_of_mutuallyAbsolutelyContinuous [SigmaFinite μ]
 theorem eLpNormEssSup_rnDeriv_le_of_le_smul [SigmaFinite ν] {C : ℝ≥0∞} (h : μ ≤ C • ν) :
     eLpNormEssSup (μ.rnDeriv ν) ν ≤ C :=
   eLpNormEssSup_le_of_ae_eNorm_bound (rnDeriv_le_of_le_smul h)
+
 /-- $L^\infty$-seminorm bound `eLpNorm (μ.rnDeriv ν) ∞ ν ≤ C` from `μ ≤ C • ν`. -/
 theorem eLpNorm_rnDeriv_top_le_of_le_smul [SigmaFinite ν] {C : ℝ≥0∞} (h : μ ≤ C • ν) :
     eLpNorm (μ.rnDeriv ν) ∞ ν ≤ C := by
   rw [eLpNorm_exponent_top (μ.measurable_rnDeriv ν).aestronglyMeasurable]
   exact eLpNormEssSup_rnDeriv_le_of_le_smul h
+
 /-- Essential-supremum bound for `(μ.rnDeriv ν ·).toReal` from `μ ≤ C • ν`. -/
 theorem eLpNormEssSup_toReal_rnDeriv_le_of_le_smul [SigmaFinite ν] {C : ℝ≥0∞} (h : μ ≤ C • ν) :
     eLpNormEssSup (fun x ↦ (μ.rnDeriv ν x).toReal) ν ≤ C :=
@@ -342,20 +360,24 @@ theorem memLp_rnDeriv_top_of_ae_le {C : ℝ≥0∞} (hC : C ≠ ∞)
     (hae : ∀ᵐ x ∂ν, μ.rnDeriv ν x ≤ C) : MemLp (μ.rnDeriv ν) ∞ ν := by
   rw [memLp_iff, eLpNorm_exponent_top (μ.measurable_rnDeriv ν).aestronglyMeasurable]
   exact (eLpNormEssSup_le_of_ae_eNorm_bound hae).trans_lt hC.lt_top
+
 /-- $L^\infty(\nu)$ membership of `[0, ∞]`-valued `μ.rnDeriv ν` from `μ ≤ C • ν` (`C ≠ ∞`). -/
 theorem memLp_rnDeriv_top_of_le_smul [SigmaFinite ν] {C : ℝ≥0∞} (hC : C ≠ ∞)
     (h : μ ≤ C • ν) : MemLp (μ.rnDeriv ν) ∞ ν :=
   memLp_rnDeriv_top_of_ae_le hC (rnDeriv_le_of_le_smul h)
+
 /-- $L^\infty(\nu)$ membership of real-valued `(μ.rnDeriv ν ·).toReal` from an a.e. bound. -/
 theorem memLp_toReal_rnDeriv_top_of_ae_le {C : ℝ≥0∞} (hC : C ≠ ∞)
     (hae : ∀ᵐ x ∂ν, μ.rnDeriv ν x ≤ C) : MemLp (fun x ↦ (μ.rnDeriv ν x).toReal) ∞ ν :=
   memLp_top_of_bound (μ.measurable_rnDeriv ν).ennreal_toReal.aestronglyMeasurable C.toReal <|
     hae.mono fun _ hx ↦ by
       rw [Real.norm_of_nonneg ENNReal.toReal_nonneg]; exact ENNReal.toReal_mono hC hx
+
 /-- $L^\infty(\nu)$ membership of real-valued `(μ.rnDeriv ν ·).toReal` from `μ ≤ C • ν`. -/
 theorem memLp_toReal_rnDeriv_top_of_le_smul [SigmaFinite ν] {C : ℝ≥0∞} (hC : C ≠ ∞)
     (h : μ ≤ C • ν) : MemLp (fun x ↦ (μ.rnDeriv ν x).toReal) ∞ ν :=
   memLp_toReal_rnDeriv_top_of_ae_le hC (rnDeriv_le_of_le_smul h)
+
 /-- $L^\infty(\nu)$ membership of `(μ.rnDeriv ν ·).toReal` from `μ ≤ ENNReal.ofReal c • ν`. -/
 theorem memLp_toReal_rnDeriv_top_of_le_ofReal_smul [SigmaFinite ν] {c : ℝ}
     (h : μ ≤ ENNReal.ofReal c • ν) : MemLp (fun x ↦ (μ.rnDeriv ν x).toReal) ∞ ν :=
@@ -466,8 +488,10 @@ noncomputable def boolWeightedMeasure : Measure Bool :=
 
 theorem boolWeightedMeasure_def : boolWeightedMeasure =
     (1 / 3 : ℝ≥0∞) • Measure.dirac false + (2 / 3 : ℝ≥0∞) • Measure.dirac true := rfl
+
 @[simp, grind =] theorem boolWeightedMeasure_apply_singleton_false :
     boolWeightedMeasure {false} = 1 / 3 := by simp [boolWeightedMeasure]
+
 @[simp, grind =] theorem boolWeightedMeasure_apply_singleton_true :
     boolWeightedMeasure {true} = 2 / 3 := by simp [boolWeightedMeasure]
 
@@ -543,6 +567,7 @@ private theorem rnDeriv_map_not_boolWeightedMeasure_ae :
 theorem rnDeriv_map_not_boolWeightedMeasure_false :
     (boolWeightedMeasure.map Bool.not).rnDeriv boolWeightedMeasure false = 2 :=
   eq_of_ae_boolWeightedMeasure rnDeriv_map_not_boolWeightedMeasure_ae false
+
 /-- Exact Radon--Nikodym derivative of `boolWeightedMeasure.map Bool.not` at `true` is `1 / 2`. -/
 theorem rnDeriv_map_not_boolWeightedMeasure_true :
     (boolWeightedMeasure.map Bool.not).rnDeriv boolWeightedMeasure true = 1 / 2 :=
@@ -554,6 +579,7 @@ theorem memLp_rnDeriv_map_not_boolWeightedMeasure_top :
       ∞ boolWeightedMeasure := by
   have : IsProbabilityMeasure boolWeightedMeasure := isProbabilityMeasure_boolWeightedMeasure
   exact memLp_rnDeriv_top_of_le_smul (by simp) map_not_boolWeightedMeasure_le_two_smul
+
 /-- Real-valued density of `boolWeightedMeasure.map Bool.not` belongs to $L^\infty$. -/
 theorem memLp_toReal_rnDeriv_map_not_boolWeightedMeasure_top :
     MemLp (fun b ↦ ((boolWeightedMeasure.map Bool.not).rnDeriv boolWeightedMeasure b).toReal)
@@ -576,8 +602,10 @@ noncomputable def boolUniformMeasure : Measure Bool :=
 
 theorem boolUniformMeasure_def : boolUniformMeasure =
     (1 / 2 : ℝ≥0∞) • Measure.dirac false + (1 / 2 : ℝ≥0∞) • Measure.dirac true := rfl
+
 @[simp, grind =] theorem boolUniformMeasure_apply_singleton_false :
     boolUniformMeasure {false} = 1 / 2 := by simp [boolUniformMeasure]
+
 @[simp, grind =] theorem boolUniformMeasure_apply_singleton_true :
     boolUniformMeasure {true} = 1 / 2 := by simp [boolUniformMeasure]
 

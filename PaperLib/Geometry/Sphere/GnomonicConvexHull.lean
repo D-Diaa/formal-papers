@@ -50,6 +50,7 @@ open InnerProductGeometry
 namespace PaperLib.InnerProductGeometry
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev S2 := Metric.sphere (0 : E3) 1
 
 /-! ### 1. Gnomonic Homeomorphism and Radial Cone Convexity Bridge -/

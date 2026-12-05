@@ -55,7 +55,9 @@ def toLie {R g : Type*} (u : Trivial R g) : g := u.ofLie
 
 /-- Definitional unfolding of `Trivial.toLie` as the underlying field `ofLie`. -/
 theorem toLie_def {R g : Type*} (u : Trivial R g) : u.toLie = u.ofLie := rfl
+
 @[simp, grind =] theorem toLie_mk {R g : Type*} (x : g) : (⟨x⟩ : Trivial R g).toLie = x := rfl
+
 @[simp, grind =] theorem mk_toLie {R g : Type*} (u : Trivial R g) :
     (⟨u.toLie⟩ : Trivial R g) = u := rfl
 
@@ -114,7 +116,9 @@ def lieEquiv : g ≃ₗ⁅R⁆ Trivial R g where
 
 /-- Applying `Trivial.toLie` after `Trivial.lieEquiv` recovers the input element of `g`. -/
 theorem lieEquiv_def (x : g) : (lieEquiv (R := R) x).toLie = x := rfl
+
 @[simp, grind =] theorem lieEquiv_apply (x : g) : lieEquiv (R := R) x = ⟨x⟩ := rfl
+
 @[simp, grind =] theorem lieEquiv_symm_apply (u : Trivial R g) :
     (lieEquiv (R := R)).symm u = u.toLie := rfl
 end Instances
@@ -158,6 +162,7 @@ instance instIsScalarTower : IsScalarTower R A (Action A α) :=
 
 @[simp] private lemma toTensor_add (u v : Action A α) :
     (u + v).toTensor = u.toTensor + v.toTensor := rfl
+
 @[simp] private lemma toTensor_sub (u v : Action A α) :
     (u - v).toTensor = u.toTensor - v.toTensor := rfl
 
@@ -168,6 +173,7 @@ def ofTensorLinearEquiv : (A ⊗[R] g) ≃ₗ[R] Action A α where
 
 @[simp, grind =] theorem toTensor_ofTensorLinearEquiv (t : A ⊗[R] g) :
     (ofTensorLinearEquiv (α := α) t).toTensor = t := rfl
+
 @[simp, grind =] theorem ofTensorLinearEquiv_symm_apply (u : Action A α) :
     (ofTensorLinearEquiv (α := α)).symm u = u.toTensor := rfl
 
@@ -182,6 +188,7 @@ def tmul : A →ₗ[R] g →ₗ[R] Action A α where
 
 @[simp, grind =] theorem toTensor_tmul (a : A) (x : g) :
     (tmul (α := α) a x).toTensor = a ⊗ₜ[R] x := rfl
+
 @[simp, grind =] theorem smul_tmul (a b : A) (x : g) :
     a • tmul (α := α) b x = tmul (α := α) (a * b) x :=
   Action.ext <| by
@@ -423,6 +430,7 @@ def inlLie : g →ₗ⁅R⁆ Action A α where
       LinearMap.zero_apply, add_zero, sub_zero]
 
 @[simp, grind =] theorem inlLie_apply (x : g) : inlLie (α := α) x = tmul (α := α) 1 x := rfl
+
 /-- Scaling `inlLie x` by `a : A` produces the pure tensor `tmul a x`. -/
 @[grind =] theorem smul_inlLie (a : A) (x : g) :
     a • inlLie (α := α) x = tmul (α := α) a x := by rw [inlLie_apply, smul_tmul, mul_one]
@@ -480,6 +488,7 @@ def liftHom (φ : g →ₗ⁅R⁆ L) (hφ : ∀ (x : g) (a : A), ⁅φ x, a⁆ =
 
 @[simp, grind =] theorem liftHom_tmul (φ : g →ₗ⁅R⁆ L) (hφ : ∀ (x : g) (a : A), ⁅φ x, a⁆ = α x a)
     (a : A) (x : g) : liftHom (α := α) φ hφ (tmul a x) = a • φ x := rfl
+
 /-- Evaluating `liftHom φ hφ` on `inlLie x` recovers `φ x`. -/
 @[grind =] theorem liftHom_inlLie (φ : g →ₗ⁅R⁆ L) (hφ : ∀ (x : g) (a : A), ⁅φ x, a⁆ = α x a)
     (x : g) : liftHom (α := α) φ hφ (inlLie x) = φ x := by rw [inlLie_apply, liftHom_tmul, one_smul]
@@ -500,8 +509,10 @@ def liftHomEquiv :
 /-- The underlying Lie morphism of `Action.liftHomEquiv F` is `F.toLieHom.comp inlLie`. -/
 theorem liftHomEquiv_def (F : Action A α →ₗ⁅AlgHom.id R A⁆ L) :
     (liftHomEquiv F).1 = F.toLieHom.comp (inlLie (α := α)) := rfl
+
 @[simp, grind =] theorem liftHomEquiv_apply (F : Action A α →ₗ⁅AlgHom.id R A⁆ L) (x : g) :
     (liftHomEquiv F).1 x = F (inlLie x) := rfl
+
 @[simp, grind =] theorem liftHomEquiv_symm_apply
     (φ : {φ : g →ₗ⁅R⁆ L // ∀ (x : g) (a : A), ⁅φ x, a⁆ = α x a}) :
     (liftHomEquiv (α := α)).symm φ = liftHom φ.1 φ.2 := rfl
@@ -559,6 +570,7 @@ def zeroEquivTrivial :
 @[simp, grind =] theorem zeroEquivTrivial_tmul (r : R) (x : g) :
     zeroEquivTrivial (tmul (α := (0 : g →ₗ⁅R⁆ Derivation R R R)) r x) =
       ⟨r • x⟩ := rfl
+
 @[simp, grind =] theorem zeroEquivTrivial_symm_mk (x : g) :
     zeroEquivTrivial.symm (⟨x⟩ : Trivial R g) =
       inlLie (α := (0 : g →ₗ⁅R⁆ Derivation R R R)) x := rfl
@@ -600,6 +612,7 @@ noncomputable def polynomialDerivativeAction (R : Type*) [CommRing R] :
 /-- `polynomialDerivativeAction R` sends `r : R` to `r • Polynomial.derivative'`. -/
 theorem polynomialDerivativeAction_def (R : Type*) [CommRing R] (r : R) :
     polynomialDerivativeAction R r = r • Polynomial.derivative' := rfl
+
 @[simp, grind =] theorem polynomialDerivativeAction_apply (R : Type*) [CommRing R] (r : R)
     (p : Polynomial R) : polynomialDerivativeAction R r p = r • Polynomial.derivative p := rfl
 

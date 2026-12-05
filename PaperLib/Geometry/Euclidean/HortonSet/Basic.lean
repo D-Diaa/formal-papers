@@ -63,6 +63,7 @@ theorem yCoord_def (p : EuclideanSpace ℝ (Fin 2)) : yCoord p = p 1 := rfl
 theorem mkPoint2_def (x y : ℝ) : mkPoint2 x y = WithLp.toLp 2 ![x, y] := rfl
 
 @[simp] theorem xCoord_zero : xCoord 0 = 0 := rfl
+
 @[simp] theorem yCoord_zero : yCoord 0 = 0 := rfl
 
 @[simp]
@@ -78,6 +79,7 @@ theorem xCoord_sub (p q : EuclideanSpace ℝ (Fin 2)) : xCoord (p - q) = xCoord 
 theorem yCoord_sub (p q : EuclideanSpace ℝ (Fin 2)) : yCoord (p - q) = yCoord p - yCoord q := rfl
 
 @[simp] theorem xCoord_neg (p : EuclideanSpace ℝ (Fin 2)) : xCoord (-p) = -xCoord p := rfl
+
 @[simp] theorem yCoord_neg (p : EuclideanSpace ℝ (Fin 2)) : yCoord (-p) = -yCoord p := rfl
 
 @[simp]
@@ -101,6 +103,7 @@ theorem point_eq_iff_coords {p q : EuclideanSpace ℝ (Fin 2)} :
   ⟨fun h ↦ h ▸ ⟨rfl, rfl⟩, fun ⟨hx, hy⟩ ↦ ext_xCoord_yCoord hx hy⟩
 
 @[simp] theorem xCoord_mkPoint2 (x y : ℝ) : xCoord (mkPoint2 x y) = x := rfl
+
 @[simp] theorem yCoord_mkPoint2 (x y : ℝ) : yCoord (mkPoint2 x y) = y := rfl
 
 @[simp]

@@ -556,9 +556,13 @@ private def witnessDigraph : DirectedMultigraph (Fin 4) (Fin 5) where
   tgt := ![1, 1, 2, 3, 3]
 
 private def witnessCap : Fin 5 → ℕ := ![1, 1, 1, 1, 1]
+
 private def witnessFlowSub : Fin 5 → ℕ := ![1, 0, 0, 1, 0]
+
 private def witnessFlowOpt : Fin 5 → ℕ := ![1, 0, 1, 1, 1]
+
 private def witnessFlowBadCons : Fin 5 → ℕ := ![1, 1, 0, 1, 0]
+
 private def witnessFlowBadCap : Fin 5 → ℕ := ![2, 0, 0, 2, 0]
 
 private lemma witness_isIntFlow_sub :

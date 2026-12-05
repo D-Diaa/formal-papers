@@ -241,11 +241,13 @@ theorem eval_T_complex_eq_sqrt (x : ℂ) (n : ℕ) :
     (T ℂ n).eval x =
       ((x + Complex.sqrt (x ^ 2 - 1)) ^ n + (x - Complex.sqrt (x ^ 2 - 1)) ^ n) / 2 :=
   eval_T_of_sq_eq (complex_sqrt_sq (x ^ 2 - 1)) n
+
 /-- Cleared complex square-root Binet formula for `U_n`, valid for all `x : ℂ` and `n : ℕ`. -/
 theorem two_mul_sqrt_mul_eval_U_complex_eq (x : ℂ) (n : ℕ) :
     2 * Complex.sqrt (x ^ 2 - 1) * (U ℂ n).eval x =
       (x + Complex.sqrt (x ^ 2 - 1)) ^ (n + 1) - (x - Complex.sqrt (x ^ 2 - 1)) ^ (n + 1) :=
   two_mul_eval_U_of_sq_eq (complex_sqrt_sq (x ^ 2 - 1)) n
+
 /-- Complex square-root Binet formula for `U_n` away from `x = ±1` (`x ^ 2 ≠ 1`). -/
 theorem eval_U_complex_eq_sqrt {x : ℂ} (hx : x ^ 2 ≠ 1) (n : ℕ) :
     (U ℂ n).eval x =
@@ -255,6 +257,7 @@ theorem eval_U_complex_eq_sqrt {x : ℂ} (hx : x ^ 2 ≠ 1) (n : ℕ) :
     have hsq := congrArg (· ^ 2) h0
     rw [complex_sqrt_sq, zero_pow two_ne_zero, sub_eq_zero] at hsq; exact hx hsq
   exact eval_U_of_sq_eq hs0 (complex_sqrt_sq (x ^ 2 - 1)) n
+
 /-- Real square-root Binet formula for `T_n` when `1 ≤ |x|`. -/
 theorem eval_T_real_eq_sqrt {x : ℝ} (hx : 1 ≤ |x|) (n : ℕ) :
     (T ℝ n).eval x = ((x + Real.sqrt (x ^ 2 - 1)) ^ n + (x - Real.sqrt (x ^ 2 - 1)) ^ n) / 2 := by
@@ -262,6 +265,7 @@ theorem eval_T_real_eq_sqrt {x : ℝ} (hx : 1 ≤ |x|) (n : ℕ) :
     have h1 : (1 : ℝ) ≤ |x| ^ 2 := by nlinarith [abs_nonneg x]
     rw [sq_abs] at h1; linarith
   exact eval_T_of_sq_eq (Real.sq_sqrt hx2) n
+
 /-- Real square-root Binet formula for `U_n` when `1 < |x|`. -/
 theorem eval_U_real_eq_sqrt {x : ℝ} (hx : 1 < |x|) (n : ℕ) :
     (U ℝ n).eval x =
@@ -283,6 +287,7 @@ theorem eval_T_eq_pow_mul_sqrt {K : Type*} [Field K] [NeZero (2 : K)] {x s : K}
   rw [eval_T_of_sq_eq (mul_sq_eq_sq_sub_one hx hs) n,
     show x + x * s = x * (1 + s) by ring, show x - x * s = x * (1 - s) by ring,
     mul_pow, mul_pow, ← mul_add, mul_div_assoc]
+
 /-- Reciprocal `x⁻¹` Binet formula for `U_n` over a field `K` with `2 ≠ 0`. -/
 theorem eval_U_eq_pow_mul_sqrt {K : Type*} [Field K] [NeZero (2 : K)] {x s : K}
     (hx : x ≠ 0) (hs0 : s ≠ 0) (hs : s ^ 2 = 1 - x⁻¹ ^ 2) (n : ℕ) :
@@ -291,12 +296,14 @@ theorem eval_U_eq_pow_mul_sqrt {K : Type*} [Field K] [NeZero (2 : K)] {x s : K}
     show x + x * s = x * (1 + s) by ring, show x - x * s = x * (1 - s) by ring,
     mul_pow, mul_pow, ← mul_sub, pow_succ', mul_assoc x,
     show 2 * (x * s) = x * (2 * s) by ring, mul_div_mul_left _ _ hx, mul_div_assoc]
+
 /-- Complex `x⁻¹` square-root Binet formula for `T_n` when `x ≠ 0`. -/
 theorem eval_T_complex_eq_pow_mul_sqrt {x : ℂ} (hx : x ≠ 0) (n : ℕ) :
     (T ℂ n).eval x =
       x ^ n * (((1 + Complex.sqrt (1 - x⁻¹ ^ 2)) ^ n +
         (1 - Complex.sqrt (1 - x⁻¹ ^ 2)) ^ n) / 2) :=
   eval_T_eq_pow_mul_sqrt hx (complex_sqrt_sq (1 - x⁻¹ ^ 2)) n
+
 /-- Complex `x⁻¹` square-root Binet formula for `U_n` when `x ≠ 0` and `x ^ 2 ≠ 1`. -/
 theorem eval_U_complex_eq_pow_mul_sqrt {x : ℂ} (hx : x ≠ 0) (hx1 : x ^ 2 ≠ 1) (n : ℕ) :
     (U ℂ n).eval x =
@@ -308,6 +315,7 @@ theorem eval_U_complex_eq_pow_mul_sqrt {x : ℂ} (hx : x ≠ 0) (hx1 : x ^ 2 ≠
     have hmul := congrArg (x ^ 2 * ·) hsq
     rw [mul_one, ← mul_pow, mul_inv_cancel₀ hx, one_pow] at hmul; exact hx1 hmul
   exact eval_U_eq_pow_mul_sqrt hx hs0 (complex_sqrt_sq (1 - x⁻¹ ^ 2)) n
+
 /-- Real `x⁻¹` square-root Binet formula for `T_n` when `1 ≤ |x|`. -/
 theorem eval_T_real_eq_pow_mul_sqrt {x : ℝ} (hx : 1 ≤ |x|) (n : ℕ) :
     (T ℝ n).eval x =
@@ -318,6 +326,7 @@ theorem eval_T_real_eq_pow_mul_sqrt {x : ℝ} (hx : 1 ≤ |x|) (n : ℕ) :
     have hsq : x⁻¹ ^ 2 ≤ 1 := by rw [← sq_abs x⁻¹]; nlinarith [abs_nonneg x⁻¹]
     linarith
   exact eval_T_eq_pow_mul_sqrt hx0 (Real.sq_sqrt hnonneg) n
+
 /-- Real `x⁻¹` square-root Binet formula for `U_n` when `1 < |x|`. -/
 theorem eval_U_real_eq_pow_mul_sqrt {x : ℝ} (hx : 1 < |x|) (n : ℕ) :
     (U ℝ n).eval x =
@@ -337,6 +346,7 @@ theorem two_mul_T_mul_U (R : Type*) [CommRing R] (m n : ℤ) :
     2 * T R m * U R n = U R (n + m) + U R (n - m) := by
   have h := congrArg (fun p : R[X] ↦ p.comp (2 * X)) (C_mul_S R m n)
   simpa only [mul_comp, add_comp, C_comp_two_mul_X, S_comp_two_mul_X] using h
+
 /-- Odd-index doubling formula `U_{2 * n + 1} = 2 * T_{n + 1} * U_n` over any commutative ring. -/
 theorem U_two_mul_add_one (R : Type*) [CommRing R] (n : ℤ) :
     U R (2 * n + 1) = 2 * T R (n + 1) * U R n := by
@@ -344,13 +354,16 @@ theorem U_two_mul_add_one (R : Type*) [CommRing R] (n : ℤ) :
   rw [show n + (n + 1) = 2 * n + 1 by ring, show n - (n + 1) = -1 by ring,
     U_neg_one, add_zero] at h
   exact h.symm
+
 /-- Over any commutative ring `R`, `(2 : R[X]) ∣ U R n` for every odd integer `n : ℤ`. -/
 theorem two_dvd_U_int_of_odd {R : Type*} [CommRing R] {n : ℤ} (hn : Odd n) :
     (2 : R[X]) ∣ U R n := by
   obtain ⟨k, rfl⟩ := hn; rw [U_two_mul_add_one, mul_assoc]; exact dvd_mul_right _ _
+
 /-- Over any commutative ring `R`, `(2 : R[X])` divides `U R n` for every odd natural `n : ℕ`. -/
 theorem two_dvd_U_of_odd {R : Type*} [CommRing R] {n : ℕ} (hn : Odd n) : (2 : R[X]) ∣ U R n := by
   obtain ⟨k, rfl⟩ := hn; exact two_dvd_U_int_of_odd ⟨(k : ℤ), by push_cast; ring⟩
+
 private lemma T_nat_parity (R : Type*) [CommRing R] (n : ℕ) :
     (Even n → (T R n).IsEven) ∧ (Odd n → (T R n).IsOdd) := by
   induction n using Nat.twoStepInduction with
@@ -372,6 +385,7 @@ private lemma T_nat_parity (R : Type*) [CommRing R] (n : ℕ) :
 /-- Over any commutative ring `R`, `T R n` is even when `Even n`. -/
 theorem T_nat_isEven_of_even {R : Type*} [CommRing R] {n : ℕ} (hn : Even n) : (T R n).IsEven :=
   (T_nat_parity R n).1 hn
+
 /-- Over any commutative ring `R`, `T R n` is odd when `Odd n`. -/
 theorem T_nat_isOdd_of_odd {R : Type*} [CommRing R] {n : ℕ} (hn : Odd n) : (T R n).IsOdd :=
   (T_nat_parity R n).2 hn
@@ -397,6 +411,7 @@ private lemma U_nat_parity (R : Type*) [CommRing R] (n : ℕ) :
 /-- Over any commutative ring `R`, `U R n` is even when `Even n`. -/
 theorem U_nat_isEven_of_even {R : Type*} [CommRing R] {n : ℕ} (hn : Even n) : (U R n).IsEven :=
   (U_nat_parity R n).1 hn
+
 /-- Over any commutative ring `R`, `U R n` is odd when `Odd n`. -/
 theorem U_nat_isOdd_of_odd {R : Type*} [CommRing R] {n : ℕ} (hn : Odd n) : (U R n).IsOdd :=
   (U_nat_parity R n).2 hn
@@ -569,16 +584,21 @@ theorem evenRecipLift_def (m : ℕ) (P : R[X]) :
 
 @[simp, grind =] theorem evenRecipLift_zero_left (P : R[X]) :
     evenRecipLift 0 P = C (P.coeff 0) := by simp [evenRecipLift_def]
+
 @[simp, grind =] theorem evenRecipLift_zero_right (m : ℕ) :
     evenRecipLift m (0 : R[X]) = 0 := by simp [evenRecipLift_def]
+
 @[simp] theorem evenRecipLift_add (m : ℕ) (P Q : R[X]) :
     evenRecipLift m (P + Q) = evenRecipLift m P + evenRecipLift m Q := by
   simp [evenRecipLift_def, add_mul, Finset.sum_add_distrib]
+
 @[simp] theorem evenRecipLift_neg (m : ℕ) (P : R[X]) :
     evenRecipLift m (-P) = -evenRecipLift m P := by simp [evenRecipLift_def, Finset.sum_neg_distrib]
+
 @[simp] theorem evenRecipLift_sub (m : ℕ) (P Q : R[X]) :
     evenRecipLift m (P - Q) = evenRecipLift m P - evenRecipLift m Q := by
   simp [evenRecipLift_def, sub_mul, Finset.sum_sub_distrib]
+
 @[simp] theorem evenRecipLift_smul (m : ℕ) (r : R) (P : R[X]) :
     evenRecipLift m (r • P) = r • evenRecipLift m P := by
   simp [evenRecipLift_def, smul_eq_C_mul, Finset.mul_sum, mul_assoc]
@@ -588,15 +608,18 @@ theorem evenRecipLift_isEven (m : ℕ) (P : R[X]) : (evenRecipLift m P).IsEven :
   rw [evenRecipLift_def]; refine IsEven.sum _ fun k _ ↦ ?_
   exact (isEven_C (P.coeff (m - 2 * k))).mul
     ((isEven_one.sub (isEven_X_pow_of_even even_two)).pow k)
+
 /-- `Polynomial.evenRecipLift` commutes with ring homomorphisms `f : R →+* S`. -/
 theorem evenRecipLift_map {S : Type*} [Ring S] (f : R →+* S) (m : ℕ) (P : R[X]) :
     (evenRecipLift m P).map f = evenRecipLift m (P.map f) := by
   rw [evenRecipLift_def, evenRecipLift_def, Polynomial.map_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by simp [coeff_map]
+
 private lemma natDegree_one_sub_X_sq_pow_le (k : ℕ) : ((1 - X ^ 2 : R[X]) ^ k).natDegree ≤ 2 * k :=
   natDegree_pow_le.trans (Nat.mul_le_mul_left k
     ((natDegree_sub_le _ _).trans (max_le (by simp) (natDegree_X_pow_le 2))) |>.trans_eq
       (mul_comm k 2))
+
 private lemma coeff_two_mul_one_sub_X_sq_pow (k : ℕ) :
     ((1 - X ^ 2 : R[X]) ^ k).coeff (2 * k) = (-1 : R) ^ k := by
   have hlead : (1 - X ^ 2 : R[X]) = -X ^ 2 + 1 := by rw [sub_eq_add_neg, add_comm]
@@ -612,6 +635,7 @@ private lemma coeff_two_mul_one_sub_X_sq_pow (k : ℕ) :
       rw [show 2 * (k + 1) = 2 * k + 2 by omega, coeff_mul_X_pow]
     rw [hlt, add_zero, hmul, ih, pow_succ, neg_eq_neg_one_mul]
     exact (Commute.neg_one_left ((-1 : R) ^ k)).eq
+
 /-- Degree bound `(evenRecipLift m P).natDegree ≤ if Even m then m else m - 1`. -/
 theorem natDegree_evenRecipLift_le (m : ℕ) (P : R[X]) :
     (evenRecipLift m P).natDegree ≤ if Even m then m else m - 1 := by
@@ -622,6 +646,7 @@ theorem natDegree_evenRecipLift_le (m : ℕ) (P : R[X]) :
   refine hle.trans_eq ?_; split_ifs with hm
   · exact Nat.mul_div_cancel' hm.two_dvd
   · obtain ⟨q, rfl⟩ := Nat.not_even_iff_odd.mp hm; omega
+
 /-- Top-candidate coefficient of `Polynomial.evenRecipLift m P` at degree `2 * (m / 2)`. -/
 theorem coeff_two_mul_div_two_evenRecipLift (m : ℕ) (P : R[X]) :
     (evenRecipLift m P).coeff (2 * (m / 2)) = (-1 : R) ^ (m / 2) * P.coeff (m - 2 * (m / 2)) := by
@@ -856,6 +881,7 @@ private lemma resultant_chebyshev_step (P : ℕ → ℤ[X])
     resultant_add_right_deg _ _ _ _ _ hn.le, resultant_comm, ← mul_assoc, ← mul_assoc,
     show (P (n + 1)).coeff (n + 1) = (P (n + 1)).leadingCoeff by rw [leadingCoeff, hm],
     mul_comm ((-1 : ℤ) ^ (n + 1)), mul_assoc, hsign_even, one_mul]
+
 private lemma neg_one_pow_tri_succ (n : ℕ) :
     (-1 : ℤ) ^ ((n + 1) * (n + 2) / 2) = (-1 : ℤ) ^ (n + 1) * (-1 : ℤ) ^ (n * (n + 1) / 2) := by
   have hdiv : (n + 1) * (n + 2) / 2 = n * (n + 1) / 2 + (n + 1) := by
@@ -864,6 +890,7 @@ private lemma neg_one_pow_tri_succ (n : ℕ) :
       rw [mul_add, Nat.mul_div_cancel' heven.two_dvd]; ring
     omega
   rw [hdiv, pow_add, mul_comm]
+
 /-- Exact consecutive resultant of `U_n` and `U_{n + 1}` over `ℤ`. -/
 theorem resultant_U_succ (n : ℕ) :
     (U ℤ n).resultant (U ℤ (n + 1)) =
@@ -889,6 +916,7 @@ theorem resultant_U_succ (n : ℕ) :
     rw [ih, leadingCoeff_U_natCast, neg_one_pow_tri_succ]
     have hexp : 2 * (n + 1) + n * (n + 1) = (n + 1) * (n + 1 + 1) := by ring
     rw [← pow_mul, mul_comm (n + 1) 2, ← hexp, pow_add]; ring
+
 /-- Exact consecutive resultant of `T_n` and `T_{n + 1}` over `ℤ`. -/
 theorem resultant_T_succ (n : ℕ) :
     (T ℤ n).resultant (T ℤ (n + 1)) =
@@ -929,12 +957,14 @@ theorem chebyshev_zero_degree_resultant_witness :
   simp only [Even.zero, ↓reduceIte, mul_zero, Nat.zero_div, pow_zero, mul_one, zero_add,
     Nat.cast_zero] at h1 h2 h3 h4
   exact ⟨h1, h2, h3, h4⟩
+
 /-- Nontrivial consecutive resultant witness at `n = 2`: `Res(U_2, U_3) = -64`,
 `Res(T_2, T_3) = -4`. -/
 theorem chebyshev_resultant_two_witness :
     (U ℤ 2).resultant (U ℤ 3) = -64 ∧ (T ℤ 2).resultant (T ℤ 3) = -4 :=
   ⟨by simpa using (resultant_U_succ 2).trans (by norm_num),
     by simpa using (resultant_T_succ 2).trans (by norm_num)⟩
+
 /-- Sharpness witness for `eval_U_complex_eq_sqrt` and `eval_U_real_eq_sqrt`: at `x = ±1`,
 `Complex.sqrt (x ^ 2 - 1) = 0` and `Real.sqrt (x ^ 2 - 1) = 0`, whereas `U_n(±1) ≠ 0`. -/
 theorem eval_U_sqrt_binet_sharpness_at_pm_one (n : ℕ) :
@@ -965,17 +995,20 @@ theorem eval_U_sqrt_binet_sharpness_at_pm_one (n : ℕ) :
       one_pow, sub_self, Real.sqrt_zero, add_zero, sub_zero, mul_zero, div_zero, ne_eq,
       mul_eq_zero, pow_eq_zero_iff', neg_eq_zero, one_ne_zero, false_and, false_or]
     exact Nat.cast_add_one_ne_zero n
+
 /-- Sharpness witness for `eval_T_real_eq_sqrt`: at `x = 0`, `n = 2`, the RHS is `0 ≠ -1`. -/
 theorem eval_T_real_sqrt_sharpness_at_zero :
     (T ℝ 2).eval 0 ≠
       ((0 + Real.sqrt ((0 : ℝ) ^ 2 - 1)) ^ 2 + (0 - Real.sqrt ((0 : ℝ) ^ 2 - 1)) ^ 2) / 2 := by
   rw [T_two, Real.sqrt_eq_zero_of_nonpos (by norm_num)]; norm_num
+
 /-- Sharpness witness for `chebyshevC_eq_sum_binomial`: at `k = 0`, the RHS vanishes while
 `C ℚ 0 = 2`. -/
 theorem chebyshevC_zero_ne_sum_binomial :
     C ℚ 0 ≠ (0 : ℚ[X]) * ∑ j ∈ Finset.range (0 / 2 + 1),
       Polynomial.C ((-1 : ℚ) ^ j / ((0 - j : ℕ) : ℚ) * ((0 - j).choose j : ℚ)) *
         X ^ (0 - 2 * j) := by simp
+
 /-- Sharpness witness for `two_dvd_evenRecipLift_U_of_odd`: `¬ 2 ∣ evenRecipLift 2 (U ℤ 2)`. -/
 theorem not_two_dvd_evenRecipLift_U_two : ¬ (2 : ℤ[X]) ∣ evenRecipLift 2 (U ℤ 2) := by
   rintro ⟨Q, hQ⟩

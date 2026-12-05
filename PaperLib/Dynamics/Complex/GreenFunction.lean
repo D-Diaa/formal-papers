@@ -51,27 +51,35 @@ namespace Complex
 /-- Univariate polynomial hull of $K \subseteq \mathbb{C}$. -/
 def polynomialHull (K : Set ℂ) : Set ℂ :=
   {z : ℂ | ∀ (Q : ℂ[X]) (c : ℝ), (∀ w ∈ K, ‖Q.eval w‖ ≤ c) → ‖Q.eval z‖ ≤ c}
+
 /-- Definitional unfolding of `Complex.polynomialHull`. -/
 theorem polynomialHull_def (K : Set ℂ) :
     polynomialHull K =
       {z : ℂ | ∀ (Q : ℂ[X]) (c : ℝ), (∀ w ∈ K, ‖Q.eval w‖ ≤ c) → ‖Q.eval z‖ ≤ c} := rfl
+
 /-- Membership characterization for `Complex.polynomialHull`. -/
 @[simp, grind =] theorem mem_polynomialHull_iff {K : Set ℂ} {z : ℂ} :
     z ∈ polynomialHull K ↔ ∀ (Q : ℂ[X]) (c : ℝ), (∀ w ∈ K, ‖Q.eval w‖ ≤ c) → ‖Q.eval z‖ ≤ c :=
   Iff.rfl
+
 /-- Every subset $K \subseteq \mathbb{C}$ is contained in its polynomial hull. -/
 theorem subset_polynomialHull (K : Set ℂ) : K ⊆ polynomialHull K := fun _ hz _ _ hc ↦ hc _ hz
+
 /-- `Complex.polynomialHull` is monotone with respect to set inclusion. -/
 theorem polynomialHull_mono {K L : Set ℂ} (hKL : K ⊆ L) : polynomialHull K ⊆ polynomialHull L :=
   fun _ hz Q c hc ↦ hz Q c fun w hw ↦ hc w (hKL hw)
+
 /-- A subset $K \subseteq \mathbb{C}$ is polynomially convex if `polynomialHull K ⊆ K`. -/
 def IsPolynomiallyConvex (K : Set ℂ) : Prop := polynomialHull K ⊆ K
+
 /-- Definitional unfolding of `Complex.IsPolynomiallyConvex`. -/
 theorem isPolynomiallyConvex_def (K : Set ℂ) : IsPolynomiallyConvex K = (polynomialHull K ⊆ K) :=
   rfl
+
 /-- Characterization of `Complex.IsPolynomiallyConvex`. -/
 @[simp, grind =] theorem isPolynomiallyConvex_iff {K : Set ℂ} :
     IsPolynomiallyConvex K ↔ polynomialHull K ⊆ K := Iff.rfl
+
 /-- Bridge between `Complex.polynomialHull` and `TauCeti.polynomialHull` on $\mathbb{C}^1$. -/
 theorem mem_polynomialHull_iff_tauCeti {K : Set ℂ} {z : ℂ} :
     z ∈ polynomialHull K ↔
@@ -90,6 +98,7 @@ theorem mem_polynomialHull_iff_tauCeti {K : Set ℂ} {z : ℂ} :
     hz (e p) c fun w hw ↦ (heval p w) ▸ hp (fun _ ↦ w) (mem_image_of_mem _ hw),
     fun hz Q c hQ ↦ heval_symm Q z ▸
       hz (e.symm Q) c (by rintro _ ⟨w, hw, rfl⟩; rw [heval_symm Q w]; exact hQ w hw)⟩
+
 /-- Equivalence between `Complex.IsPolynomiallyConvex` and `TauCeti.IsPolynomiallyConvex`. -/
 theorem isPolynomiallyConvex_iff_tauCeti {K : Set ℂ} :
     IsPolynomiallyConvex K ↔ TauCeti.IsPolynomiallyConvex ((fun z (_ : Unit) ↦ z) '' K) := by
@@ -99,13 +108,16 @@ theorem isPolynomiallyConvex_iff_tauCeti {K : Set ℂ} :
     hinj.mem_set_image.mp (hK (mem_polynomialHull_iff_tauCeti.mp hz))⟩
   have hfeq : f = fun _ : Unit ↦ f () := funext fun u ↦ congr_arg f (Subsingleton.elim u ())
   rw [hfeq] at hf ⊢; exact mem_image_of_mem _ (hK (mem_polynomialHull_iff_tauCeti.mpr hf))
+
 /-- Arbitrary intersections of polynomially convex sets in $\mathbb{C}$ are polynomially convex. -/
 theorem isPolynomiallyConvex_iInter {κ : Sort*} {K : κ → Set ℂ}
     (hK : ∀ i, IsPolynomiallyConvex (K i)) : IsPolynomiallyConvex (⋂ i, K i) :=
   fun _ hz ↦ mem_iInter.mpr fun i ↦ hK i (polynomialHull_mono (iInter_subset K i) hz)
+
 /-- Every polynomial sublevel set $\{z \in \mathbb{C} \mid \lVert Q(z) \rVert \le c\}$ is convex. -/
 theorem isPolynomiallyConvex_setOf_norm_eval_le (Q : ℂ[X]) (c : ℝ) :
     IsPolynomiallyConvex {z : ℂ | ‖Q.eval z‖ ≤ c} := fun _ hz ↦ hz Q c fun _ hw ↦ hw
+
 /-- Supremum characterization of `Complex.polynomialHull` on nonempty compact sets. -/
 theorem mem_polynomialHull_iff_forall_norm_eval_le_sSup {K : Set ℂ} (hK_comp : IsCompact K)
     (hK_ne : K.Nonempty) {z : ℂ} :
@@ -115,24 +127,29 @@ theorem mem_polynomialHull_iff_forall_norm_eval_le_sSup {K : Set ℂ} (hK_comp :
     le_csSup (hK_comp.image Q.continuous.norm).bddAbove (mem_image_of_mem _ hw),
     fun hz Q c hc ↦ (hz Q).trans (csSup_le (hK_ne.image _)
       (by rintro _ ⟨w, hw, rfl⟩; exact hc w hw))⟩
+
 /-- Supremum membership rule for nonempty compact polynomially convex subsets of $\mathbb{C}$. -/
 theorem IsPolynomiallyConvex.mem_of_forall_norm_eval_le_sSup {K : Set ℂ}
     (hK : IsPolynomiallyConvex K) (hK_comp : IsCompact K) (hK_ne : K.Nonempty) {z : ℂ}
     (hz : ∀ Q : ℂ[X], ‖Q.eval z‖ ≤ sSup ((fun w ↦ ‖Q.eval w‖) '' K)) : z ∈ K :=
   hK ((mem_polynomialHull_iff_forall_norm_eval_le_sSup hK_comp hK_ne).mpr hz)
+
 /-- Every closed disc $\overline{B}(z_0, r) \subseteq \mathbb{C}$ is polynomially convex. -/
 theorem isPolynomiallyConvex_closedBall (z₀ : ℂ) (r : ℝ) :
     IsPolynomiallyConvex (closedBall z₀ r) := by
   have heq : closedBall z₀ r = {z : ℂ | ‖(X - C z₀).eval z‖ ≤ r} := by
     ext z; simp [mem_closedBall, dist_eq_norm]
   exact heq ▸ isPolynomiallyConvex_setOf_norm_eval_le (X - C z₀) r
+
 /-- By the maximum modulus principle, $0 \in \mathrm{polynomialHull}(S^1)$. -/
 theorem mem_polynomialHull_sphere_zero_one : (0 : ℂ) ∈ polynomialHull (sphere (0 : ℂ) 1) :=
   fun Q _ hc ↦ norm_le_of_forall_mem_frontier_norm_le isBounded_ball Q.differentiable.diffContOnCl
     ((frontier_ball (0 : ℂ) one_ne_zero).symm ▸ hc) (subset_closure (mem_ball_self zero_lt_one))
+
 /-- The unit circle $S^1 \subseteq \mathbb{C}$ is not polynomially convex. -/
 theorem not_isPolynomiallyConvex_sphere_zero_one : ¬ IsPolynomiallyConvex (sphere (0 : ℂ) 1) :=
   fun hconv ↦ by have h := hconv mem_polynomialHull_sphere_zero_one; simp at h
+
 /-- Witnesses for `Complex.IsPolynomiallyConvex`: $\overline{B}(0, 1)$ vs $S^1$. -/
 theorem exists_isPolynomiallyConvex_and_not_isPolynomiallyConvex :
     (∃ K : Set ℂ, K.Nonempty ∧ IsCompact K ∧ IsPolynomiallyConvex K) ∧
@@ -150,34 +167,44 @@ namespace Polynomial
 /-- Explicit escape radius $R_P > 2$ of $P \in \mathbb{C}[X]$ (with $0 / 0 = 0$ when $P = 0$). -/
 noncomputable def escapeRadius (P : ℂ[X]) : ℝ :=
   max 2 ((2 * ∑ k ∈ Finset.range P.natDegree, ‖P.coeff k‖ + 4) / ‖P.leadingCoeff‖) + 1
+
 /-- Definitional unfolding of `Polynomial.escapeRadius`. -/
 theorem escapeRadius_def (P : ℂ[X]) :
     P.escapeRadius =
       max 2 ((2 * ∑ k ∈ Finset.range P.natDegree, ‖P.coeff k‖ + 4) / ‖P.leadingCoeff‖) + 1 := rfl
+
 /-- For every $P \in \mathbb{C}[X]$, $2 < R_P$. -/
 theorem two_lt_escapeRadius (P : ℂ[X]) : 2 < P.escapeRadius := by
   rw [escapeRadius_def]
   linarith [le_max_left 2
     ((2 * ∑ k ∈ Finset.range P.natDegree, ‖P.coeff k‖ + 4) / ‖P.leadingCoeff‖)]
+
 /-- For every $P \in \mathbb{C}[X]$, $1 < R_P$. -/
 theorem one_lt_escapeRadius (P : ℂ[X]) : 1 < P.escapeRadius := by linarith [P.two_lt_escapeRadius]
+
 /-- For every $P \in \mathbb{C}[X]$, $0 < R_P$. -/
 theorem escapeRadius_pos (P : ℂ[X]) : 0 < P.escapeRadius := by linarith [P.two_lt_escapeRadius]
+
 /-- The escape radius of the zero polynomial equals $3$. -/
 @[simp, grind =] theorem escapeRadius_zero : (0 : ℂ[X]).escapeRadius = 3 := by
   simp [escapeRadius_def]; norm_num
+
 /-- Escape radius of a constant polynomial $C(c) \in \mathbb{C}[X]$ (with $R_0 = 3$ at $c = 0$). -/
 theorem escapeRadius_C (c : ℂ) : (C c).escapeRadius = max 2 (4 / ‖c‖) + 1 := by
   simp [escapeRadius_def]
+
 /-- Filled Julia set $K(P)$ of bounded forward orbits of $P \in \mathbb{C}[X]$. -/
 def filledJuliaSet (P : ℂ[X]) : Set ℂ :=
   {z : ℂ | Bornology.IsBounded (Set.range fun n : ℕ ↦ P.eval^[n] z)}
+
 /-- Definitional unfolding of `Polynomial.filledJuliaSet`. -/
 theorem filledJuliaSet_def (P : ℂ[X]) :
     P.filledJuliaSet = {z : ℂ | Bornology.IsBounded (Set.range fun n : ℕ ↦ P.eval^[n] z)} := rfl
+
 /-- Membership characterization for `Polynomial.filledJuliaSet`. -/
 @[simp, grind =] theorem mem_filledJuliaSet_iff {P : ℂ[X]} {z : ℂ} :
     z ∈ P.filledJuliaSet ↔ Bornology.IsBounded (Set.range fun n : ℕ ↦ P.eval^[n] z) := Iff.rfl
+
 /-- Every constant polynomial $C(c) \in \mathbb{C}[X]$ has filled Julia set $\mathbb{C}$. -/
 @[simp] theorem filledJuliaSet_C (c : ℂ) : (C c).filledJuliaSet = Set.univ := by
   refine eq_univ_of_forall fun z ↦ mem_filledJuliaSet_iff.mpr
@@ -189,24 +216,32 @@ theorem filledJuliaSet_def (P : ℂ[X]) :
     | zero => simp
     | succ k _ => rw [Function.iterate_succ_apply', eval_C]
   rw [hconst]; exact mem_insert_of_mem z (mem_singleton c)
+
 /-- The zero polynomial has filled Julia set $\mathbb{C}$. -/
 @[simp] theorem filledJuliaSet_zero : (0 : ℂ[X]).filledJuliaSet = Set.univ := by
   simpa only [C_0] using filledJuliaSet_C 0
+
 /-- Escaping set $I(P) := \mathbb{C} \setminus K(P)$ of $P \in \mathbb{C}[X]$. -/
 def escapingSet (P : ℂ[X]) : Set ℂ := (P.filledJuliaSet)ᶜ
+
 /-- Definitional unfolding of `Polynomial.escapingSet`. -/
 theorem escapingSet_def (P : ℂ[X]) : P.escapingSet = (P.filledJuliaSet)ᶜ := rfl
+
 /-- Membership characterization for `Polynomial.escapingSet`. -/
 @[simp, grind =] theorem mem_escapingSet_iff {P : ℂ[X]} {z : ℂ} :
     z ∈ P.escapingSet ↔ z ∉ P.filledJuliaSet := Iff.rfl
+
 /-- The complement of the filled Julia set $K(P)$ is the escaping set $I(P)$. -/
 @[simp] theorem compl_filledJuliaSet (P : ℂ[X]) : (P.filledJuliaSet)ᶜ = P.escapingSet := rfl
+
 /-- The complement of the escaping set $I(P)$ is the filled Julia set $K(P)$. -/
 @[simp] theorem compl_escapingSet (P : ℂ[X]) : (P.escapingSet)ᶜ = P.filledJuliaSet :=
   compl_compl P.filledJuliaSet
+
 /-- `Polynomial.filledJuliaSet` and `Polynomial.escapingSet` are disjoint. -/
 theorem disjoint_filledJuliaSet_escapingSet (P : ℂ[X]) :
     Disjoint P.filledJuliaSet P.escapingSet := disjoint_compl_right
+
 /-- The filled Julia set $K(P)$ and escaping set $I(P)$ partition $\mathbb{C}$. -/
 @[simp] theorem filledJuliaSet_union_escapingSet (P : ℂ[X]) :
     P.filledJuliaSet ∪ P.escapingSet = Set.univ := union_compl_self P.filledJuliaSet
@@ -217,6 +252,7 @@ section EscapeEstimates
 private lemma leadingCoeff_norm_pos_of_one_le_natDegree {P : ℂ[X]} (hd : 1 ≤ P.natDegree) :
     0 < ‖P.leadingCoeff‖ :=
   norm_pos_iff.mpr (leadingCoeff_ne_zero.mpr fun h0 ↦ by rw [h0, natDegree_zero] at hd; omega)
+
 private lemma norm_eval_sub_leadingCoeff_mul_pow_le {P : ℂ[X]} (hd : 1 ≤ P.natDegree) {z : ℂ}
     (hz : 1 ≤ ‖z‖) : ‖P.eval z - P.leadingCoeff * z ^ P.natDegree‖ ≤
       (∑ k ∈ Finset.range P.natDegree, ‖P.coeff k‖) * ‖z‖ ^ (P.natDegree - 1) := by
@@ -228,6 +264,7 @@ private lemma norm_eval_sub_leadingCoeff_mul_pow_le {P : ℂ[X]} (hd : 1 ≤ P.n
   have hk_lt : k < P.natDegree := Finset.mem_range.mp hk
   rw [norm_mul, norm_pow]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hz (by omega)) (norm_nonneg _)
+
 private lemma coeff_sum_and_four_le_of_escapeRadius_le {P : ℂ[X]} (hd : 1 ≤ P.natDegree) {z : ℂ}
     (hz : P.escapeRadius ≤ ‖z‖) :
     2 * (∑ k ∈ Finset.range P.natDegree, ‖P.coeff k‖) + 4 ≤ ‖P.leadingCoeff‖ * ‖z‖ := by
@@ -238,6 +275,7 @@ private lemma coeff_sum_and_four_le_of_escapeRadius_le {P : ℂ[X]} (hd : 1 ≤ 
   have hdiv : (2 * ∑ k ∈ Finset.range P.natDegree, ‖P.coeff k‖ + 4) / ‖P.leadingCoeff‖ ≤ ‖z‖ :=
     hmax.trans (by linarith)
   simpa only [mul_comm] using (div_le_iff₀ ha).mp hdiv
+
 private lemma norm_eval_sub_leading_le_half {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ}
     (hz : P.escapeRadius ≤ ‖z‖) : ‖P.eval z - P.leadingCoeff * z ^ P.natDegree‖ ≤
       (1 / 2 : ℝ) * ‖P.leadingCoeff‖ * ‖z‖ ^ P.natDegree := by
@@ -249,6 +287,7 @@ private lemma norm_eval_sub_leading_le_half {P : ℂ[X]} (hd : 2 ≤ P.natDegree
         mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg (norm_nonneg z) _)
     _ = (1 / 2 : ℝ) * ‖P.leadingCoeff‖ * ‖z‖ ^ P.natDegree := by
         rw [mul_assoc, ← pow_succ', Nat.sub_add_cancel (by omega)]
+
 /-- Lower dominant-term bound outside $R_P$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem half_norm_leadingCoeff_mul_pow_le_norm_eval {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ}
     (hz : P.escapeRadius ≤ ‖z‖) :
@@ -256,6 +295,7 @@ theorem half_norm_leadingCoeff_mul_pow_le_norm_eval {P : ℂ[X]} (hd : 2 ≤ P.n
   have htri := norm_add_le (P.eval z) (P.leadingCoeff * z ^ P.natDegree - P.eval z)
   rw [add_sub_cancel, norm_sub_rev, norm_mul, norm_pow] at htri
   linarith [norm_eval_sub_leading_le_half hd hz]
+
 /-- Upper dominant-term bound outside $R_P$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem norm_eval_le_three_halves_norm_leadingCoeff_mul_pow {P : ℂ[X]} (hd : 2 ≤ P.natDegree)
     {z : ℂ} (hz : P.escapeRadius ≤ ‖z‖) :
@@ -264,6 +304,7 @@ theorem norm_eval_le_three_halves_norm_leadingCoeff_mul_pow {P : ℂ[X]} (hd : 2
     (P.eval z - P.leadingCoeff * z ^ P.natDegree)
   rw [add_sub_cancel, norm_mul, norm_pow] at htri
   linarith [norm_eval_sub_leading_le_half hd hz]
+
 /-- Doubling expansion $2 \lVert z \rVert \le \lVert P(z) \rVert$ outside $R_P$ ($d \ge 2$). -/
 theorem two_mul_norm_le_norm_eval {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ}
     (hz : P.escapeRadius ≤ ‖z‖) : 2 * ‖z‖ ≤ ‖P.eval z‖ := by
@@ -277,6 +318,7 @@ theorem two_mul_norm_le_norm_eval {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ
         mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (P.one_lt_escapeRadius.le.trans hz) hd)
           (by positivity)
     _ ≤ ‖P.eval z‖ := half_norm_leadingCoeff_mul_pow_le_norm_eval hd hz
+
 /-- Orbit growth $2^n \lVert z \rVert \le \lVert P^{[n]}(z) \rVert$ outside $R_P$ ($d \ge 2$). -/
 theorem two_pow_mul_norm_le_norm_iterate_eval {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ}
     (hz : P.escapeRadius ≤ ‖z‖) (n : ℕ) : 2 ^ n * ‖z‖ ≤ ‖P.eval^[n] z‖ := by
@@ -288,6 +330,7 @@ theorem two_pow_mul_norm_le_norm_iterate_eval {P : ℂ[X]} (hd : 2 ≤ P.natDegr
         (mul_le_mul (one_le_pow₀ (by norm_num)) hz P.escapeRadius_pos.le (by positivity)).trans ih
     rw [Function.iterate_succ_apply', pow_succ', mul_assoc]
     exact (mul_le_mul_of_nonneg_left ih (by norm_num)).trans (two_mul_norm_le_norm_eval hd hR_le)
+
 /-- Escape-threshold criterion $z \in K(P) \iff \forall n, \lVert P^{[n]}(z) \rVert \le R_P$. -/
 theorem mem_filledJuliaSet_iff_forall_norm_iterate_le {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ} :
     z ∈ P.filledJuliaSet ↔ ∀ n : ℕ, ‖P.eval^[n] z‖ ≤ P.escapeRadius := by
@@ -305,10 +348,12 @@ theorem mem_filledJuliaSet_iff_forall_norm_iterate_le {P : ℂ[X]} (hd : 2 ≤ P
         two_pow_mul_norm_le_norm_iterate_eval hd hlt.le k
     linarith [hC (P.eval^[k + n] z) ⟨k + n, rfl⟩]
   · rintro _ ⟨n, rfl⟩; simpa [mem_closedBall, dist_zero_right] using hle n
+
 /-- Existential escape-radius characterization of $I(P)$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem mem_escapingSet_iff_exists_escapeRadius_lt {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ} :
     z ∈ P.escapingSet ↔ ∃ n : ℕ, P.escapeRadius < ‖P.eval^[n] z‖ := by
   rw [mem_escapingSet_iff, mem_filledJuliaSet_iff_forall_norm_iterate_le hd]; push Not; rfl
+
 /-- Escape criterion $z \in I(P) \iff \lim_{n \to \infty} \lVert P^{[n]}(z) \rVert = +\infty$. -/
 theorem mem_escapingSet_iff_tendsto_norm_atTop {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ} :
     z ∈ P.escapingSet ↔ Tendsto (fun n : ℕ ↦ ‖P.eval^[n] z‖) atTop atTop := by
@@ -341,9 +386,11 @@ section InvarianceAndTopology
   rintro _ ⟨_ | n, rfl⟩
   · exact Or.inl (mem_singleton z)
   · exact Or.inr ⟨n, (Function.iterate_succ_apply P.eval n z).symm⟩
+
 /-- Complete invariance $P^{-1}(I(P)) = I(P)$ for every $P \in \mathbb{C}[X]$. -/
 @[simp] theorem preimage_escapingSet (P : ℂ[X]) : P.eval ⁻¹' P.escapingSet = P.escapingSet := by
   rw [escapingSet_def, preimage_compl, preimage_filledJuliaSet]
+
 /-- Polynomial composition-iterate invariance $K(P^{[m]}) = K(P)$ for $m \ge 1$. -/
 theorem filledJuliaSet_polyIterate (P : ℂ[X]) {m : ℕ} (hm : 1 ≤ m) :
     (P.polyIterate m).filledJuliaSet = P.filledJuliaSet := by
@@ -358,11 +405,13 @@ theorem filledJuliaSet_polyIterate (P : ℂ[X]) {m : ℕ} (hm : 1 ≤ m) :
   rw [(Nat.mod_add_div n m).symm, Function.iterate_add_apply, Function.iterate_mul]
   exact mem_biUnion (Finset.mem_range.mpr (Nat.mod_lt n (by omega)))
     (mem_image_of_mem _ (hC ⟨n / m, rfl⟩))
+
 private lemma ringInverse_linear_cancel {a : ℂ} (ha : a ≠ 0) (b z : ℂ) :
     Ring.inverse a * (a * z + b) + -Ring.inverse a * b = z := by
   rw [Ring.inverse_eq_inv]
   calc a⁻¹ * (a * z + b) + -a⁻¹ * b = a⁻¹ * a * z + (a⁻¹ * b - a⁻¹ * b) := by ring
     _ = z := by rw [inv_mul_cancel₀ ha, one_mul, sub_self, add_zero]
+
 private lemma mapsTo_filledJuliaSet_of_isLinearConjugacy {P Q : ℂ[X]} {a b : ℂ}
     (h : P.IsLinearConjugacy Q a b) :
     Set.MapsTo (fun z : ℂ ↦ a * z + b) P.filledJuliaSet Q.filledJuliaSet := by
@@ -372,6 +421,7 @@ private lemma mapsTo_filledJuliaSet_of_isLinearConjugacy {P Q : ℂ[X]} {a b : �
   refine ⟨‖a‖ * C + ‖b‖, ?_⟩
   rintro _ ⟨n, rfl⟩; dsimp only; rw [← h.iterate_eval_eq n z]
   exact (norm_add_le _ _).trans (by rw [norm_mul]; gcongr; exact hC _ ⟨n, rfl⟩)
+
 /-- Affine-conjugacy preimage invariance $(z \mapsto a z + b)^{-1}(K(Q)) = K(P)$. -/
 theorem IsLinearConjugacy.preimage_filledJuliaSet {P Q : ℂ[X]} {a b : ℂ}
     (h : P.IsLinearConjugacy Q a b) :
@@ -380,6 +430,7 @@ theorem IsLinearConjugacy.preimage_filledJuliaSet {P Q : ℂ[X]} {a b : ℂ}
   have hz' : Ring.inverse a * (a * z + b) + -Ring.inverse a * b ∈ P.filledJuliaSet :=
     mapsTo_filledJuliaSet_of_isLinearConjugacy h.symm hz
   rwa [ringInverse_linear_cancel h.1.ne_zero b z] at hz'
+
 /-- Affine-conjugacy equivariance $(z \mapsto a z + b)(K(P)) = K(Q)$. -/
 theorem IsLinearConjugacy.image_filledJuliaSet {P Q : ℂ[X]} {a b : ℂ}
     (h : P.IsLinearConjugacy Q a b) :
@@ -388,17 +439,20 @@ theorem IsLinearConjugacy.image_filledJuliaSet {P Q : ℂ[X]} {a b : ℂ}
     ⟨a⁻¹ * (w - b),
       by dsimp; rw [← mul_assoc, mul_inv_cancel₀ h.1.ne_zero, one_mul, sub_add_cancel]⟩
   rw [← h.preimage_filledJuliaSet, hsurj.image_preimage]
+
 /-- Sublevel-intersection representation of $K(P)$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem filledJuliaSet_eq_iInter {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     P.filledJuliaSet = ⋂ n : ℕ, {z : ℂ | ‖(P.polyIterate n).eval z‖ ≤ P.escapeRadius} := by
   ext z
   simp only [mem_filledJuliaSet_iff_forall_norm_iterate_le hd, mem_iInter, mem_ofPred_eq,
     eval_polyIterate]
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, $K(P) \subseteq \overline{B}(0, R_P)$. -/
 theorem filledJuliaSet_subset_closedBall {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     P.filledJuliaSet ⊆ closedBall 0 P.escapeRadius := fun _ hz ↦ by
   simpa [mem_closedBall, dist_zero_right] using
     (mem_filledJuliaSet_iff_forall_norm_iterate_le hd).mp hz 0
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, the filled Julia set $K(P)$ is nonempty. -/
 theorem filledJuliaSet_nonempty {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     P.filledJuliaSet.Nonempty := by
@@ -408,32 +462,39 @@ theorem filledJuliaSet_nonempty {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
   have hfix : Function.IsFixedPt P.eval z₀ := sub_eq_zero.mp (by simpa [IsRoot.def] using hz₀)
   refine ⟨z₀, mem_filledJuliaSet_iff.mpr ((Bornology.isBounded_singleton (x := z₀)).subset ?_)⟩
   rintro _ ⟨n, rfl⟩; exact mem_singleton_iff.mpr (hfix.iterate n)
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, the filled Julia set $K(P)$ is closed in $\mathbb{C}$. -/
 theorem isClosed_filledJuliaSet {P : ℂ[X]} (hd : 2 ≤ P.natDegree) : IsClosed P.filledJuliaSet :=
   filledJuliaSet_eq_iInter hd ▸
     isClosed_iInter fun n ↦ isClosed_le (P.polyIterate n).continuous.norm continuous_const
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, the filled Julia set $K(P)$ is bounded in $\mathbb{C}$. -/
 theorem isBounded_filledJuliaSet {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     Bornology.IsBounded P.filledJuliaSet :=
   isBounded_closedBall.subset (filledJuliaSet_subset_closedBall hd)
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, the filled Julia set $K(P)$ is compact. -/
 theorem isCompact_filledJuliaSet {P : ℂ[X]} (hd : 2 ≤ P.natDegree) : IsCompact P.filledJuliaSet :=
   (isCompact_closedBall 0 P.escapeRadius).of_isClosed_subset
     (isClosed_filledJuliaSet hd) (filledJuliaSet_subset_closedBall hd)
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, the filled Julia set $K(P)$ is polynomially convex. -/
 theorem isPolynomiallyConvex_filledJuliaSet {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     Complex.IsPolynomiallyConvex P.filledJuliaSet :=
   filledJuliaSet_eq_iInter hd ▸ Complex.isPolynomiallyConvex_iInter fun n ↦
     Complex.isPolynomiallyConvex_setOf_norm_eval_le (P.polyIterate n) P.escapeRadius
+
 /-- Supremum polynomial-convexity criterion for $K(P)$ when $\mathrm{natDegree}(P) \ge 2$. -/
 theorem mem_filledJuliaSet_of_forall_norm_eval_le_sSup {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ}
     (hz : ∀ Q : ℂ[X], ‖Q.eval z‖ ≤ sSup ((fun w ↦ ‖Q.eval w‖) '' P.filledJuliaSet)) :
     z ∈ P.filledJuliaSet :=
   (isPolynomiallyConvex_filledJuliaSet hd).mem_of_forall_norm_eval_le_sSup
     (isCompact_filledJuliaSet hd) (filledJuliaSet_nonempty hd) hz
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, the escaping set $I(P)$ is open in $\mathbb{C}$. -/
 theorem isOpen_escapingSet {P : ℂ[X]} (hd : 2 ≤ P.natDegree) : IsOpen P.escapingSet :=
   (isClosed_filledJuliaSet hd).isOpen_compl
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, the escaping set $I(P)$ is nonempty. -/
 theorem escapingSet_nonempty {P : ℂ[X]} (hd : 2 ≤ P.natDegree) : P.escapingSet.Nonempty := by
   refine ⟨((P.escapeRadius + 1 : ℝ) : ℂ),
@@ -456,6 +517,7 @@ private lemma preimage_iterate_fatouSet_subset {g : ℂ → ℂ} (hg : Different
   | succ k ih =>
     rw [Function.iterate_succ, preimage_comp]
     exact (preimage_mono ih).trans (preimage_fatouSet_subset hg)
+
 /-- For entire $g$, attracting $p$-cycles have $\mathcal{A}_p(g, z_0) \subseteq \mathcal{F}(g)$. -/
 theorem IsAttractingPeriodicPt.cycleAttractingBasin_subset_fatouSet {g : ℂ → ℂ} {p : ℕ} {z₀ : ℂ}
     (hg : Differentiable ℂ g) (hper : IsAttractingPeriodicPt g p z₀) :
@@ -479,6 +541,7 @@ theorem IsAttractingPeriodicPt.cycleAttractingBasin_subset_fatouSet {g : ℂ →
   refine preimage_iterate_fatouSet_subset hg (p * N + (p - j)) ?_
   change g^[p * N + (p - j)] z ∈ fatouSet g
   rw [Function.iterate_add_apply, Function.iterate_mul]; exact hball_fatou hN
+
 /-- For entire $g$, attracting fixed points have $\mathcal{A}(g, z_0) \subseteq \mathcal{F}(g)$. -/
 theorem IsAttractingFixedPt.attractingBasin_subset_fatouSet {g : ℂ → ℂ} {z₀ : ℂ}
     (hg : Differentiable ℂ g) (hfix : IsAttractingFixedPt g z₀) :
@@ -511,6 +574,7 @@ private lemma escapingSet_subset_fatouSet {P : ℂ[X]} (hd : 2 ≤ P.natDegree) 
       rw [Function.iterate_succ, preimage_comp]
       exact (preimage_mono ih).trans (Dynamics.preimage_fatouSet_subset P.differentiable)
   exact hiter N (hW_fatou hN)
+
 private lemma frontier_filledJuliaSet_subset_juliaSet {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     frontier P.filledJuliaSet ⊆ Dynamics.juliaSet P.eval := by
   intro z₀ hz₀
@@ -527,6 +591,7 @@ private lemma frontier_filledJuliaSet_subset_juliaSet {P : ℂ[X]} (hd : 2 ≤ P
       {z₀} (singleton_subset_iff.mpr hz₀V) isCompact_singleton (P.escapeRadius + 1)).exists
     linarith [hk z₀ (mem_singleton z₀),
       (mem_filledJuliaSet_iff_forall_norm_iterate_le hd).mp hz₀_K (φ k)]
+
 /-- Fatou decomposition $\mathcal{F}(P) = \mathrm{int}(K(P)) \cup I(P)$ for degree $d \ge 2$. -/
 theorem fatouSet_eval_eq {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     Dynamics.fatouSet P.eval = interior P.filledJuliaSet ∪ P.escapingSet := by
@@ -541,6 +606,7 @@ theorem fatouSet_eval_eq {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
       (Dynamics.mem_juliaSet_iff.mp
         (frontier_filledJuliaSet_subset_juliaSet hd ⟨subset_closure hzK, hz_nint⟩)) hz)
   · exact Or.inr hzK
+
 /-- Boundary identity $\mathcal{J}(P) = \partial K(P)$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem juliaSet_eval_eq_frontier_filledJuliaSet {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     Dynamics.juliaSet P.eval = frontier P.filledJuliaSet := by
@@ -548,6 +614,7 @@ theorem juliaSet_eval_eq_frontier_filledJuliaSet {P : ℂ[X]} (hd : 2 ≤ P.natD
   rw [Dynamics.mem_juliaSet_iff, fatouSet_eval_eq hd, mem_union, mem_escapingSet_iff, not_or,
     Classical.not_not] at hz
   exact ⟨subset_closure hz.2, hz.1⟩
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, the polynomial Julia set $\mathcal{J}(P)$ is nonempty. -/
 theorem juliaSet_eval_nonempty {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     (Dynamics.juliaSet P.eval).Nonempty := by
@@ -555,12 +622,14 @@ theorem juliaSet_eval_nonempty {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
   refine ⟨filledJuliaSet_nonempty hd, fun huniv ↦ ?_⟩
   obtain ⟨w, hw⟩ := escapingSet_nonempty hd
   exact (mem_escapingSet_iff.mp hw) (huniv ▸ mem_univ w)
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, the polynomial Julia set $\mathcal{J}(P)$ is compact. -/
 theorem isCompact_juliaSet_eval {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     IsCompact (Dynamics.juliaSet P.eval) :=
   juliaSet_eval_eq_frontier_filledJuliaSet hd ▸
     (isCompact_filledJuliaSet hd).of_isClosed_subset isClosed_frontier
       (frontier_subset_closure.trans (isClosed_filledJuliaSet hd).closure_eq.subset)
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, $\mathrm{int}(\mathcal{J}(P)) = \emptyset$. -/
 theorem interior_juliaSet_eval {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     interior (Dynamics.juliaSet P.eval) = ∅ := by
@@ -577,33 +646,43 @@ section DynamicalGreen
 /-- Escape-rate approximant $g_{P,n}(z) := d^{-n} \log \max(1, \lVert P^{[n]}(z) \rVert)$. -/
 noncomputable def greenApprox (P : ℂ[X]) (n : ℕ) (z : ℂ) : ℝ :=
   ((P.natDegree : ℝ)⁻¹) ^ n * Real.log (max 1 ‖P.eval^[n] z‖)
+
 /-- Definitional unfolding of `Polynomial.greenApprox`. -/
 theorem greenApprox_def (P : ℂ[X]) (n : ℕ) (z : ℂ) :
     P.greenApprox n z = ((P.natDegree : ℝ)⁻¹) ^ n * Real.log (max 1 ‖P.eval^[n] z‖) := rfl
+
 /-- The $0$-th escape-rate approximant equals $\log \max(1, \lVert z \rVert)$. -/
 @[simp, grind =] theorem greenApprox_zero (P : ℂ[X]) (z : ℂ) :
     P.greenApprox 0 z = Real.log (max 1 ‖z‖) := by simp [greenApprox_def]
+
 /-- Every escape-rate approximant `Polynomial.greenApprox` is nonnegative on $\mathbb{C}$. -/
 theorem greenApprox_nonneg (P : ℂ[X]) (n : ℕ) (z : ℂ) : 0 ≤ P.greenApprox n z :=
   mul_nonneg (by positivity) (Real.log_nonneg (le_max_left 1 _))
+
 private lemma continuous_log_max_one_norm : Continuous (fun w : ℂ ↦ Real.log (max 1 ‖w‖)) :=
   Real.continuousOn_log.comp_continuous (continuous_const.max continuous_norm)
     fun w ↦ ne_of_gt (zero_lt_one.trans_le (le_max_left 1 ‖w‖))
+
 /-- Every escape-rate approximant `Polynomial.greenApprox` is continuous on $\mathbb{C}$. -/
 theorem continuous_greenApprox (P : ℂ[X]) (n : ℕ) : Continuous (P.greenApprox n) :=
   continuous_const.mul (continuous_log_max_one_norm.comp (P.continuous.iterate n))
+
 /-- Dynamical Green's function $G_P(z) := \lim_{n \to \infty} g_{P,n}(z)$ on $\mathbb{C}$. -/
 noncomputable def dynamicalGreen (P : ℂ[X]) (z : ℂ) : ℝ :=
   limUnder atTop (fun n : ℕ ↦ P.greenApprox n z)
+
 /-- Definitional unfolding of `Polynomial.dynamicalGreen`. -/
 theorem dynamicalGreen_def (P : ℂ[X]) (z : ℂ) :
     P.dynamicalGreen z = limUnder atTop (fun n : ℕ ↦ P.greenApprox n z) := rfl
+
 /-- Pointwise convergence evaluation rule for `Polynomial.dynamicalGreen`. -/
 theorem dynamicalGreen_eq_of_tendsto {P : ℂ[X]} {z : ℂ} {l : ℝ}
     (h : Tendsto (fun n : ℕ ↦ P.greenApprox n z) atTop (𝓝 l)) :
     P.dynamicalGreen z = l := h.limUnder_eq
+
 private noncomputable def greenStep (P : ℂ[X]) (w : ℂ) : ℝ :=
   (P.natDegree : ℝ)⁻¹ * Real.log (max 1 ‖P.eval w‖) - Real.log (max 1 ‖w‖)
+
 private lemma greenApprox_eq_add_sum (P : ℂ[X]) (n : ℕ) (z : ℂ) :
     P.greenApprox n z = Real.log (max 1 ‖z‖) +
       ∑ k ∈ Finset.range n, ((P.natDegree : ℝ)⁻¹) ^ k * greenStep P (P.eval^[k] z) := by
@@ -614,6 +693,7 @@ private lemma greenApprox_eq_add_sum (P : ℂ[X]) (n : ℕ) (z : ℂ) :
         ((P.natDegree : ℝ)⁻¹) ^ n * greenStep P (P.eval^[n] z) := by
       simp only [greenApprox_def, greenStep, pow_succ, Function.iterate_succ_apply']; ring
     rw [Finset.sum_range_succ]; linarith
+
 private lemma abs_log_le_two_mul_of_le_half {x δ : ℝ} (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 2)
     (hlo : 1 - δ ≤ x) (hhi : x ≤ 1 + δ) : |Real.log x| ≤ 2 * δ := by
   have hx_pos : 0 < x := by linarith
@@ -622,6 +702,7 @@ private lemma abs_log_le_two_mul_of_le_half {x δ : ℝ} (hδ0 : 0 ≤ δ) (hδ 
     (sub_le_sub_right hinv_le 1)
   rw [Real.log_inv] at hlog_inv
   exact abs_le.mpr ⟨by linarith, (Real.log_le_sub_one_of_pos hx_pos).trans (by linarith)⟩
+
 private lemma norm_greenStep_sub_inv_mul_log_leadingCoeff_le {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     ∃ R ≥ P.escapeRadius, ∃ C ≥ 0, ∀ w : ℂ, R ≤ ‖w‖ →
       ‖greenStep P w - (P.natDegree : ℝ)⁻¹ * Real.log ‖P.leadingCoeff‖‖ ≤ C / ‖w‖ := by
@@ -676,6 +757,7 @@ private lemma norm_greenStep_sub_inv_mul_log_leadingCoeff_le {P : ℂ[X]} (hd : 
           (abs_log_le_two_mul_of_le_half (div_nonneg hC₀_nonneg hw_pos.le) hδ_half hq_lo hq_hi)
           (by positivity)
     _ = (2 * C₀ / P.natDegree) / ‖w‖ := by dsimp [δ]; ring
+
 private lemma exists_norm_greenStep_le {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     ∃ M ≥ 0, ∀ w : ℂ, ‖greenStep P w‖ ≤ M := by
   obtain ⟨R, hR, C, hC0, hfar⟩ := norm_greenStep_sub_inv_mul_log_leadingCoeff_le hd
@@ -697,9 +779,11 @@ private lemma exists_norm_greenStep_le {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     have hM₂ : ‖greenStep P w‖ ≤ M₂ :=
       htri.trans (by dsimp [M₂]; gcongr; exact (hfar w hw.le).trans hdiv)
     exact hM₂.trans ((le_max_right M₁ M₂).trans (le_max_right 0 _))
+
 private lemma inv_natDegree_lt_one {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     (P.natDegree : ℝ)⁻¹ < 1 :=
   inv_lt_one_of_one_lt₀ (by exact_mod_cast (by omega : 1 < P.natDegree))
+
 private lemma summable_greenStep_series {P : ℂ[X]} (hd : 2 ≤ P.natDegree) (z : ℂ) :
     Summable (fun k : ℕ ↦ ((P.natDegree : ℝ)⁻¹) ^ k * greenStep P (P.eval^[k] z)) := by
   obtain ⟨M, _, hM⟩ := exists_norm_greenStep_le hd
@@ -707,12 +791,14 @@ private lemma summable_greenStep_series {P : ℂ[X]} (hd : 2 ≤ P.natDegree) (z
     ((summable_geometric_of_lt_one (by positivity) (inv_natDegree_lt_one hd)).mul_left M) fun k ↦ ?_
   rw [norm_mul, norm_pow, Real.norm_of_nonneg (by positivity), mul_comm]
   exact mul_le_mul_of_nonneg_right (hM _) (by positivity)
+
 private lemma dynamicalGreen_eq_log_add_tsum {P : ℂ[X]} (hd : 2 ≤ P.natDegree) (z : ℂ) :
     P.dynamicalGreen z = Real.log (max 1 ‖z‖) +
       ∑' k : ℕ, ((P.natDegree : ℝ)⁻¹) ^ k * greenStep P (P.eval^[k] z) := by
   refine dynamicalGreen_eq_of_tendsto ?_
   rw [_root_.funext fun n ↦ greenApprox_eq_add_sum P n z]
   exact tendsto_const_nhds.add (summable_greenStep_series hd z).hasSum.tendsto_sum_nat
+
 /-- Uniform convergence $g_{P,n} \to G_P$ on $\mathbb{C}$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem tendstoUniformly_greenApprox {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     TendstoUniformly (fun n z ↦ P.greenApprox n z) P.dynamicalGreen atTop := by
@@ -726,19 +812,23 @@ theorem tendstoUniformly_greenApprox {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
   intro ε hε; filter_upwards [htsum ε hε] with n hn z
   simpa only [dynamicalGreen_eq_log_add_tsum hd z, greenApprox_eq_add_sum P n z, dist_add_left]
     using hn z
+
 /-- Pointwise convergence $g_{P,n}(z) \to G_P(z)$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem tendsto_greenApprox {P : ℂ[X]} (hd : 2 ≤ P.natDegree) (z : ℂ) :
     Tendsto (fun n : ℕ ↦ P.greenApprox n z) atTop (𝓝 (P.dynamicalGreen z)) :=
   (tendstoUniformly_greenApprox hd).tendsto_at z
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, `Polynomial.dynamicalGreen` is continuous on $\mathbb{C}$. -/
 theorem continuous_dynamicalGreen {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     Continuous P.dynamicalGreen :=
   (tendstoUniformly_greenApprox hd).continuous
     (Eventually.of_forall P.continuous_greenApprox).frequently
+
 /-- For $\mathrm{natDegree}(P) \ge 2$, $G_P(z) \ge 0$ for all $z \in \mathbb{C}$. -/
 theorem dynamicalGreen_nonneg {P : ℂ[X]} (hd : 2 ≤ P.natDegree) (z : ℂ) :
     0 ≤ P.dynamicalGreen z :=
   ge_of_tendsto (tendsto_greenApprox hd z) (Eventually.of_forall fun n ↦ P.greenApprox_nonneg n z)
+
 /-- Functional equation $G_P(P(z)) = d \cdot G_P(z)$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem dynamicalGreen_eval {P : ℂ[X]} (hd : 2 ≤ P.natDegree) (z : ℂ) :
     P.dynamicalGreen (P.eval z) = (P.natDegree : ℝ) * P.dynamicalGreen z := by
@@ -749,12 +839,14 @@ theorem dynamicalGreen_eval {P : ℂ[X]} (hd : 2 ≤ P.natDegree) (z : ℂ) :
     rw [← mul_assoc, ← mul_assoc, mul_inv_cancel₀ hd_ne, one_mul]
   refine dynamicalGreen_eq_of_tendsto ?_; simp only [hshift]
   exact ((tendsto_add_atTop_iff_nat 1).mpr (tendsto_greenApprox hd z)).const_mul _
+
 /-- Iterated functional equation $G_P(P^{[k]}(z)) = d^k G_P(z)$ ($\mathrm{natDegree}(P) \ge 2$). -/
 theorem dynamicalGreen_iterate_eval {P : ℂ[X]} (hd : 2 ≤ P.natDegree) (k : ℕ) (z : ℂ) :
     P.dynamicalGreen (P.eval^[k] z) = (P.natDegree : ℝ) ^ k * P.dynamicalGreen z := by
   induction k with
   | zero => simp
   | succ k ih => rw [Function.iterate_succ_apply', dynamicalGreen_eval hd, ih, pow_succ', mul_assoc]
+
 /-- Composition-iterate invariance $G_{P^{[m]}}(z) = G_P(z)$ for degree $d \ge 2$ and $m \ge 1$. -/
 theorem dynamicalGreen_polyIterate {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {m : ℕ} (hm : 1 ≤ m)
     (z : ℂ) : (P.polyIterate m).dynamicalGreen z = P.dynamicalGreen z := by
@@ -765,6 +857,7 @@ theorem dynamicalGreen_polyIterate {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {m : �
   refine dynamicalGreen_eq_of_tendsto ?_; simp only [happrox]
   exact (tendsto_greenApprox hd z).comp
     (StrictMono.tendsto_atTop fun _ _ hab ↦ Nat.mul_lt_mul_of_pos_left hab (by omega))
+
 private lemma dynamicalGreen_le_of_isLinearConjugacy {P Q : ℂ[X]} {a b : ℂ}
     (hlin : P.IsLinearConjugacy Q a b) (hd : 2 ≤ P.natDegree) (z : ℂ) :
     Q.dynamicalGreen (a * z + b) ≤ P.dynamicalGreen z := by
@@ -790,6 +883,7 @@ private lemma dynamicalGreen_le_of_isLinearConjugacy {P Q : ℂ[X]} {a b : ℂ}
         (inv_natDegree_lt_one hd)).mul_const (Real.log K)).add (tendsto_greenApprox hd z)
   exact le_of_tendsto_of_tendsto (tendsto_greenApprox (hlin.natDegree_eq ▸ hd) (a * z + b)) hrhs
     (Eventually.of_forall hstep)
+
 /-- Affine-conjugacy invariance $G_Q(a z + b) = G_P(z)$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem IsLinearConjugacy.dynamicalGreen_eq {P Q : ℂ[X]} {a b : ℂ}
     (hlin : P.IsLinearConjugacy Q a b) (hd : 2 ≤ P.natDegree) (z : ℂ) :
@@ -797,6 +891,7 @@ theorem IsLinearConjugacy.dynamicalGreen_eq {P Q : ℂ[X]} {a b : ℂ}
   refine le_antisymm (dynamicalGreen_le_of_isLinearConjugacy hlin hd z) ?_
   have hrev := dynamicalGreen_le_of_isLinearConjugacy hlin.symm (hlin.natDegree_eq ▸ hd) (a * z + b)
   rwa [ringInverse_linear_cancel hlin.1.ne_zero b z] at hrev
+
 private lemma dynamicalGreen_pos_of_mem_escapingSet {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ}
     (hz : z ∈ P.escapingSet) : 0 < P.dynamicalGreen z := by
   obtain ⟨M, _, hM⟩ := exists_norm_greenStep_le hd
@@ -821,6 +916,7 @@ private lemma dynamicalGreen_pos_of_mem_escapingSet {P : ℂ[X]} (hd : 2 ≤ P.n
   have hd_pow : (0 : ℝ) < (P.natDegree : ℝ) ^ N :=
     pow_pos (by exact_mod_cast (by omega : 0 < P.natDegree)) N
   by_contra hle; push Not at hle; linarith [mul_nonpos_of_nonneg_of_nonpos hd_pow.le hle]
+
 /-- Zero-locus characterization $G_P(z) = 0 \iff z \in K(P)$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem dynamicalGreen_eq_zero_iff {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ} :
     P.dynamicalGreen z = 0 ↔ z ∈ P.filledJuliaSet := by
@@ -835,11 +931,13 @@ theorem dynamicalGreen_eq_zero_iff {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : �
   · simpa only [zero_mul] using
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity)
         (inv_natDegree_lt_one hd)).mul_const (Real.log P.escapeRadius)
+
 /-- Positivity characterization $0 < G_P(z) \iff z \in I(P)$ for $\mathrm{natDegree}(P) \ge 2$. -/
 theorem dynamicalGreen_pos_iff {P : ℂ[X]} (hd : 2 ≤ P.natDegree) {z : ℂ} :
     0 < P.dynamicalGreen z ↔ z ∈ P.escapingSet := by
   rw [mem_escapingSet_iff, ← dynamicalGreen_eq_zero_iff hd]
   exact ⟨fun h ↦ h.ne', fun hne ↦ lt_of_le_of_ne (dynamicalGreen_nonneg hd z) (Ne.symm hne)⟩
+
 /-- Pole asymptotic $G_P(z) - \log \lVert z \rVert - \frac{\log \lVert a_d \rVert}{d - 1} \to 0$. -/
 theorem tendsto_dynamicalGreen_sub_log_norm {P : ℂ[X]} (hd : 2 ≤ P.natDegree) :
     Tendsto (fun z : ℂ ↦ P.dynamicalGreen z - Real.log ‖z‖ -
@@ -889,6 +987,7 @@ theorem tendsto_dynamicalGreen_sub_log_norm {P : ℂ[X]} (hd : 2 ≤ P.natDegree
     _ ≤ ∑' k : ℕ, (d⁻¹) ^ k * (C / ‖z‖) :=
         Summable.tsum_le_tsum hterm_le hsum_diff (hgeom.mul_right _)
     _ = ((∑' k : ℕ, (d⁻¹) ^ k) * C) / ‖z‖ := by rw [tsum_mul_right, mul_div_assoc]
+
 /-- Monic pole asymptotic $G_P(z) - \log \lVert z \rVert \to 0$ as $\lVert z \rVert \to \infty$. -/
 theorem tendsto_dynamicalGreen_sub_log_norm_of_monic {P : ℂ[X]} (hd : 2 ≤ P.natDegree)
     (hmon : P.Monic) :
@@ -896,11 +995,13 @@ theorem tendsto_dynamicalGreen_sub_log_norm_of_monic {P : ℂ[X]} (hd : 2 ≤ P.
   have h := tendsto_dynamicalGreen_sub_log_norm hd
   rw [hmon.leadingCoeff, norm_one, Real.log_one, zero_div] at h
   simpa only [sub_zero] using h
+
 private lemma iterate_eval_X_pow (d n : ℕ) (z : ℂ) :
     ((X ^ d : ℂ[X]).eval)^[n] z = z ^ (d ^ n) := by
   induction n with
   | zero => simp
   | succ n ih => rw [Function.iterate_succ_apply', ih, eval_pow, eval_X, ← pow_mul, ← pow_succ]
+
 /-- For every integer $d \ge 2$, $K(X^d) = \overline{B}(0, 1)$. -/
 theorem filledJuliaSet_X_pow {d : ℕ} (hd : 2 ≤ d) :
     (X ^ d : ℂ[X]).filledJuliaSet = closedBall 0 1 := by
@@ -918,10 +1019,12 @@ theorem filledJuliaSet_X_pow {d : ℕ} (hd : 2 ≤ d) :
   · rintro _ ⟨n, rfl⟩; dsimp only
     rw [iterate_eval_X_pow, mem_closedBall, dist_zero_right, norm_pow]
     exact pow_le_one₀ (norm_nonneg z) hz
+
 /-- For every integer $d \ge 2$, $I(X^d) = \{z \in \mathbb{C} \mid 1 < \lVert z \rVert\}$. -/
 theorem escapingSet_X_pow {d : ℕ} (hd : 2 ≤ d) :
     (X ^ d : ℂ[X]).escapingSet = {z : ℂ | 1 < ‖z‖} := by
   ext z; simp [mem_escapingSet_iff, filledJuliaSet_X_pow hd, mem_closedBall, dist_zero_right]
+
 /-- For every integer $d \ge 2$, $G_{X^d}(z) = \log \max(1, \lVert z \rVert)$ on $\mathbb{C}$. -/
 theorem dynamicalGreen_X_pow {d : ℕ} (hd : 2 ≤ d) (z : ℂ) :
     (X ^ d : ℂ[X]).dynamicalGreen z = Real.log (max 1 ‖z‖) := by
@@ -935,6 +1038,7 @@ theorem dynamicalGreen_X_pow {d : ℕ} (hd : 2 ≤ d) (z : ℂ) :
     rw [hmax_pow, Real.log_pow, Nat.cast_pow, ← mul_assoc, inv_pow,
       inv_mul_cancel₀ (pow_ne_zero n hd_ne), one_mul]
   refine dynamicalGreen_eq_of_tendsto ?_; simp only [happrox]; exact tendsto_const_nhds
+
 /-- Witness on $X^2$: $0 \in K(X^2)$, $G_{X^2}(0) = 0$, $2 \in I(X^2)$, $G_{X^2}(2) = \log 2$. -/
 theorem filledJuliaSet_and_dynamicalGreen_X_sq :
     (0 : ℂ) ∈ (X ^ 2 : ℂ[X]).filledJuliaSet ∧

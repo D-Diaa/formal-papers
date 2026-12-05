@@ -51,11 +51,14 @@ open _root_.GenContFract
 
 private def wordToSeq (w : List ℕ) (c : ℕ → ℕ) (j : ℕ) : ℕ :=
   if j = 0 then 0 else if h : j - 1 < w.length then w[j - 1] else c (j - w.length)
+
 private lemma wordToSeq_lt {w : List ℕ} (c : ℕ → ℕ) {i : ℕ} (hi : i < w.length) :
     wordToSeq w c (i + 1) = w[i] := by simp [wordToSeq, hi]
+
 private lemma wordToSeq_ge {w : List ℕ} (c : ℕ → ℕ) {i : ℕ} (hi : w.length ≤ i) :
     wordToSeq w c (i + 1) = c (i + 1 - w.length) := by
   simp [wordToSeq, show ¬(i < w.length) by omega]
+
 private lemma cfDenSeq_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     cfDenSeq (wordToSeq w c) w.length = wordDen w := by
   rw [cfDenSeq_eq_continuant, wordDen_def]
@@ -63,6 +66,7 @@ private lemma cfDenSeq_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
   refine List.ext_getElem (by simp) fun i h1 _ ↦ ?_
   simp only [List.getElem_map, List.getElem_range]
   exact wordToSeq_lt c (by simpa using h1)
+
 private lemma cfDenPrev_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     cfDenPrev (wordToSeq w c) w.length = wordDenPrev w := by
   rcases w.eq_nil_or_concat with rfl | ⟨u, a, rfl⟩
@@ -76,6 +80,7 @@ private lemma cfDenPrev_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     rw [wordToSeq_lt c (by
       simp
       omega), List.getElem_append_left hi]
+
 private lemma cfNumSeqInt_zero_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     cfNumSeqInt 0 (wordToSeq w c) w.length = (wordNum w : ℤ) := by
   cases w with | nil => simp | cons a t =>
@@ -89,6 +94,7 @@ private lemma cfNumSeqInt_zero_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     rw [wordToSeq_lt c (by
       simp
       omega), List.getElem_cons_succ]
+
 private lemma cfNumZeroPrev_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     cfNumZeroPrev (wordToSeq w c) w.length = (wordNumPrev w : ℤ) := by
   rcases w.eq_nil_or_concat with rfl | ⟨u, a, rfl⟩
@@ -101,6 +107,7 @@ private lemma cfNumZeroPrev_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
       rw [wordToSeq_lt c (by
         simp
         omega), wordToSeq_lt c hi, List.getElem_append_left hi]
+
 private lemma cfBranch_eq_cylinderParamEval (w : List ℕ) (c : ℕ → ℕ) (x : ℝ) :
     cfBranch w x = cylinderParamEval (wordToSeq w c) w.length x := by
   rw [cfBranch_def, cylinderParamEval_def, cfNumSeqInt_zero_wordToSeq, cfNumZeroPrev_wordToSeq,
@@ -116,9 +123,11 @@ section BoundedSets
 /-- The irrational Cantor set `F_A^∞ = {[0; c₁, c₂, …] : 1 ≤ cⱼ ≤ A}`. -/
 def boundedCFSetInf (A : ℕ) : Set ℝ :=
   {x : ℝ | ∃ c : ℕ → ℕ, (∀ j, 1 ≤ c (j + 1) ∧ c (j + 1) ≤ A) ∧ x = infEvalInt 0 c}
+
 theorem boundedCFSetInf_def (A : ℕ) :
     boundedCFSetInf A =
       {x : ℝ | ∃ c : ℕ → ℕ, (∀ j, 1 ≤ c (j + 1) ∧ c (j + 1) ≤ A) ∧ x = infEvalInt 0 c} := by rfl
+
 @[grind =] theorem mem_boundedCFSetInf_iff {A : ℕ} {x : ℝ} :
     x ∈ boundedCFSetInf A ↔
       ∃ c : ℕ → ℕ, (∀ j, 1 ≤ c (j + 1) ∧ c (j + 1) ≤ A) ∧ x = infEvalInt 0 c := by rfl
@@ -126,22 +135,27 @@ theorem boundedCFSetInf_def (A : ℕ) :
 /-- The canonical rational set with all partial quotients at most `A`. -/
 def boundedCFSetRat (A : ℕ) : Set ℝ :=
   {x : ℝ | ∃ w : List ℕ, IsCanonicalAdmissible A w ∧ x = cfBranch w 0}
+
 theorem boundedCFSetRat_def (A : ℕ) :
     boundedCFSetRat A =
       {x : ℝ | ∃ w : List ℕ, IsCanonicalAdmissible A w ∧ x = cfBranch w 0} := by rfl
+
 @[grind =] theorem mem_boundedCFSetRat_iff {A : ℕ} {x : ℝ} :
     x ∈ boundedCFSetRat A ↔
       ∃ w : List ℕ, IsCanonicalAdmissible A w ∧ x = cfBranch w 0 := by rfl
 
 /-- The compact bounded partial quotient set `F_A = F_A^∞ ∪ boundedCFSetRat A`. -/
 def boundedCFSet (A : ℕ) : Set ℝ := boundedCFSetInf A ∪ boundedCFSetRat A
+
 theorem boundedCFSet_def (A : ℕ) :
     boundedCFSet A = boundedCFSetInf A ∪ boundedCFSetRat A := by rfl
+
 @[simp, grind =] theorem mem_boundedCFSet_iff {A : ℕ} {x : ℝ} :
     x ∈ boundedCFSet A ↔ x ∈ boundedCFSetInf A ∨ x ∈ boundedCFSetRat A := by rfl
 
 /-- The real Hausdorff dimension `δ_A = (dimH F_A^∞).toReal`. -/
 noncomputable def boundedCFDim (A : ℕ) : ℝ := (dimH (boundedCFSetInf A)).toReal
+
 theorem boundedCFDim_def (A : ℕ) : boundedCFDim A = (dimH (boundedCFSetInf A)).toReal := by rfl
 
 /-- Symbolic cylinder `F_A(w)` of elements of `F_A` whose canonical expansion begins with `w`. -/
@@ -149,11 +163,13 @@ def boundedCFCylinder (A : ℕ) (w : List ℕ) : Set ℝ :=
   {x : ℝ | (∃ c : ℕ → ℕ, (∀ j, 1 ≤ c (j + 1) ∧ c (j + 1) ≤ A) ∧
       (∀ j (hj : j < w.length), c (j + 1) = w[j]) ∧ x = infEvalInt 0 c) ∨
     (∃ v : List ℕ, IsCanonicalAdmissible A v ∧ w <+: v ∧ x = cfBranch v 0)}
+
 theorem boundedCFCylinder_def (A : ℕ) (w : List ℕ) :
     boundedCFCylinder A w =
       {x : ℝ | (∃ c : ℕ → ℕ, (∀ j, 1 ≤ c (j + 1) ∧ c (j + 1) ≤ A) ∧
           (∀ j (hj : j < w.length), c (j + 1) = w[j]) ∧ x = infEvalInt 0 c) ∨
         (∃ v : List ℕ, IsCanonicalAdmissible A v ∧ w <+: v ∧ x = cfBranch v 0)} := by rfl
+
 @[grind =] theorem mem_boundedCFCylinder_iff {A : ℕ} {w : List ℕ} {x : ℝ} :
     x ∈ boundedCFCylinder A w ↔
       (∃ c : ℕ → ℕ, (∀ j, 1 ≤ c (j + 1) ∧ c (j + 1) ≤ A) ∧
@@ -164,6 +180,7 @@ theorem boundedCFCylinder_def (A : ℕ) (w : List ℕ) :
 noncomputable def boundedCFRationals (A q : ℕ) : Finset ℕ := by
   classical
   exact (Finset.Ioo 0 q).filter fun a ↦ Nat.Coprime a q ∧ (a : ℝ) / q ∈ boundedCFSet A
+
 theorem boundedCFRationals_def (A q : ℕ) :
     boundedCFRationals A q =
       @Finset.filter ℕ (fun a ↦ Nat.Coprime a q ∧ (a : ℝ) / q ∈ boundedCFSet A)
@@ -171,16 +188,19 @@ theorem boundedCFRationals_def (A q : ℕ) :
   classical
   ext a
   simp [boundedCFRationals]
+
 @[grind =] theorem mem_boundedCFRationals_iff {A q a : ℕ} :
     a ∈ boundedCFRationals A q ↔
       0 < a ∧ a < q ∧ Nat.Coprime a q ∧ (a : ℝ) / q ∈ boundedCFSet A := by
   classical
   rw [boundedCFRationals_def]
   simp [and_assoc]
+
 /-- The localized finite set `M_A(q; I) = {a ∈ M_A(q) : a / q ∈ I}`. -/
 noncomputable def boundedCFRationalsIn (A q : ℕ) (I : Set ℝ) : Finset ℕ := by
   classical
   exact (boundedCFRationals A q).filter fun a ↦ (a : ℝ) / q ∈ I
+
 theorem boundedCFRationalsIn_def (A q : ℕ) (I : Set ℝ) :
     boundedCFRationalsIn A q I =
       @Finset.filter ℕ (fun a ↦ (a : ℝ) / q ∈ I) (Classical.decPred _)
@@ -188,27 +208,33 @@ theorem boundedCFRationalsIn_def (A q : ℕ) (I : Set ℝ) :
   classical
   ext a
   simp [boundedCFRationalsIn]
+
 @[simp, grind =] theorem mem_boundedCFRationalsIn_iff {A q a : ℕ} {I : Set ℝ} :
     a ∈ boundedCFRationalsIn A q I ↔ a ∈ boundedCFRationals A q ∧ (a : ℝ) / q ∈ I := by
   classical
   rw [boundedCFRationalsIn_def]
   simp
+
 private lemma pos_of_succ_pos {c : ℕ → ℕ} (hc : ∀ j, 1 ≤ c (j + 1)) :
     ∀ i, 1 ≤ i → 1 ≤ c i := fun i hi ↦ by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hi
   exact hc k
+
 theorem boundedCFSetInf_subset_Ioo_zero_one (A : ℕ) : boundedCFSetInf A ⊆ Ioo (0 : ℝ) 1 := by
   rintro x ⟨c, hc, rfl⟩
   have hc1 := pos_of_succ_pos fun j ↦ (hc j).1
   exact ⟨infEvalInt_zero_pos hc1, infEvalInt_zero_lt_one hc1⟩
+
 theorem boundedCFSetRat_subset_Ioo_zero_one (A : ℕ) : boundedCFSetRat A ⊆ Ioo (0 : ℝ) 1 := by
   rintro x ⟨w, hw, rfl⟩
   obtain ⟨hq2, hp1, hlt⟩ := wordDen_wordNum_bounds_of_isCanonicalWord hw.1.one_le hw.2
   rw [cfBranch_zero]
   have hq : (0 : ℝ) < wordDen w := Nat.cast_pos.mpr (by omega)
   exact ⟨div_pos (Nat.cast_pos.mpr hp1) hq, (div_lt_one hq).mpr (Nat.cast_lt.mpr hlt)⟩
+
 theorem boundedCFSet_subset_Ioo_zero_one (A : ℕ) : boundedCFSet A ⊆ Ioo (0 : ℝ) 1 :=
   union_subset (boundedCFSetInf_subset_Ioo_zero_one A) (boundedCFSetRat_subset_Ioo_zero_one A)
+
 theorem boundedCFSetInf_subset_irrational (A : ℕ) : ∀ x ∈ boundedCFSetInf A, Irrational x := by
   rintro x ⟨c, hc, rfl⟩
   exact irrational_infEvalInt 0 (pos_of_succ_pos fun j ↦ (hc j).1)
@@ -229,14 +255,18 @@ theorem boundedCFSetInf_subset_badlyApproximable (A : ℕ) :
   dsimp only
   rw [Nat.floor_natCast]
   exact (hc k).2
+
 theorem boundedCFSetInf_mono {A B : ℕ} (hAB : A ≤ B) : boundedCFSetInf A ⊆ boundedCFSetInf B := by
   rintro x ⟨c, hc, rfl⟩
   exact ⟨c, fun j ↦ ⟨(hc j).1, (hc j).2.trans hAB⟩, rfl⟩
+
 theorem boundedCFSetRat_mono {A B : ℕ} (hAB : A ≤ B) : boundedCFSetRat A ⊆ boundedCFSetRat B := by
   rintro x ⟨w, hw, rfl⟩
   exact ⟨w, hw.mono hAB, rfl⟩
+
 theorem boundedCFSet_mono {A B : ℕ} (hAB : A ≤ B) : boundedCFSet A ⊆ boundedCFSet B :=
   union_subset_union (boundedCFSetInf_mono hAB) (boundedCFSetRat_mono hAB)
+
 @[simp, grind =]
 theorem boundedCFCylinder_nil (A : ℕ) : boundedCFCylinder A [] = boundedCFSet A := by
   ext x
@@ -309,6 +339,7 @@ theorem boundedCFCylinder_eq {A : ℕ} {w : List ℕ} (hw : IsAdmissibleWord A w
       · right
         exact ⟨w ++ u, isCanonicalAdmissible_append_right hw hu, List.prefix_append w u,
           (cfBranch_append hu.1.one_le (by norm_num : (-1 / 2 : ℝ) < 0)).symm⟩
+
 theorem boundedCFSetInf_inter_boundedCFCylinder {A : ℕ} {w : List ℕ}
     (hw : IsAdmissibleWord A w) :
     boundedCFSetInf A ∩ boundedCFCylinder A w = cfBranch w '' boundedCFSetInf A := by
@@ -343,6 +374,7 @@ theorem boundedCFSetInf_inter_boundedCFCylinder {A : ℕ} {w : List ℕ}
       obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ j + 1 - w.length by omega)
       rw [hk]
       exact hc k
+
 theorem boundedCFCylinder_subset_of_isPrefix {A : ℕ} {u w : List ℕ} (h : u <+: w) :
     boundedCFCylinder A w ⊆ boundedCFCylinder A u := by
   rintro x (⟨c, hc, hpre, rfl⟩ | ⟨v, hv, hvpre, rfl⟩)
@@ -352,11 +384,13 @@ theorem boundedCFCylinder_subset_of_isPrefix {A : ℕ} {u w : List ℕ} (h : u <
     rw [hpre j (lt_of_lt_of_le hj (by simp)), List.getElem_append_left hj]
   · right
     exact ⟨v, hv, h.trans hvpre, rfl⟩
+
 theorem boundedCFCylinder_subset_cfBranch_Icc {A : ℕ} {w : List ℕ} (hw : IsAdmissibleWord A w) :
     boundedCFCylinder A w ⊆ cfBranch w '' Icc (0 : ℝ) 1 := by
   rw [boundedCFCylinder_eq hw]
   refine union_subset (fun _ ⟨_, h⟩ ↦ ⟨0, ⟨le_rfl, zero_le_one⟩,
     h.symm⟩) (image_mono ((boundedCFSet_subset_Ioo_zero_one A).trans Ioo_subset_Icc_self))
+
 private lemma isOpen_prefix_eq {α : Type*} [TopologicalSpace α] [DiscreteTopology α]
     (f : ℕ → α) (M : ℕ) : IsOpen {g : ℕ → α | ∀ i < M, g i = f i} := by
   have hEq : {g : ℕ → α | ∀ i < M, g i = f i} =
@@ -366,6 +400,7 @@ private lemma isOpen_prefix_eq {α : Type*} [TopologicalSpace α] [DiscreteTopol
   rw [hEq]
   exact (Finset.range M).finite_toSet.isOpen_biInter fun i _ ↦
     (isOpen_discrete _).preimage (continuous_apply i)
+
 private lemma diam_closedCylinder_le_inv_succ {a : ℕ → ℕ} {N : ℕ}
     (ha : ∀ j, 1 ≤ j → j ≤ N + 1 → 1 ≤ a j) :
     Metric.diam (closedCylinder a (N + 1)) ≤ 1 / ((N : ℝ) + 1) := by
@@ -431,6 +466,7 @@ theorem isCompact_boundedCFSetInf (A : ℕ) : IsCompact (boundedCFSetInf A) := b
         omega
     rw [← hrange]
     exact isCompact_range hcont
+
 private lemma cfDigit_cfBranch_zero {w : List ℕ} (hw1 : ∀ a ∈ w, 1 ≤ a) (hcan : IsCanonicalWord w) :
     (∀ j (hj : j < w.length), cfDigit (cfBranch w 0) (j + 1) = w[j]) ∧
       (∀ k, w.length ≤ k → cfDigit (cfBranch w 0) (k + 1) = 0) := by
@@ -455,6 +491,7 @@ private lemma cfDigit_cfBranch_zero {w : List ℕ} (hw1 : ∀ a ∈ w, 1 ≤ a) 
       Nat.rec rfl (fun _ ih ↦ by rw [Function.iterate_succ_apply', ih, gaussMap_zero]) m
     rw [hiter0, gaussDigit_zero]
     rfl
+
 private lemma cfBranch_zero_mem_closedCylinder_self {w : List ℕ} (hw1 : ∀ a ∈ w, 1 ≤ a) :
     cfBranch w 0 ∈ closedCylinder (wordToSeq w (fun _ ↦ 1)) w.length := by
   have ha : ∀ j, 1 ≤ j → j ≤ w.length → 1 ≤ wordToSeq w (fun _ ↦ 1) j := fun j hj1 hj2 ↦ by
@@ -463,9 +500,11 @@ private lemma cfBranch_zero_mem_closedCylinder_self {w : List ℕ} (hw1 : ∀ a 
     exact hw1 w[i] (List.getElem_mem (by omega))
   rw [closedCylinder_eq_image ha]
   exact ⟨0, ⟨le_rfl, zero_le_one⟩, (cfBranch_eq_cylinderParamEval w (fun _ ↦ 1) 0).symm⟩
+
 private def boundedCFCodeSet (A : ℕ) : Set (ℕ → Fin (A + 1)) :=
   {f | (∀ i, (f i).1 = 0 → (f (i + 1)).1 = 0) ∧ 1 ≤ (f 0).1 ∧
     (∀ i, (f (i + 1)).1 = 0 → (f i).1 ≠ 0 → 2 ≤ (f i).1)}
+
 private lemma isClosed_boundedCFCodeSet (A : ℕ) : IsClosed (boundedCFCodeSet A) := by
   have hEq : boundedCFCodeSet A =
       (⋂ i : ℕ, (fun f : ℕ → Fin (A + 1) ↦ (f i, f (i + 1))) ⁻¹'
@@ -481,23 +520,27 @@ private lemma isClosed_boundedCFCodeSet (A : ℕ) : IsClosed (boundedCFCodeSet A
     ((isClosed_discrete _).preimage (continuous_apply 0))).inter
     (isClosed_iInter fun i ↦ (isClosed_discrete _).preimage
       ((continuous_apply i).prodMk (continuous_apply (i + 1))))
+
 private noncomputable def evalCode (A : ℕ) (f : ℕ → Fin (A + 1)) : ℝ := by
   classical
   exact if h : ∃ n, (f n).1 = 0 then
     cfBranch ((List.range (Nat.find h)).map fun i ↦ (f i).1) 0
   else infEvalInt 0 (fun j ↦ if j = 0 then 0 else (f (j - 1)).1)
+
 private lemma evalCode_of_exists {A : ℕ} {f : ℕ → Fin (A + 1)} (h : ∃ n, (f n).1 = 0) :
     evalCode A f = cfBranch ((List.range (Nat.find h)).map fun i ↦ (f i).1) 0 := by
   classical
   unfold evalCode
   split_ifs
   rfl
+
 private lemma evalCode_of_not_exists {A : ℕ} {f : ℕ → Fin (A + 1)} (h : ¬∃ n, (f n).1 = 0) :
     evalCode A f = infEvalInt 0 (fun j ↦ if j = 0 then 0 else (f (j - 1)).1) := by
   classical
   unfold evalCode
   split_ifs
   rfl
+
 private lemma continuousOn_evalCode (A : ℕ) :
     ContinuousOn (evalCode A) (boundedCFCodeSet A) := by
   classical
@@ -747,20 +790,25 @@ theorem isCompact_boundedCFCylinder {A : ℕ} {w : List ℕ} (hw : IsAdmissibleW
       change (-1 / 2 : ℝ) < x
       linarith [(boundedCFSet_subset_Ioo_zero_one A hx).1]
   exact h1.union ((isCompact_boundedCFSet A).image_of_continuousOn hcont)
+
 theorem countable_boundedCFSetRat (A : ℕ) : (boundedCFSetRat A).Countable :=
   (countable_range fun w : List ℕ ↦ cfBranch w 0).mono <| by
     rintro x ⟨w, _, rfl⟩
     exact ⟨w, rfl⟩
+
 theorem dimH_boundedCFSet_eq (A : ℕ) : dimH (boundedCFSet A) = dimH (boundedCFSetInf A) := by
   rw [boundedCFSet_def, dimH_union, (countable_boundedCFSetRat A).dimH_zero]
   simp
+
 theorem boundedCFSetInf_nonempty {A : ℕ} (hA : 1 ≤ A) : (boundedCFSetInf A).Nonempty :=
   ⟨infEvalInt 0 (fun _ ↦ 1), ⟨fun _ ↦ 1, fun _ ↦ ⟨le_rfl, hA⟩, rfl⟩⟩
+
 theorem boundedCFCylinder_nonempty {A : ℕ} (hA : 1 ≤ A) {w : List ℕ}
     (hw : IsAdmissibleWord A w) : (boundedCFCylinder A w).Nonempty := by
   obtain ⟨y, hy⟩ := boundedCFSetInf_nonempty hA
   rw [boundedCFCylinder_eq hw]
   exact ⟨cfBranch w y, Or.inr ⟨y, Or.inl hy, rfl⟩⟩
+
 theorem diam_boundedCFCylinder_le {A : ℕ} {w : List ℕ} (hw : IsAdmissibleWord A w) :
     Metric.diam (boundedCFCylinder A w) ≤ ((wordDen w : ℝ) ^ 2)⁻¹ := by
   have hbdd : Bornology.IsBounded (cfBranch w '' Icc (0 : ℝ) 1) :=
@@ -773,12 +821,14 @@ theorem diam_boundedCFCylinder_le {A : ℕ} {w : List ℕ} (hw : IsAdmissibleWor
   have hq : (0 : ℝ) < wordDen w := Nat.cast_pos.mpr (wordDen_pos hw.one_le)
   have hqp : (0 : ℝ) ≤ wordDenPrev w := Nat.cast_nonneg _
   exact inv_anti₀ (by positivity) (by nlinarith [hqp])
+
 private lemma golden_lower_three_fifths : (3 / 5 : ℝ) ≤ infEvalInt 0 (fun _ ↦ 1) := by
   have h := finEvalInt_even_lt_infEvalInt 0 (fun _ _ ↦ le_rfl) 2
   have hev : finEvalInt 0 (fun _ : ℕ ↦ 1) (2 * 2) = 3 / 5 := by
     simp [finEvalInt_def, List.range_succ]
     norm_num
   linarith
+
 private lemma two_ones_upper_two_fifths :
     infEvalInt 0 (fun j ↦ if j = 1 then 2 else 1) ≤ (2 / 5 : ℝ) := by
   let c : ℕ → ℕ := fun j ↦ if j = 1 then 2 else 1
@@ -792,6 +842,7 @@ private lemma two_ones_upper_two_fifths :
     simp [finEvalInt_def, List.range_succ, c]
     norm_num
   linarith
+
 theorem diam_boundedCFCylinder_ge {A : ℕ} (hA : 2 ≤ A) {w : List ℕ}
     (hw : IsAdmissibleWord A w) :
     (1 / 20 : ℝ) * ((wordDen w : ℝ) ^ 2)⁻¹ ≤ Metric.diam (boundedCFCylinder A w) := by
@@ -833,6 +884,7 @@ theorem diam_boundedCFCylinder_ge {A : ℕ} (hA : 2 ≤ A) {w : List ℕ}
     _ ≤ |x₀ - x₁| / (4 * (wordDen w : ℝ) ^ 2) := div_le_div_of_nonneg_right hgap (by positivity)
     _ ≤ |cfBranch w x₀ - cfBranch w x₁| := abs_cfBranch_sub_ge hw.one_le hx₀_Icc hx₁_Icc
     _ ≤ Metric.diam (boundedCFCylinder A w) := hdist_le
+
 theorem abs_sub_cfBranch_zero_le_of_mem_boundedCFCylinder {A : ℕ} {w : List ℕ}
     (hw : IsAdmissibleWord A w) {ξ : ℝ} (hξ : ξ ∈ boundedCFCylinder A w) :
     |ξ - cfBranch w 0| ≤ ((wordDen w : ℝ) ^ 2)⁻¹ := by
@@ -912,6 +964,7 @@ noncomputable def canonicalWord (A q a : ℕ) : List ℕ := by
   exact if h : a ∈ boundedCFRationals A q then
     (exists_unique_canonicalWord_of_mem_boundedCFRationals h).choose
   else []
+
 theorem canonicalWord_def (A q a : ℕ) :
     canonicalWord A q a =
       @dite (List ℕ) (a ∈ boundedCFRationals A q) (Classical.dec _)
@@ -924,24 +977,30 @@ theorem canonicalWord_def (A q a : ℕ) :
         unfold canonicalWord
         congr
   exact h.symm
+
 private lemma canonicalWord_eq_choose {A q a : ℕ} (ha : a ∈ boundedCFRationals A q) :
     canonicalWord A q a = (exists_unique_canonicalWord_of_mem_boundedCFRationals ha).choose := by
   classical
   rw [canonicalWord_def]
   split_ifs
   rfl
+
 theorem canonicalWord_isCanonicalAdmissible {A q a : ℕ} (ha : a ∈ boundedCFRationals A q) :
     IsCanonicalAdmissible A (canonicalWord A q a) := canonicalWord_eq_choose ha ▸
   (exists_unique_canonicalWord_of_mem_boundedCFRationals ha).choose_spec.1.1
+
 theorem wordNum_canonicalWord {A q a : ℕ} (ha : a ∈ boundedCFRationals A q) :
     wordNum (canonicalWord A q a) = a := canonicalWord_eq_choose ha ▸
   (exists_unique_canonicalWord_of_mem_boundedCFRationals ha).choose_spec.1.2.1
+
 theorem wordDen_canonicalWord {A q a : ℕ} (ha : a ∈ boundedCFRationals A q) :
     wordDen (canonicalWord A q a) = q := canonicalWord_eq_choose ha ▸
   (exists_unique_canonicalWord_of_mem_boundedCFRationals ha).choose_spec.1.2.2
+
 theorem cfBranch_canonicalWord_zero {A q a : ℕ} (ha : a ∈ boundedCFRationals A q) :
     cfBranch (canonicalWord A q a) 0 = (a : ℝ) / q := by
   rw [cfBranch_zero, wordNum_canonicalWord ha, wordDen_canonicalWord ha]
+
 theorem canonicalWord_eq_of_isCanonicalAdmissible {A q a : ℕ} {w : List ℕ}
     (ha : a ∈ boundedCFRationals A q) (hw : IsCanonicalAdmissible A w)
     (hp : wordNum w = a) (hq : wordDen w = q) : canonicalWord A q a = w := by
@@ -971,9 +1030,11 @@ theorem mem_boundedCFRationalsIn_cylinder_iff {A q a : ℕ} {u : List ℕ}
   · intro hpref
     exact Or.inr ⟨canonicalWord A q a, canonicalWord_isCanonicalAdmissible ha, hpref,
       (cfBranch_canonicalWord_zero ha).symm⟩
+
 private lemma wordDen_take_succ {w : List ℕ} {j : ℕ} (hj : j < w.length) :
     wordDen (w.take (j + 1)) = w[j] * wordDen (w.take j) + wordDenPrev (w.take j) := by
   rw [List.take_add_one, List.getElem?_eq_getElem hj, Option.toList_some, wordDen_append_singleton]
+
 private lemma wordDen_take_succ_sub_wordNum_take {w : List ℕ} {j : ℕ} (hj : j < w.length) :
     (wordNum (w.take j) : ℤ) * wordDen (w.take (j + 1)) -
       (wordNum (w.take (j + 1)) : ℤ) * wordDen (w.take j) = (-1 : ℤ) ^ (j + 1) := by
@@ -983,6 +1044,7 @@ private lemma wordDen_take_succ_sub_wordNum_take {w : List ℕ} {j : ℕ} (hj : 
   rw [htake, wordNumPrev_append_singleton, wordDenPrev_append_singleton, List.length_append,
     List.length_take_of_le (by omega), List.length_singleton] at hcas
   rwa [htake]
+
 private lemma word_convergent_err_eq {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) {k : ℕ}
     (hk : k ≤ w.length) :
     (wordDen (w.take k) : ℝ) * ((wordNum w : ℝ) / wordDen w) - (wordNum (w.take k) : ℝ) =
@@ -1009,6 +1071,7 @@ private lemma word_convergent_err_eq {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) 
   dsimp only [u, v] at hsub hqu_pos hdu_pos hmul
   rw [← hmul, hsub]
   field_simp [hqu_pos.ne', hdu_pos.ne']
+
 private lemma word_convergent_sign_bracket {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a)
     {j : ℕ} (hj : j < w.length) :
     let x : ℝ := (wordNum w : ℝ) / (wordDen w : ℝ)
@@ -1078,6 +1141,7 @@ private lemma word_convergent_sign_bracket {w : List ℕ} (hw : ∀ a ∈ w, 1 �
   exact ⟨hsign_j, hsign_j1, by
     rw [habs_j, habs_j1]
     exact hcomb⟩
+
 private lemma word_convergent_err_mono {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a)
     {j : ℕ} (hj : j < w.length) :
     let x : ℝ := (wordNum w : ℝ) / (wordDen w : ℝ)
@@ -1126,6 +1190,7 @@ private lemma word_convergent_err_mono {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a
       abs_one, one_pow, one_mul, abs_of_pos (one_div_pos.mpr hden_pos)]
   rw [hej1, hej]
   exact div_le_div_of_nonneg_right ht1_1 hden_pos.le
+
 private lemma best_approx_take_le_distInt {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a)
     {j n : ℕ} (hj : j < w.length) (hn1 : 1 ≤ n) (hn_lt : n < wordDen (w.take (j + 1))) (m : ℤ) :
     |(wordDen (w.take j) : ℝ) * ((wordNum w : ℝ) / wordDen w) - (wordNum (w.take j) : ℝ)| ≤

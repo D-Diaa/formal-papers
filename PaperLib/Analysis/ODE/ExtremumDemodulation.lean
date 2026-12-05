@@ -63,32 +63,42 @@ section QuadraticExtremumMap
 
 /-- Locally quadratic static map $Q(x) = y^\ast + \frac{H}{2}(x - \theta^\ast)^2$. -/
 def quadraticExtremumMap (yStar thetaStar H x : ℝ) : ℝ := yStar + (H / 2) * (x - thetaStar) ^ 2
+
 theorem quadraticExtremumMap_def (yStar thetaStar H : ℝ) :
     quadraticExtremumMap yStar thetaStar H = fun x ↦ yStar + (H / 2) * (x - thetaStar) ^ 2 := rfl
+
 @[simp, grind =] theorem quadraticExtremumMap_apply (yStar thetaStar H x : ℝ) :
     quadraticExtremumMap yStar thetaStar H x = yStar + (H / 2) * (x - thetaStar) ^ 2 := rfl
+
 theorem quadraticExtremumMap_self (yStar thetaStar H : ℝ) :
     quadraticExtremumMap yStar thetaStar H thetaStar = yStar := by simp
+
 theorem contDiff_quadraticExtremumMap {n : WithTop ℕ∞} (yStar thetaStar H : ℝ) :
     ContDiff ℝ n (quadraticExtremumMap yStar thetaStar H) := by
   rw [quadraticExtremumMap_def]; fun_prop
+
 theorem hasDerivAt_quadraticExtremumMap (yStar thetaStar H x : ℝ) :
     HasDerivAt (quadraticExtremumMap yStar thetaStar H) (H * (x - thetaStar)) x := by
   rw [quadraticExtremumMap_def]
   exact (((HasDerivAt.fun_pow ((hasDerivAt_id x).sub_const thetaStar) 2).const_mul
     (H / 2)).const_add yStar).congr_deriv (by norm_num; ring)
+
 theorem quadraticExtremumMap_le_of_nonpos {H : ℝ} (hH : H ≤ 0) (yStar thetaStar x : ℝ) :
     quadraticExtremumMap yStar thetaStar H x ≤ yStar := by
   rw [quadraticExtremumMap_apply]; nlinarith [sq_nonneg (x - thetaStar)]
+
 theorem quadraticExtremumMap_ge_of_nonneg {H : ℝ} (hH : 0 ≤ H) (yStar thetaStar x : ℝ) :
     yStar ≤ quadraticExtremumMap yStar thetaStar H x := by
   rw [quadraticExtremumMap_apply]; nlinarith [sq_nonneg (x - thetaStar)]
+
 theorem quadraticExtremumMap_lt_of_neg {H : ℝ} (hH : H < 0) (yStar thetaStar : ℝ) {x : ℝ}
     (hx : x ≠ thetaStar) : quadraticExtremumMap yStar thetaStar H x < yStar := by
   rw [quadraticExtremumMap_apply]; nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr hx)]
+
 theorem quadraticExtremumMap_gt_of_pos {H : ℝ} (hH : 0 < H) (yStar thetaStar : ℝ) {x : ℝ}
     (hx : x ≠ thetaStar) : yStar < quadraticExtremumMap yStar thetaStar H x := by
   rw [quadraticExtremumMap_apply]; nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr hx)]
+
 theorem quadraticExtremumMap_eq_iff_of_ne_zero {H : ℝ} (hH : H ≠ 0) (yStar thetaStar x : ℝ) :
     quadraticExtremumMap yStar thetaStar H x = yStar ↔ x = thetaStar := by
   rw [quadraticExtremumMap_apply]
@@ -121,32 +131,45 @@ section DitherAndDemodulators
 
 /-- The signed fundamental period $T = 2\pi / \omega$ for angular frequency $\omega$. -/
 def ditherPeriod (ω : ℝ) : ℝ := 2 * Real.pi / ω
+
 theorem ditherPeriod_def (ω : ℝ) : ditherPeriod ω = 2 * Real.pi / ω := rfl
+
 theorem ditherPeriod_pos {ω : ℝ} (hω : 0 < ω) : 0 < ditherPeriod ω := div_pos Real.two_pi_pos hω
+
 theorem ditherPeriod_neg {ω : ℝ} (hω : ω < 0) : ditherPeriod ω < 0 :=
   div_neg_of_pos_of_neg Real.two_pi_pos hω
+
 theorem ditherPeriod_ne_zero {ω : ℝ} (hω : ω ≠ 0) : ditherPeriod ω ≠ 0 :=
   div_ne_zero Real.two_pi_pos.ne' hω
+
 theorem mul_ditherPeriod {ω : ℝ} (hω : ω ≠ 0) : ω * ditherPeriod ω = 2 * Real.pi := by
   rw [ditherPeriod_def, mul_div_cancel₀ _ hω]
 
 /-- Sinusoidal dither perturbation $t \mapsto a \sin(\omega t)$. -/
 def sinusoidalDither (a ω t : ℝ) : ℝ := a * Real.sin (ω * t)
+
 theorem sinusoidalDither_def (a ω : ℝ) : sinusoidalDither a ω = fun t ↦ a * Real.sin (ω * t) := rfl
+
 @[simp, grind =] theorem sinusoidalDither_apply (a ω t : ℝ) :
     sinusoidalDither a ω t = a * Real.sin (ω * t) := rfl
+
 theorem sinusoidalDither_zero_left (ω t : ℝ) : sinusoidalDither 0 ω t = 0 := by simp
+
 theorem sinusoidalDither_zero_mid (a t : ℝ) : sinusoidalDither a 0 t = 0 := by simp
+
 theorem abs_sinusoidalDither_le (a ω t : ℝ) : |sinusoidalDither a ω t| ≤ |a| := by
   rw [sinusoidalDither_apply, abs_mul]
   exact mul_le_of_le_one_right (abs_nonneg a) (Real.abs_sin_le_one _)
+
 theorem contDiff_sinusoidalDither {n : WithTop ℕ∞} (a ω : ℝ) :
     ContDiff ℝ n (sinusoidalDither a ω) := by rw [sinusoidalDither_def]; fun_prop
+
 theorem hasDerivAt_sinusoidalDither (a ω t : ℝ) :
     HasDerivAt (sinusoidalDither a ω) (a * ω * Real.cos (ω * t)) t := by
   rw [sinusoidalDither_def]
   exact (((Real.hasDerivAt_sin (ω * t)).comp t
     ((hasDerivAt_id t).const_mul ω)).const_mul a).congr_deriv (by ring)
+
 theorem periodic_sinusoidalDither {ω : ℝ} (hω : ω ≠ 0) (a : ℝ) :
     Function.Periodic (sinusoidalDither a ω) (ditherPeriod ω) := fun t ↦ by
   simp only [sinusoidalDither_apply, mul_add, mul_ditherPeriod hω, Real.sin_add_two_pi]
@@ -154,19 +177,24 @@ theorem periodic_sinusoidalDither {ω : ℝ} (hω : ω ≠ 0) (a : ℝ) :
 /-- Output of a quadratic static map driven by a dithered error $\vartheta + a \sin(\omega t)$. -/
 def ditheredQuadraticOutput (yStar H ϑ a ω t : ℝ) : ℝ :=
   yStar + (H / 2) * (ϑ + a * Real.sin (ω * t)) ^ 2
+
 theorem ditheredQuadraticOutput_def (yStar H ϑ a ω : ℝ) : ditheredQuadraticOutput yStar H ϑ a ω =
     fun t ↦ yStar + (H / 2) * (ϑ + a * Real.sin (ω * t)) ^ 2 := rfl
+
 @[simp, grind =] theorem ditheredQuadraticOutput_apply (yStar H ϑ a ω t : ℝ) :
     ditheredQuadraticOutput yStar H ϑ a ω t = yStar + (H / 2) * (ϑ + a * Real.sin (ω * t)) ^ 2 :=
   rfl
+
 theorem quadraticExtremumMap_add_sinusoidalDither (yStar thetaStar H ϑ a ω t : ℝ) :
     quadraticExtremumMap yStar thetaStar H (thetaStar + ϑ + sinusoidalDither a ω t) =
       ditheredQuadraticOutput yStar H ϑ a ω t := by
   simp only [quadraticExtremumMap_apply, sinusoidalDither_apply, ditheredQuadraticOutput_apply]
   ring
+
 theorem contDiff_ditheredQuadraticOutput {n : WithTop ℕ∞} (yStar H ϑ a ω : ℝ) :
     ContDiff ℝ n (ditheredQuadraticOutput yStar H ϑ a ω) := by
   rw [ditheredQuadraticOutput_def]; fun_prop
+
 theorem periodic_ditheredQuadraticOutput {ω : ℝ} (hω : ω ≠ 0) (yStar H ϑ a : ℝ) :
     Function.Periodic (ditheredQuadraticOutput yStar H ϑ a ω) (ditherPeriod ω) := fun t ↦ by
   simp only [ditheredQuadraticOutput_apply, mul_add, mul_ditherPeriod hω, Real.sin_add_two_pi]
@@ -174,12 +202,16 @@ theorem periodic_ditheredQuadraticOutput {ω : ℝ} (hω : ω ≠ 0) (yStar H ϑ
 /-- Multiplicative gradient demodulator $M(t) = \frac{2}{a} \sin(\omega t)$ ($a \neq 0$ guarded).
 -/
 def gradientDemodulator (a ω t : ℝ) : ℝ := (2 / a) * Real.sin (ω * t)
+
 theorem gradientDemodulator_def (a ω : ℝ) :
     gradientDemodulator a ω = fun t ↦ (2 / a) * Real.sin (ω * t) := rfl
+
 @[simp, grind =] theorem gradientDemodulator_apply (a ω t : ℝ) :
     gradientDemodulator a ω t = (2 / a) * Real.sin (ω * t) := rfl
+
 theorem contDiff_gradientDemodulator {n : WithTop ℕ∞} (a ω : ℝ) :
     ContDiff ℝ n (gradientDemodulator a ω) := by rw [gradientDemodulator_def]; fun_prop
+
 theorem periodic_gradientDemodulator {ω : ℝ} (hω : ω ≠ 0) (a : ℝ) :
     Function.Periodic (gradientDemodulator a ω) (ditherPeriod ω) := fun t ↦ by
   simp only [gradientDemodulator_apply, mul_add, mul_ditherPeriod hω, Real.sin_add_two_pi]
@@ -187,12 +219,16 @@ theorem periodic_gradientDemodulator {ω : ℝ} (hω : ω ≠ 0) (a : ℝ) :
 /-- Multiplicative Hessian demodulator $N(t) = -\frac{8}{a^2} \cos(2\omega t)$ ($a \neq 0$ guarded).
 -/
 def hessianDemodulator (a ω t : ℝ) : ℝ := -(8 / a ^ 2) * Real.cos (2 * ω * t)
+
 theorem hessianDemodulator_def (a ω : ℝ) :
     hessianDemodulator a ω = fun t ↦ -(8 / a ^ 2) * Real.cos (2 * ω * t) := rfl
+
 @[simp, grind =] theorem hessianDemodulator_apply (a ω t : ℝ) :
     hessianDemodulator a ω t = -(8 / a ^ 2) * Real.cos (2 * ω * t) := rfl
+
 theorem contDiff_hessianDemodulator {n : WithTop ℕ∞} (a ω : ℝ) :
     ContDiff ℝ n (hessianDemodulator a ω) := by rw [hessianDemodulator_def]; fun_prop
+
 theorem periodic_hessianDemodulator {ω : ℝ} (hω : ω ≠ 0) (a : ℝ) :
     Function.Periodic (hessianDemodulator a ω) (ditherPeriod ω) := fun t ↦ by
   simp only [hessianDemodulator_apply]
@@ -206,15 +242,18 @@ section HarmonicAveraging
 /-- Power-reduction identity $2 \sin^2 x = 1 - \cos(2x)$. -/
 theorem two_mul_sin_sq (x : ℝ) : 2 * Real.sin x ^ 2 = 1 - Real.cos (2 * x) := by
   linarith [Real.cos_two_mul' x, Real.sin_sq_add_cos_sq x]
+
 /-- Product-to-sum identity $2 \sin x \cos(2x) = \sin(3x) - \sin x$. -/
 theorem two_mul_sin_mul_cos_two (x : ℝ) :
     2 * Real.sin x * Real.cos (2 * x) = Real.sin (3 * x) - Real.sin x := by
   have h1 := Real.sin_add (2 * x) x; have h2 := Real.sin_sub (2 * x) x
   rw [show (2 : ℝ) * x + x = 3 * x by ring] at h1; rw [show (2 : ℝ) * x - x = x by ring] at h2
   linarith
+
 /-- Cubic power-reduction identity $4 \sin^3 x = 3 \sin x - \sin(3x)$. -/
 theorem four_mul_sin_cube (x : ℝ) : 4 * Real.sin x ^ 3 = 3 * Real.sin x - Real.sin (3 * x) := by
   linarith [Real.sin_three_mul x]
+
 /-- Quartic product identity $4 \sin^2 x \cos(2x) = 2 \cos(2x) - \cos(4x) - 1$. -/
 theorem four_mul_sin_sq_mul_cos_two (x : ℝ) :
     4 * Real.sin x ^ 2 * Real.cos (2 * x) = 2 * Real.cos (2 * x) - Real.cos (4 * x) - 1 := by
@@ -253,8 +292,10 @@ theorem hessianDemodulator_mul_ditheredQuadraticOutput {a : ℝ} (ha : a ≠ 0)
 
 /-- Period average $T^{-1} \int_{t_0}^{t_0 + T} g(t)\,dt$ over $[t_0, t_0 + T]$. -/
 def shiftedPeriodAverage (T t₀ : ℝ) (g : ℝ → ℝ) : ℝ := T⁻¹ * ∫ t in t₀..(t₀ + T), g t
+
 theorem shiftedPeriodAverage_def (T t₀ : ℝ) (g : ℝ → ℝ) :
     shiftedPeriodAverage T t₀ g = T⁻¹ * ∫ t in t₀..(t₀ + T), g t := rfl
+
 @[simp] theorem shiftedPeriodAverage_zero_eq_periodAverage (T : ℝ) (g : ℝ → ℝ) :
     shiftedPeriodAverage T 0 g = Dynamics.periodAverage T g := by
   rw [shiftedPeriodAverage_def, zero_add, Dynamics.periodAverage_def]
@@ -282,6 +323,7 @@ theorem phaseAverage_sin_int_mul {k : ℤ} (hk : k ≠ 0) :
     intervalIntegral.integral_comp_mul_left Real.sin (Int.cast_ne_zero.mpr hk), mul_zero,
     integral_sin, Real.cos_zero, show (k : ℝ) * (2 * Real.pi) = 0 + k * (2 * Real.pi) by ring,
     Real.cos_add_int_mul_two_pi, Real.cos_zero, sub_self, smul_zero, mul_zero]
+
 /-- The phase average of $\theta \mapsto \cos(k \theta)$ vanishes for every integer $k \neq 0$. -/
 theorem phaseAverage_cos_int_mul {k : ℤ} (hk : k ≠ 0) :
     Dynamics.phaseAverage (fun θ ↦ Real.cos ((k : ℝ) * θ)) = 0 := by
@@ -289,12 +331,14 @@ theorem phaseAverage_cos_int_mul {k : ℤ} (hk : k ≠ 0) :
     intervalIntegral.integral_comp_mul_left Real.cos (Int.cast_ne_zero.mpr hk), mul_zero,
     integral_cos, Real.sin_zero, show (k : ℝ) * (2 * Real.pi) = 0 + k * (2 * Real.pi) by ring,
     Real.sin_add_int_mul_two_pi, Real.sin_zero, sub_self, smul_zero, mul_zero]
+
 theorem periodAverage_sin_int_mul_ditherPeriod {ω : ℝ} (hω : ω ≠ 0) {k : ℤ} (hk : k ≠ 0) :
     Dynamics.periodAverage (ditherPeriod ω) (fun t ↦ Real.sin ((k : ℝ) * ω * t)) = 0 := by
   rw [show (fun t ↦ Real.sin ((k : ℝ) * ω * t)) = fun t ↦ Real.sin ((k : ℝ) * (ω * t)) from
       funext fun _ ↦ by ring_nf,
     periodAverage_comp_mul_ditherPeriod hω (fun θ ↦ Real.sin ((k : ℝ) * θ)),
     phaseAverage_sin_int_mul hk]
+
 theorem periodAverage_cos_int_mul_ditherPeriod {ω : ℝ} (hω : ω ≠ 0) {k : ℤ} (hk : k ≠ 0) :
     Dynamics.periodAverage (ditherPeriod ω) (fun t ↦ Real.cos ((k : ℝ) * ω * t)) = 0 := by
   rw [show (fun t ↦ Real.cos ((k : ℝ) * ω * t)) = fun t ↦ Real.cos ((k : ℝ) * (ω * t)) from
@@ -375,31 +419,42 @@ section LowPassFilter
 /-- Predicate that $U$ solves $U'(t) = -c U(t) + c u(t)$ within $I \subseteq \mathbb{R}$. -/
 def IsLowPassFilterSolOn (c : ℝ) (u U : ℝ → ℝ) (I : Set ℝ) : Prop :=
   ∀ t ∈ I, HasDerivWithinAt U (-c * U t + c * u t) I t
+
 /-- Predicate that $U$ solves $U'(t) = -c U(t) + c u(t)$ globally on $\mathbb{R}$. -/
 def IsLowPassFilterSol (c : ℝ) (u U : ℝ → ℝ) : Prop := ∀ t, HasDerivAt U (-c * U t + c * u t) t
+
 theorem isLowPassFilterSolOn_def (c : ℝ) (u U : ℝ → ℝ) (I : Set ℝ) :
     IsLowPassFilterSolOn c u U I = ∀ t ∈ I, HasDerivWithinAt U (-c * U t + c * u t) I t := rfl
+
 @[simp, grind =] theorem isLowPassFilterSolOn_iff (c : ℝ) (u U : ℝ → ℝ) (I : Set ℝ) :
     IsLowPassFilterSolOn c u U I ↔ ∀ t ∈ I, HasDerivWithinAt U (-c * U t + c * u t) I t := Iff.rfl
+
 theorem isLowPassFilterSol_def (c : ℝ) (u U : ℝ → ℝ) :
     IsLowPassFilterSol c u U = ∀ t, HasDerivAt U (-c * U t + c * u t) t := rfl
+
 @[simp, grind =] theorem isLowPassFilterSol_iff (c : ℝ) (u U : ℝ → ℝ) :
     IsLowPassFilterSol c u U ↔ ∀ t, HasDerivAt U (-c * U t + c * u t) t := Iff.rfl
+
 theorem IsLowPassFilterSolOn.mono {c : ℝ} {u U : ℝ → ℝ} {I J : Set ℝ}
     (h : IsLowPassFilterSolOn c u U I) (hJI : J ⊆ I) : IsLowPassFilterSolOn c u U J :=
   fun t ht ↦ (h t (hJI ht)).mono hJI
+
 theorem IsLowPassFilterSol.on {c : ℝ} {u U : ℝ → ℝ} (h : IsLowPassFilterSol c u U) (I : Set ℝ) :
     IsLowPassFilterSolOn c u U I := fun t _ ↦ (h t).hasDerivWithinAt
+
 theorem isLowPassFilterSolOn_univ_iff (c : ℝ) (u U : ℝ → ℝ) :
     IsLowPassFilterSolOn c u U Set.univ ↔ IsLowPassFilterSol c u U := by
   simp only [isLowPassFilterSolOn_iff, isLowPassFilterSol_iff, mem_univ, true_imp_iff,
     hasDerivWithinAt_univ]
+
 theorem isLowPassFilterSol_const (c u₀ : ℝ) : IsLowPassFilterSol c (fun _ ↦ u₀) (fun _ ↦ u₀) :=
   fun t ↦ by rw [show -c * u₀ + c * u₀ = 0 by ring]; exact hasDerivAt_const t u₀
+
 theorem IsLowPassFilterSolOn.sub_input_eq_neg_inv_mul_deriv {c : ℝ} {u U : ℝ → ℝ} {I : Set ℝ}
     (h : IsLowPassFilterSolOn c u U I) (hc : c ≠ 0) {t : ℝ} (ht : t ∈ I)
     (hI : UniqueDiffWithinAt ℝ I t) : U t - u t = -c⁻¹ * derivWithin U I t := by
   rw [(h t ht).derivWithin hI]; field_simp [hc]; ring
+
 theorem IsLowPassFilterSol.sub_input_eq_neg_inv_mul_deriv {c : ℝ} {u U : ℝ → ℝ}
     (h : IsLowPassFilterSol c u U) (hc : c ≠ 0) (t : ℝ) : U t - u t = -c⁻¹ * deriv U t := by
   rw [(h t).deriv]; field_simp [hc]; ring
@@ -419,10 +474,12 @@ theorem IsLowPassFilterSol.sub_const_eq_mul_exp {c u₀ : ℝ} {U : ℝ → ℝ}
     rw [← hconst, ← mul_assoc, inv_mul_cancel₀ (Real.exp_ne_zero _), one_mul]
   rw [hmul, ← Real.exp_neg]; rw [show (Real.exp (-(c * t))) * (Real.exp (c * t₀) * (U t₀ - u₀)) =
     (U t₀ - u₀) * (Real.exp (-(c * t)) * Real.exp (c * t₀)) by ring, ← Real.exp_add]; congr 2; ring
+
 theorem IsLowPassFilterSol.exp_decay_of_const {c u₀ : ℝ} {U : ℝ → ℝ}
     (h : IsLowPassFilterSol c (fun _ ↦ u₀) U) (t : ℝ) :
     U t - u₀ = (U 0 - u₀) * Real.exp (-c * t) := by
   simpa only [sub_zero] using h.sub_const_eq_mul_exp 0 t
+
 /-- For strictly positive cutoff $c > 0$ and constant input $u \equiv u_0$, $U(t) \to u_0$. -/
 theorem IsLowPassFilterSol.tendsto_const_of_pos {c u₀ : ℝ} {U : ℝ → ℝ}
     (h : IsLowPassFilterSol c (fun _ ↦ u₀) U) (hc : 0 < c) : Tendsto U atTop (𝓝 u₀) := by
@@ -441,29 +498,38 @@ section GuardedLimsup
 def HasGuardedLimsupAbsLe (f : ℝ → ℝ) (B : ℝ) : Prop :=
   IsBoundedUnder (· ≤ ·) atTop (fun t ↦ |f t|) ∧
     IsCoboundedUnder (· ≤ ·) atTop (fun t ↦ |f t|) ∧ limsup (fun t ↦ |f t|) atTop ≤ B
+
 theorem hasGuardedLimsupAbsLe_def (f : ℝ → ℝ) (B : ℝ) :
     HasGuardedLimsupAbsLe f B = (IsBoundedUnder (· ≤ ·) atTop (fun t ↦ |f t|) ∧
       IsCoboundedUnder (· ≤ ·) atTop (fun t ↦ |f t|) ∧ limsup (fun t ↦ |f t|) atTop ≤ B) := rfl
+
 @[simp, grind =] theorem hasGuardedLimsupAbsLe_iff (f : ℝ → ℝ) (B : ℝ) :
     HasGuardedLimsupAbsLe f B ↔ IsBoundedUnder (· ≤ ·) atTop (fun t ↦ |f t|) ∧
       IsCoboundedUnder (· ≤ ·) atTop (fun t ↦ |f t|) ∧ limsup (fun t ↦ |f t|) atTop ≤ B := Iff.rfl
+
 theorem HasGuardedLimsupAbsLe.isBoundedUnder {f : ℝ → ℝ} {B : ℝ} (h : HasGuardedLimsupAbsLe f B) :
     IsBoundedUnder (· ≤ ·) atTop (fun t ↦ |f t|) := h.1
+
 theorem HasGuardedLimsupAbsLe.isCoboundedUnder {f : ℝ → ℝ} {B : ℝ}
     (h : HasGuardedLimsupAbsLe f B) : IsCoboundedUnder (· ≤ ·) atTop (fun t ↦ |f t|) := h.2.1
+
 theorem HasGuardedLimsupAbsLe.limsup_le {f : ℝ → ℝ} {B : ℝ} (h : HasGuardedLimsupAbsLe f B) :
     limsup (fun t ↦ |f t|) atTop ≤ B := h.2.2
+
 theorem HasGuardedLimsupAbsLe.limsup_nonneg {f : ℝ → ℝ} {B : ℝ} (h : HasGuardedLimsupAbsLe f B) :
     0 ≤ limsup (fun t ↦ |f t|) atTop :=
   le_limsup_of_frequently_le (Eventually.of_forall fun t ↦ abs_nonneg (f t)).frequently h.1
+
 theorem HasGuardedLimsupAbsLe.nonneg {f : ℝ → ℝ} {B : ℝ} (h : HasGuardedLimsupAbsLe f B) :
     0 ≤ B := h.limsup_nonneg.trans h.2.2
+
 theorem HasGuardedLimsupAbsLe.mono {f : ℝ → ℝ} {B B' : ℝ} (h : HasGuardedLimsupAbsLe f B)
     (hBB' : B ≤ B') : HasGuardedLimsupAbsLe f B' := ⟨h.1, h.2.1, h.2.2.trans hBB'⟩
 
 private lemma isCoboundedUnder_le_nonneg {α : Type*} {l : Filter α} [l.NeBot] {g : α → ℝ}
     (hg : ∀ x, 0 ≤ g x) : l.IsCoboundedUnder (· ≤ ·) g :=
   (isBoundedUnder_of_eventually_ge (a := 0) (Eventually.of_forall hg)).isCoboundedUnder_le
+
 private lemma isBoundedUnder_abs_add_dither {ϑ : ℝ → ℝ} {a ω : ℝ}
     (hb : IsBoundedUnder (· ≤ ·) atTop (fun t ↦ |ϑ t|)) :
     IsBoundedUnder (· ≤ ·) atTop (fun t ↦ |ϑ t + sinusoidalDither a ω t|) := by
@@ -481,6 +547,7 @@ theorem hasGuardedLimsupAbsLe_of_eventually_le {f : ℝ → ℝ} {B : ℝ}
 private lemma tendsto_abs_sub_zero {α : Type*} {l : Filter α} {f g : α → ℝ}
     (hfg : Tendsto (fun t ↦ f t - g t) l (𝓝 0)) : Tendsto (fun t ↦ |f t - g t|) l (𝓝 0) := by
   simpa only [abs_zero, Function.comp_def] using (continuous_abs.tendsto (0 : ℝ)).comp hfg
+
 private lemma isBoundedUnder_le_abs_of_tendsto_sub_zero {α : Type*} {l : Filter α} {f g : α → ℝ}
     (hfg : Tendsto (fun t ↦ f t - g t) l (𝓝 0)) (hg : l.IsBoundedUnder (· ≤ ·) (fun t ↦ |g t|)) :
     l.IsBoundedUnder (· ≤ ·) (fun t ↦ |f t|) := by
@@ -489,6 +556,7 @@ private lemma isBoundedUnder_le_abs_of_tendsto_sub_zero {α : Type*} {l : Filter
     (hM.and ((tendsto_abs_sub_zero hfg).eventually (ge_mem_nhds zero_lt_one))).mono fun t ⟨h1, h2⟩ ↦
       (by simpa only [add_sub_cancel] using abs_add_le (g t) (f t - g t) :
         |f t| ≤ |g t| + |f t - g t|).trans (add_le_add h1 h2)
+
 private lemma limsup_abs_le_of_tendsto_sub_zero {α : Type*} {l : Filter α} [l.NeBot] {f g : α → ℝ}
     (hfg : Tendsto (fun t ↦ f t - g t) l (𝓝 0)) (hg : l.IsBoundedUnder (· ≤ ·) (fun t ↦ |g t|)) :
     limsup (fun t ↦ |f t|) l ≤ limsup (fun t ↦ |g t|) l := by
@@ -555,6 +623,7 @@ theorem limsup_abs_add_sinusoidalDither_le {ϑ ϑPi : ℝ → ℝ} {a ω B : ℝ
     (hϑ : Tendsto (fun t ↦ ϑ t - ϑPi t) atTop (𝓝 0)) (hb : HasGuardedLimsupAbsLe ϑPi B) :
     limsup (fun t ↦ |ϑ t + sinusoidalDither a ω t|) atTop ≤ B + |a| :=
   (hasGuardedLimsupAbsLe_add_sinusoidalDither hϑ hb).2.2
+
 theorem hasGuardedLimsupAbsLe_add_sinusoidalDither_of_mul_le {ϑ ϑPi : ℝ → ℝ} {a ω C : ℝ}
     (hω : 0 < ω) (hϑ : Tendsto (fun t ↦ ϑ t - ϑPi t) atTop (𝓝 0))
     (hbound : ∀ᶠ t in atTop, ω * |ϑPi t| ≤ C) :
@@ -573,11 +642,13 @@ private lemma limsup_sq_nonneg_eq {f : ℝ → ℝ} (hf_nn : ∀ t, 0 ≤ f t)
   rwa [show (fun t ↦ (max (f t) 0) ^ 2) = fun t ↦ f t ^ 2 from
     funext fun t ↦ by rw [max_eq_left (hf_nn t)],
     max_eq_left (le_limsup_of_frequently_le (Eventually.of_forall hf_nn).frequently hf_bdd)] at hmap
+
 private lemma abs_ditheredQuadraticOutput_sub (yStar H a ω : ℝ) (ϑ : ℝ → ℝ) :
     (fun t ↦ |ditheredQuadraticOutput yStar H (ϑ t) a ω t - yStar|) =
       fun t ↦ (|H| / 2) * |ϑ t + sinusoidalDither a ω t| ^ 2 := funext fun t ↦ by
   simp only [ditheredQuadraticOutput_apply, sinusoidalDither_apply, add_sub_cancel_left,
     abs_mul, abs_div, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_pow]
+
 private lemma limsup_abs_quadratic_eq_mul_sq {ϑ : ℝ → ℝ} {yStar H a ω : ℝ}
     (hb : IsBoundedUnder (· ≤ ·) atTop (fun t ↦ |ϑ t + sinusoidalDither a ω t|)) :
     limsup (fun t ↦ |ditheredQuadraticOutput yStar H (ϑ t) a ω t - yStar|) atTop =
@@ -669,10 +740,13 @@ theorem limsup_abs_ditheredQuadraticOutput_zero {ω : ℝ} (hω : ω ≠ 0) (ySt
 
 /-- Canonical two-parameter asymptotic filter: $a \to 0$ ($a \neq 0$) and $\omega \to +\infty$. -/
 def twoParamAsympFilter : Filter (ℝ × ℝ) := 𝓝[≠] (0 : ℝ) ×ˢ atTop
+
 theorem twoParamAsympFilter_def : twoParamAsympFilter = 𝓝[≠] (0 : ℝ) ×ˢ atTop := rfl
+
 /-- `twoParamAsympFilter` is non-bot (`NeBot`). -/
 instance instNeBotTwoParamAsympFilter : twoParamAsympFilter.NeBot := by
   rw [twoParamAsympFilter_def]; exact prod_neBot.mpr ⟨inferInstance, inferInstance⟩
+
 /-- Explicit $\delta$-$\omega_0$ characterization of `twoParamAsympFilter`. -/
 theorem eventually_twoParamAsympFilter_iff {P : ℝ × ℝ → Prop} :
     (∀ᶠ p in twoParamAsympFilter, P p) ↔
@@ -692,12 +766,15 @@ theorem eventually_twoParamAsympFilter_iff {P : ℝ × ℝ → Prop} :
 /-- Guarded two-parameter asymptotic order along `twoParamAsympFilter`. -/
 def HasGuardedAsymptoticOrderTwo (F : ℝ → ℝ → ℝ → ℝ) (G : ℝ → ℝ → ℝ) : Prop :=
   ∃ K ≥ 0, ∀ᶠ p : ℝ × ℝ in twoParamAsympFilter, HasGuardedLimsupAbsLe (F p.1 p.2) (K * |G p.1 p.2|)
+
 theorem hasGuardedAsymptoticOrderTwo_def (F : ℝ → ℝ → ℝ → ℝ) (G : ℝ → ℝ → ℝ) :
     HasGuardedAsymptoticOrderTwo F G = (∃ K ≥ 0, ∀ᶠ p : ℝ × ℝ in twoParamAsympFilter,
       HasGuardedLimsupAbsLe (F p.1 p.2) (K * |G p.1 p.2|)) := rfl
+
 @[simp, grind =] theorem hasGuardedAsymptoticOrderTwo_iff (F : ℝ → ℝ → ℝ → ℝ) (G : ℝ → ℝ → ℝ) :
     HasGuardedAsymptoticOrderTwo F G ↔ ∃ K ≥ 0, ∀ᶠ p : ℝ × ℝ in twoParamAsympFilter,
       HasGuardedLimsupAbsLe (F p.1 p.2) (K * |G p.1 p.2|) := Iff.rfl
+
 /-- Bridge to `Asymptotics.IsBigO`: guarded two-parameter asymptotic order implies
 $\limsup_{t \to \infty} |F(a, \omega, t)| = O(G(a, \omega))$ along `twoParamAsympFilter`. -/
 theorem HasGuardedAsymptoticOrderTwo.isBigO_limsup {F : ℝ → ℝ → ℝ → ℝ} {G : ℝ → ℝ → ℝ}
@@ -708,11 +785,13 @@ theorem HasGuardedAsymptoticOrderTwo.isBigO_limsup {F : ℝ → ℝ → ℝ → 
   exact ⟨K, hev.mono fun p hp ↦ by
     rw [Real.norm_eq_abs, abs_of_nonneg hp.limsup_nonneg, Function.uncurry_apply_pair,
       Real.norm_eq_abs]; exact hp.2.2⟩
+
 theorem hasGuardedAsymptoticOrderTwo_of_eventually_le {F : ℝ → ℝ → ℝ → ℝ} {G : ℝ → ℝ → ℝ}
     {K : ℝ} (hK : 0 ≤ K)
     (h : ∀ᶠ p : ℝ × ℝ in twoParamAsympFilter, ∀ᶠ t in atTop, |F p.1 p.2 t| ≤ K * |G p.1 p.2|) :
     HasGuardedAsymptoticOrderTwo F G :=
   ⟨K, hK, h.mono fun _ hp ↦ hasGuardedLimsupAbsLe_of_eventually_le hp⟩
+
 private lemma eventually_snd_pos_twoParam : ∀ᶠ p : ℝ × ℝ in twoParamAsympFilter, 0 < p.2 :=
   eventually_twoParamAsympFilter_iff.mpr ⟨1, one_pos, 1, fun _ _ _ _ hω ↦ by linarith⟩
 
@@ -760,11 +839,13 @@ theorem exists_isLowPassFilterSol_witness (c : ℝ) :
   ⟨fun t ↦ 1 + Real.exp (-c * t), by simp; norm_num, fun t ↦
     (((Real.hasDerivAt_exp (-c * t)).comp t
       ((hasDerivAt_id t).const_mul (-c))).const_add (1 : ℝ)).congr_deriv (by ring)⟩
+
 /-- Negative witness for `IsLowPassFilterSol`: for $c \neq 0$, a constant $U_0 \neq u_0$ fails. -/
 theorem not_isLowPassFilterSol_const_ne {c u₀ U₀ : ℝ} (hc : c ≠ 0) (hne : U₀ ≠ u₀) :
     ¬ IsLowPassFilterSol c (fun _ ↦ u₀) (fun _ ↦ U₀) := fun h ↦ by
   have hd : (0 : ℝ) = -c * U₀ + c * u₀ := (hasDerivAt_const 0 U₀).unique (h 0)
   exact hne (sub_eq_zero.mp ((mul_eq_zero.mp (by linarith : c * (U₀ - u₀) = 0)).resolve_left hc))
+
 /-- Positive witness for `HasGuardedLimsupAbsLe`: $f(t) = \frac{1}{10} \sin(10 t)$. -/
 theorem exists_hasGuardedLimsupAbsLe_witness :
     ∃ f : ℝ → ℝ, f (Real.pi / 20) = 1 / 10 ∧ HasGuardedLimsupAbsLe f (1 / 10) := by
@@ -774,20 +855,24 @@ theorem exists_hasGuardedLimsupAbsLe_witness :
         abs_sinusoidalDither_le (1 / 10) 10 t)⟩
   simp only [sinusoidalDither_apply]
   rw [show (10 : ℝ) * (Real.pi / 20) = Real.pi / 2 by ring, Real.sin_pi_div_two, mul_one]
+
 private lemma not_eventually_abs_le (a : ℝ) : ¬ ∀ᶠ t : ℝ in atTop, |t| ≤ a := fun ha ↦ by
   rcases eventually_atTop.mp ha with ⟨M, hM⟩
   linarith [hM (max M (|a| + 1)) (le_max_left _ _), le_max_right M (|a| + 1),
     le_abs_self a, le_abs_self (max M (|a| + 1))]
+
 /-- Mathlib's totalized `sInf ∅ = 0` gives `Filter.limsup (fun t : ℝ ↦ |t|) atTop = 0`. -/
 theorem limsup_abs_id_eq_zero : limsup (fun t : ℝ ↦ |t|) atTop = 0 := by
   have hempty : {a : ℝ | ∀ᶠ t in atTop, |t| ≤ a} = ∅ := by
     ext a; simp only [Set.mem_ofPred_eq, mem_empty_iff_false, iff_false]
     exact not_eventually_abs_le a
   change sInf {a : ℝ | ∀ᶠ t in atTop, |t| ≤ a} = 0; rw [hempty, Real.sInf_empty]
+
 /-- Negative witness showing the boundedness guard is essential: `id` fails
 `HasGuardedLimsupAbsLe id B` for every $B \in \mathbb{R}$, despite `limsup_abs_id_eq_zero`. -/
 theorem not_hasGuardedLimsupAbsLe_id (B : ℝ) : ¬ HasGuardedLimsupAbsLe id B := fun h ↦
   let ⟨M, hM⟩ := h.1; not_eventually_abs_le M (by simpa only [eventually_map, id_eq] using hM)
+
 /-- Positive witness for `HasGuardedAsymptoticOrderTwo`: $F(a, \omega, t) = a \sin(\omega t)$. -/
 theorem exists_hasGuardedAsymptoticOrderTwo_witness :
     ∃ F : ℝ → ℝ → ℝ → ℝ, (∀ a ω : ℝ, ω ≠ 0 → F a ω (Real.pi / (2 * ω)) = a) ∧
@@ -800,11 +885,13 @@ theorem exists_hasGuardedAsymptoticOrderTwo_witness :
     refine ⟨1, one_pos, 1, fun a ω _ _ hω ↦ Eventually.of_forall fun t ↦ ?_⟩
     rw [one_mul, abs_of_nonneg (add_nonneg (abs_nonneg a) (by positivity))]
     exact (abs_sinusoidalDither_le a ω t).trans (le_add_of_nonneg_right (by positivity))
+
 /-- Negative witness for `HasGuardedAsymptoticOrderTwo`: $(a, \omega, t) \mapsto t$ fails for
 every rate function $G$. -/
 theorem not_hasGuardedAsymptoticOrderTwo_id (G : ℝ → ℝ → ℝ) :
     ¬ HasGuardedAsymptoticOrderTwo (fun _ _ t ↦ t) G := fun ⟨K, _, hev⟩ ↦
   let ⟨p, hp⟩ := hev.exists; not_hasGuardedLimsupAbsLe_id (K * |G p.1 p.2|) hp
+
 /-- Active witness for exact single-period demodulation averaging with
 $H = -1$, $a = 1/10$, $\omega = 10$, $y^\ast = 2$, $\vartheta = 3$, and arbitrary shift $t_0$. -/
 theorem demodulation_averaging_witness (t₀ : ℝ) :

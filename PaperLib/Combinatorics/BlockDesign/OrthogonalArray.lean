@@ -74,18 +74,24 @@ variable {lam m q s : ℕ} {A : Matrix ρ col α}
 /-- The column index type of an `OA_lam(m, q, s)` has cardinality `m`. -/
 lemma IsOrthogonalArray.card_cols (hA : A.IsOrthogonalArray lam m q s) :
     Fintype.card col = m := hA.1
+
 /-- The alphabet type of an `OA_lam(m, q, s)` has cardinality `q`. -/
 lemma IsOrthogonalArray.card_levels (hA : A.IsOrthogonalArray lam m q s) :
     Fintype.card α = q := hA.2.1
+
 /-- The index `lam` of an orthogonal array is strictly positive. -/
 lemma IsOrthogonalArray.pos (hA : A.IsOrthogonalArray lam m q s) : 0 < lam := hA.2.2.1
+
 /-- An orthogonal array has at least two levels (`2 ≤ q`). -/
 lemma IsOrthogonalArray.two_le_levels (hA : A.IsOrthogonalArray lam m q s) : 2 ≤ q := hA.2.2.2.1
+
 /-- The number of levels `q` of an orthogonal array is strictly positive. -/
 lemma IsOrthogonalArray.pos_levels (hA : A.IsOrthogonalArray lam m q s) : 0 < q :=
   lt_of_lt_of_le (by omega) hA.two_le_levels
+
 /-- The strength `s` of an orthogonal array does not exceed the number of columns `m`. -/
 lemma IsOrthogonalArray.le_cols (hA : A.IsOrthogonalArray lam m q s) : s ≤ m := hA.2.2.2.2.1
+
 /-- Every `s`-tuple `w : S → α` on an `s`-column subset `S` appears in `lam` rows. -/
 lemma IsOrthogonalArray.card_filter_eq [DecidableEq α] (hA : A.IsOrthogonalArray lam m q s)
     {S : Finset col} (hS : S.card = s) (w : S → α) :
@@ -482,24 +488,32 @@ variable {X ι β : Type*} [Fintype X] [Fintype ι] [Fintype β]
 
 /-- The group index type of a `t-(m, q, L, lam)` GDD has cardinality `m`. -/
 lemma IsTGDD.card_groups (h : IsTGDD t m q L lam g B) : Fintype.card ι = m := h.1
+
 /-- Every group fiber `g⁻¹(i)` of a `t-(m, q, L, lam)` GDD has cardinality `q`. -/
 lemma IsTGDD.card_fiber [DecidableEq ι] (h : IsTGDD t m q L lam g B) (i : ι) :
     (Finset.univ.filter fun x : X ↦ g x = i).card = q := by
   classical rw [isTGDD_def] at h; convert h.2.1 i
+
 /-- The uniform group size `q` of a `t`-GDD is strictly positive. -/
 lemma IsTGDD.pos_groupSize (h : IsTGDD t m q L lam g B) : 0 < q := h.2.2.1
+
 /-- The index `lam` of a `t`-GDD is strictly positive. -/
 lemma IsTGDD.pos (h : IsTGDD t m q L lam g B) : 0 < lam := h.2.2.2.1
+
 /-- The strength `t` of a `t`-GDD does not exceed the block size `L`. -/
 lemma IsTGDD.t_le_L (h : IsTGDD t m q L lam g B) : t ≤ L := h.2.2.2.2.1
+
 /-- The block size `L` of a `t`-GDD does not exceed the number of groups `m`. -/
 lemma IsTGDD.L_le_m (h : IsTGDD t m q L lam g B) : L ≤ m := h.2.2.2.2.2.1
+
 /-- Every block of a `t-(m, q, L, lam)` GDD has cardinality `L`. -/
 lemma IsTGDD.card_block (h : IsTGDD t m q L lam g B) (j : β) : (B j).card = L :=
   (h.2.2.2.2.2.2.1 j).1
+
 /-- Every block of a `t-(m, q, L, lam)` GDD intersects each group in at most one point. -/
 lemma IsTGDD.injOn_block (h : IsTGDD t m q L lam g B) (j : β) : Set.InjOn g (B j) :=
   (h.2.2.2.2.2.2.1 j).2
+
 /-- Every transverse `t`-subset is contained in `lam` blocks of a `t-(m, q, L, lam)` GDD. -/
 lemma IsTGDD.card_filter_subset_eq [DecidableEq X] (h : IsTGDD t m q L lam g B) {T : Finset X}
     (hT : T.card = t) (hT_inj : Set.InjOn g T) :
@@ -989,18 +1003,24 @@ variable {V γ ι : Type*} [Fintype V] [Fintype γ] [Fintype ι]
 /-- The ground set of a resolvable `(v, k, Γ, m)` design has cardinality `v`. -/
 lemma IsResolvableDesign.card_ground (h : IsResolvableDesign v k Γ m p A) :
     Fintype.card V = v := h.1
+
 /-- The block index type of a resolvable `(v, k, Γ, m)` design has cardinality `Γ`. -/
 lemma IsResolvableDesign.card_blocks (h : IsResolvableDesign v k Γ m p A) :
     Fintype.card γ = Γ := h.2.1
+
 /-- The parallel-class index type of a resolvable `(v, k, Γ, m)` design has cardinality `m`. -/
 lemma IsResolvableDesign.card_classes (h : IsResolvableDesign v k Γ m p A) :
     Fintype.card ι = m := h.2.2.1
+
 /-- The ground-set cardinality `v` of a resolvable design is strictly positive. -/
 lemma IsResolvableDesign.pos_ground (h : IsResolvableDesign v k Γ m p A) : 0 < v := h.2.2.2.1
+
 /-- The uniform block size `k` of a resolvable design is strictly positive. -/
 lemma IsResolvableDesign.pos_blockSize (h : IsResolvableDesign v k Γ m p A) : 0 < k := h.2.2.2.2.1
+
 /-- The number of parallel classes `m` of a resolvable design is strictly positive. -/
 lemma IsResolvableDesign.pos_classes (h : IsResolvableDesign v k Γ m p A) : 0 < m := h.2.2.2.2.2.1
+
 /-- Every block of a resolvable `(v, k, Γ, m)` design has size `k`. -/
 lemma IsResolvableDesign.card_block (h : IsResolvableDesign v k Γ m p A) (b : γ) : (A b).card = k :=
   h.2.2.2.2.2.2.1 b
@@ -1101,10 +1121,13 @@ variable {V γ ι : Type*} [Fintype V] [Fintype γ] [Fintype ι]
 /-- Underlying resolvable design of a `t`-cross resolvable design. -/
 lemma IsTCrossResolvable.isResolvable (h : IsTCrossResolvable t v k Γ m lam p A) :
     IsResolvableDesign v k Γ m p A := h.1
+
 /-- The `t`-th cross intersection number `lam` is strictly positive. -/
 lemma IsTCrossResolvable.pos (h : IsTCrossResolvable t v k Γ m lam p A) : 0 < lam := h.2.1
+
 /-- The crossing strength `t` does not exceed the number of parallel classes `m`. -/
 lemma IsTCrossResolvable.t_le_classes (h : IsTCrossResolvable t v k Γ m lam p A) : t ≤ m := h.2.2.1
+
 /-- The common intersection of `t` blocks from `t` distinct parallel classes has size `lam`. -/
 lemma IsTCrossResolvable.card_inter_eq [DecidableEq V] (h : IsTCrossResolvable t v k Γ m lam p A)
     {T : Finset γ} (hT : T.card = t) (hT_inj : Set.InjOn p (T : Set γ)) :

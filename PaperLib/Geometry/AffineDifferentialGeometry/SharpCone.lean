@@ -68,17 +68,22 @@ def IsLineFreeCone (C : Set V) : Prop := (0 : V) ∉ C ∧ ∀ ⦃v : V⦄, v �
 /-- Unfolded characterization of `IsLineFreeCone C`. -/
 @[simp, grind =] lemma isLineFreeCone_iff (C : Set V) :
     IsLineFreeCone C ↔ (0 : V) ∉ C ∧ ∀ ⦃v : V⦄, v ∈ C → -v ∉ C := Iff.rfl
+
 /-- A line-free cone does not contain `0`. -/
 lemma IsLineFreeCone.zero_notMem {C : Set V} (hC : IsLineFreeCone C) : (0 : V) ∉ C := hC.1
+
 /-- If `v` belongs to a line-free cone `C`, then `-v ∉ C`. -/
 lemma IsLineFreeCone.neg_notMem {C : Set V} (hC : IsLineFreeCone C) {v : V} (hv : v ∈ C) :
     -v ∉ C := hC.2 hv
+
 /-- Every element of a line-free cone is nonzero. -/
 lemma IsLineFreeCone.ne_zero {C : Set V} (hC : IsLineFreeCone C) {v : V} (hv : v ∈ C) :
     v ≠ 0 := fun h0 ↦ hC.1 (h0 ▸ hv)
+
 /-- A line-free cone `C` is disjoint from `-C`. -/
 lemma IsLineFreeCone.disjoint_neg {C : Set V} (hC : IsLineFreeCone C) : Disjoint C (-C) :=
   disjoint_left.mpr fun _v hv hnv ↦ hC.2 hv (Set.mem_neg.mp hnv)
+
 /-- Any subset of a line-free cone is line-free. -/
 lemma IsLineFreeCone.mono {C₁ C₂ : Set V} (hC₂ : IsLineFreeCone C₂) (hsub : C₁ ⊆ C₂) :
     IsLineFreeCone C₁ := ⟨fun h0 ↦ hC₂.1 (hsub h0), fun _v hv hnv ↦ hC₂.2 (hsub hv) (hsub hnv)⟩
@@ -88,14 +93,18 @@ def fullCone (C : Set V) : Set V := C ∪ -C
 
 /-- Definitional unfolding of `fullCone C`. -/
 lemma fullCone_def (C : Set V) : fullCone C = C ∪ -C := rfl
+
 /-- Membership characterization for `fullCone C`. -/
 @[simp, grind =] lemma mem_fullCone_iff {C : Set V} {v : V} :
     v ∈ fullCone C ↔ v ∈ C ∨ -v ∈ C := Iff.rfl
+
 /-- The full double cone is invariant under negation of `C`. -/
 @[simp, grind =] lemma fullCone_neg (C : Set V) : fullCone (-C) = fullCone C := by
   ext v; simp [fullCone, or_comm]
+
 /-- `C` is contained in `fullCone C`. -/
 lemma subset_fullCone (C : Set V) : C ⊆ fullCone C := subset_union_left
+
 /-- `-C` is contained in `fullCone C`. -/
 lemma neg_subset_fullCone (C : Set V) : -C ⊆ fullCone C := subset_union_right
 
@@ -124,48 +133,63 @@ def IsSharpConvexCone (C : Set V) : Prop :=
       IsOpen C ∧ C.Nonempty ∧ Convex ℝ C ∧ (0 : V) ∉ C ∧
         (∀ ⦃v : V⦄, v ∈ C → ∀ ⦃t : ℝ⦄, 0 < t → t • v ∈ C) ∧
         (∀ ⦃v : V⦄, v ∈ closure C → -v ∈ closure C → v = 0) := Iff.rfl
+
 /-- A sharp open convex cone is open. -/
 lemma IsSharpConvexCone.isOpen {C : Set V} (hC : IsSharpConvexCone C) : IsOpen C := hC.1
+
 /-- A sharp open convex cone is nonempty. -/
 lemma IsSharpConvexCone.nonempty {C : Set V} (hC : IsSharpConvexCone C) : C.Nonempty := hC.2.1
+
 /-- A sharp open convex cone is convex. -/
 lemma IsSharpConvexCone.convex {C : Set V} (hC : IsSharpConvexCone C) : Convex ℝ C := hC.2.2.1
+
 /-- A sharp open convex cone excludes the origin `0`. -/
 lemma IsSharpConvexCone.zero_notMem {C : Set V} (hC : IsSharpConvexCone C) : (0 : V) ∉ C :=
   hC.2.2.2.1
+
 /-- A sharp open convex cone is closed under positive scalar multiplication. -/
 lemma IsSharpConvexCone.smul_mem {C : Set V} (hC : IsSharpConvexCone C)
     {v : V} (hv : v ∈ C) {t : ℝ} (ht : 0 < t) : t • v ∈ C := hC.2.2.2.2.1 hv ht
+
 /-- If both `v` and `-v` lie in the closure of a sharp open convex cone, then `v = 0`. -/
 lemma IsSharpConvexCone.pointed {C : Set V} (hC : IsSharpConvexCone C)
     {v : V} (hv : v ∈ closure C) (hnv : -v ∈ closure C) : v = 0 := hC.2.2.2.2.2 hv hnv
+
 /-- If `v ≠ 0` lies in the closure of a sharp open convex cone `C`, then `-v ∉ closure C`. -/
 lemma IsSharpConvexCone.closure_lineFree {C : Set V} (hC : IsSharpConvexCone C)
     {v : V} (hv0 : v ≠ 0) (hv : v ∈ closure C) : -v ∉ closure C := fun hnv ↦ hv0 (hC.pointed hv hnv)
+
 /-- Every element of a sharp open convex cone is nonzero. -/
 lemma IsSharpConvexCone.ne_zero {C : Set V} (hC : IsSharpConvexCone C) {v : V} (hv : v ∈ C) :
     v ≠ 0 := fun h0 ↦ hC.zero_notMem (h0 ▸ hv)
+
 /-- If `v` belongs to a sharp open convex cone `C`, then `-v ∉ C`. -/
 lemma IsSharpConvexCone.neg_notMem {C : Set V} (hC : IsSharpConvexCone C) {v : V} (hv : v ∈ C) :
     -v ∉ C := fun hnv ↦ hC.closure_lineFree (hC.ne_zero hv) (subset_closure hv) (subset_closure hnv)
+
 /-- Every sharp open convex cone is line-free. -/
 lemma IsSharpConvexCone.isLineFreeCone {C : Set V} (hC : IsSharpConvexCone C) : IsLineFreeCone C :=
   ⟨hC.zero_notMem, fun _v hv ↦ hC.neg_notMem hv⟩
+
 /-- A sharp open convex cone `C` is disjoint from `-C`. -/
 lemma IsSharpConvexCone.disjoint_neg {C : Set V} (hC : IsSharpConvexCone C) : Disjoint C (-C) :=
   hC.isLineFreeCone.disjoint_neg
+
 /-- Any ambient space containing a sharp open convex cone is nontrivial. -/
 lemma IsSharpConvexCone.nontrivial {C : Set V} (hC : IsSharpConvexCone C) : Nontrivial V :=
   let ⟨v, hv⟩ := hC.nonempty; ⟨⟨v, 0, hC.ne_zero hv⟩⟩
+
 /-- The frontier of an open sharp convex cone `C` equals `closure C \ C`. -/
 lemma IsSharpConvexCone.frontier_eq {C : Set V} (hC : IsSharpConvexCone C) :
     frontier C = closure C \ C := by rw [frontier, hC.isOpen.interior_eq]
+
 /-- A sharp open convex cone is closed under vector addition. -/
 lemma IsSharpConvexCone.add_mem {C : Set V} (hC : IsSharpConvexCone C)
     {x y : V} (hx : x ∈ C) (hy : y ∈ C) : x + y ∈ C := by
   simpa [smul_add, smul_smul] using hC.smul_mem
     (hC.convex hx hy (a := (2⁻¹ : ℝ)) (b := 2⁻¹) (by norm_num) (by norm_num) (by norm_num))
     (zero_lt_two : (0 : ℝ) < 2)
+
 /-- Adding a vector in `closure C` to a vector in `C` remains in `C`. -/
 lemma IsSharpConvexCone.add_closure_mem {C : Set V} (hC : IsSharpConvexCone C)
     {x y : V} (hx : x ∈ C) (hy : y ∈ closure C) : x + y ∈ C := by
@@ -173,6 +197,7 @@ lemma IsSharpConvexCone.add_closure_mem {C : Set V} (hC : IsSharpConvexCone C)
     (a := (2⁻¹ : ℝ)) (b := 2⁻¹) (by norm_num) (by norm_num) (by norm_num)
   rw [hC.isOpen.interior_eq] at hmid
   simpa [smul_add, smul_smul] using hC.smul_mem hmid (zero_lt_two : (0 : ℝ) < 2)
+
 /-- The negation `-C` of a sharp open convex cone `C` is a sharp open convex cone. -/
 lemma IsSharpConvexCone.neg {C : Set V} (hC : IsSharpConvexCone C) : IsSharpConvexCone (-C) := by
   refine ⟨hC.isOpen.neg, hC.nonempty.neg, hC.convex.neg, by simpa using hC.zero_notMem,
@@ -187,9 +212,11 @@ lemma IsSharpConvexCone.zero_mem_closure {C : Set V} (hC : IsSharpConvexCone C) 
   let ⟨v, hv⟩ := hC.nonempty
   mem_closure_of_tendsto (by simpa using (tendsto_inv_nat_add 1).smul_const v)
     (Eventually.of_forall fun n ↦ hC.smul_mem hv (inv_pos.mpr (by positivity)))
+
 /-- The origin belongs to the topological boundary of any sharp open convex cone. -/
 lemma IsSharpConvexCone.zero_mem_frontier {C : Set V} (hC : IsSharpConvexCone C) :
     (0 : V) ∈ frontier C := hC.frontier_eq.symm ▸ ⟨hC.zero_mem_closure, hC.zero_notMem⟩
+
 /-- The closure of a sharp open convex cone is closed under nonnegative scalar multiplication. -/
 lemma IsSharpConvexCone.closure_smul_mem {C : Set V} (hC : IsSharpConvexCone C)
     {v : V} (hv : v ∈ closure C) {t : ℝ} (ht : 0 ≤ t) : t • v ∈ closure C := by
@@ -197,6 +224,7 @@ lemma IsSharpConvexCone.closure_smul_mem {C : Set V} (hC : IsSharpConvexCone C)
   · simpa using hC.zero_mem_closure
   · exact closure_mono (by rintro _ ⟨w, hw, rfl⟩; exact hC.smul_mem hw ht_pos)
       (image_closure_subset_closure_image (continuous_const_smul t) ⟨v, hv, rfl⟩)
+
 /-- The topological boundary of a sharp open convex cone is closed under positive scaling. -/
 lemma IsSharpConvexCone.frontier_smul_mem {C : Set V} (hC : IsSharpConvexCone C)
     {v : V} (hv : v ∈ frontier C) {t : ℝ} (ht : 0 < t) : t • v ∈ frontier C := by
@@ -220,6 +248,7 @@ def IsSharpConvexCone.toProperCone {C : Set V} (hC : IsSharpConvexCone C) : Prop
       zero_mem' := hC.zero_mem_closure
       smul_mem' := fun c {_x} hx ↦ hC.closure_smul_mem hx c.2 }
   isClosed' := isClosed_closure
+
 /-- The underlying set of `hC.toProperCone` is `closure C`. -/
 @[simp, grind =] lemma IsSharpConvexCone.coe_toProperCone {C : Set V} (hC : IsSharpConvexCone C) :
     (hC.toProperCone : Set V) = closure C := rfl
@@ -279,26 +308,32 @@ private lemma mk_neg_eq {v : V} (hv : v ≠ 0) :
 /-- Projectivization of all nonzero vectors in a subset `S ⊆ V`. -/
 def projectivizeCone (S : Set V) : Set (ℙ ℝ V) :=
   {p : ℙ ℝ V | ∃ (v : V) (hv : v ≠ 0), v ∈ S ∧ Projectivization.mk ℝ v hv = p}
+
 /-- Definitional unfolding of `projectivizeCone S`. -/
 lemma projectivizeCone_def (S : Set V) :
     projectivizeCone S =
       {p : ℙ ℝ V | ∃ (v : V) (hv : v ≠ 0), v ∈ S ∧ Projectivization.mk ℝ v hv = p} := rfl
+
 /-- Membership characterization for `projectivizeCone S`. -/
 @[simp, grind =] lemma mem_projectivizeCone_iff {S : Set V} {p : ℙ ℝ V} :
     p ∈ projectivizeCone S ↔
       ∃ (v : V) (hv : v ≠ 0), v ∈ S ∧ Projectivization.mk ℝ v hv = p := Iff.rfl
+
 /-- If `v ∈ S` is nonzero, then `Projectivization.mk ℝ v hv ∈ projectivizeCone S`. -/
 lemma mk_mem_projectivizeCone_of_mem {S : Set V} {v : V} (hv : v ≠ 0) (hmem : v ∈ S) :
     Projectivization.mk ℝ v hv ∈ projectivizeCone S := ⟨v, hv, hmem, rfl⟩
+
 /-- `projectivizeCone` is monotone under set inclusion. -/
 lemma projectivizeCone_mono {S₁ S₂ : Set V} (h : S₁ ⊆ S₂) :
     projectivizeCone S₁ ⊆ projectivizeCone S₂ := fun _ ⟨v, hv, hmem, hp⟩ ↦ ⟨v, hv, h hmem, hp⟩
+
 /-- Projectivization is invariant under negation of `S`. -/
 @[simp, grind =] lemma projectivizeCone_neg (S : Set V) :
     projectivizeCone (-S) = projectivizeCone S := by
   ext p; simp only [mem_projectivizeCone_iff, Set.mem_neg]
   refine ⟨fun ⟨v, hv, hmem, hp⟩ ↦ ⟨-v, neg_ne_zero.mpr hv, hmem, (mk_neg_eq hv).trans hp⟩,
     fun ⟨v, hv, hmem, hp⟩ ↦ ⟨-v, neg_ne_zero.mpr hv, by simpa using hmem, (mk_neg_eq hv).trans hp⟩⟩
+
 /-- Projectivizing `fullCone C` yields `projectivizeCone C`. -/
 @[simp, grind =] lemma projectivizeCone_fullCone (C : Set V) :
     projectivizeCone (fullCone C) = projectivizeCone C := by
@@ -322,31 +357,40 @@ theorem projectivizeCone_image_cle {W : Type*} [NormedAddCommGroup W] [NormedSpa
 
 /-- Projectivization of the closure of a cone `C ⊆ V`. -/
 def projectivizeClosureCone (C : Set V) : Set (ℙ ℝ V) := projectivizeCone (closure C)
+
 /-- Definitional unfolding of `projectivizeClosureCone C`. -/
 lemma projectivizeClosureCone_def (C : Set V) :
     projectivizeClosureCone C = projectivizeCone (closure C) := rfl
+
 /-- Membership characterization for `projectivizeClosureCone C`. -/
 @[simp, grind =] lemma mem_projectivizeClosureCone_iff {C : Set V} {p : ℙ ℝ V} :
     p ∈ projectivizeClosureCone C ↔
       ∃ (v : V) (hv : v ≠ 0), v ∈ closure C ∧ Projectivization.mk ℝ v hv = p := Iff.rfl
+
 /-- Projectivization of the topological boundary of a cone `C ⊆ V`. -/
 def projectivizeFrontierCone (C : Set V) : Set (ℙ ℝ V) := projectivizeCone (frontier C)
+
 /-- Definitional unfolding of `projectivizeFrontierCone C`. -/
 lemma projectivizeFrontierCone_def (C : Set V) :
     projectivizeFrontierCone C = projectivizeCone (frontier C) := rfl
+
 /-- Membership characterization for `projectivizeFrontierCone C`. -/
 @[simp, grind =] lemma mem_projectivizeFrontierCone_iff {C : Set V} {p : ℙ ℝ V} :
     p ∈ projectivizeFrontierCone C ↔
       ∃ (v : V) (hv : v ≠ 0), v ∈ frontier C ∧ Projectivization.mk ℝ v hv = p := Iff.rfl
+
 /-- Full radial lift `{v ≠ 0 | [v] ∈ Ω}` of a projective subset `Ω ⊆ ℙ ℝ V`. -/
 def fullRadialLift (Ω : Set (ℙ ℝ V)) : Set V :=
   {v : V | ∃ hv : v ≠ 0, Projectivization.mk ℝ v hv ∈ Ω}
+
 /-- Definitional unfolding of `fullRadialLift Ω`. -/
 lemma fullRadialLift_def (Ω : Set (ℙ ℝ V)) :
     fullRadialLift Ω = {v : V | ∃ hv : v ≠ 0, Projectivization.mk ℝ v hv ∈ Ω} := rfl
+
 /-- Membership characterization for `fullRadialLift Ω`. -/
 @[simp, grind =] lemma mem_fullRadialLift_iff {Ω : Set (ℙ ℝ V)} {v : V} :
     v ∈ fullRadialLift Ω ↔ ∃ hv : v ≠ 0, Projectivization.mk ℝ v hv ∈ Ω := Iff.rfl
+
 /-- The zero vector never belongs to `fullRadialLift Ω`. -/
 lemma zero_notMem_fullRadialLift (Ω : Set (ℙ ℝ V)) : (0 : V) ∉ fullRadialLift Ω := by simp
 
@@ -377,10 +421,12 @@ lemma IsSharpConvexCone.isOpen_projectivizeCone {C : Set V} (hC : IsSharpConvexC
     rw [← hC.fullRadialLift_projectivizeCone, mem_fullRadialLift_iff]
     exact ⟨fun h ↦ ⟨hv, h⟩, fun ⟨_, h⟩ ↦ h⟩
   exact hpre ▸ (hC.isOpen.union hC.isOpen.neg).preimage continuous_subtype_val
+
 /-- The projectivization of a sharp open convex cone is nonempty. -/
 lemma IsSharpConvexCone.nonempty_projectivizeCone {C : Set V} (hC : IsSharpConvexCone C) :
     (projectivizeCone C).Nonempty :=
   let ⟨v, hv⟩ := hC.nonempty; ⟨Projectivization.mk ℝ v (hC.ne_zero hv), v, hC.ne_zero hv, hv, rfl⟩
+
 /-- On a finite-dimensional real normed space, `projectivizeClosureCone C` is compact. -/
 theorem IsSharpConvexCone.isCompact_projectivizeClosureCone [FiniteDimensional ℝ V] {C : Set V}
     (hC : IsSharpConvexCone C) : IsCompact (projectivizeClosureCone C) := by
@@ -399,6 +445,7 @@ theorem IsSharpConvexCone.isCompact_projectivizeClosureCone [FiniteDimensional �
         hv0⟩, unit_mem_closure_sphere hC hv0 hv_cl, ?_⟩⟩
     rw [← hp, Projectivization.mk'_eq_mk, Projectivization.mk_eq_mk_iff']; exact ⟨‖v‖⁻¹, rfl⟩
   exact himg ▸ hS_sub.image (Projectivization.continuous_mk' (K := ℝ))
+
 /-- In finite dimension, `closure (projectivizeCone C) = projectivizeClosureCone C`. -/
 theorem IsSharpConvexCone.closure_projectivizeCone [FiniteDimensional ℝ V] {C : Set V}
     (hC : IsSharpConvexCone C) : closure (projectivizeCone C) = projectivizeClosureCone C := by
@@ -412,6 +459,7 @@ theorem IsSharpConvexCone.closure_projectivizeCone [FiniteDimensional ℝ V] {C 
   exact mem_closure_of_tendsto htendP (Eventually.of_forall fun n ↦ by
     rw [Function.comp_apply, Projectivization.mk'_eq_mk]
     exact mk_mem_projectivizeCone_of_mem (hC.ne_zero (huC n)) (huC n))
+
 /-- In finite dimension, `frontier (projectivizeCone C) = projectivizeFrontierCone C`. -/
 theorem IsSharpConvexCone.frontier_projectivizeCone [FiniteDimensional ℝ V] {C : Set V}
     (hC : IsSharpConvexCone C) : frontier (projectivizeCone C) = projectivizeFrontierCone C := by
@@ -427,17 +475,21 @@ theorem IsSharpConvexCone.frontier_projectivizeCone [FiniteDimensional ℝ V] {C
 some sharp open convex cone `C ⊆ V`. -/
 def IsProperlyConvexProjectiveDomain (Ω : Set (ℙ ℝ V)) : Prop :=
   ∃ C : Set V, IsSharpConvexCone C ∧ Ω = projectivizeCone C
+
 /-- Unfolded characterization of `IsProperlyConvexProjectiveDomain Ω`. -/
 @[simp, grind =] lemma isProperlyConvexProjectiveDomain_iff (Ω : Set (ℙ ℝ V)) :
     IsProperlyConvexProjectiveDomain Ω ↔
       ∃ C : Set V, IsSharpConvexCone C ∧ Ω = projectivizeCone C := Iff.rfl
+
 /-- The projectivization of a sharp open convex cone is a properly convex projective domain. -/
 lemma IsSharpConvexCone.isProperlyConvexProjectiveDomain {C : Set V} (hC : IsSharpConvexCone C) :
     IsProperlyConvexProjectiveDomain (projectivizeCone C) := ⟨C, hC, rfl⟩
+
 /-- Every properly convex projective domain is open in `ℙ ℝ V`. -/
 lemma IsProperlyConvexProjectiveDomain.isOpen {Ω : Set (ℙ ℝ V)}
     (hΩ : IsProperlyConvexProjectiveDomain Ω) : IsOpen Ω :=
   let ⟨_, hC, h⟩ := hΩ; h ▸ hC.isOpen_projectivizeCone
+
 /-- Every properly convex projective domain is nonempty. -/
 lemma IsProperlyConvexProjectiveDomain.nonempty {Ω : Set (ℙ ℝ V)}
     (hΩ : IsProperlyConvexProjectiveDomain Ω) : Ω.Nonempty :=
@@ -449,12 +501,14 @@ def IsStrictlyConvexCone (C : Set V) : Prop :=
   IsSharpConvexCone C ∧
     ∀ ⦃u v : V⦄, u ≠ 0 → v ≠ 0 → u ∈ frontier C → v ∈ frontier C →
       (∀ t : ℝ, 0 < t → u ≠ t • v) → openSegment ℝ u v ⊆ C
+
 /-- Unfolded characterization of `IsStrictlyConvexCone C`. -/
 @[simp, grind =] lemma isStrictlyConvexCone_iff (C : Set V) :
     IsStrictlyConvexCone C ↔
       IsSharpConvexCone C ∧
         ∀ ⦃u v : V⦄, u ≠ 0 → v ≠ 0 → u ∈ frontier C → v ∈ frontier C →
           (∀ t : ℝ, 0 < t → u ≠ t • v) → openSegment ℝ u v ⊆ C := Iff.rfl
+
 /-- Every strictly convex cone is a sharp open convex cone. -/
 lemma IsStrictlyConvexCone.isSharpConvexCone {C : Set V} (hSC : IsStrictlyConvexCone C) :
     IsSharpConvexCone C := hSC.1
@@ -514,10 +568,12 @@ theorem isStrictlyConvexCone_image_cle_iff {W : Type*} [NormedAddCommGroup W] [N
 for some strictly convex sharp open cone `C ⊆ V`. -/
 def IsStrictlyConvexProjectiveDomain (Ω : Set (ℙ ℝ V)) : Prop :=
   ∃ C : Set V, IsStrictlyConvexCone C ∧ Ω = projectivizeCone C
+
 /-- Unfolded characterization of `IsStrictlyConvexProjectiveDomain Ω`. -/
 @[simp, grind =] lemma isStrictlyConvexProjectiveDomain_iff (Ω : Set (ℙ ℝ V)) :
     IsStrictlyConvexProjectiveDomain Ω ↔
       ∃ C : Set V, IsStrictlyConvexCone C ∧ Ω = projectivizeCone C := Iff.rfl
+
 /-- Every strictly convex projective domain is a properly convex projective domain. -/
 lemma IsStrictlyConvexProjectiveDomain.isProperlyConvexProjectiveDomain {Ω : Set (ℙ ℝ V)}
     (hΩ : IsStrictlyConvexProjectiveDomain Ω) : IsProperlyConvexProjectiveDomain Ω :=
@@ -545,6 +601,7 @@ private lemma pos_on_open_of_nonneg {C : Set V} (hopen : IsOpen C) {φ : StrongD
 `v ∈ frontier C \ {0}` if `φ v = 0` and `φ ≥ 0` on `closure C`. -/
 def IsPosSupportingFunctionalAt (C : Set V) (v : V) (φ : StrongDual ℝ V) : Prop :=
   v ≠ 0 ∧ φ ≠ 0 ∧ v ∈ frontier C ∧ φ v = 0 ∧ ∀ ⦃w : V⦄, w ∈ closure C → 0 ≤ φ w
+
 /-- Unfolded characterization of `IsPosSupportingFunctionalAt C v φ`. -/
 @[simp, grind =] lemma isPosSupportingFunctionalAt_iff (C : Set V) (v : V) (φ : StrongDual ℝ V) :
     IsPosSupportingFunctionalAt C v φ ↔
@@ -555,45 +612,54 @@ positively supports `C` at `±v`. -/
 def IsSupportingFunctionalAt (C : Set V) (v : V) (φ : StrongDual ℝ V) : Prop :=
   (IsPosSupportingFunctionalAt C v φ ∨ IsPosSupportingFunctionalAt C v (-φ)) ∨
     (IsPosSupportingFunctionalAt C (-v) φ ∨ IsPosSupportingFunctionalAt C (-v) (-φ))
+
 /-- Unfolded characterization of `IsSupportingFunctionalAt C v φ`. -/
 @[simp, grind =] lemma isSupportingFunctionalAt_iff (C : Set V) (v : V) (φ : StrongDual ℝ V) :
     IsSupportingFunctionalAt C v φ ↔
       (IsPosSupportingFunctionalAt C v φ ∨ IsPosSupportingFunctionalAt C v (-φ)) ∨
         (IsPosSupportingFunctionalAt C (-v) φ ∨ IsPosSupportingFunctionalAt C (-v) (-φ)) := Iff.rfl
+
 /-- Every positive supporting functional of `C` is a supporting functional of `fullCone C`. -/
 lemma IsPosSupportingFunctionalAt.isSupportingFunctionalAt {C : Set V} {v : V}
     {φ : StrongDual ℝ V} (h : IsPosSupportingFunctionalAt C v φ) :
     IsSupportingFunctionalAt C v φ := Or.inl (Or.inl h)
+
 /-- The supported boundary vector of a supporting functional is nonzero. -/
 lemma IsSupportingFunctionalAt.ne_zero_left {C : Set V} {v : V} {φ : StrongDual ℝ V}
     (h : IsSupportingFunctionalAt C v φ) : v ≠ 0 := by
   rcases h with (h | h) | (h | h) <;>
     [exact h.1; exact h.1; exact neg_ne_zero.mp h.1; exact neg_ne_zero.mp h.1]
+
 /-- Every supporting functional is nonzero. -/
 lemma IsSupportingFunctionalAt.ne_zero_right {C : Set V} {v : V} {φ : StrongDual ℝ V}
     (h : IsSupportingFunctionalAt C v φ) : φ ≠ 0 := by
   rcases h with (h | h) | (h | h) <;>
     [exact h.2.1; exact neg_ne_zero.mp h.2.1; exact h.2.1; exact neg_ne_zero.mp h.2.1]
+
 /-- A supporting functional of `fullCone C` at `v` vanishes on `v`. -/
 lemma IsSupportingFunctionalAt.apply_eq_zero {C : Set V} {v : V} {φ : StrongDual ℝ V}
     (h : IsSupportingFunctionalAt C v φ) : φ v = 0 := by
   rcases h with (h | h) | (h | h) <;> simpa using h.2.2.2.1
+
 /-- Positive scaling of `(v, φ)` preserves `IsPosSupportingFunctionalAt C v φ`. -/
 lemma IsPosSupportingFunctionalAt.smul {C : Set V} (hC : IsSharpConvexCone C)
     {v : V} {φ : StrongDual ℝ V} (h : IsPosSupportingFunctionalAt C v φ)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : IsPosSupportingFunctionalAt C (a • v) (b • φ) :=
   ⟨smul_ne_zero ha.ne' h.1, smul_ne_zero hb.ne' h.2.1, hC.frontier_smul_mem h.2.2.1 ha,
     by simp [h.2.2.2.1], fun _w hw ↦ mul_nonneg hb.le (h.2.2.2.2 hw)⟩
+
 /-- Negating `v` preserves `IsSupportingFunctionalAt C v φ`. -/
 lemma IsSupportingFunctionalAt.neg_left {C : Set V} {v : V} {φ : StrongDual ℝ V}
     (h : IsSupportingFunctionalAt C v φ) : IsSupportingFunctionalAt C (-v) φ :=
   h.elim (fun h ↦ Or.inr (by simpa [neg_neg] using h)) Or.inl
+
 /-- Negating `φ` preserves `IsSupportingFunctionalAt C v φ`. -/
 lemma IsSupportingFunctionalAt.neg_right {C : Set V} {v : V} {φ : StrongDual ℝ V}
     (h : IsSupportingFunctionalAt C v φ) : IsSupportingFunctionalAt C v (-φ) := by
   rcases h with (h | h) | (h | h) <;>
     [exact Or.inl (Or.inr (by simpa using h)); exact Or.inl (Or.inl h);
      exact Or.inr (Or.inr (by simpa using h)); exact Or.inr (Or.inl h)]
+
 /-- Nonzero scaling of `(v, φ)` preserves `IsSupportingFunctionalAt C v φ`. -/
 lemma IsSupportingFunctionalAt.smul {C : Set V} (hC : IsSharpConvexCone C)
     {v : V} {φ : StrongDual ℝ V} (h : IsSupportingFunctionalAt C v φ)
@@ -651,27 +717,34 @@ theorem IsStrictlyConvexCone.unique_supported_boundary_ray {C : Set V}
 functionals strictly positive on `closure C \ {0}`. -/
 def openDualCone (C : Set V) : Set (StrongDual ℝ V) :=
   {φ : StrongDual ℝ V | ∀ ⦃v : V⦄, v ≠ 0 → v ∈ closure C → 0 < φ v}
+
 /-- Definitional unfolding of `openDualCone C`. -/
 lemma openDualCone_def (C : Set V) :
     openDualCone C = {φ : StrongDual ℝ V | ∀ ⦃v : V⦄, v ≠ 0 → v ∈ closure C → 0 < φ v} := rfl
+
 /-- Membership characterization for `openDualCone C`. -/
 @[simp, grind =] lemma mem_openDualCone_iff {C : Set V} {φ : StrongDual ℝ V} :
     φ ∈ openDualCone C ↔ ∀ ⦃v : V⦄, v ≠ 0 → v ∈ closure C → 0 < φ v := Iff.rfl
+
 /-- Every `φ ∈ openDualCone C` is strictly positive on nonzero vectors in `closure C`. -/
 lemma pos_of_mem_openDualCone_closure {C : Set V} {φ : StrongDual ℝ V}
     (hφ : φ ∈ openDualCone C) {v : V} (hv0 : v ≠ 0) (hv : v ∈ closure C) : 0 < φ v := hφ hv0 hv
+
 /-- Every `φ ∈ openDualCone C` is strictly positive on a sharp open convex cone `C`. -/
 lemma pos_of_mem_openDualCone {C : Set V} (hC : IsSharpConvexCone C)
     {φ : StrongDual ℝ V} (hφ : φ ∈ openDualCone C) {v : V} (hv : v ∈ C) : 0 < φ v :=
   hφ (hC.ne_zero hv) (subset_closure hv)
+
 /-- Every `φ ∈ openDualCone C` is nonnegative on `closure C`. -/
 lemma nonneg_of_mem_openDualCone_closure {C : Set V} {φ : StrongDual ℝ V}
     (hφ : φ ∈ openDualCone C) {v : V} (hv : v ∈ closure C) : 0 ≤ φ v :=
   (eq_or_ne v 0).elim (fun h ↦ by simp [h]) fun hv0 ↦ (hφ hv0 hv).le
+
 /-- The zero functional does not belong to `openDualCone C` when `C` is a sharp open convex cone. -/
 lemma zero_notMem_openDualCone {C : Set V} (hC : IsSharpConvexCone C) :
     (0 : StrongDual ℝ V) ∉ openDualCone C := fun h0 ↦
   let ⟨_v, hv⟩ := hC.nonempty; (h0 (hC.ne_zero hv) (subset_closure hv)).ne' rfl
+
 /-- `openDualCone C` is closed under positive scalar multiplication. -/
 lemma smul_mem_openDualCone {C : Set V} {φ : StrongDual ℝ V} (hφ : φ ∈ openDualCone C)
     {t : ℝ} (ht : 0 < t) : t • φ ∈ openDualCone C := fun _v hv0 hv_cl ↦ mul_pos ht (hφ hv0 hv_cl)
@@ -723,9 +796,11 @@ theorem openDualCone_image_cle {W : Type*} [NormedAddCommGroup W] [NormedSpace �
 /-- Dual projective domain `projectivizeCone (openDualCone C)` in `ℙ ℝ (StrongDual ℝ V)`. -/
 noncomputable def dualProjectiveDomain (C : Set V) : Set (ℙ ℝ (StrongDual ℝ V)) :=
   projectivizeCone (openDualCone C)
+
 /-- Definitional unfolding of `dualProjectiveDomain C`. -/
 lemma dualProjectiveDomain_def (C : Set V) :
     dualProjectiveDomain C = projectivizeCone (openDualCone C) := rfl
+
 /-- Membership characterization for `dualProjectiveDomain C`. -/
 @[simp, grind =] lemma mem_dualProjectiveDomain_iff {C : Set V} {p : ℙ ℝ (StrongDual ℝ V)} :
     p ∈ dualProjectiveDomain C ↔
@@ -759,6 +834,7 @@ lemma isOpen_openDualCone [FiniteDimensional ℝ V] {C : Set V} (hC : IsSharpCon
     linarith [hm_le hu.1 hu1]
   rw [show v = ‖v‖ • u by simp [u, smul_smul, hn.ne'], map_smul, smul_eq_mul]
   exact mul_pos hn hφ_u_pos
+
 /-- On a finite-dimensional real normed space, `openDualCone C` is nonempty. -/
 lemma nonempty_openDualCone [FiniteDimensional ℝ V] {C : Set V} (hC : IsSharpConvexCone C) :
     (openDualCone C).Nonempty := by
@@ -792,6 +868,7 @@ lemma nonempty_openDualCone [FiniteDimensional ℝ V] {C : Set V} (hC : IsSharpC
   rw [show v = ‖v‖ • (‖v‖⁻¹ • v) by simp [smul_smul, hn.ne'], map_smul, smul_eq_mul]
   exact mul_pos hn
     (hv_sep_pos.trans (hf_K _ (subset_convexHull ℝ S (unit_mem_closure_sphere hC hv0 hv_cl))))
+
 /-- **Dual Sharp Open Convex Cone Theorem**: on a finite-dimensional real normed space, the open
 dual cone of a sharp open convex cone is itself a sharp open convex cone. -/
 theorem IsSharpConvexCone.isSharpConvexCone_openDualCone [FiniteDimensional ℝ V] {C : Set V}
@@ -799,6 +876,7 @@ theorem IsSharpConvexCone.isSharpConvexCone_openDualCone [FiniteDimensional ℝ 
   ⟨isOpen_openDualCone hC, nonempty_openDualCone hC, convex_openDualCone C,
     zero_notMem_openDualCone hC, fun _φ hφ _t ht ↦ smul_mem_openDualCone hφ ht,
     fun _φ hφ hnφ ↦ closure_lineFree_openDualCone hC hφ hnφ⟩
+
 /-- In finite dimension, `dualProjectiveDomain C` is a properly convex projective domain. -/
 theorem IsSharpConvexCone.isProperlyConvexProjectiveDomain_dual [FiniteDimensional ℝ V] {C : Set V}
     (hC : IsSharpConvexCone C) : IsProperlyConvexProjectiveDomain (dualProjectiveDomain C) :=
@@ -904,6 +982,7 @@ theorem IsPosSupportingFunctionalAt.mem_closure_openDualCone [FiniteDimensional 
     (hC : IsSharpConvexCone C) {v : V} {φ : StrongDual ℝ V}
     (h : IsPosSupportingFunctionalAt C v φ) : φ ∈ closure (openDualCone C) :=
   (mem_closure_openDualCone_iff hC).mpr h.2.2.2.2
+
 /-- Every positive supporting functional in finite dimension lies in `frontier (openDualCone C)`. -/
 theorem IsPosSupportingFunctionalAt.mem_frontier_openDualCone [FiniteDimensional ℝ V] {C : Set V}
     (hC : IsSharpConvexCone C) {v : V} {φ : StrongDual ℝ V}
@@ -953,12 +1032,15 @@ theorem IsStrictlyConvexCone.unique_supportingFunctionalAt_line [FiniteDimension
 
 /-- Affine hyperplane cross-section `C ∩ {v | φ v = 1}` of `C ⊆ V` cut by `φ ∈ StrongDual ℝ V`. -/
 def coneCrossSection (C : Set V) (φ : StrongDual ℝ V) : Set V := C ∩ {v : V | φ v = 1}
+
 /-- Definitional unfolding of `coneCrossSection C φ`. -/
 lemma coneCrossSection_def (C : Set V) (φ : StrongDual ℝ V) :
     coneCrossSection C φ = C ∩ {v : V | φ v = 1} := rfl
+
 /-- Membership characterization for `coneCrossSection C φ`. -/
 @[simp, grind =] lemma mem_coneCrossSection_iff {C : Set V} {φ : StrongDual ℝ V} {v : V} :
     v ∈ coneCrossSection C φ ↔ v ∈ C ∧ φ v = 1 := Iff.rfl
+
 /-- Every affine hyperplane cross-section `coneCrossSection C φ` of a sharp open convex cone `C` is
 convex. -/
 lemma IsSharpConvexCone.convex_coneCrossSection {C : Set V} (hC : IsSharpConvexCone C)
@@ -966,12 +1048,14 @@ lemma IsSharpConvexCone.convex_coneCrossSection {C : Set V} (hC : IsSharpConvexC
   hC.convex.inter fun x hx y hy a b _ha _hb hab ↦ by
     simp only [mem_ofPred_eq] at hx hy ⊢
     rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hx, hy, mul_one, mul_one, hab]
+
 /-- For every `φ ∈ openDualCone C`, the affine cross-section `coneCrossSection C φ` is nonempty. -/
 lemma IsSharpConvexCone.nonempty_coneCrossSection {C : Set V} (hC : IsSharpConvexCone C)
     {φ : StrongDual ℝ V} (hφ : φ ∈ openDualCone C) : (coneCrossSection C φ).Nonempty := by
   obtain ⟨v, hv⟩ := hC.nonempty; have hpos : 0 < φ v := pos_of_mem_openDualCone hC hφ hv
   exact ⟨(φ v)⁻¹ • v, hC.smul_mem hv (inv_pos.mpr hpos),
     by simp [map_smul, smul_eq_mul, inv_mul_cancel₀ hpos.ne']⟩
+
 /-- The affine cross-section `coneCrossSection C φ` is open in the hyperplane
 `{v : V // φ v = 1}`. -/
 lemma IsSharpConvexCone.isOpen_coneCrossSection_subtype {C : Set V} (hC : IsSharpConvexCone C)
@@ -999,6 +1083,7 @@ theorem IsSharpConvexCone.closure_coneCrossSection {C : Set V} (hC : IsSharpConv
       (sub_add_cancel 1 _)
     rwa [hC.isOpen.interior_eq] at hmem
   · simp only [mem_ofPred_eq, map_add, map_smul, smul_eq_mul, hv1', hv₀1', mul_one, sub_add_cancel]
+
 /-- In `{v // φ v = 1}`, `closure (coneCrossSection C φ)` is the preimage of `closure C`. -/
 theorem IsSharpConvexCone.closure_coneCrossSection_subtype {C : Set V} (hC : IsSharpConvexCone C)
     {φ : StrongDual ℝ V} (hφ : φ ∈ openDualCone C) :
@@ -1010,6 +1095,7 @@ theorem IsSharpConvexCone.closure_coneCrossSection_subtype {C : Set V} (hC : IsS
     (inter_eq_left.mpr fun _ h ↦ h.2 : coneCrossSection C φ ∩ {x | φ x = 1} = _),
     hC.closure_coneCrossSection hφ]
   ext ⟨v, hv⟩; simp [hv]
+
 /-- In `{v // φ v = 1}`, `frontier (coneCrossSection C φ)` is the preimage of `frontier C`. -/
 theorem IsSharpConvexCone.frontier_coneCrossSection_subtype {C : Set V} (hC : IsSharpConvexCone C)
     {φ : StrongDual ℝ V} (hφ : φ ∈ openDualCone C) :
@@ -1018,6 +1104,7 @@ theorem IsSharpConvexCone.frontier_coneCrossSection_subtype {C : Set V} (hC : Is
   rw [frontier, hC.closure_coneCrossSection_subtype hφ,
     (hC.isOpen_coneCrossSection_subtype φ).interior_eq, hC.frontier_eq]
   ext ⟨v, hv⟩; simp [hv]
+
 /-- On a finite-dimensional real normed space, `coneCrossSection C φ` is bounded for
 `φ ∈ openDualCone C`. -/
 theorem IsSharpConvexCone.isBounded_coneCrossSection [FiniteDimensional ℝ V] {C : Set V}
@@ -1031,6 +1118,7 @@ theorem IsSharpConvexCone.isBounded_coneCrossSection [FiniteDimensional ℝ V] {
     have hv1' : φ v = 1 := hv1; simp [map_smul, smul_eq_mul, hv1']
   exact mem_closedBall_zero_iff.mpr <|
     (le_inv_comm₀ hm_pos hn).mp (hφu ▸ hm_le hu.1 (mem_sphere_zero_iff_norm.mp hu.2))
+
 /-- On a finite-dimensional real normed space, `closure (coneCrossSection C φ)` is compact for
 `φ ∈ openDualCone C`. -/
 theorem IsSharpConvexCone.isCompact_closure_coneCrossSection [FiniteDimensional ℝ V] {C : Set V}

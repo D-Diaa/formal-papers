@@ -57,14 +57,17 @@ variable {n : ℕ}
 /-- Orthogonal projection onto the first $n - 1$ tangential coordinates of $x \in \mathbb{R}^n$. -/
 def tangentialCoord (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin (n - 1)) :=
   WithLp.toLp 2 fun i : Fin (n - 1) ↦ x ⟨i.1, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le n 1)⟩
+
 /-- Unfolding of `tangentialCoord`. -/
 theorem tangentialCoord_def (x : EuclideanSpace ℝ (Fin n)) :
     tangentialCoord x =
       WithLp.toLp 2 fun i : Fin (n - 1) ↦ x ⟨i.1, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le n 1)⟩ := by
   rfl
+
 /-- Coordinate evaluation of `tangentialCoord`. -/
 @[simp, grind =] theorem tangentialCoord_apply (x : EuclideanSpace ℝ (Fin n)) (i : Fin (n - 1)) :
     tangentialCoord x i = x ⟨i.1, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le n 1)⟩ := by rfl
+
 /-- Additivity of `tangentialCoord`. -/
 @[simp, grind =] theorem tangentialCoord_add (x y : EuclideanSpace ℝ (Fin n)) :
     tangentialCoord (x + y) = tangentialCoord x + tangentialCoord y := by ext i; simp
@@ -73,12 +76,15 @@ theorem tangentialCoord_def (x : EuclideanSpace ℝ (Fin n)) :
 (and $0$ when $n = 0$). -/
 def verticalCoord (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   if h : 0 < n then x ⟨n - 1, Nat.sub_lt h zero_lt_one⟩ else 0
+
 /-- Unfolding of `verticalCoord`. -/
 theorem verticalCoord_def (x : EuclideanSpace ℝ (Fin n)) :
     verticalCoord x = if h : 0 < n then x ⟨n - 1, Nat.sub_lt h zero_lt_one⟩ else 0 := by rfl
+
 /-- Evaluation of `verticalCoord` when $n > 0$. -/
 @[simp, grind =] theorem verticalCoord_apply_of_pos (hn : 0 < n) (x : EuclideanSpace ℝ (Fin n)) :
     verticalCoord x = x ⟨n - 1, Nat.sub_lt hn zero_lt_one⟩ := by simp [verticalCoord_def, hn]
+
 /-- Additivity of `verticalCoord`. -/
 @[simp, grind =] theorem verticalCoord_add (x y : EuclideanSpace ℝ (Fin n)) :
     verticalCoord (x + y) = verticalCoord x + verticalCoord y := by
@@ -99,14 +105,17 @@ theorem continuous_verticalCoord (n : ℕ) : Continuous (@verticalCoord n) := by
 def euclideanSplitJoin (y' : EuclideanSpace ℝ (Fin (n - 1))) (y_n : ℝ) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i : Fin n ↦ if hi : i.1 < n - 1 then y' ⟨i.1, hi⟩ else y_n
+
 /-- Unfolding of `euclideanSplitJoin`. -/
 theorem euclideanSplitJoin_def (y' : EuclideanSpace ℝ (Fin (n - 1))) (y_n : ℝ) :
     @euclideanSplitJoin n y' y_n =
       WithLp.toLp 2 fun i : Fin n ↦ if hi : i.1 < n - 1 then y' ⟨i.1, hi⟩ else y_n := by rfl
+
 /-- Coordinate evaluation of `euclideanSplitJoin`. -/
 @[simp, grind =] theorem euclideanSplitJoin_apply (y' : EuclideanSpace ℝ (Fin (n - 1))) (y_n : ℝ)
     (i : Fin n) :
     @euclideanSplitJoin n y' y_n i = if hi : i.1 < n - 1 then y' ⟨i.1, hi⟩ else y_n := by rfl
+
 /-- Recombining `tangentialCoord x` and `verticalCoord x` recovers $x \in \mathbb{R}^n$. -/
 @[simp, grind =] theorem euclideanSplitJoin_tangentialCoord_verticalCoord
     (x : EuclideanSpace ℝ (Fin n)) :
@@ -119,10 +128,12 @@ theorem euclideanSplitJoin_def (y' : EuclideanSpace ℝ (Fin (n - 1))) (y_n : �
     · rfl
     · have hik : i = ⟨n - 1, Nat.sub_lt hn zero_lt_one⟩ := by ext; simp; have := i.isLt; omega
       rw [hik]
+
 /-- Tangential projection of `euclideanSplitJoin y' y_n`. -/
 @[simp, grind =] theorem tangentialCoord_euclideanSplitJoin
     (y' : EuclideanSpace ℝ (Fin (n - 1))) (y_n : ℝ) :
     tangentialCoord (@euclideanSplitJoin n y' y_n) = y' := by ext i; simp [i.isLt]
+
 /-- Vertical projection of `euclideanSplitJoin y' y_n` when $n > 0$. -/
 @[simp high, grind =] theorem verticalCoord_euclideanSplitJoin (hn : 0 < n)
     (y' : EuclideanSpace ℝ (Fin (n - 1))) (y_n : ℝ) :
@@ -171,12 +182,15 @@ end CoordinateSplit
 /-- The open Euclidean upper half-space $\mathbb{R}^n_+ = \{x \in \mathbb{R}^n : x_n > 0\}$. -/
 def euclideanUpperHalfSpace (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | 0 < verticalCoord x}
+
 /-- Set-level unfolding of `euclideanUpperHalfSpace`. -/
 theorem euclideanUpperHalfSpace_def (n : ℕ) :
     euclideanUpperHalfSpace n = {x | 0 < verticalCoord x} := by rfl
+
 /-- Membership characterization for `euclideanUpperHalfSpace`. -/
 @[simp, grind =] theorem mem_euclideanUpperHalfSpace {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ euclideanUpperHalfSpace n ↔ 0 < verticalCoord x := by rfl
+
 /-- The open upper half-space $\mathbb{R}^n_+$ is open in $\mathbb{R}^n$. -/
 theorem isOpen_euclideanUpperHalfSpace (n : ℕ) : IsOpen (euclideanUpperHalfSpace n) :=
   isOpen_lt continuous_const (continuous_verticalCoord n)
@@ -220,10 +234,12 @@ theorem not_isBounded_euclideanUpperHalfSpace {n : ℕ} (hn : 0 < n) :
 $\mathcal{C}_n(r_0, M) = \{y \in \mathbb{R}^n : \|y'\| < r_0,\; |y_n| < (2M + 2) r_0\}$. -/
 def boundaryCylinder (n : ℕ) (r₀ M : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {y | ‖tangentialCoord y‖ < r₀ ∧ |verticalCoord y| < (2 * M + 2) * r₀}
+
 /-- Unfolding of `boundaryCylinder`. -/
 theorem boundaryCylinder_def (n : ℕ) (r₀ M : ℝ) :
     boundaryCylinder n r₀ M =
       {y | ‖tangentialCoord y‖ < r₀ ∧ |verticalCoord y| < (2 * M + 2) * r₀} := by rfl
+
 /-- Membership characterization for `boundaryCylinder`. -/
 @[simp, grind =] theorem mem_boundaryCylinder {n : ℕ} {r₀ M : ℝ} {y : EuclideanSpace ℝ (Fin n)} :
     y ∈ boundaryCylinder n r₀ M ↔
@@ -253,9 +269,11 @@ variable {n : ℕ}
 /-- Forward rigid chart coordinates $y = Q(x - z)$. -/
 def BoundaryGraphChart.toCoord (C : BoundaryGraphChart n) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) := C.rotation (x - C.center)
+
 /-- Unfolding of `BoundaryGraphChart.toCoord`. -/
 theorem BoundaryGraphChart.toCoord_def (C : BoundaryGraphChart n) :
     C.toCoord = fun x ↦ C.rotation (x - C.center) := by rfl
+
 /-- Pointwise evaluation of `BoundaryGraphChart.toCoord`. -/
 @[grind =] theorem BoundaryGraphChart.toCoord_apply (C : BoundaryGraphChart n)
     (x : EuclideanSpace ℝ (Fin n)) : C.toCoord x = C.rotation (x - C.center) := by rfl
@@ -263,20 +281,25 @@ theorem BoundaryGraphChart.toCoord_def (C : BoundaryGraphChart n) :
 /-- Inverse rigid chart coordinates $x = z + Q^{-1} y$. -/
 def BoundaryGraphChart.fromCoord (C : BoundaryGraphChart n) (y : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) := C.center + C.rotation.symm y
+
 /-- Unfolding of `BoundaryGraphChart.fromCoord`. -/
 theorem BoundaryGraphChart.fromCoord_def (C : BoundaryGraphChart n) :
     C.fromCoord = fun y ↦ C.center + C.rotation.symm y := by rfl
+
 /-- Pointwise evaluation of `BoundaryGraphChart.fromCoord`. -/
 @[grind =] theorem BoundaryGraphChart.fromCoord_apply (C : BoundaryGraphChart n)
     (y : EuclideanSpace ℝ (Fin n)) : C.fromCoord y = C.center + C.rotation.symm y := by rfl
+
 /-- Right-inverse identity `C.toCoord (C.fromCoord y) = y`. -/
 @[simp, grind =] theorem BoundaryGraphChart.toCoord_fromCoord (C : BoundaryGraphChart n)
     (y : EuclideanSpace ℝ (Fin n)) : C.toCoord (C.fromCoord y) = y := by
   simp [BoundaryGraphChart.toCoord_apply, BoundaryGraphChart.fromCoord_apply]
+
 /-- Left-inverse identity `C.fromCoord (C.toCoord x) = x`. -/
 @[simp, grind =] theorem BoundaryGraphChart.fromCoord_toCoord (C : BoundaryGraphChart n)
     (x : EuclideanSpace ℝ (Fin n)) : C.fromCoord (C.toCoord x) = x := by
   simp [BoundaryGraphChart.toCoord_apply, BoundaryGraphChart.fromCoord_apply]
+
 /-- Image membership characterization for `BoundaryGraphChart.toCoord`. -/
 @[grind =] theorem BoundaryGraphChart.mem_image_toCoord (C : BoundaryGraphChart n)
     {S : Set (EuclideanSpace ℝ (Fin n))} {y : EuclideanSpace ℝ (Fin n)} :
@@ -292,6 +315,7 @@ def BoundaryGraphChart.MatchesCylinder (C : BoundaryGraphChart n) (r₀ M : ℝ)
     {y | y ∈ boundaryCylinder n r₀ M ∧ C.profile (tangentialCoord y) < verticalCoord y} ∧
   C.toCoord '' frontier Ω ∩ boundaryCylinder n r₀ M =
     {y | y ∈ boundaryCylinder n r₀ M ∧ verticalCoord y = C.profile (tangentialCoord y)}
+
 /-- Characterization of `BoundaryGraphChart.MatchesCylinder`. -/
 @[simp, grind =] theorem BoundaryGraphChart.matchesCylinder_iff {C : BoundaryGraphChart n}
     {r₀ M : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin n))} :
@@ -360,6 +384,7 @@ def HasLipschitzBoundary (r₀ M : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n))) 
     C.center = z ∧ C.profile 0 = 0 ∧
     (∀ a b : EuclideanSpace ℝ (Fin (n - 1)), |C.profile a - C.profile b| ≤ M * ‖a - b‖) ∧
     C.MatchesCylinder r₀ M Ω
+
 /-- Characterization of `HasLipschitzBoundary`. -/
 @[simp, grind =] theorem hasLipschitzBoundary_iff {r₀ M : ℝ}
     {Ω : Set (EuclideanSpace ℝ (Fin n))} :
@@ -369,6 +394,7 @@ def HasLipschitzBoundary (r₀ M : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n))) 
         C.center = z ∧ C.profile 0 = 0 ∧
         (∀ a b : EuclideanSpace ℝ (Fin (n - 1)), |C.profile a - C.profile b| ≤ M * ‖a - b‖) ∧
         C.MatchesCylinder r₀ M Ω := by rfl
+
 /-- Every domain satisfying `HasLipschitzBoundary` is open. -/
 theorem HasLipschitzBoundary.isOpen {r₀ M : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
     (h : HasLipschitzBoundary r₀ M Ω) : IsOpen Ω := h.2.2.2.1
@@ -376,10 +402,12 @@ theorem HasLipschitzBoundary.isOpen {r₀ M : ℝ} {Ω : Set (EuclideanSpace ℝ
 /-- Bounded Lipschitz domain predicate in $\mathbb{R}^n$. -/
 def IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   Bornology.IsBounded Ω ∧ ∃ r₀ M : ℝ, HasLipschitzBoundary r₀ M Ω
+
 /-- Characterization of `IsBoundedLipschitzDomain`. -/
 @[simp, grind =] theorem isBoundedLipschitzDomain_iff {Ω : Set (EuclideanSpace ℝ (Fin n))} :
     IsBoundedLipschitzDomain Ω ↔
       Bornology.IsBounded Ω ∧ ∃ r₀ M : ℝ, HasLipschitzBoundary r₀ M Ω := by rfl
+
 /-- Every `IsBoundedLipschitzDomain` is open. -/
 theorem IsBoundedLipschitzDomain.isOpen {Ω : Set (EuclideanSpace ℝ (Fin n))}
     (h : IsBoundedLipschitzDomain Ω) : IsOpen Ω := by rcases h with ⟨_, _, _, hL⟩; exact hL.isOpen
@@ -394,6 +422,7 @@ def HasCkHolderBoundary (k : ℕ) (γ r₀ M : ℝ) (Ω : Set (EuclideanSpace �
     (0 < γ → ∀ a b : EuclideanSpace ℝ (Fin (n - 1)),
       ‖iteratedFDeriv ℝ k C.profile a - iteratedFDeriv ℝ k C.profile b‖ ≤ M * ‖a - b‖ ^ γ) ∧
     C.MatchesCylinder r₀ M Ω
+
 /-- Characterization of `HasCkHolderBoundary`. -/
 @[simp, grind =] theorem hasCkHolderBoundary_iff {k : ℕ} {γ r₀ M : ℝ}
     {Ω : Set (EuclideanSpace ℝ (Fin n))} :
@@ -405,6 +434,7 @@ def HasCkHolderBoundary (k : ℕ) (γ r₀ M : ℝ) (Ω : Set (EuclideanSpace �
         (0 < γ → ∀ a b : EuclideanSpace ℝ (Fin (n - 1)),
           ‖iteratedFDeriv ℝ k C.profile a - iteratedFDeriv ℝ k C.profile b‖ ≤ M * ‖a - b‖ ^ γ) ∧
         C.MatchesCylinder r₀ M Ω := by rfl
+
 /-- Every domain satisfying `HasCkHolderBoundary` is open. -/
 theorem HasCkHolderBoundary.isOpen {k : ℕ} {γ r₀ M : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
     (h : HasCkHolderBoundary k γ r₀ M Ω) : IsOpen Ω := h.2.2.2.2.2.2.1

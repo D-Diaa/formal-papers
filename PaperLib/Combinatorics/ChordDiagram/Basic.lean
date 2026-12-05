@@ -69,6 +69,7 @@ instance instFintype (k : ℕ) : Fintype (SignedChordDiagram k) :=
 
 /-- A signed chord diagram is **orientable** when every chord is untwisted (`sign p = true`). -/
 def IsOrientable (D : SignedChordDiagram k) : Prop := ∀ p, D.sign p = true
+
 @[simp, grind =] theorem isOrientable_iff (D : SignedChordDiagram k) :
     D.IsOrientable ↔ ∀ p, D.sign p = true := Iff.rfl
 
@@ -79,12 +80,16 @@ instance instDecidableIsOrientable (D : SignedChordDiagram k) : Decidable D.IsOr
 /-- Lift a perfect matching of `Fin (2 * k)` to the all-untwisted orientable chord diagram. -/
 def orientableOfMatching (m : PerfectMatching (Fin (2 * k))) : SignedChordDiagram k where
   matching := m; sign _ := true; sign_matching _ := rfl
+
 theorem orientableOfMatching_def (m : PerfectMatching (Fin (2 * k))) :
     orientableOfMatching m = ⟨m, fun _ ↦ true, fun _ ↦ rfl⟩ := by rfl
+
 @[simp, grind =] theorem orientableOfMatching_matching (m : PerfectMatching (Fin (2 * k))) :
     (orientableOfMatching m).matching = m := by rfl
+
 @[simp, grind =] theorem orientableOfMatching_sign (m : PerfectMatching (Fin (2 * k)))
     (p : Fin (2 * k)) : (orientableOfMatching m).sign p = true := by rfl
+
 theorem isOrientable_orientableOfMatching (m : PerfectMatching (Fin (2 * k))) :
     (orientableOfMatching m).IsOrientable := fun _ ↦ rfl
 
@@ -95,9 +100,11 @@ def orientableEquivPerfectMatching (k : ℕ) :
   invFun m := ⟨orientableOfMatching m, isOrientable_orientableOfMatching m⟩
   left_inv D := Subtype.ext <| SignedChordDiagram.ext rfl (funext fun p ↦ (D.2 p).symm)
   right_inv _ := rfl
+
 @[simp, grind =] theorem orientableEquivPerfectMatching_apply
     (D : {D : SignedChordDiagram k // D.IsOrientable}) :
     orientableEquivPerfectMatching k D = D.1.matching := by rfl
+
 @[simp, grind =] theorem orientableEquivPerfectMatching_symm_apply
     (m : PerfectMatching (Fin (2 * k))) : (orientableEquivPerfectMatching k).symm m =
       ⟨orientableOfMatching m, isOrientable_orientableOfMatching m⟩ := by rfl
@@ -116,6 +123,7 @@ theorem card_orientable_signedChordDiagram (k : ℕ) :
 at exactly two boundary positions. -/
 def IsChordCode {k : ℕ} (c : Fin (2 * k) → Fin k) : Prop :=
   ∀ i : Fin k, (Finset.univ.filter fun p ↦ c p = i).card = 2
+
 @[simp, grind =] theorem isChordCode_iff {k : ℕ} (c : Fin (2 * k) → Fin k) :
     IsChordCode c ↔ ∀ i : Fin k, (Finset.univ.filter fun p ↦ c p = i).card = 2 := Iff.rfl
 
@@ -135,25 +143,33 @@ variable {k : ℕ} {c : Fin (2 * k) → Fin k}
 /-- The **first occurrence** of label `i` in a chord code `c`. -/
 def firstOcc (c : Fin (2 * k) → Fin k) (hc : IsChordCode c) (i : Fin k) : Fin (2 * k) :=
   (Finset.univ.filter fun p ↦ c p = i).min' (hc.fiber_nonempty i)
+
 /-- The **second occurrence** of label `i` in a chord code `c`. -/
 def secondOcc (c : Fin (2 * k) → Fin k) (hc : IsChordCode c) (i : Fin k) : Fin (2 * k) :=
   (Finset.univ.filter fun p ↦ c p = i).max' (hc.fiber_nonempty i)
+
 theorem firstOcc_def (hc : IsChordCode c) (i : Fin k) :
     firstOcc c hc i = (Finset.univ.filter fun p ↦ c p = i).min' (hc.fiber_nonempty i) := by rfl
+
 theorem secondOcc_def (hc : IsChordCode c) (i : Fin k) :
     secondOcc c hc i = (Finset.univ.filter fun p ↦ c p = i).max' (hc.fiber_nonempty i) := by rfl
+
 /-- Evaluating a chord code at `firstOcc c hc i` recovers `i`. -/
 theorem apply_firstOcc (hc : IsChordCode c) (i : Fin k) : c (firstOcc c hc i) = i :=
   (Finset.mem_filter.mp (Finset.min'_mem _ (hc.fiber_nonempty i))).2
+
 /-- Evaluating a chord code at `secondOcc c hc i` recovers `i`. -/
 theorem apply_secondOcc (hc : IsChordCode c) (i : Fin k) : c (secondOcc c hc i) = i :=
   (Finset.mem_filter.mp (Finset.max'_mem _ (hc.fiber_nonempty i))).2
+
 /-- `firstOcc c hc i` precedes every position carrying label `i`. -/
 theorem firstOcc_le_of_eq (hc : IsChordCode c) {i : Fin k} {p : Fin (2 * k)} (hp : c p = i) :
     firstOcc c hc i ≤ p := Finset.min'_le _ p (Finset.mem_filter.mpr ⟨Finset.mem_univ p, hp⟩)
+
 /-- Every position carrying label `i` precedes `secondOcc c hc i`. -/
 theorem le_secondOcc_of_eq (hc : IsChordCode c) {i : Fin k} {p : Fin (2 * k)} (hp : c p = i) :
     p ≤ secondOcc c hc i := Finset.le_max' _ p (Finset.mem_filter.mpr ⟨Finset.mem_univ p, hp⟩)
+
 /-- `firstOcc c hc` is injective on chord labels. -/
 theorem firstOcc_injective (hc : IsChordCode c) : Function.Injective (firstOcc c hc) :=
   fun i j h ↦ by rw [← apply_firstOcc hc i, h, apply_firstOcc hc j]
@@ -198,6 +214,7 @@ private theorem card_filter_lt_fin {k : ℕ} (a : Fin k) :
 when its chord labels appear in strictly increasing order of first occurrence. -/
 def IsRGSCode {k : ℕ} (c : Fin (2 * k) → Fin k) : Prop :=
   ∃ hc : IsChordCode c, StrictMono (firstOcc c hc)
+
 theorem isRGSCode_iff {k : ℕ} (c : Fin (2 * k) → Fin k) :
     IsRGSCode c ↔ ∃ hc : IsChordCode c, ∀ ⦃i j : Fin k⦄, i < j →
       firstOcc c hc i < firstOcc c hc j := Iff.rfl
@@ -214,6 +231,7 @@ instance instDecidableIsRGSCode {k : ℕ} (c : Fin (2 * k) → Fin k) :
 /-- Every RGS chord code is a chord code. -/
 theorem IsRGSCode.isChordCode {k : ℕ} {c : Fin (2 * k) → Fin k} (h : IsRGSCode c) :
     IsChordCode c := h.1
+
 /-- First occurrences in an RGS chord code are strictly increasing. -/
 theorem IsRGSCode.strictMono_firstOcc {k : ℕ} {c : Fin (2 * k) → Fin k} (h : IsRGSCode c) :
     StrictMono (firstOcc c h.isChordCode) := h.2
@@ -289,16 +307,19 @@ private theorem chordCodePartner_ne {k : ℕ} (c : Fin (2 * k) → Fin k) (hc : 
 def matchingOfChordCode {k : ℕ} (c : Fin (2 * k) → Fin k) (hc : IsChordCode c) :
     PerfectMatching (Fin (2 * k)) :=
   PerfectMatching.ofInvolutive (chordCodePartner_involutive c hc) (chordCodePartner_ne c hc)
+
 @[simp, grind =] theorem matchingOfChordCode_firstOcc {k : ℕ} (c : Fin (2 * k) → Fin k)
     (hc : IsChordCode c) (i : Fin k) :
     (matchingOfChordCode c hc).val (firstOcc c hc i) = secondOcc c hc i := by
   rw [matchingOfChordCode, PerfectMatching.ofInvolutive_apply, chordCodePartner,
     apply_firstOcc hc i, ite_eq_left rfl]
+
 @[simp, grind =] theorem matchingOfChordCode_secondOcc {k : ℕ} (c : Fin (2 * k) → Fin k)
     (hc : IsChordCode c) (i : Fin k) :
     (matchingOfChordCode c hc).val (secondOcc c hc i) = firstOcc c hc i := by
   rw [matchingOfChordCode, PerfectMatching.ofInvolutive_apply, chordCodePartner,
     apply_secondOcc hc i, ite_eq_right (firstOcc_lt_secondOcc hc i).ne']
+
 /-- A chord code is constant on every chord of its associated perfect matching. -/
 theorem chordCode_matchingOfChordCode {k : ℕ} (c : Fin (2 * k) → Fin k) (hc : IsChordCode c)
     (p : Fin (2 * k)) : c ((matchingOfChordCode c hc).val p) = c p := by
@@ -311,7 +332,9 @@ variable {k : ℕ} (m : PerfectMatching (Fin (2 * k)))
 
 /-- The finset of left endpoints `{p | p < m.val p}` of a perfect matching `m`. -/
 def leftEndpoints : Finset (Fin (2 * k)) := Finset.univ.filter fun p ↦ p < m.val p
+
 theorem leftEndpoints_def : leftEndpoints m = Finset.univ.filter fun p ↦ p < m.val p := by rfl
+
 @[simp, grind =] theorem mem_leftEndpoints (p : Fin (2 * k)) :
     p ∈ leftEndpoints m ↔ p < m.val p := by simp [leftEndpoints]
 
@@ -332,9 +355,11 @@ theorem card_leftEndpoints : (leftEndpoints m).card = k := by
 /-- The strictly increasing enumeration of the `k` left endpoints of `m`. -/
 def leftEndpointEmb : Fin k ↪o Fin (2 * k) :=
   (leftEndpoints m).orderEmbOfFin (card_leftEndpoints m)
+
 private theorem leftEndpointEmb_lt_apply (i : Fin k) :
     leftEndpointEmb m i < m.val (leftEndpointEmb m i) :=
   (mem_leftEndpoints m _).mp (Finset.orderEmbOfFin_mem (leftEndpoints m) (card_leftEndpoints m) i)
+
 private theorem min_mem_leftEndpoints (p : Fin (2 * k)) : min p (m.val p) ∈ leftEndpoints m := by
   rw [mem_leftEndpoints]; rcases lt_or_gt_of_ne (m.apply_ne p) with hlt | hlt
   · rw [min_eq_right hlt.le, m.apply_apply]; exact hlt
@@ -348,9 +373,11 @@ def rgsCodeOfMatching (p : Fin (2 * k)) : Fin k :=
       ⟨fun q hq ↦ (mem_leftEndpoints m q).mpr (Finset.mem_filter.mp hq).2.2, fun heq ↦
         (lt_irrefl _ (Finset.mem_filter.mp (heq ▸ min_mem_leftEndpoints m p)).2.1).elim⟩
     exact (Finset.card_lt_card hsub).trans_eq (card_leftEndpoints m)⟩
+
 @[simp, grind =] theorem rgsCodeOfMatching_apply_matching (p : Fin (2 * k)) :
     rgsCodeOfMatching m (m.val p) = rgsCodeOfMatching m p := by
   ext; simp [rgsCodeOfMatching, m.apply_apply, min_comm]
+
 @[simp, grind =] theorem rgsCodeOfMatching_leftEndpointEmb (i : Fin k) :
     rgsCodeOfMatching m (leftEndpointEmb m i) = i := by
   ext; simp only [rgsCodeOfMatching, min_eq_left (leftEndpointEmb_lt_apply m i).le]
@@ -385,17 +412,20 @@ private theorem isChordCode_rgsCodeOfMatching : IsChordCode (rgsCodeOfMatching m
       {leftEndpointEmb m i, m.val (leftEndpointEmb m i)} := by
     ext p; simp [rgsCodeOfMatching_eq_iff]
   rw [hset, Finset.card_pair (leftEndpointEmb_lt_apply m i).ne]
+
 private theorem firstOcc_rgsCodeOfMatching (i : Fin k) :
     firstOcc (rgsCodeOfMatching m) (isChordCode_rgsCodeOfMatching m) i = leftEndpointEmb m i :=
   le_antisymm (firstOcc_le_of_eq _ (rgsCodeOfMatching_leftEndpointEmb m i)) <| by
     rcases (rgsCodeOfMatching_eq_iff m _ i).mp (apply_firstOcc _ i) with h | h
     exacts [h.ge, h ▸ (leftEndpointEmb_lt_apply m i).le]
+
 private theorem secondOcc_rgsCodeOfMatching (i : Fin k) :
     secondOcc (rgsCodeOfMatching m) (isChordCode_rgsCodeOfMatching m) i =
       m.val (leftEndpointEmb m i) :=
   le_antisymm (by
     rcases (rgsCodeOfMatching_eq_iff m _ i).mp (apply_secondOcc _ i) with h | h
     exacts [h ▸ (leftEndpointEmb_lt_apply m i).le, h.le]) (le_secondOcc_of_eq _ (by simp))
+
 /-- `rgsCodeOfMatching m` is always an RGS chord code. -/
 theorem isRGSCode_rgsCodeOfMatching : IsRGSCode (rgsCodeOfMatching m) :=
   ⟨isChordCode_rgsCodeOfMatching m, fun i j hij ↦ by
@@ -439,14 +469,17 @@ def rgsCodeEquivPerfectMatching (k : ℕ) :
         secondOcc_rgsCodeOfMatching, firstOcc_rgsCodeOfMatching]
     · rw [h, ← secondOcc_rgsCodeOfMatching m i, matchingOfChordCode_secondOcc,
         firstOcc_rgsCodeOfMatching, secondOcc_rgsCodeOfMatching, m.apply_apply]
+
 @[simp, grind =] theorem rgsCodeEquivPerfectMatching_apply_firstOcc {k : ℕ}
     (c : {c : Fin (2 * k) → Fin k // IsRGSCode c}) (i : Fin k) :
     (rgsCodeEquivPerfectMatching k c).val (firstOcc c.1 c.2.isChordCode i) =
       secondOcc c.1 c.2.isChordCode i := matchingOfChordCode_firstOcc c.1 c.2.isChordCode i
+
 @[simp, grind =] theorem rgsCodeEquivPerfectMatching_apply_secondOcc {k : ℕ}
     (c : {c : Fin (2 * k) → Fin k // IsRGSCode c}) (i : Fin k) :
     (rgsCodeEquivPerfectMatching k c).val (secondOcc c.1 c.2.isChordCode i) =
       firstOcc c.1 c.2.isChordCode i := matchingOfChordCode_secondOcc c.1 c.2.isChordCode i
+
 @[simp, grind =] theorem rgsCodeEquivPerfectMatching_symm_apply {k : ℕ}
     (m : PerfectMatching (Fin (2 * k))) :
     ((rgsCodeEquivPerfectMatching k).symm m).val = rgsCodeOfMatching m := by rfl
@@ -465,8 +498,10 @@ variable {k : ℕ} (c : Fin (2 * k) → Fin k)
 /-- The **RGS normalization** of an arbitrary chord code `c`. -/
 def rgsNormalize (hc : IsChordCode c) : {c' : Fin (2 * k) → Fin k // IsRGSCode c'} :=
   (rgsCodeEquivPerfectMatching k).symm (matchingOfChordCode c hc)
+
 theorem rgsNormalize_def (hc : IsChordCode c) :
     rgsNormalize c hc = (rgsCodeEquivPerfectMatching k).symm (matchingOfChordCode c hc) := by rfl
+
 @[simp, grind =] theorem rgsNormalize_val (hc : IsChordCode c) :
     (rgsNormalize c hc).val = rgsCodeOfMatching (matchingOfChordCode c hc) := by rfl
 
@@ -484,6 +519,7 @@ noncomputable def rgsRelabel (hc : IsChordCode c) : Equiv.Perm (Fin k) :=
           exact (lt_asymm (h2 ▸ h ▸ leftEndpointEmb_lt_apply m a)
             (firstOcc_lt_secondOcc hc x)).elim
       exact firstOcc_injective hc ((hleft_eq i rfl).trans (hleft_eq j hij.symm).symm))
+
 @[simp] theorem rgsRelabel_apply (hc : IsChordCode c) (p : Fin (2 * k)) :
     rgsRelabel c hc (c p) = (rgsNormalize c hc).val p := by
   change rgsCodeOfMatching (matchingOfChordCode c hc) (firstOcc c hc (c p)) =
@@ -492,12 +528,14 @@ noncomputable def rgsRelabel (hc : IsChordCode c) : Equiv.Perm (Fin k) :=
   · rw [← h]
   · conv_rhs =>
       rw [h, ← matchingOfChordCode_firstOcc c hc (c p), rgsCodeOfMatching_apply_matching]
+
 /-- Uniqueness of the relabeling permutation transforming `c` into `rgsNormalize c hc`. -/
 theorem rgsRelabel_unique (hc : IsChordCode c) (σ : Equiv.Perm (Fin k))
     (hσ : ∀ p, σ (c p) = (rgsNormalize c hc).val p) : σ = rgsRelabel c hc :=
   Equiv.ext fun i ↦ by
     have h1 := hσ (firstOcc c hc i); have h2 := rgsRelabel_apply c hc (firstOcc c hc i)
     rw [apply_firstOcc hc i] at h1 h2; exact h1.trans h2.symm
+
 /-- Normalizing an already-RGS chord code leaves it unchanged. -/
 @[simp] theorem rgsNormalize_eq_self_of_isRGSCode (hc : IsRGSCode c) :
     rgsNormalize c hc.isChordCode = ⟨c, hc⟩ :=
@@ -561,22 +599,29 @@ def signedChordDiagramEquivRGS (k : ℕ) :
 /-- The RGS chord code of a signed chord diagram. -/
 def SignedChordDiagram.rgsCode {k : ℕ} (D : SignedChordDiagram k) :
     {c : Fin (2 * k) → Fin k // IsRGSCode c} := (signedChordDiagramEquivRGS k D).1
+
 /-- The chord-sign vector indexed by RGS chord labels `Fin k`. -/
 def SignedChordDiagram.rgsSigns {k : ℕ} (D : SignedChordDiagram k) : Fin k → Bool :=
   (signedChordDiagramEquivRGS k D).2
+
 @[simp, grind =] theorem signedChordDiagramEquivRGS_fst {k : ℕ} (D : SignedChordDiagram k) :
     (signedChordDiagramEquivRGS k D).1 = D.rgsCode := by rfl
+
 @[simp, grind =] theorem signedChordDiagramEquivRGS_snd {k : ℕ} (D : SignedChordDiagram k) :
     (signedChordDiagramEquivRGS k D).2 = D.rgsSigns := by rfl
+
 @[simp, grind =] theorem signedChordDiagramEquivRGS_symm_matching {k : ℕ}
     (p : {c : Fin (2 * k) → Fin k // IsRGSCode c} × (Fin k → Bool)) :
     ((signedChordDiagramEquivRGS k).symm p).matching = rgsCodeEquivPerfectMatching k p.1 := by rfl
+
 @[simp, grind =] theorem signedChordDiagramEquivRGS_symm_sign {k : ℕ}
     (p : {c : Fin (2 * k) → Fin k // IsRGSCode c} × (Fin k → Bool)) (q : Fin (2 * k)) :
     ((signedChordDiagramEquivRGS k).symm p).sign q = p.2 (p.1.1 q) := by rfl
+
 @[simp, grind =] theorem SignedChordDiagram.rgsSigns_comp_rgsCode {k : ℕ}
     (D : SignedChordDiagram k) (p : Fin (2 * k)) : D.rgsSigns (D.rgsCode.1 p) = D.sign p :=
   congrFun (congrArg SignedChordDiagram.sign ((signedChordDiagramEquivRGS k).left_inv D)) p
+
 theorem SignedChordDiagram.rgsCode_val_eq {k : ℕ} (D : SignedChordDiagram k) :
     D.rgsCode.1 = rgsCodeOfMatching D.matching := by rfl
 
@@ -596,56 +641,72 @@ namespace SignedChordDiagram
 /-- The unique orientable signed chord diagram on `k = 1` chord (`0, 0` with `+`). -/
 def singleUntwisted : SignedChordDiagram 1 :=
   orientableOfMatching (PerfectMatching.mk (Equiv.swap 0 1) (by decide) (by decide))
+
 /-- The non-orientable `ℝP²` signed chord diagram on `k = 1` chord (`0, 0` with `-`). -/
 def singleTwisted : SignedChordDiagram 1 where
   matching := singleUntwisted.matching; sign _ := false; sign_matching _ := rfl
+
 /-- The orientable torus chord diagram on `k = 2` chords (`0, 1, 0, 1` with `+, +`). -/
 def torusDiagram : SignedChordDiagram 2 := orientableOfMatching torusMatching
+
 /-- A non-orientable signed chord diagram on `k = 2` chords (`0, 1, 0, 1` with `+, -`). -/
 def twistedTwoChordDiagram : SignedChordDiagram 2 where
   matching := torusMatching
   sign p := if p = 0 ∨ p = 2 then true else false
   sign_matching p := by rw [torusMatching, PerfectMatching.val_mk]; revert p; decide
+
 /-- The torus diagram on `k = 2` chords is orientable. -/
 theorem isOrientable_torusDiagram : torusDiagram.IsOrientable :=
   isOrientable_orientableOfMatching _
+
 /-- The `ℝP²` diagram on `k = 1` chord is not orientable. -/
 theorem not_isOrientable_singleTwisted : ¬ singleTwisted.IsOrientable :=
   fun h ↦ Bool.false_ne_true (h 0)
+
 /-- The twisted two-chord diagram on `k = 2` chords is not orientable. -/
 theorem not_isOrientable_twistedTwoChordDiagram : ¬ twistedTwoChordDiagram.IsOrientable :=
   fun h ↦ Bool.false_ne_true (h 1)
+
 /-- The underlying matching permutation of `singleUntwisted` is `Equiv.swap 0 1`. -/
 @[simp, grind =] theorem singleUntwisted_matching_val :
     singleUntwisted.matching.val = Equiv.swap (0 : Fin 2) 1 := by
   rw [singleUntwisted, orientableOfMatching_matching, PerfectMatching.val_mk]
+
 /-- Every endpoint of `singleUntwisted` carries sign `true`. -/
 @[simp, grind =] theorem singleUntwisted_sign (p : Fin 2) : singleUntwisted.sign p = true := by
   rw [singleUntwisted, orientableOfMatching_sign]
+
 /-- The underlying matching permutation of `singleTwisted` is `Equiv.swap 0 1`. -/
 @[simp, grind =] theorem singleTwisted_matching_val :
     singleTwisted.matching.val = Equiv.swap (0 : Fin 2) 1 := by
   exact singleUntwisted_matching_val
+
 /-- Every endpoint of `singleTwisted` carries sign `false`. -/
 @[simp, grind =] theorem singleTwisted_sign (p : Fin 2) : singleTwisted.sign p = false := by rfl
+
 /-- The underlying matching permutation of `torusDiagram` is `Equiv.swap 0 2 * Equiv.swap 1 3`. -/
 @[simp, grind =] theorem torusDiagram_matching_val :
     torusDiagram.matching.val = Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 := by
   rw [torusDiagram, orientableOfMatching_matching, torusMatching, PerfectMatching.val_mk]
+
 /-- Every endpoint of `torusDiagram` carries sign `true`. -/
 @[simp, grind =] theorem torusDiagram_sign (p : Fin 4) : torusDiagram.sign p = true := by
   rw [torusDiagram, orientableOfMatching_sign]
+
 /-- The underlying matching permutation of `twistedTwoChordDiagram`. -/
 @[simp, grind =] theorem twistedTwoChordDiagram_matching_val :
     twistedTwoChordDiagram.matching.val = Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 := by
   exact torusDiagram_matching_val
+
 /-- The chord signs of `twistedTwoChordDiagram` (`+` on `{0, 2}`, `-` on `{1, 3}`). -/
 @[simp, grind =] theorem twistedTwoChordDiagram_sign (p : Fin 4) :
     twistedTwoChordDiagram.sign p = if p = 0 ∨ p = 2 then true else false := by rfl
+
 /-- `SignedChordDiagram 1` is nontrivial. -/
 instance instNontrivial_one : Nontrivial (SignedChordDiagram 1) :=
   ⟨⟨singleUntwisted, singleTwisted, fun h ↦
     not_isOrientable_singleTwisted (h ▸ isOrientable_orientableOfMatching _)⟩⟩
+
 /-- `SignedChordDiagram 2` is nontrivial. -/
 instance instNontrivial_two : Nontrivial (SignedChordDiagram 2) :=
   ⟨⟨torusDiagram, twistedTwoChordDiagram, fun h ↦
@@ -663,11 +724,14 @@ instance instMulActionPerm (k : ℕ) : MulAction (Equiv.Perm (Fin (2 * k))) (Sig
   one_smul D := SignedChordDiagram.ext (PerfectMatching.congr_refl D.matching) rfl
   mul_smul g₁ g₂ D :=
     SignedChordDiagram.ext (PerfectMatching.congr_trans g₂ g₁ D.matching).symm rfl
+
 @[simp, grind =] theorem perm_smul_matching {k : ℕ} (g : Equiv.Perm (Fin (2 * k)))
     (D : SignedChordDiagram k) : (g • D).matching = PerfectMatching.congr g D.matching := by rfl
+
 theorem perm_smul_matching_val {k : ℕ} (g : Equiv.Perm (Fin (2 * k)))
     (D : SignedChordDiagram k) : (g • D).matching.val = g.permCongr D.matching.val :=
   PerfectMatching.congr_val g D.matching
+
 @[simp, grind =] theorem perm_smul_sign {k : ℕ} (g : Equiv.Perm (Fin (2 * k)))
     (D : SignedChordDiagram k) (p : Fin (2 * k)) : (g • D).sign p = D.sign (g.symm p) := by rfl
 
@@ -739,10 +803,13 @@ def dihedralPerm (n : ℕ) : DihedralGroup n →* Equiv.Perm (Fin n) where
         (Fin.revPerm * (finRotate n) ^ i.val) * (Fin.revPerm * (finRotate n) ^ j.val)
       rw [← mul_assoc, revPerm_mul_finRotate_pow_mul_revPerm, ← finRotate_pow_zmod_add,
         sub_eq_neg_add]
+
 @[simp, grind =] theorem dihedralPerm_r (n : ℕ) (i : ZMod n) :
     dihedralPerm n (DihedralGroup.r i) = (finRotate n) ^ i.val := by rfl
+
 @[simp, grind =] theorem dihedralPerm_sr (n : ℕ) (i : ZMod n) :
     dihedralPerm n (DihedralGroup.sr i) = Fin.revPerm * (finRotate n) ^ i.val := by rfl
+
 /-- Alternative form of `dihedralPerm n (sr i)` with `Fin.revPerm` on the right. -/
 theorem dihedralPerm_sr_eq_pow_mul_revPerm (n : ℕ) (i : ZMod n) :
     dihedralPerm n (DihedralGroup.sr i) = (finRotate n) ^ (-i).val * Fin.revPerm := by
@@ -752,6 +819,7 @@ theorem dihedralPerm_sr_eq_pow_mul_revPerm (n : ℕ) (i : ZMod n) :
 /-- The homomorphism embedding `Multiplicative (ZMod n)` into `DihedralGroup n` via rotations. -/
 def zmodToDihedral (n : ℕ) : Multiplicative (ZMod n) →* DihedralGroup n where
   toFun x := DihedralGroup.r (Multiplicative.toAdd x); map_one' := rfl; map_mul' _ _ := rfl
+
 @[simp, grind =] theorem zmodToDihedral_apply (n : ℕ) (i : ZMod n) :
     zmodToDihedral n (Multiplicative.ofAdd i) = DihedralGroup.r i := by rfl
 
@@ -761,6 +829,7 @@ namespace SignedChordDiagram
 instance instMulActionDihedral (k : ℕ) :
     MulAction (DihedralGroup (2 * k)) (SignedChordDiagram k) :=
   MulAction.compHom (SignedChordDiagram k) (dihedralPerm (2 * k))
+
 /-- The cyclic rotation group `ZMod (2 * k)` acts additively on `SignedChordDiagram k`. -/
 instance instAddActionZMod (k : ℕ) : AddAction (ZMod (2 * k)) (SignedChordDiagram k) where
   vadd i D := DihedralGroup.r i • D
@@ -768,6 +837,7 @@ instance instAddActionZMod (k : ℕ) : AddAction (ZMod (2 * k)) (SignedChordDiag
   add_vadd i j D := by
     change DihedralGroup.r (i + j) • D = DihedralGroup.r i • (DihedralGroup.r j • D)
     rw [← DihedralGroup.r_mul_r, mul_smul]
+
 /-- The multiplicative cyclic group `Multiplicative (ZMod (2 * k))` acts on
 `SignedChordDiagram k` via rotations `DihedralGroup.r`. -/
 instance instMulActionMultiplicativeZMod (k : ℕ) :
@@ -777,14 +847,18 @@ instance instMulActionMultiplicativeZMod (k : ℕ) :
 variable {k : ℕ}
 theorem dihedral_smul_def (g : DihedralGroup (2 * k)) (D : SignedChordDiagram k) :
     g • D = dihedralPerm (2 * k) g • D := by rfl
+
 theorem zmod_vadd_def (i : ZMod (2 * k)) (D : SignedChordDiagram k) :
     i +ᵥ D = DihedralGroup.r i • D := by rfl
+
 theorem multZMod_smul_def (i : ZMod (2 * k)) (D : SignedChordDiagram k) :
     (Multiplicative.ofAdd i) • D = DihedralGroup.r i • D := by rfl
+
 theorem isOrientable_perm_smul_iff (g : Equiv.Perm (Fin (2 * k)))
     (D : SignedChordDiagram k) : (g • D).IsOrientable ↔ D.IsOrientable :=
   ⟨fun h p ↦ by simpa only [perm_smul_sign, Equiv.symm_apply_apply] using h (g p),
     fun h p ↦ h (g.symm p)⟩
+
 theorem isOrientable_smul_iff (g : DihedralGroup (2 * k)) (D : SignedChordDiagram k) :
     (g • D).IsOrientable ↔ D.IsOrientable :=
   isOrientable_perm_smul_iff (dihedralPerm (2 * k) g) D
@@ -795,12 +869,15 @@ theorem isOrientable_smul_iff (g : DihedralGroup (2 * k)) (D : SignedChordDiagra
 from the other by a cyclic rotation `DihedralGroup.r i`. -/
 def Isomorphic (D₁ D₂ : SignedChordDiagram k) : Prop :=
   ∃ i : ZMod (2 * k), DihedralGroup.r i • D₁ = D₂
+
 @[simp, grind =] theorem isomorphic_iff (D₁ D₂ : SignedChordDiagram k) :
     Isomorphic D₁ D₂ ↔ ∃ i : ZMod (2 * k), DihedralGroup.r i • D₁ = D₂ := Iff.rfl
+
 /-- Two signed chord diagrams are **equivalent** (dihedrally equivalent) when one is obtained
 from the other by a dihedral symmetry `g : DihedralGroup (2 * k)`. -/
 def Equivalent (D₁ D₂ : SignedChordDiagram k) : Prop :=
   ∃ g : DihedralGroup (2 * k), g • D₁ = D₂
+
 @[simp, grind =] theorem equivalent_iff (D₁ D₂ : SignedChordDiagram k) :
     Equivalent D₁ D₂ ↔ ∃ g : DihedralGroup (2 * k), g • D₁ = D₂ := Iff.rfl
 
@@ -812,11 +889,13 @@ theorem equivalence_isomorphic (k : ℕ) : _root_.Equivalence (@Isomorphic k) wh
       DihedralGroup.r_zero, one_smul]⟩
   trans := fun ⟨i, h₁⟩ ⟨j, h₂⟩ ↦
     ⟨j + i, by rw [← h₂, ← h₁, ← DihedralGroup.r_mul_r, mul_smul]⟩
+
 /-- Dihedral equivalence is an equivalence relation on `SignedChordDiagram k`. -/
 theorem equivalence_equivalent (k : ℕ) : _root_.Equivalence (@Equivalent k) where
   refl D := ⟨1, one_smul _ D⟩
   symm := fun ⟨g, h⟩ ↦ ⟨g⁻¹, h ▸ inv_smul_smul g _⟩
   trans := fun ⟨g₁, h₁⟩ ⟨g₂, h₂⟩ ↦ ⟨g₂ * g₁, by rw [mul_smul, h₁, h₂]⟩
+
 /-- Cyclically isomorphic signed chord diagrams are dihedrally equivalent. -/
 theorem Isomorphic.equivalent {D₁ D₂ : SignedChordDiagram k} (h : Isomorphic D₁ D₂) :
     Equivalent D₁ D₂ := let ⟨i, hi⟩ := h; ⟨DihedralGroup.r i, hi⟩
@@ -884,6 +963,7 @@ theorem isomorphic_iff_rgs (D₁ D₂ : SignedChordDiagram k) :
       (∀ p, σ (D₁.rgsCode.1 (((finRotate (2 * k)) ^ i.val).symm p)) = D₂.rgsCode.1 p) ∧
       (∀ j, D₂.rgsSigns (σ j) = D₁.rgsSigns j) := by
   simp only [isomorphic_iff, dihedral_smul_def, dihedralPerm_r, perm_smul_eq_iff_rgs]
+
 /-- Two signed chord diagrams are dihedrally equivalent iff they differ by a dihedral permutation
 and a chord-label permutation carrying chord signs along. -/
 theorem equivalent_iff_rgs (D₁ D₂ : SignedChordDiagram k) :
@@ -897,24 +977,29 @@ theorem equivalent_iff_rgs (D₁ D₂ : SignedChordDiagram k) :
 /-- The lexicographic encoding of a `SignedChordDiagram k` as `(toLex rgsCode, toLex rgsSigns)`. -/
 def lexKey (D : SignedChordDiagram k) : Lex (Fin (2 * k) → Fin k) ×ₗ Lex (Fin k → Bool) :=
   toLex (toLex D.rgsCode.1, toLex D.rgsSigns)
+
 /-- `lexKey` is injective on `SignedChordDiagram k`. -/
 theorem lexKey_injective (k : ℕ) : Function.Injective (@lexKey k) := fun _ _ h ↦
   let hp := congrArg ofLex h
   (signedChordDiagramEquivRGS k).injective (Prod.ext
     (Subtype.ext (congrArg ofLex (congrArg Prod.fst hp))) (congrArg ofLex (congrArg Prod.snd hp)))
+
 /-- Lexicographic linear order on `SignedChordDiagram k` pulled back from `(rgsCode, rgsSigns)`. -/
 noncomputable instance instLinearOrder (k : ℕ) : LinearOrder (SignedChordDiagram k) :=
   LinearOrder.lift' (@lexKey k) (lexKey_injective k)
+
 theorem le_iff_lexKey_le (D₁ D₂ : SignedChordDiagram k) :
     D₁ ≤ D₂ ↔ lexKey D₁ ≤ lexKey D₂ := by rfl
 
 private theorem subsingleton_zero : Subsingleton (SignedChordDiagram 0) :=
   ⟨fun _ _ ↦ SignedChordDiagram.ext
     (Subtype.ext (Equiv.ext fun p ↦ p.elim0)) (funext fun p ↦ p.elim0)⟩
+
 private noncomputable def canonicalFormPos [NeZero (2 * k)] (D : SignedChordDiagram k) :
     SignedChordDiagram k :=
   (Finset.univ.image fun g : DihedralGroup (2 * k) ↦ g • D).min'
     (Finset.image_nonempty.mpr Finset.univ_nonempty)
+
 /-- The **canonical form** of a signed chord diagram `D`: the lexicographically minimal diagram in
 its `DihedralGroup (2 * k)`-orbit. -/
 noncomputable def canonicalForm (D : SignedChordDiagram k) : SignedChordDiagram k :=
@@ -929,6 +1014,7 @@ theorem canonicalForm_equiv (D : SignedChordDiagram k) : Equivalent D (canonical
         Finset.univ.image (fun g : DihedralGroup (2 * k) ↦ g • D) := by
       rw [canonicalForm, dite_eq_right hk]; exact Finset.min'_mem _ _
     obtain ⟨g, -, hg⟩ := Finset.mem_image.mp hmem; exact ⟨g, hg⟩
+
 /-- The canonical form is lexicographically minimal among all dihedral translates of `D`. -/
 theorem canonicalForm_le_smul (D : SignedChordDiagram k) (g : DihedralGroup (2 * k)) :
     canonicalForm D ≤ g • D := by
@@ -938,6 +1024,7 @@ theorem canonicalForm_le_smul (D : SignedChordDiagram k) (g : DihedralGroup (2 *
     rw [canonicalForm, dite_eq_right hk]
     exact Finset.min'_le _ (g • D)
       (Finset.mem_image_of_mem (fun h : DihedralGroup (2 * k) ↦ h • D) (Finset.mem_univ g))
+
 /-- The canonical form is invariant under the dihedral group action. -/
 @[simp] theorem canonicalForm_smul (g : DihedralGroup (2 * k)) (D : SignedChordDiagram k) :
     canonicalForm (g • D) = canonicalForm D :=
@@ -947,12 +1034,14 @@ theorem canonicalForm_le_smul (D : SignedChordDiagram k) (g : DihedralGroup (2 *
     exact canonicalForm_le_smul (g • D) (h * g⁻¹)) (by
     obtain ⟨h, hh⟩ := canonicalForm_equiv (g • D)
     rw [← hh, ← mul_smul]; exact canonicalForm_le_smul D (h * g))
+
 /-- Two signed chord diagrams are dihedrally equivalent iff they have the same canonical form. -/
 theorem equivalent_iff_canonicalForm_eq (D₁ D₂ : SignedChordDiagram k) :
     Equivalent D₁ D₂ ↔ canonicalForm D₁ = canonicalForm D₂ :=
   ⟨fun ⟨g, hg⟩ ↦ hg ▸ (canonicalForm_smul g D₁).symm, fun h ↦
     (equivalence_equivalent k).trans (h ▸ canonicalForm_equiv D₁)
       ((equivalence_equivalent k).symm (canonicalForm_equiv D₂))⟩
+
 /-- Taking the canonical form is idempotent. -/
 @[simp] theorem canonicalForm_idem (D : SignedChordDiagram k) :
     canonicalForm (canonicalForm D) = canonicalForm D := by

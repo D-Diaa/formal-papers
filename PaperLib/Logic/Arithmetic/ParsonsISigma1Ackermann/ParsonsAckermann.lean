@@ -44,8 +44,11 @@ namespace Logic.ParsonsGLDialectica
 open FirstOrder Language Structure BoundedFormula FirstOrder.Arithmetic
 
 private abbrev ATerm (k : ℕ) := Language.arithmetic.Term (Empty ⊕ Fin k)
+
 private abbrev AForm (k : ℕ) := Language.arithmetic.BoundedFormula Empty k
+
 private abbrev p2m {M : Type*} [Add M] [Mul M] (a b : M) : M := (a + b) * (a + b) + a
+
 private abbrev p3m {M : Type*} [Add M] [Mul M] (a b v : M) : M := p2m a (p2m b v)
 
 private lemma p3m_le {M : Type*} [CommSemiring M] [LinearOrder M] [CompatibleArithmetic M]
@@ -59,20 +62,26 @@ private lemma rsub {M : Type*} [Language.arithmetic.Structure M] {k m : ℕ} (φ
     (h : ∀ i, (σ i).realize (Sum.elim Empty.elim xs) = ys i) :
     (φ.substBound σ).Realize Empty.elim xs ↔ φ.Realize Empty.elim ys := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (funext h))
+
 private lemma rvar {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} (xs : Fin n → M)
     (i : Fin n) : Term.realize (Sum.elim Empty.elim xs) (&i : ATerm n) = xs i := rfl
+
 private lemma rsub3 {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} (φ : AForm 3)
     (t₀ t₁ t₂ : ATerm n) (xs : Fin n → M) :
     (φ.substBound ![t₀, t₁, t₂]).Realize Empty.elim xs ↔
       φ.Realize Empty.elim ![t₀.realize (Sum.elim Empty.elim xs),
         t₁.realize (Sum.elim Empty.elim xs), t₂.realize (Sum.elim Empty.elim xs)] :=
   rsub φ _ (fun k ↦ by fin_cases k <;> rfl)
+
 private lemma d0_eq {k : ℕ} (a b : ATerm k) : (a =' b).IsOrderDelta0 :=
   (BoundedFormula.IsAtomic.equal a b).isOrderDelta0
+
 private lemma d0_le {k : ℕ} (a b : ATerm k) : (a.le b).IsOrderDelta0 :=
   (BoundedFormula.IsAtomic.rel leSymb ![a, b]).isOrderDelta0
+
 private lemma d0_lt {k : ℕ} (a b : ATerm k) : (a.lt b).IsOrderDelta0 :=
   (d0_le a b).inf (d0_le b a).not
+
 private lemma realize_alls_iff {L : Language} {M : Type*} [L.Structure M] :
     ∀ {k : ℕ} (φ : L.BoundedFormula Empty k), M ⊨ φ.alls ↔ ∀ xs : Fin k → M, φ.Realize Empty.elim xs
   | 0, φ => by

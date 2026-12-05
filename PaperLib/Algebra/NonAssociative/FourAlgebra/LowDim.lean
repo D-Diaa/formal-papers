@@ -162,22 +162,36 @@ section TwoDimCoords
 variable (R : Type*) [CommRing R]
 
 @[simp, grind =] theorem twoDimA1StructMatrix_α₁ : (twoDimA1StructMatrix R).α₁ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA1StructMatrix_α₂ : (twoDimA1StructMatrix R).α₂ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA1StructMatrix_α₃ : (twoDimA1StructMatrix R).α₃ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA1StructMatrix_α₄ : (twoDimA1StructMatrix R).α₄ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA1StructMatrix_β₁ : (twoDimA1StructMatrix R).β₁ = 1 := by rfl
+
 @[simp, grind =] theorem twoDimA1StructMatrix_β₂ : (twoDimA1StructMatrix R).β₂ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA1StructMatrix_β₃ : (twoDimA1StructMatrix R).β₃ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA1StructMatrix_β₄ : (twoDimA1StructMatrix R).β₄ = 0 := by rfl
 
 @[simp, grind =] theorem twoDimA2StructMatrix_α₁ : (twoDimA2StructMatrix R).α₁ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA2StructMatrix_α₂ : (twoDimA2StructMatrix R).α₂ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA2StructMatrix_α₃ : (twoDimA2StructMatrix R).α₃ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA2StructMatrix_α₄ : (twoDimA2StructMatrix R).α₄ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA2StructMatrix_β₁ : (twoDimA2StructMatrix R).β₁ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimA2StructMatrix_β₂ : (twoDimA2StructMatrix R).β₂ = 1 := by rfl
+
 @[simp, grind =] theorem twoDimA2StructMatrix_β₃ : (twoDimA2StructMatrix R).β₃ = 1 := by
   rw [twoDimA2StructMatrix_def]; simp
+
 @[simp, grind =] theorem twoDimA2StructMatrix_β₄ : (twoDimA2StructMatrix R).β₄ = 0 := by rfl
 
 end TwoDimCoords
@@ -449,18 +463,25 @@ theorem twoDimChar2PerfectStructMatrix_def :
 
 @[simp, grind =] theorem twoDimChar2PerfectStructMatrix_α₁ :
     twoDimChar2PerfectStructMatrix.α₁ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimChar2PerfectStructMatrix_α₂ :
     twoDimChar2PerfectStructMatrix.α₂ = 1 := by rfl
+
 @[simp, grind =] theorem twoDimChar2PerfectStructMatrix_α₃ :
     twoDimChar2PerfectStructMatrix.α₃ = 1 := by rfl
+
 @[simp, grind =] theorem twoDimChar2PerfectStructMatrix_α₄ :
     twoDimChar2PerfectStructMatrix.α₄ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimChar2PerfectStructMatrix_β₁ :
     twoDimChar2PerfectStructMatrix.β₁ = 1 := by rfl
+
 @[simp, grind =] theorem twoDimChar2PerfectStructMatrix_β₂ :
     twoDimChar2PerfectStructMatrix.β₂ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimChar2PerfectStructMatrix_β₃ :
     twoDimChar2PerfectStructMatrix.β₃ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimChar2PerfectStructMatrix_β₄ :
     twoDimChar2PerfectStructMatrix.β₄ = 0 := by rfl
 
@@ -543,18 +564,25 @@ theorem twoDimChar2NonNilpStructMatrix_def :
 
 @[simp, grind =] theorem twoDimChar2NonNilpStructMatrix_α₁ :
     twoDimChar2NonNilpStructMatrix.α₁ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimChar2NonNilpStructMatrix_α₂ :
     twoDimChar2NonNilpStructMatrix.α₂ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimChar2NonNilpStructMatrix_α₃ :
     twoDimChar2NonNilpStructMatrix.α₃ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimChar2NonNilpStructMatrix_α₄ :
     twoDimChar2NonNilpStructMatrix.α₄ = 0 := by rfl
+
 @[simp, grind =] theorem twoDimChar2NonNilpStructMatrix_β₁ :
     twoDimChar2NonNilpStructMatrix.β₁ = 1 := by rfl
+
 @[simp, grind =] theorem twoDimChar2NonNilpStructMatrix_β₂ :
     twoDimChar2NonNilpStructMatrix.β₂ = 1 := by rfl
+
 @[simp, grind =] theorem twoDimChar2NonNilpStructMatrix_β₃ :
     twoDimChar2NonNilpStructMatrix.β₃ = 1 := by rw [twoDimChar2NonNilpStructMatrix_def]; simp
+
 @[simp, grind =] theorem twoDimChar2NonNilpStructMatrix_β₄ :
     twoDimChar2NonNilpStructMatrix.β₄ = 0 := by rfl
 
@@ -669,13 +697,16 @@ def heisenbergBasisZ (R : Type*) [CommRing R] (n : ℕ) : heisenbergAlg R n :=
 
 @[simp, grind =] theorem heisenbergBasisE_val (R : Type*) [CommRing R] {n : ℕ} (i : Fin n) :
     (heisenbergBasisE R i).val = (Pi.single i 1, 0, 0) := by rfl
+
 @[simp, grind =] theorem heisenbergBasisF_val (R : Type*) [CommRing R] {n : ℕ} (i : Fin n) :
     (heisenbergBasisF R i).val = (0, Pi.single i 1, 0) := by rfl
+
 @[simp, grind =] theorem heisenbergBasisZ_val (R : Type*) [CommRing R] (n : ℕ) :
     (heisenbergBasisZ R n).val = (0, 0, 1) := by rfl
 
 @[simp] theorem heisenbergBasisE_mul_heisenbergBasisE (R : Type*) [CommRing R] {n : ℕ}
     (i j : Fin n) : heisenbergBasisE R i * heisenbergBasisE R j = 0 := by ext <;> simp
+
 @[simp] theorem heisenbergBasisF_mul_heisenbergBasisF (R : Type*) [CommRing R] {n : ℕ}
     (i j : Fin n) : heisenbergBasisF R i * heisenbergBasisF R j = 0 := by ext <;> simp
 
@@ -695,12 +726,16 @@ def heisenbergBasisZ (R : Type*) [CommRing R] (n : ℕ) : heisenbergAlg R n :=
 
 @[simp] theorem heisenbergBasisE_mul_heisenbergBasisZ (R : Type*) [CommRing R] {n : ℕ}
     (i : Fin n) : heisenbergBasisE R i * heisenbergBasisZ R n = 0 := by ext <;> simp
+
 @[simp] theorem heisenbergBasisZ_mul_heisenbergBasisE (R : Type*) [CommRing R] {n : ℕ}
     (i : Fin n) : heisenbergBasisZ R n * heisenbergBasisE R i = 0 := by ext <;> simp
+
 @[simp] theorem heisenbergBasisF_mul_heisenbergBasisZ (R : Type*) [CommRing R] {n : ℕ}
     (i : Fin n) : heisenbergBasisF R i * heisenbergBasisZ R n = 0 := by ext <;> simp
+
 @[simp] theorem heisenbergBasisZ_mul_heisenbergBasisF (R : Type*) [CommRing R] {n : ℕ}
     (i : Fin n) : heisenbergBasisZ R n * heisenbergBasisF R i = 0 := by ext <;> simp
+
 @[simp] theorem heisenbergBasisZ_mul_heisenbergBasisZ (R : Type*) [CommRing R] (n : ℕ) :
     heisenbergBasisZ R n * heisenbergBasisZ R n = 0 := by ext <;> simp
 

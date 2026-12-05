@@ -445,15 +445,18 @@ variable {X Y}
 @[expose]
 def JoinCell.inl : {n : ℕ} → cell (univ : Set X) n → JoinCell X Y n
   | 0, i => Sum.inl i | _ + 1, i => Sum.inl i
+
 /-- Right endpoint cell inclusion into `JoinCell X Y n`. -/
 @[expose]
 def JoinCell.inr : {n : ℕ} → cell (univ : Set Y) n → JoinCell X Y n
   | 0, j => Sum.inr j | _ + 1, j => Sum.inr (Sum.inl j)
+
 /-- Join cell constructor for `pq : Finset.antidiagonal k`, `p`-cell `i`, and `q`-cell `j`. -/
 @[expose]
 def JoinCell.join {k : ℕ} (pq : Finset.antidiagonal k)
     (i : cell (univ : Set X) pq.1.1) (j : cell (univ : Set Y) pq.1.2) : JoinCell X Y (k + 1) :=
   Sum.inr (Sum.inr ⟨pq, i, j⟩)
+
 /-- Case-analysis principle for `JoinCell X Y n` into left cells, right cells, and join cells. -/
 theorem JoinCell.ind {motive : ∀ {n : ℕ}, JoinCell X Y n → Prop}
     (hinl : ∀ {n : ℕ} (i : cell (univ : Set X) n), motive (JoinCell.inl i))
@@ -473,24 +476,32 @@ section CharacteristicMaps
 variable {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
 
 private def joinToI (r : ℝ) : I := Set.projIcc 0 1 zero_le_one ((r + 1) / 2)
+
 private lemma joinToI_coe_of_mem {r : ℝ} (hr : r ∈ closedBall (0 : ℝ) 1) :
     (joinToI r : ℝ) = (r + 1) / 2 := by
   obtain ⟨h1, h2⟩ := abs_le.1 (by simpa [Real.norm_eq_abs] using mem_closedBall_zero_iff.1 hr)
   rw [joinToI, Set.coe_projIcc, min_eq_right (by linarith), max_eq_right (by linarith)]
+
 private lemma joinToI_Ioo_of_mem_ball {r : ℝ} (hr : r ∈ ball (0 : ℝ) 1) :
     0 < (joinToI r : ℝ) ∧ (joinToI r : ℝ) < 1 := by
   obtain ⟨h1, h2⟩ := abs_lt.1 (by simpa [Real.norm_eq_abs] using mem_ball_zero_iff.1 hr)
   rw [joinToI_coe_of_mem (ball_subset_closedBall hr)]; exact ⟨by linarith, by linarith⟩
+
 private lemma joinToI_neg_one : joinToI (-1) = 0 := by
   ext; rw [joinToI_coe_of_mem (by simp), Icc.coe_zero]; norm_num
+
 private lemma joinToI_one : joinToI 1 = 1 := by
   ext; rw [joinToI_coe_of_mem (by simp), Icc.coe_one]; norm_num
+
 private def joinOfI (t : I) : ℝ := 2 * (t : ℝ) - 1
+
 private lemma joinOfI_mem_closedBall (t : I) : joinOfI t ∈ closedBall (0 : ℝ) 1 := by
   rw [mem_closedBall_zero_iff, Real.norm_eq_abs, abs_le]
   dsimp [joinOfI]; exact ⟨by linarith [t.2.1], by linarith [t.2.2]⟩
+
 private lemma joinToI_joinOfI (t : I) : joinToI (joinOfI t) = t := by
   ext; rw [joinToI_coe_of_mem (joinOfI_mem_closedBall t)]; dsimp [joinOfI]; ring
+
 private def joinIsometry {k : ℕ} (pq : Finset.antidiagonal k) :
     (Fin (k + 1) → ℝ) ≃ᵢ ((Fin pq.1.1 → ℝ) × (Fin pq.1.2 → ℝ)) × ℝ :=
   (Fin.initLastIsometry ℝ k).trans
@@ -499,6 +510,7 @@ private def joinIsometry {k : ℕ} (pq : Finset.antidiagonal k) :
       isometry_toFun :=
         (Fin.appendIsometryOfEq (Finset.mem_antidiagonal.1 pq.2)).symm.isometry.prodMap
           isometry_id }
+
 private lemma joinIsometry_zero {k : ℕ} (pq : Finset.antidiagonal k) :
     joinIsometry pq 0 = ((0, 0), 0) := by
   have h : (Fin.appendIsometryOfEq (Finset.mem_antidiagonal.1 pq.2)).symm (0 : Fin k → ℝ) =
@@ -506,6 +518,7 @@ private lemma joinIsometry_zero {k : ℕ} (pq : Finset.antidiagonal k) :
   change Prod.map (Fin.appendIsometryOfEq (Finset.mem_antidiagonal.1 pq.2)).symm id
     (Fin.initLastIsometry ℝ k 0) = ((0, 0), 0)
   rw [Fin.initLastIsometry_zero, Prod.map_apply, Prod.fst_zero, Prod.snd_zero, h]; rfl
+
 private lemma joinIsometry_mem_closedBall_iff {k : ℕ} (pq : Finset.antidiagonal k)
     (x : Fin (k + 1) → ℝ) : x ∈ closedBall (0 : Fin (k + 1) → ℝ) 1 ↔
       (joinIsometry pq x).1.1 ∈ closedBall (0 : Fin pq.1.1 → ℝ) 1 ∧
@@ -514,6 +527,7 @@ private lemma joinIsometry_mem_closedBall_iff {k : ℕ} (pq : Finset.antidiagona
   rw [mem_closedBall, ← IsometryEquiv.dist_eq (joinIsometry pq), joinIsometry_zero,
     ← mem_closedBall, ← closedBall_prod_same, ← closedBall_prod_same]
   simp only [mem_prod, and_assoc]
+
 private lemma joinIsometry_mem_ball_iff {k : ℕ} (pq : Finset.antidiagonal k)
     (x : Fin (k + 1) → ℝ) : x ∈ ball (0 : Fin (k + 1) → ℝ) 1 ↔
       (joinIsometry pq x).1.1 ∈ ball (0 : Fin pq.1.1 → ℝ) 1 ∧
@@ -521,6 +535,7 @@ private lemma joinIsometry_mem_ball_iff {k : ℕ} (pq : Finset.antidiagonal k)
       (joinIsometry pq x).2 ∈ ball (0 : ℝ) 1 := by
   rw [mem_ball, ← IsometryEquiv.dist_eq (joinIsometry pq), joinIsometry_zero,
     ← mem_ball, ← ball_prod_same, ← ball_prod_same]; simp only [mem_prod, and_assoc]
+
 private lemma joinIsometry_mem_sphere_iff {k : ℕ} (pq : Finset.antidiagonal k)
     (x : Fin (k + 1) → ℝ) : x ∈ sphere (0 : Fin (k + 1) → ℝ) 1 ↔
       ((joinIsometry pq x).1.1 ∈ sphere (0 : Fin pq.1.1 → ℝ) 1 ∧
@@ -534,12 +549,15 @@ private lemma joinIsometry_mem_sphere_iff {k : ℕ} (pq : Finset.antidiagonal k)
         (joinIsometry pq x).2 ∈ sphere (0 : ℝ) 1) := by
   rw [mem_sphere, ← IsometryEquiv.dist_eq (joinIsometry pq), joinIsometry_zero, ← mem_sphere,
     sphere_prod, sphere_prod, ← closedBall_prod_same]; simp only [mem_union, mem_prod]; tauto
+
 private lemma disjoint_inl_segMid {S : Set X} {T : Set (Ioo (0 : ℝ) 1 × X × Y)} :
     Disjoint (inl '' S) (segMid '' T) := disjoint_left.2 fun _ ⟨_, _, h1⟩ ⟨p, _, h2⟩ ↦
   p.1.2.1.ne (congrArg Subtype.val (by simpa using congrArg height (h1.trans h2.symm)))
+
 private lemma disjoint_inr_segMid {S : Set Y} {T : Set (Ioo (0 : ℝ) 1 × X × Y)} :
     Disjoint (inr '' S) (segMid '' T) := disjoint_left.2 fun _ ⟨_, _, h1⟩ ⟨p, _, h2⟩ ↦
   p.1.2.2.ne' (congrArg Subtype.val (by simpa using congrArg height (h1.trans h2.symm)))
+
 private lemma segMid_symm_apply (p : Ioo (0 : ℝ) 1 × X × Y) :
     isOpenEmbedding_segMid.toHomeomorph.symm ⟨segMid p, p, rfl⟩ = p :=
   isOpenEmbedding_segMid.toHomeomorph.symm_apply_apply p
@@ -595,6 +613,7 @@ private def joinMidCellMap {k : ℕ} (pq : Finset.antidiagonal k)
     dsimp only; rw [(RelCWComplex.map pq.1.1 i).right_inv (by simpa [openCell, source_eq] using ha),
       (RelCWComplex.map pq.1.2 j).right_inv (by simpa [openCell, source_eq] using hb)]
     change seg (joinToI (joinOfI ⟨t.1, t.2.1.le, t.2.2.le⟩)) a b = _; rw [joinToI_joinOfI]; simp
+
 private lemma continuousOn_joinMidCellMap {k : ℕ} (pq : Finset.antidiagonal k)
     (i : cell (univ : Set X) pq.1.1) (j : cell (univ : Set Y) pq.1.2) :
     ContinuousOn (joinMidCellMap pq i j) (closedBall 0 1) := by
@@ -608,6 +627,7 @@ private lemma continuousOn_joinMidCellMap {k : ℕ} (pq : Finset.antidiagonal k)
     (continuous_projIcc.comp ((continuous_id.add continuous_const).div_const 2)).comp
       (continuous_snd.comp (joinIsometry pq).continuous)
   exact continuous_seg.comp_continuousOn (hI.continuousOn.prodMk (hm₁.prodMk hm₂))
+
 private lemma continuousOn_symm_joinMidCellMap {k : ℕ} (pq : Finset.antidiagonal k)
     (i : cell (univ : Set X) pq.1.1) (j : cell (univ : Set Y) pq.1.2) :
     ContinuousOn (joinMidCellMap pq i j).symm (joinMidCellMap pq i j).target := by
@@ -672,23 +692,27 @@ private def inlRelCW (X Y : Type u) [TopologicalSpace X] [TopologicalSpace Y]
     [CWComplex (univ : Set X)] : RelCWComplex (range (@inl X Y)) ∅ :=
   (isClosedEmbedding_inl (X := X) (Y := Y)).relCWComplex (C := (univ : Set X)) (D := ∅)
     image_univ (image_empty _)
+
 @[instance_reducible]
 private def inrRelCW (X Y : Type u) [TopologicalSpace X] [TopologicalSpace Y]
     [CWComplex (univ : Set Y)] : RelCWComplex (range (@inr X Y)) ∅ :=
   (isClosedEmbedding_inr (X := X) (Y := Y)).relCWComplex (C := (univ : Set Y)) (D := ∅)
     image_univ (image_empty _)
+
 private def inlCellMap {X : Type u} (Y : Type u) [TopologicalSpace X] [TopologicalSpace Y]
     [CWComplex (univ : Set X)] (n : ℕ) (i : cell (univ : Set X) n) :
     PartialEquiv (Fin n → ℝ) (TopJoin X Y) :=
   let _ := inlRelCW X Y; RelCWComplex.map (C := range (@inl X Y)) (D := ∅) n
     (((isClosedEmbedding_inl (X := X) (Y := Y)).relCWComplexCellEquiv image_univ
       (image_empty _) n).symm i)
+
 private def inrCellMap (X : Type u) {Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
     [CWComplex (univ : Set Y)] (n : ℕ) (j : cell (univ : Set Y) n) :
     PartialEquiv (Fin n → ℝ) (TopJoin X Y) :=
   let _ := inrRelCW X Y; RelCWComplex.map (C := range (@inr X Y)) (D := ∅) n
     (((isClosedEmbedding_inr (X := X) (Y := Y)).relCWComplexCellEquiv image_univ
       (image_empty _) n).symm j)
+
 private lemma coe_inlCellMap {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
     [CWComplex (univ : Set X)] {n : ℕ} (i : cell (univ : Set X) n) :
     ⇑(inlCellMap Y n i) = inl ∘ RelCWComplex.map n i := by
@@ -697,6 +721,7 @@ private lemma coe_inlCellMap {X Y : Type u} [TopologicalSpace X] [TopologicalSpa
     (D := ∅) image_univ (image_empty _) n (((isClosedEmbedding_inl (X := X)
       (Y := Y)).relCWComplexCellEquiv image_univ (image_empty _) n).symm i)
   rwa [Equiv.apply_symm_apply] at h
+
 private lemma coe_inrCellMap {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
     [CWComplex (univ : Set Y)] {n : ℕ} (j : cell (univ : Set Y) n) :
     ⇑(inrCellMap X n j) = inr ∘ RelCWComplex.map n j := by
@@ -717,22 +742,28 @@ private def joinCellMap : (n : ℕ) → JoinCell X Y n → PartialEquiv (Fin n �
   | k + 1, Sum.inl i => inlCellMap Y (k + 1) i
   | k + 1, Sum.inr (Sum.inl j) => inrCellMap X (k + 1) j
   | _ + 1, Sum.inr (Sum.inr ⟨pq, i, j⟩) => joinMidCellMap pq i j
+
 private lemma joinCellMap_inl (n : ℕ) (i : cell (univ : Set X) n) :
     joinCellMap n (JoinCell.inl i : JoinCell X Y n) = inlCellMap Y n i := by cases n <;> rfl
+
 private lemma joinCellMap_inr (n : ℕ) (j : cell (univ : Set Y) n) :
     joinCellMap n (JoinCell.inr j : JoinCell X Y n) = inrCellMap X n j := by cases n <;> rfl
+
 private lemma joinCellMap_image_ball_inl (n : ℕ) (i : cell (univ : Set X) n) :
     joinCellMap n (JoinCell.inl i : JoinCell X Y n) '' ball 0 1 =
       inl '' openCell (C := (univ : Set X)) n i := by
   rw [joinCellMap_inl, coe_inlCellMap, image_comp, openCell]
+
 private lemma joinCellMap_image_ball_inr (n : ℕ) (j : cell (univ : Set Y) n) :
     joinCellMap n (JoinCell.inr j : JoinCell X Y n) '' ball 0 1 =
       inr '' openCell (C := (univ : Set Y)) n j := by
   rw [joinCellMap_inr, coe_inrCellMap, image_comp, openCell]
+
 private lemma joinCellMap_image_closedBall_inl (n : ℕ) (i : cell (univ : Set X) n) :
     joinCellMap n (JoinCell.inl i : JoinCell X Y n) '' closedBall 0 1 =
       inl '' closedCell (C := (univ : Set X)) n i := by
   rw [joinCellMap_inl, coe_inlCellMap, image_comp, closedCell]
+
 private lemma joinCellMap_image_closedBall_inr (n : ℕ) (j : cell (univ : Set Y) n) :
     joinCellMap n (JoinCell.inr j : JoinCell X Y n) '' closedBall 0 1 =
       inr '' closedCell (C := (univ : Set Y)) n j := by
@@ -972,14 +1003,17 @@ private def subjoinCellSet (E : Subcomplex (univ : Set X)) (F : Subcomplex (univ
   | k + 1 => {c | match (cellJoinEquiv (k + 1) c) with
       | Sum.inl i => i ∈ E.I (k + 1) | Sum.inr (Sum.inl j) => j ∈ F.I (k + 1)
       | Sum.inr (Sum.inr ⟨pq, i, j⟩) => i ∈ E.I pq.1.1 ∧ j ∈ F.I pq.1.2}
+
 private lemma mem_subjoinCellSet_inl {E : Subcomplex (univ : Set X)}
     {F : Subcomplex (univ : Set Y)} {n : ℕ} {i : cell (univ : Set X) n} :
     (cellJoinEquiv n).symm (JoinCell.inl i) ∈ subjoinCellSet E F n ↔ i ∈ E.I n := by
   cases n <;> rfl
+
 private lemma mem_subjoinCellSet_inr {E : Subcomplex (univ : Set X)}
     {F : Subcomplex (univ : Set Y)} {n : ℕ} {j : cell (univ : Set Y) n} :
     (cellJoinEquiv n).symm (JoinCell.inr j) ∈ subjoinCellSet E F n ↔ j ∈ F.I n := by
   cases n <;> rfl
+
 private lemma mem_subjoinCellSet_join {E : Subcomplex (univ : Set X)}
     {F : Subcomplex (univ : Set Y)} {k : ℕ} {pq : Finset.antidiagonal k}
     {i : cell (univ : Set X) pq.1.1} {j : cell (univ : Set Y) pq.1.2} :
@@ -1156,28 +1190,39 @@ private lemma endpointWeight_mem_I {s' t : I} : |(t : ℝ) - (1 - (t : ℝ)) * (
   have h1 : (1 - (t : ℝ)) * (s' : ℝ) ≤ 1 - (t : ℝ) :=
     mul_le_of_le_one_right (sub_nonneg.2 t.2.2) s'.2.2
   rw [abs_le]; exact ⟨by linarith [t.2.1], by linarith [t.2.2]⟩
+
 private def endpointU1 (s' t : I) : I :=
   ⟨max 0 ((1 - (t : ℝ)) * (s' : ℝ) - (t : ℝ)), le_max_left _ _, max_le zero_le_one
     (by have := (abs_le.1 (endpointWeight_mem_I (s' := s') (t := t))).1; linarith)⟩
+
 private def endpointU2 (s' t : I) : I :=
   ⟨max 0 ((t : ℝ) - (1 - (t : ℝ)) * (s' : ℝ)), le_max_left _ _, max_le zero_le_one
     (by have := (abs_le.1 (endpointWeight_mem_I (s' := s') (t := t))).2; linarith)⟩
+
 private lemma continuous_endpointU1 : Continuous (fun p : I × I ↦ endpointU1 p.1 p.2) :=
   .subtype_mk (.max continuous_const (((continuous_const.sub (continuous_subtype_val.comp
     continuous_snd)).mul (continuous_subtype_val.comp continuous_fst)).sub
       (continuous_subtype_val.comp continuous_snd))) _
+
 private lemma continuous_endpointU2 : Continuous (fun p : I × I ↦ endpointU2 p.1 p.2) :=
   .subtype_mk (.max continuous_const ((continuous_subtype_val.comp continuous_snd).sub
     ((continuous_const.sub (continuous_subtype_val.comp continuous_snd)).mul
       (continuous_subtype_val.comp continuous_fst)))) _
+
 private lemma endpointU1_zero_left (t : I) : endpointU1 0 t = 0 := by ext; simp [endpointU1, t.2.1]
+
 private lemma endpointU2_zero_left (t : I) : endpointU2 0 t = t := by ext; simp [endpointU2, t.2.1]
+
 private lemma endpointU1_zero_right (s' : I) : endpointU1 s' 0 = s' := by
   ext; simp [endpointU1, s'.2.1]
+
 private lemma endpointU2_zero_right (s' : I) : endpointU2 s' 0 = 0 := by
   ext; simp [endpointU2, s'.2.1]
+
 private lemma endpointU1_one_right (s' : I) : endpointU1 s' 1 = 0 := by ext; simp [endpointU1]
+
 private lemma endpointU2_one_right (s' : I) : endpointU2 s' 1 = 1 := by ext; simp [endpointU2]
+
 private lemma endpointU1_eq_zero_or_endpointU2_eq_zero (s' t : I) :
     endpointU1 s' t = 0 ∨ endpointU2 s' t = 0 := by
   rcases le_total ((t : ℝ) - (1 - (t : ℝ)) * (s' : ℝ)) 0 with h | h

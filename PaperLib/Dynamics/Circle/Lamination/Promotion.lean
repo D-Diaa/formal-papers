@@ -90,24 +90,30 @@ theorem areUnlinked_of_mem_carrier_of_notMem_interiorSet [CircularOrder S] {G : 
 def IsChordInGap [CircularOrder S] {L : Type*} [CircularOrder L] (f : MonotoneCircleMap S L)
     (g : ClosedArc S) (d : Symm2 S) : Prop :=
   f.IsGap g ∧ ∀ x ∈ (d : Sym2 S), x ∈ f.core ∧ x ∈ g.carrier
+
 /-- Definitional equality for `IsChordInGap`. -/
 lemma isChordInGap_def [CircularOrder S] {L : Type*} [CircularOrder L] (f : MonotoneCircleMap S L)
     (g : ClosedArc S) (d : Symm2 S) :
     IsChordInGap f g d = (f.IsGap g ∧ ∀ x ∈ (d : Sym2 S), x ∈ f.core ∧ x ∈ g.carrier) := rfl
+
 /-- Equivalence unfolding `IsChordInGap` via `f.IsGap g` and endpoints in `f.core ∩ |g|`. -/
 @[simp, grind =] lemma isChordInGap_iff [CircularOrder S] {L : Type*} [CircularOrder L]
     {f : MonotoneCircleMap S L} {g : ClosedArc S} {d : Symm2 S} :
     IsChordInGap f g d ↔ f.IsGap g ∧ ∀ x ∈ (d : Sym2 S), x ∈ f.core ∧ x ∈ g.carrier := Iff.rfl
+
 /-- Set `𝒞_gap(f) ⊆ Symm2 S` of all chords in gaps of `f : MonotoneCircleMap S L`. -/
 def gapChordSet [CircularOrder S] {L : Type*} [CircularOrder L] (f : MonotoneCircleMap S L) :
     Set (Symm2 S) := { d : Symm2 S | ∃ g : ClosedArc S, IsChordInGap f g d }
+
 /-- Definitional equality for `gapChordSet`. -/
 lemma gapChordSet_def [CircularOrder S] {L : Type*} [CircularOrder L] (f : MonotoneCircleMap S L) :
     gapChordSet f = { d : Symm2 S | ∃ g : ClosedArc S, IsChordInGap f g d } := rfl
+
 /-- Membership criterion for `gapChordSet f`. -/
 @[simp, grind =] lemma mem_gapChordSet [CircularOrder S] {L : Type*} [CircularOrder L]
     (f : MonotoneCircleMap S L) (d : Symm2 S) :
     d ∈ gapChordSet f ↔ ∃ g : ClosedArc S, IsChordInGap f g d := Iff.rfl
+
 /-- For every gap `g` of `f : MonotoneCircleMap S L`, `g.endpointPair` is a chord in `g`. -/
 theorem isChordInGap_endpointPair_of_isGap [CircularOrder S] {L : Type*} [CircularOrder L]
     {f : MonotoneCircleMap S L} {g : ClosedArc S} (hg : f.IsGap g) :
@@ -116,6 +122,7 @@ theorem isChordInGap_endpointPair_of_isGap [CircularOrder S] {L : Type*} [Circul
   rcases Sym2.mem_iff.mp (ClosedArc.coe_endpointPair (f.isGap_iff.mp hg).1 ▸ hx) with rfl | rfl
   exacts [⟨f.leftEndpoint_mem_core_of_isGap hg, g.leftEndpoint_mem_carrier⟩,
     ⟨f.rightEndpoint_mem_core_of_isGap hg, g.rightEndpoint_mem_carrier⟩]
+
 /-- Chords in gaps of `f₁` and `f₂` are unlinked whenever `f₂.CoreInGap f₁`. -/
 theorem areUnlinked_of_isChordInGap_of_coreInGap [CircularOrder S] {L₁ L₂ : Type*}
     [CircularOrder L₁] [CircularOrder L₂] {f₁ : MonotoneCircleMap S L₁}
@@ -127,6 +134,7 @@ theorem areUnlinked_of_isChordInGap_of_coreInGap [CircularOrder S] {L₁ L₂ : 
     (fun x hx ↦ hsub ((isChordInGap_iff.mp hd₂).2 x hx).1) fun y hy ↦
     Set.disjoint_right.mp (f₁.disjoint_interiorSet_core_of_isGap hG)
       ((isChordInGap_iff.mp hd₁).2 y hy).1).symm
+
 /-- Union of pairwise unlinked gap-chord families under `CoreInGap` compatibility is unlinked. -/
 theorem isPairwiseUnlinked_iUnion_of_coreInGap [CircularOrder S] {ι : Type*} {S_i : ι → Type*}
     [∀ i : ι, CircularOrder (S_i i)] {f : ∀ i : ι, MonotoneCircleMap S (S_i i)}
@@ -212,11 +220,13 @@ theorem isOpen_areLinked_prod [CircularOrder S] [TopologicalSpace S]
       Or.inl (hfour w' hw' y' hy' z' hz' x' hx').symm]
   exact hpq.elim (fun ⟨hzxw, hwyz⟩ ↦ hmain hxy hzxw hwyz)
     (fun ⟨hwxz, hzwy⟩ ↦ Symm2.mkOfNe_comm hxy ▸ hmain hxy.symm hzwy hwxz)
+
 /-- When `Set.cIoo` is open, `{r : Symm2 S × Symm2 S | AreUnlinked r.1 r.2}` is closed. -/
 theorem isClosed_unlinkedPairs [CircularOrder S] [TopologicalSpace S]
     (hopen : ∀ a b : S, IsOpen (Set.cIoo a b)) :
     IsClosed { p : Symm2 S × Symm2 S | AreUnlinked p.1 p.2 } :=
   isOpen_compl_iff.mp (isOpen_areLinked_prod hopen)
+
 /-- When `Set.cIoo` is open, the closure of any pairwise unlinked subset is pairwise unlinked. -/
 theorem isPairwiseUnlinked_closure [CircularOrder S] [TopologicalSpace S]
     (hopen : ∀ a b : S, IsOpen (Set.cIoo a b)) {L : Set (Symm2 S)} (hL : IsPairwiseUnlinked L) :
@@ -225,11 +235,13 @@ theorem isPairwiseUnlinked_closure [CircularOrder S] [TopologicalSpace S]
     closure_minimal (s := L ×ˢ L) (fun _ hr ↦ isPairwiseUnlinked_iff.mp hL hr.1 hr.2)
       (isClosed_unlinkedPairs hopen)
       ((closure_prod_eq (s := L) (t := L)).symm ▸ ⟨hp, hq⟩ : (p, q) ∈ closure (L ×ˢ L))
+
 /-- When `Set.cIoo` is open, the closure of any pairwise unlinked subset is a circle lamination. -/
 theorem isCircleLamination_closure [CircularOrder S] [TopologicalSpace S]
     (hopen : ∀ a b : S, IsOpen (Set.cIoo a b)) {L : Set (Symm2 S)} (hL : IsPairwiseUnlinked L) :
     IsCircleLamination (closure L) :=
   isCircleLamination_iff.mpr ⟨isClosed_closure, isPairwiseUnlinked_closure hopen hL⟩
+
 /-- Calegari's Lamination Promotion Theorem: closure of a union of core-in-gap compatible
 gap-chord families is a circle lamination. -/
 theorem isCircleLamination_closure_iUnion_of_coreInGap [CircularOrder S] [TopologicalSpace S]
@@ -256,6 +268,7 @@ theorem areUnlinked_of_mem_convexHullBoundary_of_closure_subset {A₁ A₂ : Set
     areUnlinked_iff_areUnlinkedSide, areUnlinkedSide_mkOfNe_iff_notMem_cIoo]
   refine Or.inr ⟨?_, ?_⟩ <;> rw [Set.mem_cIoo, ← G₂.mem_interiorSet_iff]
   exacts [Set.disjoint_right.mp hd₂ (hsub hl₁), Set.disjoint_right.mp hd₂ (hsub hr₁)]
+
 /-- If `A₁ ⊆ A₂`, then `convexHullBoundary A₁ ∪ convexHullBoundary A₂` is pairwise unlinked. -/
 theorem isPairwiseUnlinked_union_convexHullBoundary_of_subset {A₁ A₂ : Set S} (hsub : A₁ ⊆ A₂) :
     IsPairwiseUnlinked (convexHullBoundary A₁ ∪ convexHullBoundary A₂) :=
@@ -265,6 +278,7 @@ theorem isPairwiseUnlinked_union_convexHullBoundary_of_subset {A₁ A₂ : Set S
       areUnlinked_of_mem_convexHullBoundary_of_closure_subset (closure_mono hsub) hp hq,
       (areUnlinked_of_mem_convexHullBoundary_of_closure_subset (closure_mono hsub) hq hp).symm,
       isPairwiseUnlinked_iff.mp (isPairwiseUnlinked_convexHullBoundary A₂) hp hq]
+
 /-- Unlinkedness of `convexHullBoundary A₁` and `convexHullBoundary A₂` separated by an arc `G`. -/
 theorem areUnlinked_of_mem_convexHullBoundary_of_subset_carrier_of_disjoint_closure
     {A₁ A₂ : Set S} {G : ClosedArc S} (hsub : closure A₁ ⊆ G.carrier)
@@ -279,6 +293,7 @@ theorem areUnlinked_of_mem_convexHullBoundary_of_subset_carrier_of_disjoint_clos
     exacts [hsub hl₁, hsub hr₁]
   · intro y hy; rcases Sym2.mem_iff.mp (ClosedArc.coe_endpointPair hprop₂ ▸ hy) with rfl | rfl
     exacts [Set.disjoint_right.mp hdisj hl₂, Set.disjoint_right.mp hdisj hr₂]
+
 /-- Unlinkedness of `convexHullBoundary` for subsets separated by a proper closed arc. -/
 theorem areUnlinked_of_mem_convexHullBoundary_of_subset_carrier
     (hopen : ∀ a b : S, IsOpen (Set.cIoo a b)) {A₁ A₂ : Set S} {G : ClosedArc S} (hG : G.IsProper)
@@ -300,73 +315,103 @@ attribute [local instance] decidableBtwFin decidableSbtwFin ClosedArc.decidableI
 
 /-- Diagonal unordered pair `{0, 2}` on `Fin 4`. -/
 def fin4Pair02 : Symm2 (Fin 4) := Symm2.mkOfNe (by decide : (0 : Fin 4) ≠ 2)
+
 /-- Definitional equality for `fin4Pair02`. -/
 lemma fin4Pair02_def : fin4Pair02 = Symm2.mkOfNe (by decide : (0 : Fin 4) ≠ 2) := rfl
+
 /-- Coercion of `fin4Pair02` to `Sym2 (Fin 4)` is `s(0, 2)`. -/
 @[simp, grind =] lemma coe_fin4Pair02 : (fin4Pair02 : Sym2 (Fin 4)) = s(0, 2) := rfl
+
 /-- Diagonal unordered pair `{1, 3}` on `Fin 4` crossing `fin4Pair02`. -/
 def fin4Pair13 : Symm2 (Fin 4) := Symm2.mkOfNe (by decide : (1 : Fin 4) ≠ 3)
+
 /-- Definitional equality for `fin4Pair13`. -/
 lemma fin4Pair13_def : fin4Pair13 = Symm2.mkOfNe (by decide : (1 : Fin 4) ≠ 3) := rfl
+
 /-- Coercion of `fin4Pair13` to `Sym2 (Fin 4)` is `s(1, 3)`. -/
 @[simp, grind =] lemma coe_fin4Pair13 : (fin4Pair13 : Sym2 (Fin 4)) = s(1, 3) := rfl
+
 /-- Disjoint boundary unordered pair `{0, 1}` on `Fin 4`. -/
 def fin4Pair01 : Symm2 (Fin 4) := Symm2.mkOfNe (by decide : (0 : Fin 4) ≠ 1)
+
 /-- Definitional equality for `fin4Pair01`. -/
 lemma fin4Pair01_def : fin4Pair01 = Symm2.mkOfNe (by decide : (0 : Fin 4) ≠ 1) := rfl
+
 /-- Coercion of `fin4Pair01` to `Sym2 (Fin 4)` is `s(0, 1)`. -/
 @[simp, grind =] lemma coe_fin4Pair01 : (fin4Pair01 : Sym2 (Fin 4)) = s(0, 1) := rfl
+
 /-- Disjoint boundary unordered pair `{2, 3}` on `Fin 4` unlinked with `fin4Pair01`. -/
 def fin4Pair23 : Symm2 (Fin 4) := Symm2.mkOfNe (by decide : (2 : Fin 4) ≠ 3)
+
 /-- Definitional equality for `fin4Pair23`. -/
 lemma fin4Pair23_def : fin4Pair23 = Symm2.mkOfNe (by decide : (2 : Fin 4) ≠ 3) := rfl
+
 /-- Coercion of `fin4Pair23` to `Sym2 (Fin 4)` is `s(2, 3)`. -/
 @[simp, grind =] lemma coe_fin4Pair23 : (fin4Pair23 : Sym2 (Fin 4)) = s(2, 3) := rfl
+
 /-- Disjoint unordered pair `{1, 6}` on `Fin 8`. -/
 def fin8Pair16 : Symm2 (Fin 8) := Symm2.mkOfNe (by decide : (1 : Fin 8) ≠ 6)
+
 /-- Definitional equality for `fin8Pair16`. -/
 lemma fin8Pair16_def : fin8Pair16 = Symm2.mkOfNe (by decide : (1 : Fin 8) ≠ 6) := rfl
+
 /-- Coercion of `fin8Pair16` to `Sym2 (Fin 8)` is `s(1, 6)`. -/
 @[simp, grind =] lemma coe_fin8Pair16 : (fin8Pair16 : Sym2 (Fin 8)) = s(1, 6) := rfl
+
 /-- Disjoint unordered pair `{2, 5}` on `Fin 8` unlinked with `fin8Pair16`. -/
 def fin8Pair25 : Symm2 (Fin 8) := Symm2.mkOfNe (by decide : (2 : Fin 8) ≠ 5)
+
 /-- Definitional equality for `fin8Pair25`. -/
 lemma fin8Pair25_def : fin8Pair25 = Symm2.mkOfNe (by decide : (2 : Fin 8) ≠ 5) := rfl
+
 /-- Coercion of `fin8Pair25` to `Sym2 (Fin 8)` is `s(2, 5)`. -/
 @[simp, grind =] lemma coe_fin8Pair25 : (fin8Pair25 : Sym2 (Fin 8)) = s(2, 5) := rfl
+
 /-- Unordered pair `{0, 1}` on `ℝ` equipped with `LinearOrder.toCircularOrder`. -/
 noncomputable def realPair01 : Symm2 ℝ := Symm2.mkOfNe (by norm_num : (0 : ℝ) ≠ 1)
+
 /-- Definitional equality for `realPair01`. -/
 lemma realPair01_def : realPair01 = Symm2.mkOfNe (by norm_num : (0 : ℝ) ≠ 1) := rfl
+
 /-- Coercion of `realPair01` to `Sym2 ℝ` is `s(0, 1)`. -/
 @[simp, grind =] lemma coe_realPair01 : (realPair01 : Sym2 ℝ) = s(0, 1) := rfl
+
 /-- Unordered pair `{2, 3}` on `ℝ` equipped with `LinearOrder.toCircularOrder`. -/
 noncomputable def realPair23 : Symm2 ℝ := Symm2.mkOfNe (by norm_num : (2 : ℝ) ≠ 3)
+
 /-- Definitional equality for `realPair23`. -/
 lemma realPair23_def : realPair23 = Symm2.mkOfNe (by norm_num : (2 : ℝ) ≠ 3) := rfl
+
 /-- Coercion of `realPair23` to `Sym2 ℝ` is `s(2, 3)`. -/
 @[simp, grind =] lemma coe_realPair23 : (realPair23 : Sym2 ℝ) = s(2, 3) := rfl
 
 /-- The pairs `{0, 1}` and `{2, 3}` on `Fin 4` are distinct. -/
 theorem fin4Pair01_ne_fin4Pair23 : fin4Pair01 ≠ fin4Pair23 := by decide
+
 /-- On `Fin 4`, `{2, 3}` is one-sided unlinked with `{0, 1}`. -/
 theorem areUnlinkedSide_fin4Pair01_fin4Pair23 : AreUnlinkedSide fin4Pair01 fin4Pair23 := by
   rw [fin4Pair01_def, fin4Pair23_def, areUnlinkedSide_mkOfNe_iff]; decide
+
 /-- On `Fin 4`, the crossing diagonals `{0, 2}` and `{1, 3}` fail one-sided unlinkedness. -/
 theorem not_areUnlinkedSide_fin4Pair02_fin4Pair13 : ¬ AreUnlinkedSide fin4Pair02 fin4Pair13 := by
   rw [fin4Pair02_def, fin4Pair13_def, areUnlinkedSide_mkOfNe_iff]; decide
+
 /-- On `Fin 4`, `{0, 1}` and `{2, 3}` are unlinked. -/
 theorem areUnlinked_fin4Pair01_fin4Pair23 : AreUnlinked fin4Pair01 fin4Pair23 :=
   areUnlinked_iff_areUnlinkedSide.mpr areUnlinkedSide_fin4Pair01_fin4Pair23
+
 /-- On `Fin 4`, `{0, 2}` and `{1, 3}` are not unlinked. -/
 theorem not_areUnlinked_fin4Pair02_fin4Pair13 : ¬ AreUnlinked fin4Pair02 fin4Pair13 :=
   fun h ↦ not_areUnlinkedSide_fin4Pair02_fin4Pair13 (areUnlinked_iff.mp h).1
+
 /-- On `Fin 4`, `{0, 2}` and `{1, 3}` are linked. -/
 theorem areLinked_fin4Pair02_fin4Pair13 : AreLinked fin4Pair02 fin4Pair13 :=
   areLinked_iff.mpr not_areUnlinked_fin4Pair02_fin4Pair13
+
 /-- On `Fin 4`, `{0, 1}` and `{2, 3}` are not linked. -/
 theorem not_areLinked_fin4Pair01_fin4Pair23 : ¬ AreLinked fin4Pair01 fin4Pair23 :=
   fun h ↦ areLinked_iff.mp h areUnlinked_fin4Pair01_fin4Pair23
+
 /-- On `Fin 4`, `{fin4Pair01, fin4Pair23}` is pairwise unlinked. -/
 theorem isPairwiseUnlinked_fin4_twoLeaves :
     IsPairwiseUnlinked ({fin4Pair01, fin4Pair23} : Set (Symm2 (Fin 4))) :=
@@ -374,24 +419,29 @@ theorem isPairwiseUnlinked_fin4_twoLeaves :
     rintro p (rfl | rfl) q (rfl | rfl)
     exacts [AreUnlinked.refl _, areUnlinked_fin4Pair01_fin4Pair23,
       areUnlinked_fin4Pair01_fin4Pair23.symm, AreUnlinked.refl _]
+
 /-- On `Fin 4`, `{fin4Pair02, fin4Pair13}` is not pairwise unlinked. -/
 theorem not_isPairwiseUnlinked_fin4_crossing :
     ¬ IsPairwiseUnlinked ({fin4Pair02, fin4Pair13} : Set (Symm2 (Fin 4))) :=
   fun h ↦ areLinked_iff.mp areLinked_fin4Pair02_fin4Pair13
     (isPairwiseUnlinked_iff.mp h (Or.inl rfl) (Or.inr rfl))
+
 /-- On `Fin 4`, `{fin4Pair02, fin4Pair13}` is not a circle lamination. -/
 theorem not_isCircleLamination_fin4_crossing :
     ¬ IsCircleLamination ({fin4Pair02, fin4Pair13} : Set (Symm2 (Fin 4))) :=
   fun h ↦ not_isPairwiseUnlinked_fin4_crossing (isCircleLamination_iff.mp h).2
+
 /-- On `Fin 4`, `Set.univ : Set (Symm2 (Fin 4))` is `Equiv.Perm (Fin 4)`-invariant. -/
 theorem isInvariantLamination_fin4_univ :
     Symm2.IsInvariantLamination (Equiv.Perm (Fin 4)) (Set.univ : Set (Symm2 (Fin 4))) :=
   Symm2.isInvariantLamination_iff.mpr fun _ _ _ ↦ Set.mem_univ _
+
 /-- On `Fin 4`, the identity pushforward of `Set.univ` is `Equiv.Perm (Fin 4)`-invariant. -/
 theorem isInvariantLamination_fin4_univ_map :
     Symm2.IsInvariantLamination (Equiv.Perm (Fin 4))
       (Symm2.map Function.injective_id '' (Set.univ : Set (Symm2 (Fin 4)))) :=
   isInvariantLamination_fin4_univ.image_map Function.injective_id fun _ _ ↦ rfl
+
 /-- Union of `Subgroup.zpowers (Equiv.swap 0 2)`-orbits of `fin4Pair02` and `fin4Pair13`. -/
 theorem isInvariantLamination_iUnion_orbit_fin4 :
     Symm2.IsInvariantLamination ↥(Subgroup.zpowers (Equiv.swap (0 : Fin 4) 2))
@@ -400,6 +450,7 @@ theorem isInvariantLamination_iUnion_orbit_fin4 :
   Symm2.IsInvariantLamination.iUnion fun _ ↦
     Symm2.isInvariantLamination_iff.mpr fun g _ ⟨h, hp⟩ ↦
       ⟨g * h, (mul_smul g h _).trans (congrArg (g • ·) hp)⟩
+
 /-- On `Fin 4`, `{fin4Pair01}` is not `Equiv.Perm (Fin 4)`-invariant. -/
 theorem not_isInvariantLamination_fin4_singleton :
     ¬ Symm2.IsInvariantLamination (Equiv.Perm (Fin 4)) ({fin4Pair01} : Set (Symm2 (Fin 4))) := by
@@ -409,27 +460,33 @@ theorem not_isInvariantLamination_fin4_singleton :
       (Set.mem_singleton fin4Pair01)))
   rw [fin4Pair01_def, Symm2.smul_mkOfNe, Symm2.coe_mkOfNe, Symm2.coe_mkOfNe] at hcoe
   revert hcoe; decide
+
 /-- On `Fin 4`, `⟨1, 0⟩` is a complementary gap of `{0, 1}`. -/
 theorem isComplementaryGap_fin4_10 : IsComplementaryGap ({0, 1} : Set (Fin 4)) ⟨1, 0⟩ := by
   refine isComplementaryGap_iff.mpr ⟨by decide, Or.inr rfl, Or.inl rfl,
     Set.disjoint_left.mpr fun x hx hmem ↦ ?_⟩
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem; revert x hx hmem; decide
+
 /-- On `Fin 4`, `⟨0, 2⟩` is not a complementary gap of `{0, 1}`. -/
 theorem not_isComplementaryGap_fin4_02 : ¬ IsComplementaryGap ({0, 1} : Set (Fin 4)) ⟨0, 2⟩ :=
   fun h ↦ Set.disjoint_left.mp (isComplementaryGap_iff.mp h).2.2.2
     (by decide : (1 : Fin 4) ∈ (⟨0, 2⟩ : ClosedArc (Fin 4)).interiorSet) (Or.inr rfl)
+
 /-- On `Fin 4`, `fin4Pair01` is a chord in gap `⟨0, 1⟩` of `MonotoneCircleMap.fin4Collapse01Map`. -/
 theorem isChordInGap_fin4Collapse01Map_fin4Pair01 :
     IsChordInGap MonotoneCircleMap.fin4Collapse01Map ⟨0, 1⟩ fin4Pair01 :=
   isChordInGap_endpointPair_of_isGap MonotoneCircleMap.isGap_fin4Collapse01Map
+
 /-- On `Fin 4`, `fin4Pair23` is not a chord in gap `⟨0, 1⟩` of `fin4Collapse01Map`. -/
 theorem not_isChordInGap_fin4Collapse01Map_fin4Pair23 :
     ¬ IsChordInGap MonotoneCircleMap.fin4Collapse01Map ⟨0, 1⟩ fin4Pair23 := by
   intro h; have hmem := ((isChordInGap_iff.mp h).2 2 (Sym2.mem_mk_left 2 3)).2; revert hmem; decide
+
 /-- On `Fin 8`, `fin8Pair16` is a chord in gap `⟨1, 6⟩` of `MonotoneCircleMap.fin8Collapse16Map`. -/
 theorem isChordInGap_fin8Collapse16Map_fin8Pair16 :
     IsChordInGap MonotoneCircleMap.fin8Collapse16Map ⟨1, 6⟩ fin8Pair16 :=
   isChordInGap_endpointPair_of_isGap MonotoneCircleMap.isGap_fin8Collapse16Map
+
 /-- On `Fin 8`, `fin8Pair25` is a chord in gap `⟨5, 2⟩` of `MonotoneCircleMap.fin8Collapse52Map`. -/
 theorem isChordInGap_fin8Collapse52Map_fin8Pair25 :
     IsChordInGap MonotoneCircleMap.fin8Collapse52Map ⟨5, 2⟩ fin8Pair25 := by
@@ -438,20 +495,24 @@ theorem isChordInGap_fin8Collapse52Map_fin8Pair25 :
         MonotoneCircleMap.isGap_fin8Collapse52Map).1 = fin8Pair25 :=
     (Symm2.mkOfNe_eq_mkOfNe_iff _ _).mpr (Or.inr ⟨rfl, rfl⟩)
   exact heq ▸ isChordInGap_endpointPair_of_isGap MonotoneCircleMap.isGap_fin8Collapse52Map
+
 /-- On `Fin 8`, core-in-gap compatibility yields unlinkedness of `fin8Pair25` and `fin8Pair16`. -/
 theorem areUnlinked_fin8Pair25_fin8Pair16_of_coreInGap : AreUnlinked fin8Pair25 fin8Pair16 :=
   areUnlinked_of_isChordInGap_of_coreInGap
     MonotoneCircleMap.coreInGap_fin8Collapse16Map_fin8Collapse52Map
     isChordInGap_fin8Collapse52Map_fin8Pair25 isChordInGap_fin8Collapse16Map_fin8Pair16
+
 /-- Singleton-leaf map `p ↦ {p}` on `Fin 4` satisfies `IsIdealGeodesicParametrization`. -/
 theorem isIdealGeodesicParametrization_singleton :
     IsIdealGeodesicParametrization (fun p : Symm2 (Fin 4) ↦ ({p} : Set (Symm2 (Fin 4)))) :=
   ⟨Set.singleton_nonempty, fun _ _ ↦ Set.singleton_eq_singleton_iff.mp⟩
+
 /-- A constant leaf map on `Fin 4` does not satisfy `IsIdealGeodesicParametrization`. -/
 theorem not_isIdealGeodesicParametrization_const :
     ¬ IsIdealGeodesicParametrization
       (fun _ : Symm2 (Fin 4) ↦ ({fin4Pair01} : Set (Symm2 (Fin 4)))) :=
   fun h ↦ fin4Pair01_ne_fin4Pair23 (h.geodesic_injective rfl)
+
 /-- Transport of `convexHullBoundary` along `AddCircle.homeomorphCircle'`. -/
 theorem image_convexHullBoundary_homeomorphCircle' (A : Set (AddCircle (2 * Real.pi))) :
     Symm2.map AddCircle.homeomorphCircle'.injective '' convexHullBoundary A =
@@ -464,6 +525,7 @@ theorem areUnlinked_realPair01_realPair23 : AreUnlinked realPair01 realPair23 :=
   rw [realPair01_def, realPair23_def, areUnlinked_iff_areUnlinkedSide, areUnlinkedSide_mkOfNe_iff]
   exact Or.inr ⟨Or.inr (Or.inr ⟨by norm_num, by norm_num⟩),
     Or.inr (Or.inr ⟨by norm_num, by norm_num⟩)⟩
+
 /-- On `ℝ`, `{realPair01, realPair23}` is pairwise unlinked. -/
 theorem isPairwiseUnlinked_real_twoLeaves :
     IsPairwiseUnlinked ({realPair01, realPair23} : Set (Symm2 ℝ)) :=
@@ -471,10 +533,12 @@ theorem isPairwiseUnlinked_real_twoLeaves :
     rintro p (rfl | rfl) q (rfl | rfl)
     exacts [AreUnlinked.refl _, areUnlinked_realPair01_realPair23,
       areUnlinked_realPair01_realPair23.symm, AreUnlinked.refl _]
+
 /-- On `ℝ`, `closure {realPair01, realPair23}` is a circle lamination. -/
 theorem isCircleLamination_closure_real_twoLeaves :
     IsCircleLamination (closure ({realPair01, realPair23} : Set (Symm2 ℝ))) :=
   isCircleLamination_closure isOpen_cIoo_of_orderTopology isPairwiseUnlinked_real_twoLeaves
+
 /-- On `ℝ`, `convexHullBoundary ((-∞, 0] ∪ [1, ∞))` equals `{realPair01}`. -/
 theorem convexHullBoundary_real_rays_eq :
     convexHullBoundary (Set.Iic (0 : ℝ) ∪ Set.Ici (1 : ℝ)) = {realPair01} := by
@@ -504,11 +568,13 @@ theorem convexHullBoundary_real_rays_eq :
       Set.disjoint_left.mpr fun x hx hmem ↦ ?_⟩, rfl⟩
     rw [ClosedArc.mem_interiorSet_iff, sbtw_iff] at hx
     simp only [Set.mem_union, Set.mem_Iic, Set.mem_Ici] at hmem; grind
+
 /-- On `ℝ`, `convexHullBoundary ((-∞, 0] ∪ [1, ∞))` is a circle lamination. -/
 theorem isCircleLamination_convexHullBoundary_real_rays :
     IsCircleLamination (convexHullBoundary (Set.Iic (0 : ℝ) ∪ Set.Ici (1 : ℝ))) :=
   isCircleLamination_convexHullBoundary_of_isClosed
     (convexHullBoundary_real_rays_eq ▸ isClosed_singleton)
+
 /-- On `ℝ`, `closure {realPair01, realPair23} ∩ convexHullBoundary ((-∞, 0] ∪ [1, ∞))` is a circle
 lamination. -/
 theorem isCircleLamination_inter_real :

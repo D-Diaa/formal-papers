@@ -76,9 +76,12 @@ def size : PreTerm V → ℕ
   | .esub t _ u => 1 + t.size + u.size
 
 @[simp] theorem size_var (x : V) : (PreTerm.var x).size = 1 := by rfl
+
 @[simp] theorem size_lam (x : V) (t : PreTerm V) : (PreTerm.lam x t).size = 1 + t.size := by rfl
+
 @[simp] theorem size_app (t u : PreTerm V) :
     (PreTerm.app t u).size = 1 + t.size + u.size := by rfl
+
 @[simp] theorem size_esub (t : PreTerm V) (x : V) (u : PreTerm V) :
     (PreTerm.esub t x u).size = 1 + t.size + u.size := by rfl
 
@@ -97,10 +100,13 @@ def perm (π : Equiv.Perm V) : PreTerm V → PreTerm V
 
 @[simp] theorem perm_var (π : Equiv.Perm V) (x : V) :
     (PreTerm.var x).perm π = .var (π x) := by rfl
+
 @[simp] theorem perm_lam (π : Equiv.Perm V) (x : V) (t : PreTerm V) :
     (PreTerm.lam x t).perm π = .lam (π x) (t.perm π) := by rfl
+
 @[simp] theorem perm_app (π : Equiv.Perm V) (t u : PreTerm V) :
     (PreTerm.app t u).perm π = .app (t.perm π) (u.perm π) := by rfl
+
 @[simp] theorem perm_esub (π : Equiv.Perm V) (t : PreTerm V) (x : V) (u : PreTerm V) :
     (PreTerm.esub t x u).perm π = .esub (t.perm π) (π x) (u.perm π) := by rfl
 
@@ -133,10 +139,13 @@ def boundVarList : PreTerm V → List V
   | .esub t x u => x :: (t.boundVarList ++ u.boundVarList)
 
 @[simp] theorem boundVarList_var (x : V) : (PreTerm.var x).boundVarList = [] := by rfl
+
 @[simp] theorem boundVarList_lam (x : V) (t : PreTerm V) :
     (PreTerm.lam x t).boundVarList = x :: t.boundVarList := by rfl
+
 @[simp] theorem boundVarList_app (t u : PreTerm V) :
     (PreTerm.app t u).boundVarList = t.boundVarList ++ u.boundVarList := by rfl
+
 @[simp] theorem boundVarList_esub (t : PreTerm V) (x : V) (u : PreTerm V) :
     (PreTerm.esub t x u).boundVarList = x :: (t.boundVarList ++ u.boundVarList) := by rfl
 
@@ -155,10 +164,13 @@ def isLambdaTerm : PreTerm V → Prop
   | .esub _ _ _ => False
 
 @[simp] theorem isLambdaTerm_var (x : V) : (PreTerm.var x).isLambdaTerm ↔ True := by rfl
+
 @[simp] theorem isLambdaTerm_lam (x : V) (t : PreTerm V) :
     (PreTerm.lam x t).isLambdaTerm ↔ t.isLambdaTerm := by rfl
+
 @[simp] theorem isLambdaTerm_app (t u : PreTerm V) :
     (PreTerm.app t u).isLambdaTerm ↔ t.isLambdaTerm ∧ u.isLambdaTerm := by rfl
+
 @[simp] theorem isLambdaTerm_esub (t : PreTerm V) (x : V) (u : PreTerm V) :
     (PreTerm.esub t x u).isLambdaTerm ↔ False := by rfl
 
@@ -172,6 +184,7 @@ def IsValue (e : PreTerm V) : Prop :=
   ∃ x t, e = .lam x t
 
 theorem isValue_def : (PreTerm.IsValue (V := V)) = fun e => ∃ x t, e = .lam x t := by rfl
+
 @[simp] theorem isValue_iff (e : PreTerm V) : e.IsValue ↔ ∃ x t, e = .lam x t := by rfl
 
 /-- Being a value is invariant under variable permutations. -/
@@ -183,6 +196,7 @@ def WellBound (e : PreTerm V) : Prop :=
   e.boundVarList.Nodup
 
 theorem wellBound_def : (PreTerm.WellBound (V := V)) = fun e => e.boundVarList.Nodup := by rfl
+
 @[simp] theorem wellBound_iff (e : PreTerm V) : e.WellBound ↔ e.boundVarList.Nodup := by rfl
 
 /-- Well-boundedness is invariant under variable permutations. -/
@@ -201,13 +215,18 @@ def swapVar (x y : V) (e : PreTerm V) : PreTerm V :=
   e.perm (Equiv.swap x y)
 
 theorem swapVar_def : (PreTerm.swapVar (V := V)) = fun x y e => e.perm (Equiv.swap x y) := by rfl
+
 theorem swapVar_apply (x y : V) (e : PreTerm V) : e.swapVar x y = e.perm (Equiv.swap x y) := by rfl
+
 @[simp] theorem swapVar_var (x y z : V) :
     (PreTerm.var z).swapVar x y = .var (Equiv.swap x y z) := by rfl
+
 @[simp] theorem swapVar_lam (x y z : V) (t : PreTerm V) :
     (PreTerm.lam z t).swapVar x y = .lam (Equiv.swap x y z) (t.swapVar x y) := by rfl
+
 @[simp] theorem swapVar_app (x y : V) (t u : PreTerm V) :
     (PreTerm.app t u).swapVar x y = .app (t.swapVar x y) (u.swapVar x y) := by rfl
+
 @[simp] theorem swapVar_esub (x y : V) (t : PreTerm V) (z : V) (u : PreTerm V) :
     (PreTerm.esub t z u).swapVar x y =
       .esub (t.swapVar x y) (Equiv.swap x y z) (u.swapVar x y) := by rfl
@@ -246,8 +265,11 @@ def fv : PreTerm V → Finset V
   | .esub t x u => t.fv.erase x ∪ u.fv
 
 @[simp] theorem fv_var (x : V) : (PreTerm.var x).fv = {x} := by rfl
+
 @[simp] theorem fv_lam (x : V) (t : PreTerm V) : (PreTerm.lam x t).fv = t.fv.erase x := by rfl
+
 @[simp] theorem fv_app (t u : PreTerm V) : (PreTerm.app t u).fv = t.fv ∪ u.fv := by rfl
+
 @[simp] theorem fv_esub (t : PreTerm V) (x : V) (u : PreTerm V) :
     (PreTerm.esub t x u).fv = t.fv.erase x ∪ u.fv := by rfl
 
@@ -259,8 +281,11 @@ def ofv : PreTerm V → Finset V
   | .esub t x u => t.ofv.erase x ∪ u.ofv
 
 @[simp] theorem ofv_var (x : V) : (PreTerm.var x).ofv = {x} := by rfl
+
 @[simp] theorem ofv_lam (x : V) (t : PreTerm V) : (PreTerm.lam x t).ofv = ∅ := by rfl
+
 @[simp] theorem ofv_app (t u : PreTerm V) : (PreTerm.app t u).ofv = t.ofv ∪ u.ofv := by rfl
+
 @[simp] theorem ofv_esub (t : PreTerm V) (x : V) (u : PreTerm V) :
     (PreTerm.esub t x u).ofv = t.ofv.erase x ∪ u.ofv := by rfl
 
@@ -272,8 +297,11 @@ def bv : PreTerm V → Finset V
   | .esub t x u => insert x (t.bv ∪ u.bv)
 
 @[simp] theorem bv_var (x : V) : (PreTerm.var x).bv = ∅ := by rfl
+
 @[simp] theorem bv_lam (x : V) (t : PreTerm V) : (PreTerm.lam x t).bv = insert x t.bv := by rfl
+
 @[simp] theorem bv_app (t u : PreTerm V) : (PreTerm.app t u).bv = t.bv ∪ u.bv := by rfl
+
 @[simp] theorem bv_esub (t : PreTerm V) (x : V) (u : PreTerm V) :
     (PreTerm.esub t x u).bv = insert x (t.bv ∪ u.bv) := by rfl
 
@@ -287,6 +315,7 @@ def allVars (e : PreTerm V) : Finset V :=
   e.fv ∪ e.bv
 
 theorem allVars_def : (PreTerm.allVars (V := V)) = fun e => e.fv ∪ e.bv := by rfl
+
 theorem allVars_apply (e : PreTerm V) : e.allVars = e.fv ∪ e.bv := by rfl
 
 @[simp] theorem mem_allVars_iff (e : PreTerm V) (x : V) :
@@ -354,6 +383,7 @@ def IsClosed (e : PreTerm V) : Prop :=
   e.fv = ∅
 
 theorem isClosed_def : (PreTerm.IsClosed (V := V)) = fun e => e.fv = ∅ := by rfl
+
 @[simp] theorem isClosed_iff (e : PreTerm V) : e.IsClosed ↔ e.fv = ∅ := by rfl
 
 /-- Closedness is invariant under variable permutations. -/

@@ -48,22 +48,30 @@ section Idem
 variable {S : Type*} [InverseSemigroup S]
 /-- Associated right idempotent $e_a = a a^* \in E(S)$ of $a \in S$. -/
 def idem (a : S) : S := a * star a
+
 /-- Definitional unfolding of `InverseSemigroup.idem`. -/
 lemma idem_def (a : S) : idem a = a * star a := rfl
+
 /-- For every $a \in S$, `idem a` belongs to `idempotents S`. -/
 theorem idem_mem_idempotents (a : S) : idem a ∈ idempotents S := mul_star_self_mem_idempotents a
+
 @[simp, grind =] theorem idem_mul_idem (a : S) : idem a * idem a = idem a :=
   mem_idempotents_iff.mp (idem_mem_idempotents a)
+
 @[simp, grind =] theorem star_idem (a : S) : star (idem a) = idem a :=
   star_eq_self_of_mem_idempotents (idem_mem_idempotents a)
+
 /-- Applying `idem` is idempotent: $e_{e_a} = e_a$. -/
 @[simp, grind =] theorem idem_idem (a : S) : idem (idem a) = idem a := by
   rw [idem_def, star_idem, idem_mul_idem]
+
 /-- Left multiplication by `idem a` fixes $a$: $(a a^*) a = a$. -/
 @[simp, grind =] theorem idem_mul_self (a : S) : idem a * a = a := mul_star_mul_self a
+
 /-- On idempotents $e \in E(S)$, `idem e = e`. -/
 theorem idem_eq_self_of_mem_idempotents {e : S} (he : e ∈ idempotents S) : idem e = e := by
   rw [idem_def, star_eq_self_of_mem_idempotents he, mem_idempotents_iff.mp he]
+
 /-- Any semigroup homomorphism between inverse semigroups preserves `idem`. -/
 theorem map_idem {T : Type*} [InverseSemigroup T] (f : S →ₙ* T) (a : S) :
     f (idem a) = idem (f a) := by rw [idem_def, idem_def, map_mul, map_star]
@@ -76,19 +84,24 @@ variable {S : Type*} [InverseSemigroup S]
 /-- In a Clifford semigroup, $e_a = a^* a$ for every $a \in S$. -/
 theorem IsCliffordSemigroup.idem_eq_star_mul (hC : IsCliffordSemigroup S) (a : S) :
     idem a = star a * a := hC.mul_star_eq_star_mul a
+
 /-- In a Clifford semigroup, right multiplication by `idem a` fixes $a$: $a e_a = a$. -/
 theorem IsCliffordSemigroup.mul_idem_self (hC : IsCliffordSemigroup S) (a : S) :
     a * idem a = a := by
   rw [hC.idem_eq_star_mul a, ← mul_assoc, InverseSemigroup.mul_star_mul_self]
+
 /-- In a Clifford semigroup, `idem (star a) = idem a`. -/
 theorem IsCliffordSemigroup.idem_star (hC : IsCliffordSemigroup S) (a : S) :
     idem (star a) = idem a := by rw [idem_def, star_star, ← hC.idem_eq_star_mul a]
+
 /-- In a Clifford semigroup, every element `idem a` commutes with all elements of $S$. -/
 theorem IsCliffordSemigroup.idem_comm (hC : IsCliffordSemigroup S) (a b : S) :
     idem a * b = b * idem a := hC (idem a) (idem_mem_idempotents a) b
+
 /-- In a Clifford semigroup, `idem` is multiplicative: $e_{a b} = e_a e_b$. -/
 theorem IsCliffordSemigroup.idem_mul (hC : IsCliffordSemigroup S) (a b : S) :
     idem (a * b) = idem a * idem b := hC.mul_star_mul a b
+
 /-- In a Clifford semigroup, conjugating $a b$ by $a$ recovers $b a$: $a^* (a b) a = b a$. -/
 theorem IsCliffordSemigroup.star_mul_mul_self (hC : IsCliffordSemigroup S) (a b : S) :
     star a * (a * b) * a = b * a := by
@@ -102,6 +115,7 @@ theorem IsCliffordSemigroup.star_mul_mul_self (hC : IsCliffordSemigroup S) (a b 
       rw [← mul_assoc (idem a), idem_mul_idem,
         InverseSemigroup.comm_of_idempotent (idem_mem_idempotents a) (idem_mem_idempotents b)]
     _ = b * a := by rw [← hC.idem_mul b a, idem_mul_self]
+
 /-- In a Clifford semigroup, if $a b$ is idempotent, then $b a = a b$. -/
 theorem IsCliffordSemigroup.comm_of_mul_mem_idempotents (hC : IsCliffordSemigroup S) {a b : S}
     (hab : a * b ∈ idempotents S) : b * a = a * b := by
@@ -117,10 +131,12 @@ variable {S T : Type*} [InverseSemigroup S] [Semigroup T]
 /-- Every homomorphism $f : S \to_{\mathrm{n}*} T$ sends $(a, a^*)$ to semigroup inverses in $T$. -/
 theorem isSemigroupInverse_map_star (f : S →ₙ* T) (a : S) :
     IsSemigroupInverse (f a) (f (star a)) := (isSemigroupInverse_star a).map f
+
 /-- For $f : S \to_{\mathrm{n}*} T$ out of a Clifford semigroup, $f(a)$ and $f(a^*)$ commute. -/
 theorem _root_.Semigroup.IsCliffordSemigroup.map_mul_map_star_comm (hC : IsCliffordSemigroup S)
     (f : S →ₙ* T) (a : S) : f a * f (star a) = f (star a) * f a := by
   rw [← map_mul, ← map_mul, hC.mul_star_eq_star_mul a]
+
 /-- Every idempotent in `Set.range f` commutes with every element of `Set.range f`. -/
 theorem _root_.Semigroup.IsCliffordSemigroup.comm_of_mem_range_of_isIdempotentElem
     (hC : IsCliffordSemigroup S) (f : S →ₙ* T) {e y : T} (he_mem : e ∈ Set.range f)
@@ -131,6 +147,7 @@ theorem _root_.Semigroup.IsCliffordSemigroup.comm_of_mem_range_of_isIdempotentEl
       _ = f (u * (star u * u)) := by rw [mul_assoc, ← map_mul, ← map_mul, hC.mul_star_eq_star_mul u]
       _ = f u := by rw [← mul_assoc, InverseSemigroup.mul_star_mul_self]
   rw [← hu_idem, ← map_mul, ← map_mul, hC.idem_comm u b]
+
 /-- The range subsemigroup `f.srange` out of a Clifford semigroup has unique semigroup inverses. -/
 theorem _root_.Semigroup.IsCliffordSemigroup.hasUniqueInverses_srange (hC : IsCliffordSemigroup S)
     (f : S →ₙ* T) : HasUniqueInverses f.srange := by
@@ -140,22 +157,26 @@ theorem _root_.Semigroup.IsCliffordSemigroup.hasUniqueInverses_srange (hC : IsCl
   rcases isSemigroupInverse_iff.mp (isSemigroupInverse_map_star f a) with ⟨h1, h2⟩
   exact isVonNeumannRegularElem_iff_exists_isSemigroupInverse.mpr
     ⟨⟨f (star a), ⟨star a, rfl⟩⟩, isSemigroupInverse_iff.mpr ⟨Subtype.ext h1, Subtype.ext h2⟩⟩
+
 /-- Canonical `InverseSemigroup` structure on `f.srange` out of a Clifford semigroup $S$. -/
 @[instance_reducible] noncomputable def rangeInverseSemigroup (hC : IsCliffordSemigroup S)
     (f : S →ₙ* T) : InverseSemigroup f.srange :=
   HasUniqueInverses.toInverseSemigroup (hC.hasUniqueInverses_srange f)
+
 /-- The range subsemigroup `f.srange` out of a Clifford semigroup is itself Clifford. -/
 theorem _root_.Semigroup.IsCliffordSemigroup.srange (hC : IsCliffordSemigroup S) (f : S →ₙ* T) :
     @IsCliffordSemigroup f.srange (rangeInverseSemigroup hC f) := by
   let _ : InverseSemigroup f.srange := rangeInverseSemigroup hC f
   exact fun e he x ↦ Subtype.ext <|
     hC.comm_of_mem_range_of_isIdempotentElem f e.2 (congrArg Subtype.val he) x.2
+
 /-- Under `rangeInverseSemigroup hC f`, the involution of $f(a) \in f(S)$ equals $f(a^*)$. -/
 theorem coe_star_srange (hC : IsCliffordSemigroup S) (f : S →ₙ* T) (a : S) :
     ((@star f.srange (rangeInverseSemigroup hC f).toStar ⟨f a, ⟨a, rfl⟩⟩ : f.srange) : T) =
       f (star a) := by
   let _ : InverseSemigroup f.srange := rangeInverseSemigroup hC f
   exact congrArg Subtype.val (map_star f.srangeRestrict a).symm
+
 /-- Under `rangeInverseSemigroup hC f`, `idem` of $f(a) \in f(S)$ equals $f(\mathrm{idem}\, a)$. -/
 theorem coe_idem_srange (hC : IsCliffordSemigroup S) (f : S →ₙ* T) (a : S) :
     ((@idem f.srange (rangeInverseSemigroup hC f) ⟨f a, ⟨a, rfl⟩⟩ : f.srange) : T) =
@@ -168,13 +189,16 @@ namespace Semigroup
 section StrongSemilatticeGroupMorphisms
 private lemma mulHom_group_map_one {G₁ G₂ : Type*} [Group G₁] [Group G₂] (φ : G₁ →ₙ* G₂) :
     φ 1 = 1 := mul_left_cancel ((φ.map_mul 1 1).symm.trans (by rw [mul_one, mul_one]))
+
 private lemma mulHom_group_map_inv {G₁ G₂ : Type*} [Group G₁] [Group G₂] (φ : G₁ →ₙ* G₂)
     (g : G₁) : φ g⁻¹ = (φ g)⁻¹ :=
   eq_inv_of_mul_eq_one_left <| by rw [← φ.map_mul, inv_mul_cancel, mulHom_group_map_one]
+
 /-- Every connecting homomorphism in a strong semilattice bundle of groups preserves $1$. -/
 @[simp, grind =] theorem StrongSemilatticeBundle.map_one_of_group {Y : Type*} [SemilatticeInf Y]
     {G : Y → Type*} [∀ α, Group (G α)] (B : StrongSemilatticeBundle Y G)
     {α β : Y} (hle : β ≤ α) : B.map hle 1 = 1 := mulHom_group_map_one (B.map hle)
+
 /-- Every connecting homomorphism in a strong semilattice bundle of groups preserves inverses. -/
 @[simp, grind =] theorem StrongSemilatticeBundle.map_inv_of_group {Y : Type*} [SemilatticeInf Y]
     {G : Y → Type*} [∀ α, Group (G α)] (B : StrongSemilatticeBundle Y G)
@@ -185,6 +209,7 @@ private lemma groupMul_heq {Y' : Type*} {G' : Y' → Type*} [∀ α', Group (G' 
     {β γ : Y'} (h : β = γ) {a₁ a₂ : G' β} {b₁ b₂ : G' γ}
     (h₁ : HEq a₁ b₁) (h₂ : HEq a₂ b₂) : HEq (a₁ * a₂) (b₁ * b₂) := by
   subst h; cases h₁; cases h₂; rfl
+
 private lemma groupAsInverse_heq {Y' : Type*} {G' : Y' → Type*} {α' β' : Y'} (h : α' = β')
     {x : G' α'} {y : G' β'} (hv : HEq x y) :
     HEq (⟨x⟩ : GroupAsInverseSemigroup (G' α')) (⟨y⟩ : GroupAsInverseSemigroup (G' β')) := by
@@ -210,10 +235,13 @@ variable {B : StrongSemilatticeBundle Y G} {B' : StrongSemilatticeBundle Y' G'}
 /-- Identity morphism on a strong semilattice bundle of groups `B`. -/
 protected def id (B : StrongSemilatticeBundle Y G) : GroupHom B B :=
   ⟨InfHom.id Y, fun α ↦ MonoidHom.id (G α), fun _ _ _ _ ↦ rfl⟩
+
 @[simp, grind =] lemma id_idxHom (B : StrongSemilatticeBundle Y G) :
     (GroupHom.id B).idxHom = InfHom.id Y := rfl
+
 @[simp, grind =] lemma id_fiberHom (B : StrongSemilatticeBundle Y G) (α : Y) :
     (GroupHom.id B).fiberHom α = MonoidHom.id (G α) := rfl
+
 /-- Composition of morphisms of strong semilattices of groups. -/
 def comp (ψ : GroupHom B' B'') (φ : GroupHom B B') : GroupHom B B'' where
   idxHom := ψ.idxHom.comp φ.idxHom
@@ -221,16 +249,23 @@ def comp (ψ : GroupHom B' B'') (φ : GroupHom B B') : GroupHom B B'' where
   comm {α β} hle x := by
     change ψ.fiberHom (φ.idxHom β) (φ.fiberHom β (B.map hle x)) = _
     rw [φ.comm hle x, ψ.comm (OrderHomClass.mono φ.idxHom hle) (φ.fiberHom α x)]; rfl
+
 @[simp, grind =] lemma comp_idxHom (ψ : GroupHom B' B'') (φ : GroupHom B B') :
     (ψ.comp φ).idxHom = ψ.idxHom.comp φ.idxHom := rfl
+
 @[grind =] lemma comp_fiberHom_apply (ψ : GroupHom B' B'') (φ : GroupHom B B')
     (α : Y) (x : G α) : (ψ.comp φ).fiberHom α x = ψ.fiberHom (φ.idxHom α) (φ.fiberHom α x) := rfl
+
 @[simp, grind =] lemma comp_id (φ : GroupHom B B') : φ.comp (GroupHom.id B) = φ := by ext <;> rfl
+
 @[simp, grind =] lemma id_comp (φ : GroupHom B B') : (GroupHom.id B').comp φ = φ := by ext <;> rfl
+
 @[simp, grind =] lemma comp_assoc (χ : GroupHom B'' B''') (ψ : GroupHom B' B'')
     (φ : GroupHom B B') : (χ.comp ψ).comp φ = χ.comp (ψ.comp φ) := by ext <;> rfl
+
 private lemma groupMap_heq {δ β γ : Y'} (h₁ : β ≤ δ) (h₂ : γ ≤ δ) (h : β = γ) (x : G' δ) :
     HEq (B'.map h₁ x) (B'.map h₂ x) := by subst h; rfl
+
 /-- Semigroup homomorphism induced by a `GroupHom` between strong semilattices of groups. -/
 def toMulHom (φ : GroupHom B B') :
     StrongSemilattice B.toGroupInverse →ₙ* StrongSemilattice B'.toGroupInverse where
@@ -245,10 +280,13 @@ def toMulHom (φ : GroupHom B B') :
     exact groupMul_heq hidx
       (groupMap_heq (OrderHomClass.mono φ.idxHom inf_le_left) inf_le_left hidx (φ.fiberHom α a))
       (groupMap_heq (OrderHomClass.mono φ.idxHom inf_le_right) inf_le_right hidx (φ.fiberHom β b))
+
 @[simp, grind =] lemma toMulHom_apply (φ : GroupHom B B') (α : Y) (x : G α) :
     φ.toMulHom ⟨α, ⟨x⟩⟩ = ⟨φ.idxHom α, ⟨φ.fiberHom α x⟩⟩ := rfl
+
 @[simp, grind =] lemma toMulHom_idx (φ : GroupHom B B')
     (p : StrongSemilattice B.toGroupInverse) : (φ.toMulHom p).idx = φ.idxHom p.idx := rfl
+
 private lemma mk_cast_val {p : StrongSemilattice B'.toGroupInverse} {γ : Y'} (hp : p.idx = γ) :
     p = ⟨γ, ⟨(hp ▸ p.val).val⟩⟩ := by rcases p with ⟨δ, ⟨_⟩⟩; dsimp only at hp; subst hp; rfl
 section OfMulHomSection
@@ -257,9 +295,11 @@ variable (f : StrongSemilattice B.toGroupInverse →ₙ* StrongSemilattice B'.to
 theorem map_idx_eq_idx_one (α : Y) (x : G α) : (f ⟨α, ⟨x⟩⟩).idx = (f ⟨α, ⟨1⟩⟩).idx :=
   idx_eq_of_greenR
     ((greenR_of_iff.mpr (Group.greenH (⟨x⟩ : GroupAsInverseSemigroup (G α)) ⟨1⟩).greenR).map f)
+
 private lemma ofMulHom_mk_eq (α : Y) (x : G α) :
     f ⟨α, ⟨x⟩⟩ = ⟨(f ⟨α, ⟨1⟩⟩).idx, ⟨(map_idx_eq_idx_one f α x ▸ (f ⟨α, ⟨x⟩⟩).val).val⟩⟩ :=
   mk_cast_val (map_idx_eq_idx_one f α x)
+
 /-- Fiber group homomorphism $G_\alpha \to^* G'_{(f \langle\alpha, 1\rangle).\mathrm{idx}}$
 extracted from $f$. -/
 def ofMulHomFiberHom (α : Y) : G α →* G' (f ⟨α, ⟨1⟩⟩).idx :=
@@ -275,6 +315,7 @@ def ofMulHomFiberHom (α : Y) : G α →* G' (f ⟨α, ⟨1⟩⟩).idx :=
     exact congrArg GroupAsInverseSemigroup.val
       ((StrongSemilattice.mk_inj_iff (B := B'.toGroupInverse)).mp
         ((hL.symm.trans (map_mul f _ _)).trans hR))
+
 /-- Reconstruct a bundled `GroupHom B B'` from any semigroup homomorphism. -/
 def ofMulHom : GroupHom B B' where
   idxHom := { toFun := fun α ↦ (f ⟨α, ⟨1⟩⟩).idx
@@ -311,8 +352,10 @@ def ofMulHom : GroupHom B B' where
     exact (congrArg GroupAsInverseSemigroup.val
       ((StrongSemilattice.mk_inj_iff (B := B'.toGroupInverse)).mp
         ((hfL.symm.trans (map_mul f ⟨α, ⟨x⟩⟩ ⟨β, ⟨1⟩⟩)).trans hfR))).trans (mul_one _)
+
 @[simp, grind =] lemma ofMulHom_idxHom_apply (α : Y) : (ofMulHom f).idxHom α = (f ⟨α, ⟨1⟩⟩).idx :=
   rfl
+
 @[simp] lemma toMulHom_ofMulHom : (ofMulHom f).toMulHom = f :=
   MulHom.ext fun ⟨α, ⟨x⟩⟩ ↦ (ofMulHom_mk_eq f α x).symm
 end OfMulHomSection
@@ -330,9 +373,11 @@ def groupHomEquivMulHom (B : StrongSemilatticeBundle Y G) (B' : StrongSemilattic
     GroupHom B B' ≃
       (StrongSemilattice B.toGroupInverse →ₙ* StrongSemilattice B'.toGroupInverse) :=
   ⟨GroupHom.toMulHom, GroupHom.ofMulHom, GroupHom.ofMulHom_toMulHom, GroupHom.toMulHom_ofMulHom⟩
+
 @[simp, grind =] lemma groupHomEquivMulHom_apply (B : StrongSemilatticeBundle Y G)
     (B' : StrongSemilatticeBundle Y' G') (φ : GroupHom B B') :
     groupHomEquivMulHom B B' φ = φ.toMulHom := rfl
+
 @[simp, grind =] lemma groupHomEquivMulHom_symm_apply (B : StrongSemilatticeBundle Y G)
     (B' : StrongSemilatticeBundle Y' G')
     (f : StrongSemilattice B.toGroupInverse →ₙ* StrongSemilattice B'.toGroupInverse) :
@@ -347,9 +392,11 @@ namespace Con
 idempotents of $S$ lie in distinct congruence classes of $c$. -/
 def IsIdempotentSeparating {S : Type*} [Mul S] (c : Con S) : Prop :=
   ∀ ⦃e f : S⦄, IsIdempotentElem e → IsIdempotentElem f → c e f → e = f
+
 /-- Definitional unfolding of `Con.IsIdempotentSeparating`. -/
 lemma isIdempotentSeparating_def {S : Type*} [Mul S] (c : Con S) : c.IsIdempotentSeparating =
     ∀ ⦃e f : S⦄, IsIdempotentElem e → IsIdempotentElem f → c e f → e = f := rfl
+
 @[simp, grind =] lemma isIdempotentSeparating_iff {S : Type*} [Mul S] {c : Con S} :
     c.IsIdempotentSeparating ↔
       ∀ ⦃e f : S⦄, IsIdempotentElem e → IsIdempotentElem f → c e f → e = f := Iff.rfl
@@ -363,18 +410,21 @@ theorem IsCliffordSemigroup.quotient {S : Type*} [InverseSemigroup S]
     IsCliffordSemigroup c.Quotient ↔ ∀ q : c.Quotient, q * star q = star q * q).mpr fun q ↦
     Con.induction_on q fun x ↦ by
       rw [Con.coe_star, ← Con.coe_mul, ← Con.coe_mul, hC.mul_star_eq_star_mul x]
+
 /-- A family of fiber subgroups $K_\alpha \le G_\alpha$ over `B` is an *invariant normal family* if
 each $K_\alpha \trianglelefteq G_\alpha$ and connecting maps preserve membership. -/
 def StrongSemilatticeBundle.IsInvariantNormalFamily {Y : Type*} [SemilatticeInf Y]
     {G : Y → Type*} [∀ α, Group (G α)] (B : StrongSemilatticeBundle Y G)
     (K : ∀ α : Y, Subgroup (G α)) : Prop :=
   (∀ α : Y, (K α).Normal) ∧ ∀ ⦃α β : Y⦄ (hle : β ≤ α) ⦃x : G α⦄, x ∈ K α → B.map hle x ∈ K β
+
 /-- Definitional unfolding of `StrongSemilatticeBundle.IsInvariantNormalFamily`. -/
 lemma StrongSemilatticeBundle.isInvariantNormalFamily_def {Y : Type*} [SemilatticeInf Y]
     {G : Y → Type*} [∀ α, Group (G α)] (B : StrongSemilatticeBundle Y G)
     (K : ∀ α : Y, Subgroup (G α)) : B.IsInvariantNormalFamily K =
       ((∀ α : Y, (K α).Normal) ∧
         ∀ ⦃α β : Y⦄ (hle : β ≤ α) ⦃x : G α⦄, x ∈ K α → B.map hle x ∈ K β) := rfl
+
 @[simp, grind =] theorem StrongSemilatticeBundle.isInvariantNormalFamily_iff
     {Y : Type*} [SemilatticeInf Y] {G : Y → Type*} [∀ α, Group (G α)]
     {B : StrongSemilatticeBundle Y G} {K : ∀ α : Y, Subgroup (G α)} :
@@ -391,11 +441,13 @@ def IsNormalSubset (N : Set S) : Prop :=
   idempotents S ⊆ N ∧ (∀ ⦃a : S⦄, a ∈ N → star a ∈ N) ∧
     (∀ ⦃a b : S⦄, a ∈ N → a * star a * b ∈ N → a * b ∈ N) ∧
     (∀ ⦃a b : S⦄, a * b ∈ N → b * a ∈ N)
+
 /-- Definitional unfolding of `InverseSemigroup.IsNormalSubset`. -/
 lemma isNormalSubset_def (N : Set S) : IsNormalSubset N =
     (idempotents S ⊆ N ∧ (∀ ⦃a : S⦄, a ∈ N → star a ∈ N) ∧
       (∀ ⦃a b : S⦄, a ∈ N → a * star a * b ∈ N → a * b ∈ N) ∧
       (∀ ⦃a b : S⦄, a * b ∈ N → b * a ∈ N)) := rfl
+
 @[simp, grind =] theorem isNormalSubset_iff {N : Set S} : IsNormalSubset N ↔
     idempotents S ⊆ N ∧ (∀ ⦃a : S⦄, a ∈ N → star a ∈ N) ∧
       (∀ ⦃a b : S⦄, a ∈ N → a * star a * b ∈ N → a * b ∈ N) ∧
@@ -403,35 +455,45 @@ lemma isNormalSubset_def (N : Set S) : IsNormalSubset N =
 section NormalSubsetProjections
 variable {N : Set S}
 lemma IsNormalSubset.idempotents_subset (hN : IsNormalSubset N) : idempotents S ⊆ N := hN.1
+
 lemma IsNormalSubset.idempotent_mem (hN : IsNormalSubset N) {e : S} (he : e ∈ idempotents S) :
     e ∈ N := hN.1 he
+
 lemma IsNormalSubset.star_mem (hN : IsNormalSubset N) {a : S} (ha : a ∈ N) : star a ∈ N := hN.2.1 ha
+
 lemma IsNormalSubset.mul_mem_of_mul_star_mul_mem (hN : IsNormalSubset N) {a b : S} (ha : a ∈ N)
     (hab : a * star a * b ∈ N) : a * b ∈ N := hN.2.2.1 ha hab
+
 lemma IsNormalSubset.mul_comm_mem (hN : IsNormalSubset N) {a b : S} (hab : a * b ∈ N) :
     b * a ∈ N := hN.2.2.2 hab
+
 /-- Every normal subset of an inverse semigroup is closed under multiplication. -/
 theorem IsNormalSubset.mul_mem (hN : IsNormalSubset N) {a b : S} (ha : a ∈ N) (hb : b ∈ N) :
     a * b ∈ N := hN.mul_mem_of_mul_star_mul_mem ha <| hN.mul_comm_mem <|
   hN.mul_mem_of_mul_star_mul_mem hb (hN.idempotent_mem
     (mul_mem_idempotents (mul_star_self_mem_idempotents b) (mul_star_self_mem_idempotents a)))
+
 /-- Every normal subset of an inverse semigroup is an inverse subsemigroup. -/
 theorem IsNormalSubset.isInverseSubsemigroup (hN : IsNormalSubset N) : IsInverseSubsemigroup N :=
   ⟨fun _ _ ha hb ↦ hN.mul_mem ha hb, fun _ ha ↦ hN.star_mem ha⟩
+
 /-- Every normal subset is closed under conjugation $n \mapsto a^* n a$. -/
 theorem IsNormalSubset.star_conj_mem (hN : IsNormalSubset N) {n : S} (hn : n ∈ N) (a : S) :
     star a * n * a ∈ N := by
   have hna : (n * a) * star a ∈ N := by
     rw [mul_assoc]; exact hN.mul_mem hn (hN.idempotent_mem (mul_star_self_mem_idempotents a))
   simpa only [mul_assoc] using hN.mul_comm_mem hna
+
 /-- Every normal subset is closed under conjugation $n \mapsto a n a^*$. -/
 theorem IsNormalSubset.conj_star_mem (hN : IsNormalSubset N) {n : S} (hn : n ∈ N) (a : S) :
     a * n * star a ∈ N := by simpa only [star_star] using hN.star_conj_mem hn (star a)
+
 /-- For any normal subset $N \subseteq S$, $a^* b \in N$ if and only if $a b^* \in N$. -/
 theorem IsNormalSubset.star_mul_mem_iff_mul_star_mem (hN : IsNormalSubset N) {a b : S} :
     star a * b ∈ N ↔ a * star b ∈ N :=
   ⟨fun h ↦ by simpa only [star_mul, star_star] using hN.star_mem (hN.mul_comm_mem h),
     fun h ↦ hN.mul_comm_mem (by simpa only [star_mul, star_star] using hN.star_mem h)⟩
+
 /-- In a Clifford semigroup, $N \subseteq S$ is normal iff $E(S) \subseteq N$, $N$ is an inverse
 subsemigroup, and $N$ is closed under conjugation $n \mapsto a^* n a$. -/
 theorem _root_.Semigroup.IsCliffordSemigroup.isNormalSubset_iff
@@ -475,34 +537,47 @@ variable {S : Type*} [InverseSemigroup S]
 /-- `SetLike` instance on `CliffordNormalSubset S`. -/
 instance instSetLike : SetLike (CliffordNormalSubset S) S :=
   ⟨carrier, fun _ _ ↦ CliffordNormalSubset.ext⟩
+
 /-- Inclusion partial order on `CliffordNormalSubset S`. -/
 instance instPartialOrder : PartialOrder (CliffordNormalSubset S) :=
   PartialOrder.ofSetLike (CliffordNormalSubset S)
+
 /-- Greatest normal subset `Set.univ` of `S`. -/
 instance instTop : Top (CliffordNormalSubset S) :=
   ⟨⟨Set.univ, Set.subset_univ _, fun _ _ ↦ trivial, fun _ _ _ _ ↦ trivial, fun _ _ _ ↦ trivial⟩⟩
+
 /-- `CliffordNormalSubset S` is inhabited by `⊤`. -/
 instance instInhabited : Inhabited (CliffordNormalSubset S) := ⟨⊤⟩
+
 /-- The carrier of any bundled `CliffordNormalSubset` satisfies `IsNormalSubset`. -/
 theorem isNormalSubset_coe (N : CliffordNormalSubset S) : IsNormalSubset (N : Set S) :=
   ⟨N.idempotents_subset', N.star_mem', N.mul_mem_of_mul_star_mul_mem', N.mul_comm_mem'⟩
+
 /-- Construct a bundled `CliffordNormalSubset S` from `IsNormalSubset N`. -/
 def ofSet {N : Set S} (hN : IsNormalSubset N) : CliffordNormalSubset S :=
   ⟨N, hN.1, hN.2.1, hN.2.2.1, hN.2.2.2⟩
+
 @[simp, grind =] lemma coe_ofSet {N : Set S} (hN : IsNormalSubset N) : (ofSet hN : Set S) = N := rfl
+
 @[simp, grind =] lemma mem_ofSet_iff {N : Set S} (hN : IsNormalSubset N) {a : S} :
     a ∈ ofSet hN ↔ a ∈ N := Iff.rfl
+
 @[simp, grind =] lemma coe_top : ((⊤ : CliffordNormalSubset S) : Set S) = Set.univ := rfl
+
 /-- Underlying `InverseSubsemigroup S` of a bundled `CliffordNormalSubset S`. -/
 def toInverseSubsemigroup (N : CliffordNormalSubset S) : InverseSubsemigroup S :=
   InverseSubsemigroup.ofSet N.isNormalSubset_coe.isInverseSubsemigroup
+
 @[simp, grind =] lemma coe_toInverseSubsemigroup (N : CliffordNormalSubset S) :
     (N.toInverseSubsemigroup : Set S) = (N : Set S) := rfl
+
 /-- Least normal subset `idempotents S` of a Clifford semigroup `S`. -/
 def bot (hC : Semigroup.IsCliffordSemigroup S) : CliffordNormalSubset S :=
   ofSet (isNormalSubset_idempotents hC)
+
 @[simp, grind =] lemma coe_bot (hC : Semigroup.IsCliffordSemigroup S) :
     (bot hC : Set S) = idempotents S := rfl
+
 /-- `idempotents S` is contained in every `CliffordNormalSubset S`. -/
 theorem bot_le (hC : Semigroup.IsCliffordSemigroup S) (N : CliffordNormalSubset S) : bot hC ≤ N :=
   N.idempotents_subset'
@@ -518,6 +593,7 @@ private theorem isNormalSubset_of_normal_subgroup {G : Type*} [Group G] (H : Sub
   · rw [Set.mem_ofPred_eq, mul_left_cancel (he.trans (mul_one e).symm)]; exact H.one_mem
   · rw [Set.mem_ofPred_eq]; change a.val⁻¹ * n.val * a.val ∈ H
     simpa only [inv_inv] using hH.conj_mem n.val hn a.val⁻¹
+
 /-- Order isomorphism between normal subsets of `GroupAsInverseSemigroup G` and normal subgroups. -/
 def cliffordNormalSubsetGroupOrderIso (G : Type*) [Group G] :
     CliffordNormalSubset (GroupAsInverseSemigroup G) ≃o {H : Subgroup G // H.Normal} where
@@ -531,12 +607,15 @@ def cliffordNormalSubsetGroupOrderIso (G : Type*) [Group G] :
   left_inv N := CliffordNormalSubset.ext (Set.ext fun ⟨_⟩ ↦ Iff.rfl)
   right_inv _ := Subtype.ext (Subgroup.ext fun _ ↦ Iff.rfl)
   map_rel_iff' := ⟨fun h ⟨_⟩ hg ↦ h hg, fun h _ hg ↦ h hg⟩
+
 @[simp, grind =] lemma mem_cliffordNormalSubsetGroupOrderIso_iff {G : Type*} [Group G]
     (N : CliffordNormalSubset (GroupAsInverseSemigroup G)) (g : G) :
     g ∈ (cliffordNormalSubsetGroupOrderIso G N).1 ↔ (⟨g⟩ : GroupAsInverseSemigroup G) ∈ N := Iff.rfl
+
 @[simp, grind =] lemma mem_cliffordNormalSubsetGroupOrderIso_symm_iff {G : Type*} [Group G]
     (H : {H : Subgroup G // H.Normal}) (x : GroupAsInverseSemigroup G) :
     x ∈ (cliffordNormalSubsetGroupOrderIso G).symm H ↔ x.val ∈ H.1 := Iff.rfl
+
 /-- On `GroupAsInverseSemigroup G`, normal subsets are preimages of normal subgroups of `G`. -/
 theorem isNormalSubset_groupAsInverseSemigroup_iff {G : Type*} [Group G]
     {N : Set (GroupAsInverseSemigroup G)} : IsNormalSubset N ↔
@@ -551,12 +630,14 @@ variable {Y : Type*} [SemilatticeInf Y] {G : Y → Type*} [∀ α, Group (G α)]
 private lemma fiber_one_mem {N : Set (StrongSemilattice B.toGroupInverse)}
     (hN : IsNormalSubset N) (α : Y) : (⟨α, ⟨1⟩⟩ : StrongSemilattice B.toGroupInverse) ∈ N :=
   hN.idempotent_mem <| StrongSemilattice.mem_idempotents_iff.mpr (mul_one _)
+
 private lemma fiber_mul_mem {N : Set (StrongSemilattice B.toGroupInverse)}
     (hN : IsNormalSubset N) (α : Y) {a b : G α}
     (ha : (⟨α, ⟨a⟩⟩ : StrongSemilattice B.toGroupInverse) ∈ N)
     (hb : (⟨α, ⟨b⟩⟩ : StrongSemilattice B.toGroupInverse) ∈ N) :
     (⟨α, ⟨a * b⟩⟩ : StrongSemilattice B.toGroupInverse) ∈ N := by
   have hm := hN.mul_mem ha hb; rwa [StrongSemilattice.mk_mul_mk] at hm
+
 private lemma fiber_conj_mem {N : Set (StrongSemilattice B.toGroupInverse)}
     (hN : IsNormalSubset N) (α : Y) (n : G α)
     (hn : (⟨α, ⟨n⟩⟩ : StrongSemilattice B.toGroupInverse) ∈ N) (g : G α) :
@@ -564,6 +645,7 @@ private lemma fiber_conj_mem {N : Set (StrongSemilattice B.toGroupInverse)}
   have hc : (⟨α, ⟨g⟩⟩ : StrongSemilattice B.toGroupInverse) * ⟨α, ⟨n⟩⟩ * ⟨α, ⟨g⁻¹⟩⟩ ∈ N :=
     hN.conj_star_mem hn ⟨α, ⟨g⟩⟩
   rwa [StrongSemilattice.mk_mul_mk, StrongSemilattice.mk_mul_mk] at hc
+
 private lemma fiber_maps_to {N : Set (StrongSemilattice B.toGroupInverse)}
     (hN : IsNormalSubset N) {α β : Y} (hle : β ≤ α) {x : G α}
     (hx : (⟨α, ⟨x⟩⟩ : StrongSemilattice B.toGroupInverse) ∈ N) :
@@ -573,6 +655,7 @@ private lemma fiber_maps_to {N : Set (StrongSemilattice B.toGroupInverse)}
     rw [StrongSemilattice.mul_of_le hle]
     exact congrArg (StrongSemilattice.mk β) (GroupAsInverseSemigroup.ext (mul_one (B.map hle x)))
   rwa [hprod] at hm
+
 private theorem isNormalSubset_of_isInvariantNormalFamily {K : ∀ α : Y, Subgroup (G α)}
     (hK : B.IsInvariantNormalFamily K) :
     IsNormalSubset ({p : StrongSemilattice B.toGroupInverse | p.val.val ∈ K p.idx} : Set _) := by
@@ -593,6 +676,7 @@ private theorem isNormalSubset_of_isInvariantNormalFamily {K : ∀ α : Y, Subgr
     change B.map (inf_le_left : γ ≤ β ⊓ α) (B.map inf_le_left a⁻¹ * B.map inf_le_right n) *
       B.map (inf_le_right : γ ≤ β) a ∈ K γ
     rwa [map_mul, B.map_comp, B.map_inv_of_group]
+
 /-- Order isomorphism between normal subsets of `StrongSemilattice B.toGroupInverse` and invariant
 families of normal subgroups of `B`. -/
 def cliffordNormalSubsetStrongSemilatticeOrderIso :
@@ -610,14 +694,17 @@ def cliffordNormalSubsetStrongSemilatticeOrderIso :
   left_inv N := CliffordNormalSubset.ext (Set.ext fun ⟨_, ⟨_⟩⟩ ↦ Iff.rfl)
   right_inv _ := Subtype.ext (funext fun _ ↦ Subgroup.ext fun _ ↦ Iff.rfl)
   map_rel_iff' := ⟨fun h ⟨α, ⟨_⟩⟩ hx ↦ h α hx, fun h _ _ hx ↦ h hx⟩
+
 @[simp, grind =] lemma mem_cliffordNormalSubsetStrongSemilatticeOrderIso_iff
     (N : CliffordNormalSubset (StrongSemilattice B.toGroupInverse)) (α : Y) (x : G α) :
     x ∈ (cliffordNormalSubsetStrongSemilatticeOrderIso B N).1 α ↔
       (⟨α, ⟨x⟩⟩ : StrongSemilattice B.toGroupInverse) ∈ N := Iff.rfl
+
 @[simp, grind =] lemma mem_cliffordNormalSubsetStrongSemilatticeOrderIso_symm_iff
     (K : {K : ∀ α : Y, Subgroup (G α) // B.IsInvariantNormalFamily K})
     (p : StrongSemilattice B.toGroupInverse) :
     p ∈ (cliffordNormalSubsetStrongSemilatticeOrderIso B).symm K ↔ p.val.val ∈ K.1 p.idx := Iff.rfl
+
 /-- **Strong semilattice fiber characterization of normal subsets** on
 `StrongSemilattice B.toGroupInverse`. -/
 theorem isNormalSubset_strongSemilattice_iff {N : Set (StrongSemilattice B.toGroupInverse)} :
@@ -661,23 +748,29 @@ def normalCon : Con S where
         _ = star (a₁ * a₂) * (b₁ * b₂) := by
           rw [← idem_def a₂, hid₂, idem_mul_self b₂, star_mul]; simp only [mul_assoc]
     rwa [heq] at hprod
+
 /-- Definitional expansion of `InverseSemigroup.normalCon`. -/
 lemma normalCon_def (a b : S) : normalCon hC hN a b ↔ idem a = idem b ∧ star a * b ∈ N := Iff.rfl
+
 @[simp, grind =] theorem normalCon_rel_iff {a b : S} :
     normalCon hC hN a b ↔ idem a = idem b ∧ star a * b ∈ N := Iff.rfl
+
 /-- Right-star characterization: $a \mathrel{\rho_N} b \iff \mathrm{idem}\, a = \mathrm{idem}\, b
 \land a b^* \in N$. -/
 theorem normalCon_rel_iff_mul_star {a b : S} :
     normalCon hC hN a b ↔ idem a = idem b ∧ a * star b ∈ N :=
   and_congr_right' hN.star_mul_mem_iff_mul_star_mem
+
 /-- The congruence `normalCon hC hN` is idempotent-separating. -/
 theorem isIdempotentSeparating_normalCon : (normalCon hC hN).IsIdempotentSeparating :=
   fun _ _ he hf hrel ↦ by
     have hid := hrel.1; rwa [idem_eq_self_of_mem_idempotents he, idem_eq_self_of_mem_idempotents hf]
       at hid
+
 /-- The quotient of a Clifford semigroup $S$ by `normalCon hC hN` is a Clifford semigroup. -/
 theorem isCliffordSemigroup_normalCon_quotient :
     Semigroup.IsCliffordSemigroup (normalCon hC hN).Quotient := hC.quotient (normalCon hC hN)
+
 /-- Canonical order isomorphism $E(S) \simeq_o E(S / \rho_N)$ induced by `normalCon hC hN`. -/
 def normalConIdempotentOrderIso :
     Semigroup.IdempotentPoset S ≃o Semigroup.IdempotentPoset (normalCon hC hN).Quotient where
@@ -696,8 +789,10 @@ def normalConIdempotentOrderIso :
     exact ⟨fun h ↦ isIdempotentSeparating_normalCon hC hN
         (mul_mem_idempotents e.isIdempotent f.isIdempotent) e.isIdempotent h,
       fun h ↦ by rw [h]; exact (normalCon hC hN).refl e.val⟩
+
 @[simp, grind =] lemma normalConIdempotentOrderIso_apply_val (e : Semigroup.IdempotentPoset S) :
     (normalConIdempotentOrderIso hC hN e).val = (e.val : (normalCon hC hN).Quotient) := by rfl
+
 @[simp, grind =] lemma normalConIdempotentOrderIso_symm_mk_val (a : S)
     (ha : IsIdempotentElem (a : (normalCon hC hN).Quotient)) :
     ((normalConIdempotentOrderIso hC hN).symm ⟨(a : (normalCon hC hN).Quotient), ha⟩).val =
@@ -718,9 +813,11 @@ class AddInverseSemigroup (S : Type*) extends AddSemigroup S, Neg S, Sub S where
   add_neg_add_self : ∀ a : S, a + -a + a = a
   /-- Any two additive idempotents commute. -/
   add_comm_of_idempotent : ∀ {e f : S}, e + e = e → f + f = f → e + f = f + e
+
 /-- Every `AddInverseSemigroup` carries a canonical `InvolutiveNeg` structure. -/
 instance (priority := 100) AddInverseSemigroup.toInvolutiveNeg {S : Type*}
     [AddInverseSemigroup S] : InvolutiveNeg S := ⟨AddInverseSemigroup.neg_neg⟩
+
 /-- Every additive group `G` is an `AddInverseSemigroup` with zero data diamonds. -/
 instance instAddInverseSemigroupOfAddGroup (G : Type*) [AddGroup G] : AddInverseSemigroup G where
   sub_eq_add_neg := sub_eq_add_neg
@@ -729,6 +826,7 @@ instance instAddInverseSemigroupOfAddGroup (G : Type*) [AddGroup G] : AddInverse
   add_neg_add_self a := by rw [add_neg_cancel, zero_add]
   add_comm_of_idempotent {_ _} he hf := by
     rw [add_left_cancel (he.trans (add_zero _).symm), add_left_cancel (hf.trans (add_zero _).symm)]
+
 /-- Reinterpreting `AddInverseSemigroup S` equips `Multiplicative S` with `InverseSemigroup`. -/
 instance instInverseSemigroupMultiplicative {S : Type*} [AddInverseSemigroup S] :
     InverseSemigroup (Multiplicative S) where
@@ -738,10 +836,13 @@ instance instInverseSemigroupMultiplicative {S : Type*} [AddInverseSemigroup S] 
   mul_star_mul_self x := Multiplicative.ext (AddInverseSemigroup.add_neg_add_self x.toAdd)
   comm_of_idempotent {_ _} he hf := Multiplicative.ext <| AddInverseSemigroup.add_comm_of_idempotent
     (congrArg Multiplicative.toAdd he) (congrArg Multiplicative.toAdd hf)
+
 @[simp, grind =] lemma Multiplicative.toAdd_star {S : Type*} [AddInverseSemigroup S]
     (x : Multiplicative S) : (star x).toAdd = -x.toAdd := rfl
+
 lemma Multiplicative.star_ofAdd {S : Type*} [AddInverseSemigroup S] (x : S) :
     star (Multiplicative.ofAdd x) = Multiplicative.ofAdd (-x) := rfl
+
 /-- Reinterpreting `InverseSemigroup S` equips `Additive S` with `AddInverseSemigroup`. -/
 instance instAddInverseSemigroupAdditive {S : Type*} [InverseSemigroup S] :
     AddInverseSemigroup (Additive S) where
@@ -753,28 +854,37 @@ instance instAddInverseSemigroupAdditive {S : Type*} [InverseSemigroup S] :
   add_neg_add_self x := Additive.ext (InverseSemigroup.mul_star_mul_self x.toMul)
   add_comm_of_idempotent {_ _} he hf := Additive.ext <| InverseSemigroup.comm_of_idempotent
     (congrArg Additive.toMul he) (congrArg Additive.toMul hf)
+
 lemma Additive.toMul_neg_eq_star {S : Type*} [InverseSemigroup S] (x : Additive S) :
     (-x).toMul = star x.toMul := rfl
+
 lemma Additive.ofMul_star {S : Type*} [InverseSemigroup S] (x : S) :
     Additive.ofMul (star x) = -Additive.ofMul x := rfl
 namespace AddInverseSemigroup
 /-- Set $E_+(S) = \{e \in S \mid e + e = e\}$ of additive idempotents of an additive semigroup. -/
 def idempotents (S : Type*) [AddSemigroup S] : Set S := {e : S | e + e = e}
+
 /-- Definitional unfolding of `AddInverseSemigroup.idempotents`. -/
 lemma idempotents_def (S : Type*) [AddSemigroup S] : idempotents S = {e : S | e + e = e} := rfl
+
 @[simp, grind =] lemma mem_idempotents_iff {S : Type*} [AddSemigroup S] {e : S} :
     e ∈ idempotents S ↔ e + e = e := Iff.rfl
+
 /-- An additive inverse semigroup $S$ is *additive Clifford* if every idempotent is central. -/
 def IsAddCliffordSemigroup (S : Type*) [AddInverseSemigroup S] : Prop :=
   ∀ e : S, e + e = e → ∀ x : S, e + x = x + e
+
 /-- Definitional unfolding of `AddInverseSemigroup.IsAddCliffordSemigroup`. -/
 lemma isAddCliffordSemigroup_def (S : Type*) [AddInverseSemigroup S] :
     IsAddCliffordSemigroup S = ∀ e : S, e + e = e → ∀ x : S, e + x = x + e := rfl
+
 @[simp, grind =] theorem isAddCliffordSemigroup_iff {S : Type*} [AddInverseSemigroup S] :
     IsAddCliffordSemigroup S ↔ ∀ e : S, e + e = e → ∀ x : S, e + x = x + e := Iff.rfl
+
 /-- Every additive group is an additive Clifford semigroup. -/
 theorem isAddCliffordSemigroup_of_addGroup (G : Type*) [AddGroup G] : IsAddCliffordSemigroup G :=
   fun e he x ↦ by rw [add_left_cancel (he.trans (add_zero e).symm), zero_add, add_zero]
+
 /-- Bridge between `IsAddCliffordSemigroup (Additive T)` and `Semigroup.IsCliffordSemigroup T`. -/
 theorem isAddCliffordSemigroup_additive_iff {T : Type*} [InverseSemigroup T] :
     IsAddCliffordSemigroup (Additive T) ↔ Semigroup.IsCliffordSemigroup T :=
@@ -786,16 +896,21 @@ section AddInverseAPI
 variable {S : Type*} [AddInverseSemigroup S]
 /-- Associated additive idempotent $a - a = a + (-a)$ of $a$ in an additive inverse semigroup. -/
 def idem (a : S) : S := a - a
+
 /-- Definitional unfolding of `AddInverseSemigroup.idem`. -/
 lemma idem_def (a : S) : idem a = a - a := rfl
+
 /-- Formula `idem a = a + -a` in an additive inverse semigroup. -/
 lemma idem_eq_add_neg (a : S) : idem a = a + -a := AddInverseSemigroup.sub_eq_add_neg a a
+
 @[simp, grind =] lemma toAdd_idem (x : Multiplicative S) :
     (InverseSemigroup.idem x).toAdd = idem x.toAdd :=
   (AddInverseSemigroup.sub_eq_add_neg x.toAdd x.toAdd).symm
+
 lemma ofAdd_idem (a : S) :
     Multiplicative.ofAdd (idem a) = InverseSemigroup.idem (Multiplicative.ofAdd a) :=
   Multiplicative.ext (toAdd_idem (Multiplicative.ofAdd a)).symm
+
 /-- A subset $N \subseteq S$ of an additive inverse semigroup is *normal* if $E_+(S) \subseteq N$,
 $-N \subseteq N$, $a \in N \land a + (-a) + b \in N \to a + b \in N$, and $a + b \in N \to
 b + a \in N$. -/
@@ -803,15 +918,18 @@ def IsNormalSubset (N : Set S) : Prop :=
   idempotents S ⊆ N ∧ (∀ ⦃a : S⦄, a ∈ N → -a ∈ N) ∧
     (∀ ⦃a b : S⦄, a ∈ N → a + -a + b ∈ N → a + b ∈ N) ∧
     (∀ ⦃a b : S⦄, a + b ∈ N → b + a ∈ N)
+
 /-- Definitional unfolding of `AddInverseSemigroup.IsNormalSubset`. -/
 lemma isNormalSubset_def (N : Set S) : IsNormalSubset N =
     (idempotents S ⊆ N ∧ (∀ ⦃a : S⦄, a ∈ N → -a ∈ N) ∧
       (∀ ⦃a b : S⦄, a ∈ N → a + -a + b ∈ N → a + b ∈ N) ∧
       (∀ ⦃a b : S⦄, a + b ∈ N → b + a ∈ N)) := rfl
+
 @[simp, grind =] theorem isNormalSubset_iff {N : Set S} :
     IsNormalSubset N ↔ idempotents S ⊆ N ∧ (∀ ⦃a : S⦄, a ∈ N → -a ∈ N) ∧
       (∀ ⦃a b : S⦄, a ∈ N → a + -a + b ∈ N → a + b ∈ N) ∧
       (∀ ⦃a b : S⦄, a + b ∈ N → b + a ∈ N) := Iff.rfl
+
 /-- Bridge between `IsAddCliffordSemigroup S` and
 `Semigroup.IsCliffordSemigroup (Multiplicative S)`. -/
 theorem isAddCliffordSemigroup_iff_multiplicative :
@@ -819,6 +937,7 @@ theorem isAddCliffordSemigroup_iff_multiplicative :
   ⟨fun h e he x ↦ Multiplicative.ext (h e.toAdd (congrArg Multiplicative.toAdd he) x.toAdd),
     fun h e he x ↦ congrArg Multiplicative.toAdd
       (h (Multiplicative.ofAdd e) (Multiplicative.ext he) (Multiplicative.ofAdd x))⟩
+
 /-- Bridge between `AddInverseSemigroup.IsNormalSubset N` and
 `InverseSemigroup.IsNormalSubset (Multiplicative.toAdd ⁻¹' N)`. -/
 theorem isNormalSubset_iff_multiplicative {N : Set S} :
@@ -829,33 +948,42 @@ theorem isNormalSubset_iff_multiplicative {N : Set S} :
       fun a ha ↦ hneg (a := Multiplicative.ofAdd a) ha,
       fun a b ha hab ↦ hadd (a := Multiplicative.ofAdd a) (b := Multiplicative.ofAdd b) ha hab,
       fun a b hab ↦ hcomm (a := Multiplicative.ofAdd a) (b := Multiplicative.ofAdd b) hab⟩⟩
+
 /-- In an additive inverse semigroup, $-a + a + (-a) = -a$ for all $a \in S$. -/
 @[simp, grind =] theorem neg_add_add_self (a : S) : -a + a + -a = -a :=
   congrArg Multiplicative.toAdd (InverseSemigroup.star_mul_self_mul_star (Multiplicative.ofAdd a))
+
 /-- For every $a \in S$, `idem a` belongs to `idempotents S`. -/
 theorem idem_mem_idempotents (a : S) : idem a ∈ idempotents S := by
   have h := congrArg Multiplicative.toAdd (InverseSemigroup.idem_mul_idem (Multiplicative.ofAdd a))
   rwa [toAdd_mul, toAdd_idem, toAdd_ofAdd] at h
+
 @[simp, grind =] theorem idem_add_idem (a : S) : idem a + idem a = idem a := idem_mem_idempotents a
+
 @[simp, grind =] theorem neg_idem (a : S) : -idem a = idem a := by
   have h := congrArg Multiplicative.toAdd (InverseSemigroup.star_idem (Multiplicative.ofAdd a))
   rwa [Multiplicative.toAdd_star, toAdd_idem, toAdd_ofAdd] at h
+
 @[simp, grind =] theorem idem_idem (a : S) : idem (idem a) = idem a := by
   have h := congrArg Multiplicative.toAdd (InverseSemigroup.idem_idem (Multiplicative.ofAdd a))
   rwa [toAdd_idem, toAdd_idem, toAdd_ofAdd] at h
+
 /-- In any additive inverse semigroup, $(a - a) + a = a$. -/
 @[simp, grind =] theorem idem_add_self (a : S) : idem a + a = a := by
   rw [idem_eq_add_neg, AddInverseSemigroup.add_neg_add_self]
+
 /-- In an additive Clifford semigroup, $a - a = -a + a$ for every $a \in S$. -/
 theorem IsAddCliffordSemigroup.idem_eq_neg_add (hC : IsAddCliffordSemigroup S) (a : S) :
     idem a = -a + a := by
   have h := congrArg Multiplicative.toAdd <|
     (isAddCliffordSemigroup_iff_multiplicative.mp hC).idem_eq_star_mul (Multiplicative.ofAdd a)
   rwa [toAdd_idem, toAdd_mul, Multiplicative.toAdd_star, toAdd_ofAdd] at h
+
 /-- In an additive Clifford semigroup, $a + (a - a) = a$ for every $a \in S$. -/
 theorem IsAddCliffordSemigroup.add_idem_self (hC : IsAddCliffordSemigroup S) (a : S) :
     a + idem a = a := by
   rw [hC.idem_eq_neg_add a, ← add_assoc, AddInverseSemigroup.add_neg_add_self]
+
 /-- Every additive homomorphism between additive inverse semigroups preserves negation. -/
 theorem map_neg {T : Type*} [AddInverseSemigroup T] (f : AddHom S T) (x : S) :
     f (-x) = -f x := by
@@ -872,6 +1000,7 @@ open Semigroup
 theorem Semigroup.BicyclicMonoid.not_isCliffordSemigroup :
     ¬ IsCliffordSemigroup BicyclicMonoid := fun hC ↦ BicyclicMonoid.not_comm <| by
   simpa only [BicyclicMonoid.star_p] using hC.mul_star_eq_star_mul BicyclicMonoid.p
+
 /-- Positive and negative `[Nontrivial]` witnesses for `InverseSemigroup.IsNormalSubset` on
 `Equiv.Perm (Fin 3)`. -/
 theorem InverseSemigroup.exists_normal_and_not_normal_subset_perm_fin3 :
@@ -906,6 +1035,7 @@ theorem InverseSemigroup.exists_normal_and_not_normal_subset_perm_fin3 :
       revert hv; decide
     · have hv : (σ⁻¹ * τ * σ) 0 = τ 0 := congrArg (fun x : G ↦ x.val 0) h2
       revert hv; decide
+
 /-- Positive and negative `[Nontrivial]` witnesses for `Con.IsIdempotentSeparating` on a strong
 semilattice of groups over `Bool`. -/
 theorem Con.exists_nontrivial_isIdempotentSeparating_and_not :
@@ -939,6 +1069,7 @@ theorem Con.exists_nontrivial_isIdempotentSeparating_and_not :
     have he₁ : IsIdempotentElem (⟨true, ⟨1⟩⟩ : S) :=
       StrongSemilattice.isIdempotentElem_iff.mpr (mul_one _)
     exact Bool.false_ne_true (congrArg StrongSemilattice.idx (htop he₀ he₁ trivial))
+
 /-- `[Nontrivial]` positive and negative witnesses for `AddInverseSemigroup`,
 `AddInverseSemigroup.IsAddCliffordSemigroup`, and `AddInverseSemigroup.IsNormalSubset`. -/
 theorem AddInverseSemigroup.exists_nontrivial_clifford_and_normal_witnesses :

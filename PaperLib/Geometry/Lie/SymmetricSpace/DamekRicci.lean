@@ -565,14 +565,22 @@ noncomputable instance HTypeGroup.instMul : Mul (HTypeGroup V Z B) :=
 instance HTypeGroup.instInv : Inv (HTypeGroup V Z B) := ⟨fun n ↦ (-n.1, -n.2)⟩
 
 @[simp] theorem HTypeGroup.fst_one : (1 : HTypeGroup V Z B).1 = 0 := rfl
+
 @[simp] theorem HTypeGroup.snd_one : (1 : HTypeGroup V Z B).2 = 0 := rfl
+
 @[simp] theorem HTypeGroup.fst_zero : (0 : HTypeGroup V Z B).1 = 0 := rfl
+
 @[simp] theorem HTypeGroup.snd_zero : (0 : HTypeGroup V Z B).2 = 0 := rfl
+
 theorem HTypeGroup.zero_eq_one : (0 : HTypeGroup V Z B) = 1 := rfl
+
 @[simp] theorem HTypeGroup.fst_mul (n₁ n₂ : HTypeGroup V Z B) : (n₁ * n₂).1 = n₁.1 + n₂.1 := rfl
+
 @[simp] theorem HTypeGroup.snd_mul (n₁ n₂ : HTypeGroup V Z B) :
     (n₁ * n₂).2 = n₁.2 + n₂.2 + (1 / 2 : ℝ) • B n₁.1 n₂.1 := rfl
+
 @[simp] theorem HTypeGroup.fst_inv (n : HTypeGroup V Z B) : n⁻¹.1 = -n.1 := rfl
+
 @[simp] theorem HTypeGroup.snd_inv (n : HTypeGroup V Z B) : n⁻¹.2 = -n.2 := rfl
 
 @[ext] theorem HTypeGroup.ext {n₁ n₂ : HTypeGroup V Z B} (h₁ : n₁.1 = n₂.1) (h₂ : n₁.2 = n₂.2) :
@@ -620,7 +628,9 @@ theorem cyganGauge_sq (n : HTypeGroup V Z B) :
   norm_num
 
 @[simp] theorem cyganGauge_one : cyganGauge (1 : HTypeGroup V Z B) = 0 := by simp [cyganGauge_def]
+
 @[simp] theorem cyganGauge_zero : cyganGauge (0 : HTypeGroup V Z B) = 0 := cyganGauge_one
+
 @[simp] theorem cyganGauge_inv (n : HTypeGroup V Z B) : cyganGauge n⁻¹ = cyganGauge n := by
   simp [cyganGauge_def]
 
@@ -716,10 +726,13 @@ theorem HTypeGroup.dist_def [IsHTypeBracket B] (n₁ n₂ : HTypeGroup V Z B) :
 
 @[simp] theorem HTypeGroup.dist_one_left [IsHTypeBracket B] (n : HTypeGroup V Z B) :
     dist (1 : HTypeGroup V Z B) n = cyganGauge n := by simp [HTypeGroup.dist_def]
+
 @[simp] theorem HTypeGroup.dist_one_right [IsHTypeBracket B] (n : HTypeGroup V Z B) :
     dist n (1 : HTypeGroup V Z B) = cyganGauge n := by simp [HTypeGroup.dist_def]
+
 @[simp] theorem HTypeGroup.dist_zero_left [IsHTypeBracket B] (n : HTypeGroup V Z B) :
     dist (0 : HTypeGroup V Z B) n = cyganGauge n := HTypeGroup.dist_one_left n
+
 @[simp] theorem HTypeGroup.dist_zero_right [IsHTypeBracket B] (n : HTypeGroup V Z B) :
     dist n (0 : HTypeGroup V Z B) = cyganGauge n := HTypeGroup.dist_one_right n
 
@@ -751,10 +764,13 @@ theorem cyganDilate_def (r : ℝ) (n : HTypeGroup V Z B) :
 
 @[simp] theorem fst_cyganDilate (r : ℝ) (n : HTypeGroup V Z B) :
     (cyganDilate r n).1 = r • n.1 := (rfl)
+
 @[simp] theorem snd_cyganDilate (r : ℝ) (n : HTypeGroup V Z B) :
     (cyganDilate r n).2 = (r ^ 2) • n.2 := (rfl)
+
 @[simp] theorem cyganDilate_one (r : ℝ) : cyganDilate r (1 : HTypeGroup V Z B) = 1 := by
   ext <;> simp
+
 @[simp] theorem cyganDilate_one_left (n : HTypeGroup V Z B) : cyganDilate 1 n = n := by
   ext <;> simp
 
@@ -788,6 +804,7 @@ variable {V Z : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] {B : V →L[ℝ] V →L[ℝ] Z}
 
 private def hTypeFst (n : HTypeGroup V Z B) : V := n.1
+
 private def hTypeSnd (n : HTypeGroup V Z B) : Z := n.2
 
 /-- Coordinate homeomorphism between `HTypeGroup V Z B` (with the Korányi–Cygan metric topology)

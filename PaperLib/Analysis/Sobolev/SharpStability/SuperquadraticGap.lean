@@ -757,11 +757,13 @@ private lemma clm_smul_norm_sq_eq {X Y : Type*} [NormedAddCommGroup X] [NormedSp
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (L : X →L[ℝ] Y) {s : ℝ} (hs : 0 ≤ s)
     {v w : X} (hv : v = s • w) : ‖L v‖ ^ 2 = s ^ 2 * ‖L w‖ ^ 2 := by
   rw [hv, L.map_smul, norm_smul, Real.norm_of_nonneg hs, mul_pow]
+
 private lemma clm_smul_norm_sq_eq_one {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (L : X →L[ℝ] Y) {s : ℝ} (hs : 0 < s)
     {v w : X} (hw : w = s⁻¹ • v) (hv : ‖L v‖ ^ 2 = s ^ 2) : ‖L w‖ ^ 2 = 1 := by
   rw [hw, L.map_smul, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hs.le), mul_pow, hv,
     inv_pow, inv_mul_cancel₀ (pow_ne_zero 2 hs.ne')]
+
 private lemma superquadratic_snd_alg {s cfz a B rhs lim : ℝ} (hs : 0 < s) (hcfz : 0 < cfz)
     (hB : 0 ≤ B) (h1 : cfz * (s ^ 2 * a + B) ≤ rhs) (h2 : s ^ (-2 : ℝ) * rhs < lim) :
     a ≤ lim / cfz := by
@@ -773,15 +775,19 @@ private lemma superquadratic_snd_alg {s cfz a B rhs lim : ℝ} (hs : 0 < s) (hcf
       _ = s ^ (-2 : ℝ) * (cfz * (s ^ 2 * a)) := by ring
       _ ≤ s ^ (-2 : ℝ) * rhs := mul_le_mul_of_nonneg_left h3 (Real.rpow_nonneg hs.le _)
   rw [mul_comm cfz a] at h4; exact (le_div_iff₀ hcfz).mpr (h4.trans h2.le)
+
 private lemma smul_inv_smul_eq' {X : Type*} [AddCommGroup X] [Module ℝ X] {s : ℝ} (hs : s ≠ 0)
     (v : X) : s • (s⁻¹ • v) = v := by rw [smul_smul, mul_inv_cancel₀ hs, one_smul]
+
 private lemma clm_eq_zero_of_smul {X Y : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup Y] [Module ℝ Y] [TopologicalSpace X] [TopologicalSpace Y]
     (L : X →L[ℝ] Y) {s : ℝ} {v w : X} (hw : w = s • v) (hv : L v = 0) : L w = 0 := by
   rw [hw, L.map_smul, hv, smul_zero]
+
 private lemma clm_map_smul_eq {X Y : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup Y] [Module ℝ Y] [TopologicalSpace X] [TopologicalSpace Y]
     (L : X →L[ℝ] Y) {s : ℝ} {v w : X} (hv : v = s • w) : L v = s • L w := by rw [hv, L.map_smul]
+
 private lemma clm_map_sum_smul {X Y : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup Y] [Module ℝ Y] [TopologicalSpace X] [TopologicalSpace Y]
     (L : X →L[ℝ] Y) {ι : Type*} (s : Finset ι) (α : ι → ℝ) (f : ι → X) {u : X}

@@ -61,6 +61,7 @@ variable (p : ℕ) [hp : Fact p.Prime]
   have hcont : Continuous e :=
     Continuous.subtype_mk (continuous_ofAdd.comp (continuous_const.mul continuous_toAdd)) _
   ContinuousMulEquiv.mk e hcont (hcont.continuous_symm_of_equiv_compact_to_t2 (f := e.toEquiv))
+
 /-- Evaluating `padicIntClosedLevelEquiv p e₀` multiplies additive coordinates by $p^{e_0}$
 (`\label{lem:ctl_padic_closed_level_equiv}`). -/
 @[simp]
@@ -78,33 +79,40 @@ noncomputable def cyclotomicZpChar : Field.absoluteGaloisGroup F →ₜ* Multipl
     (((padicIntUnitsEquivZModUnitsProd p) :
       ℤ_[p]ˣ →ₜ* (ZMod (p ^ padicUnitsDepth p))ˣ × Multiplicative ℤ_[p]).comp
       (continuousLocalCyclotomicCharacter p F))
+
 /-- Pointwise evaluation of `cyclotomicZpChar` (`\label{def:ctl_cyclotomic_zp_char_and_ext}`). -/
 @[simp]
 theorem cyclotomicZpChar_apply (σ : Field.absoluteGaloisGroup F) :
     cyclotomicZpChar p F σ =
       (padicIntUnitsEquivZModUnitsProd p (localCyclotomicCharacter p F σ)).2 := by
   simp [cyclotomicZpChar]
+
 /-- Closed normal kernel of `cyclotomicZpChar p F` in `Gal(AlgebraicClosure F / F)`
 (`\label{def:ctl_cyclotomic_zp_char_and_ext}`). -/
 @[expose] noncomputable def cyclotomicZpKer : Subgroup Gal(AlgebraicClosure F/F) :=
   (cyclotomicZpChar p F).ker
+
 /-- Membership in `cyclotomicZpKer p F` (`\label{def:ctl_cyclotomic_zp_char_and_ext}`). -/
 @[simp]
 theorem mem_cyclotomicZpKer_iff {σ : Gal(AlgebraicClosure F/F)} :
     σ ∈ cyclotomicZpKer p F ↔ cyclotomicZpChar p F σ = 1 := Iff.rfl
+
 /-- The cyclotomic $\mathbb{Z}_p$-extension $F_{\infty, p} := \overline{F}^{\ker(\psi_{p, F})}$
 (`\label{def:ctl_cyclotomic_zp_char_and_ext}`). -/
 @[expose] noncomputable def cyclotomicZpExtension : IntermediateField F (AlgebraicClosure F) :=
   IntermediateField.fixedField (cyclotomicZpKer p F)
+
 /-- Carrier type of $F_{\infty, p}$ over $F$ without algebra diamonds at $F = \mathbb{Q}$
 (`\label{def:ctl_cyclotomic_zp_char_and_ext}`). -/
 abbrev CyclotomicZpExt : Type _ := ↥(cyclotomicZpExtension p F)
+
 /-- Membership in `cyclotomicZpExtension p F` (`\label{def:ctl_cyclotomic_zp_char_and_ext}`). -/
 theorem mem_cyclotomicZpExtension_iff {x : AlgebraicClosure F} :
     x ∈ cyclotomicZpExtension p F ↔
       ∀ σ : Gal(AlgebraicClosure F/F), cyclotomicZpChar p F σ = 1 → σ x = x := by
   rw [cyclotomicZpExtension, IntermediateField.mem_fixedField_iff]
   simp only [mem_cyclotomicZpKer_iff]
+
 /-- Fixing subgroup of `cyclotomicZpExtension` (`\label{def:ctl_cyclotomic_zp_char_and_ext}`). -/
 @[simp]
 theorem fixingSubgroup_cyclotomicZpExtension [CharZero F] :
@@ -117,15 +125,18 @@ variable (p : ℕ) [hp : Fact p.Prime] (F : Type*) [Field F] [NumberField F]
 /-- Canonical $\mathbb{Q}$-embedding $F \hookrightarrow \overline{\mathbb{Q}}$
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 @[expose] noncomputable def ratAlgClosureEmbedding : F →ₐ[ℚ] AlgebraicClosure ℚ := IsAlgClosed.lift
+
 /-- Compositum $\iota(F) \cdot \mathbb{Q}_{\infty, p}$ inside `AlgebraicClosure ℚ`
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 @[expose] noncomputable def cyclotomicZpCompositum : IntermediateField ℚ (AlgebraicClosure ℚ) :=
   (ratAlgClosureEmbedding F).fieldRange ⊔ ratCyclotomicZpExtension p
+
 /-- Intersection intermediate field $I_{p, F} := \iota(F) \cap \mathbb{Q}_{\infty, p}$
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 @[expose]
 noncomputable def cyclotomicZpIntersection : IntermediateField ℚ (ratCyclotomicZpExtension p) :=
   (ratAlgClosureEmbedding F).fieldRange.comap (IntermediateField.val (ratCyclotomicZpExtension p))
+
 private theorem mem_fieldRange_ratCyclotomic_indep
     (ι₁ ι₂ : F →ₐ[ℚ] AlgebraicClosure ℚ) (x : ratCyclotomicZpExtension p) :
     (x : AlgebraicClosure ℚ) ∈ ι₁.fieldRange ↔ (x : AlgebraicClosure ℚ) ∈ ι₂.fieldRange := by
@@ -157,24 +168,29 @@ private theorem mem_fieldRange_ratCyclotomic_indep
     rintro _ ⟨z, rfl⟩
     exact ((ef.symm.trans eg) (IntermediateField.inclusion hKx_le_f z)).2
   exact hKx_le_g hxKx
+
 /-- Membership in `cyclotomicZpIntersection p F` is independent of $\iota$
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 theorem mem_cyclotomicZpIntersection_iff_of_algHom
     (ι : F →ₐ[ℚ] AlgebraicClosure ℚ) (x : ratCyclotomicZpExtension p) :
     x ∈ cyclotomicZpIntersection p F ↔ (x : AlgebraicClosure ℚ) ∈ ι.fieldRange :=
   mem_fieldRange_ratCyclotomic_indep p F (ratAlgClosureEmbedding F) ι x
+
 private noncomputable def ratAlgClosureEquiv : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure F :=
   have _ : Algebra.IsAlgebraic ℚ (AlgebraicClosure F) :=
     Algebra.IsAlgebraic.trans ℚ F (AlgebraicClosure F)
   have _ : IsAlgClosure ℚ (AlgebraicClosure F) :=
     { isAlgClosed := inferInstance, isAlgebraic := ‹_› }
   IsAlgClosure.equiv ℚ (AlgebraicClosure ℚ) (AlgebraicClosure F)
+
 private noncomputable def conjToRatGal (e : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure F)
     (σ : Gal(AlgebraicClosure F/F)) : Gal(AlgebraicClosure ℚ/ℚ) :=
   e.trans ((σ.restrictScalars ℚ).trans e.symm)
+
 private theorem apply_conjToRatGal (e : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure F)
     (σ : Gal(AlgebraicClosure F/F)) (x : AlgebraicClosure ℚ) :
     e (conjToRatGal F e σ x) = σ (e x) := by simp [conjToRatGal]
+
 private theorem localCyclotomicCharacter_conjToRatGal
     (e : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure F) (σ : Gal(AlgebraicClosure F/F)) :
     localCyclotomicCharacter p F σ = localCyclotomicCharacter p ℚ (conjToRatGal F e σ) := by
@@ -183,11 +199,13 @@ private theorem localCyclotomicCharacter_conjToRatGal
     (fun _ t _ ↦ by simpa using (apply_conjToRatGal F e σ t).symm)
     (fun hB i ↦ let ⟨ζ, hζ⟩ := hB i
       ⟨e.symm ζ, hζ.map_of_injective e.symm.injective⟩)
+
 private theorem cyclotomicZpChar_eq_ratCyclotomicZpChar_conj
     (e : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure F) (σ : Gal(AlgebraicClosure F/F)) :
     cyclotomicZpChar p F σ = ratCyclotomicZpChar p (conjToRatGal F e σ) := by
   rw [cyclotomicZpChar_apply p F σ, ratCyclotomicZpChar_apply p (conjToRatGal F e σ),
     localCyclotomicCharacter_conjToRatGal p F e σ]
+
 private theorem mem_fixingSubgroup_adjoin_iff {K L : Type*} [Field K] [Field L] [Algebra K L]
     {S : Set L} {σ : Gal(L/K)} :
     σ ∈ (IntermediateField.adjoin K S).fixingSubgroup ↔ ∀ s ∈ S, σ s = s := by
@@ -208,6 +226,7 @@ private theorem mem_fixingSubgroup_adjoin_iff {K L : Type*} [Field K] [Field L] 
     rw [SetLike.mem_coe, IntermediateField.mem_fixedField_iff]
     exact fun τ hτ ↦ hτ s hs
   exact (IntermediateField.le_fixedField_iff_le_fixingSubgroup H _).mp hle hS
+
 /-- Compositum formula `cyclotomicZpExtension p F = adjoin F (e '' ratCyclotomicZpExtension p)`
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 theorem cyclotomicZpExtension_eq_adjoin_ratCyclotomic
@@ -239,6 +258,7 @@ theorem cyclotomicZpExtension_eq_adjoin_ratCyclotomic
     apply e.injective
     rw [apply_conjToRatGal F e σ y]
     exact hS (e y) ⟨y, hy, rfl⟩
+
 /-- Finite-dimensionality of $I_{p, F}$ over $\mathbb{Q}$
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 scoped instance instFiniteDimensionalCyclotomicZpIntersection :
@@ -256,6 +276,7 @@ scoped instance instFiniteDimensionalCyclotomicZpIntersection :
   refine FiniteDimensional.of_injective inc.toLinearMap fun a b hab ↦ ?_
   exact Subtype.ext (Subtype.ext (congrArg
     (fun z : ↥(ratAlgClosureEmbedding F).fieldRange ↦ (z : AlgebraicClosure ℚ)) hab))
+
 /-- Existence and uniqueness of the layer index $e_0 \in \mathbb{N}$ of $I_{p, F}$
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 theorem existsUnique_cyclotomicZpIntersection_eq_zpLayer :
@@ -263,16 +284,19 @@ theorem existsUnique_cyclotomicZpIntersection_eq_zpLayer :
   have hne : cyclotomicZpIntersection p F ≠ ⊤ :=
     (finiteDimensional_iff_ne_top p ℚ (ratCyclotomicZpExtension p) _).mp inferInstance
   exact (eq_top_or_existsUnique_eq_zpLayer p ℚ (ratCyclotomicZpExtension p) _).resolve_left hne
+
 /-- Unique layer index $e_0 = e_0(p, F) \in \mathbb{N}$ with $I_{p, F} = \mathbb{Q}_{e_0, p}$
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 @[expose] noncomputable def cyclotomicIntersectionIndex : ℕ :=
   (existsUnique_cyclotomicZpIntersection_eq_zpLayer p F).choose
+
 /-- Layer identity $I_{p, F} = \mathbb{Q}_{e_0, p}$
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 theorem cyclotomicZpIntersection_eq_zpLayer :
     cyclotomicZpIntersection p F =
       zpLayer p ℚ (ratCyclotomicZpExtension p) (cyclotomicIntersectionIndex p F) :=
   (existsUnique_cyclotomicZpIntersection_eq_zpLayer p F).choose_spec.1
+
 /-- Uniqueness characterization of `cyclotomicIntersectionIndex p F`
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 theorem eq_cyclotomicIntersectionIndex_iff {k : ℕ} :
@@ -280,12 +304,14 @@ theorem eq_cyclotomicIntersectionIndex_iff {k : ℕ} :
       cyclotomicZpIntersection p F = zpLayer p ℚ (ratCyclotomicZpExtension p) k :=
   ⟨fun h ↦ h ▸ cyclotomicZpIntersection_eq_zpLayer p F,
     fun hk ↦ ((existsUnique_cyclotomicZpIntersection_eq_zpLayer p F).choose_spec.2 k hk).symm⟩
+
 /-- Exact degree $[I_{p, F} : \mathbb{Q}] = p^{e_0}$
 (`\label{prop:ctl_compositum_and_intersection}`). -/
 @[simp]
 theorem finrank_cyclotomicZpIntersection :
     Module.finrank ℚ (cyclotomicZpIntersection p F) = p ^ cyclotomicIntersectionIndex p F := by
   rw [cyclotomicZpIntersection_eq_zpLayer, finrank_zpLayer]
+
 private noncomputable def canonicalRatCyclotomicEquiv :
     Gal(↥(ratCyclotomicZpExtension p)/ℚ) ≃ₜ* Multiplicative ℤ_[p] := by
   have _ : Normal ℚ (ratCyclotomicZpExtension p) := (instIsZpExtensionRatCyclotomic p).to_normal
@@ -303,6 +329,7 @@ private noncomputable def canonicalRatCyclotomicEquiv :
     (hcont.continuous_symm_of_equiv_compact_to_t2 (f := ψbar.toEquiv))
   exact (absoluteGaloisGroupQuotientEquivOfEq (K := ℚ)
     (M := ratCyclotomicZpExtension p) hHabs).symm.trans ψbarTop
+
 private theorem canonicalRatCyclotomicEquiv_restrictNormalHom
     (τ : Field.absoluteGaloisGroup ℚ) :
     canonicalRatCyclotomicEquiv p
@@ -319,6 +346,7 @@ private theorem canonicalRatCyclotomicEquiv_restrictNormalHom
   dsimp only [canonicalRatCyclotomicEquiv, ContinuousMulEquiv.trans_apply]
   rw [hsymm]
   rfl
+
 private theorem range_cyclotomicZpChar_eq_padicIntClosedLevel :
     (cyclotomicZpChar p F).toMonoidHom.range =
       (padicIntClosedLevel p (cyclotomicIntersectionIndex p F)).toSubgroup := by
@@ -414,6 +442,7 @@ private theorem range_cyclotomicZpChar_eq_padicIntClosedLevel :
     change (canonicalRatCyclotomicEquiv p) (resHom (conjToRatGal F e σ)) = _ at hrestr
     rw [cyclotomicZpChar_eq_ratCyclotomicZpChar_conj p F e σ, ← hrestr, hτres,
       ContinuousMulEquiv.apply_symm_apply]
+
 private theorem exists_canonicalGaloisEquivZp :
     ∃ κF : Gal(CyclotomicZpExt p F/F) ≃ₜ* Multiplicative ℤ_[p],
       ∀ (σ : Gal(AlgebraicClosure F/F)) [Normal F (CyclotomicZpExt p F)],
@@ -462,6 +491,7 @@ private theorem exists_canonicalGaloisEquivZp :
   dsimp only [ContinuousMulEquiv.trans_apply]
   rw [hpadic, ← coe_toAdd_padicIntClosedLevelEquiv p e₀, ContinuousMulEquiv.apply_symm_apply]
   rfl
+
 /-- Existence of $\mathrm{Gal}(F_{\infty, p}/F) \simeq_{\mathrm{top}} \Gamma_{e_0}$
 (`\label{thm:ctl_is_zp_extension_cyclotomic}`). -/
 theorem nonempty_galoisEquivZpGaloisLevel :
@@ -484,6 +514,7 @@ theorem nonempty_galoisEquivZpGaloisLevel :
   exact ⟨(κF.trans (padicIntClosedLevelEquiv p e₀)).trans (ContinuousMulEquiv.mk subEquiv
     (Continuous.subtype_mk (κ.symm.continuous.comp continuous_subtype_val) _)
     (Continuous.subtype_mk (κ.continuous.comp continuous_subtype_val) _))⟩
+
 /-- Topological group isomorphism $\mathrm{Gal}(F_{\infty, p} / F) \simeq_{\mathrm{top}}
 \Gamma_{e_0}(\mathbb{Q}_{\infty, p} / \mathbb{Q})$
 (`\label{thm:ctl_is_zp_extension_cyclotomic}`). -/
@@ -491,6 +522,7 @@ theorem nonempty_galoisEquivZpGaloisLevel :
     Gal(CyclotomicZpExt p F/F) ≃ₜ*
       ↥(zpGaloisLevel p ℚ (ratCyclotomicZpExtension p) (cyclotomicIntersectionIndex p F)) :=
   Classical.choice (nonempty_galoisEquivZpGaloisLevel p F)
+
 /-- Every algebraic number field $F$ admits `CyclotomicZpExt p F` as its cyclotomic
 $\mathbb{Z}_p$-extension (`\label{thm:ctl_is_zp_extension_cyclotomic}`). -/
 scoped instance instIsZpExtensionCyclotomic : IsZpExtension p F (CyclotomicZpExt p F) where
@@ -500,6 +532,7 @@ scoped instance instIsZpExtensionCyclotomic : IsZpExtension p F (CyclotomicZpExt
         (cyclotomicZpChar p F).toMonoidHom.normal_ker)
   nonempty_galoisEquiv := let ⟨κF, _⟩ := exists_canonicalGaloisEquivZp p F
     ⟨κF⟩
+
 private theorem exists_algClosureEquiv_extending_ratAlgClosureEmbedding :
     ∃ e : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure F,
       ∀ x : F, e (ratAlgClosureEmbedding F x) = algebraMap F (AlgebraicClosure F) x := by
@@ -524,6 +557,7 @@ private theorem exists_algClosureEquiv_extending_ratAlgClosureEmbedding :
   change eF (eF.symm (embF x)) = eF (algebraMap F (AlgebraicClosure F) x)
   rw [eF.apply_symm_apply]
   exact (eF.commutes x).symm
+
 /-- `CyclotomicZpExt p F` is $\mathbb{Q}$-isomorphic to `cyclotomicZpCompositum p F`
 (`\label{thm:ctl_is_zp_extension_cyclotomic}`). -/
 theorem nonempty_cyclotomicZpCompositumEquiv :
@@ -571,35 +605,42 @@ theorem nonempty_cyclotomicZpCompositumEquiv :
       commutes' q := Subtype.ext (e.symm.commutes q) }
     ⟨fun a b hab ↦ Subtype.ext (e.symm.injective (congrArg Subtype.val hab)),
       fun y ↦ ⟨⟨e y.1, (himg y.1).mp y.2⟩, Subtype.ext (e.symm_apply_apply y.1)⟩⟩⟩
+
 /-- The $n$-th finite cyclic layer $F_n$ of $F_{\infty, p} / F$
 (`\label{thm:ctl_cyclotomic_zp_layers}`). -/
 @[expose] noncomputable def cyclotomicZpLayer (n : ℕ) : IntermediateField F (CyclotomicZpExt p F) :=
   zpLayer p F (CyclotomicZpExt p F) n
+
 /-- Initial layer `cyclotomicZpLayer p F 0 = ⊥` (`\label{thm:ctl_cyclotomic_zp_layers}`). -/
 @[simp]
 theorem cyclotomicZpLayer_zero : cyclotomicZpLayer p F 0 = ⊥ :=
   zpLayer_zero p F (CyclotomicZpExt p F)
+
 /-- Finite-dimensionality of $F_n / F$ (`\label{thm:ctl_cyclotomic_zp_layers}`). -/
 scoped instance instFiniteDimensionalCyclotomicZpLayer (n : ℕ) :
     FiniteDimensional F ↥(cyclotomicZpLayer p F n) :=
   finiteDimensional_zpLayer p F (CyclotomicZpExt p F) n
+
 /-- Every finite cyclotomic layer $F_n$ is a number field
 (`\label{thm:ctl_cyclotomic_zp_layers}`). -/
 scoped instance instNumberFieldCyclotomicZpLayer (n : ℕ) :
     NumberField ↥(cyclotomicZpLayer p F n) where
   to_charZero := inferInstance
   to_finiteDimensional := Module.Finite.trans F ↥(cyclotomicZpLayer p F n)
+
 /-- Relative degree $[F_n : F] = p^n$ (`\label{thm:ctl_cyclotomic_zp_layers}`). -/
 @[simp]
 theorem finrank_cyclotomicZpLayer (n : ℕ) :
     Module.finrank F ↥(cyclotomicZpLayer p F n) = p ^ n :=
   finrank_zpLayer p F (CyclotomicZpExt p F) n
+
 /-- Absolute degree $[F_n : \mathbb{Q}] = [F : \mathbb{Q}] \cdot p^n$
 (`\label{thm:ctl_cyclotomic_zp_layers}`). -/
 @[simp]
 theorem finrank_rat_cyclotomicZpLayer [FiniteDimensional ℚ F] (n : ℕ) :
     Module.finrank ℚ ↥(cyclotomicZpLayer p F n) = Module.finrank ℚ F * p ^ n := by
   rw [← Module.finrank_mul_finrank ℚ F ↥(cyclotomicZpLayer p F n), finrank_cyclotomicZpLayer]
+
 /-- When $F / \mathbb{Q}$ is abelian Galois, `CyclotomicZpExt p F` is abelian Galois over
 $\mathbb{Q}$ (`\label{thm:ctl_cyclotomic_zp_layers}`). -/
 scoped instance instIsAbelianGaloisCyclotomicZpExt [IsAbelianGalois ℚ F] :
@@ -614,12 +655,14 @@ scoped instance instIsAbelianGaloisCyclotomicZpExt [IsAbelianGalois ℚ F] :
       ↥((ratAlgClosureEmbedding F).fieldRange ⊔ ratCyclotomicZpExtension p))
   obtain ⟨eComp⟩ := nonempty_cyclotomicZpCompositumEquiv p F
   exact IsAbelianGalois.of_algHom eComp.toAlgHom
+
 /-- When $F / \mathbb{Q}$ is abelian Galois, every layer $F_n$ is abelian Galois over $\mathbb{Q}$
 (`\label{thm:ctl_cyclotomic_zp_layers}`). -/
 scoped instance instIsAbelianGaloisCyclotomicZpLayer [IsAbelianGalois ℚ F] (n : ℕ) :
     IsAbelianGalois ℚ ↥(cyclotomicZpLayer p F n) :=
   IsAbelianGalois.of_algHom
     (IsScalarTower.toAlgHom ℚ ↥(cyclotomicZpLayer p F n) (CyclotomicZpExt p F))
+
 /-- When $F / \mathbb{Q}$ is abelian Galois, every layer $F_n$ is Galois over $\mathbb{Q}$
 (`\label{thm:ctl_cyclotomic_zp_layers}`). -/
 scoped instance instIsGaloisRatCyclotomicZpLayer [IsAbelianGalois ℚ F] (n : ℕ) :
@@ -632,23 +675,29 @@ section KroneckerWeberTower
 /-- Base wild cyclotomic modulus $q_p := p^{d_p}$ ($4$ for $p = 2$, $p$ for $p \neq 2$)
 (`\label{lem:ctl_rat_layer_cyclotomic_embedding}`). -/
 @[expose] def qModulus (p : ℕ) : ℕ := p ^ padicUnitsDepth p
+
 /-- Expansion `qModulus p = p ^ padicUnitsDepth p`
 (`\label{lem:ctl_rat_layer_cyclotomic_embedding}`). -/
 theorem qModulus_eq_pow_padicUnitsDepth (p : ℕ) : qModulus p = p ^ padicUnitsDepth p := rfl
+
 /-- At $p = 2$, `qModulus 2 = 4` (`\label{lem:ctl_rat_layer_cyclotomic_embedding}`). -/
 @[simp]
 theorem qModulus_two : qModulus 2 = 4 := by
   rw [qModulus, padicUnitsDepth_two]
   norm_num
+
 /-- For $p \neq 2$, `qModulus p = p` (`\label{lem:ctl_rat_layer_cyclotomic_embedding}`). -/
 theorem qModulus_of_ne_two {p : ℕ} (hp2 : p ≠ 2) : qModulus p = p := by
   rw [qModulus, padicUnitsDepth_of_ne_two hp2, pow_one]
+
 /-- Divisibility `p ∣ qModulus p` (`\label{lem:ctl_rat_layer_cyclotomic_embedding}`). -/
 theorem dvd_qModulus_prime (p : ℕ) : p ∣ qModulus p :=
   dvd_pow_self p (padicUnitsDepth_pos p).ne'
+
 /-- Nonvanishing of `qModulus p` (`\label{lem:ctl_rat_layer_cyclotomic_embedding}`). -/
 scoped instance instNeZeroQModulus (p : ℕ) [hp : Fact p.Prime] : NeZero (qModulus p) :=
   ⟨pow_ne_zero _ hp.out.ne_zero⟩
+
 private theorem exists_pow_eq_of_mem_unitsPrincipal_depth_add (p : ℕ) [Fact p.Prime] :
     ∀ {k : ℕ} {u : ℤ_[p]ˣ}, u ∈ unitsPrincipal p (padicUnitsDepth p + k) →
       ∃ v ∈ unitsPrincipal p (padicUnitsDepth p), v ^ p ^ k = u
@@ -664,6 +713,7 @@ private theorem exists_pow_eq_of_mem_unitsPrincipal_depth_add (p : ℕ) [Fact p.
       obtain ⟨v, hv, rfl⟩ := exists_pow_eq_of_mem_unitsPrincipal_depth_add p hw
       refine ⟨v, hv, ?_⟩
       rw [powMonoidHom_apply, ← pow_mul, ← pow_succ]
+
 private theorem dvd_toAdd_snd_of_mem_unitsPrincipal_depth_add (p : ℕ) [Fact p.Prime] {k : ℕ}
     {u : ℤ_[p]ˣ} (hu : u ∈ unitsPrincipal p (padicUnitsDepth p + k)) :
     ∃ z : ℤ_[p], (padicIntUnitsEquivZModUnitsProd p u).2.toAdd = (p : ℤ_[p]) ^ k * z := by
@@ -673,6 +723,7 @@ private theorem dvd_toAdd_snd_of_mem_unitsPrincipal_depth_add (p : ℕ) [Fact p.
       (padicIntUnitsEquivZModUnitsProd p v).2 ^ (p ^ k) :=
     map_pow (MonoidHom.snd _ _) (padicIntUnitsEquivZModUnitsProd p v) (p ^ k)
   rw [map_pow, hsnd, toAdd_pow, nsmul_eq_mul, Nat.cast_pow]
+
 /-- Every rational $\mathbb{Z}_p$-layer $\mathbb{Q}_{k, p}$ embeds over $\mathbb{Q}$ into
 `CyclotomicField (qModulus p * p ^ k) ℚ` (`\label{lem:ctl_rat_layer_cyclotomic_embedding}`). -/
 theorem nonempty_ratZpLayer_to_cyclotomicField (p : ℕ) [hp : Fact p.Prime] (k : ℕ) :
@@ -739,6 +790,7 @@ theorem nonempty_ratZpLayer_to_cyclotomicField (p : ℕ) [hp : Fact p.Prime] (k 
   let eQ := IntermediateField.equivMap (zpLayer p ℚ (ratCyclotomicZpExtension p) k)
     (ratCyclotomicZpExtension p).val
   exact ⟨(eC.symm.toAlgHom.comp (IntermediateField.inclusion hQk_le_C)).comp eQ.toAlgHom⟩
+
 /-- Cyclotomic field transition embedding along $a \mid b$
 (`\label{lem:ctl_rat_layer_cyclotomic_embedding}`). -/
 theorem nonempty_cyclotomicField_dvd_algHom {a b : ℕ} [NeZero a] [NeZero b] (hab : a ∣ b) :
@@ -751,6 +803,7 @@ theorem nonempty_cyclotomicField_dvd_algHom {a b : ℕ} [NeZero a] [NeZero b] (h
     ⟨AlgHom.id ℚ (CyclotomicField a ℚ)⟩
   exact (ClassFieldTheory.nonempty_algHom_cyclotomicField_iff (CyclotomicField a ℚ) b).mpr
     (hdvd.trans hab)
+
 private noncomputable def algEquivFieldRange {K L : Type*} [Field K] [CharZero K]
     [Field L] [CharZero L] (f : K →ₐ[ℚ] L) : K ≃ₐ[ℚ] ↥f.fieldRange :=
   AlgEquiv.ofBijective
@@ -762,6 +815,7 @@ private noncomputable def algEquivFieldRange {K L : Type*} [Field K] [CharZero K
           map_add' a b := Subtype.ext (map_add f a b) }
       commutes' _ := Subtype.ext (by simp) }
     ⟨fun _ _ h ↦ f.injective (congrArg Subtype.val h), fun ⟨_, x, rfl⟩ ↦ ⟨x, rfl⟩⟩
+
 private theorem map_cyclotomicZpLayer_eq_adjoin_ratZpLayer
     (p : ℕ) [Fact p.Prime] (F : Type*) [Field F] [NumberField F]
     (e : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure F) (n : ℕ) :
@@ -843,6 +897,7 @@ private theorem map_cyclotomicZpLayer_eq_adjoin_ratZpLayer
   refine ⟨fun ⟨z, hz⟩ ↦ ⟨z, by rw [← hκF_σ, hz, ← mul_assoc, ← pow_add]⟩, fun ⟨z, hz⟩ ↦ ⟨z, ?_⟩⟩
   apply mul_left_cancel₀ (pow_ne_zero e₀ (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero))
   rw [hκF_σ, hz, pow_add, mul_assoc]
+
 /-- Compositum realization of `cyclotomicZpLayer p F n` inside `CyclotomicField N ℚ`
 (`\label{thm:ctl_kronecker_weber_tower}`). -/
 theorem exists_layer_compositum_in_cyclotomicField
@@ -971,6 +1026,7 @@ theorem exists_layer_compositum_in_cyclotomicField
   have hL2 : jQ.fieldRange.map embN ≤
       ((jF.comp ιF₀).fieldRange.map embN) ⊔ (jQ.fieldRange.map embN) := le_sup_right
   exact (sup_le (fun u hu ↦ hL1 ⟨u, hu, rfl⟩) (fun u hu ↦ hL2 ⟨u, hu, rfl⟩) : _ ≤ preSub) hw
+
 private theorem totient_mul_prime_pow {m p : ℕ} (_hp : p.Prime) (hpm : p ∣ m) :
     ∀ n : ℕ, (m * p ^ n).totient = m.totient * p ^ n
   | 0 => by simp
@@ -981,6 +1037,7 @@ private theorem totient_mul_prime_pow {m p : ℕ} (_hp : p.Prime) (hpm : p ∣ m
         ring
       rw [hmul, Nat.totient_mul_of_dvd hdvd, totient_mul_prime_pow _hp hpm n]
       ring
+
 /-- Kronecker–Weber embedding along the cyclotomic $\mathbb{Z}_p$-tower with constant relative
 cyclotomic degree $1 \le d \le \varphi(m)$ (`\label{thm:ctl_kronecker_weber_tower}`). -/
 theorem exists_cyclotomicField_tower_embedding
@@ -1063,6 +1120,7 @@ scoped instance instNumberFieldRatZpLayer (k : ℕ) :
     NumberField ↥(zpLayer p ℚ (ratCyclotomicZpExtension p) k) where
   to_charZero := inferInstance
   to_finiteDimensional := finiteDimensional_zpLayer p ℚ (ratCyclotomicZpExtension p) k
+
 /-- For $F = \mathbb{Q}$, $I_{p, \mathbb{Q}} = \bot$ (`\label{prop:ctl_intersection_witnesses}`). -/
 @[simp]
 theorem cyclotomicZpIntersection_rat : cyclotomicZpIntersection p ℚ = ⊥ := by
@@ -1070,10 +1128,12 @@ theorem cyclotomicZpIntersection_rat : cyclotomicZpIntersection p ℚ = ⊥ := b
   rw [mem_cyclotomicZpIntersection_iff_of_algHom p ℚ (Algebra.ofId ℚ (AlgebraicClosure ℚ)) x,
     IntermediateField.mem_bot, AlgHom.mem_fieldRange]
   exact ⟨fun ⟨q, hq⟩ ↦ ⟨q, Subtype.ext hq⟩, fun ⟨q, hq⟩ ↦ ⟨q, congrArg Subtype.val hq⟩⟩
+
 /-- For $F = \mathbb{Q}$, $e_0(p, \mathbb{Q}) = 0$ (`\label{prop:ctl_intersection_witnesses}`). -/
 @[simp]
 theorem cyclotomicIntersectionIndex_rat : cyclotomicIntersectionIndex p ℚ = 0 := by
   rw [eq_cyclotomicIntersectionIndex_iff, cyclotomicZpIntersection_rat, zpLayer_zero]
+
 /-- For $F = \mathbb{Q}_{1, p}$, $I_{p, \mathbb{Q}_{1, p}} = \mathbb{Q}_{1, p}$
 (`\label{prop:ctl_intersection_witnesses}`). -/
 theorem cyclotomicZpIntersection_ratLayer_one :
@@ -1085,12 +1145,14 @@ theorem cyclotomicZpIntersection_ratLayer_one :
   ext x
   rw [mem_cyclotomicZpIntersection_iff_of_algHom p ↥L₁ ι x, AlgHom.mem_fieldRange]
   exact ⟨fun ⟨y, hy⟩ ↦ (Subtype.ext hy : y.1 = x) ▸ y.2, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
+
 /-- For $F = \mathbb{Q}_{1, p}$, $e_0(p, \mathbb{Q}_{1, p}) = 1$
 (`\label{prop:ctl_intersection_witnesses}`). -/
 @[simp]
 theorem cyclotomicIntersectionIndex_ratLayer_one :
     cyclotomicIntersectionIndex p ↥(zpLayer p ℚ (ratCyclotomicZpExtension p) 1) = 1 := by
   rw [eq_cyclotomicIntersectionIndex_iff, cyclotomicZpIntersection_ratLayer_one]
+
 /-- Degree $[I_{p, \mathbb{Q}_{1, p}} : \mathbb{Q}] = p$
 (`\label{prop:ctl_intersection_witnesses}`). -/
 theorem finrank_cyclotomicZpIntersection_ratLayer_one :

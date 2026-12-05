@@ -232,6 +232,7 @@ variable {ι F : Type*} [Fintype ι]
     (f : (ι → ℝ) → F) : ℝ≥0∞ :=
   ⨆ (𝒬 : ℕ → Option (DyadicSubcubeIdx ι)) (_ : IsSparseSubcubeFamily c L (1 / 2) 𝒬),
     eLpSeqNorm q fun n ↦ (𝒬 n).elim 0 fun q₀ ↦ rmtTerm p α (dyadicSubcubeOfIdx c L q₀) f
+
 lemma eSparseRMTNormCube_def [ENorm F] (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ)
     (f : (ι → ℝ) → F) : eSparseRMTNormCube c L p q α f =
       ⨆ (𝒬 : ℕ → Option (DyadicSubcubeIdx ι)) (_ : IsSparseSubcubeFamily c L (1 / 2) 𝒬),
@@ -243,6 +244,7 @@ lemma eSparseRMTNormCube_def [ENorm F] (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0
     (f : (ι → ℝ) → F) : ℝ≥0∞ :=
   ⨆ (𝒬 : ℕ → Option (DyadicSubcubeIdx ι)) (_ : IsPackingSubcubeFamily c L 𝒬),
     eLpSeqNorm q fun n ↦ (𝒬 n).elim 0 fun q₀ ↦ rmtTerm p α (dyadicSubcubeOfIdx c L q₀) f
+
 lemma eRMTNormCube_def [ENorm F] (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ) (f : (ι → ℝ) → F) :
     eRMTNormCube c L p q α f =
       ⨆ (𝒬 : ℕ → Option (DyadicSubcubeIdx ι)) (_ : IsPackingSubcubeFamily c L 𝒬),
@@ -253,6 +255,7 @@ lemma eRMTNormCube_def [ENorm F] (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (
 @[expose] noncomputable def eCongruentRMTNormCube [ENorm F] (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ)
     (f : (ι → ℝ) → F) : ℝ≥0∞ :=
   ⨆ k : ℕ, eLpSeqNorm q fun m : ι → Fin (2 ^ k) ↦ rmtTerm p α (dyadicSubcube c L k m) f
+
 lemma eCongruentRMTNormCube_def [ENorm F] (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ)
     (f : (ι → ℝ) → F) : eCongruentRMTNormCube c L p q α f =
       ⨆ k : ℕ, eLpSeqNorm q fun m : ι → Fin (2 ^ k) ↦ rmtTerm p α (dyadicSubcube c L k m) f :=
@@ -262,6 +265,7 @@ lemma eCongruentRMTNormCube_def [ENorm F] (c : ι → ℝ) (L p : ℝ) (q : ℝ�
 @[expose] noncomputable def eLogMorreyNormCube [ENorm F] (c : ι → ℝ) (L p α : ℝ)
     (f : (ι → ℝ) → F) : ℝ≥0∞ :=
   ⨆ q₀ : DyadicSubcubeIdx ι, rmtTerm p α (dyadicSubcubeOfIdx c L q₀) f
+
 lemma eLogMorreyNormCube_def [ENorm F] (c : ι → ℝ) (L p α : ℝ) (f : (ι → ℝ) → F) :
     eLogMorreyNormCube c L p α f =
       ⨆ q₀ : DyadicSubcubeIdx ι, rmtTerm p α (dyadicSubcubeOfIdx c L q₀) f := rfl
@@ -271,6 +275,7 @@ lemma eLogMorreyNormCube_def [ENorm F] (c : ι → ℝ) (L p α : ℝ) (f : (ι 
     (f : (ι → ℝ) → F) : ℝ≥0∞ :=
   ⨆ (𝒬 : ℕ → Option (DyadicCubeIdx ι)) (_ : IsSparseDyadicFamily (1 / 2) 𝒬),
     eLpSeqNorm q fun n ↦ (𝒬 n).elim 0 fun q₀ ↦ rmtTerm p α (dyadicCubeOfIdx q₀) f
+
 lemma eSparseRMTNorm_def [ENorm F] (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (f : (ι → ℝ) → F) :
     eSparseRMTNorm p q α f =
       ⨆ (𝒬 : ℕ → Option (DyadicCubeIdx ι)) (_ : IsSparseDyadicFamily (1 / 2) 𝒬),
@@ -281,6 +286,7 @@ lemma eSparseRMTNorm_def [ENorm F] (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (f : (�
     (f : (ι → ℝ) → F) : ℝ≥0∞ :=
   ⨆ (𝒬 : ℕ → Option (DyadicCubeIdx ι)) (_ : IsPackingDyadicFamily 𝒬),
     eLpSeqNorm q fun n ↦ (𝒬 n).elim 0 fun q₀ ↦ rmtTerm p α (dyadicCubeOfIdx q₀) f
+
 lemma eRMTNorm_def [ENorm F] (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (f : (ι → ℝ) → F) :
     eRMTNorm p q α f = ⨆ (𝒬 : ℕ → Option (DyadicCubeIdx ι)) (_ : IsPackingDyadicFamily 𝒬),
       eLpSeqNorm q fun n ↦ (𝒬 n).elim 0 fun q₀ ↦ rmtTerm p α (dyadicCubeOfIdx q₀) f := rfl
@@ -289,6 +295,7 @@ lemma eRMTNorm_def [ENorm F] (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (f : (ι → 
 @[expose] noncomputable def eCongruentRMTNorm [ENorm F] (p : ℝ) (q : ℝ≥0∞) (α : ℝ)
     (f : (ι → ℝ) → F) : ℝ≥0∞ :=
   ⨆ k : ℤ, eLpSeqNorm q fun m : ι → ℤ ↦ rmtTerm p α (dyadicCubeOfIdx (k, m)) f
+
 lemma eCongruentRMTNorm_def [ENorm F] (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (f : (ι → ℝ) → F) :
     eCongruentRMTNorm p q α f =
       ⨆ k : ℤ, eLpSeqNorm q fun m : ι → ℤ ↦ rmtTerm p α (dyadicCubeOfIdx (k, m)) f := rfl
@@ -296,6 +303,7 @@ lemma eCongruentRMTNorm_def [ENorm F] (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (f :
 /-- The whole-space logarithmic Morrey seminorm `‖f‖_{M^{p,α}(ℝ^n)}`. -/
 @[expose] noncomputable def eLogMorreyNorm [ENorm F] (p α : ℝ) (f : (ι → ℝ) → F) : ℝ≥0∞ :=
   ⨆ q₀ : DyadicCubeIdx ι, rmtTerm p α (dyadicCubeOfIdx q₀) f
+
 lemma eLogMorreyNorm_def [ENorm F] (p α : ℝ) (f : (ι → ℝ) → F) :
     eLogMorreyNorm p α f = ⨆ q₀ : DyadicCubeIdx ι, rmtTerm p α (dyadicCubeOfIdx q₀) f := rfl
 
@@ -304,6 +312,7 @@ lemma eLogMorreyNorm_def [ENorm F] (p α : ℝ) (f : (ι → ℝ) → F) :
     (μ : Measure (ι → ℝ)) : ℝ≥0∞ :=
   ⨆ (𝒬 : ℕ → Option (DyadicSubcubeIdx ι)) (_ : IsSparseSubcubeFamily c L (1 / 2) 𝒬),
     eLpSeqNorm q fun n ↦ (𝒬 n).elim 0 fun q₀ ↦ rmtTermMeasure p α (dyadicSubcubeOfIdx c L q₀) μ
+
 lemma eSparseRMTNormCubeMeasure_def (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ)
     (μ : Measure (ι → ℝ)) : eSparseRMTNormCubeMeasure c L p q α μ =
       ⨆ (𝒬 : ℕ → Option (DyadicSubcubeIdx ι)) (_ : IsSparseSubcubeFamily c L (1 / 2) 𝒬),
@@ -315,6 +324,7 @@ lemma eSparseRMTNormCubeMeasure_def (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞
     (μ : Measure (ι → ℝ)) : ℝ≥0∞ :=
   ⨆ (𝒬 : ℕ → Option (DyadicSubcubeIdx ι)) (_ : IsPackingSubcubeFamily c L 𝒬),
     eLpSeqNorm q fun n ↦ (𝒬 n).elim 0 fun q₀ ↦ rmtTermMeasure p α (dyadicSubcubeOfIdx c L q₀) μ
+
 lemma eRMTNormCubeMeasure_def (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ)
     (μ : Measure (ι → ℝ)) : eRMTNormCubeMeasure c L p q α μ =
       ⨆ (𝒬 : ℕ → Option (DyadicSubcubeIdx ι)) (_ : IsPackingSubcubeFamily c L 𝒬),
@@ -325,6 +335,7 @@ lemma eRMTNormCubeMeasure_def (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α 
 @[expose] noncomputable def eLogMorreyNormCubeMeasure (c : ι → ℝ) (L p α : ℝ)
     (μ : Measure (ι → ℝ)) : ℝ≥0∞ :=
   ⨆ q₀ : DyadicSubcubeIdx ι, rmtTermMeasure p α (dyadicSubcubeOfIdx c L q₀) μ
+
 lemma eLogMorreyNormCubeMeasure_def (c : ι → ℝ) (L p α : ℝ) (μ : Measure (ι → ℝ)) :
     eLogMorreyNormCubeMeasure c L p α μ =
       ⨆ q₀ : DyadicSubcubeIdx ι, rmtTermMeasure p α (dyadicSubcubeOfIdx c L q₀) μ := rfl
@@ -334,6 +345,7 @@ lemma eLogMorreyNormCubeMeasure_def (c : ι → ℝ) (L p α : ℝ) (μ : Measur
     (μ : Measure (ι → ℝ)) : ℝ≥0∞ :=
   ⨆ (𝒬 : ℕ → Option (DyadicCubeIdx ι)) (_ : IsSparseDyadicFamily (1 / 2) 𝒬),
     eLpSeqNorm q fun n ↦ (𝒬 n).elim 0 fun q₀ ↦ rmtTermMeasure p α (dyadicCubeOfIdx q₀) μ
+
 lemma eSparseRMTNormMeasure_def (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (μ : Measure (ι → ℝ)) :
     eSparseRMTNormMeasure p q α μ =
       ⨆ (𝒬 : ℕ → Option (DyadicCubeIdx ι)) (_ : IsSparseDyadicFamily (1 / 2) 𝒬),
@@ -345,6 +357,7 @@ lemma eSparseRMTNormMeasure_def (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (μ : Meas
     (μ : Measure (ι → ℝ)) : ℝ≥0∞ :=
   ⨆ (𝒬 : ℕ → Option (DyadicCubeIdx ι)) (_ : IsPackingDyadicFamily 𝒬),
     eLpSeqNorm q fun n ↦ (𝒬 n).elim 0 fun q₀ ↦ rmtTermMeasure p α (dyadicCubeOfIdx q₀) μ
+
 lemma eRMTNormMeasure_def (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (μ : Measure (ι → ℝ)) :
     eRMTNormMeasure p q α μ =
       ⨆ (𝒬 : ℕ → Option (DyadicCubeIdx ι)) (_ : IsPackingDyadicFamily 𝒬),
@@ -354,6 +367,7 @@ lemma eRMTNormMeasure_def (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (μ : Measure (�
 /-- The whole-space logarithmic Morrey seminorm for a measure `μ` on `ι → ℝ`. -/
 @[expose] noncomputable def eLogMorreyNormMeasure (p α : ℝ) (μ : Measure (ι → ℝ)) : ℝ≥0∞ :=
   ⨆ q₀ : DyadicCubeIdx ι, rmtTermMeasure p α (dyadicCubeOfIdx q₀) μ
+
 lemma eLogMorreyNormMeasure_def (p α : ℝ) (μ : Measure (ι → ℝ)) :
     eLogMorreyNormMeasure p α μ =
       ⨆ q₀ : DyadicCubeIdx ι, rmtTermMeasure p α (dyadicCubeOfIdx q₀) μ := rfl
@@ -473,18 +487,25 @@ variable [TopologicalSpace F] [ESeminormedAddMonoid F]
 
 @[simp] theorem eSparseRMTNormCube_zero (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ) :
     eSparseRMTNormCube c L p q α (0 : (ι → ℝ) → F) = 0 := iSup_option_zero fun _ ↦ rmtTerm_zero ..
+
 @[simp] theorem eRMTNormCube_zero (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ) :
     eRMTNormCube c L p q α (0 : (ι → ℝ) → F) = 0 := iSup_option_zero fun _ ↦ rmtTerm_zero ..
+
 @[simp] theorem eCongruentRMTNormCube_zero (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ) :
     eCongruentRMTNormCube c L p q α (0 : (ι → ℝ) → F) = 0 := by simp [eCongruentRMTNormCube]
+
 @[simp] theorem eLogMorreyNormCube_zero (c : ι → ℝ) (L p α : ℝ) :
     eLogMorreyNormCube c L p α (0 : (ι → ℝ) → F) = 0 := by simp [eLogMorreyNormCube]
+
 @[simp] theorem eSparseRMTNorm_zero (p : ℝ) (q : ℝ≥0∞) (α : ℝ) :
     eSparseRMTNorm p q α (0 : (ι → ℝ) → F) = 0 := iSup_option_zero fun _ ↦ rmtTerm_zero ..
+
 @[simp] theorem eRMTNorm_zero (p : ℝ) (q : ℝ≥0∞) (α : ℝ) :
     eRMTNorm p q α (0 : (ι → ℝ) → F) = 0 := iSup_option_zero fun _ ↦ rmtTerm_zero ..
+
 @[simp] theorem eCongruentRMTNorm_zero (p : ℝ) (q : ℝ≥0∞) (α : ℝ) :
     eCongruentRMTNorm p q α (0 : (ι → ℝ) → F) = 0 := by simp [eCongruentRMTNorm]
+
 @[simp] theorem eLogMorreyNorm_zero (p α : ℝ) :
     eLogMorreyNorm p α (0 : (ι → ℝ) → F) = 0 := by simp [eLogMorreyNorm]
 end ZeroAPI
@@ -495,46 +516,60 @@ variable [ENorm F] (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ)
 theorem eSparseRMTNormCube_mono_ae {f g : (ι → ℝ) → F} (h : ∀ᵐ y ∂volume, ‖f y‖ₑ ≤ ‖g y‖ₑ) :
     eSparseRMTNormCube c L p q α f ≤ eSparseRMTNormCube c L p q α g :=
   iSup_option_mono fun _ ↦ rmtTerm_mono_ae p α _ h
+
 theorem eRMTNormCube_mono_ae {f g : (ι → ℝ) → F} (h : ∀ᵐ y ∂volume, ‖f y‖ₑ ≤ ‖g y‖ₑ) :
     eRMTNormCube c L p q α f ≤ eRMTNormCube c L p q α g :=
   iSup_option_mono fun _ ↦ rmtTerm_mono_ae p α _ h
+
 theorem eCongruentRMTNormCube_mono_ae {f g : (ι → ℝ) → F} (h : ∀ᵐ y ∂volume, ‖f y‖ₑ ≤ ‖g y‖ₑ) :
     eCongruentRMTNormCube c L p q α f ≤ eCongruentRMTNormCube c L p q α g :=
   iSup_mono fun k ↦ eLpSeqNorm_mono q fun m ↦ rmtTerm_mono_ae p α (dyadicSubcube c L k m) h
+
 theorem eLogMorreyNormCube_mono_ae {f g : (ι → ℝ) → F} (h : ∀ᵐ y ∂volume, ‖f y‖ₑ ≤ ‖g y‖ₑ) :
     eLogMorreyNormCube c L p α f ≤ eLogMorreyNormCube c L p α g :=
   iSup_mono fun _ ↦ rmtTerm_mono_ae p α _ h
+
 theorem eSparseRMTNorm_mono_ae {f g : (ι → ℝ) → F} (h : ∀ᵐ y ∂volume, ‖f y‖ₑ ≤ ‖g y‖ₑ) :
     eSparseRMTNorm p q α f ≤ eSparseRMTNorm p q α g :=
   iSup_option_mono fun _ ↦ rmtTerm_mono_ae p α _ h
+
 theorem eRMTNorm_mono_ae {f g : (ι → ℝ) → F} (h : ∀ᵐ y ∂volume, ‖f y‖ₑ ≤ ‖g y‖ₑ) :
     eRMTNorm p q α f ≤ eRMTNorm p q α g := iSup_option_mono fun _ ↦ rmtTerm_mono_ae p α _ h
+
 theorem eCongruentRMTNorm_mono_ae {f g : (ι → ℝ) → F} (h : ∀ᵐ y ∂volume, ‖f y‖ₑ ≤ ‖g y‖ₑ) :
     eCongruentRMTNorm p q α f ≤ eCongruentRMTNorm p q α g :=
   iSup_mono fun k ↦ eLpSeqNorm_mono q fun m ↦ rmtTerm_mono_ae p α (dyadicCubeOfIdx (k, m)) h
+
 theorem eLogMorreyNorm_mono_ae {f g : (ι → ℝ) → F} (h : ∀ᵐ y ∂volume, ‖f y‖ₑ ≤ ‖g y‖ₑ) :
     eLogMorreyNorm p α f ≤ eLogMorreyNorm p α g := iSup_mono fun _ ↦ rmtTerm_mono_ae p α _ h
 
 theorem eSparseRMTNormCube_congr_ae {f g : (ι → ℝ) → F} (h : f =ᵐ[volume] g) :
     eSparseRMTNormCube c L p q α f = eSparseRMTNormCube c L p q α g :=
   eq_of_ae_mono (eSparseRMTNormCube_mono_ae c L p q α) h
+
 theorem eRMTNormCube_congr_ae {f g : (ι → ℝ) → F} (h : f =ᵐ[volume] g) :
     eRMTNormCube c L p q α f = eRMTNormCube c L p q α g :=
   eq_of_ae_mono (eRMTNormCube_mono_ae c L p q α) h
+
 theorem eCongruentRMTNormCube_congr_ae {f g : (ι → ℝ) → F} (h : f =ᵐ[volume] g) :
     eCongruentRMTNormCube c L p q α f = eCongruentRMTNormCube c L p q α g :=
   eq_of_ae_mono (eCongruentRMTNormCube_mono_ae c L p q α) h
+
 theorem eLogMorreyNormCube_congr_ae {f g : (ι → ℝ) → F} (h : f =ᵐ[volume] g) :
     eLogMorreyNormCube c L p α f = eLogMorreyNormCube c L p α g :=
   eq_of_ae_mono (eLogMorreyNormCube_mono_ae c L p α) h
+
 theorem eSparseRMTNorm_congr_ae {f g : (ι → ℝ) → F} (h : f =ᵐ[volume] g) :
     eSparseRMTNorm p q α f = eSparseRMTNorm p q α g :=
   eq_of_ae_mono (eSparseRMTNorm_mono_ae p q α) h
+
 theorem eRMTNorm_congr_ae {f g : (ι → ℝ) → F} (h : f =ᵐ[volume] g) :
     eRMTNorm p q α f = eRMTNorm p q α g := eq_of_ae_mono (eRMTNorm_mono_ae p q α) h
+
 theorem eCongruentRMTNorm_congr_ae {f g : (ι → ℝ) → F} (h : f =ᵐ[volume] g) :
     eCongruentRMTNorm p q α f = eCongruentRMTNorm p q α g :=
   eq_of_ae_mono (eCongruentRMTNorm_mono_ae p q α) h
+
 theorem eLogMorreyNorm_congr_ae {f g : (ι → ℝ) → F} (h : f =ᵐ[volume] g) :
     eLogMorreyNorm p α f = eLogMorreyNorm p α g := eq_of_ae_mono (eLogMorreyNorm_mono_ae p α) h
 end MonoCongrAPI
@@ -546,27 +581,34 @@ theorem eSparseRMTNormCube_const_smul (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0�
     (f : (ι → ℝ) → F) :
     eSparseRMTNormCube c L p q α (a • f) = ‖a‖ₑ * eSparseRMTNormCube c L p q α f :=
   iSup_option_const_mul fun _ ↦ rmtTerm_const_smul p α _ a f
+
 theorem eRMTNormCube_const_smul (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ) (a : 𝕜)
     (f : (ι → ℝ) → F) : eRMTNormCube c L p q α (a • f) = ‖a‖ₑ * eRMTNormCube c L p q α f :=
   iSup_option_const_mul fun _ ↦ rmtTerm_const_smul p α _ a f
+
 theorem eCongruentRMTNormCube_const_smul (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ) (a : 𝕜)
     (f : (ι → ℝ) → F) :
     eCongruentRMTNormCube c L p q α (a • f) = ‖a‖ₑ * eCongruentRMTNormCube c L p q α f := by
   simp only [eCongruentRMTNormCube, ENNReal.mul_iSup]
   exact iSup_congr fun _ ↦ by simp_rw [rmtTerm_const_smul]; exact eLpSeqNorm_const_mul q ‖a‖ₑ _
+
 theorem eLogMorreyNormCube_const_smul (c : ι → ℝ) (L p α : ℝ) (a : 𝕜) (f : (ι → ℝ) → F) :
     eLogMorreyNormCube c L p α (a • f) = ‖a‖ₑ * eLogMorreyNormCube c L p α f := by
   simp [eLogMorreyNormCube, ENNReal.mul_iSup, rmtTerm_const_smul]
+
 theorem eSparseRMTNorm_const_smul (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (a : 𝕜) (f : (ι → ℝ) → F) :
     eSparseRMTNorm p q α (a • f) = ‖a‖ₑ * eSparseRMTNorm p q α f :=
   iSup_option_const_mul fun _ ↦ rmtTerm_const_smul p α _ a f
+
 theorem eRMTNorm_const_smul (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (a : 𝕜) (f : (ι → ℝ) → F) :
     eRMTNorm p q α (a • f) = ‖a‖ₑ * eRMTNorm p q α f :=
   iSup_option_const_mul fun _ ↦ rmtTerm_const_smul p α _ a f
+
 theorem eCongruentRMTNorm_const_smul (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (a : 𝕜) (f : (ι → ℝ) → F) :
     eCongruentRMTNorm p q α (a • f) = ‖a‖ₑ * eCongruentRMTNorm p q α f := by
   simp only [eCongruentRMTNorm, ENNReal.mul_iSup]
   exact iSup_congr fun _ ↦ by simp_rw [rmtTerm_const_smul]; exact eLpSeqNorm_const_mul q ‖a‖ₑ _
+
 theorem eLogMorreyNorm_const_smul (p α : ℝ) (a : 𝕜) (f : (ι → ℝ) → F) :
     eLogMorreyNorm p α (a • f) = ‖a‖ₑ * eLogMorreyNorm p α f := by
   simp [eLogMorreyNorm, ENNReal.mul_iSup, rmtTerm_const_smul]
@@ -581,11 +623,13 @@ theorem eSparseRMTNormCube_add_le (c : ι → ℝ) (L p : ℝ) {q : ℝ≥0∞} 
     eSparseRMTNormCube c L p q α (f + g) ≤
       eSparseRMTNormCube c L p q α f + eSparseRMTNormCube c L p q α g :=
   iSup_option_add_le hq fun _ ↦ rmtTerm_add_le p α _ hf
+
 /-- Minkowski subadditivity of `eRMTNormCube` for `1 ≤ q`. -/
 theorem eRMTNormCube_add_le (c : ι → ℝ) (L p : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α : ℝ)
     {f g : (ι → ℝ) → F} (hf : AEMeasurable (fun y ↦ ‖f y‖ₑ) volume) :
     eRMTNormCube c L p q α (f + g) ≤ eRMTNormCube c L p q α f + eRMTNormCube c L p q α g :=
   iSup_option_add_le hq fun _ ↦ rmtTerm_add_le p α _ hf
+
 /-- Minkowski subadditivity of `eCongruentRMTNormCube` for `1 ≤ q`. -/
 theorem eCongruentRMTNormCube_add_le (c : ι → ℝ) (L p : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α : ℝ)
     {f g : (ι → ℝ) → F} (hf : AEMeasurable (fun y ↦ ‖f y‖ₑ) volume) :
@@ -598,6 +642,7 @@ theorem eCongruentRMTNormCube_add_le (c : ι → ℝ) (L p : ℝ) {q : ℝ≥0�
       rmtTerm p α (dyadicSubcube c L j m) f) k)
       (le_iSup (fun j : ℕ ↦ eLpSeqNorm q fun m : ι → Fin (2 ^ j) ↦
         rmtTerm p α (dyadicSubcube c L j m) g) k)
+
 /-- Subadditivity of `eLogMorreyNormCube`. -/
 theorem eLogMorreyNormCube_add_le (c : ι → ℝ) (L p α : ℝ) {f g : (ι → ℝ) → F}
     (hf : AEMeasurable (fun y ↦ ‖f y‖ₑ) volume) :
@@ -606,16 +651,19 @@ theorem eLogMorreyNormCube_add_le (c : ι → ℝ) (L p α : ℝ) {f g : (ι →
   iSup_le fun q₀ ↦ (rmtTerm_add_le p α _ hf).trans <|
     add_le_add (le_iSup (fun q₁ ↦ rmtTerm p α (dyadicSubcubeOfIdx c L q₁) f) q₀)
       (le_iSup (fun q₁ ↦ rmtTerm p α (dyadicSubcubeOfIdx c L q₁) g) q₀)
+
 /-- Minkowski subadditivity of `eSparseRMTNorm` for `1 ≤ q`. -/
 theorem eSparseRMTNorm_add_le (p : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α : ℝ) {f g : (ι → ℝ) → F}
     (hf : AEMeasurable (fun y ↦ ‖f y‖ₑ) volume) :
     eSparseRMTNorm p q α (f + g) ≤ eSparseRMTNorm p q α f + eSparseRMTNorm p q α g :=
   iSup_option_add_le hq fun _ ↦ rmtTerm_add_le p α _ hf
+
 /-- Minkowski subadditivity of `eRMTNorm` for `1 ≤ q`. -/
 theorem eRMTNorm_add_le (p : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α : ℝ) {f g : (ι → ℝ) → F}
     (hf : AEMeasurable (fun y ↦ ‖f y‖ₑ) volume) :
     eRMTNorm p q α (f + g) ≤ eRMTNorm p q α f + eRMTNorm p q α g :=
   iSup_option_add_le hq fun _ ↦ rmtTerm_add_le p α _ hf
+
 /-- Minkowski subadditivity of `eCongruentRMTNorm` for `1 ≤ q`. -/
 theorem eCongruentRMTNorm_add_le (p : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α : ℝ) {f g : (ι → ℝ) → F}
     (hf : AEMeasurable (fun y ↦ ‖f y‖ₑ) volume) :
@@ -628,6 +676,7 @@ theorem eCongruentRMTNorm_add_le (p : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α :
       rmtTerm p α (dyadicCubeOfIdx (j, m)) f) k)
       (le_iSup (fun j : ℤ ↦ eLpSeqNorm q fun m : ι → ℤ ↦
         rmtTerm p α (dyadicCubeOfIdx (j, m)) g) k)
+
 /-- Subadditivity of `eLogMorreyNorm`. -/
 theorem eLogMorreyNorm_add_le (p α : ℝ) {f g : (ι → ℝ) → F}
     (hf : AEMeasurable (fun y ↦ ‖f y‖ₑ) volume) :
@@ -642,18 +691,23 @@ section MeasureAPI
 @[simp] theorem eSparseRMTNormCubeMeasure_zero (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ) :
     eSparseRMTNormCubeMeasure c L p q α (0 : Measure (ι → ℝ)) = 0 :=
   iSup_option_zero fun _ ↦ rmtTermMeasure_zero ..
+
 @[simp] theorem eRMTNormCubeMeasure_zero (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ) :
     eRMTNormCubeMeasure c L p q α (0 : Measure (ι → ℝ)) = 0 :=
   iSup_option_zero fun _ ↦ rmtTermMeasure_zero ..
+
 @[simp] theorem eLogMorreyNormCubeMeasure_zero (c : ι → ℝ) (L p α : ℝ) :
     eLogMorreyNormCubeMeasure c L p α (0 : Measure (ι → ℝ)) = 0 := by
   simp [eLogMorreyNormCubeMeasure]
+
 @[simp] theorem eSparseRMTNormMeasure_zero (p : ℝ) (q : ℝ≥0∞) (α : ℝ) :
     eSparseRMTNormMeasure p q α (0 : Measure (ι → ℝ)) = 0 :=
   iSup_option_zero fun _ ↦ rmtTermMeasure_zero ..
+
 @[simp] theorem eRMTNormMeasure_zero (p : ℝ) (q : ℝ≥0∞) (α : ℝ) :
     eRMTNormMeasure p q α (0 : Measure (ι → ℝ)) = 0 :=
   iSup_option_zero fun _ ↦ rmtTermMeasure_zero ..
+
 @[simp] theorem eLogMorreyNormMeasure_zero (p α : ℝ) :
     eLogMorreyNormMeasure p α (0 : Measure (ι → ℝ)) = 0 := by simp [eLogMorreyNormMeasure]
 
@@ -661,22 +715,27 @@ theorem eSparseRMTNormCubeMeasure_mono (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0
     {μ ν : Measure (ι → ℝ)} (h : μ ≤ ν) :
     eSparseRMTNormCubeMeasure c L p q α μ ≤ eSparseRMTNormCubeMeasure c L p q α ν :=
   iSup_option_mono fun _ ↦ rmtTermMeasure_mono p α _ h
+
 theorem eRMTNormCubeMeasure_mono (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ)
     {μ ν : Measure (ι → ℝ)} (h : μ ≤ ν) :
     eRMTNormCubeMeasure c L p q α μ ≤ eRMTNormCubeMeasure c L p q α ν :=
   iSup_option_mono fun _ ↦ rmtTermMeasure_mono p α _ h
+
 theorem eLogMorreyNormCubeMeasure_mono (c : ι → ℝ) (L p α : ℝ)
     {μ ν : Measure (ι → ℝ)} (h : μ ≤ ν) :
     eLogMorreyNormCubeMeasure c L p α μ ≤ eLogMorreyNormCubeMeasure c L p α ν :=
   iSup_mono fun _ ↦ rmtTermMeasure_mono p α _ h
+
 theorem eSparseRMTNormMeasure_mono (p : ℝ) (q : ℝ≥0∞) (α : ℝ)
     {μ ν : Measure (ι → ℝ)} (h : μ ≤ ν) :
     eSparseRMTNormMeasure p q α μ ≤ eSparseRMTNormMeasure p q α ν :=
   iSup_option_mono fun _ ↦ rmtTermMeasure_mono p α _ h
+
 theorem eRMTNormMeasure_mono (p : ℝ) (q : ℝ≥0∞) (α : ℝ)
     {μ ν : Measure (ι → ℝ)} (h : μ ≤ ν) :
     eRMTNormMeasure p q α μ ≤ eRMTNormMeasure p q α ν :=
   iSup_option_mono fun _ ↦ rmtTermMeasure_mono p α _ h
+
 theorem eLogMorreyNormMeasure_mono (p α : ℝ) {μ ν : Measure (ι → ℝ)} (h : μ ≤ ν) :
     eLogMorreyNormMeasure p α μ ≤ eLogMorreyNormMeasure p α ν :=
   iSup_mono fun _ ↦ rmtTermMeasure_mono p α _ h
@@ -685,21 +744,26 @@ theorem eSparseRMTNormCubeMeasure_smul (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0
     (μ : Measure (ι → ℝ)) :
     eSparseRMTNormCubeMeasure c L p q α (r • μ) = r * eSparseRMTNormCubeMeasure c L p q α μ :=
   iSup_option_const_mul fun _ ↦ rmtTermMeasure_smul p α _ r μ
+
 theorem eRMTNormCubeMeasure_smul (c : ι → ℝ) (L p : ℝ) (q : ℝ≥0∞) (α : ℝ) (r : ℝ≥0∞)
     (μ : Measure (ι → ℝ)) :
     eRMTNormCubeMeasure c L p q α (r • μ) = r * eRMTNormCubeMeasure c L p q α μ :=
   iSup_option_const_mul fun _ ↦ rmtTermMeasure_smul p α _ r μ
+
 theorem eLogMorreyNormCubeMeasure_smul (c : ι → ℝ) (L p α : ℝ) (r : ℝ≥0∞)
     (μ : Measure (ι → ℝ)) :
     eLogMorreyNormCubeMeasure c L p α (r • μ) = r * eLogMorreyNormCubeMeasure c L p α μ := by
   simp [eLogMorreyNormCubeMeasure, ENNReal.mul_iSup, rmtTermMeasure_smul]
+
 theorem eSparseRMTNormMeasure_smul (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (r : ℝ≥0∞)
     (μ : Measure (ι → ℝ)) :
     eSparseRMTNormMeasure p q α (r • μ) = r * eSparseRMTNormMeasure p q α μ :=
   iSup_option_const_mul fun _ ↦ rmtTermMeasure_smul p α _ r μ
+
 theorem eRMTNormMeasure_smul (p : ℝ) (q : ℝ≥0∞) (α : ℝ) (r : ℝ≥0∞) (μ : Measure (ι → ℝ)) :
     eRMTNormMeasure p q α (r • μ) = r * eRMTNormMeasure p q α μ :=
   iSup_option_const_mul fun _ ↦ rmtTermMeasure_smul p α _ r μ
+
 theorem eLogMorreyNormMeasure_smul (p α : ℝ) (r : ℝ≥0∞) (μ : Measure (ι → ℝ)) :
     eLogMorreyNormMeasure p α (r • μ) = r * eLogMorreyNormMeasure p α μ := by
   simp [eLogMorreyNormMeasure, ENNReal.mul_iSup, rmtTermMeasure_smul]
@@ -709,26 +773,31 @@ theorem eSparseRMTNormCubeMeasure_add_le (c : ι → ℝ) (L p : ℝ) {q : ℝ�
     eSparseRMTNormCubeMeasure c L p q α (μ + ν) ≤
       eSparseRMTNormCubeMeasure c L p q α μ + eSparseRMTNormCubeMeasure c L p q α ν :=
   iSup_option_add_le hq fun _ ↦ (rmtTermMeasure_add p α _ μ ν).le
+
 theorem eRMTNormCubeMeasure_add_le (c : ι → ℝ) (L p : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α : ℝ)
     (μ ν : Measure (ι → ℝ)) :
     eRMTNormCubeMeasure c L p q α (μ + ν) ≤
       eRMTNormCubeMeasure c L p q α μ + eRMTNormCubeMeasure c L p q α ν :=
   iSup_option_add_le hq fun _ ↦ (rmtTermMeasure_add p α _ μ ν).le
+
 theorem eLogMorreyNormCubeMeasure_add_le (c : ι → ℝ) (L p α : ℝ) (μ ν : Measure (ι → ℝ)) :
     eLogMorreyNormCubeMeasure c L p α (μ + ν) ≤
       eLogMorreyNormCubeMeasure c L p α μ + eLogMorreyNormCubeMeasure c L p α ν :=
   iSup_le fun q₀ ↦ (rmtTermMeasure_add p α _ μ ν).le.trans <|
     add_le_add (le_iSup (fun q₁ ↦ rmtTermMeasure p α (dyadicSubcubeOfIdx c L q₁) μ) q₀)
       (le_iSup (fun q₁ ↦ rmtTermMeasure p α (dyadicSubcubeOfIdx c L q₁) ν) q₀)
+
 theorem eSparseRMTNormMeasure_add_le (p : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α : ℝ)
     (μ ν : Measure (ι → ℝ)) :
     eSparseRMTNormMeasure p q α (μ + ν) ≤
       eSparseRMTNormMeasure p q α μ + eSparseRMTNormMeasure p q α ν :=
   iSup_option_add_le hq fun _ ↦ (rmtTermMeasure_add p α _ μ ν).le
+
 theorem eRMTNormMeasure_add_le (p : ℝ) {q : ℝ≥0∞} (hq : 1 ≤ q) (α : ℝ)
     (μ ν : Measure (ι → ℝ)) :
     eRMTNormMeasure p q α (μ + ν) ≤ eRMTNormMeasure p q α μ + eRMTNormMeasure p q α ν :=
   iSup_option_add_le hq fun _ ↦ (rmtTermMeasure_add p α _ μ ν).le
+
 theorem eLogMorreyNormMeasure_add_le (p α : ℝ) (μ ν : Measure (ι → ℝ)) :
     eLogMorreyNormMeasure p α (μ + ν) ≤
       eLogMorreyNormMeasure p α μ + eLogMorreyNormMeasure p α ν :=

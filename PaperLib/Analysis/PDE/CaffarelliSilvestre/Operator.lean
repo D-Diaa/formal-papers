@@ -113,12 +113,15 @@ theorem horizontalLaplacian_def (u : EuclideanSpace ℝ (Fin (N + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (N + 1))) :
     horizontalLaplacian u x =
       ∑ i : Fin N, partialDeriv i.castSucc (partialDeriv i.castSucc u) x := rfl
+
 theorem weightedVerticalFlux_def (a : ℝ) (u : EuclideanSpace ℝ (Fin (N + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (N + 1))) :
     weightedVerticalFlux a u x = |verticalCoord x| ^ a * partialDeriv (Fin.last N) u x := rfl
+
 theorem weightedVerticalDiv_def (a : ℝ) (u : EuclideanSpace ℝ (Fin (N + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (N + 1))) :
     weightedVerticalDiv a u x = partialDeriv (Fin.last N) (weightedVerticalFlux a u) x := rfl
+
 theorem caffarelliSilvestreOp_def (a : ℝ) (u : EuclideanSpace ℝ (Fin (N + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (N + 1))) :
     caffarelliSilvestreOp a u x =
@@ -281,18 +284,23 @@ theorem satisfiesNeumannSurfaceMeasureLa_iff :
 
 theorem IsVerticallyNeumannTestFun.mono (hφ : IsVerticallyNeumannTestFun U φ) (hUV : U ⊆ V) :
     IsVerticallyNeumannTestFun V φ := ⟨hφ.1, hφ.2.1, hφ.2.2.1.trans hUV, hφ.2.2.2⟩
+
 theorem IsNeumannDistributionalLaHarmonic.isNeumannDistributionalLaSupersol
     (hu : IsNeumannDistributionalLaHarmonic a U u) : IsNeumannDistributionalLaSupersol a U u :=
   fun φ hφ _ ↦ let ⟨hi, heq⟩ := hu φ hφ; ⟨hi, heq.le⟩
+
 theorem IsNeumannDistributionalLaHarmonic.mono (hu : IsNeumannDistributionalLaHarmonic a U u)
     (hVU : V ⊆ U) : IsNeumannDistributionalLaHarmonic a V u :=
   fun φ hφ ↦ hu φ (hφ.mono hVU)
+
 theorem IsNeumannDistributionalLaSupersol.mono (hu : IsNeumannDistributionalLaSupersol a U u)
     (hVU : V ⊆ U) : IsNeumannDistributionalLaSupersol a V u :=
   fun φ hφ hnn ↦ hu φ (hφ.mono hVU) hnn
+
 theorem SatisfiesNeumannSurfaceMeasureLa.mono
     (hu : SatisfiesNeumannSurfaceMeasureLa a U u K g) (hVU : V ⊆ U) :
     SatisfiesNeumannSurfaceMeasureLa a V u K g := fun φ hφ ↦ hu φ (hφ.mono hVU)
+
 theorem isNeumannDistributionalLaHarmonic_zero (a : ℝ)
     (U : Set (EuclideanSpace ℝ (Fin (N + 1)))) :
     IsNeumannDistributionalLaHarmonic a U (0 : EuclideanSpace ℝ (Fin (N + 1)) → ℝ) :=

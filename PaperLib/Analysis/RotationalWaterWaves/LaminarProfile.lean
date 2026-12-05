@@ -83,12 +83,15 @@ private lemma hasDerivAt_intervalIntegral_zero_one_of_continuousOn
 
 /-- Vorticity primitive $\Omega(p) = \int_0^p \omega(\tau)\,d\tau$ anchored at $p = 0$. -/
 def vorticityPrimitive (ω : ℝ → ℝ) (p : ℝ) : ℝ := ∫ τ in (0 : ℝ)..p, ω τ
+
 /-- Definitional function formula for `vorticityPrimitive`. -/
 lemma vorticityPrimitive_def (ω : ℝ → ℝ) :
     vorticityPrimitive ω = fun p ↦ ∫ τ in (0 : ℝ)..p, ω τ := rfl
+
 /-- Pointwise evaluation of `vorticityPrimitive`. -/
 @[simp, grind =] lemma vorticityPrimitive_apply (ω : ℝ → ℝ) (p : ℝ) :
     vorticityPrimitive ω p = ∫ τ in (0 : ℝ)..p, ω τ := rfl
+
 /-- Normalization $\Omega(0) = 0$ of `vorticityPrimitive`. -/
 @[grind =] lemma vorticityPrimitive_zero (ω : ℝ → ℝ) : vorticityPrimitive ω 0 = 0 := by
   simp only [vorticityPrimitive_apply, intervalIntegral.integral_same]
@@ -116,6 +119,7 @@ a uniform $\gamma$-Hölder estimate on $[0, 1]$. -/
 def IsStripHolderVorticity (γ : ℝ) (ω : ℝ → ℝ) : Prop :=
   0 < γ ∧ γ < 1 ∧ ∃ C : ℝ, 0 ≤ C ∧
     ∀ p₁ ∈ Icc (0 : ℝ) 1, ∀ p₂ ∈ Icc (0 : ℝ) 1, |ω p₁ - ω p₂| ≤ C * |p₁ - p₂| ^ γ
+
 /-- Definitional unfolding of `IsStripHolderVorticity`. -/
 @[simp, grind =] lemma isStripHolderVorticity_iff (γ : ℝ) (ω : ℝ → ℝ) :
     IsStripHolderVorticity γ ω ↔
@@ -128,6 +132,7 @@ variable {γ : ℝ}
 /-- Positivity $0 < \gamma$ extracted from `IsStripHolderVorticity`. -/
 lemma IsStripHolderVorticity.gamma_pos {ω : ℝ → ℝ} (hω : IsStripHolderVorticity γ ω) :
     0 < γ := hω.1
+
 /-- Upper bound $\gamma < 1$ extracted from `IsStripHolderVorticity`. -/
 lemma IsStripHolderVorticity.gamma_lt_one {ω : ℝ → ℝ} (hω : IsStripHolderVorticity γ ω) :
     γ < 1 := hω.2.1
@@ -297,9 +302,11 @@ end HolderProperties
 
 /-- Radicand $s^2 - 2\Omega(p)$ entering the laminar vertical shear profile on $[0, 1]$. -/
 def laminarRadicand (Ω : ℝ → ℝ) (s p : ℝ) : ℝ := s ^ 2 - 2 * Ω p
+
 /-- Definitional function formula for `laminarRadicand`. -/
 lemma laminarRadicand_def (Ω : ℝ → ℝ) (s : ℝ) :
     laminarRadicand Ω s = fun p ↦ s ^ 2 - 2 * Ω p := rfl
+
 /-- Pointwise evaluation of `laminarRadicand`. -/
 @[simp, grind =] lemma laminarRadicand_apply (Ω : ℝ → ℝ) (s p : ℝ) :
     laminarRadicand Ω s p = s ^ 2 - 2 * Ω p := rfl
@@ -307,27 +314,33 @@ lemma laminarRadicand_def (Ω : ℝ → ℝ) (s : ℝ) :
 /-- Admissibility of a laminar bed speed $s > 0$: $s^2 - 2\Omega(p) > 0$ on $[0, 1]$. -/
 def IsAdmissibleLaminarSpeed (Ω : ℝ → ℝ) (s : ℝ) : Prop :=
   0 < s ∧ ∀ p ∈ Icc (0 : ℝ) 1, 0 < laminarRadicand Ω s p
+
 /-- Definitional unfolding of `IsAdmissibleLaminarSpeed`. -/
 @[simp, grind =] lemma isAdmissibleLaminarSpeed_iff (Ω : ℝ → ℝ) (s : ℝ) :
     IsAdmissibleLaminarSpeed Ω s ↔ 0 < s ∧ ∀ p ∈ Icc (0 : ℝ) 1, 0 < laminarRadicand Ω s p := Iff.rfl
 
 /-- Laminar vertical derivative profile $H_p(p; s) = (s^2 - 2\Omega(p))^{-1/2}$. -/
 def laminarDerivProfile (Ω : ℝ → ℝ) (s p : ℝ) : ℝ := (Real.sqrt (laminarRadicand Ω s p))⁻¹
+
 /-- Definitional function formula for `laminarDerivProfile`. -/
 lemma laminarDerivProfile_def (Ω : ℝ → ℝ) (s : ℝ) :
     laminarDerivProfile Ω s = fun p ↦ (Real.sqrt (laminarRadicand Ω s p))⁻¹ := rfl
+
 /-- Pointwise evaluation of `laminarDerivProfile`. -/
 @[simp, grind =] lemma laminarDerivProfile_apply (Ω : ℝ → ℝ) (s p : ℝ) :
     laminarDerivProfile Ω s p = (Real.sqrt (laminarRadicand Ω s p))⁻¹ := rfl
 
 /-- Laminar vertical height profile $H(p; s) = \int_0^p H_p(\tau; s)\,d\tau$. -/
 def laminarHeightProfile (Ω : ℝ → ℝ) (s p : ℝ) : ℝ := ∫ τ in (0 : ℝ)..p, laminarDerivProfile Ω s τ
+
 /-- Definitional function formula for `laminarHeightProfile`. -/
 lemma laminarHeightProfile_def (Ω : ℝ → ℝ) (s : ℝ) :
     laminarHeightProfile Ω s = fun p ↦ ∫ τ in (0 : ℝ)..p, laminarDerivProfile Ω s τ := rfl
+
 /-- Pointwise evaluation of `laminarHeightProfile`. -/
 @[simp, grind =] lemma laminarHeightProfile_apply (Ω : ℝ → ℝ) (s p : ℝ) :
     laminarHeightProfile Ω s p = ∫ τ in (0 : ℝ)..p, laminarDerivProfile Ω s τ := rfl
+
 /-- Bed normalization $H(0; s) = 0$ of `laminarHeightProfile`. -/
 @[grind =] lemma laminarHeightProfile_zero (Ω : ℝ → ℝ) (s : ℝ) :
     laminarHeightProfile Ω s 0 = 0 := by
@@ -335,11 +348,14 @@ lemma laminarHeightProfile_def (Ω : ℝ → ℝ) (s : ℝ) :
 
 /-- Total laminar depth $d(s) = H(1; s) = \int_0^1 H_p(\tau; s)\,d\tau$. -/
 def laminarDepth (Ω : ℝ → ℝ) (s : ℝ) : ℝ := laminarHeightProfile Ω s 1
+
 /-- Definitional function formula for `laminarDepth`. -/
 lemma laminarDepth_def (Ω : ℝ → ℝ) : laminarDepth Ω = fun s ↦ laminarHeightProfile Ω s 1 := rfl
+
 /-- Pointwise evaluation of `laminarDepth`. -/
 @[simp, grind =] lemma laminarDepth_apply (Ω : ℝ → ℝ) (s : ℝ) :
     laminarDepth Ω s = laminarHeightProfile Ω s 1 := rfl
+
 /-- Surface evaluation $H(1; s) = d(s)$ of `laminarHeightProfile`. -/
 lemma laminarHeightProfile_one (Ω : ℝ → ℝ) (s : ℝ) :
     laminarHeightProfile Ω s 1 = laminarDepth Ω s := rfl
@@ -347,18 +363,22 @@ lemma laminarHeightProfile_one (Ω : ℝ → ℝ) (s : ℝ) :
 /-- Laminar dispersion integral $I(s) = \int_0^1 H_p(p; s)^3\,dp$. -/
 def laminarDispersionIntegral (Ω : ℝ → ℝ) (s : ℝ) : ℝ :=
   ∫ p in (0 : ℝ)..1, (laminarDerivProfile Ω s p) ^ 3
+
 /-- Definitional function formula for `laminarDispersionIntegral`. -/
 lemma laminarDispersionIntegral_def (Ω : ℝ → ℝ) :
     laminarDispersionIntegral Ω = fun s ↦ ∫ p in (0 : ℝ)..1, (laminarDerivProfile Ω s p) ^ 3 := rfl
+
 /-- Pointwise evaluation of `laminarDispersionIntegral`. -/
 @[simp, grind =] lemma laminarDispersionIntegral_apply (Ω : ℝ → ℝ) (s : ℝ) :
     laminarDispersionIntegral Ω s = ∫ p in (0 : ℝ)..1, (laminarDerivProfile Ω s p) ^ 3 := rfl
 
 /-- Dimensionless laminar Bernoulli constant $R(s) = \frac{s^2}{2} - \Omega(1) + d(s)$. -/
 def laminarBernoulli (Ω : ℝ → ℝ) (s : ℝ) : ℝ := s ^ 2 / 2 - Ω 1 + laminarDepth Ω s
+
 /-- Definitional function formula for `laminarBernoulli`. -/
 lemma laminarBernoulli_def (Ω : ℝ → ℝ) :
     laminarBernoulli Ω = fun s ↦ s ^ 2 / 2 - Ω 1 + laminarDepth Ω s := rfl
+
 /-- Pointwise evaluation of `laminarBernoulli`. -/
 @[simp, grind =] lemma laminarBernoulli_apply (Ω : ℝ → ℝ) (s : ℝ) :
     laminarBernoulli Ω s = s ^ 2 / 2 - Ω 1 + laminarDepth Ω s := rfl
@@ -367,11 +387,13 @@ lemma laminarBernoulli_def (Ω : ℝ → ℝ) :
 def laminarAuxSigmaIntegrand (Ω : ℝ → ℝ) (r s p : ℝ) : ℝ :=
   (1 / (2 * (laminarDerivProfile Ω s p) ^ 2) - laminarHeightProfile Ω s p - Ω p + Ω 1 + r) *
     laminarDerivProfile Ω s p
+
 /-- Definitional function formula for `laminarAuxSigmaIntegrand`. -/
 lemma laminarAuxSigmaIntegrand_def (Ω : ℝ → ℝ) (r s : ℝ) :
     laminarAuxSigmaIntegrand Ω r s = fun p ↦
       (1 / (2 * (laminarDerivProfile Ω s p) ^ 2) - laminarHeightProfile Ω s p - Ω p + Ω 1 + r) *
         laminarDerivProfile Ω s p := rfl
+
 /-- Pointwise evaluation of `laminarAuxSigmaIntegrand`. -/
 @[simp, grind =] lemma laminarAuxSigmaIntegrand_apply (Ω : ℝ → ℝ) (r s p : ℝ) :
     laminarAuxSigmaIntegrand Ω r s p =
@@ -381,9 +403,11 @@ lemma laminarAuxSigmaIntegrand_def (Ω : ℝ → ℝ) (r s : ℝ) :
 /-- Auxiliary laminar flow-force functional $\sigma(s; r)$ at fixed Bernoulli constant $r$. -/
 def laminarAuxSigma (Ω : ℝ → ℝ) (r s : ℝ) : ℝ :=
   ∫ p in (0 : ℝ)..1, laminarAuxSigmaIntegrand Ω r s p
+
 /-- Definitional function formula for `laminarAuxSigma`. -/
 lemma laminarAuxSigma_def (Ω : ℝ → ℝ) (r : ℝ) :
     laminarAuxSigma Ω r = fun s ↦ ∫ p in (0 : ℝ)..1, laminarAuxSigmaIntegrand Ω r s p := rfl
+
 /-- Pointwise evaluation of `laminarAuxSigma`. -/
 @[simp, grind =] lemma laminarAuxSigma_apply (Ω : ℝ → ℝ) (r s : ℝ) :
     laminarAuxSigma Ω r s = ∫ p in (0 : ℝ)..1, laminarAuxSigmaIntegrand Ω r s p := rfl
@@ -393,6 +417,7 @@ variable {Ω : ℝ → ℝ}
 
 /-- Strict positivity $0 < s$ extracted from `IsAdmissibleLaminarSpeed`. -/
 lemma IsAdmissibleLaminarSpeed.pos {s : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s) : 0 < s := hs.1
+
 /-- Strict positivity of `laminarRadicand Ω s p` on $[0, 1]$ extracted from
 `IsAdmissibleLaminarSpeed`. -/
 lemma IsAdmissibleLaminarSpeed.radicand_pos {s p : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s)
@@ -754,6 +779,7 @@ def IsConjugateLaminarTriple (Ω : ℝ → ℝ) (r sMinus sCrit sPlus : ℝ) : P
   sMinus < sCrit ∧ sCrit < sPlus ∧ IsAdmissibleLaminarSpeed Ω sMinus ∧
     laminarDispersionIntegral Ω sCrit = 1 ∧
     laminarBernoulli Ω sMinus = r ∧ laminarBernoulli Ω sPlus = r
+
 /-- Definitional unfolding of `IsConjugateLaminarTriple`. -/
 @[simp, grind =] lemma isConjugateLaminarTriple_iff (Ω : ℝ → ℝ) (r sMinus sCrit sPlus : ℝ) :
     IsConjugateLaminarTriple Ω r sMinus sCrit sPlus ↔
@@ -885,9 +911,11 @@ end TripleProperties
 /-- Explicit subcritical conjugate speed $s_-(s) = \frac{-s^2 + \sqrt{s^4 + 8 s}}{2 s}$ paired
 with any supercritical irrotational speed $s > 1$. -/
 def irrotationalConjugateSpeed (s : ℝ) : ℝ := (-s ^ 2 + Real.sqrt (s ^ 4 + 8 * s)) / (2 * s)
+
 /-- Definitional function formula for `irrotationalConjugateSpeed`. -/
 lemma irrotationalConjugateSpeed_def :
     irrotationalConjugateSpeed = fun s ↦ (-s ^ 2 + Real.sqrt (s ^ 4 + 8 * s)) / (2 * s) := rfl
+
 /-- Pointwise evaluation of `irrotationalConjugateSpeed`. -/
 @[simp, grind =] lemma irrotationalConjugateSpeed_apply (s : ℝ) :
     irrotationalConjugateSpeed s = (-s ^ 2 + Real.sqrt (s ^ 4 + 8 * s)) / (2 * s) := rfl
@@ -956,10 +984,12 @@ theorem not_isConjugateLaminarTriple_of_sCrit_le_sMinus {Ω : ℝ → ℝ}
 /-- Pointwise integrand of the Dubreil–Jacotin hodograph flow-force functional. -/
 def hodographFlowForceIntegrand (Ω : ℝ → ℝ) (r hVal hqVal hpVal p : ℝ) : ℝ :=
   ((1 - hqVal ^ 2) / (2 * hpVal ^ 2) - hVal - Ω p + Ω 1 + r) * hpVal
+
 /-- Definitional function formula for `hodographFlowForceIntegrand`. -/
 lemma hodographFlowForceIntegrand_def (Ω : ℝ → ℝ) (r : ℝ) :
     hodographFlowForceIntegrand Ω r = fun hVal hqVal hpVal p ↦
       ((1 - hqVal ^ 2) / (2 * hpVal ^ 2) - hVal - Ω p + Ω 1 + r) * hpVal := rfl
+
 /-- Pointwise evaluation of `hodographFlowForceIntegrand`. -/
 @[simp, grind =] lemma hodographFlowForceIntegrand_apply (Ω : ℝ → ℝ) (r hVal hqVal hpVal p : ℝ) :
     hodographFlowForceIntegrand Ω r hVal hqVal hpVal p =
@@ -969,10 +999,12 @@ lemma hodographFlowForceIntegrand_def (Ω : ℝ → ℝ) (r : ℝ) :
 integrated over $p \in [0, 1]$. -/
 def hodographFlowForce (Ω : ℝ → ℝ) (r : ℝ) (h hq hp : ℝ → ℝ → ℝ) (q : ℝ) : ℝ :=
   ∫ p in (0 : ℝ)..1, hodographFlowForceIntegrand Ω r (h q p) (hq q p) (hp q p) p
+
 /-- Definitional function formula for `hodographFlowForce`. -/
 lemma hodographFlowForce_def (Ω : ℝ → ℝ) (r : ℝ) (h hq hp : ℝ → ℝ → ℝ) :
     hodographFlowForce Ω r h hq hp = fun q ↦
       ∫ p in (0 : ℝ)..1, hodographFlowForceIntegrand Ω r (h q p) (hq q p) (hp q p) p := rfl
+
 /-- Pointwise evaluation of `hodographFlowForce`. -/
 @[simp, grind =] lemma hodographFlowForce_apply (Ω : ℝ → ℝ) (r : ℝ)
     (h hq hp : ℝ → ℝ → ℝ) (q : ℝ) :
@@ -983,10 +1015,12 @@ lemma hodographFlowForce_def (Ω : ℝ → ℝ) (r : ℝ) (h hq hp : ℝ → ℝ
 against $H_p(\tau; s)$. -/
 def flowForceFluxIntegrand (Ω : ℝ → ℝ) (hq wp hp : ℝ → ℝ → ℝ) (s q τ : ℝ) : ℝ :=
   (wp q τ) ^ 2 / (hp q τ * (laminarDerivProfile Ω s τ) ^ 2) - (hq q τ) ^ 2 / hp q τ
+
 /-- Definitional function formula for `flowForceFluxIntegrand`. -/
 lemma flowForceFluxIntegrand_def (Ω : ℝ → ℝ) (hq wp hp : ℝ → ℝ → ℝ) (s q : ℝ) :
     flowForceFluxIntegrand Ω hq wp hp s q = fun τ ↦
       (wp q τ) ^ 2 / (hp q τ * (laminarDerivProfile Ω s τ) ^ 2) - (hq q τ) ^ 2 / hp q τ := rfl
+
 /-- Pointwise evaluation of `flowForceFluxIntegrand`. -/
 @[simp, grind =] lemma flowForceFluxIntegrand_apply (Ω : ℝ → ℝ)
     (hq wp hp : ℝ → ℝ → ℝ) (s q τ : ℝ) :
@@ -998,10 +1032,12 @@ lemma flowForceFluxIntegrand_def (Ω : ℝ → ℝ) (hq wp hp : ℝ → ℝ → 
 \bigr)\,d\tau$. -/
 def flowForceFlux (Ω : ℝ → ℝ) (hq wp hp : ℝ → ℝ → ℝ) (s q p : ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..p, flowForceFluxIntegrand Ω hq wp hp s q τ
+
 /-- Definitional function formula for `flowForceFlux`. -/
 lemma flowForceFlux_def (Ω : ℝ → ℝ) (hq wp hp : ℝ → ℝ → ℝ) (s q : ℝ) :
     flowForceFlux Ω hq wp hp s q = fun p ↦
       ∫ τ in (0 : ℝ)..p, flowForceFluxIntegrand Ω hq wp hp s q τ := rfl
+
 /-- Pointwise evaluation of `flowForceFlux`. -/
 @[simp, grind =] lemma flowForceFlux_apply (Ω : ℝ → ℝ) (hq wp hp : ℝ → ℝ → ℝ) (s q p : ℝ) :
     flowForceFlux Ω hq wp hp s q p =

@@ -500,6 +500,7 @@ lemma carvingWidth_def (Γ : SerreGraph.{u, v}) :
     Γ.carvingWidth = sInf {k : ℕ | Γ.HasCarvingWidthLe k} := (rfl)
 
 private abbrev BCV (m : ℕ) := Fin (m + 1) ⊕ (Fin (m + 1) ⊕ Bool)
+
 private def binaryCaterpillar (m : ℕ) : SimpleGraph (BCV m) where
   Adj
     | .inl i, .inl j => (SimpleGraph.pathGraph (m + 1)).Adj i j
@@ -511,15 +512,18 @@ private def binaryCaterpillar (m : ℕ) : SimpleGraph (BCV m) where
     first | exact SimpleGraph.Adj.symm h | exact h⟩
   loopless := ⟨fun x h ↦ by rcases x with i | (_ | ⟨_ | _⟩); exacts
     [(SimpleGraph.pathGraph (m + 1)).loopless.irrefl i h, h, h, h]⟩
+
 private lemma binaryCaterpillar_neighborSet_inr_inl (m : ℕ) (j : Fin (m + 1)) :
     (binaryCaterpillar m).neighborSet (.inr (.inl j)) = {.inl j} := by
   ext y; rcases y with _ | (_ | ⟨_ | _⟩) <;> dsimp [binaryCaterpillar] <;> simp [eq_comm]
+
 private lemma binaryCaterpillar_neighborSet_inr_bool (m : ℕ) (b : Bool) :
     (binaryCaterpillar m).neighborSet (.inr (.inr b)) =
       {.inl (if b then ⟨0, Nat.zero_lt_succ m⟩ else ⟨m, Nat.lt_succ_self m⟩)} := by
   ext y; rcases y with j | (_ | _) <;> cases b <;> simp only [SimpleGraph.mem_neighborSet,
     Set.mem_singleton_iff, binaryCaterpillar, ↓reduceIte, Sum.inl.injEq, reduceCtorEq]
   exacts [⟨fun h ↦ Fin.ext h, congrArg Fin.val⟩, ⟨fun h ↦ Fin.ext h, congrArg Fin.val⟩]
+
 private lemma binaryCaterpillar_ncard_inl (m : ℕ) (i : Fin (m + 1)) :
     ((binaryCaterpillar m).neighborSet (.inl i)).ncard = 3 := by
   let u₁ : BCV m := .inr (.inl i)
@@ -539,6 +543,7 @@ private lemma binaryCaterpillar_ncard_inl (m : ℕ) (i : Fin (m + 1)) :
       Bool.true_eq_false, false_or, or_false, iff_true, iff_false] <;> omega
   rw [hset, Set.ncard_insert_of_notMem (by dsimp [u₁, u₂, u₃]; split_ifs <;> simp),
     Set.ncard_pair h23]
+
 private lemma isBinaryTree_binaryCaterpillar (m : ℕ) : (binaryCaterpillar m).IsBinaryTree := by
   classical
   have hsp (i : Fin (m + 1)) : (binaryCaterpillar m).Reachable (.inl 0) (.inl i) :=
@@ -604,6 +609,7 @@ theorem cutCard_singleton_le_carvingWidth (Γ : SerreGraph.{u, v}) [Finite Γ.V]
 
 private lemma sym2_val_eq_iff {α : Type*} {p : α → Prop} (x y u v : Subtype p) :
     s(x.1, y.1) = s(u.1, v.1) ↔ s(x, y) = s(u, v) := by simp only [Sym2.eq_iff, Subtype.ext_iff]
+
 private lemma reachable_deleteEdges_side {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β}
     {e₂ : Sym2 β} {s t b : α} (f : ∀ x ∈ G.treeEdgeSide s t, β)
     (hmap : ∀ ⦃x y⦄ (hx : x ∈ G.treeEdgeSide s t) (hy : y ∈ G.treeEdgeSide s t),
@@ -617,6 +623,7 @@ private lemma reachable_deleteEdges_side {α β : Type*} {G : SimpleGraph α} {H
       have hy := ha.trans (SimpleGraph.Adj.reachable hs)
       (SimpleGraph.Adj.reachable (hmap ha hy hs)).trans (go hy hc q)
   exact h.elim fun q ↦ go (G.self_mem_treeEdgeSide s t) h q
+
 private lemma prune_step {I : Type w} (Γ : SerreGraph.{u, v}) (hcard : 2 ≤ Nat.card Γ.V)
     (D : Γ.CarvingDecomposition I) (hnot : ¬ D.IsBijective) :
     ∃ (I' : Type w) (D' : Γ.CarvingDecomposition I'),
@@ -1129,6 +1136,7 @@ private def cutOrderLtFrom (Γ : SerreGraph.{u, v}) (m : ℕ)
     (x y : Σ n, Γ.CarvingDecomposition (Fin n)) : Prop :=
   ∃ k < m, x.2.heavyEdgeCount k < y.2.heavyEdgeCount k ∧
     ∀ j, k < j → j < m → x.2.heavyEdgeCount j = y.2.heavyEdgeCount j
+
 private lemma wellFounded_cutOrderLtFrom (Γ : SerreGraph.{u, v}) :
     ∀ m : ℕ, WellFounded (cutOrderLtFrom Γ m)
   | 0 => ⟨fun a ↦ Acc.intro a fun _ ⟨_, hk, _⟩ ↦ (Nat.not_lt_zero _ hk).elim⟩
@@ -1167,6 +1175,7 @@ private lemma cutCard_eq_filter {Γ : SerreGraph.{u, v}} {α β : Type*} [Decida
       fun _ ↦ Subtype.ext (eE.apply_symm_apply _), fun _ ↦ Subtype.ext (eE.symm_apply_apply _)⟩
   rw [show U = eV ⁻¹' (S : Set α) from Set.ext hUS, Γ.cutCard_def, Γ.cutBetweenCard_eq_natCard,
     Nat.card_congr eqv, Nat.card_eq_fintype_card, Fintype.card_subtype]
+
 private lemma cutCard_singleton_eq_filter {Γ : SerreGraph.{u, v}} {α β : Type*} [DecidableEq α]
     [Fintype β] (eV : Γ.V ≃ α) (eE : β ≃ Γ.E) (src' tgt' : β → α)
     (hs : ∀ b, eV (Γ.src (eE b)) = src' b) (ht : ∀ b, eV (Γ.tgt (eE b)) = tgt' b) (v : Γ.V) :
@@ -1231,6 +1240,7 @@ theorem carvingWidth_completeGraph_three :
       G.toSerreGraph.cutCard_singleton_le_carvingWidth (eV.symm 0))
 
 private abbrev DSV := Option (Fin 2) ⊕ Option (Fin 2)
+
 private lemma isBinaryTree_doubleStar_two_two : (SimpleGraph.doubleStar 2 2).IsBinaryTree :=
   have hd : ∀ x, ((SimpleGraph.doubleStar 2 2).neighborSet x).ncard = 1 ∨
       ((SimpleGraph.doubleStar 2 2).neighborSet x).ncard = 3 := fun x ↦ by
@@ -1239,6 +1249,7 @@ private lemma isBinaryTree_doubleStar_two_two : (SimpleGraph.doubleStar 2 2).IsB
       SimpleGraph.degree_doubleStar_inr_none, SimpleGraph.degree_doubleStar_inr_some]
   ⟨⟨inferInstance, SimpleGraph.isTree_doubleStar 2 2,
     fun x ↦ by rcases hd x with h | h <;> omega⟩, hd⟩
+
 private lemma doubleStar_treeEdgeSide_mid_left :
     (SimpleGraph.doubleStar 2 2).treeEdgeSide (.inl none) (.inr none) = {x | x.isLeft} := by
   ext x; rw [SimpleGraph.mem_treeEdgeSide_iff]; refine ⟨fun ⟨w⟩ ↦ ?_, fun hx ↦ ?_⟩
@@ -1250,23 +1261,28 @@ private lemma doubleStar_treeEdgeSide_mid_left :
         first | exact ih | exact (hne rfl).elim | exact (hne Sym2.eq_swap).elim | simp at h
   · rcases x with (_ | _) | (_ | _); exacts [.refl _, SimpleGraph.Adj.reachable
       (SimpleGraph.deleteEdges_adj.mpr ⟨by simp, by simp⟩), by simp at hx, by simp at hx]
+
 private lemma doubleStar_treeEdgeSide_mid_right :
     (SimpleGraph.doubleStar 2 2).treeEdgeSide (.inr none) (.inl none) = {x | !x.isLeft} := by
   rw [← (SimpleGraph.isTree_doubleStar 2 2).compl_treeEdgeSide (by simp),
     doubleStar_treeEdgeSide_mid_left]; ext; simp
+
 private lemma doubleStar_treeEdgeSide_leaf {x y : DSV}
     (hx : (SimpleGraph.doubleStar 2 2).IsLeaf x) (hxy : (SimpleGraph.doubleStar 2 2).Adj x y) :
     (SimpleGraph.doubleStar 2 2).treeEdgeSide x y = {x} := by
   have he : (SimpleGraph.doubleStar 2 2).neighborSet x \ {y} = ∅ :=
     Set.eq_empty_of_forall_notMem fun _ hw ↦ hw.2 (hx.eq_of_adj hw.1 hxy)
   rw [(SimpleGraph.isTree_doubleStar 2 2).treeEdgeSide_eq_singleton_union_biUnion hxy, he]; simp
+
 private def doubleStarLeafMap : Fin 4 → DSV
   | 0 => .inl (some 0) | 1 => .inr (some 0) | 2 => .inr (some 1) | 3 => .inl (some 1)
+
 private lemma doubleStarLeafMap_mem_leafSet (v : Fin 4) :
     doubleStarLeafMap v ∈ (SimpleGraph.doubleStar 2 2).leafSet := by
   fin_cases v <;> exact SimpleGraph.mem_leafSet_iff.mpr (by
     first | exact SimpleGraph.isLeaf_doubleStar_inl_some 2 2 _
           | exact SimpleGraph.isLeaf_doubleStar_inr_some 2 2 _)
+
 private lemma doubleStar_adj_cases {s t : DSV} (h : (SimpleGraph.doubleStar 2 2).Adj s t) :
     (s = .inl none ∧ t = .inr none) ∨ (s = .inr none ∧ t = .inl none) ∨
       (∃ i : Fin 4, (SimpleGraph.doubleStar 2 2).treeEdgeSide s t = {doubleStarLeafMap i}) ∨
@@ -1287,7 +1303,9 @@ private lemma doubleStar_adj_cases {s t : DSV} (h : (SimpleGraph.doubleStar 2 2)
     | exact .inr (.inr (.inl ⟨if i = 0 then 1 else 2,
         by rw [doubleStar_treeEdgeSide_leaf (hR _) h]; fin_cases i <;> rfl⟩))
     | simp at h
+
 private def cycLeafMap : Fin 4 → DSV := doubleStarLeafMap ∘ Equiv.swap (2 : Fin 4) 3
+
 private lemma doubleStar_edgeSideVerts_eq {Γ : SerreGraph.{0, 0}} (eV : Γ.V ≃ Fin 4)
     {f : Fin 4 → DSV} (hf : Function.Injective f) (D : Γ.CarvingDecomposition DSV)
     (hL : D.leafMap = f ∘ eV) {s t : DSV} (i : Fin 4) :
@@ -1297,13 +1315,16 @@ private lemma doubleStar_edgeSideVerts_eq {Γ : SerreGraph.{0, 0}} (eV : Γ.V �
       eV.eq_symm_apply],
     fun h ↦ by ext x; simp [CarvingDecomposition.mem_edgeSideVerts_iff, h, hL, hf.eq_iff,
       eV.eq_symm_apply]⟩
+
 private def bondEnd : Bool → Fin 6 → Fin 4
   | true, 0 | true, 1 | false, 5 => 0 | true, 2 | false, 0 | false, 1 => 1
   | true, 3 | true, 4 | false, 2 => 2 | _, _ => 3
+
 private def bondGraph : SerreGraph.{0, 0} where
   V := Fin 4; E := Fin 6 × Bool; src e := bondEnd e.2 e.1; rev e := (e.1, !e.2)
   rev_rev := by rintro ⟨_, _ | _⟩ <;> rfl
   rev_ne := by rintro ⟨_, _ | _⟩ h <;> simp at h
+
 private lemma induce_connected_triple {Γ : SerreGraph.{u, v}} {U : Set Γ.V} (d₁ d₂ : Γ.E)
     (hmid : Γ.tgt d₁ = Γ.src d₂) (hU : U = {Γ.src d₁, Γ.tgt d₁, Γ.tgt d₂}) :
     (Γ.induce U).Connected := by

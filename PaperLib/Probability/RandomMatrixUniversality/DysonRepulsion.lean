@@ -39,19 +39,23 @@ namespace ProbabilityTheory
 /-- Symmetric part `(1 / 2) • (A + Aᵀ)` of a real `N × N` matrix. -/
 def symmPart {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   (1 / 2 : ℝ) • (A + Aᵀ)
+
 /-- Definitional expansion of `symmPart`. -/
 theorem symmPart_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     symmPart A = (1 / 2 : ℝ) • (A + Aᵀ) := (rfl)
+
 /-- `symmPart A` is always symmetric (`IsHermitian`). -/
 theorem isHermitian_symmPart {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     (symmPart A).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial, symmPart_def,
     Matrix.transpose_smul, Matrix.transpose_add, Matrix.transpose_transpose, add_comm]
+
 /-- On symmetric matrices, `symmPart A = A`. -/
 theorem symmPart_of_isHermitian {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsHermitian) : symmPart A = A := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] at hA
   ext i j; simp only [symmPart_def, Matrix.smul_apply, Matrix.add_apply, hA, smul_eq_mul]; ring
+
 /-- `symmPart` is continuous. -/
 @[fun_prop] theorem continuous_symmPart (N : ℕ) : Continuous (symmPart (N := N)) :=
   continuous_pi fun i ↦ continuous_pi fun j ↦ by
@@ -62,29 +66,35 @@ theorem symmPart_of_isHermitian {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
 /-- Descending eigenvalues `Fin N → ℝ` of `symmPart A`, continuous on all real matrices. -/
 def realSortedEigenvalues {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : Fin N → ℝ :=
   fun i ↦ (isHermitian_symmPart A).eigenvalues₀ (i.cast (Fintype.card_fin N).symm)
+
 /-- Definitional expansion of `realSortedEigenvalues`. -/
 theorem realSortedEigenvalues_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) :
     realSortedEigenvalues A i =
       (isHermitian_symmPart A).eigenvalues₀ (i.cast (Fintype.card_fin N).symm) := (rfl)
+
 /-- On symmetric matrices, `realSortedEigenvalues A i = hA.eigenvalues₀ (i.cast _)`. -/
 theorem realSortedEigenvalues_eq_eigenvalues₀ {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsHermitian) (i : Fin N) :
     realSortedEigenvalues A i = hA.eigenvalues₀ (i.cast (Fintype.card_fin N).symm) := by
   rw [realSortedEigenvalues_def]; congr 1; exact symmPart_of_isHermitian hA
+
 /-- `realSortedEigenvalues A` is antitone (nonincreasing). -/
 theorem realSortedEigenvalues_antitone {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     Antitone (realSortedEigenvalues A) := fun _ _ hij ↦
   (isHermitian_symmPart A).eigenvalues₀_antitone (Fin.le_def.mpr (by simpa using hij))
+
 /-- `realSortedEigenvalues` is continuous on `Matrix (Fin N) (Fin N) ℝ`. -/
 @[fun_prop] theorem continuous_realSortedEigenvalues (N : ℕ) :
     Continuous (realSortedEigenvalues (N := N)) :=
   continuous_pi fun i ↦ (continuous_apply (i.cast (Fintype.card_fin N).symm)).comp
     ((Matrix.continuous_eigenvalues₀ (n := Fin N) (𝕜 := ℝ)).comp
       ((continuous_symmPart N).subtype_mk fun A ↦ isHermitian_symmPart A))
+
 /-- `realSortedEigenvalues` is measurable on `Matrix (Fin N) (Fin N) ℝ`. -/
 @[fun_prop] theorem measurable_realSortedEigenvalues (N : ℕ) :
     Measurable (realSortedEigenvalues (N := N)) :=
   (continuous_realSortedEigenvalues N).measurable
+
 /-- Orthogonal conjugation preserves `realSortedEigenvalues` of symmetric matrices. -/
 theorem realSortedEigenvalues_conj_orthogonal {N : ℕ} {A Q : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsHermitian) (hQ : Q ∈ Matrix.orthogonalGroup (Fin N) ℝ) :
@@ -92,6 +102,7 @@ theorem realSortedEigenvalues_conj_orthogonal {N : ℕ} {A Q : Matrix (Fin N) (F
   funext i
   rw [realSortedEigenvalues_eq_eigenvalues₀ (isHermitian_conj_orthogonal hA),
     realSortedEigenvalues_eq_eigenvalues₀ hA, eigenvalues₀_conj_orthogonal hA hQ]
+
 /-- Nonnegative scalar multiplication scales `realSortedEigenvalues` linearly. -/
 theorem realSortedEigenvalues_smul_of_nonneg {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsHermitian) {c : ℝ} (hc : 0 ≤ c) (i : Fin N) :
@@ -134,12 +145,14 @@ theorem realSortedEigenvalues_smul_of_nonneg {N : ℕ} {A : Matrix (Fin N) (Fin 
         simp_rw [decide_eq_true_eq, ← List.sortedGE_iff_pairwise]
         exact hanti.sortedGE_ofFn)
     exact congrFun hfun _
+
 /-- Weyl's inequality for `realSortedEigenvalues` of symmetric matrices. -/
 theorem abs_realSortedEigenvalues_sub_le_norm {N : ℕ} {A B : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (i : Fin N) :
     |realSortedEigenvalues A i - realSortedEigenvalues B i| ≤ ‖A - B‖ := by
   rw [realSortedEigenvalues_eq_eigenvalues₀ hA, realSortedEigenvalues_eq_eigenvalues₀ hB]
   exact hA.abs_eigenvalues₀_sub_le_norm hB _
+
 /-- Operator-norm bound on each eigenvalue: `|realSortedEigenvalues A i| ≤ ‖A‖`. -/
 theorem abs_realSortedEigenvalues_le_norm {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsHermitian) (i : Fin N) : |realSortedEigenvalues A i| ≤ ‖A‖ := by
@@ -366,12 +379,14 @@ def measurableEigenbasis {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fi
   if ∀ k l : Fin N, k < l → realSortedEigenvalues A l < realSortedEigenvalues A k then
     Matrix.of fun i k ↦ unitEigenvec A k i
   else 1
+
 /-- Definitional expansion of `measurableEigenbasis`. -/
 theorem measurableEigenbasis_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     measurableEigenbasis A =
       if ∀ k l : Fin N, k < l → realSortedEigenvalues A l < realSortedEigenvalues A k then
         Matrix.of fun i k ↦ unitEigenvec A k i
       else 1 := (rfl)
+
 /-- `measurableEigenbasis` is measurable on `Matrix (Fin N) (Fin N) ℝ`. -/
 @[fun_prop] theorem measurable_measurableEigenbasis (N : ℕ) :
     Measurable (measurableEigenbasis (N := N)) := by
@@ -392,6 +407,7 @@ theorem measurableEigenbasis_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     Measurable.of_eval fun i ↦ Measurable.of_eval fun k ↦
       (measurable_pi_apply i).comp (measurable_unitEigenvec N k)
   exact Measurable.ite hopen.measurableSet hraw measurable_const
+
 /-- Diagonalization and orthogonality of `measurableEigenbasis` on symmetric matrices with simple
 (`StrictAnti`) spectrum. -/
 theorem measurableEigenbasis_diag {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} (hA : A.IsHermitian)
@@ -468,6 +484,7 @@ theorem measurableEigenbasis_diag {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} (hA
   rw [horth k l]; split_ifs with hkl
   · subst hkl; ring
   · ring
+
 /-- For EVERY real matrix `A`, `measurableEigenbasis A ∈ Matrix.orthogonalGroup (Fin N) ℝ`. -/
 theorem measurableEigenbasis_mem_orthogonalGroup {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     measurableEigenbasis A ∈ Matrix.orthogonalGroup (Fin N) ℝ := by
@@ -490,18 +507,22 @@ theorem measurableEigenbasis_mem_orthogonalGroup {N : ℕ} (A : Matrix (Fin N) (
 /-- Real symmetric `N × N` matrix built from upper-triangular coordinates `GoeUpTri N → ℝ`. -/
 def symmRealMatrixOfCoords {N : ℕ} (x : GoeUpTri N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ if h : i ≤ j then x ⟨(i, j), h⟩ else x ⟨(j, i), (lt_of_not_ge h).le⟩
+
 /-- Definitional expansion of `symmRealMatrixOfCoords`. -/
 theorem symmRealMatrixOfCoords_def {N : ℕ} (x : GoeUpTri N → ℝ) :
     symmRealMatrixOfCoords x = Matrix.of fun i j ↦
       if h : i ≤ j then x ⟨(i, j), h⟩ else x ⟨(j, i), (lt_of_not_ge h).le⟩ := (rfl)
+
 /-- Upper-triangular entry evaluation of `symmRealMatrixOfCoords`. -/
 @[simp] theorem symmRealMatrixOfCoords_apply_of_le {N : ℕ} (x : GoeUpTri N → ℝ)
     {i j : Fin N} (hij : i ≤ j) : symmRealMatrixOfCoords x i j = x ⟨(i, j), hij⟩ := by
   simp [symmRealMatrixOfCoords_def, hij]
+
 /-- Lower-triangular entry evaluation of `symmRealMatrixOfCoords`. -/
 theorem symmRealMatrixOfCoords_apply_of_gt {N : ℕ} (x : GoeUpTri N → ℝ)
     {i j : Fin N} (hji : j < i) : symmRealMatrixOfCoords x i j = x ⟨(j, i), hji.le⟩ := by
   simp [symmRealMatrixOfCoords_def, not_le.mpr hji]
+
 /-- `symmRealMatrixOfCoords x` is always symmetric (`IsHermitian`). -/
 theorem isHermitian_symmRealMatrixOfCoords {N : ℕ} (x : GoeUpTri N → ℝ) :
     (symmRealMatrixOfCoords x).IsHermitian := by
@@ -511,6 +532,7 @@ theorem isHermitian_symmRealMatrixOfCoords {N : ℕ} (x : GoeUpTri N → ℝ) :
   · rw [symmRealMatrixOfCoords_apply_of_gt _ hij, symmRealMatrixOfCoords_apply_of_le _ hij.le]
   · rfl
   · rw [symmRealMatrixOfCoords_apply_of_le _ hji.le, symmRealMatrixOfCoords_apply_of_gt _ hji]
+
 /-- Casting `symmRealMatrixOfCoords x` to `ℂ` yields `symmMatrixOfCoords x`. -/
 theorem map_ofReal_symmRealMatrixOfCoords {N : ℕ} (x : GoeUpTri N → ℝ) :
     (symmRealMatrixOfCoords x).map Complex.ofReal = symmMatrixOfCoords x := by
@@ -519,6 +541,7 @@ theorem map_ofReal_symmRealMatrixOfCoords {N : ℕ} (x : GoeUpTri N → ℝ) :
   · simp [symmRealMatrixOfCoords_apply_of_le x h, symmMatrixOfCoords_apply_of_le x h]
   · have hji : j < i := lt_of_not_ge h
     simp [symmRealMatrixOfCoords_apply_of_gt x hji, symmMatrixOfCoords_apply_of_gt x hji]
+
 /-- `symmRealMatrixOfCoords` is continuous. -/
 @[fun_prop] theorem continuous_symmRealMatrixOfCoords (N : ℕ) :
     Continuous (symmRealMatrixOfCoords (N := N)) :=
@@ -531,26 +554,32 @@ theorem map_ofReal_symmRealMatrixOfCoords {N : ℕ} (x : GoeUpTri N → ℝ) :
 and off-diagonal variance `1 / N` (exact real part of `gaussianEnsemble 1 N g`). -/
 def goeScaledMatrix (N : ℕ) (g : Fin N × Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Real.sqrt (2 / (N : ℝ)) • goeRealMatrix N g
+
 /-- Definitional expansion of `goeScaledMatrix`. -/
 theorem goeScaledMatrix_def (N : ℕ) (g : Fin N × Fin N → ℝ) :
     goeScaledMatrix N g = Real.sqrt (2 / (N : ℝ)) • goeRealMatrix N g := (rfl)
+
 /-- `goeScaledMatrix N g` is symmetric (`IsHermitian`). -/
 theorem isHermitian_goeScaledMatrix (N : ℕ) (g : Fin N × Fin N → ℝ) :
     (goeScaledMatrix N g).IsHermitian :=
   (isHermitian_goeRealMatrix N g).smul (by simp [IsSelfAdjoint])
+
 /-- Casting `goeScaledMatrix N g` to `ℂ` equals `gaussianEnsemble 1 N g`. -/
 theorem map_ofReal_goeScaledMatrix (N : ℕ) (g : Fin N × Fin N → ℝ) :
     (goeScaledMatrix N g).map Complex.ofReal = gaussianEnsemble 1 N g := by
   rw [gaussianEnsemble_one_eq_smul_map_goeRealMatrix, goeScaledMatrix_def]
   ext i j; simp
+
 private lemma measurable_const_smul_matrix {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {f : Ω → Matrix (Fin N) (Fin N) ℝ} (c : ℝ) (hf : Measurable f) :
     Measurable (fun ω ↦ c • f ω) :=
   Measurable.of_eval fun i ↦ Measurable.of_eval fun j ↦
     measurable_const.mul ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hf))
+
 /-- `goeScaledMatrix N` is measurable. -/
 @[fun_prop] theorem measurable_goeScaledMatrix (N : ℕ) : Measurable (goeScaledMatrix N) :=
   measurable_const_smul_matrix _ (measurable_goeRealMatrix N)
+
 /-- Orthogonal invariance of `goeScaledMatrix N` under `gaussianMatrixMeasure N`. -/
 theorem map_conj_goeScaledMatrix (N : ℕ) {Q : Matrix (Fin N) (Fin N) ℝ}
     (hQ : Q ∈ Matrix.orthogonalGroup (Fin N) ℝ) :
@@ -567,6 +596,7 @@ theorem map_conj_goeScaledMatrix (N : ℕ) {Q : Matrix (Fin N) (Fin N) ℝ}
     (measurable_const.mul (measurable_goeRealMatrix N)).mul measurable_const
   rw [hcomp, hcomp2, ← Measure.map_map hsc_m hm_conj,
     ← Measure.map_map hsc_m (measurable_goeRealMatrix N), map_conj_goeRealMatrix N hQ]
+
 /-- Sign symmetry of `goeScaledMatrix N`: `-goeScaledMatrix N g` has the same law as
 `goeScaledMatrix N g`. -/
 theorem map_neg_goeScaledMatrix (N : ℕ) :
@@ -590,6 +620,7 @@ theorem map_neg_goeScaledMatrix (N : ℕ) :
     · simp only [goeRealMatrix_apply_self _ i, Pi.neg_apply, mul_neg]
     · simp [goeRealMatrix_apply_of_gt _ hji]; ring
   rw [hlin, ← Measure.map_map (measurable_goeScaledMatrix N) measurable_neg, hneg_id]
+
 /-- Exact real pushforward identity: `(gaussEnsembleMeasure (goeVarianceMatrix N)).map
 symmRealMatrixOfCoords = (gaussianMatrixMeasure N).map (goeScaledMatrix N)`. -/
 theorem gaussEnsembleMeasure_goe_map_real_eq (N : ℕ) :
@@ -614,6 +645,7 @@ theorem gaussEnsembleMeasure_goe_map_real_eq (N : ℕ) :
     rw [this]; exact hm_ofR.comp (measurable_goeScaledMatrix N)
   rw [← h1, ← h2, ← Measure.map_map hm_re (continuous_symmMatrixOfCoords N).measurable,
     ← Measure.map_map hm_re hmeas_g, gaussEnsembleMeasure_goe_map_eq N]
+
 /-- Exact entry first and second moments of `goeScaledMatrix N` under `gaussianMatrixMeasure N`. -/
 theorem goeScaledMatrix_entry_moments {N : ℕ} (hN : 1 ≤ N) (i j : Fin N) :
     (∫ g, goeScaledMatrix N g i j ∂gaussianMatrixMeasure N = 0) ∧

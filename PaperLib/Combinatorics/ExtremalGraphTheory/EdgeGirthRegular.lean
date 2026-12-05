@@ -118,6 +118,7 @@ lemma edgeCycleCountOfLength_eq_zero_of_lt_egirth {G : SimpleGraph V} {g : ℕ}
 
 @[simp, grind =] lemma edgeCycleCountOfLength_bot (g : ℕ) (e : Sym2 V) :
     (⊥ : SimpleGraph V).edgeCycleCountOfLength g e = 0 := by simp [edgeCycleCountOfLength_def]
+
 @[simp, grind =] lemma edgeCycleCountOfLength_diag (G : SimpleGraph V) (g : ℕ) (v : V) :
     G.edgeCycleCountOfLength g s(v, v) = 0 := by simp [edgeCycleCountOfLength_def]
 

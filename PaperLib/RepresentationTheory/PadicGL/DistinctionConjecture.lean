@@ -54,6 +54,7 @@ $\pi \simeq \sigma_1 \times \sigma_2$ via $\mathrm{GL}_{2n+1}(F) \simeq \mathrm{
     (σ₂.1.rep.IsIrreducible ∧ IsTempered σ₂.1.rep) ∧
     Nonempty (π.Equiv ((parabolicInd σ₁.1.rep σ₂.1.rep).comp
       (glCastEquiv (show 2 * n + 1 = n + (n + 1) by omega)).toMonoidHom))
+
 public lemma isInducedFromHalfBlocks_def (n : ℕ) {V : Type*} [AddCommGroup V] [Module ℂ V]
     (π : Representation ℂ (GL (Fin (2 * n + 1)) F) V) :
     IsInducedFromHalfBlocks F n π =
@@ -62,6 +63,7 @@ public lemma isInducedFromHalfBlocks_def (n : ℕ) {V : Type*} [AddCommGroup V] 
         (σ₂.1.rep.IsIrreducible ∧ IsTempered σ₂.1.rep) ∧
         Nonempty (π.Equiv ((parabolicInd σ₁.1.rep σ₂.1.rep).comp
           (glCastEquiv (show 2 * n + 1 = n + (n + 1) by omega)).toMonoidHom))) := rfl
+
 public theorem isInducedFromHalfBlocks_iff (n : ℕ) {V : Type*}
     [AddCommGroup V] [Module ℂ V] (π : Representation ℂ (GL (Fin (2 * n + 1)) F) V) :
     IsInducedFromHalfBlocks F n π ↔
@@ -133,12 +135,14 @@ from half-blocks. -/
     π.1.rep.IsIrreducible ∧ IsTempered π.1.rep →
     IsTrivDistinguished (antiDiagSymplecticOdd F n) π.1.rep →
     IsInducedFromHalfBlocks F n π.1.rep
+
 public lemma oddTemperedSymplecticDistinctionAt_def (n : ℕ) :
     OddTemperedSymplecticDistinctionAt F n =
       (∀ π : SmoothGLRep F (2 * n + 1),
         π.1.rep.IsIrreducible ∧ IsTempered π.1.rep →
         IsTrivDistinguished (antiDiagSymplecticOdd F n) π.1.rep →
         IsInducedFromHalfBlocks F n π.1.rep) := rfl
+
 public theorem oddTemperedSymplecticDistinctionAt_iff (n : ℕ) :
     OddTemperedSymplecticDistinctionAt F n ↔
       ∀ π : SmoothGLRep F (2 * n + 1),
@@ -151,9 +155,11 @@ $\mathrm{Sp}_{2n}(F)$-distinguished smooth irreducible tempered representation o
 $\mathrm{GL}_{2n+1}(F)$ is induced from half-blocks. -/
 @[expose] public def OddTemperedSymplecticDistinctionConjecture : Prop :=
   ∀ n : ℕ, 3 ≤ n → OddTemperedSymplecticDistinctionAt F n
+
 public lemma oddTemperedSymplecticDistinctionConjecture_def :
     OddTemperedSymplecticDistinctionConjecture F =
       (∀ n : ℕ, 3 ≤ n → OddTemperedSymplecticDistinctionAt F n) := rfl
+
 public theorem oddTemperedSymplecticDistinctionConjecture_iff :
     OddTemperedSymplecticDistinctionConjecture F ↔
       ∀ n : ℕ, 3 ≤ n → OddTemperedSymplecticDistinctionAt F n := Iff.rfl
@@ -161,9 +167,11 @@ public theorem oddTemperedSymplecticDistinctionConjecture_iff :
 /-- All-ranks form ($n \ge 1$) of the odd tempered symplectic distinction necessity statement. -/
 @[expose] public def OddTemperedSymplecticDistinctionAllRanks : Prop :=
   ∀ n : ℕ, 1 ≤ n → OddTemperedSymplecticDistinctionAt F n
+
 public lemma oddTemperedSymplecticDistinctionAllRanks_def :
     OddTemperedSymplecticDistinctionAllRanks F =
       (∀ n : ℕ, 1 ≤ n → OddTemperedSymplecticDistinctionAt F n) := rfl
+
 public theorem oddTemperedSymplecticDistinctionAllRanks_iff_forall :
     OddTemperedSymplecticDistinctionAllRanks F ↔
       ∀ n : ℕ, 1 ≤ n → OddTemperedSymplecticDistinctionAt F n := Iff.rfl

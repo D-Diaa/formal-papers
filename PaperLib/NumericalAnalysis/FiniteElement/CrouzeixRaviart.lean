@@ -91,6 +91,7 @@ noncomputable def simplexAffineBasis (T : Affine.Simplex ℝ (EuclideanSpace ℝ
 
 theorem simplexAffineBasis_def (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     (simplexAffineBasis T : Fin (d + 1) → EuclideanSpace ℝ (Fin d)) = T.points := rfl
+
 @[simp, grind =] theorem simplexAffineBasis_apply
     (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) (i : Fin (d + 1)) :
     simplexAffineBasis T i = T.points i := rfl
@@ -126,11 +127,13 @@ noncomputable def barycentricCoord (T : Affine.Simplex ℝ (EuclideanSpace ℝ (
 
 theorem barycentricCoord_def (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (i : Fin (d + 1)) : barycentricCoord T i = (simplexAffineBasis T).coord i := rfl
+
 @[simp, grind =] theorem barycentricCoord_apply_vertex
     (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) (i j : Fin (d + 1)) :
     barycentricCoord T i (T.points j) = if i = j then 1 else 0 := by
   simpa only [barycentricCoord_def, simplexAffineBasis_apply] using
     (simplexAffineBasis T).coord_apply i j
+
 @[simp] theorem sum_barycentricCoord (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (x : EuclideanSpace ℝ (Fin d)) : ∑ i : Fin (d + 1), barycentricCoord T i x = 1 :=
   (simplexAffineBasis T).sum_coord_apply_eq_one x
@@ -254,6 +257,7 @@ noncomputable def crBasis (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d
 theorem crBasis_def (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) (i : Fin (d + 1)) :
     crBasis T i =
       AffineMap.const ℝ (EuclideanSpace ℝ (Fin d)) (1 : ℝ) - (d : ℝ) • barycentricCoord T i := rfl
+
 @[grind =] theorem crBasis_apply (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (i : Fin (d + 1)) (x : EuclideanSpace ℝ (Fin d)) :
     crBasis T i x = 1 - (d : ℝ) * barycentricCoord T i x := rfl
@@ -338,9 +342,11 @@ noncomputable def crEvalEquiv [NeZero d] (T : Affine.Simplex ℝ (EuclideanSpace
 theorem crEvalEquiv_def [NeZero d] (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (p : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ) :
     crEvalEquiv T p = fun i ↦ p (crFaceBarycenter T i) := rfl
+
 @[simp, grind =] theorem crEvalEquiv_apply [NeZero d]
     (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) (p : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ)
     (i : Fin (d + 1)) : crEvalEquiv T p i = p (crFaceBarycenter T i) := rfl
+
 @[simp, grind =] theorem crEvalEquiv_symm_apply [NeZero d]
     (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) (c : Fin (d + 1) → ℝ) :
     (crEvalEquiv T).symm c = ∑ i : Fin (d + 1), c i • crBasis T i := rfl
@@ -365,10 +371,12 @@ theorem localCRInterpolant_def (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 
     (faceAvgs : Fin (d + 1) → E) :
     (localCRInterpolant T faceAvgs : EuclideanSpace ℝ (Fin d) → E) =
       fun x ↦ ∑ i : Fin (d + 1), crBasis T i x • faceAvgs i := rfl
+
 @[grind =] theorem localCRInterpolant_apply
     (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) (faceAvgs : Fin (d + 1) → E)
     (x : EuclideanSpace ℝ (Fin d)) :
     localCRInterpolant T faceAvgs x = ∑ i : Fin (d + 1), crBasis T i x • faceAvgs i := rfl
+
 @[simp] theorem localCRInterpolant_linear_apply
     (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) (faceAvgs : Fin (d + 1) → E)
     (v : EuclideanSpace ℝ (Fin d)) :
@@ -376,18 +384,22 @@ theorem localCRInterpolant_def (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 
       ∑ i : Fin (d + 1), (crBasis T i).linear v • faceAvgs i := by
   change (∑ i : Fin (d + 1), (crBasis T i).linear.smulRight (faceAvgs i)) v = _
   simp only [LinearMap.sum_apply, LinearMap.smulRight_apply]
+
 @[simp] theorem localCRInterpolant_zero (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     localCRInterpolant T (0 : Fin (d + 1) → E) = 0 := by ext x; simp [localCRInterpolant_apply]
+
 @[simp] theorem localCRInterpolant_add (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (u v : Fin (d + 1) → E) :
     localCRInterpolant T (u + v) = localCRInterpolant T u + localCRInterpolant T v := by
   ext x; simp only [localCRInterpolant_apply, Pi.add_apply, smul_add, Finset.sum_add_distrib,
     FunLike.coe_add]
+
 @[simp] theorem localCRInterpolant_smul (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (c : ℝ) (u : Fin (d + 1) → E) :
     localCRInterpolant T (c • u) = c • localCRInterpolant T u := by
   ext x; simp only [localCRInterpolant_apply, Pi.smul_apply, smul_comm _ c, ← Finset.smul_sum,
     FunLike.coe_smul]
+
 @[simp] theorem localCRInterpolant_const (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (a : E) :
     localCRInterpolant T (fun _ ↦ a) = AffineMap.const ℝ (EuclideanSpace ℝ (Fin d)) a := by
@@ -435,6 +447,7 @@ noncomputable def affineGrad (p : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ) :
 
 theorem affineGrad_def (p : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ) :
     affineGrad p = WithLp.toLp 2 (fun j : Fin d ↦ p.linear (EuclideanSpace.single j (1 : ℝ))) := rfl
+
 @[simp, grind =] theorem affineGrad_ofLp (p : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ) (j : Fin d) :
     (affineGrad p).ofLp j = p.linear (EuclideanSpace.single j (1 : ℝ)) := rfl
 
@@ -457,10 +470,13 @@ theorem inner_affineGrad_sub (p : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ)
 
 @[simp] theorem affineGrad_zero :
     affineGrad (0 : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ) = 0 := by ext j; simp
+
 @[simp] theorem affineGrad_add (p q : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ) :
     affineGrad (p + q) = affineGrad p + affineGrad q := by ext j; simp
+
 @[simp] theorem affineGrad_smul (c : ℝ) (p : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ) :
     affineGrad (c • p) = c • affineGrad p := by ext j; simp
+
 @[simp] theorem affineGrad_const (c : ℝ) :
     affineGrad (AffineMap.const ℝ (EuclideanSpace ℝ (Fin d)) c) = 0 := by ext j; simp
 
@@ -480,15 +496,19 @@ noncomputable def affineGradMatrix
 theorem affineGradMatrix_def (ψ : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] EuclideanSpace ℝ (Fin d)) :
     affineGradMatrix ψ =
       Matrix.of fun r c ↦ (ψ.linear (EuclideanSpace.single c (1 : ℝ))).ofLp r := rfl
+
 @[simp, grind =] theorem affineGradMatrix_apply
     (ψ : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] EuclideanSpace ℝ (Fin d)) (r c : Fin d) :
     affineGradMatrix ψ r c = (ψ.linear (EuclideanSpace.single c (1 : ℝ))).ofLp r := rfl
+
 @[simp] theorem affineGradMatrix_zero :
     affineGradMatrix (0 : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] EuclideanSpace ℝ (Fin d)) = 0 := by
   ext r c; simp
+
 @[simp] theorem affineGradMatrix_add
     (ψ φ : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] EuclideanSpace ℝ (Fin d)) :
     affineGradMatrix (ψ + φ) = affineGradMatrix ψ + affineGradMatrix φ := by ext r c; simp
+
 @[simp] theorem affineGradMatrix_smul (c : ℝ)
     (ψ : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] EuclideanSpace ℝ (Fin d)) :
     affineGradMatrix (c • ψ) = c • affineGradMatrix ψ := by ext r c; simp
@@ -505,6 +525,7 @@ noncomputable def affineComp (ψ : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] Euclid
 @[simp, grind =] theorem affineComp_apply
     (ψ : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] EuclideanSpace ℝ (Fin d)) (r : Fin d)
     (x : EuclideanSpace ℝ (Fin d)) : affineComp ψ r x = (ψ x).ofLp r := rfl
+
 theorem affineGradMatrix_row_eq_affineGrad
     (ψ : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] EuclideanSpace ℝ (Fin d)) (r c : Fin d) :
     affineGradMatrix ψ r c = (affineGrad (affineComp ψ r)).ofLp c := rfl
@@ -670,29 +691,42 @@ namespace LocalMatrixRT0
 variable {d : ℕ}
 
 instance : Zero (LocalMatrixRT0 d) := ⟨⟨0, 0⟩⟩
+
 instance : Add (LocalMatrixRT0 d) :=
   ⟨fun τ₁ τ₂ ↦ ⟨τ₁.constPart + τ₂.constPart, τ₁.linearCoeff + τ₂.linearCoeff⟩⟩
+
 instance : Neg (LocalMatrixRT0 d) := ⟨fun τ ↦ ⟨-τ.constPart, -τ.linearCoeff⟩⟩
+
 instance : Sub (LocalMatrixRT0 d) :=
   ⟨fun τ₁ τ₂ ↦ ⟨τ₁.constPart - τ₂.constPart, τ₁.linearCoeff - τ₂.linearCoeff⟩⟩
+
 instance : SMul ℝ (LocalMatrixRT0 d) :=
   ⟨fun c τ ↦ ⟨c • τ.constPart, c • τ.linearCoeff⟩⟩
 
 @[simp, grind =] theorem zero_constPart : (0 : LocalMatrixRT0 d).constPart = 0 := rfl
+
 @[simp, grind =] theorem zero_linearCoeff : (0 : LocalMatrixRT0 d).linearCoeff = 0 := rfl
+
 @[simp, grind =] theorem add_constPart (τ₁ τ₂ : LocalMatrixRT0 d) :
     (τ₁ + τ₂).constPart = τ₁.constPart + τ₂.constPart := rfl
+
 @[simp, grind =] theorem add_linearCoeff (τ₁ τ₂ : LocalMatrixRT0 d) :
     (τ₁ + τ₂).linearCoeff = τ₁.linearCoeff + τ₂.linearCoeff := rfl
+
 @[simp, grind =] theorem neg_constPart (τ : LocalMatrixRT0 d) : (-τ).constPart = -τ.constPart := rfl
+
 @[simp, grind =] theorem neg_linearCoeff (τ : LocalMatrixRT0 d) :
     (-τ).linearCoeff = -τ.linearCoeff := rfl
+
 @[simp, grind =] theorem sub_constPart (τ₁ τ₂ : LocalMatrixRT0 d) :
     (τ₁ - τ₂).constPart = τ₁.constPart - τ₂.constPart := rfl
+
 @[simp, grind =] theorem sub_linearCoeff (τ₁ τ₂ : LocalMatrixRT0 d) :
     (τ₁ - τ₂).linearCoeff = τ₁.linearCoeff - τ₂.linearCoeff := rfl
+
 @[simp, grind =] theorem smul_constPart (c : ℝ) (τ : LocalMatrixRT0 d) :
     (c • τ).constPart = c • τ.constPart := rfl
+
 @[simp, grind =] theorem smul_linearCoeff (c : ℝ) (τ : LocalMatrixRT0 d) :
     (c • τ).linearCoeff = c • τ.linearCoeff := rfl
 
@@ -722,9 +756,11 @@ def eval (τ : LocalMatrixRT0 d) (center x : EuclideanSpace ℝ (Fin d)) :
 theorem eval_def (τ : LocalMatrixRT0 d) (center x : EuclideanSpace ℝ (Fin d)) :
     τ.eval center x =
       Matrix.of fun r c ↦ τ.constPart r c + τ.linearCoeff r * (x.ofLp c - center.ofLp c) := rfl
+
 @[simp, grind =] theorem eval_apply (τ : LocalMatrixRT0 d) (center x : EuclideanSpace ℝ (Fin d))
     (r c : Fin d) :
     τ.eval center x r c = τ.constPart r c + τ.linearCoeff r * (x.ofLp c - center.ofLp c) := rfl
+
 @[simp] theorem eval_self (τ : LocalMatrixRT0 d) (center : EuclideanSpace ℝ (Fin d)) :
     τ.eval center center = τ.constPart := by ext r c; simp
 
@@ -732,14 +768,20 @@ theorem eval_def (τ : LocalMatrixRT0 d) (center x : EuclideanSpace ℝ (Fin d))
 def rowDiv (τ : LocalMatrixRT0 d) : Fin d → ℝ := (d : ℝ) • τ.linearCoeff
 
 theorem rowDiv_def (τ : LocalMatrixRT0 d) : τ.rowDiv = (d : ℝ) • τ.linearCoeff := rfl
+
 @[simp, grind =] theorem rowDiv_apply (τ : LocalMatrixRT0 d) (r : Fin d) :
     τ.rowDiv r = (d : ℝ) * τ.linearCoeff r := rfl
+
 @[simp] theorem rowDiv_zero : (0 : LocalMatrixRT0 d).rowDiv = 0 := by ext r; simp
+
 @[simp] theorem rowDiv_add (τ₁ τ₂ : LocalMatrixRT0 d) :
     (τ₁ + τ₂).rowDiv = τ₁.rowDiv + τ₂.rowDiv := by ext r; simp [mul_add]
+
 @[simp] theorem rowDiv_sub (τ₁ τ₂ : LocalMatrixRT0 d) :
     (τ₁ - τ₂).rowDiv = τ₁.rowDiv - τ₂.rowDiv := by ext r; simp [mul_sub]
+
 @[simp] theorem rowDiv_neg (τ : LocalMatrixRT0 d) : (-τ).rowDiv = -τ.rowDiv := by ext r; simp
+
 @[simp] theorem rowDiv_smul (c : ℝ) (τ : LocalMatrixRT0 d) :
     (c • τ).rowDiv = c • τ.rowDiv := by ext r; simp [mul_left_comm]
 
@@ -754,6 +796,7 @@ theorem normalTrace_def (τ : LocalMatrixRT0 d) (center xFace normal : Euclidean
     τ.normalTrace center xFace normal =
       τ.constPart.mulVec normal.ofLp +
         (∑ j : Fin d, (xFace.ofLp j - center.ofLp j) * normal.ofLp j) • τ.linearCoeff := rfl
+
 @[simp, grind =] theorem normalTrace_apply (τ : LocalMatrixRT0 d)
     (center xFace normal : EuclideanSpace ℝ (Fin d)) (r : Fin d) :
     τ.normalTrace center xFace normal r =
@@ -842,6 +885,7 @@ theorem localRT0Inner_symm (vol J : ℝ) (τ₁ τ₂ : LocalMatrixRT0 d) :
 
 @[simp] theorem localRT0Inner_zero_left (vol J : ℝ) (τ : LocalMatrixRT0 d) :
     localRT0Inner vol J 0 τ = 0 := by simp [localRT0Inner_def]
+
 @[simp] theorem localRT0Inner_zero_right (vol J : ℝ) (τ : LocalMatrixRT0 d) :
     localRT0Inner vol J τ 0 = 0 := by simp [localRT0Inner_def]
 
@@ -903,9 +947,11 @@ theorem localRTCRLifting_def (d : ℕ) (vol J : ℝ) (gradV meanPsi : Fin d → 
     (gradPsi : Matrix (Fin d) (Fin d) ℝ) :
     localRTCRLifting d vol J gradV meanPsi gradPsi =
       ⟨gradPsi, ((d : ℝ) * vol / J) • (meanPsi - gradV)⟩ := rfl
+
 @[simp, grind =] theorem localRTCRLifting_constPart (d : ℕ) (vol J : ℝ)
     (gradV meanPsi : Fin d → ℝ) (gradPsi : Matrix (Fin d) (Fin d) ℝ) :
     (localRTCRLifting d vol J gradV meanPsi gradPsi).constPart = gradPsi := rfl
+
 @[simp, grind =] theorem localRTCRLifting_linearCoeff (d : ℕ) (vol J : ℝ)
     (gradV meanPsi : Fin d → ℝ) (gradPsi : Matrix (Fin d) (Fin d) ℝ) :
     (localRTCRLifting d vol J gradV meanPsi gradPsi).linearCoeff =
@@ -1080,8 +1126,10 @@ noncomputable def localCRFromRT0 (d : ℕ) (vol J : ℝ) (τ : LocalMatrixRT0 d)
 
 theorem localCRFromRT0_def (d : ℕ) (vol J : ℝ) (τ : LocalMatrixRT0 d) :
     localCRFromRT0 d vol J τ = (τ.constPart, (J / ((d : ℝ) * vol)) • τ.linearCoeff) := rfl
+
 @[simp, grind =] theorem localCRFromRT0_fst (d : ℕ) (vol J : ℝ) (τ : LocalMatrixRT0 d) :
     (localCRFromRT0 d vol J τ).1 = τ.constPart := rfl
+
 @[simp, grind =] theorem localCRFromRT0_snd (d : ℕ) (vol J : ℝ) (τ : LocalMatrixRT0 d) :
     (localCRFromRT0 d vol J τ).2 = (J / ((d : ℝ) * vol)) • τ.linearCoeff := rfl
 
@@ -1128,6 +1176,7 @@ noncomputable def localRTCREquiv [NeZero d] {vol J : ℝ} (hvol : vol ≠ 0) (hJ
 @[simp, grind =] theorem localRTCREquiv_apply [NeZero d] {vol J : ℝ} (hvol : vol ≠ 0) (hJ : J ≠ 0)
     (p : Matrix (Fin d) (Fin d) ℝ × (Fin d → ℝ)) :
     localRTCREquiv hvol hJ p = localRTCRLifting d vol J 0 p.2 p.1 := rfl
+
 @[simp, grind =] theorem localRTCREquiv_symm_apply [NeZero d] {vol J : ℝ} (hvol : vol ≠ 0)
     (hJ : J ≠ 0) (τ : LocalMatrixRT0 d) :
     (localRTCREquiv hvol hJ).symm τ = localCRFromRT0 d vol J τ := rfl
@@ -1167,8 +1216,10 @@ noncomputable def refTriangle2D : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 2)
 
 @[simp] theorem refTriangle2D_points_zero :
     refTriangle2D.points 0 = WithLp.toLp 2 ![(0 : ℝ), 0] := rfl
+
 @[simp] theorem refTriangle2D_points_one :
     refTriangle2D.points 1 = WithLp.toLp 2 ![(1 : ℝ), 0] := rfl
+
 @[simp] theorem refTriangle2D_points_two :
     refTriangle2D.points 2 = WithLp.toLp 2 ![(0 : ℝ), 1] := rfl
 

@@ -218,6 +218,7 @@ private lemma pos_of_fin_pos {R : ℕ} (k : Fin (if 0 < R then 1 else 0)) : 0 < 
 private def boolSgn {K : Type*} [Ring K] (b : Bool) : K := if b then 1 else -1
 
 @[simp] private lemma boolSgn_true {K : Type*} [Ring K] : (boolSgn true : K) = 1 := rfl
+
 @[simp] private lemma boolSgn_false {K : Type*} [Ring K] : (boolSgn false : K) = -1 := rfl
 
 private lemma boolSgn_le_iff {K : Type*} [Ring K] [PartialOrder K] [IsOrderedRing K]

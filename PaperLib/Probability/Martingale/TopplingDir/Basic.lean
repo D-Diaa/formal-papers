@@ -244,13 +244,19 @@ instance instDiscreteMeasurableSpace : DiscreteMeasurableSpace TopplingDir := �
   | .both => 1
 
 @[simp] theorem deltaL_left : deltaL .left = 1 := rfl
+
 @[simp] theorem deltaL_right : deltaL .right = 0 := rfl
+
 @[simp] theorem deltaL_both : deltaL .both = 1 := rfl
+
 @[simp] theorem deltaR_left : deltaR .left = 0 := rfl
+
 @[simp] theorem deltaR_right : deltaR .right = 1 := rfl
+
 @[simp] theorem deltaR_both : deltaR .both = 1 := rfl
 
 theorem deltaL_le_one (d : TopplingDir) : deltaL d ≤ 1 := by cases d <;> decide
+
 theorem deltaR_le_one (d : TopplingDir) : deltaR d ≤ 1 := by cases d <;> decide
 
 /-- The configuration increment vector in `ℤ^{[[a, b]]}` produced by toppling `v` in direction

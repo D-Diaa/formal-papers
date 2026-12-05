@@ -59,12 +59,17 @@ theorem tgt_def (a : S) : tgt a = a * star a := rfl
 
 theorem src_mem_idempotents (a : S) : src a ∈ idempotents S :=
   star_mul_self_mem_idempotents a
+
 theorem tgt_mem_idempotents (a : S) : tgt a ∈ idempotents S :=
   mul_star_self_mem_idempotents a
+
 @[simp] theorem src_star (a : S) : src (star a) = tgt a := by rw [src_def, tgt_def, star_star]
+
 @[simp] theorem tgt_star (a : S) : tgt (star a) = src a := by rw [tgt_def, src_def, star_star]
+
 @[simp] theorem mul_src (a : S) : a * src a = a := by
   rw [src_def, ← mul_assoc, InverseSemigroup.mul_star_mul_self]
+
 @[simp] theorem tgt_mul (a : S) : tgt a * a = a := by
   rw [tgt_def, InverseSemigroup.mul_star_mul_self]
 
@@ -140,6 +145,7 @@ def srcIdem (a : P) : idempotents P := ⟨src a, src_mem_idempotents a⟩
 def tgtIdem (a : P) : idempotents P := ⟨tgt a, tgt_mem_idempotents a⟩
 
 @[simp] theorem coe_srcIdem (a : P) : (srcIdem a : P) = src a := rfl
+
 @[simp] theorem coe_tgtIdem (a : P) : (tgtIdem a : P) = tgt a := rfl
 
 /-- If $a \le b$ in a pseudogroup, then $b^* a = a^* a$. -/
@@ -494,13 +500,19 @@ instance : FunLike (DistInvSemigroupHom A B) A B where
 
 @[ext] theorem ext {f g : DistInvSemigroupHom A B} (h : ∀ x, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 @[simp] theorem coe_mk (f : A → B) (hmul hone hzero hinf hsup) :
     ⇑(mk f hmul hone hzero hinf hsup) = f := rfl
+
 @[simp] theorem toFun_eq_coe (f : DistInvSemigroupHom A B) : f.toFun = f := rfl
+
 @[simp] theorem map_mul (f : DistInvSemigroupHom A B) (x y : A) : f (x * y) = f x * f y :=
   f.map_mul' x y
+
 @[simp] theorem map_one (f : DistInvSemigroupHom A B) : f 1 = 1 := f.map_one'
+
 @[simp] theorem map_zero (f : DistInvSemigroupHom A B) : f 0 = 0 := f.map_zero'
+
 @[simp] theorem map_inf (f : DistInvSemigroupHom A B) (x y : A) : f (x ⊓ y) = f x ⊓ f y :=
   f.map_inf' x y
 
@@ -571,12 +583,17 @@ instance : FunLike (PseudogroupHom A B) A B where
   coe f := f.toFun; coe_injective f g h := by cases f; cases g; congr
 
 @[ext] theorem ext {f g : PseudogroupHom A B} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp] theorem coe_mk (f : A → B) (hmul hone hinf hsSup) :
     ⇑(mk f hmul hone hinf hsSup) = f := rfl
+
 @[simp] theorem toFun_eq_coe (f : PseudogroupHom A B) : f.toFun = f := rfl
+
 @[simp] theorem map_mul (f : PseudogroupHom A B) (x y : A) : f (x * y) = f x * f y :=
   f.map_mul' x y
+
 @[simp] theorem map_one (f : PseudogroupHom A B) : f 1 = 1 := f.map_one'
+
 @[simp] theorem map_inf (f : PseudogroupHom A B) (x y : A) : f (x ⊓ y) = f x ⊓ f y :=
   f.map_inf' x y
 
@@ -646,6 +663,7 @@ scoped instance instStarWithZero (G : Type*) [Group G] : Star (WithZero G) where
   star x := match x with | 0 => 0 | (g : G) => ((g⁻¹ : G) : WithZero G)
 
 @[scoped simp] theorem withZero_star_zero (G : Type*) [Group G] : star (0 : WithZero G) = 0 := rfl
+
 @[scoped simp] theorem withZero_star_coe (G : Type*) [Group G] (g : G) :
     star (g : WithZero G) = ((g⁻¹ : G) : WithZero G) := rfl
 
@@ -711,8 +729,10 @@ scoped instance instPartialOrderWithZero (G : Type*) : PartialOrder (WithZero G)
 
 @[scoped simp] theorem withZero_zero_le {G : Type*} (x : WithZero G) :
     (0 : WithZero G) ≤ x := trivial
+
 @[scoped simp] theorem withZero_coe_le_zero_iff {G : Type*} (g : G) :
     ¬((g : WithZero G) ≤ 0) := id
+
 @[scoped simp] theorem withZero_coe_le_coe_iff {G : Type*} (a b : G) :
     (a : WithZero G) ≤ (b : WithZero G) ↔ a = b := Iff.rfl
 
@@ -849,12 +869,17 @@ instance : PartialOrder (DistInvIdeal A) :=
 
 @[simp] theorem mem_mk {carrier : Set A} {hz hdown hcomp hsup} {x : A} :
     x ∈ mk carrier hz hdown hcomp hsup ↔ x ∈ carrier := Iff.rfl
+
 @[simp] theorem coe_mk {carrier : Set A} {hz hdown hcomp hsup} :
     ((mk carrier hz hdown hcomp hsup : DistInvIdeal A) : Set A) = carrier := rfl
+
 @[simp] theorem zero_mem (I : DistInvIdeal A) : (0 : A) ∈ I := I.zero_mem'
+
 theorem down_closed (I : DistInvIdeal A) {x y : A} (hxy : x ≤ y) (hy : y ∈ I) : x ∈ I :=
   I.down_closed' hxy hy
+
 theorem compatible (I : DistInvIdeal A) : IsCompatibleSet (I : Set A) := I.compatible'
+
 theorem sup_mem (I : DistInvIdeal A) {x y : A} (hx : x ∈ I) (hy : y ∈ I) : x ⊔ y ∈ I :=
   I.sup_mem' hx hy
 

@@ -9,40 +9,37 @@ public import PaperLib.Geometry.Hyperbolic.WeilPetersson.SchottkyDouble
 Develops canonical UHP Fenchel–Nielsen pair-of-pants framings, subsurface core embeddings,
 interior/boundary cuff matching, fixed complementary exterior bordered pieces, exterior geodesic
 arc segments, coordinate-matched cuff-glued doubled-octagon and single-hexagon `π₁` homotopy-word
-predicates, and standard-Lean-axiom openness and strictly positive exterior-length theorems.
+predicates, and openness and strictly positive exterior-length theorems.
 
 ## Main definitions
 
-* `PaperLib.WeilPetersson.pantsShiftA`, `PaperLib.WeilPetersson.pantsShiftC`,
-  `PaperLib.WeilPetersson.IsCanonicalPantsFrame`: canonical UHP pair-of-pants Fenchel–Nielsen
+* `PaperLib.WeilPetersson.IsCanonicalPantsFrame`: canonical UHP pair-of-pants Fenchel–Nielsen
   framing along `cuffA`, seam `β`, and `cuffC`.
-* `PaperLib.WeilPetersson.IsSubsurfaceCoreEmbedding`,
-  `PaperLib.WeilPetersson.IsCollarCuffMatch`: deck-equivariant isometric subsurface embeddings and
-  cuff boundary/interior geodesic matching.
+* `PaperLib.WeilPetersson.IsCollarCuffMatch`: cuff boundary/interior geodesic matching for an
+  embedded pair of pants.
 * `PaperLib.WeilPetersson.CollarExteriorPiece`, `PaperLib.WeilPetersson.InteriorCuffAttachment`,
-  `PaperLib.WeilPetersson.ExteriorGeodesicArc`, `PaperLib.WeilPetersson.ExteriorGeodesicArc.length`:
-  fixed complementary bordered pieces, Fenchel–Nielsen twist gluing attachments, and essential
-  exterior geodesic arcs.
-* `PaperLib.WeilPetersson.octagonStepWord`, `PaperLib.WeilPetersson.octagonPantsClosedWord`,
-  `PaperLib.WeilPetersson.octagonPantsOpenWord`, `PaperLib.WeilPetersson.hexagonPantsStepAux`,
+  `PaperLib.WeilPetersson.ExteriorGeodesicArc`,
+  `PaperLib.WeilPetersson.ExteriorGeodesicArc.length`: fixed complementary bordered pieces,
+  Fenchel–Nielsen twist gluing attachments, and essential exterior geodesic arcs.
+* `PaperLib.WeilPetersson.octagonPantsOpenWord`, `PaperLib.WeilPetersson.hexagonPantsStepAux`,
   `PaperLib.WeilPetersson.hexagonPantsClosedWord`,
   `PaperLib.WeilPetersson.hexagonPantsOpenWord`: `π₁(P)` word evaluators for doubled-octagon and
   single-hexagon walks.
-* `PaperLib.WeilPetersson.IsOctagonExtEndpoint`, `PaperLib.WeilPetersson.IsOctagonExtBridge`,
-  `PaperLib.WeilPetersson.IsOctagonExtChainWord`, `PaperLib.WeilPetersson.IsHexagonExtEndpoint`,
-  `PaperLib.WeilPetersson.IsHexagonExtChainWord`: coordinate-matched cyclic gluing predicates across
-  exterior pieces; `PaperLib.WeilPetersson.IsTightCollarHexagonDecomp`: regime-tight
-  single-hexagon collar decomposition predicate.
+* `PaperLib.WeilPetersson.IsOctagonExtChainWord`, `PaperLib.WeilPetersson.IsHexagonExtEndpoint`,
+  `PaperLib.WeilPetersson.IsHexagonExtChainWord`: coordinate-matched cyclic gluing predicates
+  across exterior pieces.
+* `PaperLib.WeilPetersson.IsTightCollarHexagonDecomp`: regime-tight single-hexagon collar
+  decomposition predicate.
 
 ## Main results
 
 * `PaperLib.WeilPetersson.isOctagonExtChainWord_open`,
   `PaperLib.WeilPetersson.isOctagonExtChainWord_steps_pos`,
   `PaperLib.WeilPetersson.isHexagonExtChainWord_open`,
-  `PaperLib.WeilPetersson.isHexagonExtChainWord_steps_pos`,
-  `PaperLib.WeilPetersson.isTightCollarHexagonDecomp_of_ne`: openness of every collar walk and
-  nonempty strictly positive total exterior arc length in general exterior-glued decompositions
-  under standard Lean axioms.
+  `PaperLib.WeilPetersson.isHexagonExtChainWord_steps_pos`: openness of every collar walk and
+  nonempty strictly positive total exterior arc length in general exterior-glued decompositions.
+* `PaperLib.WeilPetersson.isTightCollarHexagonDecomp_of_ne`: characterization of
+  `IsTightCollarHexagonDecomp` when `(g, n) ≠ (0, 3)`.
 
 ## References
 

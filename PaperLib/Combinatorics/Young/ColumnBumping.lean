@@ -90,6 +90,7 @@ theorem mem_addFirstCol {μ : YoungDiagram} {l i j : ℕ} :
 
 @[simp] theorem mem_addFirstCol_zero {μ : YoungDiagram} {l i : ℕ} :
     (i, 0) ∈ μ.addFirstCol l ↔ i < max l (μ.colLen 0) := by simp [mem_addFirstCol]
+
 @[simp] theorem mem_addFirstCol_succ {μ : YoungDiagram} {l i j : ℕ} :
     (i, j + 1) ∈ μ.addFirstCol l ↔ (i, j) ∈ μ := by simp [mem_addFirstCol]
 
@@ -109,13 +110,16 @@ private theorem rowLen_addFirstCol_max (μ : YoungDiagram) (l i : ℕ) :
 @[simp] theorem rowLen_addFirstCol {μ : YoungDiagram} {l : ℕ} (hl : μ.colLen 0 ≤ l) (i : ℕ) :
     (μ.addFirstCol l).rowLen i = μ.rowLen i + if i < l then 1 else 0 := by
   rw [rowLen_addFirstCol_max, max_eq_left hl]
+
 @[simp] theorem colLen_zero_addFirstCol {μ : YoungDiagram} {l : ℕ} (hl : μ.colLen 0 ≤ l) :
     (μ.addFirstCol l).colLen 0 = l :=
   eq_of_forall_lt_iff fun i ↦ by rw [← mem_iff_lt_colLen, mem_addFirstCol_zero, max_eq_left hl]
+
 @[simp] theorem colLen_succ_addFirstCol (μ : YoungDiagram) (l j : ℕ) :
     (μ.addFirstCol l).colLen (j + 1) = μ.colLen j :=
   eq_of_forall_lt_iff fun i ↦ by
     rw [← mem_iff_lt_colLen, mem_addFirstCol_succ, mem_iff_lt_colLen]
+
 @[simp] theorem card_addFirstCol {μ : YoungDiagram} {l : ℕ} (hl : μ.colLen 0 ≤ l) :
     (μ.addFirstCol l).card = μ.card + l := by
   have hdisj : Disjoint (Finset.range (max l (μ.colLen 0)) ×ˢ ({0} : Finset ℕ))
@@ -173,17 +177,21 @@ theorem IsTableauCols.colShape_def {cols : List (List α)} (h : IsTableauCols co
     {i j : ℕ} : (i, j) ∈ h.colShape ↔ i < (cols.getD j []).length := by
   simp only [colShape, YoungDiagram.mem_transpose, Prod.swap_prod_mk, YoungDiagram.mem_ofRowLens,
     length_map, getElem_map]; by_cases hj : j < cols.length <;> simp [hj]
+
 @[simp] theorem IsTableauCols.colLen_colShape {cols : List (List α)} (h : IsTableauCols cols)
     (j : ℕ) : h.colShape.colLen j = (cols.getD j []).length :=
   le_antisymm
     (not_lt.mp fun hlt ↦ lt_irrefl _ (h.mem_colShape.mp (YoungDiagram.mem_iff_lt_colLen.mpr hlt)))
     (not_lt.mp fun hlt ↦ lt_irrefl _ (YoungDiagram.mem_iff_lt_colLen.mp (h.mem_colShape.mpr hlt)))
+
 @[simp] theorem IsTableauCols.colShape_nil : (isTableauCols_nil (α := α)).colShape = ⊥ := by
   ext ⟨i, j⟩; simp
+
 private theorem IsTableauCols.colLen_zero_tail_le {col : List α} {cols : List (List α)}
     (h : IsTableauCols (col :: cols)) : h.tail.colShape.colLen 0 ≤ col.length := by
   obtain ⟨-, -, hleft, hcols⟩ := isTableauCols_cons.mp h; rw [hcols.colLen_colShape]
   cases cols with | nil => simp | cons _ _ => exact hleft.length_le
+
 theorem IsTableauCols.colShape_cons {col : List α} {cols : List (List α)}
     (h : IsTableauCols (col :: cols)) : h.colShape = h.tail.colShape.addFirstCol col.length := by
   ext ⟨i, j⟩; cases j with
@@ -191,6 +199,7 @@ theorem IsTableauCols.colShape_cons {col : List α} {cols : List (List α)}
     rw [YoungDiagram.mem_cells, YoungDiagram.mem_cells, h.mem_colShape,
       YoungDiagram.mem_addFirstCol_zero, max_eq_left h.colLen_zero_tail_le]; simp
   | succ j => simp [YoungDiagram.mem_addFirstCol_succ]
+
 @[simp] theorem IsTableauCols.rowLen_colShape {cols : List (List α)} (h : IsTableauCols cols)
     (i : ℕ) : h.colShape.rowLen i = cols.countP (fun c ↦ i < c.length) := by
   induction cols with
@@ -198,6 +207,7 @@ theorem IsTableauCols.colShape_cons {col : List α} {cols : List (List α)}
   | cons _ _ ih =>
     rw [h.colShape_cons, YoungDiagram.rowLen_addFirstCol h.colLen_zero_tail_le, ih h.tail,
       countP_cons]; simp
+
 @[simp] theorem IsTableauCols.card_colShape {cols : List (List α)} (h : IsTableauCols cols) :
     h.colShape.card = cols.flatten.length := by
   induction cols with
@@ -240,9 +250,11 @@ theorem reverseColBump_def (y : α) (col : List α) :
 
 @[simp] theorem reverseColBump_nil (y : α) : reverseColBump y [] = ([y], none) := by
   simp [reverseColBump]
+
 @[simp] theorem reverseColBump_snd_eq_none_iff (y : α) (col : List α) :
     (reverseColBump y col).2 = none ↔ ∀ z ∈ col, y < z := by
   simp [reverseColBump, colBump_snd_eq_none_iff]
+
 theorem reverseColBump_of_forall_gt (y : α) (col : List α) (h : ∀ z ∈ col, y < z) :
     reverseColBump y col = (y :: col, none) := by
   have hd : ∀ z ∈ col.reverse.map OrderDual.toDual, z < OrderDual.toDual y := by simpa using h
@@ -311,6 +323,7 @@ theorem exists_set_of_reverseColBump_snd_eq_some {x y : α} {col : List α}
   rw [List.getElem_append_right hdi.le]
   simp only [List.getElem_cons, show i - before.length ≠ 0 by omega, ↓reduceDIte]
   exact hgt _ (List.getElem_mem _)
+
 theorem reverseColBump_perm (y : α) (col : List α) :
     ((reverseColBump y col).1 ++ (reverseColBump y col).2.toList).Perm (y :: col) := by
   dsimp only [reverseColBump]
@@ -318,9 +331,11 @@ theorem reverseColBump_perm (y : α) (col : List α) :
     (List.Perm.trans ?_ ((List.reverse_perm col).cons y))
   simpa [Option.toList_map] using
     (colBump_perm (OrderDual.toDual y) (col.reverse.map OrderDual.toDual)).map OrderDual.ofDual
+
 theorem length_reverseColBump (y : α) (col : List α) :
     (reverseColBump y col).1.length + (reverseColBump y col).2.toList.length =
       col.length + 1 := by simpa using (reverseColBump_perm y col).length_eq
+
 theorem sortedLT_reverseColBump (y : α) {col : List α} (hcol : col.SortedLT) :
     (reverseColBump y col).1.SortedLT := by
   cases hs : (reverseColBump y col).2 with
@@ -369,12 +384,15 @@ theorem colInsertRow_def (x : α) (cols : List (List α)) :
   cases cols <;> rfl
 
 @[simp] theorem colInsertRow_nil (x : α) : colInsertRow x [] = 0 := (rfl)
+
 theorem colInsertRow_cons (x : α) (col : List α) (cols : List (List α)) :
     colInsertRow x (col :: cols) =
       (colBump x col).2.elim col.length (colInsertRow · cols) := (rfl)
+
 theorem colInsertRow_cons_of_eq_none {x : α} {col : List α} (cols : List (List α))
     (h : (colBump x col).2 = none) :
     colInsertRow x (col :: cols) = col.length := by simp [colInsertRow, h]
+
 theorem colInsertRow_cons_of_eq_some {x y : α} {col : List α} (cols : List (List α))
     (h : (colBump x col).2 = some y) :
     colInsertRow x (col :: cols) = colInsertRow y cols := by simp [colInsertRow, h]
@@ -471,6 +489,7 @@ theorem reverseColInsert_def (r : ℕ) (cols : List (List α)) :
 
 @[simp] theorem reverseColInsert_nil (r : ℕ) :
     reverseColInsert r ([] : List (List α)) = ([], none) := (rfl)
+
 theorem reverseColInsert_cons (r : ℕ) (col : List α) (cols : List (List α)) :
     reverseColInsert r (col :: cols) =
       if r < (cols.headD []).length then
@@ -505,10 +524,12 @@ theorem reverseColInsert_colInsert (x : α) {cols : List (List α)} (h : cols.Is
       rw [colInsertCols_cons_of_eq_some cols hb, colInsertRow_cons_of_eq_some cols hb]
       simp only [reverseColInsert, hr_lt, ↓reduceIte, ih y hcols, Option.elim_some]
       simp [reverseColBump_colBump hs hb]
+
 private structure ColReverseStep (L L' : List α) (c : ℕ) (hc : c < L.length) : Prop where
   length_le : L'.length ≤ L.length
   getElem_le : ∀ (i : ℕ) (h₁ : i < L.length) (h₂ : i < L'.length), L[i] ≤ L'[i]
   getElem_ge_of_le : ∀ (j : ℕ) (h₂ : j < L'.length), c ≤ j → L[c] ≤ L'[j]
+
 private theorem colReverseStep_reverseColBump {L R R' : List α} {c : ℕ} {hc : c < R.length}
     (hLR : L.IsColLeft R) (hstep : ColReverseStep R R' c hc) :
     ∃ d, ∃ hd : d < L.length, c ≤ d ∧ (reverseColBump R[c] L).2 = some L[d] ∧
@@ -535,6 +556,7 @@ private theorem colReverseStep_reverseColBump {L R R' : List α} {c : ℕ} {hc :
     · simp only [List.length_set] at h₂; rw [List.getElem_set]; split_ifs
       · exact hLd ▸ hxy
       · exact hLd ▸ hxy.trans (hpost j h₂ (by omega)).le
+
 private theorem exists_reverseColInsert_of_isTableauCols {r : ℕ} {cols : List (List α)}
     (h : cols.IsTableauCols)
     (hk : cols.countP (fun c ↦ r + 1 < c.length) < cols.countP (fun c ↦ r < c.length)) :

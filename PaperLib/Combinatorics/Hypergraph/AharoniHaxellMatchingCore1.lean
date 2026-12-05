@@ -18,16 +18,29 @@ namespace PaperLib.Combinatorics.Hypergraph.AharoniHaxellMatching
 
 This module develops finite hypergraph matchings, vertex covers (pinning sets),
 and rainbow matchings (systems of pairwise disjoint representatives) for a finite
-family of bounded-rank hypergraphs.
+family of bounded-rank hypergraphs, and proves Haxell's alternating-tree
+vertex-cover criterion.
 
-Main results:
-1. Alternating-tree vertex-cover criterion: if every nonempty subfamily `J` has no
-   pinning set of cardinality at most `(2r - 1)(|J| - 1)`, then a rainbow matching
-   exists.
-2. Homological rainbow simplex criterion over `ZMod 2` and matching-complex
-   acyclicity: if every nonempty subfamily `J` satisfies `ν(⋃_{i ∈ J} H_i) > r(|J| - 1)`,
-   then a rainbow matching exists.
-3. Recovery of classical Hall's marriage theorem at rank `r = 1`.
+## Main definitions
+
+* `IsBounded`, `IsMatching`, `matchingNum`: bounded-rank hypergraphs and matching
+  number `ν(H)`.
+* `IsVertexCover`, `HasPinningSetLe`, `pinningNum`: vertex covers (pinning sets)
+  and pinning number `τ(H)`.
+* `IsRainbowMatching`, `IsPartialRainbowMatching`: rainbow matchings and partial
+  rainbow matchings.
+* `HaxellWitness`: alternating-tree witness for augmenting a partial rainbow
+  matching.
+
+## Main results
+
+* `haxell_vertexCover_criterion`: alternating-tree vertex-cover criterion — if
+  every nonempty subfamily `J` has no pinning set of cardinality at most
+  `(2r - 1)(|J| - 1)`, then a rainbow matching exists.
+* `haxell_pinningNum_criterion`: pinning-number (`τ`) formulation of the
+  criterion.
+* `haxell_matchingNum_corollary`: matching-number (`ν`) corollary via
+  `ν(H) ≤ τ(H)`.
 -/
 
 section BasicDefs

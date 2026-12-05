@@ -417,8 +417,11 @@ private def smallDivCheck (q : ℕ) : Bool :=
   decide (q ∈ smallDivPrimes) == isPrimeBelow162 q
 
 private lemma smallDivCheck_0 : checkRange smallDivCheck 41 0 = true := by decide
+
 private lemma smallDivCheck_1 : checkRange smallDivCheck 41 41 = true := by decide
+
 private lemma smallDivCheck_2 : checkRange smallDivCheck 41 82 = true := by decide
+
 private lemma smallDivCheck_3 : checkRange smallDivCheck 40 123 = true := by decide
 
 private lemma mem_smallDivPrimes_iff {q : ℕ} (hq : q ≤ 162) :
@@ -627,26 +630,47 @@ private lemma checkBlocks_step {k idx idx' endIdx : ℕ} (hb : k + 1200 ≤ 2640
   · exact h2 hidx' j (by omega) hj2
 
 private lemma blk0 : checkBlocks 30 40 0 0 = some 196 := by decide
+
 private lemma blk1 : checkBlocks 30 40 1200 196 = some 357 := by decide
+
 private lemma blk2 : checkBlocks 30 40 2400 357 = some 503 := by decide
+
 private lemma blk3 : checkBlocks 30 40 3600 503 = some 646 := by decide
+
 private lemma blk4 : checkBlocks 30 40 4800 646 = some 783 := by decide
+
 private lemma blk5 : checkBlocks 30 40 6000 783 = some 919 := by decide
+
 private lemma blk6 : checkBlocks 30 40 7200 919 = some 1051 := by decide
+
 private lemma blk7 : checkBlocks 30 40 8400 1051 = some 1184 := by decide
+
 private lemma blk8 : checkBlocks 30 40 9600 1184 = some 1315 := by decide
+
 private lemma blk9 : checkBlocks 30 40 10800 1315 = some 1438 := by decide
+
 private lemma blk10 : checkBlocks 30 40 12000 1438 = some 1570 := by decide
+
 private lemma blk11 : checkBlocks 30 40 13200 1570 = some 1686 := by decide
+
 private lemma blk12 : checkBlocks 30 40 14400 1686 = some 1818 := by decide
+
 private lemma blk13 : checkBlocks 30 40 15600 1818 = some 1939 := by decide
+
 private lemma blk14 : checkBlocks 30 40 16800 1939 = some 2064 := by decide
+
 private lemma blk15 : checkBlocks 30 40 18000 2064 = some 2176 := by decide
+
 private lemma blk16 : checkBlocks 30 40 19200 2176 = some 2305 := by decide
+
 private lemma blk17 : checkBlocks 30 40 20400 2305 = some 2425 := by decide
+
 private lemma blk18 : checkBlocks 30 40 21600 2425 = some 2547 := by decide
+
 private lemma blk19 : checkBlocks 30 40 22800 2547 = some 2668 := by decide
+
 private lemma blk20 : checkBlocks 30 40 24000 2668 = some 2781 := by decide
+
 private lemma blk21 : checkBlocks 30 40 25200 2781 = some 2900 := by decide
 
 private lemma mul_log_le_nth_prime_small {n : ℕ} (hn : n < 2900) :

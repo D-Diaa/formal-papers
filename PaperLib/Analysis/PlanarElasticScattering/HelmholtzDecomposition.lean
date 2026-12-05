@@ -50,61 +50,75 @@ section PotentialsAndDispersion
 noncomputable def planarRotGrad (psi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   planarVecMk (planarPartial 1 psi x) (-planarPartial 0 psi x)
+
 /-- Definitional unfolding of `planarRotGrad`. -/
 lemma planarRotGrad_def (psi : EuclideanSpace ℝ (Fin 2) → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     planarRotGrad psi x = planarVecMk (planarPartial 1 psi x) (-planarPartial 0 psi x) := rfl
+
 /-- Zeroth coordinate of the rotated planar gradient `planarRotGrad psi x`. -/
 @[simp, grind =] lemma planarRotGrad_zero_apply (psi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : planarRotGrad psi x 0 = planarPartial 1 psi x := rfl
+
 /-- First coordinate of the rotated planar gradient `planarRotGrad psi x`. -/
 @[simp, grind =] lemma planarRotGrad_one_apply (psi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : planarRotGrad psi x 1 = -planarPartial 0 psi x := rfl
+
 /-- The rotated planar gradient of a constant function vanishes. -/
 @[simp] lemma planarRotGrad_const (c : ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     planarRotGrad (fun _ ↦ c) x = 0 := euclideanFinTwo_ext (by simp) (by simp)
+
 /-- The rotated planar gradient of the zero function vanishes. -/
 @[simp, grind =] lemma planarRotGrad_zero (x : EuclideanSpace ℝ (Fin 2)) :
     planarRotGrad (0 : EuclideanSpace ℝ (Fin 2) → ℂ) x = 0 :=
   euclideanFinTwo_ext (by simp) (by simp)
+
 /-- Functions agreeing in a neighborhood of `x` have the same rotated planar gradient at `x`. -/
 lemma planarRotGrad_congr_nhds {psi₁ psi₂ : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (h : psi₁ =ᶠ[𝓝 x] psi₂) :
     planarRotGrad psi₁ x = planarRotGrad psi₂ x := by
   rw [planarRotGrad_def, planarRotGrad_def, planarPartial_congr_nhds 1 h,
     planarPartial_congr_nhds 0 h]
+
 /-- Negation commutes with `planarRotGrad`. -/
 @[simp] lemma planarRotGrad_neg (psi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : planarRotGrad (fun y ↦ -psi y) x = -planarRotGrad psi x :=
   euclideanFinTwo_ext (by simp) (by simp)
+
 /-- Constant scalar multiplication commutes with `planarRotGrad`. -/
 @[simp] lemma planarRotGrad_const_mul (c : ℂ) (psi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarRotGrad (fun y ↦ c * psi y) x = c • planarRotGrad psi x :=
   euclideanFinTwo_ext (by simp) (by simp [mul_neg])
+
 /-- Additivity of `planarRotGrad` for functions differentiable at `x`. -/
 lemma planarRotGrad_add {psi₁ psi₂ : EuclideanSpace ℝ (Fin 2) → ℂ} {x : EuclideanSpace ℝ (Fin 2)}
     (h₁ : DifferentiableAt ℝ psi₁ x) (h₂ : DifferentiableAt ℝ psi₂ x) :
     planarRotGrad (fun y ↦ psi₁ y + psi₂ y) x = planarRotGrad psi₁ x + planarRotGrad psi₂ x :=
   euclideanFinTwo_ext (by simp [planarPartial_add 1 h₁ h₂])
     (by simp [planarPartial_add 0 h₁ h₂]; ring)
+
 /-- Subtractivity of `planarRotGrad` for functions differentiable at `x`. -/
 lemma planarRotGrad_sub {psi₁ psi₂ : EuclideanSpace ℝ (Fin 2) → ℂ} {x : EuclideanSpace ℝ (Fin 2)}
     (h₁ : DifferentiableAt ℝ psi₁ x) (h₂ : DifferentiableAt ℝ psi₂ x) :
     planarRotGrad (fun y ↦ psi₁ y - psi₂ y) x = planarRotGrad psi₁ x - planarRotGrad psi₂ x :=
   euclideanFinTwo_ext (by simp [planarPartial_sub 1 h₁ h₂])
     (by simp [planarPartial_sub 0 h₁ h₂]; ring)
+
 /-- Functions agreeing in a neighborhood of `x` have the same planar gradient at `x`. -/
 lemma planarGrad_congr_nhds {phi₁ phi₂ : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (h : phi₁ =ᶠ[𝓝 x] phi₂) :
     planarGrad phi₁ x = planarGrad phi₂ x := by
   rw [planarGrad_def, planarGrad_def, planarPartial_congr_nhds 0 h, planarPartial_congr_nhds 1 h]
+
 /-- The planar gradient of the zero function vanishes. -/
 @[simp, grind =] lemma planarGrad_zero (x : EuclideanSpace ℝ (Fin 2)) :
     planarGrad (0 : EuclideanSpace ℝ (Fin 2) → ℂ) x = 0 := euclideanFinTwo_ext (by simp) (by simp)
+
 /-- Constant scalar multiplication commutes with `planarGrad`. -/
 @[simp] lemma planarGrad_const_mul (c : ℂ) (phi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : planarGrad (fun y ↦ c * phi y) x = c • planarGrad phi x :=
   euclideanFinTwo_ext (by simp) (by simp)
+
 /-- Additivity of `planarGrad` for functions differentiable at `x`. -/
 lemma planarGrad_add {phi₁ phi₂ : EuclideanSpace ℝ (Fin 2) → ℂ} {x : EuclideanSpace ℝ (Fin 2)}
     (h₁ : DifferentiableAt ℝ phi₁ x) (h₂ : DifferentiableAt ℝ phi₂ x) :
@@ -115,33 +129,40 @@ lemma planarGrad_add {phi₁ phi₂ : EuclideanSpace ℝ (Fin 2) → ℂ} {x : E
 noncomputable def planarCurl (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   planarPartial 0 (fun y ↦ u y 1) x - planarPartial 1 (fun y ↦ u y 0) x
+
 /-- Definitional unfolding of `planarCurl`. -/
 lemma planarCurl_def (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarCurl u x = planarPartial 0 (fun y ↦ u y 1) x - planarPartial 1 (fun y ↦ u y 0) x := rfl
+
 /-- The planar scalar curl of a constant displacement field vanishes. -/
 @[simp] lemma planarCurl_const (v : EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
     planarCurl (fun _ ↦ v) x = 0 := by simp [planarCurl_def]
+
 /-- The planar scalar curl of the zero displacement field vanishes. -/
 @[simp, grind =] lemma planarCurl_zero (x : EuclideanSpace ℝ (Fin 2)) :
     planarCurl (0 : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) x = 0 := by
   simp [planarCurl_def]
+
 /-- Fields agreeing in a neighborhood of `x` have the same planar scalar curl at `x`. -/
 lemma planarCurl_congr_nhds {u₁ u₂ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
     {x : EuclideanSpace ℝ (Fin 2)} (h : u₁ =ᶠ[𝓝 x] u₂) : planarCurl u₁ x = planarCurl u₂ x := by
   rw [planarCurl_def, planarCurl_def,
     planarPartial_congr_nhds 0 (h.mono fun _ hy ↦ congr_arg (fun w ↦ w 1) hy),
     planarPartial_congr_nhds 1 (h.mono fun _ hy ↦ congr_arg (fun w ↦ w 0) hy)]
+
 /-- Negation commutes with `planarCurl`. -/
 @[simp] lemma planarCurl_neg (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : planarCurl (fun y ↦ -u y) x = -planarCurl u x := by
   rw [planarCurl_def, planarCurl_def]; simp; ring
+
 /-- Constant scalar multiplication commutes with `planarCurl`. -/
 @[simp] lemma planarCurl_const_smul (c : ℂ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
     planarCurl (fun y ↦ c • u y) x = c * planarCurl u x := by
   rw [planarCurl_def, planarCurl_def]
   simp only [PiLp.smul_apply, smul_eq_mul, planarPartial_const_mul]; ring
+
 /-- Additivity of `planarCurl` for displacement fields differentiable at `x`. -/
 lemma planarCurl_add {u₁ u₂ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
     {x : EuclideanSpace ℝ (Fin 2)} (h₁ : DifferentiableAt ℝ u₁ x) (h₂ : DifferentiableAt ℝ u₂ x) :
@@ -149,6 +170,7 @@ lemma planarCurl_add {u₁ u₂ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace 
   rw [planarCurl_def, planarCurl_def, planarCurl_def]
   simp only [PiLp.add_apply, planarPartial_add 0 (h₁.coord 1) (h₂.coord 1),
     planarPartial_add 1 (h₁.coord 0) (h₂.coord 0)]; ring
+
 /-- Subtractivity of `planarCurl` for displacement fields differentiable at `x`. -/
 lemma planarCurl_sub {u₁ u₂ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
     {x : EuclideanSpace ℝ (Fin 2)} (h₁ : DifferentiableAt ℝ u₁ x) (h₂ : DifferentiableAt ℝ u₂ x) :
@@ -156,6 +178,7 @@ lemma planarCurl_sub {u₁ u₂ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace 
   rw [planarCurl_def, planarCurl_def, planarCurl_def]
   simp only [PiLp.sub_apply, planarPartial_sub 0 (h₁.coord 1) (h₂.coord 1),
     planarPartial_sub 1 (h₁.coord 0) (h₂.coord 0)]; ring
+
 /-- Fields agreeing in a neighborhood of `x` have the same planar divergence at `x`. -/
 lemma planarDiv_congr_nhds {u₁ u₂ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
     {x : EuclideanSpace ℝ (Fin 2)} (h : u₁ =ᶠ[𝓝 x] u₂) : planarDiv u₁ x = planarDiv u₂ x := by
@@ -167,23 +190,28 @@ lemma planarDiv_congr_nhds {u₁ u₂ : EuclideanSpace ℝ (Fin 2) → Euclidean
 noncomputable def helmholtzClebschField (phi psi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   planarGrad phi x + planarRotGrad psi x
+
 /-- Definitional unfolding of `helmholtzClebschField`. -/
 lemma helmholtzClebschField_def (phi psi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzClebschField phi psi x = planarGrad phi x + planarRotGrad psi x := rfl
+
 /-- Zeroth coordinate of `helmholtzClebschField phi psi x`. -/
 @[simp, grind =] lemma helmholtzClebschField_zero_apply (phi psi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzClebschField phi psi x 0 = planarPartial 0 phi x + planarPartial 1 psi x := rfl
+
 /-- First coordinate of `helmholtzClebschField phi psi x`. -/
 @[simp, grind =] lemma helmholtzClebschField_one_apply (phi psi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzClebschField phi psi x 1 = planarPartial 1 phi x - planarPartial 0 psi x := by
   simp [helmholtzClebschField_def, sub_eq_add_neg]
+
 /-- Setting the shear potential `ψ = 0` reduces `helmholtzClebschField` to `planarGrad`. -/
 @[simp, grind =] lemma helmholtzClebschField_zero_right (phi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzClebschField phi 0 x = planarGrad phi x := by simp [helmholtzClebschField_def]
+
 /-- Setting the compressional potential `φ = 0` reduces `helmholtzClebschField` to
 `planarRotGrad`. -/
 @[simp, grind =] lemma helmholtzClebschField_zero_left (psi : EuclideanSpace ℝ (Fin 2) → ℂ)
@@ -192,21 +220,28 @@ lemma helmholtzClebschField_def (phi psi : EuclideanSpace ℝ (Fin 2) → ℂ)
 
 /-- Compressional (`P`-wave) phase speed `c_p = √((λ + 2 μ) / ρ)`. -/
 noncomputable def pWaveSpeed (lam mu rho : ℝ) : ℝ := Real.sqrt ((lam + 2 * mu) / rho)
+
 /-- Definitional unfolding of `pWaveSpeed`. -/
 lemma pWaveSpeed_def (lam mu rho : ℝ) :
     pWaveSpeed lam mu rho = Real.sqrt ((lam + 2 * mu) / rho) := rfl
+
 /-- Compressional (`P`-wave) wavenumber `k_p = ω √(ρ / (λ + 2 μ))`. -/
 noncomputable def pWaveNumber (lam mu rho omega : ℝ) : ℝ :=
   omega * Real.sqrt (rho / (lam + 2 * mu))
+
 /-- Definitional unfolding of `pWaveNumber`. -/
 lemma pWaveNumber_def (lam mu rho omega : ℝ) :
     pWaveNumber lam mu rho omega = omega * Real.sqrt (rho / (lam + 2 * mu)) := rfl
+
 /-- Shear (`SV`-wave) phase speed `c_s = √(μ / ρ)`. -/
 noncomputable def sWaveSpeed (mu rho : ℝ) : ℝ := Real.sqrt (mu / rho)
+
 /-- Definitional unfolding of `sWaveSpeed`. -/
 lemma sWaveSpeed_def (mu rho : ℝ) : sWaveSpeed mu rho = Real.sqrt (mu / rho) := rfl
+
 /-- Shear (`SV`-wave) wavenumber `k_s = ω √(ρ / μ)`. -/
 noncomputable def sWaveNumber (mu rho omega : ℝ) : ℝ := omega * Real.sqrt (rho / mu)
+
 /-- Definitional unfolding of `sWaveNumber`. -/
 lemma sWaveNumber_def (mu rho omega : ℝ) :
     sWaveNumber mu rho omega = omega * Real.sqrt (rho / mu) := rfl
@@ -214,36 +249,45 @@ lemma sWaveNumber_def (mu rho omega : ℝ) :
 /-- Strict positivity `0 < pWaveSpeed lam mu rho` when `0 < ρ` and `0 < λ + 2 μ`. -/
 theorem pWaveSpeed_pos {lam mu rho : ℝ} (hrho : 0 < rho) (hp : 0 < lam + 2 * mu) :
     0 < pWaveSpeed lam mu rho := Real.sqrt_pos.mpr (div_pos hp hrho)
+
 /-- Strict positivity `0 < sWaveSpeed mu rho` when `0 < ρ` and `0 < μ`. -/
 theorem sWaveSpeed_pos {mu rho : ℝ} (hrho : 0 < rho) (hmu : 0 < mu) :
     0 < sWaveSpeed mu rho := Real.sqrt_pos.mpr (div_pos hmu hrho)
+
 /-- Strict positivity `0 < pWaveNumber lam mu rho omega` when `0 < ρ`, `0 < ω`, `0 < λ + 2 μ`. -/
 theorem pWaveNumber_pos {lam mu rho omega : ℝ} (hrho : 0 < rho) (homega : 0 < omega)
     (hp : 0 < lam + 2 * mu) : 0 < pWaveNumber lam mu rho omega :=
   mul_pos homega (Real.sqrt_pos.mpr (div_pos hrho hp))
+
 /-- Strict positivity `0 < sWaveNumber mu rho omega` when `0 < ρ`, `0 < ω`, and `0 < μ`. -/
 theorem sWaveNumber_pos {mu rho omega : ℝ} (hrho : 0 < rho) (homega : 0 < omega) (hmu : 0 < mu) :
     0 < sWaveNumber mu rho omega := mul_pos homega (Real.sqrt_pos.mpr (div_pos hrho hmu))
+
 /-- Exact kinematic dispersion relation `k_p = ω / c_p` for `0 ≤ ρ` and `0 ≤ λ + 2 μ`. -/
 theorem pWaveNumber_eq_div_pWaveSpeed {lam mu rho : ℝ} (hrho : 0 ≤ rho) (hp : 0 ≤ lam + 2 * mu)
     (omega : ℝ) : pWaveNumber lam mu rho omega = omega / pWaveSpeed lam mu rho := by
   rw [pWaveNumber_def, pWaveSpeed_def, Real.sqrt_div hrho, Real.sqrt_div hp, div_div_eq_mul_div,
     mul_div_assoc]
+
 /-- Exact kinematic dispersion relation `k_s = ω / c_s` for `0 ≤ ρ` and `0 ≤ μ`. -/
 theorem sWaveNumber_eq_div_sWaveSpeed {mu rho : ℝ} (hrho : 0 ≤ rho) (hmu : 0 ≤ mu) (omega : ℝ) :
     sWaveNumber mu rho omega = omega / sWaveSpeed mu rho := by
   rw [sWaveNumber_def, sWaveSpeed_def, Real.sqrt_div hrho, Real.sqrt_div hmu, div_div_eq_mul_div,
     mul_div_assoc]
+
 /-- Squared compressional wave speed `c_p^2 = (λ + 2 μ) / ρ` when `0 ≤ ρ` and `0 ≤ λ + 2 μ`. -/
 theorem pWaveSpeed_sq {lam mu rho : ℝ} (hrho : 0 ≤ rho) (hp : 0 ≤ lam + 2 * mu) :
     (pWaveSpeed lam mu rho) ^ 2 = (lam + 2 * mu) / rho := Real.sq_sqrt (div_nonneg hp hrho)
+
 /-- Squared shear wave speed `c_s^2 = μ / ρ` when `0 ≤ ρ` and `0 ≤ μ`. -/
 theorem sWaveSpeed_sq {mu rho : ℝ} (hrho : 0 ≤ rho) (hmu : 0 ≤ mu) :
     (sWaveSpeed mu rho) ^ 2 = mu / rho := Real.sq_sqrt (div_nonneg hmu hrho)
+
 /-- Longitudinal dispersion identity `(λ + 2 μ) k_p^2 = ρ ω^2` for `0 ≤ ρ`, `0 < λ + 2 μ`. -/
 theorem mul_pWaveNumber_sq {lam mu rho : ℝ} (hrho : 0 ≤ rho) (hp : 0 < lam + 2 * mu) (omega : ℝ) :
     (lam + 2 * mu) * (pWaveNumber lam mu rho omega) ^ 2 = rho * omega ^ 2 := by
   rw [pWaveNumber_def, mul_pow, Real.sq_sqrt (div_nonneg hrho hp.le)]; field_simp [hp.ne']
+
 /-- Shear elastodynamic dispersion identity `μ k_s^2 = ρ ω^2` for `0 ≤ ρ` and `0 < μ`. -/
 theorem mul_sWaveNumber_sq {mu rho : ℝ} (hrho : 0 ≤ rho) (hmu : 0 < mu) (omega : ℝ) :
     mu * (sWaveNumber mu rho omega) ^ 2 = rho * omega ^ 2 := by
@@ -262,6 +306,7 @@ private lemma contDiffAt_two_planarPartial_of_three {f : EuclideanSpace ℝ (Fin
     funext (planarPartial_def j f)]
   exact (ContinuousLinearMap.apply ℝ ℂ (planarBasis j)).contDiff.contDiffAt.comp x
     (hf.fderiv_right (m := 2) (by norm_num))
+
 private lemma contDiffAt_planarVecMk {n : ℕ∞ω} {g₀ g₁ : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (h₀ : ContDiffAt ℝ n g₀ x) (h₁ : ContDiffAt ℝ n g₁ x) :
     ContDiffAt ℝ n (fun y ↦ planarVecMk (g₀ y) (g₁ y)) x := by
@@ -274,10 +319,12 @@ theorem planarCurl_planarGrad {phi : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (hphi : ContDiffAt ℝ 2 phi x) :
     planarCurl (planarGrad phi) x = 0 := by
   rw [planarCurl_def]; simp only [planarGrad_apply]; exact sub_eq_zero.mpr hphi.planarPartial_comm
+
 /-- Global `C^n` (`2 ≤ n`) annihilation `curl_2 (∇φ)(x) = 0`. -/
 theorem planarCurl_planarGrad_of_contDiff {n : ℕ∞ω} {phi : EuclideanSpace ℝ (Fin 2) → ℂ}
     (hphi : ContDiff ℝ n phi) (hn : 2 ≤ n) (x : EuclideanSpace ℝ (Fin 2)) :
     planarCurl (planarGrad phi) x = 0 := planarCurl_planarGrad (hphi.contDiffAt.of_le hn)
+
 /-- Open-domain `C^n` (`2 ≤ n`) annihilation `curl_2 (∇φ)(x) = 0` on `Ω`. -/
 theorem planarCurl_planarGrad_of_contDiffOn {n : ℕ∞ω} {phi : EuclideanSpace ℝ (Fin 2) → ℂ}
     {Ω : Set (EuclideanSpace ℝ (Fin 2))} (hphi : ContDiffOn ℝ n phi Ω) (hΩ : IsOpen Ω)
@@ -292,10 +339,12 @@ theorem planarDiv_planarRotGrad {psi : EuclideanSpace ℝ (Fin 2) → ℂ}
   rw [planarDiv_def]
   simp only [planarRotGrad_zero_apply, planarRotGrad_one_apply, planarPartial_neg]
   rw [hpsi.planarPartial_comm, add_neg_cancel]
+
 /-- Global `C^n` (`2 ≤ n`) annihilation `div (∇^⊥ ψ)(x) = 0`. -/
 theorem planarDiv_planarRotGrad_of_contDiff {n : ℕ∞ω} {psi : EuclideanSpace ℝ (Fin 2) → ℂ}
     (hpsi : ContDiff ℝ n psi) (hn : 2 ≤ n) (x : EuclideanSpace ℝ (Fin 2)) :
     planarDiv (planarRotGrad psi) x = 0 := planarDiv_planarRotGrad (hpsi.contDiffAt.of_le hn)
+
 /-- Open-domain `C^n` (`2 ≤ n`) annihilation `div (∇^⊥ ψ)(x) = 0` on `Ω`. -/
 theorem planarDiv_planarRotGrad_of_contDiffOn {n : ℕ∞ω} {psi : EuclideanSpace ℝ (Fin 2) → ℂ}
     {Ω : Set (EuclideanSpace ℝ (Fin 2))} (hpsi : ContDiffOn ℝ n psi Ω) (hΩ : IsOpen Ω)
@@ -308,6 +357,7 @@ theorem planarDiv_planarRotGrad_of_contDiffOn {n : ℕ∞ω} {psi : EuclideanSpa
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarDiv (planarGrad phi) x = planarScalarLaplacian phi x := by
   rw [planarDiv_def, planarScalarLaplacian_def]; simp only [planarGrad_apply]
+
 /-- Pointwise curl-of-rotated-gradient identity `curl_2 (∇^⊥ ψ)(x) = -Δψ(x)`. -/
 @[simp, grind =] theorem planarCurl_planarRotGrad (psi : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -326,12 +376,14 @@ theorem planarDiv_helmholtzClebschField {phi psi : EuclideanSpace ℝ (Fin 2) �
     planarPartial_sub 1 (hphi.differentiableAt_planarPartial 1)
       (hpsi.differentiableAt_planarPartial 0),
     hpsi.planarPartial_comm, planarScalarLaplacian_def]; ring
+
 /-- Global `C^n` (`2 ≤ n`) divergence identity `div U(φ, ψ)(x) = Δφ(x)`. -/
 theorem planarDiv_helmholtzClebschField_of_contDiff {n : ℕ∞ω}
     {phi psi : EuclideanSpace ℝ (Fin 2) → ℂ} (hphi : ContDiff ℝ n phi) (hpsi : ContDiff ℝ n psi)
     (hn : 2 ≤ n) (x : EuclideanSpace ℝ (Fin 2)) :
     planarDiv (helmholtzClebschField phi psi) x = planarScalarLaplacian phi x :=
   planarDiv_helmholtzClebschField (hphi.contDiffAt.of_le hn) (hpsi.contDiffAt.of_le hn)
+
 /-- Open-domain `C^n` (`2 ≤ n`) divergence identity `div U(φ, ψ)(x) = Δφ(x)` on `Ω`. -/
 theorem planarDiv_helmholtzClebschField_of_contDiffOn {n : ℕ∞ω}
     {phi psi : EuclideanSpace ℝ (Fin 2) → ℂ} {Ω : Set (EuclideanSpace ℝ (Fin 2))}
@@ -352,12 +404,14 @@ theorem planarCurl_helmholtzClebschField {phi psi : EuclideanSpace ℝ (Fin 2) �
     planarPartial_add 1 (hphi.differentiableAt_planarPartial 0)
       (hpsi.differentiableAt_planarPartial 1),
     hphi.planarPartial_comm, planarScalarLaplacian_def]; ring
+
 /-- Global `C^n` (`2 ≤ n`) scalar-curl identity `curl_2 U(φ, ψ)(x) = -Δψ(x)`. -/
 theorem planarCurl_helmholtzClebschField_of_contDiff {n : ℕ∞ω}
     {phi psi : EuclideanSpace ℝ (Fin 2) → ℂ} (hphi : ContDiff ℝ n phi) (hpsi : ContDiff ℝ n psi)
     (hn : 2 ≤ n) (x : EuclideanSpace ℝ (Fin 2)) :
     planarCurl (helmholtzClebschField phi psi) x = -planarScalarLaplacian psi x :=
   planarCurl_helmholtzClebschField (hphi.contDiffAt.of_le hn) (hpsi.contDiffAt.of_le hn)
+
 /-- Open-domain `C^n` (`2 ≤ n`) scalar-curl identity `curl_2 U(φ, ψ)(x) = -Δψ(x)` on `Ω`. -/
 theorem planarCurl_helmholtzClebschField_of_contDiffOn {n : ℕ∞ω}
     {phi psi : EuclideanSpace ℝ (Fin 2) → ℂ} {Ω : Set (EuclideanSpace ℝ (Fin 2))}
@@ -384,6 +438,7 @@ theorem planarVecLaplacian_eq_grad_div_sub_rotGrad_curl
          (hv0.differentiableAt_planarPartial 1)])
   · linear_combination -hv1.planarPartial_comm
   · linear_combination hv0.planarPartial_comm
+
 /-- Global `C^n` (`2 ≤ n`) planar Hodge–Laplace identity `Δv = ∇(div v) - ∇^⊥(curl_2 v)`. -/
 theorem planarVecLaplacian_eq_grad_div_sub_rotGrad_curl_of_contDiff {n : ℕ∞ω}
     {v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)} (hv : ContDiff ℝ n v) (hn : 2 ≤ n)
@@ -400,6 +455,7 @@ theorem lameNavierOp_eq_grad_div_sub_rotGrad_curl (lam mu : ℝ)
         (mu : ℂ) • planarRotGrad (planarCurl v) x := by
   rw [lameNavierOp_def, planarVecLaplacian_eq_grad_div_sub_rotGrad_curl hv]
   apply euclideanFinTwo_ext <;> simp <;> ring
+
 /-- Global `C^n` (`2 ≤ n`) curl–divergence form of `lameNavierOp`. -/
 theorem lameNavierOp_eq_grad_div_sub_rotGrad_curl_of_contDiff (lam mu : ℝ) {n : ℕ∞ω}
     {v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)} (hv : ContDiff ℝ n v) (hn : 2 ≤ n)
@@ -408,6 +464,7 @@ theorem lameNavierOp_eq_grad_div_sub_rotGrad_curl_of_contDiff (lam mu : ℝ) {n 
       ((lam + 2 * mu : ℝ) : ℂ) • planarGrad (planarDiv v) x -
         (mu : ℂ) • planarRotGrad (planarCurl v) x :=
   lameNavierOp_eq_grad_div_sub_rotGrad_curl lam mu (hv.contDiffAt.of_le hn)
+
 /-- Open-domain `C^n` (`2 ≤ n`) curl–divergence form of `lameNavierOp` on `Ω`. -/
 theorem lameNavierOp_eq_grad_div_sub_rotGrad_curl_of_contDiffOn (lam mu : ℝ) {n : ℕ∞ω}
     {v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
@@ -424,6 +481,7 @@ theorem sWaveSpeed_lt_pWaveSpeed {lam mu rho : ℝ} (hrho : 0 < rho)
   rw [sWaveSpeed_def, pWaveSpeed_def]
   exact Real.sqrt_lt_sqrt (div_nonneg hcoerc.1.le hrho.le)
     (div_lt_div_of_pos_right (by linarith [hcoerc.2]) hrho)
+
 /-- Wavenumber ordering `k_p < k_s` in the planar energy-coercive regime (`0 < μ`, `0 < λ + μ`). -/
 theorem pWaveNumber_lt_sWaveNumber {lam mu rho omega : ℝ} (hrho : 0 < rho) (homega : 0 < omega)
     (hcoerc : IsPlanarEnergyCoercive lam mu) :
@@ -432,6 +490,7 @@ theorem pWaveNumber_lt_sWaveNumber {lam mu rho omega : ℝ} (hrho : 0 < rho) (ho
   rw [pWaveNumber_def, sWaveNumber_def, mul_lt_mul_iff_right₀ homega]
   exact Real.sqrt_lt_sqrt (div_nonneg hrho.le hp.le)
     (div_lt_div_of_pos_left hrho hcoerc.1 (by linarith [hcoerc.2]))
+
 /-- Sharp **iff** `k_p < k_s ↔ IsPlanarEnergyCoercive lam mu` under strong ellipticity. -/
 theorem pWaveNumber_lt_sWaveNumber_iff {lam mu rho omega : ℝ} (hrho : 0 < rho) (homega : 0 < omega)
     (hell : IsPlanarStronglyElliptic lam mu) :
@@ -440,6 +499,7 @@ theorem pWaveNumber_lt_sWaveNumber_iff {lam mu rho omega : ℝ} (hrho : 0 < rho)
     Real.sqrt_lt_sqrt_iff (div_nonneg hrho.le hell.2.le), div_lt_div_iff₀ hell.2 hell.1]
   exact ⟨fun h ↦ ⟨hell.1, by linarith [lt_of_mul_lt_mul_left h hrho.le]⟩,
     fun ⟨_, hbulk⟩ ↦ mul_lt_mul_of_pos_left (by linarith) hrho⟩
+
 /-- Exact squared-wavenumber ratio `k_s^2 / k_p^2 = (λ + 2 μ) / μ`. -/
 theorem sWaveNumber_sq_div_pWaveNumber_sq {lam mu rho omega : ℝ} (hrho : 0 < rho)
     (homega : omega ≠ 0) (hell : IsPlanarStronglyElliptic lam mu) :
@@ -449,12 +509,14 @@ theorem sWaveNumber_sq_div_pWaveNumber_sq {lam mu rho omega : ℝ} (hrho : 0 < r
   have hkp_ne : (pWaveNumber lam mu rho omega) ^ 2 ≠ 0 := fun h0 ↦
     mul_ne_zero hrho.ne' (pow_ne_zero 2 homega) (by rw [h0, mul_zero] at hkp; exact hkp.symm)
   rw [div_eq_div_iff hkp_ne hell.1.ne']; linear_combination hks - hkp
+
 /-- Exact squared-speed ratio `c_p^2 / c_s^2 = (λ + 2 μ) / μ`. -/
 theorem pWaveSpeed_sq_div_sWaveSpeed_sq {lam mu rho : ℝ} (hrho : 0 < rho)
     (hell : IsPlanarStronglyElliptic lam mu) :
     (pWaveSpeed lam mu rho) ^ 2 / (sWaveSpeed mu rho) ^ 2 = (lam + 2 * mu) / mu := by
   rw [pWaveSpeed_sq hrho.le hell.2.le, sWaveSpeed_sq hrho.le hell.1.le]
   field_simp [hrho.ne', hell.1.ne']
+
 /-- Strict ratio inequality `1 < k_s^2 / k_p^2` under `IsPlanarEnergyCoercive lam mu`. -/
 theorem one_lt_sWaveNumber_sq_div_pWaveNumber_sq {lam mu rho omega : ℝ} (hrho : 0 < rho)
     (homega : 0 < omega) (hcoerc : IsPlanarEnergyCoercive lam mu) :
@@ -472,6 +534,7 @@ section HelmholtzLameEquivalence
 noncomputable def compressionalPotential (lam mu rho omega : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   -(((pWaveNumber lam mu rho omega) ^ 2 : ℝ) : ℂ)⁻¹ * planarDiv u x
+
 /-- Definitional unfolding of `compressionalPotential`. -/
 lemma compressionalPotential_def (lam mu rho omega : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -482,6 +545,7 @@ lemma compressionalPotential_def (lam mu rho omega : ℝ)
 noncomputable def shearPotential (mu rho omega : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   (((sWaveNumber mu rho omega) ^ 2 : ℝ) : ℂ)⁻¹ * planarCurl u x
+
 /-- Definitional unfolding of `shearPotential`. -/
 lemma shearPotential_def (mu rho omega : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -569,6 +633,7 @@ theorem planarDiv_helmholtzClebschField_eq_neg_sq_mul_on {lam mu rho omega : ℝ
       -(((pWaveNumber lam mu rho omega) ^ 2 : ℝ) : ℂ) * phi x := by
   rw [planarDiv_helmholtzClebschField_of_contDiffOn hphi hpsi hΩ le_rfl hx]
   linear_combination hhelm_phi x hx
+
 /-- Scalar-curl recovery `curl_2 U(φ, ψ)(x) = k_s^2 ψ(x)` on an open set `Ω`. -/
 theorem planarCurl_helmholtzClebschField_eq_sq_mul_on {mu rho omega : ℝ}
     {phi psi : EuclideanSpace ℝ (Fin 2) → ℂ} {Ω : Set (EuclideanSpace ℝ (Fin 2))}
@@ -614,6 +679,7 @@ theorem eq_helmholtzClebschField_potentials_at {lam mu rho omega : ℝ}
     (simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, PiLp.zero_apply, smul_eq_mul,
        hkp, hks] at h ⊢;
      exact mul_left_cancel₀ hro_ne (by linear_combination h))
+
 /-- Open-domain converse Helmholtz–Clebsch decomposition: every `C^n` (`2 ≤ n`) solution of
 `kupradzeNavierOp lam mu rho omega u = 0` on `Ω` equals `U(φ_u, ψ_u)` on `Ω`. -/
 theorem eq_helmholtzClebschField_potentials_on {n : ℕ∞ω} {lam mu rho omega : ℝ}
@@ -666,6 +732,7 @@ theorem helmholtz_compressionalPotential_on {lam mu rho omega : ℝ}
     Complex.ofReal_ne_zero.mpr (sq_pos_of_pos (pWaveNumber_pos hrho homega hell.2)).ne'
   rw [← planarDiv_helmholtzClebschField hphi2 hpsi2, ← planarDiv_congr_nhds hu_ev,
     compressionalPotential_def]; field_simp [hkp_ne]; ring
+
 /-- Converse shear Helmholtz equation `Δψ_u + k_s^2 ψ_u = 0` on `Ω` for `C^3` solutions. -/
 theorem helmholtz_shearPotential_on {lam mu rho omega : ℝ}
     {u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
@@ -728,23 +795,29 @@ section PlaneWaves
 /-- Real-to-complex coordinate embedding `d ↦ (d_0, d_1)` into `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def realToComplexVec (d : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   planarVecMk (d 0 : ℂ) (d 1 : ℂ)
+
 /-- Definitional unfolding of `realToComplexVec`. -/
 lemma realToComplexVec_def (d : EuclideanSpace ℝ (Fin 2)) :
     realToComplexVec d = planarVecMk (d 0 : ℂ) (d 1 : ℂ) := rfl
+
 /-- Coordinate evaluation of `realToComplexVec d`. -/
 @[simp, grind =] lemma realToComplexVec_apply (d : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
     realToComplexVec d i = (d i : ℂ) := by fin_cases i <;> rfl
+
 /-- The real-to-complex embedding maps `0` to `0`. -/
 @[simp, grind =] lemma realToComplexVec_zero : realToComplexVec 0 = 0 :=
   euclideanFinTwo_ext (by simp) (by simp)
+
 /-- Additivity of `realToComplexVec`. -/
 @[simp, grind =] lemma realToComplexVec_add (d₁ d₂ : EuclideanSpace ℝ (Fin 2)) :
     realToComplexVec (d₁ + d₂) = realToComplexVec d₁ + realToComplexVec d₂ :=
   euclideanFinTwo_ext (by simp) (by simp)
+
 /-- Real scalar homogeneity of `realToComplexVec`. -/
 @[simp, grind =] lemma realToComplexVec_smul (c : ℝ) (d : EuclideanSpace ℝ (Fin 2)) :
     realToComplexVec (c • d) = (c : ℂ) • realToComplexVec d :=
   euclideanFinTwo_ext (by simp) (by simp)
+
 /-- The real-to-complex embedding preserves the Euclidean norm. -/
 @[simp, grind =] lemma norm_realToComplexVec (d : EuclideanSpace ℝ (Fin 2)) :
     ‖realToComplexVec d‖ = ‖d‖ := by
@@ -758,11 +831,13 @@ noncomputable def longitudinalPlaneWave (lam mu rho omega : ℝ)
     (d x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   Complex.exp (Complex.I * (pWaveNumber lam mu rho omega : ℂ) * (⟪d, x⟫_ℝ : ℂ)) •
     realToComplexVec d
+
 /-- Definitional unfolding of `longitudinalPlaneWave`. -/
 lemma longitudinalPlaneWave_def (lam mu rho omega : ℝ) (d x : EuclideanSpace ℝ (Fin 2)) :
     longitudinalPlaneWave lam mu rho omega d x =
       Complex.exp (Complex.I * (pWaveNumber lam mu rho omega : ℂ) * (⟪d, x⟫_ℝ : ℂ)) •
         realToComplexVec d := rfl
+
 /-- Coordinate evaluation of `longitudinalPlaneWave`. -/
 @[simp, grind =] lemma longitudinalPlaneWave_apply (lam mu rho omega : ℝ)
     (d x : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
@@ -775,11 +850,13 @@ noncomputable def shearPlaneWave (mu rho omega : ℝ)
     (d x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   Complex.exp (Complex.I * (sWaveNumber mu rho omega : ℂ) * (⟪d, x⟫_ℝ : ℂ)) •
     realToComplexVec (orthogVec d)
+
 /-- Definitional unfolding of `shearPlaneWave`. -/
 lemma shearPlaneWave_def (mu rho omega : ℝ) (d x : EuclideanSpace ℝ (Fin 2)) :
     shearPlaneWave mu rho omega d x =
       Complex.exp (Complex.I * (sWaveNumber mu rho omega : ℂ) * (⟪d, x⟫_ℝ : ℂ)) •
         realToComplexVec (orthogVec d) := rfl
+
 /-- Coordinate evaluation of `shearPlaneWave`. -/
 @[simp, grind =] lemma shearPlaneWave_apply (mu rho omega : ℝ)
     (d x : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
@@ -789,14 +866,17 @@ lemma shearPlaneWave_def (mu rho omega : ℝ) (d x : EuclideanSpace ℝ (Fin 2))
 
 private noncomputable def planeWavePhase (k : ℝ) (d x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   Complex.exp (Complex.I * (k : ℂ) * (⟪d, x⟫_ℝ : ℂ))
+
 private noncomputable def genericPlaneWave (k : ℝ) (d : EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   planeWavePhase k d x • p
+
 private lemma contDiff_genericPlaneWave (k : ℝ) (d : EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℂ (Fin 2)) : ContDiff ℝ ∞ (genericPlaneWave k d p) :=
   (Complex.contDiff_exp.comp
     (contDiff_const.mul (Complex.ofRealCLM.contDiff.comp (innerSL ℝ d).contDiff))).smul
     contDiff_const
+
 private lemma planarPartial_planeWavePhase (k : ℝ) (d x : EuclideanSpace ℝ (Fin 2)) (j : Fin 2) :
     planarPartial j (planeWavePhase k d) x =
       Complex.I * (k : ℂ) * (d j : ℂ) * planeWavePhase k d x := by
@@ -808,6 +888,7 @@ private lemma planarPartial_planeWavePhase (k : ℝ) (d x : EuclideanSpace ℝ (
     rw [PiLp.inner_apply, Fin.sum_univ_two]; fin_cases j <;> simp
   simp only [smul_apply, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply,
     innerSL_apply_apply, hdj, smul_eq_mul]; ring
+
 private lemma planarPartial_genericPlaneWave_coord (k : ℝ) (d : EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) (i j : Fin 2) :
     planarPartial j (fun y ↦ genericPlaneWave k d p y i) x =
@@ -815,18 +896,21 @@ private lemma planarPartial_genericPlaneWave_coord (k : ℝ) (d : EuclideanSpace
   rw [show (fun y ↦ genericPlaneWave k d p y i) = fun y ↦ p i * planeWavePhase k d y by
     ext y; simp [genericPlaneWave, mul_comm], planarPartial_const_mul, planarPartial_planeWavePhase]
   ring
+
 private lemma planarDiv_genericPlaneWave (k : ℝ) (d : EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
     planarDiv (genericPlaneWave k d p) x =
       Complex.I * (k : ℂ) * ((d 0 : ℂ) * p 0 + (d 1 : ℂ) * p 1) * planeWavePhase k d x := by
   rw [planarDiv_def, planarPartial_genericPlaneWave_coord, planarPartial_genericPlaneWave_coord]
   ring
+
 private lemma planarCurl_genericPlaneWave (k : ℝ) (d : EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
     planarCurl (genericPlaneWave k d p) x =
       Complex.I * (k : ℂ) * ((d 0 : ℂ) * p 1 - (d 1 : ℂ) * p 0) * planeWavePhase k d x := by
   rw [planarCurl_def, planarPartial_genericPlaneWave_coord, planarPartial_genericPlaneWave_coord]
   ring
+
 private lemma lameNavierOp_genericPlaneWave (lam mu k : ℝ) (d : EuclideanSpace ℝ (Fin 2))
     (p : EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
     lameNavierOp lam mu (genericPlaneWave k d p) x =
@@ -847,6 +931,7 @@ private lemma lameNavierOp_genericPlaneWave (lam mu k : ℝ) (d : EuclideanSpace
       kelvinChristoffelAction_apply, Fin.sum_univ_two, kelvinChristoffelSymbol_apply, ↓reduceIte,
       (by decide : ¬((0 : Fin 2) = 1)), (by decide : ¬((1 : Fin 2) = 0)), hnorm, smul_eq_mul];
      push_cast; ring_nf; rw [Complex.I_sq]; ring)
+
 private lemma conormalTraction_genericPlaneWave (lam mu k : ℝ)
     (d nu : EuclideanSpace ℝ (Fin 2)) (p : EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
@@ -857,11 +942,13 @@ private lemma conormalTraction_genericPlaneWave (lam mu k : ℝ)
   rw [conormalTraction_apply_eq_div_add_strain, planarDiv_genericPlaneWave, Fin.sum_univ_two,
     Fin.sum_univ_two, planarPartial_genericPlaneWave_coord, planarPartial_genericPlaneWave_coord,
     planarPartial_genericPlaneWave_coord, planarPartial_genericPlaneWave_coord]; ring
+
 private lemma complex_dot_self_eq_one_of_norm_eq_one {d : EuclideanSpace ℝ (Fin 2)}
     (hd : ‖d‖ = 1) : (d 0 : ℂ) * (d 0 : ℂ) + (d 1 : ℂ) * (d 1 : ℂ) = 1 := by
   have hsq := EuclideanSpace.real_norm_sq_eq d
   rw [hd, one_pow, Fin.sum_univ_two] at hsq
   exact_mod_cast (by linarith : d 0 * d 0 + d 1 * d 1 = 1)
+
 private lemma ofReal_inner_fin_two (u v : EuclideanSpace ℝ (Fin 2)) :
     (⟪u, v⟫_ℝ : ℂ) = (u 0 : ℂ) * (v 0 : ℂ) + (u 1 : ℂ) * (v 1 : ℂ) := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm]
@@ -870,6 +957,7 @@ private lemma ofReal_inner_fin_two (u v : EuclideanSpace ℝ (Fin 2)) :
 theorem contDiff_longitudinalPlaneWave (lam mu rho omega : ℝ) (d : EuclideanSpace ℝ (Fin 2)) :
     ContDiff ℝ ∞ (longitudinalPlaneWave lam mu rho omega d) :=
   contDiff_genericPlaneWave (pWaveNumber lam mu rho omega) d (realToComplexVec d)
+
 /-- The monochromatic shear plane wave is `C^∞` on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem contDiff_shearPlaneWave (mu rho omega : ℝ) (d : EuclideanSpace ℝ (Fin 2)) :
     ContDiff ℝ ∞ (shearPlaneWave mu rho omega d) :=
@@ -892,6 +980,7 @@ theorem kupradzeNavierOp_longitudinalPlaneWave {lam mu rho : ℝ} (omega : ℝ)
         ((rho * omega ^ 2 : ℝ) : ℂ) * planeWavePhase (pWaveNumber lam mu rho omega) d x = 0 by
       linear_combination -planeWavePhase (pWaveNumber lam mu rho omega) d x * hcast,
     zero_smul]
+
 /-- Monochromatic shear plane waves (`‖d‖ = 1`) solve `K_{λ,μ,ρ,ω} u^s = 0`. -/
 theorem kupradzeNavierOp_shearPlaneWave (lam : ℝ) {mu rho : ℝ} (omega : ℝ)
     {d : EuclideanSpace ℝ (Fin 2)} (hrho : 0 ≤ rho) (hmu : 0 < mu) (hd : ‖d‖ = 1)
@@ -916,6 +1005,7 @@ theorem kupradzeNavierOp_shearPlaneWave (lam : ℝ) {mu rho : ℝ} (omega : ℝ)
   rw [show longitudinalPlaneWave lam mu rho omega d =
       genericPlaneWave (pWaveNumber lam mu rho omega) d (realToComplexVec d) from rfl,
     planarCurl_genericPlaneWave, realToComplexVec_apply, realToComplexVec_apply]; ring
+
 /-- Exact divergence `div u^p(x; d) = i k_p exp(i k_p ⟪d, x⟫_ℝ)` for `‖d‖ = 1`. -/
 theorem planarDiv_longitudinalPlaneWave (lam mu rho omega : ℝ)
     {d : EuclideanSpace ℝ (Fin 2)} (hd : ‖d‖ = 1) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -926,6 +1016,7 @@ theorem planarDiv_longitudinalPlaneWave (lam mu rho omega : ℝ)
       genericPlaneWave (pWaveNumber lam mu rho omega) d (realToComplexVec d) from rfl,
     planarDiv_genericPlaneWave, realToComplexVec_apply, realToComplexVec_apply,
     complex_dot_self_eq_one_of_norm_eq_one hd, mul_one, planeWavePhase]
+
 /-- Shear plane waves are solenoidal (equivoluminal): `div u^s(x; d) = 0` unconditionally. -/
 @[simp, grind =] theorem planarDiv_shearPlaneWave (mu rho omega : ℝ)
     (d x : EuclideanSpace ℝ (Fin 2)) : planarDiv (shearPlaneWave mu rho omega d) x = 0 := by
@@ -933,6 +1024,7 @@ theorem planarDiv_longitudinalPlaneWave (lam mu rho omega : ℝ)
       genericPlaneWave (sWaveNumber mu rho omega) d (realToComplexVec (orthogVec d)) from rfl,
     planarDiv_genericPlaneWave, realToComplexVec_apply, realToComplexVec_apply,
     orthogVec_zero_apply, orthogVec_one_apply, Complex.ofReal_neg]; ring
+
 /-- Exact scalar curl `curl_2 u^s(x; d) = i k_s exp(i k_s ⟪d, x⟫_ℝ)` for `‖d‖ = 1`. -/
 theorem planarCurl_shearPlaneWave (mu rho omega : ℝ)
     {d : EuclideanSpace ℝ (Fin 2)} (hd : ‖d‖ = 1) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -963,6 +1055,7 @@ theorem conormalTraction_longitudinalPlaneWave (lam mu rho omega : ℝ)
        PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_ofNat,
        ofReal_inner_fin_two, planeWavePhase];
      ring)
+
 /-- Conormal traction `T_{λ,μ}(u^s, ν)(x) = i μ k_s e^{i k_s ⟪d, x⟫} (⟪d, ν⟫ d^⊥ + ⟪d^⊥, ν⟫ d)`. -/
 theorem conormalTraction_shearPlaneWave (lam mu rho omega : ℝ)
     (d nu x : EuclideanSpace ℝ (Fin 2)) :

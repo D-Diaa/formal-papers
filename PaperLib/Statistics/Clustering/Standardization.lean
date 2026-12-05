@@ -34,22 +34,28 @@ variable {ι : Type*}
 when $s = \emptyset$ by totalized division. -/
 noncomputable def finsetSampleMean (s : Finset ι) (x : ι → ℝ) : ℝ :=
   (∑ i ∈ s, x i) / (s.card : ℝ)
+
 /-- Unfolding lemma for `ProbabilityTheory.finsetSampleMean`. -/
 lemma finsetSampleMean_def (s : Finset ι) :
     finsetSampleMean s = fun x ↦ (∑ i ∈ s, x i) / (s.card : ℝ) := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.finsetSampleMean`. -/
 @[simp, grind =]
 lemma finsetSampleMean_apply (s : Finset ι) (x : ι → ℝ) :
     finsetSampleMean s x = (∑ i ∈ s, x i) / (s.card : ℝ) := rfl
+
 /-- On the empty finset, `ProbabilityTheory.finsetSampleMean` evaluates to $0$. -/
 lemma finsetSampleMean_empty (x : ι → ℝ) : finsetSampleMean (∅ : Finset ι) x = 0 := by simp
+
 /-- On a singleton finset `{i}`, `ProbabilityTheory.finsetSampleMean` returns `x i`. -/
 lemma finsetSampleMean_singleton (i : ι) (x : ι → ℝ) : finsetSampleMean {i} x = x i := by simp
+
 /-- On any nonempty finset, `ProbabilityTheory.finsetSampleMean` preserves constants. -/
 lemma finsetSampleMean_const {s : Finset ι} (hs : s.Nonempty) (c : ℝ) :
     finsetSampleMean s (fun _ ↦ c) = c := by
   have hcard : (s.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hs.card_ne_zero
   simp [finsetSampleMean_apply, hcard]
+
 /-- Constant-shift equivariance of `ProbabilityTheory.finsetSampleMean` on nonempty finsets. -/
 lemma finsetSampleMean_add_const {s : Finset ι} (hs : s.Nonempty) (x : ι → ℝ) (c : ℝ) :
     finsetSampleMean s (fun i ↦ x i + c) = finsetSampleMean s x + c := by
@@ -57,6 +63,7 @@ lemma finsetSampleMean_add_const {s : Finset ι} (hs : s.Nonempty) (x : ι → �
   simp only [finsetSampleMean_apply, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
     add_div]
   rw [mul_div_cancel_left₀ c hcard]
+
 /-- Linear scaling equivariance of `ProbabilityTheory.finsetSampleMean`. -/
 lemma finsetSampleMean_const_mul (s : Finset ι) (c : ℝ) (x : ι → ℝ) :
     finsetSampleMean s (fun i ↦ c * x i) = c * finsetSampleMean s x := by
@@ -69,19 +76,24 @@ variable {ι : Type*} [Fintype ι]
 /-- Empirical sample mean $|\iota|^{-1} \sum_{i \in \iota} x_i$, evaluating to $0$ when $\iota$
 is empty via totalized real division. -/
 noncomputable def sampleMean (x : ι → ℝ) : ℝ := (∑ i, x i) / (Fintype.card ι : ℝ)
+
 /-- Unfolding lemma for `ProbabilityTheory.sampleMean`. -/
 lemma sampleMean_def :
     (sampleMean : (ι → ℝ) → ℝ) = fun x ↦ (∑ i, x i) / (Fintype.card ι : ℝ) := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.sampleMean`. -/
 @[simp, grind =]
 lemma sampleMean_apply (x : ι → ℝ) : sampleMean x = (∑ i, x i) / (Fintype.card ι : ℝ) := rfl
+
 /-- Bridge expressing `ProbabilityTheory.sampleMean` as `finsetSampleMean Finset.univ`. -/
 lemma sampleMean_eq_finsetSampleMean_univ (x : ι → ℝ) :
     sampleMean x = finsetSampleMean Finset.univ x := by
   simp [sampleMean_apply, finsetSampleMean_apply]
+
 /-- Over an empty index type, `ProbabilityTheory.sampleMean` equals $0$. -/
 @[grind =]
 lemma sampleMean_of_isEmpty [IsEmpty ι] (x : ι → ℝ) : sampleMean x = 0 := by simp
+
 /-- Reindexing along a bijection preserves `ProbabilityTheory.sampleMean`. -/
 lemma sampleMean_comp_equiv {ι' : Type*} [Fintype ι'] (e : ι' ≃ ι) (x : ι → ℝ) :
     sampleMean (x ∘ e) = sampleMean x := by
@@ -90,14 +102,18 @@ lemma sampleMean_comp_equiv {ι' : Type*} [Fintype ι'] (e : ι' ≃ ι) (x : ι
 
 /-- Centered feature vector $i \mapsto x_i - \bar{x}$. -/
 noncomputable def centerVec (x : ι → ℝ) : ι → ℝ := fun i ↦ x i - sampleMean x
+
 /-- Unfolding lemma for `ProbabilityTheory.centerVec`. -/
 lemma centerVec_def (x : ι → ℝ) : centerVec x = fun i ↦ x i - sampleMean x := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.centerVec`. -/
 @[simp, grind =]
 lemma centerVec_apply (x : ι → ℝ) (i : ι) : centerVec x i = x i - sampleMean x := rfl
+
 /-- Over an empty index type, `ProbabilityTheory.centerVec` is identically zero. -/
 @[grind =]
 lemma centerVec_of_isEmpty [IsEmpty ι] (x : ι → ℝ) : centerVec x = 0 := Subsingleton.elim _ _
+
 /-- Reindexing commutes with `ProbabilityTheory.centerVec`. -/
 lemma centerVec_comp_equiv {ι' : Type*} [Fintype ι'] (e : ι' ≃ ι) (x : ι → ℝ) :
     centerVec (x ∘ e) = centerVec x ∘ e := by
@@ -105,20 +121,26 @@ lemma centerVec_comp_equiv {ι' : Type*} [Fintype ι'] (e : ι' ≃ ι) (x : ι 
 
 /-- Euclidean $\ell_2$ norm $\sqrt{\sum_{i \in \iota} (x_i - \bar{x})^2}$ of the centered vector. -/
 noncomputable def centeredL2Norm (x : ι → ℝ) : ℝ := √(∑ i, centerVec x i ^ 2)
+
 /-- Unfolding lemma for `ProbabilityTheory.centeredL2Norm`. -/
 lemma centeredL2Norm_def :
     (centeredL2Norm : (ι → ℝ) → ℝ) = fun x ↦ √(∑ i, centerVec x i ^ 2) := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.centeredL2Norm`. -/
 @[simp, grind =]
 lemma centeredL2Norm_apply (x : ι → ℝ) : centeredL2Norm x = √(∑ i, centerVec x i ^ 2) := rfl
+
 /-- Nonnegativity of `ProbabilityTheory.centeredL2Norm`. -/
 lemma centeredL2Norm_nonneg (x : ι → ℝ) : 0 ≤ centeredL2Norm x := Real.sqrt_nonneg _
+
 /-- Sum of squared centered coordinates equals the square of `ProbabilityTheory.centeredL2Norm`. -/
 lemma sum_sq_centerVec (x : ι → ℝ) : ∑ i, centerVec x i ^ 2 = centeredL2Norm x ^ 2 := by
   rw [centeredL2Norm_apply, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
+
 /-- Over an empty index type, `ProbabilityTheory.centeredL2Norm` equals $0$. -/
 @[grind =]
 lemma centeredL2Norm_of_isEmpty [IsEmpty ι] (x : ι → ℝ) : centeredL2Norm x = 0 := by simp
+
 /-- Reindexing preserves `ProbabilityTheory.centeredL2Norm`. -/
 lemma centeredL2Norm_comp_equiv {ι' : Type*} [Fintype ι'] (e : ι' ≃ ι) (x : ι → ℝ) :
     centeredL2Norm (x ∘ e) = centeredL2Norm x := by
@@ -129,17 +151,21 @@ lemma centeredL2Norm_comp_equiv {ι' : Type*} [Fintype ι'] (e : ι' ≃ ι) (x 
 to $0$ when $x$ is constant (`centeredL2Norm x = 0`). -/
 noncomputable def standardizeVec (x : ι → ℝ) : ι → ℝ :=
   fun i ↦ centerVec x i / centeredL2Norm x
+
 /-- Unfolding lemma for `ProbabilityTheory.standardizeVec`. -/
 lemma standardizeVec_def (x : ι → ℝ) :
     standardizeVec x = fun i ↦ centerVec x i / centeredL2Norm x := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.standardizeVec`. -/
 @[simp, grind =]
 lemma standardizeVec_apply (x : ι → ℝ) (i : ι) :
     standardizeVec x i = centerVec x i / centeredL2Norm x := rfl
+
 /-- Over an empty index type, `ProbabilityTheory.standardizeVec` is identically zero. -/
 @[grind =]
 lemma standardizeVec_of_isEmpty [IsEmpty ι] (x : ι → ℝ) : standardizeVec x = 0 :=
   Subsingleton.elim _ _
+
 /-- Reindexing commutes with `ProbabilityTheory.standardizeVec`. -/
 lemma standardizeVec_comp_equiv {ι' : Type*} [Fintype ι'] (e : ι' ≃ ι) (x : ι → ℝ) :
     standardizeVec (x ∘ e) = standardizeVec x ∘ e := by
@@ -151,9 +177,11 @@ lemma standardizeVec_comp_equiv {ι' : Type*} [Fintype ι'] (e : ι' ≃ ι) (x 
 -/
 noncomputable def standardizeRows {κ : Type*} (X : Matrix κ ι ℝ) : Matrix κ ι ℝ :=
   Matrix.of fun k i ↦ standardizeVec (X k) i
+
 /-- Unfolding lemma for `ProbabilityTheory.standardizeRows`. -/
 lemma standardizeRows_def {κ : Type*} (X : Matrix κ ι ℝ) :
     standardizeRows X = Matrix.of fun k i ↦ standardizeVec (X k) i := rfl
+
 /-- Entrywise evaluation of `ProbabilityTheory.standardizeRows`. -/
 @[simp, grind =]
 lemma standardizeRows_apply {κ : Type*} (X : Matrix κ ι ℝ) (k : κ) (i : ι) :

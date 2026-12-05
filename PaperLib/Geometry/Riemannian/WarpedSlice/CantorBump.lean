@@ -83,11 +83,14 @@ namespace PaperLib.Geometry.Riemannian
 /-- `IsStrictLocalMin f a` means `f a < f x` for all `x ≠ a` in a neighborhood of `a`. -/
 @[expose] def IsStrictLocalMin {α β : Type*} [TopologicalSpace α] [LT β] (f : α → β) (a : α) :
     Prop := ∀ᶠ x in 𝓝[≠] a, f a < f x
+
 lemma isStrictLocalMin_def {α β : Type*} [TopologicalSpace α] [LT β] (f : α → β) (a : α) :
     IsStrictLocalMin f a = (∀ᶠ x in 𝓝[≠] a, f a < f x) := rfl
+
 theorem isStrictLocalMin_iff {α β : Type*} [TopologicalSpace α] [LT β] {f : α → β} {a : α} :
     IsStrictLocalMin f a ↔ ∀ᶠ x in 𝓝 a, x ≠ a → f a < f x := by
   simp [isStrictLocalMin_def, eventually_nhdsWithin_iff]
+
 /-- Every strict local minimum is a local minimum (`IsLocalMin`). -/
 theorem IsStrictLocalMin.isLocalMin {α β : Type*} [TopologicalSpace α] [PartialOrder β]
     {f : α → β} {a : α} (h : IsStrictLocalMin f a) : IsLocalMin f a :=
@@ -98,27 +101,36 @@ theorem IsStrictLocalMin.isLocalMin {α β : Type*} [TopologicalSpace α] [Parti
 
 /-- The standard unit exponential bump `Ψ(x) = expNegInvGlue (1 - x ^ 2)`. -/
 @[expose] def unitExpBump (x : ℝ) : ℝ := expNegInvGlue (1 - x ^ 2)
+
 lemma unitExpBump_def (x : ℝ) : unitExpBump x = expNegInvGlue (1 - x ^ 2) := rfl
+
 /-- `unitExpBump` is `C^∞` on `ℝ`. -/
 @[fun_prop] theorem contDiff_unitExpBump : ContDiff ℝ (⊤ : ℕ∞) unitExpBump :=
   expNegInvGlue.contDiff.comp (contDiff_const.sub (contDiff_id.pow 2))
+
 @[simp] theorem unitExpBump_neg (x : ℝ) : unitExpBump (-x) = unitExpBump x := by
   simp [unitExpBump_def]
+
 @[simp] theorem unitExpBump_zero : unitExpBump 0 = Real.exp (-1) := by
   simp [unitExpBump_def, expNegInvGlue]
+
 /-- `unitExpBump` is nonnegative everywhere. -/
 theorem unitExpBump_nonneg (x : ℝ) : 0 ≤ unitExpBump x := expNegInvGlue.nonneg _
+
 /-- `unitExpBump` is bounded above by `exp (-1)`. -/
 theorem unitExpBump_le_exp_neg_one (x : ℝ) : unitExpBump x ≤ Real.exp (-1) :=
   unitExpBump_zero ▸ expNegInvGlue.monotone (by nlinarith [sq_nonneg x])
+
 @[simp] theorem unitExpBump_pos_iff {x : ℝ} : 0 < unitExpBump x ↔ |x| < 1 := by
   rw [unitExpBump_def]; refine ⟨fun h ↦ by_contra fun hle ↦ ?_,
     fun h ↦ expNegInvGlue.pos_of_pos (by nlinarith [abs_lt.mp h])⟩
   rw [expNegInvGlue.zero_of_nonpos (by nlinarith [sq_abs x, not_lt.mp hle])] at h
   exact lt_irrefl 0 h
+
 @[simp] theorem unitExpBump_eq_zero_iff {x : ℝ} : unitExpBump x = 0 ↔ 1 ≤ |x| := by
   rw [← not_lt, ← unitExpBump_pos_iff]
   exact ⟨fun h hp ↦ hp.ne' h, fun h ↦ le_antisymm (not_lt.mp h) (unitExpBump_nonneg x)⟩
+
 /-- `unitExpBump` achieves its strict global maximum at `0`. -/
 theorem unitExpBump_lt_zero_of_ne {x : ℝ} (hx : x ≠ 0) : unitExpBump x < unitExpBump 0 := by
   by_cases hlt : |x| < 1
@@ -127,6 +139,7 @@ theorem unitExpBump_lt_zero_of_ne {x : ℝ} (hx : x ≠ 0) : unitExpBump x < uni
       ite_eq_right_iff.mpr (fun h ↦ absurd h (not_le.mpr hpos)), Real.exp_lt_exp]
     linarith [(one_lt_inv₀ hpos).mpr (by nlinarith [sq_pos_iff.mpr hx] : 1 - x ^ 2 < 1)]
   · rw [unitExpBump_eq_zero_iff.mpr (not_lt.mp hlt), unitExpBump_zero]; exact Real.exp_pos _
+
 /-- Formula for `deriv unitExpBump` on `(-1, 1)`. -/
 theorem deriv_unitExpBump_of_abs_lt_one {x : ℝ} (hx : |x| < 1) :
     deriv unitExpBump x = -(2 * x) / (1 - x ^ 2) ^ 2 * Real.exp (-(1 - x ^ 2)⁻¹) := by
@@ -141,14 +154,17 @@ theorem deriv_unitExpBump_of_abs_lt_one {x : ℝ} (hx : |x| < 1) :
       (((1 - x ^ 2)⁻¹ ^ 2 * expNegInvGlue (1 - x ^ 2)) * -(2 * x)) x := hp.comp x hg
   rw [hcomp.deriv, expNegInvGlue,
     ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hpos), inv_pow]; ring
+
 /-- `deriv unitExpBump` is strictly positive on `(-1, 0)`. -/
 theorem deriv_unitExpBump_pos_of_mem_Ioo {x : ℝ} (hx : x ∈ Set.Ioo (-1) 0) :
     0 < deriv unitExpBump x := by
   rw [deriv_unitExpBump_of_abs_lt_one (abs_lt.mpr ⟨hx.1, hx.2.trans zero_lt_one⟩)]
   exact mul_pos (div_pos (by linarith [hx.2]) (sq_pos_of_pos (by nlinarith [hx.1, hx.2])))
     (Real.exp_pos _)
+
 @[simp] theorem deriv_unitExpBump_zero : deriv unitExpBump 0 = 0 := by
   rw [deriv_unitExpBump_of_abs_lt_one (by norm_num)]; simp
+
 private lemma deriv_unitExpBump_neg_symm (x : ℝ) :
     deriv unitExpBump (-x) = -deriv unitExpBump x := by
   have hd := (((contDiff_unitExpBump.of_le (by simp : (1 : ℕ∞ω) ≤ (⊤ : ℕ∞))).differentiable
@@ -156,11 +172,13 @@ private lemma deriv_unitExpBump_neg_symm (x : ℝ) :
   change deriv (fun t : ℝ ↦ unitExpBump (-t)) x = _ at hd
   rw [show (fun t : ℝ ↦ unitExpBump (-t)) = unitExpBump from funext unitExpBump_neg] at hd
   linarith
+
 /-- `deriv unitExpBump` is strictly negative on `(0, 1)`. -/
 theorem deriv_unitExpBump_neg_of_mem_Ioo {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
     deriv unitExpBump x < 0 := by
   have h := deriv_unitExpBump_pos_of_mem_Ioo (x := -x) ⟨by linarith [hx.2], by linarith [hx.1]⟩
   rw [deriv_unitExpBump_neg_symm] at h; linarith
+
 /-- `deriv unitExpBump` vanishes whenever `1 ≤ |x|`. -/
 theorem deriv_unitExpBump_of_one_le_abs {x : ℝ} (hx : 1 ≤ |x|) : deriv unitExpBump x = 0 := by
   have hev : ∀ y : ℝ, 1 < |y| → deriv unitExpBump y = 0 := fun y hy ↦ by
@@ -178,6 +196,7 @@ theorem deriv_unitExpBump_of_one_le_abs {x : ℝ} (hx : 1 ≤ |x|) : deriv unitE
     · obtain rfl : x = -1 := by rw [abs_of_neg hx0] at heq; linarith
       rw [← neg_eq_zero, ← deriv_unitExpBump_neg_symm, neg_neg, h1]
   · exact hev x hgt
+
 @[simp] theorem deriv_unitExpBump_eq_zero_iff {x : ℝ} :
     deriv unitExpBump x = 0 ↔ 1 ≤ |x| ∨ x = 0 := by
   refine ⟨fun h ↦ by_contra fun hnot ↦ ?_,
@@ -193,36 +212,47 @@ theorem deriv_unitExpBump_of_one_le_abs {x : ℝ} (hx : 1 ≤ |x|) : deriv unitE
 @[expose] def cantorBranchLeft : ∀ n : ℕ, (Fin n → Bool) → ℝ
   | 0, _ => 0
   | n + 1, w => let a := cantorBranchLeft n (Fin.tail w); if w 0 then (2 + a) / 3 else a / 3
+
 /-- Midpoint of the middle-third open gap removed from the `w`-th interval of `preCantorSet n`. -/
 @[expose] def cantorGapMidpoint (n : ℕ) (w : Fin n → Bool) : ℝ :=
   cantorBranchLeft n w + 1 / (2 * (3 : ℝ) ^ n)
+
 /-- Half-width of each middle-third open gap removed at level `n`. -/
 @[expose] def cantorGapRadius (n : ℕ) : ℝ := 1 / (2 * (3 : ℝ) ^ (n + 1))
+
 /-- Open middle-third interval removed from the `w`-th closed interval of `preCantorSet n`. -/
 @[expose] def cantorGapInterval (n : ℕ) (w : Fin n → Bool) : Set ℝ :=
   Set.Ioo (cantorGapMidpoint n w - cantorGapRadius n) (cantorGapMidpoint n w + cantorGapRadius n)
 
 @[simp] lemma cantorBranchLeft_zero (w : Fin 0 → Bool) : cantorBranchLeft 0 w = 0 := rfl
+
 lemma cantorBranchLeft_succ (n : ℕ) (w : Fin (n + 1) → Bool) : cantorBranchLeft (n + 1) w =
     if w 0 then (2 + cantorBranchLeft n (Fin.tail w)) / 3
     else cantorBranchLeft n (Fin.tail w) / 3 := rfl
+
 lemma cantorGapMidpoint_def (n : ℕ) (w : Fin n → Bool) :
     cantorGapMidpoint n w = cantorBranchLeft n w + 1 / (2 * (3 : ℝ) ^ n) := rfl
+
 lemma cantorGapRadius_def (n : ℕ) : cantorGapRadius n = 1 / (2 * (3 : ℝ) ^ (n + 1)) := rfl
+
 lemma cantorGapInterval_def (n : ℕ) (w : Fin n → Bool) : cantorGapInterval n w =
     Set.Ioo (cantorGapMidpoint n w - cantorGapRadius n)
       (cantorGapMidpoint n w + cantorGapRadius n) := rfl
+
 @[simp] theorem mem_cantorGapInterval_iff {n : ℕ} {w : Fin n → Bool} {x : ℝ} :
     x ∈ cantorGapInterval n w ↔ cantorGapMidpoint n w - cantorGapRadius n < x ∧
       x < cantorGapMidpoint n w + cantorGapRadius n := Iff.rfl
+
 /-- `cantorGapRadius n` is strictly positive for all `n`. -/
 theorem cantorGapRadius_pos (n : ℕ) : 0 < cantorGapRadius n := by
   rw [cantorGapRadius_def]; positivity
+
 /-- `cantorBranchLeft n w` is nonnegative. -/
 theorem cantorBranchLeft_nonneg {n : ℕ} (w : Fin n → Bool) : 0 ≤ cantorBranchLeft n w := by
   induction n with
   | zero => simp
   | succ n ih => rw [cantorBranchLeft_succ]; split_ifs <;> linarith [ih (Fin.tail w)]
+
 /-- Every branch subinterval `[a_{n, w}, a_{n, w} + 3 ^ (-n)]` lies in `(-∞, 1]`. -/
 theorem cantorBranchLeft_add_le_one {n : ℕ} (w : Fin n → Bool) :
     cantorBranchLeft n w + 1 / (3 : ℝ) ^ n ≤ 1 := by
@@ -485,13 +515,16 @@ theorem exists_cantorGapInterval_subset_Ioo_of_mem_cantorSet {p : ℝ} (hp : p �
 
 private def unitExpBumpDerivSup (j : ℕ) : ℝ :=
   sSup ((fun y : ℝ ↦ |iteratedDeriv j unitExpBump y|) '' Set.Icc (-1) 1)
+
 private theorem bddAbove_unitExpBumpDeriv_image (j : ℕ) :
     BddAbove ((fun y : ℝ ↦ |iteratedDeriv j unitExpBump y|) '' Set.Icc (-1) 1) :=
   (isCompact_Icc.image
     (continuous_abs.comp (contDiff_unitExpBump.continuous_iteratedDeriv j (by simp)))).bddAbove
+
 private theorem unitExpBumpDerivSup_nonneg (j : ℕ) : 0 ≤ unitExpBumpDerivSup j :=
   (abs_nonneg _).trans
     (le_csSup (bddAbove_unitExpBumpDeriv_image j) ⟨0, ⟨by norm_num, by norm_num⟩, rfl⟩)
+
 private theorem abs_iteratedDeriv_unitExpBump_le (j : ℕ) (y : ℝ) :
     |iteratedDeriv j unitExpBump y| ≤ unitExpBumpDerivSup j := by
   by_cases hy : y ∈ Set.Icc (-1 : ℝ) 1
@@ -508,19 +541,23 @@ private theorem abs_iteratedDeriv_unitExpBump_le (j : ℕ) (y : ℝ) :
 
 private def cantorLevelBound (n : ℕ) : ℝ :=
   1 + ∑ j ∈ Finset.range (n + 1), unitExpBumpDerivSup j
+
 /-- Positive decaying weight attached to the `2 ^ n` middle-third bumps at level `n`. -/
 def cantorGapWeight (n : ℕ) : ℝ :=
   (4 ^ (n + 1) * 2 ^ n * (cantorGapRadius n)⁻¹ ^ n * cantorLevelBound n)⁻¹
+
 /-- `cantorGapWeight n` is strictly positive for all `n`. -/
 theorem cantorGapWeight_pos (n : ℕ) : 0 < cantorGapWeight n := by
   have h1 : (1 : ℝ) ≤ cantorLevelBound n :=
     le_add_of_nonneg_right (Finset.sum_nonneg fun j _ ↦ unitExpBumpDerivSup_nonneg j)
   have h2 := cantorGapRadius_pos n; rw [cantorGapWeight]; positivity
+
 @[simp] theorem cantorGapWeight_ne_zero (n : ℕ) : cantorGapWeight n ≠ 0 :=
   (cantorGapWeight_pos n).ne'
 
 private def cantorGapBump (n : ℕ) (w : Fin n → Bool) (x : ℝ) : ℝ :=
   unitExpBump ((x - cantorGapMidpoint n w) / cantorGapRadius n)
+
 private def cantorLevelTerm (n : ℕ) (x : ℝ) : ℝ :=
   cantorGapWeight n * ∑ w : Fin n → Bool, cantorGapBump n w x
 
@@ -529,6 +566,7 @@ strictly positive on every middle-third gap `cantorGapInterval n w`. -/
 @[expose] def cantorUnitDefect (x : ℝ) : ℝ :=
   ∑' n : ℕ, cantorGapWeight n *
     ∑ w : Fin n → Bool, unitExpBump ((x - cantorGapMidpoint n w) / cantorGapRadius n)
+
 lemma cantorUnitDefect_def (x : ℝ) :
     cantorUnitDefect x = ∑' n : ℕ, cantorGapWeight n *
       ∑ w : Fin n → Bool, unitExpBump ((x - cantorGapMidpoint n w) / cantorGapRadius n) := rfl
@@ -591,6 +629,7 @@ private def cantorDerivDom (j n : ℕ) : ℝ :=
   if n < j then cantorGapWeight n *
     (2 ^ n * ((cantorGapRadius n)⁻¹ ^ j * unitExpBumpDerivSup j))
   else (1 / 4 : ℝ) ^ (n + 1)
+
 private theorem norm_iteratedFDeriv_cantorLevelTerm_le_dom (j n : ℕ) (x : ℝ) :
     ‖iteratedFDeriv ℝ j (cantorLevelTerm n) x‖ ≤ cantorDerivDom j n := by
   by_cases hlt : n < j
@@ -598,8 +637,10 @@ private theorem norm_iteratedFDeriv_cantorLevelTerm_le_dom (j n : ℕ) (x : ℝ)
     exact norm_iteratedFDeriv_cantorLevelTerm_le_mul j n x
   · simp only [cantorDerivDom, hlt, ↓reduceIte]
     exact norm_iteratedFDeriv_cantorLevelTerm_le (not_lt.mp hlt) x
+
 private theorem summable_quarter_pow_succ : Summable (fun n : ℕ ↦ (1 / 4 : ℝ) ^ (n + 1)) :=
   (summable_geometric_of_lt_one (by norm_num) (by norm_num)).comp_injective Nat.succ_injective
+
 private theorem summable_cantorDerivDom (j : ℕ) : Summable (cantorDerivDom j) := by
   refine summable_quarter_pow_succ.congr_cofinite ?_
   rw [Filter.EventuallyEq, Filter.eventually_cofinite]
@@ -630,18 +671,22 @@ private theorem cantorUnitDefect_eq_zero_of_forall_notMem {x : ℝ}
 theorem cantorUnitDefect_eq_zero_of_nonpos {x : ℝ} (hx : x ≤ 0) : cantorUnitDefect x = 0 :=
   cantorUnitDefect_eq_zero_of_forall_notMem fun n w hmem ↦
     by linarith [(closure_cantorGapInterval_subset_Ioo n w (Set.Ioo_subset_Icc_self hmem)).1]
+
 /-- `cantorUnitDefect` vanishes on `[1, ∞)`. -/
 theorem cantorUnitDefect_eq_zero_of_one_le {x : ℝ} (hx : 1 ≤ x) : cantorUnitDefect x = 0 :=
   cantorUnitDefect_eq_zero_of_forall_notMem fun n w hmem ↦
     by linarith [(closure_cantorGapInterval_subset_Ioo n w (Set.Ioo_subset_Icc_self hmem)).2]
+
 @[simp] theorem cantorUnitDefect_eq_zero_of_mem_cantorSet {x : ℝ} (hx : x ∈ cantorSet) :
     cantorUnitDefect x = 0 :=
   cantorUnitDefect_eq_zero_of_forall_notMem fun n w hmem ↦
     cantorGapInterval_subset_compl_cantorSet n w hmem hx
+
 /-- `cantorUnitDefect` is nonnegative everywhere. -/
 theorem cantorUnitDefect_nonneg (x : ℝ) : 0 ≤ cantorUnitDefect x :=
   tsum_nonneg fun n ↦ mul_nonneg (cantorGapWeight_pos n).le
     (Finset.sum_nonneg fun _ _ ↦ unitExpBump_nonneg _)
+
 /-- `cantorUnitDefect` is bounded above by `1 / 3`. -/
 theorem cantorUnitDefect_le_one_third (x : ℝ) : cantorUnitDefect x ≤ 1 / 3 := by
   have hsum : Summable (fun n : ℕ ↦ cantorLevelTerm n x) :=
@@ -718,10 +763,13 @@ theorem deriv_cantorUnitDefect_of_mem_cantorSet {x : ℝ} (hx : x ∈ cantorSet)
 /-- Periodization of `cantorUnitDefect` along `ℤ`. -/
 @[expose] def cantorPeriodicDefect (x : ℝ) : ℝ :=
   ∑ m ∈ Finset.Icc (⌊x⌋ - 1) (⌊x⌋ + 1), cantorUnitDefect (x - m)
+
 /-- The smooth positive `1`-periodic Cantor-complement bump function `f(x) = 1 - h(x)`. -/
 @[expose] def cantorPeriodicBump (x : ℝ) : ℝ := 1 - cantorPeriodicDefect x
+
 lemma cantorPeriodicDefect_def (x : ℝ) : cantorPeriodicDefect x =
     ∑ m ∈ Finset.Icc (⌊x⌋ - 1) (⌊x⌋ + 1), cantorUnitDefect (x - m) := rfl
+
 lemma cantorPeriodicBump_def (x : ℝ) : cantorPeriodicBump x = 1 - cantorPeriodicDefect x := rfl
 
 private theorem cantorUnitDefect_sub_int_eq_zero_of_ne_floor {x : ℝ} {m : ℤ} (hm : m ≠ ⌊x⌋) :
@@ -736,6 +784,7 @@ private theorem cantorUnitDefect_sub_int_eq_zero_of_ne_floor {x : ℝ} {m : ℤ}
     cantorPeriodicDefect x = cantorUnitDefect (x - ⌊x⌋) :=
   Finset.sum_eq_single ⌊x⌋ (fun _ _ hm ↦ cantorUnitDefect_sub_int_eq_zero_of_ne_floor hm)
     fun hnot ↦ (hnot (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)).elim
+
 @[simp] theorem cantorPeriodicBump_eq_fract (x : ℝ) :
     cantorPeriodicBump x = 1 - cantorUnitDefect (x - ⌊x⌋) := by
   rw [cantorPeriodicBump_def, cantorPeriodicDefect_eq_fract]
@@ -767,10 +816,12 @@ private theorem cantorPeriodicDefect_eq_on_Icc {x : ℝ} (hx : x ∈ Set.Icc (0 
 /-- `cantorPeriodicBump` is smooth (`C^∞`) on `ℝ`. -/
 @[fun_prop] theorem contDiff_cantorPeriodicBump : ContDiff ℝ (⊤ : ℕ∞) cantorPeriodicBump :=
   contDiff_const.sub contDiff_cantorPeriodicDefect
+
 /-- `cantorPeriodicDefect` is `1`-periodic. -/
 theorem periodic_cantorPeriodicDefect : Function.Periodic cantorPeriodicDefect 1 := fun x ↦ by
   rw [cantorPeriodicDefect_eq_fract, cantorPeriodicDefect_eq_fract, Int.floor_add_one]
   push_cast; ring_nf
+
 /-- `cantorPeriodicBump` is `1`-periodic. -/
 theorem periodic_cantorPeriodicBump : Function.Periodic cantorPeriodicBump 1 := fun x ↦ by
   rw [cantorPeriodicBump_def, cantorPeriodicBump_def, periodic_cantorPeriodicDefect x]
@@ -1080,16 +1131,20 @@ private local instance instFactZeroLtOneReal : Fact (0 < (1 : ℝ)) := ⟨zero_l
 
 /-- Smooth positive bump function on `AddCircle (1 : ℝ)` descended from `cantorPeriodicBump`. -/
 @[expose] def cantorCircleBump : AddCircle (1 : ℝ) → ℝ := periodic_cantorPeriodicBump.lift
+
 lemma cantorCircleBump_def : cantorCircleBump = periodic_cantorPeriodicBump.lift := rfl
+
 @[simp] theorem cantorCircleBump_coe (t : ℝ) :
     cantorCircleBump (t : AddCircle (1 : ℝ)) = cantorPeriodicBump t :=
   periodic_cantorPeriodicBump.lift_coe t
+
 /-- `cantorCircleBump` is smooth (`C^∞`) on `AddCircle (1 : ℝ)`. -/
 theorem contMDiff_cantorCircleBump : ContMDiff 𝓘(ℝ) 𝓘(ℝ) ∞ cantorCircleBump := by
   rw [← (AddCircle.isLocalDiffeomorph_coe (1 : ℝ) ∞).contMDiff_comp_iff
     QuotientAddGroup.mk_surjective le_rfl, show cantorCircleBump ∘ ((↑) : ℝ → AddCircle (1 : ℝ)) =
       cantorPeriodicBump from funext cantorCircleBump_coe]
   exact contDiff_cantorPeriodicBump.contMDiff
+
 /-- `cantorCircleBump` is strictly positive everywhere on `AddCircle (1 : ℝ)`. -/
 theorem cantorCircleBump_pos (θ : AddCircle (1 : ℝ)) : 0 < cantorCircleBump θ := by
   obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective θ; simpa using cantorPeriodicBump_pos t
@@ -1137,9 +1192,11 @@ theorem mgradient_cantorCircleBump_eq_zero_iff
 @[expose] def cantorCircleNonIsolatedCrit : Set (AddCircle (1 : ℝ)) :=
   {θ | mfderiv 𝓘(ℝ) 𝓘(ℝ) cantorCircleBump θ = 0 ∧
     θ ∈ closure ({ζ | mfderiv 𝓘(ℝ) 𝓘(ℝ) cantorCircleBump ζ = 0} \ {θ})}
+
 lemma cantorCircleNonIsolatedCrit_def : cantorCircleNonIsolatedCrit =
     {θ | mfderiv 𝓘(ℝ) 𝓘(ℝ) cantorCircleBump θ = 0 ∧
       θ ∈ closure ({ζ | mfderiv 𝓘(ℝ) 𝓘(ℝ) cantorCircleBump ζ = 0} \ {θ})} := rfl
+
 @[simp] theorem mem_cantorCircleNonIsolatedCrit_iff {θ : AddCircle (1 : ℝ)} :
     θ ∈ cantorCircleNonIsolatedCrit ↔ mfderiv 𝓘(ℝ) 𝓘(ℝ) cantorCircleBump θ = 0 ∧
       θ ∈ closure ({ζ | mfderiv 𝓘(ℝ) 𝓘(ℝ) cantorCircleBump ζ = 0} \ {θ}) := Iff.rfl

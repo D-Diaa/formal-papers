@@ -44,14 +44,18 @@ private theorem unitSphereTwo_coord_sq_sum (u : UnitSphereTwo) :
   have hnorm : ‖ιS u‖ ^ 2 = 1 := by rw [mem_sphere_zero_iff_norm.mp u.2, one_pow]
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three] at hnorm
   simpa only [Real.norm_eq_abs, sq_abs, add_assoc] using hnorm
+
 private theorem continuous_sphere_coord (i : Fin 3) : Continuous fun u : UnitSphereTwo ↦ ιS u i :=
   (EuclideanSpace.proj i).continuous.comp continuous_subtype_val
+
 /-- Surface area Jacobian density `√((B C u₀)² + (A C u₁)² + (A B u₂)²)` of `E_{A,B,C}` on `S²`. -/
 def ellipsoidDensity (A B C : ℝ) (u : UnitSphereTwo) : ℝ :=
   Real.sqrt ((B * C * (u : EllipsoidAmbient) 0) ^ 2 + (A * C * (u : EllipsoidAmbient) 1) ^ 2 +
     (A * B * (u : EllipsoidAmbient) 2) ^ 2)
+
 private theorem ellipsoidDensity_nonneg (A B C : ℝ) (u : UnitSphereTwo) :
     0 ≤ ellipsoidDensity A B C u := Real.sqrt_nonneg _
+
 /-- Strict positivity of `ellipsoidDensity A B C u` for positive semi-axes `A, B, C > 0`. -/
 theorem ellipsoidDensity_pos {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (u : UnitSphereTwo) : 0 < ellipsoidDensity A B C u := by
@@ -66,16 +70,19 @@ theorem ellipsoidDensity_pos {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C
   have hsum := unitSphereTwo_coord_sq_sum u
   rw [hu0, hu1, hu2] at hsum
   norm_num at hsum
+
 /-- On the unit sphere `(A, B, C) = (1, 1, 1)`, `ellipsoidDensity 1 1 1 u = 1`. -/
 @[scoped simp] theorem ellipsoidDensity_one (u : UnitSphereTwo) : ellipsoidDensity 1 1 1 u = 1 := by
   unfold ellipsoidDensity
   rw [show (1 * 1 * ιS u 0) ^ 2 + (1 * 1 * ιS u 1) ^ 2 + (1 * 1 * ιS u 2) ^ 2 = 1 by
     linarith [unitSphereTwo_coord_sq_sum u], Real.sqrt_one]
+
 /-- Continuity of `ellipsoidDensity A B C` on `UnitSphereTwo`. -/
 theorem continuous_ellipsoidDensity (A B C : ℝ) : Continuous (ellipsoidDensity A B C) :=
   Real.continuous_sqrt.comp (((((continuous_sphere_coord 0).const_mul (B * C)).pow 2).add
     (((continuous_sphere_coord 1).const_mul (A * C)).pow 2)).add
     (((continuous_sphere_coord 2).const_mul (A * B)).pow 2))
+
 /-- Linear isomorphism `C^∞(S²) ≃ₗ[ℝ] C^∞(E_{A,B,C})` via `WithMetric.ofWithMetric`. -/
 def smoothEllipsoidPull {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :
     C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯ ≃ₗ[ℝ] C^∞⟮𝓡 2, Ellipsoid hA hB hC; ℝ⟯ where
@@ -87,10 +94,12 @@ def smoothEllipsoidPull {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :
   right_inv _ := ContMDiffMap.ext fun _ ↦ rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Pointwise evaluation of `smoothEllipsoidPull`. -/
 @[scoped simp] theorem smoothEllipsoidPull_apply {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (f : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) (p : Ellipsoid hA hB hC) :
     smoothEllipsoidPull hA hB hC f p = f p.ofWithMetric := (rfl)
+
 private theorem ellipsoidMetric_inner_ambient {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (u : UnitSphereTwo) (v w : TangentSpace (𝓡 2) u) :
     (ellipsoidMetric hA hB hC).inner u v w =
@@ -109,6 +118,7 @@ private theorem ellipsoidMetric_inner_ambient {A B C : ℝ} (hA : 0 < A) (hB : 0
     hw, show p.ofWithMetric = u from rfl, mvfderiv_ellipsoidImmersion,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply] at hiso
   exact h1.symm.trans hiso.symm
+
 private theorem cross_eq_mul_normal_aux {u₀ u₁ u₂ x₀ x₁ x₂ y₀ y₁ y₂ : ℝ}
     (hu : u₀ ^ 2 + u₁ ^ 2 + u₂ ^ 2 = 1) (hx : u₀ * x₀ + u₁ * x₁ + u₂ * x₂ = 0)
     (hy : u₀ * y₀ + u₁ * y₁ + u₂ * y₂ = 0) :
@@ -124,6 +134,7 @@ private theorem cross_eq_mul_normal_aux {u₀ u₁ u₂ x₀ x₁ x₂ y₀ y₁
         (u₂ * x₀ - u₀ * x₂) * hy,
     by linear_combination -(x₀ * y₁ - x₁ * y₀) * hu + (u₀ * y₁ - u₁ * y₀) * hx -
         (u₀ * x₁ - u₁ * x₀) * hy⟩
+
 private theorem gram_det_scale_perp_aux {A B C u₀ u₁ u₂ x₀ x₁ x₂ y₀ y₁ y₂ : ℝ}
     (hu : u₀ ^ 2 + u₁ ^ 2 + u₂ ^ 2 = 1) (hx : u₀ * x₀ + u₁ * x₁ + u₂ * x₂ = 0)
     (hy : u₀ * y₀ + u₁ * y₁ + u₂ * y₂ = 0) :
@@ -145,14 +156,17 @@ private theorem gram_det_scale_perp_aux {A B C u₀ u₁ u₂ x₀ x₁ x₂ y�
     hc₀, hc₁, hc₂, show (δ * u₀) ^ 2 + (δ * u₁) ^ 2 + (δ * u₂) ^ 2 = δ ^ 2 by
       linear_combination δ ^ 2 * hu]
   ring
+
 private theorem inner_ambient_eq_sum_three (x y : EllipsoidAmbient) :
     inner ℝ x y = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct, Fin.sum_univ_three]
   ring
+
 private theorem ellipsoidDensity_sq (A B C : ℝ) (u : UnitSphereTwo) :
     ellipsoidDensity A B C u ^ 2 =
       (B * C * ιS u 0) ^ 2 + (A * C * ιS u 1) ^ 2 + (A * B * ιS u 2) ^ 2 :=
   Real.sq_sqrt (by positivity)
+
 private theorem gram_det_ellipsoidMetric_tangent {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (u : UnitSphereTwo) (v₀ v₁ : TangentSpace (𝓡 2) u) :
     (ellipsoidMetric hA hB hC).inner u v₀ v₀ * (ellipsoidMetric hA hB hC).inner u v₁ v₁ -
@@ -172,6 +186,7 @@ private theorem gram_det_ellipsoidMetric_tangent {A B C : ℝ} (hA : 0 < A) (hB 
     ellipsoidWeight_one, ellipsoidWeight_two]
   linear_combination gram_det_scale_perp_aux (A := A) (B := B) (C := C)
     (unitSphereTwo_coord_sq_sum u) hx hy
+
 private theorem chartVolumeDensity_ellipsoid {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (β u : UnitSphereTwo) :
     chartVolumeDensity (I := 𝓡 2) (toWM (ellipsoidMetric hA hB hC) β)
@@ -202,6 +217,7 @@ private theorem chartVolumeDensity_ellipsoid {A B C : ℝ} (hA : 0 < A) (hB : 0 
   rw [chartVolumeDensity_def, chartVolumeDensity_def]
   change Real.sqrt (cGram pβ pu).det = ellipsoidDensity A B C u * Real.sqrt (cGram β u).det
   rw [hdet_eq, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (ellipsoidDensity_nonneg A B C u)]
+
 /-- Exact Riemannian volume measure of `Ellipsoid hA hB hC` pushed forward from `UnitSphereTwo`. -/
 theorem riemannianVolume_ellipsoid {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :
     riemannianVolume (𝓡 2) (Ellipsoid hA hB hC) =
@@ -241,6 +257,7 @@ theorem riemannianVolume_ellipsoid {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC :
       (toWM g_E ((extChartAt (𝓡 2) β).symm y)))
   rw [chartVolumeDensity_ellipsoid hA hB hC,
     ENNReal.ofReal_mul (ellipsoidDensity_nonneg A B C _), mul_comm]
+
 /-- Integration pullback from `Ellipsoid hA hB hC` to `UnitSphereTwo`. -/
 theorem integral_ellipsoid_eq_sphere {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (φ : UnitSphereTwo → ℝ) : ∫ p, φ p.ofWithMetric ∂riemannianVolume (𝓡 2) (Ellipsoid hA hB hC) =
@@ -256,6 +273,7 @@ theorem integral_ellipsoid_eq_sphere {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC
   refine integral_congr_ae (ae_of_all _ fun u ↦ ?_)
   dsimp only
   rw [ENNReal.toReal_ofReal (ellipsoidDensity_nonneg A B C u), smul_eq_mul]
+
 /-- Exact `L²` mass bilinear form pullback from `Ellipsoid hA hB hC` onto `UnitSphereTwo`. -/
 theorem closedMassBilinForm_ellipsoid_pull {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) : closedMassBilinForm (𝓡 2) (Ellipsoid hA hB hC)
@@ -265,6 +283,7 @@ theorem closedMassBilinForm_ellipsoid_pull {A B C : ℝ} (hA : 0 < A) (hB : 0 < 
   rw [closedMassBilinForm_apply]
   exact (integral_ellipsoid_eq_sphere hA hB hC (fun u : UnitSphereTwo ↦ f u * h u)).trans
     (integral_congr_ae (ae_of_all _ fun _ ↦ (mul_assoc _ _ _).symm))
+
 private theorem orthonormal_triple_coord_sq_aux (u₀ u₁ u₂ x₀ x₁ x₂ y₀ y₁ y₂ : ℝ)
     (hu : u₀ ^ 2 + u₁ ^ 2 + u₂ ^ 2 = 1) (hx : x₀ ^ 2 + x₁ ^ 2 + x₂ ^ 2 = 1)
     (hy : y₀ ^ 2 + y₁ ^ 2 + y₂ ^ 2 = 1) (hxy : x₀ * y₀ + x₁ * y₁ + x₂ * y₂ = 0)
@@ -280,6 +299,7 @@ private theorem orthonormal_triple_coord_sq_aux (u₀ u₁ u₂ x₀ x₁ x₂ y
   have hc₀_sq : (x₁ * y₂ - x₂ * y₁) ^ 2 = u₀ ^ 2 := by rw [hc₀, mul_pow, hδsq, one_mul]
   linear_combination -hc₀_sq + (1 - y₀ ^ 2) * hx + (x₁ ^ 2 + x₂ ^ 2) * hy -
     (x₁ * y₁ + x₂ * y₂ - x₀ * y₀) * hxy
+
 private theorem trace_gram_ellipsoidMetric_orthonormal (A B C : ℝ) (u : UnitSphereTwo)
     (b : OrthonormalBasis (Fin 2) ℝ (TangentSpace (𝓡 2) u)) :
     inner ℝ (eS A B C (mvfderiv (𝓡 2) ιS u (b 0))) (eS A B C (mvfderiv (𝓡 2) ιS u (b 0))) +
@@ -314,6 +334,7 @@ private theorem trace_gram_ellipsoidMetric_orthonormal (A B C : ℝ) (u : UnitSp
   simp only [inner_ambient_eq_sum_three, ellipsoidScale_apply, ellipsoidWeight_zero,
     ellipsoidWeight_one, ellipsoidWeight_two]
   linear_combination A ^ 2 * hp0 + B ^ 2 * hp1 + C ^ 2 * hp2
+
 private theorem inner_smul_add_smul {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
     (a₀ a₁ b₀ b₁ : ℝ) (e₀ e₁ : E) :
     inner ℝ (a₀ • e₀ + a₁ • e₁) (b₀ • e₀ + b₁ • e₁) = a₀ * b₀ * inner ℝ e₀ e₀ +
@@ -322,6 +343,7 @@ private theorem inner_smul_add_smul {E : Type*} [SeminormedAddCommGroup E] [Inne
     real_inner_smul_left, real_inner_smul_left, real_inner_smul_right, real_inner_smul_right,
     real_inner_smul_right, real_inner_smul_right]
   ring
+
 private theorem inner_basis_mgradient_eq_gram {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (g : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) (u : UnitSphereTwo) (v : TangentSpace (𝓡 2) u) :
     inner ℝ v (mgradient (𝓡 2) g u) =
@@ -336,6 +358,7 @@ private theorem inner_basis_mgradient_eq_gram {A B C : ℝ} (hA : 0 < A) (hB : 0
   have hcoe : ⇑(smoothEllipsoidPull hA hB hC g) = ⇑g ∘ ofWM := rfl
   rw [← ellipsoidMetric_inner_ambient hA hB hC, ← hdev, ← WithMetric.inner_def, inner_mgradient,
     hcoe, WithMetric.mvfderiv_comp_ofWithMetric_apply, hdev, ← inner_mgradient, real_inner_comm]
+
 /-- Pointwise Riemannian gradient pairing identity on `Ellipsoid hA hB hC`. -/
 theorem inner_mgradient_ellipsoid_pull {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) (p : Ellipsoid hA hB hC) :
@@ -417,6 +440,7 @@ theorem inner_mgradient_ellipsoid_pull {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (
       hα₁ h]
     ring
   rw [← hmain, inv_mul_cancel_left₀ (pow_ne_zero 2 (ellipsoidDensity_pos hA hB hC u).ne')]
+
 /-- Exact Dirichlet energy bilinear form pullback from `Ellipsoid hA hB hC` onto `S²`. -/
 theorem closedDirichletBilinForm_ellipsoid_pull {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
@@ -448,8 +472,10 @@ theorem closedDirichletBilinForm_ellipsoid_pull {A B C : ℝ} (hA : 0 < A) (hB :
   rw [← mul_assoc]
   congr 1
   field_simp [hd_ne]
+
 private def ambGrad (f : UnitSphereTwo → ℝ) (u : UnitSphereTwo) : EllipsoidAmbient :=
   mvfderiv (𝓡 2) ιS u (mgradient (𝓡 2) f u)
+
 private theorem mvfderiv_coe_mgradient_apply_coord (f : UnitSphereTwo → ℝ) (u : UnitSphereTwo)
     (k : Fin 3) : ambGrad f u k = inner ℝ
       (mgradient (𝓡 2) (fun q : UnitSphereTwo ↦ ιS q k) u) (mgradient (𝓡 2) f u) := by
@@ -458,33 +484,41 @@ private theorem mvfderiv_coe_mgradient_apply_coord (f : UnitSphereTwo → ℝ) (
     funext fun _ ↦ by rw [EuclideanSpace.inner_single_left, RCLike.conj_to_real, one_mul]
   rw [ambGrad, hek, inner_mgradient, mvfderiv_inner_coe_sphere, EuclideanSpace.inner_single_left,
     RCLike.conj_to_real, one_mul]
+
 private theorem continuous_ambGrad_coord (f : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) (k : Fin 3) :
     Continuous fun u : UnitSphereTwo ↦ ambGrad f u k := by
   have hcoord : ContMDiff (𝓡 2) 𝓘(ℝ) 1 (fun q : UnitSphereTwo ↦ ιS q k) :=
     ((EuclideanSpace.proj k).contDiff.contMDiff.comp contMDiff_coe_sphere).of_le le_top
   exact (continuous_inner_mgradient hcoord (f.contMDiff.of_le (by simp))).congr fun u ↦
     (mvfderiv_coe_mgradient_apply_coord f u k).symm
+
 private theorem continuous_sum_three {g : Fin 3 → UnitSphereTwo → ℝ} (hg : ∀ k, Continuous (g k)) :
     Continuous fun u : UnitSphereTwo ↦ ∑ k : Fin 3, g k u :=
   (((hg 0).add (hg 1)).add (hg 2)).congr fun _ ↦ by simp only [Fin.sum_univ_three, Pi.add_apply]
+
 private def massPertWeight (α β γ : ℝ) (u : UnitSphereTwo) : ℝ :=
   (α + β + γ) - ∑ k : Fin 3, eW α β γ k * ιS u k ^ 2
+
 private theorem continuous_massPertWeight (α β γ : ℝ) : Continuous (massPertWeight α β γ) :=
   continuous_const.sub (continuous_sum_three fun k ↦
     ((continuous_sphere_coord k).pow 2).const_mul _)
+
 private theorem integrable_massPert_integrand (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     Integrable (fun u : UnitSphereTwo ↦ massPertWeight α β γ u * f u * h u) volS :=
   (((continuous_massPertWeight α β γ).mul (map_continuous f)).mul
     (map_continuous h)).integrable_of_compactSpace
+
 private def dirPertIntegrand (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) (u : UnitSphereTwo) :
     ℝ :=
   massPertWeight α β γ u * inner ℝ (ambGrad f u) (ambGrad h u) -
     2 * ∑ k : Fin 3, eW α β γ k * (ambGrad f u k * ambGrad h u k)
+
 private theorem dirPertIntegrand_comm (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯)
     (u : UnitSphereTwo) : dirPertIntegrand α β γ f h u = dirPertIntegrand α β γ h f u := by
   dsimp only [dirPertIntegrand]
   rw [real_inner_comm, Fin.sum_univ_three, Fin.sum_univ_three]
   ring
+
 private theorem continuous_dirPertIntegrand (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     Continuous (dirPertIntegrand α β γ f h) := by
   have hinner : Continuous fun u : UnitSphereTwo ↦ inner ℝ (ambGrad f u) (ambGrad h u) :=
@@ -493,6 +527,7 @@ private theorem continuous_dirPertIntegrand (α β γ : ℝ) (f h : C^∞⟮𝓡
   exact ((continuous_massPertWeight α β γ).mul hinner).sub ((continuous_sum_three fun k ↦
     ((continuous_ambGrad_coord f k).mul (continuous_ambGrad_coord h k)).const_mul
       (eW α β γ k)).const_mul 2)
+
 private theorem massPert_add_left (α β γ : ℝ) (f₁ f₂ h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ∫ u, massPertWeight α β γ u * (f₁ + f₂) u * h u ∂volS =
       ∫ u, massPertWeight α β γ u * f₁ u * h u ∂volS +
@@ -502,6 +537,7 @@ private theorem massPert_add_left (α β γ : ℝ) (f₁ f₂ h : C^∞⟮𝓡 2
   exact integral_congr_ae (ae_of_all _ fun _ ↦ by
     dsimp only [ContMDiffMap.coe_add, Pi.add_apply]
     ring)
+
 private theorem massPert_smul_left (α β γ c : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ∫ u, massPertWeight α β γ u * (c • f) u * h u ∂volS =
       c • ∫ u, massPertWeight α β γ u * f u * h u ∂volS := by
@@ -509,18 +545,22 @@ private theorem massPert_smul_left (α β γ c : ℝ) (f h : C^∞⟮𝓡 2, Uni
   exact integral_congr_ae (ae_of_all _ fun _ ↦ by
     dsimp only [ContMDiffMap.coe_smul, Pi.smul_apply, smul_eq_mul]
     ring)
+
 private theorem massPert_symm (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ∫ u, massPertWeight α β γ u * f u * h u ∂volS = ∫ u, massPertWeight α β γ u * h u * f u ∂volS :=
   integral_congr_ae (ae_of_all _ fun _ ↦ mul_right_comm _ _ _)
+
 private theorem massPert_add_right (α β γ : ℝ) (f h₁ h₂ : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ∫ u, massPertWeight α β γ u * f u * (h₁ + h₂) u ∂volS =
       ∫ u, massPertWeight α β γ u * f u * h₁ u ∂volS +
         ∫ u, massPertWeight α β γ u * f u * h₂ u ∂volS := by
   rw [massPert_symm, massPert_add_left, massPert_symm α β γ h₁, massPert_symm α β γ h₂]
+
 private theorem massPert_smul_right (α β γ c : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ∫ u, massPertWeight α β γ u * f u * (c • h) u ∂volS =
       c • ∫ u, massPertWeight α β γ u * f u * h u ∂volS := by
   rw [massPert_symm, massPert_smul_left, massPert_symm α β γ h]
+
 /-- First-order mass perturbation bilinear form `M₁` on `C^∞(S²)`. -/
 def ellipsoidMassPert (α β γ : ℝ) : LinearMap.BilinForm ℝ C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯ :=
   LinearMap.mk₂ ℝ
@@ -531,11 +571,13 @@ def ellipsoidMassPert (α β γ : ℝ) : LinearMap.BilinForm ℝ C^∞⟮𝓡 2,
     (fun c f h ↦ by exact massPert_smul_left α β γ c f h)
     (fun f h₁ h₂ ↦ by exact massPert_add_right α β γ f h₁ h₂)
     (fun c f h ↦ by exact massPert_smul_right α β γ c f h)
+
 /-- Pointwise integral formula for `ellipsoidMassPert`. -/
 @[scoped simp] theorem ellipsoidMassPert_apply (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ellipsoidMassPert α β γ f h = ∫ u : UnitSphereTwo,
       ((α + β + γ) - ∑ k : Fin 3, ellipsoidWeight α β γ k * (u : EllipsoidAmbient) k ^ 2) *
         f u * h u ∂riemannianVolume (𝓡 2) UnitSphereTwo := (rfl)
+
 private theorem dirPert_add_left (α β γ : ℝ) (f₁ f₂ h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ∫ u, dirPertIntegrand α β γ (f₁ + f₂) h u ∂volS =
       ∫ u, dirPertIntegrand α β γ f₁ h u ∂volS + ∫ u, dirPertIntegrand α β γ f₂ h u ∂volS := by
@@ -548,6 +590,7 @@ private theorem dirPert_add_left (α β γ : ℝ) (f₁ f₂ h : C^∞⟮𝓡 2,
   rw [ContMDiffMap.coe_add, mgradient_add hm₁ hm₂, Pi.add_apply, map_add, inner_add_left]
   simp only [PiLp.add_apply, add_mul, mul_add, Finset.sum_add_distrib]
   ring
+
 private theorem dirPert_smul_left (α β γ c : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ∫ u, dirPertIntegrand α β γ (c • f) h u ∂volS =
       c • ∫ u, dirPertIntegrand α β γ f h u ∂volS := by
@@ -558,17 +601,21 @@ private theorem dirPert_smul_left (α β γ c : ℝ) (f h : C^∞⟮𝓡 2, Unit
     Fin.sum_univ_three, Fin.sum_univ_three]
   simp only [PiLp.smul_apply, smul_eq_mul]
   ring
+
 private theorem dirPert_symm (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ∫ u, dirPertIntegrand α β γ f h u ∂volS = ∫ u, dirPertIntegrand α β γ h f u ∂volS :=
   integral_congr_ae (ae_of_all _ (dirPertIntegrand_comm α β γ f h))
+
 private theorem dirPert_add_right (α β γ : ℝ) (f h₁ h₂ : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ∫ u, dirPertIntegrand α β γ f (h₁ + h₂) u ∂volS =
       ∫ u, dirPertIntegrand α β γ f h₁ u ∂volS + ∫ u, dirPertIntegrand α β γ f h₂ u ∂volS := by
   rw [dirPert_symm, dirPert_add_left, dirPert_symm α β γ h₁, dirPert_symm α β γ h₂]
+
 private theorem dirPert_smul_right (α β γ c : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ∫ u, dirPertIntegrand α β γ f (c • h) u ∂volS =
       c • ∫ u, dirPertIntegrand α β γ f h u ∂volS := by
   rw [dirPert_symm, dirPert_smul_left, dirPert_symm α β γ h]
+
 /-- First-order Dirichlet perturbation bilinear form `D₁` on `C^∞(S²)`. -/
 def ellipsoidDirPert (α β γ : ℝ) : LinearMap.BilinForm ℝ C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯ :=
   LinearMap.mk₂ ℝ
@@ -584,6 +631,7 @@ def ellipsoidDirPert (α β γ : ℝ) : LinearMap.BilinForm ℝ C^∞⟮𝓡 2, 
     (fun c f h ↦ by exact dirPert_smul_left α β γ c f h)
     (fun f h₁ h₂ ↦ by exact dirPert_add_right α β γ f h₁ h₂)
     (fun c f h ↦ by exact dirPert_smul_right α β γ c f h)
+
 /-- Pointwise integral formula for `ellipsoidDirPert`. -/
 @[scoped simp] theorem ellipsoidDirPert_apply (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ellipsoidDirPert α β γ f h = ∫ u : UnitSphereTwo,
@@ -594,15 +642,19 @@ def ellipsoidDirPert (α β γ : ℝ) : LinearMap.BilinForm ℝ C^∞⟮𝓡 2, 
         (mvfderiv (𝓡 2) ((↑) : UnitSphereTwo → EllipsoidAmbient) u (mgradient (𝓡 2) f u) k *
           mvfderiv (𝓡 2) ((↑) : UnitSphereTwo → EllipsoidAmbient) u (mgradient (𝓡 2) h u) k))
       ∂riemannianVolume (𝓡 2) UnitSphereTwo := (rfl)
+
 /-- Symmetry of `ellipsoidMassPert`. -/
 theorem ellipsoidMassPert_comm (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ellipsoidMassPert α β γ f h = ellipsoidMassPert α β γ h f := massPert_symm α β γ f h
+
 /-- Symmetry of `ellipsoidDirPert`. -/
 theorem ellipsoidDirPert_comm (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     ellipsoidDirPert α β γ f h = ellipsoidDirPert α β γ h f := dirPert_symm α β γ f h
+
 private theorem abs_integral_le_integral_abs (g : UnitSphereTwo → ℝ) :
     |∫ u, g u ∂volS| ≤ ∫ u, |g u| ∂volS := by
   simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm (μ := volS) g
+
 private theorem integral_mul_le_sqrt_mul_sqrt {φ ψ : UnitSphereTwo → ℝ}
     (hφ_cont : Continuous φ) (hψ_cont : Continuous ψ) :
     ∫ u, φ u * ψ u ∂volS ≤ Real.sqrt (∫ u, φ u * φ u ∂volS) * Real.sqrt (∫ u, ψ u * ψ u ∂volS) := by
@@ -618,6 +670,7 @@ private theorem integral_mul_le_sqrt_mul_sqrt {φ ψ : UnitSphereTwo → ℝ}
   have hcs := real_inner_le_norm (ContinuousMap.toLp 2 volS ℝ ⟨ψ, hψ_cont⟩)
     (ContinuousMap.toLp 2 volS ℝ ⟨φ, hφ_cont⟩)
   rwa [hip, hnΨ, hnΦ, mul_comm (Real.sqrt _)] at hcs
+
 private theorem abs_integral_le_mul_sqrt {G φ ψ : UnitSphereTwo → ℝ} {K : ℝ}
     (hG : Continuous G) (hφ : Continuous φ) (hψ : Continuous ψ)
     (hpt : ∀ u, |G u| ≤ K * (φ u * ψ u)) (hK : 0 ≤ K) :
@@ -628,6 +681,7 @@ private theorem abs_integral_le_mul_sqrt {G φ ψ : UnitSphereTwo → ℝ} {K : 
     hpt).trans ?_)
   rw [integral_const_mul]
   exact mul_le_mul_of_nonneg_left (integral_mul_le_sqrt_mul_sqrt hφ hψ) hK
+
 private theorem abs_pertWeight_le (α β γ : ℝ) (u : UnitSphereTwo) :
     |massPertWeight α β γ u| ≤ |α| + |β| + |γ| := by
   have hu := unitSphereTwo_coord_sq_sum u
@@ -648,6 +702,7 @@ private theorem abs_pertWeight_le (α β γ : ℝ) (u : UnitSphereTwo) :
   have hdom : |α| * (1 - ιS u 0 ^ 2) + |β| * (1 - ιS u 1 ^ 2) + |γ| * (1 - ιS u 2 ^ 2) ≤
       |α| * 1 + |β| * 1 + |γ| * 1 := by gcongr
   linarith [htri, hdom]
+
 /-- Cauchy–Schwarz bound for `ellipsoidMassPert` against the round sphere `L²` mass form. -/
 theorem abs_ellipsoidMassPert_le (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     |ellipsoidMassPert α β γ f h| ≤ (|α| + |β| + |γ|) *
@@ -663,6 +718,7 @@ theorem abs_ellipsoidMassPert_le (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSph
       exact mul_le_mul_of_nonneg_right (abs_pertWeight_le α β γ u) (by positivity))
     (by positivity)
   simpa only [abs_mul_abs_self] using hle
+
 /-- Cauchy–Schwarz bound for `ellipsoidDirPert` against the round sphere Dirichlet form. -/
 theorem abs_ellipsoidDirPert_le (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
     |ellipsoidDirPert α β γ f h| ≤ 3 * (|α| + |β| + |γ|) *
@@ -710,12 +766,14 @@ theorem abs_ellipsoidDirPert_le (α β γ : ℝ) (f h : C^∞⟮𝓡 2, UnitSphe
           mgradient (𝓡 2) (g : UnitSphereTwo → ℝ) u⟫_ℝ :=
     funext fun _ ↦ by rw [← sq, ← real_inner_self_eq_norm_sq]
   rwa [hsq f, hsq h] at hle
+
 private theorem rate_mul_le_quarter {α β γ ε : ℝ} (hlt : ε < (4 * (|α| + |β| + |γ| + 1))⁻¹) :
     (|α| + |β| + |γ| + 1) * ε ≤ 1 / 4 := by
   have hden : 0 < 4 * (|α| + |β| + |γ| + 1) := by positivity
   have h1 := mul_lt_mul_of_pos_left hlt hden
   rw [mul_inv_cancel₀ hden.ne'] at h1
   linarith
+
 private theorem weight_le_rateSum (α β γ : ℝ) (k : Fin 3) :
     |eW α β γ k| ≤ |α| + |β| + |γ| + 1 ∧ eW α β γ k ^ 2 ≤ (|α| + |β| + |γ| + 1) ^ 2 := by
   have habs : |eW α β γ k| ≤ |α| + |β| + |γ| + 1 := by
@@ -727,6 +785,7 @@ private theorem weight_le_rateSum (α β γ : ℝ) (k : Fin 3) :
     · change |γ| ≤ _
       linarith [abs_nonneg α, abs_nonneg β]
   exact ⟨habs, by simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) habs 2⟩
+
 private theorem pert_add_ge {α β γ ε x : ℝ} (hε : 0 < ε)
     (hlt : ε < (4 * (|α| + |β| + |γ| + 1))⁻¹) (hx : |x| ≤ |α| + |β| + |γ| + 1) :
     3 / 4 ≤ 1 + x * ε := by
@@ -735,7 +794,9 @@ private theorem pert_add_ge {α β γ ε x : ℝ} (hε : 0 < ε)
     rw [abs_mul, abs_of_pos hε]
     nlinarith
   linarith [neg_abs_le (x * ε)]
+
 private def rPair (x y ε : ℝ) : ℝ := 2 * x * y + (x + y + x * y * ε) ^ 2
+
 private theorem rPair_abs_le {S ε x y : ℝ} (hS : 0 < S) (hε : 0 < ε) (hq : S * ε ≤ 1 / 4)
     (hx : |x| ≤ S) (hy : |y| ≤ S) : |rPair x y ε| ≤ 11 * S ^ 2 := by
   have hye : |y * ε| ≤ 1 := by
@@ -755,6 +816,7 @@ private theorem rPair_abs_le {S ε x y : ℝ} (hS : 0 < S) (hε : 0 < ε) (hq : 
   rw [abs_of_nonneg (sq_nonneg (x + y + x * y * ε))] at htri
   dsimp only [rPair]
   nlinarith
+
 private theorem ellipsoidDensity_pert_lower_and_approx (α β γ : ℝ) {ε : ℝ} (hε : 0 < ε)
     (hlt : ε < (4 * (|α| + |β| + |γ| + 1))⁻¹) (u : UnitSphereTwo) :
     1 / 2 ≤ ellipsoidDensity (1 + α * ε) (1 + β * ε) (1 + γ * ε) u ∧
@@ -814,6 +876,7 @@ private theorem ellipsoidDensity_pert_lower_and_approx (α β γ : ℝ) {ε : �
     linarith
   exact (mul_one _).symm.trans_le
     ((mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)).trans hprod)
+
 private theorem abs_integral_sub_le_mul_integral {K D P : UnitSphereTwo → ℝ} {C_bd : ℝ}
     (hK : Continuous K) (hD : Continuous D) (hP : Continuous P) (ε : ℝ)
     (hpt : ∀ u, |K u - (D u + ε * P u)| ≤ C_bd * D u) :
@@ -826,6 +889,7 @@ private theorem abs_integral_sub_le_mul_integral {K D P : UnitSphereTwo → ℝ}
     ← integral_sub hiK hiDP, ← integral_const_mul C_bd]
   exact (abs_integral_le_integral_abs _).trans
     (integral_mono (hiK.sub hiDP).abs (hiD.const_mul C_bd) hpt)
+
 private theorem ellipsoid_mass_quad_bound (α β γ : ℝ) {ε : ℝ} (hε : 0 < ε)
     (hlt : ε < (4 * (|α| + |β| + |γ| + 1))⁻¹) (hA : 0 < 1 + α * ε) (hB : 0 < 1 + β * ε)
     (hC : 0 < 1 + γ * ε) (f : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
@@ -851,6 +915,7 @@ private theorem ellipsoid_mass_quad_bound (α β γ : ℝ) {ε : ℝ} (hε : 0 <
     mul_le_mul_of_nonneg_right (by linarith [sq_nonneg S]) (sq_nonneg ε)
   exact mul_le_mul_of_nonneg_right
     ((ellipsoidDensity_pert_lower_and_approx α β γ hε hlt u).2.trans h12) (mul_self_nonneg (f u))
+
 private theorem dirichlet_rem_bound_aux {S ε d D₀ w₁ R_T q₁ q₂ : ℝ}
     (hS : 0 < S) (hε : 0 < ε) (hq : S * ε ≤ 1 / 4) (hD : 0 ≤ D₀) (hd : 1 / 2 ≤ d)
     (hd_err : |d - (1 + ε * w₁)| ≤ 12 * S ^ 2 * ε ^ 2) (hw₁ : |w₁| ≤ S)
@@ -893,6 +958,7 @@ private theorem dirichlet_rem_bound_aux {S ε d D₀ w₁ R_T q₁ q₂ : ℝ}
       29 * S ^ 2 * ε ^ 2 * D₀ := (abs_sub _ _).trans (by linarith [ht1, ht2])
   rw [show 58 * S ^ 2 * ε ^ 2 * D₀ = 2 * (29 * S ^ 2 * ε ^ 2 * D₀) by ring]
   exact mul_le_mul hd_inv hnum (abs_nonneg _) (by positivity)
+
 private theorem sum_weight_sq_mul_sq_le (α β γ : ℝ) (v : EllipsoidAmbient) :
     ∑ k : Fin 3, eW α β γ k ^ 2 * v k ^ 2 ≤
       (|α| + |β| + |γ| + 1) ^ 2 * (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) :=
@@ -900,6 +966,7 @@ private theorem sum_weight_sq_mul_sq_le (α β γ : ℝ) (v : EllipsoidAmbient) 
       ≤ ∑ k : Fin 3, (|α| + |β| + |γ| + 1) ^ 2 * v k ^ 2 := Finset.sum_le_sum fun k _ ↦
         mul_le_mul_of_nonneg_right (weight_le_rateSum α β γ k).2 (sq_nonneg _)
     _ = _ := by rw [← Finset.mul_sum, Fin.sum_univ_three, add_assoc]
+
 private theorem ellipsoid_dirichlet_quad_bound (α β γ : ℝ) {ε : ℝ} (hε : 0 < ε)
     (hlt : ε < (4 * (|α| + |β| + |γ| + 1))⁻¹) (hA : 0 < 1 + α * ε) (hB : 0 < 1 + β * ε)
     (hC : 0 < 1 + γ * ε) (f : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯) :
@@ -988,6 +1055,7 @@ private theorem ellipsoid_dirichlet_quad_bound (α β γ : ℝ) {ε : ℝ} (hε 
   rw [hT_eq, hξ_sq, hSξ_eq]
   exact dirichlet_rem_bound_aux hS_pos hε hq real_inner_self_nonneg hd_lo hd_err hw₁_abs
     hRT_abs hq₁_abs hq₂_abs
+
 /-- Uniform `O(ε²)` quadratic remainder bounds for both pulled-back ellipsoid forms on `S²`. -/
 theorem exists_ellipsoid_form_quad_bounds (α β γ : ℝ) :
     ∃ ε₁ > 0, ∃ C₀ > 0, ∀ ε : ℝ, 0 < ε → ε < ε₁ →
@@ -1010,12 +1078,15 @@ open MvPolynomial
 /-- Smooth function on `UnitSphereTwo` obtained by restricting `P : MvPolynomial (Fin 3) ℝ`. -/
 def smoothSpherePoly (P : MvPolynomial (Fin 3) ℝ) : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯ :=
   ⟨sphereEval P, contMDiff_sphereEval P⟩
+
 /-- Pointwise evaluation of `smoothSpherePoly`. -/
 @[scoped simp] theorem smoothSpherePoly_apply (P : MvPolynomial (Fin 3) ℝ) (u : UnitSphereTwo) :
     smoothSpherePoly P u = sphereEval P u := (rfl)
+
 private theorem integrable_eval_exp_neg_norm_sq (R : MvPolynomial (Fin 3) ℝ) :
     Integrable (fun x : EllipsoidAmbient ↦ eval x R * Real.exp (-‖x‖ ^ 2)) volume :=
   (integrable_eval_mul_eval_mul_exp_neg_norm_sq R 1).congr (ae_of_all _ fun _ ↦ by simp)
+
 private theorem integral_eval_pderiv_mul_exp_neg_norm_sq (R : MvPolynomial (Fin 3) ℝ) (i : Fin 3) :
     ∫ x : EllipsoidAmbient, eval x (pderiv i R) * Real.exp (-‖x‖ ^ 2) =
       2 * ∫ x : EllipsoidAmbient, eval x (X i * R) * Real.exp (-‖x‖ ^ 2) := by
@@ -1049,6 +1120,7 @@ private theorem integral_eval_pderiv_mul_exp_neg_norm_sq (R : MvPolynomial (Fin 
     (fun x _ ↦ hf_diff.differentiable one_ne_zero x)
     (fun x _ ↦ hg_diff.differentiable one_ne_zero x), h2, integral_const_mul]
   ring
+
 private theorem integral_sphereEval_eq_of_gauss_eq {d : ℕ} {R₁ R₂ : MvPolynomial (Fin 3) ℝ}
     (hR₁ : R₁.IsHomogeneous d) (hR₂ : R₂.IsHomogeneous (d + 2)) {c : ℝ}
     (hgauss : ∫ x : EllipsoidAmbient, eval x R₁ * Real.exp (-‖x‖ ^ 2) =
@@ -1075,6 +1147,7 @@ private theorem integral_sphereEval_eq_of_gauss_eq {d : ℕ} {R₁ R₂ : MvPoly
   rw [hp1, hp2] at hgauss
   have hK : 0 < 1 / 2 * Real.Gamma ((3 + (d : ℝ)) / 2) * (S_meas Set.univ).toReal := by positivity
   exact mul_left_cancel₀ hK.ne' (by linarith [hgauss])
+
 private theorem integral_sphereEval_laplacian_eq {d : ℕ} {F : MvPolynomial (Fin 3) ℝ}
     (hF : F.IsHomogeneous (d + 2)) :
     ∫ u : UnitSphereTwo, sphereEval (laplacian F) u ∂unifS =
@@ -1098,12 +1171,15 @@ private theorem integral_sphereEval_laplacian_eq {d : ℕ} {F : MvPolynomial (Fi
   have hsph := integral_sphereEval_eq_of_gauss_eq hΔF hF hgauss
   push_cast at hsph
   linear_combination hsph
+
 private def spherePolyIntegral : MvPolynomial (Fin 3) ℝ →ₗ[ℝ] ℝ :=
   (ContinuousMap.integralPositiveLinearMap unifS).toLinearMap.comp
     (sphereEval (σ := Fin 3)).toLinearMap
+
 private theorem spherePolyIntegral_apply (R : MvPolynomial (Fin 3) ℝ) :
     spherePolyIntegral R = ∫ u : UnitSphereTwo, sphereEval R u ∂unifS :=
   ContinuousMap.integralPositiveLinearMap_apply _ (sphereEval R)
+
 private theorem spherePolyIntegral_grad_dot {l : ℕ} {P Q : MvPolynomial (Fin 3) ℝ}
     (hP : P ∈ harmonicSubmodule (Fin 3) ℝ l) (hQ : Q ∈ harmonicSubmodule (Fin 3) ℝ l) :
     spherePolyIntegral (∑ i : Fin 3, pderiv i P * pderiv i Q) =
@@ -1124,6 +1200,7 @@ private theorem spherePolyIntegral_grad_dot {l : ℕ} {P Q : MvPolynomial (Fin 3
     rw [← spherePolyIntegral_apply, ← spherePolyIntegral_apply, hΔ, map_smul, smul_eq_mul] at hsph
     push_cast at hsph ⊢
     linear_combination (1 / 2 : ℝ) * hsph
+
 private theorem spherePolyIntegral_pderiv_X_mul {l : ℕ} {P Q : MvPolynomial (Fin 3) ℝ}
     (hPhom : P.IsHomogeneous l) (hQhom : Q.IsHomogeneous l) (k : Fin 3) :
     spherePolyIntegral (pderiv k (X k * (P * Q))) =
@@ -1146,6 +1223,7 @@ private theorem spherePolyIntegral_pderiv_X_mul {l : ℕ} {P Q : MvPolynomial (F
   rw [← spherePolyIntegral_apply, ← spherePolyIntegral_apply] at hsph
   push_cast at hsph
   linear_combination hsph
+
 private theorem spherePolyIntegral_coord_sq_grad {l : ℕ} {P Q : MvPolynomial (Fin 3) ℝ}
     (hP : P ∈ harmonicSubmodule (Fin 3) ℝ l) (hQ : Q ∈ harmonicSubmodule (Fin 3) ℝ l) (k : Fin 3) :
     spherePolyIntegral (X k ^ 2 * (∑ i : Fin 3, pderiv i P * pderiv i Q) +
@@ -1181,12 +1259,14 @@ private theorem spherePolyIntegral_coord_sq_grad {l : ℕ} {P Q : MvPolynomial (
   rw [← spherePolyIntegral_apply, ← spherePolyIntegral_apply, hΔF, map_smul, smul_eq_mul] at hsph
   push_cast at hsph
   linear_combination (1 / 2 : ℝ) * hsph
+
 private theorem euler_sphereEval_sum {l : ℕ} {R : MvPolynomial (Fin 3) ℝ} (hR : R.IsHomogeneous l)
     (u : UnitSphereTwo) :
     ∑ i : Fin 3, ιS u i * sphereEval (pderiv i R) u = (l : ℝ) * sphereEval R u := by
   have heu := congrArg (fun F ↦ sphereEval F u) hR.sum_X_mul_pderiv
   rw [sphereEval_apply, sphereEval_apply] at heu
   simpa only [map_sum, map_mul, nsmul_eq_mul, map_natCast, eval_X, ← sphereEval_apply] using heu
+
 private theorem ambGrad_smoothSpherePoly_coord {l : ℕ} {P : MvPolynomial (Fin 3) ℝ}
     (hPhom : P.IsHomogeneous l) (u : UnitSphereTwo) (k : Fin 3) :
     ambGrad (smoothSpherePoly P) u k =
@@ -1217,6 +1297,7 @@ private theorem ambGrad_smoothSpherePoly_coord {l : ℕ} {P : MvPolynomial (Fin 
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [h1, h2, euler_sphereEval_sum hPhom u]
   ring
+
 /-- Harmonic polynomial Rayleigh perturbation formula on `S²`. -/
 theorem ellipsoidRayleighPert_sphereEval (α β γ : ℝ) {l : ℕ} {P Q : MvPolynomial (Fin 3) ℝ}
     (hP : P ∈ harmonicSubmodule (Fin 3) ℝ l) (hQ : Q ∈ harmonicSubmodule (Fin 3) ℝ l) :
@@ -1308,17 +1389,23 @@ theorem ellipsoidRayleighPert_sphereEval (α β γ : ℝ) {l : ℕ} {P Q : MvPol
     rw [spherePolyIntegral_grad_dot hP hQ, spherePolyIntegral_pderiv_X_mul hPhom hQhom k,
       spherePolyIntegral_coord_sq_grad hP hQ k]
     ring
+
 /-- Closed ground producer evaluating `ellipsoidDensity 1 1 1` at the first basis pole of `S²`. -/
 def ellipsoidDensityOne : ℝ := ellipsoidDensity 1 1 1 ⟨EuclideanSpace.single 0 1, by simp⟩
+
 /-- Closed ground producer evaluating `smoothSpherePoly` on the constant polynomial `1`. -/
 def smoothSphereOne : C^∞⟮𝓡 2, UnitSphereTwo; ℝ⟯ := smoothSpherePoly 1
+
 /-- Closed ground producer pulling `smoothSphereOne` to `Ellipsoid one_pos one_pos one_pos`. -/
 def ellipsoidPullOne : C^∞⟮𝓡 2, Ellipsoid one_pos one_pos one_pos; ℝ⟯ :=
   smoothEllipsoidPull one_pos one_pos one_pos smoothSphereOne
+
 /-- Closed ground producer evaluating `ellipsoidMassPert 1 1 1` on `smoothSphereOne`. -/
 def massPertOne : ℝ := ellipsoidMassPert 1 1 1 smoothSphereOne smoothSphereOne
+
 /-- Closed ground producer evaluating `ellipsoidDirPert 1 1 1` on `smoothSphereOne`. -/
 def dirPertOne : ℝ := ellipsoidDirPert 1 1 1 smoothSphereOne smoothSphereOne
+
 /-- Concrete evaluation of the ground producers at `(A, B, C) = (1, 1, 1)` and `P = 1`. -/
 theorem ground_producers_self (p : Ellipsoid one_pos one_pos one_pos) :
     ellipsoidDensityOne = 1 ∧ ellipsoidPullOne p = 1 ∧

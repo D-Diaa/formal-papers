@@ -49,42 +49,54 @@ namespace ProbabilityTheory
 section PrivateHelpers
 
 private lemma Ioo_half_nhds : Ioo (0 : ℝ) (1 / 2) ∈ 𝓝[>] 0 := Ioo_mem_nhdsGT (by norm_num)
+
 private lemma ae_Ioo {a b : ℝ} {P : ℝ → Prop} (h : ∀ x ∈ Ioo a b, P x) :
     ∀ᵐ x ∂volume.restrict (Ioo a b), P x := (ae_restrict_iff' measurableSet_Ioo).mpr (ae_of_all _ h)
+
 private lemma rpow_abs_pos {x p : ℝ} (hx : 0 < x) : |x ^ p| = x ^ p :=
   abs_of_pos (Real.rpow_pos_of_pos hx p)
+
 private lemma rpow_mul_rpow_eq {x a b c : ℝ} (hx : 0 < x) (h : a + b = c) :
     x ^ a * x ^ b = x ^ c := by rw [← Real.rpow_add hx, h]
+
 private lemma self_mul_rpow_eq {x a c : ℝ} (hx : 0 < x) (h : 1 + a = c) :
     x * x ^ a = x ^ c := by rw [← h, Real.rpow_add hx, Real.rpow_one]
+
 private lemma hasDerivAt_rpow_id {x p : ℝ} (hx : 0 < x) :
     HasDerivAt (fun y : ℝ ↦ y ^ p) (p * x ^ (p - 1)) x := by
   simpa only [one_mul] using (hasDerivAt_id' x).rpow_const (Or.inl hx.ne') (p := p)
+
 private lemma hasDerivAt_sub_rpow {c x p : ℝ} (h : 0 < c - x) :
     HasDerivAt (fun y : ℝ ↦ (c - y) ^ p) (-p * (c - x) ^ (p - 1)) x := by
   convert ((hasDerivAt_id' x).const_sub c).rpow_const (Or.inl h.ne') (p := p) using 1; ring
+
 private lemma hasDerivAt_rpow_sub {c x p : ℝ} (h : 0 < x - c) :
     HasDerivAt (fun y : ℝ ↦ (y - c) ^ p) (p * (x - c) ^ (p - 1)) x := by
   simpa only [one_mul] using ((hasDerivAt_id' x).sub_const c).rpow_const (Or.inl h.ne') (p := p)
+
 private lemma integrableOn_Ioo_rpow_inv {α t : ℝ} (hα : -1 < α) (ht : 0 < t) :
     IntegrableOn (fun s : ℝ ↦ s ^ α) (Ioo 0 t) :=
   (intervalIntegrable_iff_integrableOn_Ioo_of_le ht.le).mp
     (intervalIntegral.intervalIntegrable_rpow' hα)
+
 private lemma integrableOn_Ioo_sub_rpow_inv {α t : ℝ} (hα : -1 < α) (ht : 0 < t) :
     IntegrableOn (fun s : ℝ ↦ (t - s) ^ α) (Ioo 0 t) :=
   (intervalIntegrable_iff_integrableOn_Ioo_of_le ht.le).mp (by simpa only [sub_zero, sub_self] using
     (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := t) hα).comp_sub_left t |>.symm)
+
 private lemma integral_Ioo_rpow_zero {α t : ℝ} (hα : -1 < α) (ht : 0 ≤ t) :
     (∫ s in Ioo 0 t, s ^ α) = t ^ (α + 1) / (α + 1) := by
   rcases eq_or_lt_of_le ht with rfl | _; · simp [Real.zero_rpow (by linarith : α + 1 ≠ 0)]
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le ht,
     integral_rpow (Or.inl hα), Real.zero_rpow (by linarith), sub_zero]
+
 private lemma integral_Ioo_sub_rpow_inv {α a t : ℝ} (hα : -1 < α) (hat : a ≤ t) :
     (∫ u in Ioo a t, (t - u) ^ α) = (t - a) ^ (α + 1) / (α + 1) := by
   rcases eq_or_lt_of_le hat with rfl | _; · simp [Real.zero_rpow (by linarith : α + 1 ≠ 0)]
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hat,
     intervalIntegral.integral_comp_sub_left (fun x : ℝ ↦ x ^ α) t, sub_self,
     integral_rpow (Or.inl hα), Real.zero_rpow (by linarith), sub_zero]
+
 private lemma split_integral_Ioo_inv {a c b : ℝ} {f : ℝ → ℝ}
     (hac : a ≤ c) (hcb : c ≤ b) (hf : IntegrableOn f (Ioo a b)) :
     (∫ s in Ioo a b, f s) = (∫ s in Ioo a c, f s) + ∫ s in Ioo c b, f s := by
@@ -93,21 +105,25 @@ private lemma split_integral_Ioo_inv {a c b : ℝ} {f : ℝ → ℝ}
     setIntegral_union (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc
       (hfic.mono_set (Ioc_subset_Ioc_right hcb)) (hfic.mono_set (Ioc_subset_Ioc_left hac)),
     integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+
 private lemma integrableOn_Ioo_union_inv {a c b : ℝ} {f : ℝ → ℝ} (hac : a ≤ c) (hcb : c ≤ b)
     (h1 : IntegrableOn f (Ioo a c)) (h2 : IntegrableOn f (Ioo c b)) : IntegrableOn f (Ioo a b) :=
   (((h1.congr_set_ae Ioo_ae_eq_Ioc.symm).union (h2.congr_set_ae Ioo_ae_eq_Ioc.symm)).congr_set_ae
     (by rw [Ioc_union_Ioc_eq_Ioc hac hcb])).congr_set_ae Ioo_ae_eq_Ioc
+
 private lemma abs_setIntegral_le_of_le_on {s : Set ℝ} {f g : ℝ → ℝ} (hs : MeasurableSet s)
     (hf : IntegrableOn f s) (hg : IntegrableOn g s) (hfg : ∀ x ∈ s, |f x| ≤ g x) :
     |∫ x in s, f x| ≤ ∫ x in s, g x :=
   (Real.norm_eq_abs _ ▸ norm_integral_le_integral_norm _).trans (integral_mono_ae hf.norm hg
     ((ae_restrict_iff' hs).mpr (ae_of_all _ fun x hx ↦ by
       dsimp only; rw [Real.norm_eq_abs]; exact hfg x hx)))
+
 private lemma setIntegral_mono_of_nonneg {s t : Set ℝ} {g : ℝ → ℝ} (ht : MeasurableSet t)
     (hst : s ⊆ t) (hg : IntegrableOn g t) (hnn : ∀ x ∈ t, 0 ≤ g x) :
     (∫ x in s, g x) ≤ ∫ x in t, g x :=
   setIntegral_mono_set hg ((ae_restrict_iff' ht).mpr (ae_of_all _ hnn))
     (EventuallySubset.of_subset hst)
+
 private lemma rpow_le_scale_max {c x u p : ℝ} (hc : 0 < c) (hu : 0 < u)
     (hlo : c * u ≤ x) (hhi : x ≤ u) : x ^ p ≤ max (c ^ p) 1 * u ^ p := by
   rcases le_or_gt 0 p with hp | hp
@@ -116,18 +132,22 @@ private lemma rpow_le_scale_max {c x u p : ℝ} (hc : 0 < c) (hu : 0 < u)
   · exact (Real.rpow_le_rpow_of_nonpos (mul_pos hc hu) hlo hp.le).trans (by
       rw [Real.mul_rpow hc.le hu.le]
       exact mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg hu.le p))
+
 private lemma rpow_one_sub_le_max {ε p : ℝ} (hε : ε ∈ Ioo (0 : ℝ) (1 / 2)) :
     (1 - ε) ^ p ≤ max ((1 / 2 : ℝ) ^ p) 1 := by
   simpa only [mul_one, Real.one_rpow] using rpow_le_scale_max (c := 1 / 2) (u := 1) (p := p)
     (by norm_num) zero_lt_one (by linarith [hε.2]) (by linarith [hε.1])
+
 private lemma tendsto_rpow_nhdsGT_zero {p : ℝ} (hp : 0 < p) :
     Tendsto (fun ε : ℝ ↦ ε ^ p) (𝓝[>] 0) (𝓝 0) := by
   simpa [Real.zero_rpow hp.ne'] using
     (Real.continuousAt_rpow_const 0 p (Or.inr hp.le)).tendsto.mono_left nhdsWithin_le_nhds
+
 private lemma beta_pos_inv {H : ℝ} (hH0 : 0 < H) (hH1 : H < 1) :
     0 < beta (H + 1 / 2) (3 / 2 - H) := by
   have := two_mul_fbmConstC1_mul_beta hH0 hH1
   have : 0 < 2 * H * fbmConstC1 H := mul_pos (by linarith) (fbmConstC1_pos hH0 hH1); nlinarith
+
 private lemma integrableOn_Ioo_beta_inv {a b t : ℝ} (ha : -1 < a) (hb : -1 < b) (ht : 0 < t) :
     IntegrableOn (fun s : ℝ ↦ s ^ a * (t - s) ^ b) (Ioo 0 t) := by
   have h01 : IntegrableOn (fun x : ℝ ↦ x ^ ((a + 1) - 1) * (1 - x) ^ ((b + 1) - 1)) (Ioo 0 1) :=
@@ -143,6 +163,7 @@ private lemma integrableOn_Ioo_beta_inv {a b t : ℝ} (ha : -1 < a) (hb : -1 < b
   simp only [smul_eq_mul, abs_of_pos ht, add_sub_cancel_right]
   rw [show t - t * x = t * (1 - x) by ring, Real.mul_rpow ht.le hx.1.le,
     Real.mul_rpow ht.le (sub_pos.mpr hx.2).le]; ring
+
 private lemma integrableOn_Ioo_one_sub_rpow_mul_rpow {H v₀ p : ℝ} (hH1 : H < 1) (hv0 : 0 < v₀) :
     IntegrableOn (fun v : ℝ ↦ (1 - v) ^ (1 / 2 - H) * v ^ p) (Ioo v₀ 1) :=
   (((integrableOn_Ioo_sub_rpow_inv (α := 1 / 2 - H) (by linarith) zero_lt_one).mono_set
@@ -154,21 +175,25 @@ private lemma integrableOn_Ioo_one_sub_rpow_mul_rpow {H v₀ p : ℝ} (hH1 : H <
         simpa only [mul_one, Real.one_rpow] using rpow_le_scale_max (c := v₀) (u := 1) (p := p)
           hv0 zero_lt_one (by linarith [hv.1]) hv.2.le)
         (Real.rpow_nonneg (sub_pos.mpr hv.2).le _)).trans_eq (mul_comm _ _))
+
 private lemma holderOn_bound_zero_inv {C : ℝ≥0} {γ T : ℝ} {f : ℝ → ℝ} (hf0 : f 0 = 0)
     (hγ : 0 ≤ γ) (hC : HolderOnWith C γ.toNNReal f (Icc 0 T)) {t : ℝ} (ht : t ∈ Icc 0 T) :
     |f t| ≤ (C : ℝ) * t ^ γ := by
   have h := hC.dist_le (x := t) (y := 0) ht ⟨le_rfl, ht.1.trans ht.2⟩
   rwa [Real.dist_eq, hf0, sub_zero, Real.dist_eq, sub_zero, abs_of_nonneg ht.1,
     Real.coe_toNNReal _ hγ] at h
+
 private lemma holderOn_dist_le_inv {C : ℝ≥0} {γ T : ℝ} {f : ℝ → ℝ}
     (hγ : 0 ≤ γ) (hC : HolderOnWith C γ.toNNReal f (Icc 0 T))
     {s t : ℝ} (hs : s ∈ Icc 0 T) (ht : t ∈ Icc 0 T) : |f s - f t| ≤ (C : ℝ) * |s - t| ^ γ := by
   have h := hC.dist_le hs ht; rwa [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ hγ] at h
+
 private lemma holder_aesm_Ioo {C : ℝ≥0} {γ T t : ℝ} {f : ℝ → ℝ}
     (hγ0 : 0 < γ) (hC : HolderOnWith C γ.toNNReal f (Icc 0 T)) (htT : t ≤ T) :
     AEStronglyMeasurable f (volume.restrict (Ioo 0 t)) :=
   ((hC.continuousOn (Real.toNNReal_pos.mpr hγ0)).mono
     (Ioo_subset_Icc_self.trans (Icc_subset_Icc_right htT))).aestronglyMeasurable measurableSet_Ioo
+
 private lemma integrableOn_rpow_beta_mul_holder {C : ℝ≥0} {γ T t a b : ℝ} {f : ℝ → ℝ}
     (hf0 : f 0 = 0) (hγ0 : 0 < γ) (hC : HolderOnWith C γ.toNNReal f (Icc 0 T))
     (ht0 : 0 < t) (htT : t ≤ T) (ha : -1 < a + γ) (hb : -1 < b) :
@@ -181,12 +206,14 @@ private lemma integrableOn_rpow_beta_mul_holder {C : ℝ≥0} {γ T t a b : ℝ}
         (holderOn_bound_zero_inv hf0 hγ0.le hC ⟨hs.1.le, hs.2.le.trans htT⟩)
         (mul_nonneg (Real.rpow_nonneg hs.1.le a) (Real.rpow_nonneg (sub_pos.mpr hs.2).le b))
         ).trans_eq (by rw [← rpow_mul_rpow_eq hs.1 rfl]; ring))
+
 private lemma integrableOn_rpow_mul_holder {C : ℝ≥0} {γ T t a : ℝ} {f : ℝ → ℝ}
     (hf0 : f 0 = 0) (hγ0 : 0 < γ) (hC : HolderOnWith C γ.toNNReal f (Icc 0 T))
     (ht0 : 0 < t) (htT : t ≤ T) (ha : -1 < a + γ) :
     IntegrableOn (fun s : ℝ ↦ s ^ a * f s) (Ioo 0 t) :=
   (integrableOn_rpow_beta_mul_holder (b := 0) hf0 hγ0 hC ht0 htT ha (by norm_num)).congr_fun
     (fun _ _ ↦ by simp) measurableSet_Ioo
+
 private lemma integrableOn_sub_rpow_mul_holder {C : ℝ≥0} {γ T t b : ℝ} {f : ℝ → ℝ}
     (hf0 : f 0 = 0) (hγ0 : 0 < γ) (hC : HolderOnWith C γ.toNNReal f (Icc 0 T))
     (ht0 : 0 < t) (htT : t ≤ T) (hb : -1 < b) :
@@ -252,6 +279,7 @@ private lemma wedge_fubini_Ioo {t θ : ℝ} {K : ℝ → ℝ → ℝ} (hθ : 0 <
       h_slice_s measurableSet_Ioo,
     by rw [← setIntegral_congr_fun measurableSet_Ioo h_slice_u,
       ← setIntegral_congr_fun measurableSet_Ioo h_slice_s, integral_integral_swap hG_int]⟩
+
 private lemma tri_fubini_Ioo {t : ℝ} {K : ℝ → ℝ → ℝ}
     (hK_meas : AEStronglyMeasurable (Function.uncurry K)
       ((volume.restrict (Ioo 0 t)).prod (volume.restrict (Ioo 0 t))))
@@ -264,6 +292,7 @@ private lemma tri_fubini_Ioo {t : ℝ} {K : ℝ → ℝ → ℝ}
   simpa only [one_mul, div_one] using wedge_fubini_Ioo (t := t) (θ := 1) (K := K) zero_lt_one
     (by simpa only [one_mul] using hK_meas) B (fun u hu s hs ↦ hB_le u hu s (one_mul u ▸ hs))
     (fun u hu ↦ by rw [one_mul]; exact hB_int u hu) (by simpa only [one_mul] using hB_outer)
+
 private lemma integral_Ioo_affine_inv {s t a b : ℝ} (hst : s < t) (g : ℝ → ℝ) :
     (∫ u in Ioo (s + (t - s) * a) (s + (t - s) * b), g u) =
       (t - s) * ∫ v in Ioo a b, g (s + (t - s) * v) := by
@@ -278,6 +307,7 @@ private lemma integral_Ioo_affine_inv {s t a b : ℝ} (hst : s < t) (g : ℝ →
         simpa using (((hasDerivAt_id v).const_mul (t - s)).const_add s).hasDerivWithinAt)
       (fun _ _ _ _ h ↦ mul_left_cancel₀ hts.ne' (add_left_cancel h))]
   simp_rw [smul_eq_mul, abs_of_pos hts, integral_const_mul]
+
 private lemma integral_beta_sub_Ioo_inv {a b s r : ℝ} (ha : 0 < a) (hb : 0 < b) (hsr : s < r) :
     (∫ t in Ioo s r, (r - t) ^ (a - 1) * (t - s) ^ (b - 1)) =
       (r - s) ^ (a + b - 1) * beta b a := by
@@ -293,6 +323,7 @@ private lemma integral_beta_sub_Ioo_inv {a b s r : ℝ} (ha : 0 < a) (hb : 0 < b
     integral_const_mul, ← mul_assoc, self_mul_rpow_eq hrs (by ring : 1 + (a + b - 2) = a + b - 1),
     ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one,
     TauCeti.integral_rpow_mul_one_sub_rpow hb ha]
+
 private lemma tendsto_integral_Ioo_left_cutoff {a b : ℝ} {g : ℝ → ℝ}
     (ha : 0 ≤ a) (hab : a < b) (hg : IntegrableOn g (Ioo a b)) :
     Tendsto (fun ε : ℝ ↦ ∫ s in Ioo a ((1 - ε) * b), g s) (𝓝[>] 0) (𝓝 (∫ s in Ioo a b, g s)) := by
@@ -309,6 +340,7 @@ private lemma tendsto_integral_Ioo_left_cutoff {a b : ℝ} {g : ℝ → ℝ}
   filter_upwards [Ioo_mem_nhdsGT (div_pos (sub_pos.mpr hs.2) hb)] with ε hε
   exact (indicator_of_mem (show s ∈ Ioo a ((1 - ε) * b) from
     ⟨hs.1, by have := (lt_div_iff₀ hb).mp hε.2; linarith⟩) g).symm
+
 private lemma integral_sub_rpow_mul_fbmPathY {H T γ t β : ℝ} {C : ℝ≥0} {f : ℝ → ℝ}
     (hf0 : f 0 = 0) (hγ0 : 0 < γ) (hγH : H - 1 / 2 < γ) (hβ : -1 < β)
     (hhold : HolderOnWith C γ.toNNReal f (Icc 0 T)) (ht_pos : 0 < t) (htT : t ≤ T) :
@@ -353,6 +385,7 @@ private lemma integral_sub_rpow_mul_fbmPathY {H T γ t β : ℝ} {C : ℝ≥0} {
     ← integral_const_mul, ← integral_sub h1_int ((IntegrableOn.congr_fun hfub.2.1 h2_inner
       measurableSet_Ioo).const_mul _)]
   exact setIntegral_congr_fun measurableSet_Ioo fun _ _ ↦ by ring
+
 private lemma integral_Ioo_mul_rpow_sub {p s a t : ℝ} (hsa : s < a) (hat : a ≤ t) :
     p * ∫ u in Ioo a t, (u - s) ^ (p - 1) = (t - s) ^ p - (a - s) ^ p := by
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x ↦ (x - s) ^ p)
@@ -363,6 +396,7 @@ private lemma integral_Ioo_mul_rpow_sub {p s a t : ℝ} (hsa : s < a) (hat : a �
       ).intervalIntegrable_of_Icc hat)
   rwa [intervalIntegral.integral_of_le hat, integral_Ioc_eq_integral_Ioo,
     integral_const_mul] at hftc
+
 private lemma tail_rpow_holder_bound {T γ t u ε p q : ℝ} {C : ℝ≥0} {f : ℝ → ℝ}
     (hγ0 : 0 < γ) (hhold : HolderOnWith C γ.toNNReal f (Icc 0 T))
     (hu : u ∈ Ioo 0 t) (htT : t ≤ T) (hε : ε ∈ Ioo (0 : ℝ) (1 / 2)) (hq : -1 < q + γ) :
@@ -399,6 +433,7 @@ private lemma tail_rpow_holder_bound {T γ t u ε p q : ℝ} {C : ℝ≥0} {f : 
   rw [integral_const_mul, integral_Ioo_sub_rpow_inv hq hu.1.le, sub_zero]
   linear_combination A / (q + γ + 1) * (C : ℝ) *
     rpow_mul_rpow_eq hu.1 (by ring : p + (q + γ + 1) = p + q + γ + 1)
+
 private lemma wedge_fubini_rpow_holder {T γ t θ a d b c : ℝ} {C : ℝ≥0} {f : ℝ → ℝ}
     (hf0 : f 0 = 0) (hγ0 : 0 < γ) (hhold : HolderOnWith C γ.toNNReal f (Icc 0 T))
     (ht_pos : 0 < t) (htT : t ≤ T) (hθ : θ ∈ Ioo (0 : ℝ) 1)
@@ -576,6 +611,7 @@ private lemma continuousOn_fbmPartialWeightDeriv_s {H u a b : ℝ} (ha : 0 < a) 
     (continuousOn_const.sub continuousOn_id).rpow_const fun _ hx ↦
       Or.inl (sub_pos.mpr (lt_of_le_of_lt hx.2 hb)).ne'
   exact continuousOn_const.mul (((hp _).mul (hq _)).sub ((hp _).mul (hq _)))
+
 private lemma integral_fbmPartialWeightDeriv_s_Ioo {H u a b : ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hb : b < u) :
     (∫ s in Ioo a b, fbmPartialWeightDeriv H u s) =
@@ -847,18 +883,23 @@ end AbelMartingale
 section AbelBrownian
 private noncomputable def betaTailH (H x : ℝ) : ℝ :=
   ∫ v in x..1, (1 - v) ^ (1 / 2 - H) * v ^ (H - 1 / 2)
+
 private noncomputable def bmCutoffY (H : ℝ) (b : ℝ → ℝ) (ε u : ℝ) : ℝ :=
   fbmConstCH H * (b u - (1 / 2 - H) * u *
     ((∫ s in Ioo 0 (u / 2), (u - s) ^ (H - 3 / 2) * s ^ (-1 / 2 - H) * b s) +
       ∫ s in Ioo (u / 2) ((1 - ε) * u), (u - s) ^ (H - 3 / 2) * s ^ (-1 / 2 - H) * (b s - b u)))
+
 private noncomputable def bmAbelG (H t : ℝ) (b : ℝ → ℝ) (s : ℝ) : ℝ :=
   (s ^ (1 / 2 - H) - (1 / 2 - H) * (t - s) * s ^ (-1 / 2 - H)) * b s
+
 private noncomputable def bmCutoffV (t ε s : ℝ) : ℝ := ε * s / ((1 - ε) * (t - s))
+
 private lemma bmCutoffV_mem_Ioo {t ε s : ℝ} (ht : 0 < t) (hε : ε ∈ Ioo (0 : ℝ) (1 / 2))
     (hs : s ∈ Ioo 0 ((1 - ε) * t)) : bmCutoffV t ε s ∈ Ioo (0 : ℝ) 1 := by
   have hts : 0 < t - s := sub_pos.mpr (hs.2.trans (by nlinarith [hε.1, ht]))
   exact ⟨div_pos (mul_pos hε.1 hs.1) (mul_pos (by linarith [hε.2]) hts),
     (div_lt_one (mul_pos (by linarith [hε.2]) hts)).mpr (by nlinarith [hs.2])⟩
+
 private lemma integrableOn_bmAbelG {H T γ t : ℝ} {C : ℝ≥0} {b : ℝ → ℝ}
     (hb0 : b 0 = 0) (hγ0 : 0 < γ) (hγ_lo : H - 1 / 2 < γ)
     (hhold : HolderOnWith C γ.toNNReal b (Icc 0 T)) (ht_pos : 0 < t) (htT : t ≤ T) :
@@ -868,6 +909,7 @@ private lemma integrableOn_bmAbelG {H T γ t : ℝ} {C : ℝ≥0} {b : ℝ → �
       ((integrableOn_rpow_beta_mul_holder (a := -1 / 2 - H) (b := 1) hb0 hγ0 hhold ht_pos htT
         (by linarith) (by norm_num)).const_mul (1 / 2 - H)))
     (fun _ _ ↦ by dsimp only [bmAbelG, Pi.sub_apply]; rw [Real.rpow_one]; ring) measurableSet_Ioo
+
 private lemma betaTailH_props {H : ℝ} (hH0 : 0 < H) (hH1 : H < 1) :
     ContinuousOn (betaTailH H) (Icc 0 1) ∧ betaTailH H 0 = beta (H + 1 / 2) (3 / 2 - H) ∧
     (∀ x ∈ Ioo (0 : ℝ) 1,
@@ -904,6 +946,7 @@ private lemma betaTailH_props {H : ℝ} (hH0 : 0 < H) (hH1 : H < 1) :
       setIntegral_mono_of_nonneg measurableSet_Ioo (Ioo_subset_Ioo_left hx.1.le)
         (heq_f ▸ (TauCeti.integrableOn_rpow_mul_one_sub_rpow_iff (a := H + 1 / 2)
           (b := 3 / 2 - H)).mpr ⟨by linarith, by linarith⟩) hnn⟩
+
 private lemma aesm_betaTailH_bmCutoffV {H t ε : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (ht : 0 < t)
     (hε : ε ∈ Ioo (0 : ℝ) (1 / 2)) : AEStronglyMeasurable (fun s ↦ betaTailH H (bmCutoffV t ε s))
       (volume.restrict (Ioo 0 ((1 - ε) * t))) :=
@@ -913,6 +956,7 @@ private lemma aesm_betaTailH_bmCutoffV {H t ε : ℝ} (hH0 : 0 < H) (hH1 : H < 1
         (hs.2.trans (by nlinarith [ht, hε.1])))).ne')
     fun _ hs ↦ Ioo_subset_Icc_self (bmCutoffV_mem_Ioo ht hε hs)).aestronglyMeasurable
     measurableSet_Ioo
+
 private lemma integral_invWeightKernel_s_Ioo {H u a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb : b < u) :
     (1 / 2 - H) * u * ∫ s in Ioo a b, (u - s) ^ (H - 3 / 2) * s ^ (-1 / 2 - H) =
       b ^ (1 / 2 - H) * (u - b) ^ (H - 1 / 2) - a ^ (1 / 2 - H) * (u - a) ^ (H - 1 / 2) := by
@@ -934,6 +978,7 @@ private lemma integral_invWeightKernel_s_Ioo {H u a b : ℝ} (ha : 0 < a) (hab :
         Or.inl (lt_of_lt_of_le ha hx.1).ne'))).intervalIntegrable_of_Icc hab)
   rwa [intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo,
     integral_const_mul] at hftc
+
 private lemma integral_inv_abel_v_Ioo {H v₀ : ℝ} (hH1 : H < 1) (hv0 : 0 < v₀) (hv1 : v₀ < 1) :
     (1 / 2 - H) * ∫ v in Ioo v₀ 1, (1 - v) ^ (1 / 2 - H) * v ^ (H - 3 / 2) =
       (1 - v₀) ^ (3 / 2 - H) * v₀ ^ (H - 1 / 2) -
@@ -958,6 +1003,7 @@ private lemma integral_inv_abel_v_Ioo {H v₀ : ℝ} (hH1 : H < 1) (hv0 : 0 < v�
   rw [intervalIntegral.integral_of_le hv1.le, integral_Ioc_eq_integral_Ioo,
     integral_add (hi1.const_mul _) hi2, integral_const_mul, sub_self,
     Real.zero_rpow (by linarith), zero_mul, neg_zero] at hftc; linarith
+
 private lemma integral_inv_abel_u_Ioo {H s a t : ℝ} (hH1 : H < 1) (hsa : s < a) (hat : a < t) :
     let v₀ : ℝ := (a - s) / (t - s)
     (1 / 2 - H) * ∫ u in Ioo a t, (t - u) ^ (1 / 2 - H) * u * (u - s) ^ (H - 3 / 2) =
@@ -985,6 +1031,7 @@ private lemma integral_inv_abel_u_Ioo {H s a t : ℝ} (hH1 : H < 1) (hsa : s < a
       ((integrableOn_Ioo_one_sub_rpow_mul_rpow (p := H - 1 / 2) hH1 hv0_pos).const_mul (t - s)),
     integral_const_mul, integral_const_mul]
   linear_combination s * integral_inv_abel_v_Ioo hH1 hv0_pos hv0_lt
+
 private lemma abel_bmPathToY_cutoff_eq {H T γ t ε : ℝ} {C : ℝ≥0} {b : ℝ → ℝ}
     (hH0 : 0 < H) (hH1 : H < 1) (hb0 : b 0 = 0) (hγ0 : 0 < γ) (hγ_lo : H - 1 / 2 < γ)
     (hhold : HolderOnWith C γ.toNNReal b (Icc 0 T)) (ht_pos : 0 < t) (htT : t ≤ T)

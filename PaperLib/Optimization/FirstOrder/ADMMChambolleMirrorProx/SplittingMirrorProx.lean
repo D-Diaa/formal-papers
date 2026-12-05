@@ -80,18 +80,21 @@ private lemma inv_mul_sum_const {N : ℕ} (hN : 0 < N) (a : ℝ) :
   have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← mul_assoc,
     inv_mul_cancel₀ hN_pos.ne', one_mul]
+
 private lemma tan_of_convexOn_hasFDerivAt {f : H → ℝ} {gradf : H → H}
     (hgrad : ∀ u, HasFDerivAt f (innerSL ℝ (gradf u)) u) (hf_conv : ConvexOn ℝ Set.univ f)
     (a b : H) : f a + ⟪gradf a, b - a⟫ ≤ f b := by
   simpa [innerSL_apply_apply] using
     (strongConvexOn_zero.mpr hf_conv).add_add_le_of_hasFDerivWithinAt
       (Set.mem_univ a) (Set.mem_univ b) (hgrad a).hasFDerivWithinAt
+
 /-- Saddle point `(xStar, zStar, lamStar)` of the two-block ADMM Lagrangian. -/
 @[expose] def IsAdmmSaddlePoint [CompleteSpace H₁] [CompleteSpace H₂] [CompleteSpace H₃]
     (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₃) (B : H₂ →L[ℝ] H₃)
     (c : H₃) (xStar : H₁) (zStar : H₂) (lamStar : H₃) : Prop :=
   A xStar + B zStar = c ∧ (-A.adjoint lamStar) ∈ TauCeti.subdifferential (innerₗ H₁) f xStar ∧
     (-B.adjoint lamStar) ∈ TauCeti.subdifferential (innerₗ H₂) g zStar
+
 /-- Exact two-block ADMM trajectory with dual ascent `lam (k + 1) = lam k + ρ • r_{k+1}`. -/
 @[expose] def IsExactAdmmTraj [CompleteSpace H₁] [CompleteSpace H₂] [CompleteSpace H₃]
     (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₃) (B : H₂ →L[ℝ] H₃)
@@ -101,6 +104,7 @@ private lemma tan_of_convexOn_hasFDerivAt {f : H → ℝ} {gradf : H → H}
     (-B.adjoint (lam k + ρ • (A (x (k + 1)) + B (z (k + 1)) - c))) ∈
       TauCeti.subdifferential (innerₗ H₂) g (z (k + 1)) ∧
     lam (k + 1) = lam k + ρ • (A (x (k + 1)) + B (z (k + 1)) - c)
+
 private lemma exists_dual_align (v : H₃) {r : ℝ} (hr : 0 ≤ r) :
     ∃ d : H₃, ‖d‖ ≤ r ∧ ⟪d, v⟫ = r * ‖v‖ := by
   by_cases hv : v = 0
@@ -110,6 +114,7 @@ private lemma exists_dual_align (v : H₃) {r : ℝ} (hr : 0 ≤ r) :
     · rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (div_nonneg hr hpos.le),
         div_mul_cancel₀ r hpos.ne']
     · rw [real_inner_smul_left, real_inner_self_eq_norm_sq, sq]; field_simp
+
 private lemma admm_step_variational_le [CompleteSpace H₁] [CompleteSpace H₂] [CompleteSpace H₃]
     {f : H₁ → EReal} {g : H₂ → EReal} {A : H₁ →L[ℝ] H₃} {B : H₂ →L[ℝ] H₃} {c : H₃} {ρ : ℝ}
     (hρ : 0 < ρ) {x : ℕ → H₁} {z : ℕ → H₂} {lam : ℕ → H₃}
@@ -163,6 +168,7 @@ private lemma admm_step_variational_le [CompleteSpace H₁] [CompleteSpace H₂]
     nlinarith
   have hdamp : 0 ≤ (ρ / 2) * ‖r₁ - dB‖ ^ 2 := by positivity
   rw [norm_sub_sq_real, real_inner_comm dB r₁] at hdamp; linarith
+
 /-- **Weighted primal–dual $O(1/N)$ ergodic convergence rate for exact two-block convex ADMM**:
 gives domain finiteness, weighted Lagrangian-plus-feasibility and objective-plus-feasibility
 bounds, plus individual $O(1/N)$ feasibility and objective gap bounds. -/
@@ -264,18 +270,22 @@ theorem admm_ergodicPrimalDual_oneOverK_rate [CompleteSpace H₁] [CompleteSpace
   have hD0_nn : 0 ≤ ((1 / (2 * ρ)) * ‖lam 0 - lamStar‖ ^ 2 +
       (ρ / 2) * ‖B (z 0 - zStar)‖ ^ 2) / (N : ℝ) := by positivity
   rw [abs_le, add_div, mul_div_assoc]; constructor <;> linarith
+
 /-- Explicit geometric contraction factor for strongly convex smooth two-block ADMM. -/
 @[expose] noncomputable def admmLinearRateFactor (m L ρ : ℝ) : ℝ :=
   (1 + (1 / 3 : ℝ) * min (ρ / L) (min 1 (m / ρ)))⁻¹
+
 /-- Defining formula of `admmLinearRateFactor`. -/
 theorem admmLinearRateFactor_def (m L ρ : ℝ) :
     admmLinearRateFactor m L ρ = (1 + (1 / 3 : ℝ) * min (ρ / L) (min 1 (m / ρ)))⁻¹ := rfl
+
 /-- Positivity and strict contraction (`< 1`) of `admmLinearRateFactor`. -/
 theorem admmLinearRateFactor_pos_lt_one {m L ρ : ℝ} (hm : 0 < m) (hL : 0 < L) (hρ : 0 < ρ) :
     0 < admmLinearRateFactor m L ρ ∧ admmLinearRateFactor m L ρ < 1 := by
   rw [admmLinearRateFactor_def]
   have := lt_min (div_pos hρ hL) (lt_min zero_lt_one (div_pos hm hρ))
   exact ⟨by positivity, inv_lt_one_of_one_lt₀ (by linarith)⟩
+
 private lemma eq_grad_of_mem_subdifferential {f : H → ℝ} {gradf : H → H}
     (hgrad : ∀ u, HasFDerivAt f (innerSL ℝ (gradf u)) u) {x v : H}
     (hv : v ∈ TauCeti.subdifferential (innerₗ H) (fun u ↦ (f u : EReal)) x) : gradf x = v := by
@@ -289,6 +299,7 @@ private lemma eq_grad_of_mem_subdifferential {f : H → ℝ} {gradf : H → H}
     simpa only [innerSL_apply_apply, zero_apply] using
       DFunLike.congr_fun (hmin.hasFDerivAt_eq_zero hder) (gradf x - v)
   exact sub_eq_zero.mp (inner_self_eq_zero.mp h0)
+
 private lemma baillon_haddad_cocoercive {f : H → ℝ} {gradf : H → H} {L : ℝ} (hL : 0 < L)
     (hgrad : ∀ u, HasFDerivAt f (innerSL ℝ (gradf u)) u) (hf_conv : ConvexOn ℝ Set.univ f)
     (hf_lip : ∀ u v, ‖gradf u - gradf v‖ ≤ L * ‖u - v‖) (u v : H) :
@@ -314,6 +325,7 @@ private lemma baillon_haddad_cocoercive {f : H → ℝ} {gradf : H → H} {L : �
   have : (1 / (2 * L)) * ‖gradf u - gradf v‖ ^ 2 + (1 / (2 * L)) * ‖gradf u - gradf v‖ ^ 2 =
       (1 / L) * ‖gradf u - gradf v‖ ^ 2 := by ring
   rw [inner_sub_left]; linarith
+
 /-- **Global linear convergence of strongly convex smooth two-block ADMM** (Deng & Yin, 2016):
 for `m`-strongly convex `L`-smooth `f : H → ℝ` (`0 < m`, `m ≤ L`), convex `g : H → EReal`,
 coupling `A = id`, `B = -id`, `c = 0`, and `ρ > 0`, the ADMM Lyapunov energy contracts geometrically
@@ -457,10 +469,12 @@ variable [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
 @[expose] noncomputable def chambollePockEnergy (L : H₁ →L[ℝ] H₂) (τ σ : ℝ≥0) (x : H₁) (y : H₂)
     (xStar : H₁) (yStar : H₂) : ℝ :=
   ‖x - xStar‖ ^ 2 / (2 * (τ : ℝ)) + ‖y - yStar‖ ^ 2 / (2 * (σ : ℝ)) - ⟪L (x - xStar), y - yStar⟫
+
 /-- Diagonal vanishing of `chambollePockEnergy`. -/
 @[simp, grind =] theorem chambollePockEnergy_self (L : H₁ →L[ℝ] H₂) (τ σ : ℝ≥0) (xStar : H₁)
     (yStar : H₂) : chambollePockEnergy L τ σ xStar yStar xStar yStar = 0 := by
   simp [chambollePockEnergy]
+
 /-- Nonnegativity of `chambollePockEnergy` under `τ * σ * ‖L‖ ^ 2 ≤ 1`. -/
 theorem chambollePockEnergy_nonneg {L : H₁ →L[ℝ] H₂} {τ σ : ℝ≥0} (hτ : 0 < τ) (hσ : 0 < σ)
     (hstep : (τ : ℝ) * (σ : ℝ) * ‖L‖ ^ 2 ≤ 1) (x : H₁) (y : H₂) (xStar : H₁) (yStar : H₂) :
@@ -476,32 +490,38 @@ theorem chambollePockEnergy_nonneg {L : H₁ →L[ℝ] H₂} {τ σ : ℝ≥0} (
     (show (τ : ℝ) * ‖L‖ ^ 2 / 2 ≤ 1 / (2 * (σ : ℝ)) by
       rw [div_le_div_iff₀ two_pos (by positivity)]; linarith) (sq_nonneg ‖y - yStar‖)
   rw [chambollePockEnergy]; rw [one_div_mul_eq_div] at hterm; linarith
+
 /-- Single `θ`-extrapolated Chambolle–Pock primal–dual step. -/
 @[expose] noncomputable def chambollePockThetaStep [CompleteSpace H₁] [CompleteSpace H₂]
     (F : H₁ → EReal) (GStar : H₂ → EReal) (L : H₁ →L[ℝ] H₂) (τ σ : ℝ≥0) (θ : ℝ)
     (p : H₁ × H₂) : H₁ × H₂ :=
   let xNext := TauCeti.proximalMap F τ (p.1 - (τ : ℝ) • L.adjoint p.2)
   (xNext, TauCeti.proximalMap GStar σ (p.2 + (σ : ℝ) • L (xNext + θ • (xNext - p.1))))
+
 /-- `θ`-extrapolated Chambolle–Pock iterate sequence starting at `(x₀, y₀)`. -/
 @[expose] noncomputable def chambollePockThetaIter [CompleteSpace H₁] [CompleteSpace H₂]
     (F : H₁ → EReal) (GStar : H₂ → EReal) (L : H₁ →L[ℝ] H₂) (τ σ : ℝ≥0) (θ : ℝ)
     (x₀ : H₁) (y₀ : H₂) : ℕ → H₁ × H₂
   | 0 => (x₀, y₀)
   | n + 1 => chambollePockThetaStep F GStar L τ σ θ (chambollePockThetaIter F GStar L τ σ θ x₀ y₀ n)
+
 /-- Initial iterate of `chambollePockThetaIter`. -/
 @[simp, grind =] theorem chambollePockThetaIter_zero [CompleteSpace H₁] [CompleteSpace H₂]
     (F : H₁ → EReal) (GStar : H₂ → EReal) (L : H₁ →L[ℝ] H₂) (τ σ : ℝ≥0) (θ : ℝ)
     (x₀ : H₁) (y₀ : H₂) : chambollePockThetaIter F GStar L τ σ θ x₀ y₀ 0 = (x₀, y₀) := rfl
+
 /-- Successor recurrence of `chambollePockThetaIter`. -/
 @[simp, grind =] theorem chambollePockThetaIter_succ [CompleteSpace H₁] [CompleteSpace H₂]
     (F : H₁ → EReal) (GStar : H₂ → EReal) (L : H₁ →L[ℝ] H₂) (τ σ : ℝ≥0) (θ : ℝ) (x₀ : H₁)
     (y₀ : H₂) (n : ℕ) : chambollePockThetaIter F GStar L τ σ θ x₀ y₀ (n + 1) =
       chambollePockThetaStep F GStar L τ σ θ (chambollePockThetaIter F GStar L τ σ θ x₀ y₀ n) := rfl
+
 /-- Primal–dual saddle-point gap for composite problem `G(x) + F(K x)`. -/
 @[expose] noncomputable def operatorSaddleGap (K : H₁ →L[ℝ] H₂) (F : H₂ → EReal) (G : H₁ → EReal)
     (x : H₁) (y : H₂) (x' : H₁) (y' : H₂) : ℝ :=
   (⟪K x, y'⟫ + (G x).toReal - (TauCeti.fenchelConjugate (innerₗ H₂) F y').toReal) -
     (⟪K x', y⟫ + (G x').toReal - (TauCeti.fenchelConjugate (innerₗ H₂) F y).toReal)
+
 private lemma prox_subdiff_three_point {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] {Φ : H → EReal} {τ : ℝ≥0} (hΦ : TauCeti.IsProper Φ)
     (hΦ_conv : Convex ℝ {p : H × ℝ | Φ p.1 ≤ p.2}) (hΦ_lsc : LowerSemicontinuous Φ)
@@ -529,6 +549,7 @@ private lemma prox_subdiff_three_point {H : Type*} [NormedAddCommGroup H] [Inner
   have : (τ : ℝ)⁻¹ * ((‖z₁ - z‖ ^ 2 + ‖z₁ - z₀‖ ^ 2 - ‖z₀ - z‖ ^ 2) / 2) =
       -((‖z₀ - z‖ ^ 2 - ‖z₁ - z‖ ^ 2 - ‖z₁ - z₀‖ ^ 2) / (2 * (τ : ℝ))) := by field_simp; ring
   linarith
+
 /-- Single-step Chambolle–Pock variational inequality at unit extrapolation `θ = 1`. -/
 theorem chambollePock_step_gap_le [CompleteSpace H₁] [CompleteSpace H₂]
     {F : H₁ → EReal} {GStar : H₂ → EReal} {L : H₁ →L[ℝ] H₂} {τ σ : ℝ≥0}
@@ -558,6 +579,7 @@ theorem chambollePock_step_gap_le [CompleteSpace H₁] [CompleteSpace H₂]
         (‖x₁ - x‖ ^ 2 / (2 * (τ : ℝ)) + ‖y₁ - y‖ ^ 2 / (2 * (σ : ℝ))) -
         (‖x₁ - x₀‖ ^ 2 / (2 * (τ : ℝ)) + ‖y₁ - y₀‖ ^ 2 / (2 * (σ : ℝ))) := by ring
   simp only [chambollePockEnergy]; linarith [hF_step.2, hG_step.2]
+
 /-- **Chambolle–Pock (2011, Theorem 1) $O(1/N)$ ergodic primal–dual saddle-point gap decay**. -/
 theorem chambollePock_saddlePoint_gapRate [CompleteSpace H₁] [CompleteSpace H₂]
     {F : H₁ → EReal} {GStar : H₂ → EReal} {L : H₁ →L[ℝ] H₂} {τ σ : ℝ≥0}
@@ -612,6 +634,7 @@ theorem chambollePock_saddlePoint_gapRate [CompleteSpace H₁] [CompleteSpace H�
     ← hinnerL, ← hinnerR, inv_mul_sum_const hN] at hmul
   rw [show E 0 = chambollePockEnergy L τ σ x₀ y₀ x y from rfl] at hmul
   rw [div_eq_inv_mul]; linarith
+
 /-- Corollary of `chambollePock_saddlePoint_gapRate` stated in terms of `operatorSaddleGap`. -/
 theorem chambollePock_operatorSaddleGap_rate [CompleteSpace H₁] [CompleteSpace H₂]
     {G : H₁ → EReal} {F : H₂ → EReal} {K : H₁ →L[ℝ] H₂} {τ σ : ℝ≥0}
@@ -642,6 +665,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private lemma opNorm_sub_apply_le (v : StrongDual ℝ E) (a b : E) : v (a - b) ≤ ‖v‖ * ‖b - a‖ :=
   (le_abs_self _).trans <| (Real.norm_eq_abs _).symm.le.trans <|
     (v.le_opNorm _).trans_eq (by rw [norm_sub_rev a b])
+
 private lemma opt_step_balance {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     a / Real.sqrt (2 * a / b) + Real.sqrt (2 * a / b) / 2 * b = Real.sqrt (2 * a * b) := by
   set s := Real.sqrt (2 * a / b)
@@ -650,35 +674,43 @@ private lemma opt_step_balance {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   rw [← Real.sqrt_sq (by positivity : 0 ≤ a / s + s / 2 * b)]; congr 1
   rw [show (a / s + s / 2 * b) ^ 2 = a ^ 2 / s ^ 2 + a * b + s ^ 2 * b ^ 2 / 4 by
     field_simp; ring, hsq]; field_simp; ring
+
 /-- Bregman divergence `D_Φ(x, y) = Φ x - Φ y - fderiv ℝ Φ y (x - y)` on a real normed space. -/
 @[expose] noncomputable def bregmanDiv (Φ : E → ℝ) (x y : E) : ℝ := Φ x - Φ y - fderiv ℝ Φ y (x - y)
+
 /-- Diagonal vanishing of `bregmanDiv`. -/
 @[simp, grind =] theorem bregmanDiv_self (Φ : E → ℝ) (x : E) :
     bregmanDiv Φ x x = 0 := by simp [bregmanDiv]
+
 /-- Bregman three-point identity. -/
 theorem bregmanDiv_three_point (Φ : E → ℝ) (x y z : E) :
     bregmanDiv Φ x z = bregmanDiv Φ x y + bregmanDiv Φ y z +
       (fderiv ℝ Φ y - fderiv ℝ Φ z) (x - y) := by
   simp only [bregmanDiv, sub_apply]; rw [show x - z = (x - y) + (y - z) by abel, map_add]; ring
+
 /-- Strong-convexity quadratic lower bound `(m / 2) * ‖x - y‖ ^ 2 ≤ bregmanDiv Φ x y`. -/
 theorem bregmanDiv_ge_half_mul_norm_sq {X : Set E} {Φ : E → ℝ} {m : ℝ} {x y : E}
     (hΦ : StrongConvexOn X m Φ) (hx : x ∈ X) (hy : y ∈ X) (hd : DifferentiableAt ℝ Φ y) :
     m / 2 * ‖x - y‖ ^ 2 ≤ bregmanDiv Φ x y := by
   have := hΦ.add_add_le_of_hasFDerivWithinAt hy hx hd.hasFDerivAt.hasFDerivWithinAt
   rw [bregmanDiv]; linarith
+
 /-- Bregman proximal subproblem objective `x ↦ v x + α * bregmanDiv Φ x y`. -/
 @[expose] noncomputable def bregmanProxObj (Φ : E → ℝ) (v : StrongDual ℝ E) (α : ℝ)
     (y x : E) : ℝ := v x + α * bregmanDiv Φ x y
+
 /-- Bregman proximal operator choosing a minimizer of `bregmanProxObj Φ v α y` over `X`. -/
 @[expose] noncomputable def bregmanProx (X : Set E) (Φ : E → ℝ) (v : StrongDual ℝ E) (α : ℝ)
     (y : E) : E := by
   classical exact if h : ∃ x ∈ X, IsMinOn (bregmanProxObj Φ v α y) X x then h.choose else y
+
 private lemma exists_isMinOn_bregmanProxObj {X : Set E} {Φ : E → ℝ} (v : StrongDual ℝ E) (α : ℝ)
     (y : E) (hX_comp : IsCompact X) (hX_ne : X.Nonempty) (hΦ_cont : ContinuousOn Φ X) :
     ∃ x ∈ X, IsMinOn (bregmanProxObj Φ v α y) X x :=
   hX_comp.exists_isMinOn hX_ne <| v.continuous.continuousOn.add <| continuousOn_const.mul <|
     (hΦ_cont.sub continuousOn_const).sub
       ((fderiv ℝ Φ y).continuous.comp (continuous_id.sub continuous_const)).continuousOn
+
 /-- Membership of `bregmanProx` in a nonempty compact set `X`. -/
 theorem bregmanProx_mem {X : Set E} {Φ : E → ℝ} (v : StrongDual ℝ E) (α : ℝ) (y : E)
     (hX_comp : IsCompact X) (hX_ne : X.Nonempty) (hΦ_cont : ContinuousOn Φ X) :
@@ -686,6 +718,7 @@ theorem bregmanProx_mem {X : Set E} {Φ : E → ℝ} (v : StrongDual ℝ E) (α 
   classical
   have h := exists_isMinOn_bregmanProxObj v α y hX_comp hX_ne hΦ_cont
   simp only [bregmanProx, h, ↓reduceDIte]; exact h.choose_spec.1
+
 /-- Optimality of `bregmanProx` on a nonempty compact set `X`. -/
 theorem isMinOn_bregmanProx {X : Set E} {Φ : E → ℝ} (v : StrongDual ℝ E) (α : ℝ) (y : E)
     (hX_comp : IsCompact X) (hX_ne : X.Nonempty) (hΦ_cont : ContinuousOn Φ X) :
@@ -693,6 +726,7 @@ theorem isMinOn_bregmanProx {X : Set E} {Φ : E → ℝ} (v : StrongDual ℝ E) 
   classical
   have h := exists_isMinOn_bregmanProxObj v α y hX_comp hX_ne hΦ_cont
   simp only [bregmanProx, h, ↓reduceDIte]; exact h.choose_spec.2
+
 /-- **Chen–Teboulle Bregman three-point proximal inequality**. -/
 theorem bregman_three_point_prox_le {X : Set E} {Φ : E → ℝ} {v : StrongDual ℝ E} {α : ℝ}
     {y xStar x : E} (hX_conv : Convex ℝ X) (hxStar : xStar ∈ X) (hx : x ∈ X)
@@ -722,32 +756,39 @@ theorem bregman_three_point_prox_le {X : Set E} {Φ : E → ℝ} {v : StrongDual
     linarith [bregmanDiv_three_point Φ x xStar y]
   have hv : v (x - xStar) = -v (xStar - x) := by rw [← neg_sub xStar x, map_neg]
   simp only [L, add_apply, smul_apply, smul_eq_mul, h3, hv] at hvi; linarith
+
 /-- Bregman Mirror Descent iterate sequence: `x (k + 1) = bregmanProx X Φ (g k) η⁻¹ (x k)`. -/
 @[expose] noncomputable def bregmanMirrorDescentSeq (X : Set E) (Φ : E → ℝ)
     (g : ℕ → StrongDual ℝ E) (η : ℝ) (x₀ : E) : ℕ → E
   | 0 => x₀
   | k + 1 => bregmanProx X Φ (g k) η⁻¹ (bregmanMirrorDescentSeq X Φ g η x₀ k)
+
 /-- Initial iterate of `bregmanMirrorDescentSeq`. -/
 @[simp, grind =] theorem bregmanMirrorDescentSeq_zero (X : Set E) (Φ : E → ℝ)
     (g : ℕ → StrongDual ℝ E) (η : ℝ) (x₀ : E) : bregmanMirrorDescentSeq X Φ g η x₀ 0 = x₀ := rfl
+
 /-- Successor recurrence of `bregmanMirrorDescentSeq`. -/
 @[simp, grind =] theorem bregmanMirrorDescentSeq_succ (X : Set E) (Φ : E → ℝ)
     (g : ℕ → StrongDual ℝ E) (η : ℝ) (x₀ : E) (k : ℕ) :
     bregmanMirrorDescentSeq X Φ g η x₀ (k + 1) =
       bregmanProx X Φ (g k) η⁻¹ (bregmanMirrorDescentSeq X Φ g η x₀ k) := rfl
+
 /-- Domain membership of `bregmanMirrorDescentSeq`. -/
 theorem bregmanMirrorDescentSeq_mem {X : Set E} {Φ : E → ℝ} (hX_comp : IsCompact X)
     (hΦ_cont : ContinuousOn Φ X) (g : ℕ → StrongDual ℝ E) (η : ℝ) {x₀ : E} (hx₀ : x₀ ∈ X)
     (k : ℕ) : bregmanMirrorDescentSeq X Φ g η x₀ k ∈ X :=
   Nat.casesOn k hx₀ fun _ ↦ bregmanProx_mem _ _ _ hX_comp ⟨x₀, hx₀⟩ hΦ_cont
+
 /-- Cesàro ergodic average of the first `K` Bregman Mirror Descent iterates. -/
 @[expose] noncomputable def bregmanMirrorDescentAvg (X : Set E) (Φ : E → ℝ)
     (g : ℕ → StrongDual ℝ E) (η : ℝ) (x₀ : E) (K : ℕ) : E :=
   (K : ℝ)⁻¹ • ∑ k ∈ Finset.range K, bregmanMirrorDescentSeq X Φ g η x₀ k
+
 /-- Zero-horizon value of `bregmanMirrorDescentAvg`. -/
 @[simp, grind =] theorem bregmanMirrorDescentAvg_zero (X : Set E) (Φ : E → ℝ)
     (g : ℕ → StrongDual ℝ E) (η : ℝ) (x₀ : E) :
     bregmanMirrorDescentAvg X Φ g η x₀ 0 = 0 := by simp [bregmanMirrorDescentAvg]
+
 /-- **Beck–Teboulle Bregman Mirror Descent three-point regret bound**. -/
 theorem bregmanMirrorDescent_threePoint_regret {X : Set E} {Φ f : E → ℝ}
     {g : ℕ → StrongDual ℝ E} {m η : ℝ} {x₀ u : E}
@@ -788,6 +829,7 @@ theorem bregmanMirrorDescent_threePoint_regret {X : Set E} {Φ f : E → ℝ}
   have h1 := mul_le_mul_of_nonneg_left (show bregmanDiv Φ u (x 0) - bregmanDiv Φ u (x K) ≤
       bregmanDiv Φ u x₀ by rw [show x 0 = x₀ from rfl]; linarith) (by positivity : 0 ≤ 1 / η)
   linarith
+
 /-- **$O(1/\sqrt{K})$ ergodic suboptimality rate for Bregman Mirror Descent** with optimal step
 size `η = √(2 * m * D / (K * G ^ 2))`. -/
 theorem bregmanMirrorDescent_ergodic_oneOverSqrtK {X : Set E} {Φ f : E → ℝ}
@@ -847,33 +889,41 @@ section SimplexMultiplicativeWeights
 /-- Unnormalized exponential weight of expert `i : Fin d` after `k` rounds. -/
 @[expose] noncomputable def simplexMWWeight {d : ℕ} (g : ℕ → Fin d → ℝ) (η : ℝ) (k : ℕ)
     (i : Fin d) : ℝ := Real.exp (-η * ∑ t ∈ Finset.range k, g t i)
+
 /-- Initial unit weights of `simplexMWWeight`. -/
 @[simp, grind =] theorem simplexMWWeight_zero {d : ℕ} (g : ℕ → Fin d → ℝ) (η : ℝ) (i : Fin d) :
     simplexMWWeight g η 0 i = 1 := by simp [simplexMWWeight]
+
 /-- Multiplicative update recurrence of `simplexMWWeight`. -/
 theorem simplexMWWeight_succ {d : ℕ} (g : ℕ → Fin d → ℝ) (η : ℝ) (k : ℕ) (i : Fin d) :
     simplexMWWeight g η (k + 1) i = simplexMWWeight g η k i * Real.exp (-η * g k i) := by
   simp only [simplexMWWeight, Finset.sum_range_succ, mul_add, Real.exp_add]
+
 /-- Normalized multiplicative weights iterate on the `d`-simplex (`Fin d → ℝ`). -/
 @[expose] noncomputable def simplexMWIter {d : ℕ} (g : ℕ → Fin d → ℝ) (η : ℝ) (k : ℕ)
     (i : Fin d) : ℝ := simplexMWWeight g η k i / ∑ j : Fin d, simplexMWWeight g η k j
+
 /-- Uniform initialization `1 / d` of `simplexMWIter`. -/
 @[simp, grind =] theorem simplexMWIter_zero {d : ℕ} (g : ℕ → Fin d → ℝ) (η : ℝ) (i : Fin d) :
     simplexMWIter g η 0 i = (d : ℝ)⁻¹ := by simp [simplexMWIter, one_div]
+
 /-- Nonnegativity of every coordinate of `simplexMWIter`. -/
 theorem simplexMWIter_nonneg {d : ℕ} (g : ℕ → Fin d → ℝ) (η : ℝ) (k : ℕ) (i : Fin d) :
     0 ≤ simplexMWIter g η k i :=
   div_nonneg (Real.exp_pos _).le (Finset.sum_nonneg fun _ _ ↦ (Real.exp_pos _).le)
+
 /-- Normalization of `simplexMWIter` on the probability simplex (`∑ i, x_k i = 1`) for `1 ≤ d`. -/
 theorem sum_simplexMWIter {d : ℕ} (hd : 1 ≤ d) (g : ℕ → Fin d → ℝ) (η : ℝ) (k : ℕ) :
     ∑ i : Fin d, simplexMWIter g η k i = 1 := by
   simp only [simplexMWIter, ← Finset.sum_div]
   exact div_self (Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) ⟨⟨0, hd⟩, Finset.mem_univ _⟩).ne'
+
 private lemma one_sub_add_mul_exp_pos {p t : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     0 < 1 - p + p * Real.exp t := by
   by_cases hp : p = 0
   · simp [hp]
   · linarith [mul_pos (lt_of_le_of_ne hp0 (Ne.symm hp)) (Real.exp_pos t)]
+
 private lemma hoeffding_log_mgf_le {p s : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hs : 0 ≤ s) :
     Real.log (1 - p + p * Real.exp s) ≤ p * s + s ^ 2 / 8 := by
   set ψ : ℝ → ℝ := fun t ↦ Real.log (1 - p + p * Real.exp t) - p * t - t ^ 2 / 8
@@ -906,6 +956,7 @@ private lemma hoeffding_log_mgf_le {p s : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (
       linarith [hψ'_anti Set.self_mem_Ici (Set.mem_Ici.mpr ht0) ht0, show ψ' 0 = 0 by simp [ψ']]
   have hle : ψ s ≤ ψ 0 := hψ_anti Set.self_mem_Ici (Set.mem_Ici.mpr hs) hs
   rw [show ψ 0 = 0 by simp [ψ]] at hle; dsimp only [ψ] at hle; linarith
+
 private lemma hoeffding_finite_exp_le {d : ℕ} {x v : Fin d → ℝ} {η G : ℝ}
     (hx_nonneg : ∀ i, 0 ≤ x i) (hx_sum : ∑ i, x i = 1) (hη : 0 < η) (hG : 0 ≤ G)
     (hv : ∀ i, |v i| ≤ G) :
@@ -954,6 +1005,7 @@ private lemma hoeffding_finite_exp_le {d : ℕ} {x v : Fin d → ℝ} {η G : �
     refine (hfactor ▸ hsum_le).trans <|
       (mul_le_mul_of_nonneg_left hexp_mgf (Real.exp_pos _).le).trans_eq ?_
     rw [← Real.exp_add]; congr 1; dsimp only [p, s]; field_simp; ring
+
 /-- **Simplex Multiplicative Weights $O(\sqrt{K \log d})$ regret bound** for `d ≥ 1` and bounded
 losses `|g k i| ≤ G`, giving both the arbitrary-`η` bound and the tuned `G * √(2 * K * log d)`. -/
 theorem simplexMultiplicativeWeights_sqrtLogD_regret {d K : ℕ} (hd : 1 ≤ d)
@@ -1051,45 +1103,55 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Bregman Mirror-Prox half-step map: `z = bregmanProx X Φ (F x) η⁻¹ x`. -/
 @[expose] noncomputable def bregmanMirrorProxHalf (X : Set E) (Φ : E → ℝ) (η : ℝ)
     (F : E → StrongDual ℝ E) (x : E) : E := bregmanProx X Φ (F x) η⁻¹ x
+
 /-- Bregman Mirror-Prox full-step map: `x⁺ = bregmanProx X Φ (F z) η⁻¹ x`. -/
 @[expose] noncomputable def bregmanMirrorProxStep (X : Set E) (Φ : E → ℝ) (η : ℝ)
     (F : E → StrongDual ℝ E) (x : E) : E :=
   bregmanProx X Φ (F (bregmanMirrorProxHalf X Φ η F x)) η⁻¹ x
+
 /-- Bregman Mirror-Prox outer iterate sequence starting at `x₀`. -/
 @[expose] noncomputable def bregmanMirrorProxSeq (X : Set E) (Φ : E → ℝ) (η : ℝ)
     (F : E → StrongDual ℝ E) (x₀ : E) : ℕ → E
   | 0 => x₀
   | k + 1 => bregmanMirrorProxStep X Φ η F (bregmanMirrorProxSeq X Φ η F x₀ k)
+
 /-- Initial iterate of `bregmanMirrorProxSeq`. -/
 @[simp, grind =] theorem bregmanMirrorProxSeq_zero (X : Set E) (Φ : E → ℝ) (η : ℝ)
     (F : E → StrongDual ℝ E) (x₀ : E) : bregmanMirrorProxSeq X Φ η F x₀ 0 = x₀ := rfl
+
 /-- Successor recurrence of `bregmanMirrorProxSeq`. -/
 @[simp, grind =] theorem bregmanMirrorProxSeq_succ (X : Set E) (Φ : E → ℝ) (η : ℝ)
     (F : E → StrongDual ℝ E) (x₀ : E) (k : ℕ) :
     bregmanMirrorProxSeq X Φ η F x₀ (k + 1) =
       bregmanMirrorProxStep X Φ η F (bregmanMirrorProxSeq X Φ η F x₀ k) := rfl
+
 /-- Bregman Mirror-Prox half-step sequence `z k = bregmanMirrorProxHalf X Φ η F (x k)`. -/
 @[expose] noncomputable def bregmanMirrorProxHalfSeq (X : Set E) (Φ : E → ℝ) (η : ℝ)
     (F : E → StrongDual ℝ E) (x₀ : E) (k : ℕ) : E :=
   bregmanMirrorProxHalf X Φ η F (bregmanMirrorProxSeq X Φ η F x₀ k)
+
 /-- Ergodic average of the first `K` Bregman Mirror-Prox half-step iterates. -/
 @[expose] noncomputable def bregmanMirrorProxAvg (X : Set E) (Φ : E → ℝ) (η : ℝ)
     (F : E → StrongDual ℝ E) (x₀ : E) (K : ℕ) : E :=
   (K : ℝ)⁻¹ • ∑ k ∈ Finset.range K, bregmanMirrorProxHalfSeq X Φ η F x₀ k
+
 /-- Zero-horizon value of `bregmanMirrorProxAvg`. -/
 @[simp, grind =] theorem bregmanMirrorProxAvg_zero (X : Set E) (Φ : E → ℝ) (η : ℝ)
     (F : E → StrongDual ℝ E) (x₀ : E) :
     bregmanMirrorProxAvg X Φ η F x₀ 0 = 0 := by simp [bregmanMirrorProxAvg]
+
 /-- Domain membership of `bregmanMirrorProxSeq`. -/
 theorem bregmanMirrorProxSeq_mem {X : Set E} {Φ : E → ℝ} (hX_comp : IsCompact X)
     (hΦ_cont : ContinuousOn Φ X) (η : ℝ) (F : E → StrongDual ℝ E) {x₀ : E} (hx₀ : x₀ ∈ X)
     (k : ℕ) : bregmanMirrorProxSeq X Φ η F x₀ k ∈ X :=
   Nat.casesOn k hx₀ fun _ ↦ bregmanProx_mem _ _ _ hX_comp ⟨x₀, hx₀⟩ hΦ_cont
+
 /-- Domain membership of `bregmanMirrorProxHalfSeq`. -/
 theorem bregmanMirrorProxHalfSeq_mem {X : Set E} {Φ : E → ℝ} (hX_comp : IsCompact X)
     (hΦ_cont : ContinuousOn Φ X) (η : ℝ) (F : E → StrongDual ℝ E) {x₀ : E} (hx₀ : x₀ ∈ X)
     (k : ℕ) : bregmanMirrorProxHalfSeq X Φ η F x₀ k ∈ X :=
   bregmanProx_mem _ _ _ hX_comp ⟨x₀, hx₀⟩ hΦ_cont
+
 /-- **Nemirovski's (2004) two-step Bregman Mirror-Prox lemma** for `η * L ≤ m`. -/
 theorem bregmanMirrorProx_twoStep_le {X : Set E} {Φ : E → ℝ} {F : E → StrongDual ℝ E}
     {m L η : ℝ} {x u : E} (hX_comp : IsCompact X) (hΦ_cont : ContinuousOn Φ X)
@@ -1122,6 +1184,7 @@ theorem bregmanMirrorProx_twoStep_le {X : Set E} {Φ : E → ℝ} {F : E → Str
         η⁻¹ * (m / 2 * ‖xNext - z‖ ^ 2 + m / 2 * ‖z - x‖ ^ 2) by ring]
       exact mul_le_mul_of_nonneg_left (by linarith) (inv_pos.mpr hη).le
   linarith
+
 /-- **Nemirovski (2004) $O(L/(mK))$ monotone variational inequality rate for Bregman Mirror-Prox**
 for `L`-Lipschitz monotone `F` on compact `X`, `η > 0`, `η * L ≤ m`, `0 < K`, and `u ∈ X`. -/
 theorem nemirovskiMirrorProx_monotoneVI_oneOverK {X : Set E} {Φ : E → ℝ}
@@ -1177,6 +1240,7 @@ private lemma strongConvexOn_mul_sq (X : Set ℝ) (hX : Convex ℝ X) (c : ℝ) 
   rw [hab, one_mul] at hid
   linarith [show c * (a * x + b * y) ^ 2 =
     a * (c * x ^ 2) + b * (c * y ^ 2) - a * b * (2 * c / 2 * (x - y) ^ 2) by rw [← hid]; ring]⟩
+
 private lemma hasFDerivAt_half_sq_real (y : ℝ) :
     HasFDerivAt (fun z : ℝ ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2) (innerSL ℝ y) y := by
   rw [show (fun z : ℝ ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2) = (fun z : ℝ ↦ (1 / 2 : ℝ) * z ^ 2) by
@@ -1184,10 +1248,12 @@ private lemma hasFDerivAt_half_sq_real (y : ℝ) :
   convert ((by convert (hasDerivAt_pow 2 y).const_mul (1 / 2 : ℝ) using 1; ring :
     HasDerivAt (fun z : ℝ ↦ (1 / 2 : ℝ) * z ^ 2) y y).hasFDerivAt) using 1
   ext; simp [innerSL_apply_apply]
+
 private lemma bregmanDiv_half_sq_real (x y : ℝ) :
     bregmanDiv (fun z : ℝ ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2) x y = (1 / 2 : ℝ) * (x - y) ^ 2 := by
   rw [bregmanDiv, (hasFDerivAt_half_sq_real y).fderiv]
   simp only [Real.norm_eq_abs, sq_abs, innerSL_apply_apply, RCLike.inner_apply, conj_trivial]; ring
+
 /-- Concrete nontrivial witness on `ℝ` for `admm_stronglyConvex_smooth_linearRate`. -/
 theorem admm_stronglyConvex_smooth_linearRate_witness :
     let A : ℝ →L[ℝ] ℝ := ContinuousLinearMap.id ℝ ℝ; let B := -ContinuousLinearMap.id ℝ ℝ
@@ -1235,6 +1301,7 @@ theorem admm_stronglyConvex_smooth_linearRate_witness :
   simp only [ADMM.admmLyapunovEnergy_def, B, z, lam, neg_apply, ContinuousLinearMap.id_apply,
     ↓reduceIte]
   norm_num
+
 /-- Concrete nontrivial witness on `ℝ` for `chambollePock_saddlePoint_gapRate`. -/
 theorem chambollePock_saddlePoint_gapRate_witness :
     let F : ℝ → EReal := fun u ↦ ((‖u‖ ^ 2 / 2 : ℝ) : EReal)
@@ -1261,6 +1328,7 @@ theorem chambollePock_saddlePoint_gapRate_witness :
     fun N hN ↦ (chambollePock_saddlePoint_gapRate hF_prop TauCeti.convex_epigraph_half_norm_sq
       hF_lsc hF_prop TauCeti.convex_epigraph_half_norm_sq hF_lsc hτ_pos hτ_pos hstep 1 0
       (EReal.coe_ne_top _) (EReal.coe_ne_top _) hN).2.2⟩
+
 /-- Concrete nontrivial witness for Bregman Mirror Descent and Simplex Multiplicative Weights. -/
 theorem bregmanMirrorDescent_and_simplexMW_witness :
     (let X : Set ℝ := Set.Icc (-1 : ℝ) 1; let Φ : ℝ → ℝ := fun z ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2
@@ -1291,6 +1359,7 @@ theorem bregmanMirrorDescent_and_simplexMW_witness :
       (fun _ _ i ↦ by fin_cases i <;> norm_num [g2]) (u := u2)
       (fun i ↦ by fin_cases i <;> norm_num [u2]) (by simp [Fin.sum_univ_two, u2])).2
       (by norm_num) (by norm_num) zero_lt_one⟩
+
 /-- Concrete nontrivial witness on `ℝ` for `nemirovskiMirrorProx_monotoneVI_oneOverK`. -/
 theorem nemirovskiMirrorProx_monotoneVI_witness :
     let X : Set ℝ := Set.Icc (-1 : ℝ) 1; let Φ : ℝ → ℝ := fun z ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2

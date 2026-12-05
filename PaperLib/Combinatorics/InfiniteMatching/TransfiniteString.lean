@@ -76,23 +76,27 @@ def botRange {ι : Sort*} (f : ι → S ⊕ T) : Set T := {t : T | Sum.inr t ∈
 
 theorem topRange_def {ι : Sort*} (f : ι → S ⊕ T) :
     topRange f = {s : S | Sum.inl s ∈ Set.range f} := rfl
+
 theorem botRange_def {ι : Sort*} (f : ι → S ⊕ T) :
     botRange f = {t : T | Sum.inr t ∈ Set.range f} := rfl
 
 @[simp, grind =] theorem mem_topRange_iff {ι : Sort*} {f : ι → S ⊕ T} {s : S} :
     s ∈ topRange f ↔ ∃ i : ι, f i = Sum.inl s := Iff.rfl
+
 @[simp, grind =] theorem mem_botRange_iff {ι : Sort*} {f : ι → S ⊕ T} {t : T} :
     t ∈ botRange f ↔ ∃ i : ι, f i = Sum.inr t := Iff.rfl
 
 theorem topRange_restrictLe_subset {α β : Ordinal.{w}} (f : Set.Iio α → S ⊕ T) (hβ : β ≤ α) :
     topRange (restrictLe f hβ) ⊆ topRange f :=
   fun _ ⟨ξ, hξ⟩ ↦ ⟨⟨ξ.1, lt_of_lt_of_le ξ.2.out hβ⟩, hξ⟩
+
 theorem botRange_restrictLe_subset {α β : Ordinal.{w}} (f : Set.Iio α → S ⊕ T) (hβ : β ≤ α) :
     botRange (restrictLe f hβ) ⊆ botRange f :=
   fun _ ⟨ξ, hξ⟩ ↦ ⟨⟨ξ.1, lt_of_lt_of_le ξ.2.out hβ⟩, hξ⟩
 
 @[simp] theorem topRange_zero (f : Set.Iio (0 : Ordinal.{w}) → S ⊕ T) : topRange f = ∅ := by
   ext s; simp
+
 @[simp] theorem botRange_zero (f : Set.Iio (0 : Ordinal.{w}) → S ⊕ T) : botRange f = ∅ := by
   ext t; simp
 

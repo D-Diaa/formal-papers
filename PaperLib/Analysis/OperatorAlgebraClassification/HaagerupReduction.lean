@@ -463,16 +463,19 @@ theorem haagerupH_crossedOmega_ne_zero (hΩ : Ω ≠ 0) (n : ℕ) :
   simp only [crossedOmega_def, lp.single_apply, Pi.single_eq_same, lp.coeFn_zero,
     Pi.zero_apply] at h00
   exact hΩ h00
+
 /-- `haagerupTraceVec Ω n` is a unit vector whenever `Ω ≠ 0`. -/
 theorem norm_haagerupTraceVec (hΩ : Ω ≠ 0) (n : ℕ) : ‖haagerupTraceVec Ω n‖ = 1 := by
   rw [haagerupTraceVec, norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr
     (norm_nonneg _)), inv_mul_cancel₀ (norm_ne_zero_iff.mpr (haagerupH_crossedOmega_ne_zero hΩ n))]
+
 /-- `haagerupTrace Ω n` is the vector functional associated to `haagerupTraceVec Ω n`. -/
 theorem haagerupTrace_eq_inner (Ω : K) (n : ℕ) (y : HaagerupSpace K →L[ℂ] HaagerupSpace K) :
     haagerupTrace Ω n y = ⟪haagerupTraceVec Ω n, y (haagerupTraceVec Ω n)⟫_ℂ := by
   rw [haagerupTraceVec, map_smul, inner_smul_left, inner_smul_right, haagerupTrace,
     Complex.conj_ofReal, ← mul_assoc]
   congr 1; push_cast; rw [sq, mul_inv]
+
 /-- `haagerupTraceVec Ω n` is separating for `crossedVNA` whenever `crossedOmega Ω` is. -/
 theorem haagerupTraceVec_isSeparating (hΩ : Ω ≠ 0)
     (hsep : (crossedVNA N U_mod hU_unitary hU_star).IsSeparatingVector (crossedOmega Ω)) (n : ℕ) :
@@ -489,10 +492,12 @@ theorem haagerupTraceVec_isSeparating (hΩ : Ω ≠ 0)
   calc y = (y * haagerupH (K := K) n) * NormedSpace.exp (((2⁻¹ : ℝ) : ℂ) • haagerupA n) := by
         rw [mul_assoc, haagerupH_right_inv, mul_one]
     _ = 0 := by rw [hyh0, zero_mul]
+
 /-- `haagerupTrace Ω n` is normalized (`haagerupTrace Ω n 1 = 1`) whenever `Ω ≠ 0`. -/
 theorem haagerupTrace_one (hΩ : Ω ≠ 0) (n : ℕ) : haagerupTrace Ω n 1 = 1 := by
   rw [haagerupTrace_eq_inner, one_apply_eq_self, inner_self_eq_norm_sq_to_K,
     norm_haagerupTraceVec hΩ n]; simp
+
 /-- `haagerupTrace Ω n` is nonnegative on positive operators. -/
 theorem haagerupTrace_nonneg (Ω : K) (n : ℕ) {y : HaagerupSpace K →L[ℂ] HaagerupSpace K}
     (hy : 0 ≤ y) : 0 ≤ haagerupTrace Ω n y := by
@@ -505,6 +510,7 @@ theorem haagerupTrace_nonneg (Ω : K) (n : ℕ) {y : HaagerupSpace K →L[ℂ] H
     have heq : (starRingEnd ℂ) ⟪Ωn, y Ωn⟫_ℂ = ⟪Ωn, y Ωn⟫_ℂ := by rw [inner_conj_symm]; exact hsym
     have h := congrArg Complex.im heq; simp only [Complex.conj_im] at h; linarith
   exact Complex.le_def.mpr ⟨hre, by simpa using him.symm⟩
+
 /-- `haagerupTrace Ω n` is faithful on positive elements of `crossedVNA`. -/
 theorem haagerupTrace_faithful (hΩ : Ω ≠ 0)
     (hsep : (crossedVNA N U_mod hU_unitary hU_star).IsSeparatingVector (crossedOmega Ω))
@@ -1178,6 +1184,7 @@ noncomputable def crossedCompressCP (hU_zero : U_mod 0 = 1)
         ← ContinuousLinearMap.star_eq_adjoint, hM_nn.1.star_eq, lp.inner_single_left]
     · rw [lpCompress₀_apply, ← lp.inner_single_right]
       exact hM_nn.2 _
+
 /-- Underlying operator of `crossedCompressCP ... T` is `lpCompress₀ K T.1`. -/
 @[simp] theorem crossedCompressCP_apply (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t)
@@ -1185,12 +1192,14 @@ noncomputable def crossedCompressCP (hU_zero : U_mod 0 = 1)
     (T : crossedVNA N U_mod hU_unitary hU_star) :
     (crossedCompressCP N U_mod hU_unitary hU_star hU_zero hU_add hU_N T).1 =
       lpCompress₀ K T.1 := rfl
+
 /-- `crossedCompressCP` is unital. -/
 theorem crossedCompressCP_one (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t)
     (hU_N : ∀ (t : ℝ) (x : K →L[ℂ] K), x ∈ N → U_mod t * x * U_mod (-t) ∈ N) :
     crossedCompressCP N U_mod hU_unitary hU_star hU_zero hU_add hU_N 1 = 1 :=
   Subtype.ext <| by rw [crossedCompressCP_apply]; exact lpCompress₀_one (K := K)
+
 /-- `crossedCompressCP` is a left inverse to `crossedEmb`. -/
 theorem crossedCompressCP_crossedEmb (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t)
@@ -1200,6 +1209,7 @@ theorem crossedCompressCP_crossedEmb (hU_zero : U_mod 0 = 1)
   Subtype.ext <| by
     rw [crossedCompressCP_apply, crossedEmb_apply]
     exact lpCompress₀_crossedRep U_mod hU_unitary hU_star hU_zero x.1
+
 /-- Matrix-coefficient formula for `crossedCompressCP` in terms of `crossedOmega`. -/
 theorem crossedCompressCP_inner (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t)
@@ -1209,6 +1219,7 @@ theorem crossedCompressCP_inner (hU_zero : U_mod 0 = 1)
       ⟪crossedOmega u, T.1 (crossedOmega v)⟫_ℂ := by
   rw [crossedCompressCP_apply, lpCompress₀_apply, crossedOmega_def, crossedOmega_def,
     lp.inner_single_left]
+
 /-- `haagerupExp ... n` is additive. -/
 theorem haagerupExp_add (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t)
@@ -1233,6 +1244,7 @@ theorem haagerupExp_add (hU_zero : U_mod 0 = 1)
     exact hc.intervalIntegrable _ _
   simp_rw [mul_add, add_mul, add_apply, inner_add_right]
   rw [intervalIntegral.integral_add (hi S) (hi T), mul_add]
+
 /-- `haagerupExp ... n` is `ℂ`-homogeneous. -/
 theorem haagerupExp_smul (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t)
@@ -1295,6 +1307,7 @@ noncomputable def haagerupExpCP (hU_zero : U_mod 0 = 1)
       ∑ i : Fin k, ∑ j : Fin k, star (x i).1 * E (M i j).1 * (x j).1
     rw [hpull]
     exact haagerupExp_nonneg n hM_nn
+
 /-- Underlying operator of `haagerupExpCP ... n T` is `haagerupExp ... n T.1`. -/
 @[simp] theorem haagerupExpCP_apply (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t)

@@ -701,7 +701,8 @@ lemma specialFiber_range_fst (R : Type u) [CommRing R] [IsLocalRing R]
     obtain ⟨z, hz, _⟩ := Scheme.Pullback.exists_preimage_pullback x pt (hx.trans hpt.symm)
     exact ⟨z, hz⟩
 
-/-- Closed support inside the special fiber `𝒳_s` of a coherent sheaf `𝒬` on `𝒳`. -/
+/-- Closed support inside the special fiber `𝒳_s` of a finite-type quasicoherent module sheaf `𝒬`
+on `𝒳`. -/
 @[expose]
 noncomputable def specialFiberSupport (R : Type u) [CommRing R] [IsLocalRing R]
     {𝒳 : Scheme.{u}} (𝒬 : 𝒳.Modules) [𝒬.IsQuasicoherent] [𝒬.IsFiniteType]

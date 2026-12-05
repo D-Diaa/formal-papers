@@ -187,6 +187,7 @@ def IsHigsonFunction {X 𝕜 : Type*} [TopologicalSpace X] [CoarseSpace X] [Pseu
 theorem isHigsonFunction_def {X 𝕜 : Type*} [TopologicalSpace X] [CoarseSpace X]
     [PseudoMetricSpace 𝕜] (f : X →ᵇ 𝕜) :
     IsHigsonFunction f ↔ HasVanishingVariation (f : X → 𝕜) := Iff.rfl
+
 @[simp, grind =] theorem isHigsonFunction_iff {X 𝕜 : Type*} [TopologicalSpace X] [CoarseSpace X]
     [PseudoMetricSpace 𝕜] {f : X →ᵇ 𝕜} :
     IsHigsonFunction f ↔ HasVanishingVariation (f : X → 𝕜) := Iff.rfl
@@ -403,6 +404,7 @@ def higsonSubalgebra (X 𝕜 : Type*) [TopologicalSpace X] [CoarseSpace X] [Norm
 
 theorem higsonSubalgebra_def (X 𝕜 : Type*) [TopologicalSpace X] [CoarseSpace X] [NormedField 𝕜] :
     (higsonSubalgebra X 𝕜 : Set (X →ᵇ 𝕜)) = {f | IsHigsonFunction f} := rfl
+
 @[simp, grind =] theorem mem_higsonSubalgebra_iff {X 𝕜 : Type*} [TopologicalSpace X]
     [CoarseSpace X] [NormedField 𝕜] {f : X →ᵇ 𝕜} :
     f ∈ higsonSubalgebra X 𝕜 ↔ IsHigsonFunction f := Iff.rfl
@@ -422,6 +424,7 @@ def higsonStarSubalgebra (X : Type*) [TopologicalSpace X] [CoarseSpace X] :
 
 theorem higsonStarSubalgebra_def (X : Type*) [TopologicalSpace X] [CoarseSpace X] :
     (higsonStarSubalgebra X : Set (X →ᵇ ℂ)) = {f | IsHigsonFunction f} := rfl
+
 @[simp, grind =] theorem mem_higsonStarSubalgebra_iff {X : Type*} [TopologicalSpace X]
     [CoarseSpace X] {f : X →ᵇ ℂ} :
     f ∈ higsonStarSubalgebra X ↔ IsHigsonFunction f := Iff.rfl
@@ -553,6 +556,7 @@ def coarseVanishingIdeal (X 𝕜 : Type*) [TopologicalSpace X] [CoarseSpace X] [
 theorem coarseVanishingIdeal_def (X 𝕜 : Type*) [TopologicalSpace X] [CoarseSpace X]
     [NormedField 𝕜] :
     (coarseVanishingIdeal X 𝕜 : Set (X →ᵇ 𝕜)) = {f | VanishesAtCoarseInfinity f} := rfl
+
 @[simp, grind =] theorem mem_coarseVanishingIdeal_iff {X 𝕜 : Type*} [TopologicalSpace X]
     [CoarseSpace X] [NormedField 𝕜] {f : X →ᵇ 𝕜} :
     f ∈ coarseVanishingIdeal X 𝕜 ↔ VanishesAtCoarseInfinity f := Iff.rfl
@@ -586,6 +590,7 @@ def higsonVanishingIdeal (X 𝕜 : Type*) [TopologicalSpace X] [CoarseSpace X] [
 theorem higsonVanishingIdeal_def (X 𝕜 : Type*) [TopologicalSpace X] [CoarseSpace X]
     [NormedField 𝕜] :
     higsonVanishingIdeal X 𝕜 = (coarseVanishingIdeal X 𝕜).comap (higsonSubalgebra X 𝕜).val := rfl
+
 @[simp, grind =] theorem mem_higsonVanishingIdeal_iff {X 𝕜 : Type*} [TopologicalSpace X]
     [CoarseSpace X] [NormedField 𝕜] {f : higsonSubalgebra X 𝕜} :
     f ∈ higsonVanishingIdeal X 𝕜 ↔ VanishesAtCoarseInfinity (f : X →ᵇ 𝕜) := Iff.rfl
@@ -604,6 +609,7 @@ def higsonStarVanishingIdeal (X : Type*) [TopologicalSpace X] [CoarseSpace X] :
 theorem higsonStarVanishingIdeal_def (X : Type*) [TopologicalSpace X] [CoarseSpace X] :
     higsonStarVanishingIdeal X =
       (coarseVanishingIdeal X ℂ).comap (higsonStarSubalgebra X).subtype := rfl
+
 @[simp, grind =] theorem mem_higsonStarVanishingIdeal_iff {X : Type*} [TopologicalSpace X]
     [CoarseSpace X] {f : higsonStarSubalgebra X} :
     f ∈ higsonStarVanishingIdeal X ↔ VanishesAtCoarseInfinity (f : X →ᵇ ℂ) := Iff.rfl
@@ -706,6 +712,7 @@ def realSignedRatio : ℝ →ᵇ ℝ :=
       rw [Real.norm_eq_abs, abs_div, abs_of_pos hpos, div_le_one hpos]; linarith
 
 theorem realSignedRatio_def : (realSignedRatio : ℝ → ℝ) = fun x : ℝ ↦ x / (1 + |x|) := rfl
+
 @[simp, grind =] theorem realSignedRatio_apply (x : ℝ) : realSignedRatio x = x / (1 + |x|) := rfl
 
 /-- `CoarseSpace.realSignedRatio` is an odd function:
@@ -795,6 +802,7 @@ def realSignedRatioComplex : ℝ →ᵇ ℂ :=
 
 theorem realSignedRatioComplex_def :
     realSignedRatioComplex = Complex.ofRealCLM.compLeftContinuousBounded ℝ realSignedRatio := rfl
+
 @[simp, grind =] theorem realSignedRatioComplex_apply (x : ℝ) :
     realSignedRatioComplex x = (realSignedRatio x : ℂ) := rfl
 
@@ -916,6 +924,7 @@ def boundedSin : ℝ →ᵇ ℝ :=
     rw [Real.norm_eq_abs]; exact Real.abs_sin_le_one x
 
 theorem boundedSin_def : (boundedSin : ℝ → ℝ) = Real.sin := rfl
+
 @[simp, grind =] theorem boundedSin_apply (x : ℝ) : boundedSin x = Real.sin x := rfl
 
 /-- Negative witness: $\sin \in C_b(\mathbb{R}, \mathbb{R})$ is not a Higson function on `ℝ`

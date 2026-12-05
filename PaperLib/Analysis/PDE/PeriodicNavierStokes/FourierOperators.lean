@@ -58,6 +58,7 @@ section TorusAndVecSobolev
 def torusSides : Fin 3 → ℝ := fun _ ↦ 2 * Real.pi
 
 theorem torusSides_def : torusSides = fun _ ↦ 2 * Real.pi := by rfl
+
 @[simp, grind =] theorem torusSides_apply (j : Fin 3) : torusSides j = 2 * Real.pi := by rfl
 
 /-- Each side length of the standard 3D torus is strictly positive. -/
@@ -113,14 +114,19 @@ theorem vecSobolev_ext {u v : VecSobolev s}
 
 @[simp, grind =] theorem vecCoeff_zero (s : ℝ) (k : Fin 3 → ℤ) (i : Fin 3) :
     vecCoeff (0 : VecSobolev s) k i = 0 := by rfl
+
 @[simp, grind =] theorem vecCoeff_add (u v : VecSobolev s) (k : Fin 3 → ℤ) (i : Fin 3) :
     vecCoeff (u + v) k i = vecCoeff u k i + vecCoeff v k i := by rfl
+
 @[simp, grind =] theorem vecCoeff_neg (u : VecSobolev s) (k : Fin 3 → ℤ) (i : Fin 3) :
     vecCoeff (-u) k i = -vecCoeff u k i := by rfl
+
 @[simp, grind =] theorem vecCoeff_sub (u v : VecSobolev s) (k : Fin 3 → ℤ) (i : Fin 3) :
     vecCoeff (u - v) k i = vecCoeff u k i - vecCoeff v k i := by rfl
+
 @[simp, grind =] theorem vecCoeff_smul (c : ℂ) (u : VecSobolev s) (k : Fin 3 → ℤ) (i : Fin 3) :
     vecCoeff (c • u) k i = c * vecCoeff u k i := by rfl
+
 @[simp, grind =] theorem vecCoeff_real_smul (r : ℝ) (u : VecSobolev s) (k : Fin 3 → ℤ)
     (i : Fin 3) : vecCoeff (r • u) k i = (r : ℂ) * vecCoeff u k i := by
   rw [vecCoeff_def]; exact real_smul_coeff r (u i) k
@@ -133,8 +139,10 @@ def ofComponents (f : Fin 3 → PeriodicBoxSobolev torusSides s) : VecSobolev s 
 theorem ofComponents_def (f : Fin 3 → PeriodicBoxSobolev torusSides s) :
     ofComponents f = (WithLp.equiv 2 (∀ _ : Fin 3, PeriodicBoxSobolev torusSides s)).symm f := by
   rfl
+
 @[simp, grind =] theorem ofComponents_apply (f : Fin 3 → PeriodicBoxSobolev torusSides s)
     (i : Fin 3) : ofComponents f i = f i := by rfl
+
 @[simp, grind =] theorem vecCoeff_ofComponents (f : Fin 3 → PeriodicBoxSobolev torusSides s)
     (k : Fin 3 → ℤ) (i : Fin 3) : vecCoeff (ofComponents f) k i = (f i).coeff k := by rfl
 
@@ -148,6 +156,7 @@ def vecSingle (s : ℝ) (k : Fin 3 → ℤ) (v : Fin 3 → ℂ) : VecSobolev s :
 
 theorem vecSingle_def (s : ℝ) (k : Fin 3 → ℤ) (v : Fin 3 → ℂ) :
     vecSingle s k v = ofComponents fun i ↦ single torusSides s k (v i) := by rfl
+
 @[simp, grind =] theorem vecCoeff_vecSingle (s : ℝ) (k : Fin 3 → ℤ) (v : Fin 3 → ℂ)
     (m : Fin 3 → ℤ) (i : Fin 3) :
     vecCoeff (vecSingle s k v) m i = if m = k then v i else 0 := by simp [vecSingle_def]
@@ -206,8 +215,10 @@ def vecInclusion {r : ℝ} (hrs : r ≤ s) : VecSobolev s →L[ℂ] VecSobolev r
 
 theorem vecInclusion_def {r : ℝ} (hrs : r ≤ s) (u : VecSobolev s) :
     vecInclusion hrs u = ofComponents fun i ↦ inclusion hrs (u i) := by rfl
+
 @[simp, grind =] theorem vecInclusion_apply {r : ℝ} (hrs : r ≤ s) (u : VecSobolev s) (i : Fin 3) :
     vecInclusion hrs u i = inclusion hrs (u i) := by rfl
+
 @[simp, grind =] theorem vecInclusion_coeff {r : ℝ} (hrs : r ≤ s) (u : VecSobolev s)
     (k : Fin 3 → ℤ) (i : Fin 3) : vecCoeff (vecInclusion hrs u) k i = vecCoeff u k i := by
   simp [vecCoeff_def]
@@ -219,6 +230,7 @@ theorem norm_vecInclusion_le {r : ℝ} (hrs : r ≤ s) (u : VecSobolev s) :
 @[simp] theorem vecInclusion_comp {q r : ℝ} (hqr : q ≤ r) (hrs : r ≤ s) (u : VecSobolev s) :
     vecInclusion hqr (vecInclusion hrs u) = vecInclusion (hqr.trans hrs) u :=
   vecSobolev_ext fun _ _ ↦ by simp
+
 @[simp] theorem vecInclusion_rfl (u : VecSobolev s) : vecInclusion le_rfl u = u :=
   vecSobolev_ext fun _ _ ↦ by simp
 
@@ -271,6 +283,7 @@ def IsRealValued (u : VecSobolev s) : Prop :=
 
 theorem isRealValued_def (u : VecSobolev s) :
     IsRealValued u ↔ ∀ k i, vecCoeff u (-k) i = starRingEnd ℂ (vecCoeff u k i) := by rfl
+
 @[simp, grind =] theorem isRealValued_iff (u : VecSobolev s) :
     IsRealValued u ↔ ∀ k i, vecCoeff u (-k) i = starRingEnd ℂ (vecCoeff u k i) := by rfl
 
@@ -278,6 +291,7 @@ theorem isRealValued_def (u : VecSobolev s) :
 def IsMeanZero (u : VecSobolev s) : Prop := ∀ i, vecCoeff u 0 i = 0
 
 theorem isMeanZero_def (u : VecSobolev s) : IsMeanZero u ↔ ∀ i, vecCoeff u 0 i = 0 := by rfl
+
 @[simp, grind =] theorem isMeanZero_iff (u : VecSobolev s) :
     IsMeanZero u ↔ ∀ i, vecCoeff u 0 i = 0 := by rfl
 
@@ -287,53 +301,71 @@ def IsDivFree (u : VecSobolev s) : Prop :=
 
 theorem isDivFree_def (u : VecSobolev s) :
     IsDivFree u ↔ ∀ k : Fin 3 → ℤ, ∑ j : Fin 3, ((k j : ℝ) : ℂ) * vecCoeff u k j = 0 := by rfl
+
 @[simp, grind =] theorem isDivFree_iff (u : VecSobolev s) :
     IsDivFree u ↔ ∀ k : Fin 3 → ℤ, ∑ j : Fin 3, ((k j : ℝ) : ℂ) * vecCoeff u k j = 0 := by rfl
 
 theorem isRealValued_zero (s : ℝ) : IsRealValued (0 : VecSobolev s) := fun _ _ ↦ by simp
+
 theorem IsRealValued.add {u v : VecSobolev s} (hu : IsRealValued u) (hv : IsRealValued v) :
     IsRealValued (u + v) := fun k i ↦ by simp [hu k i, hv k i]
+
 theorem IsRealValued.neg {u : VecSobolev s} (hu : IsRealValued u) :
     IsRealValued (-u) := fun k i ↦ by simp [hu k i]
+
 theorem IsRealValued.sub {u v : VecSobolev s} (hu : IsRealValued u) (hv : IsRealValued v) :
     IsRealValued (u - v) := fun k i ↦ by simp [hu k i, hv k i]
+
 theorem IsRealValued.real_smul {u : VecSobolev s} (r : ℝ) (hu : IsRealValued u) :
     IsRealValued (r • u) := fun k i ↦ by simp [hu k i]
+
 theorem IsRealValued.vecInclusion {r : ℝ} (hrs : r ≤ s) {u : VecSobolev s} (hu : IsRealValued u) :
     IsRealValued (vecInclusion hrs u) := fun k i ↦ by simp [hu k i]
 
 theorem isMeanZero_zero (s : ℝ) : IsMeanZero (0 : VecSobolev s) := fun _ ↦ rfl
+
 theorem IsMeanZero.add {u v : VecSobolev s} (hu : IsMeanZero u) (hv : IsMeanZero v) :
     IsMeanZero (u + v) := fun i ↦ by simp [hu i, hv i]
+
 theorem IsMeanZero.neg {u : VecSobolev s} (hu : IsMeanZero u) :
     IsMeanZero (-u) := fun i ↦ by simp [hu i]
+
 theorem IsMeanZero.sub {u v : VecSobolev s} (hu : IsMeanZero u) (hv : IsMeanZero v) :
     IsMeanZero (u - v) := fun i ↦ by simp [hu i, hv i]
+
 theorem IsMeanZero.smul {u : VecSobolev s} (c : ℂ) (hu : IsMeanZero u) :
     IsMeanZero (c • u) := fun i ↦ by simp [hu i]
+
 theorem IsMeanZero.real_smul {u : VecSobolev s} (r : ℝ) (hu : IsMeanZero u) :
     IsMeanZero (r • u) := fun i ↦ by simp [hu i]
+
 theorem IsMeanZero.vecInclusion {r : ℝ} (hrs : r ≤ s) {u : VecSobolev s} (hu : IsMeanZero u) :
     IsMeanZero (vecInclusion hrs u) := fun i ↦ by simp [hu i]
 
 theorem isDivFree_zero (s : ℝ) : IsDivFree (0 : VecSobolev s) := fun _ ↦ by simp
+
 theorem IsDivFree.add {u v : VecSobolev s} (hu : IsDivFree u) (hv : IsDivFree v) :
     IsDivFree (u + v) := fun k ↦ by
   simp only [vecCoeff_add, mul_add, Finset.sum_add_distrib, hu k, hv k, add_zero]
+
 theorem IsDivFree.neg {u : VecSobolev s} (hu : IsDivFree u) : IsDivFree (-u) := fun k ↦ by
   simp only [vecCoeff_neg, mul_neg, Finset.sum_neg_distrib, hu k, neg_zero]
+
 theorem IsDivFree.sub {u v : VecSobolev s} (hu : IsDivFree u) (hv : IsDivFree v) :
     IsDivFree (u - v) := fun k ↦ by
   simp only [vecCoeff_sub, mul_sub, Finset.sum_sub_distrib, hu k, hv k, sub_zero]
+
 private theorem sum_mul_const_mid (c : ℂ) (f g : Fin 3 → ℂ) :
     (∑ j : Fin 3, f j * (c * g j)) = c * ∑ j : Fin 3, f j * g j := by
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 theorem IsDivFree.smul {u : VecSobolev s} (c : ℂ) (hu : IsDivFree u) : IsDivFree (c • u) :=
   fun k ↦ by simp only [vecCoeff_smul, sum_mul_const_mid, hu k, mul_zero]
+
 theorem IsDivFree.real_smul {u : VecSobolev s} (r : ℝ) (hu : IsDivFree u) :
     IsDivFree (r • u) :=
   fun k ↦ by simp only [vecCoeff_real_smul, sum_mul_const_mid, hu k, mul_zero]
+
 theorem IsDivFree.vecInclusion {r : ℝ} (hrs : r ≤ s) {u : VecSobolev s} (hu : IsDivFree u) :
     IsDivFree (vecInclusion hrs u) := fun k ↦ by simp only [vecInclusion_coeff]; exact hu k
 
@@ -435,6 +467,7 @@ def spectralGrad (j : Fin 3) : VecSobolev s →L[ℂ] VecSobolev (s - 1) :=
 
 theorem spectralGrad_def (j : Fin 3) (u : VecSobolev s) (k : Fin 3 → ℤ) (i : Fin 3) :
     vecCoeff (spectralGrad j u) k i = Complex.I * ((k j : ℝ) : ℂ) * vecCoeff u k i := by rfl
+
 @[simp, grind =] theorem vecCoeff_spectralGrad (j : Fin 3) (u : VecSobolev s) (k : Fin 3 → ℤ)
     (i : Fin 3) :
     vecCoeff (spectralGrad j u) k i = Complex.I * ((k j : ℝ) : ℂ) * vecCoeff u k i := by rfl
@@ -445,8 +478,10 @@ theorem norm_spectralGrad_le (j : Fin 3) (u : VecSobolev s) : ‖spectralGrad j 
 
 theorem isRealValued_spectralGrad (j : Fin 3) {u : VecSobolev s} (hu : IsRealValued u) :
     IsRealValued (spectralGrad j u) := fun k i ↦ by simp [hu k i]
+
 theorem isMeanZero_spectralGrad (j : Fin 3) (u : VecSobolev s) :
     IsMeanZero (spectralGrad j u) := fun i ↦ by simp
+
 theorem isDivFree_spectralGrad (j : Fin 3) {u : VecSobolev s} (hu : IsDivFree u) :
     IsDivFree (spectralGrad j u) :=
   fun k ↦ by simp only [vecCoeff_spectralGrad, sum_mul_const_mid, hu k, mul_zero]
@@ -501,10 +536,12 @@ theorem spectralCurl_def (u : VecSobolev s) (k : Fin 3 → ℤ) :
     vecCoeff (spectralCurl u) k 0 =
       Complex.I * (((k 1 : ℝ) : ℂ) * vecCoeff u k 2 - ((k 2 : ℝ) : ℂ) * vecCoeff u k 1) :=
   (spectralCurl_def u k).1
+
 @[simp, grind =] theorem vecCoeff_spectralCurl_one (u : VecSobolev s) (k : Fin 3 → ℤ) :
     vecCoeff (spectralCurl u) k 1 =
       Complex.I * (((k 2 : ℝ) : ℂ) * vecCoeff u k 0 - ((k 0 : ℝ) : ℂ) * vecCoeff u k 2) :=
   (spectralCurl_def u k).2.1
+
 @[simp, grind =] theorem vecCoeff_spectralCurl_two (u : VecSobolev s) (k : Fin 3 → ℤ) :
     vecCoeff (spectralCurl u) k 2 =
       Complex.I * (((k 0 : ℝ) : ℂ) * vecCoeff u k 1 - ((k 1 : ℝ) : ℂ) * vecCoeff u k 0) :=
@@ -629,8 +666,10 @@ theorem spectralBiotSavart_def (ω : VecSobolev s) (k : Fin 3 → ℤ) (i : Fin 
     vecCoeff (spectralBiotSavart ω) k i =
       if k = 0 then 0
       else vecCoeff (spectralCurl ω) k i / (freqSq torusSides k : ℂ) := by rfl
+
 @[simp, grind =] theorem vecCoeff_spectralBiotSavart_zero_mode (ω : VecSobolev s) (i : Fin 3) :
     vecCoeff (spectralBiotSavart ω) 0 i = 0 := by simp [spectralBiotSavart_def]
+
 theorem vecCoeff_spectralBiotSavart_eq (ω : VecSobolev s) {k : Fin 3 → ℤ} (hk : k ≠ 0)
     (i : Fin 3) :
     vecCoeff (spectralBiotSavart ω) k i =
@@ -643,11 +682,13 @@ theorem norm_spectralBiotSavart_le (ω : VecSobolev s) :
 
 theorem isMeanZero_spectralBiotSavart (ω : VecSobolev s) :
     IsMeanZero (spectralBiotSavart ω) := fun i ↦ vecCoeff_spectralBiotSavart_zero_mode ω i
+
 theorem isDivFree_spectralBiotSavart (ω : VecSobolev s) : IsDivFree (spectralBiotSavart ω) := by
   intro k; by_cases hk : k = 0
   · subst hk; simp
   · simp_rw [vecCoeff_spectralBiotSavart_eq ω hk, mul_div_assoc', ← Finset.sum_div,
       isDivFree_spectralCurl ω k, zero_div]
+
 theorem isRealValued_spectralBiotSavart {ω : VecSobolev s} (hω : IsRealValued ω) :
     IsRealValued (spectralBiotSavart ω) := by
   intro k i; by_cases hk : k = 0
@@ -707,6 +748,7 @@ def vecNegLaplacian : VecSobolev (s + 2) →L[ℂ] VecSobolev s :=
 
 theorem vecNegLaplacian_def (u : VecSobolev (s + 2)) :
     vecNegLaplacian u = ofComponents fun i ↦ negLaplacian torusSides s (u i) := by rfl
+
 @[simp, grind =] theorem vecCoeff_vecNegLaplacian (u : VecSobolev (s + 2)) (k : Fin 3 → ℤ)
     (i : Fin 3) : vecCoeff (vecNegLaplacian u) k i = (freqSq torusSides k : ℂ) * vecCoeff u k i :=
   by simp [vecNegLaplacian_def, vecCoeff_def]
@@ -717,8 +759,10 @@ theorem norm_vecNegLaplacian_le (u : VecSobolev (s + 2)) : ‖vecNegLaplacian u�
 
 theorem isRealValued_vecNegLaplacian {u : VecSobolev (s + 2)} (hu : IsRealValued u) :
     IsRealValued (vecNegLaplacian u) := fun k i ↦ by simp [hu k i]
+
 theorem isMeanZero_vecNegLaplacian (u : VecSobolev (s + 2)) :
     IsMeanZero (vecNegLaplacian u) := fun i ↦ by simp
+
 theorem isDivFree_vecNegLaplacian {u : VecSobolev (s + 2)} (hu : IsDivFree u) :
     IsDivFree (vecNegLaplacian u) :=
   fun k ↦ by simp only [vecCoeff_vecNegLaplacian, sum_mul_const_mid, hu k, mul_zero]
@@ -830,8 +874,10 @@ theorem lerayProj_def (u : VecSobolev s) (k : Fin 3 → ℤ) (i : Fin 3) :
       else vecCoeff u k i -
         ((∑ j : Fin 3, ((k j : ℝ) : ℂ) * vecCoeff u k j) / (freqSq torusSides k : ℂ)) *
           ((k i : ℝ) : ℂ) := by rfl
+
 @[simp, grind =] theorem vecCoeff_lerayProj_zero_mode (u : VecSobolev s) (i : Fin 3) :
     vecCoeff (lerayProj u) 0 i = 0 := by simp [lerayProj_def]
+
 theorem vecCoeff_lerayProj_of_ne_zero (u : VecSobolev s) {k : Fin 3 → ℤ} (hk : k ≠ 0) (i : Fin 3) :
     vecCoeff (lerayProj u) k i =
       vecCoeff u k i -
@@ -919,16 +965,21 @@ private theorem isMeanZero_symmPair (s : ℝ) {k : Fin 3 → ℤ} (hk : k ≠ 0)
 `2 cos(x₁ + x₂) (1, -1, 0)` in `VecSobolev s`. -/
 def taylorGreenField (s : ℝ) : VecSobolev s :=
   vecSingle s ![1, 1, 0] ![1, -1, 0] + vecSingle s (-(![1, 1, 0] : Fin 3 → ℤ)) ![1, -1, 0]
+
 theorem taylorGreenField_def (s : ℝ) : taylorGreenField s =
     vecSingle s ![1, 1, 0] ![1, -1, 0] + vecSingle s (-(![1, 1, 0] : Fin 3 → ℤ)) ![1, -1, 0] :=
   by rfl
+
 theorem taylorGreenField_ne_zero (s : ℝ) : taylorGreenField s ≠ 0 := fun h ↦ by
   have h0 := congrArg (fun u : VecSobolev s ↦ vecCoeff u ![1, 1, 0] 0) h
   simp [taylorGreenField_def] at h0
+
 theorem isRealValued_taylorGreenField (s : ℝ) : IsRealValued (taylorGreenField s) :=
   isRealValued_symmPair s fun i ↦ by rcases fin3_cases i with rfl | rfl | rfl <;> simp
+
 theorem isMeanZero_taylorGreenField (s : ℝ) : IsMeanZero (taylorGreenField s) :=
   isMeanZero_symmPair s (fun h ↦ by simpa using congrFun h 0) _
+
 theorem isDivFree_taylorGreenField (s : ℝ) : IsDivFree (taylorGreenField s) := fun k ↦ by
   simp only [taylorGreenField_def, vecCoeff_add, vecCoeff_vecSingle, Fin.sum_univ_three]
   by_cases h1 : k = ![1, 1, 0]
@@ -941,37 +992,49 @@ theorem isDivFree_taylorGreenField (s : ℝ) : IsDivFree (taylorGreenField s) :=
 `VecSobolev s` that is not divergence-free. -/
 def nonDivFreeField (s : ℝ) : VecSobolev s :=
   vecSingle s ![1, 0, 0] ![1, 0, 0] + vecSingle s (-(![1, 0, 0] : Fin 3 → ℤ)) ![1, 0, 0]
+
 theorem nonDivFreeField_def (s : ℝ) : nonDivFreeField s =
     vecSingle s ![1, 0, 0] ![1, 0, 0] + vecSingle s (-(![1, 0, 0] : Fin 3 → ℤ)) ![1, 0, 0] := by rfl
+
 theorem nonDivFreeField_ne_zero (s : ℝ) : nonDivFreeField s ≠ 0 := fun h ↦ by
   have h0 := congrArg (fun u : VecSobolev s ↦ vecCoeff u ![1, 0, 0] 0) h
   simp [nonDivFreeField_def] at h0
+
 theorem isRealValued_nonDivFreeField (s : ℝ) : IsRealValued (nonDivFreeField s) :=
   isRealValued_symmPair s fun i ↦ by rcases fin3_cases i with rfl | rfl | rfl <;> simp
+
 theorem isMeanZero_nonDivFreeField (s : ℝ) : IsMeanZero (nonDivFreeField s) :=
   isMeanZero_symmPair s (fun h ↦ by simpa using congrFun h 0) _
+
 theorem not_isDivFree_nonDivFreeField (s : ℝ) : ¬ IsDivFree (nonDivFreeField s) := fun h ↦ by
   have h0 := h ![1, 0, 0]; simp [nonDivFreeField_def, Fin.sum_univ_three] at h0
 
 /-- Concrete nonzero, real-valued constant field `(1, 0, 0)` in `VecSobolev s` with nonzero mean. -/
 def nonzeroMeanField (s : ℝ) : VecSobolev s := vecSingle s 0 ![1, 0, 0]
+
 theorem nonzeroMeanField_def (s : ℝ) : nonzeroMeanField s = vecSingle s 0 ![1, 0, 0] := by rfl
+
 theorem nonzeroMeanField_ne_zero (s : ℝ) : nonzeroMeanField s ≠ 0 := fun h ↦ by
   have h0 := congrArg (fun u : VecSobolev s ↦ vecCoeff u 0 0) h
   simp [nonzeroMeanField_def] at h0
+
 theorem isRealValued_nonzeroMeanField (s : ℝ) : IsRealValued (nonzeroMeanField s) := fun k i ↦ by
   have hreal : starRingEnd ℂ ((![1, 0, 0] : Fin 3 → ℂ) i) = (![1, 0, 0] : Fin 3 → ℂ) i := by
     rcases fin3_cases i with rfl | rfl | rfl <;> simp
   simp [nonzeroMeanField_def, apply_ite (starRingEnd ℂ), hreal]
+
 theorem not_isMeanZero_nonzeroMeanField (s : ℝ) : ¬ IsMeanZero (nonzeroMeanField s) := fun h ↦ by
   have h0 := h 0; simp [nonzeroMeanField_def] at h0
 
 /-- Concrete purely imaginary constant field `(i, 0, 0)` in `VecSobolev s`, not real-valued. -/
 def nonRealField (s : ℝ) : VecSobolev s := vecSingle s 0 ![Complex.I, 0, 0]
+
 theorem nonRealField_def (s : ℝ) : nonRealField s = vecSingle s 0 ![Complex.I, 0, 0] := by rfl
+
 theorem nonRealField_ne_zero (s : ℝ) : nonRealField s ≠ 0 := fun h ↦ by
   have h0 := congrArg (fun u : VecSobolev s ↦ vecCoeff u 0 0) h
   simp [nonRealField_def] at h0
+
 theorem not_isRealValued_nonRealField (s : ℝ) : ¬ IsRealValued (nonRealField s) := fun h ↦ by
   have h0 := congrArg Complex.im (h 0 0); simp [nonRealField_def] at h0; norm_num at h0
 

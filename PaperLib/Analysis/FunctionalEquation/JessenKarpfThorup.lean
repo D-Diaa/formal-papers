@@ -374,11 +374,15 @@ private lemma twistedRing_ext {Δ : ℝ → ℝ → ℝ} {p q : TwistedRing Δ}
   cases p; cases q; cases h1; cases h2; rfl
 
 private instance instZeroTwistedRing (Δ : ℝ → ℝ → ℝ) : Zero (TwistedRing Δ) := ⟨⟨0, 0⟩⟩
+
 private instance instOneTwistedRing (Δ : ℝ → ℝ → ℝ) : One (TwistedRing Δ) := ⟨⟨1, 0⟩⟩
+
 private instance instAddTwistedRing (Δ : ℝ → ℝ → ℝ) : Add (TwistedRing Δ) :=
   ⟨fun p q ↦ ⟨p.fst + q.fst, p.snd + q.snd⟩⟩
+
 private instance instNegTwistedRing (Δ : ℝ → ℝ → ℝ) : Neg (TwistedRing Δ) :=
   ⟨fun p ↦ ⟨-p.fst, -p.snd⟩⟩
+
 private instance instMulTwistedRing (Δ : ℝ → ℝ → ℝ) : Mul (TwistedRing Δ) :=
   ⟨fun p q ↦ ⟨p.fst * q.fst, p.fst * q.snd + q.fst * p.snd + Δ p.fst q.fst⟩⟩
 

@@ -125,9 +125,11 @@ private theorem isPi_decode_forall {n : ℕ} {Z : Set ℕ} {α : Type*} [Primcod
     {p : α → Prop} (hp : IsPi Z n p) :
     IsPi Z n (fun m : ℕ ↦ ∀ a : α, decode (α := α) m = some a → p a) :=
   isSigma_not_iff.1 ((isSigma_decode_exists (isSigma_not_iff.2 hp)).of_eq fun _ ↦ by push Not; rfl)
+
 private theorem rePred_decode_exists {α : Type*} [Primcodable α] {p : α → Prop} (hp : REPred p) :
     REPred (fun m : ℕ ↦ ∃ a : α, decode (α := α) m = some a ∧ p a) :=
   isSigma_one_empty_iff_rePred.1 (isSigma_decode_exists (isSigma_one_empty_iff_rePred.2 hp))
+
 private theorem converges_cond_indicator_iff_pred {α : Type*} {f : ℕ → α → Bool} {p : α → Prop} :
     Converges (fun s x ↦ cond (f s x) (1 : ℕ) 0) ({x | p x}.indicator 1) ↔
       ∀ x, ∃ s₀, ∀ s, s₀ ≤ s → (f s x = true ↔ p x) := by
@@ -135,15 +137,18 @@ private theorem converges_cond_indicator_iff_pred {α : Type*} {f : ℕ → α �
       cond b (1 : ℕ) 0 = ({x | p x}.indicator 1 x) ↔ (b = true ↔ p x) :=
     fun b x ↦ by by_cases hx : p x <;> cases b <;> simp [hx]
   simp only [converges_iff_forall_exists, hpt]
+
 private theorem mindChangesUpTo_congr_at {α₁ α₂ β : Type*} {f₁ : ℕ → α₁ → β} {f₂ : ℕ → α₂ → β}
     {x₁ : α₁} {x₂ : α₂} (h : ∀ s, f₁ s x₁ = f₂ s x₂) (S : ℕ) :
     mindChangesUpTo f₁ S x₁ = mindChangesUpTo f₂ S x₂ := by
   have hm : mindChangeStages f₁ x₁ = mindChangeStages f₂ x₂ := by
     ext s; simp [mem_mindChangeStages_iff, h]
   rw [mindChangesUpTo_def, mindChangesUpTo_def, hm]
+
 private def anyUpTo {α : Type*} (g : α → ℕ → Bool) : α → ℕ → Bool
   | _, 0 => false
   | a, k + 1 => anyUpTo g a k || g a k
+
 private theorem anyUpTo_eq_true_iff {α : Type*} (g : α → ℕ → Bool) (a : α) :
     ∀ k : ℕ, anyUpTo g a k = true ↔ ∃ i < k, g a i = true
   | 0 => by simp [anyUpTo]
@@ -151,6 +156,7 @@ private theorem anyUpTo_eq_true_iff {α : Type*} (g : α → ℕ → Bool) (a : 
     simp only [anyUpTo, Bool.or_eq_true, anyUpTo_eq_true_iff g a k, Nat.lt_succ_iff_lt_or_eq]
     exact ⟨fun h ↦ h.elim (fun ⟨i, hi, hgi⟩ ↦ ⟨i, Or.inl hi, hgi⟩) (fun hgk ↦ ⟨k, Or.inr rfl, hgk⟩),
       fun ⟨i, hi, hgi⟩ ↦ hi.elim (fun hlt ↦ Or.inl ⟨i, hlt, hgi⟩) (fun heq ↦ Or.inr (heq ▸ hgi))⟩
+
 private theorem computable₂_anyUpTo {α : Type*} [Primcodable α] {g : α → ℕ → Bool}
     (hg : Computable₂ g) : Computable₂ (anyUpTo g) := by
   have hstep : Computable₂ (fun (p : α × ℕ) (q : ℕ × Bool) ↦ q.2 || g p.1 q.1) :=
@@ -158,9 +164,11 @@ private theorem computable₂_anyUpTo {α : Type*} [Primcodable α] {g : α → 
       (hg.comp (Computable.fst.comp Computable.fst) (Computable.fst.comp Computable.snd))
   refine (Computable.nat_rec Computable.snd (Computable.const false) hstep).of_eq fun ⟨a, k⟩ ↦ ?_
   dsimp only; induction k with | zero => rfl | succ k ih => exact congrArg (· || g a k) ih
+
 private def allUpTo {α : Type*} (g : α → ℕ → Bool) : α → ℕ → Bool
   | _, 0 => true
   | a, k + 1 => allUpTo g a k && g a k
+
 private theorem allUpTo_eq_true_iff {α : Type*} (g : α → ℕ → Bool) (a : α) :
     ∀ k : ℕ, allUpTo g a k = true ↔ ∀ i < k, g a i = true
   | 0 => by simp [allUpTo]
@@ -168,6 +176,7 @@ private theorem allUpTo_eq_true_iff {α : Type*} (g : α → ℕ → Bool) (a : 
     simp only [allUpTo, Bool.and_eq_true, allUpTo_eq_true_iff g a k, Nat.lt_succ_iff_lt_or_eq]
     exact ⟨fun ⟨h₁, h₂⟩ i hi ↦ hi.elim (h₁ i) (fun heq ↦ heq ▸ h₂),
       fun h ↦ ⟨fun i hi ↦ h i (Or.inl hi), h k (Or.inr rfl)⟩⟩
+
 private theorem computable₂_allUpTo {α : Type*} [Primcodable α] {g : α → ℕ → Bool}
     (hg : Computable₂ g) : Computable₂ (allUpTo g) := by
   have hstep : Computable₂ (fun (p : α × ℕ) (q : ℕ × Bool) ↦ q.2 && g p.1 q.1) :=
@@ -175,6 +184,7 @@ private theorem computable₂_allUpTo {α : Type*} [Primcodable α] {g : α → 
       (hg.comp (Computable.fst.comp Computable.fst) (Computable.fst.comp Computable.snd))
   refine (Computable.nat_rec Computable.snd (Computable.const true) hstep).of_eq fun ⟨a, k⟩ ↦ ?_
   dsimp only; induction k with | zero => rfl | succ k ih => exact congrArg (· && g a k) ih
+
 private theorem infinite_nat_set_iff_forall_exists_ge {S : Set ℕ} :
     S.Infinite ↔ ∀ m : ℕ, ∃ x ∈ S, m ≤ x := by
   refine ⟨fun hinf m ↦ ?_, fun h hfin ↦ ?_⟩
@@ -196,9 +206,11 @@ namespace PaperLib.Computability
 `IsSigma Z n q` holds and every $\Sigma^0_n(Z)$ predicate on `ℕ` is many-one reducible to `q`. -/
 def IsSigmaManyOneComplete (Z : Set ℕ) (n : ℕ) {β : Type*} [Primcodable β] (q : β → Prop) : Prop :=
   IsSigma Z n q ∧ ∀ p : ℕ → Prop, IsSigma Z n p → p ≤₀ q
+
 theorem isSigmaManyOneComplete_def (Z : Set ℕ) (n : ℕ) {β : Type*} [Primcodable β] (q : β → Prop) :
     IsSigmaManyOneComplete Z n q = (IsSigma Z n q ∧ ∀ p : ℕ → Prop, IsSigma Z n p → p ≤₀ q) := by
   rfl
+
 @[grind =]
 theorem isSigmaManyOneComplete_iff {Z : Set ℕ} {n : ℕ} {β : Type*} [Primcodable β] {q : β → Prop} :
     IsSigmaManyOneComplete Z n q ↔ IsSigma Z n q ∧ ∀ p : ℕ → Prop, IsSigma Z n p → p ≤₀ q := Iff.rfl
@@ -207,8 +219,10 @@ theorem isSigmaManyOneComplete_iff {Z : Set ℕ} {n : ℕ} {β : Type*} [Primcod
 `IsPi Z n q` holds and every $\Pi^0_n(Z)$ predicate on `ℕ` is many-one reducible to `q`. -/
 def IsPiManyOneComplete (Z : Set ℕ) (n : ℕ) {β : Type*} [Primcodable β] (q : β → Prop) : Prop :=
   IsPi Z n q ∧ ∀ p : ℕ → Prop, IsPi Z n p → p ≤₀ q
+
 theorem isPiManyOneComplete_def (Z : Set ℕ) (n : ℕ) {β : Type*} [Primcodable β] (q : β → Prop) :
     IsPiManyOneComplete Z n q = (IsPi Z n q ∧ ∀ p : ℕ → Prop, IsPi Z n p → p ≤₀ q) := by rfl
+
 @[grind =]
 theorem isPiManyOneComplete_iff {Z : Set ℕ} {n : ℕ} {β : Type*} [Primcodable β] {q : β → Prop} :
     IsPiManyOneComplete Z n q ↔ IsPi Z n q ∧ ∀ p : ℕ → Prop, IsPi Z n p → p ≤₀ q := Iff.rfl
@@ -219,10 +233,12 @@ variable {Z : Set ℕ} {n : ℕ} {α β : Type*} [Primcodable α] [Primcodable �
 theorem isSigma_of_manyOneReducible {p : α → Prop} {q : β → Prop} (hred : p ≤₀ q)
     (hq : IsSigma Z n q) : IsSigma Z n p :=
   let ⟨_, hf, hiff⟩ := hred; (hq.preimage hf.computableIn).of_eq fun x ↦ (hiff x).symm
+
 /-- Many-one reducibility pulls back $\Pi^0_n(Z)$ membership. -/
 theorem isPi_of_manyOneReducible {p : α → Prop} {q : β → Prop} (hred : p ≤₀ q)
     (hq : IsPi Z n q) : IsPi Z n p :=
   let ⟨_, hf, hiff⟩ := hred; (hq.preimage hf.computableIn).of_eq fun x ↦ (hiff x).symm
+
 /-- Many-one reducibility pulls back $\Delta^0_n(Z)$ membership. -/
 theorem isDelta_of_manyOneReducible {p : α → Prop} {q : β → Prop} (hred : p ≤₀ q)
     (hq : IsDelta Z n q) : IsDelta Z n p :=
@@ -231,6 +247,7 @@ theorem isDelta_of_manyOneReducible {p : α → Prop} {q : β → Prop} (hred : 
 /-- Every $\Sigma^0_n(Z)$-many-one complete predicate belongs to $\Sigma^0_n(Z)$. -/
 theorem IsSigmaManyOneComplete.isSigma {q : β → Prop} (hq : IsSigmaManyOneComplete Z n q) :
     IsSigma Z n q := hq.1
+
 /-- Every $\Pi^0_n(Z)$-many-one complete predicate belongs to $\Pi^0_n(Z)$. -/
 theorem IsPiManyOneComplete.isPi {q : β → Prop} (hq : IsPiManyOneComplete Z n q) :
     IsPi Z n q := hq.1
@@ -241,6 +258,7 @@ theorem IsSigmaManyOneComplete.manyOneReducible {q : β → Prop}
     (hq : IsSigmaManyOneComplete Z n q) {p : α → Prop} (hp : IsSigma Z n p) : p ≤₀ q :=
   ManyOneReducible.trans ⟨encode, Computable.encode, fun a ↦ by simp [encodek]⟩
     (hq.2 _ (isSigma_decode_exists hp))
+
 /-- Universe-polymorphic lifting for `IsPiManyOneComplete`: every $\Pi^0_n(Z)$ predicate on any
 `Primcodable` carrier `α` reduces many-one to `q`. -/
 theorem IsPiManyOneComplete.manyOneReducible {q : β → Prop}
@@ -253,6 +271,7 @@ $\Sigma^0_n(Z)$. -/
 theorem IsSigmaManyOneComplete.of_manyOneReducible {q₀ : α → Prop} {q : β → Prop}
     (hq₀ : IsSigmaManyOneComplete Z n q₀) (hq : IsSigma Z n q) (hred : q₀ ≤₀ q) :
     IsSigmaManyOneComplete Z n q := ⟨hq, fun p hp ↦ (hq₀.2 p hp).trans hred⟩
+
 /-- Transfer of $\Pi^0_n(Z)$-many-one completeness upward along a many-one reduction inside
 $\Pi^0_n(Z)$. -/
 theorem IsPiManyOneComplete.of_manyOneReducible {q₀ : α → Prop} {q : β → Prop}
@@ -263,6 +282,7 @@ theorem IsPiManyOneComplete.of_manyOneReducible {q₀ : α → Prop} {q : β →
 theorem IsSigmaManyOneComplete.manyOneEquiv {p : α → Prop} {q : β → Prop}
     (hp : IsSigmaManyOneComplete Z n p) (hq : IsSigmaManyOneComplete Z n q) : ManyOneEquiv p q :=
   ⟨hq.manyOneReducible hp.1, hp.manyOneReducible hq.1⟩
+
 /-- Any two $\Pi^0_n(Z)$-many-one complete predicates are many-one equivalent. -/
 theorem IsPiManyOneComplete.manyOneEquiv {p : α → Prop} {q : β → Prop}
     (hp : IsPiManyOneComplete Z n p) (hq : IsPiManyOneComplete Z n q) : ManyOneEquiv p q :=
@@ -273,6 +293,7 @@ theorem isSigmaManyOneComplete_congr_manyOneEquiv {p : α → Prop} {q : β → 
     (h : ManyOneEquiv p q) : IsSigmaManyOneComplete Z n p ↔ IsSigmaManyOneComplete Z n q :=
   ⟨fun hp ↦ hp.of_manyOneReducible (isSigma_of_manyOneReducible h.2 hp.1) h.1,
     fun hq ↦ hq.of_manyOneReducible (isSigma_of_manyOneReducible h.1 hq.1) h.2⟩
+
 /-- Many-one equivalence preserves and reflects $\Pi^0_n(Z)$-many-one completeness. -/
 theorem isPiManyOneComplete_congr_manyOneEquiv {p : α → Prop} {q : β → Prop}
     (h : ManyOneEquiv p q) : IsPiManyOneComplete Z n p ↔ IsPiManyOneComplete Z n q :=
@@ -288,15 +309,18 @@ theorem isPiManyOneComplete_not_iff {q : β → Prop} :
   · exact manyOneReducible_compl_iff.1 (h _ (isPi_not_iff.2 hp))
   · have hred := (h _ (isSigma_not_iff.2 hp)).compl
     exact ⟨hred.choose, hred.choose_spec.1, fun m ↦ by simpa [not_not] using hred.choose_spec.2 m⟩
+
 /-- Symmetric complementation duality: `fun x ↦ ¬ q x` is $\Sigma^0_n(Z)$-many-one complete if
 and only if `q` is $\Pi^0_n(Z)$-many-one complete. -/
 theorem isSigmaManyOneComplete_not_iff {q : β → Prop} :
     IsSigmaManyOneComplete Z n (fun x ↦ ¬ q x) ↔ IsPiManyOneComplete Z n q := by
   rw [← isPiManyOneComplete_not_iff]; simp only [not_not]
+
 /-- Set-complement form of $\Pi^0_n(Z) / \Sigma^0_n(Z)$ completeness duality. -/
 theorem isPiManyOneComplete_compl_iff {B : Set β} :
     IsPiManyOneComplete Z n (· ∈ Bᶜ) ↔ IsSigmaManyOneComplete Z n (· ∈ B) :=
   isPiManyOneComplete_not_iff
+
 /-- Set-complement form of $\Sigma^0_n(Z) / \Pi^0_n(Z)$ completeness duality. -/
 theorem isSigmaManyOneComplete_compl_iff {B : Set β} :
     IsSigmaManyOneComplete Z n (· ∈ Bᶜ) ↔ IsPiManyOneComplete Z n (· ∈ B) :=
@@ -527,6 +551,7 @@ theorem isSigmaManyOneComplete_iterate_jump (Z : Set ℕ) (n : ℕ) :
     IsSigmaManyOneComplete Z (n + 1) (· ∈ Set.jump^[n + 1] Z) :=
   ⟨isSigma_succ_mem_iterate_jump Z n,
     fun _ hp ↦ isSigma_succ_iff_manyOneReducible_iterate_jump.1 hp⟩
+
 /-- The complement `(Set.jump^[n + 1] Z)ᶜ` of the $(n + 1)$-st Turing jump is
 $\Pi^0_{n+1}(Z)$-many-one complete. -/
 theorem isPiManyOneComplete_compl_iterate_jump (Z : Set ℕ) (n : ℕ) :
@@ -536,16 +561,20 @@ theorem isPiManyOneComplete_compl_iterate_jump (Z : Set ℕ) (n : ℕ) :
 /-- For every oracle `Z`, `Z.jump` is $\Sigma^0_1(Z)$-many-one complete. -/
 theorem isSigmaManyOneComplete_jump (Z : Set ℕ) : IsSigmaManyOneComplete Z 1 (· ∈ Z.jump) :=
   isSigmaManyOneComplete_iterate_jump Z 0
+
 /-- For every oracle `Z`, `Z.jumpᶜ` is $\Pi^0_1(Z)$-many-one complete. -/
 theorem isPiManyOneComplete_compl_jump (Z : Set ℕ) : IsPiManyOneComplete Z 1 (· ∈ Z.jumpᶜ) :=
   isPiManyOneComplete_compl_iterate_jump Z 0
+
 /-- `(∅ : Set ℕ).jumpᶜ` is $\Pi^0_1(\emptyset)$-many-one complete. -/
 theorem isPiManyOneComplete_compl_jump_empty : IsPiManyOneComplete ∅ 1 (· ∈ (∅ : Set ℕ).jumpᶜ) :=
   isPiManyOneComplete_compl_jump ∅
+
 /-- `Nat.Partrec.diagonalHaltingSet` is $\Sigma^0_1(\emptyset)$-many-one complete. -/
 theorem isSigmaManyOneComplete_diagonalHaltingSet :
     IsSigmaManyOneComplete ∅ 1 (· ∈ diagonalHaltingSet) :=
   isSigmaManyOneComplete_empty_one_iff.2 isOneOneComplete_diagonalHaltingSet.isManyOneComplete
+
 /-- `Nat.Partrec.diagonalHaltingSetᶜ` is $\Pi^0_1(\emptyset)$-many-one complete. -/
 theorem isPiManyOneComplete_compl_diagonalHaltingSet :
     IsPiManyOneComplete ∅ 1 (· ∈ diagonalHaltingSetᶜ) :=
@@ -556,14 +585,17 @@ theorem IsSigmaManyOneComplete.not_isPi_succ {Z : Set ℕ} {n : ℕ} {β : Type*
     {q : β → Prop} (hq : IsSigmaManyOneComplete Z (n + 1) q) : ¬ IsPi Z (n + 1) q := fun hpi ↦
   not_isPi_succ_mem_iterate_jump Z n
     (isPi_of_manyOneReducible (hq.2 _ (isSigma_succ_mem_iterate_jump Z n)) hpi)
+
 /-- No $\Sigma^0_{n+1}(Z)$-many-one complete predicate belongs to $\Delta^0_{n+1}(Z)$. -/
 theorem IsSigmaManyOneComplete.not_isDelta_succ {Z : Set ℕ} {n : ℕ} {β : Type*} [Primcodable β]
     {q : β → Prop} (hq : IsSigmaManyOneComplete Z (n + 1) q) : ¬ IsDelta Z (n + 1) q :=
   fun hdel ↦ hq.not_isPi_succ (isDelta_iff.1 hdel).2
+
 /-- No $\Pi^0_{n+1}(Z)$-many-one complete predicate belongs to $\Sigma^0_{n+1}(Z)$. -/
 theorem IsPiManyOneComplete.not_isSigma_succ {Z : Set ℕ} {n : ℕ} {β : Type*} [Primcodable β]
     {q : β → Prop} (hq : IsPiManyOneComplete Z (n + 1) q) : ¬ IsSigma Z (n + 1) q := fun hsig ↦
   (isSigmaManyOneComplete_not_iff.2 hq).not_isPi_succ (isPi_not_iff.2 hsig)
+
 /-- No $\Pi^0_{n+1}(Z)$-many-one complete predicate belongs to $\Delta^0_{n+1}(Z)$. -/
 theorem IsPiManyOneComplete.not_isDelta_succ {Z : Set ℕ} {n : ℕ} {β : Type*} [Primcodable β]
     {q : β → Prop} (hq : IsPiManyOneComplete Z (n + 1) q) : ¬ IsDelta Z (n + 1) q :=
@@ -582,8 +614,10 @@ namespace PaperLib.Computability
 /-- The index set $\mathbf{Inf} = \{e \in \mathbb{N} \mid |W_e| = \infty\}$ of Gödel indices whose
 partial recursive function has infinite domain on `ℕ`. -/
 def infiniteDomIndexSet : Set ℕ := {e : ℕ | ((ofNat Code e).domSet (α := ℕ)).Infinite}
+
 theorem infiniteDomIndexSet_def :
     infiniteDomIndexSet = {e : ℕ | ((ofNat Code e).domSet (α := ℕ)).Infinite} := by rfl
+
 @[simp, grind =]
 theorem mem_infiniteDomIndexSet_iff {e : ℕ} :
     e ∈ infiniteDomIndexSet ↔ ((ofNat Code e).domSet (α := ℕ)).Infinite := Iff.rfl
@@ -591,7 +625,9 @@ theorem mem_infiniteDomIndexSet_iff {e : ℕ} :
 /-- The index set $\mathbf{Fin} = \mathbb{N} \setminus \mathbf{Inf}$ of Gödel indices whose
 partial recursive function has finite domain on `ℕ`. -/
 def finiteDomIndexSet : Set ℕ := infiniteDomIndexSetᶜ
+
 theorem finiteDomIndexSet_def : finiteDomIndexSet = infiniteDomIndexSetᶜ := by rfl
+
 @[simp, grind =]
 theorem mem_finiteDomIndexSet_iff {e : ℕ} :
     e ∈ finiteDomIndexSet ↔ ((ofNat Code e).domSet (α := ℕ)).Finite := Set.not_infinite
@@ -676,20 +712,25 @@ theorem isPiManyOneComplete_infiniteDomIndexSet :
     IsPiManyOneComplete ∅ 2 (· ∈ infiniteDomIndexSet) :=
   ⟨isPi_two_infiniteDomIndexSet,
     fun _ hp ↦ (oneOneReducible_infiniteDomIndexSet_of_isPi_two hp).to_many_one⟩
+
 /-- **Soare's Completeness Theorem ($\mathbf{Fin}$).** The finite-domain index set
 `finiteDomIndexSet` is $\Sigma^0_2(\emptyset)$-many-one complete. -/
 theorem isSigmaManyOneComplete_finiteDomIndexSet :
     IsSigmaManyOneComplete ∅ 2 (· ∈ finiteDomIndexSet) :=
   isSigmaManyOneComplete_compl_iff.2 isPiManyOneComplete_infiniteDomIndexSet
+
 /-- `infiniteDomIndexSet` does not belong to $\Sigma^0_2(\emptyset)$. -/
 theorem not_isSigma_two_infiniteDomIndexSet : ¬ IsSigma ∅ 2 (· ∈ infiniteDomIndexSet) :=
   isPiManyOneComplete_infiniteDomIndexSet.not_isSigma_succ
+
 /-- `infiniteDomIndexSet` does not belong to $\Delta^0_2(\emptyset)$. -/
 theorem not_isDelta_two_infiniteDomIndexSet : ¬ IsDelta ∅ 2 (· ∈ infiniteDomIndexSet) :=
   isPiManyOneComplete_infiniteDomIndexSet.not_isDelta_succ
+
 /-- `finiteDomIndexSet` does not belong to $\Pi^0_2(\emptyset)$. -/
 theorem not_isPi_two_finiteDomIndexSet : ¬ IsPi ∅ 2 (· ∈ finiteDomIndexSet) :=
   isSigmaManyOneComplete_finiteDomIndexSet.not_isPi_succ
+
 /-- `finiteDomIndexSet` does not belong to $\Delta^0_2(\emptyset)$. -/
 theorem not_isDelta_two_finiteDomIndexSet : ¬ IsDelta ∅ 2 (· ∈ finiteDomIndexSet) :=
   isSigmaManyOneComplete_finiteDomIndexSet.not_isDelta_succ
@@ -708,12 +749,15 @@ namespace PaperLib.Computability
 `{n : ℕ | n.unpair.1 ∈ (∅ : Set ℕ).jump ∧ n.unpair.2 ∉ (∅ : Set ℕ).jump}`. -/
 def dceCompleteSet : Set ℕ :=
   {n : ℕ | n.unpair.1 ∈ (∅ : Set ℕ).jump ∧ n.unpair.2 ∉ (∅ : Set ℕ).jump}
+
 theorem dceCompleteSet_def :
     dceCompleteSet = {n : ℕ | n.unpair.1 ∈ (∅ : Set ℕ).jump ∧ n.unpair.2 ∉ (∅ : Set ℕ).jump} := by
   rfl
+
 @[simp, grind =]
 theorem mem_dceCompleteSet_iff {n : ℕ} :
     n ∈ dceCompleteSet ↔ n.unpair.1 ∈ (∅ : Set ℕ).jump ∧ n.unpair.2 ∉ (∅ : Set ℕ).jump := Iff.rfl
+
 @[grind =]
 theorem pair_mem_dceCompleteSet_iff {a b : ℕ} :
     Nat.pair a b ∈ dceCompleteSet ↔ a ∈ (∅ : Set ℕ).jump ∧ b ∉ (∅ : Set ℕ).jump := by
@@ -725,6 +769,7 @@ theorem isNCE_two_dceCompleteSet : IsNCE 2 dceCompleteSet := by
   exact isNCE_two_iff.2 ⟨{n | n.unpair.1 ∈ (∅ : Set ℕ).jump}, {n | n.unpair.2 ∈ (∅ : Set ℕ).jump},
     hJ.comp (Primrec.fst.comp Primrec.unpair).to_comp,
     hJ.comp (Primrec.snd.comp Primrec.unpair).to_comp, rfl⟩
+
 /-- `dceCompleteSet` belongs to $\Delta^0_2(\emptyset)$. -/
 theorem isDelta_two_dceCompleteSet : IsDelta ∅ 2 (· ∈ dceCompleteSet) :=
   (isNCEPred_mem_iff_isNCE.2 isNCE_two_dceCompleteSet).isDelta_two
@@ -744,6 +789,7 @@ theorem IsNCEManyOneComplete.not_isSigma_empty_one {β : Type*} [Primcodable β]
     (hq : IsNCEManyOneComplete 2 q) : ¬ IsSigma ∅ 1 q := fun hsig ↦
   not_isPi_succ_mem_iterate_jump ∅ 0 (isSigma_not_iff.1 (isSigma_of_manyOneReducible
     (hq.2 _ (isNCEPred_mem_iff_isNCE.2 isNCE_two_compl_jump_empty)) hsig))
+
 /-- No `2`-c.e. many-one complete predicate belongs to $\Pi^0_1(\emptyset)$. -/
 theorem IsNCEManyOneComplete.not_isPi_empty_one {β : Type*} [Primcodable β] {q : β → Prop}
     (hq : IsNCEManyOneComplete 2 q) : ¬ IsPi ∅ 1 q := fun hpi ↦ by
@@ -751,16 +797,20 @@ theorem IsNCEManyOneComplete.not_isPi_empty_one {β : Type*} [Primcodable β] {q
     (isNCE_one_iff.2 Set.isOneOneComplete_jump_empty.rePred).mono (by decide)
   exact not_isPi_succ_mem_iterate_jump ∅ 0
     (isPi_of_manyOneReducible (hq.2 _ (isNCEPred_mem_iff_isNCE.2 hJ_nce)) hpi)
+
 /-- No `2`-c.e. many-one complete predicate is computable. -/
 theorem IsNCEManyOneComplete.not_computablePred {β : Type*} [Primcodable β] {q : β → Prop}
     (hq : IsNCEManyOneComplete 2 q) : ¬ ComputablePred q := fun hcomp ↦
   hq.not_isSigma_empty_one (isDelta_iff.1 (isDelta_one_empty_iff_computablePred.2 hcomp)).1
+
 /-- Strictness of `dceCompleteSet` over $\Sigma^0_1(\emptyset)$. -/
 theorem not_isSigma_one_dceCompleteSet : ¬ IsSigma ∅ 1 (· ∈ dceCompleteSet) :=
   isNCEManyOneComplete_two_dceCompleteSet.not_isSigma_empty_one
+
 /-- Strictness of `dceCompleteSet` over $\Pi^0_1(\emptyset)$. -/
 theorem not_isPi_one_dceCompleteSet : ¬ IsPi ∅ 1 (· ∈ dceCompleteSet) :=
   isNCEManyOneComplete_two_dceCompleteSet.not_isPi_empty_one
+
 /-- Strictness of `dceCompleteSet` over level `1` of Ershov's difference hierarchy. -/
 theorem not_isNCE_one_dceCompleteSet : ¬ IsNCE 1 dceCompleteSet := fun h ↦
   not_isSigma_one_dceCompleteSet (isSigma_one_empty_iff_rePred.2 (isNCE_one_iff.1 h))

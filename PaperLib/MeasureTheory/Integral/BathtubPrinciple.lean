@@ -836,6 +836,7 @@ theorem measureReal_smul_of_pos {N : ℕ} {t : ℝ} (ht : 0 < t) (Ω : Set (Eucl
 /-- Weighted $L^2$ volume constraint functional $\phi(\Omega) = \int_\Omega g(x)^2\,d\mu(x)$. -/
 noncomputable def weightConstraint {F : Type*} [MeasurableSpace F] (μ : Measure F)
     (g : F → ℝ) (Ω : Set F) : ℝ := ∫ x in Ω, (g x) ^ 2 ∂μ
+
 /-- Definitional function equality for `weightConstraint μ g`. -/
 lemma weightConstraint_def {F : Type*} [MeasurableSpace F] (μ : Measure F) (g : F → ℝ) :
     weightConstraint μ g = fun Ω ↦ ∫ x in Ω, (g x) ^ 2 ∂μ := rfl

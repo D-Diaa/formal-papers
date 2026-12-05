@@ -51,14 +51,17 @@ def koszulD2Matrix (f₁ f₂ f₃ : R) : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => -f₂ | 0, 1 => -f₃ | 0, 2 => 0 | 1, 0 => f₁ | 1, 1 => 0 | 1, 2 => -f₃
     | 2, 0 => 0   | 2, 1 => f₁  | 2, 2 => f₂
+
 theorem koszulD2Matrix_def (f₁ f₂ f₃ : R) : koszulD2Matrix f₁ f₂ f₃ = Matrix.of fun i j ↦
     match i, j with
     | 0, 0 => -f₂ | 0, 1 => -f₃ | 0, 2 => 0 | 1, 0 => f₁ | 1, 1 => 0 | 1, 2 => -f₃
     | 2, 0 => 0   | 2, 1 => f₁  | 2, 2 => f₂ := rfl
+
 /-- The degree-2 differential `(Fin 3 → R) →ₗ[R] (Fin 3 → R)` of the length-3 Koszul complex on
 `[f₁, f₂, f₃]`, given by left multiplication by `koszulD2Matrix f₁ f₂ f₃`. -/
 def koszulD2 (f₁ f₂ f₃ : R) : (Fin 3 → R) →ₗ[R] (Fin 3 → R) :=
   Matrix.mulVecLin (koszulD2Matrix f₁ f₂ f₃)
+
 theorem koszulD2_def (f₁ f₂ f₃ : R) :
     koszulD2 f₁ f₂ f₃ = Matrix.mulVecLin (koszulD2Matrix f₁ f₂ f₃) := rfl
 
@@ -83,8 +86,10 @@ def koszulD3 (f₁ f₂ f₃ : R) : R →ₗ[R] (Fin 3 → R) where
 
 @[simp, grind =] theorem koszulD3_apply_zero (f₁ f₂ f₃ r : R) :
     koszulD3 f₁ f₂ f₃ r 0 = r * f₃ := rfl
+
 @[simp, grind =] theorem koszulD3_apply_one (f₁ f₂ f₃ r : R) :
     koszulD3 f₁ f₂ f₃ r 1 = -(r * f₂) := rfl
+
 @[simp, grind =] theorem koszulD3_apply_two (f₁ f₂ f₃ r : R) :
     koszulD3 f₁ f₂ f₃ r 2 = r * f₁ := rfl
 

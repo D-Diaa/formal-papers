@@ -47,6 +47,7 @@ open Metric Set InnerProductSpace
 namespace Complex
 private lemma norm_ofReal_pos {x : ℝ} (hx : 0 < x) : ‖(x : ℂ)‖ = x := by
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hx]
+
 private lemma norm_ofReal_nonneg {x : ℝ} (hx : 0 ≤ x) : ‖(x : ℂ)‖ = x := by
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hx]
 
@@ -65,10 +66,12 @@ theorem realMobiusDisk_def (a : ℝ) :
 
 /-- Evaluation of `Complex.realMobiusDisk` at `0`. -/
 theorem realMobiusDisk_zero (a : ℝ) : realMobiusDisk a 0 = (a : ℂ) := by simp
+
 private lemma normSq_mobius_diff (a : ℝ) (w : ℂ) :
     normSq ((1 : ℂ) - (a : ℂ) * w) - normSq ((a : ℂ) - w) = (1 - a ^ 2) * (1 - ‖w‖ ^ 2) := by
   rw [← normSq_eq_norm_sq w]; simp only [normSq_apply, sub_re, sub_im, one_re, one_im, mul_re,
     mul_im, ofReal_re, ofReal_im, zero_mul, sub_zero, zero_sub, neg_mul]; ring
+
 private lemma one_sub_mul_ne_zero_of_abs_lt_one {a : ℝ} (ha : |a| < 1) {w : ℂ}
     (hw : w ∈ ball (0 : ℂ) 1) : (1 : ℂ) - (a : ℂ) * w ≠ 0 := by
   rw [mem_ball_zero_iff] at hw
@@ -261,6 +264,7 @@ theorem slitHalfDiskMap_def : slitHalfDiskMap =
 /-- Pointwise evaluation formula for `Complex.slitHalfDiskMap`. -/
 theorem slitHalfDiskMap_apply (ζ : ℂ) : slitHalfDiskMap ζ =
     let q := ((1 : ℂ) - ζ) / (1 + ζ); (1 + q ^ 2) ^ (1 / 2 : ℂ) - q := rfl
+
 private lemma one_add_sq_mem_slitPlane_of_re_pos {q : ℂ} (hq : 0 < q.re) :
     (1 : ℂ) + q ^ 2 ∈ slitPlane := by
   rw [Complex.mem_slitPlane_iff]; by_cases him : q.im = 0
@@ -269,6 +273,7 @@ private lemma one_add_sq_mem_slitPlane_of_re_pos {q : ℂ} (hq : 0 < q.re) :
     intro h0; rcases mul_eq_zero.mp (by linarith : q.re * q.im = 0) with h1 | h2
     · exact hq.ne' h1
     · exact him h2
+
 private lemma sqrt_one_add_sq_props {q : ℂ} (hq : 0 < q.re) :
     let s := ((1 : ℂ) + q ^ 2) ^ (1 / 2 : ℂ)
     s ^ 2 = 1 + q ^ 2 ∧ q.re < s.re ∧ 0 ≤ s.im * q.im := by
@@ -297,11 +302,13 @@ private lemma sqrt_one_add_sq_props {q : ℂ} (hq : 0 < q.re) :
       linear_combination (q.re * q.im) * him_eq
     nlinarith [mul_pos hs_re_pos hq, sq_nonneg (q.re * q.im)]
   exact ⟨hsq, by nlinarith, him_nonneg⟩
+
 private lemma one_add_ne_zero_of_mem_ball {ζ : ℂ} (hζ : ζ ∈ ball (0 : ℂ) 1) :
     (1 : ℂ) + ζ ≠ 0 := by
   rw [mem_ball_zero_iff] at hζ; intro h0
   have hnorm : ‖ζ‖ = 1 := by rw [eq_neg_of_add_eq_zero_right h0, norm_neg, norm_one]
   linarith
+
 private lemma cayley_re_eq {ζ : ℂ} :
     (((1 : ℂ) - ζ) / (1 + ζ)).re = (1 - ‖ζ‖ ^ 2) / normSq ((1 : ℂ) + ζ) := by
   rw [div_re, add_re, one_re, add_im, one_im, sub_re, one_re, sub_im, one_im,
@@ -435,6 +442,7 @@ theorem exists_slitHalfDiskMap_eq_sqrt {a : ℝ} (ha_gt : 1 / 2 < a) (ha_lt : a 
 private lemma closedBall_subset_ball_of_lt {r R₀ : ℝ} (hr : r < R₀) :
     closedBall (0 : ℂ) r ⊆ ball (0 : ℂ) R₀ := fun z hz ↦ by
   rw [mem_closedBall_zero_iff] at hz; rw [mem_ball_zero_iff]; linarith
+
 private lemma continuousOn_log_norm_sphere {F : ℂ → ℂ} {R₀ r : ℝ}
     (hF : AnalyticOnNhd ℂ F (ball (0 : ℂ) R₀)) (hr : r < R₀)
     (hne : ∀ ζ ∈ sphere (0 : ℂ) r, F ζ ≠ 0) :
@@ -442,6 +450,7 @@ private lemma continuousOn_log_norm_sphere {F : ℂ → ℂ} {R₀ r : ℝ}
   ContinuousOn.log (continuous_norm.comp_continuousOn (hF.continuousOn.mono
     (fun _ hζ ↦ closedBall_subset_ball_of_lt hr (sphere_subset_closedBall hζ))))
     (fun ζ hζ ↦ norm_ne_zero_iff.mpr (hne ζ hζ))
+
 private lemma norm_exp_I_mul_sub_one_le (t : ℝ) : ‖exp ((t : ℂ) * I) - 1‖ ≤ 2 * |t| := by
   by_cases ht : |t| ≤ 1
   · have hcos := Real.one_sub_sq_div_two_le_cos (x := t); have hcos_le := Real.cos_le_one t
@@ -527,9 +536,11 @@ theorem poisson_jensen_le_planarPoissonIntegral {F : ℂ → ℂ} {R₀ r : ℝ}
           hw))
     exact mul_nonpos_of_nonneg_of_nonpos hdiv_nonneg (Real.log_nonpos (norm_nonneg _) hbf_le)
   linarith
+
 private lemma uIcc_subset_two_pi {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 2 * Real.pi) :
     Set.uIcc x y ⊆ Set.uIcc 0 (2 * Real.pi) := by
   rw [Set.uIcc_of_le hxy, Set.uIcc_of_le Real.two_pi_pos.le]; exact Set.Icc_subset_Icc hx hy
+
 private lemma integral_split_two_pi {f : ℝ → ℝ}
     (hf : IntervalIntegrable f MeasureTheory.volume 0 (2 * Real.pi))
     {a₁ a₂ : ℝ} (ha₁ : 0 ≤ a₁) (ha₁₂ : a₁ ≤ a₂) (ha₂ : a₂ ≤ 2 * Real.pi) :
@@ -542,6 +553,7 @@ private lemma integral_split_two_pi {f : ℝ → ℝ}
     (hf.mono_set (uIcc_subset_two_pi le_rfl (ha₁.trans ha₁₂) ha₂))
     (hf.mono_set (uIcc_subset_two_pi (ha₁.trans ha₁₂) ha₂ le_rfl))
   linarith
+
 private lemma log_div_sq_le {c b : ℝ} (hc : 0 < c) (hb_pos : 0 < b) (hb_le1 : b ≤ 1) :
     Real.log (c / b ^ 2) ≤ Real.log c + 2 / b ∧ Real.log (2 / b ^ 2) ≤ 3 / b := by
   have hinv : Real.log b⁻¹ ≤ 1 / b := by
@@ -558,6 +570,7 @@ private lemma log_div_sq_le {c b : ℝ} (hc : 0 < c) (hb_pos : 0 < b) (hb_le1 : 
     rw [Real.log_div (by norm_num) (by positivity), Real.log_pow]; push_cast
     linarith [h2, hneg, h3div]
   exact ⟨h1, h3⟩
+
 private lemma intervalIntegrable_log_quad {b : ℝ} (hb_pos : 0 < b) :
     IntervalIntegrable (fun θ : ℝ ↦ Real.log (128 / ((θ - Real.pi) ^ 2 + b ^ 2)))
       MeasureTheory.volume 0 (2 * Real.pi) :=
@@ -565,11 +578,13 @@ private lemma intervalIntegrable_log_quad {b : ℝ} (hb_pos : 0 < b) :
     continuous_const) (fun _ ↦ (by positivity : 0 < (_ - Real.pi) ^ 2 + b ^ 2).ne'))
     (fun _ ↦ (div_pos (by norm_num)
       (by positivity : 0 < (_ - Real.pi) ^ 2 + b ^ 2)).ne')).intervalIntegrable 0 (2 * Real.pi)
+
 private lemma poissonKernel_zero_real_nonneg {r x : ℝ} (hx : 0 < x) (hxr : x < r) (θ : ℝ) :
     0 ≤ poissonKernel 0 (x : ℂ) (circleMap 0 r θ) := by
   apply TauCeti.poissonKernel_nonneg
   rw [sub_zero, sub_zero, norm_circleMap_zero, abs_of_pos (hx.trans hxr), norm_ofReal_pos hx]
   linarith
+
 private lemma poissonKernel_zero_real_le_four {r x : ℝ} (hx : 0 < x) (hdist : 1 / 4 ≤ r - x)
     (hsum : r + x ≤ 1) (θ : ℝ) : poissonKernel 0 (x : ℂ) (circleMap 0 r θ) ≤ 4 := by
   have hr_pos : 0 < r := by linarith
@@ -579,6 +594,7 @@ private lemma poissonKernel_zero_real_le_four {r x : ℝ} (hx : 0 < x) (hdist : 
     have hsub := norm_sub_norm_le (circleMap 0 r θ) (x : ℂ)
     rwa [norm_circleMap_zero, abs_of_pos hr_pos, norm_ofReal_pos hx] at hsub
   rw [div_le_iff₀ (sq_pos_of_pos (by linarith))]; nlinarith
+
 private lemma circleAverage_ge_of_arc {g : ℂ → ℝ} {r a₁ a₂ m : ℝ} (hr_pos : 0 < r)
     (hg_cont : ContinuousOn g (sphere (0 : ℂ) r)) (hg_nn : ∀ ζ ∈ sphere (0 : ℂ) r, 0 ≤ g ζ)
     (ha₁_ge : 0 ≤ a₁) (ha₁₂ : a₁ ≤ a₂) (ha₂_le : a₂ ≤ 2 * Real.pi)
@@ -598,6 +614,7 @@ private lemma circleAverage_ge_of_arc {g : ℂ → ℝ} {r a₁ a₂ m : ℝ} (h
       (hgθ_int.mono_set (uIcc_subset_two_pi ha₁_ge ha₁₂ ha₂_le)) hm_le
     rwa [intervalIntegral.integral_const, smul_eq_mul] at hmono
   exact mul_le_mul_of_nonneg_left (by linarith) (inv_nonneg.mpr Real.two_pi_pos.le)
+
 private lemma bounded_log_lens_integral {b : ℝ} (hb_pos : 0 < b) (hb_lt : b < 1 / 16) :
     ∫ θ in (0 : ℝ)..(2 * Real.pi), Real.log (128 / ((θ - Real.pi) ^ 2 + b ^ 2)) ≤ 2100 := by
   let φ : ℝ → ℝ := fun θ ↦ Real.log (128 / ((θ - Real.pi) ^ 2 + b ^ 2))
@@ -817,12 +834,15 @@ theorem exists_shifted_disk_poisson_majorant {f : ℂ → ℂ} (hf : IsDiskGrowt
           (hint_le.trans (mul_le_mul_of_nonneg_left (bounded_log_lens_integral hb_pos hb_lt)
             (by norm_num))) hint_nn (by norm_num)
       _ = 1400 := by norm_num
+
 private lemma continuous_tent_cutoff (c : ℝ) :
     Continuous (fun ζ : ℂ ↦ max 0 (min 1 (2 - c * ‖(1 : ℂ) + ζ‖))) :=
   continuous_const.max (continuous_const.min (continuous_const.sub
     (continuous_const.mul (continuous_norm.comp (continuous_const.add continuous_id)))))
+
 private lemma tent_cutoff_eq_one {c x : ℝ} (hx : c * x ≤ 1) : max 0 (min 1 (2 - c * x)) = 1 := by
   rw [max_eq_right (le_min zero_le_one (by linarith)), min_eq_left (by linarith)]
+
 private lemma tent_cutoff_eq_zero {c x : ℝ} (hx : 2 ≤ c * x) : max 0 (min 1 (2 - c * x)) = 0 :=
   max_eq_left ((min_le_right 1 _).trans (by linarith))
 

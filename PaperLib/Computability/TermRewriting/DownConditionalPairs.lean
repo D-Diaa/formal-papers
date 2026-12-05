@@ -731,11 +731,14 @@ end DownConditionalPairs
 section Witnesses
 
 @[reducible] private def dcpWitnessFunc : ℕ → Type | 0 => Fin 4 | 1 => PUnit | _ => PEmpty
+
 @[reducible] private def dcpWitnessRel : ℕ → Type | 2 => Fin 3 | _ => PEmpty
+
 @[reducible] private def dcpWitnessLang : Language.{0, 0} :=
   { Functions := dcpWitnessFunc, Relations := dcpWitnessRel }
 
 private def dcpConst (k : Fin 4) : dcpWitnessLang.Term ℕ := Term.func (l := 0) k finZeroElim
+
 private def dcpAppF (t : dcpWitnessLang.Term ℕ) : dcpWitnessLang.Term ℕ :=
   Term.func (l := 1) PUnit.unit ![t]
 
@@ -749,8 +752,11 @@ private def dcpAppF (t : dcpWitnessLang.Term ℕ) : dcpWitnessLang.Term ℕ :=
     (funext fun j ↦ match j with | ⟨0, _⟩ => rfl | ⟨_ + 1, h⟩ => absurd h (by omega))
 
 private def dcpEq1 : RewriteRule dcpWitnessLang ℕ := ⟨dcpConst 1, dcpAppF (dcpConst 0), []⟩
+
 private def dcpEq2 : RewriteRule dcpWitnessLang ℕ := ⟨dcpConst 0, dcpConst 2, []⟩
+
 private def dcpRule1 : RewriteRule dcpWitnessLang ℕ := ⟨dcpConst 2, dcpConst 3, []⟩
+
 private def dcpRule2 : RewriteRule dcpWitnessLang ℕ := ⟨dcpConst 1, dcpConst 3, []⟩
 
 private def dcpWitnessEGTRS : EGTRS dcpWitnessLang ℕ where
@@ -806,13 +812,17 @@ private lemma dcpRealize2 {r : EGTRSRel dcpWitnessLang 2}
 
 private lemma dcpRel4_eq (u v : Fin 4) :
     dcpRel4 (EGTRSRel.base (k := 2) dcpWitnessEGTRS.eqRel) ![u, v] ↔ u = v := Iff.rfl
+
 private lemma dcpRel4_rew (u v : Fin 4) :
     dcpRel4 (EGTRSRel.base (k := 2) dcpWitnessEGTRS.rewRel) ![u, v] ↔ dcpRew4 u v := Iff.rfl
+
 private lemma dcpRel4_rews (u v : Fin 4) :
     dcpRel4 (EGTRSRel.base (k := 2) dcpWitnessEGTRS.rewsRel) ![u, v] ↔
       (u = v ∨ dcpRew4 u v) := Iff.rfl
+
 private lemma dcpRel4_rewMod (u v : Fin 4) : dcpRel4 EGTRSRel.rewMod ![u, v] ↔ dcpRew4 u v :=
     Iff.rfl
+
 private lemma dcpRel4_rewsMod (u v : Fin 4) :
     dcpRel4 EGTRSRel.rewsMod ![u, v] ↔ (u = v ∨ dcpRew4 u v) := Iff.rfl
 

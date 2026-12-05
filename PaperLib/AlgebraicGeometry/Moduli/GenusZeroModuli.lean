@@ -86,11 +86,16 @@ variable {K : Type u} {L : Type v} {M : Type w} [Semiring K] [Semiring L] [Semir
 fixing `∞` and applying `φ` on affine points. -/
 @[expose] def mapRingHom (φ : K →+* L) : _root_.OnePoint K → _root_.OnePoint L :=
   _root_.OnePoint.map φ
+
 lemma mapRingHom_def (φ : K →+* L) : mapRingHom φ = _root_.OnePoint.map φ := rfl
+
 @[simp, grind =] lemma mapRingHom_infty (φ : K →+* L) : mapRingHom φ ∞ = ∞ := rfl
+
 @[simp, grind =] lemma mapRingHom_coe (φ : K →+* L) (a : K) :
     mapRingHom φ (a : _root_.OnePoint K) = (φ a : _root_.OnePoint L) := rfl
+
 @[simp, grind =] theorem mapRingHom_id : mapRingHom (RingHom.id K) = id := _root_.OnePoint.map_id
+
 theorem mapRingHom_comp (ψ : L →+* M) (φ : K →+* L) :
     mapRingHom (ψ.comp φ) = mapRingHom ψ ∘ mapRingHom φ := _root_.OnePoint.map_comp ψ φ
 end Semiring
@@ -164,14 +169,17 @@ variable {K : Type u} [Field K] [DecidableEq K] {I : Type v} {J : Type w}
 @[expose] def toOrbitEquiv :
     GenusZeroModuli K I ≃ OrbitConfigurationSpace PGL(2, K) (_root_.OnePoint K) I :=
   Equiv.refl _
+
 lemma toOrbitEquiv_def : toOrbitEquiv (K := K) (I := I) = Equiv.refl _ := rfl
 
 /-- Canonical quotient projection from ordered configurations on `_root_.OnePoint K` to
 `GenusZeroModuli K I`. -/
 @[expose] def mk (p : OrderedConfigurationSpace (_root_.OnePoint K) I) : GenusZeroModuli K I :=
   OrbitConfigurationSpace.mk p
+
 lemma mk_def (p : OrderedConfigurationSpace (_root_.OnePoint K) I) :
     mk p = OrbitConfigurationSpace.mk p := rfl
+
 @[simp, grind =] lemma toOrbitEquiv_mk (p : OrderedConfigurationSpace (_root_.OnePoint K) I) :
     toOrbitEquiv (mk p) = OrbitConfigurationSpace.mk p := rfl
 
@@ -179,9 +187,11 @@ lemma mk_def (p : OrderedConfigurationSpace (_root_.OnePoint K) I) :
 if and only if they lie in the same diagonal `PGL(2, K)`-orbit. -/
 theorem mk_eq_mk_iff {p q : OrderedConfigurationSpace (_root_.OnePoint K) I} :
     mk p = mk q ↔ ∃ g : PGL(2, K), diagSMul g q = p := OrbitConfigurationSpace.mk_eq_mk_iff
+
 @[simp, grind =] theorem mk_diagSMul (g : PGL(2, K))
     (p : OrderedConfigurationSpace (_root_.OnePoint K) I) : mk (diagSMul g p) = mk p :=
   OrbitConfigurationSpace.mk_diagSMul g p
+
 theorem mk_surjective : Function.Surjective (mk (K := K) (I := I)) :=
   OrbitConfigurationSpace.mk_surjective
 
@@ -198,6 +208,7 @@ protected theorem inductionOn {motive : GenusZeroModuli K I → Prop}
     (h : ∀ (g : PGL(2, K)) (p : OrderedConfigurationSpace (_root_.OnePoint K) I),
       f (diagSMul g p) = f p) : GenusZeroModuli K I → α :=
   OrbitConfigurationSpace.lift f h
+
 @[simp, grind =] protected theorem lift_mk {α : Sort*}
     (f : OrderedConfigurationSpace (_root_.OnePoint K) I → α)
     (h : ∀ (g : PGL(2, K)) (p : OrderedConfigurationSpace (_root_.OnePoint K) I),
@@ -220,9 +231,11 @@ injection `f : J → I`. -/
 @[simp, grind =] theorem forget_mk (f : J → I) (hf : Function.Injective f)
     (p : OrderedConfigurationSpace (_root_.OnePoint K) I) :
     forget f hf (mk p) = mk ⟨p ∘ f, p.injective.comp hf⟩ := rfl
+
 @[simp, grind =] theorem forget_id (c : GenusZeroModuli K I) :
     forget id Function.injective_id c = c := by
   induction c using GenusZeroModuli.inductionOn with | h p => rw [forget_mk]; congr 1
+
 theorem forget_comp {I₁ I₂ I₃ : Type*} (f : I₁ → I₂) (hf : Function.Injective f)
     (g : I₂ → I₃) (hg : Function.Injective g) (c : GenusZeroModuli K I₃) :
     forget (g ∘ f) (hg.comp hf) c = forget f hf (forget g hg c) := by
@@ -242,23 +255,29 @@ bijection `e : J ≃ I`. -/
 
 lemma reindex_def (e : J ≃ I) (c : GenusZeroModuli K I) :
     reindex e c = forget e e.injective c := rfl
+
 @[simp, grind =] theorem reindex_mk (e : J ≃ I)
     (p : OrderedConfigurationSpace (_root_.OnePoint K) I) :
     reindex e (mk p) = mk (p.reindex e) := by
   rw [reindex_def, forget_mk]; congr 1; ext j; simp
+
 @[simp, grind =] theorem reindex_refl :
     reindex (K := K) (Equiv.refl I) = Equiv.refl _ := by ext c; exact forget_id c
+
 theorem reindex_trans {I₁ I₂ I₃ : Type*} (e₁ : I₁ ≃ I₂) (e₂ : I₂ ≃ I₃) :
     reindex (K := K) (e₁.trans e₂) = (reindex e₂).trans (reindex e₁) := by
   ext c; exact forget_comp e₁ e₁.injective e₂ e₂.injective c
+
 @[simp, grind =] theorem reindex_symm (e : J ≃ I) :
     (reindex (K := K) e).symm = reindex e.symm := rfl
 
 /-- Subset forgetful map `GenusZeroModuli K I → GenusZeroModuli K S` for `S : Finset I`. -/
 @[expose] def forgetFinset (S : Finset I) : GenusZeroModuli K I → GenusZeroModuli K S :=
   forget Subtype.val Subtype.val_injective
+
 lemma forgetFinset_def (S : Finset I) :
     forgetFinset (K := K) S = forget Subtype.val Subtype.val_injective := rfl
+
 @[simp, grind =] theorem forgetFinset_mk (S : Finset I)
     (p : OrderedConfigurationSpace (_root_.OnePoint K) I) :
     forgetFinset S (mk p) = mk ⟨fun s : S ↦ p s.1, p.injective.comp Subtype.val_injective⟩ := rfl
@@ -268,8 +287,10 @@ finite subsets `S : ι → Finset I`. -/
 @[expose] def forgetProd {ι : Type*} (S : ι → Finset I) :
     GenusZeroModuli K I → ∀ j, GenusZeroModuli K (S j) :=
   fun c j ↦ forgetFinset (S j) c
+
 lemma forgetProd_def {ι : Type*} (S : ι → Finset I) (c : GenusZeroModuli K I) :
     forgetProd S c = fun j ↦ forgetFinset (S j) c := rfl
+
 @[simp, grind =] lemma forgetProd_apply {ι : Type*} (S : ι → Finset I)
     (c : GenusZeroModuli K I) (j : ι) : forgetProd S c j = forgetFinset (S j) c := rfl
 end Core
@@ -318,10 +339,12 @@ homomorphism `φ : K →+* L`. -/
     mapField φ (mk p) =
       mk ⟨PaperLib.OnePoint.mapRingHom φ ∘ p,
         (PaperLib.OnePoint.mapRingHom_injective φ).comp p.injective⟩ := rfl
+
 @[simp, grind =] theorem mapField_id (c : GenusZeroModuli K I) :
     mapField (RingHom.id K) c = c := by
   induction c using GenusZeroModuli.inductionOn with | h p =>
   rw [mapField_mk]; congr 1; ext i; simp [PaperLib.OnePoint.mapRingHom_id]
+
 theorem mapField_comp (ψ : L →+* M) (φ : K →+* L) (c : GenusZeroModuli K I) :
     mapField (ψ.comp φ) c = mapField ψ (mapField φ c) := by
   induction c using GenusZeroModuli.inductionOn with | h p =>
@@ -407,11 +430,14 @@ theorem forget_mapField (φ : K →+* L) (f : J → I) (hf : Function.Injective 
     (c : GenusZeroModuli K I) :
     forget f hf (mapField φ c) = mapField φ (forget f hf c) := by
   induction c using GenusZeroModuli.inductionOn with | h p => rfl
+
 theorem reindex_mapField (φ : K →+* L) (e : J ≃ I) (c : GenusZeroModuli K I) :
     reindex e (mapField φ c) = mapField φ (reindex e c) := forget_mapField φ e e.injective c
+
 theorem forgetFinset_mapField (φ : K →+* L) (S : Finset I) (c : GenusZeroModuli K I) :
     forgetFinset S (mapField φ c) = mapField φ (forgetFinset S c) :=
   forget_mapField φ Subtype.val Subtype.val_injective c
+
 theorem forgetProd_mapField {ι : Type*} (φ : K →+* L) (S : ι → Finset I)
     (c : GenusZeroModuli K I) (j : ι) :
     forgetProd S (mapField φ c) j = mapField φ (forgetProd S c j) :=
@@ -432,16 +458,21 @@ variable {K : Type u} [Field K] {J : Type v} {J' : Type w}
 
 @[ext] theorem ext {x y : PuncturedConfigSpace K J} (h : ∀ j, x.1 j = y.1 j) : x = y :=
   Subtype.ext (funext h)
+
 theorem coe_injective :
     Function.Injective (Subtype.val : PuncturedConfigSpace K J → (J → K)) := Subtype.val_injective
+
 theorem injective (x : PuncturedConfigSpace K J) : Function.Injective x.1 := x.2.1
+
 theorem ne_zero (x : PuncturedConfigSpace K J) (j : J) : x.1 j ≠ 0 := (x.2.2 j).1
+
 theorem ne_one (x : PuncturedConfigSpace K J) (j : J) : x.1 j ≠ 1 := (x.2.2 j).2
 
 /-- Contravariant restriction of a punctured configuration along an injection `f : J' → J`. -/
 @[expose] def restrict (f : J' → J) (hf : Function.Injective f) (x : PuncturedConfigSpace K J) :
     PuncturedConfigSpace K J' :=
   ⟨x.1 ∘ f, x.injective.comp hf, fun j' ↦ x.2.2 (f j')⟩
+
 @[simp, grind =] lemma restrict_apply_val (f : J' → J) (hf : Function.Injective f)
     (x : PuncturedConfigSpace K J) (j' : J') : (restrict f hf x).1 j' = x.1 (f j') := rfl
 
@@ -455,10 +486,13 @@ induced by `e : J' ≃ J`. -/
 
 @[simp, grind =] lemma reindex_apply_val (e : J' ≃ J) (x : PuncturedConfigSpace K J) (j' : J') :
     (reindex e x).1 j' = x.1 (e j') := rfl
+
 @[simp, grind =] theorem reindex_refl :
     reindex (K := K) (Equiv.refl J) = Equiv.refl _ := by ext x j; rfl
+
 theorem reindex_trans {J₁ J₂ J₃ : Type*} (e₁ : J₁ ≃ J₂) (e₂ : J₂ ≃ J₃) :
     reindex (K := K) (e₁.trans e₂) = (reindex e₂).trans (reindex e₁) := by ext x j; rfl
+
 @[simp, grind =] theorem reindex_symm (e : J' ≃ J) :
     (reindex (K := K) e).symm = reindex e.symm := rfl
 
@@ -471,14 +505,18 @@ homomorphism `φ : K →+* L`. -/
 
 @[simp, grind =] lemma mapField_apply_val {L : Type*} [Field L] (φ : K →+* L)
     (x : PuncturedConfigSpace K J) (j : J) : (mapField φ x).1 j = φ (x.1 j) := rfl
+
 @[simp, grind =] theorem mapField_id (x : PuncturedConfigSpace K J) :
     mapField (RingHom.id K) x = x := ext fun _ ↦ rfl
+
 theorem mapField_comp {L M : Type*} [Field L] [Field M] (ψ : L →+* M) (φ : K →+* L)
     (x : PuncturedConfigSpace K J) :
     mapField (ψ.comp φ) x = mapField ψ (mapField φ x) := ext fun _ ↦ rfl
+
 theorem mapField_injective {L : Type*} [Field L] (φ : K →+* L) :
     Function.Injective (mapField (J := J) φ) :=
   fun _ _ h ↦ ext fun j ↦ φ.injective (congrArg (fun z : PuncturedConfigSpace L J ↦ z.1 j) h)
+
 theorem reindex_mapField {L : Type*} [Field L] (φ : K →+* L) (e : J' ≃ J)
     (x : PuncturedConfigSpace K J) :
     reindex e (mapField φ x) = mapField φ (reindex e x) := ext fun _ ↦ rfl
@@ -619,14 +657,17 @@ variable {K : Type u} [Field K] {I : Type v}
 @[simp, grind =] theorem gaugeConfig_apply_zero (i₀ i₁ i₂ : I)
     (x : PuncturedConfigSpace K {i : I // i ≠ i₀ ∧ i ≠ i₁ ∧ i ≠ i₂}) :
     gaugeConfig i₀ i₁ i₂ x i₀ = ((0 : K) : _root_.OnePoint K) := by classical simp [gaugeConfig]
+
 @[simp, grind =] theorem gaugeConfig_apply_one {i₀ i₁ i₂ : I} (h01 : i₀ ≠ i₁)
     (x : PuncturedConfigSpace K {i : I // i ≠ i₀ ∧ i ≠ i₁ ∧ i ≠ i₂}) :
     gaugeConfig i₀ i₁ i₂ x i₁ = ((1 : K) : _root_.OnePoint K) := by
   classical simp [gaugeConfig, h01.symm]
+
 @[simp, grind =] theorem gaugeConfig_apply_two {i₀ i₁ i₂ : I} (h02 : i₀ ≠ i₂) (h12 : i₁ ≠ i₂)
     (x : PuncturedConfigSpace K {i : I // i ≠ i₀ ∧ i ≠ i₁ ∧ i ≠ i₂}) :
     gaugeConfig i₀ i₁ i₂ x i₂ = _root_.OnePoint.infty := by
   classical simp [gaugeConfig, h02.symm, h12.symm]
+
 @[simp, grind =] theorem gaugeConfig_apply_rest (i₀ i₁ i₂ : I)
     (x : PuncturedConfigSpace K {i : I // i ≠ i₀ ∧ i ≠ i₁ ∧ i ≠ i₂})
     (j : {i : I // i ≠ i₀ ∧ i ≠ i₁ ∧ i ≠ i₂}) :
@@ -1011,6 +1052,7 @@ variable {I : Type v}
 
 /-- Two-by-two determinant bracket `u 0 * v 1 - u 1 * v 0` on `Fin 2 → R`. -/
 @[expose] def det2 {R : Type*} [CommRing R] (u v : Fin 2 → R) : R := u 0 * v 1 - u 1 * v 0
+
 lemma det2_def {R : Type*} [CommRing R] (u v : Fin 2 → R) :
     det2 u v = u 0 * v 1 - u 1 * v 0 := rfl
 
@@ -1032,10 +1074,13 @@ the `(0, 1, ∞)`-gauge normalization: `i₀ ↦ ![0, 1]`, `i₁ ↦ ![1, 1]`, `
 
 @[simp, grind =] theorem gaugeHomCoord_zero (i₀ i₁ i₂ : I) :
     gaugeHomCoord i₀ i₁ i₂ i₀ = ![0, 1] := by classical simp [gaugeHomCoord]
+
 @[simp, grind =] theorem gaugeHomCoord_one {i₀ i₁ i₂ : I} (h01 : i₀ ≠ i₁) :
     gaugeHomCoord i₀ i₁ i₂ i₁ = ![1, 1] := by classical simp [gaugeHomCoord, h01.symm]
+
 @[simp, grind =] theorem gaugeHomCoord_two {i₀ i₁ i₂ : I} (h02 : i₀ ≠ i₂) (h12 : i₁ ≠ i₂) :
     gaugeHomCoord i₀ i₁ i₂ i₂ = ![1, 0] := by classical simp [gaugeHomCoord, h02.symm, h12.symm]
+
 @[simp, grind =] theorem gaugeHomCoord_rest (i₀ i₁ i₂ : I)
     (j : {i : I // i ≠ i₀ ∧ i ≠ i₁ ∧ i ≠ i₂}) :
     gaugeHomCoord i₀ i₁ i₂ j.1 = ![MvPolynomial.X j, 1] := by
@@ -1048,6 +1093,7 @@ the `(0, 1, ∞)`-gauge normalization: `i₀ ↦ ![0, 1]`, `i₁ ↦ ![1, 1]`, `
     MvPolynomial {i : I // i ≠ i₀ ∧ i ≠ i₁ ∧ i ≠ i₂} ℤ :=
   det2 (gaugeHomCoord i₀ i₁ i₂ d) (gaugeHomCoord i₀ i₁ i₂ a) *
     det2 (gaugeHomCoord i₀ i₁ i₂ b) (gaugeHomCoord i₀ i₁ i₂ c)
+
 lemma crossRatioNumPoly_def (i₀ i₁ i₂ a b c d : I) :
     crossRatioNumPoly i₀ i₁ i₂ a b c d =
       det2 (gaugeHomCoord i₀ i₁ i₂ d) (gaugeHomCoord i₀ i₁ i₂ a) *
@@ -1059,6 +1105,7 @@ lemma crossRatioNumPoly_def (i₀ i₁ i₂ a b c d : I) :
     MvPolynomial {i : I // i ≠ i₀ ∧ i ≠ i₁ ∧ i ≠ i₂} ℤ :=
   det2 (gaugeHomCoord i₀ i₁ i₂ d) (gaugeHomCoord i₀ i₁ i₂ c) *
     det2 (gaugeHomCoord i₀ i₁ i₂ b) (gaugeHomCoord i₀ i₁ i₂ a)
+
 lemma crossRatioDenPoly_def (i₀ i₁ i₂ a b c d : I) :
     crossRatioDenPoly i₀ i₁ i₂ a b c d =
       det2 (gaugeHomCoord i₀ i₁ i₂ d) (gaugeHomCoord i₀ i₁ i₂ c) *
@@ -1133,6 +1180,7 @@ private lemma aeval_det2_gaugeHomCoord (i₀ i₁ i₂ : I)
     MvPolynomial.aeval x.1 (det2 (gaugeHomCoord i₀ i₁ i₂ a) (gaugeHomCoord i₀ i₁ i₂ b)) =
       det2 (evalGaugeVec i₀ i₁ i₂ x a) (evalGaugeVec i₀ i₁ i₂ x b) := by
   simp [det2_def, evalGaugeVec]
+
 /-- On every point `x : PuncturedConfigSpace K Rest` and `a ≠ b`, `c ≠ d`, the cross-ratio
 denominator polynomial does not vanish. -/
 theorem aeval_crossRatioDenPoly_ne_zero {i₀ i₁ i₂ : I}
@@ -1143,6 +1191,7 @@ theorem aeval_crossRatioDenPoly_ne_zero {i₀ i₁ i₂ : I}
   rw [crossRatioDenPoly_def, map_mul, aeval_det2_gaugeHomCoord, aeval_det2_gaugeHomCoord]
   exact mul_ne_zero (det2_evalGaugeVec_ne_zero h01 h02 h12 x hcd.symm)
     (det2_evalGaugeVec_ne_zero h01 h02 h12 x hab.symm)
+
 /-- On every point `x : PuncturedConfigSpace K Rest` and `a ≠ d`, `b ≠ c`, the cross-ratio
 numerator polynomial does not vanish. -/
 theorem aeval_crossRatioNumPoly_ne_zero {i₀ i₁ i₂ : I}
@@ -1153,6 +1202,7 @@ theorem aeval_crossRatioNumPoly_ne_zero {i₀ i₁ i₂ : I}
   rw [crossRatioNumPoly_def, map_mul, aeval_det2_gaugeHomCoord, aeval_det2_gaugeHomCoord]
   exact mul_ne_zero (det2_evalGaugeVec_ne_zero h01 h02 h12 x had.symm)
     (det2_evalGaugeVec_ne_zero h01 h02 h12 x hbc)
+
 /-- On every point `x : PuncturedConfigSpace K Rest` and `a ≠ c`, `b ≠ d`, the cross-ratio
 numerator and denominator polynomials take distinct values. -/
 theorem aeval_crossRatioNumPoly_ne_denPoly {i₀ i₁ i₂ : I}
@@ -1166,6 +1216,7 @@ theorem aeval_crossRatioNumPoly_ne_denPoly {i₀ i₁ i₂ : I}
     aeval_det2_gaugeHomCoord, det2_plucker]
   exact mul_ne_zero (det2_evalGaugeVec_ne_zero h01 h02 h12 x hbd.symm)
     (det2_evalGaugeVec_ne_zero h01 h02 h12 x hac)
+
 private theorem crossRatio_eq_det2_div [DecidableEq K] {va vb vc vd : Fin 2 → K}
     (hva : va ≠ 0) (hvb : vb ≠ 0) (hvc : vc ≠ 0) (hvd : vd ≠ 0)
     (hab : det2 vb va ≠ 0) (hac : det2 va vc ≠ 0) (hbc : det2 vb vc ≠ 0) (hdc : det2 vd vc ≠ 0) :

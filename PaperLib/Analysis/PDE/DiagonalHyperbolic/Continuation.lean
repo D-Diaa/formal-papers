@@ -63,6 +63,7 @@ def HasLocallyUniformDiagC1Bounds {n : ℕ} (U : Set (Fin n → ℝ)) (t₀ : �
   ∀ Tmax ≥ t₀, ∀ K : Set (Fin n → ℝ), IsCompact K → K ⊆ U →
     ∃ Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ,
       HasUniformDiagC1Bounds U K t₀ Tmax lam g Mlam Llam_x Llam_w Mg Lg_x Lg_w
+
 /-- Defining equation for `HasLocallyUniformDiagC1Bounds`. -/
 theorem hasLocallyUniformDiagC1Bounds_def {n : ℕ} (U : Set (Fin n → ℝ)) (t₀ : ℝ)
     (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)) :
@@ -70,6 +71,7 @@ theorem hasLocallyUniformDiagC1Bounds_def {n : ℕ} (U : Set (Fin n → ℝ)) (t
       (∀ Tmax ≥ t₀, ∀ K : Set (Fin n → ℝ), IsCompact K → K ⊆ U →
         ∃ Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ,
           HasUniformDiagC1Bounds U K t₀ Tmax lam g Mlam Llam_x Llam_w Mg Lg_x Lg_w) := by rfl
+
 theorem hasLocallyUniformDiagC1Bounds_iff {n : ℕ} {U : Set (Fin n → ℝ)} {t₀ : ℝ}
     {lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)} :
     HasLocallyUniformDiagC1Bounds U t₀ lam g ↔
@@ -89,11 +91,13 @@ theorem HasLocallyUniformDiagC1Bounds.mono_time {n : ℕ} {U : Set (Fin n → �
 def IsAdmissibleDiagInit {n : ℕ} (U : Set (Fin n → ℝ)) (u₀ : ℝ → (Fin n → ℝ)) : Prop :=
   ContDiff ℝ 1 u₀ ∧ (∃ K₀ : Set (Fin n → ℝ), IsCompact K₀ ∧ K₀ ⊆ U ∧ ∀ x : ℝ, u₀ x ∈ K₀) ∧
     ∃ B₀ ≥ 0, ∀ x : ℝ, ∀ i : Fin n, |deriv (fun y ↦ u₀ y i) x| ≤ B₀
+
 /-- Defining equation for `IsAdmissibleDiagInit`. -/
 theorem isAdmissibleDiagInit_def {n : ℕ} (U : Set (Fin n → ℝ)) (u₀ : ℝ → (Fin n → ℝ)) :
     IsAdmissibleDiagInit U u₀ =
       (ContDiff ℝ 1 u₀ ∧ (∃ K₀ : Set (Fin n → ℝ), IsCompact K₀ ∧ K₀ ⊆ U ∧ ∀ x : ℝ, u₀ x ∈ K₀) ∧
         ∃ B₀ ≥ 0, ∀ x : ℝ, ∀ i : Fin n, |deriv (fun y ↦ u₀ y i) x| ≤ B₀) := by rfl
+
 theorem isAdmissibleDiagInit_iff {n : ℕ} {U : Set (Fin n → ℝ)}
     {u₀ : ℝ → (Fin n → ℝ)} :
     IsAdmissibleDiagInit U u₀ ↔
@@ -219,6 +223,7 @@ def diagMaxLifespan {n : ℕ} (U : Set (Fin n → ℝ))
     (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)) (u₀ : ℝ → (Fin n → ℝ)) (t₀ : ℝ) : ℝ≥0∞ :=
   sSup ((fun T : ℝ ↦ ENNReal.ofReal (T - t₀)) ''
     {T : ℝ | ∃ u, IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ T u})
+
 /-- Defining equation for `diagMaxLifespan`. -/
 theorem diagMaxLifespan_def {n : ℕ} (U : Set (Fin n → ℝ))
     (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)) (u₀ : ℝ → (Fin n → ℝ)) (t₀ : ℝ) :
@@ -233,6 +238,7 @@ def diagMaxSol {n : ℕ} (U : Set (Fin n → ℝ))
   classical
   exact if h : ∃ T u, t ∈ Icc t₀ T ∧ IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ T u then
     h.choose_spec.choose t x else u₀ x
+
 /-- Defining equation for `diagMaxSol`. -/
 theorem diagMaxSol_def {n : ℕ} (U : Set (Fin n → ℝ))
     (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)) (u₀ : ℝ → (Fin n → ℝ)) (t₀ t x : ℝ) :

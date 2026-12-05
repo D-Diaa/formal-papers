@@ -70,6 +70,7 @@ def IsSymmetricBoxStep (d m : ℕ) (μ : Measure (Fin d → ℤ)) : Prop :=
     μ {x : Fin d → ℤ | intLInfNorm x ≠ m} = 0 ∧
     (∀ σ : Fin d → Bool, μ.map (flipCoords σ) = μ) ∧
     (∀ π : Equiv.Perm (Fin d), μ.map (fun x i ↦ x (π i)) = μ)
+
 /-- Definitional expansion of `IsSymmetricBoxStep`. -/
 theorem isSymmetricBoxStep_def (d m : ℕ) (μ : Measure (Fin d → ℤ)) :
     IsSymmetricBoxStep d m μ =
@@ -77,6 +78,7 @@ theorem isSymmetricBoxStep_def (d m : ℕ) (μ : Measure (Fin d → ℤ)) :
         μ {x : Fin d → ℤ | intLInfNorm x ≠ m} = 0 ∧
         (∀ σ : Fin d → Bool, μ.map (flipCoords σ) = μ) ∧
         (∀ π : Equiv.Perm (Fin d), μ.map (fun x i ↦ x (π i)) = μ)) := (rfl)
+
 @[simp, grind =]
 theorem isSymmetricBoxStep_iff {d m : ℕ} {μ : Measure (Fin d → ℤ)} :
     IsSymmetricBoxStep d m μ ↔
@@ -84,26 +86,33 @@ theorem isSymmetricBoxStep_iff {d m : ℕ} {μ : Measure (Fin d → ℤ)} :
         μ {x : Fin d → ℤ | intLInfNorm x ≠ m} = 0 ∧
         (∀ σ : Fin d → Bool, μ.map (flipCoords σ) = μ) ∧
         (∀ π : Equiv.Perm (Fin d), μ.map (fun x i ↦ x (π i)) = μ) := Iff.rfl
+
 /-- Every symmetric box-step measure is a probability measure. -/
 theorem IsSymmetricBoxStep.isProbabilityMeasure {d m : ℕ} {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) : IsProbabilityMeasure μ := hμ.1
+
 /-- A symmetric box-step measure assigns zero mass outside the `ℓ_∞`-sphere of radius `m`. -/
 theorem IsSymmetricBoxStep.measure_intLInfNorm_ne {d m : ℕ} {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) : μ {x : Fin d → ℤ | intLInfNorm x ≠ m} = 0 := hμ.2.1
+
 /-- Under a symmetric box-step measure of radius `m`, almost every increment has `ℓ_∞` norm `m`. -/
 theorem IsSymmetricBoxStep.ae_intLInfNorm_eq {d m : ℕ} {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) : ∀ᵐ x ∂μ, intLInfNorm x = m := ae_iff.mpr hμ.2.1
+
 /-- Coordinate sign-flip invariance of a symmetric box-step measure. -/
 theorem IsSymmetricBoxStep.map_flipCoords {d m : ℕ} {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) (σ : Fin d → Bool) : μ.map (flipCoords σ) = μ := hμ.2.2.1 σ
+
 /-- Coordinate permutation invariance of a symmetric box-step measure. -/
 theorem IsSymmetricBoxStep.map_perm {d m : ℕ} {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) (π : Equiv.Perm (Fin d)) :
     μ.map (fun x i ↦ x (π i)) = μ := hμ.2.2.2 π
+
 private lemma real_abs_coord_le {d r : ℕ} {x : Fin d → ℤ} (hx : intLInfNorm x ≤ r) (i : Fin d) :
     |(x i : ℝ)| ≤ (r : ℝ) := by
   have hnat : (x i).natAbs ≤ r := (natAbs_le_intLInfNorm x i).trans hx
   rw [← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast]; exact_mod_cast hnat
+
 /-- Coordinate projections are integrable under any symmetric box-step measure. -/
 theorem IsSymmetricBoxStep.integrable_coord {d m : ℕ} {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) (i : Fin d) :
@@ -112,6 +121,7 @@ theorem IsSymmetricBoxStep.integrable_coord {d m : ℕ} {μ : Measure (Fin d →
   refine Integrable.of_bound Measurable.of_discrete.aestronglyMeasurable (m : ℝ) ?_
   filter_upwards [hμ.ae_intLInfNorm_eq] with x hx
   simpa [Real.norm_eq_abs] using real_abs_coord_le hx.le i
+
 /-- Pairwise coordinate products are integrable under any symmetric box-step measure. -/
 theorem IsSymmetricBoxStep.integrable_coord_mul {d m : ℕ} {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) (i j : Fin d) :
@@ -122,11 +132,13 @@ theorem IsSymmetricBoxStep.integrable_coord_mul {d m : ℕ} {μ : Measure (Fin d
   rw [Real.norm_eq_abs, abs_mul, sq]
   exact mul_le_mul (real_abs_coord_le hx.le i) (real_abs_coord_le hx.le j)
     (abs_nonneg _) (Nat.cast_nonneg m)
+
 /-- Squared coordinate projections are integrable under any symmetric box-step measure. -/
 theorem IsSymmetricBoxStep.integrable_coord_sq {d m : ℕ} {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) (i : Fin d) :
     Integrable (fun x : Fin d → ℤ ↦ (x i : ℝ) ^ 2) μ := by
   simpa only [sq] using hμ.integrable_coord_mul i i
+
 /-- Every coordinate projection has zero mean under a symmetric box-step measure. -/
 theorem integral_coord_eq_zero {d m : ℕ} {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) (i : Fin d) : ∫ x, (x i : ℝ) ∂μ = 0 := by
@@ -139,6 +151,7 @@ theorem integral_coord_eq_zero {d m : ℕ} {μ : Measure (Fin d → ℤ)}
       _ = ∫ x, -(x i : ℝ) ∂μ := by simp [flipCoords_apply]
       _ = -(∫ x, (x i : ℝ) ∂μ) := integral_neg _
   linarith
+
 /-- Distinct coordinate projections are uncorrelated under a symmetric box-step measure. -/
 theorem integral_coord_mul_eq_zero {d m : ℕ} {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) {i j : Fin d} (hij : i ≠ j) :
@@ -156,13 +169,16 @@ theorem integral_coord_mul_eq_zero {d m : ℕ} {μ : Measure (Fin d → ℤ)}
             simp [σ, flipCoords_apply, hij.symm])
       _ = -(∫ x, (x i : ℝ) * (x j : ℝ) ∂μ) := integral_neg _
   linarith
+
 /-- Coordinate second moment `∫ x, (x 0 : ℝ) ^ 2 ∂μ` of a step measure on `Fin d → ℤ` for
 `d ≥ 1` (`[NeZero d]`). -/
 def coordSecondMoment {d : ℕ} [NeZero d] (μ : Measure (Fin d → ℤ)) : ℝ :=
   ∫ x, (x 0 : ℝ) ^ 2 ∂μ
+
 /-- Definitional expansion of `coordSecondMoment`. -/
 theorem coordSecondMoment_def {d : ℕ} [NeZero d] (μ : Measure (Fin d → ℤ)) :
     coordSecondMoment μ = ∫ x, (x 0 : ℝ) ^ 2 ∂μ := (rfl)
+
 /-- Under a symmetric box-step measure, every coordinate has second moment `coordSecondMoment μ`. -/
 theorem integral_coord_sq_eq_coordSecondMoment {d m : ℕ} [NeZero d] {μ : Measure (Fin d → ℤ)}
     (hμ : IsSymmetricBoxStep d m μ) (i : Fin d) :
@@ -173,6 +189,7 @@ theorem integral_coord_sq_eq_coordSecondMoment {d m : ℕ} [NeZero d] {μ : Meas
     Measurable.of_discrete.aemeasurable Measurable.of_discrete.aestronglyMeasurable
   rw [hμ.map_perm] at hmap
   simpa [coordSecondMoment_def] using hmap.symm
+
 /-- Uniform lower bound `m² / d ≤ coordSecondMoment μ` for any symmetric box-step measure of
 radius `m` in dimension `d ≥ 1`. -/
 theorem div_le_coordSecondMoment {d m : ℕ} [NeZero d] {μ : Measure (Fin d → ℤ)}
@@ -197,6 +214,7 @@ theorem div_le_coordSecondMoment {d m : ℕ} [NeZero d] {μ : Measure (Fin d →
           integral_finsetSum Finset.univ fun i _ ↦ hμ.integrable_coord_sq i
       _ = (d : ℝ) * coordSecondMoment μ := by simp [integral_coord_sq_eq_coordSecondMoment hμ]
   exact (div_le_iff₀ hd_pos).mpr (by linarith)
+
 /-- Uniform upper bound `coordSecondMoment μ ≤ m²` for any symmetric box-step measure of radius
 `m` in dimension `d ≥ 1`. -/
 theorem coordSecondMoment_le {d m : ℕ} [NeZero d] {μ : Measure (Fin d → ℤ)}
@@ -210,6 +228,7 @@ theorem coordSecondMoment_le {d m : ℕ} [NeZero d] {μ : Measure (Fin d → ℤ
           rw [← sq_abs (x 0 : ℝ)]
           exact pow_le_pow_left₀ (abs_nonneg _) (real_abs_coord_le hx.le 0) 2)
     _ = (m : ℝ) ^ 2 := by simp
+
 private lemma uniformOn_map_equiv {α : Type*} [Finite α] [MeasurableSpace α]
     [DiscreteMeasurableSpace α] (e : α ≃ α) :
     (uniformOn (Set.univ : Set α)).map e = uniformOn (Set.univ : Set α) := by
@@ -218,6 +237,7 @@ private lemma uniformOn_map_equiv {α : Type*} [Finite α] [MeasurableSpace α]
   rw [Measure.map_apply Measurable.of_discrete hs, uniformOn_univ, uniformOn_univ,
     Measure.count_apply (hs.preimage Measurable.of_discrete), Measure.count_apply hs]
   congr 1; rw [← e.image_symm_eq_preimage, e.symm.injective.encard_image]
+
 private lemma intLInfNorm_latticeSignedBasis (d : ℕ) (p : Fin d × Bool) :
     intLInfNorm (latticeSignedBasis d p) = 1 := by
   rcases p with ⟨i, b⟩
@@ -227,6 +247,7 @@ private lemma intLInfNorm_latticeSignedBasis (d : ℕ) (p : Fin d × Bool) :
     · simp [latticeSignedBasis_apply, hj]
   · have h := natAbs_le_intLInfNorm (latticeSignedBasis d (i, b)) i
     cases b <;> simpa [latticeSignedBasis_apply] using h
+
 /-- Positive witness: `latticeStepMeasure d` is a symmetric box step of radius `1` for `d ≥ 1`. -/
 theorem isSymmetricBoxStep_latticeStepMeasure (d : ℕ) [NeZero d] :
     IsSymmetricBoxStep d 1 (latticeStepMeasure d) := by
@@ -255,6 +276,7 @@ theorem isSymmetricBoxStep_latticeStepMeasure (d : ℕ) [NeZero d] :
     by_cases hj : j = π.symm i
     · simp [hj]
     · simp [hj, mt (Equiv.eq_symm_apply π).mpr hj]
+
 /-- Negative witness: for `d ≥ 1` and `m ≥ 1`, the Dirac mass at `m e_0` fails
 `IsSymmetricBoxStep d m`. -/
 theorem not_isSymmetricBoxStep_dirac {d m : ℕ} [NeZero d] (hm : 1 ≤ m) :
@@ -274,25 +296,31 @@ section StoppedPos
 time `k : ℕ`, defined as `ω (min (boxExitTime B ω) (k : ℕ∞)).toNat`. -/
 def stoppedPos {V : Type*} (B : Set V) (k : ℕ) (ω : ℕ → V) : V :=
   ω (min (boxExitTime B ω) (k : ℕ∞)).toNat
+
 /-- Definitional expansion of `stoppedPos`. -/
 theorem stoppedPos_def {V : Type*} (B : Set V) (k : ℕ) (ω : ℕ → V) :
     stoppedPos B k ω = ω (min (boxExitTime B ω) (k : ℕ∞)).toNat := (rfl)
+
 /-- At time `0`, `stoppedPos B 0 ω` equals the initial position `ω 0`. -/
 @[simp, grind =]
 theorem stoppedPos_zero {V : Type*} (B : Set V) (ω : ℕ → V) :
     stoppedPos B 0 ω = ω 0 := by simp [stoppedPos_def]
+
 /-- Once `boxExitTime B ω ≤ k`, `stoppedPos B k ω` stays frozen at `ω (boxExitTime B ω).toNat`. -/
 theorem stoppedPos_eq_of_le {V : Type*} (B : Set V) {k : ℕ} {ω : ℕ → V}
     (h : boxExitTime B ω ≤ (k : ℕ∞)) : stoppedPos B k ω = ω (boxExitTime B ω).toNat := by
   rw [stoppedPos_def, min_eq_left h]
+
 /-- Before exit (`k ≤ boxExitTime B ω`), `stoppedPos B k ω` equals `ω k`. -/
 theorem stoppedPos_eq_of_le_boxExitTime {V : Type*} (B : Set V) {k : ℕ} {ω : ℕ → V}
     (h : (k : ℕ∞) ≤ boxExitTime B ω) : stoppedPos B k ω = ω k := by
   rw [stoppedPos_def, min_eq_right h, ENat.toNat_natCast]
+
 /-- Strictly before exit (`k < boxExitTime B ω`), `stoppedPos B k ω` equals `ω k`. -/
 theorem stoppedPos_eq_of_lt {V : Type*} (B : Set V) {k : ℕ} {ω : ℕ → V}
     (h : (k : ℕ∞) < boxExitTime B ω) : stoppedPos B k ω = ω k :=
   stoppedPos_eq_of_le_boxExitTime B h.le
+
 /-- One-step increment of `stoppedPos` in an additive group: equals `ω (k + 1) - ω k` when
 `k < boxExitTime B ω` and `0` otherwise. -/
 theorem stoppedPos_succ_sub {V : Type*} [AddGroup V] (B : Set V) (k : ℕ) (ω : ℕ → V) :
@@ -306,10 +334,12 @@ theorem stoppedPos_succ_sub {V : Type*} [AddGroup V] (B : Set V) (k : ℕ) (ω :
   · have hle : boxExitTime B ω ≤ (k : ℕ∞) := le_of_not_gt h
     rw [ite_eq_right h, stoppedPos_eq_of_le B (hle.trans (by exact_mod_cast Nat.le_succ k)),
       stoppedPos_eq_of_le B hle, sub_self]
+
 private lemma measurable_min_boxExitTime_toNat {V : Type*} [MeasurableSpace V] {B : Set V}
     (hB : MeasurableSet B) (k : ℕ) :
     Measurable fun ω : ℕ → V ↦ (min (boxExitTime B ω) (k : ℕ∞)).toNat :=
   (measurable_of_countable fun t : ℕ∞ ↦ (min t (k : ℕ∞)).toNat).comp (measurable_boxExitTime hB)
+
 /-- Measurability of `stoppedPos B k` for any measurable set `B` on a discrete measurable space. -/
 theorem measurable_stoppedPos {V : Type*} [MeasurableSpace V] [DiscreteMeasurableSpace V]
     {B : Set V} (hB : MeasurableSet B) (k : ℕ) : Measurable (stoppedPos B k) := by
@@ -320,6 +350,7 @@ theorem measurable_stoppedPos {V : Type*} [MeasurableSpace V] [DiscreteMeasurabl
   exact MeasurableSet.iUnion fun j ↦
     ((measurableSet_singleton j).preimage (measurable_min_boxExitTime_toNat hB k)).inter
       (MeasurableSet.of_discrete.preimage (measurable_pi_apply j))
+
 /-- Pathwise `ℓ_∞`-norm bound for `stoppedPos`: if `intLInfNorm (ω 0) ≤ n` and every step before
 time `k` has `ℓ_∞` norm at most `m`, then `intLInfNorm (stoppedPos {x | intLInfNorm x ≤ n} k ω) ≤
 n + m`. -/
@@ -368,6 +399,7 @@ private lemma ae_step_intLInfNorm_eq {d m : ℕ} {μ : Measure (Fin d → ℤ)} 
     show (fun z : Fin d → ℤ ↦ x + z) ⁻¹' (Prod.mk x ⁻¹' S) = {z | intLInfNorm z ≠ m} by
       ext z; simp [S]]
   exact hμ.measure_intLInfNorm_ne
+
 private lemma intLInfNorm_exit_le_of_step {d n m : ℕ} {ω : ℕ → (Fin d → ℤ)}
     (h0 : intLInfNorm (ω 0) ≤ n + m)
     (hstep : ∀ k : ℕ, intLInfNorm (ω (k + 1) - ω k) ≤ m) :
@@ -384,6 +416,7 @@ private lemma intLInfNorm_exit_le_of_step {d n m : ℕ} {ω : ℕ → (Fin d →
       have hj_in : intLInfNorm (ω j) ≤ n := (lt_boxExitTime_iff B ω j).mp hj_lt j le_rfl
       rw [show ω (j + 1) = ω j + (ω (j + 1) - ω j) by abel]
       exact (intLInfNorm_add_le _ _).trans (Nat.add_le_add hj_in (hstep j))
+
 private lemma ae_intLInfNorm_exit_le {d m n : ℕ} {μ : Measure (Fin d → ℤ)} [IsProbabilityMeasure μ]
     (hμ : IsSymmetricBoxStep d m μ) {u : Fin d → ℤ} (hu : intLInfNorm u ≤ n + m) :
     ∀ᵐ ω ∂(markovChainLaw (Measure.dirac u) (Measure.additiveWalk μ)),
@@ -391,6 +424,7 @@ private lemma ae_intLInfNorm_exit_le {d m n : ℕ} {μ : Measure (Fin d → ℤ)
   filter_upwards [markovChainLaw_dirac_ae_apply_zero (Measure.additiveWalk μ) u,
     ae_step_intLInfNorm_eq hμ u] with ω h0 hstep
   exact intLInfNorm_exit_le_of_step (h0 ▸ hu) fun k ↦ (hstep k).le
+
 private lemma measurable_eval_boxExitTime_toNat {V : Type*} [MeasurableSpace V]
     [DiscreteMeasurableSpace V] {B : Set V} (hB : MeasurableSet B) :
     Measurable fun ω : ℕ → V ↦ ω (boxExitTime B ω).toNat := by
@@ -403,6 +437,7 @@ private lemma measurable_eval_boxExitTime_toNat {V : Type*} [MeasurableSpace V]
   exact MeasurableSet.iUnion fun k ↦
     ((measurableSet_singleton k).preimage ht).inter
       (MeasurableSet.of_discrete.preimage (measurable_pi_apply k))
+
 private lemma measurableSet_lt_boxExitTime {V : Type*} [MeasurableSpace V] {B : Set V}
     (hB : MeasurableSet B) (k : ℕ) :
     MeasurableSet {ω : ℕ → V | (k : ℕ∞) < boxExitTime B ω} := by
@@ -411,6 +446,7 @@ private lemma measurableSet_lt_boxExitTime {V : Type*} [MeasurableSpace V] {B : 
     ext ω; simp only [Set.mem_ofPred_eq, lt_boxExitTime_iff, le_boxExitTime_iff]
     exact ⟨fun h j hj ↦ h j (Nat.lt_succ_iff.mp hj), fun h j hj ↦ h j (Nat.lt_succ_of_le hj)⟩]
   exact measurableSet_le_boxExitTime hB (k + 1)
+
 private lemma enat_toENNReal_eq_tsum (t : ℕ∞) :
     t.toENNReal = ∑' k : ℕ, if (k : ℕ∞) < t then (1 : ℝ≥0∞) else 0 := by
   cases t with
@@ -427,6 +463,7 @@ private lemma enat_toENNReal_eq_tsum (t : ℕ∞) :
     simp only [ENat.toENNReal_coe, Nat.cast_lt]
     rw [tsum_eq_sum (s := Finset.range r) fun k hk ↦ by rw [Finset.mem_range] at hk; simp [hk],
       Finset.sum_congr rfl fun k hk ↦ ite_eq_left (Finset.mem_range.mp hk)]; simp
+
 private lemma ae_stoppedPos_coord_sq_le {d m n : ℕ} [NeZero d] {μ : Measure (Fin d → ℤ)}
     [IsProbabilityMeasure μ] (hμ : IsSymmetricBoxStep d m μ) {u : Fin d → ℤ}
     (hu : intLInfNorm u ≤ n) (j : ℕ) :
@@ -439,6 +476,7 @@ private lemma ae_stoppedPos_coord_sq_le {d m n : ℕ} [NeZero d] {μ : Measure (
   have habs : |(stoppedPos {x : Fin d → ℤ | intLInfNorm x ≤ n} j ω 0 : ℝ)| ≤ (n : ℝ) + (m : ℝ) := by
     simpa [Nat.cast_add] using real_abs_coord_le hnorm 0
   rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) habs 2
+
 private lemma integrable_stoppedPos_coord_sq {d m n : ℕ} [NeZero d] {μ : Measure (Fin d → ℤ)}
     [IsProbabilityMeasure μ] (hμ : IsSymmetricBoxStep d m μ) {u : Fin d → ℤ}
     (hu : intLInfNorm u ≤ n) (j : ℕ) :
@@ -451,6 +489,7 @@ private lemma integrable_stoppedPos_coord_sq {d m n : ℕ} [NeZero d] {μ : Meas
     (((n : ℝ) + (m : ℝ)) ^ 2)
     ((ae_stoppedPos_coord_sq_le hμ hu j).mono fun _ h ↦ by
       rwa [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)])
+
 private lemma integral_stoppedPos_sq_step {d m n : ℕ} [NeZero d] {μ : Measure (Fin d → ℤ)}
     [IsProbabilityMeasure μ] (hμ : IsSymmetricBoxStep d m μ) {u : Fin d → ℤ}
     (hu : intLInfNorm u ≤ n) (k : ℕ) :
@@ -530,6 +569,7 @@ private lemma integral_stoppedPos_sq_step {d m n : ℕ} [NeZero d] {μ : Measure
         congr 2; ext ω
         simp only [Set.mem_preimage, Set.mem_ofPred_eq, lt_boxExitTime_iff, stay, πk]
         exact ⟨fun h j hj ↦ h ⟨j, Nat.lt_succ_of_le hj⟩, fun h j ↦ h j.1 (Nat.lt_succ_iff.mp j.2)⟩
+
 /-- **Uniform quadratic mean exit-time bound**: for a symmetric box-step measure `μ` of radius
 `m ≥ 1` in dimension `d ≥ 1` and any starting vertex `u` in the closed `ℓ_∞`-box of radius `n`,
 the expected exit time from `{x | intLInfNorm x ≤ n}` is at most `d * ((n + m) / m) ^ 2`. -/
@@ -583,6 +623,7 @@ theorem mean_boxExitTime_le {d m n : ℕ} [NeZero d] (hm : 1 ≤ m) {μ : Measur
         rw [ENNReal.ofReal_sum_of_nonneg fun k _ ↦ measureReal_nonneg]
         exact Finset.sum_congr rfl fun k _ ↦ (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm]
   exact ENNReal.ofReal_le_ofReal (hfin_sum N)
+
 /-- Almost-sure finiteness of the box exit time for any symmetric box-step walk of radius `m ≥ 1`
 started inside the closed `ℓ_∞`-box of radius `n`. -/
 theorem ae_boxExitTime_lt_top {d m n : ℕ} [NeZero d] (hm : 1 ≤ m) {μ : Measure (Fin d → ℤ)}
@@ -594,6 +635,7 @@ theorem ae_boxExitTime_lt_top {d m n : ℕ} [NeZero d] (hm : 1 ≤ m) {μ : Meas
       (measurable_boxExitTime MeasurableSet.of_discrete))
     (ne_of_lt (lt_of_le_of_lt (mean_boxExitTime_le hm hμ hu) ENNReal.ofReal_lt_top))).mono
     fun _ hω ↦ ENat.toENNReal_lt_top.mp hω
+
 /-- Real-valued Bochner-integral form of the uniform quadratic mean exit-time bound. -/
 theorem integral_toNat_boxExitTime_le {d m n : ℕ} [NeZero d] (hm : 1 ≤ m)
     {μ : Measure (Fin d → ℤ)} [IsProbabilityMeasure μ] (hμ : IsSymmetricBoxStep d m μ)
@@ -627,6 +669,7 @@ private lemma one_sub_mul_le_pow_real {x : ℝ} (hx1 : x ≤ 1) (n : ℕ) :
     rw [pow_succ, Nat.cast_add, Nat.cast_one]
     have hmul := mul_le_mul_of_nonneg_right ih (by linarith : 0 ≤ 1 - x)
     nlinarith [mul_nonneg (Nat.cast_nonneg n) (sq_nonneg x)]
+
 private lemma abs_pow_sub_one_le_of_mem_Icc {T k : ℕ} {ε φ : ℝ} (hε0 : 0 ≤ ε)
     (hTε : (T : ℝ) * ε ≤ 1 / 2) (hT1 : 1 ≤ T) (hk : k ≤ T)
     (hφ_lo : 1 - ε ≤ φ) (hφ_hi : φ ≤ 1 + ε) :
@@ -649,6 +692,7 @@ private lemma abs_pow_sub_one_le_of_mem_Icc {T k : ℕ} {ε φ : ℝ} (hε0 : 0 
     (pow_le_pow_of_le_one (by linarith) (by linarith) hk).trans
       (pow_le_pow_left₀ (by linarith) hφ_lo k)
   rw [abs_le]; constructor <;> linarith
+
 /-- **Uniform exponential-weight truncation estimate**: for every `d ≥ 1`, aspect-ratio bound
 `A ≥ 1`, and tolerance `η > 0`, there exist `T ≥ 1` and `ε > 0` with `(1 + ε) ^ T ≤ 2` such that
 for all `m ≥ 1`, `n` with `n / m ≤ A`, all symmetric box-step laws `μ` of radius `m`, all
@@ -782,6 +826,7 @@ private lemma markovChainLaw_latticeWalk_eq (d : ℕ) [NeZero d] (ν : Measure (
     markovChainLaw ν (latticeWalk d) =
       markovChainLaw ν (Measure.additiveWalk (latticeStepMeasure d)) := by
   have h : latticeWalk d = Measure.additiveWalk (latticeStepMeasure d) := latticeWalk_def d; congr
+
 private lemma boxExitTime_eq_of_mem_of_eq_ge {V : Type*} (B : Set V) {N : ℕ} {ω₁ ω₂ : ℕ → V}
     (h1 : ∀ k ≤ N, ω₁ k ∈ B) (h2 : ∀ k ≤ N, ω₂ k ∈ B) (heq : ∀ k ≥ N, ω₁ k = ω₂ k) :
     boxExitTime B ω₁ = boxExitTime B ω₂ := by
@@ -800,6 +845,7 @@ private lemma boxExitTime_eq_of_mem_of_eq_ge {V : Type*} (B : Set V) {N : ℕ} {
   · by_cases hkN : k ≤ N
     · exact h1 k hkN
     · rw [heq k (by omega)]; exact (le_boxExitTime_iff B ω₂ r).mp hr k hk
+
 private lemma map_uniformOn_eq_lazyWalkStepMeasure {d : ℕ} [NeZero d] {q : ℝ}
     {stepVal : Fin d × Bool → ℤ}
     (hval : ∀ p, stepVal p = -1 ∨ stepVal p = 0 ∨ stepVal p = 1)
@@ -831,6 +877,7 @@ private lemma map_uniformOn_eq_lazyWalkStepMeasure {d : ℕ} [NeZero d] {q : ℝ
           Finset.filter_eq_empty_iff.mpr fun p _ hp ↦ by rcases hval p with h | h | h <;> omega
         rw [hempty, Finset.card_empty, Nat.cast_zero, zero_div, ENNReal.ofReal_zero,
           lazyWalkStepMeasure_singleton_of_not_mem hzm1 hz0 hz1]
+
 private lemma srw_coupling_exit_diff_le {d R L : ℕ} [NeZero d] (hRL : R + 2 ≤ L)
     (σ : (Fin d × Bool) ≃ (Fin d × Bool)) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1)
     {δ : Fin d → ℤ} (stepVal : Fin d × Bool → ℤ)
@@ -1029,6 +1076,7 @@ private lemma srw_coupling_exit_diff_le {d R L : ℕ} [NeZero d] (hRL : R + 2 �
         rw [integral_indicator_const _ hmeas_ne, smul_eq_mul, mul_comm]
     _ ≤ 2 / Real.sqrt (q * ((L - R - 1 : ℕ) : ℝ)) * M := by
         have := mul_le_mul_of_nonneg_left hQ_ne hM; linarith
+
 private lemma srw_exit_diff_le_pair {d R L : ℕ} [NeZero d] (hRL : R + 2 ≤ L)
     (i j : Fin d) (b : Bool) (hb : i = j → b = true) {f : (Fin d → ℤ) → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (hf0 : ∀ w, 0 ≤ f w) (hfM : ∀ w, intLInfNorm w ≤ L → f w ≤ M) {u v : Fin d → ℤ}
@@ -1114,6 +1162,7 @@ private lemma srw_exit_diff_le_pair {d R L : ℕ} [NeZero d] (hRL : R + 2 ≤ L)
       (div_le_div_of_nonneg_right (by exact_mod_cast hm_ge1) hd_pos.le) hN_pos.le)
   exact (div_le_div_of_nonneg_left (by norm_num) (Real.sqrt_pos.mpr (by positivity))
     hsqrt_le).trans_eq (by rw [one_div_mul_eq_div, Real.sqrt_div hN_pos.le, div_div_eq_mul_div])
+
 private lemma srw_exit_diff_le_same_parity {d R L : ℕ} [NeZero d] (hRL : R + 2 ≤ L)
     {f : (Fin d → ℤ) → ℝ} {M : ℝ} (hM : 0 ≤ M) (hf0 : ∀ w, 0 ≤ f w)
     (hfM : ∀ w, intLInfNorm w ≤ L → f w ≤ M) {u v : Fin d → ℤ}
@@ -1251,6 +1300,7 @@ private lemma srw_exit_diff_le_same_parity {d R L : ℕ} [NeZero d] (hRL : R + 2
                   v r).natAbs = 0 by simp [pair, Finset.sum_pair hj_ne.symm, hj_ne, hj_ne.symm],
             show ∑ r ∈ pair, (u r - v r).natAbs = 2 by rw [Finset.sum_pair hj_ne.symm, hi, hj]]
           omega
+
 private lemma srw_exit_one_step_markov {d L : ℕ} [NeZero d] (hL1 : 1 ≤ L)
     {f : (Fin d → ℤ) → ℝ} {M : ℝ} (hf0 : ∀ w, 0 ≤ f w)
     (hfM : ∀ w, intLInfNorm w ≤ L → f w ≤ M) {u : Fin d → ℤ} (hu : intLInfNorm u ≤ L - 1) :
@@ -1342,6 +1392,7 @@ private lemma srw_exit_one_step_markov {d L : ℕ} [NeZero d] (hL1 : 1 ≤ L)
           ENNReal.toReal_natCast, one_div]
         congr 1; exact Finset.sum_congr rfl fun i _ ↦
           integral_add_measure (hint_pair i).1 (hint_pair i).2
+
 /-- **Simple random walk exit-law oscillation decay**: for every dimension `d ≥ 1`, inner box
 radius `ℓ ≥ 1`, and tolerance `η > 0`, there exists `L₀ > ℓ` such that for all `L ≥ L₀`, all
 nonnegative functions `f` bounded by `M` on `Λ_L`, and all `u, v ∈ Λ_ℓ`,

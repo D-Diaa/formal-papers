@@ -44,6 +44,7 @@ open _root_.MeasureTheory Set
 private lemma deriv_deriv_conj_real (φ : ℝ → ℂ) (y : ℝ) :
     deriv (deriv (fun s ↦ starRingEnd ℂ (φ s))) y = starRingEnd ℂ (deriv (deriv φ) y) := by
   simp only [← Complex.star_def, deriv.star' (𝕜 := ℝ), deriv.star (𝕜 := ℝ)]
+
 private lemma div_ofReal_sub_norm_sq_parts (u d r : ℝ) (c : ℂ) :
     (((d : ℂ) / ((u : ℂ) - c)) * (r : ℂ) ^ 2).re = d * (u - c.re) / ‖(u : ℂ) - c‖ ^ 2 * r ^ 2 ∧
       (((d : ℂ) / ((u : ℂ) - c)) * (r : ℂ) ^ 2).im = c.im * (d / ‖(u : ℂ) - c‖ ^ 2 * r ^ 2) := by
@@ -52,6 +53,7 @@ private lemma div_ofReal_sub_norm_sq_parts (u d r : ℝ) (c : ℂ) :
     · simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
         Complex.conj_re, Complex.conj_im, Complex.sub_re, Complex.sub_im,
         Complex.normSq_eq_norm_sq]; ring
+
 private lemma integral_pos_of_pos_on_Ioo {a b : ℝ} {g w : ℝ → ℝ} (hab : a < b)
     (hg : ContinuousOn g (Icc a b)) (hw : ContinuousOn w (Icc a b)) (hwb : w b = 0)
     (hw_nonneg : ∀ y ∈ Ioo a b, 0 ≤ w y) (hw_pos : ∃ y₀ ∈ Ioo a b, 0 < w y₀)
@@ -62,6 +64,7 @@ private lemma integral_pos_of_pos_on_Ioo {a b : ℝ} {g w : ℝ → ℝ} (hab : 
   rcases eq_or_lt_of_le hy.2 with rfl | hlt
   · simp [hwb]
   · exact mul_nonneg (hg_pos y ⟨hy.1, hlt⟩).le (hw_nonneg y ⟨hy.1, hlt⟩)
+
 private lemma pos_on_Ioo_of_ne_zero {a b : ℝ} {g : ℝ → ℝ} (hg : ContinuousOn g (Icc a b))
     (hne : ∀ y ∈ Ioo a b, g y ≠ 0) {y₀ : ℝ} (hy₀ : y₀ ∈ Ioo a b) (hg₀ : 0 < g y₀) :
     ∀ y ∈ Ioo a b, 0 < g y := fun y hy ↦ by
@@ -71,12 +74,14 @@ private lemma pos_on_Ioo_of_ne_zero {a b : ℝ} {g : ℝ → ℝ} (hg : Continuo
       (hg.mono Ioo_subset_Icc_self) continuousOn_const hlt.le hg₀.le
     exact hne z hz hgz
   · exact hgt
+
 private lemma integral_norm_sq_pos_of_Ioo {a b : ℝ} {ψ : ℝ → ℂ} (hab : a < b)
     (hψ : ContinuousOn ψ (Icc a b)) (hne : ∃ y₀ ∈ Ioo a b, ψ y₀ ≠ 0) :
     0 < ∫ y in a..b, ‖ψ y‖ ^ 2 := by
   obtain ⟨y₀, hy₀, hψ₀⟩ := hne
   exact intervalIntegral.integral_pos hab ((continuous_norm.comp_continuousOn hψ).pow 2)
     (fun _ _ ↦ sq_nonneg _) ⟨y₀, Ioo_subset_Icc_self hy₀, sq_pos_of_pos (norm_pos_iff.mpr hψ₀)⟩
+
 private lemma integral_norm_deriv_sq_pos_of_Ioo {a b : ℝ} {ψ : ℝ → ℂ} (hab : a < b)
     (hψ : Differentiable ℝ ψ) (hψ' : ContinuousOn (deriv ψ) (Icc a b)) (ha : ψ a = 0)
     (hne : ∃ y₀ ∈ Ioo a b, ψ y₀ ≠ 0) : 0 < ∫ y in a..b, ‖deriv ψ y‖ ^ 2 := by
@@ -94,6 +99,7 @@ private lemma integral_norm_deriv_sq_pos_of_Ioo {a b : ℝ} {ψ : ℝ → ℂ} (
   obtain ⟨y₁, hy₁, hdy₁⟩ := hex
   exact intervalIntegral.integral_pos hab ((continuous_norm.comp_continuousOn hψ').pow 2)
     (fun _ _ ↦ sq_nonneg _) ⟨y₁, hy₁, sq_pos_of_pos (norm_pos_iff.mpr hdy₁)⟩
+
 private lemma energy_pos_of_Ioo {k a b : ℝ} {ψ : ℝ → ℂ} (hab : a < b) (hψ : Differentiable ℝ ψ)
     (hψ' : Differentiable ℝ (deriv ψ)) (ha : ψ a = 0) (hne : ∃ y₀ ∈ Ioo a b, ψ y₀ ≠ 0) :
     0 < ∫ y in a..b, (‖deriv ψ y‖ ^ 2 + k ^ 2 * ‖ψ y‖ ^ 2) := by
@@ -105,6 +111,7 @@ private lemma energy_pos_of_Ioo {k a b : ℝ} {ψ : ℝ → ℂ} (hab : a < b) (
   refine lt_of_lt_of_le hd_pos
     (intervalIntegral.integral_mono_on hab.le hint_d (hint_d.add hint_p) fun y _ ↦ ?_)
   linarith [show 0 ≤ k ^ 2 * ‖ψ y‖ ^ 2 by positivity]
+
 private lemma integral_ibp_vanishing {a b : ℝ} {F W : ℝ → ℂ} (hab : a ≤ b)
     (hF : Differentiable ℝ F) (hdF : ContinuousOn (deriv F) (Icc a b)) (hW : Differentiable ℝ W)
     (hW' : Differentiable ℝ (deriv W)) (hWa : W a = 0) (hWb : W b = 0) :
@@ -131,6 +138,7 @@ def rayleighDirichletEnergy (k a b : ℝ) (φ : ℝ → ℂ) : ℝ :=
 /-- Unfolding formula for the Rayleigh Dirichlet functional `rayleighDirichletEnergy`. -/
 @[simp, grind =] theorem rayleighDirichletEnergy_apply (k a b : ℝ) (φ : ℝ → ℂ) :
     rayleighDirichletEnergy k a b φ = ∫ y in a..b, (‖deriv φ y‖ ^ 2 + k ^ 2 * ‖φ y‖ ^ 2) := rfl
+
 /-- Nonnegativity of the Rayleigh Dirichlet functional for $a \le b$. -/
 theorem rayleighDirichletEnergy_nonneg {k a b : ℝ} {φ : ℝ → ℂ} (hab : a ≤ b) :
     0 ≤ rayleighDirichletEnergy k a b φ :=
@@ -139,6 +147,7 @@ theorem rayleighDirichletEnergy_nonneg {k a b : ℝ} {φ : ℝ → ℂ} (hab : a
 /-- Evenness of the Rayleigh Dirichlet functional in the wavenumber $k$. -/
 theorem rayleighDirichletEnergy_neg (k a b : ℝ) (φ : ℝ → ℂ) :
     rayleighDirichletEnergy (-k) a b φ = rayleighDirichletEnergy k a b φ := by simp
+
 /-- Complex conjugation preserves the Rayleigh Dirichlet functional. -/
 theorem rayleighDirichletEnergy_conj (k a b : ℝ) (φ : ℝ → ℂ) :
     rayleighDirichletEnergy k a b (fun y ↦ starRingEnd ℂ (φ y)) =
@@ -173,18 +182,24 @@ variable {U : ℝ → ℝ} {k : ℝ} {c : ℂ} {a b : ℝ} {φ : ℝ → ℂ}
 
 /-- Strict channel-width inequality $a < b$. -/
 theorem lt (h : IsRayleighEigenmodeOn U k c a b φ) : a < b := h.1
+
 /-- Global differentiability of $\phi$ on $\mathbb{R}$. -/
 theorem differentiable (h : IsRayleighEigenmodeOn U k c a b φ) : Differentiable ℝ φ := h.2.1
+
 /-- Global differentiability of $\phi'$ on $\mathbb{R}$. -/
 theorem differentiable_deriv (h : IsRayleighEigenmodeOn U k c a b φ) :
     Differentiable ℝ (deriv φ) := h.2.2.1
+
 /-- Continuity of $\phi''$ on $[a, b]$. -/
 theorem continuousOn_deriv_deriv (h : IsRayleighEigenmodeOn U k c a b φ) :
     ContinuousOn (deriv (deriv φ)) (Icc a b) := h.2.2.2.1
+
 /-- Left Dirichlet boundary condition $\phi(a) = 0$. -/
 theorem apply_left_eq_zero (h : IsRayleighEigenmodeOn U k c a b φ) : φ a = 0 := h.2.2.2.2.1
+
 /-- Right Dirichlet boundary condition $\phi(b) = 0$. -/
 theorem apply_right_eq_zero (h : IsRayleighEigenmodeOn U k c a b φ) : φ b = 0 := h.2.2.2.2.2.1
+
 /-- Existence of $y_0 \in (a, b)$ with $\phi(y_0) \neq 0$. -/
 theorem exists_ne_zero (h : IsRayleighEigenmodeOn U k c a b φ) :
     ∃ y₀ ∈ Ioo a b, φ y₀ ≠ 0 := h.2.2.2.2.2.2.1
@@ -229,16 +244,20 @@ def IsUnstableRayleighModeOn (U : ℝ → ℝ) (k : ℝ) (c : ℂ) (a b : ℝ) (
 @[simp, grind =]
 theorem isUnstableRayleighModeOn_iff (U : ℝ → ℝ) (k : ℝ) (c : ℂ) (a b : ℝ) (φ : ℝ → ℂ) :
     IsUnstableRayleighModeOn U k c a b φ ↔ IsRayleighEigenmodeOn U k c a b φ ∧ 0 < c.im := Iff.rfl
+
 /-- Underlying classical Rayleigh eigenmode of a strictly unstable mode. -/
 theorem IsUnstableRayleighModeOn.isRayleighEigenmodeOn
     {U : ℝ → ℝ} {k : ℝ} {c : ℂ} {a b : ℝ} {φ : ℝ → ℂ}
     (h : IsUnstableRayleighModeOn U k c a b φ) : IsRayleighEigenmodeOn U k c a b φ := h.1
+
 /-- Positive imaginary phase speed $\mathrm{Im}(c) > 0$ of a strictly unstable mode. -/
 theorem IsUnstableRayleighModeOn.im_pos {U : ℝ → ℝ} {k : ℝ} {c : ℂ} {a b : ℝ} {φ : ℝ → ℂ}
     (h : IsUnstableRayleighModeOn U k c a b φ) : 0 < c.im := h.2
+
 /-- Nonzero imaginary phase speed $\mathrm{Im}(c) \neq 0$ of a strictly unstable mode. -/
 theorem IsUnstableRayleighModeOn.im_ne_zero {U : ℝ → ℝ} {k : ℝ} {c : ℂ} {a b : ℝ} {φ : ℝ → ℂ}
     (h : IsUnstableRayleighModeOn U k c a b φ) : c.im ≠ 0 := h.2.ne'
+
 /-- Complex-conjugate bridge: any Rayleigh eigenmode with $\mathrm{Im}(c) \neq 0$ yields a strictly
 unstable Rayleigh mode ($\mathrm{Im}(c') > 0$) on $[a, b]$. -/
 theorem IsRayleighEigenmodeOn.exists_isUnstableRayleighModeOn_of_im_ne_zero
@@ -259,16 +278,19 @@ variable {U : ℝ → ℝ} {k : ℝ} {c : ℂ} {a b : ℝ} {φ : ℝ → ℂ}
 theorem integral_norm_sq_pos (h : IsRayleighEigenmodeOn U k c a b φ) :
     0 < ∫ y in a..b, ‖φ y‖ ^ 2 :=
   integral_norm_sq_pos_of_Ioo h.lt h.differentiable.continuous.continuousOn h.exists_ne_zero
+
 /-- Strict positivity $\int_a^b |\phi'(y)|^2 \, dy > 0$ for any classical Rayleigh eigenmode. -/
 theorem integral_norm_deriv_sq_pos (h : IsRayleighEigenmodeOn U k c a b φ) :
     0 < ∫ y in a..b, ‖deriv φ y‖ ^ 2 :=
   integral_norm_deriv_sq_pos_of_Ioo h.lt h.differentiable
     h.differentiable_deriv.continuous.continuousOn h.apply_left_eq_zero h.exists_ne_zero
+
 /-- Strict positivity $\mathcal{Q}_k(\phi; a, b) > 0$ of the Rayleigh Dirichlet functional. -/
 theorem rayleighDirichletEnergy_pos (h : IsRayleighEigenmodeOn U k c a b φ) :
     0 < rayleighDirichletEnergy k a b φ :=
   energy_pos_of_Ioo h.lt h.differentiable h.differentiable_deriv
     h.apply_left_eq_zero h.exists_ne_zero
+
 private lemma intervalIntegrable_rayleigh_quotient (h : IsRayleighEigenmodeOn U k c a b φ)
     (hU : ContinuousOn U (Icc a b)) (hU'' : ContinuousOn (deriv (deriv U)) (Icc a b))
     (hc : c.im ≠ 0) :
@@ -423,6 +445,7 @@ theorem not_isRayleighEigenmodeOn_of_second_deriv_pos {U : ℝ → ℝ} {k : ℝ
     (hpos : ∀ y ∈ Ioo a b, 0 < deriv (deriv U) y) (hc : c.im ≠ 0) :
     ¬ IsRayleighEigenmodeOn U k c a b φ := fun h ↦ by
   obtain ⟨y, hy, hy0⟩ := h.exists_inflection_point hU hU'' hc; exact (hpos y hy).ne' hy0
+
 /-- Rayleigh stability criterion when $U'' < 0$ on $(a, b)$. -/
 theorem not_isRayleighEigenmodeOn_of_second_deriv_neg {U : ℝ → ℝ} {k : ℝ} {c : ℂ} {a b : ℝ}
     {φ : ℝ → ℂ} (hU : ContinuousOn U (Icc a b)) (hU'' : ContinuousOn (deriv (deriv U)) (Icc a b))
@@ -435,6 +458,7 @@ def poiseuilleProfile (y : ℝ) : ℝ := 1 - y ^ 2
 
 /-- Unfolding formula for the plane Poiseuille velocity profile `poiseuilleProfile`. -/
 @[simp, grind =] theorem poiseuilleProfile_apply (y : ℝ) : poiseuilleProfile y = 1 - y ^ 2 := rfl
+
 /-- Plane Poiseuille flow has constant second derivative $U''(y) = -2$. -/
 @[simp] theorem deriv_deriv_poiseuilleProfile (y : ℝ) : deriv (deriv poiseuilleProfile) y = -2 := by
   have h1 : deriv poiseuilleProfile = fun s : ℝ ↦ -(2 * s) := funext fun s ↦ by
@@ -524,6 +548,7 @@ def cubicShearProfile (y : ℝ) : ℝ := y ^ 3
 
 /-- Unfolding formula for the inflectional cubic shear profile `cubicShearProfile`. -/
 @[simp, grind =] theorem cubicShearProfile_apply (y : ℝ) : cubicShearProfile y = y ^ 3 := rfl
+
 /-- Second derivative $U''(y) = 6 y$ of $U(y) = y^3$. -/
 @[simp]
 theorem deriv_deriv_cubicShearProfile (y : ℝ) : deriv (deriv cubicShearProfile) y = 6 * y := by
@@ -554,9 +579,11 @@ theorem not_isRayleighEigenmodeOn_cubicShearProfile {k : ℝ} {c : ℂ} {φ : �
 private lemma hasDerivAt_ofReal_sin (y : ℝ) :
     HasDerivAt (fun s : ℝ ↦ (Real.sin s : ℂ)) (Real.cos y : ℂ) y :=
   (Real.hasDerivAt_sin y).ofReal_comp
+
 private lemma deriv_ofReal_sin :
     deriv (fun s : ℝ ↦ (Real.sin s : ℂ)) = fun s : ℝ ↦ (Real.cos s : ℂ) :=
   funext fun y ↦ (hasDerivAt_ofReal_sin y).deriv
+
 private lemma deriv_deriv_ofReal_sin :
     deriv (deriv (fun s : ℝ ↦ (Real.sin s : ℂ))) = fun s : ℝ ↦ -(Real.sin s : ℂ) := by
   rw [deriv_ofReal_sin]; ext y; simpa using (Real.hasDerivAt_cos y).ofReal_comp.deriv
@@ -577,6 +604,7 @@ theorem isRayleighEigenmodeOn_const_sin (c₀ k : ℝ) :
 theorem not_isUnstableRayleighModeOn_const_sin (c₀ k : ℝ) :
     ¬ IsUnstableRayleighModeOn (fun _ ↦ c₀) k (c₀ : ℂ) 0 Real.pi
         (fun y ↦ (Real.sin y : ℂ)) := by simp
+
 private lemma isRayleighEigenmodeOn_sin_zero_on {b : ℝ} (hb : Real.pi ≤ b)
     (hsin_b : Real.sin b = 0) :
     IsRayleighEigenmodeOn Real.sin 0 0 0 b (fun y ↦ (Real.sin y : ℂ)) := by
@@ -596,11 +624,13 @@ at $(k, c) = (0, 0)$. -/
 theorem isRayleighEigenmodeOn_sin_zero :
     IsRayleighEigenmodeOn Real.sin 0 0 0 Real.pi (fun y ↦ (Real.sin y : ℂ)) :=
   isRayleighEigenmodeOn_sin_zero_on le_rfl Real.sin_pi
+
 /-- Neutral Rayleigh eigenmode $\phi(y) = \sin y$ on full-period jet $U(y) = \sin y$ on $[0, 2\pi]$
 at $(k, c) = (0, 0)$. -/
 theorem isRayleighEigenmodeOn_sin_two_pi_zero :
     IsRayleighEigenmodeOn Real.sin 0 0 0 (2 * Real.pi) (fun y ↦ (Real.sin y : ℂ)) :=
   isRayleighEigenmodeOn_sin_zero_on (by linarith [Real.pi_pos]) Real.sin_two_pi
+
 /-- Neutral Rayleigh eigenmode $\phi_k(y) = \sin(\sqrt{1 - k^2}\, y)$ on the sinusoidal jet
 $U(y) = \sin y$ on $[0, \pi / \sqrt{1 - k^2}]$ at $c = 0$ for every $|k| < 1$. -/
 theorem isRayleighEigenmodeOn_sin_of_abs_lt_one {k : ℝ} (hk : |k| < 1) :
@@ -645,9 +675,11 @@ theorem isRayleighEigenmodeOn_sin_of_abs_lt_one {k : ℝ} (hk : |k| < 1) :
   · intro y _
     have hddU : deriv (deriv Real.sin) y = -Real.sin y := by simp [Real.deriv_sin]
     rw [hddU, congrFun hderiv2 y, hα_sq]; push_cast; ring
+
 /-- The identically zero function is never a classical Rayleigh eigenmode. -/
 theorem not_isRayleighEigenmodeOn_zero (U : ℝ → ℝ) (k : ℝ) (c : ℂ) (a b : ℝ) :
     ¬ IsRayleighEigenmodeOn U k c a b (fun _ ↦ 0) := by simp
+
 /-- Non-vacuity and non-tautology synthesis for `IsRayleighEigenmodeOn` on `[0, π]`. -/
 theorem exists_isRayleighEigenmodeOn_and_not :
     (∃ φ : ℝ → ℂ, IsRayleighEigenmodeOn Real.sin 0 0 0 Real.pi φ) ∧
@@ -698,6 +730,7 @@ theorem differentiable_deriv_howardDisplacement (h : IsRayleighEigenmodeOn U k c
   have hU'c := (hU' y).hasDerivAt.ofReal_comp.differentiableAt
   exact (((h.differentiable_deriv y).mul hUc).sub ((h.differentiable y).mul hU'c)).div
     (hUc.pow 2) (pow_ne_zero 2 (Complex.ofReal_sub_ne_zero_of_im_ne_zero hc.ne' _))
+
 private lemma hasDerivAt_sq_sub_mul_deriv_howardDisplacement (hU : Differentiable ℝ U)
     (hU' : Differentiable ℝ (deriv U)) (hφ : Differentiable ℝ φ)
     (hφ' : Differentiable ℝ (deriv φ)) (hc : c.im ≠ 0) (y : ℝ) :
@@ -712,6 +745,7 @@ private lemma hasDerivAt_sq_sub_mul_deriv_howardDisplacement (hU : Differentiabl
     simpa using (hU y).hasDerivAt.ofReal_comp.sub_const c
   convert ((hφ' y).hasDerivAt.mul hUc).sub
     ((hφ y).hasDerivAt.mul (hU' y).hasDerivAt.ofReal_comp) using 1; ring
+
 private lemma continuousOn_deriv_howard_flux (h : IsRayleighEigenmodeOn U k c a b φ)
     (hU : Differentiable ℝ U) (hU' : Differentiable ℝ (deriv U))
     (hU'' : ContinuousOn (deriv (deriv U)) (Icc a b)) (hc : 0 < c.im) :
@@ -765,9 +799,11 @@ theorem continuousOn_deriv_deriv_howardDisplacement (h : IsRayleighEigenmodeOn U
 /-- Left Dirichlet boundary condition $W(a) = 0$. -/
 theorem howardDisplacement_left_eq_zero (h : IsRayleighEigenmodeOn U k c a b φ) :
     howardDisplacement U c φ a = 0 := by simp [h.apply_left_eq_zero]
+
 /-- Right Dirichlet boundary condition $W(b) = 0$. -/
 theorem howardDisplacement_right_eq_zero (h : IsRayleighEigenmodeOn U k c a b φ) :
     howardDisplacement U c φ b = 0 := by simp [h.apply_right_eq_zero]
+
 /-- **Howard's divergence-form stability equation:**
 $\frac{d}{dy}((U(y) - c)^2 W'(y)) - k^2 (U(y) - c)^2 W(y) = 0$ on $[a, b]$. -/
 theorem howard_divergence_eq_zero (h : IsRayleighEigenmodeOn U k c a b φ) (hU : Differentiable ℝ U)
@@ -778,6 +814,7 @@ theorem howard_divergence_eq_zero (h : IsRayleighEigenmodeOn U k c a b φ) (hU :
     h.differentiable_deriv hc.ne' y).deriv, eq_mul_howardDisplacement U hc.ne' φ y]
   have heq := h.eq_on hy; rw [eq_mul_howardDisplacement U hc.ne' φ y] at heq
   linear_combination heq
+
 /-- Strict positivity $\mathcal{Q}_k(W; a, b) > 0$ for $W = \phi / (U - c)$. -/
 theorem rayleighDirichletEnergy_howardDisplacement_pos (h : IsRayleighEigenmodeOn U k c a b φ)
     (hU : Differentiable ℝ U) (hU' : Differentiable ℝ (deriv U)) (hc : 0 < c.im) :
@@ -786,6 +823,7 @@ theorem rayleighDirichletEnergy_howardDisplacement_pos (h : IsRayleighEigenmodeO
   exact energy_pos_of_Ioo h.lt (h.differentiable_howardDisplacement hU hc)
     (h.differentiable_deriv_howardDisplacement hU hU' hc) h.howardDisplacement_left_eq_zero
     ⟨y₀, hy₀, div_ne_zero hφ₀ (Complex.ofReal_sub_ne_zero_of_im_ne_zero hc.ne' _)⟩
+
 private lemma continuous_howard_integrand (h : IsRayleighEigenmodeOn U k c a b φ)
     (hU : Differentiable ℝ U) (hU' : Differentiable ℝ (deriv U)) (hc : 0 < c.im) :
     Continuous (fun y ↦ ‖deriv (howardDisplacement U c φ) y‖ ^ 2 +
@@ -794,6 +832,7 @@ private lemma continuous_howard_integrand (h : IsRayleighEigenmodeOn U k c a b �
     (h.differentiable_deriv_howardDisplacement hU hU' hc).continuous).pow 2).add
     (continuous_const.mul
       ((continuous_norm.comp (h.differentiable_howardDisplacement hU hc).continuous).pow 2))
+
 private lemma intervalIntegrable_sub_sq_mul_howard_energy (h : IsRayleighEigenmodeOn U k c a b φ)
     (hU : Differentiable ℝ U) (hU' : Differentiable ℝ (deriv U)) (hc : 0 < c.im) :
     IntervalIntegrable (fun y ↦ ((U y : ℂ) - c) ^ 2 *
@@ -860,6 +899,7 @@ theorem howard_first_moment (h : IsRayleighEigenmodeOn U k c a b φ) (hU : Diffe
   rw [intervalIntegral.integral_sub hint_UQ hint_cQ,
     intervalIntegral.integral_const_mul] at hdiff_zero
   exact sub_eq_zero.mp hdiff_zero
+
 private lemma integral_quad_howard_integrand (h : IsRayleighEigenmodeOn U k c a b φ)
     (hU : Differentiable ℝ U) (hU' : Differentiable ℝ (deriv U)) (hc : 0 < c.im) (α β : ℝ) :
     let Q := fun y ↦ ‖deriv (howardDisplacement U c φ) y‖ ^ 2 +
@@ -880,6 +920,7 @@ private lemma integral_quad_howard_integrand (h : IsRayleighEigenmodeOn U k c a 
   rw [intervalIntegral.integral_sub hint_U2Q (hint_UQ.sub hint_cQ),
     intervalIntegral.integral_sub hint_UQ hint_cQ,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]; rfl
+
 /-- **Howard's second moment identity:**
 $\int_a^b U(y)^2 Q(y) \, dy = (\mathrm{Re}(c)^2 + \mathrm{Im}(c)^2) \int_a^b Q(y) \, dy$. -/
 theorem howard_second_moment (h : IsRayleighEigenmodeOn U k c a b φ) (hU : Differentiable ℝ U)
@@ -944,6 +985,7 @@ theorem howard_lt_bounds (h : IsRayleighEigenmodeOn U k c a b φ) (hU : Differen
   · exfalso; linarith [sq_pos_of_pos hc, sq_nonneg (c.re - (Umin + Umin) / 2),
       show ((Umin - Umin) / 2) ^ 2 = 0 by ring]
   · exact hlt
+
 private lemma howard_abs_re_sub_lt (h : IsRayleighEigenmodeOn U k c a b φ) (hU : Differentiable ℝ U)
     (hU' : Differentiable ℝ (deriv U)) (hU'' : ContinuousOn (deriv (deriv U)) (Icc a b))
     (hc : 0 < c.im) (hbounds : ∀ y ∈ Icc a b, Umin ≤ U y ∧ U y ≤ Umax) :
@@ -958,11 +1000,13 @@ theorem howard_re_gt (h : IsRayleighEigenmodeOn U k c a b φ) (hU : Differentiab
     (hU' : Differentiable ℝ (deriv U)) (hU'' : ContinuousOn (deriv (deriv U)) (Icc a b))
     (hc : 0 < c.im) (hbounds : ∀ y ∈ Icc a b, Umin ≤ U y ∧ U y ≤ Umax) : Umin < c.re := by
   linarith [(abs_lt.mp (h.howard_abs_re_sub_lt hU hU' hU'' hc hbounds)).1]
+
 /-- Strict upper phase-speed bound $\mathrm{Re}(c) < U_{\max}$ for an unstable Rayleigh mode. -/
 theorem howard_re_lt (h : IsRayleighEigenmodeOn U k c a b φ) (hU : Differentiable ℝ U)
     (hU' : Differentiable ℝ (deriv U)) (hU'' : ContinuousOn (deriv (deriv U)) (Icc a b))
     (hc : 0 < c.im) (hbounds : ∀ y ∈ Icc a b, Umin ≤ U y ∧ U y ≤ Umax) : c.re < Umax := by
   linarith [(abs_lt.mp (h.howard_abs_re_sub_lt hU hU' hU'' hc hbounds)).2]
+
 /-- Howard's imaginary phase-speed bound $\mathrm{Im}(c) \le \frac{U_{\max} - U_{\min}}{2}$ for an
 unstable Rayleigh mode. -/
 theorem howard_im_le (h : IsRayleighEigenmodeOn U k c a b φ) (hU : Differentiable ℝ U)

@@ -91,16 +91,22 @@ variable (L : InvertibleSheaf X) [Module R Γ(L.obj, ⊤)] (V : Submodule R Γ(L
 
 /-- The non-base open $X \setminus \mathrm{Bs}(V) = \bigcup_{s \in V} X_s$. -/
 def nonBaseOpen : X.Opens := ⨆ s : V, L.obj.nonvanishingLocus s.1
+
 /-- Definitional unfolding of `nonBaseOpen`. -/
 theorem nonBaseOpen_def : nonBaseOpen L V = ⨆ s : V, L.obj.nonvanishingLocus s.1 := by rfl
+
 /-- The base locus $\mathrm{Bs}(V) = \left(\bigcup_{s \in V} X_s\right)^c \subseteq X$. -/
 def baseLocus : Set X := ((nonBaseOpen L V : X.Opens) : Set X)ᶜ
+
 /-- Definitional unfolding of `baseLocus`. -/
 theorem baseLocus_def : baseLocus L V = ((nonBaseOpen L V : X.Opens) : Set X)ᶜ := by rfl
+
 /-- The base locus $\mathrm{Bs}(V)$ is Zariski closed in $X$. -/
 theorem isClosed_baseLocus : IsClosed (baseLocus L V) := (nonBaseOpen L V).isOpen.isClosed_compl
+
 /-- A sub-linear system $V$ is base-point-free iff $\mathrm{Bs}(V) = \emptyset$. -/
 def IsBasePointFree : Prop := baseLocus L V = ∅
+
 /-- Definitional unfolding of `IsBasePointFree`. -/
 theorem isBasePointFree_def : IsBasePointFree L V = (baseLocus L V = ∅) := by rfl
 
@@ -177,9 +183,11 @@ variable (k : Type*) [DivisionRing k] {X : Scheme.{u}} {L : InvertibleSheaf X}
 variable [Module k Γ(L.obj, ⊤)]
 /-- The projective dimension $\dim |V| = \dim_k V - 1$. -/
 def projectiveDim (V : Submodule k Γ(L.obj, ⊤)) : ℕ := Module.finrank k V - 1
+
 /-- Definitional unfolding of `projectiveDim`. -/
 theorem projectiveDim_def (V : Submodule k Γ(L.obj, ⊤)) :
     projectiveDim k V = Module.finrank k V - 1 := by rfl
+
 /-- If $V$ admits a basis indexed by `Fin (n + 1)`, its projective dimension is `n`. -/
 theorem projectiveDim_eq_of_basis {n : ℕ} (V : Submodule k Γ(L.obj, ⊤))
     (b : Module.Basis (Fin (n + 1)) k V) : projectiveDim k V = n := by
@@ -194,6 +202,7 @@ variable {R : Type*} [Semiring R] (D : Scheme.CartierDivisor X) [Module R Γ(D.s
 /-- The sub-linear system $|V| = \{\mathrm{div}_D(s) \mid s \in V \setminus \{0\}\}$. -/
 def divisorsOfSubspace (V : Submodule R Γ(D.sheaf, ⊤)) : Set (Scheme.CartierDivisor X) :=
   {E | ∃ (s : V) (hs : s.1 ≠ 0), D.divOfSection hs = E}
+
 /-- Definitional unfolding of `divisorsOfSubspace`. -/
 theorem divisorsOfSubspace_def (V : Submodule R Γ(D.sheaf, ⊤)) :
     divisorsOfSubspace D V = {E | ∃ (s : V) (hs : s.1 ≠ 0), D.divOfSection hs = E} := by rfl
@@ -284,22 +293,27 @@ variable (L : InvertibleSheaf X) (V : Submodule R Γ(L.obj, ⊤))
 def toProj (hV : IsBasePointFree L V) :
     X ⟶ Proj (TauCeti.SymmetricAlgebra.homogeneousSubmodule R V) :=
   L.toProjSym R V.subtype ((isBasePointFree_iff_isGeneratingLinearMap L V).mp hV)
+
 /-- Definitional unfolding of `LinearSystem.toProj`. -/
 theorem toProj_def (hV : IsBasePointFree L V) : toProj R L V hV =
     L.toProjSym R V.subtype ((isBasePointFree_iff_isGeneratingLinearMap L V).mp hV) := by rfl
+
 /-- `toProj` commutes with projections to `Spec (.of R)`. -/
 @[reassoc (attr := simp)] theorem toProj_projToSpec (hV : IsBasePointFree L V) :
     toProj R L V hV ≫ TauCeti.SymmetricAlgebra.projToSpec R V = X ↘ Spec (.of R) :=
   L.toProjSym_projToSpec V.subtype ((isBasePointFree_iff_isGeneratingLinearMap L V).mp hV)
+
 /-- `toProj R L V hV` is a `Spec (.of R)`-morphism. -/
 instance instIsOverToProj (hV : IsBasePointFree L V) : (toProj R L V hV).IsOver (Spec (.of R)) where
   comp_over := by rw [TauCeti.SymmetricAlgebra.over_eq_projToSpec, toProj_projToSpec]
+
 /-- Preimage of $D_+(\iota(s))$ under `toProj` is $X_s$. -/
 @[simp, grind =] theorem toProj_preimage_basicOpen (hV : IsBasePointFree L V) (s : V) :
     toProj R L V hV ⁻¹ᵁ Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R V)
         (SymmetricAlgebra.ι R V s) = L.obj.nonvanishingLocus s.1 :=
   L.toProjSym_preimage_basicOpen_ι V.subtype
     ((isBasePointFree_iff_isGeneratingLinearMap L V).mp hV) s
+
 /-- The twisting sheaf $\mathcal{O}(1)$ pulls back along `toProj R L V hV` to $\mathcal{L}$. -/
 def pullbackTwistingIsoOfToProj (hV : IsBasePointFree L V) :
     (InvertibleSheaf.pullback (toProj R L V hV)).obj (symTwistingOne R V) ≅ L :=
@@ -311,25 +325,30 @@ variable {n : ℕ} (b : Module.Basis (Fin (n + 1)) R V)
 def toProjectiveSpace (hV : IsBasePointFree L V) : X ⟶ projectiveSpace R n :=
   L.toProjectiveSpace R (fun i ↦ (b i).1)
     ((isBasePointFree_iff_isGeneratingSectionFamily_basis L V b).mp hV)
+
 /-- Definitional unfolding of `LinearSystem.toProjectiveSpace`. -/
 theorem toProjectiveSpace_def (hV : IsBasePointFree L V) : toProjectiveSpace R L V b hV =
     L.toProjectiveSpace R (fun i ↦ (b i).1)
       ((isBasePointFree_iff_isGeneratingSectionFamily_basis L V b).mp hV) := by rfl
+
 /-- `toProjectiveSpace` commutes with structure morphisms to `Spec (.of R)`. -/
 @[reassoc] theorem toProjectiveSpace_over (hV : IsBasePointFree L V) :
     toProjectiveSpace R L V b hV ≫ (projectiveSpace R n ↘ Spec (.of R)) = X ↘ Spec (.of R) :=
   L.toProjectiveSpace_over (fun i ↦ (b i).1)
     ((isBasePointFree_iff_isGeneratingSectionFamily_basis L V b).mp hV)
+
 /-- `toProjectiveSpace R L V b hV` is a `Spec (.of R)`-morphism. -/
 instance instIsOverToProjectiveSpace (hV : IsBasePointFree L V) :
     (toProjectiveSpace R L V b hV).IsOver (Spec (.of R)) where
   comp_over := toProjectiveSpace_over R L V b hV
+
 /-- Preimage of the $i$-th standard chart of $\mathbb{P}^n_R$ under `toProjectiveSpace`. -/
 @[simp, grind =] theorem toProjectiveSpace_preimage_basicOpen (hV : IsBasePointFree L V)
     (i : Fin (n + 1)) : toProjectiveSpace R L V b hV ⁻¹ᵁ projectiveSpaceBasicOpen R n i =
       L.obj.nonvanishingLocus (b i).1 :=
   L.toProjectiveSpace_preimage_basicOpen (fun j ↦ (b j).1)
     ((isBasePointFree_iff_isGeneratingSectionFamily_basis L V b).mp hV) i
+
 /-- The twisting sheaf $\mathcal{O}_{\mathbb{P}^n_R}(1)$ pulls back to $\mathcal{L}$. -/
 def pullbackTwistingIsoOfToProjectiveSpace (hV : IsBasePointFree L V) :
     (InvertibleSheaf.pullback (toProjectiveSpace R L V b hV)).obj
@@ -445,10 +464,12 @@ private def toProjPartialMap [Nontrivial V] :
 def toProjRationalMap [Nontrivial V] :
     X ⤏ Proj (TauCeti.SymmetricAlgebra.homogeneousSubmodule R V) :=
   (toProjPartialMap R L V).toRationalMap
+
 /-- `nonBaseOpen L V` is contained in the domain of `toProjRationalMap R L V`. -/
 theorem nonBaseOpen_le_domain_toProjRationalMap [Nontrivial V] :
     nonBaseOpen L V ≤ (toProjRationalMap R L V).domain :=
   (toProjPartialMap R L V).le_domain_toRationalMap
+
 /-- When $V$ is base-point-free, `toProjRationalMap R L V = (toProj R L V hV).toRationalMap`. -/
 theorem toProjRationalMap_eq_toRationalMap [Nontrivial V] (hV : IsBasePointFree L V) :
     toProjRationalMap R L V = (toProj R L V hV).toRationalMap :=
@@ -472,11 +493,13 @@ private def toProjectiveSpacePartialMap {n : ℕ} (b : Module.Basis (Fin (n + 1)
 /-- Rational map $X \dashrightarrow \mathbb{P}^n_R$ induced by a basis $b$ of $V$. -/
 def toProjectiveSpaceRationalMap {n : ℕ} (b : Module.Basis (Fin (n + 1)) R V) :
     X ⤏ projectiveSpace R n := (toProjectiveSpacePartialMap R L V b).toRationalMap
+
 /-- `nonBaseOpen L V` is contained in the domain of `toProjectiveSpaceRationalMap`. -/
 theorem nonBaseOpen_le_domain_toProjectiveSpaceRationalMap {n : ℕ}
     (b : Module.Basis (Fin (n + 1)) R V) :
     nonBaseOpen L V ≤ (toProjectiveSpaceRationalMap R L V b).domain :=
   (toProjectiveSpacePartialMap R L V b).le_domain_toRationalMap
+
 /-- When $V$ is base-point-free, `toProjectiveSpaceRationalMap` agrees with `toProjectiveSpace`. -/
 theorem toProjectiveSpaceRationalMap_eq_toRationalMap {n : ℕ}
     (b : Module.Basis (Fin (n + 1)) R V) (hV : IsBasePointFree L V) :
@@ -518,12 +541,14 @@ def projectiveBundleTautologicalHom :
       E.obj (X.projectiveBundleTwistingSheaf E 1)).symm
     ((SheafOfModules.symmetricPowerOneIso X.sheaf).inv.app E.obj ≫
       X.projectiveBundleSymToTwistingSheaf E 1)
+
 /-- Definitional unfolding of `projectiveBundleTautologicalHom`. -/
 theorem projectiveBundleTautologicalHom_def : projectiveBundleTautologicalHom X E =
     ((Scheme.Modules.pullbackPushforwardAdjunction (X.projectiveBundleToBase E)).homEquiv
         E.obj (X.projectiveBundleTwistingSheaf E 1)).symm
       ((SheafOfModules.symmetricPowerOneIso X.sheaf).inv.app E.obj ≫
         X.projectiveBundleSymToTwistingSheaf E 1) := by rfl
+
 /-- Adjunction characterization of `projectiveBundleTautologicalHom`. -/
 @[simp] theorem homEquiv_projectiveBundleTautologicalHom :
     (Scheme.Modules.pullbackPushforwardAdjunction (X.projectiveBundleToBase E)).homEquiv
@@ -607,9 +632,11 @@ def projectiveBundleSpecIsoGrassmannianOne :
     (Spec (.of R)).projectiveBundle ⟨tilde (R := .of R) (ModuleCat.of R M), inferInstance⟩ ≅
       Module.Grassmannian.scheme R M 1 :=
   projectiveBundleSpecModuleIso R M ≪≫ (Module.Grassmannian.rankOneIsoProj R M).symm
+
 /-- Definitional unfolding of `projectiveBundleSpecIsoGrassmannianOne`. -/
 theorem projectiveBundleSpecIsoGrassmannianOne_def : projectiveBundleSpecIsoGrassmannianOne R M =
     projectiveBundleSpecModuleIso R M ≪≫ (Module.Grassmannian.rankOneIsoProj R M).symm := by rfl
+
 /-- Forward bridge commutes with projections to $\mathrm{Spec}\,R$. -/
 @[reassoc (attr := simp)] theorem projectiveBundleSpecIsoGrassmannianOne_hom_toSpec :
     (projectiveBundleSpecIsoGrassmannianOne R M).hom ≫ Module.Grassmannian.toSpec R M 1 =
@@ -617,6 +644,7 @@ theorem projectiveBundleSpecIsoGrassmannianOne_def : projectiveBundleSpecIsoGras
         ⟨tilde (R := .of R) (ModuleCat.of R M), inferInstance⟩ := by
   rw [projectiveBundleSpecIsoGrassmannianOne_def, Iso.trans_hom, Category.assoc, Iso.symm_hom,
     Module.Grassmannian.rankOneIsoProj_inv_toSpec, projectiveBundleSpecModuleIso_hom_projToSpec]
+
 /-- Inverse bridge commutes with projections to $\mathrm{Spec}\,R$. -/
 @[reassoc (attr := simp)] theorem projectiveBundleSpecIsoGrassmannianOne_inv_toBase :
     (projectiveBundleSpecIsoGrassmannianOne R M).inv ≫
@@ -646,6 +674,7 @@ variable (R : Type u) [CommRing R] {n k : ℕ}
 /-- Standard basis $k$-tuple in $R^n$ indexed by $S \in \binom{\mathrm{Fin}\,n}{k}$. -/
 def pluckerBasisTuple (S : Set.powersetCard (Fin n) k) : Fin k → Fin n → R :=
   fun i ↦ Pi.single (ofFinEmbEquiv.symm S i) 1
+
 /-- Definitional evaluation of `pluckerBasisTuple`. -/
 theorem pluckerBasisTuple_apply (S : Set.powersetCard (Fin n) k) (i : Fin k) :
     pluckerBasisTuple R S i = Pi.single (ofFinEmbEquiv.symm S i) 1 := by rfl
@@ -670,6 +699,7 @@ theorem pluckerBasisTuple_apply (S : Set.powersetCard (Fin n) k) (i : Fin k) :
 /-- Universal $k \times n$ matrix over `ChartAlgebra R x`. -/
 def universalChartMatrix (x : Fin k → Fin n → R) : Fin k → Fin n → ChartAlgebra R x :=
   fun i j ↦ ChartAlgebra.universalLinearMap R x (Pi.single j 1) i
+
 /-- Evaluation of `universalChartMatrix`. -/
 @[grind =] theorem universalChartMatrix_apply (x : Fin k → Fin n → R) (i : Fin k)
     (j : Fin n) : universalChartMatrix R x i j =
@@ -693,15 +723,18 @@ def pluckerDehom (x : Fin k → Fin n → R) :
     SymmetricAlgebra R (Set.powersetCard (Fin n) k → R) →ₐ[R] ChartAlgebra R x :=
   SymmetricAlgebra.lift ((Pi.basisFun R (Set.powersetCard (Fin n) k)).constr R
     (TauCeti.plucker (universalChartMatrix R x)))
+
 /-- Definitional unfolding of `pluckerDehom`. -/
 theorem pluckerDehom_def (x : Fin k → Fin n → R) : pluckerDehom R x =
     SymmetricAlgebra.lift ((Pi.basisFun R (Set.powersetCard (Fin n) k)).constr R
       (TauCeti.plucker (universalChartMatrix R x))) := by rfl
+
 /-- `pluckerDehom R x` maps $\iota(c)$ to $\sum_S c_S p_S(M_x)$. -/
 @[simp] theorem pluckerDehom_ι (x : Fin k → Fin n → R) (c : Set.powersetCard (Fin n) k → R) :
     pluckerDehom R x (ι R _ c) =
       ∑ S : Set.powersetCard (Fin n) k, c S • TauCeti.plucker (universalChartMatrix R x) S := by
   simp [pluckerDehom_def, Module.Basis.constr_apply_fintype]
+
 /-- `pluckerDehom R x` maps $\iota(e_T)$ to $p_T(M_x)$. -/
 theorem pluckerDehom_ι_single (x : Fin k → Fin n → R) (T : Set.powersetCard (Fin n) k) :
     pluckerDehom R x (ι R _ (Pi.single T 1)) = TauCeti.plucker (universalChartMatrix R x) T := by
@@ -1324,11 +1357,13 @@ section GrassmannianTwoFourWitness
 def pluckerPairIdx (a b : Fin 4) (h : a < b) : Set.powersetCard (Fin 4) 2 :=
   Set.powersetCard.ofFinEmbEquiv (OrderEmbedding.ofStrictMono ![a, b] fun i j hij ↦ by
     fin_cases i <;> fin_cases j <;> simp_all)
+
 /-- Evaluation of a $2 \times 4$ Plücker minor at `pluckerPairIdx a b h`. -/
 @[simp] theorem plucker_pluckerPairIdx {R : Type*} [CommRing R] (x : Fin 2 → Fin 4 → R)
     (a b : Fin 4) (h : a < b) :
     TauCeti.plucker x (pluckerPairIdx a b h) = x 0 a * x 1 b - x 0 b * x 1 a := by
   rw [TauCeti.plucker_apply, pluckerPairIdx, Equiv.symm_apply_apply, Matrix.det_fin_two]; rfl
+
 /-- Plücker quadric identity for $\mathrm{Gr}(2, R^4)$:
 $p_{01} p_{23} - p_{02} p_{13} + p_{03} p_{12} = 0$. -/
 theorem plucker_quadric_two_four {R : Type*} [CommRing R] (x : Fin 2 → Fin 4 → R) :

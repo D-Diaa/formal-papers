@@ -73,9 +73,11 @@ def toCharacterGroup : UnitaryCharacterGroup Λ →* CharacterGroup Λ where
 
 theorem toCharacterGroup_def (χ : UnitaryCharacterGroup Λ) :
     toCharacterGroup χ = Circle.toUnits.comp χ := rfl
+
 @[simp, grind =]
 theorem toCharacterGroup_apply (χ : UnitaryCharacterGroup Λ) (x : Multiplicative Λ) :
     toCharacterGroup χ x = Circle.toUnits (χ x) := rfl
+
 @[simp]
 theorem coe_toCharacterGroup_apply (χ : UnitaryCharacterGroup Λ) (x : Multiplicative Λ) :
     ((toCharacterGroup χ x : ℂˣ) : ℂ) = (χ x : ℂ) := rfl
@@ -91,10 +93,12 @@ def unitaryCharacterGroupFinEquiv (N : ℕ) : UnitaryCharacterGroup (Fin N → �
 
 theorem unitaryCharacterGroupFinEquiv_def (N : ℕ) :
     unitaryCharacterGroupFinEquiv N = (TorusChar.equivMonoidHom (N := N)).symm := rfl
+
 @[simp, grind =]
 theorem unitaryCharacterGroupFinEquiv_apply (N : ℕ)
     (χ : UnitaryCharacterGroup (Fin N → ℤ)) (i : Fin N) :
     unitaryCharacterGroupFinEquiv N χ i = χ (Multiplicative.ofAdd (Pi.single i 1)) := rfl
+
 @[simp, grind =]
 theorem unitaryCharacterGroupFinEquiv_symm_apply (N : ℕ)
     (χ : TorusChar N) (x : Multiplicative (Fin N → ℤ)) :
@@ -108,12 +112,15 @@ def characterRes (φ : Λ' →+ Λ) : CharacterGroup Λ →* CharacterGroup Λ' 
 
 theorem characterRes_def (φ : Λ' →+ Λ) (χ : CharacterGroup Λ) :
     characterRes φ χ = χ.comp φ.toMultiplicative := rfl
+
 @[simp, grind =]
 theorem characterRes_apply (φ : Λ' →+ Λ) (χ : CharacterGroup Λ) (x : Multiplicative Λ') :
     characterRes φ χ x = χ (Multiplicative.ofAdd (φ x.toAdd)) := rfl
+
 @[simp]
 theorem characterRes_id : characterRes (AddMonoidHom.id Λ) = MonoidHom.id (CharacterGroup Λ) :=
   MonoidHom.ext fun _ ↦ MonoidHom.ext fun _ ↦ rfl
+
 @[simp]
 theorem characterRes_comp (φ : Λ' →+ Λ) (ψ : Λ'' →+ Λ') :
     characterRes (φ.comp ψ) = (characterRes ψ).comp (characterRes φ) :=
@@ -129,14 +136,17 @@ def unitaryCharacterRes (φ : Λ' →+ Λ) :
 
 theorem unitaryCharacterRes_def (φ : Λ' →+ Λ) (χ : UnitaryCharacterGroup Λ) :
     unitaryCharacterRes φ χ = χ.comp φ.toMultiplicative := rfl
+
 @[simp, grind =]
 theorem unitaryCharacterRes_apply (φ : Λ' →+ Λ) (χ : UnitaryCharacterGroup Λ)
     (x : Multiplicative Λ') :
     unitaryCharacterRes φ χ x = χ (Multiplicative.ofAdd (φ x.toAdd)) := rfl
+
 @[simp]
 theorem unitaryCharacterRes_id :
     unitaryCharacterRes (AddMonoidHom.id Λ) = MonoidHom.id (UnitaryCharacterGroup Λ) :=
   MonoidHom.ext fun _ ↦ MonoidHom.ext fun _ ↦ rfl
+
 @[simp]
 theorem unitaryCharacterRes_comp (φ : Λ' →+ Λ) (ψ : Λ'' →+ Λ') :
     unitaryCharacterRes (φ.comp ψ) = (unitaryCharacterRes ψ).comp (unitaryCharacterRes φ) :=
@@ -167,6 +177,7 @@ def unitaryCharacterGroupCongr (e : Λ' ≃+ Λ) :
 theorem unitaryCharacterGroupCongr_apply (e : Λ' ≃+ Λ) (χ : UnitaryCharacterGroup Λ)
     (x : Multiplicative Λ') :
     unitaryCharacterGroupCongr e χ x = χ (Multiplicative.ofAdd (e x.toAdd)) := rfl
+
 @[simp, grind =]
 theorem unitaryCharacterGroupCongr_symm_apply (e : Λ' ≃+ Λ) (χ : UnitaryCharacterGroup Λ')
     (x : Multiplicative Λ) :
@@ -184,6 +195,7 @@ variable {Λ Λ' : Type*} [AddCommGroup Λ] [AddCommGroup Λ']
 def characterResKer (φ : Λ' →+ Λ) : Subgroup (CharacterGroup Λ) := (characterRes φ).ker
 
 theorem characterResKer_def (φ : Λ' →+ Λ) : characterResKer φ = (characterRes φ).ker := rfl
+
 @[simp, grind =]
 theorem mem_characterResKer_iff (φ : Λ' →+ Λ) (χ : CharacterGroup Λ) :
     χ ∈ characterResKer φ ↔ ∀ x : Λ', χ (Multiplicative.ofAdd (φ x)) = 1 := by
@@ -197,6 +209,7 @@ def unitaryCharacterResKer (φ : Λ' →+ Λ) : Subgroup (UnitaryCharacterGroup 
 
 theorem unitaryCharacterResKer_def (φ : Λ' →+ Λ) :
     unitaryCharacterResKer φ = (unitaryCharacterRes φ).ker := rfl
+
 @[simp, grind =]
 theorem mem_unitaryCharacterResKer_iff (φ : Λ' →+ Λ) (χ : UnitaryCharacterGroup Λ) :
     χ ∈ unitaryCharacterResKer φ ↔ ∀ x : Λ', χ (Multiplicative.ofAdd (φ x)) = 1 := by
@@ -278,6 +291,7 @@ def characterResKerEquivQuotient (φ : Λ' →+ Λ) :
 theorem characterResKerEquivQuotient_apply_mk (φ : Λ' →+ Λ) (χ : characterResKer φ) (x : Λ) :
     characterResKerEquivQuotient φ χ (Multiplicative.ofAdd (QuotientAddGroup.mk x)) =
       χ.1 (Multiplicative.ofAdd x) := rfl
+
 @[simp, grind =]
 theorem characterResKerEquivQuotient_symm_apply (φ : Λ' →+ Λ)
     (ψ : CharacterGroup (Λ ⧸ φ.range)) (x : Λ) :
@@ -318,6 +332,7 @@ theorem unitaryCharacterResKerEquivQuotient_apply_mk (φ : Λ' →+ Λ)
     (χ : unitaryCharacterResKer φ) (x : Λ) :
     unitaryCharacterResKerEquivQuotient φ χ (Multiplicative.ofAdd (QuotientAddGroup.mk x)) =
       χ.1 (Multiplicative.ofAdd x) := rfl
+
 @[simp, grind =]
 theorem unitaryCharacterResKerEquivQuotient_symm_apply (φ : Λ' →+ Λ)
     (ψ : UnitaryCharacterGroup (Λ ⧸ φ.range)) (x : Λ) :
@@ -376,12 +391,14 @@ theorem unitaryCharacterGroupEquivTorusCharOfBasis_def {M : Type*} [AddCommGroup
     unitaryCharacterGroupEquivTorusCharOfBasis b =
       (unitaryCharacterGroupCongr b.equivFun.symm.toAddEquiv).trans
         (unitaryCharacterGroupFinEquiv N) := rfl
+
 @[simp, grind =]
 theorem unitaryCharacterGroupEquivTorusCharOfBasis_apply {M : Type*} [AddCommGroup M]
     {N : ℕ} (b : Module.Basis (Fin N) ℤ M) (χ : UnitaryCharacterGroup M) (i : Fin N) :
     unitaryCharacterGroupEquivTorusCharOfBasis b χ i = χ (Multiplicative.ofAdd (b i)) := by
   change χ (Multiplicative.ofAdd (b.equivFun.symm (Pi.single i 1))) = _
   congr 2; exact b.equivFun.symm_apply_eq.mpr (funext fun j ↦ by simp [Pi.single_apply, eq_comm])
+
 @[simp, grind =]
 theorem unitaryCharacterGroupEquivTorusCharOfBasis_symm_apply {M : Type*} [AddCommGroup M]
     {N : ℕ} (b : Module.Basis (Fin N) ℤ M) (τ : TorusChar N) (x : Multiplicative M) :
@@ -415,6 +432,7 @@ def IsSubtorusLattice (Λ : Type*) [AddCommGroup Λ] (B : AddSubgroup Λ) : Prop
 
 theorem isSubtorusLattice_def (Λ : Type*) [AddCommGroup Λ] (B : AddSubgroup Λ) :
     IsSubtorusLattice Λ B = (B ≠ ⊥ ∧ IsAddTorsionFree (Λ ⧸ B)) := rfl
+
 @[simp, grind =]
 theorem isSubtorusLattice_iff (Λ : Type*) [AddCommGroup Λ] (B : AddSubgroup Λ) :
     IsSubtorusLattice Λ B ↔ B ≠ ⊥ ∧ IsAddTorsionFree (Λ ⧸ B) := Iff.rfl
@@ -449,6 +467,7 @@ theorem isThinCharacterSet_def (Λ : Type*) [AddCommGroup Λ] (S : Set (Characte
       (∃ (ι : Type) (_ : Finite ι) (χ : ι → CharacterGroup Λ) (B : ι → AddSubgroup Λ),
         (∀ i, IsSubtorusLattice Λ (B i)) ∧ S = ⋃ i, (fun k ↦ χ i * k) ''
           (characterResKer (B i).subtype : Set (CharacterGroup Λ))) := rfl
+
 @[simp, grind =]
 theorem isThinCharacterSet_iff (Λ : Type*) [AddCommGroup Λ] (S : Set (CharacterGroup Λ)) :
     IsThinCharacterSet Λ S ↔
@@ -472,6 +491,7 @@ theorem isArithmeticThinCharacterSet_def (Λ : Type*) [AddCommGroup Λ]
         (∀ i, IsOfFinOrder (χ i)) ∧ (∀ i, IsSubtorusLattice Λ (B i)) ∧
         S = ⋃ i, (fun k ↦ χ i * k) ''
           (characterResKer (B i).subtype : Set (CharacterGroup Λ))) := rfl
+
 @[simp, grind =]
 theorem isArithmeticThinCharacterSet_iff (Λ : Type*) [AddCommGroup Λ]
     (S : Set (CharacterGroup Λ)) :

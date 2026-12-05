@@ -58,22 +58,26 @@ def IsBorelSubgroup (B : Subgroup (GL (Fin n) K)) : Prop :=
   ∃ I : HopfIdeal K (GeneralLinear.coordinateHopfAlgebra K n),
     HopfIdeal.IsBorel K (GeneralLinear.coordinateHopfAlgebra K n) I ∧
       B = GeneralLinear.hopfIdealPointsSubgroup n I K
+
 /-- Definitional unfolding of `IsBorelSubgroup`. -/
 theorem isBorelSubgroup_def {B : Subgroup (GL (Fin n) K)} :
     IsBorelSubgroup B ↔ ∃ I : HopfIdeal K (GeneralLinear.coordinateHopfAlgebra K n),
       HopfIdeal.IsBorel K (GeneralLinear.coordinateHopfAlgebra K n) I ∧
         B = GeneralLinear.hopfIdealPointsSubgroup n I K := by unfold IsBorelSubgroup; rfl
+
 /-- Characterization of `IsBorelSubgroup` via Hopf-coordinate Borel ideals of `O(GL_n/K)`. -/
 @[grind =] theorem isBorelSubgroup_iff {B : Subgroup (GL (Fin n) K)} :
     IsBorelSubgroup B ↔ ∃ I : HopfIdeal K (GeneralLinear.coordinateHopfAlgebra K n),
       HopfIdeal.IsBorel K (GeneralLinear.coordinateHopfAlgebra K n) I ∧
         B = GeneralLinear.hopfIdealPointsSubgroup n I K := isBorelSubgroup_def
+
 /-- Over any field `K`, `TauCeti.upperTriangularGroup (Fin n) K` is a Borel subgroup. -/
 @[simp, grind .] theorem isBorelSubgroup_upperTriangularGroup :
     IsBorelSubgroup (upperTriangularGroup (Fin n) K) :=
   ⟨GeneralLinear.UpperTriangular.definingHopfIdeal K n,
     GeneralLinear.UpperTriangular.isBorel_definingHopfIdeal K n,
     (GeneralLinear.UpperTriangular.hopfIdealPointsSubgroup_eq K n).symm⟩
+
 private lemma hopfIdealPointsSubgroup_conjugate
     (I : HopfIdeal K (GeneralLinear.coordinateHopfAlgebra K n)) (g : GL (Fin n) K) :
     GeneralLinear.hopfIdealPointsSubgroup n
@@ -92,11 +96,13 @@ private lemma hopfIdealPointsSubgroup_conjugate
   simp only [Algebra.ofId_self, AlgHom.mapValue_id, MonoidHom.id_apply] at hconj
   have hcancel : p * (p⁻¹ * e.symm x * p) * p⁻¹ = e.symm x := by group
   rw [hcancel] at hconj; rwa [hmap]
+
 /-- Conjugating a Borel subgroup of `GL_n(K)` by `g ∈ GL_n(K)` yields a Borel subgroup. -/
 theorem IsBorelSubgroup.conjugate {B : Subgroup (GL (Fin n) K)} (hB : IsBorelSubgroup B)
     (g : GL (Fin n) K) : IsBorelSubgroup (MulAut.conj g • B) := by
   rcases hB with ⟨I, hI, rfl⟩; let p := (GeneralLinear.pointsMulEquiv (R := K) (A := K) n).symm g
   exact ⟨I.conjugate p, hI.conjugate p, (hopfIdealPointsSubgroup_conjugate I g).symm⟩
+
 /-- Over any field `K`, `IsBorelSubgroup` is invariant under inner conjugation in `GL_n(K)`. -/
 @[simp, grind =] theorem isBorelSubgroup_conjugate_iff (g : GL (Fin n) K)
     {B : Subgroup (GL (Fin n) K)} : IsBorelSubgroup (MulAut.conj g • B) ↔ IsBorelSubgroup B :=
@@ -121,6 +127,7 @@ private lemma isBorelOverAlgClosed_of_isBorel
     (K := AlgebraicClosure K) I J).mp (hIbar.2.2 hJ.baseChange
       ((CommHopfAlgCat.baseChangeHopfIdeal_le_iff_of_faithfullyFlat
         (K := AlgebraicClosure K) J I).mpr hJI))
+
 /-- Over `[IsAlgClosed K]`, `B` is Borel iff conjugate to `TauCeti.upperTriangularGroup`. -/
 theorem isBorelSubgroup_iff_exists_conj_upperTriangularGroup {B : Subgroup (GL (Fin n) K)} :
     IsBorelSubgroup B ↔ ∃ g : GL (Fin n) K, B = MulAut.conj g • upperTriangularGroup (Fin n) K := by
@@ -132,6 +139,7 @@ theorem isBorelSubgroup_iff_exists_conj_upperTriangularGroup {B : Subgroup (GL (
   have hp : p = e.symm (e p) := (e.symm_apply_apply p).symm
   refine ⟨e p, ?_⟩; nth_rw 1 [hp]
   rw [hopfIdealPointsSubgroup_conjugate, GeneralLinear.UpperTriangular.hopfIdealPointsSubgroup_eq]
+
 /-- Over an algebraically closed field `K`, any two Borel subgroups of `GL_n(K)` are conjugate. -/
 theorem exists_conj_eq_of_isBorelSubgroup {B₁ B₂ : Subgroup (GL (Fin n) K)}
     (hB₁ : IsBorelSubgroup B₁) (hB₂ : IsBorelSubgroup B₂) :
@@ -150,14 +158,17 @@ def lowerTriangularGroup : Subgroup (GL (Fin n) R) where
   mul_mem' {_ _} hg hh := hg.mul hh
   inv_mem' {_} hg := by simpa only [Set.mem_ofPred_eq, Matrix.coe_units_inv] using
     Matrix.blockTriangular_inv_of_blockTriangular hg
+
 /-- Underlying carrier of `lowerTriangularGroup R n`. -/
 theorem lowerTriangularGroup_carrier : (lowerTriangularGroup R n : Set (GL (Fin n) R)) =
     {g : GL (Fin n) R | (g : Matrix (Fin n) (Fin n) R).BlockTriangular OrderDual.toDual} := by
   unfold lowerTriangularGroup; rfl
+
 variable {R n} in
 @[simp, grind =] theorem mem_lowerTriangularGroup_iff {g : GL (Fin n) R} :
     g ∈ lowerTriangularGroup R n ↔ ∀ i j : Fin n, i < j → g.val i j = 0 := by
   rw [← SetLike.mem_coe, lowerTriangularGroup_carrier]; simp [Matrix.BlockTriangular]
+
 private lemma revPermMat_mul_self :
     (Matrix.of fun i j : Fin n ↦ if j.rev = i then (1 : R) else 0) *
       (Matrix.of fun i j : Fin n ↦ if j.rev = i then (1 : R) else 0) = 1 := by
@@ -168,17 +179,22 @@ private lemma revPermMat_mul_self :
     · subst hk; simp [Fin.rev_rev, Fin.rev_eq_iff, eq_comm]
     · simp [hk, show k.rev ≠ i from fun h ↦ hk (Fin.rev_eq_iff.mp h)]
   simp_rw [hterm]; simp
+
 /-- The order-reversing permutation matrix `e_j ↦ e_{n - 1 - j}` in `GL_n(R)`. -/
 def revPermGL : GL (Fin n) R :=
   ⟨Matrix.of fun i j ↦ if j.rev = i then 1 else 0, Matrix.of fun i j ↦ if j.rev = i then 1 else 0,
     revPermMat_mul_self R n, revPermMat_mul_self R n⟩
+
 /-- Underlying matrix of `revPermGL R n`. -/
 theorem revPermGL_val : (revPermGL R n).val = Matrix.of fun i j ↦ if j.rev = i then 1 else 0 := by
   unfold revPermGL; rfl
+
 @[simp, grind =] theorem revPermGL_val_apply (i j : Fin n) :
     (revPermGL R n).val i j = if j.rev = i then 1 else 0 := by rw [revPermGL_val, Matrix.of_apply]
+
 @[simp] theorem revPermGL_inv : (revPermGL R n)⁻¹ = revPermGL R n := by
   unfold revPermGL; exact Units.ext rfl
+
 /-- Over any commutative ring `R`, `lowerTriangularGroup R n` is the conjugate of
 `TauCeti.upperTriangularGroup (Fin n) R` by `revPermGL R n`. -/
 theorem lowerTriangularGroup_eq_conj_upperTriangularGroup : lowerTriangularGroup R n =
@@ -249,21 +265,25 @@ variable {R₀ K : Type u} [CommRing R₀] [Field K] {N : ℕ}
 private noncomputable def homogAway (i : Fin N) (P : MvPolynomial (Fin N) R₀) :
     MvPolynomial (Fin N) R₀ :=
   ∑ d ∈ P.support, monomial d (P.coeff d) * (X i) ^ (P.totalDegree + 1 - d.degree)
+
 private lemma degree_le_totalDegree_of_mem_support {P : MvPolynomial (Fin N) R₀} {d : Fin N →₀ ℕ}
     (hd : d ∈ P.support) : d.degree ≤ P.totalDegree := by
   rw [Finsupp.degree_apply, totalDegree]
   exact Finset.le_sup (f := fun s : Fin N →₀ ℕ ↦ ∑ x ∈ s.support, s x) hd
+
 private lemma homogAway_isHomogeneous (i : Fin N) (P : MvPolynomial (Fin N) R₀) :
     (homogAway i P).IsHomogeneous (P.totalDegree + 1) := IsHomogeneous.sum _ _ _ fun d hd ↦ by
   simpa only [Nat.add_sub_cancel' ((degree_le_totalDegree_of_mem_support hd).trans
     (Nat.le_succ _))] using (isHomogeneous_monomial (P.coeff d) (d := d) rfl).mul
       (isHomogeneous_X_pow (R := R₀) i (P.totalDegree + 1 - d.degree))
+
 private lemma homogAway_mem_of_X_mem {i : Fin N} (P : MvPolynomial (Fin N) R₀)
     {J : Ideal (MvPolynomial (Fin N) R₀)} (hX : X i ∈ J) : homogAway i P ∈ J :=
   J.sum_mem fun d hd ↦ by
     have hle := degree_le_totalDegree_of_mem_support hd
     rw [show P.totalDegree + 1 - d.degree = (P.totalDegree - d.degree) + 1 by omega, pow_succ,
       ← mul_assoc]; exact J.mul_mem_left _ hX
+
 private lemma eval₂Hom_homogAway_of_ne_zero (ev : R₀ →+* K) {i : Fin N} {v : Fin N → K}
     (hvi : v i ≠ 0) (P : MvPolynomial (Fin N) R₀) : eval₂Hom ev v (homogAway i P) =
       (v i) ^ (P.totalDegree + 1) * eval₂Hom ev (fun k ↦ v k / v i) P := by
@@ -283,6 +303,7 @@ private lemma eval₂Hom_homogAway_of_ne_zero (ev : R₀ →+* K) {i : Fin N} {v
   rw [hv_prod, mul_assoc (ev (P.coeff d)), mul_assoc _ ((v i) ^ d.degree), ← pow_add,
     show d.degree + (P.totalDegree + 1 - d.degree) = P.totalDegree + 1 by omega]
   generalize (∏ k ∈ d.support, (v k / v i) ^ d k) = pr; ring
+
 private lemma eval_smul_of_isHomogeneous {deg : ℕ} {F : MvPolynomial (Fin N) K}
     (hF : F.IsHomogeneous deg) (c : K) (u : Fin N → K) : eval (c • u) F = c ^ deg * eval u F := by
   classical conv_lhs => rw [F.as_sum, map_sum]
@@ -292,9 +313,11 @@ private lemma eval_smul_of_isHomogeneous {deg : ℕ} {F : MvPolynomial (Fin N) K
     simpa [Finsupp.weight_apply, Finsupp.sum] using hF (mem_support_iff.mp hd)
   simp only [eval_monomial, Finsupp.prod, Pi.smul_apply, smul_eq_mul, mul_pow,
     Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]; ring
+
 private noncomputable def lineEvalHom (ev : R₀ →+* K) (v : Fin N → K) :
     MvPolynomial (Fin N) R₀ →+* Polynomial K :=
   eval₂Hom (Polynomial.C.comp ev) (fun k ↦ Polynomial.C (v k) * Polynomial.X)
+
 private lemma lineEvalHom_of_isHomogeneous {deg : ℕ} (ev : R₀ →+* K) (v : Fin N → K)
     {Q : MvPolynomial (Fin N) R₀} (hQ : Q.IsHomogeneous deg) :
     lineEvalHom ev v Q = Polynomial.C (eval₂Hom ev v Q) * Polynomial.X ^ deg := by
@@ -306,6 +329,7 @@ private lemma lineEvalHom_of_isHomogeneous {deg : ℕ} (ev : R₀ →+* K) (v : 
   simp only [lineEvalHom, coe_eval₂Hom, eval₂_monomial, RingHom.coe_comp, Function.comp_apply,
     Finsupp.prod, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg, map_mul,
     map_prod, map_pow]; ring
+
 private noncomputable def projPointOfVec (ev : R₀ →+* K) {v : Fin N → K} {i₀ : Fin N}
     (hvi₀ : v i₀ ≠ 0) : ProjectiveSpectrum (homogeneousSubmodule (Fin N) R₀) := by
   let 𝒜 := homogeneousSubmodule (Fin N) R₀; let ψ := lineEvalHom ev v
@@ -338,12 +362,14 @@ private noncomputable def projPointOfVec (ev : R₀ →+* K) {v : Fin N → K} {
     have hval : (ψ (X i₀)).coeff 1 = v i₀ := by simp [ψ, lineEvalHom]
     rw [show ψ (X i₀) = 0 from hle hXmem, Polynomial.coeff_zero] at hval; exact hvi₀ hval.symm
   exact ⟨⟨RingHom.ker ψ, hhom⟩, RingHom.ker_isPrime ψ, hrel⟩
+
 private lemma mem_projPointOfVec_iff_of_isHomogeneous {deg : ℕ} (ev : R₀ →+* K) {v : Fin N → K}
     {i₀ : Fin N} (hvi₀ : v i₀ ≠ 0) {Q : MvPolynomial (Fin N) R₀} (hQ : Q.IsHomogeneous deg) :
     Q ∈ (projPointOfVec ev hvi₀).asHomogeneousIdeal ↔ eval₂Hom ev v Q = 0 := by
   change lineEvalHom ev v Q = 0 ↔ _; rw [lineEvalHom_of_isHomogeneous ev v hQ]
   exact ⟨fun h ↦ by simpa using congrArg (fun p : Polynomial K ↦ p.coeff deg) h,
     fun h ↦ by rw [h, map_zero, zero_mul]⟩
+
 private lemma exists_vec_of_mem_proj_fiber [IsAlgClosed K] [Algebra K R₀] (ev : R₀ →ₐ[K] K)
     (p : ProjectiveSpectrum (homogeneousSubmodule (Fin N) R₀))
     (hpC : ∀ r : R₀, (C r : MvPolynomial (Fin N) R₀) ∈ p.asHomogeneousIdeal ↔ ev r = 0) :
@@ -454,38 +480,49 @@ variable {S : Type*} [CommRing S] {m : ℕ}
 private def blockDiag1Mat (A : Matrix (Fin m) (Fin m) S) : Matrix (Fin (m + 1)) (Fin (m + 1)) S :=
   Matrix.of fun i j ↦
     Fin.cases (Fin.cases 1 (fun _ ↦ 0) j) (fun i' ↦ Fin.cases 0 (fun j' ↦ A i' j') j) i
+
 private lemma blockDiag1Mat_one : blockDiag1Mat (1 : Matrix (Fin m) (Fin m) S) = 1 := by
   ext i j; cases i using Fin.cases with
   | zero => cases j using Fin.cases <;> simp [blockDiag1Mat, Matrix.one_apply,
       (Fin.succ_ne_zero _).symm]
   | succ i' => cases j using Fin.cases <;> simp [blockDiag1Mat, Matrix.one_apply, Fin.succ_ne_zero]
+
 private lemma blockDiag1Mat_mul (A B : Matrix (Fin m) (Fin m) S) :
     blockDiag1Mat (A * B) = blockDiag1Mat A * blockDiag1Mat B := by
   ext i j; cases i using Fin.cases <;> cases j using Fin.cases <;>
     simp [blockDiag1Mat, Matrix.mul_apply, Fin.sum_univ_succ]
+
 private def blockDiag1 : GL (Fin m) S →* GL (Fin (m + 1)) S :=
   Units.map ⟨⟨blockDiag1Mat, blockDiag1Mat_one⟩, blockDiag1Mat_mul⟩
+
 private lemma blockDiag1_val (g : GL (Fin m) S) : (blockDiag1 g).val = blockDiag1Mat g.val := rfl
+
 private lemma map_blockDiag1 {T : Type*} [CommRing T] (φ : S →+* T) (g : GL (Fin m) S) :
     GeneralLinearGroup.map φ (blockDiag1 g) = blockDiag1 (GeneralLinearGroup.map φ g) := by
   ext i j; cases i using Fin.cases <;> cases j using Fin.cases <;>
     simp [blockDiag1_val, blockDiag1Mat]
+
 private def unipCol0 (w : Fin m → S) : Matrix (Fin (m + 1)) (Fin (m + 1)) S :=
   Matrix.of fun i j ↦ Fin.cases (Fin.cases 1 (fun _ ↦ 0) j)
     (fun i' ↦ Fin.cases (w i') (fun j' ↦ (1 : Matrix (Fin m) (Fin m) S) i' j') j) i
+
 private lemma unipCol0_zero : unipCol0 (0 : Fin m → S) = 1 := by
   ext i j; cases i using Fin.cases with
   | zero => cases j using Fin.cases <;> simp [unipCol0, Matrix.one_apply, (Fin.succ_ne_zero _).symm]
   | succ i' => cases j using Fin.cases <;> simp [unipCol0, Matrix.one_apply, Fin.succ_ne_zero]
+
 private lemma unipCol0_add (w₁ w₂ : Fin m → S) :
     unipCol0 (w₁ + w₂) = unipCol0 w₁ * unipCol0 w₂ := by
   ext i j; cases i using Fin.cases <;> cases j using Fin.cases <;>
     simp [unipCol0, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply, ite_mul]
+
 private def unipCol0GL (w : Fin m → S) : GL (Fin (m + 1)) S :=
   ⟨unipCol0 w, unipCol0 (-w), by rw [← unipCol0_add, add_neg_cancel, unipCol0_zero],
     by rw [← unipCol0_add, neg_add_cancel, unipCol0_zero]⟩
+
 private def swapMat (i : Fin (m + 1)) : Matrix (Fin (m + 1)) (Fin (m + 1)) S :=
   Matrix.of fun k l ↦ if Equiv.swap 0 i l = k then 1 else 0
+
 private lemma swapMat_mul_self (i : Fin (m + 1)) : swapMat (S := S) i * swapMat (S := S) i = 1 := by
   ext k l; simp only [swapMat, Matrix.mul_apply, Matrix.of_apply, Matrix.one_apply]
   have hterm (r : Fin (m + 1)) :
@@ -495,10 +532,13 @@ private lemma swapMat_mul_self (i : Fin (m + 1)) : swapMat (S := S) i * swapMat 
     · subst hr; simp [Equiv.swap_apply_self, eq_comm]
     · simp [hr, Ne.symm hr]
   simp_rw [hterm]; simp
+
 private def swapGL (i : Fin (m + 1)) : GL (Fin (m + 1)) S :=
   ⟨swapMat i, swapMat i, swapMat_mul_self i, swapMat_mul_self i⟩
+
 private def shearGL (i : Fin (m + 1)) (u : Fin (m + 1) → S) : GL (Fin (m + 1)) S :=
   swapGL i * unipCol0GL (fun k' : Fin m ↦ u (Equiv.swap 0 i k'.succ))
+
 private lemma map_shearGL {T : Type*} [CommRing T] (φ : S →+* T) (i : Fin (m + 1))
     (u : Fin (m + 1) → S) : GeneralLinearGroup.map φ (shearGL i u) = shearGL i (φ ∘ u) := by
   ext k l; simp only [shearGL, map_mul, Units.val_mul, Matrix.mul_apply]
@@ -512,6 +552,7 @@ private lemma map_shearGL {T : Type*} [CommRing T] (φ : S →+* T) (i : Fin (m 
     cases r using Fin.cases <;> cases l using Fin.cases <;>
       simp [unipCol0, Matrix.one_apply, apply_ite φ]
   rw [h1, h2]
+
 private lemma shearGL_col0 (i : Fin (m + 1)) {u : Fin (m + 1) → S} (hui : u i = 1)
     (k : Fin (m + 1)) : (shearGL i u).val k 0 = u k := by
   let w : Fin m → S := fun k' ↦ u (Equiv.swap 0 i k'.succ)
@@ -540,13 +581,17 @@ private lemma blockDiag1_mem_upperTriangularGroup {b : GL (Fin m) K}
   | succ i' => cases j using Fin.cases with
     | zero => simp [blockDiag1_val, blockDiag1Mat]
     | succ j' => simpa [blockDiag1_val, blockDiag1Mat] using hb (Fin.succ_lt_succ_iff.mp hji)
+
 private def IsParabolic1 (p : GL (Fin (m + 1)) K) : Prop := ∀ i : Fin m, p.val i.succ 0 = 0
+
 private lemma isParabolic1_mul {p₁ p₂ : GL (Fin (m + 1)) K} (h₁ : IsParabolic1 p₁)
     (h₂ : IsParabolic1 p₂) : IsParabolic1 (p₁ * p₂) := fun i ↦ by
   rw [Units.val_mul, Matrix.mul_apply, Fin.sum_univ_succ, h₁ i, zero_mul, zero_add]
   exact Finset.sum_eq_zero fun k _ ↦ by rw [h₂ k, mul_zero]
+
 private lemma isParabolic1_blockDiag1 (g' : GL (Fin m) K) : IsParabolic1 (blockDiag1 g') :=
   fun _ ↦ rfl
+
 private lemma exists_blockDiag1_mul_upperTriangular_of_isParabolic1 {p : GL (Fin (m + 1)) K}
     (hp : IsParabolic1 p) : ∃ (g' : GL (Fin m) K) (b : GL (Fin (m + 1)) K),
       b ∈ TauCeti.upperTriangularGroup (Fin (m + 1)) K ∧ p = blockDiag1 g' * b := by
@@ -580,11 +625,13 @@ private lemma exists_blockDiag1_mul_upperTriangular_of_isParabolic1 {p : GL (Fin
           show ∑ k : Fin m, blockDiag1Mat (g'⁻¹).val i'.succ k.succ * p.val k.succ j'.succ =
             ((g'⁻¹).val * g'.val) i' j' from rfl, Units.inv_mul, Matrix.one_apply_ne hij_ne]
   exact ⟨g', b, hb, by simp only [b]; rw [← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]⟩
+
 private lemma isParabolic1_inv_mul_of_col0_smul {g₁ g₂ : GL (Fin (m + 1)) K} {c : K}
     (hcol : ∀ k : Fin (m + 1), g₁.val k 0 = c * g₂.val k 0) : IsParabolic1 (g₂⁻¹ * g₁) := by
   intro i; rw [Units.val_mul, Matrix.mul_apply]; simp_rw [hcol, mul_left_comm _ c, ← Finset.mul_sum]
   rw [show ∑ k : Fin (m + 1), (g₂⁻¹).val i.succ k * g₂.val k 0 = (g₂⁻¹ * g₂).val i.succ 0 from rfl,
     inv_mul_cancel, Units.val_one, Matrix.one_apply_ne (Fin.succ_ne_zero i), mul_zero]
+
 private lemma isClosed_setOf_exists_inv_act_mem_of_parabolic1 [IsAlgClosed K] {σ : Type}
     (actR : ∀ {R : Type u} [CommRing R], GL (Fin (m + 1)) R → (σ → R) → (σ → R))
     (hmul : ∀ g₁ g₂ : GL (Fin (m + 1)) K, ∀ x : σ → K, actR (g₁ * g₂) x = actR g₁ (actR g₂ x))
@@ -732,6 +779,7 @@ private lemma map_conjAction {R S : Type*} [CommRing R] [CommRing S] {n : ℕ}
   ext ⟨i, j, k⟩; simp only [Function.comp_apply, conjAction_apply,
     (map_inv (Matrix.GeneralLinearGroup.map φ) g).symm, Matrix.GeneralLinearGroup.val_map_apply,
     Matrix.map_apply, map_sum, map_mul]
+
 /-- For `ℛ ⊆ AlgStruct R n`, `⋃ g, conjAction g '' ℛ = {c | ∃ d ∈ ℛ, Isomorphic c d}`. -/
 theorem iUnion_conjAction_image_eq_setOf_isomorphic {R : Type*} [CommRing R] {n : ℕ}
     (ℛ : Set (AlgStruct R n)) :
@@ -768,6 +816,7 @@ theorem isZariskiClosed_iUnion_conjAction_of_isBorelSubgroup {B : Subgroup (GL (
         rw [← hx, ← conjAction_mul, mul_assoc, mul_inv_cancel, mul_one]⟩⟩
   rw [← hSweep_eq]
   exact isZariskiClosed_iff_exists_ideal.mpr (MvPolynomial.zariskiClosure_isClosed_iff.mp hSweep')
+
 /-- Set-builder formulation of `isZariskiClosed_iUnion_conjAction_of_isBorelSubgroup`. -/
 theorem isZariskiClosed_setOf_exists_isomorphic_of_isBorelSubgroup {B : Subgroup (GL (Fin n) K)}
     (hB : IsBorelSubgroup B) {ℛ : Set (AlgStruct K n)} (hℛ : IsZariskiClosed ℛ)
@@ -792,6 +841,7 @@ theorem exists_mem_of_degeneratesTo_of_borelStable {B : Subgroup (GL (Fin n) K)}
   have hS := isZariskiClosed_setOf_exists_isomorphic_of_isBorelSubgroup hB hℛ hstab
   refine hdeg.mem_of_isZariskiClosed hS (fun g c ⟨d, hd, hcd⟩ ↦ ?_) h₁
   exact ⟨d, hd, (isomorphic_iff.mpr ⟨g, rfl⟩ : Isomorphic c (conjAction g c)).symm.trans hcd⟩
+
 /-- **Grunewald–O'Halloran Borel Stability Lemma (parametric family degeneration)**: over
 `[IsAlgClosed K]`, if `B` is Borel, `ℛ` is Zariski-closed and `B`-stable, `c` lies in the Zariski
 closure of `⋃ α ∈ I, orbit (μ α)`, and every `μ α` (`α ∈ I`) is isomorphic to an element of `ℛ`,
@@ -807,6 +857,7 @@ theorem exists_mem_of_familyDegeneratesTo_of_borelStable {ι : Type*} {B : Subgr
   refine (hS_closed.closure_le_iff.mpr fun x hx ↦ ?_) hdeg
   rcases Set.mem_iUnion₂.mp hx with ⟨α, hα, hiso⟩; rcases hμ α hα with ⟨d, hd, hμd⟩
   exact ⟨d, hd, (isomorphic_iff.mpr (mem_orbit_iff.mp hiso)).symm.trans hμd⟩
+
 /-- Dot-notation wrapper of `exists_mem_of_familyDegeneratesTo_of_borelStable`. -/
 theorem FamilyDegeneratesTo.exists_mem_of_borelStable {ι : Type*} {μ : ι → AlgStruct K n}
     {I : Set ι} {c : AlgStruct K n} (hdeg : FamilyDegeneratesTo μ I c)
@@ -820,14 +871,17 @@ end BorelCorollaries
 -/
 def tailFlagVariety (R : Type u) [CommRing R] (n p q r : ℕ) : Set (AlgStruct R n) :=
   {c | ∀ i j k : Fin n, p ≤ i.val → q ≤ j.val → k.val < r → c (i, j, k) = 0}
+
 /-- Definitional unfolding of `tailFlagVariety`. -/
 theorem tailFlagVariety_def (R : Type u) [CommRing R] (n p q r : ℕ) : tailFlagVariety R n p q r =
     {c | ∀ i j k : Fin n, p ≤ i.val → q ≤ j.val → k.val < r → c (i, j, k) = 0} := by
   unfold tailFlagVariety; rfl
+
 @[simp, grind =] theorem mem_tailFlagVariety_iff {R : Type u} [CommRing R] {n p q r : ℕ}
     {c : AlgStruct R n} : c ∈ tailFlagVariety R n p q r ↔
       ∀ i j k : Fin n, p ≤ i.val → q ≤ j.val → k.val < r → c (i, j, k) = 0 := by
   rw [tailFlagVariety_def]; rfl
+
 /-- Every descending-flag subvariety `tailFlagVariety K n p q r` is Zariski-closed. -/
 theorem isZariskiClosed_tailFlagVariety (K : Type u) [Field K] (n p q r : ℕ) :
     IsZariskiClosed (tailFlagVariety K n p q r) := by
@@ -837,6 +891,7 @@ theorem isZariskiClosed_tailFlagVariety (K : Type u) [Field K] (n p q r : ℕ) :
   rw [MvPolynomial.zeroLocus_span]; ext c; simp only [Set.mem_ofPred_eq, mem_tailFlagVariety_iff]
   exact ⟨fun hc i j k hi hj hk ↦ by simpa using hc _ ⟨i, j, k, hi, hj, hk, rfl⟩,
     fun hc f ⟨i, j, k, hi, hj, hk, hf⟩ ↦ by subst hf; simp [hc i j k hi hj hk]⟩
+
 /-- Every `tailFlagVariety R n p q r` is stable under `lowerTriangularGroup R n`. -/
 theorem conjAction_mem_tailFlagVariety_of_mem_lowerTriangularGroup {R : Type u} [CommRing R]
     {n p q r : ℕ} {b : GL (Fin n) R} (hb : b ∈ lowerTriangularGroup R n) {c : AlgStruct R n}
@@ -860,22 +915,28 @@ section Witnesses
 /-- The 3D non-abelian nilpotent associative algebra (`e_0 * e_1 = e_2`, other products zero). -/
 def strictUpperThreeStruct (R : Type u) [CommRing R] : AlgStruct R 3 :=
   fun p ↦ if p.1 = 0 ∧ p.2.1 = 1 ∧ p.2.2 = 2 then 1 else 0
+
 /-- Definitional unfolding of `strictUpperThreeStruct`. -/
 theorem strictUpperThreeStruct_def (R : Type u) [CommRing R] :
     strictUpperThreeStruct R = fun p ↦ if p.1 = 0 ∧ p.2.1 = 1 ∧ p.2.2 = 2 then 1 else 0 := by
   unfold strictUpperThreeStruct; rfl
+
 @[simp, grind =] theorem strictUpperThreeStruct_apply (R : Type u) [CommRing R] (i j k : Fin 3) :
     strictUpperThreeStruct R (i, j, k) = if i = 0 ∧ j = 1 ∧ k = 2 then 1 else 0 := by
   rw [strictUpperThreeStruct_def]
+
 /-- The 3D coordinatewise-product structure (`e_i * e_i = e_i`, off-diagonal products zero). -/
 def coordProdStruct (R : Type u) [CommRing R] : AlgStruct R 3 :=
   fun p ↦ if p.1 = p.2.1 ∧ p.2.1 = p.2.2 then 1 else 0
+
 /-- Definitional unfolding of `coordProdStruct`. -/
 theorem coordProdStruct_def (R : Type u) [CommRing R] :
     coordProdStruct R = fun p ↦ if p.1 = p.2.1 ∧ p.2.1 = p.2.2 then 1 else 0 := by
   unfold coordProdStruct; rfl
+
 @[simp, grind =] theorem coordProdStruct_apply (R : Type u) [CommRing R] (i j k : Fin 3) :
     coordProdStruct R (i, j, k) = if i = j ∧ j = k then 1 else 0 := by rw [coordProdStruct_def]
+
 /-- `strictUpperThreeStruct R` lies in `tailFlagVariety R 3 1 1 2`, while its `revPermGL` conjugate
 does not when `[Nontrivial R]`. -/
 theorem strictUpperThreeStruct_mem_tailFlagVariety_and_not_invariant
@@ -890,6 +951,7 @@ theorem strictUpperThreeStruct_mem_tailFlagVariety_and_not_invariant
       (revPermGL R 3).val 0 r * (revPermGL R 3).val a 2 * (revPermGL R 3).val b 1 *
         strictUpperThreeStruct R (a, b, r)) = 1 := by simp [Fin.sum_univ_three]
   exact one_ne_zero (hval ▸ hmem)
+
 /-- `coordProdStruct K` is not isomorphic to any structure in `tailFlagVariety K 3 1 1 2`. -/
 theorem not_exists_mem_tailFlagVariety_isomorphic_coordProdStruct {K : Type u} [Field K] :
     ¬ ∃ d ∈ tailFlagVariety K 3 1 1 2, Isomorphic (coordProdStruct K) d := by
@@ -927,6 +989,7 @@ theorem not_exists_mem_tailFlagVariety_isomorphic_coordProdStruct {K : Type u} [
   have helin : e (d.basisElem 1) = e ((d (1, 2, 2) / d (2, 2, 2)) • d.basisElem 2) := by
     rw [map_smul e]; ext k; exact congrFun hdep k
   have hblin := congrFun (congrArg LinearMap.BilinAlg.val (e.injective helin)) 1; simp at hblin
+
 /-- Over `[IsAlgClosed K]`, `strictUpperThreeStruct K` does not degenerate to `coordProdStruct K`.
 -/
 theorem not_degeneratesTo_strictUpperThreeStruct_coordProdStruct {K : Type u} [Field K]
@@ -937,6 +1000,7 @@ theorem not_degeneratesTo_strictUpperThreeStruct_coordProdStruct {K : Type u} [F
       (fun _ hb _ hc ↦ conjAction_mem_tailFlagVariety_of_mem_lowerTriangularGroup hb hc) hdeg
       ⟨strictUpperThreeStruct K, (strictUpperThreeStruct_mem_tailFlagVariety_and_not_invariant K).1,
         Isomorphic.refl _⟩)
+
 /-- Comprehensive `[IsAlgClosed K]` witness on `Fin 3` exercising `IsBorelSubgroup`, Zariski
 closedness of the `GL_3(K)`-sweep of `tailFlagVariety K 3 1 1 2`, strict Borel-stability, and
 non-degeneration of `tailFlagVariety K 3 1 1 2` families to `coordProdStruct K`. -/

@@ -565,10 +565,13 @@ def ofInducedMetric (ρ : ℝ) (d : X → X → ℝ) : InducedMetric ρ d ≃ X 
 
 @[simp, grind =] lemma toInducedMetric_symm (ρ : ℝ) (d : X → X → ℝ) :
     (toInducedMetric ρ d).symm = ofInducedMetric ρ d := rfl
+
 @[simp, grind =] lemma ofInducedMetric_symm (ρ : ℝ) (d : X → X → ℝ) :
     (ofInducedMetric ρ d).symm = toInducedMetric ρ d := rfl
+
 @[simp, grind =] lemma toInducedMetric_ofInducedMetric (ρ : ℝ) (d : X → X → ℝ)
     (x : InducedMetric ρ d) : toInducedMetric ρ d (ofInducedMetric ρ d x) = x := rfl
+
 @[simp, grind =] lemma ofInducedMetric_toInducedMetric (ρ : ℝ) (d : X → X → ℝ) (x : X) :
     ofInducedMetric ρ d (toInducedMetric ρ d x) = x := rfl
 

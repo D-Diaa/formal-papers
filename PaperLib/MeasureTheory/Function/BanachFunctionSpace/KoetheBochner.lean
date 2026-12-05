@@ -55,12 +55,15 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {E : Type*} [Semino
 
 /-- Pointwise norm profile `ω ↦ ‖Φ ω‖` of an `L⁰(μ; E)` class `Φ : Ω →ₘ[μ] E` in `Ω →ₘ[μ] ℝ`. -/
 def normProfile (Φ : Ω →ₘ[μ] E) : Ω →ₘ[μ] ℝ := AEEqFun.comp Norm.norm continuous_norm Φ
+
 /-- Defining identity for `AEEqFun.normProfile`. -/
 theorem normProfile_def (Φ : Ω →ₘ[μ] E) :
     normProfile Φ = AEEqFun.comp Norm.norm continuous_norm Φ := by rfl
+
 /-- Any representative of `AEEqFun.normProfile Φ` agrees `μ`-a.e. with `ω ↦ ‖Φ ω‖`. -/
 theorem coeFn_normProfile (Φ : Ω →ₘ[μ] E) : (normProfile Φ : Ω → ℝ) =ᵐ[μ] fun ω ↦ ‖Φ ω‖ :=
   AEEqFun.coeFn_comp Norm.norm continuous_norm Φ
+
 /-- The norm profile of `0 : Ω →ₘ[μ] E` is `0`. -/
 @[simp, grind =] theorem normProfile_zero : normProfile (0 : Ω →ₘ[μ] E) = 0 := by
   apply AEEqFun.ext
@@ -68,12 +71,14 @@ theorem coeFn_normProfile (Φ : Ω →ₘ[μ] E) : (normProfile Φ : Ω → ℝ)
     (AEEqFun.coeFn_zero : ((0 : Ω →ₘ[μ] E) : Ω → E) =ᵐ[μ] 0),
     (AEEqFun.coeFn_zero : ((0 : Ω →ₘ[μ] ℝ) : Ω → ℝ) =ᵐ[μ] 0)] with ω hnp h0E h0R
   rw [hnp, h0E, h0R, Pi.zero_apply, Pi.zero_apply, norm_zero]
+
 /-- Negation leaves `AEEqFun.normProfile` unchanged. -/
 @[simp, grind =] theorem normProfile_neg (Φ : Ω →ₘ[μ] E) : normProfile (-Φ) = normProfile Φ := by
   apply AEEqFun.ext
   filter_upwards [coeFn_normProfile (-Φ), coeFn_normProfile Φ, AEEqFun.coeFn_neg Φ]
     with ω hneg hpos hcoe
   rw [hneg, hpos, hcoe, Pi.neg_apply, norm_neg]
+
 /-- Positive-homogeneity of `AEEqFun.normProfile` under scalar multiplication. -/
 @[simp, grind =] theorem normProfile_smul {𝕜 : Type*} [SeminormedRing 𝕜] [Module 𝕜 E]
     [NormSMulClass 𝕜 E] (c : 𝕜) (Φ : Ω →ₘ[μ] E) : normProfile (c • Φ) = ‖c‖ • normProfile Φ := by
@@ -81,16 +86,19 @@ theorem coeFn_normProfile (Φ : Ω →ₘ[μ] E) : (normProfile Φ : Ω → ℝ)
   filter_upwards [coeFn_normProfile (c • Φ), coeFn_normProfile Φ, AEEqFun.coeFn_smul c Φ,
     AEEqFun.coeFn_smul ‖c‖ (normProfile Φ)] with ω hcΦ hΦ hsm₁ hsm₂
   rw [hcΦ, hsm₁, Pi.smul_apply, norm_smul, hsm₂, Pi.smul_apply, smul_eq_mul, hΦ]
+
 /-- The norm profile of any `Φ : Ω →ₘ[μ] E` is nonnegative in `Ω →ₘ[μ] ℝ`. -/
 theorem normProfile_nonneg (Φ : Ω →ₘ[μ] E) : 0 ≤ normProfile Φ := by
   rw [← AEEqFun.coeFn_le]
   filter_upwards [(AEEqFun.coeFn_zero : ((0 : Ω →ₘ[μ] ℝ) : Ω → ℝ) =ᵐ[μ] 0),
     coeFn_normProfile Φ] with ω h0 hΦ
   rw [h0, Pi.zero_apply, hΦ]; exact norm_nonneg _
+
 @[simp, grind =] theorem abs_normProfile (Φ : Ω →ₘ[μ] E) : |normProfile Φ| = normProfile Φ := by
   apply AEEqFun.ext
   filter_upwards [AEEqFun.coeFn_abs (normProfile Φ), coeFn_normProfile Φ] with ω habs hnp
   rw [habs, hnp, abs_of_nonneg (norm_nonneg _)]
+
 /-- Pointwise triangle inequality for `AEEqFun.normProfile` in `Ω →ₘ[μ] ℝ`. -/
 theorem normProfile_add_le (Φ Ψ : Ω →ₘ[μ] E) :
     normProfile (Φ + Ψ) ≤ normProfile Φ + normProfile Ψ := by
@@ -99,6 +107,7 @@ theorem normProfile_add_le (Φ Ψ : Ω →ₘ[μ] E) :
     AEEqFun.coeFn_add Φ Ψ, AEEqFun.coeFn_add (normProfile Φ) (normProfile Ψ)]
     with ω hΦΨ hΦ hΨ hadd₁ hadd₂
   rw [hΦΨ, hadd₁, Pi.add_apply, hadd₂, Pi.add_apply, hΦ, hΨ]; exact norm_add_le _ _
+
 /-- Subtractive triangle inequality for `AEEqFun.normProfile` in `Ω →ₘ[μ] ℝ`. -/
 theorem normProfile_sub_le (Φ Ψ : Ω →ₘ[μ] E) :
     normProfile (Φ - Ψ) ≤ normProfile Φ + normProfile Ψ := by
@@ -151,22 +160,28 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {Z E : Type*}
 /-- Unique element of `Z` whose `L⁰(μ)` image equals `AEEqFun.normProfile Φ.val`. -/
 @[expose] def normElement (Φ : KoetheBochner μ Z E) : Z :=
   Φ.exists_toAEEqFun_eq_normProfile.choose
+
 /-- Defining identity for `KoetheBochner.normElement`. -/
 theorem normElement_def (Φ : KoetheBochner μ Z E) :
     Φ.normElement = Φ.exists_toAEEqFun_eq_normProfile.choose := rfl
+
 @[simp, grind =] theorem toAEEqFun_normElement (Φ : KoetheBochner μ Z E) :
     KoetheFunctionSpace.toAEEqFun (μ := μ) Φ.normElement = AEEqFun.normProfile Φ.val :=
   Φ.exists_toAEEqFun_eq_normProfile.choose_spec
+
 /-- Representative characterization of `Φ.normElement` via `ω ↦ ‖Φ.val ω‖`. -/
 theorem coeFn_toAEEqFun_normElement (Φ : KoetheBochner μ Z E) :
     (KoetheFunctionSpace.toAEEqFun (μ := μ) Φ.normElement : Ω → ℝ) =ᵐ[μ] fun ω ↦ ‖Φ.val ω‖ := by
   rw [toAEEqFun_normElement]; exact AEEqFun.coeFn_normProfile Φ.val
+
 /-- The norm element `Φ.normElement` lies in the positive cone of `Z`. -/
 theorem normElement_nonneg (Φ : KoetheBochner μ Z E) : 0 ≤ Φ.normElement := by
   rw [← KoetheFunctionSpace.toAEEqFun_nonneg (μ := μ), toAEEqFun_normElement]
   exact AEEqFun.normProfile_nonneg Φ.val
+
 @[simp, grind =] theorem abs_normElement (Φ : KoetheBochner μ Z E) :
     |Φ.normElement| = Φ.normElement := abs_of_nonneg Φ.normElement_nonneg
+
 /-- Almost-everywhere equality of representatives implies equality in `KoetheBochner μ Z E`. -/
 theorem ext_ae {Φ Ψ : KoetheBochner μ Z E} (h : (Φ.val : Ω → E) =ᵐ[μ] Ψ.val) : Φ = Ψ :=
   KoetheBochner.ext (AEEqFun.ext h)
@@ -180,9 +195,11 @@ theorem ext_ae {Φ Ψ : KoetheBochner μ Z E} (h : (Φ.val : Ω → E) =ᵐ[μ] 
     have habs : |AEEqFun.normProfile φ| ≤ |KoetheFunctionSpace.toAEEqFun (μ := μ) g| := by
       rwa [AEEqFun.abs_normProfile]
     exact ⟨KoetheFunctionSpace.ofAbsLe habs, KoetheFunctionSpace.toAEEqFun_ofAbsLe habs⟩
+
 @[simp, grind =] theorem val_ofNormProfileLe {φ : Ω →ₘ[μ] E} {g : Z}
     (hle : AEEqFun.normProfile φ ≤ |KoetheFunctionSpace.toAEEqFun (μ := μ) g|) :
     (ofNormProfileLe hle).val = φ := rfl
+
 private lemma norm_normElement_ofNormProfileLe_le {φ : Ω →ₘ[μ] E} {g : Z}
     (hle : AEEqFun.normProfile φ ≤ |KoetheFunctionSpace.toAEEqFun (μ := μ) g|) :
     ‖(ofNormProfileLe hle).normElement‖ ≤ ‖g‖ := by
@@ -191,14 +208,20 @@ private lemma norm_normElement_ofNormProfileLe_le {φ : Ω →ₘ[μ] E} {g : Z}
 
 /-- Zero element of `KoetheBochner μ Z E`. -/
 instance instZero : Zero (KoetheBochner μ Z E) := ⟨⟨0, ⟨0, by simp⟩⟩⟩
+
 @[simp, grind =] theorem val_zero : (0 : KoetheBochner μ Z E).val = 0 := rfl
+
 @[simp, grind =] theorem normElement_zero : (0 : KoetheBochner μ Z E).normElement = 0 :=
   KoetheFunctionSpace.ext (μ := μ) (by simp)
+
 /-- Negation on `KoetheBochner μ Z E`. -/
 instance instNeg : Neg (KoetheBochner μ Z E) := ⟨fun Φ ↦ ⟨-Φ.val, ⟨Φ.normElement, by simp⟩⟩⟩
+
 @[simp, grind =] theorem val_neg (Φ : KoetheBochner μ Z E) : (-Φ).val = -Φ.val := rfl
+
 @[simp, grind =] theorem normElement_neg (Φ : KoetheBochner μ Z E) :
     (-Φ).normElement = Φ.normElement := KoetheFunctionSpace.ext (μ := μ) (by simp)
+
 /-- Addition on `KoetheBochner μ Z E`. -/
 instance instAdd : Add (KoetheBochner μ Z E) where
   add Φ Ψ := ofNormProfileLe (φ := Φ.val + Ψ.val) (g := Φ.normElement + Ψ.normElement) <| by
@@ -208,13 +231,16 @@ instance instAdd : Add (KoetheBochner μ Z E) where
       _ = KoetheFunctionSpace.toAEEqFun (μ := μ) (Φ.normElement + Ψ.normElement) := by
           rw [map_add, toAEEqFun_normElement, toAEEqFun_normElement]
       _ ≤ |KoetheFunctionSpace.toAEEqFun (μ := μ) (Φ.normElement + Ψ.normElement)| := le_abs_self _
+
 @[simp, grind =] theorem val_add (Φ Ψ : KoetheBochner μ Z E) : (Φ + Ψ).val = Φ.val + Ψ.val := rfl
+
 /-- Subadditivity of `KoetheBochner.normElement` in the lattice order of `Z`. -/
 theorem normElement_add_le (Φ Ψ : KoetheBochner μ Z E) :
     (Φ + Ψ).normElement ≤ Φ.normElement + Ψ.normElement := by
   rw [← KoetheFunctionSpace.toAEEqFun_le_toAEEqFun (μ := μ), map_add, toAEEqFun_normElement,
     toAEEqFun_normElement, toAEEqFun_normElement, val_add]
   exact AEEqFun.normProfile_add_le Φ.val Ψ.val
+
 /-- Subtraction on `KoetheBochner μ Z E`. -/
 instance instSub : Sub (KoetheBochner μ Z E) where
   sub Φ Ψ := ofNormProfileLe (φ := Φ.val - Ψ.val) (g := Φ.normElement + Ψ.normElement) <| by
@@ -224,35 +250,46 @@ instance instSub : Sub (KoetheBochner μ Z E) where
       _ = KoetheFunctionSpace.toAEEqFun (μ := μ) (Φ.normElement + Ψ.normElement) := by
           rw [map_add, toAEEqFun_normElement, toAEEqFun_normElement]
       _ ≤ |KoetheFunctionSpace.toAEEqFun (μ := μ) (Φ.normElement + Ψ.normElement)| := le_abs_self _
+
 @[simp, grind =] theorem val_sub (Φ Ψ : KoetheBochner μ Z E) : (Φ - Ψ).val = Φ.val - Ψ.val := rfl
+
 /-- Real scalar multiplication on `KoetheBochner μ Z E`. -/
 instance instSMulReal : SMul ℝ (KoetheBochner μ Z E) where
   smul c Φ := ⟨c • Φ.val, ⟨|c| • Φ.normElement, by
     rw [map_smul, toAEEqFun_normElement, AEEqFun.normProfile_smul, Real.norm_eq_abs]⟩⟩
+
 @[simp, grind =] theorem val_smul (c : ℝ) (Φ : KoetheBochner μ Z E) : (c • Φ).val = c • Φ.val := rfl
+
 @[simp, grind =] theorem normElement_smul (c : ℝ) (Φ : KoetheBochner μ Z E) :
     (c • Φ).normElement = |c| • Φ.normElement :=
   KoetheFunctionSpace.ext (μ := μ) <| by
     rw [toAEEqFun_normElement, val_smul, AEEqFun.normProfile_smul, map_smul, toAEEqFun_normElement,
       Real.norm_eq_abs]
+
 /-- Natural-number scalar multiplication on `KoetheBochner μ Z E`. -/
 instance instSMulNat : SMul ℕ (KoetheBochner μ Z E) := ⟨fun n Φ ↦ (n : ℝ) • Φ⟩
+
 /-- Integer scalar multiplication on `KoetheBochner μ Z E`. -/
 instance instSMulInt : SMul ℤ (KoetheBochner μ Z E) := ⟨fun z Φ ↦ (z : ℝ) • Φ⟩
+
 /-- Additive commutative group structure on `KoetheBochner μ Z E`. -/
 instance instAddCommGroup : AddCommGroup (KoetheBochner μ Z E) :=
   Function.Injective.addCommGroup val (fun _ _ ↦ KoetheBochner.ext) val_zero val_add val_neg
     val_sub (fun Φ n ↦ Nat.cast_smul_eq_nsmul ℝ n Φ.val)
     (fun Φ z ↦ Int.cast_smul_eq_zsmul ℝ z Φ.val)
+
 /-- Real vector-space structure on `KoetheBochner μ Z E`. -/
 instance instModule : Module ℝ (KoetheBochner μ Z E) :=
   Function.Injective.module ℝ { toFun := val, map_zero' := val_zero, map_add' := val_add }
     (fun _ _ ↦ KoetheBochner.ext) val_smul
+
 /-- Canonical `ℝ`-linear inclusion `KoetheBochner μ Z E →ₗ[ℝ] (Ω →ₘ[μ] E)`. -/
 @[expose] def valLinearMap : KoetheBochner μ Z E →ₗ[ℝ] (Ω →ₘ[μ] E) where
   toFun := val; map_add' := val_add; map_smul' := val_smul
+
 @[simp, grind =] theorem valLinearMap_apply (Φ : KoetheBochner μ Z E) : valLinearMap Φ = Φ.val :=
   rfl
+
 @[simp] theorem val_sum {ι : Type*} (s : Finset ι) (f : ι → KoetheBochner μ Z E) :
     (∑ i ∈ s, f i).val = ∑ i ∈ s, (f i).val := map_sum valLinearMap f s
 
@@ -269,12 +306,15 @@ instance instNormedAddCommGroup : NormedAddCommGroup (KoetheBochner μ Z E) :=
         have hnp : AEEqFun.normProfile Φ.val = 0 := by
           rw [← toAEEqFun_normElement (μ := μ), norm_eq_zero.mp h0, map_zero]
         exact KoetheBochner.ext (AEEqFun.normProfile_eq_zero.mp hnp) }
+
 /-- Defining identity for the Köthe–Bochner norm `‖Φ‖ = ‖Φ.normElement‖`. -/
 theorem norm_def (Φ : KoetheBochner μ Z E) : ‖Φ‖ = ‖Φ.normElement‖ := rfl
+
 /-- Norm bound for `KoetheBochner.ofNormProfileLe`. -/
 theorem norm_ofNormProfileLe_le {φ : Ω →ₘ[μ] E} {g : Z}
     (hle : AEEqFun.normProfile φ ≤ |KoetheFunctionSpace.toAEEqFun (μ := μ) g|) :
     ‖ofNormProfileLe hle‖ ≤ ‖g‖ := norm_normElement_ofNormProfileLe_le hle
+
 /-- Real normed-space structure on `KoetheBochner μ Z E`. -/
 instance instNormedSpace : NormedSpace ℝ (KoetheBochner μ Z E) where
   norm_smul_le c Φ := by
@@ -391,17 +431,20 @@ def evalDualCLM (ℓ : StrongDual ℝ E) : KoetheBochner μ Z E →L[ℝ] Z :=
     KoetheFunctionSpace.toAEEqFun (μ := μ) (evalDualCLM ℓ Φ) =
       AEEqFun.comp ℓ ℓ.continuous Φ.val :=
   KoetheFunctionSpace.toAEEqFun_ofAbsLe (evalDual_abs_le (μ := μ) ℓ Φ)
+
 /-- Almost-everywhere representative formula for `KoetheBochner.evalDualCLM`. -/
 theorem coeFn_toAEEqFun_evalDualCLM (ℓ : StrongDual ℝ E) (Φ : KoetheBochner μ Z E) :
     (KoetheFunctionSpace.toAEEqFun (μ := μ) (evalDualCLM ℓ Φ) : Ω → ℝ) =ᵐ[μ]
       fun ω ↦ ℓ (Φ.val ω) := by
   rw [toAEEqFun_evalDualCLM]; exact AEEqFun.coeFn_comp ℓ ℓ.continuous Φ.val
+
 /-- Norm bound `‖evalDualCLM ℓ Φ‖ ≤ ‖ℓ‖ * ‖Φ‖` for dual evaluation on `KoetheBochner μ Z E`. -/
 theorem norm_evalDualCLM_apply_le (ℓ : StrongDual ℝ E) (Φ : KoetheBochner μ Z E) :
     ‖evalDualCLM ℓ Φ‖ ≤ ‖ℓ‖ * ‖Φ‖ := by
   change ‖KoetheFunctionSpace.ofAbsLe (evalDual_abs_le (μ := μ) ℓ Φ)‖ ≤ ‖ℓ‖ * ‖Φ‖
   exact (KoetheFunctionSpace.norm_ofAbsLe_le (evalDual_abs_le (μ := μ) ℓ Φ)).trans_eq <| by
     rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg ℓ), norm_def]
+
 /-- Operator-norm bound `‖evalDualCLM ℓ‖ ≤ ‖ℓ‖`. -/
 theorem norm_evalDualCLM_le (ℓ : StrongDual ℝ E) :
     ‖evalDualCLM (μ := μ) (Z := Z) ℓ‖ ≤ ‖ℓ‖ := LinearMap.mkContinuous_norm_le _ (norm_nonneg ℓ) _
@@ -409,11 +452,13 @@ theorem norm_evalDualCLM_le (ℓ : StrongDual ℝ E) :
 private def smulPureAEEqFun (x : E) (g : Z) : Ω →ₘ[μ] E :=
   AEEqFun.comp (fun c : ℝ ↦ c • x) (continuous_id.smul continuous_const)
     (KoetheFunctionSpace.toAEEqFun (μ := μ) g)
+
 private lemma coeFn_smulPureAEEqFun (x : E) (g : Z) :
     (smulPureAEEqFun (μ := μ) x g : Ω → E) =ᵐ[μ]
       fun ω ↦ (KoetheFunctionSpace.toAEEqFun (μ := μ) g ω) • x :=
   AEEqFun.coeFn_comp (fun c : ℝ ↦ c • x) (continuous_id.smul continuous_const)
     (KoetheFunctionSpace.toAEEqFun (μ := μ) g)
+
 private lemma normProfile_smulPureAEEqFun (x : E) (g : Z) :
     KoetheFunctionSpace.toAEEqFun (μ := μ) (‖x‖ • |g|) =
       AEEqFun.normProfile (smulPureAEEqFun (μ := μ) x g) := by
@@ -464,14 +509,17 @@ private def tmulKoetheBochnerLinear : E →ₗ[ℝ] Z →ₗ[ℝ] KoetheBochner 
 `ω ↦ (toAEEqFun g ω) • x`. -/
 def tensorToKoetheBochner : E ⊗[ℝ] Z →ₗ[ℝ] KoetheBochner μ Z E :=
   TensorProduct.lift (tmulKoetheBochnerLinear (μ := μ))
+
 /-- Almost-everywhere representative of `tensorToKoetheBochner (x ⊗ₜ g)` on pure tensors. -/
 theorem coeFn_val_tensorToKoetheBochner_tmul (x : E) (g : Z) :
     ((tensorToKoetheBochner (μ := μ) (x ⊗ₜ[ℝ] g)).val : Ω → E) =ᵐ[μ]
       fun ω ↦ (KoetheFunctionSpace.toAEEqFun (μ := μ) g ω) • x := coeFn_smulPureAEEqFun x g
+
 @[simp, grind =] theorem normElement_tensorToKoetheBochner_tmul (x : E) (g : Z) :
     (tensorToKoetheBochner (μ := μ) (x ⊗ₜ[ℝ] g)).normElement = ‖x‖ • |g| :=
   KoetheFunctionSpace.ext (μ := μ) <| by
     rw [toAEEqFun_normElement]; exact (normProfile_smulPureAEEqFun (μ := μ) x g).symm
+
 @[simp, grind =] theorem norm_tensorToKoetheBochner_tmul (x : E) (g : Z) :
     ‖tensorToKoetheBochner (μ := μ) (x ⊗ₜ[ℝ] g)‖ = ‖x‖ * ‖g‖ := by
   rw [norm_def, normElement_tensorToKoetheBochner_tmul, norm_smul, Real.norm_eq_abs,
@@ -611,6 +659,7 @@ private lemma ae_norm_lp_top_le {F : Type*} [NormedAddCommGroup F] (f : Lp F ∞
   have htop : eLpNorm f ∞ μ = eLpNormEssSup f μ := eLpNorm_exponent_top (Lp.aestronglyMeasurable f)
   simpa only [toReal_eNorm, Lp.norm_def, htop] using
     ENNReal.toReal_mono (htop ▸ Lp.eLpNorm_ne_top f) hω
+
 private lemma ofLpTop_normProfile_le (f : Lp E ∞ μ) :
     AEEqFun.normProfile (f : Ω →ₘ[μ] E) ≤
       |KoetheFunctionSpace.toAEEqFun (μ := μ) (KoetheFunctionSpace.const μ Z ‖f‖)| := by
@@ -619,6 +668,7 @@ private lemma ofLpTop_normProfile_le (f : Lp E ∞ μ) :
     AEEqFun.coeFn_const Ω ‖f‖] with ω hnp hω hc
   rw [hnp, hc, Function.const_apply, abs_of_nonneg (norm_nonneg _), abs_of_nonneg (norm_nonneg f)]
   exact hω
+
 private lemma simpleFunc_memLp_top_vec (s : SimpleFunc Ω E) : MemLp s ∞ μ := by
   classical
   exact memLp_top_of_bound s.aestronglyMeasurable (∑ x ∈ s.range, ‖x‖)
@@ -643,11 +693,14 @@ def ofLpTop : Lp E ∞ μ →L[ℝ] KoetheBochner μ Z E :=
     ‖KoetheFunctionSpace.constOne μ Z‖ (fun f ↦
       (norm_ofNormProfileLe_le (ofLpTop_normProfile_le (μ := μ) (Z := Z) f)).trans_eq <| by
         rw [KoetheFunctionSpace.norm_const, abs_of_nonneg (norm_nonneg f), mul_comm])
+
 @[simp, grind =] theorem val_ofLpTop (f : Lp E ∞ μ) :
     (ofLpTop (μ := μ) (Z := Z) f).val = (f : Ω →ₘ[μ] E) := by rfl
+
 /-- Almost-everywhere representative identity for `KoetheBochner.ofLpTop`. -/
 theorem coeFn_val_ofLpTop (f : Lp E ∞ μ) : ((ofLpTop (μ := μ) (Z := Z) f).val : Ω → E) =ᵐ[μ] f := by
   rw [val_ofLpTop]
+
 /-- Norm bound `‖ofLpTop f‖ ≤ ‖f‖ * ‖constOne μ Z‖`. -/
 theorem norm_ofLpTop_apply_le (f : Lp E ∞ μ) :
     ‖ofLpTop (μ := μ) (Z := Z) f‖ ≤ ‖f‖ * ‖KoetheFunctionSpace.constOne μ Z‖ := by
@@ -674,10 +727,12 @@ def ofSimpleFunc : SimpleFunc Ω E →ₗ[ℝ] KoetheBochner μ Z E where
       AEEqFun.coeFn_smul c (((simpleFunc_memLp_top_vec (μ := μ) s).toLp s) : Ω →ₘ[μ] E)]
       with ω hcs hs hsm
     rw [hcs, hsm, Pi.smul_apply, hs]; rfl
+
 @[simp, grind =] theorem val_ofSimpleFunc (s : SimpleFunc Ω E) :
     (ofSimpleFunc (μ := μ) (Z := Z) s).val = AEEqFun.mk s s.aestronglyMeasurable := by
   change (ofLpTop (μ := μ) (Z := Z) ((simpleFunc_memLp_top_vec (μ := μ) s).toLp s)).val = _
   rw [val_ofLpTop]; exact AEEqFun.mk_eq_mk.mpr EventuallyEq.rfl
+
 /-- Almost-everywhere representative identity for `KoetheBochner.ofSimpleFunc`. -/
 theorem coeFn_val_ofSimpleFunc (s : SimpleFunc Ω E) :
     ((ofSimpleFunc (μ := μ) (Z := Z) s).val : Ω → E) =ᵐ[μ] s := by
@@ -718,8 +773,10 @@ def lpEquivBochnerLp : KoetheBochner μ (Lp ℝ r μ) E ≃ₗᵢ[ℝ] Lp E r μ
     change eLpNorm Φ.val r μ = eLpNorm Φ.normElement r μ
     rw [← eLpNorm_norm Φ.val Φ.val.aestronglyMeasurable]
     exact eLpNorm_congr_ae Φ.coeFn_toAEEqFun_normElement.symm
+
 @[simp, grind =] theorem coe_lpEquivBochnerLp (Φ : KoetheBochner μ (Lp ℝ r μ) E) :
     (lpEquivBochnerLp Φ : Ω →ₘ[μ] E) = Φ.val := by rfl
+
 @[simp, grind =] theorem val_lpEquivBochnerLp_symm (f : Lp E r μ) :
     (lpEquivBochnerLp.symm f : KoetheBochner μ (Lp ℝ r μ) E).val = (f : Ω →ₘ[μ] E) := by rfl
 end BochnerLp
@@ -743,34 +800,46 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {E Z : Type*}
 
 /-- Zero element of `DeltaTensor μ E Z`. -/
 instance instZero : Zero (DeltaTensor μ E Z) := ⟨⟨0⟩⟩
+
 /-- Addition on `DeltaTensor μ E Z`. -/
 instance instAdd : Add (DeltaTensor μ E Z) := ⟨fun u v ↦ ⟨u.toTensor + v.toTensor⟩⟩
+
 /-- Negation on `DeltaTensor μ E Z`. -/
 instance instNeg : Neg (DeltaTensor μ E Z) := ⟨fun u ↦ ⟨-u.toTensor⟩⟩
+
 /-- Subtraction on `DeltaTensor μ E Z`. -/
 instance instSub : Sub (DeltaTensor μ E Z) := ⟨fun u v ↦ ⟨u.toTensor - v.toTensor⟩⟩
+
 /-- Natural-number scalar multiplication on `DeltaTensor μ E Z`. -/
 instance instSMulNat : SMul ℕ (DeltaTensor μ E Z) := ⟨fun n u ↦ ⟨n • u.toTensor⟩⟩
+
 /-- Integer scalar multiplication on `DeltaTensor μ E Z`. -/
 instance instSMulInt : SMul ℤ (DeltaTensor μ E Z) := ⟨fun z u ↦ ⟨z • u.toTensor⟩⟩
+
 /-- Real scalar multiplication on `DeltaTensor μ E Z`. -/
 instance instSMulReal : SMul ℝ (DeltaTensor μ E Z) := ⟨fun c u ↦ ⟨c • u.toTensor⟩⟩
+
 /-- Additive commutative group structure on `DeltaTensor μ E Z`. -/
 instance instAddCommGroup : AddCommGroup (DeltaTensor μ E Z) :=
   Function.Injective.addCommGroup toTensor (fun _ _ ↦ DeltaTensor.ext)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real module structure on `DeltaTensor μ E Z`. -/
 instance instModule : Module ℝ (DeltaTensor μ E Z) :=
   Function.Injective.module ℝ { toFun := toTensor, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     (fun _ _ ↦ DeltaTensor.ext) (fun _ _ ↦ rfl)
 
 @[simp, grind =] theorem toTensor_zero : (0 : DeltaTensor μ E Z).toTensor = 0 := rfl
+
 @[simp, grind =] theorem toTensor_add (u v : DeltaTensor μ E Z) :
     (u + v).toTensor = u.toTensor + v.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_neg (u : DeltaTensor μ E Z) :
     (-u).toTensor = -u.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_sub (u v : DeltaTensor μ E Z) :
     (u - v).toTensor = u.toTensor - v.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_smul (c : ℝ) (u : DeltaTensor μ E Z) :
     (c • u).toTensor = c • u.toTensor := rfl
 
@@ -779,13 +848,18 @@ variable (μ E Z) in
 @[expose] def equiv : (E ⊗[ℝ] Z) ≃ₗ[ℝ] DeltaTensor μ E Z where
   toFun := mk; invFun := toTensor; left_inv _ := rfl; right_inv _ := rfl
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem equiv_apply (u : E ⊗[ℝ] Z) : equiv μ E Z u = ⟨u⟩ := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (u : DeltaTensor μ E Z) :
     (equiv μ E Z).symm u = u.toTensor := rfl
+
 /-- Pure tensor `x ⊗ₜ[ℝ] g` inside `DeltaTensor μ E Z`. -/
 @[expose] def tmul (x : E) (g : Z) : DeltaTensor μ E Z := ⟨x ⊗ₜ[ℝ] g⟩
+
 /-- Defining identity for `DeltaTensor.tmul`. -/
 theorem tmul_def (x : E) (g : Z) : tmul (μ := μ) x g = ⟨x ⊗ₜ[ℝ] g⟩ := rfl
+
 @[simp, grind =] theorem toTensor_tmul (x : E) (g : Z) :
     (tmul (μ := μ) x g).toTensor = x ⊗ₜ[ℝ] g := rfl
 end Algebraic
@@ -807,19 +881,24 @@ instance instNormedAddCommGroup : NormedAddCommGroup (DeltaTensor μ E Z) :=
       eq_zero_of_map_eq_zero' := fun u hu ↦ DeltaTensor.ext <|
         (map_eq_zero_iff _ (KoetheBochner.tensorToKoetheBochner_injective (μ := μ))).mp
           (norm_eq_zero.mp hu) }
+
 /-- Defining identity for the $\Delta_Z$ norm on `DeltaTensor μ E Z`. -/
 theorem norm_def (u : DeltaTensor μ E Z) :
     ‖u‖ = ‖KoetheBochner.tensorToKoetheBochner (μ := μ) u.toTensor‖ := rfl
+
 /-- Real normed-space structure on `DeltaTensor μ E Z`. -/
 instance instNormedSpace : NormedSpace ℝ (DeltaTensor μ E Z) where
   norm_smul_le c u := by rw [norm_def, norm_def, toTensor_smul, map_smul, norm_smul]
+
 /-- Crossnorm identity `‖tmul x g‖ = ‖x‖ * ‖g‖` on elementary tensors in `DeltaTensor μ E Z`. -/
 @[simp, grind =] theorem norm_tmul (x : E) (g : Z) : ‖tmul (μ := μ) x g‖ = ‖x‖ * ‖g‖ := by
   rw [norm_def, toTensor_tmul, KoetheBochner.norm_tensorToKoetheBochner_tmul]
+
 /-- Lower reasonable-crossnorm bound: the injective tensor norm is bounded above by $\Delta_Z$. -/
 theorem injectiveSeminorm_le_norm (u : E ⊗[ℝ] Z) :
     TensorProduct.injectiveSeminorm ℝ E Z u ≤ ‖equiv μ E Z u‖ :=
   KoetheBochner.injectiveSeminorm_le_norm_tensorToKoetheBochner (μ := μ) u
+
 /-- Upper reasonable-crossnorm bound: $\Delta_Z$ is bounded above by the projective tensor norm. -/
 theorem norm_le_projectiveSeminorm (u : E ⊗[ℝ] Z) :
     ‖equiv μ E Z u‖ ≤ TensorProduct.projectiveSeminorm ℝ E Z u := by
@@ -828,12 +907,15 @@ theorem norm_le_projectiveSeminorm (u : E ⊗[ℝ] Z) :
       (p := normSeminorm ℝ (KoetheBochner μ Z E))
       (f := KoetheBochner.tensorToKoetheBochner (μ := μ))
       zero_le_one (fun x g ↦ by simp) u
+
 /-- Canonical linear isometric embedding `DeltaTensor μ E Z →ₗᵢ[ℝ] KoetheBochner μ Z E`. -/
 def toKoetheBochnerLI : DeltaTensor μ E Z →ₗᵢ[ℝ] KoetheBochner μ Z E where
   toLinearMap := KoetheBochner.tensorToKoetheBochner (μ := μ) ∘ₗ (equiv μ E Z).symm.toLinearMap
   norm_map' _ := rfl
+
 @[simp, grind =] theorem toKoetheBochnerLI_apply (u : DeltaTensor μ E Z) :
     toKoetheBochnerLI u = KoetheBochner.tensorToKoetheBochner (μ := μ) u.toTensor := by rfl
+
 @[grind =] theorem toKoetheBochnerLI_equiv (u : E ⊗[ℝ] Z) :
     toKoetheBochnerLI (equiv μ E Z u) = KoetheBochner.tensorToKoetheBochner (μ := μ) u := by rfl
 end Normed
@@ -947,6 +1029,7 @@ def equivKoetheBochnerOfDense
     CompletedDeltaTensor μ E Z ≃ₗᵢ[ℝ] KoetheBochner μ Z E :=
   LinearIsometryEquiv.ofSurjective (toKoetheBochnerLI (μ := μ) (E := E) (Z := Z))
     ((surjective_toKoetheBochnerLI_iff (μ := μ) (E := E) (Z := Z)).mpr hdense)
+
 @[simp, grind =] theorem equivKoetheBochnerOfDense_apply
     (hdense : DenseRange (KoetheBochner.tensorToKoetheBochner (μ := μ) (Z := Z) (E := E)))
     (w : CompletedDeltaTensor μ E Z) :
@@ -982,6 +1065,7 @@ def lpEquivKoetheBochner (hr : r ≠ ∞) :
     CompletedDeltaTensor μ E (Lp ℝ r μ) ≃ₗᵢ[ℝ] KoetheBochner μ (Lp ℝ r μ) E :=
   equivKoetheBochnerOfDense <|
     denseRange_tensorToKoetheBochner_of_dense_simpleFunc (dense_simpleFunc_koetheBochner_lp hr)
+
 @[simp, grind =] theorem lpEquivKoetheBochner_apply (hr : r ≠ ∞)
     (w : CompletedDeltaTensor μ E (Lp ℝ r μ)) :
     lpEquivKoetheBochner hr w = toKoetheBochnerLI w := by rfl
@@ -991,6 +1075,7 @@ isometric to the Bochner Lebesgue space `Lp E r μ`. -/
 def lpEquivBochnerLp (hr : r ≠ ∞) :
     CompletedDeltaTensor μ E (Lp ℝ r μ) ≃ₗᵢ[ℝ] Lp E r μ :=
   (lpEquivKoetheBochner hr).trans (KoetheBochner.lpEquivBochnerLp (μ := μ) (r := r) (E := E))
+
 @[simp, grind =] theorem lpEquivBochnerLp_apply (hr : r ≠ ∞)
     (w : CompletedDeltaTensor μ E (Lp ℝ r μ)) :
     lpEquivBochnerLp hr w = KoetheBochner.lpEquivBochnerLp (toKoetheBochnerLI w) := by
@@ -1003,9 +1088,11 @@ end BochnerLpCompletion
 section Counterexample
 
 private abbrev dyadicInterval (k : ℕ) : Set ℝ := Set.Ioc ((2 : ℝ)⁻¹ ^ (k + 1)) ((2 : ℝ)⁻¹ ^ k)
+
 private lemma dyadicInterval_subset_Icc (k : ℕ) : dyadicInterval k ⊆ Set.Icc (0 : ℝ) 1 :=
   fun _ ⟨ht₁, ht₂⟩ ↦ ⟨(by positivity : (0 : ℝ) < (2 : ℝ)⁻¹ ^ (k + 1)).le.trans ht₁.le,
     ht₂.trans (pow_le_one₀ (by norm_num) (by norm_num))⟩
+
 private lemma pairwise_disjoint_dyadicInterval :
     Pairwise (Function.onFun Disjoint dyadicInterval) := by
   have hlt : ∀ {j k : ℕ}, j < k → Disjoint (dyadicInterval j) (dyadicInterval k) :=
@@ -1014,6 +1101,7 @@ private lemma pairwise_disjoint_dyadicInterval :
         pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.succ_le_of_lt hjk)
       linarith [htj.1, htk.2]
   intro j k hne; exact (lt_or_gt_of_ne hne).elim hlt fun h ↦ (hlt h).symm
+
 private lemma restrict_Icc_dyadicInterval_pos (k : ℕ) :
     0 < ((volume : Measure ℝ).restrict (Set.Icc (0 : ℝ) 1)) (dyadicInterval k) := by
   rw [Measure.restrict_apply measurableSet_Ioc,
@@ -1024,8 +1112,10 @@ private lemma restrict_Icc_dyadicInterval_pos (k : ℕ) :
 
 private abbrev dyadicLipVec (k : ℕ) : OptimalTransport.LipZero ℝ 0 :=
   OptimalTransport.lipZeroSepFamily (1 / 2) (by norm_num) {k + 1}
+
 private lemma norm_dyadicLipVec (k : ℕ) : ‖dyadicLipVec k‖ = 1 :=
   OptimalTransport.norm_lipZeroSepFamily (by norm_num) (by norm_num) {k + 1}
+
 private lemma norm_dyadicLipVec_sub {j k : ℕ} (hjk : j ≠ k) :
     ‖dyadicLipVec j - dyadicLipVec k‖ = 1 := by
   refine OptimalTransport.norm_lipZeroSepFamily_sub (by norm_num) (by norm_num) (by norm_num)
@@ -1035,6 +1125,7 @@ private lemma norm_dyadicLipVec_sub {j k : ℕ} (hjk : j ≠ k) :
 
 private noncomputable def dyadicStepFun : ℝ → OptimalTransport.LipZero ℝ 0 :=
   fun ω ↦ ∑' k : ℕ, (dyadicInterval k).indicator (fun _ ↦ dyadicLipVec k) ω
+
 private lemma dyadicStepFun_apply_of_mem {k : ℕ} {ω : ℝ} (hω : ω ∈ dyadicInterval k) :
     dyadicStepFun ω = dyadicLipVec k := by
   change (∑' n : ℕ, (dyadicInterval n).indicator (fun _ ↦ dyadicLipVec n) ω) = dyadicLipVec k
@@ -1042,6 +1133,7 @@ private lemma dyadicStepFun_apply_of_mem {k : ℕ} {ω : ℝ} (hω : ω ∈ dyad
   · exact Set.indicator_of_mem hω _
   · exact fun n hnk ↦ Set.indicator_of_notMem
       (Set.disjoint_left.mp (pairwise_disjoint_dyadicInterval hnk.symm) hω) _
+
 private lemma norm_dyadicStepFun_le_one (ω : ℝ) : ‖dyadicStepFun ω‖ ≤ 1 := by
   by_cases hex : ∃ k : ℕ, ω ∈ dyadicInterval k
   · obtain ⟨k, hk⟩ := hex; rw [dyadicStepFun_apply_of_mem hk, norm_dyadicLipVec]
@@ -1049,6 +1141,7 @@ private lemma norm_dyadicStepFun_le_one (ω : ℝ) : ‖dyadicStepFun ω‖ ≤ 
     have h0 : dyadicStepFun ω = 0 := by
       change (∑' k : ℕ, (dyadicInterval k).indicator (fun _ ↦ dyadicLipVec k) ω) = 0; simp [hex]
     rw [h0, norm_zero]; exact zero_le_one
+
 private lemma aestronglyMeasurable_dyadicStepFun :
     AEStronglyMeasurable dyadicStepFun ((volume : Measure ℝ).restrict (Set.Icc (0 : ℝ) 1)) := by
   refine aestronglyMeasurable_of_tendsto_ae atTop

@@ -538,29 +538,38 @@ private def conjLp (z : lp (fun _ : V ↦ ℂ) 2) : lp (fun _ : V ↦ ℂ) 2 :=
     exact (lp_summable_norm_sq_complex z).congr fun x ↦ by simp⟩
 
 private lemma conjLp_apply (z : lp (fun _ : V ↦ ℂ) 2) (x : V) : conjLp z x = star (z x) := rfl
+
 private lemma conjLp_conjLp (z : lp (fun _ : V ↦ ℂ) 2) : conjLp (conjLp z) = z :=
   lp.ext <| funext fun _ ↦ star_star _
+
 private lemma conjLp_add (w z : lp (fun _ : V ↦ ℂ) 2) : conjLp (w + z) = conjLp w + conjLp z :=
   lp.ext <| funext fun _ ↦ star_add _ _
+
 private lemma conjLp_smul (c : ℂ) (z : lp (fun _ : V ↦ ℂ) 2) :
     conjLp (c • z) = star c • conjLp z :=
   lp.ext <| funext fun x ↦ by change star (c * z x) = star c * star (z x); rw [star_mul']
+
 private lemma norm_conjLp (z : lp (fun _ : V ↦ ℂ) 2) : ‖conjLp z‖ = ‖z‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [lp_norm_sq_eq_tsum_complex, lp_norm_sq_eq_tsum_complex]
   exact tsum_congr fun x ↦ by simp [conjLp_apply]
+
 private lemma reLp_conjLp (z : lp (fun _ : V ↦ ℂ) 2) : reLp (conjLp z) = reLp z :=
   lp.ext <| funext fun _ ↦ Complex.conj_re _
+
 private lemma imLp_conjLp (z : lp (fun _ : V ↦ ℂ) 2) : imLp (conjLp z) = -imLp z :=
   lp.ext <| funext fun _ ↦ Complex.conj_im _
+
 private lemma conjLp_ofRealLp (u : lp (fun _ : V ↦ ℝ) 2) : conjLp (ofRealLp u) = ofRealLp u :=
   lp.ext <| funext fun _ ↦ Complex.conj_ofReal _
+
 private lemma inner_conjLp (w z : lp (fun _ : V ↦ ℂ) 2) :
     ⟪conjLp w, conjLp z⟫_ℂ = star ⟪w, z⟫_ℂ := by
   rw [inner_eq_reLp_imLp, inner_eq_reLp_imLp, reLp_conjLp, reLp_conjLp, imLp_conjLp, imLp_conjLp]
   simp only [inner_neg_left, inner_neg_right, neg_neg, sub_neg_eq_add, map_add, map_mul,
     Complex.star_def, Complex.conj_ofReal, Complex.conj_I]
   push_cast; ring
+
 private lemma ofRealLp_reLp_of_conjLp_eq_self {z : lp (fun _ : V ↦ ℂ) 2} (hz : conjLp z = z) :
     ofRealLp (reLp z) = z := by
   have him : imLp z = 0 := by

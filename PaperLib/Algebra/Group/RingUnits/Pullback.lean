@@ -130,13 +130,16 @@ theorem pullback_ext {f : R₁ →+* T} {g : R₂ →+* T} {x y : f.pullback g}
 def pullbackLift (f : R₁ →+* T) (g : R₂ →+* T) (h₁ : A →+* R₁) (h₂ : A →+* R₂)
     (hcomm : f.comp h₁ = g.comp h₂) : A →+* f.pullback g :=
   (h₁.prod h₂).codRestrict (f.pullback g) fun a ↦ RingHom.congr_fun hcomm a
+
 theorem pullbackLift_def (f : R₁ →+* T) (g : R₂ →+* T) (h₁ : A →+* R₁) (h₂ : A →+* R₂)
     (hcomm : f.comp h₁ = g.comp h₂) :
     f.pullbackLift g h₁ h₂ hcomm =
       (h₁.prod h₂).codRestrict (f.pullback g) fun a ↦ RingHom.congr_fun hcomm a := by rfl
+
 @[simp, grind =] theorem pullbackFst_pullbackLift (f : R₁ →+* T) (g : R₂ →+* T)
     (h₁ : A →+* R₁) (h₂ : A →+* R₂) (hcomm : f.comp h₁ = g.comp h₂) (a : A) :
     f.pullbackFst g (f.pullbackLift g h₁ h₂ hcomm a) = h₁ a := by rfl
+
 @[simp, grind =] theorem pullbackSnd_pullbackLift (f : R₁ →+* T) (g : R₂ →+* T)
     (h₁ : A →+* R₁) (h₂ : A →+* R₂) (hcomm : f.comp h₁ = g.comp h₂) (a : A) :
     f.pullbackSnd g (f.pullbackLift g h₁ h₂ hcomm a) = h₂ a := by rfl
@@ -161,15 +164,18 @@ def pullbackCongr (f : R₁ →+* T) (g : R₂ →+* T) (α₁ : R₁ ≃+* R₁
       (α₂.symm.toRingHom.comp (f.pullbackSnd g)) (RingHom.ext fun p ↦ hinv p.1.1 p.1.2 p.2))
     (RingHom.ext fun _ ↦ pullback_ext (α₁.apply_symm_apply _) (α₂.apply_symm_apply _))
     (RingHom.ext fun _ ↦ pullback_ext (α₁.symm_apply_apply _) (α₂.symm_apply_apply _))
+
 theorem pullbackCongr_def (f : R₁ →+* T) (g : R₂ →+* T) (α₁ : R₁ ≃+* R₁) (α₂ : R₂ ≃+* R₂)
     (hfwd : ∀ x y, f x = g y → f (α₁ x) = g (α₂ y))
     (hinv : ∀ x y, f x = g y → f (α₁.symm x) = g (α₂.symm y)) (p : f.pullback g) :
     (f.pullbackCongr g α₁ α₂ hfwd hinv p : R₁ × R₂) =
       (α₁ (f.pullbackFst g p), α₂ (f.pullbackSnd g p)) := by rfl
+
 @[simp, grind =] theorem pullbackFst_pullbackCongr (f : R₁ →+* T) (g : R₂ →+* T)
     (α₁ : R₁ ≃+* R₁) (α₂ : R₂ ≃+* R₂) (hfwd : ∀ x y, f x = g y → f (α₁ x) = g (α₂ y))
     (hinv : ∀ x y, f x = g y → f (α₁.symm x) = g (α₂.symm y)) (p : f.pullback g) :
     f.pullbackFst g (f.pullbackCongr g α₁ α₂ hfwd hinv p) = α₁ (f.pullbackFst g p) := by rfl
+
 @[simp, grind =] theorem pullbackSnd_pullbackCongr (f : R₁ →+* T) (g : R₂ →+* T)
     (α₁ : R₁ ≃+* R₁) (α₂ : R₂ ≃+* R₂) (hfwd : ∀ x y, f x = g y → f (α₁ x) = g (α₂ y))
     (hinv : ∀ x y, f x = g y → f (α₁.symm x) = g (α₂.symm y)) (p : f.pullback g) :
@@ -183,16 +189,19 @@ def pullbackCongrOfIntertwine (f : R₁ →+* T) (g : R₂ →+* T)
     f.pullback g ≃+* f.pullback g :=
   f.pullbackCongr g α₁ α₂ (fun _ _ hxy ↦ by rw [hf, hg, hxy])
     (fun _ _ hxy ↦ αT.injective (by rw [← hf, ← hg, α₁.apply_symm_apply, α₂.apply_symm_apply, hxy]))
+
 theorem pullbackCongrOfIntertwine_def (f : R₁ →+* T) (g : R₂ →+* T)
     (α₁ : R₁ ≃+* R₁) (α₂ : R₂ ≃+* R₂) (αT : T ≃+* T)
     (hf : ∀ x, f (α₁ x) = αT (f x)) (hg : ∀ y, g (α₂ y) = αT (g y)) (p : f.pullback g) :
     (f.pullbackCongrOfIntertwine g α₁ α₂ αT hf hg p : R₁ × R₂) =
       (α₁ (f.pullbackFst g p), α₂ (f.pullbackSnd g p)) := by rfl
+
 @[simp, grind =] theorem pullbackFst_pullbackCongrOfIntertwine (f : R₁ →+* T) (g : R₂ →+* T)
     (α₁ : R₁ ≃+* R₁) (α₂ : R₂ ≃+* R₂) (αT : T ≃+* T)
     (hf : ∀ x, f (α₁ x) = αT (f x)) (hg : ∀ y, g (α₂ y) = αT (g y)) (p : f.pullback g) :
     f.pullbackFst g (f.pullbackCongrOfIntertwine g α₁ α₂ αT hf hg p) =
       α₁ (f.pullbackFst g p) := by rfl
+
 @[simp, grind =] theorem pullbackSnd_pullbackCongrOfIntertwine (f : R₁ →+* T) (g : R₂ →+* T)
     (α₁ : R₁ ≃+* R₁) (α₂ : R₂ ≃+* R₂) (αT : T ≃+* T)
     (hf : ∀ x, f (α₁ x) = αT (f x)) (hg : ∀ y, g (α₂ y) = αT (g y)) (p : f.pullback g) :
@@ -232,12 +241,14 @@ noncomputable def equivPullbackOfSurjective (f : R₁ →+* T) (g : R₂ →+* T
       exact ⟨a - u, pullback_ext
         (by change π₁ (a - u) = p.1.1; rw [map_sub, RingHom.mem_ker.mp hu, sub_zero, ha])
         (by change π₂ (a - u) = p.1.2; rw [hau, map_add, RingHom.mem_ker.mp hv, add_zero, hb])⟩⟩
+
 @[simp, grind =] theorem pullbackFst_equivPullbackOfSurjective (f : R₁ →+* T) (g : R₂ →+* T)
     (π₁ : R →+* R₁) (π₂ : R →+* R₂) (hπ₁ : Function.Surjective π₁) (hπ₂ : Function.Surjective π₂)
     (hcomm : f.comp π₁ = g.comp π₂) (hinf : RingHom.ker π₁ ⊓ RingHom.ker π₂ = ⊥)
     (hsup : RingHom.ker (f.comp π₁) ≤ RingHom.ker π₁ ⊔ RingHom.ker π₂) (r : R) :
     f.pullbackFst g (equivPullbackOfSurjective f g π₁ π₂ hπ₁ hπ₂ hcomm hinf hsup r) = π₁ r := by
   rfl
+
 @[simp, grind =] theorem pullbackSnd_equivPullbackOfSurjective (f : R₁ →+* T) (g : R₂ →+* T)
     (π₁ : R →+* R₁) (π₂ : R →+* R₂) (hπ₁ : Function.Surjective π₁) (hπ₂ : Function.Surjective π₂)
     (hcomm : f.comp π₁ = g.comp π₂) (hinf : RingHom.ker π₁ ⊓ RingHom.ker π₂ = ⊥)
@@ -256,12 +267,14 @@ def glueViaPullback {f : R₁ →+* T} {g : R₂ →+* T} (e : A ≃+* f.pullbac
     (hfwd : ∀ x y, f x = g y → f (α₁ x) = g (α₂ y))
     (hinv : ∀ x y, f x = g y → f (α₁.symm x) = g (α₂.symm y)) : A ≃+* A :=
   e.trans ((f.pullbackCongr g α₁ α₂ hfwd hinv).trans e.symm)
+
 theorem glueViaPullback_def {f : R₁ →+* T} {g : R₂ →+* T} (e : A ≃+* f.pullback g)
     (α₁ : R₁ ≃+* R₁) (α₂ : R₂ ≃+* R₂)
     (hfwd : ∀ x y, f x = g y → f (α₁ x) = g (α₂ y))
     (hinv : ∀ x y, f x = g y → f (α₁.symm x) = g (α₂.symm y)) :
     e.glueViaPullback α₁ α₂ hfwd hinv =
       e.trans ((f.pullbackCongr g α₁ α₂ hfwd hinv).trans e.symm) := by rfl
+
 @[simp, grind =] theorem pullbackFst_glueViaPullback {f : R₁ →+* T} {g : R₂ →+* T}
     (e : A ≃+* f.pullback g) (α₁ : R₁ ≃+* R₁) (α₂ : R₂ ≃+* R₂)
     (hfwd : ∀ x y, f x = g y → f (α₁ x) = g (α₂ y))
@@ -269,6 +282,7 @@ theorem glueViaPullback_def {f : R₁ →+* T} {g : R₂ →+* T} (e : A ≃+* f
     f.pullbackFst g (e (e.glueViaPullback α₁ α₂ hfwd hinv a)) = α₁ (f.pullbackFst g (e a)) := by
   change f.pullbackFst g (e (e.symm (f.pullbackCongr g α₁ α₂ hfwd hinv (e a)))) = _
   rw [e.apply_symm_apply, RingHom.pullbackFst_pullbackCongr]
+
 @[simp, grind =] theorem pullbackSnd_glueViaPullback {f : R₁ →+* T} {g : R₂ →+* T}
     (e : A ≃+* f.pullback g) (α₁ : R₁ ≃+* R₁) (α₂ : R₂ ≃+* R₂)
     (hfwd : ∀ x y, f x = g y → f (α₁ x) = g (α₂ y))
@@ -314,16 +328,20 @@ private lemma ker_quotient_mk (I : Ideal R) [I.IsTwoSided] :
 /-- Canonical quotient ring homomorphism `(R ⧸ U) →+* (R ⧸ (U ⊔ V))` for two-sided ideals `U, V`. -/
 def quotientMapSupLeft : (R ⧸ U) →+* (R ⧸ (U ⊔ V)) :=
   Ideal.Quotient.factor (le_sup_left : U ≤ U ⊔ V)
+
 theorem quotientMapSupLeft_def :
     quotientMapSupLeft U V = Ideal.Quotient.factor (le_sup_left : U ≤ U ⊔ V) := by rfl
+
 @[simp, grind =] theorem quotientMapSupLeft_mk (r : R) :
     quotientMapSupLeft U V (Ideal.Quotient.mk U r) = Ideal.Quotient.mk (U ⊔ V) r := by rfl
 
 /-- Canonical quotient ring homomorphism `(R ⧸ V) →+* (R ⧸ (U ⊔ V))` for two-sided ideals `U, V`. -/
 def quotientMapSupRight : (R ⧸ V) →+* (R ⧸ (U ⊔ V)) :=
   Ideal.Quotient.factor (le_sup_right : V ≤ U ⊔ V)
+
 theorem quotientMapSupRight_def :
     quotientMapSupRight U V = Ideal.Quotient.factor (le_sup_right : V ≤ U ⊔ V) := by rfl
+
 @[simp, grind =] theorem quotientMapSupRight_mk (r : R) :
     quotientMapSupRight U V (Ideal.Quotient.mk V r) = Ideal.Quotient.mk (U ⊔ V) r := by rfl
 
@@ -340,10 +358,12 @@ noncomputable def equivPullbackOfInfEqBot (hinf : U ⊓ V = ⊥) :
       rw [RingHom.mem_ker, RingHom.comp_apply, quotientMapSupLeft_mk,
         Ideal.Quotient.eq_zero_iff_mem] at hr
       rwa [ker_quotient_mk, ker_quotient_mk])
+
 variable {U V} in
 @[simp, grind =] theorem pullbackFst_equivPullbackOfInfEqBot (hinf : U ⊓ V = ⊥) (r : R) :
     (quotientMapSupLeft U V).pullbackFst (quotientMapSupRight U V)
       (equivPullbackOfInfEqBot hinf r) = Ideal.Quotient.mk U r := by rfl
+
 variable {U V} in
 @[simp, grind =] theorem pullbackSnd_equivPullbackOfInfEqBot (hinf : U ⊓ V = ⊥) (r : R) :
     (quotientMapSupLeft U V).pullbackSnd (quotientMapSupRight U V)
@@ -371,10 +391,12 @@ noncomputable def quotientInfEquivPullback [(U ⊓ V).IsTwoSided] :
     exact Submodule.add_mem_sup
       (RingHom.mem_ker.mpr (Ideal.Quotient.eq_zero_iff_mem.mpr hu))
       (RingHom.mem_ker.mpr (Ideal.Quotient.eq_zero_iff_mem.mpr hv))
+
 @[simp, grind =] theorem pullbackFst_quotientInfEquivPullback_mk [(U ⊓ V).IsTwoSided] (r : R) :
     (quotientMapSupLeft U V).pullbackFst (quotientMapSupRight U V)
       (quotientInfEquivPullback U V (Ideal.Quotient.mk (U ⊓ V) r)) =
       Ideal.Quotient.mk U r := by rfl
+
 @[simp, grind =] theorem pullbackSnd_quotientInfEquivPullback_mk [(U ⊓ V).IsTwoSided] (r : R) :
     (quotientMapSupLeft U V).pullbackSnd (quotientMapSupRight U V)
       (quotientInfEquivPullback U V (Ideal.Quotient.mk (U ⊓ V) r)) =
@@ -454,12 +476,15 @@ variable {X : Type*} [Group X]
 noncomputable def quotientModCardRingHom (Y : Subgroup X) [Y.Normal] :
     MonoidAlgebra ℤ (X ⧸ Y) →+* MonoidAlgebra (ZMod (Nat.card Y)) (X ⧸ Y) :=
   mapRingHom (X ⧸ Y) (Int.castRingHom (ZMod (Nat.card Y)))
+
 theorem quotientModCardRingHom_def (Y : Subgroup X) [Y.Normal] :
     quotientModCardRingHom Y = mapRingHom (X ⧸ Y) (Int.castRingHom (ZMod (Nat.card Y))) := by rfl
+
 @[simp, grind =] theorem quotientModCardRingHom_single (Y : Subgroup X) [Y.Normal]
     (q : X ⧸ Y) (n : ℤ) :
     quotientModCardRingHom Y (single q n) = single q (n : ZMod (Nat.card Y)) := by
   simp [quotientModCardRingHom_def]
+
 @[simp, grind =] theorem coeff_quotientModCardRingHom (Y : Subgroup X) [Y.Normal]
     (z : MonoidAlgebra ℤ (X ⧸ Y)) (q : X ⧸ Y) :
     (quotientModCardRingHom Y z).coeff q = (z.coeff q : ZMod (Nat.card Y)) := by
@@ -480,10 +505,12 @@ noncomputable def normQuotientToModCardRingHom (Y : Subgroup X) [Y.Normal] [Fint
       obtain ⟨b, rfl⟩ := Ideal.mem_span_singleton'.mp ha
       rw [RingHom.comp_apply, map_mul, mapDomainRingHom_quotient_subgroupNorm, map_mul,
         quotientModCardRingHom_natCast_card, mul_zero]
+
 theorem normQuotientToModCardRingHom_def (Y : Subgroup X) [Y.Normal] [Fintype Y]
     (a : MonoidAlgebra ℤ X) :
     normQuotientToModCardRingHom Y (Ideal.Quotient.mk (Ideal.span {subgroupNorm ℤ Y}) a) =
       quotientModCardRingHom Y (mapDomainRingHom ℤ (QuotientGroup.mk' Y) a) := by rfl
+
 @[simp, grind =] theorem normQuotientToModCardRingHom_mk (Y : Subgroup X) [Y.Normal] [Fintype Y]
     (a : MonoidAlgebra ℤ X) :
     normQuotientToModCardRingHom Y (Ideal.Quotient.mk (Ideal.span {subgroupNorm ℤ Y}) a) =
@@ -561,10 +588,12 @@ noncomputable def normalSubgroupPullbackEquiv (Y : Subgroup X) [Y.Normal] [Finty
           leftSubgroupAugIdeal_inf_span_subgroupNorm_eq_bot])
     (by rw [← leftSubgroupAugIdeal_eq_ker_quotient, hker,
           leftSubgroupAugIdeal_sup_span_subgroupNorm_eq_ker])
+
 @[simp, grind =] theorem pullbackFst_normalSubgroupPullbackEquiv (Y : Subgroup X) [Y.Normal]
     [Fintype Y] (a : MonoidAlgebra ℤ X) :
     (quotientModCardRingHom Y).pullbackFst (normQuotientToModCardRingHom Y)
       (normalSubgroupPullbackEquiv Y a) = mapDomainRingHom ℤ (QuotientGroup.mk' Y) a := by rfl
+
 @[simp, grind =] theorem pullbackSnd_normalSubgroupPullbackEquiv (Y : Subgroup X) [Y.Normal]
     [Fintype Y] (a : MonoidAlgebra ℤ X) :
     (quotientModCardRingHom Y).pullbackSnd (normQuotientToModCardRingHom Y)
@@ -603,9 +632,11 @@ section RationalIdempotents
 /-- Canonical ring homomorphism `R →+* ℚ ⊗[ℤ] R` sending `r ↦ (1 : ℚ) ⊗ₜ[ℤ] r`. -/
 noncomputable def ratInclude (R : Type*) [Ring R] : R →+* (ℚ ⊗[ℤ] R) :=
   (Algebra.TensorProduct.includeRight (R := ℤ) (A := ℚ) (B := R)).toRingHom
+
 theorem ratInclude_def (R : Type*) [Ring R] :
     ratInclude R = (Algebra.TensorProduct.includeRight (R := ℤ) (A := ℚ) (B := R)).toRingHom := by
   rfl
+
 @[simp, grind =] theorem ratInclude_apply {R : Type*} [Ring R] (r : R) :
     ratInclude R r = (1 : ℚ) ⊗ₜ[ℤ] r := by rfl
 
@@ -620,10 +651,12 @@ variable {R : Type*} [Ring R]
 
 /-- The plus-eigenspace element `e₊ = (1 / 2 : ℚ) ⊗ₜ[ℤ] (1 + z) ∈ ℚ ⊗[ℤ] R`. -/
 noncomputable def plusIdempotent (z : R) : ℚ ⊗[ℤ] R := (1 / 2 : ℚ) ⊗ₜ[ℤ] (1 + z)
+
 theorem plusIdempotent_def (z : R) : plusIdempotent z = (1 / 2 : ℚ) ⊗ₜ[ℤ] (1 + z) := by rfl
 
 /-- The minus-eigenspace element `e₋ = (1 / 2 : ℚ) ⊗ₜ[ℤ] (1 - z) ∈ ℚ ⊗[ℤ] R`. -/
 noncomputable def minusIdempotent (z : R) : ℚ ⊗[ℤ] R := (1 / 2 : ℚ) ⊗ₜ[ℤ] (1 - z)
+
 theorem minusIdempotent_def (z : R) : minusIdempotent z = (1 / 2 : ℚ) ⊗ₜ[ℤ] (1 - z) := by rfl
 
 /-- `plusIdempotent z + minusIdempotent z = 1` in `ℚ ⊗[ℤ] R`. -/
@@ -805,27 +838,38 @@ noncomputable instance instRingMinusProjRing : Ring (MinusProjRing z) :=
     (minusIdempotent_mem_center z)
 
 theorem PlusProjRing.val_zero : (0 : PlusProjRing z).1 = 0 := by rfl
+
 theorem PlusProjRing.val_one : (1 : PlusProjRing z).1 = plusIdempotent z := by rfl
+
 theorem PlusProjRing.val_add (a b : PlusProjRing z) : (a + b).1 = a.1 + b.1 := by rfl
+
 theorem PlusProjRing.val_two_mul (a : PlusProjRing z) :
     ((2 : PlusProjRing z) * a).1 = 2 • a.1 := by rw [two_mul, PlusProjRing.val_add, two_nsmul]
+
 theorem MinusProjRing.val_zero : (0 : MinusProjRing z).1 = 0 := by rfl
+
 theorem MinusProjRing.val_one : (1 : MinusProjRing z).1 = minusIdempotent z := by rfl
+
 theorem MinusProjRing.val_add (a b : MinusProjRing z) : (a + b).1 = a.1 + b.1 := by rfl
+
 theorem MinusProjRing.val_two_mul (b : MinusProjRing z) :
     ((2 : MinusProjRing z) * b).1 = 2 • b.1 := by rw [two_mul, MinusProjRing.val_add, two_nsmul]
 
 /-- Canonical surjective ring homomorphism `π_+ : R →+* PlusProjRing z`. -/
 noncomputable def toPlusProj : R →+* PlusProjRing z :=
   toIdempotentCorner (plusIdempotent z) (plusIdempotent_mul_self z) (plusIdempotent_mem_center z)
+
 theorem toPlusProj_def (r : R) : (toPlusProj z r).1 = plusIdempotent z * ratInclude R r := by rfl
+
 @[simp, grind =] theorem val_toPlusProj_apply (r : R) :
     (toPlusProj z r).1 = plusIdempotent z * ratInclude R r := by rfl
 
 /-- Canonical surjective ring homomorphism `π_- : R →+* MinusProjRing z`. -/
 noncomputable def toMinusProj : R →+* MinusProjRing z :=
   toIdempotentCorner (minusIdempotent z) (minusIdempotent_mul_self z) (minusIdempotent_mem_center z)
+
 theorem toMinusProj_def (r : R) : (toMinusProj z r).1 = minusIdempotent z * ratInclude R r := by rfl
+
 @[simp, grind =] theorem val_toMinusProj_apply (r : R) :
     (toMinusProj z r).1 = minusIdempotent z * ratInclude R r := by rfl
 
@@ -856,12 +900,15 @@ theorem eq_of_toPlusProj_eq_of_toMinusProj_eq [IsAddTorsionFree R] {r s : R}
 private lemma plusIdempotent_mul_val_plusProjRing (a : PlusProjRing z) :
     plusIdempotent z * a.1 = a.1 := by
   obtain ⟨r, hr⟩ := a.2; rw [hr, ← mul_assoc, plusIdempotent_mul_self]
+
 private lemma minusIdempotent_mul_val_plusProjRing (a : PlusProjRing z) :
     minusIdempotent z * a.1 = 0 := by
   obtain ⟨r, hr⟩ := a.2; rw [hr, ← mul_assoc, minusIdempotent_mul_plusIdempotent, zero_mul]
+
 private lemma minusIdempotent_mul_val_minusProjRing (b : MinusProjRing z) :
     minusIdempotent z * b.1 = b.1 := by
   obtain ⟨r, hr⟩ := b.2; rw [hr, ← mul_assoc, minusIdempotent_mul_self]
+
 private lemma plusIdempotent_mul_val_minusProjRing (b : MinusProjRing z) :
     plusIdempotent z * b.1 = 0 := by
   obtain ⟨r, hr⟩ := b.2; rw [hr, ← mul_assoc, plusIdempotent_mul_minusIdempotent, zero_mul]
@@ -869,6 +916,7 @@ private lemma plusIdempotent_mul_val_minusProjRing (b : MinusProjRing z) :
 /-- The subdirect-kernel ideal `𝔞_+ = R_+ ∩ im(ratInclude R)` of `PlusProjRing z`. -/
 noncomputable def aPlusIdeal : Ideal (PlusProjRing z) :=
   Ideal.map (toPlusProj z) (RingHom.ker (toMinusProj z))
+
 theorem aPlusIdeal_def :
     aPlusIdeal z = Ideal.map (toPlusProj z) (RingHom.ker (toMinusProj z)) := by rfl
 
@@ -880,6 +928,7 @@ instance instIsTwoSidedAPlusIdeal : (aPlusIdeal z).IsTwoSided := by
 /-- The subdirect-kernel ideal `𝔞_- = R_- ∩ im(ratInclude R)` of `MinusProjRing z`. -/
 noncomputable def aMinusIdeal : Ideal (MinusProjRing z) :=
   Ideal.map (toMinusProj z) (RingHom.ker (toPlusProj z))
+
 theorem aMinusIdeal_def :
     aMinusIdeal z = Ideal.map (toMinusProj z) (RingHom.ker (toPlusProj z)) := by rfl
 
@@ -1067,11 +1116,13 @@ noncomputable def commonQuotientEquiv :
       obtain ⟨r, rfl⟩ := toMinusProj_surjective z b; simp [fwd, bwd, subdirectQuotHom_apply])
     (Ideal.Quotient.ringHom_ext <| RingHom.ext fun a ↦ by
       obtain ⟨r, rfl⟩ := toPlusProj_surjective z a; simp [fwd, bwd, subdirectQuotHom_apply])
+
 @[simp, grind =] theorem commonQuotientEquiv_mk_toPlusProj (r : R) :
     commonQuotientEquiv z (Ideal.Quotient.mk (aPlusIdeal z) (toPlusProj z r)) =
       Ideal.Quotient.mk (aMinusIdeal z) (toMinusProj z r) :=
   subdirectQuotHom_apply (toPlusProj z) (toPlusProj_surjective z) (toMinusProj z)
     (aMinusIdeal z) (aMinusIdeal_def z).ge r
+
 @[simp, grind =] theorem commonQuotientEquiv_symm_mk_toMinusProj (r : R) :
     (commonQuotientEquiv z).symm (Ideal.Quotient.mk (aMinusIdeal z) (toMinusProj z r)) =
       Ideal.Quotient.mk (aPlusIdeal z) (toPlusProj z r) :=
@@ -1083,9 +1134,11 @@ noncomputable def commonQuotientEquiv :
 noncomputable def minusQuotientToPlusQuotient :
     MinusProjRing z →+* (PlusProjRing z ⧸ aPlusIdeal z) :=
   (commonQuotientEquiv z).symm.toRingHom.comp (Ideal.Quotient.mk (aMinusIdeal z))
+
 theorem minusQuotientToPlusQuotient_def :
     minusQuotientToPlusQuotient z =
       (commonQuotientEquiv z).symm.toRingHom.comp (Ideal.Quotient.mk (aMinusIdeal z)) := by rfl
+
 @[simp, grind =] theorem minusQuotientToPlusQuotient_apply (b : MinusProjRing z) :
     minusQuotientToPlusQuotient z b =
       (commonQuotientEquiv z).symm (Ideal.Quotient.mk (aMinusIdeal z) b) := by rfl
@@ -1113,9 +1166,11 @@ noncomputable def centralInvolutionPullbackEquiv [IsAddTorsionFree R] :
         rw [RingHom.mem_ker, map_sub, hu_eq, sub_self]
       have hsum := Submodule.add_mem_sup hdiff hu_ker
       rwa [sub_add_cancel] at hsum)
+
 @[simp, grind =] theorem pullbackFst_centralInvolutionPullbackEquiv [IsAddTorsionFree R] (r : R) :
     (Ideal.Quotient.mk (aPlusIdeal z)).pullbackFst (minusQuotientToPlusQuotient z)
       (centralInvolutionPullbackEquiv z r) = toPlusProj z r := by rfl
+
 @[simp, grind =] theorem pullbackSnd_centralInvolutionPullbackEquiv [IsAddTorsionFree R] (r : R) :
     (Ideal.Quotient.mk (aPlusIdeal z)).pullbackSnd (minusQuotientToPlusQuotient z)
       (centralInvolutionPullbackEquiv z r) = toMinusProj z r := by rfl
@@ -1123,8 +1178,10 @@ noncomputable def centralInvolutionPullbackEquiv [IsAddTorsionFree R] :
 private noncomputable def ratMapAut (Θ : R ≃+* R) : (ℚ ⊗[ℤ] R) ≃+* (ℚ ⊗[ℤ] R) :=
   (Algebra.TensorProduct.congr (AlgEquiv.refl : ℚ ≃ₐ[ℤ] ℚ)
     { Θ with commutes' := fun _ ↦ by simp }).toRingEquiv
+
 private lemma ratMapAut_tmul (Θ : R ≃+* R) (q : ℚ) (r : R) :
     ratMapAut Θ (q ⊗ₜ[ℤ] r) = q ⊗ₜ[ℤ] (Θ r) := rfl
+
 private lemma ratMapAut_symm_apply (Θ : R ≃+* R) (w : ℚ ⊗[ℤ] R) :
     (ratMapAut Θ).symm w = ratMapAut Θ.symm w := by
   apply (ratMapAut Θ).injective; rw [RingEquiv.apply_symm_apply]
@@ -1155,13 +1212,16 @@ noncomputable def minusProjAut (Θ : R ≃+* R) (hΘz : Θ z = z) :
     from map_mul (ratMapAut Θ) a.1 b.1
   map_add' a b := Subtype.ext <| show ratMapAut Θ (a.1 + b.1) = ratMapAut Θ a.1 + ratMapAut Θ b.1
     from map_add (ratMapAut Θ) a.1 b.1
+
 theorem minusProjAut_def (Θ : R ≃+* R) (hΘz : Θ z = z) (r : R) :
     minusProjAut z Θ hΘz (toMinusProj z r) = toMinusProj z (Θ r) :=
   Subtype.ext <| show ratMapAut Θ (minusIdempotent z * ratInclude R r) =
       minusIdempotent z * ratInclude R (Θ r) by
     rw [map_mul, ratMapAut_minusIdempotent z hΘz]; rfl
+
 @[simp, grind =] theorem minusProjAut_toMinusProj (Θ : R ≃+* R) (hΘz : Θ z = z) (r : R) :
     minusProjAut z Θ hΘz (toMinusProj z r) = toMinusProj z (Θ r) := minusProjAut_def z Θ hΘz r
+
 @[simp] theorem minusProjAut_symm (Θ : R ≃+* R) (hΘz : Θ z = z) :
     (minusProjAut z Θ hΘz).symm =
       minusProjAut z Θ.symm (Θ.injective (by rw [Θ.apply_symm_apply, hΘz])) := by ext b; rfl
@@ -1199,10 +1259,12 @@ noncomputable def glueCentralInvolutionAut [IsAddTorsionFree R] (Θ : R ≃+* R)
       congr 1; rw [Ideal.Quotient.mk_eq_mk_iff_sub_mem, ← neg_sub]
       exact (aMinusIdeal z).neg_mem (minusProjAut_sub_self_mem_aMinusIdeal z Θ.symm hsymm_z
         (symm_two_div_of_two_div Θ hΘ2) y))
+
 @[simp, grind =] theorem toPlusProj_glueCentralInvolutionAut [IsAddTorsionFree R]
     (Θ : R ≃+* R) (hΘz : Θ z = z) (hΘ2 : ∀ r : R, ∃ d : R, Θ r - r = 2 * d) (r : R) :
     toPlusProj z (glueCentralInvolutionAut z Θ hΘz hΘ2 r) = toPlusProj z r :=
   RingEquiv.pullbackFst_glueViaPullback (centralInvolutionPullbackEquiv z) _ _ _ _ r
+
 @[simp, grind =] theorem toMinusProj_glueCentralInvolutionAut [IsAddTorsionFree R]
     (Θ : R ≃+* R) (hΘz : Θ z = z) (hΘ2 : ∀ r : R, ∃ d : R, Θ r - r = 2 * d) (r : R) :
     toMinusProj z (glueCentralInvolutionAut z Θ hΘz hΘ2 r) =

@@ -807,11 +807,15 @@ section Instances
 variable {B : Type*} [BooleanAlgebra B]
 
 instance instOne : One (BooleanAsLAlgebra B) := ⟨⟨⊤⟩⟩
+
 instance instZero : Zero (BooleanAsLAlgebra B) := ⟨⟨⊥⟩⟩
+
 instance instLE : LE (BooleanAsLAlgebra B) := ⟨fun a b ↦ a.val ≤ b.val⟩
 
 @[simp] lemma val_one : (1 : BooleanAsLAlgebra B).val = ⊤ := by rfl
+
 @[simp] lemma val_zero : (0 : BooleanAsLAlgebra B).val = ⊥ := by rfl
+
 @[simp] lemma le_iff {a b : BooleanAsLAlgebra B} : a ≤ b ↔ a.val ≤ b.val := by rfl
 
 private lemma bool_le_of_compl_sup {x y : B} (h : xᶜ ⊔ y = ⊤) : x ≤ y :=

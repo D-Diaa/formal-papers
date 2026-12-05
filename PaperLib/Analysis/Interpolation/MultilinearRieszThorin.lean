@@ -469,7 +469,9 @@ end HolderAndDuality
 section MultilinearRieszThorin
 
 private def rtPowSign (w c : ℂ) : ℂ := c / (‖c‖ : ℂ) * Complex.exp (w * (Real.log ‖c‖ : ℂ))
+
 private def rtSlope (a₀ a₁ θ : ℝ) : ℝ := (a₁ - a₀) / ((1 - θ) * a₀ + θ * a₁)
+
 private def rtExpo (a₀ a₁ θ : ℝ) (z : ℂ) : ℂ := 1 + (z - θ) * (rtSlope a₀ a₁ θ : ℂ)
 
 private theorem rtPowSign_one (c : ℂ) : rtPowSign 1 c = c := by

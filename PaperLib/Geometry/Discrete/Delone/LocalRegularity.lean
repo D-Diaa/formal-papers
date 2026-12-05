@@ -60,17 +60,20 @@ def IsBondedSet {E : Type*} [PseudoMetricSpace E] (t : ℝ) (X : Set E) : Prop :
   0 < t ∧ ∀ x ∈ X, ∀ y ∈ X, ∃ (m : ℕ) (c : Fin (m + 1) → E),
     c 0 = x ∧ c (Fin.last m) = y ∧ (∀ i, c i ∈ X) ∧
     ∀ i : Fin m, dist (c i.castSucc) (c i.succ) ≤ t
+
 theorem isBondedSet_def {E : Type*} [PseudoMetricSpace E] (t : ℝ) (X : Set E) :
     IsBondedSet t X =
       (0 < t ∧ ∀ x ∈ X, ∀ y ∈ X, ∃ (m : ℕ) (c : Fin (m + 1) → E),
         c 0 = x ∧ c (Fin.last m) = y ∧ (∀ i, c i ∈ X) ∧
         ∀ i : Fin m, dist (c i.castSucc) (c i.succ) ≤ t) := by rfl
+
 @[grind =]
 theorem isBondedSet_iff {E : Type*} [PseudoMetricSpace E] {t : ℝ} {X : Set E} :
     IsBondedSet t X ↔
       0 < t ∧ ∀ x ∈ X, ∀ y ∈ X, ∃ (m : ℕ) (c : Fin (m + 1) → E),
         c 0 = x ∧ c (Fin.last m) = y ∧ (∀ i, c i ∈ X) ∧
         ∀ i : Fin m, dist (c i.castSucc) (c i.succ) ≤ t := Iff.rfl
+
 /-- Monotonicity of `IsBondedSet` in the step bound `t`. -/
 theorem IsBondedSet.mono {E : Type*} [PseudoMetricSpace E] {t₁ t₂ : ℝ} {X : Set E}
     (ht : t₁ ≤ t₂) (h : IsBondedSet t₁ X) : IsBondedSet t₂ X :=

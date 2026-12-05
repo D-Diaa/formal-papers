@@ -47,45 +47,55 @@ variable {Ω : Type*}
 /-- **Sublinear `L^p`-moment functional** `(ε (fun ω ↦ |X ω| ^ p)) ^ (1 / p)` on `Ω → ℝ`. -/
 noncomputable def sublinearLpNorm (ε : (Ω → ℝ) → ℝ) (p : ℝ) (X : Ω → ℝ) : ℝ :=
   (ε (fun ω ↦ |X ω| ^ p)) ^ (1 / p)
+
 /-- Function-level unfolding of `sublinearLpNorm ε p`. -/
 theorem sublinearLpNorm_def (ε : (Ω → ℝ) → ℝ) (p : ℝ) :
     sublinearLpNorm ε p = fun X : Ω → ℝ ↦ (ε (fun ω ↦ |X ω| ^ p)) ^ (1 / p) := by rfl
+
 /-- Pointwise evaluation `sublinearLpNorm ε p X = (ε (fun ω ↦ |X ω| ^ p)) ^ (1 / p)`. -/
 @[simp, grind =] theorem sublinearLpNorm_apply (ε : (Ω → ℝ) → ℝ) (p : ℝ) (X : Ω → ℝ) :
     sublinearLpNorm ε p X = (ε (fun ω ↦ |X ω| ^ p)) ^ (1 / p) := by rfl
+
 /-- Nonnegativity of `ε (fun ω ↦ |X ω| ^ p)` when `Monotone ε` and `ε 0 = 0`. -/
 theorem apply_abs_rpow_nonneg {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     (p : ℝ) (X : Ω → ℝ) : 0 ≤ ε (fun ω ↦ |X ω| ^ p) := by
   have h0 : (0 : Ω → ℝ) ≤ fun ω ↦ |X ω| ^ p := fun ω ↦ Real.rpow_nonneg (abs_nonneg (X ω)) p
   simpa only [hzero] using hmono h0
+
 /-- Nonnegativity `0 ≤ sublinearLpNorm ε p X` whenever `Monotone ε` and `ε 0 = 0`. -/
 theorem sublinearLpNorm_nonneg {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     (p : ℝ) (X : Ω → ℝ) : 0 ≤ sublinearLpNorm ε p X := by
   rw [sublinearLpNorm_apply]; exact Real.rpow_nonneg (apply_abs_rpow_nonneg hmono hzero p X) _
+
 /-- At `X = 0` and `0 < p`, `sublinearLpNorm ε p 0 = 0` whenever `ε 0 = 0`. -/
 theorem sublinearLpNorm_zero {ε : (Ω → ℝ) → ℝ} (hzero : ε 0 = 0) {p : ℝ} (hp : 0 < p) :
     sublinearLpNorm ε p 0 = 0 := by
   have hfun : (fun ω : Ω ↦ |(0 : Ω → ℝ) ω| ^ p) = 0 := by ext ω; simp [Real.zero_rpow hp.ne']
   rw [sublinearLpNorm_apply, hfun, hzero, Real.zero_rpow (one_div_pos.mpr hp).ne']
+
 /-- Unit normalization `sublinearLpNorm ε p 1 = 1` under `IsNonlinearExpectation 1 ε`. -/
 theorem sublinearLpNorm_one {ε : (Ω → ℝ) → ℝ} (hε : IsNonlinearExpectation 1 ε) (p : ℝ) :
     sublinearLpNorm ε p 1 = 1 := by
   have hfun : (fun ω : Ω ↦ |(1 : Ω → ℝ) ω| ^ p) = 1 := by ext ω; simp
   rw [sublinearLpNorm_apply, hfun, hε.map_unit, Real.one_rpow]
+
 /-- Constant observables satisfy `sublinearLpNorm ε p (c • 1) = |c|` for `0 < p`. -/
 theorem sublinearLpNorm_const {ε : (Ω → ℝ) → ℝ} (hε : IsNonlinearExpectation 1 ε)
     {p : ℝ} (hp : 0 < p) (c : ℝ) : sublinearLpNorm ε p (c • (1 : Ω → ℝ)) = |c| := by
   have hfun : (fun ω : Ω ↦ |(c • (1 : Ω → ℝ)) ω| ^ p) = (|c| ^ p) • (1 : Ω → ℝ) := by ext ω; simp
   rw [sublinearLpNorm_apply, hfun, hε.map_smul_unit, ← Real.rpow_mul (abs_nonneg c),
     mul_one_div_cancel hp.ne', Real.rpow_one]
+
 /-- Negation invariance `sublinearLpNorm ε p (-X) = sublinearLpNorm ε p X`. -/
 theorem sublinearLpNorm_neg (ε : (Ω → ℝ) → ℝ) (p : ℝ) (X : Ω → ℝ) :
     sublinearLpNorm ε p (-X) = sublinearLpNorm ε p X := by
   simp only [sublinearLpNorm_apply, Pi.neg_apply, abs_neg]
+
 /-- Absolute-value idempotence `sublinearLpNorm ε p |X| = sublinearLpNorm ε p X`. -/
 theorem sublinearLpNorm_abs (ε : (Ω → ℝ) → ℝ) (p : ℝ) (X : Ω → ℝ) :
     sublinearLpNorm ε p |X| = sublinearLpNorm ε p X := by
   simp only [sublinearLpNorm_apply, Pi.abs_apply, abs_abs]
+
 /-- **Absolute homogeneity** of `sublinearLpNorm` for `0 < p`. -/
 theorem sublinearLpNorm_smul {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) {p : ℝ} (hp : 0 < p) (c : ℝ) (X : Ω → ℝ) :
@@ -96,6 +106,7 @@ theorem sublinearLpNorm_smul {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε)
   rw [sublinearLpNorm_apply, hfun, hsub.map_smul_of_nonneg (Real.rpow_nonneg (abs_nonneg c) p),
     Real.mul_rpow (Real.rpow_nonneg (abs_nonneg c) p) hnn, ← Real.rpow_mul (abs_nonneg c),
     mul_one_div_cancel hp.ne', Real.rpow_one, sublinearLpNorm_apply]
+
 /-- Pointwise modulus monotonicity `|X| ≤ |Y| → sublinearLpNorm ε p X ≤ sublinearLpNorm ε p Y`. -/
 theorem sublinearLpNorm_mono_abs {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     {p : ℝ} (hp : 0 ≤ p) {X Y : Ω → ℝ} (hXY : ∀ ω, |X ω| ≤ |Y ω|) :
@@ -106,6 +117,7 @@ theorem sublinearLpNorm_mono_abs {ε : (Ω → ℝ) → ℝ} (hmono : Monotone �
     exact Real.rpow_le_rpow (apply_abs_rpow_nonneg hmono hzero p X)
       (hmono fun ω ↦ Real.rpow_le_rpow (abs_nonneg (X ω)) (hXY ω) hp_pos.le)
       (one_div_nonneg.mpr hp_pos.le)
+
 /-- At exponent `p = 1`, `sublinearLpNorm ε 1 X = ε (fun ω ↦ |X ω|)`. -/
 theorem sublinearLpNorm_one_exp (ε : (Ω → ℝ) → ℝ) (X : Ω → ℝ) :
     sublinearLpNorm ε 1 X = ε (fun ω ↦ |X ω|) := by simp [sublinearLpNorm_apply]
@@ -118,68 +130,84 @@ noncomputable def bcfCompContinuous (Φ : ℝ → ℝ) (hΦ : Continuous Φ) (f 
     ⟨fun x : Icc (-‖f‖) ‖f‖ ↦ Φ x.1, hΦ.comp continuous_subtype_val⟩).compContinuous
     ⟨fun ω ↦ ⟨f ω, mem_Icc.mpr (abs_le.mp (Real.norm_eq_abs (f ω) ▸ f.norm_coe_le_norm ω))⟩,
       f.continuous.subtype_mk _⟩
+
 /-- Definitional unfolding of `bcfCompContinuous Φ hΦ f`. -/
 theorem bcfCompContinuous_def (Φ : ℝ → ℝ) (hΦ : Continuous Φ) (f : Ω →ᵇ ℝ) :
     bcfCompContinuous Φ hΦ f = (BoundedContinuousFunction.mkOfCompact
       ⟨fun x : Icc (-‖f‖) ‖f‖ ↦ Φ x.1, hΦ.comp continuous_subtype_val⟩).compContinuous
       ⟨fun ω ↦ ⟨f ω, mem_Icc.mpr (abs_le.mp (Real.norm_eq_abs (f ω) ▸ f.norm_coe_le_norm ω))⟩,
         f.continuous.subtype_mk _⟩ := by rfl
+
 /-- Pointwise evaluation `bcfCompContinuous Φ hΦ f ω = Φ (f ω)`. -/
 @[simp, grind =] theorem bcfCompContinuous_apply (Φ : ℝ → ℝ) (hΦ : Continuous Φ)
     (f : Ω →ᵇ ℝ) (ω : Ω) : bcfCompContinuous Φ hΦ f ω = Φ (f ω) := by rfl
+
 /-- Bounded continuous power-modulus map `ω ↦ |f ω| ^ p` on `Ω →ᵇ ℝ` for `0 ≤ p`. -/
 noncomputable def bcfAbsRpow (p : ℝ) (hp : 0 ≤ p) (f : Ω →ᵇ ℝ) : Ω →ᵇ ℝ :=
   bcfCompContinuous (fun x ↦ |x| ^ p) (continuous_abs.rpow_const fun _ ↦ Or.inr hp) f
+
 /-- Definitional unfolding of `bcfAbsRpow p hp f`. -/
 theorem bcfAbsRpow_def (p : ℝ) (hp : 0 ≤ p) (f : Ω →ᵇ ℝ) :
     bcfAbsRpow p hp f =
       bcfCompContinuous (fun x ↦ |x| ^ p) (continuous_abs.rpow_const fun _ ↦ Or.inr hp) f := by
   rfl
+
 /-- Pointwise evaluation `bcfAbsRpow p hp f ω = |f ω| ^ p`. -/
 @[simp, grind =] theorem bcfAbsRpow_apply (p : ℝ) (hp : 0 ≤ p) (f : Ω →ᵇ ℝ) (ω : Ω) :
     bcfAbsRpow p hp f ω = |f ω| ^ p := by rfl
+
 /-- `0 ≤ bcfAbsRpow p hp f` in the pointwise order on `Ω →ᵇ ℝ`. -/
 theorem bcfAbsRpow_nonneg (p : ℝ) (hp : 0 ≤ p) (f : Ω →ᵇ ℝ) : 0 ≤ bcfAbsRpow p hp f := fun ω ↦ by
   change (0 : Ω →ᵇ ℝ) ω ≤ bcfAbsRpow p hp f ω
   rw [zero_apply, bcfAbsRpow_apply]; exact Real.rpow_nonneg (abs_nonneg (f ω)) p
+
 /-- **Sublinear `L^p`-moment functional** on `Ω →ᵇ ℝ` (`0 ≤ p`). -/
 noncomputable def bcfSublinearLpNorm (ε : (Ω →ᵇ ℝ) → ℝ) (p : ℝ) (hp : 0 ≤ p) (f : Ω →ᵇ ℝ) : ℝ :=
   (ε (bcfAbsRpow p hp f)) ^ (1 / p)
+
 /-- Function-level unfolding of `bcfSublinearLpNorm ε p hp`. -/
 theorem bcfSublinearLpNorm_def (ε : (Ω →ᵇ ℝ) → ℝ) (p : ℝ) (hp : 0 ≤ p) :
     bcfSublinearLpNorm ε p hp = fun f : Ω →ᵇ ℝ ↦ (ε (bcfAbsRpow p hp f)) ^ (1 / p) := by rfl
+
 /-- Pointwise evaluation `bcfSublinearLpNorm ε p hp f = (ε (bcfAbsRpow p hp f)) ^ (1 / p)`. -/
 @[simp, grind =] theorem bcfSublinearLpNorm_apply (ε : (Ω →ᵇ ℝ) → ℝ) (p : ℝ) (hp : 0 ≤ p)
     (f : Ω →ᵇ ℝ) : bcfSublinearLpNorm ε p hp f = (ε (bcfAbsRpow p hp f)) ^ (1 / p) := by rfl
+
 /-- Compatibility when `ε` on `Ω →ᵇ ℝ` factors through `ε₀ : (Ω → ℝ) → ℝ`. -/
 theorem bcfSublinearLpNorm_eq_sublinearLpNorm (ε₀ : (Ω → ℝ) → ℝ) (p : ℝ) (hp : 0 ≤ p)
     (f : Ω →ᵇ ℝ) : bcfSublinearLpNorm (fun g ↦ ε₀ g) p hp f = sublinearLpNorm ε₀ p f := by
   rw [bcfSublinearLpNorm_apply, sublinearLpNorm_apply]; rfl
+
 /-- Nonnegativity of `ε (bcfAbsRpow p hp f)` when `Monotone ε` and `ε 0 = 0`. -/
 theorem apply_bcfAbsRpow_nonneg {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     (p : ℝ) (hp : 0 ≤ p) (f : Ω →ᵇ ℝ) : 0 ≤ ε (bcfAbsRpow p hp f) := by
   simpa only [hzero] using hmono (bcfAbsRpow_nonneg p hp f)
+
 /-- Nonnegativity `0 ≤ bcfSublinearLpNorm ε p hp f` when `Monotone ε` and `ε 0 = 0`. -/
 theorem bcfSublinearLpNorm_nonneg {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     (p : ℝ) (hp : 0 ≤ p) (f : Ω →ᵇ ℝ) : 0 ≤ bcfSublinearLpNorm ε p hp f := by
   rw [bcfSublinearLpNorm_apply]
   exact Real.rpow_nonneg (apply_bcfAbsRpow_nonneg hmono hzero p hp f) (1 / p)
+
 /-- At `f = 0` and `0 < p`, `bcfSublinearLpNorm ε p hp.le 0 = 0` when `ε 0 = 0`. -/
 theorem bcfSublinearLpNorm_zero {ε : (Ω →ᵇ ℝ) → ℝ} (hzero : ε 0 = 0) {p : ℝ} (hp : 0 < p) :
     bcfSublinearLpNorm ε p hp.le 0 = 0 := by
   have hfun : bcfAbsRpow p hp.le (0 : Ω →ᵇ ℝ) = 0 := by ext ω; simp [Real.zero_rpow hp.ne']
   rw [bcfSublinearLpNorm_apply, hfun, hzero, Real.zero_rpow (one_div_pos.mpr hp).ne']
+
 /-- Unit normalization `bcfSublinearLpNorm ε p hp 1 = 1` for `0 ≤ p`. -/
 theorem bcfSublinearLpNorm_one {ε : (Ω →ᵇ ℝ) → ℝ} (hε : IsNonlinearExpectation 1 ε)
     (p : ℝ) (hp : 0 ≤ p) : bcfSublinearLpNorm ε p hp 1 = 1 := by
   have hfun : bcfAbsRpow p hp (1 : Ω →ᵇ ℝ) = 1 := by ext ω; simp
   rw [bcfSublinearLpNorm_apply, hfun, hε.map_unit, Real.one_rpow]
+
 /-- Constant observables satisfy `bcfSublinearLpNorm ε p hp.le (c • 1) = |c|` for `0 < p`. -/
 theorem bcfSublinearLpNorm_const {ε : (Ω →ᵇ ℝ) → ℝ} (hε : IsNonlinearExpectation 1 ε)
     {p : ℝ} (hp : 0 < p) (c : ℝ) : bcfSublinearLpNorm ε p hp.le (c • (1 : Ω →ᵇ ℝ)) = |c| := by
   have hfun : bcfAbsRpow p hp.le (c • (1 : Ω →ᵇ ℝ)) = (|c| ^ p) • (1 : Ω →ᵇ ℝ) := by ext ω; simp
   rw [bcfSublinearLpNorm_apply, hfun, hε.map_smul_unit, ← Real.rpow_mul (abs_nonneg c),
     mul_one_div_cancel hp.ne', Real.rpow_one]
+
 /-- **Absolute homogeneity** of `bcfSublinearLpNorm` for `0 < p`. -/
 theorem bcfSublinearLpNorm_smul {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) {p : ℝ} (hp : 0 < p) (c : ℝ) (f : Ω →ᵇ ℝ) :
@@ -190,6 +218,7 @@ theorem bcfSublinearLpNorm_smul {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone
   rw [bcfSublinearLpNorm_apply, hfun, hsub.map_smul_of_nonneg (Real.rpow_nonneg (abs_nonneg c) p),
     Real.mul_rpow (Real.rpow_nonneg (abs_nonneg c) p) hnn, ← Real.rpow_mul (abs_nonneg c),
     mul_one_div_cancel hp.ne', Real.rpow_one, bcfSublinearLpNorm_apply]
+
 /-- Pointwise modulus monotonicity for `bcfSublinearLpNorm` (`0 ≤ p`). -/
 theorem bcfSublinearLpNorm_mono_abs {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     {p : ℝ} (hp : 0 ≤ p) {f g : Ω →ᵇ ℝ} (hfg : ∀ ω, |f ω| ≤ |g ω|) :
@@ -213,18 +242,22 @@ variable {Ω : Type*}
 /-- **Ambiguous variance envelope** `sInf {ε ((X - μ)^2) | μ : ℝ}` of `X : Ω → ℝ` under `ε`. -/
 noncomputable def sublinearAmbiguousVar (ε : (Ω → ℝ) → ℝ) (X : Ω → ℝ) : ℝ :=
   sInf (Set.range fun μ : ℝ ↦ ε (fun ω ↦ (X ω - μ) ^ 2))
+
 /-- Function-level unfolding of `sublinearAmbiguousVar ε`. -/
 theorem sublinearAmbiguousVar_def (ε : (Ω → ℝ) → ℝ) : sublinearAmbiguousVar ε =
     fun X ↦ sInf (Set.range fun μ : ℝ ↦ ε (fun ω ↦ (X ω - μ) ^ 2)) := by rfl
+
 /-- Pointwise evaluation of `sublinearAmbiguousVar ε` at `X : Ω → ℝ`. -/
 @[simp, grind =] theorem sublinearAmbiguousVar_apply (ε : (Ω → ℝ) → ℝ) (X : Ω → ℝ) :
     sublinearAmbiguousVar ε X = sInf (Set.range fun μ : ℝ ↦ ε (fun ω ↦ (X ω - μ) ^ 2)) := by rfl
+
 /-- `{ε ((X - μ)^2) | μ : ℝ}` is bounded below by `0` whenever `Monotone ε` and `ε 0 = 0`. -/
 theorem bddBelow_range_sub_const_sq {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     (X : Ω → ℝ) : BddBelow (Set.range fun μ : ℝ ↦ ε (fun ω ↦ (X ω - μ) ^ 2)) := by
   refine ⟨0, fun _ ⟨μ, hμ⟩ ↦ ?_⟩
   have h0 : (0 : Ω → ℝ) ≤ fun ω ↦ (X ω - μ) ^ 2 := fun ω ↦ sq_nonneg (X ω - μ)
   rw [← hμ, ← hzero]; exact hmono h0
+
 /-- Nonnegativity `0 ≤ sublinearAmbiguousVar ε X` whenever `Monotone ε` and `ε 0 = 0`. -/
 theorem sublinearAmbiguousVar_nonneg {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     (X : Ω → ℝ) : 0 ≤ sublinearAmbiguousVar ε X := by
@@ -232,21 +265,25 @@ theorem sublinearAmbiguousVar_nonneg {ε : (Ω → ℝ) → ℝ} (hmono : Monoto
   rintro _ ⟨μ, rfl⟩
   have h0 : (0 : Ω → ℝ) ≤ fun ω ↦ (X ω - μ) ^ 2 := fun ω ↦ sq_nonneg (X ω - μ)
   simpa only [hzero] using hmono h0
+
 /-- Upper bound `sublinearAmbiguousVar ε X ≤ ε (fun ω ↦ (X ω - μ) ^ 2)` at every `μ : ℝ`. -/
 theorem sublinearAmbiguousVar_le {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     (X : Ω → ℝ) (μ : ℝ) : sublinearAmbiguousVar ε X ≤ ε (fun ω ↦ (X ω - μ) ^ 2) := by
   rw [sublinearAmbiguousVar_apply]
   exact csInf_le (bddBelow_range_sub_const_sq hmono hzero X) ⟨μ, rfl⟩
+
 /-- Every constant observable `c • 1` has `sublinearAmbiguousVar ε (c • 1) = 0`. -/
 theorem sublinearAmbiguousVar_const {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     (c : ℝ) : sublinearAmbiguousVar ε (c • (1 : Ω → ℝ)) = 0 := by
   apply le_antisymm _ (sublinearAmbiguousVar_nonneg hmono hzero _)
   have hc := sublinearAmbiguousVar_le hmono hzero (c • (1 : Ω → ℝ)) c
   rwa [show (fun ω : Ω ↦ ((c • (1 : Ω → ℝ)) ω - c) ^ 2) = 0 by ext ω; simp, hzero] at hc
+
 /-- At `X = 0`, `sublinearAmbiguousVar ε 0 = 0` when `Monotone ε` and `ε 0 = 0`. -/
 theorem sublinearAmbiguousVar_zero {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0) :
     sublinearAmbiguousVar ε 0 = 0 := by
   simpa only [zero_smul] using sublinearAmbiguousVar_const hmono hzero 0
+
 /-- Translation invariance `sublinearAmbiguousVar ε (X + c • 1) = sublinearAmbiguousVar ε X`. -/
 theorem sublinearAmbiguousVar_add_const (ε : (Ω → ℝ) → ℝ) (X : Ω → ℝ) (c : ℝ) :
     sublinearAmbiguousVar ε (X + c • (1 : Ω → ℝ)) = sublinearAmbiguousVar ε X := by
@@ -254,6 +291,7 @@ theorem sublinearAmbiguousVar_add_const (ε : (Ω → ℝ) → ℝ) (X : Ω → 
   refine ⟨fun ⟨μ, hμ⟩ ↦ ⟨μ - c, ?_⟩, fun ⟨μ, hμ⟩ ↦ ⟨μ + c, ?_⟩⟩ <;> rw [← hμ] <;>
     exact congrArg ε (funext fun ω ↦ by
       simp only [Pi.add_apply, Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one]; ring)
+
 /-- Quadratic scaling `sublinearAmbiguousVar ε (c • X) = c ^ 2 * sublinearAmbiguousVar ε X`. -/
 theorem sublinearAmbiguousVar_smul {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) (c : ℝ) (X : Ω → ℝ) :
@@ -282,34 +320,41 @@ variable {Ω : Type*} [TopologicalSpace Ω]
 /-- **Ambiguous variance envelope on `Ω →ᵇ ℝ`**: `sInf {ε ((f - μ • 1)^2) | μ : ℝ}`. -/
 noncomputable def bcfSublinearAmbiguousVar (ε : (Ω →ᵇ ℝ) → ℝ) (f : Ω →ᵇ ℝ) : ℝ :=
   sInf (Set.range fun μ : ℝ ↦ ε ((f - μ • (1 : Ω →ᵇ ℝ)) ^ 2))
+
 /-- Function-level unfolding of `bcfSublinearAmbiguousVar ε`. -/
 theorem bcfSublinearAmbiguousVar_def (ε : (Ω →ᵇ ℝ) → ℝ) : bcfSublinearAmbiguousVar ε =
     fun f ↦ sInf (Set.range fun μ : ℝ ↦ ε ((f - μ • (1 : Ω →ᵇ ℝ)) ^ 2)) := by rfl
+
 /-- Pointwise evaluation of `bcfSublinearAmbiguousVar ε` at `f : Ω →ᵇ ℝ`. -/
 @[simp, grind =] theorem bcfSublinearAmbiguousVar_apply (ε : (Ω →ᵇ ℝ) → ℝ) (f : Ω →ᵇ ℝ) :
     bcfSublinearAmbiguousVar ε f = sInf (Set.range fun μ : ℝ ↦ ε ((f - μ • 1) ^ 2)) := by rfl
+
 /-- `{ε ((f - μ • 1)^2) | μ : ℝ}` is bounded below by `0` when `Monotone ε` and `ε 0 = 0`. -/
 theorem bddBelow_range_bcf_sub_const_sq {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε)
     (hzero : ε 0 = 0) (f : Ω →ᵇ ℝ) :
     BddBelow (Set.range fun μ : ℝ ↦ ε ((f - μ • (1 : Ω →ᵇ ℝ)) ^ 2)) := by
   refine ⟨0, fun _ ⟨μ, hμ⟩ ↦ ?_⟩
   rw [← hμ, ← hzero]; exact hmono fun ω ↦ by change 0 ≤ (f ω - μ * 1) ^ 2; positivity
+
 /-- Nonnegativity `0 ≤ bcfSublinearAmbiguousVar ε f` when `Monotone ε` and `ε 0 = 0`. -/
 theorem bcfSublinearAmbiguousVar_nonneg {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε)
     (hzero : ε 0 = 0) (f : Ω →ᵇ ℝ) : 0 ≤ bcfSublinearAmbiguousVar ε f := by
   rw [bcfSublinearAmbiguousVar_apply]; refine le_csInf ⟨_, ⟨0, rfl⟩⟩ fun _ ⟨μ, hμ⟩ ↦ ?_
   rw [← hμ, ← hzero]; exact hmono fun ω ↦ by change 0 ≤ (f ω - μ * 1) ^ 2; positivity
+
 /-- Upper bound `bcfSublinearAmbiguousVar ε f ≤ ε ((f - μ • 1) ^ 2)` at every `μ : ℝ`. -/
 theorem bcfSublinearAmbiguousVar_le {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     (f : Ω →ᵇ ℝ) (μ : ℝ) : bcfSublinearAmbiguousVar ε f ≤ ε ((f - μ • (1 : Ω →ᵇ ℝ)) ^ 2) := by
   rw [bcfSublinearAmbiguousVar_apply]
   exact csInf_le (bddBelow_range_bcf_sub_const_sq hmono hzero f) ⟨μ, rfl⟩
+
 /-- Every constant `c • 1 : Ω →ᵇ ℝ` has `bcfSublinearAmbiguousVar ε (c • 1) = 0`. -/
 theorem bcfSublinearAmbiguousVar_const {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0)
     (c : ℝ) : bcfSublinearAmbiguousVar ε (c • (1 : Ω →ᵇ ℝ)) = 0 := by
   apply le_antisymm _ (bcfSublinearAmbiguousVar_nonneg hmono hzero _)
   have hc := bcfSublinearAmbiguousVar_le hmono hzero (c • (1 : Ω →ᵇ ℝ)) c
   rwa [show (c • (1 : Ω →ᵇ ℝ) - c • (1 : Ω →ᵇ ℝ)) ^ 2 = 0 by ext ω; simp, hzero] at hc
+
 /-- `bcfSublinearAmbiguousVar ε 0 = 0` when `Monotone ε` and `ε 0 = 0`. -/
 theorem bcfSublinearAmbiguousVar_zero {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε) (hzero : ε 0 = 0) :
     bcfSublinearAmbiguousVar ε 0 = 0 := by
@@ -389,6 +434,7 @@ theorem IsSublinearExpectation.jensen_comp_le {ε : (Ω → ℝ) → ℝ}
   hε.jensen_le_of_forall_affine_le hΦ fun a b hab ω ↦ by
     simpa only [Pi.add_apply, Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one,
       Function.comp_apply] using hab (X ω)
+
 /-- **Concave lower-expectation Jensen inequality** on `Ω → ℝ`: `ℰ(G ∘ X) ≤ G(ℰ X)`. -/
 theorem IsSublinearExpectation.concave_lowerExpectation_comp_le {ε : (Ω → ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) {G : ℝ → ℝ} (hG : ConcaveOn ℝ Set.univ G) (X : Ω → ℝ) :
@@ -396,10 +442,12 @@ theorem IsSublinearExpectation.concave_lowerExpectation_comp_le {ε : (Ω → �
   hε.concave_lowerExpectation_le_of_le_affine hG fun a b hab ω ↦ by
     simpa only [Pi.add_apply, Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one,
       Function.comp_apply] using hab (X ω)
+
 /-- Quadratic specialization `(ε X) ^ 2 ≤ ε (fun ω ↦ X ω ^ 2)` on `Ω → ℝ`. -/
 theorem IsSublinearExpectation.sq_apply_le_apply_sq {ε : (Ω → ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) (X : Ω → ℝ) : (ε X) ^ 2 ≤ ε (fun ω ↦ X ω ^ 2) :=
   hε.jensen_comp_le (Even.convexOn_pow (n := 2) (by decide)) X
+
 /-- Modulus specialization `|ε X| ≤ ε (fun ω ↦ |X ω|)` on `Ω → ℝ`. -/
 theorem IsSublinearExpectation.abs_apply_le_apply_abs {ε : (Ω → ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) (X : Ω → ℝ) : |ε X| ≤ ε (fun ω ↦ |X ω|) := by
@@ -416,6 +464,7 @@ theorem IsSublinearExpectation.bcf_jensen_comp_le {ε : (Ω →ᵇ ℝ) → ℝ}
     change (a • f + b • (1 : Ω →ᵇ ℝ)) ω ≤ bcfCompContinuous Φ hΦ.locallyLipschitz.continuous f ω
     simpa only [add_apply, smul_apply, one_apply, smul_eq_mul, mul_one, bcfCompContinuous_apply]
       using hab (f ω)
+
 /-- **Concave lower-expectation Jensen inequality on `Ω →ᵇ ℝ`** for `ConcaveOn ℝ Set.univ G`. -/
 theorem IsSublinearExpectation.bcf_concave_lowerExpectation_comp_le {ε : (Ω →ᵇ ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) {G : ℝ → ℝ} (hG : ConcaveOn ℝ Set.univ G) (f : Ω →ᵇ ℝ) :
@@ -425,6 +474,7 @@ theorem IsSublinearExpectation.bcf_concave_lowerExpectation_comp_le {ε : (Ω �
     change bcfCompContinuous G hG.locallyLipschitz.continuous f ω ≤ (a • f + b • (1 : Ω →ᵇ ℝ)) ω
     simpa only [add_apply, smul_apply, one_apply, smul_eq_mul, mul_one, bcfCompContinuous_apply]
       using hab (f ω)
+
 /-- Quadratic specialization `(ε f) ^ 2 ≤ ε (f ^ 2)` on `Ω →ᵇ ℝ`. -/
 theorem IsSublinearExpectation.bcf_sq_apply_le_apply_sq {ε : (Ω →ᵇ ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) (f : Ω →ᵇ ℝ) :
@@ -433,6 +483,7 @@ theorem IsSublinearExpectation.bcf_sq_apply_le_apply_sq {ε : (Ω →ᵇ ℝ) �
   have heq : bcfCompContinuous (fun t : ℝ ↦ t ^ 2) hΦ.locallyLipschitz.continuous f = f ^ 2 := by
     ext ω; simp
   simpa only [heq] using hε.bcf_jensen_comp_le hΦ f
+
 /-- Modulus specialization `|ε f| ≤ ε (bcfAbsRpow 1 zero_le_one f)` on `Ω →ᵇ ℝ`. -/
 theorem IsSublinearExpectation.bcf_abs_apply_le_apply_abs {ε : (Ω →ᵇ ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) (f : Ω →ᵇ ℝ) :
@@ -448,17 +499,20 @@ section JensenCounterexamples
 theorem concave_gt_jensen_max_fin2 :
     let ε : (Fin 2 → ℝ) → ℝ := fun x ↦ max (x 0) (x 1); let G : ℝ → ℝ := fun t ↦ -t ^ 2
     G (ε ![0, 2]) < ε (G ∘ ![0, 2]) := by simp
+
 /-- **Existential counterexample** on `Fin 2 → ℝ`: `G (ε X) < ε (G ∘ X)` for concave `G`. -/
 theorem exists_concave_gt_jensen_fin2 :
     ∃ (ε : (Fin 2 → ℝ) → ℝ) (G : ℝ → ℝ) (X : Fin 2 → ℝ),
       IsSublinearExpectation 1 ε ∧ ConcaveOn ℝ Set.univ G ∧ G (ε X) < ε (G ∘ X) :=
   ⟨fun x ↦ max (x 0) (x 1), fun t ↦ -t ^ 2, ![0, 2], isSublinearExpectation_max_fin2,
     (Even.convexOn_pow (n := 2) (by decide)).neg, concave_gt_jensen_max_fin2⟩
+
 /-- Concrete failure of convex lower-Jensen on `Fin 2 → ℝ` at `X = ![-2, 0]` under `max`. -/
 theorem lowerExpectation_lt_convex_max_fin2 :
     let ε : (Fin 2 → ℝ) → ℝ := fun x ↦ max (x 0) (x 1); let Φ : ℝ → ℝ := fun t ↦ t ^ 2
     lowerExpectation ε (Φ ∘ ![-2, 0]) < Φ (lowerExpectation ε ![-2, 0]) := by
   simp [lowerExpectation_apply]
+
 /-- Worst-case functional `max (x 0) (max (x 1) (x 2))` on `Fin 3 → ℝ` is sublinear. -/
 theorem isSublinearExpectation_max_fin3 :
     IsSublinearExpectation (1 : Fin 3 → ℝ) (fun x ↦ max (x 0) (max (x 1) (x 2))) := by
@@ -467,6 +521,7 @@ theorem isSublinearExpectation_max_fin3 :
       ⟨isNonlinearExpectation_iff.mpr ⟨fun _ _ h ↦ h i, fun _ ↦ by simp⟩,
        Subadditive.isSublinear_iff.mpr ⟨fun _ _ ↦ le_rfl, fun _ _ _ ↦ by simp⟩⟩
   exact (hcoord 0).max ((hcoord 1).max (hcoord 2))
+
 /-- **Simultaneous three-state Jensen counterexample** on `Fin 3 → ℝ` at `X = ![-2, 0, 2]`. -/
 theorem simultaneous_jensen_counterexample_fin3 :
     let ε : (Fin 3 → ℝ) → ℝ := fun x ↦ max (x 0) (max (x 1) (x 2))
@@ -474,6 +529,7 @@ theorem simultaneous_jensen_counterexample_fin3 :
     let X : Fin 3 → ℝ := ![-2, 0, 2]
     G (ε X) < ε (G ∘ X) ∧ lowerExpectation ε (Φ ∘ X) < Φ (lowerExpectation ε X) := by
   simp [lowerExpectation_apply]
+
 /-- Two-model credal expectation `max (x 0) ((x 1 + x 2) / 2)` on `Fin 3 → ℝ` is sublinear. -/
 theorem isSublinearExpectation_max_avg_fin3 :
     IsSublinearExpectation (1 : Fin 3 → ℝ) (fun x ↦ max (x 0) ((x 1 + x 2) / 2)) := by
@@ -486,11 +542,13 @@ theorem isSublinearExpectation_max_avg_fin3 :
       ⟨isNonlinearExpectation_iff.mpr ⟨fun x y h ↦ by linarith [h 1, h 2], fun c ↦ by simp⟩,
        Subadditive.isSublinear_iff.mpr ⟨fun x y ↦ by simp; linarith, fun c x _ ↦ by simp; ring⟩⟩
   exact h0.max havg
+
 /-- Strict convex lower-Jensen failure `1 < 4` on `Fin 3 → ℝ` at `X = ![-2, -1, 1]`. -/
 theorem lowerExpectation_lt_convex_max_avg_fin3 :
     let ε : (Fin 3 → ℝ) → ℝ := fun x ↦ max (x 0) ((x 1 + x 2) / 2); let Φ : ℝ → ℝ := fun t ↦ t ^ 2
     lowerExpectation ε (Φ ∘ ![-2, -1, 1]) < Φ (lowerExpectation ε ![-2, -1, 1]) := by
   simp [lowerExpectation_apply]
+
 /-- **Existential counterexample** on `Fin 3 → ℝ`: `ℰ(Φ ∘ X) < Φ(ℰ X)` for convex `Φ`. -/
 theorem exists_convex_lowerExpectation_lt_fin3 :
     ∃ (ε : (Fin 3 → ℝ) → ℝ) (Φ : ℝ → ℝ) (X : Fin 3 → ℝ),
@@ -565,6 +623,7 @@ theorem sublinear_young_holder_le {ε : E → ℝ} (hmono : Monotone ε)
     have hη_sq : η * η ≤ η * 1 := mul_le_mul_of_nonneg_left (min_le_right _ 1) hη_pos.le
     nlinarith
   exact (h1.trans h2).trans h3
+
 /-- Scale-symmetric specialization of `sublinear_young_holder_le` for `IsSublinearExpectation u ε`
 under `z ≤ (α ^ p / p) • xp + (α ^ (-q) / q) • yq` (`∀ α > 0`). -/
 theorem IsSublinearExpectation.young_holder_le {u : E} {ε : E → ℝ}
@@ -588,6 +647,7 @@ private lemma abs_mul_le_young_scaled {p q : ℝ} (hpq : p.HolderConjugate q)
   refine hy.trans_eq ?_
   rw [Real.mul_rpow (inv_nonneg.mpr hc.le) (abs_nonneg x),
     Real.mul_rpow hc.le (abs_nonneg y), Real.inv_rpow hc.le, ← Real.rpow_neg hc.le]; ring
+
 private lemma abs_add_rpow_le_sum_mul {p : ℝ} (hp : 1 < p) (x y : ℝ) :
     |x + y| ^ p ≤ |x * |x + y| ^ (p - 1)| + |y * |x + y| ^ (p - 1)| := by
   have hp_pos : 0 < p := zero_lt_one.trans hp
@@ -597,6 +657,7 @@ private lemma abs_add_rpow_le_sum_mul {p : ℝ} (hp : 1 < p) (x y : ℝ) :
     · conv_lhs => rw [show p = 1 + (p - 1) by ring, Real.rpow_add hpos, Real.rpow_one]
   rw [hpow, abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg (x + y)) _), ← add_mul]
   exact mul_le_mul_of_nonneg_right (abs_add_le x y) (Real.rpow_nonneg (abs_nonneg (x + y)) (p - 1))
+
 private lemma rpow_div_rpow_conj_le {S K p q : ℝ} (hpq : p.HolderConjugate q)
     (hS : 0 ≤ S) (hK : 0 ≤ K) (hle : S ≤ K * S ^ (1 / q)) : S ^ (1 / p) ≤ K := by
   rcases eq_or_lt_of_le hS with rfl | hS_pos
@@ -615,11 +676,13 @@ theorem sublinear_holder_le {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε)
   exact sublinear_young_holder_le hmono hsub (fun ω ↦ Real.rpow_nonneg (abs_nonneg (X ω)) p)
     (fun ω ↦ Real.rpow_nonneg (abs_nonneg (Y ω)) q) hpq
     fun _ hc ω ↦ abs_mul_le_young_scaled hpq (X ω) (Y ω) hc
+
 /-- Signed Hölder bound `|ε (X * Y)| ≤ sublinearLpNorm ε p X * sublinearLpNorm ε q Y`. -/
 theorem abs_apply_mul_le_sublinearLpNorm_mul {ε : (Ω → ℝ) → ℝ} (hε : IsSublinearExpectation 1 ε)
     {p q : ℝ} (hpq : p.HolderConjugate q) (X Y : Ω → ℝ) :
     |ε (X * Y)| ≤ sublinearLpNorm ε p X * sublinearLpNorm ε q Y :=
   (hε.abs_apply_le_apply_abs _).trans (sublinear_holder_le hε.monotone hε.isSublinear hpq X Y)
+
 /-- **Sublinear Cauchy–Schwarz inequality** on `Ω → ℝ`: `ε |X * Y| ≤ √(ε (X^2)) * √(ε (Y^2))`. -/
 theorem sublinear_cauchy_schwarz_le {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) (X Y : Ω → ℝ) :
@@ -629,11 +692,13 @@ theorem sublinear_cauchy_schwarz_le {ε : (Ω → ℝ) → ℝ} (hmono : Monoton
   have hsq : ∀ Z : Ω → ℝ, (fun ω ↦ |Z ω| ^ (2 : ℝ)) = fun ω ↦ Z ω ^ 2 := fun Z ↦ by
     ext ω; rw [Real.rpow_two, sq_abs]
   simpa only [sublinearLpNorm_apply, hsq, Real.sqrt_eq_rpow] using h
+
 /-- Signed expectation Cauchy–Schwarz inequality `|ε (X * Y)| ≤ √(ε (X^2)) * √(ε (Y^2))`. -/
 theorem abs_apply_mul_le_sqrt_mul_sqrt {ε : (Ω → ℝ) → ℝ} (hε : IsSublinearExpectation 1 ε)
     (X Y : Ω → ℝ) :
     |ε (X * Y)| ≤ Real.sqrt (ε (fun ω ↦ X ω ^ 2)) * Real.sqrt (ε (fun ω ↦ Y ω ^ 2)) :=
   (hε.abs_apply_le_apply_abs _).trans (sublinear_cauchy_schwarz_le hε.monotone hε.isSublinear X Y)
+
 /-- **Sublinear Minkowski triangle inequality** on `Ω → ℝ` for all `1 ≤ p`. -/
 theorem sublinearLpNorm_add_le {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) {p : ℝ} (hp : 1 ≤ p) (X Y : Ω → ℝ) :
@@ -664,24 +729,29 @@ theorem sublinearLpNorm_add_le {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε)
     exact rpow_div_rpow_conj_le hpq (apply_abs_rpow_nonneg hmono hsub.map_zero p (X + Y))
       (add_nonneg (sublinearLpNorm_nonneg hmono hsub.map_zero p X)
         (sublinearLpNorm_nonneg hmono hsub.map_zero p Y)) hstep
+
 /-- Bundled `Seminorm ℝ (Ω → ℝ)` induced by `sublinearLpNorm ε p` for `1 ≤ p`. -/
 noncomputable def sublinearLpNormSeminorm {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) (p : ℝ) (hp : 1 ≤ p) : Seminorm ℝ (Ω → ℝ) :=
   Seminorm.ofSMulLE (sublinearLpNorm ε p) (sublinearLpNorm_zero hsub.map_zero (by linarith))
     (sublinearLpNorm_add_le hmono hsub hp) fun c X ↦
       (sublinearLpNorm_smul hmono hsub (by linarith) c X).le
+
 /-- Underlying function unfolding of `sublinearLpNormSeminorm hmono hsub p hp`. -/
 theorem sublinearLpNormSeminorm_def {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) (p : ℝ) (hp : 1 ≤ p) :
     (sublinearLpNormSeminorm hmono hsub p hp : (Ω → ℝ) → ℝ) = sublinearLpNorm ε p := by rfl
+
 /-- Pointwise evaluation of `sublinearLpNormSeminorm hmono hsub p hp` at `X : Ω → ℝ`. -/
 @[simp, grind =] theorem sublinearLpNormSeminorm_apply {ε : (Ω → ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) (p : ℝ) (hp : 1 ≤ p) (X : Ω → ℝ) :
     sublinearLpNormSeminorm hmono hsub p hp X = sublinearLpNorm ε p X := by rfl
+
 /-- First-moment sandwich `|ε X| ≤ sublinearLpNorm ε 1 X` for any `IsSublinearExpectation 1 ε`. -/
 theorem sublinearLpNorm_one_le {ε : (Ω → ℝ) → ℝ} (hε : IsSublinearExpectation 1 ε) (X : Ω → ℝ) :
     |ε X| ≤ sublinearLpNorm ε 1 X := by
   simpa only [sublinearLpNorm_one_exp] using hε.abs_apply_le_apply_abs X
+
 /-- **Sublinear Lyapunov moment monotonicity** on `Ω → ℝ` (`0 < r ≤ s`). -/
 theorem sublinearLpNorm_mono_exponent {ε : (Ω → ℝ) → ℝ} (hε : IsSublinearExpectation 1 ε)
     {r s : ℝ} (hr : 0 < r) (hrs : r ≤ s) (X : Ω → ℝ) :
@@ -715,6 +785,7 @@ theorem bcf_sublinear_holder_le {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone
     ((c ^ (-p) / p) • bcfAbsRpow p hpq.nonneg f + (c ^ q / q) • bcfAbsRpow q hpq.symm.nonneg g) ω
   simpa only [bcfAbsRpow_apply, Real.rpow_one, mul_apply, add_apply, smul_apply, smul_eq_mul]
     using abs_mul_le_young_scaled hpq (f ω) (g ω) hc
+
 /-- Signed expectation Hölder bound on `Ω →ᵇ ℝ`. -/
 theorem bcf_abs_apply_mul_le_bcfSublinearLpNorm_mul {ε : (Ω →ᵇ ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) {p q : ℝ} (hpq : p.HolderConjugate q) (f g : Ω →ᵇ ℝ) :
@@ -722,6 +793,7 @@ theorem bcf_abs_apply_mul_le_bcfSublinearLpNorm_mul {ε : (Ω →ᵇ ℝ) → �
       bcfSublinearLpNorm ε p hpq.nonneg f * bcfSublinearLpNorm ε q hpq.symm.nonneg g :=
   (hε.bcf_abs_apply_le_apply_abs (f * g)).trans
     (bcf_sublinear_holder_le hε.monotone hε.isSublinear hpq f g)
+
 /-- **Sublinear Cauchy–Schwarz inequality on `Ω →ᵇ ℝ`**. -/
 theorem bcf_sublinear_cauchy_schwarz_le {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) (f g : Ω →ᵇ ℝ) :
@@ -730,11 +802,13 @@ theorem bcf_sublinear_cauchy_schwarz_le {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : 
   have hsq : ∀ h : Ω →ᵇ ℝ, bcfAbsRpow 2 Real.HolderConjugate.two_two.nonneg h = h ^ 2 :=
     fun h ↦ by ext ω; simp [sq_abs]
   simpa only [bcfSublinearLpNorm_apply, hsq, Real.sqrt_eq_rpow] using h
+
 /-- Signed expectation Cauchy–Schwarz inequality on `Ω →ᵇ ℝ`. -/
 theorem bcf_abs_apply_mul_le_sqrt_mul_sqrt {ε : (Ω →ᵇ ℝ) → ℝ} (hε : IsSublinearExpectation 1 ε)
     (f g : Ω →ᵇ ℝ) : |ε (f * g)| ≤ Real.sqrt (ε (f ^ 2)) * Real.sqrt (ε (g ^ 2)) :=
   (hε.bcf_abs_apply_le_apply_abs _).trans
     (bcf_sublinear_cauchy_schwarz_le hε.monotone hε.isSublinear f g)
+
 /-- **Sublinear Minkowski triangle inequality on `Ω →ᵇ ℝ`** for all `1 ≤ p`. -/
 theorem bcfSublinearLpNorm_add_le {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) {p : ℝ} (hp : 1 ≤ p) (f g : Ω →ᵇ ℝ) :
@@ -780,6 +854,7 @@ theorem bcfSublinearLpNorm_add_le {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monoto
     exact rpow_div_rpow_conj_le hpq (apply_bcfAbsRpow_nonneg hmono hsub.map_zero p hp0 (f + g))
       (add_nonneg (bcfSublinearLpNorm_nonneg hmono hsub.map_zero p hp0 f)
         (bcfSublinearLpNorm_nonneg hmono hsub.map_zero p hp0 g)) hstep
+
 /-- Bundled `Seminorm ℝ (Ω →ᵇ ℝ)` induced by `bcfSublinearLpNorm ε p` for `1 ≤ p`. -/
 noncomputable def bcfSublinearLpNormSeminorm {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) (p : ℝ) (hp : 1 ≤ p) : Seminorm ℝ (Ω →ᵇ ℝ) :=
@@ -787,21 +862,25 @@ noncomputable def bcfSublinearLpNormSeminorm {ε : (Ω →ᵇ ℝ) → ℝ} (hmo
     (bcfSublinearLpNorm_zero hsub.map_zero (zero_lt_one.trans_le hp))
     (bcfSublinearLpNorm_add_le hmono hsub hp) fun c f ↦
       (bcfSublinearLpNorm_smul hmono hsub (zero_lt_one.trans_le hp) c f).le
+
 /-- Underlying function unfolding of `bcfSublinearLpNormSeminorm hmono hsub p hp`. -/
 theorem bcfSublinearLpNormSeminorm_def {ε : (Ω →ᵇ ℝ) → ℝ} (hmono : Monotone ε)
     (hsub : Subadditive.IsSublinear ε) (p : ℝ) (hp : 1 ≤ p) :
     (bcfSublinearLpNormSeminorm hmono hsub p hp : (Ω →ᵇ ℝ) → ℝ) =
       bcfSublinearLpNorm ε p (zero_le_one.trans hp) := by rfl
+
 /-- Pointwise evaluation of `bcfSublinearLpNormSeminorm hmono hsub p hp` at `f : Ω →ᵇ ℝ`. -/
 @[simp, grind =] theorem bcfSublinearLpNormSeminorm_apply {ε : (Ω →ᵇ ℝ) → ℝ}
     (hmono : Monotone ε) (hsub : Subadditive.IsSublinear ε) (p : ℝ) (hp : 1 ≤ p) (f : Ω →ᵇ ℝ) :
     bcfSublinearLpNormSeminorm hmono hsub p hp f =
       bcfSublinearLpNorm ε p (zero_le_one.trans hp) f := by rfl
+
 /-- First-moment sandwich `|ε f| ≤ bcfSublinearLpNorm ε 1 zero_le_one f` on `Ω →ᵇ ℝ`. -/
 theorem bcfSublinearLpNorm_one_le {ε : (Ω →ᵇ ℝ) → ℝ} (hε : IsSublinearExpectation 1 ε)
     (f : Ω →ᵇ ℝ) : |ε f| ≤ bcfSublinearLpNorm ε 1 zero_le_one f := by
   simpa only [bcfSublinearLpNorm_apply, div_one, Real.rpow_one]
     using hε.bcf_abs_apply_le_apply_abs f
+
 /-- **Sublinear Lyapunov moment monotonicity on `Ω →ᵇ ℝ`** for `0 < r ≤ s`. -/
 theorem bcfSublinearLpNorm_mono_exponent {ε : (Ω →ᵇ ℝ) → ℝ} (hε : IsSublinearExpectation 1 ε)
     {r s : ℝ} (hr : 0 < r) (hrs : r ≤ s) (f : Ω →ᵇ ℝ) :
@@ -834,6 +913,7 @@ theorem IsSublinearExpectation.sub_sq_apply_nonneg {ε : (Ω → ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) (X : Ω → ℝ) :
     0 ≤ ε (fun ω ↦ X ω ^ 2) - (ε X) ^ 2 :=
   sub_nonneg.mpr (hε.sq_apply_le_apply_sq X)
+
 /-- **Exact Steiner decomposition** when `ε (-X) = -ε X` on `Ω → ℝ`. -/
 theorem IsSublinearExpectation.apply_sub_const_sq_of_map_neg {ε : (Ω → ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) {X : Ω → ℝ} (hX : ε (-X) = -ε X) (μ : ℝ) :
@@ -848,11 +928,13 @@ theorem IsSublinearExpectation.apply_sub_const_sq_of_map_neg {ε : (Ω → ℝ) 
       ((fun ω ↦ (X ω - m) ^ 2) + (2 * (m - μ)) • Y) + ((m - μ) ^ 2) • (1 : Ω → ℝ) := by
     ext ω; simp only [Y, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, Pi.one_apply, smul_eq_mul]; ring
   rw [hexpand, hε.map_add_smul, hε.map_add_smul_of_map_neg hY_neg, hY_zero, mul_zero, add_zero]
+
 /-- **Mean-certain variance identity** when `ε (-X) = -ε X`: `ε((X - ε X)^2) = ε(X^2) - (ε X)^2`. -/
 theorem IsSublinearExpectation.apply_sub_expectation_sq_of_map_neg {ε : (Ω → ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) {X : Ω → ℝ} (hX : ε (-X) = -ε X) :
     ε (fun ω ↦ (X ω - ε X) ^ 2) = ε (fun ω ↦ X ω ^ 2) - (ε X) ^ 2 := by
   have h0 := hε.apply_sub_const_sq_of_map_neg hX 0; simp only [sub_zero] at h0; linarith
+
 /-- When `ε (-X) = -ε X`, `sublinearAmbiguousVar ε X = ε (fun ω ↦ (X ω - ε X) ^ 2)`. -/
 theorem IsSublinearExpectation.sublinearAmbiguousVar_eq_apply_of_map_neg
     {ε : (Ω → ℝ) → ℝ} (hε : IsSublinearExpectation 1 ε) {X : Ω → ℝ} (hX : ε (-X) = -ε X) :
@@ -861,6 +943,7 @@ theorem IsSublinearExpectation.sublinearAmbiguousVar_eq_apply_of_map_neg
   rw [sublinearAmbiguousVar_apply]; refine le_csInf (Set.range_nonempty _) ?_
   rintro _ ⟨μ, rfl⟩; dsimp only
   rw [hε.apply_sub_const_sq_of_map_neg hX μ]; linarith [sq_nonneg (ε X - μ)]
+
 /-- **Mean-certain ambiguous variance formula**: `sublinearAmbiguousVar ε X = ε(X^2) - (ε X)^2`. -/
 theorem IsSublinearExpectation.sublinearAmbiguousVar_eq_of_map_neg {ε : (Ω → ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) {X : Ω → ℝ} (hX : ε (-X) = -ε X) :
@@ -884,12 +967,14 @@ theorem IsSublinearExpectation.bcf_apply_sub_const_sq_of_map_neg {ε : (Ω →�
       ((f - m • (1 : Ω →ᵇ ℝ)) ^ 2 + (2 * (m - μ)) • g) + ((m - μ) ^ 2) • (1 : Ω →ᵇ ℝ) := by
     ext ω; simp [g]; ring
   rw [hexpand, hε.map_add_smul, hε.map_add_smul_of_map_neg hg_neg, hg_zero, mul_zero, add_zero]
+
 /-- **Mean-certain variance identity on `Ω →ᵇ ℝ`** when `ε (-f) = -ε f`. -/
 theorem IsSublinearExpectation.bcf_apply_sub_expectation_sq_of_map_neg {ε : (Ω →ᵇ ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) {f : Ω →ᵇ ℝ} (hf : ε (-f) = -ε f) :
     ε ((f - (ε f) • (1 : Ω →ᵇ ℝ)) ^ 2) = ε (f ^ 2) - (ε f) ^ 2 := by
   have h0 := hε.bcf_apply_sub_const_sq_of_map_neg hf 0; simp only [zero_smul, sub_zero] at h0
   linarith
+
 /-- **Ambiguous variance formula on `Ω →ᵇ ℝ`** when `ε (-f) = -ε f`. -/
 theorem IsSublinearExpectation.bcf_sublinearAmbiguousVar_eq_of_map_neg {ε : (Ω →ᵇ ℝ) → ℝ}
     (hε : IsSublinearExpectation 1 ε) {f : Ω →ᵇ ℝ} (hf : ε (-f) = -ε f) :
@@ -924,6 +1009,7 @@ theorem sublinearAmbiguousVar_max_fin2_zero_one :
   rw [sublinearAmbiguousVar_apply]
   simpa only [Matrix.cons_val_zero, Matrix.cons_val_one, one_div] using
     (sInf_max_two_point_sq 1 zero_le_one).trans (by norm_num)
+
 /-- Explicit variance failure on `Fin 2 → ℝ` at `X = ![0, 2]` (`4 ≠ 0`, ambiguous variance `1`). -/
 theorem variance_ne_max_fin2_zero_two :
     let ε : (Fin 2 → ℝ) → ℝ := fun x ↦ max (x 0) (x 1); let X : Fin 2 → ℝ := ![0, 2]
@@ -933,6 +1019,7 @@ theorem variance_ne_max_fin2_zero_two :
   rw [sublinearAmbiguousVar_apply]
   simpa only [Matrix.cons_val_zero, Matrix.cons_val_one] using
     (sInf_max_two_point_sq 2 zero_le_two).trans (by norm_num)
+
 /-- **Existential counterexample** on `Fin 2 → ℝ` separating all three variance quantities. -/
 theorem exists_variance_ne_fin2 :
     ∃ (ε : (Fin 2 → ℝ) → ℝ) (X : Fin 2 → ℝ),

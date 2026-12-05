@@ -221,15 +221,18 @@ theorem twoFiberPresheaf_def (𝒳 : SchPseudofunctor.{u}) {U V : Scheme.{u}}
         map := (twoFiberPresheaf 𝒳 u v).map
         map_id := (twoFiberPresheaf 𝒳 u v).map_id
         map_comp := (twoFiberPresheaf 𝒳 u v).map_comp } := rfl
+
 /-- Object evaluation of `twoFiberPresheaf 𝒳 u v`. -/
 @[simp, grind =] theorem twoFiberPresheaf_obj (𝒳 : SchPseudofunctor.{u}) {U V : Scheme.{u}}
     (u : 𝒳.obj (.mk (op U))) (v : 𝒳.obj (.mk (op V))) (T : Scheme.{u}ᵒᵖ) :
     (twoFiberPresheaf 𝒳 u v).obj T = TwoFiberPoint 𝒳 u v T.unop := rfl
+
 /-- Action of `twoFiberPresheaf 𝒳 u v` on the `fst` coordinate of a `TwoFiberPoint`. -/
 @[simp, grind =] theorem twoFiberPresheaf_map_fst (𝒳 : SchPseudofunctor.{u}) {U V : Scheme.{u}}
     (u : 𝒳.obj (.mk (op U))) (v : 𝒳.obj (.mk (op V))) {T₁ T₂ : Scheme.{u}ᵒᵖ} (f : T₁ ⟶ T₂)
     (x : TwoFiberPoint 𝒳 u v T₁.unop) :
     (dsimp% (twoFiberPresheaf 𝒳 u v).map f x).fst = f.unop ≫ x.fst := rfl
+
 /-- Action of `twoFiberPresheaf 𝒳 u v` on the `snd` coordinate of a `TwoFiberPoint`. -/
 @[simp, grind =] theorem twoFiberPresheaf_map_snd (𝒳 : SchPseudofunctor.{u}) {U V : Scheme.{u}}
     (u : 𝒳.obj (.mk (op U))) (v : 𝒳.obj (.mk (op V))) {T₁ T₂ : Scheme.{u}ᵒᵖ} (f : T₁ ⟶ T₂)
@@ -242,6 +245,7 @@ theorem twoFiberPresheaf_def (𝒳 : SchPseudofunctor.{u}) {U V : Scheme.{u}}
     twoFiberPresheaf 𝒳 u v ⟶ yoneda.obj U where
   app _ := ↾fun x ↦ x.fst
   naturality {_ _} _ := by ext x; rfl
+
 /-- Component evaluation of `twoFiberFst`. -/
 @[simp, grind =] theorem twoFiberFst_app_apply (𝒳 : SchPseudofunctor.{u}) {U V : Scheme.{u}}
     (u : 𝒳.obj (.mk (op U))) (v : 𝒳.obj (.mk (op V))) (T : Scheme.{u}ᵒᵖ)
@@ -253,6 +257,7 @@ theorem twoFiberPresheaf_def (𝒳 : SchPseudofunctor.{u}) {U V : Scheme.{u}}
     twoFiberPresheaf 𝒳 u v ⟶ yoneda.obj V where
   app _ := ↾fun x ↦ x.snd
   naturality {_ _} _ := by ext x; rfl
+
 /-- Component evaluation of `twoFiberSnd`. -/
 @[simp, grind =] theorem twoFiberSnd_app_apply (𝒳 : SchPseudofunctor.{u}) {U V : Scheme.{u}}
     (u : 𝒳.obj (.mk (op U))) (v : 𝒳.obj (.mk (op V))) (T : Scheme.{u}ᵒᵖ)
@@ -424,6 +429,7 @@ theorem twoFiberPresheafDiscreteIso_inv_comp_twoFiberFst (F : SchemePresheaf.{u}
     (twoFiberPresheafDiscreteIso F u v hrep).inv ≫
         twoFiberFst (discreteSchPseudofunctor F) u v =
       yoneda.map (hrep.fst' (yonedaEquiv.symm v.down.as)) := by ext T k; rfl
+
 /-- Compatibility of `twoFiberPresheafDiscreteIso` with the second projection `twoFiberSnd`. -/
 @[reassoc (attr := simp, grind =)]
 theorem twoFiberPresheafDiscreteIso_inv_comp_twoFiberSnd (F : SchemePresheaf.{u})
@@ -544,12 +550,14 @@ theorem SmoothAtlas.toStackSmoothAtlas_discrete {F : SchemePresheaf.{u}} {U : Sc
     StackSmoothAtlas (discreteSchPseudofunctor F) (ULift.up (Discrete.mk (yonedaEquiv a))) :=
   ⟨fun _ t ↦ (exists_etaleAtlas_discrete_of_presheaf ha.smooth ha.surjective t).1,
    fun _ t ↦ (exists_etaleAtlas_discrete_of_presheaf ha.smooth ha.surjective t).2⟩
+
 /-- An étale atlas `a : h_U ⟶ F` induces a `StackEtaleAtlas` of `discreteSchPseudofunctor F`. -/
 theorem stackEtaleAtlas_discrete_of_etaleAtlas {F : SchemePresheaf.{u}} {U : Scheme.{u}}
     {a : yoneda.obj U ⟶ F} (ha : EtaleAtlas a) :
     StackEtaleAtlas (discreteSchPseudofunctor F) (ULift.up (Discrete.mk (yonedaEquiv a))) :=
   ⟨fun _ t ↦ (exists_etaleAtlas_discrete_of_presheaf ha.etale ha.surjective t).1,
    fun _ t ↦ (exists_etaleAtlas_discrete_of_presheaf ha.etale ha.surjective t).2⟩
+
 /-- Every algebraic space defines a Deligne–Mumford stack via `discreteSchPseudofunctor`. -/
 theorem isDeligneMumfordStack_discrete_of_isAlgebraicSpace {F : SchemePresheaf.{u}}
     (hF : IsAlgebraicSpace F) : IsDeligneMumfordStack (discreteSchPseudofunctor F) where
@@ -559,14 +567,17 @@ theorem isDeligneMumfordStack_discrete_of_isAlgebraicSpace {F : SchemePresheaf.{
   exists_etaleAtlas := by
     obtain ⟨U, a, ha⟩ := hF.exists_etaleAtlas
     exact ⟨U, ULift.up (Discrete.mk (yonedaEquiv a)), stackEtaleAtlas_discrete_of_etaleAtlas ha⟩
+
 /-- Every algebraic space defines an algebraic stack via `discreteSchPseudofunctor`. -/
 theorem isAlgebraicStack_discrete_of_isAlgebraicSpace {F : SchemePresheaf.{u}}
     (hF : IsAlgebraicSpace F) : IsAlgebraicStack (discreteSchPseudofunctor F) :=
   (isDeligneMumfordStack_discrete_of_isAlgebraicSpace hF).toIsAlgebraicStack
+
 /-- Every scheme defines a Deligne–Mumford stack via `discreteSchPseudofunctor (yoneda.obj X)`. -/
 theorem isDeligneMumfordStack_discrete_yoneda (X : Scheme.{u}) :
     IsDeligneMumfordStack (discreteSchPseudofunctor (yoneda.obj X)) :=
   isDeligneMumfordStack_discrete_of_isAlgebraicSpace (IsAlgebraicSpace.yoneda_obj X)
+
 /-- Every scheme defines an algebraic stack via `discreteSchPseudofunctor (yoneda.obj X)`. -/
 theorem isAlgebraicStack_discrete_yoneda (X : Scheme.{u}) :
     IsAlgebraicStack (discreteSchPseudofunctor (yoneda.obj X)) :=
@@ -579,6 +590,7 @@ theorem isAlgebraicStack_discrete_yoneda (X : Scheme.{u}) :
     (x y : 𝒳.obj (.mk (op S))) : totalHomPresheaf 𝒳 x y ⟶ yoneda.obj S where
   app _ := ↾fun p ↦ p.1
   naturality {_ _} _ := by ext p; rfl
+
 /-- Component evaluation of `totalHomProj`. -/
 @[simp, grind =] theorem totalHomProj_app_apply (𝒳 : SchPseudofunctor.{u}) {S : Scheme.{u}}
     (x y : 𝒳.obj (.mk (op S))) (T : Scheme.{u}ᵒᵖ) (p : (totalHomPresheaf 𝒳 x y).obj T) :
@@ -612,14 +624,17 @@ attribute [grind =] hasFiniteDiagonal_iff
 theorem HasFiniteDiagonal.toHasFiniteInertia {𝒳 : SchPseudofunctor.{u}}
     (h : HasFiniteDiagonal 𝒳) : HasFiniteInertia 𝒳 where
   exists_finite_totalHom _ x := h.exists_finite_totalHom x x
+
 /-- Automatic instance upgrading `HasFiniteDiagonal` to `HasFiniteInertia`. -/
 instance (priority := 900) instHasFiniteInertiaOfHasFiniteDiagonal (𝒳 : SchPseudofunctor.{u})
     [h : HasFiniteDiagonal 𝒳] : HasFiniteInertia 𝒳 := h.toHasFiniteInertia
+
 /-- Every pseudofunctor with finite diagonal has scheme-representable diagonal. -/
 theorem HasFiniteDiagonal.toHasSchemeRepresentableDiagonal {𝒳 : SchPseudofunctor.{u}}
     (h : HasFiniteDiagonal 𝒳) : HasSchemeRepresentableDiagonal 𝒳 where
   isRepresentable_totalHomPresheaf _ x y := by
     obtain ⟨_, e, -⟩ := h.exists_finite_totalHom x y; exact Functor.IsRepresentable.mk' e
+
 /-- Automatic instance upgrading `HasFiniteDiagonal` to `HasSchemeRepresentableDiagonal`. -/
 instance (priority := 900) instHasSchemeRepresentableDiagonalOfHasFiniteDiagonal
     (𝒳 : SchPseudofunctor.{u}) [h : HasFiniteDiagonal 𝒳] :
@@ -762,9 +777,11 @@ theorem HasFiniteInertia.finite_aut_spec_field {𝒳 : SchPseudofunctor.{u}} [Ha
 diagonal `diag M : M ⟶ M ⨯ M` is representable by closed immersions of schemes. -/
 @[expose] def IsSeparatedAlgSpace (M : SchemePresheaf.{u}) : Prop :=
   MorphismProperty.presheaf @IsClosedImmersion (Limits.diag M)
+
 /-- Unfolds `IsSeparatedAlgSpace M` to `MorphismProperty.presheaf @IsClosedImmersion (diag M)`. -/
 theorem isSeparatedAlgSpace_def (M : SchemePresheaf.{u}) :
     IsSeparatedAlgSpace M = MorphismProperty.presheaf @IsClosedImmersion (Limits.diag M) := rfl
+
 /-- Characterization of `IsSeparatedAlgSpace M` via closed immersion representability of `diag`. -/
 @[grind =] theorem isSeparatedAlgSpace_iff (M : SchemePresheaf.{u}) :
     IsSeparatedAlgSpace M ↔ MorphismProperty.presheaf @IsClosedImmersion (Limits.diag M) := Iff.rfl
@@ -812,11 +829,13 @@ if `X` is a separated scheme (`X.IsSeparated`). -/
         right_inv := fun ⟨_⟩ ↦ rfl })
     fun {_ _} _ ↦ by
       ext c; induction c using IsoClass.ind with | _ _ => rfl
+
 /-- Evaluation of `(isoClassPresheafDiscreteSchIso F).hom` on an isomorphism class `[s]`. -/
 @[simp, grind =] theorem isoClassPresheafDiscreteSchIso_hom_app_mk_down (F : SchemePresheaf.{u})
     (T : Scheme.{u}) (s : (discreteSchPseudofunctor F).obj (.mk (op T))) :
     (dsimp% (isoClassPresheafDiscreteSchIso F).hom.app (op T)
       (IsoClass.mk s)).down = s.down.as := rfl
+
 /-- Evaluation of `(isoClassPresheafDiscreteSchIso F).inv` on a lifted section `p`. -/
 @[simp, grind =] theorem isoClassPresheafDiscreteSchIso_inv_app (F : SchemePresheaf.{u})
     (T : Scheme.{u}) (p : ULift.{u + 1} (F.obj (op T))) :
@@ -852,17 +871,20 @@ variable {φ' : isoClassPresheaf 𝒳 ⟶ M' ⋙ uliftFunctor.{u + 1, u}}
 @[expose] noncomputable def desc (hφ : IsCoarseModuliAlgSpace 𝒳 φ) (hN : IsAlgebraicSpace N)
     (ψ : isoClassPresheaf 𝒳 ⟶ N ⋙ uliftFunctor.{u + 1, u}) : M ⟶ N :=
   (hφ.universal hN ψ).choose
+
 /-- Factorization identity for `desc`. -/
 @[reassoc (attr := simp, grind =)] theorem comp_desc (hφ : IsCoarseModuliAlgSpace 𝒳 φ)
     (hN : IsAlgebraicSpace N)
     (ψ : isoClassPresheaf 𝒳 ⟶ N ⋙ uliftFunctor.{u + 1, u}) :
     φ ≫ Functor.whiskerRight (hφ.desc hN ψ) uliftFunctor.{u + 1, u} = ψ :=
   (hφ.universal hN ψ).choose_spec.1
+
 /-- Uniqueness of the descended morphism `M ⟶ N` factoring `ψ` through `φ`. -/
 theorem desc_unique (hφ : IsCoarseModuliAlgSpace 𝒳 φ) (hN : IsAlgebraicSpace N)
     (ψ : isoClassPresheaf 𝒳 ⟶ N ⋙ uliftFunctor.{u + 1, u}) {g : M ⟶ N}
     (hg : φ ≫ Functor.whiskerRight g uliftFunctor.{u + 1, u} = ψ) : g = hφ.desc hN ψ :=
   (hφ.universal hN ψ).choose_spec.2 g hg
+
 /-- Morphisms out of `M` to an algebraic space `N` are determined by their composites with `φ`. -/
 theorem hom_ext (hφ : IsCoarseModuliAlgSpace 𝒳 φ) (hN : IsAlgebraicSpace N)
     {g₁ g₂ : M ⟶ N}
@@ -870,6 +892,7 @@ theorem hom_ext (hφ : IsCoarseModuliAlgSpace 𝒳 φ) (hN : IsAlgebraicSpace N)
       φ ≫ Functor.whiskerRight g₂ uliftFunctor.{u + 1, u}) : g₁ = g₂ :=
   (hφ.desc_unique hN (φ ≫ Functor.whiskerRight g₂ uliftFunctor.{u + 1, u}) h).trans
     (hφ.desc_unique hN (φ ≫ Functor.whiskerRight g₂ uliftFunctor.{u + 1, u}) rfl).symm
+
 /-- Descending `φ` along itself yields the identity `𝟙 M`. -/
 @[simp, grind =] theorem desc_self (hφ : IsCoarseModuliAlgSpace 𝒳 φ) :
     hφ.desc hφ.isAlgebraicSpace φ = 𝟙 M :=
@@ -886,19 +909,23 @@ theorem hom_ext (hφ : IsCoarseModuliAlgSpace 𝒳 φ) (hN : IsAlgebraicSpace N)
   inv_hom_id := hφ'.hom_ext hφ'.isAlgebraicSpace (by
     rw [Functor.whiskerRight_comp, ← Category.assoc, hφ'.comp_desc, hφ.comp_desc,
       Functor.whiskerRight_id', Category.comp_id])
+
 /-- The forward morphism of `isoOfIsCoarseModuliAlgSpace` is `desc`. -/
 @[simp, grind =] theorem isoOfIsCoarseModuliAlgSpace_hom (hφ : IsCoarseModuliAlgSpace 𝒳 φ)
     (hφ' : IsCoarseModuliAlgSpace 𝒳 φ') :
     (hφ.isoOfIsCoarseModuliAlgSpace hφ').hom = hφ.desc hφ'.isAlgebraicSpace φ' := rfl
+
 /-- The inverse morphism of `isoOfIsCoarseModuliAlgSpace` is `desc`. -/
 @[simp, grind =] theorem isoOfIsCoarseModuliAlgSpace_inv (hφ : IsCoarseModuliAlgSpace 𝒳 φ)
     (hφ' : IsCoarseModuliAlgSpace 𝒳 φ') :
     (hφ.isoOfIsCoarseModuliAlgSpace hφ').inv = hφ'.desc hφ.isAlgebraicSpace φ := rfl
+
 /-- Compatibility of `isoOfIsCoarseModuliAlgSpace` with the presentations `φ` and `φ'`. -/
 @[reassoc] theorem comp_isoOfIsCoarseModuliAlgSpace_hom (hφ : IsCoarseModuliAlgSpace 𝒳 φ)
     (hφ' : IsCoarseModuliAlgSpace 𝒳 φ') :
     φ ≫ Functor.whiskerRight (hφ.isoOfIsCoarseModuliAlgSpace hφ').hom
       uliftFunctor.{u + 1, u} = φ' := hφ.comp_desc hφ'.isAlgebraicSpace φ'
+
 /-- Uniqueness of the isomorphism `e : M ≅ M'` intertwining two coarse moduli presentations. -/
 theorem isoOfIsCoarseModuliAlgSpace_unique (hφ : IsCoarseModuliAlgSpace 𝒳 φ)
     (hφ' : IsCoarseModuliAlgSpace 𝒳 φ') {e : M ≅ M'}

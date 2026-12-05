@@ -63,6 +63,7 @@ def IsOrientationCharacter (w : G →* Rˣ) : Prop := ∀ g : G, w g * w g = 1
 /-- Definitional unfolding of `MonoidHom.IsOrientationCharacter`. -/
 theorem isOrientationCharacter_def (w : G →* Rˣ) :
     w.IsOrientationCharacter = ∀ g : G, w g * w g = 1 := rfl
+
 /-- Unfolding characterization of `MonoidHom.IsOrientationCharacter`. -/
 @[simp, grind =] theorem isOrientationCharacter_iff {w : G →* Rˣ} :
     w.IsOrientationCharacter ↔ ∀ g : G, w g * w g = 1 := Iff.rfl
@@ -76,6 +77,7 @@ namespace IsOrientationCharacter
 
 /-- Pointwise involutivity `w g * w g = 1` of an orientation character. -/
 theorem mul_self {w : G →* Rˣ} (hw : w.IsOrientationCharacter) (g : G) : w g * w g = 1 := hw g
+
 /-- Pointwise square-one identity `w g ^ 2 = 1` of an orientation character. -/
 theorem sq_eq_one {w : G →* Rˣ} (hw : w.IsOrientationCharacter) (g : G) : w g ^ 2 = 1 := by
   rw [sq, hw g]
@@ -257,8 +259,10 @@ variable {k : Type u} {G : Type v} {H : Type w} [CommRing k] [Monoid G] [Monoid 
 /-- Definitional unfolding of `Rep.ofLinearCharacter`. -/
 theorem ofLinearCharacter_def (w : G →* kˣ) :
     ofLinearCharacter w = Rep.of (Representation.ofLinearCharacter w) := rfl
+
 /-- The underlying carrier of `Rep.ofLinearCharacter w` is `k`. -/
 theorem ofLinearCharacter_V (w : G →* kˣ) : (ofLinearCharacter w).V = k := rfl
+
 /-- The representation action of `Rep.ofLinearCharacter w` is
 `Representation.ofLinearCharacter w`. -/
 @[simp, grind =] theorem ofLinearCharacter_ρ (w : G →* kˣ) :
@@ -294,11 +298,13 @@ noncomputable def ofLinearCharacterResHom {w₁ : G →* kˣ} {w₂ : H →* kˣ
 theorem ofLinearCharacterResHom_def {w₁ : G →* kˣ} {w₂ : H →* kˣ} {f : G →* H}
     (hf : w₂.comp f = w₁) :
     ofLinearCharacterResHom hf = (isIntertwiningMap_ofLinearCharacter hf).toRes := rfl
+
 /-- The underlying `k`-linear map of `Rep.ofLinearCharacterResHom hf` is `LinearMap.id`. -/
 @[simp, grind =] theorem ofLinearCharacterResHom_hom_toLinearMap
     {w₁ : G →* kˣ} {w₂ : H →* kˣ} {f : G →* H} (hf : w₂.comp f = w₁) :
     (ofLinearCharacterResHom hf).hom.toLinearMap = LinearMap.id := by
   rw [ofLinearCharacterResHom_def, Representation.IsIntertwiningMap.toRes_hom_toLinearMap]
+
 /-- Along `MonoidHom.id G`, `Rep.ofLinearCharacterResHom` is the identity morphism. -/
 @[simp, grind =] theorem ofLinearCharacterResHom_id {w : G →* kˣ}
     (hw : w.comp (MonoidHom.id G) = w) : ofLinearCharacterResHom hw = 𝟙 (ofLinearCharacter w) :=
@@ -327,10 +333,12 @@ noncomputable def ofLinearCharacterResIso {w₁ : G →* kˣ} {w₂ : H →* kˣ
 @[simp, grind =] theorem ofLinearCharacterResIso_hom {w₁ : G →* kˣ} {w₂ : H →* kˣ} {f : G →* H}
     (hf : w₂.comp f = w₁) :
     (ofLinearCharacterResIso hf).hom = ofLinearCharacterResHom hf := rfl
+
 /-- The underlying `k`-linear map of `(Rep.ofLinearCharacterResIso hf).inv` is `LinearMap.id`. -/
 @[simp, grind =] theorem ofLinearCharacterResIso_inv_hom_toLinearMap
     {w₁ : G →* kˣ} {w₂ : H →* kˣ} {f : G →* H} (hf : w₂.comp f = w₁) :
     (ofLinearCharacterResIso hf).inv.hom.toLinearMap = LinearMap.id := rfl
+
 /-- Along `MonoidHom.id G`, `Rep.ofLinearCharacterResIso` is `Iso.refl`. -/
 @[simp, grind =] theorem ofLinearCharacterResIso_id {w : G →* kˣ}
     (hw : w.comp (MonoidHom.id G) = w) :
@@ -386,6 +394,7 @@ noncomputable def coinvariantsOfLinearCharacterLinearEquiv (w : G →* kˣ) :
     coinvariantsOfLinearCharacterLinearEquiv w (Coinvariants.mk (ofLinearCharacter w) x) =
       Ideal.Quotient.mk (Ideal.span (Set.range fun g : G ↦ (w g : k) - 1)) x := by
   simp [coinvariantsOfLinearCharacterLinearEquiv]
+
 /-- Inverse evaluation of `coinvariantsOfLinearCharacterLinearEquiv` on a quotient class. -/
 @[simp, grind =] theorem coinvariantsOfLinearCharacterLinearEquiv_symm_mk (w : G →* kˣ) (x : k) :
     (coinvariantsOfLinearCharacterLinearEquiv w).symm
@@ -460,6 +469,7 @@ noncomputable def twistedIso {e : G ≃* H} (he : w₂.comp (e : G →* H) = w�
 /-- The forward morphism of `groupHomology.twistedIso he n` is `twistedMap he n`. -/
 @[simp, grind =] theorem twistedIso_hom {e : G ≃* H} (he : w₂.comp (e : G →* H) = w₁) (n : ℕ) :
     (twistedIso he n).hom = twistedMap he n := rfl
+
 /-- The inverse morphism of `groupHomology.twistedIso he n` is `twistedMap` along `e.symm`. -/
 @[simp, grind =] theorem twistedIso_inv {e : G ≃* H} (he : w₂.comp (e : G →* H) = w₁) (n : ℕ) :
     (twistedIso he n).inv = twistedMap (MonoidHom.comp_symm_eq_of_comp_eq he) n := rfl
@@ -473,10 +483,12 @@ noncomputable def twistedLinearEquiv {e : G ≃* H} (he : w₂.comp (e : G →* 
 /-- Definitional unfolding of `groupHomology.twistedLinearEquiv`. -/
 theorem twistedLinearEquiv_def {e : G ≃* H} (he : w₂.comp (e : G →* H) = w₁) (n : ℕ) :
     twistedLinearEquiv he n = (twistedIso he n).toLinearEquiv := rfl
+
 /-- Forward evaluation of `groupHomology.twistedLinearEquiv`. -/
 @[simp, grind =] theorem twistedLinearEquiv_apply {e : G ≃* H}
     (he : w₂.comp (e : G →* H) = w₁) (n : ℕ) (ν : groupHomology (Rep.ofLinearCharacter w₁) n) :
     twistedLinearEquiv he n ν = (twistedMap he n).hom ν := rfl
+
 /-- Inverse evaluation of `groupHomology.twistedLinearEquiv`. -/
 @[simp, grind =] theorem twistedLinearEquiv_symm_apply {e : G ≃* H}
     (he : w₂.comp (e : G →* H) = w₁) (n : ℕ) (ν : groupHomology (Rep.ofLinearCharacter w₂) n) :
@@ -499,6 +511,7 @@ noncomputable def twistedH0LinearEquiv (w : G →* kˣ) :
 theorem twistedH0LinearEquiv_def (w : G →* kˣ) :
     twistedH0LinearEquiv w = (H0Iso (Rep.ofLinearCharacter w)).toLinearEquiv.trans
       (Representation.coinvariantsOfLinearCharacterLinearEquiv w) := rfl
+
 /-- Forward evaluation of `groupHomology.twistedH0LinearEquiv` on `H0π`. -/
 @[simp, grind =] theorem twistedH0LinearEquiv_H0π (w : G →* kˣ) (x : k) :
     twistedH0LinearEquiv w (H0π (Rep.ofLinearCharacter w) x) =
@@ -507,6 +520,7 @@ theorem twistedH0LinearEquiv_def (w : G →* kˣ) :
     ((H0Iso (Rep.ofLinearCharacter w)).hom (H0π (Rep.ofLinearCharacter w) x)) = _
   rw [H0π_comp_H0Iso_hom_apply]
   exact Representation.coinvariantsOfLinearCharacterLinearEquiv_mk w x
+
 /-- Inverse evaluation of `groupHomology.twistedH0LinearEquiv` on a quotient class. -/
 @[simp, grind =] theorem twistedH0LinearEquiv_symm_mk (w : G →* kˣ) (x : k) :
     (twistedH0LinearEquiv w).symm
@@ -531,12 +545,14 @@ noncomputable def twistedH0TrivialLinearEquiv :
 /-- Definitional unfolding of `groupHomology.twistedH0TrivialLinearEquiv`. -/
 theorem twistedH0TrivialLinearEquiv_def : twistedH0TrivialLinearEquiv (k := k) (G := G) =
       (twistedH0LinearEquiv (1 : G →* kˣ)).trans trivialCharQuotientLinearEquiv := rfl
+
 /-- Forward evaluation of `groupHomology.twistedH0TrivialLinearEquiv` on `H0π`. -/
 @[simp, grind =] theorem twistedH0TrivialLinearEquiv_H0π (x : k) :
     twistedH0TrivialLinearEquiv (H0π (Rep.ofLinearCharacter (1 : G →* kˣ)) x) = x := by
   change trivialCharQuotientLinearEquiv
     (twistedH0LinearEquiv (1 : G →* kˣ) (H0π (Rep.ofLinearCharacter (1 : G →* kˣ)) x)) = x
   rw [twistedH0LinearEquiv_H0π]; rfl
+
 /-- Inverse evaluation of `groupHomology.twistedH0TrivialLinearEquiv`. -/
 @[simp, grind =] theorem twistedH0TrivialLinearEquiv_symm_apply (x : k) :
     twistedH0TrivialLinearEquiv.symm x = H0π (Rep.ofLinearCharacter (1 : G →* kˣ)) x := by
@@ -610,12 +626,14 @@ noncomputable def twistedH0IntLinearEquivZModTwo (hw : ∃ g : G, w g = -1) :
 theorem twistedH0IntLinearEquivZModTwo_def (hw : ∃ g : G, w g = -1) :
     twistedH0IntLinearEquivZModTwo hw =
       (twistedH0LinearEquiv w).trans (intCharQuotientLinearEquivZModTwo hw) := rfl
+
 /-- Forward evaluation of `groupHomology.twistedH0IntLinearEquivZModTwo` on `H0π`. -/
 @[simp, grind =] theorem twistedH0IntLinearEquivZModTwo_H0π (hw : ∃ g : G, w g = -1) (x : ℤ) :
     twistedH0IntLinearEquivZModTwo hw (H0π (Rep.ofLinearCharacter w) x) = (x : ZMod 2) := by
   change intCharQuotientLinearEquivZModTwo hw
     (twistedH0LinearEquiv w (H0π (Rep.ofLinearCharacter w) x)) = (x : ZMod 2)
   rw [twistedH0LinearEquiv_H0π]; rfl
+
 /-- Inverse evaluation of `groupHomology.twistedH0IntLinearEquivZModTwo`. -/
 @[simp, grind =] theorem twistedH0IntLinearEquivZModTwo_symm_apply (hw : ∃ g : G, w g = -1)
     (z : ZMod 2) :
@@ -684,6 +702,7 @@ noncomputable def symm (φ : FundamentalTripleIso w₁ ν₁ w₂ ν₂) :
 /-- Underlying group equivalence of `FundamentalTripleIso.symm`. -/
 @[simp, grind =] theorem symm_equiv (φ : FundamentalTripleIso w₁ ν₁ w₂ ν₂) :
     φ.symm.equiv = φ.equiv.symm := rfl
+
 /-- `FundamentalTripleIso.symm` is an involution. -/
 @[simp, grind =] theorem symm_symm (φ : FundamentalTripleIso w₁ ν₁ w₂ ν₂) :
     φ.symm.symm = φ := ext φ.equiv.symm_symm
@@ -709,6 +728,7 @@ noncomputable def trans (φ : FundamentalTripleIso w₁ ν₁ w₂ ν₂)
 noncomputable def neg (φ : FundamentalTripleIso w₁ ν₁ w₂ ν₂) :
     FundamentalTripleIso w₁ (-ν₁) w₂ (-ν₂) :=
   ⟨φ.equiv, φ.comp_orientation, by rw [map_neg, φ.map_class]⟩
+
 /-- Underlying group equivalence of `FundamentalTripleIso.neg`. -/
 @[simp, grind =] theorem neg_equiv (φ : FundamentalTripleIso w₁ ν₁ w₂ ν₂) :
     φ.neg.equiv = φ.equiv := rfl
@@ -717,6 +737,7 @@ noncomputable def neg (φ : FundamentalTripleIso w₁ ν₁ w₂ ν₂) :
 noncomputable def smul (c : k) (φ : FundamentalTripleIso w₁ ν₁ w₂ ν₂) :
     FundamentalTripleIso w₁ (c • ν₁) w₂ (c • ν₂) :=
   ⟨φ.equiv, φ.comp_orientation, by rw [LinearMap.map_smul, φ.map_class]⟩
+
 /-- Underlying group equivalence of `FundamentalTripleIso.smul`. -/
 @[simp, grind =] theorem smul_equiv (c : k) (φ : FundamentalTripleIso w₁ ν₁ w₂ ν₂) :
     (φ.smul c).equiv = φ.equiv := rfl
@@ -735,6 +756,7 @@ theorem isFundamentalTripleEquiv_def (w₁ : G₁ →* kˣ)
     (ν₁ : groupHomology (Rep.ofLinearCharacter w₁) n) (w₂ : G₂ →* kˣ)
     (ν₂ : groupHomology (Rep.ofLinearCharacter w₂) n) :
     IsFundamentalTripleEquiv w₁ ν₁ w₂ ν₂ = Nonempty (FundamentalTripleIso w₁ ν₁ w₂ ν₂) := rfl
+
 /-- Unfolding characterization of `groupHomology.IsFundamentalTripleEquiv`. -/
 @[simp, grind =] theorem isFundamentalTripleEquiv_iff {w₁ : G₁ →* kˣ}
     {ν₁ : groupHomology (Rep.ofLinearCharacter w₁) n} {w₂ : G₂ →* kˣ}
@@ -821,12 +843,14 @@ theorem twistedAmalgamatedClass_def (hi₁ : w.comp i₁ = w₁) (hi₂ : w.comp
     (ν₁ : groupHomology (Rep.ofLinearCharacter w₁) n)
     (ν₂ : groupHomology (Rep.ofLinearCharacter w₂) n) : twistedAmalgamatedClass hi₁ hi₂ ν₁ ν₂ =
       (twistedMap hi₁ n).hom ν₁ + (twistedMap hi₂ n).hom ν₂ := rfl
+
 /-- Amalgamating `0` on the left reduces to the right pushforward `(twistedMap hi₂ n).hom ν₂`. -/
 @[simp, grind =] theorem twistedAmalgamatedClass_zero_left
     (hi₁ : w.comp i₁ = w₁) (hi₂ : w.comp i₂ = w₂)
     (ν₂ : groupHomology (Rep.ofLinearCharacter w₂) n) :
     twistedAmalgamatedClass hi₁ hi₂ 0 ν₂ = (twistedMap hi₂ n).hom ν₂ := by
   rw [twistedAmalgamatedClass_def, map_zero, zero_add]
+
 /-- Amalgamating `0` on the right reduces to the left pushforward `(twistedMap hi₁ n).hom ν₁`. -/
 @[simp, grind =] theorem twistedAmalgamatedClass_zero_right
     (hi₁ : w.comp i₁ = w₁) (hi₂ : w.comp i₂ = w₂)

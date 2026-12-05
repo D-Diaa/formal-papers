@@ -35,9 +35,8 @@ Main results:
 2. `tendsto_joint_poisson_of_factorial_moments` and `tendsto_short_cycles_joint_poisson`:
    multivariate Brun's sieve / Bonferroni inclusion-exclusion yielding joint Poisson convergence
    `P(C_1 = c_1, …, C_g = c_g) → ∏_{k=1}^g exp(-λ_k) λ_k^{c_k} / c_k!`.
-3. `tendsto_prob_isSimple` and `tendsto_condProb_short_cycles_given_simple`:
-   simplicity probability convergence `P(C_1 = 0, C_2 = 0) → exp(-(d^2 - 1) / 4)` and
-   joint Poisson convergence of `(C_3, …, C_g)` conditioned on simplicity.
+3. `tendsto_prob_isSimple`: simplicity probability convergence
+   `P(C_1 = 0, C_2 = 0) → exp(-(d^2 - 1) / 4)`.
 -/
 
 /-! ### Section 1: Perfect Matchings and the Configuration Model -/
@@ -1212,7 +1211,7 @@ theorem tendsto_short_cycles_joint_poisson (d g : ℕ) (hd : 1 ≤ d) (c : Fin g
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, funext_iff]
   simp only [configProb, finiteProb, hfilt]
 
-/-! ### Section 6: Corollaries — Simplicity Probability and Conditioned Short Cycles -/
+/-! ### Section 6: Simplicity Probability -/
 
 lemma poissonParam_one_add_two (d : ℕ) :
     poissonParam d 1 + poissonParam d 2 = ((d : ℝ) ^ 2 - 1) / 4 := by

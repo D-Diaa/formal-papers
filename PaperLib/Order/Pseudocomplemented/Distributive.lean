@@ -79,7 +79,9 @@ instance instLatticeHomClass : LatticeHomClass (PAlgHom A B) A B where
 instance instBotHomClass : BotHomClass (PAlgHom A B) A B where map_bot f := f.map_bot'
 
 @[ext] theorem ext {f g : PAlgHom A B} (h : ∀ a : A, f a = g a) : f = g := DFunLike.ext f g h
+
 @[grind =] theorem map_bot (f : PAlgHom A B) : f ⊥ = ⊥ := f.map_bot'
+
 @[simp, grind =] theorem map_compl (f : PAlgHom A B) (a : A) : f aᶜ = (f a)ᶜ := f.map_compl' a
 
 /-- `BoundedLatticeHomClass` instance on `PAlgHom A B` when both algebras have `[OrderTop]`. -/
@@ -105,6 +107,7 @@ protected def id : PAlgHom A A where
   toLatticeHom := LatticeHom.id A; map_bot' := rfl; map_compl' _ := rfl
 
 instance : Inhabited (PAlgHom A A) := ⟨PAlgHom.id⟩
+
 @[simp, grind =] theorem id_apply (a : A) : (PAlgHom.id : PAlgHom A A) a = a := rfl
 
 /-- Composition `g.comp f` of `PAlgHom` morphisms. -/
@@ -136,9 +139,12 @@ def toOrderIso (e : PAlgEquiv A B) : A ≃o B := e.toRelIso
 
 @[ext] theorem ext {e₁ e₂ : PAlgEquiv A B} (h : ∀ a : A, e₁ a = e₂ a) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem map_compl (e : PAlgEquiv A B) (a : A) : e aᶜ = (e a)ᶜ := e.map_compl' a
+
 @[grind =] theorem map_bot (e : PAlgEquiv A B) : e ⊥ = ⊥ :=
   le_bot_iff.mp <| ((e.map_rel_iff').mpr bot_le).trans_eq (e.right_inv ⊥)
+
 @[grind =] theorem map_top [OrderTop A] [OrderTop B] (e : PAlgEquiv A B) : e ⊤ = ⊤ := by
   rw [← PaperLib.ComplPseudocomplementedLattice.compl_bot_eq_top, map_compl, map_bot,
     PaperLib.ComplPseudocomplementedLattice.compl_bot_eq_top]
@@ -148,6 +154,7 @@ protected def refl : PAlgEquiv A A :=
   { OrderIso.refl A with map_compl' := fun _ ↦ rfl }
 
 instance : Inhabited (PAlgEquiv A A) := ⟨PAlgEquiv.refl⟩
+
 @[simp, grind =] theorem refl_apply (a : A) : (PAlgEquiv.refl : PAlgEquiv A A) a = a := rfl
 
 /-- Inverse `PAlgEquiv` `e.symm : PAlgEquiv B A`. -/
@@ -157,6 +164,7 @@ def symm (e : PAlgEquiv A B) : PAlgEquiv B A :=
 
 @[simp, grind =] theorem symm_apply_apply (e : PAlgEquiv A B) (a : A) : e.symm (e a) = a :=
   e.left_inv a
+
 @[simp, grind =] theorem apply_symm_apply (e : PAlgEquiv A B) (b : B) : e (e.symm b) = b :=
   e.right_inv b
 
@@ -214,7 +222,9 @@ def pAlgLanguage : Language.{0, 0} :=
 
 theorem pAlgLanguage_def :
     pAlgLanguage = { Functions := PAlgFunc, Relations := fun _ ↦ Empty } := rfl
+
 @[simp, grind =] theorem pAlgLanguage_functions : pAlgLanguage.Functions = PAlgFunc := rfl
+
 @[simp, grind =] theorem pAlgLanguage_relations : pAlgLanguage.Relations = fun _ ↦ Empty := rfl
 
 /-- `Fintype` instance on `pAlgLanguage.Symbols` (5 symbols). -/
@@ -245,15 +255,19 @@ variable {A B : Type*} [ComplPseudocomplementedLattice A] [OrderTop A]
 /-- Binary join term in `pAlgLanguage`. -/
 @[reducible] def pAlgSup {α : Type*} (s t : pAlgLanguage.Term α) : pAlgLanguage.Term α :=
   Term.func (L := pAlgLanguage) PAlgFunc.sup ![s, t]
+
 /-- Binary meet term in `pAlgLanguage`. -/
 @[reducible] def pAlgInf {α : Type*} (s t : pAlgLanguage.Term α) : pAlgLanguage.Term α :=
   Term.func (L := pAlgLanguage) PAlgFunc.inf ![s, t]
+
 /-- Pseudocomplement term in `pAlgLanguage`. -/
 @[reducible] def pAlgCompl {α : Type*} (t : pAlgLanguage.Term α) : pAlgLanguage.Term α :=
   Term.func (L := pAlgLanguage) PAlgFunc.compl ![t]
+
 /-- Bottom constant term in `pAlgLanguage`. -/
 @[reducible] def pAlgBot {α : Type*} : pAlgLanguage.Term α :=
   Term.func (L := pAlgLanguage) PAlgFunc.bot Fin.elim0
+
 /-- Top constant term in `pAlgLanguage`. -/
 @[reducible] def pAlgTop {α : Type*} : pAlgLanguage.Term α :=
   Term.func (L := pAlgLanguage) PAlgFunc.top Fin.elim0
@@ -472,6 +486,7 @@ def PAlgEquationalAxiom.toFinEquation : PAlgEquationalAxiom → pAlgLanguage.Fin
 
 /-- The equational variety `pAlgVariety` of distributive $p$-algebras over `pAlgLanguage`. -/
 def pAlgVariety : pAlgLanguage.Variety := ⟨Set.range PAlgEquationalAxiom.toFinEquation⟩
+
 theorem pAlgVariety_def : pAlgVariety = ⟨Set.range PAlgEquationalAxiom.toFinEquation⟩ := rfl
 
 private theorem inf_compl_inf_eq {A : Type*} [ComplPseudocomplementedLattice A] (x y : A) :

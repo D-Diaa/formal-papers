@@ -71,13 +71,17 @@ theorem embedPlanarVertical_def (xy : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
 
 theorem embedPlanarVertical_apply_castSucc (xy : EuclideanSpace ℝ (Fin 2)) (z : ℝ) (i : Fin 2) :
     embedPlanarVertical xy z i.castSucc = xy i := by simp [embedPlanarVertical_def]
+
 @[simp, grind =] theorem embedPlanarVertical_apply_zero (xy : EuclideanSpace ℝ (Fin 2))
     (z : ℝ) : embedPlanarVertical xy z 0 = xy 0 := embedPlanarVertical_apply_castSucc xy z 0
+
 @[simp, grind =] theorem embedPlanarVertical_apply_one (xy : EuclideanSpace ℝ (Fin 2))
     (z : ℝ) : embedPlanarVertical xy z 1 = xy 1 := embedPlanarVertical_apply_castSucc xy z 1
+
 @[simp, grind =] theorem embedPlanarVertical_apply_two (xy : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     embedPlanarVertical xy z 2 = z :=
   Fin.snoc_last (α := fun _ ↦ ℝ) z (WithLp.equiv 2 (Fin 2 → ℝ) xy)
+
 /-- Coordinate projection `p ↦ (p₀, p₁)` from `EuclideanSpace ℝ (Fin 3)` onto
 `EuclideanSpace ℝ (Fin 2)`. -/
 def projPlanar : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
@@ -85,13 +89,17 @@ def projPlanar : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 2)
     { toFun := fun p ↦ (WithLp.equiv 2 (Fin 2 → ℝ)).symm (fun i : Fin 2 ↦ p i.castSucc)
       map_add' := fun _ _ ↦ by ext i; rfl
       map_smul' := fun _ _ ↦ by ext i; rfl }
+
 theorem projPlanar_def (p : EuclideanSpace ℝ (Fin 3)) :
     projPlanar p = (WithLp.equiv 2 (Fin 2 → ℝ)).symm (fun i : Fin 2 ↦ p i.castSucc) := rfl
+
 @[simp, grind =] theorem projPlanar_apply (p : EuclideanSpace ℝ (Fin 3)) (i : Fin 2) :
     projPlanar p i = p i.castSucc := rfl
+
 @[simp] theorem projPlanar_embedPlanarVertical (xy : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     projPlanar (embedPlanarVertical xy z) = xy := by
   ext i; simp [embedPlanarVertical_apply_castSucc]
+
 @[simp] theorem embedPlanarVertical_projPlanar (p : EuclideanSpace ℝ (Fin 3)) :
     embedPlanarVertical (projPlanar p) (p 2) = p := by ext j; fin_cases j <;> simp
 
@@ -281,54 +289,73 @@ def surfaceEval {α : Type*} (f : EuclideanSpace ℝ (Fin 3) → α)
 theorem surfaceEval_def {α : Type*} (f : EuclideanSpace ℝ (Fin 3) → α)
     (η : EuclideanSpace ℝ (Fin 2) → ℝ) (xy : EuclideanSpace ℝ (Fin 2)) :
     surfaceEval f η xy = f (embedPlanarVertical xy (η xy)) := rfl
+
 @[simp, grind =] theorem surfaceEval_apply {α : Type*} (f : EuclideanSpace ℝ (Fin 3) → α)
     (η : EuclideanSpace ℝ (Fin 2) → ℝ) (xy : EuclideanSpace ℝ (Fin 2)) :
     surfaceEval f η xy = f (embedPlanarVertical xy (η xy)) := rfl
+
 /-- Flat bottom trace `(xy) ↦ f (xy₀, xy₁, -h)`. -/
 def bottomEval {α : Type*} (f : EuclideanSpace ℝ (Fin 3) → α)
     (h : ℝ) (xy : EuclideanSpace ℝ (Fin 2)) : α := f (embedPlanarVertical xy (-h))
+
 theorem bottomEval_def {α : Type*} (f : EuclideanSpace ℝ (Fin 3) → α)
     (h : ℝ) (xy : EuclideanSpace ℝ (Fin 2)) :
     bottomEval f h xy = f (embedPlanarVertical xy (-h)) := rfl
+
 @[simp, grind =] theorem bottomEval_apply {α : Type*} (f : EuclideanSpace ℝ (Fin 3) → α)
     (h : ℝ) (xy : EuclideanSpace ℝ (Fin 2)) :
     bottomEval f h xy = f (embedPlanarVertical xy (-h)) := rfl
+
 /-- Unnormalized outward top-surface normal `(-∂₀ η, -∂₁ η, 1)` on `z = η(x, y)`. -/
 def surfaceNormal (η : EuclideanSpace ℝ (Fin 2) → ℝ) (xy : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 3) := embedPlanarVertical (-spatialGrad η xy) 1
+
 theorem surfaceNormal_def (η : EuclideanSpace ℝ (Fin 2) → ℝ) (xy : EuclideanSpace ℝ (Fin 2)) :
     surfaceNormal η xy = embedPlanarVertical (-spatialGrad η xy) 1 := rfl
+
 @[simp, grind =] theorem surfaceNormal_apply_zero (η : EuclideanSpace ℝ (Fin 2) → ℝ)
     (xy : EuclideanSpace ℝ (Fin 2)) : surfaceNormal η xy 0 = -partialDeriv 0 η xy := by
   simp [surfaceNormal_def, spatialGrad_apply]
+
 @[simp, grind =] theorem surfaceNormal_apply_one (η : EuclideanSpace ℝ (Fin 2) → ℝ)
     (xy : EuclideanSpace ℝ (Fin 2)) : surfaceNormal η xy 1 = -partialDeriv 1 η xy := by
   simp [surfaceNormal_def, spatialGrad_apply]
+
 @[simp, grind =] theorem surfaceNormal_apply_two (η : EuclideanSpace ℝ (Fin 2) → ℝ)
     (xy : EuclideanSpace ℝ (Fin 2)) : surfaceNormal η xy 2 = 1 :=
   embedPlanarVertical_apply_two (-spatialGrad η xy) 1
+
 /-- Outward unit normal `(0, 0, -1)` along the flat bottom boundary `z = -h`. -/
 def bottomNormal : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 2 (-1)
+
 theorem bottomNormal_def :
     bottomNormal = EuclideanSpace.single (2 : Fin 3) (-1 : ℝ) := rfl
+
 @[simp, grind =] theorem bottomNormal_apply_zero : bottomNormal 0 = 0 := by
   simp [bottomNormal_def, EuclideanSpace.single]
+
 @[simp, grind =] theorem bottomNormal_apply_one : bottomNormal 1 = 0 := by
   simp [bottomNormal_def, EuclideanSpace.single]
+
 @[simp, grind =] theorem bottomNormal_apply_two : bottomNormal 2 = -1 := by
   simp [bottomNormal_def, EuclideanSpace.single]
+
 @[simp, grind =] theorem inner_bottomNormal_eq (v : EuclideanSpace ℝ (Fin 3)) :
     ⟪v, bottomNormal⟫_ℝ = -v 2 := by
   rw [bottomNormal_def, EuclideanSpace.inner_single_right]; simp
+
 theorem bottomNormal_inner_eq (v : EuclideanSpace ℝ (Fin 3)) : ⟪bottomNormal, v⟫_ℝ = -v 2 := by
   rw [real_inner_comm, inner_bottomNormal_eq]
+
 /-- Top-surface flux integrand `⟪surfaceEval F η xy, surfaceNormal η xy⟫_ℝ`. -/
 def surfaceFluxIntegrand (F : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (η : EuclideanSpace ℝ (Fin 2) → ℝ) (xy : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ⟪surfaceEval F η xy, surfaceNormal η xy⟫_ℝ
+
 theorem surfaceFluxIntegrand_def (F : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (η : EuclideanSpace ℝ (Fin 2) → ℝ) (xy : EuclideanSpace ℝ (Fin 2)) :
     surfaceFluxIntegrand F η xy = ⟪surfaceEval F η xy, surfaceNormal η xy⟫_ℝ := rfl
+
 @[simp, grind =] theorem surfaceFluxIntegrand_eq
     (F : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (η : EuclideanSpace ℝ (Fin 2) → ℝ) (xy : EuclideanSpace ℝ (Fin 2)) :
@@ -340,6 +367,7 @@ theorem surfaceFluxIntegrand_def (F : EuclideanSpace ℝ (Fin 3) → EuclideanSp
   simp only [star_trivial, dotProduct, Fin.sum_univ_three, surfaceEval_apply,
     surfaceNormal_apply_zero, surfaceNormal_apply_one, surfaceNormal_apply_two]
   ring
+
 theorem surfaceFluxIntegrand_eq_surfaceEval
     (F : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (η : EuclideanSpace ℝ (Fin 2) → ℝ) (xy : EuclideanSpace ℝ (Fin 2)) :
@@ -347,6 +375,7 @@ theorem surfaceFluxIntegrand_eq_surfaceEval
       surfaceEval F η xy 2 -
         surfaceEval F η xy 0 * partialDeriv 0 η xy -
         surfaceEval F η xy 1 * partialDeriv 1 η xy := by simp [surfaceFluxIntegrand_eq]
+
 theorem surfaceFluxIntegrand_eq_sub_inner
     (F : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (η : EuclideanSpace ℝ (Fin 2) → ℝ) (xy : EuclideanSpace ℝ (Fin 2)) :
@@ -700,12 +729,14 @@ theorem contDiffOn_surfaceEval {F : Type*} [NormedAddCommGroup F] [NormedSpace �
     ContDiffOn ℝ n (surfaceEval f η) Ω :=
   hf.comp ((contDiff_embedPlanarVertical.contDiffOn).comp (contDiffOn_id.prodMk hη)
     (Set.mapsTo_univ _ _)) hmaps
+
 /-- `ContDiffOn` composition regularity for `bottomEval f h`. -/
 theorem contDiffOn_bottomEval {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {n : WithTop ℕ∞} {f : EuclideanSpace ℝ (Fin 3) → F} {h : ℝ}
     {U : Set (EuclideanSpace ℝ (Fin 3))} {Ω : Set (EuclideanSpace ℝ (Fin 2))}
     (hf : ContDiffOn ℝ n f U) (hmaps : Set.MapsTo (fun xy ↦ embedPlanarVertical xy (-h)) Ω U) :
     ContDiffOn ℝ n (bottomEval f h) Ω := contDiffOn_surfaceEval hf contDiffOn_const hmaps
+
 /-- `ContDiffAt` composition regularity for `surfaceEval f η`. -/
 theorem contDiffAt_surfaceEval {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {n : WithTop ℕ∞} {f : EuclideanSpace ℝ (Fin 3) → F} {η : EuclideanSpace ℝ (Fin 2) → ℝ}
@@ -713,20 +744,24 @@ theorem contDiffAt_surfaceEval {F : Type*} [NormedAddCommGroup F] [NormedSpace �
     (hf : ContDiffAt ℝ n f (embedPlanarVertical xy (η xy))) (hη : ContDiffAt ℝ n η xy) :
     ContDiffAt ℝ n (surfaceEval f η) xy :=
   hf.comp xy (contDiff_embedPlanarVertical.contDiffAt.comp xy (contDiffAt_id.prodMk hη))
+
 /-- `ContDiffAt` composition regularity for `bottomEval f h`. -/
 theorem contDiffAt_bottomEval {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {n : WithTop ℕ∞} {f : EuclideanSpace ℝ (Fin 3) → F} {h : ℝ} {xy : EuclideanSpace ℝ (Fin 2)}
     (hf : ContDiffAt ℝ n f (embedPlanarVertical xy (-h))) :
     ContDiffAt ℝ n (bottomEval f h) xy := contDiffAt_surfaceEval hf contDiffAt_const
+
 /-- `ContDiff` global composition regularity for `surfaceEval f η`. -/
 theorem contDiff_surfaceEval {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {n : WithTop ℕ∞} {f : EuclideanSpace ℝ (Fin 3) → F} {η : EuclideanSpace ℝ (Fin 2) → ℝ}
     (hf : ContDiff ℝ n f) (hη : ContDiff ℝ n η) : ContDiff ℝ n (surfaceEval f η) :=
   hf.comp (contDiff_embedPlanarVertical.comp (contDiff_id.prodMk hη))
+
 /-- `ContDiff` global composition regularity for `bottomEval f h`. -/
 theorem contDiff_bottomEval {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {n : WithTop ℕ∞} {f : EuclideanSpace ℝ (Fin 3) → F} {h : ℝ} (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (bottomEval f h) := contDiff_surfaceEval hf contDiff_const
+
 /-- `ContinuousOn` composition regularity for `surfaceEval f η`. -/
 theorem continuousOn_surfaceEval {F : Type*} [TopologicalSpace F]
     {f : EuclideanSpace ℝ (Fin 3) → F} {η : EuclideanSpace ℝ (Fin 2) → ℝ}
@@ -736,12 +771,14 @@ theorem continuousOn_surfaceEval {F : Type*} [TopologicalSpace F]
     ContinuousOn (surfaceEval f η) Ω :=
   hf.comp (planarVerticalEquiv.continuous.continuousOn.comp (continuousOn_id.prodMk hη)
     (Set.mapsTo_univ _ _)) hmaps
+
 /-- `ContinuousOn` composition regularity for `bottomEval f h`. -/
 theorem continuousOn_bottomEval {F : Type*} [TopologicalSpace F]
     {f : EuclideanSpace ℝ (Fin 3) → F} {h : ℝ}
     {U : Set (EuclideanSpace ℝ (Fin 3))} {Ω : Set (EuclideanSpace ℝ (Fin 2))}
     (hf : ContinuousOn f U) (hmaps : Set.MapsTo (fun xy ↦ embedPlanarVertical xy (-h)) Ω U) :
     ContinuousOn (bottomEval f h) Ω := continuousOn_surfaceEval hf continuousOn_const hmaps
+
 /-- `ContDiffOn` regularity for the unnormalized outward normal `surfaceNormal η` on an open
 planar set `Ω`, lowering smoothness order by one (`m + 1 ≤ n`). -/
 theorem contDiffOn_surfaceNormal {n m : WithTop ℕ∞}
@@ -755,6 +792,7 @@ theorem contDiffOn_surfaceNormal {n m : WithTop ℕ∞}
   rw [hfn]
   exact (contDiff_embedPlanarVertical.contDiffOn).comp
     (hgrad.neg.prodMk contDiffOn_const) (Set.mapsTo_univ _ _)
+
 /-- `ContDiffOn` regularity for `surfaceFluxIntegrand F η` on an open planar set `Ω` when `F` is
 `C^m` on `U` and `η` is `C^n` on `Ω` with `m + 1 ≤ n`. -/
 theorem contDiffOn_surfaceFluxIntegrand {n m : WithTop ℕ∞}
@@ -789,6 +827,7 @@ def saddleSurfaceWitness (xy : EuclideanSpace ℝ (Fin 2)) : ℝ := 1 + xy 0 ^ 2
 
 theorem saddleSurfaceWitness_def (xy : EuclideanSpace ℝ (Fin 2)) :
     saddleSurfaceWitness xy = 1 + xy 0 ^ 2 - xy 1 ^ 2 := rfl
+
 @[simp, grind =] theorem saddleSurfaceWitness_apply (xy : EuclideanSpace ℝ (Fin 2)) :
     saddleSurfaceWitness xy = 1 + xy 0 ^ 2 - xy 1 ^ 2 := rfl
 

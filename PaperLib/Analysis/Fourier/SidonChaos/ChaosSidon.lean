@@ -63,8 +63,10 @@ theorem bleiChaosConst_pos (d : ℕ) : 0 < bleiChaosConst d := by
 /-- Homogeneous degree-`d` tetrahedral multilinear polynomial on `Fin (N + 1) → ℝ`. -/
 @[expose] def chaosPoly {d N : ℕ} (c : {k : Fin d → Fin (N + 1) // StrictMono k} → ℝ)
     (x : Fin (N + 1) → ℝ) : ℝ := ∑ k, c k * ∏ i : Fin d, x (k.1 i)
+
 theorem chaosPoly_def {d N : ℕ} (c : {k : Fin d → Fin (N + 1) // StrictMono k} → ℝ)
     (x : Fin (N + 1) → ℝ) : chaosPoly c x = ∑ k, c k * ∏ i : Fin d, x (k.1 i) := rfl
+
 @[simp] theorem chaosPoly_zero {d N : ℕ} (x : Fin (N + 1) → ℝ) :
     chaosPoly (d := d) (N := N) 0 x = 0 := by simp [chaosPoly_def]
 
@@ -74,10 +76,12 @@ theorem chaosPoly_def {d N : ℕ} (c : {k : Fin d → Fin (N + 1) // StrictMono 
   if h : Function.Injective α then c ⟨α ∘ Tuple.sort α,
     (Tuple.monotone_sort α).strictMono_of_injective (h.comp (Tuple.sort α).injective)⟩ /
     (d.factorial : ℝ) else 0
+
 theorem symmTensor_def {d N : ℕ} (c : {k : Fin d → Fin (N + 1) // StrictMono k} → ℝ)
     (α : Fin d → Fin (N + 1)) : symmTensor c α = if h : Function.Injective α then
       c ⟨α ∘ Tuple.sort α, (Tuple.monotone_sort α).strictMono_of_injective
         (h.comp (Tuple.sort α).injective)⟩ / (d.factorial : ℝ) else 0 := rfl
+
 @[simp] theorem symmTensor_zero {d N : ℕ} (α : Fin d → Fin (N + 1)) :
     symmTensor (d := d) (N := N) 0 α = 0 := by simp [symmTensor_def]
 
@@ -85,9 +89,11 @@ theorem symmTensor_def {d N : ℕ} (c : {k : Fin d → Fin (N + 1) // StrictMono
 @[expose] def symmForm {d N : ℕ} (c : {k : Fin d → Fin (N + 1) // StrictMono k} → ℝ)
     (u : Fin d → Fin (N + 1) → ℝ) : ℝ :=
   ∑ α : Fin d → Fin (N + 1), symmTensor c α * ∏ m : Fin d, u m (α m)
+
 theorem symmForm_def {d N : ℕ} (c : {k : Fin d → Fin (N + 1) // StrictMono k} → ℝ)
     (u : Fin d → Fin (N + 1) → ℝ) :
     symmForm c u = ∑ α : Fin d → Fin (N + 1), symmTensor c α * ∏ m : Fin d, u m (α m) := rfl
+
 @[simp] theorem symmForm_zero {d N : ℕ} (u : Fin d → Fin (N + 1) → ℝ) :
     symmForm (d := d) (N := N) 0 u = 0 := by simp [symmForm_def]
 end Definitions

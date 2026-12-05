@@ -74,18 +74,22 @@ section PrivateHelpers
 private lemma norm_toLp_two_sq {m : Type*} [Fintype m] (z : m → ℝ) :
     ‖WithLp.toLp 2 z‖ ^ 2 = dotProduct z z := by
   rw [PiLp.norm_sq_eq_of_L2]; simp [dotProduct, pow_two]
+
 private lemma norm_toLp_two_eq_sqrt {m : Type*} [Fintype m] (z : m → ℝ) :
     ‖WithLp.toLp 2 z‖ = Real.sqrt (dotProduct z z) := by
   rw [← norm_toLp_two_sq, Real.sqrt_sq (norm_nonneg _)]
+
 private lemma dotProduct_mulVec_left {m : Type*} [Fintype m]
     (A : Matrix m m ℝ) (u v : m → ℝ) :
     dotProduct (A.mulVec u) v = dotProduct u (Aᵀ.mulVec v) := by
   rw [← vecMul_transpose, dotProduct_mulVec]
+
 private lemma dotProduct_mulVec_comm_of_isHermitian {m : Type*} [Fintype m]
     {B : Matrix m m ℝ} (hB : B.IsHermitian) (u v : m → ℝ) :
     dotProduct u (B.mulVec v) = dotProduct v (B.mulVec u) := by
   have hBt : Bᵀ = B := by simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hB.eq
   rw [dotProduct_comm u, dotProduct_mulVec_left, hBt]
+
 private lemma dotProduct_mulVec_orthogonal {m : Type*} [Fintype m] [DecidableEq m]
     {U : Matrix m m ℝ} (hU : Uᵀ * U = 1) (v : m → ℝ) :
     dotProduct (U.mulVec v) (U.mulVec v) = dotProduct v v := by
@@ -100,37 +104,44 @@ private lemma isHermitian_spectral_real {m : Type*} [Fintype m] [DecidableEq m]
     simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial]
   refine ⟨by simpa [U, hstar] using Unitary.coe_star_mul_self hB.eigenvectorUnitary, ?_⟩
   simpa [U, hstar, Unitary.conjStarAlgAut_apply, Matrix.mul_assoc] using hB.spectral_theorem
+
 private lemma dotProduct_shifted_mulVec {m : Type*} [Fintype m] [DecidableEq m]
     (B : Matrix m m ℝ) (lam : ℝ) (v : m → ℝ) :
     dotProduct v ((B + lam • 1).mulVec v) =
       dotProduct v (B.mulVec v) + lam * ‖WithLp.toLp 2 v‖ ^ 2 := by
   rw [add_mulVec, smul_mulVec, one_mulVec, dotProduct_add, dotProduct_smul, smul_eq_mul,
     ← norm_toLp_two_sq]
+
 private lemma isHermitian_add_smul_one {m : Type*} [DecidableEq m]
     {H : Matrix m m ℝ} (hH : H.IsHermitian) (lam : ℝ) :
     (H + lam • (1 : Matrix m m ℝ)).IsHermitian :=
   hH.add (IsSelfAdjoint.smul (IsSelfAdjoint.all lam) isHermitian_one)
+
 private lemma continuous_dotProduct {m : Type*} [Fintype m] (c : m → ℝ) :
     Continuous (fun x : m → ℝ ↦ dotProduct c x) := by
   simpa [dotProduct] using continuous_finsetSum Finset.univ fun i _ ↦
     continuous_const.mul (continuous_apply i)
+
 private lemma continuous_quadForm {m : Type*} [Fintype m] (H : Matrix m m ℝ) :
     Continuous (fun x : m → ℝ ↦ dotProduct x (H.mulVec x)) := by
   simp only [dotProduct, mulVec]
   refine continuous_finsetSum Finset.univ fun i _ ↦ (continuous_apply i).mul ?_
   exact continuous_finsetSum Finset.univ fun j _ ↦ continuous_const.mul (continuous_apply j)
+
 private lemma abs_dotProduct_le_norm {m : Type*} [Fintype m] (c x : m → ℝ) :
     |dotProduct c x| ≤ ‖WithLp.toLp 2 c‖ * ‖WithLp.toLp 2 x‖ := by
   have hinner : dotProduct c x = ⟪WithLp.toLp 2 x, WithLp.toLp 2 c⟫_ℝ := by
     rw [EuclideanSpace.inner_toLp_toLp, dotProduct_comm]; simp [dotProduct, mul_comm]
   rw [hinner, mul_comm ‖WithLp.toLp 2 c‖ ‖WithLp.toLp 2 x‖]
   exact abs_real_inner_le_norm (WithLp.toLp 2 x) (WithLp.toLp 2 c)
+
 private lemma abs_coord_le_norm_toLp {m : Type*} [Fintype m] (x : m → ℝ) (i : m) :
     |x i| ≤ ‖WithLp.toLp 2 x‖ := by
   have hsq : |x i| ^ 2 ≤ ‖WithLp.toLp 2 x‖ ^ 2 := by
     rw [sq_abs, norm_toLp_two_sq, dotProduct]; simp_rw [← pow_two]
     exact Finset.single_le_sum (fun j _ ↦ sq_nonneg (x j)) (Finset.mem_univ i)
   exact (sq_le_sq₀ (abs_nonneg _) (norm_nonneg _)).mp hsq
+
 private lemma abs_dotProduct_mulVec_le {m : Type*} [Fintype m] (H : Matrix m m ℝ) (x : m → ℝ) :
     |dotProduct x (H.mulVec x)| ≤ (∑ i, ∑ j, |H i j|) * ‖WithLp.toLp 2 x‖ ^ 2 := by
   set n : ℝ := ‖WithLp.toLp 2 x‖
@@ -149,6 +160,7 @@ private lemma abs_dotProduct_mulVec_le {m : Type*} [Fintype m] (H : Matrix m m �
           rw [abs_mul]; exact mul_le_mul_of_nonneg_left (abs_coord_le_norm_toLp x j) (abs_nonneg _))
           (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (norm_nonneg _)
     _ = (∑ i, ∑ j, |H i j|) * n ^ 2 := hsum_eq
+
 private lemma holderConjugate_half_sub {p : ℝ} (hp : 2 < p) :
     Real.HolderConjugate (p / 2) (p / (p - 2)) where
   inv_add_inv_eq_inv := by
@@ -157,6 +169,7 @@ private lemma holderConjugate_half_sub {p : ℝ} (hp : 2 < p) :
     field_simp [hp0, hp2]; ring
   left_pos := by linarith
   right_pos := div_pos (by linarith) (by linarith)
+
 private lemma young_rpow_two_aux {p r z : ℝ} (hp : 2 < p) (hr : 0 ≤ r) (hz : 0 ≤ z) :
     (r ^ 2) ^ (p / 2) = r ^ p ∧ (z ^ (p - 2)) ^ (p / (p - 2)) = z ^ p ∧
       r ^ p / (p / 2) = (2 / p) * r ^ p ∧ z ^ p / (p / (p - 2)) = ((p - 2) / p) * z ^ p := by
@@ -166,34 +179,42 @@ private lemma young_rpow_two_aux {p r z : ℝ} (hp : 2 < p) (hr : 0 ≤ r) (hz :
   · rw [← Real.rpow_natCast r 2, ← Real.rpow_mul hr, Nat.cast_ofNat,
       mul_div_cancel₀ _ (by norm_num)]
   · rw [← Real.rpow_mul hz, mul_div_cancel₀ _ hp2]
+
 private lemma young_rpow_two_ineq {p r z : ℝ} (hp : 2 < p) (hr : 0 ≤ r) (hz : 0 ≤ z) :
     r ^ 2 * z ^ (p - 2) ≤ (2 / p) * r ^ p + ((p - 2) / p) * z ^ p := by
   have hy := Real.young_inequality_of_nonneg (sq_nonneg r) (Real.rpow_nonneg hz (p - 2))
     (holderConjugate_half_sub hp)
   obtain ⟨h1, h2, h3, h4⟩ := young_rpow_two_aux hp hr hz; rwa [h1, h2, h3, h4] at hy
+
 private lemma young_rpow_two_eq_iff {p r z : ℝ} (hp : 2 < p) (hr : 0 ≤ r) (hz : 0 ≤ z) :
     r ^ 2 * z ^ (p - 2) = (2 / p) * r ^ p + ((p - 2) / p) * z ^ p ↔ r = z := by
   have heq := Real.young_inequality_eq_iff_of_nonneg (sq_nonneg r) (Real.rpow_nonneg hz (p - 2))
     (holderConjugate_half_sub hp)
   obtain ⟨h1, h2, h3, h4⟩ := young_rpow_two_aux hp hr hz
   rw [h1, h2, h3, h4] at heq; exact heq.trans (Real.rpow_left_inj hr hz (by linarith))
+
 private lemma isHermitian_transpose {m : Type*} {B : Matrix m m ℝ} (hB : B.IsHermitian) :
     Bᵀ = B := by simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hB.eq
+
 private lemma cfcSqrt_inv_transpose {m : Type*} [Fintype m] [DecidableEq m] (A : Matrix m m ℝ) :
     ((CFC.sqrt A)⁻¹)ᵀ = (CFC.sqrt A)⁻¹ := by
   rw [Matrix.transpose_nonsing_inv,
     isHermitian_transpose (Matrix.LE.le.posSemidef (CFC.sqrt_nonneg A)).isHermitian]
+
 private lemma cfcSqrt_isUnit {m : Type*} [Fintype m] [DecidableEq m]
     {A : Matrix m m ℝ} (hA : A.PosDef) : IsUnit (CFC.sqrt A) :=
   hA.isStrictlyPositive.isUnit_cfcSqrt A
+
 private lemma cfcSqrt_inv_mul_self {m : Type*} [Fintype m] [DecidableEq m]
     {A : Matrix m m ℝ} (hA : A.PosDef) : (CFC.sqrt A)⁻¹ * CFC.sqrt A = 1 :=
   Matrix.nonsing_inv_mul (CFC.sqrt A)
     ((Matrix.isUnit_iff_isUnit_det (CFC.sqrt A)).mp (cfcSqrt_isUnit hA))
+
 private lemma cfcSqrt_mul_inv_self {m : Type*} [Fintype m] [DecidableEq m]
     {A : Matrix m m ℝ} (hA : A.PosDef) : CFC.sqrt A * (CFC.sqrt A)⁻¹ = 1 :=
   Matrix.mul_nonsing_inv (CFC.sqrt A)
     ((Matrix.isUnit_iff_isUnit_det (CFC.sqrt A)).mp (cfcSqrt_isUnit hA))
+
 private lemma cfcSqrt_conj_shift {m : Type*} [Fintype m] [DecidableEq m]
     (H : Matrix m m ℝ) {A : Matrix m m ℝ} (hA : A.PosDef) (lam : ℝ) :
     CFC.sqrt A * ((CFC.sqrt A)⁻¹ * H * (CFC.sqrt A)⁻¹ + lam • (1 : Matrix m m ℝ)) *
@@ -208,6 +229,7 @@ private lemma cfcSqrt_conj_shift {m : Type*} [Fintype m] [DecidableEq m]
           rw [Matrix.mul_add, Matrix.add_mul]
           simp only [Matrix.mul_assoc, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]
     _ = H + lam • A := by rw [hSinv', hSinv, Matrix.one_mul, Matrix.mul_one, hSsq]
+
 private lemma posDef_inv_cfcSqrt_conjugate {m : Type*} [Fintype m] [DecidableEq m]
     {H A : Matrix m m ℝ} (hH : H.PosDef) (hA : A.PosDef) :
     ((CFC.sqrt A)⁻¹ * H * (CFC.sqrt A)⁻¹).PosDef := by
@@ -259,13 +281,16 @@ lemma pRegObj_def (H : Matrix m m ℝ) (c : m → ℝ) (σ p : ℝ) (x : m → �
 
 @[simp, grind =] lemma pRegObj_zero (H : Matrix m m ℝ) (c : m → ℝ) (σ p : ℝ) :
     pRegObj H c σ p 0 = 0 := by by_cases hp : p = 0 <;> simp [pRegObj, hp, Real.zero_rpow]
+
 @[simp, grind =] lemma pRegObj_zero_sigma (H : Matrix m m ℝ) (c : m → ℝ) (p : ℝ) (x : m → ℝ) :
     pRegObj H c 0 p x = dotProduct c x + (1 / 2 : ℝ) * dotProduct x (H.mulVec x) := by
   simp [pRegObj]
+
 @[simp, grind =] lemma pRegObj_zero_grad (H : Matrix m m ℝ) (σ p : ℝ) (x : m → ℝ) :
     pRegObj H 0 σ p x =
       (1 / 2 : ℝ) * dotProduct x (H.mulVec x) + (σ / p) * ‖WithLp.toLp 2 x‖ ^ p := by
   simp [pRegObj]
+
 @[simp, grind =] lemma pRegObj_zero_matrix (c : m → ℝ) (σ p : ℝ) (x : m → ℝ) :
     pRegObj 0 c σ p x = dotProduct c x + (σ / p) * ‖WithLp.toLp 2 x‖ ^ p := by simp [pRegObj]
 
@@ -615,21 +640,28 @@ lemma scaledNorm_def (A : Matrix m m ℝ) (x : m → ℝ) :
 
 @[simp, grind =] lemma scaledNorm_zero (A : Matrix m m ℝ) : scaledNorm A 0 = 0 := by
   simp [scaledNorm]
+
 @[simp, grind =] lemma scaledNorm_zero_matrix (x : m → ℝ) : scaledNorm 0 x = 0 := by
   simp [scaledNorm]
+
 @[simp, grind =] lemma scaledNorm_neg (A : Matrix m m ℝ) (x : m → ℝ) :
     scaledNorm A (-x) = scaledNorm A x := by simp [scaledNorm, mulVec_neg]
+
 @[simp, grind =] lemma scaledNorm_one [DecidableEq m] (x : m → ℝ) :
     scaledNorm (1 : Matrix m m ℝ) x = ‖WithLp.toLp 2 x‖ := by
   rw [scaledNorm, one_mulVec, norm_toLp_two_eq_sqrt]
+
 lemma scaledNorm_nonneg (A : Matrix m m ℝ) (x : m → ℝ) : 0 ≤ scaledNorm A x := Real.sqrt_nonneg _
+
 lemma scaledNorm_sq {A : Matrix m m ℝ} (hA : A.PosSemidef) (x : m → ℝ) :
     scaledNorm A x ^ 2 = dotProduct x (A.mulVec x) :=
   Real.sq_sqrt (by simpa using hA.dotProduct_mulVec_nonneg x)
+
 lemma scaledNorm_smul (A : Matrix m m ℝ) (t : ℝ) (x : m → ℝ) :
     scaledNorm A (t • x) = |t| * scaledNorm A x := by
   rw [scaledNorm, mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul,
     ← mul_assoc, ← sq, Real.sqrt_mul (sq_nonneg t), Real.sqrt_sq_eq_abs, scaledNorm]
+
 @[simp, grind =] lemma scaledNorm_eq_zero_iff {A : Matrix m m ℝ} (hA : A.PosDef) (x : m → ℝ) :
     scaledNorm A x = 0 ↔ x = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩
@@ -649,21 +681,26 @@ noncomputable def scaledPRegObj (H A : Matrix m m ℝ) (c : m → ℝ) (σ p : �
 lemma scaledPRegObj_def (H A : Matrix m m ℝ) (c : m → ℝ) (σ p : ℝ) (x : m → ℝ) :
     scaledPRegObj H A c σ p x = dotProduct c x + (1 / 2 : ℝ) * dotProduct x (H.mulVec x) +
       (σ / p) * (scaledNorm A x) ^ p := rfl
+
 @[simp, grind =] lemma scaledPRegObj_zero (H A : Matrix m m ℝ) (c : m → ℝ) (σ p : ℝ) :
     scaledPRegObj H A c σ p 0 = 0 := by
   by_cases hp : p = 0 <;> simp [scaledPRegObj, hp, Real.zero_rpow]
+
 @[simp, grind =] lemma scaledPRegObj_zero_sigma (H A : Matrix m m ℝ) (c : m → ℝ) (p : ℝ)
     (x : m → ℝ) :
     scaledPRegObj H A c 0 p x = dotProduct c x + (1 / 2 : ℝ) * dotProduct x (H.mulVec x) := by
   simp [scaledPRegObj]
+
 @[simp, grind =] lemma scaledPRegObj_zero_grad (H A : Matrix m m ℝ) (σ p : ℝ) (x : m → ℝ) :
     scaledPRegObj H A 0 σ p x =
       (1 / 2 : ℝ) * dotProduct x (H.mulVec x) + (σ / p) * (scaledNorm A x) ^ p := by
   simp [scaledPRegObj]
+
 @[simp, grind =] lemma scaledPRegObj_zero_matrix (A : Matrix m m ℝ) (c : m → ℝ) (σ p : ℝ)
     (x : m → ℝ) :
     scaledPRegObj 0 A c σ p x = dotProduct c x + (σ / p) * (scaledNorm A x) ^ p := by
   simp [scaledPRegObj]
+
 @[simp, grind =] lemma scaledPRegObj_one [DecidableEq m] (H : Matrix m m ℝ) (c : m → ℝ)
     (σ p : ℝ) (x : m → ℝ) :
     scaledPRegObj H (1 : Matrix m m ℝ) c σ p x = pRegObj H c σ p x := by

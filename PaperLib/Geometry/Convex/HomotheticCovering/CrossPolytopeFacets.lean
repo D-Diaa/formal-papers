@@ -57,15 +57,19 @@ affine dimension `d - 1` (`finrank (vectorSpan ℝ F) + 1 = d`). -/
 def IsCrossPolytopeFacet {d : ℕ} (F : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   IsExtreme ℝ (unitCrossPolytope d) F ∧ Convex ℝ F ∧ F.Nonempty ∧
     Module.finrank ℝ (vectorSpan ℝ F) + 1 = d
+
 theorem isCrossPolytopeFacet_def {d : ℕ} (F : Set (EuclideanSpace ℝ (Fin d))) :
     IsCrossPolytopeFacet F = (IsExtreme ℝ (unitCrossPolytope d) F ∧ Convex ℝ F ∧ F.Nonempty ∧
       Module.finrank ℝ (vectorSpan ℝ F) + 1 = d) := rfl
+
 theorem isCrossPolytopeFacet_iff {d : ℕ} {F : Set (EuclideanSpace ℝ (Fin d))} :
     IsCrossPolytopeFacet F ↔ IsExtreme ℝ (unitCrossPolytope d) F ∧ Convex ℝ F ∧ F.Nonempty ∧
       Module.finrank ℝ (vectorSpan ℝ F) + 1 = d := Iff.rfl
+
 /-- The empty set is never a facet of `unitCrossPolytope d`. -/
 theorem not_isCrossPolytopeFacet_empty (d : ℕ) :
     ¬ IsCrossPolytopeFacet (∅ : Set (EuclideanSpace ℝ (Fin d))) := fun h ↦ by simpa using h.2.2.1
+
 /-- `unitCrossPolytope d` is never a codimension-`1` facet of itself. -/
 theorem not_isCrossPolytopeFacet_unitCrossPolytope (d : ℕ) :
     ¬ IsCrossPolytopeFacet (unitCrossPolytope d) := by
@@ -77,6 +81,7 @@ theorem not_isCrossPolytopeFacet_unitCrossPolytope (d : ℕ) :
     simpa using vsub_mem_vectorSpan ℝ (crossVertex_mem_unitCrossPolytope i true)
       (zero_mem_unitCrossPolytope d)
   rw [htop, finrank_top, finrank_euclideanSpace, Fintype.card_fin] at hdim; omega
+
 /-- For `1 ≤ d`, every octant simplex `crossFacet σ` satisfies `Convex.IsCrossPolytopeFacet`. -/
 theorem isCrossPolytopeFacet_crossFacet {d : ℕ} (hd : 1 ≤ d) (σ : Fin d → Bool) :
     IsCrossPolytopeFacet (crossFacet σ) := by
@@ -96,6 +101,7 @@ theorem isCrossPolytopeFacet_crossFacet {d : ℕ} (hd : 1 ≤ d) (σ : Fin d →
     rw [crossFacet_eq_convexHull_vertices σ, ← direction_affineSpan, affineSpan_convexHull,
       direction_affineSpan]
     simpa using (affineIndependent_crossFacet_vertices σ).finrank_vectorSpan_add_one
+
 private lemma mem_of_isExtreme_of_centerMass_mem {E ι : Type*} [AddCommGroup E] [Module ℝ E]
     {A F : Set E} (hA : Convex ℝ A) (hExt : IsExtreme ℝ A F) {t : Finset ι} {w : ι → ℝ}
     {z : ι → E} (hw_pos : ∀ a ∈ t, 0 < w a) (hw_sum : ∑ a ∈ t, w a = 1)
@@ -118,6 +124,7 @@ private lemma mem_of_isExtreme_of_centerMass_mem {E ι : Type*} [AddCommGroup E]
       hab, ?_⟩
     simp only [y, Finset.centerMass, hw_sum, inv_one, one_smul]
     rw [smul_smul, mul_inv_cancel₀ hb_pos.ne', one_smul, ← Finset.add_sum_erase _ _ hat]
+
 private lemma finrank_vectorSpan_finset_image_add_one_le {α E : Type*} [AddCommGroup E]
     [Module ℝ E] (f : α → E) {S : Finset α} (hS : S.Nonempty) :
     Module.finrank ℝ (vectorSpan ℝ (f '' (S : Set α))) + 1 ≤ S.card := by
@@ -125,6 +132,7 @@ private lemma finrank_vectorSpan_finset_image_add_one_le {α E : Type*} [AddComm
   have hpos : 1 ≤ S.card := Finset.one_le_card.mpr hS
   have hle := finrank_vectorSpan_image_finset_le ℝ f S (Nat.sub_add_cancel hpos).symm
   rw [Finset.coe_image] at hle; omega
+
 /-- For `1 ≤ d`, `IsCrossPolytopeFacet F` holds iff `F = crossFacet σ` for some `σ`. -/
 theorem isCrossPolytopeFacet_iff_exists_crossFacet {d : ℕ} (hd : 1 ≤ d)
     {F : Set (EuclideanSpace ℝ (Fin d))} :
@@ -216,10 +224,13 @@ section FacetCentresAndRelations
 @[expose]
 noncomputable def crossFacetCenter {d : ℕ} (σ : Fin d → Bool) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun i ↦ signVal (σ i) / (d : ℝ))
+
 theorem crossFacetCenter_def {d : ℕ} (σ : Fin d → Bool) :
     crossFacetCenter σ = WithLp.toLp 2 (fun i ↦ signVal (σ i) / (d : ℝ)) := rfl
+
 @[simp, grind =] theorem crossFacetCenter_apply {d : ℕ} (σ : Fin d → Bool) (i : Fin d) :
     crossFacetCenter σ i = signVal (σ i) / (d : ℝ) := rfl
+
 /-- For `1 ≤ d`, `crossFacetCenter σ` belongs to `crossFacet σ`. -/
 theorem crossFacetCenter_mem_crossFacet {d : ℕ} (hd : 1 ≤ d) (σ : Fin d → Bool) :
     crossFacetCenter σ ∈ crossFacet σ := by
@@ -228,6 +239,7 @@ theorem crossFacetCenter_mem_crossFacet {d : ℕ} (hd : 1 ≤ d) (σ : Fin d →
   · rw [crossFacetCenter_apply, mul_div_assoc', signVal_mul_self]
     exact div_nonneg zero_le_one hd_pos.le
   · simp_rw [crossFacetCenter_apply, mul_div_assoc', signVal_mul_self]; simp [hd_pos.ne']
+
 /-- For `1 ≤ d`, `crossFacetCenter σ` is the uniform `Finset.centerMass` of `crossFacet σ`. -/
 theorem crossFacetCenter_eq_centerMass {d : ℕ} (hd : 1 ≤ d) (σ : Fin d → Bool) :
     crossFacetCenter σ = (Finset.univ : Finset (Fin d)).centerMass (fun _ ↦ (1 : ℝ))
@@ -236,6 +248,7 @@ theorem crossFacetCenter_eq_centerMass {d : ℕ} (hd : 1 ≤ d) (σ : Fin d → 
   rw [← Finset.centerMass_smul_left Finset.univ (fun k ↦ crossVertex k (σ k)) (inv_ne_zero hd_ne),
     Finset.centerMass_eq_of_sum_1 Finset.univ _ (by simp [hd_ne])]
   ext i; simp [Finset.sum_apply, crossVertex_apply, div_eq_inv_mul]
+
 /-- For `1 ≤ d`, `σ ↦ crossFacetCenter σ` is injective. -/
 theorem crossFacetCenter_injective {d : ℕ} (hd : 1 ≤ d) :
     Function.Injective (crossFacetCenter (d := d)) := by
@@ -243,6 +256,7 @@ theorem crossFacetCenter_injective {d : ℕ} (hd : 1 ≤ d) :
   intro σ₁ σ₂ h; funext i
   have hi := congr_arg (fun v : EuclideanSpace ℝ (Fin d) ↦ v i) h
   simp only [crossFacetCenter_apply, div_left_inj₀ hd_ne] at hi; exact signVal_injective hi
+
 private lemma sum_erase_abs_crossFacetCenter_sub_crossVertex {d : ℕ} (hd : 1 ≤ d)
     (σ : Fin d → Bool) (k : Fin d) (b : Bool) :
     ∑ i ∈ Finset.univ.erase k, |(crossFacetCenter σ - crossVertex k b) i| = ((d : ℝ) - 1) / d := by
@@ -253,6 +267,7 @@ private lemma sum_erase_abs_crossFacetCenter_sub_crossVertex {d : ℕ} (hd : 1 �
       (Finset.mem_erase.mp hi).1, ↓reduceIte, sub_zero, abs_div, abs_signVal, abs_of_pos hd_pos]
   rw [Finset.sum_congr rfl hcongr, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ k),
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub hd, Nat.cast_one]; ring
+
 /-- For `1 ≤ d`, `l1Norm (crossFacetCenter σ - crossVertex k (σ k)) = 2 * (d - 1) / d`. -/
 theorem l1Norm_crossFacetCenter_sub_crossVertex_same {d : ℕ} (hd : 1 ≤ d) (σ : Fin d → Bool)
     (k : Fin d) : l1Norm (crossFacetCenter σ - crossVertex k (σ k)) = 2 * ((d : ℝ) - 1) / d := by
@@ -265,6 +280,7 @@ theorem l1Norm_crossFacetCenter_sub_crossVertex_same {d : ℕ} (hd : 1 ≤ d) (�
       field_simp [hd_pos.ne']; ring,
     abs_mul, abs_signVal, one_mul, abs_neg, abs_of_nonneg (div_nonneg (by linarith) hd_pos.le)]
   ring
+
 /-- For `1 ≤ d`, `l1Norm (crossFacetCenter σ - crossVertex k (!σ k)) = 2`. -/
 theorem l1Norm_crossFacetCenter_sub_crossVertex_opp {d : ℕ} (hd : 1 ≤ d) (σ : Fin d → Bool)
     (k : Fin d) : l1Norm (crossFacetCenter σ - crossVertex k (!σ k)) = 2 := by
@@ -275,6 +291,7 @@ theorem l1Norm_crossFacetCenter_sub_crossVertex_opp {d : ℕ} (hd : 1 ≤ d) (σ
   rw [show signVal (σ k) / (d : ℝ) - -signVal (σ k) = signVal (σ k) * (((d : ℝ) + 1) / d) by
       field_simp [hd_pos.ne']; ring,
     abs_mul, abs_signVal, one_mul, abs_of_pos (by positivity)]; field_simp [hd_pos.ne']; ring
+
 /-- For `1 ≤ d`, `2 * (d - 1) / d ≤ l1Norm (crossFacetCenter σ - crossVertex i b)`. -/
 theorem l1Norm_crossFacetCenter_sub_crossVertex_ge {d : ℕ} (hd : 1 ≤ d) (σ : Fin d → Bool)
     (i : Fin d) (b : Bool) :
@@ -284,6 +301,7 @@ theorem l1Norm_crossFacetCenter_sub_crossVertex_ge {d : ℕ} (hd : 1 ≤ d) (σ 
   · have hb' : b = !σ i := by cases b <;> cases hσ : σ i <;> simp_all
     rw [hb', l1Norm_crossFacetCenter_sub_crossVertex_opp hd, div_le_iff₀ (Nat.cast_pos.mpr hd)]
     linarith
+
 /-- Exact $\ell_1$-distance between two facet centres (`1 ≤ d`) via sign-vector Hamming distance. -/
 theorem l1Norm_crossFacetCenter_sub_eq {d : ℕ} (hd : 1 ≤ d) (σ₁ σ₂ : Fin d → Bool) :
     l1Norm (crossFacetCenter σ₁ - crossFacetCenter σ₂) =
@@ -334,13 +352,17 @@ note this predicate does not itself require `IsCrossPolytopeFacet`. -/
 @[expose]
 def AreParallelCrossFacets {d : ℕ} (F₁ F₂ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   F₁ ≠ F₂ ∧ affineSpan ℝ F₁ ∥ affineSpan ℝ F₂
+
 theorem areParallelCrossFacets_def {d : ℕ} (F₁ F₂ : Set (EuclideanSpace ℝ (Fin d))) :
     AreParallelCrossFacets F₁ F₂ = (F₁ ≠ F₂ ∧ affineSpan ℝ F₁ ∥ affineSpan ℝ F₂) := rfl
+
 theorem areParallelCrossFacets_iff {d : ℕ} {F₁ F₂ : Set (EuclideanSpace ℝ (Fin d))} :
     AreParallelCrossFacets F₁ F₂ ↔ F₁ ≠ F₂ ∧ affineSpan ℝ F₁ ∥ affineSpan ℝ F₂ := Iff.rfl
+
 /-- No set `F` is parallel to itself under `Convex.AreParallelCrossFacets`. -/
 theorem not_areParallelCrossFacets_self {d : ℕ} (F : Set (EuclideanSpace ℝ (Fin d))) :
     ¬ AreParallelCrossFacets F F := fun h ↦ h.1 rfl
+
 private def signFunctional {d : ℕ} (σ : Fin d → Bool) : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] ℝ where
   toFun v := ∑ i : Fin d, signVal (σ i) * v i
   map_add' u v := by
@@ -349,10 +371,12 @@ private def signFunctional {d : ℕ} (σ : Fin d → Bool) : EuclideanSpace ℝ 
   map_smul' c v := by
     simp only [RingHom.id_apply, smul_eq_mul, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ ↦ by simp only [PiLp.smul_apply, smul_eq_mul]; ring
+
 private lemma signFunctional_crossVertex {d : ℕ} (σ : Fin d → Bool) (k : Fin d) (b : Bool) :
     signFunctional σ (crossVertex k b) = signVal (σ k) * signVal b := by
   change ∑ i : Fin d, signVal (σ i) * crossVertex k b i = signVal (σ k) * signVal b
   rw [Finset.sum_eq_single k (fun i _ hik ↦ by simp [hik]) (by simp)]; simp
+
 private lemma vectorSpan_crossFacet_eq_ker {d : ℕ} (hd : 1 ≤ d) (σ : Fin d → Bool) :
     vectorSpan ℝ (crossFacet σ) = LinearMap.ker (signFunctional σ) := by
   refine le_antisymm ?_ fun v hv ↦ ?_
@@ -368,6 +392,7 @@ private lemma vectorSpan_crossFacet_eq_ker {d : ℕ} (hd : 1 ≤ d) (σ : Fin d 
         sub_zero, sum_signVal_mul_smul_crossVertex]]
     exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _
       (vsub_mem_vectorSpan ℝ (crossVertex_mem_crossFacet σ j) (crossVertex_mem_crossFacet σ i₀))
+
 /-- For `1 ≤ d`, `crossFacet σ₁` and `crossFacet σ₂` are parallel iff `∀ i, σ₁ i ≠ σ₂ i`. -/
 theorem areParallelCrossFacets_crossFacet_iff {d : ℕ} (hd : 1 ≤ d) {σ₁ σ₂ : Fin d → Bool} :
     AreParallelCrossFacets (crossFacet σ₁) (crossFacet σ₂) ↔ ∀ i : Fin d, σ₁ i ≠ σ₂ i := by
@@ -403,6 +428,7 @@ theorem areParallelCrossFacets_crossFacet_iff {d : ℕ} (hd : 1 ≤ d) {σ₁ σ
       have h2 : σ₂ i = !σ₁ i := by cases h1 : σ₁ i <;> cases h2' : σ₂ i <;> simp_all
       simp [h2]
     rw [hneg, LinearMap.ker_neg]
+
 /-- `crossFacet σ₁ ∩ crossFacet σ₂` is a singleton iff `σ₁` and `σ₂` agree on `1` coordinate. -/
 theorem crossFacet_inter_eq_singleton_iff {d : ℕ} {σ₁ σ₂ : Fin d → Bool} :
     (∃ v, crossFacet σ₁ ∩ crossFacet σ₂ = {v}) ↔
@@ -453,6 +479,7 @@ theorem l1Norm_sub_smul_crossVertex_of_mem_crossFacet {d : ℕ} {σ : Fin d → 
       (Finset.mem_univ k)
     linarith [hx.2]
   rw [hk_term, hrest]
+
 private lemma l1Norm_sub_crossVertex_of_mem_crossFacet {d : ℕ} {σ : Fin d → Bool}
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ crossFacet σ) (k : Fin d) :
     l1Norm (x - crossVertex k (σ k)) = 2 * (1 - signVal (σ k) * x k) := by
@@ -460,6 +487,7 @@ private lemma l1Norm_sub_crossVertex_of_mem_crossFacet {d : ℕ} {σ : Fin d →
     Finset.single_le_sum (fun i _ ↦ (mem_crossFacet_iff.mp hx).1 i) (Finset.mem_univ k)
   have h1 := l1Norm_sub_smul_crossVertex_of_mem_crossFacet hx k 1
   rw [one_smul, ← abs_neg, neg_sub, abs_of_nonneg (sub_nonneg.mpr hxk_le)] at h1; linarith
+
 /-- For `x ∈ crossFacet σ`, `2 * (1 - signVal (σ k) * x k) ≤ l1Norm (x - u) + l1Norm (v_k - u)`. -/
 theorem two_mul_one_sub_signVal_mul_le_add_l1Norm {d : ℕ} {σ : Fin d → Bool}
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ crossFacet σ) (k : Fin d)
@@ -469,6 +497,7 @@ theorem two_mul_one_sub_signVal_mul_le_add_l1Norm {d : ℕ} {σ : Fin d → Bool
       = l1Norm (x - crossVertex k (σ k)) := (l1Norm_sub_crossVertex_of_mem_crossFacet hx k).symm
     _ ≤ l1Norm (x - u) + l1Norm (u - crossVertex k (σ k)) := l1Norm_triangle _ _ _
     _ = l1Norm (x - u) + l1Norm (crossVertex k (σ k) - u) := by rw [l1Norm_sub_comm u]
+
 /-- If `x ∈ crossFacet σ` and `crossVertex k (σ k)` lie in `homotheticCrossPolytope lam u`,
 then `1 - lam ≤ signVal (σ k) * x k`. -/
 theorem one_sub_le_signVal_mul_of_crossVertex_mem {d : ℕ} {σ : Fin d → Bool}
@@ -478,6 +507,7 @@ theorem one_sub_le_signVal_mul_of_crossVertex_mem {d : ℕ} {σ : Fin d → Bool
     1 - lam ≤ signVal (σ k) * x k := by
   rw [mem_homotheticCrossPolytope_iff] at hxu hvu
   linarith [two_mul_one_sub_signVal_mul_le_add_l1Norm hx k u]
+
 /-- **Facet-projection inclusion** on `crossFacet σ ∩ homotheticCrossPolytope lam u` (`0 < lam`). -/
 theorem crossFacet_inter_homotheticCrossPolytope_subset {d : ℕ} {σ : Fin d → Bool} {lam : ℝ}
     {u : EuclideanSpace ℝ (Fin d)} {k : Fin d} (hlam : 0 < lam)
@@ -503,6 +533,7 @@ theorem crossFacet_inter_homotheticCrossPolytope_subset {d : ℕ} {σ : Fin d �
   · simp_rw [hterm]; rw [← Finset.mul_sum, Finset.sum_sub_distrib, hx.2]
     simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]; field_simp [hlam.ne']; ring
   · dsimp only [y]; rw [smul_inv_smul₀ hlam.ne', add_sub_cancel]
+
 /-- For `1 ≤ d` and `lam < (d - 1) / d`, a translate containing `crossVertex i b` contains no
 `crossFacetCenter σ`. -/
 theorem crossFacetCenter_not_mem_of_crossVertex_mem {d : ℕ} (hd : 1 ≤ d) {lam : ℝ}
@@ -518,6 +549,7 @@ theorem crossFacetCenter_not_mem_of_crossVertex_mem {d : ℕ} (hd : 1 ≤ d) {la
     _ ≤ lam + lam := add_le_add hcu hvu
     _ = 2 * lam := by ring
   rw [mul_div_assoc] at hge; linarith
+
 /-- **Radial star-covering reduction** (`1 ≤ d`) from `0` and all facets `crossFacet σ` to
 `unitCrossPolytope d`. -/
 theorem unitCrossPolytope_subset_biUnion_of_zero_mem_of_crossFacet_subset {d : ℕ} (hd : 1 ≤ d)
@@ -544,24 +576,29 @@ theorem unitCrossPolytope_subset_biUnion_of_zero_mem_of_crossFacet_subset {d : �
       simp only [y, smul_zero, zero_add]; exact smul_inv_smul₀ hl1_pos.ne' x]
     exact (convex_homotheticCrossPolytope lam u) (h0 u huX) hyu (sub_nonneg.mpr hx) hl1_pos.le
       (sub_add_cancel 1 (l1Norm x))
+
 /-- Finite set of `2d` vertex-shifted centres `{c • crossVertex i b | i : Fin d, b : Bool}`. -/
 @[expose]
 noncomputable def vertexShiftCenters (d : ℕ) (c : ℝ) : Finset (EuclideanSpace ℝ (Fin d)) :=
   @Finset.image _ _ (Classical.decEq _) (fun p : Fin d × Bool ↦ c • crossVertex p.1 p.2)
     Finset.univ
+
 theorem vertexShiftCenters_def (d : ℕ) (c : ℝ) :
     vertexShiftCenters d c =
       @Finset.image _ _ (Classical.decEq _) (fun p : Fin d × Bool ↦ c • crossVertex p.1 p.2)
         Finset.univ := rfl
+
 @[simp, grind =] theorem mem_vertexShiftCenters_iff {d : ℕ} {c : ℝ}
     {u : EuclideanSpace ℝ (Fin d)} :
     u ∈ vertexShiftCenters d c ↔ ∃ i : Fin d, ∃ b : Bool, c • crossVertex i b = u := by
   simp [vertexShiftCenters_def, @Finset.mem_image _ _ (Classical.decEq _)]
+
 /-- `(vertexShiftCenters d c).card ≤ 2 * d` for all `d : ℕ` and `c : ℝ`. -/
 theorem card_vertexShiftCenters_le (d : ℕ) (c : ℝ) :
     (vertexShiftCenters d c).card ≤ 2 * d := by
   rw [vertexShiftCenters_def]
   exact (@Finset.card_image_le _ _ _ _ (Classical.decEq _)).trans (by simp [Nat.mul_comm])
+
 /-- **Canonical $2d$-cover** (`2 ≤ d`): `vertexShiftCenters d (1 / d)` covers `unitCrossPolytope d`
 at ratio `(d - 1) / d`. -/
 theorem isHomotheticCover_unitCrossPolytope_two_mul {d : ℕ} (hd : 2 ≤ d) :
@@ -601,20 +638,24 @@ section OpenConjectures
 @[expose]
 def CrossPolytopeCoveringConjectureTwoMulAddThree : Prop :=
   ∀ d : ℕ, 6 ≤ d → coveringFunctional (unitCrossPolytope d) (2 * d + 3) = ((d : ℝ) - 1) / d
+
 theorem crossPolytopeCoveringConjectureTwoMulAddThree_def :
     CrossPolytopeCoveringConjectureTwoMulAddThree =
       (∀ d : ℕ, 6 ≤ d →
         coveringFunctional (unitCrossPolytope d) (2 * d + 3) = ((d : ℝ) - 1) / d) := rfl
+
 theorem crossPolytopeCoveringConjectureTwoMulAddThree_iff :
     CrossPolytopeCoveringConjectureTwoMulAddThree ↔
       ∀ d : ℕ, 6 ≤ d →
         coveringFunctional (unitCrossPolytope d) (2 * d + 3) = ((d : ℝ) - 1) / d := Iff.rfl
+
 /-- Unconditional upper bound `coveringFunctional (unitCrossPolytope d) (2 * d + 3) ≤ (d - 1) / d`
 for `2 ≤ d`. -/
 theorem coveringFunctional_unitCrossPolytope_two_mul_add_three_le {d : ℕ} (hd : 2 ≤ d) :
     coveringFunctional (unitCrossPolytope d) (2 * d + 3) ≤ ((d : ℝ) - 1) / d :=
   (coveringFunctional_anti (unitCrossPolytope d) (by omega : 1 ≤ 2 * d) (by omega)).trans
     (coveringFunctional_le_of_isHomotheticCover (isHomotheticCover_unitCrossPolytope_two_mul hd))
+
 /-- Conditional lower bound on `(2 * d + 3)`-covers under
 `Convex.CrossPolytopeCoveringConjectureTwoMulAddThree` (`6 ≤ d`). -/
 theorem CrossPolytopeCoveringConjectureTwoMulAddThree.le_of_isHomotheticCover
@@ -630,14 +671,17 @@ theorem CrossPolytopeCoveringConjectureTwoMulAddThree.le_of_isHomotheticCover
 def CrossPolytopeCoveringConjectureTwoMulAddFour : Prop :=
   ∀ d : ℕ, 5 ≤ d →
     coveringFunctional (unitCrossPolytope d) (2 * d + 4) = (2 * (d : ℝ) - 3) / (2 * (d : ℝ) - 1)
+
 theorem crossPolytopeCoveringConjectureTwoMulAddFour_def :
     CrossPolytopeCoveringConjectureTwoMulAddFour =
       (∀ d : ℕ, 5 ≤ d → coveringFunctional (unitCrossPolytope d) (2 * d + 4) =
         (2 * (d : ℝ) - 3) / (2 * (d : ℝ) - 1)) := rfl
+
 theorem crossPolytopeCoveringConjectureTwoMulAddFour_iff :
     CrossPolytopeCoveringConjectureTwoMulAddFour ↔
       ∀ d : ℕ, 5 ≤ d → coveringFunctional (unitCrossPolytope d) (2 * d + 4) =
         (2 * (d : ℝ) - 3) / (2 * (d : ℝ) - 1) := Iff.rfl
+
 /-- Conditional lower bound on `(2 * d + 4)`-covers under
 `Convex.CrossPolytopeCoveringConjectureTwoMulAddFour` (`5 ≤ d`). -/
 theorem CrossPolytopeCoveringConjectureTwoMulAddFour.le_of_isHomotheticCover

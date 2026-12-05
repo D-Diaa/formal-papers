@@ -525,18 +525,22 @@ with survival probability `survivalFun invFactorialLaw n = ((n + 1)! : ℝ)⁻¹
 noncomputable def invFactorialLaw : Measure ℝ :=
   Measure.sum fun n : ℕ ↦
     ENNReal.ofReal (((n.factorial : ℝ)⁻¹ - ((n + 1).factorial : ℝ)⁻¹)) • Measure.dirac (n : ℝ)
+
 /-- Definitional unfolding of `invFactorialLaw`. -/
 theorem invFactorialLaw_def : invFactorialLaw = Measure.sum fun n : ℕ ↦
     ENNReal.ofReal (((n.factorial : ℝ)⁻¹ - ((n + 1).factorial : ℝ)⁻¹)) • Measure.dirac (n : ℝ) :=
   (rfl)
+
 private lemma invFactorial_weight_nonneg (n : ℕ) :
     0 ≤ (n.factorial : ℝ)⁻¹ - ((n + 1).factorial : ℝ)⁻¹ :=
   sub_nonneg.mpr (inv_anti₀ (Nat.cast_pos.mpr (Nat.factorial_pos n))
     (by exact_mod_cast Nat.factorial_le (Nat.le_succ n)))
+
 private lemma invFactorial_weight_sum_range (N : ℕ) :
     ∑ n ∈ Finset.range N, ((n.factorial : ℝ)⁻¹ - ((n + 1).factorial : ℝ)⁻¹) =
       1 - (N.factorial : ℝ)⁻¹ := by
   induction N with | zero => simp | succ N ih => rw [Finset.sum_range_succ, ih]; ring
+
 /-- `invFactorialLaw` is a Borel probability measure on `ℝ`. -/
 instance isProbabilityMeasure_invFactorialLaw : IsProbabilityMeasure invFactorialLaw := by
   refine ⟨?_⟩; rw [invFactorialLaw_def, Measure.sum_apply _ MeasurableSet.univ]
@@ -552,6 +556,7 @@ instance isProbabilityMeasure_invFactorialLaw : IsProbabilityMeasure invFactoria
     exact hlim.congr fun N ↦ (invFactorial_weight_sum_range N).symm
   rw [← ENNReal.ofReal_tsum_of_nonneg invFactorial_weight_nonneg hhas.summable, hhas.tsum_eq,
     ENNReal.ofReal_one]
+
 /-- `invFactorialLaw` assigns zero measure to the complement of `(range ((↑) : ℕ → ℝ))`. -/
 theorem invFactorialLaw_compl_nat_eq_zero : invFactorialLaw (range ((↑) : ℕ → ℝ))ᶜ = 0 := by
   rw [invFactorialLaw_def, Measure.sum_apply _
@@ -560,6 +565,7 @@ theorem invFactorialLaw_compl_nat_eq_zero : invFactorialLaw (range ((↑) : ℕ 
   rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, Measure.dirac_apply' _
     (MeasurableSet.compl (Set.Countable.measurableSet (countable_range _))),
     indicator_of_notMem (by simp), mul_zero]
+
 /-- Explicit cumulative distribution function of `invFactorialLaw` at natural points `n : ℕ`:
 `cdf invFactorialLaw n = 1 - ((n + 1)! : ℝ)⁻¹`. -/
 theorem cdf_invFactorialLaw_nat (n : ℕ) :
@@ -584,11 +590,13 @@ theorem cdf_invFactorialLaw_nat (n : ℕ) :
   rw [hsum_eq, ← ENNReal.ofReal_sum_of_nonneg fun k _ ↦ invFactorial_weight_nonneg k,
     invFactorial_weight_sum_range (n + 1), ENNReal.toReal_ofReal]
   exact sub_nonneg.mpr (inv_le_one_of_one_le₀ (by exact_mod_cast Nat.factorial_pos (n + 1)))
+
 /-- Explicit survival probability of `invFactorialLaw` at natural points `n : ℕ`:
 `survivalFun invFactorialLaw n = ((n + 1)! : ℝ)⁻¹`. -/
 theorem survivalFun_invFactorialLaw_nat (n : ℕ) :
     survivalFun invFactorialLaw (n : ℝ) = ((n + 1).factorial : ℝ)⁻¹ := by
   rw [survivalFun_def, cdf_invFactorialLaw_nat]; ring
+
 /-- `invFactorialLaw` has infinite right endpoint (`rightEndpoint invFactorialLaw = ⊤`). -/
 theorem rightEndpoint_invFactorialLaw : rightEndpoint invFactorialLaw = ⊤ := by
   rw [rightEndpoint_eq_top_iff]; intro x; obtain ⟨n, hn⟩ := exists_nat_ge x
@@ -596,11 +604,13 @@ theorem rightEndpoint_invFactorialLaw : rightEndpoint invFactorialLaw = ⊤ := b
   have hpos : (0 : ℝ) < ((n + 1).factorial : ℝ)⁻¹ :=
     inv_pos.mpr (Nat.cast_pos.mpr (Nat.factorial_pos (n + 1)))
   linarith
+
 /-- `invFactorialLaw` is a non-degenerate Borel probability law on `ℝ`. -/
 theorem isNonDegenerateLaw_invFactorialLaw : IsNonDegenerateLaw invFactorialLaw :=
   isNonDegenerateLaw_iff_exists_cdf_mem_Ioo.mpr ⟨(1 : ℕ),
     by rw [cdf_invFactorialLaw_nat 1]; norm_num [Nat.factorial],
     by rw [cdf_invFactorialLaw_nat 1]; norm_num [Nat.factorial]⟩
+
 /-- Negative benchmark witness: `invFactorialLaw` is not stochastically compact. -/
 theorem not_isStochasticallyCompact_invFactorialLaw :
     ¬ IsStochasticallyCompact invFactorialLaw := by
@@ -618,6 +628,7 @@ theorem not_isStochasticallyCompact_invFactorialLaw :
     field_simp [hfac]
   exact ((tendsto_natCast_atTop_atTop (R := ℝ)).atTop_add tendsto_const_nhds).congr'
     (h_eq.mono fun _ h ↦ h.symm)
+
 /-- `invFactorialLaw` does not belong to the maximum domain of attraction of any non-degenerate
 probability measure `ν` on `ℝ`. -/
 theorem not_inMaxDomainOfAttraction_invFactorialLaw (ν : Measure ℝ) [IsNonDegenerateLaw ν] :

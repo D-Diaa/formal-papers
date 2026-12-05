@@ -80,6 +80,7 @@ private theorem mlieDerivForm_zero_left (φ : RoughForm I M F k) :
   change lieDerivFormWithin (0 : E → E) (RoughForm.inChartAt φ x) (Set.range I)
     (extChartAt I x x) = (0 : E [⋀^Fin k]→L[ℝ] F)
   ext v; rw [lieDerivFormWithin_apply]; simp
+
 private theorem mlieDerivForm_smul_left [IsManifold I 1 M] (a : ℝ) (φ : RoughForm I M F k)
     {X : (x : M) → TangentSpace I x}
     (hX : MDifferentiable I I.tangent (fun y ↦ (X y : TangentBundle I M))) :
@@ -610,6 +611,7 @@ def smoothCotangentLiouvilleField {V : Type*} [NormedAddCommGroup V] [NormedSpac
 theorem smoothCotangentLiouvilleField_apply {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (x : V × StrongDual ℝ V) : smoothCotangentLiouvilleField x = (0, x.2) := by
   change cotangentLiouvilleField x = (0, x.2); exact cotangentLiouvilleField_apply x
+
 private theorem constSmooth_strongDualCotangentSymplecticForm_eq_extDeriv {V : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] :
     (strongDualCotangentSymplecticForm (V := V)).constSmooth.1 =
@@ -627,6 +629,7 @@ private theorem constSmooth_strongDualCotangentSymplecticForm_eq_extDeriv {V : T
       strongDualCotangentSymplecticForm u0 u1 := by
     rw [hsmul, ContinuousAlternatingMap.neg_apply, neg_extDeriv_cotangentLiouvilleForm_apply]; rfl
   exact h1.trans (hneg.symm.trans (congrArg (extDeriv (-cotangentLiouvilleForm) x) hv.symm))
+
 private theorem isLiouvilleVectorField_smoothCotangentLiouvilleField :
     IsLiouvilleVectorField (strongDualCotangentSymplecticForm (V := ℝ)).constSmooth.1
       (smoothCotangentLiouvilleField (V := ℝ)) := by

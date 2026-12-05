@@ -103,8 +103,10 @@ namespace PaperLib.Nat
 
 /-- A natural number `p` is a *Sophie Germain prime* if both `p` and `2 * p + 1` are prime. -/
 def IsSophieGermainPrime (p : ℕ) : Prop := p.Prime ∧ (2 * p + 1).Prime
+
 theorem isSophieGermainPrime_def (p : ℕ) :
     IsSophieGermainPrime p = (p.Prime ∧ (2 * p + 1).Prime) := (rfl)
+
 @[simp, grind =] theorem isSophieGermainPrime_iff {p : ℕ} :
     IsSophieGermainPrime p ↔ p.Prime ∧ (2 * p + 1).Prime := Iff.rfl
 
@@ -114,35 +116,46 @@ instance instDecidablePredIsSophieGermainPrime : DecidablePred IsSophieGermainPr
 
 /-- Every Sophie Germain prime is prime. -/
 theorem IsSophieGermainPrime.prime {p : ℕ} (hp : IsSophieGermainPrime p) : p.Prime := hp.1
+
 /-- If `p` is a Sophie Germain prime, then `2 * p + 1` is prime. -/
 theorem IsSophieGermainPrime.two_mul_add_one_prime {p : ℕ} (hp : IsSophieGermainPrime p) :
     (2 * p + 1).Prime := hp.2
+
 /-- Every Sophie Germain prime satisfies `2 ≤ p`. -/
 theorem IsSophieGermainPrime.two_le {p : ℕ} (hp : IsSophieGermainPrime p) : 2 ≤ p :=
   hp.prime.two_le
 
 /-- `2` is a Sophie Germain prime (`2 * 2 + 1 = 5`). -/
 theorem isSophieGermainPrime_two : IsSophieGermainPrime 2 := by decide
+
 /-- `3` is a Sophie Germain prime (`2 * 3 + 1 = 7`). -/
 theorem isSophieGermainPrime_three : IsSophieGermainPrime 3 := by decide
+
 /-- `5` is a Sophie Germain prime (`2 * 5 + 1 = 11`). -/
 theorem isSophieGermainPrime_five : IsSophieGermainPrime 5 := by decide
+
 /-- `11` is a Sophie Germain prime (`2 * 11 + 1 = 23`). -/
 theorem isSophieGermainPrime_eleven : IsSophieGermainPrime 11 := by decide
+
 /-- `23` is a Sophie Germain prime (`2 * 23 + 1 = 47`). -/
 theorem isSophieGermainPrime_twentyThree : IsSophieGermainPrime 23 := by decide
+
 /-- `7` is not a Sophie Germain prime (`2 * 7 + 1 = 15`). -/
 theorem not_isSophieGermainPrime_seven : ¬ IsSophieGermainPrime 7 := by decide
+
 /-- `13` is not a Sophie Germain prime (`2 * 13 + 1 = 27`). -/
 theorem not_isSophieGermainPrime_thirteen : ¬ IsSophieGermainPrime 13 := by decide
+
 /-- `47` is not a Sophie Germain prime (`2 * 47 + 1 = 95`). -/
 theorem not_isSophieGermainPrime_fortySeven : ¬ IsSophieGermainPrime 47 := by decide
 
 /-- A natural number `p` is a *safe prime* if `p` is prime and `p = 2 * q + 1` for some prime
 `q`. -/
 def IsSafePrime (p : ℕ) : Prop := p.Prime ∧ ∃ q : ℕ, q.Prime ∧ p = 2 * q + 1
+
 theorem isSafePrime_def (p : ℕ) :
     IsSafePrime p = (p.Prime ∧ ∃ q : ℕ, q.Prime ∧ p = 2 * q + 1) := (rfl)
+
 @[grind =] theorem isSafePrime_iff {p : ℕ} :
     IsSafePrime p ↔ p.Prime ∧ ∃ q : ℕ, q.Prime ∧ p = 2 * q + 1 := Iff.rfl
 
@@ -162,6 +175,7 @@ instance instDecidablePredIsSafePrime : DecidablePred IsSafePrime :=
 
 /-- Every safe prime is prime. -/
 theorem IsSafePrime.prime {p : ℕ} (hp : IsSafePrime p) : p.Prime := hp.1
+
 /-- Every safe prime satisfies `5 ≤ p`. -/
 theorem IsSafePrime.five_le {p : ℕ} (hp : IsSafePrime p) : 5 ≤ p := by
   rcases hp with ⟨_, q, hq, rfl⟩; have := hq.two_le; omega
@@ -175,26 +189,35 @@ theorem isSafePrime_two_mul_add_one_iff {q : ℕ} :
 
 /-- `5 = 2 * 2 + 1` is a safe prime. -/
 theorem isSafePrime_five : IsSafePrime 5 := by decide
+
 /-- `7 = 2 * 3 + 1` is a safe prime. -/
 theorem isSafePrime_seven : IsSafePrime 7 := by decide
+
 /-- `11 = 2 * 5 + 1` is a safe prime. -/
 theorem isSafePrime_eleven : IsSafePrime 11 := by decide
+
 /-- `23 = 2 * 11 + 1` is a safe prime. -/
 theorem isSafePrime_twentyThree : IsSafePrime 23 := by decide
+
 /-- `47 = 2 * 23 + 1` is a safe prime. -/
 theorem isSafePrime_fortySeven : IsSafePrime 47 := by decide
+
 /-- `2` is not a safe prime. -/
 theorem not_isSafePrime_two : ¬ IsSafePrime 2 := by decide
+
 /-- `3` is not a safe prime. -/
 theorem not_isSafePrime_three : ¬ IsSafePrime 3 := by decide
+
 /-- `13` is not a safe prime (`(13 - 1) / 2 = 6` is composite). -/
 theorem not_isSafePrime_thirteen : ¬ IsSafePrime 13 := by decide
 
 /-- The *Sophie Germain prime conjecture*: there are infinitely many primes `p` such that
 `2 * p + 1` is also prime. -/
 def SophieGermainConjecture : Prop := {p : ℕ | IsSophieGermainPrime p}.Infinite
+
 theorem sophieGermainConjecture_def :
     SophieGermainConjecture = {p : ℕ | IsSophieGermainPrime p}.Infinite := (rfl)
+
 @[simp, grind =] theorem sophieGermainConjecture_iff :
     SophieGermainConjecture ↔ {p : ℕ | IsSophieGermainPrime p}.Infinite := Iff.rfl
 
@@ -274,6 +297,7 @@ namespace PaperLib.Nat
 /-- One step along a Cunningham chain of the first kind: maps `p` to `2 * p + 1` if `2 * p + 1`
 is prime, and fixes `p` otherwise. -/
 def cunninghamStep (p : ℕ) : ℕ := if (2 * p + 1).Prime then 2 * p + 1 else p
+
 theorem cunninghamStep_def (p : ℕ) :
     cunninghamStep p = if (2 * p + 1).Prime then 2 * p + 1 else p := (rfl)
 
@@ -306,8 +330,10 @@ theorem Prime.cunninghamStep {p : ℕ} (hp : p.Prime) : (cunninghamStep p).Prime
 /-- A prime `p` is a *Cunningham head* (the starting prime of a complete Cunningham chain of the
 first kind) if `p` is prime and not a safe prime. -/
 def IsCunninghamHead (p : ℕ) : Prop := p.Prime ∧ ¬ IsSafePrime p
+
 theorem isCunninghamHead_def (p : ℕ) :
     IsCunninghamHead p = (p.Prime ∧ ¬ IsSafePrime p) := (rfl)
+
 @[simp, grind =] theorem isCunninghamHead_iff {p : ℕ} :
     IsCunninghamHead p ↔ p.Prime ∧ ¬ IsSafePrime p := Iff.rfl
 
@@ -317,6 +343,7 @@ instance instDecidablePredIsCunninghamHead : DecidablePred IsCunninghamHead :=
 
 /-- Every Cunningham head is prime. -/
 theorem IsCunninghamHead.prime {p : ℕ} (hp : IsCunninghamHead p) : p.Prime := hp.1
+
 /-- No Cunningham head is a safe prime. -/
 theorem IsCunninghamHead.not_isSafePrime {p : ℕ} (hp : IsCunninghamHead p) :
     ¬ IsSafePrime p := hp.2
@@ -357,8 +384,10 @@ theorem infinite_setOf_isCunninghamHead : {p : ℕ | IsCunninghamHead p}.Infinit
 
 /-- The *complete Cunningham chain* generated by `p` under `PaperLib.Nat.cunninghamStep`. -/
 def cunninghamChain (p : ℕ) : Set ℕ := Set.range (fun i : ℕ ↦ cunninghamStep^[i] p)
+
 theorem cunninghamChain_def (p : ℕ) :
     cunninghamChain p = Set.range (fun i : ℕ ↦ cunninghamStep^[i] p) := (rfl)
+
 @[grind =] theorem mem_cunninghamChain_iff {p q : ℕ} :
     q ∈ cunninghamChain p ↔ ∃ i : ℕ, cunninghamStep^[i] p = q := by simp [cunninghamChain_def]
 
@@ -603,25 +632,31 @@ theorem sophieGermainConjecture_iff_infinite_nontrivial_cunninghamChain :
 
 /-- Counting function of Sophie Germain primes in `[1, N]`. -/
 def sophieGermainCount (N : ℕ) : ℕ := ((Finset.Icc 1 N).filter IsSophieGermainPrime).card
+
 theorem sophieGermainCount_def (N : ℕ) :
     sophieGermainCount N = ((Finset.Icc 1 N).filter IsSophieGermainPrime).card := (rfl)
+
 @[simp, grind =] theorem sophieGermainCount_zero : sophieGermainCount 0 = 0 := by
   simp [sophieGermainCount_def]
 
 /-- Counting function of Cunningham heads in `[1, N]`. -/
 def cunninghamHeadCount (N : ℕ) : ℕ := ((Finset.Icc 1 N).filter IsCunninghamHead).card
+
 theorem cunninghamHeadCount_def (N : ℕ) :
     cunninghamHeadCount N = ((Finset.Icc 1 N).filter IsCunninghamHead).card := (rfl)
+
 @[simp, grind =] theorem cunninghamHeadCount_zero : cunninghamHeadCount 0 = 0 := by
   simp [cunninghamHeadCount_def]
 
 /-- Counting function of trivial (singleton-chain) Cunningham heads in `[1, N]`. -/
 def cunninghamTrivialCount (N : ℕ) : ℕ :=
   ((Finset.Icc 1 N).filter (fun p ↦ IsCunninghamHead p ∧ ¬ IsSophieGermainPrime p)).card
+
 theorem cunninghamTrivialCount_def (N : ℕ) :
     cunninghamTrivialCount N =
       ((Finset.Icc 1 N).filter (fun p ↦ IsCunninghamHead p ∧ ¬ IsSophieGermainPrime p)).card :=
   (rfl)
+
 @[simp, grind =] theorem cunninghamTrivialCount_zero : cunninghamTrivialCount 0 = 0 := by
   simp [cunninghamTrivialCount_def]
 
@@ -671,9 +706,11 @@ theorem pos_cunninghamHeadCount {N : ℕ} (hN : 2 ≤ N) : 0 < cunninghamHeadCou
 /-- At `N = 11`, there are `5` primes (`2, 3, 5, 7, 11`). -/
 theorem primeCounting_eleven : _root_.Nat.primeCounting 11 = 5 := by
   rw [← _root_.Nat.primesLE_card_eq_primeCounting]; decide
+
 /-- At `N = 11`, there are `2` Cunningham heads (`2` and `3`). -/
 theorem cunninghamHeadCount_eleven : cunninghamHeadCount 11 = 2 := by
   rw [cunninghamHeadCount_def]; decide
+
 /-- At `N = 11`, there are `0` trivial Cunningham heads (`2` and `3` are both Sophie Germain
 primes). -/
 theorem cunninghamTrivialCount_eleven : cunninghamTrivialCount 11 = 0 := by
@@ -682,6 +719,7 @@ theorem cunninghamTrivialCount_eleven : cunninghamTrivialCount 11 = 0 := by
 /-- At `N = 101`, there are `26` primes. -/
 theorem primeCounting_101 : _root_.Nat.primeCounting 101 = 26 := by
   rw [← _root_.Nat.primesLE_card_eq_primeCounting]; decide
+
 /-- At `N = 101`, there are `19` Cunningham heads (`26` primes minus `7` safe primes). -/
 theorem cunninghamHeadCount_101 : cunninghamHeadCount 101 = 19 := by
   rw [cunninghamHeadCount_def]; decide

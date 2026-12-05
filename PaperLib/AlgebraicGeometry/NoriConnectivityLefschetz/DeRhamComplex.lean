@@ -115,38 +115,65 @@ lemma ext {x y : DeRhamAux R B} (h1 : x.fst = y.fst) (h2 : x.snd = y.snd) : x = 
   cases x; cases y; congr
 
 noncomputable instance : Zero (DeRhamAux R B) := ⟨⟨0, 0⟩⟩
+
 noncomputable instance : One (DeRhamAux R B) := ⟨⟨1, 0⟩⟩
+
 noncomputable instance : Add (DeRhamAux R B) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 noncomputable instance : Neg (DeRhamAux R B) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 noncomputable instance : Sub (DeRhamAux R B) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 noncomputable instance : SMul ℕ (DeRhamAux R B) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
+
 noncomputable instance : SMul ℤ (DeRhamAux R B) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
+
 noncomputable instance : NatCast (DeRhamAux R B) := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 noncomputable instance : IntCast (DeRhamAux R B) := ⟨fun n ↦ ⟨n, 0⟩⟩
 
 noncomputable instance : Mul (DeRhamAux R B) :=
   ⟨fun x y ↦ ⟨x.fst * y.fst, x.snd * y.fst + exteriorParity R B x.fst * y.snd⟩⟩
 
 @[simp] lemma zero_fst : (0 : DeRhamAux R B).fst = 0 := rfl
+
 @[simp] lemma zero_snd : (0 : DeRhamAux R B).snd = 0 := rfl
+
 @[simp] lemma one_fst : (1 : DeRhamAux R B).fst = 1 := rfl
+
 @[simp] lemma one_snd : (1 : DeRhamAux R B).snd = 0 := rfl
+
 @[simp] lemma add_fst (x y : DeRhamAux R B) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] lemma add_snd (x y : DeRhamAux R B) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp] lemma neg_fst (x : DeRhamAux R B) : (-x).fst = -x.fst := rfl
+
 @[simp] lemma neg_snd (x : DeRhamAux R B) : (-x).snd = -x.snd := rfl
+
 @[simp] lemma sub_fst (x y : DeRhamAux R B) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp] lemma sub_snd (x y : DeRhamAux R B) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp] lemma mul_fst (x y : DeRhamAux R B) : (x * y).fst = x.fst * y.fst := rfl
+
 @[simp] lemma mul_snd (x y : DeRhamAux R B) :
     (x * y).snd = x.snd * y.fst + exteriorParity R B x.fst * y.snd := rfl
+
 @[simp] lemma nsmul_fst (n : ℕ) (x : DeRhamAux R B) : (n • x).fst = n • x.fst := rfl
+
 @[simp] lemma nsmul_snd (n : ℕ) (x : DeRhamAux R B) : (n • x).snd = n • x.snd := rfl
+
 @[simp] lemma zsmul_fst (n : ℤ) (x : DeRhamAux R B) : (n • x).fst = n • x.fst := rfl
+
 @[simp] lemma zsmul_snd (n : ℤ) (x : DeRhamAux R B) : (n • x).snd = n • x.snd := rfl
+
 @[simp] lemma natCast_fst (n : ℕ) : (n : DeRhamAux R B).fst = n := rfl
+
 @[simp] lemma natCast_snd (n : ℕ) : (n : DeRhamAux R B).snd = 0 := rfl
+
 @[simp] lemma intCast_fst (n : ℤ) : (n : DeRhamAux R B).fst = n := rfl
+
 @[simp] lemma intCast_snd (n : ℤ) : (n : DeRhamAux R B).snd = 0 := rfl
 
 noncomputable instance : Ring (DeRhamAux R B) where

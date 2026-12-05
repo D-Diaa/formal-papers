@@ -69,9 +69,11 @@ section GrothendieckTschirnhaus
 def toDerivMarkedIdeal {τ K : Type*} [CommRing K]
     (M : TschirnhausContact.MarkedPolyIdeal τ K) : DerivativeIdeal.MarkedPolyIdeal τ K :=
   ⟨M.ideal, M.mult⟩
+
 /-- Underlying ideal of `toDerivMarkedIdeal M` (`\label{def:mcb_main_gt_reduction}`). -/
 @[simp] theorem toDerivMarkedIdeal_ideal {τ K : Type*} [CommRing K]
     (M : TschirnhausContact.MarkedPolyIdeal τ K) : (toDerivMarkedIdeal M).ideal = M.ideal := rfl
+
 /-- Marking multiplicity of `toDerivMarkedIdeal M` (`\label{def:mcb_main_gt_reduction}`). -/
 @[simp] theorem toDerivMarkedIdeal_mult {τ K : Type*} [CommRing K]
     (M : TschirnhausContact.MarkedPolyIdeal τ K) : (toDerivMarkedIdeal M).mult = M.mult := rfl
@@ -81,11 +83,13 @@ def toDerivMarkedIdeal {τ K : Type*} [CommRing K]
 def weierstrassDerivMarked {σ K : Type*} [CommRing K]
     (f : Polynomial (MvPolynomial σ K)) (b : ℕ) : DerivativeIdeal.MarkedPolyIdeal (Option σ) K :=
   ⟨Ideal.span {(MvPolynomial.optionEquivLeft K σ).symm f}, b⟩
+
 /-- Underlying ideal of `weierstrassDerivMarked f b` (`\label{def:mcb_main_gt_reduction}`). -/
 @[simp] theorem weierstrassDerivMarked_ideal {σ K : Type*} [CommRing K]
     (f : Polynomial (MvPolynomial σ K)) (b : ℕ) :
     (weierstrassDerivMarked f b).ideal =
       Ideal.span {(MvPolynomial.optionEquivLeft K σ).symm f} := rfl
+
 /-- Marking multiplicity of `weierstrassDerivMarked f b` (`\label{def:mcb_main_gt_reduction}`). -/
 @[simp] theorem weierstrassDerivMarked_mult {σ K : Type*} [CommRing K]
     (f : Polynomial (MvPolynomial σ K)) (b : ℕ) : (weierstrassDerivMarked f b).mult = b := rfl
@@ -96,11 +100,13 @@ def coeffDerivMarked {σ K : Type*} [Field K]
     (f : Polynomial (MvPolynomial σ K)) (b : ℕ) : DerivativeIdeal.MarkedPolyIdeal σ K :=
   toDerivMarkedIdeal
     (TschirnhausContact.coeffMarkedIdeal (TschirnhausContact.tschirnhausCentered f) b)
+
 /-- Underlying ideal of `coeffDerivMarked f b` (`\label{def:mcb_main_gt_reduction}`). -/
 @[simp] theorem coeffDerivMarked_ideal {σ K : Type*} [Field K]
     (f : Polynomial (MvPolynomial σ K)) (b : ℕ) :
     (coeffDerivMarked f b).ideal =
       TschirnhausContact.coeffIdeal (TschirnhausContact.tschirnhausCentered f) b := rfl
+
 /-- Marking multiplicity `b!` of `coeffDerivMarked f b` (`\label{def:mcb_main_gt_reduction}`). -/
 @[simp] theorem coeffDerivMarked_mult {σ K : Type*} [Field K]
     (f : Polynomial (MvPolynomial σ K)) (b : ℕ) :
@@ -538,24 +544,30 @@ variable {K : Type u} [Field K] {n r : ℕ} (P : WeierstrassBlowupPresentation K
 (`\label{def:mcb_main_weierstrass_presentation}`). -/
 def poly : MvPolynomial (Fin n) K :=
   BlowupTransform.weierstrassPoly K P.hr P.hIdx P.mult P.coeff
+
 /-- Scheme-theoretic marked ideal `(⟨P.poly⟩~, P.mult)` on `Spec (.of (MvPolynomial (Fin n) K))`
 (`\label{def:mcb_main_weierstrass_presentation}`). -/
 def markedIdeal : MarkedIdeal (Spec (.of (MvPolynomial (Fin n) K))) :=
   ⟨Scheme.IdealSheafData.ofIdealTop
     ((Ideal.span {P.poly}).map (Scheme.ΓSpecIso (.of (MvPolynomial (Fin n) K))).inv.hom), P.mult⟩
+
 /-- Smooth coordinate center ideal sheaf `C~` on `Spec (.of (MvPolynomial (Fin n) K))`
 (`\label{def:mcb_main_weierstrass_presentation}`). -/
 def centerSheaf : (Spec (.of (MvPolynomial (Fin n) K))).IdealSheafData :=
   Scheme.IdealSheafData.ofIdealTop
     ((coordCenterIdeal K P.hr).map (Scheme.ΓSpecIso (.of (MvPolynomial (Fin n) K))).inv.hom)
+
 /-- Positive rescaling exponent `(b - 1)!` (`\label{def:mcb_main_weierstrass_presentation}`). -/
 def factorialScale : ℕ := (P.mult - 1).factorial
+
 /-- Positivity `0 < P.factorialScale` (`\label{def:mcb_main_weierstrass_presentation}`). -/
 theorem factorialScale_pos : 0 < P.factorialScale := Nat.factorial_pos (P.mult - 1)
+
 /-- The `(b - 1)!`-rescaled marked ideal `rescalePow P.markedIdeal (b - 1)!` of multiplicity `b!`
 (`\label{def:mcb_main_weierstrass_presentation}`, `\label{def:mcb_mres_equivalence_rescaling}`). -/
 def factorialMarkedIdeal : MarkedIdeal (Spec (.of (MvPolynomial (Fin n) K))) :=
   MarkedRescaling.rescalePow P.markedIdeal P.factorialScale
+
 /-- `P.factorialMarkedIdeal` has marking multiplicity `P.mult.factorial`
 (`\label{def:mcb_main_weierstrass_presentation}`). -/
 @[simp] theorem factorialMarkedIdeal_mult :
@@ -938,27 +950,33 @@ section ClassicalExamplesAndSharpness
 /-- Cusp producer (`\label{prop:mcb_main_classical_examples}`). -/
 def shiftedCuspDerivMarked : DerivativeIdeal.MarkedPolyIdeal (Option (Fin 2)) ℚ :=
   toDerivMarkedIdeal TschirnhausContact.cuspMarkedIdeal
+
 /-- Cubic producer (`\label{prop:mcb_main_classical_examples}`). -/
 def shiftedCubicDerivMarked : DerivativeIdeal.MarkedPolyIdeal (Option (Fin 2)) ℚ :=
   toDerivMarkedIdeal TschirnhausContact.cubicMarkedIdeal
+
 /-- Cusp contact producer (`\label{prop:mcb_main_classical_examples}`). -/
 def shiftedCuspGTContact :
     TschirnhausContact.MaximalContactHypersurface (Fin 2) ℚ TschirnhausContact.cuspIdeal 2 :=
   grothendieckTschirnhausContact TschirnhausContact.isWeierstrassOfOrder_cuspPoly
+
 /-- Cubic contact producer (`\label{prop:mcb_main_classical_examples}`). -/
 def shiftedCubicGTContact :
     TschirnhausContact.MaximalContactHypersurface (Fin 2) ℚ TschirnhausContact.cubicIdeal 3 :=
   grothendieckTschirnhausContact TschirnhausContact.isWeierstrassOfOrder_cubicPoly
+
 /-- Cusp locus bijection (`\label{prop:mcb_main_classical_examples}`). -/
 def shiftedCuspGTSingEquiv :
     ↥((weierstrassDerivMarked TschirnhausContact.cuspPoly 2).rationalSingularSet) ≃
       ↥((coeffDerivMarked TschirnhausContact.cuspPoly 2).rationalSingularSet) :=
   grothendieckTschirnhausSingEquiv TschirnhausContact.isWeierstrassOfOrder_cuspPoly
+
 /-- Cubic locus bijection (`\label{prop:mcb_main_classical_examples}`). -/
 def shiftedCubicGTSingEquiv :
     ↥((weierstrassDerivMarked TschirnhausContact.cubicPoly 3).rationalSingularSet) ≃
       ↥((coeffDerivMarked TschirnhausContact.cubicPoly 3).rationalSingularSet) :=
   grothendieckTschirnhausSingEquiv TschirnhausContact.isWeierstrassOfOrder_cubicPoly
+
 /-- Cusp blowup presentation (`\label{prop:mcb_main_classical_examples}`). -/
 def cuspBlowupPresentation : WeierstrassBlowupPresentation ℚ 3 2 where
   hr := by decide
@@ -967,6 +985,7 @@ def cuspBlowupPresentation : WeierstrassBlowupPresentation ℚ 3 2 where
   one_le_mult := by decide
   coeff := BlowupTransform.cuspCoeff
   isDepressed := BlowupTransform.isDepressedWeierstrass_cusp_rat
+
 /-- Whitney blowup presentation (`\label{prop:mcb_main_classical_examples}`). -/
 def whitneyBlowupPresentation : WeierstrassBlowupPresentation ℚ 3 3 where
   hr := le_rfl

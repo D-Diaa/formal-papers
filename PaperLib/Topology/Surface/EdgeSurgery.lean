@@ -425,24 +425,30 @@ def rotateFaces (S : SurfaceModel.{u, v, w}) (k : S.Face → ℕ) : SurfaceModel
 
 @[simp, grind =] theorem rotateFaces_graph (S : SurfaceModel.{u, v, w}) (k : S.Face → ℕ) :
     (S.rotateFaces k).graph = S.graph := rfl
+
 @[simp, grind =] theorem rotateFaces_Face (S : SurfaceModel.{u, v, w}) (k : S.Face → ℕ) :
     (S.rotateFaces k).Face = S.Face := rfl
+
 @[simp, grind =] theorem rotateFaces_sides (S : SurfaceModel.{u, v, w}) (k : S.Face → ℕ)
     (f : S.Face) : (S.rotateFaces k).sides f = S.sides f := rfl
+
 /-- Side `i` of face `f` after rotating face `f` by `k f` steps. -/
 theorem rotateFaces_side (S : SurfaceModel.{u, v, w}) (k : S.Face → ℕ) (f : S.Face)
     (i : Fin (S.sides f)) :
     (S.rotateFaces k).side f i = S.side f (((finRotate (S.sides f)) ^ (k f)) i) := rfl
+
 /-- Rotating face boundary cycles preserves the link degree of every dart. -/
 theorem rotateFaces_linkDegree (S : SurfaceModel.{u, v, w}) (k : S.Face → ℕ) (e : S.graph.E) :
     (S.rotateFaces k).linkDegree e = S.linkDegree e :=
   linkDegree_eq_of_linkIso (C := rotateFacesComplex S k) (D := S.toPolygonalComplex)
     (SerreGraph.Iso.refl S.graph) (rotateFacesLinkIso S k (S.graph.src e)) (fun _ ↦ rfl) rfl
+
 /-- Rotating face boundary cycles preserves closedness of a surface model. -/
 theorem rotateFaces_isClosed_iff (S : SurfaceModel.{u, v, w}) (k : S.Face → ℕ) :
     (S.rotateFaces k).IsClosed ↔ S.IsClosed := by
   rw [isClosed_iff_forall_linkDegree_eq_two, isClosed_iff_forall_linkDegree_eq_two]
   exact forall_congr' fun e : S.graph.E ↦ by rw [rotateFaces_linkDegree]
+
 @[simp, grind =] theorem rotateFaces_eulerChar (S : SurfaceModel.{u, v, w}) (k : S.Face → ℕ) :
     (S.rotateFaces k).eulerChar = S.eulerChar := by
   rw [PolygonalComplex.eulerChar_def, S.eulerChar_def]; rfl
@@ -561,31 +567,38 @@ def reorientFaces (S : SurfaceModel.{u, v, w}) (σ : S.Face → Bool) : SurfaceM
 
 @[simp, grind =] theorem reorientFaces_graph (S : SurfaceModel.{u, v, w}) (σ : S.Face → Bool) :
     (S.reorientFaces σ).graph = S.graph := rfl
+
 @[simp, grind =] theorem reorientFaces_Face (S : SurfaceModel.{u, v, w}) (σ : S.Face → Bool) :
     (S.reorientFaces σ).Face = S.Face := rfl
+
 @[simp, grind =] theorem reorientFaces_sides (S : SurfaceModel.{u, v, w}) (σ : S.Face → Bool)
     (f : S.Face) : (S.reorientFaces σ).sides f = S.sides f := rfl
+
 /-- A face with `σ f = true` keeps its original boundary sides under `reorientFaces`. -/
 theorem reorientFaces_side_of_true (S : SurfaceModel.{u, v, w}) (σ : S.Face → Bool)
     {f : S.Face} (hf : σ f = true) (i : Fin (S.sides f)) :
     (S.reorientFaces σ).side f i = S.side f i := by
   change cond (σ f) (S.side f i) _ = S.side f i; rw [hf, Bool.cond_true]
+
 /-- A face with `σ f = false` reverses its boundary sides under `reorientFaces`. -/
 theorem reorientFaces_side_of_false (S : SurfaceModel.{u, v, w}) (σ : S.Face → Bool)
     {f : S.Face} (hf : σ f = false) (i : Fin (S.sides f)) :
     (S.reorientFaces σ).side f i = S.graph.rev (S.side f ⟨S.sides f - 1 - i.1, by omega⟩) := by
   change cond (σ f) (S.side f i) (S.graph.rev (S.side f (finRev (S.sides f) i))) = _
   rw [hf, Bool.cond_false]; rfl
+
 /-- Reorienting faces preserves the link degree of every dart. -/
 theorem reorientFaces_linkDegree (S : SurfaceModel.{u, v, w}) (σ : S.Face → Bool) (e : S.graph.E) :
     (S.reorientFaces σ).linkDegree e = S.linkDegree e :=
   linkDegree_eq_of_linkIso (C := reorientFacesComplex S σ) (D := S.toPolygonalComplex)
     (SerreGraph.Iso.refl S.graph) (reorientFacesLinkIso S σ (S.graph.src e)) (fun _ ↦ rfl) rfl
+
 /-- Reorienting faces preserves closedness of a surface model. -/
 theorem reorientFaces_isClosed_iff (S : SurfaceModel.{u, v, w}) (σ : S.Face → Bool) :
     (S.reorientFaces σ).IsClosed ↔ S.IsClosed := by
   rw [isClosed_iff_forall_linkDegree_eq_two, isClosed_iff_forall_linkDegree_eq_two]
   exact forall_congr' fun e : S.graph.E ↦ by rw [reorientFaces_linkDegree]
+
 @[simp, grind =] theorem reorientFaces_eulerChar (S : SurfaceModel.{u, v, w}) (σ : S.Face → Bool) :
     (S.reorientFaces σ).eulerChar = S.eulerChar := by
   rw [PolygonalComplex.eulerChar_def, S.eulerChar_def]; rfl

@@ -70,10 +70,13 @@ variable {X : Type*} {U U' V V' : SetRel X X} {N : Set X}
 (`SetRel.IsSeparated U N`) and `V.image N = Set.univ`. -/
 def IsDeloneNet (U V : SetRel X X) (N : Set X) : Prop :=
   U.IsSeparated N ∧ V.image N = Set.univ
+
 theorem isDeloneNet_def (U V : SetRel X X) (N : Set X) :
     IsDeloneNet U V N ↔ U.IsSeparated N ∧ V.image N = Set.univ := Iff.rfl
+
 @[simp, grind =] theorem isDeloneNet_iff :
     IsDeloneNet U V N ↔ U.IsSeparated N ∧ V.image N = Set.univ := Iff.rfl
+
 /-- `V.image N = Set.univ` holds if and only if `N` is a `V.inv`-cover of `Set.univ`. -/
 theorem image_eq_univ_iff_inv_isCover :
     V.image N = Set.univ ↔ V.inv.IsCover Set.univ N := by
@@ -126,10 +129,13 @@ variable {X Y : Type*}
 on infinite slices (`s.encard = ⊤`). -/
 def HasCapacityLE (E : SetRel X X) (m : ℕ) (S : Set X) : Prop :=
   ∀ x : X, (S ∩ E.image {x}).encard ≤ m
+
 theorem hasCapacityLE_def (E : SetRel X X) (m : ℕ) (S : Set X) :
     HasCapacityLE E m S ↔ ∀ x : X, (S ∩ E.image {x}).encard ≤ m := Iff.rfl
+
 theorem hasCapacityLE_iff {E : SetRel X X} {m : ℕ} {S : Set X} :
     HasCapacityLE E m S ↔ ∀ x : X, (S ∩ E.image {x}).encard ≤ m := Iff.rfl
+
 /-- `HasCapacityLE E m S` holds iff every slice `S ∩ E.image {x}` is finite and has `Set.ncard`
 at most `m`. -/
 theorem hasCapacityLE_iff_finite_ncard_le {E : SetRel X X} {m : ℕ} {S : Set X} :
@@ -146,6 +152,7 @@ theorem hasCapacityLE_iff_exists_finset {E : SetRel X X} {m : ℕ} {S : Set X} :
   · rwa [← ncard_eq_toFinset_card _ hfin]
   · rintro ⟨F, hF, hle⟩
     exact ⟨hF ▸ F.finite_toSet, by rwa [← hF, ncard_coe_finset]⟩
+
 @[simp, grind .] theorem hasCapacityLE_empty (E : SetRel X X) (m : ℕ) :
     HasCapacityLE E m (∅ : Set X) := by
   simp [HasCapacityLE]
@@ -181,9 +188,11 @@ theorem hasCapacityLE_one_of_subset_id {E : SetRel X X} (hE : E ⊆ SetRel.id) (
 entourage `E`, `S` has `E`-capacity at most some `m : ℕ`. -/
 def IsUniformlyLocallyFiniteSet [CoarseSpace X] (S : Set X) : Prop :=
   ∀ ⦃E : SetRel X X⦄, IsControlled E → ∃ m : ℕ, HasCapacityLE E m S
+
 theorem isUniformlyLocallyFiniteSet_def [CoarseSpace X] (S : Set X) :
     IsUniformlyLocallyFiniteSet S ↔
       ∀ ⦃E : SetRel X X⦄, IsControlled E → ∃ m : ℕ, HasCapacityLE E m S := Iff.rfl
+
 @[simp, grind .] theorem isUniformlyLocallyFiniteSet_empty [CoarseSpace X] :
     IsUniformlyLocallyFiniteSet (∅ : Set X) :=
   fun E _ ↦ ⟨0, hasCapacityLE_empty E 0⟩
@@ -198,6 +207,7 @@ theorem _root_.Set.Finite.isUniformlyLocallyFiniteSet [CoarseSpace X] {S : Set X
     IsUniformlyLocallyFiniteSet S := by
   obtain ⟨m, hm⟩ := hS.exists_encard_eq_coe
   exact fun E _ ↦ ⟨m, fun x ↦ (encard_le_encard inter_subset_left).trans hm.le⟩
+
 @[simp, grind .] theorem isUniformlyLocallyFiniteSet_singleton [CoarseSpace X] (x : X) :
     IsUniformlyLocallyFiniteSet ({x} : Set X) :=
   (finite_singleton x).isUniformlyLocallyFiniteSet
@@ -236,6 +246,7 @@ finite in `X`, i.e., every controlled entourage has bounded slice cardinality ac
 class IsUniformlyLocallyFinite [CoarseSpace X] : Prop where
   /-- Every controlled entourage admits a finite uniform slice capacity bound on `Set.univ`. -/
   exists_hasCapacityLE : ∀ ⦃E : SetRel X X⦄, IsControlled E → ∃ m : ℕ, HasCapacityLE E m Set.univ
+
 theorem isUniformlyLocallyFinite_iff [CoarseSpace X] :
     IsUniformlyLocallyFinite X ↔
       ∀ ⦃E : SetRel X X⦄, IsControlled E → ∃ m : ℕ, HasCapacityLE E m Set.univ :=
@@ -307,6 +318,7 @@ that is uniformly locally finite in `X`. -/
 class HasBoundedGeometry [CoarseSpace X] : Prop where
   /-- Existence of a coarsely dense uniformly locally finite gauge `C ⊆ X`. -/
   exists_gauge : ∃ C : Set X, IsCoarselyDense C ∧ IsUniformlyLocallyFiniteSet C
+
 theorem hasBoundedGeometry_iff [CoarseSpace X] :
     HasBoundedGeometry X ↔ ∃ C : Set X, IsCoarselyDense C ∧ IsUniformlyLocallyFiniteSet C :=
   ⟨fun h ↦ h.exists_gauge, fun h ↦ ⟨h⟩⟩
@@ -681,10 +693,13 @@ theorem not_isUniformlyLocallyFinite_real :
 in `d`-dimensional Euclidean space. -/
 def euclideanIntLattice (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {y | ∀ i, ∃ k : ℤ, y.ofLp i = (k : ℝ)}
+
 theorem euclideanIntLattice_def (d : ℕ) :
     euclideanIntLattice d = {y | ∀ i, ∃ k : ℤ, y.ofLp i = (k : ℝ)} := rfl
+
 @[simp, grind =] theorem mem_euclideanIntLattice_iff {d : ℕ} {y : EuclideanSpace ℝ (Fin d)} :
     y ∈ euclideanIntLattice d ↔ ∀ i, ∃ k : ℤ, y.ofLp i = (k : ℝ) := Iff.rfl
+
 /-- `euclideanIntLattice d` is coarsely dense in `EuclideanSpace ℝ (Fin d)` within radius `√d`. -/
 theorem isCoarselyDense_euclideanIntLattice (d : ℕ) :
     @IsCoarselyDense (EuclideanSpace ℝ (Fin d))
@@ -803,6 +818,7 @@ theorem not_isUniformlyLocallyFinite_euclideanSpace (d : ℕ) [NeZero d] :
   have hfin : (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1).Finite :=
     @IsBounded.finite _ (ofPseudoMetricSpace (EuclideanSpace ℝ (Fin d))) h _ hB
   exact ((Icc_infinite zero_lt_one).image hinj.injOn) (hfin.subset hsub)
+
 private noncomputable def bcfIndicator (R : ℝ) (hR : 0 ≤ R) (S : Finset ℕ) : ℕ →ᵇ ℝ :=
   mkOfDiscrete (fun n ↦ if n ∈ S then 2 * R + 1 else 0) (2 * R + 1) fun x y ↦ by
     have hpos : 0 ≤ 2 * R + 1 := by linarith
@@ -812,6 +828,7 @@ private noncomputable def bcfIndicator (R : ℝ) (hR : 0 ≤ R) (S : Finset ℕ)
     · rw [ite_eq_right_iff.mpr fun h ↦ (hx h).elim, ite_eq_left_iff.mpr fun h ↦ (h hy).elim,
         dist_zero_left, Real.norm_eq_abs, abs_of_nonneg hpos]
     · simp [hx, hy, hpos]
+
 private lemma dist_zero_bcfIndicator_le (R : ℝ) (hR : 0 ≤ R) (S : Finset ℕ) :
     dist (0 : ℕ →ᵇ ℝ) (bcfIndicator R hR S) ≤ 2 * R + 1 := by
   have hpos : 0 ≤ 2 * R + 1 := by linarith
@@ -819,6 +836,7 @@ private lemma dist_zero_bcfIndicator_le (R : ℝ) (hR : 0 ≤ R) (S : Finset ℕ
   by_cases hn : n ∈ S
   · simp [bcfIndicator, hn, dist_zero_left, abs_of_nonneg hpos]
   · simp [bcfIndicator, hn, hpos]
+
 private lemma two_mul_lt_dist_bcfIndicator (R : ℝ) (hR : 0 ≤ R) {S T : Finset ℕ} (hne : S ≠ T) :
     2 * R < dist (bcfIndicator R hR S) (bcfIndicator R hR T) := by
   have hpos : 0 ≤ 2 * R + 1 := by linarith

@@ -45,29 +45,37 @@ variable {V K : Type*}
 
 /-- A finite subset `S` of `V` is a global cut if it is nonempty and misses at least one vertex. -/
 def IsGlobalCut (S : Finset V) : Prop := S.Nonempty ∧ ∃ v : V, v ∉ S
+
 /-- Every admissible `{s}`--`{t}` terminal cut is a global cut. -/
 theorem TerminalCut.IsAdmissible.isGlobalCut {s t : V} {S : Finset V}
     (hS : TerminalCut.IsAdmissible {s} {t} S) : IsGlobalCut S :=
   let ⟨hs, ht⟩ := TerminalCut.isAdmissible_singleton.mp hS; ⟨⟨s, hs⟩, t, ht⟩
+
 /-- The empty subset is never a global cut. -/
 @[simp] theorem not_isGlobalCut_empty : ¬ IsGlobalCut (∅ : Finset V) :=
   fun ⟨h, _⟩ ↦ not_nonempty_empty h
+
 /-- On a finite vertex type, `S` is a global cut iff it is nonempty and distinct from `univ`. -/
 @[simp, grind =] theorem isGlobalCut_iff_nonempty_and_ne_univ [Fintype V] {S : Finset V} :
     IsGlobalCut S ↔ S.Nonempty ∧ S ≠ univ :=
   and_congr_right fun _ ↦ ⟨fun ⟨v, hv⟩ hEq ↦ hv (hEq ▸ mem_univ v),
     fun hne ↦ by by_contra! hall; exact hne (eq_univ_iff_forall.mpr hall)⟩
+
 /-- The full vertex set `univ` is never a global cut. -/
 theorem not_isGlobalCut_univ [Fintype V] : ¬ IsGlobalCut (univ : Finset V) := by simp
+
 /-- Complementing a global cut yields a global cut. -/
 theorem IsGlobalCut.compl [Fintype V] [DecidableEq V] {S : Finset V} (hS : IsGlobalCut S) :
     IsGlobalCut Sᶜ := let ⟨⟨s, hs⟩, t, ht⟩ := hS; ⟨⟨t, mem_compl.mpr ht⟩, s, by simpa using hs⟩
+
 /-- A complement `Sᶜ` is a global cut if and only if `S` is a global cut. -/
 theorem isGlobalCut_compl_iff [Fintype V] [DecidableEq V] {S : Finset V} :
     IsGlobalCut Sᶜ ↔ IsGlobalCut S :=
   ⟨fun h ↦ by simpa only [compl_compl] using h.compl, IsGlobalCut.compl⟩
+
 private theorem isGlobalCut_singleton [Nontrivial V] (u : V) : IsGlobalCut ({u} : Finset V) :=
   let ⟨v, hvu⟩ := exists_ne u; ⟨⟨u, mem_singleton_self u⟩, v, mem_singleton.not.mpr hvu⟩
+
 /-- A type admits a global cut if and only if it is nontrivial. -/
 theorem exists_isGlobalCut_iff_nontrivial : (∃ S : Finset V, IsGlobalCut S) ↔ Nontrivial V :=
   ⟨fun ⟨_, ⟨s, hs⟩, t, ht⟩ ↦ ⟨⟨s, t, fun h ↦ ht (h ▸ hs)⟩⟩,
@@ -76,16 +84,20 @@ theorem exists_isGlobalCut_iff_nontrivial : (∃ S : Finset V, IsGlobalCut S) �
 /-- A global cut `S` is a global minimum cut for `f` if `f S ≤ f T` for every global cut `T`. -/
 def IsGlobalMinimum [Preorder K] (f : Finset V → K) (S : Finset V) : Prop :=
   IsGlobalCut S ∧ ∀ T : Finset V, IsGlobalCut T → f S ≤ f T
+
 /-- Definitional equality for `IsGlobalMinimum`. -/
 theorem isGlobalMinimum_def [Preorder K] (f : Finset V → K) (S : Finset V) :
     IsGlobalMinimum f S = (IsGlobalCut S ∧ ∀ T : Finset V, IsGlobalCut T → f S ≤ f T) := rfl
+
 /-- Characterization of `TauCeti.IsGlobalMinimum` as a global cut minimizing `f`. -/
 @[simp, grind =] theorem isGlobalMinimum_iff [Preorder K] {f : Finset V → K} {S : Finset V} :
     IsGlobalMinimum f S ↔ IsGlobalCut S ∧ ∀ T : Finset V, IsGlobalCut T → f S ≤ f T := Iff.rfl
+
 /-- For a symmetric set function, complementing a global minimum cut yields a global minimum cut. -/
 theorem IsGlobalMinimum.compl [Fintype V] [DecidableEq V] [Preorder K] {f : Finset V → K}
     (hf : ∀ S : Finset V, f Sᶜ = f S) {S : Finset V} (hS : IsGlobalMinimum f S) :
     IsGlobalMinimum f Sᶜ := ⟨hS.1.compl, fun T hT ↦ (hf S).trans_le (hS.2 T hT)⟩
+
 /-- On `[Finite V] [Nontrivial V] [LinearOrder K]`, `f` attains a global minimum cut. -/
 theorem exists_isGlobalMinimum [Finite V] [Nontrivial V] [LinearOrder K] (f : Finset V → K) :
     ∃ S : Finset V, IsGlobalMinimum f S := by
@@ -97,10 +109,12 @@ theorem exists_isGlobalMinimum [Finite V] [Nontrivial V] [LinearOrder K] (f : Fi
 /-- The attained minimum value of `f` over all global cuts of a finite nontrivial vertex type. -/
 noncomputable def globalMinimumValue [Finite V] [Nontrivial V] [LinearOrder K]
     (f : Finset V → K) : K := f (Classical.choose (exists_isGlobalMinimum f))
+
 /-- The global minimum cut value is at most the value of any global cut. -/
 theorem globalMinimumValue_le [Finite V] [Nontrivial V] [LinearOrder K] (f : Finset V → K)
     {S : Finset V} (hS : IsGlobalCut S) : globalMinimumValue f ≤ f S :=
   (Classical.choose_spec (exists_isGlobalMinimum f)).2 S hS
+
 /-- `S` is a global minimum cut iff it is a global cut attaining `globalMinimumValue f`. -/
 theorem isGlobalMinimum_iff_value_eq [Finite V] [Nontrivial V] [LinearOrder K] (f : Finset V → K)
     {S : Finset V} : IsGlobalMinimum f S ↔ IsGlobalCut S ∧ f S = globalMinimumValue f :=
@@ -116,6 +130,7 @@ theorem globalMinimumValue_le_pairMinimumValue (f : Finset V → K) {s t : V} (h
     globalMinimumValue f ≤ TerminalCut.pairMinimumValue f s t :=
   let ⟨_, hS⟩ := TerminalCut.exists_minimum f (disjoint_singleton.mpr hst)
   hS.pairMinimumValue_eq ▸ globalMinimumValue_le f hS.admissible.isGlobalCut
+
 /-- Some `s ≠ t` attains `TerminalCut.pairMinimumValue f s t = globalMinimumValue f`. -/
 theorem exists_ne_pairMinimumValue_eq_globalMinimumValue (f : Finset V → K) :
     ∃ s t : V, s ≠ t ∧ TerminalCut.pairMinimumValue f s t = globalMinimumValue f := by
@@ -141,6 +156,7 @@ theorem exists_ne_anchor_pairMinimumValue_eq_globalMinimumValue [DecidableEq V]
   · obtain ⟨t, ht⟩ := hS.1.1; have htr : t ≠ r := fun h ↦ hr (h ▸ ht)
     refine ⟨t, htr, le_antisymm ?_ (globalMinimumValue_le_pairMinimumValue f htr.symm)⟩
     rw [← hval, ← hf S]; exact TerminalCut.pairMinimumValue_le f (mem_compl.mpr hr) (by simpa)
+
 /-- Anchored formula `min_{t ∈ V \ {r}} λ_f(r, t) = λ_glob(f)` for symmetric `f`. -/
 theorem inf'_erase_pairMinimumValue_eq_globalMinimumValue [DecidableEq V]
     {f : Finset V → K} (hf : ∀ S : Finset V, f Sᶜ = f S) (r : V) :
@@ -149,6 +165,7 @@ theorem inf'_erase_pairMinimumValue_eq_globalMinimumValue [DecidableEq V]
   obtain ⟨t, htr, heq⟩ := exists_ne_anchor_pairMinimumValue_eq_globalMinimumValue hf r
   exact le_antisymm ((inf'_le _ (mem_erase.mpr ⟨htr, mem_univ t⟩)).trans_eq heq)
     (le_inf' _ _ fun _ hu ↦ globalMinimumValue_le_pairMinimumValue f (mem_erase.mp hu).1.symm)
+
 /-- **Gomory--Hu cut-tree bridge for global minimum cuts.** -/
 theorem TerminalCut.IsCutTree.exists_edgeSide_isGlobalMinimum
     {f : Finset V → K} {T : SimpleGraph V} {w : Sym2 V → K} (hT : TerminalCut.IsCutTree f T w) :
@@ -171,44 +188,54 @@ variable {V K : Type*} [DecidableEq V]
 def expandContracted {s t : V} (hst : s ≠ t) (U : Finset {v : V // v ≠ t}) : Finset V :=
   if ⟨s, hst⟩ ∈ U then insert t (U.map (Function.Embedding.subtype (· ≠ t)))
   else U.map (Function.Embedding.subtype (· ≠ t))
+
 /-- Definitional unfolding of `TauCeti.expandContracted`. -/
 theorem expandContracted_def {s t : V} (hst : s ≠ t) (U : Finset {v : V // v ≠ t}) :
     expandContracted hst U = if ⟨s, hst⟩ ∈ U then
       insert t (U.map (Function.Embedding.subtype (· ≠ t)))
     else U.map (Function.Embedding.subtype (· ≠ t)) := rfl
+
 /-- Membership characterization for `expandContracted`. -/
 theorem mem_expandContracted_iff {s t : V} (hst : s ≠ t) {U : Finset {v : V // v ≠ t}} {v : V} :
     v ∈ expandContracted hst U ↔ if hv : v = t then ⟨s, hst⟩ ∈ U else ⟨v, hv⟩ ∈ U := by
   rw [expandContracted_def]
   by_cases hs : ⟨s, hst⟩ ∈ U <;> by_cases hv : v = t <;> [subst hv; skip; subst hv; skip] <;>
     simp_all
+
 /-- A vertex `x : {v : V // v ≠ t}` lies in `expandContracted hst U` iff `x ∈ U`. -/
 @[simp, grind =] theorem coe_mem_expandContracted_iff {s t : V} (hst : s ≠ t)
     {U : Finset {v : V // v ≠ t}} {x : {v : V // v ≠ t}} :
     (x : V) ∈ expandContracted hst U ↔ x ∈ U := by simp [mem_expandContracted_iff, x.2]
+
 /-- The deleted vertex `t` lies in `expandContracted hst U` iff `⟨s, hst⟩ ∈ U`. -/
 @[simp, grind =] theorem t_mem_expandContracted_iff {s t : V} (hst : s ≠ t)
     {U : Finset {v : V // v ≠ t}} : t ∈ expandContracted hst U ↔ ⟨s, hst⟩ ∈ U := by
   simp [mem_expandContracted_iff]
+
 /-- Every expanded set contains `s` iff it contains `t`. -/
 theorem s_mem_expandContracted_iff_t_mem {s t : V} (hst : s ≠ t) (U : Finset {v : V // v ≠ t}) :
     s ∈ expandContracted hst U ↔ t ∈ expandContracted hst U := by
   simpa using (coe_mem_expandContracted_iff hst (U := U) (x := ⟨s, hst⟩)).trans
     (t_mem_expandContracted_iff hst).symm
+
 /-- Expanding the empty contracted subset yields `∅`. -/
 @[simp] theorem expandContracted_empty {s t : V} (hst : s ≠ t) :
     expandContracted hst ∅ = ∅ := by ext v; simp [mem_expandContracted_iff]
+
 /-- Expanding the full contracted subset `univ` yields `univ`. -/
 @[simp] theorem expandContracted_univ [Fintype V] {s t : V} (hst : s ≠ t) :
     expandContracted hst univ = univ := by ext v; simp [mem_expandContracted_iff]
+
 /-- `TauCeti.expandContracted` preserves binary unions. -/
 @[simp] theorem expandContracted_union {s t : V} (hst : s ≠ t) (U₁ U₂ : Finset {v : V // v ≠ t}) :
     expandContracted hst (U₁ ∪ U₂) = expandContracted hst U₁ ∪ expandContracted hst U₂ := by
   ext v; by_cases hv : v = t <;> simp [mem_expandContracted_iff, hv]
+
 /-- `TauCeti.expandContracted` preserves binary intersections. -/
 @[simp] theorem expandContracted_inter {s t : V} (hst : s ≠ t) (U₁ U₂ : Finset {v : V // v ≠ t}) :
     expandContracted hst (U₁ ∩ U₂) = expandContracted hst U₁ ∩ expandContracted hst U₂ := by
   ext v; by_cases hv : v = t <;> simp [mem_expandContracted_iff, hv]
+
 /-- `TauCeti.expandContracted` commutes with complements on a finite vertex type. -/
 @[simp] theorem expandContracted_compl [Fintype V] {s t : V} (hst : s ≠ t)
     (U : Finset {v : V // v ≠ t}) : expandContracted hst Uᶜ = (expandContracted hst U)ᶜ := by
@@ -216,27 +243,34 @@ theorem s_mem_expandContracted_iff_t_mem {s t : V} (hst : s ≠ t) (U : Finset {
 
 /-- Restriction `S ↦ S ∩ (V \ {t})` sending `S : Finset V` to `{v : V // v ≠ t}`. -/
 def restrictContracted (t : V) (S : Finset V) : Finset {v : V // v ≠ t} := S.subtype (· ≠ t)
+
 /-- Membership characterization for `TauCeti.restrictContracted`. -/
 @[simp, grind =] theorem mem_restrictContracted_iff {t : V} {S : Finset V}
     {x : {v : V // v ≠ t}} : x ∈ restrictContracted t S ↔ (x : V) ∈ S := Finset.mem_subtype
+
 /-- Restricting after `expandContracted` recovers the original contracted subset. -/
 @[simp] theorem restrictContracted_expandContracted {s t : V} (hst : s ≠ t)
     (U : Finset {v : V // v ≠ t}) : restrictContracted t (expandContracted hst U) = U := by
   ext x; simp
+
 /-- Restricting and re-expanding recovers any set `S` not separating `s` and `t`. -/
 theorem expandContracted_restrictContracted {s t : V} (hst : s ≠ t)
     {S : Finset V} (hST : s ∈ S ↔ t ∈ S) :
     expandContracted hst (restrictContracted t S) = S := by
   ext v; by_cases hv : v = t <;> [subst hv; skip] <;> simp [mem_expandContracted_iff, *]
+
 /-- `TauCeti.expandContracted` is injective. -/
 @[simp] theorem expandContracted_inj {s t : V} (hst : s ≠ t) {U₁ U₂ : Finset {v : V // v ≠ t}} :
     expandContracted hst U₁ = expandContracted hst U₂ ↔ U₁ = U₂ :=
   (Function.LeftInverse.injective (restrictContracted_expandContracted hst)).eq_iff
+
 private def toContracted {s t : V} (hst : s ≠ t) (v : V) : {u : V // u ≠ t} :=
   if hv : v = t then ⟨s, hst⟩ else ⟨v, hv⟩
+
 private theorem toContracted_mem_iff {s t : V} (hst : s ≠ t) (U : Finset {u : V // u ≠ t}) (v : V) :
     toContracted hst v ∈ U ↔ v ∈ expandContracted hst U := by
   by_cases hv : v = t <;> [subst hv; skip] <;> simp [toContracted, mem_expandContracted_iff, *]
+
 private theorem toContracted_eq_iff {s t : V} (hst : s ≠ t) (v : V) (x : {u : V // u ≠ t}) :
     toContracted hst v = x ↔ v = x.1 ∨ (x = ⟨s, hst⟩ ∧ v = t) := by
   by_cases hv : v = t
@@ -258,10 +292,12 @@ def expandContractedOrderIso {s t : V} (hst : s ≠ t) :
     · exact (t_mem_expandContracted_iff hst).mpr (h ((t_mem_expandContracted_iff hst).mp hv))
     · exact (coe_mem_expandContracted_iff hst (x := ⟨v, hvt⟩)).mpr
         (h (by simpa [mem_expandContracted_iff, hvt] using hv))
+
 /-- Coercion of `expandContractedOrderIso hst U` is `expandContracted hst U`. -/
 @[simp] theorem coe_expandContractedOrderIso_apply {s t : V} (hst : s ≠ t)
     (U : Finset {v : V // v ≠ t}) :
     (expandContractedOrderIso hst U : Finset V) = expandContracted hst U := rfl
+
 /-- The inverse of `expandContractedOrderIso hst` restricts via `restrictContracted t`. -/
 @[simp] theorem expandContractedOrderIso_symm_apply {s t : V} (hst : s ≠ t)
     (S : {S : Finset V // s ∈ S ↔ t ∈ S}) :
@@ -278,15 +314,18 @@ def expandContractedOrderIso {s t : V} (hst : s ≠ t) :
 /-- Contraction `f_{/(s, t)}` of a set function `f : Finset V → K` along `hst : s ≠ t`. -/
 def contractSet {s t : V} (hst : s ≠ t) (f : Finset V → K) : Finset {v : V // v ≠ t} → K :=
   fun U ↦ f (expandContracted hst U)
+
 /-- Evaluation of `contractSet hst f` at a contracted subset `U`. -/
 @[simp, grind =] theorem contractSet_apply {s t : V} (hst : s ≠ t) (f : Finset V → K)
     (U : Finset {v : V // v ≠ t}) : contractSet hst f U = f (expandContracted hst U) := rfl
+
 /-- Contracting a submodular set function preserves submodularity. -/
 theorem IsSubmodular.contractSet [Add K] [LE K] {s t : V} (hst : s ≠ t)
     {f : Finset V → K} (hf : IsSubmodular f) : IsSubmodular (TauCeti.contractSet hst f) :=
   (isSubmodular_def _).mpr fun U₁ U₂ ↦ by
     simpa only [contractSet_apply, expandContracted_union, expandContracted_inter] using
       hf.apply (expandContracted hst U₁) (expandContracted hst U₂)
+
 /-- Contracting a symmetric submodular set function preserves symmetric submodularity. -/
 theorem IsSymmSubmodular.contractSet [Fintype V] [Add K] [LE K] {s t : V} (hst : s ≠ t)
     {f : Finset V → K} (hf : IsSymmSubmodular f) : IsSymmSubmodular (TauCeti.contractSet hst f) :=
@@ -305,24 +344,29 @@ def contractPairWeight [AddCommMonoid K] {s t : V} (hst : s ≠ t) (c : Sym2 V �
         · by_cases hy : y = ⟨s, hst⟩
           · subst hy; simp [hxy, Ne.symm hxy]
           · simp [hxy, Ne.symm hxy, hx, hy, Sym2.eq_swap]⟩
+
 /-- Explicit piecewise formula for `contractPairWeight` on `s(x, y)`. -/
 theorem contractPairWeight_mk [AddCommMonoid K] {s t : V} (hst : s ≠ t) (c : Sym2 V → K)
     (x y : {v : V // v ≠ t}) : contractPairWeight hst c s(x, y) =
       if x = y then 0 else if x = ⟨s, hst⟩ then c s(s, y.1) + c s(t, y.1)
       else if y = ⟨s, hst⟩ then c s(s, x.1) + c s(t, x.1) else c s(x.1, y.1) := rfl
+
 /-- Diagonal entries of `contractPairWeight` vanish. -/
 @[simp] theorem contractPairWeight_self [AddCommMonoid K] {s t : V} (hst : s ≠ t) (c : Sym2 V → K)
     (x : {v : V // v ≠ t}) : contractPairWeight hst c s(x, x) = 0 := by simp [contractPairWeight_mk]
+
 /-- Weight between the merged vertex `⟨s, hst⟩` and any distinct `x` sums weights to `s` and `t`. -/
 @[simp] theorem contractPairWeight_left_of_ne [AddCommMonoid K] {s t : V} (hst : s ≠ t)
     (c : Sym2 V → K) {x : {v : V // v ≠ t}} (hx : x ≠ ⟨s, hst⟩) :
     contractPairWeight hst c s(⟨s, hst⟩, x) = c s(s, x.1) + c s(t, x.1) := by
   simp [contractPairWeight_mk, Ne.symm hx]
+
 /-- Symmetric form of `contractPairWeight_left_of_ne` with `⟨s, hst⟩` in the second slot. -/
 @[simp] theorem contractPairWeight_right_of_ne [AddCommMonoid K] {s t : V} (hst : s ≠ t)
     (c : Sym2 V → K) {x : {v : V // v ≠ t}} (hx : x ≠ ⟨s, hst⟩) :
     contractPairWeight hst c s(x, ⟨s, hst⟩) = c s(s, x.1) + c s(t, x.1) := by
   simp [contractPairWeight_mk, hx]
+
 /-- Off-diagonal evaluation of `contractPairWeight` away from `⟨s, hst⟩`. -/
 theorem contractPairWeight_of_ne [AddCommMonoid K] {s t : V} (hst : s ≠ t) (c : Sym2 V → K)
     {x y : {v : V // v ≠ t}} (hxy : x ≠ y) (hx : x ≠ ⟨s, hst⟩) (hy : y ≠ ⟨s, hst⟩) :
@@ -382,6 +426,7 @@ private theorem compl_singleton_of_univ_pair {s t : V} (hst : s ≠ t)
     (huniv : ({s, t} : Finset V) = univ) : ({t} : Finset V)ᶜ = {s} := by
   ext v; rcases mem_insert.mp (huniv ▸ mem_univ v) with rfl | hvt <;>
     [simp [hst]; (rw [mem_singleton.mp hvt]; simp [Ne.symm hst])]
+
 /-- On `V = {s, t}` (`s ≠ t`), `λ_f(s, t) = f {t}` for symmetric `f`. -/
 theorem pairMinimumValue_eq_singleton_of_card_two [Zero K] {s t : V} (hst : s ≠ t)
     (hcard : Fintype.card V = 2) {f : Finset V → K} (hf : ∀ S : Finset V, f Sᶜ = f S) :
@@ -393,6 +438,7 @@ theorem pairMinimumValue_eq_singleton_of_card_two [Zero K] {s t : V} (hst : s �
       rw [show T = {s} by ext v; rcases mem_insert.mp (huniv ▸ mem_univ v) with rfl | hvt <;>
         [simp [hsT]; (rw [mem_singleton.mp hvt]; simp [htT, Ne.symm hst])]]⟩
   rw [hmin.pairMinimumValue_eq, ← compl_singleton_of_univ_pair hst huniv, hf]
+
 /-- On `V = {s, t}` (`s ≠ t`), `globalMinimumValue f = f {t}` for symmetric `f`. -/
 theorem globalMinimumValue_eq_singleton_of_card_two [Nontrivial V] {s t : V} (hst : s ≠ t)
     (hcard : Fintype.card V = 2) {f : Finset V → K} (hf : ∀ S : Finset V, f Sᶜ = f S) :
@@ -409,6 +455,7 @@ theorem globalMinimumValue_eq_singleton_of_card_two [Nontrivial V] {s t : V} (hs
   rcases mem_insert.mp (huniv ▸ mem_univ u) with rfl | hut
   · rw [← compl_singleton_of_univ_pair hst huniv, hf]
   · rw [mem_singleton.mp hut]
+
 /-- Two-vertex Stoer--Wagner base case when `Fintype.card V = 2`. -/
 theorem globalMinimumValue_eq_pairMinimumValue_of_card_two [Nontrivial V] [Zero K] {s t : V}
     (hst : s ≠ t) (hcard : Fintype.card V = 2) {f : Finset V → K}
@@ -416,6 +463,7 @@ theorem globalMinimumValue_eq_pairMinimumValue_of_card_two [Nontrivial V] [Zero 
     globalMinimumValue f = TerminalCut.pairMinimumValue f s t := by
   rw [globalMinimumValue_eq_singleton_of_card_two hst hcard hf,
     pairMinimumValue_eq_singleton_of_card_two hst hcard hf]
+
 /-- Deleting a single vertex from a type of cardinality `≥ 3` leaves a nontrivial subtype. -/
 theorem nontrivial_subtype_ne_of_three_le_card {α : Type*} [Fintype α]
     (hcard : 3 ≤ Fintype.card α) (t : α) : Nontrivial {v : α // v ≠ t} := by
@@ -425,6 +473,7 @@ theorem nontrivial_subtype_ne_of_three_le_card {α : Type*} [Fintype α]
   have hsub : Fintype.card {v : α // v ≠ t} = Fintype.card α - 1 := by
     rw [Fintype.card_subtype_compl, h1]
   omega
+
 /-- **Stoer--Wagner Contraction Dichotomy.** -/
 theorem globalMinimumValue_eq_min_pairMinimumValue_contractSet [Nontrivial V] [Zero K]
     {s t : V} (hst : s ≠ t) [Nontrivial {v : V // v ≠ t}]
@@ -459,26 +508,32 @@ variable {V K : Type*}
 /-- The prefix subset `W_k = {v 0, …, v (k - 1)}` of an enumeration `v : Fin n ≃ V`. -/
 def orderingPrefix {n : ℕ} (v : Fin n ≃ V) (k : ℕ) : Finset V :=
   (univ.filter fun i : Fin n ↦ i.1 < k).map v.toEmbedding
+
 /-- Definitional unfolding of `TauCeti.orderingPrefix`. -/
 theorem orderingPrefix_def {n : ℕ} (v : Fin n ≃ V) (k : ℕ) :
     orderingPrefix v k = (univ.filter fun i : Fin n ↦ i.1 < k).map v.toEmbedding := rfl
+
 /-- Membership characterization of `TauCeti.orderingPrefix` via `v.symm`. -/
 @[simp, grind =] theorem mem_orderingPrefix_iff {n : ℕ} (v : Fin n ≃ V) {k : ℕ} {x : V} :
     x ∈ orderingPrefix v k ↔ (v.symm x).1 < k := by
   simp only [orderingPrefix_def, mem_map, mem_filter, mem_univ, true_and, Equiv.coe_toEmbedding]
   exact ⟨fun ⟨i, hi, hvi⟩ ↦ hvi ▸ by simpa using hi, fun hx ↦ ⟨v.symm x, hx, v.apply_symm_apply x⟩⟩
+
 /-- The length-`0` prefix `orderingPrefix v 0` is empty. -/
 @[simp] theorem orderingPrefix_zero {n : ℕ} (v : Fin n ≃ V) :
     orderingPrefix v 0 = ∅ := by ext x; simp
+
 private theorem orderingPrefix_succ [DecidableEq V] {n : ℕ} (v : Fin n ≃ V) {k : ℕ} (hk : k < n) :
     orderingPrefix v (k + 1) = insert (v ⟨k, hk⟩) (orderingPrefix v k) := by
   ext x; simp only [mem_orderingPrefix_iff, mem_insert]
   refine ⟨fun hx ↦ (Nat.lt_succ_iff_lt_or_eq.mp hx).elim Or.inr fun heq ↦
       Or.inl ((v.apply_symm_apply x).symm.trans (congrArg v (Fin.ext heq))), ?_⟩
   rintro (rfl | hlt); exacts [by simp, Nat.lt_succ_of_lt hlt]
+
 private theorem orderingPrefix_one {n : ℕ} (v : Fin n ≃ V) (hn : 0 < n) :
     orderingPrefix v 1 = {v ⟨0, hn⟩} := by
   classical rw [orderingPrefix_succ v hn, orderingPrefix_zero, insert_empty_eq]
+
 private theorem orderingPrefix_pred_eq_compl_singleton [Fintype V] [DecidableEq V] {n : ℕ}
     (v : Fin n ≃ V) (hn : 1 ≤ n) :
     orderingPrefix v (n - 1) = ({v ⟨n - 1, by omega⟩} : Finset V)ᶜ := by
@@ -492,6 +547,7 @@ def IsQueyranneOrdering [DecidableEq V] [Add K] [LE K] (f : Finset V → K) {n :
     (v : Fin n ≃ V) : Prop := ∀ i j : Fin n, 0 < i.1 → i ≤ j →
   f (insert (v i) (orderingPrefix v i.1)) + f {v j} ≤
     f (insert (v j) (orderingPrefix v i.1)) + f {v i}
+
 /-- Characterization of `TauCeti.IsQueyranneOrdering` by its greedy prefix inequality. -/
 @[simp, grind =] theorem isQueyranneOrdering_iff [DecidableEq V] [Add K] [LE K]
     {f : Finset V → K} {n : ℕ} {v : Fin n ≃ V} :
@@ -503,6 +559,7 @@ def IsQueyranneOrdering [DecidableEq V] [Add K] [LE K] (f : Finset V → K) {n :
 def IsMaxAdjacencyOrdering [AddCommMonoid K] [LE K] (c : Sym2 V → K) {n : ℕ}
     (v : Fin n ≃ V) : Prop := ∀ i j : Fin n, 0 < i.1 → i ≤ j →
   ∑ u ∈ orderingPrefix v i.1, c s(u, v j) ≤ ∑ u ∈ orderingPrefix v i.1, c s(u, v i)
+
 /-- Characterization of `TauCeti.IsMaxAdjacencyOrdering` by prefix adjacency-weight sums. -/
 @[simp, grind =] theorem isMaxAdjacencyOrdering_iff [AddCommMonoid K] [LE K] {c : Sym2 V → K}
     {n : ℕ} {v : Fin n ≃ V} : IsMaxAdjacencyOrdering c v ↔ ∀ i j : Fin n, 0 < i.1 → i ≤ j →
@@ -567,6 +624,7 @@ private theorem exists_greedy_equiv [Fintype V]
     ext u; simp only [orderingPrefix_def, embP, mem_map, mem_filter, mem_univ, true_and]; rfl
   exact ⟨v, hf0, fun i j hi hij ↦ hpeq i.1 ▸
     hfinv i hi (v j) (by rw [← hpeq]; simp [not_lt.mpr hij])⟩
+
 /-- **Greedy existence of Queyranne orderings** from any seed vertex `v₀ : V`. -/
 theorem exists_isQueyranneOrdering [Fintype V] [DecidableEq V] [AddCommMonoid K] [LinearOrder K]
     [IsOrderedCancelAddMonoid K] (f : Finset V → K) (v₀ : V) :
@@ -579,6 +637,7 @@ theorem exists_isQueyranneOrdering [Fintype V] [DecidableEq V] [AddCommMonoid K]
       = (f (insert x W) + f {y}) + (f (insert y W) + f {z}) := by ac_rfl
     _ ≤ (f (insert y W) + f {x}) + (f (insert z W) + f {y}) := add_le_add hxy hyz
     _ = (f (insert z W) + f {x}) + (f (insert y W) + f {y}) := by ac_rfl
+
 /-- **Greedy existence of maximum-adjacency orderings** from any seed vertex `v₀ : V`. -/
 theorem exists_isMaxAdjacencyOrdering [Fintype V] [AddCommMonoid K]
     [LinearOrder K] (c : Sym2 V → K) (v₀ : V) :
@@ -656,6 +715,7 @@ variable {V K : Type*} [Fintype V] [DecidableEq V] [AddCommMonoid K] [LinearOrde
 theorem pendentPair_ne {α : Type*} {n : ℕ} (hn : 2 ≤ n) (v : Fin n ≃ α) :
     v ⟨n - 2, by omega⟩ ≠ v ⟨n - 1, by omega⟩ := fun h ↦ by
   have := congrArg Fin.val (v.injective h); dsimp at this; omega
+
 private theorem singleton_last_le_aux {f : Finset V → K} (hf : IsSymmSubmodular f)
     {n : ℕ} (hn : 2 ≤ n) {v : Fin n ≃ V} (hv : IsQueyranneOrdering f v) {S : Finset V}
     (hs : v ⟨n - 2, by omega⟩ ∈ S) (ht : v ⟨n - 1, by omega⟩ ∉ S) :
@@ -670,6 +730,7 @@ private theorem singleton_last_le_aux {f : Finset V → K} (hf : IsSymmSubmodula
     ext u; by_cases hut : u = v ⟨n - 1, by omega⟩ <;> [subst hut; skip] <;> simp [*]
   rw [hpref, hf.symm {v ⟨n - 1, by omega⟩}, hcompl_S, hf.symm S] at hineq
   exact le_of_nsmul_le_nsmul_right (n := 2) (by decide) (by simpa [two_nsmul] using hineq)
+
 /-- Every subset `S` separating `v (n - 2)` and `v (n - 1)` satisfies `f {v (n - 1)} ≤ f S`. -/
 theorem IsQueyranneOrdering.singleton_last_le_of_separates {f : Finset V → K}
     (hf : IsSymmSubmodular f) {n : ℕ} (hn : 2 ≤ n) {v : Fin n ≃ V}
@@ -679,6 +740,7 @@ theorem IsQueyranneOrdering.singleton_last_le_of_separates {f : Finset V → K}
     f {v ⟨n - 1, by omega⟩} ≤ f S :=
   hsep.elim (fun ⟨hs, ht⟩ ↦ singleton_last_le_aux hf hn hv hs ht) fun ⟨ht, hs⟩ ↦
     hf.symm S ▸ singleton_last_le_aux hf hn hv (mem_compl.mpr hs) (by simpa using ht)
+
 /-- **Queyranne's Pendent-Pair Theorem.** `{v (n - 1)}` is a minimum `{v (n - 1)}`--`{v (n - 2)}`
 terminal cut. -/
 theorem IsQueyranneOrdering.isMinimum_singleton_last {f : Finset V → K} (hf : IsSymmSubmodular f)
@@ -688,6 +750,7 @@ theorem IsQueyranneOrdering.isMinimum_singleton_last {f : Finset V → K} (hf : 
   TerminalCut.isMinimum_singleton_iff.mpr ⟨mem_singleton_self _,
     mem_singleton.not.mpr (pendentPair_ne hn v),
     fun _ htT hsT ↦ hv.singleton_last_le_of_separates hf hn (Or.inr ⟨htT, hsT⟩)⟩
+
 /-- Complement form: `orderingPrefix v (n - 1)` is a minimum `{v (n - 2)}`--`{v (n - 1)}` cut. -/
 theorem IsQueyranneOrdering.isMinimum_orderingPrefix_penultimate {f : Finset V → K}
     (hf : IsSymmSubmodular f) {n : ℕ} (hn : 2 ≤ n) {v : Fin n ≃ V} (hv : IsQueyranneOrdering f v) :
@@ -695,6 +758,7 @@ theorem IsQueyranneOrdering.isMinimum_orderingPrefix_penultimate {f : Finset V �
       (orderingPrefix v (n - 1)) :=
   orderingPrefix_pred_eq_compl_singleton v (by omega) ▸
     (hv.isMinimum_singleton_last hf hn).compl hf.symm
+
 /-- Pairwise minimum-cut value formula `λ_f(v (n - 2), v (n - 1)) = f {v (n - 1)}`. -/
 theorem IsQueyranneOrdering.pairMinimumValue_penultimate_last {f : Finset V → K}
     (hf : IsSymmSubmodular f) {n : ℕ} (hn : 2 ≤ n) {v : Fin n ≃ V} (hv : IsQueyranneOrdering f v) :
@@ -702,6 +766,7 @@ theorem IsQueyranneOrdering.pairMinimumValue_penultimate_last {f : Finset V → 
       f {v ⟨n - 1, by omega⟩} :=
   (TerminalCut.pairMinimumValue_comm hf.symm _ _).trans
     (hv.isMinimum_singleton_last hf hn).pairMinimumValue_eq
+
 /-- Contraction recurrence for global minimum cuts along a Queyranne ordering. -/
 theorem IsQueyranneOrdering.globalMinimumValue_eq_min_contractSet [Nontrivial V] {f : Finset V → K}
     (hf : IsSymmSubmodular f) {n : ℕ} (hn : 2 ≤ n) {v : Fin n ≃ V} (hv : IsQueyranneOrdering f v)
@@ -710,6 +775,7 @@ theorem IsQueyranneOrdering.globalMinimumValue_eq_min_contractSet [Nontrivial V]
       min (f {v ⟨n - 1, by omega⟩}) (globalMinimumValue (contractSet (pendentPair_ne hn v) f)) := by
   rw [globalMinimumValue_eq_min_pairMinimumValue_contractSet (pendentPair_ne hn v) hf.symm,
     hv.pairMinimumValue_penultimate_last hf hn]
+
 /-- Contraction recurrence for global minimum cuts along a Queyranne ordering when `3 ≤ n`. -/
 theorem IsQueyranneOrdering.globalMinimumValue_eq_min_of_three_le [Nontrivial V] {f : Finset V → K}
     (hf : IsSymmSubmodular f) {n : ℕ} (hn : 3 ≤ n) {v : Fin n ≃ V} (hv : IsQueyranneOrdering f v) :
@@ -751,6 +817,7 @@ theorem pairCutCapacity_singleton (c : Sym2 V → K) (z : V) :
   classical rw [pairCutCapacity_def, sum_sym2_of_incident z _
     (fun x y hx hy ↦ by simp [hx, hy]) (by simp)]
   exact sum_congr rfl fun u hu ↦ by simp [(mem_erase.mp hu).1, Sym2.eq_swap]
+
 /-- **Pair-cut capacity insertion identity.** -/
 theorem pairCutCapacity_insert_add_two_sum (c : Sym2 V → K) {W : Finset V} {z : V} (hz : z ∉ W) :
     pairCutCapacity c (insert z W) + (∑ u ∈ W, c s(u, z) + ∑ u ∈ W, c s(u, z)) =
@@ -797,6 +864,7 @@ private theorem isQueyranneOrdering_of_isMaxAdjacencyOrdering {c : Sym2 V → K}
     (a := (∑ u ∈ orderingPrefix v i.1, c s(u, v j)) + ∑ u ∈ orderingPrefix v i.1, c s(u, v j))
     ((add_le_add_right (add_le_add (hv i j hi hij) (hv i j hi hij)) _).trans_eq
       (pairCutCapacity_ordering_balance c v hij))
+
 /-- **Stoer--Wagner Maximum-Adjacency Equivalence.** -/
 theorem isQueyranneOrdering_pairCutCapacity_iff_isMaxAdjacencyOrdering (c : Sym2 V → K) {n : ℕ}
     (v : Fin n ≃ V) : IsQueyranneOrdering (pairCutCapacity c) v ↔ IsMaxAdjacencyOrdering c v :=
@@ -805,6 +873,7 @@ theorem isQueyranneOrdering_pairCutCapacity_iff_isMaxAdjacencyOrdering (c : Sym2
       ((pairCutCapacity_ordering_balance c v hij).symm.trans_le
         (add_le_add_left (hq i j hi hij) _))),
     isQueyranneOrdering_of_isMaxAdjacencyOrdering⟩
+
 omit [DecidableEq V] in
 /-- **Stoer--Wagner Maximum-Adjacency Pendent-Pair Theorem.** -/
 theorem IsMaxAdjacencyOrdering.isMinimum_pairCutCapacity_singleton_last {c : Sym2 V → K}
@@ -815,6 +884,7 @@ theorem IsMaxAdjacencyOrdering.isMinimum_pairCutCapacity_singleton_last {c : Sym
   classical
   exact (isQueyranneOrdering_of_isMaxAdjacencyOrdering hv).isMinimum_singleton_last
     (isSymmSubmodular_pairCutCapacity c hc) hn
+
 /-- Pairwise minimum-cut value formula for a Stoer--Wagner maximum-adjacency ordering. -/
 theorem IsMaxAdjacencyOrdering.pairMinimumValue_pairCutCapacity_penultimate_last {c : Sym2 V → K}
     (hc : ∀ x y : V, x ≠ y → 0 ≤ c s(x, y)) {n : ℕ} (hn : 2 ≤ n) {v : Fin n ≃ V}
@@ -824,6 +894,7 @@ theorem IsMaxAdjacencyOrdering.pairMinimumValue_pairCutCapacity_penultimate_last
       ∑ u ∈ univ.erase (v ⟨n - 1, by omega⟩), c s(u, v ⟨n - 1, by omega⟩) := by
   rw [(isQueyranneOrdering_of_isMaxAdjacencyOrdering hv).pairMinimumValue_penultimate_last
     (isSymmSubmodular_pairCutCapacity c hc) hn, pairCutCapacity_singleton]
+
 /-- Stoer--Wagner global minimum cut contraction step for `pairCutCapacity c`. -/
 theorem IsMaxAdjacencyOrdering.globalMinimumValue_pairCutCapacity_eq_min [Nontrivial V]
     {c : Sym2 V → K} (hc : ∀ x y : V, x ≠ y → 0 ≤ c s(x, y)) {n : ℕ} (hn : 2 ≤ n)
@@ -836,6 +907,7 @@ theorem IsMaxAdjacencyOrdering.globalMinimumValue_pairCutCapacity_eq_min [Nontri
     funext fun U ↦ (pairCutCapacity_contractPairWeight (pendentPair_ne hn v) c U).symm
   rw [(isQueyranneOrdering_of_isMaxAdjacencyOrdering hv).globalMinimumValue_eq_min_contractSet
     (isSymmSubmodular_pairCutCapacity c hc) hn, hcap]
+
 /-- Cardinality-indexed Stoer--Wagner global minimum cut recurrence when `3 ≤ n`. -/
 theorem IsMaxAdjacencyOrdering.globalMinimumValue_pairCutCapacity_eq_min_of_three_le [Nontrivial V]
     {c : Sym2 V → K} (hc : ∀ x y : V, x ≠ y → 0 ≤ c s(x, y)) {n : ℕ} (hn : 3 ≤ n)
@@ -856,8 +928,10 @@ section Witnesses
 /-- `ℤ`-valued pair-weight function on the `4`-vertex path `0 --(3)-- 1 --(2)-- 2 --(1)-- 3`. -/
 def pathFourPairWeight (p : Sym2 (Fin 4)) : ℤ :=
   if p = s(0, 1) then 3 else if p = s(1, 2) then 2 else if p = s(2, 3) then 1 else 0
+
 private theorem pathFourPairWeight_nonneg (x y : Fin 4) : 0 ≤ pathFourPairWeight s(x, y) := by
   fin_cases x <;> fin_cases y <;> decide
+
 private theorem eval_pairCutCapacity_pathFour (S : Finset (Fin 4)) :
     pairCutCapacity pathFourPairWeight S = (if (0 ∈ S ↔ 1 ∈ S) then 0 else 3) +
       (if (1 ∈ S ↔ 2 ∈ S) then 0 else 2) + (if (2 ∈ S ↔ 3 ∈ S) then 0 else 1) := by
@@ -868,23 +942,27 @@ private theorem eval_pairCutCapacity_pathFour (S : Finset (Fin 4)) :
   by_cases h0 : (0 : Fin 4) ∈ S <;> by_cases h1 : (1 : Fin 4) ∈ S <;>
     by_cases h2 : (2 : Fin 4) ∈ S <;> by_cases h3 : (3 : Fin 4) ∈ S <;>
     simp [pathFourPairWeight, h0, h1, h2, h3]
+
 /-- The identity ordering `0, 1, 2, 3` is a maximum-adjacency ordering for `pathFourPairWeight`. -/
 theorem isMaxAdjacencyOrdering_refl_pathFourPairWeight :
     IsMaxAdjacencyOrdering pathFourPairWeight (Equiv.refl (Fin 4)) := by
   rw [isMaxAdjacencyOrdering_iff]
   decide
+
 /-- The identity ordering `0, 1, 2, 3` is a Queyranne ordering for
 `pairCutCapacity pathFourPairWeight`. -/
 theorem isQueyranneOrdering_refl_pathFourPairWeight :
     IsQueyranneOrdering (pairCutCapacity pathFourPairWeight) (Equiv.refl (Fin 4)) :=
   (isQueyranneOrdering_pairCutCapacity_iff_isMaxAdjacencyOrdering _ _).mpr
     isMaxAdjacencyOrdering_refl_pathFourPairWeight
+
 /-- Under `Equiv.refl (Fin 4)`, `{3}` is a minimum `{3}`--`{2}` terminal cut. -/
 theorem isMinimum_singleton_three_pathFourPairWeight :
     TerminalCut.IsMinimum (pairCutCapacity pathFourPairWeight) {(3 : Fin 4)} {(2 : Fin 4)}
       {(3 : Fin 4)} :=
   isMaxAdjacencyOrdering_refl_pathFourPairWeight.isMinimum_pairCutCapacity_singleton_last
     (fun x y _ ↦ pathFourPairWeight_nonneg x y) (by decide)
+
 /-- `{3}` is a global minimum cut of `pairCutCapacity pathFourPairWeight` with capacity `1`. -/
 theorem isGlobalMinimum_singleton_three_pathFourPairWeight :
     IsGlobalMinimum (pairCutCapacity pathFourPairWeight) {(3 : Fin 4)} := by
@@ -893,13 +971,16 @@ theorem isGlobalMinimum_singleton_three_pathFourPairWeight :
   fin_cases u <;> fin_cases v <;>
     by_cases h0 : (0 : Fin 4) ∈ T <;> by_cases h1 : (1 : Fin 4) ∈ T <;>
     by_cases h2 : (2 : Fin 4) ∈ T <;> by_cases h3 : (3 : Fin 4) ∈ T <;> simp_all
+
 /-- `{0}` is a global cut of `Fin 4` that is not a global minimum cut (`3 > 1`). -/
 theorem not_isGlobalMinimum_singleton_zero_pathFourPairWeight :
     ¬ IsGlobalMinimum (pairCutCapacity pathFourPairWeight) {(0 : Fin 4)} := by
   intro hmin; have hle := hmin.2 _ (isGlobalCut_singleton (3 : Fin 4))
   rw [eval_pairCutCapacity_pathFour, eval_pairCutCapacity_pathFour] at hle; revert hle; decide
+
 /-- Non-Queyranne enumeration `0, 3, 2, 1` (`Equiv.swap 1 3`) on `Fin 4`. -/
 def badOrderingFinFour : Fin 4 ≃ Fin 4 := Equiv.swap (1 : Fin 4) (3 : Fin 4)
+
 /-- `badOrderingFinFour` is not a maximum-adjacency ordering for `pathFourPairWeight`. -/
 theorem not_isMaxAdjacencyOrdering_badOrderingFinFour :
     ¬ IsMaxAdjacencyOrdering pathFourPairWeight badOrderingFinFour := by
@@ -907,11 +988,13 @@ theorem not_isMaxAdjacencyOrdering_badOrderingFinFour :
   have hW1 : orderingPrefix badOrderingFinFour 1 = {0} := by
     rw [orderingPrefix_one badOrderingFinFour (by decide)]; decide
   change _ ≤ ∑ u ∈ orderingPrefix badOrderingFinFour 1, _ at h; rw [hW1] at h; revert h; decide
+
 /-- `badOrderingFinFour` is not a Queyranne ordering for `pairCutCapacity pathFourPairWeight`. -/
 theorem not_isQueyranneOrdering_badOrderingFinFour :
     ¬ IsQueyranneOrdering (pairCutCapacity pathFourPairWeight) badOrderingFinFour :=
   (isQueyranneOrdering_pairCutCapacity_iff_isMaxAdjacencyOrdering _ _).not.mpr
     not_isMaxAdjacencyOrdering_badOrderingFinFour
+
 /-- Under `badOrderingFinFour`, `{v 3} = {1}` fails to be a minimum `{v 3}`--`{v 2}` cut. -/
 theorem not_isMinimum_singleton_last_badOrderingFinFour :
     ¬ TerminalCut.IsMinimum (pairCutCapacity pathFourPairWeight)
@@ -919,6 +1002,7 @@ theorem not_isMinimum_singleton_last_badOrderingFinFour :
   intro hmin; have hle := hmin.le (by rw [TerminalCut.isAdmissible_singleton]; decide :
     TerminalCut.IsAdmissible {badOrderingFinFour 3} {badOrderingFinFour 2} {(0 : Fin 4), 1})
   rw [eval_pairCutCapacity_pathFour, eval_pairCutCapacity_pathFour] at hle; revert hle; decide
+
 /-- Combined witness on `Fin 4` separating maximum-adjacency and non-Queyranne orderings. -/
 theorem exists_isMaxAdjacencyOrdering_and_not_fin_four :
     ∃ (c : Sym2 (Fin 4) → ℤ) (v₁ v₂ : Fin 4 ≃ Fin 4),

@@ -161,11 +161,13 @@ def HasSchwartzPropertyP (M : VonNeumannAlgebra H) : Prop :=
   ∀ T : H →L[ℂ] H, ∃ S ∈ M.commutant, ContinuousLinearMapUltraweak.ofCLM S ∈
     closure (ContinuousLinearMapUltraweak.ofCLM ''
       convexHull ℝ {A : H →L[ℂ] H | ∃ u ∈ unitary M, A = u.1 * T * star u.1})
+
 /-- Definitional unfolding of `VonNeumannAlgebra.HasSchwartzPropertyP`. -/
 theorem hasSchwartzPropertyP_def (M : VonNeumannAlgebra H) : M.HasSchwartzPropertyP =
     (∀ T : H →L[ℂ] H, ∃ S ∈ M.commutant, ContinuousLinearMapUltraweak.ofCLM S ∈
       closure (ContinuousLinearMapUltraweak.ofCLM ''
         convexHull ℝ {A : H →L[ℂ] H | ∃ u ∈ unitary M, A = u.1 * T * star u.1})) := rfl
+
 /-- Defining equivalence for `VonNeumannAlgebra.HasSchwartzPropertyP`. -/
 @[grind =] theorem hasSchwartzPropertyP_iff {M : VonNeumannAlgebra H} : M.HasSchwartzPropertyP ↔
     ∀ T : H →L[ℂ] H, ∃ S ∈ M.commutant, ContinuousLinearMapUltraweak.ofCLM S ∈
@@ -180,6 +182,7 @@ def IsSemidiscrete (M : VonNeumannAlgebra H) : Prop :=
       (ψ : CStarMatrix (Fin n) (Fin n) ℂ →CP M), φ.IsContractive ∧ ψ.IsContractive ∧
       φ 1 = 1 ∧ ψ 1 = 1 ∧ ∀ x ∈ F, ∀ p ∈ G,
         ‖⟪p.2, lp.ampliation ℕ 2 ((ψ (φ x) : H →L[ℂ] H) - (x : H →L[ℂ] H)) p.1⟫_ℂ‖ < ε
+
 /-- Definitional unfolding of `VonNeumannAlgebra.IsSemidiscrete`. -/
 theorem isSemidiscrete_def (M : VonNeumannAlgebra H) : M.IsSemidiscrete =
     (∀ (F : Finset M) (G : Finset (lp (fun _ : ℕ ↦ H) 2 × lp (fun _ : ℕ ↦ H) 2)) {ε : ℝ},
@@ -187,6 +190,7 @@ theorem isSemidiscrete_def (M : VonNeumannAlgebra H) : M.IsSemidiscrete =
         (ψ : CStarMatrix (Fin n) (Fin n) ℂ →CP M), φ.IsContractive ∧ ψ.IsContractive ∧
         φ 1 = 1 ∧ ψ 1 = 1 ∧ ∀ x ∈ F, ∀ p ∈ G,
           ‖⟪p.2, lp.ampliation ℕ 2 ((ψ (φ x) : H →L[ℂ] H) - (x : H →L[ℂ] H)) p.1⟫_ℂ‖ < ε) := rfl
+
 /-- Defining equivalence for `VonNeumannAlgebra.IsSemidiscrete`. -/
 @[grind =] theorem isSemidiscrete_iff {M : VonNeumannAlgebra H} : M.IsSemidiscrete ↔
     ∀ (F : Finset M) (G : Finset (lp (fun _ : ℕ ↦ H) 2 × lp (fun _ : ℕ ↦ H) 2)) {ε : ℝ},
@@ -194,6 +198,7 @@ theorem isSemidiscrete_def (M : VonNeumannAlgebra H) : M.IsSemidiscrete =
         (ψ : CStarMatrix (Fin n) (Fin n) ℂ →CP M), φ.IsContractive ∧ ψ.IsContractive ∧
         φ 1 = 1 ∧ ψ 1 = 1 ∧ ∀ x ∈ F, ∀ p ∈ G,
           ‖⟪p.2, lp.ampliation ℕ 2 ((ψ (φ x) : H →L[ℂ] H) - (x : H →L[ℂ] H)) p.1⟫_ℂ‖ < ε := Iff.rfl
+
 /-- On nontrivial `H`, every matrix factorization witnessing `IsSemidiscrete` has $n \ge 1$. -/
 theorem isSemidiscrete_iff_exists_one_le [Nontrivial H] {M : VonNeumannAlgebra H} :
     M.IsSemidiscrete ↔
@@ -229,6 +234,7 @@ def fundamentalGroup {M : VonNeumannAlgebra H} (D : M → ℝ≥0∞) : Set ℝ 
       Nonempty (cornerVonNeumannAlgebra M p.2 (isStarProjection_coe hp) ≃⋆ₐ[ℂ] M)) ∧
     (1 < t → ∃ (p : M) (hp : IsStarProjection p), D p = ENNReal.ofReal t⁻¹ ∧
       Nonempty (cornerVonNeumannAlgebra M p.2 (isStarProjection_coe hp) ≃⋆ₐ[ℂ] M))}
+
 /-- Definitional unfolding of `VonNeumannAlgebra.fundamentalGroup`. -/
 theorem fundamentalGroup_def {M : VonNeumannAlgebra H} (D : M → ℝ≥0∞) : fundamentalGroup D =
     {t : ℝ | 0 < t ∧
@@ -236,6 +242,7 @@ theorem fundamentalGroup_def {M : VonNeumannAlgebra H} (D : M → ℝ≥0∞) : 
         Nonempty (cornerVonNeumannAlgebra M p.2 (isStarProjection_coe hp) ≃⋆ₐ[ℂ] M)) ∧
       (1 < t → ∃ (p : M) (hp : IsStarProjection p), D p = ENNReal.ofReal t⁻¹ ∧
         Nonempty (cornerVonNeumannAlgebra M p.2 (isStarProjection_coe hp) ≃⋆ₐ[ℂ] M))} := rfl
+
 /-- Membership characterization for `VonNeumannAlgebra.fundamentalGroup`. -/
 @[grind =] theorem mem_fundamentalGroup_iff {M : VonNeumannAlgebra H} {D : M → ℝ≥0∞}
     {t : ℝ} : t ∈ fundamentalGroup D ↔ 0 < t ∧
@@ -243,6 +250,7 @@ theorem fundamentalGroup_def {M : VonNeumannAlgebra H} (D : M → ℝ≥0∞) : 
         Nonempty (cornerVonNeumannAlgebra M p.2 (isStarProjection_coe hp) ≃⋆ₐ[ℂ] M)) ∧
       (1 < t → ∃ (p : M) (hp : IsStarProjection p), D p = ENNReal.ofReal t⁻¹ ∧
         Nonempty (cornerVonNeumannAlgebra M p.2 (isStarProjection_coe hp) ≃⋆ₐ[ℂ] M)) := Iff.rfl
+
 /-- For every concrete Type $\mathrm{II}_1$ factor $(M, D)$, $1 \in \mathcal{F}(M)$ (in Lean with
 standard axioms). -/
 theorem one_mem_fundamentalGroup {M : VonNeumannAlgebra H} {D : M → ℝ≥0∞}

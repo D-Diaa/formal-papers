@@ -259,14 +259,19 @@ theorem shearJump_def (f : PiecewiseC4) (c : ℝ) :
 
 @[simp, grind =] theorem shearJump_zero (c : ℝ) : (0 : PiecewiseC4).shearJump c = 0 := by
   simp [shearJump_def]
+
 @[simp, grind =] theorem shearJump_add (f g : PiecewiseC4) (c : ℝ) :
     (f + g).shearJump c = f.shearJump c + g.shearJump c := by simp [shearJump_def]; ring
+
 @[simp, grind =] theorem shearJump_neg (f : PiecewiseC4) (c : ℝ) :
     (-f).shearJump c = -f.shearJump c := by simp [shearJump_def]; ring
+
 @[simp, grind =] theorem shearJump_sub (f g : PiecewiseC4) (c : ℝ) :
     (f - g).shearJump c = f.shearJump c - g.shearJump c := by simp [shearJump_def]; ring
+
 @[simp, grind =] theorem shearJump_smul (r : ℝ) (f : PiecewiseC4) (c : ℝ) :
     (r • f).shearJump c = r * f.shearJump c := by simp [shearJump_def]; ring
+
 @[simp, grind =] theorem shearJump_ofSmooth (v d1 d2 d3 d4 : ℝ → ℝ) (c : ℝ) :
     (ofSmooth v d1 d2 d3 d4).shearJump c = 0 := by simp [shearJump_def]
 
@@ -281,22 +286,29 @@ theorem fourthDerivAt_def (f : PiecewiseC4) (c x : ℝ) :
 
 @[simp, grind =] theorem fourthDerivAt_of_le (f : PiecewiseC4) {c x : ℝ} (h : x ≤ c) :
     f.fourthDerivAt c x = f.deriv4L x := by simp [fourthDerivAt_def, h]
+
 @[simp, grind =] theorem fourthDerivAt_of_gt (f : PiecewiseC4) {c x : ℝ} (h : c < x) :
     f.fourthDerivAt c x = f.deriv4R x := by simp [fourthDerivAt_def, not_le_of_gt h]
+
 @[simp, grind =] theorem fourthDerivAt_zero (c x : ℝ) :
     (0 : PiecewiseC4).fourthDerivAt c x = 0 := by simp [fourthDerivAt_def]
+
 @[simp, grind =] theorem fourthDerivAt_add (f g : PiecewiseC4) (c x : ℝ) :
     (f + g).fourthDerivAt c x = f.fourthDerivAt c x + g.fourthDerivAt c x := by
   by_cases h : x ≤ c <;> simp [fourthDerivAt_def, h]
+
 @[simp, grind =] theorem fourthDerivAt_neg (f : PiecewiseC4) (c x : ℝ) :
     (-f).fourthDerivAt c x = -f.fourthDerivAt c x := by
   by_cases h : x ≤ c <;> simp [fourthDerivAt_def, h]
+
 @[simp, grind =] theorem fourthDerivAt_sub (f g : PiecewiseC4) (c x : ℝ) :
     (f - g).fourthDerivAt c x = f.fourthDerivAt c x - g.fourthDerivAt c x := by
   by_cases h : x ≤ c <;> simp [fourthDerivAt_def, h]
+
 @[simp, grind =] theorem fourthDerivAt_smul (r : ℝ) (f : PiecewiseC4) (c x : ℝ) :
     (r • f).fourthDerivAt c x = r * f.fourthDerivAt c x := by
   by_cases h : x ≤ c <;> simp [fourthDerivAt_def, h]
+
 @[simp, grind =] theorem fourthDerivAt_ofSmooth (v d1 d2 d3 d4 : ℝ → ℝ) (c x : ℝ) :
     (ofSmooth v d1 d2 d3 d4).fourthDerivAt c x = d4 x := by
   by_cases h : x ≤ c <;> simp [fourthDerivAt_def, h]
@@ -606,15 +618,19 @@ noncomputable def trigHyperModeDeriv4 (c1 c2 μ x₀ x : ℝ) : ℝ :=
 theorem trigHyperMode_def (c1 c2 μ x₀ x : ℝ) :
     trigHyperMode c1 c2 μ x₀ x =
       c1 * Real.sin (μ * (x - x₀)) + c2 * Real.sinh (μ * (x - x₀)) := (rfl)
+
 theorem trigHyperModeDeriv1_def (c1 c2 μ x₀ x : ℝ) :
     trigHyperModeDeriv1 c1 c2 μ x₀ x =
       μ * (c1 * Real.cos (μ * (x - x₀)) + c2 * Real.cosh (μ * (x - x₀))) := (rfl)
+
 theorem trigHyperModeDeriv2_def (c1 c2 μ x₀ x : ℝ) :
     trigHyperModeDeriv2 c1 c2 μ x₀ x =
       μ ^ 2 * (-c1 * Real.sin (μ * (x - x₀)) + c2 * Real.sinh (μ * (x - x₀))) := (rfl)
+
 theorem trigHyperModeDeriv3_def (c1 c2 μ x₀ x : ℝ) :
     trigHyperModeDeriv3 c1 c2 μ x₀ x =
       μ ^ 3 * (-c1 * Real.cos (μ * (x - x₀)) + c2 * Real.cosh (μ * (x - x₀))) := (rfl)
+
 theorem trigHyperModeDeriv4_def (c1 c2 μ x₀ x : ℝ) :
     trigHyperModeDeriv4 c1 c2 μ x₀ x =
       μ ^ 4 * (c1 * Real.sin (μ * (x - x₀)) + c2 * Real.sinh (μ * (x - x₀))) := (rfl)
@@ -625,12 +641,16 @@ theorem trigHyperModeDeriv4_def (c1 c2 μ x₀ x : ℝ) :
 
 @[simp, grind =] theorem trigHyperMode_self (c1 c2 μ x₀ : ℝ) :
     trigHyperMode c1 c2 μ x₀ x₀ = 0 := by simp [trigHyperMode_def]
+
 @[simp, grind =] theorem trigHyperModeDeriv1_self (c1 c2 μ x₀ : ℝ) :
     trigHyperModeDeriv1 c1 c2 μ x₀ x₀ = μ * (c1 + c2) := by simp [trigHyperModeDeriv1_def]
+
 @[simp, grind =] theorem trigHyperModeDeriv2_self (c1 c2 μ x₀ : ℝ) :
     trigHyperModeDeriv2 c1 c2 μ x₀ x₀ = 0 := by simp [trigHyperModeDeriv2_def]
+
 @[simp, grind =] theorem trigHyperModeDeriv3_self (c1 c2 μ x₀ : ℝ) :
     trigHyperModeDeriv3 c1 c2 μ x₀ x₀ = μ ^ 3 * (-c1 + c2) := by simp [trigHyperModeDeriv3_def]
+
 /-- Fourth derivative of `trigHyperMode` vanishes at the reference point $x_0$. -/
 theorem trigHyperModeDeriv4_self (c1 c2 μ x₀ : ℝ) :
     trigHyperModeDeriv4 c1 c2 μ x₀ x₀ = 0 := by simp
@@ -692,14 +712,17 @@ noncomputable def piecewiseTrigHyperMode (c1 c2 b1 b2 μ c b : ℝ) : PiecewiseC
     (hx : x ≤ c) :
     (piecewiseTrigHyperMode c1 c2 b1 b2 μ c b).val x = trigHyperMode c1 c2 μ 0 x := by
   simp [piecewiseTrigHyperMode, hx]
+
 @[simp, grind =] theorem piecewiseTrigHyperMode_val_of_gt (c1 c2 b1 b2 μ c b : ℝ) {x : ℝ}
     (hx : c < x) :
     (piecewiseTrigHyperMode c1 c2 b1 b2 μ c b).val x = trigHyperMode b1 b2 μ b x := by
   simp [piecewiseTrigHyperMode, not_le_of_gt hx]
+
 @[simp, grind =] theorem piecewiseTrigHyperMode_deriv2_of_le (c1 c2 b1 b2 μ c b : ℝ) {x : ℝ}
     (hx : x ≤ c) :
     (piecewiseTrigHyperMode c1 c2 b1 b2 μ c b).deriv2 x = trigHyperModeDeriv2 c1 c2 μ 0 x := by
   simp [piecewiseTrigHyperMode, hx]
+
 @[simp, grind =] theorem piecewiseTrigHyperMode_deriv2_of_gt (c1 c2 b1 b2 μ c b : ℝ) {x : ℝ}
     (hx : c < x) :
     (piecewiseTrigHyperMode c1 c2 b1 b2 μ c b).deriv2 x = trigHyperModeDeriv2 b1 b2 μ b x := by

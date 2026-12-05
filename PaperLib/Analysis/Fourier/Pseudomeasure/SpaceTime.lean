@@ -54,6 +54,7 @@ namespace Fourier
 
 private def nonzeroFreq (d : ℕ) [NeZero d] : Fin d → ℤ :=
   fun j ↦ if j = ⟨0, NeZero.pos d⟩ then 1 else 0
+
 private theorem nonzeroFreq_ne_zero (d : ℕ) [NeZero d] : nonzeroFreq d ≠ 0 := fun h ↦ by
   have := congrFun h ⟨0, NeZero.pos d⟩; simp [nonzeroFreq] at this
 
@@ -85,12 +86,14 @@ variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 theorem MemSpaceTimePM.zero (b : ℝ) : MemSpaceTimePM b (0 : NNReal → PeriodicDist d E) :=
   ⟨fun _ ↦ by simp, fun _ ↦ by simpa using aestronglyMeasurable_const,
     ⟨0, by rintro _ ⟨_, _, _, rfl⟩; simp⟩⟩
+
 /-- Negation preserves `MemSpaceTimePM b`. -/
 theorem MemSpaceTimePM.neg {b : ℝ} {f : NNReal → PeriodicDist d E} (hf : MemSpaceTimePM b f) :
     MemSpaceTimePM b (-f) := by
   obtain ⟨h0, hmeas, M, hM⟩ := hf; refine ⟨fun t ↦ by simp [h0 t], fun k ↦ ?_, M, ?_⟩
   · simp only [Pi.neg_apply, fourierCoeffDist_neg]; exact (hmeas k).neg
   · rintro _ ⟨k, hk, t, rfl⟩; simpa using hM ⟨k, hk, t, rfl⟩
+
 /-- Addition preserves `MemSpaceTimePM b`. -/
 theorem MemSpaceTimePM.add {b : ℝ} {f g : NNReal → PeriodicDist d E}
     (hf : MemSpaceTimePM b f) (hg : MemSpaceTimePM b g) : MemSpaceTimePM b (f + g) := by
@@ -102,10 +105,12 @@ theorem MemSpaceTimePM.add {b : ℝ} {f g : NNReal → PeriodicDist d E}
       (norm_add_le (fourierCoeffDist (f t) k) (fourierCoeffDist (g t) k))
       (Real.rpow_nonneg (norm_nonneg (intVec k)) b)
     rw [mul_add] at htri; exact htri.trans (add_le_add (hM₁ ⟨k, hk, t, rfl⟩) (hM₂ ⟨k, hk, t, rfl⟩))
+
 /-- Subtraction preserves `MemSpaceTimePM b`. -/
 theorem MemSpaceTimePM.sub {b : ℝ} {f g : NNReal → PeriodicDist d E}
     (hf : MemSpaceTimePM b f) (hg : MemSpaceTimePM b g) : MemSpaceTimePM b (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
+
 /-- Complex scalar multiplication preserves `MemSpaceTimePM b`. -/
 theorem MemSpaceTimePM.smul {b : ℝ} (c : ℂ) {f : NNReal → PeriodicDist d E}
     (hf : MemSpaceTimePM b f) : MemSpaceTimePM b (c • f) := by
@@ -130,29 +135,44 @@ variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {b : �
 /-- Function-like coercion evaluating `F : SpaceTimePM d E b` at `t : NNReal`. -/
 instance instFunLike : FunLike (SpaceTimePM d E b) NNReal (PeriodicDist d E) :=
   { coe := fun F ↦ F.toFun, coe_injective := fun _ _ h ↦ by ext1; exact h }
+
 @[simp] theorem toFun_eq_coe (F : SpaceTimePM d E b) : F.toFun = F := rfl
+
 @[simp] theorem coe_mk (f) (hf : MemSpaceTimePM b f) : ⇑(⟨f, hf⟩ : SpaceTimePM d E b) = f := rfl
+
 @[simp] theorem fourierCoeffDist_zero_mode (F : SpaceTimePM d E b) (t) :
     fourierCoeffDist (F t) 0 = 0 := F.mem_pm.1 t
+
 /-- Modewise strong measurability on `(0, ∞)` for `F : SpaceTimePM d E b`. -/
 theorem aestronglyMeasurable_fourierCoeffDist (F : SpaceTimePM d E b) (k : Fin d → ℤ) :
     AEStronglyMeasurable (fun t : ℝ ↦ fourierCoeffDist (F (Real.toNNReal t)) k)
       (volume.restrict (Ioi 0)) := F.mem_pm.2.1 k
+
 /-- Zero element of `SpaceTimePM d E b`. -/
 instance instZero : Zero (SpaceTimePM d E b) := ⟨⟨0, .zero b⟩⟩
+
 /-- Addition on `SpaceTimePM d E b`. -/
 instance instAdd : Add (SpaceTimePM d E b) := ⟨fun F G ↦ ⟨F + G, F.mem_pm.add G.mem_pm⟩⟩
+
 /-- Negation on `SpaceTimePM d E b`. -/
 instance instNeg : Neg (SpaceTimePM d E b) := ⟨fun F ↦ ⟨-F, F.mem_pm.neg⟩⟩
+
 /-- Subtraction on `SpaceTimePM d E b`. -/
 instance instSub : Sub (SpaceTimePM d E b) := ⟨fun F G ↦ ⟨F - G, F.mem_pm.sub G.mem_pm⟩⟩
+
 /-- Complex scalar multiplication on `SpaceTimePM d E b`. -/
 instance instSMulComplex : SMul ℂ (SpaceTimePM d E b) := ⟨fun c F ↦ ⟨c • F, F.mem_pm.smul c⟩⟩
+
 @[simp, grind =] theorem zero_apply (t : NNReal) : (0 : SpaceTimePM d E b) t = 0 := rfl
+
 @[simp, grind =] theorem add_apply (F G : SpaceTimePM d E b) (t) : (F + G) t = F t + G t := rfl
+
 @[simp, grind =] theorem neg_apply (F : SpaceTimePM d E b) (t) : (-F) t = -F t := rfl
+
 @[simp, grind =] theorem sub_apply (F G : SpaceTimePM d E b) (t) : (F - G) t = F t - G t := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (F : SpaceTimePM d E b) (t) : (c • F) t = c • F t := rfl
+
 /-- Additive commutative group structure on `SpaceTimePM d E b`. -/
 instance instAddCommGroup : AddCommGroup (SpaceTimePM d E b) :=
   { add_assoc := fun _ _ _ ↦ by ext1; exact add_assoc _ _ _,
@@ -161,6 +181,7 @@ instance instAddCommGroup : AddCommGroup (SpaceTimePM d E b) :=
     add_comm := fun _ _ ↦ by ext1; exact add_comm _ _,
     sub_eq_add_neg := fun _ _ ↦ by ext1; exact sub_eq_add_neg _ _,
     nsmul := nsmulRec, zsmul := zsmulRec }
+
 /-- Complex vector space structure on `SpaceTimePM d E b`. -/
 instance instModuleComplex : Module ℂ (SpaceTimePM d E b) :=
   { one_smul := fun F ↦ by ext1; exact one_smul ℂ F.toFun,
@@ -169,8 +190,10 @@ instance instModuleComplex : Module ℂ (SpaceTimePM d E b) :=
     smul_add := fun c F G ↦ by ext1; exact smul_add c F.toFun G.toFun,
     add_smul := fun a c F ↦ by ext1; exact add_smul a c F.toFun,
     zero_smul := fun F ↦ by ext1; exact zero_smul ℂ F.toFun }
+
 @[simp] theorem real_smul_apply (r : ℝ) (F : SpaceTimePM d E b) (t) : (r • F) t = r • F t := by
   rw [← algebraMap_smul ℂ r F, smul_apply, algebraMap_smul]
+
 /-- Time-slice evaluation of `F : SpaceTimePM d E b` at `t : NNReal` into `ZeroMeanPM d E b`. -/
 def slice (F : SpaceTimePM d E b) (t : NNReal) : ZeroMeanPM d E b where
   toDist := F t
@@ -179,15 +202,22 @@ def slice (F : SpaceTimePM d E b) (t : NNReal) : ZeroMeanPM d E b where
     obtain ⟨M, hM⟩ := F.mem_pm.2.2; refine ⟨max M 0, ?_⟩; rintro _ ⟨k, rfl⟩; dsimp only
     by_cases hk : k = 0; · subst hk; simp
     exact (hM ⟨k, hk, t, rfl⟩).trans (le_max_left M 0)
+
 /-- Definitional characterization of `(F.slice t).toDist`. -/
 theorem toDist_slice_def (F : SpaceTimePM d E b) (t : NNReal) : (F.slice t).toDist = F t := rfl
+
 @[simp, grind =] theorem toDist_slice (F : SpaceTimePM d E b) (t) : (F.slice t).toDist = F t := rfl
+
 @[simp] theorem slice_zero (t : NNReal) : (0 : SpaceTimePM d E b).slice t = 0 := by ext1; rfl
+
 @[simp] theorem slice_add (F G : SpaceTimePM d E b) (t) :
     (F + G).slice t = F.slice t + G.slice t := by ext1; rfl
+
 @[simp] theorem slice_neg (F : SpaceTimePM d E b) (t) : (-F).slice t = -F.slice t := by ext1; rfl
+
 @[simp] theorem slice_sub (F G : SpaceTimePM d E b) (t) :
     (F - G).slice t = F.slice t - G.slice t := by ext1; rfl
+
 @[simp] theorem slice_smul (c : ℂ) (F : SpaceTimePM d E b) (t) :
     (c • F).slice t = c • F.slice t := by ext1; rfl
 end Algebra
@@ -199,14 +229,17 @@ variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {b : �
 instance instNorm : Norm (SpaceTimePM d E b) where
   norm F := sSup { r : ℝ | ∃ (k : Fin d → ℤ) (_ : k ≠ 0) (t : NNReal),
     r = ‖intVec k‖ ^ b * ‖fourierCoeffDist (F t) k‖ }
+
 /-- Definitional formula for the norm on `SpaceTimePM d E b`. -/
 theorem norm_def (F : SpaceTimePM d E b) :
     ‖F‖ = sSup { r : ℝ | ∃ (k : Fin d → ℤ) (_ : k ≠ 0) (t : NNReal),
       r = ‖intVec k‖ ^ b * ‖fourierCoeffDist (F t) k‖ } := rfl
+
 /-- Every nonzero-mode weighted Fourier norm at time `t` is bounded by `‖F‖`. -/
 theorem mul_norm_fourierCoeff_le_norm (F : SpaceTimePM d E b) {k : Fin d → ℤ}
     (hk : k ≠ 0) (t : NNReal) : ‖intVec k‖ ^ b * ‖fourierCoeffDist (F t) k‖ ≤ ‖F‖ :=
   le_csSup F.mem_pm.2.2 ⟨k, hk, t, rfl⟩
+
 /-- Core normed space axioms for `SpaceTimePM d E b`. -/
 protected theorem normedSpaceCore [NeZero d] : NormedSpace.Core ℂ (SpaceTimePM d E b) where
   norm_nonneg F :=
@@ -240,9 +273,11 @@ protected theorem normedSpaceCore [NeZero d] : NormedSpace.Core ℂ (SpaceTimePM
       (Real.rpow_nonneg (norm_nonneg (intVec k)) b)
     rw [mul_add] at h1; exact h1.trans (add_le_add (F.mul_norm_fourierCoeff_le_norm hk t)
       (G.mul_norm_fourierCoeff_le_norm hk t))
+
 /-- Normed additive commutative group structure on `SpaceTimePM d E b`. -/
 instance instNormedAddCommGroup [NeZero d] : NormedAddCommGroup (SpaceTimePM d E b) :=
   .ofCore SpaceTimePM.normedSpaceCore
+
 /-- Complex normed space structure on `SpaceTimePM d E b` (inducing `NormedSpace ℝ`). -/
 instance instNormedSpaceComplex [NeZero d] : NormedSpace ℂ (SpaceTimePM d E b) :=
   .ofCore SpaceTimePM.normedSpaceCore
@@ -261,6 +296,7 @@ variable [NeZero d]
 /-- Every time-slice `F.slice t` of `F : SpaceTimePM d E b` has `ZeroMeanPM` norm at most `‖F‖`. -/
 theorem SpaceTimePM.norm_slice_le (F : SpaceTimePM d E b) (t : NNReal) : ‖F.slice t‖ ≤ ‖F‖ :=
   (norm_zeroMeanPM_le_iff (norm_nonneg F)).2 fun _ hk ↦ F.mul_norm_fourierCoeff_le_norm hk t
+
 /-- Interchange of suprema: `‖F‖` equals the supremum over `t : NNReal` of `‖F.slice t‖`. -/
 theorem SpaceTimePM.norm_eq_sSup_norm_slice (F : SpaceTimePM d E b) :
     ‖F‖ = sSup (range fun t : NNReal ↦ ‖F.slice t‖) := by
@@ -377,12 +413,14 @@ variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 /-- Zero trajectory belongs to `MemSpaceTimeZ c`. -/
 theorem MemSpaceTimeZ.zero (c : ℝ) : MemSpaceTimeZ c (0 : NNReal → PeriodicDist d E) :=
   ⟨fun _ ↦ by simp, fun _ _ ↦ integrableOn_zero, ⟨0, by rintro _ ⟨_, _, rfl⟩; simp⟩⟩
+
 /-- Negation preserves `MemSpaceTimeZ c`. -/
 theorem MemSpaceTimeZ.neg {c : ℝ} {f : NNReal → PeriodicDist d E} (hf : MemSpaceTimeZ c f) :
     MemSpaceTimeZ c (-f) := by
   obtain ⟨h0, hint, M, hM⟩ := hf
   refine ⟨fun t ↦ by simp [h0 t], fun k hk ↦ by simpa using (hint k hk).neg, M, ?_⟩
   rintro _ ⟨k, hk, rfl⟩; simpa using hM ⟨k, hk, rfl⟩
+
 /-- Addition preserves `MemSpaceTimeZ c`. -/
 theorem MemSpaceTimeZ.add {c : ℝ} {f g : NNReal → PeriodicDist d E}
     (hf : MemSpaceTimeZ c f) (hg : MemSpaceTimeZ c g) : MemSpaceTimeZ c (f + g) := by
@@ -396,10 +434,12 @@ theorem MemSpaceTimeZ.add {c : ℝ} {f g : NNReal → PeriodicDist d E}
     ((integral_add h1 h2).trans_le (add_le_add (hM₁ ⟨k, hk, rfl⟩) (hM₂ ⟨k, hk, rfl⟩)))
   dsimp only [Pi.add_apply]; rw [fourierCoeffDist_add, ← mul_add]
   exact mul_le_mul_of_nonneg_left (norm_add_le _ _) (Real.rpow_nonneg (norm_nonneg _) c)
+
 /-- Subtraction preserves `MemSpaceTimeZ c`. -/
 theorem MemSpaceTimeZ.sub {c : ℝ} {f g : NNReal → PeriodicDist d E}
     (hf : MemSpaceTimeZ c f) (hg : MemSpaceTimeZ c g) : MemSpaceTimeZ c (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
+
 /-- Complex scalar multiplication preserves `MemSpaceTimeZ c`. -/
 theorem MemSpaceTimeZ.smul {c : ℝ} (α : ℂ) {f : NNReal → PeriodicDist d E}
     (hf : MemSpaceTimeZ c f) : MemSpaceTimeZ c (α • f) := by
@@ -427,29 +467,44 @@ variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {c : �
 /-- Function-like coercion evaluating `F : SpaceTimeZ d E c` at `t : NNReal`. -/
 instance instFunLike : FunLike (SpaceTimeZ d E c) NNReal (PeriodicDist d E) :=
   { coe := fun F ↦ F.toFun, coe_injective := fun _ _ h ↦ by ext1; exact h }
+
 @[simp] theorem toFun_eq_coe (F : SpaceTimeZ d E c) : F.toFun = F := rfl
+
 @[simp] theorem coe_mk (f) (hf : MemSpaceTimeZ c f) : ⇑(⟨f, hf⟩ : SpaceTimeZ d E c) = f := rfl
+
 @[simp] theorem fourierCoeffDist_zero_mode (F : SpaceTimeZ d E c) (t) :
     fourierCoeffDist (F t) 0 = 0 := F.mem_z.1 t
+
 /-- Modewise Bochner integrability on `(0, ∞)` of every nonzero mode of `F : SpaceTimeZ d E c`. -/
 theorem integrableOn_fourierCoeffDist (F : SpaceTimeZ d E c) {k : Fin d → ℤ} (hk : k ≠ 0) :
     IntegrableOn (fun t : ℝ ↦ fourierCoeffDist (F (Real.toNNReal t)) k) (Ioi 0) volume :=
   F.mem_z.2.1 k hk
+
 /-- Zero element of `SpaceTimeZ d E c`. -/
 instance instZero : Zero (SpaceTimeZ d E c) := ⟨⟨0, .zero c⟩⟩
+
 /-- Addition on `SpaceTimeZ d E c`. -/
 instance instAdd : Add (SpaceTimeZ d E c) := ⟨fun F G ↦ ⟨F + G, F.mem_z.add G.mem_z⟩⟩
+
 /-- Negation on `SpaceTimeZ d E c`. -/
 instance instNeg : Neg (SpaceTimeZ d E c) := ⟨fun F ↦ ⟨-F, F.mem_z.neg⟩⟩
+
 /-- Subtraction on `SpaceTimeZ d E c`. -/
 instance instSub : Sub (SpaceTimeZ d E c) := ⟨fun F G ↦ ⟨F - G, F.mem_z.sub G.mem_z⟩⟩
+
 /-- Complex scalar multiplication on `SpaceTimeZ d E c`. -/
 instance instSMulComplex : SMul ℂ (SpaceTimeZ d E c) := ⟨fun α F ↦ ⟨α • F, F.mem_z.smul α⟩⟩
+
 @[simp, grind =] theorem zero_apply (t : NNReal) : (0 : SpaceTimeZ d E c) t = 0 := rfl
+
 @[simp, grind =] theorem add_apply (F G : SpaceTimeZ d E c) (t) : (F + G) t = F t + G t := rfl
+
 @[simp, grind =] theorem neg_apply (F : SpaceTimeZ d E c) (t) : (-F) t = -F t := rfl
+
 @[simp, grind =] theorem sub_apply (F G : SpaceTimeZ d E c) (t) : (F - G) t = F t - G t := rfl
+
 @[simp, grind =] theorem smul_apply (α : ℂ) (F : SpaceTimeZ d E c) (t) : (α • F) t = α • F t := rfl
+
 /-- Additive commutative group structure on `SpaceTimeZ d E c`. -/
 instance instAddCommGroup : AddCommGroup (SpaceTimeZ d E c) :=
   { add_assoc := fun _ _ _ ↦ by ext1; exact add_assoc _ _ _,
@@ -458,6 +513,7 @@ instance instAddCommGroup : AddCommGroup (SpaceTimeZ d E c) :=
     add_comm := fun _ _ ↦ by ext1; exact add_comm _ _,
     sub_eq_add_neg := fun _ _ ↦ by ext1; exact sub_eq_add_neg _ _,
     nsmul := nsmulRec, zsmul := zsmulRec }
+
 /-- Complex vector space structure on `SpaceTimeZ d E c`. -/
 instance instModuleComplex : Module ℂ (SpaceTimeZ d E c) :=
   { one_smul := fun F ↦ by ext1; exact one_smul ℂ F.toFun,
@@ -466,6 +522,7 @@ instance instModuleComplex : Module ℂ (SpaceTimeZ d E c) :=
     smul_add := fun α F G ↦ by ext1; exact smul_add α F.toFun G.toFun,
     add_smul := fun a b F ↦ by ext1; exact add_smul a b F.toFun,
     zero_smul := fun F ↦ by ext1; exact zero_smul ℂ F.toFun }
+
 @[simp] theorem real_smul_apply (r : ℝ) (F : SpaceTimeZ d E c) (t) : (r • F) t = r • F t := by
   rw [← algebraMap_smul ℂ r F, smul_apply, algebraMap_smul]
 end Algebra
@@ -477,10 +534,12 @@ variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {c : �
 instance instNorm : Norm (SpaceTimeZ d E c) where
   norm F := sSup { r : ℝ | ∃ (k : Fin d → ℤ) (_ : k ≠ 0),
     r = ∫ t in Ioi (0 : ℝ), ‖intVec k‖ ^ c * ‖fourierCoeffDist (F (Real.toNNReal t)) k‖ }
+
 /-- Definitional formula for the norm on `SpaceTimeZ d E c`. -/
 theorem norm_def (F : SpaceTimeZ d E c) :
     ‖F‖ = sSup { r : ℝ | ∃ (k : Fin d → ℤ) (_ : k ≠ 0),
       r = ∫ t in Ioi (0 : ℝ), ‖intVec k‖ ^ c * ‖fourierCoeffDist (F (Real.toNNReal t)) k‖ } := rfl
+
 /-- Core seminormed space axioms for `SpaceTimeZ d E c`. -/
 protected theorem seminormedSpaceCore [NeZero d] : SeminormedSpace.Core ℂ (SpaceTimeZ d E c) where
   norm_nonneg F := (integral_nonneg fun _ ↦ by positivity).trans
@@ -513,9 +572,11 @@ protected theorem seminormedSpaceCore [NeZero d] : SeminormedSpace.Core ℂ (Spa
       (add_le_add (le_csSup F.mem_z.2.2 ⟨k, hk, rfl⟩) (le_csSup G.mem_z.2.2 ⟨k, hk, rfl⟩)))
     dsimp only [Pi.add_apply]; rw [add_apply, fourierCoeffDist_add, ← mul_add]
     exact mul_le_mul_of_nonneg_left (norm_add_le _ _) (Real.rpow_nonneg (norm_nonneg _) c)
+
 /-- Seminormed additive commutative group structure on `SpaceTimeZ d E c`. -/
 instance instSeminormedAddCommGroup [NeZero d] : SeminormedAddCommGroup (SpaceTimeZ d E c) :=
   .ofCore SpaceTimeZ.seminormedSpaceCore
+
 /-- Complex normed space structure on `SpaceTimeZ d E c` (inducing `NormedSpace ℝ`). -/
 instance instNormedSpaceComplex [NeZero d] : NormedSpace ℂ (SpaceTimeZ d E c) where
   norm_smul_le α F := (SpaceTimeZ.seminormedSpaceCore.norm_smul α F).le
@@ -529,6 +590,7 @@ theorem integral_mul_norm_fourierCoeff_le_norm (F : SpaceTimeZ d E c) {k : Fin d
     (hk : k ≠ 0) :
     (∫ t in Ioi (0 : ℝ), ‖intVec k‖ ^ c * ‖fourierCoeffDist (F (Real.toNNReal t)) k‖) ≤ ‖F‖ :=
   le_csSup F.mem_z.2.2 ⟨k, hk, rfl⟩
+
 /-- Upper-bound characterization of `‖F‖` on `SpaceTimeZ d E c` for `0 ≤ M`. -/
 theorem norm_spaceTimeZ_le_iff {M : ℝ} {F : SpaceTimeZ d E c} (hM : 0 ≤ M) :
     ‖F‖ ≤ M ↔ ∀ k : Fin d → ℤ, k ≠ 0 →
@@ -557,58 +619,87 @@ variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {b c :
 /-- Function-like coercion evaluating `F : SpaceTimePMZ d E b c` at `t : NNReal`. -/
 instance instFunLike : FunLike (SpaceTimePMZ d E b c) NNReal (PeriodicDist d E) :=
   { coe := fun F ↦ F.toFun, coe_injective := fun _ _ h ↦ by ext1; exact h }
+
 @[simp] theorem toFun_eq_coe (F : SpaceTimePMZ d E b c) : F.toFun = F := rfl
+
 @[simp] theorem coe_mk (f) (hpm : MemSpaceTimePM b f) (hz : MemSpaceTimeZ c f) :
     ⇑(⟨f, hpm, hz⟩ : SpaceTimePMZ d E b c) = f := rfl
+
 /-- Canonical projection from `SpaceTimePMZ d E b c` into `SpaceTimePM d E b`. -/
 def toSpaceTimePM (F : SpaceTimePMZ d E b c) : SpaceTimePM d E b := ⟨F, F.mem_pm⟩
+
 /-- Canonical projection from `SpaceTimePMZ d E b c` into `SpaceTimeZ d E c`. -/
 def toSpaceTimeZ (F : SpaceTimePMZ d E b c) : SpaceTimeZ d E c := ⟨F, F.mem_z⟩
+
 @[simp] theorem coe_toSpaceTimePM (F : SpaceTimePMZ d E b c) : ⇑F.toSpaceTimePM = F := rfl
+
 @[simp] theorem coe_toSpaceTimeZ (F : SpaceTimePMZ d E b c) : ⇑F.toSpaceTimeZ = F := rfl
+
 /-- Injectivity of the projection `toSpaceTimePM`. -/
 theorem toSpaceTimePM_injective :
     Function.Injective (toSpaceTimePM (d := d) (E := E) (b := b) (c := c)) :=
   fun _ _ h ↦ SpaceTimePMZ.ext (congrArg SpaceTimePM.toFun h)
+
 @[simp] theorem fourierCoeffDist_zero_mode (F : SpaceTimePMZ d E b c) (t) :
     fourierCoeffDist (F t) 0 = 0 := F.mem_pm.1 t
+
 /-- Zero element of `SpaceTimePMZ d E b c`. -/
 instance instZero : Zero (SpaceTimePMZ d E b c) := ⟨⟨0, .zero b, .zero c⟩⟩
+
 /-- Addition on `SpaceTimePMZ d E b c`. -/
 instance instAdd : Add (SpaceTimePMZ d E b c) :=
   ⟨fun F G ↦ ⟨F + G, F.mem_pm.add G.mem_pm, F.mem_z.add G.mem_z⟩⟩
+
 /-- Negation on `SpaceTimePMZ d E b c`. -/
 instance instNeg : Neg (SpaceTimePMZ d E b c) := ⟨fun F ↦ ⟨-F, F.mem_pm.neg, F.mem_z.neg⟩⟩
+
 /-- Subtraction on `SpaceTimePMZ d E b c`. -/
 instance instSub : Sub (SpaceTimePMZ d E b c) :=
   ⟨fun F G ↦ ⟨F - G, F.mem_pm.sub G.mem_pm, F.mem_z.sub G.mem_z⟩⟩
+
 /-- Complex scalar multiplication on `SpaceTimePMZ d E b c`. -/
 instance instSMulComplex : SMul ℂ (SpaceTimePMZ d E b c) :=
   ⟨fun α F ↦ ⟨α • F, F.mem_pm.smul α, F.mem_z.smul α⟩⟩
+
 @[simp, grind =] theorem zero_apply (t : NNReal) : (0 : SpaceTimePMZ d E b c) t = 0 := rfl
+
 @[simp, grind =] theorem add_apply (F G : SpaceTimePMZ d E b c) (t) : (F + G) t = F t + G t := rfl
+
 @[simp, grind =] theorem neg_apply (F : SpaceTimePMZ d E b c) (t) : (-F) t = -F t := rfl
+
 @[simp, grind =] theorem sub_apply (F G : SpaceTimePMZ d E b c) (t) : (F - G) t = F t - G t := rfl
+
 @[simp, grind =] theorem smul_apply (α : ℂ) (F : SpaceTimePMZ d E b c) (t) :
     (α • F) t = α • F t := rfl
+
 @[simp] theorem toSpaceTimePM_zero : (0 : SpaceTimePMZ d E b c).toSpaceTimePM = 0 := rfl
+
 @[simp] theorem toSpaceTimePM_add (F G : SpaceTimePMZ d E b c) :
     (F + G).toSpaceTimePM = F.toSpaceTimePM + G.toSpaceTimePM := rfl
+
 @[simp] theorem toSpaceTimePM_neg (F : SpaceTimePMZ d E b c) :
     (-F).toSpaceTimePM = -F.toSpaceTimePM := rfl
+
 @[simp] theorem toSpaceTimePM_sub (F G : SpaceTimePMZ d E b c) :
     (F - G).toSpaceTimePM = F.toSpaceTimePM - G.toSpaceTimePM := rfl
+
 @[simp] theorem toSpaceTimePM_smul (α : ℂ) (F : SpaceTimePMZ d E b c) :
     (α • F).toSpaceTimePM = α • F.toSpaceTimePM := rfl
+
 @[simp] theorem toSpaceTimeZ_zero : (0 : SpaceTimePMZ d E b c).toSpaceTimeZ = 0 := rfl
+
 @[simp] theorem toSpaceTimeZ_add (F G : SpaceTimePMZ d E b c) :
     (F + G).toSpaceTimeZ = F.toSpaceTimeZ + G.toSpaceTimeZ := rfl
+
 @[simp] theorem toSpaceTimeZ_neg (F : SpaceTimePMZ d E b c) :
     (-F).toSpaceTimeZ = -F.toSpaceTimeZ := rfl
+
 @[simp] theorem toSpaceTimeZ_sub (F G : SpaceTimePMZ d E b c) :
     (F - G).toSpaceTimeZ = F.toSpaceTimeZ - G.toSpaceTimeZ := rfl
+
 @[simp] theorem toSpaceTimeZ_smul (α : ℂ) (F : SpaceTimePMZ d E b c) :
     (α • F).toSpaceTimeZ = α • F.toSpaceTimeZ := rfl
+
 /-- Additive commutative group structure on `SpaceTimePMZ d E b c`. -/
 instance instAddCommGroup : AddCommGroup (SpaceTimePMZ d E b c) :=
   { add_assoc := fun _ _ _ ↦ by ext1; exact add_assoc _ _ _,
@@ -617,6 +708,7 @@ instance instAddCommGroup : AddCommGroup (SpaceTimePMZ d E b c) :=
     add_comm := fun _ _ ↦ by ext1; exact add_comm _ _,
     sub_eq_add_neg := fun _ _ ↦ by ext1; exact sub_eq_add_neg _ _,
     nsmul := nsmulRec, zsmul := zsmulRec }
+
 /-- Complex vector space structure on `SpaceTimePMZ d E b c`. -/
 instance instModuleComplex : Module ℂ (SpaceTimePMZ d E b c) :=
   { one_smul := fun F ↦ by ext1; exact one_smul ℂ F.toFun,
@@ -625,6 +717,7 @@ instance instModuleComplex : Module ℂ (SpaceTimePMZ d E b c) :=
     smul_add := fun α F G ↦ by ext1; exact smul_add α F.toFun G.toFun,
     add_smul := fun c₁ c₂ F ↦ by ext1; exact add_smul c₁ c₂ F.toFun,
     zero_smul := fun F ↦ by ext1; exact zero_smul ℂ F.toFun }
+
 @[simp] theorem real_smul_apply (r : ℝ) (F : SpaceTimePMZ d E b c) (t) : (r • F) t = r • F t := by
   rw [← algebraMap_smul ℂ r F, smul_apply, algebraMap_smul]
 end Algebra
@@ -634,9 +727,11 @@ variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {b c :
 /-- Combined intersection norm `‖F‖ = ‖F.toSpaceTimePM‖ + ‖F.toSpaceTimeZ‖`. -/
 instance instNorm : Norm (SpaceTimePMZ d E b c) where
   norm F := ‖F.toSpaceTimePM‖ + ‖F.toSpaceTimeZ‖
+
 /-- Definitional formula for the combined norm on `SpaceTimePMZ d E b c`. -/
 theorem norm_def (F : SpaceTimePMZ d E b c) :
     ‖F‖ = ‖F.toSpaceTimePM‖ + ‖F.toSpaceTimeZ‖ := rfl
+
 /-- Core normed space axioms for `SpaceTimePMZ d E b c`. -/
 protected theorem normedSpaceCore [NeZero d] : NormedSpace.Core ℂ (SpaceTimePMZ d E b c) where
   norm_nonneg F := add_nonneg (norm_nonneg F.toSpaceTimePM) (norm_nonneg F.toSpaceTimeZ)
@@ -648,9 +743,11 @@ protected theorem normedSpaceCore [NeZero d] : NormedSpace.Core ℂ (SpaceTimePM
   norm_triangle F G := by
     rw [norm_def, norm_def, norm_def, add_add_add_comm, toSpaceTimePM_add, toSpaceTimeZ_add]
     exact add_le_add (norm_add_le _ _) (norm_add_le _ _)
+
 /-- Normed additive commutative group structure on `SpaceTimePMZ d E b c`. -/
 instance instNormedAddCommGroup [NeZero d] : NormedAddCommGroup (SpaceTimePMZ d E b c) :=
   .ofCore SpaceTimePMZ.normedSpaceCore
+
 /-- Complex normed space structure on `SpaceTimePMZ d E b c` (inducing `NormedSpace ℝ`). -/
 instance instNormedSpaceComplex [NeZero d] : NormedSpace ℂ (SpaceTimePMZ d E b c) :=
   .ofCore SpaceTimePMZ.normedSpaceCore
@@ -662,23 +759,28 @@ variable {d : ℕ} [NeZero d] {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 /-- The projection `toSpaceTimePM` is norm-contractive: `‖F.toSpaceTimePM‖ ≤ ‖F‖`. -/
 theorem norm_toSpaceTimePM_le (F : SpaceTimePMZ d E b c) : ‖F.toSpaceTimePM‖ ≤ ‖F‖ := by
   linarith [SpaceTimePMZ.norm_def F, norm_nonneg F.toSpaceTimeZ]
+
 /-- The projection `toSpaceTimeZ` is norm-contractive: `‖F.toSpaceTimeZ‖ ≤ ‖F‖`. -/
 theorem norm_toSpaceTimeZ_le (F : SpaceTimePMZ d E b c) : ‖F.toSpaceTimeZ‖ ≤ ‖F‖ := by
   linarith [SpaceTimePMZ.norm_def F, norm_nonneg F.toSpaceTimePM]
+
 /-- Continuous $\mathbb{C}$-linear projection `SpaceTimePMZ d E b c →L[ℂ] SpaceTimePM d E b`. -/
 def SpaceTimePMZ.toSpaceTimePMCLM : SpaceTimePMZ d E b c →L[ℂ] SpaceTimePM d E b :=
   LinearMap.mkContinuous
     { toFun := SpaceTimePMZ.toSpaceTimePM, map_add' := SpaceTimePMZ.toSpaceTimePM_add,
       map_smul' := SpaceTimePMZ.toSpaceTimePM_smul }
     1 fun F ↦ by simpa using norm_toSpaceTimePM_le F
+
 @[simp] theorem SpaceTimePMZ.toSpaceTimePMCLM_apply (F : SpaceTimePMZ d E b c) :
     SpaceTimePMZ.toSpaceTimePMCLM F = F.toSpaceTimePM := rfl
+
 /-- Continuous $\mathbb{C}$-linear projection `SpaceTimePMZ d E b c →L[ℂ] SpaceTimeZ d E c`. -/
 def SpaceTimePMZ.toSpaceTimeZCLM : SpaceTimePMZ d E b c →L[ℂ] SpaceTimeZ d E c :=
   LinearMap.mkContinuous
     { toFun := SpaceTimePMZ.toSpaceTimeZ, map_add' := SpaceTimePMZ.toSpaceTimeZ_add,
       map_smul' := SpaceTimePMZ.toSpaceTimeZ_smul }
     1 fun F ↦ by simpa using norm_toSpaceTimeZ_le F
+
 @[simp] theorem SpaceTimePMZ.toSpaceTimeZCLM_apply (F : SpaceTimePMZ d E b c) :
     SpaceTimePMZ.toSpaceTimeZCLM F = F.toSpaceTimeZ := rfl
 
@@ -842,6 +944,7 @@ theorem SpaceTimePMZ.norm_toSpaceTimePM_ofModeTraj_le {M₁ : ℝ}
     ‖(SpaceTimePMZ.ofModeTraj hb uHat h0 hmeas hpm hz).toSpaceTimePM‖ ≤ max 0 M₁ :=
   (norm_spaceTimePM_le_iff (le_max_left 0 M₁)).2 fun k hk t ↦ by
     simpa using (hM₁ k hk t).trans (le_max_right 0 M₁)
+
 /-- Upper bound `‖F.toSpaceTimeZ‖ ≤ M₂` for `F = SpaceTimePMZ.ofModeTraj ...`. -/
 theorem SpaceTimePMZ.norm_toSpaceTimeZ_ofModeTraj_le {M₂ : ℝ≥0}
     (hM₂ : ∀ k : Fin d → ℤ, k ≠ 0 →
@@ -856,6 +959,7 @@ theorem SpaceTimePMZ.norm_toSpaceTimeZ_ofModeTraj_le {M₂ : ℝ≥0}
     (Eventually.of_forall fun _ ↦ by positivity) hint.aestronglyMeasurable]
   exact (ENNReal.toReal_mono ENNReal.coe_ne_top (by simpa [F] using hM₂ k hk)).trans_eq
     (ENNReal.coe_toReal M₂)
+
 /-- Combined norm bound `‖F‖ ≤ max 0 M₁ + M₂` for `F = SpaceTimePMZ.ofModeTraj ...`. -/
 theorem SpaceTimePMZ.norm_ofModeTraj_le {M₁ : ℝ} {M₂ : ℝ≥0}
     (hM₁ : ∀ k : Fin d → ℤ, k ≠ 0 → ∀ t : NNReal, ‖intVec k‖ ^ b * ‖uHat t k‖ ≤ M₁)
@@ -928,10 +1032,12 @@ def heatSemigroupTraj {μ b : ℝ} (hμ : 0 < μ) (v₀ : ZeroMeanPM d E b) :
 /-- Definitional evaluation of `heatSemigroupTraj hμ v₀` at time `t : NNReal`. -/
 theorem heatSemigroupTraj_def {μ b : ℝ} (hμ : 0 < μ) (v₀ : ZeroMeanPM d E b) (t : NNReal) :
     heatSemigroupTraj hμ v₀ t = periodicHeatDist hμ.le t.coe_nonneg v₀.toDist := rfl
+
 /-- At `t = 0`, `heatSemigroupTraj hμ v₀ 0` recovers the initial distribution `v₀.toDist`. -/
 @[simp] theorem heatSemigroupTraj_zero {μ b : ℝ} (hμ : 0 < μ) (v₀ : ZeroMeanPM d E b) :
     heatSemigroupTraj hμ v₀ 0 = v₀.toDist :=
   PeriodicDist.ext_fourierCoeff fun k ↦ by simp [heatSemigroupTraj_def]
+
 /-- Fourier coefficients of `heatSemigroupTraj hμ v₀ t` decay via
 `exp (-μ * t * ‖intVec k‖ ^ 2)`. -/
 @[simp] theorem fourierCoeffDist_heatSemigroupTraj {μ b : ℝ} (hμ : 0 < μ)

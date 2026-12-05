@@ -33,55 +33,73 @@ variable {P : Type*}
 
 /-- Rule $\mathsf{r}_{19}$: $\varnothing \triangleright \{{\circ}\bot\}$. -/
 @[expose] def ppRule19 : SetSetRule ppLang P := ⟨∅, {ppCons ppBot}⟩
+
 /-- Rule $\mathsf{r}_{20}$: $\varnothing \triangleright \{{\circ}\top\}$. -/
 @[expose] def ppRule20 : SetSetRule ppLang P := ⟨∅, {ppCons ppTop}⟩
+
 /-- Rule $\mathsf{r}_{21}$: $\varnothing \triangleright \{{\circ}{\circ}p\}$. -/
 @[expose] def ppRule21 (p : P) : SetSetRule ppLang P := ⟨∅, {ppCons (ppCons (Term.var p))}⟩
+
 /-- Rule $\mathsf{r}_{22}$: $\{{\circ}p\} \triangleright \{{\circ}{\sim}p\}$. -/
 @[expose] def ppRule22 (p : P) : SetSetRule ppLang P :=
   ⟨{ppCons (Term.var p)}, {ppCons (ppNeg (Term.var p))}⟩
+
 /-- Rule $\mathsf{r}_{23}$: $\{{\circ}{\sim}p\} \triangleright \{{\circ}p\}$. -/
 @[expose] def ppRule23 (p : P) : SetSetRule ppLang P :=
   ⟨{ppCons (ppNeg (Term.var p))}, {ppCons (Term.var p)}⟩
+
 /-- Rule $\mathsf{r}_{24}$: $\{{\circ}p\} \triangleright \{p, {\sim}p\}$. -/
 @[expose] def ppRule24 (p : P) : SetSetRule ppLang P :=
   ⟨{ppCons (Term.var p)}, {Term.var p, ppNeg (Term.var p)}⟩
+
 /-- Rule $\mathsf{r}_{25}$: $\{{\circ}p, p, {\sim}p\} \triangleright \varnothing$. -/
 @[expose] def ppRule25 (p : P) : SetSetRule ppLang P :=
   ⟨{ppCons (Term.var p), Term.var p, ppNeg (Term.var p)}, ∅⟩
+
 /-- Rule $\mathsf{r}_{26}$: $\{{\circ}p\} \triangleright \{{\circ}(p \land q), p\}$. -/
 @[expose] def ppRule26 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (Term.var p)}, {ppCons (ppAnd (Term.var p) (Term.var q)), Term.var p}⟩
+
 /-- Rule $\mathsf{r}_{27}$: $\{{\circ}q\} \triangleright \{{\circ}(p \land q), q\}$. -/
 @[expose] def ppRule27 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (Term.var q)}, {ppCons (ppAnd (Term.var p) (Term.var q)), Term.var q}⟩
+
 /-- Rule $\mathsf{r}_{28}$: $\{{\circ}(p \land q), q\} \triangleright \{{\circ}p\}$. -/
 @[expose] def ppRule28 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (ppAnd (Term.var p) (Term.var q)), Term.var q}, {ppCons (Term.var p)}⟩
+
 /-- Rule $\mathsf{r}_{29}$: $\{{\circ}(p \land q), p\} \triangleright \{{\circ}q\}$. -/
 @[expose] def ppRule29 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (ppAnd (Term.var p) (Term.var q)), Term.var p}, {ppCons (Term.var q)}⟩
+
 /-- Rule $\mathsf{r}_{30}$: $\{{\circ}p, {\circ}q\} \triangleright \{{\circ}(p \land q)\}$. -/
 @[expose] def ppRule30 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (Term.var p), ppCons (Term.var q)}, {ppCons (ppAnd (Term.var p) (Term.var q))}⟩
+
 /-- Rule $\mathsf{r}_{31}$: $\{{\circ}(p \land q)\} \triangleright \{{\circ}p, {\circ}q\}$. -/
 @[expose] def ppRule31 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (ppAnd (Term.var p) (Term.var q))}, {ppCons (Term.var p), ppCons (Term.var q)}⟩
+
 /-- Rule $\mathsf{r}_{32}$: $\{{\circ}p, {\circ}q\} \triangleright \{{\circ}(p \lor q)\}$. -/
 @[expose] def ppRule32 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (Term.var p), ppCons (Term.var q)}, {ppCons (ppOr (Term.var p) (Term.var q))}⟩
+
 /-- Rule $\mathsf{r}_{33}$: $\{{\circ}(p \lor q)\} \triangleright \{{\circ}p, {\circ}q\}$. -/
 @[expose] def ppRule33 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (ppOr (Term.var p) (Term.var q))}, {ppCons (Term.var p), ppCons (Term.var q)}⟩
+
 /-- Rule $\mathsf{r}_{34}$: $\{{\circ}p, p\} \triangleright \{{\circ}(p \lor q)\}$. -/
 @[expose] def ppRule34 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (Term.var p), Term.var p}, {ppCons (ppOr (Term.var p) (Term.var q))}⟩
+
 /-- Rule $\mathsf{r}_{35}$: $\{{\circ}q, q\} \triangleright \{{\circ}(p \lor q)\}$. -/
 @[expose] def ppRule35 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (Term.var q), Term.var q}, {ppCons (ppOr (Term.var p) (Term.var q))}⟩
+
 /-- Rule $\mathsf{r}_{36}$: $\{{\circ}(p \lor q)\} \triangleright \{{\circ}p, q\}$. -/
 @[expose] def ppRule36 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (ppOr (Term.var p) (Term.var q))}, {ppCons (Term.var p), Term.var q}⟩
+
 /-- Rule $\mathsf{r}_{37}$: $\{{\circ}(p \lor q)\} \triangleright \{{\circ}q, p\}$. -/
 @[expose] def ppRule37 (p q : P) : SetSetRule ppLang P :=
   ⟨{ppCons (ppOr (Term.var p) (Term.var q))}, {ppCons (Term.var q), Term.var p}⟩

@@ -220,16 +220,21 @@ def finCastLinearEquiv {a b : ℕ} (h : a = b) : (Fin a → ZMod 2) ≃ₗ[ZMod 
 
 @[simp, grind =] lemma finCastLinearEquiv_apply {a b : ℕ} (h : a = b) (z : Fin a → ZMod 2)
     (i : Fin b) : finCastLinearEquiv h z i = z (Fin.cast h.symm i) := rfl
+
 @[simp, grind =] lemma finCastLinearEquiv_symm {a b : ℕ} (h : a = b) :
     (finCastLinearEquiv h).symm = finCastLinearEquiv h.symm := rfl
+
 lemma finCastLinearEquiv_symm_apply {a b : ℕ} (h : a = b) (z : Fin b → ZMod 2) (i : Fin a) :
     (finCastLinearEquiv h).symm z i = z (Fin.cast h i) := rfl
+
 @[simp, grind =] lemma dotProduct_finCastLinearEquiv {a b : ℕ} (h : a = b) (z w : Fin a → ZMod 2) :
     dotProduct (finCastLinearEquiv h z) (finCastLinearEquiv h w) = dotProduct z w := by subst h; rfl
+
 lemma walshHadamardInt_comp_finCastLinearEquiv {a b : ℕ} (h : a = b)
     (g : (Fin b → ZMod 2) → ZMod 2) (ω : Fin a → ZMod 2) :
     walshHadamardInt (fun x ↦ g (finCastLinearEquiv h x)) ω =
       walshHadamardInt g (finCastLinearEquiv h ω) := by subst h; rfl
+
 lemma isBentZMod2_comp_finCastLinearEquiv_iff {a b : ℕ} (h : a = b)
     (g : (Fin b → ZMod 2) → ZMod 2) :
     IsBentZMod2 (fun x ↦ g (finCastLinearEquiv h x)) ↔ IsBentZMod2 g := by subst h; rfl
@@ -247,14 +252,19 @@ def blockSplitEquiv (p q : ℕ) :
 
 lemma blockSplitEquiv_def (p q : ℕ) (xy : (Fin p → ZMod 2) × (Fin q → ZMod 2)) :
     blockSplitEquiv p q xy = Fin.addCases xy.1 xy.2 := rfl
+
 lemma blockSplitEquiv_symm_def (p q : ℕ) (z : Fin (p + q) → ZMod 2) :
     (blockSplitEquiv p q).symm z = (fun i ↦ z (Fin.castAdd q i), fun j ↦ z (Fin.natAdd p j)) := rfl
+
 @[simp, grind =] lemma blockSplitEquiv_castAdd (p q : ℕ) (xy : (Fin p → ZMod 2) × (Fin q → ZMod 2))
     (i : Fin p) : blockSplitEquiv p q xy (Fin.castAdd q i) = xy.1 i := by simp [blockSplitEquiv_def]
+
 @[simp, grind =] lemma blockSplitEquiv_natAdd (p q : ℕ) (xy : (Fin p → ZMod 2) × (Fin q → ZMod 2))
     (j : Fin q) : blockSplitEquiv p q xy (Fin.natAdd p j) = xy.2 j := by simp [blockSplitEquiv_def]
+
 @[simp, grind =] lemma blockSplitEquiv_symm_fst (p q : ℕ) (z : Fin (p + q) → ZMod 2) (i : Fin p) :
     ((blockSplitEquiv p q).symm z).1 i = z (Fin.castAdd q i) := rfl
+
 @[simp, grind =] lemma blockSplitEquiv_symm_snd (p q : ℕ) (z : Fin (p + q) → ZMod 2) (j : Fin q) :
     ((blockSplitEquiv p q).symm z).2 j = z (Fin.natAdd p j) := rfl
 
@@ -302,9 +312,11 @@ def canonicalProdMSubspace (p q : ℕ) :
     Submodule (ZMod 2) ((Fin p → ZMod 2) × (Fin q → ZMod 2)) := Submodule.prod ⊤ ⊥
 
 lemma canonicalProdMSubspace_def (p q : ℕ) : canonicalProdMSubspace p q = Submodule.prod ⊤ ⊥ := rfl
+
 @[simp, grind =] lemma mem_canonicalProdMSubspace_iff (p q : ℕ)
     (xy : (Fin p → ZMod 2) × (Fin q → ZMod 2)) : xy ∈ canonicalProdMSubspace p q ↔ xy.2 = 0 := by
   simp [canonicalProdMSubspace_def, Submodule.mem_prod]
+
 @[simp] lemma finrank_canonicalProdMSubspace (p q : ℕ) :
     Module.finrank (ZMod 2) (canonicalProdMSubspace p q) = p := by
   let e : ↥(canonicalProdMSubspace p q) ≃ₗ[ZMod 2] (Fin p → ZMod 2) :=
@@ -322,15 +334,18 @@ def canonicalMSubspace (p q : ℕ) : Submodule (ZMod 2) (Fin (p + q) → ZMod 2)
 lemma canonicalMSubspace_def (p q : ℕ) :
     canonicalMSubspace p q = (canonicalProdMSubspace p q).map (blockSplitEquiv p q).toLinearMap :=
   rfl
+
 @[simp, grind =] lemma blockSplitEquiv_mem_canonicalMSubspace_iff (p q : ℕ) (x : Fin p → ZMod 2)
     (y : Fin q → ZMod 2) : blockSplitEquiv p q (x, y) ∈ canonicalMSubspace p q ↔ y = 0 := by
   rw [canonicalMSubspace_def]
   refine ⟨fun ⟨u, hu, heq⟩ ↦ ?_, fun hy ↦ ⟨(x, y), by simp [hy], rfl⟩⟩
   obtain rfl := (blockSplitEquiv p q).injective heq; simpa using hu
+
 lemma mem_canonicalMSubspace_iff (p q : ℕ) (z : Fin (p + q) → ZMod 2) :
     z ∈ canonicalMSubspace p q ↔ ∀ j : Fin q, z (Fin.natAdd p j) = 0 := by
   conv_lhs => rw [← (blockSplitEquiv p q).apply_symm_apply z]
   rw [blockSplitEquiv_mem_canonicalMSubspace_iff, funext_iff]; rfl
+
 @[simp] lemma finrank_canonicalMSubspace (p q : ℕ) :
     Module.finrank (ZMod 2) (canonicalMSubspace p q) = p := by
   rw [canonicalMSubspace_def, LinearEquiv.finrank_map_eq, finrank_canonicalProdMSubspace]
@@ -343,12 +358,14 @@ def canonicalEvenMSubspace (m k : ℕ) (hk : k ≤ m) : Submodule (ZMod 2) (Fin 
 lemma canonicalEvenMSubspace_def (m k : ℕ) (hk : k ≤ m) :
     canonicalEvenMSubspace m k hk =
       (canonicalProdMSubspace (m - k) (m + k)).map (evenBlockEquiv m k hk).toLinearMap := rfl
+
 @[simp, grind =] lemma evenBlockEquiv_mem_canonicalEvenMSubspace_iff (m k : ℕ) (hk : k ≤ m)
     (x : Fin (m - k) → ZMod 2) (y : Fin (m + k) → ZMod 2) :
     evenBlockEquiv m k hk (x, y) ∈ canonicalEvenMSubspace m k hk ↔ y = 0 := by
   rw [canonicalEvenMSubspace_def]
   refine ⟨fun ⟨u, hu, heq⟩ ↦ ?_, fun hy ↦ ⟨(x, y), by simp [hy], rfl⟩⟩
   obtain rfl := (evenBlockEquiv m k hk).injective heq; simpa using hu
+
 lemma mem_canonicalEvenMSubspace_iff_forall_ge (m k : ℕ) (hk : k ≤ m) (z : Fin (2 * m) → ZMod 2) :
     z ∈ canonicalEvenMSubspace m k hk ↔ ∀ i : Fin (2 * m), m - k ≤ i.1 → z i = 0 := by
   have hcast : (m - k) + (m + k) = 2 * m := by omega
@@ -360,6 +377,7 @@ lemma mem_canonicalEvenMSubspace_iff_forall_ge (m k : ℕ) (hk : k ≤ m) (z : F
   let j : Fin (m + k) := ⟨i.1 - (m - k), by omega⟩
   have hj : Fin.cast hcast (Fin.natAdd (m - k) j) = i := by ext; simp [j]; omega
   simpa [hj] using h j
+
 @[simp] lemma finrank_canonicalEvenMSubspace (m k : ℕ) (hk : k ≤ m) :
     Module.finrank (ZMod 2) (canonicalEvenMSubspace m k hk) = m - k := by
   rw [canonicalEvenMSubspace_def, LinearEquiv.finrank_map_eq, finrank_canonicalProdMSubspace]
@@ -370,10 +388,12 @@ def canonicalEqualMSubspace (m : ℕ) : Submodule (ZMod 2) (Fin (2 * m) → ZMod
 
 lemma canonicalEqualMSubspace_def (m : ℕ) :
     canonicalEqualMSubspace m = canonicalEvenMSubspace m 0 (Nat.zero_le m) := rfl
+
 @[simp, grind =] lemma equalBlockEquiv_mem_canonicalEqualMSubspace_iff (m : ℕ)
     (x y : Fin m → ZMod 2) :
     equalBlockEquiv m (x, y) ∈ canonicalEqualMSubspace m ↔ y = 0 :=
   evenBlockEquiv_mem_canonicalEvenMSubspace_iff m 0 (Nat.zero_le m) x y
+
 @[simp] lemma finrank_canonicalEqualMSubspace (m : ℕ) :
     Module.finrank (ZMod 2) (canonicalEqualMSubspace m) = m :=
   finrank_canonicalEvenMSubspace m 0 (Nat.zero_le m)
@@ -387,6 +407,7 @@ def mmProdForm {p q : ℕ} (φ : (Fin q → ZMod 2) → (Fin p → ZMod 2))
 lemma mmProdForm_def {p q : ℕ} (φ : (Fin q → ZMod 2) → (Fin p → ZMod 2))
     (h : (Fin q → ZMod 2) → ZMod 2) (xy : (Fin p → ZMod 2) × (Fin q → ZMod 2)) :
     mmProdForm φ h xy = dotProduct xy.1 (φ xy.2) + h xy.2 := rfl
+
 @[simp, grind =] lemma mmProdForm_apply {p q : ℕ} (φ : (Fin q → ZMod 2) → (Fin p → ZMod 2))
     (h : (Fin q → ZMod 2) → ZMod 2) (x : Fin p → ZMod 2) (y : Fin q → ZMod 2) :
     mmProdForm φ h (x, y) = dotProduct x (φ y) + h y := rfl
@@ -400,6 +421,7 @@ def mmForm {p q : ℕ} (φ : (Fin q → ZMod 2) → (Fin p → ZMod 2))
 lemma mmForm_def {p q : ℕ} (φ : (Fin q → ZMod 2) → (Fin p → ZMod 2))
     (h : (Fin q → ZMod 2) → ZMod 2) (z : Fin (p + q) → ZMod 2) :
     mmForm φ h z = mmProdForm φ h ((blockSplitEquiv p q).symm z) := rfl
+
 @[simp, grind =] lemma mmForm_blockSplitEquiv {p q : ℕ} (φ : (Fin q → ZMod 2) → (Fin p → ZMod 2))
     (h : (Fin q → ZMod 2) → ZMod 2) (x : Fin p → ZMod 2) (y : Fin q → ZMod 2) :
     mmForm φ h (blockSplitEquiv p q (x, y)) = dotProduct x (φ y) + h y := by simp [mmForm_def]
@@ -412,6 +434,7 @@ def evenMMForm {m k : ℕ} (hk : k ≤ m) (φ : (Fin (m + k) → ZMod 2) → (Fi
 lemma evenMMForm_def {m k : ℕ} (hk : k ≤ m) (φ : (Fin (m + k) → ZMod 2) → (Fin (m - k) → ZMod 2))
     (h : (Fin (m + k) → ZMod 2) → ZMod 2) (z : Fin (2 * m) → ZMod 2) :
     evenMMForm hk φ h z = mmProdForm φ h ((evenBlockEquiv m k hk).symm z) := rfl
+
 @[simp, grind =] lemma evenMMForm_evenBlockEquiv {m k : ℕ} (hk : k ≤ m)
     (φ : (Fin (m + k) → ZMod 2) → (Fin (m - k) → ZMod 2)) (h : (Fin (m + k) → ZMod 2) → ZMod 2)
     (x : Fin (m - k) → ZMod 2) (y : Fin (m + k) → ZMod 2) :
@@ -426,6 +449,7 @@ def equalMMForm {m : ℕ} (π : (Fin m → ZMod 2) → (Fin m → ZMod 2))
 
 lemma equalMMForm_def {m : ℕ} (π : (Fin m → ZMod 2) → (Fin m → ZMod 2))
     (h : (Fin m → ZMod 2) → ZMod 2) : equalMMForm π h = evenMMForm (Nat.zero_le m) π h := rfl
+
 @[simp, grind =] lemma equalMMForm_equalBlockEquiv {m : ℕ}
     (π : (Fin m → ZMod 2) → (Fin m → ZMod 2)) (h : (Fin m → ZMod 2) → ZMod 2)
     (x y : Fin m → ZMod 2) :
@@ -440,6 +464,7 @@ def mmClass (m : ℕ) : Set ((Fin (2 * m) → ZMod 2) → ZMod 2) :=
 lemma mmClass_def (m : ℕ) :
     mmClass m = {f | ∃ (π : (Fin m → ZMod 2) → (Fin m → ZMod 2)) (h : (Fin m → ZMod 2) → ZMod 2),
       Function.Bijective π ∧ f = equalMMForm π h} := rfl
+
 @[simp, grind =] lemma mem_mmClass_iff {m : ℕ} {f : (Fin (2 * m) → ZMod 2) → ZMod 2} :
     f ∈ mmClass m ↔ ∃ (π : (Fin m → ZMod 2) → (Fin m → ZMod 2)) (h : (Fin m → ZMod 2) → ZMod 2),
       Function.Bijective π ∧ f = equalMMForm π h := Iff.rfl
@@ -448,6 +473,7 @@ lemma mmClass_def (m : ℕ) :
 def mmCompletedClass (m : ℕ) : Set ((Fin (2 * m) → ZMod 2) → ZMod 2) := eaClosure (mmClass m)
 
 lemma mmCompletedClass_def (m : ℕ) : mmCompletedClass m = eaClosure (mmClass m) := rfl
+
 lemma mem_mmCompletedClass_iff_exists_isEAEquivalent {m : ℕ}
     {f : (Fin (2 * m) → ZMod 2) → ZMod 2} :
     f ∈ mmCompletedClass m ↔ ∃ g ∈ mmClass m, IsEAEquivalent g f := Iff.rfl
@@ -460,6 +486,7 @@ def gmmClass (m k : ℕ) : Set ((Fin (2 * m) → ZMod 2) → ZMod 2) :=
 lemma gmmClass_def (m k : ℕ) :
     gmmClass m k = {f | ∃ hk : k ≤ m, ∃ (φ : (Fin (m + k) → ZMod 2) → (Fin (m - k) → ZMod 2))
       (h : (Fin (m + k) → ZMod 2) → ZMod 2), f = evenMMForm hk φ h} := rfl
+
 @[simp, grind =] lemma mem_gmmClass_iff {m k : ℕ} (hk : k ≤ m)
     {f : (Fin (2 * m) → ZMod 2) → ZMod 2} :
     f ∈ gmmClass m k ↔ ∃ (φ : (Fin (m + k) → ZMod 2) → (Fin (m - k) → ZMod 2))
@@ -470,6 +497,7 @@ lemma gmmClass_def (m k : ℕ) :
 def gmmCompletedClass (m k : ℕ) : Set ((Fin (2 * m) → ZMod 2) → ZMod 2) := eaClosure (gmmClass m k)
 
 lemma gmmCompletedClass_def (m k : ℕ) : gmmCompletedClass m k = eaClosure (gmmClass m k) := rfl
+
 lemma mem_gmmCompletedClass_iff_exists_isEAEquivalent {m k : ℕ}
     {f : (Fin (2 * m) → ZMod 2) → ZMod 2} :
     f ∈ gmmCompletedClass m k ↔ ∃ g ∈ gmmClass m k, IsEAEquivalent g f := Iff.rfl
@@ -911,6 +939,7 @@ def HasPropP1Star {V W : Type*} [AddCommGroup V] [Module (ZMod 2) V] [AddCommGro
 lemma hasPropP1Star_def {V W : Type*} [AddCommGroup V] [Module (ZMod 2) V] [AddCommGroup W]
     (φ : V → W) :
     HasPropP1Star φ = (∀ v w : V, LinearIndependent (ZMod 2) ![v, w] → secondDeriv v w φ ≠ 0) := rfl
+
 @[simp, grind =] lemma hasPropP1Star_iff {V W : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [AddCommGroup W] {φ : V → W} :
     HasPropP1Star φ ↔ ∀ v w : V, LinearIndependent (ZMod 2) ![v, w] → secondDeriv v w φ ≠ 0 :=
@@ -922,6 +951,7 @@ def HasPropP1 {m : ℕ} (π : (Fin m → ZMod 2) → (Fin m → ZMod 2)) : Prop 
 
 lemma hasPropP1_def {m : ℕ} (π : (Fin m → ZMod 2) → (Fin m → ZMod 2)) :
     HasPropP1 π = HasPropP1Star π := rfl
+
 @[simp, grind =] lemma hasPropP1_iff {m : ℕ} {π : (Fin m → ZMod 2) → (Fin m → ZMod 2)} :
     HasPropP1 π ↔
       ∀ v w : Fin m → ZMod 2, LinearIndependent (ZMod 2) ![v, w] → secondDeriv v w π ≠ 0 := Iff.rfl
@@ -1222,6 +1252,7 @@ noncomputable def nybergPerm {m : ℕ} (Φ : GaloisField 2 m ≃ₗ[ZMod 2] (Fin
 
 lemma nybergPerm_def {m : ℕ} (Φ : GaloisField 2 m ≃ₗ[ZMod 2] (Fin m → ZMod 2)) :
     nybergPerm Φ = fun y ↦ Φ ((Φ.symm y)⁻¹) := rfl
+
 @[simp, grind =] lemma nybergPerm_apply {m : ℕ} (Φ : GaloisField 2 m ≃ₗ[ZMod 2] (Fin m → ZMod 2))
     (y : Fin m → ZMod 2) : nybergPerm Φ y = Φ ((Φ.symm y)⁻¹) := rfl
 
@@ -1345,8 +1376,11 @@ witnessing sharpness of bijectivity in canonical $\mathcal{M}$-subspace uniquene
 def cubicP1Map (y : Fin 3 → ZMod 2) : Fin 3 → ZMod 2 := ![y 0 * y 1, 0, y 0 * y 1 * y 2]
 
 lemma cubicP1Map_def (y : Fin 3 → ZMod 2) : cubicP1Map y = ![y 0 * y 1, 0, y 0 * y 1 * y 2] := rfl
+
 @[simp, grind =] lemma cubicP1Map_zero (y : Fin 3 → ZMod 2) : cubicP1Map y 0 = y 0 * y 1 := rfl
+
 @[simp, grind =] lemma cubicP1Map_one (y : Fin 3 → ZMod 2) : cubicP1Map y 1 = 0 := rfl
+
 @[simp, grind =] lemma cubicP1Map_two (y : Fin 3 → ZMod 2) :
     cubicP1Map y 2 = y 0 * y 1 * y 2 := rfl
 

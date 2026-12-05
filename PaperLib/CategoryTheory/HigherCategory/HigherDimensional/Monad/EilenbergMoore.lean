@@ -277,12 +277,16 @@ def toCatMonad {C : Cat.{v₁, u₁}} (T : C ⟶ C) [Monad T] : CategoryTheory.M
 
 @[simp] lemma toCatMonad_toFunctor {C : Cat.{v₁, u₁}} (T : C ⟶ C) [Monad T] :
     (Monad.toCatMonad T).toFunctor = T.toFunctor := rfl
+
 @[simp] lemma toCatMonad_obj {C : Cat.{v₁, u₁}} (T : C ⟶ C) [Monad T] (X : C) :
     (Monad.toCatMonad T).obj X = T.toFunctor.obj X := rfl
+
 @[simp] lemma toCatMonad_map {C : Cat.{v₁, u₁}} (T : C ⟶ C) [Monad T] {X Y : C} (f : X ⟶ Y) :
     (Monad.toCatMonad T).map f = T.toFunctor.map f := rfl
+
 @[simp] lemma toCatMonad_η {C : Cat.{v₁, u₁}} (T : C ⟶ C) [Monad T] :
     (Monad.toCatMonad T).η = (Monad.eta (t := T)).toNatTrans := rfl
+
 @[simp] lemma toCatMonad_μ {C : Cat.{v₁, u₁}} (T : C ⟶ C) [Monad T] :
     (Monad.toCatMonad T).μ = (Monad.mu (t := T)).toNatTrans := rfl
 

@@ -130,8 +130,10 @@ lemma rvERealVaR_def (P : Measure Ω) (α : ℝ) (Z : Ω → EReal) :
 
 @[simp, grind =] lemma rvERealVaR_of_one_le (P : Measure Ω) {α : ℝ} (hα : 1 ≤ α)
     (Z : Ω → EReal) : rvERealVaR P α Z = ⊤ := by rw [rvERealVaR_def, ite_eq_right (not_lt.mpr hα)]
+
 lemma rvERealVaR_one (P : Measure Ω) (Z : Ω → EReal) :
     rvERealVaR P 1 Z = ⊤ := rvERealVaR_of_one_le P le_rfl Z
+
 @[simp, grind =] lemma rvERealVaR_of_neg (P : Measure Ω) {α : ℝ} (hα : α < 0) (Z : Ω → EReal) :
     rvERealVaR P α Z = ⊥ := by
   rw [rvERealVaR_def, ite_eq_left (hα.trans zero_lt_one)]
@@ -139,6 +141,7 @@ lemma rvERealVaR_one (P : Measure Ω) (Z : Ω → EReal) :
     ext z; simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_le]
     exact hα.trans_le measureReal_nonneg
   rw [hempty, image_empty, sSup_empty]
+
 lemma rvERealVaR_of_lt_one (P : Measure Ω) {α : ℝ} (hα : α < 1) (Z : Ω → EReal) :
     rvERealVaR P α Z =
       sSup ((fun z : ℝ ↦ (z : EReal)) '' {z : ℝ | P.real {ω | Z ω < (z : EReal)} ≤ α}) := by
@@ -162,8 +165,10 @@ lemma erealVaR_eq_rvERealVaR (μ : Measure ℝ) (α : ℝ) :
 
 @[simp, grind =] lemma erealVaR_of_one_le (μ : Measure ℝ) {α : ℝ} (hα : 1 ≤ α) :
     erealVaR μ α = ⊤ := by rw [erealVaR_eq_rvERealVaR, rvERealVaR_of_one_le _ hα]
+
 lemma erealVaR_one (μ : Measure ℝ) :
     erealVaR μ 1 = ⊤ := erealVaR_of_one_le μ le_rfl
+
 @[simp, grind =] lemma erealVaR_of_neg (μ : Measure ℝ) {α : ℝ} (hα : α < 0) :
     erealVaR μ α = ⊥ := by rw [erealVaR_eq_rvERealVaR, rvERealVaR_of_neg _ hα]
 

@@ -72,22 +72,28 @@ variable {N N₁ N₂ : ℕ} [NeZero N] [NeZero N₁] [NeZero N₂] {k k₁ k₂
 noncomputable def unitaryCoeff (f : Newform N k) (n : ℕ) : ℂ :=
   if n = 0 then 0 else
     (qExpansion 1 f.toCuspForm).coeff n * ((((n : ℝ) ^ (-(((k : ℝ) - 1) / 2)) : ℝ) : ℂ))
+
 theorem unitaryCoeff_def (f : Newform N k) (n : ℕ) : f.unitaryCoeff n = if n = 0 then 0 else
     (qExpansion 1 f.toCuspForm).coeff n * ((((n : ℝ) ^ (-(((k : ℝ) - 1) / 2)) : ℝ) : ℂ)) := rfl
+
 @[simp, grind =] theorem unitaryCoeff_zero (f : Newform N k) :
     f.unitaryCoeff 0 = 0 := by rw [unitaryCoeff_def, ite_eq_left rfl]
+
 @[simp, grind =] theorem unitaryCoeff_one (f : Newform N k) :
     f.unitaryCoeff 1 = 1 := by simp [unitaryCoeff_def]
+
 @[simp, grind =] theorem unitaryCoeff_conj (f : Newform N k) (n : ℕ) :
     f.conj.unitaryCoeff n = conj (f.unitaryCoeff n) := by
   rcases eq_or_ne n 0 with rfl | hn; · simp
   · simp only [unitaryCoeff_def, ite_eq_right hn, qExpansion_conj, PowerSeries.coeff_map,
       map_mul, Complex.conj_ofReal]
+
 /-- Local degree-$4$ Rankin–Selberg Euler polynomial $P_{p, f \times g}(X)$. -/
 noncomputable def rankinSelbergEulerPoly (f : Newform N₁ k₁) (g : Newform N₂ k₂) (p : ℕ) :
     Polynomial ℂ :=
   ((f.unitarySatakeParameters p).bind fun α ↦
     (g.unitarySatakeParameters p).map fun β ↦ 1 - Polynomial.C (α * β) * Polynomial.X).prod
+
 theorem rankinSelbergEulerPoly_def (f : Newform N₁ k₁) (g : Newform N₂ k₂) (p : ℕ) :
     rankinSelbergEulerPoly f g p = ((f.unitarySatakeParameters p).bind fun α ↦
       (g.unitarySatakeParameters p).map fun β ↦ 1 - Polynomial.C (α * β) * Polynomial.X).prod := rfl
@@ -120,6 +126,7 @@ theorem rankinSelbergEulerPoly_def (f : Newform N₁ k₁) (g : Newform N₂ k�
   rcases hz with (hz | hz) | (hz | hz) <;> exact (by
     rw [eq_inv_of_mul_eq_one_right (sub_eq_zero.mp hz).symm, norm_inv,
       hnorm (by rw [hfp]; simp) (by rw [hgp]; simp), inv_one])
+
 /-- Unramified Rankin–Selberg Euler factors are nonvanishing for $\mathrm{Re}(s) > 0$. -/
 @[megatheorem_corollary] theorem eval_rankinSelbergEulerPoly_cpow_neg_ne_zero (hk₁ : 2 ≤ k₁)
     (hk₂ : 2 ≤ k₂) (f : Newform N₁ k₁) (g : Newform N₂ k₂) {p : ℕ} (hp : p.Prime)
@@ -130,16 +137,21 @@ theorem rankinSelbergEulerPoly_def (f : Newform N₁ k₁) (g : Newform N₂ k�
   rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hp_pos, neg_re,
     Real.rpow_neg hp_pos.le] at hnorm
   linarith [Real.one_lt_rpow (by exact_mod_cast hp.one_lt : (1 : ℝ) < p) hs, inv_eq_one.mp hnorm]
+
 /-- Naive normalized Rankin–Selberg Dirichlet coefficient $\lambda_f(n)\,\lambda_g(n)$. -/
 noncomputable def naiveRankinSelbergCoeff (f : Newform N₁ k₁) (g : Newform N₂ k₂) (n : ℕ) : ℂ :=
   f.unitaryCoeff n * g.unitaryCoeff n
+
 theorem naiveRankinSelbergCoeff_def (f : Newform N₁ k₁) (g : Newform N₂ k₂) (n : ℕ) :
     naiveRankinSelbergCoeff f g n = f.unitaryCoeff n * g.unitaryCoeff n := rfl
+
 @[simp, grind =] theorem naiveRankinSelbergCoeff_one (f : Newform N₁ k₁) (g : Newform N₂ k₂) :
     naiveRankinSelbergCoeff f g 1 = 1 := by simp [naiveRankinSelbergCoeff_def]
+
 @[simp, grind =] theorem naiveRankinSelbergCoeff_conj_self (f : Newform N k) (n : ℕ) :
     naiveRankinSelbergCoeff f f.conj n = ((‖f.unitaryCoeff n‖ ^ 2 : ℝ) : ℂ) := by
   rw [naiveRankinSelbergCoeff_def, unitaryCoeff_conj, Complex.mul_conj', ← Complex.ofReal_pow]
+
 /-- Deligne divisor-square bound $\|\lambda_f(n)\,\lambda_g(n)\| \le \tau(n)^2$. -/
 @[megatheorem_corollary] theorem norm_naiveRankinSelbergCoeff_le (hk₁ : 2 ≤ k₁) (hk₂ : 2 ≤ k₂)
     (f : Newform N₁ k₁) (g : Newform N₂ k₂) (n : ℕ) :
@@ -158,6 +170,7 @@ theorem naiveRankinSelbergCoeff_def (f : Newform N₁ k₁) (g : Newform N₂ k�
         rw [mul_assoc, ← Real.rpow_add hn_pos, add_neg_cancel, Real.rpow_zero, mul_one])
   rw [naiveRankinSelbergCoeff_def, norm_mul, sq]
   exact mul_le_mul (hunit hk₁ f) (hunit hk₂ g) (norm_nonneg _) (by positivity)
+
 /-- Absolute convergence of the naive Rankin–Selberg $L$-series on $\mathrm{Re}(s) > 1$. -/
 @[megatheorem_corollary] theorem LSeriesSummable_naiveRankinSelbergCoeff (hk₁ : 2 ≤ k₁)
     (hk₂ : 2 ≤ k₂) (f : Newform N₁ k₁) (g : Newform N₂ k₂) {s : ℂ} (hs : 1 < s.re) :
@@ -182,6 +195,7 @@ theorem naiveRankinSelbergCoeff_def (f : Newform N₁ k₁) (g : Newform N₂ k�
           mul_le_mul_of_nonneg_right hdiv_sq (by positivity)
       _ = _ := by rw [mul_assoc, ← Real.rpow_add hn_pos, ← Real.rpow_neg hn_pos.le]; congr 2
                   dsimp [δ]; ring
+
 /-- Holomorphicity of the naive Rankin–Selberg $L$-series on $\mathrm{Re}(s) > 1$. -/
 @[megatheorem_corollary] theorem analyticOnNhd_LSeries_naiveRankinSelbergCoeff (hk₁ : 2 ≤ k₁)
     (hk₂ : 2 ≤ k₂) (f : Newform N₁ k₁) (g : Newform N₂ k₂) :
@@ -190,6 +204,7 @@ theorem naiveRankinSelbergCoeff_def (f : Newform N₁ k₁) (g : Newform N₂ k�
     (LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable fun _ hx ↦
       LSeriesSummable_naiveRankinSelbergCoeff hk₁ hk₂ f g (by simpa using hx)).trans_lt
       (EReal.coe_lt_coe_iff.mpr (by simpa using hs))
+
 /-- Self-dual discriminant $\Delta$ witness under standard Lean axioms. -/
 theorem naiveRankinSelbergCoeff_discriminantNewform_self_nonneg (n : ℕ) :
     0 ≤ (naiveRankinSelbergCoeff TauCeti.discriminantNewform TauCeti.discriminantNewform n).re ∧
@@ -212,11 +227,13 @@ noncomputable def afeWeight (d : AnalyticLFunctionData) (G : ℂ → ℂ) (s : �
   (2 * (Real.pi : ℂ))⁻¹ * ∫ t : ℝ, (d.gammaFactor (s + ((c : ℂ) + (t : ℂ) * I)) /
     d.gammaFactor s) * (y : ℂ) ^ (-((c : ℂ) + (t : ℂ) * I)) *
     (G ((c : ℂ) + (t : ℂ) * I) / ((c : ℂ) + (t : ℂ) * I))
+
 theorem afeWeight_def (d : AnalyticLFunctionData) (G : ℂ → ℂ) (s : ℂ) (c y : ℝ) :
     d.afeWeight G s c y = (2 * (Real.pi : ℂ))⁻¹ *
       ∫ t : ℝ, (d.gammaFactor (s + ((c : ℂ) + (t : ℂ) * I)) / d.gammaFactor s) *
         (y : ℂ) ^ (-((c : ℂ) + (t : ℂ) * I)) *
         (G ((c : ℂ) + (t : ℂ) * I) / ((c : ℂ) + (t : ℂ) * I)) := rfl
+
 /-- Identification of `afeWeight` with the inverse Mellin transform `mellinInv`. -/
 theorem afeWeight_eq_mellinInv (d : AnalyticLFunctionData) (G : ℂ → ℂ) (s : ℂ) (c y : ℝ) :
     d.afeWeight G s c y =
@@ -231,6 +248,7 @@ open TauCeti.LFunctions
 private lemma norm_natCast_cpow {N : ℕ} (hN : 0 < N) (z : ℂ) :
     ‖((N : ℕ) : ℂ) ^ z‖ = (N : ℝ) ^ z.re := by
   rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos (Nat.cast_pos.mpr hN)]
+
 private lemma integral_boundary_rect_inv_zero {c T : ℝ} (hc : 0 < c) (hT : 0 < T) :
     (∫ x : ℝ in (-c)..c, ((x : ℂ) + (-T : ℂ) * I)⁻¹) -
       (∫ x : ℝ in (-c)..c, ((x : ℂ) + (T : ℂ) * I)⁻¹) +
@@ -261,6 +279,7 @@ private lemma integral_boundary_rect_inv_zero {c T : ℝ} (hc : 0 < c) (hT : 0 <
       (Complex.rectBoundary z w t)⁻¹ * deriv (Complex.rectBoundary z w) t from by
     congr 1; ext t; simp [smul_eq_mul, mul_comm], hi] at hrect
   simpa [z, w, smul_eq_mul] using hrect.symm
+
 private lemma integral_segment_dslope_zero {φ : ℂ → ℂ} {γ : ℝ → ℂ} {a b c : ℝ}
     (hγ_c : Continuous γ) (hγ_re : ∀ t ∈ uIcc a b, |(γ t).re| ≤ c) (hγ_ne : ∀ t ∈ uIcc a b, γ t ≠ 0)
     (hdiff : ∀ u : ℂ, |u.re| ≤ c → DifferentiableAt ℂ φ u) :
@@ -275,15 +294,19 @@ private lemma integral_segment_dslope_zero {φ : ℂ → ℂ} {γ : ℝ → ℂ}
       have hne := hγ_ne t ht; rw [dslope_of_ne _ hne, slope_def_field, sub_zero]; field_simp [hne],
     intervalIntegral.integral_sub h1.intervalIntegrable h2.intervalIntegrable,
     intervalIntegral.integral_const_mul]
+
 private noncomputable def mellinHorizInt (G H : ℂ → ℂ) (c y v : ℝ) : ℂ :=
   ∫ x : ℝ in (-c)..c, (H ((x : ℂ) + (v : ℂ) * I) * (y : ℂ) ^ (-((x : ℂ) + (v : ℂ) * I)) *
     G ((x : ℂ) + (v : ℂ) * I)) / ((x : ℂ) + (v : ℂ) * I)
+
 private noncomputable def mellinVertPos (G H : ℂ → ℂ) (c y t : ℝ) : ℂ :=
   H ((c : ℂ) + (t : ℂ) * I) * (y : ℂ) ^ (-((c : ℂ) + (t : ℂ) * I)) *
     (G ((c : ℂ) + (t : ℂ) * I) / ((c : ℂ) + (t : ℂ) * I))
+
 private noncomputable def mellinVertNeg (G H : ℂ → ℂ) (c y t : ℝ) : ℂ :=
   H (-((c : ℂ) + (t : ℂ) * I)) * (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * I) *
     (G ((c : ℂ) + (t : ℂ) * I) / ((c : ℂ) + (t : ℂ) * I))
+
 private lemma symmetric_mellin_rect {G H : ℂ → ℂ} {c y T : ℝ} (hc : 0 < c) (hT : 0 < T)
     (hG_even : ∀ u : ℂ, G (-u) = G u) (hG_zero : G 0 = 1)
     (hφ : ∀ u : ℂ, |u.re| ≤ c → DifferentiableAt ℂ (fun z ↦ H z * (y : ℂ) ^ (-z) * G z) u) :
@@ -353,6 +376,7 @@ private lemma symmetric_mellin_rect {G H : ℂ → ℂ} {c y T : ℝ} (hc : 0 < 
   rw [hcomb _ (∫ x in (-c)..c, ((x : ℂ) + (-T : ℂ) * I)⁻¹) _ (∫ x in (-c)..c,
     ((x : ℂ) + (T : ℂ) * I)⁻¹) _ (∫ t in (-T)..T, ((c : ℂ) + (t : ℂ) * I)⁻¹) _
     (∫ t in (-T)..T, ((-c : ℂ) + (t : ℂ) * I)⁻¹), hrz', integral_boundary_rect_inv_zero hc hT]; ring
+
 private lemma symmetric_mellin_horiz {G H : ℂ → ℂ} {c y sgn : ℝ} (hc : 0 < c) (hy : 0 < y)
     (hsgn : |sgn| = 1) (hdecay : ∀ ε > 0, ∃ T₀ : ℝ, ∀ x ∈ Icc (-c) c, ∀ t : ℝ, T₀ ≤ |t| →
       ‖H ((x : ℂ) + (t : ℂ) * I) * G ((x : ℂ) + (t : ℂ) * I)‖ ≤ ε) :
@@ -444,6 +468,7 @@ theorem symmetric_mellin_contour_shift {G H : ℂ → ℂ} {c y : ℝ} (hc : 0 <
   rw [mul_add, ← mul_assoc, ← mul_assoc, hcI, ← mul_assoc,
     inv_mul_cancel₀ (by simp [Real.pi_ne_zero, Complex.I_ne_zero]), one_mul] at hmul
   unfold mellinVertPos mellinVertNeg at hmul; exact hmul
+
 private lemma rpow_mul_exp_neg_sq_le {A B : ℝ} (hB : 0 < B) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ t : ℝ, (1 + |t|) ^ A * Real.exp (-B * t ^ 2) ≤ K := by
   let k : ℕ := Nat.ceil (A / 2)
@@ -469,6 +494,7 @@ private lemma rpow_mul_exp_neg_sq_le {A B : ℝ} (hB : 0 < B) :
         gcongr; exact h1.trans (mul_le_mul_of_nonneg_left h3 (by positivity))
     _ = _ := by rw [mul_assoc, mul_assoc, ← Real.exp_add,
                     show B * (1 + t ^ 2) + -B * t ^ 2 = B by ring]; ring
+
 private lemma gammaFactor_ne_zero_of_shifts_re_pos {d : AnalyticLFunctionData} {z : ℂ}
     (hR : ∀ μ ∈ d.gammaR, 0 < z.re + μ.re) (hC : ∀ ν ∈ d.gammaC, 0 < z.re + ν.re) :
     d.gammaFactor z ≠ 0 := by
@@ -480,6 +506,7 @@ private lemma gammaFactor_ne_zero_of_shifts_re_pos {d : AnalyticLFunctionData} {
     obtain ⟨n, hn⟩ := (Complex.Gammaℂ_eq_zero_iff (z + ν)).mp h0
     have hre := congrArg Complex.re hn; simp only [add_re, neg_re, natCast_re] at hre
     linarith [hC ν ‹_›, Nat.cast_nonneg (α := ℝ) n]
+
 private lemma exists_vertical_strip_completed_poly_bound {d : AnalyticLFunctionData}
     (hG : d.HasAverageCoefficientGrowth) (hD : d.HasDirichletAgreement)
     (hM : d.HasMeromorphicContinuation) (hF : d.HasFunctionalEquation)
@@ -570,6 +597,7 @@ private lemma exists_vertical_strip_completed_poly_bound {d : AnalyticLFunctionD
       exact (Real.rpow_le_rpow_of_exponent_le hN1 (by linarith [hw.2])).trans (le_max_right _ _)
     calc _ ≤ C_N * C_γ * (C_L * (1 + |w.im|) ^ A_L) := by gcongr; exact hγ'.2
       _ ≤ _ := by rw [← mul_assoc]; gcongr; exact le_max_right _ _
+
 private lemma gammaFactor_vert_bound {d : AnalyticLFunctionData} {s : ℂ} {c : ℝ}
     (hR : ∀ μ ∈ d.gammaR, 0 < s.re + c + μ.re) (hC : ∀ ν ∈ d.gammaC, 0 < s.re + c + ν.re) :
     ∃ C_γ : ℝ, 0 ≤ C_γ ∧ ∀ t : ℝ, ‖d.gammaFactor (s + ((c : ℂ) + (t : ℂ) * I))‖ ≤ C_γ := by
@@ -603,6 +631,7 @@ private lemma gammaFactor_vert_bound {d : AnalyticLFunctionData} {s : ℂ} {c : 
       exact mul_le_mul_of_nonneg_left ((Complex.norm_Gamma_le_Gamma_re
         (by simpa [add_re, add_assoc] using hC ν hν)).trans_eq <| by congr 1; simp) (by positivity)
   exact ⟨C_γ, (norm_nonneg _).trans (hbd 0), hbd⟩
+
 private lemma poly_mul_gauss_decay {C₁ B₁ C₂ B₂ : ℝ} (hC₁ : 0 ≤ C₁) (hB₁ : 0 ≤ B₁) (hC₂ : 0 ≤ C₂)
     (hB₂ : 0 < B₂) {K : ℂ} {f G : ℂ → ℂ} {s : ℂ} {c : ℝ}
     (hf : ∀ w : ℂ, w.re ∈ Icc (s.re - c) (s.re + c) → ‖f w‖ ≤ C₁ * (1 + |w.im|) ^ B₁)
@@ -996,10 +1025,12 @@ def HasCriticalLineExponent (ℱ : Set AnalyticLFunctionData) (θ : ℝ) : Prop 
   0 ≤ θ ∧ ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ d ∈ ℱ, d.polarOrder = 0 → ∀ t : ℝ,
     ‖lFunction d ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
       C * (d.analyticConductorAt ((1 / 2 : ℂ) + (t : ℂ) * I)) ^ (θ + ε)
+
 theorem hasCriticalLineExponent_def (ℱ : Set AnalyticLFunctionData) (θ : ℝ) :
     HasCriticalLineExponent ℱ θ ↔ 0 ≤ θ ∧ ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧
       ∀ d ∈ ℱ, d.polarOrder = 0 → ∀ t : ℝ, ‖lFunction d ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤
         C * (d.analyticConductorAt ((1 / 2 : ℂ) + (t : ℂ) * I)) ^ (θ + ε) := Iff.rfl
+
 /-- Monotonicity of critical-line growth exponents. -/
 theorem HasCriticalLineExponent.mono {ℱ : Set AnalyticLFunctionData}
     {θ₁ θ₂ : ℝ} (h12 : θ₁ ≤ θ₂) (h : HasCriticalLineExponent ℱ θ₁) :
@@ -1007,6 +1038,7 @@ theorem HasCriticalLineExponent.mono {ℱ : Set AnalyticLFunctionData}
   refine ⟨h.1.trans h12, fun ε hε ↦ ?_⟩; obtain ⟨C, hC, hbd⟩ := h.2 ε hε
   exact ⟨C, hC, fun d hd hp t ↦ (hbd d hd hp t).trans <| by
     have hq1 := d.one_le_analyticConductorAt ((1 / 2 : ℂ) + (t : ℂ) * I); gcongr⟩
+
 /-- Product inheritance for `HasCriticalLineExponent`. -/
 theorem HasCriticalLineExponent.mul {ℱ₁ ℱ₂ : Set AnalyticLFunctionData} {θ₁ θ₂ : ℝ}
     (hM₁ : ∀ d ∈ ℱ₁, d.HasMeromorphicContinuation) (hM₂ : ∀ d ∈ ℱ₂, d.HasMeromorphicContinuation)
@@ -1030,9 +1062,11 @@ theorem HasCriticalLineExponent.mul {ℱ₁ ℱ₂ : Set AnalyticLFunctionData} 
           (C₂ * (d₂.analyticConductorAt s) ^ (θ₂ + ε)) :=
         mul_le_mul (hbd₁ d₁ hd₁ hp₁ t) (hbd₂ d₂ hd₂ hp₂ t) (norm_nonneg _) (by positivity)
     _ ≤ _ := by rw [mul_mul_mul_comm]; gcongr <;> [exact le_max_left _ _; exact le_max_right _ _]
+
 /-- A family `ℱ` is subconvex if it admits a critical-line growth exponent `θ < 1 / 4`. -/
 def IsSubconvexFamily (ℱ : Set AnalyticLFunctionData) : Prop :=
   ∃ θ : ℝ, θ < 1 / 4 ∧ HasCriticalLineExponent ℱ θ
+
 /-- Product inheritance for `IsSubconvexFamily`. -/
 theorem IsSubconvexFamily.mul {ℱ₁ ℱ₂ : Set AnalyticLFunctionData}
     (hM₁ : ∀ d ∈ ℱ₁, d.HasMeromorphicContinuation) (hM₂ : ∀ d ∈ ℱ₂, d.HasMeromorphicContinuation)
@@ -1041,6 +1075,7 @@ theorem IsSubconvexFamily.mul {ℱ₁ ℱ₂ : Set AnalyticLFunctionData}
       {d | ∃ d₁ ∈ ℱ₁, ∃ d₂ ∈ ℱ₂, d = d₁ * d₂ ∧ d₁.polarOrder = 0 ∧ d₂.polarOrder = 0} := by
   obtain ⟨θ₁, hθ₁, hc₁⟩ := h₁; obtain ⟨θ₂, hθ₂, hc₂⟩ := h₂
   exact ⟨max θ₁ θ₂, max_lt hθ₁ hθ₂, hc₁.mul hM₁ hM₂ hc₂⟩
+
 private lemma isFiniteOrder_lFunction_of_polarOrder_eq_zero {d : AnalyticLFunctionData}
     (hM : d.HasMeromorphicContinuation) (hFO : d.IsFiniteOrder) (hp : d.polarOrder = 0) :
     TauCeti.IsFiniteOrder (lFunction d) := by
@@ -1312,8 +1347,10 @@ open Finset
 /-- Divisor-averaged smooth $\delta$-symbol weight $W_\beta(q)$. -/
 noncomputable def smoothDeltaWeight (β : ℕ → ℂ) (q : ℕ) : ℂ :=
   if q = 0 then 0 else ∑' m : ℕ, if q ∣ m ∧ 0 < m then β m / (m : ℂ) else 0
+
 theorem smoothDeltaWeight_def (β : ℕ → ℂ) (q : ℕ) : smoothDeltaWeight β q =
     if q = 0 then 0 else ∑' m : ℕ, if q ∣ m ∧ 0 < m then β m / (m : ℂ) else 0 := rfl
+
 @[simp, grind =] theorem smoothDeltaWeight_zero (β : ℕ → ℂ) :
     smoothDeltaWeight β 0 = 0 := by rw [smoothDeltaWeight_def, ite_eq_left rfl]
 

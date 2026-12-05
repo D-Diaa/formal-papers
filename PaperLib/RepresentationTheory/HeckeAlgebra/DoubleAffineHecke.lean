@@ -201,30 +201,40 @@ def YProd : DoubleAffineHeckeAlgebra N R q tHalf :=
 
 lemma T_def (i : Fin (N - 1)) :
     (T i : DoubleAffineHeckeAlgebra N R q tHalf) = mkAlgHom (FreeAlgebra.ι R (.T i)) := (rfl)
+
 lemma X_def (i : Fin N) :
     (X i : DoubleAffineHeckeAlgebra N R q tHalf) = mkAlgHom (FreeAlgebra.ι R (.X i)) := (rfl)
+
 lemma XInv_def (i : Fin N) :
     (XInv i : DoubleAffineHeckeAlgebra N R q tHalf) = mkAlgHom (FreeAlgebra.ι R (.XInv i)) :=
   (rfl)
+
 lemma Y_def (i : Fin N) :
     (Y i : DoubleAffineHeckeAlgebra N R q tHalf) = mkAlgHom (FreeAlgebra.ι R (.Y i)) := (rfl)
+
 lemma YInv_def (i : Fin N) :
     (YInv i : DoubleAffineHeckeAlgebra N R q tHalf) = mkAlgHom (FreeAlgebra.ι R (.YInv i)) :=
   (rfl)
+
 lemma XProd_def :
     (XProd : DoubleAffineHeckeAlgebra N R q tHalf) = ((List.finRange N).map X).prod := (rfl)
+
 lemma YProd_def :
     (YProd : DoubleAffineHeckeAlgebra N R q tHalf) = ((List.finRange N).map Y).prod := (rfl)
 
 @[simp] theorem mkAlgHom_T (i : Fin (N - 1)) :
     (mkAlgHom (FreeAlgebra.ι R (.T i)) : DoubleAffineHeckeAlgebra N R q tHalf) = T i := (rfl)
+
 @[simp] theorem mkAlgHom_X (i : Fin N) :
     (mkAlgHom (FreeAlgebra.ι R (.X i)) : DoubleAffineHeckeAlgebra N R q tHalf) = X i := (rfl)
+
 @[simp] theorem mkAlgHom_XInv (i : Fin N) :
     (mkAlgHom (FreeAlgebra.ι R (.XInv i)) : DoubleAffineHeckeAlgebra N R q tHalf) = XInv i :=
   (rfl)
+
 @[simp] theorem mkAlgHom_Y (i : Fin N) :
     (mkAlgHom (FreeAlgebra.ι R (.Y i)) : DoubleAffineHeckeAlgebra N R q tHalf) = Y i := (rfl)
+
 @[simp] theorem mkAlgHom_YInv (i : Fin N) :
     (mkAlgHom (FreeAlgebra.ι R (.YInv i)) : DoubleAffineHeckeAlgebra N R q tHalf) = YInv i :=
   (rfl)
@@ -375,24 +385,31 @@ def unitY (i : Fin N) : (DoubleAffineHeckeAlgebra N R q tHalf)ˣ where
 
 @[simp] theorem coe_unitT (i : Fin (N - 1)) :
     (unitT (q := q) (tHalf := tHalf) i : DoubleAffineHeckeAlgebra N R q tHalf) = T i := (rfl)
+
 @[simp] theorem coe_unitT_inv (i : Fin (N - 1)) :
     (↑(unitT (q := q) (tHalf := tHalf) i)⁻¹ : DoubleAffineHeckeAlgebra N R q tHalf) =
       T i - algebraMap R _ ((tHalf : R) - ↑tHalf⁻¹) := (rfl)
+
 @[simp] theorem coe_unitX (i : Fin N) :
     (unitX (q := q) (tHalf := tHalf) i : DoubleAffineHeckeAlgebra N R q tHalf) = X i := (rfl)
+
 @[simp] theorem coe_unitX_inv (i : Fin N) :
     (↑(unitX (q := q) (tHalf := tHalf) i)⁻¹ : DoubleAffineHeckeAlgebra N R q tHalf) =
       XInv i := (rfl)
+
 @[simp] theorem coe_unitY (i : Fin N) :
     (unitY (q := q) (tHalf := tHalf) i : DoubleAffineHeckeAlgebra N R q tHalf) = Y i := (rfl)
+
 @[simp] theorem coe_unitY_inv (i : Fin N) :
     (↑(unitY (q := q) (tHalf := tHalf) i)⁻¹ : DoubleAffineHeckeAlgebra N R q tHalf) =
       YInv i := (rfl)
 
 theorem isUnit_T (i : Fin (N - 1)) : IsUnit (T i : DoubleAffineHeckeAlgebra N R q tHalf) :=
   (unitT i).isUnit
+
 theorem isUnit_X (i : Fin N) : IsUnit (X i : DoubleAffineHeckeAlgebra N R q tHalf) :=
   (unitX i).isUnit
+
 theorem isUnit_Y (i : Fin N) : IsUnit (Y i : DoubleAffineHeckeAlgebra N R q tHalf) :=
   (unitY i).isUnit
 

@@ -73,26 +73,33 @@ variable {G : Type*} [AddCommGroup G] [TopologicalSpace G]
 instance instAddCommGroup : AddCommGroup (AddBohrCompactification G) :=
   inferInstanceAs (AddCommGroup
     (AddRaikovCompletion (PointwiseAddCharacterGroup (PointwiseAddCharacterGroup G))))
+
 /-- Zero element of `AddBohrCompactification G`. -/
 instance instInhabited : Inhabited (AddBohrCompactification G) := ⟨0⟩
+
 /-- Canonical compact Hausdorff topology on `AddBohrCompactification G`. -/
 instance instTopologicalSpace : TopologicalSpace (AddBohrCompactification G) :=
   inferInstanceAs (TopologicalSpace
     (AddRaikovCompletion (PointwiseAddCharacterGroup (PointwiseAddCharacterGroup G))))
+
 /-- `AddBohrCompactification G` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (AddBohrCompactification G) :=
   inferInstanceAs (IsTopologicalAddGroup
     (AddRaikovCompletion (PointwiseAddCharacterGroup (PointwiseAddCharacterGroup G))))
+
 /-- `AddBohrCompactification G` is compact, since $(G^\dagger)^\dagger$ is precompact. -/
 instance instCompactSpace : CompactSpace (AddBohrCompactification G) :=
   (AddRaikovCompletion.compactSpace_iff_isPrecompact _).mpr inferInstance
+
 /-- `AddBohrCompactification G` is Hausdorff. -/
 instance instT2Space : T2Space (AddBohrCompactification G) :=
   inferInstanceAs (T2Space
     (AddRaikovCompletion (PointwiseAddCharacterGroup (PointwiseAddCharacterGroup G))))
+
 /-- Canonical Borel measurable space on `AddBohrCompactification G`. -/
 instance instMeasurableSpace : MeasurableSpace (AddBohrCompactification G) :=
   borel (AddBohrCompactification G)
+
 /-- `AddBohrCompactification G` carries its Borel $\sigma$-algebra. -/
 instance instBorelSpace : BorelSpace (AddBohrCompactification G) := ⟨rfl⟩
 
@@ -136,6 +143,7 @@ private def liftBundle {K : Type*} [AddGroup K] [TopologicalSpace K] [IsTopologi
 /-- Universal lift of `f : G →ₜ+ K` into an arbitrary compact Hausdorff additive group `K`. -/
 def lift {K : Type*} [AddGroup K] [TopologicalSpace K] [IsTopologicalAddGroup K] [CompactSpace K]
     [T2Space K] (f : G →ₜ+ K) : AddBohrCompactification G →ₜ+ K := (liftBundle f).1
+
 @[simp] theorem lift_of {K : Type*} [AddGroup K] [TopologicalSpace K] [IsTopologicalAddGroup K]
     [CompactSpace K] [T2Space K] (f : G →ₜ+ K) (g : G) : lift f (of G g) = f g := (liftBundle f).2 g
 
@@ -158,27 +166,34 @@ variable {G H L : Type*} [CommGroup G] [TopologicalSpace G]
 @[to_additive existing] instance instCommGroup : CommGroup (BohrCompactification G) :=
   inferInstanceAs (CommGroup
     (RaikovCompletion (PointwiseCharacterGroup (PointwiseCharacterGroup G))))
+
 /-- Identity element of `BohrCompactification G`. -/
 @[to_additive existing] instance instInhabited : Inhabited (BohrCompactification G) := ⟨1⟩
+
 /-- Canonical compact Hausdorff topology on `BohrCompactification G`. -/
 @[to_additive existing] instance instTopologicalSpace : TopologicalSpace (BohrCompactification G) :=
   inferInstanceAs (TopologicalSpace
     (RaikovCompletion (PointwiseCharacterGroup (PointwiseCharacterGroup G))))
+
 /-- `BohrCompactification G` is a topological group. -/
 @[to_additive existing]
 instance instIsTopologicalGroup : IsTopologicalGroup (BohrCompactification G) :=
   inferInstanceAs (IsTopologicalGroup
     (RaikovCompletion (PointwiseCharacterGroup (PointwiseCharacterGroup G))))
+
 /-- `BohrCompactification G` is compact, since $(G^\dagger)^\dagger$ is precompact. -/
 @[to_additive existing] instance instCompactSpace : CompactSpace (BohrCompactification G) :=
   (RaikovCompletion.compactSpace_iff_isPrecompact _).mpr inferInstance
+
 /-- `BohrCompactification G` is Hausdorff. -/
 @[to_additive existing] instance instT2Space : T2Space (BohrCompactification G) :=
   inferInstanceAs (T2Space
     (RaikovCompletion (PointwiseCharacterGroup (PointwiseCharacterGroup G))))
+
 /-- Canonical Borel measurable space on `BohrCompactification G`. -/
 @[to_additive existing] instance instMeasurableSpace : MeasurableSpace (BohrCompactification G) :=
   borel (BohrCompactification G)
+
 /-- `BohrCompactification G` carries its Borel $\sigma$-algebra. -/
 @[to_additive existing] instance instBorelSpace : BorelSpace (BohrCompactification G) := ⟨rfl⟩
 
@@ -253,15 +268,18 @@ private def liftBundle (f : G →ₜ* K) :
 /-- Universal lift of a continuous homomorphism `f : G →ₜ* K` into an arbitrary (not necessarily
 commutative) compact Hausdorff topological group `K`. -/
 @[to_additive existing] def lift (f : G →ₜ* K) : BohrCompactification G →ₜ* K := (liftBundle f).1
+
 /-- Evaluating `BohrCompactification.lift f` on `of G g` recovers `f g`. -/
 @[to_additive existing (attr := simp)]
 theorem lift_of (f : G →ₜ* K) (g : G) : lift f (of G g) = f g := (liftBundle f).2 g
+
 @[to_additive (attr := simp)]
 theorem lift_comp_of (f : G →ₜ* K) : (lift f).comp (of G) = f := ContinuousMonoidHom.ext (lift_of f)
 
 /-- Uniqueness of the universal lift `BohrCompactification.lift f`. -/
 @[to_additive] theorem lift_unique {f : G →ₜ* K} {φ : BohrCompactification G →ₜ* K}
     (h : φ.comp (of G) = f) : φ = lift f := hom_ext (h.trans (lift_comp_of f).symm)
+
 /-- **Universal property of the Bohr compactification**: every `f : G →ₜ* K` into an arbitrary
 compact Hausdorff topological group `K` factors uniquely through `of G`. -/
 @[to_additive] theorem existsUnique_comp_of (f : G →ₜ* K) :
@@ -282,11 +300,14 @@ end Lift
 @[to_additive /-- Functorial action of `AddBohrCompactification` on continuous homomorphisms
 `G →ₜ+ H`. -/]
 def map (f : G →ₜ* H) : BohrCompactification G →ₜ* BohrCompactification H := lift ((of H).comp f)
+
 @[to_additive (attr := simp)]
 theorem map_of (f : G →ₜ* H) (g : G) : map f (of G g) = of H (f g) := lift_of ((of H).comp f) g
+
 @[to_additive (attr := simp)] theorem map_id :
     map (ContinuousMonoidHom.id G) = ContinuousMonoidHom.id (BohrCompactification G) :=
   hom_ext (ContinuousMonoidHom.ext fun g ↦ by simp)
+
 /-- Functoriality of `BohrCompactification.map` under composition. -/
 @[to_additive] theorem map_comp (g : H →ₜ* L) (f : G →ₜ* H) :
     map (g.comp f) = (map g).comp (map f) :=
@@ -296,6 +317,7 @@ theorem map_of (f : G →ₜ* H) (g : G) : map f (of G g) = of H (f g) := lift_o
 @[to_additive] theorem surjective_map_of_denseRange {f : G →ₜ* H} (hf : DenseRange f) :
     Surjective (map f) :=
   surjective_lift_of_denseRange ((denseRange_of H).comp hf (of H).continuous)
+
 /-- If `f : G →ₜ* H` is surjective, then `BohrCompactification.map f` is surjective. -/
 @[to_additive] theorem surjective_map_of_surjective {f : G →ₜ* H} (hf : Surjective f) :
     Surjective (map f) := surjective_map_of_denseRange hf.denseRange
@@ -313,6 +335,7 @@ def congr (e : G ≃ₜ* H) : BohrCompactification G ≃ₜ* BohrCompactificatio
   map_mul' := map_mul (map (e : G →ₜ* H))
   continuous_toFun := (map (e : G →ₜ* H)).continuous
   continuous_invFun := (map (e.symm : H →ₜ* G)).continuous
+
 @[to_additive (attr := simp)]
 theorem congr_of (e : G ≃ₜ* H) (g : G) : congr e (of G g) = of H (e g) := map_of (e : G →ₜ* H) g
 
@@ -352,6 +375,7 @@ def multiplicativeEquiv (A : Type*) [AddCommGroup A] [TopologicalSpace A] :
         rw [AddBohrCompactification.lift_of]; exact lift_of fwd₀ (Multiplicative.ofAdd a)
     map_mul' := map_mul fwd
     continuous_toFun := fwd.continuous, continuous_invFun := bwd.continuous }
+
 @[simp] theorem multiplicativeEquiv_of {A : Type*} [AddCommGroup A] [TopologicalSpace A]
     (x : Multiplicative A) :
     multiplicativeEquiv A (of (Multiplicative A) x) =
@@ -371,9 +395,11 @@ def equivOfCompact : G ≃ₜ* BohrCompactification G where
     (ContinuousMonoidHom.ext fun g ↦ by simp)) x
   map_mul' := map_mul (of G)
   continuous_toFun := (of G).continuous; continuous_invFun := (lift (.id G)).continuous
+
 @[to_additive (attr := simp)]
 theorem equivOfCompact_apply [IsTopologicalGroup G] [CompactSpace G] [T2Space G] (g : G) :
     equivOfCompact G g = of G g := (rfl)
+
 @[to_additive (attr := simp)]
 theorem equivOfCompact_symm_apply [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
     (x : BohrCompactification G) : (equivOfCompact G).symm x = lift (.id G) x := (rfl)
@@ -397,8 +423,10 @@ def charEquiv : PontryaginDual (BohrCompactification G) ≃* PontryaginDual G wh
   left_inv χ := hom_ext (ContinuousMonoidHom.ext (lift_of (χ.comp (of G))))
   right_inv ψ := PontryaginDual.ext (lift_of ψ)
   map_mul' := map_mul (PontryaginDual.map (of G))
+
 @[simp] theorem charEquiv_apply (χ : PontryaginDual (BohrCompactification G)) (g : G) :
     charEquiv G χ g = χ (of G g) := (rfl)
+
 @[simp] theorem charEquiv_symm_apply (ψ : PontryaginDual G) :
     (charEquiv G).symm ψ = (lift (ψ : G →ₜ* Circle) : PontryaginDual (BohrCompactification G)) :=
   (rfl)
@@ -408,6 +436,7 @@ def charEquiv : PontryaginDual (BohrCompactification G) ≃* PontryaginDual G wh
 def liftDiscrete [DiscreteTopology G] {K : Type*} [Group K] [TopologicalSpace K]
     [IsTopologicalGroup K] [CompactSpace K] [T2Space K] (f : G →* K) :
     BohrCompactification G →ₜ* K := lift ⟨f, continuous_of_discreteTopology⟩
+
 @[to_additive (attr := simp)]
 theorem liftDiscrete_of [DiscreteTopology G] {K : Type*} [Group K] [TopologicalSpace K]
     [IsTopologicalGroup K] [CompactSpace K] [T2Space K] (f : G →* K) (g : G) :
@@ -417,6 +446,7 @@ theorem liftDiscrete_of [DiscreteTopology G] {K : Type*} [Group K] [TopologicalS
 @[to_additive /-- Functorial lift of `f : G →+ H` from discrete commutative `G`. -/]
 def mapDiscrete [DiscreteTopology G] (f : G →* H) :
     BohrCompactification G →ₜ* BohrCompactification H := map ⟨f, continuous_of_discreteTopology⟩
+
 @[to_additive (attr := simp)] theorem mapDiscrete_of [DiscreteTopology G] (f : G →* H) (g : G) :
     mapDiscrete f (of G g) = of H (f g) := map_of ⟨f, continuous_of_discreteTopology⟩ g
 
@@ -438,12 +468,15 @@ variable (K : Type*) [AddGroup K] [TopologicalSpace K] [IsTopologicalAddGroup K]
 
 /-- Normalized additive Haar probability measure on a compact topological additive group. -/
 def addHaarProb : Measure K := ((Measure.addHaar : Measure K) univ)⁻¹ • Measure.addHaar
+
 /-- Explicit scaling formula for `BohrCompactification.addHaarProb`. -/
 theorem addHaarProb_def :
     addHaarProb K = ((Measure.addHaar : Measure K) univ)⁻¹ • Measure.addHaar := (rfl)
+
 /-- `BohrCompactification.addHaarProb K` is a probability measure. -/
 instance isProbabilityMeasure_addHaarProb : IsProbabilityMeasure (addHaarProb K) := by
   rw [addHaarProb_def]; infer_instance
+
 /-- `BohrCompactification.addHaarProb K` is an additive Haar measure. -/
 instance isAddHaarMeasure_addHaarProb : (addHaarProb K).IsAddHaarMeasure := by
   rw [addHaarProb_def]; exact Measure.IsAddHaarMeasure.smul Measure.addHaar
@@ -621,13 +654,17 @@ def ofCompactContinuous : C(K, ℝ) ≃ₐ[ℝ] UCB K where
   left_inv _ := ContinuousMap.ext fun _ ↦ rfl
   right_inv _ := Subtype.ext (BoundedContinuousFunction.ext fun _ ↦ rfl)
   map_mul' _ _ := rfl; map_add' _ _ := rfl; commutes' _ := rfl
+
 @[simp] theorem ofCompactContinuous_apply (h : C(K, ℝ)) (z : K) :
     (ofCompactContinuous h : K →ᵇ ℝ) z = h z := (rfl)
+
 @[simp] theorem ofCompactContinuous_symm_apply (f : UCB K) (z : K) :
     ofCompactContinuous.symm f z = (f : K →ᵇ ℝ) z := (rfl)
+
 /-- `UCB.ofCompactContinuous` preserves the supremum norm. -/
 theorem norm_ofCompactContinuous (h : C(K, ℝ)) : ‖ofCompactContinuous h‖ = ‖h‖ :=
   BoundedContinuousFunction.norm_mkOfCompact h
+
 /-- `UCB.ofCompactContinuous` intertwines `UCB.leftTranslation` with left multiplication on `K`. -/
 theorem leftTranslation_ofCompactContinuous (k : K) (h : C(K, ℝ)) :
     leftTranslation k (ofCompactContinuous h) =
@@ -637,11 +674,14 @@ theorem leftTranslation_ofCompactContinuous (k : K) (h : C(K, ℝ)) :
 /-- Pullback `h ↦ h ∘ τ` of `C(K, ℝ)` into `UCB G` along `τ : G →ₜ* K` for compact `K`. -/
 def compDenseHom (τ : G →ₜ* K) : C(K, ℝ) →ₐ[ℝ] UCB G :=
   (compRightAlgHom τ).comp ofCompactContinuous.toAlgHom
+
 @[simp] theorem compDenseHom_apply (τ : G →ₜ* K) (h : C(K, ℝ)) (x : G) :
     (compDenseHom τ h : G →ᵇ ℝ) x = h (τ x) := by simp [compDenseHom]
+
 /-- `UCB.compDenseHom τ` preserves the pointwise order. -/
 theorem monotone_compDenseHom (τ : G →ₜ* K) : Monotone (compDenseHom τ) :=
   (monotone_compRightAlgHom τ).comp fun _ _ hle ↦ le_def.mpr hle
+
 /-- `UCB.compDenseHom τ` does not increase the supremum norm. -/
 theorem norm_compDenseHom_le (τ : G →ₜ* K) (h : C(K, ℝ)) : ‖compDenseHom τ h‖ ≤ ‖h‖ :=
   (norm_compRightAlgHom_apply_le τ (ofCompactContinuous h)).trans_eq (norm_ofCompactContinuous h)
@@ -668,6 +708,7 @@ def compAddDenseHom {G K : Type*} [AddGroup G] [TopologicalSpace G] [IsTopologic
     (τ : G →ₜ+ K) : C(K, ℝ) →ₐ[ℝ] UCB (Multiplicative G) :=
   (compDenseHom τ.toMultiplicativeHom).comp
     (ContinuousMap.compStarAlgHom' ℝ ℝ ⟨Multiplicative.toAdd, continuous_toAdd⟩).toAlgHom
+
 @[simp] theorem compAddDenseHom_apply {G K : Type*} [AddGroup G] [TopologicalSpace G]
     [IsTopologicalAddGroup G] [AddGroup K] [TopologicalSpace K] [IsTopologicalAddGroup K]
     [CompactSpace K] (τ : G →ₜ+ K) (h : C(K, ℝ)) (x : Multiplicative G) :
@@ -774,19 +815,25 @@ variable (G) in
 /-- The **Bohr mean** on `C(BohrCompactification G, ℝ)` via normalized Haar integration. -/
 def bohrMean (h : C(BohrCompactification G, ℝ)) : ℝ :=
   ∫ z, h z ∂(haarProb (BohrCompactification G))
+
 /-- Explicit integral formula for `BohrCompactification.bohrMean`. -/
 theorem bohrMean_def (h : C(BohrCompactification G, ℝ)) :
     bohrMean G h = ∫ z, h z ∂(haarProb (BohrCompactification G)) := (rfl)
+
 @[simp] theorem bohrMean_one : bohrMean G 1 = 1 := by simp [bohrMean_def]
+
 @[simp] theorem bohrMean_add (h₁ h₂ : C(BohrCompactification G, ℝ)) :
     bohrMean G (h₁ + h₂) = bohrMean G h₁ + bohrMean G h₂ :=
   integral_add (h₁.continuous.integrable_of_hasCompactSupport (.of_compactSpace _))
     (h₂.continuous.integrable_of_hasCompactSupport (.of_compactSpace _))
+
 @[simp] theorem bohrMean_smul (c : ℝ) (h : C(BohrCompactification G, ℝ)) :
     bohrMean G (c • h) = c * bohrMean G h := integral_smul c h
+
 /-- Nonnegativity of `BohrCompactification.bohrMean` on nonnegative continuous functions. -/
 theorem bohrMean_nonneg {h : C(BohrCompactification G, ℝ)} (hh : 0 ≤ h) : 0 ≤ bohrMean G h :=
   integral_nonneg hh
+
 /-- Supremum-norm bound `|bohrMean G h| ≤ ‖h‖`. -/
 theorem abs_bohrMean_le_norm (h : C(BohrCompactification G, ℝ)) : |bohrMean G h| ≤ ‖h‖ := by
   calc |∫ z, h z ∂(haarProb (BohrCompactification G))|
@@ -796,6 +843,7 @@ theorem abs_bohrMean_le_norm (h : C(BohrCompactification G, ℝ)) : |bohrMean G 
         integral_mono_of_nonneg (ae_of_all _ fun _ ↦ norm_nonneg _) (integrable_const ‖h‖)
           (ae_of_all _ fun z ↦ h.norm_coe_le_norm z)
     _ = ‖h‖ := by simp
+
 @[simp] theorem bohrMean_comp_mulLeft (w : BohrCompactification G)
     (h : C(BohrCompactification G, ℝ)) :
     bohrMean G (h.comp (ContinuousMap.mulLeft w)) = bohrMean G h := integral_mul_left_eq_self h w
@@ -807,10 +855,12 @@ variable (G) in
 /-- The **Bohr almost periodic subalgebra** of `UCB G`. -/
 def bohrAPSubalgebra : Subalgebra ℝ (UCB G) :=
   (UCB.compDenseHom (of G)).range
+
 theorem mem_bohrAPSubalgebra_iff {f : UCB G} :
     f ∈ bohrAPSubalgebra G ↔
       ∃ h : C(BohrCompactification G, ℝ),
         UCB.compDenseHom (of G) h = f := (Iff.rfl)
+
 /-- `bohrAPSubalgebra G` is invariant under left translation. -/
 theorem leftTranslation_mem_bohrAPSubalgebra (g : G) {f : UCB G} (hf : f ∈ bohrAPSubalgebra G) :
     UCB.leftTranslation g f ∈ bohrAPSubalgebra G := by
@@ -838,6 +888,7 @@ theorem IsLeftInvariant.apply_bohrCompactification {m : Mean G}
     (hm : m.IsLeftInvariant) (h : C(BohrCompactification G, ℝ)) :
     m (UCB.compDenseHom (BohrCompactification.of G) h) = BohrCompactification.bohrMean G h :=
   hm.apply_compDenseHom (BohrCompactification.denseRange_of G) h
+
 /-- **Uniqueness of invariant means on Bohr almost periodic functions**: any two left-invariant
 means on a commutative topological group `G` agree on `BohrCompactification.bohrAPSubalgebra G`. -/
 theorem IsLeftInvariant.eq_on_bohrAPSubalgebra {m₁ m₂ : Mean G}
@@ -869,11 +920,14 @@ variable (A) in
 /-- The **additive Bohr mean** on `C(AddBohrCompactification A, ℝ)`. -/
 def addBohrMean (h : C(AddBohrCompactification A, ℝ)) : ℝ :=
   ∫ z, h z ∂(BohrCompactification.addHaarProb (AddBohrCompactification A))
+
 /-- Explicit integral formula for `AddBohrCompactification.addBohrMean`. -/
 theorem addBohrMean_def (h : C(AddBohrCompactification A, ℝ)) :
     addBohrMean A h =
       ∫ z, h z ∂(BohrCompactification.addHaarProb (AddBohrCompactification A)) := (rfl)
+
 @[simp] theorem addBohrMean_one : addBohrMean A 1 = 1 := by simp [addBohrMean_def]
+
 @[simp] theorem addBohrMean_comp_addLeft (w : AddBohrCompactification A)
     (h : C(AddBohrCompactification A, ℝ)) :
     addBohrMean A (h.comp (ContinuousMap.addLeft w)) = addBohrMean A h :=
@@ -886,6 +940,7 @@ variable (A) in
 /-- The **additive Bohr almost periodic subalgebra** of `UCB (Multiplicative A)`. -/
 def addBohrAPSubalgebra : Subalgebra ℝ (UCB (Multiplicative A)) :=
   (UCB.compAddDenseHom (of A)).range
+
 theorem mem_addBohrAPSubalgebra_iff {f : UCB (Multiplicative A)} :
     f ∈ addBohrAPSubalgebra A ↔
       ∃ h : C(AddBohrCompactification A, ℝ),
@@ -906,6 +961,7 @@ theorem IsLeftInvariant.apply_addBohrCompactification
     m (UCB.compAddDenseHom (AddBohrCompactification.of A) h) =
       AddBohrCompactification.addBohrMean A h :=
   hm.apply_compAddDenseHom (AddBohrCompactification.denseRange_of A) h
+
 /-- Any two left-invariant means on `Multiplicative A` agree on
 `AddBohrCompactification.addBohrAPSubalgebra A`. -/
 theorem IsLeftInvariant.eq_on_addBohrAPSubalgebra
@@ -922,12 +978,16 @@ end TauCeti.Mean
 namespace AddBohrCompactification
 /-- Positive witness: `AddBohrCompactification ℤ` is a nontrivial compact Hausdorff group. -/
 theorem nontrivial_int : Nontrivial (AddBohrCompactification ℤ) := inferInstance
+
 /-- Positive witness: `AddBohrCompactification.of ℤ` is injective. -/
 theorem injective_of_int : Injective (of ℤ) := of_injective_of_discrete ℤ
+
 /-- Negative witness (sharpness of precompactness): `of ℤ` is not a topological embedding. -/
 theorem not_isEmbedding_of_int : ¬ IsEmbedding (of ℤ) := not_isEmbedding_of_of_infinite ℤ
+
 /-- Negative witness (strictness of compactification): `of ℤ` is not surjective. -/
 theorem not_surjective_of_int : ¬ Surjective (of ℤ) := not_surjective_of_of_infinite ℤ
+
 /-- Positive witness: on the nontrivial finite compact group `ZMod 2`, `of (ZMod 2)` is a
 homeomorphism. -/
 theorem isHomeomorph_of_zmod_two : IsHomeomorph (of (ZMod 2)) :=

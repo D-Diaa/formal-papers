@@ -60,7 +60,9 @@ all other coordinates and positions. -/
 def flipGen {n : ℕ} (i : Fin n) : SignedPerm n := ⟨1, fun k ↦ decide (k = i)⟩
 
 lemma flipGen_def (i : Fin n) : flipGen i = ⟨1, fun k ↦ decide (k = i)⟩ := rfl
+
 @[simp, grind =] lemma flipGen_perm (i : Fin n) : (flipGen i).perm = 1 := rfl
+
 @[simp, grind =] lemma flipGen_sign (i k : Fin n) : (flipGen i).sign k = decide (k = i) := rfl
 
 @[simp, grind =] lemma signedVal_flipGen (i k : Fin n) :
@@ -105,8 +107,10 @@ def swapGen {n : ℕ} (i : Fin (n - 1)) : SignedPerm n :=
 
 lemma swapGen_def (i : Fin (n - 1)) :
     swapGen i = ⟨Equiv.swap ⟨i.val, by omega⟩ ⟨i.val + 1, by omega⟩, fun _ ↦ false⟩ := rfl
+
 @[simp, grind =] lemma swapGen_perm (i : Fin (n - 1)) :
     (swapGen i).perm = Equiv.swap ⟨i.val, by omega⟩ ⟨i.val + 1, by omega⟩ := rfl
+
 @[simp, grind =] lemma swapGen_sign (i : Fin (n - 1)) (k : Fin n) :
     (swapGen i).sign k = false := rfl
 
@@ -286,8 +290,10 @@ def coxeterSimpleRev {n : ℕ} (i : Fin n) : SignedPerm n :=
 
 lemma coxeterSimpleRev_def {m : ℕ} (i : Fin (m + 1)) :
     coxeterSimpleRev i = Fin.cases (flipGen 0) (fun k : Fin m ↦ swapGen (n := m + 1) k) i := rfl
+
 @[simp, grind =] lemma coxeterSimpleRev_zero (m : ℕ) :
     coxeterSimpleRev (0 : Fin (m + 1)) = flipGen 0 := rfl
+
 @[simp, grind =] lemma coxeterSimpleRev_succ {m : ℕ} (i : Fin m) :
     coxeterSimpleRev i.succ = swapGen (n := m + 1) i := rfl
 
@@ -336,10 +342,13 @@ theorem coxeterSimpleRev_injective : Function.Injective (coxeterSimpleRev (n := 
 def coxeterSimple {n : ℕ} (i : Fin n) : SignedPerm n := coxeterSimpleRev i.rev
 
 lemma coxeterSimple_def (i : Fin n) : coxeterSimple i = coxeterSimpleRev i.rev := rfl
+
 @[simp, grind =] lemma coxeterSimple_rev (i : Fin n) :
     coxeterSimple i.rev = coxeterSimpleRev i := by simp [coxeterSimple_def]
+
 @[simp, grind =] lemma coxeterSimple_last (m : ℕ) :
     coxeterSimple (Fin.last m) = flipGen 0 := by simp [coxeterSimple_def]
+
 @[simp, grind =] lemma coxeterSimple_castSucc {m : ℕ} (i : Fin m) :
     coxeterSimple i.castSucc = swapGen (n := m + 1) i.rev := by
   rw [coxeterSimple_def, Fin.rev_castSucc, coxeterSimpleRev_succ]
@@ -881,9 +890,12 @@ theorem invCount_mul_swapGen_of_gt {w : SignedPerm n} {i : Fin (n - 1)}
 def longestElement (n : ℕ) : SignedPerm n := ⟨1, fun _ ↦ true⟩
 
 lemma longestElement_def (n : ℕ) : longestElement n = ⟨1, fun _ ↦ true⟩ := rfl
+
 @[simp, grind =] lemma longestElement_perm (n : ℕ) : (longestElement n).perm = 1 := rfl
+
 @[simp, grind =] lemma longestElement_sign (n : ℕ) (k : Fin n) :
     (longestElement n).sign k = true := rfl
+
 @[simp, grind =] lemma signedVal_longestElement (n : ℕ) (k : Fin n) :
     (longestElement n).signedVal k = -((k.val : ℤ) + 1) := by simp [signedVal_def]
 

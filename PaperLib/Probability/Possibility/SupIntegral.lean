@@ -48,22 +48,28 @@ variable {X : Type*}
 /-- The **Shilkret–Maslov supremum integral** `sup_{x : X} f(x) * L(x)` in `ℝ≥0∞`. -/
 noncomputable def supIntegral (L f : X → ℝ≥0∞) : ℝ≥0∞ :=
   sSup (Set.range fun x ↦ f x * L x)
+
 /-- Definitional unfolding of `supIntegral L f`. -/
 theorem supIntegral_def (L f : X → ℝ≥0∞) :
     supIntegral L f = sSup (Set.range fun x ↦ f x * L x) := rfl
+
 /-- Pointwise lower bound `f x * L x ≤ supIntegral L f`. -/
 theorem le_supIntegral (L f : X → ℝ≥0∞) (x : X) : f x * L x ≤ supIntegral L f :=
   le_sSup (Set.mem_range_self x)
+
 /-- Upper-bound characterization `supIntegral L f ≤ c ↔ ∀ x, f x * L x ≤ c`. -/
 @[simp] theorem supIntegral_le_iff {L f : X → ℝ≥0∞} {c : ℝ≥0∞} :
     supIntegral L f ≤ c ↔ ∀ x, f x * L x ≤ c := by
   rw [supIntegral_def, sSup_le_iff, Set.forall_mem_range]
+
 /-- Supremum integral of the zero integrand vanishes. -/
 @[simp, grind =] theorem supIntegral_zero (L : X → ℝ≥0∞) : supIntegral L 0 = 0 :=
   le_antisymm (supIntegral_le_iff.mpr fun x ↦ by simp) zero_le
+
 /-- Supremum integral of the unit integrand `1` equals `possSet L Set.univ`. -/
 theorem supIntegral_one (L : X → ℝ≥0∞) : supIntegral L 1 = possSet L Set.univ := by
   rw [supIntegral_def, possSet_univ]; congr 1; ext y; simp
+
 /-- Monotonicity of `supIntegral L` in the integrand. -/
 theorem supIntegral_mono (L : X → ℝ≥0∞) {f g : X → ℝ≥0∞} (h : f ≤ g) :
     supIntegral L f ≤ supIntegral L g :=
@@ -109,6 +115,7 @@ theorem supIntegral_iSup {ι : Type*} (L : X → ℝ≥0∞) (f : ι → X → �
 /-- Real-valued Shilkret–Maslov supremum integral `sSup (Set.range fun x ↦ f x * L x)`. -/
 noncomputable def supIntegralReal (L f : X → ℝ) : ℝ :=
   sSup (Set.range fun x ↦ f x * L x)
+
 /-- Definitional unfolding of `supIntegralReal L f`. -/
 theorem supIntegralReal_def (L f : X → ℝ) :
     supIntegralReal L f = sSup (Set.range fun x ↦ f x * L x) := rfl
@@ -250,9 +257,11 @@ theorem supIntegralReal_iSup {ι : Type*} [Nonempty ι] {L : X → ℝ} {f : ι 
 
 private lemma indicator_one_nonneg {α : Type*} (A : Set α) (x : α) :
     0 ≤ (A.indicator (1 : α → ℝ)) x := by by_cases hx : x ∈ A <;> simp [hx]
+
 private lemma bddAbove_range_indicator_one {α : Type*} (A : Set α) :
     BddAbove (Set.range (A.indicator (1 : α → ℝ))) :=
   ⟨1, by rintro _ ⟨x, rfl⟩; by_cases hx : x ∈ A <;> simp [hx]⟩
+
 private lemma ofReal_indicator_one {α : Type*} (A : Set α) :
     (fun x ↦ ENNReal.ofReal (A.indicator (1 : α → ℝ) x)) = A.indicator 1 := by
   ext x; by_cases hx : x ∈ A <;> simp [hx]

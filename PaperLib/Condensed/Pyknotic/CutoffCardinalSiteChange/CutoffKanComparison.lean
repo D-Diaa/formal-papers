@@ -97,18 +97,23 @@ structure CutoffCardinal : Type (u + 1) where
 
 @[ext] theorem CutoffCardinal.ext {c₁ c₂ : CutoffCardinal.{u}} (h : c₁.κ = c₂.κ) : c₁ = c₂ := by
   cases c₁; cases c₂; simp only [CutoffCardinal.mk.injEq]; exact h
+
 /-- A cutoff cardinal is strictly positive. -/
 theorem CutoffCardinal.pos (c : CutoffCardinal.{u}) : 0 < c.κ :=
   pos_iff_ne_zero.mpr c.isStrongLimit.ne_zero
+
 /-- A cutoff cardinal is closed under taking `2 ^ ·`. -/
 theorem CutoffCardinal.two_power_lt {c : CutoffCardinal.{u}} {μ : Cardinal.{u}}
     (hμ : μ < c.κ) : (2 : Cardinal.{u}) ^ μ < c.κ := c.isStrongLimit.2 hμ
+
 /-- Every natural number lies strictly below a cutoff cardinal. -/
 theorem CutoffCardinal.nat_lt (c : CutoffCardinal.{u}) (n : ℕ) : (n : Cardinal.{u}) < c.κ :=
   lt_of_lt_of_le (Cardinal.natCast_lt_aleph0 (n := n)) c.aleph0_le
+
 /-- A cutoff cardinal is closed under binary cardinal addition. -/
 theorem CutoffCardinal.add_lt {c : CutoffCardinal.{u}} {μ ν : Cardinal.{u}}
     (hμ : μ < c.κ) (hν : ν < c.κ) : μ + ν < c.κ := Cardinal.add_lt_of_lt c.aleph0_le hμ hν
+
 /-- A cutoff cardinal is closed under binary cardinal multiplication. -/
 theorem CutoffCardinal.mul_lt {c : CutoffCardinal.{u}} {μ ν : Cardinal.{u}}
     (hμ : μ < c.κ) (hν : ν < c.κ) : μ * ν < c.κ := Cardinal.mul_lt_of_lt c.aleph0_le hμ hν
@@ -195,9 +200,11 @@ abbrev profiniteKappaForget (κ : Cardinal.{u}) : ProfiniteKappa.{u} κ ⥤ Prof
 private def extrDiscHom {κ : Cardinal.{u}} {S T : ExtrDiscKappa.{u} κ}
     (f : S.obj → T.obj) (hf : Continuous f) : S ⟶ T :=
   ObjectProperty.homMk (InducedCategory.homMk (TopCat.ofHom ⟨f, hf⟩))
+
 private def extrDiscHomOfProfinite {κ : Cardinal.{u}} {S T : ExtrDiscKappa.{u} κ}
     (f : Stonean.toProfinite.obj S.obj ⟶ Stonean.toProfinite.obj T.obj) : S ⟶ T :=
   ObjectProperty.homMk (InducedCategory.homMk f.hom)
+
 private theorem presheaf_map_comp_apply {C : Type*} [Category* C]
     (F : Cᵒᵖ ⥤ Type (u + 1)) {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (x : F.obj (op Z)) :
     F.map f.op (F.map g.op x) = F.map (f ≫ g).op x := by
@@ -279,6 +286,7 @@ private theorem stoneanHasFiniteCoproducts : HasFiniteCoproducts Stonean.{u} := 
   have : CompHausLike.HasExplicitFiniteCoproducts.{0, u} (fun Y ↦ ExtremallyDisconnected Y) :=
     inferInstance
   infer_instance
+
 private theorem extrDiscKappaProp_isClosedUnderFiniteCoproducts (c : CutoffCardinal.{u}) :
     ObjectProperty.IsClosedUnderFiniteCoproducts (extrDiscKappaProp c.κ) := by
   have := extrDiscKappaProp_isClosedUnderIsomorphisms c.κ
@@ -455,6 +463,7 @@ private theorem limit_preservesFiniteProducts {κ : Cardinal.{u}} {J : Type} [Ca
         (isLimitOfPreserves lim hcFlip))
       (Cone.ext ((limitFlipIsoCompLim D.flip).symm.app s.pt) fun i ↦
         (limitFlipIsoCompLim D.flip).inv.naturality (s.π.app i))⟩⟩⟩⟩
+
 @[instance_reducible]
 private noncomputable def kappaCondensedCreatesLimitOfShape {κ : Cardinal.{u}}
     (J : Type) [Category.{0} J] (D : J ⥤ KappaCondensed.{u} κ (Type (u + 1))) :
@@ -561,11 +570,13 @@ private def walkingPairEquivFin2 : WalkingPair ≃ Fin 2 where
   invFun | ⟨0, _⟩ => .left | ⟨1, _⟩ => .right
   left_inv | .left => rfl | .right => rfl
   right_inv | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
+
 private def mkPairSection {C : Type*} [Category* C] (F : C ⥤ Type (u + 1)) {A B : C}
     (x : F.obj A) (y : F.obj B) : (pair A B ⋙ F).sections :=
   ⟨fun | ⟨.left⟩ => x | ⟨.right⟩ => y, fun {j₁ j₂} f ↦ by
     rcases j₁ with ⟨j₁⟩; rcases j₂ with ⟨j₂⟩; obtain rfl : j₁ = j₂ := Discrete.eq_of_hom f
     have : f = 𝟙 _ := Subsingleton.elim _ _; subst this; simp⟩
+
 private noncomputable def isLimitBinaryFanOfBijective {A B P : Type (u + 1)} (p₁ : P ⟶ A)
     (p₂ : P ⟶ B) (hbij : Function.Bijective (fun y : P ↦ (p₁ y, p₂ y))) :
     IsLimit (BinaryFan.mk p₁ p₂) := by
@@ -575,27 +586,33 @@ private noncomputable def isLimitBinaryFanOfBijective {A B P : Type (u + 1)} (p�
   cases j <;> ext p
   · exact (congrArg Prod.fst (e.apply_symm_apply p)).symm
   · exact (congrArg Prod.snd (e.apply_symm_apply p)).symm
+
 private def extrDiscKappaEmptyIsInitial (c : CutoffCardinal.{u}) :
     IsInitial (extrDiscKappaEmpty c) :=
   IsInitial.ofUniqueHom
     (fun _ ↦ extrDiscHom PEmpty.elim (continuous_iff_continuousAt.mpr fun x ↦ PEmpty.elim x))
     (fun _ _ ↦ by apply ObjectProperty.hom_ext; ext x; exact PEmpty.elim x)
+
 private def extrDiscKappaIsoEmpty {c : CutoffCardinal.{u}}
     (S : ExtrDiscKappa.{u} c.κ) (hS : IsEmpty S.obj) : S ≅ extrDiscKappaEmpty c :=
   ⟨extrDiscHom (fun s ↦ hS.elim s) (continuous_iff_continuousAt.mpr fun s ↦ hS.elim s),
    (extrDiscKappaEmptyIsInitial c).to S,
    by apply ObjectProperty.hom_ext; ext s; exact hS.elim s,
    by apply ObjectProperty.hom_ext; ext x; exact PEmpty.elim x⟩
+
 private def extrDiscKappaBinCoprodInl (c : CutoffCardinal.{u})
     (S T : ExtrDiscKappa.{u} c.κ) : S ⟶ extrDiscKappaBinCoprod c S T :=
   ObjectProperty.homMk (CompHausLike.finiteCoproduct.ι.{0, u} (fun b ↦ cond b S.obj T.obj) true)
+
 private def extrDiscKappaBinCoprodInr (c : CutoffCardinal.{u})
     (S T : ExtrDiscKappa.{u} c.κ) : T ⟶ extrDiscKappaBinCoprod c S T :=
   ObjectProperty.homMk (CompHausLike.finiteCoproduct.ι.{0, u} (fun b ↦ cond b S.obj T.obj) false)
+
 private def extrDiscKappaBinCoprodDesc (c : CutoffCardinal.{u}) {S T W : ExtrDiscKappa.{u} c.κ}
     (f : S ⟶ W) (g : T ⟶ W) : extrDiscKappaBinCoprod c S T ⟶ W :=
   ObjectProperty.homMk (CompHausLike.finiteCoproduct.desc.{0, u}
     (fun b ↦ cond b S.obj T.obj) (fun | true => f.hom | false => g.hom))
+
 private def extrDiscKappaBinCoprodOpIsLimit (c : CutoffCardinal.{u})
     (S T : ExtrDiscKappa.{u} c.κ) :
     IsLimit (BinaryFan.mk (extrDiscKappaBinCoprodInl c S T).op
@@ -610,6 +627,7 @@ private def extrDiscKappaBinCoprodOpIsLimit (c : CutoffCardinal.{u})
         exact ConcreteCategory.congr_hom (congrArg (fun k ↦ k.hom.hom) (Quiver.Hom.op_inj hm1)) x
       | false =>
         exact ConcreteCategory.congr_hom (congrArg (fun k ↦ k.hom.hom) (Quiver.Hom.op_inj hm2)) x))
+
 private def isColimitCoconeOfTerminalObj {I : Type*} [Category* I] {C : Type*} [Category* C]
     (H : I ⥤ C) {t : I} (ht : IsTerminal t) :
     IsColimit (Cocone.mk (H.obj t)
@@ -620,6 +638,7 @@ private def isColimitCoconeOfTerminalObj {I : Type*} [Category* I] {C : Type*} [
   desc s := s.ι.app t; fac s i := s.w (ht.from i)
   uniq _ _ hm := by have h := hm t; dsimp at h; rwa [ht.hom_ext (ht.from t) (𝟙 t), H.map_id,
     Category.id_comp] at h
+
 private theorem preservesEmptyLimits_of_isTerminal {C : Type*} [Category* C]
     {D : Type*} [Category* D] (G : C ⥤ D) {X : C}
     (hX : IsTerminal X) (hGX : IsTerminal (G.obj X)) :
@@ -628,6 +647,7 @@ private theorem preservesEmptyLimits_of_isTerminal {C : Type*} [Category* C]
     have : PreservesLimit (Functor.empty.{0} C) G :=
       preservesLimit_of_preserves_limit_cone hX ((isLimitMapConeEmptyConeEquiv G _).symm hGX)
     exact preservesLimit_of_iso_diagram G (Functor.emptyExt (Functor.empty C) K)⟩
+
 private theorem cutoffLeftKanPresheaf_obj_preservesTerminal {c c' : CutoffCardinal.{u}}
     (h : c.κ ≤ c'.κ) (F : (ExtrDiscKappa.{u} c.κ)ᵒᵖ ⥤ Type (u + 1)) [PreservesFiniteProducts F] :
     PreservesLimitsOfShape (Discrete.{0} PEmpty) ((cutoffLeftKanPresheaf h).obj F) := by
@@ -648,6 +668,7 @@ private theorem cutoffLeftKanPresheaf_obj_preservesTerminal {c c' : CutoffCardin
   exact preservesEmptyLimits_of_isTerminal G hTermC' ((hTermC.isTerminalObj F _).ofIso
     ((L.isPointwiseLeftKanExtensionLeftKanExtensionUnit F _).coconePointUniqueUpToIso
       (isColimitCoconeOfTerminalObj _ ht)).symm)
+
 private theorem cutoffLeftKanPresheaf_obj_preservesBinaryProducts {c c' : CutoffCardinal.{u}}
     (h : c.κ ≤ c'.κ) (F : (ExtrDiscKappa.{u} c.κ)ᵒᵖ ⥤ Type (u + 1)) [PreservesFiniteProducts F] :
     PreservesLimitsOfShape (Discrete WalkingPair) ((cutoffLeftKanPresheaf h).obj F) := by
@@ -841,44 +862,54 @@ noncomputable def cutoffLeftKanCompIso {c₁ c₂ c₃ : CutoffCardinal.{u}}
 
 private abbrev prodProfinite {κ : Cardinal.{u}} (T S : ExtrDiscKappa.{u} κ) : Profinite.{u} :=
   Profinite.of (T.obj × S.obj)
+
 private theorem prodProfinite_card_lt {c : CutoffCardinal.{u}}
     (T S : ExtrDiscKappa.{u} c.κ) : #(prodProfinite T S) < c.κ := by
   change #(T.obj × S.obj) < c.κ; simpa [Cardinal.mk_prod] using c.mul_lt T.property S.property
+
 private noncomputable abbrev prodCoverObj (c : CutoffCardinal.{u})
     (T S : ExtrDiscKappa.{u} c.κ) : ExtrDiscKappa.{u} c.κ :=
   ⟨(prodProfinite T S).presentation,
     profiniteKappaGleasonCover_card_lt c _ (prodProfinite_card_lt T S)⟩
+
 private noncomputable abbrev prodCoverRelSet {κ : Cardinal.{u}} (T S : ExtrDiscKappa.{u} κ) :
     Set ((prodProfinite T S).presentation × (prodProfinite T S).presentation) :=
   { q | Profinite.presentation.π (prodProfinite T S) q.1 =
     Profinite.presentation.π (prodProfinite T S) q.2 }
+
 private instance instCompactSpaceProdCoverRelSet {κ : Cardinal.{u}}
     (T S : ExtrDiscKappa.{u} κ) : CompactSpace (prodCoverRelSet T S) :=
   isCompact_iff_compactSpace.mp (isClosed_eq
     ((Profinite.presentation.π (prodProfinite T S)).hom.hom.continuous.comp continuous_fst)
     ((Profinite.presentation.π (prodProfinite T S)).hom.hom.continuous.comp
       continuous_snd)).isCompact
+
 private noncomputable abbrev prodCoverRelProfinite {κ : Cardinal.{u}}
     (T S : ExtrDiscKappa.{u} κ) : Profinite.{u} := Profinite.of (prodCoverRelSet T S)
+
 private theorem prodCoverRelProfinite_card_lt (c : CutoffCardinal.{u})
     (T S : ExtrDiscKappa.{u} c.κ) : #(prodCoverRelProfinite T S) < c.κ := by
   have hQ := profiniteKappaGleasonCover_card_lt c _ (prodProfinite_card_lt T S)
   exact lt_of_le_of_lt (Cardinal.mk_subtype_le _)
     (by simpa [Cardinal.mk_prod] using c.mul_lt hQ hQ)
+
 private noncomputable abbrev prodCoverRelObj (c : CutoffCardinal.{u})
     (T S : ExtrDiscKappa.{u} c.κ) : ExtrDiscKappa.{u} c.κ :=
   ⟨(prodCoverRelProfinite T S).presentation,
     profiniteKappaGleasonCover_card_lt c _ (prodCoverRelProfinite_card_lt c T S)⟩
+
 private noncomputable def prodCoverProj₁ (c : CutoffCardinal.{u})
     (T S : ExtrDiscKappa.{u} c.κ) : prodCoverRelObj c T S ⟶ prodCoverObj c T S :=
   extrDiscHom (fun r ↦ ((Profinite.presentation.π (prodCoverRelProfinite T S) r).1).1)
     (continuous_fst.comp (continuous_subtype_val.comp
       (Profinite.presentation.π (prodCoverRelProfinite T S)).hom.hom.continuous))
+
 private noncomputable def prodCoverProj₂ (c : CutoffCardinal.{u})
     (T S : ExtrDiscKappa.{u} c.κ) : prodCoverRelObj c T S ⟶ prodCoverObj c T S :=
   extrDiscHom (fun r ↦ ((Profinite.presentation.π (prodCoverRelProfinite T S) r).1).2)
     (continuous_snd.comp (continuous_subtype_val.comp
       (Profinite.presentation.π (prodCoverRelProfinite T S)).hom.hom.continuous))
+
 private theorem eq_of_same_prodCover_proj {c : CutoffCardinal.{u}}
     {W T S : ExtrDiscKappa.{u} c.κ} {X : KappaCondensed.{u} c.κ (Type (u + 1))}
     (l₁ l₂ : W ⟶ prodCoverObj c T S)
@@ -915,11 +946,13 @@ private noncomputable def prodCoverMapBase (c : CutoffCardinal.{u})
   CompHausLike.ofHom _ ⟨fun q ↦ (f.hom (π₁ q).1, (π₁ q).2),
     (f.hom.hom.hom.continuous.comp (continuous_fst.comp π₁.hom.hom.continuous)).prodMk
       (continuous_snd.comp π₁.hom.hom.continuous)⟩
+
 private noncomputable def prodCoverMap (c : CutoffCardinal.{u})
     {T₁ T₂ : ExtrDiscKappa.{u} c.κ} (S : ExtrDiscKappa.{u} c.κ) (f : T₁ ⟶ T₂) :
     prodCoverObj c T₁ S ⟶ prodCoverObj c T₂ S :=
   extrDiscHomOfProfinite
     (Profinite.lift (prodCoverMapBase c S f) (Profinite.presentation.π (prodProfinite T₂ S)))
+
 private theorem prodCoverMap_proj (c : CutoffCardinal.{u})
     {T₁ T₂ : ExtrDiscKappa.{u} c.κ} (S : ExtrDiscKappa.{u} c.κ) (f : T₁ ⟶ T₂)
     (q : (prodCoverObj c T₁ S).obj) :
@@ -967,6 +1000,7 @@ private theorem isClopen_extremallyDisconnected {X : Type u} [TopologicalSpace X
     rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image V]
     exact (ExtremallyDisconnected.open_closure _
       (hU.isOpen.isOpenMap_subtype_val _ hV)).preimage continuous_subtype_val⟩
+
 private noncomputable def binCoprodCoverProj (c : CutoffCardinal.{u})
     (S T₁ T₂ : ExtrDiscKappa.{u} c.κ) :
     Stonean.toProfinite.obj
@@ -984,16 +1018,19 @@ private noncomputable def binCoprodCoverProj (c : CutoffCardinal.{u})
       | false => ((continuous_sigmaMk (σ := fun b : Bool ↦ (cond b T₁.obj T₂.obj : Stonean.{u}))
           ).comp (continuous_fst.comp (Profinite.presentation.π P₂).hom.hom.continuous)).prodMk
           (continuous_snd.comp (Profinite.presentation.π P₂).hom.hom.continuous)⟩
+
 private theorem binCoprodCoverProj_true (c : CutoffCardinal.{u})
     (S T₁ T₂ : ExtrDiscKappa.{u} c.κ) (q : (prodCoverObj c T₁ S).obj) :
     binCoprodCoverProj c S T₁ T₂ ⟨true, q⟩ =
       (⟨true, (Profinite.presentation.π (prodProfinite T₁ S) q).1⟩,
         (Profinite.presentation.π (prodProfinite T₁ S) q).2) := rfl
+
 private theorem binCoprodCoverProj_false (c : CutoffCardinal.{u})
     (S T₁ T₂ : ExtrDiscKappa.{u} c.κ) (q : (prodCoverObj c T₂ S).obj) :
     binCoprodCoverProj c S T₁ T₂ ⟨false, q⟩ =
       (⟨false, (Profinite.presentation.π (prodProfinite T₂ S) q).1⟩,
         (Profinite.presentation.π (prodProfinite T₂ S) q).2) := rfl
+
 private def factorBinCoprod {c : CutoffCardinal.{u}} {W Q₁ Q₂ : ExtrDiscKappa.{u} c.κ}
     (b0 : Bool) (a : W ⟶ extrDiscKappaBinCoprod c Q₁ Q₂)
     (ha : ∀ w : W.obj, (a.hom w).1 = b0) :
@@ -1020,6 +1057,7 @@ private def factorBinCoprod {c : CutoffCardinal.{u}} {W Q₁ Q₂ : ExtrDiscKapp
       (σ := fun b : Bool ↦ (cond b Q₁.obj Q₂.obj : Stonean.{u}))).continuous_iff.mpr
       (by rw [show Sigma.mk false ∘ g = a.hom from funext hmk]; exact a.hom.hom.hom.continuous)
     exact ⟨extrDiscHom g hg, by apply ObjectProperty.hom_ext; ext w; exact (hmk w).symm⟩
+
 private theorem eq_on_binCoprod_of_same_proj {c : CutoffCardinal.{u}}
     {S T₁ T₂ : ExtrDiscKappa.{u} c.κ} {X : KappaCondensed.{u} c.κ (Type (u + 1))}
     (x₁ : kappaInternalHomObj c S T₁ X) (x₂ : kappaInternalHomObj c S T₂ X)

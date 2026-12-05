@@ -69,6 +69,7 @@ attribute [local instance] W1p0.instNormedAddCommGroup W1p0.instInnerProductSpac
 section Helpers
 
 private abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev L2D {d : ℕ} (Ω : Opens (Euc d)) := Lp ℝ 2 (volume.restrict (Ω : Set (Euc d)))
 
 private lemma inner_lpConstOne_eq_integral {E : Type*} [MeasurableSpace E] {μ : Measure E}

@@ -59,15 +59,18 @@ open scoped ENNReal NNReal Topology
 private lemma hasDerivAt_exp_const_mul (c t : ℝ) :
     HasDerivAt (fun x : ℝ ↦ Real.exp (c * x)) (c * Real.exp (c * t)) t := by
   convert ((hasDerivAt_id' t).const_mul c).exp using 1; ring
+
 private lemma hasDerivAt_exp_neg_mul_div (lam t : ℝ) (hlam : lam ≠ 0) :
     HasDerivAt (fun x ↦ -(1 / lam) * Real.exp (-lam * x)) (Real.exp (-lam * t)) t := by
   convert (hasDerivAt_exp_const_mul (-lam) t).const_mul (-(1 / lam)) using 1; field_simp [hlam]
+
 private lemma ae_hasDerivAt_sq_intervalIntegral {g : ℝ → ℝ} {T : ℝ}
     (hg : IntervalIntegrable g volume 0 T) :
     ∀ᵐ t, t ∈ uIoc 0 T → HasDerivAt (fun x ↦ (∫ s in (0 : ℝ)..x, g s) ^ 2)
       (2 * (∫ s in (0 : ℝ)..t, g s) * g t) t := by
   filter_upwards [hg.ae_hasDerivAt_integral] with t ht hmem
   convert (ht (uIoc_subset_uIcc hmem) 0 left_mem_uIcc).pow 2 using 1; ring
+
 /-- **Finite-interval integration by parts** for the exponentially weighted primitive square:
 for `lam ≠ 0`, `T : ℝ`, and `IntervalIntegrable g volume 0 T`. -/
 theorem intervalIntegral_exp_neg_mul_sq_integral_eq {lam T : ℝ} {g : ℝ → ℝ}
@@ -94,6 +97,7 @@ theorem intervalIntegral_exp_neg_mul_sq_integral_eq {lam T : ℝ} {g : ℝ → �
     exact intervalIntegral.integral_congr fun _ _ ↦ by ring] at hibp
   simp only [intervalIntegral.integral_same, zero_pow two_ne_zero, mul_zero, sub_zero] at hibp
   linarith
+
 /-- **Finite-interval exponentially weighted Hardy inequality** for `0 < lam`, `0 ≤ T`, and
 `g`, `exp (-lam * t) * (g t)^2` interval-integrable on `0..T`. -/
 theorem intervalIntegral_exp_neg_mul_sq_integral_le {lam T : ℝ} {g : ℝ → ℝ}
@@ -143,6 +147,7 @@ theorem intervalIntegrable_of_integrableOn_exp_neg_mul_sq {lam t : ℝ} {g : ℝ
   have hexp : 1 ≤ Real.exp (lam * t) * Real.exp (-lam * s) := by
     rw [← Real.exp_add]; exact Real.one_le_exp (by nlinarith [hs.2])
   nlinarith [sq_abs (g s), sq_nonneg (|g s| - 1), sq_nonneg (g s)]
+
 /-- Global weighted integrability of `exp (-lam * t) * (∫ s in 0..t, g s)^2` on `(0, ∞)`. -/
 theorem integrableOn_exp_neg_mul_sq_integral_of_integrableOn {lam : ℝ} {g : ℝ → ℝ}
     (hlam : 0 < lam) (hg_meas : AEStronglyMeasurable g (volume.restrict (Ioi 0)))
@@ -169,6 +174,7 @@ theorem integrableOn_exp_neg_mul_sq_integral_of_integrableOn {lam : ℝ} {g : �
   rw [intervalIntegral.integral_of_le hn]
   exact mul_le_mul_of_nonneg_left (setIntegral_mono_set hg_int
     (ae_of_all _ fun _ ↦ by positivity) (Eventually.of_forall Ioc_subset_Ioi_self)) (by positivity)
+
 /-- Global weighted integrability of `exp (-lam * t) * (∫ s in 0..t, g s) * g t` on `(0, ∞)`. -/
 theorem integrableOn_exp_neg_mul_integral_mul_of_integrableOn {lam : ℝ} {g : ℝ → ℝ}
     (hlam : 0 < lam) (hg_meas : AEStronglyMeasurable g (volume.restrict (Ioi 0)))
@@ -191,6 +197,7 @@ theorem integrableOn_exp_neg_mul_integral_mul_of_integrableOn {lam : ℝ} {g : �
   have : 0 < Real.exp (-lam * t) := Real.exp_pos _
   nlinarith [sq_nonneg (|∫ s in (0 : ℝ)..t, g s| - |g t|), sq_abs (∫ s in (0 : ℝ)..t, g s),
     sq_abs (g t)]
+
 private lemma tendsto_zero_of_integrableOn_Ioi_of_tendsto {f : ℝ → ℝ} {L : ℝ}
     (hf_int : IntegrableOn f (Ioi 0)) (hf_nn : ∀ t, 0 ≤ f t)
     (hf_lim : Tendsto f atTop (𝓝 L)) : L = 0 := by
@@ -210,6 +217,7 @@ private lemma tendsto_zero_of_integrableOn_Ioi_of_tendsto {f : ℝ → ℝ} {L :
   have hup := setIntegral_mono_set hf_int (ae_of_all _ hf_nn) (Eventually.of_forall hsub)
   have hcalc : (R - M₀) * (L / 2) = |I| + 1 := by simp only [R]; field_simp [hL_pos.ne']; ring
   linarith [le_abs_self I]
+
 private lemma tendsto_and_eq_exp_neg_mul_sq_integral {lam : ℝ} {g : ℝ → ℝ}
     (hlam : 0 < lam) (hg_meas : AEStronglyMeasurable g (volume.restrict (Ioi 0)))
     (hg_int : IntegrableOn (fun t ↦ Real.exp (-lam * t) * (g t) ^ 2) (Ioi 0)) :
@@ -242,6 +250,7 @@ private lemma tendsto_and_eq_exp_neg_mul_sq_integral {lam : ℝ} {g : ℝ → �
   have hlamA : lam * A = 2 * C := by linarith
   calc A = (lam * A) / lam := by field_simp [hlam.ne']
     _ = (2 / lam) * C := by rw [hlamA]; ring
+
 /-- The boundary term `exp (-lam * t) * (∫ s in 0..t, g s)^2` vanishes as `t → ∞`. -/
 theorem tendsto_exp_neg_mul_sq_integral_atTop {lam : ℝ} {g : ℝ → ℝ}
     (hlam : 0 < lam) (hg_meas : AEStronglyMeasurable g (volume.restrict (Ioi 0)))
@@ -260,6 +269,7 @@ theorem integral_exp_neg_mul_sq_integral_eq {lam : ℝ} {g : ℝ → ℝ}
     ∫ t in Ioi (0 : ℝ), Real.exp (-lam * t) * (∫ s in (0 : ℝ)..t, g s) ^ 2 =
       (2 / lam) * ∫ t in Ioi (0 : ℝ), Real.exp (-lam * t) * (∫ s in (0 : ℝ)..t, g s) * g t :=
   (tendsto_and_eq_exp_neg_mul_sq_integral hlam hg_meas hg_int).2
+
 private lemma sq_integral_exp_neg_mul_le {lam : ℝ} {u v : ℝ → ℝ}
     (hu : IntegrableOn (fun t ↦ Real.exp (-lam * t) * (u t) ^ 2) (Ioi 0))
     (hv : IntegrableOn (fun t ↦ Real.exp (-lam * t) * (v t) ^ 2) (Ioi 0))
@@ -296,6 +306,7 @@ private lemma sq_integral_exp_neg_mul_le {lam : ℝ} {u v : ℝ → ℝ}
     rw [show (C / A) ^ 2 * A - 2 * (C / A) * C + B = B - C ^ 2 / A by
       field_simp [hApos.ne']; ring] at hval
     exact (div_le_iff₀ hApos).mp (by linarith) |>.trans_eq (mul_comm B A)
+
 /-- **Cauchy–Schwarz step** for the exponentially weighted Hardy inequality:
 `∫ exp (-lam * t) * G(t)^2 ≤ (2 / lam) * √(∫ exp (-lam * t) * G(t)^2) * √(∫ exp (-lam * t) * g^2)`
 where `G(t) = ∫ s in 0..t, g s`. -/
@@ -319,6 +330,7 @@ theorem integral_exp_neg_mul_sq_integral_le_mul_sqrt {lam : ℝ} {g : ℝ → �
   conv_lhs => rw [integral_exp_neg_mul_sq_integral_eq hlam hg_meas hg_int]
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left hC_le (by positivity)
+
 /-- **Sharp exponentially weighted Hardy / Agmon inequality on `(0, ∞)`**: for `0 < lam`,
 `AEStronglyMeasurable g (volume.restrict (Ioi 0))`, and `exp (-lam * t) * (g t)^2 ∈ L^1(0, ∞)`,
 `∫ exp (-lam * t) * (∫_0^t g)^2 ≤ (4 / lam^2) * ∫ exp (-lam * t) * g^2`. -/
@@ -361,6 +373,7 @@ theorem integrableOn_exp_neg_mul_sq_of_ae_abs_le (hlam : 0 < lam)
   rw [Real.norm_of_nonneg (by positivity)]
   refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
   rw [← sq_abs (g t)]; exact sq_le_sq' (by linarith [abs_nonneg (g t)]) ht
+
 /-- Weighted-$L^2$ integrability of `∫ s in 0..t, g s` for an a.e. bounded `g`. -/
 theorem integrableOn_exp_neg_mul_sq_integral_of_ae_abs_le (hlam : 0 < lam)
     (hg_meas : AEStronglyMeasurable g (volume.restrict (Ioi 0)))
@@ -368,6 +381,7 @@ theorem integrableOn_exp_neg_mul_sq_integral_of_ae_abs_le (hlam : 0 < lam)
     IntegrableOn (fun t ↦ Real.exp (-lam * t) * (∫ s in (0 : ℝ)..t, g s) ^ 2) (Ioi 0) :=
   integrableOn_exp_neg_mul_sq_integral_of_integrableOn hlam hg_meas
     (integrableOn_exp_neg_mul_sq_of_ae_abs_le hlam hg_meas hbound)
+
 /-- Sharp exponentially weighted Hardy inequality for an a.e. bounded function `g` on `(0, ∞)`. -/
 theorem integral_exp_neg_mul_sq_integral_le_of_ae_abs_le (hlam : 0 < lam)
     (hg_meas : AEStronglyMeasurable g (volume.restrict (Ioi 0)))
@@ -385,11 +399,13 @@ theorem integrableOn_exp_neg_mul_sq_deriv_of_lipschitz (hlam : 0 < lam) (hv : Li
     IntegrableOn (fun t ↦ Real.exp (-lam * t) * (deriv v t) ^ 2) (Ioi 0) :=
   integrableOn_exp_neg_mul_sq_of_ae_abs_le hlam (measurable_deriv v).aestronglyMeasurable
     (ae_of_all _ fun _ ↦ by simpa only [Real.norm_eq_abs] using norm_deriv_le_of_lipschitz hv)
+
 private lemma intervalIntegral_deriv_eq_of_lipschitz (hv : LipschitzWith K v) (hv0 : v 0 = 0)
     (t : ℝ) : ∫ s in (0 : ℝ)..t, deriv v s = v t := by
   have hac : AbsolutelyContinuousOnInterval v 0 t :=
     hv.lipschitzOnWith.absolutelyContinuousOnInterval
   simpa only [hv0, sub_zero] using hac.integral_deriv_eq_sub_of_finiteDimensional
+
 /-- Weighted-$L^2$ integrability of a globally Lipschitz function `v : ℝ → ℝ` with `v 0 = 0`. -/
 theorem integrableOn_exp_neg_mul_sq_of_lipschitz_eval_zero (hlam : 0 < lam)
     (hv : LipschitzWith K v) (hv0 : v 0 = 0) :
@@ -398,6 +414,7 @@ theorem integrableOn_exp_neg_mul_sq_of_lipschitz_eval_zero (hlam : 0 < lam)
     integrableOn_exp_neg_mul_sq_integral_of_integrableOn hlam
       (measurable_deriv v).aestronglyMeasurable
       (integrableOn_exp_neg_mul_sq_deriv_of_lipschitz hlam hv)
+
 /-- Exponentially weighted Hardy inequality for globally Lipschitz functions with `v 0 = 0`. -/
 theorem integral_exp_neg_mul_sq_le_of_lipschitz_eval_zero (hlam : 0 < lam)
     (hv : LipschitzWith K v) (hv0 : v 0 = 0) :
@@ -415,6 +432,7 @@ theorem intervalIntegral_eq_hardyOp (g : ℝ → ℝ) {t : ℝ} (ht : 0 ≤ t) :
     ∫ s in (0 : ℝ)..t, g s = hardyOp g t := by
   rw [hardyOp_def, intervalIntegral.integral_of_le ht]
   exact setIntegral_congr_set Ioo_ae_eq_Ioc.symm
+
 /-- Global weighted integrability of `exp (-lam * t) * (hardyOp g t)^2` on `(0, ∞)`. -/
 theorem integrableOn_exp_neg_mul_sq_hardyOp_of_integrableOn {lam : ℝ} {g : ℝ → ℝ} (hlam : 0 < lam)
     (hg_meas : AEStronglyMeasurable g (volume.restrict (Ioi 0)))
@@ -422,6 +440,7 @@ theorem integrableOn_exp_neg_mul_sq_hardyOp_of_integrableOn {lam : ℝ} {g : ℝ
     IntegrableOn (fun t ↦ Real.exp (-lam * t) * (hardyOp g t) ^ 2) (Ioi 0) :=
   (integrableOn_exp_neg_mul_sq_integral_of_integrableOn hlam hg_meas hg_int).congr_fun
     (fun _ ht ↦ by dsimp only; rw [intervalIntegral_eq_hardyOp g (le_of_lt ht)]) measurableSet_Ioi
+
 /-- Sharp exponentially weighted Hardy inequality stated directly via `MeasureTheory.hardyOp`. -/
 theorem integral_exp_neg_mul_sq_hardyOp_le {lam : ℝ} {g : ℝ → ℝ} (hlam : 0 < lam)
     (hg_meas : AEStronglyMeasurable g (volume.restrict (Ioi 0)))
@@ -433,6 +452,7 @@ theorem integral_exp_neg_mul_sq_hardyOp_le {lam : ℝ} {g : ℝ → ℝ} (hlam :
     setIntegral_congr_fun measurableSet_Ioi fun _ ht ↦ by
       rw [intervalIntegral_eq_hardyOp g (le_of_lt ht)]
   rw [heq]; exact integral_exp_neg_mul_sq_integral_le hlam hg_meas hg_int
+
 private lemma integral_exp_mul_interval {α t : ℝ} (hα : α ≠ 0) :
     ∫ s in (0 : ℝ)..t, Real.exp (α * s) = (Real.exp (α * t) - 1) / α := by
   have hd (s : ℝ) : HasDerivAt (fun x ↦ Real.exp (α * x) / α) (Real.exp (α * s)) s := by
@@ -440,6 +460,7 @@ private lemma integral_exp_mul_interval {α t : ℝ} (hα : α ≠ 0) :
   simpa only [mul_zero, Real.exp_zero, sub_div] using intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun s _ ↦ hd s)
     ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).intervalIntegrable 0 t)
+
 /-- For `p = q = 2` and equal exponential weights `h(t) = ω(t) = exp (-lam * t)` (`lam > 0`),
 Bradley's two-weight constant equals `1 / lam`. -/
 theorem hardyBradleyConst_two_two_exp_neg {lam : ℝ} (hlam : 0 < lam) :
@@ -503,6 +524,7 @@ theorem integral_exp_neg_mul_sq_const_one {lam : ℝ} (hlam : 0 < lam) :
     ∫ t in Ioi (0 : ℝ), Real.exp (-lam * t) * (1 : ℝ) ^ 2 = 1 / lam := by
   simp only [one_pow, mul_one]
   rw [integral_exp_mul_Ioi (by linarith) 0, mul_zero, Real.exp_zero, neg_div_neg_eq]
+
 /-- Exact evaluation of the squared weighted $L^2$ norm of the primitive of `g = 1` on `(0, ∞)`:
 `2 / lam^3`. -/
 theorem integral_exp_neg_mul_sq_integral_const_one {lam : ℝ} (hlam : 0 < lam) :
@@ -538,6 +560,7 @@ theorem integral_exp_neg_mul_sq_integral_const_one {lam : ℝ} (hlam : 0 < lam) 
     rw [integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hint hF_lim]; simp [F]
   rw [integral_exp_neg_mul_sq_integral_eq hlam aestronglyMeasurable_const h1_int]
   simp_rw [h1, mul_one]; rw [hF1]; ring
+
 /-- Non-vacuity witness at `g = 1`: `2 / lam^3 < (4 / lam^2) * (1 / lam)`. -/
 theorem integral_exp_neg_mul_sq_integral_const_one_lt {lam : ℝ} (hlam : 0 < lam) :
     ∫ t in Ioi (0 : ℝ), Real.exp (-lam * t) * (∫ _ in (0 : ℝ)..t, (1 : ℝ)) ^ 2 <
@@ -545,19 +568,23 @@ theorem integral_exp_neg_mul_sq_integral_const_one_lt {lam : ℝ} (hlam : 0 < la
   rw [integral_exp_neg_mul_sq_integral_const_one hlam, integral_exp_neg_mul_sq_const_one hlam,
     show (4 / lam ^ 2) * (1 / lam) = 4 / lam ^ 3 by ring]
   exact div_lt_div_of_pos_right (by norm_num) (pow_pos hlam 3)
+
 private lemma exp_neg_mul_sq_exp (lam α t : ℝ) :
     Real.exp (-lam * t) * (Real.exp (α * t)) ^ 2 = Real.exp (-(lam - 2 * α) * t) := by
   rw [sq, ← Real.exp_add, ← Real.exp_add]; congr 1; ring
+
 /-- Weighted-$L^2$ integrability of `g(t) = exp (α * t)` for `2 * α < lam`. -/
 theorem integrableOn_exp_neg_mul_sq_exp {lam α : ℝ} (hα : 2 * α < lam) :
     IntegrableOn (fun t ↦ Real.exp (-lam * t) * (Real.exp (α * t)) ^ 2) (Ioi 0) := by
   simp_rw [exp_neg_mul_sq_exp]; exact integrableOn_exp_mul_Ioi (by linarith) 0
+
 /-- Exact evaluation of the squared weighted $L^2$ norm of `g(t) = exp (α * t)` for `2 * α < lam`:
 `1 / (lam - 2 * α)`. -/
 theorem integral_exp_neg_mul_sq_exp {lam α : ℝ} (hα : 2 * α < lam) :
     ∫ t in Ioi (0 : ℝ), Real.exp (-lam * t) * (Real.exp (α * t)) ^ 2 = 1 / (lam - 2 * α) := by
   simp_rw [exp_neg_mul_sq_exp]
   rw [integral_exp_mul_Ioi (by linarith) 0, mul_zero, Real.exp_zero, neg_div_neg_eq]
+
 /-- Exact evaluation of the squared weighted $L^2$ norm of the primitive of `g(t) = exp (α * t)`
 for `0 < lam`, `α ≠ 0`, and `2 * α < lam`: `2 / (lam * (lam - α) * (lam - 2 * α))`. -/
 theorem integral_exp_neg_mul_sq_integral_exp {lam α : ℝ}
@@ -596,6 +623,7 @@ theorem integral_exp_neg_mul_sq_integral_exp {lam α : ℝ}
           rw [show (1 / (lam - 2 * α) - 2 * (1 / (lam - α)) + 1 / lam) =
             2 * α ^ 2 / (lam * (lam - α) * (lam - 2 * α)) by field_simp [hlam.ne', h1, h2]; ring]
           field_simp [hα_ne, hlam.ne', h1, h2]
+
 /-- **Sharpness of the constant `4 / lam ^ 2`**: for every `lam > 0` and every `C < 4 / lam ^ 2`,
 there exists a continuous function `g : ℝ → ℝ` with `exp (-lam * t) * (g t)^2 ∈ L^1(0, ∞)`
 for which the inequality with constant `C` strictly fails. -/

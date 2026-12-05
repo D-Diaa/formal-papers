@@ -81,8 +81,10 @@ noncomputable def stdNormalCdfEReal (x : EReal) : ℝ :=
 theorem stdNormalCdfEReal_def : stdNormalCdfEReal = EReal.rec 0 (cdf (gaussianReal 0 1)) 1 := rfl
 
 @[simp, grind =] theorem stdNormalCdfEReal_bot : stdNormalCdfEReal ⊥ = 0 := rfl
+
 @[simp, grind =] theorem stdNormalCdfEReal_coe (r : ℝ) :
     stdNormalCdfEReal (r : EReal) = cdf (gaussianReal 0 1) r := rfl
+
 @[simp, grind =] theorem stdNormalCdfEReal_top : stdNormalCdfEReal ⊤ = 1 := rfl
 
 /-- `stdNormalCdfEReal` is everywhere nonnegative. -/

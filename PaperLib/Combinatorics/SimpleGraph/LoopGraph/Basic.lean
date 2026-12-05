@@ -266,6 +266,7 @@ inductive Walk (H : LoopGraph V) : V → V → Type _
 
 @[simp, grind =] theorem Walk.length_nil {H : LoopGraph V} (u : V) :
     (Walk.nil : H.Walk u u).length = 0 := rfl
+
 @[simp, grind =] theorem Walk.length_cons {H : LoopGraph V} {u v w : V} (h : H.Adj u v)
     (p : H.Walk v w) : (Walk.cons h p).length = p.length + 1 := rfl
 
@@ -275,6 +276,7 @@ inductive Walk (H : LoopGraph V) : V → V → Type _
   | .cons _ _ => False
 
 @[simp] theorem Walk.nil_nil {H : LoopGraph V} (u : V) : (Walk.nil : H.Walk u u).Nil := trivial
+
 @[simp] theorem Walk.not_nil_cons {H : LoopGraph V} {u v w : V} (h : H.Adj u v)
     (p : H.Walk v w) : ¬(Walk.cons h p).Nil := id
 
@@ -291,8 +293,10 @@ theorem Walk.length_eq_zero_iff {H : LoopGraph V} {u : V} :
 
 @[simp, grind =] theorem Walk.nil_append {H : LoopGraph V} {u v : V} (q : H.Walk u v) :
     Walk.append .nil q = q := rfl
+
 @[simp, grind =] theorem Walk.cons_append {H : LoopGraph V} {u x v w : V} (h : H.Adj u x)
     (p : H.Walk x v) (q : H.Walk v w) : (Walk.cons h p).append q = .cons h (p.append q) := rfl
+
 @[simp, grind =] theorem Walk.append_nil {H : LoopGraph V} {u v : V} :
     ∀ (p : H.Walk u v), p.append .nil = p
   | .nil => rfl
@@ -316,10 +320,13 @@ theorem Walk.append_assoc {H : LoopGraph V} {u v w z : V} :
 
 @[simp, grind =] theorem Walk.concat_nil {H : LoopGraph V} {v w : V} (h : H.Adj v w) :
     (Walk.nil : H.Walk v v).concat h = .cons h .nil := rfl
+
 theorem Walk.concat_eq_append {H : LoopGraph V} {u v w : V} (p : H.Walk u v) (h : H.Adj v w) :
     p.concat h = p.append (.cons h .nil) := rfl
+
 @[simp, grind =] theorem Walk.concat_cons {H : LoopGraph V} {u x v w : V} (h₁ : H.Adj u x)
     (p : H.Walk x v) (h₂ : H.Adj v w) : (Walk.cons h₁ p).concat h₂ = .cons h₁ (p.concat h₂) := rfl
+
 @[simp, grind =] theorem Walk.length_concat {H : LoopGraph V} {u v w : V} (p : H.Walk u v)
     (h : H.Adj v w) : (p.concat h).length = p.length + 1 := by simp [Walk.concat_eq_append]
 
@@ -339,15 +346,19 @@ theorem Walk.exists_cons_eq_concat {H : LoopGraph V} {u x v : V} (h₁ : H.Adj u
 
 @[simp, grind =] theorem Walk.reverse_nil {H : LoopGraph V} (u : V) :
     (Walk.nil : H.Walk u u).reverse = .nil := rfl
+
 @[simp, grind =] theorem Walk.reverse_cons {H : LoopGraph V} {u x v : V} (h : H.Adj u x)
     (p : H.Walk x v) : (Walk.cons h p).reverse = p.reverse.concat (H.adj_symm h) := rfl
+
 @[simp, grind =] theorem Walk.reverse_append {H : LoopGraph V} {u v w : V} :
     ∀ (p : H.Walk u v) (q : H.Walk v w), (p.append q).reverse = q.reverse.append p.reverse
   | .nil, q => by simp
   | .cons _ p, q => by simp [Walk.reverse_append p q, Walk.concat_eq_append, Walk.append_assoc]
+
 @[simp, grind =] theorem Walk.reverse_concat {H : LoopGraph V} {u v w : V} (p : H.Walk u v)
     (h : H.Adj v w) : (p.concat h).reverse = .cons (H.adj_symm h) p.reverse := by
   simp [Walk.concat_eq_append]
+
 @[simp, grind =] theorem Walk.reverse_reverse {H : LoopGraph V} {u v : V} :
     ∀ (p : H.Walk u v), p.reverse.reverse = p
   | .nil => rfl
@@ -368,14 +379,18 @@ theorem Walk.reverse_injective {H : LoopGraph V} {u v : V} :
 
 @[simp, grind =] theorem Walk.support_nil {H : LoopGraph V} (u : V) :
     (Walk.nil : H.Walk u u).support = [u] := rfl
+
 @[simp, grind =] theorem Walk.support_cons {H : LoopGraph V} {u x v : V} (h : H.Adj u x)
     (p : H.Walk x v) : (Walk.cons h p).support = u :: p.support := rfl
+
 @[simp, grind =] theorem Walk.head_support {H : LoopGraph V} {u v : V} :
     ∀ (p : H.Walk u v), p.support.head? = some u
   | .nil => rfl
   | .cons _ _ => rfl
+
 @[simp] theorem Walk.mem_support_self {H : LoopGraph V} {u v : V} (p : H.Walk u v) :
     u ∈ p.support := by cases p <;> simp
+
 @[simp] theorem Walk.mem_support_end {H : LoopGraph V} {u v : V} :
     ∀ (p : H.Walk u v), v ∈ p.support
   | .nil => by simp
@@ -395,6 +410,7 @@ theorem Walk.mem_support_append_iff {H : LoopGraph V} {u v w : V} :
 
 @[simp, grind =] theorem Walk.snd_nil {H : LoopGraph V} (u : V) :
     (Walk.nil : H.Walk u u).snd = u := rfl
+
 @[simp, grind =] theorem Walk.snd_cons {H : LoopGraph V} {u x v : V} (h : H.Adj u x)
     (p : H.Walk x v) : (Walk.cons h p).snd = x := rfl
 
@@ -403,10 +419,13 @@ theorem Walk.mem_support_append_iff {H : LoopGraph V} {u v w : V} :
 
 @[simp, grind =] theorem Walk.penultimate_nil {H : LoopGraph V} (u : V) :
     (Walk.nil : H.Walk u u).penultimate = u := rfl
+
 @[simp, grind =] theorem Walk.penultimate_concat {H : LoopGraph V} {u v w : V} (p : H.Walk u v)
     (h : H.Adj v w) : (p.concat h).penultimate = v := by simp [Walk.penultimate]
+
 @[simp, grind =] theorem Walk.snd_reverse {H : LoopGraph V} {u v : V} (p : H.Walk u v) :
     p.reverse.snd = p.penultimate := rfl
+
 @[simp, grind =] theorem Walk.penultimate_reverse {H : LoopGraph V} {u v : V} (p : H.Walk u v) :
     p.reverse.penultimate = p.snd := by simp [Walk.penultimate]
 
@@ -417,12 +436,15 @@ theorem Walk.mem_support_append_iff {H : LoopGraph V} {u v w : V} :
 
 @[simp, grind =] theorem Walk.darts_nil {H : LoopGraph V} (u : V) :
     (Walk.nil : H.Walk u u).darts = [] := rfl
+
 @[simp, grind =] theorem Walk.darts_cons {H : LoopGraph V} {u x v : V} (h : H.Adj u x)
     (p : H.Walk x v) : (Walk.cons h p).darts = (u, x) :: p.darts := rfl
+
 @[simp, grind =] theorem Walk.length_darts {H : LoopGraph V} {u v : V} :
     ∀ (p : H.Walk u v), p.darts.length = p.length
   | .nil => rfl
   | .cons _ p => by simp [Walk.length_darts p]
+
 @[simp, grind =] theorem Walk.darts_append {H : LoopGraph V} {u v w : V} :
     ∀ (p : H.Walk u v) (q : H.Walk v w), (p.append q).darts = p.darts ++ q.darts
   | .nil, _ => rfl
@@ -436,24 +458,31 @@ theorem Walk.mem_support_append_iff {H : LoopGraph V} {u v w : V} :
 
 @[simp, grind =] theorem Walk.map_nil {W : Type*} {G : LoopGraph V} {H : LoopGraph W} (f : G →ₗg H)
     (u : V) : (Walk.nil : G.Walk u u).map f = .nil := rfl
+
 @[simp, grind =] theorem Walk.map_cons {W : Type*} {G : LoopGraph V} {H : LoopGraph W}
     (f : G →ₗg H) {u x v : V} (h : G.Adj u x) (p : G.Walk x v) :
     (Walk.cons h p).map f = .cons (f.map_adj h) (p.map f) := rfl
+
 @[simp, grind =] theorem Walk.length_map {W : Type*} {G : LoopGraph V} {H : LoopGraph W}
     (f : G →ₗg H) {u v : V} (p : G.Walk u v) : (p.map f).length = p.length := by
   induction p with | nil => rfl | cons _ _ ih => simp [ih]
+
 @[simp, grind =] theorem Walk.map_append {W : Type*} {G : LoopGraph V} {H : LoopGraph W}
     (f : G →ₗg H) {u v w : V} (p : G.Walk u v) (q : G.Walk v w) :
     (p.append q).map f = (p.map f).append (q.map f) := by
   induction p with | nil => rfl | cons _ _ ih => simp [ih]
+
 @[simp, grind =] theorem Walk.map_concat {W : Type*} {G : LoopGraph V} {H : LoopGraph W}
     (f : G →ₗg H) {u v w : V} (p : G.Walk u v) (h : G.Adj v w) :
     (p.concat h).map f = (p.map f).concat (f.map_adj h) := by simp [Walk.concat_eq_append]
+
 @[simp, grind =] theorem Walk.map_reverse {W : Type*} {G : LoopGraph V} {H : LoopGraph W}
     (f : G →ₗg H) {u v : V} (p : G.Walk u v) : (p.reverse).map f = (p.map f).reverse := by
   induction p with | nil => rfl | cons _ _ ih => simp [ih]
+
 @[simp, grind =] theorem Walk.map_id {G : LoopGraph V} {u v : V} (p : G.Walk u v) :
     p.map (Hom.id G) = p := by induction p with | nil => rfl | cons _ _ ih => simp [ih]
+
 @[simp, grind =] theorem Walk.map_comp {W U : Type*} {G : LoopGraph V} {H : LoopGraph W}
     {K : LoopGraph U} (g : H →ₗg K) (f : G →ₗg H) {u v : V} (p : G.Walk u v) :
     p.map (g.comp f) = (p.map f).map g := by
@@ -463,11 +492,15 @@ theorem Walk.mem_support_append_iff {H : LoopGraph V} {u v w : V} :
 @[expose] def Reachable (H : LoopGraph V) (u v : V) : Prop := Nonempty (H.Walk u v)
 
 @[refl, simp] theorem Reachable.refl (H : LoopGraph V) (u : V) : H.Reachable u u := ⟨.nil⟩
+
 theorem Reachable.rfl {H : LoopGraph V} {u : V} : H.Reachable u u := ⟨.nil⟩
+
 theorem Adj.reachable {H : LoopGraph V} {u v : V} (h : H.Adj u v) : H.Reachable u v :=
   ⟨.cons h .nil⟩
+
 theorem Reachable.symm {H : LoopGraph V} {u v : V} (h : H.Reachable u v) : H.Reachable v u :=
   h.elim fun p ↦ ⟨p.reverse⟩
+
 theorem Reachable.trans {H : LoopGraph V} {u v w : V} (h₁ : H.Reachable u v)
     (h₂ : H.Reachable v w) : H.Reachable u w :=
   h₁.elim fun p ↦ h₂.elim fun q ↦ ⟨p.append q⟩
@@ -478,7 +511,9 @@ walk. -/
 
 theorem connected_iff {H : LoopGraph V} :
     H.Connected ↔ Nonempty V ∧ ∀ u v : V, H.Reachable u v := Iff.rfl
+
 theorem Connected.nonempty {H : LoopGraph V} (h : H.Connected) : Nonempty V := h.1
+
 theorem Connected.reachable {H : LoopGraph V} (h : H.Connected) (u v : V) : H.Reachable u v :=
   h.2 u v
 
@@ -503,16 +538,19 @@ namespace SimpleGraph
 
 @[simp, grind =] theorem Walk.toLoopGraph_nil {V : Type*} {G : _root_.SimpleGraph V} (u : V) :
     Walk.toLoopGraph (_root_.SimpleGraph.Walk.nil : G.Walk u u) = .nil := rfl
+
 @[simp, grind =] theorem Walk.toLoopGraph_cons {V : Type*} {G : _root_.SimpleGraph V} {u x v : V}
     (h : G.Adj u x) (p : G.Walk x v) :
     Walk.toLoopGraph (.cons h p) =
       .cons ((SimpleGraph.toLoopGraph_adj G _ _).mpr h) (Walk.toLoopGraph p) := rfl
+
 @[simp, grind =] theorem Walk.length_toLoopGraph {V : Type*} {G : _root_.SimpleGraph V}
     {u v : V} (p : G.Walk u v) : (Walk.toLoopGraph p).length = p.length := by
   induction p with
   | nil => rfl
   | cons h q ih =>
     rw [Walk.toLoopGraph_cons, LoopGraph.Walk.length_cons, ih, _root_.SimpleGraph.Walk.length_cons]
+
 @[simp, grind =] theorem Walk.toLoopGraph_append {V : Type*} {G : _root_.SimpleGraph V}
     {u v w : V} (p : G.Walk u v) (q : G.Walk v w) :
     Walk.toLoopGraph (p.append q) = (Walk.toLoopGraph p).append (Walk.toLoopGraph q) := by
@@ -521,6 +559,7 @@ namespace SimpleGraph
   | cons h p ih =>
     rw [_root_.SimpleGraph.Walk.cons_append, Walk.toLoopGraph_cons, Walk.toLoopGraph_cons,
       LoopGraph.Walk.cons_append, ih]
+
 @[simp, grind =] theorem Walk.toLoopGraph_reverse {V : Type*} {G : _root_.SimpleGraph V}
     {u v : V} (p : G.Walk u v) :
     Walk.toLoopGraph p.reverse = (Walk.toLoopGraph p).reverse := by
@@ -542,6 +581,7 @@ namespace SimpleGraph
   induction p with
   | nil => rfl
   | cons _ _ ih => rw [Walk.toLoopGraph_cons, Walk.ofLoopGraph, ih]
+
 @[simp, grind =] theorem Walk.toLoopGraph_ofLoopGraph {V : Type*} {G : _root_.SimpleGraph V}
     {u v : V} (p : (SimpleGraph.toLoopGraph G).Walk u v) :
     Walk.toLoopGraph (Walk.ofLoopGraph p) = p := by

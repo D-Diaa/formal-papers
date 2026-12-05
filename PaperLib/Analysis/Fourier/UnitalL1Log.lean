@@ -82,6 +82,7 @@ namespace UnitalL1
 attribute [local instance] TauCeti.normedAlgebraRatOfReal
 
 private abbrev μ₀ : Measure ℝ := volume
+
 private abbrev L1C := Lp ℂ 1 (volume : Measure ℝ)
 
 /-! ### Complex $L^1(\mathbb{R})$ Bochner convolution -/
@@ -203,43 +204,62 @@ def toWithLp : UnitalL1 ≃ WithLp 1 (ℂ × Lp ℂ 1 (volume : Measure ℝ)) :=
     fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 instance instZero : Zero UnitalL1 := ⟨⟨0, 0⟩⟩
+
 instance instOne : One UnitalL1 := ⟨⟨1, 0⟩⟩
+
 instance instAdd : Add UnitalL1 := ⟨fun x y ↦ ⟨x.scalar + y.scalar, x.func + y.func⟩⟩
+
 instance instNeg : Neg UnitalL1 := ⟨fun x ↦ ⟨-x.scalar, -x.func⟩⟩
+
 instance instSub : Sub UnitalL1 := ⟨fun x y ↦ ⟨x.scalar - y.scalar, x.func - y.func⟩⟩
+
 instance instSMul {R : Type*} [SMul R ℂ] [SMul R (Lp ℂ 1 (volume : Measure ℝ))] :
     SMul R UnitalL1 := ⟨fun r x ↦ ⟨r • x.scalar, r • x.func⟩⟩
+
 instance instMul : Mul UnitalL1 :=
   ⟨fun x y ↦ ⟨x.scalar * y.scalar, x.scalar • y.func + y.scalar • x.func + convL1 x.func y.func⟩⟩
 
 /-- Scalar component of `0 : UnitalL1`. -/
 @[simp] theorem zero_scalar : (0 : UnitalL1).scalar = 0 := by rfl
+
 /-- Function component of `0 : UnitalL1`. -/
 @[simp] theorem zero_func : (0 : UnitalL1).func = 0 := by rfl
+
 /-- Scalar component of `1 : UnitalL1`. -/
 @[simp] theorem one_scalar : (1 : UnitalL1).scalar = 1 := by rfl
+
 /-- Function component of `1 : UnitalL1`. -/
 @[simp] theorem one_func : (1 : UnitalL1).func = 0 := by rfl
+
 /-- Scalar component of `x + y`. -/
 @[simp] theorem add_scalar (x y : UnitalL1) : (x + y).scalar = x.scalar + y.scalar := by rfl
+
 /-- Function component of `x + y`. -/
 @[simp] theorem add_func (x y : UnitalL1) : (x + y).func = x.func + y.func := by rfl
+
 /-- Scalar component of `-x`. -/
 @[simp] theorem neg_scalar (x : UnitalL1) : (-x).scalar = -x.scalar := by rfl
+
 /-- Function component of `-x`. -/
 @[simp] theorem neg_func (x : UnitalL1) : (-x).func = -x.func := by rfl
+
 /-- Scalar component of `x - y`. -/
 @[simp] theorem sub_scalar (x y : UnitalL1) : (x - y).scalar = x.scalar - y.scalar := by rfl
+
 /-- Function component of `x - y`. -/
 @[simp] theorem sub_func (x y : UnitalL1) : (x - y).func = x.func - y.func := by rfl
+
 /-- Scalar component of `r • x`. -/
 @[simp] theorem smul_scalar {R : Type*} [SMul R ℂ] [SMul R (Lp ℂ 1 (volume : Measure ℝ))]
     (r : R) (x : UnitalL1) : (r • x).scalar = r • x.scalar := by rfl
+
 /-- Function component of `r • x`. -/
 @[simp] theorem smul_func {R : Type*} [SMul R ℂ] [SMul R (Lp ℂ 1 (volume : Measure ℝ))]
     (r : R) (x : UnitalL1) : (r • x).func = r • x.func := by rfl
+
 /-- Scalar component of `x * y`. -/
 @[simp] theorem mul_scalar (x y : UnitalL1) : (x * y).scalar = x.scalar * y.scalar := by rfl
+
 /-- Function component of `x * y`. -/
 @[simp] theorem mul_func (x y : UnitalL1) :
     (x * y).func = x.scalar • y.func + y.scalar • x.func + convL1 x.func y.func := by rfl
@@ -315,6 +335,7 @@ instance instNormedAlgebra : NormedAlgebra ℂ UnitalL1 :=
 /-- Scalar component of `algebraMap ℂ UnitalL1 c`. -/
 @[simp] theorem algebraMap_scalar (c : ℂ) : (algebraMap ℂ UnitalL1 c).scalar = c := by
   simp [Algebra.algebraMap_eq_smul_one]
+
 /-- Function component of `algebraMap ℂ UnitalL1 c`. -/
 @[simp] theorem algebraMap_func (c : ℂ) : (algebraMap ℂ UnitalL1 c).func = 0 := by
   simp [Algebra.algebraMap_eq_smul_one]
@@ -650,6 +671,7 @@ def charHomeo : OnePoint ℝ ≃ₜ WeakDual.characterSpace ℂ UnitalL1 :=
 
 /-- `charHomeo` sends `∞` to the augmentation character `augChar`. -/
 @[simp] theorem charHomeo_infty : charHomeo ∞ = augChar := OnePoint.elim_infty augChar fourierChar
+
 /-- `charHomeo` sends each finite frequency `t : ℝ` to `fourierChar t`. -/
 @[simp] theorem charHomeo_coe (t : ℝ) : charHomeo (t : OnePoint ℝ) = fourierChar t :=
   OnePoint.elim_some augChar fourierChar t
@@ -793,6 +815,7 @@ def cayleyInv : UnitalL1 := conjReflect cayleyElem
 
 /-- Augmentation value of `cayleyElem`. -/
 @[simp] theorem augHom_cayleyElem : augHom cayleyElem = -1 := by rfl
+
 /-- Augmentation value of `cayleyInv`. -/
 @[simp] theorem augHom_cayleyInv : augHom cayleyInv = -1 := by simp [cayleyInv]
 

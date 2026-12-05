@@ -172,8 +172,10 @@ theorem natCard_semidihedralGroup (a : ℕ) :
 
 /-- Cyclic generator `g = (false, 1)` of `SemidihedralGroup a`. -/
 @[expose] def sdG (a : ℕ) : SemidihedralGroup a := ⟨false, 1⟩
+
 /-- Involution generator `s = (true, 0)` of `SemidihedralGroup a`. -/
 @[expose] def sdS (a : ℕ) : SemidihedralGroup a := ⟨true, 0⟩
+
 /-- Central involution `z = g^{2^{a+2}}` of `SemidihedralGroup a`. -/
 @[expose] def sdZ (a : ℕ) : SemidihedralGroup a :=
   ⟨false, ((2 ^ (a + 2) : ℕ) : ZMod (2 ^ (a + 3)))⟩
@@ -278,33 +280,42 @@ abbrev SdAlg (a : ℕ) := MonoidAlgebra (ZMod 2) (SemidihedralGroup a)
 
 /-- Augmentation difference `D_s = 1 + s ∈ 𝔽_2[SD_{2^{a+4}}]`. -/
 @[expose] def sdDs (a : ℕ) : SdAlg a := 1 + maSingle (sdS a)
+
 /-- Augmentation difference `D_g = 1 + g ∈ 𝔽_2[SD_{2^{a+4}}]`. -/
 @[expose] def sdDg (a : ℕ) : SdAlg a := 1 + maSingle (sdG a)
+
 /-- Central augmentation difference `D_z = 1 + z ∈ 𝔽_2[SD_{2^{a+4}}]`. -/
 @[expose] def sdDz (a : ℕ) : SdAlg a := 1 + maSingle (sdZ a)
+
 /-- Cyclic subgroup norm `N_g = ∑_i g^i ∈ 𝔽_2[SD_{2^{a+4}}]`. -/
 @[expose] def sdNg (a : ℕ) : SdAlg a :=
   ∑ i : ZMod (2 ^ (a + 3)), maSingle (⟨false, i⟩ : SemidihedralGroup a)
+
 /-- Truncated cyclic sum `T_r = ∑_{i < 2^{a+2} - 1} g^i ∈ 𝔽_2[SD_{2^{a+4}}]`. -/
 @[expose] def sdTr (a : ℕ) : SdAlg a :=
   ∑ i ∈ Finset.range (2 ^ (a + 2) - 1),
     maSingle (⟨false, (i : ZMod (2 ^ (a + 3)))⟩ : SemidihedralGroup a)
+
 /-- Resolution element `X = 1 + s · T_r ∈ 𝔽_2[SD_{2^{a+4}}]`. -/
 @[expose] def sdX (a : ℕ) : SdAlg a := 1 + maSingle (sdS a) * sdTr a
+
 /-- Odd-exponent cyclic sum `Q_r = ∑_{k < 2^{a+1} - 1} g^{2k+1} ∈ 𝔽_2[SD_{2^{a+4}}]`. -/
 @[expose] def sdQr (a : ℕ) : SdAlg a :=
   ∑ k ∈ Finset.range (2 ^ (a + 1) - 1),
     maSingle (⟨false, ((2 * k + 1 : ℕ) : ZMod (2 ^ (a + 3)))⟩ : SemidihedralGroup a)
+
 /-- Half-cycle sum `A = ∑_{i < 2^{a+2}} g^i ∈ 𝔽_2[SD_{2^{a+4}}]`. -/
 @[expose] def sdA (a : ℕ) : SdAlg a :=
   ∑ i ∈ Finset.range (2 ^ (a + 2)),
     maSingle (⟨false, (i : ZMod (2 ^ (a + 3)))⟩ : SemidihedralGroup a)
+
 /-- Even-exponent half-cycle sum `B = ∑_{k < 2^{a+1}} g^{2k} ∈ 𝔽_2[SD_{2^{a+4}}]`. -/
 @[expose] def sdB (a : ℕ) : SdAlg a :=
   ∑ k ∈ Finset.range (2 ^ (a + 1)),
     maSingle (⟨false, ((2 * k : ℕ) : ZMod (2 ^ (a + 3)))⟩ : SemidihedralGroup a)
 
 @[simp] theorem sdZ_e (a : ℕ) : (sdZ a).e = false := rfl
+
 @[simp] theorem sdZ_i (a : ℕ) :
     (sdZ a).i = ((2 ^ (a + 2) : ℕ) : ZMod (2 ^ (a + 3))) := rfl
 
@@ -382,6 +393,7 @@ theorem sdDz_mul_maSingle_sdS (a : ℕ) :
   simp only [sdDz, add_mul, mul_add, one_mul, mul_one, maSingle_mul, sdS_mul_sdZ]
 
 theorem sdDs_eq_one_add (a : ℕ) : sdDs a = 1 + maSingle (sdS a) := rfl
+
 theorem sdDz_eq_one_add (a : ℕ) : sdDz a = 1 + maSingle (sdZ a) := rfl
 
 theorem sdDs_sq (a : ℕ) : sdDs a * sdDs a = 0 := by

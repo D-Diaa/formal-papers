@@ -788,6 +788,7 @@ end PBanachEmbeddings
 section QuasiBanachEmbeddings
 
 private def ofX {X : Type*} (N : X → ℝ) (x : X) : WithRenorm X N := x
+
 private def toX {X : Type*} {N : X → ℝ} (x : WithRenorm X N) : X := x
 
 private lemma norm_cmp {X : Type*} [Norm X] {N : X → ℝ} {c₁ c₂ : ℝ}

@@ -127,6 +127,7 @@ def HalfPlane.zero : HalfPlane :=
   ⟨0, 0, (isHalfPlane_iff 0 0).mpr (Or.inr ⟨rfl, le_rfl⟩)⟩
 
 @[simp] theorem HalfPlane.zero_p : HalfPlane.zero.p = 0 := by rw [HalfPlane.zero]
+
 @[simp] theorem HalfPlane.zero_q : HalfPlane.zero.q = 0 := by rw [HalfPlane.zero]
 
 /-- Canonical half-plane representative of any $(p, q) \in \mathbb{Z}^2$ up to overall sign. -/

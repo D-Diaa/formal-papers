@@ -89,26 +89,38 @@ open scoped Interval Topology
 namespace PaperLib.NumberTheory.SelbergStieltjesApery
 
 private abbrev I01 : Set ℝ := Set.Ioo (0 : ℝ) 1
+
 private abbrev unitSq : Set (ℝ × ℝ) := I01 ×ˢ I01
+
 private abbrev unitCube : Set ((ℝ × ℝ) × ℝ) := unitSq ×ˢ I01
+
 private noncomputable abbrev Pn (n : ℕ) (t : ℝ) : ℝ := aeval t (shiftedLegendre n)
+
 private lemma meas_unitSq : MeasurableSet unitSq := measurableSet_Ioo.prod measurableSet_Ioo
+
 private lemma meas_unitCube : MeasurableSet unitCube := meas_unitSq.prod measurableSet_Ioo
+
 private noncomputable def beukers3 (n : ℕ) (p : (ℝ × ℝ) × ℝ) : ℝ :=
   p.1.1 ^ n * (1 - p.1.1) ^ n * p.1.2 ^ n * (1 - p.1.2) ^ n * p.2 ^ n * (1 - p.2) ^ n /
     (1 - (1 - p.1.1 * p.1.2) * p.2) ^ (n + 1)
+
 private lemma mul_mem_I01 {x y : ℝ} (hx : x ∈ I01) (hy : y ∈ I01) : x * y ∈ I01 :=
   ⟨mul_pos hx.1 hy.1, by nlinarith [hx.1, hx.2, hy.1, hy.2]⟩
+
 private lemma den3_pos {x y w : ℝ} (hx : x ∈ I01) (hy : y ∈ I01) (hw : w ∈ I01) :
     0 < 1 - (1 - x * y) * w := by have := mul_pos hx.1 hy.1; nlinarith [hw.1, hw.2]
+
 private lemma den3_pos_Icc {a z : ℝ} (ha : a ∈ I01) (hz : z ∈ Set.Icc (0 : ℝ) 1) :
     0 < 1 - (1 - a) * z := by nlinarith [ha.1, ha.2, hz.1, hz.2]
+
 private lemma one_sub_pow_le {t : ℝ} (ht : t ∈ I01) (n : ℕ) : (1 - t) ^ n ≤ 1 :=
   pow_le_one₀ (sub_pos.mpr ht.2).le (by linarith [ht.1])
+
 private lemma one_sub_mul_le_sq {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     (1 - x) * (1 - y) ≤ (1 - Real.sqrt (x * y)) ^ 2 := by
   nlinarith [sq_nonneg (Real.sqrt x - Real.sqrt y), Real.sq_sqrt (mul_nonneg hx hy),
     Real.sq_sqrt hx, Real.sq_sqrt hy, (Real.sqrt_mul hx y).symm]
+
 private lemma mul_pow_div_den3_le (n : ℕ) {x y w : ℝ} (hx : x ∈ I01) (hy : y ∈ I01)
     (hw : w ∈ I01) :
     x ^ n * y ^ n * w ^ n / (1 - (1 - x * y) * w) ^ (n + 1) ≤ 1 / (1 - (1 - x * y) * w) := by
@@ -118,20 +130,25 @@ private lemma mul_pow_div_den3_le (n : ℕ) {x y w : ℝ} (hx : x ∈ I01) (hy :
     rw [div_pow, mul_pow, mul_pow, pow_succ]; field_simp [hd.ne'] ]
   exact div_le_div_of_nonneg_right (pow_le_one₀ (div_nonneg (mul_nonneg
     (mul_nonneg hx.1.le hy.1.le) hw.1.le) hd.le) ((div_le_one hd).mpr (by linarith [hw.2]))) hd.le
+
 private lemma setIntegral_I01_eq (f : ℝ → ℝ) : ∫ x in I01, f x = ∫ x in (0 : ℝ)..1, f x := by
   rw [intervalIntegral.integral_of_le zero_le_one, MeasureTheory.integral_Ioc_eq_integral_Ioo]
+
 private lemma integral_I01_mul_eq (c : ℝ) (g : ℝ → ℝ) {f : ℝ → ℝ}
     (h : ∀ t ∈ I01, f t = c * g t) : ∫ t in I01, f t = c * ∫ t in I01, g t := by
   rw [← MeasureTheory.integral_const_mul]; exact setIntegral_congr_fun measurableSet_Ioo h
+
 private lemma setIntegral_I01_swap (f : ℝ × ℝ → ℝ) (hf : IntegrableOn f unitSq) :
     (∫ x in I01, ∫ y in I01, f (x, y)) = ∫ y in I01, ∫ x in I01, f (x, y) := by
   rw [Measure.volume_eq_prod] at hf
   exact (setIntegral_prod f hf).symm.trans
     ((setIntegral_prod_swap _ _ f).symm.trans (setIntegral_prod (f ∘ Prod.swap) hf.swap))
+
 private lemma int_unitSq_le {g f : ℝ × ℝ → ℝ} (hg : IntegrableOn g unitSq)
     (hc : ContinuousOn f unitSq) (h : ∀ p ∈ unitSq, |f p| ≤ g p) : IntegrableOn f unitSq :=
   hg.mono' (hc.aestronglyMeasurable meas_unitSq) <| by
     filter_upwards [ae_restrict_mem meas_unitSq] with p hp; rw [Real.norm_eq_abs]; exact h p hp
+
 private lemma setIntegral_finset_sum_real {ι : Type*} (s : Finset ι) {S : Set (ℝ × ℝ)}
     {f : ι → ℝ × ℝ → ℝ} (hf : ∀ i ∈ s, IntegrableOn (f i) S) :
     IntegrableOn (fun p ↦ ∑ i ∈ s, f i p) S ∧
@@ -143,13 +160,17 @@ private lemma setIntegral_finset_sum_real {ι : Type*} (s : Finset ι) {S : Set 
     have h1 := hf a (Finset.mem_insert_self a t)
     obtain ⟨h2, heq⟩ := ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     simp_rw [Finset.sum_insert ha]; exact ⟨h1.add h2, by rw [integral_add h1 h2, heq]⟩
+
 private lemma int_I01_rpow : IntegrableOn (fun x : ℝ ↦ x ^ (-(1 / 2 : ℝ))) I01 :=
   (intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mp <|
     intervalIntegral.intervalIntegrable_rpow' (by norm_num : (-1 : ℝ) < -(1 / 2))
+
 private lemma int_I01_pow (m : ℕ) : IntegrableOn (fun x : ℝ ↦ x ^ m) I01 :=
   (continuous_pow m).continuousOn.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self
+
 private lemma integral_I01_pow (m : ℕ) : ∫ x in I01, x ^ m = 1 / ((m : ℝ) + 1) := by
   rw [setIntegral_I01_eq, integral_pow, one_pow, zero_pow (Nat.succ_ne_zero m), sub_zero]
+
 private lemma neg_log_div_one_sub_le {t : ℝ} (ht : t ∈ I01) :
     (-Real.log t) / (1 - t) ≤ 2 * t ^ (-(1 / 2 : ℝ)) := by
   have hst := Real.sqrt_pos.mpr ht.1; let u : ℝ := (Real.sqrt t)⁻¹
@@ -165,6 +186,7 @@ private lemma neg_log_div_one_sub_le {t : ℝ} (ht : t ∈ I01) :
   have h2 : 2 * (u - 1) ≤ 2 * u * ((u - 1) * (u + 1) / u ^ 2) := by
     rw [← mul_div_assoc, le_div_iff₀ (pow_pos hu 2)]; nlinarith
   linarith [Real.log_le_sub_one_of_pos hu]
+
 private lemma int_I01_pow_neg_log (m : ℕ) :
     IntegrableOn (fun x : ℝ ↦ x ^ m * (-Real.log x)) I01 := by
   refine (int_I01_rpow.const_mul 2).mono' ((ContinuousOn.mul (by fun_prop) (ContinuousOn.neg
@@ -177,6 +199,7 @@ private lemma int_I01_pow_neg_log (m : ℕ) :
   rw [show -Real.log x = 2 * Real.log (Real.sqrt x)⁻¹ by
         rw [Real.log_inv, Real.log_sqrt hx.1.le]; ring, Real.rpow_neg hx.1.le, ← Real.sqrt_eq_rpow]
   linarith [Real.log_le_sub_one_of_pos (inv_pos.mpr (Real.sqrt_pos.mpr hx.1))]
+
 private lemma integral_I01_pow_neg_log (m : ℕ) :
     ∫ x in I01, x ^ m * (-Real.log x) = 1 / ((m : ℝ) + 1) ^ 2 := by
   rw [setIntegral_I01_eq]; have hm1 : ((m : ℝ) + 1) ≠ 0 := by positivity
@@ -193,6 +216,7 @@ private lemma integral_I01_pow_neg_log (m : ℕ) :
       linear_combination -(Real.log x * hxm)))
     ((intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mpr (int_I01_pow_neg_log m))]
   simp [zero_pow (Nat.succ_ne_zero m)]
+
 private lemma int_neg_log_div :
     IntegrableOn (fun p : ℝ × ℝ ↦ (-Real.log (p.1 * p.2)) / (1 - p.1 * p.2)) unitSq := by
   have hprod : IntegrableOn (fun p : ℝ × ℝ ↦ p.1 ^ (-(1 / 2 : ℝ)) * p.2 ^ (-(1 / 2 : ℝ)))
@@ -207,10 +231,12 @@ private lemma int_neg_log_div :
   rw [abs_of_nonneg (div_nonneg (neg_nonneg.mpr (Real.log_nonpos hxy.1.le hxy.2.le))
     (sub_pos.mpr hxy.2).le)]
   exact (neg_log_div_one_sub_le hxy).trans_eq (by rw [Real.mul_rpow hp.1.1.le hp.2.1.le])
+
 private lemma int_I01_one_div_den3 {a : ℝ} (ha : a ∈ I01) :
     IntegrableOn (fun z : ℝ ↦ 1 / (1 - (1 - a) * z)) I01 :=
   (ContinuousOn.integrableOn_Icc <| ContinuousOn.div (by fun_prop) (by fun_prop) fun _ hz ↦
     (den3_pos_Icc ha hz).ne').mono_set Set.Ioo_subset_Icc_self
+
 private lemma integral_I01_one_div_den3 {a : ℝ} (ha : a ∈ I01) :
     ∫ z in I01, 1 / (1 - (1 - a) * z) = (-Real.log a) / (1 - a) := by
   rw [setIntegral_I01_eq]; have h1ma : 1 - a ≠ 0 := (sub_pos.mpr ha.2).ne'
@@ -222,6 +248,7 @@ private lemma integral_I01_one_div_den3 {a : ℝ} (ha : a ∈ I01) :
           (1 - a)).congr_deriv (by field_simp [h1ma, hp]))
     ((intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mpr (int_I01_one_div_den3 ha))]
   simp only [mul_one, mul_zero, sub_zero, Real.log_one, neg_zero, zero_div]; ring_nf
+
 private lemma lintegral_I01_one_div_den3 {a : ℝ} (ha : a ∈ I01) :
     (∫⁻ w in I01, ‖1 / (1 - (1 - a) * w)‖ₑ) = ‖(-Real.log a) / (1 - a)‖ₑ := by
   have hnn : 0 ≤ᵐ[volume.restrict I01] fun w ↦ 1 / (1 - (1 - a) * w) := by
@@ -236,6 +263,7 @@ private lemma lintegral_I01_one_div_den3 {a : ℝ} (ha : a ∈ I01) :
     integral_I01_one_div_den3 ha, Real.eNorm_eq_ofReal_abs,
     abs_of_nonneg (div_nonneg (neg_nonneg.mpr (Real.log_nonpos ha.1.le ha.2.le))
       (sub_pos.mpr ha.2).le)]
+
 private lemma int_beukersTriple_base :
     IntegrableOn (fun p : (ℝ × ℝ) × ℝ ↦ 1 / (1 - (1 - p.1.1 * p.1.2) * p.2)) unitCube := by
   have hc : ContinuousOn (fun p : (ℝ × ℝ) × ℝ ↦ 1 / (1 - (1 - p.1.1 * p.1.2) * p.2)) unitCube :=
@@ -249,6 +277,7 @@ private lemma int_beukersTriple_base :
     lintegral_congr_ae (by filter_upwards [ae_restrict_mem meas_unitSq] with q hq
                            exact lintegral_I01_one_div_den3 (mul_mem_I01 hq.1 hq.2))]
   exact int_neg_log_div.2
+
 private lemma int_inner_of_cube {C : ℝ} (f : (ℝ × ℝ) × ℝ → ℝ) (hc : ContinuousOn f unitCube)
     (h : ∀ p ∈ unitCube, |f p| ≤ C / (1 - (1 - p.1.1 * p.1.2) * p.2)) :
     IntegrableOn (fun q : ℝ × ℝ ↦ ∫ w in I01, f (q, w)) unitSq := by
@@ -258,6 +287,7 @@ private lemma int_inner_of_cube {C : ℝ} (f : (ℝ × ℝ) × ℝ → ℝ) (hc 
       rw [Real.norm_eq_abs]; exact (h p hp).trans_eq (by ring)
   rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict] at hF
   simpa [IntegrableOn] using hF.integral_prod_left
+
 private lemma int_unitSq_of_den3 {a C : ℝ} (ha : a ∈ I01) {f : ℝ × ℝ → ℝ}
     (hc : ContinuousOn f unitSq) (h : ∀ q ∈ unitSq, |f q| ≤ C / (1 - (1 - a * q.1) * q.2)) :
     IntegrableOn f unitSq := by
@@ -284,6 +314,7 @@ private lemma int_unitSq_of_den3 {a C : ℝ} (ha : a ∈ I01) {f : ℝ × ℝ �
       (sub_pos.mpr hay.2).le)]
     exact (neg_log_div_one_sub_le hay).trans_eq (by rw [Real.mul_rpow ha.1.le hy.1.le]; ring)
   exact int_unitSq_le (hbase.const_mul C) hc fun q hq ↦ (h q hq).trans_eq (by ring)
+
 /-- Term-by-term geometric-series integration of $f(x)g(y)/(1 - x y)$ over $(0, 1)^2$. -/
 theorem integral_unitSq_mul_div_one_sub {f g : ℝ → ℝ}
     (hf_nn : ∀ x ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ f x) (hg_nn : ∀ y ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ g y)
@@ -333,11 +364,13 @@ theorem integral_unitSq_mul_div_one_sub {f g : ℝ → ℝ}
 /-! #### Rodrigues integration by parts for shifted Legendre polynomials -/
 
 private noncomputable abbrev rodriguesPoly (n : ℕ) : ℝ[X] := X ^ n * (1 - X) ^ n
+
 private lemma exists_bound_Pn (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ I01, |Pn n t| ≤ C := by
   obtain ⟨C₀, hC₀⟩ := isCompact_Icc.exists_bound_of_continuousOn (f := Pn n)
     (Polynomial.continuous_aeval (shiftedLegendre n)).continuousOn
   exact ⟨max C₀ 0, le_max_right _ _, fun t ht ↦
     (Real.norm_eq_abs _ ▸ hC₀ t ⟨ht.1.le, ht.2.le⟩).trans (le_max_left _ _)⟩
+
 private lemma abs_Pn_mul_one_sub_le {n : ℕ} {C a b c : ℝ} (hP : ∀ t ∈ I01, |Pn n t| ≤ C)
     (ha : a ∈ I01) (hb : b ∈ I01) (hc : c ∈ I01) :
     |Pn n a * (1 - b) ^ n * (1 - c) ^ n / (1 - (1 - a * b) * c)| ≤ C / (1 - (1 - a * b) * c) := by
@@ -347,6 +380,7 @@ private lemma abs_Pn_mul_one_sub_le {n : ℕ} {C a b c : ℝ} (hP : ∀ t ∈ I0
   exact div_le_div_of_nonneg_right ((mul_le_of_le_one_right (mul_nonneg (abs_nonneg _)
     (pow_nonneg (sub_pos.mpr hb.2).le n)) (one_sub_pow_le hc n)).trans
     ((mul_le_of_le_one_right (abs_nonneg _) (one_sub_pow_le hb n)).trans (hP _ ha))) hd.le
+
 private lemma factorial_mul_Pn (n : ℕ) (t : ℝ) :
     (n.factorial : ℝ) * Pn n t = (derivative^[n] (rodriguesPoly n)).eval t := by
   have hmap : ∀ (k : ℕ) (p : ℤ[X]), (derivative^[k] p).map (Int.castRingHom ℝ) =
@@ -361,6 +395,7 @@ private lemma factorial_mul_Pn (n : ℕ) (t : ℝ) :
     Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_one, Polynomial.map_X, eval_mul,
     eval_natCast, eval_map, ← algebraMap_int_eq ℝ] at h
   simpa only [aeval_def] using h
+
 private lemma exists_factor_deriv_rodrigues : ∀ (k n : ℕ), k ≤ n →
     ∃ r : ℝ[X], derivative^[k] (rodriguesPoly n) = X ^ (n - k) * (1 - X) ^ (n - k) * r
   | 0, _, _ => ⟨1, by simp [rodriguesPoly]⟩
@@ -372,6 +407,7 @@ private lemma exists_factor_deriv_rodrigues : ∀ (k n : ℕ), k ≤ n →
     rw [Function.iterate_succ_apply', hr, show n - k = u + 1 by omega]
     simp only [derivative_mul, derivative_pow, derivative_X, derivative_sub, derivative_one,
       zero_sub, mul_one, mul_neg, Nat.add_sub_cancel, C_eq_natCast]; ring
+
 private lemma ibp_rodrigues_linear {n : ℕ} {a b : ℝ}
     (hpos : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < a + b * t) : ∀ m ≤ n,
       ∫ t in (0 : ℝ)..1, (rodriguesPoly n).eval t *
@@ -407,6 +443,7 @@ private lemma ibp_rodrigues_linear {n : ℕ} {a b : ℝ}
       dsimp only [v', q, k]; rw [show n - m = n - (m + 1) + 1 by omega]; ring, hibp, neg_neg]
     exact intervalIntegral.integral_congr fun _ _ ↦ by
       dsimp only [v, k, q]; rw [Function.iterate_succ_apply']
+
 /-- Rodrigues $n$-fold integration by parts for $\int_0^1 P_n(t)/(a + b t)\,dt$. -/
 theorem integral_shiftedLegendre_div_linear {n : ℕ} {a b : ℝ}
     (hpos : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < a + b * t) :
@@ -428,6 +465,7 @@ theorem integral_shiftedLegendre_div_linear {n : ℕ} {a b : ℝ}
       rw [← intervalIntegral.integral_const_mul]
       exact intervalIntegral.integral_congr fun _ _ ↦ by rw [← factorial_mul_Pn]; ring] at hibp
   exact mul_left_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)) hibp
+
 private lemma integral_I01_Pn_div_den3 (n : ℕ) {a w : ℝ} (ha : a ∈ I01) (hw : w ∈ I01) :
     ∫ t in I01, Pn n t / (1 - (1 - a * t) * w) =
       ∫ t in I01, (a * w) ^ n * t ^ n * (1 - t) ^ n / (1 - (1 - a * t) * w) ^ (n + 1) := by
@@ -458,6 +496,7 @@ theorem eventually_lcmUpto_pow_le_exp (k : ℕ) (hk : 0 < k) {δ : ℝ} (hδ : 0
   rw [Nat.cast_pow]
   exact (pow_le_pow_left₀ hpos.le hexp k).trans_eq
     (by rw [← Real.exp_nat_mul]; congr 1; field_simp [hk_pos.ne'])
+
 private lemma inv_mul_pow_eq_div_lcm {n x y k : ℕ} (hx1 : 1 ≤ x) (hxn : x ≤ n)
     (hy1 : 1 ≤ y) (hyn : y ≤ n) :
     ∃ u : ℤ, 1 / ((x : ℝ) * (y : ℝ) ^ k) = (u : ℝ) / ((Nat.lcmUpto n : ℝ) ^ (k + 1)) := by
@@ -470,6 +509,7 @@ private lemma inv_mul_pow_eq_div_lcm {n x y k : ℕ} (hx1 : 1 ≤ x) (hxn : x �
         rw [Nat.mul_div_cancel' (Nat.dvd_lcmUpto hx1 hxn),
           Nat.mul_div_cancel' (Nat.dvd_lcmUpto hy1 hyn)]
     _ = (d / x) * (d / y) ^ k * (x * y ^ k) := by rw [mul_pow]; ring)
+
 private lemma exists_sum_div_lcm {ι : Type*} (n k : ℕ) (S : Finset ι) {f : ι → ℝ}
     (hf : ∀ i ∈ S, ∃ u : ℤ, f i = (u : ℝ) / ((Nat.lcmUpto n : ℝ) ^ k)) :
     ∃ u : ℤ, ∑ i ∈ S, f i = (u : ℝ) / ((Nat.lcmUpto n : ℝ) ^ k) := by
@@ -480,6 +520,7 @@ private lemma exists_sum_div_lcm {ι : Type*} (n k : ℕ) (S : Finset ι) {f : �
     obtain ⟨u₁, hu₁⟩ := hf a (Finset.mem_insert_self a t)
     obtain ⟨u₂, hu₂⟩ := ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     exact ⟨u₁ + u₂, by rw [Finset.sum_insert ha, hu₁, hu₂, Int.cast_add, add_div]⟩
+
 /-- Bilinear expansion of $\iint_{(0,1)^2} K(x,y) P(x) Q(y)\,dx\,dy$ for integer polynomials. -/
 theorem integral_unitSq_poly_mul {K : ℝ × ℝ → ℝ} (n : ℕ) (P Q : ℤ[X])
     (hP : P.natDegree ≤ n) (hQ : Q.natDegree ≤ n)
@@ -531,11 +572,13 @@ theorem beukersTripleIntegral_def (n : ℕ) :
 
 private noncomputable def beukersMonomialIntegral (r s : ℕ) : ℝ :=
   ∫ p in unitSq, (-Real.log (p.1 * p.2)) / (1 - p.1 * p.2) * p.1 ^ r * p.2 ^ s
+
 private lemma beukersMonomialIntegral_symm (r s : ℕ) :
     beukersMonomialIntegral r s = beukersMonomialIntegral s r := by
   rw [beukersMonomialIntegral, Measure.volume_eq_prod, ← setIntegral_prod_swap,
     ← Measure.volume_eq_prod]
   exact setIntegral_congr_fun meas_unitSq fun _ _ ↦ by dsimp only [Prod.swap]; ring_nf
+
 private lemma int_neg_log_fst_div (r s : ℕ) :
     IntegrableOn (fun p : ℝ × ℝ ↦ p.1 ^ r * (-Real.log p.1) * p.2 ^ s / (1 - p.1 * p.2)) unitSq :=
   int_unitSq_le int_neg_log_div
@@ -555,16 +598,19 @@ private lemma int_neg_log_fst_div (r s : ℕ) :
         (pow_le_one₀ (n := s) hp.2.1.le hp.2.2.le)).trans
         (mul_le_of_le_one_left h1 (pow_le_one₀ (n := r) hp.1.1.le hp.1.2.le))
       linarith
+
 private lemma int_neg_log_snd_div (r s : ℕ) :
     IntegrableOn (fun p : ℝ × ℝ ↦ p.2 ^ s * (-Real.log p.2) * p.1 ^ r / (1 - p.2 * p.1))
       unitSq := by
   have h := int_neg_log_fst_div s r
   rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict] at h ⊢; exact h.swap
+
 private lemma int_beukersMonomial (r s : ℕ) :
     IntegrableOn (fun p : ℝ × ℝ ↦ (-Real.log (p.1 * p.2)) / (1 - p.1 * p.2) * p.1 ^ r * p.2 ^ s)
       unitSq :=
   ((int_neg_log_fst_div r s).add (int_neg_log_snd_div r s)).congr_fun (fun p hp ↦ by
     rw [Pi.add_apply, Real.log_mul hp.1.1.ne' hp.2.1.ne', mul_comm p.2 p.1]; ring) meas_unitSq
+
 private lemma summable_inv_sq_mul_inv (r s : ℕ) :
     Summable (fun k : ℕ ↦ 1 / (((r + k : ℕ) : ℝ) + 1) ^ 2 * (1 / (((s + k : ℕ) : ℝ) + 1))) :=
   (Harmonic.summable_one_div_nat_add_one_pow (by decide : 2 ≤ 3)).of_nonneg_of_le
@@ -572,6 +618,7 @@ private lemma summable_inv_sq_mul_inv (r s : ℕ) :
       (mul_le_mul (by gcongr; omega : 1 / (((r + k : ℕ) : ℝ) + 1) ^ 2 ≤ 1 / ((k : ℝ) + 1) ^ 2)
         (by gcongr; omega : 1 / (((s + k : ℕ) : ℝ) + 1) ≤ 1 / ((k : ℝ) + 1)) (by positivity)
         (by positivity)).trans_eq (by rw [div_mul_div_comm, one_mul, ← pow_succ])
+
 private lemma integral_neg_log_fst_div (r s : ℕ) :
     ∫ p in unitSq, p.1 ^ r * (-Real.log p.1) * p.2 ^ s / (1 - p.1 * p.2) =
       ∑' k : ℕ, 1 / (((r + k : ℕ) : ℝ) + 1) ^ 2 * (1 / (((s + k : ℕ) : ℝ) + 1)) := by
@@ -590,6 +637,7 @@ private lemma integral_neg_log_fst_div (r s : ℕ) :
     (fun k ↦ (int_I01_pow (s + k)).congr_fun
       (fun _ _ ↦ by dsimp only; rw [pow_add]) measurableSet_Ioo)
     (by simpa only [hf, hg] using summable_inv_sq_mul_inv r s)
+
 private lemma beukersMonomialIntegral_eq_tsum (r s : ℕ) :
     beukersMonomialIntegral r s =
       ∑' k : ℕ, (1 / (((r + k : ℕ) : ℝ) + 1) ^ 2 * (1 / (((s + k : ℕ) : ℝ) + 1)) +
@@ -607,6 +655,7 @@ private lemma beukersMonomialIntegral_eq_tsum (r s : ℕ) :
     integral_neg_log_fst_div r s, integral_neg_log_fst_div s r,
     ← Summable.tsum_add (summable_inv_sq_mul_inv r s) (summable_inv_sq_mul_inv s r)]
   exact tsum_congr fun _ ↦ by ring
+
 private lemma beukersMonomialIntegral_self (r : ℕ) :
     beukersMonomialIntegral r r =
       2 * ((riemannZeta 3).re - ∑ m ∈ Finset.Icc 1 r, 1 / (m : ℝ) ^ 3) := by
@@ -619,6 +668,7 @@ private lemma beukersMonomialIntegral_self (r : ℕ) :
   exact tsum_congr fun k ↦ by
     have hne : ((r + k : ℕ) : ℝ) + 1 ≠ 0 := by positivity
     push_cast; field_simp [hne]; ring
+
 private lemma beukersMonomialIntegral_of_lt {r s : ℕ} (hsr : s < r) :
     beukersMonomialIntegral r s =
       (1 / ((r - s : ℕ) : ℝ)) * ∑ m ∈ Finset.Icc (s + 1) r, 1 / (m : ℝ) ^ 2 := by
@@ -699,6 +749,7 @@ private lemma integral_I01_w_subst (n : ℕ) {a : ℝ} (ha : a ∈ I01) :
   dsimp only [g, φ']; rw [h1m]
   change -(((1 - v) / d) ^ n / (a / d) ^ (n + 1) * (-a / d ^ 2)) = _
   rw [div_pow, div_pow, pow_succ a n, pow_succ d n]; field_simp [ha.1.ne', hd]
+
 private lemma beukers_triple_ibp_x (n : ℕ) {y : ℝ} (hy : y ∈ I01) :
     (∫ x in I01, ∫ w in I01, Pn n x * Pn n y / (1 - (1 - x * y) * w)) =
       ∫ x in I01, ∫ v in I01, Pn n y * (1 - x) ^ n * (1 - v) ^ n / (1 - (1 - x * y) * v) := by
@@ -739,6 +790,7 @@ private lemma beukers_triple_ibp_x (n : ℕ) {y : ℝ} (hy : y ∈ I01) :
     integral_I01_w_subst n hxy, ← MeasureTheory.integral_const_mul]
   exact setIntegral_congr_fun measurableSet_Ioo fun _ _ ↦ by
     field_simp [(pow_pos hxy.1 n).ne']
+
 private lemma beukers_triple_ibp_y (n : ℕ) {x : ℝ} (hx : x ∈ I01) :
     (∫ y in I01, ∫ v in I01, Pn n y * (1 - x) ^ n * (1 - v) ^ n / (1 - (1 - x * y) * v)) =
       ∫ y in I01, ∫ w in I01, beukers3 n ((x, y), w) := by
@@ -997,35 +1049,43 @@ theorem beukersKernel_attains_max :
 private lemma sqrt_two_sub_one_inv : Real.sqrt 2 - 1 = (1 + Real.sqrt 2)⁻¹ := by
   have h : 0 < 1 + Real.sqrt 2 := by positivity
   field_simp [h.ne']; linarith [Real.sq_sqrt zero_le_two]
+
 private lemma sqrt_two_sub_one_pow_four_eq_exp (n : ℕ) :
     (Real.sqrt 2 - 1) ^ (4 * n) = Real.exp (-(4 * Real.log (1 + Real.sqrt 2)) * (n : ℝ)) := by
   rw [sqrt_two_sub_one_inv, show (1 + Real.sqrt 2)⁻¹ = Real.exp (-Real.log (1 + Real.sqrt 2)) by
     rw [Real.exp_neg, Real.exp_log (by positivity)], ← Real.exp_nat_mul]; congr 1; push_cast; ring
+
 private lemma one_add_sqrt_two_pow_four : (1 + Real.sqrt 2) ^ 4 = 17 + 12 * Real.sqrt 2 := by
   have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
   rw [show (1 + Real.sqrt 2) ^ 4 = ((1 + Real.sqrt 2) ^ 2) ^ 2 by ring,
     show (1 + Real.sqrt 2) ^ 2 = 3 + 2 * Real.sqrt 2 by nlinarith [hsq2] ]; nlinarith [hsq2]
+
 private lemma sqrt_two_gt : (1414 / 1000 : ℝ) < Real.sqrt 2 := by
   rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1414 / 1000)]
   exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+
 private lemma exp_nat_lt_d2 (k : ℕ) (hk : k ≠ 0) : Real.exp k < (272 / 100 : ℝ) ^ k := by
   rw [show (k : ℝ) = (k : ℝ) * 1 by ring, Real.exp_nat_mul]
   exact pow_lt_pow_left₀ (Real.exp_one_lt_d9.trans (by norm_num)) (Real.exp_pos 1).le hk
+
 private lemma eventually_const_mul_exp_le (C c : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, C * Real.exp (-c * (n : ℝ)) ≤ Real.exp (-(c - δ) * (n : ℝ)) := by
   filter_upwards [(Real.tendsto_exp_atTop.comp
     (tendsto_natCast_atTop_atTop.const_mul_atTop hδ)).eventually_ge_atTop C] with n hn
   exact (mul_le_mul_of_nonneg_right hn (Real.exp_pos _).le).trans_eq
     (by dsimp only [Function.comp_apply]; rw [← Real.exp_add]; congr 1; ring)
+
 private lemma beukers3_pos (n : ℕ) {p : (ℝ × ℝ) × ℝ} (hp : p ∈ unitCube) : 0 < beukers3 n p := by
   have := den3_pos hp.1.1 hp.1.2 hp.2; have := hp.1.1.1; have := sub_pos.mpr hp.1.1.2
   have := hp.1.2.1; have := sub_pos.mpr hp.1.2.2; have := hp.2.1; have := sub_pos.mpr hp.2.2
   dsimp only [beukers3]; positivity
+
 private lemma beukers3_factor (n : ℕ) {p : (ℝ × ℝ) × ℝ} (_hp : p ∈ unitCube) :
     beukers3 n p = (p.1.1 * (1 - p.1.1) * p.1.2 * (1 - p.1.2) * p.2 * (1 - p.2) /
       (1 - (1 - p.1.1 * p.1.2) * p.2)) ^ n * (1 / (1 - (1 - p.1.1 * p.1.2) * p.2)) := by
   dsimp only [beukers3]
   rw [div_pow, mul_pow, mul_pow, mul_pow, mul_pow, mul_pow, div_mul_div_comm, mul_one, pow_succ]
+
 private lemma beukers3_le_mul_base (n : ℕ) {p : (ℝ × ℝ) × ℝ} (hp : p ∈ unitCube) :
     beukers3 n p ≤ (Real.sqrt 2 - 1) ^ (4 * n) * (1 / (1 - (1 - p.1.1 * p.1.2) * p.2)) := by
   have hden := den3_pos hp.1.1 hp.1.2 hp.2; have := hp.1.1.1; have := sub_pos.mpr hp.1.1.2
@@ -1034,12 +1094,14 @@ private lemma beukers3_le_mul_base (n : ℕ) {p : (ℝ × ℝ) × ℝ} (hp : p �
   exact mul_le_mul_of_nonneg_right
     (pow_le_pow_left₀ (by positivity) (beukersKernel_le hp.1.1 hp.1.2 hp.2) n)
     (div_nonneg zero_le_one hden.le)
+
 private lemma int_beukers3 (n : ℕ) : IntegrableOn (beukers3 n) unitCube :=
   (int_beukersTriple_base.const_mul ((Real.sqrt 2 - 1) ^ (4 * n))).mono'
     ((ContinuousOn.div (by fun_prop) (by fun_prop) fun (p : (ℝ × ℝ) × ℝ) (hp : p ∈ unitCube) ↦
       pow_ne_zero (n + 1) (den3_pos hp.1.1 hp.1.2 hp.2).ne').aestronglyMeasurable meas_unitCube) <|
     by filter_upwards [ae_restrict_mem meas_unitCube] with p hp
        rw [Real.norm_of_nonneg (beukers3_pos n hp).le]; exact beukers3_le_mul_base n hp
+
 private lemma beukersTripleIntegral_eq_prod (n : ℕ) :
     beukersTripleIntegral n = ∫ p in unitCube, beukers3 n p := by
   have h3 : IntegrableOn (beukers3 n) unitCube (volume.prod volume) := by
@@ -1144,6 +1206,7 @@ theorem exp_three_mul_sqrt_two_sub_one_pow_four_lt :
   rw [sqrt_two_sub_one_inv, inv_pow, ← div_eq_mul_inv,
     div_lt_iff₀ (pow_pos (by positivity : 0 < 1 + Real.sqrt 2) 4), one_add_sqrt_two_pow_four]
   linarith [exp_nat_lt_d2 3 (by decide), sqrt_two_gt]
+
 private lemma three_lt_four_mul_log_one_add_sqrt_two :
     (3 : ℝ) < 4 * Real.log (1 + Real.sqrt 2) := by
   have hpos : 0 < (1 + Real.sqrt 2) ^ 4 := pow_pos (by positivity) 4
@@ -1165,6 +1228,7 @@ theorem tendsto_lcm_cube_mul_beukers_decay :
   rw [sqrt_two_sub_one_pow_four_eq_exp]
   exact (mul_le_mul_of_nonneg_right (by simpa [Nat.cast_pow] using hn) (Real.exp_pos _).le).trans_eq
     (by rw [← Real.exp_add]; congr 1; dsimp only [δ]; ring)
+
 private lemma apery_zetaThree_irrational_and_bound :
     Irrational (riemannZeta 3).re ∧
       Real.HasIrrationalityExponentBound (riemannZeta 3).re

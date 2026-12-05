@@ -101,25 +101,33 @@ def FieldOrdering.equivOrderingSubtype :
 
 @[simp] theorem FieldOrdering.equivOrderingSubtype_apply (P : FieldOrdering F) :
     FieldOrdering.equivOrderingSubtype F P = ⟨P.toSubsemiring, P.isOrdering⟩ := rfl
+
 @[simp] theorem FieldOrdering.equivOrderingSubtype_symm_apply
     (P : {P : Subsemiring F // P.IsOrdering}) :
     (FieldOrdering.equivOrderingSubtype F).symm P = ⟨P.1, P.2⟩ := rfl
 
 theorem FieldOrdering.isPreordering (P : FieldOrdering F) : P.toSubsemiring.IsPreordering :=
   P.isOrdering.isPreordering
+
 theorem FieldOrdering.isSpanning (P : FieldOrdering F) : P.toSubsemiring.IsSpanning :=
   P.isOrdering.isSpanning
+
 theorem FieldOrdering.mem_or_neg_mem (P : FieldOrdering F) (a : F) : a ∈ P ∨ -a ∈ P :=
   (Subsemiring.isSpanning_def.mp P.isSpanning) a
+
 @[simp] theorem FieldOrdering.neg_one_notMem (P : FieldOrdering F) : (-1 : F) ∉ P :=
   P.isPreordering.neg_one_notMem
+
 @[simp] theorem FieldOrdering.sq_mem (P : FieldOrdering F) (a : F) : a ^ 2 ∈ P :=
   P.isPreordering.pow_two_mem a
+
 theorem FieldOrdering.mem_of_isSquare (P : FieldOrdering F) {a : F} (ha : IsSquare a) : a ∈ P :=
   P.isPreordering.mem_of_isSquare ha
+
 theorem FieldOrdering.eq_zero_of_mem_of_neg_mem (P : FieldOrdering F) {a : F}
     (ha : a ∈ P) (hna : -a ∈ P) : a = 0 :=
   P.isPreordering.isPointed.eq_zero_of_mem_of_neg_mem ha hna
+
 theorem FieldOrdering.notMem_iff (P : FieldOrdering F) {a : F} : a ∉ P ↔ -a ∈ P ∧ a ≠ 0 :=
   ⟨fun h ↦ ⟨(P.mem_or_neg_mem a).resolve_left h, fun ha ↦ h (ha ▸ zero_mem P)⟩,
     fun ⟨hna, ha0⟩ ha ↦ ha0 (P.eq_zero_of_mem_of_neg_mem ha hna)⟩
@@ -147,8 +155,10 @@ noncomputable def FieldOrdering.toLinearOrder (P : FieldOrdering F) : LinearOrde
 
 theorem FieldOrdering.toLinearOrder_le_iff (P : FieldOrdering F) {x y : F} :
     P.toLinearOrder.le x y ↔ y - x ∈ P := by rw [FieldOrdering.toLinearOrder]; rfl
+
 theorem FieldOrdering.toLinearOrder_nonneg_iff (P : FieldOrdering F) {x : F} :
     P.toLinearOrder.le 0 x ↔ x ∈ P := by rw [FieldOrdering.toLinearOrder_le_iff, sub_zero]
+
 theorem FieldOrdering.isStrictOrderedRing (P : FieldOrdering F) :
     @IsStrictOrderedRing F _ P.toLinearOrder.toPartialOrder := by
   let _ := P.toLinearOrder; have := IsOrderedRing.ofSubsemiring P.isPreordering.isPointed
@@ -167,6 +177,7 @@ noncomputable def FieldOrdering.ofLinearOrder (o : LinearOrder F)
 @[simp, grind =] theorem FieldOrdering.mem_ofLinearOrder_iff (o : LinearOrder F)
     (ho : @IsStrictOrderedRing F _ o.toPartialOrder) {x : F} :
     x ∈ FieldOrdering.ofLinearOrder o ho ↔ o.le 0 x := by rw [FieldOrdering.ofLinearOrder]; rfl
+
 @[simp] theorem FieldOrdering.ofLinearOrder_toLinearOrder (P : FieldOrdering F) :
     FieldOrdering.ofLinearOrder P.toLinearOrder P.isStrictOrderedRing = P :=
   FieldOrdering.ext_iff_mem.mpr fun _ ↦
@@ -192,6 +203,7 @@ noncomputable def FieldOrdering.equivLinearOrder :
 
 @[simp] theorem FieldOrdering.equivLinearOrder_apply (P : FieldOrdering F) :
     (FieldOrdering.equivLinearOrder F P).1 = P.toLinearOrder := rfl
+
 @[simp] theorem FieldOrdering.equivLinearOrder_symm_apply
     (o : {o : LinearOrder F // @IsStrictOrderedRing F _ o.toPartialOrder}) :
     (FieldOrdering.equivLinearOrder F).symm o = FieldOrdering.ofLinearOrder o.1 o.2 := rfl
@@ -204,10 +216,13 @@ def FieldOrdering.comap {L : Type v} [Field L] (φ : F →+* L) (Q : FieldOrderi
 
 theorem FieldOrdering.comap_def {L : Type v} [Field L] (φ : F →+* L) (Q : FieldOrdering L) :
     (FieldOrdering.comap φ Q).toSubsemiring = Q.toSubsemiring.comap φ := by rw [FieldOrdering.comap]
+
 @[simp, grind =] theorem FieldOrdering.mem_comap_iff {L : Type v} [Field L] (φ : F →+* L)
     (Q : FieldOrdering L) {a : F} : a ∈ FieldOrdering.comap φ Q ↔ φ a ∈ Q := by
   rw [FieldOrdering.comap]; rfl
+
 @[simp] theorem FieldOrdering.comap_id : FieldOrdering.comap (RingHom.id F) = id := by ext P a; simp
+
 theorem FieldOrdering.comap_comp {L : Type*} {M : Type*} [Field L] [Field M]
     (φ : F →+* L) (ψ : L →+* M) :
     FieldOrdering.comap (ψ.comp φ) = FieldOrdering.comap φ ∘ FieldOrdering.comap ψ := by
@@ -234,22 +249,30 @@ variable {F : Type u} [Field F]
 def harrisonSet (a : F) : Set (FieldOrdering F) := {P : FieldOrdering F | a ∈ P}
 
 theorem harrisonSet_def (a : F) : harrisonSet a = {P : FieldOrdering F | a ∈ P} := rfl
+
 @[simp, grind =] theorem mem_harrisonSet_iff {a : F} {P : FieldOrdering F} :
     P ∈ harrisonSet a ↔ a ∈ P := Iff.rfl
+
 @[simp] theorem harrisonSet_zero : harrisonSet (0 : F) = Set.univ :=
   Set.eq_univ_of_forall fun P ↦ zero_mem P
+
 @[simp] theorem harrisonSet_one : harrisonSet (1 : F) = Set.univ :=
   Set.eq_univ_of_forall fun P ↦ one_mem P
+
 @[simp] theorem harrisonSet_neg_one : harrisonSet (-1 : F) = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun P ↦ P.neg_one_notMem
+
 theorem harrisonSet_compl_of_ne_zero {a : F} (ha : a ≠ 0) :
     (harrisonSet a)ᶜ = harrisonSet (-a) := by ext P; simp [P.notMem_iff, ha]
+
 theorem harrisonSet_mul_of_ne_zero {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     harrisonSet (a * b) =
       (harrisonSet a ∩ harrisonSet b) ∪ (harrisonSet (-a) ∩ harrisonSet (-b)) := by
   ext P; simpa using P.mul_mem_iff_of_ne_zero ha hb
+
 @[simp] theorem harrisonSet_sq (a : F) : harrisonSet (a ^ 2) = Set.univ :=
   Set.eq_univ_of_forall fun P ↦ P.sq_mem a
+
 @[simp] theorem preimage_comap_harrisonSet {L : Type v} [Field L] (φ : F →+* L) (a : F) :
     FieldOrdering.comap φ ⁻¹' harrisonSet a = harrisonSet (φ a) := by ext Q; simp
 
@@ -260,12 +283,15 @@ instance FieldOrdering.instTopologicalSpace : TopologicalSpace (FieldOrdering F)
 theorem FieldOrdering.topologicalSpace_eq_generateFrom :
     (FieldOrdering.instTopologicalSpace (F := F) : TopologicalSpace (FieldOrdering F)) =
       TopologicalSpace.generateFrom (Set.range (harrisonSet (F := F))) := rfl
+
 @[simp] theorem isOpen_harrisonSet (a : F) : IsOpen (harrisonSet a) :=
   TopologicalSpace.isOpen_generateFrom_of_mem ⟨a, rfl⟩
+
 @[simp] theorem isClosed_harrisonSet (a : F) : IsClosed (harrisonSet a) := by
   by_cases ha : a = 0
   · subst ha; rw [harrisonSet_zero]; exact isClosed_univ
   · rw [← isOpen_compl_iff, harrisonSet_compl_of_ne_zero ha]; exact isOpen_harrisonSet (-a)
+
 @[simp] theorem isClopen_harrisonSet (a : F) : IsClopen (harrisonSet a) :=
   ⟨isClosed_harrisonSet a, isOpen_harrisonSet a⟩
 
@@ -282,11 +308,16 @@ def harrisonClopen (a : F) : TopologicalSpace.Clopens (FieldOrdering F) :=
 
 @[simp] theorem coe_harrisonClopen (a : F) :
     (harrisonClopen a : Set (FieldOrdering F)) = harrisonSet a := rfl
+
 @[simp, grind =] theorem mem_harrisonClopen_iff {a : F} {P : FieldOrdering F} :
     P ∈ harrisonClopen a ↔ a ∈ P := Iff.rfl
+
 @[simp] theorem harrisonClopen_zero : harrisonClopen (0 : F) = ⊤ := by ext P; simp
+
 @[simp] theorem harrisonClopen_one : harrisonClopen (1 : F) = ⊤ := by ext P; simp
+
 @[simp] theorem harrisonClopen_neg_one : harrisonClopen (-1 : F) = ⊥ := by ext P; simp
+
 theorem harrisonClopen_compl_of_ne_zero {a : F} (ha : a ≠ 0) :
     (harrisonClopen a)ᶜ = harrisonClopen (-a) := by
   ext P; simpa using (Set.ext_iff.mp (harrisonSet_compl_of_ne_zero ha) P)
@@ -542,6 +573,7 @@ noncomputable def totalSignature : TauCeti.WittRing F →+* (FieldOrdering F →
 variable (F) in
 theorem totalSignature_def : totalSignature F = RingHom.pi orderingSignature := by
   rw [totalSignature]
+
 @[simp, grind =] theorem totalSignature_apply (x : TauCeti.WittRing F) (P : FieldOrdering F) :
     totalSignature F x P = orderingSignature P x := by rw [totalSignature]; rfl
 
@@ -583,6 +615,7 @@ noncomputable def totalSignatureContinuousHom :
 @[simp, grind =] theorem totalSignatureContinuousHom_apply (x : TauCeti.WittRing F)
     (P : FieldOrdering F) : totalSignatureContinuousHom F x P = orderingSignature P x := by
   rw [totalSignatureContinuousHom]; rfl
+
 theorem totalSignatureContinuousHom_coe (x : TauCeti.WittRing F) :
     (totalSignatureContinuousHom F x : FieldOrdering F → ℤ) = totalSignature F x := by
   ext P; rw [totalSignatureContinuousHom_apply, totalSignature_apply]
@@ -631,6 +664,7 @@ variable (F) in
 theorem wittTorsionIdeal_def :
     (wittTorsionIdeal F : Set (TauCeti.WittRing F)) =
       {x : TauCeti.WittRing F | ∃ n : ℕ, n ≠ 0 ∧ n • x = 0} := rfl
+
 @[grind =] theorem mem_wittTorsionIdeal_iff {x : TauCeti.WittRing F} :
     x ∈ wittTorsionIdeal F ↔ ∃ n : ℕ, n ≠ 0 ∧ n • x = 0 := Iff.rfl
 
@@ -651,6 +685,7 @@ variable (F) in
 theorem wittTwoPrimaryTorsionIdeal_def :
     (wittTwoPrimaryTorsionIdeal F : Set (TauCeti.WittRing F)) =
       {x : TauCeti.WittRing F | ∃ k : ℕ, (2 ^ k : ℕ) • x = 0} := rfl
+
 @[grind =] theorem mem_wittTwoPrimaryTorsionIdeal_iff {x : TauCeti.WittRing F} :
     x ∈ wittTwoPrimaryTorsionIdeal F ↔ ∃ k : ℕ, (2 ^ k : ℕ) • x = 0 := Iff.rfl
 
@@ -1273,16 +1308,20 @@ private noncomputable def ratFuncPosAtZero : FieldOrdering (RatFunc ℝ) where
     exact Subsemiring.IsOrdering.of_isPrime_supportIdeal hspan (hsupp ▸ Ideal.isPrime_bot)
 
 private noncomputable def negXPolyHom : ℝ[X] →+* ℝ[X] := Polynomial.compRingHom (-Polynomial.X)
+
 private theorem negXPolyHom_invol (p : ℝ[X]) : negXPolyHom (negXPolyHom p) = p := by
   simp [negXPolyHom, Polynomial.comp_assoc]
+
 private noncomputable def ratFuncNegXHom : RatFunc ℝ →+* RatFunc ℝ :=
   RatFunc.mapRingHom negXPolyHom (nonZeroDivisors_le_comap_nonZeroDivisors_of_injective _
     (Function.LeftInverse.injective negXPolyHom_invol))
+
 private theorem ratFuncNegXHom_div (p : ℝ[X]) :
     ratFuncNegXHom (algebraMap ℝ[X] (RatFunc ℝ) p) =
       algebraMap ℝ[X] (RatFunc ℝ) (negXPolyHom p) / algebraMap ℝ[X] (RatFunc ℝ) 1 := by
   rw [ratFuncNegXHom, RatFunc.coe_mapRingHom_eq_coe_map, ← div_one (algebraMap _ _ p),
     ← map_one (algebraMap ℝ[X] (RatFunc ℝ)), RatFunc.map_apply_div, map_one]
+
 private noncomputable def ratFuncNegAtZero : FieldOrdering (RatFunc ℝ) :=
   FieldOrdering.comap ratFuncNegXHom ratFuncPosAtZero
 

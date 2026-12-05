@@ -149,26 +149,39 @@ theorem isInwardSupportingFace_def (K e : Set (EuclideanSpace ℝ (Fin d)))
 namespace IsInwardSupportingFace
 variable {K e : Set (EuclideanSpace ℝ (Fin d))} {ν : EuclideanSpace ℝ (Fin d)} {c : ℝ}
 theorem isOpen (h : IsInwardSupportingFace K e ν c) : IsOpen K := h.1
+
 theorem nonempty (h : IsInwardSupportingFace K e ν c) : K.Nonempty := h.2.1
+
 theorem isBounded_cell (h : IsInwardSupportingFace K e ν c) : Bornology.IsBounded K := h.2.2.1
+
 theorem norm_unit (h : IsInwardSupportingFace K e ν c) : ‖ν‖ = 1 := h.2.2.2.1
+
 theorem subset_hyperplane (h : IsInwardSupportingFace K e ν c) : e ⊆ {x | ⟪x, ν⟫_ℝ = c} :=
   h.2.2.2.2.1
+
 theorem isClosed_face (h : IsInwardSupportingFace K e ν c) : IsClosed e := h.2.2.2.2.2.1
+
 theorem isBounded_face (h : IsInwardSupportingFace K e ν c) : Bornology.IsBounded e :=
   h.2.2.2.2.2.2.1
+
 theorem convex_face (h : IsInwardSupportingFace K e ν c) : Convex ℝ e := h.2.2.2.2.2.2.2.1
+
 theorem hausdorffMeasure_pos (h : IsInwardSupportingFace K e ν c) : 0 < μHE[d - 1] e :=
   h.2.2.2.2.2.2.2.2.1
+
 theorem inner_lt (h : IsInwardSupportingFace K e ν c) {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ K) : ⟪x, ν⟫_ℝ < c := h.2.2.2.2.2.2.2.2.2 x hx
+
 theorem measurableSet_face (h : IsInwardSupportingFace K e ν c) : MeasurableSet e :=
   h.isClosed_face.measurableSet
+
 theorem hausdorffMeasure_ne_top (h : IsInwardSupportingFace K e ν c) : μHE[d - 1] e ≠ ⊤ :=
   hyperplane_hausdorffMeasure_ne_top_of_isBounded h.norm_unit h.subset_hyperplane h.isBounded_face
+
 /-- The open cell `K` bundled as an element of `TopologicalSpace.Opens`. -/
 abbrev opens (h : IsInwardSupportingFace K e ν c) : Opens (EuclideanSpace ℝ (Fin d)) :=
   ⟨K, h.isOpen⟩
+
 theorem dim_pos (h : IsInwardSupportingFace K e ν c) : 0 < d := dim_pos_of_unit h.norm_unit
 end IsInwardSupportingFace
 

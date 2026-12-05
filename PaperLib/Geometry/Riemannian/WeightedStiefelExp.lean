@@ -65,12 +65,16 @@ namespace WeightedStiefel
 section Dimensions
 /-- Dimension $\dim \mathrm{Gr}_S(N, d) = (d - N) N$ of the generalized Grassmannian. -/
 def grassmannDim (d N : ℕ) : ℕ := (d - N) * N
+
 /-- Dimension $\dim \mathrm{St}_S(d, N) = d N - N (N + 1) / 2$ of the generalized Stiefel
 manifold. -/
 def stiefelDim (d N : ℕ) : ℕ := d * N - N * (N + 1) / 2
+
 @[simp, grind =] theorem grassmannDim_apply (d N : ℕ) : grassmannDim d N = (d - N) * N := rfl
+
 @[simp, grind =] theorem stiefelDim_apply (d N : ℕ) :
     stiefelDim d N = d * N - N * (N + 1) / 2 := rfl
+
 /-- Dimension splitting $\dim \mathrm{St}_S(d, N) = \frac{N(N-1)}{2} + \dim \mathrm{Gr}_S(N, d)$
 for $N \le d$ (guarding against natural-number subtraction truncation). -/
 theorem stiefelDim_eq_add_grassmannDim {d N : ℕ} (hNd : N ≤ d) :
@@ -850,30 +854,36 @@ theorem weightedStiefelExp_eq_weightedGrassmannExp [Fintype d] [DecidableEq d] [
     weightedStiefelExp S C (O * U * Matrix.diagonal σ * V) =
       weightedGrassmannExp C O U V σ :=
   stiefelExpCurve_eq_weightedGrassmannExpCurve hO hU hV hVV hη 1
+
 /-- Right $\mathrm{O}(N)$-invariance of a real-valued function on $\mathbb{R}^{d \times N}$. -/
 def IsRightOrthogonalInvariant [Fintype N] [DecidableEq N] (f : Matrix d N ℝ → ℝ) : Prop :=
   ∀ (C : Matrix d N ℝ) (Q : Matrix N N ℝ), Qᵀ * Q = 1 → Q * Qᵀ = 1 → f (C * Q) = f C
+
 @[simp, grind =] theorem isRightOrthogonalInvariant_iff [Fintype N] [DecidableEq N]
     (f : Matrix d N ℝ → ℝ) :
     IsRightOrthogonalInvariant f ↔
       ∀ (C : Matrix d N ℝ) (Q : Matrix N N ℝ), Qᵀ * Q = 1 → Q * Qᵀ = 1 → f (C * Q) = f C :=
   Iff.rfl
+
 /-- A right $\mathrm{O}(N)$-invariant function takes equal values on `WeightedGrassmannRel`-related
 matrices. -/
 theorem IsRightOrthogonalInvariant.eq_of_weightedGrassmannRel [Fintype N] [DecidableEq N]
     {f : Matrix d N ℝ → ℝ} (hf : IsRightOrthogonalInvariant f) {C C' : Matrix d N ℝ}
     (hrel : WeightedGrassmannRel C C') : f C = f C' := by
   rcases hrel with ⟨Q, hQ1, hQ2, rfl⟩; exact (hf C Q hQ1 hQ2).symm
+
 /-- Descent of a right $\mathrm{O}(N)$-invariant function to $\mathrm{Gr}_S(N, d)$. -/
 def descendToWeightedGrassmannian [Fintype d] [Fintype N] [DecidableEq N]
     (S : Matrix d d ℝ) (f : Matrix d N ℝ → ℝ) (hf : IsRightOrthogonalInvariant f) :
     WeightedGrassmannian N S → ℝ :=
   Quotient.lift (fun C : {C : Matrix d N ℝ // IsWeightedStiefel S C} ↦ f C.1)
     (fun _ _ hrel ↦ hf.eq_of_weightedGrassmannRel hrel)
+
 @[simp, grind =] theorem descendToWeightedGrassmannian_mk [Fintype d] [Fintype N] [DecidableEq N]
     (S : Matrix d d ℝ) (f : Matrix d N ℝ → ℝ) (hf : IsRightOrthogonalInvariant f)
     (C : {C : Matrix d N ℝ // IsWeightedStiefel S C}) :
     descendToWeightedGrassmannian S f hf (Quotient.mk (weightedGrassmannSetoid S) C) = f C.1 := rfl
+
 /-- **Quotient compatibility of the Stiefel and Grassmannian exponentials**: for
 $\eta = O U\,\mathrm{diag}(\sigma)\,V \in T_C \mathrm{Gr}_S(N, d)$,
 $[\exp_C^{\mathrm{St}}(\eta)] = [\exp_C^{\mathrm{Gr}}(\eta)]$ in `WeightedGrassmannian N S`. -/
@@ -974,6 +984,7 @@ theorem witnesses_weightedGrassmannExp_fin32 :
       (by simp [V]) hη⟩
   have h01 := congrFun (congrFun h0 0) 1
   simp [S, C, O, U, Matrix.mul_apply, Fin.sum_univ_three] at h01
+
 /-- Positive and negative `[Nontrivial]` witnesses for `IsRightOrthogonalInvariant` on `Fin 2`. -/
 theorem exists_isRightOrthogonalInvariant_and_not :
     ∃ f g : Matrix (Fin 2) (Fin 2) ℝ → ℝ,

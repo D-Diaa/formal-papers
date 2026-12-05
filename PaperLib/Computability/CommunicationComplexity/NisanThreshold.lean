@@ -1311,7 +1311,7 @@ theorem gt_publicCoin_ecomplexity_le (k m : ℕ) :
 
 end NoisyBinarySearch
 
-/-! ### Nisan's Theorem 1a (LTF) and Lemma 5 (`MAJ_s ∘ THR`) -/
+/-! ### Nisan's Theorem 1a (LTF) -/
 
 section NisanTheorem
 

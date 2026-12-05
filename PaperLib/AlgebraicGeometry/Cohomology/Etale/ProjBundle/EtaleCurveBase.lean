@@ -36,19 +36,27 @@ open TauCeti.AlgebraicGeometry TauCeti.CategoryTheory PaperLib.AlgebraicGeometry
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale.ProjBundle
 private lemma abExt {A B : AddCommGrpCat.{u}} {f g : A ⟶ B} (h : ∀ x, f x = g x) : f = g :=
   AddCommGrpCat.hom_ext (AddMonoidHom.ext h)
+
 private abbrev specHom {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) :
     Spec (.of S) ⟶ Spec (.of R) := Spec.map (CommRingCat.ofHom f)
+
 private lemma specCompRingHom {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     {f : A →+* B} {g : B →+* C} {h : A →+* C} (H : specHom g ≫ specHom f = specHom h) :
     g.comp f = h := congrArg CommRingCat.Hom.hom <| Spec.map_injective ((Spec.map_comp _ _).trans H)
+
 private abbrev gIsoHom (R : Type u) [CommRing R] := (Scheme.ΓSpecIso (.of R)).hom.hom
+
 private abbrev gIsoInv (R : Type u) [CommRing R] := (Scheme.ΓSpecIso (.of R)).inv.hom
+
 private abbrev uMap {A B : Type u} [Monoid A] [Monoid B] (f : A →* B) := Units.map f
+
 /-- If `m ∣ m'` and `m'` is a unit in `k`, then `m` is a unit in `k`. -/
 lemma isUnit_of_dvd {k : Type u} [CommRing k] {m m' : ℕ} (hdvd : m ∣ m') (hm' : IsUnit (m' : k)) :
     IsUnit (m : k) := let ⟨_, h⟩ := hdvd; isUnit_of_mul_isUnit_left (by simpa [h] using hm')
+
 private abbrev baseRingHom {k : Type u} [CommRing k] {X : Scheme.{u}} (π : X ⟶ Spec (.of k))
     (U : X.Etale) : k →+* Γ(U.left, ⊤) := ((U.hom ≫ π).appTop.hom).comp (gIsoInv k)
+
 private lemma baseRingHom_comp {k : Type u} [CommRing k] {X : Scheme.{u}} (π : X ⟶ Spec (.of k))
     {U V : X.Etale} (f : V ⟶ U) (a : k) :
     f.left.appTop.hom (baseRingHom π U a) = baseRingHom π V a := by
@@ -58,60 +66,76 @@ private lemma baseRingHom_comp {k : Type u} [CommRing k] {X : Scheme.{u}} (π : 
 /-! ### 1. Tate-Twisted Root-of-Unity Sheaves `μ_n^{⊗ i}` and Modulus Reduction -/
 section MuTensorPower
 private abbrev UZ (n : ℕ) := ULift.{u} (ZMod n)
+
 private abbrev μA (n : ℕ) (M : Type u) [CommMonoid M] := Additive (rootsOfUnity n M)
+
 /-- Iterated `R`-tensor power `L^{⊗ m}` as a bundled `R`-module. -/
 abbrev iterTensorMod (R L : Type u) [CommRing R] [AddCommGroup L] [Module R L] : ℕ → ModuleCat.{u} R
   | 0 => ModuleCat.of R R
   | m + 1 => ModuleCat.of R (TensorProduct R L (iterTensorMod R L m))
+
 /-- Dual `μ_n(k)^∨ = Hom_{ℤ/n}(μ_n(k), ℤ/n)` in universe `u`. -/
 abbrev muTensorPowerDual (k : Type u) [CommMonoid k] (n : ℕ) : Type u :=
   Module.Dual (ULift.{u} (ZMod n)) (Additive (rootsOfUnity n k))
+
 /-- Nonnegative integer tensor powers `μ_n(k)^{⊗ m}` as bundled `ULift.{u} (ZMod n)`-modules. -/
 abbrev muTensorPowerNatMod (k : Type u) [CommMonoid k] (n : ℕ) :
     ℕ → ModuleCat.{u} (ULift.{u} (ZMod n)) := iterTensorMod _ (Additive (rootsOfUnity n k))
+
 /-- Nonnegative tensor powers `(μ_n(k)^∨)^{⊗ m}` of the dual root-of-unity module. -/
 abbrev muTensorPowerNegMod (k : Type u) [CommMonoid k] (n : ℕ) :
     ℕ → ModuleCat.{u} (ULift.{u} (ZMod n)) := iterTensorMod _ (muTensorPowerDual k n)
+
 /-- Integer tensor powers `μ_n(k)^{⊗ i}` as bundled `ULift.{u} (ZMod n)`-modules. -/
 @[expose] def muTensorPowerMod (k : Type u) [CommMonoid k] (n : ℕ) :
     ℤ → ModuleCat.{u} (ULift.{u} (ZMod n))
   | Int.ofNat m => muTensorPowerNatMod k n m
   | Int.negSucc m => muTensorPowerNegMod k n (m + 1)
+
 /-- Underlying type of the `i`-th tensor power `μ_n(k)^{⊗ i}` in universe `u`. -/
 abbrev muTensorPower (k : Type u) [CommMonoid k] (n : ℕ) (i : ℤ) : Type u :=
   (muTensorPowerMod k n i : Type u)
+
 /-- Canonical `ZMod n`-module structure on `muTensorPower k n i`. -/
 instance instModuleZModMuTensorPower (k : Type u) [CommMonoid k] (n : ℕ) (i : ℤ) :
     Module (ZMod n) (muTensorPower k n i) :=
   Module.compHom (muTensorPower k n i) (ULift.ringEquiv (R := ZMod n)).symm.toRingHom
+
 /-- Transport of `muTensorPower k n` along an equality `i = j` of integer twists. -/
 @[expose] def muTensorPowerCongr (k : Type u) [CommMonoid k] (n : ℕ) {i j : ℤ} (h : i = j) :
     muTensorPower k n i ≃ₗ[ULift.{u} (ZMod n)] muTensorPower k n j := h ▸ .refl _ _
+
 /-- Transport of `muTensorPower` along `rfl` is the identity equivalence. -/
 @[simp] lemma muTensorPowerCongr_refl (k : Type u) [CommMonoid k] (n : ℕ) (i : ℤ) :
     muTensorPowerCongr k n (rfl : i = i) = .refl _ _ := rfl
+
 /-- Canonical additive equivalence `muTensorPower k n 0 ≃+ ZMod n`. -/
 @[expose] def muTensorPowerZeroEquiv (k : Type u) [CommMonoid k] (n : ℕ) :
     muTensorPower k n 0 ≃+ ZMod n := ULift.ringEquiv.toAddEquiv
+
 /-- Canonical `ULift.{u} (ZMod n)`-linear equivalence `muTensorPower k n 1 ≃ₗ Additive (μ_n(k))`. -/
 @[expose] def muTensorPowerOneEquiv (k : Type u) [CommMonoid k] (n : ℕ) :
     muTensorPower k n 1 ≃ₗ[ULift.{u} (ZMod n)] Additive (rootsOfUnity n k) :=
   TensorProduct.rid (ULift.{u} (ZMod n)) (Additive (rootsOfUnity n k))
+
 /-- Canonical `ULift.{u} (ZMod n)`-linear equivalence `muTensorPower k n (-1) ≃ₗ μ_n(k)^∨`. -/
 @[expose] def muTensorPowerNegOneEquiv (k : Type u) [CommMonoid k] (n : ℕ) :
     muTensorPower k n (-1) ≃ₗ[ULift.{u} (ZMod n)] muTensorPowerDual k n :=
   TensorProduct.rid (ULift.{u} (ZMod n)) (muTensorPowerDual k n)
+
 /-- Canonical tensor splitting `μ_n^{⊗ (-(r + 2))} ≃ₗ μ_n^{⊗ (-1)} ⊗ μ_n^{⊗ (-(r + 1))}`. -/
 @[expose] def muTensorPowerNegSuccEquiv (k : Type u) [CommMonoid k] (n r : ℕ) :
     muTensorPower k n (Int.negSucc (r + 1)) ≃ₗ[ULift.{u} (ZMod n)]
       TensorProduct (ULift.{u} (ZMod n)) (muTensorPower k n (-1))
         (muTensorPower k n (Int.negSucc r)) :=
   TensorProduct.congr (muTensorPowerNegOneEquiv k n).symm (.refl _ _)
+
 /-- Ring homomorphism `ULift.{u} (ZMod m') →+* ULift.{u} (ZMod m)` induced by `m ∣ m'`. -/
 @[expose] def zmodULiftCastHom {m m' : ℕ} (hdvd : m ∣ m') :
     ULift.{u} (ZMod m') →+* ULift.{u} (ZMod m) :=
   (ULift.ringEquiv (R := ZMod m)).symm.toRingHom.comp
     ((ZMod.castHom hdvd (ZMod m)).comp (ULift.ringEquiv (R := ZMod m')).toRingHom)
+
 /-- Every additive hom between `ULift (ZMod m')` and `ULift (ZMod m)` modules is semilinear. -/
 lemma map_smul_zmodULift {m m' : ℕ} (hdvd : m ∣ m') {M N : Type u} [AddCommGroup M]
     [AddCommGroup N] [Module (ULift.{u} (ZMod m')) M] [Module (ULift.{u} (ZMod m)) N] (f : M →+ N)
@@ -119,11 +143,13 @@ lemma map_smul_zmodULift {m m' : ℕ} (hdvd : m ∣ m') {M N : Type u} [AddCommG
   let ⟨a, ha⟩ := ZMod.intCast_surjective r.down; by
     rw [show r = (a : UZ m') from ULift.ext (by simp [ha]), map_intCast, Int.cast_smul_eq_zsmul,
       Int.cast_smul_eq_zsmul, map_zsmul]
+
 private lemma map_smul_zmodULift_self {m : ℕ} {M N : Type u} [AddCommGroup M] [AddCommGroup N]
     [Module (UZ m) M] [Module (UZ m) N] (f : M →+ N) (r : UZ m) (x : M) : f (r • x) = r • f x :=
   let ⟨a, ha⟩ := ZMod.intCast_surjective r.down; by
     rw [show r = (a : UZ m) from ULift.ext (by simp [ha]), Int.cast_smul_eq_zsmul,
       Int.cast_smul_eq_zsmul, map_zsmul]
+
 /-- Over separably closed `k` with `IsUnit (n : k)`, `Additive (μ_n(k))` is free of rank `1`. -/
 theorem exists_linearEquiv_rootsOfUnity (k : Type u) [Field k] (n : ℕ) [NeZero n]
     [IsSepClosed k] (hn : IsUnit (n : k)) :
@@ -133,11 +159,13 @@ theorem exists_linearEquiv_rootsOfUnity (k : Type u) [Field k] (n : ℕ) [NeZero
   let e := ULift.ringEquiv.toAddEquiv.trans (IsPrimitiveRoot.coe_units_iff.mp hζ :
     IsPrimitiveRoot (Units.mk0 ζ (hζ.ne_zero (NeZero.ne n))) n).zmodEquivRootsOfUnity
   exact ⟨{ toAddEquiv := e, map_smul' := map_smul_zmodULift_self e.toAddMonoidHom }⟩
+
 private lemma exists_linearEquiv_iterTensorMod {R L : Type u} [CommRing R] [AddCommGroup L]
     [Module R L] (hL : Nonempty (R ≃ₗ[R] L)) : ∀ m : ℕ, Nonempty (R ≃ₗ[R] iterTensorMod R L m)
   | 0 => ⟨.refl R R⟩
   | m + 1 => let ⟨e₁⟩ := hL; let ⟨e₂⟩ := exists_linearEquiv_iterTensorMod hL m
       ⟨(TensorProduct.lid R R).symm.trans (TensorProduct.congr e₁ e₂)⟩
+
 /-- Every integer tensor power `muTensorPower k n i` is free of rank `1` over `ULift (ZMod n)`. -/
 theorem exists_linearEquiv_muTensorPower (k : Type u) [Field k] (n : ℕ) [NeZero n]
     [IsSepClosed k] (hn : IsUnit (n : k)) :
@@ -146,12 +174,14 @@ theorem exists_linearEquiv_muTensorPower (k : Type u) [Field k] (n : ℕ) [NeZer
   | Int.negSucc m => let ⟨e₁⟩ := exists_linearEquiv_rootsOfUnity k n hn
       exists_linearEquiv_iterTensorMod
         ⟨(LinearMap.ringLmapEquivSelf _ _ _).symm.trans (LinearEquiv.dualMap e₁.symm)⟩ (m + 1)
+
 /-- Identification `muTensorPowerNegMod k n m ≃ₗ muTensorPower k n (-m : ℤ)`. -/
 @[expose] def muTensorPowerNegToInt (k : Type u) [CommMonoid k] (n : ℕ) :
     ∀ m : ℕ, muTensorPowerNegMod k n m ≃ₗ[ULift.{u} (ZMod n)] muTensorPower k n (-m : ℤ)
   | 0 => .refl _ _
   | m + 1 => muTensorPowerCongr k n (i := Int.negSucc m) (j := -((m + 1 : ℕ) : ℤ))
       (by rw [Int.negSucc_eq]; omega)
+
 /-- Choice-free shift contraction `μ_n(k)^{⊗ i} ⊗ μ_n(k) →ₗ μ_n(k)^{⊗ (i + 1)}`. -/
 @[expose] def muTensorPowerShiftSuccHom (k : Type u) [CommMonoid k] (n : ℕ) :
     ∀ i : ℤ, TensorProduct (ULift.{u} (ZMod n)) (muTensorPower k n i) (Additive (rootsOfUnity n k))
@@ -170,6 +200,7 @@ theorem exists_linearEquiv_muTensorPower (k : Type u) [Field k] (n : ℕ) [NeZer
         (fun _ _ _ ↦ LinearMap.ext fun _ ↦ mul_smul _ _ _)
         (fun _ _ _ ↦ LinearMap.ext fun _ ↦ smul_add _ _ _)
         (fun _ _ _ ↦ LinearMap.ext fun _ ↦ smul_comm _ _ _))
+
 /-- Choice-free basis element `x₀ : μ_n^{⊗ i}` whose contraction `ζ ↦ x₀ ⊗ ζ` is bijective. -/
 theorem exists_bijective_muTensorPowerShiftSuccHom_tmul (k : Type u) [Field k] (n : ℕ) [NeZero n]
     [IsSepClosed k] (hn : IsUnit (n : k)) (i : ℤ) :
@@ -209,6 +240,7 @@ theorem exists_bijective_muTensorPowerShiftSuccHom_tmul (k : Type u) [Field k] (
       rw [heM]; have heD : eD 1 ζ = e₁.symm ζ := by simp [eD]
       change eC (eD 1 ζ • e₂ 1) = eC (e₂ (e₁.symm ζ)); rw [heD, ← map_smul, smul_eq_mul, mul_one]]
     exact (eC.bijective.comp e₂.bijective).comp e₁.symm.bijective
+
 /-- Canonical `m ∣ m'` reduction homomorphism `μ_{m'}(M) →+ μ_m(M)` sending `ζ ↦ ζ ^ (m' / m)`. -/
 @[expose] def rootsOfUnityReduceHom (M : Type u) [CommMonoid M] {m m' : ℕ} (hdvd : m ∣ m') :
     Additive (rootsOfUnity m' M) →+ Additive (rootsOfUnity m M) where
@@ -217,11 +249,13 @@ theorem exists_bijective_muTensorPowerShiftSuccHom_tmul (k : Type u) [Field k] (
     exact (mem_rootsOfUnity m' _).mp ζ.toMul.2⟩
   map_zero' := Additive.toMul.injective (Subtype.ext (by simp))
   map_add' _ _ := Additive.toMul.injective (Subtype.ext (by simp [mul_pow]))
+
 /-- Self-reduction `m ∣ m` on `rootsOfUnity m M` is the identity for `NeZero m`. -/
 @[simp] lemma rootsOfUnityReduceHom_self (M : Type u) [CommMonoid M] (m : ℕ) [NeZero m]
     (ζ : Additive (rootsOfUnity m M)) : rootsOfUnityReduceHom M dvd_rfl ζ = ζ :=
   Additive.toMul.injective <| Subtype.ext <| by
     simp [rootsOfUnityReduceHom, Nat.div_self (NeZero.pos m)]
+
 /-- Canonical inclusion `μ_m(M) →+ μ_{m'}(M)` for `m ∣ m'`. -/
 @[expose] def rootsOfUnityIncl (M : Type u) [CommMonoid M] {m m' : ℕ} (hdvd : m ∣ m') :
     Additive (rootsOfUnity m M) →+ Additive (rootsOfUnity m' M) where
@@ -230,6 +264,7 @@ theorem exists_bijective_muTensorPowerShiftSuccHom_tmul (k : Type u) [Field k] (
       one_pow]⟩
   map_zero' := Additive.toMul.injective (Subtype.ext rfl)
   map_add' _ _ := Additive.toMul.injective (Subtype.ext rfl)
+
 private lemma dvd_dual_incl_val {k : Type u} [CommMonoid k] {m m' : ℕ} [NeZero m] [NeZero m']
     (hdvd : m ∣ m') (φ : muTensorPowerDual k m') (y : μA m k) :
     m' / m ∣ (φ (rootsOfUnityIncl k hdvd y)).down.val := by
@@ -239,6 +274,7 @@ private lemma dvd_dual_incl_val {k : Type u} [CommMonoid k] {m m' : ℕ} [NeZero
   exact (Nat.mul_dvd_mul_iff_left (NeZero.pos m)).mp <| by
     rw [Nat.mul_div_cancel' hdvd, ← ZMod.natCast_eq_zero_iff, Nat.cast_mul, ZMod.natCast_zmod_val]
     simpa using congrArg ULift.down (show (m : UZ m') • φ _ = 0 by rw [← map_smul, hmy, map_zero])
+
 private lemma zmod_div_add {m m' : ℕ} [NeZero m] [NeZero m'] (hdvd : m ∣ m') (x y : ZMod m')
     (hx : m' / m ∣ x.val) (hy : m' / m ∣ y.val) : (((x + y).val / (m' / m) : ℕ) : ZMod m) =
       ((x.val / (m' / m) : ℕ) : ZMod m) + ((y.val / (m' / m) : ℕ) : ZMod m) := by
@@ -247,6 +283,7 @@ private lemma zmod_div_add {m m' : ℕ} [NeZero m] [NeZero m'] (hdvd : m ∣ m')
     (congrArg (q * (a + b) % ·) (Nat.div_mul_cancel hdvd).symm).trans (Nat.mul_mod_mul_left q _ m)
   rw [ZMod.val_add, ha, hb, ← mul_add, hmod, Nat.mul_div_right _ hq, Nat.mul_div_right _ hq,
     Nat.mul_div_right _ hq, ZMod.natCast_mod, Nat.cast_add]
+
 private def rootsOfUnityDualReduce (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m] [NeZero m']
     (hdvd : m ∣ m') : muTensorPowerDual k m' →ₛₗ[zmodULiftCastHom.{u} hdvd] muTensorPowerDual k m :=
   let f : muTensorPowerDual k m' →+ muTensorPowerDual k m := AddMonoidHom.mk' (fun φ ↦
@@ -259,6 +296,7 @@ private def rootsOfUnityDualReduce (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZ
     fun φ₁ φ₂ ↦ LinearMap.ext fun y ↦ ULift.ext
       (zmod_div_add hdvd _ _ (dvd_dual_incl_val hdvd φ₁ y) (dvd_dual_incl_val hdvd φ₂ y))
   { toAddHom := f.toAddHom, map_smul' := map_smul_zmodULift hdvd f }
+
 private lemma rootsOfUnityDualReduce_apply (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m]
     [NeZero m'] (hdvd : m ∣ m') (φ : muTensorPowerDual k m') (ζ : μA m' k) :
     rootsOfUnityDualReduce k hdvd φ (rootsOfUnityReduceHom k hdvd ζ) =
@@ -277,11 +315,13 @@ private lemma rootsOfUnityDualReduce_apply (k : Type u) [CommMonoid k] {m m' : �
     ZMod.natCast_mod]
   exact (map_natCast (ZMod.castHom hdvd (ZMod m)) (φ ζ).down.val).symm.trans
     (congrArg (ZMod.castHom hdvd (ZMod m)) (ZMod.natCast_zmod_val (φ ζ).down))
+
 private def iterTensorModMap {R₁ R₂ L₁ L₂ : Type u} [CommRing R₁] [CommRing R₂] [AddCommGroup L₁]
     [AddCommGroup L₂] [Module R₁ L₁] [Module R₂ L₂] {σ : R₁ →+* R₂} (f : L₁ →ₛₗ[σ] L₂) :
     ∀ r : ℕ, iterTensorMod R₁ L₁ r →ₛₗ[σ] iterTensorMod R₂ L₂ r
   | 0 => { toFun := σ, map_add' := map_add _, map_smul' := map_mul _ }
   | r + 1 => TensorProduct.map f (iterTensorModMap f r)
+
 /-- Canonical semilinear modulus-reduction map `muTensorPower k m' i → muTensorPower k m i`. -/
 def muTensorPowerReduce (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m] [NeZero m']
     (hdvd : m ∣ m') :
@@ -290,10 +330,12 @@ def muTensorPowerReduce (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m] [NeZ
       { toAddHom := (rootsOfUnityReduceHom k hdvd).toAddHom
         map_smul' := map_smul_zmodULift hdvd (rootsOfUnityReduceHom k hdvd) } r
   | Int.negSucc r => iterTensorModMap (rootsOfUnityDualReduce k hdvd) (r + 1)
+
 /-- At twist `0`, `muTensorPowerReduce` is `zmodULiftCastHom`. -/
 @[simp] lemma muTensorPowerReduce_zero (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m]
     [NeZero m'] (hdvd : m ∣ m') (x : muTensorPower k m' 0) :
     muTensorPowerReduce k hdvd 0 x = zmodULiftCastHom.{u} hdvd x := by rfl
+
 /-- At twist `1`, `muTensorPowerReduce` agrees with `rootsOfUnityReduceHom`. -/
 @[simp] lemma muTensorPowerReduce_one (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m]
     [NeZero m'] (hdvd : m ∣ m') (x : muTensorPower k m' 1) :
@@ -313,6 +355,7 @@ def muTensorPowerReduce (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m] [NeZ
       rw [TensorProduct.rid_tmul, TensorProduct.rid_tmul, map_smul_zmodULift hdvd]
     | add _ _ hx hy => simp only [map_add, hx, hy]
   exact h (e.symm x)
+
 private lemma muTensorPowerReduce_neg_one (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m]
     [NeZero m'] (hdvd : m ∣ m') (x : muTensorPower k m' (-1)) :
     muTensorPowerNegOneEquiv k m (muTensorPowerReduce k hdvd (-1) x) =
@@ -330,6 +373,7 @@ private lemma muTensorPowerReduce_neg_one (k : Type u) [CommMonoid k] {m m' : �
       rw [TensorProduct.rid_tmul, TensorProduct.rid_tmul, map_smulₛₗ]
     | add _ _ hx hy => simp only [map_add, hx, hy]
   exact h (e.symm x)
+
 /-- At twist `-1`, `muTensorPowerReduce` acts on `muTensorPowerDual` by exact quotient division
 of `ZMod.val` by `m' / m` along `rootsOfUnityIncl`. -/
 lemma muTensorPowerReduce_neg_one_eval (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m]
@@ -337,6 +381,7 @@ lemma muTensorPowerReduce_neg_one_eval (k : Type u) [CommMonoid k] {m m' : ℕ} 
     (muTensorPowerNegOneEquiv k m (muTensorPowerReduce k hdvd (-1) x) y).down =
       (((muTensorPowerNegOneEquiv k m' x (rootsOfUnityIncl k hdvd y)).down.val /
         (m' / m) : ℕ) : ZMod m) := by rw [muTensorPowerReduce_neg_one]; rfl
+
 /-- Recursion of `muTensorPowerReduce` across all negative twists `Int.negSucc (r + 1)`. -/
 lemma muTensorPowerReduce_negSucc_succ (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m]
     [NeZero m'] (hdvd : m ∣ m') (r : ℕ) (a : muTensorPower k m' (-1))
@@ -358,11 +403,13 @@ lemma muTensorPowerReduce_negSucc_succ (k : Type u) [CommMonoid k] {m m' : ℕ} 
   rw [TensorProduct.map_tmul, TensorProduct.congr_tmul, LinearEquiv.refl_apply]
   exact congrArg (· ⊗ₜ[UZ m] _) <| (muTensorPowerNegOneEquiv k m).injective <| by
     rw [LinearEquiv.apply_symm_apply, muTensorPowerReduce_neg_one]
+
 private lemma rootsOfUnityDualReduce_self (k : Type u) [CommMonoid k] (m : ℕ) [NeZero m]
     (φ : muTensorPowerDual k m) : rootsOfUnityDualReduce k dvd_rfl φ = φ :=
   LinearMap.ext fun y ↦ ULift.ext <| by
     change (((φ y).down.val / (m / m) : ℕ) : ZMod m) = (φ y).down
     rw [Nat.div_self (NeZero.pos m), Nat.div_one, ZMod.natCast_zmod_val]
+
 private lemma iterTensorModMap_id {R L : Type u} [CommRing R] [AddCommGroup L] [Module R L]
     {σ : R →+* R} (hσ : ∀ a, σ a = a) {f : L →ₛₗ[σ] L} (hf : ∀ x, f x = x) :
     ∀ (r : ℕ) (x : iterTensorMod R L r), iterTensorModMap f r x = x
@@ -373,6 +420,7 @@ private lemma iterTensorModMap_id {R L : Type u} [CommRing R] [AddCommGroup L] [
       change f a ⊗ₜ[R] iterTensorModMap f r b = a ⊗ₜ[R] b
       rw [hf a, iterTensorModMap_id hσ hf r b]
     | add _ _ hx hy => rw [map_add, hx, hy]
+
 /-- Self-reduction `m ∣ m` on `muTensorPower k m i` is the identity. -/
 @[simp] lemma muTensorPowerReduce_self (k : Type u) [CommMonoid k] {m : ℕ} [NeZero m]
     (i : ℤ) (x : muTensorPower k m i) : muTensorPowerReduce k dvd_rfl i x = x :=
@@ -381,11 +429,13 @@ private lemma iterTensorModMap_id {R L : Type u} [CommRing R] [AddCommGroup L] [
   match i with
   | Int.ofNat r => iterTensorModMap_id hσ (rootsOfUnityReduceHom_self k m) r x
   | Int.negSucc r => iterTensorModMap_id hσ (rootsOfUnityDualReduce_self k m) (r + 1) x
+
 private lemma nat_div_mul_div {m₁ m₂ m₃ : ℕ} [NeZero m₁]
     (h₁ : m₁ ∣ m₂) (h₂ : m₂ ∣ m₃) : (m₃ / m₂) * (m₂ / m₁) = m₃ / m₁ :=
   Nat.eq_of_mul_eq_mul_right (NeZero.pos m₁) <| by
     rw [mul_assoc, Nat.div_mul_cancel h₁, Nat.div_mul_cancel h₂,
       Nat.div_mul_cancel (dvd_trans h₁ h₂)]
+
 private lemma rootsOfUnityReduceHom_comp (k : Type u) [CommMonoid k] {m₁ m₂ m₃ : ℕ} [NeZero m₁]
     (h₁ : m₁ ∣ m₂) (h₂ : m₂ ∣ m₃) (ζ : μA m₃ k) :
     rootsOfUnityReduceHom k h₁ (rootsOfUnityReduceHom k h₂ ζ) =
@@ -393,6 +443,7 @@ private lemma rootsOfUnityReduceHom_comp (k : Type u) [CommMonoid k] {m₁ m₂ 
   Additive.toMul.injective <| Subtype.ext <| by
     change ((ζ.toMul : kˣ) ^ (m₃ / m₂)) ^ (m₂ / m₁) = (ζ.toMul : kˣ) ^ (m₃ / m₁)
     rw [← pow_mul, nat_div_mul_div h₁ h₂]
+
 private lemma rootsOfUnityDualReduce_comp (k : Type u) [CommMonoid k] {m₁ m₂ m₃ : ℕ} [NeZero m₁]
     [NeZero m₂] [NeZero m₃] (h₁ : m₁ ∣ m₂) (h₂ : m₂ ∣ m₃) (φ : muTensorPowerDual k m₃) :
     rootsOfUnityDualReduce k h₁ (rootsOfUnityDualReduce k h₂ φ) =
@@ -406,6 +457,7 @@ private lemma rootsOfUnityDualReduce_comp (k : Type u) [CommMonoid k] {m₁ m₂
     change (((((v / (m₃ / m₂) : ℕ) : ZMod m₂).val / (m₂ / m₁) : ℕ) : ZMod m₁)) =
       ((v / (m₃ / m₁) : ℕ) : ZMod m₁)
     rw [ZMod.val_natCast_of_lt hvlt, Nat.div_div_eq_div_mul, nat_div_mul_div h₁ h₂]
+
 private lemma iterTensorModMap_comp {R₁ R₂ R₃ L₁ L₂ L₃ : Type u} [CommRing R₁] [CommRing R₂]
     [CommRing R₃] [AddCommGroup L₁] [AddCommGroup L₂] [AddCommGroup L₃] [Module R₁ L₁]
     [Module R₂ L₂] [Module R₃ L₃] {σ₁ : R₂ →+* R₃} {σ₂ : R₁ →+* R₂} {σ₃ : R₁ →+* R₃}
@@ -421,6 +473,7 @@ private lemma iterTensorModMap_comp {R₁ R₂ R₃ L₁ L₂ L₃ : Type u} [Co
         f₃ a ⊗ₜ[R₃] iterTensorModMap f₃ r b
       rw [hf a, iterTensorModMap_comp hσ hf r b]
     | add _ _ hx hy => rw [map_add, map_add, map_add, hx, hy]
+
 /-- Functoriality of `muTensorPowerReduce` under divisibility `m₁ ∣ m₂ ∣ m₃`. -/
 @[simp] lemma muTensorPowerReduce_comp (k : Type u) [CommMonoid k] {m₁ m₂ m₃ : ℕ} [NeZero m₁]
     [NeZero m₂] [NeZero m₃] (h₁ : m₁ ∣ m₂) (h₂ : m₂ ∣ m₃) (i : ℤ) (x : muTensorPower k m₃ i) :
@@ -432,6 +485,7 @@ private lemma iterTensorModMap_comp {R₁ R₂ R₃ L₁ L₂ L₃ : Type u} [Co
   match i with
   | Int.ofNat r => iterTensorModMap_comp hσ (rootsOfUnityReduceHom_comp k h₁ h₂) r x
   | Int.negSucc r => iterTensorModMap_comp hσ (rootsOfUnityDualReduce_comp k h₁ h₂) (r + 1) x
+
 /-- The shift homomorphism `muTensorPowerShiftSuccHom` commutes with modulus reduction. -/
 theorem muTensorPowerReduce_shiftSuccHom (k : Type u) [CommMonoid k] {m m' : ℕ} [NeZero m]
     [NeZero m'] (hdvd : m ∣ m') (i : ℤ) (x : muTensorPower k m' i)
@@ -481,6 +535,7 @@ fields `k` it is strictly the locally constant sheaf of `k`-rational twists. -/
 @[expose] def smallEtaleMuTwist (k : Type u) [CommMonoid k] (X : Scheme.{u}) (n : ℕ) (i : ℤ) :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{u} :=
   X.smallEtaleLocallyConstantAb (muTensorPower k n i)
+
 /-- Sectionwise modulus-reduction morphism `X.smallEtaleMu m' ⟶ X.smallEtaleMu m` for `m ∣ m'`. -/
 @[expose] def smallEtaleMuReduce (X : Scheme.{u}) {m m' : ℕ} (hdvd : m ∣ m') :
     X.smallEtaleMu m' ⟶ X.smallEtaleMu m :=
@@ -489,6 +544,7 @@ fields `k` it is strictly the locally constant sheaf of `k`-rational twists. -/
          (x : Additive (rootsOfUnity m' Γ(U.unop.left, ⊤))) ↦ Additive.toMul.injective
            (Subtype.ext (map_pow (Units.map f.unop.left.appTop.hom.toMonoidHom)
              (x.toMul : Γ(U.unop.left, ⊤)ˣ) (m' / m)).symm) }⟩
+
 private def glueRootOfUnity {k : Type u} [Field k] {X : Scheme.{u}} (π : X ⟶ Spec (.of k))
     (n : ℕ) [NeZero n] (U : X.Etale) (c : LocallyConstant U.left (μA n k)) :
     { z : μA n Γ(U.left, ⊤) // ∀ (y : U.left) (hy : y ∈ (⊤ : U.left.Opens)),
@@ -515,6 +571,7 @@ private def glueRootOfUnity {k : Type u} [Field k] {X : Scheme.{u}} (π : X ⟶ 
   have h1 : s * s ^ (n - 1) = 1 := by rw [← pow_succ', Nat.sub_add_cancel NeZero.one_le, hspow]
   exact ⟨Additive.ofMul ⟨⟨s, s ^ (n - 1), h1, (mul_comm _ _).trans h1⟩,
     by rw [mem_rootsOfUnity, Units.ext_iff, Units.val_pow_eq_pow_val]; exact hspow⟩, hsg⟩
+
 private def smallEtaleLocallyConstantToMu {k : Type u} [Field k] {X : Scheme.{u}}
     (π : X ⟶ Spec (.of k)) (n : ℕ) [NeZero n] :
     X.smallEtaleLocallyConstantAb (μA n k) ⟶ X.smallEtaleMu n :=
@@ -534,6 +591,7 @@ private def smallEtaleLocallyConstantToMu {k : Type u} [Field k] {X : Scheme.{u}
            (congrArg (f.unop.left.stalkMap y)
              ((glueRootOfUnity π n U.unop c).2 _ trivial).symm).trans
              (Scheme.Hom.germ_stalkMap_apply f.unop.left ⊤ y hy _) }⟩
+
 /-- Canonical isomorphism `X.smallEtaleMu n ≅ X.smallEtaleLocallyConstantAb (Additive (μ_n(k)))`. -/
 def smallEtaleMuIsoLocallyConstant {k : Type u} [Field k] [IsSepClosed k] {X : Scheme.{u}}
     (π : X ⟶ Spec (.of k)) (n : ℕ) [NeZero n] (hn : IsUnit (n : k)) :
@@ -600,6 +658,7 @@ def smallEtaleMuIsoLocallyConstant {k : Type u} [Field k] [IsSepClosed k] {X : S
       (congrArg (fV.left.stalkMap y') hgerm.symm).trans
         (Scheme.Hom.germ_stalkMap_apply fV.left ⊤ y' hy' zV)⟩
   have := Sheaf.epi_of_isLocallySurjective α; have := isIso_of_mono_of_epi α; exact (asIso α).symm
+
 /-- On a constant section `ζ : μ_n(k)`, `(smallEtaleMuIsoLocallyConstant π n hn).inv` pulls
 back `ζ` along `U.left ⟶ Spec k`. -/
 @[simp] lemma smallEtaleMuIsoLocallyConstant_inv_const {k : Type u} [Field k] [IsSepClosed k]
@@ -611,6 +670,7 @@ back `ζ` along `U.left ⟶ Spec k`. -/
   Additive.toMul.injective <| Subtype.ext <| Units.ext <|
     TopCat.Presheaf.section_ext U.left.sheaf ⊤ _ _ fun y hy ↦
       (glueRootOfUnity π n U (LocallyConstant.const U.left ζ)).2 y hy
+
 /-- On the pullback of `ζ : μ_n(k)`, `(smallEtaleMuIsoLocallyConstant π n hn).hom` evaluates to
 the constant section `ζ`. -/
 lemma smallEtaleMuIsoLocallyConstant_hom_const {k : Type u} [Field k] [IsSepClosed k]
@@ -626,6 +686,7 @@ lemma smallEtaleMuIsoLocallyConstant_hom_const {k : Type u} [Field k] [IsSepClos
         (smallEtaleMuIsoLocallyConstant π n hn).hom).hom.app (op U) _ = _
       rw [(smallEtaleMuIsoLocallyConstant π n hn).inv_hom_id]
       rfl
+
 /-- `smallEtaleMuIsoLocallyConstant` is compatible with modulus reduction `m ∣ m'`. -/
 theorem smallEtaleMuIsoLocallyConstant_reduce_comm {k : Type u} [Field k] [IsSepClosed k]
     {X : Scheme.{u}} (π : X ⟶ Spec (.of k)) {m m' : ℕ} [NeZero m] [NeZero m']
@@ -647,22 +708,30 @@ end SmallEtaleMuTwist
 section PureAlgAffineDivSES
 variable {k : Type u} [Field k]
 private abbrev LA (f : k[X]) := Localization.Away f
+
 private abbrev AEt (f : k[X]) := (Spec (.of (LA f))).AffineEtale
+
 private abbrev CurvePts (f : k[X]) : Type u := { a : k // f.eval a ≠ 0 }
+
 private def curveEval (f : k[X]) (a : CurvePts f) : LA f →+* k :=
   IsLocalization.Away.lift f (IsUnit.mk0 (f.eval a.1) a.2) (g := Polynomial.evalRingHom a.1)
+
 private lemma curveEval_algebraMap {f : k[X]} (a : CurvePts f) (p : k[X]) :
     curveEval f a (algebraMap k[X] (LA f) p) = p.eval a.1 :=
   IsLocalization.Away.lift_eq (S := LA f) f _ p
+
 private lemma isDomain_away_poly {f : k[X]} (hf : f ≠ 0) : IsDomain (LA f) :=
   IsLocalization.isDomain_of_le_nonZeroDivisors _
     (Submonoid.powers_le.mpr (mem_nonZeroDivisors_of_ne_zero hf))
+
 private def awayToRatFunc {f : k[X]} (hf : f ≠ 0) : LA f →+* RatFunc k :=
   IsLocalization.Away.lift f (g := algebraMap k[X] (RatFunc k))
     (IsUnit.mk0 _ (RatFunc.algebraMap_ne_zero hf))
+
 private lemma awayToRatFunc_algebraMap {f : k[X]} (hf : f ≠ 0) (p : k[X]) :
     awayToRatFunc hf (algebraMap k[X] (LA f) p) = algebraMap k[X] (RatFunc k) p :=
   IsLocalization.Away.lift_eq (S := LA f) f _ p
+
 private lemma isFractionRing_awayToRatFunc {f : k[X]} (hf : f ≠ 0) :
     let _ := isDomain_away_poly hf; let _ := (awayToRatFunc hf).toAlgebra
     IsFractionRing (LA f) (RatFunc k) :=
@@ -670,26 +739,33 @@ private lemma isFractionRing_awayToRatFunc {f : k[X]} (hf : f ≠ 0) :
   have : IsScalarTower k[X] (LA f) (RatFunc k) :=
     .of_algebraMap_eq fun p ↦ (awayToRatFunc_algebraMap hf p).symm
   IsFractionRing.isFractionRing_of_isDomain_of_isLocalization (Submonoid.powers f) _ _
+
 private def affCurvePt [IsAlgClosed k] (f : k[X]) (a : CurvePts f) :
     (Spec (.of (LA f))).smallEtaleTopology.Point.{u} :=
   Scheme.pointSmallEtale (specHom (curveEval f a))
+
 private lemma affCurvePt_ext [IsAlgClosed k] {f : k[X]} {a : CurvePts f} {U : AEt f}
     {u v : affPtFib (affCurvePt f a) U} (h : u.left = v.left) : u = v := Over.OverMorphism.ext h
+
 private abbrev affEtR {f : k[X]} (U : AEt f) : LA f →+* (U.left.unop : Type u) :=
   (Scheme.Spec.preimage U.hom).unop.hom
+
 private lemma affEtR_et {f : k[X]} (U : AEt f) :
     let _ := (affEtR U).toAlgebra; Algebra.Etale (LA f) (U.left.unop : Type u) := by
   let _ := (affEtR U).toAlgebra
   have : Etale (specHom (affEtR U)) := by
     rw [show specHom (affEtR U) = U.hom from Scheme.Spec.map_preimage U.hom]; exact U.prop
   exact RingHom.etale_algebraMap.mp <| (HasRingHomProperty.Spec_iff (P := @Etale)).mp inferInstance
+
 private abbrev affPtHom [IsAlgClosed k] {f : k[X]} {a : CurvePts f} {U : AEt f}
     (u : affPtFib (affCurvePt f a) U) : (U.left.unop : Type u) →+* k :=
   (Scheme.Spec.preimage u.left).unop.hom
+
 private lemma affPtHom_comp [IsAlgClosed k] {f : k[X]} {a : CurvePts f} {U : AEt f}
     (u : affPtFib (affCurvePt f a) U) : (affPtHom u).comp (affEtR U) = curveEval f a :=
   specCompRingHom <| (congrArg₂ (· ≫ ·) (Scheme.Spec.map_preimage u.left)
     (Scheme.Spec.map_preimage U.hom)).trans (Over.w u)
+
 private lemma finite_affCurvePt [IsAlgClosed k] (f : k[X]) (a : CurvePts f) (U : AEt f) :
     Finite (affPtFib (affCurvePt f a) U) := by
   let R := LA f; let B := (U.left.unop : Type u); let _ := (affEtR U).toAlgebra
@@ -728,6 +804,7 @@ private lemma finite_affCurvePt [IsAlgClosed k] (f : k[X]) (a : CurvePts f) (U :
       (congrArg₂ (· * ·) (hval u₁ 1 b) (map_one _))).symm).trans
       ((map_sub (toHom u₂) _ _).symm.trans h2)
   rw [one_mul, one_mul, mul_one, sub_eq_zero] at h3; exact h3.symm
+
 private lemma ker_curveEval {f : k[X]} (a : CurvePts f) :
     RingHom.ker (curveEval f a) =
       Ideal.span {algebraMap k[X] (LA f) (Polynomial.X - Polynomial.C a.1)} := by
@@ -742,6 +819,7 @@ private lemma ker_curveEval {f : k[X]} (a : CurvePts f) :
   refine Ideal.mem_span_singleton'.mpr ⟨IsLocalization.mk' (LA f) r fm, ?_⟩
   rw [IsLocalization.eq_mk'_iff_mul_eq, mul_right_comm, mul_comm (IsLocalization.mk' ..),
     IsLocalization.mk'_spec' (LA f) r fm, ← map_mul, mul_comm r, ← hr]
+
 private lemma dvr_ker_curveEval {f : k[X]} (hf : f ≠ 0) (a : CurvePts f) :
     let _ := isDomain_away_poly hf
     have : (RingHom.ker (curveEval f a)).IsPrime := RingHom.ker_isPrime _
@@ -753,6 +831,7 @@ private lemma dvr_ker_curveEval {f : k[X]} (hf : f ≠ 0) (a : CurvePts f) :
     Polynomial.X_sub_C_ne_zero a.1 <| IsLocalization.injective R
       (Submonoid.powers_le.mpr (mem_nonZeroDivisors_of_ne_zero hf)) <|
         (Ideal.span_singleton_eq_bot.mp (ker_curveEval a ▸ h0)).trans (map_zero _).symm
+
 private lemma exists_mem_of_local_maximal {D F : Type u} [CommRing D] [CommRing F] (ι : D →+* F)
     (w : F) (hw : ∀ M : Ideal D, M.IsMaximal → ∃ c s : D, s ∉ M ∧ ι c = w * ι s) :
     ∃ d : D, ι d = w := by
@@ -764,16 +843,19 @@ private lemma exists_mem_of_local_maximal {D F : Type u} [CommRing D] [CommRing 
   · obtain ⟨d, hd⟩ := h1; exact ⟨d, by simpa using hd⟩
   · obtain ⟨M, hMm, hIM⟩ := I.exists_le_maximal ((Ideal.ne_top_iff_one I).mpr h1)
     obtain ⟨c, s, hsM, hcs⟩ := hw M hMm; exact False.elim (hsM (hIM ⟨c, hcs⟩))
+
 private lemma affPtHom_under [IsAlgClosed k] {f : k[X]} {a : CurvePts f} {U : AEt f}
     (u : affPtFib (affCurvePt f a) U) :
     let _ := (affEtR U).toAlgebra
     (RingHom.ker (affPtHom u)).under (LA f) = RingHom.ker (curveEval f a) :=
   let _ := (affEtR U).toAlgebra
   Ideal.ext fun r ↦ by change affPtHom u (affEtR U r) = 0 ↔ _; rw [← affPtHom_comp u]; rfl
+
 private lemma dvr_atPrime_of_eq {R : Type u} [CommRing R] [IsDomain R] {I₁ I₂ : Ideal R}
     [I₁.IsPrime] [I₂.IsPrime] (heq : I₁ = I₂)
     (hD : IsDiscreteValuationRing (Localization.AtPrime I₂)) :
     IsDiscreteValuationRing (Localization.AtPrime I₁) := by subst heq; exact hD
+
 private lemma dvr_affPtHom_under [IsAlgClosed k] {f : k[X]} (hf : f ≠ 0) {a : CurvePts f}
     {U : AEt f} (u : affPtFib (affCurvePt f a) U) :
     let _ := isDomain_away_poly hf; let _ := (affEtR U).toAlgebra
@@ -783,6 +865,7 @@ private lemma dvr_affPtHom_under [IsAlgClosed k] {f : k[X]} (hf : f ≠ 0) {a : 
   have : (RingHom.ker (affPtHom u)).IsPrime := RingHom.ker_isPrime _
   have : (RingHom.ker (curveEval f a)).IsPrime := RingHom.ker_isPrime _
   dvr_atPrime_of_eq (affPtHom_under u) (dvr_ker_curveEval hf a)
+
 private def affCurveOrd [IsAlgClosed k] {f : k[X]} (hf : f ≠ 0) (U : AEt f) (a : CurvePts f)
     (u : affPtFib (affCurvePt f a) U)
     (g : let _ := (affEtR U).toAlgebra; let _ := (awayToRatFunc hf).toAlgebra
@@ -793,6 +876,7 @@ private def affCurveOrd [IsAlgClosed k] {f : k[X]} (hf : f ≠ 0) (U : AEt f) (a
   have : (RingHom.ker (affPtHom u)).IsPrime := RingHom.ker_isPrime _
   have _ := dvr_affPtHom_under hf u
   etaleDvrOrder (R := LA f) (K := RatFunc k) (RingHom.ker (affPtHom u)) g
+
 private lemma affCurveOrd_lin [IsAlgClosed k] [DecidableEq k] {f : k[X]} (hf : f ≠ 0) (W : AEt f)
     (a a' : CurvePts f) (w : affPtFib (affCurvePt f a') W) :
     let _ := (affEtR W).toAlgebra; let _ := (awayToRatFunc hf).toAlgebra
@@ -837,6 +921,7 @@ private lemma affCurveOrd_lin [IsAlgClosed k] [DecidableEq k] {f : k[X]} (hf : f
     exact (congrArg (dvrOrder (Localization.AtPrime P))
       (Units.ext (hev.trans (congrArg _ huQ.unit_spec.symm)))).trans
       (dvrOrder_unit_eq_zero _ huQ.unit)
+
 private lemma affCurveOrd_fin [IsAlgClosed k] {f : k[X]} (hf : f ≠ 0) (U : AEt f)
     (gx : let _ := (affEtR U).toAlgebra; let _ := (awayToRatFunc hf).toAlgebra
       (TensorProduct (LA f) (U.left.unop : Type u) (RatFunc k))ˣ) :
@@ -895,6 +980,7 @@ private lemma affCurveOrd_fin [IsAlgClosed k] {f : k[X]} (hf : f ≠ 0) (U : AEt
     IsFractionRing.injective BP (FractionRing BP) <| by
       rw [map_mul, hy2, hy1, ← map_mul, Units.inv_mul, map_one, map_one]⟩
   exact (congrArg (dvrOrder BP) (Units.ext hy1.symm)).trans (dvrOrder_unit_eq_zero _ uLoc)
+
 private lemma affCurve_domain_unit_of_ord_zero [IsAlgClosed k] {f : k[X]} (hf : f ≠ 0) (V : AEt f)
     [IsDomain (V.left.unop : Type u)]
     (gV : let _ := (affEtR V).toAlgebra; let _ := (awayToRatFunc hf).toAlgebra
@@ -978,6 +1064,7 @@ private lemma affCurve_domain_unit_of_ord_zero [IsAlgClosed k] {f : k[X]} (hf : 
          (etaleDvrOrder_unit M 1); rw [etaleDvrOrder_mul, hord M, add_zero] at h0; exact h0
   have h12 : d₁ * d₂ = 1 := hdet.2.2 <| by rw [map_mul, hd₁, hd₂, Units.mul_inv, map_one]
   exact ⟨⟨d₁, d₂, h12, mul_comm d₁ d₂ ▸ h12⟩, Units.ext hd₁⟩
+
 private lemma sheaf_kernel_lift_eq {S : Scheme.{u}}
     {A B D : Sheaf (Scheme.AffineEtale.topology S) AddCommGrpCat.{u}} {f : A ⟶ B} {g : B ⟶ D}
     {h : f ≫ g = 0} {U V W : S.AffineEtale} (fV : V ⟶ U) (φ : W ⟶ V)
@@ -991,6 +1078,7 @@ private lemma sheaf_kernel_lift_eq {S : Scheme.{u}}
     ConcreteCategory.comp_apply, huV, ← ConcreteCategory.comp_apply, ← B.obj.map_comp, ← op_comp,
     ← ConcreteCategory.comp_apply, ← (kernel.ι g).hom.naturality (φ ≫ fV).op,
     ConcreteCategory.comp_apply]
+
 /-- **Étale cohomology vanishing of `𝔾_m` on affine open subsets of `𝔸¹_k`** over an algebraically
 closed field `k`: `H^{q+1}_ét(Spec k[X][1/f], 𝔾_m) = 0` for every `f ≠ 0` and `q : ℕ`. -/
 theorem subsingleton_H_succ_smallEtaleGm_localization_away_polynomial [IsAlgClosed k] {f : k[X]}

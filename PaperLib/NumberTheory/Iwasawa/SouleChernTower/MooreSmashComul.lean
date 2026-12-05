@@ -431,8 +431,11 @@ end SuspensionAndCubePermutations
 section ComultiplicationsAndCrossSign
 
 private abbrev MS (k d : ℕ) : Type := MooreSusp k d
+
 private abbrev msBase (k d : ℕ) : MS k d := mooreSuspBase k d
+
 private abbrev MC (k d : ℕ) : Type := MooreCone k d
+
 private abbrev mcBase (k d : ℕ) : MC k d := mooreConeBase k d
 
 /-- Pinch-smash comparison map `MooreSusp a d ∧ MooreCone m d → MooreSphere (a + 3 + (m + 2))`

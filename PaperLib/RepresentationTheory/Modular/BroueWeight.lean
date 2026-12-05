@@ -52,17 +52,23 @@ variable {G S : Type*} [Group G]
 /-- Canonical equivalence between `MulAction.BrouePair` and $\mathrm{Subgroup}(G) \times S$. -/
 def equivProd : BrouePair G S ≃ Subgroup G × S :=
   ⟨fun w ↦ (w.subgroup, w.label), fun p ↦ ⟨p.1, p.2⟩, fun ⟨_, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩
+
 @[simp, grind =] lemma equivProd_apply (w : BrouePair G S) :
     equivProd w = (w.subgroup, w.label) := rfl
+
 @[simp, grind =] lemma equivProd_symm_apply (p : Subgroup G × S) :
     equivProd.symm p = ⟨p.1, p.2⟩ := rfl
+
 /-- Diagonal action $g \cdot (P, s) = (g P g^{-1}, g \cdot s)$ on `MulAction.BrouePair`. -/
 instance instSMul [SMul G S] : SMul G (BrouePair G S) where
   smul g w := ⟨MulAut.conj g • w.subgroup, g • w.label⟩
+
 @[simp, grind =] lemma smul_subgroup [SMul G S] (g : G) (w : BrouePair G S) :
     (g • w).subgroup = MulAut.conj g • w.subgroup := rfl
+
 @[simp, grind =] lemma smul_label [SMul G S] (g : G) (w : BrouePair G S) :
     (g • w).label = g • w.label := rfl
+
 /-- Diagonal `MulAction` of $G$ on `MulAction.BrouePair G S`. -/
 instance instMulAction [MulAction G S] : MulAction G (BrouePair G S) where
   one_smul w := BrouePair.ext (by simp) (one_smul G w.label)
@@ -75,30 +81,38 @@ variable {G S : Type*} [Group G] [MulAction G S]
 /-- Two Broué pairs $(P_1, s_1), (P_2, s_2)$ are Broué $G$-conjugate if $(P_2, s_2) = g \cdot
 (P_1, s_1)$ for some $g \in G$. -/
 def IsBroueConjugate (w₁ w₂ : BrouePair G S) : Prop := ∃ g : G, g • w₁ = w₂
+
 @[simp, grind =] lemma isBroueConjugate_iff (w₁ w₂ : BrouePair G S) :
     IsBroueConjugate w₁ w₂ ↔ ∃ g : G, g • w₁ = w₂ := Iff.rfl
+
 /-- Componentwise characterization of Broué $G$-conjugacy on `MulAction.BrouePair`. -/
 theorem isBroueConjugate_iff_components (w₁ w₂ : BrouePair G S) :
     IsBroueConjugate w₁ w₂ ↔ ∃ g : G, MulAut.conj g • w₁.subgroup = w₂.subgroup ∧
       g • w₁.label = w₂.label :=
   ⟨fun ⟨g, hg⟩ ↦ ⟨g, congrArg BrouePair.subgroup hg, congrArg BrouePair.label hg⟩,
     fun ⟨g, hP, hs⟩ ↦ ⟨g, BrouePair.ext hP hs⟩⟩
+
 /-- Reflexivity of `MulAction.IsBroueConjugate`. -/
 theorem IsBroueConjugate.refl (w : BrouePair G S) : IsBroueConjugate w w := ⟨1, one_smul G w⟩
+
 /-- Symmetry of `MulAction.IsBroueConjugate`. -/
 theorem IsBroueConjugate.symm {w₁ w₂ : BrouePair G S} (h : IsBroueConjugate w₁ w₂) :
     IsBroueConjugate w₂ w₁ := let ⟨g, hg⟩ := h; ⟨g⁻¹, by rw [← hg, inv_smul_smul]⟩
+
 /-- Transitivity of `MulAction.IsBroueConjugate`. -/
 theorem IsBroueConjugate.trans {w₁ w₂ w₃ : BrouePair G S} (h₁₂ : IsBroueConjugate w₁ w₂)
     (h₂₃ : IsBroueConjugate w₂ w₃) : IsBroueConjugate w₁ w₃ := by
   rcases h₁₂ with ⟨g₁, rfl⟩; rcases h₂₃ with ⟨g₂, rfl⟩; exact ⟨g₂ * g₁, mul_smul g₂ g₁ w₁⟩
+
 variable (G S) in
 /-- Equivalence setoid of Broué $G$-conjugacy on `MulAction.BrouePair`. -/
 def brouePairSetoid : Setoid (BrouePair G S) where
   r := IsBroueConjugate
   iseqv := ⟨IsBroueConjugate.refl, IsBroueConjugate.symm, IsBroueConjugate.trans⟩
+
 @[simp, grind =] lemma mem_orbit_brouePair_iff (w₁ w₂ : BrouePair G S) :
     w₂ ∈ orbit G w₁ ↔ IsBroueConjugate w₁ w₂ := Iff.rfl
+
 /-- Over a nontrivial group $G$, $(\bot, s_1)$ and $(\top, s_2)$ are never Broué $G$-conjugate. -/
 theorem not_isBroueConjugate_bot_top [Nontrivial G] (s₁ s₂ : S) :
     ¬ IsBroueConjugate (⟨⊥, s₁⟩ : BrouePair G S) ⟨⊤, s₂⟩ :=
@@ -112,6 +126,7 @@ private lemma conj_swap_one_two_smul_zpowers_swap_zero_one :
   rw [Subgroup.pointwise_smul_def]
   exact (MonoidHom.map_zpowers (MulAut.conj (Equiv.swap (1 : Fin 3) 2)).toMonoidHom _).trans
     (congrArg Subgroup.zpowers (by decide))
+
 private lemma zpowers_swap_zero_one_ne_zpowers_swap_zero_two :
     Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1) ≠ Subgroup.zpowers (Equiv.swap (0 : Fin 3) 2) := by
   intro h
@@ -121,6 +136,7 @@ private lemma zpowers_swap_zero_one_ne_zpowers_swap_zero_two :
       stabilizer (Equiv.Perm (Fin 3)) (1 : Fin 3) := by
     rw [Subgroup.zpowers_le, mem_stabilizer_iff]; decide
   exact absurd (mem_stabilizer_iff.mp (hle hmem)) (by decide)
+
 /-- Distinct Broué $G$-conjugate pairs exist on $\mathfrak{S}_3$ acting on $\mathrm{Fin}\,3$. -/
 theorem exists_ne_isBroueConjugate_perm_fin_three :
     ∃ w₁ w₂ : BrouePair (Equiv.Perm (Fin 3)) (Fin 3), w₁ ≠ w₂ ∧ IsBroueConjugate w₁ w₂ :=
@@ -149,23 +165,28 @@ def IsNormalizerBrauerWeight (p : ℕ) (w : BrouePair G (Submodule R M)) : Prop 
   p.Prime ∧ IsPGroup p w.subgroup ∧ w.label ≤ fixedPointsSubmodule R M w.subgroup ∧
     ¬ (w.label ≤ relativeTraceSumSubmodule R M w.subgroup) ∧
     ∀ n : Subgroup.normalizer (w.subgroup : Set G), (n : G) • w.label ≤ w.label
+
 @[simp, grind =] lemma isNormalizerBrauerWeight_iff (p : ℕ) (w : BrouePair G (Submodule R M)) :
     IsNormalizerBrauerWeight p w ↔
       p.Prime ∧ IsPGroup p w.subgroup ∧ w.label ≤ fixedPointsSubmodule R M w.subgroup ∧
         ¬ (w.label ≤ relativeTraceSumSubmodule R M w.subgroup) ∧
         ∀ n : Subgroup.normalizer (w.subgroup : Set G), (n : G) • w.label ≤ w.label := Iff.rfl
+
 /-- Trace-saturated normalizer Brauer weight $(P, U)$ at $p$: $p$ is prime, $P$ is a $p$-subgroup,
 $M_{<P}^P \le U \le M^P$, $U \not\le M_{<P}^P$, and $U$ is $N_G(P)$-invariant. -/
 def IsTraceSaturatedBrauerWeight (p : ℕ) (w : BrouePair G (Submodule R M)) : Prop :=
   IsNormalizerBrauerWeight p w ∧ relativeTraceSumSubmodule R M w.subgroup ≤ w.label
+
 @[simp, grind =] lemma isTraceSaturatedBrauerWeight_iff (p : ℕ) (w : BrouePair G (Submodule R M)) :
     IsTraceSaturatedBrauerWeight p w ↔
       IsNormalizerBrauerWeight p w ∧ relativeTraceSumSubmodule R M w.subgroup ≤ w.label := Iff.rfl
+
 /-- Every trace-saturated normalizer Brauer weight has trace-saturated $P$-fixed label. -/
 theorem IsTraceSaturatedBrauerWeight.isTraceSaturatedFixedSubmodule {p : ℕ}
     {w : BrouePair G (Submodule R M)} (hw : IsTraceSaturatedBrauerWeight p w) :
     IsTraceSaturatedFixedSubmodule R M w.subgroup w.label :=
   isTraceSaturatedFixedSubmodule_iff _ _ |>.mpr ⟨hw.2, hw.1.2.2.1⟩
+
 /-- Diagonal $G$-conjugation preserves `MulAction.IsNormalizerBrauerWeight`. -/
 theorem IsNormalizerBrauerWeight.smul {p : ℕ} {w : BrouePair G (Submodule R M)}
     (hw : IsNormalizerBrauerWeight p w) (g : G) : IsNormalizerBrauerWeight p (g • w) := by
@@ -191,12 +212,14 @@ theorem IsNormalizerBrauerWeight.smul {p : ℕ} {w : BrouePair G (Submodule R M)
     have hmul : (n : G) • (g • m) = g • ((n₀ : G) • m) := by simp [hn₀, mul_smul]
     change (n : G) • (g • m) ∈ g • U; rw [hmul]
     exact Submodule.smul_mem_pointwise_smul _ g U hmem
+
 /-- Diagonal $G$-conjugation preserves `MulAction.IsTraceSaturatedBrauerWeight`. -/
 theorem IsTraceSaturatedBrauerWeight.smul {p : ℕ} {w : BrouePair G (Submodule R M)}
     (hw : IsTraceSaturatedBrauerWeight p w) (g : G) : IsTraceSaturatedBrauerWeight p (g • w) := by
   rcases w with ⟨P, U⟩; refine ⟨hw.1.smul g, ?_⟩
   change relativeTraceSumSubmodule R M (MulAut.conj g • P) ≤ g • U
   rw [← smul_relativeTraceSumSubmodule]; exact Submodule.map_mono hw.2
+
 /-- On a nontrivial module $M$, $(\bot, M^\bot)$ is a trace-saturated Brauer weight at prime $p$. -/
 theorem isTraceSaturatedBrauerWeight_bot_top [Nontrivial M] {p : ℕ} (hp : p.Prime) :
     IsTraceSaturatedBrauerWeight (R := R) (G := G) (M := M) p
@@ -205,32 +228,42 @@ theorem isTraceSaturatedBrauerWeight_bot_top [Nontrivial M] {p : ℕ} (hp : p.Pr
     rw [relativeTraceSumSubmodule_bot]; exact bot_le⟩
   rw [relativeTraceSumSubmodule_bot] at hle; obtain ⟨m, hm⟩ := exists_ne (0 : M)
   exact hm ((Submodule.mem_bot R).mp (hle (by simp)))
+
 /-- No pair $(P, \bot)$ with zero submodule label is a trace-saturated Brauer weight. -/
 theorem not_isTraceSaturatedBrauerWeight_bot_label (p : ℕ) (P : Subgroup G) :
     ¬ IsTraceSaturatedBrauerWeight (R := R) (M := M) p ⟨P, ⊥⟩ :=
   fun h ↦ h.1.2.2.2.1 bot_le
+
 /-- Weyl-invariant Brauer-quotient weight $(P, V)$ at $p$: $p$ is prime, $P$ is a $p$-subgroup,
 $V \neq \bot$, and $w \cdot V \le V$ for all $w \in W_G(P)$. -/
 def IsWeylBrauerWeight (p : ℕ) (w : BrauerWeightPair R G M) : Prop :=
   p.Prime ∧ IsPGroup p w.subgroup ∧ w.summand ≠ ⊥ ∧
     ∀ q : w.subgroup.WeylGroup, q • w.summand ≤ w.summand
+
 @[simp, grind =] lemma isWeylBrauerWeight_iff (p : ℕ) (w : BrauerWeightPair R G M) :
     IsWeylBrauerWeight p w ↔ p.Prime ∧ IsPGroup p w.subgroup ∧ w.summand ≠ ⊥ ∧
       ∀ q : w.subgroup.WeylGroup, q • w.summand ≤ w.summand := Iff.rfl
+
 /-- Projection $(P, U) \mapsto (P, \overline{U}(P))$ to `MulAction.BrauerWeightPair`. -/
 noncomputable def toBrauerWeightPair (w : BrouePair G (Submodule R M)) : BrauerWeightPair R G M :=
   ⟨w.subgroup, brauerQuotientSubmodule R M w.subgroup w.label⟩
+
 @[simp, grind =] lemma toBrauerWeightPair_subgroup (w : BrouePair G (Submodule R M)) :
     (toBrauerWeightPair w).subgroup = w.subgroup := rfl
+
 @[simp, grind =] lemma toBrauerWeightPair_summand (w : BrouePair G (Submodule R M)) :
     (toBrauerWeightPair w).summand = brauerQuotientSubmodule R M w.subgroup w.label := rfl
+
 /-- Lift $(P, V) \mapsto (P, \widetilde{V})$ to `MulAction.BrouePair`. -/
 noncomputable def ofBrauerWeightPair (w : BrauerWeightPair R G M) : BrouePair G (Submodule R M) :=
   ⟨w.subgroup, brauerQuotientSubmoduleLift R M w.subgroup w.summand⟩
+
 @[simp, grind =] lemma ofBrauerWeightPair_subgroup (w : BrauerWeightPair R G M) :
     (ofBrauerWeightPair w).subgroup = w.subgroup := rfl
+
 @[simp, grind =] lemma ofBrauerWeightPair_label (w : BrauerWeightPair R G M) :
     (ofBrauerWeightPair w).label = brauerQuotientSubmoduleLift R M w.subgroup w.summand := rfl
+
 /-- Projecting a trace-saturated normalizer Brauer weight yields a Weyl Brauer-quotient weight. -/
 theorem IsTraceSaturatedBrauerWeight.toBrauerWeightPair {p : ℕ}
     {w : BrouePair G (Submodule R M)} (hw : IsTraceSaturatedBrauerWeight p w) :
@@ -238,6 +271,7 @@ theorem IsTraceSaturatedBrauerWeight.toBrauerWeightPair {p : ℕ}
   ⟨hw.1.1, hw.1.2.1, (brauerQuotientSubmodule_eq_bot_iff w.subgroup hw.1.2.2.1).not.mpr
     hw.1.2.2.2.1, (isWeylInvariant_brauerQuotientSubmodule_iff w.subgroup
       hw.isTraceSaturatedFixedSubmodule).mpr hw.1.2.2.2.2⟩
+
 /-- Lifting a Weyl Brauer-quotient weight yields a trace-saturated normalizer Brauer weight. -/
 theorem IsWeylBrauerWeight.ofBrauerWeightPair {p : ℕ} {w : BrauerWeightPair R G M}
     (hw : IsWeylBrauerWeight p w) :
@@ -249,11 +283,13 @@ theorem IsWeylBrauerWeight.ofBrauerWeightPair {p : ℕ} {w : BrauerWeightPair R 
   rw [← brauerQuotientSubmodule_brauerQuotientSubmoduleLift w.subgroup w.summand,
     (brauerQuotientSubmodule_eq_bot_iff w.subgroup
       (brauerQuotientSubmoduleLift_le_fixedPointsSubmodule w.subgroup w.summand)).mpr hle]
+
 /-- Lifting after projecting recovers any trace-saturated normalizer Brauer weight. -/
 theorem ofBrauerWeightPair_toBrauerWeightPair {p : ℕ} {w : BrouePair G (Submodule R M)}
     (hw : IsTraceSaturatedBrauerWeight p w) :
     ofBrauerWeightPair (toBrauerWeightPair w) = w :=
   BrouePair.ext rfl (brauerQuotientSubmoduleLift_brauerQuotientSubmodule w.subgroup hw.1.2.2.1 hw.2)
+
 /-- Canonical bijection between trace-saturated normalizer Brauer weights and Weyl-invariant
 Brauer-quotient weights at $p$. -/
 noncomputable def traceSaturatedEquivWeylBrauerWeight (p : ℕ) :
@@ -264,41 +300,52 @@ noncomputable def traceSaturatedEquivWeylBrauerWeight (p : ℕ) :
   left_inv w := Subtype.ext (ofBrauerWeightPair_toBrauerWeightPair w.2)
   right_inv := fun ⟨⟨P, V⟩, _⟩ ↦ Subtype.ext (congrArg (BrauerWeightPair.mk P)
     (brauerQuotientSubmodule_brauerQuotientSubmoduleLift P V))
+
 @[simp, grind =] lemma traceSaturatedEquivWeylBrauerWeight_apply_coe (p : ℕ)
     (w : {w : BrouePair G (Submodule R M) // IsTraceSaturatedBrauerWeight p w}) :
     (traceSaturatedEquivWeylBrauerWeight p w : BrauerWeightPair R G M) =
       toBrauerWeightPair w.1 := rfl
+
 @[simp, grind =] lemma traceSaturatedEquivWeylBrauerWeight_symm_apply_coe (p : ℕ)
     (w : {w : BrauerWeightPair R G M // IsWeylBrauerWeight p w}) :
     ((traceSaturatedEquivWeylBrauerWeight p).symm w : BrouePair G (Submodule R M)) =
       ofBrauerWeightPair w.1 := rfl
+
 /-- Intrinsic $G$-conjugation action $(P, V) \mapsto (g P g^{-1}, c_{g, P}(V))$ on
 `MulAction.BrauerWeightPair`. -/
 noncomputable def brauerWeightConj (g : G) (w : BrauerWeightPair R G M) : BrauerWeightPair R G M :=
   ⟨MulAut.conj g • w.subgroup,
     w.summand.map (brauerQuotientConjLinearEquiv R M w.subgroup g).toLinearMap⟩
+
 @[simp, grind =] lemma brauerWeightConj_subgroup (g : G) (w : BrauerWeightPair R G M) :
     (brauerWeightConj g w).subgroup = MulAut.conj g • w.subgroup := rfl
+
 @[simp, grind =] lemma brauerWeightConj_summand (g : G) (w : BrauerWeightPair R G M) :
     (brauerWeightConj g w).summand =
       w.summand.map (brauerQuotientConjLinearEquiv R M w.subgroup g).toLinearMap := rfl
+
 /-- Two dependent Brauer-quotient pairs $(P_1, V_1), (P_2, V_2)$ are intrinsically conjugate at
 $g \in G$ if `MulAction.brauerWeightConj` sends $(P_1, V_1)$ to $(P_2, V_2)$. -/
 def IsBrauerWeightConjugateAt (g : G) (w₁ w₂ : BrauerWeightPair R G M) : Prop :=
   brauerWeightConj g w₁ = w₂
+
 @[simp, grind =] lemma isBrauerWeightConjugateAt_iff (g : G) (w₁ w₂ : BrauerWeightPair R G M) :
     IsBrauerWeightConjugateAt g w₁ w₂ ↔ brauerWeightConj g w₁ = w₂ := Iff.rfl
+
 /-- Two dependent Brauer-quotient pairs are intrinsically $G$-conjugate if they are conjugate at
 some $g \in G$. -/
 def IsBrauerWeightConjugate (w₁ w₂ : BrauerWeightPair R G M) : Prop :=
   ∃ g : G, IsBrauerWeightConjugateAt g w₁ w₂
+
 @[simp, grind =] lemma isBrauerWeightConjugate_iff (w₁ w₂ : BrauerWeightPair R G M) :
     IsBrauerWeightConjugate w₁ w₂ ↔ ∃ g : G, brauerWeightConj g w₁ = w₂ := Iff.rfl
+
 /-- Lifting intertwines intrinsic $G$-conjugation with diagonal Broué $G$-action. -/
 @[simp, grind =] theorem ofBrauerWeightPair_brauerWeightConj (g : G) (w : BrauerWeightPair R G M) :
     ofBrauerWeightPair (brauerWeightConj g w) = g • ofBrauerWeightPair w :=
   BrouePair.ext rfl (brauerQuotientSubmoduleLift_map_brauerQuotientConjLinearEquiv
     w.subgroup g w.summand)
+
 /-- Lifting `MulAction.ofBrauerWeightPair` is injective on dependent Brauer weight pairs. -/
 theorem ofBrauerWeightPair_injective :
     Function.Injective (ofBrauerWeightPair (R := R) (G := G) (M := M)) := by
@@ -310,12 +357,14 @@ theorem ofBrauerWeightPair_injective :
     rw [← brauerQuotientSubmodule_brauerQuotientSubmoduleLift P₁ V₁,
       ← brauerQuotientSubmodule_brauerQuotientSubmoduleLift P₁ V₂, hL]
   subst hV; rfl
+
 /-- Intrinsic $g$-conjugacy of Brauer weight pairs is equivalent to Broué $g$-action after lift. -/
 theorem isBrauerWeightConjugateAt_iff_ofBrauerWeightPair (g : G)
     (w₁ w₂ : BrauerWeightPair R G M) :
     IsBrauerWeightConjugateAt g w₁ w₂ ↔ g • ofBrauerWeightPair w₁ = ofBrauerWeightPair w₂ := by
   rw [isBrauerWeightConjugateAt_iff, ← ofBrauerWeightPair_injective.eq_iff,
     ofBrauerWeightPair_brauerWeightConj]
+
 /-- Intrinsic $G$-conjugacy on `MulAction.BrauerWeightPair` coincides with Broué $G$-conjugacy of
 lifted pairs. -/
 theorem isBrauerWeightConjugate_iff_isBroueConjugate (w₁ w₂ : BrauerWeightPair R G M) :
@@ -323,14 +372,17 @@ theorem isBrauerWeightConjugate_iff_isBroueConjugate (w₁ w₂ : BrauerWeightPa
       IsBroueConjugate (ofBrauerWeightPair w₁) (ofBrauerWeightPair w₂) := by
   simp_rw [isBrauerWeightConjugate_iff, ← isBrauerWeightConjugateAt_iff,
     isBrauerWeightConjugateAt_iff_ofBrauerWeightPair, isBroueConjugate_iff]
+
 /-- Reflexivity of `MulAction.IsBrauerWeightConjugate`. -/
 theorem IsBrauerWeightConjugate.refl (w : BrauerWeightPair R G M) : IsBrauerWeightConjugate w w :=
   (isBrauerWeightConjugate_iff_isBroueConjugate w w).mpr (IsBroueConjugate.refl _)
+
 /-- Symmetry of `MulAction.IsBrauerWeightConjugate`. -/
 theorem IsBrauerWeightConjugate.symm {w₁ w₂ : BrauerWeightPair R G M}
     (h : IsBrauerWeightConjugate w₁ w₂) : IsBrauerWeightConjugate w₂ w₁ :=
   (isBrauerWeightConjugate_iff_isBroueConjugate w₂ w₁).mpr
     ((isBrauerWeightConjugate_iff_isBroueConjugate w₁ w₂).mp h).symm
+
 /-- Transitivity of `MulAction.IsBrauerWeightConjugate`. -/
 theorem IsBrauerWeightConjugate.trans {w₁ w₂ w₃ : BrauerWeightPair R G M}
     (h₁₂ : IsBrauerWeightConjugate w₁ w₂) (h₂₃ : IsBrauerWeightConjugate w₂ w₃) :
@@ -338,21 +390,26 @@ theorem IsBrauerWeightConjugate.trans {w₁ w₂ w₃ : BrauerWeightPair R G M}
   (isBrauerWeightConjugate_iff_isBroueConjugate w₁ w₃).mpr
     (((isBrauerWeightConjugate_iff_isBroueConjugate w₁ w₂).mp h₁₂).trans
       ((isBrauerWeightConjugate_iff_isBroueConjugate w₂ w₃).mp h₂₃))
+
 /-- Broué $G$-conjugacy setoid on trace-saturated normalizer Brauer weights at $p$. -/
 def traceSaturatedBrauerWeightSetoid (p : ℕ) :
     Setoid {w : BrouePair G (Submodule R M) // IsTraceSaturatedBrauerWeight p w} :=
   (brouePairSetoid G (Submodule R M)).comap Subtype.val
+
 @[simp, grind =] lemma traceSaturatedBrauerWeightSetoid_r (p : ℕ)
     (w₁ w₂ : {w : BrouePair G (Submodule R M) // IsTraceSaturatedBrauerWeight p w}) :
     (traceSaturatedBrauerWeightSetoid p).r w₁ w₂ ↔ IsBroueConjugate w₁.1 w₂.1 := Iff.rfl
+
 /-- Intrinsic $G$-conjugacy setoid on Weyl-invariant Brauer-quotient weights at $p$. -/
 def weylBrauerWeightSetoid (p : ℕ) :
     Setoid {w : BrauerWeightPair R G M // IsWeylBrauerWeight p w} where
   r w₁ w₂ := IsBrauerWeightConjugate w₁.1 w₂.1
   iseqv := ⟨fun w ↦ IsBrauerWeightConjugate.refl w.1, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 @[simp, grind =] lemma weylBrauerWeightSetoid_r (p : ℕ)
     (w₁ w₂ : {w : BrauerWeightPair R G M // IsWeylBrauerWeight p w}) :
     (weylBrauerWeightSetoid p).r w₁ w₂ ↔ IsBrauerWeightConjugate w₁.1 w₂.1 := Iff.rfl
+
 /-- Canonical bijection between $G$-conjugacy quotient sets of trace-saturated normalizer Brauer
 weights and Weyl-invariant Brauer-quotient weights at $p$. -/
 noncomputable def traceSaturatedClassEquivWeylBrauerClass (p : ℕ) :
@@ -369,49 +426,59 @@ noncomputable def traceSaturatedClassEquivWeylBrauerClass (p : ℕ) :
     ((traceSaturatedEquivWeylBrauerWeight p).left_inv w)
   right_inv := Quotient.ind' fun w ↦ congrArg (Quotient.mk' (s := weylBrauerWeightSetoid p))
     ((traceSaturatedEquivWeylBrauerWeight p).right_inv w)
+
 @[simp, grind =] lemma traceSaturatedClassEquivWeylBrauerClass_mk (p : ℕ)
     (w : {w : BrouePair G (Submodule R M) // IsTraceSaturatedBrauerWeight p w}) :
     traceSaturatedClassEquivWeylBrauerClass p
       (Quotient.mk (traceSaturatedBrauerWeightSetoid p) w) =
       Quotient.mk (weylBrauerWeightSetoid p) (traceSaturatedEquivWeylBrauerWeight p w) := rfl
+
 variable (R M) in
 /-- A submodule $V \le M(P)$ is a $W_G(P)$-equivariant direct summand if $V = \mathrm{im}(e_P)$ for
 some $W_G(P)$-equivariant $R$-linear idempotent $e_P : M(P) \to_R M(P)$. -/
 def IsWeylDirectSummand (P : Subgroup G) (V : Submodule R (IntrinsicBrauerQuotient R M P)) : Prop :=
   ∃ eP : IntrinsicBrauerQuotient R M P →ₗ[R] IntrinsicBrauerQuotient R M P,
     IsEquivariantLinearMap P.WeylGroup eP ∧ IsIdempotentElem eP ∧ LinearMap.range eP = V
+
 @[simp, grind =] lemma isWeylDirectSummand_iff (P : Subgroup G)
     (V : Submodule R (IntrinsicBrauerQuotient R M P)) :
     IsWeylDirectSummand R M P V ↔
       ∃ eP : IntrinsicBrauerQuotient R M P →ₗ[R] IntrinsicBrauerQuotient R M P,
         IsEquivariantLinearMap P.WeylGroup eP ∧ IsIdempotentElem eP ∧ LinearMap.range eP = V :=
   Iff.rfl
+
 /-- Every Weyl direct-summand submodule of $M(P)$ is $W_G(P)$-invariant. -/
 theorem IsWeylDirectSummand.weyl_smul_le {P : Subgroup G}
     {V : Submodule R (IntrinsicBrauerQuotient R M P)} (hV : IsWeylDirectSummand R M P V)
     (q : P.WeylGroup) : q • V ≤ V := by
   rcases hV with ⟨eP, heq, _, rfl⟩; rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
   exact ⟨q • x, isEquivariantLinearMap_iff.mp heq q x⟩
+
 /-- Every Weyl direct-summand submodule of $M(P)$ satisfies `IsGInvariantSubmodule P.WeylGroup`. -/
 theorem IsWeylDirectSummand.isGInvariantSubmodule {P : Subgroup G}
     {V : Submodule R (IntrinsicBrauerQuotient R M P)} (hV : IsWeylDirectSummand R M P V) :
     IsGInvariantSubmodule P.WeylGroup V :=
   isGInvariantSubmodule_iff.mpr fun q x hx ↦
     hV.weyl_smul_le q (Submodule.smul_mem_pointwise_smul x q V hx)
+
 /-- The full Brauer quotient $\top \le M(P)$ is a Weyl direct summand. -/
 theorem IsWeylDirectSummand.top (P : Subgroup G) : IsWeylDirectSummand R M P ⊤ :=
   ⟨LinearMap.id, isEquivariantLinearMap_id, rfl, LinearMap.range_id⟩
+
 /-- Weyl direct-summand Brauer weight $(P, V)$ at $p$: $p$ is prime, $P$ is a $p$-subgroup,
 $V \neq \bot$, and $V$ is a $W_G(P)$-equivariant direct summand of $M(P)$. -/
 def IsWeylSummandBrauerWeight (p : ℕ) (w : BrauerWeightPair R G M) : Prop :=
   p.Prime ∧ IsPGroup p w.subgroup ∧ w.summand ≠ ⊥ ∧ IsWeylDirectSummand R M w.subgroup w.summand
+
 @[simp, grind =] lemma isWeylSummandBrauerWeight_iff (p : ℕ) (w : BrauerWeightPair R G M) :
     IsWeylSummandBrauerWeight p w ↔ p.Prime ∧ IsPGroup p w.subgroup ∧ w.summand ≠ ⊥ ∧
       IsWeylDirectSummand R M w.subgroup w.summand := Iff.rfl
+
 /-- Every Weyl direct-summand Brauer weight is a Weyl-invariant Brauer-quotient weight. -/
 theorem IsWeylSummandBrauerWeight.isWeylBrauerWeight {p : ℕ} {w : BrauerWeightPair R G M}
     (hw : IsWeylSummandBrauerWeight p w) : IsWeylBrauerWeight p w :=
   ⟨hw.1, hw.2.1, hw.2.2.1, hw.2.2.2.weyl_smul_le⟩
+
 /-- Intrinsic $G$-conjugation preserves `MulAction.IsWeylSummandBrauerWeight`. -/
 theorem IsWeylSummandBrauerWeight.brauerWeightConj {p : ℕ} {w : BrauerWeightPair R G M}
     (hw : IsWeylSummandBrauerWeight p w) (g : G) :
@@ -480,6 +547,7 @@ theorem IsPPermutationModule.intrinsicBrauerQuotient_weylGroup {p : ℕ} (hp : p
       (isEquivariantLinearMap_iff (G := P.WeylGroup)).mpr
         (brauerPermutationEquiv_weylGroup_smul hp hP hpR),
       LinearMap.ext e.apply_symm_apply⟩)).of_retract (hret.brauerQuotient_weylGroup P)
+
 /-- Distributive $W_G(P)$-action on the summand of a `MulAction.IsWeylSummandBrauerWeight`. -/
 @[instance_reducible]
 noncomputable def weylSummandDistribMulAction {p : ℕ}
@@ -510,11 +578,13 @@ def IsBroueBrauerVertex (p : ℕ) (e : M →ₗ[R] M) (he : IsEquivariantLinearM
     (P : Subgroup G) : Prop :=
   p.Prime ∧ IsPGroup p P ∧ brauerQuotientLinearMap P e he ≠ 0 ∧
     ∀ Q : Subgroup G, P ≤ Q → IsPGroup p Q → brauerQuotientLinearMap Q e he ≠ 0 → Q = P
+
 @[simp, grind =] lemma isBroueBrauerVertex_iff (p : ℕ) (e : M →ₗ[R] M)
     (he : IsEquivariantLinearMap G e) (P : Subgroup G) :
     IsBroueBrauerVertex p e he P ↔ p.Prime ∧ IsPGroup p P ∧ brauerQuotientLinearMap P e he ≠ 0 ∧
       ∀ Q : Subgroup G, P ≤ Q → IsPGroup p Q → brauerQuotientLinearMap Q e he ≠ 0 → Q = P :=
   Iff.rfl
+
 /-- Broué–Brauer vertices of a $G$-equivariant endomorphism $e$ are preserved under
 $G$-conjugation. -/
 theorem IsBroueBrauerVertex.conj_smul {p : ℕ} {e : M →ₗ[R] M} {he : IsEquivariantLinearMap G e}
@@ -532,6 +602,7 @@ theorem IsBroueBrauerVertex.conj_smul {p : ℕ} {e : M →ₗ[R] M} {he : IsEqui
     rw [Subgroup.pointwise_smul_def]; exact hQp.map _
   have heq := congrArg (fun H : Subgroup G ↦ MulAut.conj g • H) (hmax _ hle' hQp' hQne')
   rwa [← mul_smul, ← map_mul, mul_inv_cancel, map_one, one_smul] at heq
+
 /-- Every nonzero $G$-equivariant $R$-linear endomorphism $e \neq 0$ admits at least one
 Broué–Brauer vertex $P \le G$ at any prime $p$. -/
 theorem exists_isBroueBrauerVertex_of_ne_zero {p : ℕ} (hp : p.Prime) {e : M →ₗ[R] M}
@@ -545,6 +616,7 @@ theorem exists_isBroueBrauerVertex_of_ne_zero {p : ℕ} (hp : p.Prime) {e : M �
     exact congrArg Subtype.val hq⟩
   obtain ⟨P, ⟨hPp, hPne⟩, hmax⟩ := S.toFinite.exists_maximal hne
   exact ⟨P, hp, hPp, hPne, fun Q hle hQp hQne ↦ le_antisymm (hmax ⟨hQp, hQne⟩ hle) hle⟩
+
 /-- The zero endomorphism $0 : M \to_R M$ admits no Broué–Brauer vertex. -/
 theorem not_isBroueBrauerVertex_zero (p : ℕ) (P : Subgroup G) :
     ¬ IsBroueBrauerVertex p (0 : M →ₗ[R] M) IsEquivariantLinearMap.zero P := fun h ↦
@@ -582,15 +654,18 @@ theorem exists_proper_idempotent_isBroueBrauerVertex_perm_fin_three :
     have := hcard_le P hP2; omega
   exact ⟨P, e, he, hne_bot, hne_top, hidem, he0, he1, Nat.prime_two, hP2, hbr,
     fun Q hle hQp _ ↦ (Subgroup.eq_of_le_of_card_ge hle ((hcard_le Q hQp).trans hP_ge)).symm⟩
+
 /-- Brauer class $\overline{(1, 1)} \in (\mathrm{Fin}\,2 \to \mathbb{Z}/2\mathbb{Z})(\bot)$ of the
 diagonal vector $(1, 1)$ under $\mathfrak{S}_2$. -/
 noncomputable def permFinTwoDiagBrauerClass :
     IntrinsicBrauerQuotient (ZMod 2) (Fin 2 → ZMod 2) (⊥ : Subgroup (Equiv.Perm (Fin 2))) :=
   Submodule.Quotient.mk ⟨fun _ ↦ 1, by simp⟩
+
 private lemma permFinTwoDiagBrauerClass_ne_zero : permFinTwoDiagBrauerClass ≠ 0 := fun h0 ↦ by
   have hm := (Submodule.Quotient.mk_eq_zero _).mp h0
   rw [properSubgroupTraceSubmodule_bot, Submodule.mem_bot] at hm
   exact one_ne_zero (congrFun (congrArg Subtype.val hm) 0)
+
 private lemma weyl_smul_permFinTwoDiagBrauerClass
     (q : (⊥ : Subgroup (Equiv.Perm (Fin 2))).WeylGroup) :
     q • permFinTwoDiagBrauerClass = permFinTwoDiagBrauerClass :=
@@ -598,6 +673,7 @@ private lemma weyl_smul_permFinTwoDiagBrauerClass
     rw [permFinTwoDiagBrauerClass, quotientGroup_mk_smul_brauerQuotient,
       normalizer_smul_brauerQuotient_mk]
     exact congrArg Submodule.Quotient.mk (Subtype.ext (funext fun _ ↦ rfl))
+
 /-- On $\mathrm{Fin}\,2 \to \mathbb{Z}/2\mathbb{Z}$ under $\mathfrak{S}_2$ at $p = 2$,
 $(\bot, \mathbb{F}_2 \cdot \overline{(1, 1)})$ is a Weyl-invariant Brauer-quotient weight. -/
 theorem isWeylBrauerWeight_span_permFinTwoDiagBrauerClass :
@@ -612,6 +688,7 @@ theorem isWeylBrauerWeight_span_permFinTwoDiagBrauerClass :
   · rintro _ ⟨_, hx, rfl⟩; rcases Submodule.mem_span_singleton.mp hx with ⟨r, rfl⟩
     rw [DistribSMul.toLinearMap_apply, smul_comm, weyl_smul_permFinTwoDiagBrauerClass]
     exact Submodule.smul_mem _ r (Submodule.subset_span (Set.mem_singleton _))
+
 /-- On $\mathrm{Fin}\,2 \to \mathbb{Z}/2\mathbb{Z}$ under $\mathfrak{S}_2$ at $p = 2$,
 $(\bot, \mathbb{F}_2 \cdot \overline{(1, 1)})$ is not a Weyl direct-summand Brauer weight. -/
 theorem not_isWeylSummandBrauerWeight_span_permFinTwoDiagBrauerClass :
@@ -650,6 +727,7 @@ theorem not_isWeylSummandBrauerWeight_span_permFinTwoDiagBrauerClass :
     have h := LinearMap.congr_fun hidem u; rwa [mul_apply_eq_comp, hu] at h
   apply permFinTwoDiagBrauerClass_ne_zero
   rw [← he_v₀, ← hadd, map_add, he_b₁, ← hr, ← add_smul, CharTwo.add_self_eq_zero r, zero_smul]
+
 /-- Counterexample witness separating `MulAction.IsWeylBrauerWeight` from
 `MulAction.IsWeylSummandBrauerWeight` on $\mathrm{Fin}\,2 \to \mathbb{Z}/2\mathbb{Z}$ under
 $\mathfrak{S}_2$ at $p = 2$. -/

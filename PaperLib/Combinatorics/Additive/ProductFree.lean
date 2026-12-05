@@ -83,6 +83,7 @@ theorem mulFold_def (S : Set M) (k : ℕ) :
   cases k with | zero => rfl | succ k => cases k <;> rfl
 
 @[to_additive (attr := simp, grind =)] theorem mulFold_zero (S : Set M) : mulFold S 0 = ∅ := rfl
+
 @[to_additive (attr := simp, grind =) addFold_one]
 theorem mulFold_one (S : Set M) : mulFold S 1 = S := rfl
 
@@ -766,6 +767,7 @@ theorem leastNonDivisorPred_of_lt_two {k : ℕ} (hk : k < 2) : leastNonDivisorPr
   simp only [leastNonDivisorPred_def, hnot, ↓reduceDIte]
 
 @[simp, grind =] theorem leastNonDivisorPred_zero : leastNonDivisorPred 0 = 0 := rfl
+
 @[simp, grind =] theorem leastNonDivisorPred_one : leastNonDivisorPred 1 = 0 := rfl
 
 /-- Positivity `0 < Nat.leastNonDivisorPred k` for `k ≥ 2`. -/

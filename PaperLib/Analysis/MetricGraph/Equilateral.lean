@@ -80,10 +80,13 @@ lemma toEquilateralMetricGraph_def :
 
 @[simp, grind =] lemma toEquilateralMetricGraph_src (e : G.edgeSet) :
     (G.toEquilateralMetricGraph L hL).src e = (Quot.out e.1).1 := rfl
+
 @[simp, grind =] lemma toEquilateralMetricGraph_tgt (e : G.edgeSet) :
     (G.toEquilateralMetricGraph L hL).tgt e = (Quot.out e.1).2 := rfl
+
 @[simp, grind =] lemma toEquilateralMetricGraph_edgeLen (e : G.edgeSet) :
     (G.toEquilateralMetricGraph L hL).edgeLen e = L := rfl
+
 @[simp, grind =] lemma toEquilateralMetricGraph_rayOrigin :
     (G.toEquilateralMetricGraph L hL).rayOrigin = Empty.elim := rfl
 
@@ -289,8 +292,10 @@ noncomputable def Iso.toEquilateralMetricGraphCombIso (φ : G₁ ≃g G₂) (L :
 
 @[simp, grind =] lemma Iso.toEquilateralMetricGraphCombIso_vEquiv (φ : G₁ ≃g G₂) (L : ℝ)
     (hL : 0 < L) : (φ.toEquilateralMetricGraphCombIso L hL).vEquiv = φ.toEquiv := rfl
+
 @[simp, grind =] lemma Iso.toEquilateralMetricGraphCombIso_bEdgeEquiv (φ : G₁ ≃g G₂) (L : ℝ)
     (hL : 0 < L) : (φ.toEquilateralMetricGraphCombIso L hL).bEdgeEquiv = φ.mapEdgeSet := rfl
+
 @[simp, grind =] lemma Iso.toEquilateralMetricGraphCombIso_rayEquiv (φ : G₁ ≃g G₂) (L : ℝ)
     (hL : 0 < L) : (φ.toEquilateralMetricGraphCombIso L hL).rayEquiv = Equiv.refl Empty := rfl
 

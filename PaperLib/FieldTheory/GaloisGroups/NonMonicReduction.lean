@@ -628,12 +628,17 @@ theorem surjective_galActionHom_of_not_dvd_discr_of_prime_dvd_lcm_of_irreducible
     Gal.sign_eq_one_iff_range_le_alternatingGroup fQ ℂ]
 
 private theorem zmod5_unit_two : IsUnit (2 : ZMod 5) := by decide
+
 private theorem zmod5_quintic_root : ∀ x : ZMod 5, x ^ 5 + 4 * x + 3 ≠ 0 := by decide
+
 private theorem zmod5_quintic_quad :
     ∀ a b : ZMod 5, ¬ (a ^ 4 - 3 * a ^ 2 * b + b ^ 2 + 4 = 0 ∧
       a ^ 3 * b - 2 * a * b ^ 2 + 3 = 0) := by decide
+
 private theorem zmod7_unit_two : IsUnit (2 : ZMod 7) := by decide
+
 private theorem zmod7_quad_ne_zero : ∀ x : ZMod 7, x ^ 2 + 2 * x + 5 ≠ 0 := by decide
+
 private theorem zmod7_cubic_ne_zero : ∀ x : ZMod 7, x ^ 3 + 5 * x ^ 2 + 6 * x + 5 ≠ 0 := by decide
 
 /-- The non-monic quintic `2 * X ^ 5 - X - 1` factors over `ℚ` as

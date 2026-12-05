@@ -44,9 +44,13 @@ variable {G : Type u} [Groupoid.{u} G] [IsFreeGroupoid G]
 
 /-- View a vertex of `T` as an object of `G`. -/
 abbrev ofTree (a : T) : G := a
+
 private abbrev toTree (a : G) : T := a
+
 private abbrev ofTreeGen (a : T) : IsFreeGroupoid.Generators G := a
+
 private abbrev toTreeGen (a : IsFreeGroupoid.Generators G) : T := a
+
 /-- View a vertex of `IsFreeGroupoid.Generators G` as an object of `G`. -/
 public abbrev ofGen (a : IsFreeGroupoid.Generators G) : G := a
 

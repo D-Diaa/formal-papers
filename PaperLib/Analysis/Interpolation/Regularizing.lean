@@ -67,6 +67,7 @@ theorem exists_kFunctional_decomposition_add {t η : ℝ} (ht : 0 ≤ t) (hη : 
     (u : C.SumSpace) : ∃ (r₀ : X₀) (u₁ : X₁), C.fstToSum r₀ + C.sndToSum u₁ = u ∧
       ‖r₀‖ + t * ‖u₁‖ < C.kFunctional t u + η :=
   (kFunctional_lt_iff ht).1 (lt_add_of_pos_right _ hη)
+
 /-- Pointwise `(θ, ∞)` domination `t ^ (-θ) K(t, u) ≤ ‖u‖_{θ, ∞}` without `T₁`. -/
 theorem ofReal_rpow_neg_mul_kFunctional_le_kMethodENorm_top {θ t : ℝ} (hθ : θ ∈ Icc 0 1)
     (ht : 0 < t) (u : C.SumSpace) :
@@ -82,6 +83,7 @@ theorem exists_kFunctional_decomposition_of_ne_zero {t c : ℝ} (ht : 0 < t) (hc
       ‖r₀‖ + t * ‖u₁‖ < c * C.kFunctional t u :=
   (kFunctional_lt_iff ht.le).1 <| lt_mul_of_one_lt_left (lt_of_le_of_ne
     (kFunctional_nonneg ht.le) fun h ↦ hu ((kFunctional_eq_zero_iff ht).1 h.symm)) hc
+
 /-- Multiplicative near-optimal `K`-functional decomposition (`t > 0`, `c > 1`). -/
 theorem exists_kFunctional_decomposition {t c : ℝ} (ht : 0 < t) (hc : 1 < c) (u : C.SumSpace) :
     ∃ (r₀ : X₀) (u₁ : X₁), C.fstToSum r₀ + C.sndToSum u₁ = u ∧
@@ -90,6 +92,7 @@ theorem exists_kFunctional_decomposition {t c : ℝ} (ht : 0 < t) (hc : 1 < c) (
   · exact ⟨0, 0, by simp [hu], by simp [hu, kFunctional_zero ht.le]⟩
   · exact let ⟨r₀, u₁, hs, hl⟩ := exists_kFunctional_decomposition_of_ne_zero ht hc hu
       ⟨r₀, u₁, hs, hl.le⟩
+
 /-- Factor-`2` near-optimal `K`-functional decomposition `‖r₀‖ + t ‖u₁‖ ≤ 2 K(t, u)`. -/
 theorem exists_kFunctional_decomposition_two_mul {t : ℝ} (ht : 0 < t) (u : C.SumSpace) :
     ∃ (r₀ : X₀) (u₁ : X₁), C.fstToSum r₀ + C.sndToSum u₁ = u ∧
@@ -105,20 +108,24 @@ theorem kFunctional_toSum_le {θ t : ℝ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (ht 
     (Real.rpow_nonneg ht.le θ)
   rw [← mul_assoc, ← Real.rpow_add ht, add_neg_cancel, Real.rpow_zero, one_mul] at h
   rw [toSum_apply]; exact h.trans_eq (by ring)
+
 /-- Pointwise `K`-functional bound `K(t, u) ≤ t^θ ‖u‖_{θ, ∞}` for `θ ∈ [0, 1]`, `t > 0`. -/
 theorem kFunctional_toSum_top_le {θ t : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t)
     (u : C.KMethodSpace θ ∞) : C.kFunctional t (toSum u) ≤ t ^ θ * ‖u‖ := by
   simpa [kMethodConst_top hθ] using kFunctional_toSum_le ht u
+
 private theorem rpow_neg_kFunctional_top_le {θ : ℝ} (hθ : θ ∈ Icc 0 1)
     (u : C.KMethodSpace θ ∞) {r : ℝ} (hr : 0 < r) :
     r ^ (-θ) * C.kFunctional r (toSum u) ≤ ‖u‖ := by
   simpa [kMethodConst_top hθ] using rpow_mul_kFunctional_le_norm u hr
+
 /-- Additive-slack Bramble--Scott decomposition in `(X₀, X₁)_{θ, ∞}` (`θ ∈ [0, 1]`). -/
 theorem exists_decomposition_top_add {θ t η : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t) (hη : 0 < η)
     (u : C.KMethodSpace θ ∞) : ∃ (r₀ : X₀) (u₁ : X₁),
       C.fstToSum r₀ + C.sndToSum u₁ = toSum u ∧ ‖r₀‖ + t * ‖u₁‖ < t ^ θ * ‖u‖ + η :=
   have ⟨r₀, u₁, hs, hl⟩ := exists_kFunctional_decomposition_add ht.le hη (toSum u)
   ⟨r₀, u₁, hs, hl.trans_le (by gcongr; exact kFunctional_toSum_top_le hθ ht u)⟩
+
 /-- Optimal multiplicative Bramble--Scott decomposition in `(X₀, X₁)_{θ, ∞}`. -/
 theorem exists_decomposition_top {θ t c : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t) (hc : 1 < c)
     (u : C.KMethodSpace θ ∞) : ∃ (r₀ : X₀) (u₁ : X₁),
@@ -131,6 +138,7 @@ theorem exists_decomposition_top {θ t c : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 <
     (inv_mul_cancel_left₀ ht.ne' _).symm.trans_le <| (mul_le_mul_of_nonneg_left
       ((le_add_of_nonneg_left (norm_nonneg r₀)).trans hc') (inv_nonneg.2 ht.le)).trans_eq
       (by rw [Real.rpow_sub_one ht.ne']; ring)⟩
+
 /-- Factor-`2` Bramble--Scott decomposition in `(X₀, X₁)_{θ, ∞}` (`θ ∈ [0, 1]`, `t > 0`). -/
 theorem exists_decomposition_top_two_mul {θ t : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t)
     (u : C.KMethodSpace θ ∞) : ∃ (r₀ : X₀) (u₁ : X₁),
@@ -151,12 +159,14 @@ private theorem nonneg_of_forall_kFunctional_le {θ U : ℝ} {u : C.SumSpace}
     (hU : ∀ r > 0, r ^ (-θ) * C.kFunctional r u ≤ U) : 0 ≤ U :=
   (mul_nonneg (Real.rpow_nonneg zero_le_one _) (kFunctional_nonneg zero_le_one)).trans
     (hU 1 one_pos)
+
 private theorem kFunctional_sndToSum_le_add_norm {s : ℝ} (hs : 0 ≤ s) {r₀ : X₀} {u₁ : X₁}
     {u : C.SumSpace} (hsum : C.fstToSum r₀ + C.sndToSum u₁ = u) :
     C.kFunctional s (C.sndToSum u₁) ≤ C.kFunctional s u + ‖r₀‖ := by
   rw [show C.sndToSum u₁ = u + C.fstToSum (-r₀) by rw [← hsum, map_neg]; abel]
   refine (kFunctional_add_le hs u _).trans ?_; gcongr
   simpa using C.kFunctional_fstToSum_le hs (-r₀)
+
 /-- Converting a uniform pointwise `s ^ (-θ) K(s, w) ≤ B` bound into `kMethodENorm θ ∞`. -/
 theorem kMethodENorm_top_le_of_forall (θ : ℝ) {w : C.SumSpace} {B : ℝ}
     (h : ∀ s > 0, s ^ (-θ) * C.kFunctional s w ≤ B) :
@@ -165,6 +175,7 @@ theorem kMethodENorm_top_le_of_forall (θ : ℝ) {w : C.SumSpace} {B : ℝ}
   refine eLpNormEssSup_le_of_ae_eNorm_bound ?_; filter_upwards [ae_pos_multHaar] with s hs
   rw [Real.eNorm_of_nonneg (mul_nonneg (Real.rpow_nonneg hs.le _) (kFunctional_nonneg hs.le))]
   exact ENNReal.ofReal_le_ofReal (h s hs)
+
 /-- Pointwise `(θ, ∞)` stability for the regular component `u₁` (`θ ∈ [0, 1]`). -/
 theorem rpow_neg_mul_kFunctional_sndToSum_le {θ t s M₀ M₁ U : ℝ} (hθ : θ ∈ Icc 0 1)
     (ht : 0 < t) (hs : 0 < s) {r₀ : X₀} {u₁ : X₁} {u : C.SumSpace}
@@ -191,6 +202,7 @@ theorem rpow_neg_mul_kFunctional_sndToSum_le {θ t s M₀ M₁ U : ℝ} (hθ : �
       _ ≤ U + t ^ (-θ) * (M₀ * t ^ θ) := by gcongr; exact hU s hs
       _ = U + M₀ := by rw [mul_left_comm, ← Real.rpow_add ht, neg_add_cancel, Real.rpow_zero,
           mul_one]
+
 /-- Pointwise `(θ, ∞)` stability for the residual component `r₀` (`θ ∈ [0, 1]`). -/
 theorem rpow_neg_mul_kFunctional_fstToSum_le {θ t s M₀ M₁ U : ℝ} (hθ : θ ∈ Icc 0 1)
     (ht : 0 < t) (hs : 0 < s) {r₀ : X₀} {u₁ : X₁} {u : C.SumSpace}
@@ -215,6 +227,7 @@ theorem rpow_neg_mul_kFunctional_fstToSum_le {θ t s M₀ M₁ U : ℝ} (hθ : �
     rw [Real.inv_rpow hs.le, ← Real.rpow_neg hs.le, neg_neg, ← Real.rpow_add_one hs.ne',
       sub_eq_neg_add], max_comm]
   exact hsym
+
 /-- Extended `(θ, ∞)` stability of the regularizing component `C.sndToSum u₁`. -/
 theorem kMethodENorm_sndToSum_top_le {θ t M₀ M₁ U : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t)
     {r₀ : X₀} {u₁ : X₁} {u : C.SumSpace} (hsum : C.fstToSum r₀ + C.sndToSum u₁ = u)
@@ -223,6 +236,7 @@ theorem kMethodENorm_sndToSum_top_le {θ t M₀ M₁ U : ℝ} (hθ : θ ∈ Icc 
     C.kMethodENorm θ ∞ (C.sndToSum u₁) ≤ ENNReal.ofReal (max M₁ (U + M₀)) :=
   kMethodENorm_top_le_of_forall θ fun _ hs ↦
     rpow_neg_mul_kFunctional_sndToSum_le hθ ht hs hsum hU hr₀ hu₁
+
 /-- Extended `(θ, ∞)` stability of the residual component `C.fstToSum r₀`. -/
 theorem kMethodENorm_fstToSum_top_le {θ t M₀ M₁ U : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t)
     {r₀ : X₀} {u₁ : X₁} {u : C.SumSpace} (hsum : C.fstToSum r₀ + C.sndToSum u₁ = u)
@@ -241,6 +255,7 @@ theorem sndToSum_mem_kMethod_top {θ t M₀ M₁ : ℝ} (hθ : θ ∈ Icc 0 1) (
     (hu₁ : ‖u₁‖ ≤ M₁ * t ^ (θ - 1)) : C.sndToSum u₁ ∈ C.kMethod θ ∞ :=
   mem_kMethod_iff.2 <| (kMethodENorm_sndToSum_top_le hθ ht hsum
     (fun _ hr ↦ rpow_neg_kFunctional_top_le hθ u hr) hr₀ hu₁).trans_lt ENNReal.ofReal_lt_top
+
 /-- Residual component `C.fstToSum r₀` lies in `(X₀, X₁)_{θ, ∞}`. -/
 theorem fstToSum_mem_kMethod_top {θ t M₀ M₁ : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t)
     {r₀ : X₀} {u₁ : X₁} {u : C.KMethodSpace θ ∞}
@@ -248,6 +263,7 @@ theorem fstToSum_mem_kMethod_top {θ t M₀ M₁ : ℝ} (hθ : θ ∈ Icc 0 1) (
     (hu₁ : ‖u₁‖ ≤ M₁ * t ^ (θ - 1)) : C.fstToSum r₀ ∈ C.kMethod θ ∞ :=
   mem_kMethod_iff.2 <| (kMethodENorm_fstToSum_top_le hθ ht hsum
     (fun _ hr ↦ rpow_neg_kFunctional_top_le hθ u hr) hr₀ hu₁).trans_lt ENNReal.ofReal_lt_top
+
 /-- Norm stability `‖u₁‖_{(X₀, X₁)_{θ, ∞}} ≤ max M₁ (‖u‖ + M₀)`. -/
 theorem norm_sndToSum_mk_top_le {θ t M₀ M₁ : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t)
     {r₀ : X₀} {u₁ : X₁} {u : C.KMethodSpace θ ∞}
@@ -259,6 +275,7 @@ theorem norm_sndToSum_mk_top_le {θ t M₀ M₁ : ℝ} (hθ : θ ∈ Icc 0 1) (h
     (fun _ hr ↦ rpow_neg_kFunctional_top_le hθ u hr) hr₀ hu₁
   rw [norm_mk]; exact ENNReal.toReal_le_of_le_ofReal (nonneg_of_forall_kFunctional_le h)
     (kMethodENorm_top_le_of_forall θ h)
+
 /-- Residual norm stability `‖r₀‖_{(X₀, X₁)_{θ, ∞}} ≤ max (‖u‖ + M₁) M₀`. -/
 theorem norm_fstToSum_mk_top_le {θ t M₀ M₁ : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t)
     {r₀ : X₀} {u₁ : X₁} {u : C.KMethodSpace θ ∞}
@@ -270,6 +287,7 @@ theorem norm_fstToSum_mk_top_le {θ t M₀ M₁ : ℝ} (hθ : θ ∈ Icc 0 1) (h
     (fun _ hr ↦ rpow_neg_kFunctional_top_le hθ u hr) hr₀ hu₁
   rw [norm_mk]; exact ENNReal.toReal_le_of_le_ofReal (nonneg_of_forall_kFunctional_le h)
     (kMethodENorm_top_le_of_forall θ h)
+
 /-- Full Bramble--Scott decomposition in `(X₀, X₁)_{θ, ∞}` with `(1 + c) ‖u‖` stability. -/
 theorem exists_brambleScott_decomposition_top {θ t c : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t)
     (hc : 1 < c) (u : C.KMethodSpace θ ∞) : ∃ (r₀ : X₀) (u₁ : X₁)
@@ -286,6 +304,7 @@ theorem exists_brambleScott_decomposition_top {θ t c : ℝ} (hθ : θ ∈ Icc 0
     sndToSum_mem_kMethod_top hθ ht hsum hr₀' hu₁', hsum, hr₀, hu₁,
     (norm_fstToSum_mk_top_le hθ ht hsum hr₀' hu₁').trans (by rw [max_comm]; exact hmax),
     (norm_sndToSum_mk_top_le hθ ht hsum hr₀' hu₁').trans hmax⟩
+
 /-- Factor-`2` Bramble--Scott stable decomposition with `3 ‖u‖_{θ, ∞}` stability. -/
 theorem exists_brambleScott_decomposition_top_two_mul {θ t : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t)
     (u : C.KMethodSpace θ ∞) : ∃ (r₀ : X₀) (u₁ : X₁)
@@ -481,15 +500,19 @@ variable (C)
 def fstKMethodCouple (θ : ℝ) (q₁ : ℝ≥0∞) [T1Space V] [Fact (1 ≤ q₁)] :
     CompatibleCouple 𝕜 X₀ (C.KMethodSpace θ q₁) C.SumSpace :=
   ⟨C.fstToSum, KMethodSpace.toSum, C.fstToSum_injective, KMethodSpace.toSum_injective⟩
+
 /-- Definitional unfolding of `fstKMethodCouple`. -/
 theorem fstKMethodCouple_def (θ : ℝ) (q₁ : ℝ≥0∞) [T1Space V] [Fact (1 ≤ q₁)] :
     C.fstKMethodCouple θ q₁ =
       ⟨C.fstToSum, KMethodSpace.toSum, C.fstToSum_injective, KMethodSpace.toSum_injective⟩ :=
   (rfl)
+
 @[simp, grind =] theorem fstKMethodCouple_embed₀ (θ : ℝ) (q₁ : ℝ≥0∞) [T1Space V]
     [Fact (1 ≤ q₁)] : (C.fstKMethodCouple θ q₁).embed₀ = C.fstToSum := (rfl)
+
 @[simp, grind =] theorem fstKMethodCouple_embed₁ (θ : ℝ) (q₁ : ℝ≥0∞) [T1Space V]
     [Fact (1 ≤ q₁)] : (C.fstKMethodCouple θ q₁).embed₁ = KMethodSpace.toSum := (rfl)
+
 private def KMethodSpace.reparamEquiv {θ₁ θ₂ : ℝ} (h : θ₁ = θ₂) (q : ℝ≥0∞) [T1Space V]
     [Fact (1 ≤ q)] : C.KMethodSpace θ₁ q ≃L[𝕜] C.KMethodSpace θ₂ q where
   toFun u := KMethodSpace.mk (KMethodSpace.toSumₗ u) (h ▸ KMethodSpace.toSumₗ_mem u)
@@ -500,10 +523,12 @@ private def KMethodSpace.reparamEquiv {θ₁ θ₂ : ℝ} (h : θ₁ = θ₂) (q
   right_inv _ := by ext; simp
   continuous_toFun := by subst h; convert continuous_id; ext; simp
   continuous_invFun := by subst h; convert continuous_id; ext; simp
+
 @[simp] private theorem toSumₗ_reparamEquiv {θ₁ θ₂ : ℝ} (h : θ₁ = θ₂) (q : ℝ≥0∞) [T1Space V]
     [Fact (1 ≤ q)] (u : C.KMethodSpace θ₁ q) :
     KMethodSpace.toSumₗ (KMethodSpace.reparamEquiv C h q u) = KMethodSpace.toSumₗ u := by
   dsimp [KMethodSpace.reparamEquiv]; exact KMethodSpace.toSumₗ_mk _ _
+
 /-- **Reiteration isomorphism `(X₀, (X₀, X₁)_{θ, q₁})_{η, q} ≃L[𝕜] (X₀, X₁)_{η θ, q}`** for
 Banach couples (`0 < θ < 1`, `0 < η < 1`, `1 ≤ q₁, q ≤ ∞`). -/
 def kMethodReiterateFstEquiv [T1Space V] [CompleteSpace X₀] [CompleteSpace X₁] {θ η : ℝ}
@@ -514,6 +539,7 @@ def kMethodReiterateFstEquiv [T1Space V] [CompleteSpace X₀] [CompleteSpace X�
     ((C.fstKMethodCouple_embed₀ θ q₁).symm ▸ C.isClassC_fstToSum)
     ((C.fstKMethodCouple_embed₁ θ q₁).symm ▸ KMethodSpace.isClassC hθ)).trans
       (KMethodSpace.reparamEquiv C (by ring) q)
+
 /-- `toSumₗ` compatibility of `kMethodReiterateFstEquiv`. -/
 @[simp, grind =] theorem toSumₗ_kMethodReiterateFstEquiv [T1Space V] [CompleteSpace X₀]
     [CompleteSpace X₁] {θ η : ℝ} (hθ : θ ∈ Ioo 0 1) (hη : η ∈ Ioo 0 1) (q₁ q : ℝ≥0∞)
@@ -523,6 +549,7 @@ def kMethodReiterateFstEquiv [T1Space V] [CompleteSpace X₀] [CompleteSpace X�
   rw [kMethodReiterateFstEquiv, ContinuousLinearEquiv.trans_apply, toSumₗ_reparamEquiv]
   exact toSumₗ_reiterateEquivOfClassC C (C.fstKMethodCouple θ q₁)
     ⟨le_rfl, zero_le_one⟩ (Ioo_subset_Icc_self hθ) hθ.1.ne hη _ _ w
+
 /-- `toSumₗ` compatibility of `(kMethodReiterateFstEquiv).symm`. -/
 @[simp, grind =] theorem sumSpaceEmbed_toSumₗ_kMethodReiterateFstEquiv_symm [T1Space V]
     [CompleteSpace X₀] [CompleteSpace X₁] {θ η : ℝ} (hθ : θ ∈ Ioo 0 1) (hη : η ∈ Ioo 0 1)
@@ -776,6 +803,7 @@ theorem norm_sndToSum_ordered_le {ι₁₀ : X₁ → X₀} {M θ ε c : ℝ} {q
         (max 1 M + 2 * c) * (θ * q.toReal) ^ (-q.toReal⁻¹)) *
       (1 + |Real.log ε|) ^ q.toReal⁻¹ * ‖u‖ by ring] at hE
   exact ENNReal.toReal_le_of_le_ofReal (by positivity) hE
+
 /-- Ordered-couple `(θ, 1)` logarithmic regularizing bound (`0 < θ < 1`, `0 < ε ≤ 1`). -/
 theorem norm_sndToSum_ordered_one_le {ι₁₀ : X₁ → X₀} {M θ ε c : ℝ}
     (hι : ∀ x : X₁, C.sndToSum x = C.fstToSum (ι₁₀ x))
@@ -787,6 +815,7 @@ theorem norm_sndToSum_ordered_one_le {ι₁₀ : X₁ → X₀} {M θ ε c : ℝ
           (1 + c * (1 - θ)⁻¹ + (max 1 M + 2 * c) * θ⁻¹) * (1 + |Real.log ε|) * ‖u‖ := by
   simpa [ENNReal.toReal_one, Real.rpow_neg_one, Real.rpow_one] using
     norm_sndToSum_ordered_le (q := 1) hι hM hθ ENNReal.one_ne_top hε hε1 hc u
+
 /-- Ordered-couple Hilbertian `(θ, 2)` square-root-logarithmic regularizing bound. -/
 theorem norm_sndToSum_ordered_two_le {ι₁₀ : X₁ → X₀} {M θ ε c : ℝ}
     (hι : ∀ x : X₁, C.sndToSum x = C.fstToSum (ι₁₀ x))
@@ -800,6 +829,7 @@ theorem norm_sndToSum_ordered_two_le {ι₁₀ : X₁ → X₀} {M θ ε c : ℝ
           Real.sqrt (1 + |Real.log ε|) * ‖u‖ := by
   simpa [ENNReal.toReal_ofNat, Real.sqrt_eq_rpow] using
     norm_sndToSum_ordered_le (q := 2) hι hM hθ ENNReal.ofNat_ne_top hε hε1 hc u
+
 /-- Ordered-couple `(1/2, 2)` square-root-logarithmic regularizing bound (`0 < ε ≤ 1`). -/
 theorem norm_sndToSum_ordered_half_two_le {ι₁₀ : X₁ → X₀} {M ε c : ℝ}
     (hι : ∀ x : X₁, C.sndToSum x = C.fstToSum (ι₁₀ x))
@@ -832,6 +862,7 @@ theorem KMethodSpace.norm_sndToSum_ordered_clm_one_le (ι₁₀ : X₁ →L[𝕜
           (1 + 2 * (1 - θ)⁻¹ + (max 1 ‖ι₁₀‖ + 4) * θ⁻¹) * (1 + |Real.log ε|) * ‖u‖ := by
   simpa [show (2 : ℝ) * 2 = 4 by norm_num] using
     KMethodSpace.norm_sndToSum_ordered_one_le hι (fun x ↦ ι₁₀.le_opNorm x) hθ hε hε1 one_lt_two u
+
 /-- CLM specialization of `norm_sndToSum_ordered_half_two_le` (`c = 2`, `M = ‖ι₁₀‖`). -/
 theorem KMethodSpace.norm_sndToSum_ordered_clm_half_two_le (ι₁₀ : X₁ →L[𝕜] X₀)
     (hι : ∀ x : X₁, C.sndToSum x = C.fstToSum (ι₁₀ x)) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)

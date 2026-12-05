@@ -184,25 +184,35 @@ private theorem add_basisDir_2_1 {R : Type u} [AddCommMonoid R] [One R] (c : Ver
 @[expose] def faceAxis1 (n : Fin 3) : Fin 3 := if n = 0 then 1 else 0
 
 theorem faceAxis1_def (n : Fin 3) : faceAxis1 n = if n = 0 then 1 else 0 := rfl
+
 @[simp] theorem faceAxis1_zero : faceAxis1 0 = 1 := rfl
+
 @[simp] theorem faceAxis1_one : faceAxis1 1 = 0 := rfl
+
 @[simp] theorem faceAxis1_two : faceAxis1 2 = 0 := rfl
 
 /-- Second varying coordinate axis (in ascending order) of a face with normal `n`. -/
 @[expose] def faceAxis2 (n : Fin 3) : Fin 3 := if n = 2 then 1 else 2
 
 theorem faceAxis2_def (n : Fin 3) : faceAxis2 n = if n = 2 then 1 else 2 := rfl
+
 @[simp] theorem faceAxis2_zero : faceAxis2 0 = 2 := rfl
+
 @[simp] theorem faceAxis2_one : faceAxis2 1 = 2 := rfl
+
 @[simp] theorem faceAxis2_two : faceAxis2 2 = 1 := rfl
 
 /-- Relative orientation sign `(+1, -1, +1)` on axes `(0, 1, 2)`. -/
 @[expose] def orientSign (d : Fin 3) : ℤ := if d = 1 then -1 else 1
 
 theorem orientSign_def (d : Fin 3) : orientSign d = if d = 1 then -1 else 1 := rfl
+
 theorem orientSign_apply (d : Fin 3) : orientSign d = if d = 1 then -1 else 1 := rfl
+
 @[simp] theorem orientSign_zero : orientSign 0 = 1 := rfl
+
 @[simp] theorem orientSign_one : orientSign 1 = -1 := rfl
+
 @[simp] theorem orientSign_two : orientSign 2 = 1 := rfl
 
 /-- Squaring `orientSign` yields `1`. -/
@@ -227,6 +237,7 @@ variable {R : Type u}
 @[expose] def halfTransVertexCube (v : Vertex R) : Cube R := v
 
 theorem halfTransVertexCube_def : (halfTransVertexCube : Vertex R → Cube R) = fun v ↦ v := rfl
+
 @[simp] theorem halfTransVertexCube_apply (v : Vertex R) : halfTransVertexCube v = v := rfl
 
 /-- Inverse half-translation $t^{-1/2}$ from cubes to vertices
@@ -235,6 +246,7 @@ theorem halfTransVertexCube_def : (halfTransVertexCube : Vertex R → Cube R) = 
 
 theorem invHalfTransVertexCube_def : (invHalfTransVertexCube : Cube R → Vertex R) = fun c ↦ c :=
   rfl
+
 @[simp] theorem invHalfTransVertexCube_apply (c : Cube R) : invHalfTransVertexCube c = c := rfl
 
 /-- `invHalfTransVertexCube` is left inverse to `halfTransVertexCube`. -/
@@ -271,6 +283,7 @@ variable [AddCommGroup R] [One R]
 
 theorem halfTransCubeVertex_def :
     (halfTransCubeVertex : Cube R → Vertex R) = fun c ↦ c + fun _ ↦ 1 := rfl
+
 @[simp] theorem halfTransCubeVertex_apply (c : Cube R) :
     halfTransCubeVertex c = c + fun _ ↦ 1 := rfl
 
@@ -280,6 +293,7 @@ theorem halfTransCubeVertex_def :
 
 theorem invHalfTransCubeVertex_def :
     (invHalfTransCubeVertex : Vertex R → Cube R) = fun v ↦ v - fun _ ↦ 1 := rfl
+
 @[simp] theorem invHalfTransCubeVertex_apply (v : Vertex R) :
     invHalfTransCubeVertex v = v - fun _ ↦ 1 := rfl
 
@@ -288,7 +302,9 @@ theorem invHalfTransCubeVertex_def :
 
 theorem halfTransEdge_def :
     (halfTransEdge : Edge R → Face R) = fun e ↦ ⟨e.dir, e.base + basisDir e.dir⟩ := rfl
+
 @[simp] theorem halfTransEdge_normal (e : Edge R) : (halfTransEdge e).normal = e.dir := rfl
+
 @[simp] theorem halfTransEdge_base (e : Edge R) :
     (halfTransEdge e).base = e.base + basisDir e.dir := rfl
 
@@ -299,7 +315,9 @@ theorem halfTransEdge_def :
 theorem halfTransFace_def :
     (halfTransFace : Face R → Edge R) =
       fun f ↦ ⟨f.normal, f.base + fun i ↦ if i = f.normal then 0 else 1⟩ := rfl
+
 @[simp] theorem halfTransFace_dir (f : Face R) : (halfTransFace f).dir = f.normal := rfl
+
 @[simp] theorem halfTransFace_base (f : Face R) :
     (halfTransFace f).base = f.base + fun i ↦ if i = f.normal then 0 else 1 := rfl
 
@@ -310,7 +328,9 @@ theorem halfTransFace_def :
 theorem invHalfTransEdge_def :
     (invHalfTransEdge : Edge R → Face R) =
       fun e ↦ ⟨e.dir, e.base - fun i ↦ if i = e.dir then 0 else 1⟩ := rfl
+
 @[simp] theorem invHalfTransEdge_normal (e : Edge R) : (invHalfTransEdge e).normal = e.dir := rfl
+
 @[simp] theorem invHalfTransEdge_base (e : Edge R) :
     (invHalfTransEdge e).base = e.base - fun i ↦ if i = e.dir then 0 else 1 := rfl
 
@@ -319,7 +339,9 @@ theorem invHalfTransEdge_def :
 
 theorem invHalfTransFace_def :
     (invHalfTransFace : Face R → Edge R) = fun f ↦ ⟨f.normal, f.base - basisDir f.normal⟩ := rfl
+
 @[simp] theorem invHalfTransFace_dir (f : Face R) : (invHalfTransFace f).dir = f.normal := rfl
+
 @[simp] theorem invHalfTransFace_base (f : Face R) :
     (invHalfTransFace f).base = f.base - basisDir f.normal := rfl
 
@@ -328,6 +350,7 @@ theorem invHalfTransFace_def :
 
 theorem fullTransVertex_def :
     (fullTransVertex : Vertex R → Vertex R) = fun v ↦ v + fun _ ↦ 1 := rfl
+
 @[simp] theorem fullTransVertex_apply (v : Vertex R) : fullTransVertex v = v + fun _ ↦ 1 := rfl
 
 /-- Diagonal full unit translation $t$ on edges. -/
@@ -335,7 +358,9 @@ theorem fullTransVertex_def :
 
 theorem fullTransEdge_def :
     (fullTransEdge : Edge R → Edge R) = fun e ↦ ⟨e.dir, e.base + fun _ ↦ 1⟩ := rfl
+
 @[simp] theorem fullTransEdge_dir (e : Edge R) : (fullTransEdge e).dir = e.dir := rfl
+
 @[simp] theorem fullTransEdge_base (e : Edge R) :
     (fullTransEdge e).base = e.base + fun _ ↦ 1 := rfl
 
@@ -344,7 +369,9 @@ theorem fullTransEdge_def :
 
 theorem fullTransFace_def :
     (fullTransFace : Face R → Face R) = fun f ↦ ⟨f.normal, f.base + fun _ ↦ 1⟩ := rfl
+
 @[simp] theorem fullTransFace_normal (f : Face R) : (fullTransFace f).normal = f.normal := rfl
+
 @[simp] theorem fullTransFace_base (f : Face R) :
     (fullTransFace f).base = f.base + fun _ ↦ 1 := rfl
 
@@ -352,6 +379,7 @@ theorem fullTransFace_def :
 @[expose] def fullTransCube (c : Cube R) : Cube R := c + fun _ ↦ 1
 
 theorem fullTransCube_def : (fullTransCube : Cube R → Cube R) = fun c ↦ c + fun _ ↦ 1 := rfl
+
 @[simp] theorem fullTransCube_apply (c : Cube R) : fullTransCube c = c + fun _ ↦ 1 := rfl
 
 /-- Composing `halfTransFace` and `halfTransEdge` recovers `fullTransEdge`. -/
@@ -1037,6 +1065,7 @@ variable {R : Type u} {K : Type v} [CommRing K]
 def cup3_33 (a₃ b₃ : Cochain3 R K) : Cochain3 R K := fun c ↦ a₃ c * b₃ c
 
 theorem cup3_33_def (a₃ b₃ : Cochain3 R K) : cup3_33 a₃ b₃ = fun c ↦ a₃ c * b₃ c := by rfl
+
 @[simp] theorem cup3_33_apply (a₃ b₃ : Cochain3 R K) (c : Cube R) :
     cup3_33 a₃ b₃ c = a₃ c * b₃ c := by rfl
 
@@ -1045,6 +1074,7 @@ theorem cup3_33_def (a₃ b₃ : Cochain3 R K) : cup3_33 a₃ b₃ = fun c ↦ a
 def cup2_22 (a₂ b₂ : Cochain2 R K) : Cochain2 R K := fun f ↦ a₂ f * b₂ f
 
 theorem cup2_22_def (a₂ b₂ : Cochain2 R K) : cup2_22 a₂ b₂ = fun f ↦ a₂ f * b₂ f := by rfl
+
 @[simp] theorem cup2_22_apply (a₂ b₂ : Cochain2 R K) (f : Face R) :
     cup2_22 a₂ b₂ f = a₂ f * b₂ f := by rfl
 
@@ -1058,12 +1088,17 @@ variable {R : Type u} [Fintype R] {K : Type v} [CommRing K]
 def integral3 (x : Cochain3 R K) : K := ∑ c : Cube R, x c
 
 theorem integral3_def (x : Cochain3 R K) : integral3 x = ∑ c : Cube R, x c := by rfl
+
 theorem integral3_apply (x : Cochain3 R K) : integral3 x = ∑ c : Cube R, x c := by rfl
+
 @[simp] theorem integral3_zero : integral3 (0 : Cochain3 R K) = 0 := by simp [integral3_def]
+
 @[simp] theorem integral3_add (x y : Cochain3 R K) :
     integral3 (x + y) = integral3 x + integral3 y := by simp [integral3_def, Finset.sum_add_distrib]
+
 @[simp] theorem integral3_sub (x y : Cochain3 R K) :
     integral3 (x - y) = integral3 x - integral3 y := by simp [integral3_def, Finset.sum_sub_distrib]
+
 @[simp] theorem integral3_neg (x : Cochain3 R K) : integral3 (-x) = -integral3 x := by
   simp [integral3_def]
 

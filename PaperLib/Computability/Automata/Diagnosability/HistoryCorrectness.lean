@@ -140,8 +140,10 @@ private lemma initCode2_def (M : MicroCompiled tm) :
     initCode2 M = (0, none, (none, M.vInit, none, none, none)) := rfl
 
 private lemma acceptCode0_def (c : Fin 6) : acceptCode0 c = (c == 3) := rfl
+
 private lemma acceptCode1_def (M : MicroCompiled tm) (c : HistCode1 M) :
     acceptCode1 M c = (c.1 == 2) := rfl
+
 private lemma acceptCode2_def (M : MicroCompiled tm) (c : HistCode2 M) :
     acceptCode2 M c = (c.1 == 2) := rfl
 
@@ -198,6 +200,7 @@ private lemma stepCode0_pos_succ_of_ne5 (M : MicroCompiled tm) (x : List Bool) (
   split_ifs at hne5 ⊢ <;> cases tok <;> simp at hne5 ⊢ <;> omega
 
 private abbrev IsActiveCode0 (c : Fin 6) : Prop := c = 1 ∨ c = 2 ∨ c = 3 ∨ c = 4
+
 private abbrev IsStepCode0 (c : Fin 6) : Prop := c = 2 ∨ c = 3 ∨ c = 4
 
 private lemma stepCode0_active_of_ne5 (M : MicroCompiled tm) (x : List Bool) (B pos : ℕ)

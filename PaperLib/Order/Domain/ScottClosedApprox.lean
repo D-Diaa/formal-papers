@@ -553,8 +553,11 @@ theorem not_isCContinuous_opens_cantor :
   fun h ↦ not_isScottClosedContinuous_opens_cantor (isCContinuous_iff_isScottClosedContinuous.mp h)
 
 private example : IsScottClosedContinuous (LowerSet Bool) := inferInstance
+
 private example : IsCContinuous (LowerSet Bool) := inferInstance
+
 private example : ¬ ScottClosedBelow (⊥ : LowerSet Bool) ⊥ := not_scottClosedBelow_bot ⊥
+
 private example : Beneath (⊥ : LowerSet Bool) ⊥ := bot_beneath ⊥
 
 end Order

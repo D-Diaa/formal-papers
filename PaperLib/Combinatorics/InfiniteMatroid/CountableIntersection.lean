@@ -55,15 +55,20 @@ theorem isFeasible_def (M N : Matroid α) (I : Set α) :
 
 /-- `M.IsFeasible N I` implies `M.E = N.E`. -/
 theorem IsFeasible.ground_eq (h : M.IsFeasible N I) : M.E = N.E := h.1
+
 /-- `M.IsFeasible N I` implies `M.Indep I`. -/
 theorem IsFeasible.indep_left (h : M.IsFeasible N I) : M.Indep I := h.2.1
+
 /-- `M.IsFeasible N I` implies `N.Indep I`. -/
 theorem IsFeasible.indep_right (h : M.IsFeasible N I) : N.Indep I := h.2.2.1
+
 /-- Every feasible set for `(M, N)` is contained in `M.E`. -/
 theorem IsFeasible.subset_ground_left (h : M.IsFeasible N I) : I ⊆ M.E := h.indep_left.subset_ground
+
 /-- Every feasible set for `(M, N)` is contained in `N.E`. -/
 theorem IsFeasible.subset_ground_right (h : M.IsFeasible N I) : I ⊆ N.E :=
   h.indep_right.subset_ground
+
 /-- Contracting a feasible set `I` preserves Aharoni's wave condition. -/
 theorem IsFeasible.hasWaveCondition_contract (h : M.IsFeasible N I) :
     (M ／ I).HasWaveCondition (N ／ I) := h.2.2.2
@@ -88,19 +93,25 @@ theorem isNiceFeasible_def (M N : Matroid α) (I : Set α) :
 
 /-- `M.IsNiceFeasible N I` implies `M.E = N.E`. -/
 theorem IsNiceFeasible.ground_eq (h : M.IsNiceFeasible N I) : M.E = N.E := h.1
+
 /-- `M.IsNiceFeasible N I` implies `M.Indep I`. -/
 theorem IsNiceFeasible.indep_left (h : M.IsNiceFeasible N I) : M.Indep I := h.2.1
+
 /-- `M.IsNiceFeasible N I` implies `N.Indep I`. -/
 theorem IsNiceFeasible.indep_right (h : M.IsNiceFeasible N I) : N.Indep I := h.2.2.1
+
 /-- Every nice feasible set for `(M, N)` is contained in `M.E`. -/
 theorem IsNiceFeasible.subset_ground_left (h : M.IsNiceFeasible N I) : I ⊆ M.E :=
   h.indep_left.subset_ground
+
 /-- Every nice feasible set for `(M, N)` is contained in `N.E`. -/
 theorem IsNiceFeasible.subset_ground_right (h : M.IsNiceFeasible N I) : I ⊆ N.E :=
   h.indep_right.subset_ground
+
 /-- Contracting a nice feasible set `I` yields a pair satisfying `HasStrongWaveCondition`. -/
 theorem IsNiceFeasible.hasStrongWaveCondition_contract (h : M.IsNiceFeasible N I) :
     (M ／ I).HasStrongWaveCondition (N ／ I) := h.2.2.2
+
 /-- Every nice feasible set for `(M, N)` is feasible for `(M, N)`. -/
 theorem IsNiceFeasible.isFeasible (h : M.IsNiceFeasible N I) : M.IsFeasible N I :=
   ⟨h.ground_eq, h.indep_left, h.indep_right, h.hasStrongWaveCondition_contract.hasWaveCondition⟩
@@ -493,16 +504,20 @@ theorem HasWaveCondition.exists_not_isLoop_of_compl_closure_nonempty [N.Finitary
 `M.exchangeArc N I`. -/
 def exchangeReachable (M N : Matroid α) (I : Set α) (x : α) : Set α :=
   {y ∈ M.E | Relation.ReflTransGen (M.exchangeArc N I) x y}
+
 /-- Definitional expansion of `Matroid.exchangeReachable`. -/
 theorem exchangeReachable_def (M N : Matroid α) (I : Set α) (x : α) :
     M.exchangeReachable N I x = {y ∈ M.E | Relation.ReflTransGen (M.exchangeArc N I) x y} := rfl
+
 /-- Membership characterization for `Matroid.exchangeReachable`. -/
 @[simp, grind =] theorem mem_exchangeReachable_iff :
     y ∈ M.exchangeReachable N I x ↔
       y ∈ M.E ∧ Relation.ReflTransGen (M.exchangeArc N I) x y := Iff.rfl
+
 /-- `M.exchangeReachable N I x` is contained in `M.E`. -/
 theorem exchangeReachable_subset_ground (M N : Matroid α) (I : Set α) (x : α) :
     M.exchangeReachable N I x ⊆ M.E := fun _ h ↦ h.1
+
 /-- Every ground element `x ∈ M.E` lies in its own reachability cone `M.exchangeReachable N I x`. -/
 theorem mem_exchangeReachable_self (hx : x ∈ M.E) : x ∈ M.exchangeReachable N I x := ⟨hx, .refl⟩
 
@@ -949,6 +964,7 @@ theorem exists_isBase_indep_iff_hasWaveCondition_of_countable_finitary [M.Finita
     (hE : M.E = N.E) (hcnt : M.E.Countable) :
     (∃ B, N.IsBase B ∧ M.Indep B) ↔ M.HasWaveCondition N :=
   (HasIntersectionProperty.of_countable_finitary hE hcnt).exists_isBase_indep_iff_hasWaveCondition
+
 /-- For nearly finitary matroids `M` and `N` on a countable common ground set `M.E = N.E`, `N`
 admits an `M`-independent base if and only if `M.HasWaveCondition N` holds. -/
 theorem exists_isBase_indep_iff_hasWaveCondition_of_countable_nearlyFinitary
@@ -956,6 +972,7 @@ theorem exists_isBase_indep_iff_hasWaveCondition_of_countable_nearlyFinitary
     (∃ B, N.IsBase B ∧ M.Indep B) ↔ M.HasWaveCondition N :=
   (HasIntersectionProperty.of_countable_nearlyFinitary hE
     hcnt).exists_isBase_indep_iff_hasWaveCondition
+
 /-- For nearly cofinitary matroids `M` and `N` on a countable common ground set `M.E = N.E`, `N`
 admits an `M`-independent base if and only if `M.HasWaveCondition N` holds. -/
 theorem exists_isBase_indep_iff_hasWaveCondition_of_countable_nearlyCofinitary
@@ -963,6 +980,7 @@ theorem exists_isBase_indep_iff_hasWaveCondition_of_countable_nearlyCofinitary
     (∃ B, N.IsBase B ∧ M.Indep B) ↔ M.HasWaveCondition N :=
   (HasIntersectionProperty.of_countable_nearlyCofinitary hE
     hcnt).exists_isBase_indep_iff_hasWaveCondition
+
 /-- **Countable nearly (co)finitary independent-base wave characterization**: if `M` and `N` share
 a countable ground set `M.E = N.E` and each of `M` and `N` is either nearly finitary or nearly
 cofinitary, then `N` admits an `M`-independent base if and only if `M.HasWaveCondition N` holds. -/

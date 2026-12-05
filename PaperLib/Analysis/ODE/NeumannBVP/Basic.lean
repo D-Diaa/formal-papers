@@ -240,38 +240,57 @@ instance instSMul : SMul ℝ (C2Interval a b E) where
         exact smul_sub_eq_integral_of_rel u.deriv_sub_eq_integral_secondDeriv' c x y }
 
 @[simp, grind =] theorem toContinuousMap_zero : (0 : C2Interval a b E).toContinuousMap = 0 := rfl
+
 @[simp, grind =] theorem derivMap_zero : (0 : C2Interval a b E).derivMap = 0 := rfl
+
 @[simp, grind =] theorem secondDerivMap_zero : (0 : C2Interval a b E).secondDerivMap = 0 := rfl
+
 @[simp, grind =] theorem toContinuousMap_add (u v : C2Interval a b E) :
     (u + v).toContinuousMap = u.toContinuousMap + v.toContinuousMap := rfl
+
 @[simp, grind =] theorem derivMap_add (u v : C2Interval a b E) :
     (u + v).derivMap = u.derivMap + v.derivMap := rfl
+
 @[simp, grind =] theorem secondDerivMap_add (u v : C2Interval a b E) :
     (u + v).secondDerivMap = u.secondDerivMap + v.secondDerivMap := rfl
+
 @[simp, grind =] theorem toContinuousMap_neg (u : C2Interval a b E) :
     (-u).toContinuousMap = -u.toContinuousMap := rfl
+
 @[simp, grind =] theorem derivMap_neg (u : C2Interval a b E) :
     (-u).derivMap = -u.derivMap := rfl
+
 @[simp, grind =] theorem secondDerivMap_neg (u : C2Interval a b E) :
     (-u).secondDerivMap = -u.secondDerivMap := rfl
+
 @[simp, grind =] theorem toContinuousMap_sub (u v : C2Interval a b E) :
     (u - v).toContinuousMap = u.toContinuousMap - v.toContinuousMap := rfl
+
 @[simp, grind =] theorem derivMap_sub (u v : C2Interval a b E) :
     (u - v).derivMap = u.derivMap - v.derivMap := rfl
+
 @[simp, grind =] theorem secondDerivMap_sub (u v : C2Interval a b E) :
     (u - v).secondDerivMap = u.secondDerivMap - v.secondDerivMap := rfl
+
 @[simp, grind =] theorem toContinuousMap_smul (c : ℝ) (u : C2Interval a b E) :
     (c • u).toContinuousMap = c • u.toContinuousMap := rfl
+
 @[simp, grind =] theorem derivMap_smul (c : ℝ) (u : C2Interval a b E) :
     (c • u).derivMap = c • u.derivMap := rfl
+
 @[simp, grind =] theorem secondDerivMap_smul (c : ℝ) (u : C2Interval a b E) :
     (c • u).secondDerivMap = c • u.secondDerivMap := rfl
+
 @[simp, grind =] theorem zero_apply (x : Set.Icc a b) : (0 : C2Interval a b E) x = 0 := rfl
+
 @[simp, grind =] theorem add_apply (u v : C2Interval a b E) (x : Set.Icc a b) :
     (u + v) x = u x + v x := rfl
+
 @[simp, grind =] theorem neg_apply (u : C2Interval a b E) (x : Set.Icc a b) : (-u) x = -u x := rfl
+
 @[simp, grind =] theorem sub_apply (u v : C2Interval a b E) (x : Set.Icc a b) :
     (u - v) x = u x - v x := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℝ) (u : C2Interval a b E) (x : Set.Icc a b) :
     (c • u) x = c • u x := rfl
 
@@ -319,29 +338,37 @@ instance instNormedSpace : NormedSpace ℝ (C2Interval a b E) where
 /-- Exact formula for the `C²` norm on `C2Interval a b E`. -/
 theorem norm_def (u : C2Interval a b E) :
     ‖u‖ = max ‖u.toContinuousMap‖ (max ‖u.derivMap‖ ‖u.secondDerivMap‖) := rfl
+
 /-- The supremum norm of `u` is bounded by `‖u‖`. -/
 theorem norm_toContinuousMap_le (u : C2Interval a b E) :
     ‖u.toContinuousMap‖ ≤ ‖u‖ := le_max_left _ _
+
 /-- The supremum norm of `u'` is bounded by `‖u‖`. -/
 theorem norm_derivMap_le (u : C2Interval a b E) : ‖u.derivMap‖ ≤ ‖u‖ :=
   (le_max_left _ _).trans (le_max_right _ _)
+
 /-- The supremum norm of `u''` is bounded by `‖u‖`. -/
 theorem norm_secondDerivMap_le (u : C2Interval a b E) : ‖u.secondDerivMap‖ ≤ ‖u‖ :=
   (le_max_right _ _).trans (le_max_right _ _)
+
 /-- Pointwise evaluation of `u` is bounded by `‖u‖`. -/
 theorem norm_apply_le (u : C2Interval a b E) (x : Set.Icc a b) : ‖u x‖ ≤ ‖u‖ :=
   (ContinuousMap.norm_coe_le_norm u.toContinuousMap x).trans u.norm_toContinuousMap_le
+
 /-- Pointwise evaluation of `u'` is bounded by `‖u‖`. -/
 theorem norm_derivMap_apply_le (u : C2Interval a b E) (x : Set.Icc a b) : ‖u.derivMap x‖ ≤ ‖u‖ :=
   (ContinuousMap.norm_coe_le_norm u.derivMap x).trans u.norm_derivMap_le
+
 /-- Pointwise evaluation of `u''` is bounded by `‖u‖`. -/
 theorem norm_secondDerivMap_apply_le (u : C2Interval a b E) (x : Set.Icc a b) :
     ‖u.secondDerivMap x‖ ≤ ‖u‖ :=
   (ContinuousMap.norm_coe_le_norm u.secondDerivMap x).trans u.norm_secondDerivMap_le
+
 /-- Characterization of norm bounds on `C2Interval a b E`. -/
 theorem norm_le_iff {u : C2Interval a b E} {C : ℝ} :
     ‖u‖ ≤ C ↔ ‖u.toContinuousMap‖ ≤ C ∧ ‖u.derivMap‖ ≤ C ∧ ‖u.secondDerivMap‖ ≤ C := by
   simp only [norm_def, max_le_iff]
+
 /-- The map `ODE.C2Interval.toTriple` is an isometry. -/
 theorem isometry_toTriple :
     Isometry (toTriple : C2Interval a b E →
@@ -402,11 +429,14 @@ def toContinuousMapL : C2Interval a b E →L[ℝ] C(Set.Icc a b, E) :=
   let L : C2Interval a b E →ₗ[ℝ] C(Set.Icc a b, E) :=
     { toFun := toContinuousMap, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   LinearMap.mkContinuous L 1 fun u ↦ by rw [one_mul]; exact u.norm_toContinuousMap_le
+
 /-- Defining formula for `ODE.C2Interval.toContinuousMapL`. -/
 theorem toContinuousMapL_def :
     (toContinuousMapL : C2Interval a b E → C(Set.Icc a b, E)) = toContinuousMap := rfl
+
 @[simp, grind =] theorem toContinuousMapL_apply (u : C2Interval a b E) :
     toContinuousMapL u = u.toContinuousMap := rfl
+
 /-- The operator norm of `ODE.C2Interval.toContinuousMapL` is at most `1`. -/
 theorem norm_toContinuousMapL_le :
     ‖(toContinuousMapL : C2Interval a b E →L[ℝ] C(Set.Icc a b, E))‖ ≤ 1 := by
@@ -417,9 +447,12 @@ def derivL : C2Interval a b E →L[ℝ] C(Set.Icc a b, E) :=
   let L : C2Interval a b E →ₗ[ℝ] C(Set.Icc a b, E) :=
     { toFun := derivMap, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   LinearMap.mkContinuous L 1 fun u ↦ by rw [one_mul]; exact u.norm_derivMap_le
+
 /-- Defining formula for `ODE.C2Interval.derivL`. -/
 theorem derivL_def : (derivL : C2Interval a b E → C(Set.Icc a b, E)) = derivMap := rfl
+
 @[simp, grind =] theorem derivL_apply (u : C2Interval a b E) : derivL u = u.derivMap := rfl
+
 /-- The operator norm of `ODE.C2Interval.derivL` is at most `1`. -/
 theorem norm_derivL_le : ‖(derivL : C2Interval a b E →L[ℝ] C(Set.Icc a b, E))‖ ≤ 1 := by
   rw [derivL]; exact LinearMap.mkContinuous_norm_le _ zero_le_one _
@@ -429,11 +462,14 @@ def secondDerivL : C2Interval a b E →L[ℝ] C(Set.Icc a b, E) :=
   let L : C2Interval a b E →ₗ[ℝ] C(Set.Icc a b, E) :=
     { toFun := secondDerivMap, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   LinearMap.mkContinuous L 1 fun u ↦ by rw [one_mul]; exact u.norm_secondDerivMap_le
+
 /-- Defining formula for `ODE.C2Interval.secondDerivL`. -/
 theorem secondDerivL_def :
     (secondDerivL : C2Interval a b E → C(Set.Icc a b, E)) = secondDerivMap := rfl
+
 @[simp, grind =] theorem secondDerivL_apply (u : C2Interval a b E) :
     secondDerivL u = u.secondDerivMap := rfl
+
 /-- The operator norm of `ODE.C2Interval.secondDerivL` is at most `1`. -/
 theorem norm_secondDerivL_le :
     ‖(secondDerivL : C2Interval a b E →L[ℝ] C(Set.Icc a b, E))‖ ≤ 1 := by
@@ -442,11 +478,14 @@ theorem norm_secondDerivL_le :
 /-- Pointwise evaluation `u ↦ u x` at `x ∈ [a, b]` as a continuous linear map. -/
 def evalCLM (x : Set.Icc a b) : C2Interval a b E →L[ℝ] E :=
   (ContinuousMap.evalCLM ℝ x).comp toContinuousMapL
+
 /-- Defining formula for `ODE.C2Interval.evalCLM`. -/
 theorem evalCLM_def (x : Set.Icc a b) :
     evalCLM (E := E) x = (ContinuousMap.evalCLM ℝ x).comp toContinuousMapL := rfl
+
 @[simp, grind =] theorem evalCLM_apply (x : Set.Icc a b) (u : C2Interval a b E) :
     evalCLM x u = u x := rfl
+
 /-- The operator norm of `ODE.C2Interval.evalCLM x` is at most `1`. -/
 theorem norm_evalCLM_le (x : Set.Icc a b) : ‖evalCLM (E := E) x‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
@@ -456,11 +495,14 @@ theorem norm_evalCLM_le (x : Set.Icc a b) : ‖evalCLM (E := E) x‖ ≤ 1 :=
 linear map. -/
 def derivEvalCLM (x : Set.Icc a b) : C2Interval a b E →L[ℝ] E :=
   (ContinuousMap.evalCLM ℝ x).comp derivL
+
 /-- Defining formula for `ODE.C2Interval.derivEvalCLM`. -/
 theorem derivEvalCLM_def (x : Set.Icc a b) :
     derivEvalCLM (E := E) x = (ContinuousMap.evalCLM ℝ x).comp derivL := rfl
+
 @[simp, grind =] theorem derivEvalCLM_apply (x : Set.Icc a b) (u : C2Interval a b E) :
     derivEvalCLM x u = u.derivMap x := rfl
+
 /-- The operator norm of `ODE.C2Interval.derivEvalCLM x` is at most `1`. -/
 theorem norm_derivEvalCLM_le (x : Set.Icc a b) : ‖derivEvalCLM (E := E) x‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
@@ -470,14 +512,17 @@ theorem norm_derivEvalCLM_le (x : Set.Icc a b) : ‖derivEvalCLM (E := E) x‖ �
 def neumannBCL (hab : a ≤ b) : C2Interval a b E →L[ℝ] E × E :=
   (derivEvalCLM ⟨a, Set.left_mem_Icc.mpr hab⟩).prod
     (derivEvalCLM ⟨b, Set.right_mem_Icc.mpr hab⟩)
+
 /-- Defining formula for `ODE.C2Interval.neumannBCL`. -/
 theorem neumannBCL_def (hab : a ≤ b) :
     neumannBCL (E := E) hab =
       (derivEvalCLM ⟨a, Set.left_mem_Icc.mpr hab⟩).prod
         (derivEvalCLM ⟨b, Set.right_mem_Icc.mpr hab⟩) := rfl
+
 @[simp, grind =] theorem neumannBCL_apply (hab : a ≤ b) (u : C2Interval a b E) :
     neumannBCL hab u =
       (u.derivMap ⟨a, Set.left_mem_Icc.mpr hab⟩, u.derivMap ⟨b, Set.right_mem_Icc.mpr hab⟩) := rfl
+
 /-- The operator norm of `ODE.C2Interval.neumannBCL` is at most `1`. -/
 theorem norm_neumannBCL_le (hab : a ≤ b) : ‖neumannBCL (E := E) hab‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
@@ -497,15 +542,21 @@ def constL : E →L[ℝ] C2Interval a b E :=
     rw [one_mul, norm_le_iff]
     refine ⟨(ContinuousMap.norm_le _ (norm_nonneg c)).2 fun _ ↦ le_rfl, ?_, ?_⟩ <;>
     · change ‖(0 : C(Set.Icc a b, E))‖ ≤ ‖c‖; simp [norm_nonneg]
+
 /-- Defining formula for `ODE.C2Interval.constL`. -/
 theorem constL_def (c : E) : (constL (a := a) (b := b) c : Set.Icc a b → E) = fun _ ↦ c := rfl
+
 @[simp, grind =] theorem constL_apply (c : E) (x : Set.Icc a b) :
     constL (a := a) (b := b) c x = c := rfl
+
 @[simp, grind =] theorem toContinuousMap_constL (c : E) :
     (constL (a := a) (b := b) c).toContinuousMap = ContinuousMap.const (Set.Icc a b) c := rfl
+
 @[simp, grind =] theorem derivMap_constL (c : E) : (constL (a := a) (b := b) c).derivMap = 0 := rfl
+
 @[simp, grind =] theorem secondDerivMap_constL (c : E) :
     (constL (a := a) (b := b) c).secondDerivMap = 0 := rfl
+
 /-- The operator norm of `ODE.C2Interval.constL` is at most `1`. -/
 theorem norm_constL_le : ‖(constL (a := a) (b := b) : E →L[ℝ] C2Interval a b E)‖ ≤ 1 := by
   rw [constL]; exact LinearMap.mkContinuous_norm_le _ zero_le_one _
@@ -556,11 +607,13 @@ def mkOfHasDerivWithinAt [CompleteSpace E] {f f' f'' : ℝ → E}
     (hf' : ∀ t ∈ Set.Icc a b, HasDerivWithinAt f' (f'' t) (Set.Icc a b) t)
     (hf''_cont : ContinuousOn f'' (Set.Icc a b)) (x : Set.Icc a b) :
     mkOfHasDerivWithinAt hf hf' hf''_cont x = f x := rfl
+
 @[simp, grind =] theorem derivMap_mkOfHasDerivWithinAt_apply [CompleteSpace E] {f f' f'' : ℝ → E}
     (hf : ∀ t ∈ Set.Icc a b, HasDerivWithinAt f (f' t) (Set.Icc a b) t)
     (hf' : ∀ t ∈ Set.Icc a b, HasDerivWithinAt f' (f'' t) (Set.Icc a b) t)
     (hf''_cont : ContinuousOn f'' (Set.Icc a b)) (x : Set.Icc a b) :
     (mkOfHasDerivWithinAt hf hf' hf''_cont).derivMap x = f' x := rfl
+
 @[simp, grind =] theorem secondDerivMap_mkOfHasDerivWithinAt_apply [CompleteSpace E]
     {f f' f'' : ℝ → E} (hf : ∀ t ∈ Set.Icc a b, HasDerivWithinAt f (f' t) (Set.Icc a b) t)
     (hf' : ∀ t ∈ Set.Icc a b, HasDerivWithinAt f' (f'' t) (Set.Icc a b) t)
@@ -582,9 +635,11 @@ def mkOfContDiffOn [CompleteSpace E] (hab : a < b) {f : ℝ → E}
 @[simp, grind =] theorem mkOfContDiffOn_apply [CompleteSpace E] (hab : a < b) {f : ℝ → E}
     (hf : ContDiffOn ℝ 2 f (Set.Icc a b)) (x : Set.Icc a b) :
     mkOfContDiffOn hab hf x = f x := rfl
+
 @[simp, grind =] theorem derivMap_mkOfContDiffOn_apply [CompleteSpace E] (hab : a < b) {f : ℝ → E}
     (hf : ContDiffOn ℝ 2 f (Set.Icc a b)) (x : Set.Icc a b) :
     (mkOfContDiffOn hab hf).derivMap x = derivWithin f (Set.Icc a b) x := rfl
+
 @[simp, grind =] theorem secondDerivMap_mkOfContDiffOn_apply [CompleteSpace E] (hab : a < b)
     {f : ℝ → E} (hf : ContDiffOn ℝ 2 f (Set.Icc a b)) (x : Set.Icc a b) :
     (mkOfContDiffOn hab hf).secondDerivMap x = iteratedDerivWithin 2 f (Set.Icc a b) x := rfl
@@ -759,11 +814,14 @@ def cosineMode (a b : ℝ) (_hab : a < b) (m : ℕ) (c : E) : C2Interval a b E :
 /-- Defining formula for `ODE.C2Interval.cosineMode`. -/
 theorem cosineMode_def (hab : a < b) (m : ℕ) (c : E) (x : Set.Icc a b) :
     cosineMode a b hab m c x = Real.cos ((m : ℝ) * π * ((x : ℝ) - a) / (b - a)) • c := rfl
+
 @[simp, grind =] theorem cosineMode_apply (hab : a < b) (m : ℕ) (c : E) (x : Set.Icc a b) :
     cosineMode a b hab m c x = Real.cos ((m : ℝ) * π * ((x : ℝ) - a) / (b - a)) • c := rfl
+
 @[simp, grind =] theorem derivMap_cosineMode_apply (hab : a < b) (m : ℕ) (c : E)
     (x : Set.Icc a b) : (cosineMode a b hab m c).derivMap x =
       (-(((m : ℝ) * π / (b - a)) * Real.sin ((m : ℝ) * π * ((x : ℝ) - a) / (b - a)))) • c := rfl
+
 @[simp, grind =] theorem secondDerivMap_cosineMode_apply (hab : a < b) (m : ℕ) (c : E)
     (x : Set.Icc a b) : (cosineMode a b hab m c).secondDerivMap x =
       (-(((m : ℝ) * π / (b - a)) ^ 2 * Real.cos ((m : ℝ) * π * ((x : ℝ) - a) / (b - a)))) • c :=
@@ -984,10 +1042,13 @@ def witnessLinear : C2Interval 0 1 ℝ :=
 
 /-- Defining formula for `ODE.C2Interval.witnessLinear`. -/
 theorem witnessLinear_def (x : Set.Icc (0 : ℝ) 1) : witnessLinear x = (x : ℝ) := rfl
+
 @[simp, grind =] theorem witnessLinear_apply (x : Set.Icc (0 : ℝ) 1) :
     witnessLinear x = (x : ℝ) := rfl
+
 @[simp, grind =] theorem derivMap_witnessLinear_apply (x : Set.Icc (0 : ℝ) 1) :
     witnessLinear.derivMap x = 1 := rfl
+
 @[simp, grind =] theorem secondDerivMap_witnessLinear_apply (x : Set.Icc (0 : ℝ) 1) :
     witnessLinear.secondDerivMap x = 0 := rfl
 

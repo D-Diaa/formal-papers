@@ -529,23 +529,35 @@ instance instMonoidalCategoryStruct : MonoidalCategoryStruct (Monad.Algebra T) w
         OplaxMonoidal.right_unitality_hom_assoc])
 
 @[simp] lemma tensorObj_A (X Y : Monad.Algebra T) : (X ⊗ Y).A = X.A ⊗ Y.A := rfl
+
 @[simp] lemma tensorObj_a (X Y : Monad.Algebra T) :
     (X ⊗ Y).a = OplaxMonoidal.δ (T : C ⥤ C) X.A Y.A ≫ (X.a ⊗ₘ Y.a) := rfl
+
 @[simp] lemma tensorUnit_A : (𝟙_ (Monad.Algebra T)).A = 𝟙_ C := rfl
+
 @[simp] lemma tensorUnit_a : (𝟙_ (Monad.Algebra T)).a = OplaxMonoidal.η (T : C ⥤ C) := rfl
+
 @[simp] lemma tensorHom_f {X₁ Y₁ X₂ Y₂ : Monad.Algebra T} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
     (f ⊗ₘ g).f = f.f ⊗ₘ g.f := rfl
+
 @[simp] lemma whiskerLeft_f (X : Monad.Algebra T) {Y₁ Y₂ : Monad.Algebra T} (g : Y₁ ⟶ Y₂) :
     (X ◁ g).f = X.A ◁ g.f := rfl
+
 @[simp] lemma whiskerRight_f {X₁ X₂ : Monad.Algebra T} (f : X₁ ⟶ X₂) (Y : Monad.Algebra T) :
     (f ▷ Y).f = f.f ▷ Y.A := rfl
+
 @[simp] lemma associator_hom_f (X Y Z : Monad.Algebra T) :
     (α_ X Y Z).hom.f = (α_ X.A Y.A Z.A).hom := rfl
+
 @[simp] lemma associator_inv_f (X Y Z : Monad.Algebra T) :
     (α_ X Y Z).inv.f = (α_ X.A Y.A Z.A).inv := rfl
+
 @[simp] lemma leftUnitor_hom_f (X : Monad.Algebra T) : (λ_ X).hom.f = (λ_ X.A).hom := rfl
+
 @[simp] lemma leftUnitor_inv_f (X : Monad.Algebra T) : (λ_ X).inv.f = (λ_ X.A).inv := rfl
+
 @[simp] lemma rightUnitor_hom_f (X : Monad.Algebra T) : (ρ_ X).hom.f = (ρ_ X.A).hom := rfl
+
 @[simp] lemma rightUnitor_inv_f (X : Monad.Algebra T) : (ρ_ X).inv.f = (ρ_ X.A).inv := rfl
 
 /-- Inducing data witnessing that `Monad.forget T : Monad.Algebra T ⥤ C` strictly preserves all
@@ -582,9 +594,12 @@ instance instMonoidalForget : (Monad.forget T).Monoidal :=
       right_unitality := fun _ ↦ by simp }
 
 @[simp] lemma forget_ε : LaxMonoidal.ε (Monad.forget T) = 𝟙 (𝟙_ C) := rfl
+
 @[simp] lemma forget_η : OplaxMonoidal.η (Monad.forget T) = 𝟙 (𝟙_ C) := rfl
+
 @[simp] lemma forget_μ (X Y : Monad.Algebra T) :
     LaxMonoidal.μ (Monad.forget T) X Y = 𝟙 (X.A ⊗ Y.A) := rfl
+
 @[simp] lemma forget_δ (X Y : Monad.Algebra T) :
     OplaxMonoidal.δ (Monad.forget T) X Y = 𝟙 (X.A ⊗ Y.A) := rfl
 
@@ -601,6 +616,7 @@ instance instOplaxMonoidalFree : (Monad.free T).OplaxMonoidal where
   oplax_right_unitality X := by ext; exact OplaxMonoidal.oplax_right_unitality (T : C ⥤ C) X
 
 @[simp] lemma free_η_f : (OplaxMonoidal.η (Monad.free T)).f = OplaxMonoidal.η (T : C ⥤ C) := rfl
+
 @[simp] lemma free_δ_f (X Y : C) :
     (OplaxMonoidal.δ (Monad.free T) X Y).f = OplaxMonoidal.δ (T : C ⥤ C) X Y := rfl
 
@@ -674,9 +690,12 @@ instance instMonoidalComparison : (Monad.comparison adj).Monoidal :=
       right_unitality := fun X ↦ by ext; exact LaxMonoidal.right_unitality G X }
 
 @[simp] lemma comparison_ε_f : (LaxMonoidal.ε (Monad.comparison adj)).f = LaxMonoidal.ε G := rfl
+
 @[simp] lemma comparison_η_f : (OplaxMonoidal.η (Monad.comparison adj)).f = OplaxMonoidal.η G := rfl
+
 @[simp] lemma comparison_μ_f (X Y : D) :
     (LaxMonoidal.μ (Monad.comparison adj) X Y).f = LaxMonoidal.μ G X Y := rfl
+
 @[simp] lemma comparison_δ_f (X Y : D) :
     (OplaxMonoidal.δ (Monad.comparison adj) X Y).f = OplaxMonoidal.δ G X Y := rfl
 

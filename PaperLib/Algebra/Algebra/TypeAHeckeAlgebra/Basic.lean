@@ -868,8 +868,11 @@ end StrandReflectionAndLowStrand
 section Witnesses
 
 private theorem s0 : BraidGroup.strand (n := 3) (0 : Fin 2) = 0 := Fin.ext (by simp)
+
 private theorem s0' : BraidGroup.strandSucc (n := 3) (0 : Fin 2) = 1 := Fin.ext (by simp)
+
 private theorem s1 : BraidGroup.strand (n := 3) (1 : Fin 2) = 1 := Fin.ext (by simp)
+
 private theorem s1' : BraidGroup.strandSucc (n := 3) (1 : Fin 2) = 2 := Fin.ext (by simp)
 
 /-- Over `ℤ` at `q = 1` on `2` strands, the index and sign scalar characters are distinct. -/

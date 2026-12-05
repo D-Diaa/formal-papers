@@ -88,13 +88,18 @@ public instance instGroup : Group (UpperTriGroup R χ) where
       _ = 0 := by rw [hmul]; ring) (inv_mul_cancel _)
 
 @[simp, grind =] public theorem upper_one : (1 : UpperTriGroup R χ).upper = 0 := rfl
+
 @[simp, grind =] public theorem diag_one : (1 : UpperTriGroup R χ).diag = 1 := rfl
+
 @[simp, grind =] public theorem upper_mul (x y : UpperTriGroup R χ) :
     (x * y).upper = x.upper * (χ y.diag : R) + y.upper := rfl
+
 @[simp, grind =] public theorem diag_mul (x y : UpperTriGroup R χ) :
     (x * y).diag = x.diag * y.diag := rfl
+
 @[simp, grind =] public theorem upper_inv (x : UpperTriGroup R χ) :
     x⁻¹.upper = -(x.upper * (χ x.diag⁻¹ : R)) := rfl
+
 @[simp, grind =] public theorem diag_inv (x : UpperTriGroup R χ) : x⁻¹.diag = x.diag⁻¹ := rfl
 
 /-- Canonical embedding of the inertial/diagonal subgroup `H ↪ UpperTriGroup R χ`. -/
@@ -104,6 +109,7 @@ public instance instGroup : Group (UpperTriGroup R χ) where
   map_mul' _ _ := UpperTriGroup.ext (by simp) rfl
 
 @[simp, grind =] public theorem diagHom_upper (u : H) : (diagHom (χ := χ) u).upper = 0 := rfl
+
 @[simp, grind =] public theorem diagHom_diag (u : H) : (diagHom (χ := χ) u).diag = u := rfl
 
 /-- Canonical embedding of the abelian normal subgroup `R × {1} ↪ UpperTriGroup R χ`. -/
@@ -117,6 +123,7 @@ public instance instGroup : Group (UpperTriGroup R χ) where
 
 @[simp, grind =] public theorem normalHom_upper (r : Multiplicative R) :
     (normalHom (χ := χ) r).upper = Multiplicative.toAdd r := rfl
+
 @[simp, grind =] public theorem normalHom_diag (r : Multiplicative R) :
     (normalHom (χ := χ) r).diag = 1 := rfl
 
@@ -133,10 +140,13 @@ public instance instGroup : Group (UpperTriGroup R χ) where
 
 @[simp, grind =] public theorem mkGMA_val_inl_inl (a b d : R) (i j : Fin 1) :
     (mkGMA a b d : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) R) (Sum.inl i) (Sum.inl j) = a := rfl
+
 @[simp, grind =] public theorem mkGMA_val_inl_inr (a b d : R) (i j : Fin 1) :
     (mkGMA a b d : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) R) (Sum.inl i) (Sum.inr j) = b := rfl
+
 @[simp, grind =] public theorem mkGMA_val_inr_inl (a b d : R) (i j : Fin 1) :
     (mkGMA a b d : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) R) (Sum.inr i) (Sum.inl j) = 0 := rfl
+
 @[simp, grind =] public theorem mkGMA_val_inr_inr (a b d : R) (i j : Fin 1) :
     (mkGMA a b d : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) R) (Sum.inr i) (Sum.inr j) = d := rfl
 
@@ -476,6 +486,7 @@ public noncomputable def upperTriLoc.{u} (R : Type u) [CommRing R] {H : Type u} 
 @[simp] public theorem upperTriLoc_diag.{u} (R : Type u) [CommRing R] {H : Type u} [Group H]
     (χ : H →* Rˣ) : upperTriLoc R χ .diag = cohomPullbackLinearMap R (diagHom (χ := χ)) _ := by
   unfold upperTriLoc; rfl
+
 @[simp] public theorem upperTriLoc_normal.{u} (R : Type u) [CommRing R] {H : Type u} [Group H]
     (χ : H →* Rˣ) :
     upperTriLoc R χ .normal = cohomPullbackLinearMap R (normalHom (χ := χ)) _ := by
@@ -493,6 +504,7 @@ public noncomputable def upperTriSelmerStructure.{u} (R : Type u) [CommRing R] {
     {H : Type u} [Group H] (χ : H →* Rˣ) :
     (upperTriSelmerStructure R χ).localCond .diag = ⊥ := by
   unfold upperTriSelmerStructure; rfl
+
 @[simp] public theorem upperTriSelmerStructure_localCond_normal.{u} (R : Type u) [CommRing R]
     {H : Type u} [Group H] (χ : H →* Rˣ) :
     (upperTriSelmerStructure R χ).localCond .normal = normalLinearH1 (R := R) (χ := χ) := by

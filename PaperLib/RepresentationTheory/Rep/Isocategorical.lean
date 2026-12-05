@@ -114,6 +114,7 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C]
 /-- Underlying forward morphism of `CategoryTheory.Center.mkIsoOfIso`. -/
 @[simp, grind =] theorem mkIsoOfIso_hom_f {X Y : Center C} (i : X.1 ≅ Y.1) (comm) :
     (mkIsoOfIso i comm).hom.f = i.hom := rfl
+
 /-- Underlying inverse morphism of `CategoryTheory.Center.mkIsoOfIso`. -/
 @[simp, grind =] theorem mkIsoOfIso_inv_f {X Y : Center C} (i : X.1 ≅ Y.1) (comm) :
     (mkIsoOfIso i comm).inv.f = i.inv := rfl
@@ -322,6 +323,7 @@ noncomputable instance instMonoidalMapEquivFunctor : (mapEquivFunctor E).Monoida
 
 /-- Underlying unit constraint morphism of `CategoryTheory.Center.mapEquivFunctor`. -/
 @[simp, grind =] theorem mapEquivFunctor_ε_f : (ε (mapEquivFunctor E)).f = ε E.functor := rfl
+
 /-- Underlying tensor constraint morphism of `CategoryTheory.Center.mapEquivFunctor`. -/
 @[simp, grind =] theorem mapEquivFunctor_μ_f (X Y : Center C) :
     (μ (mapEquivFunctor E) X Y).f = μ E.functor X.1 Y.1 := rfl
@@ -407,6 +409,7 @@ theorem mapEquivalence_def : (mapEquivalence E).functor = mapEquivFunctor E ∧
 /-- Underlying unit isomorphism component of `CategoryTheory.Center.mapEquivalence`. -/
 @[simp, grind =] theorem mapEquivalence_unitIso_hom_app_f (X : Center C) :
     ((mapEquivalence E).unitIso.hom.app X).f = (E.unitIso.app X.1).hom := rfl
+
 /-- Underlying counit isomorphism component of `CategoryTheory.Center.mapEquivalence`. -/
 @[simp, grind =] theorem mapEquivalence_counitIso_hom_app_f (Y : Center D) :
     ((mapEquivalence E).counitIso.hom.app Y).f = (E.counitIso.app Y.1).hom := rfl
@@ -414,6 +417,7 @@ theorem mapEquivalence_def : (mapEquivalence E).functor = mapEquivFunctor E ∧
 /-- Strong monoidal structure on `(CategoryTheory.Center.mapEquivalence E).functor`. -/
 noncomputable instance instMonoidalMapEquivalenceFunctor :
     (mapEquivalence E).functor.Monoidal := instMonoidalMapEquivFunctor E
+
 /-- Braided monoidal functor structure on `(CategoryTheory.Center.mapEquivalence E).functor`. -/
 noncomputable instance instBraidedMapEquivalenceFunctor :
     (mapEquivalence E).functor.Braided := instBraidedMapEquivFunctor E
@@ -477,6 +481,7 @@ theorem resEquiv_def (φ : G ≃* H) : resEquiv R φ = Action.resEquiv (FGModule
 /-- Forward functor of `FDRep.resEquiv`. -/
 @[simp, grind =] theorem resEquiv_functor (φ : G ≃* H) :
     (resEquiv R φ).functor = Action.res (FGModuleCat.{u} R) φ.toMonoidHom := rfl
+
 /-- Inverse functor of `FDRep.resEquiv`. -/
 @[simp, grind =] theorem resEquiv_inverse (φ : G ≃* H) :
     (resEquiv R φ).inverse = Action.res (FGModuleCat.{u} R) φ.symm.toMonoidHom := rfl
@@ -484,9 +489,11 @@ theorem resEquiv_def (φ : G ≃* H) : resEquiv R φ = Action.resEquiv (FGModule
 /-- Additivity of `(FDRep.resEquiv R φ).functor`. -/
 instance instAdditiveResEquivFunctor (φ : G ≃* H) : (resEquiv R φ).functor.Additive :=
   inferInstanceAs (Action.res (FGModuleCat.{u} R) φ.toMonoidHom).Additive
+
 /-- `R`-linearity of `(FDRep.resEquiv R φ).functor`. -/
 instance instLinearResEquivFunctor (φ : G ≃* H) : (resEquiv R φ).functor.Linear R :=
   inferInstanceAs ((Action.res (FGModuleCat.{u} R) φ.toMonoidHom).Linear R)
+
 /-- Strong monoidal structure on `(FDRep.resEquiv R φ).functor`. -/
 instance instMonoidalResEquivFunctor (φ : G ≃* H) : (resEquiv R φ).functor.Monoidal :=
   Action.instMonoidalRes (V := FGModuleCat.{u} R) φ.toMonoidHom

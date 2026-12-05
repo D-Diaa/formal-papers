@@ -55,6 +55,7 @@ def rectGridPrefixEmb (m : ℕ) : rectGridGraph 2 m ↪g rectGridGraph 2 (m + 1)
 /-- Definitional unfolding of `Combinatorics.Grid.rectGridPrefixEmb`. -/
 lemma rectGridPrefixEmb_def (m : ℕ) (u : Fin 2 × Fin m) :
     rectGridPrefixEmb m u = (u.1, u.2.castSucc) := rfl
+
 /-- Evaluation of `Combinatorics.Grid.rectGridPrefixEmb`. -/
 @[simp, grind =] lemma rectGridPrefixEmb_apply (m : ℕ) (u : Fin 2 × Fin m) :
     rectGridPrefixEmb m u = (u.1, u.2.castSucc) := rfl
@@ -78,6 +79,7 @@ def rectGridRowSwap (m : ℕ) : rectGridGraph 2 m ≃g rectGridGraph 2 m where
 /-- Definitional unfolding of `Combinatorics.Grid.rectGridRowSwap`. -/
 lemma rectGridRowSwap_def (m : ℕ) (u : Fin 2 × Fin m) :
     rectGridRowSwap m u = (Equiv.swap (0 : Fin 2) 1 u.1, u.2) := rfl
+
 /-- Evaluation of `Combinatorics.Grid.rectGridRowSwap`. -/
 @[simp, grind =] lemma rectGridRowSwap_apply (m : ℕ) (u : Fin 2 × Fin m) :
     rectGridRowSwap m u = (Equiv.swap (0 : Fin 2) 1 u.1, u.2) := rfl
@@ -88,6 +90,7 @@ lemma rectGridRowSwap_def (m : ℕ) (u : Fin 2 × Fin m) :
   ext ⟨i, j⟩
   · fin_cases i <;> rfl
   · rfl
+
 /-- Inverse evaluation of `Combinatorics.Grid.rectGridRowSwap`. -/
 @[grind =] lemma rectGridRowSwap_symm_apply (m : ℕ) (u : Fin 2 × Fin m) :
     (rectGridRowSwap m).symm u = rectGridRowSwap m u := by rw [rectGridRowSwap_symm]

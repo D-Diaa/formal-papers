@@ -80,15 +80,21 @@ variable (f : L₁ →ₗ⁅R⁆ L₂)
 
 instance instAddCommGroup [AddCommGroup V] : AddCommGroup (Pullback f V) :=
   inferInstanceAs (AddCommGroup V)
+
 instance instModule [AddCommGroup V] [Module R V] : Module R (Pullback f V) :=
   inferInstanceAs (Module R V)
+
 instance instLieRingModule [AddCommGroup V] [LieRingModule L₂ V] :
     LieRingModule L₁ (Pullback f V) := LieRingModule.compLieHom V f
+
 instance instLieModule [AddCommGroup V] [Module R V] [LieRingModule L₂ V] [LieModule R L₂ V] :
     LieModule R L₁ (Pullback f V) := LieModule.compLieHom V f
+
 instance instModuleFinite [AddCommGroup V] [Module R V] [Module.Finite R V] :
     Module.Finite R (Pullback f V) := inferInstanceAs (Module.Finite R V)
+
 instance instNontrivial [Nontrivial V] : Nontrivial (Pullback f V) := inferInstanceAs (Nontrivial V)
+
 instance instIsTrivial [AddCommGroup V] [LieRingModule L₂ V] [IsTrivial L₂ V] :
     IsTrivial L₁ (Pullback f V) where trivial x v := IsTrivial.trivial (L := L₂) (M := V) (f x) v
 
@@ -96,12 +102,14 @@ variable [AddCommGroup V] [Module R V]
 
 /-- The canonical `R`-linear equivalence identifying `Pullback f V` with `V`. -/
 def equiv : Pullback f V ≃ₗ[R] V := LinearEquiv.refl R V
+
 theorem equiv_def : equiv f = (LinearEquiv.refl R V : Pullback f V ≃ₗ[R] V) := by rfl
 
 variable [LieRingModule L₂ V]
 
 @[simp, grind =] theorem equiv_lie (x : L₁) (v : Pullback f V) :
     equiv f ⁅x, v⁆ = ⁅f x, equiv f v⁆ := by rfl
+
 @[simp, grind =] theorem lie_equiv_symm (x : L₁) (v : V) :
     ⁅x, (equiv f).symm v⁆ = (equiv f).symm ⁅f x, v⁆ := by rfl
 
@@ -128,6 +136,7 @@ def congr (e : V ≃ₗ⁅R,L₂⁆ W) : Pullback f V ≃ₗ⁅R,L₁⁆ Pullbac
 
 @[simp, grind =] theorem congr_apply (e : V ≃ₗ⁅R,L₂⁆ W) (v : Pullback f V) :
     equiv f (congr f e v) = e (equiv f v) := by rfl
+
 @[simp, grind =] theorem congr_symm_apply (e : V ≃ₗ⁅R,L₂⁆ W) (w : Pullback f W) :
     equiv f ((congr f e).symm w) = e.symm (equiv f w) := by rfl
 
@@ -181,6 +190,7 @@ def equivOfLieEquiv (e : L₁ ≃ₗ⁅R⁆ L₂) :
 @[simp, grind =] theorem equivOfLieEquiv_apply (e : L₁ ≃ₗ⁅R⁆ L₂)
     (v : Pullback e.symm.toLieHom (Pullback e.toLieHom V)) :
     equivOfLieEquiv e v = equiv e.toLieHom (equiv e.symm.toLieHom v) := by rfl
+
 @[simp, grind =] theorem equivOfLieEquiv_symm_apply (e : L₁ ≃ₗ⁅R⁆ L₂) (v : V) :
     (equivOfLieEquiv (V := V) e).symm v =
       (equiv e.symm.toLieHom).symm ((equiv e.toLieHom).symm v) := by rfl
@@ -202,13 +212,16 @@ module structure `⁅(x₁, x₂), v₁ ⊗ v₂⁆ = ⁅x₁, v₁⁆ ⊗ v₂ 
 namespace ExtTensor
 instance instAddCommGroup : AddCommGroup (ExtTensor R V₁ V₂) :=
   inferInstanceAs (AddCommGroup (V₁ ⊗[R] V₂))
+
 instance instModule : Module R (ExtTensor R V₁ V₂) := inferInstanceAs (Module R (V₁ ⊗[R] V₂))
+
 instance instModuleFinite [Module.Finite R V₁] [Module.Finite R V₂] :
     Module.Finite R (ExtTensor R V₁ V₂) := inferInstanceAs (Module.Finite R (V₁ ⊗[R] V₂))
 end ExtTensor
 
 /-- The canonical `R`-linear equivalence identifying `ExtTensor R V₁ V₂` with `V₁ ⊗[R] V₂`. -/
 def equivTensorProduct : ExtTensor R V₁ V₂ ≃ₗ[R] V₁ ⊗[R] V₂ := LinearEquiv.refl R (V₁ ⊗[R] V₂)
+
 theorem equivTensorProduct_def : equivTensorProduct R V₁ V₂ =
     (LinearEquiv.refl R (V₁ ⊗[R] V₂) : ExtTensor R V₁ V₂ ≃ₗ[R] V₁ ⊗[R] V₂) := by rfl
 
@@ -224,8 +237,10 @@ def extTmul : V₁ →ₗ[R] V₂ →ₗ[R] ExtTensor R V₁ V₂ :=
 
 theorem extTmul_def (v₁ : V₁) (v₂ : V₂) :
     extTmul R v₁ v₂ = (equivTensorProduct R V₁ V₂).symm (v₁ ⊗ₜ[R] v₂) := by rfl
+
 @[simp, grind =] theorem equivTensorProduct_extTmul (v₁ : V₁) (v₂ : V₂) :
     equivTensorProduct R V₁ V₂ (extTmul R v₁ v₂) = v₁ ⊗ₜ[R] v₂ := by rfl
+
 @[simp, grind =] theorem equivTensorProduct_symm_tmul (v₁ : V₁) (v₂ : V₂) :
     (equivTensorProduct R V₁ V₂).symm (v₁ ⊗ₜ[R] v₂) = extTmul R v₁ v₂ := by rfl
 
@@ -258,6 +273,7 @@ variable {R V₁ V₂}
 
 theorem lift_def {W : Type*} [AddCommGroup W] [Module R W] (f : V₁ →ₗ[R] V₂ →ₗ[R] W) :
     lift R V₁ V₂ f = (TensorProduct.lift f).comp (equivTensorProduct R V₁ V₂).toLinearMap := by rfl
+
 @[simp, grind =] theorem lift_extTmul {W : Type*} [AddCommGroup W] [Module R W]
     (f : V₁ →ₗ[R] V₂ →ₗ[R] W) (v₁ : V₁) (v₂ : V₂) :
     lift R V₁ V₂ f (extTmul R v₁ v₂) = f v₁ v₂ := by rfl
@@ -424,6 +440,7 @@ def congr (e₁ : V₁ ≃ₗ⁅R,L₁⁆ W₁) (e₂ : V₂ ≃ₗ⁅R,L₂⁆ 
 
 @[simp, grind =] theorem congr_extTmul (e₁ : V₁ ≃ₗ⁅R,L₁⁆ W₁) (e₂ : V₂ ≃ₗ⁅R,L₂⁆ W₂)
     (v₁ : V₁) (v₂ : V₂) : congr e₁ e₂ (extTmul R v₁ v₂) = extTmul R (e₁ v₁) (e₂ v₂) := by rfl
+
 @[simp, grind =] theorem congr_symm_extTmul (e₁ : V₁ ≃ₗ⁅R,L₁⁆ W₁) (e₂ : V₂ ≃ₗ⁅R,L₂⁆ W₂)
     (w₁ : W₁) (w₂ : W₂) :
     (congr e₁ e₂).symm (extTmul R w₁ w₂) = extTmul R (e₁.symm w₁) (e₂.symm w₂) := by rfl
@@ -806,8 +823,10 @@ namespace ProdIntertwiner
 
 instance instAddCommGroup : AddCommGroup (ProdIntertwiner R L₁ L₂ W V) :=
   inferInstanceAs (AddCommGroup (W →ₗ⁅R,L₁⁆ Pullback (LieHom.inl R L₁ L₂) V))
+
 instance instModule [LieModule R (L₁ × L₂) V] : Module R (ProdIntertwiner R L₁ L₂ W V) :=
   inferInstanceAs (Module R (W →ₗ⁅R,L₁⁆ Pullback (LieHom.inl R L₁ L₂) V))
+
 /-- The canonical `R`-linear equivalence identifying `ProdIntertwiner R L₁ L₂ W V` with
 `W →ₗ⁅R,L₁⁆ Pullback (LieHom.inl R L₁ L₂) V`. -/
 def equiv [LieModule R (L₁ × L₂) V] :
@@ -1164,9 +1183,11 @@ namespace IterExtTensor
 instance instAddCommGroup {R : Type u} [CommRing R] {m : ℕ} (V : Fin m → Type w)
     [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)] : AddCommGroup (IterExtTensor R V) :=
   (iterExtTensorBundle R V).2.1
+
 instance instModule {R : Type u} [CommRing R] {m : ℕ} (V : Fin m → Type w)
     [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)] : Module R (IterExtTensor R V) :=
   (iterExtTensorBundle R V).2.2
+
 instance instModuleFinite {R : Type u} [CommRing R] :
     ∀ {m : ℕ} (V : Fin m → Type w) [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]
       [∀ i, Module.Finite R (V i)], Module.Finite R (IterExtTensor R V)
@@ -1205,6 +1226,7 @@ noncomputable instance instLieRingModule {R : Type u} [CommRing R] {m : ℕ} {L 
     (V : Fin m → Type w) [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]
     [∀ i, LieRingModule (L i) (V i)] [∀ i, LieModule R (L i) (V i)] :
     LieRingModule (∀ i, L i) (IterExtTensor R V) := (lieModuleBundle L V).1
+
 instance instLieModule {R : Type u} [CommRing R] {m : ℕ} {L : Fin m → Type v}
     [∀ i, LieRing (L i)] [∀ i, LieAlgebra R (L i)]
     (V : Fin m → Type w) [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]
@@ -1242,6 +1264,7 @@ def pure (R : Type u) [CommRing R] :
 @[simp, grind =] theorem equivZero_pure {R : Type u} [CommRing R] {V : Fin 0 → Type w}
     [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)] (v : ∀ i, V i) :
     equivZero V (pure R v) = ULift.up (1 : R) := by rfl
+
 @[simp, grind =] theorem equivSucc_pure {R : Type u} [CommRing R] {m : ℕ} {L : Fin (m + 1) → Type v}
     [∀ i, LieRing (L i)] [∀ i, LieAlgebra R (L i)]
     {V : Fin (m + 1) → Type w} [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]

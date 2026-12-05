@@ -942,7 +942,7 @@ theorem sum_delta_over_localizations_lt {A : Type u} [CommRing A] [IsDomain A]
 
 end LocalDomainDeltaDrop
 
-/-! ### Section 2: 3D strict-transform chart geometry, closed points, and N-1 preservation -/
+/-! ### Section 2: 3D strict-transform chart geometry -/
 
 section Dim3CurveCharts
 

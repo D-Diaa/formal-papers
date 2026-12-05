@@ -648,41 +648,59 @@ theorem ext {u v : BoundaryC1Holder α Ω} (h : ∀ z : frontier Ω, u z = v z) 
 theorem valHolder_apply (u : BoundaryC1Holder α Ω) (z : frontier Ω) : u.valHolder z = u z := rfl
 
 instance : Zero (BoundaryC1Holder α Ω) := ⟨⟨0⟩⟩
+
 instance : Add (BoundaryC1Holder α Ω) := ⟨fun u v ↦ ⟨u.toSubmodule + v.toSubmodule⟩⟩
+
 instance : Neg (BoundaryC1Holder α Ω) := ⟨fun u ↦ ⟨-u.toSubmodule⟩⟩
+
 instance : Sub (BoundaryC1Holder α Ω) := ⟨fun u v ↦ ⟨u.toSubmodule - v.toSubmodule⟩⟩
+
 instance : SMul ℝ (BoundaryC1Holder α Ω) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℕ (BoundaryC1Holder α Ω) := ⟨fun m u ↦ ⟨m • u.toSubmodule⟩⟩
+
 instance : SMul ℤ (BoundaryC1Holder α Ω) := ⟨fun m u ↦ ⟨m • u.toSubmodule⟩⟩
 
 @[simp] theorem valHolder_zero : (0 : BoundaryC1Holder α Ω).valHolder = 0 := by rfl
+
 @[simp] theorem valHolder_add (u v : BoundaryC1Holder α Ω) :
     (u + v).valHolder = u.valHolder + v.valHolder := by rfl
+
 @[simp] theorem valHolder_sub (u v : BoundaryC1Holder α Ω) :
     (u - v).valHolder = u.valHolder - v.valHolder := by rfl
+
 @[simp] theorem valHolder_neg (u : BoundaryC1Holder α Ω) :
     (-u).valHolder = -u.valHolder := by rfl
+
 @[simp] theorem valHolder_smul (c : ℝ) (u : BoundaryC1Holder α Ω) :
     (c • u).valHolder = c • u.valHolder := by rfl
 
 @[simp] theorem tangGradHolder_zero : (0 : BoundaryC1Holder α Ω).tangGradHolder = 0 := by rfl
+
 @[simp] theorem tangGradHolder_add (u v : BoundaryC1Holder α Ω) :
     (u + v).tangGradHolder = u.tangGradHolder + v.tangGradHolder := by rfl
+
 @[simp] theorem tangGradHolder_sub (u v : BoundaryC1Holder α Ω) :
     (u - v).tangGradHolder = u.tangGradHolder - v.tangGradHolder := by rfl
+
 @[simp] theorem tangGradHolder_neg (u : BoundaryC1Holder α Ω) :
     (-u).tangGradHolder = -u.tangGradHolder := by rfl
+
 @[simp] theorem tangGradHolder_smul (c : ℝ) (u : BoundaryC1Holder α Ω) :
     (c • u).tangGradHolder = c • u.tangGradHolder := by rfl
 
 @[simp] theorem zero_apply (z : frontier Ω) : (0 : BoundaryC1Holder α Ω) z = 0 :=
   TauCeti.HolderSpace.zero_apply z
+
 @[simp] theorem add_apply (u v : BoundaryC1Holder α Ω) (z : frontier Ω) :
     (u + v) z = u z + v z := TauCeti.HolderSpace.add_apply u.valHolder v.valHolder z
+
 @[simp] theorem sub_apply (u v : BoundaryC1Holder α Ω) (z : frontier Ω) :
     (u - v) z = u z - v z := TauCeti.HolderSpace.sub_apply u.valHolder v.valHolder z
+
 @[simp] theorem neg_apply (u : BoundaryC1Holder α Ω) (z : frontier Ω) :
     (-u) z = -u z := TauCeti.HolderSpace.neg_apply u.valHolder z
+
 @[simp] theorem smul_apply (c : ℝ) (u : BoundaryC1Holder α Ω) (z : frontier Ω) :
     (c • u) z = c • u z := TauCeti.HolderSpace.smul_apply c u.valHolder z
 

@@ -17,15 +17,16 @@ import TauCeti.AlgebraicGeometry.Scheme.LocalDimension
 import TauCeti.Topology.KrullDimension.Irreducible
 
 /-!
-# Scheme-Level Horizontal Multiplicity Formula on Projective Curve Models
+# Scheme-Level Tools for Horizontal Multiplicity on Projective Curve Models
 
 Proves:
 1. `exists_separated_basepointFree_pair_avoiding`: existence of a basepoint-free pair `(s₀, s₁)`
    on a twist `M = (A^{⊗ m} ⊗ ℰ)^{⊗ p}` avoiding both all maximal special-fiber points `Ms(𝒳)`
    and an arbitrary finite set `Z` of closed points of `𝒳`.
 2. `isFinite_pairToProjectiveLine_model`: finiteness of `[s₀ : s₁] : 𝒳 ⟶ ℙ¹_{K°}` whenever
-   `M` is ample and `s₀` is nonvanishing on `Ms(𝒳)`.
-3. Horizontal Artinian degree / fiber-multiplicity identity over `V_η`.
+   `M` is ample and `(s₀, s₁)` is basepoint-free.
+3. `exists_finite_closed_intersection_specialFiber`: pairwise intersections of distinct
+   irreducible components of the special fiber lie in a finite set of closed points of `𝒳`.
 -/
 
 public section

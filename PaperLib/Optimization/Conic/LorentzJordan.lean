@@ -63,11 +63,16 @@ variable {n : ℕ}
 def socTail (x : Fin (n + 1) → ℝ) : Fin n → ℝ := fun i ↦ x i.succ
 
 lemma socTail_def : (socTail (n := n)) = fun x i ↦ x i.succ := rfl
+
 @[simp, grind =] lemma socTail_apply (x : Fin (n + 1) → ℝ) (i : Fin n) : socTail x i = x i.succ :=
   rfl
+
 @[simp] lemma socTail_zero : socTail (0 : Fin (n + 1) → ℝ) = 0 := rfl
+
 @[simp] lemma socTail_add (x y : Fin (n + 1) → ℝ) : socTail (x + y) = socTail x + socTail y := rfl
+
 @[simp] lemma socTail_neg (x : Fin (n + 1) → ℝ) : socTail (-x) = -socTail x := rfl
+
 @[simp] lemma socTail_smul (c : ℝ) (x : Fin (n + 1) → ℝ) : socTail (c • x) = c • socTail x := rfl
 
 /-- Splitting the Euclidean dot product on `Fin (n + 1) → ℝ` into head and tail parts. -/
@@ -91,16 +96,22 @@ def lorentzSignature (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
 
 lemma lorentzSignature_def (n : ℕ) :
     lorentzSignature n = Matrix.diagonal (Fin.cases 1 fun _ ↦ -1) := rfl
+
 @[simp] lemma lorentzSignature_apply_zero_zero (n : ℕ) : lorentzSignature n 0 0 = 1 := by
   simp [lorentzSignature_def]
+
 @[simp] lemma lorentzSignature_apply_succ_succ (n : ℕ) (i : Fin n) :
     lorentzSignature n i.succ i.succ = -1 := by simp [lorentzSignature_def]
+
 @[simp] lemma lorentzSignature_apply_zero_succ (n : ℕ) (j : Fin n) :
     lorentzSignature n 0 j.succ = 0 := Matrix.diagonal_apply_ne _ (Fin.succ_ne_zero j).symm
+
 @[simp] lemma lorentzSignature_apply_succ_zero (n : ℕ) (i : Fin n) :
     lorentzSignature n i.succ 0 = 0 := Matrix.diagonal_apply_ne _ (Fin.succ_ne_zero i)
+
 @[simp] lemma lorentzSignature_mulVec_zero {n : ℕ} (x : Fin (n + 1) → ℝ) :
     (lorentzSignature n *ᵥ x) 0 = x 0 := by simp [lorentzSignature_def, Matrix.mulVec_diagonal]
+
 @[simp] lemma lorentzSignature_mulVec_succ {n : ℕ} (x : Fin (n + 1) → ℝ) (i : Fin n) :
     (lorentzSignature n *ᵥ x) i.succ = -x i.succ := by
   simp [lorentzSignature_def, Matrix.mulVec_diagonal]
@@ -153,15 +164,18 @@ variable {n : ℕ}
 
 /-- The Lorentz symmetric bilinear form `xᵀ J y = x₀ y₀ - x̄ · ȳ`. -/
 def lorentzBilinear (x y : Fin (n + 1) → ℝ) : ℝ := x ⬝ᵥ (Matrix.lorentzSignature n *ᵥ y)
+
 lemma lorentzBilinear_def (x y : Fin (n + 1) → ℝ) :
     lorentzBilinear x y = x ⬝ᵥ (Matrix.lorentzSignature n *ᵥ y) := rfl
 
 /-- The Lorentz quadratic form `xᵀ J x = x₀² - ‖x̄‖²`. -/
 def lorentzQuadForm (x : Fin (n + 1) → ℝ) : ℝ := lorentzBilinear x x
+
 lemma lorentzQuadForm_def (x : Fin (n + 1) → ℝ) : lorentzQuadForm x = lorentzBilinear x x := rfl
 
 /-- The Lorentz determinant root `γ(x) = √(xᵀ J x)`. -/
 noncomputable def lorentzGamma (x : Fin (n + 1) → ℝ) : ℝ := Real.sqrt (lorentzQuadForm x)
+
 lemma lorentzGamma_def (x : Fin (n + 1) → ℝ) : lorentzGamma x = Real.sqrt (lorentzQuadForm x) := rfl
 
 /-- Coordinate expansion `lorentzBilinear x y = x 0 * y 0 - socTail x ⬝ᵥ socTail y`. -/
@@ -188,26 +202,33 @@ theorem lorentzBilinear_comm (x y : Fin (n + 1) → ℝ) :
 @[simp] lemma lorentzBilinear_add_left (x y z : Fin (n + 1) → ℝ) :
     lorentzBilinear (x + y) z = lorentzBilinear x z + lorentzBilinear y z := by
   simp only [lorentzBilinear_def, add_dotProduct]
+
 @[simp] lemma lorentzBilinear_add_right (x y z : Fin (n + 1) → ℝ) :
     lorentzBilinear x (y + z) = lorentzBilinear x y + lorentzBilinear x z := by
   simp only [lorentzBilinear_def, Matrix.mulVec_add, dotProduct_add]
+
 @[simp] lemma lorentzBilinear_smul_left (c : ℝ) (x y : Fin (n + 1) → ℝ) :
     lorentzBilinear (c • x) y = c * lorentzBilinear x y := by
   simp only [lorentzBilinear_def, smul_dotProduct, smul_eq_mul]
+
 @[simp] lemma lorentzBilinear_smul_right (c : ℝ) (x y : Fin (n + 1) → ℝ) :
     lorentzBilinear x (c • y) = c * lorentzBilinear x y := by
   simp only [lorentzBilinear_def, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
+
 @[simp] lemma lorentzQuadForm_smul (c : ℝ) (x : Fin (n + 1) → ℝ) :
     lorentzQuadForm (c • x) = c ^ 2 * lorentzQuadForm x := by
   rw [lorentzQuadForm_def, lorentzBilinear_smul_left, lorentzBilinear_smul_right,
     ← lorentzQuadForm_def]; ring
+
 @[simp] lemma lorentzGamma_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (x : Fin (n + 1) → ℝ) :
     lorentzGamma (c • x) = c * lorentzGamma x := by
   rw [lorentzGamma_def, lorentzQuadForm_smul, Real.sqrt_mul (sq_nonneg c),
     Real.sqrt_sq hc, ← lorentzGamma_def]
+
 @[simp] lemma lorentzBilinear_mulVec_lorentzSignature_right (x y : Fin (n + 1) → ℝ) :
     lorentzBilinear x (Matrix.lorentzSignature n *ᵥ y) = x ⬝ᵥ y := by
   rw [lorentzBilinear_def, Matrix.lorentzSignature_mulVec_mulVec]
+
 @[simp] lemma lorentzBilinear_mulVec_lorentzSignature_left (x y : Fin (n + 1) → ℝ) :
     lorentzBilinear (Matrix.lorentzSignature n *ᵥ x) y = x ⬝ᵥ y := by
   rw [lorentzBilinear_comm, lorentzBilinear_mulVec_lorentzSignature_right, dotProduct_comm]
@@ -250,24 +271,31 @@ noncomputable def socCoordEquiv (n : ℕ) :
 
 lemma socCoordEquiv_def (n : ℕ) (z : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin n))) :
     socCoordEquiv n z = WithLp.toLp 2 (Fin.cons z.fst (WithLp.ofLp z.snd)) := rfl
+
 lemma socCoordEquiv_symm_def (n : ℕ) (x : EuclideanSpace ℝ (Fin (n + 1))) :
     (socCoordEquiv n).symm x = WithLp.toLp 2 (x 0, WithLp.toLp 2 (socTail (WithLp.ofLp x))) := rfl
+
 @[simp, grind =] lemma socCoordEquiv_apply_zero (n : ℕ)
     (z : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin n))) : socCoordEquiv n z 0 = z.fst := rfl
+
 @[simp, grind =] lemma socCoordEquiv_apply_succ (n : ℕ)
     (z : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin n))) (i : Fin n) :
     socCoordEquiv n z i.succ = z.snd i := rfl
+
 @[simp, grind =] lemma socCoordEquiv_symm_fst (n : ℕ) (x : EuclideanSpace ℝ (Fin (n + 1))) :
     ((socCoordEquiv n).symm x).fst = x 0 := rfl
+
 @[simp, grind =] lemma socCoordEquiv_symm_snd (n : ℕ) (x : EuclideanSpace ℝ (Fin (n + 1))) :
     ((socCoordEquiv n).symm x).snd = WithLp.toLp 2 (socTail (WithLp.ofLp x)) := rfl
 
 /-- The coordinate Lorentz second-order cone `{x : Fin (n + 1) → ℝ | ‖x̄‖₂ ≤ x₀}`. -/
 def lorentzCone (n : ℕ) : Set (Fin (n + 1) → ℝ) := {x | ‖WithLp.toLp 2 (socTail x)‖ ≤ x 0}
+
 lemma lorentzCone_def (n : ℕ) : lorentzCone n = {x | ‖WithLp.toLp 2 (socTail x)‖ ≤ x 0} := rfl
 
 /-- The open coordinate Lorentz cone `{x : Fin (n + 1) → ℝ | ‖x̄‖₂ < x₀}`. -/
 def lorentzConeInterior (n : ℕ) : Set (Fin (n + 1) → ℝ) := {x | ‖WithLp.toLp 2 (socTail x)‖ < x 0}
+
 lemma lorentzConeInterior_def (n : ℕ) :
     lorentzConeInterior n = {x | ‖WithLp.toLp 2 (socTail x)‖ < x 0} := rfl
 
@@ -276,6 +304,7 @@ variable {n : ℕ}
 
 @[simp, grind =] lemma mem_lorentzCone_iff {x : Fin (n + 1) → ℝ} :
     x ∈ lorentzCone n ↔ ‖WithLp.toLp 2 (socTail x)‖ ≤ x 0 := .rfl
+
 @[simp, grind =] lemma mem_lorentzConeInterior_iff {x : Fin (n + 1) → ℝ} :
     x ∈ lorentzConeInterior n ↔ ‖WithLp.toLp 2 (socTail x)‖ < x 0 := .rfl
 
@@ -426,8 +455,10 @@ def socJordanMul (x z : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=
 
 lemma socJordanMul_def (x z : Fin (n + 1) → ℝ) :
     socJordanMul x z = Fin.cases (x ⬝ᵥ z) fun i ↦ x 0 * z i.succ + z 0 * x i.succ := rfl
+
 @[simp, grind =] lemma socJordanMul_zero (x z : Fin (n + 1) → ℝ) : socJordanMul x z 0 = x ⬝ᵥ z :=
   rfl
+
 @[simp, grind =] lemma socJordanMul_succ (x z : Fin (n + 1) → ℝ) (i : Fin n) :
     socJordanMul x z i.succ = x 0 * z i.succ + z 0 * x i.succ := rfl
 
@@ -435,17 +466,24 @@ lemma socJordanMul_def (x z : Fin (n + 1) → ℝ) :
 def socJordanOne (n : ℕ) : Fin (n + 1) → ℝ := Pi.single 0 1
 
 lemma socJordanOne_def (n : ℕ) : socJordanOne n = Pi.single 0 1 := rfl
+
 @[simp, grind =] lemma socJordanOne_zero (n : ℕ) : socJordanOne n 0 = 1 := by
   simp [socJordanOne_def]
+
 @[simp, grind =] lemma socJordanOne_succ (n : ℕ) (i : Fin n) : socJordanOne n i.succ = 0 := by
   simp [socJordanOne_def, Fin.succ_ne_zero]
+
 @[simp] lemma socTail_socJordanOne (n : ℕ) : socTail (socJordanOne n) = 0 := by ext i; simp
+
 @[simp] lemma lorentzQuadForm_socJordanOne (n : ℕ) : lorentzQuadForm (socJordanOne n) = 1 := by
   simp [lorentzQuadForm_eq]
+
 @[simp] lemma lorentzGamma_socJordanOne (n : ℕ) : lorentzGamma (socJordanOne n) = 1 := by
   simp [lorentzGamma_def]
+
 @[simp] lemma dotProduct_socJordanOne (x : Fin (n + 1) → ℝ) : x ⬝ᵥ socJordanOne n = x 0 := by
   simp [dotProduct_eq_head_add_socTail]
+
 @[simp] lemma socJordanOne_dotProduct (x : Fin (n + 1) → ℝ) : socJordanOne n ⬝ᵥ x = x 0 := by
   rw [dotProduct_comm, dotProduct_socJordanOne]
 
@@ -889,18 +927,21 @@ theorem socScalingInv_hkm_mul_socArrow_mul_socScalingInv {z : Fin (n + 1) → �
 /-- Nesterov–Todd scaling factor `ω = √(γ(z) / γ(x))`. -/
 noncomputable def socNtOmega (x z : Fin (n + 1) → ℝ) : ℝ :=
   Real.sqrt (lorentzGamma z / lorentzGamma x)
+
 lemma socNtOmega_def (x z : Fin (n + 1) → ℝ) :
     socNtOmega x z = Real.sqrt (lorentzGamma z / lorentzGamma x) := rfl
 
 /-- Auxiliary Nesterov–Todd scaling vector `ξ = ω⁻¹ z + ω J x`. -/
 noncomputable def socNtXi (x z : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=
   (socNtOmega x z)⁻¹ • z + socNtOmega x z • (Matrix.lorentzSignature n *ᵥ x)
+
 lemma socNtXi_def (x z : Fin (n + 1) → ℝ) :
     socNtXi x z = (socNtOmega x z)⁻¹ • z + socNtOmega x z • (Matrix.lorentzSignature n *ᵥ x) := rfl
 
 /-- Normalized Nesterov–Todd scaling vector `t = γ(ξ)⁻¹ ξ`. -/
 noncomputable def socNtT (x z : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=
   (lorentzGamma (socNtXi x z))⁻¹ • socNtXi x z
+
 lemma socNtT_def (x z : Fin (n + 1) → ℝ) :
     socNtT x z = (lorentzGamma (socNtXi x z))⁻¹ • socNtXi x z := rfl
 
@@ -1067,12 +1108,14 @@ variable {n : ℕ}
 
 /-- The SOCP logarithmic barrier `φ(x; ν) = -ν log γ(x)`. -/
 noncomputable def socLogBarrier (ν : ℝ) (x : Fin (n + 1) → ℝ) : ℝ := -ν * Real.log (lorentzGamma x)
+
 lemma socLogBarrier_def (ν : ℝ) (x : Fin (n + 1) → ℝ) :
     socLogBarrier ν x = -ν * Real.log (lorentzGamma x) := rfl
 
 /-- The dual SOCP logarithmic barrier `φ*(z; ν) = ν log γ(z) + ν (1 - log ν)`. -/
 noncomputable def socDualLogBarrier (ν : ℝ) (z : Fin (n + 1) → ℝ) : ℝ :=
   ν * Real.log (lorentzGamma z) + ν * (1 - Real.log ν)
+
 lemma socDualLogBarrier_def (ν : ℝ) (z : Fin (n + 1) → ℝ) :
     socDualLogBarrier ν z = ν * Real.log (lorentzGamma z) + ν * (1 - Real.log ν) := rfl
 
@@ -1138,35 +1181,42 @@ variable {n : ℕ}
 
 /-- The Lorentz quadratic form along a ray `α ↦ (x + α dx)ᵀ J (x + α dx)`. -/
 def socStepPoly (x dx : Fin (n + 1) → ℝ) (α : ℝ) : ℝ := lorentzQuadForm (x + α • dx)
+
 lemma socStepPoly_def (x dx : Fin (n + 1) → ℝ) (α : ℝ) :
     socStepPoly x dx α = lorentzQuadForm (x + α • dx) := rfl
 
 /-- Quadratic coefficient `a = dxᵀ J dx` of `ProperCone.socStepPoly`. -/
 def socStepA (dx : Fin (n + 1) → ℝ) : ℝ := lorentzQuadForm dx
+
 lemma socStepA_def (dx : Fin (n + 1) → ℝ) : socStepA dx = lorentzQuadForm dx := rfl
 
 /-- Linear half-coefficient `b = xᵀ J dx` of `ProperCone.socStepPoly`. -/
 def socStepB (x dx : Fin (n + 1) → ℝ) : ℝ := lorentzBilinear x dx
+
 lemma socStepB_def (x dx : Fin (n + 1) → ℝ) : socStepB x dx = lorentzBilinear x dx := rfl
 
 /-- Constant term `c = xᵀ J x` of `ProperCone.socStepPoly`. -/
 def socStepC (x : Fin (n + 1) → ℝ) : ℝ := lorentzQuadForm x
+
 lemma socStepC_def (x : Fin (n + 1) → ℝ) : socStepC x = lorentzQuadForm x := rfl
 
 /-- Reduced discriminant `d = b² - a c` of `ProperCone.socStepPoly`. -/
 def socStepDisc (x dx : Fin (n + 1) → ℝ) : ℝ := socStepB x dx ^ 2 - socStepA dx * socStepC x
+
 lemma socStepDisc_def (x dx : Fin (n + 1) → ℝ) :
     socStepDisc x dx = socStepB x dx ^ 2 - socStepA dx * socStepC x := rfl
 
 /-- Quadratic step-to-boundary root `(-b - √d) / a`. -/
 noncomputable def socStepRootQuad (x dx : Fin (n + 1) → ℝ) : ℝ :=
   (-socStepB x dx - Real.sqrt (socStepDisc x dx)) / socStepA dx
+
 lemma socStepRootQuad_def (x dx : Fin (n + 1) → ℝ) :
     socStepRootQuad x dx = (-socStepB x dx - Real.sqrt (socStepDisc x dx)) / socStepA dx := rfl
 
 /-- Linear step-to-boundary root `-c / (2 b)` (when `a = 0` and `b < 0`). -/
 noncomputable def socStepRootLin (x dx : Fin (n + 1) → ℝ) : ℝ :=
   -socStepC x / (2 * socStepB x dx)
+
 lemma socStepRootLin_def (x dx : Fin (n + 1) → ℝ) :
     socStepRootLin x dx = -socStepC x / (2 * socStepB x dx) := rfl
 

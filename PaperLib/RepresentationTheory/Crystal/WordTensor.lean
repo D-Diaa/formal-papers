@@ -211,14 +211,18 @@ section WordCrystal
 variable {B : Type x₁} (c : NormalCrystal P b B)
 
 private def wordWt : List B → X | [] => 0 | x :: u => c.wt x + wordWt u
+
 private def wordEps (i : b.support) : List B → ℕ
   | [] => 0 | x :: u => c.ε i x + (wordEps i u - c.φ i x)
+
 private def wordPhi (i : b.support) : List B → ℕ
   | [] => 0 | x :: u => wordPhi i u + (c.φ i x - wordEps c i u)
+
 private def wordE (i : b.support) : List B → Option (List B)
   | [] => none
   | x :: u =>
     if wordEps c i u ≤ c.φ i x then (c.e i x).map (· :: u) else (wordE i u).map (x :: ·)
+
 private def wordF (i : b.support) : List B → Option (List B)
   | [] => none
   | x :: u =>

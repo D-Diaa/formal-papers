@@ -67,49 +67,60 @@ variable {G : Type*} [Group G] [MeasurableSpace G]
 /-- Pushforward `(π_Γ)_*(μ|_𝓕)` of `μ.restrict 𝓕` to `G ⧸ Γ` on the quotient `σ`-algebra. -/
 noncomputable def quotientMeasure (Γ : Subgroup G) (μ : Measure G) (𝓕 : Set G) : Measure (G ⧸ Γ) :=
   Measure.map (@QuotientGroup.mk G _ Γ) (μ.restrict 𝓕)
+
 /-- Definitional unfolding of `QuotientGroup.quotientMeasure`. -/
 lemma quotientMeasure_def (Γ : Subgroup G) (μ : Measure G) (𝓕 : Set G) :
     quotientMeasure Γ μ 𝓕 = Measure.map (@QuotientGroup.mk G _ Γ) (μ.restrict 𝓕) := by
   rw [quotientMeasure]
+
 /-- Evaluation of `QuotientGroup.quotientMeasure Γ μ 𝓕` on a measurable subset of `G ⧸ Γ`. -/
 @[simp, grind =] lemma quotientMeasure_apply {Γ : Subgroup G} {μ : Measure G} {𝓕 : Set G}
     {A : Set (G ⧸ Γ)} (hA : MeasurableSet A) :
     quotientMeasure Γ μ 𝓕 A = μ ((QuotientGroup.mk ⁻¹' A) ∩ 𝓕) := by
   rw [quotientMeasure_def, Measure.map_apply QuotientGroup.measurable_coe hA,
     Measure.restrict_apply (measurableSet_quotient.mp hA)]
+
 /-- Total mass `(quotientMeasure Γ μ 𝓕) Set.univ = μ 𝓕`. -/
 @[grind =] lemma quotientMeasure_univ (Γ : Subgroup G) (μ : Measure G) (𝓕 : Set G) :
     quotientMeasure Γ μ 𝓕 Set.univ = μ 𝓕 := by
   rw [quotientMeasure_apply MeasurableSet.univ, preimage_univ, univ_inter]
+
 /-- Normalized quotient measure `(μ 𝓕)⁻¹ • quotientMeasure Γ μ 𝓕` (`0` if `μ 𝓕 ∈ {0, ∞}`). -/
 noncomputable def quotientProbMeasure (Γ : Subgroup G) (μ : Measure G) (𝓕 : Set G) :
     Measure (G ⧸ Γ) := if μ 𝓕 = 0 ∨ μ 𝓕 = ∞ then 0 else (μ 𝓕)⁻¹ • quotientMeasure Γ μ 𝓕
+
 /-- Definitional unfolding of `QuotientGroup.quotientProbMeasure`. -/
 lemma quotientProbMeasure_def (Γ : Subgroup G) (μ : Measure G) (𝓕 : Set G) :
     quotientProbMeasure Γ μ 𝓕 = if μ 𝓕 = 0 ∨ μ 𝓕 = ∞ then 0 else (μ 𝓕)⁻¹ • quotientMeasure Γ μ 𝓕 :=
   by rw [quotientProbMeasure]
+
 /-- Rescaled formula `(μ 𝓕)⁻¹ • quotientMeasure Γ μ 𝓕` when `μ 𝓕 ≠ 0` and `μ 𝓕 ≠ ∞`. -/
 lemma quotientProbMeasure_of_ne_zero_ne_top {Γ : Subgroup G} {μ : Measure G} {𝓕 : Set G}
     (hzero : μ 𝓕 ≠ 0) (htop : μ 𝓕 ≠ ∞) :
     quotientProbMeasure Γ μ 𝓕 = (μ 𝓕)⁻¹ • quotientMeasure Γ μ 𝓕 := by
   rw [quotientProbMeasure_def, ite_eq_right_iff.mpr fun h ↦ (h.elim hzero htop).elim]
+
 /-- Evaluation of `QuotientGroup.quotientProbMeasure` on measurable sets when `0 < μ 𝓕 < ∞`. -/
 lemma quotientProbMeasure_apply_of_ne_zero_ne_top {Γ : Subgroup G} {μ : Measure G} {𝓕 : Set G}
     (hzero : μ 𝓕 ≠ 0) (htop : μ 𝓕 ≠ ∞) {A : Set (G ⧸ Γ)} (hA : MeasurableSet A) :
     quotientProbMeasure Γ μ 𝓕 A = (μ 𝓕)⁻¹ * μ ((QuotientGroup.mk ⁻¹' A) ∩ 𝓕) := by
   rw [quotientProbMeasure_of_ne_zero_ne_top hzero htop, smul_apply, quotientMeasure_apply hA,
     smul_eq_mul]
+
 /-- Totalized vanishing of `QuotientGroup.quotientProbMeasure` when `μ 𝓕 = 0`. -/
 @[simp] lemma quotientProbMeasure_of_measure_eq_zero {Γ : Subgroup G} {μ : Measure G} {𝓕 : Set G}
     (hzero : μ 𝓕 = 0) : quotientProbMeasure Γ μ 𝓕 = 0 := by simp [quotientProbMeasure_def, hzero]
+
 /-- Totalized vanishing of `QuotientGroup.quotientProbMeasure` when `μ 𝓕 = ∞`. -/
 @[simp] lemma quotientProbMeasure_of_measure_eq_top {Γ : Subgroup G} {μ : Measure G} {𝓕 : Set G}
     (htop : μ 𝓕 = ∞) : quotientProbMeasure Γ μ 𝓕 = 0 := by simp [quotientProbMeasure_def, htop]
+
 /-- Total mass `(quotientProbMeasure Γ μ 𝓕) Set.univ = 1` when `μ 𝓕 ≠ 0` and `μ 𝓕 ≠ ∞`. -/
 @[simp] lemma quotientProbMeasure_univ_of_ne_zero_ne_top {Γ : Subgroup G} {μ : Measure G}
     {𝓕 : Set G} (hzero : μ 𝓕 ≠ 0) (htop : μ 𝓕 ≠ ∞) : quotientProbMeasure Γ μ 𝓕 Set.univ = 1 := by
   rw [quotientProbMeasure_of_ne_zero_ne_top hzero htop, smul_apply, quotientMeasure_univ,
     smul_eq_mul, ENNReal.inv_mul_cancel hzero htop]
+
 /-- When `0 < μ 𝓕 < ∞`, `QuotientGroup.quotientProbMeasure Γ μ 𝓕` is a probability measure. -/
 theorem isProbabilityMeasure_quotientProbMeasure {Γ : Subgroup G} {μ : Measure G} {𝓕 : Set G}
     (hzero : μ 𝓕 ≠ 0) (htop : μ 𝓕 ≠ ∞) : IsProbabilityMeasure (quotientProbMeasure Γ μ 𝓕) :=
@@ -127,6 +138,7 @@ variable {G : Type*} [Group G] [MeasurableSpace G] [MeasurableMul G] {Γ : Subgr
 @[fun_prop] theorem measurable_const_smul_quotient (g : G) : Measurable fun x : G ⧸ Γ ↦ g • x :=
   QuotientGroup.measurable_from_quotient.mpr
     (QuotientGroup.measurable_coe.comp (measurable_const_mul g))
+
 /-- `G` acts by measurable left translations on `G ⧸ Γ` equipped with the quotient `σ`-algebra. -/
 instance instMeasurableConstSMulQuotient : MeasurableConstSMul G (G ⧸ Γ) :=
   ⟨measurable_const_smul_quotient⟩
@@ -139,16 +151,19 @@ variable {G : Type*} [Group G] [MeasurableSpace G] [MeasurableMul G]
 theorem quotientMeasure_eq {𝓕 𝓕' : Set G}
     (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) (h𝓕' : IsFundamentalDomain Γ.op 𝓕' μ) :
     quotientMeasure Γ μ 𝓕 = quotientMeasure Γ μ 𝓕' := h𝓕.quotientMeasure_eq μ h𝓕'
+
 /-- Total mass of `quotientMeasure Γ μ 𝓕` equals `MeasureTheory.covolume Γ.op G μ`. -/
 theorem quotientMeasure_univ_eq_covolume {𝓕 : Set G} (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) :
     quotientMeasure Γ μ 𝓕 Set.univ = covolume Γ.op G μ := by
   rw [quotientMeasure_univ, h𝓕.covolume_eq_volume μ]
+
 /-- Independence of `quotientProbMeasure Γ μ 𝓕` from the right-action fundamental domain `𝓕`. -/
 theorem quotientProbMeasure_eq {𝓕 𝓕' : Set G}
     (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) (h𝓕' : IsFundamentalDomain Γ.op 𝓕' μ) :
     quotientProbMeasure Γ μ 𝓕 = quotientProbMeasure Γ μ 𝓕' := by
   rw [quotientProbMeasure_def, quotientProbMeasure_def, h𝓕.measure_eq h𝓕',
     quotientMeasure_eq h𝓕 h𝓕']
+
 /-- Left `G`-invariance of `quotientMeasure Γ μ 𝓕` on the quotient `σ`-algebra of `G ⧸ Γ`. -/
 theorem smulInvariantMeasure_quotientMeasure [μ.IsMulLeftInvariant] {𝓕 : Set G}
     (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) :
@@ -163,17 +178,20 @@ theorem smulInvariantMeasure_quotientMeasure [μ.IsMulLeftInvariant] {𝓕 : Set
         (g * ·) ⁻¹' ((QuotientGroup.mk ⁻¹' A) ∩ ((g⁻¹ * ·) ⁻¹' 𝓕)) := by
       ext x; simp only [mem_inter_iff, mem_preimage]; rw [inv_mul_cancel_left]; rfl
     rw [hset, measure_preimage_mul]
+
 /-- Preimage invariance of `quotientMeasure Γ μ 𝓕` under left translation on `G ⧸ Γ`. -/
 theorem measure_preimage_smul_quotientMeasure [μ.IsMulLeftInvariant] {𝓕 : Set G}
     (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) (g : G) {A : Set (G ⧸ Γ)} (hA : MeasurableSet A) :
     quotientMeasure Γ μ 𝓕 ((g • ·) ⁻¹' A) = quotientMeasure Γ μ 𝓕 A :=
   (smulInvariantMeasure_quotientMeasure h𝓕).measure_preimage_smul g hA
+
 /-- Left `G`-invariance of `quotientProbMeasure Γ μ 𝓕` when `μ` is bi-invariant. -/
 theorem smulInvariantMeasure_quotientProbMeasure [μ.IsMulLeftInvariant] {𝓕 : Set G}
     (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) :
     SMulInvariantMeasure G (G ⧸ Γ) (quotientProbMeasure Γ μ 𝓕) := by
   have := smulInvariantMeasure_quotientMeasure h𝓕
   rw [quotientProbMeasure_def]; split_ifs <;> infer_instance
+
 /-- Preimage invariance of `quotientProbMeasure Γ μ 𝓕` under left translation. -/
 theorem measure_preimage_smul_quotientProbMeasure [μ.IsMulLeftInvariant] {𝓕 : Set G}
     (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) (g : G) {A : Set (G ⧸ Γ)} (hA : MeasurableSet A) :
@@ -196,6 +214,7 @@ private lemma preimage_sdiff_quotient_null {𝓕 : Set G} (h𝓕 : IsFundamental
   change ((y * MulOpposite.unop γ⁻¹.1 : G) : G ⧸ Γ) ∈ B ∧
       ((y * MulOpposite.unop γ⁻¹.1 : G) : G ⧸ Γ) ∉ C ↔ (y : G ⧸ Γ) ∈ B ∧ (y : G ⧸ Γ) ∉ C
   rw [QuotientGroup.mk_mul_of_mem y (Subgroup.mem_op.mp γ⁻¹.2)]
+
 /-- Left `G`-ergodicity on `(G ⧸ Γ, quotientMeasure Γ μ 𝓕)` for `SFinite` bi-invariant `μ`. -/
 theorem ergodicSMul_quotientMeasure {𝓕 : Set G} (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) :
     ErgodicSMul G (G ⧸ Γ) (quotientMeasure Γ μ 𝓕) := by
@@ -213,6 +232,7 @@ theorem ergodicSMul_quotientMeasure {𝓕 : Set G} (h𝓕 : IsFundamentalDomain 
   · refine eventuallyEmptyOrUniv_iff'.mpr (Or.inr (ae_eq_univ.mpr ?_))
     rw [quotientMeasure_apply hA.compl]
     exact measure_mono_null inter_subset_left (ae_eq_univ.mp h1)
+
 /-- Left `G`-ergodicity on `(G ⧸ Γ, quotientProbMeasure Γ μ 𝓕)` for `SFinite` bi-invariant `μ`. -/
 theorem ergodicSMul_quotientProbMeasure {𝓕 : Set G} (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) :
     ErgodicSMul G (G ⧸ Γ) (quotientProbMeasure Γ μ 𝓕) := by
@@ -249,6 +269,7 @@ theorem isOpenPosMeasure_map_quotientGroup_mk {m : MeasurableSpace (G ⧸ Γ)}
   ext y; rw [mem_smul_set_iff_inv_smul_mem]; simp only [mem_preimage]
   change ((y * MulOpposite.unop γ⁻¹.1 : G) : G ⧸ Γ) ∈ U ↔ (y : G ⧸ Γ) ∈ U
   rw [QuotientGroup.mk_mul_of_mem y (Subgroup.mem_op.mp γ⁻¹.2)]
+
 /-- Open-positivity of `quotientMeasure Γ μ 𝓕` on a Borel topological group `(G, μ)`. -/
 theorem isOpenPosMeasure_quotientMeasure {𝓕 : Set G} (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) :
     (quotientMeasure Γ μ 𝓕).IsOpenPosMeasure := by
@@ -256,10 +277,12 @@ theorem isOpenPosMeasure_quotientMeasure {𝓕 : Set G} (h𝓕 : IsFundamentalDo
     measurableSet_quotient.mpr (hU.preimage QuotientGroup.continuous_mk).measurableSet⟩
   rw [quotientMeasure_def]
   exact isOpenPosMeasure_map_quotientGroup_mk h𝓕 QuotientGroup.measurable_coe
+
 /-- Under `isOpenPosMeasure_quotientMeasure`, `quotientMeasure Γ μ 𝓕` has full support. -/
 theorem support_quotientMeasure_eq_univ {𝓕 : Set G} (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) :
     (quotientMeasure Γ μ 𝓕).support = Set.univ := by
   have := isOpenPosMeasure_quotientMeasure h𝓕; exact Measure.support_eq_univ
+
 /-- When `0 < μ 𝓕 < ∞`, `quotientProbMeasure Γ μ 𝓕` is positive on nonempty open sets. -/
 theorem isOpenPosMeasure_quotientProbMeasure {𝓕 : Set G}
     (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) (hzero : μ 𝓕 ≠ 0) (htop : μ 𝓕 ≠ ∞) :
@@ -267,6 +290,7 @@ theorem isOpenPosMeasure_quotientProbMeasure {𝓕 : Set G}
   have := isOpenPosMeasure_quotientMeasure h𝓕
   rw [quotientProbMeasure_of_ne_zero_ne_top hzero htop]
   exact Measure.isOpenPosMeasure_smul (μ := quotientMeasure Γ μ 𝓕) (ENNReal.inv_ne_zero.mpr htop)
+
 /-- When `0 < μ 𝓕 < ∞`, `quotientProbMeasure Γ μ 𝓕` has full topological support `Set.univ`. -/
 theorem support_quotientProbMeasure_eq_univ {𝓕 : Set G}
     (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ) (hzero : μ 𝓕 ≠ 0) (htop : μ 𝓕 ≠ ∞) :
@@ -283,6 +307,7 @@ theorem measurable_automorphize_ennreal {f : G → ℝ≥0∞} (hf : Measurable 
       fun g : G ↦ ∑' γ : Γ, f (g * γ) := funext (automorphize_mk_eq_tsum_mul f)
   exact QuotientGroup.measurable_from_quotient.mpr
     (hcomp ▸ Measurable.tsum fun γ : Γ ↦ hf.comp (measurable_mul_const (γ : G)))
+
 /-- Strong measurability of `automorphize f : G ⧸ Γ → E` into a Banach space `E`. -/
 theorem stronglyMeasurable_automorphize {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
     {f : G → E} (hf : StronglyMeasurable f) :
@@ -322,6 +347,7 @@ private lemma ae_all_coset_eq {E : Type*} {f₁ f₂ : G → E} (heq : f₁ =ᵐ
     exact measure_mono_null inter_subset_left hN_null
   rw [ae_iff]; refine measure_mono_null (fun x hx ↦ ?_) hB_null
   push Not at hx; rcases hx with ⟨g, rfl, γ, hne⟩; exact ⟨g, mem_iUnion.mpr ⟨γ, hN₀_sub hne⟩, rfl⟩
+
 /-- **Tonelli–Siegel non-negative unfolding identity** on `quotientMeasure Γ μ 𝓕`. -/
 theorem lintegral_automorphize (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     {f : G → ℝ≥0∞} (hf : Measurable f) :
@@ -332,6 +358,7 @@ theorem lintegral_automorphize (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
   rw [lintegral_tsum (f := fun (γ : Γ) (a : G) ↦ f (a * γ))
       (fun γ ↦ (hf.comp (measurable_mul_const (γ : G))).aemeasurable), h𝓕.lintegral_eq_tsum'' f]
   exact (Subgroup.equivOp Γ).tsum_eq (fun g : Γ.op ↦ ∫⁻ x in 𝓕, f (g • x) ∂μ)
+
 /-- Normalized non-negative unfolding identity on `quotientProbMeasure Γ μ 𝓕` (`0 < μ 𝓕 < ∞`). -/
 theorem lintegral_automorphize_prob (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     (hzero : μ 𝓕 ≠ 0) (htop : μ 𝓕 ≠ ∞) {f : G → ℝ≥0∞} (hf : Measurable f) :
@@ -339,6 +366,7 @@ theorem lintegral_automorphize_prob (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
       (μ 𝓕)⁻¹ * ∫⁻ g : G, f g ∂μ := by
   rw [quotientProbMeasure_of_ne_zero_ne_top hzero htop, lintegral_smul_measure,
     lintegral_automorphize h𝓕 hf, smul_eq_mul]
+
 /-- Automatic `AEStronglyMeasurable` descent of `automorphize f` on a Banach space `E`. -/
 theorem aestronglyMeasurable_automorphize {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
     {f : G → E} (hf : AEStronglyMeasurable f μ) :
@@ -348,6 +376,7 @@ theorem aestronglyMeasurable_automorphize {E : Type*} [NormedAddCommGroup E] [Co
   filter_upwards [ae_all_coset_eq (𝓕 := 𝓕) hf.ae_eq_mk] with x hx
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
   rw [automorphize_mk_eq_tsum_mul, automorphize_mk_eq_tsum_mul]; exact tsum_congr fun γ ↦ hx g rfl γ
+
 /-- **Almost-everywhere norm summability** of `γ ↦ ‖f (g * γ)‖` for `f ∈ L¹(G, μ; E)`. -/
 theorem ae_summable_norm_translate (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     {E : Type*} [NormedAddCommGroup E] {f : G → E} (hf : Integrable f μ) :
@@ -368,12 +397,14 @@ theorem ae_summable_norm_translate (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     ENNReal.tsum_coe_ne_top_iff_summable.mp (by simpa [fn, eNorm_eq_nnNorm] using hx_fin.ne)
   exact (NNReal.summable_coe.mpr hsum_nn).congr fun γ ↦ by
     change (‖f₀ (g * γ)‖ : ℝ) = ‖f (g * γ)‖; rw [hx_eq g rfl γ]
+
 /-- **Almost-everywhere unconditional summability along cosets** in a Banach space `E`. -/
 theorem ae_summable_translate (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     {E : Type*} [NormedAddCommGroup E] [CompleteSpace E] {f : G → E} (hf : Integrable f μ) :
     ∀ᵐ x : G ⧸ Γ ∂(quotientMeasure Γ μ 𝓕),
       ∀ g : G, (g : G ⧸ Γ) = x → Summable fun γ : Γ ↦ f (g * γ) := by
   filter_upwards [ae_summable_norm_translate h𝓕 hf] with x hx g hg using (hx g hg).of_norm
+
 /-- Extended `L¹` norm contraction of `QuotientGroup.automorphize f` for `f ∈ L¹(G, μ; E)`. -/
 theorem enorm_lintegral_automorphize_le (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     {E : Type*} [NormedAddCommGroup E] {f : G → E} (hf : Integrable f μ) :
@@ -390,12 +421,14 @@ theorem enorm_lintegral_automorphize_le (h𝓕 : IsFundamentalDomain Γ.op 𝓕 
   exact (lintegral_mono_ae hle_ae).trans_eq
     ((lintegral_automorphize h𝓕 hf.aestronglyMeasurable.stronglyMeasurable_mk.eNorm).trans
       (lintegral_congr_ae (hae_mk.symm.mono fun g hg ↦ congrArg (‖·‖ₑ) hg)))
+
 /-- Integrability of `automorphize f` on `quotientMeasure Γ μ 𝓕` for `f ∈ L¹(G, μ; E)`. -/
 theorem integrable_automorphize (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     {E : Type*} [NormedAddCommGroup E] [CompleteSpace E] {f : G → E} (hf : Integrable f μ) :
     Integrable (QuotientGroup.automorphize (Γ := Γ) f) (quotientMeasure Γ μ 𝓕) :=
   ⟨aestronglyMeasurable_automorphize hf.aestronglyMeasurable,
     (enorm_lintegral_automorphize_le h𝓕 hf).trans_lt hf.hasFiniteIntegral⟩
+
 /-- Real-valued `L¹` norm contraction `∫ x, ‖automorphize f x‖ ∂μ_𝓕 ≤ ∫ g, ‖f g‖ ∂μ`. -/
 theorem norm_automorphize_le (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     {E : Type*} [NormedAddCommGroup E] [CompleteSpace E] {f : G → E} (hf : Integrable f μ) :
@@ -404,6 +437,7 @@ theorem norm_automorphize_le (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
   rw [integral_norm_eq_lintegral_eNorm (integrable_automorphize h𝓕 hf).aestronglyMeasurable,
     integral_norm_eq_lintegral_eNorm hf.aestronglyMeasurable]
   exact ENNReal.toReal_mono hf.hasFiniteIntegral.ne (enorm_lintegral_automorphize_le h𝓕 hf)
+
 /-- **Bochner unfolding integration formula** (without external measurability of
 `automorphize f`). -/
 theorem integral_automorphize (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
@@ -418,6 +452,7 @@ theorem integral_automorphize (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
       (measurePreserving_smul i μ).quasiMeasurePreserving).restrict) ?_).trans
       (h𝓕.integral_eq_tsum'' f hf).symm
   rw [← h𝓕.lintegral_eq_tsum'' (‖f ·‖ₑ)]; exact hf.hasFiniteIntegral.ne
+
 /-- Integrability of `automorphize f` on `quotientProbMeasure Γ μ 𝓕` when `0 < μ 𝓕 < ∞`. -/
 theorem integrable_automorphize_prob (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     (hzero : μ 𝓕 ≠ 0) (htop : μ 𝓕 ≠ ∞)
@@ -425,6 +460,7 @@ theorem integrable_automorphize_prob (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     Integrable (QuotientGroup.automorphize (Γ := Γ) f) (quotientProbMeasure Γ μ 𝓕) := by
   rw [quotientProbMeasure_of_ne_zero_ne_top hzero htop]
   exact (integrable_automorphize h𝓕 hf).smul_measure (ENNReal.inv_ne_top.mpr hzero)
+
 /-- **Normalized Bochner unfolding formula** on `quotientProbMeasure Γ μ 𝓕` (`0 < μ 𝓕 < ∞`). -/
 theorem integral_automorphize_prob (h𝓕 : IsFundamentalDomain Γ.op 𝓕 μ)
     (hzero : μ 𝓕 ≠ 0) (htop : μ 𝓕 ≠ ∞)
@@ -459,12 +495,14 @@ noncomputable def koopmanRep [SMulInvariantMeasure G X ν] (𝕜 V : Type*)
           Lp.compMeasurePreservingₗᵢ_apply, hfun]
         exact Lp.compMeasurePreserving_comp_apply f
           (measurePreserving_smul g₂⁻¹ ν) (measurePreserving_smul g₁⁻¹ ν) }
+
 variable {G} in
 /-- Operator-level unfolding of `MeasureTheory.koopmanRep`. -/
 lemma koopmanRep_def [SMulInvariantMeasure G X ν] (𝕜 V : Type*)
     [NormedRing 𝕜] [NormedAddCommGroup V] [Module 𝕜 V] [IsBoundedSMul 𝕜 V] (g : G) :
     koopmanRep G ν 𝕜 V g = (Lp.compMeasurePreservingₗᵢ 𝕜 (g⁻¹ • · : X → X)
       (measurePreserving_smul g⁻¹ ν)).toContinuousLinearMap := by rw [koopmanRep]; rfl
+
 variable {G} in
 /-- Evaluation of `MeasureTheory.koopmanRep` via `Lp.compMeasurePreserving`. -/
 @[grind =] lemma koopmanRep_apply [SMulInvariantMeasure G X ν] {𝕜 V : Type*}
@@ -472,40 +510,47 @@ variable {G} in
     (g : G) (φ : Lp V 2 ν) : koopmanRep G ν 𝕜 V g φ =
       Lp.compMeasurePreserving (g⁻¹ • · : X → X) (measurePreserving_smul g⁻¹ ν) φ := by
   rw [koopmanRep_def, LinearIsometry.coe_toContinuousLinearMap, Lp.compMeasurePreservingₗᵢ_apply]
+
 variable {G} in
 /-- Almost-everywhere pointwise formula `(koopmanRep G ν 𝕜 V g φ) x = φ (g⁻¹ • x)`. -/
 theorem coeFn_koopmanRep [SMulInvariantMeasure G X ν] {𝕜 V : Type*}
     [NormedRing 𝕜] [NormedAddCommGroup V] [Module 𝕜 V] [IsBoundedSMul 𝕜 V]
     (g : G) (φ : Lp V 2 ν) : koopmanRep G ν 𝕜 V g φ =ᵐ[ν] fun x ↦ φ (g⁻¹ • x) := by
   rw [koopmanRep_apply]; exact Lp.coeFn_compMeasurePreserving φ (measurePreserving_smul g⁻¹ ν)
+
 /-- Identity action `koopmanRep G ν 𝕜 V 1 = ContinuousLinearMap.id 𝕜 (Lp V 2 ν)`. -/
 theorem koopmanRep_one [SMulInvariantMeasure G X ν] (𝕜 V : Type*)
     [NormedRing 𝕜] [NormedAddCommGroup V] [Module 𝕜 V] [IsBoundedSMul 𝕜 V] :
     koopmanRep G ν 𝕜 V (1 : G) = ContinuousLinearMap.id 𝕜 (Lp V 2 ν) :=
   map_one (koopmanRep G ν 𝕜 V)
+
 variable {G} in
 /-- Composition law for `MeasureTheory.koopmanRep` on `G`. -/
 theorem koopmanRep_mul [SMulInvariantMeasure G X ν] {𝕜 V : Type*}
     [NormedRing 𝕜] [NormedAddCommGroup V] [Module 𝕜 V] [IsBoundedSMul 𝕜 V] (g₁ g₂ : G) :
     koopmanRep G ν 𝕜 V (g₁ * g₂) = (koopmanRep G ν 𝕜 V g₁).comp (koopmanRep G ν 𝕜 V g₂) :=
   map_mul (koopmanRep G ν 𝕜 V) g₁ g₂
+
 variable {G} in
 /-- Every Koopman operator preserves the `L²` norm. -/
 @[simp] theorem norm_koopmanRep_apply [SMulInvariantMeasure G X ν] {𝕜 V : Type*}
     [NormedRing 𝕜] [NormedAddCommGroup V] [Module 𝕜 V] [IsBoundedSMul 𝕜 V]
     (g : G) (φ : Lp V 2 ν) : ‖koopmanRep G ν 𝕜 V g φ‖ = ‖φ‖ := by
   rw [koopmanRep_apply]; exact Lp.norm_compMeasurePreserving φ (measurePreserving_smul g⁻¹ ν)
+
 /-- **Unitarity of the Koopman representation** on `Lp V 2 ν` for `[RCLike 𝕜]`. -/
 theorem isUnitary_koopmanRep [SMulInvariantMeasure G X ν] (𝕜 V : Type*)
     [RCLike 𝕜] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] :
     (koopmanRep G ν 𝕜 V).IsUnitary :=
   (ContRepresentation.isUnitary_iff_norm_map _).mpr fun g φ ↦ norm_koopmanRep_apply ν g φ
+
 variable {G} in
 /-- Inner-product preservation `⟪koopmanRep ... g φ, koopmanRep ... g ψ⟫_𝕜 = ⟪φ, ψ⟫_𝕜`. -/
 @[simp] theorem inner_koopmanRep_apply [SMulInvariantMeasure G X ν] {𝕜 V : Type*}
     [RCLike 𝕜] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] (g : G) (φ ψ : Lp V 2 ν) :
     ⟪koopmanRep G ν 𝕜 V g φ, koopmanRep G ν 𝕜 V g ψ⟫_𝕜 = ⟪φ, ψ⟫_𝕜 :=
   (isUnitary_koopmanRep G ν 𝕜 V).inner_map_map g φ ψ
+
 variable {G} in
 /-- **Orbit continuity of `koopmanRep`** for continuous Borel actions on `R1Space` carriers. -/
 @[fun_prop] theorem continuous_koopmanRep_apply [SMulInvariantMeasure G X ν] {𝕜 V : Type*}
@@ -521,6 +566,7 @@ variable {G} in
   simp only [koopmanRep_apply]
   exact continuous_const.compMeasurePreservingLp hT
     (fun g ↦ measurePreserving_smul g⁻¹ ν) (by simp)
+
 /-- **Joint strong continuity of the Koopman representation** on `G × Lp V 2 ν`. -/
 theorem isJointlyContinuous_koopmanRep [SMulInvariantMeasure G X ν] (𝕜 V : Type*)
     [RCLike 𝕜] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V]
@@ -530,6 +576,7 @@ theorem isJointlyContinuous_koopmanRep [SMulInvariantMeasure G X ν] (𝕜 V : T
     (koopmanRep G ν 𝕜 V).IsJointlyContinuous :=
   ((isUnitary_koopmanRep G ν 𝕜 V).isJointlyContinuous_iff_forall_continuous_apply).mpr
     (continuous_koopmanRep_apply ν)
+
 variable {G} in
 /-- Every `G`-invariant vector in `Lp V 2 ν` under `ErgodicSMul G X ν` is a.e. constant. -/
 theorem ae_eq_const_of_mem_invariants_koopmanRep [ErgodicSMul G X ν]
@@ -556,22 +603,27 @@ variable (𝕜 : Type*) [RCLike 𝕜] {X : Type*} [MeasurableSpace X] (ν : Meas
 private noncomputable def integralLpCLM : Lp 𝕜 2 ν →L[𝕜] 𝕜 :=
   (InnerProductSpace.toDual 𝕜 (Lp 𝕜 2 ν))
     (indicatorConstLp 2 MeasurableSet.univ (measure_ne_top ν Set.univ) (1 : 𝕜))
+
 /-- **The closed mean-zero subspace `L²_0(X, ν; 𝕜)`** of `Lp 𝕜 2 ν` (`[IsFiniteMeasure ν]`). -/
 noncomputable def meanZeroLp : Submodule 𝕜 (Lp 𝕜 2 ν) :=
   LinearMap.ker (integralLpCLM 𝕜 ν).toLinearMap
+
 /-- Carrier characterization of `MeasureTheory.meanZeroLp`. -/
 lemma meanZeroLp_def : (meanZeroLp 𝕜 ν : Set (Lp 𝕜 2 ν)) = {φ : Lp 𝕜 2 ν | ∫ x, φ x ∂ν = 0} := by
   ext φ; change ⟪indicatorConstLp 2 MeasurableSet.univ (measure_ne_top ν Set.univ) (1 : 𝕜), φ⟫_𝕜 =
     0 ↔ ∫ x, φ x ∂ν = 0
   rw [L2.inner_indicatorConstLp_one MeasurableSet.univ (measure_ne_top ν Set.univ) φ,
     Measure.restrict_univ]
+
 /-- Membership in `MeasureTheory.meanZeroLp 𝕜 ν` holds iff `∫ x, φ x ∂ν = 0`. -/
 @[simp, grind =] lemma mem_meanZeroLp_iff {φ : Lp 𝕜 2 ν} :
     φ ∈ meanZeroLp 𝕜 ν ↔ ∫ x, φ x ∂ν = 0 := by
   change φ ∈ (meanZeroLp 𝕜 ν : Set (Lp 𝕜 2 ν)) ↔ _; rw [meanZeroLp_def]; rfl
+
 /-- `MeasureTheory.meanZeroLp 𝕜 ν` is a closed subspace of `Lp 𝕜 2 ν`. -/
 theorem isClosed_meanZeroLp : IsClosed (meanZeroLp 𝕜 ν : Set (Lp 𝕜 2 ν)) :=
   (integralLpCLM 𝕜 ν).isClosed_ker
+
 /-- `MeasureTheory.meanZeroLp 𝕜 ν` equals the orthogonal complement `(𝕜 ∙ 1_X)ᗮ` of constants. -/
 theorem meanZeroLp_eq_orthogonal_span_one : meanZeroLp 𝕜 ν = (Submodule.span 𝕜
     ({indicatorConstLp 2 MeasurableSet.univ (measure_ne_top ν Set.univ) (1 : 𝕜)} :
@@ -590,20 +642,24 @@ theorem koopmanRep_mem_meanZeroLp {φ : Lp 𝕜 2 ν} (hφ : φ ∈ meanZeroLp �
   rw [mem_meanZeroLp_iff] at hφ ⊢
   rw [integral_congr_ae (coeFn_koopmanRep (G := G) (𝕜 := 𝕜) (V := 𝕜) ν g φ),
     (measurePreserving_smul g⁻¹ ν).integral_comp (measurableEmbedding_const_smul g⁻¹), hφ]
+
 /-- **The restricted Koopman representation** `κ_ν^0` of `G` on `MeasureTheory.meanZeroLp 𝕜 ν`. -/
 noncomputable def koopmanMeanZeroRep : ContRepresentation 𝕜 G (meanZeroLp 𝕜 ν) :=
   (koopmanRep G ν 𝕜 𝕜).subrepresentation (meanZeroLp 𝕜 ν) fun g _ hφ ↦
     koopmanRep_mem_meanZeroLp 𝕜 ν hφ g
+
 /-- Definitional unfolding of `MeasureTheory.koopmanMeanZeroRep` as a subrepresentation. -/
 lemma koopmanMeanZeroRep_def : koopmanMeanZeroRep 𝕜 ν G =
     (koopmanRep G ν 𝕜 𝕜).subrepresentation (meanZeroLp 𝕜 ν) fun g _ hφ ↦
       koopmanRep_mem_meanZeroLp 𝕜 ν hφ g := by rw [koopmanMeanZeroRep]
+
 variable {G} in
 /-- Coercion of `MeasureTheory.koopmanMeanZeroRep` to `Lp 𝕜 2 ν` agrees with `koopmanRep`. -/
 @[simp, grind =] lemma coe_koopmanMeanZeroRep_apply (g : G) (u : meanZeroLp 𝕜 ν) :
     ((koopmanMeanZeroRep 𝕜 ν G g u : meanZeroLp 𝕜 ν) : Lp 𝕜 2 ν) =
       koopmanRep G ν 𝕜 𝕜 g (u : Lp 𝕜 2 ν) := by
   rw [koopmanMeanZeroRep_def, ContRepresentation.coe_subrepresentation_apply]
+
 /-- `MeasureTheory.koopmanMeanZeroRep 𝕜 ν G` is unitary. -/
 theorem isUnitary_koopmanMeanZeroRep : (koopmanMeanZeroRep 𝕜 ν G).IsUnitary :=
   (isUnitary_koopmanRep G ν 𝕜 𝕜).subrepresentation _
@@ -616,22 +672,26 @@ variable (𝕜 : Type*) [RCLike 𝕜] {G X : Type*} [Group G] [MeasurableSpace X
   (H : Subgroup G)
 private noncomputable def constOneLp : Lp 𝕜 2 ν :=
   indicatorConstLp 2 MeasurableSet.univ (measure_ne_top ν Set.univ) (1 : 𝕜)
+
 omit [Group G] [MulAction G X] [MeasurableConstSMul G X] [SMulInvariantMeasure G X ν] in
 private lemma constOneLp_ae : (constOneLp 𝕜 ν : X → 𝕜) =ᵐ[ν] const X 1 := by
   rw [constOneLp]; exact (indicatorConstLp_coeFn (p := 2) (μ := ν) (s := Set.univ)
     (hs := MeasurableSet.univ) (hμs := measure_ne_top ν Set.univ) (c := (1 : 𝕜))).mono fun _ hx ↦ by
       rw [hx, indicator_univ]; rfl
+
 private lemma koopmanRep_constOneLp (g : G) :
     koopmanRep G ν 𝕜 𝕜 g (constOneLp 𝕜 ν) = constOneLp 𝕜 ν := by
   apply Lp.ext; filter_upwards [coeFn_koopmanRep (G := G) (𝕜 := 𝕜) (V := 𝕜) ν g (constOneLp 𝕜 ν),
     (measurePreserving_smul g⁻¹ ν).quasiMeasurePreserving.ae_eq_comp (constOneLp_ae 𝕜 ν),
     constOneLp_ae 𝕜 ν] with _ h1 h2 h3 using h1.trans (h2.trans h3.symm)
+
 omit [Group G] [MulAction G X] [MeasurableConstSMul G X] [SMulInvariantMeasure G X ν] in
 private lemma integral_smul_constOneLp (c : 𝕜) :
     ∫ x, ((c • constOneLp 𝕜 ν : Lp 𝕜 2 ν) : X → 𝕜) x ∂ν = c := by
   rw [integral_congr_ae (Lp.coeFn_smul c _)]; simp only [Pi.smul_apply, integral_smul, constOneLp]
   rw [integral_indicatorConstLp MeasurableSet.univ (measure_ne_top ν Set.univ) (1 : 𝕜),
     probReal_univ, one_smul, smul_eq_mul, mul_one]
+
 /-- `ErgodicSMul H X ν` holds iff every `H`-invariant `Lp 𝕜 2 ν` vector is a.e. constant. -/
 theorem ergodicSMul_subgroup_iff_forall_ae_eq_const :
     ErgodicSMul H X ν ↔ ∀ φ : Lp 𝕜 2 ν, (∀ h : H, koopmanRep G ν 𝕜 𝕜 (h : G) φ = φ) →
@@ -661,6 +721,7 @@ theorem ergodicSMul_subgroup_iff_forall_ae_eq_const :
       rcases hex with ⟨x, hx, heq⟩; simpa [hx] using heq.symm
     subst hc1; exact eventuallyEmptyOrUniv_iff'.mpr (Or.inr (ae_eq_univ.mpr
       (measure_mono_null (fun x (hx : x ∉ A) ↦ by simp [hx]) (ae_iff.mp hae_eq))))
+
 private lemma forall_ae_eq_const_iff_invariants_eq_span_one :
     (∀ φ : Lp 𝕜 2 ν, (∀ h : H, koopmanRep G ν 𝕜 𝕜 (h : G) φ = φ) →
       ∃ c : 𝕜, (φ : X → 𝕜) =ᵐ[ν] const X c) ↔
@@ -681,6 +742,7 @@ private lemma forall_ae_eq_const_iff_invariants_eq_span_one :
     filter_upwards [Lp.coeFn_smul c (constOneLp 𝕜 ν), constOneLp_ae 𝕜 ν] with x h1 h2
     change (c • constOneLp 𝕜 ν : Lp 𝕜 2 ν) x = const X c x
     rw [h1, Pi.smul_apply, h2, const_apply, smul_eq_mul, mul_one, const_apply]
+
 private lemma invariants_eq_span_one_iff_invariants_meanZeroLp_eq_bot :
     ((koopmanRep G ν 𝕜 𝕜).restrict H.subtype).invariants =
       Submodule.span 𝕜 ({constOneLp 𝕜 ν} : Set (Lp 𝕜 2 ν)) ↔
@@ -715,6 +777,7 @@ private lemma invariants_eq_span_one_iff_invariants_meanZeroLp_eq_bot :
     · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hsp
       change koopmanRep G ν 𝕜 𝕜 (h : G) (c • constOneLp 𝕜 ν) = c • constOneLp 𝕜 ν
       rw [map_smul, koopmanRep_constOneLp]
+
 /-- `ErgodicSMul H X ν` holds iff `L²(X, ν)^H` equals the span of the constant function `1`. -/
 theorem ergodicSMul_subgroup_iff_invariants_eq_span_one :
     ErgodicSMul H X ν ↔ ((koopmanRep G ν 𝕜 𝕜).restrict H.subtype).invariants = Submodule.span 𝕜
@@ -722,12 +785,14 @@ theorem ergodicSMul_subgroup_iff_invariants_eq_span_one :
         Set (Lp 𝕜 2 ν)) := by
   simpa only [constOneLp] using (ergodicSMul_subgroup_iff_forall_ae_eq_const 𝕜 ν H).trans
     (forall_ae_eq_const_iff_invariants_eq_span_one 𝕜 ν H)
+
 /-- `ErgodicSMul H X ν` holds iff `meanZeroLp 𝕜 ν` has trivial `H`-invariants (`⊥`). -/
 theorem ergodicSMul_subgroup_iff_invariants_meanZeroLp_eq_bot :
     ErgodicSMul H X ν ↔ ((koopmanMeanZeroRep 𝕜 ν G).restrict H.subtype).invariants = ⊥ :=
   (ergodicSMul_subgroup_iff_forall_ae_eq_const 𝕜 ν H).trans
     ((forall_ae_eq_const_iff_invariants_eq_span_one 𝕜 ν H).trans
       (invariants_eq_span_one_iff_invariants_meanZeroLp_eq_bot 𝕜 ν H))
+
 /-- **Four-way `L²`-invariants characterization of subgroup ergodicity** on probability spaces. -/
 theorem ergodicSMul_subgroup_tfae : List.TFAE
     [ErgodicSMul H X ν,
@@ -749,31 +814,40 @@ section MulRealWitness
 private instance instIsMulRightInvariantMultiplicative {α : Type*} [Add α] [MeasurableSpace α]
     (μ : Measure α) [h : μ.IsAddRightInvariant] :
     Measure.IsMulRightInvariant (G := Multiplicative α) μ := ⟨h.map_add_right_eq_self⟩
+
 private noncomputable def mulRealVolume : Measure (Multiplicative ℝ) :=
   @MeasureSpace.volume ℝ Real.measureSpace
+
 private instance instIsHaarMeasureMulRealVolume : mulRealVolume.IsHaarMeasure := by
   rw [mulRealVolume]; exact TauCeti.instIsHaarMeasureMultiplicative (volume : Measure ℝ)
+
 private instance instIsMulRightInvariantMulRealVolume : mulRealVolume.IsMulRightInvariant := by
   rw [mulRealVolume]; exact instIsMulRightInvariantMultiplicative (volume : Measure ℝ)
+
 private instance instSFiniteMulRealVolume : SFinite mulRealVolume := by
   rw [mulRealVolume]; change SFinite (volume : Measure ℝ); infer_instance
+
 /-- The discrete integer lattice subgroup `Multiplicative ℤ` inside `Multiplicative ℝ`. -/
 def intMulSubgroup : Subgroup (Multiplicative ℝ) :=
   Subgroup.closure {Multiplicative.ofAdd (1 : ℝ)}
+
 /-- Definitional unfolding of `QuotientGroup.intMulSubgroup`. -/
 lemma intMulSubgroup_def : intMulSubgroup = Subgroup.closure {Multiplicative.ofAdd (1 : ℝ)} := by
   rw [intMulSubgroup]
+
 /-- Membership in `QuotientGroup.intMulSubgroup` holds iff `g = Multiplicative.ofAdd (n : ℝ)`. -/
 @[simp, grind =] lemma mem_intMulSubgroup_iff {g : Multiplicative ℝ} :
     g ∈ intMulSubgroup ↔ ∃ n : ℤ, g = Multiplicative.ofAdd (n : ℝ) := by
   rw [intMulSubgroup_def, Subgroup.mem_closure_singleton]
   exact exists_congr fun n ↦ by rw [← ofAdd_zsmul, zsmul_one, eq_comm]
+
 /-- `QuotientGroup.intMulSubgroup` is countable. -/
 instance instCountableIntMulSubgroup : Countable intMulSubgroup :=
   Function.Surjective.countable
     (f := fun n : ℤ ↦
       (⟨Multiplicative.ofAdd (n : ℝ), mem_intMulSubgroup_iff.mpr ⟨n, rfl⟩⟩ : intMulSubgroup))
     fun ⟨_, hg⟩ ↦ let ⟨n, hn⟩ := mem_intMulSubgroup_iff.mp hg; ⟨n, Subtype.ext hn.symm⟩
+
 /-- The quotient `Multiplicative ℝ ⧸ intMulSubgroup` is nontrivial. -/
 instance instNontrivialMulRealQuotient : Nontrivial (Multiplicative ℝ ⧸ intMulSubgroup) := by
   refine ⟨⟨((Multiplicative.ofAdd 0 : Multiplicative ℝ) : Multiplicative ℝ ⧸ intMulSubgroup),
@@ -784,6 +858,7 @@ instance instNontrivialMulRealQuotient : Nontrivial (Multiplicative ℝ ⧸ intM
   have h0 : (0 : ℤ) < n := by exact_mod_cast (by linarith : (0 : ℝ) < n)
   have h1 : n < (1 : ℤ) := by exact_mod_cast (by linarith : (n : ℝ) < 1)
   omega
+
 private lemma isFundamentalDomain_intMulSubgroup_Ioc :
     IsFundamentalDomain intMulSubgroup.op
       (Multiplicative.toAdd ⁻¹' Set.Ioc (0 : ℝ) (0 + 1)) mulRealVolume := by
@@ -803,13 +878,16 @@ private lemma isFundamentalDomain_intMulSubgroup_Ioc :
   change Multiplicative.toAdd (x * Multiplicative.ofAdd (n : ℝ)) ∈ Set.Ioc 0 (0 + 1) ↔
     Multiplicative.toAdd x + n • (1 : ℝ) ∈ Set.Ioc 0 (0 + 1)
   rw [toAdd_mul, toAdd_ofAdd, zsmul_one]
+
 private lemma mulRealVolume_Ioc_eq_one :
     mulRealVolume (Multiplicative.toAdd ⁻¹' Set.Ioc (0 : ℝ) (0 + 1)) = 1 := by
   rw [mulRealVolume]; change (volume : Measure ℝ) (Set.Ioc 0 (0 + 1)) = 1
   rw [Real.volume_Ioc, add_sub_cancel_left, ENNReal.ofReal_one]
+
 /-- Canonical covolume-`1` quotient probability measure on `Multiplicative ℝ ⧸ intMulSubgroup`. -/
 noncomputable def mulRealUnitQuotientProb : Measure (Multiplicative ℝ ⧸ intMulSubgroup) :=
   quotientProbMeasure intMulSubgroup mulRealVolume (Multiplicative.toAdd ⁻¹' Set.Ioc 0 (0 + 1))
+
 /-- Evaluation of `QuotientGroup.mulRealUnitQuotientProb` on a measurable set via `Set.Ioc 0 1`. -/
 @[simp, grind =] lemma mulRealUnitQuotientProb_apply
     {A : Set (Multiplicative ℝ ⧸ intMulSubgroup)} (hA : MeasurableSet A) :
@@ -819,17 +897,20 @@ noncomputable def mulRealUnitQuotientProb : Measure (Multiplicative ℝ ⧸ intM
   rw [mulRealUnitQuotientProb, quotientProbMeasure_apply_of_ne_zero_ne_top
     (by rw [h1]; exact one_ne_zero) (by rw [h1]; exact ENNReal.one_ne_top) hA, h1, inv_one, one_mul]
   rfl
+
 /-- `QuotientGroup.mulRealUnitQuotientProb` is a probability measure. -/
 instance instIsProbabilityMeasureMulRealUnitQuotientProb :
     IsProbabilityMeasure mulRealUnitQuotientProb := by
   have h1 := mulRealVolume_Ioc_eq_one
   exact isProbabilityMeasure_quotientProbMeasure
     (by rw [h1]; exact one_ne_zero) (by rw [h1]; exact ENNReal.one_ne_top)
+
 /-- `QuotientGroup.mulRealUnitQuotientProb` is left `Multiplicative ℝ`-invariant. -/
 instance instSMulInvariantMeasureMulRealUnitQuotientProb :
     SMulInvariantMeasure (Multiplicative ℝ) (Multiplicative ℝ ⧸ intMulSubgroup)
       mulRealUnitQuotientProb :=
   smulInvariantMeasure_quotientProbMeasure isFundamentalDomain_intMulSubgroup_Ioc
+
 /-- Positive `[Nontrivial]` witness: `⊤` acts ergodically on `mulRealUnitQuotientProb`. -/
 theorem ergodicSMul_top_mulRealUnitQuotientProb :
     ErgodicSMul (⊤ : Subgroup (Multiplicative ℝ))
@@ -843,6 +924,7 @@ theorem ergodicSMul_top_mulRealUnitQuotientProb :
     ergodicSMul_quotientProbMeasure isFundamentalDomain_intMulSubgroup_Ioc
   exact ⟨fun {A} hA hinv ↦
     herg.aeconst_of_forall_preimage_smul_ae_eq hA fun g ↦ hinv ⟨g, Subgroup.mem_top g⟩⟩
+
 /-- Negative `[Nontrivial]` witness: `⊥` is not ergodic on `mulRealUnitQuotientProb`. -/
 theorem not_ergodicSMul_bot_mulRealUnitQuotientProb :
     ¬ ErgodicSMul (⊥ : Subgroup (Multiplicative ℝ))

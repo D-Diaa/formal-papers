@@ -60,14 +60,17 @@ variable {R : Type*} [CommRing R] {n : ℕ}
 theorem orbit_eq_of_isomorphic {c₁ c₂ : AlgStruct R n} (h : Isomorphic c₁ c₂) :
     orbit c₁ = orbit c₂ := by
   ext c; exact ⟨fun hc ↦ h.symm.trans hc, fun hc ↦ h.trans hc⟩
+
 /-- The `GL_n(R)` conjugation action fixes the zero structure constant tensor. -/
 @[simp, grind =] theorem conjAction_zero (g : Matrix.GeneralLinearGroup (Fin n) R) :
     conjAction g (0 : AlgStruct R n) = 0 := by
   simpa using (conjActionLinearEquiv g).map_zero
+
 /-- The `GL_n(R)`-orbit of the zero structure constant tensor is `{0}`. -/
 @[simp] theorem orbit_zero : orbit (0 : AlgStruct R n) = {(0 : AlgStruct R n)} := by
   ext c; simp only [mem_orbit_iff, conjAction_zero, exists_const, Set.mem_singleton_iff]
   exact eq_comm
+
 /-- Left multiplication by `g ∈ GL_n(R)` maps `orbit c` onto itself. -/
 theorem conjAction_image_orbit (g : Matrix.GeneralLinearGroup (Fin n) R) (c : AlgStruct R n) :
     conjAction g '' orbit c = orbit c := by
@@ -90,8 +93,10 @@ theorem conjAction_mem_zariskiClosure_orbit (g : Matrix.GeneralLinearGroup (Fin 
 `orbit c₁`. -/
 def DegeneratesTo (c₁ c₂ : AlgStruct K n) : Prop :=
   c₂ ∈ MvPolynomial.zariskiClosure K (orbit c₁)
+
 theorem degeneratesTo_def {c₁ c₂ : AlgStruct K n} :
     DegeneratesTo c₁ c₂ ↔ c₂ ∈ MvPolynomial.zariskiClosure K (orbit c₁) := Iff.rfl
+
 /-- Polynomial characterization of degeneration: every polynomial vanishing on `orbit c₁` vanishes
 at `c₂`. -/
 theorem degeneratesTo_iff {c₁ c₂ : AlgStruct K n} :
@@ -101,13 +106,16 @@ theorem degeneratesTo_iff {c₁ c₂ : AlgStruct K n} :
           MvPolynomial.aeval c₂ p = 0 := by
   rw [degeneratesTo_def, MvPolynomial.mem_zariskiClosure_iff]
   exact ⟨fun h p hp ↦ h p fun c ⟨g, hg⟩ ↦ hg ▸ hp g, fun h p hp ↦ h p fun g ↦ hp _ ⟨g, rfl⟩⟩
+
 /-- Every structure constant tensor degenerates to itself. -/
 @[simp] theorem DegeneratesTo.refl (c : AlgStruct K n) : DegeneratesTo c c :=
   (MvPolynomial.zariskiClosure K).le_closure (orbit c) (self_mem_orbit c)
+
 /-- Isomorphic structure constant tensors degenerate to each other. -/
 theorem DegeneratesTo.of_isomorphic {c₁ c₂ : AlgStruct K n} (h : Isomorphic c₁ c₂) :
     DegeneratesTo c₁ c₂ :=
   (MvPolynomial.zariskiClosure K).le_closure (orbit c₁) h
+
 /-- `c₁` degenerates to `c₂` if and only if the Zariski closure of `orbit c₂` is contained in the
 Zariski closure of `orbit c₁`. -/
 theorem degeneratesTo_iff_zariskiClosure_orbit_subset {c₁ c₂ : AlgStruct K n} :
@@ -116,16 +124,19 @@ theorem degeneratesTo_iff_zariskiClosure_orbit_subset {c₁ c₂ : AlgStruct K n
   refine ⟨fun h ↦ ((MvPolynomial.zariskiClosure K).isClosed_closure (orbit c₁)).closure_le_iff.mpr
       ?_, fun h ↦ h ((MvPolynomial.zariskiClosure K).le_closure _ (self_mem_orbit c₂))⟩
   rintro _ ⟨g, rfl⟩; exact conjAction_mem_zariskiClosure_orbit g h
+
 /-- Degeneration is transitive. -/
 theorem DegeneratesTo.trans {c₁ c₂ c₃ : AlgStruct K n}
     (h₁₂ : DegeneratesTo c₁ c₂) (h₂₃ : DegeneratesTo c₂ c₃) : DegeneratesTo c₁ c₃ :=
   (degeneratesTo_iff_zariskiClosure_orbit_subset.mp h₁₂) h₂₃
+
 /-- Degeneration depends only on the `GL_n(K)`-isomorphism classes of its arguments. -/
 theorem degeneratesTo_congr {c₁ c₁' c₂ c₂' : AlgStruct K n}
     (h₁ : Isomorphic c₁ c₁') (h₂ : Isomorphic c₂ c₂') :
     DegeneratesTo c₁ c₂ ↔ DegeneratesTo c₁' c₂' :=
   ⟨fun h ↦ (DegeneratesTo.of_isomorphic h₁.symm).trans (h.trans (DegeneratesTo.of_isomorphic h₂)),
    fun h ↦ (DegeneratesTo.of_isomorphic h₁).trans (h.trans (DegeneratesTo.of_isomorphic h₂.symm))⟩
+
 /-- Every `GL_n(K)`-invariant Zariski-closed subset of `AlgStruct K n` is closed under
 degenerations. -/
 theorem DegeneratesTo.mem_of_isZariskiClosed {V : Set (AlgStruct K n)} (hV : IsZariskiClosed V)
@@ -133,6 +144,7 @@ theorem DegeneratesTo.mem_of_isZariskiClosed {V : Set (AlgStruct K n)} (hV : IsZ
     {c₁ c₂ : AlgStruct K n} (h₁ : c₁ ∈ V) (hdeg : DegeneratesTo c₁ c₂) : c₂ ∈ V := by
   have horb : orbit c₁ ⊆ V := by rintro _ ⟨g, rfl⟩; exact hinv g c₁ h₁
   exact (hV.closure_le_iff.mpr horb) hdeg
+
 /-- The zero structure constant tensor degenerates only to itself. -/
 @[simp] theorem zero_degeneratesTo_iff {c : AlgStruct K n} :
     DegeneratesTo (0 : AlgStruct K n) c ↔ c = 0 := by
@@ -165,23 +177,30 @@ theorem degeneratesTo_zero [Infinite K] (c : AlgStruct K n) : DegeneratesTo c 0 
 `c₁` is not isomorphic to `c₂`. -/
 def ProperlyDegeneratesTo (c₁ c₂ : AlgStruct K n) : Prop :=
   DegeneratesTo c₁ c₂ ∧ ¬ Isomorphic c₁ c₂
+
 theorem properlyDegeneratesTo_def {c₁ c₂ : AlgStruct K n} :
     ProperlyDegeneratesTo c₁ c₂ ↔ DegeneratesTo c₁ c₂ ∧ ¬ Isomorphic c₁ c₂ := Iff.rfl
+
 theorem properlyDegeneratesTo_iff {c₁ c₂ : AlgStruct K n} :
     ProperlyDegeneratesTo c₁ c₂ ↔ DegeneratesTo c₁ c₂ ∧ ¬ Isomorphic c₁ c₂ := Iff.rfl
+
 theorem ProperlyDegeneratesTo.degeneratesTo {c₁ c₂ : AlgStruct K n}
     (h : ProperlyDegeneratesTo c₁ c₂) : DegeneratesTo c₁ c₂ := h.1
+
 theorem ProperlyDegeneratesTo.not_isomorphic {c₁ c₂ : AlgStruct K n}
     (h : ProperlyDegeneratesTo c₁ c₂) : ¬ Isomorphic c₁ c₂ := h.2
+
 /-- Proper degeneration is irreflexive. -/
 @[simp] theorem ProperlyDegeneratesTo.irrefl (c : AlgStruct K n) : ¬ ProperlyDegeneratesTo c c :=
   fun h ↦ h.2 (Isomorphic.refl c)
+
 /-- Proper degeneration depends only on the `GL_n(K)`-isomorphism classes of its arguments. -/
 theorem properlyDegeneratesTo_congr {c₁ c₁' c₂ c₂' : AlgStruct K n}
     (h₁ : Isomorphic c₁ c₁') (h₂ : Isomorphic c₂ c₂') :
     ProperlyDegeneratesTo c₁ c₂ ↔ ProperlyDegeneratesTo c₁' c₂' :=
   and_congr (degeneratesTo_congr h₁ h₂) (not_congr
     ⟨fun h ↦ h₁.symm.trans (h.trans h₂), fun h ↦ h₁.trans (h.trans h₂.symm)⟩)
+
 /-- A chain of degenerations between non-isomorphic tensors is a proper degeneration. -/
 theorem ProperlyDegeneratesTo.trans_of_not_isomorphic {c₁ c₂ c₃ : AlgStruct K n}
     (h₁₂ : DegeneratesTo c₁ c₂) (h₂₃ : DegeneratesTo c₂ c₃) (hne : ¬ Isomorphic c₁ c₃) :
@@ -197,12 +216,15 @@ variable {K : Type*} [Field K] {n : ℕ}
 with respect to the subspace Zariski topology. -/
 def IsRigidIn (V : Set (AlgStruct K n)) (c : AlgStruct K n) : Prop :=
   c ∈ V ∧ ∃ U : Set (AlgStruct K n), (zariskiTopology K n).IsOpen U ∧ V ∩ U = orbit c
+
 theorem isRigidIn_def {V : Set (AlgStruct K n)} {c : AlgStruct K n} :
     IsRigidIn V c ↔
       c ∈ V ∧ ∃ U : Set (AlgStruct K n), (zariskiTopology K n).IsOpen U ∧ V ∩ U = orbit c := Iff.rfl
+
 theorem isRigidIn_iff {V : Set (AlgStruct K n)} {c : AlgStruct K n} :
     IsRigidIn V c ↔
       c ∈ V ∧ ∃ U : Set (AlgStruct K n), (zariskiTopology K n).IsOpen U ∧ V ∩ U = orbit c := Iff.rfl
+
 /-- Characterization of rigidity via openness of `Subtype.val ⁻¹' orbit c` in `↥V`. -/
 theorem isRigidIn_iff_isOpen_subtype {V : Set (AlgStruct K n)} {c : AlgStruct K n} :
     IsRigidIn V c ↔
@@ -218,6 +240,7 @@ theorem isRigidIn_iff_isOpen_subtype {V : Set (AlgStruct K n)} {c : AlgStruct K 
   · have : (⟨x, hxV⟩ : ↥V) ∈ Subtype.val ⁻¹' U := hxU; rwa [hpre] at this
   · refine ⟨horb hxo, ?_⟩
     have : (⟨x, horb hxo⟩ : ↥V) ∈ Subtype.val ⁻¹' orbit c := hxo; rwa [← hpre] at this
+
 /-- Rigidity in a `GL_n(K)`-invariant subset `V` depends only on the isomorphism class of `c`. -/
 theorem isRigidIn_congr {V : Set (AlgStruct K n)}
     (hinv : ∀ g : Matrix.GeneralLinearGroup (Fin n) K, ∀ x ∈ V, conjAction g x ∈ V)
@@ -227,6 +250,7 @@ theorem isRigidIn_congr {V : Set (AlgStruct K n)}
     ⟨fun h1 ↦ by rcases h with ⟨g, rfl⟩; exact hinv g c₁ h1,
      fun h2 ↦ by rcases h.symm with ⟨g, rfl⟩; exact hinv g c₂ h2⟩
   simp only [isRigidIn_def, horb, hmem]
+
 /-- If `c₁ ∈ V` properly degenerates to `c₂` inside a `GL_n(K)`-invariant `V`, then `c₂` is not
 rigid in `V`. -/
 theorem not_isRigidIn_of_properlyDegeneratesTo {V : Set (AlgStruct K n)}
@@ -246,16 +270,19 @@ represented as subsets of `AlgStruct K n`. -/
 def irreducibleComponentsIn (V : Set (AlgStruct K n)) : Set (Set (AlgStruct K n)) :=
   (fun S : Set ↥V ↦ (Subtype.val : ↥V → AlgStruct K n) '' S) ''
     (@irreducibleComponents ↥V (@instTopologicalSpaceSubtype _ _ (zariskiTopology K n)))
+
 theorem irreducibleComponentsIn_def (V : Set (AlgStruct K n)) :
     irreducibleComponentsIn V =
       (fun S : Set ↥V ↦ (Subtype.val : ↥V → AlgStruct K n) '' S) ''
         (@irreducibleComponents ↥V (@instTopologicalSpaceSubtype _ _ (zariskiTopology K n))) := rfl
+
 /-- Every subset `V ⊆ AlgStruct K n` has only finitely many Zariski irreducible components. -/
 theorem finite_irreducibleComponentsIn (V : Set (AlgStruct K n)) :
     (irreducibleComponentsIn V).Finite := by
   let _ : TopologicalSpace (AlgStruct K n) := zariskiTopology K n
   have : TopologicalSpace.NoetherianSpace (AlgStruct K n) := noetherianSpace_zariskiTopology
   exact Set.Finite.image _ TopologicalSpace.NoetherianSpace.finite_irreducibleComponents
+
 /-- Every subset `V ⊆ AlgStruct K n` equals the union of its irreducible components. -/
 theorem sUnion_irreducibleComponentsIn_eq (V : Set (AlgStruct K n)) :
     ⋃₀ irreducibleComponentsIn V = V := by
@@ -344,9 +371,11 @@ private def mkGL {A : Matrix (Fin n) (Fin n) K} (hdet : A.det ≠ 0) :
   ⟨A, A.det⁻¹ • A.adjugate,
     by rw [Matrix.mul_smul, Matrix.mul_adjugate, smul_smul, inv_mul_cancel₀ hdet, one_smul],
     by rw [Matrix.smul_mul, Matrix.adjugate_mul, smul_smul, inv_mul_cancel₀ hdet, one_smul]⟩
+
 variable (K n) in
 private noncomputable def genericMat : Matrix (Fin n) (Fin n) (MvPolynomial (Fin n × Fin n) K) :=
   Matrix.of fun i j ↦ MvPolynomial.X (i, j)
+
 private noncomputable def clearDenomPoly (c : AlgStruct K n)
     (q : MvPolynomial (Fin n × Fin n × Fin n) K) : MvPolynomial (Fin n × Fin n) K :=
   let M := genericMat K n
@@ -354,12 +383,14 @@ private noncomputable def clearDenomPoly (c : AlgStruct K n)
     ∑ a, ∑ b, ∑ r, M p.2.2 r * M.adjugate a p.1 * M.adjugate b p.2.1 * MvPolynomial.C (c (a, b, r))
   ∑ m ∈ q.support, MvPolynomial.C (q.coeff m) *
     M.det ^ (2 * (q.totalDegree - m.sum fun _ e ↦ e)) * ∏ p ∈ m.support, (N p) ^ (m p)
+
 private lemma eval_genericDet (A : Matrix (Fin n) (Fin n) K) :
     MvPolynomial.aeval (R := K) (fun ij : Fin n × Fin n ↦ A ij.1 ij.2)
       (genericMat K n).det = A.det := by
   let ev := MvPolynomial.aeval (R := K) (fun ij : Fin n × Fin n ↦ A ij.1 ij.2)
   change ev (genericMat K n).det = A.det; rw [AlgHom.map_det]
   congr 1; ext i j; simp [genericMat, ev, AlgHom.mapMatrix_apply]
+
 private lemma clearDenom_eval_conjAction {c : AlgStruct K n}
     (q : MvPolynomial (Fin n × Fin n × Fin n) K) (A : Matrix (Fin n) (Fin n) K)
     (hdet : A.det ≠ 0) :
@@ -607,9 +638,11 @@ variable {n : ℕ}
 noncomputable def paramBasisStruct (c₁ : AlgStruct ℂ n) (a : ℂ → Matrix (Fin n) (Fin n) ℂ)
     (t : ℂ) : AlgStruct ℂ n :=
   fun p ↦ ((a t)ᵀ⁻¹.mulVec (c₁.toBilinMap (a t p.1) (a t p.2.1))) p.2.2
+
 theorem paramBasisStruct_def (c₁ : AlgStruct ℂ n) (a : ℂ → Matrix (Fin n) (Fin n) ℂ) (t : ℂ) :
     paramBasisStruct c₁ a t =
       fun p ↦ ((a t)ᵀ⁻¹.mulVec (c₁.toBilinMap (a t p.1) (a t p.2.1))) p.2.2 := rfl
+
 @[simp, grind =] theorem paramBasisStruct_apply (c₁ : AlgStruct ℂ n)
     (a : ℂ → Matrix (Fin n) (Fin n) ℂ) (t : ℂ) (i j k : Fin n) :
     paramBasisStruct c₁ a t (i, j, k) = ((a t)ᵀ⁻¹.mulVec (c₁.toBilinMap (a t i) (a t j))) k := rfl
@@ -618,6 +651,7 @@ private lemma transpose_mulVec_eq_sum (M : Matrix (Fin n) (Fin n) ℂ) (v : Fin 
     Mᵀ.mulVec v = ∑ k, v k • M k := by
   ext m; simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Finset.sum_apply,
     Pi.smul_apply, smul_eq_mul, mul_comm]
+
 private lemma transpose_mulVec_single (M : Matrix (Fin n) (Fin n) ℂ) (i : Fin n) :
     Mᵀ.mulVec (Pi.single i 1) = M i := by
   ext m; simp [Matrix.mulVec, dotProduct, Pi.single_apply]
@@ -634,12 +668,14 @@ theorem paramBasisStruct_eq_conjAction {c₁ : AlgStruct ℂ n} {a : ℂ → Mat
   rw [← AlgStruct.toBilinMap_single_single (conjAction g⁻¹ c₁) i j k, conjAction_toBilinMap,
     show (g⁻¹⁻¹).val = (a t)ᵀ by simp [g], show (g⁻¹).val = (a t)ᵀ⁻¹ from rfl,
     transpose_mulVec_single, transpose_mulVec_single]; rfl
+
 /-- Whenever `(a t).det ≠ 0`, `paramBasisStruct c₁ a t` lies in `orbit c₁`. -/
 theorem paramBasisStruct_mem_orbit {c₁ : AlgStruct ℂ n} {a : ℂ → Matrix (Fin n) (Fin n) ℂ}
     {t : ℂ} (hdet : (a t).det ≠ 0) : paramBasisStruct c₁ a t ∈ orbit c₁ :=
   have hunit : IsUnit (a t)ᵀ.det := isUnit_iff_ne_zero.mpr (by rwa [Matrix.det_transpose])
   ⟨(⟨(a t)ᵀ, (a t)ᵀ⁻¹, Matrix.mul_nonsing_inv _ hunit, Matrix.nonsing_inv_mul _ hunit⟩ :
     Matrix.GeneralLinearGroup (Fin n) ℂ)⁻¹, (paramBasisStruct_eq_conjAction (c₁ := c₁) hdet).symm⟩
+
 /-- Characterization of `paramBasisStruct c₁ a t` via `E_i^t * E_j^t = ∑ k, d (i,j,k) • E_k^t`
 whenever `(a t).det ≠ 0`. -/
 theorem paramBasisStruct_eq_iff {c₁ d : AlgStruct ℂ n} {a : ℂ → Matrix (Fin n) (Fin n) ℂ}
@@ -653,6 +689,7 @@ theorem paramBasisStruct_eq_iff {c₁ d : AlgStruct ℂ n} {a : ℂ → Matrix (
     fun hmul ↦ funext fun ⟨i, j, k⟩ ↦ by
       rw [paramBasisStruct_apply, hmul i j, ← transpose_mulVec_eq_sum, Matrix.mulVec_mulVec,
         Matrix.nonsing_inv_mul _ hunit, Matrix.one_mulVec]⟩
+
 /-- Whenever `(a t).det ≠ 0`, `paramBasisStruct c₁ a t` gives the structure constants of `c₁` in
 the basis `E_i^t = a t i`. -/
 theorem toBilinMap_paramBasis {c₁ : AlgStruct ℂ n} {a : ℂ → Matrix (Fin n) (Fin n) ℂ}
@@ -665,10 +702,12 @@ theorem toBilinMap_paramBasis {c₁ : AlgStruct ℂ n} {a : ℂ → Matrix (Fin 
 def IsParametrizedBasis (c₁ c₂ : AlgStruct ℂ n) (a : ℂ → Matrix (Fin n) (Fin n) ℂ) : Prop :=
   (∀ t : ℂ, t ≠ 0 → (a t).det ≠ 0) ∧
     Filter.Tendsto (paramBasisStruct c₁ a) (nhdsWithin 0 {0}ᶜ) (nhds c₂)
+
 theorem isParametrizedBasis_def {c₁ c₂ : AlgStruct ℂ n} {a : ℂ → Matrix (Fin n) (Fin n) ℂ} :
     IsParametrizedBasis c₁ c₂ a ↔
       (∀ t : ℂ, t ≠ 0 → (a t).det ≠ 0) ∧
         Filter.Tendsto (paramBasisStruct c₁ a) (nhdsWithin 0 {0}ᶜ) (nhds c₂) := Iff.rfl
+
 /-- Coordinatewise characterization of `IsParametrizedBasis`. -/
 theorem isParametrizedBasis_iff {c₁ c₂ : AlgStruct ℂ n} {a : ℂ → Matrix (Fin n) (Fin n) ℂ} :
     IsParametrizedBasis c₁ c₂ a ↔
@@ -726,6 +765,7 @@ section Witnesses
 theorem heisenbergStruct_properlyDegeneratesTo_zero (K : Type*) [Field K] [Infinite K] :
     ProperlyDegeneratesTo (heisenbergStruct K) (0 : AlgStruct K 3) :=
   ⟨degeneratesTo_zero (heisenbergStruct K), (heisenbergStruct_not_mem_nilpotent_one K).2⟩
+
 /-- Over any field `K`, the zero algebra does not degenerate to the Heisenberg algebra. -/
 theorem not_degeneratesTo_zero_heisenbergStruct (K : Type*) [Field K] :
     ¬ DegeneratesTo (0 : AlgStruct K 3) (heisenbergStruct K) := fun hdeg ↦

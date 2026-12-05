@@ -42,6 +42,7 @@ variable {α : ℝ≥0} {E : Type*} [NormedAddCommGroup E]
 private def holderListProd : List (HolderSpace α E ℂ) → HolderSpace α E ℂ
   | [] => HolderSpace.const 1
   | a :: as => (ContinuousLinearMap.mul ℝ ℂ).compHolder₂ a (holderListProd as)
+
 private lemma holderListProd_apply (l : List (HolderSpace α E ℂ)) (z : E) :
     holderListProd l z = (l.map (fun f ↦ f z)).prod := by
   induction l with
@@ -49,11 +50,13 @@ private lemma holderListProd_apply (l : List (HolderSpace α E ℂ)) (z : E) :
   | cons a as ih =>
     simp only [holderListProd, ContinuousLinearMap.compHolder₂_apply,
       ContinuousLinearMap.mul_apply', List.map_cons, List.prod_cons, ih]
+
 private lemma holderListProd_eq_one {l : List (HolderSpace α E ℂ)}
     (hl : ∀ f ∈ l, f = HolderSpace.const 1) : holderListProd l = HolderSpace.const 1 := by
   ext z; rw [holderListProd_apply, HolderSpace.const_apply]
   exact List.prod_eq_one fun c hc ↦ by
     obtain ⟨f, hf, rfl⟩ := List.mem_map.mp hc; rw [hl f hf, HolderSpace.const_apply]
+
 private lemma holderListProd_eq_zero_of_mem {l : List (HolderSpace α E ℂ)}
     (h0 : (0 : HolderSpace α E ℂ) ∈ l) : holderListProd l = 0 := by
   ext z; rw [holderListProd_apply, HolderSpace.zero_apply]
@@ -67,6 +70,7 @@ private def holderListProdDeriv (f : ι → X → HolderSpace α E ℂ)
     let m := (ContinuousLinearMap.mul ℝ ℂ).compHolder₂ (α := α) (X := E)
     (m (f i 0)).comp (holderListProdDeriv f f' is) +
       (m.flip (holderListProd (is.map (f · 0)))).comp (f' i)
+
 private lemma hasStrictFDerivAt_holderListProd (f : ι → X → HolderSpace α E ℂ)
     (f' : ι → X →L[ℝ] HolderSpace α E ℂ)
     (hf : ∀ i, HasStrictFDerivAt (f i) (f' i) 0) (l : List ι) :
@@ -78,6 +82,7 @@ private lemma hasStrictFDerivAt_holderListProd (f : ι → X → HolderSpace α 
     refine ((m.isBoundedBilinearMap.hasStrictFDerivAt
       (f i 0, holderListProd (is.map (f · 0)))).comp 0 ((hf i).prodMk ih)).congr_fderiv ?_
     ext v z; simp [holderListProdDeriv, m, IsBoundedBilinearMap.deriv_apply, HolderSpace.add_apply]
+
 private lemma holderListProdDeriv_eq_sum {f : ι → X → HolderSpace α E ℂ}
     {f' : ι → X →L[ℝ] HolderSpace α E ℂ} {l : List ι}
     (hl : ∀ i ∈ l, f i 0 = HolderSpace.const 1) :
@@ -90,6 +95,7 @@ private lemma holderListProdDeriv_eq_sum {f : ι → X → HolderSpace α E ℂ}
       obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hg; exact his j hj
     ext v z; simp [holderListProdDeriv, hl i (by simp), hprod, ih his, HolderSpace.add_apply,
       ContinuousLinearMap.compHolder₂_apply, HolderSpace.const_apply]; ring
+
 private lemma holderListProdDeriv_eq_zero_of_two {f : ι → X → HolderSpace α E ℂ}
     {f' : ι → X →L[ℝ] HolderSpace α E ℂ} {l : List ι} (hnod : l.Nodup) {a b : ι}
     (ha : a ∈ l) (hb : b ∈ l) (hab : a ≠ b) (hfa : f a 0 = 0) (hfb : f b 0 = 0) :
@@ -107,11 +113,13 @@ private lemma holderListProdDeriv_eq_zero_of_two {f : ι → X → HolderSpace �
       rcases List.mem_cons.mp hb with rfl | hbis
       · ext v z; simp [holderListProdDeriv, hfb, h0, HolderSpace.zero_apply]
       · ext v z; simp [holderListProdDeriv, h0, ih hnod.2 hais hbis, HolderSpace.zero_apply]
+
 private def holderDetOneAdd {n : ℕ} (L : Fin n → Fin n → (X →L[ℝ] HolderSpace α E ℂ)) (x : X) :
     HolderSpace α E ℂ :=
   ∑ σ : Equiv.Perm (Fin n), ((Equiv.Perm.sign σ : ℤ) : ℝ) •
     holderListProd ((List.finRange n).map fun i ↦
       (if σ i = i then HolderSpace.const 1 else 0) + L (σ i) i x)
+
 private lemma holderDetOneAdd_apply {n : ℕ} (L : Fin n → Fin n → (X →L[ℝ] HolderSpace α E ℂ))
     (x : X) (z : E) : holderDetOneAdd L x z =
       ((1 : Matrix (Fin n) (Fin n) ℂ) + Matrix.of fun i j ↦ L i j x z).det := by
@@ -125,6 +133,7 @@ private lemma holderDetOneAdd_apply {n : ℕ} (L : Fin n → Fin n → (X →L[�
     rw [← List.prod_toFinset _ (List.nodup_finRange n)]; congr 1; ext i; simp]
   congr 1; apply List.map_congr_left; intro i _
   by_cases h : σ i = i <;> simp [h, HolderSpace.add_apply, HolderSpace.const_apply]
+
 private lemma hasStrictFDerivAt_holderDetOneAdd {n : ℕ}
     (L : Fin n → Fin n → (X →L[ℝ] HolderSpace α E ℂ)) :
     HasStrictFDerivAt (holderDetOneAdd L) (∑ i : Fin n, L i i) 0 := by
@@ -164,12 +173,14 @@ private def secondDerivEvalCLM (a b : E) : C2HolderSpace α E ℝ →L[ℝ] Hold
   (HolderSpace.compLeftL (ContinuousLinearMap.apply ℝ ℝ b)).comp
     ((HolderSpace.compLeftL (ContinuousLinearMap.apply ℝ (E →L[ℝ] ℝ) a)).comp
       C2HolderSpace.secondFDerivL)
+
 private lemma secondDerivEvalCLM_apply (a b : E) (g : C2HolderSpace α E ℝ) (z : E) :
     secondDerivEvalCLM (α := α) a b g z = g.secondFDeriv z a b := by
   let _ : NormedAddCommGroup (E →L[ℝ] ℝ) := ContinuousLinearMap.toNormedAddCommGroup
   let _ : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := ContinuousLinearMap.toNormedAddCommGroup
   simp only [secondDerivEvalCLM, ContinuousLinearMap.comp_apply, HolderSpace.compLeftL_apply,
     C2HolderSpace.secondFDerivL_apply, ContinuousLinearMap.apply_apply]
+
 private def leviEvalC2CLM (u w Iu Iw : E) : C2HolderSpace α E ℝ →L[ℝ] HolderSpace α E ℂ :=
   (HolderSpace.compLeftL Complex.ofRealCLM).comp
     (((4 : ℝ)⁻¹) • (secondDerivEvalCLM (α := α) u w + secondDerivEvalCLM Iu Iw)) +
@@ -191,6 +202,7 @@ private lemma contDiffOn_matrix_det {E : Type*} {n : ℕ} [NormedAddCommGroup E]
       (((Equiv.Perm.sign σ : ℤ) : ℝ) • ∏ i : Fin n, M z (σ i) i) := by
     rw [Units.smul_def, zsmul_eq_mul, Complex.real_smul, Complex.ofReal_intCast]
   simp_rw [hsmul]; exact (hprod Finset.univ).const_smul _
+
 private lemma contDiffOn_matrix_inv_entry {E : Type*} {n : ℕ}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {s : Set E} {M : E → Matrix (Fin n) (Fin n) ℂ}
     (hM : ∀ i j, ContDiffOn ℝ ∞ (fun z ↦ M z i j) s)
@@ -214,12 +226,14 @@ omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 private lemma chart_target_eq (A : HolomorphicAtlas E M) (i : Fin A.nCharts) :
     (A.chart i).target = (extChartAt 𝓘(ℂ, E) (A.center i)).target := by
   rw [extChartAt_target, ModelWithCorners.Boundaryless.range_eq_univ, inter_univ]; rfl
+
 omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 private lemma chartEval_of_mem (A : HolomorphicAtlas E M) (i : Fin A.nCharts) (f : M → ℝ)
     {z : E} (hz : z ∈ (A.chart i).target) : chartEval A i f z = f ((A.chart i).symm z) := by
   classical
   change (if z ∈ (A.chart i).target then f ((A.chart i).symm z) else 0) = _
   simp only [hz, ↓reduceIte]
+
 omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 private lemma ofComponents_val (A : HolomorphicAtlas E M) {α : ℝ≥0}
     (g : Fin A.nCharts → HolderSpace α E ℝ) (f : M → ℝ)
@@ -232,11 +246,13 @@ private lemma ofComponents_val (A : HolomorphicAtlas E M) {α : ℝ≥0}
   · classical
     change (if z ∈ (A.chart i).target then _ else 0) = (if z ∈ (A.chart i).target then _ else 0)
     simp only [hz, ↓reduceIte]
+
 private lemma contDiffAt_inChart {v : M → ℝ} (hv : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) 2 v)
     (x₀ : M) {z : E} (hz : z ∈ (extChartAt 𝓘(ℂ, E) x₀).target) :
     ContDiffAt ℝ 2 (v ∘ (extChartAt 𝓘(ℂ, E) x₀).symm) z :=
   (contMDiffOn_iff_contDiffOn.mp (hv.comp_contMDiffOn
     (contMDiffOn_extChartAt_symm x₀))).contDiffAt ((isOpen_extChartAt_target x₀).mem_nhds hz)
+
 private lemma localizeCLM_eventuallyEq_chart [FiniteDimensional ℂ E] [T2Space M]
     (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1) (i : Fin A.nCharts)
     (v : ManifoldC2Alpha A α) {z : E} (hz : z ∈ A.ball₁ i) :
@@ -248,6 +264,7 @@ private lemma localizeCLM_eventuallyEq_chart [FiniteDimensional ℂ E] [T2Space 
   rw [ManifoldC2Alpha.localizeCLM_apply,
     (A.bump_spec i).2.2.2.1 w (ball_subset_closedBall hw), one_mul,
     chartEval_of_mem A i _ (A.ball₁_subset_target i hw)]; rfl
+
 private lemma chartTransition_jacobian_and_leviForm
     (x₀ : M) {z : E} (hz : z ∈ (extChartAt 𝓘(ℂ, E) x₀).target) :
     let x := (extChartAt 𝓘(ℂ, E) x₀).symm z
@@ -316,6 +333,7 @@ private lemma chartTransition_jacobian_and_leviForm
         leviForm ((v ∘ e₀.symm) ∘ (e₀ ∘ ex.symm)) (ex x) a b by
       simp only [leviForm_def, hev.fderiv.fderiv_eq],
       leviForm_comp_apply (hΦ_pt.symm ▸ hv) hΦ_diff a b, hΦ_pt]
+
 private lemma leviForm_eq_dotProduct_leviMat {n : ℕ} (h : (Fin n → ℂ) → ℝ) (y u w : Fin n → ℂ) :
     leviForm h y u w = star u ⬝ᵥ (leviMat h y *ᵥ w) := by
   have hexp (z : Fin n → ℂ) : z = ∑ i : Fin n, z i • eVec i := by
@@ -325,11 +343,13 @@ private lemma leviForm_eq_dotProduct_leviMat {n : ℕ} (h : (Fin n → ℂ) → 
     RingHom.id_apply, starRingEnd_apply, smul_eq_mul, dotProduct, Matrix.mulVec, Pi.star_apply,
     Finset.mul_sum, leviMat_def]
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private def detRatioVal {n : ℕ} (e : (Fin n → ℂ) ≃L[ℂ] E)
     (τ : SmoothTwoForm 𝓘(ℝ, E) M) (v : M → ℝ) (x : M) : ℝ :=
   let y := e.symm (extChartAt 𝓘(ℂ, E) x x)
   ((1 : Matrix (Fin n) (Fin n) ℂ) + (kahlerHermMat e (RoughForm.inChartAt τ.1 x (e y)))⁻¹ *
     leviMat (fun z ↦ v ((extChartAt 𝓘(ℂ, E) x).symm (e z))) y).det.re
+
 private lemma detRatioVal_eq_chart {n : ℕ} (e : (Fin n → ℂ) ≃L[ℂ] E)
     {τ : SmoothTwoForm 𝓘(ℝ, E) M} (hτ : τ.IsKahler E)
     {v : M → ℝ} (hv : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) 2 v)
@@ -412,6 +432,7 @@ private lemma detRatioVal_eq_chart {n : ℕ} (e : (Fin n → ℂ) ≃L[ℂ] E)
     rw [h1, Matrix.det_mul, Matrix.det_mul, Matrix.det_nonsing_inv, Ring.inverse_eq_inv',
       mul_comm J.det⁻¹, mul_assoc, inv_mul_cancel₀ hJ_ne, mul_one]
   exact congrArg Complex.re hdet_eq
+
 private lemma leviEvalC2CLM_apply {α : ℝ≥0} {n : ℕ} (e : (Fin n → ℂ) ≃L[ℂ] E)
     (p q : Fin n) (g : C2HolderSpace α E ℝ) (z : E) :
     leviEvalC2CLM (e (eVec p)) (e (eVec q)) (Complex.I • e (eVec p)) (Complex.I • e (eVec q)) g z =
@@ -420,6 +441,7 @@ private lemma leviEvalC2CLM_apply {α : ℝ≥0} {n : ℕ} (e : (Fin n → ℂ) 
     simp [leviEvalC2CLM, secondDerivEvalCLM_apply, HolderSpace.compLeftL_apply,
       HolderSpace.add_apply, HolderSpace.smul_apply, HolderSpace.sub_apply,
       re_leviForm_apply, im_leviForm_apply, g.fderiv_eq_fderiv, g.fderiv_fderiv_eq z] <;> ring
+
 private lemma contDiffOn_kahlerHermMat_entry
     {τ : SmoothTwoForm 𝓘(ℝ, E) M} {n : ℕ} (e : (Fin n → ℂ) ≃L[ℂ] E) (x₀ : M) (a b : Fin n) :
     ContDiffOn ℝ ∞ (fun z ↦ kahlerHermMat e (RoughForm.inChartAt τ.1 x₀ z) a b)
@@ -445,6 +467,7 @@ private lemma contDiffOn_kahlerHermMat_entry
       have hnn : 0 ≤ ((∏ k : Fin 2, ‖v1 k‖) + ∏ k : Fin 2, ‖v2 k‖) * ‖α‖ := by positivity
       linarith
   exact L.contDiff.comp_contDiffOn hτ_sm
+
 private lemma exists_hermInvHolder [FiniteDimensional ℂ E]
     (A : HolomorphicAtlas E M) {τ : SmoothTwoForm 𝓘(ℝ, E) M} (hτ : τ.IsKahler E)
     {n : ℕ} (e : (Fin n → ℂ) ≃L[ℂ] E) {α : ℝ≥0} (hα : α ≤ 1)
@@ -471,6 +494,7 @@ private lemma exists_hermInvHolder [FiniteDimensional ℂ E]
       (isClosed_tsupport _))
   refine ⟨contDiffCompactToHolder hα hF_sm hF_supp, fun z hz ↦ ?_⟩
   rw [contDiffCompactToHolder_apply]; simp only [F, hψ.2.2.2.1 z hz, Complex.ofReal_one, one_mul]
+
 private lemma exists_detRatioMap [FiniteDimensional ℂ E] [T2Space M]
     (A : HolomorphicAtlas E M) {τ : SmoothTwoForm 𝓘(ℝ, E) M} (hτ : τ.IsKahler E)
     {n : ℕ} (e : (Fin n → ℂ) ≃L[ℂ] E) {α : ℝ≥0} (hα : α ≤ 1) :
@@ -620,6 +644,7 @@ private lemma hasStrictFDerivAt_exp_neg_smul_sub {X Y : Type*}
     hΦS.comp (0, 0) (hasStrictFDerivAt_fst (𝕜 := ℝ) (E := S) (F := ℝ))
   refine (hexp.smul hΦ').congr_fderiv ?_
   apply ContinuousLinearMap.ext; rintro ⟨v, b⟩; simp [sub_eq_add_neg, add_comm]
+
 private lemma openPartialHomeomorph_of_strictFDeriv {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
@@ -627,6 +652,7 @@ private lemma openPartialHomeomorph_of_strictFDeriv {X Y : Type*}
     ∃ f : OpenPartialHomeomorph X Y, (∀ x, f x = Ψ x) ∧ p0 ∈ f.source ∧ Ψ p0 ∈ f.target :=
   ⟨h.toOpenPartialHomeomorph Ψ, fun _ ↦ rfl, h.mem_toOpenPartialHomeomorph_source,
     h.image_mem_toOpenPartialHomeomorph_target⟩
+
 private lemma continuousOn_sum_fin {X : Type*} [TopologicalSpace X] {n : ℕ} {s : Set X}
     {f : Fin n → X → ℝ} (hf : ∀ i, ContinuousOn (f i) s) :
     ContinuousOn (fun x ↦ ∑ i : Fin n, f i x) s := by
@@ -794,6 +820,7 @@ private lemma exists_small_norm_pos [T2Space M]
   rw [ContinuousAlternatingMap.add_apply, hτ_val, hlevi_val]
   linarith [(abs_le.mp hlevi_bd).1,
     mul_lt_mul_of_pos_right hmul_lt (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hwE_ne))]
+
 private lemma continuousAt_ofSmooth_exp_sub [T2Space M]
     (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1)
     (F : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) (t₀ : ℝ) :
@@ -910,6 +937,7 @@ private lemma continuousAt_ofSmooth_exp_sub [T2Space M]
         (Finset.single_le_sum (fun j _ ↦ hKi_nn j) (Finset.mem_univ i)) (abs_nonneg _))
   have hmul : |t - t₀| * (Ksum + 1) < ε := (lt_div_iff₀ (by linarith)).mp ht2
   exact hnorm_le.trans_lt (by nlinarith [abs_nonneg (t - t₀)])
+
 omit [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M] in
 private lemma leviTwoForm_add {φ ψ : M → ℝ} {x : M}
     (hφ : ContDiffAt ℝ 2 (φ ∘ (extChartAt 𝓘(ℂ, E) x).symm) (extChartAt 𝓘(ℂ, E) x x))
@@ -935,6 +963,7 @@ private lemma leviTwoForm_add {φ ψ : M → ℝ} {x : M}
     leviTwoForm E φ x ![v0, v1] + leviTwoForm E ψ x ![v0, v1]
   rw [leviTwoForm_eval (hφ.add hψ) v0 v1, leviTwoForm_eval hφ v0 v1, leviTwoForm_eval hψ v0 v1]
   simp only [im_leviForm_apply, hd2, add_apply]; ring
+
 private lemma wedgePow_add_leviTwoForm_eq_detRatioVal
     {τ : SmoothTwoForm 𝓘(ℝ, E) M} (hτ : τ.IsKahler E)
     {n : ℕ} (e : (Fin n → ℂ) ≃L[ℂ] E) {v : M → ℝ}

@@ -67,33 +67,57 @@ structure EisensteinInt where
 namespace EisensteinInt
 
 instance : Zero EisensteinInt := ⟨⟨0, 0⟩⟩
+
 instance : One EisensteinInt := ⟨⟨1, 0⟩⟩
+
 instance : Add EisensteinInt := ⟨fun z w ↦ ⟨z.re + w.re, z.im + w.im⟩⟩
+
 instance : Neg EisensteinInt := ⟨fun z ↦ ⟨-z.re, -z.im⟩⟩
+
 instance : Sub EisensteinInt := ⟨fun z w ↦ ⟨z.re - w.re, z.im - w.im⟩⟩
+
 instance : Mul EisensteinInt :=
   ⟨fun z w ↦ ⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re - z.im * w.im⟩⟩
+
 instance : SMul ℕ EisensteinInt := ⟨fun n z ↦ ⟨n * z.re, n * z.im⟩⟩
+
 instance : SMul ℤ EisensteinInt := ⟨fun n z ↦ ⟨n * z.re, n * z.im⟩⟩
+
 instance : NatCast EisensteinInt := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 instance : IntCast EisensteinInt := ⟨fun n ↦ ⟨n, 0⟩⟩
 
 @[simp] lemma zero_re : (0 : EisensteinInt).re = 0 := rfl
+
 @[simp] lemma zero_im : (0 : EisensteinInt).im = 0 := rfl
+
 @[simp] lemma one_re : (1 : EisensteinInt).re = 1 := rfl
+
 @[simp] lemma one_im : (1 : EisensteinInt).im = 0 := rfl
+
 @[simp] lemma add_re (z w : EisensteinInt) : (z + w).re = z.re + w.re := rfl
+
 @[simp] lemma add_im (z w : EisensteinInt) : (z + w).im = z.im + w.im := rfl
+
 @[simp] lemma neg_re (z : EisensteinInt) : (-z).re = -z.re := rfl
+
 @[simp] lemma neg_im (z : EisensteinInt) : (-z).im = -z.im := rfl
+
 @[simp] lemma sub_re (z w : EisensteinInt) : (z - w).re = z.re - w.re := rfl
+
 @[simp] lemma sub_im (z w : EisensteinInt) : (z - w).im = z.im - w.im := rfl
+
 @[simp] lemma mul_re (z w : EisensteinInt) : (z * w).re = z.re * w.re - z.im * w.im := rfl
+
 @[simp] lemma mul_im (z w : EisensteinInt) :
     (z * w).im = z.re * w.im + z.im * w.re - z.im * w.im := rfl
+
 @[simp] lemma natCast_re (n : ℕ) : (n : EisensteinInt).re = n := rfl
+
 @[simp] lemma natCast_im (n : ℕ) : (n : EisensteinInt).im = 0 := rfl
+
 @[simp] lemma intCast_re (n : ℤ) : (n : EisensteinInt).re = n := rfl
+
 @[simp] lemma intCast_im (n : ℤ) : (n : EisensteinInt).im = 0 := rfl
 
 /-- Commutative ring structure on the Eisenstein integers $\mathbb{Z}[\omega]$. -/
@@ -175,6 +199,7 @@ end EisensteinInt
 def omega : EisensteinInt := ⟨0, 1⟩
 
 @[simp] lemma omega_re : omega.re = 0 := rfl
+
 @[simp] lemma omega_im : omega.im = 1 := rfl
 
 /-- Cyclotomic relation $\omega^2 + \omega + 1 = 0$ in $\mathbb{Z}[\omega]$. -/
@@ -222,6 +247,7 @@ def eisensteinNatNorm (z : EisensteinInt) : ℕ :=
   (eisensteinNorm z).natAbs
 
 @[simp] lemma eisensteinNorm_zero : eisensteinNorm 0 = 0 := rfl
+
 @[simp] lemma eisensteinNorm_one : eisensteinNorm 1 = 1 := rfl
 
 @[simp] lemma eisensteinNorm_neg (z : EisensteinInt) :

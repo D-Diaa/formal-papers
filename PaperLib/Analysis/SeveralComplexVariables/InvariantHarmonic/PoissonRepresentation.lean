@@ -51,6 +51,7 @@ namespace PaperLib.Complex
 open _root_.Complex
 
 private abbrev Cn (n : ℕ) := EuclideanSpace ℂ (Fin n)
+
 private noncomputable abbrev Sn (n : ℕ) := Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1
 
 private lemma nontrivial_Cn {n : ℕ} [NeZero n] : Nontrivial (Cn n) :=

@@ -171,10 +171,13 @@ theorem isInexactNewtonSeq_iff (F : E → F') (x s : ℕ → E) (η : ℕ → �
 
 theorem IsInexactNewtonSeq.succ_eq {F : E → F'} {x s : ℕ → E} {η : ℕ → ℝ}
     (h : IsInexactNewtonSeq F x s η) (j : ℕ) : x (j + 1) = x j + s j := (h j).1
+
 theorem IsInexactNewtonSeq.eta_nonneg {F : E → F'} {x s : ℕ → E} {η : ℕ → ℝ}
     (h : IsInexactNewtonSeq F x s η) (j : ℕ) : 0 ≤ η j := (h j).2.1
+
 theorem IsInexactNewtonSeq.eta_lt_one {F : E → F'} {x s : ℕ → E} {η : ℕ → ℝ}
     (h : IsInexactNewtonSeq F x s η) (j : ℕ) : η j < 1 := (h j).2.2.1
+
 theorem IsInexactNewtonSeq.step {F : E → F'} {x s : ℕ → E} {η : ℕ → ℝ}
     (h : IsInexactNewtonSeq F x s η) (j : ℕ) :
     IsInexactStep (fderiv ℝ F (x j)) F (x j) (s j) (η j) := (h j).2.2.2
@@ -762,8 +765,10 @@ def hermiteQuadInterp (g₀ g'₀ g₁ θ : ℝ) : ℝ := g₀ + g'₀ * θ + (g
 
 theorem hermiteQuadInterp_def (g₀ g'₀ g₁ θ : ℝ) :
     hermiteQuadInterp g₀ g'₀ g₁ θ = g₀ + g'₀ * θ + (g₁ - g₀ - g'₀) * θ ^ 2 := by rfl
+
 @[simp, grind =] theorem hermiteQuadInterp_zero (g₀ g'₀ g₁ : ℝ) :
     hermiteQuadInterp g₀ g'₀ g₁ 0 = g₀ := by simp [hermiteQuadInterp_def]
+
 @[simp, grind =] theorem hermiteQuadInterp_one (g₀ g'₀ g₁ : ℝ) :
     hermiteQuadInterp g₀ g'₀ g₁ 1 = g₁ := by simp [hermiteQuadInterp_def]
 
@@ -966,11 +971,15 @@ theorem ewForcingChoice2Safeguard_lt_one {γ α η_prev η_raw : ℝ} (hγ1 : γ
 def clampForcing (η : ℝ) : ℝ := min 0.9 η
 
 theorem clampForcing_def (η : ℝ) : clampForcing η = min 0.9 η := by rfl
+
 @[simp] theorem clampForcing_le (η : ℝ) : clampForcing η ≤ 0.9 := min_le_left _ _
+
 theorem clampForcing_lt_one (η : ℝ) : clampForcing η < 1 :=
   (clampForcing_le η).trans_lt (by norm_num)
+
 theorem clampForcing_mem_Ico {η : ℝ} (hη : 0 ≤ η) : clampForcing η ∈ Set.Ico 0 1 :=
   ⟨le_min (by norm_num) hη, clampForcing_lt_one η⟩
+
 theorem clampForcing_mem_Ioc {η : ℝ} (hη : 0 < η) : clampForcing η ∈ Set.Ioc 0 0.9 :=
   ⟨lt_min (by norm_num) hη, clampForcing_le η⟩
 
@@ -1079,8 +1088,10 @@ def ewForcingChoice1 (fx fx_prev r_prev : F') : ℝ := |‖fx‖ - ‖r_prev‖|
 
 theorem ewForcingChoice1_def (fx fx_prev r_prev : F') :
     ewForcingChoice1 fx fx_prev r_prev = |‖fx‖ - ‖r_prev‖| / ‖fx_prev‖ := by rfl
+
 theorem ewForcingChoice1_nonneg (fx fx_prev r_prev : F') :
     0 ≤ ewForcingChoice1 fx fx_prev r_prev := div_nonneg (abs_nonneg _) (norm_nonneg _)
+
 @[simp, grind =] theorem ewForcingChoice1_zero_mid (fx r_prev : F') :
     ewForcingChoice1 fx (0 : F') r_prev = 0 := by simp [ewForcingChoice1_def]
 
@@ -1089,9 +1100,11 @@ def ewForcingChoice2 (γ α : ℝ) (fx fx_prev : F') : ℝ := γ * (‖fx‖ / �
 
 theorem ewForcingChoice2_def (γ α : ℝ) (fx fx_prev : F') :
     ewForcingChoice2 γ α fx fx_prev = γ * (‖fx‖ / ‖fx_prev‖) ^ α := by rfl
+
 theorem ewForcingChoice2_nonneg {γ α : ℝ} (hγ : 0 ≤ γ) (fx fx_prev : F') :
     0 ≤ ewForcingChoice2 γ α fx fx_prev :=
   mul_nonneg hγ (Real.rpow_nonneg (div_nonneg (norm_nonneg _) (norm_nonneg _)) _)
+
 @[simp, grind =] theorem ewForcingChoice2_zero_left {γ α : ℝ} (hα : 0 < α) (fx_prev : F') :
     ewForcingChoice2 γ α (0 : F') fx_prev = 0 := by
   simp [ewForcingChoice2_def, Real.zero_rpow hα.ne']

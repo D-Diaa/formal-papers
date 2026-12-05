@@ -45,34 +45,42 @@ variable {S S₁ S₂ H Leaf : Type*}
 /-- Geodesic lamination `⋃ p ∈ Ξ, geodesic p ⊆ H` associated to a subset `Ξ ⊆ Symm2 S`. -/
 def geodesicLaminationOfCircle (geodesic : Symm2 S → Set H) (Ξ : Set (Symm2 S)) : Set H :=
   ⋃ p ∈ Ξ, geodesic p
+
 /-- Definitional equality for `geodesicLaminationOfCircle`. -/
 lemma geodesicLaminationOfCircle_def (geodesic : Symm2 S → Set H) (Ξ : Set (Symm2 S)) :
     geodesicLaminationOfCircle geodesic Ξ = ⋃ p ∈ Ξ, geodesic p := rfl
+
 /-- Membership criterion for `geodesicLaminationOfCircle`. -/
 @[simp, grind =] lemma mem_geodesicLaminationOfCircle (geodesic : Symm2 S → Set H)
     (Ξ : Set (Symm2 S)) (x : H) :
     x ∈ geodesicLaminationOfCircle geodesic Ξ ↔ ∃ p ∈ Ξ, x ∈ geodesic p := by
   simp [geodesicLaminationOfCircle_def]
+
 /-- Circle lamination of endpoint pairs `Set.range endpointPair ⊆ Symm2 S`. -/
 def circleLaminationOfEndpointPairs (endpointPair : Leaf → Symm2 S) : Set (Symm2 S) :=
   Set.range endpointPair
+
 /-- Definitional equality for `circleLaminationOfEndpointPairs`. -/
 lemma circleLaminationOfEndpointPairs_def (endpointPair : Leaf → Symm2 S) :
     circleLaminationOfEndpointPairs endpointPair = Set.range endpointPair := rfl
+
 /-- Membership criterion for `circleLaminationOfEndpointPairs`. -/
 @[simp, grind =] lemma mem_circleLaminationOfEndpointPairs (endpointPair : Leaf → Symm2 S)
     (p : Symm2 S) :
     p ∈ circleLaminationOfEndpointPairs endpointPair ↔ ∃ ℓ : Leaf, endpointPair ℓ = p :=
   Set.mem_range
+
 /-- The geodesic union of `circleLaminationOfEndpointPairs` is `⋃ ℓ, geodesic (endpointPair ℓ)`. -/
 @[simp, grind =] theorem geodesicLaminationOfCircle_circleLaminationOfEndpointPairs
     (geodesic : Symm2 S → Set H) (endpointPair : Leaf → Symm2 S) :
     geodesicLaminationOfCircle geodesic (circleLaminationOfEndpointPairs endpointPair) =
       ⋃ ℓ : Leaf, geodesic (endpointPair ℓ) := by
   ext x; simp [geodesicLaminationOfCircle_def, circleLaminationOfEndpointPairs_def]
+
 /-- Indexing `Ξ ⊆ Symm2 S` by its subtype recovers `Ξ` under `circleLaminationOfEndpointPairs`. -/
 @[simp] theorem circleLaminationOfEndpointPairs_subtype (Ξ : Set (Symm2 S)) :
     circleLaminationOfEndpointPairs (Subtype.val : Ξ → Symm2 S) = Ξ := Subtype.range_coe
+
 /-- Pairwise unlinked endpoint pairs yield a pairwise unlinked `circleLaminationOfEndpointPairs`. -/
 theorem isPairwiseUnlinked_circleLaminationOfEndpointPairs [CircularOrder S]
     {endpointPair : Leaf → Symm2 S}
@@ -94,14 +102,17 @@ class IsIdealGeodesicParametrization (geodesic : Symm2 S → Set H) : Prop where
 noncomputable def IsIdealGeodesicParametrization.leafEquiv (geodesic : Symm2 S → Set H)
     [IsIdealGeodesicParametrization geodesic] : Symm2 S ≃ Set.range geodesic :=
   Equiv.ofInjective geodesic IsIdealGeodesicParametrization.geodesic_injective
+
 /-- Definitional equality for `IsIdealGeodesicParametrization.leafEquiv`. -/
 lemma IsIdealGeodesicParametrization.leafEquiv_def (geodesic : Symm2 S → Set H)
     [IsIdealGeodesicParametrization geodesic] : IsIdealGeodesicParametrization.leafEquiv geodesic =
     Equiv.ofInjective geodesic IsIdealGeodesicParametrization.geodesic_injective := rfl
+
 /-- Underlying leaf set of `IsIdealGeodesicParametrization.leafEquiv geodesic p`. -/
 @[simp, grind =] theorem IsIdealGeodesicParametrization.leafEquiv_apply_coe
     (geodesic : Symm2 S → Set H) [IsIdealGeodesicParametrization geodesic] (p : Symm2 S) :
     (IsIdealGeodesicParametrization.leafEquiv geodesic p : Set H) = geodesic p := rfl
+
 /-- The inverse of `leafEquiv` sends the leaf `geodesic p` back to its endpoint pair `p`. -/
 @[simp, grind =] theorem IsIdealGeodesicParametrization.leafEquiv_symm_apply
     (geodesic : Symm2 S → Set H) [IsIdealGeodesicParametrization geodesic] (p : Symm2 S)
@@ -109,12 +120,14 @@ lemma IsIdealGeodesicParametrization.leafEquiv_def (geodesic : Symm2 S → Set H
     (IsIdealGeodesicParametrization.leafEquiv geodesic).symm ⟨geodesic p, hp⟩ = p :=
   (Subtype.ext rfl : (⟨geodesic p, hp⟩ : Set.range geodesic) =
     IsIdealGeodesicParametrization.leafEquiv geodesic p) ▸ Equiv.symm_apply_apply _ p
+
 /-- Applying `geodesic` to the inverse endpoint pair of a geodesic leaf recovers the leaf. -/
 theorem IsIdealGeodesicParametrization.geodesic_leafEquiv_symm
     (geodesic : Symm2 S → Set H) [IsIdealGeodesicParametrization geodesic]
     (γ : Set.range geodesic) :
     geodesic ((IsIdealGeodesicParametrization.leafEquiv geodesic).symm γ) = (γ : Set H) :=
   congrArg Subtype.val ((IsIdealGeodesicParametrization.leafEquiv geodesic).apply_symm_apply γ)
+
 /-- When distinct geodesic leaves are pairwise disjoint, `geodesicLaminationOfCircle geodesic` is
 injective on `Set (Symm2 S)`. -/
 theorem IsIdealGeodesicParametrization.geodesicLaminationOfCircle_inj
@@ -131,9 +144,11 @@ theorem IsIdealGeodesicParametrization.geodesicLaminationOfCircle_inj
 /-- Endpoint pair `{G.leftEndpoint, G.rightEndpoint} ∈ Symm2 S` of a proper closed arc `G`. -/
 def ClosedArc.endpointPair {G : ClosedArc S} (hG : G.IsProper) : Symm2 S :=
   Symm2.mkOfNe (G.isProper_iff.mp hG)
+
 /-- Definitional equality for `ClosedArc.endpointPair`. -/
 lemma ClosedArc.endpointPair_def {G : ClosedArc S} (hG : G.IsProper) :
     G.endpointPair hG = Symm2.mkOfNe (G.isProper_iff.mp hG) := rfl
+
 /-- Coercion of `G.endpointPair hG` to `Sym2 S` is `s(G.leftEndpoint, G.rightEndpoint)`. -/
 @[simp, grind =] theorem ClosedArc.coe_endpointPair {G : ClosedArc S} (hG : G.IsProper) :
     (G.endpointPair hG : Sym2 S) = s(G.leftEndpoint, G.rightEndpoint) := rfl
@@ -143,13 +158,16 @@ variable [CircularOrder S] [CircularOrder S₁] [CircularOrder S₂]
 /-- Complementary gap of `B ⊆ S`: proper arc `G` with endpoints in `B` and interior avoiding `B`. -/
 def IsComplementaryGap (B : Set S) (G : ClosedArc S) : Prop :=
   G.IsProper ∧ G.leftEndpoint ∈ B ∧ G.rightEndpoint ∈ B ∧ Disjoint G.interiorSet B
+
 /-- Definitional equality for `IsComplementaryGap`. -/
 lemma isComplementaryGap_def (B : Set S) (G : ClosedArc S) : IsComplementaryGap B G =
     (G.IsProper ∧ G.leftEndpoint ∈ B ∧ G.rightEndpoint ∈ B ∧ Disjoint G.interiorSet B) := rfl
+
 /-- Characterization of `IsComplementaryGap` via properness, endpoints in `B`, and disjointness. -/
 @[simp, grind =] lemma isComplementaryGap_iff {B : Set S} {G : ClosedArc S} :
     IsComplementaryGap B G ↔
       G.IsProper ∧ G.leftEndpoint ∈ B ∧ G.rightEndpoint ∈ B ∧ Disjoint G.interiorSet B := Iff.rfl
+
 /-- Any two complementary gaps `G₁, G₂` of the same subset `B ⊆ S` have unlinked endpoint pairs. -/
 theorem areUnlinked_endpointPair_of_isComplementaryGap {B : Set S} {G₁ G₂ : ClosedArc S}
     (hG₁ : IsComplementaryGap B G₁) (hG₂ : IsComplementaryGap B G₂) :
@@ -164,15 +182,18 @@ theorem areUnlinked_endpointPair_of_isComplementaryGap {B : Set S} {G₁ G₂ : 
 def convexHullBoundary [TopologicalSpace S] (A : Set S) : Set (Symm2 S) :=
   { p : Symm2 S | ∃ (G : ClosedArc S) (hG : IsComplementaryGap (closure A) G),
       G.endpointPair hG.1 = p }
+
 /-- Definitional equality for `convexHullBoundary`. -/
 lemma convexHullBoundary_def [TopologicalSpace S] (A : Set S) : convexHullBoundary A =
     { p : Symm2 S | ∃ (G : ClosedArc S) (hG : IsComplementaryGap (closure A) G),
         G.endpointPair hG.1 = p } := rfl
+
 /-- Membership criterion for `convexHullBoundary A` via complementary gaps of `closure A`. -/
 @[simp, grind =] lemma mem_convexHullBoundary [TopologicalSpace S] (A : Set S) (p : Symm2 S) :
     p ∈ convexHullBoundary A ↔
       ∃ (G : ClosedArc S) (hG : IsComplementaryGap (closure A) G),
         G.endpointPair hG.1 = p := Iff.rfl
+
 /-- For every subset `A ⊆ S`, `convexHullBoundary A` is pairwise unlinked. -/
 theorem isPairwiseUnlinked_convexHullBoundary [TopologicalSpace S] (A : Set S) :
     IsPairwiseUnlinked (convexHullBoundary A) :=
@@ -180,10 +201,12 @@ theorem isPairwiseUnlinked_convexHullBoundary [TopologicalSpace S] (A : Set S) :
     rcases (mem_convexHullBoundary A _).mp h₁ with ⟨G₁, hG₁, rfl⟩
     rcases (mem_convexHullBoundary A _).mp h₂ with ⟨G₂, hG₂, rfl⟩
     exact areUnlinked_endpointPair_of_isComplementaryGap hG₁ hG₂
+
 /-- Whenever `convexHullBoundary A` is closed in `Symm2 S`, it is a circle lamination. -/
 theorem isCircleLamination_convexHullBoundary_of_isClosed [TopologicalSpace S] {A : Set S}
     (hcl : IsClosed (convexHullBoundary A)) : IsCircleLamination (convexHullBoundary A) :=
   isCircleLamination_iff.mpr ⟨hcl, isPairwiseUnlinked_convexHullBoundary A⟩
+
 /-- Every `CircleOrderEquiv` maps complementary gaps of `B` to complementary gaps of `e '' B`. -/
 theorem CircleOrderEquiv.isComplementaryGap_map (e : CircleOrderEquiv S₁ S₂)
     {B : Set S₁} {G : ClosedArc S₁} (hG : IsComplementaryGap B G) :
@@ -192,6 +215,7 @@ theorem CircleOrderEquiv.isComplementaryGap_map (e : CircleOrderEquiv S₁ S₂)
   refine ⟨(ClosedArc.isProper_iff _).mpr ((EquivLike.injective e).ne (G.isProper_iff.mp hprop)),
     Set.mem_image_of_mem e hl, Set.mem_image_of_mem e hr, ?_⟩
   rw [← e.image_interiorSet G]; exact Set.disjoint_image_of_injective (EquivLike.injective e) hdisj
+
 /-- Any cyclic-order-preserving homeomorphism `h : S₁ ≃ₜ S₂` commutes with `convexHullBoundary`. -/
 theorem image_convexHullBoundary [TopologicalSpace S₁] [TopologicalSpace S₂] (h : S₁ ≃ₜ S₂)
     (he : PreservesCyclicOrder h) (A : Set S₁) :
@@ -226,6 +250,7 @@ noncomputable def idealGeodesicBetween : OnePoint ℝ → OnePoint ℝ → Set U
   | OnePoint.some a, OnePoint.infty => {z : UpperHalfPlane | z.re = a}
   | OnePoint.some a, OnePoint.some b =>
       if a = b then ∅ else {z : UpperHalfPlane | (z.re - a) * (z.re - b) + z.im ^ 2 = 0}
+
 /-- Definitional case split for `UpperHalfPlane.idealGeodesicBetween`. -/
 lemma idealGeodesicBetween_def (ξ₁ ξ₂ : OnePoint ℝ) :
     idealGeodesicBetween ξ₁ ξ₂ = match ξ₁, ξ₂ with
@@ -235,23 +260,28 @@ lemma idealGeodesicBetween_def (ξ₁ ξ₂ : OnePoint ℝ) :
       | OnePoint.some a, OnePoint.some b =>
           if a = b then ∅ else {z : UpperHalfPlane | (z.re - a) * (z.re - b) + z.im ^ 2 = 0} := by
   cases ξ₁ <;> cases ξ₂ <;> rfl
+
 /-- The geodesic between a boundary point and itself is empty. -/
 @[simp, grind =] lemma idealGeodesicBetween_self (ξ : OnePoint ℝ) :
     idealGeodesicBetween ξ ξ = ∅ := by
   cases ξ with | infty => rfl | coe a => simp [idealGeodesicBetween_def]
+
 /-- Geodesic from `OnePoint.infty` to a finite boundary point `(a : ℝ)` is the vertical ray
 `z.re = a`. -/
 @[simp, grind =] lemma idealGeodesicBetween_infty_coe (a : ℝ) :
     idealGeodesicBetween OnePoint.infty (a : OnePoint ℝ) = {z : UpperHalfPlane | z.re = a} := rfl
+
 /-- Geodesic from a finite boundary point `(a : ℝ)` to `OnePoint.infty` is the vertical ray
 `z.re = a`. -/
 @[simp, grind =] lemma idealGeodesicBetween_coe_infty (a : ℝ) :
     idealGeodesicBetween (a : OnePoint ℝ) OnePoint.infty = {z : UpperHalfPlane | z.re = a} := rfl
+
 /-- Geodesic between two finite boundary points `a, b : ℝ` is the orthogonal semicircle when `a ≠ b`
 and empty when `a = b`. -/
 @[simp, grind =] lemma idealGeodesicBetween_coe_coe (a b : ℝ) :
     idealGeodesicBetween (a : OnePoint ℝ) (b : OnePoint ℝ) =
       if a = b then ∅ else {z : UpperHalfPlane | (z.re - a) * (z.re - b) + z.im ^ 2 = 0} := rfl
+
 /-- Symmetry of `UpperHalfPlane.idealGeodesicBetween` in its two boundary arguments. -/
 theorem idealGeodesicBetween_symm (ξ₁ ξ₂ : OnePoint ℝ) :
     idealGeodesicBetween ξ₁ ξ₂ = idealGeodesicBetween ξ₂ ξ₁ := by
@@ -269,15 +299,19 @@ theorem idealGeodesicBetween_symm (ξ₁ ξ₂ : OnePoint ℝ) :
 ideal boundary points on `OnePoint ℝ` ($\widehat{\mathbb{R}} = \mathbb{R} \cup \{\infty\}$). -/
 noncomputable def idealGeodesic (p : Symm2 (OnePoint ℝ)) : Set UpperHalfPlane :=
   Sym2.lift ⟨idealGeodesicBetween, idealGeodesicBetween_symm⟩ p.1
+
 /-- Definitional equality for `UpperHalfPlane.idealGeodesic`. -/
 lemma idealGeodesic_def (p : Symm2 (OnePoint ℝ)) :
     idealGeodesic p = Sym2.lift ⟨idealGeodesicBetween, idealGeodesicBetween_symm⟩ p.1 := rfl
+
 /-- Evaluation of `UpperHalfPlane.idealGeodesic` on an explicit distinct pair `Symm2.mkOfNe h`. -/
 @[simp, grind =] theorem idealGeodesic_mkOfNe {ξ₁ ξ₂ : OnePoint ℝ} (h : ξ₁ ≠ ξ₂) :
     idealGeodesic (Symm2.mkOfNe h) = idealGeodesicBetween ξ₁ ξ₂ := rfl
+
 /-- Vertical hyperbolic geodesic ray in `UpperHalfPlane` from `OnePoint.infty` to `(a : ℝ)`. -/
 theorem idealGeodesic_infty_coe (a : ℝ) (h : (OnePoint.infty : OnePoint ℝ) ≠ (a : OnePoint ℝ)) :
     idealGeodesic (Symm2.mkOfNe h) = {z : UpperHalfPlane | z.re = a} := rfl
+
 /-- Orthogonal hyperbolic semicircle in `UpperHalfPlane` between distinct `(a : ℝ)` and `(b : ℝ)`.
 -/
 theorem idealGeodesic_coe_coe {a b : ℝ} (hab : a ≠ b) (h : (a : OnePoint ℝ) ≠ (b : OnePoint ℝ)) :
@@ -288,11 +322,13 @@ theorem idealGeodesic_coe_coe {a b : ℝ} (hab : a ≠ b) (h : (a : OnePoint ℝ
 
 private lemma mem_idealGeodesicBetween_vert (a t : ℝ) (ht : 0 < t) :
     (⟨⟨a, t⟩, ht⟩ : UpperHalfPlane) ∈ idealGeodesicBetween OnePoint.infty (a : OnePoint ℝ) := rfl
+
 private lemma mem_idealGeodesicBetween_semi {a b : ℝ} (hab : a ≠ b) :
     (⟨⟨(a + b) / 2, |a - b| / 2⟩, half_pos (abs_pos.mpr (sub_ne_zero.mpr hab))⟩ :
       UpperHalfPlane) ∈ idealGeodesicBetween (a : OnePoint ℝ) (b : OnePoint ℝ) := by
   simp only [idealGeodesicBetween_coe_coe, hab, ite_false, Set.mem_ofPred_eq,
     UpperHalfPlane.mk_re, UpperHalfPlane.mk_im, div_pow, sq_abs]; ring
+
 private lemma idealGeodesicBetween_vert_ne_semi (c a b : ℝ) (hab : a ≠ b) :
     idealGeodesicBetween OnePoint.infty (c : OnePoint ℝ) ≠
       idealGeodesicBetween (a : OnePoint ℝ) (b : OnePoint ℝ) := fun heq ↦ by
@@ -302,6 +338,7 @@ private lemma idealGeodesicBetween_vert_ne_semi (c a b : ℝ) (hab : a ≠ b) :
     heq ▸ mem_idealGeodesicBetween_vert c 2 (by norm_num)
   simp only [idealGeodesicBetween_coe_coe, hab, ite_false, Set.mem_ofPred_eq,
     UpperHalfPlane.mk_re, UpperHalfPlane.mk_im] at h1 h2; linarith
+
 private lemma idealGeodesicBetween_semi_inj {a b c d : ℝ} (hab : a ≠ b) (hcd : c ≠ d)
     (heq : idealGeodesicBetween (a : OnePoint ℝ) (b : OnePoint ℝ) =
       idealGeodesicBetween (c : OnePoint ℝ) (d : OnePoint ℝ)) :

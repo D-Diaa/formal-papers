@@ -594,12 +594,16 @@ instance instZero (p : ℝ) [Fact (1 ≤ p)] : Zero (UpperHalfPlaneHardySpace p)
 
 @[simp] theorem add_apply {p : ℝ} (f g : UpperHalfPlaneHardySpace p) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp] theorem neg_apply {p : ℝ} (f : UpperHalfPlaneHardySpace p) (z : ℂ) :
     (-f) z = -f z := rfl
+
 @[simp] theorem sub_apply {p : ℝ} (f g : UpperHalfPlaneHardySpace p) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp] theorem smul_apply {p : ℝ} (c : ℂ) (f : UpperHalfPlaneHardySpace p) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp] theorem zero_apply {p : ℝ} [Fact (1 ≤ p)] (z : ℂ) :
     (0 : UpperHalfPlaneHardySpace p) z = 0 := rfl
 

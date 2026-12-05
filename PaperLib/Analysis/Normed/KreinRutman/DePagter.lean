@@ -828,7 +828,9 @@ section DePagter
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 private def ofRealLp : Lp ℝ p μ →L[ℝ] Lp ℂ p μ := Complex.ofRealCLM.compLpL p μ
+
 private def reLp : Lp ℂ p μ →L[ℝ] Lp ℝ p μ := Complex.reCLM.compLpL p μ
+
 private def imLp : Lp ℂ p μ →L[ℝ] Lp ℝ p μ := Complex.imCLM.compLpL p μ
 
 private lemma coeFn_ofRealLp (u : Lp ℝ p μ) : (ofRealLp u : Ω → ℂ) =ᵐ[μ] fun x ↦ (u x : ℂ) :=

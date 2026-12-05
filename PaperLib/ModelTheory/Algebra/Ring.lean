@@ -253,9 +253,11 @@ theorem _root_.FirstOrder.Language.Theory.mem_integralDomain_iff {σ : Language.
 /-- `Theory.ring` is contained in `Theory.commRing`. -/
 theorem _root_.FirstOrder.Language.Theory.ring_subset_commRing :
     Theory.ring ⊆ Theory.commRing := Set.subset_union_left
+
 /-- `Theory.commRing` is contained in `Theory.integralDomain`. -/
 theorem _root_.FirstOrder.Language.Theory.commRing_subset_integralDomain :
     Theory.commRing ⊆ Theory.integralDomain := Set.subset_union_left
+
 /-- `Theory.ring` is contained in `Theory.integralDomain`. -/
 theorem _root_.FirstOrder.Language.Theory.ring_subset_integralDomain :
     Theory.ring ⊆ Theory.integralDomain :=

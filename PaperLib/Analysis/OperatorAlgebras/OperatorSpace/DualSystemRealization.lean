@@ -947,6 +947,7 @@ end AlgMaxSum
 section TensorToLifting
 
 private abbrev Ell2Op : Type := CStarAlgebra.Ell2 →L[ℂ] CStarAlgebra.Ell2
+
 private abbrev BasisIdx : Type := Module.Basis.ofVectorSpaceIndex ℂ Ell2Op
 
 private def kronEntry {K B : Type*} [CStarAlgebra K] [CStarAlgebra B] {k q : ℕ}

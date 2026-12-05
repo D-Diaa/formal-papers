@@ -133,8 +133,11 @@ private noncomputable def burgersSharpFlux (u : Fin 1 → ℝ) : Fin 1 → ℝ :
   fun _ ↦ (u 0) ^ 2 / 2
 
 private def burgersSharpG : Set (Fin 1 → ℝ) := Set.univ
+
 private def burgersSharpUK : Set (Fin 1 → ℝ) := Set.pi Set.univ (fun _ ↦ Ioo (-10 : ℝ) 10)
+
 private def burgersSharpK : Set (Fin 1 → ℝ) := Set.pi Set.univ (fun _ ↦ Icc (-5 : ℝ) 5)
+
 private def burgersSharpK0 : Set (Fin 1 → ℝ) := Set.pi Set.univ (fun _ ↦ Icc (-3 : ℝ) 3)
 
 private noncomputable def burgersSharpLamAvg : Fin 1 → (Fin 1 → ℝ) × (Fin 1 → ℝ) → ℝ :=
@@ -144,6 +147,7 @@ private def burgersSharpOneVec : Fin 1 → (Fin 1 → ℝ) × (Fin 1 → ℝ) �
   fun _ _ _ ↦ 1
 
 private def burgersSharpUMinus : Fin 1 → ℝ := fun _ ↦ 1
+
 private def burgersSharpUPlus : Fin 1 → ℝ := fun _ ↦ -1
 
 private lemma jacobianMatrix_burgersSharpFlux (u : Fin 1 → ℝ) :

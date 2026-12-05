@@ -393,6 +393,7 @@ theorem sp6F2Class2BImSubspace_def :
       LinearMap.range ((sp6Mat sp6F2Class2BRep).mulVecLin - LinearMap.id) := rfl
 
 private def sp6W₁ : Fin 6 → ZMod 2 := Pi.single 1 1 + Pi.single 2 1
+
 private def sp6W₂ : Fin 6 → ZMod 2 := Pi.single 4 1 + Pi.single 5 1
 
 private lemma sp6F2Class2B_disp_formula (v : Fin 6 → ZMod 2) :

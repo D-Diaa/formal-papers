@@ -199,9 +199,12 @@ theorem continuous_bernoulliCenteredCgf {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 
     (Continuous.log (by fun_prop) fun s ↦ (bernoulliTiltDen_pos hp s).ne')
 
 private noncomputable def bernoulliTiltMass (p s : ℝ) : ℝ := p * Real.exp s / bernoulliTiltDen p s
+
 private noncomputable def bernoulliCgfDeriv (p s : ℝ) : ℝ := bernoulliTiltMass p s - p
+
 private noncomputable def bernoulliCgfDeriv2 (p s : ℝ) : ℝ :=
   bernoulliTiltMass p s * (1 - bernoulliTiltMass p s)
+
 private noncomputable def bernoulliCgfDeriv3 (p s : ℝ) : ℝ :=
   bernoulliTiltMass p s * (1 - bernoulliTiltMass p s) * (1 - 2 * bernoulliTiltMass p s)
 
@@ -367,8 +370,10 @@ theorem tendsto_kearnsSaulRatio_nhdsGT_zero {p : ℝ} (hp : p ∈ Set.Ioo (0 : �
 
 private noncomputable def ksDiff (p s : ℝ) : ℝ :=
   s * bernoulliCgfDeriv p s - 2 * bernoulliCenteredCgf p s
+
 private noncomputable def ksDiffDeriv (p s : ℝ) : ℝ :=
   s * bernoulliCgfDeriv2 p s - bernoulliCgfDeriv p s
+
 private noncomputable def ksDiffDeriv2 (p s : ℝ) : ℝ := s * bernoulliCgfDeriv3 p s
 
 private lemma ksDiff_zero (p : ℝ) : ksDiff p 0 = 0 := by simp [ksDiff]

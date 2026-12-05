@@ -75,30 +75,42 @@ variable {R : Type*} [CommRing R] {W : Type*} [AddCommGroup W] [DecidableEq W]
   {B : Type*} [Ring B] [Algebra R B] [HAlgebra R W M T B]
 
 instance (α γ : W) : Zero (GradeR R W M T A α γ) := ⟨⟨0, zero_mem _⟩⟩
+
 instance (α γ : W) : Add (GradeR R W M T A α γ) :=
   ⟨fun x y ↦ ⟨x.val + y.val, add_mem x.property y.property⟩⟩
+
 instance (α γ : W) : Neg (GradeR R W M T A α γ) := ⟨fun x ↦ ⟨-x.val, neg_mem x.property⟩⟩
+
 instance (α γ : W) : Sub (GradeR R W M T A α γ) :=
   ⟨fun x y ↦ ⟨x.val - y.val, sub_mem x.property y.property⟩⟩
+
 instance (α γ : W) : SMul ℕ (GradeR R W M T A α γ) :=
   ⟨fun n x ↦ ⟨n • x.val, nsmul_mem x.property n⟩⟩
+
 instance (α γ : W) : SMul ℤ (GradeR R W M T A α γ) :=
   ⟨fun n x ↦ ⟨n • x.val, zsmul_mem x.property n⟩⟩
+
 instance (α γ : W) : SMul R (GradeR R W M T A α γ) :=
   ⟨fun r x ↦ ⟨r • x.val, Submodule.smul_mem _ r x.property⟩⟩
+
 instance (α γ : W) : SMul M (GradeR R W M T A α γ) :=
   ⟨fun f x ↦ ⟨HAlgebra.μR (R := R) (W := W) (M := M) (T := T) f * x.val,
     HAlgebra.μR_mul_mem x.property f⟩⟩
 
 @[simp] theorem GradeR.val_zero (α γ : W) : (0 : GradeR R W M T A α γ).val = 0 := rfl
+
 @[simp] theorem GradeR.val_add {α γ : W} (x y : GradeR R W M T A α γ) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem GradeR.val_neg {α γ : W} (x : GradeR R W M T A α γ) :
     (-x).val = -x.val := rfl
+
 @[simp] theorem GradeR.val_sub {α γ : W} (x y : GradeR R W M T A α γ) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem GradeR.val_smul {α γ : W} (r : R) (x : GradeR R W M T A α γ) :
     (r • x).val = r • x.val := rfl
+
 @[simp] theorem GradeR.val_smul_M {α γ : W} (f : M) (x : GradeR R W M T A α γ) :
     (f • x).val = HAlgebra.μR (R := R) (W := W) (M := M) (T := T) f * x.val := rfl
 
@@ -149,30 +161,42 @@ instance (α γ : W) : IsScalarTower R M (GradeR R W M T A α γ) where
     rw [map_smul, smul_mul_assoc]
 
 instance (γ β : W) : Zero (GradeL R W M T B γ β) := ⟨⟨0, zero_mem _⟩⟩
+
 instance (γ β : W) : Add (GradeL R W M T B γ β) :=
   ⟨fun x y ↦ ⟨x.val + y.val, add_mem x.property y.property⟩⟩
+
 instance (γ β : W) : Neg (GradeL R W M T B γ β) := ⟨fun x ↦ ⟨-x.val, neg_mem x.property⟩⟩
+
 instance (γ β : W) : Sub (GradeL R W M T B γ β) :=
   ⟨fun x y ↦ ⟨x.val - y.val, sub_mem x.property y.property⟩⟩
+
 instance (γ β : W) : SMul ℕ (GradeL R W M T B γ β) :=
   ⟨fun n x ↦ ⟨n • x.val, nsmul_mem x.property n⟩⟩
+
 instance (γ β : W) : SMul ℤ (GradeL R W M T B γ β) :=
   ⟨fun n x ↦ ⟨n • x.val, zsmul_mem x.property n⟩⟩
+
 instance (γ β : W) : SMul R (GradeL R W M T B γ β) :=
   ⟨fun r x ↦ ⟨r • x.val, Submodule.smul_mem _ r x.property⟩⟩
+
 instance (γ β : W) : SMul M (GradeL R W M T B γ β) :=
   ⟨fun f x ↦ ⟨HAlgebra.μL (R := R) (W := W) (M := M) (T := T) f * x.val,
     HAlgebra.μL_mul_mem x.property f⟩⟩
 
 @[simp] theorem GradeL.val_zero (γ β : W) : (0 : GradeL R W M T B γ β).val = 0 := rfl
+
 @[simp] theorem GradeL.val_add {γ β : W} (x y : GradeL R W M T B γ β) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem GradeL.val_neg {γ β : W} (x : GradeL R W M T B γ β) :
     (-x).val = -x.val := rfl
+
 @[simp] theorem GradeL.val_sub {γ β : W} (x y : GradeL R W M T B γ β) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem GradeL.val_smul {γ β : W} (r : R) (x : GradeL R W M T B γ β) :
     (r • x).val = r • x.val := rfl
+
 @[simp] theorem GradeL.val_smul_M {γ β : W} (f : M) (x : GradeL R W M T B γ β) :
     (f • x).val = HAlgebra.μL (R := R) (W := W) (M := M) (T := T) f * x.val := rfl
 
@@ -281,22 +305,32 @@ variable {R : Type*} [CommRing R] {W : Type*} [AddCommGroup W] [DecidableEq W]
   {B : Type*} [Ring B] [Algebra R B] [HAlgebra R W M T B]
 
 instance : Zero (HTensor R W M T A B) := ⟨⟨0⟩⟩
+
 noncomputable instance : Add (HTensor R W M T A B) :=
   ⟨fun x y ↦ ⟨x.toDirectSum + y.toDirectSum⟩⟩
+
 noncomputable instance : Neg (HTensor R W M T A B) := ⟨fun x ↦ ⟨-x.toDirectSum⟩⟩
+
 noncomputable instance : Sub (HTensor R W M T A B) :=
   ⟨fun x y ↦ ⟨x.toDirectSum - y.toDirectSum⟩⟩
+
 noncomputable instance : SMul ℕ (HTensor R W M T A B) := ⟨fun n x ↦ ⟨n • x.toDirectSum⟩⟩
+
 noncomputable instance : SMul ℤ (HTensor R W M T A B) := ⟨fun n x ↦ ⟨n • x.toDirectSum⟩⟩
+
 noncomputable instance : SMul R (HTensor R W M T A B) := ⟨fun r x ↦ ⟨r • x.toDirectSum⟩⟩
 
 @[simp, grind =] theorem toDirectSum_zero : (0 : HTensor R W M T A B).toDirectSum = 0 := rfl
+
 @[simp, grind =] theorem toDirectSum_add (x y : HTensor R W M T A B) :
     (x + y).toDirectSum = x.toDirectSum + y.toDirectSum := rfl
+
 @[simp, grind =] theorem toDirectSum_neg (x : HTensor R W M T A B) :
     (-x).toDirectSum = -x.toDirectSum := rfl
+
 @[simp, grind =] theorem toDirectSum_sub (x y : HTensor R W M T A B) :
     (x - y).toDirectSum = x.toDirectSum - y.toDirectSum := rfl
+
 @[simp, grind =] theorem toDirectSum_smul (r : R) (x : HTensor R W M T A B) :
     (r • x).toDirectSum = r • x.toDirectSum := rfl
 

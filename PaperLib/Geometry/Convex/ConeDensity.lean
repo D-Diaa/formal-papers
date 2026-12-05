@@ -39,94 +39,119 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 
 /-- `S` is `η`-dense in `T` if every `x ∈ T` has `y ∈ S` with `‖x - y‖ ≤ η`. -/
 def IsEtaDenseIn (η : ℝ) (S T : Set E) : Prop := ∀ x ∈ T, ∃ y ∈ S, ‖x - y‖ ≤ η
+
 /-- Definitional unfolding of `Set.IsEtaDenseIn`. -/
 theorem isEtaDenseIn_def (η : ℝ) (S T : Set E) :
     IsEtaDenseIn η S T ↔ ∀ x ∈ T, ∃ y ∈ S, ‖x - y‖ ≤ η := Iff.rfl
+
 /-- Characterization of `Set.IsEtaDenseIn` via norm distance. -/
 @[simp, grind =] theorem isEtaDenseIn_iff {η : ℝ} {S T : Set E} :
     IsEtaDenseIn η S T ↔ ∀ x ∈ T, ∃ y ∈ S, ‖x - y‖ ≤ η := Iff.rfl
+
 /-- `S` is strictly `η`-dense in `T` if every `x ∈ T` has `y ∈ S` with `‖x - y‖ < η`. -/
 def IsStrictEtaDenseIn (η : ℝ) (S T : Set E) : Prop := ∀ x ∈ T, ∃ y ∈ S, ‖x - y‖ < η
+
 /-- Definitional unfolding of `Set.IsStrictEtaDenseIn`. -/
 theorem isStrictEtaDenseIn_def (η : ℝ) (S T : Set E) :
     IsStrictEtaDenseIn η S T ↔ ∀ x ∈ T, ∃ y ∈ S, ‖x - y‖ < η := Iff.rfl
+
 /-- Characterization of `Set.IsStrictEtaDenseIn` via strict norm distance. -/
 @[simp, grind =] theorem isStrictEtaDenseIn_iff {η : ℝ} {S T : Set E} :
     IsStrictEtaDenseIn η S T ↔ ∀ x ∈ T, ∃ y ∈ S, ‖x - y‖ < η := Iff.rfl
+
 /-- Characterization of `Set.IsEtaDenseIn` via closed metric balls. -/
 theorem isEtaDenseIn_iff_closedBall {η : ℝ} {S T : Set E} :
     IsEtaDenseIn η S T ↔ ∀ x ∈ T, (S ∩ Metric.closedBall x η).Nonempty := by
   simp only [isEtaDenseIn_iff, Set.Nonempty, mem_inter_iff, Metric.mem_closedBall, dist_eq_norm,
     norm_sub_rev]
+
 /-- Characterization of `Set.IsStrictEtaDenseIn` via open metric balls. -/
 theorem isStrictEtaDenseIn_iff_ball {η : ℝ} {S T : Set E} :
     IsStrictEtaDenseIn η S T ↔ ∀ x ∈ T, (S ∩ Metric.ball x η).Nonempty := by
   simp only [isStrictEtaDenseIn_iff, Set.Nonempty, mem_inter_iff, Metric.mem_ball, dist_eq_norm,
     norm_sub_rev]
+
 /-- Every set is `η`-dense in `∅`. -/
 theorem isEtaDenseIn_empty_right (η : ℝ) (S : Set E) :
     IsEtaDenseIn η S ∅ := fun _ h ↦ h.elim
+
 /-- Every set is strictly `η`-dense in `∅`. -/
 theorem isStrictEtaDenseIn_empty_right (η : ℝ) (S : Set E) :
     IsStrictEtaDenseIn η S ∅ := fun _ h ↦ h.elim
+
 /-- Monotonicity of `Set.IsEtaDenseIn` in `η`. -/
 theorem IsEtaDenseIn.mono_eta {η₁ η₂ : ℝ} {S T : Set E} (h : IsEtaDenseIn η₁ S T) (hη : η₁ ≤ η₂) :
     IsEtaDenseIn η₂ S T := fun x hx ↦ let ⟨y, hy, hxy⟩ := h x hx; ⟨y, hy, hxy.trans hη⟩
+
 /-- Monotonicity of `Set.IsEtaDenseIn` in `S`. -/
 theorem IsEtaDenseIn.mono_left {η : ℝ} {S₁ S₂ T : Set E} (h : IsEtaDenseIn η S₁ T) (hS : S₁ ⊆ S₂) :
     IsEtaDenseIn η S₂ T := fun x hx ↦ let ⟨y, hy, hxy⟩ := h x hx; ⟨y, hS hy, hxy⟩
+
 /-- Antitonicity of `Set.IsEtaDenseIn` in `T`. -/
 theorem IsEtaDenseIn.mono_right {η : ℝ} {S T₁ T₂ : Set E} (h : IsEtaDenseIn η S T₂) (hT : T₁ ⊆ T₂) :
     IsEtaDenseIn η S T₁ := fun x hx ↦ h x (hT hx)
+
 /-- Monotonicity of `Set.IsStrictEtaDenseIn` in `η`. -/
 theorem IsStrictEtaDenseIn.mono_eta {η₁ η₂ : ℝ} {S T : Set E} (h : IsStrictEtaDenseIn η₁ S T)
     (hη : η₁ ≤ η₂) : IsStrictEtaDenseIn η₂ S T := fun x hx ↦
   let ⟨y, hy, hxy⟩ := h x hx; ⟨y, hy, hxy.trans_le hη⟩
+
 /-- Monotonicity of `Set.IsStrictEtaDenseIn` in `S`. -/
 theorem IsStrictEtaDenseIn.mono_left {η : ℝ} {S₁ S₂ T : Set E} (h : IsStrictEtaDenseIn η S₁ T)
     (hS : S₁ ⊆ S₂) : IsStrictEtaDenseIn η S₂ T := fun x hx ↦
   let ⟨y, hy, hxy⟩ := h x hx; ⟨y, hS hy, hxy⟩
+
 /-- Antitonicity of `Set.IsStrictEtaDenseIn` in `T`. -/
 theorem IsStrictEtaDenseIn.mono_right {η : ℝ} {S T₁ T₂ : Set E} (h : IsStrictEtaDenseIn η S T₂)
     (hT : T₁ ⊆ T₂) : IsStrictEtaDenseIn η S T₁ := fun x hx ↦ h x (hT hx)
+
 /-- Strict `η`-density implies closed `η`-density. -/
 theorem IsStrictEtaDenseIn.isEtaDenseIn {η : ℝ} {S T : Set E} (h : IsStrictEtaDenseIn η S T) :
     IsEtaDenseIn η S T := fun x hx ↦ let ⟨y, hy, hxy⟩ := h x hx; ⟨y, hy, hxy.le⟩
+
 /-- Closed `η₁`-density implies strict `η₂`-density for `η₁ < η₂`. -/
 theorem IsEtaDenseIn.isStrictEtaDenseIn_of_lt {η₁ η₂ : ℝ} {S T : Set E} (h : IsEtaDenseIn η₁ S T)
     (hη : η₁ < η₂) : IsStrictEtaDenseIn η₂ S T := fun x hx ↦
   let ⟨y, hy, hxy⟩ := h x hx; ⟨y, hy, hxy.trans_lt hη⟩
+
 /-- Every topologically dense set is strictly `η`-dense in `Set.univ` for every `η > 0`. -/
 theorem IsStrictEtaDenseIn.of_dense {S : Set E} (hS : Dense S) {η : ℝ} (hη : 0 < η) :
     IsStrictEtaDenseIn η S Set.univ := fun x _ ↦ by
   obtain ⟨y, hy_ball, hyS⟩ := Metric.dense_iff.mp hS x η hη
   rw [Metric.mem_ball, dist_eq_norm, norm_sub_rev] at hy_ball; exact ⟨y, hyS, hy_ball⟩
+
 /-- Every topologically dense set is `η`-dense in `Set.univ` for every `η > 0`. -/
 theorem IsEtaDenseIn.of_dense {S : Set E} (hS : Dense S) {η : ℝ} (hη : 0 < η) :
     IsEtaDenseIn η S Set.univ := (IsStrictEtaDenseIn.of_dense hS hη).isEtaDenseIn
+
 /-- Translation preserves `Set.IsEtaDenseIn`. -/
 theorem IsEtaDenseIn.vadd {η : ℝ} {S T : Set E} (h : IsEtaDenseIn η S T) (v : E) :
     IsEtaDenseIn η (v +ᵥ S) (v +ᵥ T) := by
   rintro _ ⟨x, hx, rfl⟩; obtain ⟨y, hy, hxy⟩ := h x hx
   exact ⟨v +ᵥ y, ⟨y, hy, rfl⟩, by simpa [vadd_eq_add] using hxy⟩
+
 /-- `Set.IsEtaDenseIn` is invariant under simultaneous translation. -/
 theorem isEtaDenseIn_vadd_iff {η : ℝ} {S T : Set E} (v : E) :
     IsEtaDenseIn η (v +ᵥ S) (v +ᵥ T) ↔ IsEtaDenseIn η S T :=
   ⟨fun h ↦ by simpa [vadd_vadd] using h.vadd (-v), fun h ↦ h.vadd v⟩
+
 /-- Translation preserves `Set.IsStrictEtaDenseIn`. -/
 theorem IsStrictEtaDenseIn.vadd {η : ℝ} {S T : Set E} (h : IsStrictEtaDenseIn η S T) (v : E) :
     IsStrictEtaDenseIn η (v +ᵥ S) (v +ᵥ T) := by
   rintro _ ⟨x, hx, rfl⟩; obtain ⟨y, hy, hxy⟩ := h x hx
   exact ⟨v +ᵥ y, ⟨y, hy, rfl⟩, by simpa [vadd_eq_add] using hxy⟩
+
 /-- `Set.IsStrictEtaDenseIn` is invariant under simultaneous translation. -/
 theorem isStrictEtaDenseIn_vadd_iff {η : ℝ} {S T : Set E} (v : E) :
     IsStrictEtaDenseIn η (v +ᵥ S) (v +ᵥ T) ↔ IsStrictEtaDenseIn η S T :=
   ⟨fun h ↦ by simpa [vadd_vadd] using h.vadd (-v), fun h ↦ h.vadd v⟩
+
 /-- Triangle-inequality transitivity of `Set.IsEtaDenseIn`. -/
 theorem IsEtaDenseIn.trans {η₁ η₂ : ℝ} {S T U : Set E} (hST : IsEtaDenseIn η₁ S T)
     (hTU : IsEtaDenseIn η₂ T U) : IsEtaDenseIn (η₁ + η₂) S U := fun x hx ↦ by
   obtain ⟨y, hyT, hxy⟩ := hTU x hx; obtain ⟨z, hzS, hyz⟩ := hST y hyT
   exact ⟨z, hzS, by rw [← sub_add_sub_cancel x y z]; linarith [norm_add_le (x - y) (y - z)]⟩
+
 /-- Triangle-inequality transitivity of `Set.IsStrictEtaDenseIn`. -/
 theorem IsStrictEtaDenseIn.trans {η₁ η₂ : ℝ} {S T U : Set E} (hST : IsStrictEtaDenseIn η₁ S T)
     (hTU : IsStrictEtaDenseIn η₂ T U) : IsStrictEtaDenseIn (η₁ + η₂) S U := fun x hx ↦ by
@@ -147,28 +172,36 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E]
 
 /-- The conical hull of `S`, realized as `(PointedCone.hull ℝ S : Set E)`. -/
 @[expose] def posConeSpan (S : Set E) : Set E := (PointedCone.hull ℝ S : Set E)
+
 /-- Definitional unfolding of `Convex.posConeSpan`. -/
 theorem posConeSpan_def (S : Set E) : posConeSpan S = (PointedCone.hull ℝ S : Set E) := rfl
+
 /-- Characterization of `Convex.posConeSpan` via finitely supported nonnegative combinations. -/
 theorem mem_posConeSpan_iff {S : Set E} {x : E} :
     x ∈ posConeSpan S ↔
       ∃ c : E →₀ ℝ, (c.support : Set E) ⊆ S ∧ (∀ y, 0 ≤ c y) ∧ c.sum (fun m r ↦ r • m) = x :=
   PointedCone.mem_hull_set
+
 /-- `Convex.posConeSpan S` is convex. -/
 theorem convex_posConeSpan (S : Set E) : Convex ℝ (posConeSpan S) := (PointedCone.hull ℝ S).convex
+
 /-- The origin belongs to `Convex.posConeSpan S`. -/
 @[simp] theorem zero_mem_posConeSpan (S : Set E) : (0 : E) ∈ posConeSpan S :=
   (PointedCone.hull ℝ S).zero_mem
+
 /-- `Convex.posConeSpan S` is closed under nonnegative scalar multiplication. -/
 theorem smul_mem_posConeSpan {S : Set E} {c : ℝ} (hc : 0 ≤ c) {x : E} (hx : x ∈ posConeSpan S) :
     c • x ∈ posConeSpan S :=
   Submodule.smul_mem (PointedCone.hull ℝ S) (⟨c, hc⟩ : {r : ℝ // 0 ≤ r}) hx
+
 /-- `Convex.posConeSpan S` is closed under addition. -/
 theorem add_mem_posConeSpan {S : Set E} {x y : E}
     (hx : x ∈ posConeSpan S) (hy : y ∈ posConeSpan S) : x + y ∈ posConeSpan S :=
   (PointedCone.hull ℝ S).add_mem hx hy
+
 /-- Every set `S` is contained in `Convex.posConeSpan S`. -/
 theorem subset_posConeSpan (S : Set E) : S ⊆ posConeSpan S := PointedCone.subset_hull
+
 /-- Monotonicity of `Convex.posConeSpan`. -/
 theorem posConeSpan_mono {S T : Set E} (h : S ⊆ T) : posConeSpan S ⊆ posConeSpan T :=
   Submodule.span_mono h
@@ -225,6 +258,7 @@ private lemma exists_ne_norm_sub_lt_of_infinite_subset_isCompact {E : Type*}
 
 private noncomputable def basisFract {E : Type*} [AddCommGroup E] [Module ℝ E] {d : ℕ}
     (b : Module.Basis (Fin d) ℝ E) (x : E) : E := ∑ i : Fin d, Int.fract (b.repr x i) • b i
+
 private lemma sub_basisFract_mem_closure {E : Type*} [AddCommGroup E] [Module ℝ E] {d : ℕ}
     (b : Module.Basis (Fin d) ℝ E) (x : E) :
     x - basisFract b x ∈ AddSubgroup.closure (Set.range b) := by
@@ -234,6 +268,7 @@ private lemma sub_basisFract_mem_closure {E : Type*} [AddCommGroup E] [Module �
       rw [← sub_smul, Int.self_sub_fract, Int.cast_smul_eq_zsmul ℝ]]
   exact AddSubgroup.sum_mem _ fun i _ ↦
     zsmul_mem (AddSubgroup.subset_closure (Set.mem_range_self i)) _
+
 private lemma repr_mem_closure_basis_int {E : Type*} [AddCommGroup E] [Module ℝ E] {d : ℕ}
     (b : Module.Basis (Fin d) ℝ E) {g : E} (hg : g ∈ AddSubgroup.closure (Set.range b))
     (i : Fin d) : ∃ k : ℤ, b.repr g i = k := by
@@ -241,6 +276,7 @@ private lemma repr_mem_closure_basis_int {E : Type*} [AddCommGroup E] [Module �
   · rintro _ ⟨j, rfl⟩; by_cases h : i = j <;> [exact ⟨1, by simp [h]⟩; exact ⟨0, by simp [h]⟩]
   · rintro _ _ _ _ ⟨k₁, hk₁⟩ ⟨k₂, hk₂⟩; exact ⟨k₁ + k₂, by simp [map_add, hk₁, hk₂]⟩
   · rintro _ _ ⟨k, hk⟩; exact ⟨-k, by simp [map_neg, hk]⟩
+
 private lemma basisFract_eq_iff {E : Type*} [AddCommGroup E] [Module ℝ E] {d : ℕ}
     (b : Module.Basis (Fin d) ℝ E) (x y : E) :
     basisFract b x = basisFract b y ↔ x - y ∈ AddSubgroup.closure (Set.range b) := by
@@ -644,6 +680,7 @@ theorem isEtaDenseIn_vadd_posConeSpan_of_mem {E : Type*} [SeminormedAddCommGroup
     [Module ℝ E] {η : ℝ} {S T : Set E} {v₀ v : E}
     (h : Set.IsEtaDenseIn η S (v₀ +ᵥ posConeSpan T)) (hv : v ∈ v₀ +ᵥ posConeSpan T) :
     Set.IsEtaDenseIn η S (v +ᵥ posConeSpan T) := h.mono_right (vadd_posConeSpan_subset_of_mem hv)
+
 /-- Strict `η`-density in `v₀ +ᵥ posConeSpan T` passes to `v +ᵥ posConeSpan T`. -/
 theorem isStrictEtaDenseIn_vadd_posConeSpan_of_mem {E : Type*} [SeminormedAddCommGroup E]
     [Module ℝ E] {η : ℝ} {S T : Set E} {v₀ v : E}
@@ -660,10 +697,12 @@ private lemma smul_mem_interior_of_cone {E : Type*} [NormedAddCommGroup E] [Norm
     fun hy ↦ ⟨c⁻¹ • y, hC_cone c⁻¹ (inv_nonneg.mpr hc.le) y hy, smul_inv_smul₀ hc.ne' y⟩⟩
   have hmem : c • x ∈ c • interior C := ⟨x, hx, rfl⟩
   rwa [← interior_smul₀ hc.ne' C, hC_eq] at hmem
+
 private lemma isOpen_pi_forall {ι α : Type*} [Finite ι] [TopologicalSpace α]
     {s : Set α} (hs : IsOpen s) : IsOpen {f : ι → α | ∀ i : ι, f i ∈ s} := by
   rw [show {f : ι → α | ∀ i : ι, f i ∈ s} = ⋂ i : ι, (fun f : ι → α ↦ f i) ⁻¹' s by ext; simp]
   exact isOpen_iInter_of_finite fun i ↦ hs.preimage (continuous_apply i)
+
 private lemma isOpen_pos_repr {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {ι : Type*} [Finite ι] (b : Module.Basis ι ℝ E) :
     IsOpen {v : E | ∀ i : ι, 0 < b.repr v i} :=
@@ -930,10 +969,12 @@ theorem dense_addSubgroupClosure_one_sqrt_two :
     have ha_ne : a ≠ 0 := fun h0 ↦ by simp [h0] at hm'
     exact absurd ⟨(n : ℚ) / (m : ℚ), by
       push_cast; rw [← mul_div_mul_right _ _ ha_ne, hm', hn', div_one]⟩ irrational_sqrt_two
+
 /-- Positive witness: `AddSubgroup.closure {1, √2}` is strictly `ε`-dense in `ℝ` for `ε > 0`. -/
 theorem isStrictEtaDenseIn_addSubgroupClosure_one_sqrt_two {ε : ℝ} (hε : 0 < ε) :
     Set.IsStrictEtaDenseIn ε (AddSubgroup.closure ({1, Real.sqrt 2} : Set ℝ) : Set ℝ) Set.univ :=
   Set.IsStrictEtaDenseIn.of_dense dense_addSubgroupClosure_one_sqrt_two hε
+
 /-- Negative witness: the integer lattice `ℤ ⊆ ℝ` is not `(1 / 3)`-dense in `ℝ`. -/
 theorem not_isEtaDenseIn_int_cast_one_third :
     ¬ Set.IsEtaDenseIn (1 / 3 : ℝ) (Int.cast '' (Set.univ : Set ℤ) : Set ℝ) Set.univ := fun h ↦ by
@@ -942,6 +983,7 @@ theorem not_isEtaDenseIn_int_cast_one_third :
   rcases le_or_gt z 0 with hz | hz
   · linarith [(Int.cast_nonpos (R := ℝ)).mpr hz]
   · linarith [show (1 : ℝ) ≤ (z : ℝ) by exact_mod_cast hz]
+
 /-- Negative witness: `0 ∉ interior [0, ∞)` in `ℝ`, witnessed by `-id : StrongDual ℝ ℝ`. -/
 theorem zero_notMem_interior_Ici_zero_and_supporting_functional :
     (0 : ℝ) ∉ interior (Set.Ici (0 : ℝ)) ∧
@@ -950,6 +992,7 @@ theorem zero_notMem_interior_Ici_zero_and_supporting_functional :
   ⟨by rw [interior_Ici]; simp, -(ContinuousLinearMap.id ℝ ℝ), rfl,
     fun h0 ↦ by have := congrArg (fun f : StrongDual ℝ ℝ ↦ f 1) h0; norm_num at this,
     fun _ hx ↦ by simpa using hx, by simp⟩
+
 /-- Sharpness witness for `exists_openCones_basis_and_mem_interior_posConeSpan`: `θ ≠ 0` is
 necessary, since no basis `w : Fin 1 → ℝ` of `ℝ` has `0 ∈ interior (posConeSpan (Set.range w))`. -/
 theorem zero_notMem_interior_posConeSpan_basis_fin_one

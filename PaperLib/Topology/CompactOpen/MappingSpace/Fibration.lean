@@ -96,11 +96,13 @@ variable {K : Type u} [TopologicalSpace K]
 compact-open topologies. -/
 def restrictContinuousMap (X : Type v) [TopologicalSpace X] (A : Set K) : C(C(K, X), C(A, X)) :=
   ⟨fun f ↦ f.restrict A, _root_.ContinuousMap.continuous_restrict A⟩
+
 /-- Definitional formula for `PaperLib.ContinuousMap.restrictContinuousMap`. -/
 theorem restrictContinuousMap_def (X : Type v) [TopologicalSpace X] (A : Set K) :
     restrictContinuousMap X A =
       ⟨fun f ↦ f.restrict A, _root_.ContinuousMap.continuous_restrict A⟩ :=
   (rfl)
+
 @[simp, grind =]
 theorem restrictContinuousMap_apply {X : Type v} [TopologicalSpace X] (A : Set K) (f : C(K, X)) :
     restrictContinuousMap X A f = f.restrict A := (rfl)
@@ -124,27 +126,35 @@ variable {K : Type u} {X : Type v} [TopologicalSpace K] [TopologicalSpace X] {A 
 /-- Two relative extensions of `g` are equal when they agree at every point of `K`. -/
 @[scoped ext] theorem ext {f₁ f₂ : RelMap K X A g} (h : ∀ k : K, f₁.1 k = f₂.1 k) : f₁ = f₂ :=
   Subtype.ext (_root_.ContinuousMap.ext h)
+
 @[scoped simp] theorem restrict_eq (f : RelMap K X A g) : f.1.restrict A = g := f.2
+
 @[scoped simp]
 theorem apply_coe (f : RelMap K X A g) (a : A) : f.1 a = g a :=
   _root_.ContinuousMap.congr_fun f.2 a
+
 /-- Every map in `PaperLib.RelMap K X A g` agrees with `g` at points belonging to `A`. -/
 theorem apply_of_mem (f : RelMap K X A g) {k : K} (hk : k ∈ A) : f.1 k = g ⟨k, hk⟩ :=
   f.apply_coe ⟨k, hk⟩
+
 /-- Universal property of `PaperLib.RelMap`: a continuous family `F : C(Y, C(K, X))` whose
 restriction to `A` is constantly `g` lifts continuously into `RelMap K X A g`. -/
 def lift {Y : Type w} [TopologicalSpace Y] (F : C(Y, C(K, X)))
     (hF : ∀ y, (F y).restrict A = g) : C(Y, RelMap K X A g) :=
   ⟨fun y ↦ ⟨F y, hF y⟩, F.continuous.subtype_mk hF⟩
+
 /-- Definitional formula for `PaperLib.RelMap.lift`. -/
 theorem lift_def {Y : Type w} [TopologicalSpace Y] (F : C(Y, C(K, X)))
     (hF : ∀ y, (F y).restrict A = g) :
     lift F hF = ⟨fun y ↦ ⟨F y, hF y⟩, F.continuous.subtype_mk hF⟩ := (rfl)
+
 @[simp, grind =] theorem lift_apply_val {Y : Type w} [TopologicalSpace Y] (F : C(Y, C(K, X)))
     (hF : ∀ y, (F y).restrict A = g) (y : Y) : (lift F hF y).1 = F y := (rfl)
+
 @[simp, grind =] theorem subtypeVal_comp_lift {Y : Type w} [TopologicalSpace Y] (F : C(Y, C(K, X)))
     (hF : ∀ y, (F y).restrict A = g) :
     (_root_.ContinuousMap.subtypeVal {f : C(K, X) | f.restrict A = g}).comp (lift F hF) = F := (rfl)
+
 /-- Uniqueness of continuous lifts into `PaperLib.RelMap K X A g`. -/
 theorem lift_unique {Y : Type w} [TopologicalSpace Y] (F : C(Y, C(K, X)))
     (hF : ∀ y, (F y).restrict A = g) (L : C(Y, RelMap K X A g))
@@ -163,6 +173,7 @@ variable {K : Type u} {X : Type v} [TopologicalSpace K] [TopologicalSpace X] [T2
 theorem isClosed_setOf_restrict_eq (g : C(A, X)) :
     IsClosed {f : C(K, X) | f.restrict A = g} :=
   isClosed_singleton.preimage (_root_.ContinuousMap.continuous_restrict A)
+
 /-- When `X` is Hausdorff, the inclusion of `PaperLib.RelMap K X A g` into `C(K, X)` is a closed
 embedding. -/
 theorem isClosedEmbedding_subtypeVal (g : C(A, X)) :
@@ -178,32 +189,43 @@ variable {K : Type u} {X : Type v} {Y : Type v'} [TopologicalSpace K] [Topologic
 /-- Covariant postcomposition of relative maps along a continuous map `ψ : C(X, Y)`. -/
 def map (ψ : C(X, Y)) (f : RelMap K X A g) : RelMap K Y A (ψ.comp g) :=
   ⟨ψ.comp f.1, _root_.ContinuousMap.ext fun a ↦ by simp⟩
+
 /-- Definitional formula for `PaperLib.RelMap.map`. -/
 theorem map_def (ψ : C(X, Y)) (f : RelMap K X A g) :
     map ψ f = ⟨ψ.comp f.1, _root_.ContinuousMap.ext fun a ↦ by simp⟩ := (rfl)
+
 /-- The underlying continuous map of `PaperLib.RelMap.map ψ f` is `ψ.comp f.1`. -/
 @[grind =] theorem coe_map (ψ : C(X, Y)) (f : RelMap K X A g) : (map ψ f).1 = ψ.comp f.1 := (rfl)
+
 @[simp, grind =]
 theorem map_apply (ψ : C(X, Y)) (f : RelMap K X A g) (k : K) : (map ψ f).1 k = ψ (f.1 k) := (rfl)
+
 theorem map_id (f : RelMap K X A g) : map (_root_.ContinuousMap.id X) f = f := (rfl)
+
 @[simp] theorem map_comp {Z : Type w} [TopologicalSpace Z] (ψ' : C(Y, Z)) (ψ : C(X, Y))
     (f : RelMap K X A g) : map ψ' (map ψ f) = map (ψ'.comp ψ) f := (rfl)
+
 /-- Postcomposition `PaperLib.RelMap.map ψ` is continuous for the compact-open subspace
 topologies. -/
 theorem continuous_map (ψ : C(X, Y)) :
     Continuous (map (K := K) (A := A) (g := g) ψ) :=
   ((_root_.ContinuousMap.continuous_postcomp ψ).comp continuous_subtype_val).subtype_mk _
+
 /-- Postcomposition along `ψ : C(X, Y)` as a bundled continuous map of relative extension spaces. -/
 def mapContinuousMap (ψ : C(X, Y)) : C(RelMap K X A g, RelMap K Y A (ψ.comp g)) :=
   ⟨map ψ, continuous_map ψ⟩
+
 /-- Definitional formula for `PaperLib.RelMap.mapContinuousMap`. -/
 theorem mapContinuousMap_def (ψ : C(X, Y)) :
     mapContinuousMap (K := K) (A := A) (g := g) ψ = ⟨map ψ, continuous_map ψ⟩ := (rfl)
+
 @[simp, grind =] theorem mapContinuousMap_apply (ψ : C(X, Y)) (f : RelMap K X A g) :
     mapContinuousMap ψ f = map ψ f := (rfl)
+
 @[simp, grind =] theorem mapContinuousMap_id :
     mapContinuousMap (K := K) (A := A) (g := g) (_root_.ContinuousMap.id X) =
       _root_.ContinuousMap.id (RelMap K X A g) := (rfl)
+
 /-- Functorial composition law for bundled postcomposition `PaperLib.RelMap.mapContinuousMap`. -/
 @[simp, grind =] theorem mapContinuousMap_comp {Z : Type w} [TopologicalSpace Z] (ψ' : C(Y, Z))
     (ψ : C(X, Y)) :
@@ -226,17 +248,21 @@ def singletonHomeomorphBasedMap (b₀ : K) (x₀ : X) :
   right_inv _ := rfl
   continuous_toFun := continuous_subtype_val.subtype_mk _
   continuous_invFun := continuous_subtype_val.subtype_mk _
+
 /-- Underlying-map formula for `PaperLib.RelMap.singletonHomeomorphBasedMap`. -/
 theorem singletonHomeomorphBasedMap_def (b₀ : K) (x₀ : X) :
     Subtype.val ∘ singletonHomeomorphBasedMap b₀ x₀ =
       (Subtype.val : RelMap K X {b₀} (_root_.ContinuousMap.const ({b₀} : Set K) x₀) → C(K, X)) :=
   (rfl)
+
 @[simp, grind =] theorem coe_singletonHomeomorphBasedMap (b₀ : K) (x₀ : X)
     (f : RelMap K X {b₀} (_root_.ContinuousMap.const ({b₀} : Set K) x₀)) :
     (singletonHomeomorphBasedMap b₀ x₀ f).1 = f.1 := (rfl)
+
 @[simp, grind =]
 theorem coe_singletonHomeomorphBasedMap_symm (b₀ : K) (x₀ : X) (f : TauCeti.BasedMap K X b₀ x₀) :
     ((singletonHomeomorphBasedMap b₀ x₀).symm f).1 = f.1 := (rfl)
+
 /-- Naturality of `singletonHomeomorphBasedMap` with respect to postcomposition `ψ : C(X, Y)`. -/
 theorem singletonHomeomorphBasedMap_map {Y : Type v'} [TopologicalSpace Y] (b₀ : K) (x₀ : X)
     (ψ : C(X, Y)) (f : RelMap K X {b₀} (_root_.ContinuousMap.const ({b₀} : Set K) x₀)) :
@@ -264,15 +290,18 @@ def mappingSpaceEvalFiberHomeomorphBasedMap {K : Type u} {X : Type v} [Topologic
   right_inv _ := rfl
   continuous_toFun := continuous_subtype_val.subtype_mk _
   continuous_invFun := continuous_subtype_val.subtype_mk _
+
 /-- Underlying-map formula for `PaperLib.mappingSpaceEvalFiberHomeomorphBasedMap`. -/
 theorem mappingSpaceEvalFiberHomeomorphBasedMap_def {K : Type u} {X : Type v}
     [TopologicalSpace K] [TopologicalSpace X] (b₀ : K) (x₀ : X) :
     Subtype.val ∘ mappingSpaceEvalFiberHomeomorphBasedMap b₀ x₀ =
       (Subtype.val : (mappingSpaceEval (X := X) b₀) ⁻¹' {x₀} → C(K, X)) := (rfl)
+
 @[simp, grind =]
 theorem coe_mappingSpaceEvalFiberHomeomorphBasedMap {K : Type u} {X : Type v} [TopologicalSpace K]
     [TopologicalSpace X] (b₀ : K) (x₀ : X) (f : (mappingSpaceEval (X := X) b₀) ⁻¹' {x₀}) :
     (mappingSpaceEvalFiberHomeomorphBasedMap b₀ x₀ f).1 = f.1 := (rfl)
+
 @[simp, grind =] theorem coe_mappingSpaceEvalFiberHomeomorphBasedMap_symm {K : Type u} {X : Type v}
     [TopologicalSpace K] [TopologicalSpace X] (b₀ : K) (x₀ : X) (f : TauCeti.BasedMap K X b₀ x₀) :
     ((mappingSpaceEvalFiberHomeomorphBasedMap b₀ x₀).symm f).1 = f.1 := (rfl)
@@ -290,15 +319,18 @@ def restrictFiberHomeomorphRelMap {K : Type u} {X : Type v} [TopologicalSpace K]
   right_inv _ := rfl
   continuous_toFun := continuous_subtype_val.subtype_mk _
   continuous_invFun := continuous_subtype_val.subtype_mk _
+
 /-- Underlying-map formula for `PaperLib.ContinuousMap.restrictFiberHomeomorphRelMap`. -/
 theorem restrictFiberHomeomorphRelMap_def {K : Type u} {X : Type v} [TopologicalSpace K]
     [TopologicalSpace X] {A : Set K} (g : C(A, X)) :
     Subtype.val ∘ restrictFiberHomeomorphRelMap g =
       (Subtype.val : (restrictContinuousMap X A) ⁻¹' {g} → C(K, X)) := (rfl)
+
 @[simp, grind =]
 theorem coe_restrictFiberHomeomorphRelMap {K : Type u} {X : Type v} [TopologicalSpace K]
     [TopologicalSpace X] {A : Set K} (g : C(A, X)) (f : (restrictContinuousMap X A) ⁻¹' {g}) :
     (restrictFiberHomeomorphRelMap g f).1 = f.1 := (rfl)
+
 @[simp, grind =]
 theorem coe_restrictFiberHomeomorphRelMap_symm {K : Type u} {X : Type v} [TopologicalSpace K]
     [TopologicalSpace X] {A : Set K} (g : C(A, X)) (f : RelMap K X A g) :
@@ -337,17 +369,21 @@ noncomputable def singletonNormed (x₀ : E) : TauCeti.NDRPair ({x₀} : Set E) 
     have hproj : projIcc 0 1 zero_le_one (2 - 2 * ‖x - x₀‖) = 1 :=
       projIcc_eq_one.2 (by linarith)
     simp [hproj]
+
 /-- Control-function formula for `PaperLib.NDRPair.singletonNormed`. -/
 theorem singletonNormed_def (x₀ : E) :
     ((singletonNormed x₀).control : E → I) =
       fun x ↦ projIcc 0 1 zero_le_one (2 * ‖x - x₀‖) := (rfl)
+
 @[simp, grind =] theorem singletonNormed_control_apply (x₀ x : E) :
     (singletonNormed x₀).control x = projIcc 0 1 zero_le_one (2 * ‖x - x₀‖) := (rfl)
+
 /-- Real-valued formula `min 1 (2 * ‖x - x₀‖)` for the control function of `singletonNormed x₀`. -/
 theorem coe_singletonNormed_control (x₀ x : E) :
     ((singletonNormed x₀).control x : ℝ) = min 1 (2 * ‖x - x₀‖) := by
   rw [singletonNormed_control_apply, coe_projIcc]
   exact max_eq_right (le_min zero_le_one (by positivity))
+
 @[simp, grind =] theorem singletonNormed_deformation_apply (x₀ : E) (t : I) (x : E) :
     (singletonNormed x₀).deformation (t, x) =
       (1 - (t : ℝ) * projIcc 0 1 zero_le_one (2 - 2 * ‖x - x₀‖)) • x +
@@ -359,6 +395,7 @@ end NDRPair
 theorem hasHomotopyExtensionProperty_singleton_normed (x₀ : E) :
     TauCeti.HasHomotopyExtensionProperty ({x₀} : Set E) :=
   (NDRPair.singletonNormed x₀).hasHomotopyExtensionProperty
+
 /-- Auxiliary unnormalized chordal cutoff vector `(1 - β) • x + β • s₀` in `E` for `s₀` and
 `p = (t, x)` on the unit sphere `Metric.sphere (0 : E) 1`, where
 `β = t * max(0, min(1, 3 - 4‖x - s₀‖))`. -/
@@ -366,11 +403,13 @@ noncomputable def sphereSingletonChord (s₀ : Metric.sphere (0 : E) 1)
     (p : I × Metric.sphere (0 : E) 1) : E :=
   let β : ℝ := (p.1 : ℝ) * projIcc 0 1 zero_le_one (3 - 4 * ‖(p.2 : E) - (s₀ : E)‖)
   (1 - β) • (p.2 : E) + β • (s₀ : E)
+
 /-- Definitional formula for `PaperLib.sphereSingletonChord`. -/
 theorem sphereSingletonChord_def (s₀ : Metric.sphere (0 : E) 1) :
     sphereSingletonChord s₀ = fun p ↦
       (1 - (p.1 : ℝ) * projIcc 0 1 zero_le_one (3 - 4 * ‖(p.2 : E) - (s₀ : E)‖)) • (p.2 : E) +
         ((p.1 : ℝ) * projIcc 0 1 zero_le_one (3 - 4 * ‖(p.2 : E) - (s₀ : E)‖)) • (s₀ : E) := (rfl)
+
 @[grind =] theorem sphereSingletonChord_apply (s₀ : Metric.sphere (0 : E) 1)
     (p : I × Metric.sphere (0 : E) 1) :
     sphereSingletonChord s₀ p =
@@ -467,10 +506,12 @@ noncomputable def singletonSphere (s₀ : Metric.sphere (0 : E) 1) :
     have hw : sphereSingletonChord s₀ (1, x) = (s₀ : E) := by
       simp [sphereSingletonChord_apply, hproj]
     rw [hw, norm_eq_of_mem_sphere s₀, inv_one, one_smul]
+
 /-- Control-function formula for `PaperLib.NDRPair.singletonSphere`. -/
 theorem singletonSphere_def (s₀ : Metric.sphere (0 : E) 1) :
     ((singletonSphere s₀).control : Metric.sphere (0 : E) 1 → I) =
       fun x : Metric.sphere (0 : E) 1 ↦ projIcc 0 1 zero_le_one (2 * ‖(x : E) - (s₀ : E)‖) := (rfl)
+
 @[simp, grind =] theorem singletonSphere_control_apply (s₀ x : Metric.sphere (0 : E) 1) :
     (singletonSphere s₀).control x = projIcc 0 1 zero_le_one (2 * ‖(x : E) - (s₀ : E)‖) := (rfl)
 
@@ -479,6 +520,7 @@ theorem coe_singletonSphere_control (s₀ x : Metric.sphere (0 : E) 1) :
     ((singletonSphere s₀).control x : ℝ) = min 1 (2 * ‖(x : E) - (s₀ : E)‖) := by
   rw [singletonSphere_control_apply, coe_projIcc]
   exact max_eq_right (le_min zero_le_one (by positivity))
+
 @[simp, grind =] theorem coe_singletonSphere_deformation_apply (s₀ : Metric.sphere (0 : E) 1)
     (p : I × Metric.sphere (0 : E) 1) :
     ((singletonSphere s₀).deformation p : E) =
@@ -553,6 +595,7 @@ noncomputable def HasHomotopyExtensionProperty.relMapHomotopyEquivOfPath [Locall
       (HasHomotopyExtensionProperty.isHurewiczFibration_restrictContinuousMap (X := X) hA hAc)
       0 1)).trans
     (restrictEndpointHomeomorph Γ.target).toHomotopyEquiv
+
 @[simp, grind =]
 theorem HasHomotopyExtensionProperty.coe_relMapHomotopyEquivOfPath_apply [LocallyCompactSpace K]
     {A : Set K} (hA : TauCeti.HasHomotopyExtensionProperty A) (hAc : IsClosed A) {g₀ g₁ : C(A, X)}
@@ -564,6 +607,7 @@ theorem HasHomotopyExtensionProperty.coe_relMapHomotopyEquivOfPath_apply [Locall
   rw [relMapHomotopyEquivOfPath, _root_.ContinuousMap.HomotopyEquiv.trans_apply,
     _root_.ContinuousMap.HomotopyEquiv.trans_apply, Homeomorph.coe_toHomotopyEquiv,
     Homeomorph.coe_toHomotopyEquiv, PathPullback.fiberHomotopyEquiv_apply]; rfl
+
 /-- Underlying-map formula for `PaperLib.HasHomotopyExtensionProperty.relMapHomotopyEquivOfPath`. -/
 theorem HasHomotopyExtensionProperty.relMapHomotopyEquivOfPath_def [LocallyCompactSpace K]
     {A : Set K} (hA : TauCeti.HasHomotopyExtensionProperty A) (hAc : IsClosed A) {g₀ g₁ : C(A, X)}
@@ -573,6 +617,7 @@ theorem HasHomotopyExtensionProperty.relMapHomotopyEquivOfPath_def [LocallyCompa
         (HasHomotopyExtensionProperty.isHurewiczFibration_restrictContinuousMap (X := X) hA hAc) 1
         (PathPullback.inclusion 0 ⟨f.1, by simp [Γ.source, f.2]⟩)).1 :=
   funext (HasHomotopyExtensionProperty.coe_relMapHomotopyEquivOfPath_apply hA hAc Γ)
+
 @[simp, grind =]
 theorem HasHomotopyExtensionProperty.coe_relMapHomotopyEquivOfPath_symm_apply
     [LocallyCompactSpace K] {A : Set K} (hA : TauCeti.HasHomotopyExtensionProperty A)
@@ -586,6 +631,7 @@ theorem HasHomotopyExtensionProperty.coe_relMapHomotopyEquivOfPath_symm_apply
     _root_.ContinuousMap.HomotopyEquiv.trans_apply, ← Homeomorph.symm_toHomotopyEquiv,
     ← Homeomorph.symm_toHomotopyEquiv, Homeomorph.symm_symm, Homeomorph.coe_toHomotopyEquiv,
     Homeomorph.coe_toHomotopyEquiv, PathPullback.fiberHomotopyEquiv_symm_apply]; rfl
+
 /-- Path-pullback fiber transport for based mapping spaces: when `K` is locally compact and
 `{b₀} ⊆ K` is closed and has the homotopy extension property, any path `γ : Path x₀ x₁` in `X`
 induces a homotopy equivalence `TauCeti.BasedMap K X b₀ x₀ ≃ₕ TauCeti.BasedMap K X b₀ x₁`. -/
@@ -597,6 +643,7 @@ noncomputable def HasHomotopyExtensionProperty.basedMapHomotopyEquivOfPath [Loca
     (PathPullback.fiberHomotopyEquiv (α := γ.toContinuousMap)
       (hb.isHurewiczFibration_mappingSpaceEval (X := X) hbc) 0 1)).trans
     (evalEndpointHomeomorph γ.target).toHomotopyEquiv
+
 @[simp, grind =]
 theorem HasHomotopyExtensionProperty.coe_basedMapHomotopyEquivOfPath_apply [LocallyCompactSpace K]
     {b₀ : K} (hb : TauCeti.HasHomotopyExtensionProperty ({b₀} : Set K))
@@ -608,6 +655,7 @@ theorem HasHomotopyExtensionProperty.coe_basedMapHomotopyEquivOfPath_apply [Loca
   rw [basedMapHomotopyEquivOfPath, _root_.ContinuousMap.HomotopyEquiv.trans_apply,
     _root_.ContinuousMap.HomotopyEquiv.trans_apply, Homeomorph.coe_toHomotopyEquiv,
     Homeomorph.coe_toHomotopyEquiv, PathPullback.fiberHomotopyEquiv_apply]; rfl
+
 /-- Underlying-map formula for
 `PaperLib.HasHomotopyExtensionProperty.basedMapHomotopyEquivOfPath`. -/
 theorem HasHomotopyExtensionProperty.basedMapHomotopyEquivOfPath_def [LocallyCompactSpace K]
@@ -618,6 +666,7 @@ theorem HasHomotopyExtensionProperty.basedMapHomotopyEquivOfPath_def [LocallyCom
         (hb.isHurewiczFibration_mappingSpaceEval (X := X) hbc) 1
         (PathPullback.inclusion 0 ⟨f.1, by simp [γ.source, f.2]⟩)).1 :=
   funext (HasHomotopyExtensionProperty.coe_basedMapHomotopyEquivOfPath_apply hb hbc γ)
+
 @[simp, grind =]
 theorem HasHomotopyExtensionProperty.coe_basedMapHomotopyEquivOfPath_symm_apply
     [LocallyCompactSpace K] {b₀ : K} (hb : TauCeti.HasHomotopyExtensionProperty ({b₀} : Set K))
@@ -631,24 +680,28 @@ theorem HasHomotopyExtensionProperty.coe_basedMapHomotopyEquivOfPath_symm_apply
     _root_.ContinuousMap.HomotopyEquiv.trans_apply, ← Homeomorph.symm_toHomotopyEquiv,
     ← Homeomorph.symm_toHomotopyEquiv, Homeomorph.symm_symm, Homeomorph.coe_toHomotopyEquiv,
     Homeomorph.coe_toHomotopyEquiv, PathPullback.fiberHomotopyEquiv_symm_apply]; rfl
+
 /-- NDR-pair form of path fiber transport on based mapping spaces. -/
 noncomputable def NDRPair.basedMapHomotopyEquivOfPath [LocallyCompactSpace K] {b₀ : K}
     (N : TauCeti.NDRPair ({b₀} : Set K)) {x₀ x₁ : X} (γ : Path x₀ x₁) :
     TauCeti.BasedMap K X b₀ x₀ ≃ₕ TauCeti.BasedMap K X b₀ x₁ :=
   HasHomotopyExtensionProperty.basedMapHomotopyEquivOfPath
     N.hasHomotopyExtensionProperty N.isClosed γ
+
 /-- Definitional formula for `PaperLib.NDRPair.basedMapHomotopyEquivOfPath`. -/
 theorem NDRPair.basedMapHomotopyEquivOfPath_def [LocallyCompactSpace K] {b₀ : K}
     (N : TauCeti.NDRPair ({b₀} : Set K)) {x₀ x₁ : X} (γ : Path x₀ x₁) :
     NDRPair.basedMapHomotopyEquivOfPath N γ =
       HasHomotopyExtensionProperty.basedMapHomotopyEquivOfPath
         N.hasHomotopyExtensionProperty N.isClosed γ := (rfl)
+
 @[simp, grind =] theorem NDRPair.coe_basedMapHomotopyEquivOfPath_apply [LocallyCompactSpace K]
     {b₀ : K} (N : TauCeti.NDRPair ({b₀} : Set K)) {x₀ x₁ : X} (γ : Path x₀ x₁)
     (f : TauCeti.BasedMap K X b₀ x₀) :
     (NDRPair.basedMapHomotopyEquivOfPath N γ f).1 =
       (HasHomotopyExtensionProperty.basedMapHomotopyEquivOfPath
         N.hasHomotopyExtensionProperty N.isClosed γ f).1 := (rfl)
+
 @[simp, grind =] theorem NDRPair.coe_basedMapHomotopyEquivOfPath_symm_apply [LocallyCompactSpace K]
     {b₀ : K} (N : TauCeti.NDRPair ({b₀} : Set K)) {x₀ x₁ : X} (γ : Path x₀ x₁)
     (f : TauCeti.BasedMap K X b₀ x₁) :
@@ -664,16 +717,19 @@ noncomputable def basedMapSphereHomotopyEquivOfPath (k : ℕ)
     TauCeti.BasedMap (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) X s₀ x₀ ≃ₕ
       TauCeti.BasedMap (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) X s₀ x₁ :=
   NDRPair.basedMapHomotopyEquivOfPath (NDRPair.singletonSphere s₀) γ
+
 /-- Definitional formula for `PaperLib.basedMapSphereHomotopyEquivOfPath`. -/
 theorem basedMapSphereHomotopyEquivOfPath_def (k : ℕ)
     (s₀ : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) {x₀ x₁ : X} (γ : Path x₀ x₁) :
     basedMapSphereHomotopyEquivOfPath k s₀ γ =
       NDRPair.basedMapHomotopyEquivOfPath (NDRPair.singletonSphere s₀) γ := (rfl)
+
 @[simp, grind =] theorem coe_basedMapSphereHomotopyEquivOfPath_apply (k : ℕ)
     (s₀ : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) {x₀ x₁ : X} (γ : Path x₀ x₁)
     (f : TauCeti.BasedMap (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) X s₀ x₀) :
     (basedMapSphereHomotopyEquivOfPath k s₀ γ f).1 =
       (NDRPair.basedMapHomotopyEquivOfPath (NDRPair.singletonSphere s₀) γ f).1 := (rfl)
+
 @[simp, grind =] theorem coe_basedMapSphereHomotopyEquivOfPath_symm_apply (k : ℕ)
     (s₀ : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) {x₀ x₁ : X} (γ : Path x₀ x₁)
     (f : TauCeti.BasedMap (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) X s₀ x₁) :
@@ -820,11 +876,13 @@ noncomputable def HasHomotopyExtensionProperty.relMapHomotopyEquiv [LocallyCompa
     invFun := Φ₀
     left_inv := hL₀
     right_inv := _root_.ContinuousMap.Homotopic.comp_homotopic_id_of_comp_homotopic_id hL₀ hK }
+
 /-- Forward-map formula for `PaperLib.HasHomotopyExtensionProperty.relMapHomotopyEquiv`. -/
 theorem HasHomotopyExtensionProperty.relMapHomotopyEquiv_def [LocallyCompactSpace K] {A : Set K}
     (hA : TauCeti.HasHomotopyExtensionProperty A) (hAc : IsClosed A) (ψ : X ≃ₕ Y) (g : C(A, X)) :
     (HasHomotopyExtensionProperty.relMapHomotopyEquiv hA hAc ψ g).toFun =
       RelMap.mapContinuousMap ψ.toFun := (rfl)
+
 @[simp, grind =]
 theorem HasHomotopyExtensionProperty.relMapHomotopyEquiv_apply [LocallyCompactSpace K] {A : Set K}
     (hA : TauCeti.HasHomotopyExtensionProperty A) (hAc : IsClosed A) (ψ : X ≃ₕ Y) (g : C(A, X))
@@ -836,12 +894,14 @@ noncomputable def NDRPair.relMapHomotopyEquiv [LocallyCompactSpace K] {A : Set K
     (N : TauCeti.NDRPair A) (ψ : X ≃ₕ Y) (g : C(A, X)) :
     RelMap K X A g ≃ₕ RelMap K Y A (ψ.toFun.comp g) :=
   HasHomotopyExtensionProperty.relMapHomotopyEquiv N.hasHomotopyExtensionProperty N.isClosed ψ g
+
 /-- Definitional formula for `PaperLib.NDRPair.relMapHomotopyEquiv`. -/
 theorem NDRPair.relMapHomotopyEquiv_def [LocallyCompactSpace K] {A : Set K}
     (N : TauCeti.NDRPair A) (ψ : X ≃ₕ Y) (g : C(A, X)) :
     NDRPair.relMapHomotopyEquiv (K := K) N ψ g =
       HasHomotopyExtensionProperty.relMapHomotopyEquiv
         N.hasHomotopyExtensionProperty N.isClosed ψ g := (rfl)
+
 @[simp, grind =] theorem NDRPair.relMapHomotopyEquiv_apply [LocallyCompactSpace K] {A : Set K}
     (N : TauCeti.NDRPair A) (ψ : X ≃ₕ Y) (g : C(A, X)) (f : RelMap K X A g) :
     NDRPair.relMapHomotopyEquiv N ψ g f = RelMap.map ψ.toFun f := (rfl)
@@ -859,6 +919,7 @@ noncomputable def HasHomotopyExtensionProperty.basedMapHomotopyEquiv [LocallyCom
     (HasHomotopyExtensionProperty.relMapHomotopyEquiv hb hbc ψ
       (_root_.ContinuousMap.const ({b₀} : Set K) x₀))).trans
     (RelMap.singletonHomeomorphBasedMap b₀ (ψ x₀)).toHomotopyEquiv
+
 /-- Definitional formula for `PaperLib.HasHomotopyExtensionProperty.basedMapHomotopyEquiv`. -/
 theorem HasHomotopyExtensionProperty.basedMapHomotopyEquiv_def [LocallyCompactSpace K] {b₀ : K}
     (hb : TauCeti.HasHomotopyExtensionProperty ({b₀} : Set K)) (hbc : IsClosed ({b₀} : Set K))
@@ -868,6 +929,7 @@ theorem HasHomotopyExtensionProperty.basedMapHomotopyEquiv_def [LocallyCompactSp
         (HasHomotopyExtensionProperty.relMapHomotopyEquiv hb hbc ψ
           (_root_.ContinuousMap.const ({b₀} : Set K) x₀))).trans
         (RelMap.singletonHomeomorphBasedMap b₀ (ψ x₀)).toHomotopyEquiv := (rfl)
+
 @[simp, grind =]
 theorem HasHomotopyExtensionProperty.basedMapHomotopyEquiv_apply [LocallyCompactSpace K] {b₀ : K}
     (hb : TauCeti.HasHomotopyExtensionProperty ({b₀} : Set K)) (hbc : IsClosed ({b₀} : Set K))
@@ -881,12 +943,14 @@ noncomputable def NDRPair.basedMapHomotopyEquiv [LocallyCompactSpace K] {b₀ : 
     (N : TauCeti.NDRPair ({b₀} : Set K)) (ψ : X ≃ₕ Y) (x₀ : X) :
     TauCeti.BasedMap K X b₀ x₀ ≃ₕ TauCeti.BasedMap K Y b₀ (ψ x₀) :=
   HasHomotopyExtensionProperty.basedMapHomotopyEquiv N.hasHomotopyExtensionProperty N.isClosed ψ x₀
+
 /-- Definitional formula for `PaperLib.NDRPair.basedMapHomotopyEquiv`. -/
 theorem NDRPair.basedMapHomotopyEquiv_def [LocallyCompactSpace K] {b₀ : K}
     (N : TauCeti.NDRPair ({b₀} : Set K)) (ψ : X ≃ₕ Y) (x₀ : X) :
     NDRPair.basedMapHomotopyEquiv N ψ x₀ =
       HasHomotopyExtensionProperty.basedMapHomotopyEquiv
         N.hasHomotopyExtensionProperty N.isClosed ψ x₀ := (rfl)
+
 @[simp, grind =] theorem NDRPair.basedMapHomotopyEquiv_apply [LocallyCompactSpace K] {b₀ : K}
     (N : TauCeti.NDRPair ({b₀} : Set K)) (ψ : X ≃ₕ Y) (x₀ : X) (f : TauCeti.BasedMap K X b₀ x₀) :
     NDRPair.basedMapHomotopyEquiv N ψ x₀ f = TauCeti.BasedMap.map ψ.toFun rfl f :=
@@ -901,11 +965,13 @@ noncomputable def basedMapSphereHomotopyEquiv (k : ℕ)
     TauCeti.BasedMap (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) X s₀ x₀ ≃ₕ
       TauCeti.BasedMap (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) Y s₀ (ψ x₀) :=
   NDRPair.basedMapHomotopyEquiv (NDRPair.singletonSphere s₀) ψ x₀
+
 /-- Definitional formula for `PaperLib.basedMapSphereHomotopyEquiv`. -/
 theorem basedMapSphereHomotopyEquiv_def (k : ℕ)
     (s₀ : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) (ψ : X ≃ₕ Y) (x₀ : X) :
     basedMapSphereHomotopyEquiv k s₀ ψ x₀ =
       NDRPair.basedMapHomotopyEquiv (NDRPair.singletonSphere s₀) ψ x₀ := (rfl)
+
 @[simp, grind =] theorem basedMapSphereHomotopyEquiv_apply (k : ℕ)
     (s₀ : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) (ψ : X ≃ₕ Y) (x₀ : X)
     (f : TauCeti.BasedMap (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) X s₀ x₀) :

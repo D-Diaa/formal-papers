@@ -213,6 +213,7 @@ variable {P B : Type*}
 def HasBlockInterMod [DecidableEq P] (blocks : B → Finset P) (p a d : ℕ) : Prop :=
   (∀ i : B, (blocks i).card ≡ a [MOD p]) ∧
     ∀ ⦃i j : B⦄, i ≠ j → (blocks i ∩ blocks j).card ≡ d [MOD p]
+
 /-- Characterization of `BlockIncidence.HasBlockInterMod` by block sizes and pairwise intersection
 sizes modulo `p`. -/
 @[simp, grind =]
@@ -673,6 +674,7 @@ def extendOnesRightLinearMap [CommSemiring R] [Fintype n] (c s_inv : R) :
   toFun v := Sum.elim v (fun _ ↦ (c * s_inv) * ∑ j : n, v j)
   map_add' u v := by ext (j | _) <;> simp [Finset.sum_add_distrib, mul_add]
   map_smul' a v := by ext (j | _) <;> simp [← Finset.mul_sum, mul_left_comm]
+
 /-- Left-block coordinate evaluation of `Matrix.extendOnesRightLinearMap`. -/
 @[simp, grind =]
 lemma extendOnesRightLinearMap_inl [CommSemiring R] [Fintype n] (c s_inv : R) (v : n → R) (j : n) :

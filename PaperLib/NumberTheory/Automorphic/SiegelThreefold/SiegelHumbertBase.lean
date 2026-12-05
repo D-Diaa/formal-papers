@@ -154,12 +154,15 @@ private lemma hermitian_im_pos {τ : SymMat2 ℂ} (hτ : IsInSiegelUpperHalf2 τ
 /-- The four $2 \times 2$ integer blocks of $\gamma \in \mathrm{Sp}_{4}(\mathbb{Z})$. -/
 @[expose] def sp4BlockA (γ : symplecticGroup (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
   γ.1.toBlocks₁₁
+
 /-- Upper-right $2 \times 2$ block $B$ of $\gamma \in \mathrm{Sp}_{4}(\mathbb{Z})$. -/
 @[expose] def sp4BlockB (γ : symplecticGroup (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
   γ.1.toBlocks₁₂
+
 /-- Lower-left $2 \times 2$ block $C$ of $\gamma \in \mathrm{Sp}_{4}(\mathbb{Z})$. -/
 @[expose] def sp4BlockC (γ : symplecticGroup (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
   γ.1.toBlocks₂₁
+
 /-- Lower-right $2 \times 2$ block $D$ of $\gamma \in \mathrm{Sp}_{4}(\mathbb{Z})$. -/
 @[expose] def sp4BlockD (γ : symplecticGroup (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
   γ.1.toBlocks₂₂
@@ -1306,8 +1309,11 @@ $\Delta = 4$). -/
 @[expose] def humbertFormH4 : HumbertForm := ⟨1, 0, -1, 0, 0⟩
 
 @[simp] theorem humbertDisc_humbertFormH1 : humbertDisc humbertFormH1 = 1 := rfl
+
 @[simp] theorem humbertDisc_humbertFormH4 : humbertDisc humbertFormH4 = 4 := rfl
+
 theorem isPrimitiveHumbert_humbertFormH1 : IsPrimitiveHumbert humbertFormH1 := rfl
+
 theorem isPrimitiveHumbert_humbertFormH4 : IsPrimitiveHumbert humbertFormH4 := rfl
 
 theorem sp4ZActHumbert_h1_to_canonical :

@@ -179,12 +179,15 @@ instance instLinear : Linear k (TensorProdCat k C₁ C₂) where
     (f₁ : X.fst ⟶ Y.fst) (f₂ : X.snd ⟶ Y.snd) :
     tmulHom (X := X) (Y := Y) (r • f₁) f₂ = r • tmulHom (X := X) (Y := Y) f₁ f₂ :=
   TensorProduct.smul_tmul' r f₁ f₂
+
 @[simp] theorem tmulHom_smul {X Y : TensorProdCat k C₁ C₂} (r : k)
     (f₁ : X.fst ⟶ Y.fst) (f₂ : X.snd ⟶ Y.snd) :
     tmulHom (X := X) (Y := Y) f₁ (r • f₂) = r • tmulHom (X := X) (Y := Y) f₁ f₂ :=
   TensorProduct.tmul_smul r f₁ f₂
+
 @[simp] theorem zero_tmulHom {X Y : TensorProdCat k C₁ C₂} (f₂ : X.snd ⟶ Y.snd) :
     tmulHom (X := X) (Y := Y) 0 f₂ = 0 := TensorProduct.zero_tmul _ f₂
+
 @[simp] theorem tmulHom_zero {X Y : TensorProdCat k C₁ C₂} (f₁ : X.fst ⟶ Y.fst) :
     tmulHom (X := X) (Y := Y) f₁ 0 = 0 := TensorProduct.tmul_zero _ f₁
 
@@ -199,6 +202,7 @@ def isoMk {X₁ Y₁ : C₁} {X₂ Y₂ : C₂} (e₁ : X₁ ≅ Y₁) (e₂ : X
 
 @[simp] theorem isoMk_hom {X₁ Y₁ : C₁} {X₂ Y₂ : C₂} (e₁ : X₁ ≅ Y₁) (e₂ : X₂ ≅ Y₂) :
     (isoMk (k := k) e₁ e₂).hom = tmulHom (X := ⟨X₁, X₂⟩) (Y := ⟨Y₁, Y₂⟩) e₁.hom e₂.hom := rfl
+
 @[simp] theorem isoMk_inv {X₁ Y₁ : C₁} {X₂ Y₂ : C₂} (e₁ : X₁ ≅ Y₁) (e₂ : X₂ ≅ Y₂) :
     (isoMk (k := k) e₁ e₂).inv = tmulHom (X := ⟨Y₁, Y₂⟩) (Y := ⟨X₁, X₂⟩) e₁.inv e₂.inv := rfl
 
@@ -256,12 +260,15 @@ instance instMonoidalCategoryStruct : MonoidalCategoryStruct (TensorProdCat k C�
 
 private lemma wL_add (X : TensorProdCat k C₁ C₂) {Y₁ Y₂ : TensorProdCat k C₁ C₂} (a b : Y₁ ⟶ Y₂) :
     X ◁ (a + b) = X ◁ a + X ◁ b := map_add (whiskerLeftLinear X) a b
+
 private lemma add_wR {X₁ X₂ : TensorProdCat k C₁ C₂} (Y : TensorProdCat k C₁ C₂) (a b : X₁ ⟶ X₂) :
     (a + b) ▷ Y = a ▷ Y + b ▷ Y := map_add (whiskerRightLinear Y) a b
+
 private lemma tH_add_l {X₁ Y₁ X₂ Y₂ : TensorProdCat k C₁ C₂} (a b : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
     (a + b) ⊗ₘ g = a ⊗ₘ g + b ⊗ₘ g := by
   change tensorHomLinear (a + b) g = tensorHomLinear a g + tensorHomLinear b g
   rw [map_add, LinearMap.add_apply]
+
 private lemma tH_add_r {X₁ Y₁ X₂ Y₂ : TensorProdCat k C₁ C₂} (f : X₁ ⟶ Y₁) (a b : X₂ ⟶ Y₂) :
     f ⊗ₘ (a + b) = f ⊗ₘ a + f ⊗ₘ b := map_add (tensorHomLinear f) a b
 
@@ -368,35 +375,46 @@ instance instMonoidalCategory : MonoidalCategory (TensorProdCat k C₁ C₂) whe
     rw [compMap_tmul, triangle, triangle]
 
 @[simp] theorem tensorObj_fst (X Y : TensorProdCat k C₁ C₂) : (X ⊗ Y).fst = X.fst ⊗ Y.fst := rfl
+
 @[simp] theorem tensorObj_snd (X Y : TensorProdCat k C₁ C₂) : (X ⊗ Y).snd = X.snd ⊗ Y.snd := rfl
+
 @[simp] theorem tensorUnit_fst : (𝟙_ (TensorProdCat k C₁ C₂)).fst = 𝟙_ C₁ := rfl
+
 @[simp] theorem tensorUnit_snd : (𝟙_ (TensorProdCat k C₁ C₂)).snd = 𝟙_ C₂ := rfl
 
 @[simp] theorem whiskerLeft_tmul (X : TensorProdCat k C₁ C₂) {Y₁ Y₂ : TensorProdCat k C₁ C₂}
     (f₁ : Y₁.fst ⟶ Y₂.fst) (f₂ : Y₁.snd ⟶ Y₂.snd) :
     X ◁ tmulHom (X := Y₁) (Y := Y₂) f₁ f₂ =
       tmulHom (X := X ⊗ Y₁) (Y := X ⊗ Y₂) (X.fst ◁ f₁) (X.snd ◁ f₂) := rfl
+
 @[simp] theorem whiskerRight_tmul {X₁ X₂ : TensorProdCat k C₁ C₂} (Y : TensorProdCat k C₁ C₂)
     (f₁ : X₁.fst ⟶ X₂.fst) (f₂ : X₁.snd ⟶ X₂.snd) :
     tmulHom (X := X₁) (Y := X₂) f₁ f₂ ▷ Y =
       tmulHom (X := X₁ ⊗ Y) (Y := X₂ ⊗ Y) (f₁ ▷ Y.fst) (f₂ ▷ Y.snd) := rfl
+
 @[simp] theorem tensorHom_tmul {X₁ Y₁ X₂ Y₂ : TensorProdCat k C₁ C₂}
     (f₁ : X₁.fst ⟶ Y₁.fst) (f₂ : X₁.snd ⟶ Y₁.snd)
     (g₁ : X₂.fst ⟶ Y₂.fst) (g₂ : X₂.snd ⟶ Y₂.snd) :
     tmulHom (X := X₁) (Y := Y₁) f₁ f₂ ⊗ₘ tmulHom (X := X₂) (Y := Y₂) g₁ g₂ =
       tmulHom (X := X₁ ⊗ X₂) (Y := Y₁ ⊗ Y₂) (f₁ ⊗ₘ g₁) (f₂ ⊗ₘ g₂) := rfl
+
 @[simp] theorem associator_hom_eq (X Y Z : TensorProdCat k C₁ C₂) :
     (α_ X Y Z).hom = tmulHom (X := (X ⊗ Y) ⊗ Z) (Y := X ⊗ Y ⊗ Z)
       (α_ X.fst Y.fst Z.fst).hom (α_ X.snd Y.snd Z.snd).hom := rfl
+
 @[simp] theorem associator_inv_eq (X Y Z : TensorProdCat k C₁ C₂) :
     (α_ X Y Z).inv = tmulHom (X := X ⊗ Y ⊗ Z) (Y := (X ⊗ Y) ⊗ Z)
       (α_ X.fst Y.fst Z.fst).inv (α_ X.snd Y.snd Z.snd).inv := rfl
+
 @[simp] theorem leftUnitor_hom_eq (X : TensorProdCat k C₁ C₂) :
     (λ_ X).hom = tmulHom (X := 𝟙_ _ ⊗ X) (Y := X) (λ_ X.fst).hom (λ_ X.snd).hom := rfl
+
 @[simp] theorem leftUnitor_inv_eq (X : TensorProdCat k C₁ C₂) :
     (λ_ X).inv = tmulHom (X := X) (Y := 𝟙_ _ ⊗ X) (λ_ X.fst).inv (λ_ X.snd).inv := rfl
+
 @[simp] theorem rightUnitor_hom_eq (X : TensorProdCat k C₁ C₂) :
     (ρ_ X).hom = tmulHom (X := X ⊗ 𝟙_ _) (Y := X) (ρ_ X.fst).hom (ρ_ X.snd).hom := rfl
+
 @[simp] theorem rightUnitor_inv_eq (X : TensorProdCat k C₁ C₂) :
     (ρ_ X).inv = tmulHom (X := X) (Y := X ⊗ 𝟙_ _) (ρ_ X.fst).inv (ρ_ X.snd).inv := rfl
 
@@ -449,6 +467,7 @@ instance instBraidedCategory [BraidedCategory C₁] [BraidedCategory C₂] :
     (X Y : TensorProdCat k C₁ C₂) :
     (β_ X Y).hom = tmulHom (X := X ⊗ Y) (Y := Y ⊗ X) (β_ X.fst Y.fst).hom (β_ X.snd Y.snd).hom :=
   rfl
+
 @[simp] theorem braiding_inv_eq [BraidedCategory C₁] [BraidedCategory C₂]
     (X Y : TensorProdCat k C₁ C₂) :
     (β_ X Y).inv = tmulHom (X := Y ⊗ X) (Y := X ⊗ Y) (β_ X.fst Y.fst).inv (β_ X.snd Y.snd).inv :=
@@ -499,11 +518,14 @@ instance instRigidCategory [RigidCategory C₁] [RigidCategory C₂] :
 
 @[simp] theorem rightDual_fst [RigidCategory C₁] [RigidCategory C₂] (X : TensorProdCat k C₁ C₂) :
     (Xᘁ).fst = X.fstᘁ := rfl
+
 @[simp] theorem rightDual_snd [RigidCategory C₁] [RigidCategory C₂] (X : TensorProdCat k C₁ C₂) :
     (Xᘁ).snd = X.sndᘁ := rfl
+
 @[simp] theorem coevaluation_rightDual_eq [RigidCategory C₁] [RigidCategory C₂]
     (X : TensorProdCat k C₁ C₂) :
     η_ X Xᘁ = tmulHom (X := 𝟙_ _) (Y := X ⊗ Xᘁ) (η_ X.fst X.fstᘁ) (η_ X.snd X.sndᘁ) := rfl
+
 @[simp] theorem evaluation_rightDual_eq [RigidCategory C₁] [RigidCategory C₂]
     (X : TensorProdCat k C₁ C₂) :
     ε_ X Xᘁ = tmulHom (X := Xᘁ ⊗ X) (Y := 𝟙_ _) (ε_ X.fst X.fstᘁ) (ε_ X.snd X.sndᘁ) := rfl
@@ -625,6 +647,7 @@ instance instPivotalCategory [RigidCategory C₁] [RigidCategory C₂]
     (TauCeti.pivotalIsoApp X).hom = tmulHom (X := X) (Y := (Xᘁ)ᘁ)
       (TauCeti.pivotalIsoApp X.fst).hom (TauCeti.pivotalIsoApp X.snd).hom := by
   rw [← TauCeti.pivotalIso_hom_app]; rfl
+
 @[simp] theorem pivotalIsoApp_inv_eq [RigidCategory C₁] [RigidCategory C₂]
     [TauCeti.PivotalCategory C₁] [TauCeti.PivotalCategory C₂] (X : TensorProdCat k C₁ C₂) :
     (TauCeti.pivotalIsoApp X).inv = tmulHom (X := (Xᘁ)ᘁ) (Y := X)
@@ -819,13 +842,16 @@ instance instComonObj (B₁ : C₁) (B₂ : C₂) [ComonObj B₁] [ComonObj B₂
 @[simp] theorem one_eq_tmul (B₁ : C₁) (B₂ : C₂) [MonObj B₁] [MonObj B₂] :
     η[(⟨B₁, B₂⟩ : TensorProdCat k C₁ C₂)] =
       tmulHom (X := 𝟙_ _) (Y := ⟨B₁, B₂⟩) η[B₁] η[B₂] := rfl
+
 @[simp] theorem mul_eq_tmul (B₁ : C₁) (B₂ : C₂) [MonObj B₁] [MonObj B₂] :
     μ[(⟨B₁, B₂⟩ : TensorProdCat k C₁ C₂)] =
       tmulHom (X := (⟨B₁, B₂⟩ : TensorProdCat k C₁ C₂) ⊗ ⟨B₁, B₂⟩) (Y := ⟨B₁, B₂⟩) μ[B₁] μ[B₂] :=
   rfl
+
 @[simp] theorem counit_eq_tmul (B₁ : C₁) (B₂ : C₂) [ComonObj B₁] [ComonObj B₂] :
     ε[(⟨B₁, B₂⟩ : TensorProdCat k C₁ C₂)] =
       tmulHom (X := (⟨B₁, B₂⟩ : TensorProdCat k C₁ C₂)) (Y := 𝟙_ _) ε[B₁] ε[B₂] := rfl
+
 @[simp] theorem comul_eq_tmul (B₁ : C₁) (B₂ : C₂) [ComonObj B₁] [ComonObj B₂] :
     Δ[(⟨B₁, B₂⟩ : TensorProdCat k C₁ C₂)] =
       tmulHom (X := (⟨B₁, B₂⟩ : TensorProdCat k C₁ C₂)) (Y := ⟨B₁, B₂⟩ ⊗ ⟨B₁, B₂⟩) Δ[B₁] Δ[B₂] :=

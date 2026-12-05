@@ -201,33 +201,45 @@ variable {E : Type*} [AddCommMonoid E] [TopologicalSpace E] [Module ℝ E]
 /-- `A` is *`K`-bounded* if nonempty and `A ⊆ M + K` for some bounded `M`. -/
 def IsKBounded [Bornology E] (K : ProperCone ℝ E) (A : Set E) : Prop :=
   A.Nonempty ∧ ∃ M : Set E, Bornology.IsBounded M ∧ A ⊆ M + (K : Set E)
+
 lemma isKBounded_def [Bornology E] (K : ProperCone ℝ E) (A : Set E) :
     K.IsKBounded A = (A.Nonempty ∧ ∃ M : Set E, Bornology.IsBounded M ∧ A ⊆ M + (K : Set E)) :=
   rfl
+
 @[simp, grind =] lemma isKBounded_iff [Bornology E] {K : ProperCone ℝ E} {A : Set E} :
     K.IsKBounded A ↔ A.Nonempty ∧ ∃ M : Set E, Bornology.IsBounded M ∧ A ⊆ M + (K : Set E) :=
   .rfl
+
 /-- Unpacks `A.Nonempty` from `K.IsKBounded A`. -/
 theorem IsKBounded.nonempty [Bornology E] {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKBounded A) :
     A.Nonempty := hA.1
+
 /-- A subset `A` of `E` is *`K`-closed* if `A + K` is closed in `E`. -/
 def IsKClosed (K : ProperCone ℝ E) (A : Set E) : Prop := IsClosed (A + (K : Set E))
+
 lemma isKClosed_def (K : ProperCone ℝ E) (A : Set E) :
     K.IsKClosed A = IsClosed (A + (K : Set E)) := rfl
+
 @[simp, grind =] lemma isKClosed_iff {K : ProperCone ℝ E} {A : Set E} :
     K.IsKClosed A ↔ IsClosed (A + (K : Set E)) := .rfl
+
 /-- Unpacks `IsClosed (A + K)` from `K.IsKClosed A`. -/
 theorem IsKClosed.isClosed_add {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKClosed A) :
     IsClosed (A + (K : Set E)) := hA
+
 /-- A subset `A` of `E` is *`K`-convex* if `A + K` is convex. -/
 def IsKConvex (K : ProperCone ℝ E) (A : Set E) : Prop := Convex ℝ (A + (K : Set E))
+
 lemma isKConvex_def (K : ProperCone ℝ E) (A : Set E) :
     K.IsKConvex A = Convex ℝ (A + (K : Set E)) := rfl
+
 @[simp, grind =] lemma isKConvex_iff {K : ProperCone ℝ E} {A : Set E} :
     K.IsKConvex A ↔ Convex ℝ (A + (K : Set E)) := .rfl
+
 /-- Unpacks `Convex ℝ (A + K)` from `K.IsKConvex A`. -/
 theorem IsKConvex.convex_add {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKConvex A) :
     Convex ℝ (A + (K : Set E)) := hA
+
 /-- Every convex set is `K`-convex. -/
 theorem _root_.Convex.isKConvex {K : ProperCone ℝ E} {A : Set E} (hA : Convex ℝ A) :
     K.IsKConvex A := hA.add K.convex
@@ -237,50 +249,61 @@ open admits a finite subcover. -/
 def IsKCompact (K : ProperCone ℝ E) (A : Set E) : Prop :=
   A.Nonempty ∧ ∀ 𝒰 : Set (Set E), (∀ U ∈ 𝒰, IsOpen U) → A ⊆ ⋃ U ∈ 𝒰, (U + (K : Set E)) →
     ∃ ℱ ⊆ 𝒰, ℱ.Finite ∧ A ⊆ ⋃ U ∈ ℱ, (U + (K : Set E))
+
 lemma isKCompact_def (K : ProperCone ℝ E) (A : Set E) :
     K.IsKCompact A = (A.Nonempty ∧ ∀ 𝒰 : Set (Set E), (∀ U ∈ 𝒰, IsOpen U) →
       A ⊆ ⋃ U ∈ 𝒰, (U + (K : Set E)) →
       ∃ ℱ ⊆ 𝒰, ℱ.Finite ∧ A ⊆ ⋃ U ∈ ℱ, (U + (K : Set E))) := rfl
+
 @[simp, grind =] lemma isKCompact_iff {K : ProperCone ℝ E} {A : Set E} :
     K.IsKCompact A ↔ A.Nonempty ∧ ∀ 𝒰 : Set (Set E), (∀ U ∈ 𝒰, IsOpen U) →
       A ⊆ ⋃ U ∈ 𝒰, (U + (K : Set E)) →
       ∃ ℱ ⊆ 𝒰, ℱ.Finite ∧ A ⊆ ⋃ U ∈ ℱ, (U + (K : Set E)) := .rfl
+
 /-- Unpacks `A.Nonempty` from `K.IsKCompact A`. -/
 theorem IsKCompact.nonempty {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKCompact A) :
     A.Nonempty := hA.1
+
 /-- Extracts a finite subcover from `ProperCone.IsKCompact`. -/
 theorem IsKCompact.elim_finite_subcover {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKCompact A)
     {𝒰 : Set (Set E)} (hopen : ∀ U ∈ 𝒰, IsOpen U) (hcov : A ⊆ ⋃ U ∈ 𝒰, (U + (K : Set E))) :
     ∃ ℱ ⊆ 𝒰, ℱ.Finite ∧ A ⊆ ⋃ U ∈ ℱ, (U + (K : Set E)) := hA.2 𝒰 hopen hcov
+
 /-- Extracts a `Finset`-indexed finite subcover from `ProperCone.IsKCompact`. -/
 theorem IsKCompact.elim_finite_subcover_indexed {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsKCompact A) {ι : Type*} {U : ι → Set E} (hopen : ∀ i, IsOpen (U i))
     (hcov : A ⊆ ⋃ i, (U i + (K : Set E))) :
     ∃ t : Finset ι, A ⊆ ⋃ i ∈ t, (U i + (K : Set E)) :=
   elim_finite_subcover_indexed_aux (fun U ↦ U + (K : Set E)) hA.2 hopen hcov
+
 /-- A nonempty subset `A` of `E` is *weakly `K`-compact* if every cover of `A` by sets
 `(toWeakSpace ℝ E ⁻¹' U) + K` with `U` weakly open admits a finite subcover. -/
 def IsWeaklyKCompact (K : ProperCone ℝ E) (A : Set E) : Prop :=
   A.Nonempty ∧ ∀ 𝒰 : Set (Set (WeakSpace ℝ E)), (∀ U ∈ 𝒰, IsOpen U) →
     A ⊆ ⋃ U ∈ 𝒰, ((toWeakSpace ℝ E ⁻¹' U) + (K : Set E)) →
     ∃ ℱ ⊆ 𝒰, ℱ.Finite ∧ A ⊆ ⋃ U ∈ ℱ, ((toWeakSpace ℝ E ⁻¹' U) + (K : Set E))
+
 lemma isWeaklyKCompact_def (K : ProperCone ℝ E) (A : Set E) :
     K.IsWeaklyKCompact A = (A.Nonempty ∧ ∀ 𝒰 : Set (Set (WeakSpace ℝ E)), (∀ U ∈ 𝒰, IsOpen U) →
       A ⊆ ⋃ U ∈ 𝒰, ((toWeakSpace ℝ E ⁻¹' U) + (K : Set E)) →
       ∃ ℱ ⊆ 𝒰, ℱ.Finite ∧ A ⊆ ⋃ U ∈ ℱ, ((toWeakSpace ℝ E ⁻¹' U) + (K : Set E))) := rfl
+
 @[simp, grind =] lemma isWeaklyKCompact_iff {K : ProperCone ℝ E} {A : Set E} :
     K.IsWeaklyKCompact A ↔ A.Nonempty ∧ ∀ 𝒰 : Set (Set (WeakSpace ℝ E)), (∀ U ∈ 𝒰, IsOpen U) →
       A ⊆ ⋃ U ∈ 𝒰, ((toWeakSpace ℝ E ⁻¹' U) + (K : Set E)) →
       ∃ ℱ ⊆ 𝒰, ℱ.Finite ∧ A ⊆ ⋃ U ∈ ℱ, ((toWeakSpace ℝ E ⁻¹' U) + (K : Set E)) := .rfl
+
 /-- Unpacks `A.Nonempty` from `K.IsWeaklyKCompact A`. -/
 theorem IsWeaklyKCompact.nonempty {K : ProperCone ℝ E} {A : Set E} (hA : K.IsWeaklyKCompact A) :
     A.Nonempty := hA.1
+
 /-- Extracts a finite subcover from `ProperCone.IsWeaklyKCompact`. -/
 theorem IsWeaklyKCompact.elim_finite_subcover {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsWeaklyKCompact A) {𝒰 : Set (Set (WeakSpace ℝ E))} (hopen : ∀ U ∈ 𝒰, IsOpen U)
     (hcov : A ⊆ ⋃ U ∈ 𝒰, ((toWeakSpace ℝ E ⁻¹' U) + (K : Set E))) :
     ∃ ℱ ⊆ 𝒰, ℱ.Finite ∧ A ⊆ ⋃ U ∈ ℱ, ((toWeakSpace ℝ E ⁻¹' U) + (K : Set E)) :=
   hA.2 𝒰 hopen hcov
+
 /-- Extracts a `Finset`-indexed finite subcover from `ProperCone.IsWeaklyKCompact`. -/
 theorem IsWeaklyKCompact.elim_finite_subcover_indexed {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsWeaklyKCompact A) {ι : Type*} {U : ι → Set (WeakSpace ℝ E)}
@@ -297,14 +320,17 @@ variable {E : Type*} [AddCommGroup E] [TopologicalSpace E] [Module ℝ E]
 def IsKSeqCompact (K : ProperCone ℝ E) (A : Set E) : Prop :=
   A.Nonempty ∧ ∀ a : ℕ → E, (∀ n, a n ∈ A) → ∃ c : ℕ → E, (∀ n, c n ∈ K) ∧
     ∃ x ∈ A, ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (fun n ↦ a (φ n) - c (φ n)) atTop (𝓝 x)
+
 lemma isKSeqCompact_def (K : ProperCone ℝ E) (A : Set E) :
     K.IsKSeqCompact A = (A.Nonempty ∧ ∀ a : ℕ → E, (∀ n, a n ∈ A) →
       ∃ c : ℕ → E, (∀ n, c n ∈ K) ∧ ∃ x ∈ A, ∃ φ : ℕ → ℕ, StrictMono φ ∧
         Tendsto (fun n ↦ a (φ n) - c (φ n)) atTop (𝓝 x)) := rfl
+
 @[simp, grind =] lemma isKSeqCompact_iff {K : ProperCone ℝ E} {A : Set E} :
     K.IsKSeqCompact A ↔ A.Nonempty ∧ ∀ a : ℕ → E, (∀ n, a n ∈ A) →
       ∃ c : ℕ → E, (∀ n, c n ∈ K) ∧ ∃ x ∈ A, ∃ φ : ℕ → ℕ, StrictMono φ ∧
         Tendsto (fun n ↦ a (φ n) - c (φ n)) atTop (𝓝 x) := .rfl
+
 /-- Unpacks `A.Nonempty` from `K.IsKSeqCompact A`. -/
 theorem IsKSeqCompact.nonempty {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKSeqCompact A) :
     A.Nonempty := hA.1
@@ -611,13 +637,16 @@ theorem IsKBounded.vadd {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKBounded A)
 theorem isKBounded_add_singleton_iff (K : ProperCone ℝ E) (A : Set E) (v : E) :
     K.IsKBounded (A + {v}) ↔ K.IsKBounded A := by
   rw [add_singleton_eq_vadd]; exact isKBounded_vadd_iff K v A
+
 /-- Right singleton translation `A + {v}` preserves `IsKBounded`. -/
 theorem IsKBounded.add_singleton {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKBounded A) (v : E) :
     K.IsKBounded (A + {v}) := (isKBounded_add_singleton_iff K A v).mpr hA
+
 private lemma isBounded_smul_set {c : ℝ} {M : Set E} (hM : Bornology.IsBounded M) :
     Bornology.IsBounded (c • M) := by
   change Bornology.IsBounded ((c • ContinuousLinearMap.id ℝ E) '' M)
   exact (c • ContinuousLinearMap.id ℝ E).lipschitzWith.isBounded_image hM
+
 /-- Positive scalar multiplication `c • A` (`0 < c`) preserves and reflects `IsKBounded`. -/
 theorem isKBounded_smul_iff (K : ProperCone ℝ E) {c : ℝ} (hc : 0 < c) (A : Set E) :
     K.IsKBounded (c • A) ↔ K.IsKBounded A := by
@@ -627,9 +656,11 @@ theorem isKBounded_smul_iff (K : ProperCone ℝ E) {c : ℝ} (hc : 0 < c) (A : S
       Set.smul_mem_smul_set (hsub (Set.smul_mem_smul_set hb))
     rwa [inv_smul_smul₀ hc.ne', ← smul_add_cone (inv_pos.mpr hc) K M] at hmem'
   · rw [smul_add_cone hc K M]; exact Set.smul_set_mono hsub
+
 /-- Positive scaling `c • A` (`0 < c`) preserves `IsKBounded`. -/
 theorem IsKBounded.smul {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKBounded A) {c : ℝ}
     (hc : 0 < c) : K.IsKBounded (c • A) := (isKBounded_smul_iff K hc A).mpr hA
+
 /-- Nonnegative scaling `c • A` (`0 ≤ c`) preserves `IsKBounded`. -/
 theorem IsKBounded.smul_of_nonneg {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKBounded A) {c : ℝ}
     (hc : 0 ≤ c) : K.IsKBounded (c • A) := by
@@ -637,6 +668,7 @@ theorem IsKBounded.smul_of_nonneg {K : ProperCone ℝ E} {A : Set E} (hA : K.IsK
   · rw [Set.zero_smul_set hA.nonempty]
     exact ⟨⟨0, rfl⟩, {0}, Bornology.isBounded_singleton, subset_add_cone K {0}⟩
   · exact hA.smul hcpos
+
 /-- Minkowski sum of two `K`-bounded sets is `K`-bounded. -/
 theorem IsKBounded.add {K : ProperCone ℝ E} {A B : Set E} (hA : K.IsKBounded A)
     (hB : K.IsKBounded B) : K.IsKBounded (A + B) := by
@@ -656,49 +688,61 @@ variable {E : Type*} [AddCommGroup E] [TopologicalSpace E] [Module ℝ E]
 theorem isKClosed_vadd_iff [ContinuousAdd E] (K : ProperCone ℝ E) (v : E) (A : Set E) :
     K.IsKClosed (v +ᵥ A) ↔ K.IsKClosed A := by
   rw [isKClosed_iff, isKClosed_iff, vadd_add_cone]; exact (Homeomorph.vadd v).isClosed_image
+
 /-- Left translation `v +ᵥ A` preserves `IsKClosed`. -/
 theorem IsKClosed.vadd [ContinuousAdd E] {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKClosed A)
     (v : E) : K.IsKClosed (v +ᵥ A) := (isKClosed_vadd_iff K v A).mpr hA
+
 /-- `IsKClosed` is invariant under right singleton translation `A + {v}`. -/
 theorem isKClosed_add_singleton_iff [ContinuousAdd E] (K : ProperCone ℝ E) (A : Set E) (v : E) :
     K.IsKClosed (A + {v}) ↔ K.IsKClosed A := by
   rw [add_singleton_eq_vadd]; exact isKClosed_vadd_iff K v A
+
 /-- Right singleton translation `A + {v}` preserves `IsKClosed`. -/
 theorem IsKClosed.add_singleton [ContinuousAdd E] {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsKClosed A) (v : E) : K.IsKClosed (A + {v}) :=
   (isKClosed_add_singleton_iff K A v).mpr hA
+
 /-- Positive scaling `c • A` (`0 < c`) preserves and reflects `IsKClosed`. -/
 theorem isKClosed_smul_iff [ContinuousConstSMul ℝ E] (K : ProperCone ℝ E) {c : ℝ} (hc : 0 < c)
     (A : Set E) : K.IsKClosed (c • A) ↔ K.IsKClosed A := by
   rw [isKClosed_iff, isKClosed_iff, smul_add_cone hc]
   exact (Homeomorph.smulOfNeZero c hc.ne').isClosed_image
+
 /-- Positive scaling `c • A` (`0 < c`) preserves `IsKClosed`. -/
 theorem IsKClosed.smul [ContinuousConstSMul ℝ E] {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsKClosed A) {c : ℝ} (hc : 0 < c) : K.IsKClosed (c • A) :=
   (isKClosed_smul_iff K hc A).mpr hA
+
 /-- `IsKConvex` is invariant under left translation `v +ᵥ A`. -/
 theorem isKConvex_vadd_iff (K : ProperCone ℝ E) (v : E) (A : Set E) :
     K.IsKConvex (v +ᵥ A) ↔ K.IsKConvex A := by
   rw [isKConvex_iff, isKConvex_iff, vadd_add_cone]
   exact ⟨fun h ↦ by simpa [vadd_vadd] using h.vadd (-v), fun h ↦ h.vadd v⟩
+
 /-- Left translation `v +ᵥ A` preserves `IsKConvex`. -/
 theorem IsKConvex.vadd {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKConvex A) (v : E) :
     K.IsKConvex (v +ᵥ A) := (isKConvex_vadd_iff K v A).mpr hA
+
 /-- `IsKConvex` is invariant under right singleton translation `A + {v}`. -/
 theorem isKConvex_add_singleton_iff (K : ProperCone ℝ E) (A : Set E) (v : E) :
     K.IsKConvex (A + {v}) ↔ K.IsKConvex A := by
   rw [add_singleton_eq_vadd]; exact isKConvex_vadd_iff K v A
+
 /-- Right singleton translation `A + {v}` preserves `IsKConvex`. -/
 theorem IsKConvex.add_singleton {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKConvex A) (v : E) :
     K.IsKConvex (A + {v}) := (isKConvex_add_singleton_iff K A v).mpr hA
+
 /-- Positive scaling `c • A` (`0 < c`) preserves and reflects `IsKConvex`. -/
 theorem isKConvex_smul_iff (K : ProperCone ℝ E) {c : ℝ} (hc : 0 < c) (A : Set E) :
     K.IsKConvex (c • A) ↔ K.IsKConvex A := by
   rw [isKConvex_iff, isKConvex_iff, smul_add_cone hc]
   exact ⟨fun h ↦ by simpa [smul_smul, hc.ne'] using h.smul c⁻¹, fun h ↦ h.smul c⟩
+
 /-- Positive scaling `c • A` (`0 < c`) preserves `IsKConvex`. -/
 theorem IsKConvex.smul {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKConvex A) {c : ℝ} (hc : 0 < c) :
     K.IsKConvex (c • A) := (isKConvex_smul_iff K hc A).mpr hA
+
 /-- Nonnegative scaling `c • A` (`0 ≤ c`) preserves `IsKConvex`. -/
 theorem IsKConvex.smul_of_nonneg {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKConvex A) {c : ℝ}
     (hc : 0 ≤ c) : K.IsKConvex (c • A) := by
@@ -784,14 +828,17 @@ theorem isKCompact_vadd_iff [ContinuousAdd E] (K : ProperCone ℝ E) (v : E) (A 
 /-- Left translation `v +ᵥ A` preserves `IsKCompact`. -/
 theorem IsKCompact.vadd [ContinuousAdd E] {K : ProperCone ℝ E} {A : Set E} (hA : K.IsKCompact A)
     (v : E) : K.IsKCompact (v +ᵥ A) := (isKCompact_vadd_iff K v A).mpr hA
+
 /-- `IsKCompact` is invariant under right singleton translation `A + {v}`. -/
 theorem isKCompact_add_singleton_iff [ContinuousAdd E] (K : ProperCone ℝ E) (A : Set E) (v : E) :
     K.IsKCompact (A + {v}) ↔ K.IsKCompact A := by
   rw [add_singleton_eq_vadd]; exact isKCompact_vadd_iff K v A
+
 /-- Right singleton translation `A + {v}` preserves `IsKCompact`. -/
 theorem IsKCompact.add_singleton [ContinuousAdd E] {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsKCompact A) (v : E) : K.IsKCompact (A + {v}) :=
   (isKCompact_add_singleton_iff K A v).mpr hA
+
 /-- Positive scaling `c • A` (`0 < c`) preserves and reflects `IsKCompact`. -/
 theorem isKCompact_smul_iff [ContinuousConstSMul ℝ E] (K : ProperCone ℝ E) {c : ℝ} (hc : 0 < c)
     (A : Set E) : K.IsKCompact (c • A) ↔ K.IsKCompact A := by
@@ -799,10 +846,12 @@ theorem isKCompact_smul_iff [ContinuousConstSMul ℝ E] (K : ProperCone ℝ E) {
   have hg : h.toEquiv '' A = c • A := by ext x; simp [h, Set.mem_smul_set]
   simpa only [isKCompact_iff, Set.preimage_id] using coneCover_iff A (c • A) h.toEquiv hg.symm id h
     (fun U ↦ smul_add_cone (inv_pos.mpr hc) K U) (fun U ↦ smul_add_cone hc K U)
+
 /-- Positive scaling `c • A` (`0 < c`) preserves `IsKCompact`. -/
 theorem IsKCompact.smul [ContinuousConstSMul ℝ E] {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsKCompact A) {c : ℝ} (hc : 0 < c) : K.IsKCompact (c • A) :=
   (isKCompact_smul_iff K hc A).mpr hA
+
 /-- `IsWeaklyKCompact` is invariant under left translation `v +ᵥ A`. -/
 theorem isWeaklyKCompact_vadd_iff (K : ProperCone ℝ E) (v : E)
     (A : Set E) : K.IsWeaklyKCompact (v +ᵥ A) ↔ K.IsWeaklyKCompact A := by
@@ -827,18 +876,22 @@ theorem isWeaklyKCompact_vadd_iff (K : ProperCone ℝ E) (v : E)
   simpa only [isWeaklyKCompact_iff] using coneCover_iff A (v +ᵥ A) (addLeftEquiv v)
     (addLeftEquiv_image v A).symm (toWeakSpace ℝ E) h h1
     fun U ↦ by rw [hpre v U]; exact vadd_add_cone K v _
+
 /-- Left translation `v +ᵥ A` preserves `IsWeaklyKCompact`. -/
 theorem IsWeaklyKCompact.vadd {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsWeaklyKCompact A) (v : E) : K.IsWeaklyKCompact (v +ᵥ A) :=
   (isWeaklyKCompact_vadd_iff K v A).mpr hA
+
 /-- `IsWeaklyKCompact` is invariant under right singleton translation `A + {v}`. -/
 theorem isWeaklyKCompact_add_singleton_iff (K : ProperCone ℝ E)
     (A : Set E) (v : E) : K.IsWeaklyKCompact (A + {v}) ↔ K.IsWeaklyKCompact A := by
   rw [add_singleton_eq_vadd]; exact isWeaklyKCompact_vadd_iff K v A
+
 /-- Right singleton translation `A + {v}` preserves `IsWeaklyKCompact`. -/
 theorem IsWeaklyKCompact.add_singleton {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsWeaklyKCompact A) (v : E) : K.IsWeaklyKCompact (A + {v}) :=
   (isWeaklyKCompact_add_singleton_iff K A v).mpr hA
+
 /-- Positive scaling `c • A` (`0 < c`) preserves and reflects `IsWeaklyKCompact`. -/
 theorem isWeaklyKCompact_smul_iff (K : ProperCone ℝ E) {c : ℝ} (hc : 0 < c) (A : Set E) :
     K.IsWeaklyKCompact (c • A) ↔ K.IsWeaklyKCompact A := by
@@ -861,10 +914,12 @@ theorem isWeaklyKCompact_smul_iff (K : ProperCone ℝ E) {c : ℝ} (hc : 0 < c) 
                 exact smul_add_cone (inv_pos.mpr hc) K _)
     (fun U ↦ by rw [show h '' U = (c • ·) '' U from rfl, hpre c hc.ne' U]
                 exact smul_add_cone hc K _)
+
 /-- Positive scaling `c • A` (`0 < c`) preserves `IsWeaklyKCompact`. -/
 theorem IsWeaklyKCompact.smul {K : ProperCone ℝ E} {A : Set E} (hA : K.IsWeaklyKCompact A)
     {c : ℝ} (hc : 0 < c) : K.IsWeaklyKCompact (c • A) :=
   (isWeaklyKCompact_smul_iff K hc A).mpr hA
+
 /-- `IsKSeqCompact` is invariant under left translation `v +ᵥ A`. -/
 theorem isKSeqCompact_vadd_iff [ContinuousAdd E] (K : ProperCone ℝ E) (v : E) (A : Set E) :
     K.IsKSeqCompact (v +ᵥ A) ↔ K.IsKSeqCompact A := by
@@ -882,18 +937,22 @@ theorem isKSeqCompact_vadd_iff [ContinuousAdd E] (K : ProperCone ℝ E) (v : E) 
     refine ⟨c, hc, v + x, Set.vadd_mem_vadd_set hx, φ, hφ,
       ((tendsto_const_nhds (x := v)).add hconv).congr fun n ↦ ?_⟩
     rw [← hub (φ n), vadd_eq_add]; abel
+
 /-- Left translation `v +ᵥ A` preserves `IsKSeqCompact`. -/
 theorem IsKSeqCompact.vadd [ContinuousAdd E] {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsKSeqCompact A) (v : E) : K.IsKSeqCompact (v +ᵥ A) :=
   (isKSeqCompact_vadd_iff K v A).mpr hA
+
 /-- `IsKSeqCompact` is invariant under right singleton translation `A + {v}`. -/
 theorem isKSeqCompact_add_singleton_iff [ContinuousAdd E] (K : ProperCone ℝ E) (A : Set E)
     (v : E) : K.IsKSeqCompact (A + {v}) ↔ K.IsKSeqCompact A := by
   rw [add_singleton_eq_vadd]; exact isKSeqCompact_vadd_iff K v A
+
 /-- Right singleton translation `A + {v}` preserves `IsKSeqCompact`. -/
 theorem IsKSeqCompact.add_singleton [ContinuousAdd E] {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsKSeqCompact A) (v : E) : K.IsKSeqCompact (A + {v}) :=
   (isKSeqCompact_add_singleton_iff K A v).mpr hA
+
 /-- Positive scaling `c • A` (`0 < c`) preserves and reflects `IsKSeqCompact`. -/
 theorem isKSeqCompact_smul_iff [ContinuousConstSMul ℝ E] (K : ProperCone ℝ E) {c : ℝ} (hc : 0 < c)
     (A : Set E) : K.IsKSeqCompact (c • A) ↔ K.IsKSeqCompact A := by
@@ -910,6 +969,7 @@ theorem isKSeqCompact_smul_iff [ContinuousConstSMul ℝ E] (K : ProperCone ℝ E
     obtain ⟨d, hd, x, hx, φ, hφ, hconv⟩ := hseq u hu
     refine ⟨fun n ↦ c • d n, fun n ↦ K.smul_mem (hd n) hc.le, c • x, Set.smul_mem_smul_set hx,
       φ, hφ, (hconv.const_smul c).congr fun n ↦ by rw [← hub (φ n), smul_sub]⟩
+
 /-- Positive scaling `c • A` (`0 < c`) preserves `IsKSeqCompact`. -/
 theorem IsKSeqCompact.smul [ContinuousConstSMul ℝ E] {K : ProperCone ℝ E} {A : Set E}
     (hA : K.IsKSeqCompact A) {c : ℝ} (hc : 0 < c) : K.IsKSeqCompact (c • A) :=
@@ -1242,10 +1302,13 @@ section PontryaginSub
 /-- The *Pontryagin difference* `A ∸ B = {x | ∀ b ∈ B, x + b ∈ A}`. -/
 def pontryaginSub {E : Type*} [Add E] (A B : Set E) : Set E :=
   {x : E | ∀ b ∈ B, x + b ∈ A}
+
 lemma pontryaginSub_def {E : Type*} [Add E] (A B : Set E) :
     A.pontryaginSub B = {x : E | ∀ b ∈ B, x + b ∈ A} := rfl
+
 @[simp, grind =] lemma mem_pontryaginSub_iff {E : Type*} [Add E] {A B : Set E} {x : E} :
     x ∈ A.pontryaginSub B ↔ ∀ b ∈ B, x + b ∈ A := .rfl
+
 /-- Translation characterization of `Set.pontryaginSub`: `x ∈ A.pontryaginSub B ↔ {x} + B ⊆ A`. -/
 theorem mem_pontryaginSub_iff_singleton_add_subset {E : Type*} [Add E] {A B : Set E} {x : E} :
     x ∈ A.pontryaginSub B ↔ {x} + B ⊆ A := by
@@ -1253,6 +1316,7 @@ theorem mem_pontryaginSub_iff_singleton_add_subset {E : Type*} [Add E] {A B : Se
   obtain ⟨y, hy, b, hb, hxy⟩ := Set.mem_add.mp hz
   rw [Set.mem_singleton_iff.mp hy] at hxy
   have hxy' : x + b = z := hxy; rw [← hxy']; exact h b hb
+
 /-- Intersection representation of `Set.pontryaginSub`: `A.pontryaginSub B = ⋂ b ∈ B, (A - {b})`. -/
 theorem pontryaginSub_eq_iInter {E : Type*} [AddGroup E] (A B : Set E) :
     A.pontryaginSub B = ⋂ b ∈ B, (A - {b}) := by
@@ -1260,29 +1324,37 @@ theorem pontryaginSub_eq_iInter {E : Type*} [AddGroup E] (A B : Set E) :
   refine forall₂_congr fun b _ ↦ ⟨fun h ↦ ⟨x + b, h, b, rfl, add_sub_cancel_right x b⟩, ?_⟩
   rintro ⟨a, ha, y, rfl, hsub⟩
   have hsub' : a - y = x := hsub; rw [← hsub', sub_add_cancel]; exact ha
+
 /-- Right cancellation inclusion for Pontryagin difference: `(A.pontryaginSub B) + B ⊆ A`. -/
 theorem pontryaginSub_add_subset {E : Type*} [Add E] (A B : Set E) :
     A.pontryaginSub B + B ⊆ A := by
   rintro _ ⟨x, hx, b, hb, h⟩; dsimp only at h; rw [← h]; exact hx b hb
+
 /-- Left cancellation inclusion for Pontryagin difference: `B + (A.pontryaginSub B) ⊆ A`. -/
 theorem add_pontryaginSub_subset {E : Type*} [AddCommSemigroup E] (A B : Set E) :
     B + A.pontryaginSub B ⊆ A := by rw [add_comm]; exact pontryaginSub_add_subset A B
+
 /-- `0 ∈ A.pontryaginSub B` if and only if `B ⊆ A`. -/
 theorem zero_mem_pontryaginSub_iff {E : Type*} [AddMonoid E] {A B : Set E} :
     (0 : E) ∈ A.pontryaginSub B ↔ B ⊆ A := by
   simp only [mem_pontryaginSub_iff, zero_add, Set.subset_def]
+
 /-- Pontryagin difference with the empty set on the right equals `Set.univ`. -/
 @[simp] theorem pontryaginSub_empty_right {E : Type*} [Add E] (A : Set E) :
     A.pontryaginSub ∅ = Set.univ := by ext x; simp
+
 /-- Pontryagin difference with a singleton `{b}` equals `A - {b}`. -/
 theorem pontryaginSub_singleton_right {E : Type*} [AddGroup E] (A : Set E) (b : E) :
     A.pontryaginSub {b} = A - {b} := by rw [pontryaginSub_eq_iInter]; simp
+
 /-- `Set.pontryaginSub` is monotone in its first argument. -/
 theorem pontryaginSub_mono_left {E : Type*} [Add E] {A₁ A₂ B : Set E} (h : A₁ ⊆ A₂) :
     A₁.pontryaginSub B ⊆ A₂.pontryaginSub B := fun _ hx b hb ↦ h (hx b hb)
+
 /-- `Set.pontryaginSub` is antitone in its second argument. -/
 theorem pontryaginSub_anti_right {E : Type*} [Add E] {A B₁ B₂ : Set E} (h : B₁ ⊆ B₂) :
     A.pontryaginSub B₂ ⊆ A.pontryaginSub B₁ := fun _ hx b hb ↦ hx b (h hb)
+
 /-- Pontryagin difference `A.pontryaginSub B` is closed whenever `A` is closed. -/
 theorem isClosed_pontryaginSub {E : Type*} [AddGroup E] [TopologicalSpace E] [ContinuousAdd E]
     {A : Set E} (hA : IsClosed A) (B : Set E) : IsClosed (A.pontryaginSub B) := by
@@ -1293,6 +1365,7 @@ theorem isClosed_pontryaginSub {E : Type*} [AddGroup E] [TopologicalSpace E] [Co
     exact ⟨fun ⟨a, ha, _, rfl, h⟩ ↦ ⟨a, ha, by rw [← sub_eq_add_neg, h]⟩,
       fun ⟨a, ha, h⟩ ↦ ⟨a, ha, b, rfl, by rw [sub_eq_add_neg, h]⟩⟩
   rw [heq]; exact (Homeomorph.addRight (-b)).isClosed_image.mpr hA
+
 /-- Pontryagin difference `A.pontryaginSub B` is convex whenever `A` is convex. -/
 theorem convex_pontryaginSub {E : Type*} [AddCommGroup E] [Module ℝ E] {A : Set E}
     (hA : Convex ℝ A) (B : Set E) : Convex ℝ (A.pontryaginSub B) := by

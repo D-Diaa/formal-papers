@@ -458,7 +458,9 @@ private lemma bound_and_holder_cutoff_mul_mollify (hn : 0 < n) {α : ℝ≥0} (h
 /-! ### Section 5: Explicit half-space correction and main theorem -/
 
 private def pRad (r : ℝ) : ℝ := (1 / 2) * r ^ 2 * radCutoff r
+
 private def qRad (r : ℝ) : ℝ := (1 / 2) * r * radCutoff r
+
 private def pRadOverR (r : ℝ) : ℝ := radCutoff r + (1 / 2) * r * deriv radCutoff r
 
 private lemma contDiff_pRad : ContDiff ℝ ∞ pRad :=
@@ -488,6 +490,7 @@ private lemma hasDerivAt_qRad (r : ℝ) :
   exact (h1.mul h2).congr_deriv (by ring)
 
 private lemma pRad_zero : pRad 0 = 0 := by simp [pRad]
+
 private lemma qRad_zero : qRad 0 = 0 := by simp [qRad]
 
 private lemma deriv_pRad_zero : deriv pRad 0 = 0 := by

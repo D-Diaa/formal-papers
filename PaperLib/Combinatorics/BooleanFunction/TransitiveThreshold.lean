@@ -70,6 +70,7 @@ private lemma pBiasedCoordInf_eq_zero_of_notMem (p : ℝ) {J : Finset X} {𝒢 :
       exact propext (h𝒢 fun y hy ↦ by
         have hne : y ≠ x := fun hEq ↦ hx (hEq ▸ hy); simp [hne]),
     pBiasedMeasure_empty]
+
 private lemma insert_mem_iff_of_pBiasedCoordInf_eq_zero [DecidableEq X]
     {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) {x : X} {𝒢 : Set (Finset X)}
     (hInf : pBiasedCoordInf p x 𝒢 = 0) (A : Finset X) : insert x A ∈ 𝒢 ↔ A ∈ 𝒢 := by
@@ -196,9 +197,11 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 via the indicator map $A \mapsto (i \mapsto \mathrm{decide}(i \in A))$. -/
 def familyOfBoolFun (f : (ι → Bool) → Bool) : Set (Finset ι) :=
   {A | f ((boolSupportOrderIso ι).symm A) = true}
+
 /-- Definitional unfolding of `BooleanFunction.familyOfBoolFun`. -/
 lemma familyOfBoolFun_def (f : (ι → Bool) → Bool) :
     familyOfBoolFun f = {A | f (fun i ↦ decide (i ∈ A)) = true} := rfl
+
 /-- Membership characterization for `BooleanFunction.familyOfBoolFun`. -/
 @[simp, grind =] lemma mem_familyOfBoolFun_iff {f : (ι → Bool) → Bool} {A : Finset ι} :
     A ∈ familyOfBoolFun f ↔ f (fun i ↦ decide (i ∈ A)) = true := Iff.rfl
@@ -207,6 +210,7 @@ private lemma boolSupport_flipCoord_eq_insert {i : ι} {z : ι → Bool} (hzi : 
     boolSupport (flipCoord i z) = insert i (boolSupport z) := by
   ext j; simp only [mem_boolSupport_iff, flipCoord_apply, Finset.mem_insert]
   by_cases hij : j = i <;> simp [hij, hzi]
+
 private lemma boolSupport_flipCoord_eq_erase {i : ι} {z : ι → Bool} (hzi : z i = true) :
     boolSupport (flipCoord i z) = (boolSupport z).erase i := by
   ext j; simp only [mem_boolSupport_iff, flipCoord_apply, Finset.mem_erase]
@@ -299,10 +303,12 @@ def familyAutGroup {X : Type*} (ℱ : Set (Finset X)) : Subgroup (Equiv.Perm X) 
       show σ⁻¹.toEmbedding.trans σ.toEmbedding = Function.Embedding.refl X from
         Function.Embedding.ext fun x ↦ by simp, Finset.map_refl] at h
     exact h.symm
+
 /-- Carrier characterization of `BooleanFunction.familyAutGroup`. -/
 lemma familyAutGroup_def {X : Type*} (ℱ : Set (Finset X)) :
     (familyAutGroup ℱ : Set (Equiv.Perm X)) =
       {σ | ∀ A : Finset X, A.map σ.toEmbedding ∈ ℱ ↔ A ∈ ℱ} := rfl
+
 /-- Membership characterization for `BooleanFunction.familyAutGroup`. -/
 @[simp, grind =] lemma mem_familyAutGroup_iff {X : Type*} {ℱ : Set (Finset X)} {σ : Equiv.Perm X} :
     σ ∈ familyAutGroup ℱ ↔ ∀ A : Finset X, A.map σ.toEmbedding ∈ ℱ ↔ A ∈ ℱ := Iff.rfl
@@ -346,9 +352,11 @@ lemma pBiasedCondMeasure_map_of_mem_familyAutGroup {X : Type*} [Fintype X]
 acts transitively on $X$. -/
 def IsTransitiveFamily {X : Type*} (ℱ : Set (Finset X)) : Prop :=
   ∀ x y : X, ∃ σ ∈ familyAutGroup ℱ, σ x = y
+
 /-- Definitional characterization of `BooleanFunction.IsTransitiveFamily`. -/
 lemma isTransitiveFamily_def {X : Type*} (ℱ : Set (Finset X)) :
     IsTransitiveFamily ℱ ↔ ∀ x y : X, ∃ σ ∈ familyAutGroup ℱ, σ x = y := Iff.rfl
+
 /-- Simp characterization of `BooleanFunction.IsTransitiveFamily`. -/
 @[simp, grind =] lemma isTransitiveFamily_iff {X : Type*} (ℱ : Set (Finset X)) :
     IsTransitiveFamily ℱ ↔ ∀ x y : X, ∃ σ ∈ familyAutGroup ℱ, σ x = y := Iff.rfl
@@ -443,10 +451,12 @@ section DisjointJuntas
 variable {X : Type*}
 private def localCoordWeight [DecidableEq X] (p : ℝ) (S A : Finset X) : ℝ :=
   ∏ x ∈ S, if x ∈ A then p else 1 - p
+
 private lemma localCoordWeight_congr_inter [DecidableEq X] {p : ℝ} {S A B : Finset X}
     (h : A ∩ S = B ∩ S) : localCoordWeight p S A = localCoordWeight p S B :=
   Finset.prod_congr rfl fun x hx ↦ by
     simp [show x ∈ A ↔ x ∈ B by simpa [Finset.mem_inter, hx] using Finset.ext_iff.mp h x]
+
 private lemma union_inter_of_disjoint [DecidableEq X] {S₁ S₂ A₁ A₂ : Finset X}
     (hDisj : Disjoint S₁ S₂) (h1 : A₁ ⊆ S₁) (h2 : A₂ ⊆ S₂) :
     (A₁ ∪ A₂) ∩ S₁ = A₁ ∧ (A₁ ∪ A₂) ∩ S₂ = A₂ := by
@@ -455,6 +465,7 @@ private lemma union_inter_of_disjoint [DecidableEq X] {S₁ S₂ A₁ A₂ : Fin
       fun hx ↦ ⟨Or.inl hx, h1 hx⟩⟩
   · exact ⟨fun ⟨hx, hx2⟩ ↦ hx.resolve_left fun h ↦ Finset.disjoint_left.mp hDisj (h1 h) hx2,
       fun hx ↦ ⟨Or.inr hx, h2 hx⟩⟩
+
 private lemma localCoordWeight_union_disjoint [DecidableEq X] (p : ℝ) {S₁ S₂ A₁ A₂ : Finset X}
     (hDisj : Disjoint S₁ S₂) (h1 : A₁ ⊆ S₁) (h2 : A₂ ⊆ S₂) :
     localCoordWeight p (S₁ ∪ S₂) (A₁ ∪ A₂) =
@@ -465,6 +476,7 @@ private lemma localCoordWeight_union_disjoint [DecidableEq X] (p : ℝ) {S₁ S�
       simp only [localCoordWeight]; exact Finset.prod_union hDisj,
     localCoordWeight_congr_inter (S := S₁) (hU.1.trans (Finset.inter_eq_left.mpr h1).symm),
     localCoordWeight_congr_inter (S := S₂) (hU.2.trans (Finset.inter_eq_left.mpr h2).symm)]
+
 private lemma sum_union_powerset [DecidableEq X] {S₁ S₂ : Finset X} (hDisj : Disjoint S₁ S₂)
     (g : Finset X → ℝ) :
     ∑ A ∈ (S₁ ∪ S₂).powerset, g A = ∑ A₁ ∈ S₁.powerset, ∑ A₂ ∈ S₂.powerset, g (A₁ ∪ A₂) := by
@@ -484,6 +496,7 @@ private lemma sum_union_powerset [DecidableEq X] {S₁ S₂ : Finset X} (hDisj :
     ext x; simp only [Finset.mem_union, Finset.mem_inter]
     refine ⟨fun h ↦ by rcases h with ⟨hx, _⟩ | ⟨hx, _⟩ <;> exact hx,
       fun hx ↦ (Finset.mem_union.mp (hA hx)).imp (⟨hx, ·⟩) (⟨hx, ·⟩)⟩
+
 private lemma sum_localCoordWeight_powerset [DecidableEq X] (p : ℝ) (S : Finset X) :
     ∑ A ∈ S.powerset, localCoordWeight p S A = 1 := by
   have h := Finset.prod_add (fun _ : X ↦ p) (fun _ : X ↦ 1 - p) S
@@ -501,6 +514,7 @@ private lemma localCoordWeight_univ_eq_pBiasedWeight [DecidableEq X] (p : ℝ) (
     show (Finset.univ : Finset X).filter (· ∈ A) = A by ext x; simp,
     show (Finset.univ : Finset X).filter (· ∉ A) = Finset.univ \ A by ext x; simp,
     Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, pBiasedWeight_def]
+
 private lemma pBiasedMeasure_eq_sum_junta [DecidableEq X] (p : ℝ) {J : Finset X}
     {𝒢 : Set (Finset X)} [DecidablePred (· ∈ 𝒢)] (h𝒢 : FamilyDependsOnlyOn J 𝒢) :
     pBiasedMeasure p 𝒢 = ∑ A₁ ∈ J.powerset, if A₁ ∈ 𝒢 then localCoordWeight p J A₁ else 0 := by
@@ -576,6 +590,7 @@ private lemma pBiasedMeasure_symmDiff_triangle {p : ℝ} (hp : p ∈ Set.Icc (0 
   (pBiasedMeasure_mono hp fun A hA ↦ by
     simp only [Set.mem_symmDiff, Set.mem_union] at hA ⊢; by_cases hG : A ∈ 𝒢 <;> tauto).trans
     (pBiasedMeasure_union_le hp _ _)
+
 private lemma abs_sub_pBiasedMeasure_le_symmDiff {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1)
     (ℱ 𝒢 : Set (Finset X)) :
     |pBiasedMeasure p ℱ - pBiasedMeasure p 𝒢| ≤ pBiasedMeasure p (symmDiff ℱ 𝒢) := by
@@ -607,6 +622,7 @@ def graphEdgePerm (V : Type*) : Equiv.Perm V →* Equiv.Perm (GraphEdge V) where
       right_inv := fun ⟨e, _⟩ ↦ Subtype.ext (by induction e using Sym2.ind with | _ u v => simp) }
   map_one' := by ext ⟨e, he⟩; simp
   map_mul' σ τ := by ext ⟨e, he⟩; simp [Sym2.map_map]
+
 /-- Underlying `Sym2 V` action of `BooleanFunction.graphEdgePerm`. -/
 @[simp, grind =] lemma graphEdgePerm_apply {V : Type*} (σ : Equiv.Perm V) (e : GraphEdge V) :
     ((graphEdgePerm V σ e : GraphEdge V) : Sym2 V) = Sym2.map σ e.1 := rfl
@@ -615,9 +631,11 @@ def graphEdgePerm (V : Type*) : Equiv.Perm V →* Equiv.Perm (GraphEdge V) where
 if it is invariant under all vertex relabellings $\sigma \in \mathrm{Perm}(V)$. -/
 def IsGraphProperty {V : Type*} (ℱ : Set (Finset (GraphEdge V))) : Prop :=
   ∀ σ : Equiv.Perm V, graphEdgePerm V σ ∈ familyAutGroup ℱ
+
 /-- Definitional characterization of `BooleanFunction.IsGraphProperty`. -/
 lemma isGraphProperty_def {V : Type*} (ℱ : Set (Finset (GraphEdge V))) :
     IsGraphProperty ℱ ↔ ∀ σ : Equiv.Perm V, graphEdgePerm V σ ∈ familyAutGroup ℱ := Iff.rfl
+
 /-- Simp characterization of `BooleanFunction.IsGraphProperty`. -/
 @[simp, grind =] lemma isGraphProperty_iff {V : Type*} (ℱ : Set (Finset (GraphEdge V))) :
     IsGraphProperty ℱ ↔ ∀ σ : Equiv.Perm V, graphEdgePerm V σ ∈ familyAutGroup ℱ := Iff.rfl
@@ -686,6 +704,7 @@ lemma exists_not_isGraphProperty_fin_three :
     congrArg Subtype.val hMem
   simp [show (Equiv.swap (1 : Fin 3) 2) 0 = 0 by decide,
     show (Equiv.swap (1 : Fin 3) 2) 1 = 2 by decide] at hVal
+
 private lemma card_graphEdge_ge {V : Type*} [Fintype V] [DecidableEq V] {N : ℕ}
     (hCard : max N 3 ≤ Fintype.card V) : N ≤ Fintype.card (GraphEdge V) := by
   have hEq : Fintype.card (GraphEdge V) = (Fintype.card V).choose 2 := by

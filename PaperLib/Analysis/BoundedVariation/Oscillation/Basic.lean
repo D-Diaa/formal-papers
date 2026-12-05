@@ -53,48 +53,60 @@ noncomputable def localEssOsc (f : X → E) (s : Set X) (ε : ℝ) (x : X)
     (μ : Measure X := by volume_tac) : ℝ≥0∞ :=
   essSup (fun p : X × X ↦ edist (f p.1) (f p.2))
     ((μ.restrict (Metric.ball x ε ∩ s)).prod (μ.restrict (Metric.ball x ε ∩ s)))
+
 /-- Explicit unfolding of `localEssOsc`. -/
 theorem localEssOsc_def (f : X → E) (s : Set X) (ε : ℝ) (x : X) (μ : Measure X) :
     localEssOsc f s ε x μ = essSup (fun p : X × X ↦ edist (f p.1) (f p.2))
       ((μ.restrict (Metric.ball x ε ∩ s)).prod (μ.restrict (Metric.ball x ε ∩ s))) := by rfl
+
 /-- Extended integrated $L^1$ oscillation $\int_s \mathrm{osc}_\mu(f, s, \varepsilon, x)\,d\mu(x)$
 of `f : X → E` on `(s, μ)` at scale `ε`. -/
 noncomputable def eIntegratedEssOsc (f : X → E) (s : Set X) (ε : ℝ)
     (μ : Measure X := by volume_tac) : ℝ≥0∞ :=
   ∫⁻ x in s, localEssOsc f s ε x μ ∂μ
+
 /-- Explicit unfolding of `eIntegratedEssOsc`. -/
 theorem eIntegratedEssOsc_def (f : X → E) (s : Set X) (ε : ℝ) (μ : Measure X) :
     eIntegratedEssOsc f s ε μ = ∫⁻ x in s, localEssOsc f s ε x μ ∂μ := by rfl
+
 /-- Real-valued integrated $L^1$ oscillation `(eIntegratedEssOsc f s ε μ).toReal`. -/
 noncomputable def integratedEssOsc (f : X → E) (s : Set X) (ε : ℝ)
     (μ : Measure X := by volume_tac) : ℝ :=
   (eIntegratedEssOsc f s ε μ).toReal
+
 /-- Explicit unfolding of `integratedEssOsc`. -/
 theorem integratedEssOsc_def (f : X → E) (s : Set X) (ε : ℝ) (μ : Measure X) :
     integratedEssOsc f s ε μ = (eIntegratedEssOsc f s ε μ).toReal := by rfl
+
 /-- Extended Keller oscillation seminorm
 $\sup_{0 < \varepsilon \le \varepsilon_0} \varepsilon^{-\alpha} \mathrm{Osc}_1^e(f, s,
 \varepsilon; \mu) \in [0, \infty]$ of `f : X → E` on `(s, μ)`. -/
 noncomputable def eOscHolderSeminorm (α ε₀ : ℝ) (f : X → E) (s : Set X)
     (μ : Measure X := by volume_tac) : ℝ≥0∞ :=
   ⨆ ε ∈ Ioc 0 ε₀, ENNReal.ofReal (ε ^ (-α)) * eIntegratedEssOsc f s ε μ
+
 /-- Explicit unfolding of `eOscHolderSeminorm`. -/
 theorem eOscHolderSeminorm_def (α ε₀ : ℝ) (f : X → E) (s : Set X) (μ : Measure X) :
     eOscHolderSeminorm α ε₀ f s μ =
       ⨆ ε ∈ Ioc 0 ε₀, ENNReal.ofReal (ε ^ (-α)) * eIntegratedEssOsc f s ε μ := by rfl
+
 /-- Real-valued Keller oscillation seminorm `(eOscHolderSeminorm α ε₀ f s μ).toReal`. -/
 noncomputable def oscHolderSeminorm (α ε₀ : ℝ) (f : X → E) (s : Set X)
     (μ : Measure X := by volume_tac) : ℝ :=
   (eOscHolderSeminorm α ε₀ f s μ).toReal
+
 /-- Explicit unfolding of `oscHolderSeminorm`. -/
 theorem oscHolderSeminorm_def (α ε₀ : ℝ) (f : X → E) (s : Set X) (μ : Measure X) :
     oscHolderSeminorm α ε₀ f s μ = (eOscHolderSeminorm α ε₀ f s μ).toReal := by rfl
+
 /-- `integratedEssOsc` is nonnegative for all `f`, `s`, `ε`, and `μ`. -/
 theorem integratedEssOsc_nonneg (f : X → E) (s : Set X) (ε : ℝ) (μ : Measure X) :
     0 ≤ integratedEssOsc f s ε μ := ENNReal.toReal_nonneg
+
 /-- `oscHolderSeminorm` is nonnegative for all `α`, `ε₀`, `f`, `s`, and `μ`. -/
 theorem oscHolderSeminorm_nonneg (α ε₀ : ℝ) (f : X → E) (s : Set X) (μ : Measure X) :
     0 ≤ oscHolderSeminorm α ε₀ f s μ := ENNReal.toReal_nonneg
+
 /-- `localEssOsc` vanishes whenever `μ (Metric.ball x ε ∩ s) = 0`. -/
 theorem localEssOsc_of_measure_eq_zero (f : X → E) {s : Set X} {ε : ℝ} {x : X} {μ : Measure X}
     (h0 : μ (Metric.ball x ε ∩ s) = 0) : localEssOsc f s ε x μ = 0 := by
@@ -102,73 +114,94 @@ theorem localEssOsc_of_measure_eq_zero (f : X → E) {s : Set X} {ε : ℝ} {x :
   have hp : (0 : Measure X).prod (0 : Measure X) = 0 := by
     rw [← Measure.measure_univ_eq_zero, ← univ_prod_univ, Measure.prod_prod]; simp
   simp [localEssOsc_def, hr, hp]
+
 /-- For `ε ≤ 0`, `localEssOsc f s ε x μ = 0` because `Metric.ball x ε` is empty. -/
 @[simp, grind =] theorem localEssOsc_of_nonpos (f : X → E) (s : Set X) {ε : ℝ} (hε : ε ≤ 0)
     (x : X) (μ : Measure X) : localEssOsc f s ε x μ = 0 :=
   localEssOsc_of_measure_eq_zero f (by simp [Metric.ball_eq_empty.mpr hε])
+
 /-- `localEssOsc` on the empty set vanishes. -/
 @[simp, grind =] theorem localEssOsc_empty (f : X → E) (ε : ℝ) (x : X) (μ : Measure X) :
     localEssOsc f ∅ ε x μ = 0 := localEssOsc_of_measure_eq_zero f (by simp)
+
 @[simp, grind =] theorem localEssOsc_zero_measure (f : X → E) (s : Set X) (ε : ℝ) (x : X) :
     localEssOsc f s ε x 0 = 0 := localEssOsc_of_measure_eq_zero f (by simp)
+
 /-- `localEssOsc` of a constant map vanishes. -/
 @[simp] theorem localEssOsc_const (c : E) (s : Set X) (ε : ℝ) (x : X) (μ : Measure X) :
     localEssOsc (fun _ ↦ c) s ε x μ = 0 :=
   nonpos_iff_eq_zero.mp (essSup_le_of_ae_le 0 (Eventually.of_forall fun _ ↦ by simp))
+
 @[simp, grind =] theorem eIntegratedEssOsc_empty (f : X → E) (ε : ℝ) (μ : Measure X) :
     eIntegratedEssOsc f ∅ ε μ = 0 := by simp [eIntegratedEssOsc_def]
+
 @[simp, grind =] theorem integratedEssOsc_empty (f : X → E) (ε : ℝ) (μ : Measure X) :
     integratedEssOsc f ∅ ε μ = 0 := by simp [integratedEssOsc_def]
+
 @[simp] theorem eIntegratedEssOsc_const (c : E) (s : Set X) (ε : ℝ) (μ : Measure X) :
     eIntegratedEssOsc (fun _ ↦ c) s ε μ = 0 := by simp [eIntegratedEssOsc_def]
+
 @[simp] theorem integratedEssOsc_const (c : E) (s : Set X) (ε : ℝ) (μ : Measure X) :
     integratedEssOsc (fun _ ↦ c) s ε μ = 0 := by simp [integratedEssOsc_def]
+
 /-- For `ε ≤ 0`, `eIntegratedEssOsc f s ε μ = 0`. -/
 theorem eIntegratedEssOsc_of_nonpos (f : X → E) (s : Set X) {ε : ℝ} (hε : ε ≤ 0) (μ : Measure X) :
     eIntegratedEssOsc f s ε μ = 0 := by simp [eIntegratedEssOsc_def, localEssOsc_of_nonpos f s hε]
+
 /-- For `ε ≤ 0`, `integratedEssOsc f s ε μ = 0`. -/
 theorem integratedEssOsc_of_nonpos (f : X → E) (s : Set X) {ε : ℝ} (hε : ε ≤ 0) (μ : Measure X) :
     integratedEssOsc f s ε μ = 0 := by
   simp [integratedEssOsc_def, eIntegratedEssOsc_of_nonpos f s hε]
+
 @[simp, grind =] theorem eOscHolderSeminorm_empty (α ε₀ : ℝ) (f : X → E) (μ : Measure X) :
     eOscHolderSeminorm α ε₀ f ∅ μ = 0 := by simp [eOscHolderSeminorm_def]
+
 @[simp, grind =] theorem oscHolderSeminorm_empty (α ε₀ : ℝ) (f : X → E) (μ : Measure X) :
     oscHolderSeminorm α ε₀ f ∅ μ = 0 := by simp [oscHolderSeminorm_def]
+
 /-- `eOscHolderSeminorm` of a constant map vanishes. -/
 @[simp] theorem eOscHolderSeminorm_const (α ε₀ : ℝ) (c : E) (s : Set X) (μ : Measure X) :
     eOscHolderSeminorm α ε₀ (fun _ ↦ c) s μ = 0 := by simp [eOscHolderSeminorm_def]
+
 /-- `oscHolderSeminorm` of a constant map vanishes. -/
 @[simp] theorem oscHolderSeminorm_const (α ε₀ : ℝ) (c : E) (s : Set X) (μ : Measure X) :
     oscHolderSeminorm α ε₀ (fun _ ↦ c) s μ = 0 := by simp [oscHolderSeminorm_def]
+
 /-- For nonpositive scale threshold `ε₀ ≤ 0`, `eOscHolderSeminorm α ε₀ f s μ = 0`. -/
 theorem eOscHolderSeminorm_of_nonpos (α : ℝ) {ε₀ : ℝ} (hε₀ : ε₀ ≤ 0) (f : X → E) (s : Set X)
     (μ : Measure X) : eOscHolderSeminorm α ε₀ f s μ = 0 := by
   simp [eOscHolderSeminorm_def, Ioc_eq_empty_of_le hε₀]
+
 /-- For nonpositive scale threshold `ε₀ ≤ 0`, `oscHolderSeminorm α ε₀ f s μ = 0`. -/
 theorem oscHolderSeminorm_of_nonpos (α : ℝ) {ε₀ : ℝ} (hε₀ : ε₀ ≤ 0) (f : X → E) (s : Set X)
     (μ : Measure X) : oscHolderSeminorm α ε₀ f s μ = 0 := by
   simp [oscHolderSeminorm_def, eOscHolderSeminorm_of_nonpos α hε₀]
+
 /-- Scale monotonicity of `localEssOsc` (`ε₁ ≤ ε₂`) under an `s`-finite measure. -/
 theorem localEssOsc_mono_scale (f : X → E) (s : Set X) {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂) (x : X)
     (μ : Measure X) [SFinite μ] : localEssOsc f s ε₁ x μ ≤ localEssOsc f s ε₂ x μ := by
   have hle : μ.restrict (Metric.ball x ε₁ ∩ s) ≤ μ.restrict (Metric.ball x ε₂ ∩ s) :=
     Measure.restrict_mono (inter_subset_inter_left s (Metric.ball_subset_ball hε)) le_rfl
   exact essSup_mono_measure' (Measure.prod_mono hle hle)
+
 /-- Subset monotonicity of `localEssOsc` (`s ⊆ t`) under an `s`-finite measure. -/
 theorem localEssOsc_mono_set (f : X → E) {s t : Set X} (hst : s ⊆ t) (ε : ℝ) (x : X)
     (μ : Measure X) [SFinite μ] : localEssOsc f s ε x μ ≤ localEssOsc f t ε x μ := by
   have hle : μ.restrict (Metric.ball x ε ∩ s) ≤ μ.restrict (Metric.ball x ε ∩ t) :=
     Measure.restrict_mono (inter_subset_inter_right _ hst) le_rfl
   exact essSup_mono_measure' (Measure.prod_mono hle hle)
+
 /-- Scale monotonicity of `eIntegratedEssOsc` (`ε₁ ≤ ε₂`) under an `s`-finite measure. -/
 theorem eIntegratedEssOsc_mono_scale (f : X → E) (s : Set X) {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂)
     (μ : Measure X) [SFinite μ] : eIntegratedEssOsc f s ε₁ μ ≤ eIntegratedEssOsc f s ε₂ μ :=
   lintegral_mono fun x ↦ localEssOsc_mono_scale f s hε x μ
+
 /-- Threshold monotonicity of `eOscHolderSeminorm` (`ε₁ ≤ ε₂`). -/
 theorem eOscHolderSeminorm_mono_threshold (α : ℝ) {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂) (f : X → E)
     (s : Set X) (μ : Measure X) :
     eOscHolderSeminorm α ε₁ f s μ ≤ eOscHolderSeminorm α ε₂ f s μ :=
   biSup_mono (Ioc_subset_Ioc_right hε)
+
 /-- Almost-everywhere invariance of `localEssOsc` on `(s, μ)`. -/
 theorem localEssOsc_congr_ae {f g : X → E} {s : Set X} {μ : Measure X}
     (hfg : f =ᵐ[μ.restrict s] g) (ε : ℝ) (x : X) :
@@ -178,16 +211,19 @@ theorem localEssOsc_congr_ae {f g : X → E} {s : Set X} {μ : Measure X}
   refine essSup_congr_ae (((Measure.quasiMeasurePreserving_fst.ae hν).and
     (Measure.quasiMeasurePreserving_snd.ae hν)).mono fun p hp ↦ ?_)
   dsimp only; rw [hp.1, hp.2]
+
 /-- Almost-everywhere invariance of `eIntegratedEssOsc` on `(s, μ)`. -/
 theorem eIntegratedEssOsc_congr_ae {f g : X → E} {s : Set X} {μ : Measure X}
     (hfg : f =ᵐ[μ.restrict s] g) (ε : ℝ) :
     eIntegratedEssOsc f s ε μ = eIntegratedEssOsc g s ε μ := by
   simp_rw [eIntegratedEssOsc_def, localEssOsc_congr_ae hfg ε]
+
 /-- Almost-everywhere invariance of `eOscHolderSeminorm` on `(s, μ)`. -/
 theorem eOscHolderSeminorm_congr_ae (α ε₀ : ℝ) {f g : X → E} {s : Set X} {μ : Measure X}
     (hfg : f =ᵐ[μ.restrict s] g) :
     eOscHolderSeminorm α ε₀ f s μ = eOscHolderSeminorm α ε₀ g s μ := by
   simp_rw [eOscHolderSeminorm_def, eIntegratedEssOsc_congr_ae hfg]
+
 /-- Almost-everywhere invariance of `oscHolderSeminorm` on `(s, μ)`. -/
 theorem oscHolderSeminorm_congr_ae (α ε₀ : ℝ) {f g : X → E} {s : Set X} {μ : Measure X}
     (hfg : f =ᵐ[μ.restrict s] g) :
@@ -202,29 +238,36 @@ variable {X F : Type*} [PseudoMetricSpace X] [MeasurableSpace X] [NormedAddCommG
 noncomputable def eOscHolderNorm (α ε₀ : ℝ) (f : X → F) (s : Set X)
     (μ : Measure X := by volume_tac) : ℝ≥0∞ :=
   eOscHolderSeminorm α ε₀ f s μ + eLpNorm f 1 (μ.restrict s)
+
 /-- Explicit unfolding of `eOscHolderNorm`. -/
 theorem eOscHolderNorm_def (α ε₀ : ℝ) (f : X → F) (s : Set X) (μ : Measure X) :
     eOscHolderNorm α ε₀ f s μ = eOscHolderSeminorm α ε₀ f s μ + eLpNorm f 1 (μ.restrict s) := by
   rfl
+
 /-- Real-valued Keller oscillation norm `oscHolderSeminorm α ε₀ f s μ + ∫ x in s, ‖f x‖ ∂μ`. -/
 noncomputable def oscHolderNorm (α ε₀ : ℝ) (f : X → F) (s : Set X)
     (μ : Measure X := by volume_tac) : ℝ :=
   oscHolderSeminorm α ε₀ f s μ + ∫ x in s, ‖f x‖ ∂μ
+
 /-- Explicit unfolding of `oscHolderNorm`. -/
 theorem oscHolderNorm_def (α ε₀ : ℝ) (f : X → F) (s : Set X) (μ : Measure X) :
     oscHolderNorm α ε₀ f s μ = oscHolderSeminorm α ε₀ f s μ + ∫ x in s, ‖f x‖ ∂μ := by rfl
+
 /-- Membership predicate for Keller's generalized bounded-variation space
 $H^{\alpha, 1}_{\varepsilon_0}(s, \mu)$: Bochner integrability on `(s, μ)` and finite
 `eOscHolderSeminorm`. -/
 def MemOscHolder (α ε₀ : ℝ) (f : X → F) (s : Set X) (μ : Measure X := by volume_tac) : Prop :=
   IntegrableOn f s μ ∧ eOscHolderSeminorm α ε₀ f s μ ≠ ⊤
+
 /-- Defining equivalence for `MemOscHolder`. -/
 @[simp, grind =] theorem memOscHolder_iff {α ε₀ : ℝ} {f : X → F} {s : Set X} {μ : Measure X} :
     MemOscHolder α ε₀ f s μ ↔ IntegrableOn f s μ ∧ eOscHolderSeminorm α ε₀ f s μ ≠ ⊤ := Iff.rfl
+
 /-- Strict-inequality (`< ⊤`) characterization of `MemOscHolder`. -/
 theorem memOscHolder_iff_lt_top {α ε₀ : ℝ} {f : X → F} {s : Set X} {μ : Measure X} :
     MemOscHolder α ε₀ f s μ ↔ IntegrableOn f s μ ∧ eOscHolderSeminorm α ε₀ f s μ < ⊤ := by
   rw [memOscHolder_iff, lt_top_iff_ne_top]
+
 /-- Characterization of `MemOscHolder` via `AEStronglyMeasurable` and `eOscHolderNorm ≠ ⊤`. -/
 theorem memOscHolder_iff_eOscHolderNorm_ne_top {α ε₀ : ℝ} {f : X → F} {s : Set X}
     {μ : Measure X} :
@@ -235,26 +278,32 @@ theorem memOscHolder_iff_eOscHolderNorm_ne_top {α ε₀ : ℝ} {f : X → F} {s
   refine ⟨fun ⟨⟨hm, hfin⟩, hosc⟩ ↦ ⟨hm, hosc, ?_⟩, fun ⟨hm, hosc, hlp⟩ ↦ ⟨⟨hm, ?_⟩, hosc⟩⟩
   · rw [eLpNorm_one_eq_lintegral_eNorm hm]; exact hfin.ne
   · rw [eLpNorm_one_eq_lintegral_eNorm hm] at hlp; exact hlp.lt_top
+
 /-- Bochner integrability projection from `MemOscHolder`. -/
 theorem MemOscHolder.integrableOn {α ε₀ : ℝ} {f : X → F} {s : Set X} {μ : Measure X}
     (hf : MemOscHolder α ε₀ f s μ) : IntegrableOn f s μ := hf.1
+
 /-- Finiteness (`≠ ⊤`) of `eOscHolderSeminorm` from `MemOscHolder`. -/
 theorem MemOscHolder.eOscHolderSeminorm_ne_top {α ε₀ : ℝ} {f : X → F} {s : Set X}
     {μ : Measure X} (hf : MemOscHolder α ε₀ f s μ) : eOscHolderSeminorm α ε₀ f s μ ≠ ⊤ := hf.2
+
 /-- Strict finiteness (`< ⊤`) of `eOscHolderSeminorm` from `MemOscHolder`. -/
 theorem MemOscHolder.eOscHolderSeminorm_lt_top {α ε₀ : ℝ} {f : X → F} {s : Set X}
     {μ : Measure X} (hf : MemOscHolder α ε₀ f s μ) : eOscHolderSeminorm α ε₀ f s μ < ⊤ :=
   hf.2.lt_top
+
 /-- Finiteness (`≠ ⊤`) of `eOscHolderNorm` from `MemOscHolder`. -/
 theorem MemOscHolder.eOscHolderNorm_ne_top {α ε₀ : ℝ} {f : X → F} {s : Set X} {μ : Measure X}
     (hf : MemOscHolder α ε₀ f s μ) : eOscHolderNorm α ε₀ f s μ ≠ ⊤ :=
   (memOscHolder_iff_eOscHolderNorm_ne_top.mp hf).2
+
 /-- For `hf : MemOscHolder α ε₀ f s μ`, `ofReal (oscHolderSeminorm ...)` recovers
 `eOscHolderSeminorm`. -/
 theorem MemOscHolder.ofReal_oscHolderSeminorm {α ε₀ : ℝ} {f : X → F} {s : Set X}
     {μ : Measure X} (hf : MemOscHolder α ε₀ f s μ) :
     ENNReal.ofReal (oscHolderSeminorm α ε₀ f s μ) = eOscHolderSeminorm α ε₀ f s μ :=
   ENNReal.ofReal_toReal hf.2
+
 /-- For `hf : MemOscHolder α ε₀ f s μ`, `(eOscHolderNorm α ε₀ f s μ).toReal = oscHolderNorm ...`. -/
 theorem MemOscHolder.toReal_eOscHolderNorm {α ε₀ : ℝ} {f : X → F} {s : Set X} {μ : Measure X}
     (hf : MemOscHolder α ε₀ f s μ) :
@@ -263,6 +312,7 @@ theorem MemOscHolder.toReal_eOscHolderNorm {α ε₀ : ℝ} {f : X → F} {s : S
     (ENNReal.add_ne_top.mp hf.eOscHolderNorm_ne_top).2
   rw [eOscHolderNorm_def, ENNReal.toReal_add hf.2 hlp, oscHolderNorm_def, oscHolderSeminorm_def,
     eLpNorm_one_eq_lintegral_eNorm hf.1.1, ← integral_norm_eq_lintegral_eNorm hf.1.1]
+
 /-- For `hf : MemOscHolder α ε₀ f s μ` and `ε ∈ Set.Ioc 0 ε₀`, `eIntegratedEssOsc f s ε μ ≠ ⊤`. -/
 theorem MemOscHolder.eIntegratedEssOsc_ne_top {α ε₀ : ℝ} {f : X → F} {s : Set X} {μ : Measure X}
     (hf : MemOscHolder α ε₀ f s μ) {ε : ℝ} (hε : ε ∈ Ioc 0 ε₀) :
@@ -274,36 +324,47 @@ theorem MemOscHolder.eIntegratedEssOsc_ne_top {α ε₀ : ℝ} {f : X → F} {s 
       eOscHolderSeminorm α ε₀ f s μ :=
     le_biSup (fun r ↦ ENNReal.ofReal (r ^ (-α)) * eIntegratedEssOsc f s r μ) hε
   rw [htop, ENNReal.mul_top hc0, top_le_iff] at hle; exact hf.2 hle
+
 /-- `oscHolderNorm` is nonnegative for all `α`, `ε₀`, `f`, `s`, and `μ`. -/
 theorem oscHolderNorm_nonneg (α ε₀ : ℝ) (f : X → F) (s : Set X) (μ : Measure X) :
     0 ≤ oscHolderNorm α ε₀ f s μ :=
   add_nonneg (oscHolderSeminorm_nonneg α ε₀ f s μ) (integral_nonneg fun _ ↦ norm_nonneg _)
+
 @[simp, grind =] theorem eOscHolderSeminorm_zero (α ε₀ : ℝ) (s : Set X) (μ : Measure X) :
     eOscHolderSeminorm α ε₀ (0 : X → F) s μ = 0 := eOscHolderSeminorm_const α ε₀ 0 s μ
+
 @[simp, grind =] theorem oscHolderSeminorm_zero (α ε₀ : ℝ) (s : Set X) (μ : Measure X) :
     oscHolderSeminorm α ε₀ (0 : X → F) s μ = 0 := oscHolderSeminorm_const α ε₀ 0 s μ
+
 @[simp, grind =] theorem eOscHolderNorm_zero (α ε₀ : ℝ) (s : Set X) (μ : Measure X) :
     eOscHolderNorm α ε₀ (0 : X → F) s μ = 0 := by simp [eOscHolderNorm_def]
+
 @[simp, grind =] theorem oscHolderNorm_zero (α ε₀ : ℝ) (s : Set X) (μ : Measure X) :
     oscHolderNorm α ε₀ (0 : X → F) s μ = 0 := by simp [oscHolderNorm_def]
+
 /-- The zero function belongs to $H^{\alpha, 1}_{\varepsilon_0}(s, \mu)$ for every `(s, μ)`. -/
 theorem MemOscHolder.zero (α ε₀ : ℝ) (s : Set X) (μ : Measure X) :
     MemOscHolder α ε₀ (0 : X → F) s μ := ⟨integrableOn_zero, by simp⟩
+
 /-- Every function belongs to $H^{\alpha, 1}_{\varepsilon_0}(\emptyset, \mu)$. -/
 theorem memOscHolder_empty (α ε₀ : ℝ) (f : X → F) (μ : Measure X) :
     MemOscHolder α ε₀ f ∅ μ := by simp
+
 /-- Every constant map belongs to $H^{\alpha, 1}_{\varepsilon_0}(s, \mu)$ when `μ s ≠ ⊤`. -/
 theorem memOscHolder_const (α ε₀ : ℝ) (c : F) {s : Set X} {μ : Measure X} (hs : μ s ≠ ⊤) :
     MemOscHolder α ε₀ (fun _ ↦ c) s μ := ⟨integrableOn_const hs, by simp⟩
+
 /-- Threshold monotonicity for `MemOscHolder` (`ε₁ ≤ ε₂`). -/
 theorem MemOscHolder.mono_threshold {α ε₁ ε₂ : ℝ} {f : X → F} {s : Set X} {μ : Measure X}
     (hf : MemOscHolder α ε₂ f s μ) (hε : ε₁ ≤ ε₂) : MemOscHolder α ε₁ f s μ :=
   ⟨hf.1, ne_top_of_le_ne_top hf.2 (eOscHolderSeminorm_mono_threshold α hε f s μ)⟩
+
 /-- Almost-everywhere transfer of `MemOscHolder` on `(s, μ)`. -/
 theorem MemOscHolder.congr_ae {α ε₀ : ℝ} {f g : X → F} {s : Set X} {μ : Measure X}
     (hf : MemOscHolder α ε₀ f s μ) (hfg : f =ᵐ[μ.restrict s] g) :
     MemOscHolder α ε₀ g s μ :=
   ⟨hf.1.congr_fun_ae hfg, eOscHolderSeminorm_congr_ae α ε₀ hfg ▸ hf.2⟩
+
 /-- Almost-everywhere equivalence of `MemOscHolder` on `(s, μ)`. -/
 theorem memOscHolder_congr_ae {α ε₀ : ℝ} {f g : X → F} {s : Set X} {μ : Measure X}
     (hfg : f =ᵐ[μ.restrict s] g) :
@@ -401,6 +462,7 @@ private lemma isBoundedUnder_of_memLp_top {Y : Type*} [MeasurableSpace Y] {ν : 
       exact (ENNReal.ofReal_le_iff_le_toReal hf.eLpNorm_ne_top).mp hy
   exact ⟨isBoundedUnder_of_eventually_le (hae.mono fun _ hy ↦ (abs_le.mp hy).2),
     isBoundedUnder_of_eventually_ge (hae.mono fun _ hy ↦ (abs_le.mp hy).1)⟩
+
 /-- `MemLp f ∞` specialization of `localEssOsc_eq_ofReal_essSup_sub_essInf`. -/
 theorem MemLp.localEssOsc_eq_ofReal_essSup_sub_essInf {f : X → ℝ} {s : Set X} {ε : ℝ} {x : X}
     {μ : Measure X} [SFinite μ] (hf : MemLp f ∞ (μ.restrict (Metric.ball x ε ∩ s)))
@@ -409,6 +471,7 @@ theorem MemLp.localEssOsc_eq_ofReal_essSup_sub_essInf {f : X → ℝ} {s : Set X
       essInf f (μ.restrict (Metric.ball x ε ∩ s))) :=
   let ⟨hb_up, hb_lo⟩ := isBoundedUnder_of_memLp_top hf
   MeasureTheory.localEssOsc_eq_ofReal_essSup_sub_essInf hμ hb_up hb_lo
+
 /-- `MemLp f ∞` specialization of `toReal_localEssOsc_eq_essSup_sub_essInf`. -/
 theorem MemLp.toReal_localEssOsc_eq_essSup_sub_essInf {f : X → ℝ} {s : Set X} {ε : ℝ} {x : X}
     {μ : Measure X} [SFinite μ] (hf : MemLp f ∞ (μ.restrict (Metric.ball x ε ∩ s)))
@@ -483,6 +546,7 @@ measurable without any measurability assumptions on `f` or `s`. -/
 @[fun_prop] theorem measurable_localEssOsc [OpensMeasurableSpace X] (f : X → E) (s : Set X) (ε : ℝ)
     (μ : Measure X) [SFinite μ] : Measurable (fun x ↦ localEssOsc f s ε x μ) :=
   (lowerSemicontinuous_localEssOsc f s ε μ).measurable
+
 /-- When `eIntegratedEssOsc f s ε μ ≠ ⊤`, the Bochner integral over `(s, μ)` of the real-valued
 local oscillation equals `integratedEssOsc f s ε μ`. -/
 theorem integral_toReal_localEssOsc_eq_integratedEssOsc [OpensMeasurableSpace X] {f : X → E}
@@ -504,6 +568,7 @@ theorem localEssOsc_add_le (f g : X → F) (s : Set X) (ε : ℝ) (x : X) (μ : 
         fun p : X × X ↦ edist (g p.1) (g p.2)) ν :=
     essSup_mono_ae (Eventually.of_forall fun p ↦ edist_add_add_le (f p.1) (g p.1) (f p.2) (g p.2))
   exact h1.trans (ENNReal.essSup_add_le _ _)
+
 /-- Subadditivity of `eIntegratedEssOsc` under addition. -/
 theorem eIntegratedEssOsc_add_le [OpensMeasurableSpace X] (f g : X → F) (s : Set X) (ε : ℝ)
     (μ : Measure X) [SFinite μ] :
@@ -511,6 +576,7 @@ theorem eIntegratedEssOsc_add_le [OpensMeasurableSpace X] (f g : X → F) (s : S
   rw [eIntegratedEssOsc_def, eIntegratedEssOsc_def, eIntegratedEssOsc_def]
   exact (lintegral_mono fun x ↦ localEssOsc_add_le f g s ε x μ).trans_eq
     (lintegral_add_left (measurable_localEssOsc f s ε μ) _)
+
 /-- Subadditivity of `eOscHolderSeminorm` under addition when open sets in `X` are measurable and
 `μ` is `s`-finite. -/
 theorem eOscHolderSeminorm_add_le [OpensMeasurableSpace X] (α ε₀ : ℝ) (f g : X → F) (s : Set X)
@@ -527,22 +593,29 @@ theorem eOscHolderSeminorm_add_le [OpensMeasurableSpace X] (α ε₀ : ℝ) (f g
     _ ≤ eOscHolderSeminorm α ε₀ f s μ + eOscHolderSeminorm α ε₀ g s μ :=
         add_le_add (le_biSup (fun r ↦ ENNReal.ofReal (r ^ (-α)) * eIntegratedEssOsc f s r μ) hε)
           (le_biSup (fun r ↦ ENNReal.ofReal (r ^ (-α)) * eIntegratedEssOsc g s r μ) hε)
+
 @[simp, grind =] theorem localEssOsc_neg (f : X → F) (s : Set X) (ε : ℝ) (x : X) (μ : Measure X) :
     localEssOsc (-f) s ε x μ = localEssOsc f s ε x μ := by
   simp_rw [localEssOsc_def, Pi.neg_apply, edist_neg_neg]
+
 @[simp, grind =] theorem eIntegratedEssOsc_neg (f : X → F) (s : Set X) (ε : ℝ) (μ : Measure X) :
     eIntegratedEssOsc (-f) s ε μ = eIntegratedEssOsc f s ε μ := by
   simp_rw [eIntegratedEssOsc_def, localEssOsc_neg]
+
 @[simp, grind =] theorem eOscHolderSeminorm_neg (α ε₀ : ℝ) (f : X → F) (s : Set X)
     (μ : Measure X) : eOscHolderSeminorm α ε₀ (-f) s μ = eOscHolderSeminorm α ε₀ f s μ := by
   simp_rw [eOscHolderSeminorm_def, eIntegratedEssOsc_neg]
+
 @[simp, grind =] theorem oscHolderSeminorm_neg (α ε₀ : ℝ) (f : X → F) (s : Set X) (μ : Measure X) :
     oscHolderSeminorm α ε₀ (-f) s μ = oscHolderSeminorm α ε₀ f s μ := by
   simp [oscHolderSeminorm_def]
+
 @[simp, grind =] theorem eOscHolderNorm_neg (α ε₀ : ℝ) (f : X → F) (s : Set X) (μ : Measure X) :
     eOscHolderNorm α ε₀ (-f) s μ = eOscHolderNorm α ε₀ f s μ := by simp [eOscHolderNorm_def]
+
 @[simp, grind =] theorem oscHolderNorm_neg (α ε₀ : ℝ) (f : X → F) (s : Set X) (μ : Measure X) :
     oscHolderNorm α ε₀ (-f) s μ = oscHolderNorm α ε₀ f s μ := by simp [oscHolderNorm_def]
+
 /-- Subadditivity of `eOscHolderSeminorm` under subtraction. -/
 theorem eOscHolderSeminorm_sub_le [OpensMeasurableSpace X] (α ε₀ : ℝ) (f g : X → F) (s : Set X)
     (μ : Measure X) [SFinite μ] :
@@ -550,31 +623,38 @@ theorem eOscHolderSeminorm_sub_le [OpensMeasurableSpace X] (α ε₀ : ℝ) (f g
       eOscHolderSeminorm α ε₀ f s μ + eOscHolderSeminorm α ε₀ g s μ := by
   rw [sub_eq_add_neg, ← eOscHolderSeminorm_neg α ε₀ g s μ]
   exact eOscHolderSeminorm_add_le α ε₀ f (-g) s μ
+
 @[simp] theorem localEssOsc_add_const (f : X → F) (c : F) (s : Set X) (ε : ℝ) (x : X)
     (μ : Measure X) : localEssOsc (fun y ↦ f y + c) s ε x μ = localEssOsc f s ε x μ := by
   simp_rw [localEssOsc_def, edist_add_right]
+
 @[simp] theorem eOscHolderSeminorm_add_const (α ε₀ : ℝ) (f : X → F) (c : F) (s : Set X)
     (μ : Measure X) :
     eOscHolderSeminorm α ε₀ (fun y ↦ f y + c) s μ = eOscHolderSeminorm α ε₀ f s μ := by
   simp_rw [eOscHolderSeminorm_def, eIntegratedEssOsc_def, localEssOsc_add_const]
+
 @[simp] theorem oscHolderSeminorm_add_const (α ε₀ : ℝ) (f : X → F) (c : F) (s : Set X)
     (μ : Measure X) :
     oscHolderSeminorm α ε₀ (fun y ↦ f y + c) s μ = oscHolderSeminorm α ε₀ f s μ := by
   simp [oscHolderSeminorm_def]
+
 /-- Closure of `MemOscHolder` under pointwise addition. -/
 theorem MemOscHolder.add [OpensMeasurableSpace X] {α ε₀ : ℝ} {f g : X → F} {s : Set X}
     {μ : Measure X} [SFinite μ] (hf : MemOscHolder α ε₀ f s μ) (hg : MemOscHolder α ε₀ g s μ) :
     MemOscHolder α ε₀ (f + g) s μ :=
   ⟨hf.1.add hg.1, ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hf.2, hg.2⟩)
     (eOscHolderSeminorm_add_le α ε₀ f g s μ)⟩
+
 /-- Closure of `MemOscHolder` under pointwise negation. -/
 theorem MemOscHolder.neg {α ε₀ : ℝ} {f : X → F} {s : Set X} {μ : Measure X}
     (hf : MemOscHolder α ε₀ f s μ) : MemOscHolder α ε₀ (-f) s μ :=
   ⟨hf.1.neg, by rw [eOscHolderSeminorm_neg]; exact hf.2⟩
+
 /-- Closure of `MemOscHolder` under pointwise subtraction. -/
 theorem MemOscHolder.sub [OpensMeasurableSpace X] {α ε₀ : ℝ} {f g : X → F} {s : Set X}
     {μ : Measure X} [SFinite μ] (hf : MemOscHolder α ε₀ f s μ) (hg : MemOscHolder α ε₀ g s μ) :
     MemOscHolder α ε₀ (f - g) s μ := by rw [sub_eq_add_neg]; exact hf.add hg.neg
+
 /-- Subadditivity of `oscHolderSeminorm` under addition for maps with finite
 `eOscHolderSeminorm`. -/
 theorem oscHolderSeminorm_add_le [OpensMeasurableSpace X] {α ε₀ : ℝ} {f g : X → F} {s : Set X}
@@ -586,6 +666,7 @@ theorem oscHolderSeminorm_add_le [OpensMeasurableSpace X] {α ε₀ : ℝ} {f g 
     ← ENNReal.toReal_add hf hg]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hf, hg⟩)
     (eOscHolderSeminorm_add_le α ε₀ f g s μ)
+
 /-- Subadditivity of `oscHolderSeminorm` under subtraction for maps with finite
 `eOscHolderSeminorm`. -/
 theorem oscHolderSeminorm_sub_le [OpensMeasurableSpace X] {α ε₀ : ℝ} {f g : X → F} {s : Set X}
@@ -595,6 +676,7 @@ theorem oscHolderSeminorm_sub_le [OpensMeasurableSpace X] {α ε₀ : ℝ} {f g 
       oscHolderSeminorm α ε₀ f s μ + oscHolderSeminorm α ε₀ g s μ := by
   rw [sub_eq_add_neg, ← oscHolderSeminorm_neg α ε₀ g s μ]
   exact oscHolderSeminorm_add_le hf (by rwa [eOscHolderSeminorm_neg])
+
 /-- Triangle inequality for `oscHolderNorm` on $H^{\alpha, 1}_{\varepsilon_0}(s, \mu)$. -/
 theorem oscHolderNorm_add_le [OpensMeasurableSpace X] {α ε₀ : ℝ} {f g : X → F} {s : Set X}
     {μ : Measure X} [SFinite μ] (hf : MemOscHolder α ε₀ f s μ) (hg : MemOscHolder α ε₀ g s μ) :
@@ -605,6 +687,7 @@ theorem oscHolderNorm_add_le [OpensMeasurableSpace X] {α ε₀ : ℝ} {f g : X 
     exact integral_mono (hf.1.add hg.1).norm (hf.1.norm.add hg.1.norm)
       fun x ↦ norm_add_le (f x) (g x)
   rw [oscHolderNorm_def, oscHolderNorm_def, oscHolderNorm_def]; linarith
+
 /-- Subadditivity of `oscHolderNorm` under subtraction on
 $H^{\alpha, 1}_{\varepsilon_0}(s, \mu)$. -/
 theorem oscHolderNorm_sub_le [OpensMeasurableSpace X] {α ε₀ : ℝ} {f g : X → F} {s : Set X}
@@ -619,10 +702,12 @@ theorem localEssOsc_const_smul (c : 𝕜) (f : X → F) (s : Set X) (ε : ℝ) (
     localEssOsc (c • f) s ε x μ = ‖c‖ₑ * localEssOsc f s ε x μ := by
   simp_rw [localEssOsc_def, Pi.smul_apply, eDist_eq_eNorm_sub, ← smul_sub, eNorm_smul,
     ENNReal.essSup_const_mul]
+
 /-- Scalar multiplication scales `eIntegratedEssOsc` by `‖c‖ₑ`. -/
 theorem eIntegratedEssOsc_const_smul (c : 𝕜) (f : X → F) (s : Set X) (ε : ℝ) (μ : Measure X) :
     eIntegratedEssOsc (c • f) s ε μ = ‖c‖ₑ * eIntegratedEssOsc f s ε μ := by
   simp_rw [eIntegratedEssOsc_def, localEssOsc_const_smul, lintegral_const_mul' _ _ eNorm_ne_top]
+
 /-- Scalar multiplication scales `eOscHolderSeminorm` by `‖c‖ₑ`. -/
 theorem eOscHolderSeminorm_const_smul (α ε₀ : ℝ) (c : 𝕜) (f : X → F) (s : Set X)
     (μ : Measure X) :
@@ -631,16 +716,19 @@ theorem eOscHolderSeminorm_const_smul (α ε₀ : ℝ) (c : 𝕜) (f : X → F) 
   refine iSup_congr fun ε ↦ ?_
   rw [ENNReal.mul_iSup]
   exact iSup_congr fun _ ↦ by rw [eIntegratedEssOsc_const_smul, mul_left_comm]
+
 /-- Positive homogeneity of `oscHolderSeminorm` under scalar multiplication. -/
 theorem oscHolderSeminorm_const_smul (α ε₀ : ℝ) (c : 𝕜) (f : X → F) (s : Set X) (μ : Measure X) :
     oscHolderSeminorm α ε₀ (c • f) s μ = ‖c‖ * oscHolderSeminorm α ε₀ f s μ := by
   rw [oscHolderSeminorm_def, eOscHolderSeminorm_const_smul, ENNReal.toReal_mul, toReal_eNorm,
     oscHolderSeminorm_def]
+
 /-- Positive homogeneity of `oscHolderNorm` under scalar multiplication. -/
 theorem oscHolderNorm_const_smul (α ε₀ : ℝ) (c : 𝕜) (f : X → F) (s : Set X) (μ : Measure X) :
     oscHolderNorm α ε₀ (c • f) s μ = ‖c‖ * oscHolderNorm α ε₀ f s μ := by
   rw [oscHolderNorm_def, oscHolderSeminorm_const_smul, oscHolderNorm_def, mul_add]
   congr 1; simp_rw [Pi.smul_apply, norm_smul, integral_const_mul]
+
 /-- Closure of `MemOscHolder` under scalar multiplication. -/
 theorem MemOscHolder.const_smul {α ε₀ : ℝ} (c : 𝕜) {f : X → F} {s : Set X} {μ : Measure X}
     (hf : MemOscHolder α ε₀ f s μ) : MemOscHolder α ε₀ (c • f) s μ :=
@@ -656,9 +744,11 @@ def oscHolderSubmodule (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 F] [O
   zero_mem' := MemOscHolder.zero α ε₀ s μ
   add_mem' hf hg := hf.add hg
   smul_mem' c _ hf := hf.const_smul c
+
 @[simp, grind =] theorem mem_oscHolderSubmodule_iff {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F]
     [OpensMeasurableSpace X] {α ε₀ : ℝ} {s : Set X} {μ : Measure X} [SFinite μ] {f : X → F} :
     f ∈ oscHolderSubmodule 𝕜 α ε₀ s μ ↔ MemOscHolder α ε₀ f s μ := Iff.rfl
+
 /-- **$L^1$-definiteness of `oscHolderNorm`.** If `f` belongs to
 $H^{\alpha, 1}_{\varepsilon_0}(s, \mu)$ and `oscHolderNorm α ε₀ f s μ = 0`, then `f = 0`
 `μ.restrict s`-almost everywhere. -/

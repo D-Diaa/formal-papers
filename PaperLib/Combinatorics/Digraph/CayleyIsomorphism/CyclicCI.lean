@@ -473,14 +473,19 @@ section CyclicCI
 
 private def pairs8 : Fin 4 → List (ZMod 8)
   | 0 => [1, 7] | 1 => [2, 6] | 2 => [3, 5] | 3 => [4]
+
 private def pairIdx8 (x : ZMod 8) : Option (Fin 4) :=
   if x = 1 ∨ x = 7 then some 0 else if x = 2 ∨ x = 6 then some 1
   else if x = 3 ∨ x = 5 then some 2 else if x = 4 then some 3 else none
+
 private def units8 : Fin 3 → (ZMod 8)ˣ
   | 0 => 1 | 1 => ZMod.unitOfCoprime 3 (by decide) | 2 => 1
+
 private def perm8 : Fin 3 → Fin 4 → Fin 4
   | 1, 0 => 2 | 1, 2 => 0 | _, i => i
+
 private def reps8 : List ℕ := [0, 8, 1, 2, 9, 10, 5, 3, 11, 13, 7, 15]
+
 private def natPairs8 (m : ℕ) : List ℕ :=
   (if m.testBit 0 then [1, 7] else []) ++ (if m.testBit 1 then [2, 6] else []) ++
   (if m.testBit 2 then [3, 5] else []) ++ (if m.testBit 3 then [4] else [])
@@ -497,17 +502,23 @@ private def sig8 (m : ℕ) : ℕ :=
   (v2.getD 0 0 * 100 + v3.getD 0 0) * 1000 + v4.getD 0 0
 
 private lemma pairs8_nodup : ((List.finRange 4).flatMap pairs8).Nodup := by decide
+
 private lemma perm8_inv (k : Fin 3) (i : Fin 4) : perm8 k (perm8 k i) = i := by revert k i; decide
+
 private lemma perm8_spec (k : Fin 3) (i : Fin 4) (x : ZMod 8) :
     (units8 k : ZMod 8) * x ∈ pairs8 i ↔ x ∈ pairs8 (perm8 k i) := by revert k i x; decide
+
 private lemma pairIdx8_none (x : ZMod 8) :
     pairIdx8 x = none → (x = 0 ∨ (8 = 18 ∧ x = 9)) ∧ ∀ i : Fin 4, x ∉ pairs8 i := by
   revert x; decide
+
 private lemma pairIdx8_some (x : ZMod 8) (i : Fin 4) :
     pairIdx8 x = some i →
       (x = (i.val + 1 : ℕ) ∨ x = -((i.val + 1 : ℕ) : ZMod 8)) ∧
         ∀ j : Fin 4, x ∈ pairs8 j ↔ j = i := by revert x i; decide
+
 private lemma sig8_mono : isStrictMonoList (reps8.map sig8) = true := by decide
+
 private lemma cover8_check :
     (List.range 16).all (fun m ↦
       reps8.contains (min (scaleNat 4 (perm8 0) m) (scaleNat 4 (perm8 1) m))) = true := by decide
@@ -530,18 +541,24 @@ theorem isCIGroup_multiplicative_zmod_eight : IsCIGroup (Multiplicative (ZMod 8)
 
 private def pairs9 : Fin 4 → List (ZMod 9)
   | 0 => [1, 8] | 1 => [2, 7] | 2 => [3, 6] | 3 => [4, 5]
+
 private def pairIdx9 (x : ZMod 9) : Option (Fin 4) :=
   if x = 1 ∨ x = 8 then some 0 else if x = 2 ∨ x = 7 then some 1
   else if x = 3 ∨ x = 6 then some 2 else if x = 4 ∨ x = 5 then some 3 else none
+
 private def units9 : Fin 3 → (ZMod 9)ˣ
   | 0 => 1 | 1 => ZMod.unitOfCoprime 2 (by decide) | 2 => ZMod.unitOfCoprime 4 (by decide)
+
 private def perm9 : Fin 3 → Fin 4 → Fin 4
   | 1, 0 => 1 | 1, 1 => 3 | 1, 3 => 0
   | 2, 0 => 3 | 2, 1 => 0 | 2, 3 => 1
   | _, i => i
+
 private def perm9Inv : Fin 3 → Fin 4 → Fin 4
   | 1, i => perm9 2 i | 2, i => perm9 1 i | _, i => i
+
 private def reps9 : List ℕ := [0, 1, 4, 5, 3, 11, 7, 15]
+
 private def natPairs9 (m : ℕ) : List ℕ :=
   (if m.testBit 0 then [1, 8] else []) ++ (if m.testBit 1 then [2, 7] else []) ++
   (if m.testBit 2 then [3, 6] else []) ++ (if m.testBit 3 then [4, 5] else [])
@@ -555,18 +572,24 @@ private def sig9 (m : ℕ) : ℕ :=
   (natWalkVec 9 L 2).getD 0 0 * 100 + (natWalkVec 9 L 3).getD 0 0
 
 private lemma pairs9_nodup : ((List.finRange 4).flatMap pairs9).Nodup := by decide
+
 private lemma perm9_inv (k : Fin 3) (i : Fin 4) : perm9 k (perm9Inv k i) = i := by
   revert k i; decide
+
 private lemma perm9_spec (k : Fin 3) (i : Fin 4) (x : ZMod 9) :
     (units9 k : ZMod 9) * x ∈ pairs9 i ↔ x ∈ pairs9 (perm9Inv k i) := by revert k i x; decide
+
 private lemma pairIdx9_none (x : ZMod 9) :
     pairIdx9 x = none → (x = 0 ∨ (9 = 18 ∧ x = 9)) ∧ ∀ i : Fin 4, x ∉ pairs9 i := by
   revert x; decide
+
 private lemma pairIdx9_some (x : ZMod 9) (i : Fin 4) :
     pairIdx9 x = some i →
       (x = (i.val + 1 : ℕ) ∨ x = -((i.val + 1 : ℕ) : ZMod 9)) ∧
         ∀ j : Fin 4, x ∈ pairs9 j ↔ j = i := by revert x i; decide
+
 private lemma sig9_mono : isStrictMonoList (reps9.map sig9) = true := by decide
+
 private lemma cover9_check :
     (List.range 16).all (fun m ↦ reps9.contains (min (scaleNat 4 (perm9Inv 0) m)
       (min (scaleNat 4 (perm9Inv 1) m) (scaleNat 4 (perm9Inv 2) m)))) = true := by decide
@@ -596,29 +619,36 @@ theorem isCIGroup_multiplicative_zmod_nine : IsCIGroup (Multiplicative (ZMod 9))
 private def pairs18 : Fin 8 → List (ZMod 18)
   | 0 => [1, 17] | 1 => [2, 16] | 2 => [3, 15] | 3 => [4, 14]
   | 4 => [5, 13] | 5 => [6, 12] | 6 => [7, 11] | 7 => [8, 10]
+
 private def pairIdx18 (x : ZMod 18) : Option (Fin 8) :=
   if x = 1 ∨ x = 17 then some 0 else if x = 2 ∨ x = 16 then some 1
   else if x = 3 ∨ x = 15 then some 2 else if x = 4 ∨ x = 14 then some 3
   else if x = 5 ∨ x = 13 then some 4 else if x = 6 ∨ x = 12 then some 5
   else if x = 7 ∨ x = 11 then some 6 else if x = 8 ∨ x = 10 then some 7 else none
+
 private def units18 : Fin 3 → (ZMod 18)ˣ
   | 0 => 1 | 1 => ZMod.unitOfCoprime 5 (by decide) | 2 => ZMod.unitOfCoprime 7 (by decide)
+
 private def perm18 : Fin 3 → Fin 8 → Fin 8
   | 1, 0 => 4 | 1, 1 => 7 | 1, 3 => 1 | 1, 4 => 6 | 1, 6 => 0 | 1, 7 => 3
   | 2, 0 => 6 | 2, 1 => 3 | 2, 3 => 7 | 2, 4 => 0 | 2, 6 => 4 | 2, 7 => 1
   | _, i => i
+
 private def perm18Inv : Fin 3 → Fin 8 → Fin 8
   | 1, i => perm18 2 i | 2, i => perm18 1 i | _, i => i
 
 private def reps18A : List ℕ :=
   [0, 1, 2, 4, 32, 17, 9, 6, 5, 24, 33, 34, 3, 10, 36, 28, 21, 81, 41, 56, 67, 26, 14, 19,
    35, 37, 38, 13, 25, 74, 11, 49]
+
 private def reps18B : List ℕ :=
   [7, 138, 42, 85, 60, 83, 75, 30, 71, 142, 53, 45, 99, 58, 51, 78, 29, 27, 139, 90, 57, 39,
    46, 106, 43, 23, 15, 113, 170, 103, 62, 91]
+
 private def reps18C : List ℕ :=
   [155, 87, 61, 110, 107, 117, 94, 143, 59, 55, 122, 79, 47, 115, 31, 171, 174, 219, 126,
    119, 111, 159, 95, 123, 187, 63, 175, 223, 127, 191, 251, 255]
+
 private def reps18 : List ℕ := reps18A ++ reps18B ++ reps18C
 
 private def natPairs18 (m : ℕ) : List ℕ :=
@@ -654,14 +684,18 @@ private def sig18 (m : ℕ) : ℕ :=
   (((((c2 * 1000 + c3) * 10000 + c4) * 100000 + c5) * 1000000 + c6) * 10000000000 + c9)
 
 private lemma pairs18_nodup : ((List.finRange 8).flatMap pairs18).Nodup := by decide
+
 private lemma perm18_inv (k : Fin 3) (i : Fin 8) : perm18 k (perm18Inv k i) = i := by
   revert k i; decide
+
 private lemma perm18_spec (k : Fin 3) (i : Fin 8) (x : ZMod 18) :
     (units18 k : ZMod 18) * x ∈ pairs18 i ↔ x ∈ pairs18 (perm18Inv k i) := by
   revert k i x; decide
+
 private lemma pairIdx18_none (x : ZMod 18) :
     pairIdx18 x = none → (x = 0 ∨ (18 = 18 ∧ x = 9)) ∧ ∀ i : Fin 8, x ∉ pairs18 i := by
   revert x; decide
+
 private lemma pairIdx18_some (x : ZMod 18) (i : Fin 8) :
     pairIdx18 x = some i →
       (x = (i.val + 1 : ℕ) ∨ x = -((i.val + 1 : ℕ) : ZMod 18)) ∧
@@ -673,15 +707,20 @@ private def canonMin18 (m : ℕ) : ℕ :=
 
 private lemma cover18_0 : (List.range 64).all (fun i ↦ reps18.contains (canonMin18 i)) = true := by
   decide
+
 private lemma cover18_1 :
     (List.range 64).all (fun i ↦ reps18.contains (canonMin18 (i + 64))) = true := by decide
+
 private lemma cover18_2 :
     (List.range 64).all (fun i ↦ reps18.contains (canonMin18 (i + 128))) = true := by decide
+
 private lemma cover18_3 :
     (List.range 64).all (fun i ↦ reps18.contains (canonMin18 (i + 192))) = true := by decide
 
 private lemma sig18_mono_A : isStrictMonoList ((reps18A ++ [7]).map sig18) = true := by decide
+
 private lemma sig18_mono_B : isStrictMonoList ((reps18B ++ [155]).map sig18) = true := by decide
+
 private lemma sig18_mono_C : isStrictMonoList (reps18C.map sig18) = true := by decide
 
 private lemma isStrictMonoList_append_overlap {l₁ l₂ : List ℕ} {x : ℕ}

@@ -311,34 +311,51 @@ variable {θ : J →ₗ[R] J →ₗ[R] V}
 
 /-- Zero element `⟨0, 0⟩` of `BilinExt θ`. -/
 instance : Zero (BilinExt θ) := ⟨⟨0, 0⟩⟩
+
 /-- Default inhabited element `0` of `BilinExt θ`. -/
 instance : Inhabited (BilinExt θ) := ⟨0⟩
+
 /-- Componentwise addition on `BilinExt θ`. -/
 instance : Add (BilinExt θ) := ⟨fun x y ↦ ⟨x.base + y.base, x.center + y.center⟩⟩
+
 /-- Componentwise negation on `BilinExt θ`. -/
 instance : Neg (BilinExt θ) := ⟨fun x ↦ ⟨-x.base, -x.center⟩⟩
+
 /-- Componentwise subtraction on `BilinExt θ`. -/
 instance : Sub (BilinExt θ) := ⟨fun x y ↦ ⟨x.base - y.base, x.center - y.center⟩⟩
+
 /-- Bilinear-cocycle twisted multiplication `(x, v) * (y, w) = (x * y, θ x y)`. -/
 instance : Mul (BilinExt θ) := ⟨fun x y ↦ ⟨x.base * y.base, θ x.base y.base⟩⟩
+
 /-- Componentwise scalar multiplication on `BilinExt θ`. -/
 instance {S : Type*} [SMul S J] [SMul S V] : SMul S (BilinExt θ) :=
   ⟨fun s x ↦ ⟨s • x.base, s • x.center⟩⟩
 
 @[simp, grind =] theorem zero_base : (0 : BilinExt θ).base = 0 := rfl
+
 @[simp, grind =] theorem zero_center : (0 : BilinExt θ).center = 0 := rfl
+
 @[simp, grind =] theorem add_base (x y : BilinExt θ) : (x + y).base = x.base + y.base := rfl
+
 @[simp, grind =] theorem add_center (x y : BilinExt θ) :
     (x + y).center = x.center + y.center := rfl
+
 @[simp, grind =] theorem neg_base (x : BilinExt θ) : (-x).base = -x.base := rfl
+
 @[simp, grind =] theorem neg_center (x : BilinExt θ) : (-x).center = -x.center := rfl
+
 @[simp, grind =] theorem sub_base (x y : BilinExt θ) : (x - y).base = x.base - y.base := rfl
+
 @[simp, grind =] theorem sub_center (x y : BilinExt θ) :
     (x - y).center = x.center - y.center := rfl
+
 @[simp, grind =] theorem mul_base (x y : BilinExt θ) : (x * y).base = x.base * y.base := rfl
+
 @[simp, grind =] theorem mul_center (x y : BilinExt θ) : (x * y).center = θ x.base y.base := rfl
+
 @[simp, grind =] theorem smul_base {S : Type*} [SMul S J] [SMul S V] (s : S) (x : BilinExt θ) :
     (s • x).base = s • x.base := rfl
+
 @[simp, grind =] theorem smul_center {S : Type*} [SMul S J] [SMul S V] (s : S) (x : BilinExt θ) :
     (s • x).center = s • x.center := rfl
 
@@ -428,36 +445,53 @@ variable {θ : cocycleSubmodule R J V}
 
 /-- Zero element `⟨0, 0⟩` of `CentralExt θ`. -/
 instance : Zero (CentralExt θ) := ⟨⟨0, 0⟩⟩
+
 /-- Default inhabited element `0` of `CentralExt θ`. -/
 instance : Inhabited (CentralExt θ) := ⟨0⟩
+
 /-- Componentwise addition on `CentralExt θ`. -/
 instance : Add (CentralExt θ) := ⟨fun x y ↦ ⟨x.base + y.base, x.center + y.center⟩⟩
+
 /-- Componentwise negation on `CentralExt θ`. -/
 instance : Neg (CentralExt θ) := ⟨fun x ↦ ⟨-x.base, -x.center⟩⟩
+
 /-- Componentwise subtraction on `CentralExt θ`. -/
 instance : Sub (CentralExt θ) := ⟨fun x y ↦ ⟨x.base - y.base, x.center - y.center⟩⟩
+
 /-- Twisted multiplication `(x, v) * (y, w) = (x * y, θ x y)` on `CentralExt θ`. -/
 instance : Mul (CentralExt θ) :=
   ⟨fun x y ↦ ⟨x.base * y.base, (θ : J →ₗ[R] J →ₗ[R] V) x.base y.base⟩⟩
+
 /-- Componentwise scalar multiplication on `CentralExt θ`. -/
 instance {S : Type*} [SMul S J] [SMul S V] : SMul S (CentralExt θ) :=
   ⟨fun s x ↦ ⟨s • x.base, s • x.center⟩⟩
 
 @[simp, grind =] theorem zero_base : (0 : CentralExt θ).base = 0 := rfl
+
 @[simp, grind =] theorem zero_center : (0 : CentralExt θ).center = 0 := rfl
+
 @[simp, grind =] theorem add_base (x y : CentralExt θ) : (x + y).base = x.base + y.base := rfl
+
 @[simp, grind =] theorem add_center (x y : CentralExt θ) :
     (x + y).center = x.center + y.center := rfl
+
 @[simp, grind =] theorem neg_base (x : CentralExt θ) : (-x).base = -x.base := rfl
+
 @[simp, grind =] theorem neg_center (x : CentralExt θ) : (-x).center = -x.center := rfl
+
 @[simp, grind =] theorem sub_base (x y : CentralExt θ) : (x - y).base = x.base - y.base := rfl
+
 @[simp, grind =] theorem sub_center (x y : CentralExt θ) :
     (x - y).center = x.center - y.center := rfl
+
 @[simp, grind =] theorem mul_base (x y : CentralExt θ) : (x * y).base = x.base * y.base := rfl
+
 @[simp, grind =] theorem mul_center (x y : CentralExt θ) :
     (x * y).center = (θ : J →ₗ[R] J →ₗ[R] V) x.base y.base := rfl
+
 @[simp, grind =] theorem smul_base {S : Type*} [SMul S J] [SMul S V] (s : S) (x : CentralExt θ) :
     (s • x).base = s • x.base := rfl
+
 @[simp, grind =] theorem smul_center {S : Type*} [SMul S J] [SMul S V] (s : S) (x : CentralExt θ) :
     (s • x).center = s • x.center := rfl
 
@@ -546,9 +580,12 @@ def toProdLinearEquiv : CentralExt θ ≃ₗ[R] J × V where
 variable {θ}
 
 @[simp, grind =] theorem inl_apply (v : Abelian V) : inl θ v = ⟨0, v.val⟩ := rfl
+
 @[simp, grind =] theorem proj_apply (x : CentralExt θ) : proj θ x = x.base := rfl
+
 @[simp, grind =] theorem toProdLinearEquiv_apply (x : CentralExt θ) :
     toProdLinearEquiv (R := R) θ x = (x.base, x.center) := rfl
+
 @[simp, grind =] theorem toProdLinearEquiv_symm_apply (p : J × V) :
     (toProdLinearEquiv (R := R) θ).symm p = ⟨p.1, p.2⟩ := rfl
 

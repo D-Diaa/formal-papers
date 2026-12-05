@@ -63,18 +63,22 @@ lemma factorialBasis_def (t : ℤ) :
 /-- The alternating factorial basis weight `Rat.factorialBasis` vanishes at $0$. -/
 @[simp, grind =]
 lemma factorialBasis_zero : factorialBasis 0 = 0 := by rfl
+
 /-- For $t > 0$, `Rat.factorialBasis` $t = (-1)^{|t|+1} |t|!$. -/
 lemma factorialBasis_of_pos {t : ℤ} (ht : 0 < t) :
     factorialBasis t = (-1 : ℚ) ^ (t.natAbs + 1) * (t.natAbs.factorial : ℚ) := by
   simp [factorialBasis, ne_of_gt ht, ht]
+
 /-- For $t < 0$, `Rat.factorialBasis` $t = (-1)^{|t|} / (|t| + 1)!$. -/
 lemma factorialBasis_of_neg {t : ℤ} (ht : t < 0) :
     factorialBasis t = (-1 : ℚ) ^ t.natAbs / ((t.natAbs + 1).factorial : ℚ) := by
   simp [factorialBasis, ne_of_lt ht, not_lt.mpr ht.le]
+
 /-- For $r \ge 1$, `Rat.factorialBasis` $(r : \mathbb{Z}) = (-1)^{r+1} r!$. -/
 lemma factorialBasis_natCast_of_pos {r : ℕ} (hr : 1 ≤ r) :
     factorialBasis (r : ℤ) = (-1 : ℚ) ^ (r + 1) * (r.factorial : ℚ) := by
   rw [factorialBasis_of_pos (by omega : (0 : ℤ) < (r : ℤ)), Int.natAbs_natCast]
+
 /-- For $s \ge 1$, `Rat.factorialBasis` $(-s : \mathbb{Z}) = (-1)^s / (s + 1)!$. -/
 lemma factorialBasis_neg_natCast_of_pos {s : ℕ} (hs : 1 ≤ s) :
     factorialBasis (-(s : ℤ)) = (-1 : ℚ) ^ s / ((s + 1).factorial : ℚ) := by
@@ -87,14 +91,17 @@ lemma factorialBasis_ne_zero {t : ℤ} (ht : t ≠ 0) : factorialBasis t ≠ 0 :
     exact div_ne_zero (pow_ne_zero _ (by norm_num)) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))
   · rw [factorialBasis_of_pos hpos]
     exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))
+
 /-- The alternating factorial basis weight `Rat.factorialBasis` vanishes iff $t = 0$. -/
 @[simp, grind =] lemma factorialBasis_eq_zero_iff {t : ℤ} : factorialBasis t = 0 ↔ t = 0 :=
   ⟨fun h ↦ by_contra fun ht ↦ factorialBasis_ne_zero ht h, fun h ↦ h ▸ factorialBasis_zero⟩
+
 /-- Predicate that $d : \mathbb{Z} \to_0 \mathbb{N}$ satisfies the two-sided alternating factorial
 digit bound $d(t) \le |t|$ for all $t \in \mathbb{Z}$ (in particular $d(0) = 0$). -/
 class IsFactorialDigits (d : ℤ →₀ ℕ) : Prop where
   /-- Every digit at coordinate `t : ℤ` is bounded by `t.natAbs`. -/
   apply_le_natAbs (t : ℤ) : d t ≤ t.natAbs
+
 /-- Characterization of `Rat.IsFactorialDigits` as $d(t) \le |t|$ for all $t \in \mathbb{Z}$. -/
 @[grind =] lemma isFactorialDigits_iff {d : ℤ →₀ ℕ} :
     IsFactorialDigits d ↔ ∀ t : ℤ, d t ≤ t.natAbs := ⟨fun h ↦ h.apply_le_natAbs, fun h ↦ ⟨h⟩⟩
@@ -102,15 +109,19 @@ class IsFactorialDigits (d : ℤ →₀ ℕ) : Prop where
 /-- Every sequence satisfying `Rat.IsFactorialDigits` vanishes at $0$. -/
 lemma IsFactorialDigits.apply_zero {d : ℤ →₀ ℕ} (hd : IsFactorialDigits d) : d 0 = 0 := by
   have := hd.apply_le_natAbs 0; omega
+
 /-- Under `Rat.IsFactorialDigits`, $d(-s) \le s$ for all $s \in \mathbb{N}$. -/
 lemma IsFactorialDigits.apply_neg_le {d : ℤ →₀ ℕ} (hd : IsFactorialDigits d) (s : ℕ) :
     d (-(s : ℤ)) ≤ s := by simpa using hd.apply_le_natAbs (-(s : ℤ))
+
 /-- Under `Rat.IsFactorialDigits`, $d(r) \le r$ for all $r \in \mathbb{N}$. -/
 lemma IsFactorialDigits.apply_natCast_le {d : ℤ →₀ ℕ} (hd : IsFactorialDigits d) (r : ℕ) :
     d (r : ℤ) ≤ r := by simpa using hd.apply_le_natAbs (r : ℤ)
+
 /-- Coordinate $0$ never lies in the support of $d$ when `Rat.IsFactorialDigits` $d$ holds. -/
 lemma IsFactorialDigits.zero_notMem_support {d : ℤ →₀ ℕ} (hd : IsFactorialDigits d) :
     (0 : ℤ) ∉ d.support := by simp [hd.apply_zero]
+
 /-- `Rat.IsFactorialDigits` holds iff $d(0) = 0$, $d(-s) \le s$ ($s \ge 1$), and $d(r) \le r$
 ($r \ge 1$). -/
 lemma isFactorialDigits_iff_zero_and_bounds {d : ℤ →₀ ℕ} :
@@ -122,10 +133,13 @@ lemma isFactorialDigits_iff_zero_and_bounds {d : ℤ →₀ ℕ} :
   · obtain ⟨s, rfl⟩ : ∃ s : ℕ, t = -(s : ℤ) := ⟨t.natAbs, by omega⟩; simpa using hneg s (by omega)
   · simp [h0]
   · obtain ⟨r, rfl⟩ : ∃ r : ℕ, t = (r : ℤ) := ⟨t.natAbs, by omega⟩; simpa using hpos r (by omega)
+
 /-- The zero finitely supported sequence satisfies `Rat.IsFactorialDigits`. -/
 instance instIsFactorialDigitsZero : IsFactorialDigits 0 := ⟨fun _ ↦ Nat.zero_le _⟩
+
 /-- The zero sequence $0 : \mathbb{Z} \to_0 \mathbb{N}$ satisfies `Rat.IsFactorialDigits`. -/
 lemma isFactorialDigits_zero : IsFactorialDigits 0 := inferInstance
+
 /-- Single-coordinate digit sequence at $t$ with digit $c \le |t|$ satisfies
 `Rat.IsFactorialDigits`. -/
 lemma isFactorialDigits_single {t : ℤ} {c : ℕ} (hc : c ≤ t.natAbs) :
@@ -133,29 +147,36 @@ lemma isFactorialDigits_single {t : ℤ} {c : ℕ} (hc : c ≤ t.natAbs) :
   by_cases hx : x = t
   · subst hx; simpa using hc
   · simp [Finsupp.single_eq_of_ne hx]⟩
+
 /-- The single-coordinate sequence at $1$ with digit $1$ satisfies `Rat.IsFactorialDigits`. -/
 lemma isFactorialDigits_single_one_one : IsFactorialDigits (Finsupp.single (1 : ℤ) 1) :=
   isFactorialDigits_single (by decide)
+
 /-- There exists a finitely supported sequence satisfying `Rat.IsFactorialDigits`. -/
 lemma exists_isFactorialDigits : ∃ d : ℤ →₀ ℕ, IsFactorialDigits d :=
   ⟨Finsupp.single 1 1, isFactorialDigits_single_one_one⟩
+
 /-- The single-coordinate sequence at $1$ with digit $2$ violates `Rat.IsFactorialDigits`. -/
 lemma not_isFactorialDigits_single_one_two :
     ¬ IsFactorialDigits (Finsupp.single (1 : ℤ) 2) := fun hd ↦ by
   have h1 := hd.apply_le_natAbs 1; rw [Finsupp.single_eq_same] at h1; omega
+
 /-- There exists a finitely supported sequence violating `Rat.IsFactorialDigits`. -/
 lemma exists_not_isFactorialDigits : ∃ d : ℤ →₀ ℕ, ¬ IsFactorialDigits d :=
   ⟨Finsupp.single 1 2, not_isFactorialDigits_single_one_two⟩
+
 /-- The subtype of two-sided alternating factorial digit sequences is nontrivial. -/
 instance instNontrivialSubtypeIsFactorialDigits :
     Nontrivial {d : ℤ →₀ ℕ // IsFactorialDigits d} :=
   ⟨⟨0, isFactorialDigits_zero⟩, ⟨Finsupp.single 1 1, isFactorialDigits_single_one_one⟩, fun h ↦ by
     have h1 := congr_arg (fun x : {d : ℤ →₀ ℕ // IsFactorialDigits d} ↦ x.1 1) h
     rw [Finsupp.coe_zero, Pi.zero_apply, Finsupp.single_eq_same] at h1; omega⟩
+
 /-- Pointwise sum $d_1 + d_2$ satisfies `Rat.IsFactorialDigits` when $d_1(t) + d_2(t) \le |t|$. -/
 lemma isFactorialDigits_add_of_le {d₁ d₂ : ℤ →₀ ℕ}
     (hle : ∀ t : ℤ, d₁ t + d₂ t ≤ t.natAbs) : IsFactorialDigits (d₁ + d₂) :=
   ⟨fun t ↦ by simpa using hle t⟩
+
 /-- Sum $d_1 + d_2$ of disjoint-support factorial digit sequences satisfies
 `Rat.IsFactorialDigits`. -/
 lemma isFactorialDigits_add_of_disjoint {d₁ d₂ : ℤ →₀ ℕ}
@@ -165,8 +186,10 @@ lemma isFactorialDigits_add_of_disjoint {d₁ d₂ : ℤ →₀ ℕ}
     by_cases ht : t ∈ d₁.support
     · simp [Finsupp.notMem_support_iff.mp (Finset.disjoint_left.mp hd ht), h₁.apply_le_natAbs t]
     · simp [Finsupp.notMem_support_iff.mp ht, h₂.apply_le_natAbs t]
+
 /-- Maximum absolute coordinate $\sup_{t \in \mathrm{supp}(d)} |t|$ of the support of $d$. -/
 def factorialSupportBound (d : ℤ →₀ ℕ) : ℕ := d.support.sup Int.natAbs
+
 /-- Explicit supremum definition of `Rat.factorialSupportBound`. -/
 lemma factorialSupportBound_def (d : ℤ →₀ ℕ) :
     factorialSupportBound d = d.support.sup Int.natAbs := by rfl
@@ -175,6 +198,7 @@ lemma factorialSupportBound_def (d : ℤ →₀ ℕ) :
 @[simp, grind =]
 lemma factorialSupportBound_zero : factorialSupportBound 0 = 0 := by
   simp [factorialSupportBound]
+
 /-- Every $t \in \mathrm{supp}(d)$ satisfies $|t| \le$ `Rat.factorialSupportBound` $d$. -/
 lemma natAbs_le_factorialSupportBound {d : ℤ →₀ ℕ} {t : ℤ} (ht : t ∈ d.support) :
     t.natAbs ≤ factorialSupportBound d := Finset.le_sup ht
@@ -182,6 +206,7 @@ lemma natAbs_le_factorialSupportBound {d : ℤ →₀ ℕ} {t : ℤ} (ht : t ∈
 /-! ### Rational and Integer Evaluations of Digit Sequences -/
 /-- Rational evaluation $\sum_{t \in \mathrm{supp}(d)} d(t) b_t$ along `Rat.factorialBasis`. -/
 def factorialDigitsEval (d : ℤ →₀ ℕ) : ℚ := d.sum fun t c ↦ (c : ℚ) * factorialBasis t
+
 /-- Explicit `Finsupp.sum` definition of `Rat.factorialDigitsEval`. -/
 lemma factorialDigitsEval_def (d : ℤ →₀ ℕ) :
     factorialDigitsEval d = d.sum fun t c ↦ (c : ℚ) * factorialBasis t := by rfl
@@ -190,14 +215,17 @@ lemma factorialDigitsEval_def (d : ℤ →₀ ℕ) :
 @[simp, grind =]
 lemma factorialDigitsEval_zero : factorialDigitsEval 0 = 0 := by
   simp [factorialDigitsEval]
+
 /-- Evaluating `Rat.factorialDigitsEval` at `Finsupp.single t c` gives $c \cdot b_t$. -/
 @[simp, grind =] lemma factorialDigitsEval_single (t : ℤ) (c : ℕ) :
     factorialDigitsEval (Finsupp.single t c) = (c : ℚ) * factorialBasis t := by
   simp [factorialDigitsEval, Finsupp.sum_single_index]
+
 /-- Rational evaluation `Rat.factorialDigitsEval` is additive on $\mathbb{Z} \to_0 \mathbb{N}$. -/
 lemma factorialDigitsEval_add (d₁ d₂ : ℤ →₀ ℕ) :
     factorialDigitsEval (d₁ + d₂) = factorialDigitsEval d₁ + factorialDigitsEval d₂ :=
   Finsupp.sum_add_index' (fun _ ↦ by simp) (fun _ _ _ ↦ by push_cast; ring)
+
 /-- `Rat.factorialDigitsEval` bundled as an additive monoid homomorphism to $\mathbb{Q}$. -/
 def factorialDigitsEvalAddMonoidHom : (ℤ →₀ ℕ) →+ ℚ where
   toFun := factorialDigitsEval
@@ -213,19 +241,23 @@ lemma factorialDigitsEvalAddMonoidHom_def :
 @[simp, grind =]
 lemma factorialDigitsEvalAddMonoidHom_apply (d : ℤ →₀ ℕ) :
     factorialDigitsEvalAddMonoidHom d = factorialDigitsEval d := by rfl
+
 /-- Rational evaluation `Rat.factorialDigitsEval` commutes with finite sums. -/
 lemma factorialDigitsEval_sum {ι : Type*} (s : Finset ι) (f : ι → ℤ →₀ ℕ) :
     factorialDigitsEval (∑ i ∈ s, f i) = ∑ i ∈ s, factorialDigitsEval (f i) := by
   simpa only [factorialDigitsEvalAddMonoidHom_apply] using
     map_sum factorialDigitsEvalAddMonoidHom f s
+
 /-- Rational evaluation `Rat.factorialDigitsEval` commutes with `ℕ`-scalar multiplication. -/
 lemma factorialDigitsEval_nsmul (n : ℕ) (d : ℤ →₀ ℕ) :
     factorialDigitsEval (n • d) = (n : ℚ) * factorialDigitsEval d := by
   simpa only [factorialDigitsEvalAddMonoidHom_apply, nsmul_eq_mul] using
     map_nsmul factorialDigitsEvalAddMonoidHom n d
+
 /-- Fractional-part evaluation $\sum_{t < 0} d(t) b_t$ over the negative support of $d$. -/
 def factorialDigitsEvalNeg (d : ℤ →₀ ℕ) : ℚ :=
   ∑ t ∈ d.support.filter (· < 0), (d t : ℚ) * factorialBasis t
+
 /-- Explicit filtered-sum definition of `Rat.factorialDigitsEvalNeg`. -/
 lemma factorialDigitsEvalNeg_def (d : ℤ →₀ ℕ) :
     factorialDigitsEvalNeg d =
@@ -235,9 +267,11 @@ lemma factorialDigitsEvalNeg_def (d : ℤ →₀ ℕ) :
 @[simp, grind =]
 lemma factorialDigitsEvalNeg_zero : factorialDigitsEvalNeg 0 = 0 := by
   simp [factorialDigitsEvalNeg]
+
 /-- Positive-part rational evaluation $\sum_{t > 0} d(t) b_t$ over the positive support of $d$. -/
 def factorialDigitsEvalPos (d : ℤ →₀ ℕ) : ℚ :=
   ∑ t ∈ d.support.filter (0 < ·), (d t : ℚ) * factorialBasis t
+
 /-- Explicit filtered-sum definition of `Rat.factorialDigitsEvalPos`. -/
 lemma factorialDigitsEvalPos_def (d : ℤ →₀ ℕ) :
     factorialDigitsEvalPos d =
@@ -247,9 +281,11 @@ lemma factorialDigitsEvalPos_def (d : ℤ →₀ ℕ) :
 @[simp, grind =]
 lemma factorialDigitsEvalPos_zero : factorialDigitsEvalPos 0 = 0 := by
   simp [factorialDigitsEvalPos]
+
 /-- Positive-part integer evaluation $\sum_{r \ge 1} d(r) (-1)^{r+1} r!$ of $d$. -/
 def factorialDigitsEvalInt (d : ℤ →₀ ℕ) : ℤ :=
   ∑ t ∈ d.support.filter (0 < ·), (d t : ℤ) * (-1 : ℤ) ^ (t.natAbs + 1) * (t.natAbs.factorial : ℤ)
+
 /-- Explicit filtered-sum definition of `Rat.factorialDigitsEvalInt`. -/
 lemma factorialDigitsEvalInt_def (d : ℤ →₀ ℕ) :
     factorialDigitsEvalInt d = ∑ t ∈ d.support.filter (0 < ·),
@@ -259,6 +295,7 @@ lemma factorialDigitsEvalInt_def (d : ℤ →₀ ℕ) :
 @[simp, grind =]
 lemma factorialDigitsEvalInt_zero : factorialDigitsEvalInt 0 = 0 := by
   simp [factorialDigitsEvalInt]
+
 /-- Every digit-sequence evaluation splits into its negative-support and positive-support sums. -/
 lemma factorialDigitsEval_eq_neg_add_pos (d : ℤ →₀ ℕ) :
     factorialDigitsEval d = factorialDigitsEvalNeg d + factorialDigitsEvalPos d := by
@@ -272,12 +309,14 @@ lemma factorialDigitsEval_eq_neg_add_pos (d : ℤ →₀ ℕ) :
   by_cases h0 : (0 : ℤ) ∈ d.support
   · rw [← Finset.add_sum_erase _ (fun t ↦ (d t : ℚ) * factorialBasis t) h0]; simp
   · rw [Finset.erase_eq_of_notMem h0]
+
 /-- Casting `Rat.factorialDigitsEvalInt` to $\mathbb{Q}$ yields `Rat.factorialDigitsEvalPos`. -/
 @[simp, grind =] lemma cast_factorialDigitsEvalInt (d : ℤ →₀ ℕ) :
     (factorialDigitsEvalInt d : ℚ) = factorialDigitsEvalPos d := by
   rw [factorialDigitsEvalInt_def, factorialDigitsEvalPos_def]; push_cast
   exact Finset.sum_congr rfl fun t ht ↦ by
     rw [factorialBasis_of_pos (mem_filter.mp ht).2, mul_assoc]
+
 private lemma sum_filter_pos_support_eq {d : ℤ →₀ ℕ} {s : Finset ℤ} (hs : d.support ⊆ s) :
     ∑ t ∈ d.support.filter (0 < ·),
         (d t : ℤ) * (-1 : ℤ) ^ (t.natAbs + 1) * (t.natAbs.factorial : ℤ) =
@@ -285,6 +324,7 @@ private lemma sum_filter_pos_support_eq {d : ℤ →₀ ℕ} {s : Finset ℤ} (h
         (d t : ℤ) * (-1 : ℤ) ^ (t.natAbs + 1) * (t.natAbs.factorial : ℤ) :=
   Finset.sum_subset (Finset.filter_subset_filter _ hs) fun t ht hnot ↦ by
     simp [Finsupp.notMem_support_iff.mp fun h ↦ hnot (mem_filter.mpr ⟨h, (mem_filter.mp ht).2⟩)]
+
 /-- Positive-part integer evaluation `Rat.factorialDigitsEvalInt` is additive. -/
 lemma factorialDigitsEvalInt_add (d₁ d₂ : ℤ →₀ ℕ) :
     factorialDigitsEvalInt (d₁ + d₂) = factorialDigitsEvalInt d₁ + factorialDigitsEvalInt d₂ := by
@@ -292,11 +332,13 @@ lemma factorialDigitsEvalInt_add (d₁ d₂ : ℤ →₀ ℕ) :
   rw [Finsupp.support_add_eq_union, sum_filter_pos_support_eq subset_union_left,
     sum_filter_pos_support_eq subset_union_right, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp only [Finsupp.coe_add, Pi.add_apply]; push_cast; ring
+
 /-- Positive-part rational evaluation `Rat.factorialDigitsEvalPos` is additive. -/
 lemma factorialDigitsEvalPos_add (d₁ d₂ : ℤ →₀ ℕ) :
     factorialDigitsEvalPos (d₁ + d₂) = factorialDigitsEvalPos d₁ + factorialDigitsEvalPos d₂ := by
   rw [← cast_factorialDigitsEvalInt, ← cast_factorialDigitsEvalInt, ← cast_factorialDigitsEvalInt,
     factorialDigitsEvalInt_add, Int.cast_add]
+
 /-- Negative-part rational evaluation `Rat.factorialDigitsEvalNeg` is additive. -/
 lemma factorialDigitsEvalNeg_add (d₁ d₂ : ℤ →₀ ℕ) :
     factorialDigitsEvalNeg (d₁ + d₂) = factorialDigitsEvalNeg d₁ + factorialDigitsEvalNeg d₂ := by
@@ -319,6 +361,7 @@ lemma factorialDigitsEvalNeg_eq_sum_Icc {d : ℤ →₀ ℕ} {S : ℕ}
   · intro _ hmem htnot; rcases mem_image.mp hmem with ⟨s, hs, rfl⟩
     simp [show d (-(s : ℤ)) = 0 by
       have := (mem_Icc.mp hs).1; simp only [mem_filter, Finsupp.mem_support_iff] at htnot; omega]
+
 /-- Finite-interval formula for `Rat.factorialDigitsEvalNeg` when `factorialSupportBound d ≤ S`. -/
 lemma factorialDigitsEvalNeg_eq_sum_Icc_of_factorialSupportBound_le {d : ℤ →₀ ℕ} {S : ℕ}
     (hS : factorialSupportBound d ≤ S) :
@@ -341,6 +384,7 @@ lemma factorialDigitsEvalInt_eq_sum_Icc {d : ℤ →₀ ℕ} {R : ℕ}
   · intro _ hmem htnot; rcases mem_image.mp hmem with ⟨r, hr, rfl⟩
     simp [show d (r : ℤ) = 0 by
       have := (mem_Icc.mp hr).1; simp only [mem_filter, Finsupp.mem_support_iff] at htnot; omega]
+
 /-- Finite-interval formula for `Rat.factorialDigitsEvalInt` when `factorialSupportBound d ≤ R`. -/
 lemma factorialDigitsEvalInt_eq_sum_Icc_of_factorialSupportBound_le {d : ℤ →₀ ℕ} {R : ℕ}
     (hR : factorialSupportBound d ≤ R) :
@@ -356,6 +400,7 @@ lemma factorialDigitsEvalPos_eq_sum_Icc {d : ℤ →₀ ℕ} {R : ℕ}
       ∑ r ∈ Icc 1 R, (d (r : ℤ) : ℚ) * ((-1 : ℚ) ^ (r + 1) * (r.factorial : ℚ)) := by
   rw [← cast_factorialDigitsEvalInt, factorialDigitsEvalInt_eq_sum_Icc hR]; push_cast
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Finite-interval expansion formula for `Rat.factorialDigitsEval` on $[-S, -1] \cup [1, R]$. -/
 lemma factorialDigitsEval_eq_sum_Icc_add_sum_Icc {d : ℤ →₀ ℕ} {S R : ℕ}
     (hS : ∀ t ∈ d.support, t < 0 → -(S : ℤ) ≤ t) (hR : ∀ t ∈ d.support, 0 < t → t ≤ (R : ℤ)) :
@@ -381,6 +426,7 @@ theorem div_factorial_succ_eq_sub (s : ℕ) :
   have hs0 : (s.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero s)
   have hs1 : ((s + 1 : ℕ) : K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero s)
   rw [Nat.factorial_succ, Nat.cast_mul]; field_simp; push_cast; ring
+
 /-- In any characteristic-zero field $K$, $\sum_{s=a}^b s / (s + 1)! = 1 / a! - 1 / (b + 1)!$
 whenever $a \le b + 1$. -/
 theorem sum_Icc_div_factorial_succ {a b : ℕ} (hab : a ≤ b + 1) :
@@ -403,10 +449,12 @@ private lemma abs_sub_neg_term_le_div_factorial {c₁ c₂ s : ℕ} (h₁ : c₁
   exact div_le_div_of_nonneg_right (abs_le.mpr
     ⟨by linarith [Nat.cast_nonneg (α := ℚ) c₁, (Nat.cast_le (α := ℚ)).mpr h₂],
       by linarith [Nat.cast_nonneg (α := ℚ) c₂, (Nat.cast_le (α := ℚ)).mpr h₁]⟩) hf0.le
+
 /-- For $c \le s$, $|c \cdot (-1)^s / (s + 1)!| \le s / (s + 1)!$ in $\mathbb{Q}$. -/
 lemma abs_neg_term_le_div_factorial {c s : ℕ} (hcs : c ≤ s) :
     |(c : ℚ) * ((-1 : ℚ) ^ s / ((s + 1).factorial : ℚ))| ≤ (s : ℚ) / ((s + 1).factorial : ℚ) := by
   simpa using abs_sub_neg_term_le_div_factorial hcs (Nat.zero_le s)
+
 private lemma factorialDigitsEvalNeg_sub_eq_sum_Icc {d₁ d₂ : ℤ →₀ ℕ} {M : ℕ}
     (h₁ : factorialSupportBound d₁ ≤ M) (h₂ : factorialSupportBound d₂ ≤ M) :
     factorialDigitsEvalNeg d₁ - factorialDigitsEvalNeg d₂ =
@@ -415,6 +463,7 @@ private lemma factorialDigitsEvalNeg_sub_eq_sum_Icc {d₁ d₂ : ℤ →₀ ℕ}
   rw [factorialDigitsEvalNeg_eq_sum_Icc_of_factorialSupportBound_le h₁,
     factorialDigitsEvalNeg_eq_sum_Icc_of_factorialSupportBound_le h₂, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ (sub_mul _ _ _).symm
+
 /-- Every factorial digit sequence $d$ satisfies $-2 / 3 <$ `Rat.factorialDigitsEvalNeg` $d$. -/
 theorem neg_two_div_three_lt_factorialDigitsEvalNeg {d : ℤ →₀ ℕ} (hd : IsFactorialDigits d) :
     (-2 / 3 : ℚ) < factorialDigitsEvalNeg d := by
@@ -436,6 +485,7 @@ theorem neg_two_div_three_lt_factorialDigitsEvalNeg {d : ℤ →₀ ℕ} (hd : I
       neg_le_of_abs_le (abs_neg_term_le_div_factorial (hd.apply_neg_le s))
   rw [show (Nat.factorial 3 : ℚ) = 6 from rfl] at htail
   linarith [show (0 : ℚ) < 1 / ((K + 1).factorial : ℚ) by positivity]
+
 /-- Every factorial digit sequence $d$ satisfies `Rat.factorialDigitsEvalNeg` $d < 1 / 2$. -/
 theorem factorialDigitsEvalNeg_lt_one_div_two {d : ℤ →₀ ℕ} (hd : IsFactorialDigits d) :
     factorialDigitsEvalNeg d < (1 / 2 : ℚ) := by
@@ -452,11 +502,13 @@ theorem factorialDigitsEvalNeg_lt_one_div_two {d : ℤ →₀ ℕ} (hd : IsFacto
       le_of_abs_le (abs_neg_term_le_div_factorial (hd.apply_neg_le s))
   rw [show (Nat.factorial 2 : ℚ) = 2 from rfl] at htail
   linarith [show (0 : ℚ) < 1 / ((K + 1).factorial : ℚ) by positivity]
+
 /-- Every factorial digit sequence $d$ satisfies $|$`Rat.factorialDigitsEvalNeg` $d| < 1$. -/
 theorem abs_factorialDigitsEvalNeg_lt_one {d : ℤ →₀ ℕ} (hd : IsFactorialDigits d) :
     |factorialDigitsEvalNeg d| < 1 :=
   abs_lt.mpr ⟨by linarith [neg_two_div_three_lt_factorialDigitsEvalNeg hd],
     by linarith [factorialDigitsEvalNeg_lt_one_div_two hd]⟩
+
 /-- Pairwise differences of negative-part evaluations of factorial digit sequences satisfy
 $|\mathrm{eval}^-(d_1) - \mathrm{eval}^-(d_2)| < 1$. -/
 theorem abs_factorialDigitsEvalNeg_sub_lt_one {d₁ d₂ : ℤ →₀ ℕ}
@@ -469,6 +521,7 @@ theorem abs_factorialDigitsEvalNeg_sub_lt_one {d₁ d₂ : ℤ →₀ ℕ}
   rw [sum_Icc_div_factorial_succ (by omega : 1 ≤ M + 1),
     show (Nat.factorial 1 : ℚ) = 1 from rfl] at h1
   linarith [show (0 : ℚ) < 1 / ((M + 1).factorial : ℚ) by positivity]
+
 /-- If two factorial digit sequences have fractional sums differing by an integer, then all of
 their negative-index digits coincide. -/
 theorem eq_neg_of_factorialDigitsEvalNeg_sub_eq_intCast {d₁ d₂ : ℤ →₀ ℕ} {z : ℤ}
@@ -510,6 +563,7 @@ theorem eq_neg_of_factorialDigitsEvalNeg_sub_eq_intCast {d₁ d₂ : ℤ →₀ 
     rw [sum_Icc_div_factorial_succ (by omega : s₀ + 1 ≤ M + 1)] at h1
     linarith [show (0 : ℚ) < 1 / ((M + 1).factorial : ℚ) by positivity]
   rw [head_eq] at hhead_ge; exact not_lt_of_ge hhead_ge htail_lt
+
 private lemma eq_zero_of_factorial_dvd_alt_sum {f : ℕ → ℤ} {M R : ℕ}
     (hf : ∀ r : ℕ, 1 ≤ r → (f r).natAbs ≤ r) (hMR : M ≤ R + 1)
     (hdvd : (M.factorial : ℤ) ∣ ∑ r ∈ Icc 1 R, f r * (-1 : ℤ) ^ (r + 1) * (r.factorial : ℤ)) :
@@ -535,6 +589,7 @@ private lemma eq_zero_of_factorial_dvd_alt_sum {f : ℕ → ℤ} {M R : ℕ}
   rw [Int.natAbs_natCast, Int.natAbs_mul] at habs
   have := Nat.le_of_dvd (Int.natAbs_pos.mpr hr₀ne) (by simpa using habs : r₀ + 1 ∣ (f r₀).natAbs)
   have := hf r₀ hr₀1; omega
+
 /-- For every factorial digit sequence $d$ and $M \in \mathbb{N}$, $M!$ divides
 `Rat.factorialDigitsEvalInt` $d$ iff $d(r) = 0$ for all $1 \le r < M$. -/
 theorem factorial_dvd_factorialDigitsEvalInt_iff {d : ℤ →₀ ℕ} (hd : IsFactorialDigits d) (M : ℕ) :
@@ -548,6 +603,7 @@ theorem factorial_dvd_factorialDigitsEvalInt_iff {d : ℤ →₀ ℕ} (hd : IsFa
   · rcases lt_or_ge r M with hlt | hge
     · simp [hzero r (mem_Icc.mp hr).1 hlt]
     · exact dvd_mul_of_dvd_right (Int.natCast_dvd_natCast.mpr (Nat.factorial_dvd_factorial hge)) _
+
 /-- Two factorial digit sequences with equal integer-part evaluation agree on positive indices. -/
 theorem eq_pos_of_factorialDigitsEvalInt_eq {d₁ d₂ : ℤ →₀ ℕ}
     (hd₁ : IsFactorialDigits d₁) (hd₂ : IsFactorialDigits d₂)
@@ -570,6 +626,7 @@ theorem eq_pos_of_factorialDigitsEvalInt_eq {d₁ d₂ : ℤ →₀ ℕ}
     (le_refl (R + 1)) hdvd r₀ hr₀1
     (by have := le_max_left r₀ (max (factorialSupportBound d₁) (factorialSupportBound d₂)); omega)
   omega
+
 /-- Factorial digit sequences are uniquely determined by `Rat.factorialDigitsEval`. -/
 theorem IsFactorialDigits.eq_of_factorialDigitsEval_eq {d₁ d₂ : ℤ →₀ ℕ}
     (hd₁ : IsFactorialDigits d₁) (hd₂ : IsFactorialDigits d₂)
@@ -595,12 +652,14 @@ private lemma rat_mul_ediv_add_toNat_emod (x : ℤ) {b : ℤ} (hb : 0 < b) :
     (b : ℚ) * ((x / b : ℤ) : ℚ) + ((x % b).toNat : ℚ) = (x : ℚ) := by
   exact_mod_cast (by rw [Int.toNat_of_nonneg (Int.emod_nonneg x hb.ne'), Int.mul_ediv_add_emod] :
     b * (x / b) + ((x % b).toNat : ℤ) = x)
+
 private noncomputable def extractNegFactorialDigits : ℕ → ℤ → (ℤ →₀ ℕ) × ℤ
   | 0, v => (0, v)
   | m + 1, v =>
     let b : ℤ := ((m + 2 : ℕ) : ℤ)
     let res := extractNegFactorialDigits m (-(v / b))
     (Finsupp.single (-((m + 1 : ℕ) : ℤ)) (v % b).toNat + res.1, res.2)
+
 private lemma mem_support_extractNegFactorialDigits :
     ∀ (s : ℕ) (v : ℤ) {t : ℤ},
       t ∈ (extractNegFactorialDigits s v).1.support → -(s : ℤ) ≤ t ∧ t < 0
@@ -610,6 +669,7 @@ private lemma mem_support_extractNegFactorialDigits :
     rcases ht with hsingle | htail
     · have := mem_singleton.mp (Finsupp.support_single_subset hsingle); omega
     · have := mem_support_extractNegFactorialDigits m _ htail; omega
+
 private lemma isFactorialDigits_extractNegFactorialDigits :
     ∀ (s : ℕ) (v : ℤ), IsFactorialDigits (extractNegFactorialDigits s v).1
   | 0, _ => isFactorialDigits_zero
@@ -620,6 +680,7 @@ private lemma isFactorialDigits_extractNegFactorialDigits :
       (isFactorialDigits_extractNegFactorialDigits m _) (Finset.disjoint_left.mpr fun _ h1 h2 ↦ by
         have := mem_singleton.mp (Finsupp.support_single_subset h1)
         have := mem_support_extractNegFactorialDigits m _ h2; omega)
+
 private lemma factorialDigitsEval_extractNegFactorialDigits :
     ∀ (s : ℕ) (v : ℤ), factorialDigitsEval (extractNegFactorialDigits s v).1 +
       ((extractNegFactorialDigits s v).2 : ℚ) = (-1 : ℚ) ^ s * (v : ℚ) / ((s + 1).factorial : ℚ)
@@ -634,11 +695,13 @@ private lemma factorialDigitsEval_extractNegFactorialDigits :
     rw [Nat.factorial_succ (m + 1), Nat.cast_mul,
       ← rat_mul_ediv_add_toNat_emod v (by omega : 0 < b), pow_succ]
     dsimp only [b]; push_cast; field_simp; ring
+
 private noncomputable def extractPosFactorialDigits (r : ℕ) : ℕ → ℤ → ℤ →₀ ℕ
   | 0, _ => 0
   | fuel + 1, x =>
     let b : ℤ := ((r + 1 : ℕ) : ℤ)
     Finsupp.single (r : ℤ) (x % b).toNat + extractPosFactorialDigits (r + 1) fuel (-(x / b))
+
 private lemma mem_support_extractPosFactorialDigits :
     ∀ (fuel r : ℕ) (x : ℤ) {t : ℤ}, t ∈ (extractPosFactorialDigits r fuel x).support → (r : ℤ) ≤ t
   | 0, _, _, _, ht => by simp [extractPosFactorialDigits] at ht
@@ -647,6 +710,7 @@ private lemma mem_support_extractPosFactorialDigits :
     rcases ht with hsingle | htail
     · have := mem_singleton.mp (Finsupp.support_single_subset hsingle); omega
     · have := mem_support_extractPosFactorialDigits fuel (r + 1) _ htail; omega
+
 private lemma isFactorialDigits_extractPosFactorialDigits :
     ∀ (fuel r : ℕ) (x : ℤ), IsFactorialDigits (extractPosFactorialDigits r fuel x)
   | 0, _, _ => isFactorialDigits_zero
@@ -658,9 +722,12 @@ private lemma isFactorialDigits_extractPosFactorialDigits :
       (Finset.disjoint_left.mpr fun _ h1 h2 ↦ by
         have := mem_singleton.mp (Finsupp.support_single_subset h1)
         have := mem_support_extractPosFactorialDigits fuel (r + 1) _ h2; omega)
+
 private def posCarryPotential (x : ℤ) : ℕ := if x ≤ 0 then 2 * x.natAbs else 2 * x.natAbs - 1
+
 private lemma posCarryPotential_le_two_mul_natAbs (x : ℤ) :
     posCarryPotential x ≤ 2 * x.natAbs := by dsimp only [posCarryPotential]; split_ifs <;> omega
+
 private lemma posCarryPotential_step {r : ℕ} (hr : 1 ≤ r) {x : ℤ} (hx : x ≠ 0) :
     posCarryPotential (-(x / ((r + 1 : ℕ) : ℤ))) + 1 ≤ posCarryPotential x := by
   set b : ℤ := ((r + 1 : ℕ) : ℤ); set q₀ : ℤ := x / b
@@ -675,6 +742,7 @@ private lemma posCarryPotential_step {r : ℕ} (hr : 1 ≤ r) {x : ℤ} (hx : x 
   · have hq0_nonneg : 0 ≤ q₀ := by nlinarith
     have hq0_lt : q₀ < x := by nlinarith
     dsimp only [posCarryPotential]; split_ifs <;> omega
+
 private lemma factorialDigitsEval_extractPosFactorialDigits :
     ∀ (fuel r : ℕ), 1 ≤ r → ∀ (x : ℤ), posCarryPotential x ≤ fuel →
       factorialDigitsEval (extractPosFactorialDigits r fuel x) = (x : ℚ) * factorialBasis (r : ℤ)
@@ -693,9 +761,11 @@ private lemma factorialDigitsEval_extractPosFactorialDigits :
       Nat.factorial_succ, Nat.cast_mul, pow_succ (-1 : ℚ) (r + 1),
       ← rat_mul_ediv_add_toNat_emod x (by omega : 0 < b)]
     dsimp only [b]; push_cast; ring
+
 private noncomputable def extractFactorialDigitsAux (s : ℕ) (u : ℤ) : ℤ →₀ ℕ :=
   let negPart := extractNegFactorialDigits s ((-1 : ℤ) ^ s * u)
   negPart.1 + extractPosFactorialDigits 1 (2 * negPart.2.natAbs) negPart.2
+
 private lemma isFactorialDigits_extractFactorialDigitsAux (s : ℕ) (u : ℤ) :
     IsFactorialDigits (extractFactorialDigitsAux s u) :=
   isFactorialDigits_add_of_disjoint (isFactorialDigits_extractNegFactorialDigits _ _)
@@ -703,6 +773,7 @@ private lemma isFactorialDigits_extractFactorialDigitsAux (s : ℕ) (u : ℤ) :
     (Finset.disjoint_left.mpr fun _ h1 h2 ↦ by
       have := (mem_support_extractNegFactorialDigits s _ h1).2
       have := mem_support_extractPosFactorialDigits _ 1 _ h2; omega)
+
 private lemma factorialDigitsEval_extractFactorialDigitsAux (s : ℕ) (u : ℤ) :
     factorialDigitsEval (extractFactorialDigitsAux s u) = (u : ℚ) / ((s + 1).factorial : ℚ) := by
   dsimp only [extractFactorialDigitsAux]
@@ -714,33 +785,42 @@ private lemma factorialDigitsEval_extractFactorialDigitsAux (s : ℕ) (u : ℤ) 
     factorialDigitsEval_extractNegFactorialDigits s ((-1 : ℤ) ^ s * u)]
   have hsq : (-1 : ℚ) ^ s * (-1 : ℚ) ^ s = 1 := by rw [← pow_add, Even.neg_one_pow ⟨s, rfl⟩]
   push_cast; rw [← mul_assoc, hsq, one_mul]
+
 private lemma neg_le_of_mem_support_extractFactorialDigitsAux {s : ℕ} {u : ℤ} {t : ℤ}
     (ht : t ∈ (extractFactorialDigitsAux s u).support) (hlt : t < 0) : -(s : ℤ) ≤ t := by
   dsimp only [extractFactorialDigitsAux] at ht; rw [Finsupp.support_add_eq_union, mem_union] at ht
   rcases ht with hneg | hpos
   · exact (mem_support_extractNegFactorialDigits s _ hneg).1
   · have := mem_support_extractPosFactorialDigits _ 1 _ hpos; omega
+
 /-- Canonical two-sided alternating factorial digit sequence of $q \in \mathbb{Q}$. -/
 noncomputable def factorialDigits (q : ℚ) : ℤ →₀ ℕ :=
   extractFactorialDigitsAux (q.den - 1) (q.num * ((q.den - 1).factorial : ℤ))
+
 /-- Typeclass instance witnessing that `Rat.factorialDigits` satisfies `Rat.IsFactorialDigits`. -/
 instance instIsFactorialDigitsFactorialDigits (q : ℚ) : IsFactorialDigits q.factorialDigits :=
   isFactorialDigits_extractFactorialDigitsAux _ _
+
 /-- For every $q \in \mathbb{Q}$, `Rat.factorialDigits` satisfies `Rat.IsFactorialDigits`. -/
 theorem isFactorialDigits_factorialDigits (q : ℚ) : IsFactorialDigits q.factorialDigits :=
   inferInstance
+
 /-- The canonical factorial digit of any $q \in \mathbb{Q}$ at coordinate $0$ is $0$. -/
 @[simp, grind =] lemma factorialDigits_zero_apply (q : ℚ) : q.factorialDigits 0 = 0 :=
   (isFactorialDigits_factorialDigits q).apply_zero
+
 /-- Every canonical factorial digit $d_q(t)$ is bounded by $|t|$. -/
 lemma factorialDigits_le_natAbs (q : ℚ) (t : ℤ) : q.factorialDigits t ≤ t.natAbs :=
   (isFactorialDigits_factorialDigits q).apply_le_natAbs t
+
 /-- For every $q \in \mathbb{Q}$ and $s \in \mathbb{N}$, $d_q(-s) \le s$. -/
 lemma factorialDigits_neg_natCast_le (q : ℚ) (s : ℕ) : q.factorialDigits (-(s : ℤ)) ≤ s :=
   (isFactorialDigits_factorialDigits q).apply_neg_le s
+
 /-- For every $q \in \mathbb{Q}$ and $r \in \mathbb{N}$, $d_q(r) \le r$. -/
 lemma factorialDigits_natCast_le (q : ℚ) (r : ℕ) : q.factorialDigits (r : ℤ) ≤ r :=
   (isFactorialDigits_factorialDigits q).apply_natCast_le r
+
 /-- Every $q \in \mathbb{Q}$ equals `Rat.factorialDigitsEval` of `Rat.factorialDigits` $q$. -/
 @[simp, grind =] theorem factorialDigitsEval_factorialDigits (q : ℚ) :
     factorialDigitsEval q.factorialDigits = q := by
@@ -750,16 +830,19 @@ lemma factorialDigits_natCast_le (q : ℚ) (r : ℕ) : q.factorialDigits (r : �
   have hsf0 : (s.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero s)
   rw [Nat.factorial_succ, hs_succ, Nat.cast_mul]; push_cast
   rw [mul_div_mul_right _ _ hsf0]; exact q.num_div_den
+
 /-- Any factorial digit sequence evaluating to $q$ equals `Rat.factorialDigits` $q$. -/
 theorem factorialDigits_of_isFactorialDigits {d : ℤ →₀ ℕ} {q : ℚ}
     (hd : IsFactorialDigits d) (hq : factorialDigitsEval d = q) : q.factorialDigits = d :=
   (isFactorialDigits_factorialDigits q).eq_of_factorialDigitsEval_eq hd
     (by rw [factorialDigitsEval_factorialDigits, hq])
+
 /-- Every $q \in \mathbb{Q}$ admits a unique factorial digit sequence evaluating to $q$. -/
 theorem existsUnique_isFactorialDigits (q : ℚ) :
     ∃! d : ℤ →₀ ℕ, IsFactorialDigits d ∧ factorialDigitsEval d = q :=
   ⟨q.factorialDigits, ⟨isFactorialDigits_factorialDigits q, factorialDigitsEval_factorialDigits q⟩,
     fun _ ⟨hd, hq⟩ ↦ (factorialDigits_of_isFactorialDigits hd hq).symm⟩
+
 /-- Canonical bijection (`Equiv`) between alternating factorial digit sequences and $\mathbb{Q}$. -/
 noncomputable def factorialDigitsEquiv : {d : ℤ →₀ ℕ // IsFactorialDigits d} ≃ ℚ where
   toFun d := factorialDigitsEval d.1
@@ -773,9 +856,11 @@ lemma factorialDigitsEquiv_def :
       fun q ↦ ⟨q.factorialDigits, isFactorialDigits_factorialDigits q⟩,
       fun d ↦ Subtype.ext (factorialDigits_of_isFactorialDigits d.2 rfl),
       factorialDigitsEval_factorialDigits⟩ := by rfl
+
 /-- Applying `Rat.factorialDigitsEquiv` evaluates the underlying factorial digit sequence. -/
 @[simp, grind =] lemma factorialDigitsEquiv_apply (d : {d : ℤ →₀ ℕ // IsFactorialDigits d}) :
     factorialDigitsEquiv d = factorialDigitsEval d.1 := by rfl
+
 /-- Applying `Rat.factorialDigitsEquiv.symm` extracts `Rat.factorialDigits`. -/
 @[simp, grind =] lemma factorialDigitsEquiv_symm_apply (q : ℚ) :
     (factorialDigitsEquiv.symm q).1 = q.factorialDigits := by rfl
@@ -783,14 +868,19 @@ lemma factorialDigitsEquiv_def :
 /-! ### Support Domains and Denominator Divisibility Characterizations -/
 /-- Full factorial support $\mathrm{dom}(q) = \{t \in \mathbb{Z} \mid d_q(t) \ne 0\}$ of $q$. -/
 noncomputable def factorialDom (q : ℚ) : Finset ℤ := q.factorialDigits.support
+
 /-- Explicit `Finsupp.support` definition of `Rat.factorialDom`. -/
 lemma factorialDom_def (q : ℚ) : q.factorialDom = q.factorialDigits.support := by rfl
+
 /-- Negative factorial support $\mathrm{dom}^-(q) = \{t \in \mathrm{dom}(q) \mid t < 0\}$. -/
 noncomputable def factorialDomNeg (q : ℚ) : Finset ℤ := q.factorialDom.filter (· < 0)
+
 /-- Explicit filtered definition of `Rat.factorialDomNeg`. -/
 lemma factorialDomNeg_def (q : ℚ) : q.factorialDomNeg = q.factorialDom.filter (· < 0) := by rfl
+
 /-- Positive factorial support $\mathrm{dom}^+(q) = \{t \in \mathrm{dom}(q) \mid t > 0\}$. -/
 noncomputable def factorialDomPos (q : ℚ) : Finset ℤ := q.factorialDom.filter (0 < ·)
+
 /-- Explicit filtered definition of `Rat.factorialDomPos`. -/
 lemma factorialDomPos_def (q : ℚ) : q.factorialDomPos = q.factorialDom.filter (0 < ·) := by rfl
 
@@ -808,9 +898,11 @@ lemma mem_factorialDomNeg {q : ℚ} {t : ℤ} :
 @[simp, grind =]
 lemma mem_factorialDomPos {q : ℚ} {t : ℤ} :
     t ∈ q.factorialDomPos ↔ t ∈ q.factorialDom ∧ 0 < t := Finset.mem_filter
+
 /-- Coordinate $0$ never lies in $\mathrm{dom}(q)$ for any $q \in \mathbb{Q}$. -/
 lemma zero_notMem_factorialDom (q : ℚ) : (0 : ℤ) ∉ q.factorialDom :=
   (isFactorialDigits_factorialDigits q).zero_notMem_support
+
 /-- For every $q \in \mathbb{Q}$, $\mathrm{dom}(q) = \mathrm{dom}^-(q) \cup \mathrm{dom}^+(q)$. -/
 theorem factorialDom_eq_union (q : ℚ) :
     q.factorialDom = q.factorialDomNeg ∪ q.factorialDomPos := by
@@ -818,30 +910,38 @@ theorem factorialDom_eq_union (q : ℚ) :
   exact ⟨fun ht ↦ (lt_or_gt_of_ne fun h0 : t = 0 ↦ zero_notMem_factorialDom q (h0 ▸ ht)).imp
       (fun hlt ↦ ⟨ht, hlt⟩) (fun hgt ↦ ⟨ht, hgt⟩),
     by rintro (⟨ht, _⟩ | ⟨ht, _⟩) <;> exact ht⟩
+
 /-- For every $q \in \mathbb{Q}$, $\mathrm{dom}^-(q)$ and $\mathrm{dom}^+(q)$ are disjoint. -/
 theorem disjoint_factorialDomNeg_factorialDomPos (q : ℚ) :
     Disjoint q.factorialDomNeg q.factorialDomPos :=
   Finset.disjoint_left.mpr fun _ h1 h2 ↦ by
     rw [mem_factorialDomNeg] at h1; rw [mem_factorialDomPos] at h2; omega
+
 /-- The canonical factorial digit sequence of $0 \in \mathbb{Q}$ is $0$. -/
 @[simp, grind =] theorem zero_factorialDigits : (0 : ℚ).factorialDigits = 0 :=
   factorialDigits_of_isFactorialDigits isFactorialDigits_zero factorialDigitsEval_zero
+
 /-- The full factorial support $\mathrm{dom}(0)$ is empty. -/
 @[simp, grind =] lemma zero_factorialDom : (0 : ℚ).factorialDom = ∅ := by simp [factorialDom]
+
 /-- The negative factorial support $\mathrm{dom}^-(0)$ is empty. -/
 @[simp, grind =] lemma zero_factorialDomNeg : (0 : ℚ).factorialDomNeg = ∅ := by
   simp [factorialDomNeg]
+
 /-- The positive factorial support $\mathrm{dom}^+(0)$ is empty. -/
 @[simp, grind =] lemma zero_factorialDomPos : (0 : ℚ).factorialDomPos = ∅ := by
   simp [factorialDomPos]
+
 /-- A rational $q \in \mathbb{Q}$ has empty factorial support $\mathrm{dom}(q)$ iff $q = 0$. -/
 @[simp, grind =] theorem factorialDom_eq_empty {q : ℚ} : q.factorialDom = ∅ ↔ q = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ zero_factorialDom⟩
   rw [← factorialDigitsEval_factorialDigits q, Finsupp.support_eq_empty.mp h,
     factorialDigitsEval_zero]
+
 /-- The factorial support $\mathrm{dom}(q)$ is nonempty if and only if $q \ne 0$. -/
 lemma factorialDom_nonempty_iff {q : ℚ} : q.factorialDom.Nonempty ↔ q ≠ 0 := by
   rw [Finset.nonempty_iff_ne_empty, not_iff_not, factorialDom_eq_empty]
+
 /-- Every $q \in \mathbb{Q}$ splits as the sum of its expansions on $\mathrm{dom}^-(q)$ and
 $\mathrm{dom}^+(q)$. -/
 theorem eq_sum_factorialDomNeg_add_sum_factorialDomPos (q : ℚ) :
@@ -849,6 +949,7 @@ theorem eq_sum_factorialDomNeg_add_sum_factorialDomPos (q : ℚ) :
       ∑ t ∈ q.factorialDomPos, (q.factorialDigits t : ℚ) * factorialBasis t := by
   conv_lhs => rw [← factorialDigitsEval_factorialDigits q]
   exact factorialDigitsEval_eq_neg_add_pos q.factorialDigits
+
 /-- Expansion of $q \in \mathbb{Q}$ over $\{1, \dots, S\}$ and $\mathrm{dom}^+(q)$ when
 $\mathrm{dom}^-(q) \subseteq [-S, -1]$. -/
 theorem eq_sum_Icc_neg_add_sum_factorialDomPos {q : ℚ} {S : ℕ}
@@ -859,6 +960,7 @@ theorem eq_sum_Icc_neg_add_sum_factorialDomPos {q : ℚ} {S : ℕ}
   conv_lhs => rw [eq_sum_factorialDomNeg_add_sum_factorialDomPos q]
   rw [factorialDomNeg_def, factorialDom_def, ← factorialDigitsEvalNeg_def,
     factorialDigitsEvalNeg_eq_sum_Icc fun t ht hlt ↦ hS t (mem_factorialDomNeg.mpr ⟨ht, hlt⟩)]
+
 /-- Expansion of $q \in \mathbb{Q}$ over $\{1, \dots, S\}$ and $\{1, \dots, R\}$ when
 $\mathrm{dom}^-(q) \subseteq [-S, -1]$ and $\mathrm{dom}^+(q) \subseteq [1, R]$. -/
 theorem eq_sum_Icc_neg_add_sum_Icc_pos {q : ℚ} {S R : ℕ}
@@ -870,6 +972,7 @@ theorem eq_sum_Icc_neg_add_sum_Icc_pos {q : ℚ} {S R : ℕ}
           ((-1 : ℚ) ^ (r + 1) * (r.factorial : ℚ)) := by
   conv_lhs => rw [← factorialDigitsEval_factorialDigits q]
   exact factorialDigitsEval_eq_sum_Icc_add_sum_Icc hS hR
+
 /-- The integer-part evaluation of $q$ vanishes if and only if $\mathrm{dom}^+(q) = \emptyset$. -/
 theorem factorialDigitsEvalInt_factorialDigits_eq_zero_iff {q : ℚ} :
     factorialDigitsEvalInt q.factorialDigits = 0 ↔ q.factorialDomPos = ∅ := by
@@ -881,10 +984,12 @@ theorem factorialDigitsEvalInt_factorialDigits_eq_zero_iff {q : ℚ} :
     exact hne (by simpa using hpos r (by omega))
   · rw [factorialDigitsEvalInt_def]
     have hfilt : q.factorialDigits.support.filter (0 < ·) = ∅ := hemp; rw [hfilt, Finset.sum_empty]
+
 /-- The integer-part evaluation of $q$ is nonzero if and only if $\mathrm{dom}^+(q)$ is nonempty. -/
 theorem factorialDigitsEvalInt_factorialDigits_ne_zero_iff {q : ℚ} :
     factorialDigitsEvalInt q.factorialDigits ≠ 0 ↔ q.factorialDomPos.Nonempty := by
   rw [Finset.nonempty_iff_ne_empty, not_iff_not, factorialDigitsEvalInt_factorialDigits_eq_zero_iff]
+
 /-- Whenever $\mathrm{dom}^-(q) = \emptyset$, $q$ equals the cast of its integer-part evaluation. -/
 lemma eq_factorialDigitsEvalInt_of_factorialDomNeg_eq_empty {q : ℚ} (hq : q.factorialDomNeg = ∅) :
     (factorialDigitsEvalInt q.factorialDigits : ℚ) = q := by
@@ -893,6 +998,7 @@ lemma eq_factorialDigitsEvalInt_of_factorialDomNeg_eq_empty {q : ℚ} (hq : q.fa
     have hfilt : q.factorialDigits.support.filter (· < 0) = ∅ := hq; rw [hfilt, Finset.sum_empty]
   conv_rhs => rw [← factorialDigitsEval_factorialDigits q]
   rw [factorialDigitsEval_eq_neg_add_pos, hneg0, zero_add, cast_factorialDigitsEvalInt]
+
 /-- For every $q \in \mathbb{Q}$, $\mathrm{dom}^-(q) = \emptyset$ if and only if `q.den = 1`. -/
 @[simp, grind =] theorem factorialDomNeg_eq_empty {q : ℚ} : q.factorialDomNeg = ∅ ↔ q.den = 1 := by
   refine ⟨fun hemp ↦ ?_, fun hden ↦ ?_⟩
@@ -900,17 +1006,21 @@ lemma eq_factorialDigitsEvalInt_of_factorialDomNeg_eq_empty {q : ℚ} (hq : q.fa
   · ext t; simp only [mem_factorialDomNeg, notMem_empty, iff_false, not_and]; intro hmem hlt
     have hs0 : q.den - 1 = 0 := by omega
     have hge := neg_le_of_mem_support_extractFactorialDigitsAux hmem hlt; omega
+
 /-- The negative factorial support $\mathrm{dom}^-(z)$ of any integer $z$ is empty. -/
 @[simp, grind =] lemma factorialDomNeg_intCast (z : ℤ) : (z : ℚ).factorialDomNeg = ∅ :=
   factorialDomNeg_eq_empty.mpr (Rat.den_intCast z)
+
 /-- For every $q \in \mathbb{Q}$, $\mathrm{dom}^-(q)$ is nonempty if and only if `q.den ≠ 1`. -/
 lemma factorialDomNeg_nonempty_iff_den_ne_one {q : ℚ} :
     q.factorialDomNeg.Nonempty ↔ q.den ≠ 1 := by
   rw [Finset.nonempty_iff_ne_empty, not_iff_not, factorialDomNeg_eq_empty]
+
 /-- For every $z \in \mathbb{Z}$, the integer-part evaluation of $(z : \mathbb{Q})$ equals $z$. -/
 lemma factorialDigitsEvalInt_intCast (z : ℤ) :
     factorialDigitsEvalInt (z : ℚ).factorialDigits = z := by
   exact_mod_cast eq_factorialDigitsEvalInt_of_factorialDomNeg_eq_empty (factorialDomNeg_intCast z)
+
 /-- For $q \in \mathbb{Q}$ and $N \ge 1$, `q.den ∣ N!` iff $-(N - 1) \le t$ for all
 $t \in \mathrm{dom}^-(q)$. -/
 theorem den_dvd_factorial_iff_forall_mem_factorialDomNeg {q : ℚ} {N : ℕ} (hN : 1 ≤ N) :
@@ -932,6 +1042,7 @@ theorem den_dvd_factorial_iff_forall_mem_factorialDomNeg {q : ℚ} {N : ℕ} (hN
       (dvd_trans ((den_dvd_iff_exists_eq_intCast_div (Nat.factorial_ne_zero _)).mpr
         ⟨(q.factorialDigits (-(s : ℤ)) : ℤ) * (-1 : ℤ) ^ s, by push_cast; ring⟩)
         (Nat.factorial_dvd_factorial (by have := (mem_Icc.mp hs).2; omega)))
+
 /-- For $q \in \mathbb{Q}$ and $N \ge 1$, $q \in \mathbb{Z} \cdot (N!)^{-1}$ iff $-(N - 1) \le t$
 for all $t \in \mathrm{dom}^-(q)$. -/
 theorem mem_zmultiples_inv_factorial_iff_forall_mem_factorialDomNeg {q : ℚ} {N : ℕ} (hN : 1 ≤ N) :
@@ -939,6 +1050,7 @@ theorem mem_zmultiples_inv_factorial_iff_forall_mem_factorialDomNeg {q : ℚ} {N
       ∀ t ∈ q.factorialDomNeg, -((N - 1 : ℕ) : ℤ) ≤ t := by
   rw [mem_zmultiples_inv_natCast_iff (Nat.factorial_ne_zero N),
     den_dvd_factorial_iff_forall_mem_factorialDomNeg hN]
+
 /-- Three-way equivalence (`List.TFAE`) characterizing `q.den ∣ N!`, membership in
 `AddSubgroup.zmultiples (N! : ℚ)⁻¹`, and `∀ t ∈ q.factorialDomNeg, -(N - 1) ≤ t` for $N \ge 1$. -/
 theorem den_dvd_factorial_tfae (q : ℚ) {N : ℕ} (hN : 1 ≤ N) :

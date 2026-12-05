@@ -18,7 +18,8 @@ public import Mathlib.Logic.Equiv.Fin.Rotate
 public import Mathlib.SetTheory.Cardinal.Finite
 /-! # Rank-3 Torsion Fontaine–Laffaille Modules and Contravariant Cartier Duality
 Torsion filtered `φ`-modules, automatic strictness, abelian closure (Fontaine–Laffaille 1982,
-Thm. 3.3), Cartier duality over `ZMod (ℓ ^ k)` (Thm. 6.1), and rank-`3` windows at `ℓ ≥ 5`. -/
+Thm. 3.3), internal contravariant Cartier duality over `ZMod (ℓ ^ k)`, Artinian deformations,
+and standalone rank-`3` Hodge–Tate weight windows at `ℓ ≥ 5`. -/
 @[expose] public section
 namespace NumberTheory.GaloisDeformation.FilteredModDual3
 /-! ### 1. Admissible Rank-3 Weight Windows, Sharpness at `ℓ ≥ 5`, and Dual Weights -/
@@ -620,7 +621,7 @@ def dualFiltration (D : FilteredPhiModule R n M) (r : Fin (n + 1)) : Submodule R
 @[scoped simp] theorem dualFiltration_succ (D : FilteredPhiModule R n M) (j : Fin n) :
   dualFiltration D j.succ = (D.fil (Fin.rev j).succ).dualAnnihilator := Fin.cases_succ j
 end
-/-! ### 4. Contravariant `T_cris` Functor and Cartier Duality over `ZMod (l ^ k)` (Theorem 6.1) -/
+/-! ### 4. Internal Contravariant Cartier Duality over `ZMod (l ^ k)` -/
 private theorem exists_nat_quot_rem {d : ℕ} (hd : 0 < d) (m : ℕ) : ∃ q r : ℕ, m = d * q + r ∧ r < d
   := by
   induction m with
@@ -824,7 +825,7 @@ theorem natCard_dual_unramified_rank3 (l k f : ℕ) [NeZero (l ^ k)] : Nat.card 
   rw [natCard_dual_zmod_eq (l ^ k), Nat.card_pi]
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, Nat.card_pi, Nat.card_zmod]
   rw [← pow_mul, mul_comm 3 f]
-/-- Contravariant `T_cris` linear map action `LinearMap.dualMap` over `ZMod (l ^ k)`. -/
+/-- Contravariant Cartier dual action `LinearMap.dualMap` on `ZMod (l ^ k)`-linear maps. -/
 def tCrisDualMap (l k : ℕ) {M N : Type*} [AddCommGroup M] [Module (ZMod (l ^ k)) M] [AddCommGroup N]
   [Module (ZMod (l ^ k)) N] (f : M →ₗ[ZMod (l ^ k)] N) : Module.Dual (ZMod (l ^ k)) N →ₗ[ZMod (l ^
   k)] Module.Dual (ZMod (l ^ k)) M := LinearMap.dualMap f
@@ -877,7 +878,7 @@ theorem pairLin_le_ker (D : FilteredPhiModule (ZMod (l ^ k)) n M) (hdec : IsDecr
     rw [Fin.val_castSucc, Fin.val_succ]
     omega, dualPair_step_eq l k n hdec r t.succ lam.1 lam.2 (z t), map_smul, smul_eq_mul]
   ring
-/-- **Cartier–Fontaine–Laffaille Dual Module (`tCrisDual`, Theorem 6.1)** on `Fin (n + 1)`. -/
+/-- Internal contravariant Cartier dual filtered `φ`-module on `Module.Dual (ZMod (l ^ k)) M`. -/
 noncomputable def tCrisDual [Finite M] (D : FilteredPhiModule (ZMod (l ^ k)) n M) (hD :
   IsAdmissibleFLModule l D) : FilteredPhiModule (ZMod (l ^ k)) n (Module.Dual (ZMod (l ^ k)) M)
     where

@@ -49,15 +49,22 @@ abbrev LPoly : Type := List (ℤ × ℤ)
 namespace LPoly
 /-- Zero Laurent polynomial `0`. -/
 def zero : LPoly := []
+
 theorem zero_def : zero = [] := rfl
+
 /-- Unit Laurent polynomial `1`. -/
 def one : LPoly := [(0, 1)]
+
 theorem one_def : one = [(0, 1)] := rfl
+
 /-- Monomial Laurent polynomial `q^k`. -/
 def qPow (k : ℤ) : LPoly := [(k, 1)]
+
 theorem qPow_def (k : ℤ) : qPow k = [(k, 1)] := rfl
+
 /-- Hecke parameter Laurent polynomial `q - q⁻¹`. -/
 def lam : LPoly := [(-1, -1), (1, 1)]
+
 theorem lam_def : lam = [(-1, -1), (1, 1)] := rfl
 
 /-- Insert the Laurent term `c · q^k` into an exponent-sorted association list. -/
@@ -77,21 +84,30 @@ theorem insertTerm_def (k c : ℤ) (p : LPoly) : insertTerm k c p = match p with
 
 /-- Sum of two canonical Laurent polynomials. -/
 def add (p₁ p₂ : LPoly) : LPoly := p₁.foldl (fun acc t ↦ insertTerm t.1 t.2 acc) p₂
+
 theorem add_def (p₁ p₂ : LPoly) :
     add p₁ p₂ = p₁.foldl (fun acc t ↦ insertTerm t.1 t.2 acc) p₂ := rfl
+
 /-- Negation of a canonical Laurent polynomial. -/
 def neg (p : LPoly) : LPoly := p.map fun t ↦ (t.1, -t.2)
+
 theorem neg_def (p : LPoly) : neg p = p.map fun t ↦ (t.1, -t.2) := rfl
+
 /-- Difference of two canonical Laurent polynomials. -/
 def sub (p₁ p₂ : LPoly) : LPoly := add p₁ (neg p₂)
+
 theorem sub_def (p₁ p₂ : LPoly) : sub p₁ p₂ = add p₁ (neg p₂) := rfl
+
 /-- Multiply a canonical Laurent polynomial by a single term `c · q^k`. -/
 def mulTerm (k c : ℤ) (p : LPoly) : LPoly :=
   p.foldl (fun acc t ↦ insertTerm (k + t.1) (c * t.2) acc) []
+
 theorem mulTerm_def (k c : ℤ) (p : LPoly) :
     mulTerm k c p = p.foldl (fun acc t ↦ insertTerm (k + t.1) (c * t.2) acc) [] := rfl
+
 /-- Product of two canonical Laurent polynomials. -/
 def mul (p₁ p₂ : LPoly) : LPoly := p₁.foldl (fun acc t ↦ add acc (mulTerm t.1 t.2 p₂)) []
+
 theorem mul_def (p₁ p₂ : LPoly) :
     mul p₁ p₂ = p₁.foldl (fun acc t ↦ add acc (mulTerm t.1 t.2 p₂)) [] := rfl
 
@@ -100,31 +116,47 @@ variable {R₀ : Type*} [CommRing R₀]
 /-- Evaluate a canonical Laurent polynomial at a unit `q : R₀ˣ` in a commutative ring `R₀`. -/
 def eval (q : R₀ˣ) (p : LPoly) : R₀ :=
   p.foldr (fun t acc ↦ (t.2 : R₀) * ((q ^ t.1 : R₀ˣ) : R₀) + acc) 0
+
 theorem eval_def (q : R₀ˣ) (p : LPoly) :
     eval q p = p.foldr (fun t acc ↦ (t.2 : R₀) * ((q ^ t.1 : R₀ˣ) : R₀) + acc) 0 := rfl
+
 @[simp] theorem eval_nil (q : R₀ˣ) : eval q [] = 0 := rfl
+
 @[simp] theorem eval_cons (q : R₀ˣ) (t : ℤ × ℤ) (rest : LPoly) :
     eval q (t :: rest) = (t.2 : R₀) * ((q ^ t.1 : R₀ˣ) : R₀) + eval q rest := rfl
+
 @[simp, grind =] theorem eval_zero (q : R₀ˣ) : eval q zero = 0 := rfl
+
 @[simp, grind =] theorem eval_one (q : R₀ˣ) : eval q one = 1 := by simp [one]
+
 @[simp, grind =] theorem eval_qPow (q : R₀ˣ) (k : ℤ) :
     eval q (qPow k) = ((q ^ k : R₀ˣ) : R₀) := by simp [qPow]
+
 theorem eval_qPow_neg_nat (q : R₀ˣ) (k : ℕ) :
     eval q (qPow (-(k : ℤ))) = ((q⁻¹ : R₀ˣ) : R₀) ^ k := by
   rw [eval_qPow, zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val]
+
 theorem eval_qPow_nat (q : R₀ˣ) (k : ℕ) : eval q (qPow (k : ℤ)) = (q : R₀) ^ k := by
   rw [eval_qPow, zpow_natCast, Units.val_pow_eq_pow_val]
+
 theorem eval_qPow_neg_five (q : R₀ˣ) : eval q (qPow (-5)) = ((q⁻¹ : R₀ˣ) : R₀) ^ 5 :=
   eval_qPow_neg_nat q 5
+
 theorem eval_qPow_neg_four (q : R₀ˣ) : eval q (qPow (-4)) = ((q⁻¹ : R₀ˣ) : R₀) ^ 4 :=
   eval_qPow_neg_nat q 4
+
 theorem eval_qPow_neg_three (q : R₀ˣ) : eval q (qPow (-3)) = ((q⁻¹ : R₀ˣ) : R₀) ^ 3 :=
   eval_qPow_neg_nat q 3
+
 theorem eval_qPow_neg_two (q : R₀ˣ) : eval q (qPow (-2)) = ((q⁻¹ : R₀ˣ) : R₀) ^ 2 :=
   eval_qPow_neg_nat q 2
+
 theorem eval_qPow_neg_one (q : R₀ˣ) : eval q (qPow (-1)) = ((q⁻¹ : R₀ˣ) : R₀) := by simp [eval_qPow]
+
 theorem eval_qPow_one (q : R₀ˣ) : eval q (qPow 1) = (q : R₀) := by simp [eval_qPow]
+
 theorem eval_qPow_two (q : R₀ˣ) : eval q (qPow 2) = (q : R₀) ^ 2 := eval_qPow_nat q 2
+
 @[simp, grind =] theorem eval_lam (q : R₀ˣ) :
     eval q lam = (q : R₀) - ((q⁻¹ : R₀ˣ) : R₀) := by simp [lam]; ring
 
@@ -148,10 +180,12 @@ private theorem eval_foldl_insertTerm (q : R₀ˣ) (l acc : LPoly) :
 
 @[simp, grind =] theorem eval_add (q : R₀ˣ) (p₁ p₂ : LPoly) :
     eval q (add p₁ p₂) = eval q p₁ + eval q p₂ := eval_foldl_insertTerm q p₁ p₂
+
 @[simp, grind =] theorem eval_neg (q : R₀ˣ) (p : LPoly) : eval q (neg p) = -eval q p := by
   induction p with
   | nil => simp [neg]
   | cons t rest ih => rw [neg, List.map_cons, eval_cons, eval_cons, ← neg, ih, Int.cast_neg]; ring
+
 @[simp, grind =] theorem eval_sub (q : R₀ˣ) (p₁ p₂ : LPoly) :
     eval q (sub p₁ p₂) = eval q p₁ - eval q p₂ := by rw [sub, eval_add, eval_neg, sub_eq_add_neg]
 
@@ -203,9 +237,12 @@ private theorem cmpWord_eq : ∀ w₁ w₂ : List (Fin m), cmpWord w₁ w₂ = .
 /-- Evaluate a word of generators `List (Fin m)` in a ring `A` along `g : Fin m → A`. -/
 def evalWord {A : Type*} [Ring A] (g : Fin m → A) : List (Fin m) → A
   | [] => 1 | x :: xs => g x * evalWord g xs
+
 @[simp] theorem evalWord_nil {A : Type*} [Ring A] (g : Fin m → A) : evalWord g [] = 1 := rfl
+
 @[simp] theorem evalWord_cons {A : Type*} [Ring A] (g : Fin m → A) (x : Fin m)
     (xs : List (Fin m)) : evalWord g (x :: xs) = g x * evalWord g xs := rfl
+
 @[simp] theorem evalWord_append {A : Type*} [Ring A] (g : Fin m → A) (w₁ w₂ : List (Fin m)) :
     evalWord g (w₁ ++ w₂) = evalWord g w₁ * evalWord g w₂ := by
   induction w₁ with | nil => simp | cons x xs ih => simp [ih, mul_assoc]
@@ -222,32 +259,42 @@ def insertMonomial (w : List (Fin m)) (c : LPoly) : NCPoly m → NCPoly m
 /-- Sum of two noncommutative polynomials. -/
 def addPoly (p₁ p₂ : NCPoly m) : NCPoly m :=
   p₁.foldl (fun acc t ↦ insertMonomial t.1 t.2 acc) p₂
+
 /-- Negation of a noncommutative polynomial. -/
 def negPoly (p : NCPoly m) : NCPoly m := p.map fun t ↦ (t.1, LPoly.neg t.2)
+
 /-- Difference of two noncommutative polynomials. -/
 def subPoly (p₁ p₂ : NCPoly m) : NCPoly m := addPoly p₁ (negPoly p₂)
+
 /-- Scale a noncommutative polynomial by a Laurent polynomial `c : LPoly`. -/
 def scalePoly (c : LPoly) (p : NCPoly m) : NCPoly m :=
   p.foldl (fun acc t ↦ insertMonomial t.1 (LPoly.mul c t.2) acc) []
+
 /-- Left-multiply a noncommutative polynomial by a single monomial `(w, c)`. -/
 def mulTermPoly (w : List (Fin m)) (c : LPoly) (p : NCPoly m) : NCPoly m :=
   p.foldl (fun acc t ↦ insertMonomial (w ++ t.1) (LPoly.mul c t.2) acc) []
+
 /-- Product of two noncommutative polynomials. -/
 def mulPoly (p₁ p₂ : NCPoly m) : NCPoly m :=
   p₁.foldl (fun acc t ↦ addPoly acc (mulTermPoly t.1 t.2 p₂)) []
+
 /-- Single-generator monomial `x` in `NCPoly m`. -/
 def var (x : Fin m) : NCPoly m := [([x], LPoly.one)]
+
 /-- Quadratic monomial `c · x y` in `NCPoly m`. -/
 def term2 (c : LPoly) (x y : Fin m) : NCPoly m := [([x, y], c)]
+
 /-- Single leftmost inversion-straightening step on a word using `rule`. -/
 def stepWord (rule : Fin m → Fin m → NCPoly m) : List (Fin m) → NCPoly m
   | [] => [([], LPoly.one)] | [x] => [([x], LPoly.one)]
   | x :: y :: rest =>
       if (x : ℕ) ≤ (y : ℕ) then mulTermPoly [x] LPoly.one (stepWord rule (y :: rest))
       else mulPoly (rule x y) [(rest, LPoly.one)]
+
 /-- Apply one straightening pass across all monomials of `p : NCPoly m`. -/
 def stepPoly (rule : Fin m → Fin m → NCPoly m) (p : NCPoly m) : NCPoly m :=
   p.foldl (fun acc t ↦ addPoly acc (scalePoly t.2 (stepWord rule t.1))) []
+
 /-- Iterate `stepPoly rule` `k` times to straighten `NCPoly m` toward PBW normal form. -/
 def normPoly (rule : Fin m → Fin m → NCPoly m) (k : ℕ) : NCPoly m → NCPoly m :=
   (stepPoly rule)^[k]
@@ -257,7 +304,9 @@ variable {R₀ A : Type*} [CommRing R₀] [Ring A] [Algebra R₀ A]
 /-- Evaluate a noncommutative polynomial over `LPoly` in an `R₀`-algebra `A`. -/
 def eval (q : R₀ˣ) (g : Fin m → A) (p : NCPoly m) : A :=
   p.foldr (fun t acc ↦ LPoly.eval q t.2 • evalWord g t.1 + acc) 0
+
 @[simp] theorem eval_nil (q : R₀ˣ) (g : Fin m → A) : eval q g ([] : NCPoly m) = 0 := rfl
+
 @[simp] theorem eval_cons (q : R₀ˣ) (g : Fin m → A) (t : List (Fin m) × LPoly)
     (rest : NCPoly m) :
     eval q g (t :: rest) = LPoly.eval q t.2 • evalWord g t.1 + eval q g rest := rfl
@@ -295,6 +344,7 @@ private theorem eval_foldl_insertMonomial (q : R₀ˣ) (g : Fin m → A) (l acc 
 
 @[simp] theorem eval_addPoly (q : R₀ˣ) (g : Fin m → A) (p₁ p₂ : NCPoly m) :
     eval q g (addPoly p₁ p₂) = eval q g p₁ + eval q g p₂ := eval_foldl_insertMonomial q g p₁ p₂
+
 @[simp] theorem eval_negPoly (q : R₀ˣ) (g : Fin m → A) (p : NCPoly m) :
     eval q g (negPoly p) = -eval q g p := by
   induction p with
@@ -302,6 +352,7 @@ private theorem eval_foldl_insertMonomial (q : R₀ˣ) (g : Fin m → A) (l acc 
   | cons t rest ih =>
       rw [negPoly, List.map_cons, eval_cons, eval_cons, ← negPoly, ih, LPoly.eval_neg,
         neg_smul, neg_add]
+
 @[simp] theorem eval_subPoly (q : R₀ˣ) (g : Fin m → A) (p₁ p₂ : NCPoly m) :
     eval q g (subPoly p₁ p₂) = eval q g p₁ - eval q g p₂ := by
   rw [subPoly, eval_addPoly, eval_negPoly, sub_eq_add_neg]
@@ -346,8 +397,10 @@ private theorem eval_foldl_mulPoly (q : R₀ˣ) (g : Fin m → A) (p₁ p₂ acc
 @[simp] theorem eval_mulPoly (q : R₀ˣ) (g : Fin m → A) (p₁ p₂ : NCPoly m) :
     eval q g (mulPoly p₁ p₂) = eval q g p₁ * eval q g p₂ := by
   rw [mulPoly]; simpa using eval_foldl_mulPoly q g p₁ p₂ []
+
 @[simp] theorem eval_var (q : R₀ˣ) (g : Fin m → A) (x : Fin m) : eval q g (var x) = g x := by
   simp [var]
+
 @[simp] theorem eval_term2 (q : R₀ˣ) (g : Fin m → A) (c : LPoly) (x y : Fin m) :
     eval q g (term2 c x y) = LPoly.eval q c • (g x * g y) := by simp [term2]
 
@@ -437,32 +490,49 @@ namespace NCPoly9
 variable {R₀ A : Type*} [CommRing R₀] [Ring A] [Algebra R₀ A]
 /-- Evaluate an `NCPoly9` polynomial in an `R₀`-algebra `A`. -/
 def eval (q : R₀ˣ) (g : Fin 9 → A) (p : NCPoly9) : A := NCPoly.eval q g p
+
 theorem eval_def (q : R₀ˣ) (g : Fin 9 → A) (p : NCPoly9) : eval q g p = NCPoly.eval q g p := rfl
+
 /-- Sum of two `NCPoly9` polynomials. -/
 def addPoly (p₁ p₂ : NCPoly9) : NCPoly9 := NCPoly.addPoly p₁ p₂
+
 theorem addPoly_def (p₁ p₂ : NCPoly9) : addPoly p₁ p₂ = NCPoly.addPoly p₁ p₂ := rfl
+
 /-- Negation of an `NCPoly9` polynomial. -/
 def negPoly (p : NCPoly9) : NCPoly9 := NCPoly.negPoly p
+
 theorem negPoly_def (p : NCPoly9) : negPoly p = NCPoly.negPoly p := rfl
+
 /-- Difference of two `NCPoly9` polynomials. -/
 def subPoly (p₁ p₂ : NCPoly9) : NCPoly9 := NCPoly.subPoly p₁ p₂
+
 theorem subPoly_def (p₁ p₂ : NCPoly9) : subPoly p₁ p₂ = NCPoly.subPoly p₁ p₂ := rfl
+
 /-- Product of two `NCPoly9` polynomials. -/
 def mulPoly (p₁ p₂ : NCPoly9) : NCPoly9 := NCPoly.mulPoly p₁ p₂
+
 theorem mulPoly_def (p₁ p₂ : NCPoly9) : mulPoly p₁ p₂ = NCPoly.mulPoly p₁ p₂ := rfl
+
 /-- Single straightening step on a word in `Fin 9` using `pbwRule9`. -/
 def stepWord (w : List (Fin 9)) : NCPoly9 := NCPoly.stepWord pbwRule9 w
+
 theorem stepWord_def (w : List (Fin 9)) : stepWord w = NCPoly.stepWord pbwRule9 w := rfl
+
 /-- Single straightening pass on `NCPoly9` using `pbwRule9`. -/
 def stepPoly (p : NCPoly9) : NCPoly9 := NCPoly.stepPoly pbwRule9 p
+
 theorem stepPoly_def (p : NCPoly9) : stepPoly p = NCPoly.stepPoly pbwRule9 p := rfl
+
 /-- `k`-fold PBW straightening operator on `NCPoly9`. -/
 def normPoly (k : ℕ) : NCPoly9 → NCPoly9 := (stepPoly)^[k]
+
 theorem normPoly_def (k : ℕ) : normPoly k = (stepPoly)^[k] := rfl
+
 theorem eval_normPoly (q : R₀ˣ) (g : Fin 9 → A)
     (hrule : ∀ x y : Fin 9, (y : ℕ) < (x : ℕ) → g x * g y = eval q g (pbwRule9 x y))
     (k : ℕ) (p : NCPoly9) : eval q g (normPoly k p) = eval q g p :=
   NCPoly.eval_normPoly_gen pbwRule9 q g hrule k p
+
 theorem eval_eq_zero_of_normPoly (q : R₀ˣ) (g : Fin 9 → A)
     (hrule : ∀ x y : Fin 9, (y : ℕ) < (x : ℕ) → g x * g y = eval q g (pbwRule9 x y))
     (k : ℕ) (p : NCPoly9) (hp : normPoly k p = []) : eval q g p = 0 := by
@@ -487,32 +557,49 @@ namespace NCPoly4
 variable {R₀ A : Type*} [CommRing R₀] [Ring A] [Algebra R₀ A]
 /-- Evaluate an `NCPoly4` polynomial in an `R₀`-algebra `A`. -/
 def eval (q : R₀ˣ) (g : Fin 4 → A) (p : NCPoly4) : A := NCPoly.eval q g p
+
 theorem eval_def (q : R₀ˣ) (g : Fin 4 → A) (p : NCPoly4) : eval q g p = NCPoly.eval q g p := rfl
+
 /-- Sum of two `NCPoly4` polynomials. -/
 def addPoly (p₁ p₂ : NCPoly4) : NCPoly4 := NCPoly.addPoly p₁ p₂
+
 theorem addPoly_def (p₁ p₂ : NCPoly4) : addPoly p₁ p₂ = NCPoly.addPoly p₁ p₂ := rfl
+
 /-- Negation of an `NCPoly4` polynomial. -/
 def negPoly (p : NCPoly4) : NCPoly4 := NCPoly.negPoly p
+
 theorem negPoly_def (p : NCPoly4) : negPoly p = NCPoly.negPoly p := rfl
+
 /-- Difference of two `NCPoly4` polynomials. -/
 def subPoly (p₁ p₂ : NCPoly4) : NCPoly4 := NCPoly.subPoly p₁ p₂
+
 theorem subPoly_def (p₁ p₂ : NCPoly4) : subPoly p₁ p₂ = NCPoly.subPoly p₁ p₂ := rfl
+
 /-- Product of two `NCPoly4` polynomials. -/
 def mulPoly (p₁ p₂ : NCPoly4) : NCPoly4 := NCPoly.mulPoly p₁ p₂
+
 theorem mulPoly_def (p₁ p₂ : NCPoly4) : mulPoly p₁ p₂ = NCPoly.mulPoly p₁ p₂ := rfl
+
 /-- Single straightening step on a word in `Fin 4` using `pbwRule4`. -/
 def stepWord (w : List (Fin 4)) : NCPoly4 := NCPoly.stepWord pbwRule4 w
+
 theorem stepWord_def (w : List (Fin 4)) : stepWord w = NCPoly.stepWord pbwRule4 w := rfl
+
 /-- Single straightening pass on `NCPoly4` using `pbwRule4`. -/
 def stepPoly (p : NCPoly4) : NCPoly4 := NCPoly.stepPoly pbwRule4 p
+
 theorem stepPoly_def (p : NCPoly4) : stepPoly p = NCPoly.stepPoly pbwRule4 p := rfl
+
 /-- `k`-fold PBW straightening operator on `NCPoly4`. -/
 def normPoly (k : ℕ) : NCPoly4 → NCPoly4 := (stepPoly)^[k]
+
 theorem normPoly_def (k : ℕ) : normPoly k = (stepPoly)^[k] := rfl
+
 theorem eval_normPoly (q : R₀ˣ) (g : Fin 4 → A)
     (hrule : ∀ x y : Fin 4, (y : ℕ) < (x : ℕ) → g x * g y = eval q g (pbwRule4 x y))
     (k : ℕ) (p : NCPoly4) : eval q g (normPoly k p) = eval q g p :=
   NCPoly.eval_normPoly_gen pbwRule4 q g hrule k p
+
 theorem eval_eq_zero_of_normPoly (q : R₀ˣ) (g : Fin 4 → A)
     (hrule : ∀ x y : Fin 4, (y : ℕ) < (x : ℕ) → g x * g y = eval q g (pbwRule4 x y))
     (k : ℕ) (p : NCPoly4) (hp : normPoly k p = []) : eval q g p = 0 := by

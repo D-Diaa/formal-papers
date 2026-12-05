@@ -1219,12 +1219,15 @@ theorem not_exists_hasRestrictedWeakType_id_count_two_one :
       (n : ℝ) = ((n : ℝ) ^ (1 / (2 : ℝ))) ^ 2) ▸
       pow_le_pow_left₀ (Real.rpow_nonneg hn_pos.le _) hsq 2
   exact ((by dsimp [n]; push_cast; linarith : (2 * C.toReal) ^ 2 < (n : ℝ))).not_ge hle
+
 /-- The discrete harmonic-weight operator `f ↦ (n ↦ (∑' k, f k) / (n + 1))` on `(ℕ, Measure.count)`,
 used to separate restricted weak type `(1, 1)` from strong type `(1, 1)`. -/
 def restrictedWeakHarmonicOp (f : ℕ → ℝ≥0∞) (n : ℕ) : ℝ≥0∞ := (∑' k : ℕ, f k) / ((n : ℝ≥0∞) + 1)
+
 /-- Definitional unfolding of `MeasureTheory.restrictedWeakHarmonicOp`. -/
 theorem restrictedWeakHarmonicOp_def (f : ℕ → ℝ≥0∞) (n : ℕ) :
     restrictedWeakHarmonicOp f n = (∑' k : ℕ, f k) / ((n : ℝ≥0∞) + 1) := rfl
+
 /-- Evaluation lemma for `MeasureTheory.restrictedWeakHarmonicOp`. -/
 @[simp, grind =] theorem restrictedWeakHarmonicOp_apply (f : ℕ → ℝ≥0∞) (n : ℕ) :
     restrictedWeakHarmonicOp f n = (∑' k : ℕ, f k) / ((n : ℝ≥0∞) + 1) := rfl

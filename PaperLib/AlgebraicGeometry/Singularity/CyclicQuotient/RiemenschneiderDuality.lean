@@ -133,10 +133,13 @@ theorem hjColumnStepMatrix_def (c : ℤ) :
 
 @[simp, grind =] theorem hjColumnStepMatrix_zero_zero (c : ℤ) :
     hjColumnStepMatrix c 0 0 = 0 := by rfl
+
 @[simp, grind =] theorem hjColumnStepMatrix_zero_one (c : ℤ) :
     hjColumnStepMatrix c 0 1 = -1 := by rfl
+
 @[simp, grind =] theorem hjColumnStepMatrix_one_zero (c : ℤ) :
     hjColumnStepMatrix c 1 0 = 1 := by rfl
+
 @[simp, grind =] theorem hjColumnStepMatrix_one_one (c : ℤ) :
     hjColumnStepMatrix c 1 1 = c := by rfl
 
@@ -399,6 +402,7 @@ def cyclicQuotientConeGen0 : Fin 2 → ℤ := ![1, 0]
 theorem cyclicQuotientConeGen0_def : cyclicQuotientConeGen0 = ![1, 0] := by rfl
 
 @[simp, grind =] theorem cyclicQuotientConeGen0_zero : cyclicQuotientConeGen0 0 = 1 := by rfl
+
 @[simp, grind =] theorem cyclicQuotientConeGen0_one : cyclicQuotientConeGen0 1 = 0 := by rfl
 
 /-- Second standard ray generator `(-q, n) ∈ ℤ²` of the cyclic quotient cone `σ_{n,q}`. -/
@@ -674,8 +678,10 @@ def hjPrimalVec (b : List ℤ) : ℕ → Fin 2 → ℤ
 
 /-- Defining recurrence equation for `hjPrimalVec` at index `0`. -/
 @[simp, grind =] theorem hjPrimalVec_zero (b : List ℤ) : hjPrimalVec b 0 = ![1, 0] := by rfl
+
 /-- Defining recurrence equation for `hjPrimalVec` at index `1`. -/
 @[simp, grind =] theorem hjPrimalVec_one (b : List ℤ) : hjPrimalVec b 1 = ![0, 1] := by rfl
+
 /-- Defining recurrence equation for `hjPrimalVec` at index `k + 2`. -/
 @[simp, grind =] theorem hjPrimalVec_add_two (b : List ℤ) (k : ℕ) :
     hjPrimalVec b (k + 2) = b.getD k 0 • hjPrimalVec b (k + 1) - hjPrimalVec b k := by rfl

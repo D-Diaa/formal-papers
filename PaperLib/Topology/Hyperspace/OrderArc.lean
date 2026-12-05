@@ -125,25 +125,33 @@ instance : PartialOrder (Subcontinua X) := .ofSetLike (Subcontinua X)
 
 /-- Definitional unfolding of the set coercion on `Subcontinua X`. -/
 lemma coe_def (K : Subcontinua X) : (K : Set X) = (K.toNonemptyCompacts : Set X) := rfl
+
 @[simp, grind =] lemma coe_toNonemptyCompacts (K : Subcontinua X) :
     (K.toNonemptyCompacts : Set X) = (K : Set X) := rfl
+
 @[simp, grind =] lemma coe_mk (K : NonemptyCompacts X) (hK : IsConnected (K : Set X)) :
     ((⟨K, hK⟩ : Subcontinua X) : Set X) = (K : Set X) := rfl
+
 @[simp, grind =] lemma mem_toNonemptyCompacts {K : Subcontinua X} {x : X} :
     x ∈ K.toNonemptyCompacts ↔ x ∈ K := Iff.rfl
+
 @[grind =] lemma le_iff_subset {K L : Subcontinua X} :
     K ≤ L ↔ (K : Set X) ⊆ (L : Set X) := Iff.rfl
+
 @[grind =] lemma lt_iff_ssubset {K L : Subcontinua X} :
     K < L ↔ (K : Set X) ⊂ (L : Set X) := Iff.rfl
 
 /-- Every element of `Subcontinua X` is compact. -/
 protected theorem isCompact (K : Subcontinua X) : IsCompact (K : Set X) :=
   K.toNonemptyCompacts.isCompact
+
 /-- Every element of `Subcontinua X` is nonempty. -/
 protected theorem nonempty (K : Subcontinua X) : (K : Set X).Nonempty :=
   K.toNonemptyCompacts.nonempty
+
 /-- Every element of `Subcontinua X` is connected. -/
 protected theorem isConnected (K : Subcontinua X) : IsConnected (K : Set X) := K.isConnected'
+
 /-- Every element of `Subcontinua X` is a continuum (`TopologicalSpace.IsContinuum`). -/
 protected theorem isContinuum (K : Subcontinua X) : IsContinuum (K : Set X) :=
   ⟨K.nonempty, K.isCompact, K.isConnected⟩
@@ -152,27 +160,33 @@ protected theorem isContinuum (K : Subcontinua X) : IsContinuum (K : Set X) :=
 @[expose]
 def ofIsContinuum {K : Set X} (hK : IsContinuum K) : Subcontinua X :=
   ⟨⟨⟨K, hK.isCompact⟩, hK.nonempty⟩, hK.isConnected⟩
+
 /-- Definitional unfolding of `Subcontinua.ofIsContinuum`. -/
 lemma ofIsContinuum_def {K : Set X} (hK : IsContinuum K) :
     ofIsContinuum hK = ⟨⟨⟨K, hK.isCompact⟩, hK.nonempty⟩, hK.isConnected⟩ := rfl
+
 @[simp, grind =] lemma coe_ofIsContinuum {K : Set X} (hK : IsContinuum K) :
     (ofIsContinuum hK : Set X) = K := rfl
 
 /-- `Subcontinua.toNonemptyCompacts` is injective. -/
 theorem toNonemptyCompacts_injective : Function.Injective (toNonemptyCompacts (X := X)) :=
   fun _ _ h ↦ Subcontinua.ext h
+
 @[simp, grind =] lemma toNonemptyCompacts_le_iff {K L : Subcontinua X} :
     K.toNonemptyCompacts ≤ L.toNonemptyCompacts ↔ K ≤ L := Iff.rfl
+
 @[simp, grind =] lemma toNonemptyCompacts_lt_iff {K L : Subcontinua X} :
     K.toNonemptyCompacts < L.toNonemptyCompacts ↔ K < L := Iff.rfl
 
 /-- The Vietoris topology on `Subcontinua X`, induced along `toNonemptyCompacts`. -/
 instance instTopologicalSpace : TopologicalSpace (Subcontinua X) :=
   TopologicalSpace.induced toNonemptyCompacts inferInstance
+
 /-- `Subcontinua.toNonemptyCompacts` is a topological embedding. -/
 theorem isEmbedding_toNonemptyCompacts : IsEmbedding (toNonemptyCompacts (X := X)) where
   injective := toNonemptyCompacts_injective
   eq_induced := rfl
+
 /-- `Subcontinua.toNonemptyCompacts` is continuous. -/
 @[fun_prop] theorem continuous_toNonemptyCompacts : Continuous (toNonemptyCompacts (X := X)) :=
   isEmbedding_toNonemptyCompacts.continuous
@@ -202,16 +216,22 @@ instance instCompactSpace [CompactSpace X] [T2Space X] : CompactSpace (Subcontin
 /-- The singleton subcontinuum `{x}` in `Subcontinua X`. -/
 @[expose]
 def singleton (x : X) : Subcontinua X := ⟨{x}, isConnected_singleton⟩
+
 /-- Definitional unfolding of `Subcontinua.singleton`. -/
 lemma singleton_def (x : X) : singleton x = ⟨{x}, isConnected_singleton⟩ := rfl
+
 @[simp, grind =] lemma coe_singleton (x : X) : (singleton x : Set X) = {x} := rfl
+
 @[simp, grind =] lemma toNonemptyCompacts_singleton (x : X) :
     (singleton x).toNonemptyCompacts = {x} := rfl
+
 @[simp, grind =] lemma singleton_le_iff {x : X} {K : Subcontinua X} : singleton x ≤ K ↔ x ∈ K := by
   simp [le_iff_subset, coe_singleton]
+
 /-- The singleton map `x ↦ Subcontinua.singleton x` is a topological embedding. -/
 theorem isEmbedding_singleton : IsEmbedding (singleton (X := X)) :=
   isEmbedding_toNonemptyCompacts.of_comp_iff.mp NonemptyCompacts.isEmbedding_singleton
+
 /-- The singleton map `x ↦ Subcontinua.singleton x` is continuous. -/
 @[fun_prop] theorem continuous_singleton : Continuous (singleton (X := X)) :=
   isEmbedding_singleton.continuous
@@ -226,11 +246,14 @@ variable {X : Type*} [MetricSpace X]
 `NonemptyCompacts X`, whose topology is definitionally equal to the induced Vietoris topology. -/
 noncomputable instance instMetricSpace : MetricSpace (Subcontinua X) :=
   MetricSpace.induced toNonemptyCompacts toNonemptyCompacts_injective inferInstance
+
 /-- The metric on `Subcontinua X` is the Hausdorff distance between the underlying subsets. -/
 theorem dist_eq (K L : Subcontinua X) :
     dist K L = Metric.hausdorffDist (K : Set X) (L : Set X) := rfl
+
 /-- `Subcontinua.toNonemptyCompacts` is an isometry for the Hausdorff metric. -/
 theorem isometry_toNonemptyCompacts : Isometry (toNonemptyCompacts (X := X)) := fun _ _ ↦ rfl
+
 /-- `Subcontinua.singleton` is an isometry for the Hausdorff metric. -/
 theorem isometry_singleton : Isometry (singleton (X := X)) :=
   fun _ _ ↦ Metric.hausdorffEDist_singleton

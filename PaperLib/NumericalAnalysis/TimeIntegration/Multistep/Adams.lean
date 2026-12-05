@@ -314,23 +314,31 @@ lemma am2_def : am2 = adamsMethod 1 ![1 / 2, 1 / 2] := rfl
 
 /-- $\mathrm{AB}1$ is normalized. -/
 lemma isNormalized_ab1 : ab1.IsNormalized := isNormalized_adamsBashforth 1 _
+
 /-- $\mathrm{AB}2$ is normalized. -/
 lemma isNormalized_ab2 : ab2.IsNormalized := isNormalized_adamsBashforth 2 _
+
 /-- $\mathrm{AB}3$ is normalized. -/
 lemma isNormalized_ab3 : ab3.IsNormalized := isNormalized_adamsBashforth 3 _
+
 /-- $\mathrm{AB}4$ is normalized. -/
 lemma isNormalized_ab4 : ab4.IsNormalized := isNormalized_adamsBashforth 4 _
+
 /-- $\mathrm{AM}2$ is normalized. -/
 lemma isNormalized_am2 : am2.IsNormalized := isNormalized_adamsMethod 1 _
 
 /-- $\mathrm{AB}1$ is explicit. -/
 lemma isExplicit_ab1 : ab1.IsExplicit := isExplicit_adamsBashforth 1 _
+
 /-- $\mathrm{AB}2$ is explicit. -/
 lemma isExplicit_ab2 : ab2.IsExplicit := isExplicit_adamsBashforth 2 _
+
 /-- $\mathrm{AB}3$ is explicit. -/
 lemma isExplicit_ab3 : ab3.IsExplicit := isExplicit_adamsBashforth 3 _
+
 /-- $\mathrm{AB}4$ is explicit. -/
 lemma isExplicit_ab4 : ab4.IsExplicit := isExplicit_adamsBashforth 4 _
+
 /-- $\mathrm{AM}2$ is implicit ($\beta_1 = \frac{1}{2} \ne 0$). -/
 lemma not_isExplicit_am2 : ¬ am2.IsExplicit := by
   rw [isExplicit_iff, am2_def, adamsMethod_beta]; simp

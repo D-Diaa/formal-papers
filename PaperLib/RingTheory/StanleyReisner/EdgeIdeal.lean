@@ -75,30 +75,39 @@ variable {V : Type*}
 /-- The lower set `{S : Set V | G.IsIndepSet S}` of independent vertex subsets of `G`. -/
 def indepLowerSet (G : SimpleGraph V) : LowerSet (Set V) :=
   ⟨{S : Set V | G.IsIndepSet S}, fun _ _ hTS hS ↦ hS.mono hTS⟩
+
 /-- Definitional formula for `SimpleGraph.indepLowerSet`. -/
 lemma indepLowerSet_def (G : SimpleGraph V) :
     G.indepLowerSet = ⟨{S : Set V | G.IsIndepSet S}, fun _ _ hTS hS ↦ hS.mono hTS⟩ := (rfl)
+
 /-- Underlying carrier set of `G.indepLowerSet`. -/
 @[simp] lemma coe_indepLowerSet (G : SimpleGraph V) :
     (G.indepLowerSet : Set (Set V)) = {S : Set V | G.IsIndepSet S} := (rfl)
+
 /-- A subset `S` belongs to `G.indepLowerSet` iff `S` is an independent set of `G`. -/
 @[simp, grind =] lemma mem_indepLowerSet_iff {G : SimpleGraph V} {S : Set V} :
     S ∈ G.indepLowerSet ↔ G.IsIndepSet S := Iff.rfl
+
 /-- The empty set `∅` belongs to `G.indepLowerSet`. -/
 lemma empty_mem_indepLowerSet (G : SimpleGraph V) :
     (∅ : Set V) ∈ G.indepLowerSet := Set.pairwise_empty _
+
 /-- Every singleton `{v}` belongs to `G.indepLowerSet`. -/
 lemma singleton_mem_indepLowerSet (G : SimpleGraph V) (v : V) :
     ({v} : Set V) ∈ G.indepLowerSet := by simp
+
 /-- For every simple graph `G`, `G.indepLowerSet` is nonempty (`≠ ⊥`). -/
 theorem indepLowerSet_ne_bot (G : SimpleGraph V) : G.indepLowerSet ≠ ⊥ :=
   LowerSet.empty_mem_iff_ne_bot.mp G.empty_mem_indepLowerSet
+
 /-- The independence lower set of the empty graph `⊥` is `⊤`. -/
 @[simp, grind =] theorem indepLowerSet_bot : (⊥ : SimpleGraph V).indepLowerSet = ⊤ :=
   SetLike.ext fun _ ↦ by simp [Set.Pairwise]
+
 /-- `SimpleGraph.indepLowerSet` reverses graph inclusion. -/
 theorem indepLowerSet_anti : Antitone (indepLowerSet (V := V)) :=
   fun _ _ hGH _ hS _ hu _ hv hne hadj ↦ hS hu hv hne (hGH hadj)
+
 /-- The independence lower set of `G ⊔ H` is `G.indepLowerSet ⊓ H.indepLowerSet`. -/
 @[simp, grind =] theorem indepLowerSet_sup (G H : SimpleGraph V) :
     (G ⊔ H).indepLowerSet = G.indepLowerSet ⊓ H.indepLowerSet := by
@@ -108,6 +117,7 @@ theorem indepLowerSet_anti : Antitone (indepLowerSet (V := V)) :=
   refine ⟨fun h ↦ ⟨fun u hu v hv hne hadj ↦ h hu hv hne (Or.inl hadj),
       fun u hu v hv hne hadj ↦ h hu hv hne (Or.inr hadj)⟩,
     fun ⟨hG, hH⟩ u hu v hv hne hadj ↦ hadj.elim (hG hu hv hne) (hH hu hv hne)⟩
+
 /-- Inclusion of independence lower sets reverses graph inclusion. -/
 @[simp, grind =] theorem indepLowerSet_le_indepLowerSet_iff {G H : SimpleGraph V} :
     G.indepLowerSet ≤ H.indepLowerSet ↔ H ≤ G := by
@@ -117,11 +127,13 @@ theorem indepLowerSet_anti : Antitone (indepLowerSet (V := V)) :=
     rw [mem_indepLowerSet_iff, ← isClique_compl, isClique_pair]
     exact fun hne ↦ ⟨hne, hnot⟩
   exact (h hmemG) (by simp) (by simp) hadj.ne hadj
+
 /-- `SimpleGraph.indepLowerSet` is injective. -/
 @[simp, grind =] theorem indepLowerSet_inj {G H : SimpleGraph V} :
     G.indepLowerSet = H.indepLowerSet ↔ G = H :=
   ⟨fun h ↦ le_antisymm (indepLowerSet_le_indepLowerSet_iff.mp h.ge)
       (indepLowerSet_le_indepLowerSet_iff.mp h.le), fun h ↦ h ▸ rfl⟩
+
 /-- The independence abstract simplicial complex of `G`, whose faces are the nonempty finite
 independent sets of `G`. -/
 def indepComplex (G : SimpleGraph V) : AbstractSimplicialComplex V where
@@ -129,6 +141,7 @@ def indepComplex (G : SimpleGraph V) : AbstractSimplicialComplex V where
   isRelLowerSet_faces := fun {_} ⟨hσ, hind⟩ ↦
     ⟨hσ, fun _ hτσ hτ ↦ ⟨hτ, hind.mono (Finset.coe_subset.mpr hτσ)⟩⟩
   singleton_mem v := ⟨Finset.singleton_nonempty v, by simp⟩
+
 /-- Definitional formula for `SimpleGraph.indepComplex`. -/
 lemma indepComplex_def (G : SimpleGraph V) :
     G.indepComplex =
@@ -136,9 +149,11 @@ lemma indepComplex_def (G : SimpleGraph V) :
         isRelLowerSet_faces := fun {_} ⟨hσ, hind⟩ ↦
           ⟨hσ, fun _ hτσ hτ ↦ ⟨hτ, hind.mono (Finset.coe_subset.mpr hτσ)⟩⟩
         singleton_mem := fun v ↦ ⟨Finset.singleton_nonempty v, by simp⟩ } := (rfl)
+
 /-- A finite set `σ` is a face of `G.indepComplex` iff `σ` is nonempty and independent in `G`. -/
 @[simp, grind =] lemma mem_indepComplex_iff {G : SimpleGraph V} {σ : Finset V} :
     σ ∈ G.indepComplex ↔ σ.Nonempty ∧ G.IsIndepSet (σ : Set V) := Iff.rfl
+
 /-- The face ideal of `G.indepComplex` is `G.indepLowerSet`. -/
 @[simp, grind =] theorem faceIdeal_indepComplex (G : SimpleGraph V) :
     G.indepComplex.faceIdeal = G.indepLowerSet := by
@@ -150,9 +165,11 @@ lemma indepComplex_def (G : SimpleGraph V) :
     rw [Finset.coe_insert, Finset.coe_singleton]
     exact Set.insert_subset_iff.mpr ⟨hu, Set.singleton_subset_iff.mpr hv⟩)
   exact hmem.2 (by simp) (by simp) hne
+
 /-- The independence complex of the empty graph `⊥` is `⊤`. -/
 @[simp, grind =] theorem indepComplex_bot : (⊥ : SimpleGraph V).indepComplex = ⊤ :=
   SetLike.ext fun _ ↦ by simp [TauCeti.AbstractSimplicialComplex.mem_top_iff, Set.Pairwise]
+
 /-- The independence complex of the complete graph `⊤` is `⊥`. -/
 @[simp, grind =] theorem indepComplex_top : (⊤ : SimpleGraph V).indepComplex = ⊥ := by
   refine SetLike.ext fun σ ↦ ?_
@@ -163,9 +180,11 @@ lemma indepComplex_def (G : SimpleGraph V) :
       fun hw ↦ Finset.mem_singleton.mp hw ▸ hv⟩⟩, ?_⟩
   rintro ⟨v, rfl⟩
   exact ⟨Finset.singleton_nonempty v, by simp⟩
+
 /-- `SimpleGraph.indepComplex` reverses graph inclusion. -/
 theorem indepComplex_anti : Antitone (indepComplex (V := V)) :=
   fun _ _ hGH _ ⟨hσ, hind⟩ ↦ ⟨hσ, fun _ hu _ hv hne hadj ↦ hind hu hv hne (hGH hadj)⟩
+
 /-- Inclusion of independence complexes reverses graph inclusion. -/
 @[simp, grind =] theorem indepComplex_le_indepComplex_iff {G H : SimpleGraph V} :
     G.indepComplex ≤ H.indepComplex ↔ H ≤ G := by
@@ -173,11 +192,13 @@ theorem indepComplex_anti : Antitone (indepComplex (V := V)) :=
     ← PreAbstractSimplicialComplex.faceIdeal_le_faceIdeal_iff,
     ← AbstractSimplicialComplex.faceIdeal_def, ← AbstractSimplicialComplex.faceIdeal_def,
     faceIdeal_indepComplex, faceIdeal_indepComplex, indepLowerSet_le_indepLowerSet_iff]
+
 /-- `SimpleGraph.indepComplex` is injective. -/
 @[simp, grind =] theorem indepComplex_inj {G H : SimpleGraph V} :
     G.indepComplex = H.indepComplex ↔ G = H :=
   ⟨fun h ↦ le_antisymm (indepComplex_le_indepComplex_iff.mp h.ge)
       (indepComplex_le_indepComplex_iff.mp h.le), fun h ↦ h ▸ rfl⟩
+
 /-- The independence complex of `G ⊔ H` is `G.indepComplex ⊓ H.indepComplex`. -/
 @[simp, grind =] theorem indepComplex_sup (G H : SimpleGraph V) :
     (G ⊔ H).indepComplex = G.indepComplex ⊓ H.indepComplex :=
@@ -188,6 +209,7 @@ theorem indepComplex_anti : Antitone (indepComplex (V := V)) :=
       ← mem_indepLowerSet_iff, ← mem_indepLowerSet_iff, ← mem_indepLowerSet_iff,
       indepLowerSet_sup, LowerSet.mem_inf_iff]
     tauto
+
 /-- Minimal finite non-faces of `G.indepLowerSet` are precisely the edges `{u, v}` of `G`. -/
 theorem isMinimalNonFace_indepLowerSet_iff [DecidableEq V] {G : SimpleGraph V} {τ : Finset V} :
     G.indepLowerSet.IsMinimalNonFace τ ↔ ∃ u v, G.Adj u v ∧ τ = {u, v} := by
@@ -214,11 +236,13 @@ theorem isMinimalNonFace_indepLowerSet_iff [DecidableEq V] {G : SimpleGraph V} {
       have hpos : 0 < T.card := Finset.card_pos.mpr hTne
       obtain ⟨w, rfl⟩ := Finset.card_eq_one.mp (by omega : T.card = 1)
       exact G.indepComplex.singleton_mem w
+
 /-- Minimal finite non-faces of `G.indepComplex` are precisely the edges `{u, v}` of `G`. -/
 theorem isMinimalNonFace_indepComplex_iff [DecidableEq V] {G : SimpleGraph V} {τ : Finset V} :
     G.indepComplex.IsMinimalNonFace τ ↔ ∃ u v, G.Adj u v ∧ τ = {u, v} := by
   rw [AbstractSimplicialComplex.isMinimalNonFace_def, faceIdeal_indepComplex,
     isMinimalNonFace_indepLowerSet_iff]
+
 /-- For every simple graph `G`, the independence complex `G.indepComplex` is a flag complex. -/
 theorem isFlag_indepComplex (G : SimpleGraph V) : G.indepComplex.IsFlag := by
   classical
@@ -257,18 +281,23 @@ variable {V : Type*}
 /-- The lower set `{S : Set V | G.IsClique S}` of cliques of `G`. -/
 def cliqueLowerSet (G : SimpleGraph V) : LowerSet (Set V) :=
   ⟨{S : Set V | G.IsClique S}, fun _ _ hTS hS ↦ hS.subset hTS⟩
+
 /-- Definitional formula for `SimpleGraph.cliqueLowerSet`. -/
 lemma cliqueLowerSet_def (G : SimpleGraph V) :
     G.cliqueLowerSet = ⟨{S : Set V | G.IsClique S}, fun _ _ hTS hS ↦ hS.subset hTS⟩ := (rfl)
+
 /-- Underlying carrier set of `G.cliqueLowerSet`. -/
 @[simp] lemma coe_cliqueLowerSet (G : SimpleGraph V) :
     (G.cliqueLowerSet : Set (Set V)) = {S : Set V | G.IsClique S} := (rfl)
+
 /-- A subset `S` belongs to `G.cliqueLowerSet` iff `S` is a clique of `G`. -/
 @[simp, grind =] lemma mem_cliqueLowerSet_iff {G : SimpleGraph V} {S : Set V} :
     S ∈ G.cliqueLowerSet ↔ G.IsClique S := Iff.rfl
+
 /-- The clique lower set of `G` is the independence lower set of `Gᶜ`. -/
 theorem cliqueLowerSet_eq_indepLowerSet_compl (G : SimpleGraph V) :
     G.cliqueLowerSet = Gᶜ.indepLowerSet := SetLike.ext fun _ ↦ by simp
+
 /-- The independence lower set of `G` is the clique lower set of `Gᶜ`. -/
 theorem indepLowerSet_eq_cliqueLowerSet_compl (G : SimpleGraph V) :
     G.indepLowerSet = Gᶜ.cliqueLowerSet := SetLike.ext fun _ ↦ by simp
@@ -298,39 +327,47 @@ theorem cliqueLowerSet_mono : Monotone (cliqueLowerSet (V := V)) :=
     G.cliqueLowerSet = H.cliqueLowerSet ↔ G = H :=
   ⟨fun h ↦ le_antisymm (cliqueLowerSet_le_cliqueLowerSet_iff.mp h.le)
       (cliqueLowerSet_le_cliqueLowerSet_iff.mp h.ge), fun h ↦ h ▸ rfl⟩
+
 /-- The clique complex of `G` equals the independence complex of `Gᶜ`. -/
 theorem cliqueComplex_eq_indepComplex_compl (G : SimpleGraph V) :
     G.cliqueComplex = Gᶜ.indepComplex := SetLike.ext fun _ ↦ by simp
+
 /-- The independence complex of `G` equals the clique complex of `Gᶜ`. -/
 theorem indepComplex_eq_cliqueComplex_compl (G : SimpleGraph V) :
     G.indepComplex = Gᶜ.cliqueComplex := SetLike.ext fun _ ↦ by simp
+
 /-- The face ideal of `G.cliqueComplex` is `G.cliqueLowerSet`. -/
 @[simp, grind =] theorem faceIdeal_cliqueComplex (G : SimpleGraph V) :
     G.cliqueComplex.faceIdeal = G.cliqueLowerSet := by
   rw [cliqueComplex_eq_indepComplex_compl, faceIdeal_indepComplex,
     cliqueLowerSet_eq_indepLowerSet_compl]
+
 /-- Inclusion of clique complexes characterizes graph inclusion. -/
 @[simp, grind =] theorem cliqueComplex_le_cliqueComplex_iff {G H : SimpleGraph V} :
     G.cliqueComplex ≤ H.cliqueComplex ↔ G ≤ H := by
   rw [cliqueComplex_eq_indepComplex_compl, cliqueComplex_eq_indepComplex_compl,
     indepComplex_le_indepComplex_iff, compl_le_compl_iff_le]
+
 /-- `SimpleGraph.cliqueComplex` is injective. -/
 @[simp, grind =] theorem cliqueComplex_inj {G H : SimpleGraph V} :
     G.cliqueComplex = H.cliqueComplex ↔ G = H :=
   ⟨fun h ↦ le_antisymm (cliqueComplex_le_cliqueComplex_iff.mp h.le)
       (cliqueComplex_le_cliqueComplex_iff.mp h.ge), fun h ↦ h ▸ rfl⟩
+
 /-- Minimal finite non-faces of `G.cliqueLowerSet` are precisely the non-adjacent distinct pairs
 `{u, v}` of `G`. -/
 theorem isMinimalNonFace_cliqueLowerSet_iff [DecidableEq V] {G : SimpleGraph V} {τ : Finset V} :
     G.cliqueLowerSet.IsMinimalNonFace τ ↔ ∃ u v, u ≠ v ∧ ¬ G.Adj u v ∧ τ = {u, v} := by
   simp only [cliqueLowerSet_eq_indepLowerSet_compl, isMinimalNonFace_indepLowerSet_iff, compl_adj,
     and_assoc]
+
 /-- Minimal finite non-faces of `G.cliqueComplex` are precisely the non-adjacent distinct pairs
 `{u, v}` of `G`. -/
 theorem isMinimalNonFace_cliqueComplex_iff [DecidableEq V] {G : SimpleGraph V} {τ : Finset V} :
     G.cliqueComplex.IsMinimalNonFace τ ↔ ∃ u v, u ≠ v ∧ ¬ G.Adj u v ∧ τ = {u, v} := by
   rw [AbstractSimplicialComplex.isMinimalNonFace_def, faceIdeal_cliqueComplex,
     isMinimalNonFace_cliqueLowerSet_iff]
+
 /-- The 1-skeleton of `G.indepComplex` is the complement graph `Gᶜ`. -/
 @[simp, grind =] theorem oneSkeleton_indepComplex (G : SimpleGraph V) :
     G.indepComplex.oneSkeleton = Gᶜ := by
@@ -355,6 +392,7 @@ theorem le_cliqueComplex_oneSkeleton (K : AbstractSimplicialComplex V) :
   exact ⟨hne, (K.isRelLowerSet_faces hσ).2
     (Finset.insert_subset_iff.mpr ⟨hu, Finset.singleton_subset_iff.mpr hv⟩)
     (Finset.insert_nonempty u {v})⟩
+
 /-- **Fröberg's combinatorial characterization of flag complexes**: an abstract simplicial complex
 `K` is flag if and only if it equals the clique complex of its 1-skeleton. -/
 theorem isFlag_iff_cliqueComplex_oneSkeleton_eq_self {K : AbstractSimplicialComplex V} :
@@ -367,6 +405,7 @@ theorem isFlag_iff_cliqueComplex_oneSkeleton_eq_self {K : AbstractSimplicialComp
   refine isFlag_iff.mp hflag hσne fun τ hτσ hτcard ↦ ?_
   obtain ⟨u, v, hne, rfl⟩ := Finset.card_eq_two.mp hτcard
   exact (oneSkeleton_adj.mp (hcl (hτσ (by simp)) (hτσ (by simp)) hne)).2
+
 /-- An abstract simplicial complex `K` is flag iff `K = G.cliqueComplex` for some graph `G`. -/
 theorem isFlag_iff_exists_cliqueComplex {K : AbstractSimplicialComplex V} :
     K.IsFlag ↔ ∃ G : SimpleGraph V, G.cliqueComplex = K :=
@@ -391,6 +430,7 @@ def cliqueComplexOrderIso :
   right_inv K := Subtype.ext
     (AbstractSimplicialComplex.isFlag_iff_cliqueComplex_oneSkeleton_eq_self.mp K.2)
   map_rel_iff' := cliqueComplex_le_cliqueComplex_iff
+
 /-- Definitional formula for `SimpleGraph.cliqueComplexOrderIso`. -/
 lemma cliqueComplexOrderIso_def :
     (cliqueComplexOrderIso (V := V)) =
@@ -400,9 +440,11 @@ lemma cliqueComplexOrderIso_def :
         right_inv := fun K ↦ Subtype.ext
           (AbstractSimplicialComplex.isFlag_iff_cliqueComplex_oneSkeleton_eq_self.mp K.2)
         map_rel_iff' := cliqueComplex_le_cliqueComplex_iff } := (rfl)
+
 /-- Underlying complex of `SimpleGraph.cliqueComplexOrderIso G` is `G.cliqueComplex`. -/
 @[simp, grind =] lemma coe_cliqueComplexOrderIso_apply (G : SimpleGraph V) :
     (cliqueComplexOrderIso G : AbstractSimplicialComplex V) = G.cliqueComplex := (rfl)
+
 /-- Inverse evaluation of `SimpleGraph.cliqueComplexOrderIso` returns the 1-skeleton. -/
 @[simp, grind =] lemma cliqueComplexOrderIso_symm_apply
     (K : {K : AbstractSimplicialComplex V // K.IsFlag}) :
@@ -417,26 +459,31 @@ spanned by the quadratic monomials `X u * X v` for adjacent vertices `u` and `v`
 noncomputable def edgeIdeal (R : Type*) [CommSemiring R] (G : SimpleGraph V) :
     Ideal (MvPolynomial V R) :=
   Ideal.span {p : MvPolynomial V R | ∃ u v : V, G.Adj u v ∧ p = MvPolynomial.X u * MvPolynomial.X v}
+
 /-- Definitional formula for `SimpleGraph.edgeIdeal`. -/
 lemma edgeIdeal_def (R : Type*) [CommSemiring R] (G : SimpleGraph V) :
     G.edgeIdeal R =
       Ideal.span {p : MvPolynomial V R |
         ∃ u v : V, G.Adj u v ∧ p = MvPolynomial.X u * MvPolynomial.X v} := (rfl)
+
 /-- If `G.Adj u v`, then `X u * X v` belongs to `G.edgeIdeal R`. -/
 theorem mul_X_mem_edgeIdeal_of_adj (R : Type*) [CommSemiring R] {G : SimpleGraph V} {u v : V}
     (hadj : G.Adj u v) :
     MvPolynomial.X u * MvPolynomial.X v ∈ G.edgeIdeal R :=
   Ideal.subset_span ⟨u, v, hadj, rfl⟩
+
 /-- The edge ideal of the empty graph `⊥` is `⊥`. -/
 @[simp, grind =] theorem edgeIdeal_bot (R : Type*) [CommSemiring R] :
     (⊥ : SimpleGraph V).edgeIdeal R = ⊥ := by
   rw [edgeIdeal_def, Ideal.span_eq_bot]
   rintro _ ⟨u, v, hadj, rfl⟩
   exact ((bot_adj u v).mp hadj).elim
+
 /-- `SimpleGraph.edgeIdeal R` is monotone with respect to graph inclusion. -/
 theorem edgeIdeal_mono (R : Type*) [CommSemiring R] :
     Monotone (edgeIdeal R : SimpleGraph V → Ideal (MvPolynomial V R)) :=
   fun _ _ hGH ↦ Ideal.span_mono fun _ ⟨u, v, hadj, hp⟩ ↦ ⟨u, v, hGH hadj, hp⟩
+
 /-- The edge ideal of `G ⊔ H` is `G.edgeIdeal R ⊔ H.edgeIdeal R`. -/
 @[simp, grind =] theorem edgeIdeal_sup (R : Type*) [CommSemiring R] (G H : SimpleGraph V) :
     (G ⊔ H).edgeIdeal R = G.edgeIdeal R ⊔ H.edgeIdeal R := by
@@ -453,6 +500,7 @@ theorem edgeIdeal_mono (R : Type*) [CommSemiring R] :
       fun h ↦ h.elim (fun ⟨u, v, hG, hp⟩ ↦ ⟨u, v, Or.inl hG, hp⟩)
         (fun ⟨u, v, hH, hp⟩ ↦ ⟨u, v, Or.inr hH, hp⟩)⟩
   rw [edgeIdeal_def, edgeIdeal_def, edgeIdeal_def, hset, Ideal.span_union]
+
 /-- **Stanley–Reisner identification of the edge ideal**: `G.edgeIdeal R` coincides with the
 Stanley–Reisner ideal of `G.indepLowerSet`. -/
 theorem edgeIdeal_eq_stanleyReisnerIdeal_indepLowerSet (R : Type*) [CommSemiring R]
@@ -467,6 +515,7 @@ theorem edgeIdeal_eq_stanleyReisnerIdeal_indepLowerSet (R : Type*) [CommSemiring
   · rw [hp, MvPolynomial.squarefreeMonomial_def, Finset.prod_pair hadj.ne]
   · rintro ⟨_, ⟨u, v, hadj, rfl⟩, rfl⟩
     exact ⟨u, v, hadj, by rw [MvPolynomial.squarefreeMonomial_def, Finset.prod_pair hadj.ne]⟩
+
 /-- **Stanley–Reisner identification of the edge ideal**: `G.edgeIdeal R` coincides with the
 Stanley–Reisner ideal of the independence complex `G.indepComplex`. -/
 theorem edgeIdeal_eq_stanleyReisnerIdeal_indepComplex (R : Type*) [CommSemiring R]
@@ -474,6 +523,7 @@ theorem edgeIdeal_eq_stanleyReisnerIdeal_indepComplex (R : Type*) [CommSemiring 
     G.edgeIdeal R = G.indepComplex.stanleyReisnerIdeal R := by
   rw [AbstractSimplicialComplex.stanleyReisnerIdeal_def, faceIdeal_indepComplex,
     edgeIdeal_eq_stanleyReisnerIdeal_indepLowerSet]
+
 /-- Monomial support criterion for the edge ideal: `f ∈ G.edgeIdeal R` iff for every exponent
 `m ∈ f.support`, `(m.support : Set V)` is not an independent set of `G`. -/
 @[grind =] theorem mem_edgeIdeal_iff {R : Type*} [CommSemiring R] {G : SimpleGraph V}
@@ -481,12 +531,14 @@ theorem edgeIdeal_eq_stanleyReisnerIdeal_indepComplex (R : Type*) [CommSemiring 
     f ∈ G.edgeIdeal R ↔ ∀ m ∈ f.support, ¬ G.IsIndepSet (m.support : Set V) := by
   rw [edgeIdeal_eq_stanleyReisnerIdeal_indepLowerSet, MvPolynomial.mem_stanleyReisnerIdeal_iff]
   rfl
+
 /-- Over `[Nontrivial R]`, `squarefreeMonomial R S ∈ G.edgeIdeal R ↔ ¬ G.IsIndepSet (S : Set V)`. -/
 @[simp, grind =] theorem squarefreeMonomial_mem_edgeIdeal_iff (R : Type*) [CommSemiring R]
     [Nontrivial R] {G : SimpleGraph V} {S : Finset V} :
     MvPolynomial.squarefreeMonomial R S ∈ G.edgeIdeal R ↔ ¬ G.IsIndepSet (S : Set V) := by
   rw [edgeIdeal_eq_stanleyReisnerIdeal_indepLowerSet,
     MvPolynomial.squarefreeMonomial_mem_stanleyReisnerIdeal_iff, mem_indepLowerSet_iff]
+
 /-- Over `[Nontrivial R]`, `X u * X v ∈ G.edgeIdeal R ↔ G.Adj u v`. -/
 @[simp, grind =] theorem mul_X_mem_edgeIdeal_iff (R : Type*) [CommSemiring R] [Nontrivial R]
     {G : SimpleGraph V} {u v : V} :
@@ -513,6 +565,7 @@ theorem edgeIdeal_eq_stanleyReisnerIdeal_indepComplex (R : Type*) [CommSemiring 
       isClique_pair, compl_adj] at hmem
     push Not at hmem
     exact hmem.2 hne
+
 /-- Over `[CommSemiring R] [Nontrivial R]`, `G.edgeIdeal R ≤ H.edgeIdeal R ↔ G ≤ H`. -/
 @[simp, grind =] theorem edgeIdeal_le_edgeIdeal_iff (R : Type*) [CommSemiring R] [Nontrivial R]
     {G H : SimpleGraph V} :
@@ -520,70 +573,86 @@ theorem edgeIdeal_eq_stanleyReisnerIdeal_indepComplex (R : Type*) [CommSemiring 
   rw [edgeIdeal_eq_stanleyReisnerIdeal_indepComplex, edgeIdeal_eq_stanleyReisnerIdeal_indepComplex,
     AbstractSimplicialComplex.stanleyReisnerIdeal_le_stanleyReisnerIdeal_iff,
     indepComplex_le_indepComplex_iff]
+
 /-- Over `[CommSemiring R] [Nontrivial R]`, `edgeIdeal R` is injective on simple graphs. -/
 @[simp, grind =] theorem edgeIdeal_inj (R : Type*) [CommSemiring R] [Nontrivial R]
     {G H : SimpleGraph V} :
     G.edgeIdeal R = H.edgeIdeal R ↔ G = H :=
   ⟨fun h ↦ le_antisymm ((edgeIdeal_le_edgeIdeal_iff R).mp h.le)
       ((edgeIdeal_le_edgeIdeal_iff R).mp h.ge), fun h ↦ h ▸ rfl⟩
+
 /-- Over `[CommSemiring R] [Nontrivial R]`, `G.edgeIdeal R = ⊥ ↔ G = ⊥`. -/
 @[simp, grind =] theorem edgeIdeal_eq_bot_iff (R : Type*) [CommSemiring R] [Nontrivial R]
     {G : SimpleGraph V} :
     G.edgeIdeal R = ⊥ ↔ G = ⊥ := by
   rw [← edgeIdeal_bot R, edgeIdeal_inj R]
+
 /-- Over `[CommSemiring R] [Nontrivial R]`, `G.edgeIdeal R ≠ ⊤` for every simple graph `G`. -/
 theorem edgeIdeal_ne_top (R : Type*) [CommSemiring R] [Nontrivial R] (G : SimpleGraph V) :
     G.edgeIdeal R ≠ ⊤ := by
   rw [edgeIdeal_eq_stanleyReisnerIdeal_indepLowerSet, ne_eq,
     MvPolynomial.stanleyReisnerIdeal_eq_top_iff]
   exact G.indepLowerSet_ne_bot
+
 /-- The Stanley–Reisner ideal of the clique complex `G.cliqueComplex` is the edge ideal of `Gᶜ`. -/
 @[simp, grind =] theorem stanleyReisnerIdeal_cliqueComplex (R : Type*) [CommSemiring R]
     (G : SimpleGraph V) :
     G.cliqueComplex.stanleyReisnerIdeal R = Gᶜ.edgeIdeal R := by
   rw [cliqueComplex_eq_indepComplex_compl, edgeIdeal_eq_stanleyReisnerIdeal_indepComplex]
+
 /-- The Stanley–Reisner ideal of `G.cliqueLowerSet` is the edge ideal of `Gᶜ`. -/
 @[simp, grind =] theorem stanleyReisnerIdeal_cliqueLowerSet (R : Type*) [CommSemiring R]
     (G : SimpleGraph V) :
     MvPolynomial.stanleyReisnerIdeal R G.cliqueLowerSet = Gᶜ.edgeIdeal R := by
   rw [cliqueLowerSet_eq_indepLowerSet_compl, edgeIdeal_eq_stanleyReisnerIdeal_indepLowerSet]
+
 /-- Over any reduced commutative ring `R`, the edge ideal `G.edgeIdeal R` is a radical ideal. -/
 theorem isRadical_edgeIdeal (R : Type*) [CommRing R] [IsReduced R] (G : SimpleGraph V) :
     (G.edgeIdeal R).IsRadical := by
   rw [edgeIdeal_eq_stanleyReisnerIdeal_indepLowerSet]
   exact MvPolynomial.stanleyReisnerIdeal_isRadical R G.indepLowerSet
+
 /-- Over any reduced commutative ring `R`, `(G.edgeIdeal R).radical = G.edgeIdeal R`. -/
 @[simp] theorem radical_edgeIdeal (R : Type*) [CommRing R] [IsReduced R] (G : SimpleGraph V) :
     (G.edgeIdeal R).radical = G.edgeIdeal R :=
   (G.isRadical_edgeIdeal R).radical
+
 /-- The edge ring `R[V] ⧸ G.edgeIdeal R` of a simple graph `G : SimpleGraph V` over `R`. -/
 abbrev EdgeRing (R : Type*) [CommRing R] (G : SimpleGraph V) :=
   MvPolynomial V R ⧸ G.edgeIdeal R
+
 /-- Canonical quotient `R`-algebra map `MvPolynomial V R →ₐ[R] G.EdgeRing R`. -/
 noncomputable def edgeRingMk (R : Type*) [CommRing R] (G : SimpleGraph V) :
     MvPolynomial V R →ₐ[R] G.EdgeRing R :=
   Ideal.Quotient.mkₐ R (G.edgeIdeal R)
+
 /-- Definitional formula for `SimpleGraph.edgeRingMk`. -/
 lemma edgeRingMk_def (R : Type*) [CommRing R] (G : SimpleGraph V) :
     G.edgeRingMk R = Ideal.Quotient.mkₐ R (G.edgeIdeal R) := (rfl)
+
 /-- The `v`-th vertex coordinate residue class in `G.EdgeRing R`. -/
 noncomputable def edgeRingVar (R : Type*) [CommRing R] (G : SimpleGraph V) (v : V) :
     G.EdgeRing R :=
   G.edgeRingMk R (MvPolynomial.X v)
+
 /-- Definitional formula for `SimpleGraph.edgeRingVar`. -/
 lemma edgeRingVar_def (R : Type*) [CommRing R] (G : SimpleGraph V) (v : V) :
     G.edgeRingVar R v = G.edgeRingMk R (MvPolynomial.X v) := (rfl)
+
 /-- Evaluating `G.edgeRingMk R` on the variable `X v` yields `G.edgeRingVar R v`. -/
 @[simp, grind =] lemma edgeRingMk_X (R : Type*) [CommRing R] (G : SimpleGraph V) (v : V) :
     G.edgeRingMk R (MvPolynomial.X v) = G.edgeRingVar R v := (rfl)
+
 /-- Over `[IsReduced R]`, `G.EdgeRing R` is a reduced ring. -/
 instance instIsReducedEdgeRing (R : Type*) [CommRing R] [IsReduced R] (G : SimpleGraph V) :
     IsReduced (G.EdgeRing R) :=
   (Ideal.isRadical_iff_quotient_reduced _).mp (G.isRadical_edgeIdeal R)
+
 /-- Over `[Nontrivial R]`, `G.EdgeRing R` is nontrivial. -/
 instance instNontrivialEdgeRing (R : Type*) [CommRing R] [Nontrivial R] (G : SimpleGraph V) :
     Nontrivial (G.EdgeRing R) :=
   Ideal.Quotient.nontrivial_iff.mpr (G.edgeIdeal_ne_top R)
+
 /-- Canonical `R`-algebra isomorphism between the edge ring `G.EdgeRing R` and the Stanley–Reisner
 face ring `G.indepComplex.StanleyReisnerRing R`. -/
 noncomputable def edgeRingAlgEquivStanleyReisnerRing (R : Type*) [CommRing R]
@@ -592,12 +661,14 @@ noncomputable def edgeRingAlgEquivStanleyReisnerRing (R : Type*) [CommRing R]
   Ideal.quotientEquivAlgOfEq R
     ((G.edgeIdeal_eq_stanleyReisnerIdeal_indepComplex R).trans
       (G.indepComplex.stanleyReisnerIdeal_def R))
+
 /-- Definitional formula for `SimpleGraph.edgeRingAlgEquivStanleyReisnerRing`. -/
 lemma edgeRingAlgEquivStanleyReisnerRing_def (R : Type*) [CommRing R] (G : SimpleGraph V) :
     G.edgeRingAlgEquivStanleyReisnerRing R =
       Ideal.quotientEquivAlgOfEq R
         ((G.edgeIdeal_eq_stanleyReisnerIdeal_indepComplex R).trans
           (G.indepComplex.stanleyReisnerIdeal_def R)) := (rfl)
+
 /-- Action of `edgeRingAlgEquivStanleyReisnerRing` on quotient classes `G.edgeRingMk R f`. -/
 @[simp, grind =] lemma edgeRingAlgEquivStanleyReisnerRing_mk (R : Type*) [CommRing R]
     (G : SimpleGraph V) (f : MvPolynomial V R) :
@@ -605,12 +676,14 @@ lemma edgeRingAlgEquivStanleyReisnerRing_def (R : Type*) [CommRing R] (G : Simpl
       MvPolynomial.stanleyReisnerMk R G.indepComplex.faceIdeal f := by
   rw [edgeRingAlgEquivStanleyReisnerRing_def, edgeRingMk_def, MvPolynomial.stanleyReisnerMk_def,
     Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.mkₐ_eq_mk, Ideal.quotientEquivAlgOfEq_mk]
+
 /-- Action of `edgeRingAlgEquivStanleyReisnerRing` on vertex variables `G.edgeRingVar R v`. -/
 @[simp, grind =] lemma edgeRingAlgEquivStanleyReisnerRing_var (R : Type*) [CommRing R]
     (G : SimpleGraph V) (v : V) :
     G.edgeRingAlgEquivStanleyReisnerRing R (G.edgeRingVar R v) =
       MvPolynomial.stanleyReisnerVar R G.indepComplex.faceIdeal v := by
   rw [← edgeRingMk_X, ← MvPolynomial.stanleyReisnerMk_X, edgeRingAlgEquivStanleyReisnerRing_mk]
+
 /-- Inverse action of `edgeRingAlgEquivStanleyReisnerRing` on `stanleyReisnerMk` classes. -/
 @[simp, grind =] lemma edgeRingAlgEquivStanleyReisnerRing_symm_mk (R : Type*) [CommRing R]
     (G : SimpleGraph V) (f : MvPolynomial V R) :
@@ -620,6 +693,7 @@ lemma edgeRingAlgEquivStanleyReisnerRing_def (R : Type*) [CommRing R] (G : Simpl
   rw [edgeRingAlgEquivStanleyReisnerRing_def, Ideal.quotientEquivAlgOfEq_symm, edgeRingMk_def,
     MvPolynomial.stanleyReisnerMk_def, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.mkₐ_eq_mk,
     Ideal.quotientEquivAlgOfEq_mk]
+
 /-- Inverse action of `edgeRingAlgEquivStanleyReisnerRing` on `stanleyReisnerVar` generators. -/
 @[simp, grind =] lemma edgeRingAlgEquivStanleyReisnerRing_symm_var (R : Type*) [CommRing R]
     (G : SimpleGraph V) (v : V) :
@@ -638,31 +712,38 @@ of `G`. -/
 theorem isVertexCover_iff_isIndepSet_compl {G : SimpleGraph V} {C : Set V} :
     G.IsVertexCover C ↔ G.IsIndepSet Cᶜ :=
   isIndepSet_compl_iff_isVertexCover.symm
+
 /-- Combinatorial Alexander duality between `G.indepLowerSet` and vertex covers of `G`: a subset
 `C : Set V` belongs to `G.indepLowerSet.alexanderDual` if and only if `C` is not a vertex cover
 of `G`. -/
 @[grind =] theorem mem_alexanderDual_indepLowerSet_iff {G : SimpleGraph V} {C : Set V} :
     C ∈ G.indepLowerSet.alexanderDual ↔ ¬ G.IsVertexCover C := by
   rw [LowerSet.mem_alexanderDual_iff, mem_indepLowerSet_iff, isIndepSet_compl_iff_isVertexCover]
+
 /-- A subset `C : Set V` is absent from `G.indepLowerSet.alexanderDual` if and only if `C` is a
 vertex cover of `G`. -/
 @[grind =] theorem notMem_alexanderDual_indepLowerSet_iff {G : SimpleGraph V} {C : Set V} :
     C ∉ G.indepLowerSet.alexanderDual ↔ G.IsVertexCover C := by
   rw [mem_alexanderDual_indepLowerSet_iff, not_not]
+
 /-- A vertex subset `C : Set V` is a minimal vertex cover of `G` if `G.IsVertexCover C` and no
 proper subset of `C` is a vertex cover of `G`. -/
 def IsMinimalVertexCover (G : SimpleGraph V) (C : Set V) : Prop := Minimal G.IsVertexCover C
+
 /-- Definitional expansion of `SimpleGraph.IsMinimalVertexCover`. -/
 lemma isMinimalVertexCover_def (G : SimpleGraph V) (C : Set V) :
     G.IsMinimalVertexCover C = Minimal G.IsVertexCover C := (rfl)
+
 /-- `G.IsMinimalVertexCover C` holds iff `G.IsVertexCover C` and every vertex cover `D ⊆ C`
 satisfies `C ⊆ D`. -/
 @[simp, grind =] lemma isMinimalVertexCover_iff {G : SimpleGraph V} {C : Set V} :
     G.IsMinimalVertexCover C ↔
       G.IsVertexCover C ∧ ∀ ⦃D : Set V⦄, G.IsVertexCover D → D ⊆ C → C ⊆ D := Iff.rfl
+
 /-- Every minimal vertex cover of `G` is a vertex cover of `G`. -/
 theorem IsMinimalVertexCover.isVertexCover {G : SimpleGraph V} {C : Set V}
     (hC : G.IsMinimalVertexCover C) : G.IsVertexCover C := hC.1
+
 /-- A finite subset `C : Finset V` is a minimal finite non-face of `G.indepLowerSet.alexanderDual`
 iff `(C : Set V)` is a minimal vertex cover of `G`. -/
 theorem isMinimalNonFace_alexanderDual_indepLowerSet_iff {G : SimpleGraph V} {C : Finset V} :
@@ -682,14 +763,17 @@ theorem isMinimalNonFace_alexanderDual_indepLowerSet_iff {G : SimpleGraph V} {C 
   · rw [mem_alexanderDual_indepLowerSet_iff]
     intro hT
     exact hTC.not_subset (Finset.coe_subset.mp (hmin hT (Finset.coe_subset.mpr hTC.subset)))
+
 /-- The vertex-cover ideal of a simple graph `G : SimpleGraph V` over `R`, defined as the
 Stanley–Reisner ideal of the Alexander dual `G.indepLowerSet.alexanderDual`. -/
 noncomputable def coverIdeal (R : Type*) [CommSemiring R] (G : SimpleGraph V) :
     Ideal (MvPolynomial V R) :=
   MvPolynomial.stanleyReisnerIdeal R G.indepLowerSet.alexanderDual
+
 /-- Definitional formula for `SimpleGraph.coverIdeal`. -/
 lemma coverIdeal_def (R : Type*) [CommSemiring R] (G : SimpleGraph V) :
     G.coverIdeal R = MvPolynomial.stanleyReisnerIdeal R G.indepLowerSet.alexanderDual := (rfl)
+
 /-- The vertex-cover ideal `G.coverIdeal R` is spanned by the squarefree monomials of finite
 vertex covers of `G`. -/
 theorem coverIdeal_eq_span_isVertexCover (R : Type*) [CommSemiring R] (G : SimpleGraph V) :
@@ -698,6 +782,7 @@ theorem coverIdeal_eq_span_isVertexCover (R : Type*) [CommSemiring R] (G : Simpl
         {C : Finset V | G.IsVertexCover (C : Set V)}) := by
   rw [coverIdeal_def, MvPolynomial.stanleyReisnerIdeal_def]
   congr 2; ext C; exact notMem_alexanderDual_indepLowerSet_iff
+
 /-- The vertex-cover ideal `G.coverIdeal R` is spanned by the squarefree monomials of finite
 minimal vertex covers of `G`. -/
 theorem coverIdeal_eq_span_isMinimalVertexCover (R : Type*) [CommSemiring R] (G : SimpleGraph V) :
@@ -706,6 +791,7 @@ theorem coverIdeal_eq_span_isMinimalVertexCover (R : Type*) [CommSemiring R] (G 
         {C : Finset V | G.IsMinimalVertexCover (C : Set V)}) := by
   rw [coverIdeal_def, MvPolynomial.stanleyReisnerIdeal_eq_span_isMinimalNonFace]
   congr 2; ext C; exact isMinimalNonFace_alexanderDual_indepLowerSet_iff
+
 /-- Monomial support criterion for the vertex-cover ideal: `f ∈ G.coverIdeal R` iff for every
 exponent `m ∈ f.support`, `(m.support : Set V)` is a vertex cover of `G`. -/
 @[grind =] theorem mem_coverIdeal_iff {R : Type*} [CommSemiring R] {G : SimpleGraph V}
@@ -713,33 +799,39 @@ exponent `m ∈ f.support`, `(m.support : Set V)` is a vertex cover of `G`. -/
     f ∈ G.coverIdeal R ↔ ∀ m ∈ f.support, G.IsVertexCover (m.support : Set V) := by
   rw [coverIdeal_def, MvPolynomial.mem_stanleyReisnerIdeal_iff]
   exact forall₂_congr fun _ _ ↦ notMem_alexanderDual_indepLowerSet_iff
+
 /-- Over `[Nontrivial R]`, `squarefreeMonomial R C ∈ G.coverIdeal R` iff `G.IsVertexCover ↑C`. -/
 @[simp, grind =] theorem squarefreeMonomial_mem_coverIdeal_iff (R : Type*) [CommSemiring R]
     [Nontrivial R] {G : SimpleGraph V} {C : Finset V} :
     MvPolynomial.squarefreeMonomial R C ∈ G.coverIdeal R ↔ G.IsVertexCover (C : Set V) := by
   rw [coverIdeal_def, MvPolynomial.squarefreeMonomial_mem_stanleyReisnerIdeal_iff,
     notMem_alexanderDual_indepLowerSet_iff]
+
 /-- The vertex-cover ideal of the empty graph `⊥` is `⊤` (since `∅` is a vertex cover of `⊥`). -/
 @[simp, grind =] theorem coverIdeal_bot (R : Type*) [CommSemiring R] :
     (⊥ : SimpleGraph V).coverIdeal R = ⊤ := by
   rw [coverIdeal_def, indepLowerSet_bot, LowerSet.alexanderDual_top,
     MvPolynomial.stanleyReisnerIdeal_bot]
+
 /-- `SimpleGraph.coverIdeal R` reverses graph inclusion (`G ≤ H → H.coverIdeal R ≤ G.coverIdeal R`).
 -/
 theorem coverIdeal_anti (R : Type*) [CommSemiring R] :
     Antitone (coverIdeal R : SimpleGraph V → Ideal (MvPolynomial V R)) :=
   fun _ _ hGH ↦ MvPolynomial.stanleyReisnerIdeal_anti R
     (LowerSet.alexanderDual_antitone (indepLowerSet_anti hGH))
+
 /-- The vertex-cover ideal of `G ⊔ H` is `G.coverIdeal R ⊓ H.coverIdeal R`. -/
 @[simp, grind =] theorem coverIdeal_sup (R : Type*) [CommSemiring R] (G H : SimpleGraph V) :
     (G ⊔ H).coverIdeal R = G.coverIdeal R ⊓ H.coverIdeal R := by
   rw [coverIdeal_def, indepLowerSet_sup, LowerSet.alexanderDual_inf,
     MvPolynomial.stanleyReisnerIdeal_sup, ← coverIdeal_def, ← coverIdeal_def]
+
 /-- Over any reduced commutative ring `R`, `G.coverIdeal R` is a radical ideal. -/
 theorem isRadical_coverIdeal (R : Type*) [CommRing R] [IsReduced R] (G : SimpleGraph V) :
     (G.coverIdeal R).IsRadical := by
   rw [coverIdeal_def]
   exact MvPolynomial.stanleyReisnerIdeal_isRadical R G.indepLowerSet.alexanderDual
+
 /-- **Edge–Cover Alexander Duality (Cover Ideal Primary Decomposition)**: the vertex-cover ideal
 `G.coverIdeal R` equals the intersection over all edges `G.Adj u v` of the two-variable coordinate
 ideals `Ideal.span {X u, X v}`. -/
@@ -755,6 +847,7 @@ theorem coverIdeal_eq_iInf_span_pair_X (R : Type*) [CommSemiring R] (G : SimpleG
     Set.mem_insert_iff, Set.mem_singleton_iff, exists_eq_or_imp, exists_eq_left,
     ← Finsupp.mem_support_iff, ← Finset.mem_coe, IsVertexCover]
   exact ⟨fun hf u v hadj m hm ↦ hf m hm hadj, fun hf m hm u v hadj ↦ hf u v hadj m hm⟩
+
 /-- **Edge–Cover Alexander Duality (Edge Ideal Primary Decomposition)**: the edge ideal
 `G.edgeIdeal R` equals the intersection over all vertex covers `C` of `G` of the variable ideals
 `Ideal.span (X '' C)`. -/
@@ -782,9 +875,11 @@ theorem edgeIdeal_top_fin_three (R : Type*) [CommSemiring R] [Nontrivial R] :
         MvPolynomial.X 1 * MvPolynomial.X 2} : Set (MvPolynomial (Fin 3) R)) := by
   rw [edgeIdeal_eq_stanleyReisnerIdeal_indepComplex, indepComplex_top,
     AbstractSimplicialComplex.stanleyReisnerIdeal_bot_fin_three]
+
 /-- Over any `[CommSemiring R]`, the edge ideal of `⊥ : SimpleGraph (Fin 3)` is `⊥`. -/
 theorem edgeIdeal_bot_fin_three (R : Type*) [CommSemiring R] :
     (⊥ : SimpleGraph (Fin 3)).edgeIdeal R = ⊥ := edgeIdeal_bot R
+
 /-- Over `[CommSemiring R] [Nontrivial R]`, the vertex-cover ideal of `⊤ : SimpleGraph (Fin 3)`
 ($K_3$, whose minimal vertex covers have cardinality `2`) coincides with
 `Ideal.span {X 0 * X 1, X 0 * X 2, X 1 * X 2}`. -/
@@ -796,9 +891,11 @@ theorem coverIdeal_top_fin_three (R : Type*) [CommSemiring R] [Nontrivial R] :
     AbstractSimplicialComplex.alexanderDual_faceIdeal_bot_fin_three,
     ← AbstractSimplicialComplex.stanleyReisnerIdeal_def,
     AbstractSimplicialComplex.stanleyReisnerIdeal_bot_fin_three]
+
 /-- Over any `[CommSemiring R]`, the vertex-cover ideal of `⊥ : SimpleGraph (Fin 3)` is `⊤`. -/
 theorem coverIdeal_bot_fin_three (R : Type*) [CommSemiring R] :
     (⊥ : SimpleGraph (Fin 3)).coverIdeal R = ⊤ := coverIdeal_bot R
+
 /-- Positive non-vacuity witness on `Fin 3`: there exists a simple graph on `Fin 3` with nonzero
 edge ideal over any nontrivial commutative semiring `R`. -/
 theorem exists_edgeIdeal_ne_bot_fin_three (R : Type*) [CommSemiring R] [Nontrivial R] :
@@ -809,6 +906,7 @@ theorem exists_edgeIdeal_ne_bot_fin_three (R : Type*) [CommSemiring R] [Nontrivi
   have hadj : (⊤ : SimpleGraph (Fin 3)).Adj 0 1 := by simp
   rw [h] at hadj
   exact hadj
+
 /-- Negative non-tautology witness on `Fin 3`: there exists a simple graph on `Fin 3` whose edge
 ideal is `⊥`. -/
 theorem exists_edgeIdeal_eq_bot_fin_three (R : Type*) [CommSemiring R] :

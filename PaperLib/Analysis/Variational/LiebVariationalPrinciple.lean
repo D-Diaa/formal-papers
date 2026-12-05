@@ -80,6 +80,7 @@ namespace PaperLib.LiebThirring
 open _root_.LiebThirring
 
 private abbrev R3 : Type := EuclideanSpace ℝ (Fin 3)
+
 private abbrev W12 : Type := TauCeti.W12Complex (volume : Measure R3) ⊤
 
 /-! ### 1. Lieb's Concavity / Pure-Projection Reduction on Finite Occupation Vectors -/

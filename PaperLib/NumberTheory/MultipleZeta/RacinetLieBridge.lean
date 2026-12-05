@@ -96,46 +96,79 @@ lemma ext {a b : DualPair} (h0 : a.c0 = b.c0) (h1 : a.c1 = b.c1)
   cases a; cases b; congr
 
 instance : Zero DualPair := ⟨⟨0, 0, 0, 0⟩⟩
+
 instance : One DualPair := ⟨⟨1, 0, 0, 0⟩⟩
+
 instance : Add DualPair := ⟨fun a b ↦ ⟨a.c0 + b.c0, a.c1 + b.c1, a.c2 + b.c2, a.c12 + b.c12⟩⟩
+
 instance : Neg DualPair := ⟨fun a ↦ ⟨-a.c0, -a.c1, -a.c2, -a.c12⟩⟩
+
 instance : Sub DualPair := ⟨fun a b ↦ ⟨a.c0 - b.c0, a.c1 - b.c1, a.c2 - b.c2, a.c12 - b.c12⟩⟩
+
 instance : Mul DualPair :=
   ⟨fun a b ↦
     ⟨a.c0 * b.c0,
      a.c0 * b.c1 + a.c1 * b.c0,
      a.c0 * b.c2 + a.c2 * b.c0,
      a.c0 * b.c12 + a.c1 * b.c2 + a.c2 * b.c1 + a.c12 * b.c0⟩⟩
+
 instance : SMul ℚ DualPair := ⟨fun q a ↦ ⟨q * a.c0, q * a.c1, q * a.c2, q * a.c12⟩⟩
 
 @[simp] lemma zero_c0 : (0 : DualPair).c0 = 0 := rfl
+
 @[simp] lemma zero_c1 : (0 : DualPair).c1 = 0 := rfl
+
 @[simp] lemma zero_c2 : (0 : DualPair).c2 = 0 := rfl
+
 @[simp] lemma zero_c12 : (0 : DualPair).c12 = 0 := rfl
+
 @[simp] lemma one_c0 : (1 : DualPair).c0 = 1 := rfl
+
 @[simp] lemma one_c1 : (1 : DualPair).c1 = 0 := rfl
+
 @[simp] lemma one_c2 : (1 : DualPair).c2 = 0 := rfl
+
 @[simp] lemma one_c12 : (1 : DualPair).c12 = 0 := rfl
+
 @[simp] lemma add_c0 (a b : DualPair) : (a + b).c0 = a.c0 + b.c0 := rfl
+
 @[simp] lemma add_c1 (a b : DualPair) : (a + b).c1 = a.c1 + b.c1 := rfl
+
 @[simp] lemma add_c2 (a b : DualPair) : (a + b).c2 = a.c2 + b.c2 := rfl
+
 @[simp] lemma add_c12 (a b : DualPair) : (a + b).c12 = a.c12 + b.c12 := rfl
+
 @[simp] lemma neg_c0 (a : DualPair) : (-a).c0 = -a.c0 := rfl
+
 @[simp] lemma neg_c1 (a : DualPair) : (-a).c1 = -a.c1 := rfl
+
 @[simp] lemma neg_c2 (a : DualPair) : (-a).c2 = -a.c2 := rfl
+
 @[simp] lemma neg_c12 (a : DualPair) : (-a).c12 = -a.c12 := rfl
+
 @[simp] lemma sub_c0 (a b : DualPair) : (a - b).c0 = a.c0 - b.c0 := rfl
+
 @[simp] lemma sub_c1 (a b : DualPair) : (a - b).c1 = a.c1 - b.c1 := rfl
+
 @[simp] lemma sub_c2 (a b : DualPair) : (a - b).c2 = a.c2 - b.c2 := rfl
+
 @[simp] lemma sub_c12 (a b : DualPair) : (a - b).c12 = a.c12 - b.c12 := rfl
+
 @[simp] lemma mul_c0 (a b : DualPair) : (a * b).c0 = a.c0 * b.c0 := rfl
+
 @[simp] lemma mul_c1 (a b : DualPair) : (a * b).c1 = a.c0 * b.c1 + a.c1 * b.c0 := rfl
+
 @[simp] lemma mul_c2 (a b : DualPair) : (a * b).c2 = a.c0 * b.c2 + a.c2 * b.c0 := rfl
+
 @[simp] lemma mul_c12 (a b : DualPair) :
     (a * b).c12 = a.c0 * b.c12 + a.c1 * b.c2 + a.c2 * b.c1 + a.c12 * b.c0 := rfl
+
 @[simp] lemma smul_c0 (q : ℚ) (a : DualPair) : (q • a).c0 = q * a.c0 := rfl
+
 @[simp] lemma smul_c1 (q : ℚ) (a : DualPair) : (q • a).c1 = q * a.c1 := rfl
+
 @[simp] lemma smul_c2 (q : ℚ) (a : DualPair) : (q • a).c2 = q * a.c2 := rfl
+
 @[simp] lemma smul_c12 (q : ℚ) (a : DualPair) : (q • a).c12 = q * a.c12 := rfl
 
 instance : CommRing DualPair where
@@ -167,8 +200,11 @@ instance : Algebra ℚ DualPair where
   smul_def' q a := by apply DualPair.ext <;> simp
 
 @[simp] lemma algebraMap_c0 (q : ℚ) : (algebraMap ℚ DualPair q).c0 = q := rfl
+
 @[simp] lemma algebraMap_c1 (q : ℚ) : (algebraMap ℚ DualPair q).c1 = 0 := rfl
+
 @[simp] lemma algebraMap_c2 (q : ℚ) : (algebraMap ℚ DualPair q).c2 = 0 := rfl
+
 @[simp] lemma algebraMap_c12 (q : ℚ) : (algebraMap ℚ DualPair q).c12 = 0 := rfl
 
 /-- The first dual-number generator $\varepsilon_1 \in \mathrm{DualPair}$. -/
@@ -181,16 +217,25 @@ def eps2 : DualPair := ⟨0, 0, 1, 0⟩
 def eps12 : DualPair := ⟨0, 0, 0, 1⟩
 
 @[simp] lemma eps1_mul_eps1 : eps1 * eps1 = 0 := by apply DualPair.ext <;> simp [eps1]
+
 @[simp] lemma eps2_mul_eps2 : eps2 * eps2 = 0 := by apply DualPair.ext <;> simp [eps2]
+
 @[simp] lemma eps1_mul_eps2 : eps1 * eps2 = eps12 := by
   apply DualPair.ext <;> simp [eps1, eps2, eps12]
+
 @[simp] lemma eps2_mul_eps1 : eps2 * eps1 = eps12 := by
   apply DualPair.ext <;> simp [eps1, eps2, eps12]
+
 @[simp] lemma eps1_mul_eps12 : eps1 * eps12 = 0 := by apply DualPair.ext <;> simp [eps1, eps12]
+
 @[simp] lemma eps2_mul_eps12 : eps2 * eps12 = 0 := by apply DualPair.ext <;> simp [eps2, eps12]
+
 @[simp] lemma eps12_mul_eps12 : eps12 * eps12 = 0 := by apply DualPair.ext <;> simp [eps12]
+
 lemma eps1_ne_zero : eps1 ≠ 0 := by intro h; have := congrArg c1 h; norm_num [eps1] at this
+
 lemma eps2_ne_zero : eps2 ≠ 0 := by intro h; have := congrArg c2 h; norm_num [eps2] at this
+
 lemma eps12_ne_zero : eps12 ≠ 0 := by intro h; have := congrArg c12 h; norm_num [eps12] at this
 
 /-- Linear projection onto the $\varepsilon_1$ component. -/

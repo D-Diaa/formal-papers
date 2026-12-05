@@ -331,8 +331,10 @@ def height : BundleGraph → ℕ
   | parallel G₀ => G₀.height
 
 @[simp, grind =] theorem height_edge : edge.height = 1 := by rfl
+
 @[simp, grind =] theorem height_series (G₁ G₂ : BundleGraph) :
     (series G₁ G₂).height = G₁.height + G₂.height := by rfl
+
 @[simp, grind =] theorem height_parallel (G : BundleGraph) :
     (parallel G).height = G.height := by rfl
 
@@ -364,8 +366,10 @@ def level : (G : BundleGraph) → G.Vert → ℕ
   | parallel G₀, .intern (_, x) => G₀.level (.intern x)
 
 @[simp, grind =] theorem level_bot (G : BundleGraph) : G.level G.bot = 0 := by cases G <;> rfl
+
 @[simp, grind =] theorem level_top (G : BundleGraph) : G.level G.top = G.height := by
   cases G <;> rfl
+
 @[simp] theorem level_mid (G₁ G₂ : BundleGraph) :
     (series G₁ G₂).level (mid G₁ G₂) = G₁.height := by rfl
 
@@ -894,6 +898,7 @@ theorem dist_parallel_intern_ne (G₀ : BundleGraph) (k₁ k₂ : ℕ) (hk : k�
 def IsNonTrivial (G : BundleGraph) : Prop := Infinite G.Vert
 
 theorem isNonTrivial_def (G : BundleGraph) : G.IsNonTrivial = Infinite G.Vert := by rfl
+
 theorem isNonTrivial_iff_infinite (G : BundleGraph) : G.IsNonTrivial ↔ Infinite G.Vert := by rfl
 
 /-- Syntactic criterion for internal branching: `G` contains a `parallel G₀` sub-term whose
@@ -904,6 +909,7 @@ def HasInternalBranching : BundleGraph → Prop
   | parallel G₀ => 2 ≤ G₀.height ∨ G₀.HasInternalBranching
 
 @[simp] theorem not_hasInternalBranching_edge : ¬ edge.HasInternalBranching := by exact id
+
 @[simp, grind =] theorem hasInternalBranching_series (G₁ G₂ : BundleGraph) :
     (series G₁ G₂).HasInternalBranching ↔
       G₁.HasInternalBranching ∨ G₂.HasInternalBranching := by rfl
@@ -1028,8 +1034,10 @@ def replace : BundleGraph → BundleGraph → BundleGraph
   | parallel A, G₂ => parallel (A.replace G₂)
 
 @[simp, grind =] theorem edge_replace (G : BundleGraph) : edge.replace G = G := by rfl
+
 @[simp, grind =] theorem series_replace (A B G : BundleGraph) :
     (series A B).replace G = series (A.replace G) (B.replace G) := by rfl
+
 @[simp, grind =] theorem parallel_replace (A G : BundleGraph) :
     (parallel A).replace G = parallel (A.replace G) := by rfl
 
@@ -1055,6 +1063,7 @@ def iterated (G : BundleGraph) : ℕ → BundleGraph
   | n + 1 => G.replace (G.iterated n)
 
 @[simp, grind =] theorem iterated_zero (G : BundleGraph) : G.iterated 0 = G := by rfl
+
 @[simp, grind =] theorem iterated_succ (G : BundleGraph) (n : ℕ) :
     G.iterated (n + 1) = G.replace (G.iterated n) := by rfl
 

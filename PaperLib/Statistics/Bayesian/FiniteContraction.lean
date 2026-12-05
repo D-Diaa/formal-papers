@@ -39,21 +39,25 @@ variable {α : Type*} [MeasurableSpace α]
 
 theorem hellingerMetric_sq (μ ν : Measure α) : hellingerMetric μ ν ^ 2 = hellingerSq μ ν / 2 := by
   linarith [two_mul_sq_hellingerMetric μ ν]
+
 theorem hellingerMetric_sq_le_half_tvDist (μ ν : Measure α) [IsFiniteMeasure μ]
     [IsFiniteMeasure ν] : hellingerMetric μ ν ^ 2 ≤ tvDist μ ν / 2 :=
   hellingerMetric_sq μ ν ▸ div_le_div_of_nonneg_right (hellingerSq_le_tvDist μ ν) zero_le_two
+
 /-- Le Cam lower bound `tvDist μ ν / 2 ≤ √2 * hellingerMetric μ ν` on probability measures. -/
 theorem statTV_le_sqrt_two_mul_hellingerMetric (μ ν : Measure α) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] : tvDist μ ν / 2 ≤ √2 * hellingerMetric μ ν := by
   refine le_of_sq_le_sq ?_ (mul_nonneg (Real.sqrt_nonneg 2) (hellingerMetric_nonneg μ ν))
   rw [div_pow, mul_pow, Real.sq_sqrt zero_le_two, hellingerMetric_sq]
   nlinarith [tvDist_sq_le_hellingerSq_mul_four_sub μ ν, hellingerSq_nonneg μ ν]
+
 /-- For finite measures, `ENNReal.ofReal (hellingerMetric μ ν ^ 2) ≤ klDiv μ ν / 2`. -/
 theorem hellingerMetric_sq_le_half_klDiv (μ ν : Measure α) [IsFiniteMeasure μ]
     [IsFiniteMeasure ν] : ENNReal.ofReal (hellingerMetric μ ν ^ 2) ≤ klDiv μ ν / 2 := by
   rw [hellingerMetric_sq, ENNReal.ofReal_div_of_pos zero_lt_two,
     show ENNReal.ofReal (2 : ℝ) = 2 by norm_num]
   exact ENNReal.div_le_div_right (ofReal_hellingerSq_le_klDiv μ ν) 2
+
 theorem hellingerMetric_sq_le_half_toReal_klDiv {μ ν : Measure α} [IsFiniteMeasure μ]
     [IsFiniteMeasure ν] (hfin : klDiv μ ν ≠ ∞) :
     hellingerMetric μ ν ^ 2 ≤ (klDiv μ ν).toReal / 2 := by
@@ -70,39 +74,51 @@ variable {α : Type*} [MeasurableSpace α]
 
 /-- KL variation $V(\mu \parallel \nu) = \mathrm{Var}_\mu(\log(\mathrm{d}\mu/\mathrm{d}\nu))$. -/
 @[expose] noncomputable def klVariation (μ ν : Measure α) : ℝ := variance (llr μ ν) μ
+
 theorem klVariation_def (μ ν : Measure α) : klVariation μ ν = variance (llr μ ν) μ := rfl
+
 theorem klVariation_nonneg (μ ν : Measure α) : 0 ≤ klVariation μ ν := variance_nonneg _ _
+
 @[simp, grind =] theorem klVariation_self (μ : Measure α) [SigmaFinite μ] :
     klVariation μ μ = 0 := by rw [klVariation_def, variance_congr (llr_self μ), variance_zero]
+
 /-- Integral formula for `klVariation μ ν` on probability measures with `klDiv μ ν ≠ ∞`. -/
 theorem klVariation_eq_integral {μ ν : Measure α} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hfin : klDiv μ ν ≠ ∞) : klVariation μ ν = ∫ x, (llr μ ν x - (klDiv μ ν).toReal) ^ 2 ∂μ := by
   rw [klVariation_def, variance_eq_integral (measurable_llr μ ν).aemeasurable,
     toReal_klDiv_of_measure_eq (klDiv_ne_top_iff.mp hfin).1 (by simp)]
+
 theorem klVariation_le_integral_sq (μ ν : Measure α) [IsProbabilityMeasure μ] :
     klVariation μ ν ≤ ∫ x, llr μ ν x ^ 2 ∂μ :=
   variance_le_expectation_sq (measurable_llr μ ν).aestronglyMeasurable
+
 /-- The $L^2$-guarded Kullback--Leibler neighborhood around `μ` of radius `ε`. -/
 @[expose] def klBall (μ : Measure α) (ε : ℝ) : Set (Measure α) :=
   {ν | IsProbabilityMeasure ν ∧ klDiv μ ν ≠ ∞ ∧ MemLp (llr μ ν) 2 μ ∧
     (klDiv μ ν).toReal ≤ ε ^ 2 ∧ klVariation μ ν ≤ ε ^ 2}
+
 theorem klBall_def (μ : Measure α) (ε : ℝ) :
     klBall μ ε = {ν | IsProbabilityMeasure ν ∧ klDiv μ ν ≠ ∞ ∧ MemLp (llr μ ν) 2 μ ∧
       (klDiv μ ν).toReal ≤ ε ^ 2 ∧ klVariation μ ν ≤ ε ^ 2} := rfl
+
 @[simp, grind =] theorem mem_klBall_iff {μ ν : Measure α} {ε : ℝ} :
     ν ∈ klBall μ ε ↔ IsProbabilityMeasure ν ∧ klDiv μ ν ≠ ∞ ∧ MemLp (llr μ ν) 2 μ ∧
       (klDiv μ ν).toReal ≤ ε ^ 2 ∧ klVariation μ ν ≤ ε ^ 2 := Iff.rfl
+
 theorem klBall_self (μ : Measure α) [IsProbabilityMeasure μ] (ε : ℝ) : μ ∈ klBall μ ε := by
   refine ⟨inferInstance, by simp, MemLp.zero.ae_eq (llr_self μ).symm, ?_, ?_⟩ <;> simp [sq_nonneg]
+
 theorem klBall_mono (μ : Measure α) {ε₁ ε₂ : ℝ} (h1 : 0 ≤ ε₁) (h12 : ε₁ ≤ ε₂) :
     klBall μ ε₁ ⊆ klBall μ ε₂ := fun _ ⟨hp, hf, hm, hkl, hvar⟩ ↦
   ⟨hp, hf, hm, hkl.trans (by nlinarith), hvar.trans (by nlinarith)⟩
+
 /-- Every measure in `klBall μ ε` satisfies `hellingerSq μ ν ≤ ε ^ 2`. -/
 theorem klBall_subset_hellingerSq {μ ν : Measure α} [IsProbabilityMeasure μ] {ε : ℝ}
     (hν : ν ∈ klBall μ ε) : hellingerSq μ ν ≤ ε ^ 2 := by
   rcases hν with ⟨_, hfin, _, hkl, _⟩
   have h := ENNReal.toReal_mono hfin (ofReal_hellingerSq_le_klDiv μ ν)
   rw [ENNReal.toReal_ofReal (hellingerSq_nonneg μ ν)] at h; exact h.trans hkl
+
 theorem klBall_subset_hellingerMetric {μ ν : Measure α} [IsProbabilityMeasure μ] {ε : ℝ}
     (hν : ν ∈ klBall μ ε) : hellingerMetric μ ν ^ 2 ≤ ε ^ 2 / 2 :=
   hellingerMetric_sq μ ν ▸ div_le_div_of_nonneg_right (klBall_subset_hellingerSq hν) zero_le_two
@@ -113,18 +129,21 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 private lemma integral_fintype_mul [Fintype 𝒳] [DiscreteMeasurableSpace 𝒳] (μ : Measure 𝒳)
     [IsFiniteMeasure μ] (f : 𝒳 → ℝ) : ∫ x, f x ∂μ = ∑ x, μ.real {x} * f x := by
   rw [integral_fintype Integrable.of_finite]; simp only [smul_eq_mul]
+
 private lemma sum_measureReal_indicator {ι α : Type*} [Fintype ι] [MeasurableSpace ι]
     [DiscreteMeasurableSpace ι] (μ : Measure ι) [IsFiniteMeasure μ] (S : ι → Set α) (a : α) :
     ∑ x : ι, μ.real {x} * (S x).indicator (1 : α → ℝ) a = μ.real {x | a ∈ S x} := by
   have h := integral_fintype_mul μ ({x : ι | a ∈ S x}.indicator (1 : ι → ℝ))
   rw [integral_indicator_one MeasurableSet.of_discrete] at h
   exact h.symm ▸ Finset.sum_congr rfl fun x _ ↦ by by_cases hx : a ∈ S x <;> simp [hx]
+
 private lemma finite_ac_iff_singleton [Finite 𝒳] [MeasurableSingletonClass 𝒳] {μ ν : Measure 𝒳} :
     μ ≪ ν ↔ ∀ x : 𝒳, μ {x} ≠ 0 → ν {x} ≠ 0 := by
   refine ⟨fun h x hμ hν ↦ hμ (h hν), fun h ↦ Measure.AbsolutelyContinuous.mk fun s _ hs ↦ ?_⟩
   rw [← Set.Finite.coe_toFinset (Set.toFinite s), ← sum_measure_singleton]
   exact Finset.sum_eq_zero fun x hx ↦ by_contra fun hμx ↦ h x hμx (measure_mono_null
     (Set.singleton_subset_iff.mpr ((Set.toFinite s).mem_toFinset.mp hx)) hs)
+
 private lemma hellingerSq_eq_sum_singleton_of_finite [Fintype 𝒳] [DiscreteMeasurableSpace 𝒳]
     (μ ν : Measure 𝒳) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     hellingerSq μ ν = ∑ x : 𝒳, (√(μ.real {x}) - √(ν.real {x})) ^ 2 := by
@@ -135,10 +154,12 @@ private lemma hellingerSq_eq_sum_singleton_of_finite [Fintype 𝒳] [DiscreteMea
   rw [Measure.rnDeriv_eq_measure_singleton_div (μ := μ) (ν := Measure.count) (by simp) (by simp),
     Measure.rnDeriv_eq_measure_singleton_div (μ := ν) (ν := Measure.count) (by simp) (by simp),
     Measure.count_singleton, div_one, div_one]; rfl
+
 /-- On a finite discrete space, `klDiv μ ν ≠ ∞` iff `ν` charges every atom charged by `μ`. -/
 theorem klDiv_ne_top_iff_of_finite [Finite 𝒳] [DiscreteMeasurableSpace 𝒳] (μ ν : Measure 𝒳)
     [IsFiniteMeasure μ] : klDiv μ ν ≠ ∞ ↔ ∀ x : 𝒳, μ {x} ≠ 0 → ν {x} ≠ 0 := by
   rw [klDiv_ne_top_iff, finite_ac_iff_singleton]; exact ⟨(·.1), fun h ↦ ⟨h, Integrable.of_finite⟩⟩
+
 theorem toReal_klDiv_eq_sum_singleton_of_finite [Fintype 𝒳] [DiscreteMeasurableSpace 𝒳]
     {μ ν : Measure 𝒳} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hfin : klDiv μ ν ≠ ∞) :
     (klDiv μ ν).toReal = ∑ x : 𝒳, μ.real {x} * Real.log (μ.real {x} / ν.real {x}) := by
@@ -147,6 +168,7 @@ theorem toReal_klDiv_eq_sum_singleton_of_finite [Fintype 𝒳] [DiscreteMeasurab
   exact Finset.sum_congr rfl fun x _ ↦ if hx : μ {x} = 0 then by simp [Measure.real, hx] else by
     rw [Measure.llr_eq_log_real_div_real_singleton μ ν x (finite_ac_iff_singleton.mp hμν x hx)
       (measure_ne_top ν _)]
+
 theorem klVariation_eq_sum_singleton_of_finite [Fintype 𝒳] [DiscreteMeasurableSpace 𝒳]
     {μ ν : Measure 𝒳} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hfin : klDiv μ ν ≠ ∞) :
     klVariation μ ν = ∑ x : 𝒳, μ.real {x} *
@@ -156,6 +178,7 @@ theorem klVariation_eq_sum_singleton_of_finite [Fintype 𝒳] [DiscreteMeasurabl
   exact Finset.sum_congr rfl fun x _ ↦ if hx : μ {x} = 0 then by simp [Measure.real, hx] else by
     rw [ite_eq_right_iff.mpr fun h ↦ absurd h hx, Measure.llr_eq_log_real_div_real_singleton μ ν x
       (finite_ac_iff_singleton.mp hμν x hx) (measure_ne_top ν _)]
+
 /-- Finite-space characterization of `klBall μ ε`. -/
 theorem mem_klBall_iff_of_finite [Finite 𝒳] [DiscreteMeasurableSpace 𝒳] {μ ν : Measure 𝒳}
     [IsProbabilityMeasure μ] (ε : ℝ) : ν ∈ klBall μ ε ↔ IsProbabilityMeasure ν ∧
@@ -173,27 +196,35 @@ variable {Θ 𝒳 : Type*} [MeasurableSpace Θ] [MeasurableSpace 𝒳]
 /-- The $m$-fold i.i.d. product measure $\mu^{\otimes m}$ on `Fin m → 𝒳`. -/
 @[expose] noncomputable def iidProductMeasure (m : ℕ) (μ : Measure 𝒳) : Measure (Fin m → 𝒳) :=
   Measure.pi (fun _ : Fin m ↦ μ)
+
 theorem iidProductMeasure_def (m : ℕ) (μ : Measure 𝒳) :
     iidProductMeasure m μ = Measure.pi (fun _ : Fin m ↦ μ) := rfl
+
 /-- `iidProductMeasure m μ` is finite whenever `μ` is finite. -/
 instance instIsFiniteMeasureIidProductMeasure (m : ℕ) (μ : Measure 𝒳) [IsFiniteMeasure μ] :
     IsFiniteMeasure (iidProductMeasure m μ) := by rw [iidProductMeasure_def]; infer_instance
+
 /-- `iidProductMeasure m μ` is a probability measure whenever `μ` is a probability measure. -/
 instance instIsProbabilityMeasureIidProductMeasure (m : ℕ) (μ : Measure 𝒳)
     [IsProbabilityMeasure μ] : IsProbabilityMeasure (iidProductMeasure m μ) := by
   rw [iidProductMeasure_def]; infer_instance
+
 @[simp, grind =] theorem iidProductMeasure_singleton
     (m : ℕ) (μ : Measure 𝒳) [SigmaFinite μ] (x : Fin m → 𝒳) :
     iidProductMeasure m μ {x} = ∏ j : Fin m, μ {x j} := Measure.pi_singleton _ x
+
 theorem iidProductMeasure_real_singleton (m : ℕ) (μ : Measure 𝒳)
     [IsFiniteMeasure μ] (x : Fin m → 𝒳) :
     (iidProductMeasure m μ).real {x} = ∏ j : Fin m, μ.real {x j} := by
   simp only [Measure.real, iidProductMeasure_singleton, ENNReal.toReal_prod]
+
 theorem iidProductMeasure_apply_pi (m : ℕ) (μ : Measure 𝒳) [SigmaFinite μ] (s : Fin m → Set 𝒳) :
     iidProductMeasure m μ (Set.univ.pi s) = ∏ j : Fin m, μ (s j) := Measure.pi_pi _ s
+
 theorem integral_iidProductMeasure_prod (m : ℕ) (μ : Measure 𝒳) [SigmaFinite μ] (f : 𝒳 → ℝ) :
     ∫ x : Fin m → 𝒳, (∏ j : Fin m, f (x j)) ∂(iidProductMeasure m μ) = (∫ x, f x ∂μ) ^ m := by
   rw [iidProductMeasure_def, integral_fintype_prod_eq_pow, Fintype.card_fin]
+
 /-- The $m$-fold i.i.d. product Markov kernel $\theta \mapsto \kappa(\theta)^{\otimes m}$. -/
 @[expose] noncomputable def iidProductKernel (m : ℕ) (κ : Kernel Θ 𝒳) [IsMarkovKernel κ] :
     Kernel Θ (Fin m → 𝒳) := ⟨fun θ ↦ iidProductMeasure m (κ θ), by
@@ -210,10 +241,13 @@ theorem integral_iidProductMeasure_prod (m : ℕ) (μ : Measure 𝒳) [SigmaFini
       ext1 θ; rw [Kernel.map_apply _ e.measurable, Kernel.prod_apply]
       exact (measurePreserving_piFinSuccAbove (fun _ : Fin (m + 1) ↦ κ θ) 0).symm.map_eq.symm]
     exact Kernel.measurable _⟩
+
 theorem iidProductKernel_def (m : ℕ) (κ : Kernel Θ 𝒳) [IsMarkovKernel κ] :
     (iidProductKernel m κ : Θ → Measure (Fin m → 𝒳)) = fun θ ↦ iidProductMeasure m (κ θ) := rfl
+
 @[simp, grind =] theorem iidProductKernel_apply (m : ℕ) (κ : Kernel Θ 𝒳) [IsMarkovKernel κ]
     (θ : Θ) : iidProductKernel m κ θ = iidProductMeasure m (κ θ) := rfl
+
 /-- `iidProductKernel m κ` is a Markov kernel whenever `κ` is a Markov kernel. -/
 instance instIsMarkovKernelIidProductKernel (m : ℕ) (κ : Kernel Θ 𝒳) [IsMarkovKernel κ] :
     IsMarkovKernel (iidProductKernel m κ) :=
@@ -227,6 +261,7 @@ private lemma leCam_denom_pos {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a +
     0 < a + (1 / 3 : ℝ) * b := by
   rcases lt_or_eq_of_le ha with _ | rfl <;>
     [positivity; linarith [lt_of_le_of_ne hb fun hb0 ↦ h (by rw [zero_add, hb0])]]
+
 private lemma sum_measureReal_univ [Fintype 𝒳] [DiscreteMeasurableSpace 𝒳] (P : Measure 𝒳)
     [IsProbabilityMeasure P] : ∑ x : 𝒳, P.real {x} = 1 := by
   simpa only [integral_const, probReal_univ, smul_eq_mul, mul_one] using
@@ -237,22 +272,27 @@ private lemma sum_measureReal_univ [Fintype 𝒳] [DiscreteMeasurableSpace 𝒳]
   if √(P₀.real {x}) + √(Q₁.real {x}) = 0 then 1
   else (√(Q₁.real {x}) + (1 / 3 : ℝ) * √(P₀.real {x})) /
     (√(P₀.real {x}) + (1 / 3 : ℝ) * √(Q₁.real {x}))
+
 theorem leCamFactor_def (P₀ Q₁ : Measure 𝒳) (x : 𝒳) :
     leCamFactor P₀ Q₁ x = if √(P₀.real {x}) + √(Q₁.real {x}) = 0 then 1
       else (√(Q₁.real {x}) + (1 / 3 : ℝ) * √(P₀.real {x})) /
         (√(P₀.real {x}) + (1 / 3 : ℝ) * √(Q₁.real {x})) := rfl
+
 theorem leCamFactor_inv (P₀ Q₁ : Measure 𝒳) (x : 𝒳) :
     (leCamFactor P₀ Q₁ x)⁻¹ = leCamFactor Q₁ P₀ x := by
   rw [leCamFactor_def, leCamFactor_def, add_comm (√(P₀.real {x}))]; split_ifs <;> simp [inv_div]
+
 theorem one_div_three_le_leCamFactor (P₀ Q₁ : Measure 𝒳) (x : 𝒳) :
     (1 / 3 : ℝ) ≤ leCamFactor P₀ Q₁ x := by
   rw [leCamFactor_def]; split_ifs with h <;> [norm_num;
     (rw [le_div_iff₀ (leCam_denom_pos (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) h)]
      linarith [Real.sqrt_nonneg (P₀.real {x}), Real.sqrt_nonneg (Q₁.real {x})])]
+
 theorem leCamFactor_le_three (P₀ Q₁ : Measure 𝒳) (x : 𝒳) : leCamFactor P₀ Q₁ x ≤ 3 := by
   rw [leCamFactor_def]; split_ifs with h <;> [norm_num;
     (rw [div_le_iff₀ (leCam_denom_pos (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) h)]
      linarith [Real.sqrt_nonneg (P₀.real {x}), Real.sqrt_nonneg (Q₁.real {x})])]
+
 theorem leCamFactor_pos (P₀ Q₁ : Measure 𝒳) (x : 𝒳) : 0 < leCamFactor P₀ Q₁ x :=
   lt_of_lt_of_le (by norm_num) (one_div_three_le_leCamFactor P₀ Q₁ x)
 
@@ -264,6 +304,7 @@ private lemma pointwise_leCam_poly_bound {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ 
       a ^ 2 + (1 / 4 : ℝ) * b ^ 2 - (1 / 12 : ℝ) * (a - b) ^ 2) * (a + (1 / 3 : ℝ) * b) -
       a ^ 2 * (b + (1 / 3 : ℝ) * a) = (1 / 18 : ℝ) * (a - b) ^ 2 * (6 * a + b) by ring]
      positivity)]
+
 /-- Type-I single-coordinate expectation bound for `leCamFactor P₀ Q₁` under `P₀`. -/
 theorem integral_leCamFactor_le [Finite 𝒳] [DiscreteMeasurableSpace 𝒳] (P₀ Q₁ : Measure 𝒳)
     [IsProbabilityMeasure P₀] [IsProbabilityMeasure Q₁] :
@@ -277,6 +318,7 @@ theorem integral_leCamFactor_le [Finite 𝒳] [DiscreteMeasurableSpace 𝒳] (P�
   refine (Finset.sum_le_sum fun x _ ↦ hpt x).trans_eq (by
     simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
       sum_measureReal_univ]; ring)
+
 theorem integral_leCamFactor_le_exp [Finite 𝒳] [DiscreteMeasurableSpace 𝒳] (P₀ Q₁ : Measure 𝒳)
     [IsProbabilityMeasure P₀] [IsProbabilityMeasure Q₁] :
     ∫ x, leCamFactor P₀ Q₁ x ∂P₀ ≤ Real.exp (-(1 / 12 : ℝ) * hellingerSq P₀ Q₁) := by
@@ -306,6 +348,7 @@ private lemma leCam_inv_pt_bound (P₀ Q₁ Q : Measure 𝒳) (x : 𝒳) :
     rw [← Real.sq_sqrt (measureReal_nonneg (μ := Q) (s := {x})),
       ← Real.sq_sqrt (measureReal_nonneg (μ := Q₁) (s := {x}))]; ring, add_mul]
   linarith [le_abs_self (2 * b * (u - b) * ((leCamFactor P₀ Q₁ x)⁻¹ - 1))]
+
 /-- Type-II single-coordinate bound for `(leCamFactor P₀ Q₁)⁻¹` over a `1/32`-Hellinger ball. -/
 theorem integral_inv_leCamFactor_le [Finite 𝒳] [DiscreteMeasurableSpace 𝒳]
     (P₀ Q₁ Q : Measure 𝒳) [IsProbabilityMeasure P₀] [IsProbabilityMeasure Q₁]
@@ -332,6 +375,7 @@ theorem integral_inv_leCamFactor_le [Finite 𝒳] [DiscreteMeasurableSpace 𝒳]
   have hprod := (mul_le_mul_of_nonneg_right hQ (Real.sqrt_nonneg _)).trans_eq
     (by rw [mul_assoc, Real.mul_self_sqrt hH_nn])
   linarith
+
 theorem integral_inv_leCamFactor_le_exp [Finite 𝒳] [DiscreteMeasurableSpace 𝒳]
     (P₀ Q₁ Q : Measure 𝒳) [IsProbabilityMeasure P₀] [IsProbabilityMeasure Q₁]
     [IsProbabilityMeasure Q] (hQ : √(hellingerSq Q Q₁) ≤ (1 / 32 : ℝ) * √(hellingerSq P₀ Q₁)) :
@@ -342,14 +386,18 @@ theorem integral_inv_leCamFactor_le_exp [Finite 𝒳] [DiscreteMeasurableSpace �
 /-- Product Le Cam test `min 1 (∏ j, leCamFactor P₀ Q₁ (x j))` for `m` i.i.d. samples. -/
 @[expose] noncomputable def leCamProductTest (m : ℕ) (P₀ Q₁ : Measure 𝒳) (x : Fin m → 𝒳) : ℝ :=
   min 1 (∏ j : Fin m, leCamFactor P₀ Q₁ (x j))
+
 theorem leCamProductTest_def (m : ℕ) (P₀ Q₁ : Measure 𝒳) :
     leCamProductTest m P₀ Q₁ = fun x ↦ min 1 (∏ j : Fin m, leCamFactor P₀ Q₁ (x j)) := rfl
+
 @[simp, grind =] theorem leCamProductTest_apply (m : ℕ) (P₀ Q₁ : Measure 𝒳) (x : Fin m → 𝒳) :
     leCamProductTest m P₀ Q₁ x = min 1 (∏ j : Fin m, leCamFactor P₀ Q₁ (x j)) := rfl
+
 theorem leCamProductTest_mem_Icc (m : ℕ) (P₀ Q₁ : Measure 𝒳) (x : Fin m → 𝒳) :
     leCamProductTest m P₀ Q₁ x ∈ Set.Icc 0 1 :=
   ⟨le_min zero_le_one (Finset.prod_nonneg fun j _ ↦ (leCamFactor_pos P₀ Q₁ (x j)).le),
     min_le_left _ _⟩
+
 /-- Type-I error bound for `ProbabilityTheory.leCamProductTest`. -/
 theorem integral_leCamProductTest_le_exp [Finite 𝒳] [DiscreteMeasurableSpace 𝒳]
     (m : ℕ) (P₀ Q₁ : Measure 𝒳) [IsProbabilityMeasure P₀] [IsProbabilityMeasure Q₁] :
@@ -361,6 +409,7 @@ theorem integral_leCamProductTest_le_exp [Finite 𝒳] [DiscreteMeasurableSpace 
     (integral_iidProductMeasure_prod m P₀ _)).trans ((pow_le_pow_left₀ (integral_nonneg fun y ↦
       (leCamFactor_pos P₀ Q₁ y).le) (integral_leCamFactor_le_exp P₀ Q₁) m).trans_eq ?_)
   rw [← Real.exp_nat_mul, hellingerMetric_sq]; congr 1; ring
+
 /-- Uniform Type-II error bound for `leCamProductTest` over the `1 / 32`-Hellinger ball. -/
 theorem integral_one_sub_leCamProductTest_le_exp [Finite 𝒳] [DiscreteMeasurableSpace 𝒳]
     (m : ℕ) (P₀ Q₁ Q : Measure 𝒳) [IsProbabilityMeasure P₀] [IsProbabilityMeasure Q₁]
@@ -391,18 +440,23 @@ section HellingerCoverAndUnionTest
 /-- Finite `ε`-cover of `S` in `hellingerMetric`. -/
 @[expose] def IsHellingerCover {𝒳 : Type*} [MeasurableSpace 𝒳] (ε : ℝ) (S : Set (Measure 𝒳))
     (C : Finset (Measure 𝒳)) : Prop := ∀ P ∈ S, ∃ Q ∈ C, hellingerMetric P Q ≤ ε
+
 theorem isHellingerCover_def {𝒳 : Type*} [MeasurableSpace 𝒳] (ε : ℝ) (S : Set (Measure 𝒳))
     (C : Finset (Measure 𝒳)) :
     IsHellingerCover ε S C = (∀ P ∈ S, ∃ Q ∈ C, hellingerMetric P Q ≤ ε) := rfl
+
 @[simp, grind =] theorem isHellingerCover_iff {𝒳 : Type*} [MeasurableSpace 𝒳] {ε : ℝ}
     {S : Set (Measure 𝒳)} {C : Finset (Measure 𝒳)} :
     IsHellingerCover ε S C ↔ ∀ P ∈ S, ∃ Q ∈ C, hellingerMetric P Q ≤ ε := Iff.rfl
+
 theorem IsHellingerCover.anti {𝒳 : Type*} [MeasurableSpace 𝒳] {ε : ℝ}
     {S₁ S₂ : Set (Measure 𝒳)} {C : Finset (Measure 𝒳)} (hsub : S₁ ⊆ S₂)
     (hcov : IsHellingerCover ε S₂ C) : IsHellingerCover ε S₁ C := fun P hP ↦ hcov P (hsub hP)
+
 theorem IsHellingerCover.mono {𝒳 : Type*} [MeasurableSpace 𝒳] {ε₁ ε₂ : ℝ} {S : Set (Measure 𝒳)}
     {C : Finset (Measure 𝒳)} (h12 : ε₁ ≤ ε₂) (hcov : IsHellingerCover ε₁ S C) :
     IsHellingerCover ε₂ S C := fun P hP ↦ let ⟨Q, hQ, hd⟩ := hcov P hP; ⟨Q, hQ, hd.trans h12⟩
+
 /-- Pushing a finite `Metric.IsCover` on `Θ` through a Hellinger-controlled map. -/
 theorem isHellingerCover_image_of_isCover_of_dist_le {Θ 𝒳 : Type*} [PseudoMetricSpace Θ]
     [MeasurableSpace 𝒳] [DecidableEq (Measure 𝒳)] {r : ℝ≥0} {η : ℝ} {s : Set Θ} {N : Finset Θ}
@@ -412,6 +466,7 @@ theorem isHellingerCover_image_of_isCover_of_dist_le {Θ 𝒳 : Type*} [PseudoMe
   rintro _ ⟨θ₁, hθ₁, rfl⟩; obtain ⟨θ₂, hθ₂, hdist⟩ := hN hθ₁
   exact ⟨f θ₂, Finset.mem_image_of_mem f (Finset.mem_coe.mp hθ₂),
     hf θ₁ hθ₁ θ₂ (Finset.mem_coe.mp hθ₂) (dist_le_coe.mpr (edist_le_coe.mp hdist))⟩
+
 /-- Pushing a finite `Metric.IsCover` on `Θ` through a Hellinger-Lipschitz map. -/
 theorem isHellingerCover_image_of_isCover_of_lipschitz {Θ 𝒳 : Type*} [PseudoMetricSpace Θ]
     [MeasurableSpace 𝒳] [DecidableEq (Measure 𝒳)] {r : ℝ≥0} {K : ℝ} (hK : 0 ≤ K) {s : Set Θ}
@@ -426,9 +481,11 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 @[expose] noncomputable def leCamUnionTest (m : ℕ) (P₀ : Measure 𝒳) (C : Finset (Measure 𝒳))
     (x : Fin m → 𝒳) : ℝ :=
   if hC : C.Nonempty then C.sup' hC (fun Q₁ ↦ leCamProductTest m P₀ Q₁ x) else 0
+
 theorem leCamUnionTest_def (m : ℕ) (P₀ : Measure 𝒳) (C : Finset (Measure 𝒳)) (x : Fin m → 𝒳) :
     leCamUnionTest m P₀ C x =
       if hC : C.Nonempty then C.sup' hC (fun Q₁ ↦ leCamProductTest m P₀ Q₁ x) else 0 := rfl
+
 theorem leCamUnionTest_mem_Icc (m : ℕ) (P₀ : Measure 𝒳) (C : Finset (Measure 𝒳))
     (x : Fin m → 𝒳) : leCamUnionTest m P₀ C x ∈ Set.Icc 0 1 := by
   rw [leCamUnionTest_def]; split_ifs with hC
@@ -436,6 +493,7 @@ theorem leCamUnionTest_mem_Icc (m : ℕ) (P₀ : Measure 𝒳) (C : Finset (Meas
         (Finset.le_sup' (fun Q₁ ↦ leCamProductTest m P₀ Q₁ x) hC.choose_spec),
       Finset.sup'_le _ _ fun Q _ ↦ (leCamProductTest_mem_Icc m P₀ Q x).2⟩
   · exact ⟨le_rfl, zero_le_one⟩
+
 /-- Type-I error bound for `leCamUnionTest m P₀ C`. -/
 theorem integral_leCamUnionTest_le_exp [Finite 𝒳] [DiscreteMeasurableSpace 𝒳] (m : ℕ)
     (P₀ : Measure 𝒳) [IsProbabilityMeasure P₀] (C : Finset (Measure 𝒳))
@@ -457,6 +515,7 @@ theorem integral_leCamUnionTest_le_exp [Finite 𝒳] [DiscreteMeasurableSpace �
   have _ := hC_prob Q₁ hQ₁; have hsq := pow_le_pow_left₀ (by positivity) (hC_far Q₁ hQ₁) 2
   have _ : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   exact (integral_leCamProductTest_le_exp m P₀ Q₁).trans (Real.exp_le_exp.mpr (by nlinarith))
+
 /-- Uniform Type-II error bound for `leCamUnionTest` over `S ∩ {P | r ≤ hellingerMetric P₀ P}`. -/
 theorem integral_one_sub_leCamUnionTest_le_exp [Finite 𝒳] [DiscreteMeasurableSpace 𝒳] (m : ℕ)
     (P₀ : Measure 𝒳) [IsProbabilityMeasure P₀] (C : Finset (Measure 𝒳))
@@ -488,6 +547,7 @@ private lemma lintegral_singleton_eq {α : Type*} [MeasurableSpace α] [Measurab
     (μ : Measure α) (f : α → ℝ≥0∞) (x₀ : α) : ∫⁻ x in {x₀}, f x ∂μ = μ {x₀} * f x₀ := by
   rw [setLIntegral_congr_fun (measurableSet_singleton x₀) (g := fun _ ↦ f x₀)
     (fun _ hx ↦ by rw [Set.mem_singleton_iff.mp hx]), setLIntegral_const, mul_comm]
+
 /-- Finite/discrete Bayes disintegration identity in `ℝ≥0∞`. -/
 theorem IsBayesPosterior.lintegral_singleton_mul_posterior [MeasurableSingletonClass 𝒳]
     {π : Measure Θ} {κ : Kernel Θ 𝒳} {η : Kernel 𝒳 Θ} (hη : IsBayesPosterior π κ η)
@@ -495,12 +555,14 @@ theorem IsBayesPosterior.lintegral_singleton_mul_posterior [MeasurableSingletonC
     (π.bind κ) {x} * η x U = ∫⁻ θ in U, κ θ {x} ∂π := by
   have h := hη (measurableSet_singleton x) hU
   rwa [priorPredictive_def, lintegral_singleton_eq] at h
+
 theorem IsBayesPosterior.measureReal_singleton_mul_posterior [MeasurableSingletonClass 𝒳]
     {π : Measure Θ} {κ : Kernel Θ 𝒳} {η : Kernel 𝒳 Θ} (hη : IsBayesPosterior π κ η) (x : 𝒳)
     {U : Set Θ} (hU : MeasurableSet U) :
     (π.bind κ).real {x} * (η x).real U = (∫⁻ θ in U, κ θ {x} ∂π).toReal := by
   have h := congrArg ENNReal.toReal (hη.lintegral_singleton_mul_posterior x hU)
   rwa [ENNReal.toReal_mul] at h
+
 /-- Pointwise Bayes posterior formula on atoms of nonzero prior-predictive mass. -/
 theorem IsBayesPosterior.measureReal_posterior_eq_div_of_ne_zero [MeasurableSingletonClass 𝒳]
     {π : Measure Θ} [IsFiniteMeasure π] {κ : Kernel Θ 𝒳} [IsMarkovKernel κ]
@@ -523,6 +585,7 @@ private lemma integrable_iidProductMeasure_real {π : Measure Θ} [IsFiniteMeasu
     (measurableSet_singleton x)).ennreal_toReal.aestronglyMeasurable 1
     (Eventually.of_forall fun _ ↦ by
       rw [Real.norm_of_nonneg measureReal_nonneg]; exact measureReal_le_one)
+
 private lemma measurable_hellingerMetric_kernel (κ : Kernel Θ 𝒳) [IsMarkovKernel κ] (θ₀ : Θ) :
     Measurable fun θ ↦ hellingerMetric (κ θ₀) (κ θ) := by
   let _ := Fintype.ofFinite 𝒳
@@ -531,6 +594,7 @@ private lemma measurable_hellingerMetric_kernel (κ : Kernel Θ 𝒳) [IsMarkovK
     exact Finset.measurable_sum Finset.univ fun x _ ↦ (measurable_const.sub
       (κ.measurable_coe (measurableSet_singleton x)).ennreal_toReal.sqrt).pow_const 2
   simpa only [hellingerMetric_def] using (hsq.const_mul (2⁻¹ : ℝ)).sqrt
+
 private lemma measurableSet_klBall_kernel (κ : Kernel Θ 𝒳) [IsMarkovKernel κ] (θ₀ : Θ) (ε : ℝ) :
     MeasurableSet {θ | κ θ ∈ klBall (κ θ₀) ε} := by
   let _ := Fintype.ofFinite 𝒳; let S : Set Θ := {θ | ∀ x : 𝒳, (κ θ₀) {x} ≠ 0 → (κ θ) {x} ≠ 0}
@@ -908,9 +972,11 @@ section Witnesses
 private lemma bernoulli_true_real (p : unitInterval) :
     (bernoulliMeasure true false p).real {true} = (p : ℝ) :=
   bernoulliMeasure_real_apply_of_mem_of_notMem p (measurableSet_singleton true) rfl (by simp)
+
 private lemma bernoulli_false_real (p : unitInterval) :
     (bernoulliMeasure true false p).real {false} = 1 - (p : ℝ) :=
   bernoulliMeasure_real_apply_of_notMem_of_mem p (measurableSet_singleton false) (by simp) rfl
+
 private lemma bernoulli_singleton_ne_zero {q : unitInterval} (hq0 : 0 < (q : ℝ)) (hq1 : (q : ℝ) < 1)
     (x : Bool) : bernoulliMeasure true false q {x} ≠ 0 := by
   cases x
@@ -918,6 +984,7 @@ private lemma bernoulli_singleton_ne_zero {q : unitInterval} (hq0 : 0 < (q : ℝ
       ENNReal.coe_ne_zero, ← NNReal.coe_ne_zero]; exact sub_ne_zero.mpr hq1.ne'
   · rw [bernoulliMeasure_apply_of_mem_of_notMem q (measurableSet_singleton true) rfl (by simp),
       ENNReal.coe_ne_zero, ← NNReal.coe_ne_zero]; exact hq0.ne'
+
 private lemma one_div_ten_lt_hellingerMetric_bernoulli : (1 / 10 : ℝ) < hellingerMetric
     (bernoulliMeasure true false ⟨1 / 2, by norm_num, by norm_num⟩)
     (bernoulliMeasure true false ⟨3 / 4, by norm_num, by norm_num⟩) := by
@@ -930,12 +997,14 @@ private lemma one_div_ten_lt_hellingerMetric_bernoulli : (1 / 10 : ℝ) < hellin
   have h14 : √(1 - (p₁ : ℝ)) = 1 / 2 := by
     rw [show 1 - (p₁ : ℝ) = (1 / 2 : ℝ) ^ 2 by norm_num [p₁], Real.sqrt_sq (by norm_num)]
   nlinarith [sq_nonneg (√(p₀ : ℝ) - √(p₁ : ℝ))]
+
 private lemma bernoulli_singleton_cover (P₁ : Measure Bool) (κ : Kernel Bool Bool)
     (hκ1 : κ true = P₁) : IsHellingerCover ((1 / 10 : ℝ) / 33)
       ((κ '' Set.univ) ∩ {P | (1 / 10 : ℝ) ≤ hellingerMetric (κ false) P}) {P₁} := by
   rintro P ⟨⟨θ, _, rfl⟩, hfar⟩; cases θ
   · exact absurd hfar (by change ¬ _ ≤ hellingerMetric (κ false) (κ false); simp)
   · exact ⟨P₁, Finset.mem_singleton_self P₁, by rw [hκ1, hellingerMetric_self]; positivity⟩
+
 private lemma bernoulli_near_mem_klBall :
     bernoulliMeasure true false ⟨5 / 8, by norm_num, by norm_num⟩ ∈
       klBall (bernoulliMeasure true false ⟨1 / 2, by norm_num, by norm_num⟩) (1 / 2) := by

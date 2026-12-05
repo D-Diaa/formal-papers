@@ -18,13 +18,11 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 import TauCeti.Analysis.InnerProductSpace.Laplacian.StrongMaximumPrinciple
 
 /-!
-# Korevaar–Lewis Constant-Rank Theorem and Principal Minor Calculus
+# Principal Minor Calculus and Hessian-Rank Infrastructure
 
-Pure-formalization under standard Lean axioms of the Korevaar–Lewis (1987) constant-rank theorem
-for convex `C⁴`
-solutions of `Δ w = b(w, ∇w)` with `b(w, ∇w) > 0` and `∂²_t (1/b)(w, ∇w) ≥ 0`, together with the
-reusable matrix principal-minor (`sumPrincipalMinors`) and Hessian-rank infrastructure shared with
-the level-set constant-rank theorem.
+Reusable matrix principal-minor (`Matrix.sumPrincipalMinors`), eigenvalue-bound, strong minimum
+principle, and Hessian-rank infrastructure supporting constant-rank theorems on
+`EuclideanSpace ℝ (Fin n)`.
 
 ## Main declarations
 
@@ -33,14 +31,13 @@ the level-set constant-rank theorem.
   elementary symmetric polynomial of the eigenvalues for Hermitian matrices.
 * `Matrix.PosSemidef.sumPrincipalMinors_succ_eq_zero_iff_rank_le`: for a positive semidefinite
   matrix, `M.sumPrincipalMinors (k + 1) = 0 ↔ M.rank ≤ k`.
-* `TauCeti.PDE.hessianMatrix`, `TauCeti.PDE.hessianRank`: the Hessian matrix and its rank on
-  `EuclideanSpace ℝ (Fin n)`.
-* `TauCeti.PDE.constant_hessianRank_of_laplacian_eq`: the **Korevaar–Lewis (1987) constant-rank
-  theorem** on open preconnected subsets of `EuclideanSpace ℝ (Fin n)`.
-* `TauCeti.PDE.isLocallyStronglyConvexOn_of_laplacian_eq_of_exists_posDef`: propagation of positive
-  definiteness from a single point to local strong convexity throughout the connected domain.
-* `TauCeti.PDE.hessianRank_cylinder_finTwo`, `TauCeti.PDE.hessianRank_half_norm_sq`: rank-1
-  cylinder sharpness witness on `ℝ²` and full-rank radial witness on `ℝⁿ`.
+* `Matrix.deriv_sumPrincipalMinors_of_diagonal`,
+  `Matrix.deriv_deriv_sumPrincipalMinors_of_diagonal`: first and second derivatives of principal
+  minor sums at a diagonal matrix.
+* `TauCeti.PDE.eqOn_zero_of_laplacian_le_norm_gradient_add_mul`: strong minimum principle wrapper
+  for nonnegative `C²` functions on open preconnected domains.
+* `TauCeti.PDE.hessianRank`: the rank of `hessianMatrix w x` on `EuclideanSpace ℝ (Fin n)`,
+  together with positive-(semi)definiteness, orthogonal-invariance, and convexity helpers.
 -/
 
 public section

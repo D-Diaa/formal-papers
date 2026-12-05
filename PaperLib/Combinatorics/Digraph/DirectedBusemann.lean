@@ -87,15 +87,19 @@ vertices are joined by an arc and `D.edist (γ m) (γ n) = (n - m : ℕ)` for al
 def IsInfiniteGeodesic (D : Digraph V) (γ : ℕ → V) : Prop :=
   (∀ n : ℕ, D.Adj (γ n) (γ (n + 1))) ∧
     ∀ m n : ℕ, m ≤ n → D.edist (γ m) (γ n) = ((n - m : ℕ) : ℕ∞)
+
 /-- Definitional unfolding of `Digraph.IsInfiniteGeodesic`. -/
 lemma isInfiniteGeodesic_def (D : Digraph V) (γ : ℕ → V) :
     D.IsInfiniteGeodesic γ = ((∀ n : ℕ, D.Adj (γ n) (γ (n + 1))) ∧
       ∀ m n : ℕ, m ≤ n → D.edist (γ m) (γ n) = ((n - m : ℕ) : ℕ∞)) := rfl
+
 @[simp, grind =] theorem isInfiniteGeodesic_iff {D : Digraph V} {γ : ℕ → V} :
     D.IsInfiniteGeodesic γ ↔ (∀ n : ℕ, D.Adj (γ n) (γ (n + 1))) ∧
       ∀ m n : ℕ, m ≤ n → D.edist (γ m) (γ n) = ((n - m : ℕ) : ℕ∞) := .rfl
+
 theorem IsInfiniteGeodesic.adj {D : Digraph V} {γ : ℕ → V} (hγ : D.IsInfiniteGeodesic γ) (n : ℕ) :
     D.Adj (γ n) (γ (n + 1)) := hγ.1 n
+
 theorem IsInfiniteGeodesic.edist_eq {D : Digraph V} {γ : ℕ → V} (hγ : D.IsInfiniteGeodesic γ)
     {m n : ℕ} (hmn : m ≤ n) : D.edist (γ m) (γ n) = ((n - m : ℕ) : ℕ∞) := hγ.2 m n hmn
 
@@ -127,11 +131,13 @@ def IsStrictInfiniteGeodesic (D : Digraph V) (γ : ℕ → V) : Prop :=
   D.IsInfiniteGeodesic γ ∧
     ∀ m n : ℕ, m ≤ n → ∀ p : ArrowWalk D.AdjHom (γ m) (γ n),
       p.length = n - m → p.vertices = (List.range (n - m + 1)).map fun i ↦ γ (m + i)
+
 /-- Definitional unfolding of `Digraph.IsStrictInfiniteGeodesic`. -/
 lemma isStrictInfiniteGeodesic_def (D : Digraph V) (γ : ℕ → V) :
     D.IsStrictInfiniteGeodesic γ = (D.IsInfiniteGeodesic γ ∧
       ∀ m n : ℕ, m ≤ n → ∀ p : ArrowWalk D.AdjHom (γ m) (γ n),
         p.length = n - m → p.vertices = (List.range (n - m + 1)).map fun i ↦ γ (m + i)) := rfl
+
 @[simp, grind =] theorem isStrictInfiniteGeodesic_iff {D : Digraph V} {γ : ℕ → V} :
     D.IsStrictInfiniteGeodesic γ ↔ D.IsInfiniteGeodesic γ ∧
       ∀ m n : ℕ, m ≤ n → ∀ p : ArrowWalk D.AdjHom (γ m) (γ n),
@@ -142,15 +148,19 @@ consecutive vertices are joined by an arc and `D.edist (γ m) (γ n) = (n - m).t
 def IsBiInfiniteGeodesic (D : Digraph V) (γ : ℤ → V) : Prop :=
   (∀ n : ℤ, D.Adj (γ n) (γ (n + 1))) ∧
     ∀ m n : ℤ, m ≤ n → D.edist (γ m) (γ n) = ((n - m).toNat : ℕ∞)
+
 /-- Definitional unfolding of `Digraph.IsBiInfiniteGeodesic`. -/
 lemma isBiInfiniteGeodesic_def (D : Digraph V) (γ : ℤ → V) :
     D.IsBiInfiniteGeodesic γ = ((∀ n : ℤ, D.Adj (γ n) (γ (n + 1))) ∧
       ∀ m n : ℤ, m ≤ n → D.edist (γ m) (γ n) = ((n - m).toNat : ℕ∞)) := rfl
+
 @[simp, grind =] theorem isBiInfiniteGeodesic_iff {D : Digraph V} {γ : ℤ → V} :
     D.IsBiInfiniteGeodesic γ ↔ (∀ n : ℤ, D.Adj (γ n) (γ (n + 1))) ∧
       ∀ m n : ℤ, m ≤ n → D.edist (γ m) (γ n) = ((n - m).toNat : ℕ∞) := .rfl
+
 theorem IsBiInfiniteGeodesic.adj {D : Digraph V} {γ : ℤ → V} (hγ : D.IsBiInfiniteGeodesic γ)
     (n : ℤ) : D.Adj (γ n) (γ (n + 1)) := hγ.1 n
+
 theorem IsBiInfiniteGeodesic.edist_eq {D : Digraph V} {γ : ℤ → V} (hγ : D.IsBiInfiniteGeodesic γ)
     {m n : ℤ} (hmn : m ≤ n) : D.edist (γ m) (γ n) = ((n - m).toNat : ℕ∞) := hγ.2 m n hmn
 
@@ -204,12 +214,14 @@ def IsStrictBiInfiniteGeodesic (D : Digraph V) (γ : ℤ → V) : Prop :=
     ∀ m n : ℤ, m ≤ n → ∀ p : ArrowWalk D.AdjHom (γ m) (γ n),
       p.length = (n - m).toNat →
         p.vertices = (List.range ((n - m).toNat + 1)).map fun i : ℕ ↦ γ (m + (i : ℤ))
+
 /-- Definitional unfolding of `Digraph.IsStrictBiInfiniteGeodesic`. -/
 lemma isStrictBiInfiniteGeodesic_def (D : Digraph V) (γ : ℤ → V) :
     D.IsStrictBiInfiniteGeodesic γ = (D.IsBiInfiniteGeodesic γ ∧
       ∀ m n : ℤ, m ≤ n → ∀ p : ArrowWalk D.AdjHom (γ m) (γ n),
         p.length = (n - m).toNat →
           p.vertices = (List.range ((n - m).toNat + 1)).map fun i : ℕ ↦ γ (m + (i : ℤ))) := rfl
+
 @[simp, grind =] theorem isStrictBiInfiniteGeodesic_iff {D : Digraph V} {γ : ℤ → V} :
     D.IsStrictBiInfiniteGeodesic γ ↔ D.IsBiInfiniteGeodesic γ ∧
       ∀ m n : ℤ, m ≤ n → ∀ p : ArrowWalk D.AdjHom (γ m) (γ n),
@@ -241,41 +253,57 @@ section BusemannCodomain
 /-- Canonical order embedding of `ℕ∞` into `WithTop (WithBot ℤ)`, mapping `⊤ ↦ ⊤` and `n ↦ n`. -/
 def enatToBusemann (a : ℕ∞) : WithTop (WithBot ℤ) :=
   WithTop.map (fun n : ℕ ↦ ((n : ℤ) : WithBot ℤ)) a
+
 /-- Definitional unfolding of `Digraph.enatToBusemann`. -/
 lemma enatToBusemann_def (a : ℕ∞) :
     enatToBusemann a = WithTop.map (fun n : ℕ ↦ ((n : ℤ) : WithBot ℤ)) a := rfl
+
 @[simp, grind =] theorem enatToBusemann_top : enatToBusemann ⊤ = ⊤ := rfl
+
 @[simp, grind =] theorem enatToBusemann_coe (n : ℕ) :
     enatToBusemann (n : ℕ∞) = ((n : ℤ) : WithTop (WithBot ℤ)) := rfl
+
 @[simp, grind =] theorem enatToBusemann_zero : enatToBusemann 0 = 0 := rfl
+
 @[simp, grind =] theorem enatToBusemann_eq_top_iff {a : ℕ∞} : enatToBusemann a = ⊤ ↔ a = ⊤ := by
   cases a <;> simp
+
 @[simp, grind =] theorem enatToBusemann_le_iff {a b : ℕ∞} :
     enatToBusemann a ≤ enatToBusemann b ↔ a ≤ b := by cases a <;> cases b <;> simp
+
 /-- `enatToBusemann` is monotone. -/
 theorem enatToBusemann_mono : Monotone enatToBusemann := fun _ _ h ↦ enatToBusemann_le_iff.mpr h
 
 /-- Subtract `s : ℤ` in `WithTop (WithBot ℤ)`, fixing `⊤` and `⊥` and mapping `k ↦ k - s`. -/
 def busemannSubInt (x : WithTop (WithBot ℤ)) (s : ℤ) : WithTop (WithBot ℤ) :=
   WithTop.map (WithBot.map fun k : ℤ ↦ k - s) x
+
 /-- Definitional unfolding of `Digraph.busemannSubInt`. -/
 lemma busemannSubInt_def (x : WithTop (WithBot ℤ)) (s : ℤ) :
     busemannSubInt x s = WithTop.map (WithBot.map fun k : ℤ ↦ k - s) x := rfl
+
 @[simp, grind =] theorem busemannSubInt_top (s : ℤ) : busemannSubInt ⊤ s = ⊤ := rfl
+
 @[simp, grind =] theorem busemannSubInt_bot (s : ℤ) : busemannSubInt ⊥ s = ⊥ := rfl
+
 @[simp, grind =] theorem busemannSubInt_coe (k s : ℤ) :
     busemannSubInt ((k : ℤ) : WithTop (WithBot ℤ)) s = ((k - s : ℤ) : WithTop (WithBot ℤ)) := rfl
+
 @[simp, grind =] theorem busemannSubInt_zero_left (s : ℤ) :
     busemannSubInt 0 s = ((-s : ℤ) : WithTop (WithBot ℤ)) := by simpa using busemannSubInt_coe 0 s
+
 @[simp, grind =] theorem busemannSubInt_zero (x : WithTop (WithBot ℤ)) :
     busemannSubInt x 0 = x := by cases x with | top => rfl | coe y => cases y <;> simp
+
 @[simp, grind =] theorem busemannSubInt_busemannSubInt (x : WithTop (WithBot ℤ)) (s t : ℤ) :
     busemannSubInt (busemannSubInt x s) t = busemannSubInt x (s + t) := by
   cases x with
   | top => rfl
   | coe y => cases y with | bot => rfl | coe _ => simp only [busemannSubInt_coe]; congr 2; omega
+
 @[simp, grind =] theorem busemannSubInt_eq_top_iff {x : WithTop (WithBot ℤ)} {s : ℤ} :
     busemannSubInt x s = ⊤ ↔ x = ⊤ := by cases x with | top => simp | coe y => cases y <;> simp
+
 @[simp, grind =] theorem busemannSubInt_le_iff {x y : WithTop (WithBot ℤ)} {s : ℤ} :
     busemannSubInt x s ≤ busemannSubInt y s ↔ x ≤ y := by
   cases x with
@@ -291,10 +319,13 @@ def busemannSubIntOrderIso (s : ℤ) : WithTop (WithBot ℤ) ≃o WithTop (WithB
   left_inv x := by simp
   right_inv x := by simp
   map_rel_iff' := busemannSubInt_le_iff
+
 @[simp] theorem busemannSubIntOrderIso_apply (s : ℤ) (x : WithTop (WithBot ℤ)) :
     busemannSubIntOrderIso s x = busemannSubInt x s := rfl
+
 @[simp] theorem busemannSubIntOrderIso_symm_apply (s : ℤ) (x : WithTop (WithBot ℤ)) :
     (busemannSubIntOrderIso s).symm x = busemannSubInt x (-s) := rfl
+
 /-- Integer translation in `WithTop (WithBot ℤ)` distributes over arbitrary infima. -/
 theorem busemannSubInt_iInf {ι : Sort*} (f : ι → WithTop (WithBot ℤ)) (s : ℤ) :
     busemannSubInt (⨅ i, f i) s = ⨅ i, busemannSubInt (f i) s :=
@@ -302,31 +333,43 @@ theorem busemannSubInt_iInf {ι : Sort*} (f : ι → WithTop (WithBot ℤ)) (s :
 
 /-- Add `1` in `WithTop (WithBot ℤ)`, fixing `⊤` and `⊥` and mapping `k ↦ k + 1`. -/
 def busemannAddOne (x : WithTop (WithBot ℤ)) : WithTop (WithBot ℤ) := busemannSubInt x (-1)
+
 /-- Definitional unfolding of `Digraph.busemannAddOne`. -/
 lemma busemannAddOne_def (x : WithTop (WithBot ℤ)) :
     busemannAddOne x = busemannSubInt x (-1) := rfl
+
 @[simp, grind =] theorem busemannAddOne_top : busemannAddOne ⊤ = ⊤ := rfl
+
 @[simp, grind =] theorem busemannAddOne_bot : busemannAddOne ⊥ = ⊥ := rfl
+
 @[simp, grind =] theorem busemannAddOne_coe (k : ℤ) :
     busemannAddOne ((k : ℤ) : WithTop (WithBot ℤ)) = ((k + 1 : ℤ) : WithTop (WithBot ℤ)) := by
   simp [busemannAddOne_def, sub_neg_eq_add]
+
 @[simp, grind =] theorem busemannAddOne_le_iff {x y : WithTop (WithBot ℤ)} :
     busemannAddOne x ≤ busemannAddOne y ↔ x ≤ y := busemannSubInt_le_iff
+
 /-- `busemannAddOne` is monotone. -/
 theorem busemannAddOne_mono : Monotone busemannAddOne := fun _ _ h ↦ busemannAddOne_le_iff.mpr h
+
 /-- `busemannAddOne` distributes over arbitrary infima in `WithTop (WithBot ℤ)`. -/
 theorem busemannAddOne_iInf {ι : Sort*} (f : ι → WithTop (WithBot ℤ)) :
     busemannAddOne (⨅ i, f i) = ⨅ i, busemannAddOne (f i) := busemannSubInt_iInf f (-1)
+
 @[simp, grind =] theorem busemannSubInt_busemannAddOne_one (x : WithTop (WithBot ℤ)) :
     busemannSubInt (busemannAddOne x) 1 = x := by simp [busemannAddOne_def]
 
 /-- Finite `ℤ`-valued projection on `WithTop (WithBot ℤ)` (`⊤ ↦ 0`, `⊥ ↦ 0`, `k ↦ k`). -/
 def busemannToInt (x : WithTop (WithBot ℤ)) : ℤ := (x.untopD ⊥).unbotD 0
+
 /-- Definitional unfolding of `Digraph.busemannToInt`. -/
 lemma busemannToInt_def (x : WithTop (WithBot ℤ)) :
     busemannToInt x = (x.untopD ⊥).unbotD 0 := rfl
+
 @[simp, grind =] theorem busemannToInt_top : busemannToInt ⊤ = 0 := rfl
+
 @[simp, grind =] theorem busemannToInt_bot : busemannToInt ⊥ = 0 := rfl
+
 @[simp, grind =] theorem busemannToInt_coe (k : ℤ) :
     busemannToInt ((k : ℤ) : WithTop (WithBot ℤ)) = k := rfl
 
@@ -376,9 +419,11 @@ variable {V : Type*}
 -/
 noncomputable def busemannTerm (D : Digraph V) (γ : ℕ → V) (v : V) (s : ℕ) :
     WithTop (WithBot ℤ) := busemannSubInt (enatToBusemann (D.edist v (γ s))) s
+
 /-- Definitional unfolding of `Digraph.busemannTerm`. -/
 lemma busemannTerm_def (D : Digraph V) (γ : ℕ → V) (v : V) (s : ℕ) :
     D.busemannTerm γ v s = busemannSubInt (enatToBusemann (D.edist v (γ s))) s := rfl
+
 @[simp, grind =] theorem busemannTerm_eq_top_iff {D : Digraph V} {γ : ℕ → V} {v : V} {s : ℕ} :
     D.busemannTerm γ v s = ⊤ ↔ D.edist v (γ s) = ⊤ := by simp [busemannTerm_def]
 
@@ -406,11 +451,14 @@ theorem IsInfiniteGeodesic.antitone_busemannTerm {D : Digraph V} {γ : ℕ → V
 /-- The directed Busemann function `D.busemann γ v = ⨅ s : ℕ, (D.edist v (γ s) - s)`. -/
 noncomputable def busemann (D : Digraph V) (γ : ℕ → V) (v : V) : WithTop (WithBot ℤ) :=
   ⨅ s : ℕ, D.busemannTerm γ v s
+
 /-- Definitional unfolding of `Digraph.busemann`. -/
 lemma busemann_def (D : Digraph V) (γ : ℕ → V) (v : V) :
     D.busemann γ v = ⨅ s : ℕ, D.busemannTerm γ v s := rfl
+
 theorem busemann_le_busemannTerm (D : Digraph V) (γ : ℕ → V) (v : V) (s : ℕ) :
     D.busemann γ v ≤ D.busemannTerm γ v s := iInf_le (D.busemannTerm γ v) s
+
 theorem le_busemann_iff {D : Digraph V} {γ : ℕ → V} {v : V} {x : WithTop (WithBot ℤ)} :
     x ≤ D.busemann γ v ↔ ∀ s : ℕ, x ≤ D.busemannTerm γ v s := le_iInf_iff
 
@@ -439,9 +487,11 @@ theorem IsInfiniteGeodesic.exists_forall_ge_busemannTerm_eq {D : Digraph V} {γ 
 -/
 noncomputable def busemannTermInt (D : Digraph V) (γ : ℤ → V) (v : V) (s : ℤ) :
     WithTop (WithBot ℤ) := busemannSubInt (enatToBusemann (D.edist v (γ s))) s
+
 /-- Definitional unfolding of `Digraph.busemannTermInt`. -/
 lemma busemannTermInt_def (D : Digraph V) (γ : ℤ → V) (v : V) (s : ℤ) :
     D.busemannTermInt γ v s = busemannSubInt (enatToBusemann (D.edist v (γ s))) s := rfl
+
 @[simp, grind =] theorem busemannTermInt_eq_top_iff {D : Digraph V} {γ : ℤ → V} {v : V} {s : ℤ} :
     D.busemannTermInt γ v s = ⊤ ↔ D.edist v (γ s) = ⊤ := by simp [busemannTermInt_def]
 
@@ -453,11 +503,14 @@ theorem IsBiInfiniteGeodesic.antitone_busemannTermInt {D : Digraph V} {γ : ℤ 
 /-- The directed Busemann function `D.busemannInt γ v = ⨅ s : ℤ, (D.edist v (γ s) - s)`. -/
 noncomputable def busemannInt (D : Digraph V) (γ : ℤ → V) (v : V) : WithTop (WithBot ℤ) :=
   ⨅ s : ℤ, D.busemannTermInt γ v s
+
 /-- Definitional unfolding of `Digraph.busemannInt`. -/
 lemma busemannInt_def (D : Digraph V) (γ : ℤ → V) (v : V) :
     D.busemannInt γ v = ⨅ s : ℤ, D.busemannTermInt γ v s := rfl
+
 theorem busemannInt_le_busemannTermInt (D : Digraph V) (γ : ℤ → V) (v : V) (s : ℤ) :
     D.busemannInt γ v ≤ D.busemannTermInt γ v s := iInf_le (D.busemannTermInt γ v) s
+
 theorem le_busemannInt_iff {D : Digraph V} {γ : ℤ → V} {v : V} {x : WithTop (WithBot ℤ)} :
     x ≤ D.busemannInt γ v ↔ ∀ s : ℤ, x ≤ D.busemannTermInt γ v s := le_iInf_iff
 
@@ -474,6 +527,7 @@ theorem IsBiInfiniteGeodesic.busemannInt_eq_busemann {D : Digraph V} {γ : ℤ �
 /-- The `ℤ`-valued projection of `D.busemann γ v` (default `0` on `⊤` and `⊥`). -/
 noncomputable def busemannVal (D : Digraph V) (γ : ℕ → V) (v : V) : ℤ :=
   busemannToInt (D.busemann γ v)
+
 /-- Definitional unfolding of `Digraph.busemannVal`. -/
 lemma busemannVal_def (D : Digraph V) (γ : ℕ → V) (v : V) :
     D.busemannVal γ v = busemannToInt (D.busemann γ v) := rfl
@@ -481,6 +535,7 @@ lemma busemannVal_def (D : Digraph V) (γ : ℕ → V) (v : V) :
 /-- The `ℤ`-valued projection of `D.busemannInt γ v` (default `0` on `⊤` and `⊥`). -/
 noncomputable def busemannIntVal (D : Digraph V) (γ : ℤ → V) (v : V) : ℤ :=
   busemannToInt (D.busemannInt γ v)
+
 /-- Definitional unfolding of `Digraph.busemannIntVal`. -/
 lemma busemannIntVal_def (D : Digraph V) (γ : ℤ → V) (v : V) :
     D.busemannIntVal γ v = busemannToInt (D.busemannInt γ v) := rfl
@@ -780,8 +835,10 @@ section Witnesses
 
 /-- The infinite directed line on `ℤ`, with arcs `m → m + 1`. -/
 def directedLineInt : Digraph ℤ where Adj m n := n = m + 1
+
 /-- Definitional unfolding of `Digraph.directedLineInt`. -/
 lemma directedLineInt_def : directedLineInt = ⟨fun m n ↦ n = m + 1⟩ := rfl
+
 @[simp, grind =] theorem directedLineInt_adj (m n : ℤ) : directedLineInt.Adj m n ↔ n = m + 1 := .rfl
 
 private lemma arrowWalk_directedLineInt {m n : ℤ} (p : ArrowWalk directedLineInt.AdjHom m n) :
@@ -823,9 +880,11 @@ theorem not_isBiInfiniteGeodesic_directedLineInt_const :
 /-- The directed ray `some 0 → some 1 → …` on `Option ℕ` together with an isolated vertex `none`. -/
 def directedRayWithIsolated : Digraph (Option ℕ) where
   Adj u v := ∃ n : ℕ, u = some n ∧ v = some (n + 1)
+
 /-- Definitional unfolding of `Digraph.directedRayWithIsolated`. -/
 lemma directedRayWithIsolated_def :
     directedRayWithIsolated = ⟨fun u v ↦ ∃ n : ℕ, u = some n ∧ v = some (n + 1)⟩ := rfl
+
 @[simp, grind =] theorem directedRayWithIsolated_adj (u v : Option ℕ) :
     directedRayWithIsolated.Adj u v ↔ ∃ n : ℕ, u = some n ∧ v = some (n + 1) := .rfl
 
@@ -853,11 +912,13 @@ def shortcutRayDigraph : Digraph (ℕ ⊕ ℕ) where
     (∃ n : ℕ, u = Sum.inl n ∧ v = Sum.inl (n + 1)) ∨
     (∃ k : ℕ, u = Sum.inr k ∧ v = Sum.inr (k + 1)) ∨
     (∃ k : ℕ, u = Sum.inr k ∧ v = Sum.inl (2 * k))
+
 /-- Definitional unfolding of `Digraph.shortcutRayDigraph`. -/
 lemma shortcutRayDigraph_def :
     shortcutRayDigraph = ⟨fun u v ↦ (∃ n : ℕ, u = Sum.inl n ∧ v = Sum.inl (n + 1)) ∨
       (∃ k : ℕ, u = Sum.inr k ∧ v = Sum.inr (k + 1)) ∨
       (∃ k : ℕ, u = Sum.inr k ∧ v = Sum.inl (2 * k))⟩ := rfl
+
 @[simp, grind =] theorem shortcutRayDigraph_adj (u v : ℕ ⊕ ℕ) :
     shortcutRayDigraph.Adj u v ↔
       (∃ n : ℕ, u = Sum.inl n ∧ v = Sum.inl (n + 1)) ∨
@@ -917,10 +978,12 @@ def detourRayDigraph : Digraph (ℕ ⊕ Unit) where
   Adj u v :=
     (∃ n : ℕ, u = Sum.inl n ∧ v = Sum.inl (n + 1)) ∨
     (u = Sum.inl 0 ∧ v = Sum.inr ()) ∨ (u = Sum.inr () ∧ v = Sum.inl 2)
+
 /-- Definitional unfolding of `Digraph.detourRayDigraph`. -/
 lemma detourRayDigraph_def :
     detourRayDigraph = ⟨fun u v ↦ (∃ n : ℕ, u = Sum.inl n ∧ v = Sum.inl (n + 1)) ∨
       (u = Sum.inl 0 ∧ v = Sum.inr ()) ∨ (u = Sum.inr () ∧ v = Sum.inl 2)⟩ := rfl
+
 @[simp, grind =] theorem detourRayDigraph_adj (u v : ℕ ⊕ Unit) :
     detourRayDigraph.Adj u v ↔
       (∃ n : ℕ, u = Sum.inl n ∧ v = Sum.inl (n + 1)) ∨

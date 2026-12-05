@@ -218,11 +218,13 @@ variable (P : Type*) [PartialOrder P] (A : Set P) (lam : A → ℝ) (U₁ U₂ :
 /-- The slice of `Order.markedChainOrderPolytope P A lam U₁ U₂` where `x q = 0` (`q ∈ U₂`). -/
 def markedCoZeroFacet (q : {p : P // p ∉ A}) : Set ({p : P // p ∉ A} → ℝ) :=
   {x ∈ markedChainOrderPolytope P A lam U₁ U₂ | x q = 0}
+
 /-- The slice of `Order.markedChainOrderPolytope P A lam U₁ U₂` where `markedExtend` agrees on
 `p` and `r` (`p ⋖ r` in `U₁ ∪ A`). -/
 def markedCoCovFacet (p r : P) : Set ({p : P // p ∉ A} → ℝ) :=
   {x ∈ markedChainOrderPolytope P A lam U₁ U₂ |
     markedExtend A lam x p = markedExtend A lam x r}
+
 /-- The slice of `Order.markedChainOrderPolytope P A lam U₁ U₂` where `lam a + ∑ u ∈ C, x u`
 equals `markedExtend A lam x r` for a marked saturated chain `(a, C)` ending at `q ⋖ r`. -/
 def markedCoChainFacet (a : A) (C : Finset {p : P // p ∉ A}) (r : P) :
@@ -233,10 +235,12 @@ def markedCoChainFacet (a : A) (C : Finset {p : P // p ∉ A}) (r : P) :
 theorem markedCoZeroFacet_def (q : {p : P // p ∉ A}) :
     markedCoZeroFacet P A lam U₁ U₂ q =
       {x ∈ markedChainOrderPolytope P A lam U₁ U₂ | x q = 0} := by rfl
+
 theorem markedCoCovFacet_def (p r : P) :
     markedCoCovFacet P A lam U₁ U₂ p r =
       {x ∈ markedChainOrderPolytope P A lam U₁ U₂ |
         markedExtend A lam x p = markedExtend A lam x r} := by rfl
+
 theorem markedCoChainFacet_def (a : A) (C : Finset {p : P // p ∉ A}) (r : P) :
     markedCoChainFacet P A lam U₁ U₂ a C r =
       {x ∈ markedChainOrderPolytope P A lam U₁ U₂ |
@@ -246,10 +250,12 @@ variable {P A lam U₁ U₂}
 @[simp, grind =] lemma mem_markedCoZeroFacet {q : {p : P // p ∉ A}} {x : {p : P // p ∉ A} → ℝ} :
     x ∈ markedCoZeroFacet P A lam U₁ U₂ q ↔
       x ∈ markedChainOrderPolytope P A lam U₁ U₂ ∧ x q = 0 := by rfl
+
 @[simp, grind =] lemma mem_markedCoCovFacet {p r : P} {x : {p : P // p ∉ A} → ℝ} :
     x ∈ markedCoCovFacet P A lam U₁ U₂ p r ↔
       x ∈ markedChainOrderPolytope P A lam U₁ U₂ ∧
         markedExtend A lam x p = markedExtend A lam x r := by rfl
+
 @[simp, grind =] lemma mem_markedCoChainFacet {a : A} {C : Finset {p : P // p ∉ A}} {r : P}
     {x : {p : P // p ∉ A} → ℝ} :
     x ∈ markedCoChainFacet P A lam U₁ U₂ a C r ↔

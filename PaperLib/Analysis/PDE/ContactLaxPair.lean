@@ -52,6 +52,7 @@ local notation "cD" => TauCeti.coordinateDeriv
 private def coordCLM (d : ℕ) (j : Fin d) : cS d →L[ℝ] ℝ :=
   (ContinuousLinearMap.proj j).comp
     (PiLp.continuousLinearEquiv 2 ℝ fun _ : Fin d ↦ ℝ).toContinuousLinearMap
+
 private def mkCoordCLM {d₁ d₂ : ℕ} (L : Fin d₂ → cS d₁ →L[ℝ] ℝ) : cS d₁ →L[ℝ] cS d₂ :=
   (PiLp.continuousLinearEquiv 2 ℝ fun _ : Fin d₂ ↦ ℝ).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi L)
@@ -62,49 +63,60 @@ variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private lemma cd1 (i : Fin d) (f : cS d → E) (q : cS d) :
     cD [i] f q = fderiv ℝ f q (EuclideanSpace.single i 1) := by
   simp [TauCeti.coordinateDeriv_cons]
+
 theorem coordinateDeriv_singleton_const (i : Fin d) (c : E) (q : cS d) :
     cD [i] (fun _ : cS d ↦ c) q = 0 := by
   simpa using congrFun (TauCeti.coordinateDeriv_const c (α := [i]) (by simp)) q
+
 theorem coordinateDeriv_singleton_coord (i j : Fin d) (x : cS d) :
     cD [i] (fun q : cS d ↦ q j) x = if j = i then 1 else 0 := by
   rw [cd1, show (fun q : cS d ↦ q j) = coordCLM d j from rfl, (coordCLM d j).fderiv]
   change (EuclideanSpace.single i (1 : ℝ)) j = if j = i then 1 else 0; simp [eq_comm]
+
 theorem coordinateDeriv_singleton_add {f g : cS d → E} {q : cS d} (i : Fin d)
     (hf : DifferentiableAt ℝ f q) (hg : DifferentiableAt ℝ g q) :
     cD [i] (fun r ↦ f r + g r) q = cD [i] f q + cD [i] g q := by
   rw [cd1, cd1, cd1, ← Pi.add_def, (hf.hasFDerivAt.add hg.hasFDerivAt).fderiv, add_apply,
     hf.hasFDerivAt.fderiv, hg.hasFDerivAt.fderiv]
+
 theorem coordinateDeriv_singleton_sub {f g : cS d → E} {q : cS d} (i : Fin d)
     (hf : DifferentiableAt ℝ f q) (hg : DifferentiableAt ℝ g q) :
     cD [i] (fun r ↦ f r - g r) q = cD [i] f q - cD [i] g q := by
   rw [cd1, cd1, cd1, ← Pi.sub_def, (hf.hasFDerivAt.sub hg.hasFDerivAt).fderiv, sub_apply,
     hf.hasFDerivAt.fderiv, hg.hasFDerivAt.fderiv]
+
 theorem coordinateDeriv_singleton_neg (i : Fin d) (f : cS d → E) (q : cS d) :
     cD [i] (fun r ↦ -f r) q = -cD [i] f q := congrFun (TauCeti.coordinateDeriv_neg [i] f) q
+
 theorem coordinateDeriv_singleton_const_smul (i : Fin d) (c : ℝ) (f : cS d → E) (q : cS d) :
     cD [i] (fun r ↦ c • f r) q = c • cD [i] f q :=
   congrFun (TauCeti.coordinateDeriv_const_smul [i] f c) q
+
 theorem coordinateDeriv_singleton_mul {f g : cS d → ℝ} {q : cS d} (i : Fin d)
     (hf : DifferentiableAt ℝ f q) (hg : DifferentiableAt ℝ g q) :
     cD [i] (fun r ↦ f r * g r) q = cD [i] f q * g q + f q * cD [i] g q := by
   rw [cd1, cd1, cd1, ← Pi.mul_def, (hf.hasFDerivAt.mul hg.hasFDerivAt).fderiv]
   simp only [add_apply, smul_apply, smul_eq_mul]; ring
+
 theorem coordinateDeriv_singleton_pow {f : cS d → ℝ} {q : cS d} (i : Fin d)
     (hf : DifferentiableAt ℝ f q) (m : ℕ) :
     cD [i] (fun r ↦ f r ^ m) q = (m : ℝ) * f q ^ (m - 1) * cD [i] f q := by
   rw [cd1, cd1, (hf.hasFDerivAt.pow m).fderiv]; simp [smul_eq_mul, mul_assoc]
+
 theorem coordinateDeriv_singleton_inv {f : cS d → ℝ} {q : cS d} (i : Fin d)
     (hf : DifferentiableAt ℝ f q) (hq : f q ≠ 0) :
     cD [i] (fun r ↦ (f r)⁻¹) q = -cD [i] f q / f q ^ 2 := by
   rw [cd1, cd1]; change fderiv ℝ ((fun x : ℝ ↦ x⁻¹) ∘ f) q _ = _
   rw [((hasDerivAt_inv hq).comp_hasFDerivAt q hf.hasFDerivAt).fderiv, smul_apply, smul_eq_mul]
   ring
+
 theorem coordinateDeriv_singleton_div {f g : cS d → ℝ} {q : cS d} (i : Fin d)
     (hf : DifferentiableAt ℝ f q) (hg : DifferentiableAt ℝ g q) (hq : g q ≠ 0) :
     cD [i] (fun r ↦ f r / g r) q = (cD [i] f q * g q - f q * cD [i] g q) / g q ^ 2 := by
   rw [show (fun r ↦ f r / g r) = fun r ↦ f r * (g r)⁻¹ from funext fun _ ↦ div_eq_mul_inv ..,
     coordinateDeriv_singleton_mul i hf (hg.fun_inv hq), coordinateDeriv_singleton_inv i hg hq]
   have hsq : g q ^ 2 ≠ 0 := pow_ne_zero 2 hq; field_simp [hq, hsq]; ring
+
 theorem coordinateDeriv_singleton_sum {ι : Type*} (s : Finset ι) {f : ι → cS d → E} {q : cS d}
     (i : Fin d) (hf : ∀ a ∈ s, DifferentiableAt ℝ (f a) q) :
     cD [i] (fun r ↦ ∑ a ∈ s, f a r) q = ∑ a ∈ s, cD [i] (f a) q := by
@@ -117,11 +129,13 @@ theorem coordinateDeriv_singleton_sum {ι : Type*} (s : Finset ι) {f : ι → c
       simp only [Finset.sum_insert ha]
       rw [coordinateDeriv_singleton_add i (hf a (Finset.mem_insert_self a s))
         (DifferentiableAt.fun_sum hfs), ih hfs]
+
 theorem coordinateDeriv_singleton_comp_clm {d₁ d₂ : ℕ} (L : cS d₁ →L[ℝ] cS d₂)
     {f : cS d₂ → E} {q : cS d₁} (i : Fin d₁) (hf : DifferentiableAt ℝ f (L q)) :
     cD [i] (fun r ↦ f (L r)) q = fderiv ℝ f (L q) (L (EuclideanSpace.single i 1)) := by
   rw [cd1]; change fderiv ℝ (f ∘ L) q _ = _
   rw [(hf.hasFDerivAt.comp q L.hasFDerivAt).fderiv, ContinuousLinearMap.comp_apply]
+
 theorem coordinateDeriv_singleton_comp_clm_of_map_single_eq_zero {d₁ d₂ : ℕ}
     (L : cS d₁ →L[ℝ] cS d₂) (f : cS d₂ → E) (q : cS d₁) (i : Fin d₁)
     (hL : L (EuclideanSpace.single i 1) = 0) : cD [i] (fun r ↦ f (L r)) q = 0 := by
@@ -136,17 +150,20 @@ theorem coordinateDeriv_singleton_comp_clm_of_map_single_eq_zero {d₁ d₂ : �
         fun _ : ℝ ↦ f (L q) by funext t; simp [map_add, map_smul, hL]] at hcomp
     simpa using hcomp.unique (hasDerivAt_const (0 : ℝ) (f (L q)))
   · rw [fderiv_zero_of_not_differentiableAt hg, zero_apply]
+
 theorem coordinateDeriv_singleton_comp_clm_of_map_single_eq_single {d₁ d₂ : ℕ}
     (L : cS d₁ →L[ℝ] cS d₂) {f : cS d₂ → E} {q : cS d₁} (i : Fin d₁) (j : Fin d₂)
     (hL : L (EuclideanSpace.single i 1) = EuclideanSpace.single j 1)
     (hf : DifferentiableAt ℝ f (L q)) : cD [i] (fun r ↦ f (L r)) q = cD [j] f (L q) := by
   rw [coordinateDeriv_singleton_comp_clm L i hf, hL, ← cd1]
+
 theorem contDiffOn_coordinateDeriv_singleton {Ω : Set (cS d)} (hΩ : IsOpen Ω) {n : ℕ∞}
     {f : cS d → E} (hf : ContDiffOn ℝ (n + 1) f Ω) (i : Fin d) : ContDiffOn ℝ n (cD [i] f) Ω := by
   rw [show cD [i] f = (ContinuousLinearMap.apply ℝ E (EuclideanSpace.single i 1)) ∘ fderiv ℝ f
     from funext fun q ↦ cd1 i f q]
   exact (ContinuousLinearMap.apply ℝ E (EuclideanSpace.single i 1)).contDiff.comp_contDiffOn
     (hf.fderiv_of_isOpen hΩ le_rfl)
+
 theorem coordinateDeriv_pair_comm_of_contDiffAt {f : cS d → E} {q : cS d}
     (hf : ContDiffAt ℝ 2 f q) (i j : Fin d) : cD [i] (cD [j] f) q = cD [j] (cD [i] f) q := by
   have hdf : DifferentiableAt ℝ (fderiv ℝ f) q :=
@@ -161,6 +178,7 @@ theorem coordinateDeriv_pair_comm_of_contDiffAt {f : cS d → E} {q : cS d}
   rw [hstep i j, hstep j i]
   exact hf.isSymmSndFDerivAt (n := 2) (by simp) (EuclideanSpace.single i 1)
     (EuclideanSpace.single j 1)
+
 theorem coordinateDeriv_pair_comm_of_contDiffOn {Ω : Set (cS d)} (hΩ : IsOpen Ω) {f : cS d → E}
     (hf : ContDiffOn ℝ 2 f Ω) {q : cS d} (hq : q ∈ Ω) (i j : Fin d) :
     cD [i] (cD [j] f) q = cD [j] (cD [i] f) q :=
@@ -174,21 +192,28 @@ local notation "MatSys" => Fin d → cS N → Matrix (Fin M) (Fin N) ℝ
 /-- Residual vector $\sum_\mu A_\mu(u(q))\,\partial_\mu u(q)$ of a dispersionless PDE system. -/
 def dispersionlessResidual (A : MatSys) (u : cS d → cS N) (q : cS d) : Fin M → ℝ :=
   ∑ μ : Fin d, (A μ (u q)).mulVec (fun j ↦ cD [μ] (fun r ↦ u r j) q)
+
 theorem dispersionlessResidual_def (A : MatSys) (u : cS d → cS N) : dispersionlessResidual A u =
     fun q ↦ ∑ μ : Fin d, (A μ (u q)).mulVec (fun j ↦ cD [μ] (fun r ↦ u r j) q) := (rfl)
+
 @[simp] theorem dispersionlessResidual_apply (A : MatSys) (u : cS d → cS N) (q : cS d) :
     dispersionlessResidual A u q =
       ∑ μ : Fin d, (A μ (u q)).mulVec (fun j ↦ cD [μ] (fun r ↦ u r j) q) := (rfl)
+
 /-- Classical satisfaction of $\sum_\mu A_\mu(u)\,\partial_\mu u = 0$ on $\Omega$. -/
 def IsDispersionlessSolutionOn (A : MatSys) (u : cS d → cS N) (Ω : Set (cS d)) : Prop :=
   ∀ q ∈ Ω, dispersionlessResidual A u q = 0
+
 theorem isDispersionlessSolutionOn_def (A : MatSys) (u : cS d → cS N) (Ω : Set (cS d)) :
     IsDispersionlessSolutionOn A u Ω = (∀ q ∈ Ω, dispersionlessResidual A u q = 0) := (rfl)
+
 theorem isDispersionlessSolutionOn_iff (A : MatSys) (u : cS d → cS N) (Ω : Set (cS d)) :
     IsDispersionlessSolutionOn A u Ω ↔ ∀ q ∈ Ω, dispersionlessResidual A u q = 0 := Iff.rfl
+
 theorem IsDispersionlessSolutionOn.mono {A : MatSys} {u : cS d → cS N} {Ω₁ Ω₂ : Set (cS d)}
     (h : IsDispersionlessSolutionOn A u Ω₂) (hsub : Ω₁ ⊆ Ω₂) :
     IsDispersionlessSolutionOn A u Ω₁ := fun q hq ↦ h q (hsub hq)
+
 theorem isDispersionlessSolutionOn_const (A : MatSys) (c : cS N) (Ω : Set (cS d)) :
     IsDispersionlessSolutionOn A (fun _ ↦ c) Ω := by
   intro q _; ext m
@@ -208,11 +233,14 @@ private def darbouxPlusCLE : R3 ≃L[ℝ] R3 :=
       left_inv := fun ⟨_, _, _⟩ ↦ by simp, right_inv := fun ⟨_, _, _⟩ ↦ by simp
       map_add' := fun ⟨_, _, _⟩ ⟨_, _, _⟩ ↦ by simp [add_comm]
       map_smul' := fun _ ⟨_, _, _⟩ ↦ by simp }
+
 private def darbouxPlusCLM : R3 →L[ℝ] R3 := darbouxPlusCLE.toContinuousLinearMap
+
 /-- Positive-sign Darboux contact one-form $\alpha = dz + p\,dx$ on $\mathbb{R}^3$. -/
 def darbouxPlusContactForm : TauCeti.SmoothForm I3 R3 ℝ 1 :=
   TauCeti.SmoothForm.mpullback darbouxPlusCLM darbouxPlusCLM.contDiff.contMDiff
     TauCeti.standardContactForm
+
 @[simp] theorem darbouxPlusContactForm_apply (q : R3) (v : TangentSpace I3 q) :
     darbouxPlusContactForm.1 q ![v] = v.2.1 + q.2.2 * v.1 := by
   have hv : (fun i : Fin 1 ↦ mfderiv I3 I3 darbouxPlusCLM q (![v] i)) =
@@ -221,6 +249,7 @@ def darbouxPlusContactForm : TauCeti.SmoothForm I3 R3 ℝ 1 :=
     TauCeti.standardContactForm_apply, darbouxPlusCLM.mfderiv_eq]
   change (darbouxPlusCLM v).2.2 - (darbouxPlusCLM q).1 * (darbouxPlusCLM v).2.1 = _
   simp [darbouxPlusCLM, darbouxPlusCLE]
+
 private lemma mextDeriv_darbouxPlusContactForm_apply (q : R3) (v w : TangentSpace I3 q) :
     TauCeti.mextDeriv darbouxPlusContactForm.1 q ![v, w] = v.2.2 * w.1 - w.2.2 * v.1 := by
   have hd := TauCeti.SmoothForm.eval₂_mpullback darbouxPlusCLM darbouxPlusCLM.contDiff.contMDiff
@@ -233,10 +262,12 @@ private lemma mextDeriv_darbouxPlusContactForm_apply (q : R3) (v w : TangentSpac
   change (darbouxPlusCLM w).1 * (darbouxPlusCLM v).2.1 -
       (darbouxPlusCLM v).1 * (darbouxPlusCLM w).2.1 = _
   simp [darbouxPlusCLM, darbouxPlusCLE]; ring
+
 theorem isContactForm_darbouxPlusContactForm : darbouxPlusContactForm.IsContactForm := by
   refine TauCeti.isContactForm_standardContactForm.mpullback darbouxPlusCLM
     darbouxPlusCLM.contDiff.contMDiff fun q ↦ ?_
   rw [darbouxPlusCLM.mfderiv_eq]; exact darbouxPlusCLE.bijective
+
 theorem reebVectorField_darbouxPlusContactForm (q : R3) :
     darbouxPlusContactForm.reebVectorField q = ((0, 1, 0) : R3) := by
   have h := TauCeti.isContactForm_standardContactForm.mfderiv_reebVectorField_mpullback
@@ -245,14 +276,18 @@ theorem reebVectorField_darbouxPlusContactForm (q : R3) :
   rw [darbouxPlusCLM.mfderiv_eq, TauCeti.reebVectorField_standardContactForm,
     TauCeti.standardReebField_apply] at h
   exact darbouxPlusCLE.injective (h.trans (by simp [darbouxPlusCLM, darbouxPlusCLE]; rfl))
+
 /-- Coordinate contact Hamiltonian vector field $X_h = (h_p,\, h - p h_p,\, p h_z - h_x)$. -/
 def darbouxContactHamiltonianVF (h : R3 → ℝ) (q : R3) : TangentSpace I3 q :=
   ((dP h q, h q - q.2.2 * dP h q, q.2.2 * dZ h q - dX h q) : R3)
+
 theorem darbouxContactHamiltonianVF_def (h : R3 → ℝ) : darbouxContactHamiltonianVF h =
     fun q ↦ ((dP h q, h q - q.2.2 * dP h q, q.2.2 * dZ h q - dX h q) : R3) := (rfl)
+
 @[simp] theorem darbouxContactHamiltonianVF_apply (h : R3 → ℝ) (q : R3) :
     (darbouxContactHamiltonianVF h q : R3) =
       (dP h q, h q - q.2.2 * dP h q, q.2.2 * dZ h q - dX h q) := (rfl)
+
 private lemma mvfderiv_real3_apply {h : R3 → ℝ} {q : R3}
     (hh : DifferentiableAt ℝ h q) (v : TangentSpace I3 q) :
     mvfderiv I3 h q v = dX h q * (v : R3).1 + dZ h q * (v : R3).2.1 + dP h q * (v : R3).2.2 := by
@@ -273,6 +308,7 @@ private lemma mvfderiv_real3_apply {h : R3 → ℝ} {q : R3}
   conv_lhs => rw [hv]
   simp only [map_add, map_smul, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply,
     ContinuousLinearMap.inr_apply, smul_eq_mul]; ring
+
 theorem isContactHamiltonianVectorField_darbouxPlusContactForm {h : R3 → ℝ}
     (hh : Differentiable ℝ h) :
     darbouxPlusContactForm.IsContactHamiltonianVectorField h (darbouxContactHamiltonianVF h) := by
@@ -288,11 +324,13 @@ theorem isContactHamiltonianVectorField_darbouxPlusContactForm {h : R3 → ℝ}
       (v : R3).2.2 * (darbouxContactHamiltonianVF h q : R3).1 = _
     rw [darbouxContactHamiltonianVF_apply]
     simp only [mul_zero, mul_one, zero_add, add_zero]; ring
+
 theorem contactHamiltonianVectorField_darbouxPlusContactForm {h : R3 → ℝ}
     (hh : Differentiable ℝ h) :
     darbouxPlusContactForm.contactHamiltonianVectorField h = darbouxContactHamiltonianVF h :=
   (isContactForm_darbouxPlusContactForm.isContactHamiltonianVectorField_iff_eq.mp
     (isContactHamiltonianVectorField_darbouxPlusContactForm hh)).symm
+
 theorem jacobiBracket_darbouxPlusContactForm {f g : R3 → ℝ}
     (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (q : R3) :
     darbouxPlusContactForm.jacobiBracket f g q =
@@ -311,58 +349,78 @@ end Darboux
 def contactVectorOp (h χ : cS 5 → ℝ) (q : cS 5) : ℝ :=
   cD [4] h q * cD [0] χ q + (q 4 * cD [2] h q - cD [0] h q) * cD [4] χ q +
     (h q - q 4 * cD [4] h q) * cD [2] χ q
+
 theorem contactVectorOp_def (h χ : cS 5 → ℝ) : contactVectorOp h χ = fun q ↦
     cD [4] h q * cD [0] χ q + (q 4 * cD [2] h q - cD [0] h q) * cD [4] χ q +
       (h q - q 4 * cD [4] h q) * cD [2] χ q := (rfl)
+
 @[simp] theorem contactVectorOp_apply (h χ : cS 5 → ℝ) (q : cS 5) : contactVectorOp h χ q =
     cD [4] h q * cD [0] χ q + (q 4 * cD [2] h q - cD [0] h q) * cD [4] χ q +
       (h q - q 4 * cD [4] h q) * cD [2] χ q := (rfl)
+
 /-- Contact bracket $\{f, g\}_c = f_p g_x - g_p f_x - p(f_p g_z - g_p f_z) + f g_z - g f_z$. -/
 def contactBracket (f g : cS 5 → ℝ) (q : cS 5) : ℝ :=
   cD [4] f q * cD [0] g q - cD [4] g q * cD [0] f q -
     q 4 * (cD [4] f q * cD [2] g q - cD [4] g q * cD [2] f q) +
     f q * cD [2] g q - g q * cD [2] f q
+
 theorem contactBracket_def (f g : cS 5 → ℝ) : contactBracket f g = fun q ↦
     cD [4] f q * cD [0] g q - cD [4] g q * cD [0] f q -
       q 4 * (cD [4] f q * cD [2] g q - cD [4] g q * cD [2] f q) +
       f q * cD [2] g q - g q * cD [2] f q := (rfl)
+
 @[simp] theorem contactBracket_apply (f g : cS 5 → ℝ) (q : cS 5) : contactBracket f g q =
     cD [4] f q * cD [0] g q - cD [4] g q * cD [0] f q -
       q 4 * (cD [4] f q * cD [2] g q - cD [4] g q * cD [2] f q) +
       f q * cD [2] g q - g q * cD [2] f q := (rfl)
+
 theorem contactBracket_self (f : cS 5 → ℝ) (q : cS 5) : contactBracket f f q = 0 := by
   simp only [contactBracket_apply]; ring
+
 theorem contactBracket_swap (f g : cS 5 → ℝ) (q : cS 5) :
     contactBracket f g q = -contactBracket g f q := by simp only [contactBracket_apply]; ring
+
 theorem contactVectorOp_recovery (h : cS 5 → ℝ) (q : cS 5) :
     contactVectorOp h (fun r ↦ r 2) q + q 4 * contactVectorOp h (fun r ↦ r 0) q = h q := by
   simp only [contactVectorOp_apply, coordinateDeriv_singleton_coord]; norm_num
+
 /-- First contact Lax operator $L_f(\chi) = \partial_y \chi - X_f(\chi)$. -/
 def contactLaxL (f χ : cS 5 → ℝ) (q : cS 5) : ℝ := cD [1] χ q - contactVectorOp f χ q
+
 theorem contactLaxL_def (f χ : cS 5 → ℝ) :
     contactLaxL f χ = fun q ↦ cD [1] χ q - contactVectorOp f χ q := (rfl)
+
 @[simp] theorem contactLaxL_apply (f χ : cS 5 → ℝ) (q : cS 5) :
     contactLaxL f χ q = cD [1] χ q - contactVectorOp f χ q := (rfl)
+
 /-- Second contact Lax operator $M_g(\chi) = \partial_t \chi - X_g(\chi)$. -/
 def contactLaxM (g χ : cS 5 → ℝ) (q : cS 5) : ℝ := cD [3] χ q - contactVectorOp g χ q
+
 theorem contactLaxM_def (g χ : cS 5 → ℝ) :
     contactLaxM g χ = fun q ↦ cD [3] χ q - contactVectorOp g χ q := (rfl)
+
 @[simp] theorem contactLaxM_apply (g χ : cS 5 → ℝ) (q : cS 5) :
     contactLaxM g χ q = cD [3] χ q - contactVectorOp g χ q := (rfl)
+
 /-- Contact zero-curvature functional $\partial_t f - \partial_y g + \{f, g\}_c$. -/
 def contactZeroCurvature (f g : cS 5 → ℝ) (q : cS 5) : ℝ :=
   cD [3] f q - cD [1] g q + contactBracket f g q
+
 theorem contactZeroCurvature_def (f g : cS 5 → ℝ) :
     contactZeroCurvature f g = fun q ↦ cD [3] f q - cD [1] g q + contactBracket f g q := (rfl)
+
 @[simp] theorem contactZeroCurvature_apply (f g : cS 5 → ℝ) (q : cS 5) :
     contactZeroCurvature f g q = cD [3] f q - cD [1] g q + contactBracket f g q := (rfl)
+
 /-- Local $C^2$ operator compatibility $[L_f, M_g]\chi = 0$ on $\Omega \subseteq \mathbb{R}^5$. -/
 def IsCompatibleContactLaxPairOn (f g : cS 5 → ℝ) (Ω : Set (cS 5)) : Prop :=
   ∀ χ : cS 5 → ℝ, ContDiffOn ℝ 2 χ Ω →
     ∀ q ∈ Ω, contactLaxL f (contactLaxM g χ) q = contactLaxM g (contactLaxL f χ) q
+
 theorem isCompatibleContactLaxPairOn_def (f g : cS 5 → ℝ) (Ω : Set (cS 5)) :
     IsCompatibleContactLaxPairOn f g Ω = (∀ χ : cS 5 → ℝ, ContDiffOn ℝ 2 χ Ω →
       ∀ q ∈ Ω, contactLaxL f (contactLaxM g χ) q = contactLaxM g (contactLaxL f χ) q) := (rfl)
+
 theorem isCompatibleContactLaxPairOn_iff_lax_comm (f g : cS 5 → ℝ) (Ω : Set (cS 5)) :
     IsCompatibleContactLaxPairOn f g Ω ↔ ∀ χ : cS 5 → ℝ, ContDiffOn ℝ 2 χ Ω →
       ∀ q ∈ Ω, contactLaxL f (contactLaxM g χ) q = contactLaxM g (contactLaxL f χ) q := Iff.rfl
@@ -370,12 +428,14 @@ theorem isCompatibleContactLaxPairOn_iff_lax_comm (f g : cS 5 → ℝ) (Ω : Set
 private lemma diffAt_of_c2 {d : ℕ} {Ω : Set (cS d)} (hΩ : IsOpen Ω) {f : cS d → ℝ}
     (hf : ContDiffOn ℝ 2 f Ω) {q : cS d} (hq : q ∈ Ω) : DifferentiableAt ℝ f q :=
   (hf.contDiffAt (hΩ.mem_nhds hq)).differentiableAt two_ne_zero
+
 private lemma diffAt_cd_of_c2 {d : ℕ} {Ω : Set (cS d)} (hΩ : IsOpen Ω) {f : cS d → ℝ}
     (hf : ContDiffOn ℝ 2 f Ω) (i : Fin d) {q : cS d} (hq : q ∈ Ω) :
     DifferentiableAt ℝ (cD [i] f) q :=
   ((contDiffOn_coordinateDeriv_singleton hΩ (n := 1)
     ((by norm_num : ((1 : ℕ∞) + 1 : WithTop ℕ∞) = 2) ▸ hf) i).contDiffAt
     (hΩ.mem_nhds hq)).differentiableAt one_ne_zero
+
 private lemma diffAt_contactVectorOp {Ω : Set (cS 5)} (hΩ : IsOpen Ω) {h χ : cS 5 → ℝ}
     (hh : ContDiffOn ℝ 2 h Ω) (hχ : ContDiffOn ℝ 2 χ Ω) {q : cS 5} (hq : q ∈ Ω) :
     DifferentiableAt ℝ (contactVectorOp h χ) q := by
@@ -384,6 +444,7 @@ private lemma diffAt_contactVectorOp {Ω : Set (cS 5)} (hΩ : IsOpen Ω) {h χ :
   exact (((d hh 4 hq).fun_mul (d hχ 0 hq)).fun_add (((hp.fun_mul (d hh 2 hq)).fun_sub
     (d hh 0 hq)).fun_mul (d hχ 4 hq))).fun_add
     (((diffAt_of_c2 hΩ hh hq).fun_sub (hp.fun_mul (d hh 4 hq))).fun_mul (d hχ 2 hq))
+
 private lemma cd_contactVectorOp {Ω : Set (cS 5)} (hΩ : IsOpen Ω) {h χ : cS 5 → ℝ}
     (hh : ContDiffOn ℝ 2 h Ω) (hχ : ContDiffOn ℝ 2 χ Ω) {q : cS 5} (hq : q ∈ Ω) (μ : Fin 5) :
     cD [μ] (contactVectorOp h χ) q = cD [μ] (cD [4] h) q * cD [0] χ q +
@@ -498,12 +559,18 @@ theorem isCompatibleContactLaxPairOn_iff {f g : cS 5 → ℝ} {Ω : Set (cS 5)} 
 
 /-- Continuous linear spacetime projection $(x, y, z, t, p) \mapsto (x, y, z, t)$. -/
 def spacetimeProj : cS 5 →L[ℝ] cS 4 := mkCoordCLM fun i : Fin 4 ↦ coordCLM 5 i.castSucc
+
 theorem spacetimeProj_def (q : cS 5) : spacetimeProj q = WithLp.toLp 2 ![q 0, q 1, q 2, q 3] := by
   ext i; fin_cases i <;> rfl
+
 theorem spacetimeProj_apply (q : cS 5) (i : Fin 4) : spacetimeProj q i = q i.castSucc := (rfl)
+
 @[simp] theorem spacetimeProj_apply_zero (q : cS 5) : spacetimeProj q 0 = q 0 := (rfl)
+
 @[simp] theorem spacetimeProj_apply_one (q : cS 5) : spacetimeProj q 1 = q 1 := (rfl)
+
 @[simp] theorem spacetimeProj_apply_two (q : cS 5) : spacetimeProj q 2 = q 2 := (rfl)
+
 @[simp] theorem spacetimeProj_apply_three (q : cS 5) : spacetimeProj q 3 = q 3 := (rfl)
 
 section ChainRule
@@ -530,6 +597,7 @@ private lemma comp_state_spacetime {N : ℕ} {F : ℝ × cS N → ℝ} {u : cS 4
     rw [cd1]; change L _ = fderiv ℝ (F ∘ fun w ↦ (q 4, w)) U _
     rw [(hF.hasFDerivAt.comp U (hasFDerivAt_prodMk_right (q 4) U)).fderiv]
   rw [hv, hFi, smul_eq_mul, mul_comm]
+
 private lemma comp_state_spectral {N : ℕ} {F : ℝ × cS N → ℝ} {u : cS 4 → cS N} {q : cS 5}
     (hF : DifferentiableAt ℝ F (q 4, u (stP q))) (hu : DifferentiableAt ℝ u (stP q)) :
     cD [4] (fun r ↦ F (r 4, u (stP r))) q = deriv (fun p ↦ F (p, u (stP q))) (q 4) := by
@@ -544,6 +612,7 @@ private lemma comp_state_spectral {N : ℕ} {F : ℝ × cS N → ℝ} {u : cS 4 
   rw [hcomp.fderiv, hslice, ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
     ContinuousLinearMap.comp_apply, hs4, map_zero,
     show coordCLM 5 4 (EuclideanSpace.single 4 1) = 1 by simp [coordCLM]]; rfl
+
 theorem contactZeroCurvature_comp_state {N : ℕ} {F G : ℝ × cS N → ℝ} {u : cS 4 → cS N} {q : cS 5}
     (hF : DifferentiableAt ℝ F (q 4, u (stP q))) (hG : DifferentiableAt ℝ G (q 4, u (stP q)))
     (hu : DifferentiableAt ℝ u (stP q)) :
@@ -572,56 +641,79 @@ end ChainRule
 /-- Symplectic Hamiltonian vector operator $\tilde{X}_h(\chi) = h_p \chi_x - h_x \chi_p$. -/
 def hamiltonianVectorOp (h χ : cS 4 → ℝ) (q : cS 4) : ℝ :=
   cD [3] h q * cD [0] χ q - cD [0] h q * cD [3] χ q
+
 theorem hamiltonianVectorOp_def (h χ : cS 4 → ℝ) :
     hamiltonianVectorOp h χ = fun q ↦ cD [3] h q * cD [0] χ q - cD [0] h q * cD [3] χ q := (rfl)
+
 @[simp] theorem hamiltonianVectorOp_apply (h χ : cS 4 → ℝ) (q : cS 4) :
     hamiltonianVectorOp h χ q = cD [3] h q * cD [0] χ q - cD [0] h q * cD [3] χ q := (rfl)
+
 /-- Canonical $(p, x)$ Poisson bracket $\{f, g\}_{p,x} = f_p g_x - g_p f_x$ on $\mathbb{R}^4$. -/
 def poissonBracketXP (f g : cS 4 → ℝ) (q : cS 4) : ℝ :=
   cD [3] f q * cD [0] g q - cD [3] g q * cD [0] f q
+
 theorem poissonBracketXP_def (f g : cS 4 → ℝ) :
     poissonBracketXP f g = fun q ↦ cD [3] f q * cD [0] g q - cD [3] g q * cD [0] f q := (rfl)
+
 @[simp] theorem poissonBracketXP_apply (f g : cS 4 → ℝ) (q : cS 4) :
     poissonBracketXP f g q = cD [3] f q * cD [0] g q - cD [3] g q * cD [0] f q := (rfl)
+
 /-- First $(2+1)$D symplectic Lax operator $\partial_y \chi - \tilde{X}_f(\chi)$. -/
 def hamiltonianLaxL (f χ : cS 4 → ℝ) (q : cS 4) : ℝ := cD [1] χ q - hamiltonianVectorOp f χ q
+
 theorem hamiltonianLaxL_def (f χ : cS 4 → ℝ) :
     hamiltonianLaxL f χ = fun q ↦ cD [1] χ q - hamiltonianVectorOp f χ q := (rfl)
+
 @[simp] theorem hamiltonianLaxL_apply (f χ : cS 4 → ℝ) (q : cS 4) :
     hamiltonianLaxL f χ q = cD [1] χ q - hamiltonianVectorOp f χ q := (rfl)
+
 /-- Second $(2+1)$D symplectic Lax operator $\partial_t \chi - \tilde{X}_g(\chi)$. -/
 def hamiltonianLaxM (g χ : cS 4 → ℝ) (q : cS 4) : ℝ := cD [2] χ q - hamiltonianVectorOp g χ q
+
 theorem hamiltonianLaxM_def (g χ : cS 4 → ℝ) :
     hamiltonianLaxM g χ = fun q ↦ cD [2] χ q - hamiltonianVectorOp g χ q := (rfl)
+
 @[simp] theorem hamiltonianLaxM_apply (g χ : cS 4 → ℝ) (q : cS 4) :
     hamiltonianLaxM g χ q = cD [2] χ q - hamiltonianVectorOp g χ q := (rfl)
+
 /-- Symplectic zero-curvature functional $\partial_t f - \partial_y g + \{f, g\}_{p,x}$. -/
 def hamiltonianZeroCurvature (f g : cS 4 → ℝ) (q : cS 4) : ℝ :=
   cD [2] f q - cD [1] g q + poissonBracketXP f g q
+
 theorem hamiltonianZeroCurvature_def (f g : cS 4 → ℝ) : hamiltonianZeroCurvature f g =
     fun q ↦ cD [2] f q - cD [1] g q + poissonBracketXP f g q := (rfl)
+
 @[simp] theorem hamiltonianZeroCurvature_apply (f g : cS 4 → ℝ) (q : cS 4) :
     hamiltonianZeroCurvature f g q = cD [2] f q - cD [1] g q + poissonBracketXP f g q := (rfl)
+
 /-- Local $C^2$ compatibility $[\tilde{L}_f, \tilde{M}_g]\chi = 0$ on $\Omega_4$. -/
 def IsCompatibleHamiltonianLaxPairOn (f g : cS 4 → ℝ) (Ω₄ : Set (cS 4)) : Prop :=
   ∀ χ : cS 4 → ℝ, ContDiffOn ℝ 2 χ Ω₄ → ∀ q ∈ Ω₄,
     hamiltonianLaxL f (hamiltonianLaxM g χ) q = hamiltonianLaxM g (hamiltonianLaxL f χ) q
+
 theorem isCompatibleHamiltonianLaxPairOn_def (f g : cS 4 → ℝ) (Ω₄ : Set (cS 4)) :
     IsCompatibleHamiltonianLaxPairOn f g Ω₄ = (∀ χ : cS 4 → ℝ, ContDiffOn ℝ 2 χ Ω₄ → ∀ q ∈ Ω₄,
       hamiltonianLaxL f (hamiltonianLaxM g χ) q =
         hamiltonianLaxM g (hamiltonianLaxL f χ) q) := (rfl)
+
 theorem isCompatibleHamiltonianLaxPairOn_iff_lax_comm (f g : cS 4 → ℝ) (Ω₄ : Set (cS 4)) :
     IsCompatibleHamiltonianLaxPairOn f g Ω₄ ↔ ∀ χ : cS 4 → ℝ, ContDiffOn ℝ 2 χ Ω₄ → ∀ q ∈ Ω₄,
       hamiltonianLaxL f (hamiltonianLaxM g χ) q =
         hamiltonianLaxM g (hamiltonianLaxL f χ) q := Iff.rfl
+
 /-- Continuous linear projection $(x, y, z, t, p) \mapsto (x, y, t, p)$ forgetting $z$. -/
 def dropZSpectralProj : cS 5 →L[ℝ] cS 4 :=
   mkCoordCLM ![coordCLM 5 0, coordCLM 5 1, coordCLM 5 3, coordCLM 5 4]
+
 theorem dropZSpectralProj_def (q : cS 5) :
     dropZSpectralProj q = WithLp.toLp 2 ![q 0, q 1, q 3, q 4] := by ext i; fin_cases i <;> rfl
+
 @[simp] theorem dropZSpectralProj_apply_zero (q : cS 5) : dropZSpectralProj q 0 = q 0 := (rfl)
+
 @[simp] theorem dropZSpectralProj_apply_one (q : cS 5) : dropZSpectralProj q 1 = q 1 := (rfl)
+
 @[simp] theorem dropZSpectralProj_apply_two (q : cS 5) : dropZSpectralProj q 2 = q 3 := (rfl)
+
 @[simp] theorem dropZSpectralProj_apply_three (q : cS 5) : dropZSpectralProj q 3 = q 4 := (rfl)
 
 theorem hamiltonianLax_commutator {f₀ g₀ χ : cS 4 → ℝ} {Ω₄ : Set (cS 4)} (hΩ₄ : IsOpen Ω₄)
@@ -653,6 +745,7 @@ theorem hamiltonianLax_commutator {f₀ g₀ χ : cS 4 → ℝ} {Ω₄ : Set (cS
     cM 0 d3g d0f, cm hf₀ hq 3 2, cm hf₀ hq 2 0, cm hf₀ hq 3 0, cm hg₀ hq 3 1, cm hg₀ hq 1 0,
     cm hg₀ hq 3 0, cm hχ hq 2 1, cm hχ hq 2 0, cm hχ hq 3 2, cm hχ hq 1 0, cm hχ hq 3 1,
     cm hχ hq 3 0]; ring
+
 theorem isCompatibleHamiltonianLaxPairOn_of_hamiltonianZeroCurvature_eq_zero
     {f₀ g₀ : cS 4 → ℝ} {Ω₄ : Set (cS 4)} (hΩ₄ : IsOpen Ω₄)
     (hf₀ : ContDiffOn ℝ 2 f₀ Ω₄) (hg₀ : ContDiffOn ℝ 2 g₀ Ω₄)
@@ -664,6 +757,7 @@ theorem isCompatibleHamiltonianLaxPairOn_of_hamiltonianZeroCurvature_eq_zero
   have hd (i : Fin 4) : cD [i] (hamiltonianZeroCurvature f₀ g₀) q = 0 := by
     simpa using (hev.coordinateDeriv [i]).eq_of_nhds
   rw [hamiltonianVectorOp_apply, hd 0, hd 3]; ring
+
 theorem isCompatibleHamiltonianLaxPairOn_of_contact_pullback
     {f₀ g₀ : cS 4 → ℝ} {Ω₄ : Set (cS 4)} (hΩ₄ : IsOpen Ω₄)
     (hf₀ : ContDiffOn ℝ 2 f₀ Ω₄) (hg₀ : ContDiffOn ℝ 2 g₀ Ω₄)
@@ -718,6 +812,7 @@ theorem isCompatibleContactLaxPairOn_linearShift :
   rw [contactZeroCurvature_apply, contactBracket_apply, cA 3 d4 d3, cA 4 d4 d3, cA 0 d4 d3,
     cA 2 d4 d3, cN 1 _ q, cN 4 _ q, cN 0 _ q, cN 2 _ q]
   simp only [coordinateDeriv_singleton_coord]; norm_num
+
 theorem not_isCompatibleContactLaxPairOn_time_zero :
     ¬ IsCompatibleContactLaxPairOn (fun q : cS 5 ↦ q 3) 0 Set.univ := by
   have hf : ContDiffOn ℝ 2 (fun q : cS 5 ↦ q 3) Set.univ := (coordCLM 5 3).contDiff.contDiffOn

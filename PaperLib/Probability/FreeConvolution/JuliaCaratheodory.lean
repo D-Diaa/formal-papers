@@ -473,7 +473,9 @@ private lemma uhp_pick_dilation_eq {f : ℂ → ℂ}
   exact (hid z hz).symm
 
 private def cayleyAt (α : ℝ) (z : ℂ) : ℂ := (z - (α : ℂ) - I) / (z - (α : ℂ) + I)
+
 private def cayleyAtInv (α : ℝ) (w : ℂ) : ℂ := (α : ℂ) + I * (1 + w) / (1 - w)
+
 private def cayleyConj (f : ℂ → ℂ) (α : ℝ) (w : ℂ) : ℂ := cayleyAt 0 (f (cayleyAtInv α w))
 
 private lemma sub_ofReal_add_I_ne_zero {z : ℂ} (hz : 0 < z.im) (α : ℝ) :

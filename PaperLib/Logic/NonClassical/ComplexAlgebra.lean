@@ -273,10 +273,15 @@ instance instCompleteBooleanAlgebra : CompleteBooleanAlgebra (ComplexAlgebra X) 
       Set.mem_iInter₂.mpr fun S hS ↦ hT hS hx⟩
 
 @[simp] lemma mem_sup {a : α} {S T : ComplexAlgebra X} : a ∈ S ⊔ T ↔ a ∈ S ∨ a ∈ T := Iff.rfl
+
 @[simp] lemma mem_inf {a : α} {S T : ComplexAlgebra X} : a ∈ S ⊓ T ↔ a ∈ S ∧ a ∈ T := Iff.rfl
+
 @[simp] lemma mem_compl {a : α} {S : ComplexAlgebra X} : a ∈ Sᶜ ↔ a ∉ S := Iff.rfl
+
 @[simp] lemma mem_bot {a : α} : a ∈ (⊥ : ComplexAlgebra X) ↔ False := Iff.rfl
+
 @[simp] lemma mem_top {a : α} : a ∈ (⊤ : ComplexAlgebra X) ↔ True := Iff.rfl
+
 @[simp] lemma le_iff_subset {S T : ComplexAlgebra X} : S ≤ T ↔ (S : Set α) ⊆ T := Iff.rfl
 
 /-- Relative composition on `ComplexAlgebra X`: `u ∈ S ; T ↔ ∃ s ∈ S, ∃ t ∈ T, (s, t, u) ∈ T_X`.

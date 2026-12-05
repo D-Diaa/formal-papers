@@ -65,22 +65,28 @@ namespace TauCeti
 namespace PointedSSet
 private lemma sset_hom_ext {X Y : SSet.{u}} {f g : X ⟶ Y} (h : ∀ n x, f.app n x = g.app n x) :
     f = g := by ext n x; exact h n x
+
 private def addBasepointSome (A : SSet.{u}) (n : SimplexCategoryᵒᵖ) (a : A.obj n) :
     (addBasepoint.obj A).right.obj n := some a
+
 private def addBasepointNone (A : SSet.{u}) (n : SimplexCategoryᵒᵖ) :
     (addBasepoint.obj A).right.obj n := none
+
 private def ssetProdMk {A B : SSet.{u}} {n : SimplexCategoryᵒᵖ} (a : A.obj n) (b : B.obj n) :
     (A ⊗ B).obj n := (a, b)
+
 private lemma addBasepoint_cases (A : SSet.{u}) (n : SimplexCategoryᵒᵖ)
     (x : (addBasepoint.obj A).right.obj n) :
     x = (addBasepoint.obj A).point n ∨ ∃ a : A.obj n, x = addBasepointSome A n a := by
   rcases (x : Option (A.obj n)) with _ | a
   exacts [.inl (addBasepoint_obj_point A n).symm, .inr ⟨a, rfl⟩]
+
 private def addBasepointProdInvFun (A B : SSet.{u}) (n : SimplexCategoryᵒᵖ)
     (z : ((addBasepoint.obj A).right ⊗ (addBasepoint.obj B).right).obj n) :
     (addBasepoint.obj (A ⊗ B)).right.obj n := match z with
   | (some a, some b) => addBasepointSome (A ⊗ B) n (ssetProdMk a b)
   | _ => addBasepointNone (A ⊗ B) n
+
 private def addBasepointProdInv (A B : SSet.{u}) :
     addBasepoint.obj A ⊗ addBasepoint.obj B ⟶ addBasepoint.obj (A ⊗ B) :=
   smashLift (Z := addBasepoint.obj (A ⊗ B))
@@ -88,11 +94,13 @@ private def addBasepointProdInv (A B : SSet.{u}) :
       naturality _ _ _ := by ext z; rcases z with ⟨_ | a, _ | b⟩ <;> rfl }
     (fun n _ ↦ by rw [addBasepoint_obj_point A n, addBasepoint_obj_point (A ⊗ B) n]; rfl)
     (fun n a ↦ by rw [addBasepoint_obj_point B, addBasepoint_obj_point]; cases a <;> rfl)
+
 private lemma addBasepointProdInv_app_smashMk_some (A B : SSet.{u}) (n : SimplexCategoryᵒᵖ)
     (a : A.obj n) (b : B.obj n) : (addBasepointProdInv A B).right.app n
       (smashMk (addBasepointSome A n a) (addBasepointSome B n b)) =
         addBasepointSome (A ⊗ B) n (ssetProdMk a b) :=
   smashLift_app_smashMk (X := addBasepoint.obj A) (Y := addBasepoint.obj B) _ _ _ _ _
+
 /-- The canonical isomorphism `(A × B)₊ ≅ A₊ ∧ B₊` for strong monoidality of `addBasepoint`. -/
 def addBasepointProdIso (A B : SSet.{u}) :
     addBasepoint.obj (A ⊗ B) ≅ addBasepoint.obj A ⊗ addBasepoint.obj B where
@@ -118,18 +126,22 @@ def addBasepointProdIso (A B : SSet.{u}) :
     · rcases addBasepoint_cases B n b with rfl | ⟨b, rfl⟩
       · rw [smashMk_point_right, app_point, app_point, app_point]
       · rw [addBasepointProdInv_app_smashMk_some]; exact addBasepointHomEquiv_symm_app_some _ n _
+
 /-- `addBasepointProdIso.hom` sends a non-basepoint simplex `some p` to `some p.1 ∧ some p.2`. -/
 @[simp] lemma addBasepointProdIso_hom_right_app_some (A B : SSet.{u}) (n : SimplexCategoryᵒᵖ)
     (p : (A ⊗ B).obj n) : (addBasepointProdIso A B).hom.right.app n (some p) =
       smashMk (some p.1) (some p.2) := addBasepointHomEquiv_symm_app_some _ n p
+
 /-- `addBasepointProdIso.inv` sends `some a ∧ some b` back to `some (a, b)`. -/
 @[simp] lemma addBasepointProdIso_inv_right_app_smashMk_some (A B : SSet.{u})
     (n : SimplexCategoryᵒᵖ) (a : A.obj n) (b : B.obj n) : (addBasepointProdIso A B).inv.right.app n
       (smashMk (some a) (some b)) = some (a, b) := addBasepointProdInv_app_smashMk_some A B n a b
+
 private lemma addBasepointProdIso_hom_apply (A B : SSet.{u}) (n : SimplexCategoryᵒᵖ)
     (p : (A ⊗ B).obj n) : (addBasepointProdIso A B).hom.right.app n (some p) = smashMk
       (addBasepointSome A n ((fst A B).app n p)) (addBasepointSome B n ((snd A B).app n p)) :=
   addBasepointHomEquiv_symm_app_some _ n p
+
 /-- Naturality of `addBasepointProdIso` in both simplicial sets. -/
 @[reassoc] lemma addBasepointProdIso_hom_naturality {A A' B B' : SSet.{u}} (f : A ⟶ A')
     (g : B ⟶ B') : addBasepoint.map (f ⊗ₘ g) ≫ (addBasepointProdIso A' B').hom =
@@ -138,17 +150,20 @@ private lemma addBasepointProdIso_hom_apply (A B : SSet.{u}) (n : SimplexCategor
   rw [addBasepointHomEquiv_map_comp, addBasepointHomEquiv_comp]; refine sset_hom_ext fun n p ↦ ?_
   simp only [NatTrans.comp_app, ConcreteCategory.comp_apply, addBasepointHomEquiv_apply_app,
     addBasepointProdIso_hom_apply, tensorHom_app_smashMk]; rfl
+
 /-- Naturality of `addBasepointProdIso` in the right factor. -/
 @[reassoc] lemma addBasepointProdIso_hom_naturality_right (A : SSet.{u}) {B B' : SSet.{u}}
     (g : B ⟶ B') : addBasepoint.map (A ◁ g) ≫ (addBasepointProdIso A B').hom =
       (addBasepointProdIso A B).hom ≫ (addBasepoint.obj A ◁ addBasepoint.map g) := by
   have h := addBasepointProdIso_hom_naturality (𝟙 A) g
   rwa [addBasepoint.map_id, id_tensorHom, id_tensorHom] at h
+
 /-- Naturality of `(addBasepointProdIso A B).inv` in the right factor. -/
 @[reassoc] lemma addBasepointProdIso_inv_naturality_right (A : SSet.{u}) {B B' : SSet.{u}}
     (g : B ⟶ B') : (addBasepoint.obj A ◁ addBasepoint.map g) ≫ (addBasepointProdIso A B').inv =
       (addBasepointProdIso A B).inv ≫ addBasepoint.map (A ◁ g) := by
   rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp, addBasepointProdIso_hom_naturality_right]
+
 /-- Identifying `(M × Δ[0])₊ ≅ Δ[0]₊ ∧ M₊ ≅ S⁰ ∧ M₊ ≅ M₊` recovers `(fst M Δ[0])₊`. -/
 @[reassoc] lemma addBasepointProdIso_hom_braiding_unit_eq_fst (M : SSet.{u}) :
     (addBasepointProdIso M Δ[0]).hom ≫ (β_ (addBasepoint.obj M) (addBasepoint.obj Δ[0])).hom ≫
@@ -170,10 +185,12 @@ private noncomputable def freeZeroTensorHom (K L : PointedSSet.{0}) :
     (free 0).obj (K ⊗ L) ⟶ (free 0).obj K ⊗ (free 0).obj L :=
   ((freeEvaluationAdjunction 0).homEquiv (K ⊗ L) ((free 0).obj K ⊗ (free 0).obj L)).symm
     (freeι 0 K ▷ L ≫ tensorFreeZeroι ((free 0).obj K) L 0)
+
 private lemma freeι_comp_freeZeroTensorHom (K L : PointedSSet.{0}) :
     freeι 0 (K ⊗ L) ≫ (freeZeroTensorHom K L).natTrans.app (mk 0) =
       freeι 0 K ▷ L ≫ tensorFreeZeroι ((free 0).obj K) L 0 :=
   freeι_comp_homEquiv_symm 0 (freeι 0 K ▷ L ≫ tensorFreeZeroι ((free 0).obj K) L 0)
+
 private lemma isIso_freeZeroTensorHom (K L : PointedSSet.{0}) : IsIso (freeZeroTensorHom K L) := by
   have hn : ∀ c : FiniteBijection, IsIso ((freeZeroTensorHom K L).natTrans.app c) := by
     rintro ⟨_ | m⟩
@@ -186,14 +203,17 @@ private lemma isIso_freeZeroTensorHom (K L : PointedSSet.{0}) : IsIso (freeZeroT
   have : IsIso ((DayFunctor.equiv FiniteBijection PointedSSet.{0}).functor.map
       (freeZeroTensorHom K L)) := @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ hn
   exact isIso_of_reflects_iso _ (DayFunctor.equiv FiniteBijection PointedSSet.{0}).functor
+
 /-- Canonical monoidal isomorphism `G₀(K ∧ L) ≅ G₀ K ⊗ G₀ L` for free sequences in level `0`. -/
 noncomputable def freeZeroTensorIso (K L : PointedSSet.{0}) :
     (free 0).obj (K ⊗ L) ≅ (free 0).obj K ⊗ (free 0).obj L :=
   have := isIso_freeZeroTensorHom K L; asIso (freeZeroTensorHom K L)
+
 /-- On the level-`0` generator, `freeZeroTensorIso` is the identity-shuffle inclusion. -/
 @[reassoc (attr := simp)] lemma freeι_comp_freeZeroTensorIso_hom (K L : PointedSSet.{0}) :
     freeι 0 (K ⊗ L) ≫ (freeZeroTensorIso K L).hom.natTrans.app (mk 0) =
       freeι 0 K ▷ L ≫ tensorFreeZeroι ((free 0).obj K) L 0 := freeι_comp_freeZeroTensorHom K L
+
 /-- Naturality of `freeZeroTensorIso` in both pointed simplicial sets. -/
 @[reassoc] lemma freeZeroTensorIso_hom_naturality {K K' L L' : PointedSSet.{0}} (k : K ⟶ K')
     (l : L ⟶ L') : (free 0).map (k ⊗ₘ l) ≫ (freeZeroTensorIso K' L').hom =
@@ -213,6 +233,7 @@ noncomputable def freeZeroTensorIso (K L : PointedSSet.{0}) :
     ← comp_whiskerRight_assoc, ← freeι_naturality 0 k, comp_whiskerRight_assoc]
   slice_rhs 2 3 => rw [← whisker_exchange]
   simp only [MonoidalCategory.tensorHom_def, Category.assoc]
+
 /-- Left-unit coherence of `freeZeroTensorIso` with `freeZeroUnitIso`. -/
 @[reassoc] lemma freeZeroTensorIso_hom_leftUnitor (L : PointedSSet.{0}) :
     (freeZeroTensorIso (𝟙_ PointedSSet.{0}) L).hom ≫ (freeZeroUnitIso.hom ▷ (free 0).obj L) ≫
@@ -275,28 +296,34 @@ private def tensorLeftAssocIso {C : Type*} [Category C] [MonoidalCategory C] {A 
     slice_lhs 1 2 => rw [show (α_ A M.X (V ⊗ W)).inv ≫ (α_ (A ⊗ M.X) V W).inv =
       A ◁ (α_ M.X V W).inv ≫ (α_ A (M.X ⊗ V) W).inv ≫ (α_ A M.X V).inv ▷ W by monoidal]
     simp only [Category.assoc]
+
 private lemma assoc_inv_rightUnitor {C : Type*} [Category C] [MonoidalCategory C] (X Y : C) :
     (α_ X (𝟙_ C) Y).inv ≫ (ρ_ X).hom ▷ Y = X ◁ (λ_ Y).hom := by monoidal
+
 private lemma levelSmashUnitIso_hom_hom (Z : SymmetricSpectrum) :
     (levelSmashUnitIso Z).hom.hom = Z.X ◁ SymmetricSequence.freeZeroUnitIso.hom ≫ (ρ_ Z.X).hom := by
   apply DayFunctor.hom_ext; apply NatTrans.ext; funext ⟨n⟩
   apply (cancel_epi (SymmetricSequence.tensorFreeZeroι Z.X (𝟙_ PointedSSet.{0}) n)).1
   exact (tensorFreeZeroι_comp_levelSmashUnitIso_hom Z n).trans
     (SymmetricSequence.tensorFreeZeroι_comp_whiskerLeft_freeZeroUnitIso_hom Z.X n).symm
+
 /-- Canonical associativity isomorphism `(Z ∧ K) ∧ L ≅ Z ∧ (K ∧ L)` for `levelSmash`. -/
 noncomputable def levelSmashAssocIso (Z : SymmetricSpectrum) (K L : PointedSSet.{0}) :
     (levelSmash ((levelSmash Z).obj K)).obj L ≅ (levelSmash Z).obj (K ⊗ L) :=
   tensorLeftAssocIso Z ((SymmetricSequence.free 0).obj K) ((SymmetricSequence.free 0).obj L) ≪≫
     (Mod.tensorLeft Z).mapIso (SymmetricSequence.freeZeroTensorIso K L).symm
+
 /-- Underlying symmetric-sequence morphism of `(levelSmashAssocIso Z K L).hom`. -/
 @[simp] lemma levelSmashAssocIso_hom_hom (Z : SymmetricSpectrum) (K L : PointedSSet.{0}) :
     (levelSmashAssocIso Z K L).hom.hom = (α_ Z.X ((SymmetricSequence.free 0).obj K)
       ((SymmetricSequence.free 0).obj L)).hom ≫
         Z.X ◁ (SymmetricSequence.freeZeroTensorIso K L).inv := by rfl
+
 /-- Underlying symmetric-sequence morphism of `(levelSmashAssocIso Z K L).inv`. -/
 @[simp] lemma levelSmashAssocIso_inv_hom (Z : SymmetricSpectrum) (K L : PointedSSet.{0}) :
     (levelSmashAssocIso Z K L).inv.hom = Z.X ◁ (SymmetricSequence.freeZeroTensorIso K L).hom ≫
       (α_ Z.X ((SymmetricSequence.free 0).obj K) ((SymmetricSequence.free 0).obj L)).inv := by rfl
+
 /-- Naturality of `levelSmashAssocIso` in the spectrum `Z`. -/
 @[reassoc] lemma levelSmashAssocIso_hom_naturality_left {X Y : SymmetricSpectrum} (f : X ⟶ Y)
     (K L : PointedSSet.{0}) :
@@ -304,6 +331,7 @@ noncomputable def levelSmashAssocIso (Z : SymmetricSpectrum) (K L : PointedSSet.
       (levelSmashAssocIso X K L).hom ≫ (levelSmashRight (K ⊗ L)).map f := by
   apply Mod.Hom.ext; simp only [Mod.comp_hom', Mod.Hom.mk'_hom, levelSmashAssocIso_hom_hom]
   rw [associator_naturality_left_assoc, Category.assoc, whisker_exchange]
+
 /-- Naturality of `levelSmashAssocIso` in both pointed simplicial sets `K` and `L`. -/
 @[reassoc] lemma levelSmashAssocIso_hom_naturality_right (Z : SymmetricSpectrum)
     {K K' L L' : PointedSSet.{0}} (k : K ⟶ K') (l : L ⟶ L') :
@@ -316,6 +344,7 @@ noncomputable def levelSmashAssocIso (Z : SymmetricSpectrum) (K L : PointedSSet.
   simp only [Category.assoc, ← whiskerLeft_comp]; congr 2
   rw [← Category.assoc, Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp,
     ← MonoidalCategory.tensorHom_def, SymmetricSequence.freeZeroTensorIso_hom_naturality]
+
 /-- Naturality of `(levelSmashAssocIso Z K L).inv` in the middle argument `K`. -/
 lemma levelSmashAssocIso_inv_naturality_middle (Z : SymmetricSpectrum) {K K' : PointedSSet.{0}}
     (k : K ⟶ K') (L : PointedSSet.{0}) : (levelSmash Z).map (k ▷ L) ≫
@@ -324,6 +353,7 @@ lemma levelSmashAssocIso_inv_naturality_middle (Z : SymmetricSpectrum) {K K' : P
   have h := levelSmashAssocIso_hom_naturality_right Z k (𝟙 L)
   rw [(levelSmash _).map_id, Category.id_comp, tensorHom_id] at h
   rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp, h]
+
 /-- Left-unit coherence of `levelSmashAssocIso` with `levelSmashUnitIso`. -/
 lemma levelSmashAssocIso_inv_comp_map_levelSmashUnitIso (Z : SymmetricSpectrum)
     (L : PointedSSet.{0}) : (levelSmashAssocIso Z (𝟙_ PointedSSet.{0}) L).inv ≫
@@ -333,18 +363,23 @@ lemma levelSmashAssocIso_inv_comp_map_levelSmashUnitIso (Z : SymmetricSpectrum)
   rw [Category.assoc, comp_whiskerRight, ← associator_inv_naturality_middle_assoc,
     assoc_inv_rightUnitor, ← whiskerLeft_comp, ← whiskerLeft_comp,
     SymmetricSequence.freeZeroTensorIso_hom_leftUnitor]
+
 /-! ### Mapping-space cotensor adjunction isomorphism -/
+
 private noncomputable def levelSmashAddBasepointAdjunction (Z : SymmetricSpectrum) :
     PointedSSet.addBasepoint ⋙ levelSmash Z ⊣ mappingSpace Z ⋙ PointedSSet.forgetBasepoint :=
   PointedSSet.addBasepointForgetAdjunction.comp (levelSmashMappingSpaceAdjunction Z)
+
 private noncomputable def levelSmashProdAdjunction (Z : SymmetricSpectrum) (A : SSet.{0}) :
     MonoidalCategory.tensorLeft A ⋙ PointedSSet.addBasepoint ⋙ levelSmash Z ⊣
       (mappingSpace Z ⋙ PointedSSet.forgetBasepoint) ⋙ CategoryTheory.ihom A :=
   (CategoryTheory.ihom.adjunction A).comp (levelSmashAddBasepointAdjunction Z)
+
 private noncomputable def levelSmashDoubleAdjunction (Z : SymmetricSpectrum) (A : SSet.{0}) :
     (PointedSSet.addBasepoint ⋙ levelSmash Z) ⋙ levelSmashRight (addBasepoint.obj A) ⊣
       cotensor (addBasepoint.obj A) ⋙ mappingSpace Z ⋙ PointedSSet.forgetBasepoint :=
   (levelSmashAddBasepointAdjunction Z).comp (levelSmashCotensorAdjunction (addBasepoint.obj A))
+
 private noncomputable def levelSmashDoubleIsoProd (Z : SymmetricSpectrum) (A : SSet.{0}) :
     (PointedSSet.addBasepoint ⋙ levelSmash Z) ⋙ levelSmashRight (addBasepoint.obj A) ≅
       MonoidalCategory.tensorLeft A ⋙ PointedSSet.addBasepoint ⋙ levelSmash Z :=
@@ -369,16 +404,19 @@ private noncomputable def levelSmashDoubleIsoProd (Z : SymmetricSpectrum) (A : S
         (levelSmash Z).map_comp_assoc, ← (levelSmash Z).map_comp,
         addBasepointProdIso_inv_naturality_right, (levelSmash Z).map_comp]
       simp only [Category.assoc])
+
 private noncomputable def mappingSpaceCotensorNatIso (Z : SymmetricSpectrum) (A : SSet.{0}) :
     (mappingSpace Z ⋙ PointedSSet.forgetBasepoint) ⋙ CategoryTheory.ihom A ≅
       cotensor (addBasepoint.obj A) ⋙ mappingSpace Z ⋙ PointedSSet.forgetBasepoint :=
   conjugateIsoEquiv (levelSmashProdAdjunction Z A) (levelSmashDoubleAdjunction Z A)
     (levelSmashDoubleIsoProd Z A)
+
 /-- Canonical isomorphism `Fun(A, Map(Z, E)^un) ≅ Map(Z, E^{A₊})^un`. -/
 noncomputable def mappingSpaceCotensorIso (Z : SymmetricSpectrum) (A : SSet.{0})
     (E : SymmetricSpectrum) : (CategoryTheory.ihom A).obj ((mappingSpace Z).obj E).right ≅
       ((mappingSpace Z).obj ((cotensor (PointedSSet.addBasepoint.obj A)).obj E)).right :=
   (mappingSpaceCotensorNatIso Z A).app E
+
 /-- Covariant naturality of `mappingSpaceCotensorIso` in the target spectrum `E`. -/
 @[reassoc] lemma mappingSpaceCotensorIso_hom_naturality_right (Z : SymmetricSpectrum)
     (A : SSet.{0}) {E F : SymmetricSpectrum} (g : E ⟶ F) :
@@ -386,6 +424,7 @@ noncomputable def mappingSpaceCotensorIso (Z : SymmetricSpectrum) (A : SSet.{0})
         (mappingSpaceCotensorIso Z A F).hom = (mappingSpaceCotensorIso Z A E).hom ≫
       ((mappingSpace Z).map ((cotensor (PointedSSet.addBasepoint.obj A)).map g)).right :=
   (mappingSpaceCotensorNatIso Z A).hom.naturality g
+
 private lemma levelSmashAddBasepointAdjunction_homEquiv_map_comp {X Y E : SymmetricSpectrum}
     (f : X ⟶ Y) (T : SSet.{0}) (a : (levelSmash Y).obj (addBasepoint.obj T) ⟶ E) :
     (levelSmashAddBasepointAdjunction X).homEquiv T E ((levelSmashRight _).map f ≫ a) =
@@ -393,12 +432,14 @@ private lemma levelSmashAddBasepointAdjunction_homEquiv_map_comp {X Y E : Symmet
   simp only [levelSmashAddBasepointAdjunction, Adjunction.comp_homEquiv, Equiv.trans_apply]
   rw [levelSmashMappingSpaceAdjunction_homEquiv_map_comp]
   exact Adjunction.homEquiv_naturality_right PointedSSet.addBasepointForgetAdjunction _ _
+
 private lemma conjugateEquiv_app_eq_homEquiv {C D : Type*} [Category C] [Category D]
     {L₁ L₂ : C ⥤ D} {R₁ R₂ : D ⥤ C} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (σ : L₂ ⟶ L₁) (F : D) :
     (conjugateEquiv adj₁ adj₂ σ).app F = adj₂.homEquiv (R₁.obj F) F
       (σ.app (R₁.obj F) ≫ (adj₁.homEquiv (R₁.obj F) F).symm (𝟙 _)) := by
   have h := Adjunction.homEquiv_conjugateEquiv adj₁ adj₂ σ ((adj₁.homEquiv _ F).symm (𝟙 _))
   rwa [Equiv.apply_symm_apply, Category.id_comp] at h
+
 /-- Contravariant naturality of `mappingSpaceCotensorIso` in `Z` along `mappingSpacePre`. -/
 @[reassoc] theorem ihom_map_mappingSpacePre_right_comp_mappingSpaceCotensorIso_hom
     {X Y : SymmetricSpectrum} (f : X ⟶ Y) (A : SSet.{0}) (E : SymmetricSpectrum) :
@@ -461,41 +502,52 @@ variable (A : SymmetricSpectrum)
 /-- Canonical isomorphism `A ∧ Δ[0]₊ ≅ A` induced by `Δ[0]₊ ≅ S⁰` and `A ∧ S⁰ ≅ A`. -/
 noncomputable def levelSmashStdSimplexZeroIso : (levelSmash A).obj (addBasepoint.obj Δ[0]) ≅ A :=
   (levelSmash A).mapIso addBasepointObj₀Iso ≪≫ levelSmashUnitIso A
+
 /-- Forward morphism expansion of `levelSmashStdSimplexZeroIso A`. -/
 lemma levelSmashStdSimplexZeroIso_hom : (levelSmashStdSimplexZeroIso A).hom =
     (levelSmash A).map addBasepointObj₀Iso.hom ≫ (levelSmashUnitIso A).hom := by rfl
+
 /-- Inverse morphism expansion of `levelSmashStdSimplexZeroIso A`. -/
 lemma levelSmashStdSimplexZeroIso_inv : (levelSmashStdSimplexZeroIso A).inv =
     (levelSmashUnitIso A).inv ≫ (levelSmash A).map addBasepointObj₀Iso.inv := by rfl
+
 /-- Bottom endpoint inclusion `A ⟶ A ∧ Δ[1]₊` (vertex `0`, `stdSimplex.δ 1`). -/
 noncomputable def cylinderIotaZero : A ⟶ (levelSmash A).obj (addBasepoint.obj Δ[1]) :=
   (levelSmashStdSimplexZeroIso A).inv ≫ (levelSmash A).map (addBasepoint.map (SSet.stdSimplex.δ 1))
+
 /-- Top endpoint inclusion `A ⟶ A ∧ Δ[1]₊` (vertex `1`, `stdSimplex.δ 0`). -/
 noncomputable def cylinderIotaOne : A ⟶ (levelSmash A).obj (addBasepoint.obj Δ[1]) :=
   (levelSmashStdSimplexZeroIso A).inv ≫ (levelSmash A).map (addBasepoint.map (SSet.stdSimplex.δ 0))
+
 /-- Canonical projection `A ∧ Δ[1]₊ ⟶ A` collapsing `Δ[1] ⟶ Δ[0]`. -/
 noncomputable def cylinderProj : (levelSmash A).obj (addBasepoint.obj Δ[1]) ⟶ A :=
   (levelSmash A).map (addBasepoint.map (SSet.stdSimplex.isTerminalObj₀.from Δ[1])) ≫
     (levelSmashStdSimplexZeroIso A).hom
+
 /-- Definition expansion for `cylinderIotaZero A`. -/
 lemma cylinderIotaZero_def : cylinderIotaZero A = (levelSmashStdSimplexZeroIso A).inv ≫
     (levelSmash A).map (addBasepoint.map (SSet.stdSimplex.δ (1 : Fin 2))) := by rfl
+
 /-- Definition expansion for `cylinderIotaOne A`. -/
 lemma cylinderIotaOne_def : cylinderIotaOne A = (levelSmashStdSimplexZeroIso A).inv ≫
     (levelSmash A).map (addBasepoint.map (SSet.stdSimplex.δ (0 : Fin 2))) := by rfl
+
 /-- Definition expansion for `cylinderProj A`. -/
 lemma cylinderProj_def : cylinderProj A = (levelSmash A).map (addBasepoint.map
     (SSet.stdSimplex.isTerminalObj₀.from Δ[1])) ≫ (levelSmashStdSimplexZeroIso A).hom := by rfl
+
 private lemma stdSimplex_δ_comp_cylinderProj (j : Fin 2) :
     (levelSmash A).map (addBasepoint.map (SSet.stdSimplex.δ j)) ≫ cylinderProj A =
       (levelSmashStdSimplexZeroIso A).hom := by
   rw [cylinderProj_def, ← (levelSmash A).map_comp_assoc, ← addBasepoint.map_comp,
     SSet.stdSimplex.isTerminalObj₀.hom_ext (_ ≫ _) (𝟙 Δ[0]), addBasepoint.map_id,
     (levelSmash A).map_id, Category.id_comp]
+
 /-- The bottom endpoint inclusion is a section of `cylinderProj`. -/
 @[reassoc (attr := simp)] lemma cylinderIotaZero_comp_cylinderProj :
     cylinderIotaZero A ≫ cylinderProj A = 𝟙 A := by
   rw [cylinderIotaZero_def, Category.assoc, stdSimplex_δ_comp_cylinderProj, Iso.inv_hom_id]
+
 /-- The top endpoint inclusion is a section of `cylinderProj`. -/
 @[reassoc (attr := simp)] lemma cylinderIotaOne_comp_cylinderProj :
     cylinderIotaOne A ≫ cylinderProj A = 𝟙 A := by
@@ -511,6 +563,7 @@ private lemma levelSmash_prod_fst_eq (A : SymmetricSpectrum) (M : SSet.{0}) :
   slice_lhs 2 3 => rw [← levelSmashAssocIso_inv_naturality_middle]
   rw [Category.assoc, levelSmashAssocIso_inv_comp_map_levelSmashUnitIso, ← (levelSmash A).map_comp,
     ← (levelSmash A).map_comp, Category.assoc, addBasepointProdIso_hom_braiding_unit_eq_fst]
+
 /-- A spectrum cylinder homotopy `A ∧ Δ[1]₊ ⟶ B` induces an unpointed simplicial homotopy. -/
 noncomputable def mappingSpacePreHomotopyOfCylinder {A B : SymmetricSpectrum} {f g : A ⟶ B}
     (H : (levelSmash A).obj (PointedSSet.addBasepoint.obj Δ[1]) ⟶ B)
@@ -550,7 +603,9 @@ noncomputable def mappingSpacePreHomotopyOfCylinder {A B : SymmetricSpectrum} {f
     ((cancel_epi (fst M_B Δ[0])).1 <| by
       rw [← Category.assoc, ← SSet.whiskerLeft_stdSimplex_δ_zero]
       exact hend 0 g (by rw [← h₁, cylinderIotaOne_def, Category.assoc, Iso.hom_inv_id_assoc]))
+
 /-! ### Cylinder lifting over level trivial fibrations and cofibrant invariance -/
+
 /-- Parallel maps over a level trivial fibration admit a cylinder homotopy under `hcyl`. -/
 theorem exists_cylinder_homotopy_of_levelTrivialFibrations {Z X Y : SymmetricSpectrum}
     {p : X ⟶ Y} (hp : levelTrivialFibrations p) (u v : Z ⟶ X) (w : u ≫ p = v ≫ p)
@@ -588,12 +643,14 @@ theorem exists_cylinder_homotopy_of_levelTrivialFibrations {Z X Y : SymmetricSpe
       (levelSmash Z).map_comp_assoc, l.fac_left, hface 1]; simp [faces, u']
   · rw [cylinderIotaOne_def, Category.assoc, ← SSet.boundary.ι_ι 0, addBasepoint.map_comp,
       (levelSmash Z).map_comp_assoc, l.fac_left, hface 0]; simp [faces, v']
+
 private lemma bijective_mapπ₀_of_homotopy {U V : SSet.{0}} {f : U ⟶ V} {g : V ⟶ U}
     (H₁ : SSet.Homotopy (f ≫ g) (𝟙 U)) (H₂ : SSet.Homotopy (g ≫ f) (𝟙 V)) :
     Function.Bijective (SSet.mapπ₀ f) :=
   Function.bijective_iff_has_inverse.2 ⟨SSet.mapπ₀ g,
     fun _ ↦ by rw [← SSet.mapπ₀_comp_apply, H₁.mapπ₀_eq, SSet.mapπ₀_id_apply],
     fun _ ↦ by rw [← SSet.mapπ₀_comp_apply, H₂.mapπ₀_eq, SSet.mapπ₀_id_apply]⟩
+
 private lemma exists_homotopy_inverse_mappingSpacePre_cofibrantReplacementπ_aux
     (A : SymmetricSpectrum) [hA : A.IsProjectivelyCofibrant]
     (hcyl : projectiveCofibrations ((levelSmash (cofibrantReplacement.obj A)).map

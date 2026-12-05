@@ -152,36 +152,47 @@ instance : Category.{max v w} (EquivariantFunctor M C D) where
   id_comp _ := Hom.ext (Category.id_comp _)
   comp_id _ := Hom.ext (Category.comp_id _)
   assoc _ _ _ := Hom.ext (Category.assoc _ _ _)
+
 /-- Extensionality for morphisms in `EquivariantFunctor M C D`. -/
 @[ext] lemma hom_ext {F₁ F₂ : EquivariantFunctor M C D} {τ₁ τ₂ : F₁ ⟶ F₂}
     (h : τ₁.hom = τ₂.hom) : τ₁ = τ₂ := Hom.ext h
+
 /-- Underlying natural transformation of an identity morphism. -/
 @[simp] lemma id_hom (F : EquivariantFunctor M C D) : (𝟙 F : F ⟶ F).hom = 𝟙 F.functor := rfl
+
 /-- Underlying natural transformation of a composite morphism. -/
 @[simp] lemma comp_hom {F₁ F₂ F₃ : EquivariantFunctor M C D} (τ : F₁ ⟶ F₂) (τ' : F₂ ⟶ F₃) :
     (τ ≫ τ').hom = τ.hom ≫ τ'.hom := rfl
+
 /-- Construct an isomorphism in `EquivariantFunctor M C D` from a left-linear natural iso. -/
 def mkIso {F₁ F₂ : EquivariantFunctor M C D} (e : F₁.functor ≅ F₂.functor)
     [NatTrans.IsLeftLinear e.hom (Discrete M)] : F₁ ≅ F₂ where
   hom := ⟨e.hom⟩; inv := ⟨e.inv⟩
   hom_inv_id := hom_ext e.hom_inv_id; inv_hom_id := hom_ext e.inv_hom_id
+
 /-- Forward underlying natural transformation of `mkIso`. -/
 @[simp] lemma mkIso_hom_hom {F₁ F₂ : EquivariantFunctor M C D} (e : F₁.functor ≅ F₂.functor)
     [NatTrans.IsLeftLinear e.hom (Discrete M)] : (mkIso e).hom.hom = e.hom := by dsimp only [mkIso]
+
 /-- Inverse underlying natural transformation of `mkIso`. -/
 @[simp] lemma mkIso_inv_hom {F₁ F₂ : EquivariantFunctor M C D} (e : F₁.functor ≅ F₂.functor)
     [NatTrans.IsLeftLinear e.hom (Discrete M)] : (mkIso e).inv.hom = e.inv := by dsimp only [mkIso]
+
 variable (M C D) in
 /-- Forgetful functor from equivariant functors to ordinary functors. -/
 @[expose] def forget : EquivariantFunctor M C D ⥤ (C ⥤ D) where
   obj F := F.functor; map τ := τ.hom
+
 /-- Object action of `EquivariantFunctor.forget`. -/
 @[simp] lemma forget_obj (F : EquivariantFunctor M C D) : (forget M C D).obj F = F.functor := rfl
+
 /-- Morphism action of `EquivariantFunctor.forget`. -/
 @[simp] lemma forget_map {F₁ F₂ : EquivariantFunctor M C D} (τ : F₁ ⟶ F₂) :
     (forget M C D).map τ = τ.hom := rfl
+
 /-- `EquivariantFunctor.forget` is faithful. -/
 instance : (forget M C D).Faithful where map_injective h := hom_ext h
+
 /-- `EquivariantFunctor.forget` reflects isomorphisms. -/
 instance : (forget M C D).ReflectsIsomorphisms where
   reflects {F₁ F₂} τ hτ := by
@@ -189,14 +200,18 @@ instance : (forget M C D).ReflectsIsomorphisms where
     let e : F₁.functor ≅ F₂.functor := asIso τ.hom
     have _ : NatTrans.IsLeftLinear e.hom (Discrete M) := τ.isLeftLinear
     exact ⟨⟨⟨e.inv⟩, hom_ext e.hom_inv_id, hom_ext e.inv_hom_id⟩⟩
+
 variable (M C) in
 /-- Identity equivariant endofunctor on `C`. -/
 def idObj : EquivariantFunctor M C C := ⟨𝟭 C⟩
+
 /-- Underlying functor of `idObj`. -/
 @[simp] lemma idObj_functor : (idObj M C).functor = 𝟭 C := by dsimp only [idObj]
+
 /-- Composition of equivariant functors. -/
 def compObj (F : EquivariantFunctor M C D) (G : EquivariantFunctor M D E) :
     EquivariantFunctor M C E := ⟨F.functor ⋙ G.functor⟩
+
 /-- Underlying functor of `compObj`. -/
 @[simp] lemma compObj_functor (F : EquivariantFunctor M C D) (G : EquivariantFunctor M D E) :
     (compObj F G).functor = F.functor ⋙ G.functor := by dsimp only [compObj]
@@ -216,6 +231,7 @@ variable (M F₁) in
 lemma modificationEquiv_id :
     modificationEquiv M F₁ F₁ ⟨𝟙 F₁, inferInstance⟩ =
       Pseudofunctor.StrongTrans.Modification.id (strongTrans M F₁) := by simp
+
 variable (M F₁ F₂ F₃) in
 /-- `modificationEquiv` sends vertical composition to vertical composition of modifications. -/
 lemma modificationEquiv_vcomp
@@ -224,12 +240,14 @@ lemma modificationEquiv_vcomp
     modificationEquiv M F₁ F₃ ⟨τ.1 ≫ τ'.1, let _ := τ.2; let _ := τ'.2; inferInstance⟩ =
       (modificationEquiv M F₁ F₂ τ).vcomp (modificationEquiv M F₂ F₃ τ') := by
   have _ := τ.2; have _ := τ'.2; simp
+
 variable (M F₁) in
 /-- `(modificationEquiv ...).symm` sends `Modification.id` to `𝟙`. -/
 @[simp] lemma modificationEquiv_symm_id :
     (modificationEquiv M F₁ F₁).symm
         (Pseudofunctor.StrongTrans.Modification.id (strongTrans M F₁)) =
       ⟨𝟙 F₁, inferInstance⟩ := by ext : 1; simp
+
 variable (M F₁ F₂ F₃) in
 /-- `(modificationEquiv ...).symm` preserves vertical composition. -/
 @[simp] lemma modificationEquiv_symm_vcomp
@@ -240,6 +258,7 @@ variable (M F₁ F₂ F₃) in
         let _ := ((modificationEquiv M F₁ F₂).symm Γ).2
         let _ := ((modificationEquiv M F₂ F₃).symm Δ).2
         inferInstance⟩ := by ext : 1; simp
+
 variable (M F₁ F₂ F₃) in
 /-- Bundled compatibility of `MonoidalLeftAction.modificationEquiv` and its inverse with identities
 and vertical composition. -/
@@ -260,6 +279,7 @@ theorem modificationEquiv_id_vcomp_simp
   refine ⟨modificationEquiv_id M F₁, modificationEquiv_vcomp M F₁ F₂ F₃ τ τ',
     modificationEquiv_symm_id M F₁, ?_⟩
   ext : 1; have _ := τ.2; have _ := τ'.2; simp
+
 variable (M F₁) in
 /-- `strongTransIso` sends `Iso.refl` to `Iso.refl`. -/
 @[simp] lemma strongTransIso_refl :
@@ -269,6 +289,7 @@ variable (M F₁) in
       Iso.refl (C := pseudofunctor M C ⟶ pseudofunctor M D) (strongTrans M F₁) := by
   intro _; apply Iso.ext; apply Pseudofunctor.StrongTrans.homCategory.ext
   rintro ⟨⟨⟩⟩; apply Cat.Hom₂.ext; simp
+
 variable (M) in
 /-- `strongTransIso` preserves composition of natural isomorphisms. -/
 @[simp] lemma strongTransIso_trans (e₁ : F₁ ≅ F₂) (e₂ : F₂ ≅ F₃)
@@ -278,6 +299,7 @@ variable (M) in
     strongTransIso M (e₁ ≪≫ e₂) = strongTransIso M e₁ ≪≫ strongTransIso M e₂ := by
   intro _; apply Iso.ext; apply Pseudofunctor.StrongTrans.homCategory.ext
   rintro ⟨⟨⟩⟩; apply Cat.Hom₂.ext; simp
+
 variable (M) in
 /-- `strongTransIso` preserves inverses of natural isomorphisms. -/
 @[simp] lemma strongTransIso_symm (e : F₁ ≅ F₂) [NatTrans.IsLeftLinear e.hom (Discrete M)] :
@@ -306,6 +328,7 @@ theorem modificationEquiv_whiskerLeft_compat (F : C ⥤ D) [Functor.LeftLinear F
   rw [strongTransCompIso_hom_as_app_toNatTrans, strongTransCompIso_inv_as_app_toNatTrans,
     Cat.whiskerLeft_toNatTrans, modification_app_toNatTrans]
   change 𝟙 (F ⋙ G₁) ≫ F.whiskerLeft τ' ≫ 𝟙 (F ⋙ G₂) = F.whiskerLeft τ'; simp
+
 variable (M) in
 /-- Right whiskering compatibility of `modification` with `strongTransCompIso`. -/
 theorem modificationEquiv_whiskerRight_compat
@@ -325,6 +348,7 @@ theorem modificationEquiv_whiskerRight_compat
   rw [strongTransCompIso_hom_as_app_toNatTrans, strongTransCompIso_inv_as_app_toNatTrans,
     Cat.whiskerRight_toNatTrans, modification_app_toNatTrans]
   change 𝟙 (F₁ ⋙ G) ≫ Functor.whiskerRight τ G ≫ 𝟙 (F₂ ⋙ G) = Functor.whiskerRight τ G; simp
+
 variable (M) in
 /-- Horizontal composition compatibility of `modification` with `strongTransCompIso`. -/
 theorem modificationEquiv_hcomp_compat
@@ -350,6 +374,7 @@ theorem modificationEquiv_hcomp_compat
     modification_app_toNatTrans]
   change 𝟙 (F₁ ⋙ G₁) ≫ (Functor.whiskerRight τ G₁ ≫ F₂.whiskerLeft τ') ≫ 𝟙 (F₂ ⋙ G₂) = τ ◫ τ'
   ext X; simp
+
 variable (M) in
 /-- Identity compatibility with `strongTransIdIso`. -/
 lemma modificationEquiv_id_strongTransIdIso :
@@ -456,11 +481,13 @@ def equivariantFunctorEquivStrongTrans (C D : Type w) [Category.{v} C] [Category
           (strongTrans_functorOfStrongTrans (strongTrans M F.functor))).as.app
           ⟨SingleObj.star M⟩).toNatTrans.app X = 𝟙 (F.functor.obj X)
     rw [h1, h2]; change 𝟙 (F.functor.obj X) ≫ eqToHom rfl = 𝟙 (F.functor.obj X); simp
+
 /-- Object action of `(equivariantFunctorEquivStrongTrans M C D).functor`. -/
 @[simp] lemma equivariantFunctorEquivStrongTrans_functor_obj {C D : Type w}
     [Category.{v} C] [Category.{v} D] [MonoidalLeftAction (Discrete M) C]
     [MonoidalLeftAction (Discrete M) D] (F : EquivariantFunctor M C D) :
     (equivariantFunctorEquivStrongTrans M C D).functor.obj F = strongTrans M F.functor := rfl
+
 /-- Morphism action of `(equivariantFunctorEquivStrongTrans M C D).functor`. -/
 @[simp] lemma equivariantFunctorEquivStrongTrans_functor_map {C D : Type w}
     [Category.{v} C] [Category.{v} D] [MonoidalLeftAction (Discrete M) C]
@@ -468,15 +495,18 @@ def equivariantFunctorEquivStrongTrans (C D : Type w) [Category.{v} C] [Category
     ((equivariantFunctorEquivStrongTrans M C D).functor.map τ).as.app ⟨SingleObj.star M⟩ =
       Cat.Hom₂.ofNatTrans τ.hom := by
   dsimp [equivariantFunctorEquivStrongTrans]; apply Cat.Hom₂.ext; simp; rfl
+
 /-- Object action of `(equivariantFunctorEquivStrongTrans M C D).inverse`. -/
 @[simp] lemma equivariantFunctorEquivStrongTrans_inverse_obj {C D : Type w}
     [Category.{v} C] [Category.{v} D] [MonoidalLeftAction (Discrete M) C]
     [MonoidalLeftAction (Discrete M) D] (η : pseudofunctor M C ⟶ pseudofunctor M D) :
     ((equivariantFunctorEquivStrongTrans M C D).inverse.obj η).functor =
       functorOfStrongTrans η := rfl
+
 private def homCategoryEquivOfEq {P₁ P₂ Q₁ Q₂ : LocallyDiscrete (SingleObj M) ⥤ᵖ Cat.{v, w}}
     (hP : P₁ = P₂) (hQ : Q₁ = Q₂) : (P₁ ⟶ Q₁) ≌ (P₂ ⟶ Q₂) := by
   subst hP; subst hQ; exact Equivalence.refl
+
 /-- Full 2-level equivalence upgrading `pseudofunctorEquiv`, `strongTransEquiv`, and
 `modificationEquiv`: for arbitrary pseudofunctors `P Q : LocallyDiscrete (SingleObj M) ⥤ᵖ Cat`,
 the category of equivariant functors between `(P.obj ⟨.star M⟩, P.monoidalLeftAction)` and
@@ -579,27 +609,33 @@ def pullbackMonoidalLeftAction (Φ : C₀ ⥤ C) [Φ.Monoidal] : MonoidalLeftAct
     simp only [comp_actionHomLeft, whiskerLeft_actionHomLeft, rightUnitor_actionHom,
       Category.assoc, Iso.inv_hom_id_assoc] at hη'
     simpa only [actionHomRight_comp, Category.assoc] using hη'.symm
+
 /-- Object action formula for `pullbackMonoidalLeftAction`. -/
 @[simp] lemma pullbackMonoidalLeftAction_actionObj (Φ : C₀ ⥤ C) [Φ.Monoidal] (c₀ : C₀) (d : D) :
     let _ := pullbackMonoidalLeftAction (D := D) Φ; c₀ ⊙ₗ d = Φ.obj c₀ ⊙ₗ d := by intro _; rfl
+
 /-- Left morphism action formula for `pullbackMonoidalLeftAction`. -/
 @[simp] lemma pullbackMonoidalLeftAction_actionHomLeft (Φ : C₀ ⥤ C) [Φ.Monoidal]
     {c₀ c₁ : C₀} (f : c₀ ⟶ c₁) (d : D) :
     let _ := pullbackMonoidalLeftAction (D := D) Φ; f ⊵ₗ d = Φ.map f ⊵ₗ d := by intro _; rfl
+
 /-- Right morphism action formula for `pullbackMonoidalLeftAction`. -/
 @[simp] lemma pullbackMonoidalLeftAction_actionHomRight (Φ : C₀ ⥤ C) [Φ.Monoidal]
     (c₀ : C₀) {d₁ d₂ : D} (f : d₁ ⟶ d₂) :
     let _ := pullbackMonoidalLeftAction (D := D) Φ; c₀ ⊴ₗ f = Φ.obj c₀ ⊴ₗ f := by intro _; rfl
+
 /-- Associator forward formula for `pullbackMonoidalLeftAction`. -/
 @[simp] lemma pullbackMonoidalLeftAction_actionAssocIso_hom (Φ : C₀ ⥤ C) [Φ.Monoidal]
     (c₀ c₁ : C₀) (d : D) :
     let _ := pullbackMonoidalLeftAction (D := D) Φ
     (αₗ c₀ c₁ d).hom = δ Φ c₀ c₁ ⊵ₗ d ≫ (αₗ (Φ.obj c₀) (Φ.obj c₁) d).hom := by intro _; rfl
+
 /-- Unitor forward formula for `pullbackMonoidalLeftAction`. -/
 @[simp] lemma pullbackMonoidalLeftAction_actionUnitIso_hom (Φ : C₀ ⥤ C) [Φ.Monoidal] (d : D) :
     let _ := pullbackMonoidalLeftAction (D := D) Φ
     (MonoidalLeftAction.actionUnitIso (C := C₀) d).hom =
       η Φ ⊵ₗ d ≫ (MonoidalLeftAction.actionUnitIso (C := C) d).hom := by intro _; rfl
+
 /-- Restrict a left-linear functor `F : D ⥤ D'` along a monoidal functor `Φ : C₀ ⥤ C`. -/
 @[instance_reducible]
 def pullbackLeftLinear {D' : Type*} [Category* D'] [MonoidalLeftAction C D']
@@ -624,6 +660,7 @@ def pullbackLeftLinear {D' : Type*} [Category* D'] [MonoidalLeftAction C D']
       change η Φ ⊵ₗ F.obj d ≫ (λₗ[C] (F.obj d)).hom =
         μₗ F (Φ.obj (𝟙_ C₀)) d ≫ F.map (η Φ ⊵ₗ d ≫ (λₗ[C] d).hom)
       rw [Functor.map_comp, ← μₗ_naturality_left_assoc, ← μₗ_unitality])
+
 /-- A left-linear natural transformation remains left-linear under pullback along `Φ`. -/
 lemma isLeftLinear_pullback {D' : Type*} [Category* D'] [MonoidalLeftAction C D']
     (Φ : C₀ ⥤ C) [Φ.Monoidal] {F₁ F₂ : D ⥤ D'}
@@ -636,6 +673,7 @@ lemma isLeftLinear_pullback {D' : Type*} [Category* D'] [MonoidalLeftAction C D'
     NatTrans.IsLeftLinear τ C₀ := by
   intro _ _ _ _; exact { μₗ_comp_app :=
     fun c₀ d ↦ NatTrans.IsLeftLinear.μₗ_comp_app τ (Φ.obj c₀) d }
+
 /-- Any monoidal functor `Φ : Discrete M ⥤ ForgetEnrichment V C` induces a `Discrete M`-action
 on `ForgetEnrichment V C` by pulling back `selfLeftAction`. -/
 @[expose, instance_reducible]
@@ -662,6 +700,7 @@ lemma eTensorHom_enrichedTensorProd_comp
         ((F₁.tensorProd F₂).comp V (EnrichedMonoidalCategory.tensorObj (V := V))).map
           (X₁, X₂) (Y₁, Y₂) := by
   rw [eTensorHom_def, ← tensorHom_comp_tensorHom_assoc]; rfl
+
 /-- Applying `ForgetEnrichment.homTo` to `F₁.forget.map f ⊙ₗₘ F₂.forget.map g`. -/
 lemma selfAction_enrichedTensorProd_homTo
     (F₁ F₂ : EnrichedFunctor V C C) {X₁ Y₁ X₂ Y₂ : C}
@@ -674,6 +713,7 @@ lemma selfAction_enrichedTensorProd_homTo
   congrArg ((λ_ (𝟙_ V)).inv ≫ ·)
     (eTensorHom_enrichedTensorProd_comp F₁ F₂
       (ForgetEnrichment.homTo V f) (ForgetEnrichment.homTo V g))
+
 /-- Compatibility between `selfLeftAction` on `ForgetEnrichment V C` and the enriched functor
 tensor product `(F₁.tensorProd F₂).comp V EnrichedMonoidalCategory.tensorObj`. -/
 theorem selfAction_enrichedTensorProd_compat
@@ -690,6 +730,7 @@ theorem selfAction_enrichedTensorProd_compat
       ((F₁.tensorProd F₂).comp V (EnrichedMonoidalCategory.tensorObj (V := V))).map
         (X₁, X₂) (Y₁, Y₂) = ForgetEnrichment.homTo V (F₁.forget.map f ⊙ₗₘ F₂.forget.map g)
   rw [Category.assoc, h]
+
 /-- Enriched coyoneda compatibility with `selfAction_enrichedTensorProd_compat`. -/
 lemma eCoyoneda_selfAction_enrichedTensorProd
     (F₁ F₂ : EnrichedFunctor V C C) (A : ForgetEnrichment V C) {X₁ Y₁ X₂ Y₂ : C}
@@ -701,6 +742,7 @@ lemma eCoyoneda_selfAction_enrichedTensorProd
             ((λ_ (𝟙_ V)).inv ≫ (ForgetEnrichment.homTo V f ⊗ₘ ForgetEnrichment.homTo V g)))) =
       (eCoyoneda V A).map (F₁.forget.map f ⊙ₗₘ F₂.forget.map g) :=
   congrArg (eCoyoneda V A).map (selfAction_enrichedTensorProd_compat F₁ F₂ f g)
+
 /-- Enriched hom-bifunctor compatibility with `selfAction_enrichedTensorProd_compat`. -/
 lemma eHomFunctor_selfAction_enrichedTensorProd
     (F₁ F₂ : EnrichedFunctor V C C) {X₁ Y₁ X₂ Y₂ : C}
@@ -714,6 +756,7 @@ lemma eHomFunctor_selfAction_enrichedTensorProd
       ((eHomFunctor V (ForgetEnrichment V C)).map
         (F₁.forget.map f ⊙ₗₘ F₂.forget.map g).op).app B := by
   rw [selfAction_enrichedTensorProd_compat]; rfl
+
 /-- Tensor product of graded natural transformations in `enrichedNatTransYoneda`, composed with
 `EnrichedMonoidalCategory.tensorObj`. -/
 def enrichedNatTransYonedaTensorProd
@@ -780,6 +823,7 @@ def enrichedNatTransYonedaTensorProd
       simp only [Category.assoc, hnat1, hnat2]
     have hfinal := hmid =≫ T.map (F₁.obj X.1, F₂.obj X.2) (G₁.obj Y.1, G₂.obj Y.2)
     simp only [Category.assoc] at hfinal ⊢; exact hfinal
+
 /-- Naturality of `enrichedNatTransYonedaTensorProd` in `Vᵒᵖ`. -/
 lemma enrichedNatTransYonedaTensorProd_map
     {F₁ G₁ F₂ G₂ : EnrichedFunctor V C C} {A₁ B₁ A₂ B₂ : V}
@@ -822,6 +866,7 @@ private lemma enrichedConstLeft_forget_map_eq (I : C) {X Y : ForgetEnrichment V 
   rw [ForgetEnrichment.homTo_id]; simp only [Category.assoc]
   rw [leftUnitor_inv_naturality_assoc, ← Category.assoc ((𝟙_ V) ◁ ForgetEnrichment.homTo V f)]
   congr 2; rw [tensorHom_def']; rfl
+
 private lemma enrichedConstRight_forget_map_eq (I : C) {X Y : ForgetEnrichment V C} (f : X ⟶ Y) :
     (EnrichedFunctor.rightUnitorObj V (EnrichedMonoidalCategory.tensorObj (V := V)) I).forget.map
         f = f ▷ ForgetEnrichment.of V I := by
@@ -839,6 +884,7 @@ private lemma enrichedConstRight_forget_map_eq (I : C) {X Y : ForgetEnrichment V
   rw [rightUnitor_inv_naturality_assoc, unitors_inv_equal,
     ← Category.assoc (ForgetEnrichment.homTo V f ▷ 𝟙_ V)]
   congr 2; rw [← tensorHom_def]; rfl
+
 /-- Natural isomorphism identifying `((constLeft V I).comp V tensorObj).forget` with
 `MonoidalLeftAction.actionLeft (ForgetEnrichment V C) (ForgetEnrichment.of V I)`. -/
 noncomputable def enrichedConstLeftForgetIsoActionLeft (I : C) :
@@ -849,10 +895,12 @@ noncomputable def enrichedConstLeftForgetIsoActionLeft (I : C) :
     change (EnrichedFunctor.leftUnitorObj V _ I).forget.map f ≫ 𝟙 _ =
       𝟙 _ ≫ (ForgetEnrichment.of V I ◁ f)
     rw [Category.comp_id, Category.id_comp, enrichedConstLeft_forget_map_eq])
+
 /-- Forward component of `enrichedConstLeftForgetIsoActionLeft`. -/
 @[simp] lemma enrichedConstLeftForgetIsoActionLeft_hom_app (I : C) (X : ForgetEnrichment V C) :
     (enrichedConstLeftForgetIsoActionLeft V I).hom.app X = 𝟙 (ForgetEnrichment.of V I ⊗ X) := by
   dsimp only [enrichedConstLeftForgetIsoActionLeft, NatIso.ofComponents, Iso.refl]; rfl
+
 /-- Natural isomorphism identifying `((constRight V I).comp V tensorObj).forget` with
 `tensorRight (ForgetEnrichment.of V I)`. -/
 noncomputable def enrichedConstRightForgetIsoTensorRight (I : C) :
@@ -863,11 +911,13 @@ noncomputable def enrichedConstRightForgetIsoTensorRight (I : C) :
     change (EnrichedFunctor.rightUnitorObj V _ I).forget.map f ≫ 𝟙 _ =
       𝟙 _ ≫ (f ▷ ForgetEnrichment.of V I)
     rw [Category.comp_id, Category.id_comp, enrichedConstRight_forget_map_eq])
+
 /-- Forward component of `enrichedConstRightForgetIsoTensorRight`. -/
 @[simp] lemma enrichedConstRightForgetIsoTensorRight_hom_app (I : C) (X : ForgetEnrichment V C) :
     (enrichedConstRightForgetIsoTensorRight V I).hom.app X =
       𝟙 (X ⊗ ForgetEnrichment.of V I) := by
   dsimp only [enrichedConstRightForgetIsoTensorRight, NatIso.ofComponents, Iso.refl]; rfl
+
 /-- Left-linear structure on `((constRight V I).comp V tensorObj).forget` with lax lineator
 `μₗ A X = (α_ A X (of V I)).inv` and oplax lineator `δₗ A X = (α_ A X (of V I)).hom`. -/
 @[instance_reducible]
@@ -896,16 +946,19 @@ noncomputable def enrichedConstRightLeftLinear (I : C) :
       rw [enrichedConstRight_forget_map_eq]
       change (λ_ (X ⊗ _)).hom = (α_ (𝟙_ _) X _).inv ≫ ((λ_ X).hom ▷ _)
       monoidal)
+
 /-- Lax lineator formula for `enrichedConstRightLeftLinear`. -/
 @[simp] lemma enrichedConstRightLeftLinear_μₗ (I : C) (A X : ForgetEnrichment V C) :
     let _ := enrichedConstRightLeftLinear V I
     μₗ (EnrichedFunctor.rightUnitorObj V (EnrichedMonoidalCategory.tensorObj (V := V)) I).forget
         A X = (α_ A X (ForgetEnrichment.of V I)).inv := by intro _; exact rfl
+
 /-- Oplax lineator formula for `enrichedConstRightLeftLinear`. -/
 @[simp] lemma enrichedConstRightLeftLinear_δₗ (I : C) (A X : ForgetEnrichment V C) :
     let _ := enrichedConstRightLeftLinear V I
     δₗ (EnrichedFunctor.rightUnitorObj V (EnrichedMonoidalCategory.tensorObj (V := V)) I).forget
         A X = (α_ A X (ForgetEnrichment.of V I)).hom := by intro _; exact rfl
+
 /-- Natural transformation between `constRight` endofunctors induced by `f : of V I ⟶ of V J`. -/
 noncomputable def enrichedConstRightMap {I J : C}
     (f : ForgetEnrichment.of V I ⟶ ForgetEnrichment.of V J) :
@@ -916,14 +969,17 @@ noncomputable def enrichedConstRightMap {I J : C}
   naturality _ _ g := by
     rw [enrichedConstRight_forget_map_eq, enrichedConstRight_forget_map_eq]
     exact (whisker_exchange g f).symm
+
 /-- Component formula for `enrichedConstRightMap`. -/
 @[simp] lemma enrichedConstRightMap_app {I J : C}
     (f : ForgetEnrichment.of V I ⟶ ForgetEnrichment.of V J) (X : ForgetEnrichment V C) :
     (enrichedConstRightMap V f).app X = X ◁ f := by dsimp only [enrichedConstRightMap]
+
 /-- `enrichedConstRightMap` preserves identities. -/
 @[simp] lemma enrichedConstRightMap_id (I : C) :
     enrichedConstRightMap V (𝟙 (ForgetEnrichment.of V I)) = 𝟙 _ := by
   ext X; exact whiskerLeft_id X (ForgetEnrichment.of V I)
+
 /-- `enrichedConstRightMap` preserves composition. -/
 @[simp] lemma enrichedConstRightMap_comp {I J K : C}
     (f : ForgetEnrichment.of V I ⟶ ForgetEnrichment.of V J)
@@ -931,6 +987,7 @@ noncomputable def enrichedConstRightMap {I J : C}
     enrichedConstRightMap V (f ≫ g) =
       enrichedConstRightMap V f ≫ enrichedConstRightMap V g := by
   ext X; exact whiskerLeft_comp X f g
+
 /-- `enrichedConstRightMap V f` is left-linear. -/
 lemma isLeftLinear_enrichedConstRightMap {I J : C}
     (f : ForgetEnrichment.of V I ⟶ ForgetEnrichment.of V J) :
@@ -940,6 +997,7 @@ lemma isLeftLinear_enrichedConstRightMap {I J : C}
   rw [enrichedConstRightLeftLinear_μₗ, enrichedConstRightLeftLinear_μₗ,
     enrichedConstRightMap_app, enrichedConstRightMap_app]
   exact (associator_inv_naturality_right A X f).symm
+
 /-- Natural transformation between `constLeft` endofunctors induced by `f : of V I ⟶ of V J`. -/
 noncomputable def enrichedConstLeftMap {I J : C}
     (f : ForgetEnrichment.of V I ⟶ ForgetEnrichment.of V J) :
@@ -950,10 +1008,12 @@ noncomputable def enrichedConstLeftMap {I J : C}
   naturality _ _ g := by
     rw [enrichedConstLeft_forget_map_eq, enrichedConstLeft_forget_map_eq]
     exact whisker_exchange f g
+
 /-- Component formula for `enrichedConstLeftMap`. -/
 @[simp] lemma enrichedConstLeftMap_app {I J : C}
     (f : ForgetEnrichment.of V I ⟶ ForgetEnrichment.of V J) (X : ForgetEnrichment V C) :
     (enrichedConstLeftMap V f).app X = f ▷ X := by dsimp only [enrichedConstLeftMap]
+
 variable (C) in
 /-- Natural isomorphism identifying `constRight` at `tensorUnit` with `𝟭 (ForgetEnrichment V C)`. -/
 noncomputable def enrichedConstRightUnitIso :
@@ -962,6 +1022,7 @@ noncomputable def enrichedConstRightUnitIso :
       𝟭 (ForgetEnrichment V C) :=
   NatIso.ofComponents (fun X ↦ ρ_ X) (fun f ↦ by
     rw [enrichedConstRight_forget_map_eq]; exact rightUnitor_naturality f)
+
 variable (C) in
 /-- `enrichedConstRightUnitIso` is left-linear. -/
 lemma isLeftLinear_enrichedConstRightUnitIso :
@@ -971,6 +1032,7 @@ lemma isLeftLinear_enrichedConstRightUnitIso :
   rw [enrichedConstRightLeftLinear_μₗ]
   change (α_ A X (𝟙_ (ForgetEnrichment V C))).inv ≫ (ρ_ (A ⊗ X)).hom = (A ◁ (ρ_ X).hom) ≫ 𝟙 _
   monoidal
+
 variable (C) in
 /-- Natural isomorphism identifying `constLeft` at `tensorUnit` with `𝟭 (ForgetEnrichment V C)`. -/
 noncomputable def enrichedConstLeftUnitIso :
@@ -979,6 +1041,7 @@ noncomputable def enrichedConstLeftUnitIso :
       𝟭 (ForgetEnrichment V C) :=
   NatIso.ofComponents (fun X ↦ λ_ X) (fun f ↦ by
     rw [enrichedConstLeft_forget_map_eq]; exact leftUnitor_naturality f)
+
 /-- Restrict `enrichedConstRightLeftLinear` along `Φ : Discrete M ⥤ ForgetEnrichment V C`. -/
 @[instance_reducible]
 noncomputable def enrichedConstRightPullbackLeftLinear {M : Type*} [Monoid M]
@@ -989,6 +1052,7 @@ noncomputable def enrichedConstRightPullbackLeftLinear {M : Type*} [Monoid M]
   let _ := enrichedConstRightLeftLinear V I
   pullbackLeftLinear (D := ForgetEnrichment V C) (D' := ForgetEnrichment V C) Φ
     (EnrichedFunctor.rightUnitorObj V (EnrichedMonoidalCategory.tensorObj (V := V)) I).forget
+
 private lemma isLeftLinear_enrichedConstRightMap_pullback {M : Type*} [Monoid M]
     (Φ : Discrete M ⥤ ForgetEnrichment V C) [Φ.Monoidal]
     {I J : C} (f : ForgetEnrichment.of V I ⟶ ForgetEnrichment.of V J) :
@@ -1001,6 +1065,7 @@ private lemma isLeftLinear_enrichedConstRightMap_pullback {M : Type*} [Monoid M]
   have _ := isLeftLinear_enrichedConstRightMap V f
   exact isLeftLinear_pullback (D := ForgetEnrichment V C) (D' := ForgetEnrichment V C) Φ
     (enrichedConstRightMap V f)
+
 /-- Every `f : of V I ⟶ of V J` induces a `Modification` via `modificationEquiv`. -/
 noncomputable def enrichedConstRightModification {M : Type u} [Monoid M]
     (Φ : Discrete M ⥤ ForgetEnrichment V C) [Φ.Monoidal]
@@ -1018,6 +1083,7 @@ noncomputable def enrichedConstRightModification {M : Type u} [Monoid M]
   let _ := enrichedConstRightPullbackLeftLinear V Φ J
   modificationEquiv M _ _
     ⟨enrichedConstRightMap V f, isLeftLinear_enrichedConstRightMap_pullback V Φ f⟩
+
 /-- `enrichedConstRightModification` preserves identities. -/
 lemma enrichedConstRightModification_id {M : Type u} [Monoid M]
     (Φ : Discrete M ⥤ ForgetEnrichment V C) [Φ.Monoidal] (I : C) :
@@ -1030,6 +1096,7 @@ lemma enrichedConstRightModification_id {M : Type u} [Monoid M]
   intro _ _; apply Pseudofunctor.StrongTrans.Modification.ext; funext a; apply Cat.Hom₂.ext
   dsimp only [enrichedConstRightModification]
   rw [modificationEquiv_apply, modification_app_toNatTrans]; exact enrichedConstRightMap_id V I
+
 /-- `enrichedConstRightModification` preserves composition. -/
 lemma enrichedConstRightModification_comp {M : Type u} [Monoid M]
     (Φ : Discrete M ⥤ ForgetEnrichment V C) [Φ.Monoidal] {I J K : C}
@@ -1075,6 +1142,7 @@ private lemma constLeft_μₗ_assoc (I : C) (A B X : ForgetEnrichment V C) :
   have h5 : (α_ (oI ⊗ A) B X).hom ≫ (α_ oI A (B ⊗ X)).hom =
     ((α_ oI A B).hom ▷ X) ≫ (α_ oI (A ⊗ B) X).hom ≫ (oI ◁ (α_ A B X).hom) := by monoidal
   rw [reassoc_of% h1, reassoc_of% h2, reassoc_of% h3, reassoc_of% h4, h5]
+
 /-- Left-linear structure on `((constLeft V I).comp V tensorObj).forget` in a symmetric
 enriched monoidal category. -/
 @[instance_reducible]
@@ -1116,6 +1184,7 @@ noncomputable def enrichedConstLeftLeftLinear (I : C) :
       change (λ_ (oI ⊗ X)).hom =
         ((α_ (𝟙_ _) oI X).inv ≫ ((β_ (𝟙_ _) oI).hom ▷ X) ≫ (α_ oI (𝟙_ _) X).hom) ≫ (oI ◁ (λ_ X).hom)
       rw [braiding_tensorUnit_left]; monoidal)
+
 /-- Lax lineator formula for `enrichedConstLeftLeftLinear`. -/
 @[simp] lemma enrichedConstLeftLeftLinear_μₗ (I : C) (A X : ForgetEnrichment V C) :
     let _ := enrichedConstLeftLeftLinear V I
@@ -1124,6 +1193,7 @@ noncomputable def enrichedConstLeftLeftLinear (I : C) :
       (α_ A (ForgetEnrichment.of V I) X).inv ≫
         ((β_ A (ForgetEnrichment.of V I)).hom ▷ X) ≫ (α_ (ForgetEnrichment.of V I) A X).hom := by
   intro _; exact rfl
+
 /-- Oplax lineator formula for `enrichedConstLeftLeftLinear`. -/
 @[simp] lemma enrichedConstLeftLeftLinear_δₗ (I : C) (A X : ForgetEnrichment V C) :
     let _ := enrichedConstLeftLeftLinear V I
@@ -1132,6 +1202,7 @@ noncomputable def enrichedConstLeftLeftLinear (I : C) :
       (α_ (ForgetEnrichment.of V I) A X).inv ≫
         ((β_ (ForgetEnrichment.of V I) A).hom ▷ X) ≫ (α_ A (ForgetEnrichment.of V I) X).hom := by
   intro _; exact rfl
+
 /-- `enrichedConstLeftMap V f` is left-linear. -/
 lemma isLeftLinear_enrichedConstLeftMap {I J : C}
     (f : ForgetEnrichment.of V I ⟶ ForgetEnrichment.of V J) :
@@ -1144,6 +1215,7 @@ lemma isLeftLinear_enrichedConstLeftMap {I J : C}
   rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc,
     braiding_naturality_right, comp_whiskerRight_assoc, associator_naturality_left]
   simp only [Category.assoc]
+
 /-- Braiding isomorphism comparing `constLeft` and `constRight` endofunctors. -/
 noncomputable def enrichedConstLeftIsoRight (I : C) :
     (EnrichedFunctor.leftUnitorObj V (EnrichedMonoidalCategory.tensorObj (V := V)) I).forget ≅
@@ -1151,10 +1223,12 @@ noncomputable def enrichedConstLeftIsoRight (I : C) :
   NatIso.ofComponents (fun X ↦ β_ (ForgetEnrichment.of V I) X) (fun f ↦ by
     rw [enrichedConstLeft_forget_map_eq, enrichedConstRight_forget_map_eq]
     exact braiding_naturality_right (ForgetEnrichment.of V I) f)
+
 /-- Component formula for `enrichedConstLeftIsoRight`. -/
 @[simp] lemma enrichedConstLeftIsoRight_hom_app (I : C) (X : ForgetEnrichment V C) :
     (enrichedConstLeftIsoRight V I).hom.app X = (β_ (ForgetEnrichment.of V I) X).hom := by
   dsimp only [enrichedConstLeftIsoRight, NatIso.ofComponents]
+
 /-- `enrichedConstLeftIsoRight V I` is left-linear. -/
 lemma isLeftLinear_enrichedConstLeftIsoRight (I : C) :
     let _ := enrichedConstLeftLeftLinear V I; let _ := enrichedConstRightLeftLinear V I
@@ -1169,6 +1243,7 @@ lemma isLeftLinear_enrichedConstLeftIsoRight (I : C) :
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [BraidedCategory.hexagon_forward, ← comp_whiskerRight_assoc,
     SymmetricCategory.symmetry, id_whiskerRight, Category.id_comp, Iso.inv_hom_id_assoc]
+
 variable (C) in
 /-- `enrichedConstLeftUnitIso` is left-linear. -/
 lemma isLeftLinear_enrichedConstLeftUnitIso :
@@ -1179,6 +1254,7 @@ lemma isLeftLinear_enrichedConstLeftUnitIso :
   change ((α_ A (𝟙_ _) X).inv ≫ ((β_ A (𝟙_ _)).hom ▷ X) ≫ (α_ (𝟙_ _) A X).hom) ≫ (λ_ (A ⊗ X)).hom =
     (A ◁ (λ_ X).hom) ≫ 𝟙 _
   rw [braiding_tensorUnit_right]; monoidal
+
 /-- Full left-linearity coherence theorem connecting the `constLeft` and `constRight`
 endofunctors of an enriched symmetric monoidal category. -/
 theorem enrichedConstLeftRight_leftLinear {I J : C}
@@ -1209,6 +1285,7 @@ open MonoidalCategory BraidedCategory SymmetricCategory
 /-- Endofunctor `X ↦ Bool × X` on `Type 0` used as a non-identity equivariant functor witness. -/
 @[expose] def boolProdFunctor : Type 0 ⥤ Type 0 where
   obj X := Bool × X; map f := ↾fun p ↦ (p.1, f p.2)
+
 /-- Left-linear structure on `boolProdFunctor` for the trivial `Multiplicative ℤ`-action. -/
 @[instance_reducible]
 def boolProdFunctorLeftLinear :
@@ -1222,12 +1299,15 @@ def boolProdFunctorLeftLinear :
     (fun f _ ↦ by obtain rfl := Discrete.ext (Discrete.eq_of_hom f); ext ⟨_, _⟩; rfl)
     (fun _ _ _ _ ↦ (Category.comp_id _).trans (Category.id_comp _).symm)
     (fun _ _ _ ↦ by ext ⟨_, _⟩; rfl) (fun _ ↦ by ext ⟨_, _⟩; rfl)
+
 /-- Non-identity involutive natural transformation `(b, x) ↦ (!b, x)` on `boolProdFunctor`. -/
 @[expose] def boolFlipNatTrans : boolProdFunctor ⟶ boolProdFunctor where
   app _ := ↾fun p ↦ (!p.1, p.2)
+
 /-- `boolFlipNatTrans` is involutive. -/
 theorem boolFlipNatTrans_involutive : boolFlipNatTrans ≫ boolFlipNatTrans = 𝟙 boolProdFunctor := by
   ext X ⟨b, x⟩; change (!(!b), x) = (b, x); simp
+
 /-- `boolFlipNatTrans` is left-linear for the trivial `Multiplicative ℤ`-action on `Type 0`. -/
 lemma isLeftLinear_boolFlipNatTrans :
     let _ : MonoidalLeftAction (Discrete (Multiplicative ℤ)) (Type 0) :=
@@ -1235,6 +1315,7 @@ lemma isLeftLinear_boolFlipNatTrans :
     let _ := boolProdFunctorLeftLinear
     NatTrans.IsLeftLinear boolFlipNatTrans (Discrete (Multiplicative ℤ)) := by
   intro _ _; exact { μₗ_comp_app := fun _ _ ↦ by ext ⟨_, _⟩; rfl }
+
 /-- Witness 1 (non-vacuity of `modificationEquiv`): on `Type 0` with the trivial action of
 `Multiplicative ℤ`, `boolFlipNatTrans` maps to a non-identity modification. -/
 theorem modificationEquiv_boolFlip_ne_id :
@@ -1253,12 +1334,14 @@ theorem modificationEquiv_boolFlip_ne_id :
   rw [modificationEquiv_apply, natTransOfModification_modification,
     natTransOfModification_id] at h1
   have h2 : (false, PUnit.unit) = (true, PUnit.unit) := h1; cases h2
+
 /-- Underlying function `X → Y` of a morphism in `ForgetEnrichment (Type 0) (Type 0)`. -/
 @[expose] def typeForgetFun {X Y : Type 0} :
     let _ := enrichedCategoryTypeOfCategory (Type 0)
     (ForgetEnrichment.of (Type 0) X ⟶ ForgetEnrichment.of (Type 0) Y) → X → Y :=
   let _ := enrichedCategoryTypeOfCategory (Type 0)
   fun m x ↦ (show X ⟶ Y from ForgetEnrichment.homTo (Type 0) m PUnit.unit) x
+
 /-- Extensionality for morphisms in `ForgetEnrichment (Type 0) (Type 0)`. -/
 lemma typeHom_eq {X Y : Type 0} :
     let _ := enrichedCategoryTypeOfCategory (Type 0)
@@ -1269,6 +1352,7 @@ lemma typeHom_eq {X Y : Type 0} :
       ForgetEnrichment.homTo (Type 0) g :=
     ConcreteCategory.hom_ext _ _ fun ⟨⟩ ↦ ConcreteCategory.hom_ext _ _ h
   exact congrArg (ForgetEnrichment.homOf (Type 0)) h'
+
 /-- Product enriched functor `(Type 0 × Type 0) ⥤ Type 0` for the self-enrichment of `Type 0`. -/
 @[expose] def typeTensorEnrichedFunctor :
     let _ := enrichedCategoryTypeOfCategory (Type 0)
@@ -1281,6 +1365,7 @@ lemma typeHom_eq {X Y : Type 0} :
     map_id := fun _ ↦ ConcreteCategory.hom_ext _ _ fun ⟨⟩ ↦ ConcreteCategory.hom_ext _ _ fun _ ↦ rfl
     map_comp := fun _ _ _ ↦
       ConcreteCategory.hom_ext _ _ fun ⟨⟨_, _⟩, ⟨_, _⟩⟩ ↦ ConcreteCategory.hom_ext _ _ fun _ ↦ rfl }
+
 /-- Concrete `EnrichedSymmetricMonoidalCategory (Type 0) (Type 0)` with product `X × Y` and unit
 `PUnit`. -/
 @[expose, instance_reducible]
@@ -1331,6 +1416,7 @@ def typeEnrichedSymmetricMonoidalCategory :
         typeHom_eq fun _ ↦ rfl, typeHom_eq fun _ ↦ rfl⟩⟩
     hexagon_forward := fun _ _ _ ↦ typeHom_eq fun _ ↦ rfl
     symmetry := fun _ _ ↦ typeHom_eq fun _ ↦ rfl }
+
 /-- Concrete evaluation of `δₗ` for `enrichedConstRightLeftLinear` at `I = A = X = Bool`. -/
 theorem typeConstRight_δₗ_eval :
     let _ := enrichedCategoryTypeOfCategory (Type 0)
@@ -1341,6 +1427,7 @@ theorem typeConstRight_δₗ_eval :
         (ForgetEnrichment.of (Type 0) Bool) (ForgetEnrichment.of (Type 0) Bool))
       ((true, false), true) = (true, (false, true)) := by
   intro _ _ _; rw [enrichedConstRightLeftLinear_δₗ]; rfl
+
 /-- Concrete evaluation of `μₗ` for `enrichedConstRightLeftLinear` at `I = A = X = Bool`. -/
 theorem typeConstRight_μₗ_eval :
     let _ := enrichedCategoryTypeOfCategory (Type 0)
@@ -1361,6 +1448,7 @@ theorem typeConstRight_μₗ_eval :
         (EnrichedMonoidalCategory.tensorObj (V := Type 0)) Bool).forget B B)
         ((true, false), true)) = ((true, false), true) := h
   have hδ := typeConstRight_δₗ_eval; rwa [hδ] at h1
+
 /-- Concrete evaluation of `μₗ` for `enrichedConstLeftLeftLinear` at `I = A = X = Bool`,
 swapping `(true, false)` to `(false, true)`. -/
 theorem typeConstLeft_μₗ_eval :
@@ -1380,6 +1468,7 @@ theorem typeConstLeft_μₗ_eval :
       (typeForgetFun ((β_ B B).hom ▷ B) (typeForgetFun (α_ B B B).inv (true, (false, true)))) =
     (false, (true, true))
   rw [hμ]; rfl
+
 /-- Witness 2 (non-triviality of `enrichedConstLeftLeftLinear`): at `I = A = X = Bool` in
 `typeEnrichedSymmetricMonoidalCategory`, the lax lineator `μₗ` is genuinely non-identity. -/
 theorem typeConstLeft_μₗ_nontrivial :

@@ -106,8 +106,10 @@ section Defs
 
 /-- Tracking residual $r - g(u)$. -/
 @[expose] def trackingResidual (g : ℝ → ℝ) (r u : ℝ) : ℝ := r - g u
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.trackingResidual`. -/
 theorem trackingResidual_def (g : ℝ → ℝ) (r u : ℝ) : trackingResidual g r u = r - g u := rfl
+
 @[simp, grind =] theorem trackingResidual_eq_zero_iff {g : ℝ → ℝ} {r u : ℝ} :
     trackingResidual g r u = 0 ↔ g u = r := by rw [trackingResidual_def, sub_eq_zero, eq_comm]
 
@@ -115,26 +117,32 @@ theorem trackingResidual_def (g : ℝ → ℝ) (r u : ℝ) : trackingResidual g 
 @[expose] def fixedGainIter (g : ℕ → ℝ → ℝ) (r A u₀ : ℝ) : ℕ → ℝ
   | 0 => u₀
   | n + 1 => fixedGainIter g r A u₀ n + A * (r - g n (fixedGainIter g r A u₀ n))
+
 /-- Definitional recursion for `PaperLib.Optimization.InexactNewton.fixedGainIter`. -/
 theorem fixedGainIter_def (g : ℕ → ℝ → ℝ) (r A u₀ : ℝ) (n : ℕ) :
     fixedGainIter g r A u₀ (n + 1) =
       fixedGainIter g r A u₀ n + A * (r - g n (fixedGainIter g r A u₀ n)) := rfl
+
 @[simp, grind =] theorem fixedGainIter_zero (g : ℕ → ℝ → ℝ) (r A u₀ : ℝ) :
     fixedGainIter g r A u₀ 0 = u₀ := rfl
+
 @[simp, grind =] theorem fixedGainIter_succ (g : ℕ → ℝ → ℝ) (r A u₀ : ℝ) (n : ℕ) :
     fixedGainIter g r A u₀ (n + 1) =
       fixedGainIter g r A u₀ n + A * (r - g n (fixedGainIter g r A u₀ n)) := rfl
 
 /-- Exact inverse-slope Newton gain $(g'(u))^{-1}$. -/
 @[expose] def newtonGain (g : ℝ → ℝ) (u : ℝ) : ℝ := (deriv g u)⁻¹
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.newtonGain`. -/
 theorem newtonGain_def (g : ℝ → ℝ) (u : ℝ) : newtonGain g u = (deriv g u)⁻¹ := rfl
 
 /-- Exact 1D Newton step $u + (g'(u))^{-1} (r - g(u))$ for $g(u) = r$. -/
 @[expose] def newtonStep (g : ℝ → ℝ) (r u : ℝ) : ℝ := u + newtonGain g u * (r - g u)
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.newtonStep`. -/
 theorem newtonStep_def (g : ℝ → ℝ) (r u : ℝ) :
     newtonStep g r u = u + newtonGain g u * (r - g u) := rfl
+
 /-- Any solution of $g(u) = r$ is a fixed point of
 `PaperLib.Optimization.InexactNewton.newtonStep`. -/
 theorem newtonStep_of_eq {g : ℝ → ℝ} {r u : ℝ} (hu : g u = r) : newtonStep g r u = u := by
@@ -144,6 +152,7 @@ theorem newtonStep_of_eq {g : ℝ → ℝ} {r u : ℝ} (hu : g u = r) : newtonSt
 @[expose] def newtonIter (g : ℝ → ℝ) (r u₀ : ℝ) : ℕ → ℝ
   | 0 => u₀
   | n + 1 => newtonStep g r (newtonIter g r u₀ n)
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.newtonIter` as iterated
 `newtonStep`. -/
 theorem newtonIter_def (g : ℝ → ℝ) (r u₀ : ℝ) (n : ℕ) :
@@ -151,26 +160,33 @@ theorem newtonIter_def (g : ℝ → ℝ) (r u₀ : ℝ) (n : ℕ) :
   induction n with
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply']; exact congrArg (newtonStep g r) ih
+
 @[simp, grind =] theorem newtonIter_zero (g : ℝ → ℝ) (r u₀ : ℝ) : newtonIter g r u₀ 0 = u₀ := rfl
+
 @[simp, grind =] theorem newtonIter_succ (g : ℝ → ℝ) (r u₀ : ℝ) (n : ℕ) :
     newtonIter g r u₀ (n + 1) = newtonStep g r (newtonIter g r u₀ n) := rfl
 
 /-- Inexact inverse-slope Newton gain $(g'(u) + \xi)^{-1}$. -/
 @[expose] def inexactNewtonGain (g : ℝ → ℝ) (ξ u : ℝ) : ℝ := (deriv g u + ξ)⁻¹
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.inexactNewtonGain`. -/
 theorem inexactNewtonGain_def (g : ℝ → ℝ) (ξ u : ℝ) :
     inexactNewtonGain g ξ u = (deriv g u + ξ)⁻¹ := rfl
+
 @[simp, grind =] theorem inexactNewtonGain_zero (g : ℝ → ℝ) (u : ℝ) :
     inexactNewtonGain g 0 u = newtonGain g u := by simp [inexactNewtonGain_def, newtonGain_def]
 
 /-- Inexact 1D Newton step $u + (g'(u) + \xi)^{-1} (r - g(u))$. -/
 @[expose] def inexactNewtonStep (g : ℝ → ℝ) (r ξ u : ℝ) : ℝ :=
   u + inexactNewtonGain g ξ u * (r - g u)
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.inexactNewtonStep`. -/
 theorem inexactNewtonStep_def (g : ℝ → ℝ) (r ξ u : ℝ) :
     inexactNewtonStep g r ξ u = u + inexactNewtonGain g ξ u * (r - g u) := rfl
+
 @[simp, grind =] theorem inexactNewtonStep_zero (g : ℝ → ℝ) (r u : ℝ) :
     inexactNewtonStep g r 0 u = newtonStep g r u := by simp [inexactNewtonStep_def, newtonStep_def]
+
 /-- Any solution of $g(u) = r$ is a fixed point of
 `PaperLib.Optimization.InexactNewton.inexactNewtonStep`. -/
 theorem inexactNewtonStep_of_eq {g : ℝ → ℝ} {r ξ u : ℝ} (hu : g u = r) :
@@ -180,15 +196,19 @@ theorem inexactNewtonStep_of_eq {g : ℝ → ℝ} {r ξ u : ℝ} (hu : g u = r) 
 @[expose] def inexactNewtonIter (g : ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ) (u₀ : ℝ) : ℕ → ℝ
   | 0 => u₀
   | n + 1 => inexactNewtonStep g r (ξ n) (inexactNewtonIter g r ξ u₀ n)
+
 /-- Definitional recursion for `PaperLib.Optimization.InexactNewton.inexactNewtonIter`. -/
 theorem inexactNewtonIter_def (g : ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ) (u₀ : ℝ) (n : ℕ) :
     inexactNewtonIter g r ξ u₀ (n + 1) =
       inexactNewtonStep g r (ξ n) (inexactNewtonIter g r ξ u₀ n) := rfl
+
 @[simp, grind =] theorem inexactNewtonIter_zero (g : ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ) (u₀ : ℝ) :
     inexactNewtonIter g r ξ u₀ 0 = u₀ := rfl
+
 @[simp, grind =] theorem inexactNewtonIter_succ (g : ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ) (u₀ : ℝ) (n : ℕ) :
     inexactNewtonIter g r ξ u₀ (n + 1) =
       inexactNewtonStep g r (ξ n) (inexactNewtonIter g r ξ u₀ n) := rfl
+
 /-- Zero perturbation reduces `inexactNewtonIter` to `newtonIter`. -/
 theorem inexactNewtonIter_zero_pert (g : ℝ → ℝ) (r u₀ : ℝ) :
     inexactNewtonIter g r (fun _ ↦ 0) u₀ = newtonIter g r u₀ := by
@@ -201,19 +221,23 @@ $u_{n+1} = u_n + (g_{n+1}'(u_n) + \xi_n)^{-1}(r - g_n(u_n))$. -/
   | n + 1 =>
       let u := timeVaryingInexactNewtonIter g r ξ u₀ n
       u + inexactNewtonGain (g (n + 1)) (ξ n) u * (r - g n u)
+
 /-- Definitional recursion for `PaperLib.Optimization.InexactNewton.timeVaryingInexactNewtonIter`.
 -/
 theorem timeVaryingInexactNewtonIter_def (g : ℕ → ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ) (u₀ : ℝ) (n : ℕ) :
     timeVaryingInexactNewtonIter g r ξ u₀ (n + 1) =
       let u := timeVaryingInexactNewtonIter g r ξ u₀ n
       u + inexactNewtonGain (g (n + 1)) (ξ n) u * (r - g n u) := rfl
+
 @[simp, grind =] theorem timeVaryingInexactNewtonIter_zero (g : ℕ → ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ)
     (u₀ : ℝ) : timeVaryingInexactNewtonIter g r ξ u₀ 0 = u₀ := rfl
+
 @[simp, grind =] theorem timeVaryingInexactNewtonIter_succ (g : ℕ → ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ)
     (u₀ : ℝ) (n : ℕ) : timeVaryingInexactNewtonIter g r ξ u₀ (n + 1) =
       timeVaryingInexactNewtonIter g r ξ u₀ n +
         inexactNewtonGain (g (n + 1)) (ξ n) (timeVaryingInexactNewtonIter g r ξ u₀ n) *
           (r - g n (timeVaryingInexactNewtonIter g r ξ u₀ n)) := rfl
+
 /-- A constant plant family reduces `timeVaryingInexactNewtonIter` to `inexactNewtonIter`. -/
 theorem timeVaryingInexactNewtonIter_const (g : ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ) (u₀ : ℝ) :
     timeVaryingInexactNewtonIter (fun _ ↦ g) r ξ u₀ = inexactNewtonIter g r ξ u₀ := by
@@ -221,14 +245,18 @@ theorem timeVaryingInexactNewtonIter_const (g : ℝ → ℝ) (r : ℝ) (ξ : ℕ
 
 /-- Lower-threshold guard $x \mapsto \max(a, x)$ onto $[a, \infty)$. -/
 @[expose] def lowerGuard (a x : ℝ) : ℝ := max a x
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.lowerGuard`. -/
 theorem lowerGuard_def (a x : ℝ) : lowerGuard a x = max a x := rfl
+
 @[simp] theorem le_lowerGuard_left (a x : ℝ) : a ≤ lowerGuard a x := le_max_left a x
+
 @[simp] theorem lowerGuard_eq_self_iff {a x : ℝ} : lowerGuard a x = x ↔ a ≤ x := max_eq_right_iff
 
 /-- Lower-guarded inexact Newton step projecting onto $[a, \infty)$. -/
 @[expose] def lowerGuardedInexactNewtonStep (a : ℝ) (g : ℝ → ℝ) (r ξ u : ℝ) : ℝ :=
   lowerGuard a (inexactNewtonStep g r ξ u)
+
 /-- Definitional formula for
 `PaperLib.Optimization.InexactNewton.lowerGuardedInexactNewtonStep`. -/
 theorem lowerGuardedInexactNewtonStep_def (a : ℝ) (g : ℝ → ℝ) (r ξ u : ℝ) :
@@ -241,14 +269,17 @@ theorem lowerGuardedInexactNewtonStep_def (a : ℝ) (g : ℝ → ℝ) (r ξ u : 
   | n + 1 =>
       let u := lowerGuardedInexactNewtonIter a g r ξ u₀ n
       lowerGuard a (u + inexactNewtonGain (g (n + 1)) (ξ n) u * (r - g n u))
+
 /-- Definitional recursion for
 `PaperLib.Optimization.InexactNewton.lowerGuardedInexactNewtonIter`. -/
 theorem lowerGuardedInexactNewtonIter_def (a : ℝ) (g : ℕ → ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ)
     (u₀ : ℝ) (n : ℕ) : lowerGuardedInexactNewtonIter a g r ξ u₀ (n + 1) =
       let u := lowerGuardedInexactNewtonIter a g r ξ u₀ n
       lowerGuard a (u + inexactNewtonGain (g (n + 1)) (ξ n) u * (r - g n u)) := rfl
+
 @[simp, grind =] theorem lowerGuardedInexactNewtonIter_zero (a : ℝ) (g : ℕ → ℝ → ℝ) (r : ℝ)
     (ξ : ℕ → ℝ) (u₀ : ℝ) : lowerGuardedInexactNewtonIter a g r ξ u₀ 0 = u₀ := rfl
+
 @[simp, grind =] theorem lowerGuardedInexactNewtonIter_succ (a : ℝ) (g : ℕ → ℝ → ℝ) (r : ℝ)
     (ξ : ℕ → ℝ) (u₀ : ℝ) (n : ℕ) : lowerGuardedInexactNewtonIter a g r ξ u₀ (n + 1) =
       lowerGuard a (lowerGuardedInexactNewtonIter a g r ξ u₀ n +
@@ -258,6 +289,7 @@ theorem lowerGuardedInexactNewtonIter_def (a : ℝ) (g : ℕ → ℝ → ℝ) (r
 /-- Box-clamped inexact Newton step projecting onto $[a, b]$. -/
 @[expose] def boxClampedInexactNewtonStep (a b : ℝ) (g : ℝ → ℝ) (r ξ u : ℝ) : ℝ :=
   max a (min b (inexactNewtonStep g r ξ u))
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.boxClampedInexactNewtonStep`. -/
 theorem boxClampedInexactNewtonStep_def (a b : ℝ) (g : ℝ → ℝ) (r ξ u : ℝ) :
     boxClampedInexactNewtonStep a b g r ξ u = max a (min b (inexactNewtonStep g r ξ u)) := rfl
@@ -269,14 +301,17 @@ theorem boxClampedInexactNewtonStep_def (a b : ℝ) (g : ℝ → ℝ) (r ξ u : 
   | n + 1 =>
       let u := boxClampedInexactNewtonIter a b g r ξ u₀ n
       max a (min b (u + inexactNewtonGain (g (n + 1)) (ξ n) u * (r - g n u)))
+
 /-- Definitional recursion for `PaperLib.Optimization.InexactNewton.boxClampedInexactNewtonIter`.
 -/
 theorem boxClampedInexactNewtonIter_def (a b : ℝ) (g : ℕ → ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ)
     (u₀ : ℝ) (n : ℕ) : boxClampedInexactNewtonIter a b g r ξ u₀ (n + 1) =
       let u := boxClampedInexactNewtonIter a b g r ξ u₀ n
       max a (min b (u + inexactNewtonGain (g (n + 1)) (ξ n) u * (r - g n u))) := rfl
+
 @[simp, grind =] theorem boxClampedInexactNewtonIter_zero (a b : ℝ) (g : ℕ → ℝ → ℝ) (r : ℝ)
     (ξ : ℕ → ℝ) (u₀ : ℝ) : boxClampedInexactNewtonIter a b g r ξ u₀ 0 = u₀ := rfl
+
 @[simp, grind =] theorem boxClampedInexactNewtonIter_succ (a b : ℝ) (g : ℕ → ℝ → ℝ) (r : ℝ)
     (ξ : ℕ → ℝ) (u₀ : ℝ) (n : ℕ) : boxClampedInexactNewtonIter a b g r ξ u₀ (n + 1) =
       max a (min b (boxClampedInexactNewtonIter a b g r ξ u₀ n +
@@ -286,6 +321,7 @@ theorem boxClampedInexactNewtonIter_def (a b : ℝ) (g : ℕ → ℝ → ℝ) (r
 /-- Step-length clamped inexact Newton step with maximum step magnitude $\Delta$. -/
 @[expose] def boundedStepInexactNewtonStep (Δ : ℝ) (g : ℝ → ℝ) (r ξ u : ℝ) : ℝ :=
   u + max (-Δ) (min Δ (inexactNewtonGain g ξ u * (r - g u)))
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.boundedStepInexactNewtonStep`.
 -/
 theorem boundedStepInexactNewtonStep_def (Δ : ℝ) (g : ℝ → ℝ) (r ξ u : ℝ) :
@@ -299,14 +335,17 @@ theorem boundedStepInexactNewtonStep_def (Δ : ℝ) (g : ℝ → ℝ) (r ξ u : 
   | n + 1 =>
       let u := boundedStepInexactNewtonIter Δ g r ξ u₀ n
       u + max (-Δ) (min Δ (inexactNewtonGain (g (n + 1)) (ξ n) u * (r - g n u)))
+
 /-- Definitional recursion for
 `PaperLib.Optimization.InexactNewton.boundedStepInexactNewtonIter`. -/
 theorem boundedStepInexactNewtonIter_def (Δ : ℝ) (g : ℕ → ℝ → ℝ) (r : ℝ) (ξ : ℕ → ℝ)
     (u₀ : ℝ) (n : ℕ) : boundedStepInexactNewtonIter Δ g r ξ u₀ (n + 1) =
       let u := boundedStepInexactNewtonIter Δ g r ξ u₀ n
       u + max (-Δ) (min Δ (inexactNewtonGain (g (n + 1)) (ξ n) u * (r - g n u))) := rfl
+
 @[simp, grind =] theorem boundedStepInexactNewtonIter_zero (Δ : ℝ) (g : ℕ → ℝ → ℝ) (r : ℝ)
     (ξ : ℕ → ℝ) (u₀ : ℝ) : boundedStepInexactNewtonIter Δ g r ξ u₀ 0 = u₀ := rfl
+
 @[simp, grind =] theorem boundedStepInexactNewtonIter_succ (Δ : ℝ) (g : ℕ → ℝ → ℝ) (r : ℝ)
     (ξ : ℕ → ℝ) (u₀ : ℝ) (n : ℕ) : boundedStepInexactNewtonIter Δ g r ξ u₀ (n + 1) =
       boundedStepInexactNewtonIter Δ g r ξ u₀ n + max (-Δ) (min Δ
@@ -317,10 +356,12 @@ theorem boundedStepInexactNewtonIter_def (Δ : ℝ) (g : ℕ → ℝ → ℝ) (r
 -/
 @[expose] def HasUniformDerivMagBounds (g : ℝ → ℝ) (s : Set ℝ) (m M : ℝ) : Prop :=
   ∀ x ∈ s, m ≤ |deriv g x| ∧ |deriv g x| ≤ M
+
 /-- Definitional equality for `PaperLib.Optimization.InexactNewton.HasUniformDerivMagBounds`.
 -/
 theorem hasUniformDerivMagBounds_def (g : ℝ → ℝ) (s : Set ℝ) (m M : ℝ) :
     HasUniformDerivMagBounds g s m M = ∀ x ∈ s, m ≤ |deriv g x| ∧ |deriv g x| ≤ M := rfl
+
 /-- Equivalence unfolding `PaperLib.Optimization.InexactNewton.HasUniformDerivMagBounds`. -/
 @[grind =] theorem hasUniformDerivMagBounds_iff (g : ℝ → ℝ) (s : Set ℝ) (m M : ℝ) :
     HasUniformDerivMagBounds g s m M ↔ ∀ x ∈ s, m ≤ |deriv g x| ∧ |deriv g x| ≤ M := Iff.rfl
@@ -328,13 +369,16 @@ theorem hasUniformDerivMagBounds_def (g : ℝ → ℝ) (s : Set ℝ) (m M : ℝ)
 /-- Uniform two-sided positive derivative bounds $m \le g'(x) \le M$ on $s \subseteq \mathbb{R}$. -/
 @[expose] def HasUniformPosDerivBounds (g : ℝ → ℝ) (s : Set ℝ) (m M : ℝ) : Prop :=
   ∀ x ∈ s, m ≤ deriv g x ∧ deriv g x ≤ M
+
 /-- Definitional equality for `PaperLib.Optimization.InexactNewton.HasUniformPosDerivBounds`.
 -/
 theorem hasUniformPosDerivBounds_def (g : ℝ → ℝ) (s : Set ℝ) (m M : ℝ) :
     HasUniformPosDerivBounds g s m M = ∀ x ∈ s, m ≤ deriv g x ∧ deriv g x ≤ M := rfl
+
 /-- Equivalence unfolding `PaperLib.Optimization.InexactNewton.HasUniformPosDerivBounds`. -/
 @[grind =] theorem hasUniformPosDerivBounds_iff (g : ℝ → ℝ) (s : Set ℝ) (m M : ℝ) :
     HasUniformPosDerivBounds g s m M ↔ ∀ x ∈ s, m ≤ deriv g x ∧ deriv g x ≤ M := Iff.rfl
+
 /-- Positive derivative bounds with $0 \le m$ imply magnitude bounds. -/
 theorem HasUniformPosDerivBounds.toMagBounds {g : ℝ → ℝ} {s : Set ℝ} {m M : ℝ}
     (h : HasUniformPosDerivBounds g s m M) (hm : 0 ≤ m) : HasUniformDerivMagBounds g s m M := by
@@ -342,18 +386,22 @@ theorem HasUniformPosDerivBounds.toMagBounds {g : ℝ → ℝ} {s : Set ℝ} {m 
 
 /-- Relative derivative perturbation magnitude $|\xi| / |g'(u)|$. -/
 @[expose] def relDerivError (g : ℝ → ℝ) (ξ u : ℝ) : ℝ := |ξ| / |deriv g u|
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.relDerivError`. -/
 theorem relDerivError_def (g : ℝ → ℝ) (ξ u : ℝ) : relDerivError g ξ u = |ξ| / |deriv g u| := rfl
 
 /-- Bounded relative derivative error $|\xi_n| \le \alpha |g'(u_n)|$ along $(u_n)$. -/
 @[expose] def HasBoundedRelDerivError (g : ℝ → ℝ) (ξ : ℕ → ℝ) (u : ℕ → ℝ) (α : ℝ) : Prop :=
   ∀ n, |ξ n| ≤ α * |deriv g (u n)|
+
 /-- Definitional equality for `PaperLib.Optimization.InexactNewton.HasBoundedRelDerivError`. -/
 theorem hasBoundedRelDerivError_def (g : ℝ → ℝ) (ξ : ℕ → ℝ) (u : ℕ → ℝ) (α : ℝ) :
     HasBoundedRelDerivError g ξ u α = ∀ n, |ξ n| ≤ α * |deriv g (u n)| := rfl
+
 /-- Equivalence unfolding `PaperLib.Optimization.InexactNewton.HasBoundedRelDerivError`. -/
 @[grind =] theorem hasBoundedRelDerivError_iff (g : ℝ → ℝ) (ξ : ℕ → ℝ) (u : ℕ → ℝ) (α : ℝ) :
     HasBoundedRelDerivError g ξ u α ↔ ∀ n, |ξ n| ≤ α * |deriv g (u n)| := Iff.rfl
+
 /-- Equivalence between `HasBoundedRelDerivError` and pointwise `relDerivError ≤ α` when
 $g'(u_n) \ne 0$. -/
 theorem hasBoundedRelDerivError_iff_relDerivError_le {g : ℝ → ℝ} {ξ u : ℕ → ℝ} {α : ℝ}
@@ -371,6 +419,7 @@ section ContractionFactors
 /-- Curvature-free contraction factor $\max(1 - m / ((1 + \alpha) M), M / ((1 - \alpha) m) - 1)$. -/
 @[expose] def inexactNewtonContractionFactor (m M α : ℝ) : ℝ :=
   max (1 - m / ((1 + α) * M)) (M / ((1 - α) * m) - 1)
+
 /-- Definitional formula for
 `PaperLib.Optimization.InexactNewton.inexactNewtonContractionFactor`. -/
 theorem inexactNewtonContractionFactor_def (m M α : ℝ) :
@@ -381,6 +430,7 @@ theorem inexactNewtonContractionFactor_def (m M α : ℝ) :
 $a = M / ((1 - \alpha) m) - 1$ and $b = \alpha / (1 - \alpha)$. -/
 @[expose] def convexLyapunovWeight (m M α : ℝ) : ℝ :=
   let a := M / ((1 - α) * m) - 1; let b := α / (1 - α); a + (1 - a * b) / 2
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.convexLyapunovWeight`. -/
 theorem convexLyapunovWeight_def (m M α : ℝ) :
     convexLyapunovWeight m M α =
@@ -390,6 +440,7 @@ theorem convexLyapunovWeight_def (m M α : ℝ) :
 @[expose] def convexInexactNewtonContractionFactor (m M α : ℝ) : ℝ :=
   max (1 - m / ((1 + α) * M)) (max ((M / ((1 - α) * m) - 1) / convexLyapunovWeight m M α)
     (convexLyapunovWeight m M α * (α / (1 - α))))
+
 /-- Definitional formula for
 `PaperLib.Optimization.InexactNewton.convexInexactNewtonContractionFactor`. -/
 theorem convexInexactNewtonContractionFactor_def (m M α : ℝ) :
@@ -399,6 +450,7 @@ theorem convexInexactNewtonContractionFactor_def (m M α : ℝ) :
 
 /-- One-sided / damped convex/concave contraction factor $1 - m / ((1 + \alpha) M)$. -/
 @[expose] def oneSidedConvexContractionFactor (m M α : ℝ) : ℝ := 1 - m / ((1 + α) * M)
+
 /-- Definitional formula for
 `PaperLib.Optimization.InexactNewton.oneSidedConvexContractionFactor`. -/
 theorem oneSidedConvexContractionFactor_def (m M α : ℝ) :
@@ -408,6 +460,7 @@ theorem oneSidedConvexContractionFactor_def (m M α : ℝ) :
 @[expose] def inexactNewtonDriftBound (m M α δ : ℝ) : ℝ :=
   ((M / ((1 - α) * m) + inexactNewtonContractionFactor m M α) /
     (1 - inexactNewtonContractionFactor m M α)) * δ
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.inexactNewtonDriftBound`. -/
 theorem inexactNewtonDriftBound_def (m M α δ : ℝ) :
     inexactNewtonDriftBound m M α δ =
@@ -418,6 +471,7 @@ theorem inexactNewtonDriftBound_def (m M α δ : ℝ) :
 @[expose] def convexInexactNewtonDriftBound (m M α δ : ℝ) : ℝ :=
   (((M / ((1 - α) * m) + 1) * max (convexLyapunovWeight m M α) 1) /
     (min (convexLyapunovWeight m M α) 1 * (1 - convexInexactNewtonContractionFactor m M α))) * δ
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.convexInexactNewtonDriftBound`.
 -/
 theorem convexInexactNewtonDriftBound_def (m M α δ : ℝ) :
@@ -429,6 +483,7 @@ theorem convexInexactNewtonDriftBound_def (m M α δ : ℝ) :
 /-- One-sided / damped convex/concave asymptotic drift tracking bound
 $2 (1 + \alpha) (M / m)^3 \delta$. -/
 @[expose] def oneSidedConvexDriftBound (m M α δ : ℝ) : ℝ := 2 * (1 + α) * (M / m) ^ 3 * δ
+
 /-- Definitional formula for `PaperLib.Optimization.InexactNewton.oneSidedConvexDriftBound`. -/
 theorem oneSidedConvexDriftBound_def (m M α δ : ℝ) :
     oneSidedConvexDriftBound m M α δ = 2 * (1 + α) * (M / m) ^ 3 * δ := rfl

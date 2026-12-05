@@ -147,10 +147,12 @@ scoped[PaperLib.AlgebraicGeometry.Curves]
 theorem isFunctionField (X : RegularProperCurveCat k) :
     IsFunctionField k X.toScheme.functionField :=
   Scheme.IsCurveOver.isFunctionField (k := k) (X := X.toScheme)
+
 /-- The structure morphism of a regular proper curve satisfies valuative existence. -/
 theorem valuativeCriterion_existence (X : RegularProperCurveCat k) :
     ValuativeCriterion.Existence (X.toScheme ↘ Spec (.of k)) :=
   Scheme.IsCurveOver.valuativeCriterion_existence k X.toScheme
+
 /-- Every point of a regular proper curve has coheight at most one. -/
 theorem coheight_le_one (X : RegularProperCurveCat k) (x : X.toScheme) : Order.coheight x ≤ 1 :=
   Scheme.IsCurveOver.coheight_le_one (k := k) x
@@ -159,14 +161,17 @@ theorem coheight_le_one (X : RegularProperCurveCat k) (x : X.toScheme) : Order.c
 @[expose] noncomputable def equivPlace (X : RegularProperCurveCat k) :
     CodimensionOnePoint X.toScheme ≃ Place k X.toScheme.functionField :=
   CodimensionOnePoint.equivPlace (valuativeCriterion_existence X) (coheight_le_one X)
+
 /-- Definitional equation for `equivPlace` via `CodimensionOnePoint.equivPlace`. -/
 theorem equivPlace_def (X : RegularProperCurveCat k) : equivPlace X =
     CodimensionOnePoint.equivPlace (valuativeCriterion_existence X) (coheight_le_one X) := rfl
+
 /-- Evaluating `equivPlace X` at a codimension-one point `x` gives its associated place. -/
 @[simp, grind =] theorem equivPlace_apply (X : RegularProperCurveCat k)
     (x : CodimensionOnePoint X.toScheme) :
     equivPlace X x = X.toScheme.toPlace (k := k) (x : X.toScheme) :=
   CodimensionOnePoint.equivPlace_apply (valuativeCriterion_existence X) (coheight_le_one X) x
+
 /-- The place associated to `(equivPlace X).symm P` recovers `P`. -/
 @[simp, grind =] theorem toPlace_equivPlace_symm (X : RegularProperCurveCat k)
     (P : Place k X.toScheme.functionField) :
@@ -178,16 +183,19 @@ theorem equivPlace_def (X : RegularProperCurveCat k) : equivPlace X =
     SchemeWeilDivisor X.toScheme ≃+ Divisor k X.toScheme.functionField :=
   SchemeWeilDivisor.equivFunctionFieldDivisor
     (valuativeCriterion_existence X) (coheight_le_one X)
+
 /-- Definitional equation for `equivFunctionFieldDivisor`. -/
 theorem equivFunctionFieldDivisor_def (X : RegularProperCurveCat k) :
     equivFunctionFieldDivisor X = SchemeWeilDivisor.equivFunctionFieldDivisor
       (valuativeCriterion_existence X) (coheight_le_one X) := rfl
+
 /-- Coefficient of `equivFunctionFieldDivisor X D` at a place `P`. -/
 @[simp, grind =] theorem coeff_equivFunctionFieldDivisor (X : RegularProperCurveCat k)
     (D : SchemeWeilDivisor X.toScheme) (P : Place k X.toScheme.functionField) :
     (equivFunctionFieldDivisor X D).coeff P = D.coeff ((equivPlace X).symm P) :=
   SchemeWeilDivisor.coeff_equivFunctionFieldDivisor
     (valuativeCriterion_existence X) (coheight_le_one X) D P
+
 /-- Evaluating `equivFunctionFieldDivisor X D` at the place of `x` recovers `D.coeff x`. -/
 theorem coeff_equivFunctionFieldDivisor_toPlace (X : RegularProperCurveCat k)
     (D : SchemeWeilDivisor X.toScheme) (x : CodimensionOnePoint X.toScheme) :
@@ -195,6 +203,7 @@ theorem coeff_equivFunctionFieldDivisor_toPlace (X : RegularProperCurveCat k)
       D.coeff x :=
   SchemeWeilDivisor.coeff_equivFunctionFieldDivisor_toPlace
     (valuativeCriterion_existence X) (coheight_le_one X) D x
+
 /-- Coefficient of `(equivFunctionFieldDivisor X).symm D` at a codimension-one point `x`. -/
 @[simp, grind =] theorem coeff_equivFunctionFieldDivisor_symm (X : RegularProperCurveCat k)
     (D : Divisor k X.toScheme.functionField) (x : CodimensionOnePoint X.toScheme) :
@@ -202,28 +211,33 @@ theorem coeff_equivFunctionFieldDivisor_toPlace (X : RegularProperCurveCat k)
       D.coeff (X.toScheme.toPlace (k := k) (x : X.toScheme)) :=
   SchemeWeilDivisor.coeff_equivFunctionFieldDivisor_symm
     (valuativeCriterion_existence X) (coheight_le_one X) D x
+
 /-- `equivFunctionFieldDivisor X` preserves and reflects the divisor order. -/
 @[simp, grind =] theorem equivFunctionFieldDivisor_le_iff (X : RegularProperCurveCat k)
     {D E : SchemeWeilDivisor X.toScheme} :
     equivFunctionFieldDivisor X D ≤ equivFunctionFieldDivisor X E ↔ D ≤ E :=
   SchemeWeilDivisor.equivFunctionFieldDivisor_le_iff
     (valuativeCriterion_existence X) (coheight_le_one X)
+
 /-- `(equivFunctionFieldDivisor X).symm` preserves and reflects the divisor order. -/
 @[simp, grind =] theorem equivFunctionFieldDivisor_symm_le_iff (X : RegularProperCurveCat k)
     {D E : Divisor k X.toScheme.functionField} :
     (equivFunctionFieldDivisor X).symm D ≤ (equivFunctionFieldDivisor X).symm E ↔ D ≤ E :=
   SchemeWeilDivisor.equivFunctionFieldDivisor_symm_le_iff
     (valuativeCriterion_existence X) (coheight_le_one X)
+
 /-- `equivFunctionFieldDivisor X` preserves and reflects effectivity of divisors. -/
 @[simp, grind =] theorem equivFunctionFieldDivisor_nonneg_iff (X : RegularProperCurveCat k)
     {D : SchemeWeilDivisor X.toScheme} : 0 ≤ equivFunctionFieldDivisor X D ↔ 0 ≤ D :=
   SchemeWeilDivisor.equivFunctionFieldDivisor_nonneg_iff
     (valuativeCriterion_existence X) (coheight_le_one X)
+
 /-- `(equivFunctionFieldDivisor X).symm` preserves and reflects effectivity of divisors. -/
 @[simp, grind =] theorem equivFunctionFieldDivisor_symm_nonneg_iff (X : RegularProperCurveCat k)
     {D : Divisor k X.toScheme.functionField} : 0 ≤ (equivFunctionFieldDivisor X).symm D ↔ 0 ≤ D :=
   SchemeWeilDivisor.equivFunctionFieldDivisor_symm_nonneg_iff
     (valuativeCriterion_existence X) (coheight_le_one X)
+
 /-- Function-field degree of `equivFunctionFieldDivisor X D` equals the `k`-relative degree. -/
 @[simp, grind =] theorem degree_equivFunctionFieldDivisor (X : RegularProperCurveCat k)
     (D : SchemeWeilDivisor X.toScheme) :
@@ -231,6 +245,7 @@ theorem coeff_equivFunctionFieldDivisor_toPlace (X : RegularProperCurveCat k)
       SchemeWeilDivisor.relativeDegree (X.toScheme ↘ Spec (.of k)) D :=
   SchemeWeilDivisor.degree_equivFunctionFieldDivisor
     (valuativeCriterion_existence X) (coheight_le_one X) D
+
 /-- The `k`-relative degree of `(equivFunctionFieldDivisor X).symm D` equals `Divisor.degree D`. -/
 @[simp, grind =] theorem relativeDegree_equivFunctionFieldDivisor_symm
     (X : RegularProperCurveCat k) (D : Divisor k X.toScheme.functionField) :
@@ -238,6 +253,7 @@ theorem coeff_equivFunctionFieldDivisor_toPlace (X : RegularProperCurveCat k)
         ((equivFunctionFieldDivisor X).symm D) = Divisor.degree D :=
   SchemeWeilDivisor.relativeDegree_equivFunctionFieldDivisor_symm
     (valuativeCriterion_existence X) (coheight_le_one X) D
+
 /-- `equivFunctionFieldDivisor X` sends scheme principal divisors to function-field ones. -/
 @[simp, grind =] theorem equivFunctionFieldDivisor_principal (X : RegularProperCurveCat k)
     (z : X.toScheme.functionFieldˣ) :
@@ -246,6 +262,7 @@ theorem coeff_equivFunctionFieldDivisor_toPlace (X : RegularProperCurveCat k)
       Divisor.principal (isFunctionField X) z :=
   SchemeWeilDivisor.equivFunctionFieldDivisor_principal
     (valuativeCriterion_existence X) (coheight_le_one X) (isFunctionField X) z
+
 /-- `(equivFunctionFieldDivisor X).symm` sends function-field principal divisors to scheme ones. -/
 @[simp, grind =] theorem equivFunctionFieldDivisor_symm_principal (X : RegularProperCurveCat k)
     (z : X.toScheme.functionFieldˣ) :
@@ -260,10 +277,12 @@ theorem coeff_equivFunctionFieldDivisor_toPlace (X : RegularProperCurveCat k)
       (Place.orderSystem (isFunctionField X)).ClassGroup :=
   SchemeWeilDivisor.classGroupEquivFunctionField
     (valuativeCriterion_existence X) (coheight_le_one X) (isFunctionField X)
+
 /-- Definitional equation for `classGroupEquivFunctionField`. -/
 theorem classGroupEquivFunctionField_def (X : RegularProperCurveCat k) :
     classGroupEquivFunctionField X = SchemeWeilDivisor.classGroupEquivFunctionField
       (valuativeCriterion_existence X) (coheight_le_one X) (isFunctionField X) := rfl
+
 /-- Action of `classGroupEquivFunctionField X` on the class of a scheme Weil divisor `D`. -/
 @[simp, grind =] theorem classGroupEquivFunctionField_divisorClass (X : RegularProperCurveCat k)
     (D : SchemeWeilDivisor X.toScheme) :
@@ -271,6 +290,7 @@ theorem classGroupEquivFunctionField_def (X : RegularProperCurveCat k) :
       (Place.orderSystem (isFunctionField X)).divisorClass (equivFunctionFieldDivisor X D) :=
   SchemeWeilDivisor.classGroupEquivFunctionField_divisorClass
     (valuativeCriterion_existence X) (coheight_le_one X) (isFunctionField X) D
+
 /-- Action of `(classGroupEquivFunctionField X).symm` on the class of a function-field divisor. -/
 @[simp, grind =] theorem classGroupEquivFunctionField_symm_divisorClass
     (X : RegularProperCurveCat k) (E : Divisor k X.toScheme.functionField) :
@@ -296,6 +316,7 @@ variable {X Y Z : RegularProperCurveCat k}
 @[grind =] theorem functionFieldAlgHom_id (X : RegularProperCurveCat k) :
     (𝟙 X : X ⟶ X).hom.functionFieldAlgHom k = AlgHom.id k X.toScheme.functionField :=
   Scheme.Hom.functionFieldAlgHom_id k
+
 /-- Pullback of rational functions is contravariantly functorial on `RegularProperCurveCat k`. -/
 @[grind =] theorem functionFieldAlgHom_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom.functionFieldAlgHom k =
@@ -306,9 +327,11 @@ variable {X Y Z : RegularProperCurveCat k}
 @[expose, instance_reducible] noncomputable def functionFieldAlgebra (f : X ⟶ Y) :
     Algebra Y.toScheme.functionField X.toScheme.functionField :=
   (f.hom.functionFieldAlgHom k).toRingHom.toAlgebra
+
 /-- Definitional equation for `functionFieldAlgebra f`. -/
 theorem functionFieldAlgebra_def (f : X ⟶ Y) :
     functionFieldAlgebra f = (f.hom.functionFieldAlgHom k).toRingHom.toAlgebra := rfl
+
 /-- The structure map of `functionFieldAlgebra f` evaluates to `f.hom.functionFieldAlgHom k`. -/
 theorem algebraMap_functionFieldAlgebra_apply (f : X ⟶ Y) (z : Y.toScheme.functionField) :
     @algebraMap Y.toScheme.functionField X.toScheme.functionField _ _ (functionFieldAlgebra f) z =
@@ -348,15 +371,18 @@ theorem finiteDimensional_functionField (f : X ⟶ Y) :
 /-- The function-field extension degree `[k(X) : f^* k(Y)]` of `f : X ⟶ Y`. -/
 @[expose] noncomputable def degree (f : X ⟶ Y) : ℕ :=
   Module.finrank (f.hom.functionFieldAlgHom k).fieldRange X.toScheme.functionField
+
 /-- Definitional equation for `degree f` as `finrank` over `fieldRange`. -/
 theorem degree_def (f : X ⟶ Y) : degree f =
     Module.finrank (f.hom.functionFieldAlgHom k).fieldRange X.toScheme.functionField := rfl
+
 /-- For any compatible `k(Y)`-algebra structure on `k(X)`, `degree f` equals `[k(X) : k(Y)]`. -/
 theorem degree_eq_finrank (f : X ⟶ Y) [Algebra Y.toScheme.functionField X.toScheme.functionField]
     (h : ∀ z, algebraMap Y.toScheme.functionField X.toScheme.functionField z =
       f.hom.functionFieldAlgHom k z) :
     degree f = Module.finrank Y.toScheme.functionField X.toScheme.functionField :=
   (f.hom.functionFieldAlgHom k).finrank_fieldRange h
+
 /-- Under `functionFieldAlgebra f`, `degree f` equals `Module.finrank k(Y) k(X)`. -/
 theorem degree_eq_finrank_toAlgebra (f : X ⟶ Y) :
     let := functionFieldAlgebra f
@@ -367,8 +393,10 @@ theorem degree_eq_finrank_toAlgebra (f : X ⟶ Y) :
 @[simp, grind =] theorem degree_id (X : RegularProperCurveCat k) :
     degree (𝟙 X : X ⟶ X) = 1 := by
   rw [degree_eq_finrank (𝟙 X : X ⟶ X) (fun z ↦ by simp), Module.finrank_self]
+
 /-- Every dominant `k`-morphism of regular proper curves has positive degree. -/
 theorem degree_pos (f : X ⟶ Y) : 0 < degree f := by rw [degree_def]; exact Module.finrank_pos
+
 /-- Multiplicativity of morphism degree under composition: `deg(f ≫ g) = deg(f) * deg(g)`. -/
 theorem degree_comp (f : X ⟶ Y) (g : Y ⟶ Z) : degree (f ≫ g) = degree f * degree g := by
   let := functionFieldAlgebra f; let := functionFieldAlgebra g
@@ -384,10 +412,12 @@ theorem degree_comp (f : X ⟶ Y) (g : Y ⟶ Z) : degree (f ≫ g) = degree f * 
     degree_eq_finrank_toAlgebra (f ≫ g), mul_comm,
     Module.finrank_mul_finrank Z.toScheme.functionField
       Y.toScheme.functionField X.toScheme.functionField]
+
 /-- Every isomorphism of regular proper curves has degree one. -/
 @[simp, grind =] theorem degree_iso (e : X ≅ Y) : degree e.hom = 1 := by
   have h : degree (e.hom ≫ e.inv) = 1 := by rw [e.hom_inv_id, degree_id]
   rw [degree_comp] at h; exact Nat.eq_one_of_mul_eq_one_right h
+
 /-- A dominant `k`-morphism of regular proper curves is an isomorphism iff its degree is one. -/
 theorem isIso_iff_degree_eq_one (f : X ⟶ Y) : IsIso f ↔ degree f = 1 := by
   refine ⟨fun _ ↦ degree_iso (asIso f), fun h ↦ ?_⟩
@@ -478,6 +508,7 @@ theorem finrank_hom (f : X ⟶ Y) (y : Y.toScheme) : f.hom.finrank y = degree f 
   ((equivFunctionFieldDivisor X).symm.toAddMonoidHom.comp
     (Divisor.conorm k X.toScheme.functionField)).comp
     (equivFunctionFieldDivisor Y).toAddMonoidHom
+
 /-- Definitional equation for `divisorPullback f` via the function-field conorm. -/
 theorem divisorPullback_def (f : X ⟶ Y) :
     let := functionFieldAlgebra f; have := isScalarTower_functionField f
@@ -485,6 +516,7 @@ theorem divisorPullback_def (f : X ⟶ Y) :
     divisorPullback f = ((equivFunctionFieldDivisor X).symm.toAddMonoidHom.comp
       (Divisor.conorm k X.toScheme.functionField)).comp
         (equivFunctionFieldDivisor Y).toAddMonoidHom := rfl
+
 /-- Under `equivFunctionFieldDivisor`, `divisorPullback f` agrees with `Divisor.conorm`. -/
 @[simp] theorem equivFunctionFieldDivisor_divisorPullback (f : X ⟶ Y)
     (D : SchemeWeilDivisor Y.toScheme) :
@@ -496,6 +528,7 @@ theorem divisorPullback_def (f : X ⟶ Y) :
   have := finiteDimensional_functionField f
   rw [divisorPullback_def, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply,
     AddEquiv.coe_toAddMonoidHom, AddEquiv.coe_toAddMonoidHom, AddEquiv.apply_symm_apply]
+
 /-- Coefficient of `divisorPullback f D` at `x` equals the ramification index times `D.coeff`. -/
 @[simp] theorem coeff_divisorPullback (f : X ⟶ Y) (D : SchemeWeilDivisor Y.toScheme)
     (x : CodimensionOnePoint X.toScheme) :
@@ -532,10 +565,12 @@ theorem divisorPullback_def (f : X ⟶ Y) :
       equivFunctionFieldDivisor_divisorPullback]
     exact Divisor.conorm_mono k X.toScheme.functionField
       ((equivFunctionFieldDivisor_le_iff Y).mpr h)
+
 /-- Divisor pullback preserves and reflects effectivity of Weil divisors. -/
 @[simp, grind =] theorem divisorPullback_nonneg_iff (f : X ⟶ Y)
     {D : SchemeWeilDivisor Y.toScheme} : 0 ≤ divisorPullback f D ↔ 0 ≤ D := by
   rw [← map_zero (divisorPullback f), divisorPullback_le_iff]
+
 /-- Divisor pullback carries the principal divisor of `z ∈ k(Y)ˣ` to that of `f^* z ∈ k(X)ˣ`. -/
 @[simp, grind =] theorem divisorPullback_principal (f : X ⟶ Y) (z : Y.toScheme.functionFieldˣ) :
     divisorPullback f
@@ -560,6 +595,7 @@ theorem divisorPullback_def (f : X ⟶ Y) :
     (Divisor.conormClassGroup k X.toScheme.functionField
       (isFunctionField Y) (isFunctionField X))).comp
     (classGroupEquivFunctionField Y).toAddMonoidHom
+
 /-- Definitional equation for `divisorClassPullback f` via `Divisor.conormClassGroup`. -/
 theorem divisorClassPullback_def (f : X ⟶ Y) :
     let := functionFieldAlgebra f; have := isScalarTower_functionField f
@@ -568,6 +604,7 @@ theorem divisorClassPullback_def (f : X ⟶ Y) :
       (Divisor.conormClassGroup k X.toScheme.functionField
         (isFunctionField Y) (isFunctionField X))).comp
       (classGroupEquivFunctionField Y).toAddMonoidHom := rfl
+
 /-- `divisorClassPullback f` sends the class of `D` to the class of `divisorPullback f D`. -/
 @[simp, grind =] theorem divisorClassPullback_divisorClass (f : X ⟶ Y)
     (D : SchemeWeilDivisor Y.toScheme) :
@@ -580,6 +617,7 @@ theorem divisorClassPullback_def (f : X ⟶ Y) :
     classGroupEquivFunctionField_divisorClass, Divisor.conormClassGroup_divisorClass,
     classGroupEquivFunctionField_symm_divisorClass, ← equivFunctionFieldDivisor_divisorPullback,
     AddEquiv.symm_apply_apply]
+
 /-- Pulling back a Weil divisor along `f : X ⟶ Y` multiplies `k`-relative degree by `degree f`. -/
 @[simp, grind =] theorem relativeDegree_divisorPullback (f : X ⟶ Y)
     (D : SchemeWeilDivisor Y.toScheme) :
@@ -597,12 +635,15 @@ theorem divisorClassPullback_def (f : X ⟶ Y) :
 /-- A dominant `k`-morphism `f : X ⟶ Y` is separable when `k(X) / f^* k(Y)` is separable. -/
 @[expose] def IsSeparable (f : X ⟶ Y) : Prop :=
   Algebra.IsSeparable (f.hom.functionFieldAlgHom k).fieldRange X.toScheme.functionField
+
 /-- Definitional equation for `IsSeparable f`. -/
 theorem isSeparable_def (f : X ⟶ Y) : IsSeparable f =
     Algebra.IsSeparable (f.hom.functionFieldAlgHom k).fieldRange X.toScheme.functionField := rfl
+
 /-- Equivalence characterizing `IsSeparable f` via `Algebra.IsSeparable` over `fieldRange`. -/
 @[grind =] theorem isSeparable_iff (f : X ⟶ Y) : IsSeparable f ↔
     Algebra.IsSeparable (f.hom.functionFieldAlgHom k).fieldRange X.toScheme.functionField := Iff.rfl
+
 /-- Characterization of `IsSeparable f` via `functionFieldAlgebra f` on `k(X)`. -/
 theorem isSeparable_iff_toAlgebra (f : X ⟶ Y) :
     IsSeparable f ↔ @Algebra.IsSeparable Y.toScheme.functionField X.toScheme.functionField _ _
@@ -611,17 +652,20 @@ theorem isSeparable_iff_toAlgebra (f : X ⟶ Y) :
   exact (Algebra.IsSeparable.iff_of_equiv_equiv
     (f.hom.functionFieldAlgHom k).equivFieldRange.toRingEquiv (RingEquiv.refl _)
     (RingHom.ext fun z ↦ AlgHom.equivFieldRange_apply_coe _ z)).symm
+
 /-- Unpacks `IsSeparable f` into `Algebra.IsSeparable k(Y) k(X)` under `functionFieldAlgebra f`. -/
 theorem IsSeparable.algebra_isSeparable {f : X ⟶ Y} (hf : IsSeparable f) :
     let := functionFieldAlgebra f
     Algebra.IsSeparable Y.toScheme.functionField X.toScheme.functionField :=
   (isSeparable_iff_toAlgebra f).mp hf
+
 /-- The identity morphism of any regular proper curve is separable. -/
 theorem isSeparable_id (X : RegularProperCurveCat k) : IsSeparable (𝟙 X : X ⟶ X) := by
   rw [isSeparable_iff_toAlgebra]
   have halg : functionFieldAlgebra (𝟙 X : X ⟶ X) = Algebra.id X.toScheme.functionField := by
     rw [functionFieldAlgebra_def, functionFieldAlgHom_id]; rfl
   rw [halg]; infer_instance
+
 /-- Every isomorphism of regular proper curves is separable. -/
 theorem IsSeparable.of_isIso (f : X ⟶ Y) [IsIso f] : IsSeparable f := by
   let := functionFieldAlgebra f; rw [isSeparable_iff_toAlgebra]
@@ -631,6 +675,7 @@ theorem IsSeparable.of_isIso (f : X ⟶ Y) [IsIso f] : IsSeparable f := by
       (by rw [← functionFieldAlgHom_comp, IsIso.inv_hom_id, functionFieldAlgHom_id])).toRingEquiv
   exact AlgEquiv.Algebra.isSeparable
     ({ e with commutes' := fun _ ↦ rfl } : Y.toScheme.functionField ≃ₐ[Y.toScheme.functionField] _)
+
 /-- Composition of separable dominant morphisms of regular proper curves is separable. -/
 theorem IsSeparable.comp {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsSeparable f) (hg : IsSeparable g) :
     IsSeparable (f ≫ g) := by
@@ -645,6 +690,7 @@ theorem IsSeparable.comp {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsSeparable f) (hg : 
   rw [isSeparable_iff_toAlgebra]
   exact Algebra.IsSeparable.trans Z.toScheme.functionField
     Y.toScheme.functionField X.toScheme.functionField
+
 /-- Over a characteristic-zero field, every dominant `k`-morphism of curves is separable. -/
 theorem IsSeparable.of_charZero [CharZero k] (f : X ⟶ Y) : IsSeparable f := by
   let := functionFieldAlgebra f; have := isScalarTower_functionField f
@@ -660,12 +706,14 @@ theorem IsSeparable.of_charZero [CharZero k] (f : X ⟶ Y) : IsSeparable f := by
   have := finiteDimensional_functionField f; have := hf.algebra_isSeparable
   (equivFunctionFieldDivisor X).symm
     (Divisor.different k X.toScheme.functionField (isFunctionField Y))
+
 /-- Definitional equation for `ramificationDivisor f` via `Divisor.different`. -/
 theorem ramificationDivisor_def (f : X ⟶ Y) (hf : IsSeparable f) :
     let := functionFieldAlgebra f; have := isScalarTower_functionField f
     have := finiteDimensional_functionField f; have := hf.algebra_isSeparable
     ramificationDivisor f hf = (equivFunctionFieldDivisor X).symm
       (Divisor.different k X.toScheme.functionField (isFunctionField Y)) := rfl
+
 /-- Under `equivFunctionFieldDivisor`, `ramificationDivisor f hf` is `Divisor.different`. -/
 @[simp] theorem equivFunctionFieldDivisor_ramificationDivisor (f : X ⟶ Y)
     (hf : IsSeparable f) :
@@ -674,6 +722,7 @@ theorem ramificationDivisor_def (f : X ⟶ Y) (hf : IsSeparable f) :
     equivFunctionFieldDivisor X (ramificationDivisor f hf) =
       Divisor.different k X.toScheme.functionField (isFunctionField Y) := by
   rw [ramificationDivisor_def, AddEquiv.apply_symm_apply]
+
 /-- Coefficient of `ramificationDivisor f hf` at `x` is the different exponent at `x`. -/
 @[simp] theorem coeff_ramificationDivisor (f : X ⟶ Y) (hf : IsSeparable f)
     (x : CodimensionOnePoint X.toScheme) :
@@ -682,6 +731,7 @@ theorem ramificationDivisor_def (f : X ⟶ Y) (hf : IsSeparable f) :
     (ramificationDivisor f hf).coeff x = Place.differentExponent k Y.toScheme.functionField
       (X.toScheme.toPlace (k := k) (x : X.toScheme)) := by
   rw [ramificationDivisor_def, coeff_equivFunctionFieldDivisor_symm, Divisor.coeff_different]
+
 /-- The `k`-relative degree of `ramificationDivisor f hf` equals `deg(Diff(k(X)/k(Y)))`. -/
 @[simp] theorem relativeDegree_ramificationDivisor (f : X ⟶ Y) (hf : IsSeparable f) :
     let := functionFieldAlgebra f; have := isScalarTower_functionField f
@@ -697,12 +747,14 @@ theorem ramificationDivisor_def (f : X ⟶ Y) (hf : IsSeparable f) :
   have := finiteDimensional_functionField f; have := hf.algebra_isSeparable
   (equivFunctionFieldDivisor X).symm
     (Divisor.tameDifferent k X.toScheme.functionField (isFunctionField Y))
+
 /-- Definitional equation for `tameRamificationDivisor f` via `Divisor.tameDifferent`. -/
 theorem tameRamificationDivisor_def (f : X ⟶ Y) (hf : IsSeparable f) :
     let := functionFieldAlgebra f; have := isScalarTower_functionField f
     have := finiteDimensional_functionField f; have := hf.algebra_isSeparable
     tameRamificationDivisor f hf = (equivFunctionFieldDivisor X).symm
       (Divisor.tameDifferent k X.toScheme.functionField (isFunctionField Y)) := rfl
+
 /-- Under `equivFunctionFieldDivisor`, `tameRamificationDivisor f hf` is `tameDifferent`. -/
 @[simp] theorem equivFunctionFieldDivisor_tameRamificationDivisor (f : X ⟶ Y)
     (hf : IsSeparable f) :
@@ -711,6 +763,7 @@ theorem tameRamificationDivisor_def (f : X ⟶ Y) (hf : IsSeparable f) :
     equivFunctionFieldDivisor X (tameRamificationDivisor f hf) =
       Divisor.tameDifferent k X.toScheme.functionField (isFunctionField Y) := by
   rw [tameRamificationDivisor_def, AddEquiv.apply_symm_apply]
+
 /-- Coefficient of `tameRamificationDivisor f hf` at `x` is `e(P_x | P_y) - 1`. -/
 @[simp] theorem coeff_tameRamificationDivisor (f : X ⟶ Y) (hf : IsSeparable f)
     (x : CodimensionOnePoint X.toScheme) :
@@ -720,6 +773,7 @@ theorem tameRamificationDivisor_def (f : X ⟶ Y) (hf : IsSeparable f) :
       (X.toScheme.toPlace (k := k) (x : X.toScheme)) : ℤ) - 1 := by
   rw [tameRamificationDivisor_def, coeff_equivFunctionFieldDivisor_symm,
     Divisor.coeff_tameDifferent]
+
 /-- The `k`-relative degree of `tameRamificationDivisor f hf` equals `deg(tameDifferent)`. -/
 @[simp] theorem relativeDegree_tameRamificationDivisor (f : X ⟶ Y) (hf : IsSeparable f) :
     let := functionFieldAlgebra f; have := isScalarTower_functionField f
@@ -736,6 +790,7 @@ theorem tameRamificationDivisor_nonneg (f : X ⟶ Y) (hf : IsSeparable f) :
   have := finiteDimensional_functionField f; have := hf.algebra_isSeparable
   rw [tameRamificationDivisor_def, equivFunctionFieldDivisor_symm_nonneg_iff]
   exact Divisor.tameDifferent_nonneg k X.toScheme.functionField (isFunctionField Y)
+
 /-- Dedekind's different inequality on curves: `R_{f,tame} ≤ R_f`. -/
 theorem tameRamificationDivisor_le_ramificationDivisor (f : X ⟶ Y) (hf : IsSeparable f) :
     tameRamificationDivisor f hf ≤ ramificationDivisor f hf := by
@@ -743,11 +798,13 @@ theorem tameRamificationDivisor_le_ramificationDivisor (f : X ⟶ Y) (hf : IsSep
   have := finiteDimensional_functionField f; have := hf.algebra_isSeparable
   rw [tameRamificationDivisor_def, ramificationDivisor_def, equivFunctionFieldDivisor_symm_le_iff]
   exact Divisor.tameDifferent_le_different k X.toScheme.functionField (isFunctionField Y)
+
 /-- The scheme-theoretic ramification divisor `R_f` is effective. -/
 theorem ramificationDivisor_nonneg (f : X ⟶ Y) (hf : IsSeparable f) :
     0 ≤ ramificationDivisor f hf :=
   (tameRamificationDivisor_nonneg f hf).trans
     (tameRamificationDivisor_le_ramificationDivisor f hf)
+
 /-- `R_{f,tame} = R_f` holds iff every place of `k(X)` is tamely ramified over `k(Y)`. -/
 theorem tameRamificationDivisor_eq_ramificationDivisor_iff (f : X ⟶ Y)
     (hf : IsSeparable f) :
@@ -775,6 +832,7 @@ theorem riemann_hurwitz (f : X ⟶ Y) (hX : IsIntegrallyClosedIn k X.toScheme.fu
     degree_eq_finrank_toAlgebra f, relativeDegree_ramificationDivisor,
     ← geometricDegree_eq_finrank Y.toScheme.functionField k X.toScheme.functionField]
   exact hurwitz_genus_formula_geometricDegree (isFunctionField Y) (isFunctionField X) hY hX
+
 /-- **Tame Riemann–Hurwitz lower bound**: `deg(f)(2g(Y) - 2) + deg_k R_{f,tame} ≤ 2g(X) - 2`. -/
 theorem degree_mul_two_mul_genus_sub_two_add_tameRamificationDivisor_le (f : X ⟶ Y)
     (hX : IsIntegrallyClosedIn k X.toScheme.functionField)
@@ -790,6 +848,7 @@ theorem degree_mul_two_mul_genus_sub_two_add_tameRamificationDivisor_le (f : X �
     ← geometricDegree_eq_finrank Y.toScheme.functionField k X.toScheme.functionField]
   exact geometricDegree_mul_add_degree_tameDifferent_le
     (isFunctionField Y) (isFunctionField X) hY hX
+
 /-- Tame Riemann–Hurwitz equality holds iff every place of `k(X)` is tame over `k(Y)`. -/
 theorem two_mul_genus_sub_two_eq_tameRamificationDivisor_iff (f : X ⟶ Y)
     (hX : IsIntegrallyClosedIn k X.toScheme.functionField)
@@ -808,6 +867,7 @@ theorem two_mul_genus_sub_two_eq_tameRamificationDivisor_iff (f : X ⟶ Y)
     ← geometricDegree_eq_finrank Y.toScheme.functionField k X.toScheme.functionField]
   exact two_mul_genus_sub_two_eq_iff_forall_isTame
     (isFunctionField Y) (isFunctionField X) hY hX
+
 /-- **Lüroth–Severi genus monotonicity**: `g(Y) ≤ g(X)` for separable covers over exact `k`. -/
 theorem genus_le_genus (f : X ⟶ Y) (hX : IsIntegrallyClosedIn k X.toScheme.functionField)
     (hY : IsIntegrallyClosedIn k Y.toScheme.functionField) (hf : IsSeparable f) :
@@ -816,12 +876,14 @@ theorem genus_le_genus (f : X ⟶ Y) (hX : IsIntegrallyClosedIn k X.toScheme.fun
   have := finiteDimensional_functionField f; have := hf.algebra_isSeparable
   rw [genus_toScheme_eq_genus_functionField X hX, genus_toScheme_eq_genus_functionField Y hY]
   exact TauCeti.genus_le_genus (isFunctionField Y) (isFunctionField X) hY hX
+
 /-- A curve dominated separably by a genus-zero curve over an exact constant field has genus 0. -/
 theorem genus_eq_zero_of_genus_eq_zero (f : X ⟶ Y)
     (hX : IsIntegrallyClosedIn k X.toScheme.functionField)
     (hY : IsIntegrallyClosedIn k Y.toScheme.functionField) (hf : IsSeparable f)
     (hgX : X.toScheme.genus k = 0) : Y.toScheme.genus k = 0 :=
   Nat.eq_zero_of_le_zero ((Hom.genus_le_genus f hX hY hf).trans hgX.le)
+
 /-- An unramified separable cover by a genus-zero curve over exact `k` has degree one. -/
 theorem degree_eq_one_of_genus_eq_zero_of_ramificationDivisor_eq_zero (f : X ⟶ Y)
     (hX : IsIntegrallyClosedIn k X.toScheme.functionField)
@@ -830,6 +892,7 @@ theorem degree_eq_one_of_genus_eq_zero_of_ramificationDivisor_eq_zero (f : X ⟶
   have hgY : Y.toScheme.genus k = 0 := genus_eq_zero_of_genus_eq_zero f hX hY hf hgX
   have hrh := riemann_hurwitz f hX hY hf
   rw [hgX, hgY, hR, map_zero] at hrh; omega
+
 /-- An unramified separable cover by a genus-zero curve over exact `k` is an isomorphism. -/
 theorem isIso_of_genus_eq_zero_of_ramificationDivisor_eq_zero (f : X ⟶ Y)
     (hX : IsIntegrallyClosedIn k X.toScheme.functionField)
@@ -837,6 +900,7 @@ theorem isIso_of_genus_eq_zero_of_ramificationDivisor_eq_zero (f : X ⟶ Y)
     (hgX : X.toScheme.genus k = 0) (hR : ramificationDivisor f hf = 0) : IsIso f :=
   (isIso_iff_degree_eq_one f).mpr
     (degree_eq_one_of_genus_eq_zero_of_ramificationDivisor_eq_zero f hX hY hf hgX hR)
+
 /-- **Genus-zero unramified rigidity**: `g(X) = 0` and `R_f = 0` force `g(Y) = 0`, `IsIso f`. -/
 theorem genus_eq_zero_and_degree_eq_one_and_isIso_of_unramified (f : X ⟶ Y)
     (hX : IsIntegrallyClosedIn k X.toScheme.functionField)
@@ -846,6 +910,7 @@ theorem genus_eq_zero_and_degree_eq_one_and_isIso_of_unramified (f : X ⟶ Y)
   ⟨genus_eq_zero_of_genus_eq_zero f hX hY hf hgX,
     degree_eq_one_of_genus_eq_zero_of_ramificationDivisor_eq_zero f hX hY hf hgX hR,
     isIso_of_genus_eq_zero_of_ramificationDivisor_eq_zero f hX hY hf hgX hR⟩
+
 /-- **Genus-one unramifiedness**: separable maps between genus-one curves satisfy `R_f = 0`. -/
 theorem ramificationDivisor_eq_zero_of_genus_eq_one (f : X ⟶ Y)
     (hX : IsIntegrallyClosedIn k X.toScheme.functionField)
@@ -896,20 +961,24 @@ end Hom
     ext z; rw [AlgEquiv.mul_apply]
     change (((e₁ * e₂).asIso.inv).hom.functionFieldAlgHom k) z = _
     rw [Aut.mul_asIso, Iso.trans_inv, Hom.functionFieldAlgHom_comp, AlgHom.comp_apply]; rfl
+
 /-- Evaluating `autMulEquivFunctionField X e` at `z` pulls `z` back along `e⁻¹`. -/
 @[simp, grind =] theorem autMulEquivFunctionField_apply (X : RegularProperCurveCat k) (e : Aut X)
     (z : X.toScheme.functionField) :
     autMulEquivFunctionField X e z = e.asIso.inv.hom.functionFieldAlgHom k z := rfl
+
 /-- Forward morphism of `(autMulEquivFunctionField X).symm φ` is `homOfAlgHom φ.symm`. -/
 @[simp, grind =] theorem autMulEquivFunctionField_symm_apply_hom (X : RegularProperCurveCat k)
     (φ : X.toScheme.functionField ≃ₐ[k] X.toScheme.functionField) :
     ((autMulEquivFunctionField X).symm φ).asIso.hom =
       RegularProperCurveCat.homOfAlgHom φ.symm.toAlgHom := rfl
+
 /-- Inverse morphism of `(autMulEquivFunctionField X).symm φ` is `homOfAlgHom φ`. -/
 @[simp, grind =] theorem autMulEquivFunctionField_symm_apply_inv (X : RegularProperCurveCat k)
     (φ : X.toScheme.functionField ≃ₐ[k] X.toScheme.functionField) :
     ((autMulEquivFunctionField X).symm φ).asIso.inv =
       RegularProperCurveCat.homOfAlgHom φ.toAlgHom := rfl
+
 /-- Evaluating `(autMulEquivFunctionField X).symm φ` gives forward/inverse `homOfAlgHom`. -/
 theorem autMulEquivFunctionField_symm_apply (X : RegularProperCurveCat k)
     (φ : X.toScheme.functionField ≃ₐ[k] X.toScheme.functionField) :
@@ -934,6 +1003,7 @@ theorem natCard_subgroup_aut_le_eighty_four_mul_genus_sub_one_of_not_dvd [Perfec
   rw [hcard, genus_toScheme_eq_genus_functionField X hX]
   exact natCard_le_eighty_four_mul_genus_sub_one_of_not_dvd p (isFunctionField X) hX G' hgF
     (hcard ▸ hp)
+
 /-- **Hurwitz automorphism bound in characteristic zero**: every finite subgroup `G ≤ Aut X` on a
 curve `X` of genus `g(X) ≥ 2` over exact `k` satisfies `|G| ≤ 84 (g(X) - 1)`. -/
 theorem natCard_subgroup_aut_le_eighty_four_mul_genus_sub_one [CharZero k]
@@ -947,6 +1017,7 @@ theorem natCard_subgroup_aut_le_eighty_four_mul_genus_sub_one [CharZero k]
     rwa [← genus_toScheme_eq_genus_functionField X hX]
   rw [Nat.card_congr eG.toEquiv, genus_toScheme_eq_genus_functionField X hX]
   exact natCard_le_eighty_four_mul_genus_sub_one_of_charZero (isFunctionField X) hX G' hgF
+
 /-- **Hurwitz bound for the full automorphism group** when `Aut X` is finite and `g(X) ≥ 2`. -/
 theorem natCard_aut_le_eighty_four_mul_genus_sub_one [CharZero k] (X : RegularProperCurveCat k)
     [Finite (Aut X)] (hX : IsIntegrallyClosedIn k X.toScheme.functionField)
@@ -966,14 +1037,17 @@ variable (k) in
 /-- The projective line `ℙ¹_k` packaged as an object of `RegularProperCurveCat k`. -/
 @[expose] noncomputable def projectiveLineCurve : RegularProperCurveCat k :=
   RegularProperCurveCat.of (projectiveLine k)
+
 /-- The underlying scheme of `projectiveLineCurve k` is `projectiveLine k`. -/
 @[simp, grind =] theorem projectiveLineCurve_toScheme :
     (projectiveLineCurve k).toScheme = projectiveLine k := rfl
+
 /-- The base field `k` is integrally closed in the function field of `ℙ¹_k`. -/
 theorem isIntegrallyClosedIn_projectiveLineCurve :
     IsIntegrallyClosedIn k (projectiveLineCurve k).toScheme.functionField :=
   (projectiveLine.functionFieldEquiv k).toAlgHom.isIntegrallyClosedIn
     (projectiveLine.functionFieldEquiv k).injective inferInstance
+
 /-- Over any field `k`, the projective line `ℙ¹_k` has cohomological genus zero. -/
 @[grind =] theorem genus_projectiveLineCurve :
     (projectiveLineCurve k).toScheme.genus k = 0 := by
@@ -990,6 +1064,7 @@ theorem isIntegrallyClosedIn_projectiveLineCurve :
   exact Nat.eq_zero_of_le_zero ((TauCeti.genus_le_genus (isFunctionField (projectiveLineCurve k))
     (IsFunctionField.ratFunc k) isIntegrallyClosedIn_projectiveLineCurve inferInstance).trans
       (genus_ratFunc k).le)
+
 /-- Positive separability witness: the identity morphism on `ℙ¹_ℚ` is separable. -/
 theorem isSeparable_id_projectiveLineCurveRat :
     Hom.IsSeparable (𝟙 (projectiveLineCurve ℚ) : projectiveLineCurve ℚ ⟶ projectiveLineCurve ℚ) :=
@@ -1005,10 +1080,12 @@ theorem isSeparable_id_projectiveLineCurveRat :
     commutes' := fun c ↦ by
       change (algebraMap (ZMod 2) F c) ^ 2 = algebraMap (ZMod 2) F c
       rw [← map_pow]; congr 1; fin_cases c <;> rfl }
+
 /-- The relative Frobenius endomorphism of `ℙ¹_{𝔽₂}` induced by squaring on its function field. -/
 @[expose] noncomputable def projectiveLineFrobeniusEndo :
     projectiveLineCurve (ZMod 2) ⟶ projectiveLineCurve (ZMod 2) :=
   RegularProperCurveCat.homOfAlgHom projectiveLineFrobeniusAlgHom
+
 /-- Negative separability witness: the Frobenius endomorphism of `ℙ¹_{𝔽₂}` is not separable. -/
 theorem not_isSeparable_projectiveLineFrobeniusEndo :
     ¬ Hom.IsSeparable projectiveLineFrobeniusEndo := by
@@ -1063,6 +1140,7 @@ theorem not_isSeparable_projectiveLineFrobeniusEndo :
   have := projectivePlaneCurve.isDiscreteValuationRing_stalk (isHomogeneous_kleinQuartic k)
     (forall_exists_aeval_pderiv_kleinQuartic_ne_zero (AlgebraicClosure k) h7)
   RegularProperCurveCat.of (projectivePlaneCurve (isHomogeneous_kleinQuartic k))
+
 /-- The underlying scheme of `kleinQuarticCurve h7` is the projective Klein quartic curve. -/
 @[simp, grind =] theorem kleinQuarticCurve_toScheme (h7 : (7 : k) ≠ 0) :
     (kleinQuarticCurve h7).toScheme = projectivePlaneCurve (isHomogeneous_kleinQuartic k) := rfl
@@ -1070,16 +1148,20 @@ theorem not_isSeparable_projectiveLineFrobeniusEndo :
 /-- The Klein quartic over `ℚ` as an object of `RegularProperCurveCat ℚ`. -/
 @[expose] noncomputable def kleinQuarticCurveRat : RegularProperCurveCat ℚ :=
   kleinQuarticCurve (by norm_num)
+
 /-- The underlying scheme of `kleinQuarticCurveRat` is the projective Klein quartic over `ℚ`. -/
 @[simp, grind =] theorem kleinQuarticCurveRat_toScheme :
     kleinQuarticCurveRat.toScheme = projectivePlaneCurve (isHomogeneous_kleinQuartic ℚ) := rfl
+
 /-- `ℚ` is integrally closed in the function field of `kleinQuarticCurveRat`. -/
 theorem isIntegrallyClosedIn_kleinQuarticCurveRat :
     IsIntegrallyClosedIn ℚ kleinQuarticCurveRat.toScheme.functionField :=
   projectivePlaneCurve.isIntegrallyClosedIn_functionField_kleinQuartic (by norm_num)
+
 /-- The Klein quartic `kleinQuarticCurveRat` over `ℚ` has cohomological genus `3`. -/
 @[grind =] theorem genus_kleinQuarticCurveRat : kleinQuarticCurveRat.toScheme.genus ℚ = 3 :=
   projectivePlaneCurve.genus_kleinQuartic (by norm_num)
+
 /-- Every finite subgroup of `Aut_ℚ(C_Klein)` has order at most `168 = 84 (3 - 1)`. -/
 theorem natCard_subgroup_aut_kleinQuarticCurveRat_le
     (G : Subgroup (Aut kleinQuarticCurveRat)) [Finite G] : Nat.card G ≤ 168 := by

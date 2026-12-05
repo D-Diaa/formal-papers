@@ -693,6 +693,7 @@ theorem isLowerMmdExpansive_homeomorph_unitInterval (g : unitInterval ≃ₜ uni
 
 private lemma unitInterval_le_one (x : unitInterval) : x ≤ 1 :=
   Subtype.coe_le_coe.mp (by simpa using x.2.2)
+
 private lemma unitInterval_zero_le (x : unitInterval) : 0 ≤ x :=
   Subtype.coe_le_coe.mp (by simpa using x.2.1)
 

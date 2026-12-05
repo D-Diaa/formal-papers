@@ -193,15 +193,19 @@ attribute [coe] LieBialgHom.toLieHom LieBialgHom.toLieCoalgHom
 
 /-- Coercion from `LieBialgHom R L M` to `L →ₗ⁅R⁆ M`. -/
 instance instCoeToLieHom : CoeOut (LieBialgHom R L M) (L →ₗ⁅R⁆ M) := ⟨toLieHom⟩
+
 /-- Coercion from `LieBialgHom R L M` to `L →ₗ⁅R⁆ᶜ M`. -/
 instance instCoeToLieCoalgHom : CoeOut (LieBialgHom R L M) (L →ₗ⁅R⁆ᶜ M) := ⟨toLieCoalgHom⟩
 
 @[simp, norm_cast] theorem coe_toLieHom (f : LieBialgHom R L M) : ⇑(f : L →ₗ⁅R⁆ M) = f := by rfl
+
 /-- Coercing a `LieBialgHom` to `L →ₗ⁅R⁆ᶜ M` preserves the underlying function. -/
 @[norm_cast] theorem coe_toLieCoalgHom (f : LieBialgHom R L M) : ⇑(f : L →ₗ⁅R⁆ᶜ M) = f := by
   rfl
+
 /-- Coercing the underlying linear map of a `LieBialgHom` agrees with direct evaluation. -/
 theorem coe_toLinearMap (f : LieBialgHom R L M) : ⇑f.toLinearMap = f := by rfl
+
 @[simp] theorem toLieCoalgHom_toLinearMap (f : LieBialgHom R L M) :
     (f : L →ₗ⁅R⁆ᶜ M).toLinearMap = f.toLinearMap := by rfl
 
@@ -226,8 +230,11 @@ protected def id : LieBialgHom R L L where
 
 /-- Underlying linear map of `LieBialgHom.id`. -/
 theorem id_def : (LieBialgHom.id R L).toLinearMap = LinearMap.id := by rfl
+
 @[simp, grind =] theorem id_apply (x : L) : LieBialgHom.id R L x = x := by rfl
+
 @[simp] theorem toLieHom_id : (LieBialgHom.id R L : L →ₗ⁅R⁆ L) = LieHom.id := by rfl
+
 @[simp] theorem toLieCoalgHom_id : (LieBialgHom.id R L : L →ₗ⁅R⁆ᶜ L) = LieCoalgHom.id R L :=
   LieCoalgHom.ext fun _ ↦ by simp
 
@@ -241,6 +248,7 @@ instance instZero : Zero (LieBialgHom R L M) :=
 
 /-- Default `0` inhabitant of `LieBialgHom R L M`. -/
 instance instInhabited : Inhabited (LieBialgHom R L M) := ⟨0⟩
+
 @[simp, grind =] theorem zero_apply (x : L) : (0 : LieBialgHom R L M) x = 0 := by rfl
 
 /-- Composition of `R`-Lie bialgebra homomorphisms. -/
@@ -251,14 +259,19 @@ def comp (g : LieBialgHom R M N) (f : LieBialgHom R L M) : LieBialgHom R L N whe
 /-- Underlying linear map of `LieBialgHom.comp`. -/
 theorem comp_def (g : LieBialgHom R M N) (f : LieBialgHom R L M) :
     (g.comp f).toLinearMap = g.toLinearMap ∘ₗ f.toLinearMap := by rfl
+
 @[simp, grind =] theorem comp_apply (g : LieBialgHom R M N) (f : LieBialgHom R L M) (x : L) :
     g.comp f x = g (f x) := by rfl
+
 @[simp] theorem toLieHom_comp (g : LieBialgHom R M N) (f : LieBialgHom R L M) :
     (g.comp f : L →ₗ⁅R⁆ N) = (g : M →ₗ⁅R⁆ N).comp (f : L →ₗ⁅R⁆ M) := by rfl
+
 @[simp] theorem toLieCoalgHom_comp (g : LieBialgHom R M N) (f : LieBialgHom R L M) :
     (g.comp f : L →ₗ⁅R⁆ᶜ N) = (g : M →ₗ⁅R⁆ᶜ N).comp (f : L →ₗ⁅R⁆ᶜ M) :=
   LieCoalgHom.ext fun _ ↦ by simp
+
 @[simp] theorem comp_id (f : LieBialgHom R L M) : f.comp (LieBialgHom.id R L) = f := ext fun _ ↦ rfl
+
 @[simp] theorem id_comp (f : LieBialgHom R L M) : (LieBialgHom.id R M).comp f = f := ext fun _ ↦ rfl
 
 /-- Associativity of composition of `LieBialgHom`s. -/
@@ -315,20 +328,27 @@ attribute [coe] LieBialgEquiv.toLieBialgHom LieBialgEquiv.toLieEquiv LieBialgEqu
 
 /-- Coercion from `LieBialgEquiv R L M` to `LieBialgHom R L M`. -/
 instance instCoeToLieBialgHom : Coe (LieBialgEquiv R L M) (LieBialgHom R L M) := ⟨toLieBialgHom⟩
+
 /-- Coercion from `LieBialgEquiv R L M` to `L ≃ₗ⁅R⁆ M`. -/
 instance instCoeToLieEquiv : CoeOut (LieBialgEquiv R L M) (L ≃ₗ⁅R⁆ M) := ⟨toLieEquiv⟩
+
 /-- Coercion from `LieBialgEquiv R L M` to `L ≃ₗ⁅R⁆ᶜ M`. -/
 instance instCoeToLieCoalgEquiv : CoeOut (LieBialgEquiv R L M) (L ≃ₗ⁅R⁆ᶜ M) := ⟨toLieCoalgEquiv⟩
 
 @[simp, norm_cast] theorem coe_toLieBialgHom (e : LieBialgEquiv R L M) :
     ⇑(e : LieBialgHom R L M) = e := by rfl
+
 @[simp, norm_cast] theorem coe_toLieEquiv (e : LieBialgEquiv R L M) : ⇑(e : L ≃ₗ⁅R⁆ M) = e := by rfl
+
 @[simp, norm_cast] theorem coe_toLieCoalgEquiv (e : LieBialgEquiv R L M) :
     ⇑(e : L ≃ₗ⁅R⁆ᶜ M) = e := by rfl
+
 @[ext] theorem ext {e₁ e₂ : LieBialgEquiv R L M} (h : ∀ x : L, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem map_lie (e : LieBialgEquiv R L M) (x y : L) : e ⁅x, y⁆ = ⁅e x, e y⁆ :=
   e.map_lie'
+
 @[simp, grind =] theorem map_cobracket (e : LieBialgEquiv R L M) (x : L) :
     LieCoalgebra.cobracket (e x) =
       TensorProduct.map e.toLinearEquiv.toLinearMap e.toLinearEquiv.toLinearMap
@@ -347,6 +367,7 @@ def ofLieEquiv (e : L ≃ₗ⁅R⁆ M)
 
 /-- Underlying `LieEquiv` of `LieBialgEquiv.ofLieEquiv`. -/
 theorem ofLieEquiv_def (e : L ≃ₗ⁅R⁆ M) (he) : (ofLieEquiv e he).toLieEquiv = e := by rfl
+
 @[simp, grind =] theorem ofLieEquiv_apply (e : L ≃ₗ⁅R⁆ M) (he) (x : L) :
     ofLieEquiv e he x = e x := by rfl
 
@@ -371,6 +392,7 @@ variable (R L) in
   right_inv _ := rfl
 
 @[simp, grind =] theorem refl_apply (x : L) : refl R L x = x := by rfl
+
 @[simp] theorem refl_toLieBialgHom : (refl R L : LieBialgHom R L L) = LieBialgHom.id R L := by rfl
 
 /-- Inverse of an `R`-Lie bialgebra equivalence `e`. -/
@@ -391,9 +413,12 @@ variable (R L) in
 
 @[simp, grind =] theorem symm_apply_apply (e : LieBialgEquiv R L M) (x : L) : e.symm (e x) = x :=
   e.left_inv x
+
 @[simp, grind =] theorem apply_symm_apply (e : LieBialgEquiv R L M) (y : M) : e (e.symm y) = y :=
   e.right_inv y
+
 @[simp] theorem symm_symm (e : LieBialgEquiv R L M) : e.symm.symm = e := ext fun _ ↦ rfl
+
 @[simp, grind =] theorem ofLieEquiv_symm_apply (e : L ≃ₗ⁅R⁆ M) (he) (y : M) :
     (ofLieEquiv e he).symm y = e.symm y := by rfl
 
@@ -406,8 +431,10 @@ variable (R L) in
 
 @[simp, grind =] theorem trans_apply (e₁ : LieBialgEquiv R L M) (e₂ : LieBialgEquiv R M N) (x : L) :
     e₁.trans e₂ x = e₂ (e₁ x) := by rfl
+
 @[simp] theorem self_trans_symm (e : LieBialgEquiv R L M) : e.trans e.symm = refl R L :=
   ext fun x ↦ e.symm_apply_apply x
+
 @[simp] theorem symm_trans_self (e : LieBialgEquiv R L M) : e.symm.trans e = refl R M :=
   ext fun y ↦ e.apply_symm_apply y
 
@@ -739,14 +766,19 @@ theorem rMatrixSharp_def (r : L ⊗[R] L) (α : Module.Dual R L) :
 
 @[simp, grind =] theorem rMatrixSharp_tmul (a b : L) (α : Module.Dual R L) :
     rMatrixSharp (a ⊗ₜ[R] b) α = α a • b := by simp [rMatrixSharp_def]
+
 @[simp, grind =] theorem rMatrixSharp_zero : rMatrixSharp (0 : L ⊗[R] L) = 0 := by
   ext α; simp [rMatrixSharp_def]
+
 @[simp, grind =] theorem rMatrixSharp_add (r s : L ⊗[R] L) :
     rMatrixSharp (r + s) = rMatrixSharp r + rMatrixSharp s := by ext α; simp [rMatrixSharp_def]
+
 @[simp, grind =] theorem rMatrixSharp_smul (c : R) (r : L ⊗[R] L) :
     rMatrixSharp (c • r) = c • rMatrixSharp r := by ext α; simp [rMatrixSharp_def]
+
 @[simp, grind =] theorem rMatrixSharp_neg (r : L ⊗[R] L) :
     rMatrixSharp (-r) = -rMatrixSharp r := by ext α; simp [rMatrixSharp_def]
+
 @[simp] theorem rMatrixSharp_sub (r s : L ⊗[R] L) :
     rMatrixSharp (r - s) = rMatrixSharp r - rMatrixSharp s := by simp [sub_eq_add_neg]
 

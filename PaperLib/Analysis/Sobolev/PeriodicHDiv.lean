@@ -100,14 +100,19 @@ def toRectTorus {d : ℕ} (L : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
 /-- Unapplied formula for `PeriodicHDiv.toRectTorus`. -/
 theorem toRectTorus_def {d : ℕ} (L : Fin d → ℝ) :
     toRectTorus L = fun x i ↦ (x.ofLp i : AddCircle (L i)) := by rfl
+
 @[simp] theorem toRectTorus_apply {d : ℕ} (L : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d))
     (i : Fin d) : toRectTorus L x i = (x.ofLp i : AddCircle (L i)) := by rfl
+
 @[simp] theorem toRectTorus_zero {d : ℕ} (L : Fin d → ℝ) : toRectTorus L 0 = 0 := by ext i; simp
+
 @[simp] theorem toRectTorus_add {d : ℕ} (L : Fin d → ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     toRectTorus L (x + y) = toRectTorus L x + toRectTorus L y := by
   ext i; simp [QuotientAddGroup.mk_add]
+
 @[simp] theorem toRectTorus_neg {d : ℕ} (L : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     toRectTorus L (-x) = -toRectTorus L x := by ext i; simp
+
 @[simp] theorem toRectTorus_sub {d : ℕ} (L : Fin d → ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     toRectTorus L (x - y) = toRectTorus L x - toRectTorus L y := by ext i; simp [sub_eq_add_neg]
 
@@ -154,6 +159,7 @@ def IsSmoothPeriodic (L : Fin d → ℝ) (f : RectTorus d L → F) : Prop :=
 /-- Definitional formula for `PeriodicHDiv.IsSmoothPeriodic`. -/
 theorem isSmoothPeriodic_def (L : Fin d → ℝ) (f : RectTorus d L → F) :
     IsSmoothPeriodic L f = ContDiff ℝ (⊤ : ℕ∞) (f ∘ toRectTorus L) := by rfl
+
 @[simp] theorem isSmoothPeriodic_iff {L : Fin d → ℝ} {f : RectTorus d L → F} :
     IsSmoothPeriodic L f ↔ ContDiff ℝ (⊤ : ℕ∞) (f ∘ toRectTorus L) := by rfl
 
@@ -415,16 +421,22 @@ theorem valueL_def : valueL (d := d) (L := L) =
 
 /-- Evaluation formula for `PeriodicHDiv.value` via `valueL`. -/
 theorem value_def (u : Space d L) : value u = valueL u := by rfl
+
 @[simp] theorem valueL_apply (u : Space d L) : valueL u = value u := by rfl
 
 /-- `PeriodicHDiv.value` is the first component of the underlying ambient $L^2$ jet. -/
 theorem value_coe (u : Space d L) : value u = WithLp.fst (u : JetLp d L) := by rfl
+
 @[simp] theorem value_zero : value (0 : Space d L) = 0 := map_zero valueL
+
 @[simp] theorem value_add (u v : Space d L) : value (u + v) = value u + value v :=
   map_add valueL u v
+
 @[simp] theorem value_neg (u : Space d L) : value (-u) = -value u := map_neg valueL u
+
 @[simp] theorem value_sub (u v : Space d L) : value (u - v) = value u - value v :=
   map_sub valueL u v
+
 @[simp] theorem value_smul (c : ℝ) (u : Space d L) : value (c • u) = c • value u :=
   map_smul valueL c u
 
@@ -446,14 +458,20 @@ theorem divL_def : divL (d := d) (L := L) =
 
 /-- Evaluation formula for `PeriodicHDiv.div` via `divL`. -/
 theorem div_def (u : Space d L) : div u = divL u := by rfl
+
 @[simp] theorem divL_apply (u : Space d L) : divL u = div u := by rfl
 
 /-- `PeriodicHDiv.div` is the second component of the underlying ambient $L^2$ jet. -/
 theorem div_coe (u : Space d L) : div u = WithLp.snd (u : JetLp d L) := by rfl
+
 @[simp] theorem div_zero : div (0 : Space d L) = 0 := map_zero divL
+
 @[simp] theorem div_add (u v : Space d L) : div (u + v) = div u + div v := map_add divL u v
+
 @[simp] theorem div_neg (u : Space d L) : div (-u) = -div u := map_neg divL u
+
 @[simp] theorem div_sub (u v : Space d L) : div (u - v) = div u - div v := map_sub divL u v
+
 @[simp] theorem div_smul (c : ℝ) (u : Space d L) : div (c • u) = c • div u := map_smul divL c u
 
 /-- Construct an element of $H(\mathrm{div}; \mathbb{T}^d_L)$ from an $L^2$ vector field `u`, an

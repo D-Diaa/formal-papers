@@ -48,7 +48,7 @@ namespace LinearPMap
 
 open TauCeti TauCeti.Complexification
 
-/-! ### 1. Conjugation symmetry and real rectangle Riesz projections -/
+/-! ## Conjugation symmetry and real rectangle Riesz projections -/
 
 section RealRieszProjection
 

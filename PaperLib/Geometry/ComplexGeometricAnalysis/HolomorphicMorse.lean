@@ -145,6 +145,7 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensi
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
 
 private def tangentToModel {x : M} (v : TangentSpace 𝓘(ℝ, E) x) : E := v
+
 private def modelToTangent {x : M} (v : E) : TangentSpace 𝓘(ℝ, E) x := v
 
 omit [FiniteDimensional ℂ E] in

@@ -90,142 +90,191 @@ variable {A : Type*} [CStarAlgebra A]
 instance instSetLike : SetLike (OperatorSubsystem A) A where
   coe E := (E.carrier : Set A)
   coe_injective E F h := by cases E; cases F; congr; exact SetLike.coe_injective h
+
 /-- `AddSubgroupClass` instance on `OperatorSubsystem A`. -/
 instance instAddSubgroupClass : AddSubgroupClass (OperatorSubsystem A) A where
   add_mem {E _ _} hx hy := E.carrier.add_mem hx hy
   zero_mem E := E.carrier.zero_mem
   neg_mem {E _} hx := E.carrier.neg_mem hx
+
 /-- `SMulMemClass` instance for complex scalars on `OperatorSubsystem A`. -/
 instance instSMulMemClass : SMulMemClass (OperatorSubsystem A) ℂ A where
   smul_mem {E} c _ hx := E.carrier.smul_mem c hx
+
 /-- `OneMemClass` instance on `OperatorSubsystem A`. -/
 instance instOneMemClass : OneMemClass (OperatorSubsystem A) A where
   one_mem E := E.one_mem'
+
 /-- `StarMemClass` instance on `OperatorSubsystem A`. -/
 instance instStarMemClass : StarMemClass (OperatorSubsystem A) A where
   star_mem {E _} hx := E.star_mem' hx
+
 @[simp, grind =] theorem mem_carrier {E : OperatorSubsystem A} {x : A} :
     x ∈ E.carrier ↔ x ∈ E := Iff.rfl
+
 /-- Every `OperatorSubsystem A` has underlying submodule satisfying
 `PaperLib.Submodule.IsOperatorSystem`. -/
 theorem isOperatorSystem (E : OperatorSubsystem A) :
     PaperLib.Submodule.IsOperatorSystem E.carrier :=
   ⟨E.one_mem', fun _ hx ↦ E.star_mem' hx⟩
+
 /-- Extensionality for operator subsystems in terms of element membership. -/
 @[ext] theorem ext {E F : OperatorSubsystem A} (h : ∀ x : A, x ∈ E ↔ x ∈ F) : E = F :=
   SetLike.ext h
+
 /-- Real scalar multiplication preserves membership in `E : OperatorSubsystem A`. -/
 theorem real_smul_mem (E : OperatorSubsystem A) (r : ℝ) {x : A} (hx : x ∈ E) : r • x ∈ E := by
   rw [← Complex.coe_smul]; exact E.carrier.smul_mem (r : ℂ) hx
+
 /-- The underlying `ℂ`-linear inclusion `E →ₗ[ℂ] A`. -/
 def subtype (E : OperatorSubsystem A) : E →ₗ[ℂ] A :=
   { toFun := fun x ↦ x.1, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 theorem subtype_def (E : OperatorSubsystem A) : (E.subtype : E → A) = Subtype.val := rfl
+
 @[simp, grind =] theorem subtype_apply (E : OperatorSubsystem A) (x : E) :
     E.subtype x = (x : A) := rfl
+
 /-- `E.subtype` is injective. -/
 theorem subtype_injective (E : OperatorSubsystem A) : Function.Injective E.subtype :=
   Subtype.coe_injective
+
 @[simp] theorem coe_one (E : OperatorSubsystem A) : ((1 : E) : A) = 1 := rfl
+
 @[simp] theorem coe_star (E : OperatorSubsystem A) (x : E) : ((star x : E) : A) = star (x : A) :=
   rfl
+
 @[simp] theorem subtype_one (E : OperatorSubsystem A) : E.subtype 1 = 1 := rfl
+
 @[simp] theorem subtype_star (E : OperatorSubsystem A) (x : E) :
     E.subtype (star x) = star (E.subtype x) := rfl
+
 /-- Real part `ℜ (x : A)` of an element `x ∈ E` belongs to `E`. -/
 theorem realPart_mem (E : OperatorSubsystem A) {x : A} (hx : x ∈ E) : (ℜ x : A) ∈ E := by
   rw [realPart_apply_coe]; exact E.real_smul_mem (2 : ℝ)⁻¹ (add_mem hx (star_mem hx))
+
 /-- Imaginary part `ℑ (x : A)` of an element `x ∈ E` belongs to `E`. -/
 theorem imaginaryPart_mem (E : OperatorSubsystem A) {x : A} (hx : x ∈ E) : (ℑ x : A) ∈ E := by
   rw [imaginaryPart_apply_coe]
   exact E.carrier.smul_mem (-Complex.I) (E.real_smul_mem (2 : ℝ)⁻¹ (sub_mem hx (star_mem hx)))
+
 /-- `NormedAddCommGroup` structure on `E : OperatorSubsystem A` induced from `A`. -/
 instance instNormedAddCommGroup (E : OperatorSubsystem A) : NormedAddCommGroup E :=
   inferInstanceAs (NormedAddCommGroup E.carrier)
+
 /-- `NormedSpace ℂ` structure on `E : OperatorSubsystem A` induced from `A`. -/
 instance instNormedSpace (E : OperatorSubsystem A) : NormedSpace ℂ E :=
   inferInstanceAs (NormedSpace ℂ E.carrier)
+
 /-- `OperatorSpace ℂ` structure on `E : OperatorSubsystem A`, inheriting
 `Submodule.instOperatorSpace` on `E.carrier`. -/
 instance instOperatorSpace [OperatorSpace ℂ A] (E : OperatorSubsystem A) : OperatorSpace ℂ E :=
   inferInstanceAs (OperatorSpace ℂ E.carrier)
+
 @[simp] theorem matrixNorm_apply [OperatorSpace ℂ A] (E : OperatorSubsystem A) (m n : ℕ)
     (x : Matrix (Fin m) (Fin n) E) :
     OperatorSpace.matrixNorm ℂ m n x = OperatorSpace.matrixNorm ℂ m n (x.map E.subtype) := rfl
+
 theorem norm_coe (E : OperatorSubsystem A) (x : E) : ‖(x : A)‖ = ‖x‖ := rfl
+
 /-- Continuous linear inclusion `E →L[ℂ] A`. -/
 def subtypeCLM (E : OperatorSubsystem A) : E →L[ℂ] A :=
   E.subtype.mkContinuous 1 fun x ↦ by rw [one_mul, subtype_apply, norm_coe]
+
 theorem subtypeCLM_def (E : OperatorSubsystem A) : (E.subtypeCLM : E →ₗ[ℂ] A) = E.subtype := rfl
+
 @[simp, grind =] theorem subtypeCLM_apply (E : OperatorSubsystem A) (x : E) :
     E.subtypeCLM x = (x : A) := rfl
+
 /-- The entire ambient C⋆-algebra `A` viewed as an `OperatorSubsystem A`. -/
 def top : OperatorSubsystem A := { carrier := ⊤, one_mem' := trivial, star_mem' := fun _ ↦ trivial }
+
 /-- `Top` instance on `OperatorSubsystem A`. -/
 instance instTop : Top (OperatorSubsystem A) := ⟨top⟩
+
 @[simp] theorem mem_top (x : A) : x ∈ (⊤ : OperatorSubsystem A) := trivial
+
 @[simp] theorem carrier_top : (⊤ : OperatorSubsystem A).carrier = ⊤ := rfl
+
 variable (A) in
 /-- Canonical `ℂ`-linear equivalence between `A` and `(⊤ : OperatorSubsystem A)`. -/
 def topEquiv : A ≃ₗ[ℂ] (⊤ : OperatorSubsystem A) :=
   { toFun := fun a ↦ ⟨a, trivial⟩, invFun := fun x ↦ x.1
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem coe_topEquiv (a : A) :
     ((topEquiv A a : (⊤ : OperatorSubsystem A)) : A) = a := rfl
+
 @[simp, grind =] theorem topEquiv_symm_apply (x : (⊤ : OperatorSubsystem A)) :
     (topEquiv A).symm x = (x : A) := rfl
+
 /-- The inclusion `E ↪ ⊤` into the ambient C⋆-algebra. -/
 def subtypeToTop (E : OperatorSubsystem A) : E →ₗ[ℂ] (⊤ : OperatorSubsystem A) :=
   (topEquiv A).toLinearMap.comp E.subtype
+
 @[simp, grind =] theorem coe_subtypeToTop (E : OperatorSubsystem A) (x : E) :
     (E.subtypeToTop x : A) = (x : A) := rfl
+
 /-- Lift a linear map `φ : A →ₗ[ℂ] B` to a linear map `(⊤ : OperatorSubsystem A) →ₗ[ℂ]
 (⊤ : OperatorSubsystem B)`. -/
 def mapTop {B : Type*} [CStarAlgebra B] (φ : A →ₗ[ℂ] B) :
     (⊤ : OperatorSubsystem A) →ₗ[ℂ] (⊤ : OperatorSubsystem B) :=
   ((topEquiv B).toLinearMap.comp φ).comp (topEquiv A).symm.toLinearMap
+
 @[simp, grind =] theorem coe_mapTop {B : Type*} [CStarAlgebra B] (φ : A →ₗ[ℂ] B)
     (x : (⊤ : OperatorSubsystem A)) : (mapTop φ x : B) = φ (x : A) := rfl
+
 /-- View any unital `StarSubalgebra ℂ A` as an `OperatorSubsystem A`. -/
 def ofStarSubalgebra (S : StarSubalgebra ℂ A) : OperatorSubsystem A :=
   { carrier := S.toSubmodule, one_mem' := S.one_mem
     star_mem' := fun hx ↦ StarMemClass.star_mem (s := S) hx }
+
 @[simp, grind =] theorem mem_ofStarSubalgebra (S : StarSubalgebra ℂ A) (x : A) :
     x ∈ ofStarSubalgebra S ↔ x ∈ S := Iff.rfl
+
 /-- The C⋆-subalgebra of `A` generated by `E : OperatorSubsystem A`: the norm closure of
 `StarAlgebra.adjoin ℂ (E : Set A)`. -/
 def cstarClosure (E : OperatorSubsystem A) : StarSubalgebra ℂ A :=
   (StarAlgebra.adjoin ℂ (E : Set A)).topologicalClosure
+
 theorem cstarClosure_def (E : OperatorSubsystem A) :
     E.cstarClosure = (StarAlgebra.adjoin ℂ (E : Set A)).topologicalClosure := rfl
+
 /-- Every element of `E` belongs to `E.cstarClosure`. -/
 theorem subset_cstarClosure (E : OperatorSubsystem A) : (E : Set A) ⊆ E.cstarClosure :=
   Set.Subset.trans (StarAlgebra.subset_adjoin ℂ (E : Set A))
     (StarSubalgebra.le_topologicalClosure _)
+
 /-- The underlying set of `E.cstarClosure` is closed in `A`. -/
 theorem isClosed_cstarClosure (E : OperatorSubsystem A) : IsClosed (E.cstarClosure : Set A) :=
   StarSubalgebra.isClosed_topologicalClosure _
+
 /-- The generated C⋆-subalgebra `E.cstarClosure` is norm-closed in `A`. -/
 instance instIsClosedCStarClosure (E : OperatorSubsystem A) :
     IsClosed (E.cstarClosure : Set A) :=
   E.isClosed_cstarClosure
+
 /-- The subspace partial order on `E.cstarClosure` makes it a `StarOrderedRing` coinciding with
 its intrinsic C⋆-algebra spectral order. -/
 instance instStarOrderedRingCStarClosure [PartialOrder A] [StarOrderedRing A]
     (E : OperatorSubsystem A) : StarOrderedRing E.cstarClosure :=
   Subtype.starOrderedRing (𝕜 := ℂ) E.cstarClosure
+
 /-- `E.cstarClosure` is the smallest closed `StarSubalgebra ℂ A` containing `E`. -/
 theorem cstarClosure_minimal {E : OperatorSubsystem A} {S : StarSubalgebra ℂ A}
     (hES : (E : Set A) ⊆ S) (hS : IsClosed (S : Set A)) : E.cstarClosure ≤ S :=
   StarSubalgebra.topologicalClosure_minimal (StarAlgebra.adjoin_le hES) hS
+
 /-- If `StarAlgebra.adjoin ℂ (E : Set A) = ⊤`, then `E.cstarClosure = ⊤`. -/
 theorem cstarClosure_eq_top_of_adjoin_eq_top {E : OperatorSubsystem A}
     (h : StarAlgebra.adjoin ℂ (E : Set A) = ⊤) : E.cstarClosure = ⊤ :=
   top_unique fun _ _ ↦ StarSubalgebra.le_topologicalClosure _ (h.symm ▸ trivial)
+
 @[simp] theorem cstarClosure_top : (⊤ : OperatorSubsystem A).cstarClosure = ⊤ :=
   cstarClosure_eq_top_of_adjoin_eq_top
     (top_unique fun _ _ ↦ StarAlgebra.subset_adjoin ℂ ((⊤ : OperatorSubsystem A) : Set A) trivial)
+
 /-- Matrix amplification `M_n(E)` of an operator subsystem `E : OperatorSubsystem A` inside
 `CStarMatrix n n A`. -/
 def matrixSubsystem (n : Type*) [Fintype n] [DecidableEq n]
@@ -239,16 +288,21 @@ def matrixSubsystem (n : Type*) [Fintype n] [DecidableEq n]
   one_mem' := fun i j ↦ by
     change (if i = j then (1 : A) else 0) ∈ E; split_ifs <;> simp [one_mem, zero_mem]
   star_mem' := fun hM i j ↦ by simpa [CStarMatrix.star_apply] using star_mem (hM j i)
+
 @[simp, grind =] theorem mem_matrixSubsystem {n : Type*} [Fintype n] [DecidableEq n]
     [PartialOrder A] [StarOrderedRing A] {E : OperatorSubsystem A} {M : CStarMatrix n n A} :
     M ∈ E.matrixSubsystem n ↔ ∀ i j, M i j ∈ E := Iff.rfl
+
 /-- A `ℂ`-linear map between concrete operator subsystems is *unital* if it maps `1` to `1`. -/
 def IsUnital {B : Type*} [CStarAlgebra B] {E : OperatorSubsystem A} {F : OperatorSubsystem B}
     (φ : E →ₗ[ℂ] F) : Prop := φ 1 = 1
+
 theorem isUnital_def {B : Type*} [CStarAlgebra B] {E : OperatorSubsystem A}
     {F : OperatorSubsystem B} (φ : E →ₗ[ℂ] F) : IsUnital φ = (φ 1 = 1) := rfl
+
 @[simp, grind =] theorem isUnital_iff {B : Type*} [CStarAlgebra B] {E : OperatorSubsystem A}
     {F : OperatorSubsystem B} {φ : E →ₗ[ℂ] F} : IsUnital φ ↔ φ 1 = 1 := Iff.rfl
+
 /-- `E.subtypeToTop` is unital. -/
 theorem isUnital_subtypeToTop (E : OperatorSubsystem A) : IsUnital E.subtypeToTop := rfl
 
@@ -261,18 +315,23 @@ variable {A : Type*} [CStarAlgebra A] [PartialOrder A]
 
 /-- Partial order on `E : OperatorSubsystem A` inherited from `A` via `Subtype.partialOrder`. -/
 instance instPartialOrder (E : OperatorSubsystem A) : PartialOrder E := Subtype.partialOrder _
+
 @[grind =] theorem le_iff_coe_le {E : OperatorSubsystem A} {x y : E} :
     x ≤ y ↔ (x : A) ≤ (y : A) := Iff.rfl
+
 @[grind =] theorem nonneg_iff_coe_nonneg {E : OperatorSubsystem A} {x : E} :
     0 ≤ x ↔ 0 ≤ (x : A) := Iff.rfl
+
 /-- A `ℂ`-linear map between concrete operator subsystems is *positive* if it maps positive
 elements to positive elements. -/
 def IsPositive {B : Type*} [CStarAlgebra B] [PartialOrder B] {E : OperatorSubsystem A}
     {F : OperatorSubsystem B} (φ : E →ₗ[ℂ] F) : Prop :=
   ∀ x : E, 0 ≤ (x : A) → 0 ≤ (φ x : B)
+
 theorem isPositive_def {B : Type*} [CStarAlgebra B] [PartialOrder B] {E : OperatorSubsystem A}
     {F : OperatorSubsystem B} (φ : E →ₗ[ℂ] F) :
     IsPositive φ = ∀ x : E, 0 ≤ (x : A) → 0 ≤ (φ x : B) := rfl
+
 @[simp, grind =] theorem isPositive_iff {B : Type*} [CStarAlgebra B] [PartialOrder B]
     {E : OperatorSubsystem A} {F : OperatorSubsystem B} {φ : E →ₗ[ℂ] F} :
     IsPositive φ ↔ ∀ x : E, 0 ≤ (x : A) → 0 ≤ (φ x : B) := Iff.rfl
@@ -289,36 +348,44 @@ def IsCompletelyPositive {E : OperatorSubsystem A} {F : OperatorSubsystem B}
     (φ : E →ₗ[ℂ] F) : Prop :=
   ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) E),
     0 ≤ M.map E.subtype → 0 ≤ (M.map φ).map F.subtype
+
 theorem isCompletelyPositive_def {E : OperatorSubsystem A} {F : OperatorSubsystem B}
     (φ : E →ₗ[ℂ] F) :
     IsCompletelyPositive φ = ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) E),
       0 ≤ M.map E.subtype → 0 ≤ (M.map φ).map F.subtype := rfl
+
 @[simp, grind =] theorem isCompletelyPositive_iff {E : OperatorSubsystem A}
     {F : OperatorSubsystem B} {φ : E →ₗ[ℂ] F} :
     IsCompletelyPositive φ ↔ ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) E),
       0 ≤ M.map E.subtype → 0 ≤ (M.map φ).map F.subtype := Iff.rfl
+
 /-- A `ℂ`-linear map between concrete operator subsystems is a *complete order embedding* if every
 `k × k` matrix amplification both preserves and reflects positivity. -/
 def IsCompleteOrderEmbedding {E : OperatorSubsystem A} {F : OperatorSubsystem B}
     (φ : E →ₗ[ℂ] F) : Prop :=
   ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) E),
     0 ≤ M.map E.subtype ↔ 0 ≤ (M.map φ).map F.subtype
+
 theorem isCompleteOrderEmbedding_def {E : OperatorSubsystem A} {F : OperatorSubsystem B}
     (φ : E →ₗ[ℂ] F) :
     IsCompleteOrderEmbedding φ = ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) E),
       0 ≤ M.map E.subtype ↔ 0 ≤ (M.map φ).map F.subtype := rfl
+
 @[simp, grind =] theorem isCompleteOrderEmbedding_iff {E : OperatorSubsystem A}
     {F : OperatorSubsystem B} {φ : E →ₗ[ℂ] F} :
     IsCompleteOrderEmbedding φ ↔ ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) E),
       0 ≤ M.map E.subtype ↔ 0 ≤ (M.map φ).map F.subtype := Iff.rfl
+
 /-- A `ℂ`-linear map between concrete operator subsystems is a *complete order isomorphism* if it
 is a surjective complete order embedding. -/
 def IsCompleteOrderIso {E : OperatorSubsystem A} {F : OperatorSubsystem B}
     (φ : E →ₗ[ℂ] F) : Prop :=
   IsCompleteOrderEmbedding φ ∧ Function.Surjective φ
+
 theorem isCompleteOrderIso_def {E : OperatorSubsystem A} {F : OperatorSubsystem B}
     (φ : E →ₗ[ℂ] F) :
     IsCompleteOrderIso φ = (IsCompleteOrderEmbedding φ ∧ Function.Surjective φ) := rfl
+
 @[simp, grind =] theorem isCompleteOrderIso_iff {E : OperatorSubsystem A}
     {F : OperatorSubsystem B} {φ : E →ₗ[ℂ] F} :
     IsCompleteOrderIso φ ↔ IsCompleteOrderEmbedding φ ∧ Function.Surjective φ := Iff.rfl
@@ -488,8 +555,10 @@ variable {A : Type*} [CStarAlgebra A] [PartialOrder A]
 weak-* continuous functionals `φ : WeakDual ℂ E` with `φ 1 = 1` and `0 ≤ φ x` for `0 ≤ (x : A)`. -/
 def stateSpace (E : OperatorSubsystem A) : Set (WeakDual ℂ E) :=
   { φ | φ 1 = 1 ∧ ∀ x : E, 0 ≤ (x : A) → 0 ≤ φ x }
+
 theorem stateSpace_def (E : OperatorSubsystem A) :
     E.stateSpace = { φ : WeakDual ℂ E | φ 1 = 1 ∧ ∀ x : E, 0 ≤ (x : A) → 0 ≤ φ x } := rfl
+
 @[simp, grind =] theorem mem_stateSpace_iff {E : OperatorSubsystem A} {φ : WeakDual ℂ E} :
     φ ∈ E.stateSpace ↔ φ 1 = 1 ∧ ∀ x : E, 0 ≤ (x : A) → 0 ≤ φ x := Iff.rfl
 
@@ -955,9 +1024,11 @@ variable {C : Type v} [CStarAlgebra C] [PartialOrder C] [StarOrderedRing C]
 def IsCStarExtension (E : OperatorSubsystem A) (ι : E →ₗ[ℂ] (⊤ : OperatorSubsystem C)) : Prop :=
   IsUnital ι ∧ IsCompleteOrderEmbedding ι ∧
     (StarAlgebra.adjoin ℂ (Set.range fun x : E ↦ (ι x : C))).topologicalClosure = ⊤
+
 theorem isCStarExtension_def (E : OperatorSubsystem A) (ι : E →ₗ[ℂ] (⊤ : OperatorSubsystem C)) :
     IsCStarExtension E ι = (IsUnital ι ∧ IsCompleteOrderEmbedding ι ∧
       (StarAlgebra.adjoin ℂ (Set.range fun x : E ↦ (ι x : C))).topologicalClosure = ⊤) := rfl
+
 @[simp, grind =] theorem isCStarExtension_iff {E : OperatorSubsystem A}
     {ι : E →ₗ[ℂ] (⊤ : OperatorSubsystem C)} :
     IsCStarExtension E ι ↔ IsUnital ι ∧ IsCompleteOrderEmbedding ι ∧
@@ -972,12 +1043,14 @@ def IsCStarEnvelope (E : OperatorSubsystem A) (ι : E →ₗ[ℂ] (⊤ : Operato
       (φ : C →CP B), φ 1 = 1 →
       IsCompleteOrderEmbedding ((mapTop (φ : C →ₗ[ℂ] B)).comp ι) →
       IsCompleteOrderEmbedding (mapTop (φ : C →ₗ[ℂ] B))
+
 theorem isCStarEnvelope_def (E : OperatorSubsystem A) (ι : E →ₗ[ℂ] (⊤ : OperatorSubsystem C)) :
     IsCStarEnvelope.{u, v, w} E ι = (IsCStarExtension E ι ∧
       ∀ (B : Type w) [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
         (φ : C →CP B), φ 1 = 1 →
         IsCompleteOrderEmbedding ((mapTop (φ : C →ₗ[ℂ] B)).comp ι) →
         IsCompleteOrderEmbedding (mapTop (φ : C →ₗ[ℂ] B))) := rfl
+
 @[simp, grind =] theorem isCStarEnvelope_iff {E : OperatorSubsystem A}
     {ι : E →ₗ[ℂ] (⊤ : OperatorSubsystem C)} :
     IsCStarEnvelope.{u, v, w} E ι ↔ IsCStarExtension E ι ∧
@@ -1127,35 +1200,44 @@ variable {A : Type*} [CStarAlgebra A]
 
 /-- The `n`-fold multiplication span `E^{∘ n}` of `E : OperatorSubsystem A` (`E.carrier ^ n`). -/
 def spanMul (E : OperatorSubsystem A) (n : ℕ) : Submodule ℂ A := E.carrier ^ n
+
 theorem spanMul_def (E : OperatorSubsystem A) (n : ℕ) : E.spanMul n = E.carrier ^ n := rfl
+
 @[simp, grind =] theorem spanMul_zero (E : OperatorSubsystem A) :
     E.spanMul 0 = Submodule.span ℂ {(1 : A)} := by
   rw [spanMul_def, Submodule.pow_zero, Submodule.one_eq_span]
+
 @[simp, grind =] theorem spanMul_one (E : OperatorSubsystem A) :
     E.spanMul 1 = E.carrier := Submodule.pow_one _
+
 /-- Recursive step `E^{∘ (n + 1)} = E^{∘ n} * E`. -/
 theorem spanMul_succ (E : OperatorSubsystem A) (n : ℕ) :
     E.spanMul (n + 1) = E.spanMul n * E.carrier := rfl
+
 /-- Additivity of multiplication spans: `E^{∘ (m + n)} = E^{∘ m} * E^{∘ n}`. -/
 theorem spanMul_add (E : OperatorSubsystem A) (m n : ℕ) :
     E.spanMul (m + n) = E.spanMul m * E.spanMul n := by
   rcases eq_or_ne n 0 with rfl | hn
   · simp [spanMul_def]
   · exact Submodule.pow_add E.carrier hn
+
 /-- `1` belongs to `E.spanMul n` for every `n : ℕ`. -/
 theorem one_mem_spanMul (E : OperatorSubsystem A) (n : ℕ) : (1 : A) ∈ E.spanMul n := by
   induction n with
   | zero => rw [spanMul_zero]; exact Submodule.subset_span (Set.mem_singleton 1)
   | succ n ih => rw [spanMul_succ]; simpa only [mul_one] using Submodule.mul_mem_mul ih E.one_mem'
+
 /-- Products of elements in `E.spanMul m` and `E.spanMul n` lie in `E.spanMul (m + n)`. -/
 theorem mul_mem_spanMul {E : OperatorSubsystem A} {m n : ℕ} {x y : A}
     (hx : x ∈ E.spanMul m) (hy : y ∈ E.spanMul n) : x * y ∈ E.spanMul (m + n) := by
   rw [spanMul_add]; exact Submodule.mul_mem_mul hx hy
+
 /-- Monotonicity of multiplication spans: `m ≤ n → E.spanMul m ≤ E.spanMul n`. -/
 theorem spanMul_mono (E : OperatorSubsystem A) {m n : ℕ} (h : m ≤ n) :
     E.spanMul m ≤ E.spanMul n := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
   exact fun _ hx ↦ by simpa only [mul_one] using mul_mem_spanMul hx (E.one_mem_spanMul k)
+
 /-- Every multiplication span `E.spanMul n` is contained in `StarAlgebra.adjoin ℂ (E : Set A)`. -/
 theorem spanMul_le_adjoin (E : OperatorSubsystem A) (n : ℕ) :
     E.spanMul n ≤ (StarAlgebra.adjoin ℂ (E : Set A)).toSubmodule := by
@@ -1167,25 +1249,31 @@ theorem spanMul_le_adjoin (E : OperatorSubsystem A) (n : ℕ) :
     rw [spanMul_succ, Submodule.mul_le]
     exact fun _ hx _ hy ↦ (StarAlgebra.adjoin ℂ (E : Set A)).mul_mem (ih hx)
       (StarAlgebra.subset_adjoin ℂ (E : Set A) hy)
+
 /-- If some `E.spanMul n = ⊤`, then `E` generates `A` as a `⋆`-algebra. -/
 theorem adjoin_eq_top_of_spanMul_eq_top {E : OperatorSubsystem A} {n : ℕ}
     (h : E.spanMul n = ⊤) : StarAlgebra.adjoin ℂ (E : Set A) = ⊤ :=
   top_unique fun _ _ ↦ E.spanMul_le_adjoin n (h.symm ▸ trivial)
+
 /-- The **propagation number** `prop(E) : ℕ∞` of `E`: the smallest positive integer `n ≥ 1` such
 that `E^{∘ n}` is closed under multiplication, or `⊤` if none exists. -/
 def propagationNumber (E : OperatorSubsystem A) : ℕ∞ :=
   sInf { m : ℕ∞ | ∃ n : ℕ, 1 ≤ n ∧ (n : ℕ∞) = m ∧ E.spanMul n * E.spanMul n ≤ E.spanMul n }
+
 theorem propagationNumber_def (E : OperatorSubsystem A) :
     E.propagationNumber =
       sInf { m : ℕ∞ | ∃ n : ℕ, 1 ≤ n ∧ (n : ℕ∞) = m ∧ E.spanMul n * E.spanMul n ≤ E.spanMul n } :=
   rfl
+
 /-- Every operator subsystem has propagation number at least `1`. -/
 theorem one_le_propagationNumber (E : OperatorSubsystem A) : 1 ≤ E.propagationNumber :=
   le_sInf fun _ ⟨n, hn, hm, _⟩ ↦ hm ▸ (by exact_mod_cast hn)
+
 /-- If `1 ≤ n` and `E.spanMul n` is closed under multiplication, then `E.propagationNumber ≤ n`. -/
 theorem propagationNumber_le_of_mul_le {E : OperatorSubsystem A} {n : ℕ} (hn : 1 ≤ n)
     (hmul : E.spanMul n * E.spanMul n ≤ E.spanMul n) : E.propagationNumber ≤ n :=
   sInf_le ⟨n, hn, rfl, hmul⟩
+
 /-- Propagation number equals `1` iff `E^{∘ 2} ≤ E` (equivalently `E` is closed under mul). -/
 theorem propagationNumber_eq_one_iff (E : OperatorSubsystem A) :
     E.propagationNumber = 1 ↔ E.spanMul 2 ≤ E.carrier := by
@@ -1202,17 +1290,21 @@ theorem propagationNumber_eq_one_iff (E : OperatorSubsystem A) :
     rw [← h, propagationNumber_def]; exact csInf_mem hne
   have hn1 : n = 1 := by exact_mod_cast hn
   subst hn1; rwa [h2, spanMul_one] at hmul
+
 /-- Propagation number equals `1` iff `E` is closed under multiplication. -/
 theorem propagationNumber_eq_one_iff_mul_mem (E : OperatorSubsystem A) :
     E.propagationNumber = 1 ↔ ∀ x ∈ E, ∀ y ∈ E, x * y ∈ E := by
   rw [propagationNumber_eq_one_iff, show E.spanMul 2 = E.carrier * E.carrier by
     rw [show (2 : ℕ) = 1 + 1 from rfl, spanMul_add, spanMul_one], Submodule.mul_le]; rfl
+
 @[simp] theorem propagationNumber_top : (⊤ : OperatorSubsystem A).propagationNumber = 1 :=
   (propagationNumber_eq_one_iff ⊤).mpr le_top
+
 /-- If `E.spanMul 2 = ⊤`, then `E.propagationNumber ≤ 2`. -/
 theorem propagationNumber_le_two_of_spanMul_two_eq_top {E : OperatorSubsystem A}
     (h : E.spanMul 2 = ⊤) : E.propagationNumber ≤ 2 :=
   propagationNumber_le_of_mul_le (by norm_num) (h.symm ▸ le_top)
+
 /-- If `E.spanMul 2 = ⊤` and `E.carrier ≠ ⊤`, then `E.propagationNumber = 2`. -/
 theorem propagationNumber_eq_two_of_spanMul_two_eq_top_of_ne_top {E : OperatorSubsystem A}
     (h2 : E.spanMul 2 = ⊤) (hne : E.carrier ≠ ⊤) : E.propagationNumber = 2 := by
@@ -1244,13 +1336,16 @@ def toeplitzFinTwo : OperatorSubsystem (CStarMatrix (Fin 2) (Fin 2) ℂ) where
       smul_mem' := fun c M hM ↦ by change c * M 0 0 = c * M 1 1; rw [hM] }
   one_mem' := rfl
   star_mem' := fun {M} hM ↦ by change star (M 0 0) = star (M 1 1); rw [hM]
+
 @[simp, grind =] theorem mem_toeplitzFinTwo {M : CStarMatrix (Fin 2) (Fin 2) ℂ} :
     M ∈ toeplitzFinTwo ↔ M 0 0 = M 1 1 := Iff.rfl
+
 /-- `toeplitzFinTwo` is a proper subsystem of `CStarMatrix (Fin 2) (Fin 2) ℂ`. -/
 theorem toeplitzFinTwo_carrier_ne_top : toeplitzFinTwo.carrier ≠ ⊤ := fun h ↦ by
   have heq : CStarMatrix.stdBasis (0 : Fin 2) 0 0 0 = CStarMatrix.stdBasis (0 : Fin 2) 0 1 1 :=
     (h.symm ▸ trivial : CStarMatrix.stdBasis (0 : Fin 2) 0 ∈ toeplitzFinTwo.carrier)
   simp at heq
+
 /-- The $2$-fold multiplication span of `toeplitzFinTwo` is all of `M_2(ℂ)`. -/
 theorem spanMul_two_toeplitzFinTwo : toeplitzFinTwo.spanMul 2 = ⊤ := by
   have h01 : CStarMatrix.stdBasis (0 : Fin 2) 1 ∈ toeplitzFinTwo.spanMul 1 := by
@@ -1268,19 +1363,23 @@ theorem spanMul_two_toeplitzFinTwo : toeplitzFinTwo.spanMul 2 = ⊤ := by
   rw [CStarMatrix.matrix_eq_sum_stdBasis M]
   exact Submodule.sum_mem _ fun i _ ↦ Submodule.sum_mem _ fun j _ ↦
     Submodule.smul_mem _ _ (hbasis i j)
+
 /-- Concrete witness: the $2 \times 2$ Toeplitz subsystem has propagation number `2`. -/
 theorem propagationNumber_toeplitzFinTwo : toeplitzFinTwo.propagationNumber = 2 :=
   propagationNumber_eq_two_of_spanMul_two_eq_top_of_ne_top spanMul_two_toeplitzFinTwo
     toeplitzFinTwo_carrier_ne_top
+
 /-- Concrete witness: the $2 \times 2$ Toeplitz subsystem has C⋆-envelope `M_2(ℂ)`. -/
 theorem isCStarEnvelope_toeplitzFinTwo.{w} :
     IsCStarEnvelope.{0, 0, w} toeplitzFinTwo toeplitzFinTwo.subtypeToTop :=
   isCStarEnvelope_subtype_cstarMatrix (cstarClosure_eq_top_of_adjoin_eq_top
     (adjoin_eq_top_of_spanMul_eq_top spanMul_two_toeplitzFinTwo))
+
 /-- Concrete witness: the full matrix algebra `⊤` in `M_2(ℂ)` has propagation number `1`. -/
 theorem propagationNumber_top_finTwo :
     (⊤ : OperatorSubsystem (CStarMatrix (Fin 2) (Fin 2) ℂ)).propagationNumber = 1 :=
   propagationNumber_top
+
 /-- Negative witness: `ℂ · 1 ↪ M_2(ℂ)` is not a C⋆-extension. -/
 theorem not_isCStarExtension_bot_finTwo :
     ¬ IsCStarExtension (ofStarSubalgebra (⊥ : StarSubalgebra ℂ (CStarMatrix (Fin 2) (Fin 2) ℂ)))
@@ -1301,6 +1400,7 @@ theorem not_isCStarExtension_bot_finTwo :
     simpa [Algebra.algebraMap_eq_smul_one] using
       congrArg (fun M : CStarMatrix (Fin 2) (Fin 2) ℂ ↦ M 1 1) hc
   exact one_ne_zero (h0.symm.trans h1)
+
 /-- Negative witness: `ℂ · 1 ↪ M_2(ℂ)` fails `IsCStarEnvelope`. -/
 theorem not_isCStarEnvelope_bot_finTwo.{w} :
     ¬ IsCStarEnvelope.{0, 0, w}

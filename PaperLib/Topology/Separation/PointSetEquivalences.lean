@@ -38,9 +38,8 @@ topology, formulated on canonical `Mathlib` and `PaperLib` carriers under standa
    spaces.
 5. **Compactness vs. sequential compactness**: the product space `Set ℕ → Bool` is compact
    Hausdorff yet not sequentially compact.
-6. **Cofinite topology**: compactness and local compactness for every type, failure of the
-   Hausdorff property for infinite types, failure of the Baire property for countable infinite
-   types, and the bundled corollary on `ℚ`.
+6. **Cofinite topology on `ℚ`**: the rational numbers with the cofinite topology form a compact,
+   locally compact, $T_1$ space that is neither Hausdorff nor a Baire space.
 7. **Topologist's sine curve**: closedness, compactness, connectedness, failure of
    path-connectedness, and failure of local connectedness.
 8. **Disjoint sum (`Sigma`) topology**: open-set characterization, open and closed embeddings of
@@ -59,12 +58,7 @@ topology, formulated on canonical `Mathlib` and `PaperLib` carriers under standa
 * `TopologicalSpace.compactSpace_and_t2Space_setNat_to_bool`,
   `TopologicalSpace.not_seqCompactSpace_setNat_to_bool`,
   `TopologicalSpace.exists_compact_t2_not_seqCompact`
-* `TopologicalSpace.isCompact_of_cofiniteTopology`,
-  `TopologicalSpace.compactSpace_cofiniteTopology`,
-  `TopologicalSpace.locallyCompactSpace_cofiniteTopology`,
-  `TopologicalSpace.not_t2Space_cofiniteTopology`,
-  `TopologicalSpace.not_baireSpace_cofiniteTopology`,
-  `TopologicalSpace.cofiniteRat_compact_locallyCompact_t1_not_t2_not_baire`
+* `TopologicalSpace.cofiniteRat_compact_locallyCompact_t1_not_t2_not_baire`
 * `TopologicalSpace.topologistSineSet`, `TopologicalSpace.TopologistSineCurve`,
   `TopologicalSpace.isClosed_topologistSineSet`, `TopologicalSpace.isCompact_topologistSineSet`,
   `TopologicalSpace.isConnected_topologistSineSet`,

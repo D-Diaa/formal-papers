@@ -152,10 +152,12 @@ variable {𝒜 : ZMod 2 → Submodule R A} {γ : ZMod 2} {τ₁ τ₂ : A →ₗ
 theorem IsHomogeneousTrilinearMap.apply_mem (hτ : IsHomogeneousTrilinearMap 𝒜 γ τ₁)
     {i j k : ZMod 2} {x y z : A} (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) (hz : z ∈ 𝒜 k) :
     τ₁ x y z ∈ 𝒜 (i + j + k + γ) := hτ hx hy hz
+
 theorem IsHomogeneousTrilinearMap.add (h₁ : IsHomogeneousTrilinearMap 𝒜 γ τ₁)
     (h₂ : IsHomogeneousTrilinearMap 𝒜 γ τ₂) : IsHomogeneousTrilinearMap 𝒜 γ (τ₁ + τ₂) :=
   fun _ _ _ _ _ _ hx hy hz ↦ by
     simpa only [LinearMap.add_apply] using add_mem (h₁ hx hy hz) (h₂ hx hy hz)
+
 theorem IsHomogeneousTrilinearMap.smul (hτ : IsHomogeneousTrilinearMap 𝒜 γ τ₁) (r : R) :
     IsHomogeneousTrilinearMap 𝒜 γ (r • τ₁) := fun _ _ _ _ _ _ hx hy hz ↦ by
   simpa only [LinearMap.smul_apply] using Submodule.smul_mem _ r (hτ hx hy hz)
@@ -167,6 +169,7 @@ variable {𝒜 : ZMod 2 → Submodule R A} {γ : ZMod 2} {τ₁ τ₂ : A →ₗ
 theorem IsHomogeneousTrilinearMap.neg (hτ : IsHomogeneousTrilinearMap 𝒜 γ τ₁) :
     IsHomogeneousTrilinearMap 𝒜 γ (-τ₁) :=
   fun _ _ _ _ _ _ hx hy hz ↦ by simpa only [LinearMap.neg_apply] using neg_mem (hτ hx hy hz)
+
 theorem IsHomogeneousTrilinearMap.sub (h₁ : IsHomogeneousTrilinearMap 𝒜 γ τ₁)
     (h₂ : IsHomogeneousTrilinearMap 𝒜 γ τ₂) : IsHomogeneousTrilinearMap 𝒜 γ (τ₁ - τ₂) :=
   fun _ _ _ _ _ _ hx hy hz ↦ by
@@ -249,13 +252,17 @@ variable {𝒜 : ZMod 2 → Submodule R A} {n : ℕ}
 variable {μ : MultilinearMap (RingHom.id R) (fun _ : Fin n ↦ A) A} {α : A →ₗ[R] A}
 theorem IsNaryHomSuperalgebra.isHomogeneous_mu (h : IsNaryHomSuperalgebra 𝒜 μ α) :
     TauCeti.MultilinearMap.IsHomogeneous μ (fun _ ↦ 𝒜) 𝒜 0 := h.1
+
 theorem IsNaryHomSuperalgebra.isHomogeneous_alpha (h : IsNaryHomSuperalgebra 𝒜 μ α) :
     TauCeti.LinearMap.IsHomogeneous α 𝒜 𝒜 0 := h.2.1
+
 theorem IsNaryHomSuperalgebra.map_mu (h : IsNaryHomSuperalgebra 𝒜 μ α) (x : Fin n → A) :
     α (μ x) = μ (α ∘ x) := h.2.2 x
+
 theorem IsNaryHomSuperalgebra.mu_mem (h : IsNaryHomSuperalgebra 𝒜 μ α) {d : Fin n → ZMod 2}
     {x : Fin n → A} (hx : ∀ i, x i ∈ 𝒜 (d i)) : μ x ∈ 𝒜 (∑ i, d i) := by
   simpa only [add_zero] using h.1.map_mem d x hx
+
 theorem IsNaryHomSuperalgebra.alpha_mem (h : IsNaryHomSuperalgebra 𝒜 μ α) {i : ZMod 2} {x : A}
     (hx : x ∈ 𝒜 i) : α x ∈ 𝒜 i := by simpa only [add_zero] using h.2.1.map_mem hx
 end NaryDot
@@ -278,13 +285,17 @@ section BinaryDot
 variable {𝒜 : ZMod 2 → Submodule R A} {mul : A →ₗ[R] A →ₗ[R] A} {α : A →ₗ[R] A}
 theorem IsHomSuperalgebra.isHomogeneous_mul (h : IsHomSuperalgebra 𝒜 mul α) :
     IsHomogeneousBilinearMap 𝒜 0 mul := h.1
+
 theorem IsHomSuperalgebra.isHomogeneous_alpha (h : IsHomSuperalgebra 𝒜 mul α) :
     TauCeti.LinearMap.IsHomogeneous α 𝒜 𝒜 0 := h.2.1
+
 theorem IsHomSuperalgebra.map_mul (h : IsHomSuperalgebra 𝒜 mul α) (x y : A) :
     α (mul x y) = mul (α x) (α y) := h.2.2 x y
+
 theorem IsHomSuperalgebra.mul_mem (h : IsHomSuperalgebra 𝒜 mul α) {i j : ZMod 2} {x y : A}
     (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) : mul x y ∈ 𝒜 (i + j) := by
   simpa only [add_zero] using h.1 hx hy
+
 theorem IsHomSuperalgebra.alpha_mem (h : IsHomSuperalgebra 𝒜 mul α) {i : ZMod 2} {x : A}
     (hx : x ∈ 𝒜 i) : α x ∈ 𝒜 i := by simpa only [add_zero] using h.2.1.map_mem hx
 end BinaryDot
@@ -330,13 +341,17 @@ section TernaryDot
 variable {𝒜 : ZMod 2 → Submodule R A} {tern : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} {α : A →ₗ[R] A}
 theorem IsTernaryHomSuperalgebra.isHomogeneous_tern (h : IsTernaryHomSuperalgebra 𝒜 tern α) :
     IsHomogeneousTrilinearMap 𝒜 0 tern := h.1
+
 theorem IsTernaryHomSuperalgebra.isHomogeneous_alpha (h : IsTernaryHomSuperalgebra 𝒜 tern α) :
     TauCeti.LinearMap.IsHomogeneous α 𝒜 𝒜 0 := h.2.1
+
 theorem IsTernaryHomSuperalgebra.map_tern (h : IsTernaryHomSuperalgebra 𝒜 tern α) (x y z : A) :
     α (tern x y z) = tern (α x) (α y) (α z) := h.2.2 x y z
+
 theorem IsTernaryHomSuperalgebra.tern_mem (h : IsTernaryHomSuperalgebra 𝒜 tern α)
     {i j k : ZMod 2} {x y z : A} (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) (hz : z ∈ 𝒜 k) :
     tern x y z ∈ 𝒜 (i + j + k) := by simpa only [add_zero] using h.1 hx hy hz
+
 theorem IsTernaryHomSuperalgebra.alpha_mem (h : IsTernaryHomSuperalgebra 𝒜 tern α)
     {i : ZMod 2} {x : A} (hx : x ∈ 𝒜 i) : α x ∈ 𝒜 i := by
   simpa only [add_zero] using h.2.1.map_mem hx
@@ -368,18 +383,24 @@ variable {𝒜 : ZMod 2 → Submodule R A} {mul : A →ₗ[R] A →ₗ[R] A}
 variable {tern : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} {α : A →ₗ[R] A}
 theorem IsBinaryTernaryHomSuperalgebra.toIsHomSuperalgebra
     (h : IsBinaryTernaryHomSuperalgebra 𝒜 mul tern α) : IsHomSuperalgebra 𝒜 mul α := h.1
+
 theorem IsBinaryTernaryHomSuperalgebra.toIsTernaryHomSuperalgebra
     (h : IsBinaryTernaryHomSuperalgebra 𝒜 mul tern α) : IsTernaryHomSuperalgebra 𝒜 tern α := h.2
+
 theorem IsBinaryTernaryHomSuperalgebra.isHomogeneous_mul
     (h : IsBinaryTernaryHomSuperalgebra 𝒜 mul tern α) : IsHomogeneousBilinearMap 𝒜 0 mul := h.1.1
+
 theorem IsBinaryTernaryHomSuperalgebra.isHomogeneous_tern
     (h : IsBinaryTernaryHomSuperalgebra 𝒜 mul tern α) : IsHomogeneousTrilinearMap 𝒜 0 tern := h.2.1
+
 theorem IsBinaryTernaryHomSuperalgebra.isHomogeneous_alpha
     (h : IsBinaryTernaryHomSuperalgebra 𝒜 mul tern α) :
     TauCeti.LinearMap.IsHomogeneous α 𝒜 𝒜 0 := h.1.2.1
+
 theorem IsBinaryTernaryHomSuperalgebra.map_mul
     (h : IsBinaryTernaryHomSuperalgebra 𝒜 mul tern α) (x y : A) : α (mul x y) = mul (α x) (α y) :=
   h.1.2.2 x y
+
 theorem IsBinaryTernaryHomSuperalgebra.map_tern
     (h : IsBinaryTernaryHomSuperalgebra 𝒜 mul tern α) (x y z : A) :
     α (tern x y z) = tern (α x) (α y) (α z) := h.2.2.2 x y z
@@ -598,8 +619,10 @@ section HomLieDot
 variable {𝒜 : ZMod 2 → Submodule R A} {mul : A →ₗ[R] A →ₗ[R] A} {α : A →ₗ[R] A}
 theorem IsHomLieSuperalgebra.toIsHomSuperalgebra (h : IsHomLieSuperalgebra 𝒜 mul α) :
     IsHomSuperalgebra 𝒜 mul α := h.1
+
 theorem IsHomLieSuperalgebra.isSuperSkewBilin (h : IsHomLieSuperalgebra 𝒜 mul α) :
     IsSuperSkewBilin 𝒜 mul := h.2.1
+
 theorem IsHomLieSuperalgebra.jacobi (h : IsHomLieSuperalgebra 𝒜 mul α)
     {i j k : ZMod 2} {x y z : A} (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) (hz : z ∈ 𝒜 k) :
     homSuperJacobianHom i j k mul α x y z = 0 := h.2.2 hx hy hz
@@ -767,8 +790,10 @@ variable {𝒜 : ZMod 2 → Submodule R A} {br : A →ₗ[R] A →ₗ[R] A}
 variable {tern : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} {α : A →ₗ[R] A}
 theorem IsHomAkivisSuperalgebra.toIsBinaryTernaryHomSuperalgebra
     (h : IsHomAkivisSuperalgebra 𝒜 br tern α) : IsBinaryTernaryHomSuperalgebra 𝒜 br tern α := h.1
+
 theorem IsHomAkivisSuperalgebra.isSuperSkewBilin (h : IsHomAkivisSuperalgebra 𝒜 br tern α) :
     IsSuperSkewBilin 𝒜 br := h.2.1
+
 theorem IsHomAkivisSuperalgebra.teichmuller (h : IsHomAkivisSuperalgebra 𝒜 br tern α)
     {i j k : ZMod 2} {x y z : A} (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) (hz : z ∈ 𝒜 k) :
     koszulSign i k • homSuperJacobianHom i j k br α x y z =

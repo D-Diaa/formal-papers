@@ -49,6 +49,7 @@ open scoped RealInnerProductSpace
 namespace PolyhedralSurface.PlanarBodyDouble
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
 /-! ### 1. Compactness and Geodesic Structure -/

@@ -48,7 +48,9 @@ open SimpleGraph Equiv Equiv.Perm
 section Helpers
 
 private lemma fin3_cases (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by revert i; decide
+
 private lemma fin4_cases (s : Fin 4) : s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 := by revert s; decide
+
 private lemma fin6_cases (s : Fin 6) : s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 4 ∨ s = 5 := by
   revert s; decide
 
@@ -380,13 +382,16 @@ private lemma shellSlot_reach : ∀ (m : Bool × Bool × Bool × Bool × Bool ×
 private lemma shellPrev_w0_1 (m0 m1 m2 m3 m5 : Bool) {p : Prop} [Decidable p] (hp : p) :
     shellPrevSlot (m0, m1, m2, m3, decide p, m5) 5 = 4 := by
   rw [decide_eq_true hp]; revert m0 m1 m2 m3 m5; decide
+
 private lemma shellPrev_w0_2 (m1 m2 m3 m4 : Bool) {p q : Prop} [Decidable p] [Decidable q]
     (hq : ¬ q) (hp : p) :
     shellPrevSlot (decide q, m1, m2, m3, m4, decide p) 1 = 5 := by
   rw [decide_eq_true hp, decide_eq_false hq]; revert m1 m2 m3 m4; decide
+
 private lemma shellPrev_w0_3 (m0 m2 m3 m4 m5 : Bool) {p : Prop} [Decidable p] (hp : p) :
     shellPrevSlot (m0, decide p, m2, m3, m4, m5) 2 = 1 := by
   rw [decide_eq_true hp]; revert m0 m2 m3 m4 m5; decide
+
 private lemma shellPrev_w0_4 (m0 m1 m4 m5 : Bool) {p q : Prop} [Decidable p] [Decidable q]
     (hp : p) (hq : ¬ q) :
     shellPrevSlot (m0, m1, decide p, decide q, m4, m5) 4 = 2 := by
@@ -395,13 +400,16 @@ private lemma shellPrev_w0_4 (m0 m1 m4 m5 : Bool) {p q : Prop} [Decidable p] [De
 private lemma shellPrev_w1_1 (m1 m2 m3 m4 m5 : Bool) {p : Prop} [Decidable p] (hp : p) :
     shellPrevSlot (decide p, m1, m2, m3, m4, m5) 1 = 0 := by
   rw [decide_eq_true hp]; revert m1 m2 m3 m4 m5; decide
+
 private lemma shellPrev_w1_2 (m0 m3 m4 m5 : Bool) {p q : Prop} [Decidable p] [Decidable q]
     (hp : p) (hq : ¬ q) :
     shellPrevSlot (m0, decide p, decide q, m3, m4, m5) 3 = 1 := by
   rw [decide_eq_true hp, decide_eq_false hq]; revert m0 m3 m4 m5; decide
+
 private lemma shellPrev_w1_3 (m0 m1 m2 m4 m5 : Bool) {p : Prop} [Decidable p] (hp : p) :
     shellPrevSlot (m0, m1, m2, decide p, m4, m5) 4 = 3 := by
   rw [decide_eq_true hp]; revert m0 m1 m2 m4 m5; decide
+
 private lemma shellPrev_w1_4 (m0 m1 m2 m3 : Bool) {p q : Prop} [Decidable p] [Decidable q]
     (hp : p) (hq : ¬ q) :
     shellPrevSlot (m0, m1, m2, m3, decide p, decide q) 0 = 4 := by
@@ -410,13 +418,16 @@ private lemma shellPrev_w1_4 (m0 m1 m2 m3 : Bool) {p q : Prop} [Decidable p] [De
 private lemma shellPrev_w2_1 (m0 m1 m3 m4 m5 : Bool) {p : Prop} [Decidable p] (hp : p) :
     shellPrevSlot (m0, m1, decide p, m3, m4, m5) 3 = 2 := by
   rw [decide_eq_true hp]; revert m0 m1 m3 m4 m5; decide
+
 private lemma shellPrev_w2_2 (m0 m1 m2 m5 : Bool) {p q : Prop} [Decidable p] [Decidable q]
     (hp : p) (hq : ¬ q) :
     shellPrevSlot (m0, m1, m2, decide p, decide q, m5) 5 = 3 := by
   rw [decide_eq_true hp, decide_eq_false hq]; revert m0 m1 m2 m5; decide
+
 private lemma shellPrev_w2_3 (m0 m1 m2 m3 m4 : Bool) {p : Prop} [Decidable p] (hp : p) :
     shellPrevSlot (m0, m1, m2, m3, m4, decide p) 0 = 5 := by
   rw [decide_eq_true hp]; revert m0 m1 m2 m3 m4; decide
+
 private lemma shellPrev_w2_4 (m2 m3 m4 m5 : Bool) {p q : Prop} [Decidable p] [Decidable q]
     (hp : p) (hq : ¬ q) :
     shellPrevSlot (decide p, decide q, m2, m3, m4, m5) 2 = 0 := by

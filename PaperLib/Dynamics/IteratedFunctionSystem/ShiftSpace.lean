@@ -213,9 +213,13 @@ instance instFunLike : FunLike (MetricShiftSpace ι) ℕ ι where
   coe_injective | ⟨_⟩, ⟨_⟩, rfl => rfl
 
 @[ext] lemma ext {α β : MetricShiftSpace ι} (h : ∀ n : ℕ, α n = β n) : α = β := DFunLike.ext α β h
+
 @[simp, grind =] lemma coe_mk (f : ℕ → ι) : ⇑(mk f) = f := rfl
+
 @[simp, grind =] lemma mk_apply (f : ℕ → ι) (n : ℕ) : (mk f) n = f n := rfl
+
 @[simp, grind =] lemma toSeq_eq_coe (ω : MetricShiftSpace ι) : ω.toSeq = ⇑ω := rfl
+
 @[simp] lemma eta (ω : MetricShiftSpace ι) : mk ⇑ω = ω := rfl
 
 /-- Canonical equivalence between `Dynamics.MetricShiftSpace ι` and `ℕ → ι`. -/
@@ -229,22 +233,30 @@ instance instFunLike : FunLike (MetricShiftSpace ι) ℕ ι where
 def const (a : ι) : MetricShiftSpace ι := ⟨fun _ ↦ a⟩
 
 lemma const_def (a : ι) : const a = ⟨fun _ ↦ a⟩ := rfl
+
 @[simp, grind =] lemma coe_const (a : ι) : ⇑(const a) = fun _ ↦ a := rfl
+
 @[simp, grind =] lemma const_apply (a : ι) (n : ℕ) : const a n = a := rfl
+
 lemma const_injective : Function.Injective (const (ι := ι)) :=
   fun _ _ h ↦ congr_arg (fun ω : MetricShiftSpace ι ↦ ω 0) h
+
 @[simp, grind =] lemma const_inj {a b : ι} : const a = const b ↔ a = b := const_injective.eq_iff
 
 /-- `Inhabited` instance on `MetricShiftSpace ι` induced by `[Inhabited ι]`. -/
 instance instInhabited [Inhabited ι] : Inhabited (MetricShiftSpace ι) := ⟨const default⟩
+
 /-- `Nonempty` instance on `MetricShiftSpace ι` induced by `[Nonempty ι]`. -/
 instance instNonempty [Nonempty ι] : Nonempty (MetricShiftSpace ι) :=
   Nonempty.map const ‹Nonempty ι›
+
 /-- `IsEmpty` instance on `MetricShiftSpace ι` induced by `[IsEmpty ι]`. -/
 instance instIsEmpty [IsEmpty ι] : IsEmpty (MetricShiftSpace ι) := ⟨fun ω ↦ isEmptyElim (ω 0)⟩
+
 /-- `Subsingleton` instance on `MetricShiftSpace ι` induced by `[Subsingleton ι]`. -/
 instance instSubsingleton [Subsingleton ι] : Subsingleton (MetricShiftSpace ι) :=
   (equivFun ι).injective.subsingleton
+
 /-- `Nontrivial` instance on `MetricShiftSpace ι` induced by `[Nontrivial ι]`. -/
 instance instNontrivial [Nontrivial ι] : Nontrivial (MetricShiftSpace ι) :=
   const_injective.nontrivial
@@ -262,12 +274,16 @@ instance instInfinite [Nontrivial ι] : Infinite (MetricShiftSpace ι) := by
 
 @[simp] lemma nonempty_iff : Nonempty (MetricShiftSpace ι) ↔ Nonempty ι :=
   ⟨fun ⟨ω⟩ ↦ ⟨ω 0⟩, fun _ ↦ inferInstance⟩
+
 @[simp] lemma isEmpty_iff : IsEmpty (MetricShiftSpace ι) ↔ IsEmpty ι :=
   ⟨fun h ↦ ⟨fun a ↦ h.false (const a)⟩, fun _ ↦ inferInstance⟩
+
 @[simp] lemma subsingleton_iff : Subsingleton (MetricShiftSpace ι) ↔ Subsingleton ι :=
   ⟨fun _ ↦ const_injective.subsingleton, fun _ ↦ inferInstance⟩
+
 @[simp] lemma nontrivial_iff : Nontrivial (MetricShiftSpace ι) ↔ Nontrivial ι := by
   rw [← not_subsingleton_iff_nontrivial, subsingleton_iff, not_subsingleton_iff_nontrivial]
+
 @[simp] lemma infinite_iff : Infinite (MetricShiftSpace ι) ↔ Nontrivial ι :=
   ⟨fun _ ↦ by
     by_contra hsub; rw [not_nontrivial_iff_subsingleton] at hsub
@@ -278,16 +294,21 @@ instance instInfinite [Nontrivial ι] : Infinite (MetricShiftSpace ι) := by
 def shift (ω : MetricShiftSpace ι) : MetricShiftSpace ι := ⟨seqShift ω⟩
 
 lemma shift_def (ω : MetricShiftSpace ι) : shift ω = ⟨seqShift ω⟩ := rfl
+
 @[simp, grind =] lemma coe_shift (ω : MetricShiftSpace ι) : ⇑(shift ω) = seqShift ω := rfl
+
 @[simp, grind =] lemma shift_apply (ω : MetricShiftSpace ι) (n : ℕ) : shift ω n = ω (n + 1) := rfl
+
 @[simp, grind =] lemma shift_iterate_apply (k : ℕ) (ω : MetricShiftSpace ι) (n : ℕ) :
     shift^[k] ω n = ω (n + k) := by
   induction k generalizing ω with
   | zero => simp
   | succ k ih => rw [Function.iterate_succ_apply, ih, shift_apply]; congr 1
+
 @[simp] lemma coe_shift_iterate (k : ℕ) (ω : MetricShiftSpace ι) :
     ⇑(shift^[k] ω) = seqShift^[k] ⇑ω := by
   ext n; simp
+
 @[simp, grind =] lemma shift_const (a : ι) : shift (const a) = const a := rfl
 
 /-- Right-shift branch map $F_i(\omega) = i\omega$ prepending $i \in \iota$ to
@@ -295,19 +316,26 @@ $\omega \in \Lambda(\iota)$. -/
 def prepend (i : ι) (ω : MetricShiftSpace ι) : MetricShiftSpace ι := ⟨seqPrepend i ω⟩
 
 lemma prepend_def (i : ι) (ω : MetricShiftSpace ι) : prepend i ω = ⟨seqPrepend i ω⟩ := rfl
+
 @[simp, grind =] lemma coe_prepend (i : ι) (ω : MetricShiftSpace ι) :
     ⇑(prepend i ω) = seqPrepend i ω := rfl
+
 @[simp, grind =] lemma prepend_zero (i : ι) (ω : MetricShiftSpace ι) : prepend i ω 0 = i := rfl
+
 @[simp, grind =] lemma prepend_succ (i : ι) (ω : MetricShiftSpace ι) (n : ℕ) :
     prepend i ω (n + 1) = ω n := rfl
+
 @[simp, grind =] lemma shift_prepend (i : ι) (ω : MetricShiftSpace ι) :
     shift (prepend i ω) = ω := by
   ext n; rfl
+
 @[simp, grind =] lemma prepend_zero_shift (ω : MetricShiftSpace ι) :
     prepend (ω 0) (shift ω) = ω := by
   ext n; cases n <;> rfl
+
 lemma prepend_injective (i : ι) : Function.Injective (prepend i) :=
   Function.LeftInverse.injective (shift_prepend i)
+
 lemma range_prepend (i : ι) : Set.range (prepend i) = {ω : MetricShiftSpace ι | ω 0 = i} := by
   ext ω; simp only [mem_range, mem_ofPred_eq]
   exact ⟨fun ⟨_, h⟩ ↦ h ▸ rfl, fun h ↦ ⟨shift ω, by rw [← h, prepend_zero_shift]⟩⟩
@@ -317,13 +345,18 @@ def prependWord (u : Word ι) (ω : MetricShiftSpace ι) : MetricShiftSpace ι :
 
 lemma prependWord_def (u : Word ι) (ω : MetricShiftSpace ι) :
     prependWord u ω = ⟨seqAppendWord u ω⟩ := rfl
+
 @[simp, grind =] lemma coe_prependWord (u : Word ι) (ω : MetricShiftSpace ι) :
     ⇑(prependWord u ω) = seqAppendWord u ω := rfl
+
 @[simp, grind =] lemma prependWord_nil (ω : MetricShiftSpace ι) : prependWord [] ω = ω := rfl
+
 @[simp, grind =] lemma prependWord_cons (i : ι) (u : Word ι) (ω : MetricShiftSpace ι) :
     prependWord (i :: u) ω = prepend i (prependWord u ω) := rfl
+
 @[simp, grind =] lemma prependWord_singleton (i : ι) (ω : MetricShiftSpace ι) :
     prependWord [i] ω = prepend i ω := rfl
+
 @[simp, grind =] lemma prependWord_append (u v : Word ι) (ω : MetricShiftSpace ι) :
     prependWord (u ++ v) ω = prependWord u (prependWord v ω) := by ext n; simp
 
@@ -343,15 +376,21 @@ theorem prependWord_eq_wordMap (u : Word ι) : prependWord u = wordMap prepend u
 def prefixWord (ω : MetricShiftSpace ι) (m : ℕ) : Word ι := seqRestrict ω m
 
 lemma prefixWord_def (ω : MetricShiftSpace ι) (m : ℕ) : prefixWord ω m = seqRestrict ω m := rfl
+
 @[simp, grind =] lemma prefixWord_zero (ω : MetricShiftSpace ι) : prefixWord ω 0 = [] := rfl
+
 @[simp, grind =] lemma prefixWord_succ (ω : MetricShiftSpace ι) (m : ℕ) :
     prefixWord ω (m + 1) = ω 0 :: prefixWord (shift ω) m := rfl
+
 @[simp, grind =] lemma length_prefixWord (ω : MetricShiftSpace ι) (m : ℕ) :
     (prefixWord ω m).length = m := length_seqRestrict ω m
+
 lemma prefixWord_mem_wordsOfLength (ω : MetricShiftSpace ι) (m : ℕ) :
     prefixWord ω m ∈ wordsOfLength ι m := length_seqRestrict ω m
+
 @[grind =] lemma prefixWord_prepend_succ (i : ι) (ω : MetricShiftSpace ι) (m : ℕ) :
     prefixWord (prepend i ω) (m + 1) = i :: prefixWord ω m := rfl
+
 @[simp, grind =] lemma prefixWord_prependWord (u : Word ι) (ω : MetricShiftSpace ι) :
     prefixWord (prependWord u ω) u.length = u := seqRestrict_seqAppendWord u ω
 
@@ -374,10 +413,14 @@ lemma prefixWord_eq_iff {α β : MetricShiftSpace ι} {m : ℕ} :
 def cylinder (u : Word ι) : Set (MetricShiftSpace ι) := Set.range (prependWord u)
 
 lemma cylinder_def (u : Word ι) : cylinder u = Set.range (prependWord u) := rfl
+
 @[simp, grind =] lemma cylinder_nil : cylinder ([] : Word ι) = univ := by ext ω; simp [cylinder]
+
 @[simp, grind =] lemma cylinder_singleton (i : ι) : cylinder [i] = Set.range (prepend i) := rfl
+
 @[simp, grind =] lemma cylinder_cons (i : ι) (u : Word ι) :
     cylinder (i :: u) = prepend i '' cylinder u := by ext ω; simp [cylinder]
+
 lemma cylinder_eq_ifsCell (u : Word ι) : cylinder u = ifsCell prepend univ u := by
   rw [ifsCell_def, ← prependWord_eq_wordMap, image_univ, cylinder_def]
 
@@ -646,6 +689,7 @@ def homeomorphPiDiscrete [TopologicalSpace ι] [DiscreteTopology ι] :
 
 @[simp, grind =] lemma homeomorphPiDiscrete_apply [TopologicalSpace ι] [DiscreteTopology ι]
     (ω : MetricShiftSpace ι) : homeomorphPiDiscrete ω = ⇑ω := rfl
+
 @[simp, grind =] lemma homeomorphPiDiscrete_symm_apply [TopologicalSpace ι] [DiscreteTopology ι]
     (f : ℕ → ι) : homeomorphPiDiscrete.symm f = ⟨f⟩ := rfl
 

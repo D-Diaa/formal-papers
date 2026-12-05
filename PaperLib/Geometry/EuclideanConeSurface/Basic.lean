@@ -68,20 +68,27 @@ namespace EuclideanMotion2D
 
 /-- Identity orientation-preserving Euclidean motion `⟨1, 0⟩`. -/
 instance instOne : One EuclideanMotion2D := ⟨⟨1, 0⟩⟩
+
 /-- Composition of orientation-preserving Euclidean motions. -/
 instance instMul : Mul EuclideanMotion2D :=
   ⟨fun g₁ g₂ ↦ ⟨g₁.rot * g₂.rot, (g₁.rot : ℂ) * g₂.trans + g₁.trans⟩⟩
+
 /-- Inverse of an orientation-preserving Euclidean motion. -/
 instance instInv : Inv EuclideanMotion2D :=
   ⟨fun g ↦ ⟨g.rot⁻¹, -((g.rot⁻¹ : ℂ) * g.trans)⟩⟩
 
 @[simp, grind =] theorem one_rot : (1 : EuclideanMotion2D).rot = 1 := by rfl
+
 @[simp, grind =] theorem one_trans : (1 : EuclideanMotion2D).trans = 0 := by rfl
+
 @[simp, grind =] theorem mul_rot (g₁ g₂ : EuclideanMotion2D) :
     (g₁ * g₂).rot = g₁.rot * g₂.rot := by rfl
+
 @[simp, grind =] theorem mul_trans (g₁ g₂ : EuclideanMotion2D) :
     (g₁ * g₂).trans = (g₁.rot : ℂ) * g₂.trans + g₁.trans := by rfl
+
 @[simp, grind =] theorem inv_rot (g : EuclideanMotion2D) : g⁻¹.rot = g.rot⁻¹ := by rfl
+
 @[simp, grind =] theorem inv_trans (g : EuclideanMotion2D) :
     g⁻¹.trans = -((g.rot⁻¹ : ℂ) * g.trans) := by rfl
 
@@ -167,6 +174,7 @@ def rotPart : EuclideanMotion2D →* Circle where
 
 /-- Definitional unfolding of `EuclideanMotion2D.rotPart`. -/
 theorem rotPart_def (g : EuclideanMotion2D) : rotPart g = g.rot := by rfl
+
 @[simp, grind =] theorem rotPart_apply (g : EuclideanMotion2D) : rotPart g = g.rot := by rfl
 
 /-- Pure translation by `v : ℂ` in `EuclideanMotion2D`. -/
@@ -174,8 +182,11 @@ def translation (v : ℂ) : EuclideanMotion2D := ⟨1, v⟩
 
 /-- Definitional unfolding of `EuclideanMotion2D.translation`. -/
 theorem translation_def (v : ℂ) : translation v = ⟨1, v⟩ := by rfl
+
 @[simp, grind =] theorem translation_rot (v : ℂ) : (translation v).rot = 1 := by rfl
+
 @[simp, grind =] theorem translation_trans (v : ℂ) : (translation v).trans = v := by rfl
+
 @[simp] theorem translation_zero : translation 0 = 1 := by rfl
 
 /-- Composition of pure translations adds their translation vectors. -/
@@ -207,10 +218,13 @@ def rotationAbout (c : ℂ) (u : Circle) : EuclideanMotion2D := ⟨u, (1 - (u : 
 /-- Definitional unfolding of `EuclideanMotion2D.rotationAbout`. -/
 theorem rotationAbout_def (c : ℂ) (u : Circle) :
     rotationAbout c u = ⟨u, (1 - (u : ℂ)) * c⟩ := by rfl
+
 @[simp, grind =] theorem rotationAbout_rot (c : ℂ) (u : Circle) :
     (rotationAbout c u).rot = u := by rfl
+
 @[simp, grind =] theorem rotationAbout_trans (c : ℂ) (u : Circle) :
     (rotationAbout c u).trans = (1 - (u : ℂ)) * c := by rfl
+
 @[simp] theorem rotationAbout_one (c : ℂ) : rotationAbout c 1 = 1 :=
   EuclideanMotion2D.ext rfl <| by
     change (1 - ((1 : Circle) : ℂ)) * c = 0; rw [Circle.coe_one]; ring
@@ -341,8 +355,10 @@ theorem cyclicCircleSubgroup_def (n : ℕ) :
 /-- Membership in `cyclicCircleSubgroup n` is characterized by `u ^ n = 1`. -/
 @[simp, grind =] theorem mem_cyclicCircleSubgroup_iff {n : ℕ} {u : Circle} :
     u ∈ cyclicCircleSubgroup n ↔ u ^ n = 1 := (Iff.rfl)
+
 /-- The $1$-st cyclic subgroup of `Circle` is trivial. -/
 @[simp] theorem cyclicCircleSubgroup_one : cyclicCircleSubgroup 1 = ⊥ := by ext u; simp
+
 /-- The $0$-th cyclic subgroup of `Circle` is all of `Circle`. -/
 @[simp] theorem cyclicCircleSubgroup_zero : cyclicCircleSubgroup 0 = ⊤ := by ext u; simp
 
@@ -534,13 +550,16 @@ abbrev SmoothLocus (S : EuclideanConeSurface M) : Type _ := {x : M // x ∉ S.co
 /-- Flat `ChartedSpace ℂ` structure on `S.SmoothLocus`. -/
 instance instChartedSpaceSmoothLocus (S : EuclideanConeSurface M) :
     ChartedSpace ℂ S.SmoothLocus := S.flatAtlas
+
 /-- Flat `(EuclideanMotion2D, ℂ)`-structure groupoid on `S.SmoothLocus`. -/
 instance instHasGroupoidSmoothLocus (S : EuclideanConeSurface M) :
     HasGroupoid S.SmoothLocus (smulGroupoid EuclideanMotion2D ℂ) := S.hasGroupoid_flat
+
 /-- `S.SmoothLocus` is locally path-connected (being charted over `ℂ`). -/
 instance instLocallyPathConnectedSpaceSmoothLocus (S : EuclideanConeSurface M) :
     LocallyPathConnectedSpace S.SmoothLocus :=
   𝓘(ℂ).locallyPathConnectedSpace_of_chartedSpace S.SmoothLocus
+
 /-- `S.SmoothLocus` is semilocally simply connected (being charted over `ℂ`). -/
 instance instSemilocallySimplyConnectedSpaceSmoothLocus (S : EuclideanConeSurface M) :
     SemilocallySimplyConnectedSpace S.SmoothLocus :=
@@ -1064,6 +1083,7 @@ def emptyConeHomeomorph (M : Type*) [TopologicalSpace M] :
 
 @[simp, grind =] theorem emptyConeHomeomorph_apply {M : Type*} [TopologicalSpace M]
     (x : {x : M // x ∉ (∅ : Finset M)}) : emptyConeHomeomorph M x = x.1 := (rfl)
+
 @[simp, grind =] theorem emptyConeHomeomorph_symm_apply {M : Type*} [TopologicalSpace M]
     (x : M) : (emptyConeHomeomorph M).symm x = ⟨x, Finset.notMem_empty x⟩ := (rfl)
 

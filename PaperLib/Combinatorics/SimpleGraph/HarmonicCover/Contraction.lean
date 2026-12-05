@@ -1206,6 +1206,7 @@ loop at `true`. -/
 
 /-- `lollipopTwo` has finitely many vertices. -/
 instance instFiniteLollipopTwoV : Finite lollipopTwo.V := inferInstanceAs (Finite Bool)
+
 /-- `lollipopTwo` has finitely many darts. -/
 instance instFiniteLollipopTwoE : Finite lollipopTwo.E := inferInstanceAs (Finite (Bool ⊕ Bool))
 

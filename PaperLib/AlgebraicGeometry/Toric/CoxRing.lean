@@ -59,6 +59,7 @@ abbrev CoxRing (Φ : Fan i) (R : Type*) [CommSemiring R] : Type _ := MvPolynomia
 /-- Effective Weil divisor homomorphism `(Φ.Ray →₀ ℕ) →+ (Φ.Ray →₀ ℤ)` (`a ↦ ∑_ρ a(ρ) D_ρ`). -/
 noncomputable def coxDivisorHom (Φ : Fan i) : (Φ.Ray →₀ ℕ) →+ (Φ.Ray →₀ ℤ) :=
   Finsupp.mapRange.addMonoidHom (Nat.castAddMonoidHom ℤ)
+
 /-- Definitional unfolding of `Φ.coxDivisorHom`. -/
 theorem coxDivisorHom_def (Φ : Fan i) :
     Φ.coxDivisorHom = Finsupp.mapRange.addMonoidHom (Nat.castAddMonoidHom ℤ) := (rfl)
@@ -789,10 +790,12 @@ private noncomputable def invDualChar (Φ : Fan i) (σ : Φ.cones) (u : Φ.coxCh
       have hm := h.choose_spec; have hρ' := u.2 ρ hρ
       rwa [← hm, Φ.principalDivisorHom_apply] at hρ'⟩
   else 0
+
 private theorem dualSemigroupToCoxChartHom_invDualChar (Φ : Fan i) (σ : Φ.cones)
     {u : Φ.coxChartSubmonoid σ} (hu : u.1 ∈ Φ.principalDivisorHom.range) :
     Φ.dualSemigroupToCoxChartHom σ (Φ.invDualChar σ u) = u := by
   classical rw [invDualChar, dite_eq_left hu]; exact Subtype.ext hu.choose_spec
+
 private theorem invDualChar_dualSemigroupToCoxChartHom {Φ : Fan i} (hspan : Φ.HasSpanningRays)
     (σ : Φ.cones) (m : dualSemigroup Φ.lattice σ.1) :
     Φ.invDualChar σ (Φ.dualSemigroupToCoxChartHom σ m) = m :=
@@ -921,12 +924,15 @@ namespace TauCeti.Toric
 section ConcreteWitnesses
 private theorem one_notMem_negativeRayCone : (1 : Fin 1 → ℝ) ∉ negativeRayCone := by
   rw [mem_negativeRayCone_iff]; norm_num
+
 private theorem neg_one_notMem_affineRayCone : -(1 : Fin 1 → ℝ) ∉ affineRayCone := by
   rw [mem_affineRayCone_iff]; norm_num
+
 private theorem one_mem_projectiveLinePosRay :
     (1 : Fin 1 → ℝ) ∈ projectiveLinePosRay.toCone.1 := by
   rw [← intCast_finOne_one, ← rayGenerator_projectiveLinePosRay]
   exact projectiveLineFan.rayGenerator_mem projectiveLinePosRay
+
 private theorem neg_one_mem_projectiveLineNegRay :
     -(1 : Fin 1 → ℝ) ∈ projectiveLineNegRay.toCone.1 := by
   rw [← intCast_finOne_one, ← map_neg, ← rayGenerator_projectiveLineNegRay]

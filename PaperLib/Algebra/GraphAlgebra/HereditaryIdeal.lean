@@ -210,6 +210,7 @@ variable (k : Type w) [CommRing k] {V : Type u} [Quiver.{v} V] [Finite V]
 `LeavittPathAlgebra k V`. -/
 @[expose] def vertexTrace (J : TwoSidedIdeal (LeavittPathAlgebra k V)) : Set V :=
   {u : V | vertex k u ∈ J}
+
 /-- Definitional unfolding of `vertexTrace`. -/
 lemma vertexTrace_def (J : TwoSidedIdeal (LeavittPathAlgebra k V)) :
     vertexTrace k J = {u : V | vertex k u ∈ J} := rfl
@@ -414,6 +415,7 @@ variable (k : Type w) [CommRing k] {V : Type u} [Quiver.{v} V] [Finite V]
 noncomputable def hereditaryQuotientMk (H : Set V) :
     LeavittPathAlgebra k V →ₐ[k] (LeavittPathAlgebra k V ⧸ (hereditaryIdeal k H).asIdeal) :=
   Ideal.Quotient.mkₐ k (hereditaryIdeal k H).asIdeal
+
 /-- Definitional unfolding of `hereditaryQuotientMk`. -/
 lemma hereditaryQuotientMk_def (H : Set V) :
     hereditaryQuotientMk k H = Ideal.Quotient.mkₐ k (hereditaryIdeal k H).asIdeal := by rfl
@@ -437,25 +439,33 @@ if it belongs to `hereditaryIdeal k H`. -/
 private noncomputable def toComplVertex (H : Set V) (u : V) :
     LeavittPathAlgebra k (ComplSubquiver H) :=
   by classical exact if hu : u ∉ H then vertex k (⟨u, hu⟩ : ComplSubquiver H) else 0
+
 private lemma toComplVertex_of_notMem {H : Set V} {u : V} (hu : u ∉ H) :
     toComplVertex k H u = vertex k (⟨u, hu⟩ : ComplSubquiver H) := by
   classical exact dite_eq_left hu
+
 private lemma toComplVertex_of_mem {H : Set V} {u : V} (hu : u ∈ H) :
     toComplVertex k H u = 0 := by classical exact dite_eq_right (not_not.mpr hu)
+
 private noncomputable def toComplArrow (H : Set V) ⦃u v : V⦄ (e : u ⟶ v) :
     LeavittPathAlgebra k (ComplSubquiver H) :=
   by classical exact if h : u ∉ H ∧ v ∉ H then arrow k (ComplSubquiver.ofHom h.1 h.2 e) else 0
+
 private lemma toComplArrow_of_notMem {H : Set V} {u v : V} (hu : u ∉ H) (hv : v ∉ H)
     (e : u ⟶ v) : toComplArrow k H e = arrow k (ComplSubquiver.ofHom hu hv e) := by
   classical exact dite_eq_left (⟨hu, hv⟩ : u ∉ H ∧ v ∉ H)
+
 private lemma toComplArrow_of_not_and {H : Set V} {u v : V} (h : ¬ (u ∉ H ∧ v ∉ H))
     (e : u ⟶ v) : toComplArrow k H e = 0 := by classical exact dite_eq_right h
+
 private noncomputable def toComplGhostArrow (H : Set V) ⦃u v : V⦄ (e : u ⟶ v) :
     LeavittPathAlgebra k (ComplSubquiver H) :=
   by classical exact if h : u ∉ H ∧ v ∉ H then ghostArrow k (ComplSubquiver.ofHom h.1 h.2 e) else 0
+
 private lemma toComplGhostArrow_of_notMem {H : Set V} {u v : V} (hu : u ∉ H) (hv : v ∉ H)
     (e : u ⟶ v) : toComplGhostArrow k H e = ghostArrow k (ComplSubquiver.ofHom hu hv e) := by
   classical exact dite_eq_left (⟨hu, hv⟩ : u ∉ H ∧ v ∉ H)
+
 private lemma toComplGhostArrow_of_not_and {H : Set V} {u v : V} (h : ¬ (u ∉ H ∧ v ∉ H))
     (e : u ⟶ v) : toComplGhostArrow k H e = 0 := by classical exact dite_eq_right h
 
@@ -593,9 +603,11 @@ private lemma toComplQuotAlgHom_mk (hrow : IsRowFinite V) {H : Set V}
 private noncomputable def quotVertex (H : Set V) (u : ComplSubquiver H) :
     LeavittPathAlgebra k V ⧸ (hereditaryIdeal k H).asIdeal :=
   hereditaryQuotientMk k H (vertex k ((ComplSubquiver.incl H).obj u))
+
 private noncomputable def quotArrow (H : Set V) ⦃u v : ComplSubquiver H⦄ (e : u ⟶ v) :
     LeavittPathAlgebra k V ⧸ (hereditaryIdeal k H).asIdeal :=
   hereditaryQuotientMk k H (arrow k ((ComplSubquiver.incl H).map e))
+
 private noncomputable def quotGhostArrow (H : Set V) ⦃u v : ComplSubquiver H⦄ (e : u ⟶ v) :
     LeavittPathAlgebra k V ⧸ (hereditaryIdeal k H).asIdeal :=
   hereditaryQuotientMk k H (ghostArrow k ((ComplSubquiver.incl H).map e))

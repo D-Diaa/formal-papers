@@ -60,11 +60,13 @@ variable (𝕜 : Type*) {X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 
 def IsQuasiNormFun (K : ℝ) (N : X → ℝ) : Prop :=
   1 ≤ K ∧ (∀ x : X, 0 ≤ N x) ∧ (∀ x : X, N x = 0 ↔ x = 0) ∧
     (∀ (c : 𝕜) (x : X), N (c • x) = ‖c‖ * N x) ∧ (∀ x y : X, N (x + y) ≤ K * (N x + N y))
+
 theorem isQuasiNormFun_def (K : ℝ) (N : X → ℝ) :
     IsQuasiNormFun 𝕜 K N =
       (1 ≤ K ∧ (∀ x : X, 0 ≤ N x) ∧ (∀ x : X, N x = 0 ↔ x = 0) ∧
         (∀ (c : 𝕜) (x : X), N (c • x) = ‖c‖ * N x) ∧
         (∀ x y : X, N (x + y) ≤ K * (N x + N y))) := rfl
+
 @[simp, grind =] theorem isQuasiNormFun_iff (K : ℝ) (N : X → ℝ) :
     IsQuasiNormFun 𝕜 K N ↔
       1 ≤ K ∧ (∀ x : X, 0 ≤ N x) ∧ (∀ x : X, N x = 0 ↔ x = 0) ∧
@@ -73,29 +75,41 @@ theorem isQuasiNormFun_def (K : ℝ) (N : X → ℝ) :
 
 variable {𝕜} {K : ℝ} {N : X → ℝ}
 theorem IsQuasiNormFun.one_le (h : IsQuasiNormFun 𝕜 K N) : 1 ≤ K := h.1
+
 theorem IsQuasiNormFun.pos (h : IsQuasiNormFun 𝕜 K N) : 0 < K := lt_of_lt_of_le zero_lt_one h.1
+
 theorem IsQuasiNormFun.nonneg (h : IsQuasiNormFun 𝕜 K N) (x : X) : 0 ≤ N x := h.2.1 x
+
 theorem IsQuasiNormFun.eq_zero_iff (h : IsQuasiNormFun 𝕜 K N) (x : X) : N x = 0 ↔ x = 0 := h.2.2.1 x
+
 theorem IsQuasiNormFun.map_zero (h : IsQuasiNormFun 𝕜 K N) : N 0 = 0 := (h.eq_zero_iff 0).mpr rfl
+
 theorem IsQuasiNormFun.smul (h : IsQuasiNormFun 𝕜 K N) (c : 𝕜) (x : X) :
     N (c • x) = ‖c‖ * N x := h.2.2.2.1 c x
+
 theorem IsQuasiNormFun.add_le (h : IsQuasiNormFun 𝕜 K N) (x y : X) :
     N (x + y) ≤ K * (N x + N y) := h.2.2.2.2 x y
+
 theorem IsQuasiNormFun.pos_iff (h : IsQuasiNormFun 𝕜 K N) (x : X) : 0 < N x ↔ x ≠ 0 :=
   ⟨fun hp hx ↦ (hx ▸ hp).ne' h.map_zero,
     fun hx ↦ lt_of_le_of_ne (h.nonneg x) (Ne.symm (mt (h.eq_zero_iff x).mp hx))⟩
+
 theorem IsQuasiNormFun.neg (h : IsQuasiNormFun 𝕜 K N) (x : X) : N (-x) = N x := by
   rw [← neg_one_smul 𝕜 x, h.smul, _root_.norm_neg, norm_one, one_mul]
+
 theorem IsQuasiNormFun.sub_rev (h : IsQuasiNormFun 𝕜 K N) (x y : X) : N (x - y) = N (y - x) := by
   rw [← neg_sub y x, h.neg]
+
 theorem IsQuasiNormFun.sub_le (h : IsQuasiNormFun 𝕜 K N) (x y : X) :
     N (x - y) ≤ K * (N x + N y) := by
   rw [sub_eq_add_neg]; simpa only [h.neg] using h.add_le x (-y)
+
 /-- Monotonicity of `IsQuasiNormFun` in the quasi-triangle modulus `K`. -/
 theorem IsQuasiNormFun.mono_const (h : IsQuasiNormFun 𝕜 K N) {K' : ℝ} (hK : K ≤ K') :
     IsQuasiNormFun 𝕜 K' N :=
   ⟨h.one_le.trans hK, h.nonneg, h.eq_zero_iff, h.smul, fun x y ↦
     (h.add_le x y).trans (mul_le_mul_of_nonneg_right hK (add_nonneg (h.nonneg x) (h.nonneg y)))⟩
+
 /-- Negative witness: on any nontrivial `𝕜`-vector space, the zero functional is never a
 quasi-norm for any modulus `K`. -/
 theorem not_isQuasiNormFun_zero [Nontrivial X] (K : ℝ) :
@@ -110,8 +124,10 @@ variable (𝕜 X : Type*) [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X] [Norm X
 (`IsQuasiNormFun 𝕜 K norm`). Unlike `IsQuasiNormedSpace`, this carries no `UniformSpace` or
 `Bornology` assumptions. -/
 def IsQuasiNorm (K : ℝ) : Prop := IsQuasiNormFun 𝕜 K (norm : X → ℝ)
+
 theorem isQuasiNorm_def (K : ℝ) :
     IsQuasiNorm 𝕜 X K = IsQuasiNormFun 𝕜 K (norm : X → ℝ) := rfl
+
 @[simp, grind =] theorem isQuasiNorm_iff (K : ℝ) :
     IsQuasiNorm 𝕜 X K ↔
       1 ≤ K ∧ (∀ x : X, 0 ≤ ‖x‖) ∧ (∀ x : X, ‖x‖ = 0 ↔ x = 0) ∧
@@ -120,30 +136,43 @@ theorem isQuasiNorm_def (K : ℝ) :
 
 variable {𝕜 X} {K : ℝ}
 theorem IsQuasiNorm.one_le (h : IsQuasiNorm 𝕜 X K) : 1 ≤ K := IsQuasiNormFun.one_le h
+
 theorem IsQuasiNorm.pos (h : IsQuasiNorm 𝕜 X K) : 0 < K := IsQuasiNormFun.pos h
+
 theorem IsQuasiNorm.norm_nonneg (h : IsQuasiNorm 𝕜 X K) (x : X) : 0 ≤ ‖x‖ :=
   IsQuasiNormFun.nonneg h x
+
 theorem IsQuasiNorm.norm_eq_zero (h : IsQuasiNorm 𝕜 X K) (x : X) : ‖x‖ = 0 ↔ x = 0 :=
   IsQuasiNormFun.eq_zero_iff h x
+
 theorem IsQuasiNorm.norm_zero (h : IsQuasiNorm 𝕜 X K) : ‖(0 : X)‖ = 0 := IsQuasiNormFun.map_zero h
+
 theorem IsQuasiNorm.norm_pos_iff (h : IsQuasiNorm 𝕜 X K) (x : X) : 0 < ‖x‖ ↔ x ≠ 0 :=
   IsQuasiNormFun.pos_iff h x
+
 theorem IsQuasiNorm.norm_smul (h : IsQuasiNorm 𝕜 X K) (c : 𝕜) (x : X) :
     ‖c • x‖ = ‖c‖ * ‖x‖ := IsQuasiNormFun.smul h c x
+
 theorem IsQuasiNorm.norm_neg (h : IsQuasiNorm 𝕜 X K) (x : X) : ‖-x‖ = ‖x‖ := IsQuasiNormFun.neg h x
+
 theorem IsQuasiNorm.norm_sub_rev (h : IsQuasiNorm 𝕜 X K) (x y : X) : ‖x - y‖ = ‖y - x‖ :=
   IsQuasiNormFun.sub_rev h x y
+
 theorem IsQuasiNorm.norm_add_le (h : IsQuasiNorm 𝕜 X K) (x y : X) :
     ‖x + y‖ ≤ K * (‖x‖ + ‖y‖) := IsQuasiNormFun.add_le h x y
+
 theorem IsQuasiNorm.norm_sub_le (h : IsQuasiNorm 𝕜 X K) (x y : X) :
     ‖x - y‖ ≤ K * (‖x‖ + ‖y‖) := IsQuasiNormFun.sub_le h x y
+
 /-- Three-point quasi-triangle inequality: `‖x - z‖ ≤ K * (‖x - y‖ + ‖y - z‖)`. -/
 theorem IsQuasiNorm.norm_sub_le_sub_add_sub (h : IsQuasiNorm 𝕜 X K) (x y z : X) :
     ‖x - z‖ ≤ K * (‖x - y‖ + ‖y - z‖) := by
   rw [show x - z = (x - y) + (y - z) by abel]; exact h.norm_add_le _ _
+
 /-- Monotonicity of `IsQuasiNorm` in the quasi-triangle modulus `K`. -/
 theorem IsQuasiNorm.mono_const (h : IsQuasiNorm 𝕜 X K) {K' : ℝ} (hK : K ≤ K') :
     IsQuasiNorm 𝕜 X K' := IsQuasiNormFun.mono_const h hK
+
 /-- Negative witness: no space satisfies `IsQuasiNorm 𝕜 X K` for `K < 1`. -/
 theorem not_isQuasiNorm_of_lt_one {K : ℝ} (hK : K < 1) : ¬ IsQuasiNorm 𝕜 X K :=
   fun h ↦ not_le_of_gt hK h.one_le
@@ -202,8 +231,10 @@ variable {X : Type*} [AddCommGroup X] [Norm X]
 /-- Sequential convergence of `u : ℕ → X` to `l : X` in quasi-norm: `‖u n - l‖ → 0`. -/
 def QuasiTendsto (u : ℕ → X) (l : X) : Prop :=
   Filter.Tendsto (fun n ↦ ‖u n - l‖) Filter.atTop (𝓝 0)
+
 theorem quasiTendsto_def (u : ℕ → X) (l : X) :
     QuasiTendsto u l = Filter.Tendsto (fun n ↦ ‖u n - l‖) Filter.atTop (𝓝 0) := rfl
+
 @[simp, grind =] theorem quasiTendsto_iff (u : ℕ → X) (l : X) :
     QuasiTendsto u l ↔ Filter.Tendsto (fun n ↦ ‖u n - l‖) Filter.atTop (𝓝 0) := Iff.rfl
 
@@ -222,13 +253,16 @@ theorem quasiTendsto_iff_forall_lt (hnn : ∀ x : X, 0 ≤ ‖x‖) {u : ℕ →
 /-- Constant sequences quasi-converge to their value whenever `‖0‖ = 0`. -/
 theorem QuasiTendsto.const (h0 : ‖(0 : X)‖ = 0) (x : X) : QuasiTendsto (fun _ ↦ x) x := by
   simp only [quasiTendsto_iff, sub_self, h0]; exact tendsto_const_nhds
+
 /-- Composing a quasi-convergent sequence with a map tending to `∞` preserves the quasi-limit. -/
 theorem QuasiTendsto.comp {u : ℕ → X} {l : X} (hu : QuasiTendsto u l) {φ : ℕ → ℕ}
     (hφ : Filter.Tendsto φ Filter.atTop Filter.atTop) : QuasiTendsto (u ∘ φ) l :=
   ((quasiTendsto_iff u l).mp hu).comp hφ
+
 /-- Index-shifting preserves `QuasiTendsto`. -/
 theorem QuasiTendsto.comp_add {u : ℕ → X} {l : X} (hu : QuasiTendsto u l) (k : ℕ) :
     QuasiTendsto (fun n ↦ u (n + k)) l := hu.comp (tendsto_add_atTop_nat k)
+
 /-- Squeeze criterion for `QuasiTendsto`: if `0 ≤ ‖·‖` and `‖u n - l‖ ≤ f n → 0`, then
 `QuasiTendsto u l`. -/
 theorem QuasiTendsto.of_le_tendsto_zero (hnn : ∀ x : X, 0 ≤ ‖x‖) {u : ℕ → X} {l : X}
@@ -238,17 +272,21 @@ theorem QuasiTendsto.of_le_tendsto_zero (hnn : ∀ x : X, 0 ≤ ‖x‖) {u : �
 /-- Predicate asserting that `u : ℕ → X` is quasi-Cauchy. -/
 def IsQuasiCauchy (u : ℕ → X) : Prop :=
   ∀ ε > 0, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, ‖u m - u n‖ < ε
+
 theorem isQuasiCauchy_def (u : ℕ → X) :
     IsQuasiCauchy u = (∀ ε > 0, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, ‖u m - u n‖ < ε) := rfl
+
 @[simp, grind =] theorem isQuasiCauchy_iff (u : ℕ → X) :
     IsQuasiCauchy u ↔ ∀ ε > 0, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, ‖u m - u n‖ < ε := Iff.rfl
 
 variable (X) in
 /-- Sequential quasi-completeness: every quasi-Cauchy sequence in `X` quasi-converges in `X`. -/
 def IsQuasiComplete : Prop := ∀ u : ℕ → X, IsQuasiCauchy u → ∃ l : X, QuasiTendsto u l
+
 variable (X) in
 theorem isQuasiComplete_def :
     IsQuasiComplete X = (∀ u : ℕ → X, IsQuasiCauchy u → ∃ l : X, QuasiTendsto u l) := rfl
+
 variable (X) in
 @[simp, grind =] theorem isQuasiComplete_iff :
     IsQuasiComplete X ↔ ∀ u : ℕ → X, IsQuasiCauchy u → ∃ l : X, QuasiTendsto u l := Iff.rfl
@@ -328,9 +366,11 @@ variable {X : Type*} [NormedAddCommGroup X]
 theorem quasiTendsto_iff_tendsto_normed {u : ℕ → X} {l : X} :
     QuasiTendsto u l ↔ Filter.Tendsto u Filter.atTop (𝓝 l) :=
   tendsto_iff_norm_sub_tendsto_zero.symm
+
 /-- On a `NormedAddCommGroup`, `IsQuasiCauchy` coincides with `CauchySeq`. -/
 theorem isQuasiCauchy_iff_cauchySeq_normed {u : ℕ → X} : IsQuasiCauchy u ↔ CauchySeq u := by
   rw [Metric.cauchySeq_iff, isQuasiCauchy_iff]; simp only [dist_eq_norm]
+
 variable (X) in
 /-- On a `NormedAddCommGroup`, `CompleteSpace X` is equivalent to `IsQuasiComplete X`. -/
 theorem isQuasiComplete_iff_completeSpace : CompleteSpace X ↔ IsQuasiComplete X :=
@@ -346,11 +386,13 @@ end NormedGroupBridges
 /-- Positive witness: `ℝ` is sequentially quasi-complete. -/
 theorem isQuasiComplete_real : IsQuasiComplete ℝ :=
   (isQuasiComplete_iff_completeSpace ℝ).mp inferInstance
+
 /-- Negative witness: the constant sequence `1 : ℝ` does not quasi-converge to `0`. -/
 theorem not_quasiTendsto_const_one_zero : ¬ QuasiTendsto (fun _ : ℕ ↦ (1 : ℝ)) 0 := by
   intro h
   obtain ⟨N, hN⟩ := (quasiTendsto_iff_forall_lt _root_.norm_nonneg).mp h (1 / 2) (by norm_num)
   have h1 := hN N le_rfl; norm_num at h1
+
 /-- Negative witness: `n ↦ (n : ℝ)` is not quasi-Cauchy. -/
 theorem not_isQuasiCauchy_natCast_real : ¬ IsQuasiCauchy (fun n : ℕ ↦ (n : ℝ)) := by
   intro h; obtain ⟨N, hN⟩ := h 1 zero_lt_one
@@ -389,21 +431,27 @@ variable {X : Type*} [AddCommGroup X] [Norm X]
 `0 ≤ c`, `c < 1`, and `‖T x - T y‖ ≤ c * ‖x - y‖` for all `x, y : X`. -/
 def IsQuasiContractingWith (c : ℝ) (T : X → X) : Prop :=
   0 ≤ c ∧ c < 1 ∧ ∀ x y : X, ‖T x - T y‖ ≤ c * ‖x - y‖
+
 theorem isQuasiContractingWith_def (c : ℝ) (T : X → X) :
     IsQuasiContractingWith c T = (0 ≤ c ∧ c < 1 ∧ ∀ x y : X, ‖T x - T y‖ ≤ c * ‖x - y‖) := rfl
+
 @[simp, grind =] theorem isQuasiContractingWith_iff (c : ℝ) (T : X → X) :
     IsQuasiContractingWith c T ↔ 0 ≤ c ∧ c < 1 ∧ ∀ x y : X, ‖T x - T y‖ ≤ c * ‖x - y‖ := Iff.rfl
 
 variable {c : ℝ} {T : X → X}
 theorem IsQuasiContractingWith.nonneg (hT : IsQuasiContractingWith c T) : 0 ≤ c := hT.1
+
 theorem IsQuasiContractingWith.lt_one (hT : IsQuasiContractingWith c T) : c < 1 := hT.2.1
+
 theorem IsQuasiContractingWith.norm_sub_le (hT : IsQuasiContractingWith c T) (x y : X) :
     ‖T x - T y‖ ≤ c * ‖x - y‖ := hT.2.2 x y
+
 /-- Monotonicity of `IsQuasiContractingWith` in the contraction factor `c ∈ [0, 1)`. -/
 theorem IsQuasiContractingWith.mono (hT : IsQuasiContractingWith c T) {c' : ℝ}
     (hc : c ≤ c') (hc' : c' < 1) (hnn : ∀ x : X, 0 ≤ ‖x‖) : IsQuasiContractingWith c' T :=
   ⟨hT.nonneg.trans hc, hc', fun x y ↦
     (hT.norm_sub_le x y).trans (mul_le_mul_of_nonneg_right hc (hnn _))⟩
+
 /-- Contraction bound for iterates: `‖T^[n] x - T^[n] y‖ ≤ c ^ n * ‖x - y‖`. -/
 theorem IsQuasiContractingWith.norm_iterate_sub_le (hT : IsQuasiContractingWith c T) (n : ℕ)
     (x y : X) : ‖T^[n] x - T^[n] y‖ ≤ c ^ n * ‖x - y‖ := by
@@ -414,17 +462,20 @@ theorem IsQuasiContractingWith.norm_iterate_sub_le (hT : IsQuasiContractingWith 
     calc ‖T (T^[n] x) - T (T^[n] y)‖ ≤ c * ‖T^[n] x - T^[n] y‖ := hT.norm_sub_le _ _
       _ ≤ c * (c ^ n * ‖x - y‖) := mul_le_mul_of_nonneg_left ih hT.nonneg
       _ = c * c ^ n * ‖x - y‖ := (mul_assoc _ _ _).symm
+
 /-- Any positive iterate `T^[m]` (`m > 0`) of a `c`-quasi-contraction is a
 `c ^ m`-quasi-contraction. -/
 theorem IsQuasiContractingWith.iterate (hT : IsQuasiContractingWith c T) {m : ℕ} (hm : 0 < m) :
     IsQuasiContractingWith (c ^ m) (T^[m]) :=
   ⟨pow_nonneg hT.nonneg m, pow_lt_one₀ hT.nonneg hT.lt_one hm.ne', hT.norm_iterate_sub_le m⟩
+
 /-- Sequential continuity of a quasi-contraction when `‖·‖` is nonnegative. -/
 theorem IsQuasiContractingWith.quasiTendsto_comp (hT : IsQuasiContractingWith c T)
     (hnn : ∀ x : X, 0 ≤ ‖x‖) {u : ℕ → X} {l : X} (hu : QuasiTendsto u l) :
     QuasiTendsto (fun n ↦ T (u n)) (T l) :=
   QuasiTendsto.of_le_tendsto_zero hnn (fun n ↦ hT.norm_sub_le (u n) l)
     (by simpa only [mul_zero] using tendsto_const_nhds.mul hu)
+
 /-- Geometric decay toward any fixed point `p` of `T`. -/
 theorem IsQuasiContractingWith.norm_iterate_sub_le_of_isFixedPt (hT : IsQuasiContractingWith c T)
     {p : X} (hp : Function.IsFixedPt T p) (x₀ : X) (n : ℕ) :
@@ -442,6 +493,7 @@ theorem isQuasiContractingWith_iff_contractingWith {c : ℝ≥0} {T : X → X} :
     IsQuasiContractingWith (c : ℝ) T ↔ ContractingWith c T := by
   rw [isQuasiContractingWith_iff, ContractingWith, lipschitzWith_iff_dist_le_mul]
   simp only [c.coe_nonneg, true_and, dist_eq_norm, NNReal.coe_lt_one]
+
 /-- Real-parameter bridge: `IsQuasiContractingWith c T ↔ 0 ≤ c ∧ ContractingWith c.toNNReal T`. -/
 theorem isQuasiContractingWith_real_iff_contractingWith {c : ℝ} {T : X → X} :
     IsQuasiContractingWith c T ↔ 0 ≤ c ∧ ContractingWith c.toNNReal T :=
@@ -449,6 +501,7 @@ theorem isQuasiContractingWith_real_iff_contractingWith {c : ℝ} {T : X → X} 
       (by simpa only [Real.coe_toNNReal c hT.nonneg] using hT)⟩,
     fun ⟨hc, hT⟩ ↦ by simpa only [Real.coe_toNNReal c hc] using
       isQuasiContractingWith_iff_contractingWith.mpr hT⟩
+
 /-- Existential contraction bridge on a `NormedAddCommGroup`. -/
 theorem exists_isQuasiContractingWith_iff_exists_contractingWith {T : X → X} :
     (∃ c : ℝ, IsQuasiContractingWith c T) ↔ ∃ c : ℝ≥0, ContractingWith c T :=
@@ -553,23 +606,28 @@ theorem IsQuasiContractingWith.existsUnique_isFixedPt (hT : IsQuasiContractingWi
 noncomputable def IsQuasiContractingWith.fixedPoint (hT : IsQuasiContractingWith c T)
     (hX : IsQuasiNorm 𝕜 X K) (hcomp : IsQuasiComplete X) : X :=
   Classical.choose (hT.existsUnique_isFixedPt hX hcomp)
+
 theorem IsQuasiContractingWith.fixedPoint_def (hT : IsQuasiContractingWith c T)
     (hX : IsQuasiNorm 𝕜 X K) (hcomp : IsQuasiComplete X) :
     hT.fixedPoint hX hcomp = Classical.choose (hT.existsUnique_isFixedPt hX hcomp) := rfl
+
 /-- `hT.fixedPoint hX hcomp` is a fixed point of `T`. -/
 theorem IsQuasiContractingWith.isFixedPt_fixedPoint (hT : IsQuasiContractingWith c T)
     (hX : IsQuasiNorm 𝕜 X K) (hcomp : IsQuasiComplete X) :
     Function.IsFixedPt T (hT.fixedPoint hX hcomp) :=
   (Classical.choose_spec (hT.existsUnique_isFixedPt hX hcomp)).1
+
 /-- Evaluating `T` at `hT.fixedPoint hX hcomp` returns `hT.fixedPoint hX hcomp`. -/
 theorem IsQuasiContractingWith.map_fixedPoint (hT : IsQuasiContractingWith c T)
     (hX : IsQuasiNorm 𝕜 X K) (hcomp : IsQuasiComplete X) :
     T (hT.fixedPoint hX hcomp) = hT.fixedPoint hX hcomp := (hT.isFixedPt_fixedPoint hX hcomp).eq
+
 /-- Uniqueness: every fixed point of `T` equals `hT.fixedPoint hX hcomp`. -/
 theorem IsQuasiContractingWith.eq_fixedPoint_of_isFixedPt (hT : IsQuasiContractingWith c T)
     (hX : IsQuasiNorm 𝕜 X K) (hcomp : IsQuasiComplete X) {x : X}
     (hx : Function.IsFixedPt T x) : x = hT.fixedPoint hX hcomp :=
   (Classical.choose_spec (hT.existsUnique_isFixedPt hX hcomp)).2 x hx
+
 /-- The fixed-point set of `T` is the singleton `{hT.fixedPoint hX hcomp}`. -/
 theorem IsQuasiContractingWith.fixedPoints_eq_singleton (hT : IsQuasiContractingWith c T)
     (hX : IsQuasiNorm 𝕜 X K) (hcomp : IsQuasiComplete X) :
@@ -577,12 +635,14 @@ theorem IsQuasiContractingWith.fixedPoints_eq_singleton (hT : IsQuasiContracting
   ext x; simp only [Function.mem_fixedPoints, Set.mem_singleton_iff]
   exact ⟨fun hx ↦ hT.eq_fixedPoint_of_isFixedPt hX hcomp hx,
     fun hx ↦ hx ▸ hT.isFixedPt_fixedPoint hX hcomp⟩
+
 /-- Geometric error decay `‖T^[n] x₀ - p‖ ≤ c ^ n * ‖x₀ - p‖` for arbitrary `K ≥ 1` and
 `c ∈ [0, 1)`. -/
 theorem IsQuasiContractingWith.norm_iterate_sub_fixedPoint_le (hT : IsQuasiContractingWith c T)
     (hX : IsQuasiNorm 𝕜 X K) (hcomp : IsQuasiComplete X) (x₀ : X) (n : ℕ) :
     ‖T^[n] x₀ - hT.fixedPoint hX hcomp‖ ≤ c ^ n * ‖x₀ - hT.fixedPoint hX hcomp‖ :=
   hT.norm_iterate_sub_le_of_isFixedPt (hT.isFixedPt_fixedPoint hX hcomp) x₀ n
+
 /-- Convergence of Picard iterates `T^[n] x₀` to `hT.fixedPoint hX hcomp` in quasi-norm for every
 initial point `x₀ : X`, arbitrary `K ≥ 1`, and all `c ∈ [0, 1)`. -/
 theorem IsQuasiContractingWith.quasiTendsto_iterate (hT : IsQuasiContractingWith c T)
@@ -679,12 +739,16 @@ namespace EllHalfTwo
 
 /-- Zero vector `(0, 0)` of `EllHalfTwo`. -/
 instance : Zero EllHalfTwo := ⟨⟨0, 0⟩⟩
+
 /-- Coordinatewise addition on `EllHalfTwo`. -/
 instance : Add EllHalfTwo := ⟨fun p q ↦ ⟨p.fst + q.fst, p.snd + q.snd⟩⟩
+
 /-- Coordinatewise negation on `EllHalfTwo`. -/
 instance : Neg EllHalfTwo := ⟨fun p ↦ ⟨-p.fst, -p.snd⟩⟩
+
 /-- Coordinatewise subtraction on `EllHalfTwo`. -/
 instance : Sub EllHalfTwo := ⟨fun p q ↦ ⟨p.fst - q.fst, p.snd - q.snd⟩⟩
+
 /-- Coordinatewise real scalar multiplication on `EllHalfTwo`. -/
 instance : SMul ℝ EllHalfTwo := ⟨fun c p ↦ ⟨c * p.fst, c * p.snd⟩⟩
 
@@ -709,24 +773,37 @@ instance : Module ℝ EllHalfTwo where
   zero_smul _ := by ext <;> exact zero_mul _
 
 @[simp, grind =] theorem zero_fst : (0 : EllHalfTwo).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd : (0 : EllHalfTwo).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (p q : EllHalfTwo) : (p + q).fst = p.fst + q.fst := rfl
+
 @[simp, grind =] theorem add_snd (p q : EllHalfTwo) : (p + q).snd = p.snd + q.snd := rfl
+
 @[simp, grind =] theorem neg_fst (p : EllHalfTwo) : (-p).fst = -p.fst := rfl
+
 @[simp, grind =] theorem neg_snd (p : EllHalfTwo) : (-p).snd = -p.snd := rfl
+
 @[simp, grind =] theorem sub_fst (p q : EllHalfTwo) : (p - q).fst = p.fst - q.fst := rfl
+
 @[simp, grind =] theorem sub_snd (p q : EllHalfTwo) : (p - q).snd = p.snd - q.snd := rfl
+
 @[simp, grind =] theorem smul_fst (c : ℝ) (p : EllHalfTwo) : (c • p).fst = c * p.fst := rfl
+
 @[simp, grind =] theorem smul_snd (c : ℝ) (p : EllHalfTwo) : (c • p).snd = c * p.snd := rfl
 
 /-- First standard basis vector `(1, 0)` of `EllHalfTwo`. -/
 def e₁ : EllHalfTwo := ⟨1, 0⟩
+
 /-- Second standard basis vector `(0, 1)` of `EllHalfTwo`. -/
 def e₂ : EllHalfTwo := ⟨0, 1⟩
 
 @[simp, grind =] theorem e₁_fst : e₁.fst = 1 := rfl
+
 @[simp, grind =] theorem e₁_snd : e₁.snd = 0 := rfl
+
 @[simp, grind =] theorem e₂_fst : e₂.fst = 0 := rfl
+
 @[simp, grind =] theorem e₂_snd : e₂.snd = 1 := rfl
 
 /-- `EllHalfTwo` is nontrivial (`e₁ ≠ 0`). -/
@@ -739,8 +816,11 @@ noncomputable instance : Norm EllHalfTwo where
 theorem norm_def (p : EllHalfTwo) : ‖p‖ = (Real.sqrt |p.fst| + Real.sqrt |p.snd|) ^ 2 := rfl
 
 @[simp, grind =] theorem norm_zero : ‖(0 : EllHalfTwo)‖ = 0 := by simp [norm_def]
+
 @[simp, grind =] theorem norm_e₁ : ‖e₁‖ = 1 := by simp [norm_def]
+
 @[simp, grind =] theorem norm_e₂ : ‖e₂‖ = 1 := by simp [norm_def]
+
 @[simp, grind =] theorem norm_e₁_add_e₂ : ‖e₁ + e₂‖ = 4 := by
   rw [norm_def, add_fst, add_snd, e₁_fst, e₁_snd, e₂_fst, e₂_snd]; norm_num
 

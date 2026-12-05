@@ -166,6 +166,7 @@ theorem multipleTPolylogStar_def (s : List ℕ) (z : ℂ) :
             ∏ i : Fin (a :: rest).length, 1 / ((2 * (n.1 i : ℂ) + 1) ^ (a :: rest)[i]) := rfl
 
 @[simp, grind =] theorem multipleTPolylog_nil (z : ℂ) : multipleTPolylog [] z = 1 := rfl
+
 @[simp, grind =] theorem multipleTPolylogStar_nil (z : ℂ) : multipleTPolylogStar [] z = 1 := rfl
 
 @[simp, grind =] theorem multipleTPolylog_zero (a : ℕ) (rest : List ℕ) :
@@ -897,31 +898,39 @@ section IteratedIntegrals
 
 /-- Canonical base $1$-form $\frac{dt}{1 - t^2}$. -/
 noncomputable def oddPolylogBaseForm : ℂ → ℂ := fun t ↦ 1 / (1 - t ^ 2)
+
 /-- Explicit definition of `MultipleZeta.oddPolylogBaseForm`. -/
 theorem oddPolylogBaseForm_def : oddPolylogBaseForm = fun t : ℂ ↦ 1 / (1 - t ^ 2) := rfl
+
 @[simp, grind =] theorem oddPolylogBaseForm_apply (t : ℂ) :
     oddPolylogBaseForm t = 1 / (1 - t ^ 2) := rfl
 
 /-- Canonical strict odd-polylogarithm $1$-form $\frac{t\,dt}{1 - t^2}$. -/
 noncomputable def oddPolylogStrictForm : ℂ → ℂ := fun t ↦ t / (1 - t ^ 2)
+
 /-- Explicit definition of `MultipleZeta.oddPolylogStrictForm`. -/
 theorem oddPolylogStrictForm_def : oddPolylogStrictForm = fun t : ℂ ↦ t / (1 - t ^ 2) := rfl
+
 @[simp, grind =] theorem oddPolylogStrictForm_apply (t : ℂ) :
     oddPolylogStrictForm t = t / (1 - t ^ 2) := rfl
 
 /-- Canonical non-strict odd-polylogarithm $1$-form $\frac{dt}{t(1 - t^2)}$. -/
 noncomputable def oddPolylogStarForm : ℂ → ℂ := fun t ↦ 1 / (t * (1 - t ^ 2))
+
 /-- Explicit definition of `MultipleZeta.oddPolylogStarForm`. -/
 theorem oddPolylogStarForm_def : oddPolylogStarForm = fun t : ℂ ↦ 1 / (t * (1 - t ^ 2)) := rfl
+
 @[simp, grind =] theorem oddPolylogStarForm_apply (t : ℂ) :
     oddPolylogStarForm t = 1 / (t * (1 - t ^ 2)) := rfl
 
 /-- Block of $k$ complex $1$-forms `[base, invForm, ..., invForm]`. -/
 noncomputable def tBlockForms (k : ℕ) (base : ℂ → ℂ) : List (ℂ → ℂ) :=
   base :: List.replicate (k - 1) invForm
+
 /-- Explicit definition of `MultipleZeta.tBlockForms`. -/
 theorem tBlockForms_def (k : ℕ) (base : ℂ → ℂ) :
     tBlockForms k base = base :: List.replicate (k - 1) invForm := rfl
+
 @[simp, grind =] theorem tBlockForms_one (base : ℂ → ℂ) : tBlockForms 1 base = [base] := rfl
 
 /-- Block decomposition for `MultipleZeta.tBlockForms` when $2 \le k$. -/
@@ -948,8 +957,10 @@ theorem singleTForms_def (k : List ℕ) :
   | cons a rest => cases rest <;> rfl
 
 @[simp, grind =] theorem singleTForms_nil : singleTForms [] = [] := rfl
+
 @[simp, grind =] theorem singleTForms_singleton (a : ℕ) :
     singleTForms [a] = tBlockForms a oddPolylogBaseForm := rfl
+
 @[simp] theorem singleTForms_cons_cons (a b : ℕ) (tl : List ℕ) :
     singleTForms (a :: b :: tl) = singleTForms (b :: tl) ++ tBlockForms a oddPolylogStrictForm :=
   rfl
@@ -984,8 +995,10 @@ theorem singleTStarForms_def (k : List ℕ) :
   | cons a rest => cases rest <;> rfl
 
 @[simp, grind =] theorem singleTStarForms_nil : singleTStarForms [] = [] := rfl
+
 @[simp, grind =] theorem singleTStarForms_singleton (a : ℕ) :
     singleTStarForms [a] = tBlockForms a oddPolylogBaseForm := rfl
+
 @[simp] theorem singleTStarForms_cons_cons (a b : ℕ) (tl : List ℕ) :
     singleTStarForms (a :: b :: tl) =
       singleTStarForms (b :: tl) ++ tBlockForms a oddPolylogStarForm := rfl

@@ -253,9 +253,13 @@ instance : SMul ℝ (FinRankSA K) where
     finiteDimensional_range_smul (c : ℂ) F.finDim⟩
 
 @[simp] lemma zero_op : (0 : FinRankSA K).op = 0 := rfl
+
 @[simp] lemma add_op (F G : FinRankSA K) : (F + G).op = F.op + G.op := rfl
+
 @[simp] lemma neg_op (F : FinRankSA K) : (-F).op = -F.op := rfl
+
 @[simp] lemma sub_op (F G : FinRankSA K) : (F - G).op = F.op - G.op := rfl
+
 @[simp] lemma smul_op (c : ℝ) (F : FinRankSA K) : (c • F).op = (c : ℂ) • F.op := rfl
 
 instance : AddCommGroup (FinRankSA K) where

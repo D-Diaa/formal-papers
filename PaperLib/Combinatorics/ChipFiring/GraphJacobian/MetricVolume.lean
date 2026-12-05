@@ -1010,6 +1010,7 @@ section Examples
 /-- A rose on a `Fintype` petal type has a `Fintype` dart set. -/
 local instance instFintypeRoseDartMetricVol (α : Type*) [Fintype α] : Fintype (rose α).E :=
   inferInstanceAs (Fintype (α × Bool))
+
 /-- A rose on a finite petal type has finitely many darts. -/
 local instance instFiniteRoseDartMetricVol (α : Type*) [Finite α] : Finite (rose α).E :=
   inferInstanceAs (Finite (α × Bool))

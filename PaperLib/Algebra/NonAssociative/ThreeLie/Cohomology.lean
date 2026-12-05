@@ -209,12 +209,19 @@ section ModuleStructure
 variable {R : Type u} {L : Type v} [CommRing R] [AddCommGroup L] [Module R L]
 
 instance instZero : Zero (WedgeLeibniz R L) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (WedgeLeibniz R L) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance instNeg : Neg (WedgeLeibniz R L) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance instSub : Sub (WedgeLeibniz R L) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance instSMulNat : SMul ℕ (WedgeLeibniz R L) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance instSMulInt : SMul ℤ (WedgeLeibniz R L) := ⟨fun k x ↦ ⟨k • x.val⟩⟩
+
 instance instSMul : SMul R (WedgeLeibniz R L) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 instance instInhabited : Inhabited (WedgeLeibniz R L) := ⟨0⟩
 
 /-- Injectivity of `WedgeLeibniz.val`. -/
@@ -231,14 +238,23 @@ instance instModule : Module R (WedgeLeibniz R L) :=
     (fun _ _ ↦ rfl)
 
 @[simp] theorem zero_val : (0 : WedgeLeibniz R L).val = 0 := by rfl
+
 @[simp] theorem add_val (x y : WedgeLeibniz R L) : (x + y).val = x.val + y.val := by rfl
+
 @[simp] theorem neg_val (x : WedgeLeibniz R L) : (-x).val = -x.val := by rfl
+
 @[simp] theorem sub_val (x y : WedgeLeibniz R L) : (x - y).val = x.val - y.val := by rfl
+
 @[simp] theorem smul_val (r : R) (x : WedgeLeibniz R L) : (r • x).val = r • x.val := by rfl
+
 @[simp] theorem mk_zero : (⟨0⟩ : WedgeLeibniz R L) = 0 := by rfl
+
 @[simp] theorem mk_add (a b : ⋀[R]^2 L) : (⟨a + b⟩ : WedgeLeibniz R L) = ⟨a⟩ + ⟨b⟩ := by rfl
+
 @[simp] theorem mk_neg (a : ⋀[R]^2 L) : (⟨-a⟩ : WedgeLeibniz R L) = -⟨a⟩ := by rfl
+
 @[simp] theorem mk_sub (a b : ⋀[R]^2 L) : (⟨a - b⟩ : WedgeLeibniz R L) = ⟨a⟩ - ⟨b⟩ := by rfl
+
 @[simp] theorem mk_smul (r : R) (a : ⋀[R]^2 L) : (⟨r • a⟩ : WedgeLeibniz R L) = r • ⟨a⟩ := by rfl
 
 /-- Canonical `R`-linear equivalence identifying `WedgeLeibniz R L` with `⋀[R]^2 L`. -/

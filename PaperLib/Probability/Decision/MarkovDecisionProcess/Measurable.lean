@@ -508,18 +508,21 @@ theorem abs_optActionVal_sub_le (M : MeasurableMDP S A) (γ : ℝ) (V₁ V₂ : 
 /-- Pointwise optimal state-value Bellman function `s ↦ ⨆ a : A, M.optActionVal γ V (s, a)`. -/
 def optBellmanVFun (M : MeasurableMDP S A) (γ : ℝ) (V : BoundedBorelMap S ℝ) (s : S) : ℝ :=
   ⨆ a : A, M.optActionVal γ V (s, a)
+
 theorem optBellmanVFun_def (M : MeasurableMDP S A) (γ : ℝ) (V : BoundedBorelMap S ℝ) (s : S) :
     M.optBellmanVFun γ V s = ⨆ a : A, M.optActionVal γ V (s, a) := by rfl
 
 /-- Pointwise anti-optimal state-value Bellman function. -/
 def antiOptBellmanVFun (M : MeasurableMDP S A) (γ : ℝ) (V : BoundedBorelMap S ℝ) (s : S) : ℝ :=
   ⨅ a : A, M.optActionVal γ V (s, a)
+
 theorem antiOptBellmanVFun_def (M : MeasurableMDP S A) (γ : ℝ) (V : BoundedBorelMap S ℝ)
     (s : S) : M.antiOptBellmanVFun γ V s = ⨅ a : A, M.optActionVal γ V (s, a) := by rfl
 
 /-- Pointwise optimal action-value Bellman function. -/
 def optBellmanQFun (M : MeasurableMDP S A) (γ : ℝ) (Q : BoundedBorelMap (S × A) ℝ)
     (sa : S × A) : ℝ := M.reward sa + γ * ∫ s', (⨆ a' : A, Q (s', a')) ∂(M.transition sa)
+
 theorem optBellmanQFun_def (M : MeasurableMDP S A) (γ : ℝ) (Q : BoundedBorelMap (S × A) ℝ)
     (sa : S × A) : M.optBellmanQFun γ Q sa =
       M.reward sa + γ * ∫ s', (⨆ a' : A, Q (s', a')) ∂(M.transition sa) := by rfl
@@ -527,6 +530,7 @@ theorem optBellmanQFun_def (M : MeasurableMDP S A) (γ : ℝ) (Q : BoundedBorelM
 /-- Pointwise anti-optimal action-value Bellman function. -/
 def antiOptBellmanQFun (M : MeasurableMDP S A) (γ : ℝ) (Q : BoundedBorelMap (S × A) ℝ)
     (sa : S × A) : ℝ := M.reward sa + γ * ∫ s', (⨅ a' : A, Q (s', a')) ∂(M.transition sa)
+
 theorem antiOptBellmanQFun_def (M : MeasurableMDP S A) (γ : ℝ) (Q : BoundedBorelMap (S × A) ℝ)
     (sa : S × A) : M.antiOptBellmanQFun γ Q sa =
       M.reward sa + γ * ∫ s', (⨅ a' : A, Q (s', a')) ∂(M.transition sa) := by rfl
@@ -607,6 +611,7 @@ private def infActionMap (Q : BoundedBorelMap (S × A) ℝ)
 theorem abs_optBellmanVFun_le (M : MeasurableMDP S A) (γ : ℝ) (V : BoundedBorelMap S ℝ) (s : S) :
     |M.optBellmanVFun γ V s| ≤ ‖M.reward‖ + |γ| * ‖V‖ :=
   abs_iSup_le fun a ↦ M.abs_optActionVal_le γ V (s, a)
+
 theorem exists_bound_optBellmanVFun (M : MeasurableMDP S A) (γ : ℝ) (V : BoundedBorelMap S ℝ) :
     ∃ B : ℝ, ∀ s : S, |M.optBellmanVFun γ V s| ≤ B :=
   ⟨‖M.reward‖ + |γ| * ‖V‖, M.abs_optBellmanVFun_le γ V⟩
@@ -614,6 +619,7 @@ theorem exists_bound_optBellmanVFun (M : MeasurableMDP S A) (γ : ℝ) (V : Boun
 theorem abs_antiOptBellmanVFun_le (M : MeasurableMDP S A) (γ : ℝ) (V : BoundedBorelMap S ℝ)
     (s : S) : |M.antiOptBellmanVFun γ V s| ≤ ‖M.reward‖ + |γ| * ‖V‖ :=
   abs_iInf_le fun a ↦ M.abs_optActionVal_le γ V (s, a)
+
 theorem exists_bound_antiOptBellmanVFun (M : MeasurableMDP S A) (γ : ℝ)
     (V : BoundedBorelMap S ℝ) : ∃ B : ℝ, ∀ s : S, |M.antiOptBellmanVFun γ V s| ≤ B :=
   ⟨‖M.reward‖ + |γ| * ‖V‖, M.abs_antiOptBellmanVFun_le γ V⟩
@@ -622,6 +628,7 @@ theorem abs_optBellmanQFun_le (M : MeasurableMDP S A) (γ : ℝ) (Q : BoundedBor
     (sa : S × A) : |M.optBellmanQFun γ Q sa| ≤ ‖M.reward‖ + |γ| * ‖Q‖ :=
   M.abs_bellmanQFun_aux γ sa fun s' ↦ abs_iSup_le fun a' ↦ by
     simpa using Q.norm_coe_le_norm (s', a')
+
 theorem exists_bound_optBellmanQFun (M : MeasurableMDP S A) (γ : ℝ)
     (Q : BoundedBorelMap (S × A) ℝ) : ∃ B : ℝ, ∀ sa : S × A, |M.optBellmanQFun γ Q sa| ≤ B :=
   ⟨‖M.reward‖ + |γ| * ‖Q‖, M.abs_optBellmanQFun_le γ Q⟩
@@ -630,6 +637,7 @@ theorem abs_antiOptBellmanQFun_le (M : MeasurableMDP S A) (γ : ℝ) (Q : Bounde
     (sa : S × A) : |M.antiOptBellmanQFun γ Q sa| ≤ ‖M.reward‖ + |γ| * ‖Q‖ :=
   M.abs_bellmanQFun_aux γ sa fun s' ↦ abs_iInf_le fun a' ↦ by
     simpa using Q.norm_coe_le_norm (s', a')
+
 theorem exists_bound_antiOptBellmanQFun (M : MeasurableMDP S A) (γ : ℝ)
     (Q : BoundedBorelMap (S × A) ℝ) :
     ∃ B : ℝ, ∀ sa : S × A, |M.antiOptBellmanQFun γ Q sa| ≤ B :=

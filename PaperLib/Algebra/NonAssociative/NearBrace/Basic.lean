@@ -962,9 +962,13 @@ private instance instGroupOddRat : Group OddRat where
     exact inv_mul_cancel₀ hne)
 
 private theorem oddRat_val_zero : (0 : OddRat).1 = -1 := rfl
+
 private theorem oddRat_val_one : (1 : OddRat).1 = 1 := rfl
+
 private theorem oddRat_val_add (x y : OddRat) : (x + y).1 = x.1 + 1 + y.1 := rfl
+
 private theorem oddRat_val_sub (x y : OddRat) : (x - y).1 = x.1 - 1 - y.1 := rfl
+
 private theorem oddRat_val_mul (x y : OddRat) : (x * y).1 = x.1 * y.1 := rfl
 
 private instance instNearBraceOddRat : NearBrace OddRat where

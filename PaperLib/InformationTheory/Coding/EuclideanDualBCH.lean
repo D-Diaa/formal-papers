@@ -1347,8 +1347,10 @@ section ConcreteWitnesses
 
 /-- Local primality instance for `2` in `EuclideanDualBCH` witnesses. -/
 local instance instFactPrimeTwoEuclideanDualBCH : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 /-- Local primality instance for `3` in `EuclideanDualBCH` witnesses. -/
 local instance instFactPrimeThreeEuclideanDualBCH : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 /-- Local primality instance for `7` in `EuclideanDualBCH` witnesses. -/
 local instance instFactPrimeSevenEuclideanDualBCH : Fact (Nat.Prime 7) := ⟨by decide⟩
 

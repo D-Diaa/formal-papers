@@ -430,14 +430,19 @@ instance instSMulReal : SMul ℝ (PolydiscDirichletSpace α) where
       fun _ hz ↦ by simp [f.apply_of_notMem hz]⟩
 
 @[simp, grind =] theorem zero_apply (z : Fin n → ℂ) : (0 : PolydiscDirichletSpace α) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : PolydiscDirichletSpace α) (z : Fin n → ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : PolydiscDirichletSpace α) (z : Fin n → ℂ) :
     (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : PolydiscDirichletSpace α) (z : Fin n → ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : PolydiscDirichletSpace α) (z : Fin n → ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (r : ℝ) (f : PolydiscDirichletSpace α) (z : Fin n → ℂ) :
     (r • f) z = (r : ℂ) * f z := rfl
 

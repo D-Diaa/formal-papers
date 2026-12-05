@@ -63,9 +63,11 @@ variable {V E : Type*} [DecidableEq V]
 $\mathbf{1}_{i = \mathrm{tgt}(e)} - \mathbf{1}_{i = \mathrm{src}(e)}$. -/
 def directedIncMatrix (R : Type*) [Ring R] (src tgt : E → V) : Matrix V E R :=
   Matrix.of fun i e ↦ (if i = tgt e then (1 : R) else 0) - (if i = src e then 1 else 0)
+
 theorem directedIncMatrix_def (R : Type*) [Ring R] (src tgt : E → V) :
     directedIncMatrix R src tgt =
       Matrix.of fun i e ↦ (if i = tgt e then (1 : R) else 0) - (if i = src e then 1 else 0) := rfl
+
 @[simp, grind =] theorem directedIncMatrix_apply (R : Type*) [Ring R] (src tgt : E → V) (i : V)
     (e : E) : directedIncMatrix R src tgt i e =
       (if i = tgt e then (1 : R) else 0) - (if i = src e then 1 else 0) := rfl
@@ -88,15 +90,18 @@ theorem directedIncMatrix_apply_of_ne (R : Type*) [Ring R] {src tgt : E → V} (
 /-- Every column of `directedIncMatrix` over a finite vertex type sums to `0`. -/
 theorem sum_directedIncMatrix_col (R : Type*) [Ring R] [Fintype V] (src tgt : E → V) (e : E) :
     ∑ i : V, directedIncMatrix R src tgt i e = 0 := by simp [Finset.sum_sub_distrib]
+
 /-- Global flow conservation: the vertex sum of `directedIncMatrix R src tgt *ᵥ y` vanishes. -/
 theorem sum_directedIncMatrix_mulVec {R : Type*} [Ring R] [Fintype V] [Fintype E]
     (src tgt : E → V) (y : E → R) : ∑ i : V, (directedIncMatrix R src tgt *ᵥ y) i = 0 := by
   simp only [Matrix.mulVec, dotProduct]; rw [Finset.sum_comm]
   exact Finset.sum_eq_zero fun e _ ↦ by rw [← Finset.sum_mul, sum_directedIncMatrix_col, zero_mul]
+
 /-- The all-ones vector lies in the kernel of `(directedIncMatrix R src tgt)ᵀ`. -/
 @[simp] theorem directedIncMatrix_transpose_mulVec_one (R : Type*) [Ring R] [Fintype V]
     (src tgt : E → V) : (directedIncMatrix R src tgt)ᵀ *ᵥ (1 : V → R) = 0 := by
   ext e; simp [Matrix.mulVec, dotProduct]
+
 /-- Left multiplication by `Matrix.centeringProj V` leaves `directedIncMatrix ℝ src tgt`
 invariant. -/
 theorem centeringProj_mul_directedIncMatrix [Fintype V] (src tgt : E → V) :
@@ -111,16 +116,19 @@ theorem directedIncMatrix_mulVec_apply {R : Type*} [Ring R] [Fintype E] (src tgt
   simp only [Matrix.mulVec, dotProduct, directedIncMatrix_apply, sub_mul, one_mul, zero_mul,
     ite_mul, Finset.sum_sub_distrib, Finset.sum_filter]
   congr 1 <;> refine Finset.sum_congr rfl fun e _ ↦ ?_ <;> simp [eq_comm]
+
 /-- Vector scatter (coboundary) identity: `(Aᵀ *ᵥ x) e = x (tgt e) - x (src e)`. -/
 theorem directedIncMatrix_transpose_mulVec_apply {R : Type*} [Ring R] [Fintype V]
     (src tgt : E → V) (x : V → R) (e : E) :
     ((directedIncMatrix R src tgt)ᵀ *ᵥ x) e = x (tgt e) - x (src e) := by
   simp [Matrix.mulVec, dotProduct, sub_mul, Finset.sum_sub_distrib]
+
 /-- Matrix right-multiplication scatter identity: `(Y * A) i e = Y i (tgt e) - Y i (src e)`. -/
 theorem mul_directedIncMatrix_apply {R W : Type*} [Ring R] [Fintype V] (Y : Matrix W V R)
     (src tgt : E → V) (i : W) (e : E) :
     (Y * directedIncMatrix R src tgt) i e = Y i (tgt e) - Y i (src e) := by
   simp [Matrix.mul_apply, mul_sub, Finset.sum_sub_distrib]
+
 /-- Matrix right-multiplication gather identity: `(F * Aᵀ) i j` subtracts row `i`'s outgoing edge
 sum at `j` from its incoming edge sum at `j`. -/
 theorem mul_directedIncMatrix_transpose_apply {R W : Type*} [Ring R] [Fintype E]
@@ -130,6 +138,7 @@ theorem mul_directedIncMatrix_transpose_apply {R W : Type*} [Ring R] [Fintype E]
   simp only [Matrix.mul_apply, Matrix.transpose_apply, directedIncMatrix_apply, mul_sub, mul_ite,
     mul_one, mul_zero, Finset.sum_sub_distrib, Finset.sum_filter]
   congr 1 <;> refine Finset.sum_congr rfl fun e _ ↦ ?_ <;> simp [eq_comm]
+
 /-- Discrete divergence–coboundary duality: `x ⬝ᵥ (A *ᵥ y) = ∑ e, (x (tgt e) - x (src e)) * y e`.
 -/
 theorem dotProduct_directedIncMatrix_mulVec {R : Type*} [CommRing R] [Fintype V] [Fintype E]
@@ -137,6 +146,7 @@ theorem dotProduct_directedIncMatrix_mulVec {R : Type*} [CommRing R] [Fintype V]
     x ⬝ᵥ (directedIncMatrix R src tgt *ᵥ y) = ∑ e : E, (x (tgt e) - x (src e)) * y e := by
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
   simp only [dotProduct, directedIncMatrix_transpose_mulVec_apply]
+
 /-- Bridge to `SimpleGraph.blockIncidence`: `A *ᵥ y = -SimpleGraph.blockIncidence src tgt y`. -/
 theorem directedIncMatrix_mulVec_eq_neg_blockIncidence {R : Type*} [Ring R] [Fintype E]
     (src tgt : E → V) (y : E → R) :
@@ -144,6 +154,7 @@ theorem directedIncMatrix_mulVec_eq_neg_blockIncidence {R : Type*} [Ring R] [Fin
   ext i; simp only [Matrix.mulVec, dotProduct, directedIncMatrix_apply, Pi.neg_apply,
     SimpleGraph.blockIncidence_apply, sub_mul, ite_mul, one_mul, zero_mul,
     ← Finset.sum_neg_distrib, neg_sub]
+
 /-- Bridge to `SimpleGraph.blockIncidenceTranspose`:
 `Aᵀ *ᵥ x = -SimpleGraph.blockIncidenceTranspose src tgt x`. -/
 theorem directedIncMatrix_transpose_mulVec_eq_neg_blockIncidenceTranspose {R : Type*} [Ring R]
@@ -162,26 +173,33 @@ variable {V E : Type*} [Fintype E] [DecidableEq V]
 /-- In-degree $d^-(i) = |\{e \in E : \mathrm{tgt}(e) = i\}|$ of vertex `i` in `(src, tgt)`. -/
 @[nolint unusedArguments]
 def directedInDegree (_src tgt : E → V) (i : V) : ℕ := (Finset.univ.filter fun e ↦ tgt e = i).card
+
 @[nolint unusedArguments] theorem directedInDegree_def (src tgt : E → V) :
     directedInDegree src tgt = fun i ↦ (Finset.univ.filter fun e ↦ tgt e = i).card := rfl
+
 @[simp, grind =, nolint unusedArguments] theorem directedInDegree_apply (src tgt : E → V) (i : V) :
     directedInDegree src tgt i = (Finset.univ.filter fun e ↦ tgt e = i).card := rfl
 
 /-- Out-degree $d^+(i) = |\{e \in E : \mathrm{src}(e) = i\}|$ of vertex `i` in `(src, tgt)`. -/
 @[nolint unusedArguments]
 def directedOutDegree (src _tgt : E → V) (i : V) : ℕ := (Finset.univ.filter fun e ↦ src e = i).card
+
 @[nolint unusedArguments] theorem directedOutDegree_def (src tgt : E → V) :
     directedOutDegree src tgt = fun i ↦ (Finset.univ.filter fun e ↦ src e = i).card := rfl
+
 @[simp, grind =, nolint unusedArguments] theorem directedOutDegree_apply (src tgt : E → V)
     (i : V) : directedOutDegree src tgt i = (Finset.univ.filter fun e ↦ src e = i).card := rfl
 
 /-- Total directed degree $d(i) = d^-(i) + d^+(i)$ of vertex `i` in `(src, tgt)`. -/
 def directedDegree (src tgt : E → V) (i : V) : ℕ :=
   directedInDegree src tgt i + directedOutDegree src tgt i
+
 theorem directedDegree_def (src tgt : E → V) :
     directedDegree src tgt = fun i ↦ directedInDegree src tgt i + directedOutDegree src tgt i := rfl
+
 theorem directedDegree_eq_add (src tgt : E → V) (i : V) :
     directedDegree src tgt i = directedInDegree src tgt i + directedOutDegree src tgt i := rfl
+
 @[simp, grind =] theorem directedDegree_apply (src tgt : E → V) (i : V) :
     directedDegree src tgt i =
       (Finset.univ.filter fun e ↦ tgt e = i).card +
@@ -190,12 +208,15 @@ theorem directedDegree_eq_add (src tgt : E → V) (i : V) :
 /-- Undirected pair edge multiplicity $m(i, j)$ counting all arcs `i → j` or `j → i`. -/
 def directedPairEdgeCount (src tgt : E → V) (i j : V) : ℕ :=
   (Finset.univ.filter fun e ↦ (src e = i ∧ tgt e = j) ∨ (src e = j ∧ tgt e = i)).card
+
 theorem directedPairEdgeCount_def (src tgt : E → V) :
     directedPairEdgeCount src tgt = fun i j ↦
       (Finset.univ.filter fun e ↦ (src e = i ∧ tgt e = j) ∨ (src e = j ∧ tgt e = i)).card := rfl
+
 @[simp, grind =] theorem directedPairEdgeCount_apply (src tgt : E → V) (i j : V) :
     directedPairEdgeCount src tgt i j =
       (Finset.univ.filter fun e ↦ (src e = i ∧ tgt e = j) ∨ (src e = j ∧ tgt e = i)).card := rfl
+
 /-- Symmetry of `directedPairEdgeCount` in `(i, j)`. -/
 theorem directedPairEdgeCount_comm (src tgt : E → V) (i j : V) :
     directedPairEdgeCount src tgt i j = directedPairEdgeCount src tgt j i := by
@@ -208,14 +229,18 @@ variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
 
 /-- Maximum total degree $d_{\max} = \sup_{i \in V} d(i)$ (`0` when `V` is empty). -/
 def directedMaxDegree (src tgt : E → V) : ℕ := Finset.univ.sup (directedDegree src tgt)
+
 theorem directedMaxDegree_def (src tgt : E → V) :
     directedMaxDegree src tgt = Finset.univ.sup (directedDegree src tgt) := rfl
+
 @[simp] theorem directedMaxDegree_isEmpty [IsEmpty V] (src tgt : E → V) :
     directedMaxDegree src tgt = 0 := by simp [directedMaxDegree_def]
+
 /-- Every vertex has total degree at most `directedMaxDegree`. -/
 theorem directedDegree_le_directedMaxDegree (src tgt : E → V) (i : V) :
     directedDegree src tgt i ≤ directedMaxDegree src tgt :=
   Finset.le_sup (f := directedDegree src tgt) (Finset.mem_univ i)
+
 @[simp, grind =] theorem directedMaxDegree_le_iff (src tgt : E → V) {d : ℕ} :
     directedMaxDegree src tgt ≤ d ↔ ∀ i : V, directedDegree src tgt i ≤ d := by
   simp [directedMaxDegree_def]
@@ -225,11 +250,13 @@ theorem sum_directedInDegree (src tgt : E → V) :
     ∑ i : V, directedInDegree src tgt i = Fintype.card E :=
   (Finset.card_eq_sum_card_fiberwise (s := Finset.univ) (t := Finset.univ)
     (f := tgt) fun _ _ ↦ Finset.mem_univ _).symm
+
 /-- Summing out-degrees over all vertices yields `Fintype.card E`. -/
 theorem sum_directedOutDegree (src tgt : E → V) :
     ∑ i : V, directedOutDegree src tgt i = Fintype.card E :=
   (Finset.card_eq_sum_card_fiberwise (s := Finset.univ) (t := Finset.univ)
     (f := src) fun _ _ ↦ Finset.mem_univ _).symm
+
 /-- Handshaking identity: summing total directed degrees over all vertices yields `2 * |E|`. -/
 theorem sum_directedDegree (src tgt : E → V) :
     ∑ i : V, directedDegree src tgt i = 2 * Fintype.card E := by
@@ -244,21 +271,26 @@ variable {V E : Type*} [DecidableEq V] [Fintype E]
 /-- Symmetric directed multigraph Laplacian $L = A A^\top \in R^{V \times V}$. -/
 def directedLapMatrix (R : Type*) [CommRing R] (src tgt : E → V) : Matrix V V R :=
   directedIncMatrix R src tgt * (directedIncMatrix R src tgt)ᵀ
+
 theorem directedLapMatrix_def (R : Type*) [CommRing R] (src tgt : E → V) :
     directedLapMatrix R src tgt =
       directedIncMatrix R src tgt * (directedIncMatrix R src tgt)ᵀ := rfl
+
 theorem directedLapMatrix_apply (R : Type*) [CommRing R] (src tgt : E → V) (i j : V) :
     directedLapMatrix R src tgt i j =
       ∑ e : E, directedIncMatrix R src tgt i e * directedIncMatrix R src tgt j e := by
   simp [directedLapMatrix_def, Matrix.mul_apply]
+
 /-- `directedLapMatrix R src tgt` is symmetric over every commutative ring `R`. -/
 theorem isSymm_directedLapMatrix (R : Type*) [CommRing R] (src tgt : E → V) :
     (directedLapMatrix R src tgt).IsSymm := by
   rw [directedLapMatrix_def, Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_transpose]
+
 /-- `directedLapMatrix R src tgt` is Hermitian over any commutative ring with trivial star. -/
 theorem isHermitian_directedLapMatrix (R : Type*) [CommRing R] [StarRing R] [TrivialStar R]
     (src tgt : E → V) : (directedLapMatrix R src tgt).IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr (isSymm_directedLapMatrix R src tgt)
+
 /-- `directedLapMatrix R src tgt` is positive semidefinite over any commutative star-ordered ring
 with trivial star (in particular over `ℝ`). -/
 theorem posSemidef_directedLapMatrix (R : Type*) [CommRing R] [PartialOrder R] [StarRing R]
@@ -314,6 +346,7 @@ theorem directedLapMatrix_apply_ne (R : Type*) [CommRing R] (src tgt : E → V) 
           rintro (⟨h1, _⟩ | ⟨_, h2⟩); exacts [hsi h1, hti h2]
         rw [ite_eq_right (Ne.symm hti), ite_eq_right (Ne.symm hsi), ite_eq_right hor]; ring
   simp_rw [hterm, Finset.sum_boole]
+
 /-- Off-diagonal entries of the real directed multigraph Laplacian are nonpositive. -/
 theorem directedLapMatrix_apply_ne_nonpos (src tgt : E → V) {i j : V} (hij : i ≠ j) :
     directedLapMatrix ℝ src tgt i j ≤ 0 := by
@@ -330,11 +363,13 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
     directedLapMatrix R src tgt *ᵥ (1 : V → R) = 0 := by
   rw [directedLapMatrix_def, ← Matrix.mulVec_mulVec, directedIncMatrix_transpose_mulVec_one,
     Matrix.mulVec_zero]
+
 /-- Left multiplication by `Matrix.centeringProj V` leaves `directedLapMatrix ℝ src tgt`
 invariant. -/
 theorem centeringProj_mul_directedLapMatrix (src tgt : E → V) :
     Matrix.centeringProj V * directedLapMatrix ℝ src tgt = directedLapMatrix ℝ src tgt := by
   rw [directedLapMatrix_def, ← Matrix.mul_assoc, centeringProj_mul_directedIncMatrix]
+
 /-- On a loopless finite directed multigraph, the off-diagonal absolute row sum of
 `directedLapMatrix ℝ src tgt` at row `i` equals `directedDegree src tgt i`. -/
 theorem sum_abs_directedLapMatrix_offDiag {src tgt : E → V} (hloop : ∀ e, src e ≠ tgt e) (i : V) :
@@ -416,10 +451,12 @@ empty). -/
 noncomputable def directedMaxLapEigenvalue (src tgt : E → V) : ℝ :=
   if h : 0 < Fintype.card V then (isHermitian_directedLapMatrix ℝ src tgt).eigenvalues₀ ⟨0, h⟩
   else 0
+
 theorem directedMaxLapEigenvalue_def (src tgt : E → V) :
     directedMaxLapEigenvalue src tgt =
       if h : 0 < Fintype.card V then (isHermitian_directedLapMatrix ℝ src tgt).eigenvalues₀ ⟨0, h⟩
       else 0 := rfl
+
 @[simp] theorem directedMaxLapEigenvalue_isEmpty [IsEmpty V] (src tgt : E → V) :
     directedMaxLapEigenvalue src tgt = 0 := by
   simp [directedMaxLapEigenvalue_def, Fintype.card_eq_zero]
@@ -531,12 +568,14 @@ theorem l2_opNorm_directedIncMatrix_eq_sqrt (src tgt : E → V) :
     ‖directedIncMatrix ℝ src tgt‖ = Real.sqrt (directedMaxLapEigenvalue src tgt) := by
   rw [← l2_opNorm_directedIncMatrix_sq_eq_maxEigenvalue,
     Real.sqrt_sq (norm_nonneg (directedIncMatrix ℝ src tgt))]
+
 /-- Maximum-degree bound on the $\ell_2$ operator norm of `directedIncMatrix ℝ src tgt`:
 $\|A\|_{2 \to 2} \le \sqrt{2 d_{\max}}$. -/
 theorem l2_opNorm_directedIncMatrix_le (src tgt : E → V) :
     ‖directedIncMatrix ℝ src tgt‖ ≤ Real.sqrt (2 * (directedMaxDegree src tgt : ℝ)) := by
   rw [l2_opNorm_directedIncMatrix_eq_sqrt]
   exact Real.sqrt_le_sqrt (directedMaxLapEigenvalue_le_two_mul_directedMaxDegree src tgt)
+
 /-- Right-multiplication Frobenius operator bound:
 $\|F A^\top\|_F^2 \le \|A\|_{2 \to 2}^2 \|F\|_F^2$. -/
 theorem sum_sq_mul_directedIncMatrix_transpose_le_opNorm_sq {W : Type*} [Fintype W]
@@ -584,8 +623,10 @@ variable {V E : Type*}
 /-- `Quiver` on `V` whose arrows `u ⟶ v` are edges `{e : E // src e = u ∧ tgt e = v}`. -/
 @[instance_reducible] def DirectedEdgeQuiver (src tgt : E → V) : Quiver V :=
   ⟨fun u v ↦ {e : E // src e = u ∧ tgt e = v}⟩
+
 theorem directedEdgeQuiver_def (src tgt : E → V) :
     DirectedEdgeQuiver src tgt = ⟨fun u v ↦ {e : E // src e = u ∧ tgt e = v}⟩ := rfl
+
 @[simp] theorem directedEdgeQuiver_hom (src tgt : E → V) (u v : V) :
     @Quiver.Hom V (DirectedEdgeQuiver src tgt) u v = {e : E // src e = u ∧ tgt e = v} := rfl
 
@@ -595,15 +636,19 @@ def unitPathFlow [DecidableEq E] (src tgt : E → V) {j i : V}
     (p : @Quiver.Path V (DirectedEdgeQuiver src tgt) j i) : E → ℝ :=
   let _ : Quiver V := DirectedEdgeQuiver src tgt
   Quiver.Path.recOn p (fun _ ↦ 0) (fun _ a prev e ↦ prev e + if e = a.1 then 1 else 0)
+
 @[simp, grind =] theorem unitPathFlow_nil_apply [DecidableEq E] (src tgt : E → V) (j : V) (e : E) :
     unitPathFlow src tgt (@Quiver.Path.nil V (DirectedEdgeQuiver src tgt) j) e = 0 := rfl
+
 theorem unitPathFlow_nil [DecidableEq E] (src tgt : E → V) (j : V) :
     unitPathFlow src tgt (@Quiver.Path.nil V (DirectedEdgeQuiver src tgt) j) = 0 := by ext e; simp
+
 @[simp, grind =] theorem unitPathFlow_cons_apply [DecidableEq E] (src tgt : E → V) {j u i : V}
     (q : @Quiver.Path V (DirectedEdgeQuiver src tgt) j u)
     (a : @Quiver.Hom V (DirectedEdgeQuiver src tgt) u i) (e : E) :
     unitPathFlow src tgt (@Quiver.Path.cons V (DirectedEdgeQuiver src tgt) j u i q a) e =
       unitPathFlow src tgt q e + if e = a.1 then 1 else 0 := rfl
+
 /-- `unitPathFlow` is additive under path concatenation `Quiver.Path.comp`. -/
 theorem unitPathFlow_comp [DecidableEq E] (src tgt : E → V) {j u i : V}
     (p₁ : @Quiver.Path V (DirectedEdgeQuiver src tgt) j u)
@@ -616,12 +661,14 @@ theorem unitPathFlow_comp [DecidableEq E] (src tgt : E → V) {j u i : V}
   | cons q a ih =>
     ext e; simp only [Quiver.Path.comp_cons, unitPathFlow_cons_apply, Pi.add_apply]
     rw [congr_fun ih e, Pi.add_apply, add_assoc]
+
 /-- Every entry of `unitPathFlow src tgt p` is nonnegative. -/
 theorem unitPathFlow_nonneg [DecidableEq E] (src tgt : E → V) {j i : V}
     (p : @Quiver.Path V (DirectedEdgeQuiver src tgt) j i) (e : E) :
     0 ≤ unitPathFlow src tgt p e := by
   let _ : Quiver V := DirectedEdgeQuiver src tgt; induction p with
   | nil => simp | cons _ _ _ => rw [unitPathFlow_cons_apply]; split_ifs <;> linarith
+
 /-- The total edge mass `∑ e, unitPathFlow src tgt p e` equals `p.length`. -/
 theorem sum_unitPathFlow [Fintype E] [DecidableEq E] (src tgt : E → V) {j i : V}
     (p : @Quiver.Path V (DirectedEdgeQuiver src tgt) j i) :
@@ -629,12 +676,14 @@ theorem sum_unitPathFlow [Fintype E] [DecidableEq E] (src tgt : E → V) {j i : 
       (@Quiver.Path.length V (DirectedEdgeQuiver src tgt) j i p : ℝ) := by
   let _ : Quiver V := DirectedEdgeQuiver src tgt
   induction p with | nil => simp | cons _ _ ih => simp [Finset.sum_add_distrib, ih]
+
 /-- Squared Euclidean norm bound: `∑ e, unitPathFlow src tgt p e ^ 2 ≤ (p.length : ℝ) ^ 2`. -/
 theorem sum_sq_unitPathFlow_le_length_sq [Fintype E] [DecidableEq E] (src tgt : E → V) {j i : V}
     (p : @Quiver.Path V (DirectedEdgeQuiver src tgt) j i) : ∑ e : E, unitPathFlow src tgt p e ^ 2 ≤
       (@Quiver.Path.length V (DirectedEdgeQuiver src tgt) j i p : ℝ) ^ 2 := by
   rw [← sum_unitPathFlow src tgt p]
   exact Finset.sum_sq_le_sq_sum_of_nonneg fun e _ ↦ unitPathFlow_nonneg src tgt p e
+
 /-- Indicator-difference form of telescoping divergence for `unitPathFlow`. -/
 theorem directedIncMatrix_mulVec_unitPathFlow_eq_sub [DecidableEq V] [Fintype E] [DecidableEq E]
     (src tgt : E → V) {j i : V} (p : @Quiver.Path V (DirectedEdgeQuiver src tgt) j i) (v : V) :
@@ -652,6 +701,7 @@ theorem directedIncMatrix_mulVec_unitPathFlow_eq_sub [DecidableEq V] [Fintype E]
         (if v = w then (1 : ℝ) else 0) - (if v = u then 1 else 0) := by
       simp [Matrix.mulVec, dotProduct, a.2.1, a.2.2]
     rw [hstep]; ring
+
 /-- Telescoping divergence law for `unitPathFlow`: along any directed path `p` from `j` to `i`,
 `A *ᵥ unitPathFlow src tgt p` vanishes when `j = i`, and otherwise equals `+1` at `i`, `-1` at
 `j`, and `0` elsewhere. -/
@@ -665,12 +715,14 @@ theorem directedIncMatrix_mulVec_unitPathFlow [DecidableEq V] [Fintype E] [Decid
   · by_cases hvi : v = i
     · subst hvi; simp [hji, Ne.symm hji]
     · by_cases hvj : v = j <;> simp [hji, hvi, hvj]
+
 /-- At the source `j` of a directed path `p` to `i ≠ j`, `-(A *ᵥ unitPathFlow src tgt p) j = 1`. -/
 theorem neg_directedIncMatrix_mulVec_unitPathFlow_source [DecidableEq V] [Fintype E]
     [DecidableEq E] (src tgt : E → V) {j i : V}
     (p : @Quiver.Path V (DirectedEdgeQuiver src tgt) j i) (hji : j ≠ i) :
     -(directedIncMatrix ℝ src tgt *ᵥ unitPathFlow src tgt p) j = 1 := by
   rw [directedIncMatrix_mulVec_unitPathFlow]; simp [hji]
+
 /-- At the target `i` of a directed path `p` from `j ≠ i`, `(A *ᵥ unitPathFlow src tgt p) i = 1`.
 -/
 theorem directedIncMatrix_mulVec_unitPathFlow_target [DecidableEq V] [Fintype E] [DecidableEq E]
@@ -686,19 +738,27 @@ open scoped Matrix.Norms.L2Operator
 
 /-- Source map of the bidirected $2$-vertex multigraph (`0 → 1` and `1 → 0`) on `Fin 2`. -/
 def bidirectedTwoSrc (e : Fin 2) : Fin 2 := e
+
 theorem bidirectedTwoSrc_def : bidirectedTwoSrc = fun e : Fin 2 ↦ e := rfl
+
 @[simp, grind =] theorem bidirectedTwoSrc_apply (e : Fin 2) : bidirectedTwoSrc e = e := rfl
+
 /-- Target map of the bidirected $2$-vertex multigraph (`0 → 1` and `1 → 0`) on `Fin 2`. -/
 def bidirectedTwoTgt (e : Fin 2) : Fin 2 := if e = 0 then 1 else 0
+
 theorem bidirectedTwoTgt_def :
     bidirectedTwoTgt = fun e : Fin 2 ↦ if e = 0 then (1 : Fin 2) else 0 := rfl
+
 @[simp, grind =] theorem bidirectedTwoTgt_apply (e : Fin 2) :
     bidirectedTwoTgt e = if e = 0 then 1 else 0 := rfl
+
 /-- The bidirected $2$-vertex multigraph `(bidirectedTwoSrc, bidirectedTwoTgt)` is loopless. -/
 theorem bidirectedTwo_loopless : ∀ e : Fin 2, bidirectedTwoSrc e ≠ bidirectedTwoTgt e := by decide
+
 /-- The bidirected $2$-vertex multigraph has maximum total degree `2`. -/
 theorem directedMaxDegree_bidirectedTwo :
     directedMaxDegree bidirectedTwoSrc bidirectedTwoTgt = 2 := by decide
+
 /-- Off-diagonal entry witness: `-(A Aᵀ)_{0, 1} = 2` on the bidirected $2$-vertex multigraph. -/
 theorem neg_directedLapMatrix_bidirectedTwo_zero_one :
     -(directedLapMatrix ℝ bidirectedTwoSrc bidirectedTwoTgt 0 1) = 2 := by
@@ -746,12 +806,18 @@ theorem directedLapMatrix_selfLoopTwo_ne_directedDegree :
 
 /-- Source map of the directed $3$-cycle (`0 → 1 → 2 → 0`) on `Fin 3`. -/
 def cycleThreeSrc (e : Fin 3) : Fin 3 := e
+
 theorem cycleThreeSrc_def : cycleThreeSrc = fun e : Fin 3 ↦ e := rfl
+
 @[simp, grind =] theorem cycleThreeSrc_apply (e : Fin 3) : cycleThreeSrc e = e := rfl
+
 /-- Target map of the directed $3$-cycle (`0 → 1 → 2 → 0`) on `Fin 3`. -/
 def cycleThreeTgt (e : Fin 3) : Fin 3 := e + 1
+
 theorem cycleThreeTgt_def : cycleThreeTgt = fun e : Fin 3 ↦ e + 1 := rfl
+
 @[simp, grind =] theorem cycleThreeTgt_apply (e : Fin 3) : cycleThreeTgt e = e + 1 := rfl
+
 /-- The directed $3$-cycle `(cycleThreeSrc, cycleThreeTgt)` is loopless. -/
 theorem cycleThree_loopless : ∀ e : Fin 3, cycleThreeSrc e ≠ cycleThreeTgt e := by decide
 
@@ -774,6 +840,7 @@ def cycleThreePath02 :
   @Quiver.Path.cons (Fin 3) (DirectedEdgeQuiver cycleThreeSrc cycleThreeTgt) 0 1 2
     (@Quiver.Hom.toPath (Fin 3) (DirectedEdgeQuiver cycleThreeSrc cycleThreeTgt) 0 1 ⟨0, rfl, rfl⟩)
     ⟨1, rfl, rfl⟩
+
 theorem cycleThreePath02_def : cycleThreePath02 =
     @Quiver.Path.cons (Fin 3) (DirectedEdgeQuiver cycleThreeSrc cycleThreeTgt) 0 1 2
       (@Quiver.Hom.toPath (Fin 3) (DirectedEdgeQuiver cycleThreeSrc cycleThreeTgt) 0 1
@@ -786,11 +853,13 @@ theorem neg_directedIncMatrix_mulVec_unitPathFlow_cycleThree_zero :
         unitPathFlow cycleThreeSrc cycleThreeTgt cycleThreePath02) 0 = 1 :=
   neg_directedIncMatrix_mulVec_unitPathFlow_source cycleThreeSrc cycleThreeTgt cycleThreePath02
     (by decide)
+
 /-- Flow conservation `(A f) 1 = 0` at the intermediate vertex `1` of `cycleThreePath02`. -/
 theorem directedIncMatrix_mulVec_unitPathFlow_cycleThree_one :
     (directedIncMatrix ℝ cycleThreeSrc cycleThreeTgt *ᵥ
       unitPathFlow cycleThreeSrc cycleThreeTgt cycleThreePath02) 1 = 0 := by
   rw [directedIncMatrix_mulVec_unitPathFlow]; norm_num
+
 /-- Unit net inflow `(A f) 2 = 1` at the target of `cycleThreePath02`. -/
 theorem directedIncMatrix_mulVec_unitPathFlow_cycleThree_two :
     (directedIncMatrix ℝ cycleThreeSrc cycleThreeTgt *ᵥ

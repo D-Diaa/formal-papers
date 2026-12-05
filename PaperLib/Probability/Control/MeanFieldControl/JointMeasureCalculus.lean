@@ -59,33 +59,42 @@ local notation "PJ(" E₁ ", " E₂ ")" => TauCeti.WassersteinSpace 2 (WithLp 2 
 section Projections
 /-- First (state) coordinate projection `E₁ ⊕₂ E₂ → E₁` on `WithLp 2 (E₁ × E₂)`. -/
 @[expose] def jointFirstProj {E₁ E₂ : Type*} (z : J(E₁, E₂)) : E₁ := (WithLp.ofLp z).1
+
 theorem jointFirstProj_def {E₁ E₂ : Type*} (z : J(E₁, E₂)) :
     jointFirstProj z = (WithLp.ofLp z).1 := rfl
+
 @[simp, grind =] theorem jointFirstProj_toLp {E₁ E₂ : Type*} (p : E₁ × E₂) :
     jointFirstProj (WithLp.toLp 2 p) = p.1 := rfl
 
 /-- Second (control) coordinate projection `E₁ ⊕₂ E₂ → E₂` on `WithLp 2 (E₁ × E₂)`. -/
 @[expose] def jointSecondProj {E₁ E₂ : Type*} (z : J(E₁, E₂)) : E₂ := (WithLp.ofLp z).2
+
 theorem jointSecondProj_def {E₁ E₂ : Type*} (z : J(E₁, E₂)) :
     jointSecondProj z = (WithLp.ofLp z).2 := rfl
+
 @[simp, grind =] theorem jointSecondProj_toLp {E₁ E₂ : Type*} (p : E₁ × E₂) :
     jointSecondProj (WithLp.toLp 2 p) = p.2 := rfl
 
 private lemma measurable_jointFirstProj {E₁ E₂ : Type*} [MeasurableSpace E₁] [MeasurableSpace E₂] :
     Measurable (jointFirstProj (E₁ := E₁) (E₂ := E₂)) :=
   measurable_fst.comp (WithLp.measurable_ofLp 2 (E₁ × E₂))
+
 private lemma measurable_jointSecondProj {E₁ E₂ : Type*} [MeasurableSpace E₁] [MeasurableSpace E₂] :
     Measurable (jointSecondProj (E₁ := E₁) (E₂ := E₂)) :=
   measurable_snd.comp (WithLp.measurable_ofLp 2 (E₁ × E₂))
+
 private lemma continuous_jointFirstProj {E₁ E₂ : Type*} [TopologicalSpace E₁]
     [TopologicalSpace E₂] : Continuous (jointFirstProj (E₁ := E₁) (E₂ := E₂)) :=
   continuous_fst.comp (WithLp.prod_continuous_ofLp 2 E₁ E₂)
+
 private lemma continuous_jointSecondProj {E₁ E₂ : Type*} [TopologicalSpace E₁]
     [TopologicalSpace E₂] : Continuous (jointSecondProj (E₁ := E₁) (E₂ := E₂)) :=
   continuous_snd.comp (WithLp.prod_continuous_ofLp 2 E₁ E₂)
+
 private lemma lipschitzWith_jointFirstProj {E₁ E₂ : Type*} [PseudoEMetricSpace E₁]
     [PseudoEMetricSpace E₂] : LipschitzWith 1 (jointFirstProj (E₁ := E₁) (E₂ := E₂)) :=
   fun x y ↦ by simpa [jointFirstProj] using WithLp.edist_fst_le x y
+
 private lemma lipschitzWith_jointSecondProj {E₁ E₂ : Type*} [PseudoEMetricSpace E₁]
     [PseudoEMetricSpace E₂] : LipschitzWith 1 (jointSecondProj (E₁ := E₁) (E₂ := E₂)) :=
   fun x y ↦ by simpa [jointSecondProj] using WithLp.edist_snd_le x y
@@ -101,11 +110,13 @@ variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [MeasurableSpace E₁]
   TauCeti.WassersteinSpace.map (p := 2) (K := 1) jointFirstProj (fun _ ↦ measurable_edist_right)
     (show Measurable jointFirstProj from measurable_fst.comp (WithLp.measurable_ofLp 2 (E₁ × E₂)))
     (fun x y ↦ by simpa [jointFirstProj] using WithLp.edist_fst_le x y) π
+
 theorem wassersteinFst_def [BorelSpace E₁] (π : PJ(E₁, E₂)) :
     ((wassersteinFst π : ProbabilityMeasure E₁) : Measure E₁) =
       ((π : ProbabilityMeasure J(E₁, E₂)) : Measure J(E₁, E₂)).map jointFirstProj :=
   (congrArg ProbabilityMeasure.toMeasure
     (TauCeti.WassersteinSpace.coe_map _ _ _ _ π)).trans (by simp [ProbabilityMeasure.toMeasure_map])
+
 @[simp, grind =] theorem wassersteinFst_toMeasure [BorelSpace E₁] (π : PJ(E₁, E₂)) :
     ((wassersteinFst π : ProbabilityMeasure E₁) : Measure E₁) =
       ((π : ProbabilityMeasure J(E₁, E₂)) : Measure J(E₁, E₂)).map jointFirstProj :=
@@ -117,11 +128,13 @@ theorem wassersteinFst_def [BorelSpace E₁] (π : PJ(E₁, E₂)) :
   TauCeti.WassersteinSpace.map (p := 2) (K := 1) jointSecondProj (fun _ ↦ measurable_edist_right)
     (show Measurable jointSecondProj from measurable_snd.comp (WithLp.measurable_ofLp 2 (E₁ × E₂)))
     (fun x y ↦ by simpa [jointSecondProj] using WithLp.edist_snd_le x y) π
+
 theorem wassersteinSnd_def [BorelSpace E₂] (π : PJ(E₁, E₂)) :
     ((wassersteinSnd π : ProbabilityMeasure E₂) : Measure E₂) =
       ((π : ProbabilityMeasure J(E₁, E₂)) : Measure J(E₁, E₂)).map jointSecondProj :=
   (congrArg ProbabilityMeasure.toMeasure
     (TauCeti.WassersteinSpace.coe_map _ _ _ _ π)).trans (by simp [ProbabilityMeasure.toMeasure_map])
+
 @[simp, grind =] theorem wassersteinSnd_toMeasure [BorelSpace E₂] (π : PJ(E₁, E₂)) :
     ((wassersteinSnd π : ProbabilityMeasure E₂) : Measure E₂) =
       ((π : ProbabilityMeasure J(E₁, E₂)) : Measure J(E₁, E₂)).map jointSecondProj :=
@@ -272,6 +285,7 @@ theorem wassersteinGraphLaw_def (m : TauCeti.WassersteinSpace 2 E₁) (u : E₁ 
     ((wassersteinGraphLaw m u hu : ProbabilityMeasure J(E₁, E₂)) : Measure J(E₁, E₂)) =
       ((m : ProbabilityMeasure E₁) : Measure E₁).map (fun x ↦ WithLp.toLp 2 (x, u x)) :=
   congrArg ProbabilityMeasure.toMeasure (TauCeti.WassersteinSpace.coe_mk _ _)
+
 @[simp, grind =] theorem wassersteinGraphLaw_toMeasure (m : TauCeti.WassersteinSpace 2 E₁)
     (u : E₁ → E₂) (hu : MemLp u 2 ((m : ProbabilityMeasure E₁) : Measure E₁)) :
     ((wassersteinGraphLaw m u hu : ProbabilityMeasure J(E₁, E₂)) : Measure J(E₁, E₂)) =
@@ -410,9 +424,11 @@ variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [MeasurableSpace E₁]
 /-- State component `D_π^X f(π)(x, u) ∈ E₁` of a joint-law Lions gradient `df`. -/
 @[expose] def lionsGradState (df : PJ(E₁, E₂) → J(E₁, E₂) → J(E₁, E₂))
     (π : PJ(E₁, E₂)) (x : E₁) (u : E₂) : E₁ := jointFirstProj (df π (WithLp.toLp 2 (x, u)))
+
 theorem lionsGradState_def (df : PJ(E₁, E₂) → J(E₁, E₂) → J(E₁, E₂))
     (π : PJ(E₁, E₂)) (x : E₁) (u : E₂) :
     lionsGradState df π x u = jointFirstProj (df π (WithLp.toLp 2 (x, u))) := rfl
+
 @[simp, grind =] theorem lionsGradState_apply (df : PJ(E₁, E₂) → J(E₁, E₂) → J(E₁, E₂))
     (π : PJ(E₁, E₂)) (x : E₁) (u : E₂) :
     lionsGradState df π x u = jointFirstProj (df π (WithLp.toLp 2 (x, u))) := rfl
@@ -420,9 +436,11 @@ theorem lionsGradState_def (df : PJ(E₁, E₂) → J(E₁, E₂) → J(E₁, E�
 /-- Control component `D_π^U f(π)(x, u) ∈ E₂` of a joint-law Lions gradient `df`. -/
 @[expose] def lionsGradControl (df : PJ(E₁, E₂) → J(E₁, E₂) → J(E₁, E₂))
     (π : PJ(E₁, E₂)) (x : E₁) (u : E₂) : E₂ := jointSecondProj (df π (WithLp.toLp 2 (x, u)))
+
 theorem lionsGradControl_def (df : PJ(E₁, E₂) → J(E₁, E₂) → J(E₁, E₂))
     (π : PJ(E₁, E₂)) (x : E₁) (u : E₂) :
     lionsGradControl df π x u = jointSecondProj (df π (WithLp.toLp 2 (x, u))) := rfl
+
 @[simp, grind =] theorem lionsGradControl_apply (df : PJ(E₁, E₂) → J(E₁, E₂) → J(E₁, E₂))
     (π : PJ(E₁, E₂)) (x : E₁) (u : E₂) :
     lionsGradControl df π x u = jointSecondProj (df π (WithLp.toLp 2 (x, u))) := rfl
@@ -613,8 +631,10 @@ section Disintegration
 @[expose] def graphDisintegrationEval {E₁ E₂ V : Type*} (ψ : E₁ → E₂ → V) (u : E₁ → E₂)
     (x : E₁) : V :=
   ψ x (u x)
+
 theorem graphDisintegrationEval_def {E₁ E₂ V : Type*} (ψ : E₁ → E₂ → V) (u : E₁ → E₂) (x : E₁) :
     graphDisintegrationEval ψ u x = ψ x (u x) := rfl
+
 @[simp, grind =] theorem graphDisintegrationEval_apply {E₁ E₂ V : Type*}
     (ψ : E₁ → E₂ → V) (u : E₁ → E₂) (x : E₁) : graphDisintegrationEval ψ u x = ψ x (u x) := rfl
 
@@ -737,12 +757,14 @@ private lemma abs_sin_sub_le (x y : ℝ) : |Real.sin x - Real.sin y| ≤ |x - y|
       (fun z _ ↦ (Real.hasDerivAt_sin z).hasDerivWithinAt)
       (fun z _ ↦ by simpa [Real.norm_eq_abs] using Real.abs_cos_le_one z)
       convex_univ (Set.mem_univ y) (Set.mem_univ x)
+
 private lemma abs_cos_sub_le (x y : ℝ) : |Real.cos x - Real.cos y| ≤ |x - y| := by
   simpa only [Real.norm_eq_abs, one_mul] using
     Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (C := 1)
       (fun z _ ↦ (Real.hasDerivAt_cos z).hasDerivWithinAt)
       (fun z _ ↦ by simpa [Real.norm_eq_abs] using Real.abs_sin_le_one z)
       convex_univ (Set.mem_univ y) (Set.mem_univ x)
+
 private lemma abs_taylor_of_lip_deriv {f f' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f (f' y) y)
     (hf'_cont : Continuous f') (hf'_lip : ∀ a b, |f' a - f' b| ≤ |a - b|) (x h : ℝ) :
     |f (x + h) - f x - f' x * h| ≤ (1 / 2 : ℝ) * h ^ 2 := by
@@ -778,6 +800,7 @@ private lemma abs_taylor_of_lip_deriv {f f' : ℝ → ℝ} (hf : ∀ y, HasDeriv
     _ = (1 / 2 : ℝ) * h ^ 2 := by
         rw [← intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_const_mul,
           hint_id]; ring
+
 private lemma abs_sin_mul_cos_taylor_le (z h : J(ℝ, ℝ)) :
     |Real.sin (jointFirstProj (z + h)) * Real.cos (jointSecondProj (z + h)) -
       Real.sin (jointFirstProj z) * Real.cos (jointSecondProj z) -

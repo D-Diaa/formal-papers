@@ -1198,6 +1198,7 @@ def polarWitnessWeight : Fin 2 → ℕ := ![1, 2]
 lemma polarWitnessWeight_def : polarWitnessWeight = ![1, 2] := rfl
 
 @[simp] lemma polarWitnessWeight_zero : polarWitnessWeight 0 = 1 := rfl
+
 @[simp] lemma polarWitnessWeight_one : polarWitnessWeight 1 = 2 := rfl
 
 private lemma polarWitnessWeight_pos : ∀ v : Fin 2, 1 ≤ polarWitnessWeight v := by

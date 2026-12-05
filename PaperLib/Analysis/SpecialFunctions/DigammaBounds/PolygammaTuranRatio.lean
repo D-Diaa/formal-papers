@@ -109,6 +109,7 @@ private theorem chebyshev_double_integral_pos {S : Set ℝ} (hS : MeasurableSet 
     ((ae_restrict_mem hS₁).mono fun p hp ↦ (hK_symm p hp).le) (hint₁.add hint_swap)]
   exact lt_of_lt_of_le hS₁_pos
     (measure_mono fun p hp ↦ ⟨ne_of_gt (hK_symm p hp), hp⟩)
+
 /-- **Monotonicity of Laplace-transform ratios**: if `B > 0` on `(0, ∞)`, `t ↦ A(t) / B(t)` is
 strictly increasing on `(0, ∞)`, and `t ↦ A(t) exp(-x t)` and `t ↦ B(t) exp(-x t)` are integrable on
 `(0, ∞)` for every `x > 0`, then
@@ -168,7 +169,9 @@ theorem strictAntiOn_laplace_ratio_of_strictMonoOn {A B : ℝ → ℝ}
           rw [he₁, he₂]; ring
   rw [Prod.swap_prod_mk, hval]
   exact mul_pos (sub_pos.mpr hAB) (sub_pos.mpr hexp)
+
 /-! ### 2. Asymptotics of `Real.polygamma` at `0⁺` and `+∞` -/
+
 /-- **Asymptotic behavior of `x^(m + 1) ψ^{(m)}(x)` as `x → 0⁺`** (`m ≥ 1`):
 `lim_{x → 0⁺} x^(m + 1) ψ^{(m)}(x) = (-1)^(m + 1) m!`. -/
 theorem tendsto_pow_mul_polygamma_nhdsGT_zero {m : ℕ} (hm : 1 ≤ m) :
@@ -193,6 +196,7 @@ theorem tendsto_pow_mul_polygamma_nhdsGT_zero {m : ℕ} (hm : 1 ≤ m) :
       ((continuous_pow (m + 1)).tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
   simpa using
     (hpow.mul (hcont.tendsto.comp hadd)).add_const ((-1 : ℝ) ^ (m + 1) * (m.factorial : ℝ))
+
 /-- **Asymptotic behavior of `x^m ψ^{(m)}(x)` as `x → +∞`** (`m ≥ 1`):
 `lim_{x → +∞} x^m ψ^{(m)}(x) = (-1)^(m + 1) (m - 1)!`. -/
 theorem tendsto_pow_mul_polygamma_atTop {m : ℕ} (hm : 1 ≤ m) :
@@ -342,21 +346,29 @@ theorem tendsto_pow_mul_polygamma_atTop {m : ℕ} (hm : 1 ≤ m) :
     (-1 : ℝ) ^ (m + 1) * (x ^ m * ((-1 : ℝ) ^ (m + 1) * polygamma m x))
       = ((-1 : ℝ) ^ (m + 1) * (-1 : ℝ) ^ (m + 1)) * (x ^ m * polygamma m x) := by ring
     _ = x ^ m * polygamma m x := by rw [← mul_pow, neg_one_mul, neg_neg, one_pow, one_mul]
+
 /-! ### 3. Strict convexity of `y ↦ y / (exp y - 1)` on `(0, ∞)` -/
+
 private def bernoulliKernel (y : ℝ) : ℝ := y / (exp y - 1)
+
 private def bernoulliKernelDeriv (y : ℝ) : ℝ := (exp y - 1 - y * exp y) / (exp y - 1) ^ 2
+
 private theorem exp_sub_one_pos_of_pos {y : ℝ} (hy : 0 < y) : 0 < exp y - 1 :=
   sub_pos.mpr (one_lt_exp_iff.mpr hy)
+
 private theorem one_sub_exp_neg_pos {y : ℝ} (hy : 0 < y) : 0 < 1 - exp (-y) :=
   sub_pos.mpr (exp_lt_one_iff.mpr (neg_lt_zero.mpr hy))
+
 private theorem one_sub_exp_neg_mul_pos {t s : ℝ} (ht : 0 < t) (hs : 0 < s) :
     0 < 1 - exp (-t * s) := by
   rw [neg_mul]; exact one_sub_exp_neg_pos (mul_pos ht hs)
+
 private theorem hasDerivAt_bernoulliKernel {y : ℝ} (hy : 0 < y) :
     HasDerivAt bernoulliKernel (bernoulliKernelDeriv y) y := by
   have h := (hasDerivAt_id' y).div ((Real.hasDerivAt_exp y).sub_const (1 : ℝ))
     (exp_sub_one_pos_of_pos hy).ne'
   refine h.congr_deriv ?_; dsimp [bernoulliKernelDeriv]; ring
+
 private theorem bernoulliKernel_poly_pos {y : ℝ} (hy : 0 < y) :
     0 < (y - 2) * exp y + y + 2 := by
   let p₁ : ℝ → ℝ := fun t ↦ (t - 1) * exp t + 1
@@ -379,6 +391,7 @@ private theorem bernoulliKernel_poly_pos {y : ℝ} (hy : 0 < y) :
   have h0 : p₀ 0 = 0 := by simp [p₀]
   have hpos := hp₀_mono self_mem_Ici hy.le hy
   rwa [h0] at hpos
+
 private theorem strictMonoOn_bernoulliKernelDeriv : StrictMonoOn bernoulliKernelDeriv (Ioi 0) := by
   have hderiv (y : ℝ) (hy : 0 < y) :
       HasDerivAt bernoulliKernelDeriv
@@ -397,6 +410,7 @@ private theorem strictMonoOn_bernoulliKernelDeriv : StrictMonoOn bernoulliKernel
     (fun y hy ↦ (hderiv y hy).continuousAt.continuousWithinAt) fun y hy ↦ ?_
   rw [interior_Ioi] at hy; rw [(hderiv y hy).deriv]
   have h1 := exp_sub_one_pos_of_pos hy; have h2 := bernoulliKernel_poly_pos hy; positivity
+
 private theorem tendsto_bernoulliKernel_nhdsGT_zero :
     Tendsto bernoulliKernel (𝓝[>] 0) (𝓝 1) := by
   have hslope : Tendsto (fun y : ℝ ↦ (exp y - 1) / y) (𝓝[>] 0) (𝓝 1) := by
@@ -410,6 +424,7 @@ private theorem tendsto_bernoulliKernel_nhdsGT_zero :
   refine hinv.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with y (hy : 0 < y)
   simp [bernoulliKernel, inv_div]
+
 private theorem bernoulliKernel_superadd {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     bernoulliKernel x + bernoulliKernel y < 1 + bernoulliKernel (x + y) := by
   let H : ℝ → ℝ := fun z ↦ bernoulliKernel (x + z) - bernoulliKernel z
@@ -440,6 +455,7 @@ private theorem bernoulliKernel_superadd {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
       filter_upwards [Ioo_mem_nhdsGT hz0] with w hw; exact (hH_mono hw.1 hz0 hw.2).le
     linarith [hH_mono hz0 hy hzy]
   dsimp [H] at hle; linarith
+
 private theorem hasDerivAt_log_one_sub_exp_neg_mul {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
     HasDerivAt (fun r ↦ log (1 - exp (-r * a))) ((1 / t) * bernoulliKernel (t * a)) t := by
   have hta : 0 < t * a := mul_pos ht ha
@@ -456,6 +472,7 @@ private theorem hasDerivAt_log_one_sub_exp_neg_mul {a t : ℝ} (ha : 0 < a) (ht 
     rw [neg_mul, exp_neg]; field_simp [hexp_ne]
   rw [hrel]; field_simp [ht.ne', hden_ne, hexp_ne]
   rw [exp_neg, inv_mul_cancel₀ (exp_ne_zero _)]
+
 private theorem log_submodular_one_sub_exp {u s t₁ t₂ : ℝ}
     (hu : 1 / 2 < u) (hus : u < s) (hs : s < 1) (ht₁ : 0 < t₁) (ht₁₂ : t₁ < t₂) :
     (1 - exp (-t₁ * s)) * (1 - exp (-t₁ * (1 - s))) *
@@ -525,7 +542,9 @@ private theorem log_submodular_one_sub_exp {u s t₁ t₂ : ℝ}
   rw [heval t₁ hp₁ hp₂ hp₃ hp₄, heval t₂ hq₁ hq₂ hq₃ hq₄,
     div_lt_div_iff₀ (mul_pos hp₃ hp₄) (mul_pos hq₃ hq₄)] at hexp
   convert hexp using 1 <;> ring
+
 /-! ### 4. Beta-Laplace convolution identity -/
+
 private theorem setLIntegral_prod_exp_add {f g : ℝ → ℝ≥0∞}
     (hf : Measurable f) (hg : Measurable g) (x : ℝ) :
     (∫⁻ u in Ioi 0, f u * ENNReal.ofReal (exp (-x * u))) *
@@ -634,8 +653,10 @@ private theorem setLIntegral_prod_exp_add {f g : ℝ → ℝ≥0∞}
         ring
     _ = (ENNReal.ofReal t * (f (t * s) * g (t * (1 - s)))) * ENNReal.ofReal (exp (-x * t)) := by
         rw [hexp]
+
 private def turanBetaIntegrand (a b : ℕ) (t s : ℝ) : ℝ :=
   s ^ a * (1 - s) ^ b / ((1 - exp (-t * s)) * (1 - exp (-t * (1 - s))))
+
 private theorem measurable_turanBetaIntegrand (a b : ℕ) (t : ℝ) :
     Measurable (turanBetaIntegrand a b t) := by
   unfold turanBetaIntegrand
@@ -643,8 +664,10 @@ private theorem measurable_turanBetaIntegrand (a b : ℕ) (t : ℝ) :
     ((measurable_const.sub (Real.measurable_exp.comp (measurable_const.mul measurable_id))).mul
       (measurable_const.sub
         (Real.measurable_exp.comp (measurable_const.mul (measurable_const.sub measurable_id)))))
+
 private def turanConvKernel (a b : ℕ) (t : ℝ) : ℝ :=
   t ^ (a + b + 1) * ∫ s in Ioo (0 : ℝ) 1, turanBetaIntegrand a b t s
+
 private theorem measurable_turanConvKernel (a b : ℕ) : Measurable (turanConvKernel a b) := by
   have hm : Measurable (Function.uncurry (turanBetaIntegrand a b)) := by
     change Measurable fun p : ℝ × ℝ ↦
@@ -657,6 +680,7 @@ private theorem measurable_turanConvKernel (a b : ℕ) : Measurable (turanConvKe
             (measurable_fst.neg.mul (measurable_const.sub measurable_snd)))))
   exact (measurable_id.pow_const (a + b + 1)).mul
     hm.stronglyMeasurable.integral_prod_right.measurable
+
 private theorem one_sub_exp_neg_ge_div {y : ℝ} (hy : 0 ≤ y) :
     y / (1 + y) ≤ 1 - exp (-y) := by
   have h1y : 0 < 1 + y := by linarith
@@ -664,6 +688,7 @@ private theorem one_sub_exp_neg_ge_div {y : ℝ} (hy : 0 ≤ y) :
     rw [exp_neg, one_div]; exact inv_anti₀ h1y (by linarith [add_one_le_exp y])
   have hsub : 1 - 1 / (1 + y) = y / (1 + y) := by field_simp [h1y.ne']; ring
   linarith
+
 private theorem one_sub_exp_neg_mul_ge_div {t s : ℝ} (ht : 0 < t) (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
     t * s / (1 + t) ≤ 1 - exp (-t * s) := by
   have h1 := one_sub_exp_neg_ge_div (mul_nonneg ht.le hs0)
@@ -671,6 +696,7 @@ private theorem one_sub_exp_neg_mul_ge_div {t s : ℝ} (ht : 0 < t) (hs0 : 0 ≤
   have h2 : t * s / (1 + t) ≤ t * s / (1 + t * s) :=
     div_le_div_of_nonneg_left (mul_nonneg ht.le hs0) (by positivity) (by nlinarith)
   linarith
+
 private theorem integrableOn_turanBetaIntegrand {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     {t : ℝ} (ht : 0 < t) :
     IntegrableOn (turanBetaIntegrand a b t) (Ioo (0 : ℝ) 1) := by
@@ -701,6 +727,7 @@ private theorem integrableOn_turanBetaIntegrand {a b : ℕ} (ha : 1 ≤ a) (hb :
         nth_rw 1 [ha', hb']; rw [pow_succ, pow_succ]; field_simp [ht.ne', hs0.ne', h1s.ne']
     _ ≤ ((1 + t) / t) ^ 2 * (1 * 1) := by gcongr
     _ = ((1 + t) / t) ^ 2 := by ring
+
 private theorem turanConvKernel_pos {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     {t : ℝ} (ht : 0 < t) : 0 < turanConvKernel a b t := by
   have hbeta_pos : ∀ s ∈ Ioo (0 : ℝ) 1, 0 < turanBetaIntegrand a b t s := fun s hs ↦ by
@@ -714,6 +741,7 @@ private theorem turanConvKernel_pos {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     ((ae_restrict_mem measurableSet_Ioo).mono fun s hs ↦ (hbeta_pos s hs).le)
     (integrableOn_turanBetaIntegrand ha hb ht)]
   exact lt_of_lt_of_le (by simp) (measure_mono fun s hs ↦ ⟨ne_of_gt (hbeta_pos s hs), hs⟩)
+
 private theorem polygamma_prod_eq_laplace_turanConvKernel {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun t ↦ turanConvKernel a b t * exp (-x * t)) (Ioi 0) ∧
@@ -786,22 +814,27 @@ private theorem polygamma_prod_eq_laplace_turanConvKernel {a b : ℕ} (ha : 1 �
   · rw [integral_eq_lintegral_of_nonneg_ae hnn hmeas.aestronglyMeasurable, ← hprod_ofReal,
       ENNReal.toReal_ofReal (mul_nonneg (neg_one_pow_mul_polygamma_pos ha hx).le
         (neg_one_pow_mul_polygamma_pos hb hx).le)]
+
 /-! ### 5. Polygamma Turán ratio (`n ≥ 1`) -/
+
 /-- **Polygamma Turán ratio**:
 `R_n(x) = (ψ^{(n + 1)}(x))^2 / (ψ^{(n)}(x) ψ^{(n + 2)}(x))`. -/
 @[expose] def polygammaTuranRatio (n : ℕ) (x : ℝ) : ℝ :=
   (polygamma (n + 1) x) ^ 2 / (polygamma n x * polygamma (n + 2) x)
+
 /-- Definitional unfolding of `Real.polygammaTuranRatio`. -/
 theorem polygammaTuranRatio_def (n : ℕ) (x : ℝ) :
     polygammaTuranRatio n x =
       (polygamma (n + 1) x) ^ 2 / (polygamma n x * polygamma (n + 2) x) :=
   rfl
+
 /-- Application simp-lemma for `Real.polygammaTuranRatio`. -/
 @[simp, grind =]
 theorem polygammaTuranRatio_apply (n : ℕ) (x : ℝ) :
     polygammaTuranRatio n x =
       (polygamma (n + 1) x) ^ 2 / (polygamma n x * polygamma (n + 2) x) :=
   rfl
+
 private theorem polygammaTuranRatio_eq_abs_ratio (n : ℕ) (x : ℝ) :
     polygammaTuranRatio n x =
       ((-1 : ℝ) ^ (n + 2) * polygamma (n + 1) x) ^ 2 /
@@ -821,6 +854,7 @@ private theorem polygammaTuranRatio_eq_abs_ratio (n : ℕ) (x : ℝ) :
           rw [← pow_add]
       _ = polygamma n x * polygamma (n + 2) x := by rw [heven.neg_one_pow, one_mul]
   rw [h1, h2]
+
 private theorem setIntegral_Ioo_zero_one_fold {f : ℝ → ℝ} (hf : IntegrableOn f (Ioo (0 : ℝ) 1)) :
     ∫ s in Ioo (0 : ℝ) 1, f s = ∫ s in Ioo (1 / 2 : ℝ) 1, (f s + f (1 - s)) := by
   have hunion : Ioo (0 : ℝ) 1 = Ioo 0 (1 / 2) ∪ ({1 / 2} ∪ Ioo (1 / 2) 1) := by
@@ -864,10 +898,12 @@ private theorem setIntegral_Ioo_zero_one_fold {f : ℝ → ℝ} (hf : Integrable
     setIntegral_union hdisj2 measurableSet_Ioo hint_mid hint_right,
     integral_singleton, Measure.real, measure_singleton, ENNReal.toReal_zero, zero_smul, zero_add,
     hfold, add_comm, ← integral_add hint_right hint_refl]
+
 private theorem integrableOn_turanBetaIntegrand_half (n : ℕ) {t : ℝ} (ht : 0 < t) :
     IntegrableOn (turanBetaIntegrand (n + 1) (n + 1) t) (Ioo (1 / 2 : ℝ) 1) :=
   (integrableOn_turanBetaIntegrand (by omega) (by omega) ht).mono_set
     fun s hs ↦ ⟨by linarith [hs.1], hs.2⟩
+
 private theorem turanBetaIntegrand_half_pos (n : ℕ) {t : ℝ} (ht : 0 < t) :
     0 < ∫ s in Ioo (1 / 2 : ℝ) 1, turanBetaIntegrand (n + 1) (n + 1) t s := by
   rw [setIntegral_pos_iff_support_of_nonneg_ae
@@ -885,6 +921,7 @@ private theorem turanBetaIntegrand_half_pos (n : ℕ) {t : ℝ} (ht : 0 < t) :
   have hp1 := one_sub_exp_neg_mul_pos ht hs0
   have hp2 := one_sub_exp_neg_mul_pos ht h1s
   positivity
+
 private theorem integrableOn_mul_turanBetaIntegrand_half {n : ℕ} (hn : 1 ≤ n)
     {t : ℝ} (ht : 0 < t) :
     IntegrableOn
@@ -926,6 +963,7 @@ private theorem integrableOn_mul_turanBetaIntegrand_half {n : ℕ} (hn : 1 ≤ n
         nth_rw 1 [hn', hn']; rw [pow_add, pow_add]; field_simp [ht.ne', hs0.ne', h1s.ne']
     _ ≤ ((1 + t) / t) ^ 2 * (1 * 1 * 1) := by gcongr
     _ = ((1 + t) / t) ^ 2 := by ring
+
 private theorem turanKernel_ratio_formula {n : ℕ} (hn : 1 ≤ n) {t : ℝ} (ht : 0 < t) :
     turanConvKernel n (n + 2) t / turanConvKernel (n + 1) (n + 1) t =
       1 + (1 / 2) *
@@ -986,6 +1024,7 @@ private theorem turanKernel_ratio_formula {n : ℕ} (hn : 1 ≤ n) {t : ℝ} (ht
     field_simp [hu, ha]
   exact hdiv _ _ (∫ s in Ioo (1 / 2 : ℝ) 1,
     ((2 * s - 1) ^ 2 / (s * (1 - s))) * turanBetaIntegrand (n + 1) (n + 1) t s) htpow hI1_ne
+
 private theorem strictAntiOn_turanKernel_den_div_num {n : ℕ} (hn : 1 ≤ n) :
     StrictAntiOn (fun t ↦ turanConvKernel n (n + 2) t / turanConvKernel (n + 1) (n + 1) t)
       (Ioi 0) := by
@@ -1059,6 +1098,7 @@ private theorem strictAntiOn_turanKernel_den_div_num {n : ℕ} (hn : 1 ≤ n) :
       (g s - g u) * (W₁ s * W₂ u - W₁ u * W₂ s) := by ring
   rw [Prod.swap_prod_mk, hval]
   exact mul_pos (sub_pos.mpr hg_lt) (sub_pos.mpr hW_lt)
+
 /-- **Strict anti-monotonicity of the polygamma Turán ratio**: for every `n ≥ 1`,
 `x ↦ (ψ^{(n + 1)}(x))^2 / (ψ^{(n)}(x) ψ^{(n + 2)}(x))` is strictly decreasing on `(0, ∞)`. -/
 theorem strictAntiOn_polygammaTuranRatio {n : ℕ} (hn : 1 ≤ n) :
@@ -1093,7 +1133,9 @@ theorem strictAntiOn_polygammaTuranRatio {n : ℕ} (hn : 1 ≤ n) :
   dsimp only at hlt
   rw [← h1, ← h2, ← h3, ← h4, ← sq, ← sq] at hlt
   rwa [polygammaTuranRatio_eq_abs_ratio, polygammaTuranRatio_eq_abs_ratio]
+
 /-! ### 6. Endpoint limits and exact range of `polygammaTuranRatio` -/
+
 /-- **Limit of the polygamma Turán ratio as `x → 0⁺`** (`n ≥ 1`):
 `lim_{x → 0⁺} R_n(x) = (n + 1) / (n + 2)`. -/
 theorem tendsto_polygammaTuranRatio_nhdsGT_zero {n : ℕ} (hn : 1 ≤ n) :
@@ -1146,6 +1188,7 @@ theorem tendsto_polygammaTuranRatio_nhdsGT_zero {n : ℕ} (hn : 1 ≤ n) :
   have hn1_pos : (n : ℝ) + 1 ≠ 0 := by positivity
   have hn2_pos : (n : ℝ) + 2 ≠ 0 := by positivity
   field_simp [hn_pos, hn1_pos, hn2_pos]
+
 /-- **Limit of the polygamma Turán ratio as `x → +∞`** (`n ≥ 1`):
 `lim_{x → +∞} R_n(x) = n / (n + 1)`. -/
 theorem tendsto_polygammaTuranRatio_atTop {n : ℕ} (hn : 1 ≤ n) :
@@ -1203,6 +1246,7 @@ theorem tendsto_polygammaTuranRatio_atTop {n : ℕ} (hn : 1 ≤ n) :
   have hn_pos : (n : ℝ) ≠ 0 := by positivity
   have hn1_pos : (n : ℝ) + 1 ≠ 0 := by positivity
   field_simp [hm1_pos, hn_pos, hn1_pos]
+
 private theorem strictAntiOn_image_Ioi_eq_Ioo {f : ℝ → ℝ} {L U : ℝ}
     (hcont : ContinuousOn f (Set.Ioi 0)) (hanti : StrictAntiOn f (Set.Ioi 0))
     (h0 : Tendsto f (𝓝[>] 0) (𝓝 U)) (htop : Tendsto f atTop (𝓝 L)) :
@@ -1242,6 +1286,7 @@ private theorem strictAntiOn_image_Ioi_eq_Ioo {f : ℝ → ℝ} {L U : ℝ}
       exact ⟨hfb, hfa⟩
     rcases hw_mem with ⟨x, hx, rfl⟩
     exact ⟨x, ha0.trans hx.1, rfl⟩
+
 /-- **Exact range of the polygamma Turán ratio on `(0, ∞)`** (`n ≥ 1`):
 `R_n '' (0, ∞) = (n / (n + 1), (n + 1) / (n + 2))`. -/
 theorem range_polygammaTuranRatio_Ioi {n : ℕ} (hn : 1 ≤ n) :
@@ -1258,8 +1303,11 @@ theorem range_polygammaTuranRatio_Ioi {n : ℕ} (hn : 1 ≤ n) :
   have hp2 : (-1 : ℝ) ^ (n + 3) * polygamma (n + 2) x ≠ 0 :=
     (neg_one_pow_mul_polygamma_pos (by omega : 1 ≤ n + 2) hx).ne'
   exact mul_ne_zero (right_ne_zero_of_mul hp0) (right_ne_zero_of_mul hp2)
+
 /-! ### 7. Boundary ratio `ψ^{(2)}(x) / (ψ^{(1)}(x))^2` (`n = 0`) -/
+
 private def trigammaSqDivTetragammaKernel (t : ℝ) : ℝ := t ^ 2 / (1 - exp (-t))
+
 private theorem strictMonoOn_turanKernel_zero_ratio :
     StrictMonoOn (fun t ↦ turanConvKernel 1 1 t / trigammaSqDivTetragammaKernel t) (Ioi 0) := by
   intro t₁ ht₁ t₂ ht₂ ht₁₂
@@ -1330,6 +1378,7 @@ private theorem strictMonoOn_turanKernel_zero_ratio :
       ((hq_int ht₂).sub (hq_int ht₁))]
   exact lt_of_lt_of_le (by simp)
     (measure_mono fun s hs ↦ ⟨ne_of_gt (sub_pos.mpr (hq_lt hs)), hs⟩)
+
 /-- **Strict anti-monotonicity of `ψ^{(2)}(x) / (ψ^{(1)}(x))^2`**: the ratio
 `x ↦ ψ^{(2)}(x) / (ψ^{(1)}(x))^2` is strictly decreasing on `(0, ∞)`. -/
 theorem strictAntiOn_polygamma_two_div_polygamma_one_sq :
@@ -1371,6 +1420,7 @@ theorem strictAntiOn_polygamma_two_div_polygamma_one_sq :
   have heq (x : ℝ) : -(-polygamma 2 x / (polygamma 1 x) ^ 2) =
       polygamma 2 x / (polygamma 1 x) ^ 2 := by ring
   rwa [heq x₁, heq x₂] at hneg
+
 private theorem tendsto_polygamma_two_div_polygamma_one_sq_nhdsGT_zero :
     Tendsto (fun x : ℝ ↦ polygamma 2 x / (polygamma 1 x) ^ 2) (𝓝[>] 0) (𝓝 0) := by
   have heq : (fun x : ℝ ↦ polygamma 2 x / (polygamma 1 x) ^ 2) =ᶠ[𝓝[>] 0]
@@ -1383,6 +1433,7 @@ private theorem tendsto_polygamma_two_div_polygamma_one_sq_nhdsGT_zero :
   have hid : Tendsto (fun x : ℝ ↦ x) (𝓝[>] 0) (𝓝 0) :=
     (tendsto_id : Tendsto id (𝓝 (0 : ℝ)) (𝓝 0)).mono_left nhdsWithin_le_nhds
   convert (hid.mul h2).div (h1.pow 2) (by norm_num) using 1; norm_num
+
 private theorem tendsto_polygamma_two_div_polygamma_one_sq_atTop :
     Tendsto (fun x : ℝ ↦ polygamma 2 x / (polygamma 1 x) ^ 2) atTop (𝓝 (-1)) := by
   have heq : (fun x : ℝ ↦ polygamma 2 x / (polygamma 1 x) ^ 2) =ᶠ[atTop]
@@ -1392,6 +1443,7 @@ private theorem tendsto_polygamma_two_div_polygamma_one_sq_atTop :
   have h1 := tendsto_pow_mul_polygamma_atTop (m := 1) le_rfl
   have h2 := tendsto_pow_mul_polygamma_atTop (m := 2) (by omega)
   norm_num at h1 h2; convert h2.div (h1.pow 2) (by norm_num) using 1; norm_num
+
 /-- **Exact range of `ψ^{(2)}(x) / (ψ^{(1)}(x))^2` on `(0, ∞)`**:
 `(fun x ↦ ψ^{(2)}(x) / (ψ^{(1)}(x))^2) '' (0, ∞) = (-1, 0)`. -/
 theorem range_polygamma_two_div_polygamma_one_sq_Ioi :
@@ -1402,10 +1454,12 @@ theorem range_polygamma_two_div_polygamma_one_sq_Ioi :
   refine (contDiffOn_polygamma_Ioi 2).continuousOn.div
     ((contDiffOn_polygamma_Ioi 1).continuousOn.pow 2) fun x (hx : 0 < x) ↦ ?_
   have h := neg_one_pow_mul_polygamma_pos le_rfl hx; norm_num at h; exact pow_ne_zero 2 h.ne'
+
 /-- **Sharp lower bound `-1 < ψ^{(2)}(x) / (ψ^{(1)}(x))^2` for `x > 0`**. -/
 theorem neg_one_lt_polygamma_two_div_polygamma_one_sq {x : ℝ} (hx : 0 < x) :
     -1 < polygamma 2 x / (polygamma 1 x) ^ 2 :=
   ((Set.ext_iff.mp range_polygamma_two_div_polygamma_one_sq_Ioi _).mp ⟨x, hx, rfl⟩).1
+
 /-- **Sharp upper bound `ψ^{(2)}(x) / (ψ^{(1)}(x))^2 < 0` for `x > 0`**. -/
 theorem polygamma_two_div_polygamma_one_sq_lt_zero {x : ℝ} (hx : 0 < x) :
     polygamma 2 x / (polygamma 1 x) ^ 2 < 0 :=

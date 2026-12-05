@@ -1103,6 +1103,7 @@ theorem hardyZ_sign_of_checkEmPoint {m N : ℕ} {wantPos : Bool}
       · rw [h3] at hok; cases hok
     · rw [h2] at hok; cases hok
   · rw [h1] at hok; cases hok
+
 /-- Soundness of `checkEmChunk` for every point in a verified chunk. -/
 theorem hardyZ_sign_of_checkEmChunk : ∀ (pts : List (ℕ × ℕ × Bool)),
     checkEmChunk pts = true →

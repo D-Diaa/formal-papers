@@ -111,10 +111,13 @@ def wordsOfLength (Sigma : Type*) (n : ℕ) : Set (Word Sigma) := {w : Word Sigm
 
 lemma wordsOfLength_def (Sigma : Type*) (n : ℕ) :
     wordsOfLength Sigma n = {w : Word Sigma | w.length = n} := rfl
+
 @[simp, grind =] lemma mem_wordsOfLength_iff {n : ℕ} {w : Word Sigma} :
     w ∈ wordsOfLength Sigma n ↔ w.length = n := Iff.rfl
+
 @[simp] lemma wordsOfLength_zero (Sigma : Type*) : wordsOfLength Sigma 0 = {[]} := by
   ext w; simp [List.length_eq_zero_iff]
+
 lemma cons_mem_wordsOfLength_succ {n : ℕ} {i : Sigma} {w : Word Sigma} :
     i :: w ∈ wordsOfLength Sigma (n + 1) ↔ w ∈ wordsOfLength Sigma n := by simp
 
@@ -167,9 +170,12 @@ lemma card_wordsOfLengthFinset (Sigma : Type*) [Fintype Sigma] (n : ℕ) :
 def wordTruncate (w : Word Sigma) (n : ℕ) : Word Sigma := w.take n
 
 lemma wordTruncate_def (w : Word Sigma) (n : ℕ) : wordTruncate w n = w.take n := rfl
+
 @[simp, grind =] lemma wordTruncate_zero (w : Word Sigma) : wordTruncate w 0 = [] := rfl
+
 @[simp, grind =] lemma length_wordTruncate (w : Word Sigma) (n : ℕ) :
     (wordTruncate w n).length = min n w.length := List.length_take
+
 lemma wordTruncate_eq_self {w : Word Sigma} {n : ℕ} (h : w.length ≤ n) :
     wordTruncate w n = w := List.take_of_length_le h
 
@@ -178,7 +184,9 @@ $\mathbb{N} \to \Sigma$. -/
 def seqShift (ω : ℕ → Sigma) : ℕ → Sigma := fun n ↦ ω (n + 1)
 
 lemma seqShift_def (ω : ℕ → Sigma) : seqShift ω = fun n ↦ ω (n + 1) := rfl
+
 @[simp, grind =] lemma seqShift_apply (ω : ℕ → Sigma) (n : ℕ) : seqShift ω n = ω (n + 1) := rfl
+
 @[simp, grind =] lemma seqShift_iterate (k : ℕ) (ω : ℕ → Sigma) (n : ℕ) :
     seqShift^[k] ω n = ω (n + k) := by
   induction k generalizing ω with
@@ -192,19 +200,24 @@ def seqRestrict (ω : ℕ → Sigma) : ℕ → Word Sigma
   | n + 1 => ω 0 :: seqRestrict (seqShift ω) n
 
 @[simp, grind =] lemma seqRestrict_zero (ω : ℕ → Sigma) : seqRestrict ω 0 = [] := rfl
+
 @[simp, grind =] lemma seqRestrict_succ (ω : ℕ → Sigma) (n : ℕ) :
     seqRestrict ω (n + 1) = ω 0 :: seqRestrict (seqShift ω) n := rfl
+
 @[simp, grind =] lemma length_seqRestrict (ω : ℕ → Sigma) (n : ℕ) :
     (seqRestrict ω n).length = n := by
   induction n generalizing ω with | zero => rfl | succ n ih => simp [ih]
+
 lemma seqRestrict_mem_wordsOfLength (ω : ℕ → Sigma) (n : ℕ) :
     seqRestrict ω n ∈ wordsOfLength Sigma n := length_seqRestrict ω n
+
 lemma seqRestrict_succ_append (ω : ℕ → Sigma) (n : ℕ) :
     seqRestrict ω (n + 1) = seqRestrict ω n ++ [ω n] := by
   induction n generalizing ω with
   | zero => rfl
   | succ n ih =>
     rw [seqRestrict_succ, ih (seqShift ω), seqRestrict_succ, List.cons_append, seqShift_apply]
+
 lemma wordTruncate_seqRestrict {ω : ℕ → Sigma} {m n : ℕ} (hmn : m ≤ n) :
     wordTruncate (seqRestrict ω n) m = seqRestrict ω m := by
   induction m generalizing n ω with
@@ -224,13 +237,18 @@ def seqPrepend (a : Sigma) (ω : ℕ → Sigma) : ℕ → Sigma
 
 lemma seqPrepend_def (a : Sigma) (ω : ℕ → Sigma) :
     seqPrepend a ω = fun n ↦ match n with | 0 => a | k + 1 => ω k := rfl
+
 @[simp, grind =] lemma seqPrepend_zero (a : Sigma) (ω : ℕ → Sigma) : seqPrepend a ω 0 = a := rfl
+
 @[simp, grind =] lemma seqPrepend_succ (a : Sigma) (ω : ℕ → Sigma) (n : ℕ) :
     seqPrepend a ω (n + 1) = ω n := rfl
+
 @[simp, grind =] lemma seqShift_seqPrepend (a : Sigma) (ω : ℕ → Sigma) :
     seqShift (seqPrepend a ω) = ω := rfl
+
 @[simp, grind =] lemma seqPrepend_zero_seqShift (ω : ℕ → Sigma) :
     seqPrepend (ω 0) (seqShift ω) = ω := by funext n; cases n <;> rfl
+
 @[simp, grind =] lemma seqRestrict_seqPrepend_succ (a : Sigma) (ω : ℕ → Sigma) (n : ℕ) :
     seqRestrict (seqPrepend a ω) (n + 1) = a :: seqRestrict ω n := rfl
 
@@ -241,20 +259,25 @@ def seqAppendWord : Word Sigma → (ℕ → Sigma) → (ℕ → Sigma)
   | a :: w, ω => seqPrepend a (seqAppendWord w ω)
 
 @[simp, grind =] lemma seqAppendWord_nil (ω : ℕ → Sigma) : seqAppendWord [] ω = ω := rfl
+
 @[simp, grind =] lemma seqAppendWord_cons (a : Sigma) (w : Word Sigma) (ω : ℕ → Sigma) :
     seqAppendWord (a :: w) ω = seqPrepend a (seqAppendWord w ω) := rfl
+
 @[simp, grind =] lemma seqAppendWord_append (w₁ w₂ : Word Sigma) (ω : ℕ → Sigma) :
     seqAppendWord (w₁ ++ w₂) ω = seqAppendWord w₁ (seqAppendWord w₂ ω) := by
   induction w₁ with | nil => rfl | cons a w₁ ih => simp [ih]
+
 @[simp, grind =] lemma seqShift_iterate_seqAppendWord (w : Word Sigma) (ω : ℕ → Sigma) :
     seqShift^[w.length] (seqAppendWord w ω) = ω := by
   induction w with
   | nil => rfl
   | cons a w ih =>
     rw [List.length_cons, Function.iterate_succ_apply, seqAppendWord_cons, seqShift_seqPrepend, ih]
+
 @[simp, grind =] lemma seqRestrict_seqAppendWord (w : Word Sigma) (ω : ℕ → Sigma) :
     seqRestrict (seqAppendWord w ω) w.length = w := by
   induction w with | nil => rfl | cons a w ih => simp [ih]
+
 lemma seqAppendWord_seqRestrict_seqShift (ω : ℕ → Sigma) (n : ℕ) :
     seqAppendWord (seqRestrict ω n) (seqShift^[n] ω) = ω := by
   induction n generalizing ω with
@@ -269,25 +292,32 @@ def wordMap (F : Sigma → X → X) (w : Word Sigma) : X → X := w.foldr (fun i
 
 lemma wordMap_def (F : Sigma → X → X) (w : Word Sigma) :
     wordMap F w = w.foldr (fun i g ↦ F i ∘ g) id := rfl
+
 @[simp, grind =] lemma wordMap_nil (F : Sigma → X → X) : wordMap F [] = id := rfl
+
 @[simp, grind =] lemma wordMap_cons (F : Sigma → X → X) (i : Sigma) (w : Word Sigma) :
     wordMap F (i :: w) = F i ∘ wordMap F w := rfl
+
 @[simp, grind =] lemma wordMap_singleton (F : Sigma → X → X) (i : Sigma) : wordMap F [i] = F i :=
   rfl
+
 @[simp, grind =] lemma wordMap_append (F : Sigma → X → X) (w₁ w₂ : Word Sigma) :
     wordMap F (w₁ ++ w₂) = wordMap F w₁ ∘ wordMap F w₂ := by
   induction w₁ with
   | nil => rfl
   | cons i w₁ ih => rw [List.cons_append, wordMap_cons, wordMap_cons, ih]; rfl
+
 lemma continuous_wordMap [TopologicalSpace X] {F : Sigma → X → X}
     (hF : ∀ i : Sigma, Continuous (F i)) (w : Word Sigma) : Continuous (wordMap F w) := by
   induction w with | nil => exact continuous_id | cons i w ih => exact (hF i).comp ih
+
 lemma lipschitzWith_wordMap [PseudoEMetricSpace X] {r : ℝ≥0} {F : Sigma → X → X}
     (hF : ∀ i : Sigma, LipschitzWith r (F i)) (w : Word Sigma) :
     LipschitzWith (r ^ w.length) (wordMap F w) := by
   induction w with
   | nil => simpa using LipschitzWith.id
   | cons i w ih => rw [List.length_cons, pow_succ', wordMap_cons]; exact (hF i).comp ih
+
 lemma injective_wordMap {F : Sigma → X → X} (hF : ∀ i : Sigma, Function.Injective (F i))
     (w : Word Sigma) : Function.Injective (wordMap F w) := by
   induction w with | nil => exact Function.injective_id | cons i w ih => exact (hF i).comp ih
@@ -298,28 +328,36 @@ def ifsCell (F : Sigma → X → X) (K : Set X) (w : Word Sigma) : Set X := word
 
 lemma ifsCell_def (F : Sigma → X → X) (K : Set X) (w : Word Sigma) :
     ifsCell F K w = wordMap F w '' K := rfl
+
 @[simp, grind =] lemma ifsCell_nil (F : Sigma → X → X) (K : Set X) : ifsCell F K [] = K := by
   simp [ifsCell]
+
 @[simp, grind =] lemma ifsCell_cons (F : Sigma → X → X) (K : Set X) (i : Sigma) (w : Word Sigma) :
     ifsCell F K (i :: w) = F i '' ifsCell F K w := by simp [ifsCell, image_comp]
+
 @[grind =] lemma ifsCell_singleton (F : Sigma → X → X) (K : Set X) (i : Sigma) :
     ifsCell F K [i] = F i '' K := by simp [ifsCell]
+
 lemma ifsCell_append (F : Sigma → X → X) (K : Set X) (w₁ w₂ : Word Sigma) :
     ifsCell F K (w₁ ++ w₂) = wordMap F w₁ '' ifsCell F K w₂ := by
   rw [ifsCell_def, ifsCell_def, wordMap_append, image_comp]
+
 lemma ifsCell_subset_of_mapsTo {F : Sigma → X → X} {K : Set X}
     (hK : ∀ i : Sigma, F i '' K ⊆ K) (w : Word Sigma) : ifsCell F K w ⊆ K := by
   induction w with
   | nil => simp
   | cons i w ih => rw [ifsCell_cons]; exact (image_mono ih).trans (hK i)
+
 lemma ifsCell_seqRestrict_antitone {F : Sigma → X → X} {K : Set X}
     (hK : ∀ i : Sigma, F i '' K ⊆ K) (ω : ℕ → Sigma) :
     Antitone (fun n : ℕ ↦ ifsCell F K (seqRestrict ω n)) := by
   refine antitone_nat_of_succ_le fun n ↦ ?_
   rw [seqRestrict_succ_append, ifsCell_append, ifsCell_singleton]; exact image_mono (hK (ω n))
+
 lemma isCompact_ifsCell [TopologicalSpace X] {F : Sigma → X → X} {K : Set X}
     (hF : ∀ i : Sigma, Continuous (F i)) (hK : IsCompact K) (w : Word Sigma) :
     IsCompact (ifsCell F K w) := hK.image (continuous_wordMap hF w)
+
 lemma ifsCell_nonempty {F : Sigma → X → X} {K : Set X} (hK : K.Nonempty) (w : Word Sigma) :
     (ifsCell F K w).Nonempty := hK.image (wordMap F w)
 
@@ -337,21 +375,28 @@ def wordProd {M : Type*} [CommMonoid M] (r : Sigma → M) (w : Word Sigma) : M :
 
 lemma wordProd_def {M : Type*} [CommMonoid M] (r : Sigma → M) (w : Word Sigma) :
     wordProd r w = (w.map r).prod := rfl
+
 @[simp, grind =] lemma wordProd_nil {M : Type*} [CommMonoid M] (r : Sigma → M) :
     wordProd r [] = 1 := rfl
+
 @[simp, grind =] lemma wordProd_cons {M : Type*} [CommMonoid M] (r : Sigma → M) (i : Sigma)
     (w : Word Sigma) : wordProd r (i :: w) = r i * wordProd r w := rfl
+
 @[grind =] lemma wordProd_singleton {M : Type*} [CommMonoid M] (r : Sigma → M) (i : Sigma) :
     wordProd r [i] = r i := by simp [wordProd]
+
 @[simp, grind =] lemma wordProd_append {M : Type*} [CommMonoid M] (r : Sigma → M)
     (w₁ w₂ : Word Sigma) : wordProd r (w₁ ++ w₂) = wordProd r w₁ * wordProd r w₂ := by
   simp [wordProd]
+
 lemma wordProd_const {M : Type*} [CommMonoid M] (c : M) (w : Word Sigma) :
     wordProd (fun _ : Sigma ↦ c) w = c ^ w.length := by
   induction w with | nil => simp | cons _ w ih => simp [ih, pow_succ']
+
 lemma wordProd_pos {r : Sigma → ℝ} (hr : ∀ i : Sigma, 0 < r i) (w : Word Sigma) :
     0 < wordProd r w := by
   induction w with | nil => simp | cons i w ih => exact mul_pos (hr i) ih
+
 lemma wordProd_nonneg {r : Sigma → ℝ} (hr : ∀ i : Sigma, 0 ≤ r i) (w : Word Sigma) :
     0 ≤ wordProd r w := by
   induction w with | nil => simp | cons i w ih => exact mul_nonneg (hr i) ih
@@ -390,24 +435,31 @@ lemma isCodingMap_def (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) 
     IsCodingMap F K π = (Set.range π = K ∧
       (∀ (i : Sigma) (ω : ℕ → Sigma), π (seqPrepend i ω) = F i (π ω)) ∧
       (∀ ω : ℕ → Sigma, (⋂ n : ℕ, ifsCell F K (seqRestrict ω n)) = {π ω})) := rfl
+
 @[simp, grind =] lemma isCodingMap_iff {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X} :
     IsCodingMap F K π ↔ Set.range π = K ∧
       (∀ (i : Sigma) (ω : ℕ → Sigma), π (seqPrepend i ω) = F i (π ω)) ∧
       (∀ ω : ℕ → Sigma, (⋂ n : ℕ, ifsCell F K (seqRestrict ω n)) = {π ω}) := Iff.rfl
+
 lemma IsCodingMap.range_eq {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     (hπ : IsCodingMap F K π) : Set.range π = K := hπ.1
+
 lemma IsCodingMap.map_seqPrepend {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     (hπ : IsCodingMap F K π) (i : Sigma) (ω : ℕ → Sigma) :
     π (seqPrepend i ω) = F i (π ω) := hπ.2.1 i ω
+
 lemma IsCodingMap.iInter_ifsCell_eq {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     (hπ : IsCodingMap F K π) (ω : ℕ → Sigma) :
     (⋂ n : ℕ, ifsCell F K (seqRestrict ω n)) = {π ω} := hπ.2.2 ω
+
 lemma IsCodingMap.mem_attractor {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     (hπ : IsCodingMap F K π) (ω : ℕ → Sigma) : π ω ∈ K := hπ.range_eq ▸ mem_range_self ω
+
 lemma IsCodingMap.map_seqAppendWord {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     (hπ : IsCodingMap F K π) (w : Word Sigma) (ω : ℕ → Sigma) :
     π (seqAppendWord w ω) = wordMap F w (π ω) := by
   induction w with | nil => rfl | cons i w ih => simp [hπ.map_seqPrepend, ih]
+
 lemma IsCodingMap.mem_ifsCell_seqRestrict {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     (hπ : IsCodingMap F K π) (ω : ℕ → Sigma) (n : ℕ) :
     π ω ∈ ifsCell F K (seqRestrict ω n) := by
@@ -518,6 +570,7 @@ def criticalOverlap (F : Sigma → X → X) (K : Set X) : Set X :=
 
 lemma criticalOverlap_def (F : Sigma → X → X) (K : Set X) :
     criticalOverlap F K = ⋃ (i : Sigma) (j : Sigma) (_ : i ≠ j), F i '' K ∩ F j '' K := rfl
+
 @[simp, grind =] lemma mem_criticalOverlap_iff {F : Sigma → X → X} {K : Set X} {x : X} :
     x ∈ criticalOverlap F K ↔ ∃ i j : Sigma, i ≠ j ∧ x ∈ F i '' K ∧ x ∈ F j '' K := by
   simp only [criticalOverlap, mem_iUnion, mem_inter_iff, exists_prop]
@@ -528,6 +581,7 @@ def criticalSet (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) → X)
 
 lemma criticalSet_def (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) → X) :
     criticalSet F K π = π ⁻¹' criticalOverlap F K := rfl
+
 @[simp, grind =] lemma mem_criticalSet_iff {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     {ω : ℕ → Sigma} : ω ∈ criticalSet F K π ↔ π ω ∈ criticalOverlap F K := Iff.rfl
 
@@ -537,6 +591,7 @@ def postCriticalSet (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) �
 
 lemma postCriticalSet_def (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) → X) :
     postCriticalSet F K π = ⋃ m : ℕ, seqShift^[m + 1] '' criticalSet F K π := rfl
+
 @[simp, grind =] lemma mem_postCriticalSet_iff {F : Sigma → X → X} {K : Set X}
     {π : (ℕ → Sigma) → X} {ω : ℕ → Sigma} :
     ω ∈ postCriticalSet F K π ↔
@@ -554,8 +609,10 @@ def ifsBoundary (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) → X)
 
 lemma ifsBoundary_def (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) → X) :
     ifsBoundary F K π = π '' postCriticalSet F K π := rfl
+
 @[simp, grind =] lemma mem_ifsBoundary_iff {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     {x : X} : x ∈ ifsBoundary F K π ↔ ∃ ω ∈ postCriticalSet F K π, π ω = x := Iff.rfl
+
 lemma ifsBoundary_subset {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     (hπ : IsCodingMap F K π) : ifsBoundary F K π ⊆ K := by
   rintro _ ⟨ω, _, rfl⟩; exact hπ.mem_attractor ω
@@ -568,8 +625,10 @@ def ifsVertexSet (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) → X
 
 @[simp, grind =] lemma ifsVertexSet_zero (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) → X) :
     ifsVertexSet F K π 0 = ifsBoundary F K π := rfl
+
 @[simp, grind =] lemma ifsVertexSet_succ (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) → X)
     (n : ℕ) : ifsVertexSet F K π (n + 1) = ⋃ i : Sigma, F i '' ifsVertexSet F K π n := rfl
+
 lemma ifsVertexSet_subset {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     (hπ : IsCodingMap F K π) (n : ℕ) : ifsVertexSet F K π n ⊆ K := by
   induction n with
@@ -584,8 +643,10 @@ def allVertices (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) → X)
 
 lemma allVertices_def (F : Sigma → X → X) (K : Set X) (π : (ℕ → Sigma) → X) :
     allVertices F K π = ⋃ n : ℕ, ifsVertexSet F K π n := rfl
+
 @[simp, grind =] lemma mem_allVertices_iff {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     {x : X} : x ∈ allVertices F K π ↔ ∃ n : ℕ, x ∈ ifsVertexSet F K π n := by simp [allVertices]
+
 lemma allVertices_subset {F : Sigma → X → X} {K : Set X} {π : (ℕ → Sigma) → X}
     (hπ : IsCodingMap F K π) : allVertices F K π ⊆ K :=
   iUnion_subset fun n ↦ ifsVertexSet_subset hπ n
@@ -598,6 +659,7 @@ def pointNbhd (F : Sigma → X → X) (K : Set X) (n : ℕ) (x : X) : Set X :=
 lemma pointNbhd_def (F : Sigma → X → X) (K : Set X) (n : ℕ) (x : X) :
     pointNbhd F K n x = ⋃ (w ∈ wordsOfLength Sigma n) (_ : x ∈ ifsCell F K w), ifsCell F K w :=
   rfl
+
 @[simp, grind =] lemma mem_pointNbhd_iff {F : Sigma → X → X} {K : Set X} {n : ℕ} {x y : X} :
     y ∈ pointNbhd F K n x ↔
       ∃ w : Word Sigma, w.length = n ∧ x ∈ ifsCell F K w ∧ y ∈ ifsCell F K w := by
@@ -608,6 +670,7 @@ def IsInjectiveIFS (F : Sigma → X → X) : Prop := ∀ i : Sigma, Function.Inj
 
 lemma isInjectiveIFS_def (F : Sigma → X → X) :
     IsInjectiveIFS F = ∀ i : Sigma, Function.Injective (F i) := rfl
+
 @[simp, grind =] lemma isInjectiveIFS_iff {F : Sigma → X → X} :
     IsInjectiveIFS F ↔ ∀ i : Sigma, Function.Injective (F i) := Iff.rfl
 
@@ -622,19 +685,25 @@ lemma isPcfIFS_def [PseudoEMetricSpace X] (r : ℝ≥0) (F : Sigma → X → X) 
     (π : (ℕ → Sigma) → X) :
     IsPcfIFS r F K π = (IsHyperbolicIFSWith r F ∧ IsInjectiveIFS F ∧ IsCodingMap F K π ∧
       (postCriticalSet F K π).Finite) := rfl
+
 @[simp, grind =] lemma isPcfIFS_iff [PseudoEMetricSpace X] {r : ℝ≥0} {F : Sigma → X → X}
     {K : Set X} {π : (ℕ → Sigma) → X} :
     IsPcfIFS r F K π ↔ IsHyperbolicIFSWith r F ∧ IsInjectiveIFS F ∧ IsCodingMap F K π ∧
       (postCriticalSet F K π).Finite := Iff.rfl
+
 lemma IsPcfIFS.isHyperbolicIFSWith [PseudoEMetricSpace X] {r : ℝ≥0} {F : Sigma → X → X} {K : Set X}
     {π : (ℕ → Sigma) → X} (h : IsPcfIFS r F K π) : IsHyperbolicIFSWith r F := h.1
+
 lemma IsPcfIFS.isInjectiveIFS [PseudoEMetricSpace X] {r : ℝ≥0} {F : Sigma → X → X} {K : Set X}
     {π : (ℕ → Sigma) → X} (h : IsPcfIFS r F K π) : IsInjectiveIFS F := h.2.1
+
 lemma IsPcfIFS.isCodingMap [PseudoEMetricSpace X] {r : ℝ≥0} {F : Sigma → X → X} {K : Set X}
     {π : (ℕ → Sigma) → X} (h : IsPcfIFS r F K π) : IsCodingMap F K π := h.2.2.1
+
 lemma IsPcfIFS.finite_postCriticalSet [PseudoEMetricSpace X] {r : ℝ≥0} {F : Sigma → X → X}
     {K : Set X} {π : (ℕ → Sigma) → X} (h : IsPcfIFS r F K π) :
     (postCriticalSet F K π).Finite := h.2.2.2
+
 lemma IsPcfIFS.finite_ifsBoundary [PseudoEMetricSpace X] {r : ℝ≥0} {F : Sigma → X → X} {K : Set X}
     {π : (ℕ → Sigma) → X} (h : IsPcfIFS r F K π) : (ifsBoundary F K π).Finite :=
   h.finite_postCriticalSet.image π
@@ -829,10 +898,13 @@ def relBoundary [TopologicalSpace X] (K Ω : Set X) : Set X := (closure Ω ∩ K
 
 lemma relBoundary_def [TopologicalSpace X] (K Ω : Set X) :
     relBoundary K Ω = (closure Ω ∩ K) \ Ω := rfl
+
 @[simp, grind =] lemma mem_relBoundary_iff [TopologicalSpace X] {K Ω : Set X} {x : X} :
     x ∈ relBoundary K Ω ↔ x ∈ closure Ω ∧ x ∈ K ∧ x ∉ Ω := by simp [relBoundary, and_assoc]
+
 lemma relBoundary_subset [TopologicalSpace X] (K Ω : Set X) : relBoundary K Ω ⊆ K :=
   fun _ hx ↦ hx.1.2
+
 lemma isClosed_relBoundary [TopologicalSpace X] {K Ω : Set X} (hK : IsClosed K)
     (hΩ : ∃ U : Set X, IsOpen U ∧ Ω = U ∩ K) : IsClosed (relBoundary K Ω) := by
   rcases hΩ with ⟨U, hU, rfl⟩
@@ -999,27 +1071,34 @@ lemma isSelfSimilarMeasure_def [MeasurableSpace X] [Fintype Sigma] (F : Sigma �
       (∀ i : Sigma, 0 < weights i) ∧ (∑ i : Sigma, weights i = 1) ∧
       (∀ {s : Set X}, MeasurableSet s →
         μ s = ∑ i : Sigma, ENNReal.ofReal (weights i) * μ (F i ⁻¹' s))) := rfl
+
 @[simp, grind =] lemma isSelfSimilarMeasure_iff [MeasurableSpace X] [Fintype Sigma]
     {F : Sigma → X → X} {K V₀ : Set X} {weights : Sigma → ℝ} {μ : Measure X} :
     IsSelfSimilarMeasure F K V₀ weights μ ↔ IsProbabilityMeasure μ ∧ μ Kᶜ = 0 ∧ μ V₀ = 0 ∧
       (∀ i : Sigma, 0 < weights i) ∧ (∑ i : Sigma, weights i = 1) ∧
       (∀ {s : Set X}, MeasurableSet s →
         μ s = ∑ i : Sigma, ENNReal.ofReal (weights i) * μ (F i ⁻¹' s)) := Iff.rfl
+
 lemma IsSelfSimilarMeasure.isProbabilityMeasure [MeasurableSpace X] [Fintype Sigma]
     {F : Sigma → X → X} {K V₀ : Set X} {weights : Sigma → ℝ} {μ : Measure X}
     (hμ : IsSelfSimilarMeasure F K V₀ weights μ) : IsProbabilityMeasure μ := hμ.1
+
 lemma IsSelfSimilarMeasure.measure_compl [MeasurableSpace X] [Fintype Sigma]
     {F : Sigma → X → X} {K V₀ : Set X} {weights : Sigma → ℝ} {μ : Measure X}
     (hμ : IsSelfSimilarMeasure F K V₀ weights μ) : μ Kᶜ = 0 := hμ.2.1
+
 lemma IsSelfSimilarMeasure.measure_boundary [MeasurableSpace X] [Fintype Sigma]
     {F : Sigma → X → X} {K V₀ : Set X} {weights : Sigma → ℝ} {μ : Measure X}
     (hμ : IsSelfSimilarMeasure F K V₀ weights μ) : μ V₀ = 0 := hμ.2.2.1
+
 lemma IsSelfSimilarMeasure.weight_pos [MeasurableSpace X] [Fintype Sigma]
     {F : Sigma → X → X} {K V₀ : Set X} {weights : Sigma → ℝ} {μ : Measure X}
     (hμ : IsSelfSimilarMeasure F K V₀ weights μ) (i : Sigma) : 0 < weights i := hμ.2.2.2.1 i
+
 lemma IsSelfSimilarMeasure.sum_weights [MeasurableSpace X] [Fintype Sigma]
     {F : Sigma → X → X} {K V₀ : Set X} {weights : Sigma → ℝ} {μ : Measure X}
     (hμ : IsSelfSimilarMeasure F K V₀ weights μ) : ∑ i : Sigma, weights i = 1 := hμ.2.2.2.2.1
+
 lemma IsSelfSimilarMeasure.measure_eq_sum [MeasurableSpace X] [Fintype Sigma]
     {F : Sigma → X → X} {K V₀ : Set X} {weights : Sigma → ℝ} {μ : Measure X}
     (hμ : IsSelfSimilarMeasure F K V₀ weights μ) {s : Set X} (hs : MeasurableSet s) :
@@ -1132,6 +1211,7 @@ $F_0(x) = x / 2$ and $F_1(x) = (x + 1) / 2$. -/
 noncomputable def dyadicIFS (i : Fin 2) (x : ℝ) : ℝ := (x + (i : ℝ)) / 2
 
 lemma dyadicIFS_def : dyadicIFS = fun (i : Fin 2) (x : ℝ) ↦ (x + (i : ℝ)) / 2 := rfl
+
 @[simp, grind =] lemma dyadicIFS_apply (i : Fin 2) (x : ℝ) :
     dyadicIFS i x = (x + (i : ℝ)) / 2 := rfl
 

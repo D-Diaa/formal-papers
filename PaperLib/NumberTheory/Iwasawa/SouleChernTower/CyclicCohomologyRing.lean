@@ -739,26 +739,31 @@ theorem norm_trivial_one_eq_zero (hcard : (Nat.card C : k) = 0) :
 theorem cyclicGenTwo_eq_H2π : cyclicGenTwo k g hg = H2π (Rep.trivial k C k)
     (carryCocycle (Rep.trivial k C k) g hg ⟨1, by simp [Rep.applyAsHom, sub_hom]⟩) :=
   groupCohomologyπEven_two_apply _ _ _ _
+
 /-- Canonical degree-`2m` generator `t_g^{(m)} ∈ H^{2m}(C, k)` (`\label{def:sct-ccr-cyclic}`). -/
 @[expose] def cyclicGenEven : (m : ℕ) → groupCohomology (Rep.trivial k C k) (2 * m)
   | 0 => (H0IsoOfIsTrivial (Rep.trivial k C k)).inv (1 : k)
   | m + 1 => groupCohomologyπEven (Rep.trivial k C k) g hg (2 * (m + 1)) (even_two_mul (m + 1))
       ⟨1, by simp [Rep.applyAsHom, sub_hom]⟩
+
 /-- Canonical degree-`1` generator `e_g ∈ H^1(C, k)` when `(Nat.card C : k) = 0`
 (`\label{def:sct-ccr-cyclic}`). -/
 @[expose] def cyclicGenOne (hcard : (Nat.card C : k) = 0) :
     groupCohomology (Rep.trivial k C k) 1 :=
   groupCohomologyπOdd (Rep.trivial k C k) g hg 1 odd_one ⟨1, norm_trivial_one_eq_zero k hcard⟩
+
 theorem cyclicGenOne_eq_H1π (hcard : (Nat.card C : k) = 0) :
     cyclicGenOne k g hg hcard = H1π (Rep.trivial k C k)
       (partialNormCocycle (Rep.trivial k C k) g hg ⟨1, norm_trivial_one_eq_zero k hcard⟩) :=
   groupCohomologyπOdd_one_apply _ _ _ _
+
 /-- Canonical degree-`(2m + 1)` generator `e_g t_g^m ∈ H^{2m+1}(C, k)` when `(Nat.card C : k) = 0`
 (`\label{def:sct-ccr-cyclic}`). -/
 @[expose] def cyclicGenOdd (hcard : (Nat.card C : k) = 0) (m : ℕ) :
     groupCohomology (Rep.trivial k C k) (2 * m + 1) :=
   groupCohomologyπOdd (Rep.trivial k C k) g hg (2 * m + 1) ⟨m, rfl⟩
     ⟨1, norm_trivial_one_eq_zero k hcard⟩
+
 /-- Unified degree-`p` generator `γ_p ∈ H^p(C, k)` when `(Nat.card C : k) = 0`
 (`\label{def:sct-ccr-cyclic}`). -/
 @[expose] def cyclicGen (hcard : (Nat.card C : k) = 0) (p : ℕ) :
@@ -770,14 +775,17 @@ theorem cyclicGenOne_eq_H1π (hcard : (Nat.card C : k) = 0) :
     cast (congrArg (fun n ↦ (groupCohomology (Rep.trivial k C k) n : Type u))
       (by rcases Nat.not_even_iff_odd.mp h with ⟨m, rfl⟩; omega))
       (cyclicGenOdd k g hg hcard (p / 2))
+
 theorem cyclicGen_two_mul (hcard : (Nat.card C : k) = 0) (m : ℕ) :
     cyclicGen k g hg hcard (2 * m) = cyclicGenEven k g hg m := by
   simp only [cyclicGen, even_two_mul, ↓reduceDIte]
   exact eq_of_heq ((cast_heq _ _).trans (by congr 1; omega))
+
 theorem cyclicGen_two_mul_add_one (hcard : (Nat.card C : k) = 0) (m : ℕ) :
     cyclicGen k g hg hcard (2 * m + 1) = cyclicGenOdd k g hg hcard m := by
   simp only [cyclicGen, Nat.not_even_iff_odd.mpr ⟨m, rfl⟩, ↓reduceDIte]
   exact eq_of_heq ((cast_heq _ _).trans (by congr 1; omega))
+
 private theorem moduleCatCyclesIso_inv_homology_eq {S : ShortComplex (ModuleCat.{u} k)}
     {X Y Z : CochainComplex (ModuleCat.{u} k) ℕ} {n : ℕ} (φ : S ⟶ X.sc n) (ψ₁ : X ⟶ Y)
     (ψ₂ : Y ⟶ Z) (f : S.moduleCatLeftHomologyData.K ⟶ Z.cycles n)
@@ -798,6 +806,7 @@ private theorem moduleCatCyclesIso_inv_homology_eq {S : ShortComplex (ModuleCat.
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) (ShortComplex.cyclesMap_i _)))).trans
       (((congrArg (_ ≫ ·) (Category.assoc _ _ _)).trans (Category.assoc _ _ _).symm).trans
         (congrArg (· ≫ _) (ShortComplex.moduleCatCyclesIso_inv_iCycles _)))))
+
 /-- Every positive even generator `cyclicGenEven (m + 1)` is represented in inhomogeneous cochains
 by `carryProd (m + 1)` (`\label{thm:sct-ccr-cyclic-ring}`). -/
 theorem cyclicGenEven_eq_π_carryProd (m : ℕ) :

@@ -60,6 +60,7 @@ private lemma exists_degree_le_five [Fintype V] [Nonempty V] {G : SimpleGraph V}
     have hle : G.degree hv0 ≤ Fintype.card V - 1 := Nat.le_pred_of_lt (G.degree_lt_card_verts hv0)
     have h6 := hnot hv0
     omega
+
 private lemma exists_outDegree_le_five_order_aux :
     ∀ (n : ℕ) {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj],
       Fintype.card V = n → G.IsTopologicallyPlanar →
@@ -132,6 +133,7 @@ private lemma exists_outDegree_le_five_order_aux :
           simp only [f, hw₁0, hw₂0, ↓reduceDIte] at heq
           exact congrArg Subtype.val heq
       exact hle_map.trans (hrk' ⟨v, hv⟩)
+
 /-- Every finite topologically planar simple graph admits a $5$-degeneracy ordering
 `rk : V ≃ Fin (Fintype.card V)` in which every vertex has at most `5` higher-ranked neighbors. -/
 theorem IsTopologicallyPlanar.exists_outDegree_le_five_order [Fintype V] {G : SimpleGraph V}
@@ -142,11 +144,13 @@ theorem IsTopologicallyPlanar.exists_outDegree_le_five_order [Fintype V] {G : Si
           5 := by
   classical
   exact exists_outDegree_le_five_order_aux (Fintype.card V) rfl hpl
+
 /-- Every topologically planar simple graph is $K_{3,3}$-free. -/
 theorem IsTopologicallyPlanar.completeBipartiteGraph_fin3_free {G : SimpleGraph V}
     (hpl : G.IsTopologicallyPlanar) :
     (completeBipartiteGraph (Fin 3) (Fin 3)).Free G := fun ⟨f⟩ ↦
   not_isTopologicallyPlanar_completeBipartiteGraph_fin3 (f.isTopologicallyPlanar hpl)
+
 private lemma sym2_toFinset_inj_of_not_isDiag [DecidableEq V] {e₁ e₂ : Sym2 V}
     (h₁ : ¬ e₁.IsDiag) (h₂ : ¬ e₂.IsDiag) (heq : e₁.toFinset = e₂.toFinset) : e₁ = e₂ := by
   induction e₁ using Sym2.ind with | _ a b =>
@@ -163,6 +167,7 @@ private lemma sym2_toFinset_inj_of_not_isDiag [DecidableEq V] {e₁ e₂ : Sym2 
   · rfl
   · exact Sym2.eq_swap
   · exact (hab rfl).elim
+
 private lemma commonNeighbors_pair_card_le_two_of_free [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} (hfree : (completeBipartiteGraph (Fin 3) (Fin 3)).Free G)
     {e₁ e₂ : Sym2 V} (h₁ : ¬ e₁.IsDiag) (h₂ : ¬ e₂.IsDiag) (hne : e₁ ≠ e₂) :
@@ -272,15 +277,18 @@ private lemma indep_cycleGraph_card_le_and_eq_even_or_odd {k : ℕ} (hk : 3 ≤ 
     have h := hpar i.val i.isLt
     simp only [Fin.eta, h0] at h
     simpa [Finset.mem_filter] using h
+
 private def copySources {n k : ℕ} {G : SimpleGraph (Fin n)} (rk : Fin n ≃ Fin n)
     (f : Copy (cycleGraph (2 * k)) G) : Finset (Fin (2 * k)) :=
   Finset.univ.filter fun i ↦ ∀ j, (cycleGraph (2 * k)).Adj i j → rk (f i) < rk (f j)
+
 private lemma copySources_indep {n k : ℕ} {G : SimpleGraph (Fin n)} (rk : Fin n ≃ Fin n)
     (f : Copy (cycleGraph (2 * k)) G) :
     ∀ ⦃i j : Fin (2 * k)⦄, i ∈ copySources rk f → j ∈ copySources rk f →
       ¬ (cycleGraph (2 * k)).Adj i j := fun i j hi hj hadj ↦ by
   rw [copySources, Finset.mem_filter] at hi hj
   exact lt_asymm (hi.2 j hadj) (hj.2 i hadj.symm)
+
 private noncomputable def sortPermOfCopy {n k : ℕ} {G : SimpleGraph (Fin n)} (rk : Fin n ≃ Fin n)
     (f : Copy (cycleGraph (2 * k)) G) : Equiv.Perm (Fin (2 * k)) :=
   let S := Finset.univ.image (fun i : Fin (2 * k) ↦ rk (f i))
@@ -294,6 +302,7 @@ private noncomputable def sortPermOfCopy {n k : ℕ} {G : SimpleGraph (Fin n)} (
         obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hy
         exact ⟨i, Subtype.ext hi⟩⟩
   eS.toEquiv.trans eDom.symm
+
 private lemma strictMono_sortPermOfCopy {n k : ℕ} {G : SimpleGraph (Fin n)} (rk : Fin n ≃ Fin n)
     (f : Copy (cycleGraph (2 * k)) G) :
     StrictMono (fun p : Fin (2 * k) ↦ rk (f (sortPermOfCopy rk f p))) := by
@@ -313,8 +322,10 @@ private lemma strictMono_sortPermOfCopy {n k : ℕ} {G : SimpleGraph (Fin n)} (r
   dsimp
   rw [heq p₁, heq p₂]
   exact eS.strictMono hp
+
 private def permSources (k : ℕ) (π : Equiv.Perm (Fin (2 * k))) : Finset (Fin (2 * k)) :=
   Finset.univ.filter fun i ↦ ∀ j, (cycleGraph (2 * k)).Adj i j → π.symm i < π.symm j
+
 private lemma copySources_eq_permSources {n k : ℕ} {G : SimpleGraph (Fin n)} (rk : Fin n ≃ Fin n)
     (f : Copy (cycleGraph (2 * k)) G) :
     copySources rk f = permSources k (sortPermOfCopy rk f) := by
@@ -328,6 +339,7 @@ private lemma copySources_eq_permSources {n k : ℕ} {G : SimpleGraph (Fin n)} (
     (sortPermOfCopy rk f).apply_symm_apply j
   conv_lhs => rw [← hi, ← hj]
   exact hsm.lt_iff_lt
+
 private lemma card_fiber_sortPerm_le {n k : ℕ} (_hk : 3 ≤ k) (hn : 1 ≤ n) {G : SimpleGraph (Fin n)}
     (rk : Fin n ≃ Fin n)
     (hrk : ∀ v : Fin n,
@@ -471,6 +483,7 @@ private lemma card_fiber_sortPerm_le {n k : ℕ} (_hk : 3 ≤ k) (hn : 1 ≤ n) 
   exact h2k.trans (by
     rw [mul_comm (5 ^ (2 * k))]
     exact Nat.mul_le_mul (Nat.pow_le_pow_right hn hπ) (Nat.pow_le_pow_right (by omega) hnon_card))
+
 private lemma card_small_sources_le {n k : ℕ} (hk : 3 ≤ k) (hn : 1 ≤ n) {G : SimpleGraph (Fin n)}
     (rk : Fin n ≃ Fin n)
     (hrk : ∀ v : Fin n,
@@ -503,6 +516,7 @@ private lemma card_small_sources_le {n k : ℕ} (hk : 3 ≤ k) (hn : 1 ≤ n) {G
           Nat.mul_le_mul_right _ (Finset.card_le_univ P)
     _ = (2 * k).factorial * 5 ^ (2 * k) * n ^ (k - 1) := by
           rw [Fintype.card_perm, Fintype.card_fin, mul_assoc]
+
 private def cycleGraphRotIso {m : ℕ} (hm : 2 ≤ m) (a : Fin m) :
     cycleGraph m ≃g cycleGraph m := by
   have : NeZero m := ⟨by omega⟩
@@ -513,6 +527,7 @@ private def cycleGraphRotIso {m : ℕ} (hm : 2 ≤ m) (a : Fin m) :
         obtain ⟨r, rfl⟩ : ∃ r, m = r + 2 := ⟨m - 2, by omega⟩
         simp only [Equiv.coe_addRight, cycleGraph_adj]
         rw [show u + a - (v + a) = u - v by abel, show v + a - (u + a) = v - u by abel] }
+
 private lemma card_even_sources_eq_card_odd_sources {n k : ℕ} (hk : 3 ≤ k)
     {G : SimpleGraph (Fin n)} (rk : Fin n ≃ Fin n) :
     (by classical exact (Finset.univ.filter fun f : Copy (cycleGraph (2 * k)) G ↦
@@ -570,9 +585,11 @@ private lemma card_even_sources_eq_card_odd_sources {n k : ℕ} (hk : 3 ≤ k)
     exact ⟨Finset.mem_univ _, (hmem (e.symm f)).mp (by simpa using hf.2)⟩
   · rw [Finset.mem_filter] at hg ⊢
     exact ⟨Finset.mem_univ _, (hmem g).mpr hg.2⟩
+
 private noncomputable def sinkSources {n : ℕ} (G : SimpleGraph (Fin n)) (rk : Fin n ≃ Fin n)
     (e : Sym2 (Fin n)) : Finset (Fin n) :=
   by classical exact Finset.univ.filter fun v : Fin n ↦ ∀ u ∈ e, G.Adj v u ∧ rk v < rk u
+
 private lemma cycleGraph_two_mul_adj_odd_left (k : ℕ) (j : Fin k) :
     (cycleGraph (2 * k)).Adj ⟨2 * j.val + 1, by omega⟩ ⟨2 * j.val, by omega⟩ := by
   rw [cycleGraph_adj']
@@ -581,6 +598,7 @@ private lemma cycleGraph_two_mul_adj_odd_left (k : ℕ) (j : Fin k) :
     rw [Fin.sub_val_of_le (Fin.le_def.mpr (by simp))]
     simp
   exact h1
+
 private lemma cycleGraph_two_mul_adj_odd_right (k : ℕ) [NeZero k] (hk : 3 ≤ k) (j : Fin k) :
     (cycleGraph (2 * k)).Adj ⟨2 * j.val + 1, by omega⟩
       ⟨2 * (j + 1).val, by have := (j + 1).isLt; omega⟩ := by
@@ -601,10 +619,12 @@ private lemma cycleGraph_two_mul_adj_odd_right (k : ℕ) [NeZero k] (hk : 3 ≤ 
         show 2 * j.val + 1 + 1 = 2 * k by omega, Nat.mod_self]
   rw [heq]
   exact TauCeti.cycleGraph_adj_add_one (by omega) ⟨2 * j.val + 1, by omega⟩
+
 private noncomputable def evenCycleSinkBound {n k : ℕ} [NeZero k]
     (G : SimpleGraph (Fin n)) (rk : Fin n ≃ Fin n) : ℕ :=
   by classical exact (∑ φ : Copy (cycleGraph k) (⊤ : SimpleGraph (Fin n)),
     ∏ j : Fin k, (sinkSources G rk s(φ j, φ (j + 1))).card)
+
 private lemma card_odd_sources_le_sum_copy {n k : ℕ} [NeZero k] (hk : 3 ≤ k)
     {G : SimpleGraph (Fin n)} (rk : Fin n ≃ Fin n) :
     (by classical exact (Finset.univ.filter fun f : (cycleGraph (2 * k)).Copy G ↦
@@ -671,6 +691,7 @@ private lemma card_odd_sources_le_sum_copy {n k : ℕ} [NeZero k] (hk : 3 ≤ k)
   rw [Finset.card_sigma]
   refine Finset.sum_congr rfl fun φ _ ↦ ?_
   rw [Fintype.card_piFinset]
+
 private lemma sum_sinkSources_le_ten_mul_card {n : ℕ} {G : SimpleGraph (Fin n)}
     (rk : Fin n ≃ Fin n)
     (hrk : ∀ v : Fin n,
@@ -711,6 +732,7 @@ private lemma sum_sinkSources_le_ten_mul_card {n : ℕ} {G : SimpleGraph (Fin n)
         rw [Finset.card_powersetCard]
         exact (Nat.choose_le_choose 2 (hrk v)).trans (by decide)
     _ = 10 * n := by simp [Finset.sum_const, mul_comm]
+
 private lemma sum_heavy_sinkSources_le {n M : ℕ} {G : SimpleGraph (Fin n)}
     (hfree : (completeBipartiteGraph (Fin 3) (Fin 3)).Free G)
     (rk : Fin n ≃ Fin n) :
@@ -784,6 +806,7 @@ private lemma sum_heavy_sinkSources_le {n M : ℕ} {G : SimpleGraph (Fin n)}
           simp [Finset.sum_add_distrib, Finset.sum_const]
     _ ≤ n + 2 * B.card.choose 2 := Nat.add_le_add_left hpair_sum n
     _ ≤ n + B.card * B.card := Nat.add_le_add_left h2choose n
+
 private lemma sum_validPath_prod_le {n : ℕ} (L : ℕ) (hL : 1 ≤ L) (w : Fin n → Fin n → ℝ)
     (hw_nonneg : ∀ u v, 0 ≤ w u v)
     (hw_row : ∀ u, ∑ v ∈ Finset.univ.erase u, w u v ≤ 10 * (n : ℝ))
@@ -879,6 +902,7 @@ private lemma sum_validPath_prod_le {n : ℕ} (L : ℕ) (hL : 1 ≤ L) (w : Fin 
         _ ≤ (2 * (10 * (n : ℝ)) ^ L) * (10 * (n : ℝ)) :=
               mul_le_mul_of_nonneg_right (ih hLpos) (by positivity)
         _ = 2 * (10 * (n : ℝ)) ^ (L + 1) := by rw [pow_succ, mul_assoc]
+
 private lemma prod_copy_cycleGraph_edges_eq {n k : ℕ} [NeZero k] (hk : 3 ≤ k)
     (φ : Copy (cycleGraph k) (⊤ : SimpleGraph (Fin n))) (w : Sym2 (Fin n) → ℝ) :
     ∏ j : Fin k, w s(φ j, φ (j + 1)) = subgraphEdgeProd w φ.toSubgraph := by
@@ -915,6 +939,7 @@ private lemma prod_copy_cycleGraph_edges_eq {n k : ℕ} [NeZero k] (hk : 3 ≤ k
       · exact ⟨a, Finset.mem_univ _, rfl⟩
       · exact ⟨b, Finset.mem_univ _, by simp [Sym2.eq_swap]⟩)
     (fun _ _ ↦ rfl)
+
 private lemma labelledCopyCount_even_cycle_le {n k : ℕ} [NeZero k] (hk : 3 ≤ k) (hn : 1 ≤ n)
     (G : SimpleGraph (Fin n)) (rk : Fin n ≃ Fin n)
     (hrk : ∀ v : Fin n,
@@ -960,6 +985,7 @@ private lemma labelledCopyCount_even_cycle_le {n k : ℕ} [NeZero k] (hk : 3 ≤
     card_small_sources_le hk hn rk hrk
   have hodd_le : Codd.card ≤ evenCycleSinkBound G rk := card_odd_sources_le_sum_copy hk rk
   exact hlab_le.trans (Nat.add_le_add hsmall_le (Nat.mul_le_mul_left 2 hodd_le))
+
 private lemma coxMartin_cycle_reduction_fin {k : ℕ} (hk : 3 ≤ k) {n : ℕ} (hn : 1 ≤ n)
     (G : SimpleGraph (Fin n)) (hpl : G.IsTopologicallyPlanar) :
     let q := Nat.sqrt (Nat.sqrt n)
@@ -1398,6 +1424,7 @@ private lemma coxMartin_cycle_reduction_fin {k : ℕ} (hk : 3 ≤ k) {n : ℕ} (
         (4 * (k : ℝ)) * ((M : ℝ) * (10 : ℝ) ^ (k - 1) * (n : ℝ) ^ (k - 1)) := by
     rw [mul_add, mul_add, ← mul_assoc (4 * (k : ℝ)), mul_div_cancel₀ _ h4k_pos.ne']
   exact hcomb_real.trans_eq hrhs_eq.symm
+
 /-- **Cox--Martin Even-Cycle Reduction Lemma**: for all `k ≥ 3` and `ε > 0`, every sufficiently
 large finite topologically planar simple graph `G` on `n` vertices contains at most
 `(cycleWeightSup k + ε) * n ^ k` unlabelled copies of `C_{2k}`. -/

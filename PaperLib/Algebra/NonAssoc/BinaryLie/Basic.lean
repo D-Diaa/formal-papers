@@ -81,10 +81,13 @@ variable {R S : Type*} [NonUnitalNonAssocRing S]
 
 @[simp, grind =] theorem sblExpr_zero_1 (i j k l : ZMod 2) (y z t : S) :
     sblExpr i j k l 0 y z t = 0 := by simp [sblExpr_apply]
+
 @[simp, grind =] theorem sblExpr_zero_2 (i j k l : ZMod 2) (x z t : S) :
     sblExpr i j k l x 0 z t = 0 := by simp [sblExpr_apply]
+
 @[simp, grind =] theorem sblExpr_zero_3 (i j k l : ZMod 2) (x y t : S) :
     sblExpr i j k l x y 0 t = 0 := by simp [sblExpr_apply]
+
 @[simp, grind =] theorem sblExpr_zero_4 (i j k l : ZMod 2) (x y z : S) :
     sblExpr i j k l x y z 0 = 0 := by simp [sblExpr_apply]
 
@@ -92,14 +95,17 @@ theorem sblExpr_add_1 (i j k l : ZMod 2) (x₁ x₂ y z t : S) :
     sblExpr i j k l (x₁ + x₂) y z t =
       sblExpr i j k l x₁ y z t + sblExpr i j k l x₂ y z t := by
   simp only [sblExpr_apply, add_mul, mul_add, smul_add, smul_sub]; abel
+
 theorem sblExpr_add_2 (i j k l : ZMod 2) (x y₁ y₂ z t : S) :
     sblExpr i j k l x (y₁ + y₂) z t =
       sblExpr i j k l x y₁ z t + sblExpr i j k l x y₂ z t := by
   simp only [sblExpr_apply, add_mul, mul_add, smul_add, smul_sub]; abel
+
 theorem sblExpr_add_3 (i j k l : ZMod 2) (x y z₁ z₂ t : S) :
     sblExpr i j k l x y (z₁ + z₂) t =
       sblExpr i j k l x y z₁ t + sblExpr i j k l x y z₂ t := by
   simp only [sblExpr_apply, add_mul, mul_add, smul_add, smul_sub]; abel
+
 theorem sblExpr_add_4 (i j k l : ZMod 2) (x y z t₁ t₂ : S) :
     sblExpr i j k l x y z (t₁ + t₂) =
       sblExpr i j k l x y z t₁ + sblExpr i j k l x y z t₂ := by
@@ -108,12 +114,15 @@ theorem sblExpr_add_4 (i j k l : ZMod 2) (x y z t₁ t₂ : S) :
 @[simp, grind =] theorem sblExpr_neg_1 (i j k l : ZMod 2) (x y z t : S) :
     sblExpr i j k l (-x) y z t = -sblExpr i j k l x y z t := by
   simp only [sblExpr_apply, neg_mul, mul_neg, smul_add, smul_sub, smul_neg]; abel
+
 @[simp, grind =] theorem sblExpr_neg_2 (i j k l : ZMod 2) (x y z t : S) :
     sblExpr i j k l x (-y) z t = -sblExpr i j k l x y z t := by
   simp only [sblExpr_apply, neg_mul, mul_neg, smul_add, smul_sub, smul_neg]; abel
+
 @[simp, grind =] theorem sblExpr_neg_3 (i j k l : ZMod 2) (x y z t : S) :
     sblExpr i j k l x y (-z) t = -sblExpr i j k l x y z t := by
   simp only [sblExpr_apply, neg_mul, mul_neg, smul_add, smul_sub, smul_neg]; abel
+
 @[simp, grind =] theorem sblExpr_neg_4 (i j k l : ZMod 2) (x y z t : S) :
     sblExpr i j k l x y z (-t) = -sblExpr i j k l x y z t := by
   simp only [sblExpr_apply, neg_mul, mul_neg, smul_add, smul_sub, smul_neg]; abel
@@ -127,12 +136,15 @@ variable [Semiring R] [Module R S] [IsScalarTower R S S] [SMulCommClass R S S]
 @[simp, grind =] theorem sblExpr_smul_1 (i j k l : ZMod 2) (r : R) (x y z t : S) :
     sblExpr i j k l (r • x) y z t = r • sblExpr i j k l x y z t := by
   simp only [sblExpr_apply, smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, units_smul_comm_smul]
+
 @[simp, grind =] theorem sblExpr_smul_2 (i j k l : ZMod 2) (r : R) (x y z t : S) :
     sblExpr i j k l x (r • y) z t = r • sblExpr i j k l x y z t := by
   simp only [sblExpr_apply, smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, units_smul_comm_smul]
+
 @[simp, grind =] theorem sblExpr_smul_3 (i j k l : ZMod 2) (r : R) (x y z t : S) :
     sblExpr i j k l x y (r • z) t = r • sblExpr i j k l x y z t := by
   simp only [sblExpr_apply, smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, units_smul_comm_smul]
+
 @[simp, grind =] theorem sblExpr_smul_4 (i j k l : ZMod 2) (r : R) (x y z t : S) :
     sblExpr i j k l x y z (r • t) = r • sblExpr i j k l x y z t := by
   simp only [sblExpr_apply, smul_mul_assoc, mul_smul_comm, smul_add, smul_sub, units_smul_comm_smul]
@@ -224,6 +236,7 @@ def IsTwoSidedIdeal (I : Submodule R L) : Prop :=
 theorem isTwoSidedIdeal_def (I : Submodule R L) :
     IsTwoSidedIdeal R I =
       ((∀ a : L, ∀ x ∈ I, a * x ∈ I) ∧ (∀ x ∈ I, ∀ a : L, x * a ∈ I)) := rfl
+
 @[simp, grind =] theorem isTwoSidedIdeal_iff {I : Submodule R L} :
     IsTwoSidedIdeal R I ↔
       (∀ a : L, ∀ x ∈ I, a * x ∈ I) ∧ (∀ x ∈ I, ∀ a : L, x * a ∈ I) := Iff.rfl
@@ -288,6 +301,7 @@ def IsAbelianSubmodule (I : Submodule R L) : Prop := ∀ x ∈ I, ∀ y ∈ I, x
 
 theorem isAbelianSubmodule_def (I : Submodule R L) :
     IsAbelianSubmodule I = (∀ x ∈ I, ∀ y ∈ I, x * y = 0) := rfl
+
 @[simp, grind =] theorem isAbelianSubmodule_iff {I : Submodule R L} :
     IsAbelianSubmodule I ↔ ∀ x ∈ I, ∀ y ∈ I, x * y = 0 := Iff.rfl
 
@@ -316,6 +330,7 @@ def derivedSeries : ℕ → Submodule R L
   | n + 1 => mulSubmodule (derivedSeries n) (derivedSeries n)
 
 @[simp, grind =] theorem derivedSeries_zero : derivedSeries R L 0 = ⊤ := rfl
+
 @[simp, grind =] theorem derivedSeries_succ (n : ℕ) :
     derivedSeries R L (n + 1) = mulSubmodule (derivedSeries R L n) (derivedSeries R L n) := rfl
 
@@ -330,6 +345,7 @@ theorem derivedSeries_antitone : Antitone (derivedSeries R L) :=
 def IsSolvable : Prop := ∃ n : ℕ, derivedSeries R L n = ⊥
 
 theorem isSolvable_def : IsSolvable R L = ∃ n : ℕ, derivedSeries R L n = ⊥ := rfl
+
 @[simp, grind =] theorem isSolvable_iff : IsSolvable R L ↔ ∃ n : ℕ, derivedSeries R L n = ⊥ :=
   Iff.rfl
 
@@ -491,13 +507,17 @@ variable [AddCommGroup V] [Module R V] {act : L →ₗ[R] V →ₗ[R] V}
 
 /-- Constructs an element of `SplitNullExt act` from `(g, v) : L × V`. -/
 def mk (act : L →ₗ[R] V →ₗ[R] V) (g : L) (v : V) : SplitNullExt act := (g, v)
+
 /-- First projection `SplitNullExt act → L`. -/
 def fst (x : SplitNullExt act) : L := x.1
+
 /-- Second projection `SplitNullExt act → V`. -/
 def snd (x : SplitNullExt act) : V := x.2
 
 @[simp, grind =] theorem fst_mk (g : L) (v : V) : fst (mk act g v) = g := rfl
+
 @[simp, grind =] theorem snd_mk (g : L) (v : V) : snd (mk act g v) = v := rfl
+
 @[ext] theorem ext {x y : SplitNullExt act} (h1 : x.fst = y.fst) (h2 : x.snd = y.snd) : x = y :=
   Prod.ext h1 h2
 
@@ -509,14 +529,23 @@ instance instAddCommGroup : AddCommGroup (SplitNullExt act) :=
 instance instModule : Module R (SplitNullExt act) := inferInstanceAs (Module R (L × V))
 
 @[simp] theorem fst_zero : fst (0 : SplitNullExt act) = 0 := rfl
+
 @[simp] theorem snd_zero : snd (0 : SplitNullExt act) = 0 := rfl
+
 @[simp] theorem fst_add (x y : SplitNullExt act) : fst (x + y) = fst x + fst y := rfl
+
 @[simp] theorem snd_add (x y : SplitNullExt act) : snd (x + y) = snd x + snd y := rfl
+
 @[simp] theorem fst_neg (x : SplitNullExt act) : fst (-x) = -fst x := rfl
+
 @[simp] theorem snd_neg (x : SplitNullExt act) : snd (-x) = -snd x := rfl
+
 @[simp] theorem fst_sub (x y : SplitNullExt act) : fst (x - y) = fst x - fst y := rfl
+
 @[simp] theorem snd_sub (x y : SplitNullExt act) : snd (x - y) = snd x - snd y := rfl
+
 @[simp] theorem fst_smul (r : R) (x : SplitNullExt act) : fst (r • x) = r • fst x := rfl
+
 @[simp] theorem snd_smul (r : R) (x : SplitNullExt act) : snd (r • x) = r • snd x := rfl
 
 /-- Split null extension multiplication `(g, v) * (g', v') = (g * g', act g v' - act g' v)`. -/
@@ -535,6 +564,7 @@ instance instNonUnitalNonAssocRing : NonUnitalNonAssocRing (SplitNullExt act) :=
     mul_zero := fun x ↦ ext (mul_zero _) (by change act x.fst 0 - act 0 x.snd = 0; simp) }
 
 @[simp, grind =] theorem fst_mul (x y : SplitNullExt act) : fst (x * y) = fst x * fst y := rfl
+
 @[simp, grind =] theorem snd_mul (x y : SplitNullExt act) :
     snd (x * y) = act (fst x) (snd y) - act (fst y) (snd x) := rfl
 
@@ -566,6 +596,7 @@ def IsBinaryLieModule (act : L →ₗ[R] V →ₗ[R] V) : Prop := IsBinaryLieAlg
 
 theorem isBinaryLieModule_def (act : L →ₗ[R] V →ₗ[R] V) :
     IsBinaryLieModule act = IsBinaryLieAlgebra (SplitNullExt act) := rfl
+
 @[simp, grind =] theorem isBinaryLieModule_iff {act : L →ₗ[R] V →ₗ[R] V} :
     IsBinaryLieModule act ↔ IsBinaryLieAlgebra (SplitNullExt act) := Iff.rfl
 
@@ -576,6 +607,7 @@ def IsActionInvariant (act : L →ₗ[R] V →ₗ[R] V) (U : Submodule R V) : Pr
 
 theorem isActionInvariant_def (act : L →ₗ[R] V →ₗ[R] V) (U : Submodule R V) :
     IsActionInvariant act U = (∀ a : L, ∀ u ∈ U, act a u ∈ U) := rfl
+
 @[simp, grind =] theorem isActionInvariant_iff {act : L →ₗ[R] V →ₗ[R] V} {U : Submodule R V} :
     IsActionInvariant act U ↔ ∀ a : L, ∀ u ∈ U, act a u ∈ U := Iff.rfl
 
@@ -643,6 +675,7 @@ def IsIrreducibleModule (act : L →ₗ[R] V →ₗ[R] V) : Prop :=
 theorem isIrreducibleModule_def (act : L →ₗ[R] V →ₗ[R] V) :
     IsIrreducibleModule act =
       (Nontrivial V ∧ ∀ U : Submodule R V, IsActionInvariant act U → U = ⊥ ∨ U = ⊤) := rfl
+
 @[simp, grind =] theorem isIrreducibleModule_iff {act : L →ₗ[R] V →ₗ[R] V} :
     IsIrreducibleModule act ↔
       Nontrivial V ∧ ∀ U : Submodule R V, IsActionInvariant act U → U = ⊥ ∨ U = ⊤ := Iff.rfl
@@ -787,11 +820,13 @@ def IsGradedIdeal (I : Submodule R S) : Prop := IsGradedSubmodule 𝒮 I ∧ IsT
 
 theorem isGradedIdeal_def (I : Submodule R S) :
     IsGradedIdeal R 𝒮 I = (IsGradedSubmodule 𝒮 I ∧ IsTwoSidedIdeal R I) := rfl
+
 @[simp, grind =] theorem isGradedIdeal_iff {I : Submodule R S} :
     IsGradedIdeal R 𝒮 I ↔ IsGradedSubmodule 𝒮 I ∧ IsTwoSidedIdeal R I := Iff.rfl
 
 theorem isGradedIdeal_bot : IsGradedIdeal R 𝒮 ⊥ :=
   ⟨fun _ _ hx ↦ by rw [Submodule.mem_bot] at hx ⊢; rw [hx, map_zero], isTwoSidedIdeal_bot R⟩
+
 theorem isGradedIdeal_top : IsGradedIdeal R 𝒮 ⊤ := ⟨fun _ _ _ ↦ trivial, isTwoSidedIdeal_top R⟩
 
 /-- A superalgebra `(S, 𝒮)` is *simple* if `S * S ≠ 0` and its only graded ideals are `⊥`, `⊤`. -/
@@ -801,6 +836,7 @@ def IsSimpleSuperalgebra : Prop :=
 theorem isSimpleSuperalgebra_def :
     IsSimpleSuperalgebra R 𝒮 =
       ((∃ x y : S, x * y ≠ 0) ∧ ∀ I : Submodule R S, IsGradedIdeal R 𝒮 I → I = ⊥ ∨ I = ⊤) := rfl
+
 @[simp, grind =] theorem isSimpleSuperalgebra_iff :
     IsSimpleSuperalgebra R 𝒮 ↔
       (∃ x y : S, x * y ≠ 0) ∧ ∀ I : Submodule R S, IsGradedIdeal R 𝒮 I → I = ⊥ ∨ I = ⊤ := Iff.rfl

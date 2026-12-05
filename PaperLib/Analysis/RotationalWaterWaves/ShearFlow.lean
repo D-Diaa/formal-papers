@@ -43,9 +43,11 @@ open scoped ContDiff NNReal Topology
 
 /-- Laminar relative stream function $\int_0^y (U(s) - c)\,ds$. -/
 def shearStream (U : ℝ → ℝ) (c : ℝ) : ℝ → ℝ → ℝ := fun _ y ↦ ∫ s in (0 : ℝ)..y, (U s - c)
+
 /-- Definitional function formula for `shearStream`. -/
 lemma shearStream_def (U : ℝ → ℝ) (c : ℝ) :
     shearStream U c = fun _ y ↦ ∫ s in (0 : ℝ)..y, (U s - c) := rfl
+
 /-- Pointwise evaluation of `shearStream`. -/
 @[simp, grind =] lemma shearStream_apply (U : ℝ → ℝ) (c x y : ℝ) :
     shearStream U c x y = ∫ s in (0 : ℝ)..y, (U s - c) := rfl
@@ -56,9 +58,11 @@ theorem shearStream_zero (U : ℝ → ℝ) (c x : ℝ) : shearStream U c x 0 = 0
 
 /-- Laminar relative mass flux $p_0(U, c, d) = \int_{-d}^0 (U(s) - c)\,ds$ across $[-d, 0]$. -/
 def shearMassFlux (U : ℝ → ℝ) (c d : ℝ) : ℝ := ∫ s in (-d)..0, (U s - c)
+
 /-- Definitional function formula for `shearMassFlux`. -/
 lemma shearMassFlux_def (U : ℝ → ℝ) (c : ℝ) :
     shearMassFlux U c = fun d ↦ ∫ s in (-d)..0, (U s - c) := rfl
+
 /-- Pointwise evaluation of `shearMassFlux`. -/
 @[simp, grind =] lemma shearMassFlux_apply (U : ℝ → ℝ) (c d : ℝ) :
     shearMassFlux U c d = ∫ s in (-d)..0, (U s - c) := rfl
@@ -70,26 +74,32 @@ theorem shearMassFlux_eq_neg_shearStream (U : ℝ → ℝ) (c d x : ℝ) :
 
 /-- Hydrostatic pressure field $P_{\mathrm{hyd}}(g, x, y) = -g y$ for $g \in \mathbb{R}$. -/
 def hydrostaticPressure (g : ℝ) : ℝ → ℝ → ℝ := fun _ y ↦ -g * y
+
 /-- Definitional function formula for `hydrostaticPressure`. -/
 lemma hydrostaticPressure_def (g : ℝ) : hydrostaticPressure g = fun _ y ↦ -g * y := rfl
+
 /-- Pointwise evaluation of `hydrostaticPressure`. -/
 @[simp, grind =]
 lemma hydrostaticPressure_apply (g x y : ℝ) : hydrostaticPressure g x y = -g * y := rfl
 
 /-- Burns integral functional $I_{\mathrm{Burns}}(U, d, c) = \int_{-d}^0 (U(y) - c)^{-2}\,dy$. -/
 def burnsIntegral (U : ℝ → ℝ) (d c : ℝ) : ℝ := ∫ y in (-d)..0, 1 / (U y - c) ^ 2
+
 /-- Definitional function formula for `burnsIntegral`. -/
 lemma burnsIntegral_def (U : ℝ → ℝ) (d : ℝ) :
     burnsIntegral U d = fun c ↦ ∫ y in (-d)..0, 1 / (U y - c) ^ 2 := rfl
+
 /-- Pointwise evaluation of `burnsIntegral`. -/
 @[simp, grind =] lemma burnsIntegral_apply (U : ℝ → ℝ) (d c : ℝ) :
     burnsIntegral U d c = ∫ y in (-d)..0, 1 / (U y - c) ^ 2 := rfl
 
 /-- Generalized squared rotational Froude number $(g\,I_{\mathrm{Burns}}(U, d, c))^{-1}$. -/
 def rotationalFroudeSq (U : ℝ → ℝ) (d g c : ℝ) : ℝ := (g * burnsIntegral U d c)⁻¹
+
 /-- Definitional function formula for `rotationalFroudeSq`. -/
 lemma rotationalFroudeSq_def (U : ℝ → ℝ) (d g : ℝ) :
     rotationalFroudeSq U d g = fun c ↦ (g * burnsIntegral U d c)⁻¹ := rfl
+
 /-- Pointwise evaluation of `rotationalFroudeSq`. -/
 @[simp, grind =] lemma rotationalFroudeSq_apply (U : ℝ → ℝ) (d g c : ℝ) :
     rotationalFroudeSq U d g c = (g * burnsIntegral U d c)⁻¹ := rfl
@@ -178,9 +188,11 @@ theorem satisfiesEulerWaterWave_shear {d : ℝ} (hd : 0 < d) (g c : ℝ) (U : �
 
 /-- Explicit Wronskian basis $(U(y) - c)\int_{-d}^y (U(s) - c)^{-2}\,ds$ at $k = 0$. -/
 def burnsBasis (U : ℝ → ℝ) (d c y : ℝ) : ℝ := (U y - c) * ∫ s in (-d)..y, 1 / (U s - c) ^ 2
+
 /-- Definitional function formula for `burnsBasis`. -/
 lemma burnsBasis_def (U : ℝ → ℝ) (d c : ℝ) :
     burnsBasis U d c = fun y ↦ (U y - c) * ∫ s in (-d)..y, 1 / (U s - c) ^ 2 := rfl
+
 /-- Pointwise evaluation of `burnsBasis`. -/
 @[simp, grind =] lemma burnsBasis_apply (U : ℝ → ℝ) (d c y : ℝ) :
     burnsBasis U d c y = (U y - c) * ∫ s in (-d)..y, 1 / (U s - c) ^ 2 := rfl
@@ -817,8 +829,10 @@ theorem existsUnique_upstream_burnsSpeed {U : ℝ → ℝ} {d g : ℝ} {L : ℝ�
 
 /-- Affine shear profile $U_\gamma(y) = -\gamma y$ of constant vorticity $\gamma \in \mathbb{R}$. -/
 def constVorticityShear (γ y : ℝ) : ℝ := -γ * y
+
 /-- Definitional function formula for `constVorticityShear`. -/
 lemma constVorticityShear_def (γ : ℝ) : constVorticityShear γ = fun y ↦ -γ * y := rfl
+
 /-- Pointwise evaluation of `constVorticityShear`. -/
 @[simp, grind =]
 lemma constVorticityShear_apply (γ y : ℝ) : constVorticityShear γ y = -γ * y := rfl
@@ -832,9 +846,11 @@ theorem curriedScalarCurl2D_constVorticityShear (γ x y : ℝ) :
 /-- Downstream root $\frac{1}{2}(\gamma d + \sqrt{\gamma^2 d^2 + 4 g d})$ for $U_\gamma$. -/
 def constVorticitySpeedPlus (γ g d : ℝ) : ℝ :=
   (γ * d + Real.sqrt (γ ^ 2 * d ^ 2 + 4 * g * d)) / 2
+
 /-- Definitional function formula for `constVorticitySpeedPlus`. -/
 lemma constVorticitySpeedPlus_def (γ g : ℝ) :
     constVorticitySpeedPlus γ g = fun d ↦ (γ * d + Real.sqrt (γ ^ 2 * d ^ 2 + 4 * g * d)) / 2 := rfl
+
 /-- Pointwise evaluation of `constVorticitySpeedPlus`. -/
 @[simp, grind =] lemma constVorticitySpeedPlus_apply (γ g d : ℝ) :
     constVorticitySpeedPlus γ g d = (γ * d + Real.sqrt (γ ^ 2 * d ^ 2 + 4 * g * d)) / 2 := rfl
@@ -842,9 +858,11 @@ lemma constVorticitySpeedPlus_def (γ g : ℝ) :
 /-- Upstream root $\frac{1}{2}(\gamma d - \sqrt{\gamma^2 d^2 + 4 g d})$ for $U_\gamma$. -/
 def constVorticitySpeedMinus (γ g d : ℝ) : ℝ :=
   (γ * d - Real.sqrt (γ ^ 2 * d ^ 2 + 4 * g * d)) / 2
+
 /-- Definitional function formula for `constVorticitySpeedMinus`. -/
 lemma constVorticitySpeedMinus_def (γ g : ℝ) : constVorticitySpeedMinus γ g =
     fun d ↦ (γ * d - Real.sqrt (γ ^ 2 * d ^ 2 + 4 * g * d)) / 2 := rfl
+
 /-- Pointwise evaluation of `constVorticitySpeedMinus`. -/
 @[simp, grind =] lemma constVorticitySpeedMinus_apply (γ g d : ℝ) :
     constVorticitySpeedMinus γ g d = (γ * d - Real.sqrt (γ ^ 2 * d ^ 2 + 4 * g * d)) / 2 := rfl

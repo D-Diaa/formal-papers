@@ -695,6 +695,7 @@ private def Derivation.append [DecidableEq α] {F : CNFFormula α}
 def completeCNF (k : ℕ) : CNFFormula (Fin k) :=
   Finset.univ.image fun (σ : Fin k → Bool) ↦
     Finset.univ.image fun (i : Fin k) ↦ (⟨i, !σ i⟩ : Literal (Fin k))
+
 /-- Definitional unfolding of `PropositionalResolution.completeCNF`. -/
 theorem completeCNF_def (k : ℕ) :
     completeCNF k =
@@ -850,6 +851,7 @@ theorem completeCNF_refutation (k : ℕ) :
 $(x_0 \lor \neg x_1) \land (\neg x_0 \lor x_1)$. -/
 def exampleSatCNF : CNFFormula (Fin 2) :=
   {{⟨0, true⟩, ⟨1, false⟩}, {⟨0, false⟩, ⟨1, true⟩}}
+
 /-- Definitional unfolding of `PropositionalResolution.exampleSatCNF`. -/
 theorem exampleSatCNF_def :
     exampleSatCNF = {{⟨0, true⟩, ⟨1, false⟩}, {⟨0, false⟩, ⟨1, true⟩}} := by rfl

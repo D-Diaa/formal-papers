@@ -72,9 +72,11 @@ variable {V W α : Type*}
 `a` under `c`, returning `⊤` when color `a` is unreachable from `v` or unused. -/
 noncomputable def colorClassEDist (G : SimpleGraph V) (c : V → α) (v : V) (a : α) : ℕ∞ :=
   sInf (G.edist v '' {u : V | c u = a})
+
 /-- Definitional expansion of `SimpleGraph.colorClassEDist`. -/
 theorem colorClassEDist_def (G : SimpleGraph V) (c : V → α) (v : V) (a : α) :
     G.colorClassEDist c v a = sInf (G.edist v '' {u : V | c u = a}) := rfl
+
 @[simp, grind =] theorem colorClassEDist_self (G : SimpleGraph V) (c : V → α) (v : V) :
     G.colorClassEDist c v (c v) = 0 :=
   le_antisymm (sInf_le ⟨v, rfl, G.edist_self⟩) zero_le
@@ -138,6 +140,7 @@ theorem Iso.colorClassEDist_comp {G : SimpleGraph V} {H : SimpleGraph W} (e : G 
 (taking the totalized value `0` when the extended distance is `⊤`). -/
 noncomputable def colorClassDist (G : SimpleGraph V) (c : V → α) (v : V) (a : α) : ℕ :=
   (G.colorClassEDist c v a).toNat
+
 /-- Definitional expansion of `SimpleGraph.colorClassDist`. -/
 theorem colorClassDist_def (G : SimpleGraph V) (c : V → α) (v : V) (a : α) :
     G.colorClassDist c v a = (G.colorClassEDist c v a).toNat := rfl
@@ -176,11 +179,14 @@ theorem Connected.colorClassDist_eq_sInf_dist {G : SimpleGraph V} (hG : G.Connec
 each color `a : α` to the extended distance `G.colorClassEDist c v a`. -/
 noncomputable def colorCode (G : SimpleGraph V) (c : V → α) (v : V) (a : α) : ℕ∞ :=
   G.colorClassEDist c v a
+
 /-- Definitional expansion of `SimpleGraph.colorCode`. -/
 theorem colorCode_def (G : SimpleGraph V) (c : V → α) (v : V) :
     G.colorCode c v = G.colorClassEDist c v := rfl
+
 @[simp, grind =] theorem colorCode_apply (G : SimpleGraph V) (c : V → α) (v : V) (a : α) :
     G.colorCode c v a = G.colorClassEDist c v a := rfl
+
 /-- Graph isomorphisms preserve color codes under precomposition. -/
 theorem Iso.colorCode_comp {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
     (c : W → α) (v : V) : G.colorCode (c ∘ e) v = H.colorCode c (e v) :=
@@ -198,15 +204,19 @@ variable {V W α β : Type*}
 whose color codes `G.colorCode c : V → α → ℕ∞` distinguish all vertices. -/
 def IsLocatingColoring (G : SimpleGraph V) (c : V → α) : Prop :=
   G.IsProperColoring c ∧ Function.Injective (G.colorCode c)
+
 /-- Definitional expansion of `SimpleGraph.IsLocatingColoring`. -/
 theorem isLocatingColoring_def (G : SimpleGraph V) (c : V → α) :
     G.IsLocatingColoring c = (G.IsProperColoring c ∧ Function.Injective (G.colorCode c)) := rfl
+
 @[simp, grind =] theorem isLocatingColoring_iff {G : SimpleGraph V} {c : V → α} :
     G.IsLocatingColoring c ↔ G.IsProperColoring c ∧ Function.Injective (G.colorCode c) :=
   Iff.rfl
+
 /-- A locating coloring is in particular a proper coloring. -/
 theorem IsLocatingColoring.isProperColoring {G : SimpleGraph V} {c : V → α}
     (hc : G.IsLocatingColoring c) : G.IsProperColoring c := hc.1
+
 /-- The color-code map of a locating coloring is injective. -/
 theorem IsLocatingColoring.injective_colorCode {G : SimpleGraph V} {c : V → α}
     (hc : G.IsLocatingColoring c) : Function.Injective (G.colorCode c) := hc.2
@@ -289,9 +299,11 @@ theorem Connected.isLocatingColoring_iff_dist {G : SimpleGraph V} (hG : G.Connec
 /-- Predicate asserting that `G` admits a locating `k`-coloring using `Fin k`. -/
 def LocatingColorable (G : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ c : V → Fin k, G.IsLocatingColoring c
+
 /-- Definitional expansion of `SimpleGraph.LocatingColorable`. -/
 theorem locatingColorable_def (G : SimpleGraph V) (k : ℕ) :
     G.LocatingColorable k = (∃ c : V → Fin k, G.IsLocatingColoring c) := rfl
+
 @[simp, grind =] theorem locatingColorable_iff {G : SimpleGraph V} {k : ℕ} :
     G.LocatingColorable k ↔ ∃ c : V → Fin k, G.IsLocatingColoring c := Iff.rfl
 
@@ -339,14 +351,17 @@ theorem Iso.locatingColorable_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G
 number `k` such that `G` admits a locating `k`-coloring (taking `0` if none exists). -/
 noncomputable def locatingChromaticNumber (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | G.LocatingColorable k}
+
 /-- Definitional expansion of `SimpleGraph.locatingChromaticNumber`. -/
 theorem locatingChromaticNumber_def (G : SimpleGraph V) :
     G.locatingChromaticNumber = sInf {k : ℕ | G.LocatingColorable k} := rfl
+
 /-- Every finite graph admits a locating coloring with `G.locatingChromaticNumber` colors. -/
 theorem locatingChromaticNumber_spec [Finite V] (G : SimpleGraph V) :
     G.LocatingColorable G.locatingChromaticNumber :=
   Nat.sInf_mem (s := {k : ℕ | G.LocatingColorable k})
     ⟨Nat.card V, G.locatingColorable_card_of_finite⟩
+
 /-- If `G` is locating `k`-colorable, then `G.locatingChromaticNumber ≤ k`. -/
 theorem locatingChromaticNumber_le {G : SimpleGraph V} {k : ℕ} (hk : G.LocatingColorable k) :
     G.locatingChromaticNumber ≤ k :=
@@ -377,14 +392,17 @@ theorem le_locatingChromaticNumber_iff [Finite V] {G : SimpleGraph V} {k : ℕ} 
 theorem locatingChromaticNumber_le_natCard [Finite V] (G : SimpleGraph V) :
     G.locatingChromaticNumber ≤ Nat.card V :=
   locatingChromaticNumber_le G.locatingColorable_card_of_finite
+
 /-- The locating-chromatic number of a finite graph is at most `Fintype.card V`. -/
 theorem locatingChromaticNumber_le_card [Fintype V] (G : SimpleGraph V) :
     G.locatingChromaticNumber ≤ Fintype.card V := by
   simpa only [Nat.card_eq_fintype_card] using G.locatingChromaticNumber_le_natCard
+
 /-- The ordinary chromatic number never exceeds the locating-chromatic number on a finite graph. -/
 theorem chromaticNumber_le_locatingChromaticNumber [Finite V] (G : SimpleGraph V) :
     G.chromaticNumber ≤ G.locatingChromaticNumber :=
   chromaticNumber_le_iff_colorable.mpr G.locatingChromaticNumber_spec.colorable
+
 /-- Graph isomorphisms preserve the locating-chromatic number. -/
 theorem Iso.locatingChromaticNumber_eq {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.locatingChromaticNumber = H.locatingChromaticNumber :=
@@ -899,10 +917,13 @@ def coronaComplTopFinOneIsoUnit (G : SimpleGraph V) :
 
 @[simp] theorem coronaComplTopFinOneIsoUnit_apply_inl (G : SimpleGraph V) (v : V) :
     G.coronaComplTopFinOneIsoUnit (.inl v) = .inl v := rfl
+
 @[simp] theorem coronaComplTopFinOneIsoUnit_apply_inr (G : SimpleGraph V) (v : V) (i : Fin 1) :
     G.coronaComplTopFinOneIsoUnit (.inr (v, i)) = .inr (v, ()) := rfl
+
 @[simp] theorem coronaComplTopFinOneIsoUnit_symm_apply_inl (G : SimpleGraph V) (v : V) :
     G.coronaComplTopFinOneIsoUnit.symm (.inl v) = .inl v := rfl
+
 @[simp] theorem coronaComplTopFinOneIsoUnit_symm_apply_inr
     (G : SimpleGraph V) (v : V) (u : Unit) :
     G.coronaComplTopFinOneIsoUnit.symm (.inr (v, u)) = .inr (v, 0) := rfl

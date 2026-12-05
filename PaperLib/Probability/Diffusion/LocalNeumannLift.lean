@@ -79,6 +79,7 @@ section UnboundedWeakNeumann
 
 private noncomputable local instance instNormedAddCommGroupW1pOpen {d : ℕ} {Ω : Opens (Euc d)} :
   NormedAddCommGroup (W1p volume Ω 2) := inferInstance
+
 private noncomputable local instance instInnerProductSpaceW1pOpen {d : ℕ} {Ω : Opens (Euc d)} :
   InnerProductSpace ℝ (W1p volume Ω 2) := inferInstance
 
@@ -162,11 +163,13 @@ private lemma le_zero_on_closure_inter_open {E : Type*} [TopologicalSpace E] {Ω
   obtain ⟨w, hw_UO, hw_Ω⟩ := mem_closure_iff.mp hx_cl _ (hh.isOpen_inter_preimage hU isOpen_Ioi)
     ⟨hx_U, lt_of_not_ge hnot⟩
   linarith [hΩ w ⟨hw_Ω, hw_UO.1⟩, show 0 < h w from hw_UO.2]
+
 private lemma eqOn_closure_inter_open {E : Type*} [TopologicalSpace E] {Ω U : Set E} (hU : IsOpen
   U) {f₁ f₂ : E → ℝ} (hf₁ : ContinuousOn f₁ U) (hf₂ : ContinuousOn f₂ U) (hΩ : ∀ x ∈ Ω ∩ U, f₁ x =
   f₂ x) : ∀ x ∈ closure Ω ∩ U, f₁ x = f₂ x := fun x hx ↦ sub_eq_zero.mp <| abs_nonpos_iff.mp <|
   le_zero_on_closure_inter_open hU (continuous_abs.comp_continuousOn (hf₁.sub hf₂))
       (fun w hw ↦ by simp [hΩ w hw]) x hx
+
 private lemma exists_interior_smooth_rep {d : ℕ} {lam Mu : ℝ} {Ω : Set (Euc d)} (hΩ : IsOpen Ω)
   (_hlam : 0 < lam) {g : Euc d → ℝ} (hg_cd : ContDiff ℝ ∞ g) {u : W1p volume ⟨Ω, hΩ⟩ 2} (hu :
   IsWeakScreenedNeumannSolution (2 * lam) (fun x ↦ 2 * g x) u) (hu_linf : ∀ᵐ x ∂volume.restrict Ω,
@@ -196,6 +199,7 @@ private lemma exists_interior_smooth_rep {d : ℕ} {lam Mu : ℝ} {Ω : Set (Euc
   rw [ae_iff, Measure.restrict_apply' hΩ.measurableSet] at hae_int
   have hsub : U_gt ⊆ {w | ¬ |u_int w| ≤ Mu} ∩ Ω := fun w hw ↦ ⟨not_le.mpr hw.2, hw.1⟩
   exact hpos.ne' (measure_mono_null hsub hae_int)
+
 private lemma hasCompactSupport_sum_univ {d : ℕ} {ι : Type*} [Fintype ι] {f : ι → Euc d → ℝ} (hf :
   ∀ i, HasCompactSupport (f i)) : HasCompactSupport (fun x ↦ ∑ i : ι, f i x) :=
   HasCompactSupport.of_support_subset_isCompact (Finset.univ.isCompact_biUnion fun i _ ↦ (hf
@@ -214,10 +218,12 @@ private lemma continuous_verticalCoord_succ (m : ℕ) : Continuous (verticalCoor
   rw [show (verticalCoord (n := m + 1)) = ⇑(verticalCLM m) from funext fun y ↦ (verticalCLM_apply m
     y).symm]
   exact (verticalCLM m).continuous
+
 private lemma measurePreserving_vertReflect_restrict_local (m : ℕ) {s t : Set (Euc (m + 1))} (hpre
   : s = scrVertRefl m ⁻¹' t) : MeasurePreserving (scrVertRefl m) (volume.restrict s)
   (volume.restrict t) := hpre ▸ (scr_mp_vertReflect m).restrict_preimage_emb (scrVertRefl
   m).toHomeomorph.measurableEmbedding t
+
 private lemma measurePreserving_vertReflect_pos_neg_local (m : ℕ) (r : ℝ) : MeasurePreserving
   (scrVertRefl m) (volume.restrict (ball (0 : Euc (m + 1)) r ∩ {y | 0 < verticalCoord y}))
   (volume.restrict (ball (0 : Euc (m + 1)) r ∩ {y | verticalCoord y < 0})) :=
@@ -225,6 +231,7 @@ private lemma measurePreserving_vertReflect_pos_neg_local (m : ℕ) (r : ℝ) : 
     ext y; simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq, verticalCoord_vertReflect]
     exact ⟨fun ⟨hB, hP⟩ ↦ ⟨mem_ball_vertReflect.mpr hB, by linarith⟩,
       fun ⟨hB, hN⟩ ↦ ⟨mem_ball_vertReflect.mp hB, by linarith⟩⟩)
+
 private lemma measurePreserving_vertReflect_neg_pos_local (m : ℕ) (r : ℝ) : MeasurePreserving
   (scrVertRefl m) (volume.restrict (ball (0 : Euc (m + 1)) r ∩ {y | verticalCoord y < 0}))
   (volume.restrict (ball (0 : Euc (m + 1)) r ∩ {y | 0 < verticalCoord y})) :=
@@ -232,6 +239,7 @@ private lemma measurePreserving_vertReflect_neg_pos_local (m : ℕ) (r : ℝ) : 
     ext y; simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq, verticalCoord_vertReflect]
     exact ⟨fun ⟨hB, hN⟩ ↦ ⟨mem_ball_vertReflect.mpr hB, by linarith⟩,
       fun ⟨hB, hP⟩ ↦ ⟨mem_ball_vertReflect.mp hB, by linarith⟩⟩)
+
 private lemma upper_union_lower_ae_eq_ball_local (m : ℕ) (r : ℝ) : ((ball (0 : Euc (m + 1)) r ∩ {y
   | 0 < verticalCoord y}) ∪ (ball (0 : Euc (m + 1)) r ∩ {y | verticalCoord y < 0})) =ᵐ[volume] ball
   (0 : Euc (m + 1)) r := by
@@ -243,6 +251,7 @@ private lemma upper_union_lower_ae_eq_ball_local (m : ℕ) (r : ℝ) : ((ball (0
     · exact absurd (Or.inl ⟨hyB, hgt⟩) hnot
   exact ae_eq_set.mpr ⟨by rw [sdiff_eq_empty.mpr (union_subset inter_subset_left
     inter_subset_left), measure_empty], measure_mono_null hdiff (volume_verticalCoord_eq_zero m)⟩
+
 private lemma evenReflected_pos_identity_unbounded {m : ℕ} {θ lam₂ : ℝ} {Ω : Set (Euc (m + 1))} (hΩ
   : IsOpen Ω) {z : Euc (m + 1)} (χ : ConormalChart m θ Ω z) {f_rhs : Euc (m + 1) → ℝ} {u : W1p
   volume ⟨Ω, hΩ⟩ 2} (hu : IsWeakScreenedNeumannSolution lam₂ f_rhs u) {u_hat : W1p volume ⟨ball (0
@@ -328,6 +337,7 @@ private lemma evenReflected_pos_identity_unbounded {m : ℕ} {θ lam₂ : ℝ} {
       show f_rhs (χ.map y) = χ.reflectedForcing f_rhs y by
         rw [χ.reflectedForcing_apply, vertFold_of_nonneg hy.2.le]]; ring
   rw [← hlhs_pos, ← hrhs_pos]; exact hweak
+
 private lemma exists_evenReflected_weakSolution_unbounded {m : ℕ} {θ lam₂ Mu : ℝ} {Ω : Set (Euc (m
   + 1))} (hΩ : IsOpen Ω) (hθ : 0 < θ ∧ θ < 1) {z : Euc (m + 1)} (χ : ConormalChart m θ Ω z) {f_rhs
   : Euc (m + 1) → ℝ} (hf_rhs : MemSpatialHolder θ Ω f_rhs) {u : W1p volume ⟨Ω, hΩ⟩ 2} (hu :
@@ -530,21 +540,26 @@ private lemma exists_evenReflected_weakSolution_unbounded {m : ℕ} {θ lam₂ M
     W1p.value u_hat y * (φ : Euc (m + 1) → ℝ) y
       by funext y; ring,
     integral_sub hint_rhs_B₂ hint_mass_B₂]; linarith
+
 private def IsLocHolder {m : ℕ} (θnn : ℝ≥0) (r : ℝ) (f : Euc (m + 1) → ℝ) : Prop := ∃ M K : ℝ, 0 ≤
   M ∧ 0 ≤ K ∧ (∀ y ∈ ball 0 r, |f y| ≤ M) ∧ (∀ x ∈ ball 0 r, ∀ y ∈ ball 0 r, |f x - f y| ≤ K * ‖x -
   y‖ ^ (θnn : ℝ))
+
 private lemma isLocHolder_of_holderOnWith {m : ℕ} {θnn K : ℝ≥0} {r M : ℝ} (hM : 0 ≤ M) {f : Euc (m
   + 1) → ℝ} (hbd : ∀ y ∈ ball 0 r, |f y| ≤ M) (hK : HolderOnWith K θnn f (ball 0 r)) : IsLocHolder
   θnn r f := ⟨M, K, hM, K.coe_nonneg, hbd, fun x hx y hy ↦ by
     simpa only [Real.dist_eq, dist_eq_norm, Real.norm_eq_abs] using hK.dist_le hx hy⟩
+
 private lemma isLocHolder_const {m : ℕ} (θnn : ℝ≥0) (r c : ℝ) : IsLocHolder (m := m) θnn r (fun _ ↦
   c) :=
   ⟨|c|, 0, abs_nonneg c, le_rfl, fun _ _ ↦ le_rfl, fun _ _ _ _ ↦ by simp⟩
+
 private lemma IsLocHolder.neg {m : ℕ} {θnn : ℝ≥0} {r : ℝ} {f : Euc (m + 1) → ℝ} (hf : IsLocHolder
   θnn r f) : IsLocHolder θnn r (fun y ↦ -f y) := by
   rcases hf with ⟨M, K, hM, hK, hbd, hhold⟩
   refine ⟨M, K, hM, hK, fun y hy ↦ by rw [abs_neg]; exact hbd y hy, fun x hx y hy ↦ ?_⟩
   rw [show -f x - -f y = -(f x - f y) by ring, abs_neg]; exact hhold x hx y hy
+
 private lemma IsLocHolder.add {m : ℕ} {θnn : ℝ≥0} {r : ℝ} {f g : Euc (m + 1) → ℝ} (hf : IsLocHolder
   θnn r f) (hg : IsLocHolder θnn r g) : IsLocHolder θnn r (fun y ↦ f y + g y) := by
   rcases hf with ⟨Mf, Kf, hMf, hKf, hfbd, hfh⟩; rcases hg with ⟨Mg, Kg, hMg, hKg, hgbd, hgh⟩
@@ -552,9 +567,11 @@ private lemma IsLocHolder.add {m : ℕ} {θnn : ℝ≥0} {r : ℝ} {f g : Euc (m
     _).trans (add_le_add (hfbd y hy) (hgbd y hy)), fun x hx y hy ↦ ?_⟩
   rw [show (f x + g x) - (f y + g y) = (f x - f y) + (g x - g y) by ring]
   linarith [abs_add_le (f x - f y) (g x - g y), hfh x hx y hy, hgh x hx y hy]
+
 private lemma IsLocHolder.sub {m : ℕ} {θnn : ℝ≥0} {r : ℝ} {f g : Euc (m + 1) → ℝ} (hf : IsLocHolder
   θnn r f) (hg : IsLocHolder θnn r g) :
     IsLocHolder θnn r (fun y ↦ f y - g y) := by simpa only [sub_eq_add_neg] using hf.add hg.neg
+
 private lemma IsLocHolder.mul {m : ℕ} {θnn : ℝ≥0} {r : ℝ} {f g : Euc (m + 1) → ℝ} (hf : IsLocHolder
   θnn r f) (hg : IsLocHolder θnn r g) : IsLocHolder θnn r (fun y ↦ f y * g y) := by
   rcases hf with ⟨Mf, Kf, hMf, hKf, hfbd, hfh⟩; rcases hg with ⟨Mg, Kg, hMg, hKg, hgbd, hgh⟩
@@ -570,6 +587,7 @@ private lemma IsLocHolder.mul {m : ℕ} {θnn : ℝ≥0} {r : ℝ} {f g : Euc (m
   have h2 : |f y * (g x - g y)| ≤ Mf * (Kg * ‖x - y‖ ^ (θnn : ℝ)) := by
     rw [abs_mul]; exact mul_le_mul (hfbd y hy) (hgh x hx y hy) (abs_nonneg _) hMf
   linarith [abs_add_le ((f x - f y) * g x) (f y * (g x - g y)), h1, h2]
+
 private lemma isLocHolder_sum {m : ℕ} {ι : Type*} {θnn : ℝ≥0} {r : ℝ} (s : Finset ι) {f : ι → Euc
   (m + 1) → ℝ} (hf : ∀ i ∈ s, IsLocHolder θnn r (f i)) : IsLocHolder θnn r (fun y ↦ ∑ i ∈ s, f i y)
   := by
@@ -579,10 +597,12 @@ private lemma isLocHolder_sum {m : ℕ} {ι : Type*} {θnn : ℝ≥0} {r : ℝ} 
   | insert a s ha ih =>
     simpa only [Finset.sum_insert ha] using (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦
       hf i (Finset.mem_insert_of_mem hi))
+
 private lemma isLocHolder_of_contDiff_cpt {m : ℕ} {θnn : ℝ≥0} (hθnn1 : θnn ≤ 1) (r : ℝ) {f : Euc (m
   + 1) → ℝ} (hf : ContDiff ℝ 1 f) (hcpt : HasCompactSupport f) : IsLocHolder θnn r f := by
   obtain ⟨M, K, hM, hbd, hK⟩ := holderWith_of_contDiff_hasCompactSupport hθnn1 hf hcpt
   exact isLocHolder_of_holderOnWith hM (fun y _ ↦ hbd y) (hK.holderOnWith _)
+
 private lemma exists_boundary_c2_lift_unbounded {m : ℕ} {θ lam₂ Mu : ℝ} {Ω : Set (Euc (m + 1))} (hΩ
   : IsOpen Ω) (hθ : 0 < θ ∧ θ < 1) (hlam₂ : 0 < lam₂) (hMu : 0 ≤ Mu) {z : Euc (m + 1)} (χ :
   ConormalChart m θ Ω z) {f_rhs : Euc (m + 1) → ℝ} (hf_rhs : MemSpatialHolder θ Ω f_rhs) {u : W1p
@@ -873,6 +893,7 @@ private lemma divMatrixGradient_one_eq_laplacian_local {d : ℕ} {V : Euc d → 
   · simp
   · intro i _ hij; simp [Matrix.one_apply_ne hij.symm]
   · intro hj; exact absurd (Finset.mem_univ j) hj
+
 private lemma interior_pde_on_open_subset {d : ℕ} {lam : ℝ} {Ω W_sub : Set (Euc d)} (hΩ : IsOpen Ω)
   (hW_open : IsOpen W_sub) (hW_sub : W_sub ⊆ Ω) {g V : Euc d → ℝ} (hg : Continuous g) {u : W1p
   volume ⟨Ω, hΩ⟩ 2} (hu : IsWeakScreenedNeumannSolution (2 * lam) (fun x ↦ 2 * g x) u) (hV :

@@ -239,17 +239,23 @@ section Helpers
 variable {α : Type*} [PartialOrder α] [LocallyFiniteOrder α] [DecidableEq α] [DecidableLT α]
 private lemma maxStrict {a b : α} {M : Finset α} (hM : M ∈ maximalChainFinsetsIcc a b) :
     M ∈ strictChainFinsetsIcc a b := (mem_maximalChainFinsetsIcc.1 hM).1
+
 private lemma maxSub {a b : α} {M : Finset α} (hM : M ∈ maximalChainFinsetsIcc a b) :
     M ⊆ Icc a b := (mem_strictChainFinsetsIcc.1 (maxStrict hM)).1
+
 private lemma maxChain {a b : α} {M : Finset α} (hM : M ∈ maximalChainFinsetsIcc a b) :
     IsChain (· < ·) (M : Set α) := (mem_strictChainFinsetsIcc.1 (maxStrict hM)).2.1
+
 private lemma maxLeft {a b : α} {M : Finset α} (hM : M ∈ maximalChainFinsetsIcc a b) :
     a ∈ M := (mem_strictChainFinsetsIcc.1 (maxStrict hM)).2.2.1
+
 private lemma maxRight {a b : α} {M : Finset α} (hM : M ∈ maximalChainFinsetsIcc a b) :
     b ∈ M := (mem_strictChainFinsetsIcc.1 (maxStrict hM)).2.2.2
+
 private lemma maxCard {rk : α → ℕ} (hrk : IsRankedBy α rk) {a b : α} {M : Finset α}
     (hM : M ∈ maximalChainFinsetsIcc a b) : M.card = rk b - rk a + 1 :=
   card_eq_rk_sub_add_one_of_mem_maximalChainFinsetsIcc hrk hM
+
 private lemma maxLbl {β : Type*} {rk : α → ℕ} (hrk : IsRankedBy α rk) (lam : α → α → β)
     {a b : α} {M : Finset α} (hM : M ∈ maximalChainFinsetsIcc a b) (i : Fin (rk b - rk a)) :
     chainEdgeLabels rk lam a b M i = lam (chainSeq M ⟨i.1, by have := maxCard hrk hM; omega⟩)

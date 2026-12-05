@@ -65,8 +65,11 @@ def minkowskiSign (μ : Fin 4) : ℝ := if μ = 0 then 1 else -1
 theorem minkowskiSign_def (μ : Fin 4) : minkowskiSign μ = if μ = 0 then 1 else -1 := by rfl
 
 @[simp, grind =] theorem minkowskiSign_zero : minkowskiSign 0 = 1 := by rfl
+
 @[simp, grind =] theorem minkowskiSign_one : minkowskiSign 1 = -1 := by rfl
+
 @[simp, grind =] theorem minkowskiSign_two : minkowskiSign 2 = -1 := by rfl
+
 @[simp, grind =] theorem minkowskiSign_three : minkowskiSign 3 = -1 := by rfl
 
 private lemma minkowskiSign_of_ne_zero {μ : Fin 4} (hμ : μ ≠ 0) : minkowskiSign μ = -1 := by

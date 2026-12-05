@@ -73,20 +73,25 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 is symmetric and `(∑ j ∈ Finset.univ.erase i, |A i j|) ≤ A i i` for every `i : ι`. -/
 @[expose] def IsSymmDiagDominant (A : Matrix ι ι ℝ) : Prop :=
   A.IsSymm ∧ ∀ i : ι, (∑ j ∈ Finset.univ.erase i, |A i j|) ≤ A i i
+
 /-- Definitional expansion of `PaperLib.Matrix.IsSymmDiagDominant`. -/
 theorem isSymmDiagDominant_def (A : Matrix ι ι ℝ) :
     IsSymmDiagDominant A ↔ A.IsSymm ∧ ∀ i : ι, (∑ j ∈ Finset.univ.erase i, |A i j|) ≤ A i i :=
   Iff.rfl
+
 /-- Characterization of `PaperLib.Matrix.IsSymmDiagDominant` by symmetry and row off-diagonal
 dominance. -/
 @[grind =] theorem isSymmDiagDominant_iff {A : Matrix ι ι ℝ} :
     IsSymmDiagDominant A ↔ A.IsSymm ∧ ∀ i : ι, (∑ j ∈ Finset.univ.erase i, |A i j|) ≤ A i i :=
   Iff.rfl
+
 /-- Every symmetric diagonally dominant matrix is symmetric. -/
 theorem IsSymmDiagDominant.isSymm {A : Matrix ι ι ℝ} (hA : IsSymmDiagDominant A) : A.IsSymm := hA.1
+
 /-- Every symmetric diagonally dominant matrix has nonnegative diagonal entries. -/
 theorem IsSymmDiagDominant.diag_nonneg {A : Matrix ι ι ℝ} (hA : IsSymmDiagDominant A) (i : ι) :
     0 ≤ A i i := (Finset.sum_nonneg fun j _ ↦ abs_nonneg (A i j)).trans (hA.2 i)
+
 /-- Bridge between `PaperLib.Matrix.IsSymmDiagDominant` and `Matrix.IsRowDiagDominant`: a real
 matrix is symmetric diagonally dominant iff it is symmetric, has nonnegative diagonal, and is
 weakly row diagonally dominant. -/
@@ -99,21 +104,25 @@ theorem isSymmDiagDominant_iff_isRowDiagDominant {A : Matrix ι ι ℝ} :
   · have hi := isRowDiagDominant_iff.mp hdom i
     rw [offDiagRowSum_def, Real.norm_eq_abs, abs_of_nonneg (hdiag i)] at hi
     simpa only [Real.norm_eq_abs] using hi
+
 /-- A real square matrix `A : Matrix ι ι ℝ` is **symmetric scaled diagonally dominant**
 (`A ∈ SDD_ι`) if `A` is symmetric and `diagonal d * A * diagonal d` is symmetric diagonally
 dominant for some strictly positive scaling vector `d : ι → ℝ`. -/
 @[expose] def IsScaledDiagDominant (A : Matrix ι ι ℝ) : Prop :=
   A.IsSymm ∧
     ∃ d : ι → ℝ, (∀ i, 0 < d i) ∧ IsSymmDiagDominant (Matrix.diagonal d * A * Matrix.diagonal d)
+
 /-- Definitional expansion of `PaperLib.Matrix.IsScaledDiagDominant`. -/
 theorem isScaledDiagDominant_def (A : Matrix ι ι ℝ) :
     IsScaledDiagDominant A ↔ A.IsSymm ∧ ∃ d : ι → ℝ,
       (∀ i, 0 < d i) ∧ IsSymmDiagDominant (Matrix.diagonal d * A * Matrix.diagonal d) := Iff.rfl
+
 /-- Characterization of `PaperLib.Matrix.IsScaledDiagDominant` by symmetry and positive diagonal
 scaling. -/
 @[grind =] theorem isScaledDiagDominant_iff {A : Matrix ι ι ℝ} :
     IsScaledDiagDominant A ↔ A.IsSymm ∧ ∃ d : ι → ℝ,
       (∀ i, 0 < d i) ∧ IsSymmDiagDominant (Matrix.diagonal d * A * Matrix.diagonal d) := Iff.rfl
+
 /-- Every scaled diagonally dominant matrix is symmetric. -/
 theorem IsScaledDiagDominant.isSymm {A : Matrix ι ι ℝ} (hA : IsScaledDiagDominant A) : A.IsSymm :=
   hA.1
@@ -125,21 +134,27 @@ variable {ι : Type*} [DecidableEq ι]
 `|A i i|` and off-diagonal entries `-|A i j|`. -/
 @[expose] def ostrowskiComparison (A : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ if i = j then |A i i| else -|A i j|
+
 /-- Definitional expansion of `PaperLib.Matrix.ostrowskiComparison`. -/
 theorem ostrowskiComparison_def (A : Matrix ι ι ℝ) :
     ostrowskiComparison A = Matrix.of fun i j ↦ if i = j then |A i i| else -|A i j| := rfl
+
 /-- Entry `(i, j)` of `ostrowskiComparison A`. -/
 @[simp, grind =] theorem ostrowskiComparison_apply (A : Matrix ι ι ℝ) (i j : ι) :
     ostrowskiComparison A i j = if i = j then |A i i| else -|A i j| := rfl
+
 /-- Diagonal entry `(i, i)` of `ostrowskiComparison A` equals `|A i i|`. -/
 theorem ostrowskiComparison_apply_self (A : Matrix ι ι ℝ) (i : ι) :
     ostrowskiComparison A i i = |A i i| := by simp
+
 /-- Off-diagonal entry `(i, j)` (`i ≠ j`) of `ostrowskiComparison A` equals `-|A i j|`. -/
 theorem ostrowskiComparison_apply_of_ne (A : Matrix ι ι ℝ) {i j : ι} (hij : i ≠ j) :
     ostrowskiComparison A i j = -|A i j| := by simp [hij]
+
 /-- The Ostrowski comparison matrix of any real square matrix is a Z-matrix. -/
 theorem isZMatrix_ostrowskiComparison (A : Matrix ι ι ℝ) : (ostrowskiComparison A).IsZMatrix := by
   rw [isZMatrix_iff]; intro i j hij; simp [hij]
+
 /-- If `A` is symmetric, then its Ostrowski comparison matrix is symmetric. -/
 theorem IsSymm.ostrowskiComparison {A : Matrix ι ι ℝ} (hA : A.IsSymm) :
     (ostrowskiComparison A).IsSymm := by
@@ -154,12 +169,14 @@ cardinality at most `k`. -/
   ∃ (m : ℕ) (V : Matrix ι (Fin m) ℝ),
     A = V * Vᵀ ∧ ∀ r : Fin m,
       (Function.support fun i ↦ V i r).Finite ∧ (Function.support fun i ↦ V i r).ncard ≤ k
+
 /-- Definitional expansion of `PaperLib.Matrix.HasFactorWidthLE`. -/
 theorem hasFactorWidthLE_def {ι : Type*} (k : ℕ) (A : Matrix ι ι ℝ) :
     HasFactorWidthLE k A ↔ ∃ (m : ℕ) (V : Matrix ι (Fin m) ℝ),
       A = V * Vᵀ ∧ ∀ r : Fin m,
         (Function.support fun i ↦ V i r).Finite ∧
           (Function.support fun i ↦ V i r).ncard ≤ k := Iff.rfl
+
 /-- Characterization of `PaperLib.Matrix.HasFactorWidthLE` via finite column supports of `Set.ncard
 ≤ k`. -/
 @[grind =] theorem hasFactorWidthLE_iff {ι : Type*} {k : ℕ} {A : Matrix ι ι ℝ} :
@@ -167,6 +184,7 @@ theorem hasFactorWidthLE_def {ι : Type*} (k : ℕ) (A : Matrix ι ι ℝ) :
       A = V * Vᵀ ∧ ∀ r : Fin m,
         (Function.support fun i ↦ V i r).Finite ∧
           (Function.support fun i ↦ V i r).ncard ≤ k := Iff.rfl
+
 /-- On a finite index type, `PaperLib.Matrix.HasFactorWidthLE` is equivalent to `(Function.support
 _).ncard ≤ k` for each column. -/
 theorem hasFactorWidthLE_iff_ncard {ι : Type*} [Finite ι] {k : ℕ} {A : Matrix ι ι ℝ} :
@@ -174,6 +192,7 @@ theorem hasFactorWidthLE_iff_ncard {ι : Type*} [Finite ι] {k : ℕ} {A : Matri
       A = V * Vᵀ ∧ ∀ r : Fin m, (Function.support fun i ↦ V i r).ncard ≤ k :=
   exists_congr fun _ ↦ exists_congr fun V ↦ and_congr_right fun _ ↦ forall_congr' fun r ↦
     ⟨fun h ↦ h.2, fun h ↦ ⟨Set.toFinite (Function.support fun i ↦ V i r), h⟩⟩
+
 /-- Finite-filter cardinality characterization of `PaperLib.Matrix.HasFactorWidthLE`:
 `HasFactorWidthLE k A` holds iff `A = V * Vᵀ` with `(Finset.univ.filter fun i ↦ V i r ≠ 0).card
 ≤ k` for every column `r`. -/
@@ -185,18 +204,22 @@ theorem hasFactorWidthLE_iff_card_filter {ι : Type*} [Fintype ι] {k : ℕ} {A 
   have hset : ((Finset.univ.filter fun i ↦ V i r ≠ 0 : Finset ι) : Set ι) =
       Function.support fun i ↦ V i r := by ext i; simp [Function.mem_support]
   rw [← hset, Set.ncard_coe_finset]
+
 /-- The `2 × n` **coordinate-pair selector matrix** `E_{i j}` whose rows are `e_iᵀ` and `e_jᵀ`. -/
 @[expose] def coordPairSelector {n : ℕ} (i j : Fin n) : Matrix (Fin 2) (Fin n) ℝ :=
   Matrix.of fun r q ↦ if r = 0 then (if q = i then 1 else 0) else (if q = j then 1 else 0)
+
 /-- Definitional expansion of `PaperLib.Matrix.coordPairSelector`. -/
 theorem coordPairSelector_def {n : ℕ} (i j : Fin n) :
     coordPairSelector i j =
       Matrix.of fun r q ↦ if r = 0 then (if q = i then 1 else 0) else (if q = j then 1 else 0) :=
   rfl
+
 /-- Entry `(r, q)` of `Matrix.coordPairSelector i j`. -/
 @[simp, grind =] theorem coordPairSelector_apply {n : ℕ} (i j : Fin n) (r : Fin 2) (q : Fin n) :
     coordPairSelector i j r q =
       if r = 0 then (if q = i then 1 else 0) else (if q = j then 1 else 0) := rfl
+
 /-- For distinct coordinates `i ≠ j`, `coordPairSelector i j * (coordPairSelector i j)ᵀ = 1`. -/
 theorem coordPairSelector_mul_transpose_of_ne {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
     coordPairSelector i j * (coordPairSelector i j)ᵀ = 1 := by
@@ -210,6 +233,7 @@ variable {ι κ : Type*} [Fintype ι] [DecidableEq ι]
 /-- The zero matrix is symmetric diagonally dominant. -/
 theorem isSymmDiagDominant_zero : IsSymmDiagDominant (0 : Matrix ι ι ℝ) := by
   simp [isSymmDiagDominant_iff, Matrix.isSymm_zero]
+
 /-- Nonnegative scalar multiplication preserves `PaperLib.Matrix.IsSymmDiagDominant`. -/
 theorem IsSymmDiagDominant.smul {A : Matrix ι ι ℝ} (hA : IsSymmDiagDominant A) {c : ℝ}
     (hc : 0 ≤ c) : IsSymmDiagDominant (c • A) := by
@@ -219,11 +243,13 @@ theorem IsSymmDiagDominant.smul {A : Matrix ι ι ℝ} (hA : IsSymmDiagDominant 
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ ↦ by
       rw [Matrix.smul_apply, smul_eq_mul, abs_mul, abs_of_nonneg hc]
   rw [hsum, Matrix.smul_apply, smul_eq_mul]; exact mul_le_mul_of_nonneg_left (hA.2 i) hc
+
 /-- Matrix addition preserves `PaperLib.Matrix.IsSymmDiagDominant`. -/
 theorem IsSymmDiagDominant.add {A B : Matrix ι ι ℝ} (hA : IsSymmDiagDominant A)
     (hB : IsSymmDiagDominant B) : IsSymmDiagDominant (A + B) :=
   ⟨hA.1.add hB.1, fun i ↦ (Finset.sum_le_sum fun j _ ↦ abs_add_le (A i j) (B i j)).trans
     (Finset.sum_add_distrib.le.trans (add_le_add (hA.2 i) (hB.2 i)))⟩
+
 /-- The set of symmetric diagonally dominant real matrices is closed in `Matrix ι ι ℝ`. -/
 theorem isClosed_setOf_isSymmDiagDominant : IsClosed {A : Matrix ι ι ℝ | IsSymmDiagDominant A} := by
   have hEq : {A : Matrix ι ι ℝ | IsSymmDiagDominant A} = {A : Matrix ι ι ℝ | Aᵀ = A} ∩
@@ -234,6 +260,7 @@ theorem isClosed_setOf_isSymmDiagDominant : IsClosed {A : Matrix ι ι ℝ | IsS
     (isClosed_iInter fun i ↦ isClosed_le
       (continuous_finsetSum _ fun j _ ↦ (continuous_id.matrix_elem i j).abs)
       (continuous_id.matrix_elem i i))
+
 /-- Pointedness of `PaperLib.Matrix.IsSymmDiagDominant`: if both `A` and `-A` are symmetric
 diagonally dominant, then `A = 0`. -/
 theorem IsSymmDiagDominant.eq_zero_of_neg {A : Matrix ι ι ℝ} (hA : IsSymmDiagDominant A)
@@ -246,12 +273,14 @@ theorem IsSymmDiagDominant.eq_zero_of_neg {A : Matrix ι ι ℝ} (hA : IsSymmDia
   have hsum_le : (∑ k ∈ Finset.univ.erase i, |A i k|) ≤ 0 := by simpa [hdiag0] using hA.2 i
   exact abs_nonpos_iff.mp ((Finset.single_le_sum (fun k _ ↦ abs_nonneg (A i k))
     (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩)).trans hsum_le)
+
 /-- The identity matrix is symmetric diagonally dominant. -/
 theorem isSymmDiagDominant_one : IsSymmDiagDominant (1 : Matrix ι ι ℝ) := by
   refine ⟨Matrix.isSymm_one, fun i ↦ ?_⟩
   rw [Finset.sum_eq_zero fun j hj ↦ by
     rw [Matrix.one_apply_ne (Finset.ne_of_mem_erase hj).symm, abs_zero], Matrix.one_apply_eq]
   exact zero_le_one
+
 /-- Along any symmetric direction `M`, convex perturbations `(1 - t) • 1 + t • M` remain symmetric
 diagonally dominant on a nontrivial interval `t ∈ [0, lam0]` with `lam0 ∈ (0, 1]`. -/
 theorem exists_pos_forall_one_sub_smul_add_isSymmDiagDominant {M : Matrix ι ι ℝ} (hM : M.IsSymm) :
@@ -277,6 +306,7 @@ theorem exists_pos_forall_one_sub_smul_add_isSymmDiagDominant {M : Matrix ι ι 
         abs_mul, abs_of_nonneg ht0]
   rw [hoff]; simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul,
     mul_one]; dsimp only [f] at hi_le; nlinarith [neg_abs_le (M i i)]
+
 /-- The identity matrix lies in the topological interior of the symmetric diagonally dominant cone
 inside `Matrix.SymmFrobenius ι`. -/
 theorem one_mem_interior_symmDiagDominant :
@@ -312,6 +342,7 @@ theorem one_mem_interior_symmDiagDominant :
         mul_le_mul_of_nonneg_right (by linarith) (inv_nonneg.mpr hcard_pos.le)
       _ = 1 := mul_inv_cancel₀ hcard_pos.ne'
   rw [hoff, Matrix.add_apply, Matrix.one_apply_eq]; linarith [neg_abs_le (H.toMatrix i i)]
+
 /-- Row-scaling characterization of `PaperLib.Matrix.IsSymmDiagDominant`: for strictly positive `d :
 ι → ℝ`, `diagonal d * A * diagonal d` is symmetric diagonally dominant if and only if `A` is
 symmetric and `(∑ j ∈ Finset.univ.erase i, |A i j| * d j) ≤ A i i * d i` for every `i : ι`. -/
@@ -336,6 +367,7 @@ theorem isSymmDiagDominant_diagonal_mul_diagonal_iff {A : Matrix ι ι ℝ} {d :
   rw [hsum, show (Matrix.diagonal d * A * Matrix.diagonal d) i i = d i * (A i i * d i) by
     simp [Matrix.mul_diagonal, Matrix.diagonal_mul, mul_assoc]]
   exact mul_le_mul_iff_of_pos_left (hd i)
+
 /-- Every scaled diagonally dominant matrix has nonnegative diagonal entries. -/
 theorem IsScaledDiagDominant.diag_nonneg {A : Matrix ι ι ℝ} (hA : IsScaledDiagDominant A)
     (i : ι) : 0 ≤ A i i := by
@@ -343,6 +375,7 @@ theorem IsScaledDiagDominant.diag_nonneg {A : Matrix ι ι ℝ} (hA : IsScaledDi
   exact nonneg_of_mul_nonneg_left
     ((Finset.sum_nonneg fun j _ ↦ mul_nonneg (abs_nonneg _) (hd j).le).trans
       (((isSymmDiagDominant_diagonal_mul_diagonal_iff hd).mp hDAD).2 i)) (hd i)
+
 /-- Every scaled diagonally dominant matrix `A` admits a strictly positive vector `d` such that
 `0 ≤ ostrowskiComparison A *ᵥ d` entrywise. -/
 theorem IsScaledDiagDominant.exists_pos_ostrowskiComparison_mulVec_nonneg {A : Matrix ι ι ℝ}
@@ -359,6 +392,7 @@ theorem IsScaledDiagDominant.exists_pos_ostrowskiComparison_mulVec_nonneg {A : M
     rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun j hj ↦ by
       rw [ostrowskiComparison_apply_of_ne A (Finset.ne_of_mem_erase hj).symm, neg_mul]
   linarith [hrow i]
+
 /-- Principal-submatrix inheritance for `PaperLib.Matrix.IsSymmDiagDominant` along an injective map.
 -/
 theorem IsSymmDiagDominant.submatrix_of_injective [Fintype κ] [DecidableEq κ] {A : Matrix ι ι ℝ}
@@ -373,6 +407,7 @@ theorem IsSymmDiagDominant.submatrix_of_injective [Fintype κ] [DecidableEq κ] 
     _ ≤ ∑ x ∈ Finset.univ.erase (f a), |A (f a) x| :=
         Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ abs_nonneg _
     _ ≤ A (f a) (f a) := hA.2 (f a)
+
 /-- Principal-submatrix inheritance for `PaperLib.Matrix.IsScaledDiagDominant` along an injective
 map. -/
 theorem IsScaledDiagDominant.submatrix_of_injective [Fintype κ] [DecidableEq κ] {A : Matrix ι ι ℝ}
@@ -385,15 +420,18 @@ theorem IsScaledDiagDominant.submatrix_of_injective [Fintype κ] [DecidableEq κ
       (Matrix.diagonal d * A * Matrix.diagonal d).submatrix f f by
     ext a b; simp [Matrix.mul_diagonal, Matrix.diagonal_mul]]
   exact hDAD.submatrix_of_injective hf
+
 /-- Every symmetric diagonally dominant matrix is scaled diagonally dominant (via `d = 1`). -/
 theorem IsSymmDiagDominant.isScaledDiagDominant {A : Matrix ι ι ℝ} (hA : IsSymmDiagDominant A) :
     IsScaledDiagDominant A := ⟨hA.1, fun _ ↦ 1, fun _ ↦ one_pos, by simpa using hA⟩
+
 /-- Every symmetric diagonally dominant real matrix is positive semidefinite. -/
 theorem IsSymmDiagDominant.posSemidef {A : Matrix ι ι ℝ} (hA : IsSymmDiagDominant A) :
     A.PosSemidef := by
   obtain ⟨hsymm, hdiag, hdom⟩ := isSymmDiagDominant_iff_isRowDiagDominant.mp hA
   exact (Matrix.isHermitian_iff_isSymm.mpr hsymm).posSemidef_of_isRowDiagDominant
     (fun i ↦ by simpa using hdiag i) hdom
+
 /-- Every scaled diagonally dominant real matrix is positive semidefinite. -/
 theorem IsScaledDiagDominant.posSemidef {A : Matrix ι ι ℝ} (hA : IsScaledDiagDominant A) :
     A.PosSemidef := by
@@ -425,6 +463,7 @@ private lemma sq_sum_le_two_mul_sum_sq_of_card_filter_le_two {ι : Type*} [Finty
   exact (Finset.sum_mul_sq_le_sq_mul_sq s (fun _ ↦ 1) w).trans <| by
     simpa using mul_le_mul_of_nonneg_right (by exact_mod_cast hcard : (s.card : ℝ) ≤ 2)
       (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- If `A` has factor width at most `2`, then `A` has nonnegative diagonal entries and its Ostrowski
 comparison matrix `ostrowskiComparison A` is positive semidefinite. -/
 theorem HasFactorWidthLE.diag_nonneg_and_posSemidef_ostrowskiComparison {ι : Type*}
@@ -496,6 +535,7 @@ theorem HasFactorWidthLE.diag_nonneg_and_posSemidef_ostrowskiComparison {ι : Ty
         rw [← Finset.add_sum_erase Finset.univ (fun j ↦ w i * w j) (Finset.mem_univ i), sq]
     linarith
   rw [hid, sub_nonneg]; exact sq_sum_le_two_mul_sum_sq_of_card_filter_le_two hw_card
+
 private lemma isScaledDiagDominant_of_ostrowskiComparison_mulVec_nonneg {ι : Type*}
     [Fintype ι] [DecidableEq ι] {A : Matrix ι ι ℝ} (hA : A.IsSymm) (hdiag : ∀ i, 0 ≤ A i i)
     {d : ι → ℝ} (hd : ∀ i, 0 < d i) (hMd : 0 ≤ ostrowskiComparison A *ᵥ d) :
@@ -509,6 +549,7 @@ private lemma isScaledDiagDominant_of_ostrowskiComparison_mulVec_nonneg {ι : Ty
     rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun j hj ↦ by
       rw [ostrowskiComparison_apply_of_ne A (Finset.ne_of_mem_erase hj).symm, neg_mul]
   linarith
+
 /-- **Ostrowski–Perron–Frobenius scaling lemma**: if `A : Matrix ι ι ℝ` is symmetric, has
 nonnegative diagonal entries, and has positive semidefinite Ostrowski comparison matrix, then there
 exists a strictly positive vector `d : ι → ℝ` with `0 ≤ ostrowskiComparison A *ᵥ d`, and hence `A`
@@ -610,6 +651,7 @@ section FactorWidthCone
 /-- The zero matrix has factor width at most `k` for every `k : ℕ`. -/
 theorem hasFactorWidthLE_zero_matrix {ι : Type*} (k : ℕ) : HasFactorWidthLE k (0 : Matrix ι ι ℝ) :=
   ⟨0, 0, by ext i j; simp, fun r ↦ Fin.elim0 r⟩
+
 /-- Nonnegative scalar multiplication preserves `Matrix.HasFactorWidthLE k`. -/
 theorem HasFactorWidthLE.smul {ι : Type*} {k : ℕ} {A : Matrix ι ι ℝ} (hA : HasFactorWidthLE k A)
     {c : ℝ} (hc : 0 ≤ c) : HasFactorWidthLE k (c • A) := by
@@ -621,6 +663,7 @@ theorem HasFactorWidthLE.smul {ι : Type*} {k : ℕ} {A : Matrix ι ι ℝ} (hA 
       simp only [Function.mem_support, Matrix.smul_apply, smul_eq_mul] at hi ⊢
       exact right_ne_zero_of_mul hi
     exact ⟨(hsupp r).1.subset hsub, (Set.ncard_le_ncard hsub (hsupp r).1).trans (hsupp r).2⟩
+
 /-- Matrix addition preserves `Matrix.HasFactorWidthLE k` via horizontal concatenation. -/
 theorem HasFactorWidthLE.add {ι : Type*} {k : ℕ} {A B : Matrix ι ι ℝ} (hA : HasFactorWidthLE k A)
     (hB : HasFactorWidthLE k B) : HasFactorWidthLE k (A + B) := by
@@ -634,6 +677,7 @@ theorem HasFactorWidthLE.add {ι : Type*} {k : ℕ} {A B : Matrix ι ι ℝ} (hA
     symm; rw [e.symm.sum_comp (fun s ↦ Sum.elim (fun r₁ ↦ V₁ i r₁) (fun r₂ ↦ V₂ i r₂) s *
       Sum.elim (fun r₁ ↦ V₁ j r₁) (fun r₂ ↦ V₂ j r₂) s), Fintype.sum_sum_type]; simp
   · rcases hr : e.symm r with r₁ | r₂ <;> [simpa [V, hr] using h₁ r₁; simpa [V, hr] using h₂ r₂]
+
 /-- Finite sums preserve `Matrix.HasFactorWidthLE k`. -/
 theorem hasFactorWidthLE_sum {ι α : Type*} {k : ℕ} (s : Finset α) (f : α → Matrix ι ι ℝ)
     (hf : ∀ a ∈ s, HasFactorWidthLE k (f a)) : HasFactorWidthLE k (∑ a ∈ s, f a) := by
@@ -644,17 +688,20 @@ theorem hasFactorWidthLE_sum {ι α : Type*} {k : ℕ} (s : Finset α) (f : α �
     rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 /-- Every matrix of factor width at most `k` on a finite index type is positive semidefinite. -/
 theorem HasFactorWidthLE.posSemidef {ι : Type*} [Finite ι] {k : ℕ} {A : Matrix ι ι ℝ}
     (hA : HasFactorWidthLE k A) : A.PosSemidef := by
   let _ := Fintype.ofFinite ι
   obtain ⟨m, V, rfl, -⟩ := hA; rw [show Vᵀ = Vᴴ by ext r i; simp]
   exact Matrix.posSemidef_self_mul_conjTranspose V
+
 /-- Every matrix of factor width at most `k` is symmetric. -/
 theorem HasFactorWidthLE.isSymm {ι : Type*} {k : ℕ} {A : Matrix ι ι ℝ}
     (hA : HasFactorWidthLE k A) : A.IsSymm := by
   obtain ⟨m, V, rfl, -⟩ := hA
   rw [Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_transpose]
+
 /-- Pointedness of `Matrix.HasFactorWidthLE k`: if both `A` and `-A` have factor width at most `k`,
 then `A = 0`. -/
 theorem HasFactorWidthLE.eq_zero_of_neg {ι : Type*} [Finite ι] {k : ℕ} {A : Matrix ι ι ℝ}
@@ -672,6 +719,7 @@ theorem HasFactorWidthLE.eq_zero_of_neg {ι : Type*} [Finite ι] {k : ℕ} {A : 
     ((Finset.single_le_sum (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)).trans
       ((Finset.single_le_sum (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
         (Finset.mem_univ i)).trans htr_le)) (sq_nonneg _)
+
 /-- Diagonal congruence `diagonal s * A * diagonal s` preserves `Matrix.HasFactorWidthLE k`. -/
 theorem HasFactorWidthLE.diagonal_mul_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι] {k : ℕ}
     {A : Matrix ι ι ℝ} (hA : HasFactorWidthLE k A) (s : ι → ℝ) :
@@ -683,6 +731,7 @@ theorem HasFactorWidthLE.diagonal_mul_diagonal {ι : Type*} [Fintype ι] [Decida
         Function.support fun i ↦ V i r := fun i hi ↦ by
       simp only [Function.mem_support, Matrix.diagonal_mul] at hi ⊢; exact right_ne_zero_of_mul hi
     exact ⟨(hsupp r).1.subset hsub, (Set.ncard_le_ncard hsub (hsupp r).1).trans (hsupp r).2⟩
+
 private lemma hasFactorWidthLE_vecMulVec_of_support_subset_pair {ι : Type*} [Finite ι] (u : ι → ℝ)
     (i j : ι) (hu : Function.support u ⊆ ({i, j} : Set ι)) :
     HasFactorWidthLE 2 (Matrix.vecMulVec u u) :=
@@ -779,6 +828,7 @@ theorem IsSymmDiagDominant.hasFactorWidthLE_two {B : Matrix ι ι ℝ} (hB : IsS
   · rcases eq_or_ne x i with rfl | hxi; · simp
     · rcases eq_or_ne x j with rfl | hxj; · simp
       · exfalso; apply hx; simp [v, hxi, hxj]
+
 /-- **Boman–Chen–Parekh–Toledo theorem**: a real square matrix is symmetric scaled diagonally
 dominant if and only if it has factor width at most `2`. -/
 theorem isScaledDiagDominant_iff_hasFactorWidthLE_two {A : Matrix ι ι ℝ} :
@@ -797,26 +847,31 @@ theorem isScaledDiagDominant_iff_hasFactorWidthLE_two {A : Matrix ι ι ℝ} :
   · obtain ⟨hdiag, hM⟩ := hA.diag_nonneg_and_posSemidef_ostrowskiComparison
     exact (PaperLib.Matrix.IsSymm.isScaledDiagDominant_of_posSemidef_ostrowskiComparison
       hA.isSymm hdiag hM).2
+
 /-- The zero matrix is scaled diagonally dominant. -/
 theorem isScaledDiagDominant_zero : IsScaledDiagDominant (0 : Matrix ι ι ℝ) :=
   isSymmDiagDominant_zero.isScaledDiagDominant
+
 /-- Nonnegative scalar multiplication preserves `PaperLib.Matrix.IsScaledDiagDominant`. -/
 theorem IsScaledDiagDominant.smul {A : Matrix ι ι ℝ} (hA : IsScaledDiagDominant A) {c : ℝ}
     (hc : 0 ≤ c) : IsScaledDiagDominant (c • A) :=
   isScaledDiagDominant_iff_hasFactorWidthLE_two.mpr
     ((isScaledDiagDominant_iff_hasFactorWidthLE_two.mp hA).smul hc)
+
 /-- Matrix addition preserves `PaperLib.Matrix.IsScaledDiagDominant`. -/
 theorem IsScaledDiagDominant.add {A B : Matrix ι ι ℝ} (hA : IsScaledDiagDominant A)
     (hB : IsScaledDiagDominant B) : IsScaledDiagDominant (A + B) :=
   isScaledDiagDominant_iff_hasFactorWidthLE_two.mpr
     ((isScaledDiagDominant_iff_hasFactorWidthLE_two.mp hA).add
       (isScaledDiagDominant_iff_hasFactorWidthLE_two.mp hB))
+
 /-- Pointedness of `PaperLib.Matrix.IsScaledDiagDominant`: if both `A` and `-A` are scaled
 diagonally dominant, then `A = 0`. -/
 theorem IsScaledDiagDominant.eq_zero_of_neg {A : Matrix ι ι ℝ} (hA : IsScaledDiagDominant A)
     (hneg : IsScaledDiagDominant (-A)) : A = 0 :=
   (isScaledDiagDominant_iff_hasFactorWidthLE_two.mp hA).eq_zero_of_neg
     (isScaledDiagDominant_iff_hasFactorWidthLE_two.mp hneg)
+
 /-- The identity matrix is scaled diagonally dominant. -/
 theorem isScaledDiagDominant_one : IsScaledDiagDominant (1 : Matrix ι ι ℝ) :=
   isSymmDiagDominant_one.isScaledDiagDominant
@@ -839,6 +894,7 @@ private lemma exists_lt_pair_superset_of_card_le_two {n : ℕ} (hn : 2 ≤ n) {s
     · exact ⟨p, q, hlt, Finset.Subset.refl _⟩
     · exact ⟨q, p, hgt, fun x hx ↦ by
         simpa [Finset.mem_insert, Finset.mem_singleton, or_comm] using hx⟩
+
 private lemma hasFactorWidthLE_two_coordPairSelector_conj {n : ℕ} (i j : Fin n)
     {P : Matrix (Fin 2) (Fin 2) ℝ} (hP : P.PosSemidef) :
     HasFactorWidthLE 2 ((coordPairSelector i j)ᵀ * P * coordPairSelector i j) := by
@@ -858,6 +914,7 @@ private lemma hasFactorWidthLE_two_coordPairSelector_conj {n : ℕ} (i j : Fin n
         · exfalso; apply hq; simp [hqi, hqj]
     exact (Set.ncard_le_ncard hsub).trans
       ((Set.ncard_insert_le i {j}).trans_eq (by rw [Set.ncard_singleton]))
+
 /-- **Principal-pair sum characterization of `SDD_n`** for `2 ≤ n`: a matrix
 `A : Matrix (Fin n) (Fin n) ℝ` is scaled diagonally dominant if and only if it is a sum of lifted
 `2 × 2` positive semidefinite matrices `(coordPairSelector i j)ᵀ * M i j * coordPairSelector i j`
@@ -948,6 +1005,7 @@ theorem coordPairSelector_sum_fin_one_eq_zero (M : Fin 1 → Fin 1 → Matrix (F
       (coordPairSelector i j)ᵀ * M i j * coordPairSelector i j) = 0 := by
   refine Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j hj ↦ ?_
   fin_cases i; fin_cases j; exact (lt_irrefl (0 : Fin 1) (Finset.mem_filter.mp hj).2).elim
+
 /-- Sharpness of `2 ≤ n` in the principal-pair sum characterization: on `Fin 1`, the `1 × 1`
 identity matrix `(1 : Matrix (Fin 1) (Fin 1) ℝ)` belongs to `DD_1`, `SDD_1`, and `𝓕𝓦_2^1`, but
 cannot be written as a sum over strict pairs `i < j`. -/
@@ -962,6 +1020,7 @@ theorem not_exists_coordPairSelector_sum_one_fin_one :
     isScaledDiagDominant_iff_hasFactorWidthLE_two.mp isScaledDiagDominant_one, ?_⟩
   rintro ⟨M, hEq⟩; rw [coordPairSelector_sum_fin_one_eq_zero M] at hEq
   exact one_ne_zero (show (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 = 0 by rw [hEq]; rfl)
+
 /-- Strict separation `DD_2 ⊂ SDD_2`: the matrix `![![1, 2], ![2, 4]]` is scaled diagonally dominant
 (via `D = diag(2, 1)`), but is not symmetric diagonally dominant. -/
 theorem isScaledDiagDominant_and_not_isSymmDiagDominant_fin_two :
@@ -975,10 +1034,12 @@ theorem isScaledDiagDominant_and_not_isSymmDiagDominant_fin_two :
   refine ⟨⟨hsymm, ![(2 : ℝ), 1], hd, (isSymmDiagDominant_diagonal_mul_diagonal_iff hd).mpr
     ⟨hsymm, Fin.forall_fin_two.mpr ⟨by rw [h0]; norm_num [A], by rw [h1]; norm_num [A]⟩⟩⟩,
     fun hdd ↦ by have h := hdd.2 0; rw [h0] at h; norm_num [A] at h⟩
+
 /-- Existential witness for the strictness of `DD_2 ⊂ SDD_2`. -/
 theorem exists_isScaledDiagDominant_and_not_isSymmDiagDominant_fin_two :
     ∃ A : Matrix (Fin 2) (Fin 2) ℝ, IsScaledDiagDominant A ∧ ¬ IsSymmDiagDominant A :=
   ⟨Matrix.of ![![(1 : ℝ), 2], ![2, 4]], isScaledDiagDominant_and_not_isSymmDiagDominant_fin_two⟩
+
 /-- The `3 × 3` all-ones matrix is not scaled diagonally dominant. -/
 theorem not_isScaledDiagDominant_ones_fin_three :
     ¬ IsScaledDiagDominant (Matrix.of fun _ _ : Fin 3 ↦ (1 : ℝ)) := by
@@ -988,6 +1049,7 @@ theorem not_isScaledDiagDominant_ones_fin_three :
   simp only [Pi.zero_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
     ostrowskiComparison_apply, Matrix.of_apply, abs_one] at h0 h1 h2
   norm_num [Fin.ext_iff] at h0 h1 h2; linarith [hd 0, hd 1, hd 2]
+
 /-- Strict separation `SDD_3 ⊂ PSD_3`: the `3 × 3` all-ones matrix is positive semidefinite, yet
 is not scaled diagonally dominant. -/
 theorem posSemidef_and_not_isScaledDiagDominant_ones_fin_three :
@@ -998,6 +1060,7 @@ theorem posSemidef_and_not_isScaledDiagDominant_ones_fin_three :
       Matrix.vecMulVec (fun _ : Fin 3 ↦ (1 : ℝ)) (star fun _ : Fin 3 ↦ (1 : ℝ)) by
     ext i j; simp [Matrix.vecMulVec_apply]]
   exact Matrix.posSemidef_vecMulVec_self_star _
+
 /-- Existential witness for the strictness of `SDD_3 ⊂ PSD_3`. -/
 theorem exists_posSemidef_and_not_isScaledDiagDominant_fin_three :
     ∃ A : Matrix (Fin 3) (Fin 3) ℝ, A.PosSemidef ∧ ¬ IsScaledDiagDominant A :=

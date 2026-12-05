@@ -43,12 +43,16 @@ variable {E : Type 0} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
 section Helpers
 private abbrev sChain (X : TopCat.{0}) : ChainComplex (ModuleCat.{0} ℚ) ℕ :=
   (TopCat.toSSet.obj X).chainComplex ratMod
+
 private abbrev subHom {X : TopCat.{0}} (S : Set X) : TopCat.of ↥S ⟶ X :=
   TopCat.ofHom (ContinuousMap.subtypeVal S)
+
 private abbrev incHom {X : TopCat.{0}} {S T : Set X} (h : S ⊆ T) :
     TopCat.of ↥S ⟶ TopCat.of ↥T := TopCat.ofHom (ContinuousMap.inclusion h)
+
 private abbrev sMap {Y X : TopCat.{0}} (f : Y ⟶ X) : sChain Y ⟶ sChain X :=
   SSet.chainComplexMap (TopCat.toSSet.map f) ratMod
+
 private abbrev absCap (X : TopCat.{0}) (p q n : ℕ) (h : p + q = n) :=
   TauCeti.ChainComplex.capChain ℚ (X.alexanderWhitneyDiagonal (λ_ ratMod).inv)
     ((TopCat.toSSet.obj X).chainComplexPairing (λ_ ratMod).hom) p q n h
@@ -104,6 +108,7 @@ private lemma ssetChainComplexMap_comp {S₁ S₂ S₃ : SSet.{0}} (f : S₁ ⟶
     SSet.chainComplexMap (f ≫ g) ratMod =
       SSet.chainComplexMap f ratMod ≫ SSet.chainComplexMap g ratMod :=
   ((SSet.chainComplexFunctor (ModuleCat.{0} ℚ)).obj ratMod).map_comp f g
+
 private lemma ssetChainComplexMap_id (S : SSet.{0}) : SSet.chainComplexMap (𝟙 S) ratMod = 𝟙 _ :=
   ((SSet.chainComplexFunctor (ModuleCat.{0} ℚ)).obj ratMod).map_id S
 

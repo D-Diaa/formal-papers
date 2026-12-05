@@ -69,14 +69,17 @@ Hom-associative algebra `(μ, α)` with respect to `(s, β)` if `α ∘ₗ T = T
 def IsHomAssocOOperator (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (s : A →ₗ[R] Module.End R V) (β : Module.End R V) (T : V →ₗ[R] A) : Prop :=
   α ∘ₗ T = T ∘ₗ β ∧ ∀ u v : V, μ (T u) (T v) = T (s (T u) v + s (T v) u)
+
 theorem isHomAssocOOperator_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (s : A →ₗ[R] Module.End R V) (β : Module.End R V) (T : V →ₗ[R] A) :
     IsHomAssocOOperator μ α s β T =
       (α ∘ₗ T = T ∘ₗ β ∧ ∀ u v : V, μ (T u) (T v) = T (s (T u) v + s (T v) u)) := rfl
+
 @[simp, grind =] theorem isHomAssocOOperator_iff {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     {s : A →ₗ[R] Module.End R V} {β : Module.End R V} {T : V →ₗ[R] A} :
     IsHomAssocOOperator μ α s β T ↔
       α ∘ₗ T = T ∘ₗ β ∧ ∀ u v : V, μ (T u) (T v) = T (s (T u) v + s (T v) u) := Iff.rfl
+
 /-- The zero linear map is an $\mathcal{O}$-operator on `(μ, α)`. -/
 theorem isHomAssocOOperator_zero (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (s : A →ₗ[R] Module.End R V) (β : Module.End R V) :
@@ -88,9 +91,11 @@ variable {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} {s : A →ₗ[R]
 /-- Equivariance `α ∘ₗ T = T ∘ₗ β` of an associative $\mathcal{O}$-operator. -/
 theorem IsHomAssocOOperator.equivariant (hT : IsHomAssocOOperator μ α s β T) :
     α ∘ₗ T = T ∘ₗ β := hT.1
+
 /-- Elementwise equivariance `α (T u) = T (β u)` of an associative $\mathcal{O}$-operator. -/
 theorem IsHomAssocOOperator.alpha_apply (hT : IsHomAssocOOperator μ α s β T) (u : V) :
     α (T u) = T (β u) := LinearMap.congr_fun hT.1 u
+
 /-- Defining multiplication identity for an associative $\mathcal{O}$-operator. -/
 theorem IsHomAssocOOperator.mul_apply (hT : IsHomAssocOOperator μ α s β T) (u v : V) :
     μ (T u) (T v) = T (s (T u) v + s (T v) u) := hT.2 u v
@@ -103,14 +108,17 @@ section HomLieOOp
 def IsHomLieOOperator (br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (ρ : A →ₗ[R] Module.End R V) (β : Module.End R V) (T : V →ₗ[R] A) : Prop :=
   α ∘ₗ T = T ∘ₗ β ∧ ∀ u v : V, br (T u) (T v) = T (ρ (T u) v - ρ (T v) u)
+
 theorem isHomLieOOperator_def (br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (ρ : A →ₗ[R] Module.End R V) (β : Module.End R V) (T : V →ₗ[R] A) :
     IsHomLieOOperator br α ρ β T =
       (α ∘ₗ T = T ∘ₗ β ∧ ∀ u v : V, br (T u) (T v) = T (ρ (T u) v - ρ (T v) u)) := rfl
+
 @[simp, grind =] theorem isHomLieOOperator_iff {br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     {ρ : A →ₗ[R] Module.End R V} {β : Module.End R V} {T : V →ₗ[R] A} :
     IsHomLieOOperator br α ρ β T ↔
       α ∘ₗ T = T ∘ₗ β ∧ ∀ u v : V, br (T u) (T v) = T (ρ (T u) v - ρ (T v) u) := Iff.rfl
+
 /-- The zero linear map is an $\mathcal{O}$-operator on `(br, α)`. -/
 theorem isHomLieOOperator_zero (br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (ρ : A →ₗ[R] Module.End R V) (β : Module.End R V) :
@@ -122,9 +130,11 @@ variable {br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} {ρ : A →ₗ[R
 /-- Equivariance `α ∘ₗ T = T ∘ₗ β` of a Hom-Lie $\mathcal{O}$-operator. -/
 theorem IsHomLieOOperator.equivariant (hT : IsHomLieOOperator br α ρ β T) :
     α ∘ₗ T = T ∘ₗ β := hT.1
+
 /-- Elementwise equivariance `α (T u) = T (β u)` of a Hom-Lie $\mathcal{O}$-operator. -/
 theorem IsHomLieOOperator.alpha_apply (hT : IsHomLieOOperator br α ρ β T) (u : V) :
     α (T u) = T (β u) := LinearMap.congr_fun hT.1 u
+
 /-- Defining bracket identity for a Hom-Lie $\mathcal{O}$-operator. -/
 theorem IsHomLieOOperator.br_apply (hT : IsHomLieOOperator br α ρ β T) (u v : V) :
     br (T u) (T v) = T (ρ (T u) v - ρ (T v) u) := hT.2 u v
@@ -137,14 +147,17 @@ to `(s, ρ, β)` if it is simultaneously an $\mathcal{O}$-operator for `(μ, α,
 def IsTransposedHomPoissonOOperator (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (s ρ : A →ₗ[R] Module.End R V) (β : Module.End R V) (T : V →ₗ[R] A) : Prop :=
   IsHomAssocOOperator μ α s β T ∧ IsHomLieOOperator br α ρ β T
+
 theorem isTransposedHomPoissonOOperator_def (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (s ρ : A →ₗ[R] Module.End R V) (β : Module.End R V) (T : V →ₗ[R] A) :
     IsTransposedHomPoissonOOperator μ br α s ρ β T =
       (IsHomAssocOOperator μ α s β T ∧ IsHomLieOOperator br α ρ β T) := rfl
+
 @[simp, grind =] theorem isTransposedHomPoissonOOperator_iff {μ br : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} {s ρ : A →ₗ[R] Module.End R V} {β : Module.End R V} {T : V →ₗ[R] A} :
     IsTransposedHomPoissonOOperator μ br α s ρ β T ↔
       IsHomAssocOOperator μ α s β T ∧ IsHomLieOOperator br α ρ β T := Iff.rfl
+
 /-- The zero linear map is a transposed Hom-Poisson $\mathcal{O}$-operator. -/
 theorem isTransposedHomPoissonOOperator_zero (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (s ρ : A →ₗ[R] Module.End R V) (β : Module.End R V) :
@@ -157,22 +170,27 @@ variable {μ br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} {s ρ : A →
 theorem IsTransposedHomPoissonOOperator.isHomAssocOOperator
     (hT : IsTransposedHomPoissonOOperator μ br α s ρ β T) :
     IsHomAssocOOperator μ α s β T := hT.1
+
 /-- Hom-Lie $\mathcal{O}$-operator projection. -/
 theorem IsTransposedHomPoissonOOperator.isHomLieOOperator
     (hT : IsTransposedHomPoissonOOperator μ br α s ρ β T) :
     IsHomLieOOperator br α ρ β T := hT.2
+
 /-- Equivariance `α ∘ₗ T = T ∘ₗ β` of a transposed Hom-Poisson $\mathcal{O}$-operator. -/
 theorem IsTransposedHomPoissonOOperator.equivariant
     (hT : IsTransposedHomPoissonOOperator μ br α s ρ β T) :
     α ∘ₗ T = T ∘ₗ β := hT.1.equivariant
+
 /-- Elementwise equivariance `α (T u) = T (β u)`. -/
 theorem IsTransposedHomPoissonOOperator.alpha_apply
     (hT : IsTransposedHomPoissonOOperator μ br α s ρ β T) (u : V) :
     α (T u) = T (β u) := hT.1.alpha_apply u
+
 /-- Multiplication identity for a transposed Hom-Poisson $\mathcal{O}$-operator. -/
 theorem IsTransposedHomPoissonOOperator.mul_apply
     (hT : IsTransposedHomPoissonOOperator μ br α s ρ β T) (u v : V) :
     μ (T u) (T v) = T (s (T u) v + s (T v) u) := hT.1.mul_apply u v
+
 /-- Bracket identity for a transposed Hom-Poisson $\mathcal{O}$-operator. -/
 theorem IsTransposedHomPoissonOOperator.br_apply
     (hT : IsTransposedHomPoissonOOperator μ br α s ρ β T) (u v : V) :
@@ -187,25 +205,32 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 $\mathcal{O}$-operator with respect to the left adjoint action `leftAction br`. -/
 def IsHomLieRotaBaxter (br : A →ₗ[R] A →ₗ[R] A) (α RB : Module.End R A) : Prop :=
   IsHomLieOOperator br α (leftAction br) α RB
+
 theorem isHomLieRotaBaxter_def (br : A →ₗ[R] A →ₗ[R] A) (α RB : Module.End R A) :
     IsHomLieRotaBaxter br α RB = IsHomLieOOperator br α (leftAction br) α RB := rfl
+
 @[simp, grind =] theorem isHomLieRotaBaxter_iff {br : A →ₗ[R] A →ₗ[R] A}
     {α RB : Module.End R A} :
     IsHomLieRotaBaxter br α RB ↔ IsHomLieOOperator br α (leftAction br) α RB := Iff.rfl
+
 /-- The zero endomorphism is a Hom-Lie Rota--Baxter operator. -/
 theorem isHomLieRotaBaxter_zero (br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsHomLieRotaBaxter br α (0 : Module.End R A) :=
   isHomLieOOperator_zero br α (leftAction br) α
+
 /-- Underlying Hom-Lie $\mathcal{O}$-operator of a Hom-Lie Rota--Baxter operator. -/
 theorem IsHomLieRotaBaxter.isHomLieOOperator {br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A}
     (hRB : IsHomLieRotaBaxter br α RB) : IsHomLieOOperator br α (leftAction br) α RB := hRB
+
 /-- Equivariance `α ∘ₗ RB = RB ∘ₗ α` of a Hom-Lie Rota--Baxter operator. -/
 theorem IsHomLieRotaBaxter.equivariant {br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A}
     (hRB : IsHomLieRotaBaxter br α RB) : α ∘ₗ RB = RB ∘ₗ α := hRB.1
+
 /-- Elementwise equivariance `α (RB x) = RB (α x)` of a Hom-Lie Rota--Baxter operator. -/
 theorem IsHomLieRotaBaxter.alpha_apply {br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A}
     (hRB : IsHomLieRotaBaxter br α RB) (x : A) : α (RB x) = RB (α x) :=
   LinearMap.congr_fun hRB.1 x
+
 /-- Bracket identity `br (RB x) (RB y) = RB (br (RB x) y - br (RB y) x)`. -/
 theorem IsHomLieRotaBaxter.br_apply {br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A}
     (hRB : IsHomLieRotaBaxter br α RB) (x y : A) :
@@ -216,43 +241,52 @@ $\mathcal{O}$-operator with respect to `(leftAction μ, leftAction br, α)`. -/
 def IsTransposedHomPoissonRotaBaxter (μ br : A →ₗ[R] A →ₗ[R] A)
     (α RB : Module.End R A) : Prop :=
   IsTransposedHomPoissonOOperator μ br α (leftAction μ) (leftAction br) α RB
+
 theorem isTransposedHomPoissonRotaBaxter_def (μ br : A →ₗ[R] A →ₗ[R] A)
     (α RB : Module.End R A) :
     IsTransposedHomPoissonRotaBaxter μ br α RB =
       IsTransposedHomPoissonOOperator μ br α (leftAction μ) (leftAction br) α RB := rfl
+
 @[simp, grind =] theorem isTransposedHomPoissonRotaBaxter_iff
     {μ br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A} :
     IsTransposedHomPoissonRotaBaxter μ br α RB ↔
       IsTransposedHomPoissonOOperator μ br α (leftAction μ) (leftAction br) α RB := Iff.rfl
+
 /-- The zero endomorphism is a transposed Hom-Poisson Rota--Baxter operator. -/
 theorem isTransposedHomPoissonRotaBaxter_zero (μ br : A →ₗ[R] A →ₗ[R] A)
     (α : Module.End R A) :
     IsTransposedHomPoissonRotaBaxter μ br α (0 : Module.End R A) :=
   isTransposedHomPoissonOOperator_zero μ br α (leftAction μ) (leftAction br) α
+
 /-- Underlying transposed Hom-Poisson $\mathcal{O}$-operator of a Rota--Baxter operator. -/
 theorem IsTransposedHomPoissonRotaBaxter.isTransposedHomPoissonOOperator
     {μ br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A}
     (hRB : IsTransposedHomPoissonRotaBaxter μ br α RB) :
     IsTransposedHomPoissonOOperator μ br α (leftAction μ) (leftAction br) α RB := hRB
+
 /-- Underlying Hom-Lie Rota--Baxter operator of a transposed Hom-Poisson Rota--Baxter operator. -/
 theorem IsTransposedHomPoissonRotaBaxter.isHomLieRotaBaxter
     {μ br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A}
     (hRB : IsTransposedHomPoissonRotaBaxter μ br α RB) :
     IsHomLieRotaBaxter br α RB := hRB.2
+
 /-- Equivariance `α ∘ₗ RB = RB ∘ₗ α` of a transposed Hom-Poisson Rota--Baxter operator. -/
 theorem IsTransposedHomPoissonRotaBaxter.equivariant
     {μ br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A}
     (hRB : IsTransposedHomPoissonRotaBaxter μ br α RB) : α ∘ₗ RB = RB ∘ₗ α := hRB.1.1
+
 /-- Elementwise equivariance `α (RB x) = RB (α x)`. -/
 theorem IsTransposedHomPoissonRotaBaxter.alpha_apply
     {μ br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A}
     (hRB : IsTransposedHomPoissonRotaBaxter μ br α RB) (x : A) :
     α (RB x) = RB (α x) := hRB.1.alpha_apply x
+
 /-- Multiplication identity `μ (RB x) (RB y) = RB (μ (RB x) y + μ (RB y) x)`. -/
 theorem IsTransposedHomPoissonRotaBaxter.mul_apply
     {μ br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A}
     (hRB : IsTransposedHomPoissonRotaBaxter μ br α RB) (x y : A) :
     μ (RB x) (RB y) = RB (μ (RB x) y + μ (RB y) x) := hRB.1.2 x y
+
 /-- Bracket identity `br (RB x) (RB y) = RB (br (RB x) y - br (RB y) x)`. -/
 theorem IsTransposedHomPoissonRotaBaxter.br_apply
     {μ br : A →ₗ[R] A →ₗ[R] A} {α RB : Module.End R A}

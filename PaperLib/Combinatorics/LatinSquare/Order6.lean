@@ -60,6 +60,7 @@ namespace LatinSquare
 /-! ### The 22 canonical order-6 representatives -/
 
 private abbrev Row6 := Fin 6 × Fin 6 × Fin 6 × Fin 6 × Fin 6 × Fin 6
+
 private abbrev Sq6Tail := Row6 × Row6 × Row6 × Row6 × Row6
 
 private def row6Get (r : Row6) : Fin 6 → Fin 6
@@ -187,6 +188,7 @@ theorem order6Rep_one_eq_add : order6Rep 1 = LatinSquare.add (Fin 6) := by
 /-! ### Even-derangement normalization of order-6 Latin squares -/
 
 private def prof24 : Row6 := (1, 0, 3, 4, 5, 2)
+
 private def prof33 : Row6 := (1, 2, 0, 4, 5, 3)
 
 private def perm222 : Equiv.Perm (Fin 6) :=

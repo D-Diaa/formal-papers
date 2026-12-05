@@ -741,6 +741,7 @@ end HessianTaylorError
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
 
 private lemma hasFDerivAt_coord_sq2 (i : Fin 2) (x : R2) :

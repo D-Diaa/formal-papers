@@ -57,20 +57,27 @@ giving the largest order of an independent set or clique in `G`. -/
 noncomputable def homogNum (G : SimpleGraph V) : ℕ := max G.indepNum G.cliqueNum
 
 lemma homogNum_def (G : SimpleGraph V) : G.homogNum = max G.indepNum G.cliqueNum := rfl
+
 lemma indepNum_le_homogNum (G : SimpleGraph V) : G.indepNum ≤ G.homogNum := le_max_left _ _
+
 lemma cliqueNum_le_homogNum (G : SimpleGraph V) : G.cliqueNum ≤ G.homogNum := le_max_right _ _
 
 @[simp, grind =] lemma homogNum_compl (G : SimpleGraph V) : Gᶜ.homogNum = G.homogNum := by
   rw [homogNum_def, homogNum_def, indepNum_compl, cliqueNum_compl, max_comm]
+
 @[simp, grind =] lemma homogNum_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : G.homogNum = 0 := by
   rw [homogNum_def, ← cliqueNum_compl, cliqueNum_of_isEmpty, cliqueNum_of_isEmpty, max_self]
+
 lemma homogNum_pos [Finite V] [Nonempty V] (G : SimpleGraph V) : 0 < G.homogNum :=
   lt_of_lt_of_le (Nat.pos_of_ne_zero G.cliqueNum_ne_zero_of_finite) G.cliqueNum_le_homogNum
+
 /-- A finite graph has homogeneous number `0` if and only if its vertex set is empty. -/
 @[grind =] lemma homogNum_eq_zero_iff [Finite V] (G : SimpleGraph V) :
     G.homogNum = 0 ↔ IsEmpty V :=
   ⟨fun h ↦ not_nonempty_iff.mp fun _ ↦ G.homogNum_pos.ne' h, fun _ ↦ G.homogNum_of_isEmpty⟩
+
 lemma one_le_homogNum [Finite V] [Nonempty V] (G : SimpleGraph V) : 1 ≤ G.homogNum := G.homogNum_pos
+
 lemma homogNum_le_natCard [Finite V] (G : SimpleGraph V) : G.homogNum ≤ Nat.card V := by
   rw [homogNum_def, ← cliqueNum_compl]
   exact max_le Gᶜ.cliqueNum_le_natCard G.cliqueNum_le_natCard
@@ -96,40 +103,49 @@ lemma two_le_homogNum_of_nontrivial [Finite V] [Nontrivial V] (G : SimpleGraph V
 
 @[simp] lemma homogNum_top [Finite V] : (⊤ : SimpleGraph V).homogNum = Nat.card V :=
   le_antisymm (homogNum_le_natCard _) (by simpa [cliqueNum_top] using cliqueNum_le_homogNum ⊤)
+
 @[simp] lemma homogNum_bot [Finite V] : (⊥ : SimpleGraph V).homogNum = Nat.card V := by
   rw [← homogNum_compl, compl_bot, homogNum_top]
+
 /-- Graph isomorphisms preserve the independence number. -/
 lemma indepNum_congr {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.indepNum = H.indepNum := by
   rw [← cliqueNum_compl, ← cliqueNum_compl]; exact cliqueNum_congr e.compl
+
 /-- Graph isomorphisms preserve the homogeneous number. -/
 lemma homogNum_congr {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.homogNum = H.homogNum := by
   rw [homogNum_def, homogNum_def, indepNum_congr e, cliqueNum_congr e]
+
 /-- Complement commutes with taking an induced subgraph. -/
 @[simp] lemma compl_induce (G : SimpleGraph V) (s : Set V) : (G.induce s)ᶜ = Gᶜ.induce s := by
   ext ⟨u, hu⟩ ⟨v, hv⟩; simp [compl_adj]
+
 /-- Independence number of a disjoint sum of finite simple graphs. -/
 @[simp] theorem indepNum_sum [Finite V] [Finite W] (G : SimpleGraph V) (H : SimpleGraph W) :
     (G ⊕g H).indepNum = G.indepNum + H.indepNum := by
   rw [← cliqueNum_compl, compl_sum_eq_join_compl, cliqueNum_join, cliqueNum_compl, cliqueNum_compl]
+
 /-- An induced embedding cannot increase the independence number. -/
 lemma Embedding.indepNum_le [Finite W] {G : SimpleGraph V} {H : SimpleGraph W} (f : G ↪g H) :
     G.indepNum ≤ H.indepNum := by
   rw [indepNum_congr (⟨Equiv.ofInjective f f.injective, fun {a b} ↦ f.map_rel_iff'⟩ :
     G ≃g H.induce (Set.range f)), ← cliqueNum_compl, ← cliqueNum_compl, compl_induce]
   exact Hᶜ.cliqueNum_induce_le (Set.range f)
+
 /-- Passing to an induced subgraph cannot increase the homogeneous number. -/
 lemma homogNum_induce_le [Finite V] (G : SimpleGraph V) (s : Set V) :
     (G.induce s).homogNum ≤ G.homogNum := by
   rw [homogNum_def, homogNum_def, ← cliqueNum_compl, ← cliqueNum_compl, compl_induce]
   exact max_le_max (Gᶜ.cliqueNum_induce_le s) (G.cliqueNum_induce_le s)
+
 /-- An induced embedding cannot increase the homogeneous number. -/
 lemma Embedding.homogNum_le [Finite W] {G : SimpleGraph V} {H : SimpleGraph W} (f : G ↪g H) :
     G.homogNum ≤ H.homogNum := by
   rw [homogNum_congr (⟨Equiv.ofInjective f f.injective, fun {a b} ↦ f.map_rel_iff'⟩ :
     G ≃g H.induce (Set.range f))]
   exact H.homogNum_induce_le (Set.range f)
+
 lemma indepNum_mul_cliqueNum_le_homogNum_sq (G : SimpleGraph V) :
     G.indepNum * G.cliqueNum ≤ G.homogNum ^ 2 :=
   sq G.homogNum ▸ Nat.mul_le_mul G.indepNum_le_homogNum G.cliqueNum_le_homogNum
@@ -153,37 +169,47 @@ variable {V V₁ V₂ W W₁ W₂ : Type*}
 
 /-- A graph `G` is **induced-`H`-free** if `H` does not embed into `G` as an induced subgraph. -/
 def IsInducedSubgraphFree (G : SimpleGraph V) (H : SimpleGraph W) : Prop := ¬ (H ⊴ G)
+
 lemma isInducedSubgraphFree_def (G : SimpleGraph V) (H : SimpleGraph W) :
     G.IsInducedSubgraphFree H ↔ ¬ (H ⊴ G) := Iff.rfl
+
 @[grind =] lemma isInducedSubgraphFree_iff (G : SimpleGraph V) (H : SimpleGraph W) :
     G.IsInducedSubgraphFree H ↔ IsEmpty (H ↪g G) := by
   rw [isInducedSubgraphFree_def, IsIndContained, not_nonempty_iff]
+
 @[simp, grind =] lemma isInducedSubgraphFree_compl_iff (G : SimpleGraph V) (H : SimpleGraph W) :
     Gᶜ.IsInducedSubgraphFree Hᶜ ↔ G.IsInducedSubgraphFree H := by
   rw [isInducedSubgraphFree_def, isInducedSubgraphFree_def, compl_isIndContained_compl]
+
 lemma IsInducedSubgraphFree.mono_right {G : SimpleGraph V} {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} (hG : G.IsInducedSubgraphFree H₁) (h : H₁ ⊴ H₂) :
     G.IsInducedSubgraphFree H₂ := fun h₂ ↦ hG (h.trans h₂)
+
 lemma IsInducedSubgraphFree.of_embedding {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H : SimpleGraph W} (hG₂ : G₂.IsInducedSubgraphFree H) (f : G₁ ↪g G₂) :
     G₁.IsInducedSubgraphFree H := fun h ↦ hG₂ (h.trans f.isIndContained)
+
 lemma IsInducedSubgraphFree.induce {G : SimpleGraph V} {H : SimpleGraph W}
     (hG : G.IsInducedSubgraphFree H) (s : Set V) : (G.induce s).IsInducedSubgraphFree H :=
   hG.of_embedding (Embedding.induce s)
+
 lemma Iso.isInducedSubgraphFree_iff_left {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (e : G₁ ≃g G₂) (H : SimpleGraph W) :
     G₁.IsInducedSubgraphFree H ↔ G₂.IsInducedSubgraphFree H :=
   ⟨fun h ↦ h.of_embedding e.symm.toEmbedding, fun h ↦ h.of_embedding e.toEmbedding⟩
+
 lemma Iso.isInducedSubgraphFree_iff_right (G : SimpleGraph V) {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} (e : H₁ ≃g H₂) :
     G.IsInducedSubgraphFree H₁ ↔ G.IsInducedSubgraphFree H₂ :=
   ⟨fun h ↦ h.mono_right e.isIndContained, fun h ↦ h.mono_right e.symm.isIndContained⟩
+
 lemma isCograph_iff_isInducedSubgraphFree (G : SimpleGraph V) :
     G.IsCograph ↔ G.IsInducedSubgraphFree (pathGraph 4) := by
   rw [isCograph_def, isInducedSubgraphFree_iff]
 
 /-- The **labelled induced copy count** $\mathrm{ind}_H(G)$: the number of embeddings `H ↪g G`. -/
 noncomputable def indCopyCount (G : SimpleGraph V) (H : SimpleGraph W) : ℕ := Nat.card (H ↪g G)
+
 lemma indCopyCount_def (G : SimpleGraph V) (H : SimpleGraph W) :
     G.indCopyCount H = Nat.card (H ↪g G) := rfl
 
@@ -203,27 +229,33 @@ private def embeddingComplEquiv (G : SimpleGraph V) (H : SimpleGraph W) :
 
 @[simp, grind =] lemma indCopyCount_compl (G : SimpleGraph V) (H : SimpleGraph W) :
     Gᶜ.indCopyCount Hᶜ = G.indCopyCount H := Nat.card_congr (embeddingComplEquiv G H)
+
 lemma indCopyCount_congr_left {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (e : G₁ ≃g G₂) (H : SimpleGraph W) : G₁.indCopyCount H = G₂.indCopyCount H :=
   Nat.card_congr ⟨fun f ↦ e.toEmbedding.comp f, fun f ↦ e.symm.toEmbedding.comp f,
     fun _ ↦ by ext; simp, fun _ ↦ by ext; simp⟩
+
 lemma indCopyCount_congr_right (G : SimpleGraph V) {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     (e : H₁ ≃g H₂) : G.indCopyCount H₁ = G.indCopyCount H₂ :=
   Nat.card_congr ⟨fun f ↦ f.comp e.symm.toEmbedding, fun f ↦ f.comp e.toEmbedding,
     fun _ ↦ by ext; simp, fun _ ↦ by ext; simp⟩
+
 private lemma finite_embedding [Finite V] [Finite W] (G : SimpleGraph V) (H : SimpleGraph W) :
     Finite (H ↪g G) := Finite.of_injective (fun f : H ↪g G ↦ (f : W → V)) DFunLike.coe_injective
+
 lemma indCopyCount_eq_zero_iff [Finite V] [Finite W] (G : SimpleGraph V) (H : SimpleGraph W) :
     G.indCopyCount H = 0 ↔ G.IsInducedSubgraphFree H := by
   rw [indCopyCount_def, Nat.card_eq_zero, isInducedSubgraphFree_iff]
   exact ⟨fun h ↦ h.elim id fun hinf ↦
     absurd hinf (not_infinite_iff_finite.mpr (finite_embedding G H)), Or.inl⟩
+
 lemma indCopyCount_le_of_embedding [Finite V₂] [Finite W]
     {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} (f : G₁ ↪g G₂) (H : SimpleGraph W) :
     G₁.indCopyCount H ≤ G₂.indCopyCount H := by
   have : Finite (H ↪g G₂) := finite_embedding G₂ H
   exact Nat.card_le_card_of_injective (fun g : H ↪g G₁ ↦ f.comp g) fun _ _ h ↦ by
     ext x; exact f.injective (DFunLike.congr_fun h x)
+
 lemma indCopyCount_induce_le [Finite V] [Finite W] (G : SimpleGraph V) (H : SimpleGraph W)
     (s : Set V) : (G.induce s).indCopyCount H ≤ G.indCopyCount H :=
   indCopyCount_le_of_embedding (Embedding.induce s) H

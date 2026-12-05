@@ -56,14 +56,19 @@ section
 variable {m N 𝕜 : Type*} {r : ℕ}
 /-- Conjugate transpose of an economy SVD, swapping `W` and `V`. -/
 def EconomySVD.conjTranspose (D : EconomySVD m N r 𝕜) : EconomySVD N m r 𝕜 := ⟨D.V, D.σ, D.W⟩
+
 theorem EconomySVD.conjTranspose_def (D : EconomySVD m N r 𝕜) :
     D.conjTranspose = ⟨D.V, D.σ, D.W⟩ := rfl
+
 @[simp, grind =] theorem EconomySVD.conjTranspose_W (D : EconomySVD m N r 𝕜) :
     D.conjTranspose.W = D.V := rfl
+
 @[simp, grind =] theorem EconomySVD.conjTranspose_σ (D : EconomySVD m N r 𝕜) :
     D.conjTranspose.σ = D.σ := rfl
+
 @[simp, grind =] theorem EconomySVD.conjTranspose_V (D : EconomySVD m N r 𝕜) :
     D.conjTranspose.V = D.W := rfl
+
 @[simp, grind =] theorem EconomySVD.conjTranspose_conjTranspose (D : EconomySVD m N r 𝕜) :
     D.conjTranspose.conjTranspose = D := rfl
 
@@ -72,12 +77,15 @@ variable [RCLike 𝕜]
 /-- Reconstructed matrix `D.W * diagonal (fun i ↦ (D.σ i : 𝕜)) * D.Vᴴ` of an economy SVD. -/
 def EconomySVD.eval (D : EconomySVD m N r 𝕜) : Matrix m N 𝕜 :=
   D.W * diagonal (fun i ↦ (D.σ i : 𝕜)) * D.Vᴴ
+
 theorem EconomySVD.eval_def (D : EconomySVD m N r 𝕜) :
     D.eval = D.W * diagonal (fun i ↦ (D.σ i : 𝕜)) * D.Vᴴ := rfl
+
 @[simp, grind =] theorem EconomySVD.eval_apply (D : EconomySVD m N r 𝕜) (i : m) (j : N) :
     D.eval i j = ∑ k : Fin r, D.W i k * (D.σ k : 𝕜) * star (D.V j k) := by
   rw [EconomySVD.eval_def, Matrix.mul_apply]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [Matrix.mul_diagonal, conjTranspose_apply]
+
 @[simp, grind =] theorem EconomySVD.conjTranspose_eval (D : EconomySVD m N r 𝕜) :
     D.conjTranspose.eval = D.evalᴴ := by
   ext j i
@@ -90,12 +98,15 @@ theorem EconomySVD.eval_def (D : EconomySVD m N r 𝕜) :
 def EconomySVD.IsEconomySVD [Fintype m] [Fintype N] (D : EconomySVD m N r 𝕜)
     (A : Matrix m N 𝕜) : Prop :=
   D.Wᴴ * D.W = 1 ∧ D.Vᴴ * D.V = 1 ∧ (∀ i, 0 < D.σ i) ∧ A = D.eval
+
 theorem EconomySVD.isEconomySVD_def [Fintype m] [Fintype N] (D : EconomySVD m N r 𝕜)
     (A : Matrix m N 𝕜) : D.IsEconomySVD A ↔
       D.Wᴴ * D.W = 1 ∧ D.Vᴴ * D.V = 1 ∧ (∀ i, 0 < D.σ i) ∧ A = D.eval := Iff.rfl
+
 @[simp, grind =] theorem EconomySVD.isEconomySVD_iff [Fintype m] [Fintype N]
     (D : EconomySVD m N r 𝕜) (A : Matrix m N 𝕜) : D.IsEconomySVD A ↔
       D.Wᴴ * D.W = 1 ∧ D.Vᴴ * D.V = 1 ∧ (∀ i, 0 < D.σ i) ∧ A = D.eval := Iff.rfl
+
 /-- Conjugate-transposing an economy SVD of `A` yields an economy SVD of `Aᴴ`. -/
 theorem EconomySVD.IsEconomySVD.conjTranspose [Fintype m] [Fintype N]
     {D : EconomySVD m N r 𝕜} {A : Matrix m N 𝕜} (h : D.IsEconomySVD A) :
@@ -107,6 +118,7 @@ end
 /-- Converts a real finite-dimensional `EconomySVD (Fin m) (Fin n) r ℝ` into a `CompactSVD`. -/
 def EconomySVD.toCompactSVD {m n r : ℕ} (D : EconomySVD (Fin m) (Fin n) r ℝ) :
     CompactSVD m n r := ⟨D.W, D.σ, D.V⟩
+
 /-- Every real finite-dimensional economy SVD induces a valid `CompactSVD`. -/
 theorem EconomySVD.IsEconomySVD.toCompactSVD {m n r : ℕ} {D : EconomySVD (Fin m) (Fin n) r ℝ}
     {A : Matrix (Fin m) (Fin n) ℝ} (h : D.IsEconomySVD A) : D.toCompactSVD.IsCompactSVD A := by
@@ -128,13 +140,16 @@ private lemma mulVec_injective_of_conjTranspose_mul_self_eq_one {a b : Type*} [F
     Function.Injective W.mulVec := fun x y hxy ↦ by
   have hmul : (Wᴴ * W) *ᵥ x = (Wᴴ * W) *ᵥ y := by rw [← mulVec_mulVec, ← mulVec_mulVec, hxy]
   simpa only [hW, one_mulVec] using hmul
+
 private lemma isHermitian_diagonal_ofReal {k : Type*} [DecidableEq k] (f : k → ℝ) :
     (diagonal (fun i ↦ (f i : 𝕜))).IsHermitian := by
   rw [IsHermitian, diagonal_conjTranspose]; congr 1; funext i; exact RCLike.conj_ofReal _
+
 private lemma diagonal_ofReal_mul_inv {k : Type*} [Fintype k] [DecidableEq k] (σ : k → ℝ)
     (hσ : ∀ i, 0 < σ i) : diagonal (fun i ↦ (σ i : 𝕜)) * diagonal (fun i ↦ ((σ i : 𝕜))⁻¹) = 1 := by
   rw [diagonal_mul_diagonal, ← diagonal_one]; congr 1; funext i
   exact mul_inv_cancel₀ (RCLike.ofReal_ne_zero.mpr (hσ i).ne')
+
 private lemma diagonal_inv_mul_ofReal {k : Type*} [Fintype k] [DecidableEq k] (σ : k → ℝ)
     (hσ : ∀ i, 0 < σ i) : diagonal (fun i ↦ ((σ i : 𝕜))⁻¹) * diagonal (fun i ↦ (σ i : 𝕜)) = 1 := by
   rw [diagonal_mul_diagonal, ← diagonal_one]; congr 1; funext i
@@ -144,10 +159,12 @@ private lemma diagonal_inv_mul_ofReal {k : Type*} [Fintype k] [DecidableEq k] (�
 theorem EconomySVD.IsEconomySVD.mulVec_injective_W {r : ℕ} {D : EconomySVD m N r 𝕜}
     {A : Matrix m N 𝕜} (h : D.IsEconomySVD A) : Function.Injective D.W.mulVec :=
   mulVec_injective_of_conjTranspose_mul_self_eq_one h.1
+
 /-- The right singular vectors `D.V` of an economy SVD have injective `mulVec`. -/
 theorem EconomySVD.IsEconomySVD.mulVec_injective_V {r : ℕ} {D : EconomySVD m N r 𝕜}
     {A : Matrix m N 𝕜} (h : D.IsEconomySVD A) : Function.Injective D.V.mulVec :=
   mulVec_injective_of_conjTranspose_mul_self_eq_one h.2.1
+
 /-- The inner dimension `r` of an economy SVD of `A` equals `A.rank`. -/
 theorem EconomySVD.IsEconomySVD.rank_eq {r : ℕ} {D : EconomySVD m N r 𝕜} {A : Matrix m N 𝕜}
     (h : D.IsEconomySVD A) : A.rank = r := by
@@ -297,6 +314,7 @@ theorem pinv_mul_diagonal_mul_of_isUnit {k : Type*} [Fintype k] [DecidableEq k]
   rw [isMoorePenroseInverse_iff, hAG, hGA]
   refine ⟨?_, by rw [Matrix.one_mul], isHermitian_mul_conjTranspose_self W, isHermitian_one⟩
   simp only [Matrix.mul_assoc]; rw [← Matrix.mul_assoc Wᴴ, hW, Matrix.one_mul]
+
 /-- Specialization of `Matrix.pinv_mul_diagonal_mul_of_isUnit` to `S ∈ unitaryGroup k 𝕜`. -/
 theorem pinv_mul_diagonal_mul_of_mem_unitaryGroup {k : Type*} [Fintype k] [DecidableEq k]
     {W : Matrix m k 𝕜} (hW : Wᴴ * W = 1) {σ : k → ℝ} (hσ : ∀ i, 0 < σ i)
@@ -325,6 +343,7 @@ theorem isMoorePenroseInverse_transpose_iff {R m N : Type*} [CommSemiring R] [St
     ← transpose_mul, ← Matrix.mul_assoc, transpose_inj, ← transpose_mul, ← transpose_mul,
     ← Matrix.mul_assoc, transpose_inj]
   exact ⟨fun ⟨a, b, c, d⟩ ↦ ⟨a, b, d, c⟩, fun ⟨a, b, c, d⟩ ↦ ⟨a, b, d, c⟩⟩
+
 /-- Transposition commutes with the Moore–Penrose pseudoinverse over any star-ordered field,
 generalizing the real identity to arbitrary star-ordered fields. -/
 @[simp, grind =] theorem pinv_transpose_eq {R m N : Type*} [Field R] [PartialOrder R] [StarRing R]
@@ -345,6 +364,7 @@ variable [Fintype n] [Fintype m]
 theorem frobenius_inner_eq_inner_toLp_vec {𝕜 : Type*} [RCLike 𝕜] (X Y : Matrix n m 𝕜) :
     ⟪X, Y⟫_𝕜 = ⟪WithLp.toLp 2 (vec X), WithLp.toLp 2 (vec Y)⟫_𝕜 := by
   rw [frobenius_inner_def, PiLp.inner_apply, Fintype.sum_prod_type]; exact Finset.sum_comm
+
 /-- Under `Matrix.Norms.Frobenius`, `‖WithLp.toLp 2 (vec X)‖ ^ 2 = ‖X‖ ^ 2`. -/
 theorem norm_toLp_vec_sq [SeminormedAddCommGroup α] (X : Matrix n m α) :
     ‖WithLp.toLp 2 (vec X)‖ ^ 2 = ‖X‖ ^ 2 := by
@@ -363,11 +383,13 @@ theorem vec_mul_diagonal_mul_transpose {n m ℓ R : Type*} [CommSemiring R] [Fin
   ext ⟨j, i⟩; rw [vec, Matrix.mul_apply]
   simp only [Matrix.mul_diagonal, transpose_apply, Matrix.mulVec, dotProduct, khatriRao_apply]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Right-weight Kronecker–Khatri–Rao mixed product with identity left factor. -/
 theorem kronecker_one_mul_khatriRao {n m q ℓ R : Type*} [CommSemiring R] [Fintype m] [Fintype n]
     [DecidableEq n] (Ω : Matrix m q R) (C : Matrix m ℓ R) (B : Matrix n ℓ R) :
     (Ωᵀ ⊗ₖ (1 : Matrix n n R)) * (C.khatriRao B) = (Ωᵀ * C).khatriRao B := by
   rw [kronecker_mul_khatriRao, Matrix.one_mul]
+
 /-- **Khatri–Rao–Hadamard adjoint contraction identity**. -/
 theorem conjTranspose_khatriRao_mulVec_vec {m n ℓ R : Type*} [CommSemiring R] [StarRing R]
     [Fintype m] [Fintype n] (C : Matrix m ℓ R) (B : Matrix n ℓ R) (Y : Matrix n m R) :
@@ -376,6 +398,7 @@ theorem conjTranspose_khatriRao_mulVec_vec {m n ℓ R : Type*} [CommSemiring R] 
   simp only [Matrix.mulVec, dotProduct, conjTranspose_apply, khatriRao_apply, vec,
     hadamard_apply, Matrix.mul_apply, Fintype.sum_prod_type, star_mul', mul_one, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- **Gram–Hadamard identity for `Matrix.khatriRao` in Hadamard notation**. -/
 theorem conjTranspose_khatriRao_mul_khatriRao_eq_hadamard {m n ℓ R : Type*} [CommSemiring R]
     [StarRing R] [Fintype m] [Fintype n] (C : Matrix m ℓ R) (B : Matrix n ℓ R) :
@@ -461,6 +484,7 @@ theorem col_ne_zero_of_khatriRao_mulVec_injective {m n ℓ R : Type*} [Semiring 
     refine Finset.sum_eq_zero fun l _ ↦ ?_
     by_cases hlj : l = j <;> simp [hlj, hi, Pi.single_eq_of_ne]
   have h10 := congrFun (hCB hmul) j; simp at h10
+
 /-- **Khatri–Rao full-column-rank criterion**: if `B.mulVec` is injective and every column of `C`
 is nonzero, then `(C.khatriRao B).mulVec` is injective. -/
 theorem khatriRao_mulVec_injective_of_mulVec_injective {n m ℓ 𝕜 : Type*} [RCLike 𝕜] [Finite n]
@@ -473,6 +497,7 @@ theorem khatriRao_mulVec_injective_of_mulVec_injective {n m ℓ 𝕜 : Type*} [R
     rw [conjTranspose_khatriRao_mul_khatriRao_eq_hadamard, hadamard_comm]
     exact posDef_hadamard_gram_of_mulVec_injective hB hC
   exact (isUnit_conjTranspose_mul_self_iff_mulVec_injective (C.khatriRao B)).mp hpd.isUnit
+
 /-- **Orthonormal-left Khatri–Rao full-column-rank criterion**: if `Bᴴ * B = 1` and every column
 of `C` is nonzero, then `(C.khatriRao B).mulVec` is injective. -/
 theorem khatriRao_mulVec_injective_of_conjTranspose_mul_self_eq_one {n m ℓ 𝕜 : Type*} [RCLike 𝕜]
@@ -480,6 +505,7 @@ theorem khatriRao_mulVec_injective_of_conjTranspose_mul_self_eq_one {n m ℓ �
     (hB : Bᴴ * B = 1) (hC : ∀ j, C.col j ≠ 0) : Function.Injective (C.khatriRao B).mulVec :=
   khatriRao_mulVec_injective_of_mulVec_injective
     (mulVec_injective_of_conjTranspose_mul_self_eq_one hB) hC
+
 /-- Symmetric **Khatri–Rao full-column-rank criterion**: if `C.mulVec` is injective and every
 column of `B` is nonzero, then `(C.khatriRao B).mulVec` is injective. -/
 theorem khatriRao_mulVec_injective_of_right_mulVec_injective {n m ℓ 𝕜 : Type*} [RCLike 𝕜]
@@ -503,9 +529,11 @@ variable {p n m ℓ q R : Type*} [CommRing R] [Fintype n] [Fintype m] [Fintype �
 def weightedKhatriRaoResidual (Ω₁ : Matrix p n R) (X : Matrix n m R) (B : Matrix n ℓ R)
     (C : Matrix m ℓ R) (Ω : Matrix m q R) (α : ℓ → R) : Matrix p q R :=
   Ω₁ * (X - B * diagonal α * Cᵀ) * Ω
+
 theorem weightedKhatriRaoResidual_def (Ω₁ : Matrix p n R) (X : Matrix n m R) (B : Matrix n ℓ R)
     (C : Matrix m ℓ R) (Ω : Matrix m q R) (α : ℓ → R) :
     weightedKhatriRaoResidual Ω₁ X B C Ω α = Ω₁ * (X - B * diagonal α * Cᵀ) * Ω := rfl
+
 /-- Vectorization of `weightedKhatriRaoResidual` via `(Ωᵀ * C).khatriRao (Ω₁ * B)`. -/
 theorem vec_weightedKhatriRaoResidual (Ω₁ : Matrix p n R) (X : Matrix n m R) (B : Matrix n ℓ R)
     (C : Matrix m ℓ R) (Ω : Matrix m q R) (α : ℓ → R) :
@@ -514,6 +542,7 @@ theorem vec_weightedKhatriRaoResidual (Ω₁ : Matrix p n R) (X : Matrix n m R) 
   rw [weightedKhatriRaoResidual_def, Matrix.mul_sub, Matrix.sub_mul, vec_sub,
     PaperLib.Matrix.vec_mul_mul, PaperLib.Matrix.vec_mul_mul, vec_mul_diagonal_mul_transpose,
     mulVec_mulVec, kronecker_mul_khatriRao]
+
 /-- Closed-form normal-equation solution `weightedKhatriRaoOpt` to Drmač's weighted Khatri–Rao
 Frobenius least-squares problem. -/
 noncomputable def weightedKhatriRaoOpt [StarRing R] [Fintype p] [Fintype q]
@@ -521,11 +550,13 @@ noncomputable def weightedKhatriRaoOpt [StarRing R] [Fintype p] [Fintype q]
     (Ω : Matrix m q R) : ℓ → R :=
   ((Bᴴ * Ω₁ᴴ * Ω₁ * B) ⊙ (Cᴴ * Ωᵀᴴ * Ωᵀ * C))⁻¹ *ᵥ
     ((Cᴴ ⊙ (Bᴴ * Ω₁ᴴ * Ω₁ * X * Ω * Ωᴴ)) *ᵥ (fun _ ↦ 1))
+
 theorem weightedKhatriRaoOpt_def [StarRing R] [Fintype p] [Fintype q]
     (Ω₁ : Matrix p n R) (X : Matrix n m R) (B : Matrix n ℓ R) (C : Matrix m ℓ R)
     (Ω : Matrix m q R) : weightedKhatriRaoOpt Ω₁ X B C Ω =
       ((Bᴴ * Ω₁ᴴ * Ω₁ * B) ⊙ (Cᴴ * Ωᵀᴴ * Ωᵀ * C))⁻¹ *ᵥ
         ((Cᴴ ⊙ (Bᴴ * Ω₁ᴴ * Ω₁ * X * Ω * Ωᴴ)) *ᵥ (fun _ ↦ 1)) := rfl
+
 @[simp, grind =] theorem weightedKhatriRaoOpt_zero [StarRing R] [Fintype p] [Fintype q]
     (Ω₁ : Matrix p n R) (B : Matrix n ℓ R) (C : Matrix m ℓ R) (Ω : Matrix m q R) :
     weightedKhatriRaoOpt Ω₁ (0 : Matrix n m R) B C Ω = 0 := by simp [weightedKhatriRaoOpt_def]
@@ -537,6 +568,7 @@ private lemma weightedKhatriRaoGram_eq {p n m ℓ q R : Type*} [CommRing R] [Sta
       (Bᴴ * Ω₁ᴴ * Ω₁ * B) ⊙ (Cᴴ * Ωᵀᴴ * Ωᵀ * C) := by
   rw [conjTranspose_khatriRao_mul_khatriRao_eq_hadamard, hadamard_comm]
   simp only [conjTranspose_mul, Matrix.mul_assoc]
+
 private lemma weightedKhatriRaoRhs_eq {p n m ℓ q R : Type*} [CommRing R] [StarRing R]
     [Fintype p] [Fintype n] [Fintype m] [Fintype q]
     (Ω₁ : Matrix p n R) (X : Matrix n m R) (B : Matrix n ℓ R) (C : Matrix m ℓ R)
@@ -553,6 +585,7 @@ private lemma weightedKhatriRaoRhs_eq {p n m ℓ q R : Type*} [CommRing R] [Star
           rw [← PaperLib.Matrix.vec_mul_mul]
     _ = (Cᴴ ⊙ (Bᴴ * Ω₁ᴴ * Ω₁ * X * Ω * Ωᴴ)) *ᵥ (fun _ ↦ 1) := by
           rw [conjTranspose_khatriRao_mulVec_vec]; simp only [Matrix.mul_assoc]
+
 private lemma isUnit_kronecker_of_isUnit {n m R : Type*} [CommRing R] [Fintype n] [Fintype m]
     [DecidableEq n] [DecidableEq m] {A : Matrix m m R} {B : Matrix n n R}
     (hA : IsUnit A) (hB : IsUnit B) : IsUnit (A ⊗ₖ B) := by
@@ -560,6 +593,7 @@ private lemma isUnit_kronecker_of_isUnit {n m R : Type*} [CommRing R] [Fintype n
   refine ⟨⟨A ⊗ₖ B, A⁻¹ ⊗ₖ B⁻¹, ?_, ?_⟩, rfl⟩
   · rw [← mul_kronecker_mul, mul_nonsing_inv A hAdet, mul_nonsing_inv B hBdet, one_kronecker_one]
   · rw [← mul_kronecker_mul, nonsing_inv_mul A hAdet, nonsing_inv_mul B hBdet, one_kronecker_one]
+
 private lemma weighted_khatriRao_mulVec_injective {n m ℓ R : Type*} [CommRing R] [Fintype n]
     [DecidableEq n] [Fintype m] [DecidableEq m] [Fintype ℓ] {Ω₁ : Matrix n n R}
     {Ω : Matrix m m R} {B : Matrix n ℓ R} {C : Matrix m ℓ R} (hΩ₁ : IsUnit Ω₁) (hΩ : IsUnit Ω)
@@ -589,6 +623,7 @@ theorem isUnit_weightedKhatriRaoGram {Ω₁ : Matrix n n 𝕜} {Ω : Matrix m m 
     (hΩ₁ : IsUnit Ω₁) (hΩ : IsUnit Ω) (hCB : Function.Injective (C.khatriRao B).mulVec) :
     IsUnit ((Bᴴ * Ω₁ᴴ * Ω₁ * B) ⊙ (Cᴴ * Ωᵀᴴ * Ωᵀ * C)) :=
   (posDef_weightedKhatriRaoGram hΩ₁ hΩ hCB).isUnit
+
 /-- Normal equation identity for `Matrix.weightedKhatriRaoOpt`. -/
 theorem weightedKhatriRao_normal_eq (Ω₁ : Matrix n n 𝕜) (X : Matrix n m 𝕜) (B : Matrix n ℓ 𝕜)
     (C : Matrix m ℓ 𝕜) (Ω : Matrix m m 𝕜) (hΩ₁ : IsUnit Ω₁) (hΩ : IsUnit Ω)
@@ -640,6 +675,7 @@ theorem frobenius_norm_weightedKhatriRaoResidual_sq_eq (Ω₁ : Matrix n n 𝕜)
       mulVec_mulVec, kronecker_mul_khatriRao]
   rw [h1, h2, h3, sq, norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := 𝕜) _ _ horth,
     ← sq, ← sq]
+
 /-- **Drmač's Weighted Khatri–Rao Frobenius Least-Squares Theorem (global optimality)**. -/
 theorem frobenius_norm_weightedKhatriRaoResidual_opt_le (Ω₁ : Matrix n n 𝕜) (X : Matrix n m 𝕜)
     (B : Matrix n ℓ 𝕜) (C : Matrix m ℓ 𝕜) (Ω : Matrix m m 𝕜) (hΩ₁ : IsUnit Ω₁) (hΩ : IsUnit Ω)
@@ -649,6 +685,7 @@ theorem frobenius_norm_weightedKhatriRaoResidual_opt_le (Ω₁ : Matrix n n 𝕜
   (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
     rw [frobenius_norm_weightedKhatriRaoResidual_sq_eq Ω₁ X B C Ω hΩ₁ hΩ hCB α]
     exact le_add_of_nonneg_right (sq_nonneg _)
+
 /-- **Drmač's Weighted Khatri–Rao Frobenius Least-Squares Theorem (uniqueness)**. -/
 theorem frobenius_norm_weightedKhatriRaoResidual_eq_opt_iff (Ω₁ : Matrix n n 𝕜) (X : Matrix n m 𝕜)
     (B : Matrix n ℓ 𝕜) (C : Matrix m ℓ 𝕜) (Ω : Matrix m m 𝕜) (hΩ₁ : IsUnit Ω₁) (hΩ : IsUnit Ω)
@@ -668,6 +705,7 @@ theorem frobenius_norm_weightedKhatriRaoResidual_eq_opt_iff (Ω₁ : Matrix n n 
     kronecker_mul_khatriRao] at hcol
   exact (sub_eq_zero.mp ((weighted_khatriRao_mulVec_injective hΩ₁ hΩ hCB)
     (hcol.trans (mulVec_zero _).symm))).symm
+
 /-- Existence and uniqueness (`∃!`) of the global Frobenius minimizer. -/
 theorem existsUnique_isMin_weightedKhatriRaoResidual (Ω₁ : Matrix n n 𝕜) (X : Matrix n m 𝕜)
     (B : Matrix n ℓ 𝕜) (C : Matrix m ℓ 𝕜) (Ω : Matrix m m 𝕜) (hΩ₁ : IsUnit Ω₁) (hΩ : IsUnit Ω)
@@ -679,6 +717,7 @@ theorem existsUnique_isMin_weightedKhatriRaoResidual (Ω₁ : Matrix n n 𝕜) (
     (frobenius_norm_weightedKhatriRaoResidual_eq_opt_iff Ω₁ X B C Ω hΩ₁ hΩ hCB α).mp
       (le_antisymm (hα _)
         (frobenius_norm_weightedKhatriRaoResidual_opt_le Ω₁ X B C Ω hΩ₁ hΩ hCB α))⟩
+
 /-- Bridge to Euclidean vector least-squares (`Matrix.IsLeastSquaresSol`) and `Matrix.pinv`. -/
 theorem isLeastSquaresSol_weightedKhatriRaoOpt (Ω₁ : Matrix n n 𝕜) (X : Matrix n m 𝕜)
     (B : Matrix n ℓ 𝕜) (C : Matrix m ℓ 𝕜) (Ω : Matrix m m 𝕜) (hΩ₁ : IsUnit Ω₁) (hΩ : IsUnit Ω)
@@ -724,6 +763,7 @@ theorem frobenius_norm_weightedKhatriRaoResidual_one_left_opt_le (X : Matrix n m
       ‖(X - B * diagonal α * Cᵀ) * Ω‖ := by
   simpa only [weightedKhatriRaoResidual_def, Matrix.one_mul] using
     frobenius_norm_weightedKhatriRaoResidual_opt_le 1 X B C Ω isUnit_one hΩ hCB α
+
 /-- One-sided (`Ω₁ = 1`) Frobenius optimality uniqueness characterization. -/
 theorem frobenius_norm_weightedKhatriRaoResidual_one_left_eq_iff (X : Matrix n m 𝕜)
     (B : Matrix n ℓ 𝕜) (C : Matrix m ℓ 𝕜) (Ω : Matrix m m 𝕜) (hΩ : IsUnit Ω)
@@ -748,6 +788,7 @@ theorem sum_norm_sq_col_transpose_mul_pos {m ℓ 𝕜 : Type*} [RCLike 𝕜] [Fi
     by_contra! hzero; exact hcol_ne (funext fun i ↦ hzero i)
   exact Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
     ⟨i₀, Finset.mem_univ i₀, sq_pos_of_pos (norm_pos_iff.mpr hi₀)⟩
+
 /-- When `Bᴴ * B = 1`, `(Bᴴ * B) ⊙ (Cᴴ * Ωᵀᴴ * Ωᵀ * C)` collapses to the diagonal matrix of
 squared column norms of `Ωᵀ * C`. -/
 theorem conjTranspose_mul_self_hadamard_weighted_eq_diagonal {n m ℓ q 𝕜 : Type*} [RCLike 𝕜]
@@ -761,6 +802,7 @@ theorem conjTranspose_mul_self_hadamard_weighted_eq_diagonal {n m ℓ q 𝕜 : T
   rw [diag_apply, hdiag, Matrix.mul_apply, RCLike.ofReal_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [conjTranspose_apply, RCLike.star_def, RCLike.conj_mul, RCLike.ofReal_pow]
+
 /-- **Orthonormal-`B` specialization** (`Bᴴ * B = 1`, `Ω₁ = 1`): scales each contraction entry by
 `((∑ i, ‖(Ωᵀ * C) i j‖ ^ 2)⁻¹ : 𝕜)`. -/
 theorem weightedKhatriRaoOpt_one_left_of_conjTranspose_mul_self_eq_one {n m ℓ 𝕜 : Type*}
@@ -814,12 +856,14 @@ theorem exists_isEconomySVD_fin_two (𝕜 : Type*) [RCLike 𝕜] :
     · simp only [D, W, V, Matrix.mul_apply, Finset.univ_unique, Fin.default_eq_zero,
         Finset.sum_singleton, conjTranspose_apply, of_apply, RCLike.star_def]
       push_cast; simp only [map_div₀, map_ofNat]; norm_num
+
 /-- Negative `Fin 2` non-tautology witness for `EconomySVD.IsEconomySVD`. -/
 theorem exists_not_isEconomySVD_fin_two (𝕜 : Type*) [RCLike 𝕜] :
     ∃ (D : EconomySVD (Fin 2) (Fin 2) 2 𝕜) (A : Matrix (Fin 2) (Fin 2) 𝕜),
       D.Wᴴ * D.W = 1 ∧ D.Vᴴ * D.V = 1 ∧ A = D.eval ∧ ¬ D.IsEconomySVD A := by
   let D : EconomySVD (Fin 2) (Fin 2) 2 𝕜 := ⟨1, ![1, 0], 1⟩
   exact ⟨D, D.eval, by simp [D], by simp [D], rfl, fun h ↦ by have h1 := h.2.2.1 1; simp [D] at h1⟩
+
 /-- Positive `Fin 2` witness for Drmač's weighted Khatri–Rao Frobenius least-squares theorem. -/
 theorem weightedKhatriRaoOpt_witness_fin_two (𝕜 : Type*) [RCLike 𝕜] :
     let B : Matrix (Fin 2) (Fin 2) 𝕜 := 1
@@ -857,6 +901,7 @@ theorem weightedKhatriRaoOpt_witness_fin_two (𝕜 : Type*) [RCLike 𝕜] :
     rw [hopt]; intro h; have h1 := congrFun h 1; norm_num at h1
   exact ⟨hopt, lt_of_le_of_ne hle fun heq ↦ hne
     ((frobenius_norm_weightedKhatriRaoResidual_one_left_eq_iff X B C Ω hΩ hCB 0).mp heq.symm)⟩
+
 /-- Sharpness `Fin 2` witness: a zero column in `C` breaks injectivity and uniqueness. -/
 theorem weightedKhatriRao_nonunique_zero_col_fin_two (𝕜 : Type*) [RCLike 𝕜] :
     let I : Matrix (Fin 2) (Fin 2) 𝕜 := 1

@@ -48,32 +48,40 @@ section BasicConfig
 variable {V : Type*}
 /-- A configuration `η` is stable on `Λ` if no vertex in `Λ` holds an active particle. -/
 def IsStableOn (Λ : Finset V) (η : V → ARWState) : Prop := ∀ x ∈ Λ, ¬ (η x).IsActive
+
 /-- Unfolding characterization of `IsStableOn`. -/
 theorem isStableOn_iff (Λ : Finset V) (η : V → ARWState) :
     IsStableOn Λ η ↔ ∀ x ∈ Λ, ¬ (η x).IsActive := Iff.rfl
+
 /-- Restriction to `Λ` preserves stability on `Λ`. -/
 @[simp] theorem isStableOn_restrictConfig [DecidableEq V] (Λ : Finset V) (η : V → ARWState) :
     IsStableOn Λ (restrictConfig Λ η) ↔ IsStableOn Λ η := by
   constructor <;> intro h x hx <;> simpa [restrictConfig_apply, hx] using h x hx
+
 /-- On a stable configuration, `particleCount` equals `sleepCount` at every interior site. -/
 theorem particleCount_eq_sleepCount_of_isStableOn {Λ : Finset V} {η : V → ARWState}
     (hη : IsStableOn Λ η) {x : V} (hx : x ∈ Λ) : (η x).particleCount = (η x).sleepCount := by
   have hna := hη x hx; cases hs : η x with
   | zero | sleepy => rfl | active n => exact (hna (hs ▸ ARWState.isActive_active_prop n)).elim
+
 /-- Lift a particle-count profile `η₀ : V → ℕ` to an all-active `ARWState` configuration. -/
 def initConfig (η₀ : V → ℕ) : V → ARWState := fun x ↦ ARWState.ofNat (η₀ x)
 section InitAPI
 variable (η₀ : V → ℕ) (x : V)
 /-- Pointwise evaluation of `initConfig`. -/
 @[simp] theorem initConfig_apply : initConfig η₀ x = ARWState.ofNat (η₀ x) := rfl
+
 /-- The particle count of `initConfig η₀` at `x` is `η₀ x`. -/
 theorem particleCount_initConfig : (initConfig η₀ x).particleCount = η₀ x :=
   ARWState.particleCount_ofNat (η₀ x)
+
 /-- `initConfig η₀` has no sleeping particles at any site. -/
 theorem initConfig_ne_sleepy : initConfig η₀ x ≠ .sleepy := ARWState.ofNat_ne_sleepy (η₀ x)
+
 /-- The sleeping count of `initConfig η₀` is identically zero. -/
 theorem sleepCount_initConfig : (initConfig η₀ x).sleepCount = 0 := by
   cases h : η₀ x <;> simp [initConfig, h]
+
 /-- `initConfig η₀` is active at `x` if and only if `0 < η₀ x`. -/
 theorem initConfig_isActive_iff : (initConfig η₀ x).IsActive ↔ 0 < η₀ x :=
   ARWState.ofNat_isActive_iff (η₀ x)
@@ -83,6 +91,7 @@ theorem initConfig_mono {η₁ η₂ : V → ℕ} (h : η₁ ≤ η₂) : initCo
   have hx : η₁ x ≤ η₂ x := h x
   cases h₁ : η₁ x <;> cases h₂ : η₂ x <;>
     simp [initConfig, ARWState.le_iff_toOrdNat, h₁, h₂] <;> omega
+
 private theorem split_rightmost_mem {x : V} : ∀ {β : List V}, x ∈ β →
     ∃ β₁ β₂ : List V, β = β₁ ++ x :: β₂ ∧ x ∉ β₂
   | [], hx => nomatch hx
@@ -98,40 +107,51 @@ section Toppling
 variable {V : Type*} [DecidableEq V]
 /-- Flat odometer `u_α(x)` of a firing word `α : List V`, counting occurrences of `x` in `α`. -/
 def wordOdom (α : List V) (x : V) : ℕ := α.count x
+
 /-- Empty word has zero odometer everywhere. -/
 @[simp] theorem wordOdom_nil (x : V) : wordOdom ([] : List V) x = 0 := rfl
+
 /-- Prepending `y` increments `wordOdom` at `y` by `1` and leaves other sites unchanged. -/
 @[simp] theorem wordOdom_cons (y : V) (α : List V) (x : V) :
     wordOdom (y :: α) x = wordOdom α x + if y = x then 1 else 0 := by
   by_cases h : y = x <;> simp [wordOdom, h]
+
 /-- Concatenation adds flat odometers pointwise. -/
 @[simp] theorem wordOdom_append (β α : List V) (x : V) :
     wordOdom (β ++ α) x = wordOdom β x + wordOdom α x := List.count_append
+
 /-- Prepending `x` increments `wordOdom` at `x` by `1`. -/
 theorem wordOdom_cons_self (x : V) (α : List V) : wordOdom (x :: α) x = wordOdom α x + 1 := by simp
+
 /-- Prepending `y ≠ x` leaves `wordOdom` at `x` unchanged. -/
 theorem wordOdom_cons_of_ne {y x : V} (h : y ≠ x) (α : List V) :
     wordOdom (y :: α) x = wordOdom α x := by simp [h]
+
 /-- `wordOdom α x > 0` if and only if `x` occurs in `α`. -/
 theorem wordOdom_pos_iff (α : List V) (x : V) : 0 < wordOdom α x ↔ x ∈ α := List.count_pos_iff
+
 /-- `wordOdom α x = 0` if and only if `x` does not occur in `α`. -/
 theorem wordOdom_eq_zero_iff (α : List V) (x : V) : wordOdom α x = 0 ↔ x ∉ α := List.count_eq_zero
+
 /-- Killed finite-volume toppling from stack offsets `u₀` (right-to-left execution). -/
 def toppleOnFrom (Λ : Finset V) (ω : ARWStack V) (u₀ : V → ℕ) (η₀ : V → ARWState) :
     List V → V → ARWState
   | [] => restrictConfig Λ η₀
   | x :: α => restrictConfig Λ (applyInstr x
       (flatInstr (ω.move x) (ω.sleep x) (u₀ x + wordOdom α x)) (toppleOnFrom Λ ω u₀ η₀ α))
+
 /-- Legality predicate for `toppleOnFrom`: each fired site lies in `Λ` and is active. -/
 def IsLegalSeqFrom (Λ : Finset V) (ω : ARWStack V) (u₀ : V → ℕ) (η₀ : V → ARWState) :
     List V → Prop
   | [] => True
   | x :: α => IsLegalSeqFrom Λ ω u₀ η₀ α ∧ x ∈ Λ ∧ (toppleOnFrom Λ ω u₀ η₀ α x).IsActive
+
 /-- Finite-volume killed toppling `Φ_Λ(ω, η₀, α)` starting from zero stack offsets. -/
 def toppleOn (Λ : Finset V) (ω : ARWStack V) (η₀ : V → ARWState) : List V → V → ARWState
   | [] => restrictConfig Λ η₀
   | x :: α => restrictConfig Λ (applyInstr x
       (flatInstr (ω.move x) (ω.sleep x) (wordOdom α x)) (toppleOn Λ ω η₀ α))
+
 /-- A word `α` is legal on `Λ` from `(ω, η₀)` if each fired site lies in `Λ` and is active. -/
 def IsLegalSeq (Λ : Finset V) (ω : ARWStack V) (η₀ : V → ARWState) : List V → Prop
   | [] => True
@@ -140,77 +160,98 @@ section WordAPI
 variable (Λ : Finset V) (ω : ARWStack V) (u₀ : V → ℕ) (η₀ : V → ARWState)
 /-- Base case of `toppleOnFrom` on the empty word. -/
 @[simp] theorem toppleOnFrom_nil : toppleOnFrom Λ ω u₀ η₀ [] = restrictConfig Λ η₀ := rfl
+
 /-- Recursive step of `toppleOnFrom` on `x :: α`. -/
 @[simp] theorem toppleOnFrom_cons (x : V) (α : List V) :
     toppleOnFrom Λ ω u₀ η₀ (x :: α) = restrictConfig Λ (applyInstr x
       (flatInstr (ω.move x) (ω.sleep x) (u₀ x + wordOdom α x)) (toppleOnFrom Λ ω u₀ η₀ α)) := rfl
+
 private theorem toppleOnFrom_apply_of_notMem (α : List V) {z : V} (hz : z ∉ Λ) :
     toppleOnFrom Λ ω u₀ η₀ α z = .zero := by cases α <;> simp [restrictConfig_apply, hz]
+
 private theorem restrictConfig_toppleOnFrom (α : List V) :
     restrictConfig Λ (toppleOnFrom Λ ω u₀ η₀ α) = toppleOnFrom Λ ω u₀ η₀ α := by
   ext z; by_cases hz : z ∈ Λ <;> simp [restrictConfig_apply, hz, toppleOnFrom_apply_of_notMem]
+
 private theorem toppleOnFrom_restrictConfig : ∀ α : List V,
     toppleOnFrom Λ ω u₀ (restrictConfig Λ η₀) α = toppleOnFrom Λ ω u₀ η₀ α
   | [] => by ext z; by_cases hz : z ∈ Λ <;> simp [restrictConfig_apply, hz]
   | _ :: α => by simp [toppleOnFrom_restrictConfig α]
+
 /-- Empty word is always legal for `IsLegalSeqFrom`. -/
 @[simp] theorem isLegalSeqFrom_nil : IsLegalSeqFrom Λ ω u₀ η₀ [] := trivial
+
 /-- Legality characterization of `x :: α` for `IsLegalSeqFrom`. -/
 @[simp] theorem isLegalSeqFrom_cons (x : V) (α : List V) : IsLegalSeqFrom Λ ω u₀ η₀ (x :: α) ↔
     IsLegalSeqFrom Λ ω u₀ η₀ α ∧ x ∈ Λ ∧ (toppleOnFrom Λ ω u₀ η₀ α x).IsActive := Iff.rfl
+
 private theorem isLegalSeqFrom_restrictConfig (α : List V) :
     IsLegalSeqFrom Λ ω u₀ (restrictConfig Λ η₀) α ↔ IsLegalSeqFrom Λ ω u₀ η₀ α := by
   induction α with | nil => simp | cons _ _ ih => simp [ih, toppleOnFrom_restrictConfig]
+
 /-- Composition law for `toppleOnFrom`: executing `α` first and then `β`. -/
 theorem toppleOnFrom_append : ∀ β α : List V, toppleOnFrom Λ ω u₀ η₀ (β ++ α) =
     toppleOnFrom Λ ω (fun x ↦ u₀ x + wordOdom α x) (toppleOnFrom Λ ω u₀ η₀ α) β
   | [], α => (restrictConfig_toppleOnFrom Λ ω u₀ η₀ α).symm
   | y :: β, α => by simp only [List.cons_append, toppleOnFrom_cons, toppleOnFrom_append β α,
       wordOdom_append, Nat.add_comm (wordOdom β y), ← Nat.add_assoc]
+
 /-- Composition law for `IsLegalSeqFrom` across word concatenation. -/
 theorem isLegalSeqFrom_append (β α : List V) : IsLegalSeqFrom Λ ω u₀ η₀ (β ++ α) ↔
     IsLegalSeqFrom Λ ω u₀ η₀ α ∧
       IsLegalSeqFrom Λ ω (fun x ↦ u₀ x + wordOdom α x) (toppleOnFrom Λ ω u₀ η₀ α) β := by
   induction β with | nil => simp | cons _ _ ih => simp [ih, toppleOnFrom_append]; tauto
+
 /-- Base case of `toppleOn` on the empty word. -/
 @[simp] theorem toppleOn_nil : toppleOn Λ ω η₀ [] = restrictConfig Λ η₀ := rfl
+
 /-- Recursive step of `toppleOn` on `x :: α`. -/
 @[simp] theorem toppleOn_cons (x : V) (α : List V) : toppleOn Λ ω η₀ (x :: α) =
     restrictConfig Λ (applyInstr x (flatInstr (ω.move x) (ω.sleep x) (wordOdom α x))
       (toppleOn Λ ω η₀ α)) := rfl
+
 /-- `toppleOnFrom` with zero offsets equals `toppleOn`. -/
 @[simp] theorem toppleOnFrom_zero (α : List V) : toppleOnFrom Λ ω 0 η₀ α = toppleOn Λ ω η₀ α := by
   induction α with | nil => rfl | cons _ _ ih => simp [ih]
+
 /-- `toppleOn` vanishes outside `Λ`. -/
 @[simp] theorem toppleOn_apply_of_notMem (α : List V) {z : V} (hz : z ∉ Λ) :
     toppleOn Λ ω η₀ α z = .zero :=
   toppleOnFrom_zero Λ ω η₀ α ▸ toppleOnFrom_apply_of_notMem Λ ω 0 η₀ α hz
+
 /-- `toppleOn` is already supported on `Λ`. -/
 @[simp] theorem restrictConfig_toppleOn (α : List V) :
     restrictConfig Λ (toppleOn Λ ω η₀ α) = toppleOn Λ ω η₀ α :=
   toppleOnFrom_zero Λ ω η₀ α ▸ restrictConfig_toppleOnFrom Λ ω 0 η₀ α
+
 /-- Restricting the initial configuration to `Λ` does not affect `toppleOn`. -/
 @[simp] theorem toppleOn_restrictConfig (α : List V) :
     toppleOn Λ ω (restrictConfig Λ η₀) α = toppleOn Λ ω η₀ α := by
   simp only [← toppleOnFrom_zero, toppleOnFrom_restrictConfig]
+
 /-- The empty word is legal. -/
 @[simp] theorem isLegalSeq_nil : IsLegalSeq Λ ω η₀ [] := trivial
+
 /-- Legality characterization of `x :: α`. -/
 @[simp] theorem isLegalSeq_cons (x : V) (α : List V) : IsLegalSeq Λ ω η₀ (x :: α) ↔
     IsLegalSeq Λ ω η₀ α ∧ x ∈ Λ ∧ (toppleOn Λ ω η₀ α x).IsActive := Iff.rfl
+
 /-- `IsLegalSeqFrom` with zero offsets is equivalent to `IsLegalSeq`. -/
 @[simp] theorem isLegalSeqFrom_zero (α : List V) :
     IsLegalSeqFrom Λ ω 0 η₀ α ↔ IsLegalSeq Λ ω η₀ α := by
   induction α with | nil => simp | cons _ _ ih => simp [ih]
+
 /-- Restricting the initial configuration to `Λ` does not affect `IsLegalSeq`. -/
 @[simp] theorem isLegalSeq_restrictConfig (α : List V) :
     IsLegalSeq Λ ω (restrictConfig Λ η₀) α ↔ IsLegalSeq Λ ω η₀ α := by
   simp only [← isLegalSeqFrom_zero, isLegalSeqFrom_restrictConfig]
+
 /-- Composition law for `toppleOn`: executing `α` first and then `β`. -/
 theorem toppleOn_append (β α : List V) :
     toppleOn Λ ω η₀ (β ++ α) = toppleOnFrom Λ ω (wordOdom α) (toppleOn Λ ω η₀ α) β := by
   rw [← toppleOnFrom_zero, toppleOnFrom_append]
   simp only [Pi.zero_apply, zero_add, toppleOnFrom_zero]
+
 /-- Composition law for `IsLegalSeq` across word concatenation. -/
 theorem isLegalSeq_append (β α : List V) : IsLegalSeq Λ ω η₀ (β ++ α) ↔
     IsLegalSeq Λ ω η₀ α ∧ IsLegalSeqFrom Λ ω (wordOdom α) (toppleOn Λ ω η₀ α) β := by
@@ -222,24 +263,30 @@ theorem mem_of_isLegalSeq {Λ : Finset V} {ω : ARWStack V} {η₀ : V → ARWSt
     ∀ {α : List V}, IsLegalSeq Λ ω η₀ α → ∀ {x : V}, x ∈ α → x ∈ Λ
   | [], _, _, hx => nomatch hx
   | _ :: _, hα, _, hx => (List.mem_cons.mp hx).elim (· ▸ hα.2.1) (mem_of_isLegalSeq hα.1)
+
 /-- Outside `Λ`, every legal sequence has zero odometer. -/
 theorem wordOdom_eq_zero_of_notMem {Λ : Finset V} {ω : ARWStack V} {η₀ : V → ARWState}
     {α : List V} (hα : IsLegalSeq Λ ω η₀ α) {x : V} (hx : x ∉ Λ) : wordOdom α x = 0 :=
   (wordOdom_eq_zero_iff α x).mpr fun hmem ↦ hx (mem_of_isLegalSeq hα hmem)
+
 /-- The length of a legal sequence equals the sum of its odometers over `Λ`. -/
 theorem length_eq_sum_wordOdom_of_isLegalSeq {Λ : Finset V} {ω : ARWStack V} {η₀ : V → ARWState}
     {α : List V} (hα : IsLegalSeq Λ ω η₀ α) : α.length = ∑ x ∈ Λ, wordOdom α x := by
   induction α with | nil => simp | cons _ _ ih => simp [Finset.sum_add_distrib, hα.2.1, ih hα.1]
+
 /-- A firing word `α` is stabilizing on `Λ` if it is legal and leaves no active site in `Λ`. -/
 def IsStabilizingSeq (Λ : Finset V) (ω : ARWStack V) (η₀ : V → ARWState) (α : List V) : Prop :=
   IsLegalSeq Λ ω η₀ α ∧ IsStableOn Λ (toppleOn Λ ω η₀ α)
+
 /-- Definitional characterization of `IsStabilizingSeq`. -/
 @[simp] theorem isStabilizingSeq_iff (Λ : Finset V) (ω : ARWStack V) (η₀ : V → ARWState)
     (α : List V) :
     IsStabilizingSeq Λ ω η₀ α ↔ IsLegalSeq Λ ω η₀ α ∧ IsStableOn Λ (toppleOn Λ ω η₀ α) := Iff.rfl
+
 /-- `(ω, η₀)` stabilizes on `Λ` if there exists a stabilizing legal firing word. -/
 def StabilizesOn (Λ : Finset V) (ω : ARWStack V) (η₀ : V → ARWState) : Prop :=
   ∃ α : List V, IsStabilizingSeq Λ ω η₀ α
+
 /-- Definitional characterization of `StabilizesOn`. -/
 theorem stabilizesOn_iff (Λ : Finset V) (ω : ARWStack V) (η₀ : V → ARWState) :
     StabilizesOn Λ ω η₀ ↔ ∃ α : List V, IsStabilizingSeq Λ ω η₀ α := Iff.rfl
@@ -255,6 +302,7 @@ private theorem isActive_toppleOnFrom_of_notMem {ω : ARWStack V} {x : V} (hxΛ 
     rw [toppleOnFrom_cons, restrictConfig_apply, ite_eq_left hxΛ]
     exact isActive_applyInstr_of_ne (fun (h : y = x) ↦ hxβ (h ▸ List.mem_cons_self))
       (isActive_toppleOnFrom_of_notMem hxΛ hxact fun h ↦ hxβ (List.mem_cons_of_mem y h))
+
 private theorem toppleOnFrom_cons_comm_right {ω : ARWStack V} {x : V} (hxΛ : x ∈ Λ)
     (hxact : (restrictConfig Λ η₀ x).IsActive) {β : List V} (hxβ : x ∉ β)
     (hβ : IsLegalSeqFrom Λ ω u₀ η₀ β) :
@@ -280,6 +328,7 @@ private theorem toppleOnFrom_cons_comm_right {ω : ARWStack V} {x : V} (hxΛ : x
     exact ⟨by rw [hcomm, heqγ, List.cons_append, toppleOnFrom_cons,
       show wordOdom (γ ++ [x]) y = wordOdom γ y by simp [wordOdom_append, hxy.symm]],
       ⟨hlegγ, hyΛ, hyact'⟩⟩
+
 private theorem commute_mem_to_end {ω : ARWStack V} {x : V} (hxΛ : x ∈ Λ)
     (hxact : (restrictConfig Λ η₀ x).IsActive) {β : List V}
     (hβ : IsLegalSeqFrom Λ ω u₀ η₀ β) (hxβ : x ∈ β) :
@@ -295,6 +344,7 @@ private theorem commute_mem_to_end {ω : ARWStack V} {x : V} (hxΛ : x ∈ Λ)
                       exact ⟨hleg_swap, heq ▸ hfun ▸ hsplit.2⟩,
     by rw [List.append_assoc, toppleOnFrom_append Λ ω u₀ η₀ β₁ (β₂ ++ [x]), ← heq, ← hfun,
         ← toppleOnFrom_append], fun z ↦ by simp [wordOdom_append, wordOdom_cons]⟩
+
 private theorem isLegalSeqFrom_and_toppleOnFrom_mono (hΛ : Λ₁ ⊆ Λ₂) (ω : ARWStack V) (u₀ : V → ℕ)
     (hle : restrictConfig Λ₁ η₁ ≤ restrictConfig Λ₂ η₂) {α : List V}
     (hα : IsLegalSeqFrom Λ₁ ω u₀ η₁ α) :
@@ -305,18 +355,21 @@ private theorem isLegalSeqFrom_and_toppleOnFrom_mono (hΛ : Λ₁ ⊆ Λ₂) (ω
     rcases ih hα.1 with ⟨hα₂, hleα⟩
     exact ⟨⟨hα₂, hΛ hα.2.1, ARWState.IsActive.mono hα.2.2 (hleα _)⟩,
       restrictConfig_mono hΛ (applyInstr_mono _ hleα hα.2.2)⟩
+
 /-- Monotonicity of legality under enlarging the volume and initial configuration. -/
 theorem isLegalSeq_mono (hΛ : Λ₁ ⊆ Λ₂) (ω : ARWStack V)
     (hle : restrictConfig Λ₁ η₁ ≤ restrictConfig Λ₂ η₂) {α : List V}
     (hα : IsLegalSeq Λ₁ ω η₁ α) : IsLegalSeq Λ₂ ω η₂ α :=
   (isLegalSeqFrom_zero Λ₂ ω η₂ α).mp
     (isLegalSeqFrom_and_toppleOnFrom_mono hΛ ω 0 hle ((isLegalSeqFrom_zero Λ₁ ω η₁ α).mpr hα)).1
+
 /-- Volume and initial-state monotonicity of killed toppling configurations along legal words. -/
 theorem toppleOn_mono (hΛ : Λ₁ ⊆ Λ₂) (ω : ARWStack V)
     (hle : restrictConfig Λ₁ η₁ ≤ restrictConfig Λ₂ η₂) {α : List V}
     (hα : IsLegalSeq Λ₁ ω η₁ α) : toppleOn Λ₁ ω η₁ α ≤ toppleOn Λ₂ ω η₂ α := by
   simpa only [toppleOnFrom_zero] using
     (isLegalSeqFrom_and_toppleOnFrom_mono hΛ ω 0 hle ((isLegalSeqFrom_zero Λ₁ ω η₁ α).mpr hα)).2
+
 private theorem wordOdom_le_of_isLegalSeqFrom_of_isStableOn_sub (hΛ : Λ₁ ⊆ Λ₂) (ω : ARWStack V)
     {α : List V} :
     ∀ (u₀ : V → ℕ) (η₁ η₂ : V → ARWState) (β : List V),
@@ -404,6 +457,7 @@ theorem isActive_of_wordOdom_le_of_wordOdom_eq (hΛ : Λ₁ ⊆ Λ₂) (ω : ARW
   simpa only [toppleOnFrom_zero] using isActive_of_wordOdom_le_of_wordOdom_eq_from hΛ ω 0 η₁ η₂ β x
     hle ((isLegalSeqFrom_zero Λ₁ ω η₁ α).mpr hα) ((isLegalSeqFrom_zero Λ₂ ω η₂ β).mpr hβ) hod
     hxΛ₁ hxeq (by simpa only [toppleOnFrom_zero] using hxact)
+
 private theorem toppleOnFrom_eq_of_wordOdom_eq_aux (ω : ARWStack V) {α : List V} :
     ∀ (u₀ : V → ℕ) (η₀ : V → ARWState) (β : List V),
       IsLegalSeqFrom Λ ω u₀ η₀ α → IsLegalSeqFrom Λ ω u₀ η₀ β →
@@ -422,18 +476,21 @@ private theorem toppleOnFrom_eq_of_wordOdom_eq_aux (ω : ARWStack V) {α : List 
     have heq := ih (fun z ↦ u₀ z + wordOdom [x] z) (toppleOnFrom Λ ω u₀ η₀ [x]) γ hαs.2 hγs.2
       fun z ↦ by have h1 := hod z; have h2 := hγod z; simp only [wordOdom_append] at h1 h2; omega
     rw [toppleOnFrom_append, heq, ← toppleOnFrom_append, hγeq]
+
 /-- Abelian confluence: legal firing words with identical odometers yield equal configurations. -/
 theorem toppleOn_eq_of_wordOdom_eq {ω : ARWStack V} {α β : List V}
     (hα : IsLegalSeq Λ ω η₀ α) (hβ : IsLegalSeq Λ ω η₀ β)
     (hod : ∀ x, wordOdom α x = wordOdom β x) : toppleOn Λ ω η₀ α = toppleOn Λ ω η₀ β := by
   simpa only [toppleOnFrom_zero] using toppleOnFrom_eq_of_wordOdom_eq_aux ω 0 η₀ β
     ((isLegalSeqFrom_zero Λ ω η₀ α).mpr hα) ((isLegalSeqFrom_zero Λ ω η₀ β).mpr hβ) hod
+
 /-- Any two stabilizing legal sequences on `(Λ, ω, η₀)` have identical flat odometers. -/
 theorem wordOdom_eq_of_isStabilizingSeq {ω : ARWStack V} {α β : List V}
     (hα : IsStabilizingSeq Λ ω η₀ α) (hβ : IsStabilizingSeq Λ ω η₀ β) (x : V) :
     wordOdom α x = wordOdom β x := Nat.le_antisymm
   (wordOdom_le_of_isLegalSeq_of_isStabilizingSeq Finset.Subset.rfl ω le_rfl hα.1 hβ x)
   (wordOdom_le_of_isLegalSeq_of_isStabilizingSeq Finset.Subset.rfl ω le_rfl hβ.1 hα x)
+
 /-- Any two stabilizing legal sequences on `(Λ, ω, η₀)` produce the same terminal configuration. -/
 theorem toppleOn_eq_of_isStabilizingSeq {ω : ARWStack V} {α β : List V}
     (hα : IsStabilizingSeq Λ ω η₀ α) (hβ : IsStabilizingSeq Λ ω η₀ β) :
@@ -448,20 +505,25 @@ variable (Λ : Finset V) (η₀ : V → ARWState) (ω : ARWStack V)
 /-- Extended least-action flat odometer `U_Λ(η₀, ω, x) ∈ ℕ∞`. -/
 noncomputable def leastActionFlatOdometer (x : V) : ℕ∞ :=
   ⨆ (α : List V) (_ : IsLegalSeq Λ ω η₀ α), (wordOdom α x : ℕ∞)
+
 /-- Definitional expansion of `leastActionFlatOdometer`. -/
 theorem leastActionFlatOdometer_def (x : V) : leastActionFlatOdometer Λ η₀ ω x =
     ⨆ (α : List V) (_ : IsLegalSeq Λ ω η₀ α), (wordOdom α x : ℕ∞) := rfl
+
 /-- Extended least-action movement odometer `M_Λ(η₀, ω, x) ∈ ℕ∞`. -/
 noncomputable def leastActionMoveOdometer (x : V) : ℕ∞ :=
   ⨆ (α : List V) (_ : IsLegalSeq Λ ω η₀ α), (blockIndex (ω.sleep x) (wordOdom α x) : ℕ∞)
+
 /-- Definitional expansion of `leastActionMoveOdometer`. -/
 theorem leastActionMoveOdometer_def (x : V) : leastActionMoveOdometer Λ η₀ ω x =
     ⨆ (α : List V) (_ : IsLegalSeq Λ ω η₀ α),
       (blockIndex (ω.sleep x) (wordOdom α x) : ℕ∞) := rfl
+
 /-- Outside `Λ`, `leastActionFlatOdometer` vanishes. -/
 theorem leastActionFlatOdometer_eq_zero_of_notMem {x : V} (hx : x ∉ Λ) :
     leastActionFlatOdometer Λ η₀ ω x = 0 :=
   le_antisymm (iSup₂_le fun _ hα ↦ by rw [wordOdom_eq_zero_of_notMem hα hx]; exact le_rfl) bot_le
+
 /-- Outside `Λ`, `leastActionMoveOdometer` vanishes. -/
 theorem leastActionMoveOdometer_eq_zero_of_notMem {x : V} (hx : x ∉ Λ) :
     leastActionMoveOdometer Λ η₀ ω x = 0 :=
@@ -473,6 +535,7 @@ theorem leastActionFlatOdometer_mono {Λ₁ Λ₂ : Finset V} (hΛ : Λ₁ ⊆ �
     (hle : restrictConfig Λ₁ η₁ ≤ restrictConfig Λ₂ η₂) (ω : ARWStack V) (x : V) :
     leastActionFlatOdometer Λ₁ η₁ ω x ≤ leastActionFlatOdometer Λ₂ η₂ ω x :=
   iSup₂_le fun α hα ↦ le_iSup₂ (f := fun α _ ↦ (wordOdom α x : ℕ∞)) α (isLegalSeq_mono hΛ ω hle hα)
+
 /-- Monotonicity of `leastActionMoveOdometer` in volume and initial configuration. -/
 theorem leastActionMoveOdometer_mono {Λ₁ Λ₂ : Finset V} (hΛ : Λ₁ ⊆ Λ₂) {η₁ η₂ : V → ARWState}
     (hle : restrictConfig Λ₁ η₁ ≤ restrictConfig Λ₂ η₂) (ω : ARWStack V) (x : V) :
@@ -487,6 +550,7 @@ theorem leastActionFlatOdometer_eq_of_isStabilizingSeq (hβ : IsStabilizingSeq �
   le_antisymm (iSup₂_le fun _ hα ↦ ENat.natCast_le_natCast.mpr
       (wordOdom_le_of_isLegalSeq_of_isStabilizingSeq Finset.Subset.rfl ω le_rfl hα hβ x))
     (le_iSup₂ (f := fun α _ ↦ (wordOdom α x : ℕ∞)) β hβ.1)
+
 /-- On a stabilizing sequence `β`, `leastActionMoveOdometer` equals `blockIndex` of `wordOdom β`. -/
 theorem leastActionMoveOdometer_eq_of_isStabilizingSeq (hβ : IsStabilizingSeq Λ ω η₀ β) (x : V) :
     leastActionMoveOdometer Λ η₀ ω x = (blockIndex (ω.sleep x) (wordOdom β x) : ℕ∞) :=
@@ -517,6 +581,7 @@ theorem stabilizesOn_iff_forall_leastActionFlatOdometer_lt_top (Λ : Finset V) (
     · simp only [IsStableOn] at hstab; push Not at hstab; rcases hstab with ⟨x, hx, hact⟩
       have := hbd (x :: α) ⟨hα, hx, hact⟩
       exact ih (x :: α) ⟨hα, hx, hact⟩ (by simp only [List.length_cons] at this ⊢; omega)
+
 /-- Monotonicity of stabilization under shrinking the volume and initial configuration. -/
 theorem stabilizesOn_mono {Λ₁ Λ₂ : Finset V} (hΛ : Λ₁ ⊆ Λ₂) (ω : ARWStack V)
     {η₁ η₂ : V → ARWState} (hle : restrictConfig Λ₁ η₁ ≤ restrictConfig Λ₂ η₂)
@@ -532,54 +597,72 @@ section ExplicitObs
 variable (Λ : Finset V) (η₀ : V → ℕ) (ω : ARWStack V)
 /-- Finite part of the least-action flat odometer (`0` when `⊤`). -/
 noncomputable def flatOdometer (x : V) : ℕ := (leastActionFlatOdometer Λ (initConfig η₀) ω x).toNat
+
 /-- Definitional expansion of `flatOdometer`. -/
 theorem flatOdometer_def (x : V) :
     flatOdometer Λ η₀ ω x = (leastActionFlatOdometer Λ (initConfig η₀) ω x).toNat := rfl
+
 /-- Finite part of the least-action movement odometer (`0` when `⊤`). -/
 noncomputable def moveOdometer (x : V) : ℕ := (leastActionMoveOdometer Λ (initConfig η₀) ω x).toNat
+
 /-- Definitional expansion of `moveOdometer`. -/
 theorem moveOdometer_def (x : V) :
     moveOdometer Λ η₀ ω x = (leastActionMoveOdometer Λ (initConfig η₀) ω x).toNat := rfl
+
 /-- Common stabilized configuration on `Λ`, defaulting to `restrictConfig Λ (initConfig η₀)`. -/
 noncomputable def terminalConfig : V → ARWState :=
   @dite _ (StabilizesOn Λ ω (initConfig η₀)) (Classical.propDecidable _)
     (fun h ↦ toppleOn Λ ω (initConfig η₀) h.choose) (fun _ ↦ restrictConfig Λ (initConfig η₀))
+
 /-- Site-wise sleeping-particle indicator `S_x = 1_{η_Λ^∞(x) = sleepy} ∈ {0, 1}`. -/
 noncomputable def sleepField (x : V) : ℕ := (terminalConfig Λ η₀ ω x).sleepCount
+
 /-- Definitional expansion of `sleepField`. -/
 theorem sleepField_def (x : V) : sleepField Λ η₀ ω x = (terminalConfig Λ η₀ ω x).sleepCount := rfl
+
 /-- Total number of sleeping particles remaining in `Λ` in `terminalConfig`. -/
 noncomputable def totalSleepingCount : ℕ := ∑ x ∈ Λ, sleepField Λ η₀ ω x
+
 /-- Definitional expansion of `totalSleepingCount`. -/
 theorem totalSleepingCount_def : totalSleepingCount Λ η₀ ω = ∑ x ∈ Λ, sleepField Λ η₀ ω x := rfl
+
 /-- Total number of particles exiting `Λ` to site `z` (`0` for `z ∈ Λ`). -/
 noncomputable def exitCount (z : V) : ℕ :=
   if z ∈ Λ then 0 else ∑ y ∈ Λ, stepCount ω.move y z (moveOdometer Λ η₀ ω y)
+
 /-- Definitional expansion of `exitCount`. -/
 theorem exitCount_def (z : V) : exitCount Λ η₀ ω z =
     if z ∈ Λ then 0 else ∑ y ∈ Λ, stepCount ω.move y z (moveOdometer Λ η₀ ω y) := rfl
+
 /-- Outside `Λ`, `flatOdometer` vanishes. -/
 theorem flatOdometer_eq_zero_of_notMem {x : V} (hx : x ∉ Λ) : flatOdometer Λ η₀ ω x = 0 := by
   simp [flatOdometer, leastActionFlatOdometer_eq_zero_of_notMem Λ (initConfig η₀) ω hx]
+
 /-- Outside `Λ`, `moveOdometer` vanishes. -/
 theorem moveOdometer_eq_zero_of_notMem {x : V} (hx : x ∉ Λ) : moveOdometer Λ η₀ ω x = 0 := by
   simp [moveOdometer, leastActionMoveOdometer_eq_zero_of_notMem Λ (initConfig η₀) ω hx]
+
 /-- `terminalConfig` vanishes outside `Λ`. -/
 @[simp] theorem terminalConfig_apply_of_notMem {z : V} (hz : z ∉ Λ) :
     terminalConfig Λ η₀ ω z = .zero := by
   unfold terminalConfig; split_ifs <;>
     [exact toppleOn_apply_of_notMem _ _ _ _ hz; rw [restrictConfig_apply, ite_eq_right hz]]
+
 /-- Every site holds at most one sleeping particle in `terminalConfig`. -/
 theorem sleepField_le_one (x : V) : sleepField Λ η₀ ω x ≤ 1 := ARWState.sleepCount_le_one _
+
 /-- Outside `Λ`, `sleepField` vanishes. -/
 @[simp] theorem sleepField_eq_zero_of_notMem {x : V} (hx : x ∉ Λ) : sleepField Λ η₀ ω x = 0 := by
   simp [sleepField, terminalConfig_apply_of_notMem Λ η₀ ω hx]
+
 /-- Total sleeping count in `Λ` is bounded above by `Λ.card`. -/
 theorem totalSleepingCount_le_card : totalSleepingCount Λ η₀ ω ≤ Λ.card :=
   (Finset.sum_le_sum fun x _ ↦ sleepField_le_one Λ η₀ ω x).trans (by simp)
+
 /-- `exitCount` vanishes on interior sites `z ∈ Λ`. -/
 @[simp] theorem exitCount_of_mem {z : V} (hz : z ∈ Λ) : exitCount Λ η₀ ω z = 0 := by
   simp [exitCount, hz]
+
 /-- Evaluation of `exitCount` at exterior sites `z ∉ Λ`. -/
 theorem exitCount_of_notMem {z : V} (hz : z ∉ Λ) : exitCount Λ η₀ ω z =
     ∑ y ∈ Λ, stepCount ω.move y z (moveOdometer Λ η₀ ω y) := by simp [exitCount, hz]
@@ -590,40 +673,48 @@ variable {Λ : Finset V} {η₀ : V → ℕ} {ω : ARWStack V}
 theorem flatOdometer_eq_of_isStabilizingSeq {β : List V}
     (hβ : IsStabilizingSeq Λ ω (initConfig η₀) β) (x : V) : flatOdometer Λ η₀ ω x = wordOdom β x :=
   by simp [flatOdometer, leastActionFlatOdometer_eq_of_isStabilizingSeq hβ x]
+
 /-- On a stabilizing sequence `β`, `moveOdometer` equals `blockIndex` of `wordOdom β`. -/
 theorem moveOdometer_eq_of_isStabilizingSeq {β : List V}
     (hβ : IsStabilizingSeq Λ ω (initConfig η₀) β) (x : V) :
     moveOdometer Λ η₀ ω x = blockIndex (ω.sleep x) (wordOdom β x) := by
   simp [moveOdometer, leastActionMoveOdometer_eq_of_isStabilizingSeq hβ x]
+
 /-- Under stabilization, `moveOdometer` equals `blockIndex (ω.sleep x) (flatOdometer Λ η₀ ω x)`. -/
 theorem moveOdometer_eq_blockIndex_flatOdometer (hstab : StabilizesOn Λ ω (initConfig η₀))
     (x : V) : moveOdometer Λ η₀ ω x = blockIndex (ω.sleep x) (flatOdometer Λ η₀ ω x) := by
   rcases hstab with ⟨_, hβ⟩
   rw [moveOdometer_eq_of_isStabilizingSeq hβ, flatOdometer_eq_of_isStabilizingSeq hβ]
+
 /-- On any stabilizing sequence `β`, `terminalConfig` equals `toppleOn Λ ω (initConfig η₀) β`. -/
 theorem terminalConfig_eq_of_isStabilizingSeq {β : List V}
     (hβ : IsStabilizingSeq Λ ω (initConfig η₀) β) :
     terminalConfig Λ η₀ ω = toppleOn Λ ω (initConfig η₀) β := by
   have h : StabilizesOn Λ ω (initConfig η₀) := ⟨β, hβ⟩
   unfold terminalConfig; rw [dite_eq_left h]; exact toppleOn_eq_of_isStabilizingSeq h.choose_spec hβ
+
 /-- When `(ω, initConfig η₀)` does not stabilize, `terminalConfig` is `restrictConfig`. -/
 theorem terminalConfig_of_not_stabilizesOn (h : ¬ StabilizesOn Λ ω (initConfig η₀)) :
     terminalConfig Λ η₀ ω = restrictConfig Λ (initConfig η₀) := by
   unfold terminalConfig; rw [dite_eq_right h]
+
 /-- Under stabilization, `terminalConfig` is stable on `Λ`. -/
 theorem isStableOn_terminalConfig (hstab : StabilizesOn Λ ω (initConfig η₀)) :
     IsStableOn Λ (terminalConfig Λ η₀ ω) := by
   rcases hstab with ⟨_, hβ⟩; rw [terminalConfig_eq_of_isStabilizingSeq hβ]; exact hβ.2
+
 /-- On a stabilizing sequence `β`, `sleepField` equals the sleeping count after `β`. -/
 theorem sleepField_eq_of_isStabilizingSeq {β : List V}
     (hβ : IsStabilizingSeq Λ ω (initConfig η₀) β) (x : V) :
     sleepField Λ η₀ ω x = (toppleOn Λ ω (initConfig η₀) β x).sleepCount := by
   simp [sleepField, terminalConfig_eq_of_isStabilizingSeq hβ]
+
 /-- If `(ω, initConfig η₀)` does not stabilize on `Λ`, then `sleepField` vanishes everywhere. -/
 theorem sleepField_of_not_stabilizesOn (h : ¬ StabilizesOn Λ ω (initConfig η₀)) (x : V) :
     sleepField Λ η₀ ω x = 0 := by
   unfold sleepField; rw [terminalConfig_of_not_stabilizesOn h, restrictConfig_apply]
   split_ifs <;> [exact sleepCount_initConfig η₀ x; rfl]
+
 /-- If `(ω, initConfig η₀)` does not stabilize on `Λ`, `totalSleepingCount` is `0`. -/
 theorem totalSleepingCount_of_not_stabilizesOn (h : ¬ StabilizesOn Λ ω (initConfig η₀)) :
     totalSleepingCount Λ η₀ ω = 0 := by simp [totalSleepingCount, sleepField_of_not_stabilizesOn h]
@@ -683,6 +774,7 @@ private theorem state_sleep_invariants {α} (hα : IsLegalSeq Λ ω (initConfig 
             rw [ARWState.particleCount_addActive]
             exact hp.elim (fun h ↦ by simp [h]) fun _ ↦ by omega
           · rw [moveTrans_apply_of_ne (Ne.symm hyx) hwx]; exact hp
+
 /-- At `particleCount = 1`, site `x` is `.sleepy` iff its last instruction was `.sleep`. -/
 theorem toppleOn_eq_sleepy_iff_of_particleCount_eq_one {α : List V}
     (hα : IsLegalSeq Λ ω (initConfig η₀) α) {x : V}
@@ -691,6 +783,7 @@ theorem toppleOn_eq_sleepy_iff_of_particleCount_eq_one {α : List V}
       0 < wordOdom α x ∧ flatInstr (ω.move x) (ω.sleep x) (wordOdom α x - 1) = .sleep :=
   ⟨(state_sleep_invariants hα x).1,
     fun h ↦ ((state_sleep_invariants hα x).2 h).elim id fun _ ↦ by omega⟩
+
 /-- Unconditional sleep domination: `sleepField` is bounded by `sleepInd` at `moveOdometer`. -/
 theorem sleepField_le_sleepInd (Λ : Finset V) (η₀ : V → ℕ) (ω : ARWStack V) (x : V) :
     sleepField Λ η₀ ω x ≤ sleepInd ω.sleep x (moveOdometer Λ η₀ ω x) := by
@@ -705,6 +798,7 @@ theorem sleepField_le_sleepInd (Λ : Finset V) (η₀ : V → ℕ) (ω : ARWStac
       rw [← Nat.sub_add_cancel hpos, blockIndex_succ_of_flatInstr_sleep hsl,
         sleepInd_eq_one_of_flatInstr_sleep hsl]; exact le_rfl
   · rw [sleepField_of_not_stabilizesOn hs x]; exact Nat.zero_le _
+
 /-- Site-wise mass balance along any legal firing word `α` on `Λ` starting from `initConfig η₀`. -/
 theorem particleCount_toppleOn_mass_balance {α : List V} (hα : IsLegalSeq Λ ω (initConfig η₀) α)
     {x : V} (hx : x ∈ Λ) :
@@ -748,6 +842,7 @@ theorem particleCount_toppleOn_mass_balance {α : List V} (hα : IsLegalSeq Λ �
           moveTrans_apply_target (Ne.symm hwx), ARWState.particleCount_addActive]; omega
       · rw [wordOdom_cons_of_ne (Ne.symm hwx), ite_eq_right hvx,
           moveTrans_apply_of_ne hwx (Ne.symm hvx)]; omega
+
 /-- If `ξ y k ≠ x` for all `k < m`, then `stepCount ξ y x m = 0`. -/
 theorem stepCount_eq_zero_of_forall_ne (ξ : V → ℕ → V) {y x : V} : ∀ {m : ℕ},
     (∀ k < m, ξ y k ≠ x) → stepCount ξ y x m = 0
@@ -755,12 +850,14 @@ theorem stepCount_eq_zero_of_forall_ne (ξ : V → ℕ → V) {y x : V} : ∀ {m
   | m + 1, h => by rw [stepCount_succ,
       stepCount_eq_zero_of_forall_ne ξ fun k hk ↦ h k (Nat.lt_succ_of_lt hk),
       ite_eq_right (h m (Nat.lt_succ_self m))]
+
 private theorem sum_stepCount_le (ξ : V → ℕ → V) (y : V) (s : Finset V) :
     ∀ m, ∑ v ∈ s, stepCount ξ y v m ≤ m
   | 0 => by simp
   | m + 1 => by
     have := sum_stepCount_le ξ y s m
     simp_rw [stepCount_succ, Finset.sum_add_distrib, Finset.sum_ite_eq]; split_ifs <;> omega
+
 /-- Unfiltered site-wise mass balance at stabilization for every interior site `x ∈ Λ`. -/
 theorem mass_balance_interior_unfiltered (hstab : StabilizesOn Λ ω (initConfig η₀)) {x : V}
     (hx : x ∈ Λ) : η₀ x + ∑ y ∈ Λ, stepCount ω.move y x (moveOdometer Λ η₀ ω y) =
@@ -769,6 +866,7 @@ theorem mass_balance_interior_unfiltered (hstab : StabilizesOn Λ ω (initConfig
   have hpc := particleCount_eq_sleepCount_of_isStableOn hβ.2 hx
   rw [← sleepField_eq_of_isStabilizingSeq hβ x] at hpc
   simp_rw [moveOdometer_eq_of_isStabilizingSeq hβ]; omega
+
 /-- Interior site-wise mass balance under neighbor-restricted moves at stabilization. -/
 theorem mass_balance_interior {adj : V → Finset V} (hstab : StabilizesOn Λ ω (initConfig η₀))
     (hadj : ∀ y ∈ Λ, ∀ k, ω.move y k ∈ adj y) {x : V} (hx : x ∈ Λ) :
@@ -780,11 +878,13 @@ theorem mass_balance_interior {adj : V → Finset V} (hstab : StabilizesOn Λ ω
       stepCount_eq_zero_of_forall_ne ω.move fun k _ heq ↦
         (by simpa [hyΛ] using hnot : x ∉ adj y) (heq ▸ hadj y hyΛ k)
   rw [hflt]; exact mass_balance_interior_unfiltered hstab hx
+
 private theorem sum_mass_balance_interior (hstab : StabilizesOn Λ ω (initConfig η₀)) :
     (∑ x ∈ Λ, η₀ x) + ∑ x ∈ Λ, ∑ y ∈ Λ, stepCount ω.move y x (moveOdometer Λ η₀ ω y) =
       (∑ x ∈ Λ, moveOdometer Λ η₀ ω x) + totalSleepingCount Λ η₀ ω := by
   rw [← Finset.sum_add_distrib, Finset.sum_congr rfl fun x hx ↦
     mass_balance_interior_unfiltered hstab hx, Finset.sum_add_distrib]; rfl
+
 /-- Global particle conservation: sleeping particles plus boundary exits equal initial count. -/
 theorem global_particle_conservation {adj : V → Finset V}
     (hstab : StabilizesOn Λ ω (initConfig η₀)) (hadj : ∀ y ∈ Λ, ∀ k, ω.move y k ∈ adj y) :
@@ -802,6 +902,7 @@ theorem global_particle_conservation {adj : V → Finset V}
         Finset.mem_union_left _ h else
         Finset.mem_union_right _ (mem_outerBoundary.mpr ⟨h, y, hyΛ, hadj y hyΛ k⟩)
   omega
+
 /-- Under stabilization, particles exiting `Λ` to any site `z` are at most `∑ x ∈ Λ, η₀ x`. -/
 theorem exitCount_le_sum_init (hstab : StabilizesOn Λ ω (initConfig η₀)) (z : V) :
     exitCount Λ η₀ ω z ≤ ∑ x ∈ Λ, η₀ x := by
@@ -827,6 +928,7 @@ theorem toppleOnFrom_blockStart_eq_shiftStack : ∀ β : List V, toppleOnFrom Λ
   | _ :: β => by
     simp only [toppleOnFrom_cons, toppleOn_cons, toppleOnFrom_blockStart_eq_shiftStack β]
     rw [flatInstr_shift]; rfl
+
 /-- Legality from offset `blockStart (ω.sleep x) (m x)` equals legality on `shiftStack m ω`. -/
 theorem isLegalSeqFrom_blockStart_iff_shiftStack (β : List V) : IsLegalSeqFrom Λ ω
     (fun x ↦ blockStart (ω.sleep x) (m x)) η β ↔ IsLegalSeq Λ (shiftStack m ω) η β := by
@@ -846,6 +948,7 @@ private theorem append_shiftStack_bridge (β : List V) :
       toppleOn_restrictConfig],
     by rw [isLegalSeq_append, hfun, hη₁, isLegalSeqFrom_blockStart_iff_shiftStack,
         isLegalSeq_restrictConfig]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨hα, h⟩⟩⟩
+
 /-- Shift-stack invariance of stabilization under a legal complete-block prefix. -/
 theorem stabilizesOn_iff_shiftStack :
     StabilizesOn Λ ω (initConfig η₀) ↔ StabilizesOn Λ (shiftStack m ω) (initConfig η₁) := by
@@ -857,6 +960,7 @@ theorem stabilizesOn_iff_shiftStack :
     simp only [wordOdom_append] at hle; exact ENat.natCast_le_natCast.mpr (by omega)
   · have hbr := append_shiftStack_bridge hα hm hη₁ β
     exact ⟨β ++ α, hbr.2.mpr hβ.1, by rw [hbr.1]; exact hβ.2⟩
+
 /-- Shift-stack invariance of `terminalConfig` under stabilization. -/
 theorem terminalConfig_shiftStack_eq (hstab : StabilizesOn Λ ω (initConfig η₀)) :
     terminalConfig Λ η₀ ω = terminalConfig Λ η₁ (shiftStack m ω) := by
@@ -864,6 +968,7 @@ theorem terminalConfig_shiftStack_eq (hstab : StabilizesOn Λ ω (initConfig η�
   have hbr := append_shiftStack_bridge hα hm hη₁ β
   rw [terminalConfig_eq_of_isStabilizingSeq ⟨hbr.2.mpr hβ.1, by rw [hbr.1]; exact hβ.2⟩,
     terminalConfig_eq_of_isStabilizingSeq hβ, hbr.1]
+
 /-- Unconditional shift-stack invariance of `sleepField`. -/
 theorem sleepField_shiftStack_eq (x : V) :
     sleepField Λ η₀ ω x = sleepField Λ η₁ (shiftStack m ω) x := by
@@ -872,10 +977,12 @@ theorem sleepField_shiftStack_eq (x : V) :
   · simp only [sleepField, terminalConfig_shiftStack_eq hα hm hη₁ hs]
   · rw [sleepField_of_not_stabilizesOn hs x,
       sleepField_of_not_stabilizesOn (mt (stabilizesOn_iff_shiftStack hα hm hη₁).mpr hs) x]
+
 /-- Unconditional shift-stack invariance of `totalSleepingCount`. -/
 theorem totalSleepingCount_shiftStack_eq :
     totalSleepingCount Λ η₀ ω = totalSleepingCount Λ η₁ (shiftStack m ω) :=
   Finset.sum_congr rfl fun x _ ↦ sleepField_shiftStack_eq hα hm hη₁ x
+
 /-- Shift-stack additivity of `flatOdometer` under stabilization. -/
 theorem flatOdometer_shiftStack_eq (hstab : StabilizesOn Λ ω (initConfig η₀)) (x : V) :
     flatOdometer Λ η₀ ω x =
@@ -884,6 +991,7 @@ theorem flatOdometer_shiftStack_eq (hstab : StabilizesOn Λ ω (initConfig η₀
   have hbr := append_shiftStack_bridge hα hm hη₁ β
   rw [flatOdometer_eq_of_isStabilizingSeq ⟨hbr.2.mpr hβ.1, by rw [hbr.1]; exact hβ.2⟩ x,
     flatOdometer_eq_of_isStabilizingSeq hβ x, wordOdom_append, hm x, Nat.add_comm]
+
 /-- Shift-stack additivity of `moveOdometer` under stabilization. -/
 theorem moveOdometer_shiftStack_eq (hstab : StabilizesOn Λ ω (initConfig η₀)) (x : V) :
     moveOdometer Λ η₀ ω x = m x + moveOdometer Λ η₁ (shiftStack m ω) x := by
@@ -930,6 +1038,7 @@ theorem exists_nontrivial_arw_stabilizing_witness :
   refine ⟨Λ, ω, η₀, [0, 0], hstab, by rw [flatOdometer_eq_of_isStabilizingSeq hstab 0]; decide, hmo,
     by simp [totalSleepingCount, Λ, sleepField_eq_of_isStabilizingSeq hstab 0, ht2],
     by rw [exitCount_of_notMem Λ η₀ ω (by decide)]; simp [Λ, hmo, stepCount_succ, ω]⟩
+
 /-- Negative witness on `Fin 2`: a particle bouncing between `0` and `1` without sleeps diverges. -/
 theorem exists_not_stabilizesOn_witness :
     ∃ (Λ : Finset (Fin 2)) (ω : ARWStack (Fin 2)) (η₀ : Fin 2 → ARWState),

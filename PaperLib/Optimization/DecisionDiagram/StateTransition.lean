@@ -62,8 +62,10 @@ variable {n : ℕ}
 /-- Embeds a Boolean action vector `b : Fin n → Bool` (`false` = `0`, `true` = `1`) as a real
 binary vector in `{0, 1}^n ⊆ ℝ^n`. -/
 def bitsToRealVec (b : Fin n → Bool) : Fin n → ℝ := fun i ↦ if b i then 1 else 0
+
 lemma bitsToRealVec_def (b : Fin n → Bool) :
     bitsToRealVec b = fun i ↦ if b i then 1 else 0 := rfl
+
 @[simp, grind =] lemma bitsToRealVec_apply (b : Fin n → Bool) (i : Fin n) :
     bitsToRealVec b i = if b i then 1 else 0 := rfl
 
@@ -207,8 +209,10 @@ theorem isSuffixFeasibleFrom_stateAt_iff (R : RecursiveFormulation n σ) (k : Fi
 /-- Full trajectory feasibility of `b : Fin n → Bool` from `(0, R.initState)`. -/
 @[expose] def IsFeasibleBits (R : RecursiveFormulation n σ) (b : Fin n → Bool) : Prop :=
   R.IsSuffixFeasibleFrom 0 R.initState b
+
 lemma isFeasibleBits_def (R : RecursiveFormulation n σ) (b : Fin n → Bool) :
     R.IsFeasibleBits b = R.IsSuffixFeasibleFrom 0 R.initState b := rfl
+
 @[grind =] lemma isFeasibleBits_iff (R : RecursiveFormulation n σ) (b : Fin n → Bool) :
     R.IsFeasibleBits b ↔ R.IsSuffixFeasibleFrom 0 R.initState b := Iff.rfl
 
@@ -222,10 +226,13 @@ theorem isFeasibleBits_iff_forall (R : RecursiveFormulation n σ) (b : Fin n →
 /-- Binary solution set `Sol(R) ⊆ {0, 1}^n ⊆ ℝ^n` encoded by feasible trajectories of `R`. -/
 @[expose] def solutionSet (R : RecursiveFormulation n σ) : Set (Fin n → ℝ) :=
   {y | ∃ b : Fin n → Bool, R.IsFeasibleBits b ∧ y = bitsToRealVec b}
+
 lemma solutionSet_def (R : RecursiveFormulation n σ) :
     R.solutionSet = {y | ∃ b : Fin n → Bool, R.IsFeasibleBits b ∧ y = bitsToRealVec b} := rfl
+
 @[simp, grind =] lemma mem_solutionSet_iff {R : RecursiveFormulation n σ} {y : Fin n → ℝ} :
     y ∈ R.solutionSet ↔ ∃ b : Fin n → Bool, R.IsFeasibleBits b ∧ y = bitsToRealVec b := Iff.rfl
+
 @[grind =] lemma bitsToRealVec_mem_solutionSet_iff {R : RecursiveFormulation n σ}
     {b : Fin n → Bool} : bitsToRealVec b ∈ R.solutionSet ↔ R.IsFeasibleBits b := by
   simp only [mem_solutionSet_iff, bitsToRealVec_inj, exists_eq_right']
@@ -285,10 +292,12 @@ suffix-feasible from `(k, s)` remains suffix-feasible from `(k, merge M)`. -/
   ∀ (k : Fin (n + 1)) (M : Finset σ), M.Nonempty →
     ∀ s ∈ M, ∀ b : Fin n → Bool,
       R.IsSuffixFeasibleFrom k s b → R.IsSuffixFeasibleFrom k (merge M) b
+
 lemma isCompletionRelaxingMerge_def (R : RecursiveFormulation n σ) (merge : Finset σ → σ) :
     IsCompletionRelaxingMerge R merge = (∀ (k : Fin (n + 1)) (M : Finset σ), M.Nonempty →
       ∀ s ∈ M, ∀ b : Fin n → Bool,
         R.IsSuffixFeasibleFrom k s b → R.IsSuffixFeasibleFrom k (merge M) b) := rfl
+
 lemma isCompletionRelaxingMerge_iff {R : RecursiveFormulation n σ}
     {merge : Finset σ → σ} : IsCompletionRelaxingMerge R merge ↔
       ∀ (k : Fin (n + 1)) (M : Finset σ), M.Nonempty → ∀ s ∈ M, ∀ b : Fin n → Bool,
@@ -301,10 +310,12 @@ suffix-feasible from `(k, merge M)` is suffix-feasible from every `s ∈ M`. -/
     (merge : Finset σ → σ) : Prop :=
   ∀ (k : Fin (n + 1)) (M : Finset σ), M.Nonempty → ∀ b : Fin n → Bool,
     R.IsSuffixFeasibleFrom k (merge M) b → ∀ s ∈ M, R.IsSuffixFeasibleFrom k s b
+
 lemma isCompletionRestrictingMerge_def (R : RecursiveFormulation n σ) (merge : Finset σ → σ) :
     IsCompletionRestrictingMerge R merge = (∀ (k : Fin (n + 1)) (M : Finset σ), M.Nonempty →
       ∀ b : Fin n → Bool,
         R.IsSuffixFeasibleFrom k (merge M) b → ∀ s ∈ M, R.IsSuffixFeasibleFrom k s b) := rfl
+
 lemma isCompletionRestrictingMerge_iff {R : RecursiveFormulation n σ}
     {merge : Finset σ → σ} : IsCompletionRestrictingMerge R merge ↔
       ∀ (k : Fin (n + 1)) (M : Finset σ), M.Nonempty → ∀ b : Fin n → Bool,
@@ -338,12 +349,14 @@ distinct cells admit a pair of elements at distance strictly greater than `Q`. -
   (∀ C ∈ parts, C.Nonempty) ∧ (∀ C₁ ∈ parts, ∀ C₂ ∈ parts, C₁ ≠ C₂ → Disjoint C₁ C₂) ∧
     parts.biUnion id = S ∧ (∀ C ∈ parts, ∀ u ∈ C, ∀ v ∈ C, distFn u v ≤ Q) ∧
     (∀ C₁ ∈ parts, ∀ C₂ ∈ parts, C₁ ≠ C₂ → ∃ u ∈ C₁, ∃ v ∈ C₂, Q < distFn u v)
+
 lemma isMaximalBoundedPartition_def {α : Type*} [DecidableEq α] (distFn : α → α → ℝ) (Q : ℝ)
     (S : Finset α) (parts : Finset (Finset α)) :
     IsMaximalBoundedPartition distFn Q S parts =
       ((∀ C ∈ parts, C.Nonempty) ∧ (∀ C₁ ∈ parts, ∀ C₂ ∈ parts, C₁ ≠ C₂ → Disjoint C₁ C₂) ∧
         parts.biUnion id = S ∧ (∀ C ∈ parts, ∀ u ∈ C, ∀ v ∈ C, distFn u v ≤ Q) ∧
         (∀ C₁ ∈ parts, ∀ C₂ ∈ parts, C₁ ≠ C₂ → ∃ u ∈ C₁, ∃ v ∈ C₂, Q < distFn u v)) := rfl
+
 lemma isMaximalBoundedPartition_iff {α : Type*} [DecidableEq α]
     {distFn : α → α → ℝ} {Q : ℝ} {S : Finset α} {parts : Finset (Finset α)} :
     IsMaximalBoundedPartition distFn Q S parts ↔
@@ -380,8 +393,10 @@ variable {n : ℕ} {σ : Type u} [DecidableEq σ]
 generated at stage `i : Fin n` from active layer states `S : Finset σ`. -/
 @[expose] def rawNextStates (R : RecursiveFormulation n σ) (i : Fin n) (S : Finset σ) : Finset σ :=
   S.biUnion fun s ↦ (R.feasibleActions i s).image (R.transition i s)
+
 lemma rawNextStates_def (R : RecursiveFormulation n σ) (i : Fin n) (S : Finset σ) :
     R.rawNextStates i S = S.biUnion fun s ↦ (R.feasibleActions i s).image (R.transition i s) := rfl
+
 @[simp, grind =] lemma mem_rawNextStates_iff {R : RecursiveFormulation n σ} {i : Fin n}
     {S : Finset σ} {t : σ} : t ∈ R.rawNextStates i S ↔
       ∃ s ∈ S, ∃ b ∈ R.feasibleActions i s, R.transition i s b = t := by
@@ -389,15 +404,18 @@ lemma rawNextStates_def (R : RecursiveFormulation n σ) (i : Fin n) (S : Finset 
 
 private def padStateSet (S : Finset σ) : Finset (Option σ) :=
   if S.Nonempty then S.image some else {none}
+
 private lemma padStateSet_nonempty (S : Finset σ) : (padStateSet S).Nonempty := by
   dsimp [padStateSet]; split_ifs with hS
   · exact hS.image some
   · exact Finset.singleton_nonempty none
+
 private lemma some_mem_padStateSet_iff {S : Finset σ} {s : σ} :
     some s ∈ padStateSet S ↔ s ∈ S := by
   dsimp [padStateSet]; split_ifs with hS
   · simp only [Finset.mem_image, Option.some.injEq, exists_eq_right]
   · simp only [Finset.mem_singleton, reduceCtorEq, false_iff]; exact fun hs ↦ hS ⟨s, hs⟩
+
 private lemma card_padStateSet_le {S : Finset σ} {W : ℕ} (hW : 1 ≤ W) (hCard : S.card ≤ W) :
     (padStateSet S).card ≤ W := by
   dsimp [padStateSet]; split_ifs with hS

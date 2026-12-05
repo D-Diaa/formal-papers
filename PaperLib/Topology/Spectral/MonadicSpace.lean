@@ -398,6 +398,7 @@ instance instHomeomorphClass : HomeomorphClass (MonadicRelHomeomorph X Y) X Y wh
 
 /-- Coercing `e.toHomeomorph` to `X → Y` agrees with `e`. -/
 @[simp] lemma coe_toHomeomorph (e : MonadicRelHomeomorph X Y) : (e.toHomeomorph : X → Y) = e := rfl
+
 /-- Evaluating `e.toHomeomorph` at `x` agrees with `e x`. -/
 @[simp] lemma toHomeomorph_apply (e : MonadicRelHomeomorph X Y) (x : X) :
     e.toHomeomorph x = e x := rfl
@@ -416,8 +417,10 @@ def refl : MonadicRelHomeomorph X X :=
 
 /-- Definitional expansion of `MonadicRelHomeomorph.refl`. -/
 lemma refl_def : refl X = { toHomeomorph := Homeomorph.refl X, map_rel_iff' := Iff.rfl } := rfl
+
 /-- Evaluating `MonadicRelHomeomorph.refl X` at `x` returns `x`. -/
 @[simp] lemma refl_apply (x : X) : refl X x = x := rfl
+
 /-- The underlying `Homeomorph` of `MonadicRelHomeomorph.refl X` is `Homeomorph.refl X`. -/
 @[simp] lemma toHomeomorph_refl : (refl X).toHomeomorph = Homeomorph.refl X := rfl
 
@@ -432,13 +435,17 @@ def symm (e : MonadicRelHomeomorph X Y) : MonadicRelHomeomorph Y X where
 /-- Applying `e` to `e.symm y` returns `y`. -/
 @[simp] lemma apply_symm_apply (e : MonadicRelHomeomorph X Y) (y : Y) : e (e.symm y) = y :=
   e.toHomeomorph.apply_symm_apply y
+
 /-- Applying `e.symm` to `e x` returns `x`. -/
 @[simp] lemma symm_apply_apply (e : MonadicRelHomeomorph X Y) (x : X) : e.symm (e x) = x :=
   e.toHomeomorph.symm_apply_apply x
+
 /-- Double inverse of a `MonadicRelHomeomorph` returns the original homeomorphism. -/
 @[simp] lemma symm_symm (e : MonadicRelHomeomorph X Y) : e.symm.symm = e := rfl
+
 /-- The inverse of `MonadicRelHomeomorph.refl X` is `refl X`. -/
 @[simp] lemma symm_refl : (refl X).symm = refl X := rfl
+
 /-- Taking `.symm` commutes with `.toHomeomorph`. -/
 @[simp] lemma toHomeomorph_symm (e : MonadicRelHomeomorph X Y) :
     e.symm.toHomeomorph = e.toHomeomorph.symm := rfl
@@ -452,19 +459,25 @@ def trans (e₁ : MonadicRelHomeomorph X Y) (e₂ : MonadicRelHomeomorph Y Z) :
 /-- Evaluating `e₁.trans e₂` at `x` returns `e₂ (e₁ x)`. -/
 @[simp] lemma trans_apply (e₁ : MonadicRelHomeomorph X Y) (e₂ : MonadicRelHomeomorph Y Z) (x : X) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 /-- Taking `.trans` commutes with `.toHomeomorph`. -/
 @[simp] lemma toHomeomorph_trans (e₁ : MonadicRelHomeomorph X Y) (e₂ : MonadicRelHomeomorph Y Z) :
     (e₁.trans e₂).toHomeomorph = e₁.toHomeomorph.trans e₂.toHomeomorph := rfl
+
 /-- Evaluating `(e₁.trans e₂).symm` at `z` returns `e₁.symm (e₂.symm z)`. -/
 @[simp] lemma symm_trans_apply (e₁ : MonadicRelHomeomorph X Y) (e₂ : MonadicRelHomeomorph Y Z)
     (z : Z) : (e₁.trans e₂).symm z = e₁.symm (e₂.symm z) := rfl
+
 /-- Left identity law for `MonadicRelHomeomorph.trans`. -/
 @[simp] lemma refl_trans (e : MonadicRelHomeomorph X Y) : (refl X).trans e = e := ext fun _ ↦ rfl
+
 /-- Right identity law for `MonadicRelHomeomorph.trans`. -/
 @[simp] lemma trans_refl (e : MonadicRelHomeomorph X Y) : e.trans (refl Y) = e := ext fun _ ↦ rfl
+
 /-- Composing `e` with `e.symm` gives `MonadicRelHomeomorph.refl X`. -/
 @[simp] lemma self_trans_symm (e : MonadicRelHomeomorph X Y) : e.trans e.symm = refl X :=
   ext e.symm_apply_apply
+
 /-- Composing `e.symm` with `e` gives `MonadicRelHomeomorph.refl Y`. -/
 @[simp] lemma symm_trans_self (e : MonadicRelHomeomorph X Y) : e.symm.trans e = refl Y :=
   ext e.apply_symm_apply
@@ -573,6 +586,7 @@ instance instFunLike : FunLike (MonadicUVMap X Y) X Y where
 
 /-- Construct a bundled `MonadicUVMap` from $f : X \to Y$ and `IsMonadicUVMap f`. -/
 def mk (f : X → Y) (hf : IsMonadicUVMap f) : MonadicUVMap X Y := ⟨f, hf⟩
+
 /-- Definitional expansion of `MonadicUVMap.mk`. -/
 lemma mk_def (f : X → Y) (hf : IsMonadicUVMap f) : mk f hf = ⟨f, hf⟩ := rfl
 
@@ -581,22 +595,28 @@ lemma mk_def (f : X → Y) (hf : IsMonadicUVMap f) : mk f hf = ⟨f, hf⟩ := rf
 
 /-- Coercing `MonadicUVMap.mk f hf` to `X → Y` returns `f`. -/
 @[simp] lemma coe_mk (f : X → Y) (hf : IsMonadicUVMap f) : (mk f hf : X → Y) = f := rfl
+
 /-- Evaluating `MonadicUVMap.mk f hf` at `x` returns `f x`. -/
 @[simp, grind =] lemma mk_apply (f : X → Y) (hf : IsMonadicUVMap f) (x : X) : mk f hf x = f x := rfl
 
 /-- Every bundled `MonadicUVMap` satisfies `IsMonadicUVMap`. -/
 theorem isMonadicUVMap (f : MonadicUVMap X Y) : IsMonadicUVMap f := f.2
+
 /-- Every bundled `MonadicUVMap` satisfies `IsUVMap`. -/
 theorem isUVMap (f : MonadicUVMap X Y) : IsUVMap f := f.isMonadicUVMap.isUVMap
+
 /-- Every bundled `MonadicUVMap` is continuous. -/
 theorem continuous (f : MonadicUVMap X Y) : Continuous f := f.isMonadicUVMap.continuous
 
 /-- Forget the monadic saturation condition to obtain the underlying `UVMap X Y`. -/
 def toUVMap (f : MonadicUVMap X Y) : UVMap X Y := UVMap.mk f f.isUVMap
+
 /-- Definitional expansion of `MonadicUVMap.toUVMap`. -/
 lemma toUVMap_def (f : MonadicUVMap X Y) : f.toUVMap = UVMap.mk f f.isUVMap := rfl
+
 /-- Coercing `f.toUVMap` to `X → Y` agrees with `f`. -/
 @[simp] lemma coe_toUVMap (f : MonadicUVMap X Y) : (f.toUVMap : X → Y) = f := rfl
+
 /-- Applying `f.toUVMap` to `x` agrees with `f x`. -/
 @[simp] lemma toUVMap_apply (f : MonadicUVMap X Y) (x : X) : f.toUVMap x = f x := rfl
 
@@ -612,22 +632,28 @@ theorem map_rel (f : MonadicUVMap X Y) {x₁ x₂ : X} (hxy : x₁ ~[MonadicUVSp
 variable (X) in
 /-- Identity monadic upper Vietoris map on $X$. -/
 def id : MonadicUVMap X X := mk _root_.id IsMonadicUVMap.id
+
 /-- Definitional expansion of `MonadicUVMap.id`. -/
 lemma id_def : MonadicUVMap.id X = mk _root_.id IsMonadicUVMap.id := rfl
+
 /-- Evaluating `MonadicUVMap.id X` at `x` returns `x`. -/
 @[simp] lemma id_apply (x : X) : MonadicUVMap.id X x = x := rfl
+
 /-- Forgetting the monadic condition on `MonadicUVMap.id X` gives `UVMap.id X`. -/
 @[simp] lemma toUVMap_id : (MonadicUVMap.id X).toUVMap = UVMap.id X := UVMap.ext fun _ ↦ rfl
 
 /-- View a `MonadicRelHomeomorph` as a bundled `MonadicUVMap`. -/
 def ofMonadicRelHomeomorph (e : MonadicRelHomeomorph X Y) : MonadicUVMap X Y :=
   mk e (IsMonadicUVMap.ofMonadicRelHomeomorph e)
+
 /-- Definitional expansion of `MonadicUVMap.ofMonadicRelHomeomorph`. -/
 lemma ofMonadicRelHomeomorph_def (e : MonadicRelHomeomorph X Y) :
     ofMonadicRelHomeomorph e = mk e (IsMonadicUVMap.ofMonadicRelHomeomorph e) := rfl
+
 /-- Evaluating `ofMonadicRelHomeomorph e` at `x` returns `e x`. -/
 @[simp] lemma ofMonadicRelHomeomorph_apply (e : MonadicRelHomeomorph X Y) (x : X) :
     ofMonadicRelHomeomorph e x = e x := rfl
+
 /-- Converting `MonadicRelHomeomorph.refl X` to a `MonadicUVMap` yields `MonadicUVMap.id X`. -/
 @[simp] lemma ofMonadicRelHomeomorph_refl :
     ofMonadicRelHomeomorph (MonadicRelHomeomorph.refl X) = MonadicUVMap.id X := ext fun _ ↦ rfl
@@ -672,27 +698,35 @@ variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalS
 /-- Composition of bundled monadic upper Vietoris maps. -/
 def comp (g : MonadicUVMap Y Z) (f : MonadicUVMap X Y) : MonadicUVMap X Z :=
   mk (g ∘ f) (g.isMonadicUVMap.comp f.isMonadicUVMap)
+
 /-- Definitional expansion of `MonadicUVMap.comp`. -/
 lemma comp_def (g : MonadicUVMap Y Z) (f : MonadicUVMap X Y) :
     g.comp f = mk (g ∘ f) (g.isMonadicUVMap.comp f.isMonadicUVMap) := rfl
+
 /-- Evaluating `g.comp f` at `x` returns `g (f x)`. -/
 @[simp] lemma comp_apply (g : MonadicUVMap Y Z) (f : MonadicUVMap X Y) (x : X) :
     g.comp f x = g (f x) := rfl
+
 /-- Left identity law for `MonadicUVMap.comp`. -/
 @[simp] lemma id_comp (f : MonadicUVMap X Y) : (MonadicUVMap.id Y).comp f = f := ext fun _ ↦ rfl
+
 /-- Right identity law for `MonadicUVMap.comp`. -/
 @[simp] lemma comp_id (f : MonadicUVMap X Y) : f.comp (MonadicUVMap.id X) = f := ext fun _ ↦ rfl
+
 /-- Associativity of `MonadicUVMap.comp`. -/
 @[simp] lemma comp_assoc {W : Type*} [TopologicalSpace W] [MonadicUVSpace W]
     (h : MonadicUVMap Z W) (g : MonadicUVMap Y Z) (f : MonadicUVMap X Y) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 /-- `toUVMap` preserves composition of `MonadicUVMap`s. -/
 @[simp] lemma toUVMap_comp (g : MonadicUVMap Y Z) (f : MonadicUVMap X Y) :
     (g.comp f).toUVMap = g.toUVMap.comp f.toUVMap := UVMap.ext fun _ ↦ rfl
+
 /-- Composing `ofMonadicRelHomeomorph e.symm` with `ofMonadicRelHomeomorph e` yields `id`. -/
 @[simp] lemma symm_comp_ofMonadicRelHomeomorph (e : MonadicRelHomeomorph X Y) :
     (ofMonadicRelHomeomorph e.symm).comp (ofMonadicRelHomeomorph e) = MonadicUVMap.id X :=
   ext e.symm_apply_apply
+
 /-- Composing `ofMonadicRelHomeomorph e` with `ofMonadicRelHomeomorph e.symm` yields `id`. -/
 @[simp] lemma ofMonadicRelHomeomorph_comp_symm (e : MonadicRelHomeomorph X Y) :
     (ofMonadicRelHomeomorph e).comp (ofMonadicRelHomeomorph e.symm) = MonadicUVMap.id Y :=
@@ -738,22 +772,27 @@ def coRegMonadicEquiv (e : MonadicRelHomeomorph X Y) :
 @[simp] lemma toMonadicBooleanHom_coRegMonadicEquiv (e : MonadicRelHomeomorph X Y) :
     e.coRegMonadicEquiv.toMonadicBooleanHom =
       (MonadicUVMap.ofMonadicRelHomeomorph e).coRegMonadicHom := MonadicBooleanHom.ext fun _ ↦ rfl
+
 /-- Coercing `e.coRegMonadicEquiv U` to `Set X` gives `e ⁻¹' (U : Set Y)`. -/
 @[simp] lemma coe_coRegMonadicEquiv_apply (e : MonadicRelHomeomorph X Y) (U : CoReg Y) :
     (e.coRegMonadicEquiv U : Set X) = e ⁻¹' (U : Set Y) :=
   (MonadicUVMap.ofMonadicRelHomeomorph e).coe_coRegMonadicHom_apply U
+
 /-- A point `x` belongs to `e.coRegMonadicEquiv U` iff `e x ∈ U`. -/
 @[simp, grind =] lemma mem_coRegMonadicEquiv_apply_iff (e : MonadicRelHomeomorph X Y) (U : CoReg Y)
     (x : X) : x ∈ e.coRegMonadicEquiv U ↔ e x ∈ U :=
   (MonadicUVMap.ofMonadicRelHomeomorph e).mem_coRegMonadicHom_apply_iff U x
+
 /-- Coercing `e.coRegMonadicEquiv.symm V` to `Set Y` gives `e.symm ⁻¹' (V : Set X)`. -/
 @[simp] lemma coe_coRegMonadicEquiv_symm_apply (e : MonadicRelHomeomorph X Y) (V : CoReg X) :
     (e.coRegMonadicEquiv.symm V : Set Y) = e.symm ⁻¹' (V : Set X) :=
   (MonadicUVMap.ofMonadicRelHomeomorph e.symm).coe_coRegMonadicHom_apply V
+
 /-- `coRegMonadicEquiv` sends `MonadicRelHomeomorph.refl X` to `MonadicBooleanEquiv.refl`. -/
 @[simp] lemma coRegMonadicEquiv_refl :
     (refl X).coRegMonadicEquiv = MonadicBooleanEquiv.refl (CoReg X) :=
   MonadicBooleanEquiv.ext fun U ↦ CoReg.ext fun x ↦ by simp
+
 /-- `coRegMonadicEquiv` commutes with `.symm`. -/
 @[simp] lemma coRegMonadicEquiv_symm (e : MonadicRelHomeomorph X Y) :
     e.symm.coRegMonadicEquiv = e.coRegMonadicEquiv.symm :=
@@ -834,9 +873,11 @@ abbrev ofHom {X Y : Type u} [TopologicalSpace X] [MonadicUVSpace X] [Topological
 
 /-- The underlying `MonadicUVMap` of the identity morphism `𝟙 X` is `MonadicUVMap.id X`. -/
 @[simp] lemma hom_id {X : MonadicUVSpaceCat.{u}} : Hom.hom (𝟙 X) = MonadicUVMap.id X := rfl
+
 /-- The underlying `MonadicUVMap` of a composite `f ≫ g` is `(Hom.hom g).comp (Hom.hom f)`. -/
 @[simp] lemma hom_comp {X Y Z : MonadicUVSpaceCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     Hom.hom (f ≫ g) = (Hom.hom g).comp (Hom.hom f) := rfl
+
 /-- Extracting the underlying `MonadicUVMap` of `ofHom f` recovers `f`. -/
 @[simp] lemma hom_ofHom {X Y : Type u} [TopologicalSpace X] [MonadicUVSpace X] [TopologicalSpace Y]
     [MonadicUVSpace Y] (f : MonadicUVMap X Y) : Hom.hom (ofHom f) = f := rfl
@@ -873,6 +914,7 @@ def monadicRelHomeomorphOfIso {X Y : MonadicUVSpaceCat.{u}} (i : X ≅ Y) :
 /-- Evaluating `monadicRelHomeomorphOfIso i` at `x` returns `i.hom x`. -/
 @[simp] lemma monadicRelHomeomorphOfIso_apply {X Y : MonadicUVSpaceCat.{u}} (i : X ≅ Y) (x : X) :
     monadicRelHomeomorphOfIso i x = i.hom x := rfl
+
 /-- Evaluating `(monadicRelHomeomorphOfIso i).symm` at `y` returns `i.inv y`. -/
 @[simp] lemma monadicRelHomeomorphOfIso_symm_apply {X Y : MonadicUVSpaceCat.{u}} (i : X ≅ Y)
     (y : Y) : (monadicRelHomeomorphOfIso i).symm y = i.inv y := rfl

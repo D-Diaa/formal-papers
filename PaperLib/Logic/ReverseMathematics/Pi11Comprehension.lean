@@ -63,9 +63,11 @@ section SyntacticPi11Comprehension
 Z]$ induced by a binary arithmetical formula $\varphi \in \mathrm{ArithFormula}\;2\;1$. -/
 def formulaSecuringRel (φ : ArithFormula 2 1) (Z : Set ℕ) (u : ℕ) (σ : List ℕ) : Prop :=
   φ.Holds ![u, encodeSeq σ] ![Z]
+
 /-- Definitional unfolding of `formulaSecuringRel`. -/
 theorem formulaSecuringRel_def (φ : ArithFormula 2 1) (Z : Set ℕ) (u : ℕ) (σ : List ℕ) :
     formulaSecuringRel φ Z u σ = φ.Holds ![u, encodeSeq σ] ![Z] := rfl
+
 /-- Characterization of `formulaSecuringRel`. -/
 @[simp, grind =] theorem formulaSecuringRel_iff {φ : ArithFormula 2 1} {Z : Set ℕ} {u : ℕ}
     {σ : List ℕ} : formulaSecuringRel φ Z u σ ↔ φ.Holds ![u, encodeSeq σ] ![Z] := Iff.rfl
@@ -75,10 +77,12 @@ theorem formulaSecuringRel_def (φ : ArithFormula 2 1) (Z : Set ℕ) (u : ℕ) (
 \mathbb{N} \vDash \varphi[x, \overline{f}n, Z]\}$. -/
 def pi11Comp (φ : ArithFormula 2 1) (Z : Set ℕ) : Set ℕ :=
   {x : ℕ | ∀ f : ℕ → ℕ, ∃ n : ℕ, φ.Holds ![x, encodeNatPrefix f n] ![Z]}
+
 /-- Definitional unfolding of `pi11Comp`. -/
 theorem pi11Comp_def (φ : ArithFormula 2 1) (Z : Set ℕ) :
     pi11Comp φ Z =
       {x : ℕ | ∀ f : ℕ → ℕ, ∃ n : ℕ, φ.Holds ![x, encodeNatPrefix f n] ![Z]} := rfl
+
 /-- Membership characterization of `pi11Comp`. -/
 theorem mem_pi11Comp_iff {φ : ArithFormula 2 1} {Z : Set ℕ} {x : ℕ} :
     x ∈ pi11Comp φ Z ↔
@@ -88,11 +92,13 @@ theorem mem_pi11Comp_iff {φ : ArithFormula 2 1} {Z : Set ℕ} {x : ℕ} :
 $\mathcal{M} \vDash \mathsf{ACA}_0$, and `pi11Comp φ Z ∈ M` for all $\varphi$. -/
 def ModelsExtPi11CA0At (M : Set (Set ℕ)) (Z : Set ℕ) : Prop :=
   Z ∈ M ∧ IsACA0Model M ∧ ∀ φ : ArithFormula 2 1, pi11Comp φ Z ∈ M
+
 /-- Definitional unfolding of `ModelsExtPi11CA0At`. -/
 theorem modelsExtPi11CA0At_def (M : Set (Set ℕ)) (Z : Set ℕ) :
     ModelsExtPi11CA0At M Z =
       (Z ∈ M ∧ IsACA0Model M ∧ ∀ φ : ArithFormula 2 1, pi11Comp φ Z ∈ M) :=
   rfl
+
 /-- Characterization of `ModelsExtPi11CA0At`. -/
 theorem modelsExtPi11CA0At_iff {M : Set (Set ℕ)} {Z : Set ℕ} :
     ModelsExtPi11CA0At M Z ↔
@@ -102,9 +108,11 @@ theorem modelsExtPi11CA0At_iff {M : Set (Set ℕ)} {Z : Set ℕ} :
 /-- A model of external $\Pi^1_1$-comprehension at $Z$ contains its parameter $Z$. -/
 theorem ModelsExtPi11CA0At.param_mem {M : Set (Set ℕ)} {Z : Set ℕ}
     (h : ModelsExtPi11CA0At M Z) : Z ∈ M := h.1
+
 /-- A model of external $\Pi^1_1$-comprehension at $Z$ is an $\mathsf{ACA}_0$ $\omega$-model. -/
 theorem ModelsExtPi11CA0At.isACA0Model {M : Set (Set ℕ)} {Z : Set ℕ}
     (h : ModelsExtPi11CA0At M Z) : IsACA0Model M := h.2.1
+
 /-- A model of external $\Pi^1_1$-comprehension at $Z$ contains `pi11Comp φ Z` for every `φ`. -/
 theorem ModelsExtPi11CA0At.pi11Comp_mem {M : Set (Set ℕ)} {Z : Set ℕ}
     (h : ModelsExtPi11CA0At M Z) (φ : ArithFormula 2 1) : pi11Comp φ Z ∈ M := h.2.2 φ
@@ -139,6 +147,7 @@ theorem mem_pi11Comp_iff_kleeneBrouwer_wellFoundedOn (φ : ArithFormula 2 1) (Z 
 /-- External $\Pi^1_1$-comprehension of `.bot` is empty. -/
 @[simp, grind =] theorem pi11Comp_bot (Z : Set ℕ) : pi11Comp .bot Z = ∅ := by
   ext x; simp [mem_pi11Comp_iff]
+
 /-- External $\Pi^1_1$-comprehension of `.top` is `Set.univ`. -/
 @[simp, grind =] theorem pi11Comp_top (Z : Set ℕ) : pi11Comp .top Z = Set.univ := by
   ext x; simp only [mem_pi11Comp_iff, ArithFormula.holds_top, exists_const, forall_const,
@@ -164,9 +173,11 @@ theorem mem_pi11Comp_iff_suslinFunctional (φ : ArithFormula 2 1) (Z : Set ℕ) 
 /-- Coded unsecured-tree Kleene–Brouwer relation $s \prec_{\mathrm{KB}}^{\varphi, Z, x} t$. -/
 def formulaUnsecuredKBRel (φ : ArithFormula 2 1) (Z : Set ℕ) (x s t : ℕ) : Prop :=
   codedUnsecuredKBRel (formulaSecuringRel φ Z) x s t
+
 /-- Definitional unfolding of `formulaUnsecuredKBRel`. -/
 theorem formulaUnsecuredKBRel_def (φ : ArithFormula 2 1) (Z : Set ℕ) (x s t : ℕ) :
     formulaUnsecuredKBRel φ Z x s t = codedUnsecuredKBRel (formulaSecuringRel φ Z) x s t := rfl
+
 /-- Characterization of `formulaUnsecuredKBRel`. -/
 @[simp, grind =] theorem formulaUnsecuredKBRel_iff {φ : ArithFormula 2 1} {Z : Set ℕ}
     {x s t : ℕ} :
@@ -185,15 +196,18 @@ theorem formulaUnsecuredKBRel_iff_decodeSeq {φ : ArithFormula 2 1} {Z : Set ℕ
 /-- Irreflexivity of `formulaUnsecuredKBRel`. -/
 theorem formulaUnsecuredKBRel_irrefl (φ : ArithFormula 2 1) (Z : Set ℕ) (x s : ℕ) :
     ¬ formulaUnsecuredKBRel φ Z x s s := codedUnsecuredKBRel_irrefl (formulaSecuringRel φ Z) x s
+
 /-- Transitivity of `formulaUnsecuredKBRel`. -/
 theorem formulaUnsecuredKBRel_trans {φ : ArithFormula 2 1} {Z : Set ℕ} {x r s t : ℕ}
     (h₁ : formulaUnsecuredKBRel φ Z x r s) (h₂ : formulaUnsecuredKBRel φ Z x s t) :
     formulaUnsecuredKBRel φ Z x r t := codedUnsecuredKBRel_trans h₁ h₂
+
 /-- For `.bot`, every prefix step `n + 1` strictly precedes `n` in `formulaUnsecuredKBRel`. -/
 theorem formulaUnsecuredKBRel_bot_encodeNatPrefix_succ (Z : Set ℕ) (x : ℕ) (f : ℕ → ℕ)
     (n : ℕ) :
     formulaUnsecuredKBRel .bot Z x (encodeNatPrefix f (n + 1)) (encodeNatPrefix f n) :=
   codedUnsecuredKBRel_encodeNatPrefix_succ (fun _ h ↦ h) n
+
 /-- For `.top`, `formulaUnsecuredKBRel` is everywhere false. -/
 theorem not_formulaUnsecuredKBRel_top (Z : Set ℕ) (x s t : ℕ) :
     ¬ formulaUnsecuredKBRel .top Z x s t := by
@@ -206,6 +220,7 @@ def unsecuredKBRelFormula (φ : ArithFormula 2 1) : ArithFormula 3 1 :=
   let inTree (tu : ArithTerm 3) : ArithFormula 3 1 :=
     .ball (.succ (.seqLength tu)) (.not (φ.substVars ![.var 1, .seqTake tu.lift (.var 0)]))
   .and (inTree (.var 1)) (.and (inTree (.var 2)) (.kbLt (.var 1) (.var 2)))
+
 /-- Definitional unfolding of `unsecuredKBRelFormula`. -/
 theorem unsecuredKBRelFormula_def (φ : ArithFormula 2 1) :
     unsecuredKBRelFormula φ =
@@ -236,12 +251,14 @@ theorem unsecuredKBRelFormula_def (φ : ArithFormula 2 1) :
 /-- Internal $\omega$-model $\Pi^1_1$ evaluation $\mathcal{M} \vDash_{\Pi^1_1} \varphi(x, Z)$. -/
 def ModelsIntPi11 (M : Set (Set ℕ)) (φ : ArithFormula 2 1) (x : ℕ) (Z : Set ℕ) : Prop :=
   ∀ f : ℕ → ℕ, IsCodedFunction M f → ∃ n : ℕ, φ.Holds ![x, encodeNatPrefix f n] ![Z]
+
 /-- Definitional unfolding of `ModelsIntPi11`. -/
 theorem modelsIntPi11_def (M : Set (Set ℕ)) (φ : ArithFormula 2 1) (x : ℕ) (Z : Set ℕ) :
     ModelsIntPi11 M φ x Z =
       (∀ f : ℕ → ℕ, IsCodedFunction M f →
         ∃ n : ℕ, φ.Holds ![x, encodeNatPrefix f n] ![Z]) :=
   rfl
+
 /-- Characterization of `ModelsIntPi11`. -/
 theorem modelsIntPi11_iff {M : Set (Set ℕ)} {φ : ArithFormula 2 1} {x : ℕ}
     {Z : Set ℕ} :
@@ -254,9 +271,11 @@ theorem modelsIntPi11_iff {M : Set (Set ℕ)} {φ : ArithFormula 2 1} {x : ℕ}
 \varphi(x, Z)\}$. -/
 def intPi11Comp (M : Set (Set ℕ)) (φ : ArithFormula 2 1) (Z : Set ℕ) : Set ℕ :=
   {x : ℕ | ModelsIntPi11 M φ x Z}
+
 /-- Definitional unfolding of `intPi11Comp`. -/
 theorem intPi11Comp_def (M : Set (Set ℕ)) (φ : ArithFormula 2 1) (Z : Set ℕ) :
     intPi11Comp M φ Z = {x : ℕ | ModelsIntPi11 M φ x Z} := rfl
+
 /-- Membership characterization of `intPi11Comp`. -/
 @[simp, grind =] theorem mem_intPi11Comp_iff {M : Set (Set ℕ)} {φ : ArithFormula 2 1}
     {Z : Set ℕ} {x : ℕ} : x ∈ intPi11Comp M φ Z ↔ ModelsIntPi11 M φ x Z := Iff.rfl
@@ -265,10 +284,12 @@ theorem intPi11Comp_def (M : Set (Set ℕ)) (φ : ArithFormula 2 1) (Z : Set ℕ
 ($\mathcal{M} \vDash \Pi^1_1\text{-}\mathsf{CA}_0(Z)$). -/
 def ModelsIntPi11CA0At (M : Set (Set ℕ)) (Z : Set ℕ) : Prop :=
   Z ∈ M ∧ IsACA0Model M ∧ ∀ φ : ArithFormula 2 1, intPi11Comp M φ Z ∈ M
+
 /-- Definitional unfolding of `ModelsIntPi11CA0At`. -/
 theorem modelsIntPi11CA0At_def (M : Set (Set ℕ)) (Z : Set ℕ) :
     ModelsIntPi11CA0At M Z =
       (Z ∈ M ∧ IsACA0Model M ∧ ∀ φ : ArithFormula 2 1, intPi11Comp M φ Z ∈ M) := rfl
+
 /-- Characterization of `ModelsIntPi11CA0At`. -/
 theorem modelsIntPi11CA0At_iff {M : Set (Set ℕ)} {Z : Set ℕ} :
     ModelsIntPi11CA0At M Z ↔
@@ -277,9 +298,11 @@ theorem modelsIntPi11CA0At_iff {M : Set (Set ℕ)} {Z : Set ℕ} :
 /-- A model of internal $\Pi^1_1$-comprehension at $Z$ contains its parameter $Z$. -/
 theorem ModelsIntPi11CA0At.param_mem {M : Set (Set ℕ)} {Z : Set ℕ}
     (h : ModelsIntPi11CA0At M Z) : Z ∈ M := h.1
+
 /-- A model of internal $\Pi^1_1$-comprehension at $Z$ is an $\mathsf{ACA}_0$ $\omega$-model. -/
 theorem ModelsIntPi11CA0At.isACA0Model {M : Set (Set ℕ)} {Z : Set ℕ}
     (h : ModelsIntPi11CA0At M Z) : IsACA0Model M := h.2.1
+
 /-- A model of internal $\Pi^1_1$-comprehension at $Z$ contains `intPi11Comp M φ Z` for all `φ`. -/
 theorem ModelsIntPi11CA0At.intPi11Comp_mem {M : Set (Set ℕ)} {Z : Set ℕ}
     (h : ModelsIntPi11CA0At M Z) (φ : ArithFormula 2 1) : intPi11Comp M φ Z ∈ M := h.2.2 φ
@@ -287,14 +310,17 @@ theorem ModelsIntPi11CA0At.intPi11Comp_mem {M : Set (Set ℕ)} {Z : Set ℕ}
 /-- External $\Pi^1_1$-comprehension is always contained in internal $\Pi^1_1$-comprehension. -/
 theorem pi11Comp_subset_intPi11Comp (M : Set (Set ℕ)) (φ : ArithFormula 2 1) (Z : Set ℕ) :
     pi11Comp φ Z ⊆ intPi11Comp M φ Z := fun _ hx f _ ↦ hx f
+
 /-- Over `Set.univ`, internal and external $\Pi^1_1$-comprehension coincide. -/
 @[simp, grind =] theorem intPi11Comp_univ (φ : ArithFormula 2 1) (Z : Set ℕ) :
     intPi11Comp Set.univ φ Z = pi11Comp φ Z := by
   ext x; simp [modelsIntPi11_iff, mem_pi11Comp_iff, isCodedFunction_univ]
+
 /-- Antitonicity of `intPi11Comp M φ Z` in the $\omega$-model $\mathcal{M}$. -/
 theorem intPi11Comp_anti {M₁ M₂ : Set (Set ℕ)} (hM : M₁ ⊆ M₂) (φ : ArithFormula 2 1)
     (Z : Set ℕ) :
     intPi11Comp M₂ φ Z ⊆ intPi11Comp M₁ φ Z := fun _ hx f hf ↦ hx f (hf.mono hM)
+
 /-- Internal $\Pi^1_1$-comprehension of `.top` is `Set.univ`. -/
 @[simp, grind =] theorem intPi11Comp_top (M : Set (Set ℕ)) (Z : Set ℕ) :
     intPi11Comp M .top Z = Set.univ :=
@@ -441,12 +467,15 @@ theorem modelsIntPi11CA0At_iff_isRelWellFounded_locus_mem {M : Set (Set ℕ)} {Z
 /-- `Set.univ` models external $\Pi^1_1$-comprehension at every parameter $Z$. -/
 theorem modelsExtPi11CA0At_univ (Z : Set ℕ) : ModelsExtPi11CA0At Set.univ Z :=
   ⟨Set.mem_univ Z, isACA0Model_univ, fun _ ↦ Set.mem_univ _⟩
+
 /-- `Set.univ` models internal $\Pi^1_1$-comprehension at every parameter $Z$. -/
 theorem modelsIntPi11CA0At_univ (Z : Set ℕ) : ModelsIntPi11CA0At Set.univ Z :=
   ⟨Set.mem_univ Z, isACA0Model_univ, fun _ ↦ Set.mem_univ _⟩
+
 /-- $\emptyset$ fails external $\Pi^1_1$-comprehension at every parameter $Z$. -/
 theorem not_modelsExtPi11CA0At_empty (Z : Set ℕ) : ¬ ModelsExtPi11CA0At ∅ Z :=
   fun h ↦ h.param_mem
+
 /-- $\emptyset$ fails internal $\Pi^1_1$-comprehension at every parameter $Z$. -/
 theorem not_modelsIntPi11CA0At_empty (Z : Set ℕ) : ¬ ModelsIntPi11CA0At ∅ Z :=
   fun h ↦ h.param_mem
@@ -793,6 +822,7 @@ realizing the Knaster–Tarski least fixed point of any $k$-parameter unary posi
 $\varphi \in \mathrm{PosArithFormula}\;1\;k$ via `pi11Comp` over `packParams Y`. -/
 @[expose] def lfpPi11Formula {k : ℕ} (φ : PosArithFormula 1 k) : ArithFormula 2 1 :=
   lfpPi11FormulaSingle φ.packToSingleParam
+
 /-- Definitional unfolding of `lfpPi11Formula`. -/
 theorem lfpPi11Formula_def {k : ℕ} (φ : PosArithFormula 1 k) :
     lfpPi11Formula φ = lfpPi11FormulaSingle φ.packToSingleParam := rfl
@@ -817,10 +847,12 @@ section SubsystemHierarchy
 /-- Parameter-uniform external $\Pi^1_1\text{-}\mathsf{CA}_0$ $\omega$-model. -/
 def IsExtPi11CA0Model (M : Set (Set ℕ)) : Prop :=
   M.Nonempty ∧ ∀ ⦃Z : Set ℕ⦄, Z ∈ M → ModelsExtPi11CA0At M Z
+
 /-- Definitional unfolding of `IsExtPi11CA0Model`. -/
 theorem isExtPi11CA0Model_def (M : Set (Set ℕ)) :
     IsExtPi11CA0Model M =
       (M.Nonempty ∧ ∀ ⦃Z : Set ℕ⦄, Z ∈ M → ModelsExtPi11CA0At M Z) := rfl
+
 /-- Characterization of `IsExtPi11CA0Model`. -/
 theorem isExtPi11CA0Model_iff {M : Set (Set ℕ)} :
     IsExtPi11CA0Model M ↔
@@ -829,10 +861,12 @@ theorem isExtPi11CA0Model_iff {M : Set (Set ℕ)} :
 /-- Parameter-uniform internal $\Pi^1_1\text{-}\mathsf{CA}_0$ $\omega$-model. -/
 def IsIntPi11CA0Model (M : Set (Set ℕ)) : Prop :=
   M.Nonempty ∧ ∀ ⦃Z : Set ℕ⦄, Z ∈ M → ModelsIntPi11CA0At M Z
+
 /-- Definitional unfolding of `IsIntPi11CA0Model`. -/
 theorem isIntPi11CA0Model_def (M : Set (Set ℕ)) :
     IsIntPi11CA0Model M =
       (M.Nonempty ∧ ∀ ⦃Z : Set ℕ⦄, Z ∈ M → ModelsIntPi11CA0At M Z) := rfl
+
 /-- Characterization of `IsIntPi11CA0Model`. -/
 theorem isIntPi11CA0Model_iff {M : Set (Set ℕ)} :
     IsIntPi11CA0Model M ↔
@@ -843,9 +877,11 @@ $\mathsf{ACA}_0$. -/
 theorem IsIntPi11CA0Model.isACA0Model {M : Set (Set ℕ)} (hM : IsIntPi11CA0Model M) :
     IsACA0Model M :=
   let ⟨_, hZ⟩ := hM.1; (hM.2 hZ).isACA0Model
+
 /-- Every parameter-uniform internal $\Pi^1_1\text{-}\mathsf{CA}_0$ $\omega$-model contains `∅`. -/
 theorem IsIntPi11CA0Model.empty_mem {M : Set (Set ℕ)} (hM : IsIntPi11CA0Model M) : ∅ ∈ M :=
   hM.isACA0Model.empty_mem
+
 /-- Every parameter-uniform internal $\Pi^1_1\text{-}\mathsf{CA}_0$ $\omega$-model is nontrivial. -/
 theorem IsIntPi11CA0Model.nontrivial {M : Set (Set ℕ)} (hM : IsIntPi11CA0Model M) :
     M.Nontrivial :=
@@ -904,6 +940,7 @@ end IsExtPi11CA0Model
 /-- `Set.univ` is a parameter-uniform external $\Pi^1_1\text{-}\mathsf{CA}_0$ $\omega$-model. -/
 theorem isExtPi11CA0Model_univ : IsExtPi11CA0Model Set.univ :=
   ⟨⟨∅, Set.mem_univ ∅⟩, fun Z _ ↦ modelsExtPi11CA0At_univ Z⟩
+
 /-- `Set.univ` is a parameter-uniform internal $\Pi^1_1\text{-}\mathsf{CA}_0$ $\omega$-model. -/
 theorem isIntPi11CA0Model_univ : IsIntPi11CA0Model Set.univ :=
   ⟨⟨∅, Set.mem_univ ∅⟩, fun Z _ ↦ modelsIntPi11CA0At_univ Z⟩
@@ -911,18 +948,23 @@ theorem isIntPi11CA0Model_univ : IsIntPi11CA0Model Set.univ :=
 /-- $\emptyset$ fails parameter-uniform external $\Pi^1_1\text{-}\mathsf{CA}_0$. -/
 theorem not_isExtPi11CA0Model_empty : ¬ IsExtPi11CA0Model ∅ :=
   fun h ↦ not_isACA0Model_empty h.isACA0Model
+
 /-- $\emptyset$ fails parameter-uniform internal $\Pi^1_1\text{-}\mathsf{CA}_0$. -/
 theorem not_isIntPi11CA0Model_empty : ¬ IsIntPi11CA0Model ∅ :=
   fun h ↦ not_isACA0Model_empty h.isACA0Model
+
 /-- $\{\emptyset\}$ fails parameter-uniform external $\Pi^1_1\text{-}\mathsf{CA}_0$. -/
 theorem not_isExtPi11CA0Model_singleton_empty : ¬ IsExtPi11CA0Model {∅} :=
   fun h ↦ not_isACA0Model_singleton_empty h.isACA0Model
+
 /-- $\{\emptyset\}$ fails parameter-uniform internal $\Pi^1_1\text{-}\mathsf{CA}_0$. -/
 theorem not_isIntPi11CA0Model_singleton_empty : ¬ IsIntPi11CA0Model {∅} :=
   fun h ↦ not_isACA0Model_singleton_empty h.isACA0Model
+
 /-- $\{\mathbb{N}\}$ fails parameter-uniform external $\Pi^1_1\text{-}\mathsf{CA}_0$. -/
 theorem not_isExtPi11CA0Model_singleton_univ : ¬ IsExtPi11CA0Model {Set.univ} :=
   fun h ↦ not_isACA0Model_singleton_univ h.isACA0Model
+
 /-- $\{\mathbb{N}\}$ fails parameter-uniform internal $\Pi^1_1\text{-}\mathsf{CA}_0$. -/
 theorem not_isIntPi11CA0Model_singleton_univ : ¬ IsIntPi11CA0Model {Set.univ} :=
   fun h ↦ not_isACA0Model_singleton_univ h.isACA0Model
@@ -931,15 +973,18 @@ theorem not_isIntPi11CA0Model_singleton_univ : ¬ IsIntPi11CA0Model {Set.univ} :
 theorem exists_isExtPi11CA0Model_nontrivial :
     ∃ M : Set (Set ℕ), M.Nontrivial ∧ IsExtPi11CA0Model M :=
   ⟨Set.univ, isExtPi11CA0Model_univ.nontrivial, isExtPi11CA0Model_univ⟩
+
 /-- Nontrivial negative witness for `IsExtPi11CA0Model`. -/
 theorem exists_not_isExtPi11CA0Model_nontrivial :
     ∃ M : Set (Set ℕ), M.Nontrivial ∧ ¬ IsExtPi11CA0Model M := by
   obtain ⟨M, hnt, hnot⟩ := exists_not_isACA0Model_nontrivial
   exact ⟨M, hnt, fun h ↦ hnot h.isACA0Model⟩
+
 /-- Nontrivial positive witness for `IsIntPi11CA0Model`. -/
 theorem exists_isIntPi11CA0Model_nontrivial :
     ∃ M : Set (Set ℕ), M.Nontrivial ∧ IsIntPi11CA0Model M :=
   ⟨Set.univ, isIntPi11CA0Model_univ.nontrivial, isIntPi11CA0Model_univ⟩
+
 /-- Nontrivial negative witness for `IsIntPi11CA0Model`. -/
 theorem exists_not_isIntPi11CA0Model_nontrivial :
     ∃ M : Set (Set ℕ), M.Nontrivial ∧ ¬ IsIntPi11CA0Model M := by

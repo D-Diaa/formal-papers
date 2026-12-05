@@ -308,20 +308,31 @@ theorem toBCF_injective : Function.Injective (toBCF : GaussianWeightedSpace N θ
   fun _ _ h ↦ GaussianWeightedSpace.ext h
 
 instance instZero : Zero (GaussianWeightedSpace N θ) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (GaussianWeightedSpace N θ) := ⟨fun f g ↦ ⟨f.toBCF + g.toBCF⟩⟩
+
 instance instNeg : Neg (GaussianWeightedSpace N θ) := ⟨fun f ↦ ⟨-f.toBCF⟩⟩
+
 instance instSub : Sub (GaussianWeightedSpace N θ) := ⟨fun f g ↦ ⟨f.toBCF - g.toBCF⟩⟩
+
 instance instNSMul : SMul ℕ (GaussianWeightedSpace N θ) := ⟨fun n f ↦ ⟨n • f.toBCF⟩⟩
+
 instance instZSMul : SMul ℤ (GaussianWeightedSpace N θ) := ⟨fun z f ↦ ⟨z • f.toBCF⟩⟩
+
 instance instSMul : SMul ℝ (GaussianWeightedSpace N θ) := ⟨fun c f ↦ ⟨c • f.toBCF⟩⟩
+
 instance instNorm : Norm (GaussianWeightedSpace N θ) := ⟨fun f ↦ ‖f.toBCF‖⟩
 
 @[simp] theorem toBCF_zero : (0 : GaussianWeightedSpace N θ).toBCF = 0 := by rfl
+
 @[simp] theorem toBCF_add (f g : GaussianWeightedSpace N θ) :
     (f + g).toBCF = f.toBCF + g.toBCF := by rfl
+
 @[simp] theorem toBCF_neg (f : GaussianWeightedSpace N θ) : (-f).toBCF = -f.toBCF := by rfl
+
 @[simp] theorem toBCF_sub (f g : GaussianWeightedSpace N θ) :
     (f - g).toBCF = f.toBCF - g.toBCF := by rfl
+
 @[simp] theorem toBCF_smul (c : ℝ) (f : GaussianWeightedSpace N θ) :
     (c • f).toBCF = c • f.toBCF := by rfl
 

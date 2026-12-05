@@ -91,17 +91,24 @@ private lemma ext_val {u v : FormalVectorField σ R} (h : ∀ i : σ, u.val i = 
   FormalVectorField.ext (funext h)
 
 instance : Zero (FormalVectorField σ R) := ⟨⟨0⟩⟩
+
 instance : Inhabited (FormalVectorField σ R) := ⟨0⟩
+
 instance : Add (FormalVectorField σ R) := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 instance : Neg (FormalVectorField σ R) := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 instance : Sub (FormalVectorField σ R) := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
 
 instance instSMul {S : Type*} [SMul S (MvPowerSeries σ R)] : SMul S (FormalVectorField σ R) :=
   ⟨fun c u ↦ ⟨c • u.val⟩⟩
 
 @[simp, grind =] theorem val_zero : (0 : FormalVectorField σ R).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (u v : FormalVectorField σ R) : (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] theorem val_neg (u : FormalVectorField σ R) : (-u).val = -u.val := rfl
+
 @[simp, grind =] theorem val_sub (u v : FormalVectorField σ R) : (u - v).val = u.val - v.val := rfl
 
 @[simp, grind =]
@@ -166,6 +173,7 @@ def ofFun : (σ → MvPowerSeries σ R) ≃ₗ[R] FormalVectorField σ R where
   map_smul' _ _ := by rfl
 
 theorem ofFun_def (f : σ → MvPowerSeries σ R) : ofFun f = ⟨f⟩ := by rfl
+
 @[grind =] theorem ofFun_apply (f : σ → MvPowerSeries σ R) : ofFun f = ⟨f⟩ := by rfl
 
 @[simp, grind =]

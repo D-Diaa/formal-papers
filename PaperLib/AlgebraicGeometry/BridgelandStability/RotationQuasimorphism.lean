@@ -62,31 +62,38 @@ def toCircleDeg1Lift (g : UniversalCoverGL2Pos) : CircleDeg1Lift where
   toFun := g.phaseMap
   monotone' := g.strictMono_phaseMap.monotone
   map_add_one' := g.phaseMap_add_one
+
 /-- Definitional unfolding of `Complex.UniversalCoverGL2Pos.toCircleDeg1Lift`. -/
 theorem toCircleDeg1Lift_def (g : UniversalCoverGL2Pos) :
     g.toCircleDeg1Lift =
       { toFun := g.phaseMap
         monotone' := g.strictMono_phaseMap.monotone
         map_add_one' := g.phaseMap_add_one } := rfl
+
 /-- Pointwise evaluation of `g.toCircleDeg1Lift` agrees with `g.phaseMap`. -/
 @[simp, grind =] theorem toCircleDeg1Lift_apply (g : UniversalCoverGL2Pos) (φ : ℝ) :
     g.toCircleDeg1Lift φ = g.phaseMap φ := rfl
+
 /-- The identity element of `UniversalCoverGL2Pos` maps to `1 : CircleDeg1Lift`. -/
 @[simp, grind =] theorem toCircleDeg1Lift_one :
     (1 : UniversalCoverGL2Pos).toCircleDeg1Lift = 1 := rfl
+
 /-- Multiplicativity of `toCircleDeg1Lift`. -/
 @[simp, grind =] theorem toCircleDeg1Lift_mul (g₁ g₂ : UniversalCoverGL2Pos) :
     (g₁ * g₂).toCircleDeg1Lift = g₁.toCircleDeg1Lift * g₂.toCircleDeg1Lift := rfl
+
 /-- Power compatibility `(g ^ n).toCircleDeg1Lift = g.toCircleDeg1Lift ^ n`. -/
 @[simp, grind =] theorem toCircleDeg1Lift_pow (g : UniversalCoverGL2Pos) (n : ℕ) :
     (g ^ n).toCircleDeg1Lift = g.toCircleDeg1Lift ^ n := by
   induction n with
   | zero => rfl
   | succ m ih => rw [pow_succ, pow_succ, toCircleDeg1Lift_mul, ih]
+
 /-- Right inverse cancellation for `toCircleDeg1Lift`. -/
 theorem toCircleDeg1Lift_mul_inv (g : UniversalCoverGL2Pos) :
     g.toCircleDeg1Lift * g⁻¹.toCircleDeg1Lift = 1 :=
   CircleDeg1Lift.ext fun φ ↦ g.phaseMap_inv_phaseMap φ
+
 /-- Left inverse cancellation for `toCircleDeg1Lift`. -/
 theorem toCircleDeg1Lift_inv_mul (g : UniversalCoverGL2Pos) :
     g⁻¹.toCircleDeg1Lift * g.toCircleDeg1Lift = 1 :=
@@ -102,6 +109,7 @@ noncomputable def toUnitsCircleDeg1Lift : UniversalCoverGL2Pos →* Units Circle
       inv_val := g.toCircleDeg1Lift_inv_mul }
   map_one' := Units.ext rfl
   map_mul' _ _ := Units.ext rfl
+
 /-- Definitional unfolding of `Complex.UniversalCoverGL2Pos.toUnitsCircleDeg1Lift`. -/
 theorem toUnitsCircleDeg1Lift_def (g : UniversalCoverGL2Pos) :
     toUnitsCircleDeg1Lift g =
@@ -109,12 +117,15 @@ theorem toUnitsCircleDeg1Lift_def (g : UniversalCoverGL2Pos) :
         inv := g⁻¹.toCircleDeg1Lift
         val_inv := g.toCircleDeg1Lift_mul_inv
         inv_val := g.toCircleDeg1Lift_inv_mul } := rfl
+
 /-- Underlying `CircleDeg1Lift` of `toUnitsCircleDeg1Lift g`. -/
 @[simp, grind =] theorem val_toUnitsCircleDeg1Lift (g : UniversalCoverGL2Pos) :
     (toUnitsCircleDeg1Lift g : CircleDeg1Lift) = g.toCircleDeg1Lift := rfl
+
 /-- Pointwise evaluation of `toUnitsCircleDeg1Lift g` on `ℝ`. -/
 @[grind =] theorem toUnitsCircleDeg1Lift_apply (g : UniversalCoverGL2Pos) (φ : ℝ) :
     (toUnitsCircleDeg1Lift g : CircleDeg1Lift) φ = g.phaseMap φ := rfl
+
 /-- Scaled rotations map to rigid translations under `toUnitsCircleDeg1Lift`. -/
 @[simp, grind =] theorem toUnitsCircleDeg1Lift_scaledRotate (θ : ℝ) {c : ℝ} (hc : 0 < c) :
     toUnitsCircleDeg1Lift (scaledRotate θ c hc) =
@@ -122,6 +133,7 @@ theorem toUnitsCircleDeg1Lift_def (g : UniversalCoverGL2Pos) :
   Units.ext (CircleDeg1Lift.ext fun φ ↦ by
     rw [toUnitsCircleDeg1Lift_apply, scaledRotate_phaseMap_apply, CircleDeg1Lift.translate_apply,
       add_comm])
+
 /-- Pure rotations map to rigid translations under `toUnitsCircleDeg1Lift`. -/
 @[simp, grind =] theorem toUnitsCircleDeg1Lift_rotate (θ : ℝ) :
     toUnitsCircleDeg1Lift (rotate θ) = CircleDeg1Lift.translate (Multiplicative.ofAdd θ) :=
@@ -132,17 +144,22 @@ noncomputable def deckHom : Multiplicative ℤ →* UniversalCoverGL2Pos where
   toFun k := deck (Multiplicative.toAdd k)
   map_one' := deck_zero
   map_mul' k₁ k₂ := deck_add (Multiplicative.toAdd k₁) (Multiplicative.toAdd k₂)
+
 /-- Definitional unfolding of `Complex.UniversalCoverGL2Pos.deckHom`. -/
 theorem deckHom_def (k : Multiplicative ℤ) : deckHom k = deck (Multiplicative.toAdd k) := rfl
+
 /-- Evaluation of `deckHom` on `Multiplicative.ofAdd k`. -/
 @[simp, grind =] theorem deckHom_ofAdd (k : ℤ) : deckHom (Multiplicative.ofAdd k) = deck k := rfl
+
 /-- Injectivity of the central deck homomorphism `deckHom`. -/
 theorem injective_deckHom : Function.Injective deckHom :=
   fun _ _ h ↦ Multiplicative.toAdd.injective (injective_deck h)
+
 /-- Every element in the image of `deckHom` lies in `Subgroup.center UniversalCoverGL2Pos`. -/
 theorem deckHom_mem_center (k : Multiplicative ℤ) :
     deckHom k ∈ Subgroup.center UniversalCoverGL2Pos :=
   deck_mem_center (Multiplicative.toAdd k)
+
 /-- On central deck transformations, `toUnitsCircleDeg1Lift` acts as `k ↦ 2 * k` into
 `CircleDeg1Lift.intShiftHom`. -/
 @[grind =] theorem toUnitsCircleDeg1Lift_deck (k : ℤ) :
@@ -256,9 +273,11 @@ section TranslationQuasimorphism
 `g.toCircleDeg1Lift`. -/
 noncomputable def translationNumber (g : UniversalCoverGL2Pos) : ℝ :=
   g.toCircleDeg1Lift.translationNumber
+
 /-- Definitional unfolding of `Complex.UniversalCoverGL2Pos.translationNumber`. -/
 theorem translationNumber_def (g : UniversalCoverGL2Pos) :
     g.translationNumber = g.toCircleDeg1Lift.translationNumber := rfl
+
 /-- Compatibility of `UniversalCoverGL2Pos.translationNumber` with
 `CircleDeg1Lift.unitTranslationNumber`. -/
 theorem translationNumber_eq_unitTranslationNumber (g : UniversalCoverGL2Pos) :
@@ -269,6 +288,7 @@ theorem translationNumber_eq_unitTranslationNumber (g : UniversalCoverGL2Pos) :
 theorem isHomogeneousQuasimorphism_translationNumber :
     Group.IsHomogeneousQuasimorphism translationNumber :=
   CircleDeg1Lift.isHomogeneousQuasimorphism_translationNumber.comp_monoidHom toUnitsCircleDeg1Lift
+
 /-- Defect bound on `UniversalCoverGL2Pos`:
 `|(g₁ * g₂).translationNumber - g₁.translationNumber - g₂.translationNumber| ≤ 1`. -/
 theorem abs_translationNumber_mul_sub_le_one (g₁ g₂ : UniversalCoverGL2Pos) :
@@ -277,35 +297,43 @@ theorem abs_translationNumber_mul_sub_le_one (g₁ g₂ : UniversalCoverGL2Pos) 
     CircleDeg1Lift.unitTranslationNumber_apply, map_mul] using
     CircleDeg1Lift.abs_translationNumber_mul_sub_le_one
       (toUnitsCircleDeg1Lift g₁) (toUnitsCircleDeg1Lift g₂)
+
 /-- `Complex.UniversalCoverGL2Pos.translationNumber` is a `1`-quasimorphism. -/
 theorem isQuasimorphismWith_translationNumber :
     Group.IsQuasimorphismWith 1 translationNumber :=
   ⟨zero_le_one, abs_translationNumber_mul_sub_le_one⟩
+
 /-- The quasimorphism defect of `Complex.UniversalCoverGL2Pos.translationNumber` is at most `1`. -/
 theorem quasimorphismDefect_translationNumber_le_one :
     Group.quasimorphismDefect translationNumber ≤ 1 :=
   (isHomogeneousQuasimorphism_translationNumber.1.quasimorphismDefect_le_iff zero_le_one).mpr
     isQuasimorphismWith_translationNumber
+
 /-- The identity element has translation number `0`. -/
 @[simp, grind =] theorem translationNumber_one :
     (1 : UniversalCoverGL2Pos).translationNumber = 0 :=
   isHomogeneousQuasimorphism_translationNumber.2.map_one
+
 /-- Inversion negates the translation number. -/
 @[simp, grind =] theorem translationNumber_inv (g : UniversalCoverGL2Pos) :
     g⁻¹.translationNumber = -g.translationNumber :=
   isHomogeneousQuasimorphism_translationNumber.2.map_inv g
+
 /-- Natural-power homogeneity `(g ^ n).translationNumber = n * g.translationNumber`. -/
 @[simp, grind =] theorem translationNumber_pow (g : UniversalCoverGL2Pos) (n : ℕ) :
     (g ^ n).translationNumber = (n : ℝ) * g.translationNumber :=
   isHomogeneousQuasimorphism_translationNumber.2.map_pow g n
+
 /-- Integer-power homogeneity `(g ^ k).translationNumber = k * g.translationNumber`. -/
 @[simp, grind =] theorem translationNumber_zpow (g : UniversalCoverGL2Pos) (k : ℤ) :
     (g ^ k).translationNumber = (k : ℝ) * g.translationNumber :=
   isHomogeneousQuasimorphism_translationNumber.2 g k
+
 /-- Conjugation invariance of `translationNumber` on `UniversalCoverGL2Pos`. -/
 theorem translationNumber_conj (x g : UniversalCoverGL2Pos) :
     (x * g * x⁻¹).translationNumber = g.translationNumber :=
   isHomogeneousQuasimorphism_translationNumber.map_conj x g
+
 /-- Additivity of `translationNumber` on commuting pairs in `UniversalCoverGL2Pos`. -/
 theorem translationNumber_mul_of_commute {g₁ g₂ : UniversalCoverGL2Pos}
     (h : Commute g₁ g₂) :
@@ -317,34 +345,41 @@ theorem translationNumber_mul_of_commute {g₁ g₂ : UniversalCoverGL2Pos}
     (scaledRotate θ c hc).translationNumber = θ := by
   rw [translationNumber_eq_unitTranslationNumber, toUnitsCircleDeg1Lift_scaledRotate,
     CircleDeg1Lift.unitTranslationNumber_translate]
+
 /-- Exact evaluation on pure rotations: `(rotate θ).translationNumber = θ`. -/
 @[simp, grind =] theorem translationNumber_rotate (θ : ℝ) :
     (rotate θ).translationNumber = θ :=
   translationNumber_scaledRotate θ zero_lt_one
+
 /-- Exact evaluation on central deck transformations: `(deck k).translationNumber = 2 * k`. -/
 @[simp, grind =] theorem translationNumber_deck (k : ℤ) :
     (deck k).translationNumber = 2 * (k : ℝ) :=
   translationNumber_rotate (2 * (k : ℝ))
+
 /-- Multiplying by a central deck transformation shifts `translationNumber` by `2 * k`. -/
 theorem translationNumber_mul_deck (g : UniversalCoverGL2Pos) (k : ℤ) :
     (g * deck k).translationNumber = g.translationNumber + 2 * (k : ℝ) := by
   rw [translationNumber_mul_of_commute (deck_mul_comm k g).symm, translationNumber_deck]
+
 /-- Fixed-ray evaluation: if `g.phaseMap φ = φ + k` for some `φ : ℝ` and `k : ℤ`, then
 `g.translationNumber = k`. -/
 theorem translationNumber_eq_of_phaseMap_eq_add_int {g : UniversalCoverGL2Pos} {φ : ℝ} {k : ℤ}
     (h : g.phaseMap φ = φ + k) : g.translationNumber = k :=
   g.toCircleDeg1Lift.translationNumber_of_eq_add_int h
+
 /-- Integer characterization: `g.translationNumber = k` iff `g.phaseMap φ = φ + k` for some
 `φ : ℝ`. -/
 theorem translationNumber_eq_int_iff (g : UniversalCoverGL2Pos) (k : ℤ) :
     g.translationNumber = k ↔ ∃ φ : ℝ, g.phaseMap φ = φ + k :=
   CircleDeg1Lift.unitTranslationNumber_eq_int_iff (toUnitsCircleDeg1Lift g) k
+
 /-- Every upper-half-plane-preserving canonical lift has translation number `0`. -/
 @[simp, grind =] theorem translationNumber_ofUpperHalfPlanePreserving (T : ℂ ≃ₗ[ℝ] ℂ)
     (hre1 : 0 < (T 1).re) (him1 : (T 1).im = 0) (himI : 0 < (T Complex.I).im) :
     (ofUpperHalfPlanePreserving T hre1 him1 himI).translationNumber = 0 := by
   simpa using translationNumber_eq_of_phaseMap_eq_add_int (φ := 0) (k := 0)
     (by simpa using ofUpperHalfPlanePreserving_phaseMap_int T hre1 him1 himI 0)
+
 /-- Every B-field shear `shear s` has translation number `0`. -/
 @[simp, grind =] theorem translationNumber_shear (s : ℝ) : (shear s).translationNumber = 0 :=
   translationNumber_ofUpperHalfPlanePreserving _ _ _ _
@@ -354,6 +389,7 @@ theorem tendsto_phaseMap_pow_div_translationNumber (g : UniversalCoverGL2Pos) (�
     Tendsto (fun n : ℕ ↦ (g ^ n).phaseMap φ / (n : ℝ)) atTop (𝓝 g.translationNumber) := by
   refine (g.toCircleDeg1Lift.tendsto_iterate_div_translationNumber φ).congr fun n ↦ ?_
   rw [← CircleDeg1Lift.coe_pow, ← toCircleDeg1Lift_pow, toCircleDeg1Lift_apply]
+
 /-- Basepoint-subtracted asymptotic phase growth:
 `((g ^ n).phaseMap φ - φ) / n → g.translationNumber` as `n → ∞`. -/
 theorem tendsto_phaseMap_pow_sub_div_translationNumber (g : UniversalCoverGL2Pos) (φ : ℝ) :
@@ -361,6 +397,7 @@ theorem tendsto_phaseMap_pow_sub_div_translationNumber (g : UniversalCoverGL2Pos
       (𝓝 g.translationNumber) := by
   refine (g.toCircleDeg1Lift.tendsto_translationNumber φ).congr fun n ↦ ?_
   rw [← toCircleDeg1Lift_pow, toCircleDeg1Lift_apply]
+
 /-- Compatibility with `Dynamics.circleRotationNumber` on `UnitAddCircle`. -/
 theorem circleRotationNumber_toUnitsCircleDeg1Lift (g : UniversalCoverGL2Pos) :
     Dynamics.circleRotationNumber
@@ -448,6 +485,7 @@ theorem tendsto_topPhase_pow_smul_div (g : Complex.UniversalCoverGL2Pos) (P : Sl
       (𝓝 g.translationNumber) := by
   simpa only [smul_topPhase] using
     g.tendsto_phaseMap_pow_div_translationNumber (P.topPhase E hE)
+
 /-- Asymptotic growth of minimal Harder–Narasimhan phases along left `UniversalCoverGL2Pos` orbits
 of a Bridgeland slicing: `((g ^ n • P).botPhase E hE) / n → g.translationNumber`. -/
 theorem tendsto_botPhase_pow_smul_div (g : Complex.UniversalCoverGL2Pos) (P : Slicing D)
@@ -456,6 +494,7 @@ theorem tendsto_botPhase_pow_smul_div (g : Complex.UniversalCoverGL2Pos) (P : Sl
       (𝓝 g.translationNumber) := by
   simpa only [smul_botPhase] using
     g.tendsto_phaseMap_pow_div_translationNumber (P.botPhase E hE)
+
 /-- Basepoint-subtracted asymptotic growth of maximal Harder–Narasimhan phases along left
 `UniversalCoverGL2Pos` orbits of a Bridgeland slicing. -/
 theorem tendsto_topPhase_pow_smul_sub_div (g : Complex.UniversalCoverGL2Pos) (P : Slicing D)
@@ -464,6 +503,7 @@ theorem tendsto_topPhase_pow_smul_sub_div (g : Complex.UniversalCoverGL2Pos) (P 
       (𝓝 g.translationNumber) := by
   simpa only [smul_topPhase] using
     g.tendsto_phaseMap_pow_sub_div_translationNumber (P.topPhase E hE)
+
 /-- Basepoint-subtracted asymptotic growth of minimal Harder–Narasimhan phases along left
 `UniversalCoverGL2Pos` orbits of a Bridgeland slicing. -/
 theorem tendsto_botPhase_pow_smul_sub_div (g : Complex.UniversalCoverGL2Pos) (P : Slicing D)
@@ -488,6 +528,7 @@ theorem tendsto_topPhase_actRight_pow_div (σ : BridgelandPreStability D)
   rw [← Complex.UniversalCoverGL2Pos.translationNumber_inv]
   refine (σ.slicing.tendsto_topPhase_pow_smul_div g⁻¹ E hE).congr fun n ↦ ?_
   rw [actRight_def, smul_slicing, inv_pow]
+
 /-- Asymptotic growth of minimal Harder–Narasimhan phases along Bridgeland's right action:
 `((σ.actRight (g ^ n)).slicing.botPhase E hE) / n → -g.translationNumber`. -/
 theorem tendsto_botPhase_actRight_pow_div (σ : BridgelandPreStability D)

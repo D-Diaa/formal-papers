@@ -98,6 +98,7 @@ private lemma continuous_fun_sum {ι : Type*} (s : Finset ι) {f : ι → ℝ �
 section SmoothBumps
 
 private def unitBump : ContDiffBump (0 : ℝ) := ⟨1, 2, zero_lt_one, by norm_num⟩
+
 private def unitBumpComplex (x : ℝ) : ℂ := (unitBump x : ℂ)
 
 private lemma contDiff_unitBumpComplex : ContDiff ℝ ∞ unitBumpComplex :=

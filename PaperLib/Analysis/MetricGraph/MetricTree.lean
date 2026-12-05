@@ -73,10 +73,12 @@ bounded-edge sets, has no unbounded rays, and satisfies `|BEdge| + 1 = |V|` (equ
 `β₁(G) = 0`). -/
 def IsMetricTree (G : MetricGraph V BEdge Ray) : Prop :=
   G.IsConnected ∧ Finite V ∧ Finite BEdge ∧ IsEmpty Ray ∧ Nat.card BEdge + 1 = Nat.card V
+
 lemma isMetricTree_def (G : MetricGraph V BEdge Ray) :
     G.IsMetricTree =
       (G.IsConnected ∧ Finite V ∧ Finite BEdge ∧ IsEmpty Ray ∧
         Nat.card BEdge + 1 = Nat.card V) := rfl
+
 @[grind =] lemma isMetricTree_iff (G : MetricGraph V BEdge Ray) :
     G.IsMetricTree ↔
       G.IsConnected ∧ Finite V ∧ Finite BEdge ∧ IsEmpty Ray ∧
@@ -85,8 +87,10 @@ lemma isMetricTree_def (G : MetricGraph V BEdge Ray) :
 /-- A vertex `v` of `G` is a *leaf* if its extended degree `G.enatVertexDegree v` equals `1`. -/
 def IsLeaf (G : MetricGraph V BEdge Ray) (v : V) : Prop :=
   G.enatVertexDegree v = 1
+
 lemma isLeaf_def (G : MetricGraph V BEdge Ray) (v : V) :
     G.IsLeaf v = (G.enatVertexDegree v = 1) := rfl
+
 @[grind =] lemma isLeaf_iff (G : MetricGraph V BEdge Ray) (v : V) :
     G.IsLeaf v ↔ G.enatVertexDegree v = 1 := Iff.rfl
 
@@ -157,37 +161,50 @@ end LeafAPI
 section MetricTreeProjections
 variable {G : MetricGraph V BEdge Ray}
 lemma IsMetricTree.isConnected (hT : G.IsMetricTree) : G.IsConnected := hT.1
+
 lemma IsMetricTree.isPreconnected (hT : G.IsMetricTree) : G.IsPreconnected := hT.1.isPreconnected
+
 lemma IsMetricTree.finite_vertex (hT : G.IsMetricTree) : Finite V := hT.2.1
+
 lemma IsMetricTree.finite_bEdge (hT : G.IsMetricTree) : Finite BEdge := hT.2.2.1
+
 lemma IsMetricTree.isEmpty_ray (hT : G.IsMetricTree) : IsEmpty Ray := hT.2.2.2.1
+
 lemma IsMetricTree.card_bEdge_add_one_eq (hT : G.IsMetricTree) :
     Nat.card BEdge + 1 = Nat.card V := hT.2.2.2.2
+
 /-- Every finite metric tree is combinatorially compact (`Finite BEdge ∧ IsEmpty Ray`). -/
 theorem IsMetricTree.isCompactGraph (hT : G.IsMetricTree) : G.IsCompactGraph :=
   G.isCompactGraph_iff.mpr ⟨hT.finite_bEdge, hT.isEmpty_ray⟩
+
 /-- Every finite metric tree has positive infimal edge length. -/
 theorem IsMetricTree.hasPosInfEdgeLen (hT : G.IsMetricTree) : G.HasPosInfEdgeLen := by
   have := hT.finite_bEdge; exact G.hasPosInfEdgeLen_of_finite
+
 /-- Every finite metric tree is locally finite. -/
 theorem IsMetricTree.isLocallyFinite (hT : G.IsMetricTree) : G.IsLocallyFinite := by
   have := hT.finite_bEdge; have := hT.isEmpty_ray; intro v; infer_instance
+
 /-- On a finite metric tree with `[Fintype V] [Fintype BEdge]`, `|BEdge| + 1 = |V|`. -/
 theorem IsMetricTree.fintype_card_eq [Fintype V] [Fintype BEdge] (hT : G.IsMetricTree) :
     Fintype.card BEdge + 1 = Fintype.card V := by
   simpa only [Nat.card_eq_fintype_card] using hT.card_bEdge_add_one_eq
+
 /-- Every finite metric tree has `G.bettiNumber = 0`. -/
 theorem IsMetricTree.bettiNumber_eq_zero [Fintype V] [Fintype BEdge] (hT : G.IsMetricTree) :
     G.bettiNumber = 0 :=
   (G.bettiNumber_eq_zero_iff_card_eq hT.isConnected).mpr hT.fintype_card_eq
+
 /-- Every finite metric tree has trivial binary cycle space `G.cycleSpace = ⊥`. -/
 theorem IsMetricTree.cycleSpace_eq_bot [Fintype BEdge] (hT : G.IsMetricTree) :
     G.cycleSpace = ⊥ := by
   have := hT.finite_vertex; cases nonempty_fintype V
   exact (G.cycleSpace_eq_bot_iff_bettiNumber_eq_zero hT.isConnected).mpr hT.bettiNumber_eq_zero
+
 /-- Automatic `Fact G.IsConnected` from `Fact G.IsMetricTree`. -/
 instance instFactIsConnectedOfIsMetricTree [Fact G.IsMetricTree] : Fact G.IsConnected :=
   ⟨IsMetricTree.isConnected Fact.out⟩
+
 /-- Automatic `Fact G.HasPosInfEdgeLen` from `Fact G.IsMetricTree`. -/
 instance instFactHasPosInfEdgeLenOfIsMetricTree [Fact G.IsMetricTree] : Fact G.HasPosInfEdgeLen :=
   ⟨IsMetricTree.hasPosInfEdgeLen Fact.out⟩
@@ -377,10 +394,13 @@ lemma deleteLeaf_def :
     G.deleteLeaf u e₀ hinc =
       ⟨fun e ↦ ⟨G.src e.1, (hinc e.1 e.2).1⟩, fun e ↦ ⟨G.tgt e.1, (hinc e.1 e.2).2⟩,
        fun e ↦ G.edgeLenPos e.1, Empty.elim⟩ := rfl
+
 @[simp, grind =] lemma deleteLeaf_src (e : {e : BEdge // e ≠ e₀}) :
     ((G.deleteLeaf u e₀ hinc).src e).1 = G.src e.1 := rfl
+
 @[simp, grind =] lemma deleteLeaf_tgt (e : {e : BEdge // e ≠ e₀}) :
     ((G.deleteLeaf u e₀ hinc).tgt e).1 = G.tgt e.1 := rfl
+
 @[simp, grind =] lemma deleteLeaf_edgeLen (e : {e : BEdge // e ≠ e₀}) :
     (G.deleteLeaf u e₀ hinc).edgeLen e = G.edgeLen e.1 := rfl
 
@@ -429,17 +449,21 @@ lemma deleteLeafAttachCombIso_def [IsEmpty Ray]
     ⇑(deleteLeafAttachCombIso G u e₀ hinc w he₀).vEquiv = Sum.elim Subtype.val (fun _ ↦ u) ∧
       ⇑(deleteLeafAttachCombIso G u e₀ hinc w he₀).bEdgeEquiv =
         Sum.elim Subtype.val (fun _ ↦ e₀) := ⟨rfl, rfl⟩
+
 @[simp, grind =] lemma deleteLeafAttachCombIso_bEdgeEquiv_inl [IsEmpty Ray]
     (w : {v : V // v ≠ u}) (he₀ : s(G.src e₀, G.tgt e₀) = s(w.1, u))
     (e : {e : BEdge // e ≠ e₀}) :
     (deleteLeafAttachCombIso G u e₀ hinc w he₀).bEdgeEquiv (.inl e) = e.1 := rfl
+
 @[simp, grind =] lemma deleteLeafAttachCombIso_bEdgeEquiv_inr [IsEmpty Ray]
     (w : {v : V // v ≠ u}) (he₀ : s(G.src e₀, G.tgt e₀) = s(w.1, u)) :
     (deleteLeafAttachCombIso G u e₀ hinc w he₀).bEdgeEquiv (.inr ()) = e₀ := rfl
+
 @[simp, grind =] lemma deleteLeafAttachCombIso_vEquiv_inl [IsEmpty Ray]
     (w : {v : V // v ≠ u}) (he₀ : s(G.src e₀, G.tgt e₀) = s(w.1, u))
     (v : {v : V // v ≠ u}) :
     (deleteLeafAttachCombIso G u e₀ hinc w he₀).vEquiv (.inl v) = v.1 := rfl
+
 @[simp, grind =] lemma deleteLeafAttachCombIso_vEquiv_inr [IsEmpty Ray]
     (w : {v : V // v ≠ u}) (he₀ : s(G.src e₀, G.tgt e₀) = s(w.1, u))
     (b : {b : Bool // b ≠ false}) :
@@ -717,14 +741,17 @@ noncomputable def trivialTreePointIsometryEquivPUnit : trivialTree.Point ≃ᵢ 
   right_inv u := by cases u; rfl
   isometry_toFun := Isometry.of_dist_eq fun x y ↦ by
     rw [trivialTree_point_eq_vertex x, trivialTree_point_eq_vertex y, dist_self, dist_self]
+
 @[simp, grind =] lemma trivialTreePointIsometryEquivPUnit_apply (x : trivialTree.Point) :
     trivialTreePointIsometryEquivPUnit x = () := rfl
+
 @[simp, grind =] lemma trivialTreePointIsometryEquivPUnit_symm_apply (u : PUnit.{1}) :
     trivialTreePointIsometryEquivPUnit.symm u = .vertex () := rfl
 
 /-- The trivial metric tree `trivialTree` is an $\mathbb{R}$-tree (`Metric.IsRealTree`). -/
 theorem isRealTree_trivialTree : Metric.IsRealTree trivialTree.Point :=
   trivialTreePointIsometryEquivPUnit.isRealTree_iff.mpr inferInstance
+
 /-- Typeclass instance witnessing that `trivialTree.Point` is an $\mathbb{R}$-tree. -/
 instance instIsRealTreeTrivialTree : Metric.IsRealTree trivialTree.Point := isRealTree_trivialTree
 
@@ -733,6 +760,7 @@ instance instIsRealTreeTrivialTree : Metric.IsRealTree trivialTree.Point := isRe
 theorem isRealTree_segmentGraph (L : ℝ) (hL : 0 < L) :
     Metric.IsRealTree (segmentGraph L hL).Point :=
   (segmentGraphIccIsometryEquiv L hL).isRealTree_iff.mpr inferInstance
+
 /-- Typeclass instance witnessing that `(segmentGraph L hL).Point` is an $\mathbb{R}$-tree. -/
 instance instIsRealTreeSegmentGraph (L : ℝ) (hL : 0 < L) :
     Metric.IsRealTree (segmentGraph L hL).Point := isRealTree_segmentGraph L hL

@@ -49,9 +49,11 @@ section FeketeSzegoDef
 private lemma taylorCoeffZero_two (f : ℂ → ℂ) :
     taylorCoeffZero f 2 = iteratedDeriv 2 f 0 / 2 := by
   rw [taylorCoeffZero_def]; norm_num [Nat.factorial]
+
 private lemma taylorCoeffZero_three (f : ℂ → ℂ) :
     taylorCoeffZero f 3 = iteratedDeriv 3 f 0 / 6 := by
   rw [taylorCoeffZero_def]; norm_num [Nat.factorial]
+
 /-- `Complex.taylorCoeffZero f n` depends only on the germ of `f` at `0`. -/
 theorem taylorCoeffZero_congr_nhds {f₁ f₂ : ℂ → ℂ} (h : f₁ =ᶠ[𝓝 (0 : ℂ)] f₂) (n : ℕ) :
     taylorCoeffZero f₁ n = taylorCoeffZero f₂ n := by
@@ -78,35 +80,43 @@ theorem IsNormalizedAnalytic.taylorCoeffZero_dslope {f : ℂ → ℂ} (hf : IsNo
 
 /-- The Fekete–Szegö functional $\Phi_\lambda(f) = a_3(f) - \lambda a_2(f)^2$ of `f` at `lam`. -/
 def feketeSzego (f : ℂ → ℂ) (lam : ℂ) : ℂ := taylorCoeffZero f 3 - lam * taylorCoeffZero f 2 ^ 2
+
 /-- Function-level definitional formula for `Complex.feketeSzego`. -/
 theorem feketeSzego_def (f : ℂ → ℂ) :
     feketeSzego f = fun lam ↦ taylorCoeffZero f 3 - lam * taylorCoeffZero f 2 ^ 2 := by
   ext lam; rw [feketeSzego]
+
 /-- Pointwise evaluation formula for `Complex.feketeSzego`. -/
 @[simp, grind =] theorem feketeSzego_apply (f : ℂ → ℂ) (lam : ℂ) :
     feketeSzego f lam = taylorCoeffZero f 3 - lam * taylorCoeffZero f 2 ^ 2 := by rw [feketeSzego]
+
 /-- `Complex.feketeSzego f lam` depends only on the germ of `f` at `0`. -/
 theorem feketeSzego_congr_nhds {f₁ f₂ : ℂ → ℂ} (h : f₁ =ᶠ[𝓝 (0 : ℂ)] f₂) (lam : ℂ) :
     feketeSzego f₁ lam = feketeSzego f₂ lam := by
   simp only [feketeSzego_apply, taylorCoeffZero_congr_nhds h]
+
 /-- `Complex.feketeSzego f lam` is invariant under agreement on `Metric.ball (0 : ℂ) 1`. -/
 theorem feketeSzego_congr_ball {f₁ f₂ : ℂ → ℂ} (h : Set.EqOn f₁ f₂ (Metric.ball 0 1)) (lam : ℂ) :
     feketeSzego f₁ lam = feketeSzego f₂ lam :=
   feketeSzego_congr_nhds (h.eventuallyEq_of_mem (isOpen_ball.mem_nhds (mem_ball_self one_pos))) lam
+
 /-- The Fekete–Szegö functional of `id` vanishes for every `lam : ℂ`. -/
 theorem feketeSzego_id (lam : ℂ) : feketeSzego id lam = 0 := by
   have hd : deriv (id : ℂ → ℂ) = fun _ ↦ 1 := funext deriv_id
   simp [feketeSzego_apply, taylorCoeffZero_two, taylorCoeffZero_three, iteratedDeriv_succ', hd]
+
 /-- Every positive-index Taylor coefficient at `0` of `ruscheweyhKernel 1` equals `1`. -/
 theorem taylorCoeffZero_ruscheweyhKernel_one_succ (n : ℕ) :
     taylorCoeffZero (ruscheweyhKernel 1) (n + 1) = 1 := by
   rw [taylorCoeffZero_ruscheweyhKernel_succ, ascPochhammer_eval_one,
     div_self (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)), ofReal_one]
+
 /-- On `ruscheweyhKernel 1` ($z (1 - z)^{-1}$), `feketeSzego (ruscheweyhKernel 1) lam = 1 - lam`. -/
 theorem feketeSzego_ruscheweyhKernel_one (lam : ℂ) :
     feketeSzego (ruscheweyhKernel 1) lam = 1 - lam := by
   rw [feketeSzego_apply, taylorCoeffZero_ruscheweyhKernel_one_succ 2,
     taylorCoeffZero_ruscheweyhKernel_one_succ 1, one_pow, mul_one]
+
 /-- On `z ↦ z / (1 - z)`, `feketeSzego` evaluates to `1 - lam`. -/
 theorem feketeSzego_div_one_sub (lam : ℂ) : feketeSzego (fun z : ℂ ↦ z / (1 - z)) lam = 1 - lam :=
   (feketeSzego_congr_ball (fun _ _ ↦ by
@@ -118,36 +128,43 @@ theorem IsNormalizedAnalytic.taylorCoeffZero_two_of_isLocalInverseAtZero {f g : 
     (hf : IsNormalizedAnalytic f) (hg : IsLocalInverseAtZero f g) :
     taylorCoeffZero g 2 = -taylorCoeffZero f 2 := by
   rw [taylorCoeffZero_two, taylorCoeffZero_two, hf.iteratedDeriv_two_localInv_zero_div_two hg]
+
 /-- Third Taylor coefficient of a local inverse `g` at `0` of `f ∈ IsNormalizedAnalytic`. -/
 theorem IsNormalizedAnalytic.taylorCoeffZero_three_of_isLocalInverseAtZero {f g : ℂ → ℂ}
     (hf : IsNormalizedAnalytic f) (hg : IsLocalInverseAtZero f g) :
     taylorCoeffZero g 3 = 2 * taylorCoeffZero f 2 ^ 2 - taylorCoeffZero f 3 := by
   rw [taylorCoeffZero_three, taylorCoeffZero_two, taylorCoeffZero_three,
     hf.iteratedDeriv_three_localInv_zero_div_six hg]
+
 /-- Second Taylor coefficient of `localInvZero f` for `f ∈ IsNormalizedAnalytic`. -/
 theorem IsNormalizedAnalytic.taylorCoeffZero_two_localInvZero {f : ℂ → ℂ}
     (hf : IsNormalizedAnalytic f) : taylorCoeffZero (localInvZero f) 2 = -taylorCoeffZero f 2 :=
   hf.taylorCoeffZero_two_of_isLocalInverseAtZero hf.localInvZero_spec
+
 /-- Third Taylor coefficient of `localInvZero f` for `f ∈ IsNormalizedAnalytic`. -/
 theorem IsNormalizedAnalytic.taylorCoeffZero_three_localInvZero {f : ℂ → ℂ}
     (hf : IsNormalizedAnalytic f) :
     taylorCoeffZero (localInvZero f) 3 = 2 * taylorCoeffZero f 2 ^ 2 - taylorCoeffZero f 3 :=
   hf.taylorCoeffZero_three_of_isLocalInverseAtZero hf.localInvZero_spec
+
 /-- **Local-inverse duality**: `feketeSzego g lam = -feketeSzego f (2 - lam)`. -/
 theorem IsNormalizedAnalytic.feketeSzego_of_isLocalInverseAtZero {f g : ℂ → ℂ}
     (hf : IsNormalizedAnalytic f) (hg : IsLocalInverseAtZero f g) (lam : ℂ) :
     feketeSzego g lam = -feketeSzego f (2 - lam) := by
   rw [feketeSzego_apply, feketeSzego_apply, hf.taylorCoeffZero_two_of_isLocalInverseAtZero hg,
     hf.taylorCoeffZero_three_of_isLocalInverseAtZero hg]; ring
+
 /-- Specialization of Fekete–Szegö local-inverse duality to `Complex.localInvZero f`. -/
 theorem IsNormalizedAnalytic.feketeSzego_localInvZero {f : ℂ → ℂ} (hf : IsNormalizedAnalytic f)
     (lam : ℂ) : feketeSzego (localInvZero f) lam = -feketeSzego f (2 - lam) :=
   hf.feketeSzego_of_isLocalInverseAtZero hf.localInvZero_spec lam
+
 /-- Norm form of Fekete–Szegö local-inverse duality for any local inverse `g` at `0`. -/
 theorem IsNormalizedAnalytic.norm_feketeSzego_of_isLocalInverseAtZero {f g : ℂ → ℂ}
     (hf : IsNormalizedAnalytic f) (hg : IsLocalInverseAtZero f g) (lam : ℂ) :
     ‖feketeSzego g lam‖ = ‖feketeSzego f (2 - lam)‖ := by
   rw [hf.feketeSzego_of_isLocalInverseAtZero hg lam, norm_neg]
+
 /-- Norm form of Fekete–Szegö local-inverse duality for `Complex.localInvZero f`. -/
 theorem IsNormalizedAnalytic.norm_feketeSzego_localInvZero {f : ℂ → ℂ}
     (hf : IsNormalizedAnalytic f) (lam : ℂ) :
@@ -223,11 +240,13 @@ private lemma isSchwarzMap_sq : IsSchwarzMap (fun z : ℂ ↦ z ^ 2) := by
   rw [isSchwarzMap_iff]
   refine ⟨differentiableOn_id.pow 2, fun z hz ↦ ?_, by simp⟩
   rw [mem_ball_zero_iff] at hz ⊢; rw [norm_pow]; nlinarith [norm_nonneg z]
+
 /-- First and second Taylor coefficients of `id` (`b₁ = 1`, `b₂ = 0`). -/
 theorem taylorCoeffZero_id_one_two :
     taylorCoeffZero (id : ℂ → ℂ) 1 = 1 ∧ taylorCoeffZero (id : ℂ → ℂ) 2 = 0 := by
   have hd : deriv (id : ℂ → ℂ) = fun _ ↦ 1 := funext deriv_id
   exact ⟨by simp [taylorCoeffZero_one], by simp [taylorCoeffZero_two, iteratedDeriv_succ', hd]⟩
+
 /-- First and second Taylor coefficients of `z ↦ z ^ 2` (`b₁ = 0`, `b₂ = 1`). -/
 theorem taylorCoeffZero_sq_one_two :
     taylorCoeffZero (fun z : ℂ ↦ z ^ 2) 1 = 0 ∧ taylorCoeffZero (fun z : ℂ ↦ z ^ 2) 2 = 1 := by
@@ -239,6 +258,7 @@ theorem taylorCoeffZero_sq_one_two :
     ((hasDerivAt_id' (0 : ℂ)).const_mul (2 : ℂ)).deriv.trans (mul_one 2)
   exact ⟨by rw [taylorCoeffZero_one, hd1]; ring,
     by rw [taylorCoeffZero_two, iteratedDeriv_succ', iteratedDeriv_one, hd1, hd2]; norm_num⟩
+
 /-- Sharpness of `IsSchwarzMap.norm_taylorCoeffZero_two_sub_mul_sq_le`: attained on `{id, (· ^ 2)}`.
 -/
 theorem exists_isSchwarzMap_norm_taylorCoeffZero_two_sub_mul_sq_eq (s : ℂ) :
@@ -475,22 +495,27 @@ section KeoghMerkes
 /-- The half-real-part normalized analytic class $\mathcal{A}_{1/2}$ on `Metric.ball (0 : ℂ) 1`. -/
 def IsHalfRealPartAnalytic (f : ℂ → ℂ) : Prop :=
   IsNormalizedAnalytic f ∧ ∀ z ∈ Metric.ball (0 : ℂ) 1, 1 / 2 < (dslope f 0 z).re
+
 /-- Definitional formula for `Complex.IsHalfRealPartAnalytic`. -/
 theorem isHalfRealPartAnalytic_def {f : ℂ → ℂ} :
     IsHalfRealPartAnalytic f ↔
       IsNormalizedAnalytic f ∧ ∀ z ∈ Metric.ball (0 : ℂ) 1, 1 / 2 < (dslope f 0 z).re := by
   rw [IsHalfRealPartAnalytic]
+
 /-- Definitional characterization of `Complex.IsHalfRealPartAnalytic`. -/
 @[simp, grind =] theorem isHalfRealPartAnalytic_iff {f : ℂ → ℂ} :
     IsHalfRealPartAnalytic f ↔
       IsNormalizedAnalytic f ∧ ∀ z ∈ Metric.ball (0 : ℂ) 1, 1 / 2 < (dslope f 0 z).re := by
   rw [IsHalfRealPartAnalytic]
+
 /-- Every `f ∈ IsHalfRealPartAnalytic` belongs to `Complex.IsNormalizedAnalytic`. -/
 theorem IsHalfRealPartAnalytic.isNormalizedAnalytic {f : ℂ → ℂ} (hf : IsHalfRealPartAnalytic f) :
     IsNormalizedAnalytic f := hf.1
+
 /-- Every `f ∈ IsHalfRealPartAnalytic` satisfies `1 / 2 < (dslope f 0 z).re` on `ball 0 1`. -/
 theorem IsHalfRealPartAnalytic.one_half_lt_re_dslope {f : ℂ → ℂ} (hf : IsHalfRealPartAnalytic f)
     {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) : 1 / 2 < (dslope f 0 z).re := hf.2 z hz
+
 /-- Punctured-disc quotient characterization of `Complex.IsHalfRealPartAnalytic`. -/
 theorem isHalfRealPartAnalytic_iff_re_div_gt {f : ℂ → ℂ} :
     IsHalfRealPartAnalytic f ↔
@@ -501,24 +526,30 @@ theorem isHalfRealPartAnalytic_iff_re_div_gt {f : ℂ → ℂ} :
   · by_cases hz0 : z = 0
     · subst hz0; rw [hf.dslope_zero, one_re]; norm_num
     · rw [hf.dslope_eq_div hz0]; exact hre z hz hz0
+
 /-- Membership in `Complex.IsHalfRealPartAnalytic` is preserved by agreement on `ball 0 1`. -/
 theorem IsHalfRealPartAnalytic.congr {f₁ f₂ : ℂ → ℂ} (hf : IsHalfRealPartAnalytic f₁)
     (heq : Set.EqOn f₁ f₂ (Metric.ball 0 1)) : IsHalfRealPartAnalytic f₂ := by
   rw [isHalfRealPartAnalytic_iff_re_div_gt] at hf ⊢
   exact ⟨hf.1.congr heq, fun z hz hz0 ↦ by rw [← heq hz]; exact hf.2 z hz hz0⟩
+
 /-- Marx–Strohhäcker inclusion $\mathcal{S}_{1/2} \subseteq \mathcal{A}_{1/2}$. -/
 theorem IsStarlikeOfOrder.isHalfRealPartAnalytic {f : ℂ → ℂ} (hf : IsStarlikeOfOrder (1 / 2) f) :
     IsHalfRealPartAnalytic f :=
   ⟨isNormalizedHolomorphicOn_ball_iff.mp hf.1, fun _ hz ↦ hf.one_half_lt_re_dslope hz⟩
+
 /-- The identity map belongs to `Complex.IsHalfRealPartAnalytic`. -/
 theorem isHalfRealPartAnalytic_id : IsHalfRealPartAnalytic id :=
   (isStarlikeOfOrder_id (by norm_num : (1 / 2 : ℝ) < 1)).isHalfRealPartAnalytic
+
 /-- No constant function belongs to `Complex.IsHalfRealPartAnalytic`. -/
 theorem not_isHalfRealPartAnalytic_const (c : ℂ) : ¬ IsHalfRealPartAnalytic (fun _ ↦ c) :=
   fun hf ↦ not_isNormalizedAnalytic_const c hf.isNormalizedAnalytic
+
 /-- Positive non-vacuity witness for `Complex.IsHalfRealPartAnalytic`. -/
 theorem exists_isHalfRealPartAnalytic : ∃ f : ℂ → ℂ, IsHalfRealPartAnalytic f :=
   ⟨id, isHalfRealPartAnalytic_id⟩
+
 /-- Negative non-tautology witness for `Complex.IsHalfRealPartAnalytic`. -/
 theorem exists_not_isHalfRealPartAnalytic : ∃ f : ℂ → ℂ, ¬ IsHalfRealPartAnalytic f :=
   ⟨fun _ ↦ 0, not_isHalfRealPartAnalytic_const 0⟩
@@ -708,6 +739,7 @@ theorem isStarlikeOfOrder_half_div_one_sub :
   have hk := isStarlikeOfOrder_ruscheweyhKernel (by norm_num : (1 / 2 : ℝ) < 1)
   rw [show (2 : ℝ) * (1 - 1 / 2) = 1 by norm_num] at hk
   exact hk.congr fun _ _ ↦ by rw [ruscheweyhKernel_apply, ofReal_one, cpow_neg_one, div_eq_mul_inv]
+
 /-- The geometric kernel `z ↦ z / (1 - z)` belongs to `Complex.IsHalfRealPartAnalytic`. -/
 theorem isHalfRealPartAnalytic_div_one_sub :
     IsHalfRealPartAnalytic (fun z : ℂ ↦ z / (1 - z)) :=
@@ -894,6 +926,7 @@ private lemma convex_sSup_pkg (lam : ℂ) :
   sSup_image_eq_max_of_le_of_attained (fun _ hf ↦ hf.norm_feketeSzego_le lam)
     isConvexAnalytic_half_log_add_div_sub (by rw [feketeSzego_half_log_add_div_sub]; norm_num)
     isConvexAnalytic_div_one_sub (by rw [feketeSzego_div_one_sub])
+
 private lemma starlike_half_sSup_pkg (lam : ℂ) :
     (∃ f, IsStarlikeOfOrder (1 / 2) f ∧ ‖feketeSzego f lam‖ = max (1 / 2) ‖1 - lam‖) ∧
       BddAbove ((fun f ↦ ‖feketeSzego f lam‖) '' {f | IsStarlikeOfOrder (1 / 2) f}) ∧
@@ -902,6 +935,7 @@ private lemma starlike_half_sSup_pkg (lam : ℂ) :
   sSup_image_eq_max_of_le_of_attained (fun _ hf ↦ hf.norm_feketeSzego_half_le lam)
     isStarlikeOfOrder_half_mul_one_sub_sq_cpow (by rw [feketeSzego_mul_one_sub_sq_cpow]; norm_num)
     isStarlikeOfOrder_half_div_one_sub (by rw [feketeSzego_div_one_sub])
+
 private lemma half_re_sSup_pkg (lam : ℂ) :
     (∃ f, IsHalfRealPartAnalytic f ∧ ‖feketeSzego f lam‖ = max 1 ‖1 - lam‖) ∧
       BddAbove ((fun f ↦ ‖feketeSzego f lam‖) '' {f | IsHalfRealPartAnalytic f}) ∧
@@ -914,10 +948,12 @@ private lemma half_re_sSup_pkg (lam : ℂ) :
 theorem exists_isConvexAnalytic_norm_feketeSzego_eq (lam : ℂ) :
     ∃ f : ℂ → ℂ, IsConvexAnalytic f ∧ ‖feketeSzego f lam‖ = max (1 / 3) ‖1 - lam‖ :=
   (convex_sSup_pkg lam).1
+
 /-- Boundedness above of `{‖feketeSzego f lam‖ | IsConvexAnalytic f}`. -/
 theorem bddAbove_norm_feketeSzego_isConvexAnalytic (lam : ℂ) :
     BddAbove ((fun f ↦ ‖feketeSzego f lam‖) '' {f | IsConvexAnalytic f}) :=
   (convex_sSup_pkg lam).2.1
+
 /-- **Exact Keogh–Merkes supremum on $\mathcal{C}$**. -/
 theorem sSup_norm_feketeSzego_isConvexAnalytic (lam : ℂ) :
     sSup ((fun f ↦ ‖feketeSzego f lam‖) '' {f | IsConvexAnalytic f}) = max (1 / 3) ‖1 - lam‖ :=
@@ -927,10 +963,12 @@ theorem sSup_norm_feketeSzego_isConvexAnalytic (lam : ℂ) :
 theorem exists_isStarlikeOfOrder_half_norm_feketeSzego_eq (lam : ℂ) :
     ∃ f : ℂ → ℂ, IsStarlikeOfOrder (1 / 2) f ∧ ‖feketeSzego f lam‖ = max (1 / 2) ‖1 - lam‖ :=
   (starlike_half_sSup_pkg lam).1
+
 /-- Boundedness above of `{‖feketeSzego f lam‖ | IsStarlikeOfOrder (1 / 2) f}`. -/
 theorem bddAbove_norm_feketeSzego_isStarlikeOfOrder_half (lam : ℂ) :
     BddAbove ((fun f ↦ ‖feketeSzego f lam‖) '' {f | IsStarlikeOfOrder (1 / 2) f}) :=
   (starlike_half_sSup_pkg lam).2.1
+
 /-- **Exact Keogh–Merkes supremum on $\mathcal{S}_{1/2}$**. -/
 theorem sSup_norm_feketeSzego_isStarlikeOfOrder_half (lam : ℂ) :
     sSup ((fun f ↦ ‖feketeSzego f lam‖) '' {f | IsStarlikeOfOrder (1 / 2) f}) =
@@ -941,10 +979,12 @@ theorem sSup_norm_feketeSzego_isStarlikeOfOrder_half (lam : ℂ) :
 theorem exists_isHalfRealPartAnalytic_norm_feketeSzego_eq (lam : ℂ) :
     ∃ f : ℂ → ℂ, IsHalfRealPartAnalytic f ∧ ‖feketeSzego f lam‖ = max 1 ‖1 - lam‖ :=
   (half_re_sSup_pkg lam).1
+
 /-- Boundedness above of `{‖feketeSzego f lam‖ | IsHalfRealPartAnalytic f}`. -/
 theorem bddAbove_norm_feketeSzego_isHalfRealPartAnalytic (lam : ℂ) :
     BddAbove ((fun f ↦ ‖feketeSzego f lam‖) '' {f | IsHalfRealPartAnalytic f}) :=
   (half_re_sSup_pkg lam).2.1
+
 /-- **Exact Keogh–Merkes supremum on $\mathcal{A}_{1/2}$**. -/
 theorem sSup_norm_feketeSzego_isHalfRealPartAnalytic (lam : ℂ) :
     sSup ((fun f ↦ ‖feketeSzego f lam‖) '' {f | IsHalfRealPartAnalytic f}) = max 1 ‖1 - lam‖ :=

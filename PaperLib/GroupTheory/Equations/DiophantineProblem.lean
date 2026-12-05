@@ -104,12 +104,16 @@ theorem eval_def {G ι : Type*} [Group G] (P : Group.Generators G ι) (σ : ℕ 
 
 @[simp, grind =] theorem eval_one {G ι : Type*} [Group G] (P : Group.Generators G ι) (σ : ℕ → G) :
     eval P σ (1 : GroupEqWord ι) = 1 := map_one _
+
 @[simp, grind =] theorem eval_mul {G ι : Type*} [Group G] (P : Group.Generators G ι) (σ : ℕ → G)
     (u v : GroupEqWord ι) : eval P σ (u * v) = eval P σ u * eval P σ v := map_mul _ u v
+
 @[simp, grind =] theorem eval_inv {G ι : Type*} [Group G] (P : Group.Generators G ι) (σ : ℕ → G)
     (u : GroupEqWord ι) : eval P σ u⁻¹ = (eval P σ u)⁻¹ := map_inv _ u
+
 @[simp, grind =] theorem eval_of_inl {G ι : Type*} [Group G] (P : Group.Generators G ι)
     (σ : ℕ → G) (i : ι) : eval P σ (FreeGroup.of (.inl i)) = P.val i := FreeGroup.lift_apply_of
+
 @[simp, grind =] theorem eval_of_inr {G ι : Type*} [Group G] (P : Group.Generators G ι)
     (σ : ℕ → G) (v : ℕ) : eval P σ (FreeGroup.of (.inr v)) = σ v := FreeGroup.lift_apply_of
 
@@ -546,10 +550,13 @@ theorem eval_def {M ι : Type*} [Monoid M] (P : ι → M) (σ : ℕ → M) (w : 
 
 @[simp, grind =] theorem eval_one {M ι : Type*} [Monoid M] (P : ι → M) (σ : ℕ → M) :
     eval P σ (1 : MonoidEqWord ι) = 1 := map_one _
+
 @[simp, grind =] theorem eval_mul {M ι : Type*} [Monoid M] (P : ι → M) (σ : ℕ → M)
     (u v : MonoidEqWord ι) : eval P σ (u * v) = eval P σ u * eval P σ v := map_mul _ u v
+
 @[simp, grind =] theorem eval_of_inl {M ι : Type*} [Monoid M] (P : ι → M) (σ : ℕ → M) (i : ι) :
     eval P σ (FreeMonoid.of (.inl i)) = P i := rfl
+
 @[simp, grind =] theorem eval_of_inr {M ι : Type*} [Monoid M] (P : ι → M) (σ : ℕ → M) (v : ℕ) :
     eval P σ (FreeMonoid.of (.inr v)) = σ v := rfl
 
@@ -796,6 +803,7 @@ instance instDenumerable : Denumerable RingEqTerm where
 instance instPrimcodable : Primcodable RingEqTerm := Primcodable.ofDenumerable RingEqTerm
 
 @[simp] theorem encode_eq_encodeTerm (t : RingEqTerm) : encode t = encodeTerm t := rfl
+
 @[simp] theorem ofNat_eq_ofNatTerm (n : ℕ) : Denumerable.ofNat RingEqTerm n = ofNatTerm n := rfl
 
 /-- Primitive recursiveness of `RingEqTerm.var`. -/
@@ -899,12 +907,16 @@ theorem eval_def {R : Type*} [Ring R] (σ : ℕ → R) (t : RingEqTerm) :
 
 @[simp, grind =] theorem eval_var {R : Type*} [Ring R] (σ : ℕ → R) (i : ℕ) :
     eval σ (.var i) = σ i := rfl
+
 @[simp, grind =] theorem eval_const {R : Type*} [Ring R] (σ : ℕ → R) (c : ℤ) :
     eval σ (.const c) = (c : R) := rfl
+
 @[simp, grind =] theorem eval_add {R : Type*} [Ring R] (σ : ℕ → R) (t₁ t₂ : RingEqTerm) :
     eval σ (.add t₁ t₂) = eval σ t₁ + eval σ t₂ := rfl
+
 @[simp, grind =] theorem eval_mul {R : Type*} [Ring R] (σ : ℕ → R) (t₁ t₂ : RingEqTerm) :
     eval σ (.mul t₁ t₂) = eval σ t₁ * eval σ t₂ := rfl
+
 @[simp, grind =] theorem eval_neg {R : Type*} [Ring R] (σ : ℕ → R) (t : RingEqTerm) :
     eval σ (.neg t) = -eval σ t := rfl
 
@@ -921,11 +933,15 @@ theorem varBound_def (t : RingEqTerm) : t.varBound = match t with
     | .mul t₁ t₂ => max t₁.varBound t₂.varBound | .neg t => t.varBound := by cases t <;> rfl
 
 @[simp, grind =] theorem varBound_var (i : ℕ) : varBound (.var i) = i + 1 := rfl
+
 @[simp, grind =] theorem varBound_const (c : ℤ) : varBound (.const c) = 0 := rfl
+
 @[simp, grind =] theorem varBound_add (t₁ t₂ : RingEqTerm) :
     varBound (.add t₁ t₂) = max t₁.varBound t₂.varBound := rfl
+
 @[simp, grind =] theorem varBound_mul (t₁ t₂ : RingEqTerm) :
     varBound (.mul t₁ t₂) = max t₁.varBound t₂.varBound := rfl
+
 @[simp, grind =] theorem varBound_neg (t : RingEqTerm) : varBound (.neg t) = t.varBound := rfl
 
 /-- Term evaluation depends only on variable values below `t.varBound`. -/
@@ -965,6 +981,7 @@ instance instPrimcodable : Primcodable RingRelAtom := Primcodable.ofEquiv _ equi
 /-- Primitive recursiveness of `RingRelAtom.rel`. -/
 theorem primrec_rel : Primrec RingRelAtom.rel :=
   Primrec.fst.comp (Primrec.of_equiv (e := equivProd))
+
 /-- Primitive recursiveness of `RingRelAtom.args`. -/
 theorem primrec_args : Primrec RingRelAtom.args :=
   Primrec.snd.comp (Primrec.of_equiv (e := equivProd))
@@ -1008,9 +1025,11 @@ instance instPrimcodable : Primcodable RingEqClause := Primcodable.ofEquiv _ equ
 theorem primrec₂_mk : Primrec₂
     (RingEqClause.mk : List (RingEqTerm × RingEqTerm) → List RingRelAtom → RingEqClause) :=
   Primrec₂.mk <| (Primrec.of_equiv_symm (e := equivProd)).comp Primrec.id
+
 /-- Primitive recursiveness of `RingEqClause.eqs`. -/
 theorem primrec_eqs : Primrec RingEqClause.eqs :=
   Primrec.fst.comp (Primrec.of_equiv (e := equivProd))
+
 /-- Primitive recursiveness of `RingEqClause.atoms`. -/
 theorem primrec_atoms : Primrec RingEqClause.atoms :=
   Primrec.snd.comp (Primrec.of_equiv (e := equivProd))

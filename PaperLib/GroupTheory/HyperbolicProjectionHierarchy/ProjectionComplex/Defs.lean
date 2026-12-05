@@ -43,8 +43,10 @@ variable {ι : Type*} {X : ι → Type*}
 
 /-- Basepoint singleton projection family $\pi_i(j) = \{o_i\} \subseteq X_i$. -/
 @[expose] def singletonBBFProj (o : ∀ i : ι, X i) (i _ : ι) : Set (X i) := {o i}
+
 /-- Definitional unfolding of `Metric.singletonBBFProj`. -/
 theorem singletonBBFProj_def (o : ∀ i : ι, X i) : singletonBBFProj o = fun i _ ↦ {o i} := rfl
+
 @[simp, grind =] theorem singletonBBFProj_apply (o : ∀ i : ι, X i) (i j : ι) :
     singletonBBFProj o i j = {o i} := rfl
 end BasepointSingleton
@@ -55,14 +57,18 @@ variable {ι : Type*} {X : ι → Type*} [∀ i, PseudoMetricSpace (X i)]
 /-- The raw projection distance $d_y^\pi(x, z) = \mathrm{diam}(\pi_y(x) \cup \pi_y(z))$ in $X_y$. -/
 @[expose] noncomputable def bbfDist (π : ∀ i : ι, ι → Set (X i)) (y x z : ι) : ℝ :=
   Metric.diam (π y x ∪ π y z)
+
 /-- Definitional unfolding of `Metric.bbfDist`. -/
 theorem bbfDist_def (π : ∀ i : ι, ι → Set (X i)) (y x z : ι) :
     bbfDist π y x z = Metric.diam (π y x ∪ π y z) := rfl
+
 @[simp, grind =] theorem bbfDist_self (π : ∀ i : ι, ι → Set (X i)) (y x : ι) :
     bbfDist π y x x = Metric.diam (π y x) := by rw [bbfDist, union_self]
+
 /-- Symmetry of the raw projection distance $d_y^\pi(x, z) = d_y^\pi(z, x)$. -/
 theorem bbfDist_comm (π : ∀ i : ι, ι → Set (X i)) (y x z : ι) :
     bbfDist π y x z = bbfDist π y z x := by rw [bbfDist, bbfDist, union_comm]
+
 /-- Nonnegativity of the raw projection distance $0 \le d_y^\pi(x, z)$. -/
 theorem bbfDist_nonneg (π : ∀ i : ι, ι → Set (X i)) (y x z : ι) : 0 ≤ bbfDist π y x z :=
   Metric.diam_nonneg
@@ -99,33 +105,42 @@ variable {θ : ℝ} {π : ∀ i : ι, ι → Set (X i)}
 
 /-- Positivity of the BBF constant $\theta > 0$. -/
 theorem IsBBFProjection.theta_pos (h : IsBBFProjection θ π) : 0 < θ := h.1
+
 /-- Nonemptiness of off-diagonal projection sets $\pi_i(j)$ for $i \ne j$. -/
 theorem IsBBFProjection.nonempty_proj (h : IsBBFProjection θ π) ⦃i j : ι⦄ (hij : i ≠ j) :
     (π i j).Nonempty := (h.2.1 hij).1
+
 /-- Metric boundedness of off-diagonal projection sets $\pi_i(j)$ for $i \ne j$. -/
 theorem IsBBFProjection.isBounded_proj (h : IsBBFProjection θ π) ⦃i j : ι⦄ (hij : i ≠ j) :
     Bornology.IsBounded (π i j) := (h.2.1 hij).2.1
+
 /-- Diameter bound $\mathrm{diam}(\pi_i(j)) \le \theta$ for $i \ne j$. -/
 theorem IsBBFProjection.diam_proj_le (h : IsBBFProjection θ π) ⦃i j : ι⦄ (hij : i ≠ j) :
     Metric.diam (π i j) ≤ θ := (h.2.1 hij).2.2
+
 /-- Diagonal bound $d_y^\pi(x, x) \le \theta$ for $x \ne y$. -/
 theorem IsBBFProjection.bbfDist_self_le (h : IsBBFProjection θ π) {x y : ι} (hxy : x ≠ y) :
     bbfDist π y x x ≤ θ := bbfDist_self π y x ▸ h.diam_proj_le hxy.symm
+
 /-- Boundedness of $\pi_y(x) \cup \pi_y(z)$ whenever $x \ne y$ and $z \ne y$. -/
 theorem IsBBFProjection.isBounded_union (h : IsBBFProjection θ π) {x y z : ι}
     (hxy : x ≠ y) (hzy : z ≠ y) : Bornology.IsBounded (π y x ∪ π y z) :=
   (h.isBounded_proj hxy.symm).union (h.isBounded_proj hzy.symm)
+
 /-- Behrstock's inequality $\min(d_y^\pi(x, z), d_x^\pi(y, z)) \le \theta$ on distinct triples. -/
 theorem IsBBFProjection.behrstock_ineq (h : IsBBFProjection θ π) {x y z : ι}
     (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z) : min (bbfDist π y x z) (bbfDist π x y z) ≤ θ :=
   h.2.2.1 hxy hyz hxz
+
 /-- Contrapositive Behrstock bound: $d_y^\pi(x, z) > \theta$ forces $d_x^\pi(y, z) \le \theta$. -/
 theorem IsBBFProjection.behrstock_of_gt (h : IsBBFProjection θ π) {x y z : ι}
     (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z) (hgt : θ < bbfDist π y x z) : bbfDist π x y z ≤ θ :=
   (min_le_iff.mp (h.behrstock_ineq hxy hyz hxz)).elim (fun hle ↦ by linarith) id
+
 /-- Finiteness of $\{y \in \iota \setminus \{x, z\} \mid d_y^\pi(x, z) > \theta\}$ for $x \ne z$. -/
 theorem IsBBFProjection.finite_large_proj (h : IsBBFProjection θ π) {x z : ι} (hxz : x ≠ z) :
     {y : ι | y ≠ x ∧ y ≠ z ∧ θ < bbfDist π y x z}.Finite := h.2.2.2 hxz
+
 /-- Monotonicity of `Metric.IsBBFProjection` with respect to enlarging $\theta \le \theta'$. -/
 theorem IsBBFProjection.mono {θ' : ℝ} (h : IsBBFProjection θ π) (hθ : θ ≤ θ') :
     IsBBFProjection θ' π :=
@@ -174,26 +189,34 @@ end ProjectionAPI
 \wedge y \ne z \wedge K < d_y^\pi(x, z)\}$, equal to $\emptyset$ on the diagonal $x = z$. -/
 @[expose] def bbfInterval (π : ∀ i : ι, ι → Set (X i)) (K : ℝ) (x z : ι) : Set ι :=
   {y : ι | x ≠ z ∧ y ≠ x ∧ y ≠ z ∧ K < bbfDist π y x z}
+
 /-- Definitional unfolding of `Metric.bbfInterval`. -/
 theorem bbfInterval_def (π : ∀ i : ι, ι → Set (X i)) (K : ℝ) (x z : ι) :
     bbfInterval π K x z = {y : ι | x ≠ z ∧ y ≠ x ∧ y ≠ z ∧ K < bbfDist π y x z} := rfl
+
 @[simp, grind =] theorem mem_bbfInterval_iff {π : ∀ i : ι, ι → Set (X i)} {K : ℝ} {x y z : ι} :
     y ∈ bbfInterval π K x z ↔ x ≠ z ∧ y ≠ x ∧ y ≠ z ∧ K < bbfDist π y x z := Iff.rfl
+
 @[simp, grind =] theorem bbfInterval_self (π : ∀ i : ι, ι → Set (X i)) (K : ℝ) (x : ι) :
     bbfInterval π K x x = ∅ := by ext; simp
+
 /-- Every element $y \in \mathcal{I}_K(x, z)$ witnesses $x \ne z$. -/
 theorem ne_of_mem_bbfInterval {π : ∀ i : ι, ι → Set (X i)} {K : ℝ} {x y z : ι} :
     y ∈ bbfInterval π K x z → x ≠ z := fun h ↦ h.1
+
 /-- Symmetry of open projection intervals $\mathcal{I}_K(x, z) = \mathcal{I}_K(z, x)$. -/
 theorem bbfInterval_comm (π : ∀ i : ι, ι → Set (X i)) (K : ℝ) (x z : ι) :
     bbfInterval π K x z = bbfInterval π K z x := by
   ext y; simp only [mem_bbfInterval_iff, ne_comm (a := x), bbfDist_comm π y x z]; tauto
+
 /-- The left endpoint $x$ never belongs to $\mathcal{I}_K(x, z)$. -/
 theorem notMem_bbfInterval_left (π : ∀ i : ι, ι → Set (X i)) (K : ℝ) (x z : ι) :
     x ∉ bbfInterval π K x z := fun h ↦ h.2.1 rfl
+
 /-- The right endpoint $z$ never belongs to $\mathcal{I}_K(x, z)$. -/
 theorem notMem_bbfInterval_right (π : ∀ i : ι, ι → Set (X i)) (K : ℝ) (x z : ι) :
     z ∉ bbfInterval π K x z := fun h ↦ h.2.2.1 rfl
+
 /-- Antitonicity of `Metric.bbfInterval` in the threshold parameter $K_1 \le K_2$. -/
 theorem bbfInterval_anti {π : ∀ i : ι, ι → Set (X i)} {K₁ K₂ : ℝ} (hK : K₁ ≤ K₂) (x z : ι) :
     bbfInterval π K₂ x z ⊆ bbfInterval π K₁ x z :=
@@ -283,12 +306,14 @@ an edge if and only if $\mathcal{I}_K(x, z) = \emptyset$. -/
   Adj x z := x ≠ z ∧ bbfInterval π K x z = ∅
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, bbfInterval_comm π K _ _ ▸ h.2⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 /-- Definitional characterization of `Metric.projectionGraph`. -/
 theorem projectionGraph_def (π : ∀ i : ι, ι → Set (X i)) (K : ℝ) :
     projectionGraph π K =
       { Adj := fun x z ↦ x ≠ z ∧ bbfInterval π K x z = ∅
         symm := ⟨fun _ _ h ↦ ⟨h.1.symm, bbfInterval_comm π K _ _ ▸ h.2⟩⟩
         loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := rfl
+
 @[simp, grind =] theorem projectionGraph_adj_iff {π : ∀ i : ι, ι → Set (X i)} {K : ℝ} {x z : ι} :
     (projectionGraph π K).Adj x z ↔ x ≠ z ∧ bbfInterval π K x z = ∅ := Iff.rfl
 
@@ -303,6 +328,7 @@ theorem projectionGraph_adj_iff_forall {π : ∀ i : ι, ι → Set (X i)} {K : 
 theorem projectionGraph_mono {π : ∀ i : ι, ι → Set (X i)} {K₁ K₂ : ℝ} (hK : K₁ ≤ K₂) :
     projectionGraph π K₁ ≤ projectionGraph π K₂ :=
   fun x z h ↦ ⟨h.1, eq_empty_of_subset (bbfInterval_anti hK x z) h.2⟩
+
 @[simp] theorem bbfDist_singletonBBFProj (o : ∀ i : ι, X i) (y x z : ι) :
     bbfDist (singletonBBFProj o) y x z = 0 := by simp [bbfDist]
 
@@ -328,12 +354,16 @@ section Witnesses
 of indices to $\{0\} \subseteq \mathbb{R}$. -/
 @[expose] def twoLineBBFProj : ∀ _ : Fin 2, Fin 2 → Set ℝ :=
   singletonBBFProj (fun _ : Fin 2 ↦ (0 : ℝ))
+
 /-- Definitional unfolding of `Metric.twoLineBBFProj` via `Metric.singletonBBFProj`. -/
 theorem twoLineBBFProj_def : twoLineBBFProj = singletonBBFProj (fun _ : Fin 2 ↦ (0 : ℝ)) := rfl
+
 @[simp, grind =] theorem twoLineBBFProj_apply (i j : Fin 2) :
     twoLineBBFProj i j = ({0} : Set ℝ) := rfl
+
 @[simp] theorem bbfDist_twoLineBBFProj (y x z : Fin 2) : bbfDist twoLineBBFProj y x z = 0 :=
   bbfDist_singletonBBFProj _ y x z
+
 /-- `Metric.twoLineBBFProj` satisfies `Metric.IsBBFProjection` with constant $\theta = 1$. -/
 theorem isBBFProjection_twoLineBBFProj : IsBBFProjection 1 twoLineBBFProj :=
   isBBFProjection_singletonBBFProj _ zero_lt_one
@@ -347,6 +377,7 @@ theorem connected_projectionGraph_twoLineBBFProj :
 /-- Infinite-index BBF projection family on $\mathbb{Z} \to \mathbb{R}$ sending $x < y$ to $\{-1\}$,
 $x > y$ to $\{1\}$, and $x = y$ to $\{0\}$. -/
 @[expose] def intSignBBFProj (y x : ℤ) : Set ℝ := if x < y then {-1} else if y < x then {1} else {0}
+
 /-- Definitional unfolding of `Metric.intSignBBFProj`. -/
 theorem intSignBBFProj_def (y x : ℤ) :
     intSignBBFProj y x = if x < y then {-1} else if y < x then {1} else {0} := rfl
@@ -394,9 +425,12 @@ theorem bbfInterval_intSignBBFProj_eq {K : ℝ} (hK0 : 0 ≤ K) (hK2 : K < 2) (x
 
 /-- Negative witness: the empty projection family on $\mathrm{Fin}\,2 \to \mathbb{R}$. -/
 @[expose] def emptyProjFamily : ∀ _ : Fin 2, Fin 2 → Set ℝ := fun _ _ ↦ ∅
+
 /-- Definitional unfolding of `Metric.emptyProjFamily`. -/
 theorem emptyProjFamily_def : emptyProjFamily = fun _ _ ↦ (∅ : Set ℝ) := rfl
+
 @[simp, grind =] theorem emptyProjFamily_apply (i j : Fin 2) : emptyProjFamily i j = ∅ := rfl
+
 /-- `Metric.emptyProjFamily` fails `Metric.IsBBFProjection` for every $\theta \in \mathbb{R}$. -/
 theorem not_isBBFProjection_emptyProjFamily (θ : ℝ) : ¬ IsBBFProjection θ emptyProjFamily :=
   fun h ↦ let ⟨_, hx⟩ := h.nonempty_proj (by decide : (0 : Fin 2) ≠ 1); hx
@@ -406,9 +440,11 @@ $\pi_0(1) = \pi_1(0) = \{0\}$, $\pi_0(2) = \pi_1(2) = \{2\theta\}$, and
 $\pi_2(0) = \pi_2(1) = \{0\}$. -/
 @[expose] def threePointBehrstockFailProj (θ : ℝ) (i j : Fin 3) : Set ℝ :=
   if i ≠ 2 ∧ j = 2 then {2 * θ} else {0}
+
 /-- Definitional unfolding of `Metric.threePointBehrstockFailProj`. -/
 theorem threePointBehrstockFailProj_def (θ : ℝ) :
     threePointBehrstockFailProj θ = fun i j ↦ if i ≠ 2 ∧ j = 2 then {2 * θ} else {0} := rfl
+
 @[simp, grind =] theorem threePointBehrstockFailProj_apply (θ : ℝ) (i j : Fin 3) :
     threePointBehrstockFailProj θ i j = if i ≠ 2 ∧ j = 2 then {2 * θ} else {0} := rfl
 

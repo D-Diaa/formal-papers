@@ -3,20 +3,26 @@ module
 public import PaperLib.Algebra.ContinuedFractions.Hurwitz.Distortion
 
 /-!
-# Exponential Denominator Growth, Dihedral Symmetries, and Open Prototype Dynamics
+# Exponential Denominator Growth, Dihedral Symmetries, and Concatenation
 
 Theory (under standard Lean axioms) of Dani–Nogueira exponential denominator growth, coordinate
-margins, full prefixes
-and concatenation, dihedral $D_8$ cylinder symmetries, the exact $13$-state open prototype
-classification, axis resets, and continuous evaluation on regular-prefix closures
-(`HurwitzContFract`).
+margins, open-cylinder recursion and factor regularity, dihedral $D_8$ cylinder symmetries, and
+full prefixes with Dani–Nogueira concatenation (`HurwitzContFract`).
 
 ## Main declarations
 - `GaussianInt.linfMin`: minimum absolute coordinate $\min(|\mathrm{Re}(a)|, |\mathrm{Im}(a)|)$.
 - `HurwitzContFract.psi`: Dani–Nogueira growth base $\psi = \sqrt{(1 + \sqrt{5}) / 2}$.
 - `HurwitzContFract.psi_pow_pred_le_norm_convDen`,
   `HurwitzContFract.psi_pow_pred_le_norm_prefixDen`: Dani–Nogueira exponential denominator bounds.
+- `HurwitzContFract.openCylinder`, `HurwitzContFract.interior_cylinder_eq_openCylinder`:
+  recursive characterization of open Hurwitz cylinders.
+- `HurwitzContFract.IsRegularPrefix.subword`: factor regularity of contiguous subwords.
+- `HurwitzContFract.mir1G`, `HurwitzContFract.mir2G`, `HurwitzContFract.rotAlt`: dihedral $D_8$
+  symmetries of open Hurwitz cylinders and regular prefixes.
 - `HurwitzContFract.IsFullPrefix`, `HurwitzContFract.IsFullSeq`: full prefixes and full sequences.
+- `HurwitzContFract.isFullPrefix_of_three_le_linfMin_last`,
+  `HurwitzContFract.range_append_of_three_le_linfMin`,
+  `HurwitzContFract.exists_three_le_linfMin_isFullPrefix_snoc`: Dani–Nogueira concatenation.
 -/
 
 @[expose] public section
@@ -483,27 +489,37 @@ def rotAlt {n : ℕ} (a : Fin n → GaussianInt) : Fin n → GaussianInt :=
   fun i ↦ (-1 : GaussianInt) ^ (i.1 + 1) * rotIG (a i)
 
 theorem mir1G_def (a : GaussianInt) : mir1G a = star a := rfl
+
 theorem mir2G_def (a : GaussianInt) : mir2G a = -star a := rfl
+
 theorem rotIG_def (a : GaussianInt) : rotIG a = ⟨-a.im, a.re⟩ := rfl
+
 theorem rotAlt_def {n : ℕ} (a : Fin n → GaussianInt) :
     rotAlt a = fun i ↦ (-1 : GaussianInt) ^ (i.1 + 1) * rotIG (a i) := rfl
 
 @[simp, grind =] theorem mir1G_mir1G (a : GaussianInt) : mir1G (mir1G a) = a := star_star a
+
 @[simp, grind =] theorem mir2G_mir2G (a : GaussianInt) : mir2G (mir2G a) = a := by
   simp [mir2G_def]
+
 @[simp, grind =] theorem toComplex_mir1G (a : GaussianInt) :
     (mir1G a : ℂ) = starRingEnd ℂ (a : ℂ) := by
   rw [mir1G_def, GaussianInt.toComplex_star]
+
 @[simp, grind =] theorem toComplex_mir2G (a : GaussianInt) :
     (mir2G a : ℂ) = -starRingEnd ℂ (a : ℂ) := by
   rw [mir2G_def, GaussianInt.toComplex_neg, GaussianInt.toComplex_star]
+
 @[simp, grind =] theorem toComplex_rotIG (a : GaussianInt) :
     (rotIG a : ℂ) = Complex.I * (a : ℂ) := by
   apply Complex.ext <;> simp [rotIG_def, GaussianInt.re_toComplex, GaussianInt.im_toComplex]
+
 @[simp, grind =] theorem linfMin_mir1G (a : GaussianInt) : (mir1G a).linfMin = a.linfMin :=
   GaussianInt.linfMin_star a
+
 @[simp, grind =] theorem linfMin_mir2G (a : GaussianInt) : (mir2G a).linfMin = a.linfMin := by
   rw [mir2G_def, GaussianInt.linfMin_neg, GaussianInt.linfMin_star]
+
 @[simp, grind =] theorem linfMin_rotIG (a : GaussianInt) : (rotIG a).linfMin = a.linfMin := by
   simp [GaussianInt.linfMin_def, rotIG_def, min_comm]
 

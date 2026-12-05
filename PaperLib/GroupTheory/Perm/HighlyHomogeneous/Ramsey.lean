@@ -6,7 +6,7 @@ import PaperLib.SetTheory.Cardinal.PartitionCalculus
 import Mathlib.GroupTheory.OrderOfElement
 
 /-!
-# Ramsey Canonicalization, Weight-Zero Dichotomy, and Low-Transitivity Cases
+# Ramsey Canonicalization and Weight-Zero Dichotomy
 
 This module develops the Ramsey-theoretic foundation for Cameron's classification of highly
 homogeneous infinite permutation groups:
@@ -18,14 +18,10 @@ homogeneous infinite permutation groups:
    `Equiv.Perm.exists_ramseySubseq_le`): every injection `ℕ ↪ S` admits a subsequence whose finite
    coset action patterns are constant subgroups `H_m ≤ Equiv.Perm (Fin m)` for all `m ≤ M`, closed
    under `delPerm`, with `IsMultiplyPretransitive G S m ↔ H_m = ⊤`.
-3. **Weight-Zero & Boundary-Layer Dichotomy** (`Equiv.Perm.intransitive_ramsey_dichotomy`): if an
-   intransitive Ramsey subgroup `H_m` (`m ≥ 2`) occurs, then either `G` fails to be `2`-transitive
-   (`r' = 0`) or `H_3` fixes `1 : Fin 3` (`0 < r'`).
-4. **Non-2-Transitive and Intransitive-`H_3` Classification**
-   (`Equiv.Perm.denseLinearOrder_of_not_two_pretransitive`,
-   `Equiv.Perm.denseBetweenness_of_two_pretransitive_fixes_one`): constructs the dense unbounded
-   linear order `≤` or dense linear betweenness `B` and proves density of `G` in `Aut(S, ≤)` or
-   `Aut(S, B)`.
+3. **Weight-Zero & Boundary-Layer Dichotomy** (`Equiv.Perm.weightZero_embed_dichotomy`,
+   `Equiv.Perm.intransitive_ramsey_dichotomy`): if an intransitive Ramsey subgroup `H_m` (`m ≥ 2`)
+   occurs, then either `G` fails to be `2`-transitive (`r' = 0`) or `H_3` fixes `1 : Fin 3`
+   (`0 < r'`).
 
 ## Main declarations
 
@@ -34,9 +30,7 @@ homogeneous infinite permutation groups:
 - `Equiv.Perm.cosetPerm`, `Equiv.Perm.IsRamseyCanonical`, `Equiv.Perm.exists_ramseySubseq_le`,
   `Equiv.Perm.IsRamseyCanonical.delPerm_mem`,
   `Equiv.Perm.IsRamseyCanonical.isMultiplyPretransitive_iff`.
-- `Equiv.Perm.intransitive_ramsey_dichotomy`,
-  `Equiv.Perm.denseLinearOrder_of_not_two_pretransitive`,
-  `Equiv.Perm.denseBetweenness_of_two_pretransitive_fixes_one`.
+- `Equiv.Perm.weightZero_embed_dichotomy`, `Equiv.Perm.intransitive_ramsey_dichotomy`.
 -/
 
 @[expose] public section

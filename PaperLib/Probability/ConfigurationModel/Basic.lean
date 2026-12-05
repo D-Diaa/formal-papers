@@ -60,6 +60,7 @@ def pairingCount : ℕ → ℕ
   | m + 1 => (2 * m + 1) * pairingCount m
 
 @[simp] theorem pairingCount_zero : pairingCount 0 = 1 := rfl
+
 @[simp] theorem pairingCount_succ (m : ℕ) :
     pairingCount (m + 1) = (2 * m + 1) * pairingCount m := rfl
 
@@ -166,17 +167,22 @@ instance instFunLike : FunLike (FixedPointFreeInvolution α) α α where
 
 @[ext] theorem ext {σ τ : FixedPointFreeInvolution α} (h : ∀ x : α, σ x = τ x) : σ = τ :=
   DFunLike.ext σ τ h
+
 @[simp] theorem toEquiv_apply (σ : FixedPointFreeInvolution α) (x : α) : σ.toEquiv x = σ x := rfl
+
 @[simp] theorem apply_apply (σ : FixedPointFreeInvolution α) (x : α) : σ (σ x) = x :=
   σ.involutive x
+
 @[simp] theorem toEquiv_symm_apply (σ : FixedPointFreeInvolution α) (x : α) :
     σ.toEquiv.symm x = σ x := by
   calc σ.toEquiv.symm x = σ.toEquiv.symm (σ.toEquiv (σ.toEquiv x)) := by rw [σ.involutive]
     _ = σ x := σ.toEquiv.symm_apply_apply (σ.toEquiv x)
 
 theorem apply_ne_self (σ : FixedPointFreeInvolution α) (x : α) : σ x ≠ x := σ.no_fixed_point x
+
 theorem apply_eq_iff (σ : FixedPointFreeInvolution α) {x y : α} : σ x = y ↔ σ y = x :=
   ⟨fun h ↦ by rw [← h, σ.apply_apply], fun h ↦ by rw [← h, σ.apply_apply]⟩
+
 theorem injective (σ : FixedPointFreeInvolution α) : Function.Injective σ := σ.toEquiv.injective
 
 /-- Construct a `FixedPointFreeInvolution` from an involutive, fixed-point-free function. -/
@@ -226,9 +232,11 @@ def extendPair [DecidableEq α] (a b : α) (hab : b ≠ a)
 @[simp] theorem extendPair_apply_left [DecidableEq α] (a b : α) (hab : b ≠ a)
     (τ : FixedPointFreeInvolution {x : α // x ≠ a ∧ x ≠ b}) : extendPair a b hab τ a = b := by
   simp [extendPair]
+
 @[simp] theorem extendPair_apply_right [DecidableEq α] (a b : α) (hab : b ≠ a)
     (τ : FixedPointFreeInvolution {x : α // x ≠ a ∧ x ≠ b}) : extendPair a b hab τ b = a := by
   simp [extendPair, hab]
+
 @[simp] theorem extendPair_apply_of_ne [DecidableEq α] (a b : α) (hab : b ≠ a)
     (τ : FixedPointFreeInvolution {x : α // x ≠ a ∧ x ≠ b})
     {x : α} (hx : x ≠ a ∧ x ≠ b) : extendPair a b hab τ x = (τ ⟨x, hx⟩).1 := by
@@ -352,8 +360,10 @@ def pairEndpoints {ι α : Type*} (f : ι → α × α) : ι ⊕ ι → α :=
 
 theorem pairEndpoints_def {ι α : Type*} (f : ι → α × α) :
     pairEndpoints f = Sum.elim (fun i ↦ (f i).1) (fun i ↦ (f i).2) := rfl
+
 @[simp] theorem pairEndpoints_inl {ι α : Type*} (f : ι → α × α) (i : ι) :
     pairEndpoints f (Sum.inl i) = (f i).1 := rfl
+
 @[simp] theorem pairEndpoints_inr {ι α : Type*} (f : ι → α × α) (i : ι) :
     pairEndpoints f (Sum.inr i) = (f i).2 := rfl
 
@@ -492,6 +502,7 @@ def degreeSequenceSum {V : Type*} [Fintype V] (d : V → ℕ) : ℕ := ∑ v : V
 
 theorem degreeSequenceSum_def {V : Type*} [Fintype V] (d : V → ℕ) :
     degreeSequenceSum d = ∑ v : V, d v := rfl
+
 theorem degreeSequenceSum_nonneg {V : Type*} [Fintype V] (d : V → ℕ) :
     0 ≤ degreeSequenceSum d := Nat.zero_le _
 

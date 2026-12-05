@@ -113,21 +113,27 @@ theorem ext_adj {G₁ G₂ : MixedGraph V} :
 /-- A mixed graph has no undirected self-loops. -/
 theorem undir_loopless (G : MixedGraph V) (v : V) : ¬ G.undir.Adj v v :=
   G.undir.loopless.irrefl v
+
 /-- The directed part `G.dir` of any mixed graph `G` is loopless. -/
 theorem isLoopless_dir (G : MixedGraph V) : G.dir.IsLoopless :=
   G.isOriented_dir.isLoopless
+
 /-- A mixed graph has no directed self-loops. -/
 @[simp] theorem dir_loopless (G : MixedGraph V) (v : V) : ¬ G.dir.Adj v v :=
   G.isLoopless_dir v
+
 /-- Undirected adjacency in a mixed graph is symmetric. -/
 theorem undir_symm (G : MixedGraph V) {u v : V} (h : G.undir.Adj u v) : G.undir.Adj v u :=
   h.symm
+
 /-- Endpoints of an undirected edge in a mixed graph are distinct. -/
 theorem ne_of_undir_adj (G : MixedGraph V) {u v : V} (h : G.undir.Adj u v) : u ≠ v :=
   G.undir.ne_of_adj h
+
 /-- Directed adjacency in a mixed graph is asymmetric. -/
 theorem dir_asymm (G : MixedGraph V) {u v : V} (h : G.dir.Adj u v) : ¬ G.dir.Adj v u :=
   G.isOriented_dir h
+
 /-- Endpoints of a directed arc in a mixed graph are distinct. -/
 theorem ne_of_dir_adj (G : MixedGraph V) {u v : V} (h : G.dir.Adj u v) : u ≠ v :=
   G.isLoopless_dir.ne_of_adj h
@@ -136,14 +142,17 @@ theorem ne_of_dir_adj (G : MixedGraph V) {u v : V} (h : G.dir.Adj u v) : u ≠ v
 theorem not_dir_adj_of_undir_adj (G : MixedGraph V) {u v : V} (h : G.undir.Adj u v) :
     ¬ G.dir.Adj u v :=
   G.disjoint_undir_dir h
+
 /-- An undirected edge `{u, v}` in `G` excludes the reverse directed arc `(v, u)`. -/
 theorem not_dir_adj_symm_of_undir_adj (G : MixedGraph V) {u v : V} (h : G.undir.Adj u v) :
     ¬ G.dir.Adj v u :=
   G.disjoint_undir_dir h.symm
+
 /-- A directed arc `(u, v)` in `G` excludes the undirected edge `{u, v}`. -/
 theorem not_undir_adj_of_dir_adj (G : MixedGraph V) {u v : V} (h : G.dir.Adj u v) :
     ¬ G.undir.Adj u v :=
   fun hu ↦ G.disjoint_undir_dir hu h
+
 /-- A directed arc `(v, u)` in `G` excludes the undirected edge `{u, v}`. -/
 theorem not_undir_adj_of_dir_adj_symm (G : MixedGraph V) {u v : V} (h : G.dir.Adj v u) :
     ¬ G.undir.Adj u v :=
@@ -185,15 +194,20 @@ def empty (V : Type*) : MixedGraph V where
   dir := ⊥
   isOriented_dir := Digraph.isOriented_bot
   disjoint_undir_dir _ _ h := h.elim
+
 /-- Definitional unfolding of `MixedGraph.empty`. -/
 lemma empty_def (V : Type*) :
     empty V = ⟨⊥, ⊥, Digraph.isOriented_bot, fun _ _ h ↦ h.elim⟩ := rfl
+
 /-- `MixedGraph V` is inhabited by `MixedGraph.empty V`. -/
 instance instInhabited (V : Type*) : Inhabited (MixedGraph V) := ⟨empty V⟩
+
 /-- The default mixed graph on `V` is `MixedGraph.empty V`. -/
 @[simp] theorem default_eq_empty (V : Type*) : (default : MixedGraph V) = empty V := rfl
+
 /-- The undirected part of `MixedGraph.empty V` is `⊥`. -/
 @[simp, grind =] theorem empty_undir (V : Type*) : (empty V).undir = ⊥ := rfl
+
 /-- The directed part of `MixedGraph.empty V` is `⊥`. -/
 @[simp, grind =] theorem empty_dir (V : Type*) : (empty V).dir = ⊥ := rfl
 
@@ -203,20 +217,26 @@ def ofSimpleGraph (H : SimpleGraph V) : MixedGraph V where
   dir := ⊥
   isOriented_dir := Digraph.isOriented_bot
   disjoint_undir_dir _ _ _ h := h
+
 /-- Definitional unfolding of `MixedGraph.ofSimpleGraph`. -/
 lemma ofSimpleGraph_def (H : SimpleGraph V) :
     ofSimpleGraph H = ⟨H, ⊥, Digraph.isOriented_bot, fun _ _ _ h ↦ h⟩ := rfl
+
 /-- The undirected part of `MixedGraph.ofSimpleGraph H` is `H`. -/
 @[simp, grind =] theorem ofSimpleGraph_undir (H : SimpleGraph V) :
     (ofSimpleGraph H).undir = H := rfl
+
 /-- The directed part of `MixedGraph.ofSimpleGraph H` is `⊥`. -/
 @[simp, grind =] theorem ofSimpleGraph_dir (H : SimpleGraph V) :
     (ofSimpleGraph H).dir = ⊥ := rfl
+
 /-- Embedding the empty simple graph `⊥` yields `MixedGraph.empty V`. -/
 @[simp] theorem ofSimpleGraph_bot : ofSimpleGraph (⊥ : SimpleGraph V) = empty V := rfl
+
 /-- Embedding simple graphs as purely undirected mixed graphs is injective. -/
 theorem ofSimpleGraph_injective : Injective (ofSimpleGraph (V := V)) :=
   fun _ _ h ↦ congrArg undir h
+
 /-- Two simple graphs embed to equal mixed graphs if and only if they are equal. -/
 @[simp] theorem ofSimpleGraph_inj {H₁ H₂ : SimpleGraph V} :
     ofSimpleGraph H₁ = ofSimpleGraph H₂ ↔ H₁ = H₂ :=
@@ -229,23 +249,29 @@ def ofDigraph (D : Digraph V) (hD : D.IsOriented) : MixedGraph V where
   dir := D
   isOriented_dir := hD
   disjoint_undir_dir _ _ h := h.elim
+
 /-- Definitional unfolding of `MixedGraph.ofDigraph`. -/
 lemma ofDigraph_def (D : Digraph V) (hD : D.IsOriented) :
     ofDigraph D hD = ⟨⊥, D, hD, fun _ _ h ↦ h.elim⟩ := rfl
+
 /-- The undirected part of `MixedGraph.ofDigraph D hD` is `⊥`. -/
 @[simp, grind =] theorem ofDigraph_undir (D : Digraph V) (hD : D.IsOriented) :
     (ofDigraph D hD).undir = ⊥ := rfl
+
 /-- The directed part of `MixedGraph.ofDigraph D hD` is `D`. -/
 @[simp, grind =] theorem ofDigraph_dir (D : Digraph V) (hD : D.IsOriented) :
     (ofDigraph D hD).dir = D := rfl
+
 /-- Embedding the empty digraph `⊥` yields `MixedGraph.empty V`. -/
 @[simp] theorem ofDigraph_bot (h : (⊥ : Digraph V).IsOriented) :
     ofDigraph (⊥ : Digraph V) h = empty V := rfl
+
 /-- Embedding oriented digraphs as purely directed mixed graphs is injective in the digraph
 argument. -/
 theorem ofDigraph_injective {D₁ D₂ : Digraph V} {h₁ : D₁.IsOriented} {h₂ : D₂.IsOriented}
     (h : ofDigraph D₁ h₁ = ofDigraph D₂ h₂) : D₁ = D₂ :=
   congrArg dir h
+
 /-- Two oriented digraphs embed to equal mixed graphs if and only if they are equal. -/
 @[simp] theorem ofDigraph_inj {D₁ D₂ : Digraph V} {h₁ : D₁.IsOriented} {h₂ : D₂.IsOriented} :
     ofDigraph D₁ h₁ = ofDigraph D₂ h₂ ↔ D₁ = D₂ :=
@@ -264,31 +290,41 @@ def reverse (G : MixedGraph V) : MixedGraph V where
   isOriented_dir := Digraph.isOriented_reverse_iff.mpr G.isOriented_dir
   disjoint_undir_dir _ _ huv hrev :=
     G.disjoint_undir_dir huv.symm ((Digraph.reverse_adj G.dir _ _).mp hrev)
+
 /-- Definitional unfolding of `MixedGraph.reverse`. -/
 lemma reverse_def (G : MixedGraph V) :
     G.reverse =
       ⟨G.undir, G.dir.reverse, Digraph.isOriented_reverse_iff.mpr G.isOriented_dir,
         fun _ _ huv hrev ↦
           G.disjoint_undir_dir huv.symm ((Digraph.reverse_adj G.dir _ _).mp hrev)⟩ := rfl
+
 /-- Arc reversal preserves the undirected simple graph of `G`. -/
 @[simp, grind =] theorem reverse_undir (G : MixedGraph V) : G.reverse.undir = G.undir := rfl
+
 /-- Arc reversal sends `G.dir` to `G.dir.reverse`. -/
 @[simp, grind =] theorem reverse_dir (G : MixedGraph V) : G.reverse.dir = G.dir.reverse := rfl
+
 /-- Arc reversal is an involution on `MixedGraph V`. -/
 @[simp, grind =] theorem reverse_reverse (G : MixedGraph V) : G.reverse.reverse = G := rfl
+
 /-- `MixedGraph.reverse` is involutive. -/
 theorem reverse_involutive : Involutive (reverse (V := V)) := reverse_reverse
+
 /-- `MixedGraph.reverse` is injective. -/
 theorem reverse_injective : Injective (reverse (V := V)) := reverse_involutive.injective
+
 /-- Two mixed graphs have equal converses if and only if they are equal. -/
 @[simp] theorem reverse_inj {G₁ G₂ : MixedGraph V} :
     G₁.reverse = G₂.reverse ↔ G₁ = G₂ :=
   reverse_injective.eq_iff
+
 /-- The converse of `MixedGraph.empty V` is `MixedGraph.empty V`. -/
 @[simp] theorem reverse_empty (V : Type*) : (empty V).reverse = empty V := rfl
+
 /-- Every purely undirected mixed graph `MixedGraph.ofSimpleGraph H` is fixed by arc reversal. -/
 @[simp] theorem reverse_ofSimpleGraph (H : SimpleGraph V) :
     (ofSimpleGraph H).reverse = ofSimpleGraph H := rfl
+
 /-- Arc reversal commutes with `MixedGraph.ofDigraph`. -/
 @[simp] theorem reverse_ofDigraph (D : Digraph V) (hD : D.IsOriented) :
     (ofDigraph D hD).reverse =
@@ -298,6 +334,7 @@ theorem reverse_injective : Injective (reverse (V := V)) := reverse_involutive.i
 while retaining every undirected edge and directed arc. -/
 def underlying (G : MixedGraph V) : SimpleGraph V :=
   G.undir ⊔ G.dir.toSimpleGraphInclusive
+
 /-- Definitional unfolding of `MixedGraph.underlying` as `G.undir ⊔ G.dir.toSimpleGraphInclusive`.
 -/
 lemma underlying_def (G : MixedGraph V) :
@@ -314,20 +351,25 @@ undirected edge in `G.undir` or by a directed arc in either orientation in `G.di
 
 /-- `G.undir` is a spanning subgraph of `G.underlying`. -/
 theorem undir_le_underlying (G : MixedGraph V) : G.undir ≤ G.underlying := le_sup_left
+
 /-- `G.dir.toSimpleGraphInclusive` is a spanning subgraph of `G.underlying`. -/
 theorem toSimpleGraphInclusive_dir_le_underlying (G : MixedGraph V) :
     G.dir.toSimpleGraphInclusive ≤ G.underlying := le_sup_right
+
 /-- The underlying simple graph of `MixedGraph.empty V` is `⊥`. -/
 @[simp] theorem underlying_empty (V : Type*) : (empty V).underlying = ⊥ := by
   simp [underlying_def]
+
 /-- The underlying simple graph of `MixedGraph.ofSimpleGraph H` is `H`. -/
 @[simp] theorem underlying_ofSimpleGraph (H : SimpleGraph V) :
     (ofSimpleGraph H).underlying = H := by
   simp [underlying_def]
+
 /-- The underlying simple graph of `MixedGraph.ofDigraph D hD` is `D.toSimpleGraphInclusive`. -/
 @[simp] theorem underlying_ofDigraph (D : Digraph V) (hD : D.IsOriented) :
     (ofDigraph D hD).underlying = D.toSimpleGraphInclusive := by
   simp [underlying_def]
+
 /-- Arc reversal preserves the underlying simple graph of a mixed graph. -/
 @[simp] theorem underlying_reverse (G : MixedGraph V) :
     G.reverse.underlying = G.underlying := by
@@ -337,44 +379,58 @@ theorem toSimpleGraphInclusive_dir_le_underlying (G : MixedGraph V) :
 underlying simple graph `G.underlying`. -/
 def Adj (G : MixedGraph V) (u v : V) : Prop :=
   G.underlying.Adj u v
+
 /-- Definitional unfolding of `MixedGraph.Adj`. -/
 lemma adj_def (G : MixedGraph V) (u v : V) : G.Adj u v = G.underlying.Adj u v := rfl
+
 /-- Adjacency in `G` unfolds to `G.undir.Adj u v ∨ G.dir.Adj u v ∨ G.dir.Adj v u`. -/
 @[grind =] theorem adj_iff (G : MixedGraph V) (u v : V) :
     G.Adj u v ↔ G.undir.Adj u v ∨ G.dir.Adj u v ∨ G.dir.Adj v u :=
   G.underlying_adj u v
+
 /-- Adjacency in `G` is equivalent to adjacency in `G.underlying`. -/
 theorem adj_iff_underlying_adj (G : MixedGraph V) (u v : V) :
     G.Adj u v ↔ G.underlying.Adj u v := .rfl
+
 /-- An undirected edge in `G` gives adjacency in `G`. -/
 theorem Adj.of_undir {G : MixedGraph V} {u v : V} (h : G.undir.Adj u v) : G.Adj u v :=
   (G.adj_iff u v).mpr (.inl h)
+
 /-- A directed arc `(u, v)` in `G` gives adjacency between `u` and `v` in `G`. -/
 theorem Adj.of_dir {G : MixedGraph V} {u v : V} (h : G.dir.Adj u v) : G.Adj u v :=
   (G.adj_iff u v).mpr (.inr (.inl h))
+
 /-- A reverse directed arc `(v, u)` in `G` gives adjacency between `u` and `v` in `G`. -/
 theorem Adj.of_dir_symm {G : MixedGraph V} {u v : V} (h : G.dir.Adj v u) : G.Adj u v :=
   (G.adj_iff u v).mpr (.inr (.inr h))
+
 /-- Adjacency in a mixed graph is symmetric. -/
 theorem adj_symm (G : MixedGraph V) {u v : V} (h : G.Adj u v) : G.Adj v u :=
   SimpleGraph.Adj.symm h
+
 /-- Symmetry of mixed-graph adjacency as an equivalence. -/
 theorem adj_comm (G : MixedGraph V) (u v : V) : G.Adj u v ↔ G.Adj v u :=
   G.underlying.adj_comm u v
+
 /-- Mixed-graph adjacency is irreflexive. -/
 @[simp] theorem adj_loopless (G : MixedGraph V) (v : V) : ¬ G.Adj v v :=
   G.underlying.loopless.irrefl v
+
 /-- Adjacent vertices in a mixed graph are distinct. -/
 theorem ne_of_adj (G : MixedGraph V) {u v : V} (h : G.Adj u v) : u ≠ v :=
   G.underlying.ne_of_adj h
+
 /-- No two vertices are adjacent in `MixedGraph.empty V`. -/
 @[simp] theorem not_adj_empty (u v : V) : ¬ (empty V).Adj u v := by simp [adj_def]
+
 /-- Adjacency in `MixedGraph.ofSimpleGraph H` coincides with adjacency in `H`. -/
 @[simp] theorem adj_ofSimpleGraph (H : SimpleGraph V) (u v : V) :
     (ofSimpleGraph H).Adj u v ↔ H.Adj u v := by simp [adj_def]
+
 /-- Adjacency in `MixedGraph.ofDigraph D hD` holds if and only if `D.Adj u v ∨ D.Adj v u`. -/
 @[simp] theorem adj_ofDigraph (D : Digraph V) (hD : D.IsOriented) (u v : V) :
     (ofDigraph D hD).Adj u v ↔ D.Adj u v ∨ D.Adj v u := by simp [adj_iff]
+
 /-- Arc reversal preserves mixed-graph adjacency. -/
 @[simp] theorem adj_reverse (G : MixedGraph V) (u v : V) :
     G.reverse.Adj u v ↔ G.Adj u v := by simp [adj_def]
@@ -383,28 +439,35 @@ theorem ne_of_adj (G : MixedGraph V) {u v : V} (h : G.Adj u v) : u ≠ v :=
 simple graph `G.underlying` in `ℕ∞`. -/
 noncomputable def chromaticNumber (G : MixedGraph V) : ℕ∞ :=
   G.underlying.chromaticNumber
+
 /-- Definitional unfolding of `MixedGraph.chromaticNumber`. -/
 lemma chromaticNumber_def (G : MixedGraph V) :
     G.chromaticNumber = G.underlying.chromaticNumber := rfl
+
 /-- On a nonempty vertex type `V`, the empty mixed graph has chromatic number `1`. -/
 @[simp] theorem chromaticNumber_empty [Nonempty V] : (empty V).chromaticNumber = 1 := by
   simp [chromaticNumber_def, SimpleGraph.chromaticNumber_bot]
+
 /-- On an empty vertex type `V`, every mixed graph has chromatic number `0`. -/
 @[simp] theorem chromaticNumber_eq_zero_of_isEmpty [IsEmpty V] (G : MixedGraph V) :
     G.chromaticNumber = 0 :=
   G.underlying.chromaticNumber_eq_zero_of_isEmpty
+
 /-- A mixed graph has chromatic number `0` if and only if its vertex type is empty. -/
 theorem chromaticNumber_eq_zero_iff (G : MixedGraph V) :
     G.chromaticNumber = 0 ↔ IsEmpty V :=
   G.underlying.chromaticNumber_eq_zero_iff
+
 /-- `MixedGraph.ofSimpleGraph` preserves the chromatic number. -/
 @[simp] theorem chromaticNumber_ofSimpleGraph (H : SimpleGraph V) :
     (ofSimpleGraph H).chromaticNumber = H.chromaticNumber := by simp [chromaticNumber_def]
+
 /-- The chromatic number of `MixedGraph.ofDigraph D hD` equals that of `D.toSimpleGraphInclusive`.
 -/
 @[simp] theorem chromaticNumber_ofDigraph (D : Digraph V) (hD : D.IsOriented) :
     (ofDigraph D hD).chromaticNumber = D.toSimpleGraphInclusive.chromaticNumber := by
   simp [chromaticNumber_def]
+
 /-- Arc reversal preserves the chromatic number of a mixed graph. -/
 @[simp] theorem chromaticNumber_reverse (G : MixedGraph V) :
     G.reverse.chromaticNumber = G.chromaticNumber := by simp [chromaticNumber_def]
@@ -416,40 +479,51 @@ def induce (G : MixedGraph V) (S : Set V) : MixedGraph S where
   dir := G.dir.induce S
   isOriented_dir := G.isOriented_dir.induce S
   disjoint_undir_dir _ _ huv hdir := G.disjoint_undir_dir huv (Digraph.induce_adj.mp hdir)
+
 /-- Definitional unfolding of `MixedGraph.induce`. -/
 lemma induce_def (G : MixedGraph V) (S : Set V) :
     G.induce S =
       ⟨G.undir.induce S, G.dir.induce S, G.isOriented_dir.induce S,
         fun _ _ huv hdir ↦ G.disjoint_undir_dir huv (Digraph.induce_adj.mp hdir)⟩ := rfl
+
 /-- The undirected part of `G.induce S` is `G.undir.induce S`. -/
 @[simp, grind =] theorem induce_undir (G : MixedGraph V) (S : Set V) :
     (G.induce S).undir = G.undir.induce S := rfl
+
 /-- The directed part of `G.induce S` is `G.dir.induce S`. -/
 @[simp, grind =] theorem induce_dir (G : MixedGraph V) (S : Set V) :
     (G.induce S).dir = G.dir.induce S := rfl
+
 /-- Undirected adjacency in `G.induce S` is undirected adjacency of the underlying vertices in `G`.
 -/
 theorem induce_undir_adj (G : MixedGraph V) (S : Set V) (u v : S) :
     (G.induce S).undir.Adj u v ↔ G.undir.Adj u v := .rfl
+
 /-- Directed adjacency in `G.induce S` is directed adjacency of the underlying vertices in `G`. -/
 theorem induce_dir_adj (G : MixedGraph V) (S : Set V) (u v : S) :
     (G.induce S).dir.Adj u v ↔ G.dir.Adj u v :=
   Digraph.induce_adj
+
 /-- Mixed-graph adjacency in `G.induce S` coincides with mixed-graph adjacency in `G`. -/
 @[simp] theorem induce_adj (G : MixedGraph V) (S : Set V) (u v : S) :
     (G.induce S).Adj u v ↔ G.Adj u v := by simp [adj_iff]
+
 /-- Arc reversal commutes with inducing a mixed subgraph on `S`. -/
 @[simp, grind =] theorem reverse_induce (G : MixedGraph V) (S : Set V) :
     (G.induce S).reverse = G.reverse.induce S := by ext <;> simp
+
 /-- Taking the underlying simple graph commutes with inducing a mixed subgraph on `S`. -/
 @[simp] theorem underlying_induce (G : MixedGraph V) (S : Set V) :
     (G.induce S).underlying = G.underlying.induce S := by
   ext u v; simp [underlying_adj]
+
 /-- Inducing `MixedGraph.empty V` on `S` yields `MixedGraph.empty S`. -/
 @[simp] theorem induce_empty (S : Set V) : (empty V).induce S = empty S := by ext <;> simp
+
 /-- Inducing `MixedGraph.ofSimpleGraph H` on `S` commutes with `SimpleGraph.induce`. -/
 @[simp] theorem induce_ofSimpleGraph (H : SimpleGraph V) (S : Set V) :
     (ofSimpleGraph H).induce S = ofSimpleGraph (H.induce S) := by ext <;> simp
+
 /-- Inducing `MixedGraph.ofDigraph D hD` on `S` commutes with `Digraph.induce`. -/
 @[simp] theorem induce_ofDigraph (D : Digraph V) (hD : D.IsOriented) (S : Set V) :
     (ofDigraph D hD).induce S = ofDigraph (D.induce S) (hD.induce S) := by ext <;> simp
@@ -457,8 +531,10 @@ theorem induce_dir_adj (G : MixedGraph V) (S : Set V) (u v : S) :
 /-- A vertex `v` is a head vertex of a mixed graph `G` if at least one directed arc enters `v`. -/
 def IsHead (G : MixedGraph V) (v : V) : Prop :=
   ∃ u, G.dir.Adj u v
+
 /-- Definitional unfolding of `MixedGraph.IsHead`. -/
 lemma isHead_def (G : MixedGraph V) (v : V) : G.IsHead v = ∃ u, G.dir.Adj u v := rfl
+
 /-- `v` is a head vertex of `G` if and only if there exists `u` with `G.dir.Adj u v`. -/
 @[grind =] theorem isHead_iff {G : MixedGraph V} {v : V} :
     G.IsHead v ↔ ∃ u, G.dir.Adj u v := .rfl
@@ -466,8 +542,10 @@ lemma isHead_def (G : MixedGraph V) (v : V) : G.IsHead v = ∃ u, G.dir.Adj u v 
 /-- A vertex `v` is a tail vertex of a mixed graph `G` if at least one directed arc leaves `v`. -/
 def IsTail (G : MixedGraph V) (v : V) : Prop :=
   ∃ w, G.dir.Adj v w
+
 /-- Definitional unfolding of `MixedGraph.IsTail`. -/
 lemma isTail_def (G : MixedGraph V) (v : V) : G.IsTail v = ∃ w, G.dir.Adj v w := rfl
+
 /-- `v` is a tail vertex of `G` if and only if there exists `w` with `G.dir.Adj v w`. -/
 @[grind =] theorem isTail_iff {G : MixedGraph V} {v : V} :
     G.IsTail v ↔ ∃ w, G.dir.Adj v w := .rfl
@@ -475,28 +553,37 @@ lemma isTail_def (G : MixedGraph V) (v : V) : G.IsTail v = ∃ w, G.dir.Adj v w 
 /-- Every directed arc `(u, v)` witnesses that `v` is a head vertex of `G`. -/
 theorem IsHead.of_dir_adj {G : MixedGraph V} {u v : V} (h : G.dir.Adj u v) : G.IsHead v :=
   ⟨u, h⟩
+
 /-- Every directed arc `(u, v)` witnesses that `u` is a tail vertex of `G`. -/
 theorem IsTail.of_dir_adj {G : MixedGraph V} {u v : V} (h : G.dir.Adj u v) : G.IsTail u :=
   ⟨v, h⟩
+
 /-- `MixedGraph.empty V` has no head vertices. -/
 @[simp] theorem not_isHead_empty (v : V) : ¬ (empty V).IsHead v := by simp [isHead_iff]
+
 /-- `MixedGraph.empty V` has no tail vertices. -/
 @[simp] theorem not_isTail_empty (v : V) : ¬ (empty V).IsTail v := by simp [isTail_iff]
+
 /-- A purely undirected mixed graph `MixedGraph.ofSimpleGraph H` has no head vertices. -/
 @[simp] theorem not_isHead_ofSimpleGraph (H : SimpleGraph V) (v : V) :
     ¬ (ofSimpleGraph H).IsHead v := by simp [isHead_iff]
+
 /-- A purely undirected mixed graph `MixedGraph.ofSimpleGraph H` has no tail vertices. -/
 @[simp] theorem not_isTail_ofSimpleGraph (H : SimpleGraph V) (v : V) :
     ¬ (ofSimpleGraph H).IsTail v := by simp [isTail_iff]
+
 /-- Head vertices of `MixedGraph.ofDigraph D hD` are vertices with an incoming arc in `D`. -/
 @[simp] theorem isHead_ofDigraph (D : Digraph V) (hD : D.IsOriented) (v : V) :
     (ofDigraph D hD).IsHead v ↔ ∃ u, D.Adj u v := .rfl
+
 /-- Tail vertices of `MixedGraph.ofDigraph D hD` are vertices with an outgoing arc in `D`. -/
 @[simp] theorem isTail_ofDigraph (D : Digraph V) (hD : D.IsOriented) (v : V) :
     (ofDigraph D hD).IsTail v ↔ ∃ w, D.Adj v w := .rfl
+
 /-- Arc reversal exchanges head vertices with tail vertices (`G.reverse.IsHead v ↔ G.IsTail v`). -/
 @[simp] theorem isHead_reverse (G : MixedGraph V) (v : V) :
     G.reverse.IsHead v ↔ G.IsTail v := .rfl
+
 /-- Arc reversal exchanges tail vertices with head vertices (`G.reverse.IsTail v ↔ G.IsHead v`). -/
 @[simp] theorem isTail_reverse (G : MixedGraph V) (v : V) :
     G.reverse.IsTail v ↔ G.IsHead v := .rfl
@@ -580,10 +667,12 @@ variable {V : Type*} [Fintype V]
 without a `[DecidableRel]` parameter via classical decidability. -/
 noncomputable def undirEdgeCount (G : MixedGraph V) : ℕ := by
   classical exact #G.undir.edgeFinset
+
 /-- `Set.ncard` characterization of `MixedGraph.undirEdgeCount`. -/
 lemma undirEdgeCount_def (G : MixedGraph V) :
     G.undirEdgeCount = G.undir.edgeSet.ncard := by
   classical rw [undirEdgeCount, ← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset]
+
 /-- Under `[DecidableRel G.undir.Adj]`, `G.undirEdgeCount` agrees with `#G.undir.edgeFinset`. -/
 theorem undirEdgeCount_eq_card_edgeFinset (G : MixedGraph V) [DecidableRel G.undir.Adj] :
     G.undirEdgeCount = #G.undir.edgeFinset := by
@@ -592,8 +681,10 @@ theorem undirEdgeCount_eq_card_edgeFinset (G : MixedGraph V) [DecidableRel G.und
 /-- The number of directed arcs of a mixed graph `G` on a finite vertex type `V`. -/
 noncomputable def dirEdgeCount (G : MixedGraph V) : ℕ :=
   G.dir.arcCount
+
 /-- Definitional unfolding of `MixedGraph.dirEdgeCount` as `G.dir.arcCount`. -/
 lemma dirEdgeCount_def (G : MixedGraph V) : G.dirEdgeCount = G.dir.arcCount := rfl
+
 /-- Under `[DecidableRel G.dir.Adj]`, `G.dirEdgeCount` equals `#{p : V × V | G.dir.Adj p.1 p.2}`. -/
 theorem dirEdgeCount_eq_card_filter (G : MixedGraph V) [DecidableRel G.dir.Adj] :
     G.dirEdgeCount = #{p : V × V | G.dir.Adj p.1 p.2} :=
@@ -603,6 +694,7 @@ theorem dirEdgeCount_eq_card_filter (G : MixedGraph V) [DecidableRel G.dir.Adj] 
 finite vertex type `V`. -/
 noncomputable def edgeCount (G : MixedGraph V) : ℕ :=
   G.undirEdgeCount + G.dirEdgeCount
+
 /-- Definitional unfolding of `MixedGraph.edgeCount`. -/
 lemma edgeCount_def (G : MixedGraph V) : G.edgeCount = G.undirEdgeCount + G.dirEdgeCount := rfl
 
@@ -610,10 +702,12 @@ lemma edgeCount_def (G : MixedGraph V) : G.edgeCount = G.undirEdgeCount + G.dirE
 without a `[DecidableRel]` parameter via classical decidability. -/
 noncomputable def undirDegree (G : MixedGraph V) (v : V) : ℕ := by
   classical exact G.undir.degree v
+
 /-- `Set.ncard` characterization of `MixedGraph.undirDegree`. -/
 lemma undirDegree_def (G : MixedGraph V) (v : V) :
     G.undirDegree v = (G.undir.neighborSet v).ncard := by
   classical rw [undirDegree, ← SimpleGraph.ncard_neighborSet]
+
 /-- Under `[DecidableRel G.undir.Adj]`, `G.undirDegree v` agrees with `G.undir.degree v`. -/
 theorem undirDegree_eq_degree (G : MixedGraph V) [DecidableRel G.undir.Adj] (v : V) :
     G.undirDegree v = G.undir.degree v := by
@@ -622,8 +716,10 @@ theorem undirDegree_eq_degree (G : MixedGraph V) [DecidableRel G.undir.Adj] (v :
 /-- The outdegree of a vertex `v` in a mixed graph `G` on a finite vertex type `V`. -/
 noncomputable def outDegree (G : MixedGraph V) (v : V) : ℕ :=
   G.dir.outDegree v
+
 /-- Definitional unfolding of `MixedGraph.outDegree` as `G.dir.outDegree v`. -/
 lemma outDegree_def (G : MixedGraph V) (v : V) : G.outDegree v = G.dir.outDegree v := rfl
+
 /-- Under `[DecidableRel G.dir.Adj]`, `G.outDegree v` equals `#{w : V | G.dir.Adj v w}`. -/
 theorem outDegree_eq_card_filter (G : MixedGraph V) [DecidableRel G.dir.Adj] (v : V) :
     G.outDegree v = #{w : V | G.dir.Adj v w} :=
@@ -632,8 +728,10 @@ theorem outDegree_eq_card_filter (G : MixedGraph V) [DecidableRel G.dir.Adj] (v 
 /-- The indegree of a vertex `v` in a mixed graph `G` on a finite vertex type `V`. -/
 noncomputable def inDegree (G : MixedGraph V) (v : V) : ℕ :=
   G.dir.inDegree v
+
 /-- Definitional unfolding of `MixedGraph.inDegree` as `G.dir.inDegree v`. -/
 lemma inDegree_def (G : MixedGraph V) (v : V) : G.inDegree v = G.dir.inDegree v := rfl
+
 /-- Under `[DecidableRel G.dir.Adj]`, `G.inDegree v` equals `#{u : V | G.dir.Adj u v}`. -/
 theorem inDegree_eq_card_filter (G : MixedGraph V) [DecidableRel G.dir.Adj] (v : V) :
     G.inDegree v = #{u : V | G.dir.Adj u v} :=
@@ -643,6 +741,7 @@ theorem inDegree_eq_card_filter (G : MixedGraph V) [DecidableRel G.dir.Adj] (v :
 finite vertex type `V`. -/
 noncomputable def dirDegree (G : MixedGraph V) (v : V) : ℕ :=
   G.outDegree v + G.inDegree v
+
 /-- Definitional unfolding of `MixedGraph.dirDegree`. -/
 lemma dirDegree_def (G : MixedGraph V) (v : V) :
     G.dirDegree v = G.outDegree v + G.inDegree v := rfl
@@ -650,21 +749,27 @@ lemma dirDegree_def (G : MixedGraph V) (v : V) :
 /-- `MixedGraph.empty V` has `0` undirected edges. -/
 @[simp] theorem undirEdgeCount_empty : (empty V).undirEdgeCount = 0 := by
   simp [undirEdgeCount_def]
+
 /-- `MixedGraph.empty V` has `0` directed arcs. -/
 @[simp] theorem dirEdgeCount_empty : (empty V).dirEdgeCount = 0 := by
   simp [dirEdgeCount_def]
+
 /-- `MixedGraph.empty V` has `0` total edges. -/
 @[simp] theorem edgeCount_empty : (empty V).edgeCount = 0 := by
   simp [edgeCount_def]
+
 /-- Every vertex has undirected degree `0` in `MixedGraph.empty V`. -/
 @[simp] theorem undirDegree_empty (v : V) : (empty V).undirDegree v = 0 := by
   simp [undirDegree_def]
+
 /-- Every vertex has outdegree `0` in `MixedGraph.empty V`. -/
 @[simp] theorem outDegree_empty (v : V) : (empty V).outDegree v = 0 := by
   simp [outDegree_def]
+
 /-- Every vertex has indegree `0` in `MixedGraph.empty V`. -/
 @[simp] theorem inDegree_empty (v : V) : (empty V).inDegree v = 0 := by
   simp [inDegree_def]
+
 /-- Every vertex has directed degree `0` in `MixedGraph.empty V`. -/
 @[simp] theorem dirDegree_empty (v : V) : (empty V).dirDegree v = 0 := by
   simp [dirDegree_def]
@@ -673,26 +778,32 @@ lemma dirDegree_def (G : MixedGraph V) (v : V) :
 @[simp] theorem undirEdgeCount_ofSimpleGraph (H : SimpleGraph V) [DecidableRel H.Adj] :
     (ofSimpleGraph H).undirEdgeCount = #H.edgeFinset := by
   rw [undirEdgeCount_def, ofSimpleGraph_undir, ← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
+
 /-- `MixedGraph.ofSimpleGraph H` has `0` directed arcs. -/
 @[simp] theorem dirEdgeCount_ofSimpleGraph (H : SimpleGraph V) :
     (ofSimpleGraph H).dirEdgeCount = 0 := by
   simp [dirEdgeCount_def]
+
 /-- The total edge count of `MixedGraph.ofSimpleGraph H` equals its undirected edge count. -/
 @[simp] theorem edgeCount_ofSimpleGraph (H : SimpleGraph V) :
     (ofSimpleGraph H).edgeCount = (ofSimpleGraph H).undirEdgeCount := by
   simp [edgeCount_def]
+
 /-- On a decidable simple graph `H`, `(ofSimpleGraph H).undirDegree v` equals `H.degree v`. -/
 @[simp] theorem undirDegree_ofSimpleGraph (H : SimpleGraph V) [DecidableRel H.Adj] (v : V) :
     (ofSimpleGraph H).undirDegree v = H.degree v := by
   rw [undirDegree_def, ofSimpleGraph_undir, SimpleGraph.ncard_neighborSet]
+
 /-- Every vertex has outdegree `0` in `MixedGraph.ofSimpleGraph H`. -/
 @[simp] theorem outDegree_ofSimpleGraph (H : SimpleGraph V) (v : V) :
     (ofSimpleGraph H).outDegree v = 0 := by
   simp [outDegree_def]
+
 /-- Every vertex has indegree `0` in `MixedGraph.ofSimpleGraph H`. -/
 @[simp] theorem inDegree_ofSimpleGraph (H : SimpleGraph V) (v : V) :
     (ofSimpleGraph H).inDegree v = 0 := by
   simp [inDegree_def]
+
 /-- Every vertex has directed degree `0` in `MixedGraph.ofSimpleGraph H`. -/
 @[simp] theorem dirDegree_ofSimpleGraph (H : SimpleGraph V) (v : V) :
     (ofSimpleGraph H).dirDegree v = 0 := by
@@ -702,23 +813,29 @@ lemma dirDegree_def (G : MixedGraph V) (v : V) :
 @[simp] theorem undirEdgeCount_ofDigraph (D : Digraph V) (hD : D.IsOriented) :
     (ofDigraph D hD).undirEdgeCount = 0 := by
   simp [undirEdgeCount_def]
+
 /-- The directed arc count of `MixedGraph.ofDigraph D hD` is `D.arcCount`. -/
 @[simp] theorem dirEdgeCount_ofDigraph (D : Digraph V) (hD : D.IsOriented) :
     (ofDigraph D hD).dirEdgeCount = D.arcCount := rfl
+
 /-- The total edge count of `MixedGraph.ofDigraph D hD` is `D.arcCount`. -/
 @[simp] theorem edgeCount_ofDigraph (D : Digraph V) (hD : D.IsOriented) :
     (ofDigraph D hD).edgeCount = D.arcCount := by
   simp [edgeCount_def]
+
 /-- Every vertex has undirected degree `0` in `MixedGraph.ofDigraph D hD`. -/
 @[simp] theorem undirDegree_ofDigraph (D : Digraph V) (hD : D.IsOriented) (v : V) :
     (ofDigraph D hD).undirDegree v = 0 := by
   simp [undirDegree_def]
+
 /-- The outdegree of `v` in `MixedGraph.ofDigraph D hD` is `D.outDegree v`. -/
 @[simp] theorem outDegree_ofDigraph (D : Digraph V) (hD : D.IsOriented) (v : V) :
     (ofDigraph D hD).outDegree v = D.outDegree v := rfl
+
 /-- The indegree of `v` in `MixedGraph.ofDigraph D hD` is `D.inDegree v`. -/
 @[simp] theorem inDegree_ofDigraph (D : Digraph V) (hD : D.IsOriented) (v : V) :
     (ofDigraph D hD).inDegree v = D.inDegree v := rfl
+
 /-- The directed degree of `v` in `MixedGraph.ofDigraph D hD` is `D.outDegree v + D.inDegree v`. -/
 @[simp] theorem dirDegree_ofDigraph (D : Digraph V) (hD : D.IsOriented) (v : V) :
     (ofDigraph D hD).dirDegree v = D.outDegree v + D.inDegree v := rfl
@@ -772,25 +889,30 @@ theorem edgeCount_pos_iff {G : MixedGraph V} :
 theorem outDegree_pos_iff_isTail {G : MixedGraph V} {v : V} :
     0 < G.outDegree v ↔ G.IsTail v :=
   Digraph.outDegree_pos_iff
+
 /-- A vertex `v` in a finite mixed graph `G` has outdegree `0` if and only if it is not a tail
 vertex. -/
 theorem outDegree_eq_zero_iff_not_isTail {G : MixedGraph V} {v : V} :
     G.outDegree v = 0 ↔ ¬ G.IsTail v := by
   rw [← outDegree_pos_iff_isTail]; omega
+
 /-- A vertex `v` in a finite mixed graph `G` has positive indegree if and only if `G.IsHead v`. -/
 theorem inDegree_pos_iff_isHead {G : MixedGraph V} {v : V} :
     0 < G.inDegree v ↔ G.IsHead v :=
   Digraph.inDegree_pos_iff
+
 /-- A vertex `v` in a finite mixed graph `G` has indegree `0` if and only if it is not a head
 vertex. -/
 theorem inDegree_eq_zero_iff_not_isHead {G : MixedGraph V} {v : V} :
     G.inDegree v = 0 ↔ ¬ G.IsHead v := by
   rw [← inDegree_pos_iff_isHead]; omega
+
 /-- A vertex `v` in a finite mixed graph `G` has positive undirected degree if and only if it has
 at least one undirected neighbor. -/
 theorem undirDegree_pos_iff {G : MixedGraph V} {v : V} :
     0 < G.undirDegree v ↔ ∃ w, G.undir.Adj v w := by
   classical rw [undirDegree_eq_degree, SimpleGraph.degree_pos_iff_exists_adj]
+
 /-- A vertex `v` in a finite mixed graph `G` has undirected degree `0` if and only if it has no
 undirected neighbors. -/
 theorem undirDegree_eq_zero_iff {G : MixedGraph V} {v : V} :
@@ -887,24 +1009,30 @@ theorem sum_undirDegree_add_dirDegree (G : MixedGraph V) :
 /-- Arc reversal preserves `MixedGraph.undirEdgeCount`. -/
 @[simp] theorem undirEdgeCount_reverse (G : MixedGraph V) :
     G.reverse.undirEdgeCount = G.undirEdgeCount := rfl
+
 /-- Arc reversal preserves `MixedGraph.dirEdgeCount`. -/
 @[simp] theorem dirEdgeCount_reverse (G : MixedGraph V) :
     G.reverse.dirEdgeCount = G.dirEdgeCount :=
   G.dir.arcCount_reverse
+
 /-- Arc reversal preserves `MixedGraph.edgeCount`. -/
 @[simp] theorem edgeCount_reverse (G : MixedGraph V) :
     G.reverse.edgeCount = G.edgeCount := by simp [edgeCount_def]
+
 /-- Arc reversal preserves `MixedGraph.undirDegree`. -/
 @[simp] theorem undirDegree_reverse (G : MixedGraph V) (v : V) :
     G.reverse.undirDegree v = G.undirDegree v := rfl
+
 /-- Arc reversal sends `outDegree` to `inDegree`. -/
 @[simp] theorem outDegree_reverse (G : MixedGraph V) (v : V) :
     G.reverse.outDegree v = G.inDegree v :=
   G.dir.outDegree_reverse v
+
 /-- Arc reversal sends `inDegree` to `outDegree`. -/
 @[simp] theorem inDegree_reverse (G : MixedGraph V) (v : V) :
     G.reverse.inDegree v = G.outDegree v :=
   G.dir.inDegree_reverse v
+
 /-- Arc reversal preserves `MixedGraph.dirDegree`. -/
 @[simp] theorem dirDegree_reverse (G : MixedGraph V) (v : V) :
     G.reverse.dirDegree v = G.dirDegree v := by simp [dirDegree_def, add_comm]

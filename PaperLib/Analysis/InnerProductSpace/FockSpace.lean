@@ -88,6 +88,7 @@ def boolVacuum : BooleanFock H := WithLp.toLp 2 ((1 : ℂ), (0 : H))
 lemma boolVacuum_def : (boolVacuum : BooleanFock H) = WithLp.toLp 2 ((1 : ℂ), (0 : H)) := rfl
 
 @[simp] lemma boolVacuum_fst : (boolVacuum : BooleanFock H).fst = 1 := rfl
+
 @[simp] lemma boolVacuum_snd : (boolVacuum : BooleanFock H).snd = 0 := rfl
 
 end BooleanFockZero
@@ -107,6 +108,7 @@ lemma boolVacuumProj_def (x : BooleanFock H) :
     boolVacuumProj x = WithLp.toLp 2 (x.fst, (0 : H)) := rfl
 
 @[simp] lemma boolVacuumProj_fst (x : BooleanFock H) : (boolVacuumProj x).fst = x.fst := rfl
+
 @[simp] lemma boolVacuumProj_snd (x : BooleanFock H) : (boolVacuumProj x).snd = 0 := rfl
 
 @[simp]
@@ -123,6 +125,7 @@ lemma boolCreate_def (ζ : H) (x : BooleanFock H) :
     boolCreate ζ x = WithLp.toLp 2 ((0 : ℂ), x.fst • ζ) := rfl
 
 @[simp] lemma boolCreate_fst (ζ : H) (x : BooleanFock H) : (boolCreate ζ x).fst = 0 := rfl
+
 @[simp] lemma boolCreate_snd (ζ : H) (x : BooleanFock H) : (boolCreate ζ x).snd = x.fst • ζ := rfl
 
 /-- The Boolean gauge (second-component) operator $(c, v) \mapsto (0, T v)$ induced by a linear
@@ -136,6 +139,7 @@ lemma boolGauge_def (T : H →ₗ[ℂ] H) (x : BooleanFock H) :
     boolGauge T x = WithLp.toLp 2 ((0 : ℂ), T x.snd) := rfl
 
 @[simp] lemma boolGauge_fst (T : H →ₗ[ℂ] H) (x : BooleanFock H) : (boolGauge T x).fst = 0 := rfl
+
 @[simp] lemma boolGauge_snd (T : H →ₗ[ℂ] H) (x : BooleanFock H) :
     (boolGauge T x).snd = T x.snd := rfl
 

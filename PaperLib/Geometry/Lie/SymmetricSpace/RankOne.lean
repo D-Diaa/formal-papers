@@ -423,12 +423,15 @@ def z (p : DamekRicciHalfSpace V Z (fun x y ↦ B x y)) : Z := (toProd B p).1.2
 def logHeight (p : DamekRicciHalfSpace V Z (fun x y ↦ B x y)) : ℝ := (toProd B p).2
 
 @[simp] theorem v_mk (a : V) (b : Z) (u : ℝ) : (mk B a b u).v = a := rfl
+
 @[simp] theorem z_mk (a : V) (b : Z) (u : ℝ) : (mk B a b u).z = b := rfl
+
 @[simp] theorem logHeight_mk (a : V) (b : Z) (u : ℝ) : (mk B a b u).logHeight = u := rfl
 
 /-- Second coordinate of `toProd` recovers `logHeight`. -/
 theorem toProd_snd_eq_logHeight (p : DamekRicciHalfSpace V Z (fun x y ↦ B x y)) :
     (toProd B p).2 = p.logHeight := rfl
+
 @[simp] theorem toProd_mk (a : V) (b : Z) (u : ℝ) : toProd B (mk B a b u) = ((a, b), u) := rfl
 
 @[ext]
@@ -461,7 +464,9 @@ instance : Inv (DamekRicciHalfSpace V Z (fun x y ↦ B x y)) :=
     (p * q).logHeight = p.logHeight + q.logHeight := rfl
 
 @[simp] theorem v_one : (1 : DamekRicciHalfSpace V Z (fun x y ↦ B x y)).v = 0 := rfl
+
 @[simp] theorem z_one : (1 : DamekRicciHalfSpace V Z (fun x y ↦ B x y)).z = 0 := rfl
+
 @[simp] theorem logHeight_one : (1 : DamekRicciHalfSpace V Z (fun x y ↦ B x y)).logHeight = 0 := rfl
 
 @[simp] theorem v_inv (p : DamekRicciHalfSpace V Z (fun x y ↦ B x y)) :

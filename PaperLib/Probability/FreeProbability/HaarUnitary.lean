@@ -54,6 +54,7 @@ theorem prod_map_bool_ite_eq_zpow (hu : u ∈ unitary A) (w : List Bool) : (w.ma
     · rw [List.count_cons_of_ne (by decide : true ≠ false), List.count_cons_self, show
         (w.count false : ℤ) - (w.count true + 1 : ℕ) = -1 + (w.count false - w.count true) by omega,
         zpow_add, zpow_neg_one, Units.val_mul]; rfl
+
 /-- For `u ∈ unitary A`, a word in `{u, star u}` reduces to `u ^ (p - q)` or `star u ^ (q - p)`. -/
 theorem prod_map_bool_ite (hu : u ∈ unitary A) (w : List Bool) :
     (w.map fun b ↦ if b then star u else u).prod = if w.count true ≤ w.count false then
@@ -64,6 +65,7 @@ theorem prod_map_bool_ite (hu : u ∈ unitary A) (w : List Bool) :
   · rw [ite_eq_right hle, show (w.count false : ℤ) - w.count true = -((w.count true -
       w.count false : ℕ) : ℤ) by omega, zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val]
     rfl
+
 /-- Single-variable `withStar` words for `u ∈ unitary A` reduce to powers of `u` or `star u`. -/
 theorem prod_map_withStar_unit (hu : u ∈ unitary A) (w : List (Unit × Bool)) :
     (w.map (StarPolynomial.withStar fun _ : Unit ↦ u)).prod = if (w.map Prod.snd).count true ≤
@@ -79,10 +81,12 @@ variable {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A] [StarRing A]
 `φ (u ^ k) = 0` and `φ (star u ^ k) = 0` for every nonzero `k : ℕ`. -/
 def IsHaarUnitary (φ : A →ₗ[R] R) (u : A) : Prop :=
   u ∈ unitary A ∧ φ 1 = 1 ∧ ∀ k : ℕ, k ≠ 0 → φ (u ^ k) = 0 ∧ φ (star u ^ k) = 0
+
 /-- Unfolds `IsHaarUnitary φ u` into unitarity, normalization `φ 1 = 1`, and vanishing of nonzero
 powers of `u` and `star u`. -/
 @[simp, grind =] theorem isHaarUnitary_iff {φ : A →ₗ[R] R} {u : A} : IsHaarUnitary φ u ↔
     u ∈ unitary A ∧ φ 1 = 1 ∧ ∀ k : ℕ, k ≠ 0 → φ (u ^ k) = 0 ∧ φ (star u ^ k) = 0 := Iff.rfl
+
 /-- Characterization of `IsHaarUnitary` via `star u * u = 1` and `u * star u = 1`. -/
 theorem isHaarUnitary_iff_star_mul_self {φ : A →ₗ[R] R} {u : A} : IsHaarUnitary φ u ↔
     (star u * u = 1 ∧ u * star u = 1) ∧ φ 1 = 1 ∧ ∀ k : ℕ, k ≠ 0 → φ (u ^ k) = 0 ∧
@@ -91,46 +95,61 @@ namespace IsHaarUnitary
 variable {φ : A →ₗ[R] R} {u : A}
 /-- A Haar unitary belongs to `unitary A`. -/
 theorem mem_unitary (h : IsHaarUnitary φ u) : u ∈ unitary A := h.1
+
 /-- For a Haar unitary `u`, `star u * u = 1`. -/
 theorem star_mul_self (h : IsHaarUnitary φ u) : star u * u = 1 :=
   Unitary.star_mul_self_of_mem h.1
+
 /-- For a Haar unitary `u`, `u * star u = 1`. -/
 theorem mul_star_self (h : IsHaarUnitary φ u) : u * star u = 1 :=
   Unitary.mul_star_self_of_mem h.1
+
 /-- A functional admitting a Haar unitary is normalized (`φ 1 = 1`). -/
 theorem apply_one (h : IsHaarUnitary φ u) : φ 1 = 1 := h.2.1
+
 /-- Positive power `u ^ k` (`k ≠ 0`) of a Haar unitary has zero expectation. -/
 theorem apply_pow_of_ne_zero (h : IsHaarUnitary φ u) {k : ℕ} (hk : k ≠ 0) : φ (u ^ k) = 0 :=
   (h.2.2 k hk).1
+
 /-- Positive adjoint power `star u ^ k` (`k ≠ 0`) of a Haar unitary has zero expectation. -/
 theorem apply_star_pow_of_ne_zero (h : IsHaarUnitary φ u) {k : ℕ} (hk : k ≠ 0) :
     φ (star u ^ k) = 0 := (h.2.2 k hk).2
+
 /-- A Haar unitary is centered (`φ u = 0`). -/
 theorem apply_self (h : IsHaarUnitary φ u) : φ u = 0 := by
   simpa using h.apply_pow_of_ne_zero one_ne_zero
+
 /-- The adjoint of a Haar unitary is centered (`φ (star u) = 0`). -/
 theorem apply_star (h : IsHaarUnitary φ u) : φ (star u) = 0 := by
   simpa using h.apply_star_pow_of_ne_zero one_ne_zero
+
 /-- Every Haar unitary is an even element (`ProbabilityTheory.IsEvenElement φ u`). -/
 theorem isEvenElement (h : IsHaarUnitary φ u) : IsEvenElement φ u :=
   isEvenElement_iff.2 ⟨h.apply_one, fun _ ↦ h.apply_pow_of_ne_zero (by omega)⟩
+
 /-- Bundled element of `unitary A` associated to `h : IsHaarUnitary φ u`. -/
 def toUnitary (h : IsHaarUnitary φ u) : unitary A := ⟨u, h.mem_unitary⟩
+
 /-- Coercion of `h.toUnitary` back to `A` is `u`. -/
 @[simp, grind =] theorem coe_toUnitary (h : IsHaarUnitary φ u) : (h.toUnitary : A) = u := by
   rw [toUnitary]
+
 /-- Bundled two-sided unit `Aˣ` associated to `h : IsHaarUnitary φ u`, with inverse `star u`. -/
 def toUnits (h : IsHaarUnitary φ u) : Aˣ := Unitary.toUnits h.toUnitary
+
 /-- Definitional unfolding of `IsHaarUnitary.toUnits`. -/
 theorem toUnits_def (h : IsHaarUnitary φ u) : h.toUnits = Unitary.toUnits h.toUnitary := by
   rw [toUnits]
+
 /-- Coercion of `h.toUnits` to `A` is `u`. -/
 @[simp, grind =] theorem val_toUnits (h : IsHaarUnitary φ u) : (h.toUnits : A) = u := by
   rw [toUnits_def, Unitary.val_toUnits_apply, coe_toUnitary]
+
 /-- Coercion of `h.toUnits⁻¹` to `A` is `star u`. -/
 @[simp, grind =] theorem val_inv_toUnits (h : IsHaarUnitary φ u) : (↑h.toUnits⁻¹ : A) = star u := by
   rw [toUnits_def, Unitary.val_inv_toUnits_apply, ← Unitary.star_eq_inv, Unitary.coe_star,
     coe_toUnitary]
+
 /-- Evaluating `φ` on `(u_unit ^ m : Aˣ)` gives `1` when `m = 0` and `0` when `m ≠ 0`. -/
 theorem apply_zpow (h : IsHaarUnitary φ u) {u_unit : Aˣ} (hu_val : (u_unit : A) = u)
     (hu_inv : (↑u_unit⁻¹ : A) = star u) (m : ℤ) : φ (u_unit ^ m : Aˣ) = if m = 0 then 1 else 0 := by
@@ -140,9 +159,11 @@ theorem apply_zpow (h : IsHaarUnitary φ u) {u_unit : Aˣ} (hu_val : (u_unit : A
       hu_val]; exact h.apply_pow_of_ne_zero (Nat.succ_ne_zero k)
   · rw [ite_eq_right (Int.negSucc_ne_zero k), zpow_negSucc, ← inv_pow, Units.val_pow_eq_pow_val,
       hu_inv]; exact h.apply_star_pow_of_ne_zero (Nat.succ_ne_zero k)
+
 /-- Evaluating `φ` on `(h.toUnits ^ m : Aˣ)` gives `1` when `m = 0` and `0` when `m ≠ 0`. -/
 theorem apply_toUnits_zpow (h : IsHaarUnitary φ u) (m : ℤ) :
     φ (h.toUnits ^ m : Aˣ) = if m = 0 then 1 else 0 := h.apply_zpow rfl rfl m
+
 /-- *Expectation of `⋆`-words in a Haar unitary*: `1` on balanced words and `0` otherwise. -/
 theorem apply_prod_map_bool_ite (h : IsHaarUnitary φ u) (w : List Bool) :
     φ (w.map fun b ↦ if b then star u else u).prod =
@@ -153,15 +174,18 @@ theorem apply_prod_map_bool_ite (h : IsHaarUnitary φ u) (w : List Bool) :
     exact h.apply_star_pow_of_ne_zero (by omega)
   · simp [heq, h.apply_one]
   · rw [ite_eq_left hgt.le, ite_eq_right hgt.ne']; exact h.apply_pow_of_ne_zero (by omega)
+
 /-- Single-variable `withStar` moments of a Haar unitary equal `1` on balanced words, `0` else. -/
 theorem apply_prod_map_withStar_unit (h : IsHaarUnitary φ u) (w : List (Unit × Bool)) :
     φ (w.map (StarPolynomial.withStar fun _ : Unit ↦ u)).prod =
       if (w.map Prod.snd).count false = (w.map Prod.snd).count true then 1 else 0 := by
   rw [map_withStar_unit, h.apply_prod_map_bool_ite]
+
 /-- The adjoint `star u` of a Haar unitary `u` is a Haar unitary. -/
 protected theorem star (h : IsHaarUnitary φ u) : IsHaarUnitary φ (star u) :=
   ⟨Unitary.star_mem h.mem_unitary, h.apply_one, fun _ hk ↦
     ⟨h.apply_star_pow_of_ne_zero hk, by rw [star_star]; exact h.apply_pow_of_ne_zero hk⟩⟩
+
 /-- Every nonzero integer power `(u_unit ^ k : Aˣ)` (`k ≠ 0`) of a Haar unitary is Haar. -/
 theorem zpow_of_ne_zero (h : IsHaarUnitary φ u) {u_unit : Aˣ} (hu_val : (u_unit : A) = u)
     (hu_inv : (↑u_unit⁻¹ : A) = star u) {k : ℤ} (hk : k ≠ 0) :
@@ -179,6 +203,7 @@ theorem zpow_of_ne_zero (h : IsHaarUnitary φ u) {u_unit : Aˣ} (hu_val : (u_uni
       ite_eq_right (mul_ne_zero hk (by positivity))]
   · rw [hst k, ← Units.val_pow_eq_pow_val, ← zpow_natCast, ← zpow_mul,
       h.apply_zpow hu_val hu_inv _, ite_eq_right (mul_ne_zero (neg_ne_zero.2 hk) (by positivity))]
+
 /-- Specialization of `zpow_of_ne_zero` to `h.toUnits`. -/
 theorem toUnits_zpow_of_ne_zero (h : IsHaarUnitary φ u) {k : ℤ} (hk : k ≠ 0) :
     IsHaarUnitary φ (h.toUnits ^ k : Aˣ) := h.zpow_of_ne_zero rfl rfl hk
@@ -196,6 +221,7 @@ theorem IsHaarUnitary.starDistribution_eq {φ : A →ₗ[R] R} {ψ : B →ₗ[R]
     starDistribution φ (fun _ : Unit ↦ u) = starDistribution ψ (fun _ : Unit ↦ v) := by
   rw [starDistribution_eq_iff]; intro w
   rw [hu.apply_prod_map_withStar_unit w, hv.apply_prod_map_withStar_unit w]
+
 /-- Given `hu : IsHaarUnitary φ u`, `v ∈ unitary B` is Haar iff its `⋆`-law matches that of `u`. -/
 theorem IsHaarUnitary.isHaarUnitary_iff_starDistribution_eq {φ : A →ₗ[R] R} {ψ : B →ₗ[R] R}
     {u : A} {v : B} (hu : IsHaarUnitary φ u) (hv_unit : v ∈ unitary B) : IsHaarUnitary ψ v ↔
@@ -234,6 +260,7 @@ private lemma apply_pow_mul_eq_zero_of_free {φ : A →ₗ[R] R} {B : ι → Sub
   exact ⟨by rw [← coeff_momentSeries φ _ m, h.momentSeries_mul hφ hij huB hvB, hC, hz _ hm0], by
     rw [← coeff_momentSeries φ _ m, ← boxedConvolution_freeCumulantSeries_mk_one (v * u) hφ, hvu,
       hz _ hm0]⟩
+
 /-- *Free unitary product (`u * v`)*: if `u` is Haar (`u, star u ∈ B i`) and `v ∈ unitary A`
 satisfies `v, star v ∈ B j` (`i ≠ j`, no centering or Haar hypothesis on `v`), `u * v` is Haar. -/
 theorem IsFreelyIndependent.isHaarUnitary_mul_of_mem_unitary [StarRing A] {φ : A →ₗ[R] R}
@@ -245,6 +272,7 @@ theorem IsFreelyIndependent.isHaarUnitary_mul_of_mem_unitary [StarRing A] {φ : 
     (fun _ hm ↦ hu.apply_pow_of_ne_zero hm) hk).1, star_mul u v ▸
     (apply_pow_mul_eq_zero_of_free h hu.apply_one hij hsuB hsvB
       (fun _ hm ↦ hu.apply_star_pow_of_ne_zero hm) hk).2⟩⟩
+
 /-- *Free unitary product (`v * u`)*: under the hypotheses of `isHaarUnitary_mul_of_mem_unitary`,
 `v * u` is also a Haar unitary for `φ`. -/
 theorem IsFreelyIndependent.isHaarUnitary_mul_left_of_mem_unitary [StarRing A] {φ : A →ₗ[R] R}
@@ -254,6 +282,7 @@ theorem IsFreelyIndependent.isHaarUnitary_mul_left_of_mem_unitary [StarRing A] {
     ProbabilityTheory.IsHaarUnitary φ (v * u) := ProbabilityTheory.isHaarUnitary_star_iff.1 <|
   star_mul v u ▸ h.isHaarUnitary_mul_of_mem_unitary hij hu.star hsuB (by simpa using huB)
     (Unitary.star_mem hv) hsvB (by simpa using hvB)
+
 /-- For `⋆`-freely independent `a : ι → A` (`i ≠ j`), if `a i` is Haar and `a j ∈ unitary A`, then
 `a i * a j` is a Haar unitary. -/
 theorem IsStarFreelyIndependentElements.isHaarUnitary_mul_of_mem_unitary [StarRing R] [StarRing A]
@@ -266,6 +295,7 @@ theorem IsStarFreelyIndependentElements.isHaarUnitary_mul_of_mem_unitary [StarRi
       (Set.mem_singleton _))) hj (StarAlgebra.subset_adjoin R _ (Set.mem_singleton _))
     (star_mem (s := StarAlgebra.adjoin R {a j}) (StarAlgebra.subset_adjoin R _
       (Set.mem_singleton _)))
+
 /-- The product of two distinct `⋆`-freely independent Haar unitaries is a Haar unitary. -/
 theorem IsStarFreelyIndependentElements.isHaarUnitary_mul [StarRing R] [StarRing A] [StarModule R A]
     {φ : A →ₗ[R] R} {a : ι → A} (h : IsStarFreelyIndependentElements φ a) {i j : ι} (hij : i ≠ j)
@@ -279,18 +309,23 @@ section GroupStar
 /-- Group-inversion involution `(∑ c_g [g])⋆ = ∑ c_g [-g]` on `AddMonoidAlgebra R G`. -/
 noncomputable def groupStar {R G : Type*} [Semiring R] [Neg G] (x : AddMonoidAlgebra R G) :
     AddMonoidAlgebra R G := mapDomain (- ·) x
+
 /-- Definitional unfolding of `AddMonoidAlgebra.groupStar`. -/
 theorem groupStar_def {R G : Type*} [Semiring R] [Neg G] (x : AddMonoidAlgebra R G) :
     groupStar x = mapDomain (- ·) x := by rw [groupStar]
+
 /-- `groupStar` maps a basis element `single g c` to `single (-g) c`. -/
 @[simp, grind =] theorem groupStar_single {R G : Type*} [Semiring R] [Neg G] (g : G) (c : R) :
     groupStar (single g c) = single (-g) c := mapDomain_single
+
 /-- `groupStar` maps `0` to `0`. -/
 @[simp, grind =] theorem groupStar_zero {R G : Type*} [Semiring R] [Neg G] :
     groupStar (0 : AddMonoidAlgebra R G) = 0 := mapDomain_zero _
+
 /-- `groupStar` is additive on `AddMonoidAlgebra R G`. -/
 theorem groupStar_add {R G : Type*} [Semiring R] [Neg G] (x y : AddMonoidAlgebra R G) :
     groupStar (x + y) = groupStar x + groupStar y := mapDomain_add _ x y
+
 /-- The `g`-coefficient of `groupStar x` equals the `(-g)`-coefficient of `x`. -/
 @[simp, grind =] theorem coeff_groupStar {R G : Type*} [Semiring R] [InvolutiveNeg G]
     (x : AddMonoidAlgebra R G) (g : G) : (groupStar x).coeff g = x.coeff (-g) := by
@@ -301,6 +336,7 @@ theorem groupStar_add {R G : Type*} [Semiring R] [Neg G] (x y : AddMonoidAlgebra
   | single h c =>
     rw [groupStar_single, coeff_single, coeff_single, Finsupp.single_apply, Finsupp.single_apply]
     exact if_congr ⟨fun e ↦ neg_inj.1 (e.trans (neg_neg g).symm), (· ▸ neg_neg g)⟩ rfl rfl
+
 /-- Scoped `StarRing` instance on `AddMonoidAlgebra R G` acting by `single g c ↦ single (-g) c`. -/
 @[instance_reducible] noncomputable def groupStarRing (R G : Type*) [CommSemiring R] [AddGroup G] :
     StarRing (AddMonoidAlgebra R G) where
@@ -319,6 +355,7 @@ attribute [scoped instance] groupStarRing
 /-- Under `groupStarRing`, `star (single g c)` equals `single (-g) c`. -/
 @[simp, grind =] theorem star_single_group {R G : Type*} [CommSemiring R] [AddGroup G] (g : G)
     (c : R) : star (single g c : AddMonoidAlgebra R G) = single (-g) c := groupStar_single g c
+
 /-- Under `groupStarRing`, the `g`-coefficient of `star x` equals the `(-g)`-coefficient of `x`. -/
 @[simp, grind =] theorem coeff_star_group {R G : Type*} [CommSemiring R] [AddGroup G]
     (x : AddMonoidAlgebra R G) (g : G) : (star x : AddMonoidAlgebra R G).coeff g = x.coeff (-g) :=
@@ -331,21 +368,26 @@ open scoped AddMonoidAlgebra
 /-- The identity-coefficient functional `τ(∑ c_m [m]) = c_0` on `AddMonoidAlgebra R ℤ`. -/
 noncomputable def laurentIdFunctional (R : Type*) [CommSemiring R] : AddMonoidAlgebra R ℤ →ₗ[R] R :=
   (Finsupp.lapply (0 : ℤ)).comp (AddMonoidAlgebra.coeffLinearEquiv R).toLinearMap
+
 /-- Definitional unfolding of `laurentIdFunctional`. -/
 theorem laurentIdFunctional_def (R : Type*) [CommSemiring R] : laurentIdFunctional R =
     (Finsupp.lapply (0 : ℤ)).comp (AddMonoidAlgebra.coeffLinearEquiv R).toLinearMap := by
   rw [laurentIdFunctional]
+
 /-- Evaluates `laurentIdFunctional R x` as the degree-`0` coefficient `x.coeff 0`. -/
 @[simp, grind =] theorem laurentIdFunctional_apply {R : Type*} [CommSemiring R]
     (x : AddMonoidAlgebra R ℤ) : laurentIdFunctional R x = x.coeff 0 := by
   rw [laurentIdFunctional]; rfl
+
 /-- `laurentIdFunctional R` is normalized (`laurentIdFunctional R 1 = 1`). -/
 @[grind =] theorem laurentIdFunctional_one (R : Type*) [CommSemiring R] :
     laurentIdFunctional R 1 = 1 := by simp
+
 /-- Evaluation of `laurentIdFunctional R` on `AddMonoidAlgebra.single m c`. -/
 @[grind =] theorem laurentIdFunctional_single {R : Type*} [CommSemiring R] (m : ℤ) (c : R) :
     laurentIdFunctional R (AddMonoidAlgebra.single m c) = if m = 0 then c else 0 := by
   rw [laurentIdFunctional_apply, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+
 /-- On `AddMonoidAlgebra R ℤ`, `[1] = single 1 1` is a Haar unitary for `laurentIdFunctional R`. -/
 theorem isHaarUnitary_laurentIdFunctional_single_one (R : Type*) [CommSemiring R] :
     IsHaarUnitary (laurentIdFunctional R) (AddMonoidAlgebra.single (1 : ℤ) (1 : R)) := by
@@ -361,11 +403,13 @@ theorem isHaarUnitary_laurentIdFunctional_single_one (R : Type*) [CommSemiring R
   · rw [hpow 1 k, mul_one, laurentIdFunctional_single, ite_eq_right (by positivity)]
   · rw [AddMonoidAlgebra.star_single_group, hpow (-1) k, mul_neg_one, laurentIdFunctional_single,
       ite_eq_right (neg_ne_zero.2 (by positivity))]
+
 /-- Over nontrivial `R`, `1 = [0] ∈ AddMonoidAlgebra R ℤ` is unitary yet not a Haar unitary. -/
 theorem not_isHaarUnitary_laurentIdFunctional_one (R : Type*) [CommSemiring R] [Nontrivial R] :
     (1 : AddMonoidAlgebra R ℤ) ∈ unitary (AddMonoidAlgebra R ℤ) ∧
       ¬IsHaarUnitary (laurentIdFunctional R) (1 : AddMonoidAlgebra R ℤ) :=
   ⟨one_mem _, fun h ↦ one_ne_zero (α := R) (laurentIdFunctional_one R ▸ h.apply_self)⟩
+
 /-- Positive and negative witnesses on `AddMonoidAlgebra R ℤ` for any nontrivial `R`. -/
 theorem exists_isHaarUnitary_and_not (R : Type*) [CommSemiring R] [Nontrivial R] :
     ∃ u v, IsHaarUnitary (laurentIdFunctional R) u ∧ v ∈ unitary (AddMonoidAlgebra R ℤ) ∧
@@ -377,12 +421,14 @@ section Combinatorics
 private lemma bool_eq_not_of_even_succ (b : Bool) (n : ℕ) :
     (if Even (n + 1) then b else !b) = !(if Even n then b else !b) := by
   simp only [Nat.even_add_one]; by_cases h : Even n <;> simp [h]
+
 private lemma decide_even_of_even_sub {a b : ℕ} (hab : a < b) (h : Even (b - a - 1)) :
     decide (Even b) = !decide (Even a) := by
   obtain ⟨q, hq⟩ := h; by_cases ha : Even a
   · have hb : ¬Even b := by obtain ⟨r, hr⟩ := ha; rw [Nat.even_iff]; omega
     simp [ha, hb]
   · obtain ⟨r, hr⟩ := Nat.not_even_iff_odd.1 ha; simp [ha, show Even b from ⟨b / 2, by omega⟩]
+
 private lemma isAltWord_iff {m : ℕ} (hm : m ≠ 0) (w : Fin m → Bool) :
     (∃ k c, m = 2 * (k + 1) ∧ ∀ i, w i = rDiagonalWord c m i) ↔
       Even m ∧ ∀ i : Fin m, (h : i.1 + 1 < m) → w ⟨i.1 + 1, h⟩ = !w i := by
@@ -395,6 +441,7 @@ private lemma isAltWord_iff {m : ℕ} (hm : m ≠ 0) (w : Fin m → Bool) :
     | zero => simp [rDiagonalWord_apply]
     | succ r ih => rw [halt ⟨r, by omega⟩ hval, ih (by omega), rDiagonalWord_apply,
         rDiagonalWord_apply]; exact (bool_eq_not_of_even_succ _ _).symm
+
 private lemma alt_finset_props {m : ℕ} {B : Finset (Fin m)} (hBne : B.Nonempty) {w : Fin m → Bool}
     (h : ∃ k c, #B = 2 * (k + 1) ∧ ∀ i : Fin #B, w (B.orderEmbOfFin rfl i) = rDiagonalWord c #B i) :
     Even #B ∧ w (B.max' hBne) = !w (B.min' hBne) ∧
@@ -412,6 +459,7 @@ private lemma alt_finset_props {m : ℕ} {B : Finset (Fin m)} (hBne : B.Nonempty
         ⟨e.strictMono (Fin.lt_def.2 (by dsimp; omega)),
           e.strictMono (Fin.lt_def.2 (by dsimp; omega))⟩
     rw [hjeq, hw, hw, rDiagonalWord_apply, rDiagonalWord_apply]; exact bool_eq_not_of_even_succ _ _
+
 private lemma const_of_consec_on_finset {m : ℕ} {B : Finset (Fin m)} {α : Type*} {f : Fin m → α}
     (hstep : ∀ x ∈ B, ∀ y ∈ B, x < y → (∀ z ∈ B, ¬(x < z ∧ z < y)) → f x = f y)
     {x y : Fin m} (hx : x ∈ B) (hy : y ∈ B) : f x = f y := by
@@ -426,6 +474,7 @@ private lemma const_of_consec_on_finset {m : ℕ} {B : Finset (Fin m)} {α : Typ
         (S.min'_le z (mem_filter.2 ⟨hz, h1⟩)).not_gt h2).trans
         (ih _ (by have := Fin.lt_def.1 has; have := Fin.le_def.1 hsb; omega) _ hsB hsb rfl)
   exact (le_total x y).elim (key x y hx hy) fun hyx ↦ (key y x hy hx hyx).symm
+
 private lemma xor_const_on_alt_parts {m : ℕ} {π : NoncrossingPartition (univ : Finset (Fin m))}
     {w : Fin m → Bool} (halt : ∀ B ∈ π.1.parts, ∃ k c, #B = 2 * (k + 1) ∧
       ∀ i : Fin #B, w (B.orderEmbOfFin rfl i) = rDiagonalWord c #B i)
@@ -445,12 +494,14 @@ private lemma xor_const_on_alt_parts {m : ℕ} {π : NoncrossingPartition (univ 
       rw [(alt_finset_props ⟨a, ha⟩ (halt B hB)).2.2 a ha b hb hab hc,
         decide_even_of_even_sub (Fin.lt_def.1 hab) hev]
       cases w a <;> cases decide (Even (a : ℕ)) <;> rfl) hx hy
+
 private lemma exists_adj_ne {n : ℕ} (f : Fin n → Bool) (hnc : ¬∀ i j, f i = f j) :
     ∃ (j : ℕ) (hj : j + 1 < n), f ⟨j, by omega⟩ ≠ f ⟨j + 1, hj⟩ := by_contra fun H ↦ by
   push Not at H; rcases eq_or_ne n 0 with rfl | hn; · exact hnc fun i ↦ Fin.elim0 i
   have h0 (k : ℕ) (hk : k < n) : f ⟨k, hk⟩ = f ⟨0, by omega⟩ := by
     induction k with | zero => rfl | succ k ih => exact (H k hk).symm.trans (ih (by omega))
   exact hnc fun i j ↦ (h0 i.1 i.is_lt).trans (h0 j.1 j.is_lt).symm
+
 private lemma exists_good_cut {m : ℕ} (w : Fin m → Bool) (hnonconst : ¬∀ i j : Fin m, w i = w j)
     (hnotalt : ¬(Even m ∧ ∀ i : Fin m, (h : i.1 + 1 < m) → w ⟨i.1 + 1, h⟩ = !w i)) :
     2 < m ∧ ∃ (k : Fin m) (hk : k.1 + 1 < m), w k ≠ w ⟨k.1 + 1, hk⟩ ∧
@@ -492,11 +543,14 @@ private lemma exists_good_cut {m : ℕ} (w : Fin m → Bool) (hnonconst : ¬∀ 
 
 private def uPos {m : ℕ} (w : Fin m → Bool) (r : Fin m) : Fin (2 * m) :=
   ⟨2 * r.1 + if w r then 1 else 0, by have := r.is_lt; split_ifs <;> omega⟩
+
 private lemma strictMono_uPos {m : ℕ} (w : Fin m → Bool) : StrictMono (uPos w) :=
   fun r1 r2 h ↦ by rw [Fin.lt_def] at h ⊢; dsimp [uPos]; split_ifs <;> omega
+
 private lemma div_two_uPos {m : ℕ} (w : Fin m → Bool) (r : Fin m) :
     (⟨(uPos w r : ℕ) / 2, by omega⟩ : Fin m) = r :=
   Fin.ext (by dsimp [uPos]; split_ifs <;> omega)
+
 private lemma not_interval_closed_of_sup_pairComap_bot {m : ℕ}
     {σ : NoncrossingPartition (univ : Finset (Fin (2 * m)))}
     (htop : σ ⊔ pairComap m ⊥ = ⊤) {a b : Fin (2 * m)}
@@ -528,6 +582,7 @@ private lemma not_interval_closed_of_sup_pairComap_bot {m : ℕ}
   rw [Finpartition.part_splitPartition_of_mem haS, coe_top, Finpartition.part_top (mem_univ a)]
     at hpart
   exact (mem_sdiff.1 hw0).2 (hpart.symm ▸ mem_univ w0)
+
 private lemma polar_word_combinatorics {m : ℕ} (hm : m ≠ 0) (w : Fin m → Bool)
     (σ : NoncrossingPartition (univ : Finset (Fin (2 * m))))
     (htop : σ ⊔ pairComap m ⊥ = ⊤)
@@ -696,6 +751,7 @@ private lemma collapse_adjacent_eq_zero {φ : A →ₗ[R] R} (hφ : φ 1 = 1) {m
   · exact fun σ hσ hσtop ↦ hsub σ hσtop <| Subset.antisymm (subset_univ _) fun z hz ↦
       mem_part_union_part_of_sup_comap_bot_eq_top hf (mem_univ k) (mem_univ k1) hkk1.le hadj
         (fun _ _ ↦ hfeq) (mem_filter.1 hσ).2 hz
+
 /-- *Every Haar unitary is `R`-diagonal* (`TauCeti.IsRDiagonal φ u`). -/
 theorem IsHaarUnitary.isRDiagonal [StarRing A] {φ : A →ₗ[R] R} {u : A} (h : IsHaarUnitary φ u) :
     IsRDiagonal φ u where
@@ -726,6 +782,7 @@ theorem IsHaarUnitary.isRDiagonal [StarRing A] {φ : A →ₗ[R] R} {u : A} (h :
         rw [freeCumulant_eq_freeCumulant_comp_orderEmbOfFin, Function.comp_def]
         exact ih #B hBlt (σ.1.nonempty_of_mem_parts hB).card_pos.ne'
           (fun i ↦ w (B.orderEmbOfFin rfl i)) hBnot
+
 /-- Both formal `R`-diagonal determining series of a Haar unitary equal the noncrossing Möbius
 series `1 + ∑_{n ≥ 1} (-1)^{n - 1} C_{n - 1} X^n`. -/
 theorem IsHaarUnitary.rDiagonalSeries [StarRing A] {φ : A →ₗ[R] R} {u : A}
@@ -745,6 +802,7 @@ theorem IsHaarUnitary.rDiagonalSeries [StarRing A] {φ : A →ₗ[R] R} {u : A}
       ← boxedConvolution_mk_one_mobius (R := R), ← boxedConvolution_assoc, ← hbox, h1,
       one_add_X_boxedConvolution]
   cases c; exacts [hf, heq.symm.trans hf]
+
 /-- *Signed Catalan determining cumulants*: both `R`-diagonal determining sequences of a Haar
 unitary equal `n ↦ (-1) ^ n * catalan n`. -/
 theorem IsHaarUnitary.rDiagonalDeterminingSequence [StarRing A] {φ : A →ₗ[R] R} {u : A}
@@ -757,16 +815,19 @@ variable {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
 /-- The unital `R`-subalgebra `u_unit ^ m * S * u_unit ^ (-m)` obtained by conjugating `S`. -/
 def conjUnitPowSubalgebra (u_unit : Aˣ) (S : Subalgebra R A) (m : ℤ) : Subalgebra R A :=
   S.map (MulSemiringAction.toAlgAut (ConjAct Aˣ) R A (ConjAct.toConjAct (u_unit ^ m))).toAlgHom
+
 /-- Definitional unfolding of `conjUnitPowSubalgebra`. -/
 theorem conjUnitPowSubalgebra_def (u_unit : Aˣ) (S : Subalgebra R A) (m : ℤ) :
     conjUnitPowSubalgebra u_unit S m = S.map (MulSemiringAction.toAlgAut (ConjAct Aˣ) R A
       (ConjAct.toConjAct (u_unit ^ m))).toAlgHom := by rw [conjUnitPowSubalgebra]
+
 /-- Membership in `conjUnitPowSubalgebra u_unit S m` is conjugation of some `z ∈ S` by
 `u_unit ^ m`. -/
 @[simp, grind =] theorem mem_conjUnitPowSubalgebra_iff {u_unit : Aˣ} {S : Subalgebra R A}
     {m : ℤ} {y : A} : y ∈ conjUnitPowSubalgebra u_unit S m ↔
       ∃ z ∈ S, ((u_unit ^ m : Aˣ) : A) * z * (u_unit ^ (-m) : Aˣ) = y := by
   rw [conjUnitPowSubalgebra_def, Subalgebra.mem_map]; simp [ConjAct.units_smul_def, zpow_neg]
+
 /-- Conjugation by `u_unit ^ 0` fixes every subalgebra `S`. -/
 @[simp, grind =] theorem conjUnitPowSubalgebra_zero (u_unit : Aˣ) (S : Subalgebra R A) :
     conjUnitPowSubalgebra u_unit S 0 = S := by ext y; simp
@@ -821,6 +882,7 @@ theorem IsFreelyIndependent.isRDiagonal_mul_right (h : IsFreelyIndependent φ B)
           dsimp [Function.comp_def, letter]; rw [div_two_uPos]; dsimp [uPos]
           by_cases hr : w (S.orderEmbOfFin rfl i) <;> simp [hr]]
     exact hu.freeCumulant_eq_zero hSne.card_pos.ne' _ hnot_alt
+
 /-- *Polar `R`-diagonality (`x * u`)*: under the hypotheses of `isRDiagonal_mul_right`, `x * u` is
 also `R`-diagonal. -/
 theorem IsFreelyIndependent.isRDiagonal_mul_left (h : IsFreelyIndependent φ B) {i j : ι}
@@ -837,6 +899,7 @@ private lemma zpow_mem_of_mem {S : Subalgebra R A} {u : A} (huB : u ∈ S) (hsuB
   rcases k with n | n
   · rw [Int.ofNat_eq_natCast, zpow_natCast, Units.val_pow_eq_pow_val, hu_val]; exact pow_mem huB n
   · rw [zpow_negSucc, ← inv_pow, Units.val_pow_eq_pow_val, hu_inv]; exact pow_mem hsuB (n + 1)
+
 /-- *Expectation invariance under Haar-unitary conjugation (no traciality assumed)*: for `m : ℤ`
 and `z ∈ B j`, `φ (u_unit ^ m * z * u_unit ^ (-m)) = φ z`. -/
 theorem IsFreelyIndependent.apply_zpow_mul_zpow_neg (h : IsFreelyIndependent φ B) {i j : ι}
@@ -848,12 +911,14 @@ theorem IsFreelyIndependent.apply_zpow_mul_zpow_neg (h : IsFreelyIndependent φ 
   rw [h.apply_mul_mul_of_ne hu.apply_one hij (zpow_mem_of_mem huB hsuB hu_val hu_inv m) hz
     (zpow_mem_of_mem huB hsuB hu_val hu_inv (-m)), ← Units.val_mul, zpow_neg, mul_inv_cancel,
     Units.val_one, hu.apply_one, one_mul]
+
 /-- Specialization of `apply_zpow_mul_zpow_neg` to `hu.toUnits`. -/
 theorem IsFreelyIndependent.apply_toUnits_zpow_mul_zpow_neg (h : IsFreelyIndependent φ B)
     {i j : ι} (hij : i ≠ j) {u : A} (hu : ProbabilityTheory.IsHaarUnitary φ u) (huB : u ∈ B i)
     (hsuB : Star.star u ∈ B i) (m : ℤ) {z : A} (hz : z ∈ B j) :
     φ (((hu.toUnits ^ m : Aˣ) : A) * z * (hu.toUnits ^ (-m) : Aˣ)) = φ z :=
   h.apply_zpow_mul_zpow_neg hij hu huB hsuB rfl rfl m hz
+
 /-- *Polar `R`-diagonal determining series (`u * x`)*: for Haar `u` and free selfadjoint `x`, both
 determining series of `u * x` equal `C_{φ, x^2}(X) ⊠ μ_{\mathrm{NC}}(X)`. -/
 theorem IsFreelyIndependent.rDiagonalSeries_mul_of_isSelfAdjoint (h : IsFreelyIndependent φ B)
@@ -886,6 +951,7 @@ theorem IsFreelyIndependent.rDiagonalSeries_mul_of_isSelfAdjoint (h : IsFreelyIn
     rw [← boxedConvolution_one_add_X (rDiagonalSeries φ (u * x) false),
       ← boxedConvolution_mk_one_mobius (R := R), ← boxedConvolution_assoc, ← hbox]
   cases c; exacts [hf, heq.symm.trans hf]
+
 /-- *Polar `R`-diagonal determining series (`x * u`)*: both determining series of `x * u` equal
 `C_{φ, x^2}(X) ⊠ μ_{\mathrm{NC}}(X)` when `u` is Haar and `x` is free and selfadjoint. -/
 theorem IsFreelyIndependent.rDiagonalSeries_mul_left_of_isSelfAdjoint (h : IsFreelyIndependent φ B)
@@ -896,6 +962,7 @@ theorem IsFreelyIndependent.rDiagonalSeries_mul_left_of_isSelfAdjoint (h : IsFre
   rw [← show Star.star (Star.star u * x) = x * u by rw [star_mul, star_star, hx.star_eq],
     rDiagonalSeries_star]
   exact h.rDiagonalSeries_mul_of_isSelfAdjoint hij hu.star hsuB (by simpa using huB) hxB hx (!c)
+
 /-- *`ℤ`-indexed free independence of integer-power conjugated subalgebras (no traciality)*:
 `(u_unit ^ m * B j * u_unit ^ (-m))_{m : ℤ}` is freely independent with respect to `φ`. -/
 theorem IsFreelyIndependent.conjUnitPowSubalgebra (h : IsFreelyIndependent φ B) {i j : ι}
@@ -956,6 +1023,7 @@ theorem IsFreelyIndependent.conjUnitPowSubalgebra (h : IsFreelyIndependent φ B)
       (by simp only [List.map_cons, List.isChain_cons_cons, hx01] at hw_alt ⊢; exact ⟨hij, hw_alt⟩)
       (fun x hx ↦ (List.mem_cons.1 hx).elim (· ▸ hu_mem p0.1) fun hx ↦ (hw_B0 x hx).1)
       (fun x hx ↦ (List.mem_cons.1 hx).elim (· ▸ hu_zero p0.1 hp0) fun hx ↦ (hw_B0 x hx).2)
+
 /-- Specialization of `IsFreelyIndependent.conjUnitPowSubalgebra` to `hu.toUnits`. -/
 theorem IsFreelyIndependent.conjToUnitsPowSubalgebra (h : IsFreelyIndependent φ B) {i j : ι}
     (hij : i ≠ j) {u : A} (hu : ProbabilityTheory.IsHaarUnitary φ u) (huB : u ∈ B i)

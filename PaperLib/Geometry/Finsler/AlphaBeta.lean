@@ -63,10 +63,12 @@ variable {m n : ℕ}
 
 private lemma inner_eq_dotProduct (u v : EuclideanSpace ℝ (Fin n)) : ⟪u, v⟫ = u.ofLp ⬝ᵥ v.ofLp := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm]
+
 private noncomputable def mulVecCLM (M : Matrix (Fin m) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m) :=
   ((WithLp.linearEquiv 2 ℝ (Fin m → ℝ)).symm.toLinearMap.comp
     (M.mulVecLin.comp (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toLinearMap)).toContinuousLinearMap
+
 private lemma mulVecCLM_inj_of_unit {M : Matrix (Fin n) (Fin n) ℝ} (hM : IsUnit M) :
     Function.Injective (mulVecCLM M) := by
   obtain ⟨Minv, hMinv⟩ := isUnit_iff_exists_inv'.mp hM
@@ -74,14 +76,17 @@ private lemma mulVecCLM_inj_of_unit {M : Matrix (Fin n) (Fin n) ℝ} (hM : IsUni
   have h : M *ᵥ x.ofLp = M *ᵥ y.ofLp := congrArg WithLp.ofLp huv
   exact WithLp.ofLp_injective 2 (by
     simpa only [mulVec_mulVec, hMinv, one_mulVec] using congrArg (Minv *ᵥ ·) h)
+
 private lemma dotProduct_mulVec_transpose (M : Matrix (Fin m) (Fin n) ℝ)
     (u : Fin m → ℝ) (v : Fin n → ℝ) : (Mᵀ *ᵥ u) ⬝ᵥ v = u ⬝ᵥ (M *ᵥ v) := by
   rw [dotProduct_mulVec, ← vecMul_transpose, transpose_transpose]
+
 private lemma inner_toLp_mulVec (z : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
     ⟪b, WithLp.toLp 2 (z *ᵥ y.ofLp)⟫ = ⟪WithLp.toLp 2 (zᵀ *ᵥ b.ofLp), y⟫ := by
   rw [inner_eq_dotProduct, inner_eq_dotProduct, WithLp.ofLp_toLp, WithLp.ofLp_toLp,
     dotProduct_mulVec_transpose]
+
 private lemma dotProduct_quad_comp (A : Matrix (Fin m) (Fin m) ℝ)
     (z : Matrix (Fin m) (Fin n) ℝ) (y : Fin n → ℝ) :
     (z *ᵥ y) ⬝ᵥ (A *ᵥ (z *ᵥ y)) = y ⬝ᵥ ((zᵀ * A * z) *ᵥ y) := by
@@ -121,11 +126,16 @@ section Explicit
 variable (A : Matrix (Fin n) (Fin n) ℝ) (y : EuclideanSpace ℝ (Fin n))
 /-- The Riemannian norm `√(yᵀ A y)` induced by `A : Matrix (Fin n) (Fin n) ℝ`. -/
 noncomputable def riemannianNorm : ℝ := Real.sqrt (y.ofLp ⬝ᵥ (A *ᵥ y.ofLp))
+
 theorem riemannianNorm_def : riemannianNorm A = fun y ↦ Real.sqrt (y.ofLp ⬝ᵥ (A *ᵥ y.ofLp)) := rfl
+
 @[simp, grind =] theorem riemannianNorm_apply :
     riemannianNorm A y = Real.sqrt (y.ofLp ⬝ᵥ (A *ᵥ y.ofLp)) := rfl
+
 theorem riemannianNorm_nonneg : 0 ≤ riemannianNorm A y := Real.sqrt_nonneg _
+
 theorem riemannianNorm_zero : riemannianNorm A 0 = 0 := by simp
+
 /-- Positive `1`-homogeneity of `riemannianNorm A` for nonnegative scalars. -/
 theorem riemannianNorm_smul_nonneg {t : ℝ} (ht : 0 ≤ t) :
     riemannianNorm A (t • y) = t * riemannianNorm A y := by
@@ -133,9 +143,11 @@ theorem riemannianNorm_smul_nonneg {t : ℝ} (ht : 0 ≤ t) :
     simp only [WithLp.ofLp_smul, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul]; ring
   rw [riemannianNorm_apply, riemannianNorm_apply, hq, Real.sqrt_mul (mul_self_nonneg t),
     Real.sqrt_mul_self ht]
+
 /-- Positive `1`-homogeneity of `riemannianNorm A` for positive scalars. -/
 theorem riemannianNorm_smul_pos {t : ℝ} (ht : 0 < t) :
     riemannianNorm A (t • y) = t * riemannianNorm A y := riemannianNorm_smul_nonneg A y ht.le
+
 /-- Symmetry `riemannianNorm A (-y) = riemannianNorm A y`. -/
 theorem riemannianNorm_neg : riemannianNorm A (-y) = riemannianNorm A y := by
   rw [riemannianNorm_apply, riemannianNorm_apply, WithLp.ofLp_neg, mulVec_neg, dotProduct_neg,
@@ -147,25 +159,30 @@ theorem riemannianNorm_one (y : EuclideanSpace ℝ (Fin n)) :
     riemannianNorm (1 : Matrix (Fin n) (Fin n) ℝ) y = ‖y‖ := by
   rw [riemannianNorm_apply, one_mulVec, ← inner_eq_dotProduct, real_inner_self_eq_norm_sq,
     Real.sqrt_sq (norm_nonneg y)]
+
 /-- Pulling back `riemannianNorm A` along `z` yields `riemannianNorm (zᵀ * A * z)`. -/
 theorem riemannianNorm_comp_jacobian (A : Matrix (Fin m) (Fin m) ℝ)
     (z : Matrix (Fin m) (Fin n) ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     riemannianNorm A (WithLp.toLp 2 (z *ᵥ y.ofLp)) = riemannianNorm (zᵀ * A * z) y := by
   rw [riemannianNorm_apply, riemannianNorm_apply, WithLp.ofLp_toLp, dotProduct_quad_comp]
+
 /-- Squaring `riemannianNorm A y` recovers `y.ofLp ⬝ᵥ (A *ᵥ y.ofLp)` when `A.PosSemidef`. -/
 theorem sq_riemannianNorm {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosSemidef)
     (y : EuclideanSpace ℝ (Fin n)) : riemannianNorm A y ^ 2 = y.ofLp ⬝ᵥ (A *ᵥ y.ofLp) := by
   rw [riemannianNorm_apply, Real.sq_sqrt]
   simpa only [star_trivial] using hA.dotProduct_mulVec_nonneg y.ofLp
+
 /-- Strict positivity of `riemannianNorm A y` for positive-definite `A` and `y ≠ 0`. -/
 theorem riemannianNorm_pos {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
     {y : EuclideanSpace ℝ (Fin n)} (hy : y ≠ 0) : 0 < riemannianNorm A y := by
   rw [riemannianNorm_apply, Real.sqrt_pos]
   simpa only [star_trivial] using hA.dotProduct_mulVec_pos (hy <| WithLp.ofLp_injective 2 ·)
+
 /-- For positive-definite `A`, `riemannianNorm A y = 0` iff `y = 0`. -/
 theorem riemannianNorm_eq_zero_iff {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
     {y : EuclideanSpace ℝ (Fin n)} : riemannianNorm A y = 0 ↔ y = 0 :=
   ⟨fun h0 ↦ by_contra fun hy ↦ (riemannianNorm_pos hA hy).ne' h0, (· ▸ riemannianNorm_zero A)⟩
+
 /-- For positive-definite `A`, `riemannianNorm A` is `C^∞` on `{0}ᶜ`. -/
 theorem contDiffOn_riemannianNorm {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) :
     ContDiffOn ℝ ∞ (riemannianNorm A) ({(0 : EuclideanSpace ℝ (Fin n))}ᶜ : Set _) := by
@@ -187,10 +204,14 @@ section Explicit
 variable (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n))
 /-- Squared dual Riemannian norm `bᵀ A⁻¹ b` of a covector `b : EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def covectorNormSq : ℝ := b.ofLp ⬝ᵥ (A⁻¹ *ᵥ b.ofLp)
+
 theorem covectorNormSq_def : covectorNormSq A = fun b ↦ b.ofLp ⬝ᵥ (A⁻¹ *ᵥ b.ofLp) := rfl
+
 @[simp, grind =] theorem covectorNormSq_apply :
     covectorNormSq A b = b.ofLp ⬝ᵥ (A⁻¹ *ᵥ b.ofLp) := rfl
+
 theorem covectorNormSq_zero : covectorNormSq A 0 = 0 := by simp
+
 /-- Pairing `b` with `A⁻¹ *ᵥ b` yields `covectorNormSq A b`. -/
 theorem inner_inv_mulVec_eq_covectorNormSq :
     ⟪b, WithLp.toLp 2 (A⁻¹ *ᵥ b.ofLp)⟫ = covectorNormSq A b := by
@@ -201,6 +222,7 @@ end Explicit
 theorem covectorNormSq_one (b : EuclideanSpace ℝ (Fin n)) :
     covectorNormSq (1 : Matrix (Fin n) (Fin n) ℝ) b = ‖b‖ ^ 2 := by
   rw [covectorNormSq_apply, inv_one, one_mulVec, ← inner_eq_dotProduct, real_inner_self_eq_norm_sq]
+
 /-- Evaluation of `covectorNormSq 1` on a single coordinate vector. -/
 theorem covectorNormSq_one_single (i : Fin n) (c : ℝ) :
     covectorNormSq (1 : Matrix (Fin n) (Fin n) ℝ) (EuclideanSpace.single i c) = c ^ 2 := by
@@ -214,21 +236,25 @@ theorem covectorNormSq_nonneg (hA : A.PosDef) (b : EuclideanSpace ℝ (Fin n)) :
     0 ≤ covectorNormSq A b := by
   simpa only [covectorNormSq_apply, star_trivial] using
     hA.inv.posSemidef.dotProduct_mulVec_nonneg b.ofLp
+
 /-- `covectorNormSq A b` is strictly positive whenever `A` is positive definite and `b ≠ 0`. -/
 theorem covectorNormSq_pos (hA : A.PosDef) {b : EuclideanSpace ℝ (Fin n)} (hb : b ≠ 0) :
     0 < covectorNormSq A b := by
   simpa only [covectorNormSq_apply, star_trivial] using
     hA.inv.dotProduct_mulVec_pos (hb <| WithLp.ofLp_injective 2 ·)
+
 /-- For positive-definite `A`, `covectorNormSq A b = 0` iff `b = 0`. -/
 theorem covectorNormSq_eq_zero_iff (hA : A.PosDef) {b : EuclideanSpace ℝ (Fin n)} :
     covectorNormSq A b = 0 ↔ b = 0 :=
   ⟨fun h0 ↦ by_contra fun hb ↦ (covectorNormSq_pos hA hb).ne' h0, (· ▸ covectorNormSq_zero A)⟩
+
 /-- Quadratic form of `A` evaluated at `A⁻¹ *ᵥ b` equals `covectorNormSq A b` when `A.PosDef`. -/
 theorem dotProduct_mulVec_inv_mulVec_eq_covectorNormSq (hA : A.PosDef)
     (b : EuclideanSpace ℝ (Fin n)) :
     (A⁻¹ *ᵥ b.ofLp) ⬝ᵥ (A *ᵥ (A⁻¹ *ᵥ b.ofLp)) = covectorNormSq A b := by
   rw [mulVec_mulVec, Matrix.mul_nonsing_inv A ((Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit),
     one_mulVec, dotProduct_comm, covectorNormSq_apply]
+
 /-- **Cauchy–Schwarz Inequality for Dual Covector Norm.** For positive-definite `A`,
 `⟪b, y⟫ ^ 2 ≤ covectorNormSq A b * (y.ofLp ⬝ᵥ (A *ᵥ y.ofLp))`. -/
 theorem sq_inner_le_covectorNormSq_mul_quad (hA : A.PosDef) (b y : EuclideanSpace ℝ (Fin n)) :
@@ -253,6 +279,7 @@ theorem sq_inner_le_covectorNormSq_mul_quad (hA : A.PosDef) (b y : EuclideanSpac
       dotProduct_smul, smul_eq_mul, h1, h2,
       dotProduct_mulVec_inv_mulVec_eq_covectorNormSq hA b]; ring
   linarith [nonneg_of_mul_nonneg_right (hexp ▸ hnn) (covectorNormSq_pos hA hb)]
+
 /-- Square-root Cauchy–Schwarz bound `|⟪b, y⟫| ≤ √(covectorNormSq A b) * riemannianNorm A y`. -/
 theorem abs_inner_le_sqrt_covectorNormSq_mul_riemannianNorm (hA : A.PosDef)
     (b y : EuclideanSpace ℝ (Fin n)) :
@@ -260,6 +287,7 @@ theorem abs_inner_le_sqrt_covectorNormSq_mul_riemannianNorm (hA : A.PosDef)
   refine le_of_sq_le_sq ?_ (mul_nonneg (Real.sqrt_nonneg _) (riemannianNorm_nonneg A y))
   rw [sq_abs, mul_pow, Real.sq_sqrt (covectorNormSq_nonneg hA b), sq_riemannianNorm hA.posSemidef y]
   exact sq_inner_le_covectorNormSq_mul_quad hA b y
+
 /-- Equality in `sq_inner_le_covectorNormSq_mul_quad` is attained at `y = toLp 2 (A⁻¹ *ᵥ b)`. -/
 theorem sq_inner_eq_covectorNormSq_mul_quad_at_inv (hA : A.PosDef) (b : EuclideanSpace ℝ (Fin n)) :
     ⟪b, WithLp.toLp 2 (A⁻¹ *ᵥ b.ofLp)⟫ ^ 2 = covectorNormSq A b *
@@ -316,12 +344,16 @@ variable (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n)) (φ :
 /-- General $(\alpha, \beta)$-norm `α(y) * φ (⟪b, y⟫ / α(y))`, vanishing at `y = 0`. -/
 noncomputable def alphaBetaNorm (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   if y = 0 then 0 else riemannianNorm A y * φ (⟪b, y⟫ / riemannianNorm A y)
+
 theorem alphaBetaNorm_def : alphaBetaNorm A b φ = fun y ↦
     if y = 0 then 0 else riemannianNorm A y * φ (⟪b, y⟫ / riemannianNorm A y) := rfl
+
 @[simp, grind =] theorem alphaBetaNorm_apply (y : EuclideanSpace ℝ (Fin n)) :
     alphaBetaNorm A b φ y =
       if y = 0 then 0 else riemannianNorm A y * φ (⟪b, y⟫ / riemannianNorm A y) := rfl
+
 theorem alphaBetaNorm_zero : alphaBetaNorm A b φ 0 = 0 := by simp
+
 /-- Positive `1`-homogeneity of `alphaBetaNorm A b φ`. -/
 theorem alphaBetaNorm_pos_smul {t : ℝ} (ht : 0 < t) (y : EuclideanSpace ℝ (Fin n)) :
     alphaBetaNorm A b φ (t • y) = t * alphaBetaNorm A b φ y := by
@@ -329,6 +361,7 @@ theorem alphaBetaNorm_pos_smul {t : ℝ} (ht : 0 < t) (y : EuclideanSpace ℝ (F
   · subst hy; simp
   simp only [alphaBetaNorm_apply, smul_ne_zero ht.ne' hy, hy, ↓reduceIte]
   rw [riemannianNorm_smul_pos A y ht, real_inner_smul_right, mul_div_mul_left _ _ ht.ne', mul_assoc]
+
 /-- `alphaBetaNorm A b φ` is positively `1`-homogeneous on `{0}ᶜ`. -/
 theorem isPosHomogeneousOn_alphaBetaNorm :
     LorentzFinsler.IsPosHomogeneousOn 1 ({(0 : EuclideanSpace ℝ (Fin n))}ᶜ : Set _)
@@ -342,8 +375,10 @@ variable (A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
 /-- General $(\alpha, \beta)$-metric family on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def alphaBetaMetric (x y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   alphaBetaNorm (A x) (b x) φ y
+
 theorem alphaBetaMetric_def :
     alphaBetaMetric A b φ = fun x y ↦ alphaBetaNorm (A x) (b x) φ y := rfl
+
 @[simp, grind =] theorem alphaBetaMetric_apply (x y : EuclideanSpace ℝ (Fin n)) :
     alphaBetaMetric A b φ x y = alphaBetaNorm (A x) (b x) φ y := rfl
 end MetricExplicit
@@ -351,6 +386,7 @@ end MetricExplicit
 /-- When `φ ≡ 1`, `alphaBetaNorm A b (fun _ ↦ 1)` reduces to `riemannianNorm A`. -/
 theorem alphaBetaNorm_const_one (A : Matrix (Fin n) (Fin n) ℝ) (b y : EuclideanSpace ℝ (Fin n)) :
     alphaBetaNorm A b (fun _ ↦ 1) y = riemannianNorm A y := by by_cases hy : y = 0 <;> simp [hy]
+
 /-- Matrix pullback identity for `alphaBetaNorm`. -/
 theorem alphaBetaNorm_comp_mulVec (A : Matrix (Fin m) (Fin m) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (φ : ℝ → ℝ) (z : Matrix (Fin m) (Fin n) ℝ)
@@ -365,6 +401,7 @@ theorem alphaBetaNorm_comp_mulVec (A : Matrix (Fin m) (Fin m) ℝ)
       rw [← riemannianNorm_comp_jacobian, hzy, riemannianNorm_zero], zero_mul]
   · simp only [alphaBetaNorm_apply, hzy, hy, ↓reduceIte, riemannianNorm_comp_jacobian,
       inner_toLp_mulVec]
+
 /-- Orthogonal congruence invariance of `alphaBetaNorm 1 b φ` when `Qᵀ * Q = 1`. -/
 theorem alphaBetaNorm_orthogonal_cong (b : EuclideanSpace ℝ (Fin n)) (φ : ℝ → ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (hQ : Qᵀ * Q = 1) (y : EuclideanSpace ℝ (Fin n)) :
@@ -372,6 +409,7 @@ theorem alphaBetaNorm_orthogonal_cong (b : EuclideanSpace ℝ (Fin n)) (φ : ℝ
       alphaBetaNorm 1 (WithLp.toLp 2 (Qᵀ *ᵥ b.ofLp)) φ y := by
   have h := alphaBetaNorm_comp_mulVec (1 : Matrix (Fin n) (Fin n) ℝ) b φ Q y
   rwa [Matrix.mul_one, hQ] at h
+
 /-- Smoothness of `alphaBetaNorm 1 b φ` at `y ≠ 0` when `φ` is `C^k` (`k ≤ ∞`) at `⟪b, y⟫ / ‖y‖`. -/
 theorem contDiffAt_alphaBetaNorm_one {b y : EuclideanSpace ℝ (Fin n)} {φ : ℝ → ℝ}
     {k : WithTop ℕ∞} (hk : k ≤ ∞) (hy : y ≠ 0) (hφ : ContDiffAt ℝ k φ (⟪b, y⟫ / ‖y‖)) :
@@ -528,19 +566,25 @@ variable {n m : ℕ}
 
 /-- The Matsumoto profile function `φ(s) = (1 - s)⁻¹`. -/
 noncomputable def matsumotoProfile (s : ℝ) : ℝ := (1 - s)⁻¹
+
 theorem matsumotoProfile_def : matsumotoProfile = fun s ↦ (1 - s)⁻¹ := rfl
+
 @[simp, grind =] theorem matsumotoProfile_apply (s : ℝ) : matsumotoProfile s = (1 - s)⁻¹ := rfl
+
 /-- `matsumotoProfile` is `C^∞` at every `s ≠ 1`. -/
 theorem contDiffAt_matsumotoProfile {s : ℝ} (hs : s ≠ 1) : ContDiffAt ℝ ∞ matsumotoProfile s :=
   (contDiffAt_const.sub contDiffAt_id).inv (sub_ne_zero.mpr hs.symm)
+
 /-- First derivative of `matsumotoProfile` at `s ≠ 1`: `((1 - s) ^ 2)⁻¹`. -/
 theorem hasDerivAt_matsumotoProfile {s : ℝ} (hs : s ≠ 1) :
     HasDerivAt matsumotoProfile ((1 - s) ^ 2)⁻¹ s := by
   change HasDerivAt (fun t : ℝ ↦ (1 - t)⁻¹) _ s
   convert ((hasDerivAt_id' s).const_sub (1 : ℝ)).inv (sub_ne_zero.mpr hs.symm) using 1; field_simp
+
 /-- `deriv matsumotoProfile s = ((1 - s) ^ 2)⁻¹` for `s ≠ 1`. -/
 theorem deriv_matsumotoProfile {s : ℝ} (hs : s ≠ 1) :
     deriv matsumotoProfile s = ((1 - s) ^ 2)⁻¹ := (hasDerivAt_matsumotoProfile hs).deriv
+
 /-- Second derivative of `matsumotoProfile` at `s ≠ 1`: `2 / (1 - s) ^ 3`. -/
 theorem deriv_deriv_matsumotoProfile {s : ℝ} (hs : s ≠ 1) :
     deriv (deriv matsumotoProfile) s = 2 / (1 - s) ^ 3 := by
@@ -557,11 +601,15 @@ variable (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n))
 /-- The Matsumoto slope norm `α(y)^2 / (α(y) - ⟪b, y⟫)`, vanishing at `y = 0`. -/
 noncomputable def matsumotoNorm (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   if y = 0 then 0 else riemannianNorm A y ^ 2 / (riemannianNorm A y - ⟪b, y⟫)
+
 theorem matsumotoNorm_def : matsumotoNorm A b = fun y ↦
     if y = 0 then 0 else riemannianNorm A y ^ 2 / (riemannianNorm A y - ⟪b, y⟫) := rfl
+
 @[simp, grind =] theorem matsumotoNorm_apply (y : EuclideanSpace ℝ (Fin n)) : matsumotoNorm A b y =
     if y = 0 then 0 else riemannianNorm A y ^ 2 / (riemannianNorm A y - ⟪b, y⟫) := rfl
+
 theorem matsumotoNorm_zero : matsumotoNorm A b 0 = 0 := by simp
+
 /-- Pointwise identity `matsumotoNorm A b y = alphaBetaNorm A b matsumotoProfile y`
 whenever `riemannianNorm A y ≠ 0`. -/
 theorem matsumotoNorm_eq_alphaBetaNorm_of_ne_zero (y : EuclideanSpace ℝ (Fin n))
@@ -579,6 +627,7 @@ theorem matsumotoNorm_eq_alphaBetaNorm {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.
   ext y; by_cases hy : y = 0
   · subst hy; simp
   exact matsumotoNorm_eq_alphaBetaNorm_of_ne_zero A b y (riemannianNorm_pos hA hy).ne'
+
 /-- When `b = 0`, `matsumotoNorm A 0` coincides identically with `riemannianNorm A`. -/
 theorem matsumotoNorm_zero_covector (A : Matrix (Fin n) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : matsumotoNorm A 0 y = riemannianNorm A y := by
@@ -588,6 +637,7 @@ theorem matsumotoNorm_zero_covector (A : Matrix (Fin n) (Fin n) ℝ)
   by_cases hα : riemannianNorm A y = 0
   · rw [hα]; norm_num
   · rw [sq, mul_div_cancel_right₀ _ hα]
+
 /-- Matrix pullback identity for `matsumotoNorm`. -/
 theorem matsumotoNorm_comp_mulVec (A : Matrix (Fin m) (Fin m) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (z : Matrix (Fin m) (Fin n) ℝ)
@@ -609,7 +659,9 @@ variable (A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
 /-- Matsumoto metric family on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def matsumotoMetric (x y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   matsumotoNorm (A x) (b x) y
+
 theorem matsumotoMetric_def : matsumotoMetric A b = fun x y ↦ matsumotoNorm (A x) (b x) y := rfl
+
 @[simp, grind =] theorem matsumotoMetric_apply (x y : EuclideanSpace ℝ (Fin n)) :
     matsumotoMetric A b x y = matsumotoNorm (A x) (b x) y := rfl
 end MetricExplicit
@@ -617,30 +669,39 @@ end MetricExplicit
 /-- Ambient `(n + 1)`-dimensional Minkowski Matsumoto norm with `A = 1` and `β = b dx^{n+1}`. -/
 noncomputable def minkowskiMatsumotoNorm (n : ℕ) (b : ℝ) : EuclideanSpace ℝ (Fin (n + 1)) → ℝ :=
   matsumotoNorm 1 (EuclideanSpace.single (Fin.last n) b)
+
 theorem minkowskiMatsumotoNorm_def (n : ℕ) (b : ℝ) :
     minkowskiMatsumotoNorm n b = matsumotoNorm 1 (EuclideanSpace.single (Fin.last n) b) := rfl
+
 @[simp, grind =] theorem minkowskiMatsumotoNorm_apply (n : ℕ) (b : ℝ)
     (y : EuclideanSpace ℝ (Fin (n + 1))) :
     minkowskiMatsumotoNorm n b y = matsumotoNorm 1 (EuclideanSpace.single (Fin.last n) b) y := rfl
+
 /-- At `b = 0`, `minkowskiMatsumotoNorm n 0` reduces to the Euclidean norm. -/
 theorem minkowskiMatsumotoNorm_zero (n : ℕ) (y : EuclideanSpace ℝ (Fin (n + 1))) :
     minkowskiMatsumotoNorm n 0 y = ‖y‖ := by
   rw [minkowskiMatsumotoNorm_apply, show (EuclideanSpace.single (Fin.last n) (0 : ℝ) :
     EuclideanSpace ℝ (Fin (n + 1))) = 0 by ext i; simp [EuclideanSpace.single],
     matsumotoNorm_zero_covector, riemannianNorm_one]
+
 /-- Ambient `(n + 1)`-dimensional Minkowski Matsumoto space `(ℝ^{n+1}, F_b)`. -/
 noncomputable def minkowskiMatsumotoSpace (n : ℕ) (b : ℝ) :
     EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1)) → ℝ :=
   fun _ y ↦ minkowskiMatsumotoNorm n b y
+
 theorem minkowskiMatsumotoSpace_def (n : ℕ) (b : ℝ) :
     minkowskiMatsumotoSpace n b = fun _ y ↦ minkowskiMatsumotoNorm n b y := rfl
+
 @[simp, grind =] theorem minkowskiMatsumotoSpace_apply (n : ℕ) (b : ℝ)
     (x y : EuclideanSpace ℝ (Fin (n + 1))) :
     minkowskiMatsumotoSpace n b x y = minkowskiMatsumotoNorm n b y := rfl
+
 /-- Three-dimensional Minkowski Matsumoto space `(ℝ³, F_b)` with `β = b dx²`. -/
 noncomputable def minkowskiMatsumoto3 (b : ℝ) :
     EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ := minkowskiMatsumotoSpace 2 b
+
 theorem minkowskiMatsumoto3_def (b : ℝ) : minkowskiMatsumoto3 b = minkowskiMatsumotoSpace 2 b := rfl
+
 @[simp, grind =] theorem minkowskiMatsumoto3_apply (b : ℝ) (x y : EuclideanSpace ℝ (Fin 3)) :
     minkowskiMatsumoto3 b x y = minkowskiMatsumotoSpace 2 b x y := rfl
 
@@ -784,6 +845,7 @@ theorem isMinkowskiNorm_matsumotoNorm_of_lt_quarter {n : ℕ} {A : Matrix (Fin n
   have h2 := (sq_lt_quarter_iff_abs_lt_half ‖b'‖).mp (hnorm_eq.trans_lt hb)
   exact isMinkowskiNorm_matsumotoNorm_one_of_norm_lt_half
     (by rwa [abs_of_nonneg (norm_nonneg b')] at h2)
+
 /-- **Sharp Matsumoto Strong-Convexity Characterization.** For `n ≥ 2` and positive-definite `A`,
 `matsumotoNorm A b` is a Minkowski norm if and only if `covectorNormSq A b < 1 / 4`. -/
 theorem isMinkowskiNorm_matsumotoNorm_iff {n : ℕ} (hn : 2 ≤ n) {A : Matrix (Fin n) (Fin n) ℝ}
@@ -792,6 +854,7 @@ theorem isMinkowskiNorm_matsumotoNorm_iff {n : ℕ} (hn : 2 ≤ n) {A : Matrix (
   obtain ⟨b', hnorm_eq, hiff⟩ := exists_matsumotoNorm_congr_one hA b
   rw [hiff, isMinkowskiNorm_matsumotoNorm_one_iff hn b', ← hnorm_eq,
     sq_lt_quarter_iff_abs_lt_half, abs_of_nonneg (norm_nonneg b')]
+
 /-- Square-root form of `isMinkowskiNorm_matsumotoNorm_iff`: for `n ≥ 2` and `A.PosDef`,
 `matsumotoNorm A b` is a Minkowski norm iff `√(covectorNormSq A b) < 1 / 2`. -/
 theorem isMinkowskiNorm_matsumotoNorm_iff_sqrt {n : ℕ} (hn : 2 ≤ n)
@@ -804,23 +867,27 @@ theorem isMinkowskiNorm_matsumotoNorm_iff_sqrt {n : ℕ} (hn : 2 ≤ n)
   refine ⟨fun hlt ↦ h14 ▸ Real.sqrt_lt_sqrt hnn hlt, fun hlt ↦ ?_⟩
   have hsq := pow_lt_pow_left₀ hlt (Real.sqrt_nonneg _) two_ne_zero
   rw [Real.sq_sqrt hnn] at hsq; linarith
+
 /-- Sufficient criterion for `minkowskiMatsumotoNorm n b` in ALL dimensions `n ≥ 0`. -/
 theorem isMinkowskiNorm_minkowskiMatsumotoNorm_of_abs_lt_half {n : ℕ} {b : ℝ}
     (hb : |b| < 1 / 2) : IsMinkowskiNorm (minkowskiMatsumotoNorm n b) := by
   rw [minkowskiMatsumotoNorm_def]
   exact isMinkowskiNorm_matsumotoNorm_of_lt_quarter Matrix.PosDef.one (by
     rw [covectorNormSq_one_single, sq_lt_quarter_iff_abs_lt_half]; exact hb)
+
 /-- Sharp strong-convexity characterization of `minkowskiMatsumotoNorm n b` for `n ≥ 1`. -/
 theorem isMinkowskiNorm_minkowskiMatsumotoNorm_iff {n : ℕ} (hn : 1 ≤ n) (b : ℝ) :
     IsMinkowskiNorm (minkowskiMatsumotoNorm n b) ↔ |b| < 1 / 2 := by
   rw [minkowskiMatsumotoNorm_def, isMinkowskiNorm_matsumotoNorm_iff (by omega) Matrix.PosDef.one,
     covectorNormSq_one_single, sq_lt_quarter_iff_abs_lt_half]
+
 /-- Sharp characterization of `minkowskiMatsumotoSpace n b` as a global smooth Finsler metric
 for `n ≥ 1`. -/
 theorem isSmoothFinslerMetric_minkowskiMatsumotoSpace_iff {n : ℕ} (hn : 1 ≤ n) (b : ℝ) :
     IsSmoothFinslerMetric (minkowskiMatsumotoSpace n b) ↔ |b| < 1 / 2 := by
   rw [minkowskiMatsumotoSpace_def, isSmoothFinslerMetric_const,
     isMinkowskiNorm_minkowskiMatsumotoNorm_iff hn b]
+
 /-- Sharp characterization of `minkowskiMatsumoto3 b` as a global smooth Finsler metric. -/
 theorem isSmoothFinslerMetric_minkowskiMatsumoto3_iff (b : ℝ) :
     IsSmoothFinslerMetric (minkowskiMatsumoto3 b) ↔ |b| < 1 / 2 :=
@@ -844,6 +911,7 @@ theorem pullback_matsumotoMetric_eq
       matsumotoNorm ((jacobianMatrix φ x)ᵀ * A (φ x) * jacobianMatrix φ x)
         (WithLp.toLp 2 ((jacobianMatrix φ x)ᵀ *ᵥ (b (φ x)).ofLp)) y := by
   rw [pullback_apply_eq_jacobian, matsumotoMetric_apply, matsumotoNorm_comp_mulVec]
+
 /-- Pulling back a Matsumoto metric with `A(p).PosDef` and `covectorNormSq (A p) (b p) < 1 / 4`
 along an immersion `φ : U → V` yields a Finsler metric on `U` in ALL dimensions `n, m`. -/
 theorem isFinslerMetricOn_pullback_matsumotoMetric
@@ -856,6 +924,7 @@ theorem isFinslerMetricOn_pullback_matsumotoMetric
     IsFinslerMetricOn (pullback φ (matsumotoMetric A b)) U :=
   IsFinslerMetricOn.pullback (fun p hp ↦
     isMinkowskiNorm_matsumotoNorm_of_lt_quarter (hA p hp) (hb p hp)) hUV hφ
+
 /-- Pulling back `minkowskiMatsumotoSpace n b` (`|b| < 1 / 2`) along a smooth immersion `φ` on an
 open set `U ⊆ ℝᵐ` yields a smooth Finsler metric on `U`. -/
 theorem isSmoothFinslerMetricOn_pullback_minkowskiMatsumotoSpace {b : ℝ} (hb : |b| < 1 / 2)
@@ -866,6 +935,7 @@ theorem isSmoothFinslerMetricOn_pullback_minkowskiMatsumotoSpace {b : ℝ} (hb :
   (isSmoothFinslerMetric_const.mpr
     (isMinkowskiNorm_minkowskiMatsumotoNorm_of_abs_lt_half hb)).pullback hU (mapsTo_univ φ U)
     hφ_smooth hφ_imm
+
 /-- Pulling back `minkowskiMatsumoto3 b` (`|b| < 1 / 2`) along a smooth immersion `φ` on an open
 set `U ⊆ ℝᵐ` (in particular surfaces `m = 2`) yields a smooth Finsler metric on `U`. -/
 theorem isSmoothFinslerMetricOn_pullback_minkowskiMatsumoto3 {b : ℝ} (hb : |b| < 1 / 2)
@@ -897,21 +967,25 @@ private lemma minkowskiMatsumotoNorm_quarter_e2 :
       riemannianNorm_one, hnorm, hinner]; norm_num
   · simp only [minkowskiMatsumotoNorm_apply, matsumotoNorm_apply, neg_ne_zero.mpr he₂_ne,
       ↓reduceIte, riemannianNorm_one, norm_neg, hnorm, inner_neg_right, hinner]; norm_num
+
 /-- Active witness: `minkowskiMatsumoto3 (1 / 4)` is a global smooth Finsler metric on `ℝ³`. -/
 theorem isSmoothFinslerMetric_minkowskiMatsumoto3_quarter :
     IsSmoothFinslerMetric (minkowskiMatsumoto3 (1 / 4)) :=
   (isSmoothFinslerMetric_minkowskiMatsumoto3_iff (1 / 4)).mpr (by norm_num)
+
 /-- Sharp boundary witness: for `n ≥ 1`, `minkowskiMatsumotoNorm n (1 / 2)` is NOT a Minkowski
 norm (showing `< 1 / 2` cannot be weakened to `≤ 1 / 2`). -/
 theorem not_isMinkowskiNorm_minkowskiMatsumotoNorm_half {n : ℕ} (hn : 1 ≤ n) :
     ¬ IsMinkowskiNorm (minkowskiMatsumotoNorm n (1 / 2)) := by
   rw [isMinkowskiNorm_minkowskiMatsumotoNorm_iff hn]; norm_num
+
 /-- Non-Riemannian witness: at `b = 1 / 4`, `minkowskiMatsumotoNorm 2 (1 / 4)` differs from the
 Euclidean norm at `e₂ = EuclideanSpace.single 2 1` (`4 / 3 ≠ 1`). -/
 theorem minkowskiMatsumotoNorm_quarter_ne_norm :
     minkowskiMatsumotoNorm 2 (1 / 4) (EuclideanSpace.single (2 : Fin 3) 1) ≠
       ‖(EuclideanSpace.single (2 : Fin 3) (1 : ℝ) : EuclideanSpace ℝ (Fin 3))‖ := by
   obtain ⟨h1, _, h3⟩ := minkowskiMatsumotoNorm_quarter_e2; rw [h1, h3]; norm_num
+
 /-- Non-reversibility witness: at `b = 1 / 4`, `F(e₂) = 4 / 3 ≠ 4 / 5 = F(-e₂)`, proving the
 Matsumoto norm is genuinely asymmetric (non-reversible and non-Riemannian). -/
 theorem minkowskiMatsumotoNorm_quarter_nonreversible :

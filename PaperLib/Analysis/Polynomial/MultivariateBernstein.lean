@@ -259,11 +259,14 @@ def map3DInt (opX opY opZ : List ℤ → List ℤ) (cs : List (List (List ℤ)))
 private lemma evalWeighted_one {α : Type*} (f : α → ℝ) (x : ℝ) (L : List α) :
     evalWeighted 1 x f L = evalHorner f x L := by
   induction L with | nil => rfl | cons _ _ ih => simp [evalWeighted, evalHorner, ih]
+
 private lemma evalWeighted_one_fun {α : Type*} (f : α → ℝ) (x : ℝ) :
     evalWeighted 1 x f = evalHorner f x := funext (evalWeighted_one f x)
+
 private lemma length_mulLinearAdd {R : Type*} [Add R] [Mul R] (c l w : R) (qs : List R) :
     (mulLinearAdd c l w qs).length = qs.length + 1 := by
   induction qs generalizing c with | nil => rfl | cons _ _ ih => simp [mulLinearAdd, ih]
+
 private lemma evalHorner_mulLinearAdd {R : Type*} [Add R] [Mul R] {f : R → ℝ}
     (hadd : ∀ a b, f (a + b) = f a + f b) (hmul : ∀ a b, f (a * b) = f a * f b)
     (c l w : R) (qs : List R) (ζ : ℝ) :
@@ -271,6 +274,7 @@ private lemma evalHorner_mulLinearAdd {R : Type*} [Add R] [Mul R] {f : R → ℝ
   induction qs generalizing c with
   | nil => simp [mulLinearAdd, evalHorner]
   | cons _ _ ih => simp only [mulLinearAdd, evalHorner, ih, hadd, hmul]; ring
+
 private lemma bernsteinScaled_foldl_spec {R : Type*} [Add R] {f : R → ℝ}
     (hadd : ∀ a b, f (a + b) = f a + f b) (cs acc : List R) (ζ : ℝ) :
     (cs.foldl (fun a c ↦ elevate1AddLast c a) acc).length = acc.length + cs.length ∧
@@ -301,15 +305,18 @@ private lemma bernsteinScaled_foldl_spec {R : Type*} [Add R] {f : R → ℝ}
     simp only [List.foldl_cons, evalHorner]
     obtain ⟨hl, he⟩ := ih (elevate1AddLast c acc); rw [hlen] at hl he
     exact ⟨by simp [hl]; omega, by rw [he, helev, pow_succ']; ring⟩
+
 private lemma length_transposeRect {α : Type*} (d : α) (k : ℕ) (mat : List (List α)) :
     (transposeRect d k mat).length = k := by
   induction k generalizing mat with | zero => rfl | succ _ ih => simp [transposeRect, ih]
+
 private lemma length_mem_transposeRect {α : Type*} (d : α) (k : ℕ) (mat : List (List α))
     {col : List α} (hcol : col ∈ transposeRect d k mat) : col.length = mat.length := by
   induction k generalizing mat with
   | zero => simp [transposeRect] at hcol
   | succ _ ih =>
     exact (List.mem_cons.mp hcol).elim (by rintro rfl; simp) (by intro h; simpa using ih _ h)
+
 private lemma transposeRect_inner_length {α : Type*} (nz k : ℕ) (S : List (List (List α)))
     (hS : ∀ s ∈ S, k ≤ s.length ∧ ∀ r ∈ s, r.length = nz)
     {M : List (List α)} (hM : M ∈ transposeRect [] k S) {r : List α} (hr : r ∈ M) :
@@ -325,6 +332,7 @@ private lemma transposeRect_inner_length {α : Type*} (nz k : ℕ) (S : List (Li
       cases s with
       | nil => simp at hl
       | cons a _ => exact ⟨by simpa using hl, fun u hu ↦ hrow u (List.mem_cons_of_mem a hu)⟩
+
 private lemma evalWeighted_map_congr {α β : Type*} (w x : ℝ) (g : α → β) (f₁ : β → ℝ)
     (f₂ : α → ℝ) (L : List α) (h : ∀ a ∈ L, f₁ (g a) = f₂ a) :
     evalWeighted w x f₁ (L.map g) = evalWeighted w x f₂ L := by
@@ -333,9 +341,11 @@ private lemma evalWeighted_map_congr {α β : Type*} (w x : ℝ) (g : α → β)
   | cons a _ ih =>
     simp only [List.map_cons, evalWeighted, List.length_map, h a (List.mem_cons_self ..)]
     rw [ih (fun b hb ↦ h b (List.mem_cons_of_mem a hb))]
+
 private lemma evalWeighted_scale {α : Type*} (w x c : ℝ) (f : α → ℝ) (L : List α) :
     evalWeighted w x (fun a ↦ c * f a) L = c * evalWeighted w x f L := by
   induction L with | nil => simp [evalWeighted] | cons _ _ ih => simp [evalWeighted, ih]; ring
+
 private lemma evalWeighted_transposeRect {α : Type*} {d : α} {f : α → ℝ}
     (w₁ x₁ w₂ x₂ : ℝ) (k : ℕ) (mat : List (List α)) (hk : ∀ r ∈ mat, r.length = k) :
     evalWeighted w₂ x₂ (evalWeighted w₁ x₁ f) (transposeRect d k mat) =
@@ -364,6 +374,7 @@ private lemma evalWeighted_transposeRect {α : Type*} {d : α} {f : α → ℝ}
         simp only [List.map_cons, List.headD_cons, List.tail_cons, evalWeighted,
           List.length_map, hrs]
         rw [← ihr (fun r hr ↦ hk r (List.mem_cons_of_mem _ hr))]; ring
+
 private lemma transposeRect_map_padRightInt (k : ℕ) (mat : List (List ℤ)) :
     transposeRect 0 k (mat.map (padRightInt k)) = transposeRect 0 k mat := by
   induction k generalizing mat with
@@ -375,6 +386,7 @@ private lemma transposeRect_map_padRightInt (k : ℕ) (mat : List (List ℤ)) :
       cases r with | nil => simp [padRightInt, List.replicate_succ] | cons _ _ => simp [padRightInt]
     simp only [transposeRect, List.map_map, Function.comp_def, hhead, htail]
     exact congrArg _ (by simpa [List.map_map, Function.comp_def] using ih (mat.map List.tail))
+
 private lemma evalWeighted_nonneg {α : Type*} {f : α → ℝ} {t : ℝ}
     (ht0 : 0 ≤ t) (ht1 : t ≤ 1) {L : List α} (hL : ∀ a ∈ L, 0 ≤ f a) :
     0 ≤ evalWeighted (1 - t) t f L := by
@@ -383,6 +395,7 @@ private lemma evalWeighted_nonneg {α : Type*} {f : α → ℝ} {t : ℝ}
   | cons a _ ih =>
     have := hL a (List.mem_cons_self ..); have := ih (fun b hb ↦ hL b (List.mem_cons_of_mem a hb))
     have := sub_nonneg.mpr ht1; simp only [evalWeighted]; positivity
+
 private lemma evalWeighted_pos {α : Type*} {f : α → ℝ} {t : ℝ}
     (ht0 : 0 ≤ t) (ht1 : t ≤ 1) {L : List α} (hne : L ≠ []) (hL : ∀ a ∈ L, 0 < f a) :
     0 < evalWeighted (1 - t) t f L := by
@@ -398,6 +411,7 @@ private lemma evalWeighted_pos {α : Type*} {f : α → ℝ} {t : ℝ}
       · subst ht; simpa [evalWeighted] using ha
       · have htpos := lt_of_le_of_ne ht0 (Ne.symm ht); have := sub_nonneg.mpr ht1
         exact add_pos_of_nonneg_of_pos (by positivity) (mul_pos htpos hrest)
+
 private lemma mem_le_foldl_max {α : Type*} (g : α → ℕ) (L : List α) (m : ℕ)
     {a : α} (ha : a ∈ L) : g a ≤ L.foldl (fun acc x ↦ max acc (g x)) m := by
   have hge : ∀ (K : List α) (n : ℕ), n ≤ K.foldl (fun acc x ↦ max acc (g x)) n := fun K ↦ by
@@ -409,6 +423,7 @@ private lemma mem_le_foldl_max {α : Type*} (g : α → ℕ) (L : List α) (m : 
   | cons b _ ih =>
     exact (List.mem_cons.mp ha).elim (by rintro rfl; exact (le_max_right m (g a)).trans (hge ..))
       (ih (max m (g b)))
+
 private lemma exists_unit_param_int {D : ℕ} (hD : 0 < D) {L H : ℤ} (hLH : L ≤ H) {x : ℝ}
     (hLx : (L : ℝ) / (D : ℝ) ≤ x) (hxH : x ≤ (H : ℝ) / (D : ℝ)) :
     ∃ ζ : ℝ, 0 ≤ ζ ∧ ζ ≤ 1 ∧ ((L : ℝ) + ((H : ℝ) - (L : ℝ)) * ζ) / (D : ℝ) = x := by
@@ -421,6 +436,7 @@ private lemma exists_unit_param_int {D : ℕ} (hD : 0 < D) {L H : ℤ} (hLH : L 
       div_nonneg (sub_nonneg.mpr ((div_le_iff₀ hDpos).mp hLx)) hW.le,
       (div_le_one hW).mpr (sub_le_sub_right ((le_div_iff₀ hDpos).mp hxH) _), ?_⟩
     field_simp [hDpos.ne', hW.ne']; ring
+
 private lemma exists_unit_param_rat {l h : ℚ} (hlh : l ≤ h) {x : ℝ}
     (hlx : (l : ℝ) ≤ x) (hxh : x ≤ (h : ℝ)) :
     ∃ ζ : ℝ, 0 ≤ ζ ∧ ζ ≤ 1 ∧ (l : ℝ) + ((h : ℝ) - (l : ℝ)) * ζ = x := by
@@ -431,6 +447,7 @@ private lemma exists_unit_param_rat {l h : ℚ} (hlh : l ≤ h) {x : ℝ}
     refine ⟨(x - (l : ℝ)) / ((h : ℝ) - (l : ℝ)), div_nonneg (sub_nonneg.mpr hlx) hW.le,
       (div_le_one hW).mpr (sub_le_sub_right hxh _), ?_⟩
     field_simp [hW.ne']; ring
+
 private lemma evalHorner_padRightInt (n : ℕ) (row : List ℤ) (x : ℝ) :
     evalHorner (Int.cast : ℤ → ℝ) x (padRightInt n row) =
       evalHorner (Int.cast : ℤ → ℝ) x row := by
@@ -441,8 +458,10 @@ private lemma evalHorner_padRightInt (n : ℕ) (row : List ℤ) (x : ℝ) :
     intro a b; induction a with
     | nil => simp [evalHorner] | cons _ _ ih => simp [evalHorner, ih, pow_succ']; ring
   rw [padRightInt, happ, hrep, mul_zero, add_zero]
+
 private lemma length_padRightInt {n : ℕ} {row : List ℤ} (h : row.length ≤ n) :
     (padRightInt n row).length = n := by simp [padRightInt]; omega
+
 private lemma shape_map2DIntFixed {nx ny : ℕ} {opX opY : List ℤ → List ℤ}
     (hopY_len : ∀ L, (opY L).length = L.length) (cs : List (List ℤ)) :
     (map2DIntFixed nx ny opX opY cs).length = nx ∧
@@ -450,6 +469,7 @@ private lemma shape_map2DIntFixed {nx ny : ℕ} {opX opY : List ℤ → List ℤ
   simp only [map2DIntFixed, List.length_map, length_transposeRect, true_and]
   intro r hr; obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hr
   rw [hopY_len, length_mem_transposeRect 0 nx _ hs, List.length_map, length_transposeRect]
+
 private lemma evalWeighted_map2DIntFixed {nx ny : ℕ} {opX opY : List ℤ → List ℤ}
     {wx tx wy ty cx cy x' y' : ℝ} (hopX_len : ∀ L, (opX L).length = L.length)
     (hopX : ∀ L, L.length = nx →
@@ -481,6 +501,7 @@ private lemma evalWeighted_map2DIntFixed {nx ny : ℕ} {opX opY : List ℤ → L
     evalWeighted_map_congr 1 x' (padRightInt ny) (evalWeighted 1 y' Int.cast)
       (evalHorner Int.cast y') cs fun s _ ↦ by rw [evalWeighted_one, evalHorner_padRightInt],
     evalWeighted_one, evalWeighted_one_fun]
+
 private lemma evalWeighted_map3DInt {opX opY opZ : List ℤ → List ℤ}
     {wx tx wy ty wz tz cx cy cz x' y' z' : ℝ} {cs : List (List (List ℤ))}
     (hopX_len : ∀ L, (opX L).length = L.length) (hopY_len : ∀ L, (opY L).length = L.length)
@@ -532,8 +553,10 @@ private lemma evalWeighted_map3DInt {opX opY opZ : List ℤ → List ℤ}
           (fun r hr ↦ (mem_le_foldl_max List.length s 0 hr).trans
             (mem_le_foldl_max maxLen1 cs 0 hs)),
     evalWeighted_scale, evalWeighted_scale, evalWeighted_one]
+
 private lemma pos_of_mul_natPow_pos {D n : ℕ} {y : ℝ} (hD : 0 < D) (h : 0 < (D : ℝ) ^ n * y) :
     0 < y := pos_of_mul_pos_right h (pow_pos (Nat.cast_pos.mpr hD) n).le
+
 private lemma nonneg_of_mul_natPow_nonneg {D n : ℕ} {y : ℝ} (hD : 0 < D)
     (h : 0 ≤ (D : ℝ) ^ n * y) : 0 ≤ y :=
   nonneg_of_mul_nonneg_right h (pow_pos (Nat.cast_pos.mpr hD) n)
@@ -544,13 +567,17 @@ section OneDimInt
 
 /-- Horner evaluation of a 1D integer polynomial `[a_0, a_1, ..., a_d]` at `x : ℝ`. -/
 def evalPoly1Int (cs : List ℤ) (x : ℝ) : ℝ := evalHorner (Int.cast : ℤ → ℝ) x cs
+
 @[simp, grind =] lemma evalPoly1Int_nil (x : ℝ) : evalPoly1Int [] x = 0 := rfl
+
 @[simp, grind =] lemma evalPoly1Int_cons (c : ℤ) (rest : List ℤ) (x : ℝ) :
     evalPoly1Int (c :: rest) x = (c : ℝ) + x * evalPoly1Int rest x := rfl
 
 /-- Evaluate a 1D scaled Bernstein integer list `[c_0, ..., c_d]` at `ζ : ℝ`. -/
 def evalBernstein1Int (bs : List ℤ) (ζ : ℝ) : ℝ := evalWeighted (1 - ζ) ζ (Int.cast : ℤ → ℝ) bs
+
 @[simp, grind =] lemma evalBernstein1Int_nil (ζ : ℝ) : evalBernstein1Int [] ζ = 0 := rfl
+
 @[simp, grind =] lemma evalBernstein1Int_cons (c : ℤ) (rest : List ℤ) (ζ : ℝ) :
     evalBernstein1Int (c :: rest) ζ =
       (c : ℝ) * (1 - ζ) ^ rest.length + ζ * evalBernstein1Int rest ζ := rfl
@@ -660,13 +687,17 @@ section OneDimRat
 
 /-- Horner evaluation of a 1D rational polynomial `[a_0, a_1, ..., a_d]` at `x : ℝ`. -/
 def evalPoly1Rat (cs : List ℚ) (x : ℝ) : ℝ := evalHorner (Rat.cast : ℚ → ℝ) x cs
+
 @[simp, grind =] lemma evalPoly1Rat_nil (x : ℝ) : evalPoly1Rat [] x = 0 := rfl
+
 @[simp, grind =] lemma evalPoly1Rat_cons (c : ℚ) (rest : List ℚ) (x : ℝ) :
     evalPoly1Rat (c :: rest) x = (c : ℝ) + x * evalPoly1Rat rest x := rfl
 
 /-- Evaluate a 1D scaled Bernstein rational list `[c_0, ..., c_d]` at `ζ : ℝ`. -/
 def evalBernstein1Rat (bs : List ℚ) (ζ : ℝ) : ℝ := evalWeighted (1 - ζ) ζ (Rat.cast : ℚ → ℝ) bs
+
 @[simp, grind =] lemma evalBernstein1Rat_nil (ζ : ℝ) : evalBernstein1Rat [] ζ = 0 := rfl
+
 @[simp, grind =] lemma evalBernstein1Rat_cons (c : ℚ) (rest : List ℚ) (ζ : ℝ) :
     evalBernstein1Rat (c :: rest) ζ =
       (c : ℝ) * (1 - ζ) ^ rest.length + ζ * evalBernstein1Rat rest ζ := rfl
@@ -740,14 +771,18 @@ section TwoDimInt
 
 /-- Horner evaluation of a 2D integer polynomial `cs` in `(x, y)` (outer in `x`, inner in `y`). -/
 def evalPoly2Int (cs : List (List ℤ)) (x y : ℝ) : ℝ := evalHorner (fun r ↦ evalPoly1Int r y) x cs
+
 @[simp, grind =] lemma evalPoly2Int_nil (x y : ℝ) : evalPoly2Int [] x y = 0 := rfl
+
 @[simp, grind =] lemma evalPoly2Int_cons (row : List ℤ) (rest : List (List ℤ)) (x y : ℝ) :
     evalPoly2Int (row :: rest) x y = evalPoly1Int row y + x * evalPoly2Int rest x y := rfl
 
 /-- Evaluate a 2D scaled Bernstein integer matrix `bs` at `(ξ, η) ∈ ℝ²`. -/
 def evalBernstein2Int (bs : List (List ℤ)) (ξ η : ℝ) : ℝ :=
   evalWeighted (1 - ξ) ξ (fun r ↦ evalBernstein1Int r η) bs
+
 @[simp, grind =] lemma evalBernstein2Int_nil (ξ η : ℝ) : evalBernstein2Int [] ξ η = 0 := rfl
+
 @[simp, grind =] lemma evalBernstein2Int_cons (row : List ℤ) (rest : List (List ℤ)) (ξ η : ℝ) :
     evalBernstein2Int (row :: rest) ξ η =
       evalBernstein1Int row η * (1 - ξ) ^ rest.length + ξ * evalBernstein2Int rest ξ η := rfl
@@ -847,14 +882,18 @@ section ThreeDimInt
 /-- Horner evaluation of a 3D integer polynomial `cs` in `(x, y, z)`. -/
 def evalPoly3Int (cs : List (List (List ℤ))) (x y z : ℝ) : ℝ :=
   evalHorner (fun s ↦ evalPoly2Int s y z) x cs
+
 @[simp, grind =] lemma evalPoly3Int_nil (x y z : ℝ) : evalPoly3Int [] x y z = 0 := rfl
+
 @[simp, grind =] lemma evalPoly3Int_cons (s : List (List ℤ)) (r : List (List (List ℤ)))
     (x y z : ℝ) : evalPoly3Int (s :: r) x y z = evalPoly2Int s y z + x * evalPoly3Int r x y z := rfl
 
 /-- Evaluate a 3D scaled Bernstein integer tensor `bs` at `(ξ, η, ζ) ∈ ℝ³`. -/
 def evalBernstein3Int (bs : List (List (List ℤ))) (ξ η ζ : ℝ) : ℝ :=
   evalWeighted (1 - ξ) ξ (fun s ↦ evalBernstein2Int s η ζ) bs
+
 @[simp, grind =] lemma evalBernstein3Int_nil (ξ η ζ : ℝ) : evalBernstein3Int [] ξ η ζ = 0 := rfl
+
 @[simp, grind =] lemma evalBernstein3Int_cons (s : List (List ℤ)) (r : List (List (List ℤ)))
     (ξ η ζ : ℝ) : evalBernstein3Int (s :: r) ξ η ζ =
       evalBernstein2Int s η ζ * (1 - ξ) ^ r.length + ξ * evalBernstein3Int r ξ η ζ := rfl
@@ -973,9 +1012,13 @@ end ThreeDimInt
 section Witnesses
 -- 1D integer positive & negative, 1D rational, 2D integer, and 3D integer kernel witnesses.
 private example : checkBoxPos1Int 4 1 3 [2, -2, 1] = true := by decide
+
 private example : checkBoxPos1Int 1 0 1 [-1, 2] = false := by decide
+
 private example : checkBoxPos1Rat (1 / 4) (3 / 4) [1 / 2, -1, 1] = true := by decide +kernel
+
 private example : checkBoxPos2Int 2 (-1) 1 2 (-1) 1 [[1, 0, 1], [0, -1], [1]] = true := by decide
+
 private example :
     checkBoxPos3Int 2 (-1) 1 2 (-1) 1 2 (-1) 1
       [[[2, 0, 1], [0, -1], [1]], [[0], [-1]], [[1]]] = true := by decide

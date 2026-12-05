@@ -97,23 +97,31 @@ theorem toLaurent_injective :
 
 /-- Zero Laurent polynomial in `PreAnnulusDualHardySpace r`. -/
 instance instZero : Zero (PreAnnulusDualHardySpace r) where zero := ⟨0⟩
+
 /-- Addition on `PreAnnulusDualHardySpace r`. -/
 instance instAdd : Add (PreAnnulusDualHardySpace r) where add p q := ⟨p.toLaurent + q.toLaurent⟩
+
 /-- Negation on `PreAnnulusDualHardySpace r`. -/
 instance instNeg : Neg (PreAnnulusDualHardySpace r) where neg p := ⟨-p.toLaurent⟩
+
 /-- Subtraction on `PreAnnulusDualHardySpace r`. -/
 instance instSub : Sub (PreAnnulusDualHardySpace r) where sub p q := ⟨p.toLaurent - q.toLaurent⟩
+
 /-- Complex scalar multiplication on `PreAnnulusDualHardySpace r`. -/
 instance instSMulComplex : SMul ℂ (PreAnnulusDualHardySpace r) where
   smul c p := ⟨c • p.toLaurent⟩
 
 @[simp] theorem toLaurent_zero : (0 : PreAnnulusDualHardySpace r).toLaurent = 0 := rfl
+
 @[simp] theorem toLaurent_add (p q : PreAnnulusDualHardySpace r) :
     (p + q).toLaurent = p.toLaurent + q.toLaurent := rfl
+
 @[simp] theorem toLaurent_neg (p : PreAnnulusDualHardySpace r) :
     (-p).toLaurent = -p.toLaurent := rfl
+
 @[simp] theorem toLaurent_sub (p q : PreAnnulusDualHardySpace r) :
     (p - q).toLaurent = p.toLaurent - q.toLaurent := rfl
+
 @[simp] theorem toLaurent_smul (c : ℂ) (p : PreAnnulusDualHardySpace r) :
     (c • p).toLaurent = c • p.toLaurent := rfl
 
@@ -269,25 +277,33 @@ theorem toCompletion_injective :
 
 /-- Zero element of `AnnulusDualHardySpace r`. -/
 instance instZero : Zero (AnnulusDualHardySpace r) where zero := ⟨0⟩
+
 /-- Addition on `AnnulusDualHardySpace r`. -/
 instance instAdd : Add (AnnulusDualHardySpace r) where
   add f g := ⟨f.toCompletion + g.toCompletion⟩
+
 /-- Negation on `AnnulusDualHardySpace r`. -/
 instance instNeg : Neg (AnnulusDualHardySpace r) where neg f := ⟨-f.toCompletion⟩
+
 /-- Subtraction on `AnnulusDualHardySpace r`. -/
 instance instSub : Sub (AnnulusDualHardySpace r) where
   sub f g := ⟨f.toCompletion - g.toCompletion⟩
+
 /-- Complex scalar multiplication on `AnnulusDualHardySpace r`. -/
 instance instSMulComplex : SMul ℂ (AnnulusDualHardySpace r) where
   smul c f := ⟨c • f.toCompletion⟩
 
 @[simp] theorem toCompletion_zero : (0 : AnnulusDualHardySpace r).toCompletion = 0 := rfl
+
 @[simp] theorem toCompletion_add (f g : AnnulusDualHardySpace r) :
     (f + g).toCompletion = f.toCompletion + g.toCompletion := rfl
+
 @[simp] theorem toCompletion_neg (f : AnnulusDualHardySpace r) :
     (-f).toCompletion = -f.toCompletion := rfl
+
 @[simp] theorem toCompletion_sub (f g : AnnulusDualHardySpace r) :
     (f - g).toCompletion = f.toCompletion - g.toCompletion := rfl
+
 @[simp] theorem toCompletion_smul (c : ℂ) (f : AnnulusDualHardySpace r) :
     (c • f).toCompletion = c • f.toCompletion := rfl
 

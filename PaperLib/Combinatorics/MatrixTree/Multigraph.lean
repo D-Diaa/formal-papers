@@ -1097,6 +1097,7 @@ private def bananaLoopGraph : Graph (Fin 2) (Fin 3) where
   left_mem_of_isLink _ _ _ _ := trivial
 
 private theorem bananaLoop_vertexSet : V(bananaLoopGraph) = Set.univ := by rw [bananaLoopGraph]
+
 private theorem bananaLoop_edgeSet : E(bananaLoopGraph) = Set.univ := by rw [bananaLoopGraph]
 
 private theorem bananaLoop_mem_v (x : Fin 2) : x ∈ V(bananaLoopGraph) :=

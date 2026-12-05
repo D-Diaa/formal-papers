@@ -57,11 +57,13 @@ lemma feynmanKacParticleDiff_def (η₀ : Measure (E 0))
         measureEval (feynmanKacPredRef η₀ M G
           (fun s ↦ feynmanKacParticleEmpirical E S s ω) i) h := by
   rfl
+
 private lemma isBoundedMeasurable_comp {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     {g : β → ℝ} (hg : IsBoundedMeasurable g) {f : α → β} (hf : Measurable f) :
     IsBoundedMeasurable (fun x ↦ g (f x)) := by
   rcases hg with ⟨hgm, M, hM⟩
   exact ⟨hgm.comp hf, M, fun x ↦ hM (f x)⟩
+
 private lemma measureEval_pos_of_pos_aux {X : Type*} [MeasurableSpace X] {μ : Measure X}
     [IsProbabilityMeasure μ] {g : X → ℝ} (hg : IsBoundedMeasurable g) (hpos : ∀ x, 0 < g x) :
     0 < measureEval μ g := by
@@ -80,6 +82,7 @@ lemma isProbabilityMeasure_feynmanKacFlow {η₀ : Measure (E 0)}
   have := hreg.1
   rw [feynmanKacFlow_eq_semigroup η₀ M G (Nat.zero_le t), feynmanKacFlow_zero]
   exact isProbabilityMeasure_feynmanKacSemigroup hreg (Nat.zero_le t) η₀
+
 private alias isProbabilityMeasure_feynmanKacFlow_aux := isProbabilityMeasure_feynmanKacFlow
 
 /-- Every empirical predictive reference measure $\widehat{\eta}_i^S(\omega)$ is a probability
@@ -97,18 +100,22 @@ lemma isProbabilityMeasure_feynmanKacPredRef_empirical {η₀ : Measure (E 0)}
   | succ k =>
     rw [feynmanKacPredRef_succ, ← feynmanKacSemigroup_succ_self]
     exact isProbabilityMeasure_feynmanKacSemigroup hreg (Nat.le_succ k) _
+
 private alias isProbabilityMeasure_predRef_empirical :=
   isProbabilityMeasure_feynmanKacPredRef_empirical
+
 private lemma isBoundedMeasurable_sq {α : Type*} [MeasurableSpace α] {f : α → ℝ}
     (hf : IsBoundedMeasurable f) : IsBoundedMeasurable (fun x ↦ f x ^ 2) := by
   rcases hf with ⟨hfm, B, hB⟩
   refine ⟨hfm.pow_const 2, B ^ 2, fun x ↦ ?_⟩
   rw [abs_of_nonneg (sq_nonneg (f x)), ← sq_abs]
   exact pow_le_pow_left₀ (abs_nonneg _) (hB x) 2
+
 private lemma isBoundedMeasurable_sub_const {α : Type*} [MeasurableSpace α] {f : α → ℝ}
     (hf : IsBoundedMeasurable f) (c : ℝ) : IsBoundedMeasurable (fun x ↦ f x - c) := by
   rcases hf with ⟨hfm, B, hB⟩
   exact ⟨hfm.sub measurable_const, B + |c|, fun x ↦ (abs_sub _ _).trans (add_le_add (hB x) le_rfl)⟩
+
 private lemma integrable_finset_sum_aux {Ω ι : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (s : Finset ι) (f : ι → Ω → ℝ) (hf : ∀ i ∈ s, Integrable (f i) μ) :
     Integrable (fun ω ↦ ∑ i ∈ s, f i ω) μ := by
@@ -161,7 +168,9 @@ lemma measurable_measureEval_feynmanKacPredRef {η₀ : Measure (E 0)}
         Finset.measurable_sum Finset.univ fun r _ ↦
           hGk.1.comp (measurable_feynmanKacParticle_filtration hm r)
       exact hnum.div hden
+
 private alias measurable_measureEval_predRef := measurable_measureEval_feynmanKacPredRef
+
 private lemma probTvDist_le_one_aux {α : Type*} [MeasurableSpace α] (μ ν : Measure α)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] : probTvDist μ ν ≤ 1 := by
   rw [probTvDist_le_iff_of_measure_univ_eq (by simp) zero_le_one]
@@ -1118,6 +1127,7 @@ lemma isBoundedMeasurable_measureEval_feynmanKacParticleEmpirical {S : ℕ} (hS 
   refine ⟨hm, supNorm h, fun ω ↦ ?_⟩
   have := isProbabilityMeasure_feynmanKacParticleEmpirical (E := E) hS t ω
   exact abs_measureEval_le_supNorm _ hh.bddAbove_abs
+
 private alias isBoundedMeasurable_measureEval_empirical :=
   isBoundedMeasurable_measureEval_feynmanKacParticleEmpirical
 

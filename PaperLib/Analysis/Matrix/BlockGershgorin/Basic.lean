@@ -366,17 +366,22 @@ theorem offDiagBlockColSum_nonneg (A : Matrix (α × ι) (α × ι) 𝕜) (j : �
 
 @[simp, grind =] theorem offDiagBlockRowSum_zero (i : α) :
     (0 : Matrix (α × ι) (α × ι) 𝕜).offDiagBlockRowSum i = 0 := by simp [offDiagBlockRowSum_def]
+
 @[simp, grind =] theorem offDiagBlockColSum_zero (j : α) :
     (0 : Matrix (α × ι) (α × ι) 𝕜).offDiagBlockColSum j = 0 := by simp [offDiagBlockColSum_def]
+
 @[simp, grind =] theorem offDiagBlockRowSum_transpose (A : Matrix (α × ι) (α × ι) 𝕜) (j : α) :
     Aᵀ.offDiagBlockRowSum j = A.offDiagBlockColSum j := by
   simp [offDiagBlockRowSum_def, offDiagBlockColSum_def, l2_opNorm_transpose]
+
 @[simp, grind =] theorem offDiagBlockColSum_transpose (A : Matrix (α × ι) (α × ι) 𝕜) (i : α) :
     Aᵀ.offDiagBlockColSum i = A.offDiagBlockRowSum i := by
   rw [← offDiagBlockRowSum_transpose, transpose_transpose]
+
 @[simp, grind =] theorem offDiagBlockRowSum_conjTranspose (A : Matrix (α × ι) (α × ι) 𝕜) (j : α) :
     Aᴴ.offDiagBlockRowSum j = A.offDiagBlockColSum j := by
   simp [offDiagBlockRowSum_def, offDiagBlockColSum_def, l2_opNorm_conjTranspose]
+
 @[simp, grind =] theorem offDiagBlockColSum_conjTranspose (A : Matrix (α × ι) (α × ι) 𝕜) (i : α) :
     Aᴴ.offDiagBlockColSum i = A.offDiagBlockRowSum i := by
   rw [← offDiagBlockRowSum_conjTranspose, conjTranspose_conjTranspose]

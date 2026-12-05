@@ -39,8 +39,10 @@ open Finset
 
 /-- The standard $1$-periodic additive character $e(x) = \exp(2\pi i x)$ on $\mathbb{R}$. -/
 noncomputable def addPhase (x : ℝ) : ℂ := Complex.exp (2 * Real.pi * Complex.I * x)
+
 /-- Definitional unfolding of `addPhase`. -/
 theorem addPhase_def (x : ℝ) : addPhase x = Complex.exp (2 * Real.pi * Complex.I * x) := rfl
+
 /-- At the origin, $e(0) = 1$. -/
 @[simp] theorem addPhase_zero : addPhase 0 = 1 := by simp [addPhase]
 
@@ -51,20 +53,24 @@ theorem addPhase_def (x : ℝ) : addPhase x = Complex.exp (2 * Real.pi * Complex
     ring
   rw [addPhase_def, h]
   exact Complex.exp_int_mul_two_pi_mul_I n
+
 /-- At $1$, $e(1) = 1$. -/
 @[simp] theorem addPhase_one : addPhase 1 = 1 := by simpa using addPhase_intCast 1
+
 /-- Additive character law $e(x + y) = e(x) e(y)$. -/
 theorem addPhase_add (x y : ℝ) : addPhase (x + y) = addPhase x * addPhase y := by
   rw [addPhase_def, addPhase_def, addPhase_def, ← Complex.exp_add]
   congr 1
   push_cast
   ring
+
 /-- Multiplicative inversion $e(-x) = e(x)^{-1}$. -/
 theorem addPhase_neg (x : ℝ) : addPhase (-x) = (addPhase x)⁻¹ := by
   rw [addPhase_def, addPhase_def, ← Complex.exp_neg]
   congr 1
   push_cast
   ring
+
 /-- Unit modulus $\|e(x)\| = 1$ for every $x \in \mathbb{R}$. -/
 @[simp] theorem norm_addPhase (x : ℝ) : ‖addPhase x‖ = 1 := by
   have h : (2 * Real.pi * Complex.I * x : ℂ) = ((2 * Real.pi * x : ℝ) : ℂ) * Complex.I := by
@@ -72,14 +78,17 @@ theorem addPhase_neg (x : ℝ) : addPhase (-x) = (addPhase x)⁻¹ := by
     ring
   rw [addPhase_def, h]
   exact Complex.norm_exp_ofReal_mul_I (2 * Real.pi * x)
+
 /-- Complex conjugation $\overline{e(x)} = e(-x)$. -/
 @[simp] theorem star_addPhase (x : ℝ) : star (addPhase x) = addPhase (-x) := by
   rw [addPhase_def, addPhase_def, Complex.star_def, ← Complex.exp_conj]
   simp only [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I, Complex.ofReal_neg]
   ring_nf
+
 /-- Integer-shift periodicity $e(x + n) = e(x)$ for $n \in \mathbb{Z}$. -/
 @[simp] theorem addPhase_add_intCast (x : ℝ) (n : ℤ) : addPhase (x + n) = addPhase x := by
   rw [addPhase_add, addPhase_intCast, mul_one]
+
 /-- Exact chord-length identity $\|1 - e(x)\| = 2 |\sin(\pi x)|$. -/
 theorem norm_one_sub_addPhase (x : ℝ) : ‖1 - addPhase x‖ = 2 * |Real.sin (Real.pi * x)| := by
   have h : (2 * Real.pi * Complex.I * x : ℂ) = Complex.I * ((2 * Real.pi * x : ℝ) : ℂ) := by
@@ -90,14 +99,18 @@ theorem norm_one_sub_addPhase (x : ℝ) : ‖1 - addPhase x‖ = 2 * |Real.sin (
 
 /-- Distance $\|x\| = |x - \lfloor x + 1/2 \rfloor|$ to the nearest integer. -/
 noncomputable def distInt (x : ℝ) : ℝ := |x - (Int.floor (x + 1 / 2) : ℝ)|
+
 /-- Definitional unfolding of `distInt`. -/
 theorem distInt_def (x : ℝ) : distInt x = |x - (Int.floor (x + 1 / 2) : ℝ)| := rfl
+
 /-- Nonnegativity $0 \le \|x\|$. -/
 theorem distInt_nonneg (x : ℝ) : 0 ≤ distInt x := abs_nonneg _
+
 /-- Upper bound $\|x\| \le 1/2$ for every real number $x$. -/
 theorem distInt_le_half (x : ℝ) : distInt x ≤ 1 / 2 :=
   abs_le.mpr ⟨by linarith [Int.floor_le (x + 1 / 2)],
     by linarith [Int.lt_floor_add_one (x + 1 / 2)]⟩
+
 /-- Minimality $\|x\| \le |x - n|$ over all integers $n \in \mathbb{Z}$. -/
 theorem distInt_le_abs_sub_int (x : ℝ) (n : ℤ) : distInt x ≤ |x - (n : ℝ)| := by
   set k : ℤ := Int.floor (x + 1 / 2)
@@ -112,19 +125,23 @@ theorem distInt_le_abs_sub_int (x : ℝ) (n : ℤ) : distInt x ≤ |x - (n : ℝ
   · have hkn : (k : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast Int.add_one_le_iff.mpr hgt
     rw [abs_sub_comm x (n : ℝ)]
     exact hk_half.trans ((by linarith : 1 / 2 ≤ (n : ℝ) - x).trans (le_abs_self _))
+
 /-- Existence of a nearest integer achieving $\|x\| = |x - n|$. -/
 theorem exists_int_distInt_eq (x : ℝ) : ∃ n : ℤ, distInt x = |x - (n : ℝ)| :=
   ⟨Int.floor (x + 1 / 2), rfl⟩
+
 /-- Integer-translation periodicity $\|x + n\| = \|x\|$ for $n \in \mathbb{Z}$. -/
 @[simp] theorem distInt_add_intCast (x : ℝ) (n : ℤ) : distInt (x + n) = distInt x := by
   rw [distInt_def, distInt_def, show x + (n : ℝ) + 1 / 2 = (x + 1 / 2) + (n : ℝ) by ring,
     Int.floor_add_intCast, Int.cast_add]
   congr 1
   ring
+
 /-- Vanishing of `distInt` at $0$. -/
 @[simp] theorem distInt_zero : distInt 0 = 0 := by
   rw [distInt_def, zero_add, (Int.floor_eq_iff (z := 0)).mpr ⟨by norm_num, by norm_num⟩]
   simp
+
 /-- Vanishing of `distInt` at every integer $n \in \mathbb{Z}$. -/
 @[simp] theorem distInt_intCast (n : ℤ) : distInt (n : ℝ) = 0 := by
   simpa using distInt_add_intCast 0 n
@@ -139,6 +156,7 @@ theorem exists_int_distInt_eq (x : ℝ) : ∃ n : ℤ, distInt x = |x - (n : ℝ
       ring
     exact (distInt_le_abs_sub_int (-y) (-k)).trans_eq (hneg.trans (abs_neg _))
   exact le_antisymm (hle x) (by simpa using hle (-x))
+
 /-- Subadditivity $\|x + y\| \le \|x\| + \|y\|$ of the nearest-integer distance. -/
 theorem distInt_add_le (x y : ℝ) : distInt (x + y) ≤ distInt x + distInt y := by
   set kx : ℤ := Int.floor (x + 1 / 2)
@@ -149,11 +167,13 @@ theorem distInt_add_le (x y : ℝ) : distInt (x + y) ≤ distInt x + distInt y :
     ring
   exact (distInt_le_abs_sub_int (x + y) (kx + ky)).trans
     (hsplit.le.trans (abs_add_le (x - (kx : ℝ)) (y - (ky : ℝ))))
+
 /-- Characterization of integer points: $\|x\| = 0$ if and only if $x \in \mathbb{Z}$. -/
 theorem distInt_eq_zero_iff (x : ℝ) : distInt x = 0 ↔ ∃ n : ℤ, x = (n : ℝ) := by
   refine ⟨fun h ↦ ?_, fun ⟨n, hn⟩ ↦ hn ▸ distInt_intCast n⟩
   rw [distInt_def, abs_eq_zero, sub_eq_zero] at h
   exact ⟨Int.floor (x + 1 / 2), h⟩
+
 /-- Interior interval lower bound: if $\delta \le x \le 1 - \delta$, then $\delta \le \|x\|$. -/
 theorem le_distInt_of_mem_Icc {δ x : ℝ} (hlo : δ ≤ x) (hhi : x ≤ 1 - δ) : δ ≤ distInt x := by
   rw [distInt_def]
@@ -164,6 +184,7 @@ theorem le_distInt_of_mem_Icc {δ x : ℝ} (hlo : δ ≤ x) (hhi : x ≤ 1 - δ)
   · have hnR : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
     rw [abs_sub_comm x (n : ℝ)]
     exact (by linarith : δ ≤ (n : ℝ) - x).trans (le_abs_self _)
+
 /-- **Jordan's Sine Lower Bound**: $2 \|x\| \le |\sin(\pi x)|$ for all $x \in \mathbb{R}$. -/
 theorem two_mul_distInt_le_abs_sin_pi_mul (x : ℝ) :
     2 * distInt x ≤ |Real.sin (Real.pi * x)| := by
@@ -200,12 +221,15 @@ theorem four_mul_distInt_le_norm_one_sub_addPhase (x : ℝ) :
 /-- Guarded minor-arc reciprocal cap $\kappa_2(W, \theta)$. -/
 noncomputable def minorArcCap (W θ : ℝ) : ℝ :=
   if distInt θ = 0 then W else min W (2 * distInt θ)⁻¹
+
 /-- Definitional unfolding of `minorArcCap`. -/
 theorem minorArcCap_def (W θ : ℝ) :
     minorArcCap W θ = if distInt θ = 0 then W else min W (2 * distInt θ)⁻¹ := rfl
+
 /-- Evaluation of `minorArcCap` when $\|\theta\| = 0$. -/
 @[simp] theorem minorArcCap_of_distInt_eq_zero {W θ : ℝ} (h : distInt θ = 0) :
     minorArcCap W θ = W := by simp [minorArcCap, h]
+
 /-- Evaluation of `minorArcCap` when $\|\theta\| \neq 0$. -/
 theorem minorArcCap_of_distInt_ne_zero {W θ : ℝ} (h : distInt θ ≠ 0) :
     minorArcCap W θ = min W (2 * distInt θ)⁻¹ := by simp [minorArcCap, h]
@@ -216,15 +240,18 @@ theorem minorArcCap_nonneg {W : ℝ} (hW : 0 ≤ W) (θ : ℝ) : 0 ≤ minorArcC
   · simp [minorArcCap, h, hW]
   · rw [minorArcCap_of_distInt_ne_zero h]
     exact le_min hW (inv_nonneg.mpr (mul_nonneg zero_le_two (distInt_nonneg θ)))
+
 /-- Trivial upper bound `minorArcCap W θ ≤ W`. -/
 theorem minorArcCap_le_left (W θ : ℝ) : minorArcCap W θ ≤ W := by
   by_cases h : distInt θ = 0
   · simp [minorArcCap, h]
   · exact (minorArcCap_of_distInt_ne_zero h).trans_le (min_le_left _ _)
+
 /-- Reciprocal upper bound `minorArcCap W θ ≤ (2 * distInt θ)⁻¹` when `distInt θ ≠ 0`. -/
 theorem minorArcCap_le_inv_two_mul_distInt {W θ : ℝ} (h : distInt θ ≠ 0) :
     minorArcCap W θ ≤ (2 * distInt θ)⁻¹ :=
   (minorArcCap_of_distInt_ne_zero h).trans_le (min_le_right _ _)
+
 /-- Monotonicity of `minorArcCap` in the cap parameter $W$. -/
 theorem minorArcCap_mono_left {W₁ W₂ : ℝ} (h : W₁ ≤ W₂) (θ : ℝ) :
     minorArcCap W₁ θ ≤ minorArcCap W₂ θ := by
@@ -232,6 +259,7 @@ theorem minorArcCap_mono_left {W₁ W₂ : ℝ} (h : W₁ ≤ W₂) (θ : ℝ) :
   · simp [minorArcCap, h0, h]
   · rw [minorArcCap_of_distInt_ne_zero h0, minorArcCap_of_distInt_ne_zero h0]
     exact min_le_min_right _ h
+
 /-- For $W \ge 0$, $\min(W, (2 \|\theta\|)^{-1}) \le \kappa_2(W, \theta)$. -/
 theorem min_le_minorArcCap {W : ℝ} (hW : 0 ≤ W) (θ : ℝ) :
     min W (2 * distInt θ)⁻¹ ≤ minorArcCap W θ := by
@@ -243,16 +271,20 @@ theorem min_le_minorArcCap {W : ℝ} (hW : 0 ≤ W) (θ : ℝ) :
 /-- Linear geometric exponential sum $\sum_{k \in (A, B]} e(k \theta)$ over natural integers. -/
 noncomputable def linearPhaseSum (A B : ℕ) (θ : ℝ) : ℂ :=
   ∑ k ∈ Finset.Ioc A B, addPhase ((k : ℝ) * θ)
+
 /-- Definitional unfolding of `linearPhaseSum`. -/
 theorem linearPhaseSum_def (A B : ℕ) (θ : ℝ) :
     linearPhaseSum A B θ = ∑ k ∈ Finset.Ioc A B, addPhase ((k : ℝ) * θ) := rfl
+
 /-- Empty-interval vanishing `linearPhaseSum A A θ = 0`. -/
 @[simp] theorem linearPhaseSum_self (A : ℕ) (θ : ℝ) : linearPhaseSum A A θ = 0 := by
   simp [linearPhaseSum]
+
 /-- Vanishing of `linearPhaseSum A B θ` whenever $B \le A$. -/
 theorem linearPhaseSum_eq_zero_of_le {A B : ℕ} (h : B ≤ A) (θ : ℝ) :
     linearPhaseSum A B θ = 0 := by
   rw [linearPhaseSum_def, Finset.Ioc_eq_empty (by omega), Finset.sum_empty]
+
 /-- Telescoping identity $(1 - e(\theta)) \sum_{k = A + 1}^{B} e(k \theta) =
 e((A + 1)\theta) - e((B + 1)\theta)$. -/
 theorem one_sub_addPhase_mul_linearPhaseSum {A B : ℕ} (hAB : A ≤ B) (θ : ℝ) :
@@ -279,6 +311,7 @@ theorem one_sub_addPhase_mul_linearPhaseSum {A B : ℕ} (hAB : A ≤ B) (θ : �
       ring
     rw [hterm]
     ring
+
 /-- Unconditional trivial bound $\|\sum_{A < k \le B} e(k \theta)\| \le ((B - A : \mathbb{N}) :
 \mathbb{R})$. -/
 theorem norm_linearPhaseSum_le_natSub (A B : ℕ) (θ : ℝ) :
@@ -287,10 +320,12 @@ theorem norm_linearPhaseSum_le_natSub (A B : ℕ) (θ : ℝ) :
   refine (norm_sum_le _ _).trans_eq ?_
   rw [Finset.sum_congr rfl fun _ _ ↦ norm_addPhase _, Finset.sum_const, Nat.card_Ioc]
   simp
+
 /-- Trivial linear exponential-sum bound $\|\sum_{A < k \le B} e(k \theta)\| \le B - A$. -/
 theorem norm_linearPhaseSum_le_sub {A B : ℕ} (hAB : A ≤ B) (θ : ℝ) :
     ‖linearPhaseSum A B θ‖ ≤ (B : ℝ) - (A : ℝ) :=
   (norm_linearPhaseSum_le_natSub A B θ).trans_eq (Nat.cast_sub hAB)
+
 /-- **Davenport's Linear Cancellation Bound**: when $\|\theta\| \neq 0$,
 $\|\sum_{A < k \le B} e(k \theta)\| \le (2 \|\theta\|)^{-1}$. -/
 theorem norm_linearPhaseSum_le_inv_two_mul_distInt (A B : ℕ) {θ : ℝ} (hθ : distInt θ ≠ 0) :
@@ -313,6 +348,7 @@ theorem norm_linearPhaseSum_le_inv_two_mul_distInt (A B : ℕ) {θ : ℝ} (hθ :
       norm_num
     rw [← hinv_eq]
     exact (le_div_iff₀' (by positivity : 0 < 4 * distInt θ)).mpr h4
+
 /-- Guarded combined linear bound `‖linearPhaseSum A B θ‖ ≤ minorArcCap (B - A) θ`. -/
 theorem norm_linearPhaseSum_le_minorArcCap {A B : ℕ} (hAB : A ≤ B) (θ : ℝ) :
     ‖linearPhaseSum A B θ‖ ≤ minorArcCap ((B : ℝ) - (A : ℝ)) θ := by
@@ -321,6 +357,7 @@ theorem norm_linearPhaseSum_le_minorArcCap {A B : ℕ} (hAB : A ≤ B) (θ : ℝ
   · rw [minorArcCap_of_distInt_ne_zero h0]
     exact le_min (norm_linearPhaseSum_le_sub hAB θ)
       (norm_linearPhaseSum_le_inv_two_mul_distInt A B h0)
+
 /-- Combined `min` linear bound when $A \le B$ and $\|\theta\| \neq 0$. -/
 theorem norm_linearPhaseSum_le_min {A B : ℕ} (hAB : A ≤ B) {θ : ℝ} (hθ : distInt θ ≠ 0) :
     ‖linearPhaseSum A B θ‖ ≤ min ((B : ℝ) - (A : ℝ)) (2 * distInt θ)⁻¹ :=
@@ -329,9 +366,11 @@ theorem norm_linearPhaseSum_le_min {A B : ℕ} (hAB : A ≤ B) {θ : ℝ} (hθ :
 /-- Logarithmic exponential sum $\sum_{k \in (A, B]} (\log k) e(k \theta)$. -/
 noncomputable def logPhaseSum (A B : ℕ) (θ : ℝ) : ℂ :=
   ∑ k ∈ Finset.Ioc A B, (Real.log k : ℂ) * addPhase ((k : ℝ) * θ)
+
 /-- Definitional unfolding of `logPhaseSum`. -/
 theorem logPhaseSum_def (A B : ℕ) (θ : ℝ) :
     logPhaseSum A B θ = ∑ k ∈ Finset.Ioc A B, (Real.log k : ℂ) * addPhase ((k : ℝ) * θ) := rfl
+
 /-- Empty-interval vanishing `logPhaseSum A A θ = 0`. -/
 @[simp] theorem logPhaseSum_self (A : ℕ) (θ : ℝ) : logPhaseSum A A θ = 0 := by simp [logPhaseSum]
 
@@ -656,6 +695,7 @@ theorem sum_Ioc_minorArcCap_le {q : ℕ} {a : ℤ} {α W : ℝ} (hq : 1 ≤ q) (
           rw [Finset.sum_const, Nat.card_Ioc, Nat.add_sub_cancel_left, nsmul_eq_mul]
       _ ≤ 3 * W := mul_le_mul_of_nonneg_right (by exact_mod_cast hq3) hW
       _ ≤ 3 * W + (q : ℝ) * (1 + Real.log q) := le_add_of_nonneg_right (by positivity)
+
 /-- **Davenport's Block Reciprocal-Distance Lemma**. -/
 theorem sum_Ioc_min_inv_two_mul_distInt_le {q : ℕ} {a : ℤ} {α W : ℝ} (hq : 1 ≤ q) (hW : 0 ≤ W)
     (hcop : Int.gcd a q = 1) (hα : |α - (a : ℝ) / q| ≤ 1 / (q : ℝ) ^ 2) (m₀ : ℕ) :
@@ -663,6 +703,7 @@ theorem sum_Ioc_min_inv_two_mul_distInt_le {q : ℕ} {a : ℤ} {α W : ℝ} (hq 
       3 * W + (q : ℝ) * (1 + Real.log q) :=
   (Finset.sum_le_sum (s := Finset.Ioc m₀ (m₀ + q))
     fun m _ ↦ min_le_minorArcCap hW ((m : ℝ) * α)).trans (sum_Ioc_minorArcCap_le hq hW hcop hα m₀)
+
 /-- `Nat.Coprime` version of Davenport's block reciprocal-distance lemma. -/
 theorem sum_Ioc_min_inv_two_mul_distInt_le_of_coprime {a q : ℕ} {α W : ℝ} (hq : 1 ≤ q)
     (hW : 0 ≤ W) (hcop : Nat.Coprime a q) (hα : |α - (a : ℝ) / q| ≤ 1 / (q : ℝ) ^ 2) (m₀ : ℕ) :
@@ -681,6 +722,7 @@ private lemma sum_biUnion_le_of_nonneg {ι α : Type*} [DecidableEq α] (s : Fin
     rw [Finset.biUnion_insert, Finset.sum_insert hi]
     have hunion := Finset.sum_union_inter (s₁ := t i) (s₂ := s.biUnion t) (f := f)
     linarith [Finset.sum_nonneg fun x (_ : x ∈ t i ∩ s.biUnion t) ↦ hf x]
+
 /-- **Global Constant-Weight Reciprocal Sum Bound (Guarded Form)**. -/
 theorem sum_Icc_minorArcCap_le {q M : ℕ} {a : ℤ} {α W : ℝ} (hq : 1 ≤ q) (hW : 0 ≤ W)
     (hcop : Int.gcd a q = 1) (hα : |α - (a : ℝ) / q| ≤ 1 / (q : ℝ) ^ 2) :
@@ -704,6 +746,7 @@ theorem sum_Icc_minorArcCap_le {q M : ℕ} {a : ℤ} {α W : ℝ} (hq : 1 ≤ q)
         Finset.sum_le_sum fun b _ ↦ sum_Ioc_minorArcCap_le hq hW hcop hα (b * q)
     _ = ((M / q + 1 : ℕ) : ℝ) * (3 * W + (q : ℝ) * (1 + Real.log q)) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+
 /-- **Global Constant-Weight Reciprocal Sum Bound**. -/
 theorem sum_Icc_min_inv_two_mul_distInt_le {q M : ℕ} {a : ℤ} {α W : ℝ} (hq : 1 ≤ q)
     (hW : 0 ≤ W) (hcop : Int.gcd a q = 1) (hα : |α - (a : ℝ) / q| ≤ 1 / (q : ℝ) ^ 2) :
@@ -711,6 +754,7 @@ theorem sum_Icc_min_inv_two_mul_distInt_le {q M : ℕ} {a : ℤ} {α W : ℝ} (h
       ((M / q + 1 : ℕ) : ℝ) * (3 * W + (q : ℝ) * (1 + Real.log q)) :=
   (Finset.sum_le_sum (s := Finset.Icc 1 M)
     fun m _ ↦ min_le_minorArcCap hW ((m : ℝ) * α)).trans (sum_Icc_minorArcCap_le hq hW hcop hα)
+
 /-- `Nat.Coprime` version of the global constant-weight reciprocal sum bound. -/
 theorem sum_Icc_min_inv_two_mul_distInt_le_of_coprime {a q M : ℕ} {α W : ℝ} (hq : 1 ≤ q)
     (hW : 0 ≤ W) (hcop : Nat.Coprime a q) (hα : |α - (a : ℝ) / q| ≤ 1 / (q : ℝ) ^ 2) :
@@ -908,6 +952,7 @@ theorem sum_Icc_min_div_inv_two_mul_distInt_le {q M : ℕ} {a : ℤ} {α X : ℝ
 noncomputable def rectBilinearPhaseSum (α_seq β_seq : ℕ → ℂ) (M₀ M K₀ K : ℕ) (θ : ℝ) : ℂ :=
   ∑ m ∈ Finset.Ioc M₀ (M₀ + M),
     ∑ k ∈ Finset.Ioc K₀ (K₀ + K), α_seq m * β_seq k * addPhase (((m * k : ℕ) : ℝ) * θ)
+
 /-- Definitional unfolding of `rectBilinearPhaseSum`. -/
 theorem rectBilinearPhaseSum_def (α_seq β_seq : ℕ → ℂ) (M₀ M K₀ K : ℕ) (θ : ℝ) :
     rectBilinearPhaseSum α_seq β_seq M₀ M K₀ K θ = ∑ m ∈ Finset.Ioc M₀ (M₀ + M),
@@ -1093,6 +1138,7 @@ theorem sum_Ioc_norm_innerPhaseSum_sq_le (β_seq : ℕ → ℂ) (M₀ M K₀ K :
     hpart, Finset.sum_union hdisj1, Finset.sum_union hdisj2, hsymm_off, hdiag_eq,
     show ∑ p ∈ D_gt, term p + ∑ p ∈ D_gt, term p = 2 * ∑ p ∈ D_gt, term p by ring]
   linarith [hgt_le]
+
 /-- **Vaughan's Bilinear Cauchy–Schwarz Bound (Guarded Form)**. -/
 theorem norm_rectBilinearPhaseSum_sq_le_minorArcCap (α_seq β_seq : ℕ → ℂ) (M₀ M K₀ K : ℕ)
     (θ : ℝ) :
@@ -1116,6 +1162,7 @@ theorem norm_rectBilinearPhaseSum_sq_le_minorArcCap (α_seq β_seq : ℕ → ℂ
   rw [hfac, mul_assoc]
   exact hcs.trans (mul_le_mul_of_nonneg_left
     (sum_Ioc_norm_innerPhaseSum_sq_le β_seq M₀ M K₀ K θ) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+
 /-- **Vaughan's Bilinear Cauchy–Schwarz Bound (`min` Form)** when $\|h \theta\| \neq 0$. -/
 theorem norm_rectBilinearPhaseSum_sq_le_min (α_seq β_seq : ℕ → ℂ) (M₀ M K₀ K : ℕ) {θ : ℝ}
     (hθ : ∀ h ∈ Finset.Icc 1 K, distInt ((h : ℝ) * θ) ≠ 0) :
@@ -1125,6 +1172,7 @@ theorem norm_rectBilinearPhaseSum_sq_le_min (α_seq β_seq : ℕ → ℂ) (M₀ 
         ((M : ℝ) + 2 * ∑ h ∈ Finset.Icc 1 K, min (M : ℝ) (2 * distInt ((h : ℝ) * θ))⁻¹) := by
   rw [← Finset.sum_congr rfl fun h hh ↦ minorArcCap_of_distInt_ne_zero (W := (M : ℝ)) (hθ h hh)]
   exact norm_rectBilinearPhaseSum_sq_le_minorArcCap α_seq β_seq M₀ M K₀ K θ
+
 /-- **Vaughan's Minor-Arc Bilinear Bound (Block-Count Form)**. -/
 theorem norm_rectBilinearPhaseSum_sq_le_of_int_rat_approx (α_seq β_seq : ℕ → ℂ)
     (M₀ M K₀ K : ℕ) {q : ℕ} {a : ℤ} {θ : ℝ} (hq : 1 ≤ q) (hcop : Int.gcd a q = 1)
@@ -1138,6 +1186,7 @@ theorem norm_rectBilinearPhaseSum_sq_le_of_int_rat_approx (α_seq β_seq : ℕ �
   exact h1.trans (mul_le_mul_of_nonneg_left (by linarith)
     (mul_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
       (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)))
+
 /-- **Vaughan's Symmetric Minor-Arc Bilinear Inequality (Vaughan 1977)** for $2 \le q$,
 `Nat.Coprime a q`, and $|\theta - a/q| \le q^{-2}$. -/
 theorem norm_rectBilinearPhaseSum_sq_le_of_rat_approx (α_seq β_seq : ℕ → ℂ)
@@ -1183,15 +1232,18 @@ theorem addPhase_half : addPhase (1 / 2) = -1 := by
     push_cast
     ring
   rw [addPhase_def, h, Complex.exp_pi_mul_I]
+
 /-- Exact evaluation $\|1/2\| = 1/2$. -/
 theorem distInt_half : distInt (1 / 2) = 1 / 2 := by
   rw [distInt_def, show Int.floor ((1 / 2 : ℝ) + 1 / 2) = 1 by norm_num]
   norm_num
+
 /-- Sharpness of Jordan's lower bound at $x = 1/2$: $\|1 - e(1/2)\| = 2 = 4 \|1/2\|$. -/
 theorem norm_one_sub_addPhase_half :
     ‖1 - addPhase (1 / 2)‖ = 2 ∧ 4 * distInt (1 / 2) = ‖1 - addPhase (1 / 2)‖ := by
   rw [addPhase_half, distInt_half]
   norm_num
+
 /-- Sharpness and full-period evaluations of `linearPhaseSum` at $\theta = 1/2$. -/
 theorem norm_linearPhaseSum_zero_one_half :
     linearPhaseSum 0 1 (1 / 2) = -1 ∧ ‖linearPhaseSum 0 1 (1 / 2)‖ = (2 * distInt (1 / 2))⁻¹ ∧
@@ -1206,6 +1258,7 @@ theorem norm_linearPhaseSum_zero_one_half :
     ring
   rw [h1, h2, distInt_half]
   norm_num
+
 /-- Evaluations at $\theta = 1/3$ ($q = 3, a = 1$). -/
 theorem evaluations_one_third :
     distInt (1 / 3) = 1 / 3 ∧ ‖1 - addPhase (1 / 3)‖ = Real.sqrt 3 ∧
@@ -1224,6 +1277,7 @@ theorem evaluations_one_third :
       ring
     rw [hshift, addPhase_add_intCast, sub_self]
   exact ⟨hd, hn, (mul_eq_zero.mp hprod).resolve_left (norm_ne_zero_iff.mp (hn ▸ by positivity))⟩
+
 /-- Exact evaluation $e(1/4) = i$. -/
 theorem addPhase_one_fourth : addPhase (1 / 4) = Complex.I := by
   have h : (2 * Real.pi * Complex.I * (1 / 4 : ℝ) : ℂ) = ((Real.pi / 2 : ℝ) : ℂ) * Complex.I := by
@@ -1231,6 +1285,7 @@ theorem addPhase_one_fourth : addPhase (1 / 4) = Complex.I := by
     ring
   rw [addPhase_def, h, Complex.exp_mul_I]
   simp
+
 /-- Evaluations at $\theta = 1/4$ ($q = 4, a = 1$). -/
 theorem evaluations_one_fourth :
     distInt (1 / 4) = 1 / 4 ∧ ‖1 - addPhase (1 / 4)‖ = Real.sqrt 2 ∧
@@ -1255,6 +1310,7 @@ theorem evaluations_one_fourth :
     rw [hshift, addPhase_add_intCast, sub_self]
   exact ⟨hd, hn, hs2,
     (mul_eq_zero.mp hprod).resolve_left (norm_ne_zero_iff.mp (hn ▸ by positivity))⟩
+
 /-- Small-parameter bilinear evaluation on $1 \le m, k \le 2$ at $\theta = 1/2$. -/
 theorem rectBilinearPhaseSum_ones_two_two_half :
     rectBilinearPhaseSum (fun _ ↦ 1) (fun _ ↦ 1) 0 2 0 2 (1 / 2) = 2 := by
@@ -1267,6 +1323,7 @@ theorem rectBilinearPhaseSum_ones_two_two_half :
     rw [show ((2 * 2 : ℕ) : ℝ) * (1 / 2) = ((2 : ℤ) : ℝ) by norm_num, addPhase_intCast]
   simp only [Nat.one_mul, Nat.mul_one, h11, h12, h22]
   ring
+
 /-- **Non-Vacuity Witness for Minor-Arc Bilinear Saving** at $(a, q) = (1, 64)$, $M = K = 1000$. -/
 theorem exists_minor_arc_bilinear_saving_witness :
     ∃ (a q M K : ℕ) (θ : ℝ),
@@ -1288,6 +1345,7 @@ theorem exists_minor_arc_bilinear_saving_witness :
     _ < 7 * ((1000 : ℝ) * 1000) *
           ((1000 : ℝ) + (1000 : ℝ) * 1000 / 64 + 1000 + 64) * (1 + 5) := by nlinarith [hlog64]
     _ < (((1000 * 1000 : ℕ) : ℝ)) ^ 2 := by norm_num
+
 /-- **Sharpness Counterexample 1 (Major-Arc Non-Cancellation)** at $\theta = 0$ ($q = 1$). -/
 theorem major_arc_zero_no_cancellation (B M K : ℕ) :
     distInt 0 = 0 ∧ ‖linearPhaseSum 0 B 0‖ = (B : ℝ) ∧
@@ -1297,6 +1355,7 @@ theorem major_arc_zero_no_cancellation (B M K : ℕ) :
     simp [mul_zero, Nat.card_Ioc]
   · rw [rectBilinearPhaseSum_def]
     simp [mul_zero, Nat.card_Ioc]
+
 /-- **Sharpness Counterexample 2a (Non-Coprime Period Collapse)** at $a = 2, q = 4$. -/
 theorem non_coprime_two_four_even_collapse :
     ¬ Nat.Coprime 2 4 ∧ |(2 : ℝ) / 4 - (2 : ℝ) / 4| ≤ 1 / (4 : ℝ) ^ 2 ∧

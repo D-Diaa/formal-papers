@@ -44,7 +44,7 @@ namespace PaperLib.Analysis.HarmonicAnalysis.SphericalLebesgue.LatticePointL1
 open MeasureTheory Filter Topology Real
 open PaperLib.Analysis.HarmonicAnalysis.SphericalLebesgue.BesselDirichlet
 
-/-! ### Core Definitions -/
+/-! ### Kernel Asymptotics and Smoothed `L¹` Bounds -/
 
 /-- Hankel leading-order asymptotic for the ball Fourier kernel `K_R(ξ)` when `2π R ‖ξ‖ ≥ 1`. -/
 lemma abs_ballFourierKernel_sub_asymptotic_le (d : ℕ) (_hd : 1 ≤ d) {R : ℝ} (hR : 0 < R)
@@ -800,7 +800,7 @@ lemma abs_poissonTailKernel_le (d : ℕ) (hd : 2 ≤ d) :
         mul_le_mul_of_nonneg_left hle_S (mul_nonneg hA.le hRpow)
     _ = A * S * R ^ (((d : ℝ) - 1) / 2) := by ring
 
-/-! ### Section 4: Radial Oscillatory Lower Bound and Main Theorems -/
+/-! ### Section 4: Radial Oscillatory and Principal-Term Lower Bounds -/
 
 /-- Lower bound for the weighted radial oscillatory integral of `|cos(2π R r - (d+1)π/4)|`
 over `[ε / 2, ε]`, obtained via `|cos θ| ≥ cos² θ = (1 + cos 2θ) / 2` and one integration

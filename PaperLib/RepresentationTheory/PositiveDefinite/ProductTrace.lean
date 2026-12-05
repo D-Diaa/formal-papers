@@ -89,10 +89,13 @@ variable {Γ₁ Γ₂ G₁ G₂ : Type*} [Monoid Γ₁] [Monoid Γ₂] [Monoid G
 /-- Definitional unfolding of scalar multiplication under `Group.prodMulDistribMulAction`. -/
 lemma prodMulDistribMulAction_def (g : G₁ × G₂) (x : Γ₁ × Γ₂) : g • x = (g.1 • x.1, g.2 • x.2) :=
   rfl
+
 @[simp, grind =]
 lemma prodMulDistribMulAction_smul_fst (g : G₁ × G₂) (x : Γ₁ × Γ₂) : (g • x).1 = g.1 • x.1 := rfl
+
 @[simp, grind =]
 lemma prodMulDistribMulAction_smul_snd (g : G₁ × G₂) (x : Γ₁ × Γ₂) : (g • x).2 = g.2 • x.2 := rfl
+
 @[simp, grind =]
 lemma prodMulDistribMulAction_mk_smul_mk (g₁ : G₁) (g₂ : G₂) (x₁ : Γ₁) (x₂ : Γ₂) :
     (g₁, g₂) • (x₁, x₂) = (g₁ • x₁, g₂ • x₂) := rfl

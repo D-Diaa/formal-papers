@@ -39,15 +39,19 @@ section WallOperators
 variable {R Γ Λ V J : Type*}
 /-- Union of the wall carriers indexed by `active`. -/
 def activeWallSupport (active : Finset J) (D : J → Set V) : Set V := ⋃ j ∈ active, D j
+
 /-- Definitional expansion of `activeWallSupport`. -/
 theorem activeWallSupport_def (active : Finset J) (D : J → Set V) :
     activeWallSupport active D = ⋃ j ∈ active, D j := by rfl
+
 /-- Membership characterization for `activeWallSupport`. -/
 @[simp, grind =] theorem mem_activeWallSupport {active : Finset J} {D : J → Set V} {p : V} :
     p ∈ activeWallSupport active D ↔ ∃ j ∈ active, p ∈ D j := by simp [activeWallSupport]
+
 /-- Empty active wall index set has empty wall support. -/
 @[simp, grind =] theorem activeWallSupport_empty (D : J → Set V) :
     activeWallSupport (∅ : Finset J) D = ∅ := by simp [activeWallSupport]
+
 /-- Singleton active wall index set `{j₀}` has wall support `D j₀`. -/
 @[simp, grind =] theorem activeWallSupport_singleton (j₀ : J) (D : J → Set V) :
     activeWallSupport ({j₀} : Finset J) D = D j₀ := by ext p; simp [activeWallSupport]
@@ -57,17 +61,21 @@ variable [NormedAddCommGroup V] [NormedSpace ℝ V]
 /-- Singular support of the active wall subfamily `j : active ↦ D j.1`. -/
 def activeSingularSupport (active : Finset J) (D : J → Set V) : Set V :=
   singularSupport (fun j : active ↦ D j.1)
+
 /-- Definitional expansion of `activeSingularSupport`. -/
 theorem activeSingularSupport_def (active : Finset J) (D : J → Set V) :
     activeSingularSupport active D = singularSupport (fun j : active ↦ D j.1) := by rfl
+
 /-- Membership characterization for `activeSingularSupport`. -/
 @[simp, grind =] theorem mem_activeSingularSupport {active : Finset J} {D : J → Set V} {p : V} :
     p ∈ activeSingularSupport active D ↔ (∃ j : active, p ∈ intrinsicFrontier ℝ (D j.1)) ∨
       ∃ j₁ j₂ : active, (affineSpan ℝ (D j₁.1)).direction ≠ (affineSpan ℝ (D j₂.1)).direction ∧
         p ∈ D j₁.1 ∧ p ∈ D j₂.1 := by rw [activeSingularSupport, mem_singularSupport]
+
 /-- Empty active wall index set has empty singular support. -/
 @[simp, grind =] theorem activeSingularSupport_empty (D : J → Set V) :
     activeSingularSupport (∅ : Finset J) D = ∅ := by ext p; simp [activeSingularSupport]
+
 /-- Active walls containing a point outside `activeSingularSupport` share the same affine span. -/
 theorem affineSpan_eq_of_notMem_activeSingularSupport {active : Finset J} {D : J → Set V}
     {j₁ j₂ : J} (hj₁ : j₁ ∈ active) (hj₂ : j₂ ∈ active) {p : V}
@@ -75,6 +83,7 @@ theorem affineSpan_eq_of_notMem_activeSingularSupport {active : Finset J} {D : J
     affineSpan ℝ (D j₁) = affineSpan ℝ (D j₂) :=
   affineSpan_eq_of_notMem_singularSupport (W := fun j : active ↦ D j.1) (i := ⟨j₁, hj₁⟩)
     (j := ⟨j₂, hj₂⟩) hp hp₁ hp₂
+
 /-- Rational-normal walls in `active` have closed active wall support. -/
 theorem isClosed_activeWallSupport [AddCommGroup Λ] {i : Λ →+ V} (hi : Toric.IsIntegralLattice i)
     (active : Finset J) {D : J → Set V}
@@ -97,6 +106,7 @@ def IsTangentialWallOperator (hi : Toric.IsIntegralLattice i) (d : PositiveDegre
     g' ∈ (Υ p v (.single g 1) - .single g 1).coeff.support → ∃ n ∈ d.monoid, n ≠ 0 ∧
       d.degree n ≤ k ∧ g' = g + n ∧
         ∀ j ∈ active, p ∈ D j → i (ρ n) ∈ (affineSpan ℝ (D j)).direction)
+
 /-- Definitional characterization of `IsTangentialWallOperator`. -/
 @[simp, grind =] theorem isTangentialWallOperator_iff {k : ℕ}
     {Υ : V → V → (AddMonoidAlgebra R Γ →ₗ[R] AddMonoidAlgebra R Γ)} :
@@ -106,11 +116,13 @@ def IsTangentialWallOperator (hi : Toric.IsIntegralLattice i) (d : PositiveDegre
         g' ∈ (Υ p v (.single g 1) - .single g 1).coeff.support → ∃ n ∈ d.monoid, n ≠ 0 ∧
           d.degree n ≤ k ∧ g' = g + n ∧
             ∀ j ∈ active, p ∈ D j → i (ρ n) ∈ (affineSpan ℝ (D j)).direction) := Iff.rfl
+
 /-- The identity operator family satisfies `IsTangentialWallOperator` at every cutoff. -/
 theorem isTangentialWallOperator_id (hi : Toric.IsIntegralLattice i) (d : PositiveDegrees Γ)
     (ρ : Γ →+ Λ) (active : Finset J) (D : J → Set V) (k : ℕ) :
     IsTangentialWallOperator hi d ρ active D k (fun _ _ ↦ LinearMap.id (R := R)) :=
   ⟨fun _ _ _ ↦ rfl, fun _ _ _ _ _ hg' ↦ by simp at hg'⟩
+
 /-- Increasing the degree cutoff preserves `IsTangentialWallOperator`. -/
 theorem IsTangentialWallOperator.mono_cutoff {k l : ℕ} (hkl : k ≤ l)
     {Υ : V → V → (AddMonoidAlgebra R Γ →ₗ[R] AddMonoidAlgebra R Γ)}
@@ -141,45 +153,62 @@ section Combinatorial
 variable {R Γ V : Type*}
 /-- Asymptotic incoming exponent `β.exponent 0` on the initial unbounded ray. -/
 def initialExponent (β : BrokenLine R Γ V) : Γ := β.exponent 0
+
 /-- Definitional expansion of `BrokenLine.initialExponent`. -/
 theorem initialExponent_def (β : BrokenLine R Γ V) : β.initialExponent = β.exponent 0 := by rfl
+
 /-- Terminal exponent `β.exponent (Fin.last β.numBreaks)` on the final segment ending at `t = 0`. -/
 def terminalExponent (β : BrokenLine R Γ V) : Γ := β.exponent (Fin.last β.numBreaks)
+
 /-- Definitional expansion of `BrokenLine.terminalExponent`. -/
 theorem terminalExponent_def (β : BrokenLine R Γ V) :
     β.terminalExponent = β.exponent (Fin.last β.numBreaks) := by rfl
+
 /-- Initial monomial coefficient `β.coeff 0` on the asymptotic incoming ray. -/
 def initialCoeff (β : BrokenLine R Γ V) : R := β.coeff 0
+
 /-- Definitional expansion of `BrokenLine.initialCoeff`. -/
 theorem initialCoeff_def (β : BrokenLine R Γ V) : β.initialCoeff = β.coeff 0 := by rfl
+
 /-- Terminal monomial coefficient `β.coeff (Fin.last β.numBreaks)` at the basepoint. -/
 def terminalCoeff (β : BrokenLine R Γ V) : R := β.coeff (Fin.last β.numBreaks)
+
 /-- Definitional expansion of `BrokenLine.terminalCoeff`. -/
 theorem terminalCoeff_def (β : BrokenLine R Γ V) :
     β.terminalCoeff = β.coeff (Fin.last β.numBreaks) := by rfl
+
 /-- Terminal basepoint `β.vertex (Fin.last β.numBreaks)` reached at `t = 0`. -/
 def endpoint (β : BrokenLine R Γ V) : V := β.vertex (Fin.last β.numBreaks)
+
 /-- Definitional expansion of `BrokenLine.endpoint`. -/
 theorem endpoint_def (β : BrokenLine R Γ V) : β.endpoint = β.vertex (Fin.last β.numBreaks) := by rfl
+
 /-- Extended parameter sequence `Fin.snoc β.breakTime 0` appending `0` at the terminal index. -/
 def extendedTime (β : BrokenLine R Γ V) : Fin (β.numBreaks + 1) → ℝ := Fin.snoc β.breakTime 0
+
 /-- Definitional expansion of `BrokenLine.extendedTime`. -/
 theorem extendedTime_def (β : BrokenLine R Γ V) : β.extendedTime = Fin.snoc β.breakTime 0 := by rfl
+
 /-- At break index `s.castSucc`, `extendedTime` returns `breakTime s`. -/
 @[simp, grind =] theorem extendedTime_castSucc (β : BrokenLine R Γ V) (s : Fin β.numBreaks) :
     β.extendedTime s.castSucc = β.breakTime s := by simp [extendedTime]
+
 /-- At the terminal index `Fin.last β.numBreaks`, `extendedTime` equals `0`. -/
 @[simp, grind =] theorem extendedTime_last (β : BrokenLine R Γ V) :
     β.extendedTime (Fin.last β.numBreaks) = 0 := by simp [extendedTime]
+
 /-- Break index `s` is a genuine bend if its outgoing and incoming exponents differ. -/
 def IsGenuineBend (β : BrokenLine R Γ V) (s : Fin β.numBreaks) : Prop :=
   β.exponent s.succ ≠ β.exponent s.castSucc
+
 /-- Definitional characterization of `BrokenLine.IsGenuineBend`. -/
 @[simp, grind =] theorem isGenuineBend_iff (β : BrokenLine R Γ V) (s : Fin β.numBreaks) :
     β.IsGenuineBend s ↔ β.exponent s.succ ≠ β.exponent s.castSucc := Iff.rfl
+
 /-- Number of genuine bends along `β`, defined as the cardinality of `{s | β.IsGenuineBend s}`. -/
 noncomputable def genuineBendCount (β : BrokenLine R Γ V) : ℕ := by
   classical exact (Finset.univ.filter fun s : Fin β.numBreaks ↦ β.IsGenuineBend s).card
+
 /-- Definitional expansion of `BrokenLine.genuineBendCount`. -/
 theorem genuineBendCount_def [DecidableEq Γ] (β : BrokenLine R Γ V) :
     β.genuineBendCount = (Finset.univ.filter fun s : Fin β.numBreaks ↦
@@ -188,14 +217,17 @@ theorem genuineBendCount_def [DecidableEq Γ] (β : BrokenLine R Γ V) :
   rw [@Finset.mem_filter _ (fun s ↦ β.IsGenuineBend s),
     @Finset.mem_filter _ (fun s : Fin β.numBreaks ↦ β.exponent s.succ ≠ β.exponent s.castSucc)]
   simp [IsGenuineBend]
+
 /-- The number of genuine bends along `β` is at most `β.numBreaks`. -/
 theorem genuineBendCount_le_numBreaks (β : BrokenLine R Γ V) :
     β.genuineBendCount ≤ β.numBreaks := by
   classical rw [genuineBendCount]; exact (Finset.card_filter_le _ _).trans (by simp)
+
 /-- A broken line with zero breaks has zero genuine bends. -/
 @[simp, grind =] theorem genuineBendCount_of_numBreaks_eq_zero {β : BrokenLine R Γ V}
     (h : β.numBreaks = 0) : β.genuineBendCount = 0 :=
   Nat.eq_zero_of_le_zero (h ▸ β.genuineBendCount_le_numBreaks)
+
 /-- Equality criterion for broken lines sharing the same `numBreaks`. -/
 theorem eq_of_numBreaks_eq {β₁ β₂ : BrokenLine R Γ V} (hn : β₁.numBreaks = β₂.numBreaks)
     (hbt : ∀ s, β₁.breakTime s = β₂.breakTime (s.cast hn))
@@ -204,6 +236,7 @@ theorem eq_of_numBreaks_eq {β₁ β₂ : BrokenLine R Γ V} (hn : β₁.numBrea
     (hex : ∀ s, β₁.exponent s = β₂.exponent (s.cast (congrArg (· + 1) hn))) : β₁ = β₂ := by
   rcases β₁ with ⟨r₁, _, _, _, _⟩; rcases β₂ with ⟨r₂, _, _, _, _⟩
   change r₁ = r₂ at hn; subst hn; congr <;> exact funext ‹_›
+
 private lemma strictMono_extendedTime {β : BrokenLine R Γ V} (hmono : StrictMono β.breakTime)
     (hneg : ∀ s, β.breakTime s < 0) : StrictMono β.extendedTime := fun a b hab ↦ by
   rcases Fin.eq_castSucc_or_eq_last a with ⟨a', rfl⟩ | rfl
@@ -211,15 +244,19 @@ private lemma strictMono_extendedTime {β : BrokenLine R Γ V} (hmono : StrictMo
     · simpa using hmono (Fin.castSucc_lt_castSucc_iff.mp hab)
     simpa using hneg a'
   · exact absurd hab (not_lt_of_ge (Fin.le_last _))
+
 private noncomputable def domainIndex (β : BrokenLine R Γ V) (t : ℝ) : Fin (β.numBreaks + 1) :=
   ⟨(Finset.univ.filter fun s : Fin β.numBreaks ↦ β.breakTime s < t).card,
     Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans (by simp))⟩
+
 private lemma domainIndex_eq_zero {β : BrokenLine R Γ V} {t : ℝ}
     (h : ∀ s : Fin β.numBreaks, t ≤ β.breakTime s) : β.domainIndex t = 0 := by
   ext; simpa [domainIndex] using h
+
 private lemma domainIndex_eq_last {β : BrokenLine R Γ V} {t : ℝ}
     (h : ∀ s : Fin β.numBreaks, β.breakTime s < t) : β.domainIndex t = Fin.last β.numBreaks := by
   ext; simp [domainIndex, Finset.filter_true_of_mem (fun s _ ↦ h s)]
+
 private lemma domainIndex_eq_of_strictMono {β : BrokenLine R Γ V} (hmono : StrictMono β.breakTime)
     (k : Fin (β.numBreaks + 1)) {t : ℝ}
     (hlo : ∀ hk : 0 < k.1, β.breakTime ⟨k.1 - 1, by omega⟩ < t) (hhi : t ≤ β.extendedTime k) :
@@ -243,9 +280,11 @@ variable {R Γ V : Type*} [Semiring R]
 /-- Terminal monomial `single β.terminalExponent β.terminalCoeff` contributed by `β` at `t = 0`. -/
 noncomputable def terminalMonomial (β : BrokenLine R Γ V) : AddMonoidAlgebra R Γ :=
   .single β.terminalExponent β.terminalCoeff
+
 /-- Definitional expansion of `BrokenLine.terminalMonomial`. -/
 theorem terminalMonomial_def (β : BrokenLine R Γ V) :
     β.terminalMonomial = .single β.terminalExponent β.terminalCoeff := by rfl
+
 /-- Coefficient `Finsupp` of `β.terminalMonomial` is `Finsupp.single`. -/
 @[simp, grind =] theorem coeff_terminalMonomial (β : BrokenLine R Γ V) :
     β.terminalMonomial.coeff = Finsupp.single β.terminalExponent β.terminalCoeff := by rfl
@@ -258,25 +297,30 @@ def SatisfiesContinuity (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ)
     (β : BrokenLine R Γ V) : Prop := let _ := hi.finiteDimensional
   ∀ s : Fin β.numBreaks, β.vertex s.succ - β.vertex s.castSucc =
     -(β.extendedTime s.succ - β.extendedTime s.castSucc) • i (ρ (β.exponent s.succ))
+
 /-- Definitional characterization of `BrokenLine.SatisfiesContinuity`. -/
 @[simp, grind =] theorem satisfiesContinuity_iff {hi : Toric.IsIntegralLattice i}
     {ρ : Γ →+ Λ} {β : BrokenLine R Γ V} : β.SatisfiesContinuity hi ρ ↔ ∀ s : Fin β.numBreaks,
       β.vertex s.succ - β.vertex s.castSucc =
         -(β.extendedTime s.succ - β.extendedTime s.castSucc) • i (ρ (β.exponent s.succ)) := Iff.rfl
+
 /-- Piecewise-affine trajectory `|β| : ℝ → V` with velocity `-i (ρ (β.exponent s))`. -/
 noncomputable def trajectory (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ)
     (β : BrokenLine R Γ V) (t : ℝ) : V := let _ := hi.finiteDimensional; let s := β.domainIndex t
   β.vertex s - (t - β.extendedTime s) • i (ρ (β.exponent s))
+
 /-- Definitional expansion of `BrokenLine.trajectory`. -/
 theorem trajectory_def (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ) (β : BrokenLine R Γ V)
     (t : ℝ) : β.trajectory hi ρ t = let s : Fin (β.numBreaks + 1) :=
         ⟨(Finset.univ.filter fun s : Fin β.numBreaks ↦ β.breakTime s < t).card,
           Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans (by simp))⟩
       β.vertex s - (t - β.extendedTime s) • i (ρ (β.exponent s)) := by rfl
+
 /-- When all break times are negative, `|β|(0)` equals the terminal basepoint `β.endpoint`. -/
 theorem trajectory_zero (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ) (β : BrokenLine R Γ V)
     (hneg : ∀ s, β.breakTime s < 0) : β.trajectory hi ρ 0 = β.endpoint := by
   simp [trajectory, endpoint, domainIndex_eq_last hneg]
+
 /-- When break times are strictly increasing, `|β|(t_s)` equals the `s`-th break vertex. -/
 theorem trajectory_breakTime (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ) (β : BrokenLine R Γ V)
     (hmono : StrictMono β.breakTime) (s : Fin β.numBreaks) :
@@ -286,6 +330,7 @@ theorem trajectory_breakTime (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ) 
     have hlt : s.1 - 1 < s.1 := by rw [Fin.val_castSucc] at hs; omega
     exact hmono (Fin.mk_lt_mk.mpr hlt)
   simp [trajectory, hdom]
+
 /-- On `(-∞, extendedTime 0]`, `|β|` travels with constant velocity `-i (ρ β.initialExponent)`. -/
 theorem trajectory_eq_on_Iic_zero_index (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ)
     (β : BrokenLine R Γ V) (hmono : StrictMono β.breakTime) (hneg : ∀ s, β.breakTime s < 0)
@@ -294,6 +339,7 @@ theorem trajectory_eq_on_Iic_zero_index (hi : Toric.IsIntegralLattice i) (ρ : �
   have hext := strictMono_extendedTime hmono hneg
   simp [trajectory, initialExponent, domainIndex_eq_zero fun s ↦
     ht.trans (extendedTime_castSucc β s ▸ hext.monotone (Fin.zero_le _))]
+
 /-- On each bounded domain `[t_s, t_{s + 1}]`, segment continuity gives the affine formula. -/
 theorem trajectory_eq_on_Icc (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ) (β : BrokenLine R Γ V)
     (hmono : StrictMono β.breakTime) (hcont : β.SatisfiesContinuity hi ρ) (s : Fin β.numBreaks)
@@ -307,6 +353,7 @@ theorem trajectory_eq_on_Icc (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ) 
       add_comm, add_sub_cancel_right]
   · simp [trajectory, domainIndex_eq_of_strictMono hmono s.succ
       (fun _ ↦ by rw [extendedTime_castSucc] at hlt; simpa [Fin.val_succ] using hlt) ht.2]
+
 private lemma continuousOn_trajectory_Iic_aux (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ)
     (β : BrokenLine R Γ V) (hmono : StrictMono β.breakTime) (hneg : ∀ s, β.breakTime s < 0)
     (hcont : β.SatisfiesContinuity hi ρ) (u : Fin (β.numBreaks + 1)) :
@@ -324,6 +371,7 @@ private lemma continuousOn_trajectory_Iic_aux (hi : Toric.IsIntegralLattice i) (
     exact ih.union_of_isClosed
       (ContinuousOn.congr (by fun_prop) fun _ ↦ trajectory_eq_on_Icc hi ρ β hmono hcont s)
       isClosed_Iic isClosed_Icc
+
 /-- Under strict break monotonicity, negative break times, and segment continuity, the
 piecewise-affine trajectory `β.trajectory hi ρ` is continuous on `(-∞, 0]`. -/
 theorem continuousOn_trajectory (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ) (β : BrokenLine R Γ V)
@@ -350,6 +398,7 @@ def IsScatteringBrokenLine (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ) (a
     hi.realCharacter (m j) (-i (ρ (β.exponent s.castSucc))) ≠ 0) ∧
   (∀ s : Fin β.numBreaks, β.coeff s.succ = (Υ (β.vertex s.castSucc) (-i (ρ (β.exponent s.castSucc)))
     (.single (β.exponent s.castSucc) (β.coeff s.castSucc))).coeff (β.exponent s.succ))
+
 /-- Definitional characterization of `BrokenLine.IsScatteringBrokenLine`. -/
 @[simp, grind =] theorem isScatteringBrokenLine_iff : β.IsScatteringBrokenLine hi ρ active D m Υ ↔
     StrictMono β.breakTime ∧ (∀ s : Fin β.numBreaks, β.breakTime s < 0) ∧ β.initialCoeff = 1 ∧
@@ -364,12 +413,14 @@ def IsScatteringBrokenLine (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ) (a
       (Υ (β.vertex s.castSucc) (-i (ρ (β.exponent s.castSucc)))
         (.single (β.exponent s.castSucc) (β.coeff s.castSucc))).coeff (β.exponent s.succ)) :=
   Iff.rfl
+
 /-- Break vertices lie on `activeWallSupport \ activeSingularSupport`. -/
 theorem IsScatteringBrokenLine.vertex_castSucc_mem_sdiff
     (h : β.IsScatteringBrokenLine hi ρ active D m Υ) (s : Fin β.numBreaks) :
     β.vertex s.castSucc ∈ activeWallSupport active D \ activeSingularSupport active D := by
   have ht : β.breakTime s ≤ 0 := (h.2.1 s).le; have htr := β.trajectory_breakTime hi ρ h.1 s
   exact ⟨htr ▸ (h.2.2.2.2.2.2.2.2.1 _ ht).mpr ⟨s, rfl⟩, htr ▸ h.2.2.2.2.2.2.2.1 _ ht⟩
+
 /-- The trajectory of any scattering broken line is continuous on `(-∞, 0]`. -/
 theorem IsScatteringBrokenLine.continuousOn_trajectory
     (h : β.IsScatteringBrokenLine hi ρ active D m Υ) :
@@ -384,23 +435,29 @@ variable {R Γ V : Type*} [Semiring R]
 /-- Theta sum over a finite set `B` of broken lines, summing their terminal monomials. -/
 noncomputable def thetaSum (B : Finset (BrokenLine R Γ V)) : AddMonoidAlgebra R Γ :=
   ∑ β ∈ B, β.terminalMonomial
+
 /-- Definitional expansion of `thetaSum`. -/
 theorem thetaSum_def (B : Finset (BrokenLine R Γ V)) :
     thetaSum B = ∑ β ∈ B, β.terminalMonomial := by rfl
+
 /-- The theta sum over the empty set of broken lines is `0`. -/
 @[simp, grind =] theorem thetaSum_empty : thetaSum (∅ : Finset (BrokenLine R Γ V)) = 0 := by
   simp [thetaSum]
+
 /-- The theta sum over a singleton `{β}` is `β.terminalMonomial`. -/
 @[simp, grind =] theorem thetaSum_singleton (β : BrokenLine R Γ V) :
     thetaSum ({β} : Finset (BrokenLine R Γ V)) = β.terminalMonomial := by simp [thetaSum]
+
 /-- Inserting a new broken line `β ∉ B` adds `β.terminalMonomial` to `thetaSum B`. -/
 theorem thetaSum_insert [DecidableEq (BrokenLine R Γ V)] {β : BrokenLine R Γ V}
     {B : Finset (BrokenLine R Γ V)} (hβ : β ∉ B) :
     thetaSum (insert β B) = β.terminalMonomial + thetaSum B := by exact Finset.sum_insert hβ
+
 /-- Disjoint union of broken-line sets splits `thetaSum` additively. -/
 theorem thetaSum_union [DecidableEq (BrokenLine R Γ V)] {B₁ B₂ : Finset (BrokenLine R Γ V)}
     (hdisj : Disjoint B₁ B₂) : thetaSum (B₁ ∪ B₂) = thetaSum B₁ + thetaSum B₂ := by
   exact Finset.sum_union hdisj
+
 /-- Coefficient `Finsupp` of `thetaSum B` is the sum of terminal monomial coefficients. -/
 @[simp, grind =] theorem coeff_thetaSum (B : Finset (BrokenLine R Γ V)) :
     (thetaSum B).coeff = ∑ β ∈ B, β.terminalMonomial.coeff := by simp [thetaSum]
@@ -438,6 +495,7 @@ theorem existsUnique_exponent_jump_of_isScatteringBrokenLine
         exact right_ne_zero_of_mul (hce ▸ hβ.2.2.2.1 s.succ))
     exact ⟨n, ⟨hn_mem, hn_deg, hgn, htan⟩, fun _ ⟨_, _, hgn', _⟩ ↦
       add_left_cancel (hgn'.symm.trans hgn)⟩
+
 /-- Perpendicular momentum conservation across active walls containing `β.vertex s.castSucc`. -/
 theorem realCharacter_neg_velocity_succ_eq (hΥ : IsTangentialWallOperator hi d ρ active D k Υ)
     (hnorm : ∀ j ∈ active, ∀ w ∈ (affineSpan ℝ (D j)).direction, hi.realCharacter (m j) w = 0)
@@ -447,6 +505,7 @@ theorem realCharacter_neg_velocity_succ_eq (hΥ : IsTangentialWallOperator hi d 
       hi.realCharacter (m j) (-i (ρ (β.exponent s.castSucc))) := by
   obtain ⟨n, ⟨_, _, hgn, htan⟩, _⟩ := existsUnique_exponent_jump_of_isScatteringBrokenLine hΥ hβ s
   rw [hgn, map_add, map_add, map_neg, map_add, hnorm j hj _ (htan j hj hp), add_zero, map_neg]
+
 /-- Outgoing velocities remain transverse to every active wall crossed at break `s`. -/
 theorem realCharacter_neg_velocity_succ_ne_zero (hΥ : IsTangentialWallOperator hi d ρ active D k Υ)
     (hnorm : ∀ j ∈ active, ∀ w ∈ (affineSpan ℝ (D j)).direction, hi.realCharacter (m j) w = 0)
@@ -454,12 +513,14 @@ theorem realCharacter_neg_velocity_succ_ne_zero (hΥ : IsTangentialWallOperator 
     (s : Fin β.numBreaks) {j : J} (hj : j ∈ active) (hp : β.vertex s.castSucc ∈ D j) :
     hi.realCharacter (m j) (-i (ρ (β.exponent s.succ))) ≠ 0 :=
   (realCharacter_neg_velocity_succ_eq hΥ hnorm hβ s hj hp).symm ▸ hβ.2.2.2.2.2.2.2.2.2.1 s j hj hp
+
 /-- Monotonicity of `d.degree` across every break of a scattering broken line. -/
 theorem degree_exponent_castSucc_le_succ (hΥ : IsTangentialWallOperator hi d ρ active D k Υ)
     {β : BrokenLine R Γ V} (hβ : β.IsScatteringBrokenLine hi ρ active D m Υ) (s : Fin β.numBreaks) :
     d.degree (β.exponent s.castSucc) ≤ d.degree (β.exponent s.succ) := by
   obtain ⟨n, ⟨hn_mem, _, hgn, _⟩, _⟩ := existsUnique_exponent_jump_of_isScatteringBrokenLine hΥ hβ s
   have hnn := d.degree_nonneg hn_mem; rw [hgn, map_add]; omega
+
 /-- Strict positive-degree jump at every genuine bend. -/
 theorem degree_exponent_castSucc_add_one_le_of_isGenuineBend
     (hΥ : IsTangentialWallOperator hi d ρ active D k Υ)
@@ -469,6 +530,7 @@ theorem degree_exponent_castSucc_add_one_le_of_isGenuineBend
   obtain ⟨n, ⟨hn_mem, _, hgn, _⟩, _⟩ := existsUnique_exponent_jump_of_isScatteringBrokenLine hΥ hβ s
   have hn0 : n ≠ 0 := by rintro rfl; exact hbend (by simpa using hgn)
   have hpos := d.degree_pos hn_mem hn0; rw [hgn, map_add]; omega
+
 /-- Terminal-exponent degree lower bound by `d.degree β.initialExponent + β.genuineBendCount`. -/
 theorem degree_initialExponent_add_genuineBendCount_le
     (hΥ : IsTangentialWallOperator hi d ρ active D k Υ)
@@ -485,6 +547,7 @@ theorem degree_initialExponent_add_genuineBendCount_le
   have h1 := Fin.sum_univ_succ fun u ↦ d.degree (β.exponent u)
   have h2 := Fin.sum_univ_castSucc fun u ↦ d.degree (β.exponent u)
   rw [Finset.sum_sub_distrib] at hsum; rw [initialExponent_def, terminalExponent_def]; linarith
+
 /-- Genuine-bend count upper bound when `d.degree β.terminalExponent ≤ K`. -/
 theorem genuineBendCount_le_sub_degree_initialExponent
     (hΥ : IsTangentialWallOperator hi d ρ active D k Υ)
@@ -500,30 +563,39 @@ variable {R Γ Λ V J : Type*}
 /-- Unbent `0`-break broken line ending at `Q` with constant monomial `1 · z^{m₀}`. -/
 def straight [One R] (Q : V) (m₀ : Γ) : BrokenLine R Γ V :=
   ⟨0, Fin.elim0, fun _ ↦ Q, fun _ ↦ 1, fun _ ↦ m₀⟩
+
 /-- Definitional expansion of `BrokenLine.straight`. -/
 theorem straight_def [One R] (Q : V) (m₀ : Γ) :
     BrokenLine.straight (R := R) Q m₀ = ⟨0, Fin.elim0, fun _ ↦ Q, fun _ ↦ 1, fun _ ↦ m₀⟩ := by rfl
+
 /-- A straight broken line has `0` breaks. -/
 @[simp, grind =] theorem straight_numBreaks [One R] (Q : V) (m₀ : Γ) :
     (BrokenLine.straight (R := R) Q m₀).numBreaks = 0 := by rfl
+
 /-- Initial exponent of `BrokenLine.straight Q m₀` is `m₀`. -/
 @[simp, grind =] theorem straight_initialExponent [One R] (Q : V) (m₀ : Γ) :
     (BrokenLine.straight (R := R) Q m₀).initialExponent = m₀ := by rfl
+
 /-- Terminal exponent of `BrokenLine.straight Q m₀` is `m₀`. -/
 @[simp, grind =] theorem straight_terminalExponent [One R] (Q : V) (m₀ : Γ) :
     (BrokenLine.straight (R := R) Q m₀).terminalExponent = m₀ := by rfl
+
 /-- Initial coefficient of `BrokenLine.straight Q m₀` is `1`. -/
 @[simp, grind =] theorem straight_initialCoeff [One R] (Q : V) (m₀ : Γ) :
     (BrokenLine.straight (R := R) Q m₀).initialCoeff = 1 := by rfl
+
 /-- Terminal coefficient of `BrokenLine.straight Q m₀` is `1`. -/
 @[simp, grind =] theorem straight_terminalCoeff [One R] (Q : V) (m₀ : Γ) :
     (BrokenLine.straight (R := R) Q m₀).terminalCoeff = 1 := by rfl
+
 /-- Terminal endpoint of `BrokenLine.straight Q m₀` is `Q`. -/
 @[simp, grind =] theorem straight_endpoint [One R] (Q : V) (m₀ : Γ) :
     (BrokenLine.straight (R := R) Q m₀).endpoint = Q := by rfl
+
 /-- Terminal monomial of `BrokenLine.straight Q m₀` is `single m₀ 1`. -/
 @[simp, grind =] theorem straight_terminalMonomial [Semiring R] (Q : V) (m₀ : Γ) :
     (BrokenLine.straight (R := R) Q m₀).terminalMonomial = .single m₀ 1 := by rfl
+
 /-- Trajectory of `BrokenLine.straight Q m₀` is the affine ray `t ↦ Q - t • i (ρ m₀)`. -/
 @[simp, grind =] theorem straight_trajectory [One R] [AddCommMonoid Γ] [AddCommGroup Λ]
     [NormedAddCommGroup V] [NormedSpace ℝ V] {i : Λ →+ V} (hi : Toric.IsIntegralLattice i)
@@ -533,6 +605,7 @@ theorem straight_def [One R] (Q : V) (m₀ : Γ) :
   change β₀.vertex (β₀.domainIndex t) - (t - β₀.extendedTime (β₀.domainIndex t)) •
     i (ρ (β₀.exponent (β₀.domainIndex t))) = _
   rw [domainIndex_eq_last fun s ↦ Fin.elim0 s, extendedTime_last, sub_zero]; rfl
+
 /-- A `0`-break broken line with initial coefficient `1`, initial exponent `m₀`, and endpoint `Q`
 equals `BrokenLine.straight Q m₀`. -/
 theorem eq_straight_of_numBreaks_eq_zero [One R] {β : BrokenLine R Γ V} {Q : V} {m₀ : Γ}
@@ -542,6 +615,7 @@ theorem eq_straight_of_numBreaks_eq_zero [One R] {β : BrokenLine R Γ V} {Q : V
     (fun s ↦ by rw [show s = Fin.last β.numBreaks by ext; omega, ← endpoint_def, hQ]; rfl)
     (fun s ↦ by rw [show s = 0 by ext; omega, ← initialCoeff_def, hc]; rfl)
     (fun s ↦ by rw [show s = 0 by ext; omega, ← initialExponent_def, hg]; rfl)
+
 /-- Over `[Nontrivial R]` with `ρ m₀ ≠ 0`, when `active = ∅`, `BrokenLine.straight Q m₀` is the
 unique scattering broken line with initial exponent `m₀` and endpoint `Q`. -/
 theorem isScatteringBrokenLine_empty_iff_eq_straight [Semiring R] [Nontrivial R]
@@ -583,6 +657,7 @@ private lemma hyperplane_affineSpan_and_direction (hi : Toric.IsIntegralLattice 
   have hH : (H : Set V) = {p : V | hi.realCharacter m p = c} := by
     ext p; simp [H, vsub_eq_sub, sub_eq_zero, hp₀]
   rw [← hH, H.affineSpan_coe]; exact ⟨rfl, AffineSubspace.direction_mk' ..⟩
+
 private lemma activeSingularSupport_singleton_hyperplane (hi : Toric.IsIntegralLattice i) (j₀ : J)
     {D : J → Set V} {m : Λ →+ ℤ} (hm : m ≠ 0) {c : ℝ}
     (hD₀ : D j₀ = {p : V | hi.realCharacter m p = c}) :
@@ -598,6 +673,7 @@ private lemma activeSingularSupport_singleton_hyperplane (hi : Toric.IsIntegralL
       rwa [hspan_coe] at hy
     rw [intrinsicFrontier, hpre, frontier_univ] at hfront; simp at hfront
   · rw [Finset.mem_singleton] at hj₁ hj₂; subst hj₁; subst hj₂; exact hne rfl
+
 /-- Single-hyperplane criterion for `IsTangentialWallOperator`. -/
 theorem isTangentialWallOperator_singleHyperplane (hi : Toric.IsIntegralLattice i)
     (d : PositiveDegrees Γ) (ρ : Γ →+ Λ) (j₀ : J) {D : J → Set V} {m : Λ →+ ℤ} (hm : m ≠ 0)
@@ -612,19 +688,23 @@ theorem isTangentialWallOperator_singleHyperplane (hi : Toric.IsIntegralLattice 
   obtain ⟨n, hn_mem, hn0, hdeg, hgn, hker⟩ := hΥ_on p (by simpa using hp.1) v g g' hg'
   refine ⟨n, hn_mem, hn0, hdeg, hgn, fun j hj _ ↦ ?_⟩
   rw [Finset.mem_singleton] at hj; subst hj; rwa [hD₀, hdir, LinearMap.mem_ker]
+
 /-- Crossing time `t_* = (m_ℝ(Q_-) - c) / m_ℝ(i(ρ(m₀)))` of the incoming ray across `{m_ℝ = c}`. -/
 noncomputable def singleWallBreakTime (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ)
     (m : Λ →+ ℤ) (c : ℝ) (Q : V) (m₀ : Γ) : ℝ :=
   (hi.realCharacter m Q - c) / hi.realCharacter m (i (ρ m₀))
+
 /-- Definitional expansion of `singleWallBreakTime`. -/
 theorem singleWallBreakTime_def (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ)
     (m : Λ →+ ℤ) (c : ℝ) (Q : V) (m₀ : Γ) : singleWallBreakTime hi ρ m c Q m₀ =
       (hi.realCharacter m Q - c) / hi.realCharacter m (i (ρ m₀)) := by rfl
+
 /-- When `m_ℝ(Q_-) < c` and `m_ℝ(-i(ρ(m₀))) < 0`, `singleWallBreakTime` is strictly negative. -/
 theorem singleWallBreakTime_neg {hi : Toric.IsIntegralLattice i} {ρ : Γ →+ Λ} {m : Λ →+ ℤ}
     {c : ℝ} {Q : V} {m₀ : Γ} (hQ : hi.realCharacter m Q < c)
     (hvel : hi.realCharacter m (-i (ρ m₀)) < 0) : singleWallBreakTime hi ρ m c Q m₀ < 0 :=
   div_neg_of_neg_of_pos (sub_neg.mpr hQ) (by rw [map_neg] at hvel; linarith)
+
 /-- Single-break broken line ending at `Q` arriving with `m₀` and exiting `{m_ℝ = c}` with `g₁`. -/
 noncomputable def BrokenLine.singleWallCross (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ)
     (m : Λ →+ ℤ) (c : ℝ) (Υpos : AddMonoidAlgebra R Γ →ₗ[R] AddMonoidAlgebra R Γ)
@@ -639,31 +719,39 @@ variable (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ) (m : Λ →+ ℤ) (c
 /-- `BrokenLine.singleWallCross` has exactly `1` break. -/
 @[simp, grind =] theorem BrokenLine.singleWallCross_numBreaks :
     (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀ g₁).numBreaks = 1 := by rfl
+
 /-- Unique break time of `BrokenLine.singleWallCross` is `singleWallBreakTime`. -/
 @[simp, grind =] theorem BrokenLine.singleWallCross_breakTime
     (s : Fin (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀ g₁).numBreaks) :
     (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀ g₁).breakTime s =
       singleWallBreakTime hi ρ m c Q m₀ := by rfl
+
 /-- Initial exponent of `BrokenLine.singleWallCross` is `m₀`. -/
 @[simp, grind =] theorem BrokenLine.singleWallCross_initialExponent :
     (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀ g₁).initialExponent = m₀ := by rfl
+
 /-- Terminal exponent of `BrokenLine.singleWallCross` is `g₁`. -/
 @[simp, grind =] theorem BrokenLine.singleWallCross_terminalExponent :
     (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀ g₁).terminalExponent = g₁ := by rfl
+
 /-- Initial coefficient of `BrokenLine.singleWallCross` is `1`. -/
 @[simp, grind =] theorem BrokenLine.singleWallCross_initialCoeff :
     (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀ g₁).initialCoeff = 1 := by rfl
+
 /-- Terminal coefficient of `BrokenLine.singleWallCross` is `(Υpos (.single m₀ 1)).coeff g₁`. -/
 @[simp, grind =] theorem BrokenLine.singleWallCross_terminalCoeff :
     (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀ g₁).terminalCoeff =
       (Υpos (.single m₀ 1)).coeff g₁ := by rfl
+
 /-- Endpoint of `BrokenLine.singleWallCross` is `Q`. -/
 @[simp, grind =] theorem BrokenLine.singleWallCross_endpoint :
     (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀ g₁).endpoint = Q := by rfl
+
 /-- Terminal monomial of `BrokenLine.singleWallCross` is the `g₁`-term of `Υpos (single m₀ 1)`. -/
 @[simp, grind =] theorem BrokenLine.singleWallCross_terminalMonomial :
     (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀ g₁).terminalMonomial =
       .single g₁ ((Υpos (.single m₀ 1)).coeff g₁) := by simp [BrokenLine.terminalMonomial]
+
 /-- `BrokenLine.singleWallCross` is injective in the outgoing exponent `g₁`. -/
 theorem BrokenLine.singleWallCross_injective :
     Function.Injective (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀) :=
@@ -676,6 +764,7 @@ noncomputable def singleWallBrokenLines (hi : Toric.IsIntegralLattice i) (ρ : �
   classical
   exact (Υpos (AddMonoidAlgebra.single m₀ (1 : R))).coeff.support.image
     (BrokenLine.singleWallCross hi ρ m c Υpos Q m₀)
+
 /-- Membership in `singleWallBrokenLines` is witnessed by an outgoing exponent in `Υpos` support. -/
 theorem mem_singleWallBrokenLines {hi : Toric.IsIntegralLattice i} {ρ : Γ →+ Λ} {m : Λ →+ ℤ}
     {c : ℝ} {Υpos : AddMonoidAlgebra R Γ →ₗ[R] AddMonoidAlgebra R Γ} {Q : V} {m₀ : Γ}
@@ -683,6 +772,7 @@ theorem mem_singleWallBrokenLines {hi : Toric.IsIntegralLattice i} {ρ : Γ →+
       ∃ g₁ ∈ (Υpos (.single m₀ 1)).coeff.support,
         BrokenLine.singleWallCross hi ρ m c Υpos Q m₀ g₁ = β := by
   classical rw [singleWallBrokenLines, Finset.mem_image]
+
 /-- Exact single-wall theta transport: summing terminal monomials yields `Υpos (single m₀ 1)`. -/
 theorem thetaSum_singleWallBrokenLines_eq (hi : Toric.IsIntegralLattice i) (ρ : Γ →+ Λ)
     (m : Λ →+ ℤ) (c : ℝ) (Υpos : AddMonoidAlgebra R Γ →ₗ[R] AddMonoidAlgebra R Γ) (Q : V)
@@ -694,18 +784,21 @@ theorem thetaSum_singleWallBrokenLines_eq (hi : Toric.IsIntegralLattice i) (ρ :
   simp only [BrokenLine.singleWallCross_terminalMonomial, AddMonoidAlgebra.coeff_single]
   set f := (Υpos (AddMonoidAlgebra.single m₀ (1 : R))).coeff
   rw [show (∑ x ∈ f.support, Finsupp.single x (f x)) = f from f.sum_single]
+
 /-- Wall-crossing transport of theta sums across a single hyperplane wall. -/
 theorem thetaSum_singleWallBrokenLines_eq_map_straight (hi : Toric.IsIntegralLattice i)
     (ρ : Γ →+ Λ) (m : Λ →+ ℤ) (c : ℝ) (Υpos : AddMonoidAlgebra R Γ →ₗ[R] AddMonoidAlgebra R Γ)
     (Qneg Qpos : V) (m₀ : Γ) : thetaSum (singleWallBrokenLines hi ρ m c Υpos Qneg m₀) =
       Υpos (thetaSum ({BrokenLine.straight (R := R) Qpos m₀} : Finset (BrokenLine R Γ V))) := by
   rw [thetaSum_singleton_straight, thetaSum_singleWallBrokenLines_eq]
+
 private lemma fin_two_branch {α : Type*} {n : ℕ} (hn : n = 1) (f : Fin (n + 1) → α) (a₀ a₁ : α)
     (h0 : f 0 = a₀) (hlast : f (Fin.last n) = a₁) (s : Fin (n + 1)) :
     f s = if s.1 = 0 then a₀ else a₁ := by
   by_cases hs0 : s.1 = 0; · rw [show s = 0 from Fin.ext hs0, h0]; rfl
   rw [show s = Fin.last n by ext; simp; omega, hlast,
     ite_eq_right_iff.mpr fun h ↦ absurd h (by simp [hn])]
+
 private lemma eq_singleWallCross_of_numBreaks_eq_one {hi : Toric.IsIntegralLattice i}
     {ρ : Γ →+ Λ} {m : Λ →+ ℤ} {c : ℝ} {Υpos : AddMonoidAlgebra R Γ →ₗ[R] AddMonoidAlgebra R Γ}
     {Q : V} {m₀ : Γ} {β : BrokenLine R Γ V} (hr : β.numBreaks = 1)
@@ -718,6 +811,7 @@ private lemma eq_singleWallCross_of_numBreaks_eq_one {hi : Toric.IsIntegralLatti
   (BrokenLine.eq_of_numBreaks_eq hr (fun s ↦ by rw [show s = ⟨0, by omega⟩ by ext; omega, hbt]; rfl)
     (fin_two_branch hr β.vertex _ _ hv0 hQ) (fin_two_branch hr β.coeff _ _ hc0 hc1)
     (fin_two_branch hr β.exponent _ _ hg0 rfl)).symm
+
 private lemma isScatteringBrokenLine_singleWallCross {hi : Toric.IsIntegralLattice i}
     {d : PositiveDegrees Γ} {ρ : Γ →+ Λ} {j₀ : J} {D : J → Set V} {m : J → (Λ →+ ℤ)}
     (hm : m j₀ ≠ 0) {c : ℝ} (hD₀ : D j₀ = {p : V | hi.realCharacter (m j₀) p = c}) {k : ℕ}
@@ -833,6 +927,7 @@ private lemma realCharacter_trajectory_singleWall (hm : m j₀ ≠ 0)
       rw [map_sub, neg_smul, map_neg, map_smul, smul_eq_mul, hvel_const s.succ] at hstep; linarith
   intro t _; rw [BrokenLine.trajectory]; set u := β.domainIndex t
   rw [map_sub, map_smul, smul_eq_mul, hvert u, hvel_const u, map_neg]; ring
+
 /-- Positive-chamber single-wall classification over `[Nontrivial R]`: when `c < m_ℝ(Q_+)` and
 `m_ℝ(-i(ρ(m₀))) < 0`, `BrokenLine.straight Q m₀` is the unique scattering broken line at `Q_+`. -/
 theorem BrokenLine.setOf_isScatteringBrokenLine_singleWall_pos [Nontrivial R]
@@ -864,6 +959,7 @@ theorem BrokenLine.setOf_isScatteringBrokenLine_singleWall_pos [Nontrivial R]
         Set.mem_empty_iff_false, iff_false]
       exact (show c < hi.realCharacter (m j₀) (Q - t • i (ρ m₀)) by
         rw [map_sub, map_smul, smul_eq_mul]; rw [map_neg] at hvel; nlinarith).ne'
+
 /-- Negative-chamber single-wall classification: when `m_ℝ(Q_-) < c` and `m_ℝ(-i(ρ(m₀))) < 0`, the
 set of scattering broken lines with initial exponent `m₀` ending at `Q_-` equals the finite image
 `singleWallBrokenLines hi ρ (m j₀) c Υpos Q_- m₀`. -/
@@ -928,9 +1024,11 @@ end SingleWallClassification
 /-! ### Concrete planar single-wall scattering witness -/
 section PlanarWitness
 private def planarIntCastLattice : ℤ × ℤ →+ ℝ × ℝ := (Int.castAddHom ℝ).prodMap (Int.castAddHom ℝ)
+
 private lemma isIntegralLattice_planarIntCast : Toric.IsIntegralLattice planarIntCastLattice :=
   let h1 := Toric.isIntegralLattice_of_basis (.singleton Unit ℤ) (.singleton Unit ℝ) (by simp)
   h1.prod h1
+
 private def planarPositiveDegrees : PositiveDegrees (ℤ × ℤ) where
   monoid := { carrier := {n | 0 ≤ n.1 ∧ 0 ≤ n.2}, zero_mem' := ⟨le_rfl, le_rfl⟩
               add_mem' := fun ha hb ↦ ⟨add_nonneg ha.1 hb.1, add_nonneg ha.2 hb.2⟩ }
@@ -942,13 +1040,16 @@ private def planarPositiveDegrees : PositiveDegrees (ℤ × ℤ) where
     all_goals omega
   finite_le k := ((Set.finite_Icc (0 : ℤ) k).prod (Set.finite_Icc (0 : ℤ) k)).subset
     fun ⟨a, b⟩ ⟨⟨ha, hb⟩, hd⟩ ↦ by change a + b ≤ k at hd; exact ⟨⟨ha, by omega⟩, ⟨hb, by omega⟩⟩
+
 private noncomputable def planarWallPosOp :
     AddMonoidAlgebra ℚ (ℤ × ℤ) →ₗ[ℚ] AddMonoidAlgebra ℚ (ℤ × ℤ) :=
   LinearMap.id + { toFun := (· * .single (1, 0) 1)
                    map_add' := fun f₁ f₂ ↦ add_mul f₁ f₂ _, map_smul' := fun _ _ ↦ by simp }
+
 private lemma planarWallPosOp_single (g : ℤ × ℤ) (r : ℚ) :
     planarWallPosOp (.single g r) = .single g r + .single (g + (1, 0)) r := by
   simp [planarWallPosOp, AddMonoidAlgebra.single_mul_single]
+
 private lemma realCharacter_planarSnd :
     isIntegralLattice_planarIntCast.realCharacter (AddMonoidHom.snd ℤ ℤ) = LinearMap.snd ℝ ℝ ℝ :=
   (isIntegralLattice_planarIntCast.eq_realCharacter fun _ ↦ by simp [planarIntCastLattice]).symm

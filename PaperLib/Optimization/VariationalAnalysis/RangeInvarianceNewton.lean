@@ -58,7 +58,9 @@ theorem combinedOp_def : combinedOp K P₀ =
 
 @[simp, grind =] theorem ofLp_combinedOp_apply (x : X) : (combinedOp K P₀ x).ofLp = (K x, P₀ x) :=
   by rfl
+
 @[simp, grind =] theorem fst_combinedOp_apply (x : X) : (combinedOp K P₀ x).fst = K x := by rfl
+
 @[simp, grind =] theorem snd_combinedOp_apply (x : X) : (combinedOp K P₀ x).snd = P₀ x := by rfl
 
 /-- The kernel of `combinedOp K P₀` is the intersection `ker K ⊓ ker P₀`. -/

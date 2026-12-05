@@ -42,6 +42,7 @@ open scoped ContDiff FourierTransform Pointwise RealInnerProductSpace Topology
 namespace PaperLib.LatticePointDiscrepancy
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
 private lemma exists_fourier_unit_convexBody_asymptotic

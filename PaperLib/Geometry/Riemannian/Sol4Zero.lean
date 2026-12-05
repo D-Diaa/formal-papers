@@ -73,12 +73,14 @@ local notation "J4" => 𝓘(ℝ, P4)
 @[expose] def toProd : Sol4Zero ≃ P4 := Equiv.refl _
 
 instance : TopologicalSpace Sol4Zero := inferInstanceAs (TopologicalSpace P4)
+
 instance : T2Space Sol4Zero := inferInstanceAs (T2Space P4)
 
 /-- `Sol4Zero` is contractible: its underlying topology is that of `ℝ⁴`. -/
 instance : ContractibleSpace Sol4Zero := inferInstanceAs (ContractibleSpace P4)
 
 instance : ChartedSpace P4 Sol4Zero := inferInstanceAs (ChartedSpace P4 P4)
+
 instance : IsManifold J4 ω Sol4Zero := inferInstanceAs (IsManifold J4 ω P4)
 
 /-- The point of `Sol4Zero` with coordinates `(x, y, z, t)`. -/
@@ -97,17 +99,29 @@ instance : IsManifold J4 ω Sol4Zero := inferInstanceAs (IsManifold J4 ω P4)
 @[expose] def t (p : Sol4Zero) : ℝ := (toProd p).2.2.2
 
 @[simp] theorem x_mk (a b c d : ℝ) : (mk a b c d).x = a := (rfl)
+
 @[simp] theorem y_mk (a b c d : ℝ) : (mk a b c d).y = b := (rfl)
+
 @[simp] theorem z_mk (a b c d : ℝ) : (mk a b c d).z = c := (rfl)
+
 @[simp] theorem t_mk (a b c d : ℝ) : (mk a b c d).t = d := (rfl)
+
 @[simp] theorem toProd_mk (a b c d : ℝ) : toProd (mk a b c d) = (a, b, c, d) := (rfl)
+
 @[simp] theorem x_toProd_symm (r : P4) : (toProd.symm r).x = r.1 := (rfl)
+
 @[simp] theorem y_toProd_symm (r : P4) : (toProd.symm r).y = r.2.1 := (rfl)
+
 @[simp] theorem z_toProd_symm (r : P4) : (toProd.symm r).z = r.2.2.1 := (rfl)
+
 @[simp] theorem t_toProd_symm (r : P4) : (toProd.symm r).t = r.2.2.2 := (rfl)
+
 @[simp] theorem fst_toProd (p : Sol4Zero) : (toProd p).1 = p.x := (rfl)
+
 @[simp] theorem fst_snd_toProd (p : Sol4Zero) : (toProd p).2.1 = p.y := (rfl)
+
 @[simp] theorem fst_snd_snd_toProd (p : Sol4Zero) : (toProd p).2.2.1 = p.z := (rfl)
+
 @[simp] theorem snd_snd_snd_toProd (p : Sol4Zero) : (toProd p).2.2.2 = p.t := (rfl)
 
 /-- A point of `Sol4Zero` is determined by its four coordinates. -/
@@ -126,6 +140,7 @@ theorem mk_x_y_z_t (p : Sol4Zero) : mk p.x p.y p.z p.t = p := (rfl)
   contMDiff_invFun := contMDiff_id
 
 @[simp] theorem coe_toProdDiffeomorph : ⇑toProdDiffeomorph = toProd := (rfl)
+
 @[simp] theorem coe_toProdDiffeomorph_symm : ⇑toProdDiffeomorph.symm = toProd.symm := (rfl)
 
 /-! ### The solvable Lie group structure and faithful matrix representation -/
@@ -141,16 +156,27 @@ instance : Inv Sol4Zero :=
   ⟨fun p ↦ mk (-(exp (-p.t) * p.x)) (-(exp (-p.t) * p.y)) (-(exp (2 * p.t) * p.z)) (-p.t)⟩
 
 @[simp] theorem x_mul (p q : Sol4Zero) : (p * q).x = p.x + exp p.t * q.x := (rfl)
+
 @[simp] theorem y_mul (p q : Sol4Zero) : (p * q).y = p.y + exp p.t * q.y := (rfl)
+
 @[simp] theorem z_mul (p q : Sol4Zero) : (p * q).z = p.z + exp (-2 * p.t) * q.z := (rfl)
+
 @[simp] theorem t_mul (p q : Sol4Zero) : (p * q).t = p.t + q.t := (rfl)
+
 @[simp] theorem x_one : (1 : Sol4Zero).x = 0 := (rfl)
+
 @[simp] theorem y_one : (1 : Sol4Zero).y = 0 := (rfl)
+
 @[simp] theorem z_one : (1 : Sol4Zero).z = 0 := (rfl)
+
 @[simp] theorem t_one : (1 : Sol4Zero).t = 0 := (rfl)
+
 @[simp] theorem x_inv (p : Sol4Zero) : p⁻¹.x = -(exp (-p.t) * p.x) := (rfl)
+
 @[simp] theorem y_inv (p : Sol4Zero) : p⁻¹.y = -(exp (-p.t) * p.y) := (rfl)
+
 @[simp] theorem z_inv (p : Sol4Zero) : p⁻¹.z = -(exp (2 * p.t) * p.z) := (rfl)
+
 @[simp] theorem t_inv (p : Sol4Zero) : p⁻¹.t = -p.t := (rfl)
 
 private theorem exp_neg_sub (a b : ℝ) : exp (-a - b) = exp (-a) * exp (-b) := by
@@ -361,8 +387,11 @@ theorem mlieBracket_constantField (u v : P4) (p : Sol4Zero) :
 @[expose] def eFrame : Fin 4 → Π p : Sol4Zero, TangentSpace J4 p := ![e1, e2, e3, e4]
 
 @[simp] theorem eFrame_zero : eFrame 0 = e1 := (rfl)
+
 @[simp] theorem eFrame_one : eFrame 1 = e2 := (rfl)
+
 @[simp] theorem eFrame_two : eFrame 2 = e3 := (rfl)
+
 @[simp] theorem eFrame_three : eFrame 3 = e4 := (rfl)
 
 /-- At every point `p : Sol4Zero`, `(e₁(p), e₂(p), e₃(p), e₄(p))` is an orthonormal family. -/

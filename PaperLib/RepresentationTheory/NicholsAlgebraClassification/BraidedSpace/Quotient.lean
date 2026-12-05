@@ -51,11 +51,14 @@ variable [AddCommGroup U] [Module K U] [BraidedVectorSpace K U]
 /-- Ring structure on `BraidedNicholsAlgebra K V`. -/
 noncomputable instance instRing : Ring (BraidedNicholsAlgebra K V) :=
   Ideal.Quotient.ring (braidedNicholsIdeal K V)
+
 /-- `K`-algebra structure on `BraidedNicholsAlgebra K V`. -/
 noncomputable instance instAlgebra : Algebra K (BraidedNicholsAlgebra K V) :=
   Ideal.Quotient.algebra K
+
 /-- `Inhabited` instance on `BraidedNicholsAlgebra K V`. -/
 noncomputable instance instInhabited : Inhabited (BraidedNicholsAlgebra K V) := ⟨0⟩
+
 /-- `BraidedNicholsAlgebra K V` is nontrivial over every field `K`. -/
 instance instNontrivial : Nontrivial (BraidedNicholsAlgebra K V) := by
   change Nontrivial (TensorAlgebra K V ⧸ braidedNicholsIdeal K V)
@@ -69,15 +72,20 @@ variable (K V) in
 /-- Canonical surjective `K`-algebra quotient map `T(V) →ₐ[K] BraidedNicholsAlgebra K V`. -/
 noncomputable def mk : TensorAlgebra K V →ₐ[K] BraidedNicholsAlgebra K V :=
   Ideal.Quotient.mkₐ K (braidedNicholsIdeal K V)
+
 theorem mk_def : mk K V = Ideal.Quotient.mkₐ K (braidedNicholsIdeal K V) := rfl
+
 /-- The canonical quotient morphism `BraidedNicholsAlgebra.mk K V` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk K V) :=
   Ideal.Quotient.mkₐ_surjective K (braidedNicholsIdeal K V)
+
 @[simp, grind =] theorem mk_eq_zero_iff {u : TensorAlgebra K V} :
     mk K V u = 0 ↔ u ∈ braidedNicholsRadical K V := Ideal.Quotient.eq_zero_iff_mem
+
 theorem mk_eq_mk_iff {u v : TensorAlgebra K V} :
     mk K V u = mk K V v ↔ u - v ∈ braidedNicholsRadical K V :=
   Ideal.Quotient.mk_eq_mk_iff_sub_mem u v
+
 @[ext] theorem algHom_ext {A : Type*} [Semiring A] [Algebra K A]
     {f g : BraidedNicholsAlgebra K V →ₐ[K] A} (h : f.comp (mk K V) = g.comp (mk K V)) : f = g :=
   Ideal.Quotient.algHom_ext _ h
@@ -86,8 +94,11 @@ variable (K V) in
 /-- Canonical `K`-linear embedding of degree-`1` generators `V →ₗ[K] BraidedNicholsAlgebra K V`. -/
 noncomputable def ι : V →ₗ[K] BraidedNicholsAlgebra K V :=
   (mk K V).toLinearMap.comp (TensorAlgebra.ι K)
+
 theorem ι_def : ι K V = (mk K V).toLinearMap.comp (TensorAlgebra.ι K) := rfl
+
 @[simp, grind =] theorem mk_ι (v : V) : mk K V (TensorAlgebra.ι K v) = ι K V v := rfl
+
 /-- The generator embedding `BraidedNicholsAlgebra.ι K V` is injective. -/
 theorem ι_injective : Function.Injective (ι K V) := by
   rw [injective_iff_map_eq_zero]; intro v hv
@@ -102,14 +113,18 @@ variable {A : Type*} [Semiring A] [Algebra K A]
 noncomputable def lift (f : TensorAlgebra K V →ₐ[K] A)
     (hf : ∀ u ∈ braidedNicholsRadical K V, f u = 0) : BraidedNicholsAlgebra K V →ₐ[K] A :=
   Ideal.Quotient.liftₐ (braidedNicholsIdeal K V) f hf
+
 theorem lift_def (f : TensorAlgebra K V →ₐ[K] A) (hf : ∀ u ∈ braidedNicholsRadical K V, f u = 0) :
     lift f hf = Ideal.Quotient.liftₐ (braidedNicholsIdeal K V) f hf := rfl
+
 @[simp, grind =] theorem lift_mk (f : TensorAlgebra K V →ₐ[K] A)
     (hf : ∀ u ∈ braidedNicholsRadical K V, f u = 0) (u : TensorAlgebra K V) :
     lift f hf (mk K V u) = f u := rfl
+
 @[simp, grind =] theorem lift_ι (f : TensorAlgebra K V →ₐ[K] A)
     (hf : ∀ u ∈ braidedNicholsRadical K V, f u = 0) (v : V) :
     lift f hf (ι K V v) = f (TensorAlgebra.ι K v) := rfl
+
 /-- Uniqueness of `BraidedNicholsAlgebra.lift`. -/
 theorem lift_unique (f : TensorAlgebra K V →ₐ[K] A) (hf : ∀ u ∈ braidedNicholsRadical K V, f u = 0)
     (g : BraidedNicholsAlgebra K V →ₐ[K] A) (hg : g.comp (mk K V) = f) : g = lift f hf := by
@@ -120,14 +135,18 @@ variable (K V) in
 /-- Augmentation counit `BraidedNicholsAlgebra K V →ₐ[K] K`. -/
 noncomputable def counit : BraidedNicholsAlgebra K V →ₐ[K] K :=
   lift TensorAlgebra.algebraMapInv fun _ hu ↦ algebraMapInv_eq_zero_of_mem_braidedNicholsRadical hu
+
 theorem counit_def : counit K V = lift TensorAlgebra.algebraMapInv
     (fun _ hu ↦ algebraMapInv_eq_zero_of_mem_braidedNicholsRadical hu) := rfl
+
 @[simp, grind =] theorem counit_mk (u : TensorAlgebra K V) :
     counit K V (mk K V u) = TensorAlgebra.algebraMapInv u := rfl
+
 /-- `BraidedNicholsAlgebra.counit K V` is left inverse to `algebraMap K`. -/
 @[grind =] theorem counit_algebraMap (r : K) :
     counit K V (algebraMap K (BraidedNicholsAlgebra K V) r) = r := by
   rw [← AlgHom.commutes (mk K V), counit_mk, TensorAlgebra.algebraMap_leftInverse]
+
 @[simp, grind =] theorem counit_ι (v : V) : counit K V (ι K V v) = 0 := by
   rw [← mk_ι, counit_mk]; simp [TensorAlgebra.algebraMapInv]
 
@@ -185,16 +204,21 @@ noncomputable def map {f : V →ₗ[K] W} (hf : IsBraidedLinearMap K f) :
     BraidedNicholsAlgebra K V →ₐ[K] BraidedNicholsAlgebra K W :=
   lift ((mk K W).comp (TensorAlgebra.map f)) fun _ hu ↦
     mk_eq_zero_iff.mpr (tensorMap_mem_braidedNicholsRadical hf hu)
+
 theorem map_def {f : V →ₗ[K] W} (hf : IsBraidedLinearMap K f) :
     map hf = lift ((mk K W).comp (TensorAlgebra.map f))
       (fun _ hu ↦ mk_eq_zero_iff.mpr (tensorMap_mem_braidedNicholsRadical hf hu)) := rfl
+
 @[simp, grind =] theorem map_mk {f : V →ₗ[K] W} (hf : IsBraidedLinearMap K f)
     (u : TensorAlgebra K V) : map hf (mk K V u) = mk K W (TensorAlgebra.map f u) := rfl
+
 @[simp, grind =] theorem map_ι {f : V →ₗ[K] W} (hf : IsBraidedLinearMap K f) (v : V) :
     map hf (ι K V v) = ι K W (f v) := by rw [← mk_ι, map_mk, TensorAlgebra.map_apply_ι, mk_ι]
+
 @[simp] theorem map_id :
     map (IsBraidedLinearMap.id (K := K) (V := V)) = AlgHom.id K (BraidedNicholsAlgebra K V) := by
   apply algHom_ext; ext _; simp
+
 /-- Functoriality of `BraidedNicholsAlgebra.map` with respect to composition. -/
 theorem map_comp {g : W →ₗ[K] U} {f : V →ₗ[K] W}
     (hg : IsBraidedLinearMap K g) (hf : IsBraidedLinearMap K f) :
@@ -225,8 +249,10 @@ noncomputable def mapEquiv (e : V ≃ₗ[K] W) (he : IsBraidedLinearMap K e.toLi
     BraidedNicholsAlgebra K V ≃ₐ[K] BraidedNicholsAlgebra K W :=
   AlgEquiv.ofAlgHom (map he) (map he.symm)
     (by apply algHom_ext; ext _; simp) (by apply algHom_ext; ext _; simp)
+
 @[simp, grind =] theorem mapEquiv_apply (e : V ≃ₗ[K] W) (he : IsBraidedLinearMap K e.toLinearMap)
     (x : BraidedNicholsAlgebra K V) : mapEquiv e he x = map he x := rfl
+
 @[simp, grind =] theorem mapEquiv_symm_apply (e : V ≃ₗ[K] W)
     (he : IsBraidedLinearMap K e.toLinearMap) (y : BraidedNicholsAlgebra K W) :
     (mapEquiv e he).symm y = map he.symm y := rfl

@@ -46,21 +46,27 @@ open scoped ContDiff Topology
 /-- Closed `ℓ^∞` state thickening `{w | ∃ z ∈ K₀, ‖w - z‖ ≤ ρ}` of `K₀ ⊆ Fin n → ℝ`. -/
 def thickenedCompact {n : ℕ} (K₀ : Set (Fin n → ℝ)) (ρ : ℝ) : Set (Fin n → ℝ) :=
   {w | ∃ z ∈ K₀, ‖w - z‖ ≤ ρ}
+
 /-- Defining equation for `thickenedCompact`. -/
 theorem thickenedCompact_def {n : ℕ} (K₀ : Set (Fin n → ℝ)) (ρ : ℝ) :
     thickenedCompact K₀ ρ = {w | ∃ z ∈ K₀, ‖w - z‖ ≤ ρ} := by rfl
+
 @[simp, grind =] theorem mem_thickenedCompact {n : ℕ} {K₀ : Set (Fin n → ℝ)} {ρ : ℝ}
     {w : Fin n → ℝ} : w ∈ thickenedCompact K₀ ρ ↔ ∃ z ∈ K₀, ‖w - z‖ ≤ ρ := by rfl
+
 /-- When `0 ≤ ρ`, `K₀` is contained in `thickenedCompact K₀ ρ`. -/
 theorem subset_thickenedCompact {n : ℕ} {K₀ : Set (Fin n → ℝ)} {ρ : ℝ} (hρ : 0 ≤ ρ) :
     K₀ ⊆ thickenedCompact K₀ ρ := fun z hz ↦ ⟨z, hz, by simpa using hρ⟩
+
 /-- Every closed ball of radius `ρ` centered in `K₀` lies in `thickenedCompact K₀ ρ`. -/
 theorem closedBall_subset_thickenedCompact {n : ℕ} {K₀ : Set (Fin n → ℝ)} {ρ : ℝ}
     {z : Fin n → ℝ} (hz : z ∈ K₀) : Metric.closedBall z ρ ⊆ thickenedCompact K₀ ρ := fun w hw ↦
   ⟨z, hz, by rwa [mem_closedBall, dist_eq_norm] at hw⟩
+
 /-- Monotonicity of `thickenedCompact` in the radius `ρ`. -/
 theorem thickenedCompact_mono_radius {n : ℕ} {K₀ : Set (Fin n → ℝ)} {ρ₁ ρ₂ : ℝ} (hρ : ρ₁ ≤ ρ₂) :
     thickenedCompact K₀ ρ₁ ⊆ thickenedCompact K₀ ρ₂ := fun _ ⟨z, hz, hw⟩ ↦ ⟨z, hz, hw.trans hρ⟩
+
 /-- Compactness of `thickenedCompact K₀ ρ` whenever `K₀` is compact. -/
 theorem isCompact_thickenedCompact {n : ℕ} {K₀ : Set (Fin n → ℝ)} (hK₀ : IsCompact K₀) (ρ : ℝ) :
     IsCompact (thickenedCompact K₀ ρ) := by
@@ -75,6 +81,7 @@ theorem isCompact_thickenedCompact {n : ℕ} {K₀ : Set (Fin n → ℝ)} (hK₀
       exact ⟨fun ⟨z, hz, hw⟩ ↦ ⟨z, w - z, ⟨hz, hw⟩, add_sub_cancel _ _⟩,
         fun ⟨z, v, ⟨hz, hv⟩, hw⟩ ↦ ⟨z, hz, by simpa [← hw] using hv⟩⟩
     rw [hEq]; exact (hK₀.prod (isCompact_closedBall 0 ρ)).image continuous_add
+
 /-- Inside an open state set `U`, any compact `K₀ ⊆ U` admits a positive thickening in `U`. -/
 theorem exists_thickenedCompact_subset {n : ℕ} {U K₀ : Set (Fin n → ℝ)} (hU : IsOpen U)
     (hK₀ : IsCompact K₀) (hsub : K₀ ⊆ U) : ∃ ρ > 0, thickenedCompact K₀ ρ ⊆ U := by
@@ -107,6 +114,7 @@ def HasUniformDiagC1Bounds {n : ℕ} (U K : Set (Fin n → ℝ)) (t₀ Tmax : �
       |lam t x w i| ≤ Mlam ∧ |deriv (fun y ↦ lam t y w i) x| ≤ Llam_x ∧
       ‖fderiv ℝ (fun z ↦ lam t x z i) w‖ ≤ Llam_w ∧ |g t x w i| ≤ Mg ∧
       |deriv (fun y ↦ g t y w i) x| ≤ Lg_x ∧ ‖fderiv ℝ (fun z ↦ g t x z i) w‖ ≤ Lg_w
+
 /-- Defining equation for `HasUniformDiagC1Bounds`. -/
 theorem hasUniformDiagC1Bounds_def {n : ℕ} (U K : Set (Fin n → ℝ)) (t₀ Tmax : ℝ)
     (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)) (Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ) :
@@ -131,6 +139,7 @@ theorem hasUniformDiagC1Bounds_def {n : ℕ} (U K : Set (Fin n → ℝ)) (t₀ T
           |lam t x w i| ≤ Mlam ∧ |deriv (fun y ↦ lam t y w i) x| ≤ Llam_x ∧
           ‖fderiv ℝ (fun z ↦ lam t x z i) w‖ ≤ Llam_w ∧ |g t x w i| ≤ Mg ∧
           |deriv (fun y ↦ g t y w i) x| ≤ Lg_x ∧ ‖fderiv ℝ (fun z ↦ g t x z i) w‖ ≤ Lg_w) := by rfl
+
 @[simp, grind =] theorem hasUniformDiagC1Bounds_iff {n : ℕ} {U K : Set (Fin n → ℝ)}
     {t₀ Tmax : ℝ} {lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)}
     {Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ} :
@@ -171,6 +180,7 @@ theorem HasUniformDiagC1Bounds.mono_slab
     fun i ↦ ⟨(hb.2.2.2.2.1 i).1.mono hprod, (hb.2.2.2.2.1 i).2.1.mono hprod,
       (hb.2.2.2.2.1 i).2.2.1.mono hprod, (hb.2.2.2.2.1 i).2.2.2.mono hprod⟩,
     fun t ht x w hw i ↦ hb.2.2.2.2.2 t (hsub ht) x w hw i⟩
+
 /-- Restriction of `HasUniformDiagC1Bounds` to a smaller state set `K' ⊆ K`. -/
 theorem HasUniformDiagC1Bounds.mono_compact
     (hb : HasUniformDiagC1Bounds U K t₀ Tmax lam g Mlam Llam_x Llam_w Mg Lg_x Lg_w) (hK' : K' ⊆ K) :
@@ -183,12 +193,14 @@ private lemma hasFDerivAt_on_open_state {F : ℝ × (Fin n → ℝ) → ℝ} (hU
     HasFDerivAt F (fderiv ℝ F (x, w)) (x, w) :=
   ((hF.differentiableOn one_ne_zero (x, w) ⟨mem_univ x, hw⟩).differentiableAt
     ((isOpen_univ.prod hU).mem_nhds ⟨mem_univ x, hw⟩)).hasFDerivAt
+
 private lemma hasDerivAt_space_of_contDiffOn {F : ℝ → (Fin n → ℝ) → ℝ} (hU : IsOpen U)
     (hF : ContDiffOn ℝ 1 (fun p : ℝ × (Fin n → ℝ) ↦ F p.1 p.2) (univ ×ˢ U)) (x : ℝ)
     {w : Fin n → ℝ} (hw : w ∈ U) : HasDerivAt (fun y ↦ F y w) (deriv (fun y ↦ F y w) x) x := by
   have hd := (hasFDerivAt_on_open_state hU hF x hw).comp_hasDerivAt x
     ((hasDerivAt_id' x).prodMk (hasDerivAt_const x w))
   exact hd.differentiableAt.hasDerivAt
+
 private lemma hasFDerivAt_state_of_contDiffOn {F : ℝ → (Fin n → ℝ) → ℝ} (hU : IsOpen U)
     (hF : ContDiffOn ℝ 1 (fun p : ℝ × (Fin n → ℝ) ↦ F p.1 p.2) (univ ×ˢ U)) (x : ℝ)
     {w : Fin n → ℝ} (hw : w ∈ U) :
@@ -196,6 +208,7 @@ private lemma hasFDerivAt_state_of_contDiffOn {F : ℝ → (Fin n → ℝ) → �
   have hd := (hasFDerivAt_on_open_state hU hF x hw).comp w
     ((hasFDerivAt_const x w).prodMk (hasFDerivAt_id w))
   exact hd.differentiableAt.hasFDerivAt
+
 private lemma hasDerivAt_comp_state {F : ℝ → (Fin n → ℝ) → ℝ} (hU : IsOpen U)
     (hF : ContDiffOn ℝ 1 (fun p : ℝ × (Fin n → ℝ) ↦ F p.1 p.2) (univ ×ˢ U))
     {v : ℝ → (Fin n → ℝ)} {w' : Fin n → ℝ} {x : ℝ} (hv : v x ∈ U) (hp : HasDerivAt v w' x) :
@@ -242,6 +255,7 @@ theorem HasUniformDiagC1Bounds.abs_lam_sub_le_space
       (hb.2.2.2.1 t ht i).1 y (hKU hw)).hasDerivWithinAt)
     (fun y _ ↦ by simpa only [Real.norm_eq_abs] using (hb.2.2.2.2.2 t ht y w hw i).2.1)
     (mem_univ x₂) (mem_univ x₁)
+
 /-- Spatial mean-value Lipschitz estimate for `g` at any state `w ∈ K ⊆ U` (`IsOpen U`). -/
 theorem HasUniformDiagC1Bounds.abs_g_sub_le_space
     (hb : HasUniformDiagC1Bounds U K t₀ Tmax lam g Mlam Llam_x Llam_w Mg Lg_x Lg_w)
@@ -252,6 +266,7 @@ theorem HasUniformDiagC1Bounds.abs_g_sub_le_space
       (hb.2.2.2.1 t ht i).2 y (hKU hw)).hasDerivWithinAt)
     (fun y _ ↦ by simpa only [Real.norm_eq_abs] using (hb.2.2.2.2.2 t ht y w hw i).2.2.2.2.1)
     (mem_univ x₂) (mem_univ x₁)
+
 /-- Convex-set state mean-value Lipschitz estimate for `lam` on any convex `C ⊆ K` (`K ⊆ U`,
 `IsOpen U`), avoiding any convexity assumption on `K` itself. -/
 theorem HasUniformDiagC1Bounds.abs_lam_sub_le_state
@@ -264,6 +279,7 @@ theorem HasUniformDiagC1Bounds.abs_lam_sub_le_state
     (fun z hz ↦ (hasFDerivAt_state_of_contDiffOn (F := fun y z ↦ lam t y z i) hU
       (hb.2.2.2.1 t ht i).1 x (hKU (hCK hz))).hasFDerivWithinAt)
     (fun z hz ↦ (hb.2.2.2.2.2 t ht x z (hCK hz) i).2.2.1) hw₂ hw₁
+
 /-- Convex-set state mean-value Lipschitz estimate for `g` on any convex `C ⊆ K` (`K ⊆ U`,
 `IsOpen U`), avoiding any convexity assumption on `K` itself. -/
 theorem HasUniformDiagC1Bounds.abs_g_sub_le_state

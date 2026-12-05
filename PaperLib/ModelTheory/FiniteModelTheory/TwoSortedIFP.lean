@@ -51,20 +51,17 @@ fixed points iterate from `∅` via `R ↦ R ∪ F(R)` and stabilize within `|A^
 * `PaperLib.FiniteModelTheory.LogicExt`, `PaperLib.FiniteModelTheory.Formula`,
   `PaperLib.FiniteModelTheory.Formula.Realize`: syntax and semantics of `FPC`, `FP + rk`, and
   `FP + ord`.
-* `PaperLib.FiniteModelTheory.Definable`: compositional uniform formula synthesis interface.
-* `PaperLib.FiniteModelTheory.Query`, `PaperLib.FiniteModelTheory.LogicExt.Canonizes`: queries,
-  expressive-power comparison, and definable canonization.
 
 ## Main results
 
-* `PaperLib.FiniteModelTheory.factorial_card_tuple_lt_two_pow`: bit-length bound showing every
-  bit of `|G|` for `G ≤ Sym(A^T)` is addressed by `2 * |T|` numerical coordinates.
-* `PaperLib.FiniteModelTheory.ifpOp_stabilizes`: inflationary fixed points stabilize by the
-  cardinality of the tuple space.
+* `PaperLib.FiniteModelTheory.card_subgroup_perm_tuple_lt_two_pow`: bit-length bound showing
+  every bit of `|G|` for `G ≤ Sym(A^e × (A^≤)^n)` is addressed by `2 * (e + n)` numerical
+  coordinates.
+* `PaperLib.FiniteModelTheory.ifpStep_stabilizes`: inflationary fixed points stabilize by the
+  cardinality of the underlying finite type.
 * `PaperLib.FiniteModelTheory.Formula.realize_relabel`,
-  `PaperLib.FiniteModelTheory.Formula.realize_substRel`,
-  `PaperLib.FiniteModelTheory.Formula.realize_iso`: capture-avoiding variable relabeling,
-  relation-variable substitution, and isomorphism invariance.
+  `PaperLib.FiniteModelTheory.Formula.realize_iso`: capture-avoiding variable relabeling and
+  isomorphism invariance.
 
 ## References
 

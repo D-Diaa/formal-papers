@@ -1140,6 +1140,7 @@ end JointHullHomeomorphism
 section Witnesses
 
 private def witnessBlockA (k : ℕ) : ℤ := 10 * ((k : ℤ) + 1) ^ 2
+
 private def witnessBlockB (k : ℕ) : ℤ := 10 * ((k : ℤ) + 1) ^ 2 + 5 * ((k : ℤ) + 1)
 
 private noncomputable def witnessPhi1Fun (n : ℤ) : ℝ := by

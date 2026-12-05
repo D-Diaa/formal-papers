@@ -116,11 +116,14 @@ end Definitions
 section FactorizedDensity
 
 private def unitBox (a b : ℝ) (d : ℕ) : Set (Fin d → ℝ) := univ.pi fun _ ↦ Ico a b
+
 private lemma measurableSet_unitBox (a b : ℝ) (d : ℕ) : MeasurableSet (unitBox a b d) :=
   MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico
+
 private lemma volume_unitBox {a b : ℝ} (hab : a ≤ b) (d : ℕ) :
     volume (unitBox a b d) = ENNReal.ofReal ((b - a) ^ d) := by
   rw [unitBox, Real.volume_pi_Ico]; simp [ENNReal.ofReal_pow (sub_nonneg.mpr hab)]
+
 private lemma volume_prod₃ {𝒳 𝒴 𝒵 : Type*} [MeasureSpace 𝒳] [MeasureSpace 𝒴] [MeasureSpace 𝒵]
     [SigmaFinite (volume : Measure 𝒴)] [SigmaFinite (volume : Measure 𝒵)]
     (S : Set 𝒳) (T : Set 𝒴) (U : Set 𝒵) :
@@ -274,8 +277,10 @@ end FactorizedDensity
 section CheckerboardWitnesses
 
 private abbrev CheckerSpace (dZ : ℕ) := (Fin 1 → ℝ) × (Fin 1 → ℝ) × (Fin dZ → ℝ)
+
 private lemma disjoint_halfBoxes : Disjoint (unitBox 0 (1 / 2) 1) (unitBox (1 / 2) 1 1) :=
   Set.disjoint_left.mpr fun _ h1 h2 ↦ by linarith [(h1 0 (mem_univ _)).2, (h2 0 (mem_univ _)).1]
+
 private def checkerLaw (dZ : ℕ) : Measure (CheckerSpace dZ) :=
   volume.withDensity (((unitBox 0 (1 / 2) 1 ×ˢ unitBox 0 (1 / 2) 1 ×ˢ unitBox 0 1 dZ) ∪
     (unitBox (1 / 2) 1 1 ×ˢ unitBox (1 / 2) 1 1 ×ˢ unitBox 0 1 dZ)).indicator fun _ ↦ (2 : ℝ≥0∞))

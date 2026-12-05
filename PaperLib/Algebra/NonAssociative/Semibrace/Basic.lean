@@ -74,7 +74,9 @@ variable {B : Type*} [Add B] [Group B]
 
 /-- Left translation action map `λ_a(b) = a * (a⁻¹ + b)` of a left cancellative semibrace. -/
 @[expose] def lambdaFun (a b : B) : B := a * (a⁻¹ + b)
+
 theorem lambdaFun_def (a : B) : lambdaFun a = fun b ↦ a * (a⁻¹ + b) := rfl
+
 @[simp, grind =] theorem lambdaFun_apply (a b : B) : lambdaFun a b = a * (a⁻¹ + b) := rfl
 
 end Ops
@@ -86,18 +88,23 @@ variable {B : Type*} [AddSemigroup B] [IsLeftCancelAdd B] [Group B] [LeftCancelS
 @[simp, grind =] theorem one_add (c : B) : (1 : B) + c = c := by
   have h := mul_add (1 : B) 1 c; rw [one_mul, mul_one, inv_one, one_mul] at h
   exact add_left_cancel h.symm
+
 /-- The multiplicative identity `1` of a left cancellative semibrace is additively idempotent. -/
 theorem isAddIdempotentElem_one : IsAddIdempotentElem (1 : B) := one_add (1 : B)
+
 /-- `Fact` instance witnessing that `(1 : B)` is additively idempotent, enabling automatic
 `AddGroup` synthesis on `AddRightGroup.groupPart (1 : B)`. -/
 local instance instFactIsAddIdempotentElemOne : Fact (IsAddIdempotentElem (1 : B)) :=
   ⟨isAddIdempotentElem_one⟩
+
 /-- Fundamental additive-multiplicative relation `a + λ_a(c) = a * c` in a left cancellative
 semibrace. -/
 @[grind =] theorem add_lambdaFun (a c : B) : a + lambdaFun a c = a * c := by
   have h := mul_add a 1 c; rw [one_add, mul_one] at h; exact h.symm
+
 /-- Companion form `a * c = a + λ_a(c)` of `PaperLib.LeftCancelSemibrace.add_lambdaFun`. -/
 theorem mul_eq_add_lambdaFun (a c : B) : a * c = a + lambdaFun a c := (add_lambdaFun a c).symm
+
 /-- For every `a : B`, `PaperLib.LeftCancelSemibrace.lambdaFun a` preserves addition:
 `λ_a(x + y) = λ_a(x) + λ_a(y)`. -/
 @[grind =] theorem lambdaFun_add (a x y : B) :
@@ -107,9 +114,11 @@ theorem mul_eq_add_lambdaFun (a c : B) : a * c = a + lambdaFun a c := (add_lambd
     _ = a * ((a⁻¹ + x) + y) := by rw [← add_assoc]
     _ = a * (a⁻¹ + x) + a * (a⁻¹ + y) := mul_add a (a⁻¹ + x) y
     _ = lambdaFun a x + lambdaFun a y := rfl
+
 /-- At `1 : B`, `PaperLib.LeftCancelSemibrace.lambdaFun 1` is the identity map. -/
 @[grind =] theorem lambdaFun_one (b : B) : lambdaFun 1 b = b := by
   rw [lambdaFun_apply, inv_one, one_mul, one_add]
+
 /-- Multiplicative action law `λ_{a * b}(c) = λ_a(λ_b(c))` for
 `PaperLib.LeftCancelSemibrace.lambdaFun`. -/
 @[grind =] theorem lambdaFun_mul (a b c : B) :
@@ -136,29 +145,36 @@ instance (priority := 100) toAddRightGroup : AddRightGroup B where
   addLdiv_add_cancel a d := add_left_cancel (a := a)
     (by rw [LeftCancelSemibrace.addLdiv_eq, ← lambdaFun_apply, add_lambdaFun, mul_inv_cancel_left])
   nonempty' := ⟨1⟩
+
 /-- Expression of `AddRightGroup.addLdiv` via `PaperLib.LeftCancelSemibrace.lambdaFun`:
 `addLdiv a d = λ_a(a⁻¹ * d)`. -/
 theorem addLdiv_eq_lambdaFun (a d : B) : AddRightGroup.addLdiv a d = lambdaFun a (a⁻¹ * d) :=
   LeftCancelSemibrace.addLdiv_eq a d
+
 /-- Expression of `PaperLib.LeftCancelSemibrace.lambdaFun` via `AddRightGroup.addLdiv`:
 `λ_a(b) = addLdiv a (a * b)`. -/
 theorem lambdaFun_eq_addLdiv (a b : B) : lambdaFun a b = AddRightGroup.addLdiv a (a * b) :=
   AddRightGroup.eq_addLdiv_iff.mpr (add_lambdaFun a b)
+
 /-- Division form `a * (b + c) = a * b + addLdiv a (a * c)` of the semibrace distributivity law. -/
 theorem mul_add_eq_addLdiv (a b c : B) :
     a * (b + c) = a * b + AddRightGroup.addLdiv a (a * c) := by
   rw [mul_add, ← lambdaFun_apply, lambdaFun_eq_addLdiv]
+
 /-- In a left cancellative semibrace, the canonical additive idempotent projection
 `AddRightGroup.idemProj a = addLdiv a a` equals `λ_a(1)`. -/
 theorem idemProj_eq_lambdaFun_one (a : B) : AddRightGroup.idemProj a = lambdaFun a 1 := by
   rw [AddRightGroup.idemProj_def, addLdiv_eq_lambdaFun, inv_mul_cancel]
+
 /-- For every `a : B`, `λ_a(1)` is additively idempotent. -/
 theorem isAddIdempotentElem_lambdaFun_one (a : B) : IsAddIdempotentElem (lambdaFun a 1) := by
   rw [← idemProj_eq_lambdaFun_one]; exact AddRightGroup.isAddIdempotentElem_idemProj a
+
 /-- Relative to the idempotent basepoint `1 : B`, `AddRightGroup.groupNeg 1 a` equals
 `λ_a(a⁻¹) = a * (a⁻¹ + a⁻¹)`. -/
 theorem groupNeg_one_eq (a : B) : AddRightGroup.groupNeg (1 : B) a = lambdaFun a a⁻¹ := by
   rw [AddRightGroup.groupNeg_def, addLdiv_eq_lambdaFun, mul_one]
+
 variable (B) in
 /-- Canonical additive decomposition `(B, +) ≃+ (B + 1) × E(B)` of a left cancellative semibrace
 into its additive subgroup `AddRightGroup.groupPart (1 : B)` and right-zero idempotent subsemigroup
@@ -174,32 +190,43 @@ into its additive subgroup `AddRightGroup.groupPart (1 : B)` and right-zero idem
   left_inv b := by rw [← lambdaFun_mul, inv_mul_cancel, lambdaFun_one]
   right_inv b := by rw [← lambdaFun_mul, mul_inv_cancel, lambdaFun_one]
   map_add' := lambdaFun_add a
+
 theorem lambdaAddAut_def (a : B) :
     lambdaAddAut a =
       { toFun := lambdaFun a, invFun := lambdaFun a⁻¹
         left_inv := fun b ↦ by rw [← lambdaFun_mul, inv_mul_cancel, lambdaFun_one]
         right_inv := fun b ↦ by rw [← lambdaFun_mul, mul_inv_cancel, lambdaFun_one]
         map_add' := lambdaFun_add a } := rfl
+
 @[simp, grind =] theorem lambdaAddAut_apply (a b : B) : lambdaAddAut a b = a * (a⁻¹ + b) := rfl
+
 @[simp, grind =] theorem lambdaAddAut_symm_apply (a b : B) :
     (lambdaAddAut a).symm b = a⁻¹ * (a + b) := by
   change lambdaFun a⁻¹ b = a⁻¹ * (a + b); rw [lambdaFun_apply, inv_inv]
+
 /-- Group homomorphism `λ : B →* Multiplicative (AddAut B)` sending `a : B` to the additive
 automorphism `PaperLib.LeftCancelSemibrace.lambdaAddAut a`. -/
 @[expose] def lambda : B →* Multiplicative (AddAut B) where
   toFun a := Multiplicative.ofAdd (lambdaAddAut a)
   map_one' := Multiplicative.toAdd.injective (AddEquiv.ext lambdaFun_one)
   map_mul' a b := Multiplicative.toAdd.injective (AddEquiv.ext (lambdaFun_mul a b))
+
 theorem lambda_def (a : B) : lambda a = Multiplicative.ofAdd (lambdaAddAut a) := rfl
+
 @[grind =] theorem toAdd_lambda (a : B) : (lambda a).toAdd = lambdaAddAut a := rfl
+
 @[simp, grind =] theorem lambda_apply (a b : B) : (lambda a).toAdd b = a * (a⁻¹ + b) := rfl
+
 /-- Group homomorphism `B →* Equiv.Perm B` sending `a : B` to the underlying permutation of
 `PaperLib.LeftCancelSemibrace.lambdaAddAut a`. -/
 @[expose] def lambdaPerm : B →* Equiv.Perm B where
   toFun a := (lambdaAddAut a).toEquiv
   map_one' := Equiv.ext lambdaFun_one; map_mul' a b := Equiv.ext (lambdaFun_mul a b)
+
 theorem lambdaPerm_def (a : B) : lambdaPerm a = (lambdaAddAut a).toEquiv := rfl
+
 @[simp, grind =] theorem lambdaPerm_apply (a b : B) : lambdaPerm a b = a * (a⁻¹ + b) := rfl
+
 @[simp, grind =] theorem lambdaPerm_symm_apply (a b : B) :
     (lambdaPerm a).symm b = a⁻¹ * (a + b) := lambdaAddAut_symm_apply a b
 
@@ -207,12 +234,16 @@ section
 omit [IsLeftCancelAdd B] [LeftCancelSemibrace B]
 /-- Right component map `ρ_b(a) = (λ_a(b))⁻¹ * a * b` of a left cancellative semibrace. -/
 @[expose] def rhoFun (b a : B) : B := (lambdaFun a b)⁻¹ * a * b
+
 theorem rhoFun_def (b : B) : rhoFun b = fun a ↦ (lambdaFun a b)⁻¹ * a * b := rfl
+
 @[grind =] theorem rhoFun_apply (b a : B) : rhoFun b a = (lambdaFun a b)⁻¹ * a * b := rfl
+
 /-- Associative grouping `ρ_b(a) = (λ_a(b))⁻¹ * (a * b)` for
 `PaperLib.LeftCancelSemibrace.rhoFun`. -/
 theorem rhoFun_eq_lambdaFun_inv_mul (a b : B) : rhoFun b a = (lambdaFun a b)⁻¹ * (a * b) := by
   rw [rhoFun_apply, mul_assoc]
+
 /-- Fundamental multiplicative factorization `λ_a(b) * ρ_b(a) = a * b`. -/
 theorem lambdaFun_mul_rhoFun (a b : B) : lambdaFun a b * rhoFun b a = a * b := by
   rw [rhoFun_eq_lambdaFun_inv_mul, mul_inv_cancel_left]
@@ -228,6 +259,7 @@ theorem lambdaFun_mul_right (a b c : B) :
     _ = lambdaFun a b + lambdaFun (lambdaFun a b) (lambdaFun (rhoFun b a) c) := by
       rw [lambdaFun_mul]
     _ = lambdaFun a b * lambdaFun (rhoFun b a) c := add_lambdaFun _ _
+
 /-- Semigroup anti-homomorphism law `ρ_{b * c}(a) = ρ_c(ρ_b(a))` for
 `PaperLib.LeftCancelSemibrace.rhoFun`. -/
 theorem rhoFun_mul (a b c : B) : rhoFun (b * c) a = rhoFun c (rhoFun b a) := by
@@ -247,6 +279,7 @@ end
 /-- The map `PaperLib.LeftCancelSemibrace.rhoFun 1` is idempotent: `ρ_1(ρ_1(a)) = ρ_1(a)`. -/
 @[simp, grind =] theorem rhoFun_one_idem (a : B) : rhoFun 1 (rhoFun 1 a) = rhoFun 1 a := by
   rw [← rhoFun_mul, mul_one]
+
 /-- `ρ_1(a) = a` holds for all `a : B` if and only if `1` is a right additive identity of `B`. -/
 theorem rhoFun_one_eq_self_iff : (∀ a : B, rhoFun 1 a = a) ↔ ∀ a : B, a + 1 = a := by
   refine ⟨fun h a ↦ ?_, fun h a ↦ ?_⟩
@@ -268,10 +301,13 @@ omit [IsLeftCancelAdd B] [LeftCancelSemibrace B]
 variable (B) in
 theorem toBraidSolution_def :
     toBraidSolution B = fun p ↦ (lambdaFun p.1 p.2, rhoFun p.2 p.1) := rfl
+
 @[simp, grind =] theorem toBraidSolution_apply (a b : B) :
     toBraidSolution B (a, b) = (lambdaFun a b, rhoFun b a) := rfl
+
 @[grind =] theorem ybeLeft_toBraidSolution (a : B) :
     _root_.YangBaxter.ybeLeft (toBraidSolution B) a = lambdaFun a := rfl
+
 @[grind =] theorem ybeRight_toBraidSolution (b : B) :
     _root_.YangBaxter.ybeRight (toBraidSolution B) b = rhoFun b := rfl
 end ToBraidSolutionLemmas
@@ -290,6 +326,7 @@ theorem isLeftNondegenerate_toBraidSolution :
     dsimp only; rw [← lambdaFun_mul, inv_mul_cancel, lambdaFun_one]
   right_inv b := AddRightGroup.ConjSpindle.ext <| by
     dsimp only; rw [← lambdaFun_mul, mul_inv_cancel, lambdaFun_one]
+
 theorem conjTwist_def (a : AddRightGroup.ConjSpindle B) :
     conjTwist a =
       { toFun := fun b ↦ .of (lambdaFun a.val b.val)
@@ -298,11 +335,14 @@ theorem conjTwist_def (a : AddRightGroup.ConjSpindle B) :
           dsimp only; rw [← lambdaFun_mul, inv_mul_cancel, lambdaFun_one]
         right_inv := fun b ↦ AddRightGroup.ConjSpindle.ext <| by
           dsimp only; rw [← lambdaFun_mul, mul_inv_cancel, lambdaFun_one] } := rfl
+
 @[simp, grind =] theorem conjTwist_apply_val (a b : AddRightGroup.ConjSpindle B) :
     (conjTwist a b).val = a.val * (a.val⁻¹ + b.val) := rfl
+
 @[simp, grind =] theorem conjTwist_symm_apply_val (a b : AddRightGroup.ConjSpindle B) :
     ((conjTwist a).symm b).val = a.val⁻¹ * (a.val + b.val) := by
   change (lambdaFun a.val⁻¹ b.val) = a.val⁻¹ * (a.val + b.val); rw [lambdaFun_apply, inv_inv]
+
 /-- Underlying value of `PaperLib.Shelf.twistRight` for `PaperLib.LeftCancelSemibrace.conjTwist`
 recovers `PaperLib.LeftCancelSemibrace.rhoFun`. -/
 theorem twistRight_conjTwist_val (b a : AddRightGroup.ConjSpindle B) :
@@ -311,6 +351,7 @@ theorem twistRight_conjTwist_val (b a : AddRightGroup.ConjSpindle B) :
   change lambdaFun u⁻¹ (AddRightGroup.addLdiv u (a.val + u)) = rhoFun b.val a.val
   rw [show a.val + u = a.val * b.val from add_lambdaFun a.val b.val, addLdiv_eq_lambdaFun,
     ← lambdaFun_mul, inv_mul_cancel, lambdaFun_one, rhoFun_eq_lambdaFun_inv_mul]
+
 /-- The map `PaperLib.LeftCancelSemibrace.conjTwist` is a Doikou--Rybołowicz--Stefanelli twist of
 the conjugation spindle `AddRightGroup.ConjSpindle B`. -/
 theorem isTwist_conjTwist :
@@ -327,6 +368,7 @@ theorem isTwist_conjTwist :
       lambdaFun (lambdaFun a.val b.val)
         (lambdaFun (Shelf.twistRight (AddRightGroup.ConjSpindle B) conjTwist b a).val z.val)
     rw [hrho, ← lambdaFun_mul, ← lambdaFun_mul_rhoFun, lambdaFun_mul]
+
 variable (B) in
 /-- Solution isomorphism identifying `PaperLib.LeftCancelSemibrace.toBraidSolution B` with the
 shelf-twist braiding `PaperLib.Shelf.twistBraiding (AddRightGroup.ConjSpindle B) conjTwist`. -/
@@ -336,12 +378,14 @@ shelf-twist braiding `PaperLib.Shelf.twistBraiding (AddRightGroup.ConjSpindle B)
   toEquiv := (AddRightGroup.ConjSpindle.equiv B).symm
   map_sol a b := Prod.ext rfl (AddRightGroup.ConjSpindle.ext (twistRight_conjTwist_val
     (.of b) (.of a)))
+
 /-- For every left cancellative semibrace `B`, `PaperLib.LeftCancelSemibrace.toBraidSolution B`
 satisfies the set-theoretic Yang--Baxter braid equation. -/
 theorem isYBESolution_toBraidSolution : _root_.YangBaxter.IsYBESolution (toBraidSolution B) :=
   (conjTwistSolEquiv B).isYBESolution_iff.mpr
     ((Shelf.isYBESolution_twistBraiding_iff (AddRightGroup.ConjSpindle B) conjTwist).mpr
       isTwist_conjTwist)
+
 /-- Finiteness of index and period for `PaperLib.LeftCancelSemibrace.toBraidSolution B` agrees with
 that of
 `prodSol (addConjBraiding (groupPart 1)) (rightZeroBraiding (idempotentsAddSubsemigroup B))`. -/
@@ -360,6 +404,7 @@ theorem hasFiniteIndexPeriod_toBraidSolution_iff :
   have h3 := YangBaxter.hasFiniteIndexPeriod_iff_of_conj
     (Equiv.prodCongr eSol.toEquiv eSol.toEquiv) fun ⟨x, y⟩ ↦ (eSol.map_sol x y).symm
   exact h1.trans (h2.trans h3)
+
 /-- Index identity relating `PaperLib.LeftCancelSemibrace.toBraidSolution B` to the product
 braiding on `AddRightGroup.groupPart (1 : B) × AddRightGroup.idempotentsAddSubsemigroup B`. -/
 theorem solIndex_toBraidSolution_eq :
@@ -371,6 +416,7 @@ theorem solIndex_toBraidSolution_eq :
   rw [YangBaxter.SolEquiv.solIndex_eq (conjTwistSolEquiv B), Shelf.solIndex_twistBraiding,
     YangBaxter.SolEquiv.solIndex_eq
       (AddRightGroup.ConjSpindle.derivedBraidingSolEquiv (1 : B))]
+
 /-- Period identity relating `PaperLib.LeftCancelSemibrace.toBraidSolution B` to the product
 braiding on `AddRightGroup.groupPart (1 : B) × AddRightGroup.idempotentsAddSubsemigroup B`. -/
 theorem solPeriod_toBraidSolution_eq :
@@ -382,6 +428,7 @@ theorem solPeriod_toBraidSolution_eq :
   rw [YangBaxter.SolEquiv.solPeriod_eq (conjTwistSolEquiv B), Shelf.solPeriod_twistBraiding,
     YangBaxter.SolEquiv.solPeriod_eq
       (AddRightGroup.ConjSpindle.derivedBraidingSolEquiv (1 : B))]
+
 /-- Order identity relating `PaperLib.LeftCancelSemibrace.toBraidSolution B` to the product
 braiding on `AddRightGroup.groupPart (1 : B) × AddRightGroup.idempotentsAddSubsemigroup B`. -/
 theorem solOrder_toBraidSolution_eq :
@@ -443,18 +490,21 @@ theorem SkewLeftBrace.toAddRightGroup_eq (A : Type*) [_root_.SkewLeftBrace A] :
 theorem LeftBrace.toAddRightGroup_eq (A : Type*) [_root_.LeftBrace A] :
     (@AddGroup.toAddRightGroup A _) =
       (@LeftCancelSemibrace.toAddRightGroup A _ AddRightGroup.instIsLeftCancelAdd _ _) := rfl
+
 /-- On any skew left brace `A`, `PaperLib.LeftCancelSemibrace.lambdaFun` agrees with
 `SkewLeftBrace.lambdaFun`. -/
 theorem SkewLeftBrace.leftCancelSemibrace_lambdaFun {A : Type*} [_root_.SkewLeftBrace A]
     (a b : A) : LeftCancelSemibrace.lambdaFun a b = _root_.SkewLeftBrace.lambdaFun a b := by
   rw [LeftCancelSemibrace.lambdaFun_apply, _root_.SkewLeftBrace.lambdaFun_apply,
     _root_.SkewLeftBrace.mul_add, mul_inv_cancel, _root_.SkewLeftBrace.one_eq_zero, zero_sub]
+
 /-- On any skew left brace `A`, `PaperLib.LeftCancelSemibrace.rhoFun` agrees with
 `SkewLeftBrace.rhoFun`. -/
 theorem SkewLeftBrace.leftCancelSemibrace_rhoFun {A : Type*} [_root_.SkewLeftBrace A] (b a : A) :
     LeftCancelSemibrace.rhoFun b a = _root_.SkewLeftBrace.rhoFun b a := by
   rw [LeftCancelSemibrace.rhoFun_apply, _root_.SkewLeftBrace.rhoFun_apply,
     SkewLeftBrace.leftCancelSemibrace_lambdaFun, _root_.SkewLeftBrace.lambdaFun_apply]
+
 /-- On any skew left brace `A`, `PaperLib.LeftCancelSemibrace.toBraidSolution A` agrees with
 `SkewLeftBrace.toBraidSolution A`. -/
 theorem SkewLeftBrace.leftCancelSemibrace_toBraidSolution (A : Type*) [_root_.SkewLeftBrace A] :
@@ -470,6 +520,7 @@ theorem one_eq_zero_of_semibrace {B : Type*} [AddGroup B] [Group B]
     (h : ∀ a b c : B, a * (b + c) = a * b + a * (a⁻¹ + c)) : (1 : B) = 0 := by
   have h1 := h 1 1 0; rw [add_zero, one_mul, inv_one, add_zero, one_mul] at h1
   exact (add_left_cancel (a := (1 : B)) (by rw [add_zero]; exact h1)).symm
+
 /-- Constructs a `SkewLeftBrace B` from `[AddGroup B]`, `[Group B]`, and the semibrace left
 distributivity law `a * (b + c) = a * b + a * (a⁻¹ + c)`. -/
 @[expose, instance_reducible] def toSkewLeftBraceOfAddGroup {B : Type*} [AddGroup B] [Group B]
@@ -480,6 +531,7 @@ distributivity law `a * (b + c) = a * b + a * (a⁻¹ + c)`. -/
       have hm := h a 1 c; rwa [h10, zero_add, ← h10, mul_one] at hm
     have hlam : a * (a⁻¹ + c) = -a + a * c := eq_neg_add_of_add_eq hac.symm
     rw [h a b c, hlam, sub_eq_add_neg, add_assoc]
+
 /-- On a type `B` carrying `[AddGroup B]` and `[Group B]`, the semibrace left distributivity law
 holds if and only if the skew left brace distributivity law holds. -/
 theorem semibrace_distrib_iff_skewBrace_distrib {B : Type*} [AddGroup B] [Group B] :
@@ -498,6 +550,7 @@ theorem idempotents_eq_singleton_iff_forall_isAddIdempotentElem :
   · have hm : e ∈ AddRightGroup.idempotents B := he; rwa [h, Set.mem_singleton_iff] at hm
   · rw [AddRightGroup.mem_idempotents_iff, Set.mem_singleton_iff]
     exact ⟨h e, fun h1 ↦ h1 ▸ isAddIdempotentElem_one⟩
+
 /-- In a left cancellative semibrace `B`, `AddRightGroup.idempotents B = {1}` iff `1` is a
 right additive identity (`∀ a : B, a + 1 = a`). -/
 theorem idempotents_eq_singleton_iff_add_one :
@@ -507,6 +560,7 @@ theorem idempotents_eq_singleton_iff_add_one :
   · have hi : AddRightGroup.idemProj a = 1 := h _ (AddRightGroup.isAddIdempotentElem_idemProj a)
     rw [← hi, AddRightGroup.add_idemProj]
   · have h1 := AddRightGroup.add_of_isAddIdempotentElem he (1 : B); rw [h e] at h1; exact h1
+
 /-- A left cancellative semibrace `B` admits an `AddGroup` structure extending its `AddSemigroup`
 if and only if `AddRightGroup.idempotents B = {1}`. -/
 theorem isAddGroup_iff_idempotents_eq_singleton :
@@ -517,6 +571,7 @@ theorem isAddGroup_iff_idempotents_eq_singleton :
   refine ⟨fun hsub e he ↦ ?_, fun h ↦ ⟨fun ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ ↦ Subtype.ext ?_⟩⟩
   · exact congrArg Subtype.val (hsub.elim ⟨e, he⟩ ⟨1, isAddIdempotentElem_one⟩)
   · exact (h e₁ he₁).trans (h e₂ he₂).symm
+
 /-- A left cancellative semibrace `B` admits an `AddGroup` structure extending its `AddSemigroup`
 if and only if every additive idempotent of `B` equals `1`. -/
 theorem isAddGroup_iff_forall_isAddIdempotentElem :
@@ -524,12 +579,14 @@ theorem isAddGroup_iff_forall_isAddIdempotentElem :
       ∀ e : B, IsAddIdempotentElem e → e = 1 :=
   isAddGroup_iff_idempotents_eq_singleton.trans
     idempotents_eq_singleton_iff_forall_isAddIdempotentElem
+
 /-- A left cancellative semibrace `B` admits an `AddGroup` structure extending its `AddSemigroup`
 if and only if `1` is a two-sided additive identity (`∀ a : B, a + 1 = a`). -/
 theorem isAddGroup_iff_add_one :
     (∃ inst : AddGroup B, inst.toAddSemigroup = ‹AddSemigroup B›) ↔
       ∀ a : B, a + 1 = a :=
   isAddGroup_iff_idempotents_eq_singleton.trans idempotents_eq_singleton_iff_add_one
+
 /-- A left cancellative semibrace `B` admits a `SkewLeftBrace` structure extending both its
 `AddSemigroup` and its `Group` if and only if `AddRightGroup.idempotents B = {1}`. -/
 theorem exists_skewLeftBrace_iff_idempotents_eq_singleton :
@@ -576,14 +633,18 @@ variable {B C D E : Type*}
 instance instFunLike : FunLike (LeftCancelSemibraceHom B C) B C where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
+
 /-- `AddHomClass` instance on `PaperLib.LeftCancelSemibraceHom B C`. -/
 instance instAddHomClass : AddHomClass (LeftCancelSemibraceHom B C) B C where
   map_add f := f.map_add'
+
 /-- `MonoidHomClass` instance on `PaperLib.LeftCancelSemibraceHom B C`. -/
 instance instMonoidHomClass : MonoidHomClass (LeftCancelSemibraceHom B C) B C where
   map_mul f := f.map_mul'; map_one f := f.map_one'
+
 @[simp, grind =] theorem toAddHom_apply (f : LeftCancelSemibraceHom B C) (x : B) :
     f.toAddHom x = f x := rfl
+
 @[simp, grind =] theorem toMonoidHom_apply (f : LeftCancelSemibraceHom B C) (x : B) :
     f.toMonoidHom x = f x := rfl
 
@@ -592,6 +653,7 @@ instance instMonoidHomClass : MonoidHomClass (LeftCancelSemibraceHom B C) B C wh
 @[expose] def mk' (f : B → C) (hadd : ∀ x y : B, f (x + y) = f x + f y)
     (hmul : ∀ x y : B, f (x * y) = f x * f y) : LeftCancelSemibraceHom B C where
   toFun := f; map_add' := hadd; map_one' := (MonoidHom.mk' f hmul).map_one; map_mul' := hmul
+
 @[simp, grind =] theorem mk'_apply (f : B → C) (hadd : ∀ x y : B, f (x + y) = f x + f y)
     (hmul : ∀ x y : B, f (x * y) = f x * f y) (x : B) : mk' f hadd hmul x = f x := rfl
 
@@ -599,10 +661,12 @@ variable (B) in
 /-- Identity semibrace homomorphism on `B`. -/
 @[expose] def id : LeftCancelSemibraceHom B B where
   toFun x := x; map_add' _ _ := rfl; map_one' := rfl; map_mul' _ _ := rfl
+
 variable (B) in
 theorem id_def : LeftCancelSemibraceHom.id B =
     { toFun := fun x ↦ x, map_add' := fun _ _ ↦ rfl, map_one' := rfl,
       map_mul' := fun _ _ ↦ rfl } := rfl
+
 @[simp, grind =] theorem id_apply (x : B) : LeftCancelSemibraceHom.id B x = x := rfl
 
 /-- Composition of semibrace homomorphisms `g : C → D` and `f : B → C`. -/
@@ -612,36 +676,45 @@ theorem id_def : LeftCancelSemibraceHom.id B =
   map_add' x y := by rw [map_add, map_add]
   map_one' := by rw [map_one, map_one]
   map_mul' x y := by rw [map_mul, map_mul]
+
 theorem comp_def (g : LeftCancelSemibraceHom C D) (f : LeftCancelSemibraceHom B C) :
     g.comp f =
       { toFun := fun x ↦ g (f x)
         map_add' := fun x y ↦ by rw [map_add, map_add]
         map_one' := by rw [map_one, map_one]
         map_mul' := fun x y ↦ by rw [map_mul, map_mul] } := rfl
+
 @[simp, grind =] theorem comp_apply (g : LeftCancelSemibraceHom C D)
     (f : LeftCancelSemibraceHom B C) (x : B) : (g.comp f) x = g (f x) := rfl
+
 @[simp, grind =] theorem comp_id (f : LeftCancelSemibraceHom B C) :
     f.comp (LeftCancelSemibraceHom.id B) = f := DFunLike.ext _ _ fun _ ↦ rfl
+
 @[simp, grind =] theorem id_comp (f : LeftCancelSemibraceHom B C) :
     (LeftCancelSemibraceHom.id C).comp f = f := DFunLike.ext _ _ fun _ ↦ rfl
+
 /-- Associativity of composition of semibrace homomorphisms. -/
 theorem comp_assoc (h : LeftCancelSemibraceHom D E) (g : LeftCancelSemibraceHom C D)
     (f : LeftCancelSemibraceHom B C) : h.comp (g.comp f) = (h.comp g).comp f :=
   DFunLike.ext _ _ fun _ ↦ rfl
+
 /-- Every semibrace homomorphism preserves `AddRightGroup.addLdiv`. -/
 @[simp, grind =] theorem map_addLdiv (f : LeftCancelSemibraceHom B C) (x y : B) :
     f (AddRightGroup.addLdiv x y) = AddRightGroup.addLdiv (f x) (f y) :=
   AddHom.map_addLdiv f.toAddHom x y
+
 /-- Every semibrace homomorphism intertwines `PaperLib.LeftCancelSemibrace.lambdaFun`. -/
 @[grind =] theorem map_lambdaFun (f : LeftCancelSemibraceHom B C) (a b : B) :
     f (LeftCancelSemibrace.lambdaFun a b) = LeftCancelSemibrace.lambdaFun (f a) (f b) := by
   rw [LeftCancelSemibrace.lambdaFun_apply, LeftCancelSemibrace.lambdaFun_apply, map_mul, map_add,
     map_inv]
+
 /-- Every semibrace homomorphism intertwines `PaperLib.LeftCancelSemibrace.rhoFun`. -/
 @[simp, grind =] theorem map_rhoFun (f : LeftCancelSemibraceHom B C) (b a : B) :
     f (LeftCancelSemibrace.rhoFun b a) = LeftCancelSemibrace.rhoFun (f b) (f a) := by
   rw [LeftCancelSemibrace.rhoFun_apply, LeftCancelSemibrace.rhoFun_apply, map_mul, map_mul,
     map_inv, map_lambdaFun]
+
 /-- Every semibrace homomorphism `f : B → C` is a morphism of the associated set-theoretic braid
 solutions (`YangBaxter.IsSolHom`). -/
 theorem isSolHom_toBraidSolution (f : LeftCancelSemibraceHom B C) :
@@ -674,17 +747,22 @@ variable {B C D : Type*}
 instance instEquivLike : EquivLike (LeftCancelSemibraceEquiv B C) B C where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact AddEquiv.ext (congr_fun h₁)
+
 /-- `AddEquivClass` instance on `PaperLib.LeftCancelSemibraceEquiv B C`. -/
 instance instAddEquivClass : AddEquivClass (LeftCancelSemibraceEquiv B C) B C where
   map_add e := e.map_add'
+
 /-- `MulEquivClass` instance on `PaperLib.LeftCancelSemibraceEquiv B C`. -/
 instance instMulEquivClass : MulEquivClass (LeftCancelSemibraceEquiv B C) B C where
   map_mul e := e.map_mul'
+
 /-- Extensionality for `PaperLib.LeftCancelSemibraceEquiv`. -/
 @[ext] theorem ext {e₁ e₂ : LeftCancelSemibraceEquiv B C} (h : ∀ x : B, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem toAddEquiv_apply (e : LeftCancelSemibraceEquiv B C) (x : B) :
     e.toAddEquiv x = e x := rfl
+
 @[simp, grind =] theorem toMulEquiv_apply (e : LeftCancelSemibraceEquiv B C) (x : B) :
     e.toMulEquiv x = e x := rfl
 
@@ -692,19 +770,24 @@ instance instMulEquivClass : MulEquivClass (LeftCancelSemibraceEquiv B C) B C wh
 @[expose] def toLeftCancelSemibraceHom (e : LeftCancelSemibraceEquiv B C) :
     LeftCancelSemibraceHom B C where
   toFun := e; map_add' := map_add e; map_one' := map_one e; map_mul' := map_mul e
+
 theorem toLeftCancelSemibraceHom_def (e : LeftCancelSemibraceEquiv B C) :
     e.toLeftCancelSemibraceHom =
       { toFun := e, map_add' := map_add e, map_one' := map_one e, map_mul' := map_mul e } := rfl
+
 @[simp, grind =] theorem toLeftCancelSemibraceHom_apply (e : LeftCancelSemibraceEquiv B C)
     (x : B) : e.toLeftCancelSemibraceHom x = e x := rfl
+
 /-- Every semibrace isomorphism intertwines `PaperLib.LeftCancelSemibrace.lambdaFun`. -/
 @[grind =] theorem map_lambdaFun (e : LeftCancelSemibraceEquiv B C) (a b : B) :
     e (LeftCancelSemibrace.lambdaFun a b) = LeftCancelSemibrace.lambdaFun (e a) (e b) :=
   e.toLeftCancelSemibraceHom.map_lambdaFun a b
+
 /-- Every semibrace isomorphism intertwines `PaperLib.LeftCancelSemibrace.rhoFun`. -/
 @[simp, grind =] theorem map_rhoFun (e : LeftCancelSemibraceEquiv B C) (b a : B) :
     e (LeftCancelSemibrace.rhoFun b a) = LeftCancelSemibrace.rhoFun (e b) (e a) :=
   e.toLeftCancelSemibraceHom.map_rhoFun b a
+
 /-- Every semibrace isomorphism induces a `YangBaxter.SolEquiv` on associated braid solutions. -/
 @[expose] def toSolEquiv (e : LeftCancelSemibraceEquiv B C) :
     _root_.YangBaxter.SolEquiv (LeftCancelSemibrace.toBraidSolution B)
@@ -712,6 +795,7 @@ theorem toLeftCancelSemibraceHom_def (e : LeftCancelSemibraceEquiv B C) :
   toEquiv := e.toAddEquiv.toEquiv
   map_sol :=
     (_root_.YangBaxter.isSolHom_iff _ _ _).mp e.toLeftCancelSemibraceHom.isSolHom_toBraidSolution
+
 @[simp, grind =] theorem toSolEquiv_apply (e : LeftCancelSemibraceEquiv B C) (x : B) :
     e.toSolEquiv x = e x := rfl
 
@@ -719,54 +803,73 @@ variable (B) in
 /-- Identity semibrace isomorphism on `B`. -/
 @[expose] def refl : LeftCancelSemibraceEquiv B B where
   toAddEquiv := AddEquiv.refl B; map_mul' _ _ := rfl
+
 variable (B) in
 theorem refl_def : LeftCancelSemibraceEquiv.refl B =
     { toAddEquiv := AddEquiv.refl B, map_mul' := fun _ _ ↦ rfl } := rfl
+
 @[simp, grind =] theorem refl_apply (x : B) : LeftCancelSemibraceEquiv.refl B x = x := rfl
+
 /-- Inverse of a semibrace isomorphism `e : B ≃ C`. -/
 @[expose] def symm (e : LeftCancelSemibraceEquiv B C) : LeftCancelSemibraceEquiv C B where
   toAddEquiv := e.toAddEquiv.symm; map_mul' := e.toMulEquiv.symm.map_mul'
+
 theorem symm_def (e : LeftCancelSemibraceEquiv B C) :
     e.symm = { toAddEquiv := e.toAddEquiv.symm, map_mul' := e.toMulEquiv.symm.map_mul' } := rfl
+
 @[simp, grind =] theorem toAddEquiv_symm_apply (e : LeftCancelSemibraceEquiv B C) (y : C) :
     e.toAddEquiv.symm y = e.symm y := rfl
+
 @[grind =] theorem toMulEquiv_symm_apply (e : LeftCancelSemibraceEquiv B C) (y : C) :
     e.toMulEquiv.symm y = e.symm y := rfl
+
 @[simp, grind =] theorem apply_symm_apply (e : LeftCancelSemibraceEquiv B C) (y : C) :
     e (e.symm y) = y := e.toAddEquiv.apply_symm_apply y
+
 @[simp, grind =] theorem symm_apply_apply (e : LeftCancelSemibraceEquiv B C) (x : B) :
     e.symm (e x) = x := e.toAddEquiv.symm_apply_apply x
+
 @[simp, grind =] theorem symm_symm (e : LeftCancelSemibraceEquiv B C) : e.symm.symm = e :=
   ext fun _ ↦ rfl
+
 /-- Composition of semibrace isomorphisms `e₁ : B ≃ C` and `e₂ : C ≃ D`. -/
 @[expose] def trans (e₁ : LeftCancelSemibraceEquiv B C) (e₂ : LeftCancelSemibraceEquiv C D) :
     LeftCancelSemibraceEquiv B D where
   toAddEquiv := e₁.toAddEquiv.trans e₂.toAddEquiv
   map_mul' := (e₁.toMulEquiv.trans e₂.toMulEquiv).map_mul'
+
 theorem trans_def (e₁ : LeftCancelSemibraceEquiv B C) (e₂ : LeftCancelSemibraceEquiv C D) :
     e₁.trans e₂ =
       { toAddEquiv := e₁.toAddEquiv.trans e₂.toAddEquiv
         map_mul' := (e₁.toMulEquiv.trans e₂.toMulEquiv).map_mul' } := rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : LeftCancelSemibraceEquiv B C)
     (e₂ : LeftCancelSemibraceEquiv C D) (x : B) : (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 @[simp, grind =] theorem trans_symm_apply (e₁ : LeftCancelSemibraceEquiv B C)
     (e₂ : LeftCancelSemibraceEquiv C D) (z : D) : (e₁.trans e₂).symm z = e₁.symm (e₂.symm z) := rfl
+
 /-- Upgrades a bijective semibrace homomorphism `f : B → C` to a
 `PaperLib.LeftCancelSemibraceEquiv B C`. -/
 @[expose] noncomputable def ofBijective (f : LeftCancelSemibraceHom B C)
     (hf : Function.Bijective f) : LeftCancelSemibraceEquiv B C where
   toAddEquiv := AddEquiv.ofBijective f hf; map_mul' := f.map_mul'
+
 @[simp, grind =] theorem ofBijective_apply (f : LeftCancelSemibraceHom B C)
     (hf : Function.Bijective f) (x : B) : ofBijective f hf x = f x := rfl
+
 /-- Automorphism group structure on `PaperLib.LeftCancelSemibraceEquiv B B` with
 `(e₁ * e₂) x = e₁ (e₂ x)`. -/
 instance instGroup : Group (LeftCancelSemibraceEquiv B B) where
   one := refl B; mul e₁ e₂ := e₂.trans e₁; inv := symm
   mul_assoc _ _ _ := rfl; one_mul _ := rfl; mul_one _ := rfl
   inv_mul_cancel e := ext e.symm_apply_apply
+
 @[simp, grind =] theorem one_apply (x : B) : (1 : LeftCancelSemibraceEquiv B B) x = x := rfl
+
 @[simp, grind =] theorem mul_apply (e₁ e₂ : LeftCancelSemibraceEquiv B B) (x : B) :
     (e₁ * e₂) x = e₁ (e₂ x) := rfl
+
 @[simp, grind =] theorem inv_apply (e : LeftCancelSemibraceEquiv B B) (x : B) :
     e⁻¹ x = e.symm x := rfl
 
@@ -791,35 +894,48 @@ variable {G : Type*}
 /-- Extensionality for `PaperLib.RightZeroSemibrace`. -/
 @[ext] theorem ext {x y : RightZeroSemibrace G} (h : x.val = y.val) : x = y := by
   cases x; cases y; cases h; rfl
+
 variable (G) in
 /-- Canonical bijection between `PaperLib.RightZeroSemibrace G` and `G`. -/
 @[expose] def equiv : RightZeroSemibrace G ≃ G := ⟨val, of, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 variable (G) in
 theorem equiv_def : equiv G = ⟨val, of, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply (x : RightZeroSemibrace G) : equiv G x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (g : G) : (equiv G).symm g = of g := rfl
+
 /-- `Nonempty` instance on `PaperLib.RightZeroSemibrace G`. -/
 instance instNonempty [Nonempty G] : Nonempty (RightZeroSemibrace G) :=
   Nonempty.map of (inferInstance : Nonempty G)
+
 /-- `Nontrivial` instance on `PaperLib.RightZeroSemibrace G`. -/
 instance instNontrivial [Nontrivial G] : Nontrivial (RightZeroSemibrace G) :=
   (equiv G).symm.injective.nontrivial
+
 /-- `Subsingleton` instance on `PaperLib.RightZeroSemibrace G`. -/
 instance instSubsingleton [Subsingleton G] : Subsingleton (RightZeroSemibrace G) :=
   (equiv G).injective.subsingleton
+
 /-- `Finite` instance on `PaperLib.RightZeroSemibrace G`. -/
 instance instFinite [Finite G] : Finite (RightZeroSemibrace G) :=
   Finite.of_equiv G (equiv G).symm
+
 /-- `Fintype` instance on `PaperLib.RightZeroSemibrace G`. -/
 instance instFintype [Fintype G] : Fintype (RightZeroSemibrace G) :=
   Fintype.ofEquiv G (equiv G).symm
+
 /-- Right-zero additive semigroup structure `x + y = y` on `PaperLib.RightZeroSemibrace G`. -/
 instance instAddSemigroup : AddSemigroup (RightZeroSemibrace G) where
   add _ y := y; add_assoc _ _ _ := rfl
+
 @[simp, grind =] theorem add_eq (x y : RightZeroSemibrace G) : x + y = y := rfl
+
 /-- `PaperLib.RightZeroSemibrace G` satisfies `AddSemigroup.IsAddRightZeroSemigroup`. -/
 theorem isAddRightZeroSemigroup (G : Type*) :
     AddSemigroup.IsAddRightZeroSemigroup (RightZeroSemibrace G) := fun _ _ ↦ rfl
+
 /-- Left cancellativity of addition on `PaperLib.RightZeroSemibrace G` (`y = z → y = z`). -/
 instance instIsLeftCancelAdd : IsLeftCancelAdd (RightZeroSemibrace G) where
   add_left_cancel _ _ _ h := h
@@ -839,19 +955,29 @@ instance instGroup : Group (RightZeroSemibrace G) where
   npow_zero x := ext (pow_zero x.val); npow_succ n x := ext (pow_succ x.val n)
   zpow_zero' x := ext (zpow_zero x.val); zpow_succ' n x := ext (DivInvMonoid.zpow_succ' n x.val)
   zpow_neg' n x := ext (DivInvMonoid.zpow_neg' n x.val)
+
 @[simp, grind =] theorem val_one : (1 : RightZeroSemibrace G).val = 1 := rfl
+
 @[simp, grind =] theorem val_mul (x y : RightZeroSemibrace G) : (x * y).val = x.val * y.val := rfl
+
 @[simp, grind =] theorem val_inv (x : RightZeroSemibrace G) : x⁻¹.val = x.val⁻¹ := rfl
+
 @[simp, grind =] theorem val_div (x y : RightZeroSemibrace G) : (x / y).val = x.val / y.val := rfl
+
 @[simp, grind =] theorem val_pow (x : RightZeroSemibrace G) (n : ℕ) : (x ^ n).val = x.val ^ n := rfl
+
 @[simp, grind =] theorem val_zpow (x : RightZeroSemibrace G) (n : ℤ) :
     (x ^ n).val = x.val ^ n := rfl
+
 variable (G) in
 /-- Canonical multiplicative group isomorphism `PaperLib.RightZeroSemibrace G ≃* G`. -/
 @[expose] def mulEquiv : RightZeroSemibrace G ≃* G where toEquiv := equiv G; map_mul' _ _ := rfl
+
 variable (G) in
 theorem mulEquiv_def : mulEquiv G = { toEquiv := equiv G, map_mul' := fun _ _ ↦ rfl } := rfl
+
 @[simp, grind =] theorem mulEquiv_apply (x : RightZeroSemibrace G) : mulEquiv G x = x.val := rfl
+
 @[simp, grind =] theorem mulEquiv_symm_apply (g : G) : (mulEquiv G).symm g = of g := rfl
 
 /-- Left cancellative semibrace structure on `PaperLib.RightZeroSemibrace G` with `x + y = y` and
@@ -860,29 +986,35 @@ instance instLeftCancelSemibrace : LeftCancelSemibrace (RightZeroSemibrace G) wh
   mul_add _ _ _ := rfl
   addLdiv _ d := d
   addLdiv_eq a d := (mul_inv_cancel_left a d).symm
+
 /-- On `PaperLib.RightZeroSemibrace G`, `PaperLib.LeftCancelSemibrace.lambdaFun a b = a * b`. -/
 @[grind =] theorem lambdaFun_eq (a b : RightZeroSemibrace G) :
     LeftCancelSemibrace.lambdaFun a b = a * b := rfl
+
 /-- On `PaperLib.RightZeroSemibrace G`, `PaperLib.LeftCancelSemibrace.rhoFun b a = 1`. -/
 @[simp, grind =] theorem rhoFun_eq (b a : RightZeroSemibrace G) :
     LeftCancelSemibrace.rhoFun b a = 1 := by
   rw [LeftCancelSemibrace.rhoFun_eq_lambdaFun_inv_mul, lambdaFun_eq, inv_mul_cancel]
+
 variable (G) in
 /-- On `PaperLib.RightZeroSemibrace G`, `PaperLib.LeftCancelSemibrace.toBraidSolution` sends
 `(a, b) ↦ (a * b, 1)`. -/
 theorem toBraidSolution_eq :
     LeftCancelSemibrace.toBraidSolution (RightZeroSemibrace G) = fun p ↦ (p.1 * p.2, 1) :=
   funext fun ⟨a, b⟩ ↦ _root_.Prod.ext rfl (rhoFun_eq b a)
+
 /-- Pointwise evaluation `toBraidSolution (RightZeroSemibrace G) (a, b) = (a * b, 1)`. -/
 theorem toBraidSolution_apply_eq (a b : RightZeroSemibrace G) :
     LeftCancelSemibrace.toBraidSolution (RightZeroSemibrace G) (a, b) = (a * b, 1) :=
   _root_.Prod.ext rfl (rhoFun_eq b a)
+
 omit [Group G] in
 variable (G) in
 /-- Every element of `PaperLib.RightZeroSemibrace G` is additively idempotent. -/
 theorem idempotents_eq_univ :
     AddRightGroup.idempotents (RightZeroSemibrace G) = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦ rfl
+
 variable (G) in
 /-- When `G` is nontrivial, `PaperLib.RightZeroSemibrace G` admits no compatible `AddGroup`
 structure. -/
@@ -895,6 +1027,7 @@ theorem not_exists_addGroup_of_nontrivial [Nontrivial G] :
   have hx_mem : x ∈ (Set.univ : Set (RightZeroSemibrace G)) := trivial
   rw [h, Set.mem_singleton_iff] at hx_mem
   exact hx hx_mem
+
 variable (G) in
 /-- When `G` is nontrivial, `PaperLib.RightZeroSemibrace G` admits no compatible `SkewLeftBrace`
 structure. -/
@@ -904,6 +1037,7 @@ theorem not_exists_skewLeftBrace_of_nontrivial [Nontrivial G] :
         inst.toGroup = RightZeroSemibrace.instGroup := by
   rintro ⟨inst, hadd, _⟩
   exact not_exists_addGroup_of_nontrivial G ⟨inst.toAddGroup, hadd⟩
+
 variable (G) in
 /-- Canonical group isomorphism `Aut(RightZeroSemibrace G) ≃* MulAut G`: because every map on a
 right-zero semigroup preserves addition, semibrace automorphisms of `RightZeroSemibrace G` coincide
@@ -920,9 +1054,11 @@ with multiplicative automorphisms of `G`. -/
   left_inv _ := LeftCancelSemibraceEquiv.ext fun _ ↦ rfl
   right_inv _ := MulEquiv.ext fun _ ↦ rfl
   map_mul' _ _ := MulEquiv.ext fun _ ↦ rfl
+
 @[simp, grind =] theorem autMulEquiv_apply_apply
     (e : LeftCancelSemibraceEquiv (RightZeroSemibrace G) (RightZeroSemibrace G)) (g : G) :
     autMulEquiv G e g = (e (of g)).val := rfl
+
 @[simp, grind =] theorem autMulEquiv_symm_apply_val (α : MulAut G) (x : RightZeroSemibrace G) :
     ((autMulEquiv G).symm α x).val = α x.val := rfl
 

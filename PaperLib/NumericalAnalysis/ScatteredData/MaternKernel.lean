@@ -41,11 +41,14 @@ namespace Matrix
 definite* if it is strictly conditionally positive definite with respect to $\bot$. -/
 def IsStrictlyPosDefKernel {Ω : Type*} (K : Ω → Ω → ℝ) : Prop :=
   Matrix.IsStrictlyCPD (⊥ : Submodule ℝ (Ω → ℝ)) K
+
 theorem isStrictlyPosDefKernel_def {Ω : Type*} (K : Ω → Ω → ℝ) :
     IsStrictlyPosDefKernel K = Matrix.IsStrictlyCPD (⊥ : Submodule ℝ (Ω → ℝ)) K := by rfl
+
 /-- Equivalence between `Matrix.IsStrictlyPosDefKernel` and `Matrix.IsStrictlyCPD ⊥`. -/
 theorem isStrictlyPosDefKernel_iff_isStrictlyCPD_bot {Ω : Type*} {K : Ω → Ω → ℝ} :
     IsStrictlyPosDefKernel K ↔ Matrix.IsStrictlyCPD (⊥ : Submodule ℝ (Ω → ℝ)) K := by rfl
+
 /-- Characterization of `Matrix.IsStrictlyPosDefKernel` by symmetry and strict positivity on all
 nonzero finite weight vectors at pairwise distinct nodes. -/
 @[simp, grind =] theorem isStrictlyPosDefKernel_iff {Ω : Type*} {K : Ω → Ω → ℝ} :
@@ -53,10 +56,12 @@ nonzero finite weight vectors at pairwise distinct nodes. -/
       ∀ (N : ℕ) (x : Fin (N + 1) → Ω), Function.Injective x →
         ∀ c : Fin (N + 1) → ℝ, c ≠ 0 → 0 < ∑ j, ∑ k, c j * c k * K (x j) (x k) := by
   rw [isStrictlyPosDefKernel_iff_isStrictlyCPD_bot, Matrix.isStrictlyCPD_iff]; simp
+
 /-- Every strictly positive-definite scalar kernel is symmetric. -/
 theorem IsStrictlyPosDefKernel.symm {Ω : Type*} {K : Ω → Ω → ℝ}
     (hK : IsStrictlyPosDefKernel K) (x y : Ω) : K x y = K y x :=
   (isStrictlyPosDefKernel_iff.mp hK).1 x y
+
 /-- Every strictly positive-definite scalar kernel is strictly CPD with respect to any `P`. -/
 theorem IsStrictlyPosDefKernel.isStrictlyCPD {Ω : Type*} {K : Ω → Ω → ℝ}
     (hK : IsStrictlyPosDefKernel K) (P : Submodule ℝ (Ω → ℝ)) : Matrix.IsStrictlyCPD P K :=
@@ -108,12 +113,14 @@ theorem isStrictlyPosDefKernel_iff_forall_posDef {Ω : Type*} {K : Ω → Ω →
 theorem IsStrictlyPosDefKernel.posSemidef {Ω : Type*} {K : Ω → Ω → ℝ}
     (hK : IsStrictlyPosDefKernel K) : Matrix.PosSemidef K :=
   (hK.posDef_of_injective Function.injective_id).posSemidef
+
 /-- Pulling back a strictly positive-definite kernel along an injection. -/
 theorem IsStrictlyPosDefKernel.comp_injective {Ω Ψ : Type*} {K : Ψ → Ψ → ℝ}
     (hK : IsStrictlyPosDefKernel K) {f : Ω → Ψ} (hf : Function.Injective f) :
     IsStrictlyPosDefKernel (fun a b : Ω ↦ K (f a) (f b)) := by
   rw [isStrictlyPosDefKernel_iff] at hK ⊢
   exact ⟨fun a b ↦ hK.1 (f a) (f b), fun N x hx c hc ↦ hK.2 N (f ∘ x) (hf.comp hx) c hc⟩
+
 /-- Along a bijection `f : Ω → Ψ`, the pullback kernel is strictly positive definite iff `K` is. -/
 theorem isStrictlyPosDefKernel_comp_bijective_iff {Ω Ψ : Type*} {K : Ψ → Ψ → ℝ}
     {f : Ω → Ψ} (hf : Function.Bijective f) :
@@ -132,6 +139,7 @@ private lemma mul_exp_neg_le_one {x : ℝ} : x * Real.exp (-x) ≤ 1 := by
   calc x * Real.exp (-x) ≤ Real.exp x * Real.exp (-x) :=
         mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp x]) (Real.exp_pos _).le
     _ = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+
 private lemma integrableOn_sq_mul_exp_neg_sq :
     IntegrableOn (fun t : ℝ ↦ t ^ 2 * Real.exp (-t ^ 2)) (Ioi 0) := by
   have hhalf := (integrableOn_Ioi_exp_neg_mul_sq_iff (b := (1 / 2 : ℝ))).mpr (by norm_num)
@@ -145,6 +153,7 @@ private lemma integrableOn_sq_mul_exp_neg_sq :
         rw [hexp]; ring
     _ ≤ 2 * 1 * Real.exp (-(1 / 2 : ℝ) * t ^ 2) := by gcongr; exact mul_exp_neg_le_one
     _ = 2 * Real.exp (-(1 / 2 : ℝ) * t ^ 2) := by ring
+
 private lemma integral_Ioi_div_sq_mul_exp_neg_sq_sub_div_sq {a : ℝ} (ha : 0 < a) :
     ∫ t in Ioi (0 : ℝ), (a / t ^ 2) * Real.exp (-t ^ 2 - a ^ 2 / t ^ 2) =
       ∫ t in Ioi (0 : ℝ), Real.exp (-t ^ 2 - a ^ 2 / t ^ 2) := by
@@ -271,6 +280,7 @@ namespace RadialBasis
 private lemma hasDerivAt_exp_const_mul (a x : ℝ) :
     HasDerivAt (fun y : ℝ ↦ Real.exp (a * y)) (a * Real.exp (a * x)) x := by
   simpa [mul_comm] using ((hasDerivAt_id x).const_mul a).exp
+
 private lemma hasDerivAt_affine_mul_exp (a b k x : ℝ) :
     HasDerivAt (fun y : ℝ ↦ (a + b * y) * Real.exp (k * y))
       ((b + k * (a + b * x)) * Real.exp (k * x)) x := by
@@ -296,22 +306,31 @@ theorem isStrictlyPosDefKernel_gaussianKernel {V : Type*} [NormedAddCommGroup V]
 
 /-- The Matérn-$C^0$ (exponential / Matérn-$1/2$) radial profile $\phi_{C^0, c}(r) = e^{-c r}$. -/
 noncomputable def maternC0Profile (c r : ℝ) : ℝ := Real.exp (-(c * r))
+
 theorem maternC0Profile_def (c r : ℝ) : maternC0Profile c r = Real.exp (-(c * r)) := by rfl
+
 @[simp, grind =] theorem maternC0Profile_zero_right (c : ℝ) : maternC0Profile c 0 = 1 := by
   simp [maternC0Profile]
+
 @[simp, grind =] theorem maternC0Profile_zero_left (r : ℝ) : maternC0Profile 0 r = 1 := by
   simp [maternC0Profile]
+
 /-- Continuity of `maternC0Profile c` on $\mathbb{R}$. -/
 theorem continuous_maternC0Profile (c : ℝ) : Continuous (maternC0Profile c) := by
   rw [show maternC0Profile c = fun r ↦ Real.exp (-(c * r)) by rfl]; fun_prop
+
 /-- The Matérn-$C^2$ (Matérn-$3/2$) radial profile $\phi_{C^2, c}(r) = (1 + c r) e^{-c r}$. -/
 noncomputable def maternC2Profile (c r : ℝ) : ℝ := (1 + c * r) * Real.exp (-(c * r))
+
 theorem maternC2Profile_def (c r : ℝ) :
     maternC2Profile c r = (1 + c * r) * Real.exp (-(c * r)) := by rfl
+
 @[simp, grind =] theorem maternC2Profile_zero_right (c : ℝ) : maternC2Profile c 0 = 1 := by
   simp [maternC2Profile]
+
 @[simp, grind =] theorem maternC2Profile_zero_left (r : ℝ) : maternC2Profile 0 r = 1 := by
   simp [maternC2Profile]
+
 /-- Continuity of `maternC2Profile c` on $\mathbb{R}$. -/
 theorem continuous_maternC2Profile (c : ℝ) : Continuous (maternC2Profile c) := by
   rw [show maternC2Profile c = fun r ↦ (1 + c * r) * Real.exp (-(c * r)) by rfl]; fun_prop
@@ -321,13 +340,17 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 
 /-- The Matérn-$C^0$ radial kernel $K_{C^0, c}(x, z) = \exp(-c \|x - z\|)$. -/
 noncomputable def maternC0Kernel (c : ℝ) (x z : E) : ℝ := maternC0Profile c ‖x - z‖
+
 theorem maternC0Kernel_def (c : ℝ) (x z : E) :
     maternC0Kernel c x z = maternC0Profile c ‖x - z‖ := by rfl
+
 /-- Symmetry of `maternC0Kernel`. -/
 theorem maternC0Kernel_symm (c : ℝ) (x z : E) : maternC0Kernel c x z = maternC0Kernel c z x := by
   rw [maternC0Kernel_def, maternC0Kernel_def, norm_sub_rev]
+
 @[simp, grind =] theorem maternC0Kernel_self (c : ℝ) (x : E) : maternC0Kernel c x x = 1 := by
   simp [maternC0Kernel_def]
+
 /-- Joint continuity of `maternC0Kernel c` on $E \times E$. -/
 theorem continuous_maternC0Kernel (c : ℝ) :
     Continuous (fun p : E × E ↦ maternC0Kernel c p.1 p.2) :=
@@ -335,13 +358,17 @@ theorem continuous_maternC0Kernel (c : ℝ) :
 
 /-- The Matérn-$C^2$ radial kernel $K_{C^2, c}(x, z) = (1 + c \|x - z\|) \exp(-c \|x - z\|)$. -/
 noncomputable def maternC2Kernel (c : ℝ) (x z : E) : ℝ := maternC2Profile c ‖x - z‖
+
 theorem maternC2Kernel_def (c : ℝ) (x z : E) :
     maternC2Kernel c x z = maternC2Profile c ‖x - z‖ := by rfl
+
 /-- Symmetry of `maternC2Kernel`. -/
 theorem maternC2Kernel_symm (c : ℝ) (x z : E) : maternC2Kernel c x z = maternC2Kernel c z x := by
   rw [maternC2Kernel_def, maternC2Kernel_def, norm_sub_rev]
+
 @[simp, grind =] theorem maternC2Kernel_self (c : ℝ) (x : E) : maternC2Kernel c x x = 1 := by
   simp [maternC2Kernel_def]
+
 /-- Joint continuity of `maternC2Kernel c` on $E \times E$. -/
 theorem continuous_maternC2Kernel (c : ℝ) :
     Continuous (fun p : E × E ↦ maternC2Kernel c p.1 p.2) :=
@@ -430,6 +457,7 @@ theorem isStrictlyPosDefKernel_maternC0Kernel {c : ℝ} (hc : 0 < c) :
     MeasureTheory.rexp_neg_mul_eq_integral hc.le (norm_nonneg (x - z))]
   exact congrArg _ (setIntegral_congr_fun measurableSet_Ioi fun _ _ ↦ by
     rw [gaussianKernel_def, neg_mul])
+
 /-- **Strict positive definiteness of `maternC2Kernel`** for $c > 0$. -/
 theorem isStrictlyPosDefKernel_maternC2Kernel {c : ℝ} (hc : 0 < c) :
     Matrix.IsStrictlyPosDefKernel (maternC2Kernel c (E := V)) := by
@@ -441,11 +469,13 @@ theorem isStrictlyPosDefKernel_maternC2Kernel {c : ℝ} (hc : 0 < c) :
     MeasureTheory.one_add_mul_rexp_neg_mul_eq_integral hc.le (norm_nonneg (x - z))]
   exact congrArg _ (setIntegral_congr_fun measurableSet_Ioi fun _ _ ↦ by
     rw [gaussianKernel_def, neg_mul])
+
 /-- Positive semidefiniteness of `maternC0Kernel c` for $c \ge 0$. -/
 theorem posSemidef_maternC0Kernel {c : ℝ} (hc : 0 ≤ c) :
     Matrix.PosSemidef (maternC0Kernel c (E := V)) := by
   rw [show maternC0Kernel c (E := V) = fun x z : V ↦ Real.exp (-(c * ‖x - z‖)) by rfl]
   exact Matrix.posSemidef_rexp_neg_mul_norm hc
+
 /-- Positive semidefiniteness of `maternC2Kernel c` for $c \ge 0$. -/
 theorem posSemidef_maternC2Kernel {c : ℝ} (hc : 0 ≤ c) :
     Matrix.PosSemidef (maternC2Kernel c (E := V)) := by
@@ -454,6 +484,7 @@ theorem posSemidef_maternC2Kernel {c : ℝ} (hc : 0 ≤ c) :
       ext x z; simp [maternC2Kernel_def, maternC0Kernel_def]]
     exact posSemidef_maternC0Kernel le_rfl
   · exact (isStrictlyPosDefKernel_maternC2Kernel hc_pos).posSemidef
+
 private lemma hasFDerivAt_norm_of_ne_zero {w : V} (hw : w ≠ 0) :
     HasFDerivAt (fun v : V ↦ ‖v‖) (‖w‖⁻¹ • innerSL ℝ w) w := by
   have hnorm : ‖w‖ ≠ 0 := norm_ne_zero_iff.mpr hw
@@ -464,6 +495,7 @@ private lemma hasFDerivAt_norm_of_ne_zero {w : V} (hw : w ≠ 0) :
     ext v; exact Real.sqrt_sq (norm_nonneg v), Real.sqrt_sq (norm_nonneg w)] at hsqrt
   refine hsqrt.congr_fderiv ?_
   ext u; simp only [smul_apply, two_smul, add_apply, smul_eq_mul]; field_simp [hnorm]; ring
+
 private lemma hasFDerivAt_maternC2_radial (c : ℝ) (w : V) :
     HasFDerivAt (fun v : V ↦ maternC2Profile c ‖v‖)
       (-(c ^ 2 * Real.exp (-(c * ‖w‖))) • innerSL ℝ w) w := by
@@ -484,11 +516,13 @@ private lemma hasFDerivAt_maternC2_radial (c : ℝ) (w : V) :
   · have hnorm : ‖w‖ ≠ 0 := norm_ne_zero_iff.mpr hw
     refine ((hψ_all ‖w‖).comp_hasFDerivAt w (hasFDerivAt_norm_of_ne_zero hw)).congr_fderiv ?_
     ext u; simp only [smul_apply, smul_eq_mul]; field_simp [hnorm]
+
 private lemma norm_smulRight_le_mul (A B : V →L[ℝ] ℝ) : ‖A.smulRight B‖ ≤ ‖A‖ * ‖B‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
   simp only [smulRight_apply, norm_smul, Real.norm_eq_abs]
   calc |A u| * ‖B‖ ≤ (‖A‖ * ‖u‖) * ‖B‖ := by gcongr; exact A.le_opNorm u
     _ = ‖A‖ * ‖B‖ * ‖u‖ := by ring
+
 private lemma contDiff_one_exp_mul_innerSL (c : ℝ) :
     ContDiff ℝ 1 (fun w : V ↦ Real.exp (-(c * ‖w‖)) • innerSL ℝ w) := by
   let L₀ : V →L[ℝ] (V →L[ℝ] ℝ) := innerSL ℝ (E := V)
@@ -543,6 +577,7 @@ private lemma contDiff_one_exp_mul_innerSL (c : ℝ) :
           ((hscalar.smul L₀.continuous.continuousAt).prodMk L₀.continuous.continuousAt)
   exact contDiff_one_iff_fderiv.mpr
     ⟨fun w ↦ (hH_deriv w).differentiableAt, (funext fun w ↦ (hH_deriv w).fderiv) ▸ hDH_cont⟩
+
 /-- **Global $C^2$ regularity of the Matérn-$C^2$ kernel** on any real inner-product space $V$. -/
 theorem contDiff_maternC2Kernel (c : ℝ) :
     ContDiff ℝ 2 (fun p : V × V ↦ maternC2Kernel c p.1 p.2) := by
@@ -578,9 +613,11 @@ theorem not_differentiableAt_maternC0Kernel_diag {c : ℝ} (hc : 0 < c) :
     hd_pos.derivWithin (uniqueDiffWithinAt_Ici 0),
     (hd.hasDerivAt.hasDerivWithinAt (s := Iic 0)).derivWithin (uniqueDiffWithinAt_Iic 0),
     hd_neg.derivWithin (uniqueDiffWithinAt_Iic 0)]
+
 private lemma eqOn_deriv_of_isOpen {U : Set ℝ} (hU : IsOpen U) {f₁ f₂ : ℝ → ℝ} (h : EqOn f₁ f₂ U) :
     EqOn (deriv f₁) (deriv f₂) U :=
   fun _ hx ↦ Filter.EventuallyEq.deriv_eq (Filter.eventuallyEq_of_mem (hU.mem_nhds hx) h)
+
 private lemma deriv_three_maternBranch (a : ℝ) :
     deriv (deriv (deriv fun x : ℝ ↦ (1 + a * x) * Real.exp (-a * x))) =
       fun x ↦ (2 * a ^ 3 - a ^ 4 * x) * Real.exp (-a * x) := by
@@ -592,6 +629,7 @@ private lemma deriv_three_maternBranch (a : ℝ) :
     hd1 ▸ funext fun x ↦ ((hasDerivAt_affine_mul_exp 0 (-a ^ 2) (-a) x).congr_deriv (by ring)).deriv
   exact hd2 ▸ funext fun x ↦
     ((hasDerivAt_affine_mul_exp (-a ^ 2) (a ^ 3) (-a) x).congr_deriv (by ring)).deriv
+
 /-- **Sharpness of $C^2$ regularity for `maternC2Kernel`**: on $\mathbb{R}$, for $c > 0$,
 `x ↦ maternC2Kernel c x 0` does not belong to $C^3(\mathbb{R}, \mathbb{R})$. -/
 theorem not_contDiff_three_maternC2Kernel_diag {c : ℝ} (hc : 0 < c) :
@@ -639,10 +677,13 @@ variable {Ω ι : Type*} (H : Type*) [NormedAddCommGroup H] [InnerProductSpace �
 instance instFiniteDimensionalNodalSubspace [Finite ι] (x : ι → Ω) :
     FiniteDimensional ℝ (nodalSubspace H x) := by
   rw [nodalSubspace_def]; exact FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
+
 private lemma inner_kerFun_one_eq (a b : Ω) :
     ⟪RKHS.kerFun H a 1, RKHS.kerFun H b 1⟫_ℝ = RKHS.kernel H b a 1 := by simp
+
 private lemma kernel_one_symm (a b : Ω) : RKHS.kernel H a b 1 = RKHS.kernel H b a 1 := by
   simpa [inner_kerFun_one_eq] using (RKHS.kerFun_inner a (1 : ℝ) (RKHS.kerFun H b 1)).symm
+
 private lemma posSemidef_kernel_one : Matrix.PosSemidef (fun a b : Ω ↦ RKHS.kernel H a b 1) := by
   refine ⟨Matrix.IsHermitian.ext fun a b ↦ by simp [kernel_one_symm H b a], fun v ↦ ?_⟩
   rw [show (v.sum fun a va ↦ v.sum fun b vb ↦ star va * RKHS.kernel H a b 1 * vb) =
@@ -657,16 +698,21 @@ private lemma posSemidef_kernel_one : Matrix.PosSemidef (fun a b : Ω ↦ RKHS.k
 /-- The native-space collocation Gram matrix $K_X = (K(x_i, x_j))_{i, j \in \iota}$ of `H`. -/
 noncomputable def collocationMatrix (x : ι → Ω) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ RKHS.kernel H (x i) (x j) 1
+
 theorem collocationMatrix_def (x : ι → Ω) :
     collocationMatrix H x = Matrix.of fun i j ↦ RKHS.kernel H (x i) (x j) 1 := by rfl
+
 @[simp, grind =] theorem collocationMatrix_apply (x : ι → Ω) (i j : ι) :
     collocationMatrix H x i j = RKHS.kernel H (x i) (x j) 1 := by rfl
+
 /-- Symmetry of `RKHS.collocationMatrix H x`. -/
 theorem isSymm_collocationMatrix (x : ι → Ω) : (collocationMatrix H x).IsSymm :=
   Matrix.IsSymm.ext fun i j ↦ kernel_one_symm H (x j) (x i)
+
 /-- Positive semidefiniteness of `RKHS.collocationMatrix H x`. -/
 theorem posSemidef_collocationMatrix (x : ι → Ω) : (collocationMatrix H x).PosSemidef :=
   (posSemidef_kernel_one H).submatrix x
+
 /-- PositiveDef of `collocationMatrix H x` for injective `x` when `kernel` is SPD. -/
 theorem posDef_collocationMatrix_of_isStrictlyPosDefKernel
     (hK : Matrix.IsStrictlyPosDefKernel (fun a b : Ω ↦ RKHS.kernel H a b 1))
@@ -688,6 +734,7 @@ theorem powerFunction_eq_norm_sub_starProjection (x : ι → Ω) (z : Ω) :
     (nodalSubspace H x).smul_mem _ (kerFun_mem_nodalSubspace x j)⟩, hu⟩, fun ⟨⟨_, hw⟩, hr⟩ ↦ ?_⟩
   rw [nodalSubspace_def, Submodule.mem_span_range_iff_exists_fun] at hw; obtain ⟨u, rfl⟩ := hw
   exact ⟨u, hr⟩
+
 /-- **Strict positivity of `powerFunction` off `Set.range x`** for strictly PD kernels. -/
 theorem powerFunction_pos_of_notMem_range
     (hK_spd : Matrix.IsStrictlyPosDefKernel (fun a b : Ω ↦ RKHS.kernel H a b 1))
@@ -728,18 +775,23 @@ variable {Ω ι : Type*} [Fintype ι] [DecidableEq ι] (H : Type*) [NormedAddCom
 
 /-- Nodal expansion coefficient vector $c = K_X^{-1} y$ for native-space kernel interpolation. -/
 noncomputable def interpCoeffs (x : ι → Ω) (y : ι → ℝ) : ι → ℝ := (collocationMatrix H x)⁻¹ *ᵥ y
+
 theorem interpCoeffs_def (x : ι → Ω) (y : ι → ℝ) :
     interpCoeffs H x y = (collocationMatrix H x)⁻¹ *ᵥ y := by rfl
+
 /-- The native-space kernel interpolant $s_{X, y} = \sum_{i \in \iota} c_i k_{x_i}$. -/
 noncomputable def kernelInterpolant (x : ι → Ω) (y : ι → ℝ) : H :=
   ∑ i, interpCoeffs H x y i • RKHS.kerFun H (x i) 1
+
 theorem kernelInterpolant_def (x : ι → Ω) (y : ι → ℝ) :
     kernelInterpolant H x y = ∑ i, interpCoeffs H x y i • RKHS.kerFun H (x i) 1 := by rfl
+
 /-- Every native-space kernel interpolant belongs to `nodalSubspace H x`. -/
 theorem kernelInterpolant_mem_nodalSubspace (x : ι → Ω) (y : ι → ℝ) :
     kernelInterpolant H x y ∈ nodalSubspace H x :=
   (nodalSubspace H x).sum_mem fun i _ ↦
     (nodalSubspace H x).smul_mem _ (kerFun_mem_nodalSubspace x i)
+
 /-- Dot-product formula for point evaluation of `kernelInterpolant H x y` at `z : Ω`. -/
 theorem kernelInterpolant_apply_eq_dotProduct (x : ι → Ω) (y : ι → ℝ) (z : Ω) :
     kernelInterpolant H x y z =
@@ -747,6 +799,7 @@ theorem kernelInterpolant_apply_eq_dotProduct (x : ι → Ω) (y : ι → ℝ) (
   simp only [kernelInterpolant_def, interpCoeffs_def, dotProduct]
   rw [← RKHS.eval_apply z, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp [RKHS.kerFun_apply, mul_comm]
+
 /-- Symmetric cardinal-function dot-product formula $s(z) = y^\top (K_X^{-1} k_X(z))$. -/
 theorem kernelInterpolant_apply_eq_dotProduct_symm (x : ι → Ω) (y : ι → ℝ) (z : Ω) :
     kernelInterpolant H x y z =
@@ -766,28 +819,33 @@ theorem collocationMatrix_mulVec_interpCoeffs (y : ι → ℝ) :
     collocationMatrix H x *ᵥ interpCoeffs H x y = y := by
   rw [interpCoeffs_def, Matrix.mulVec_mulVec,
     Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hK.isUnit), Matrix.one_mulVec]
+
 /-- Unique solvability `collocationMatrix H x *ᵥ c = y ↔ c = interpCoeffs H x y`. -/
 theorem collocationMatrix_mulVec_eq_iff (c y : ι → ℝ) :
     collocationMatrix H x *ᵥ c = y ↔ c = interpCoeffs H x y := by
   refine ⟨fun hc ↦ ?_, fun hc ↦ hc ▸ collocationMatrix_mulVec_interpCoeffs hK y⟩
   rw [interpCoeffs_def, ← hc, Matrix.mulVec_mulVec,
     Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hK.isUnit), Matrix.one_mulVec]
+
 /-- Nodal exactness `kernelInterpolant H x y (x j) = y j`. -/
 theorem kernelInterpolant_apply_node (y : ι → ℝ) (j : ι) :
     kernelInterpolant H x y (x j) = y j := by
   rw [kernelInterpolant_apply_eq_dotProduct, ← interpCoeffs_def]
   exact congrFun (collocationMatrix_mulVec_interpCoeffs hK y) j
+
 /-- `kernelInterpolant H x (fun i ↦ f (x i)) = (nodalSubspace H x).starProjection f`. -/
 theorem kernelInterpolant_eq_starProjection (f : H) :
     kernelInterpolant H x (fun i ↦ f (x i)) = (nodalSubspace H x).starProjection f :=
   (Submodule.eq_starProjection_of_mem_of_inner_eq_zero (kernelInterpolant_mem_nodalSubspace H x _)
     fun _ hw ↦ inner_sub_eq_zero_of_mem_nodalSubspace
       (kernelInterpolant_apply_node hK (fun i ↦ f (x i))) hw).symm
+
 /-- Orthogonal-projection characterization via `Submodule.orthogonalProjectionOnto`. -/
 theorem kernelInterpolant_eq_orthogonalProjection (f : H) :
     kernelInterpolant H x (fun i ↦ f (x i)) =
       ((nodalSubspace H x).orthogonalProjectionOnto f : H) :=
   kernelInterpolant_eq_starProjection hK f
+
 /-- Explicit representation of `powerFunction H x z` via the kernel interpolant of $k_z$. -/
 theorem powerFunction_eq_norm_sub_kernelInterpolant (z : Ω) :
     powerFunction H x z =
@@ -795,6 +853,7 @@ theorem powerFunction_eq_norm_sub_kernelInterpolant (z : Ω) :
   rw [powerFunction_eq_norm_sub_starProjection H x z,
     ← kernelInterpolant_eq_starProjection hK (RKHS.kerFun H z 1)]
   simp only [RKHS.kerFun_apply]
+
 /-- Exact quadratic native-norm identity $\|s_{X, y}\|_{\mathcal{H}}^2 = y^\top K_X^{-1} y$. -/
 theorem norm_kernelInterpolant_sq (y : ι → ℝ) :
     ‖kernelInterpolant H x y‖ ^ 2 = dotProduct y ((collocationMatrix H x)⁻¹ *ᵥ y) := by
@@ -806,10 +865,12 @@ theorem norm_kernelInterpolant_sq (y : ι → ℝ) :
       linarith [congrArg (fun r ↦ interpCoeffs H x y i * interpCoeffs H x y j * r)
         (kernel_one_symm H (x i) (x j))]
   · rw [collocationMatrix_mulVec_interpCoeffs hK y, dotProduct_comm, interpCoeffs_def]
+
 /-- Exact native-norm formula $\|s_{X, y}\|_{\mathcal{H}} = \sqrt{y^\top K_X^{-1} y}$. -/
 theorem norm_kernelInterpolant (y : ι → ℝ) :
     ‖kernelInterpolant H x y‖ = Real.sqrt (dotProduct y ((collocationMatrix H x)⁻¹ *ᵥ y)) := by
   rw [← norm_kernelInterpolant_sq hK y, Real.sqrt_sq (norm_nonneg _)]
+
 /-- Pythagorean residual-norm identity
 $\|f - s_{f, X}\|_{\mathcal{H}}^2 = \|f\|_{\mathcal{H}}^2 - f|_X^\top K_X^{-1} f|_X$. -/
 theorem norm_sub_kernelInterpolant_sq (f : H) :
@@ -837,6 +898,7 @@ private lemma inner_pullback_feature (y₁ y₂ : Ψ) :
     ⟪(hk.compEquiv e).kolmogorovFeature (e.symm y₁),
       (hk.compEquiv e).kolmogorovFeature (e.symm y₂)⟫_ℝ = K y₁ y₂ := by
   rw [(hk.compEquiv e).inner_kolmogorovFeature]; simp
+
 private lemma dense_pullback_feature :
     (Submodule.span ℝ
       (Set.range fun y : Ψ ↦ (hk.compEquiv e).kolmogorovFeature (e.symm y))).topologicalClosure =
@@ -852,19 +914,23 @@ noncomputable def kolmogorovPullbackEquiv :
     hk.KolmogorovSpace ≃ₗᵢ[ℝ] (hk.compEquiv e).KolmogorovSpace :=
   hk.kolmogorovEquiv (fun y ↦ (hk.compEquiv e).kolmogorovFeature (e.symm y))
     (inner_pullback_feature hk e) (dense_pullback_feature hk e)
+
 @[simp, grind =] theorem kolmogorovPullbackEquiv_feature_symm (y : Ψ) :
     hk.kolmogorovPullbackEquiv e (hk.kolmogorovFeature y) =
       (hk.compEquiv e).kolmogorovFeature (e.symm y) := hk.kolmogorovEquiv_apply _ _ _ y
+
 /-- `kolmogorovPullbackEquiv` transports `hk.kolmogorovFeature (e a)` to
 `(hk.compEquiv e).kolmogorovFeature a`. -/
 @[grind =] theorem kolmogorovPullbackEquiv_feature (a : Ω) :
     hk.kolmogorovPullbackEquiv e (hk.kolmogorovFeature (e a)) =
       (hk.compEquiv e).kolmogorovFeature a := by
   rw [kolmogorovPullbackEquiv_feature_symm, e.symm_apply_apply]
+
 @[simp, grind =] theorem kolmogorovPullbackEquiv_symm_feature (a : Ω) :
     (hk.kolmogorovPullbackEquiv e).symm ((hk.compEquiv e).kolmogorovFeature a) =
       hk.kolmogorovFeature (e a) :=
   (hk.kolmogorovPullbackEquiv e).symm_apply_eq.mpr (kolmogorovPullbackEquiv_feature hk e a).symm
+
 /-- Pointwise evaluation compatibility `((hk.kolmogorovPullbackEquiv e g) a) = g (e a)`. -/
 theorem kolmogorovPullbackEquiv_apply (g : hk.KolmogorovSpace) (a : Ω) :
     let : RKHS ℝ hk.KolmogorovSpace Ψ ℝ := hk.rkhs
@@ -872,6 +938,7 @@ theorem kolmogorovPullbackEquiv_apply (g : hk.KolmogorovSpace) (a : Ω) :
     (hk.kolmogorovPullbackEquiv e g) a = g (e a) := by
   intro _ _; rw [(hk.compEquiv e).rkhs_apply, hk.rkhs_apply,
     ← kolmogorovPullbackEquiv_feature hk e a, LinearIsometryEquiv.inner_map_map]
+
 /-- Pointwise evaluation compatibility of `(kolmogorovPullbackEquiv e).symm`. -/
 theorem kolmogorovPullbackEquiv_symm_apply (f : (hk.compEquiv e).KolmogorovSpace) (y : Ψ) :
     let : RKHS ℝ hk.KolmogorovSpace Ψ ℝ := hk.rkhs
@@ -879,6 +946,7 @@ theorem kolmogorovPullbackEquiv_symm_apply (f : (hk.compEquiv e).KolmogorovSpace
     ((hk.kolmogorovPullbackEquiv e).symm f) y = f (e.symm y) := by
   intro _ _; simpa using (kolmogorovPullbackEquiv_apply hk e
     ((hk.kolmogorovPullbackEquiv e).symm f) (e.symm y)).symm
+
 /-- Collocation matrix invariance under pullback along `e : Ω ≃ Ψ`. -/
 theorem collocationMatrix_compEquiv {ι : Type*} (x : ι → Ω) :
     let : RKHS ℝ hk.KolmogorovSpace Ψ ℝ := hk.rkhs
@@ -886,6 +954,7 @@ theorem collocationMatrix_compEquiv {ι : Type*} (x : ι → Ω) :
     RKHS.collocationMatrix (hk.compEquiv e).KolmogorovSpace x =
       RKHS.collocationMatrix hk.KolmogorovSpace (e ∘ x) := by
   intro _ _; ext i j; simp [hk.rkhs_kernel_one, (hk.compEquiv e).rkhs_kernel_one]
+
 /-- Nodal coefficient vector invariance under pullback along `e : Ω ≃ Ψ`. -/
 theorem interpCoeffs_compEquiv {ι : Type*} [Fintype ι] [DecidableEq ι] (x : ι → Ω) (y : ι → ℝ) :
     let : RKHS ℝ hk.KolmogorovSpace Ψ ℝ := hk.rkhs
@@ -893,6 +962,7 @@ theorem interpCoeffs_compEquiv {ι : Type*} [Fintype ι] [DecidableEq ι] (x : �
     RKHS.interpCoeffs (hk.compEquiv e).KolmogorovSpace x y =
       RKHS.interpCoeffs hk.KolmogorovSpace (e ∘ x) y := by
   intro _ _; rw [RKHS.interpCoeffs_def, RKHS.interpCoeffs_def, collocationMatrix_compEquiv hk e x]
+
 /-- Transport of `RKHS.kernelInterpolant` across `kolmogorovPullbackEquiv`. -/
 theorem kolmogorovPullbackEquiv_kernelInterpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
     (x : ι → Ω) (y : ι → ℝ) :
@@ -905,6 +975,7 @@ theorem kolmogorovPullbackEquiv_kernelInterpolant {ι : Type*} [Fintype ι] [Dec
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [map_smul, Function.comp_apply, hk.rkhs_kerFun_one, kolmogorovPullbackEquiv_feature,
       (hk.compEquiv e).rkhs_kerFun_one]
+
 /-- Transport of `RKHS.powerFunction` across `e : Ω ≃ Ψ`. -/
 theorem powerFunction_compEquiv {ι : Type*} [Fintype ι] (x : ι → Ω) (z : Ω) :
     let : RKHS ℝ hk.KolmogorovSpace Ψ ℝ := hk.rkhs
@@ -941,6 +1012,7 @@ end Pullback
     fun y ↦ kolmogorovPullbackEquiv_feature hk (Equiv.refl Ψ) y).trans
     (hk.kolmogorovIsometry_unique hk.kolmogorovFeature hk.inner_kolmogorovFeature
       (LinearIsometryEquiv.refl ℝ hk.KolmogorovSpace).toLinearIsometry fun _ ↦ rfl).symm
+
 /-- Functoriality of `kolmogorovPullbackEquiv` with respect to composition of equivalences. -/
 theorem kolmogorovPullbackEquiv_trans {Ξ Ω Ψ : Type*} {K : Ψ → Ψ → ℝ}
     (hk : Matrix.PosSemidef K) (e₁ : Ξ ≃ Ω) (e₂ : Ω ≃ Ψ) :

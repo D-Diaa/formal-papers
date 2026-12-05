@@ -64,6 +64,7 @@ namespace ProbabilityTheory
 section Cb1Bounds
 private lemma uniqueDiffOn_closedUnitSquare : UniqueDiffOn ℝ closedUnitSquare :=
   closedUnitSquare_def ▸ (uniqueDiffOn_Icc zero_lt_one).prod (uniqueDiffOn_Icc zero_lt_one)
+
 private lemma convex_closedUnitSquare : Convex ℝ closedUnitSquare :=
   closedUnitSquare_def ▸ (convex_Icc (0 : ℝ) 1).prod (convex_Icc (0 : ℝ) 1)
 
@@ -105,6 +106,7 @@ def IsC1OnUnitIntervalSquarePath (ψ : ℝ → ℝ × ℝ) : Prop :=
 lemma isC1OnUnitIntervalSquarePath_def (ψ : ℝ → ℝ × ℝ) :
     IsC1OnUnitIntervalSquarePath ψ ↔ ContDiffOn ℝ 1 ψ (Icc 0 1) ∧ ψ 0 = (0, 0) ∧ ψ 1 = (1, 1) ∧
       MonotoneOn (fun t ↦ (ψ t).1) (Icc 0 1) ∧ MonotoneOn (fun t ↦ (ψ t).2) (Icc 0 1) := Iff.rfl
+
 @[simp, grind =]
 lemma isC1OnUnitIntervalSquarePath_iff (ψ : ℝ → ℝ × ℝ) :
     IsC1OnUnitIntervalSquarePath ψ ↔ ContDiffOn ℝ 1 ψ (Icc 0 1) ∧ ψ 0 = (0, 0) ∧ ψ 1 = (1, 1) ∧
@@ -280,6 +282,7 @@ def IsMonotoneSquarePath (γ : ℝ → ℝ × ℝ) : Prop :=
 lemma isMonotoneSquarePath_def (γ : ℝ → ℝ × ℝ) :
     IsMonotoneSquarePath γ ↔ γ 0 = (0, 0) ∧ γ 1 = (1, 1) ∧
       MonotoneOn (fun t ↦ (γ t).1) (Icc 0 1) ∧ MonotoneOn (fun t ↦ (γ t).2) (Icc 0 1) := Iff.rfl
+
 @[simp, grind =]
 lemma isMonotoneSquarePath_iff (γ : ℝ → ℝ × ℝ) :
     IsMonotoneSquarePath γ ↔ γ 0 = (0, 0) ∧ γ 1 = (1, 1) ∧
@@ -308,10 +311,12 @@ def IsLipschitzSquarePath (γ : ℝ → ℝ × ℝ) : Prop :=
 lemma isLipschitzSquarePath_def (γ : ℝ → ℝ × ℝ) :
     IsLipschitzSquarePath γ ↔
       IsMonotoneSquarePath γ ∧ ∃ K : NNReal, LipschitzOnWith K γ (Icc 0 1) := Iff.rfl
+
 @[simp, grind =]
 lemma isLipschitzSquarePath_iff (γ : ℝ → ℝ × ℝ) :
     IsLipschitzSquarePath γ ↔
       IsMonotoneSquarePath γ ∧ ∃ K : NNReal, LipschitzOnWith K γ (Icc 0 1) := Iff.rfl
+
 lemma IsLipschitzSquarePath.isMonotoneSquarePath {γ : ℝ → ℝ × ℝ}
     (hγ : IsLipschitzSquarePath γ) : IsMonotoneSquarePath γ := hγ.1
 
@@ -337,22 +342,28 @@ lemma monotonePathVariationalScore_def (ρ : ℝ × ℝ → ℝ) (γ : ℝ → �
 
 private noncomputable def clampUnitInterval (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   f (projIcc (0 : ℝ) 1 zero_le_one t)
+
 private lemma clampUnitInterval_eq_of_mem (f : ℝ → ℝ) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     clampUnitInterval f t = f t := by simp [clampUnitInterval, projIcc_of_mem zero_le_one ht]
+
 private lemma clampUnitInterval_of_le_zero {f : ℝ → ℝ} (hf0 : f 0 = 0) {t : ℝ} (ht : t ≤ 0) :
     clampUnitInterval f t = 0 := by simp [clampUnitInterval, projIcc_of_le_left zero_le_one ht, hf0]
+
 private lemma clampUnitInterval_of_one_le {f : ℝ → ℝ} (hf1 : f 1 = 1) {t : ℝ} (ht : 1 ≤ t) :
     clampUnitInterval f t = 1 := by
   simp [clampUnitInterval, projIcc_of_right_le zero_le_one ht, hf1]
+
 private lemma monotone_clampUnitInterval {f : ℝ → ℝ} (hf : MonotoneOn f (Icc 0 1)) :
     Monotone (clampUnitInterval f) :=
   fun _ _ h ↦ hf (projIcc (0 : ℝ) 1 zero_le_one _).2 (projIcc (0 : ℝ) 1 zero_le_one _).2
     (Subtype.coe_le_coe.mpr (monotone_projIcc zero_le_one h))
+
 private lemma clampUnitInterval_mem_Icc {f : ℝ → ℝ} (hf0 : f 0 = 0) (hf1 : f 1 = 1)
     (hf : MonotoneOn f (Icc 0 1)) (t : ℝ) : clampUnitInterval f t ∈ Icc (0 : ℝ) 1 := by
   have hp := (projIcc (0 : ℝ) 1 zero_le_one t).2
   exact ⟨by simpa [clampUnitInterval, hf0] using hf (left_mem_Icc.mpr zero_le_one) hp hp.1,
     by simpa [clampUnitInterval, hf1] using hf hp (right_mem_Icc.mpr zero_le_one) hp.2⟩
+
 private lemma deriv_clampUnitInterval_eq_of_mem_Ioo (f : ℝ → ℝ) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     deriv (clampUnitInterval f) t = deriv f t :=
   EqOn.deriv (fun _ hs ↦ clampUnitInterval_eq_of_mem f (Ioo_subset_Icc_self hs)) isOpen_Ioo ht
@@ -464,8 +475,10 @@ private lemma intervalIntegrable_sqrt_monotone {ρ : ℝ × ℝ → ℝ} (hρ : 
   nlinarith [Real.sqrt_nonneg M]
 
 private noncomputable def steklovAvg (f : ℝ → ℝ) (h t : ℝ) : ℝ := h⁻¹ * ∫ s in t..(t + h), f s
+
 private noncomputable def doubleSteklovAvg (f : ℝ → ℝ) (h t : ℝ) : ℝ :=
   steklovAvg (steklovAvg f h) h t
+
 private lemma steklovAvg_eq_integral_zero_h (f : ℝ → ℝ) (h t : ℝ) :
     steklovAvg f h t = h⁻¹ * ∫ u in (0 : ℝ)..h, f (t + u) := by
   rw [steklovAvg, intervalIntegral.integral_comp_add_left, add_zero]
@@ -862,6 +875,7 @@ section BenchmarkWitnesses
 /-- Discontinuous jump square path jumping immediately from $(0, 0)$ at $t = 0$ to $(1, 1)$ for
 all $t > 0$. -/
 noncomputable def jumpSquarePath (t : ℝ) : ℝ × ℝ := if t ≤ 0 then (0, 0) else (1, 1)
+
 lemma jumpSquarePath_def (t : ℝ) : jumpSquarePath t = if t ≤ 0 then (0, 0) else (1, 1) := rfl
 
 /-- `jumpSquarePath` is a coordinatewise non-decreasing square path from $(0, 0)$ to $(1, 1)$. -/
@@ -898,6 +912,7 @@ theorem IsCb1PosSquareDensity.monotonePathVariationalScore_jumpSquarePath_lt {ρ
 speed $2$. -/
 noncomputable def cornerSquarePath (t : ℝ) : ℝ × ℝ :=
   if t ≤ 1 / 2 then (2 * t, 0) else (1, 2 * t - 1)
+
 lemma cornerSquarePath_def (t : ℝ) :
     cornerSquarePath t = if t ≤ 1 / 2 then (2 * t, 0) else (1, 2 * t - 1) := rfl
 

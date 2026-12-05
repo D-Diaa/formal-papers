@@ -90,6 +90,7 @@ private def finFreeMap {L : Language.{u, v}} (K : Set (Bundled.{max u w} L.Struc
     FreeAlgebra K (ULift.{max u w} (Fin k)) →[L] FreeAlgebra K (ULift.{max u w} (Fin r)) :=
   FreeAlgebra.lift (fun _ _ ht ↦ FreeAlgebra.satisfiesEquation_of_equationalCongruence _ ht)
     (FreeAlgebra.iot K _ ∘ fun i ↦ ULift.up (τ i.down))
+
 private lemma satisfiesEq_relabel_of_ker {L : Language.{u, v}}
     {K : Set (Bundled.{max u w} L.Structure)} {k r : ℕ} (τ : Fin k → Fin r)
     {s₁ s₂ : L.Term (ULift.{max u w} (Fin k))} {A : Bundled.{max u w} L.Structure} (hA : A ∈ K)
@@ -103,19 +104,23 @@ private lemma satisfiesEq_relabel_of_ker {L : Language.{u, v}}
   exact satisfiesEquation_iff.mpr fun ν ↦ by
     simpa only [Term.realize_relabel, Function.comp_def] using
       FreeAlgebra.quotMk_eq_iff.mp h A hA (ν ∘ ULift.down)
+
 private lemma forall_finEqs_mem_classHSP {L : Language.{u, v}} {E : Set L.FinEquation}
     {K : Set (Bundled.{w} L.Structure)} (hK : ∀ A ∈ K, ∀ e ∈ E, SatisfiesEquation A e.2.1 e.2.2)
     {B : Bundled.{w} L.Structure} (hB : B ∈ classHSP K) :
     ∀ e ∈ E, SatisfiesEquation B e.2.1 e.2.2 := fun e he ↦
   mem_modelsFinEquations_iff.mp (classHSP_subset_modelsFinEquations_finEquationalTheory K hB)
     e (mem_finEquationalTheory_iff.mpr fun A hA ↦ hK A hA e he)
+
 private lemma hom_realize_closed_term {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (f : M →[L] N) (c : L.Term Empty) :
     f (c.realize Empty.elim) = c.realize Empty.elim := by
   rw [← HomClass.realize_term f]; congr 1; funext e; exact e.elim
+
 private lemma hom_comp_fin2 {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (f : M →[L] N) (x y : M) : (f ∘ ![x, y]) = ![f x, f y] := by
   funext j; fin_cases j <;> rfl
+
 private lemma term_realize_pi {L : Language.{u, v}} {ι : Type*} {A : ι → Type w}
     [∀ j, L.Structure (A j)] {α : Type*} (s : L.Term α) (v : α → ∀ j, A j) (j : ι) :
     s.realize v j = s.realize (fun a ↦ v a j) := by
@@ -133,19 +138,24 @@ section ThreePermutability
 `θ, φ : L.Congruence M`. -/
 @[expose] def IsThreePermutable (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   ∀ θ φ : L.Congruence M, Relation.Comp (θ.relComp φ) θ = Relation.Comp (φ.relComp θ) φ
+
 theorem isThreePermutable_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsThreePermutable L M =
       ∀ θ φ : L.Congruence M, Relation.Comp (θ.relComp φ) θ = Relation.Comp (φ.relComp θ) φ := rfl
+
 @[grind =] theorem isThreePermutable_iff {L : Language.{u, v}} {M : Type w} [L.Structure M] :
     IsThreePermutable L M ↔
       ∀ θ φ : L.Congruence M, Relation.Comp (θ.relComp φ) θ = Relation.Comp (φ.relComp θ) φ :=
   Iff.rfl
+
 /-- A class `K` of bundled `L`-structures is *congruence `3`-permutable* if every `A ∈ K` is. -/
 @[expose] def IsThreePermutableClass {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) :
     Prop :=
   ∀ A ∈ K, IsThreePermutable L A
+
 theorem isThreePermutableClass_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) :
     IsThreePermutableClass K = ∀ A ∈ K, IsThreePermutable L A := rfl
+
 @[grind =] theorem isThreePermutableClass_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} :
     IsThreePermutableClass K ↔ ∀ A ∈ K, IsThreePermutable L A := Iff.rfl
@@ -156,12 +166,14 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 theorem IsThreePermutable.of_le
     (h : ∀ θ φ : L.Congruence M, Relation.Comp (θ.relComp φ) θ ≤ Relation.Comp (φ.relComp θ) φ) :
     IsThreePermutable L M := fun θ φ ↦ le_antisymm (h θ φ) (h φ θ)
+
 /-- Every congruence `2`-permutable `L`-structure (`∀ θ φ, θ.Permutes φ`) is `3`-permutable. -/
 theorem IsThreePermutable.of_permutes (h : ∀ θ φ : L.Congruence M, θ.Permutes φ) :
     IsThreePermutable L M :=
   of_le fun θ φ a d ⟨c, ⟨b, hab, hbc⟩, hcd⟩ ↦ by
     obtain ⟨u, hbu, hud⟩ := (Congruence.permutes_iff.mp (h φ θ) b d).mp ⟨c, hbc, hcd⟩
     exact ⟨u, ⟨a, φ.refl a, θ.trans hab hbu⟩, hud⟩
+
 /-- **Three-Fold Relational Join Formula**: under `IsThreePermutable L M`, `θ ⊔ φ = (θ ∘ φ) ∘ θ`. -/
 theorem IsThreePermutable.sup_rel_iff (h : IsThreePermutable L M) (θ φ : L.Congruence M)
     (x y : M) : (θ ⊔ φ) x y ↔ Relation.Comp (θ.relComp φ) θ x y := by
@@ -178,11 +190,13 @@ theorem IsThreePermutable.sup_rel_iff (h : IsThreePermutable L M) (θ φ : L.Con
     · have huz : Relation.Comp (φ.relComp θ) φ u z := ⟨w, ⟨v, huv, hvw⟩, hφ⟩
       rw [← h θ φ] at huz; rcases huz with ⟨v', ⟨u', huu', hu'v'⟩, hv'z⟩
       exact ⟨v', ⟨u', θ.trans hxu huu', hu'v'⟩, hv'z⟩
+
 /-- Equivalence between `IsThreePermutable L M` and the join formula `θ ⊔ φ = (θ ∘ φ) ∘ θ`. -/
 theorem isThreePermutable_iff_sup_rel : IsThreePermutable L M ↔
     ∀ (θ φ : L.Congruence M) (x y : M), (θ ⊔ φ) x y ↔ Relation.Comp (θ.relComp φ) θ x y :=
   ⟨fun h ↦ h.sup_rel_iff, fun hsup ↦ IsThreePermutable.of_le fun θ φ x y hxy ↦ by
     rw [← hsup φ θ x y, sup_comm, hsup θ φ x y]; exact hxy⟩
+
 /-- Congruence `3`-permutability descends along surjective `L`-homomorphisms. -/
 theorem IsThreePermutable.of_surjective {N : Type w'} [L.Structure N] {f : M →[L] N}
     (hf : Function.Surjective f) (hM : IsThreePermutable L M) : IsThreePermutable L N :=
@@ -194,6 +208,7 @@ theorem IsThreePermutable.of_surjective {N : Type w'} [L.Structure N] {f : M →
     rw [hM (θ.comap f) (ψ.comap f)] at hchain
     rcases hchain with ⟨v', ⟨u', hau', hu'v'⟩, hv'd⟩
     exact ⟨f v', ⟨f u', hau', hu'v'⟩, hv'd⟩
+
 /-- **Jónsson's `3`-Permutable Modularity Theorem**: every `3`-permutable `L`-structure is
 congruence-modular. -/
 theorem IsThreePermutable.isCongruenceModular (h : IsThreePermutable L M) :
@@ -209,6 +224,7 @@ end SingleThreePermutable
 theorem IsThreePermutableClass.isCongruenceModularClass {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} (hK : IsThreePermutableClass K) :
     IsCongruenceModularClass K := fun A hA ↦ (hK A hA).isCongruenceModular
+
 /-- Ternary terms `t₁, t₂ : L.Term (Fin 3)` form *Hagemann–Mitschke `3`-permutability terms* on `M`
 if `t₁(x, y, y) = x`, `t₁(x, x, y) = t₂(x, y, y)`, and `t₂(x, x, y) = y` for all `x, y : M`. -/
 @[expose] def IsThreePermutableTermsOn (L : Language.{u, v}) (M : Type w) [L.Structure M]
@@ -216,23 +232,28 @@ if `t₁(x, y, y) = x`, `t₁(x, x, y) = t₂(x, y, y)`, and `t₂(x, x, y) = y`
   (∀ x y : M, t₁.realize ![x, y, y] = x) ∧
   (∀ x y : M, t₁.realize ![x, x, y] = t₂.realize ![x, y, y]) ∧
   (∀ x y : M, t₂.realize ![x, x, y] = y)
+
 theorem isThreePermutableTermsOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (t₁ t₂ : L.Term (Fin 3)) : IsThreePermutableTermsOn L M t₁ t₂ =
       ((∀ x y : M, t₁.realize ![x, y, y] = x) ∧
        (∀ x y : M, t₁.realize ![x, x, y] = t₂.realize ![x, y, y]) ∧
        (∀ x y : M, t₂.realize ![x, x, y] = y)) := rfl
+
 @[grind =] theorem isThreePermutableTermsOn_iff {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {t₁ t₂ : L.Term (Fin 3)} : IsThreePermutableTermsOn L M t₁ t₂ ↔
       (∀ x y : M, t₁.realize ![x, y, y] = x) ∧
       (∀ x y : M, t₁.realize ![x, x, y] = t₂.realize ![x, y, y]) ∧
       (∀ x y : M, t₂.realize ![x, x, y] = y) := Iff.rfl
+
 /-- `t₁, t₂` form *Hagemann–Mitschke `3`-permutability terms* across `K` if
 `IsThreePermutableTermsOn L A t₁ t₂` holds on every `A ∈ K`. -/
 @[expose] def IsThreePermutableTerms {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (t₁ t₂ : L.Term (Fin 3)) : Prop := ∀ A ∈ K, IsThreePermutableTermsOn L A t₁ t₂
+
 theorem isThreePermutableTerms_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (t₁ t₂ : L.Term (Fin 3)) :
     IsThreePermutableTerms K t₁ t₂ = ∀ A ∈ K, IsThreePermutableTermsOn L A t₁ t₂ := rfl
+
 @[grind =] theorem isThreePermutableTerms_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {t₁ t₂ : L.Term (Fin 3)} :
     IsThreePermutableTerms K t₁ t₂ ↔ ∀ A ∈ K, IsThreePermutableTermsOn L A t₁ t₂ := Iff.rfl
@@ -240,6 +261,7 @@ theorem isThreePermutableTerms_def {L : Language.{u, v}} (K : Set (Bundled.{w} L
 private def threePermFinEqs {L : Language.{u, v}} (t₁ t₂ : L.Term (Fin 3)) : Set L.FinEquation :=
   {⟨2, t₁.relabel ![0, 1, 1], Term.var 0⟩, ⟨2, t₁.relabel ![0, 0, 1], t₂.relabel ![0, 1, 1]⟩,
    ⟨2, t₂.relabel ![0, 0, 1], Term.var 1⟩}
+
 private lemma isThreePermutableTermsOn_iff_finEqs {L : Language.{u, v}} {M : Type w}
     [L.Structure M] {t₁ t₂ : L.Term (Fin 3)} :
     IsThreePermutableTermsOn L M t₁ t₂ ↔
@@ -275,28 +297,34 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {t₁ t₂ : L.Term 
 /-- First Hagemann–Mitschke law `t₁.realize ![x, y, y] = x`. -/
 theorem first_realize (ht : IsThreePermutableTermsOn L M t₁ t₂) (x y : M) :
     t₁.realize ![x, y, y] = x := ht.1 x y
+
 /-- Middle Hagemann–Mitschke law `t₁.realize ![x, x, y] = t₂.realize ![x, y, y]`. -/
 theorem mid_realize (ht : IsThreePermutableTermsOn L M t₁ t₂) (x y : M) :
     t₁.realize ![x, x, y] = t₂.realize ![x, y, y] := ht.2.1 x y
+
 /-- Second Hagemann–Mitschke law `t₂.realize ![x, x, y] = y`. -/
 theorem second_realize (ht : IsThreePermutableTermsOn L M t₁ t₂) (x y : M) :
     t₂.realize ![x, x, y] = y := ht.2.2 x y
+
 /-- `IsThreePermutableTermsOn` pushes forward along surjective `L`-homomorphisms. -/
 theorem of_surjective {N : Type w'} [L.Structure N] {φ : M →[L] N} (hφ : Function.Surjective φ)
     (ht : IsThreePermutableTermsOn L M t₁ t₂) : IsThreePermutableTermsOn L N t₁ t₂ :=
   isThreePermutableTermsOn_iff_finEqs.mpr fun e he ↦
     (isThreePermutableTermsOn_iff_finEqs.mp ht e he).of_surjective φ hφ
+
 /-- `IsThreePermutableTermsOn` restricts to any `L`-substructure `S : L.Substructure M`. -/
 theorem restrictSubstructure {S : L.Substructure M} (ht : IsThreePermutableTermsOn L M t₁ t₂) :
     IsThreePermutableTermsOn L S t₁ t₂ :=
   isThreePermutableTermsOn_iff_finEqs.mpr fun e he ↦
     S.subtype.satisfiesEquation (isThreePermutableTermsOn_iff_finEqs.mp ht e he)
+
 /-- Binary direct products preserve `IsThreePermutableTermsOn`. -/
 theorem prod {N : Type w'} [L.Structure N] (hM : IsThreePermutableTermsOn L M t₁ t₂)
     (hN : IsThreePermutableTermsOn L N t₁ t₂) : IsThreePermutableTermsOn L (M × N) t₁ t₂ :=
   isThreePermutableTermsOn_iff_finEqs.mpr fun e he ↦
     (isThreePermutableTermsOn_iff_finEqs.mp hM e he).prod
       (isThreePermutableTermsOn_iff_finEqs.mp hN e he)
+
 /-- **Single-Structure Sufficiency**: any `M` carrying Hagemann–Mitschke terms is `3`-permutable. -/
 theorem isThreePermutable (ht : IsThreePermutableTermsOn L M t₁ t₂) : IsThreePermutable L M :=
   IsThreePermutable.of_le fun θ φ a d ⟨c, ⟨b, hab, hbc⟩, hcd⟩ ↦ by
@@ -320,6 +348,7 @@ end IsThreePermutableTermsOn
     Fin 5 → L.Term (Fin 4)
   | 0 => Term.var 0 | 1 => Term.var 0 | 2 => t₁.relabel ![0, 1, 2]
   | 3 => t₂.relabel ![1, 2, 3] | 4 => Term.var 3
+
 /-- Any Hagemann–Mitschke pair `(t₁, t₂)` on `M` induces length-`4` Day terms on `M`. -/
 theorem IsThreePermutableTermsOn.isDayTermSeqOn {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {t₁ t₂ : L.Term (Fin 3)} (ht : IsThreePermutableTermsOn L M t₁ t₂) :
@@ -347,6 +376,7 @@ theorem IsThreePermutableTermsOn.isDayTermSeqOn {L : Language.{u, v}} {M : Type 
       ((by decide : ¬ Odd 2) hi).elim,
       by change (t₂.relabel ![1, 2, 3]).realize ![x, y, y, w₀] = w₀
          rw [Term.realize_relabel, hc]; exact ht.second_realize y w₀]
+
 /-- Every Hagemann–Mitschke pair `(t₁, t₂)` for `K` persists equationally across `classHSP K`. -/
 theorem IsThreePermutableTerms.isThreePermutableTermsOn_of_mem_classHSP {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {t₁ t₂ : L.Term (Fin 3)}
@@ -354,6 +384,7 @@ theorem IsThreePermutableTerms.isThreePermutableTermsOn_of_mem_classHSP {L : Lan
     IsThreePermutableTermsOn L B t₁ t₂ :=
   isThreePermutableTermsOn_iff_finEqs.mpr
     (forall_finEqs_mem_classHSP (fun A hA ↦ isThreePermutableTermsOn_iff_finEqs.mp (ht A hA)) hB)
+
 /-- **Hagemann–Mitschke Maltsev Theorem**: over an algebraic language `L`, `classHSP K` is
 congruence `3`-permutable iff `K` admits Hagemann–Mitschke terms `t₁, t₂ : L.Term (Fin 3)`. -/
 theorem isThreePermutableClass_classHSP_iff {L : Language.{u, v}} [L.IsAlgebraic]
@@ -392,6 +423,7 @@ theorem isThreePermutableClass_classHSP_iff {L : Language.{u, v}} [L.IsAlgebraic
     refine satisfiesEquation_iff.mpr fun ν ↦ ?_
     have h₁ := h₀ (ν ∘ ![0, 0, 1]); simp only [s₂', Term.realize_relabel, Term.realize_var] at h₁ ⊢
     exact (congrArg s₂.realize (funext fun ⟨i⟩ ↦ by fin_cases i <;> rfl)).trans h₁
+
 /-- **Hagemann–Mitschke Maltsev Theorem (Equational Variety Form)**. -/
 theorem IsEquationalVariety.isThreePermutableClass_iff {L : Language.{u, v}} [L.IsAlgebraic]
     {V : Set (Bundled.{max u w} L.Structure)} (hV : IsEquationalVariety V) :
@@ -408,34 +440,44 @@ variable {L : Language.{u, v}} {M : Type w} {N : Type w'} [L.Structure M] [L.Str
 /-- The `c`-congruence class `{x : M | θ x (c.realize Empty.elim)}` of `θ : L.Congruence M`. -/
 @[expose] def constClass (θ : L.Congruence M) (c : L.Term Empty) : Set M :=
   {x | θ x (c.realize Empty.elim)}
+
 theorem constClass_def (θ : L.Congruence M) (c : L.Term Empty) :
     constClass θ c = {x : M | θ x (c.realize Empty.elim)} := rfl
+
 @[simp, grind =] theorem mem_constClass_iff {θ : L.Congruence M} {c : L.Term Empty} {x : M} :
     x ∈ constClass θ c ↔ θ x (c.realize Empty.elim) := Iff.rfl
+
 /-- The realized constant `c.realize Empty.elim` always belongs to `constClass θ c`. -/
 theorem self_mem_constClass (θ : L.Congruence M) (c : L.Term Empty) :
     c.realize Empty.elim ∈ constClass θ c := θ.refl _
+
 /-- Every constant congruence class `constClass θ c` is nonempty. -/
 theorem constClass_nonempty (θ : L.Congruence M) (c : L.Term Empty) :
     (constClass θ c).Nonempty := ⟨c.realize Empty.elim, self_mem_constClass θ c⟩
+
 /-- Monotonicity of `constClass θ c` with respect to congruence inclusion `θ ≤ φ`. -/
 theorem constClass_mono {θ φ : L.Congruence M} (h : θ ≤ φ) (c : L.Term Empty) :
     constClass θ c ⊆ constClass φ c := fun _ hx ↦ h hx
+
 /-- The `c`-congruence class of `⊥` is `{c.realize Empty.elim}`. -/
 @[simp] theorem constClass_bot (c : L.Term Empty) :
     constClass (⊥ : L.Congruence M) c = {c.realize Empty.elim} := by ext x; simp
+
 /-- The `c`-congruence class of `⊤` is `Set.univ`. -/
 @[simp] theorem constClass_top (c : L.Term Empty) :
     constClass (⊤ : L.Congruence M) c = Set.univ := by ext x; simp
+
 /-- The `c`-congruence class of `θ ⊓ φ` is `constClass θ c ∩ constClass φ c`. -/
 @[simp] theorem constClass_inf (θ φ : L.Congruence M) (c : L.Term Empty) :
     constClass (θ ⊓ φ) c = constClass θ c ∩ constClass φ c := rfl
+
 /-- Pulling back `ψ : L.Congruence N` along `f : M →[L] N` pulls back its `c`-congruence class. -/
 theorem constClass_comap (f : M →[L] N) (ψ : L.Congruence N) (c : L.Term Empty) :
     constClass (ψ.comap f) c = f ⁻¹' (constClass ψ c) := by
   ext x
   simp only [mem_constClass_iff, _root_.FirstOrder.Language.Congruence.comap_rel,
     Set.mem_preimage, hom_realize_closed_term f c]
+
 /-- The `c`-congruence class of `ker f` is `{x : M | f x = c.realize Empty.elim}`. -/
 @[simp] theorem constClass_ker (f : M →[L] N) (c : L.Term Empty) :
     constClass (_root_.FirstOrder.Language.Congruence.ker f) c =
@@ -451,23 +493,29 @@ section WeakRegularity
 @[expose] def IsWeaklyRegularAt (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (c : L.Term Empty) : Prop :=
   ∀ θ φ : L.Congruence M, Congruence.constClass θ c = Congruence.constClass φ c → θ = φ
+
 theorem isWeaklyRegularAt_def (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (c : L.Term Empty) : IsWeaklyRegularAt L M c =
       ∀ θ φ : L.Congruence M, Congruence.constClass θ c = Congruence.constClass φ c → θ = φ := rfl
+
 @[grind =] theorem isWeaklyRegularAt_iff {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {c : L.Term Empty} : IsWeaklyRegularAt L M c ↔
       ∀ θ φ : L.Congruence M, Congruence.constClass θ c = Congruence.constClass φ c → θ = φ :=
   Iff.rfl
+
 /-- Pointwise element characterization of `IsWeaklyRegularAt L M c`. -/
 theorem isWeaklyRegularAt_iff_forall {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {c : L.Term Empty} : IsWeaklyRegularAt L M c ↔ ∀ θ φ : L.Congruence M,
       (∀ x : M, θ x (c.realize Empty.elim) ↔ φ x (c.realize Empty.elim)) → θ = φ := by
   simp only [isWeaklyRegularAt_iff, Set.ext_iff, Congruence.mem_constClass_iff]
+
 /-- A class `K` of bundled `L`-structures is *weakly regular at `c`* if every `A ∈ K` is. -/
 @[expose] def IsWeaklyRegularClassAt {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (c : L.Term Empty) : Prop := ∀ A ∈ K, IsWeaklyRegularAt L A c
+
 theorem isWeaklyRegularClassAt_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (c : L.Term Empty) : IsWeaklyRegularClassAt K c = ∀ A ∈ K, IsWeaklyRegularAt L A c := rfl
+
 @[grind =] theorem isWeaklyRegularClassAt_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {c : L.Term Empty} :
     IsWeaklyRegularClassAt K c ↔ ∀ A ∈ K, IsWeaklyRegularAt L A c := Iff.rfl
@@ -479,20 +527,24 @@ theorem IsWeaklyRegularAt.le_iff_constClass_subset (h : IsWeaklyRegularAt L M c)
     (θ φ : L.Congruence M) : θ ≤ φ ↔ Congruence.constClass θ c ⊆ Congruence.constClass φ c :=
   ⟨fun hle ↦ Congruence.constClass_mono hle c, fun hsub ↦ inf_eq_left.mp <|
     h (θ ⊓ φ) θ (by rw [Congruence.constClass_inf, Set.inter_eq_left.mpr hsub])⟩
+
 /-- Order embedding `L.Congruence M ↪o Set M` given by `θ ↦ Congruence.constClass θ c`. -/
 @[expose] def IsWeaklyRegularAt.constClassOrderEmbedding (h : IsWeaklyRegularAt L M c) :
     L.Congruence M ↪o Set M :=
   ⟨⟨fun θ ↦ Congruence.constClass θ c, fun θ φ heq ↦ h θ φ heq⟩,
    fun {θ φ} ↦ (h.le_iff_constClass_subset θ φ).symm⟩
+
 @[simp, grind =] theorem IsWeaklyRegularAt.constClassOrderEmbedding_apply
     (h : IsWeaklyRegularAt L M c) (θ : L.Congruence M) :
     h.constClassOrderEmbedding θ = Congruence.constClass θ c := rfl
+
 /-- `IsWeaklyRegularAt L M c` holds iff
 `θ ≤ φ ↔ Congruence.constClass θ c ⊆ Congruence.constClass φ c` for all `θ, φ`. -/
 theorem isWeaklyRegularAt_iff_le_iff_constClass_subset : IsWeaklyRegularAt L M c ↔
     ∀ θ φ : L.Congruence M, θ ≤ φ ↔ Congruence.constClass θ c ⊆ Congruence.constClass φ c :=
   ⟨fun h ↦ h.le_iff_constClass_subset, fun h θ φ heq ↦
     le_antisymm ((h θ φ).mpr heq.subset) ((h φ θ).mpr heq.symm.subset)⟩
+
 /-- Pointed weak regularity at `c` descends along surjective `L`-homomorphisms. -/
 theorem IsWeaklyRegularAt.of_surjective {N : Type w'} [L.Structure N] {f : M →[L] N}
     (hf : Function.Surjective f) (hM : IsWeaklyRegularAt L M c) : IsWeaklyRegularAt L N c :=
@@ -506,23 +558,28 @@ end SingleWeakRegularity
 @[expose] def IsWeakRegularityTermSeqOn (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (c : L.Term Empty) {n : ℕ} (t : Fin (n + 1) → L.Term (Fin 2)) : Prop :=
   ∀ x y : M, (∀ i : Fin (n + 1), (t i).realize ![x, y] = c.realize Empty.elim) ↔ x = y
+
 theorem isWeakRegularityTermSeqOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (c : L.Term Empty) {n : ℕ} (t : Fin (n + 1) → L.Term (Fin 2)) :
     IsWeakRegularityTermSeqOn L M c t =
       ∀ x y : M, (∀ i : Fin (n + 1), (t i).realize ![x, y] = c.realize Empty.elim) ↔ x = y := rfl
+
 @[grind =] theorem isWeakRegularityTermSeqOn_iff {L : Language.{u, v}} {M : Type w}
     [L.Structure M] {c : L.Term Empty} {n : ℕ} {t : Fin (n + 1) → L.Term (Fin 2)} :
     IsWeakRegularityTermSeqOn L M c t ↔
       ∀ x y : M, (∀ i : Fin (n + 1), (t i).realize ![x, y] = c.realize Empty.elim) ↔ x = y :=
   Iff.rfl
+
 /-- `t` is a *Csákány–Fichtner term sequence* at `c` across `K` if `IsWeakRegularityTermSeqOn`
 holds on every `A ∈ K`. -/
 @[expose] def IsWeakRegularityTermSeq {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (c : L.Term Empty) {n : ℕ} (t : Fin (n + 1) → L.Term (Fin 2)) : Prop :=
   ∀ A ∈ K, IsWeakRegularityTermSeqOn L A c t
+
 theorem isWeakRegularityTermSeq_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (c : L.Term Empty) {n : ℕ} (t : Fin (n + 1) → L.Term (Fin 2)) :
     IsWeakRegularityTermSeq K c t = ∀ A ∈ K, IsWeakRegularityTermSeqOn L A c t := rfl
+
 @[grind =] theorem isWeakRegularityTermSeq_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {c : L.Term Empty} {n : ℕ}
     {t : Fin (n + 1) → L.Term (Fin 2)} :
@@ -533,9 +590,11 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {c : L.Term Empty} {
 /-- Diagonal identity `(t i).realize ![x, x] = c.realize Empty.elim`. -/
 theorem realize_diag (ht : IsWeakRegularityTermSeqOn L M c t) (i : Fin (n + 1)) (x : M) :
     (t i).realize ![x, x] = c.realize Empty.elim := (ht x x).mpr rfl i
+
 /-- Quasi-equational separation `(∀ i, (t i).realize ![x, y] = c.realize Empty.elim) → x = y`. -/
 theorem eq_of_forall_realize_eq (ht : IsWeakRegularityTermSeqOn L M c t) {x y : M}
     (h : ∀ i : Fin (n + 1), (t i).realize ![x, y] = c.realize Empty.elim) : x = y := (ht x y).mp h
+
 /-- Constructor splitting `IsWeakRegularityTermSeqOn` into diagonal identities and separation. -/
 theorem of_diag_and_imp (hdiag : ∀ (i : Fin (n + 1)) (x : M),
     (t i).realize ![x, x] = c.realize Empty.elim)
@@ -543,6 +602,7 @@ theorem of_diag_and_imp (hdiag : ∀ (i : Fin (n + 1)) (x : M),
       (∀ i : Fin (n + 1), (t i).realize ![x, y] = c.realize Empty.elim) → x = y) :
     IsWeakRegularityTermSeqOn L M c t := by
   intro x y; exact ⟨fun h ↦ himp h, by rintro rfl i; exact hdiag i x⟩
+
 /-- `IsWeakRegularityTermSeqOn` pulls back along any injective `L`-homomorphism. -/
 theorem of_injective {N : Type w'} [L.Structure N] {e : N →[L] M} (he : Function.Injective e)
     (ht : IsWeakRegularityTermSeqOn L M c t) : IsWeakRegularityTermSeqOn L N c t := fun x y ↦ by
@@ -550,9 +610,11 @@ theorem of_injective {N : Type w'} [L.Structure N] {e : N →[L] M} (he : Functi
       ((t i).realize ![e x, e y] = c.realize Empty.elim) := fun i ↦ by
     rw [← he.eq_iff, ← HomClass.realize_term e, hom_comp_fin2 e x y, hom_realize_closed_term e c]
   simp only [heq, ht (e x) (e y), he.eq_iff]
+
 /-- `IsWeakRegularityTermSeqOn` restricts to any `L`-substructure `S : L.Substructure M`. -/
 theorem restrictSubstructure {S : L.Substructure M} (ht : IsWeakRegularityTermSeqOn L M c t) :
     IsWeakRegularityTermSeqOn L S c t := ht.of_injective (e := S.subtype.toHom) S.subtype_injective
+
 /-- Binary direct products preserve `IsWeakRegularityTermSeqOn`. -/
 theorem prod {N : Type w'} [L.Structure N] (hM : IsWeakRegularityTermSeqOn L M c t)
     (hN : IsWeakRegularityTermSeqOn L N c t) : IsWeakRegularityTermSeqOn L (M × N) c t :=
@@ -567,6 +629,7 @@ theorem prod {N : Type w'} [L.Structure N] (hM : IsWeakRegularityTermSeqOn L M c
         hom_realize_closed_term (Hom.fst L M N) c, ← HomClass.realize_term (Hom.snd L M N),
         hom_comp_fin2, hom_realize_closed_term (Hom.snd L M N) c]; rfl
     simp only [hp, forall_and, hM x.1 y.1, hN x.2 y.2, ← Prod.ext_iff]
+
 /-- Indexed direct products preserve `IsWeakRegularityTermSeqOn` coordinatewise. -/
 theorem pi {ι : Type*} {A : ι → Type w} [∀ j, L.Structure (A j)]
     (h : ∀ j, IsWeakRegularityTermSeqOn L (A j) c t) :
@@ -592,6 +655,7 @@ theorem Congruence.rel_iff_forall_realize_mem_constClass {L : Language.{u, v}} {
   exact forall_congr' fun i ↦ by
     rw [← hom_comp_fin2 θ.quotMk x y, HomClass.realize_term θ.quotMk,
       ← hom_realize_closed_term θ.quotMk c, θ.quotMk_eq_iff, Congruence.mem_constClass_iff]
+
 /-- **Single-Structure Sufficiency from Quotients**: if `t` is a Csákány–Fichtner term sequence at
 `c` on `θ.Quotient` for every `θ : L.Congruence M`, then `M` is weakly regular at `c`. -/
 theorem isWeaklyRegularAt_of_quotient_terms {L : Language.{u, v}} {M : Type w} [L.Structure M]
@@ -601,12 +665,14 @@ theorem isWeaklyRegularAt_of_quotient_terms {L : Language.{u, v}} {M : Type w} [
   _root_.FirstOrder.Language.Congruence.ext fun x y ↦ by
     rw [Congruence.rel_iff_forall_realize_mem_constClass (hq θ) x y, heq,
       ← Congruence.rel_iff_forall_realize_mem_constClass (hq φ) x y]
+
 /-- Sufficiency direction of Csákány–Fichtner on any equational variety `V`. -/
 theorem IsEquationalVariety.isWeaklyRegularClassAt_of_termSeq {L : Language.{u, v}}
     {V : Set (Bundled.{w} L.Structure)} (hV : IsEquationalVariety V) {c : L.Term Empty} {n : ℕ}
     {t : Fin (n + 1) → L.Term (Fin 2)} (ht : IsWeakRegularityTermSeq V c t) :
     IsWeaklyRegularClassAt V c :=
   fun _ hA ↦ isWeaklyRegularAt_of_quotient_terms fun θ ↦ ht _ (hV.quotient_mem hA θ)
+
 /-- **Csákány–Fichtner Maltsev Theorem (Equational Variety Form)**: over an algebraic language `L`,
 an equational variety `V` is weakly regular at `c : L.Term Empty` iff `V` admits a Csákány–Fichtner
 binary term sequence `t : Fin (n + 1) → L.Term (Fin 2)` at `c`. -/
@@ -668,6 +734,7 @@ theorem IsEquationalVariety.isWeaklyRegularClassAt_iff {L : Language.{u, v}} [L.
       rw [_root_.FirstOrder.Language.Congruence.ker_rel, hψ_u i, hom_realize_closed_term ψ c]
   rw [hker_iff, hG_eq_θ, _root_.FirstOrder.Language.Congruence.principal_le_iff,
     _root_.FirstOrder.Language.Congruence.ker_rel]; rfl
+
 /-- **Csákány–Fichtner Maltsev Theorem (`classHSP` Form)**. -/
 theorem isWeaklyRegularClassAt_classHSP_iff {L : Language.{u, v}} [L.IsAlgebraic]
     (K : Set (Bundled.{max u w} L.Structure)) (c : L.Term Empty) :
@@ -682,30 +749,37 @@ section SeparationModels
 /-- Ternary Mal'cev term `(x₀ + (-x₁)) + x₂` over `FirstOrder.Language.ring`. -/
 @[expose] def ringMalcevTerm : Language.ring.Term (Fin 3) :=
   (Term.var 0 + -Term.var 1) + Term.var 2
+
 /-- Binary difference term `x₀ + (-x₁)` over `FirstOrder.Language.ring`. -/
 @[expose] def ringSubTerm : Language.ring.Term (Fin 2) := Term.var 0 + -Term.var 1
+
 /-- `(ringMalcevTerm, Term.var 2)` forms Hagemann–Mitschke terms on any compatible ring `R`. -/
 theorem isThreePermutableTermsOn_of_ring (R : Type w) [Ring R] [FirstOrder.Ring.CompatibleRing R] :
     IsThreePermutableTermsOn Language.ring R ringMalcevTerm (Term.var 2) :=
   ⟨fun x y ↦ by simp [ringMalcevTerm, add_assoc], fun x y ↦ by simp [ringMalcevTerm], fun _ _ ↦ rfl⟩
+
 /-- Every compatible ring `R` is congruence `3`-permutable over `Language.ring`. -/
 theorem isThreePermutable_of_ring (R : Type w) [Ring R] [FirstOrder.Ring.CompatibleRing R] :
     IsThreePermutable Language.ring R := (isThreePermutableTermsOn_of_ring R).isThreePermutable
+
 /-- `![ringSubTerm]` forms a Csákány–Fichtner sequence at `0` on any compatible ring `R`. -/
 theorem isWeakRegularityTermSeqOn_zero_of_ring (R : Type w) [Ring R]
     [FirstOrder.Ring.CompatibleRing R] :
     IsWeakRegularityTermSeqOn Language.ring R 0 ![ringSubTerm] :=
   fun x y ↦ by simp [ringSubTerm, add_neg_eq_zero]
+
 private lemma exists_ring_of_mem_ringClass {R : Type w} {str : Language.ring.Structure R}
     (hA : Bundled.mk R str ∈ ringClass.{w}) :
     ∃ inst : Ring R, (@FirstOrder.Ring.compatibleRingOfRing R
       inst.toAdd inst.toMul inst.toNeg inst.toOne inst.toZero).toStructure = str :=
   mem_ringClass_iff.mp hA
+
 /-- The equational variety `ringClass` of associative unital rings is congruence `3`-permutable. -/
 theorem isThreePermutableClass_ringClass : IsThreePermutableClass ringClass.{w} := by
   rintro ⟨R, str⟩ hA; obtain ⟨inst, rfl⟩ := exists_ring_of_mem_ringClass hA
   exact @isThreePermutable_of_ring R inst (@FirstOrder.Ring.compatibleRingOfRing R
     inst.toAdd inst.toMul inst.toNeg inst.toOne inst.toZero)
+
 /-- The equational variety `ringClass` of associative unital rings is weakly regular at `0`. -/
 theorem isWeaklyRegularClassAt_ringClass_zero : IsWeaklyRegularClassAt ringClass.{w} 0 := by
   refine IsEquationalVariety.isWeaklyRegularClassAt_of_termSeq isEquationalVariety_ringClass
@@ -713,6 +787,7 @@ theorem isWeaklyRegularClassAt_ringClass_zero : IsWeaklyRegularClassAt ringClass
   rintro ⟨R, str⟩ hA; obtain ⟨inst, rfl⟩ := exists_ring_of_mem_ringClass hA
   exact @isWeakRegularityTermSeqOn_zero_of_ring R inst (@FirstOrder.Ring.compatibleRingOfRing R
     inst.toAdd inst.toMul inst.toNeg inst.toOne inst.toZero)
+
 /-- Every compatible ring `R` is weakly regular at `0` over `Language.ring`. -/
 theorem isWeaklyRegularAt_zero_of_ring (R : Type w) [Ring R]
     [cR : FirstOrder.Ring.CompatibleRing R] : IsWeaklyRegularAt Language.ring R 0 := by
@@ -724,58 +799,74 @@ theorem isWeaklyRegularAt_zero_of_ring (R : Type w) [Ring R]
     ((FirstOrder.Ring.compatibleRingOfRing R).funMap_neg x).trans (cR.funMap_neg x).symm,
     ((FirstOrder.Ring.compatibleRingOfRing R).funMap_zero x).trans (cR.funMap_zero x).symm,
     ((FirstOrder.Ring.compatibleRingOfRing R).funMap_one x).trans (cR.funMap_one x).symm]
+
 /-- Ternary exclusive-or term `x₀ * (x₁ * x₂)` over `binLanguage`. -/
 @[expose] def boolXorThreePermTerm₁ : binLanguage.Term (Fin 3) :=
   binMulTerm (Term.var 0) (binMulTerm (Term.var 1) (Term.var 2))
+
 /-- `(boolXorThreePermTerm₁, Term.var 2)` forms Hagemann–Mitschke terms on `BoolXor`. -/
 theorem isThreePermutableTermsOn_boolXor :
     IsThreePermutableTermsOn binLanguage BoolXor boolXorThreePermTerm₁ (Term.var 2) :=
   ⟨fun ⟨x⟩ ⟨y⟩ ↦ BoolXor.ext <| (by decide : ∀ a b : Bool, (a != (b != b)) = a) x y,
    fun ⟨x⟩ ⟨y⟩ ↦ BoolXor.ext <| (by decide : ∀ a b : Bool, (a != (a != b)) = b) x y,
    fun _ _ ↦ rfl⟩
+
 /-- `BoolXor` is congruence `3`-permutable over `binLanguage`. -/
 theorem isThreePermutable_boolXor : IsThreePermutable binLanguage BoolXor :=
   isThreePermutableTermsOn_boolXor.isThreePermutable
+
 /-- The variety `classHSP {Bundled.of BoolXor}` is congruence `3`-permutable. -/
 theorem isThreePermutableClass_classHSP_boolXor :
     IsThreePermutableClass (classHSP {Bundled.of (c := binLanguage.Structure) BoolXor}) :=
   (isThreePermutableClass_classHSP_iff.{0, 0, 0} _).mpr
     ⟨boolXorThreePermTerm₁, Term.var 2, by rintro A rfl; exact isThreePermutableTermsOn_boolXor⟩
+
 /-- Arity-indexed signature with one nullary constant `const` and one binary operation `op`. -/
 inductive PointedBinOp : ℕ → Type
   /-- Distinguished nullary constant symbol of arity `0`. -/ | const : PointedBinOp 0
   /-- Binary operation symbol of arity `2`. -/ | op : PointedBinOp 2
+
 /-- Algebraic first-order language generated by one binary symbol and one nullary constant. -/
 @[expose] def pointedBinLanguage : Language.{0, 0} := ⟨PointedBinOp, fun _ ↦ Empty⟩
+
 /-- `pointedBinLanguage` is algebraic. -/
 instance instIsAlgebraicPointedBinLanguage : pointedBinLanguage.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
+
 /-- Closed constant term `PointedBinOp.const` over `pointedBinLanguage`. -/
 @[expose] def pointedConstTerm : pointedBinLanguage.Term Empty := .func PointedBinOp.const Fin.elim0
+
 /-- Binary operation term constructor `t₁ ⋆ t₂` over `pointedBinLanguage`. -/
 @[expose] def pointedBinTerm {α : Type*} (t₁ t₂ : pointedBinLanguage.Term α) :
     pointedBinLanguage.Term α :=
   Term.func (L := pointedBinLanguage) PointedBinOp.op (Fin.cases t₁ fun _ ↦ t₂)
+
 /-- Tarski's two-element pointed implication algebra `(Bool, (!x) || y, true)`. -/
 @[ext] structure BoolImp : Type where
   /-- Construct an element of `BoolImp` from `Bool`. -/ ofBool ::
   /-- Underlying Boolean value of `BoolImp`. -/ toBool : Bool
+
 /-- `BoolImp` is nontrivial (`⟨false⟩ ≠ ⟨true⟩`). -/
 instance BoolImp.instNontrivial : Nontrivial BoolImp :=
   ⟨⟨false⟩, ⟨true⟩, fun h ↦ Bool.false_ne_true (congrArg BoolImp.toBool h)⟩
+
 /-- `pointedBinLanguage`-structure on `BoolImp` with `const ↦ true` and `op ↦ ((!x) || y)`. -/
 instance BoolImp.instStructure : pointedBinLanguage.Structure BoolImp where
   funMap f x := match f with | .const => ⟨true⟩ | .op => ⟨!(x 0).toBool || (x 1).toBool⟩
   RelMap r _ := Empty.elim r
+
 /-- First Hagemann–Mitschke term `(x₂ → x₁) → x₀` for Tarski implication algebras. -/
 @[expose] def boolImpTerm₁ : pointedBinLanguage.Term (Fin 3) :=
   pointedBinTerm (pointedBinTerm (.var 2) (.var 1)) (.var 0)
+
 /-- Second Hagemann–Mitschke term `(x₀ → x₁) → x₂` for Tarski implication algebras. -/
 @[expose] def boolImpTerm₂ : pointedBinLanguage.Term (Fin 3) :=
   pointedBinTerm (pointedBinTerm (.var 0) (.var 1)) (.var 2)
+
 /-- Two-term Csákány–Fichtner sequence `![x₀ → x₁, x₁ → x₀]` over `pointedBinLanguage`. -/
 @[expose] def boolImpWeakRegTerms : Fin 2 → pointedBinLanguage.Term (Fin 2) :=
   ![pointedBinTerm (.var 0) (.var 1), pointedBinTerm (.var 1) (.var 0)]
+
 /-- `(boolImpTerm₁, boolImpTerm₂)` forms Hagemann–Mitschke terms on `BoolImp`. -/
 theorem isThreePermutableTermsOn_boolImp :
     IsThreePermutableTermsOn pointedBinLanguage BoolImp boolImpTerm₁ boolImpTerm₂ :=
@@ -783,17 +874,20 @@ theorem isThreePermutableTermsOn_boolImp :
    fun ⟨x⟩ ⟨y⟩ ↦ BoolImp.ext <| (by decide : ∀ a b : Bool, (!(!b || a) || a) = (!(!a || b) || b))
      x y,
    fun ⟨x⟩ ⟨y⟩ ↦ BoolImp.ext <| (by decide : ∀ a b : Bool, (!(!a || a) || b) = b) x y⟩
+
 /-- The Tarski implication variety `classHSP {Bundled.of BoolImp}` is congruence `3`-permutable. -/
 theorem isThreePermutableClass_classHSP_boolImp :
     IsThreePermutableClass (classHSP {Bundled.of (c := pointedBinLanguage.Structure) BoolImp}) :=
   (isThreePermutableClass_classHSP_iff.{0, 0, 0} _).mpr
     ⟨boolImpTerm₁, boolImpTerm₂, by rintro A rfl; exact isThreePermutableTermsOn_boolImp⟩
+
 @[simp] private lemma pointedBinTerm_realize {α M : Type*} [pointedBinLanguage.Structure M]
     (t₁ t₂ : pointedBinLanguage.Term α) (v : α → M) :
     (pointedBinTerm t₁ t₂).realize v =
       Structure.funMap (L := pointedBinLanguage) PointedBinOp.op ![t₁.realize v, t₂.realize v] :=
   congrArg (Structure.funMap (L := pointedBinLanguage) PointedBinOp.op)
     (funext fun (j : Fin 2) ↦ by fin_cases j <;> rfl)
+
 /-- `boolImpWeakRegTerms` (`![x → y, y → x]`) forms a Csákány–Fichtner weak regularity term
 sequence at `pointedConstTerm` across `classHSP {Bundled.of BoolImp}`. -/
 theorem isWeakRegularityTermSeq_classHSP_boolImp : IsWeakRegularityTermSeq
@@ -838,12 +932,14 @@ theorem isWeakRegularityTermSeq_classHSP_boolImp : IsWeakRegularityTermSeq
       simpa only [eLeft, pointedBinTerm_realize, Term.realize_var, Matrix.cons_val_zero, hc1]
         using satisfiesEquation_iff.mp (hEqs eLeft (.inr (.inl rfl))) ![z]
     rw [h0, h1, hl y, hl x] at hxy_comm; exact hxy_comm.symm
+
 /-- The Tarski implication variety `classHSP {Bundled.of BoolImp}` is weakly regular at
 `pointedConstTerm`. -/
 theorem isWeaklyRegularClassAt_classHSP_boolImp : IsWeaklyRegularClassAt
     (classHSP {Bundled.of (c := pointedBinLanguage.Structure) BoolImp}) pointedConstTerm :=
   (isWeaklyRegularClassAt_classHSP_iff.{0, 0, 0} _ pointedConstTerm).mpr
     ⟨1, boolImpWeakRegTerms, isWeakRegularityTermSeq_classHSP_boolImp⟩
+
 /-- Three-element `pointedBinLanguage`-substructure `{(false, true), (true, false), (true, true)}`
 inside `BoolImp × BoolImp`. -/
 @[expose] def boolImpSub3 : pointedBinLanguage.Substructure (BoolImp × BoolImp) where
@@ -853,10 +949,12 @@ inside `BoolImp × BoolImp`. -/
     | 2, .op => (by decide : ∀ a₁ a₂ b₁ b₂ : Bool,
         (a₁ || a₂) = true → (b₁ || b₂) = true → ((!a₁ || b₁) || (!a₂ || b₂)) = true)
         (x 0).1.toBool (x 0).2.toBool (x 1).1.toBool (x 1).2.toBool (hx 0) (hx 1)
+
 /-- The `3`-element implication algebra `boolImpSub3` is congruence `3`-permutable. -/
 theorem isThreePermutable_boolImpSub3 : IsThreePermutable pointedBinLanguage boolImpSub3 :=
   ((isThreePermutableTermsOn_boolImp.prod
     isThreePermutableTermsOn_boolImp).restrictSubstructure).isThreePermutable
+
 /-- The `3`-element implication algebra `boolImpSub3` is weakly regular at `pointedConstTerm`. -/
 theorem isWeaklyRegularAt_boolImpSub3 :
     IsWeaklyRegularAt pointedBinLanguage boolImpSub3 pointedConstTerm := by
@@ -864,6 +962,7 @@ theorem isWeaklyRegularAt_boolImpSub3 :
     (Set.mem_singleton (Bundled.of (c := pointedBinLanguage.Structure) BoolImp))
   exact isWeaklyRegularClassAt_classHSP_boolImp _
     ((isEquationalVariety_classHSP _).substructure_mem (prod_mem_classHSP hmem hmem) boolImpSub3)
+
 /-- **Strict `3`-Permutability Witness**: `boolImpSub3` is `3`-permutable yet not `2`-permutable. -/
 theorem not_permutes_boolImpSub3 :
     ∃ θ φ : pointedBinLanguage.Congruence boolImpSub3, ¬ θ.Permutes φ := by
@@ -889,13 +988,16 @@ theorem not_permutes_boolImpSub3 :
 /-- Over `Language.empty`, `Fin 4` is *not* congruence `3`-permutable. -/
 theorem not_isThreePermutable_empty_fin4 : ¬ IsThreePermutable Language.empty (Fin 4) :=
   fun h ↦ not_isCongruenceModular_empty_fin4 h.isCongruenceModular
+
 /-- Over `Language.empty`, `Fin 4` admits no Hagemann–Mitschke ternary terms. -/
 theorem not_isThreePermutableTermsOn_empty_fin4 (t₁ t₂ : Language.empty.Term (Fin 3)) :
     ¬ IsThreePermutableTermsOn Language.empty (Fin 4) t₁ t₂ :=
   fun ht ↦ not_isThreePermutable_empty_fin4 ht.isThreePermutable
+
 /-- Canonical `Language.empty`-structure on `Fin 3` with empty function and relation maps. -/
 scoped instance instEmptyLanguageStructureFin3 : Language.empty.Structure (Fin 3) :=
   ⟨fun f _ ↦ Empty.elim f, fun r _ ↦ Empty.elim r⟩
+
 /-- Over `Language.empty`, the `3`-element set `Fin 3` *is* congruence `3`-permutable. -/
 theorem isThreePermutable_empty_fin3 : IsThreePermutable Language.empty (Fin 3) :=
   IsThreePermutable.of_le fun θ φ a d ⟨c, ⟨b, hab, hbc⟩, hcd⟩ ↦ by
@@ -905,6 +1007,7 @@ theorem isThreePermutable_empty_fin3 : IsThreePermutable Language.empty (Fin 3) 
     exacts [⟨d, ⟨c, hbc, hcd⟩, φ.refl d⟩, ⟨d, ⟨a, φ.refl a, θ.trans hab hcd⟩, φ.refl d⟩,
       ⟨b, ⟨a, φ.refl a, hab⟩, hbc⟩, ⟨d, ⟨a, φ.refl a, hcd⟩, φ.refl d⟩,
       ⟨b, ⟨a, φ.refl a, hab⟩, φ.refl b⟩, ⟨a, ⟨a, φ.refl a, θ.refl a⟩, φ.refl a⟩]
+
 /-- Over `Language.empty`, `Fin 3` admits *no* Hagemann–Mitschke ternary terms. -/
 theorem not_isThreePermutableTermsOn_empty_fin3 (t₁ t₂ : Language.empty.Term (Fin 3)) :
     ¬ IsThreePermutableTermsOn Language.empty (Fin 3) t₁ t₂ := by
@@ -921,12 +1024,15 @@ theorem not_isThreePermutableTermsOn_empty_fin3 (t₁ t₂ : Language.empty.Term
 @[ext] structure Fin3JoinTop : Type where
   /-- Construct an element of `Fin3JoinTop` from `Fin 3`. -/ ofFin ::
   /-- Underlying `Fin 3` coordinate of `Fin3JoinTop`. -/ toFin : Fin 3
+
 /-- `Fin3JoinTop` is nontrivial (`⟨0⟩ ≠ ⟨2⟩`). -/
 instance Fin3JoinTop.instNontrivial : Nontrivial Fin3JoinTop := ⟨⟨0⟩, ⟨2⟩, fun h ↦ by cases h⟩
+
 /-- `pointedBinLanguage`-structure on `Fin3JoinTop` with `const ↦ 2` and `op ↦ max`. -/
 instance Fin3JoinTop.instStructure : pointedBinLanguage.Structure Fin3JoinTop where
   funMap f x := match f with | .const => ⟨2⟩ | .op => ⟨max (x 0).toFin (x 1).toFin⟩
   RelMap r _ := Empty.elim r
+
 /-- Endomorphism of `Fin3JoinTop` collapsing `0` and `1` to `1` while fixing `2`. -/
 @[expose] def fin3JoinCollapseHom : Fin3JoinTop →[pointedBinLanguage] Fin3JoinTop where
   toFun x := ⟨if x.toFin = 2 then 2 else 1⟩
@@ -936,8 +1042,10 @@ instance Fin3JoinTop.instStructure : pointedBinLanguage.Structure Fin3JoinTop wh
         (if max a b = 2 then (2 : Fin 3) else 1) =
           max (if a = 2 then 2 else 1) (if b = 2 then 2 else 1)) (x 0).toFin (x 1).toFin
   map_rel' {_} r := Empty.elim r
+
 @[simp, grind =] theorem fin3JoinCollapseHom_apply (x : Fin3JoinTop) :
     fin3JoinCollapseHom x = ⟨if x.toFin = 2 then 2 else 1⟩ := rfl
+
 /-- `Fin3JoinTop` is *not* weakly regular at `pointedConstTerm`. -/
 theorem not_isWeaklyRegularAt_fin3JoinTop :
     ¬ IsWeaklyRegularAt pointedBinLanguage Fin3JoinTop pointedConstTerm := by
@@ -952,6 +1060,7 @@ theorem not_isWeaklyRegularAt_fin3JoinTop :
   rw [hreg θ ⊥ hclass] at h01
   exact (by decide : (0 : Fin 3) ≠ 1)
     (congrArg Fin3JoinTop.toFin (_root_.FirstOrder.Language.Congruence.bot_rel.mp h01))
+
 private lemma fin3JoinTop_term_dichotomy (s : pointedBinLanguage.Term (Fin 2)) :
     (∀ x y : Fin3JoinTop, s.realize ![x, y] = ⟨2⟩) ∨
       (s.realize ![Fin3JoinTop.ofFin 0, Fin3JoinTop.ofFin 0]).toFin = 0 := by
@@ -969,6 +1078,7 @@ private lemma fin3JoinTop_term_dichotomy (s : pointedBinLanguage.Term (Fin 2)) :
         · right; change max ((ts 0).realize ![Fin3JoinTop.ofFin 0, Fin3JoinTop.ofFin 0]).toFin
             ((ts 1).realize ![Fin3JoinTop.ofFin 0, Fin3JoinTop.ofFin 0]).toFin = 0
           rw [h0, h1]; rfl
+
 /-- `Fin3JoinTop` admits no Csákány–Fichtner weak regularity term sequence at `pointedConstTerm`. -/
 theorem not_isWeakRegularityTermSeqOn_fin3JoinTop {n : ℕ}
     (t : Fin (n + 1) → pointedBinLanguage.Term (Fin 2)) :
@@ -981,6 +1091,7 @@ theorem not_isWeakRegularityTermSeqOn_fin3JoinTop {n : ℕ}
       rw [hzero] at hdiag; exact ((by decide : (0 : Fin 3) ≠ 2) hdiag).elim
   exact (by decide : (0 : Fin 3) ≠ 1)
     (congrArg Fin3JoinTop.toFin (ht.eq_of_forall_realize_eq hall2))
+
 /-- `classHSP {Bundled.of Fin3JoinTop}` admits no Csákány–Fichtner term sequence at
 `pointedConstTerm`. -/
 theorem not_isWeakRegularityTermSeq_classHSP_fin3JoinTop {n : ℕ}

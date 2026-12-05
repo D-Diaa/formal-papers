@@ -48,6 +48,7 @@ namespace Place
     (P : Place k F) : relativeDegree k F P = 1 :=
   le_antisymm (by simpa using ramificationIdx_mul_relativeDegree_le_finrank k F P)
     (one_le_relativeDegree k F P)
+
 /-- Transporting a place and a unit along `e : F ≃ₐ[k] F'` preserves `Place.normResidueOrOne`. -/
 @[simp] theorem normResidueOrOne_map {k F F' : Type*} [Field k] [Field F] [Field F']
     [Algebra k F] [Algebra k F'] (e : F ≃ₐ[k] F') (P : Place k F) (f : Fˣ) :
@@ -84,17 +85,20 @@ variable {k : Type u} {F : Type v} {F' : Type v'} [Field k] [Field F] [Field F']
 theorem norm_def (D' : Divisor k F') : norm F D' = D'.sum fun P' n ↦
     (n * (Place.relativeDegree k F P' : ℤ)) • WeilDivisor.ofPoint (P'.restrict k F) := by
   rw [norm, Finsupp.liftAddHom_apply]; rfl
+
 /-- On `single P' n`, `Divisor.norm` scales `P'.restrict k F` by `n * f(P' ∣ P'|_F)`. -/
 @[simp, grind =] theorem norm_single (P' : Place k F') (n : ℤ) :
     norm F (Finsupp.single P' n : Divisor k F') =
       (n * (Place.relativeDegree k F P' : ℤ)) • WeilDivisor.ofPoint (P'.restrict k F) :=
   Finsupp.liftAddHom_apply_single _ P' n
+
 /-- On a prime divisor `P'`, `Divisor.norm` sends `P'` to `f(P' ∣ P'|_F) • (P'|_F)`. -/
 @[simp, grind =] theorem norm_ofPoint (P' : Place k F') :
     norm F (WeilDivisor.ofPoint P' : Divisor k F') =
       (Place.relativeDegree k F P' : ℤ) • WeilDivisor.ofPoint (P'.restrict k F) := by
   rw [← one_zsmul (WeilDivisor.ofPoint P'), ← WeilDivisor.single_eq_zsmul_ofPoint, norm_single,
     one_mul]
+
 /-- Support-filtered fiber-sum formula for `(norm F D').coeff P`. -/
 theorem coeff_norm [DecidableEq (Place k F)] (D' : Divisor k F') (P : Place k F) :
     (norm F D').coeff P = ∑ P' ∈ D'.support with P'.restrict k F = P,
@@ -104,6 +108,7 @@ theorem coeff_norm [DecidableEq (Place k F)] (D' : Divisor k F') (P : Place k F)
   rcases eq_or_ne (P'.restrict k F) P with h | h
   · rw [ite_eq_left h, h, WeilDivisor.coeff_ofPoint_self, mul_one, mul_comm, WeilDivisor.coeff]
   · rw [ite_eq_right h, WeilDivisor.coeff_ofPoint_of_ne (Ne.symm h), mul_zero]
+
 /-- Full restriction-fiber sum formula for `(norm F D').coeff P` when fibers are finite. -/
 theorem coeff_norm_eq_sum_fibre
     [hfinite : ∀ P : Place k F, Finite {P' : Place k F' // P'.restrict k F = P}]
@@ -116,15 +121,18 @@ theorem coeff_norm_eq_sum_fibre
   have hnot' : P' ∉ D'.support :=
     fun hm ↦ hnot (Finset.mem_filter.mpr ⟨hm, (Set.Finite.mem_toFinset _).mp hP'⟩)
   rw [WeilDivisor.mem_support_iff.not_left.mp hnot', mul_zero]
+
 /-- Monotonicity of `Divisor.norm` with respect to the coefficientwise order. -/
 theorem norm_mono : Monotone (norm F : Divisor k F' → Divisor k F) := fun _ _ h ↦ by
   classical
   refine WeilDivisor.le_iff.mpr fun P ↦ ?_
   rw [← sub_nonneg, ← WeilDivisor.coeff_sub, ← map_sub, coeff_norm]; exact Finset.sum_nonneg
     fun P' _ ↦ mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr (WeilDivisor.coeff_le_coeff h P'))
+
 /-- The divisor norm of an effective divisor is effective. -/
 theorem norm_nonneg {D' : Divisor k F'} (hD' : 0 ≤ D') : 0 ≤ norm F D' := by
   simpa using norm_mono (k := k) (F := F) (F' := F') hD'
+
 /-- Every place in `(norm F D').support` is the restriction of a place in `D'.support`. -/
 theorem exists_mem_support_of_mem_support_norm {D' : Divisor k F'} {P : Place k F}
     (hP : P ∈ (norm F D').support) : ∃ P' ∈ D'.support, P'.restrict k F = P := by
@@ -132,11 +140,13 @@ theorem exists_mem_support_of_mem_support_norm {D' : Divisor k F'} {P : Place k 
   obtain ⟨P', hP', _⟩ := Finset.exists_ne_zero_of_sum_ne_zero
     (coeff_norm D' P ▸ WeilDivisor.mem_support_iff.mp hP)
   exact ⟨P', (Finset.mem_filter.mp hP').1, (Finset.mem_filter.mp hP').2⟩
+
 /-- `supp(norm F D')` is contained in the image of `supp(D')` under `Place.restrict`. -/
 theorem support_norm_subset (D' : Divisor k F') : ((norm F D').support : Set (Place k F)) ⊆
     (fun P' : Place k F' ↦ P'.restrict k F) '' (D'.support : Set (Place k F')) := fun _ hP ↦
   let ⟨P', hP', hEq⟩ := exists_mem_support_of_mem_support_norm (Finset.mem_coe.mp hP)
   ⟨P', Finset.mem_coe.mpr hP', hEq⟩
+
 private theorem mem_support_norm_iff_of_nonneg_aux
     (hf_pos : ∀ P' : Place k F', 1 ≤ Place.relativeDegree k F P') {D' : Divisor k F'}
     (hD' : 0 ≤ D') {P : Place k F} :
@@ -152,6 +162,7 @@ private theorem mem_support_norm_iff_of_nonneg_aux
   exact (lt_of_lt_of_le (mul_pos (by omega) hc) (Finset.single_le_sum (f := fun Q' ↦
     (Place.relativeDegree k F Q' : ℤ) * D'.coeff Q') (fun Q' _ ↦ mul_nonneg (Nat.cast_nonneg _)
       (WeilDivisor.coeff_nonneg hD' Q')) hmem)).ne'
+
 /-- When `D' ≥ 0` and `F' / k` is a function field, `P ∈ supp(norm F D')` iff `P = P'|_F` for
 some `P' ∈ D'.support`. -/
 theorem mem_support_norm_iff_of_nonneg (hF' : IsFunctionField k F') {D' : Divisor k F'}
@@ -161,16 +172,19 @@ theorem mem_support_norm_iff_of_nonneg (hF' : IsFunctionField k F') {D' : Diviso
     have := P'.finiteDimensional_residueField hF'
     have := FiniteDimensional.right k (P'.restrict k F).ResidueField P'.ResidueField
     rw [Place.relativeDegree_def]; exact Module.finrank_pos) hD'
+
 /-- Set-level support equality `supp(Norm_{F'/F}(D')) = {P'|_F | P' ∈ supp(D')}` when `D' ≥ 0`. -/
 theorem support_norm_eq_image_of_nonneg (hF' : IsFunctionField k F') {D' : Divisor k F'}
     (hD' : 0 ≤ D') : ((norm F D').support : Set (Place k F)) =
       (fun P' : Place k F' ↦ P'.restrict k F) '' (D'.support : Set (Place k F')) := by
   ext P; simp only [Finset.mem_coe, Set.mem_image, mem_support_norm_iff_of_nonneg hF' hD']
+
 /-- Support characterization for `norm F D'` when `D' ≥ 0` and `F' / F` is finite-dimensional. -/
 theorem mem_support_norm_iff_of_nonneg_of_finiteDimensional [FiniteDimensional F F']
     {D' : Divisor k F'} (hD' : 0 ≤ D') {P : Place k F} :
     P ∈ (norm F D').support ↔ ∃ P' ∈ D'.support, P'.restrict k F = P :=
   mem_support_norm_iff_of_nonneg_aux (fun P' ↦ Place.one_le_relativeDegree k F P') hD'
+
 /-- **Unconditional degree preservation**: `deg (norm F D') = deg D'`. -/
 @[simp] theorem degree_norm (D' : Divisor k F') : degree (norm F D') = degree D' := by
   induction D' using Finsupp.induction_linear with
@@ -178,6 +192,7 @@ theorem mem_support_norm_iff_of_nonneg_of_finiteDimensional [FiniteDimensional F
   | add _ _ h₁ h₂ => simp [h₁, h₂]
   | single P' n => rw [norm_single, degree_zsmul, degree_ofPoint, degree_single,
       Place.degree_eq_degree_restrict_mul_relativeDegree k F P']; push_cast; ring
+
 /-- Along the identity extension `F / F`, the divisor norm is the identity map. -/
 @[simp] theorem norm_self (D : Divisor k F) : norm F D = D := by
   induction D using Finsupp.induction_linear with
@@ -222,18 +237,21 @@ private theorem norm_conorm_of_fundamental_identity (hfund : ∀ P : Place k F,
                     Finset.sum_congr rfl fun P' hP' ↦ by
                       rw [map_zsmul, norm_ofPoint, smul_smul, (Set.Finite.mem_toFinset _).mp hP',
                         ← Nat.cast_mul], ← Finset.sum_smul, ← Nat.cast_sum, hfund P]
+
 /-- **Separable norm-conorm identity**: `norm F (conorm k F' D) = [F' : F] • D`. -/
 theorem norm_conorm_of_isSeparable [Algebra.IsSeparable F F'] (D : Divisor k F) :
     norm F (conorm k F' D) = (Module.finrank F F' : ℤ) • D :=
   norm_conorm_of_fundamental_identity (F' := F') (fun P ↦
     Place.sum_ramificationIdx_mul_relativeDegree_eq_finrank_of_isSeparable k F P
       fun _ ↦ Set.Finite.mem_toFinset _) D
+
 /-- **Composition of divisor norm and conorm**: `norm F (conorm k F' D) = [F' : F] • D`. -/
 theorem norm_conorm (hF : IsFunctionField k F) (D : Divisor k F) :
     norm F (conorm k F' D) = (Module.finrank F F' : ℤ) • D :=
   norm_conorm_of_fundamental_identity (F' := F') (fun P ↦
     Place.sum_ramificationIdx_mul_relativeDegree_eq_finrank_of_isFunctionField k F hF P
       fun _ ↦ Set.Finite.mem_toFinset _) D
+
 /-- **Base-function evaluation projection**: `(ι f)(D') = f(Norm_{F'/F}(D'))` in `kˣ`. -/
 theorem eval_unitsMap_algebraMap (hF : IsFunctionField k F) (D' : Divisor k F') (f : Fˣ) :
     eval D' (Units.map (algebraMap F F' : F →* F') f) = eval (norm F D') f := by
@@ -262,6 +280,7 @@ theorem eval_unitsMap_algebraMap (hF : IsFunctionField k F) (D' : Divisor k F') 
     · rw [Place.normResidueOrOne_of_ord_ne_zero
           (hord ▸ mul_ne_zero (Nat.cast_ne_zero.mpr (Place.ramificationIdx_pos F P').ne') hf0),
         Place.normResidueOrOne_of_ord_ne_zero hf0, one_zpow]
+
 /-- If `ι f` is admissible for `D'`, then `f` is admissible for `norm F D'`. -/
 theorem IsUnitAtSupport.norm_of_unitsMap {D' : Divisor k F'} {f : Fˣ}
     (hf : IsUnitAtSupport D' (Units.map (algebraMap F F' : F →* F') f)) :
@@ -271,6 +290,7 @@ theorem IsUnitAtSupport.norm_of_unitsMap {D' : Divisor k F'} {f : Fˣ}
   rw [Units.coe_map, MonoidHom.coe_ofClass, Place.ord_algebraMap_restrict k F P'] at hord
   exact (mul_eq_zero.mp hord).resolve_left
     (Nat.cast_ne_zero.mpr (Place.ramificationIdx_pos F P').ne')
+
 /-- For `D' ≥ 0` in a finite extension `F' / F`, `f` is admissible for `norm F D'` iff `ι f` is. -/
 theorem isUnitAtSupport_norm_iff_of_nonneg {D' : Divisor k F'} (hD' : 0 ≤ D') {f : Fˣ} :
     IsUnitAtSupport (norm F D') f ↔
@@ -302,6 +322,7 @@ private theorem algebraMap_norm_eq_pow_finrank_of_isPurelyInseparable {F F' : Ty
   have := FiniteDimensional.right F F⟮z⟯ F'
   rw [Algebra.norm_eq_norm_adjoin F z, map_pow, hnorm_gen, ha, ← pow_mul, ← hdeg,
     Module.finrank_mul_finrank F F⟮z⟯ F']
+
 private theorem ord_norm_of_isPurelyInseparable {k F F' : Type*} [Field k] [Field F] [Field F']
     [Algebra k F] [Algebra k F'] [Algebra F F'] [IsScalarTower k F F']
     [IsPurelyInseparable F F'] [FiniteDimensional F F'] (hF : IsFunctionField k F)
@@ -320,6 +341,7 @@ private theorem ord_norm_of_isPurelyInseparable {k F F' : Type*} [Field k] [Fiel
   rw [hP'eq, algebraMap_norm_eq_pow_finrank_of_isPurelyInseparable (F := F) (z : F'),
     Place.ord_pow, ← Place.ramificationIdx_mul_relativeDegree_eq_finrank_of_isPurelyInseparable
       (k' := k) k F hF P'] at hord; push_cast at hord; linarith
+
 private theorem eval_conorm_of_isPurelyInseparable {k F F' : Type*} [Field k] [Field F] [Field F']
     [Algebra k F] [Algebra k F'] [Algebra F F'] [IsScalarTower k F F']
     [IsPurelyInseparable F F'] [FiniteDimensional F F'] (hF : IsFunctionField k F)
@@ -357,6 +379,7 @@ private theorem det_eq_mul_of_exact {K M N Q : Type*} [Field K] [AddCommGroup M]
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
       show eQ.symm (π m) = Submodule.Quotient.mk m from eQ.injective (by simp [eQ])]
     simpa [eQ] using LinearMap.congr_fun hQ m
+
 private theorem norm_quotient_pow_mk {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
     [IsDedekindDomain B] [Module.Finite A B] {p : Ideal A} [p.IsMaximal] {P : Ideal B} [P.IsMaximal]
     (hP : P ≠ ⊥) (n : ℕ) [instA : Algebra (A ⧸ p) (B ⧸ P ^ n)]
@@ -398,12 +421,14 @@ private theorem norm_quotient_pow_mk {A B : Type*} [CommRing A] [CommRing B] [Al
     all_goals simp only [LinearMap.ext_iff, LinearMap.comp_apply, Algebra.coe_lmul_eq_mul,
       LinearMap.mul_apply', hi, hpi, ← Ideal.Quotient.algebraMap_eq, ← Algebra.smul_def,
       map_smul, implies_true]
+
 private noncomputable def primesOverQuotientNorm {A B : Type*} [CommRing A] [IsDomain A]
     [CommRing B] [Algebra A B] [IsDedekindDomain B] [Module.IsTorsionFree A B]
     {p : Ideal A} (hp : p ≠ ⊥) (Q : Ideal B) (hQ : Q ∈ p.primesOver B) (b : B) : A ⧸ p :=
   let _ : Q.IsPrime := hQ.1; let _ : Q.LiesOver p := hQ.2
   let _ : Q.IsMaximal := hQ.1.isMaximal (Ideal.ne_bot_of_liesOver_of_ne_bot hp Q)
   Algebra.norm (A ⧸ p) (Ideal.Quotient.mk Q b)
+
 private theorem norm_quotient_mk_eq_prod_primesOver {A B : Type*} [CommRing A] [IsDedekindDomain A]
     [CommRing B] [IsDedekindDomain B] [Algebra A B] [Module.Free A B] [Module.Finite A B]
     [Module.IsTorsionFree A B] {p : Ideal A} [p.IsMaximal] (hp : p ≠ ⊥) (b : B)
@@ -447,6 +472,7 @@ private theorem norm_quotient_mk_eq_prod_primesOver {A B : Type*} [CommRing A] [
   have hQ0 := Ideal.ne_bot_of_liesOver_of_ne_bot hp Q.1; let _ := hQmem.1.isMaximal hQ0
   rw [norm_quotient_pow_mk hQ0 _ b,
     (Ideal.IsDedekindDomain.ramificationIdx_eq_factors_count p Q.1 hpB).symm]; rfl
+
 private theorem multiplicity_relNorm_of_isSeparable {A B : Type*} [CommRing A] [IsDedekindDomain A]
     [CommRing B] [IsDedekindDomain B] [Algebra A B] [Module.Finite A B] [Module.IsTorsionFree A B]
     [Algebra.IsSeparable (FractionRing A) (FractionRing B)] (p : Ideal A) [p.IsMaximal]
@@ -495,16 +521,20 @@ variable {k F F' : Type*} [Field k] [Field F] [Field F'] [Algebra k F] [Algebra 
 private instance instTowerIntegersExt (P : Place k F) : IsScalarTower k P.integers F' :=
   .of_algebraMap_eq fun c ↦ by rw [IsScalarTower.algebraMap_apply P.integers F F',
     ← IsScalarTower.algebraMap_apply k P.integers F, ← IsScalarTower.algebraMap_apply k F F']
+
 private noncomputable instance instAlgIntClosure (P : Place k F) :
     Algebra k (integralClosure P.integers F') := ((algebraMap k F').codRestrict _ fun c ↦
       (IsIntegral.algebraMap (Algebra.IsIntegral.isIntegral (R := k) c)).tower_top).toAlgebra
+
 private instance instTowerIntClosure (P : Place k F) :
     IsScalarTower k (integralClosure P.integers F') F' := .of_algebraMap_eq fun _ ↦ rfl
+
 private instance instTorsionFreeIntClosure (P : Place k F) :
     Module.IsTorsionFree P.integers (integralClosure P.integers F') :=
   .of_smul_eq_zero fun r s hrs ↦ (mul_eq_zero.mp (Algebra.smul_def r s ▸ hrs)).imp
     (fun h ↦ algebraMap_injective_of_field_isFractionRing P.integers _ F F' (by rw [h, map_zero]))
     id
+
 private theorem ord_norm_of_isSeparable (P : Place k F) (z : F'ˣ) : P.ord (Algebra.norm F z.1) =
     ∑ P' ∈ (Place.finite_setOf_restrict_eq (k' := k) (F' := F') k F P).toFinset,
       (Place.relativeDegree k F P' : ℤ) * P'.ord (z : F') := by
@@ -545,6 +575,7 @@ private theorem ord_norm_of_isSeparable (P : Place k F) (z : F'ˣ) : P.ord (Alge
     P.ord_div (Algebra.norm_ne_zero_iff.mpr hbF'0) (Algebra.norm_ne_zero_iff.mpr hsF'0),
     hb_ord hb0, hb_ord hsB0, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun P' _ ↦ by rw [← mul_sub, ← P'.ord_div hbF'0 hsF'0, div_eq_mul_inv]
+
 private theorem eval_conorm_ofPoint_of_isSeparable (hF : IsFunctionField k F) (P : Place k F)
     (z : F'ˣ) (hz : IsUnitAtSupport (conorm k F' (WeilDivisor.ofPoint P)) z) :
     eval (conorm k F' (WeilDivisor.ofPoint P)) z =
@@ -631,6 +662,7 @@ private instance instTowerSeparableClosure : IsScalarTower k (separableClosure F
     rw [IsScalarTower.algebraMap_apply k F F',
       IsScalarTower.algebraMap_apply k F (separableClosure F F'),
       ← IsScalarTower.algebraMap_apply F (separableClosure F F') F']
+
 private theorem norm_principal_of_ord_norm
     (hord : ∀ (P : Place k F) (z : F'ˣ), P.ord (Algebra.norm F (z : F')) =
       ∑ P' ∈ (Place.finite_setOf_restrict_eq (k' := k) (F' := F') k F P).toFinset,
@@ -663,6 +695,7 @@ theorem ord_norm (hF : IsFunctionField k F) (P : Place k F) (z : F'ˣ) :
   have h := congrArg (fun D ↦ D.coeff P) (Divisor.norm_principal F hF hF.finite_extension z)
   rw [Divisor.coeff_norm_eq_sum_fibre, Divisor.coeff_principal, Algebra.coe_normUnits] at h
   rw [← h]; exact Finset.sum_congr rfl fun _ _ ↦ by rw [Divisor.coeff_principal]
+
 /-- Unit-valued variant of `Place.ord_norm` for `Algebra.normUnits F z`. -/
 theorem ord_normUnits (hF : IsFunctionField k F) (P : Place k F) (z : F'ˣ) :
     P.ord ((Algebra.normUnits F z : Fˣ) : F) =
@@ -677,12 +710,14 @@ theorem norm_mem_principalSubgroup (hF : IsFunctionField k F) (hF' : IsFunctionF
     norm F D' ∈ (Place.orderSystem hF).principalSubgroup := by
   obtain ⟨z, rfl⟩ := (mem_principalSubgroup_iff hF').mp hD'
   exact (mem_principalSubgroup_iff hF).mpr ⟨Algebra.normUnits F z, (norm_principal F hF hF' z).symm⟩
+
 /-- `Divisor.norm` respects linear equivalence of divisors. -/
 theorem linearlyEquivalent_norm (hF : IsFunctionField k F) (hF' : IsFunctionField k F')
     {A' B' : Divisor k F'} (h : (Place.orderSystem hF').LinearlyEquivalent A' B') :
     (Place.orderSystem hF).LinearlyEquivalent (norm F A') (norm F B') := by
   rw [WeilDivisor.OrderSystem.linearlyEquivalent_iff] at h ⊢
   rw [← map_sub]; exact norm_mem_principalSubgroup F hF hF' h
+
 /-- **Induced norm homomorphism on divisor class groups** `Cl(F' / k) →+ Cl(F / k)`. -/
 noncomputable def normClassGroup (hF : IsFunctionField k F) (hF' : IsFunctionField k F') :
     (Place.orderSystem hF').ClassGroup →+ (Place.orderSystem hF).ClassGroup :=
@@ -691,11 +726,13 @@ noncomputable def normClassGroup (hF : IsFunctionField k F) (hF' : IsFunctionFie
       rw [AddMonoidHom.coe_comp, Function.comp_apply,
         WeilDivisor.OrderSystem.divisorClass_eq_zero_iff]; exact norm_mem_principalSubgroup F hF hF'
         ((Place.orderSystem hF').principalDivisor_mem_principalSubgroup z)
+
 /-- `normClassGroup` sends the class of `D'` to the class of `norm F D'`. -/
 @[simp] theorem normClassGroup_divisorClass (hF : IsFunctionField k F) (hF' : IsFunctionField k F')
     (D' : Divisor k F') : normClassGroup F hF hF' ((Place.orderSystem hF').divisorClass D') =
       (Place.orderSystem hF).divisorClass (norm F D') :=
   WeilDivisor.OrderSystem.ClassGroup.lift_divisorClass _ _ _ D'
+
 /-- Composition of `normClassGroup` and `conormClassGroup` multiplies classes by `[F' : F]`. -/
 @[simp] theorem normClassGroup_conormClassGroup (hF : IsFunctionField k F)
     (hF' : IsFunctionField k F') (c : (Place.orderSystem hF).ClassGroup) :
@@ -703,17 +740,20 @@ noncomputable def normClassGroup (hF : IsFunctionField k F) (hF' : IsFunctionFie
   obtain ⟨D, rfl⟩ := (Place.orderSystem hF).divisorClass_surjective c
   rw [conormClassGroup_divisorClass, normClassGroup_divisorClass, norm_conorm hF, map_zsmul,
     natCast_zsmul]
+
 /-- Bundled identity `normClassGroup ∘ conormClassGroup = [F' : F] • id` on `Cl(F / k)`. -/
 theorem normClassGroup_comp_conormClassGroup (hF : IsFunctionField k F)
     (hF' : IsFunctionField k F') : (normClassGroup F hF hF').comp (conormClassGroup k F' hF hF') =
       Module.finrank F F' • AddMonoidHom.id (Place.orderSystem hF).ClassGroup := by
   ext c; simp [normClassGroup_conormClassGroup]
+
 /-- `normClassGroup` preserves the degree of every divisor class. -/
 @[simp] theorem degreeClass_normClassGroup (hF : IsFunctionField k F) (hF' : IsFunctionField k F')
     (c' : (Place.orderSystem hF').ClassGroup) :
     degreeClass hF (normClassGroup F hF hF' c') = degreeClass hF' c' := by
   obtain ⟨D', rfl⟩ := (Place.orderSystem hF').divisorClass_surjective c'
   rw [normClassGroup_divisorClass, degreeClass_divisorClass, degreeClass_divisorClass, degree_norm]
+
 /-- **Induced norm homomorphism on degree-zero class groups** `Cl⁰(F' / k) →+ Cl⁰(F / k)`. -/
 noncomputable def normDegreeZeroClassGroup (hF : IsFunctionField k F) (hF' : IsFunctionField k F') :
     (degreeClass hF').ker →+ (degreeClass hF).ker where
@@ -721,6 +761,7 @@ noncomputable def normDegreeZeroClassGroup (hF : IsFunctionField k F) (hF' : IsF
     rw [AddMonoidHom.mem_ker, degreeClass_normClassGroup]; exact c'.2⟩
   map_zero' := Subtype.ext (map_zero _)
   map_add' x y := Subtype.ext (map_add _ x.1 y.1)
+
 /-- `normDegreeZeroClassGroup` agrees with `normClassGroup` on underlying divisor classes. -/
 @[simp] theorem coe_normDegreeZeroClassGroup_apply (hF : IsFunctionField k F)
     (hF' : IsFunctionField k F') (c' : (degreeClass hF').ker) :
@@ -737,6 +778,7 @@ theorem isUnitAtSupport_normUnits_of_conorm (hF : IsFunctionField k F)
   rw [Place.ord_normUnits F hF P z]; refine Finset.sum_eq_zero fun P' hP' ↦ ?_
   have hP'res : P'.restrict k F = P := (Set.Finite.mem_toFinset _).mp hP'
   rw [isUnitAtSupport_iff.mp hz P' ((mem_support_conorm_iff k F').mpr (hP'res.symm ▸ hP)), mul_zero]
+
 /-- **Conorm-evaluation adjointness**: `z(Con_{F'/F}(D)) = (N_{F'/F}(z))(D)` in `kˣ`. -/
 theorem eval_conorm (hF : IsFunctionField k F) {D : Divisor k F} {z : F'ˣ}
     (hz : IsUnitAtSupport (conorm k F' D) z) :
@@ -782,6 +824,7 @@ section WeilReciprocity
   | single P n => rw [WeilDivisor.single_eq_zsmul_ofPoint, map_zsmul, WeilDivisor.domCongr_ofPoint,
       Place.mapEquiv_apply, eval_zsmul, eval_zsmul, eval_ofPoint, eval_ofPoint,
       Place.normResidueOrOne_map]
+
 /-- Reindexing `principal hF z` along `Place.mapEquiv e` gives `principal hF' (e z)`. -/
 theorem domCongr_mapEquiv_principal {k F F' : Type*} [Field k] [Field F] [Field F']
     [Algebra k F] [Algebra k F'] (e : F ≃ₐ[k] F') (hF : IsFunctionField k F)
@@ -789,6 +832,7 @@ theorem domCongr_mapEquiv_principal {k F F' : Type*} [Field k] [Field F] [Field 
       principal hF' (Units.map (e : F →* F') z) := by
   rw [Place.mapEquiv_eq_equivOfRingEquiv, domCongr_equivOfRingEquiv_principal]
   exact congrArg _ (Units.ext rfl)
+
 private theorem eval_principal_comm_of_algEquiv_ratFunc {k F : Type*} [Field k] [Field F]
     [Algebra k F] (e : RatFunc k ≃ₐ[k] F) (hF : IsFunctionField k F) {f g : Fˣ}
     (h : Disjoint (principal hF f).support (principal hF g).support) :
@@ -807,6 +851,7 @@ private theorem eval_principal_comm_of_algEquiv_ratFunc {k F : Type*} [Field k] 
     ← domCongr_mapEquiv_principal e (IsFunctionField.ratFunc k) hF f₀, eval_domCongr_mapEquiv,
     eval_domCongr_mapEquiv, eval_principal_comm_ratFunc (Finset.disjoint_left.mpr fun P hPf hPg ↦
       Finset.disjoint_left.mp h (hmem f₀ f hf₀ hPf) (hmem g₀ g hg₀ hPg))]
+
 private lemma conorm_principal_adjoinSimple {k F : Type*} [Field k] [Field F] [Algebra k F]
     (hF : IsFunctionField k F) {u : Fˣ} (htr : Transcendental k (u : F)) :
     let _ := hF.finiteDimensional_adjoin htr
@@ -819,6 +864,7 @@ private lemma conorm_principal_adjoinSimple {k F : Type*} [Field k] [Field F] [A
   have hu₀ : Units.map (algebraMap k⟮(u : F)⟯ F : k⟮(u : F)⟯ →* F) u₀ = u :=
     Units.ext (AdjoinSimple.algebraMap_gen k (u : F))
   exact ⟨u₀, hu₀, (conorm_principal k F htr.isFunctionField_adjoin hF u₀).trans (congrArg _ hu₀)⟩
+
 /-- Evaluating any `g : Fˣ` algebraic over `k` on `principal hF f` yields `1 : kˣ`. -/
 theorem eval_principal_eq_one_of_isAlgebraic {k F : Type*} [Field k] [Field F] [Algebra k F]
     (hF : IsFunctionField k F) (f : Fˣ) {g : Fˣ} (hg : IsAlgebraic k (g : F)) :
@@ -833,6 +879,7 @@ theorem eval_principal_eq_one_of_isAlgebraic {k F : Type*} [Field k] [Field F] [
     rw [← hf₀, eval_conorm hF₀ (isUnitAtSupport_iff.mpr fun P _ ↦ P.ord_eq_zero_of_isAlgebraic hg),
       ← eval_principal_comm_of_algEquiv_ratFunc (RatFunc.algEquivOfTranscendental (f : F) htr) hF₀
         (by rw [hNg, Finsupp.support_zero]; exact Finset.disjoint_empty_right _), hNg, eval_zero]
+
 /-- **Global Weil reciprocity**: on any algebraic function field of one variable `F / k`, for all
 `f, g : Fˣ` whose principal divisors have disjoint supports, `f(div g) = g(div f)` in `kˣ`. -/
 theorem eval_principal_comm {k F : Type*} [Field k] [Field F] [Algebra k F]

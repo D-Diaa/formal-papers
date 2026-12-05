@@ -592,19 +592,25 @@ theorem hexUnitPoint_def :
 
 /-- Center vertex `0` of the planar centered hexagon lies at `(0, 0)`. -/
 @[simp, grind =] theorem hexUnitPoint_zero : hexUnitPoint 0 = WithLp.toLp 2 ![0, 0] := rfl
+
 /-- Rim vertex `1` of the planar centered hexagon lies at `(1, 0)`. -/
 @[simp, grind =] theorem hexUnitPoint_one : hexUnitPoint 1 = WithLp.toLp 2 ![1, 0] := rfl
+
 /-- Rim vertex `2` of the planar centered hexagon lies at `(1 / 2, √3 / 2)`. -/
 @[simp, grind =] theorem hexUnitPoint_two :
     hexUnitPoint 2 = WithLp.toLp 2 ![1 / 2, Real.sqrt 3 / 2] := rfl
+
 /-- Rim vertex `3` of the planar centered hexagon lies at `(-1 / 2, √3 / 2)`. -/
 @[simp, grind =] theorem hexUnitPoint_three :
     hexUnitPoint 3 = WithLp.toLp 2 ![-1 / 2, Real.sqrt 3 / 2] := rfl
+
 /-- Rim vertex `4` of the planar centered hexagon lies at `(-1, 0)`. -/
 @[simp, grind =] theorem hexUnitPoint_four : hexUnitPoint 4 = WithLp.toLp 2 ![-1, 0] := rfl
+
 /-- Rim vertex `5` of the planar centered hexagon lies at `(-1 / 2, -√3 / 2)`. -/
 @[simp, grind =] theorem hexUnitPoint_five :
     hexUnitPoint 5 = WithLp.toLp 2 ![-1 / 2, -Real.sqrt 3 / 2] := rfl
+
 /-- Rim vertex `6` of the planar centered hexagon lies at `(1 / 2, -√3 / 2)`. -/
 @[simp, grind =] theorem hexUnitPoint_six :
     hexUnitPoint 6 = WithLp.toLp 2 ![1 / 2, -Real.sqrt 3 / 2] := rfl
@@ -646,6 +652,7 @@ instance instDecidableRelWheelSixGraphAdj : DecidableRel wheelSixGraph.Adj := fu
 /-- The $6$-spoked wheel graph `wheelSixGraph` has `12` edges. -/
 @[simp, grind =] theorem card_edgeFinset_wheelSixGraph :
     wheelSixGraph.edgeFinset.card = 12 := by decide
+
 /-- `Nat.card` of the edge set of `wheelSixGraph` equals `12`. -/
 theorem natCard_edgeSet_wheelSixGraph : Nat.card wheelSixGraph.edgeSet = 12 := by
   rw [Nat.card_eq_fintype_card, wheelSixGraph.card_edgeSet, card_edgeFinset_wheelSixGraph]
@@ -803,30 +810,37 @@ private theorem unitDistCount_hexPrefixFinset_eq_card_filter (n : ℕ) :
 @[simp, grind =] theorem unitDistCount_hexPrefixFinset_zero :
     unitDistCount (hexPrefixFinset 0) = 0 := by
   rw [unitDistCount_hexPrefixFinset_eq_card_filter]; decide
+
 /-- `hexPrefixFinset 1` determines `0` unit distances. -/
 @[simp, grind =] theorem unitDistCount_hexPrefixFinset_one :
     unitDistCount (hexPrefixFinset 1) = 0 := by
   rw [unitDistCount_hexPrefixFinset_eq_card_filter]; decide
+
 /-- `hexPrefixFinset 2` (unit segment) determines `1` unit distance. -/
 @[simp, grind =] theorem unitDistCount_hexPrefixFinset_two :
     unitDistCount (hexPrefixFinset 2) = 1 := by
   rw [unitDistCount_hexPrefixFinset_eq_card_filter]; decide
+
 /-- `hexPrefixFinset 3` (unit equilateral triangle) determines `3` unit distances. -/
 @[simp, grind =] theorem unitDistCount_hexPrefixFinset_three :
     unitDistCount (hexPrefixFinset 3) = 3 := by
   rw [unitDistCount_hexPrefixFinset_eq_card_filter]; decide
+
 /-- `hexPrefixFinset 4` (unit diamond) determines `5` unit distances. -/
 @[simp, grind =] theorem unitDistCount_hexPrefixFinset_four :
     unitDistCount (hexPrefixFinset 4) = 5 := by
   rw [unitDistCount_hexPrefixFinset_eq_card_filter]; decide
+
 /-- `hexPrefixFinset 5` (three-triangle trapezoid) determines `7` unit distances. -/
 @[simp, grind =] theorem unitDistCount_hexPrefixFinset_five :
     unitDistCount (hexPrefixFinset 5) = 7 := by
   rw [unitDistCount_hexPrefixFinset_eq_card_filter]; decide
+
 /-- `hexPrefixFinset 6` (fan $K_1 + P_5$) determines `9` unit distances. -/
 @[simp, grind =] theorem unitDistCount_hexPrefixFinset_six :
     unitDistCount (hexPrefixFinset 6) = 9 := by
   rw [unitDistCount_hexPrefixFinset_eq_card_filter]; decide
+
 /-- `hexPrefixFinset 7` (centered hexagon $W_6 = K_1 + C_6$) determines `12` unit distances. -/
 @[simp, grind =] theorem unitDistCount_hexPrefixFinset_seven :
     unitDistCount (hexPrefixFinset 7) = 12 := by
@@ -936,32 +950,39 @@ private lemma planarMaxUnitDistances_eq_of_le {n k : ℕ} (hn : n ≤ 7)
 /-- `planarMaxUnitDistances 0 = 0`. -/
 @[simp, grind =] theorem planarMaxUnitDistances_zero : planarMaxUnitDistances 0 = 0 := by
   rw [planarMaxUnitDistances_def, maxUnitDistances_zero]
+
 /-- `planarMaxUnitDistances 1 = 0`. -/
 @[simp, grind =] theorem planarMaxUnitDistances_one : planarMaxUnitDistances 1 = 0 := by
   rw [planarMaxUnitDistances_def, maxUnitDistances_one]
+
 /-- `planarMaxUnitDistances 2 = 1`. -/
 @[simp, grind =] theorem planarMaxUnitDistances_two : planarMaxUnitDistances 2 = 1 :=
   planarMaxUnitDistances_eq_of_le (by decide) unitDistCount_hexPrefixFinset_two
     fun G _ _ ↦ G.card_edgeFinset_le_card_choose_two.trans (by decide)
+
 /-- `planarMaxUnitDistances 3 = 3`. -/
 @[simp, grind =] theorem planarMaxUnitDistances_three : planarMaxUnitDistances 3 = 3 :=
   planarMaxUnitDistances_eq_of_le (by decide) unitDistCount_hexPrefixFinset_three
     fun G _ _ ↦ G.card_edgeFinset_le_card_choose_two.trans (by decide)
+
 /-- `planarMaxUnitDistances 4 = 5`. -/
 @[simp, grind =] theorem planarMaxUnitDistances_four : planarMaxUnitDistances 4 = 5 :=
   planarMaxUnitDistances_eq_of_le (by decide) unitDistCount_hexPrefixFinset_four fun _ _ hG ↦
     card_edgeFinset_le_five_of_card_eq_four (Fintype.card_fin 4) hG.cliqueFree_four_plane
+
 /-- `planarMaxUnitDistances 5 = 7`. -/
 @[simp, grind =] theorem planarMaxUnitDistances_five : planarMaxUnitDistances 5 = 7 :=
   planarMaxUnitDistances_eq_of_le (by decide) unitDistCount_hexPrefixFinset_five
     fun _ _ hG ↦ card_edgeFinset_le_seven_of_card_eq_five (Fintype.card_fin 5)
       hG.completeBipartiteGraph_two_three_free_plane
+
 /-- `planarMaxUnitDistances 6 = 9`. -/
 @[simp, grind =] theorem planarMaxUnitDistances_six : planarMaxUnitDistances 6 = 9 :=
   planarMaxUnitDistances_eq_of_le (by decide) unitDistCount_hexPrefixFinset_six
     fun _ _ hG ↦ card_edgeFinset_le_nine_of_card_eq_six (Fintype.card_fin 6)
       hG.cliqueFree_four_plane hG.completeBipartiteGraph_two_three_free_plane
       hG.wheelFiveGraph_free_plane
+
 /-- `planarMaxUnitDistances 7 = 12`. -/
 @[simp, grind =] theorem planarMaxUnitDistances_seven : planarMaxUnitDistances 7 = 12 :=
   planarMaxUnitDistances_eq_of_le (by decide) unitDistCount_hexPrefixFinset_seven

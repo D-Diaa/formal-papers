@@ -38,20 +38,25 @@ private lemma univ_ne_circleIoo_zero_one :
   have h0 : (0 : UnitAddCircle) ∈ circleIoo (0 : ℝ) 1 := h ▸ mem_univ _
   rw [show circleIoo (0 : ℝ) 1 = {((0 : ℝ) : UnitAddCircle)}ᶜ by
     simpa using circleIoo_eq_compl_singleton (0 : ℝ)] at h0; exact h0 (by simp)
+
 /-- Every closed circle arc `circleIcc a b` with $a \le b$ is connected. -/
 theorem isConnected_circleIcc {a b : ℝ} (hab : a ≤ b) : IsConnected (circleIcc a b) :=
   circleIcc_def a b ▸ (isConnected_Icc hab).image _ (AddCircle.continuous_mk' 1).continuousOn
+
 /-- Every open circle arc `circleIoo a b` with $a < b$ is connected. -/
 theorem isConnected_circleIoo {a b : ℝ} (hab : a < b) : IsConnected (circleIoo a b) :=
   circleIoo_def a b ▸ (isConnected_Ioo hab).image _ (AddCircle.continuous_mk' 1).continuousOn
+
 /-- Monotonicity of closed circle arcs under endpoint inclusion. -/
 theorem circleIcc_mono {a₁ b₁ a₂ b₂ : ℝ} (ha : a₂ ≤ a₁) (hb : b₁ ≤ b₂) :
     circleIcc a₁ b₁ ⊆ circleIcc a₂ b₂ := by
   rw [circleIcc_def, circleIcc_def]; exact image_mono (Icc_subset_Icc ha hb)
+
 /-- The union of adjacent closed circle arcs `[a, b]` and `[b, c]` equals `[a, c]`. -/
 theorem circleIcc_union_circleIcc {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
     circleIcc a b ∪ circleIcc b c = circleIcc a c := by
   rw [circleIcc_def, circleIcc_def, circleIcc_def, ← image_union, Icc_union_Icc_eq_Icc hab hbc]
+
 /-- Two nonempty closed circle arcs intersect iff some integer translate overlaps. -/
 theorem nonempty_circleIcc_inter_iff {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     (circleIcc a b ∩ circleIcc c d).Nonempty ↔ ∃ k : ℤ, a ≤ d + k ∧ c + k ≤ b := by
@@ -65,6 +70,7 @@ theorem nonempty_circleIcc_inter_iff {a b c d : ℝ} (hab : a ≤ b) (hcd : c �
       (mem_circleIcc_iff a b _).mpr ⟨x, ⟨le_max_left _ _, max_le hab h2⟩, rfl⟩,
       (mem_circleIcc_iff c d _).mpr ⟨x - k,
         ⟨by linarith [le_max_right a (c + k)], by linarith⟩, UnitAddCircle.coe_sub_int x k⟩⟩
+
 /-- Two nonempty open circle arcs intersect iff some integer translate overlaps. -/
 theorem nonempty_circleIoo_inter_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
     (circleIoo a b ∩ circleIoo c d).Nonempty ↔ ∃ k : ℤ, a < d + k ∧ c + k < b := by
@@ -83,6 +89,7 @@ theorem nonempty_circleIoo_inter_iff {a b c d : ℝ} (hab : a < b) (hcd : c < d)
       (mem_circleIoo_iff c d _).mpr ⟨x - k,
         ⟨by linarith [le_max_right a (c + k)], by linarith [min_le_right b (d + k)]⟩,
         UnitAddCircle.coe_sub_int x k⟩⟩
+
 private lemma nonempty_circleIoo_div_inter_iff {N : ℕ} (hN : 0 < N) {a b c : ℤ} (hab : a < b) :
     (circleIoo ((a : ℝ) / N) ((b : ℝ) / N) ∩
         circleIoo ((c : ℝ) / N) (((c : ℝ) + 1) / N)).Nonempty ↔
@@ -95,6 +102,7 @@ private lemma nonempty_circleIoo_div_inter_iff {N : ℕ} (hN : 0 < N) {a b c : �
     show (c : ℝ) / N + k = ((c + k * N : ℤ) : ℝ) / N by push_cast; field_simp,
     div_lt_div_iff_of_pos_right hN_r, div_lt_div_iff_of_pos_right hN_r]
   norm_cast; omega
+
 /-- Preimage contraction under `circleMulMap m` ($m \ge 1$): if $m (b - a) < 1$ and
 $[c, d] \subseteq [m a, m b]$, then $[a, b]_{\mathbb{S}} \cap E_m^{-1}([c, d]_{\mathbb{S}})
 = [c / m, d / m]_{\mathbb{S}}$. -/
@@ -128,42 +136,55 @@ section EqualArcPartition
 -/
 noncomputable def equalArcPartition (N : ℕ) : Fin N → Set UnitAddCircle :=
   fun i ↦ circleIcc ((i : ℝ) / N) (((i : ℝ) + 1) / N)
+
 lemma equalArcPartition_def (N : ℕ) :
     equalArcPartition N = fun i : Fin N ↦ circleIcc ((i : ℝ) / N) (((i : ℝ) + 1) / N) := rfl
+
 lemma equalArcPartition_apply (N : ℕ) (i : Fin N) :
     equalArcPartition N i = circleIcc ((i : ℝ) / N) (((i : ℝ) + 1) / N) := rfl
+
 @[simp, grind =] lemma mem_equalArcPartition_iff (N : ℕ) (i : Fin N) (z : UnitAddCircle) :
     z ∈ equalArcPartition N i ↔
       ∃ x ∈ Icc ((i : ℝ) / N) (((i : ℝ) + 1) / N), (x : UnitAddCircle) = z := Iff.rfl
+
 private lemma equalArcPartition_endpoints_lt (N : ℕ) (i : Fin N) :
     (i : ℝ) / N < ((i : ℝ) + 1) / N :=
   div_lt_div_of_pos_right (by linarith) (Nat.cast_pos.mpr (Fin.pos i))
+
 private lemma equalArcPartition_width (N : ℕ) (i : Fin N) :
     ((i : ℝ) + 1) / N - (i : ℝ) / N = 1 / (N : ℝ) := by ring
+
 private lemma equalArcPartition_one_eq_univ (i : Fin 1) : equalArcPartition 1 i = Set.univ := by
   fin_cases i; rw [equalArcPartition_apply]; exact circleIcc_eq_univ_of_one_le (by norm_num)
+
 /-- Every atom of `equalArcPartition N` is closed. -/
 theorem isClosed_equalArcPartition (N : ℕ) (i : Fin N) : IsClosed (equalArcPartition N i) :=
   isClosed_circleIcc _ _
+
 /-- Every atom of `equalArcPartition N` is compact. -/
 theorem isCompact_equalArcPartition (N : ℕ) (i : Fin N) : IsCompact (equalArcPartition N i) :=
   isCompact_circleIcc _ _
+
 /-- Every atom of `equalArcPartition N` is nonempty. -/
 theorem nonempty_equalArcPartition (N : ℕ) (i : Fin N) : (equalArcPartition N i).Nonempty :=
   circleIcc_nonempty (equalArcPartition_endpoints_lt N i).le
+
 /-- Every atom of `equalArcPartition N` is connected. -/
 theorem isConnected_equalArcPartition (N : ℕ) (i : Fin N) : IsConnected (equalArcPartition N i) :=
   isConnected_circleIcc (equalArcPartition_endpoints_lt N i).le
+
 /-- For $N \ge 2$, the topological interior of atom $i$ is `circleIoo (i / N) ((i + 1) / N)`. -/
 theorem interior_equalArcPartition {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
     interior (equalArcPartition N i) = circleIoo ((i : ℝ) / N) (((i : ℝ) + 1) / N) := by
   refine interior_circleIcc_eq_circleIoo ?_
   rw [equalArcPartition_width, div_lt_one (by exact_mod_cast (by omega : 0 < N))]
   exact_mod_cast (by omega : 1 < N)
+
 /-- Sharpness witness for `interior_equalArcPartition` at $N = 1$. -/
 theorem not_interior_equalArcPartition_one :
     interior (equalArcPartition 1 0) ≠ circleIoo (0 : ℝ) 1 := by
   rw [equalArcPartition_one_eq_univ 0, interior_univ]; exact univ_ne_circleIoo_zero_one
+
 /-- Every atom of `equalArcPartition N` is regular closed: `closure (interior (A i)) = A i`. -/
 theorem closure_interior_equalArcPartition (N : ℕ) (i : Fin N) :
     closure (interior (equalArcPartition N i)) = equalArcPartition N i := by
@@ -171,6 +192,7 @@ theorem closure_interior_equalArcPartition (N : ℕ) (i : Fin N) :
   · subst hN1; rw [equalArcPartition_one_eq_univ i, interior_univ, closure_univ]
   · rw [interior_equalArcPartition hN2 i,
       closure_circleIoo_eq_circleIcc (equalArcPartition_endpoints_lt N i)]; rfl
+
 /-- Every atom of `equalArcPartition N` has nonempty topological interior. -/
 theorem nonempty_interior_equalArcPartition (N : ℕ) (i : Fin N) :
     (interior (equalArcPartition N i)).Nonempty := by
@@ -178,6 +200,7 @@ theorem nonempty_interior_equalArcPartition (N : ℕ) (i : Fin N) :
   · subst hN1; rw [equalArcPartition_one_eq_univ i, interior_univ]; exact ⟨0, mem_univ _⟩
   · rw [interior_equalArcPartition hN2 i]
     exact circleIoo_nonempty (equalArcPartition_endpoints_lt N i)
+
 /-- Distinct atoms of `equalArcPartition N` have disjoint topological interiors. -/
 theorem disjoint_interior_equalArcPartition {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
     Disjoint (interior (equalArcPartition N i)) (interior (equalArcPartition N j)) := by
@@ -192,6 +215,7 @@ theorem disjoint_interior_equalArcPartition {N : ℕ} {i j : Fin N} (hij : i ≠
   rw [Int.emod_eq_of_lt (Nat.cast_nonneg _) (by exact_mod_cast i.isLt),
     Int.emod_eq_of_lt (Nat.cast_nonneg _) (by exact_mod_cast j.isLt)] at hmod
   exact hij (Fin.ext (by exact_mod_cast hmod))
+
 /-- For every $N \ge 1$, the equal-arc partition covers `UnitAddCircle`. -/
 theorem iUnion_equalArcPartition_eq_univ {N : ℕ} (hN : 1 ≤ N) :
     ⋃ i : Fin N, equalArcPartition N i = Set.univ := by
@@ -203,6 +227,7 @@ theorem iUnion_equalArcPartition_eq_univ {N : ℕ} (hN : 1 ≤ N) :
   exact mem_iUnion.mpr ⟨⟨⌊(N : ℝ) * x⌋₊, hk_lt⟩, (mem_equalArcPartition_iff N _ z).mpr ⟨x,
     ⟨(div_le_iff₀' hN_pos).mpr (Nat.floor_le (mul_nonneg hN_pos.le hx.1)),
       (le_div_iff₀' hN_pos).mpr (Nat.lt_floor_add_one ((N : ℝ) * x)).le⟩, AddCircle.coe_equivIco⟩⟩
+
 /-- For $N \ge 2$, every atom of `equalArcPartition N` has exact metric diameter $1 / N$. -/
 theorem diam_equalArcPartition {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
     Metric.diam (equalArcPartition N i) = 1 / (N : ℝ) := by
@@ -210,20 +235,24 @@ theorem diam_equalArcPartition {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
   · exact equalArcPartition_width N i
   · rw [equalArcPartition_width, div_le_div_iff₀ (Nat.cast_pos.mpr (by omega)) (by norm_num)]
     linarith [show (2 : ℝ) ≤ N by exact_mod_cast hN]
+
 /-- Sharpness witness for `diam_equalArcPartition` at $N = 1$ ($1/2 \ne 1/1$). -/
 theorem diam_equalArcPartition_one : Metric.diam (equalArcPartition 1 0) = 1 / 2 := by
   rw [equalArcPartition_one_eq_univ 0, diam_univ_unitAddCircle]
+
 /-- For $m \ge 1$, `circleMulMap m` sends atom $i$ onto `[m i / N, m (i + 1) / N]`. -/
 theorem image_circleMulMap_equalArcPartition {m : ℕ} (hm : 1 ≤ m) (N : ℕ) (i : Fin N) :
     circleMulMap m '' equalArcPartition N i =
       circleIcc ((m : ℝ) * (i : ℝ) / N) ((m : ℝ) * ((i : ℝ) + 1) / N) := by
   rw [equalArcPartition_apply, image_circleMulMap_circleIcc hm, mul_div_assoc, mul_div_assoc]
+
 /-- For $m \ge 1, N \ge 2$, `circleMulMap m` sends `interior (A i)` onto `(m i / N, m(i+1) / N)`. -/
 theorem image_circleMulMap_interior_equalArcPartition {m : ℕ} (hm : 1 ≤ m) {N : ℕ}
     (hN : 2 ≤ N) (i : Fin N) :
     circleMulMap m '' interior (equalArcPartition N i) =
       circleIoo ((m : ℝ) * (i : ℝ) / N) ((m : ℝ) * ((i : ℝ) + 1) / N) := by
   rw [interior_equalArcPartition hN i, image_circleMulMap_circleIoo hm]; simp only [mul_div_assoc]
+
 private lemma exists_int_mul_window_iff {m N a b : ℕ} (hb : b < N) :
     (∃ k : ℤ, (m * a : ℤ) ≤ b + k * N ∧ (b : ℤ) + 1 + k * N ≤ m * ((a : ℤ) + 1)) ↔
       ∃ r : ℕ, r < m ∧ b = (m * a + r) % N := by
@@ -241,6 +270,7 @@ private lemma exists_int_mul_window_iff {m N a b : ℕ} (hb : b < N) :
       exact_mod_cast (by rw [hr, mul_comm, Nat.mod_add_div'] : b + (m * a + r) / N * N = m * a + r)
     have : (r : ℤ) + 1 ≤ m := by exact_mod_cast hrm
     exact ⟨((m * a + r) / N : ℕ), by linarith [Nat.cast_nonneg (α := ℤ) r], by linarith⟩
+
 /-- Exact arithmetic characterization of Markov covering under `circleMulMap m` ($m \ge 1$). -/
 theorem equalArcPartition_subset_image_circleMulMap_iff {m : ℕ} (hm : 1 ≤ m) {N : ℕ}
     (i j : Fin N) :
@@ -271,6 +301,7 @@ theorem equalArcPartition_subset_image_circleMulMap_iff {m : ℕ} (hm : 1 ≤ m)
           exact div_le_div_of_nonneg_right (by exact_mod_cast h1) hN_r.le)
       (by rw [show ((j.1 : ℝ) + 1) / N + k = ((j.1 : ℝ) + 1 + k * N) / N by field_simp]
           exact div_le_div_of_nonneg_right (by exact_mod_cast h2) hN_r.le)
+
 /-- Exact arithmetic characterization of interior image overlap under `circleMulMap m`. -/
 theorem nonempty_image_interior_equalArcPartition_iff {m : ℕ} (hm : 1 ≤ m) {N : ℕ}
     (i j : Fin N) :
@@ -290,6 +321,7 @@ theorem nonempty_image_interior_equalArcPartition_iff {m : ℕ} (hm : 1 ≤ m) {
       nlinarith
     have h := nonempty_circleIoo_div_inter_iff (by omega : 0 < N) hlt (c := (j.1 : ℤ))
     push_cast at h; exact h
+
 /-- Markov equivalence: interior image overlap is equivalent to full atom covering. -/
 theorem inter_interior_nonempty_iff_subset_image_equalArcPartition {m : ℕ} (hm : 1 ≤ m)
     {N : ℕ} (i j : Fin N) :
@@ -298,12 +330,14 @@ theorem inter_interior_nonempty_iff_subset_image_equalArcPartition {m : ℕ} (hm
       equalArcPartition N j ⊆ circleMulMap m '' equalArcPartition N i := by
   rw [nonempty_image_interior_equalArcPartition_iff hm i j,
     equalArcPartition_subset_image_circleMulMap_iff hm i j]
+
 /-- Markov transition property for `equalArcPartition N` under `circleMulMap m` ($m \ge 1$). -/
 theorem equalArcPartition_subset_image_of_inter_interior_nonempty {m : ℕ} (hm : 1 ≤ m) {N : ℕ}
     {i j : Fin N} (h : (circleMulMap m '' interior (equalArcPartition N i) ∩
       interior (equalArcPartition N j)).Nonempty) :
     equalArcPartition N j ⊆ circleMulMap m '' equalArcPartition N i :=
   (inter_interior_nonempty_iff_subset_image_equalArcPartition hm i j).mp h
+
 /-- Doubling transition criterion: atom `j` is covered iff `j ≡ 2 * i` or `2 * i + 1 (mod N)`. -/
 theorem equalArcPartition_subset_image_circleMulMap_two_iff {N : ℕ} (i j : Fin N) :
     equalArcPartition N j ⊆ circleMulMap 2 '' equalArcPartition N i ↔
@@ -313,11 +347,13 @@ theorem equalArcPartition_subset_image_circleMulMap_two_iff {N : ℕ} (i j : Fin
     (fun h0 ↦ ⟨0, by omega, by simpa using h0⟩) (fun h1 ↦ ⟨1, by omega, h1⟩)⟩
   rcases (by omega : r = 0 ∨ r = 1) with rfl | rfl
   exacts [Or.inl (by simpa using hj), Or.inr hj]
+
 /-- Both atoms of `equalArcPartition 2` map onto the full circle under `circleMulMap 2`. -/
 theorem equalArcPartition_two_image_eq_univ (i : Fin 2) :
     circleMulMap 2 '' equalArcPartition 2 i = Set.univ := by
   rw [image_circleMulMap_equalArcPartition (by omega : 1 ≤ 2) 2 i]
   exact circleIcc_eq_univ_of_one_le (by ring_nf; norm_num)
+
 /-- The midpoint `(1 / 2 : UnitAddCircle)` does not belong to `circleIcc 0 (1 / 4)`. -/
 theorem coe_half_notMem_circleIcc_zero_quarter :
     ((1 / 2 : ℝ) : UnitAddCircle) ∉ circleIcc (0 : ℝ) (1 / 4) := fun hmem ↦ by
@@ -326,6 +362,7 @@ theorem coe_half_notMem_circleIcc_zero_quarter :
   have : (-1 : ℤ) < k := by exact_mod_cast (by linarith : (-1 : ℝ) < k)
   have : k < (0 : ℤ) := by exact_mod_cast (by linarith : (k : ℝ) < 0)
   omega
+
 /-- At $N = 2$, `equalArcPartition 2 0 ∩ circleMulMap 2 ⁻¹' equalArcPartition 2 0` equals
 `[0, 1 / 4] ∪ {1 / 2}`. -/
 theorem equalArcPartition_two_zero_inter_preimage_eq :
@@ -349,6 +386,7 @@ theorem equalArcPartition_two_zero_inter_preimage_eq :
     · refine ⟨⟨1 / 2, ⟨by norm_num, le_rfl⟩, rfl⟩, ⟨0, ⟨le_rfl, by norm_num⟩, ?_⟩⟩
       rw [circleMulMap_coe, show ((2 : ℕ) : ℝ) * (1 / 2 : ℝ) = (0 : ℝ) + (1 : ℤ) by norm_num,
         UnitAddCircle.coe_add_int]
+
 /-- Negative connectedness witness (Erratum 4): at $N = 2$, the level-$2$ cylinder is **not**
 connected. -/
 theorem not_isConnected_equalArcPartition_two_zero_inter_preimage :
@@ -365,6 +403,7 @@ theorem not_isConnected_equalArcPartition_two_zero_inter_preimage :
     ⟨(0 : ℝ), Or.inl h0A, fun h0 ↦ coe_half_notMem_circleIcc_zero_quarter (h0 ▸ h0A)⟩
     ⟨((1 / 2 : ℝ) : UnitAddCircle), Or.inr rfl, coe_half_notMem_circleIcc_zero_quarter⟩
   exact hzAB.elim hznA hznB
+
 /-- Sharpness witness at $N = 4$: the level-$2$ cylinder equals `[0, 1 / 8]`. -/
 theorem equalArcPartition_four_zero_inter_preimage_eq :
     equalArcPartition 4 0 ∩ circleMulMap 2 ⁻¹' equalArcPartition 4 0 =
@@ -373,6 +412,7 @@ theorem equalArcPartition_four_zero_inter_preimage_eq :
     rw [equalArcPartition_apply]; norm_num
   rw [h4, circleIcc_inter_preimage_circleMulMap (m := 2) (by omega)
     (by norm_num) (by norm_num) (by norm_num)]; norm_num
+
 /-- Sharpness witness at $N = 4$: the level-$2$ cylinder is connected. -/
 theorem isConnected_equalArcPartition_four_zero_inter_preimage :
     IsConnected (equalArcPartition 4 0 ∩ circleMulMap 2 ⁻¹' equalArcPartition 4 0) :=
@@ -385,31 +425,40 @@ section DyadicArc
 /-- Closed dyadic arc $I_{i, n} = [i / 2^n, (i + 1) / 2^n]_{\mathbb{S}}$ on `UnitAddCircle`. -/
 noncomputable def dyadicArc (i : ℤ) (n : ℕ) : Set UnitAddCircle :=
   circleIcc ((i : ℝ) / (2 : ℝ) ^ n) (((i : ℝ) + 1) / (2 : ℝ) ^ n)
+
 lemma dyadicArc_def (i : ℤ) (n : ℕ) :
     dyadicArc i n = circleIcc ((i : ℝ) / (2 : ℝ) ^ n) (((i : ℝ) + 1) / (2 : ℝ) ^ n) := rfl
+
 @[simp, grind =] lemma mem_dyadicArc_iff (i : ℤ) (n : ℕ) (z : UnitAddCircle) :
     z ∈ dyadicArc i n ↔
       ∃ x ∈ Icc ((i : ℝ) / (2 : ℝ) ^ n) (((i : ℝ) + 1) / (2 : ℝ) ^ n),
         (x : UnitAddCircle) = z := Iff.rfl
+
 private lemma dyadicArc_endpoints_lt (i : ℤ) (n : ℕ) :
     (i : ℝ) / (2 : ℝ) ^ n < ((i : ℝ) + 1) / (2 : ℝ) ^ n :=
   div_lt_div_of_pos_right (by linarith) (pow_pos (by norm_num : (0 : ℝ) < 2) n)
+
 private lemma dyadicArc_width (i : ℤ) (n : ℕ) :
     ((i : ℝ) + 1) / (2 : ℝ) ^ n - (i : ℝ) / (2 : ℝ) ^ n = 1 / (2 : ℝ) ^ n := by ring
+
 private lemma modEq_of_add_mul_eq {j a k m : ℤ} (h : j + k * m = a) : j ≡ a [ZMOD m] := by
   change j % m = a % m; rw [← h, Int.add_mul_emod_self_right]
+
 private lemma exists_add_mul_between_iff {a b j m : ℤ} :
     (∃ k : ℤ, a ≤ j + k * m ∧ j + k * m ≤ b) ↔
       ∃ r : ℤ, a ≤ r ∧ r ≤ b ∧ j ≡ r [ZMOD m] :=
   ⟨fun ⟨k, h1, h2⟩ ↦ ⟨j + k * m, h1, h2, modEq_of_add_mul_eq rfl⟩,
     fun ⟨r, h1, h2, hmod⟩ ↦ let ⟨k, hk⟩ := Int.modEq_iff_dvd.mp hmod; ⟨k, by linarith, by linarith⟩⟩
+
 /-- At level $n = 0$, every dyadic arc `dyadicArc i 0` is the full circle. -/
 @[simp] theorem dyadicArc_zero (i : ℤ) : dyadicArc i 0 = Set.univ := by
   rw [dyadicArc_def]; exact circleIcc_eq_univ_of_one_le (by simp)
+
 /-- Atoms of `equalArcPartition (2 ^ k)` coincide with level-$k$ dyadic arcs. -/
 theorem equalArcPartition_pow_eq_dyadicArc (k : ℕ) (i : Fin (2 ^ k)) :
     equalArcPartition (2 ^ k) i = dyadicArc (i.1 : ℤ) k := by
   rw [equalArcPartition_apply, dyadicArc_def]; push_cast; rfl
+
 /-- Shifting the index of `dyadicArc i n` by any integer multiple of $2^n$ preserves the arc. -/
 theorem dyadicArc_add_mul_pow (i k : ℤ) (n : ℕ) :
     dyadicArc (i + k * (2 : ℤ) ^ n) n = dyadicArc i n := by
@@ -418,38 +467,49 @@ theorem dyadicArc_add_mul_pow (i k : ℤ) (n : ℕ) :
       push_cast; field_simp,
     show (((i + k * (2 : ℤ) ^ n : ℤ) : ℝ) + 1) / (2 : ℝ) ^ n =
       ((i : ℝ) + 1) / (2 : ℝ) ^ n + k by push_cast; field_simp; ring, circleIcc_add_int]
+
 /-- Periodicity of `dyadicArc`: `dyadicArc (i + 2 ^ n) n = dyadicArc i n`. -/
 @[simp] theorem dyadicArc_add_pow (i : ℤ) (n : ℕ) : dyadicArc (i + (2 : ℤ) ^ n) n = dyadicArc i n :=
   by simpa using dyadicArc_add_mul_pow i 1 n
+
 /-- Periodicity of `dyadicArc` under subtraction: `dyadicArc (i - 2 ^ n) n = dyadicArc i n`. -/
 @[simp] theorem dyadicArc_sub_pow (i : ℤ) (n : ℕ) : dyadicArc (i - (2 : ℤ) ^ n) n = dyadicArc i n :=
   by simpa [sub_eq_add_neg] using dyadicArc_add_mul_pow i (-1) n
+
 /-- Reducing the index modulo $2^n$ leaves `dyadicArc i n` unchanged. -/
 theorem dyadicArc_mod (i : ℤ) (n : ℕ) : dyadicArc (i % (2 : ℤ) ^ n) n = dyadicArc i n := by
   conv_rhs => rw [← Int.emod_add_mul_ediv i ((2 : ℤ) ^ n)]
   rw [mul_comm, dyadicArc_add_mul_pow]
+
 /-- Congruent indices modulo $2^n$ define identical dyadic arcs at level $n$. -/
 theorem dyadicArc_eq_of_modEq {i j : ℤ} {n : ℕ} (h : i ≡ j [ZMOD (2 : ℤ) ^ n]) :
     dyadicArc i n = dyadicArc j n := by rw [← dyadicArc_mod i n, ← dyadicArc_mod j n, h]
+
 /-- Every dyadic arc is closed in `UnitAddCircle`. -/
 theorem isClosed_dyadicArc (i : ℤ) (n : ℕ) : IsClosed (dyadicArc i n) := isClosed_circleIcc _ _
+
 /-- Every dyadic arc is compact in `UnitAddCircle`. -/
 theorem isCompact_dyadicArc (i : ℤ) (n : ℕ) : IsCompact (dyadicArc i n) := isCompact_circleIcc _ _
+
 /-- Every dyadic arc is nonempty. -/
 theorem nonempty_dyadicArc (i : ℤ) (n : ℕ) : (dyadicArc i n).Nonempty :=
   circleIcc_nonempty (dyadicArc_endpoints_lt i n).le
+
 /-- Every dyadic arc is connected. -/
 theorem isConnected_dyadicArc (i : ℤ) (n : ℕ) : IsConnected (dyadicArc i n) :=
   isConnected_circleIcc (dyadicArc_endpoints_lt i n).le
+
 /-- For $n \ge 1$, the interior of `dyadicArc i n` is `circleIoo (i / 2^n) ((i + 1) / 2^n)`. -/
 theorem interior_dyadicArc (i : ℤ) {n : ℕ} (hn : 1 ≤ n) :
     interior (dyadicArc i n) = circleIoo ((i : ℝ) / (2 : ℝ) ^ n) (((i : ℝ) + 1) / (2 : ℝ) ^ n) := by
   refine interior_circleIcc_eq_circleIoo ?_
   rw [dyadicArc_width, div_lt_one (pow_pos (by norm_num) n)]
   exact one_lt_pow₀ (by norm_num : (1 : ℝ) < 2) (by omega)
+
 /-- Sharpness witness for `interior_dyadicArc` at $n = 0$. -/
 theorem not_interior_dyadicArc_zero : interior (dyadicArc 0 0) ≠ circleIoo (0 : ℝ) 1 := by
   rw [dyadicArc_zero, interior_univ]; exact univ_ne_circleIoo_zero_one
+
 /-- Every dyadic arc is regular closed: `closure (interior (dyadicArc i n)) = dyadicArc i n`. -/
 theorem closure_interior_dyadicArc (i : ℤ) (n : ℕ) :
     closure (interior (dyadicArc i n)) = dyadicArc i n := by
@@ -458,6 +518,7 @@ theorem closure_interior_dyadicArc (i : ℤ) (n : ℕ) :
   | succ m =>
     rw [interior_dyadicArc i (Nat.succ_pos m),
       closure_circleIoo_eq_circleIcc (dyadicArc_endpoints_lt i (m + 1))]; rfl
+
 /-- Same-level interior intersection criterion: `interior (dyadicArc i n)` meets
 `interior (dyadicArc j n)` iff $i \equiv j \pmod{2^n}$. -/
 theorem nonempty_interior_dyadicArc_inter_self_iff (i j : ℤ) (n : ℕ) :
@@ -473,6 +534,7 @@ theorem nonempty_interior_dyadicArc_inter_self_iff (i j : ℤ) (n : ℕ) :
       (a := i) (b := i + 1) (c := j) (by omega); push_cast at h; rw [h]
     exact ⟨fun ⟨k, h1, h2⟩ ↦ (modEq_of_add_mul_eq (by omega : j + k * (2 : ℤ) ^ (m + 1) = i)).symm,
       fun hmod ↦ let ⟨k, hk⟩ := Int.modEq_iff_dvd.mp hmod.symm; ⟨k, by linarith, by linarith⟩⟩
+
 /-- Exact equality criterion: `dyadicArc i n = dyadicArc j n` iff $i \equiv j \pmod{2^n}$. -/
 theorem dyadicArc_eq_iff {i j : ℤ} {n : ℕ} :
     dyadicArc i n = dyadicArc j n ↔ i ≡ j [ZMOD (2 : ℤ) ^ n] := by
@@ -483,6 +545,7 @@ theorem dyadicArc_eq_iff {i j : ℤ} {n : ℕ} :
   | succ m =>
     rw [interior_dyadicArc j (Nat.succ_pos m)]
     exact circleIoo_nonempty (dyadicArc_endpoints_lt j (m + 1))
+
 /-- For $n \ge 1$, `dyadicArc i n` has exact metric diameter $1 / 2^n$. -/
 theorem diam_dyadicArc (i : ℤ) {n : ℕ} (hn : 1 ≤ n) :
     Metric.diam (dyadicArc i n) = 1 / (2 : ℝ) ^ n := by
@@ -491,14 +554,17 @@ theorem diam_dyadicArc (i : ℤ) {n : ℕ} (hn : 1 ≤ n) :
   rw [dyadicArc_def, diam_circleIcc_of_le_half (dyadicArc_endpoints_lt i n).le]
   · exact dyadicArc_width i n
   · rw [dyadicArc_width, div_le_div_iff₀ (pow_pos (by norm_num) n) (by norm_num)]; linarith
+
 /-- Sharpness witness for `diam_dyadicArc` at $n = 0$. -/
 theorem diam_dyadicArc_zero (i : ℤ) : Metric.diam (dyadicArc i 0) = 1 / 2 := by
   rw [dyadicArc_zero, diam_univ_unitAddCircle]
+
 /-- The circle doubling map sends `dyadicArc i (n + 1)` onto `dyadicArc i n`. -/
 theorem image_circleMulMap_two_dyadicArc (i : ℤ) (n : ℕ) :
     circleMulMap 2 '' dyadicArc i (n + 1) = dyadicArc i n := by
   rw [dyadicArc_def, dyadicArc_def, image_circleMulMap_circleIcc (by omega : 1 ≤ 2)]
   congr 1 <;> (rw [pow_succ']; push_cast; ring)
+
 /-- The $t$-th iterate of the doubling map sends `dyadicArc i (n + t)` onto `dyadicArc i n`. -/
 theorem image_iterate_circleMulMap_two_dyadicArc (i : ℤ) (n t : ℕ) :
     (circleMulMap 2)^[t] '' dyadicArc i (n + t) = dyadicArc i n := by
@@ -506,6 +572,7 @@ theorem image_iterate_circleMulMap_two_dyadicArc (i : ℤ) (n t : ℕ) :
   | zero => simp
   | succ t ih =>
     rw [Function.iterate_succ, image_comp, ← Nat.add_assoc, image_circleMulMap_two_dyadicArc, ih]
+
 /-- Binary subdivision of a dyadic arc into its left and right halves. -/
 theorem dyadicArc_union_succ (i : ℤ) (n : ℕ) :
     dyadicArc (2 * i) (n + 1) ∪ dyadicArc (2 * i + 1) (n + 1) = dyadicArc i n := by
@@ -516,12 +583,15 @@ theorem dyadicArc_union_succ (i : ℤ) (n : ℕ) :
       (div_le_div_of_nonneg_right (by push_cast; linarith) (by positivity))
       (div_le_div_of_nonneg_right (by push_cast; linarith) (by positivity))]
   congr 1 <;> (rw [pow_succ']; push_cast; ring)
+
 /-- Left child inclusion: `dyadicArc (2 * i) (n + 1) ⊆ dyadicArc i n`. -/
 theorem dyadicArc_subset_of_succ_left (i : ℤ) (n : ℕ) :
     dyadicArc (2 * i) (n + 1) ⊆ dyadicArc i n := dyadicArc_union_succ i n ▸ subset_union_left
+
 /-- Right child inclusion: `dyadicArc (2 * i + 1) (n + 1) ⊆ dyadicArc i n`. -/
 theorem dyadicArc_subset_of_succ_right (i : ℤ) (n : ℕ) :
     dyadicArc (2 * i + 1) (n + 1) ⊆ dyadicArc i n := dyadicArc_union_succ i n ▸ subset_union_right
+
 /-- Child inclusion modulo $2^{n+1}$: if $j \equiv 2i$ or $2i + 1$, then
 $I_{j, n+1} \subseteq I_{i, n}$. -/
 theorem dyadicArc_subset_of_succ {i j : ℤ} {n : ℕ}
@@ -529,6 +599,7 @@ theorem dyadicArc_subset_of_succ {i j : ℤ} {n : ℕ}
     dyadicArc j (n + 1) ⊆ dyadicArc i n :=
   h.elim (fun h0 ↦ dyadicArc_eq_of_modEq h0 ▸ dyadicArc_subset_of_succ_left i n)
     (fun h1 ↦ dyadicArc_eq_of_modEq h1 ▸ dyadicArc_subset_of_succ_right i n)
+
 /-- General two-level dyadic arc intersection criterion between level $n$ and level $n + d$. -/
 theorem nonempty_dyadicArc_inter_add_iff (i j : ℤ) (n d : ℕ) :
     (dyadicArc i n ∩ dyadicArc j (n + d)).Nonempty ↔
@@ -548,6 +619,7 @@ theorem nonempty_dyadicArc_inter_add_iff (i j : ℤ) (n d : ℕ) :
         ((j + k * (2 : ℤ) ^ (n + d) : ℤ) : ℝ) / (2 : ℝ) ^ (n + d) by push_cast; field_simp,
       div_le_div_iff_of_pos_right hpow, div_le_div_iff_of_pos_right hpow]
   norm_cast; omega
+
 /-- Distance-form same-level intersection: iff $\exists d \in \mathbb{Z},\ |d| \le 1 \land j \equiv
 i + d \pmod{2^n}$. -/
 theorem nonempty_dyadicArc_inter_self_iff_exists_abs_le_one (i j : ℤ) (n : ℕ) :
@@ -557,6 +629,7 @@ theorem nonempty_dyadicArc_inter_self_iff_exists_abs_le_one (i j : ℤ) (n : ℕ
   simp only [add_zero, pow_zero, mul_one, exists_add_mul_between_iff] at h; rw [h]
   exact ⟨fun ⟨r, h1, h2, hm⟩ ↦ ⟨r - i, abs_le.mpr ⟨by omega, by omega⟩, by simpa using hm⟩,
     fun ⟨d, hd, hm⟩ ↦ ⟨i + d, by have := abs_le.mp hd; omega, by have := abs_le.mp hd; omega, hm⟩⟩
+
 /-- Same-level intersection: `dyadicArc i n` meets `dyadicArc j n` iff $j \equiv i-1, i, i+1$. -/
 theorem nonempty_dyadicArc_inter_self_iff (i j : ℤ) (n : ℕ) :
     (dyadicArc i n ∩ dyadicArc j n).Nonempty ↔
@@ -570,6 +643,7 @@ theorem nonempty_dyadicArc_inter_self_iff (i j : ℤ) (n : ℕ) :
   · rcases h with h | h | h
     exacts [⟨-1, by norm_num, by simpa [sub_eq_add_neg] using h⟩,
       ⟨0, by norm_num, by simpa using h⟩, ⟨1, by norm_num, h⟩]
+
 /-- Range-form consecutive-level intersection: iff $\exists d \in [-1, 2],\ j \equiv 2i + d$. -/
 theorem nonempty_dyadicArc_inter_succ_iff_exists_range (i j : ℤ) (n : ℕ) :
     (dyadicArc i n ∩ dyadicArc j (n + 1)).Nonempty ↔
@@ -578,6 +652,7 @@ theorem nonempty_dyadicArc_inter_succ_iff_exists_range (i j : ℤ) (n : ℕ) :
   simp only [pow_one, exists_add_mul_between_iff] at h; rw [h]
   exact ⟨fun ⟨r, h1, h2, hm⟩ ↦ ⟨r - 2 * i, by omega, by omega, by simpa using hm⟩,
     fun ⟨d, h1, h2, hm⟩ ↦ ⟨2 * i + d, by omega, by omega, hm⟩⟩
+
 /-- Consecutive-level intersection: `dyadicArc i n` meets `dyadicArc j (n + 1)` iff
 $j \in \{2i - 1, 2i, 2i + 1, 2i + 2\} \pmod{2^{n+1}}$. -/
 theorem nonempty_dyadicArc_inter_succ_iff (i j : ℤ) (n : ℕ) :
@@ -593,6 +668,7 @@ theorem nonempty_dyadicArc_inter_succ_iff (i j : ℤ) (n : ℕ) :
     exacts [⟨-1, by omega, by omega, by simpa [sub_eq_add_neg] using h⟩,
       ⟨0, by omega, by omega, by simpa using h⟩, ⟨1, by omega, by omega, h⟩,
       ⟨2, by omega, by omega, h⟩]
+
 /-- Preimage refinement of dyadic arcs ($k \ge 2$): if $i \cdot 2^d \le j$ and
 $j + 1 \le (i + 1) \cdot 2^d$, then $I_{i, k} \cap E_2^{-1}(I_{j, k-1+d}) = I_{j, k+d}$. -/
 theorem dyadicArc_inter_preimage_eq {i j : ℤ} {k d : ℕ} (hk : 2 ≤ k)
@@ -623,17 +699,21 @@ $2 w_t + 1 \pmod{2^k}$ for each consecutive pair. -/
 def IsDyadicAdmissibleWord (k : ℕ) {n : ℕ} (w : Fin n → Fin (2 ^ k)) : Prop :=
   ∀ t s : Fin n, s.1 = t.1 + 1 →
     (w s).1 = (2 * (w t).1) % 2 ^ k ∨ (w s).1 = (2 * (w t).1 + 1) % 2 ^ k
+
 lemma isDyadicAdmissibleWord_def (k : ℕ) {n : ℕ} (w : Fin n → Fin (2 ^ k)) :
     IsDyadicAdmissibleWord k w = (∀ t s : Fin n, s.1 = t.1 + 1 →
       (w s).1 = (2 * (w t).1) % 2 ^ k ∨ (w s).1 = (2 * (w t).1 + 1) % 2 ^ k) := rfl
+
 @[simp, grind =] lemma isDyadicAdmissibleWord_iff (k : ℕ) {n : ℕ} (w : Fin n → Fin (2 ^ k)) :
     IsDyadicAdmissibleWord k w ↔ ∀ t s : Fin n, s.1 = t.1 + 1 →
       (w s).1 = (2 * (w t).1) % 2 ^ k ∨ (w s).1 = (2 * (w t).1 + 1) % 2 ^ k := Iff.rfl
+
 /-- Bridge between `IsDyadicAdmissibleWord` and Markov atom covering under `circleMulMap 2`. -/
 theorem isDyadicAdmissibleWord_iff_subset_image (k : ℕ) {n : ℕ} (w : Fin n → Fin (2 ^ k)) :
     IsDyadicAdmissibleWord k w ↔ ∀ t s : Fin n, s.1 = t.1 + 1 →
       equalArcPartition (2 ^ k) (w s) ⊆ circleMulMap 2 '' equalArcPartition (2 ^ k) (w t) :=
   forall₃_congr fun t s _ ↦ (equalArcPartition_subset_image_circleMulMap_two_iff (w t) (w s)).symm
+
 /-- Bridge between `IsDyadicAdmissibleWord` and interior image overlap under `circleMulMap 2`. -/
 theorem isDyadicAdmissibleWord_iff_inter_interior (k : ℕ) {n : ℕ} (w : Fin n → Fin (2 ^ k)) :
     IsDyadicAdmissibleWord k w ↔ ∀ t s : Fin n, s.1 = t.1 + 1 →
@@ -642,22 +722,28 @@ theorem isDyadicAdmissibleWord_iff_inter_interior (k : ℕ) {n : ℕ} (w : Fin n
   rw [isDyadicAdmissibleWord_iff_subset_image]
   exact forall₃_congr fun t s _ ↦ (inter_interior_nonempty_iff_subset_image_equalArcPartition
     (by omega : 1 ≤ 2) (w t) (w s)).symm
+
 /-- Dropping the leading letter of a dyadic-admissible word preserves admissibility. -/
 theorem IsDyadicAdmissibleWord.tail {k n : ℕ} {w : Fin (n + 1) → Fin (2 ^ k)}
     (hw : IsDyadicAdmissibleWord k w) : IsDyadicAdmissibleWord k (fun j : Fin n ↦ w j.succ) :=
   fun t s hst ↦ hw t.succ s.succ (by simp [hst])
+
 /-- Auxiliary binary decoder accumulating a word `w : ℕ → ℕ` of length $n$ over $2^k$-arc
 indices into a natural number bounded by $2^{k + n - 1}$ ($n \ge 1$). -/
 def dyadicWordToNatAux (k : ℕ) : ℕ → (ℕ → ℕ) → ℕ
   | 0, _ => 0
   | 1, w => w 0 % 2 ^ k
   | m + 2, w => 2 * dyadicWordToNatAux k (m + 1) w + w (m + 1) % 2
+
 @[simp, grind =] lemma dyadicWordToNatAux_zero (k : ℕ) (w : ℕ → ℕ) :
     dyadicWordToNatAux k 0 w = 0 := rfl
+
 @[simp, grind =] lemma dyadicWordToNatAux_one (k : ℕ) (w : ℕ → ℕ) :
     dyadicWordToNatAux k 1 w = w 0 % 2 ^ k := rfl
+
 @[simp, grind =] lemma dyadicWordToNatAux_succ_succ (k m : ℕ) (w : ℕ → ℕ) :
     dyadicWordToNatAux k (m + 2) w = 2 * dyadicWordToNatAux k (m + 1) w + w (m + 1) % 2 := rfl
+
 /-- Congruence for `dyadicWordToNatAux` depending only on the first $n$ coordinates. -/
 theorem dyadicWordToNatAux_congr (k n : ℕ) {w₁ w₂ : ℕ → ℕ} (h : ∀ j < n, w₁ j = w₂ j) :
     dyadicWordToNatAux k n w₁ = dyadicWordToNatAux k n w₂ := by
@@ -667,6 +753,7 @@ theorem dyadicWordToNatAux_congr (k n : ℕ) {w₁ w₂ : ℕ → ℕ} (h : ∀ 
   | m + 2 =>
     simp only [dyadicWordToNatAux_succ_succ, h (m + 1) (by omega)]
     rw [dyadicWordToNatAux_congr k (m + 1) (fun j hj ↦ h j (by omega))]
+
 /-- Unconditional upper bound `dyadicWordToNatAux k n w < 2 ^ (k + n - 1)` for all $n \ge 1$. -/
 theorem dyadicWordToNatAux_lt (k : ℕ) {n : ℕ} (hn : 1 ≤ n) (w : ℕ → ℕ) :
     dyadicWordToNatAux k n w < 2 ^ (k + n - 1) := by
@@ -678,6 +765,7 @@ theorem dyadicWordToNatAux_lt (k : ℕ) {n : ℕ} (hn : 1 ≤ n) (w : ℕ → �
     have := Nat.mod_lt (w (m + 1)) (by decide : 0 < 2)
     rw [show m + 1 + 1 = m + 2 from rfl, dyadicWordToNatAux_succ_succ,
       show k + (m + 2) - 1 = k + m + 1 by omega, pow_succ']; omega
+
 /-- Right-shifting `dyadicWordToNatAux k n w` by $n - m$ bits recovers the length-$m$ prefix. -/
 theorem dyadicWordToNatAux_div_two_pow (k : ℕ) {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
     (w : ℕ → ℕ) : dyadicWordToNatAux k n w / 2 ^ (n - m) = dyadicWordToNatAux k m w := by
@@ -692,19 +780,24 @@ theorem dyadicWordToNatAux_div_two_pow (k : ℕ) {m n : ℕ} (hm : 1 ≤ m) (hmn
         dyadicWordToNatAux k (p + 1) w by
           have := Nat.mod_lt (w (p + 1)) (by decide : 0 < 2); omega, ← hp]
     simpa [Nat.add_sub_cancel_left] using ih
+
 /-- Canonical dyadic index in `Fin (2 ^ (k + n - 1))` of a nonempty word ($1 \le n$). -/
 def dyadicWordIndex (k : ℕ) {n : ℕ} (hn : 1 ≤ n) (w : Fin n → Fin (2 ^ k)) :
     Fin (2 ^ (k + n - 1)) :=
   ⟨dyadicWordToNatAux k n (fun j ↦ if hj : j < n then (w ⟨j, hj⟩).1 else 0),
     dyadicWordToNatAux_lt k hn _⟩
+
 lemma dyadicWordIndex_def (k : ℕ) {n : ℕ} (hn : 1 ≤ n) (w : Fin n → Fin (2 ^ k)) :
     dyadicWordIndex k hn w = ⟨dyadicWordToNatAux k n
       (fun j ↦ if hj : j < n then (w ⟨j, hj⟩).1 else 0), dyadicWordToNatAux_lt k hn _⟩ := rfl
+
 @[simp, grind =] lemma val_dyadicWordIndex (k : ℕ) {n : ℕ} (hn : 1 ≤ n)
     (w : Fin n → Fin (2 ^ k)) : (dyadicWordIndex k hn w).1 =
       dyadicWordToNatAux k n (fun j ↦ if hj : j < n then (w ⟨j, hj⟩).1 else 0) := rfl
+
 lemma val_dyadicWordIndex_one (k : ℕ) (w : Fin 1 → Fin (2 ^ k)) :
     (dyadicWordIndex k le_rfl w).1 = (w 0).1 := by simp [Nat.mod_eq_of_lt (w 0).isLt]
+
 private lemma val_dyadicWordIndex_succ_succ (k m : ℕ) (w : Fin (m + 2) → Fin (2 ^ k)) :
     (dyadicWordIndex k (Nat.le_add_left 1 (m + 1)) w).1 =
       2 * (dyadicWordIndex k (Nat.le_add_left 1 m) (fun j : Fin (m + 1) ↦ w j.castSucc)).1 +
@@ -714,15 +807,19 @@ private lemma val_dyadicWordIndex_succ_succ (k m : ℕ) (w : Fin (m + 2) → Fin
       if hj : j < m + 1 then (w (⟨j, hj⟩ : Fin (m + 1)).castSucc).1 else 0)
       fun j hj ↦ by simp [hj, show j < m + 2 by omega],
     dite_eq_left (by omega : m + 1 < m + 2)]; rfl
+
 /-- Inverse sliding-window binary encoder sending `idx : Fin (2 ^ (k + n - 1))` to the word
 whose symbol $t$ is $\lfloor \mathrm{idx} / 2^{n - 1 - t} \rfloor \bmod 2^k$. -/
 def dyadicWordOfIndex (k n : ℕ) (idx : Fin (2 ^ (k + n - 1))) : Fin n → Fin (2 ^ k) :=
   fun t ↦ ⟨(idx.1 / 2 ^ (n - 1 - t.1)) % 2 ^ k, Nat.mod_lt _ (Nat.two_pow_pos k)⟩
+
 lemma dyadicWordOfIndex_def (k n : ℕ) (idx : Fin (2 ^ (k + n - 1))) :
     dyadicWordOfIndex k n idx =
       fun t ↦ ⟨(idx.1 / 2 ^ (n - 1 - t.1)) % 2 ^ k, Nat.mod_lt _ (Nat.two_pow_pos k)⟩ := rfl
+
 @[simp, grind =] lemma val_dyadicWordOfIndex (k n : ℕ) (idx : Fin (2 ^ (k + n - 1))) (t : Fin n) :
     (dyadicWordOfIndex k n idx t).1 = (idx.1 / 2 ^ (n - 1 - t.1)) % 2 ^ k := rfl
+
 /-- Every word produced by `dyadicWordOfIndex` is dyadic-admissible. -/
 theorem isDyadicAdmissibleWord_dyadicWordOfIndex {k n : ℕ} (idx : Fin (2 ^ (k + n - 1))) :
     IsDyadicAdmissibleWord k (dyadicWordOfIndex k n idx) := by
@@ -735,8 +832,10 @@ theorem isDyadicAdmissibleWord_dyadicWordOfIndex {k n : ℕ} (idx : Fin (2 ^ (k 
     rw [Nat.add_mod, Nat.mul_mod]; (conv_rhs => rw [Nat.add_mod, Nat.mul_mod]); simp
   rcases Nat.mod_two_eq_zero_or_one q with h0 | h1
   exacts [Or.inl (by simpa [h0] using hmod), Or.inr (by simpa [h1] using hmod)]
+
 private lemma mod_two_pow_mod_two {k a : ℕ} (hk : 1 ≤ k) : (a % 2 ^ k) % 2 = a % 2 :=
   Nat.mod_mod_of_dvd a (dvd_pow_self 2 (by omega))
+
 /-- Left inverse ($k \ge 1, n \ge 1$): decoding `dyadicWordOfIndex k n idx` recovers `idx`. -/
 theorem leftInverse_dyadicWordOfIndex {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
     (idx : Fin (2 ^ (k + n - 1))) : dyadicWordIndex k hn (dyadicWordOfIndex k n idx) = idx := by
@@ -757,6 +856,7 @@ theorem leftInverse_dyadicWordOfIndex {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
     rw [show n - (p + 1) = (n - (p + 2)) + 1 by omega,
       show n - 1 - (p + 1) = n - (p + 2) by omega,
       pow_succ, ← Nat.div_div_eq_div_mul, Nat.div_add_mod]
+
 private lemma mod_two_pow_eq_of_admissible {k n : ℕ} (hk : 1 ≤ k) {w : Fin n → Fin (2 ^ k)}
     (hw : IsDyadicAdmissibleWord k w) : ∀ t : Fin n, dyadicWordToNatAux k (t.1 + 1)
       (fun j ↦ if hj : j < n then (w ⟨j, hj⟩).1 else 0) % 2 ^ k = (w t).1 := by
@@ -773,6 +873,7 @@ private lemma mod_two_pow_eq_of_admissible {k n : ℕ} (hk : 1 ≤ k) {w : Fin n
     rcases hw ⟨t, ht'⟩ ⟨t + 1, ht⟩ rfl with h0 | h1
     · rw [show (w ⟨t + 1, ht⟩).1 % 2 = 0 by rw [h0, mod_two_pow_mod_two hk]; omega, add_zero, h0]
     · rw [show (w ⟨t + 1, ht⟩).1 % 2 = 1 by rw [h1, mod_two_pow_mod_two hk]; omega, h1]
+
 /-- Right inverse ($k \ge 1, n \ge 1$): re-encoding the index of an admissible word recovers it. -/
 theorem rightInverse_dyadicWordOfIndex {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
     {w : Fin n → Fin (2 ^ k)} (hw : IsDyadicAdmissibleWord k w) :
@@ -781,6 +882,7 @@ theorem rightInverse_dyadicWordOfIndex {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
   rw [val_dyadicWordOfIndex, val_dyadicWordIndex, show n - 1 - t.1 = n - (t.1 + 1) by omega,
     dyadicWordToNatAux_div_two_pow k (Nat.succ_pos _) (Nat.succ_le_of_lt t.isLt)]
   exact mod_two_pow_eq_of_admissible hk hw t
+
 /-- Explicit bijection between dyadic-admissible words of length $n \ge 1$ over `Fin (2 ^ k)`
 ($k \ge 1$) and dyadic indices in `Fin (2 ^ (k + n - 1))`. -/
 def dyadicWordEquiv {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
@@ -789,17 +891,21 @@ def dyadicWordEquiv {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
   invFun idx := ⟨dyadicWordOfIndex k n idx, isDyadicAdmissibleWord_dyadicWordOfIndex idx⟩
   left_inv w := Subtype.ext (rightInverse_dyadicWordOfIndex hk hn w.2)
   right_inv idx := leftInverse_dyadicWordOfIndex hk hn idx
+
 lemma dyadicWordEquiv_def {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
     dyadicWordEquiv hk hn = ⟨fun w ↦ dyadicWordIndex k hn w.1,
       fun idx ↦ ⟨dyadicWordOfIndex k n idx, isDyadicAdmissibleWord_dyadicWordOfIndex idx⟩,
       fun w ↦ Subtype.ext (rightInverse_dyadicWordOfIndex hk hn w.2),
       leftInverse_dyadicWordOfIndex hk hn⟩ := rfl
+
 @[simp, grind =] lemma dyadicWordEquiv_apply {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
     (w : { w : Fin n → Fin (2 ^ k) // IsDyadicAdmissibleWord k w }) :
     dyadicWordEquiv hk hn w = dyadicWordIndex k hn w.1 := rfl
+
 @[simp, grind =] lemma dyadicWordEquiv_symm_apply {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
     (idx : Fin (2 ^ (k + n - 1))) :
     ((dyadicWordEquiv hk hn).symm idx).1 = dyadicWordOfIndex k n idx := rfl
+
 /-- Shift-modulo law ($k \ge 1$): dropping the leading letter reduces the index mod $2^{k + m}$. -/
 theorem dyadicWordIndex_tail_eq_mod {k m : ℕ} (hk : 1 ≤ k) {w : Fin (m + 2) → Fin (2 ^ k)}
     (hw : IsDyadicAdmissibleWord k w) :
@@ -834,6 +940,7 @@ theorem dyadicWordIndex_tail_eq_mod {k m : ℕ} (hk : 1 ≤ k) {w : Fin (m + 2) 
         2 ^ (k + (m + 1)) * (A / 2 ^ (k + m)) + (2 * B + r) by
         rw [show k + (m + 1) = k + m + 1 by omega, pow_succ']; ring,
       Nat.mul_add_mod, Nat.mod_eq_of_lt (htail' ▸ hlt_tail)]
+
 /-- Main cylinder identification theorem ($k \ge 2, n \ge 1$): for any dyadic-admissible word `w`,
 $\bigcap_{t < n} E_2^{-t}(A_{w_t}) = I_{\mathrm{idx}(w),\, k + n - 1}$. -/
 theorem iInter_preimage_equalArcPartition_pow_eq_dyadicArc {k n : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n)
@@ -875,6 +982,7 @@ theorem iInter_preimage_equalArcPartition_pow_eq_dyadicArc {k n : ℕ} (hk : 2 �
     exact dyadicArc_inter_preimage_eq hk
       (by exact_mod_cast (by omega : (w 0).1 * 2 ^ (m + 1) ≤ I))
       (by exact_mod_cast (by nlinarith : I + 1 ≤ ((w 0).1 + 1) * 2 ^ (m + 1)))
+
 /-- Every admissible finite cylinder of `equalArcPartition (2 ^ k)` ($k \ge 2, n \ge 1$) under
 `circleMulMap 2` is connected. -/
 theorem isConnected_iInter_preimage_equalArcPartition_pow {k n : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n)
@@ -889,23 +997,28 @@ private lemma iInter_two_zero_zero_eq :
       equalArcPartition (2 ^ 1) ((![(0 : Fin (2 ^ 1)), 0]) t)) =
       equalArcPartition 2 0 ∩ circleMulMap 2 ⁻¹' equalArcPartition 2 0 := by
   ext z; simp [Fin.forall_fin_two]
+
 /-- Positive witness for `IsDyadicAdmissibleWord`: `[0, 1]` over `Fin (2 ^ 3)`. -/
 theorem isDyadicAdmissibleWord_eight_zero_one :
     IsDyadicAdmissibleWord 3 (![(0 : Fin (2 ^ 3)), 1]) := fun t s hst ↦ by
   fin_cases t <;> fin_cases s <;> simp_all
+
 /-- Negative witness for `IsDyadicAdmissibleWord`: `[0, 2]` over `Fin (2 ^ 3)`. -/
 theorem not_isDyadicAdmissibleWord_eight_zero_two :
     ¬ IsDyadicAdmissibleWord 3 (![(0 : Fin (2 ^ 3)), 2]) := fun h ↦ by
   have h01 := h 0 1 rfl; norm_num at h01
+
 /-- Sharpness of $1 \le k$ in `leftInverse_dyadicWordOfIndex`: fails at $k = 0, n = 2$. -/
 theorem not_leftInverse_dyadicWordOfIndex_zero :
     dyadicWordIndex 0 (n := 2) (by omega)
       (dyadicWordOfIndex 0 2 (1 : Fin (2 ^ (0 + 2 - 1)))) ≠ (1 : Fin (2 ^ (0 + 2 - 1))) := by
   decide
+
 /-- Positive admissibility witness at $k = 1$ ($N = 2$): `[0, 0]` over `Fin (2 ^ 1)`. -/
 theorem isDyadicAdmissibleWord_two_zero_zero :
     IsDyadicAdmissibleWord 1 (![(0 : Fin (2 ^ 1)), 0]) := fun t s hst ↦ by
   fin_cases t <;> fin_cases s <;> simp_all
+
 /-- Sharpness of $2 \le k$ in `iInter_preimage_equalArcPartition_pow_eq_dyadicArc` at $k = 1$. -/
 theorem iInter_preimage_equalArcPartition_two_zero_zero_ne_dyadicArc :
     (⋂ t : Fin 2, (circleMulMap 2)^[t.1] ⁻¹'
@@ -918,11 +1031,13 @@ theorem iInter_preimage_equalArcPartition_two_zero_zero_ne_dyadicArc :
         rw [dyadicArc_def, show (dyadicWordIndex 1 (by omega : 1 ≤ 2)
           (![(0 : Fin (2 ^ 1)), 0])).1 = 0 by decide]; norm_num]
   exact fun h ↦ coe_half_notMem_circleIcc_zero_quarter (h ▸ Or.inr rfl)
+
 /-- Sharpness of $2 \le k$ for connectedness: at $k = 1$ ($N = 2$), `[0, 0]` is disconnected. -/
 theorem not_isConnected_iInter_preimage_equalArcPartition_two_zero_zero :
     ¬ IsConnected (⋂ t : Fin 2, (circleMulMap 2)^[t.1] ⁻¹'
       equalArcPartition (2 ^ 1) ((![(0 : Fin (2 ^ 1)), 0]) t)) :=
   iInter_two_zero_zero_eq ▸ not_isConnected_equalArcPartition_two_zero_inter_preimage
+
 /-- Positive witness at the sharp threshold $k = 2$ ($N = 4$): `[0, 0]` gives `dyadicArc 0 3`. -/
 theorem iInter_preimage_equalArcPartition_four_zero_zero_eq :
     (⋂ t : Fin 2, (circleMulMap 2)^[t.1] ⁻¹'

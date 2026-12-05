@@ -5,12 +5,14 @@ public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.NearMartingale
 public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.CoordMartingale
 
 /-!
-# Whole-Line SHE Martingale-Problem Identification for Subsequential Limits
+# Time-Grid Ceiling Helpers and Discrete Martingale Proximity
 
-Assembles `NearBridge`, `NearSolution`, `NearMartingale`, and `CoordMartingale` to prove
-`isWholeLineSheMartingaleSolution_of_tendsto_patchedNearTimeInterp`: any subsequential weak
-limit of the laws of `patchedNearTimeInterp T Z N₀ N` on $C([0, T], C(\mathbb{R}))$ is an
-`IsWholeLineSheMartingaleSolution` with respect to `coordNearFiltration T`.
+Defines the time-grid ceiling index `gridCeilIdx` and grid time `gridCeilTime` on the uniform
+`N^3 + 1` mesh of `[0, T]`, establishes measurability of `patchedNearTimeInterpUpgraded` with
+respect to `rescaledFiltration` at `gridCeilTime T N s`, and proves $L^2$ and $L^1$ proximity
+lemmas (`tendsto_rescaledHeatMartBox_gridCeil_sub_L2` and
+`tendsto_rescaledQuadBox_gridCeil_sub_L1`) between `s` and `gridCeilTime T N s` for the
+box-truncated rescaled heat martingale and its compensated quadratic process.
 -/
 
 @[expose] public section

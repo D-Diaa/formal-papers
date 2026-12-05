@@ -74,9 +74,11 @@ section AbstractInterpolators
 `I V (uniformGridNode dx i) = V i` for every grid sequence `V : ℤ → ℝ` and index `i : ℤ`. -/
 def IsNodalGridInterpolator (dx : ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ)) : Prop :=
   ∀ (V : ℤ → ℝ) (i : ℤ), I V (uniformGridNode dx i) = V i
+
 lemma isNodalGridInterpolator_def (dx : ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ)) :
     IsNodalGridInterpolator dx I =
       (∀ (V : ℤ → ℝ) (i : ℤ), I V (uniformGridNode dx i) = V i) := rfl
+
 @[simp, grind =] lemma isNodalGridInterpolator_iff (dx : ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ)) :
     IsNodalGridInterpolator dx I ↔
       ∀ (V : ℤ → ℝ) (i : ℤ), I V (uniformGridNode dx i) = V i := Iff.rfl
@@ -84,9 +86,11 @@ lemma isNodalGridInterpolator_def (dx : ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ
 /-- Linearity of a grid interpolator `I`: `I (a • U + b • V) x = a * I U x + b * I V x`. -/
 def IsLinearGridInterpolator (I : (ℤ → ℝ) → (ℝ → ℝ)) : Prop :=
   ∀ (a b : ℝ) (U V : ℤ → ℝ) (x : ℝ), I (a • U + b • V) x = a * I U x + b * I V x
+
 lemma isLinearGridInterpolator_def (I : (ℤ → ℝ) → (ℝ → ℝ)) :
     IsLinearGridInterpolator I =
       (∀ (a b : ℝ) (U V : ℤ → ℝ) (x : ℝ), I (a • U + b • V) x = a * I U x + b * I V x) := rfl
+
 @[simp, grind =] lemma isLinearGridInterpolator_iff (I : (ℤ → ℝ) → (ℝ → ℝ)) :
     IsLinearGridInterpolator I ↔
       ∀ (a b : ℝ) (U V : ℤ → ℝ) (x : ℝ), I (a • U + b • V) x = a * I U x + b * I V x := Iff.rfl
@@ -94,16 +98,20 @@ lemma isLinearGridInterpolator_def (I : (ℤ → ℝ) → (ℝ → ℝ)) :
 /-- Constant preservation of a grid interpolator `I`: `I (fun _ ↦ c) x = c`. -/
 def IsConstantPreservingInterpolator (I : (ℤ → ℝ) → (ℝ → ℝ)) : Prop :=
   ∀ (c : ℝ) (x : ℝ), I (fun _ ↦ c) x = c
+
 lemma isConstantPreservingInterpolator_def (I : (ℤ → ℝ) → (ℝ → ℝ)) :
     IsConstantPreservingInterpolator I = (∀ (c : ℝ) (x : ℝ), I (fun _ ↦ c) x = c) := rfl
+
 @[simp, grind =] lemma isConstantPreservingInterpolator_iff (I : (ℤ → ℝ) → (ℝ → ℝ)) :
     IsConstantPreservingInterpolator I ↔ ∀ (c : ℝ) (x : ℝ), I (fun _ ↦ c) x = c := Iff.rfl
 
 /-- Pointwise order monotonicity of a grid interpolator `I`: `U ≤ V → I U ≤ I V`. -/
 def IsMonotoneGridInterpolator (I : (ℤ → ℝ) → (ℝ → ℝ)) : Prop :=
   ∀ ⦃U V : ℤ → ℝ⦄, U ≤ V → I U ≤ I V
+
 lemma isMonotoneGridInterpolator_def (I : (ℤ → ℝ) → (ℝ → ℝ)) :
     IsMonotoneGridInterpolator I = (∀ ⦃U V : ℤ → ℝ⦄, U ≤ V → I U ≤ I V) := rfl
+
 @[simp, grind =] lemma isMonotoneGridInterpolator_iff (I : (ℤ → ℝ) → (ℝ → ℝ)) :
     IsMonotoneGridInterpolator I ↔ ∀ ⦃U V : ℤ → ℝ⦄, U ≤ V → I U ≤ I V := Iff.rfl
 
@@ -111,9 +119,11 @@ lemma isMonotoneGridInterpolator_def (I : (ℤ → ℝ) → (ℝ → ℝ)) :
 `k : ℤ` evaluates `I V` at `x + k * dx`. -/
 def IsShiftInvariantGridInterpolator (dx : ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ)) : Prop :=
   ∀ (V : ℤ → ℝ) (k : ℤ) (x : ℝ), I (fun i ↦ V (i + k)) x = I V (x + (k : ℝ) * dx)
+
 lemma isShiftInvariantGridInterpolator_def (dx : ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ)) :
     IsShiftInvariantGridInterpolator dx I =
       (∀ (V : ℤ → ℝ) (k : ℤ) (x : ℝ), I (fun i ↦ V (i + k)) x = I V (x + (k : ℝ) * dx)) := rfl
+
 @[simp, grind =] lemma isShiftInvariantGridInterpolator_iff (dx : ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ)) :
     IsShiftInvariantGridInterpolator dx I ↔
       ∀ (V : ℤ → ℝ) (k : ℤ) (x : ℝ), I (fun i ↦ V (i + k)) x = I V (x + (k : ℝ) * dx) := Iff.rfl
@@ -122,10 +132,12 @@ lemma isShiftInvariantGridInterpolator_def (dx : ℝ) (I : (ℤ → ℝ) → (�
 `q.degree ≤ p` in `WithBot ℕ` so that `q = 0` is handled without `natDegree` degeneracy. -/
 def ReproducesPolynomialsUpToDegree (dx : ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ)) (p : ℕ) : Prop :=
   ∀ q : ℝ[X], q.degree ≤ p → ∀ x : ℝ, I (sampleUniformGrid dx (fun y ↦ q.eval y)) x = q.eval x
+
 lemma reproducesPolynomialsUpToDegree_def (dx : ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ)) (p : ℕ) :
     ReproducesPolynomialsUpToDegree dx I p =
       (∀ q : ℝ[X], q.degree ≤ p →
         ∀ x : ℝ, I (sampleUniformGrid dx (fun y ↦ q.eval y)) x = q.eval x) := rfl
+
 @[simp, grind =] lemma reproducesPolynomialsUpToDegree_iff (dx : ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ))
     (p : ℕ) :
     ReproducesPolynomialsUpToDegree dx I p ↔
@@ -140,6 +152,7 @@ def HasInterpolationOrder (p : ℕ) (I : ℝ → (ℤ → ℝ) → (ℝ → ℝ)
       (∀ y : ℝ, |iteratedDeriv (p + 1) w y| ≤ M) →
       ∀ dx ∈ Set.Ioc 0 dxMax, ∀ x : ℝ,
         |w x - I dx (sampleUniformGrid dx w) x| ≤ C * M * dx ^ (p + 1)
+
 lemma hasInterpolationOrder_def (p : ℕ) (I : ℝ → (ℤ → ℝ) → (ℝ → ℝ)) (C dxMax : ℝ) :
     HasInterpolationOrder p I C dxMax =
       (0 ≤ C ∧ 0 < dxMax ∧
@@ -147,6 +160,7 @@ lemma hasInterpolationOrder_def (p : ℕ) (I : ℝ → (ℤ → ℝ) → (ℝ �
           (∀ y : ℝ, |iteratedDeriv (p + 1) w y| ≤ M) →
           ∀ dx ∈ Set.Ioc 0 dxMax, ∀ x : ℝ,
             |w x - I dx (sampleUniformGrid dx w) x| ≤ C * M * dx ^ (p + 1)) := rfl
+
 @[simp, grind =] lemma hasInterpolationOrder_iff (p : ℕ) (I : ℝ → (ℤ → ℝ) → (ℝ → ℝ))
     (C dxMax : ℝ) :
     HasInterpolationOrder p I C dxMax ↔
@@ -162,6 +176,7 @@ theorem ReproducesPolynomialsUpToDegree.anti {dx : ℝ} {I : (ℤ → ℝ) → (
     (hI : ReproducesPolynomialsUpToDegree dx I p) (hqp : q ≤ p) :
     ReproducesPolynomialsUpToDegree dx I q := fun r hr x ↦
   hI r (hr.trans (WithBot.coe_le_coe.mpr hqp)) x
+
 /-- Any interpolator reproducing polynomials up to any degree `p` is constant-preserving. -/
 theorem ReproducesPolynomialsUpToDegree.isConstantPreservingInterpolator {dx : ℝ}
     {I : (ℤ → ℝ) → (ℝ → ℝ)} {p : ℕ} (hI : ReproducesPolynomialsUpToDegree dx I p) :
@@ -172,11 +187,13 @@ theorem ReproducesPolynomialsUpToDegree.isConstantPreservingInterpolator {dx : �
   have hfun : sampleUniformGrid dx (fun y ↦ (Polynomial.C c).eval y) = fun _ ↦ c := by
     ext j; rw [sampleUniformGrid_apply, Polynomial.eval_C]
   rwa [hfun, Polynomial.eval_C] at h
+
 /-- Linearity of `I` implies `I (U - V) x = I U x - I V x`. -/
 theorem IsLinearGridInterpolator.sub {I : (ℤ → ℝ) → (ℝ → ℝ)} (hI : IsLinearGridInterpolator I)
     (U V : ℤ → ℝ) (x : ℝ) : I (U - V) x = I U x - I V x := by
   have hfun : U - V = (1 : ℝ) • U + (-1 : ℝ) • V := by ext j; simp [sub_eq_add_neg]
   rw [hfun, hI 1 (-1) U V x]; ring
+
 /-- Linearity of `I` implies `I (c • V) x = c * I V x`. -/
 theorem IsLinearGridInterpolator.smul {I : (ℤ → ℝ) → (ℝ → ℝ)} (hI : IsLinearGridInterpolator I)
     (c : ℝ) (V : ℤ → ℝ) (x : ℝ) : I (c • V) x = c * I V x := by
@@ -190,16 +207,19 @@ section LinearAndCubicInterpolators
 private lemma gridCellIndex_uniformGridNode {dx : ℝ} (hdx : dx ≠ 0) (i : ℤ) :
     gridCellIndex dx (uniformGridNode dx i) = i := by
   rw [gridCellIndex_apply, uniformGridNode_apply, mul_div_cancel_right₀ _ hdx, Int.floor_intCast]
+
 private lemma gridLocalCoord_uniformGridNode {dx : ℝ} (hdx : dx ≠ 0) (i : ℤ) :
     gridLocalCoord dx (uniformGridNode dx i) = 0 := by
   rw [gridLocalCoord_apply, gridCellIndex_uniformGridNode hdx, uniformGridNode_apply,
     mul_div_cancel_right₀ _ hdx, sub_self]
+
 private lemma gridCellIndex_eq_of_mem_Ico {dx : ℝ} (hdx : 0 < dx) {i : ℤ} {x : ℝ}
     (hx : x ∈ Set.Ico (uniformGridNode dx i) (uniformGridNode dx (i + 1))) :
     gridCellIndex dx x = i := by
   rw [gridCellIndex_apply, Int.floor_eq_iff]
   rw [Set.mem_Ico, uniformGridNode_apply, uniformGridNode_apply, Int.cast_add, Int.cast_one] at hx
   exact ⟨(le_div_iff₀ hdx).mpr hx.1, (div_lt_iff₀ hdx).mpr hx.2⟩
+
 private lemma gridLocalCoord_eq_of_mem_Ico {dx : ℝ} (hdx : 0 < dx) {i : ℤ} {x : ℝ}
     (hx : x ∈ Set.Ico (uniformGridNode dx i) (uniformGridNode dx (i + 1))) :
     gridLocalCoord dx x = (x - uniformGridNode dx i) / dx := by
@@ -211,10 +231,12 @@ def linearGridInterp (dx : ℝ) (V : ℤ → ℝ) (x : ℝ) : ℝ :=
   let i := gridCellIndex dx x
   let θ := gridLocalCoord dx x
   (1 - θ) * V i + θ * V (i + 1)
+
 lemma linearGridInterp_def (dx : ℝ) (V : ℤ → ℝ) :
     linearGridInterp dx V =
       fun x ↦ (1 - gridLocalCoord dx x) * V (gridCellIndex dx x) +
         gridLocalCoord dx x * V (gridCellIndex dx x + 1) := rfl
+
 @[simp, grind =] lemma linearGridInterp_apply (dx : ℝ) (V : ℤ → ℝ) (x : ℝ) :
     linearGridInterp dx V x =
       (1 - gridLocalCoord dx x) * V (gridCellIndex dx x) +
@@ -226,15 +248,18 @@ theorem isNodalGridInterpolator_linearGridInterp {dx : ℝ} (hdx : dx ≠ 0) :
   intro V i
   rw [linearGridInterp_apply, gridCellIndex_uniformGridNode hdx, gridLocalCoord_uniformGridNode hdx]
   ring
+
 /-- Piecewise linear interpolation is linear in the grid sequence `V`. -/
 theorem isLinearGridInterpolator_linearGridInterp (dx : ℝ) :
     IsLinearGridInterpolator (linearGridInterp dx) := by
   intro a b U V x
   simp only [linearGridInterp_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 /-- Piecewise linear interpolation preserves constant grid sequences. -/
 theorem isConstantPreservingInterpolator_linearGridInterp (dx : ℝ) :
     IsConstantPreservingInterpolator (linearGridInterp dx) := by
   intro c x; rw [linearGridInterp_apply]; ring
+
 /-- Piecewise linear interpolation is monotone in the grid sequence `V`. -/
 theorem isMonotoneGridInterpolator_linearGridInterp (dx : ℝ) :
     IsMonotoneGridInterpolator (linearGridInterp dx) := by
@@ -243,6 +268,7 @@ theorem isMonotoneGridInterpolator_linearGridInterp (dx : ℝ) :
   rw [linearGridInterp_apply, linearGridInterp_apply]
   exact add_le_add (mul_le_mul_of_nonneg_left (hUV _) (sub_nonneg.mpr hθ.2.le))
     (mul_le_mul_of_nonneg_left (hUV _) hθ.1)
+
 /-- Piecewise linear interpolation is shift-invariant whenever `dx ≠ 0`. -/
 theorem isShiftInvariantGridInterpolator_linearGridInterp {dx : ℝ} (hdx : dx ≠ 0) :
     IsShiftInvariantGridInterpolator dx (linearGridInterp dx) := by
@@ -250,6 +276,7 @@ theorem isShiftInvariantGridInterpolator_linearGridInterp {dx : ℝ} (hdx : dx �
   rw [linearGridInterp_apply, linearGridInterp_apply, gridCellIndex_add_intCast_mul hdx,
     gridLocalCoord_add_intCast_mul hdx, show gridCellIndex dx x + 1 + k =
       gridCellIndex dx x + k + 1 by ring]
+
 /-- Piecewise linear interpolation reproduces all polynomials of degree at most `1` when
 `dx ≠ 0`. -/
 theorem reproducesPolynomialsUpToDegree_linearGridInterp {dx : ℝ} (hdx : dx ≠ 0) :
@@ -267,31 +294,43 @@ theorem reproducesPolynomialsUpToDegree_linearGridInterp {dx : ℝ} (hdx : dx �
 /-- Canonical cubic Lagrange weight $\ell_{-1}^{(3)}(\theta) = -\theta(\theta - 1)(\theta - 2)/6$
 on $\{-1, 0, 1, 2\}$. -/
 def cubicLagrangeWeightNeg1 (θ : ℝ) : ℝ := -(θ * (θ - 1) * (θ - 2)) / 6
+
 lemma cubicLagrangeWeightNeg1_def :
     cubicLagrangeWeightNeg1 = fun θ ↦ -(θ * (θ - 1) * (θ - 2)) / 6 := rfl
+
 @[simp, grind =] lemma cubicLagrangeWeightNeg1_apply (θ : ℝ) :
     cubicLagrangeWeightNeg1 θ = -(θ * (θ - 1) * (θ - 2)) / 6 := rfl
+
 /-- Canonical cubic Lagrange weight $\ell_0^{(3)}(\theta) = (\theta + 1)(\theta - 1)(\theta - 2)/2$
 on $\{-1, 0, 1, 2\}$. -/
 def cubicLagrangeWeight0 (θ : ℝ) : ℝ := (θ + 1) * (θ - 1) * (θ - 2) / 2
+
 lemma cubicLagrangeWeight0_def :
     cubicLagrangeWeight0 = fun θ ↦ (θ + 1) * (θ - 1) * (θ - 2) / 2 := rfl
+
 @[simp, grind =] lemma cubicLagrangeWeight0_apply (θ : ℝ) :
     cubicLagrangeWeight0 θ = (θ + 1) * (θ - 1) * (θ - 2) / 2 := rfl
+
 /-- Canonical cubic Lagrange weight $\ell_1^{(3)}(\theta) = -(\theta + 1)\theta(\theta - 2)/2$
 on $\{-1, 0, 1, 2\}$. -/
 def cubicLagrangeWeight1 (θ : ℝ) : ℝ := -((θ + 1) * θ * (θ - 2)) / 2
+
 lemma cubicLagrangeWeight1_def :
     cubicLagrangeWeight1 = fun θ ↦ -((θ + 1) * θ * (θ - 2)) / 2 := rfl
+
 @[simp, grind =] lemma cubicLagrangeWeight1_apply (θ : ℝ) :
     cubicLagrangeWeight1 θ = -((θ + 1) * θ * (θ - 2)) / 2 := rfl
+
 /-- Canonical cubic Lagrange weight $\ell_2^{(3)}(\theta) = (\theta + 1)\theta(\theta - 1)/6$
 on $\{-1, 0, 1, 2\}$. -/
 def cubicLagrangeWeight2 (θ : ℝ) : ℝ := (θ + 1) * θ * (θ - 1) / 6
+
 lemma cubicLagrangeWeight2_def :
     cubicLagrangeWeight2 = fun θ ↦ (θ + 1) * θ * (θ - 1) / 6 := rfl
+
 @[simp, grind =] lemma cubicLagrangeWeight2_apply (θ : ℝ) :
     cubicLagrangeWeight2 θ = (θ + 1) * θ * (θ - 1) / 6 := rfl
+
 /-- Partition of unity: the four centered cubic Lagrange weights sum identically to `1`. -/
 theorem cubicLagrangeWeights_sum_eq_one (θ : ℝ) :
     cubicLagrangeWeightNeg1 θ + cubicLagrangeWeight0 θ +
@@ -307,12 +346,14 @@ def cubicGridInterp (dx : ℝ) (V : ℤ → ℝ) (x : ℝ) : ℝ :=
   let θ := gridLocalCoord dx x
   cubicLagrangeWeightNeg1 θ * V (i - 1) + cubicLagrangeWeight0 θ * V i +
     cubicLagrangeWeight1 θ * V (i + 1) + cubicLagrangeWeight2 θ * V (i + 2)
+
 lemma cubicGridInterp_def (dx : ℝ) (V : ℤ → ℝ) :
     cubicGridInterp dx V = fun x ↦
       cubicLagrangeWeightNeg1 (gridLocalCoord dx x) * V (gridCellIndex dx x - 1) +
         cubicLagrangeWeight0 (gridLocalCoord dx x) * V (gridCellIndex dx x) +
         cubicLagrangeWeight1 (gridLocalCoord dx x) * V (gridCellIndex dx x + 1) +
         cubicLagrangeWeight2 (gridLocalCoord dx x) * V (gridCellIndex dx x + 2) := rfl
+
 @[simp, grind =] lemma cubicGridInterp_apply (dx : ℝ) (V : ℤ → ℝ) (x : ℝ) :
     cubicGridInterp dx V x =
       cubicLagrangeWeightNeg1 (gridLocalCoord dx x) * V (gridCellIndex dx x - 1) +
@@ -328,17 +369,20 @@ theorem isNodalGridInterpolator_cubicGridInterp {dx : ℝ} (hdx : dx ≠ 0) :
     cubicLagrangeWeightNeg1_apply, cubicLagrangeWeight0_apply,
     cubicLagrangeWeight1_apply, cubicLagrangeWeight2_apply]
   ring
+
 /-- Centered $4$-point cubic Lagrange interpolation is linear in the grid sequence `V`. -/
 theorem isLinearGridInterpolator_cubicGridInterp (dx : ℝ) :
     IsLinearGridInterpolator (cubicGridInterp dx) := by
   intro a b U V x
   simp only [cubicGridInterp_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 /-- Centered $4$-point cubic Lagrange interpolation preserves constant grid sequences. -/
 theorem isConstantPreservingInterpolator_cubicGridInterp (dx : ℝ) :
     IsConstantPreservingInterpolator (cubicGridInterp dx) := by
   intro c x
   rw [cubicGridInterp_apply, ← add_mul, ← add_mul, ← add_mul, cubicLagrangeWeights_sum_eq_one,
     one_mul]
+
 /-- Centered $4$-point cubic Lagrange interpolation is shift-invariant whenever `dx ≠ 0`. -/
 theorem isShiftInvariantGridInterpolator_cubicGridInterp {dx : ℝ} (hdx : dx ≠ 0) :
     IsShiftInvariantGridInterpolator dx (cubicGridInterp dx) := by
@@ -348,6 +392,7 @@ theorem isShiftInvariantGridInterpolator_cubicGridInterp {dx : ℝ} (hdx : dx �
     show gridCellIndex dx x - 1 + k = gridCellIndex dx x + k - 1 by ring,
     show gridCellIndex dx x + 1 + k = gridCellIndex dx x + k + 1 by ring,
     show gridCellIndex dx x + 2 + k = gridCellIndex dx x + k + 2 by ring]
+
 /-- Centered $4$-point cubic Lagrange interpolation reproduces all polynomials of degree at most
 `3` when `dx ≠ 0`. -/
 theorem reproducesPolynomialsUpToDegree_cubicGridInterp {dx : ℝ} (hdx : dx ≠ 0) :
@@ -368,6 +413,7 @@ theorem reproducesPolynomialsUpToDegree_cubicGridInterp {dx : ℝ} (hdx : dx ≠
     Polynomial.eval_X, uniformGridNode_apply, Int.cast_add, Int.cast_sub, Int.cast_one,
     Int.cast_ofNat]
   ring
+
 /-- Centered $4$-point cubic Lagrange interpolation is **not** monotone for any `dx ≠ 0`: at
 `θ = 1 / 2`, the outer weight $\ell_{-1}^{(3)}(1/2) = -1/16 < 0$ produces a negative midpoint
 value on a nonnegative unit impulse at index `-1`. -/
@@ -449,6 +495,7 @@ theorem continuous_linearGridInterp {dx : ℝ} (hdx : 0 < dx) (V : ℤ → ℝ) 
       gridLocalCoord_eq_of_mem_Ico hdx hx]
   · have hdx_ne := hdx.ne'
     simp only [uniformGridNode_apply, Int.cast_add, Int.cast_one]; field_simp; ring
+
 /-- For `0 < dx` and any grid sequence `V : ℤ → ℝ`, `cubicGridInterp dx V` is continuous on `ℝ`. -/
 theorem continuous_cubicGridInterp {dx : ℝ} (hdx : 0 < dx) (V : ℤ → ℝ) :
     Continuous (cubicGridInterp dx V) := by
@@ -510,21 +557,25 @@ private lemma iteratedDeriv_comp_affine {n : ℕ} {w : ℝ → ℝ} (hw : ContDi
   have h1 : (fun t ↦ w (x₀ + t * dx)) = fun t ↦ (fun u ↦ w (x₀ + u)) (dx * t) := by ext t; ring_nf
   have hshift : ContDiff ℝ n (fun u ↦ w (x₀ + u)) := hw.comp (contDiff_const.add contDiff_id)
   rw [h1, iteratedDeriv_comp_const_mul hshift dx, iteratedDeriv_comp_const_add]; ring_nf
+
 private lemma iteratedDeriv_sub_sub_mul {n : ℕ} {g P ω : ℝ → ℝ} (hg : ContDiff ℝ n g)
     (hP : ContDiff ℝ n P) (hω : ContDiff ℝ n ω) (γ ξ : ℝ) :
     iteratedDeriv n (fun s ↦ g s - P s - γ * ω s) ξ =
       iteratedDeriv n g ξ - iteratedDeriv n P ξ - γ * iteratedDeriv n ω ξ := by
   rw [iteratedDeriv_fun_sub (hg.sub hP).contDiffAt (contDiff_const.mul hω).contDiffAt,
     iteratedDeriv_fun_sub hg.contDiffAt hP.contDiffAt, iteratedDeriv_const_mul_field]
+
 private lemma iteratedDeriv_two_linear (a b ξ : ℝ) :
     iteratedDeriv 2 (fun t ↦ a * t + b) ξ = 0 := by
   rw [iteratedDeriv_fun_add (by fun_prop) (by fun_prop), iteratedDeriv_const_mul_field,
     iteratedDeriv_fun_id, iteratedDeriv_const]; norm_num
+
 private lemma iteratedDeriv_two_quad_unit (ξ : ℝ) :
     iteratedDeriv 2 (fun t ↦ t * (t - 1)) ξ = 2 := by
   have h : (fun t : ℝ ↦ t * (t - 1)) = fun t ↦ t ^ 2 + (-1 : ℝ) * t := by ext t; ring
   rw [h, iteratedDeriv_fun_add (by fun_prop) (by fun_prop), iteratedDeriv_pow,
     iteratedDeriv_const_mul_field, iteratedDeriv_fun_id]; norm_num [Nat.descFactorial]
+
 private lemma iteratedDeriv_four_cubic (a₃ a₂ a₁ a₀ ξ : ℝ) :
     iteratedDeriv 4 (fun t ↦ a₃ * t ^ 3 + a₂ * t ^ 2 + a₁ * t + a₀) ξ = 0 := by
   rw [iteratedDeriv_fun_add (by fun_prop) (by fun_prop),
@@ -533,6 +584,7 @@ private lemma iteratedDeriv_four_cubic (a₃ a₂ a₁ a₀ ξ : ℝ) :
     iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field,
     iteratedDeriv_pow, iteratedDeriv_pow, iteratedDeriv_fun_id, iteratedDeriv_const]
   norm_num [Nat.descFactorial]
+
 private lemma iteratedDeriv_four_quartic_unit (ξ : ℝ) :
     iteratedDeriv 4 (fun t ↦ (t + 1) * t * (t - 1) * (t - 2)) ξ = 24 := by
   have h : (fun t : ℝ ↦ (t + 1) * t * (t - 1) * (t - 2)) =
@@ -690,12 +742,14 @@ theorem le_interpolator_of_forall_le {I : (ℤ → ℝ) → (ℝ → ℝ)}
     (hmono : IsMonotoneGridInterpolator I) (hconst : IsConstantPreservingInterpolator I)
     {m : ℝ} {V : ℤ → ℝ} (hV : ∀ j : ℤ, m ≤ V j) (x : ℝ) : m ≤ I V x := by
   have hle : (fun _ : ℤ ↦ m) ≤ V := hV; simpa only [hconst m x] using hmono hle x
+
 /-- Upper discrete maximum principle for a monotone, constant-preserving interpolator `I`: if
 `V j ≤ M` for all `j : ℤ`, then `I V x ≤ M` for all `x : ℝ`. -/
 theorem interpolator_le_of_forall_le {I : (ℤ → ℝ) → (ℝ → ℝ)}
     (hmono : IsMonotoneGridInterpolator I) (hconst : IsConstantPreservingInterpolator I)
     {M : ℝ} {V : ℤ → ℝ} (hV : ∀ j : ℤ, V j ≤ M) (x : ℝ) : I V x ≤ M := by
   have hle : V ≤ (fun _ : ℤ ↦ M) := hV; simpa only [hconst M x] using hmono hle x
+
 /-- Discrete maximum and minimum principle for convex combinations of evaluations of a monotone,
 constant-preserving interpolator `I` at arbitrary departure points. -/
 theorem convexComb_interpolator_mem_Icc {ι : Type*} (s : Finset ι)
@@ -716,6 +770,7 @@ theorem convexComb_interpolator_mem_Icc {ι : Type*} (s : Finset ι)
           mul_le_mul_of_nonneg_left
             (interpolator_le_of_forall_le hmono hconst (fun j ↦ (hV j).2) _) (hw k hk)
       _ = M := by rw [← Finset.sum_mul, hsum, one_mul]
+
 /-- Pointwise $\ell^\infty$ nonexpansivity for a linear, monotone, constant-preserving interpolator
 `I`: if `|U j - V j| ≤ C` for all `j : ℤ`, then `|I U x - I V x| ≤ C` for all `x : ℝ`. -/
 theorem abs_interpolator_sub_le {I : (ℤ → ℝ) → (ℝ → ℝ)}
@@ -726,6 +781,7 @@ theorem abs_interpolator_sub_le {I : (ℤ → ℝ) → (ℝ → ℝ)}
   rw [← hlin.sub U V x, abs_le]
   exact ⟨le_interpolator_of_forall_le hmono hconst (fun j ↦ (abs_le.mp (hUV j)).1) x,
     interpolator_le_of_forall_le hmono hconst (fun j ↦ (abs_le.mp (hUV j)).2) x⟩
+
 /-- Convex-combination $\ell^\infty$ nonexpansivity for a linear, monotone, constant-preserving
 interpolator `I` at arbitrary departure points. -/
 theorem convexComb_interpolator_sub_le {ι : Type*} (s : Finset ι)
@@ -746,6 +802,7 @@ theorem convexComb_interpolator_sub_le {ι : Type*} (s : Finset ι)
     _ ≤ ∑ k ∈ s, w k * C := Finset.sum_le_sum fun k hk ↦
         mul_le_mul_of_nonneg_left (abs_interpolator_sub_le hlin hmono hconst hUV _) (hw k hk)
     _ = C := by rw [← Finset.sum_mul, hsum, one_mul]
+
 /-- Unconditional discrete maximum/minimum principle for `linearGridInterp`. -/
 theorem linearGridInterp_mem_Icc (dx : ℝ) {m M : ℝ} {V : ℤ → ℝ}
     (hV : ∀ j : ℤ, V j ∈ Set.Icc m M) (x : ℝ) : linearGridInterp dx V x ∈ Set.Icc m M :=
@@ -753,6 +810,7 @@ theorem linearGridInterp_mem_Icc (dx : ℝ) {m M : ℝ} {V : ℤ → ℝ}
       (isConstantPreservingInterpolator_linearGridInterp dx) (fun j ↦ (hV j).1) x,
     interpolator_le_of_forall_le (isMonotoneGridInterpolator_linearGridInterp dx)
       (isConstantPreservingInterpolator_linearGridInterp dx) (fun j ↦ (hV j).2) x⟩
+
 /-- Unconditional $\ell^\infty$ nonexpansivity for `linearGridInterp`. -/
 theorem abs_linearGridInterp_sub_le (dx : ℝ) {C : ℝ} {U V : ℤ → ℝ}
     (hUV : ∀ j : ℤ, |U j - V j| ≤ C) (x : ℝ) :
@@ -783,12 +841,14 @@ theorem summable_sq_linearGridInterp_uniformGridNode_add {dx : ℝ} (hdx : dx �
   rw [hsq]
   exact summable_sq_linearComb (1 - gridLocalCoord dx d) (gridLocalCoord dx d)
     ((summable_sq_shift V _).mpr hV) ((summable_sq_shift V _).mpr hV)
+
 /-- Square-summability of backward constant-shift $\mathbb{P}_1$ interpolation on `ℤ → ℝ`
 when `dx ≠ 0`. -/
 theorem summable_sq_linearGridInterp_uniformGridNode_sub {dx : ℝ} (hdx : dx ≠ 0) (d : ℝ)
     {V : ℤ → ℝ} (hV : Summable (fun j : ℤ ↦ (V j) ^ 2)) :
     Summable (fun i : ℤ ↦ (linearGridInterp dx V (uniformGridNode dx i - d)) ^ 2) := by
   simpa only [sub_eq_add_neg] using summable_sq_linearGridInterp_uniformGridNode_add hdx (-d) hV
+
 /-- Unconditional $\ell^2_{\Delta x}$ nonexpansivity of constant-shift $\mathbb{P}_1$ interpolation
 `i ↦ linearGridInterp dx V (uniformGridNode dx i + d)` on `ℤ → ℝ` when `0 < dx`. -/
 theorem gridL2Norm_linearGridInterp_uniformGridNode_add_le {dx : ℝ} (hdx : 0 < dx) (d : ℝ)
@@ -807,6 +867,7 @@ theorem gridL2Norm_linearGridInterp_uniformGridNode_add_le {dx : ℝ} (hdx : 0 <
   rw [gridL2Norm_shift, gridL2Norm_shift, abs_of_nonneg (sub_nonneg.mpr hθ.2.le),
     abs_of_nonneg hθ.1] at htri
   linarith
+
 /-- Unconditional $\ell^2_{\Delta x}$ nonexpansivity of backward constant-shift $\mathbb{P}_1$
 interpolation `i ↦ linearGridInterp dx V (uniformGridNode dx i - d)` on `ℤ → ℝ` when `0 < dx`. -/
 theorem gridL2Norm_linearGridInterp_uniformGridNode_sub_le {dx : ℝ} (hdx : 0 < dx) (d : ℝ)
@@ -822,27 +883,35 @@ def periodicGridIndex (N : ℕ) [NeZero N] (k : ℤ) : Fin N :=
     have hnonneg : 0 ≤ k % (N : ℤ) := Int.emod_nonneg k hN.ne'
     have hlt : k % (N : ℤ) < (N : ℤ) := Int.emod_lt_of_pos k hN
     omega⟩
+
 lemma periodicGridIndex_def (N : ℕ) [NeZero N] (k : ℤ) :
     periodicGridIndex N k = ⟨(k % (N : ℤ)).toNat, (periodicGridIndex N k).isLt⟩ := rfl
+
 @[simp, grind =] lemma periodicGridIndex_val (N : ℕ) [NeZero N] (k : ℤ) :
     (periodicGridIndex N k : ℕ) = (k % (N : ℤ)).toNat := rfl
+
 /-- Periodic extension of a finite grid vector `W : Fin N → ℝ` (`[NeZero N]`) to `ℤ → ℝ` via
 modular reduction `k ↦ W (periodicGridIndex N k)`. -/
 def periodicGridExtend {N : ℕ} [NeZero N] (W : Fin N → ℝ) (k : ℤ) : ℝ :=
   W (periodicGridIndex N k)
+
 lemma periodicGridExtend_def {N : ℕ} [NeZero N] (W : Fin N → ℝ) :
     periodicGridExtend W = fun k : ℤ ↦ W (periodicGridIndex N k) := rfl
+
 @[simp, grind =] lemma periodicGridExtend_apply {N : ℕ} [NeZero N] (W : Fin N → ℝ) (k : ℤ) :
     periodicGridExtend W k = W (periodicGridIndex N k) := rfl
+
 /-- Constant-shift periodic $\mathbb{P}_1$ interpolation operator on `Fin N → ℝ` (`[NeZero N]`):
 extends `W` $N$-periodically to `ℤ → ℝ` and evaluates `linearGridInterp dx` at
 `uniformGridNode dx i + d`. -/
 def periodicLinearInterpShift (dx d : ℝ) (N : ℕ) [NeZero N] (W : Fin N → ℝ) (i : Fin N) : ℝ :=
   linearGridInterp dx (periodicGridExtend W) (uniformGridNode dx (i : ℤ) + d)
+
 lemma periodicLinearInterpShift_def (dx d : ℝ) (N : ℕ) [NeZero N] (W : Fin N → ℝ) :
     periodicLinearInterpShift dx d N W =
       fun i : Fin N ↦
         linearGridInterp dx (periodicGridExtend W) (uniformGridNode dx (i : ℤ) + d) := rfl
+
 @[simp, grind =] lemma periodicLinearInterpShift_apply (dx d : ℝ) (N : ℕ) [NeZero N]
     (W : Fin N → ℝ) (i : Fin N) :
     periodicLinearInterpShift dx d N W i =
@@ -857,6 +926,7 @@ private lemma periodicGridIndex_cancel (N : ℕ) [NeZero N] (k : ℤ) (i : Fin N
     rw [htoNat, Int.sub_emod, Int.emod_emod, ← Int.sub_emod, add_sub_cancel_right]
     exact Int.emod_eq_of_lt (Int.natCast_nonneg i.val) (Int.ofNat_lt.mpr i.isLt)
   apply Fin.ext; rw [periodicGridIndex_val, hmod, Int.toNat_natCast]
+
 private lemma periodicGridIndex_add_shift_equiv (N : ℕ) [NeZero N] (k : ℤ) :
     ∃ σ : Equiv.Perm (Fin N), ∀ i : Fin N, periodicGridIndex N ((i : ℤ) + k) = σ i :=
   ⟨⟨fun i ↦ periodicGridIndex N ((i : ℤ) + k), fun i ↦ periodicGridIndex N ((i : ℤ) - k),
@@ -1189,6 +1259,7 @@ def periodicCubicInterpShift {N : ℕ} [NeZero N] (dx δ : ℝ) (V : Fin N → �
     cubicLagrangeWeight0 θ * V (periodicGridIndex N k) +
     cubicLagrangeWeight1 θ * V (periodicGridIndex N (k + 1)) +
     cubicLagrangeWeight2 θ * V (periodicGridIndex N (k + 2))
+
 lemma periodicCubicInterpShift_def {N : ℕ} [NeZero N] (dx δ : ℝ) (V : Fin N → ℝ) :
     periodicCubicInterpShift dx δ V =
       fun i : Fin N ↦
@@ -1201,6 +1272,7 @@ lemma periodicCubicInterpShift_def {N : ℕ} [NeZero N] (dx δ : ℝ) (V : Fin N
           cubicLagrangeWeight2 (gridLocalCoord dx (uniformGridNode dx (i : ℤ) + δ)) *
             V (periodicGridIndex N (gridCellIndex dx (uniformGridNode dx (i : ℤ) + δ) + 2)) :=
   rfl
+
 @[simp, grind =] lemma periodicCubicInterpShift_apply {N : ℕ} [NeZero N] (dx δ : ℝ)
     (V : Fin N → ℝ) (i : Fin N) :
     periodicCubicInterpShift dx δ V i =
@@ -1315,46 +1387,57 @@ section InterpolatorWitnesses
 /-- Positive witness for `IsNodalGridInterpolator`: `linearGridInterp 1` is nodal. -/
 theorem isNodalGridInterpolator_witness : IsNodalGridInterpolator 1 (linearGridInterp 1) :=
   isNodalGridInterpolator_linearGridInterp one_ne_zero
+
 /-- Negative witness for `IsNodalGridInterpolator`: the zero interpolator is not nodal. -/
 theorem not_isNodalGridInterpolator_zero (dx : ℝ) : ¬ IsNodalGridInterpolator dx (fun _ _ ↦ 0) := by
   intro h; have h0 := h (fun _ ↦ 1) 0; norm_num at h0
+
 /-- Positive witness for `IsLinearGridInterpolator`: `linearGridInterp 1` is linear. -/
 theorem isLinearGridInterpolator_witness : IsLinearGridInterpolator (linearGridInterp 1) :=
   isLinearGridInterpolator_linearGridInterp 1
+
 /-- Negative witness for `IsLinearGridInterpolator`: the constant-one interpolator is not linear. -/
 theorem not_isLinearGridInterpolator_const_one : ¬ IsLinearGridInterpolator (fun _ _ ↦ 1) := by
   intro h; have h0 := h 0 0 (fun _ ↦ 0) (fun _ ↦ 0) 0; norm_num at h0
+
 /-- Positive witness for `IsConstantPreservingInterpolator`: `linearGridInterp 1` preserves
 constants. -/
 theorem isConstantPreservingInterpolator_witness :
     IsConstantPreservingInterpolator (linearGridInterp 1) :=
   isConstantPreservingInterpolator_linearGridInterp 1
+
 /-- Negative witness for `IsConstantPreservingInterpolator`: the zero interpolator does not
 preserve constants. -/
 theorem not_isConstantPreservingInterpolator_zero :
     ¬ IsConstantPreservingInterpolator (fun _ _ ↦ 0) := by
   intro h; have h1 := h 1 0; norm_num at h1
+
 /-- Positive witness for `IsMonotoneGridInterpolator`: `linearGridInterp 1` is monotone. -/
 theorem isMonotoneGridInterpolator_witness : IsMonotoneGridInterpolator (linearGridInterp 1) :=
   isMonotoneGridInterpolator_linearGridInterp 1
+
 /-- Negative witness for `IsMonotoneGridInterpolator`: `cubicGridInterp 1` fails monotonicity. -/
 theorem not_isMonotoneGridInterpolator_witness : ¬ IsMonotoneGridInterpolator (cubicGridInterp 1) :=
   not_isMonotoneGridInterpolator_cubicGridInterp one_ne_zero
+
 /-- Positive witness for `IsShiftInvariantGridInterpolator`: `linearGridInterp 1` is
 shift-invariant. -/
 theorem isShiftInvariantGridInterpolator_witness :
     IsShiftInvariantGridInterpolator 1 (linearGridInterp 1) :=
   isShiftInvariantGridInterpolator_linearGridInterp one_ne_zero
+
 /-- Negative witness for `IsShiftInvariantGridInterpolator`: evaluating at index `0` is not
 shift-invariant. -/
 theorem not_isShiftInvariantGridInterpolator_eval_zero (dx : ℝ) :
     ¬ IsShiftInvariantGridInterpolator dx (fun V _ ↦ V 0) := by
   intro h; have h1 := h (fun i ↦ if i = 1 then 1 else 0) 1 0; norm_num at h1
+
 /-- Positive witness for `ReproducesPolynomialsUpToDegree`: `cubicGridInterp 1` reproduces
 cubic polynomials. -/
 theorem reproducesPolynomialsUpToDegree_witness :
     ReproducesPolynomialsUpToDegree 1 (cubicGridInterp 1) 3 :=
   reproducesPolynomialsUpToDegree_cubicGridInterp one_ne_zero
+
 /-- Negative witness for `ReproducesPolynomialsUpToDegree`: `linearGridInterp 1` does not reproduce
 the quadratic polynomial `X ^ 2`. -/
 theorem not_reproducesPolynomialsUpToDegree_two_linearGridInterp :
@@ -1368,10 +1451,12 @@ theorem not_reproducesPolynomialsUpToDegree_two_linearGridInterp :
   rw [linearGridInterp_apply, hcell, hcoord, sampleUniformGrid_apply, sampleUniformGrid_apply,
     uniformGridNode_apply, uniformGridNode_apply] at hhalf
   simp only [Polynomial.eval_pow, Polynomial.eval_X] at hhalf; norm_num at hhalf
+
 /-- Positive witness for `HasInterpolationOrder`: `linearGridInterp` has order `1` with constant
 `1 / 8` on `(0, 1]`. -/
 theorem hasInterpolationOrder_witness : HasInterpolationOrder 1 linearGridInterp (1 / 8) 1 :=
   hasInterpolationOrder_one_linearGridInterp one_pos
+
 /-- Negative witness for `HasInterpolationOrder`: the zero interpolator fails order `1` on the
 constant function `1` (whose second derivative vanishes identically). -/
 theorem not_hasInterpolationOrder_zero (C dxMax : ℝ) :

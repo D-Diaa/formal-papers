@@ -63,16 +63,20 @@ private theorem pos_mul_neg_iff {a b : ℝ} (ha : 0 < a) : a * b < 0 ↔ b < 0 :
 and `B e₃ e₄ = -2`. -/
 def IsNullNormalPair (B : LinearMap.BilinForm ℝ V) (e₃ e₄ : V) : Prop :=
   B e₃ e₃ = 0 ∧ B e₄ e₄ = 0 ∧ B e₃ e₄ = -2
+
 @[simp, grind =] theorem isNullNormalPair_iff (B : LinearMap.BilinForm ℝ V) (e₃ e₄ : V) :
     IsNullNormalPair B e₃ e₄ ↔ B e₃ e₃ = 0 ∧ B e₄ e₄ = 0 ∧ B e₃ e₄ = -2 := Iff.rfl
+
 /-- Swapping a null normal pair preserves `IsNullNormalPair` when `B` is symmetric. -/
 theorem IsNullNormalPair.symm {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm) {e₃ e₄ : V}
     (hp : IsNullNormalPair B e₃ e₄) : IsNullNormalPair B e₄ e₃ :=
   ⟨hp.2.1, hp.1, (hB.eq e₄ e₃).trans hp.2.2⟩
+
 /-- The first vector of a null normal pair is nonzero. -/
 theorem IsNullNormalPair.e₃_ne_zero {B : LinearMap.BilinForm ℝ V} {e₃ e₄ : V}
     (hp : IsNullNormalPair B e₃ e₄) : e₃ ≠ 0 := by
   rintro rfl; have h := hp.2.2; simp only [map_zero, LinearMap.zero_apply] at h; norm_num at h
+
 /-- The second vector of a null normal pair is nonzero. -/
 theorem IsNullNormalPair.e₄_ne_zero {B : LinearMap.BilinForm ℝ V} {e₃ e₄ : V}
     (hp : IsNullNormalPair B e₃ e₄) : e₄ ≠ 0 := by
@@ -108,6 +112,7 @@ theorem isNullNormalPair_smul_inv (B : LinearMap.BilinForm ℝ V) (e₃ e₄ : V
 theorem IsNullNormalPair.add_self_apply {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
     {e₃ e₄ : V} (hp : IsNullNormalPair B e₃ e₄) : B (e₃ + e₄) (e₃ + e₄) = -4 := by
   simp only [map_add, LinearMap.add_apply, hp.1, hp.2.1, hp.2.2, hB.eq e₄ e₃]; norm_num
+
 /-- For symmetric `B`, the sum `e₃ + e₄` of a null normal pair is strictly timelike. -/
 theorem IsNullNormalPair.add_timelike {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
     {e₃ e₄ : V} (hp : IsNullNormalPair B e₃ e₄) : B (e₃ + e₄) (e₃ + e₄) < 0 := by
@@ -116,10 +121,12 @@ theorem IsNullNormalPair.add_timelike {B : LinearMap.BilinForm ℝ V} (hB : B.Is
 /-- A null normal pair `(e₃, e₄)` is **future-pointing** w.r.t. `τ` if `B τ e₃ < 0 ∧ B τ e₄ < 0`. -/
 def IsFutureNullNormalPair (B : LinearMap.BilinForm ℝ V) (τ e₃ e₄ : V) : Prop :=
   IsNullNormalPair B e₃ e₄ ∧ B τ e₃ < 0 ∧ B τ e₄ < 0
+
 @[simp, grind =] theorem isFutureNullNormalPair_iff
     (B : LinearMap.BilinForm ℝ V) (τ e₃ e₄ : V) :
     IsFutureNullNormalPair B τ e₃ e₄ ↔ IsNullNormalPair B e₃ e₄ ∧ B τ e₃ < 0 ∧ B τ e₄ < 0 :=
   Iff.rfl
+
 /-- Positive boost invariance of `IsFutureNullNormalPair` under `(s • e₃, s⁻¹ • e₄)` (`0 < s`). -/
 theorem isFutureNullNormalPair_smul_inv (B : LinearMap.BilinForm ℝ V) (τ e₃ e₄ : V) {s : ℝ}
     (hs : 0 < s) :
@@ -133,10 +140,13 @@ def nullPerp (B : LinearMap.BilinForm ℝ V) (e₃ e₄ : V) : Submodule ℝ V w
   add_mem' ha hb := ⟨by rw [map_add, ha.1, hb.1, add_zero], by rw [map_add, ha.2, hb.2, add_zero]⟩
   zero_mem' := ⟨map_zero _, map_zero _⟩
   smul_mem' c _ ha := ⟨by simp [ha.1], by simp [ha.2]⟩
+
 theorem nullPerp_def (B : LinearMap.BilinForm ℝ V) (e₃ e₄ : V) :
     (nullPerp B e₃ e₄ : Set V) = {v : V | B e₃ v = 0 ∧ B e₄ v = 0} := rfl
+
 @[simp, grind =] theorem mem_nullPerp_iff (B : LinearMap.BilinForm ℝ V) (e₃ e₄ v : V) :
     v ∈ nullPerp B e₃ e₄ ↔ B e₃ v = 0 ∧ B e₄ v = 0 := Iff.rfl
+
 /-- Horizontal orthogonal complement `nullPerp` is invariant under boost `(s • e₃, s⁻¹ • e₄)`
 for any `s ≠ 0`. -/
 theorem nullPerp_smul_inv (B : LinearMap.BilinForm ℝ V) (e₃ e₄ : V) {s : ℝ} (hs : s ≠ 0) :
@@ -150,10 +160,13 @@ def nullProj (B : LinearMap.BilinForm ℝ V) (e₃ e₄ : V) : V →ₗ[ℝ] V w
   map_add' _ _ := by simp only [map_add, add_div, add_smul]; abel
   map_smul' _ _ := by simp only [map_smul, smul_eq_mul, mul_div_assoc, RingHom.id_apply,
     smul_add, smul_smul]
+
 theorem nullProj_def (B : LinearMap.BilinForm ℝ V) (e₃ e₄ : V) (v : V) :
     nullProj B e₃ e₄ v = v + (B e₄ v / 2) • e₃ + (B e₃ v / 2) • e₄ := rfl
+
 @[simp, grind =] theorem nullProj_apply (B : LinearMap.BilinForm ℝ V) (e₃ e₄ v : V) :
     nullProj B e₃ e₄ v = v + (B e₄ v / 2) • e₃ + (B e₃ v / 2) • e₄ := rfl
+
 /-- Canonical null projection `nullProj` is invariant under boost `(s • e₃, s⁻¹ • e₄)`
 for any `s ≠ 0`. -/
 theorem nullProj_smul_inv (B : LinearMap.BilinForm ℝ V) (e₃ e₄ : V) {s : ℝ} (hs : s ≠ 0) :
@@ -161,15 +174,18 @@ theorem nullProj_smul_inv (B : LinearMap.BilinForm ℝ V) (e₃ e₄ : V) {s : �
   ext v; simp only [nullProj_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, smul_smul]
   rw [show s⁻¹ * B e₄ v / 2 * s = B e₄ v / 2 by field_simp [hs],
     show s * B e₃ v / 2 * s⁻¹ = B e₃ v / 2 by field_simp [hs]]
+
 /-- `nullProj` acts as the identity on `nullPerp`. -/
 theorem nullProj_eq_self_of_mem (B : LinearMap.BilinForm ℝ V) {e₃ e₄ v : V}
     (hv : v ∈ nullPerp B e₃ e₄) : nullProj B e₃ e₄ v = v := by
   rw [mem_nullPerp_iff] at hv; simp [nullProj_apply, hv.1, hv.2]
+
 /-- `nullProj` annihilates the second vector `e₄` of a null normal pair. -/
 theorem nullProj_e₄ {B : LinearMap.BilinForm ℝ V} {e₃ e₄ : V}
     (hp : IsNullNormalPair B e₃ e₄) : nullProj B e₃ e₄ e₄ = 0 := by
   simp only [nullProj_apply, hp.2.1, zero_div, zero_smul, add_zero, hp.2.2]
   rw [show (-2 : ℝ) / 2 = -1 by norm_num, neg_one_smul, add_neg_cancel]
+
 /-- Pairing `nullProj B e₃ e₄ v` on the left with `u ∈ nullPerp` equals `B v u`. -/
 theorem apply_nullProj_left {B : LinearMap.BilinForm ℝ V} {e₃ e₄ u : V}
     (hu : u ∈ nullPerp B e₃ e₄) (v : V) : B (nullProj B e₃ e₄ v) u = B v u := by
@@ -185,19 +201,23 @@ theorem nullProj_mem_nullPerp (hp : IsNullNormalPair B e₃ e₄) (v : V) :
   rw [mem_nullPerp_iff, nullProj_apply]
   exact ⟨by simp only [map_add, map_smul, smul_eq_mul, hp.1, hp.2.2]; ring,
     by simp only [map_add, map_smul, smul_eq_mul, hp.2.1, hB.eq e₄ e₃, hp.2.2]; ring⟩
+
 /-- For symmetric `B` and a null normal pair `(e₃, e₄)`, `nullProj` annihilates `e₃`. -/
 theorem nullProj_e₃ (hp : IsNullNormalPair B e₃ e₄) : nullProj B e₃ e₄ e₃ = 0 := by
   simp only [nullProj_apply, hB.eq e₄ e₃, hp.2.2, hp.1, zero_div, zero_smul, add_zero]
   rw [show (-2 : ℝ) / 2 = -1 by norm_num, neg_one_smul, add_neg_cancel]
+
 /-- For symmetric `B` and a null normal pair `(e₃, e₄)`, `nullProj` fixes `v` iff
 `v ∈ nullPerp`. -/
 theorem nullProj_eq_self_iff (hp : IsNullNormalPair B e₃ e₄) {v : V} :
     nullProj B e₃ e₄ v = v ↔ v ∈ nullPerp B e₃ e₄ :=
   ⟨fun h ↦ h ▸ nullProj_mem_nullPerp hB hp v, fun h ↦ nullProj_eq_self_of_mem B h⟩
+
 /-- For symmetric `B` and a null normal pair `(e₃, e₄)`, `nullProj` is idempotent. -/
 theorem nullProj_nullProj (hp : IsNullNormalPair B e₃ e₄) (v : V) :
     nullProj B e₃ e₄ (nullProj B e₃ e₄ v) = nullProj B e₃ e₄ v :=
   nullProj_eq_self_of_mem B (nullProj_mem_nullPerp hB hp v)
+
 /-- For symmetric `B` and a null normal pair `(e₃, e₄)`, projecting both arguments of `B`
 reduces to projecting the first argument. -/
 theorem apply_nullProj_nullProj (hp : IsNullNormalPair B e₃ e₄) (u v : V) :
@@ -219,6 +239,7 @@ theorem IsNullNormalPair.isCompl_span_nullPerp (hp : IsNullNormalPair B e₃ e�
         (Submodule.smul_mem _ _ (Submodule.subset_span (by simp))),
       nullProj B e₃ e₄ v, nullProj_mem_nullPerp hB hp v,
       by simp only [nullProj_apply, neg_smul]; abel⟩
+
 /-- Codimension-two dimension formula `finrank (nullPerp B e₃ e₄) + 2 = finrank V`. -/
 theorem IsNullNormalPair.finrank_nullPerp [FiniteDimensional ℝ V]
     (hp : IsNullNormalPair B e₃ e₄) :
@@ -246,6 +267,7 @@ theorem nonneg_of_ortho_timelike_of_sigNeg_eq_one {B : LinearMap.BilinForm ℝ V
   have hcard := LinearMap.BilinForm.card_le_sigNeg_toQuadraticMap_of_iIsOrtho B hortho
     (fun i ↦ by fin_cases i <;> assumption)
   rw [Fintype.card_fin, hsig] at hcard; omega
+
 /-- For nondegenerate `B` with `sigNeg = 1` and `B T T < 0`, nonzero `u ⊥ T` has `B u u > 0`. -/
 theorem pos_of_ortho_timelike_of_sigNeg_eq_one {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
     (hnd : B.Nondegenerate) (hsig : sigNeg B.toQuadraticMap = 1) {T u : V}
@@ -266,6 +288,7 @@ theorem pos_of_ortho_timelike_of_sigNeg_eq_one {B : LinearMap.BilinForm ℝ V} (
     simp only [map_sub, map_smul, smul_eq_mul, α]; field_simp [hT.ne]; ring
   rw [show v = α • T + (v - α • T) by simp, map_add, map_smul, smul_eq_mul, hB.eq u T, hu,
     hortho_perp _ hw, mul_zero, add_zero]
+
 /-- **Positive definiteness on `nullPerp`.** When `sigNeg = 1`, `B` restricted to `nullPerp` of
 any null normal pair is strictly positive definite. -/
 theorem IsNullNormalPair.pos_of_mem_nullPerp {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
@@ -275,6 +298,7 @@ theorem IsNullNormalPair.pos_of_mem_nullPerp {B : LinearMap.BilinForm ℝ V} (hB
   rw [mem_nullPerp_iff] at hu
   exact pos_of_ortho_timelike_of_sigNeg_eq_one hB hnd hsig (hp.add_timelike hB)
     (by simp only [map_add, LinearMap.add_apply, hu.1, hu.2, add_zero]) hu0
+
 /-- When `B` is symmetric, nondegenerate, and `sigNeg B.toQuadraticMap = 1`, `B` restricts to
 a positive-definite quadratic form on `nullPerp B e₃ e₄`. -/
 theorem IsNullNormalPair.posDef_restrict_nullPerp {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
@@ -282,6 +306,7 @@ theorem IsNullNormalPair.posDef_restrict_nullPerp {B : LinearMap.BilinForm ℝ V
     (hp : IsNullNormalPair B e₃ e₄) :
     (B.restrict (nullPerp B e₃ e₄)).toQuadraticMap.PosDef := fun u hu0 ↦
   hp.pos_of_mem_nullPerp hB hnd hsig u.2 (fun h ↦ hu0 (Subtype.ext h))
+
 /-- When `B` is symmetric, nondegenerate, and `sigNeg B.toQuadraticMap = 1`, `B` restricts to
 a nondegenerate bilinear form on `nullPerp B e₃ e₄`. -/
 theorem IsNullNormalPair.nondegenerate_restrict_nullPerp {B : LinearMap.BilinForm ℝ V}
@@ -300,27 +325,32 @@ theorem IsNullNormalPair.isLightlikeVector_left
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {x : X} {e₃ e₄ : TangentSpace I x}
     (hp : IsNullNormalPair (g x).toBilinForm e₃ e₄) : IsLightlikeVector g x e₃ :=
   (isLightlikeVector_iff g x e₃).2 ⟨hp.1, hp.e₃_ne_zero⟩
+
 /-- The second vector of a null normal pair for `g x` is lightlike. -/
 theorem IsNullNormalPair.isLightlikeVector_right
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {x : X} {e₃ e₄ : TangentSpace I x}
     (hp : IsNullNormalPair (g x).toBilinForm e₃ e₄) : IsLightlikeVector g x e₄ :=
   (isLightlikeVector_iff g x e₄).2 ⟨hp.2.1, hp.e₄_ne_zero⟩
+
 /-- The first vector of a future null normal pair for `g x` is future-causal. -/
 theorem IsFutureNullNormalPair.isFutureCausalVector_left
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g} {x : X}
     {e₃ e₄ : TangentSpace I x} (hp : IsFutureNullNormalPair (g x).toBilinForm (τ x) e₃ e₄) :
     IsFutureCausalVector τ x e₃ := (isFutureCausalVector_iff τ x e₃).2 ⟨hp.1.1.le, hp.2.1⟩
+
 /-- The second vector of a future null normal pair for `g x` is future-causal. -/
 theorem IsFutureNullNormalPair.isFutureCausalVector_right
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g} {x : X}
     {e₃ e₄ : TangentSpace I x} (hp : IsFutureNullNormalPair (g x).toBilinForm (τ x) e₃ e₄) :
     IsFutureCausalVector τ x e₄ := (isFutureCausalVector_iff τ x e₄).2 ⟨hp.1.2.1.le, hp.2.2⟩
+
 /-- The sum `e₃ + e₄` of a future null normal pair for `g x` is future-timelike. -/
 theorem IsFutureNullNormalPair.add_isFutureTimelikeVector
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g} {x : X}
     {e₃ e₄ : TangentSpace I x} (hp : IsFutureNullNormalPair (g x).toBilinForm (τ x) e₃ e₄) :
     IsFutureTimelikeVector τ x (e₃ + e₄) := (isFutureTimelikeVector_iff τ x (e₃ + e₄)).2
   ⟨hp.1.add_timelike (g.symm x), by rw [map_add]; exact add_neg hp.2.1 hp.2.2⟩
+
 /-- For a Lorentzian metric `g`, any nonzero vector in `nullPerp (g x).toBilinForm e₃ e₄` has
 strictly positive `g x` squared norm. -/
 theorem IsLorentzianMetric.pos_of_mem_nullPerp [FiniteDimensional ℝ E] {n : ℕ}
@@ -331,6 +361,7 @@ theorem IsLorentzianMetric.pos_of_mem_nullPerp [FiniteDimensional ℝ E] {n : �
   hp.pos_of_mem_nullPerp (g.symm x) (g.nondegenerate x)
     (by rw [← ContMDiffNondegenerateMetric.signature_snd g x, (isLorentzianMetric_iff n g).1 hg x])
     hu hu0
+
 /-- For a Lorentzian metric `g`, `(g x).toBilinForm` restricts to a positive-definite quadratic
 form on `nullPerp (g x).toBilinForm e₃ e₄`. -/
 theorem IsLorentzianMetric.posDef_restrict_nullPerp [FiniteDimensional ℝ E] {n : ℕ}
@@ -350,21 +381,28 @@ variable {H : Type*} [AddCommGroup H] [Module ℝ H] [FiniteDimensional ℝ H]
 
 /-- The **null expansion** `tr_γ(χ)` of a bilinear form `χ` with respect to `γ`. -/
 def nullExpansion (χ : LinearMap.BilinForm ℝ H) : ℝ := γ.metricTrace hnd χ
+
 theorem nullExpansion_def (χ : LinearMap.BilinForm ℝ H) :
     nullExpansion γ hnd χ = γ.metricTrace hnd χ := rfl
+
 @[simp] theorem nullExpansion_zero : nullExpansion γ hnd 0 = 0 :=
   LinearMap.BilinForm.metricTrace_zero γ hnd
+
 @[simp] theorem nullExpansion_add (χ₁ χ₂ : LinearMap.BilinForm ℝ H) :
     nullExpansion γ hnd (χ₁ + χ₂) = nullExpansion γ hnd χ₁ + nullExpansion γ hnd χ₂ :=
   LinearMap.BilinForm.metricTrace_add γ hnd χ₁ χ₂
+
 @[simp] theorem nullExpansion_smul (c : ℝ) (χ : LinearMap.BilinForm ℝ H) :
     nullExpansion γ hnd (c • χ) = c * nullExpansion γ hnd χ :=
   LinearMap.BilinForm.metricTrace_smul γ hnd c χ
+
 @[simp] theorem nullExpansion_sub (χ₁ χ₂ : LinearMap.BilinForm ℝ H) :
     nullExpansion γ hnd (χ₁ - χ₂) = nullExpansion γ hnd χ₁ - nullExpansion γ hnd χ₂ :=
   LinearMap.BilinForm.metricTrace_sub γ hnd χ₁ χ₂
+
 @[simp] theorem nullExpansion_self : nullExpansion γ hnd γ = (Module.finrank ℝ H : ℝ) :=
   LinearMap.BilinForm.metricTrace_self γ hnd
+
 /-- For any `γ`-orthonormal basis `b`, `nullExpansion γ hnd χ` equals `∑ i, χ (b i) (b i)`. -/
 theorem nullExpansion_eq_sum_orthonormal {ι : Type*} [Fintype ι] [DecidableEq ι]
     (χ : LinearMap.BilinForm ℝ H) (b : Module.Basis ι ℝ H)
@@ -377,24 +415,31 @@ theorem nullExpansion_eq_sum_orthonormal {ι : Type*} [Fintype ι] [DecidableEq 
 /-- The **trace-free shear** `χ̂ = χ - (tr_γ(χ) / dim H) • γ`. -/
 def traceFreeShear (χ : LinearMap.BilinForm ℝ H) : LinearMap.BilinForm ℝ H :=
   χ - (nullExpansion γ hnd χ / (Module.finrank ℝ H : ℝ)) • γ
+
 theorem traceFreeShear_def (χ : LinearMap.BilinForm ℝ H) :
     traceFreeShear γ hnd χ = χ - (nullExpansion γ hnd χ / (Module.finrank ℝ H : ℝ)) • γ := rfl
+
 @[simp, grind =] theorem traceFreeShear_apply (χ : LinearMap.BilinForm ℝ H) (u v : H) :
     traceFreeShear γ hnd χ u v =
       χ u v - (nullExpansion γ hnd χ / (Module.finrank ℝ H : ℝ)) * γ u v := rfl
+
 @[simp] theorem traceFreeShear_zero : traceFreeShear γ hnd 0 = 0 := by simp [traceFreeShear_def]
+
 @[simp] theorem traceFreeShear_add (χ₁ χ₂ : LinearMap.BilinForm ℝ H) :
     traceFreeShear γ hnd (χ₁ + χ₂) = traceFreeShear γ hnd χ₁ + traceFreeShear γ hnd χ₂ := by
   refine LinearMap.ext fun u ↦ LinearMap.ext fun v ↦ ?_
   simp only [traceFreeShear_apply, LinearMap.add_apply, nullExpansion_add, add_div]; ring
+
 @[simp] theorem traceFreeShear_smul (c : ℝ) (χ : LinearMap.BilinForm ℝ H) :
     traceFreeShear γ hnd (c • χ) = c • traceFreeShear γ hnd χ := by
   refine LinearMap.ext fun u ↦ LinearMap.ext fun v ↦ ?_
   simp only [traceFreeShear_apply, LinearMap.smul_apply, smul_eq_mul, nullExpansion_smul]; ring
+
 /-- The trace-free shear of `γ` itself vanishes whenever `dim H ≠ 0`. -/
 theorem traceFreeShear_self (hdim : Module.finrank ℝ H ≠ 0) : traceFreeShear γ hnd γ = 0 := by
   rw [traceFreeShear_def, nullExpansion_self, div_self (Nat.cast_ne_zero.mpr hdim), one_smul,
     sub_self]
+
 /-- The trace-free shear of a symmetric bilinear form `χ` with respect to symmetric `γ` is
 symmetric. -/
 theorem isSymm_traceFreeShear {γ : LinearMap.BilinForm ℝ H} (hγ : γ.IsSymm)
@@ -407,6 +452,7 @@ theorem nullExpansion_traceFreeShear_eq_zero (hdim : Module.finrank ℝ H ≠ 0)
     (χ : LinearMap.BilinForm ℝ H) : nullExpansion γ hnd (traceFreeShear γ hnd χ) = 0 := by
   rw [traceFreeShear_def, nullExpansion_sub, nullExpansion_smul, nullExpansion_self,
     div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr hdim), sub_self]
+
 /-- `traceFreeShear` is idempotent whenever `dim H ≠ 0`. -/
 theorem traceFreeShear_traceFreeShear (hdim : Module.finrank ℝ H ≠ 0)
     (χ : LinearMap.BilinForm ℝ H) :
@@ -417,23 +463,29 @@ theorem traceFreeShear_traceFreeShear (hdim : Module.finrank ℝ H ≠ 0)
 /-- The **metric Frobenius inner product** `⟨χ₁, χ₂⟩_γ = tr((γ♯ χ₁) ∘ (γ♯ χ₂))`. -/
 def bilinInner (χ₁ χ₂ : LinearMap.BilinForm ℝ H) : ℝ :=
   LinearMap.trace ℝ H ((γ.metricOp hnd χ₁).comp (γ.metricOp hnd χ₂))
+
 theorem bilinInner_def (χ₁ χ₂ : LinearMap.BilinForm ℝ H) :
     bilinInner γ hnd χ₁ χ₂ =
       LinearMap.trace ℝ H ((γ.metricOp hnd χ₁).comp (γ.metricOp hnd χ₂)) := rfl
+
 /-- Symmetry of the metric Frobenius inner product `bilinInner`. -/
 theorem bilinInner_comm (χ₁ χ₂ : LinearMap.BilinForm ℝ H) :
     bilinInner γ hnd χ₁ χ₂ = bilinInner γ hnd χ₂ χ₁ :=
   LinearMap.trace_mul_comm ℝ (γ.metricOp hnd χ₁) (γ.metricOp hnd χ₂)
+
 @[simp] theorem bilinInner_zero_left (χ : LinearMap.BilinForm ℝ H) :
     bilinInner γ hnd 0 χ = 0 := by simp [bilinInner_def]
+
 /-- Left homogeneity of `bilinInner`. -/
 theorem bilinInner_smul_left (c : ℝ) (χ₁ χ₂ : LinearMap.BilinForm ℝ H) :
     bilinInner γ hnd (c • χ₁) χ₂ = c * bilinInner γ hnd χ₁ χ₂ := by
   simp [bilinInner_def, LinearMap.smul_comp]
+
 /-- Pairing `γ` with `χ` under `bilinInner` recovers `nullExpansion γ hnd χ`. -/
 theorem bilinInner_self_left (χ : LinearMap.BilinForm ℝ H) :
     bilinInner γ hnd γ χ = nullExpansion γ hnd χ := by
   simp [bilinInner_def, nullExpansion_def, LinearMap.BilinForm.metricTrace_def]
+
 /-- `traceFreeShear γ hnd χ` is Frobenius-orthogonal to `γ` whenever `dim H ≠ 0`. -/
 theorem bilinInner_traceFreeShear_self (hdim : Module.finrank ℝ H ≠ 0)
     (χ : LinearMap.BilinForm ℝ H) : bilinInner γ hnd (traceFreeShear γ hnd χ) γ = 0 := by
@@ -441,9 +493,12 @@ theorem bilinInner_traceFreeShear_self (hdim : Module.finrank ℝ H ≠ 0)
 
 /-- The **metric Frobenius squared norm** `‖χ‖_γ² = tr((γ♯ χ)²)` of a bilinear form `χ`. -/
 def bilinNormSq (χ : LinearMap.BilinForm ℝ H) : ℝ := bilinInner γ hnd χ χ
+
 theorem bilinNormSq_def (χ : LinearMap.BilinForm ℝ H) :
     bilinNormSq γ hnd χ = LinearMap.trace ℝ H ((γ.metricOp hnd χ).comp (γ.metricOp hnd χ)) := rfl
+
 @[simp] theorem bilinNormSq_zero : bilinNormSq γ hnd 0 = 0 := bilinInner_zero_left γ hnd 0
+
 @[simp] theorem bilinNormSq_self : bilinNormSq γ hnd γ = (Module.finrank ℝ H : ℝ) := by
   rw [bilinNormSq, bilinInner_self_left, nullExpansion_self]
 
@@ -493,6 +548,7 @@ theorem exists_orthonormal_basis_of_posDef {γ : LinearMap.BilinForm ℝ H} (hγ
     field_simp [(Real.sqrt_pos.mpr (hpos_b i)).ne']; rw [Real.sq_sqrt (hpos_b i).le]
   · simp only [hij, ↓reduceIte, b₁, Module.Basis.coe_reindex, Function.comp_apply]
     rw [hb₀ (fun h ↦ hij (e.symm.symm.injective h)), mul_zero, mul_zero]
+
 private theorem bilinNormSq_eq_sum_orthonormal {γ : LinearMap.BilinForm ℝ H}
     (hnd : γ.Nondegenerate) {χ : LinearMap.BilinForm ℝ H} (hχ : χ.IsSymm)
     (b : Module.Basis (Fin (Module.finrank ℝ H)) ℝ H)
@@ -515,6 +571,7 @@ private theorem bilinNormSq_eq_sum_orthonormal {γ : LinearMap.BilinForm ℝ H}
   rw [LinearMap.BilinForm.apply_metricOp_apply, hrepr]
   simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [hχ.eq (b j) (b i), sq]
+
 /-- Nonnegativity of `bilinNormSq` for symmetric `χ` when `γ` is symmetric and positive
 definite. -/
 theorem bilinNormSq_nonneg_of_posDef {γ : LinearMap.BilinForm ℝ H} (hγ : γ.IsSymm)
@@ -523,6 +580,7 @@ theorem bilinNormSq_nonneg_of_posDef {γ : LinearMap.BilinForm ℝ H} (hγ : γ.
   obtain ⟨b, hb⟩ := exists_orthonormal_basis_of_posDef hγ hpos
   rw [bilinNormSq_eq_sum_orthonormal hnd hχ b hb]
   exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- Definiteness of `bilinNormSq`: for symmetric `χ` and positive-definite symmetric `γ`,
 `bilinNormSq γ hnd χ = 0 ↔ χ = 0`. -/
 theorem bilinNormSq_eq_zero_iff_of_posDef {γ : LinearMap.BilinForm ℝ H} (hγ : γ.IsSymm)
@@ -538,6 +596,7 @@ theorem bilinNormSq_eq_zero_iff_of_posDef {γ : LinearMap.BilinForm ℝ H} (hγ 
   refine LinearMap.ext fun u ↦ LinearMap.ext fun v ↦ ?_; rw [← b.sum_repr u, ← b.sum_repr v]
   simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.zero_apply,
     smul_eq_mul, hzero, mul_zero, Finset.sum_const_zero]
+
 /-- **Cauchy--Schwarz lower bound for null expansion**: `(tr_γ(χ))² / dim H ≤ ‖χ‖_γ²`. -/
 theorem sq_nullExpansion_div_finrank_le_bilinNormSq {γ : LinearMap.BilinForm ℝ H} (hγ : γ.IsSymm)
     (hnd : γ.Nondegenerate) (hpos : ∀ v : H, v ≠ 0 → 0 < γ v v)
@@ -552,16 +611,21 @@ end ExpansionAndShear
 section TrappedPredicates
 /-- Pointwise **trapped** condition: both null expansions are strictly negative. -/
 def IsTrappedAt (trChi trChiBar : ℝ) : Prop := trChi < 0 ∧ trChiBar < 0
+
 @[simp, grind =] theorem isTrappedAt_iff (trChi trChiBar : ℝ) :
     IsTrappedAt trChi trChiBar ↔ trChi < 0 ∧ trChiBar < 0 := Iff.rfl
+
 /-- Positive boost invariance of `IsTrappedAt` under `(s * trChi, s⁻¹ * trChiBar)` (`0 < s`). -/
 theorem isTrappedAt_smul_inv (trChi trChiBar : ℝ) {s : ℝ} (hs : 0 < s) :
     IsTrappedAt (s * trChi) (s⁻¹ * trChiBar) ↔ IsTrappedAt trChi trChiBar := by
   simp only [isTrappedAt_iff, pos_mul_neg_iff hs, pos_mul_neg_iff (inv_pos.mpr hs)]
+
 /-- Pointwise **marginally outer trapped** condition: `trChi = 0` and `trChiBar < 0`. -/
 def IsMarginallyOuterTrappedAt (trChi trChiBar : ℝ) : Prop := trChi = 0 ∧ trChiBar < 0
+
 @[simp, grind =] theorem isMarginallyOuterTrappedAt_iff (trChi trChiBar : ℝ) :
     IsMarginallyOuterTrappedAt trChi trChiBar ↔ trChi = 0 ∧ trChiBar < 0 := Iff.rfl
+
 /-- Positive boost invariance of `IsMarginallyOuterTrappedAt` under
 `(s * trChi, s⁻¹ * trChiBar)` (`0 < s`). -/
 theorem isMarginallyOuterTrappedAt_smul_inv (trChi trChiBar : ℝ) {s : ℝ} (hs : 0 < s) :
@@ -569,6 +633,7 @@ theorem isMarginallyOuterTrappedAt_smul_inv (trChi trChiBar : ℝ) {s : ℝ} (hs
       IsMarginallyOuterTrappedAt trChi trChiBar := by
   simp only [isMarginallyOuterTrappedAt_iff, mul_eq_zero, hs.ne', false_or,
     pos_mul_neg_iff (inv_pos.mpr hs)]
+
 /-- A marginally outer trapped point is not trapped. -/
 theorem IsMarginallyOuterTrappedAt.not_isTrappedAt {trChi trChiBar : ℝ}
     (h : IsMarginallyOuterTrappedAt trChi trChiBar) : ¬ IsTrappedAt trChi trChiBar :=
@@ -587,21 +652,26 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def inducedMetric (g : ContMDiffNondegenerateMetric (I := I) (M := X)) (ι : S → X) (s : S) :
     LinearMap.BilinForm ℝ (TangentSpace J s) :=
   (g (ι s)).toBilinForm.comp (mfderiv J I ι s).toLinearMap (mfderiv J I ι s).toLinearMap
+
 theorem inducedMetric_def (g : ContMDiffNondegenerateMetric (I := I) (M := X)) (ι : S → X)
     (s : S) : inducedMetric g (J := J) ι s =
       (g (ι s)).toBilinForm.comp (mfderiv J I ι s).toLinearMap (mfderiv J I ι s).toLinearMap := rfl
+
 @[simp, grind =] theorem inducedMetric_apply
     (g : ContMDiffNondegenerateMetric (I := I) (M := X)) (ι : S → X)
     (s : S) (u v : TangentSpace J s) :
     inducedMetric g (J := J) ι s u v = g (ι s) (mfderiv J I ι s u) (mfderiv J I ι s v) := rfl
+
 /-- Symmetry of the induced metric `inducedMetric g ι s`. -/
 theorem isSymm_inducedMetric (g : ContMDiffNondegenerateMetric (I := I) (M := X)) (ι : S → X)
     (s : S) : (inducedMetric g (J := J) ι s).IsSymm := ⟨fun _ _ ↦ g.apply_comm (ι s) _ _⟩
+
 /-- Positive definiteness of `inducedMetric` for a spacelike embedding `ι`. -/
 theorem pos_inducedMetric_of_isSpacelikeEmbedding
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {ι : S → X}
     (hι : IsSpacelikeEmbedding g (J := J) ι) (s : S) {u : TangentSpace J s} (hu : u ≠ 0) :
     0 < inducedMetric g (J := J) ι s u u := ((isSpacelikeEmbedding_iff g ι).1 hι).2.2 s u hu
+
 /-- Nondegeneracy of `inducedMetric` on finite-dimensional tangent spaces for a spacelike
 embedding `ι`. -/
 theorem nondegenerate_inducedMetric_of_isSpacelikeEmbedding [FiniteDimensional ℝ F]
@@ -618,12 +688,14 @@ def nullSecondFundForm (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     LinearMap.BilinForm ℝ (TangentSpace J s) :=
   ((g (ι s)).toBilinForm.compLeft (cov e (ι s)).toLinearMap).comp
     (mfderiv J I ι s).toLinearMap (mfderiv J I ι s).toLinearMap
+
 theorem nullSecondFundForm_def (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (cov : CovariantDerivative I E (fun x : X ↦ TangentSpace I x))
     (ι : S → X) (e : Π x : X, TangentSpace I x) (s : S) :
     nullSecondFundForm g cov (J := J) ι e s =
       ((g (ι s)).toBilinForm.compLeft (cov e (ι s)).toLinearMap).comp
         (mfderiv J I ι s).toLinearMap (mfderiv J I ι s).toLinearMap := rfl
+
 @[simp, grind =] theorem nullSecondFundForm_apply
     (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (cov : CovariantDerivative I E (fun x : X ↦ TangentSpace I x))
@@ -663,6 +735,7 @@ def IsClosedTrappedSurface (g : ContMDiffNondegenerateMetric (I := I) (M := X))
           (nullSecondFundForm g cov (J := J) ι e₄ s))
         (nullExpansion (inducedMetric g (J := J) ι s) hnd
           (nullSecondFundForm g cov (J := J) ι e₃ s))
+
 theorem isClosedTrappedSurface_def (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : TimeOrientation g) (cov : CovariantDerivative I E (fun x : X ↦ TangentSpace I x))
     [FiniteDimensional ℝ F] (ι : S → X) :
@@ -726,18 +799,24 @@ end Raychaudhuri
 
 section EddingtonFinkelsteinWitnesses
 private theorem vec4_two (a b c d : ℝ) : ![a, b, c, d] 2 = c := rfl
+
 private theorem vec4_three (a b c d : ℝ) : ![a, b, c, d] 3 = d := rfl
 
 /-- Schwarzschild lapse `f(t, r) = 1 - 2M / r` in ingoing Eddington--Finkelstein coordinates. -/
 def schwarzschildLapse (M : ℝ) : ℝ → ℝ → ℝ := fun _ r ↦ 1 - 2 * M / r
+
 /-- Time partial derivative `∂_t f = 0` of the Schwarzschild lapse. -/
 def schwarzschildLapseDt : ℝ → ℝ → ℝ := fun _ _ ↦ 0
+
 /-- Radial partial derivative `∂_r f = 2M / r²` of the Schwarzschild lapse. -/
 def schwarzschildLapseDr (M : ℝ) : ℝ → ℝ → ℝ := fun _ r ↦ 2 * M / r ^ 2
+
 /-- Ingoing radial null vector `(0, -1, 0, 0)` in ingoing Eddington--Finkelstein (`κ = 1`). -/
 def schwarzschildNullIn : Fin 4 → ℝ := ![0, -1, 0, 0]
+
 /-- Outgoing radial null vector `(2, 1 - 2M / r, 0, 0)` in ingoing Eddington--Finkelstein. -/
 def schwarzschildNullOut (M r : ℝ) : Fin 4 → ℝ := ![2, 1 - 2 * M / r, 0, 0]
+
 /-- Future-pointing timelike reference vector `(1, -M / r, 0, 0)` in ingoing EF coordinates. -/
 def schwarzschildTimeVec (M r : ℝ) : Fin 4 → ℝ := ![1, ((1 - 2 * M / r) - 1) / 2, 0, 0]
 
@@ -749,6 +828,7 @@ theorem isNullNormalPair_schwarzschild (M : ℝ) (x : Fin 4 → ℝ) :
   simp only [isNullNormalPair_iff, Lorentzian.efBilinForm_apply, Lorentzian.efBilin_eq,
     schwarzschildLapse, schwarzschildNullIn, schwarzschildNullOut, Matrix.cons_val_zero,
     Matrix.cons_val_one, vec4_two, vec4_three]; refine ⟨by ring, by ring, by ring⟩
+
 /-- `(schwarzschildNullIn, schwarzschildNullOut M (x 1))` is future-pointing with respect to
 `schwarzschildTimeVec M (x 1)`. -/
 theorem isFutureNullNormalPair_schwarzschild (M : ℝ) (x : Fin 4 → ℝ) :
@@ -764,10 +844,15 @@ def efSphereVec : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 4 → ℝ) where
   toFun u := ![0, 0, u 0, u 1]
   map_add' _ _ := by ext i; fin_cases i <;> simp
   map_smul' _ _ := by ext i; fin_cases i <;> simp
+
 @[simp, grind =] theorem efSphereVec_apply_zero (u : Fin 2 → ℝ) : efSphereVec u 0 = 0 := rfl
+
 @[simp, grind =] theorem efSphereVec_apply_one (u : Fin 2 → ℝ) : efSphereVec u 1 = 0 := rfl
+
 @[simp, grind =] theorem efSphereVec_apply_two (u : Fin 2 → ℝ) : efSphereVec u 2 = u 0 := rfl
+
 @[simp, grind =] theorem efSphereVec_apply_three (u : Fin 2 → ℝ) : efSphereVec u 3 = u 1 := rfl
+
 /-- A vector lies in the Schwarzschild horizontal orthogonal complement `nullPerp` iff its
 `(v, r)` components vanish. -/
 theorem mem_nullPerp_schwarzschild_iff (M : ℝ) (x v : Fin 4 → ℝ) :
@@ -783,12 +868,14 @@ theorem mem_nullPerp_schwarzschild_iff (M : ℝ) (x v : Fin 4 → ℝ) :
 /-- Induced round 2-sphere bilinear form `r² (dθ² + sin² θ dφ²)` on `Fin 2 → ℝ` at `x`. -/
 def efSphereMetric (x : Fin 4 → ℝ) : LinearMap.BilinForm ℝ (Fin 2 → ℝ) :=
   (Lorentzian.efBilinForm 1 (schwarzschildLapse 0) x).comp efSphereVec efSphereVec
+
 /-- Coordinate formula `r² (u₀ w₀ + sin² θ u₁ w₁)` for `efSphereMetric`. -/
 theorem efSphereMetric_apply (x : Fin 4 → ℝ) (u w : Fin 2 → ℝ) :
     efSphereMetric x u w = (x 1) ^ 2 * (u 0 * w 0 + Real.sin (x 2) ^ 2 * (u 1 * w 1)) := by
   simp only [efSphereMetric, LinearMap.BilinForm.comp_apply, Lorentzian.efBilinForm_apply,
     Lorentzian.efBilin_eq, efSphereVec_apply_zero, efSphereVec_apply_one, efSphereVec_apply_two,
     efSphereVec_apply_three]; ring
+
 /-- Positive definiteness of `efSphereMetric x` on `efExteriorDomain`. -/
 theorem efSphereMetric_posDef {x : Fin 4 → ℝ} (hx : x ∈ Lorentzian.efExteriorDomain)
     {u : Fin 2 → ℝ} (hu : u ≠ 0) : 0 < efSphereMetric x u u := by
@@ -800,11 +887,13 @@ theorem efSphereMetric_posDef {x : Fin 4 → ℝ} (hx : x ∈ Lorentzian.efExter
       (mul_nonneg (sq_nonneg _) (mul_self_nonneg _)))
   · exact mul_pos (pow_pos hx.1 2) (add_pos_of_nonneg_of_pos (mul_self_nonneg _)
       (mul_pos (pow_pos hsin 2) (mul_self_pos.mpr h1)))
+
 /-- Nondegeneracy of `efSphereMetric x` on `efExteriorDomain`. -/
 theorem efSphereMetric_nondegenerate {x : Fin 4 → ℝ} (hx : x ∈ Lorentzian.efExteriorDomain) :
     (efSphereMetric x).Nondegenerate :=
   LinearMap.BilinForm.Nondegenerate.ofSeparatingLeft fun u hu ↦ by
     by_contra hu0; exact (efSphereMetric_posDef hx hu0).ne' (hu u)
+
 /-- Coordinate covariant derivative map `u ↦ ∇_{efSphereVec u} V` in Eddington--Finkelstein. -/
 def efChristoffelCovDeriv (f ft fr : ℝ → ℝ → ℝ) (x V : Fin 4 → ℝ) :
     (Fin 2 → ℝ) →ₗ[ℝ] (Fin 4 → ℝ) where
@@ -819,10 +908,12 @@ def efChristoffelCovDeriv (f ft fr : ℝ → ℝ → ℝ) (x V : Fin 4 → ℝ) 
       fun μ ↦ congr_fun (efSphereVec.map_smul c u) μ
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, hsmul, Finset.mul_sum]
     exact Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun ν _ ↦ by ring
+
 /-- Coordinate null second fundamental form `χ_V(u, w) = g(∇_u V, w)` of a radial vector `V`. -/
 def efSphereNullSecondFundForm (f ft fr : ℝ → ℝ → ℝ) (x V : Fin 4 → ℝ) :
     LinearMap.BilinForm ℝ (Fin 2 → ℝ) :=
   (Lorentzian.efBilinForm 1 f x).comp (efChristoffelCovDeriv f ft fr x V) efSphereVec
+
 /-- Evaluation formula for `efSphereNullSecondFundForm f ft fr x V u w`. -/
 theorem efSphereNullSecondFundForm_apply (f ft fr : ℝ → ℝ → ℝ) (x V : Fin 4 → ℝ)
     (u w : Fin 2 → ℝ) : efSphereNullSecondFundForm f ft fr x V u w =
@@ -830,6 +921,7 @@ theorem efSphereNullSecondFundForm_apply (f ft fr : ℝ → ℝ → ℝ) (x V : 
         Lorentzian.efChristoffel 1 f ft fr x α μ ν * efSphereVec u μ * V ν) (efSphereVec w) := by
   simp only [efSphereNullSecondFundForm, LinearMap.BilinForm.comp_apply,
     Lorentzian.efBilinForm_apply]; rfl
+
 private theorem efSphereNullSecondFundForm_radial (f ft fr : ℝ → ℝ → ℝ) (x : Fin 4 → ℝ)
     (v₀ v₁ : ℝ) :
     efSphereNullSecondFundForm f ft fr x ![v₀, v₁, 0, 0] = (v₁ / x 1) • efSphereMetric x := by
@@ -848,6 +940,7 @@ private theorem efSphereNullSecondFundForm_radial (f ft fr : ℝ → ℝ → ℝ
     efSphereVec_apply_three, mul_zero, zero_mul, add_zero, zero_add, Fin.sum_univ_four,
     Matrix.cons_val_zero, Matrix.cons_val_one, vec4_two, vec4_three,
     hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8]; ring
+
 /-- Exact outgoing spherical null expansion `tr_γ χ = 2 * (1 - 2M / r) / r` in Schwarzschild EF. -/
 theorem nullExpansion_schwarzschildNullOut (M : ℝ) {x : Fin 4 → ℝ}
     (hx : x ∈ Lorentzian.efExteriorDomain) :
@@ -858,6 +951,7 @@ theorem nullExpansion_schwarzschildNullOut (M : ℝ) {x : Fin 4 → ℝ}
   change nullExpansion _ _ (efSphereNullSecondFundForm _ _ _ x ![2, 1 - 2 * M / x 1, 0, 0]) = _
   rw [efSphereNullSecondFundForm_radial, nullExpansion_smul, nullExpansion_self]
   simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_fin, Nat.cast_ofNat]; ring
+
 /-- Exact ingoing spherical null expansion `tr_γ \underline{χ} = -2 / r` in Schwarzschild EF. -/
 theorem nullExpansion_schwarzschildNullIn (M : ℝ) {x : Fin 4 → ℝ}
     (hx : x ∈ Lorentzian.efExteriorDomain) :
@@ -867,6 +961,7 @@ theorem nullExpansion_schwarzschildNullIn (M : ℝ) {x : Fin 4 → ℝ}
   change nullExpansion _ _ (efSphereNullSecondFundForm _ _ _ x ![0, -1, 0, 0]) = _
   rw [efSphereNullSecondFundForm_radial, nullExpansion_smul, nullExpansion_self]
   simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_fin, Nat.cast_ofNat]; ring
+
 /-- Spherical symmetry forces both trace-free shears to vanish in Schwarzschild spacetime. -/
 theorem traceFreeShear_schwarzschildNull_eq_zero (M : ℝ) {x : Fin 4 → ℝ}
     (hx : x ∈ Lorentzian.efExteriorDomain) :
@@ -880,6 +975,7 @@ theorem traceFreeShear_schwarzschildNull_eq_zero (M : ℝ) {x : Fin 4 → ℝ}
     ∧ traceFreeShear _ _ (efSphereNullSecondFundForm _ _ _ x ![0, -1, 0, 0]) = 0
   rw [efSphereNullSecondFundForm_radial, efSphereNullSecondFundForm_radial, traceFreeShear_smul,
     traceFreeShear_smul, traceFreeShear_self _ _ (by simp), smul_zero, smul_zero]; exact ⟨rfl, rfl⟩
+
 /-- **Positive trapped witness**: every Schwarzschild sphere with `0 < r < 2M` is trapped. -/
 theorem isTrappedAt_schwarzschild {M : ℝ} {x : Fin 4 → ℝ}
     (hx : x ∈ Lorentzian.efExteriorDomain) (hlt : x 1 < 2 * M) :
@@ -896,6 +992,7 @@ theorem isTrappedAt_schwarzschild {M : ℝ} {x : Fin 4 → ℝ}
   refine ⟨?_, div_neg_of_neg_of_pos (by norm_num) hx.1⟩
   rw [show 2 * (1 - 2 * M / x 1) / x 1 = -(2 * (2 * M / x 1 - 1) / x 1) by ring]
   exact neg_neg_of_pos (div_pos (mul_pos two_pos (by linarith)) hx.1)
+
 /-- Concrete numerical trapped witness at `M = 1`, `r = 1`, `θ = π / 2`. -/
 theorem exists_isTrappedAt_schwarzschild_witness :
     let x := Lorentzian.mkEfPt 0 1 (Real.pi / 2) 0
@@ -911,6 +1008,7 @@ theorem exists_isTrappedAt_schwarzschild_witness :
   refine ⟨hx, ?_, ?_, isTrappedAt_schwarzschild hx (by simp)⟩
   · rw [nullExpansion_schwarzschildNullOut 1 hx]; simp; norm_num
   · rw [nullExpansion_schwarzschildNullIn 1 hx]; simp
+
 /-- **Horizon MOTS witness**: at `r = 2M` (`0 < M`), the Schwarzschild horizon sphere is MOTS. -/
 theorem isMarginallyOuterTrappedAt_schwarzschild_horizon {M : ℝ} (hM : 0 < M) {x : Fin 4 → ℝ}
     (hx : x ∈ Lorentzian.efExteriorDomain) (heq : x 1 = 2 * M) :
@@ -924,6 +1022,7 @@ theorem isMarginallyOuterTrappedAt_schwarzschild_horizon {M : ℝ} (hM : 0 < M) 
   rw [nullExpansion_schwarzschildNullOut M hx, nullExpansion_schwarzschildNullIn M hx,
     isMarginallyOuterTrappedAt_iff, heq, div_self (mul_ne_zero two_ne_zero hM.ne')]
   exact ⟨by norm_num, div_neg_of_neg_of_pos (by norm_num) (by positivity)⟩
+
 /-- **Negative witness (exterior Schwarzschild)**: for `2M < r`, spheres are not trapped. -/
 theorem not_isTrappedAt_schwarzschild_exterior {M : ℝ} {x : Fin 4 → ℝ}
     (hx : x ∈ Lorentzian.efExteriorDomain) (hgt : 2 * M < x 1) :
@@ -938,6 +1037,7 @@ theorem not_isTrappedAt_schwarzschild_exterior {M : ℝ} {x : Fin 4 → ℝ}
     isTrappedAt_iff]; intro ⟨h1, _⟩
   have hsub : 0 < 1 - 2 * M / x 1 := by rw [sub_pos, div_lt_one hx.1]; exact hgt
   have hpos : 0 < 2 * (1 - 2 * M / x 1) / x 1 := div_pos (mul_pos two_pos hsub) hx.1; linarith
+
 /-- **Negative witness (Minkowski space)**: when `M = 0`, spheres are not trapped. -/
 theorem not_isTrappedAt_minkowski_ef {x : Fin 4 → ℝ} (hx : x ∈ Lorentzian.efExteriorDomain) :
     ¬ IsTrappedAt

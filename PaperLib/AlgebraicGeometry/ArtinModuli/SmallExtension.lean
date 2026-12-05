@@ -57,16 +57,21 @@ variable {Λ : Type u} [CommRing Λ] {k : Type v} [Field k] [Algebra Λ k]
 
 /-- Self-module composition length `ℓ_A(A)` of `A : ArtinLocalAlg Λ k`, valued in `ℕ∞`. -/
 noncomputable def artinLength (A : ArtinLocalAlg Λ k) : ℕ∞ := Module.length A.obj.left A.obj.left
+
 /-- Definitional unfolding of `artinLength`. -/
 theorem artinLength_def (A : ArtinLocalAlg Λ k) :
     artinLength A = Module.length A.obj.left A.obj.left := rfl
+
 /-- Every object `A` of `ArtinLocalAlg Λ k` is Artinian and Noetherian, so `artinLength A ≠ ⊤`. -/
 theorem artinLength_ne_top (A : ArtinLocalAlg Λ k) : artinLength A ≠ ⊤ := Module.length_ne_top
+
 /-- Every object `A` of `ArtinLocalAlg Λ k` satisfies `artinLength A < ⊤`. -/
 theorem artinLength_lt_top (A : ArtinLocalAlg Λ k) : artinLength A < ⊤ :=
   (artinLength_ne_top A).lt_top
+
 /-- Every object `A` of `ArtinLocalAlg Λ k` is nontrivial, so `0 < artinLength A`. -/
 theorem artinLength_pos (A : ArtinLocalAlg Λ k) : 0 < artinLength A := Module.length_pos
+
 /-- Every object `A` of `ArtinLocalAlg Λ k` has self-module length at least `1`. -/
 theorem one_le_artinLength (A : ArtinLocalAlg Λ k) : 1 ≤ artinLength A :=
   Order.one_le_iff_pos.mpr (artinLength_pos A)
@@ -75,6 +80,7 @@ variable (Λ k) in
 /-- The residue field object `residue Λ k` has self-module length `1`. -/
 @[simp, grind =] theorem artinLength_residue : artinLength (residue Λ k) = 1 := by
   rw [artinLength_def]; change Module.length k k = 1; simp
+
 variable (Λ k) in
 /-- The truncated cubic algebra `cubeAlg Λ k` (`k[X] ⧸ (X ^ 3)`) has self-module length `3`. -/
 @[simp, grind =] theorem artinLength_cubeAlg : artinLength (cubeAlg Λ k) = 3 := by
@@ -194,6 +200,7 @@ def submoduleOrderIsoOfAugmentationSMul {A' : ArtinLocalAlg Λ k} (I : Ideal A'.
   left_inv _ := Submodule.ext fun _ ↦ Iff.rfl
   right_inv _ := Submodule.ext fun _ ↦ Iff.rfl
   map_rel_iff' := Iff.rfl
+
 /-- Membership in the image of an `A'`-submodule under `submoduleOrderIsoOfAugmentationSMul`
 coincides with membership in the original submodule. -/
 @[simp, grind =] theorem mem_submoduleOrderIsoOfAugmentationSMul_iff {A' : ArtinLocalAlg Λ k}
@@ -201,6 +208,7 @@ coincides with membership in the original submodule. -/
     (hsmul : ∀ (a : A'.obj.left) (x : I), A'.augmentation a • x = a • x)
     (N : Submodule A'.obj.left I) (x : I) :
     x ∈ submoduleOrderIsoOfAugmentationSMul I hsmul N ↔ x ∈ N := Iff.rfl
+
 /-- Membership in the preimage of a `k`-subspace under `submoduleOrderIsoOfAugmentationSMul`
 coincides with membership in the subspace. -/
 @[simp, grind =] theorem mem_submoduleOrderIsoOfAugmentationSMul_symm_iff {A' : ArtinLocalAlg Λ k}
@@ -240,6 +248,7 @@ noncomputable def kerSmallExtensionLinearEquiv {A' A : ArtinLocalAlg Λ k} {f : 
       have hy : y.1 ∈ Ideal.span {t} := htker ▸ y.2
       obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp hy
       exact ⟨A'.augmentation a, (hsmul a tI).trans (Subtype.ext ha)⟩⟩).symm
+
 /-- Inverse evaluation formula for `kerSmallExtensionLinearEquiv`: `c : k` maps to `c • ⟨t, _⟩`. -/
 theorem kerSmallExtensionLinearEquiv_def {A' A : ArtinLocalAlg Λ k} {f : A' ⟶ A}
     (hI : maximalIdeal A'.obj.left * RingHom.ker f.hom.left.hom = ⊥)
@@ -248,6 +257,7 @@ theorem kerSmallExtensionLinearEquiv_def {A' A : ArtinLocalAlg Λ k} {f : A' ⟶
       @SMul.smul k (RingHom.ker f.hom.left.hom)
         (moduleResidueOfMaximalIdealMulEqBot (RingHom.ker f.hom.left.hom) hI).toSMul c
         ⟨t, htker.symm ▸ Ideal.mem_span_singleton_self t⟩ := rfl
+
 /-- The inverse of `kerSmallExtensionLinearEquiv` sends `A'.augmentation a` to `a * t` in `A'`. -/
 @[simp, grind =] theorem kerSmallExtensionLinearEquiv_symm_apply_coe {A' A : ArtinLocalAlg Λ k}
     {f : A' ⟶ A} (hI : maximalIdeal A'.obj.left * RingHom.ker f.hom.left.hom = ⊥)
@@ -331,6 +341,7 @@ theorem isSmallExtension_iff_isAtom_ker {A' A : ArtinLocalAlg Λ k} {f : A' ⟶ 
     (hf : Function.Surjective f.hom.left.hom) :
     IsSmallExtension f ↔ IsAtom (RingHom.ker f.hom.left.hom) :=
   (isSmallExtension_iff_isSimpleModule_ker hf).trans isSimpleModule_iff_isAtom
+
 /-- For a surjective `f : A' ⟶ A`, `IsSmallExtension f ↔ artinLength A' = artinLength A + 1`. -/
 theorem isSmallExtension_iff_artinLength_eq_add_one {A' A : ArtinLocalAlg Λ k} {f : A' ⟶ A}
     (hf : Function.Surjective f.hom.left.hom) :
@@ -354,10 +365,12 @@ theorem isSmallExtension_tfae_of_surjective {A' A : ArtinLocalAlg Λ k} {f : A' 
 theorem IsSmallExtension.isSimpleModule_ker {A' A : ArtinLocalAlg Λ k} {f : A' ⟶ A}
     (hf : IsSmallExtension f) : IsSimpleModule A'.obj.left (RingHom.ker f.hom.left.hom) :=
   (isSmallExtension_iff_isSimpleModule_ker hf.surjective).mp hf
+
 /-- The kernel of any small extension `f : A' ⟶ A` is an atom in `Ideal A'.obj.left`. -/
 theorem IsSmallExtension.isAtom_ker {A' A : ArtinLocalAlg Λ k} {f : A' ⟶ A}
     (hf : IsSmallExtension f) : IsAtom (RingHom.ker f.hom.left.hom) :=
   (isSmallExtension_iff_isAtom_ker hf.surjective).mp hf
+
 /-- Every small extension `f : A' ⟶ A` increments `artinLength` by `1`. -/
 theorem IsSmallExtension.artinLength_eq_add_one {A' A : ArtinLocalAlg Λ k} {f : A' ⟶ A}
     (hf : IsSmallExtension f) : artinLength A' = artinLength A + 1 :=
@@ -431,6 +444,7 @@ private theorem dualSnd_algebraMap (r : Λ) :
   change (algebraMap Λ k[ε] r).snd = 0
   rw [IsScalarTower.algebraMap_apply Λ k k[ε], TrivSqZeroExt.algebraMap_eq_inl,
     TrivSqZeroExt.snd_inl]
+
 private theorem dualSnd_mul (x y : (dualNumbers Λ k).obj.left) :
     TrivSqZeroExt.snd (R := k) (M := k) (x * y) =
       (dualNumbers Λ k).augmentation x * TrivSqZeroExt.snd (R := k) (M := k) y +
@@ -645,6 +659,7 @@ noncomputable def smallExtensionShearIso {A' A : ArtinLocalAlg Λ k}
     (pullbackFst (toResidue A') (toResidue (dualNumbers Λ k))
       (toResidue_surjective (dualNumbers Λ k)))
     (smallExtensionShearSnd f htker htmul) (smallExtensionShearSnd_comp f htker htmul))
+
 /-- Explicit forward morphism of `smallExtensionShearIso`. -/
 theorem smallExtensionShearIso_def {A' A : ArtinLocalAlg Λ k}
     (f : A' ⟶ A) (hf : IsSmallExtension f) {t : A'.obj.left} (ht0 : t ≠ 0)
@@ -655,6 +670,7 @@ theorem smallExtensionShearIso_def {A' A : ArtinLocalAlg Λ k}
         (pullbackFst (toResidue A') (toResidue (dualNumbers Λ k))
           (toResidue_surjective (dualNumbers Λ k)))
         (smallExtensionShearSnd f htker htmul) (smallExtensionShearSnd_comp f htker htmul) := rfl
+
 /-- The shearing isomorphism intertwines the first projections onto `A'`. -/
 @[reassoc (attr := simp), grind =] theorem smallExtensionShearIso_hom_comp_fst
     {A' A : ArtinLocalAlg Λ k} (f : A' ⟶ A) (hf : IsSmallExtension f) {t : A'.obj.left}
@@ -664,6 +680,7 @@ theorem smallExtensionShearIso_def {A' A : ArtinLocalAlg Λ k}
       pullbackFst (toResidue A') (toResidue (dualNumbers Λ k))
         (toResidue_surjective (dualNumbers Λ k)) :=
   (ArtinLocalAlg.isPullback f f hf.surjective).lift_fst _ _ _
+
 /-- Second projection of `smallExtensionShearIso.hom`. -/
 @[reassoc (attr := simp), grind =] theorem smallExtensionShearIso_hom_comp_snd
     {A' A : ArtinLocalAlg Λ k} (f : A' ⟶ A) (hf : IsSmallExtension f) {t : A'.obj.left}
@@ -672,6 +689,7 @@ theorem smallExtensionShearIso_def {A' A : ArtinLocalAlg Λ k}
     (smallExtensionShearIso f hf ht0 htker htmul).hom ≫ pullbackSnd f f hf.surjective =
       smallExtensionShearSnd f htker htmul :=
   (ArtinLocalAlg.isPullback f f hf.surjective).lift_snd _ _ _
+
 /-- Inverse first-projection compatibility of `smallExtensionShearIso`. -/
 @[reassoc (attr := simp), grind =] theorem smallExtensionShearIso_inv_comp_fst
     {A' A : ArtinLocalAlg Λ k} (f : A' ⟶ A) (hf : IsSmallExtension f) {t : A'.obj.left}
@@ -775,12 +793,15 @@ inductive SmallExtensionClosure : MorphismProperty (ArtinLocalAlg Λ k)
   | comp {A'' A' A : ArtinLocalAlg Λ k} {f : A'' ⟶ A'} {g : A' ⟶ A}
       (hf : SmallExtensionClosure f) (hg : SmallExtensionClosure g) :
       SmallExtensionClosure (f ≫ g)
+
 /-- `SmallExtensionClosure` contains all identity morphisms. -/
 instance instContainsIdentitiesSmallExtensionClosure :
     (SmallExtensionClosure (Λ := Λ) (k := k)).ContainsIdentities := ⟨fun A ↦ .of_isIso (𝟙 A)⟩
+
 /-- `SmallExtensionClosure` is closed under categorical composition. -/
 instance instIsStableUnderCompositionSmallExtensionClosure :
     (SmallExtensionClosure (Λ := Λ) (k := k)).IsStableUnderComposition := ⟨fun _ _ ↦ .comp⟩
+
 /-- `SmallExtensionClosure` is multiplicative. -/
 instance instIsMultiplicativeSmallExtensionClosure :
     (SmallExtensionClosure (Λ := Λ) (k := k)).IsMultiplicative where
@@ -805,12 +826,14 @@ def SmallExtensionFactorization.precompIso :
   | _, _, _, _, 0, e, .ofIso e' => .ofIso (e ≪≫ e')
   | _, _, _, _, _ + 1, e, .step (q := q) (h := h) hq tail =>
       (Category.assoc e.hom q h) ▸ .step (IsSmallExtension.of_isIso_comp e.hom hq) tail
+
 /-- Every `SmallExtensionFactorization f n` witnesses `SmallExtensionClosure f`. -/
 theorem SmallExtensionFactorization.toClosure :
     ∀ {A' A : ArtinLocalAlg Λ k} {f : A' ⟶ A} {n : ℕ},
       SmallExtensionFactorization f n → SmallExtensionClosure f
   | _, _, _, 0, .ofIso e => .of_isIso e.hom
   | _, _, _, _ + 1, .step hq tail => .comp (.of_isSmallExtension hq) tail.toClosure
+
 /-- Any `SmallExtensionFactorization f n` gives `(n : ℕ∞) + artinLength A = artinLength A'`. -/
 theorem SmallExtensionFactorization.add_artinLength :
     ∀ {A' A : ArtinLocalAlg Λ k} {f : A' ⟶ A} {n : ℕ},
@@ -915,12 +938,14 @@ variable {Λ : Type u} [CommRing Λ] {k : Type v} [Field k] [Algebra Λ k]
 theorem smallExtensionClosure_toResidue_dualNumbers :
     SmallExtensionClosure (toResidue (dualNumbers Λ k)) :=
   SmallExtensionClosure.of_isSmallExtension isSmallExtension_toResidue_dualNumbers
+
 /-- Negative `[Nontrivial]` witness: the surjective
 augmentation `toResidue (cubeAlg Λ k) : k[X] ⧸ (X ^ 3) ⟶ k` is NOT a single small extension. -/
 theorem not_isSmallExtension_toResidue_cubeAlg :
     ¬ IsSmallExtension (toResidue (cubeAlg Λ k)) := by
   rw [isSmallExtension_iff_artinLength_eq_add_one (toResidue_surjective (cubeAlg Λ k)),
     artinLength_cubeAlg, artinLength_residue]; decide
+
 /-- Active `[Nontrivial]` witness separating `SmallExtensionClosure` from `IsSmallExtension`:
 `toResidue (cubeAlg Λ k)` belongs to `SmallExtensionClosure` yet is not a small extension. -/
 theorem smallExtensionClosure_toResidue_cubeAlg :
@@ -948,6 +973,7 @@ noncomputable def cubeAlgToDualNumbers : cubeAlg Λ k ⟶ dualNumbers Λ k :=
           (cubeAlg Λ k).augmentation (AdjoinRoot.root ((Polynomial.X : k[X]) ^ 3))
         rw [AdjoinRoot.liftAlgHom_root, fst_eps, augmentation_cubeAlg_root]
     exact (DFunLike.congr_fun augmentation_dualNumbers (φk x)).trans (DFunLike.congr_fun heq x)
+
 variable (Λ k) in
 /-- Explicit definition of `cubeAlgToDualNumbers`. -/
 theorem cubeAlgToDualNumbers_def :
@@ -956,6 +982,7 @@ theorem cubeAlgToDualNumbers_def :
         (by rw [eval₂_pow, eval₂_X, pow_succ, pow_two, DualNumber.eps_mul_eps,
           zero_mul])).restrictScalars Λ :=
   homMk'_hom_left_hom (A := cubeAlg Λ k) (B := dualNumbers Λ k) _ _
+
 /-- Surjectivity of `cubeAlgToDualNumbers Λ k`. -/
 theorem cubeAlgToDualNumbers_surjective :
     Function.Surjective (cubeAlgToDualNumbers Λ k).hom.left.hom := fun z ↦ by
@@ -974,12 +1001,14 @@ theorem cubeAlgToDualNumbers_surjective :
     AdjoinRoot.liftAlgHom_root, Algebra.ofId_apply, Algebra.ofId_apply,
     TrivSqZeroExt.algebraMap_eq_inl, TrivSqZeroExt.inl_mul_eq_smul, ← DualNumber.inr_eq_smul_eps,
     TrivSqZeroExt.inl_fst_add_inr_snd_eq]
+
 /-- `cubeAlgToDualNumbers Λ k : k[X] ⧸ (X ^ 3) ⟶ k[ε]` is a small extension in
 `ArtinLocalAlg Λ k`. -/
 theorem isSmallExtension_cubeAlgToDualNumbers :
     IsSmallExtension (cubeAlgToDualNumbers Λ k) := by
   rw [isSmallExtension_iff_artinLength_eq_add_one cubeAlgToDualNumbers_surjective,
     artinLength_cubeAlg, artinLength_dualNumbers]; rfl
+
 /-- Composing `cubeAlgToDualNumbers Λ k` with `toResidue (dualNumbers Λ k)` recovers
 `toResidue (cubeAlg Λ k)`. -/
 @[simp, grind =] theorem cubeAlgToDualNumbers_comp_toResidue :

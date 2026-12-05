@@ -796,9 +796,11 @@ section SharpnessWitness
 private def zmod5A : SL(2, ZMod 5) :=
   ⟨Matrix.of fun i j : Fin 2 ↦ match i, j with
     | 0, 0 => 0 | 0, 1 => 4 | 1, 0 => 1 | 1, 1 => 0, by rw [Matrix.det_fin_two]; decide⟩
+
 private def zmod5B : SL(2, ZMod 5) :=
   ⟨Matrix.of fun i j : Fin 2 ↦ match i, j with
     | 0, 0 => 2 | 0, 1 => 0 | 1, 0 => 0 | 1, 1 => 3, by rw [Matrix.det_fin_two]; decide⟩
+
 private def zmod5C : SL(2, ZMod 5) :=
   ⟨Matrix.of fun i j : Fin 2 ↦ match i, j with
     | 0, 0 => 1 | 0, 1 => 1 | 1, 0 => 2 | 1, 1 => 3, by rw [Matrix.det_fin_two]; decide⟩

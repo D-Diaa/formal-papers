@@ -63,12 +63,15 @@ namespace TopPair
 /-- Definitional unfolding of `filteredSetEInt`. -/
 lemma filteredSetEInt_def {Y : Type*} (X : ℤ → Set Y) (u : EInt) :
     filteredSetEInt X u = WithBotTop.rec ∅ X Set.univ u := rfl
+
 /-- At `⊥`, `filteredSetEInt X` evaluates to `∅`. -/
 @[simp, grind =] lemma filteredSetEInt_bot {Y : Type*} (X : ℤ → Set Y) :
     filteredSetEInt X ⊥ = ∅ := rfl
+
 /-- At an integer `(p : EInt)`, `filteredSetEInt X` evaluates to `X p`. -/
 @[simp, grind =] lemma filteredSetEInt_coe {Y : Type*} (X : ℤ → Set Y) (p : ℤ) :
     filteredSetEInt X (p : EInt) = X p := rfl
+
 /-- At `⊤`, `filteredSetEInt X` evaluates to `Set.univ`. -/
 @[simp, grind =] lemma filteredSetEInt_top {Y : Type*} (X : ℤ → Set Y) :
     filteredSetEInt X ⊤ = Set.univ := rfl
@@ -115,10 +118,13 @@ variable {A : Type u} [Category.{v} A] [Abelian A]
 
 /-- In nonnegative degree `(n : ℤ)`, `HP.extendInt.Hₚ` agrees with `HP.Hₚ n`. -/
 @[simp, grind =] lemma extendInt_Hₚ_natCast (n : ℕ) : HP.extendInt.Hₚ (n : ℤ) = HP.Hₚ n := rfl
+
 /-- In nonnegative degree `(n : ℤ)`, the absolute functor of `HP.extendInt` agrees with `HP.H n`. -/
 @[simp, grind =] lemma extendInt_H_natCast (n : ℕ) : HP.extendInt.H (n : ℤ) = HP.H n := rfl
+
 /-- In nonnegative degree `(n : ℤ)`, `HP.extendInt.iso` agrees with `HP.iso n`. -/
 @[simp] lemma extendInt_iso_natCast (n : ℕ) : HP.extendInt.iso (n : ℤ) = HP.iso n := rfl
+
 /-- In nonnegative degrees `(i : ℤ)` and `(j : ℤ)`, `HP.extendInt.δ` agrees with `HP.δ i j`. -/
 @[simp, grind =] lemma extendInt_δ_natCast (i j : ℕ) :
     HP.extendInt.δ (i : ℤ) (j : ℤ) = HP.δ i j := rfl
@@ -127,6 +133,7 @@ variable {A : Type u} [Category.{v} A] [Abelian A]
 lemma isZero_extendInt_Hₚ_of_neg {m : ℤ} (hm : m < 0) (P : TopPair.{w}) :
     IsZero ((HP.extendInt.Hₚ m).obj P) := by
   cases m with | ofNat _ => lia | negSucc _ => exact isZero_zero A
+
 /-- Absolute homology of `HP.extendInt` vanishes in every negative degree `m < 0`. -/
 lemma isZero_extendInt_H_of_neg {m : ℤ} (hm : m < 0) (Y : TopCat.{w}) :
     IsZero ((HP.extendInt.H m).obj Y) := by
@@ -210,6 +217,7 @@ instance instIsExtraordinaryEilenbergSteenrodExtendInt [HP.IsExtraordinaryEilenb
 @[simp, grind =] lemma extendIntMap_homₚ_natCast
     {HP' : HomologyPretheory.{w} A (ComplexShape.down ℕ)} (Φ : HP ⟶ HP') (n : ℕ) :
     (HP.extendIntMap Φ).homₚ (n : ℤ) = Φ.homₚ n := rfl
+
 /-- On nonnegative degree `(n : ℤ)`, the absolute component of `HP.extendIntMap Φ` is `Φ.hom n`. -/
 @[simp, grind =] lemma extendIntMap_hom_natCast
     {HP' : HomologyPretheory.{w} A (ComplexShape.down ℕ)} (Φ : HP ⟶ HP') (n : ℕ) :
@@ -371,6 +379,7 @@ private lemma innerToTotal_app_filtered (hX : Monotone X) (D : ComposableArrows 
     innerToTotal.app ((filteredTripleFunctor hX).obj D) =
       (filteredPairFunctor hX).map ((mapFunctorArrows EInt 0 1 0 2 2).app D) := by
   ext _ : 2 <;> exact Subtype.ext rfl
+
 private lemma totalToOuter_app_filtered (hX : Monotone X) (D : ComposableArrows EInt 2) :
     totalToOuter.app ((filteredTripleFunctor hX).obj D) =
       (filteredPairFunctor hX).map ((mapFunctorArrows EInt 0 2 1 2 2).app D) := by
@@ -751,6 +760,7 @@ private lemma isIso_tripleδ_of_contractible_total {A : Type u} [Category.{v} A]
 
 private def diskOneNegPt : TopCat.diskBoundary.{w} 1 :=
   ULift.up ⟨EuclideanSpace.single 0 (-1), by simp⟩
+
 private def diskOnePosPt : TopCat.diskBoundary.{w} 1 :=
   ULift.up ⟨EuclideanSpace.single 0 1, by simp⟩
 

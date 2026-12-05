@@ -144,8 +144,10 @@ the supremum of $d_{\mathrm{e}}(f(x), f(y)) / d_{\mathrm{e}}(x, y)$ over all pai
 $d_{\mathrm{e}}(x, y) \ne 0$. -/
 noncomputable def eLipschitzConst (f : X → Y) : ℝ≥0∞ :=
   ⨆ (x : X) (y : X) (_ : edist x y ≠ 0), edist (f x) (f y) / edist x y
+
 lemma eLipschitzConst_def (f : X → Y) :
     eLipschitzConst f = ⨆ (x : X) (y : X) (_ : edist x y ≠ 0), edist (f x) (f y) / edist x y := rfl
+
 lemma le_eLipschitzConst_of_edist_ne_zero (f : X → Y) {x y : X} (hxy : edist x y ≠ 0) :
     edist (f x) (f y) / edist x y ≤ eLipschitzConst f :=
   le_iSup_of_le x <| le_iSup_of_le y <| le_iSup_of_le hxy le_rfl
@@ -302,14 +304,18 @@ function system* (or *bounded map family*) if every branch `ψ θ` is continuous
 def IsBoundedIFS (ψ : Θ → X → X) : Prop :=
   (∀ θ : Θ, Continuous (ψ θ)) ∧
     ∀ A : Set X, Bornology.IsBounded A → Bornology.IsBounded (⋃ θ : Θ, ψ θ '' A)
+
 lemma isBoundedIFS_def (ψ : Θ → X → X) :
     IsBoundedIFS ψ = ((∀ θ : Θ, Continuous (ψ θ)) ∧
       ∀ A : Set X, Bornology.IsBounded A → Bornology.IsBounded (⋃ θ : Θ, ψ θ '' A)) := rfl
+
 @[simp, grind =] lemma isBoundedIFS_iff {ψ : Θ → X → X} :
     IsBoundedIFS ψ ↔ (∀ θ : Θ, Continuous (ψ θ)) ∧
       ∀ A : Set X, Bornology.IsBounded A → Bornology.IsBounded (⋃ θ : Θ, ψ θ '' A) := Iff.rfl
+
 lemma IsBoundedIFS.continuous {ψ : Θ → X → X} (hψ : IsBoundedIFS ψ) (θ : Θ) :
     Continuous (ψ θ) := hψ.1 θ
+
 lemma IsBoundedIFS.isBounded_iUnion_image {ψ : Θ → X → X} (hψ : IsBoundedIFS ψ) {A : Set X}
     (hA : Bornology.IsBounded A) : Bornology.IsBounded (⋃ θ : Θ, ψ θ '' A) := hψ.2 A hA
 
@@ -363,6 +369,7 @@ def closedBoundedHutchinsonOp (ψ : Θ → X → X) (hψ : IsBoundedIFS ψ)
       ⟨((A.nonempty.image (ψ θ₀)).mono
           (subset_iUnion (fun θ ↦ ψ θ '' (A : Set X)) θ₀)).closure,
         isClosed_closure, (hψ.isBounded_iUnion_image A.isBounded).closure⟩
+
 lemma closedBoundedHutchinsonOp_def (ψ : Θ → X → X) (hψ : IsBoundedIFS ψ) (A : ClosedBoundeds X) :
     closedBoundedHutchinsonOp ψ hψ A =
       ⟨closure (⋃ θ : Θ, ψ θ '' (A : Set X)),
@@ -371,12 +378,15 @@ lemma closedBoundedHutchinsonOp_def (ψ : Θ → X → X) (hψ : IsBoundedIFS ψ
           ⟨((A.nonempty.image (ψ θ₀)).mono
               (subset_iUnion (fun θ ↦ ψ θ '' (A : Set X)) θ₀)).closure,
             isClosed_closure, (hψ.isBounded_iUnion_image A.isBounded).closure⟩⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_closedBoundedHutchinsonOp (ψ : Θ → X → X)
     (hψ : IsBoundedIFS ψ) (A : ClosedBoundeds X) :
     (closedBoundedHutchinsonOp ψ hψ A : Set X) = closure (⋃ θ : Θ, ψ θ '' (A : Set X)) := rfl
+
 @[grind =] lemma mem_closedBoundedHutchinsonOp_iff {ψ : Θ → X → X} {hψ : IsBoundedIFS ψ}
     {A : ClosedBoundeds X} {x : X} :
     x ∈ closedBoundedHutchinsonOp ψ hψ A ↔ x ∈ closure (⋃ θ : Θ, ψ θ '' (A : Set X)) := Iff.rfl
+
 lemma image_subset_closedBoundedHutchinsonOp (ψ : Θ → X → X) (hψ : IsBoundedIFS ψ)
     (A : ClosedBoundeds X) (θ : Θ) :
     ψ θ '' (A : Set X) ⊆ (closedBoundedHutchinsonOp ψ hψ A : Set X) :=
@@ -386,10 +396,12 @@ lemma image_subset_closedBoundedHutchinsonOp (ψ : Θ → X → X) (hψ : IsBoun
 theorem mono_closedBoundedHutchinsonOp (ψ : Θ → X → X) (hψ : IsBoundedIFS ψ) :
     Monotone (closedBoundedHutchinsonOp ψ hψ) :=
   fun _ _ hAB ↦ closure_mono (iUnion_mono fun _ ↦ image_mono hAB)
+
 lemma closedBoundedHutchinsonOp_mono {ψ : Θ → X → X} {hψ : IsBoundedIFS ψ}
     {A B : ClosedBoundeds X} (hAB : A ≤ B) :
     closedBoundedHutchinsonOp ψ hψ A ≤ closedBoundedHutchinsonOp ψ hψ B :=
   mono_closedBoundedHutchinsonOp ψ hψ hAB
+
 lemma closedBoundedHutchinsonOp_le_of_mapsTo {ψ : Θ → X → X} {hψ : IsBoundedIFS ψ}
     {B : ClosedBoundeds X} (hB : ∀ θ : Θ, MapsTo (ψ θ) (B : Set X) (B : Set X)) :
     closedBoundedHutchinsonOp ψ hψ B ≤ B :=
@@ -481,6 +493,7 @@ function system `ψ : Θ → X → X` with contraction factor `r < 1` on a nonem
 noncomputable def iifsAttractor {r : ℝ≥0} {ψ : Θ → X → X}
     (hψ : IsBoundedIFS ψ) (hr : IsHyperbolicIFSWith r ψ) : ClosedBoundeds X :=
   (existsUnique_fixedPoint_closedBoundedHutchinsonOp hψ hr).choose
+
 lemma iifsAttractor_def {r : ℝ≥0} {ψ : Θ → X → X}
     (hψ : IsBoundedIFS ψ) (hr : IsHyperbolicIFSWith r ψ) :
     iifsAttractor hψ hr = (existsUnique_fixedPoint_closedBoundedHutchinsonOp hψ hr).choose := rfl
@@ -489,6 +502,7 @@ lemma iifsAttractor_def {r : ℝ≥0} {ψ : Θ → X → X}
 noncomputable def IsHyperbolicIFS.iifsAttractor {ψ : Θ → X → X}
     (hw : IsHyperbolicIFS ψ) (hψ : IsBoundedIFS ψ) : ClosedBoundeds X :=
   Dynamics.iifsAttractor hψ hw.choose_spec
+
 lemma IsHyperbolicIFS.iifsAttractor_def {ψ : Θ → X → X}
     (hw : IsHyperbolicIFS ψ) (hψ : IsBoundedIFS ψ) :
     hw.iifsAttractor hψ = Dynamics.iifsAttractor hψ hw.choose_spec := rfl
@@ -518,6 +532,7 @@ theorem iifsAttractor_eq {r : ℝ≥0} {ψ : Θ → X → X}
     iifsAttractor hψ hr = hr.isHyperbolicIFS.iifsAttractor hψ :=
   eq_iifsAttractor_of_fixed hψ hr.isHyperbolicIFS.choose_spec
     (closedBoundedHutchinsonOp_iifsAttractor hψ hr)
+
 @[simp, grind =] lemma IsHyperbolicIFS.closedBoundedHutchinsonOp_iifsAttractor {ψ : Θ → X → X}
     (hw : IsHyperbolicIFS ψ) (hψ : IsBoundedIFS ψ) :
     closedBoundedHutchinsonOp ψ hψ (hw.iifsAttractor hψ) = hw.iifsAttractor hψ :=
@@ -577,22 +592,28 @@ def IsMatkowskiFunctionSystem (φ : ℝ → ℝ) (f : ℱ → (Fin m → X) → 
   IsUniformMultiPhiContraction φ f ∧
     ∀ K : Fin m → NonemptyCompacts X,
       IsCompact (closure (Set.multiStepHutchinsonOp f (fun i ↦ (K i : Set X))))
+
 lemma isMatkowskiFunctionSystem_def (φ : ℝ → ℝ) (f : ℱ → (Fin m → X) → X) :
     IsMatkowskiFunctionSystem φ f = (IsUniformMultiPhiContraction φ f ∧
       ∀ K : Fin m → NonemptyCompacts X,
         IsCompact (closure (Set.multiStepHutchinsonOp f (fun i ↦ (K i : Set X))))) := rfl
+
 @[simp, grind =] lemma isMatkowskiFunctionSystem_iff {φ : ℝ → ℝ} {f : ℱ → (Fin m → X) → X} :
     IsMatkowskiFunctionSystem φ f ↔ IsUniformMultiPhiContraction φ f ∧
       ∀ K : Fin m → NonemptyCompacts X,
         IsCompact (closure (Set.multiStepHutchinsonOp f (fun i ↦ (K i : Set X)))) := Iff.rfl
+
 lemma IsMatkowskiFunctionSystem.isUniformMultiPhiContraction {φ : ℝ → ℝ}
     {f : ℱ → (Fin m → X) → X} (hf : IsMatkowskiFunctionSystem φ f) :
     IsUniformMultiPhiContraction φ f := hf.1
+
 lemma IsMatkowskiFunctionSystem.isComparisonFunction {φ : ℝ → ℝ}
     {f : ℱ → (Fin m → X) → X} (hf : IsMatkowskiFunctionSystem φ f) :
     IsComparisonFunction φ := hf.1.isComparisonFunction
+
 lemma IsMatkowskiFunctionSystem.continuous {φ : ℝ → ℝ} {f : ℱ → (Fin m → X) → X}
     (hf : IsMatkowskiFunctionSystem φ f) (F : ℱ) : Continuous (f F) := hf.1.continuous F
+
 lemma IsMatkowskiFunctionSystem.isCompact_closure {φ : ℝ → ℝ} {f : ℱ → (Fin m → X) → X}
     (hf : IsMatkowskiFunctionSystem φ f) (K : Fin m → NonemptyCompacts X) :
     IsCompact (closure (Set.multiStepHutchinsonOp f (fun i ↦ (K i : Set X)))) := hf.2 K
@@ -620,6 +641,7 @@ def matkowskiHutchinsonOp [Nonempty ℱ] {φ : ℝ → ℝ} {f : ℱ → (Fin m 
     let ⟨F₀⟩ := ‹Nonempty ℱ›
     (((Set.univ_pi_nonempty_iff.mpr fun i ↦ (K i).nonempty).image (f F₀)).mono
       (Set.image_pi_subset_multiStepHutchinsonOp f (fun i ↦ (K i : Set X)) F₀)).closure
+
 lemma matkowskiHutchinsonOp_def [Nonempty ℱ] {φ : ℝ → ℝ} {f : ℱ → (Fin m → X) → X}
     (hf : IsMatkowskiFunctionSystem φ f) (K : Fin m → NonemptyCompacts X) :
     matkowskiHutchinsonOp hf K =
@@ -627,15 +649,18 @@ lemma matkowskiHutchinsonOp_def [Nonempty ℱ] {φ : ℝ → ℝ} {f : ℱ → (
         let ⟨F₀⟩ := ‹Nonempty ℱ›
         (((Set.univ_pi_nonempty_iff.mpr fun i ↦ (K i).nonempty).image (f F₀)).mono
           (Set.image_pi_subset_multiStepHutchinsonOp f (fun i ↦ (K i : Set X)) F₀)).closure⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_matkowskiHutchinsonOp [Nonempty ℱ] {φ : ℝ → ℝ}
     {f : ℱ → (Fin m → X) → X} (hf : IsMatkowskiFunctionSystem φ f)
     (K : Fin m → NonemptyCompacts X) :
     (matkowskiHutchinsonOp hf K : Set X) =
       closure (Set.multiStepHutchinsonOp f (fun i ↦ (K i : Set X))) := rfl
+
 @[grind =] lemma mem_matkowskiHutchinsonOp_iff [Nonempty ℱ] {φ : ℝ → ℝ} {f : ℱ → (Fin m → X) → X}
     {hf : IsMatkowskiFunctionSystem φ f} {K : Fin m → NonemptyCompacts X} {x : X} :
     x ∈ matkowskiHutchinsonOp hf K ↔
       x ∈ closure (Set.multiStepHutchinsonOp f (fun i ↦ (K i : Set X))) := Iff.rfl
+
 lemma matkowskiHutchinsonOp_mono [Nonempty ℱ] {φ : ℝ → ℝ} {f : ℱ → (Fin m → X) → X}
     (hf : IsMatkowskiFunctionSystem φ f) {K L : Fin m → NonemptyCompacts X}
     (hKL : ∀ i : Fin m, K i ≤ L i) : matkowskiHutchinsonOp hf K ≤ matkowskiHutchinsonOp hf L :=
@@ -684,6 +709,7 @@ system `hf : IsMatkowskiFunctionSystem φ f` on a nonempty complete metric space
 noncomputable def matkowskiSystemAttractor {φ : ℝ → ℝ} {f : ℱ → (Fin m → X) → X}
     (hf : IsMatkowskiFunctionSystem φ f) : NonemptyCompacts X :=
   (isMultiStepPhiContraction_matkowskiHutchinsonOp hf).fixedPoint
+
 lemma matkowskiSystemAttractor_def {φ : ℝ → ℝ} {f : ℱ → (Fin m → X) → X}
     (hf : IsMatkowskiFunctionSystem φ f) :
     matkowskiSystemAttractor hf =
@@ -750,8 +776,10 @@ K_k\}$ associated with a bounded sequence of nonempty compact subsets
 `K : ℕ →ᵇ NonemptyCompacts X`. -/
 def infProdBoundedSeq (K : ℕ →ᵇ NonemptyCompacts X) : Set (ℕ →ᵇ X) :=
   {x : ℕ →ᵇ X | ∀ k : ℕ, x k ∈ K k}
+
 lemma infProdBoundedSeq_def (K : ℕ →ᵇ NonemptyCompacts X) :
     infProdBoundedSeq K = {x : ℕ →ᵇ X | ∀ k : ℕ, x k ∈ K k} := rfl
+
 @[simp, grind =] lemma mem_infProdBoundedSeq_iff {K : ℕ →ᵇ NonemptyCompacts X} {x : ℕ →ᵇ X} :
     x ∈ infProdBoundedSeq K ↔ ∀ k : ℕ, x k ∈ K k := Iff.rfl
 
@@ -779,8 +807,10 @@ noncomputable def mkOfMemCompacts (K : ℕ →ᵇ NonemptyCompacts X) (g : ℕ �
   let h := isBounded_range_iff.mp ((isBounded_iUnion_coe_boundedCompacts K).subset
     (by rintro _ ⟨k, rfl⟩; exact mem_iUnion.mpr ⟨k, hg k⟩))
   BoundedContinuousFunction.mkOfDiscrete g h.choose h.choose_spec
+
 @[simp, grind =] lemma mkOfMemCompacts_apply (K : ℕ →ᵇ NonemptyCompacts X) (g : ℕ → X)
     (hg : ∀ k : ℕ, g k ∈ K k) (k : ℕ) : mkOfMemCompacts K g hg k = g k := rfl
+
 lemma mkOfMemCompacts_mem_infProdBoundedSeq (K : ℕ →ᵇ NonemptyCompacts X) (g : ℕ → X)
     (hg : ∀ k : ℕ, g k ∈ K k) : mkOfMemCompacts K g hg ∈ infProdBoundedSeq K := hg
 
@@ -831,10 +861,13 @@ theorem hausdorffDist_infProdBoundedSeq_le (K L : ℕ →ᵇ NonemptyCompacts X)
 /-- The constant bounded sequence `k ↦ A` in `ℕ →ᵇ NonemptyCompacts X`. -/
 noncomputable def constBoundedCompacts (A : NonemptyCompacts X) : ℕ →ᵇ NonemptyCompacts X :=
   BoundedContinuousFunction.const ℕ A
+
 lemma constBoundedCompacts_def (A : NonemptyCompacts X) :
     constBoundedCompacts A = BoundedContinuousFunction.const ℕ A := rfl
+
 @[simp, grind =] lemma constBoundedCompacts_apply (A : NonemptyCompacts X) (k : ℕ) :
     constBoundedCompacts A k = A := rfl
+
 @[simp] lemma infProdBoundedSeq_constBoundedCompacts (A : NonemptyCompacts X) :
     infProdBoundedSeq (constBoundedCompacts A) = {x : ℕ →ᵇ X | ∀ k : ℕ, x k ∈ A} := rfl
 
@@ -863,20 +896,26 @@ system ($\mathrm{GIFS}_\infty$) with contraction factor `r`* (Secelean, Maślank
 def IsInfOrderGIFSWith (r : ℝ≥0) (f : ι → (ℕ →ᵇ X) → X) : Prop :=
   r < 1 ∧ (∀ j : ι, LipschitzWith r (f j)) ∧
     ∀ (K : ℕ →ᵇ NonemptyCompacts X) (j : ι), IsCompact (closure (f j '' infProdBoundedSeq K))
+
 lemma isInfOrderGIFSWith_def (r : ℝ≥0) (f : ι → (ℕ →ᵇ X) → X) :
     IsInfOrderGIFSWith r f = (r < 1 ∧ (∀ j : ι, LipschitzWith r (f j)) ∧
       ∀ (K : ℕ →ᵇ NonemptyCompacts X) (j : ι),
         IsCompact (closure (f j '' infProdBoundedSeq K))) := rfl
+
 @[simp, grind =] lemma isInfOrderGIFSWith_iff {r : ℝ≥0} {f : ι → (ℕ →ᵇ X) → X} :
     IsInfOrderGIFSWith r f ↔ r < 1 ∧ (∀ j : ι, LipschitzWith r (f j)) ∧
       ∀ (K : ℕ →ᵇ NonemptyCompacts X) (j : ι),
         IsCompact (closure (f j '' infProdBoundedSeq K)) := Iff.rfl
+
 lemma IsInfOrderGIFSWith.lt_one {r : ℝ≥0} {f : ι → (ℕ →ᵇ X) → X}
     (hf : IsInfOrderGIFSWith r f) : r < 1 := hf.1
+
 lemma IsInfOrderGIFSWith.lipschitzWith {r : ℝ≥0} {f : ι → (ℕ →ᵇ X) → X}
     (hf : IsInfOrderGIFSWith r f) (j : ι) : LipschitzWith r (f j) := hf.2.1 j
+
 lemma IsInfOrderGIFSWith.continuous {r : ℝ≥0} {f : ι → (ℕ →ᵇ X) → X}
     (hf : IsInfOrderGIFSWith r f) (j : ι) : Continuous (f j) := (hf.lipschitzWith j).continuous
+
 lemma IsInfOrderGIFSWith.isCompact_closure {r : ℝ≥0} {f : ι → (ℕ →ᵇ X) → X}
     (hf : IsInfOrderGIFSWith r f) (K : ℕ →ᵇ NonemptyCompacts X) (j : ι) :
     IsCompact (closure (f j '' infProdBoundedSeq K)) := hf.2.2 K j
@@ -885,12 +924,16 @@ lemma IsInfOrderGIFSWith.isCompact_closure {r : ℝ≥0} {f : ι → (ℕ →ᵇ
 system* ($\mathrm{GIFS}_\infty$) if it satisfies `Dynamics.IsInfOrderGIFSWith r f` for some
 contraction factor `r < 1`. -/
 def IsInfOrderGIFS (f : ι → (ℕ →ᵇ X) → X) : Prop := ∃ r : ℝ≥0, IsInfOrderGIFSWith r f
+
 lemma isInfOrderGIFS_def (f : ι → (ℕ →ᵇ X) → X) :
     IsInfOrderGIFS f = ∃ r : ℝ≥0, IsInfOrderGIFSWith r f := rfl
+
 @[simp, grind =] lemma isInfOrderGIFS_iff {f : ι → (ℕ →ᵇ X) → X} :
     IsInfOrderGIFS f ↔ ∃ r : ℝ≥0, IsInfOrderGIFSWith r f := Iff.rfl
+
 lemma IsInfOrderGIFSWith.isInfOrderGIFS {r : ℝ≥0} {f : ι → (ℕ →ᵇ X) → X}
     (hf : IsInfOrderGIFSWith r f) : IsInfOrderGIFS f := ⟨r, hf⟩
+
 lemma IsInfOrderGIFS.isCompact_closure {f : ι → (ℕ →ᵇ X) → X}
     (hf : IsInfOrderGIFS f) (K : ℕ →ᵇ NonemptyCompacts X) (j : ι) :
     IsCompact (closure (f j '' infProdBoundedSeq K)) := hf.choose_spec.isCompact_closure K j
@@ -916,6 +959,7 @@ noncomputable def infOrderDiagOp (f : ι → (ℕ →ᵇ X) → X)
     let ⟨j₀⟩ := ‹Nonempty ι›
     (((infProdBoundedSeq_nonempty (constBoundedCompacts A)).image (f j₀)).closure).mono
       (subset_iUnion (fun j ↦ closure (f j '' infProdBoundedSeq (constBoundedCompacts A))) j₀)
+
 lemma infOrderDiagOp_def (f : ι → (ℕ →ᵇ X) → X)
     (hcomp : ∀ (K : ℕ →ᵇ NonemptyCompacts X) (j : ι),
       IsCompact (closure (f j '' infProdBoundedSeq K)))
@@ -927,12 +971,14 @@ lemma infOrderDiagOp_def (f : ι → (ℕ →ᵇ X) → X)
         (((infProdBoundedSeq_nonempty (constBoundedCompacts A)).image (f j₀)).closure).mono
           (subset_iUnion
             (fun j ↦ closure (f j '' infProdBoundedSeq (constBoundedCompacts A))) j₀)⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_infOrderDiagOp (f : ι → (ℕ →ᵇ X) → X)
     (hcomp : ∀ (K : ℕ →ᵇ NonemptyCompacts X) (j : ι),
       IsCompact (closure (f j '' infProdBoundedSeq K)))
     (A : NonemptyCompacts X) :
     (infOrderDiagOp f hcomp A : Set X) =
       ⋃ j : ι, closure (f j '' infProdBoundedSeq (constBoundedCompacts A)) := rfl
+
 @[grind =] lemma mem_infOrderDiagOp_iff {f : ι → (ℕ →ᵇ X) → X}
     {hcomp : ∀ (K : ℕ →ᵇ NonemptyCompacts X) (j : ι),
       IsCompact (closure (f j '' infProdBoundedSeq K))}
@@ -940,6 +986,7 @@ lemma infOrderDiagOp_def (f : ι → (ℕ →ᵇ X) → X)
     x ∈ infOrderDiagOp f hcomp A ↔
       ∃ j : ι, x ∈ closure (f j '' infProdBoundedSeq (constBoundedCompacts A)) := by
   simp [← SetLike.mem_coe]
+
 lemma infOrderDiagOp_mono (f : ι → (ℕ →ᵇ X) → X)
     (hcomp : ∀ (K : ℕ →ᵇ NonemptyCompacts X) (j : ι),
       IsCompact (closure (f j '' infProdBoundedSeq K)))
@@ -989,6 +1036,7 @@ noncomputable def infOrderAttractor {r : ℝ≥0} {f : ι → (ℕ →ᵇ X) →
     (hf : IsInfOrderGIFSWith r f) : NonemptyCompacts X :=
   ContractingWith.fixedPoint (infOrderDiagOp f hf.isCompact_closure)
     (contractingWith_infOrderDiagOp hf)
+
 lemma infOrderAttractor_def {r : ℝ≥0} {f : ι → (ℕ →ᵇ X) → X} (hf : IsInfOrderGIFSWith r f) :
     infOrderAttractor hf = ContractingWith.fixedPoint (infOrderDiagOp f hf.isCompact_closure)
       (contractingWith_infOrderDiagOp hf) := rfl
@@ -1055,8 +1103,10 @@ open scoped NNReal Topology BoundedContinuousFunction
 /-- Countable harmonic infinite iterated function system on $\mathbb{R}$ defined by
 $\psi_n(x) = \frac{1}{2}x + \frac{1}{n + 1}$ for $n \in \mathbb{N}$. -/
 noncomputable def harmonicHalfIIFS (n : ℕ) (x : ℝ) : ℝ := x / 2 + 1 / ((n : ℝ) + 1)
+
 lemma harmonicHalfIIFS_def :
     harmonicHalfIIFS = fun (n : ℕ) (x : ℝ) ↦ x / 2 + 1 / ((n : ℝ) + 1) := rfl
+
 @[simp, grind =] lemma harmonicHalfIIFS_apply (n : ℕ) (x : ℝ) :
     harmonicHalfIIFS n x = x / 2 + 1 / ((n : ℝ) + 1) := rfl
 
@@ -1100,7 +1150,9 @@ theorem not_isClosed_iUnion_harmonicHalfIIFS_zero :
 /-- Non-bounded countable contraction family on $\mathbb{R}$ defined by
 $\tilde{\psi}_n(x) = \frac{1}{2}x + n$ for $n \in \mathbb{N}$. -/
 noncomputable def unboundedShiftIFS (n : ℕ) (x : ℝ) : ℝ := x / 2 + (n : ℝ)
+
 lemma unboundedShiftIFS_def : unboundedShiftIFS = fun (n : ℕ) (x : ℝ) ↦ x / 2 + (n : ℝ) := rfl
+
 @[simp, grind =] lemma unboundedShiftIFS_apply (n : ℕ) (x : ℝ) :
     unboundedShiftIFS n x = x / 2 + (n : ℝ) := rfl
 
@@ -1128,8 +1180,10 @@ $h_n(u_0, u_1) = \max\bigl(\frac{|u_0|}{|u_0|+1}, \frac{|u_1|}{|u_1|+1}\bigr) + 
 -/
 noncomputable def nonlinearCountableMatkowskiSystem (n : ℕ) (u : Fin 2 → ℝ) : ℝ :=
   absDivMultiStepMap u + 1 / ((n : ℝ) + 1)
+
 lemma nonlinearCountableMatkowskiSystem_def : nonlinearCountableMatkowskiSystem =
     fun (n : ℕ) (u : Fin 2 → ℝ) ↦ absDivMultiStepMap u + 1 / ((n : ℝ) + 1) := rfl
+
 @[simp, grind =] lemma nonlinearCountableMatkowskiSystem_apply (n : ℕ) (u : Fin 2 → ℝ) :
     nonlinearCountableMatkowskiSystem n u = absDivMultiStepMap u + 1 / ((n : ℝ) + 1) := rfl
 
@@ -1162,8 +1216,10 @@ theorem isMatkowskiFunctionSystem_nonlinearCountableMatkowskiSystem :
 $f_j(x) = \frac{1}{3} x_0 + \frac{1}{3} x_1 + \frac{j}{3}$ for $j \in \mathrm{Fin}\,2$. -/
 noncomputable def cantorInfOrderGIFS (j : Fin 2) (x : ℕ →ᵇ ℝ) : ℝ :=
   x 0 / 3 + x 1 / 3 + (j : ℝ) / 3
+
 lemma cantorInfOrderGIFS_def :
     cantorInfOrderGIFS = fun (j : Fin 2) (x : ℕ →ᵇ ℝ) ↦ x 0 / 3 + x 1 / 3 + (j : ℝ) / 3 := rfl
+
 @[simp, grind =] lemma cantorInfOrderGIFS_apply (j : Fin 2) (x : ℕ →ᵇ ℝ) :
     cantorInfOrderGIFS j x = x 0 / 3 + x 1 / 3 + (j : ℝ) / 3 := rfl
 

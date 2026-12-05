@@ -45,25 +45,33 @@ open PaperLib.MeasureTheory
 
 section Helpers
 private noncomputable def clampToIcc (a b t : ℝ) : ℝ := max a (min b t)
+
 private lemma continuous_clampToIcc (a b : ℝ) : Continuous (clampToIcc a b) :=
   continuous_const.max (continuous_const.min continuous_id)
+
 private lemma clampToIcc_mem_Icc {a b : ℝ} (hab : a ≤ b) (t : ℝ) : clampToIcc a b t ∈ Icc a b :=
   ⟨le_max_left _ _, max_le hab (min_le_left _ _)⟩
+
 private lemma clampToIcc_eq_self {a b t : ℝ} (ht : t ∈ Icc a b) : clampToIcc a b t = t := by
   dsimp only [clampToIcc]; rw [min_eq_right ht.2, max_eq_right ht.1]
+
 private lemma clampToIcc_eq_right {a b t : ℝ} (hab : a ≤ b) (hbt : b ≤ t) :
     clampToIcc a b t = b := by
   dsimp only [clampToIcc]; rw [min_eq_left hbt, max_eq_right hab]
+
 private noncomputable def extendBCF {E : Type*} [NormedAddCommGroup E] {a b : ℝ} (hab : a ≤ b)
     (φ : BoundedContinuousFunction (Icc a b) E) (t : ℝ) : E :=
   φ ⟨clampToIcc a b t, clampToIcc_mem_Icc hab t⟩
+
 private lemma continuous_extendBCF {E : Type*} [NormedAddCommGroup E] {a b : ℝ} (hab : a ≤ b)
     (φ : BoundedContinuousFunction (Icc a b) E) : Continuous (extendBCF hab φ) :=
   φ.continuous.comp ((continuous_clampToIcc a b).subtype_mk _)
+
 private lemma extendBCF_eq_of_mem {E : Type*} [NormedAddCommGroup E] {a b : ℝ} (hab : a ≤ b)
     (φ : BoundedContinuousFunction (Icc a b) E) {t : ℝ} (ht : t ∈ Icc a b) :
     extendBCF hab φ t = φ ⟨t, ht⟩ :=
   congrArg φ (Subtype.ext (clampToIcc_eq_self ht))
+
 private lemma isClosed_closedBall_bcf {E : Type*} [NormedAddCommGroup E] {a b : ℝ} (z : E) (r : ℝ) :
     IsClosed {φ : BoundedContinuousFunction (Icc a b) E | ∀ t, φ t ∈ Metric.closedBall z r} := by
   rw [show {φ : BoundedContinuousFunction (Icc a b) E | ∀ t, φ t ∈ Metric.closedBall z r} =
@@ -71,10 +79,12 @@ private lemma isClosed_closedBall_bcf {E : Type*} [NormedAddCommGroup E] {a b : 
         Metric.closedBall z r by ext φ; simp]
   exact isClosed_iInter fun t ↦ Metric.isClosed_closedBall.preimage (Metric.continuous_iff.mpr
     fun φ ε hε ↦ ⟨ε, hε, fun ψ hψ ↦ (BoundedContinuousFunction.dist_coe_le_dist t).trans_lt hψ⟩)
+
 private lemma completeSpace_closedBall_bcf {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
     {a b : ℝ} (z : E) (r : ℝ) :
     CompleteSpace {φ : BoundedContinuousFunction (Icc a b) E | ∀ t, φ t ∈ Metric.closedBall z r} :=
   (isClosed_closedBall_bcf z r).completeSpace_coe
+
 private lemma norm_riemannLiouvilleIntegral_sub_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {m a t₁ t₂ M : ℝ} {g : ℝ → E}
     (hm0 : 0 < m) (hm1 : m ≤ 1) (hat₁ : a ≤ t₁) (ht₁t₂ : t₁ ≤ t₂) (hM_nn : 0 ≤ M)
@@ -705,6 +715,7 @@ private lemma exists_isCaputoIVPSolOn_step_extend
       dsimp only [hist]; rw [hsplit_g, hsplit_of hFx_cont]; abel_nf
   exact ⟨x, isCaputoIVPSolOn_of_volterra hm0 hm1 (ht₀T₁.trans hT₁T₂.le) hFx_cont hvolt,
     hx_eq_prev, hx_ball⟩
+
 private lemma min_add_succ_mul_sub_le {B t₀ δ : ℝ} (hδ : 0 < δ) (k : ℕ)
     (hlt : min B (t₀ + (k : ℝ) * δ) < min B (t₀ + ((k + 1 : ℕ) : ℝ) * δ)) :
     min B (t₀ + ((k + 1 : ℕ) : ℝ) * δ) - min B (t₀ + (k : ℝ) * δ) ≤ δ := by
@@ -810,13 +821,16 @@ theorem existsUnique_isCaputoIVPSolOn_of_lipschitz
     eqOn_of_isCaputoIVPSolOn_of_locallyLipschitzOn hm0 hm1 hF_cont
       (fun z _ ↦ ⟨1, zero_lt_one, L, subset_univ _, fun t ht ↦ (hF_lip t ht).lipschitzOnWith⟩)
       (hmin_eq ▸ hx_sol) hy_sol (fun _ _ ↦ mem_univ _) (fun _ _ ↦ mem_univ _)⟩
+
 private noncomputable def glueIVPSeq {E : Type*} (xseq : ℕ → ℝ → E) (t₀ t : ℝ) : E :=
   xseq (Nat.floor (max 0 (t - t₀))) t
+
 private lemma mem_Icc_glue_floor {t₀ t : ℝ} (ht : t₀ ≤ t) :
     t ∈ Icc t₀ (t₀ + (Nat.floor (max 0 (t - t₀)) + 1 : ℕ)) :=
   ⟨ht, by
     have := Nat.lt_floor_add_one (max 0 (t - t₀))
     push_cast; linarith [le_max_right (0 : ℝ) (t - t₀)]⟩
+
 private lemma glueIVPSeq_eqOn {E : Type*} {xseq : ℕ → ℝ → E} {t₀ : ℝ}
     (hcompat : ∀ n k : ℕ, n ≤ k → EqOn (xseq k) (xseq n) (Icc t₀ (t₀ + (n + 1 : ℕ)))) (T : ℝ) :
     ∃ n : ℕ, T ≤ t₀ + (n + 1 : ℕ) ∧ EqOn (glueIVPSeq xseq t₀) (xseq n) (Icc t₀ T) := by
@@ -824,6 +838,7 @@ private lemma glueIVPSeq_eqOn {E : Type*} {xseq : ℕ → ℝ → E} {t₀ : ℝ
   refine ⟨n, ?_, fun t ht ↦ (hcompat _ n
     (Nat.floor_mono (max_le_max_left 0 (sub_le_sub_right ht.2 t₀))) (mem_Icc_glue_floor ht.1)).symm⟩
   have := Nat.lt_floor_add_one (max 0 (T - t₀)); push_cast; linarith [le_max_right (0 : ℝ) (T - t₀)]
+
 private lemma isCaputoIVPSolIci_glueIVPSeq
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {m t₀ : ℝ} {F : ℝ → E → E} {x₀ : E} {xseq : ℕ → ℝ → E}
@@ -837,6 +852,7 @@ private lemma isCaputoIVPSolIci_glueIVPSeq
     fun t ht ↦ ?_⟩
   have hder := (hsol_T.hasCaputoDerivAt ht).congr_of_eqOn_Icc ht heq.symm
   rwa [← heq (Ioo_subset_Icc_self ht)] at hder
+
 private lemma glueIVPSeq_mem_of_mem {E : Type*} {xseq : ℕ → ℝ → E} {t₀ : ℝ} {K : Set E}
     (hxseq_K : ∀ n : ℕ, ∀ t ∈ Icc t₀ (t₀ + (n + 1 : ℕ)), xseq n t ∈ K) :
     ∀ t ∈ Ici t₀, glueIVPSeq xseq t₀ t ∈ K :=
@@ -1338,6 +1354,7 @@ end PeanoLocal
 section TimeChange
 private lemma gamma_two_eq_one : Real.Gamma 2 = 1 := by
   rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.Gamma_add_one zero_lt_one.ne', Real.Gamma_one, mul_one]
+
 private lemma half_series_coeff_le (n : ℕ) :
     (2 / Real.sqrt Real.pi) ^ n / (n.factorial : ℝ) ≤ 1 / Real.Gamma ((1 / 2 : ℝ) * n + 1) := by
   have hpi_pos : 0 < Real.sqrt Real.pi := Real.sqrt_pos.mpr Real.pi_pos
@@ -1376,6 +1393,7 @@ private lemma half_series_coeff_le (n : ℕ) :
           mul_le_mul ih hmult (by positivity) (by positivity)
       _ = 1 / Real.Gamma ((1 / 2 : ℝ) * ((n + 2 : ℕ) : ℝ) + 1) := by
           rw [hG_step]; field_simp [hG_pos.ne']
+
 private lemma exp_two_div_sqrt_pi_lt_mittagLefflerOne_half {z : ℝ} (hz : 0 < z) :
     Real.exp (2 * z / Real.sqrt Real.pi) < Real.mittagLefflerOne (1 / 2) z := by
   have hexp_sum : HasSum (fun n : ℕ ↦ (2 * z / Real.sqrt Real.pi) ^ n / (n.factorial : ℝ))

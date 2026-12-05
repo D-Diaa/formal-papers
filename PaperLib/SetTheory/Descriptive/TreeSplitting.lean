@@ -90,6 +90,7 @@ lemma lcp_def (u v : List α) :
       | _, _ => [] := by cases u <;> cases v <;> rfl
 
 @[simp, grind =] lemma lcp_nil_left (v : List α) : lcp [] v = [] := by rfl
+
 @[simp, grind =] lemma lcp_nil_right (u : List α) : lcp u [] = [] := by cases u <;> rfl
 
 @[simp, grind =]
@@ -1007,6 +1008,7 @@ def id (T : tree α) : StickyMap T T where
   prefix_map' _ _ h := h
 
 lemma id_def (T : tree α) : (StickyMap.id T : T → T) = _root_.id := by rfl
+
 @[simp, grind =] lemma id_apply (T : tree α) (u : T) : StickyMap.id T u = u := by rfl
 
 /-- Composition of sticky maps. -/
@@ -1017,6 +1019,7 @@ def comp (σ' : StickyMap T' T'') (σ : StickyMap T T') : StickyMap T T'' where
 
 lemma comp_def (σ' : StickyMap T' T'') (σ : StickyMap T T') :
     (σ'.comp σ : T → T'') = σ' ∘ σ := by rfl
+
 @[simp, grind =] lemma comp_apply (σ' : StickyMap T' T'') (σ : StickyMap T T') (u : T) :
     (σ'.comp σ) u = σ' (σ u) := by rfl
 
@@ -1045,8 +1048,10 @@ instance instEquivLike : EquivLike (StickyIso T T') T T' where
   DFunLike.ext e₁ e₂ h
 
 @[simp, grind =] lemma coe_toEquiv (e : StickyIso T T') (u : T) : e.toEquiv u = e u := by rfl
+
 @[simp, grind =] lemma length_map (e : StickyIso T T') (u : T) : (e u).1.length = u.1.length :=
   e.length_map' u
+
 @[simp, grind =] lemma prefix_iff (e : StickyIso T T') (u v : T) :
     (e u).1 <+: (e v).1 ↔ u.1 <+: v.1 := e.prefix_iff' u v
 
@@ -1060,6 +1065,7 @@ def refl (T : tree α) : StickyIso T T where
   prefix_iff' _ _ := Iff.rfl
 
 lemma refl_def (T : tree α) : (StickyIso.refl T).toEquiv = Equiv.refl T := by rfl
+
 @[simp, grind =] lemma refl_apply (T : tree α) (u : T) : StickyIso.refl T u = u := by rfl
 
 /-- Inverse sticky isomorphism from `T'` to `T`. -/
@@ -1075,14 +1081,20 @@ def symm (e : StickyIso T T') : StickyIso T' T where
     exact h.symm
 
 lemma symm_def (e : StickyIso T T') : e.symm.toEquiv = e.toEquiv.symm := by rfl
+
 lemma symm_apply (e : StickyIso T T') (v : T') : e.symm v = e.toEquiv.symm v := by rfl
+
 @[simp, grind =] lemma symm_toEquiv (e : StickyIso T T') :
     e.symm.toEquiv = e.toEquiv.symm := by rfl
+
 @[simp, grind =] lemma apply_symm_apply (e : StickyIso T T') (v : T') : e (e.symm v) = v :=
   e.toEquiv.apply_symm_apply v
+
 @[simp, grind =] lemma symm_apply_apply (e : StickyIso T T') (u : T) : e.symm (e u) = u :=
   e.toEquiv.symm_apply_apply u
+
 @[simp, grind =] lemma symm_symm (e : StickyIso T T') : e.symm.symm = e := ext fun _ ↦ by rfl
+
 lemma symm_length_map (e : StickyIso T T') (v : T') :
     (e.symm v).1.length = v.1.length := e.symm.length_map v
 
@@ -1094,6 +1106,7 @@ def trans (e₁ : StickyIso T T') (e₂ : StickyIso T' T'') : StickyIso T T'' wh
 
 lemma trans_def (e₁ : StickyIso T T') (e₂ : StickyIso T' T'') :
     (e₁.trans e₂).toEquiv = e₁.toEquiv.trans e₂.toEquiv := by rfl
+
 @[simp, grind =] lemma trans_apply (e₁ : StickyIso T T') (e₂ : StickyIso T' T'') (u : T) :
     (e₁.trans e₂) u = e₂ (e₁ u) := by rfl
 
@@ -1104,6 +1117,7 @@ def toStickyMap (e : StickyIso T T') : StickyMap T T' where
   prefix_map' _ _ := e.prefix_map
 
 lemma toStickyMap_def (e : StickyIso T T') : (e.toStickyMap : T → T') = e := by rfl
+
 @[simp, grind =] lemma toStickyMap_apply (e : StickyIso T T') (u : T) :
     e.toStickyMap u = e u := by rfl
 

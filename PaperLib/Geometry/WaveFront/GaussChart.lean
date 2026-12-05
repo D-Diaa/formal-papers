@@ -314,27 +314,35 @@ theorem fderiv_gaussChart_eq_zero_iff {ν : ℝ² → ℝ³} {U : Set ℝ²} {p 
 
 /-- Intrinsic spherical fold singularity predicate for a unit normal map `ν : ℝ² → S²`. -/
 def IsGaussFoldAt (ν : ℝ² → ℝ³) (p : ℝ²) : Prop := IsPlanarFoldAt (gaussChart ν p) p
+
 /-- Intrinsic spherical cusp singularity predicate for a unit normal map `ν : ℝ² → S²`. -/
 def IsGaussCuspAt (ν : ℝ² → ℝ³) (p : ℝ²) : Prop := IsPlanarCuspAt (gaussChart ν p) p
+
 /-- Intrinsic spherical swallowtail singularity predicate for a unit normal map `ν : ℝ² → S²`. -/
 def IsGaussSwallowtailAt (ν : ℝ² → ℝ³) (p : ℝ²) : Prop := IsPlanarSwallowtailAt (gaussChart ν p) p
+
 /-- Intrinsic spherical lips singularity predicate for a unit normal map `ν : ℝ² → S²`. -/
 def IsGaussLipsAt (ν : ℝ² → ℝ³) (p : ℝ²) : Prop := IsPlanarLipsAt (gaussChart ν p) p
+
 /-- Intrinsic spherical beaks singularity predicate for a unit normal map `ν : ℝ² → S²`. -/
 def IsGaussBeaksAt (ν : ℝ² → ℝ³) (p : ℝ²) : Prop := IsPlanarBeaksAt (gaussChart ν p) p
 
 /-- Definitional unfolding of `WaveFront.IsGaussFoldAt`. -/
 theorem isGaussFoldAt_def (ν : ℝ² → ℝ³) (p : ℝ²) :
     IsGaussFoldAt ν p ↔ IsPlanarFoldAt (gaussChart ν p) p := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.IsGaussCuspAt`. -/
 theorem isGaussCuspAt_def (ν : ℝ² → ℝ³) (p : ℝ²) :
     IsGaussCuspAt ν p ↔ IsPlanarCuspAt (gaussChart ν p) p := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.IsGaussSwallowtailAt`. -/
 theorem isGaussSwallowtailAt_def (ν : ℝ² → ℝ³) (p : ℝ²) :
     IsGaussSwallowtailAt ν p ↔ IsPlanarSwallowtailAt (gaussChart ν p) p := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.IsGaussLipsAt`. -/
 theorem isGaussLipsAt_def (ν : ℝ² → ℝ³) (p : ℝ²) :
     IsGaussLipsAt ν p ↔ IsPlanarLipsAt (gaussChart ν p) p := Iff.rfl
+
 /-- Definitional unfolding of `WaveFront.IsGaussBeaksAt`. -/
 theorem isGaussBeaksAt_def (ν : ℝ² → ℝ³) (p : ℝ²) :
     IsGaussBeaksAt ν p ↔ IsPlanarBeaksAt (gaussChart ν p) p := Iff.rfl

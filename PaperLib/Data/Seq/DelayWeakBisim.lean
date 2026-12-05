@@ -108,12 +108,19 @@ abbrev bind (d : Computation α) (f : α → Computation β) :
   Computation.bind d f
 
 theorem now_def (a : α) : now a = Computation.pure a := by rfl
+
 theorem later_def (d : Computation α) : later d = Computation.think d := by rfl
+
 theorem laterN_def (n : ℕ) (d : Computation α) : laterN n d = Computation.thinkN d n := by rfl
+
 theorem never_def : (never : Computation α) = Computation.empty α := by rfl
+
 theorem step_def (d : Computation α) : step d = Computation.destruct d := by rfl
+
 theorem corec_def (f : β → α ⊕ β) (b : β) : corec f b = Computation.corec f b := by rfl
+
 theorem map_def (f : α → β) (d : Computation α) : map f d = Computation.map f d := by rfl
+
 theorem bind_def (d : Computation α) (f : α → Computation β) :
     bind d f = Computation.bind d f := by rfl
 

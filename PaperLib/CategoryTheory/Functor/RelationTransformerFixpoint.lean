@@ -356,6 +356,7 @@ theorem transportIso_def :
       (transportIsoRelSet_map M e₁ e₂) (preservesFilteredColimitsOfSize_transportIso M e₁ e₂) := rfl
 
 @[simp] theorem transportIso_fst : (M.transportIso e₁ e₂).fst = F₁ := rfl
+
 @[simp] theorem transportIso_snd : (M.transportIso e₁ e₂).snd = F₂ := rfl
 
 @[simp, grind =] theorem mem_transportIso_applyRel_iff (R : Fin k → BinaryRel.{u})
@@ -378,8 +379,11 @@ theorem transportIso_def :
     rfl
 
 @[simp] theorem transportIsoEquiv_hom_fst : (M.transportIsoEquiv e₁ e₂).hom.fst = e₁.hom := rfl
+
 @[simp] theorem transportIsoEquiv_hom_snd : (M.transportIsoEquiv e₁ e₂).hom.snd = e₂.hom := rfl
+
 @[simp] theorem transportIsoEquiv_inv_fst : (M.transportIsoEquiv e₁ e₂).inv.fst = e₁.inv := rfl
+
 @[simp] theorem transportIsoEquiv_inv_snd : (M.transportIsoEquiv e₁ e₂).inv.snd = e₂.inv := rfl
 
 end Transport

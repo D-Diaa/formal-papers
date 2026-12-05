@@ -62,29 +62,41 @@ namespace ElementaryPath
 /-- Reindex an elementary `p`-path along `h : p = q`. -/
 def cast {p q : ℕ} (h : p = q) (γ : ElementaryPath V p) : ElementaryPath V q :=
   γ ∘ Fin.cast (congrArg (· + 1) h.symm)
+
 theorem cast_def {p q : ℕ} (h : p = q) (γ : ElementaryPath V p) :
     γ.cast h = γ ∘ Fin.cast (congrArg (· + 1) h.symm) := by rfl
+
 @[simp, grind =] theorem cast_apply {p q : ℕ} (h : p = q) (γ : ElementaryPath V p)
     (k : Fin (q + 1)) : γ.cast h k = γ (Fin.cast (congrArg (· + 1) h.symm) k) := by rfl
+
 @[simp] theorem cast_rfl {p : ℕ} (γ : ElementaryPath V p) : γ.cast rfl = γ := by rfl
+
 theorem cast_self {p : ℕ} (h : p = p) (γ : ElementaryPath V p) : γ.cast h = γ := by rfl
+
 @[simp] theorem cast_cast {p q r : ℕ} (h₁ : p = q) (h₂ : q = r) (γ : ElementaryPath V p) :
     (γ.cast h₁).cast h₂ = γ.cast (h₁.trans h₂) := by rfl
+
 theorem IsRegular.cast {p q : ℕ} (h : p = q) {γ : ElementaryPath V p} (hγ : γ.IsRegular) :
     (γ.cast h).IsRegular := by subst h; exact hγ
 
 /-- An elementary `r`-path on `X × Y` is step-like if each step fixes one coordinate. -/
 def IsStepLike {r : ℕ} (z : ElementaryPath (X × Y) r) : Prop :=
   ∀ k : Fin r, (z k.castSucc).1 = (z k.succ).1 ∨ (z k.castSucc).2 = (z k.succ).2
+
 theorem isStepLike_def {r : ℕ} (z : ElementaryPath (X × Y) r) : z.IsStepLike =
     ∀ k : Fin r, (z k.castSucc).1 = (z k.succ).1 ∨ (z k.castSucc).2 = (z k.succ).2 := by rfl
+
 @[simp, grind =] theorem isStepLike_iff {r : ℕ} {z : ElementaryPath (X × Y) r} : z.IsStepLike ↔
     ∀ k : Fin r, (z k.castSucc).1 = (z k.succ).1 ∨ (z k.castSucc).2 = (z k.succ).2 := by rfl
+
 theorem isStepLike_zero (z : ElementaryPath (X × Y) 0) : z.IsStepLike := fun k ↦ k.elim0
+
 theorem isStepLike_singleton (p : X × Y) : (singleton p).IsStepLike := isStepLike_zero _
+
 theorem isStepLike_pair_iff {p q : X × Y} :
     (pair p q).IsStepLike ↔ p.1 = q.1 ∨ p.2 = q.2 :=
   ⟨fun h ↦ by simpa using h 0, fun h k ↦ by fin_cases k; simpa using h⟩
+
 theorem IsStepLike.cast {p q : ℕ} (h : p = q) {z : ElementaryPath (X × Y) p}
     (hz : z.IsStepLike) : (z.cast h).IsStepLike := by subst h; exact hz
 
@@ -94,20 +106,27 @@ namespace RegularPath
 
 /-- Reindex a regular `p`-path along `h : p = q`. -/
 def cast {p q : ℕ} (h : p = q) (γ : RegularPath V p) : RegularPath V q := ⟨γ.1.cast h, γ.2.cast h⟩
+
 theorem cast_def {p q : ℕ} (h : p = q) (γ : RegularPath V p) :
     γ.cast h = ⟨γ.1.cast h, γ.2.cast h⟩ := by rfl
+
 @[simp, grind =] theorem cast_coe {p q : ℕ} (h : p = q) (γ : RegularPath V p) :
     (γ.cast h).1 = γ.1.cast h := by rfl
+
 @[simp] theorem cast_rfl {p : ℕ} (γ : RegularPath V p) : γ.cast rfl = γ := by ext; rfl
+
 theorem cast_self {p : ℕ} (h : p = p) (γ : RegularPath V p) : γ.cast h = γ := by ext; rfl
+
 @[simp] theorem cast_cast {p q r : ℕ} (h₁ : p = q) (h₂ : q = r) (γ : RegularPath V p) :
     (γ.cast h₁).cast h₂ = γ.cast (h₁.trans h₂) := by ext; rfl
 
 /-- Equivalence reindexing regular paths along `h : p = q`. -/
 def castEquiv {p q : ℕ} (h : p = q) : RegularPath V p ≃ RegularPath V q :=
   ⟨cast h, cast h.symm, fun _ ↦ by simp, fun _ ↦ by simp⟩
+
 @[simp] theorem castEquiv_apply {p q : ℕ} (h : p = q) (γ : RegularPath V p) :
     castEquiv h γ = γ.cast h := by rfl
+
 @[simp] theorem castEquiv_symm {p q : ℕ} (h : p = q) :
     (castEquiv (V := V) h).symm = castEquiv h.symm := by rfl
 
@@ -127,26 +146,34 @@ namespace RegularPathSpace
 noncomputable def cast (R : Type*) [CommRing R] {V : Type*} {p q : ℕ} (h : p = q) :
     RegularPathSpace R V p ≃ₗ[R] RegularPathSpace R V q :=
   Finsupp.domLCongr (RegularPath.castEquiv h)
+
 theorem cast_def (R : Type*) [CommRing R] {V : Type*} {p q : ℕ} (h : p = q) :
     cast R (V := V) h = Finsupp.domLCongr (RegularPath.castEquiv h) := by rfl
+
 @[simp] theorem cast_regBasisElem (R : Type*) [CommRing R] {p q : ℕ} (h : p = q)
     (γ : RegularPath V p) : cast R h (regBasisElem R γ) = regBasisElem R (γ.cast h) := by
   rw [cast_def, regBasisElem_def, regBasisElem_def]
   exact Finsupp.domLCongr_single (RegularPath.castEquiv h) γ 1
+
 @[simp] theorem cast_apply (R : Type*) [CommRing R] {p q : ℕ} (h : p = q)
     (v : RegularPathSpace R V p) (γ : RegularPath V q) : cast R h v γ = v (γ.cast h.symm) := by
   subst h; induction v using Finsupp.induction_linear with
   | zero => simp | add _ _ ha hb => simp [ha, hb]
   | single δ _ => by_cases hδ : δ = γ <;> simp [cast_def, hδ, Ne.symm]
+
 @[simp] theorem cast_rfl (R : Type*) [CommRing R] (V : Type*) (p : ℕ) :
     cast R (V := V) (rfl : p = p) = LinearEquiv.refl R (RegularPathSpace R V p) := by ext v γ; simp
+
 theorem cast_self (R : Type*) [CommRing R] {V : Type*} {p : ℕ} (h : p = p)
     (v : RegularPathSpace R V p) : cast R h v = v := by ext γ; simp
+
 @[simp] theorem cast_symm (R : Type*) [CommRing R] {V : Type*} {p q : ℕ} (h : p = q) :
     (cast R (V := V) h).symm = cast R h.symm := by subst h; simp
+
 @[simp] theorem cast_cast (R : Type*) [CommRing R] {V : Type*} {p q r : ℕ}
     (h₁ : p = q) (h₂ : q = r) (v : RegularPathSpace R V p) :
     cast R h₂ (cast R h₁ v) = cast R (h₁.trans h₂) v := by subst h₁ h₂; simp
+
 theorem regularBoundary_cast (R : Type*) [CommRing R] {V : Type*} {p q : ℕ} (h : p = q)
     (v : RegularPathSpace R V (p + 1)) : regularBoundary R V q
       (cast R (congrArg (· + 1) h) v) = cast R h (regularBoundary R V p v) := by subst h; simp
@@ -166,8 +193,10 @@ private theorem reg_lin_eq {R V M : Type*} [CommRing R] [AddCommMonoid M] [Modul
 
 private def countBefore {r : ℕ} (s : Finset (Fin r)) (m : Fin (r + 1)) : ℕ :=
   (s.filter fun k : Fin r ↦ (k : ℕ) < (m : ℕ)).card
+
 @[simp] private theorem countBefore_zero {r : ℕ} (s : Finset (Fin r)) : countBefore s 0 = 0 := by
   simp [countBefore]
+
 private theorem countBefore_le_card {r : ℕ} (s : Finset (Fin r)) (m : Fin (r + 1)) :
     countBefore s m ≤ s.card := Finset.card_filter_le _ _
 
@@ -226,9 +255,11 @@ private theorem countBefore_orderEmbOfFin_succ {r p : ℕ} (s : Finset (Fin r)) 
 noncomputable def xStepFinset {r : ℕ} (z : RegularPath (X × Y) r) : Finset (Fin r) :=
   @Finset.filter (Fin r) (fun k ↦ (z.1 k.castSucc).2 = (z.1 k.succ).2)
     (Classical.decPred _) Finset.univ
+
 theorem xStepFinset_def {r : ℕ} (z : RegularPath (X × Y) r) :
     xStepFinset z = @Finset.filter (Fin r) (fun k ↦ (z.1 k.castSucc).2 = (z.1 k.succ).2)
       (Classical.decPred _) Finset.univ := by rfl
+
 @[simp, grind =] theorem mem_xStepFinset_iff {r : ℕ} {z : RegularPath (X × Y) r} {k : Fin r} :
     k ∈ xStepFinset z ↔ (z.1 k.castSucc).2 = (z.1 k.succ).2 := by
   simp only [xStepFinset_def, @Finset.mem_filter (Fin r) _ (Classical.decPred _),
@@ -237,6 +268,7 @@ theorem xStepFinset_def {r : ℕ} (z : RegularPath (X × Y) r) :
 /-- Number of `X`-steps strictly before vertex index `m : Fin (r + 1)`. -/
 noncomputable def stepLeftCount {r : ℕ} (z : RegularPath (X × Y) r) (m : Fin (r + 1)) : ℕ :=
   countBefore (xStepFinset z) m
+
 theorem stepLeftCount_def {r : ℕ} (z : RegularPath (X × Y) r) (m : Fin (r + 1)) :
     stepLeftCount z m =
       ((xStepFinset z).filter fun k : Fin r ↦ (k : ℕ) < (m : ℕ)).card := by rfl
@@ -244,32 +276,41 @@ theorem stepLeftCount_def {r : ℕ} (z : RegularPath (X × Y) r) (m : Fin (r + 1
 /-- Number of `Y`-steps strictly before vertex index `m : Fin (r + 1)`. -/
 noncomputable def stepRightCount {r : ℕ} (z : RegularPath (X × Y) r) (m : Fin (r + 1)) : ℕ :=
   (m : ℕ) - stepLeftCount z m
+
 theorem stepRightCount_def {r : ℕ} (z : RegularPath (X × Y) r) (m : Fin (r + 1)) :
     stepRightCount z m = (m : ℕ) - stepLeftCount z m := by rfl
 
 /-- Total number of `X`-steps in `z`. -/
 noncomputable def projLeftLen {r : ℕ} (z : RegularPath (X × Y) r) : ℕ := (xStepFinset z).card
+
 theorem projLeftLen_def {r : ℕ} (z : RegularPath (X × Y) r) :
     projLeftLen z = (xStepFinset z).card := by rfl
 
 /-- Total number of `Y`-steps in `z`. -/
 noncomputable def projRightLen {r : ℕ} (z : RegularPath (X × Y) r) : ℕ := r - projLeftLen z
+
 theorem projRightLen_def {r : ℕ} (z : RegularPath (X × Y) r) :
     projRightLen z = r - projLeftLen z := by rfl
+
 theorem projLeftLen_le {r : ℕ} (z : RegularPath (X × Y) r) : projLeftLen z ≤ r := by
   simpa [projLeftLen_def] using Finset.card_le_univ (xStepFinset z)
+
 theorem projLeftLen_add_projRightLen {r : ℕ} (z : RegularPath (X × Y) r) :
     projLeftLen z + projRightLen z = r := Nat.add_sub_of_le (projLeftLen_le z)
+
 private theorem card_compl_xStepFinset {r : ℕ} (z : RegularPath (X × Y) r) :
     (xStepFinset z)ᶜ.card = projRightLen z := by
   rw [Finset.card_compl, Fintype.card_fin, projRightLen_def, projLeftLen_def]
+
 theorem stepLeftCount_le {r : ℕ} (z : RegularPath (X × Y) r) (m : Fin (r + 1)) :
     stepLeftCount z m ≤ projLeftLen z := countBefore_le_card _ _
+
 private theorem stepRightCount_eq_countBefore_compl {r : ℕ} (z : RegularPath (X × Y) r)
     (m : Fin (r + 1)) : stepRightCount z m = countBefore (xStepFinset z)ᶜ m := by
   have h := countBefore_add_compl (xStepFinset z) m
   change stepLeftCount z m + countBefore (xStepFinset z)ᶜ m = (m : ℕ) at h
   rw [stepRightCount_def]; omega
+
 theorem stepRightCount_le {r : ℕ} (z : RegularPath (X × Y) r) (m : Fin (r + 1)) :
     stepRightCount z m ≤ projRightLen z := by
   rw [stepRightCount_eq_countBefore_compl, ← card_compl_xStepFinset z]
@@ -334,6 +375,7 @@ noncomputable def projRight {r : ℕ} (z : RegularPath (X × Y) r) (_hz : z.1.Is
 
 @[simp] theorem projLeft_apply_zero {r : ℕ} (z : RegularPath (X × Y) r) (_hz : z.1.IsStepLike) :
     (projLeft z _hz).1 0 = (z.1 0).1 := by rfl
+
 @[simp] theorem projRight_apply_zero {r : ℕ} (z : RegularPath (X × Y) r) (_hz : z.1.IsStepLike) :
     (projRight z _hz).1 0 = (z.1 0).2 := by rfl
 
@@ -363,12 +405,16 @@ namespace StepShuffle
 
 /-- Number of horizontal steps of `σ` strictly before vertex index `m : Fin (p + q + 1)`. -/
 def leftCount {p q : ℕ} (σ : StepShuffle p q) (m : Fin (p + q + 1)) : ℕ := countBefore σ.1 m
+
 theorem leftCount_def {p q : ℕ} (σ : StepShuffle p q) (m : Fin (p + q + 1)) :
     σ.leftCount m = (σ.1.filter fun k : Fin (p + q) ↦ (k : ℕ) < (m : ℕ)).card := by rfl
+
 @[simp] theorem leftCount_zero {p q : ℕ} (σ : StepShuffle p q) : σ.leftCount 0 = 0 :=
   countBefore_zero _
+
 theorem leftCount_le {p q : ℕ} (σ : StepShuffle p q) (m : Fin (p + q + 1)) :
     σ.leftCount m ≤ p := (countBefore_le_card σ.1 m).trans_eq σ.2
+
 theorem rightCount_le {p q : ℕ} (σ : StepShuffle p q) (m : Fin (p + q + 1)) :
     (m : ℕ) - σ.leftCount m ≤ q := by
   have hc := countBefore_add_compl σ.1 m; have hle := countBefore_le_card σ.1ᶜ m
@@ -379,15 +425,18 @@ theorem rightCount_le {p q : ℕ} (σ : StepShuffle p q) (m : Fin (p + q + 1)) :
 def canonical (p q : ℕ) : StepShuffle p q := ⟨Finset.univ.image (Fin.castAdd q), by
   rw [Finset.card_image_of_injective _ (Fin.castAdd_injective p q), Finset.card_univ,
     Fintype.card_fin]⟩
+
 @[simp] theorem mem_canonical_iff {p q : ℕ} {k : Fin (p + q)} :
     k ∈ (canonical p q).1 ↔ (k : ℕ) < p := by
   rw [canonical]; simp only [Finset.mem_image, Finset.mem_univ, true_and]
   exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ i.isLt, fun hk ↦ ⟨⟨k.val, hk⟩, Fin.ext rfl⟩⟩
+
 @[simp] theorem leftCount_canonical_zero_right {p : ℕ} (m : Fin (p + 0 + 1)) :
     (canonical p 0).leftCount m = (m : ℕ) := by
   have heq : (canonical p 0).1 = Finset.univ :=
     Finset.eq_univ_iff_forall.mpr fun k ↦ mem_canonical_iff.mpr k.isLt
   rw [leftCount, heq]; exact countBefore_univ m
+
 @[simp] theorem leftCount_canonical_zero_left {q : ℕ} (m : Fin (0 + q + 1)) :
     (canonical 0 q).leftCount m = 0 := by
   have heq : (canonical 0 q).1 = ∅ :=
@@ -406,6 +455,7 @@ theorem card_stepShuffle (p q : ℕ) : Fintype.card (StepShuffle p q) = Nat.choo
 /-- Number of cells below the staircase represented by `σ : StepShuffle p q` (elevation `L`). -/
 def shuffleElevation {p q : ℕ} (σ : StepShuffle p q) : ℕ :=
   ∑ k ∈ σ.1, ((k : ℕ) - σ.leftCount k.castSucc)
+
 theorem shuffleElevation_def {p q : ℕ} (σ : StepShuffle p q) :
     shuffleElevation σ = ∑ k ∈ σ.1, ((k : ℕ) - σ.leftCount k.castSucc) := by rfl
 
@@ -425,6 +475,7 @@ theorem shuffleElevation_def {p q : ℕ} (σ : StepShuffle p q) :
 /-- Elevation `L(z)` of a regular path `z` on `X × Y`. -/
 noncomputable def elevation {r : ℕ} (z : RegularPath (X × Y) r) : ℕ :=
   ∑ k ∈ xStepFinset z, ((k : ℕ) - stepLeftCount z k.castSucc)
+
 theorem elevation_def {r : ℕ} (z : RegularPath (X × Y) r) :
     elevation z = ∑ k ∈ xStepFinset z, ((k : ℕ) - stepLeftCount z k.castSucc) := by rfl
 
@@ -495,9 +546,11 @@ theorem interleave_isStepLike {p q : ℕ} (x : RegularPath X p) (y : RegularPath
 @[simp] theorem projLeftLen_interleave {p q : ℕ} (x : RegularPath X p) (y : RegularPath Y q)
     (σ : StepShuffle p q) : projLeftLen (interleave x y σ) = p := by
   rw [projLeftLen_def, xStepFinset_interleave, σ.2]
+
 @[simp] theorem projRightLen_interleave {p q : ℕ} (x : RegularPath X p) (y : RegularPath Y q)
     (σ : StepShuffle p q) : projRightLen (interleave x y σ) = q := by
   rw [projRightLen_def, projLeftLen_interleave]; omega
+
 @[simp] theorem elevation_interleave {p q : ℕ} (x : RegularPath X p) (y : RegularPath Y q)
     (σ : StepShuffle p q) : elevation (interleave x y σ) = shuffleElevation σ := by
   simp [elevation_def, shuffleElevation_def, stepLeftCount_def, StepShuffle.leftCount_def]
@@ -619,11 +672,13 @@ namespace StepShuffle
 /-- Swap two step positions `a` and `b` in a `(p, q)`-shuffle. -/
 def swap {p q : ℕ} (σ : StepShuffle p q) (a b : Fin (p + q)) : StepShuffle p q :=
   ⟨σ.1.map (Equiv.swap a b).toEmbedding, by rw [Finset.card_map, σ.2]⟩
+
 @[simp] theorem mem_swap_iff {p q : ℕ} (σ : StepShuffle p q) (a b k : Fin (p + q)) :
     k ∈ (σ.swap a b).1 ↔ Equiv.swap a b k ∈ σ.1 := by
   simp only [swap, Finset.mem_map, Equiv.toEmbedding_apply]
   exact ⟨by rintro ⟨c, hc, rfl⟩; simpa using hc,
     fun h ↦ ⟨Equiv.swap a b k, h, Equiv.swap_apply_self a b k⟩⟩
+
 @[simp] theorem swap_swap {p q : ℕ} (σ : StepShuffle p q) (a b : Fin (p + q)) :
     (σ.swap a b).swap a b = σ := by ext k; simp
 
@@ -765,6 +820,7 @@ theorem crossProduct_apply_interleave (R : Type*) [CommRing R] {p q : ℕ}
 private theorem dropFirst_apply {V : Type*} {r : ℕ} (γ : RegularPath V (r + 1))
     (k : Fin (r + 1)) : γ.dropFirst.1 k = γ.1 k.succ := by
   rw [RegularPath.dropFirst_coe, ElementaryPath.dropFirst_apply]
+
 private theorem dropLast_singleton {V : Type*} (γ : RegularPath V 1) :
     γ.dropLast = RegularPath.singleton (γ.1 0) :=
   RegularPath.ext fun k ↦ by fin_cases k; simp [RegularPath.dropLast_coe]
@@ -773,13 +829,17 @@ private def regCons {V : Type*} {r : ℕ} (v : V) (γ : RegularPath V r) (hv : v
     RegularPath V (r + 1) :=
   ⟨Fin.cons v γ.1, by rw [ElementaryPath.isRegular_iff]; intro k; cases k using Fin.cases with
     | zero => simpa using hv | succ j => simpa using ElementaryPath.isRegular_iff.mp γ.2 j⟩
+
 @[simp] private theorem regCons_zero {V : Type*} {r : ℕ} (v : V) (γ : RegularPath V r)
     (hv : v ≠ γ.1 0) : (regCons v γ hv).1 0 = v := rfl
+
 @[simp] private theorem regCons_succ {V : Type*} {r : ℕ} (v : V) (γ : RegularPath V r)
     (hv : v ≠ γ.1 0) (k : Fin r.succ) : (regCons v γ hv).1 k.succ = γ.1 k := rfl
+
 @[simp] private theorem regCons_dropFirst {V : Type*} {r : ℕ} (v : V) (γ : RegularPath V r)
     (hv : v ≠ γ.1 0) : (regCons v γ hv).dropFirst = γ :=
   RegularPath.ext fun k ↦ by simp [dropFirst_apply]
+
 private theorem regCons_self_dropFirst {V : Type*} {r : ℕ} (γ : RegularPath V (r + 1))
     (hv : γ.1 0 ≠ γ.dropFirst.1 0) : regCons (γ.1 0) γ.dropFirst hv = γ :=
   RegularPath.ext fun k ↦ by cases k using Fin.cases <;> simp [dropFirst_apply]
@@ -789,21 +849,25 @@ private noncomputable def consMap (R : Type*) [CommRing R] {V : Type*} (r : ℕ)
   let := Classical.decEq V
   Finsupp.linearCombination R fun γ : RegularPath V r ↦
     if h : v ≠ γ.1 0 then regBasisElem R (regCons v γ h) else 0
+
 @[simp] private theorem consMap_regBasisElem (R : Type*) [CommRing R] {V : Type*} {r : ℕ}
     (v : V) (γ : RegularPath V r) (h : v ≠ γ.1 0) :
     consMap R r v (regBasisElem R γ) = regBasisElem R (regCons v γ h) := by
   rw [consMap, regBasisElem_def, Finsupp.linearCombination_single, one_smul]
   split_ifs with h' <;> [rfl; exact absurd h h']
+
 private theorem consMap_regBasisElem_of_eq (R : Type*) [CommRing R] {V : Type*} {r : ℕ}
     (v : V) (γ : RegularPath V r) (h : v = γ.1 0) :
     consMap R r v (regBasisElem R γ) = 0 := by
   rw [consMap, regBasisElem_def, Finsupp.linearCombination_single, one_smul]
   split_ifs with h' <;> [exact absurd h h'; rfl]
+
 private theorem consMap_dropFirst (R : Type*) [CommRing R] {V : Type*} {r : ℕ}
     (γ : RegularPath V (r + 1)) :
     consMap R r (γ.1 0) (regBasisElem R γ.dropFirst) = regBasisElem R γ := by
   have hv : γ.1 0 ≠ γ.dropFirst.1 0 := dropFirst_apply γ 0 ▸ ElementaryPath.isRegular_iff.mp γ.2 0
   rw [consMap_regBasisElem R (γ.1 0) γ.dropFirst hv, regCons_self_dropFirst]
+
 @[simp] private theorem consMap_cast (R : Type*) [CommRing R] {V : Type*} {a b : ℕ} (h : a = b)
     (v : V) (w : RegularPathSpace R V a) :
     RegularPathSpace.cast R (congrArg (· + 1) h) (consMap R a v w) =
@@ -867,8 +931,10 @@ private theorem regularBoundary_consMap_sum {R : Type*} [CommRing R] {V : Type*}
 private def consZeroEmb (p q : ℕ) : Fin (p + (q + 1)) ↪ Fin ((p + 1) + (q + 1)) :=
   ⟨fun b ↦ Fin.cast (Nat.succ_add p (q + 1)).symm b.succ,
    fun _ _ h ↦ Fin.succ_injective _ (Fin.cast_injective _ h)⟩
+
 private theorem consZeroEmb_val {p q : ℕ} (b : Fin (p + (q + 1))) :
     (consZeroEmb p q b : ℕ) = b.1 + 1 := by simp [consZeroEmb]
+
 private theorem consZeroEmb_ne_zero {p q : ℕ} (b : Fin (p + (q + 1))) :
     consZeroEmb p q b ≠ 0 := fun h ↦ by have := congrArg Fin.val h; simp [consZeroEmb] at this
 
@@ -877,6 +943,7 @@ private def StepShuffle.consZero {p q : ℕ} (τ : StepShuffle p (q + 1)) :
   ⟨insert 0 (τ.1.map (consZeroEmb p q)), by
     rw [Finset.card_insert_of_notMem, Finset.card_map, τ.2]
     simp [Finset.mem_map, consZeroEmb_ne_zero]⟩
+
 private def StepShuffle.consSucc {p q : ℕ} (τ : StepShuffle (p + 1) q) :
     StepShuffle (p + 1) (q + 1) := ⟨τ.1.map (Fin.succEmb _), by rw [Finset.card_map, τ.2]⟩
 
@@ -1019,6 +1086,7 @@ private theorem crossProduct_regBasisElem_succ_succ (R : Type*) [CommRing R] {p 
 private theorem canonical_eq_of_zero_right {m : ℕ} (σ : StepShuffle m 0) :
     σ = StepShuffle.canonical m 0 := Subtype.ext (Finset.eq_of_subset_of_card_le
   (fun k _ ↦ StepShuffle.mem_canonical_iff.mpr k.isLt) (by rw [σ.2, (StepShuffle.canonical m 0).2]))
+
 private theorem canonical_eq_of_zero_left {m : ℕ} (σ : StepShuffle 0 m) :
     σ = StepShuffle.canonical 0 m := Subtype.ext (by ext k; simp [Finset.card_eq_zero.mp σ.2])
 

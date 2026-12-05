@@ -944,10 +944,13 @@ private lemma norm_fin2_eq_of_nonneg (a b r : ℝ) {x : EuclideanSpace ℝ (Fin 
 
 private noncomputable abbrev witnessFomObj (μ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * ((μ 0 - 2) ^ 2 + (μ 1 - 3) ^ 2)
+
 private abbrev witnessFomGrad (μ : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![μ 0 - 2, μ 1 - 3]
+
 private noncomputable abbrev witnessRomObj (μ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * (μ 0 - 2) ^ 2
+
 private abbrev witnessRomGrad (μ : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![μ 0 - 2, (0 : ℝ)]
 

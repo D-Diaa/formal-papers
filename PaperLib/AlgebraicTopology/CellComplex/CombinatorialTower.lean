@@ -135,9 +135,12 @@ private theorem mem_normalClosure_iff_list {S : Type*} {R : Set (FreeGroup S)}
     exact ⟨L.reverse.map (fun p ↦ (p.1, p.2.1, !p.2.2)), (list_prod_conjElt_inv L).symm⟩
 
 private abbrev cayleySrc {S : Type*} (e : FreeGroup S × S) : FreeGroup S := e.1
+
 private abbrev cayleyTgt {S : Type*} (e : FreeGroup S × S) : FreeGroup S := e.1 * FreeGroup.of e.2
+
 private abbrev cayleyStep {S : Type*} (g : FreeGroup S) (p : S × Bool) : FreeGroup S × S :=
   if p.2 then (g, p.1) else (g * (FreeGroup.of p.1)⁻¹, p.1)
+
 private abbrev cayleyNext {S : Type*} (g : FreeGroup S) (p : S × Bool) : FreeGroup S :=
   if p.2 then g * FreeGroup.of p.1 else g * (FreeGroup.of p.1)⁻¹
 
@@ -379,6 +382,7 @@ private def cayleyV : Set (Quotient (cayleySetoidV w n L)) :=
   {qV w n L 1} ∪ cayleyQSrc w n L '' cayleyE w n L ∪ cayleyQTgt w n L '' cayleyE w n L
 
 private abbrev cayleyVSub := {v : Quotient (cayleySetoidV w n L) // v ∈ cayleyV w n L}
+
 private abbrev cayleyESub := {e : Quotient (cayleySetoidE w n L) // e ∈ cayleyE w n L}
 
 private def qSrcSub (e : cayleyESub w n L) : cayleyVSub w n L :=

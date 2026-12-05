@@ -182,27 +182,35 @@ section RestrictAPI
 variable (M : MackeyFunctor.{v, u, w} R G) (H : Subgroup G)
 /-- Underlying module of `(M.restrict H).obj K` is `M.obj (K.map H.subtype)`. -/
 theorem restrict_obj (K : Subgroup H) : (M.restrict H).obj K = M.obj (K.map H.subtype) := rfl
+
 @[simp, grind =] theorem restrict_res_apply {K L : Subgroup H} (h : K ≤ L)
     (x : (M.restrict H).obj L) : (M.restrict H).res h x = M.res (Subgroup.map_mono h) x := rfl
+
 @[simp, grind =] theorem restrict_tr_apply {K L : Subgroup H} (h : K ≤ L)
     (x : (M.restrict H).obj K) : (M.restrict H).tr h x = M.tr (Subgroup.map_mono h) x := rfl
+
 @[simp, grind =] theorem restrict_conj_apply {K L : Subgroup H} (g : H)
     (h : K.map (MulAut.conj g).toMonoidHom = L) (x : (M.restrict H).obj K) :
     (M.restrict H).conj g h x =
       M.conj (g : G) (by rw [← h, Subgroup.map_map, Subgroup.map_map]; rfl) x := rfl
+
 @[simp, grind =] theorem restrictHom_id : restrictHom (Hom.id M) H = Hom.id (M.restrict H) := rfl
+
 /-- Definitional formula for `M.restrictTopEquiv H` via `M.congrObj`. -/
 theorem restrictTopEquiv_def :
     M.restrictTopEquiv H = M.congrObj ((Subgroup.map_top H.subtype).trans H.range_subtype) := rfl
+
 @[simp, grind =] theorem restrictTopEquiv_apply (x : (M.restrict H).obj ⊤) :
     M.restrictTopEquiv H x = M.congrObj ((Subgroup.map_top H.subtype).trans H.range_subtype) x :=
   rfl
+
 @[simp, grind =] theorem restrictTopEquiv_symm_apply (x : M.obj H) : (M.restrictTopEquiv H).symm x =
     (M.congrObj ((Subgroup.map_top H.subtype).trans H.range_subtype)).symm x := rfl
 end RestrictAPI
 
 @[simp, grind =] theorem restrictHom_app {M N : MackeyFunctor.{v, u, w} R G} (η : Hom M N)
     (H : Subgroup G) (K : Subgroup H) : (restrictHom η H).app K = η.app (K.map H.subtype) := rfl
+
 @[simp, grind =] theorem restrictHom_comp {M N P : MackeyFunctor.{v, u, w} R G}
     (η : Hom M N) (θ : Hom N P) (H : Subgroup G) :
     restrictHom (η.comp θ) H = (restrictHom η H).comp (restrictHom θ H) := rfl
@@ -217,6 +225,7 @@ theorem IsCohomological.restrict {M : MackeyFunctor.{v, u, w} R G} (hM : M.IsCoh
 `LinearMap.id` on `M(K)`. -/
 def IsWeylTrivial (M : MackeyFunctor.{v, u, w} R G) : Prop :=
   ∀ (K : Subgroup G) (g : G) (h : K.map (MulAut.conj g).toMonoidHom = K), M.conj g h = LinearMap.id
+
 @[simp, grind =] theorem isWeylTrivial_iff (M : MackeyFunctor.{v, u, w} R G) :
     M.IsWeylTrivial ↔ ∀ (K : Subgroup G) (g : G) (h : K.map (MulAut.conj g).toMonoidHom = K),
       M.conj g h = LinearMap.id := Iff.rfl
@@ -260,17 +269,23 @@ private lemma quotientMulEquivOfEq_rfl_symm {N : Subgroup G} (q : G ⧸ N) :
 /-- Canonical coset projection `G ⧸ (K ⊔ H) → G ⧸ (L ⊔ H)` induced by `K ≤ L`. -/
 def projCoset {K L H : Subgroup G} (hKL : K ≤ L) : G ⧸ (K ⊔ H) → G ⧸ (L ⊔ H) :=
   QuotientGroup.map (K ⊔ H) (L ⊔ H) (MonoidHom.id G) (sup_le_sup_right hKL H)
+
 /-- Definitional formula for `projCoset` via `QuotientGroup.map`. -/
 theorem projCoset_def {K L H : Subgroup G} (hKL : K ≤ L) : projCoset (H := H) hKL =
     QuotientGroup.map (K ⊔ H) (L ⊔ H) (MonoidHom.id G) (sup_le_sup_right hKL H) := rfl
+
 @[simp, grind =] theorem projCoset_mk {K L H : Subgroup G} (hKL : K ≤ L) (g : G) :
     projCoset (H := H) hKL (QuotientGroup.mk g) = QuotientGroup.mk g := rfl
+
 @[simp, grind =] theorem projCoset_one {K L H : Subgroup G} (hKL : K ≤ L) :
     projCoset (H := H) hKL 1 = 1 := rfl
+
 private lemma projCoset_smul {K L H : Subgroup G} (hKL : K ≤ L) (g : G) (q : G ⧸ (K ⊔ H)) :
     projCoset hKL (g • q) = g • projCoset hKL q := QuotientGroup.induction_on q fun _ ↦ rfl
+
 @[simp, grind =] theorem projCoset_refl (K H : Subgroup G) (q : G ⧸ (K ⊔ H)) :
     projCoset (H := H) (le_rfl : K ≤ K) q = q := QuotientGroup.induction_on q fun _ ↦ rfl
+
 @[simp, grind =] theorem projCoset_comp {J K L H : Subgroup G} (hJK : J ≤ K) (hKL : K ≤ L)
     (q : G ⧸ (J ⊔ H)) : projCoset (H := H) hKL (projCoset hJK q) = projCoset (hJK.trans hKL) q :=
   QuotientGroup.induction_on q fun _ ↦ rfl
@@ -399,15 +414,19 @@ def conjEndHom (N : MackeyFunctor.{v, u, w} R G) (g : G) : Hom N N where
 
 @[simp, grind =] theorem conjEndHom_app (N : MackeyFunctor.{v, u, w} R G) (g : G) (K : Subgroup G) :
     (conjEndHom N g).app K = N.conj g (by ext x; simp [MulAut.conj_apply]) := rfl
+
 @[simp, grind =] theorem conjEndHom_one (N : MackeyFunctor.{v, u, w} R G) :
     conjEndHom N 1 = Hom.id N := Hom.ext <| funext fun K ↦ N.conj_one K (map_conj_comm K 1)
+
 @[simp, grind =] theorem conjEndHom_mul (N : MackeyFunctor.{v, u, w} R G) (g₁ g₂ : G) :
     conjEndHom N (g₁ * g₂) = (conjEndHom N g₁).comp (conjEndHom N g₂) := by
   ext K m; simpa [mul_comm g₁ g₂] using (DFunLike.congr_fun (N.conj_mul g₁ g₂
     (map_conj_comm K g₁) (map_conj_comm K g₂) (map_conj_comm K (g₂ * g₁))) m).symm
+
 /-- When `g ∈ K`, `(conjEndHom N g).app K` acts as `LinearMap.id` on `N(K)`. -/
 theorem conjEndHom_app_of_mem (N : MackeyFunctor.{v, u, w} R G) {K : Subgroup G} {g : G}
     (hg : g ∈ K) : (conjEndHom N g).app K = LinearMap.id := N.conj_mem hg (map_conj_comm K g)
+
 /-- For a Weyl-trivial Mackey functor `N`, every `conjEndHom N g` is the identity morphism. -/
 theorem IsWeylTrivial.conjEndHom_eq_id {N : MackeyFunctor.{v, u, w} R G} (hN : N.IsWeylTrivial)
     (g : G) : conjEndHom N g = Hom.id N :=
@@ -621,13 +640,16 @@ variable (H : Subgroup G) (M : MackeyFunctor.{v, u, w} R H) (hM : M.IsWeylTrivia
 /-- Underlying module of `(ind H M hM).obj K` is `(G ⧸ (K ⊔ H)) → M.obj (K.subgroupOf H)`. -/
 theorem ind_obj (K : Subgroup G) :
     (ind H M hM).obj K = ((G ⧸ (K ⊔ H)) → M.obj (K.subgroupOf H)) := rfl
+
 @[simp, grind =] theorem ind_res_apply {K L : Subgroup G} (hKL : K ≤ L) (f : (ind H M hM).obj L)
     (q : G ⧸ (K ⊔ H)) :
     (ind H M hM).res hKL f q = M.res (Subgroup.subgroupOf_mono H hKL) (f (projCoset hKL q)) := rfl
+
 @[simp, grind =] theorem ind_tr_apply {K L : Subgroup G} (hKL : K ≤ L) (f : (ind H M hM).obj K)
     (q : G ⧸ (L ⊔ H)) :
     (ind H M hM).tr hKL f q = ∑ᶠ x : {x : G ⧸ (K ⊔ H) // projCoset hKL x = q},
       M.tr (Subgroup.subgroupOf_mono H hKL) (f x.1) := rfl
+
 @[simp, grind =] theorem ind_conj_apply {K L : Subgroup G} (g : G)
     (h : K.map (MulAut.conj g).toMonoidHom = L) (f : (ind H M hM).obj K) (q : G ⧸ (L ⊔ H)) :
     (ind H M hM).conj g h f q =
@@ -636,6 +658,7 @@ theorem ind_obj (K : Subgroup G) :
         (f (g⁻¹ • (QuotientGroup.quotientMulEquivOfEq
           (congrArg (· ⊔ H) (show K = L by rw [← h]; ext x; simp [MulAut.conj_apply]))).symm q)) :=
   rfl
+
 /-- Self-conjugation on `(ind H M hM).obj K` acts by coset translation `q ↦ f (g⁻¹ • q)`. -/
 theorem ind_conj_self_apply (K : Subgroup G) (g : G) (h : K.map (MulAut.conj g).toMonoidHom = K)
     (f : (ind H M hM).obj K) (q : G ⧸ (K ⊔ H)) :
@@ -651,9 +674,11 @@ noncomputable def indObjEquivOfLe {K : Subgroup G} (hKH : K ≤ H) :
   right_inv f := funext fun q ↦ by simp only [MulEquiv.apply_symm_apply]
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp, grind =] theorem indObjEquivOfLe_apply {K : Subgroup G} (hKH : K ≤ H)
     (f : (ind H M hM).obj K) (q : G ⧸ H) : indObjEquivOfLe H M hM hKH f q =
       f ((QuotientGroup.quotientMulEquivOfEq (sup_of_le_right hKH)).symm q) := rfl
+
 @[simp, grind =] theorem indObjEquivOfLe_symm_apply {K : Subgroup G} (hKH : K ≤ H)
     (f : (G ⧸ H) → M.obj (K.subgroupOf H)) (q : G ⧸ (K ⊔ H)) :
     (indObjEquivOfLe H M hM hKH).symm f q =
@@ -672,10 +697,12 @@ noncomputable def indObjEquivOfGe {K : Subgroup G} (hHK : H ≤ K) :
     simp only [MulEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   map_add' _ _ := funext fun _ ↦ map_add _ _ _
   map_smul' _ _ := funext fun _ ↦ map_smul _ _ _
+
 @[simp, grind =] theorem indObjEquivOfGe_apply {K : Subgroup G} (hHK : H ≤ K)
     (f : (ind H M hM).obj K) (q : G ⧸ K) : indObjEquivOfGe H M hM hHK f q =
       M.congrObj (Subgroup.subgroupOf_eq_top.mpr hHK)
         (f ((QuotientGroup.quotientMulEquivOfEq (sup_of_le_left hHK)).symm q)) := rfl
+
 @[simp, grind =] theorem indObjEquivOfGe_symm_apply {K : Subgroup G} (hHK : H ≤ K)
     (f : (G ⧸ K) → M.obj ⊤) (q : G ⧸ (K ⊔ H)) : (indObjEquivOfGe H M hM hHK).symm f q =
       (M.congrObj (Subgroup.subgroupOf_eq_top.mpr hHK)).symm
@@ -690,8 +717,10 @@ noncomputable def indObjTopEquiv : (ind H M hM).obj ⊤ ≃ₗ[R] M.obj ⊤ wher
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp, grind =] theorem indObjTopEquiv_apply (f : (ind H M hM).obj ⊤) :
     indObjTopEquiv H M hM f = f 1 := rfl
+
 @[simp, grind =] theorem indObjTopEquiv_symm_apply (m : M.obj ⊤)
     (q : G ⧸ ((⊤ : Subgroup G) ⊔ H)) : (indObjTopEquiv H M hM).symm m q = m := rfl
 end IndAPI
@@ -722,8 +751,10 @@ noncomputable def indHom (H : Subgroup G) {M N : MackeyFunctor.{v, u, w} R H}
     (hM : M.IsWeylTrivial) (hN : N.IsWeylTrivial) (η : Hom M N) (K : Subgroup G)
     (f : (ind H M hM).obj K) (q : G ⧸ (K ⊔ H)) :
     (indHom H hM hN η).app K f q = η.app (K.subgroupOf H) (f q) := rfl
+
 @[simp, grind =] theorem indHom_id (H : Subgroup G) (M : MackeyFunctor.{v, u, w} R H)
     (hM : M.IsWeylTrivial) : indHom H hM hM (Hom.id M) = Hom.id (ind H M hM) := rfl
+
 theorem indHom_comp (H : Subgroup G) {M N P : MackeyFunctor.{v, u, w} R H}
     (hM : M.IsWeylTrivial) (hN : N.IsWeylTrivial) (hP : P.IsWeylTrivial)
     (η : Hom M N) (θ : Hom N P) :
@@ -813,10 +844,12 @@ noncomputable def indRestrictObjEquivOfLe {K : Subgroup G} (hKH : K ≤ H) :
     simp only [MulEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   map_add' _ _ := funext fun _ ↦ map_add _ _ _
   map_smul' _ _ := funext fun _ ↦ map_smul _ _ _
+
 @[simp, grind =] theorem indRestrictObjEquivOfLe_apply {K : Subgroup G} (hKH : K ≤ H)
     (f : (ind H (M.restrict H) (hM.restrict H)).obj K) (q : G ⧸ H) :
     indRestrictObjEquivOfLe M hM H hKH f q = M.congrObj (Subgroup.map_subgroupOf_eq_of_le hKH)
       (f ((QuotientGroup.quotientMulEquivOfEq (sup_of_le_right hKH)).symm q)) := rfl
+
 @[simp, grind =] theorem indRestrictObjEquivOfLe_symm_apply {K : Subgroup G} (hKH : K ≤ H)
     (f : (G ⧸ H) → M.obj K) (q : G ⧸ (K ⊔ H)) :
     (indRestrictObjEquivOfLe M hM H hKH).symm f q =
@@ -837,11 +870,13 @@ noncomputable def indRestrictObjEquivOfGe {K : Subgroup G} (hHK : H ≤ K) :
     simp only [MulEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   map_add' _ _ := funext fun _ ↦ map_add _ _ _
   map_smul' _ _ := funext fun _ ↦ map_smul _ _ _
+
 @[simp, grind =] theorem indRestrictObjEquivOfGe_apply {K : Subgroup G} (hHK : H ≤ K)
     (f : (ind H (M.restrict H) (hM.restrict H)).obj K) (q : G ⧸ K) :
     indRestrictObjEquivOfGe M hM H hHK f q =
       M.congrObj ((Subgroup.subgroupOf_map_subtype K H).trans (inf_of_le_right hHK))
         (f ((QuotientGroup.quotientMulEquivOfEq (sup_of_le_left hHK)).symm q)) := rfl
+
 @[simp, grind =] theorem indRestrictObjEquivOfGe_symm_apply {K : Subgroup G} (hHK : H ≤ K)
     (f : (G ⧸ K) → M.obj H) (q : G ⧸ (K ⊔ H)) :
     (indRestrictObjEquivOfGe M hM H hHK).symm f q =
@@ -852,9 +887,11 @@ noncomputable def indRestrictObjEquivOfGe {K : Subgroup G} (hHK : H ≤ K) :
 noncomputable def indRestrictObjTopEquiv :
     (ind H (M.restrict H) (hM.restrict H)).obj ⊤ ≃ₗ[R] M.obj H :=
   (indObjTopEquiv H (M.restrict H) (hM.restrict H)).trans (M.restrictTopEquiv H)
+
 @[simp, grind =] theorem indRestrictObjTopEquiv_apply
     (f : (ind H (M.restrict H) (hM.restrict H)).obj ⊤) :
     indRestrictObjTopEquiv M hM H f = M.restrictTopEquiv H (f 1) := rfl
+
 @[simp, grind =] theorem indRestrictObjTopEquiv_symm_apply (m : M.obj H)
     (q : G ⧸ ((⊤ : Subgroup G) ⊔ H)) :
     (indRestrictObjTopEquiv M hM H).symm m q = (M.restrictTopEquiv H).symm m := rfl
@@ -910,14 +947,18 @@ variable (H : Subgroup G) (M : MackeyFunctor.{v, u, w} R H) (hM : M.IsWeylTrivia
 /-- Coset-shift endomorphism `indShiftEnd H M hM g : Hom (ind H M hM) (ind H M hM)` induced by
 `conjEndHom` along `g ∈ G`. -/
 noncomputable def indShiftEnd (g : G) : Hom (ind H M hM) (ind H M hM) := conjEndHom (ind H M hM) g
+
 /-- Definitional formula for `indShiftEnd` as `conjEndHom (ind H M hM) g`. -/
 theorem indShiftEnd_def (g : G) : indShiftEnd H M hM g = conjEndHom (ind H M hM) g := rfl
+
 @[simp, grind =] theorem indShiftEnd_app_apply (g : G) (K : Subgroup G) (f : (ind H M hM).obj K)
     (q : G ⧸ (K ⊔ H)) : (indShiftEnd H M hM g).app K f q = f (g⁻¹ • q) :=
   ind_conj_self_apply H M hM K g (map_conj_comm K g) f q
+
 @[simp, grind =] theorem indShiftEnd_app_top (g : G) :
     (indShiftEnd H M hM g).app ⊤ = LinearMap.id :=
   conjEndHom_app_of_mem (ind H M hM) (Subgroup.mem_top g)
+
 /-- On `G`-fixed points (`K = ⊤`), `LinearMap.id - (indShiftEnd H M hM g).app ⊤ = 0`. -/
 @[grind =] theorem id_sub_indShiftEnd_app_top (g : G) :
     LinearMap.id - (indShiftEnd H M hM g).app ⊤ = 0 := by rw [indShiftEnd_app_top, sub_self]
@@ -949,9 +990,11 @@ noncomputable def kerIdSubIndShiftEndTopEquiv (g : G) :
   right_inv m := (indObjTopEquiv H M hM).apply_symm_apply m
   map_add' x y := map_add (indObjTopEquiv H M hM) x.1 y.1
   map_smul' r x := map_smul (indObjTopEquiv H M hM) r x.1
+
 @[simp, grind =] theorem kerIdSubIndShiftEndTopEquiv_apply (g : G)
     (x : LinearMap.ker (LinearMap.id - (indShiftEnd H M hM g).app ⊤)) :
     kerIdSubIndShiftEndTopEquiv H M hM g x = x.1 1 := rfl
+
 @[simp, grind =] theorem coe_kerIdSubIndShiftEndTopEquiv_symm_apply (g : G) (m : M.obj ⊤)
     (q : G ⧸ ((⊤ : Subgroup G) ⊔ H)) :
     ((kerIdSubIndShiftEndTopEquiv H M hM g).symm m : (ind H M hM).obj ⊤) q = m := rfl
@@ -991,11 +1034,13 @@ noncomputable def kerIdSubIndShiftEndEquiv {g : G} (hg : Subgroup.zpowers g = �
       ((mem_ker_id_sub_indShiftEnd_iff H M hM hg y.1).mp y.2 q).symm
   map_add' x y := Subtype.ext (map_add ((ind H M hM).res (le_top : K ≤ ⊤)) x.1 y.1)
   map_smul' r x := Subtype.ext (map_smul ((ind H M hM).res (le_top : K ≤ ⊤)) r x.1)
+
 @[simp, grind =] theorem coe_kerIdSubIndShiftEndEquiv_apply {g : G} (hg : Subgroup.zpowers g = ⊤)
     {K : Subgroup G} (hHK : H ≤ K)
     (x : LinearMap.ker (LinearMap.id - (indShiftEnd H M hM g).app ⊤)) :
     ((kerIdSubIndShiftEndEquiv H M hM hg hHK x) : (ind H M hM).obj K) =
       (ind H M hM).res (le_top : K ≤ ⊤) x.1 := rfl
+
 @[simp, grind =] theorem coe_kerIdSubIndShiftEndEquiv_symm_apply {g : G}
     (hg : Subgroup.zpowers g = ⊤) {K : Subgroup G} (hHK : H ≤ K)
     (y : LinearMap.ker (LinearMap.id - (indShiftEnd H M hM g).app K))
@@ -1010,6 +1055,7 @@ noncomputable def kerIdSubIndShiftEndEquivTop {g : G} (hg : Subgroup.zpowers g =
     {K : Subgroup G} (hHK : H ≤ K) :
     LinearMap.ker (LinearMap.id - (indShiftEnd H M hM g).app K) ≃ₗ[R] M.obj ⊤ :=
   (kerIdSubIndShiftEndEquiv H M hM hg hHK).symm.trans (kerIdSubIndShiftEndTopEquiv H M hM g)
+
 @[simp, grind =] theorem kerIdSubIndShiftEndEquivTop_apply {g : G} (hg : Subgroup.zpowers g = ⊤)
     {K : Subgroup G} (hHK : H ≤ K)
     (y : LinearMap.ker (LinearMap.id - (indShiftEnd H M hM g).app K)) :
@@ -1019,6 +1065,7 @@ noncomputable def kerIdSubIndShiftEndEquivTop {g : G} (hg : Subgroup.zpowers g =
   have htop : Subgroup.top_subgroupOf H = (rfl : (⊤ : Subgroup H) = ⊤) := Subsingleton.elim _ _
   exact (congrArg (fun p ↦ (M.congrObj p).symm m) htop).trans
     (congrArg (fun e : M.obj ⊤ ≃ₗ[R] M.obj ⊤ ↦ e.symm m) (M.congrObj_rfl ⊤))
+
 @[simp, grind =] theorem coe_kerIdSubIndShiftEndEquivTop_symm_apply {g : G}
     (hg : Subgroup.zpowers g = ⊤) {K : Subgroup G} (hHK : H ≤ K) (m : M.obj ⊤) :
     ((kerIdSubIndShiftEndEquivTop H M hM hg hHK).symm m : (ind H M hM).obj K) =

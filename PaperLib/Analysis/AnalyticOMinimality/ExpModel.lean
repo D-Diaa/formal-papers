@@ -27,6 +27,7 @@ open FirstOrder FirstOrder.Language
 namespace Real
 
 private noncomputable abbrev Le := realExpansion expFunctionFamily
+
 private noncomputable abbrev Lr := realExpansion rexpFunctionFamily
 
 @[expose] public section

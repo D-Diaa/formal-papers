@@ -75,24 +75,31 @@ variable {K : Type*} [Field K] [NumberField K]
 /-- Additively normalized discrete valuation `ord_v(a) ∈ ℤ` of `a : Kˣ` at `v`. -/
 noncomputable def ordAt (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) : ℤ :=
   (TauCeti.normalizedValuation (v.adicCompletion K) (v.unitAtFinitePlace a)).toAdd
+
 /-- Definitional formula for `PaperLib.NumberField.ordAt`. -/
 theorem ordAt_def (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) : ordAt v a =
     (TauCeti.normalizedValuation (v.adicCompletion K) (v.unitAtFinitePlace a)).toAdd := by rfl
 
 @[simp, grind =] theorem ordAt_one (v : HeightOneSpectrum (𝓞 K)) : ordAt v (1 : Kˣ) = 0 := by
   simp [ordAt_def]
+
 @[simp, grind =] theorem ordAt_mul (v : HeightOneSpectrum (𝓞 K)) (a b : Kˣ) :
     ordAt v (a * b) = ordAt v a + ordAt v b := by simp [ordAt_def, toAdd_mul]
+
 @[simp, grind =] theorem ordAt_inv (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     ordAt v a⁻¹ = -ordAt v a := by simp [ordAt_def]
+
 @[simp, grind =] theorem ordAt_div (v : HeightOneSpectrum (𝓞 K)) (a b : Kˣ) :
     ordAt v (a / b) = ordAt v a - ordAt v b := by rw [div_eq_mul_inv, ordAt_mul, ordAt_inv]; ring
+
 @[simp, grind =] theorem ordAt_neg (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     ordAt v (-a) = ordAt v a := by
   have hmap : v.unitAtFinitePlace (-a) = -(v.unitAtFinitePlace a) := Units.ext (by simp)
   rw [ordAt_def, ordAt_def, hmap, TauCeti.normalizedValuation_neg]
+
 @[simp, grind =] theorem ordAt_pow (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) (n : ℕ) :
     ordAt v (a ^ n) = n * ordAt v a := by simp [ordAt_def, toAdd_pow]
+
 @[simp, grind =] theorem ordAt_zpow (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) (n : ℤ) :
     ordAt v (a ^ n) = n * ordAt v a := by simp [ordAt_def, toAdd_zpow]
 
@@ -106,23 +113,28 @@ theorem ordAt_eq_neg_toAdd_valuationOfNeZero (v : HeightOneSpectrum (𝓞 K)) (a
         v.unitAtFinitePlace a := Units.ext (by simp)
     rw [hunit] at h1; rw [h1, ← v.valuationOfNeZero_eq a]
   rw [ordAt_def, WithZero.coe_inj.mp hcoe, toAdd_inv]
+
 /-- Converse sign formula `Multiplicative.toAdd (v.valuationOfNeZero a) = -ordAt v a`. -/
 theorem toAdd_valuationOfNeZero_eq_neg_ordAt (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     Multiplicative.toAdd (v.valuationOfNeZero a) = -ordAt v a := by
   rw [ordAt_eq_neg_toAdd_valuationOfNeZero, neg_neg]
+
 /-- `ordAt v a = 0` holds if and only if `v.valuation K (a : K) = 1`. -/
 theorem ordAt_eq_zero_iff (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     ordAt v a = 0 ↔ v.valuation K (a : K) = 1 := by
   rw [ordAt_eq_neg_toAdd_valuationOfNeZero, neg_eq_zero, toAdd_eq_zero,
     ← WithZero.coe_inj, v.valuationOfNeZero_eq, WithZero.coe_one]
+
 /-- Parity of `ordAt v a` agrees with parity of `Multiplicative.toAdd (v.valuationOfNeZero a)`. -/
 theorem even_ordAt_iff_even_toAdd_valuationOfNeZero (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     Even (ordAt v a) ↔ Even (Multiplicative.toAdd (v.valuationOfNeZero a)) := by
   rw [ordAt_eq_neg_toAdd_valuationOfNeZero, even_neg]
+
 /-- Oddness of `ordAt v a` agrees with oddness of `Multiplicative.toAdd (v.valuationOfNeZero a)`. -/
 theorem odd_ordAt_iff_odd_toAdd_valuationOfNeZero (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     Odd (ordAt v a) ↔ Odd (Multiplicative.toAdd (v.valuationOfNeZero a)) := by
   rw [ordAt_eq_neg_toAdd_valuationOfNeZero, odd_neg]
+
 /-- Every square in `Kˣ` has even `v`-adic valuation at every finite place `v`. -/
 theorem even_ordAt_of_isSquare {a : Kˣ} (ha : IsSquare a) (v : HeightOneSpectrum (𝓞 K)) :
     Even (ordAt v a) := by obtain ⟨u, rfl⟩ := ha; exact ⟨ordAt v u, ordAt_mul v u u⟩
@@ -132,19 +144,24 @@ theorem finite_setOf_ordAt_ne_zero (a : Kˣ) :
     {v : HeightOneSpectrum (𝓞 K) | ordAt v a ≠ 0}.Finite :=
   (HeightOneSpectrum.finite_setOfPred_valuation_ne_one (R := 𝓞 K) a.ne_zero).subset fun v hv ↦
     mt (ordAt_eq_zero_iff v a).mpr hv
+
 /-- A global unit `a : Kˣ` has odd valuation `Odd (ordAt v a)` at only finitely many primes. -/
 theorem finite_setOf_odd_ordAt (a : Kˣ) : {v : HeightOneSpectrum (𝓞 K) | Odd (ordAt v a)}.Finite :=
   (finite_setOf_ordAt_ne_zero a).subset fun w hv h0 ↦ by
     rw [Set.mem_ofPred_eq, h0] at hv; exact Int.not_odd_zero hv
+
 /-- The finite set of finite primes of `K` at which `a : Kˣ` has odd valuation. -/
 noncomputable def oddValuationPrimeFinset (a : Kˣ) : Finset (HeightOneSpectrum (𝓞 K)) :=
   (finite_setOf_odd_ordAt a).toFinset
+
 /-- Definitional formula for `PaperLib.NumberField.oddValuationPrimeFinset`. -/
 theorem oddValuationPrimeFinset_def (a : Kˣ) :
     oddValuationPrimeFinset a = (finite_setOf_odd_ordAt a).toFinset := by rfl
+
 @[simp, grind =] theorem mem_oddValuationPrimeFinset_iff {v : HeightOneSpectrum (𝓞 K)} {a : Kˣ} :
     v ∈ oddValuationPrimeFinset a ↔ Odd (ordAt v a) := by
   rw [oddValuationPrimeFinset_def, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+
 /-- Outside `oddValuationPrimeFinset a`, `ordAt v a` is even. -/
 theorem even_ordAt_of_not_mem_oddValuationPrimeFinset {v : HeightOneSpectrum (𝓞 K)} {a : Kˣ}
     (hv : v ∉ oddValuationPrimeFinset a) : Even (ordAt v a) :=
@@ -154,6 +171,7 @@ private noncomputable def ordAtModAddHom (v : HeightOneSpectrum (𝓞 K)) : Addi
   toFun x := (ordAt v (Additive.toMul x) : ZMod 2)
   map_zero' := by simp
   map_add' x y := by simp [toMul_add]
+
 /-- The `𝔽₂`-linear discrete-valuation parity map `Kˣ / (Kˣ)² →ₗ[ZMod 2] ZMod 2` at `v`. -/
 noncomputable def valuationParityAt (v : HeightOneSpectrum (𝓞 K)) :
     TauCeti.SquareClassGroup K →ₗ[ZMod 2] ZMod 2 :=
@@ -161,16 +179,20 @@ noncomputable def valuationParityAt (v : HeightOneSpectrum (𝓞 K)) :
     QuotientAddGroup.lift (Subgroup.square Kˣ).toAddSubgroup (ordAtModAddHom v) fun x hx ↦ by
       rw [Additive.mem_toAddSubgroup, Subgroup.mem_square] at hx
       exact ZMod.intCast_eq_zero_iff_even.mpr (even_ordAt_of_isSquare hx v)
+
 /-- Definitional characterization of `PaperLib.NumberField.valuationParityAt` on quotient
 elements. -/
 theorem valuationParityAt_def (v : HeightOneSpectrum (𝓞 K)) (x : Additive Kˣ) :
     valuationParityAt v (QuotientAddGroup.mk x) = (ordAt v (Additive.toMul x) : ZMod 2) := by rfl
+
 @[simp, grind =] theorem valuationParityAt_squareClass (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     valuationParityAt v (TauCeti.squareClass a) = (ordAt v a : ZMod 2) := by
   rw [TauCeti.squareClass_def, valuationParityAt_def, toMul_ofMul]
+
 theorem valuationParityAt_squareClass_eq_zero_iff (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     valuationParityAt v (TauCeti.squareClass a) = 0 ↔ Even (ordAt v a) := by
   rw [valuationParityAt_squareClass, ZMod.intCast_eq_zero_iff_even]
+
 theorem valuationParityAt_squareClass_eq_one_iff (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     valuationParityAt v (TauCeti.squareClass a) = 1 ↔ Odd (ordAt v a) := by
   rw [← Int.not_even_iff_odd, ← valuationParityAt_squareClass_eq_zero_iff]
@@ -194,17 +216,21 @@ noncomputable def singularSquareClasses (S : Finset (HeightOneSpectrum (𝓞 K))
   add_mem' hα hβ v hv := by rw [map_add, hα v hv, hβ v hv, add_zero]
   zero_mem' v _ := map_zero _
   smul_mem' c α hα v hv := by rw [map_smul, hα v hv, smul_zero]
+
 /-- Definitional carrier formula for `PaperLib.NumberField.singularSquareClasses`. -/
 theorem singularSquareClasses_def (S : Finset (HeightOneSpectrum (𝓞 K))) :
     (singularSquareClasses S : Set (TauCeti.SquareClassGroup K)) =
       {α | ∀ v ∉ S, valuationParityAt v α = 0} := by rfl
+
 @[grind =] theorem mem_singularSquareClasses_iff {S : Finset (HeightOneSpectrum (𝓞 K))}
     {α : TauCeti.SquareClassGroup K} :
     α ∈ singularSquareClasses S ↔ ∀ v ∉ S, valuationParityAt v α = 0 := by rfl
+
 theorem squareClass_mem_singularSquareClasses_iff {S : Finset (HeightOneSpectrum (𝓞 K))}
     {a : Kˣ} : TauCeti.squareClass a ∈ singularSquareClasses S ↔ ∀ v ∉ S, Even (ordAt v a) := by
   simp only [mem_singularSquareClasses_iff, valuationParityAt_squareClass,
     ZMod.intCast_eq_zero_iff_even]
+
 /-- Enlarging `S` enlarges `singularSquareClasses S`. -/
 theorem singularSquareClasses_mono {S T : Finset (HeightOneSpectrum (𝓞 K))} (hST : S ⊆ T) :
     singularSquareClasses S ≤ singularSquareClasses T :=
@@ -214,10 +240,12 @@ omit [NumberField K] in
 private lemma subgroup_square_eq_range_powMonoidHom_two :
     Subgroup.square Kˣ = (powMonoidHom 2 : Kˣ →* Kˣ).range := by
   ext u; simp [Subgroup.mem_square, IsSquare, sq, eq_comm]
+
 private noncomputable def multiplicativeSquareClassEquivPowTwo :
     Multiplicative (TauCeti.SquareClassGroup K) ≃* Kˣ ⧸ (powMonoidHom 2 : Kˣ →* Kˣ).range :=
   (TauCeti.multiplicativeSquareClassEquiv (K := K)).symm.trans
     (QuotientGroup.quotientMulEquivOfEq subgroup_square_eq_range_powMonoidHom_two)
+
 omit [NumberField K] in
 private theorem multiplicativeSquareClassEquivPowTwo_ofAdd_squareClass (a : Kˣ) :
     multiplicativeSquareClassEquivPowTwo (Multiplicative.ofAdd (TauCeti.squareClass a)) =
@@ -225,6 +253,7 @@ private theorem multiplicativeSquareClassEquivPowTwo_ofAdd_squareClass (a : Kˣ)
   rw [multiplicativeSquareClassEquivPowTwo, MulEquiv.trans_apply,
     ← TauCeti.multiplicativeSquareClassEquiv_mk, MulEquiv.symm_apply_apply,
     QuotientGroup.quotientMulEquivOfEq_mk]
+
 private theorem mem_singularSquareClasses_iff_mem_selmerGroup
     (S : Finset (HeightOneSpectrum (𝓞 K))) (α : TauCeti.SquareClassGroup K) :
     α ∈ singularSquareClasses S ↔ multiplicativeSquareClassEquivPowTwo (Multiplicative.ofAdd α) ∈
@@ -259,6 +288,7 @@ noncomputable def singularSquareClassesMulEquivSelmerGroup (S : Finset (HeightOn
       multiplicativeSquareClassEquivPowTwo (Multiplicative.ofAdd (Multiplicative.toAdd x₁).1) *
         multiplicativeSquareClassEquivPowTwo (Multiplicative.ofAdd (Multiplicative.toAdd x₂).1)
     rw [ofAdd_add, map_mul]
+
 theorem coe_singularSquareClassesMulEquivSelmerGroup (S : Finset (HeightOneSpectrum (𝓞 K)))
     (x : singularSquareClasses S) {a : Kˣ} (ha : x.1 = TauCeti.squareClass a) :
     (singularSquareClassesMulEquivSelmerGroup S (Multiplicative.ofAdd x) :
@@ -271,9 +301,11 @@ noncomputable def singularSquareClassesEquivSelmerGroup (S : Finset (HeightOneSp
     singularSquareClasses S ≃ IsDedekindDomain.selmerGroup
       (R := 𝓞 K) (K := K) (S := (S : Set (HeightOneSpectrum (𝓞 K)))) (n := 2) :=
   Multiplicative.ofAdd.trans (singularSquareClassesMulEquivSelmerGroup S).toEquiv
+
 @[simp] theorem singularSquareClassesEquivSelmerGroup_apply (S : Finset (HeightOneSpectrum (𝓞 K)))
     (x : singularSquareClasses S) : singularSquareClassesEquivSelmerGroup S x =
       singularSquareClassesMulEquivSelmerGroup S (Multiplicative.ofAdd x) := by rfl
+
 @[simp] theorem singularSquareClassesEquivSelmerGroup_symm_apply
     (S : Finset (HeightOneSpectrum (𝓞 K)))
     (y : IsDedekindDomain.selmerGroup
@@ -287,9 +319,11 @@ instance instFiniteSingularSquareClasses (S : Finset (HeightOneSpectrum (𝓞 K)
   have _ := IsDedekindDomain.finite_selmerGroup_of_numberField K
     (S : Set (HeightOneSpectrum (𝓞 K))) 2 S.finite_toSet
   exact Finite.of_equiv _ (singularSquareClassesEquivSelmerGroup S).symm
+
 /-- `singularSquareClasses S` is finite-dimensional over `ZMod 2`. -/
 instance instModuleFiniteSingularSquareClasses (S : Finset (HeightOneSpectrum (𝓞 K))) :
     Module.Finite (ZMod 2) (singularSquareClasses S) := Module.Finite.of_finite
+
 /-- Existence of a finite `𝔽₂`-basis `B` of `singularSquareClasses S` represented by global units
 `κ : Fin k → Kˣ`. -/
 theorem exists_basis_singularSquareClasses (S : Finset (HeightOneSpectrum (𝓞 K))) :
@@ -318,6 +352,7 @@ private lemma even_ord_of_isSquare (P : Place k F) {a : Fˣ} (ha : IsSquare a) :
     Even (P.ord (a : F)) := by
   obtain ⟨u, rfl⟩ := ha; rw [Units.val_mul, P.ord_mul u.ne_zero u.ne_zero]
   exact ⟨P.ord (u : F), rfl⟩
+
 private noncomputable def ordModAddHom (P : Place k F) : Additive Fˣ →+ ZMod 2 where
   toFun x := (P.ord ((Additive.toMul x : Fˣ) : F) : ZMod 2)
   map_zero' := by simp
@@ -332,15 +367,19 @@ noncomputable def valuationParityAt (P : Place k F) : SquareClassGroup F →ₗ[
     QuotientAddGroup.lift (Subgroup.square Fˣ).toAddSubgroup (ordModAddHom P) fun x hx ↦ by
       rw [Additive.mem_toAddSubgroup, Subgroup.mem_square] at hx
       exact ZMod.intCast_eq_zero_iff_even.mpr (even_ord_of_isSquare P hx)
+
 /-- Definitional characterization of `PaperLib.FunctionField.valuationParityAt`. -/
 theorem valuationParityAt_def (P : Place k F) (x : Additive Fˣ) : valuationParityAt P
     (QuotientAddGroup.mk x) = (P.ord ((Additive.toMul x : Fˣ) : F) : ZMod 2) := by rfl
+
 @[simp, grind =] theorem valuationParityAt_squareClass (P : Place k F) (a : Fˣ) :
     valuationParityAt P (squareClass a) = (P.ord (a : F) : ZMod 2) := by
   rw [squareClass_def, valuationParityAt_def, toMul_ofMul]
+
 theorem valuationParityAt_squareClass_eq_zero_iff (P : Place k F) (a : Fˣ) :
     valuationParityAt P (squareClass a) = 0 ↔ Even (P.ord (a : F)) := by
   rw [valuationParityAt_squareClass, ZMod.intCast_eq_zero_iff_even]
+
 theorem valuationParityAt_squareClass_eq_one_iff (P : Place k F) (a : Fˣ) :
     valuationParityAt P (squareClass a) = 1 ↔ Odd (P.ord (a : F)) := by
   rw [← Int.not_even_iff_odd, ← valuationParityAt_squareClass_eq_zero_iff]
@@ -356,17 +395,21 @@ noncomputable def singularSquareClasses (S : Finset (Place k F)) :
   add_mem' hα hβ P hP := by rw [map_add, hα P hP, hβ P hP, add_zero]
   zero_mem' P _ := map_zero _
   smul_mem' c α hα P hP := by rw [map_smul, hα P hP, smul_zero]
+
 /-- Definitional carrier formula for `PaperLib.FunctionField.singularSquareClasses`. -/
 theorem singularSquareClasses_def (S : Finset (Place k F)) :
     (singularSquareClasses S : Set (SquareClassGroup F)) =
       {α | ∀ P ∉ S, valuationParityAt P α = 0} := by rfl
+
 @[grind =] theorem mem_singularSquareClasses_iff {S : Finset (Place k F)}
     {α : SquareClassGroup F} :
     α ∈ singularSquareClasses S ↔ ∀ P ∉ S, valuationParityAt P α = 0 := by rfl
+
 theorem squareClass_mem_singularSquareClasses_iff {S : Finset (Place k F)} {a : Fˣ} :
     squareClass a ∈ singularSquareClasses S ↔ ∀ P ∉ S, Even (P.ord (a : F)) := by
   simp only [mem_singularSquareClasses_iff, valuationParityAt_squareClass,
     ZMod.intCast_eq_zero_iff_even]
+
 /-- Enlarging `S` enlarges `PaperLib.FunctionField.singularSquareClasses S`. -/
 theorem singularSquareClasses_mono {S T : Finset (Place k F)} (hST : S ⊆ T) :
     singularSquareClasses S ≤ singularSquareClasses T :=
@@ -383,8 +426,10 @@ private lemma coeff_finset_sum_zsmul_ofPoint (T : Finset (Place k F)) (f : Place
     by_cases hQP : Q = P
     · subst hQP; simp [WeilDivisor.coeff_ofPoint_self, hPt]
     · simp [WeilDivisor.coeff_ofPoint_of_ne hQP, Finset.mem_insert, hQP]
+
 private noncomputable def halfPrincipalDivisor (hF : IsFunctionField k F) (a : Fˣ) : Divisor k F :=
   ∑ P ∈ (Divisor.principal hF a).support, (P.ord (a : F) / 2) • WeilDivisor.ofPoint P
+
 private lemma coeff_halfPrincipalDivisor (hF : IsFunctionField k F) (a : Fˣ) (Q : Place k F) :
     (halfPrincipalDivisor hF a).coeff Q = Q.ord (a : F) / 2 := by
   classical
@@ -392,18 +437,21 @@ private lemma coeff_halfPrincipalDivisor (hF : IsFunctionField k F) (a : Fˣ) (Q
   split_ifs with hQ
   · rfl
   · rw [WeilDivisor.mem_support_iff, not_not, Divisor.coeff_principal] at hQ; rw [hQ, Int.zero_ediv]
+
 private lemma two_nsmul_halfPrincipalDivisor (hF : IsFunctionField k F) {a : Fˣ}
     (ha : ∀ P : Place k F, Even (P.ord (a : F))) :
     2 • halfPrincipalDivisor hF a = Divisor.principal hF a := by
   refine WeilDivisor.ext fun Q ↦ ?_
   rw [WeilDivisor.coeff_nsmul, coeff_halfPrincipalDivisor, Divisor.coeff_principal]
   obtain ⟨m, hm⟩ := ha Q; omega
+
 private lemma degree_halfPrincipalDivisor_eq_zero (hF : IsFunctionField k F) {a : Fˣ}
     (ha : ∀ P : Place k F, Even (P.ord (a : F))) :
     Divisor.degree (halfPrincipalDivisor hF a) = 0 := by
   have h2 : 2 • Divisor.degree (halfPrincipalDivisor hF a) = 0 := by
     rw [← map_nsmul, two_nsmul_halfPrincipalDivisor hF ha, Divisor.degree_principal hF]
   rw [nsmul_eq_mul] at h2; omega
+
 private lemma constUnit_squareClass_mem_empty (u : (algebraicClosure k F)ˣ) :
     squareClass (Units.map (algebraicClosure k F).val.toMonoidHom u) ∈
       singularSquareClasses (∅ : Finset (Place k F)) := by
@@ -493,11 +541,13 @@ theorem finite_singularSquareClasses [Finite k] (hF : IsFunctionField k F)
     · exact (x - x₀).2 P hPS
   refine ⟨(res x, ⟨(x - x₀).1, hdiff⟩), ?_⟩
   dsimp only; rw [dite_eq_left hex]; exact Subtype.ext (by change x₀.1 + (x.1 - x₀.1) = x.1; abel)
+
 /-- Over a global function field `F / k` with finite constant field `k`,
 `PaperLib.FunctionField.singularSquareClasses S` is finite-dimensional over `ZMod 2`. -/
 theorem moduleFinite_singularSquareClasses [Finite k] (hF : IsFunctionField k F)
     (S : Finset (Place k F)) : Module.Finite (ZMod 2) (singularSquareClasses S) := by
   have _ := finite_singularSquareClasses hF S; exact Module.Finite.of_finite
+
 /-- Over a global function field `F / k` with finite constant field `k`, `singularSquareClasses S`
 admits a finite `𝔽₂`-basis represented by explicit global units `κ : Fin m → Fˣ`. -/
 theorem exists_basis_singularSquareClasses [Finite k] (hF : IsFunctionField k F)
@@ -574,13 +624,16 @@ private lemma two_mul_ncard_fiber_eq_natCard {V : Type*} [AddCommGroup V] [Modul
   have hsum : {x : V | f x = 0}.ncard + {x : V | f x = 1}.ncard = Nat.card V := by
     rw [← Set.ncard_union_eq hdisj, huniv, Set.ncard_univ]
   omega
+
 private lemma charZero_adicCompletion (v : HeightOneSpectrum (𝓞 K)) :
     CharZero (v.adicCompletion K) :=
   charZero_of_injective_algebraMap (algebraMap K (v.adicCompletion K)).injective
+
 @[instance_reducible]
 private noncomputable def invertibleTwoAdicCompletion (v : HeightOneSpectrum (𝓞 K)) :
     Invertible (2 : v.adicCompletion K) :=
   let _ := charZero_adicCompletion v; invertibleOfNonzero two_ne_zero
+
 private lemma four_le_natCard_squareClassGroup_adicCompletion (v : HeightOneSpectrum (𝓞 K)) :
     4 ≤ Nat.card (TauCeti.SquareClassGroup (v.adicCompletion K)) := by
   have _ := charZero_adicCompletion v
@@ -589,6 +642,7 @@ private lemma four_le_natCard_squareClassGroup_adicCompletion (v : HeightOneSpec
       TauCeti.natCastValuation (v.adicCompletion K) 2 two_ne_zero :=
     Nat.one_le_pow _ _ (Finite.one_lt_card : 1 < Nat.card 𝓀[v.adicCompletion K]).le
   omega
+
 private lemma finite_squareClassGroup_adicCompletion (v : HeightOneSpectrum (𝓞 K)) :
     Finite (TauCeti.SquareClassGroup (v.adicCompletion K)) :=
   Nat.finite_of_card_ne_zero (by have := four_le_natCard_squareClassGroup_adicCompletion v; omega)
@@ -600,6 +654,7 @@ theorem charP_residueField_adicCompletion_two_of_mem_two {v : HeightOneSpectrum 
   have hp : (ringChar 𝓀[v.adicCompletion K]).Prime := CharP.prime_ringChar 𝓀[v.adicCompletion K]
   exact ((Nat.dvd_prime Nat.prime_two).mp hdvd |>.resolve_left hp.ne_one) ▸
     ringChar.charP 𝓀[v.adicCompletion K]
+
 /-- Canonical `FinitePadicExtension (v.adicCompletion K) 2` structure at a dyadic prime `v`. -/
 @[instance_reducible]
 noncomputable def finitePadicExtensionAdicCompletionTwo {v : HeightOneSpectrum (𝓞 K)}
@@ -648,10 +703,12 @@ def dyadicGoodFirstClasses (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     Set (TauCeti.SquareClassGroup (v.adicCompletion K)) :=
   {x | TauCeti.hilbertSymbolOnSquareClasses
     (TauCeti.squareClass (v.unitAtFinitePlace a)) x = 1 ∧ x ≠ 0}
+
 /-- Definitional formula for `PaperLib.NumberField.dyadicGoodFirstClasses`. -/
 theorem dyadicGoodFirstClasses_def (v : HeightOneSpectrum (𝓞 K)) (a : Kˣ) :
     dyadicGoodFirstClasses v a = {x | TauCeti.hilbertSymbolOnSquareClasses
       (TauCeti.squareClass (v.unitAtFinitePlace a)) x = 1 ∧ x ≠ 0} := by rfl
+
 @[simp, grind =] theorem mem_dyadicGoodFirstClasses_iff {v : HeightOneSpectrum (𝓞 K)} {a : Kˣ}
     {x : TauCeti.SquareClassGroup (v.adicCompletion K)} : x ∈ dyadicGoodFirstClasses v a ↔
       TauCeti.hilbertSymbolOnSquareClasses (TauCeti.squareClass (v.unitAtFinitePlace a)) x = 1 ∧
@@ -683,6 +740,7 @@ private lemma two_mul_ncard_hilbert_fibers {v : HeightOneSpectrum (𝓞 K)}
     ((TauCeti.hilbertSymbolForm_eq_one_iff α y₀).mpr hy₀)
   simp_rw [TauCeti.hilbertSymbolForm_eq_zero_iff, TauCeti.hilbertSymbolForm_eq_one_iff] at hfib
   exact hfib
+
 private lemma one_div_two_pow_finrank_add_two_le {v : HeightOneSpectrum (𝓞 K)}
     (hv : (2 : 𝓞 K) ∈ v.asIdeal) :
     let _ := finitePadicExtensionAdicCompletionTwo hv
@@ -714,6 +772,7 @@ theorem ncard_dyadicGoodFirstClasses_of_not_isSquare {v : HeightOneSpectrum (�
   have h0mem : (0 : TauCeti.SquareClassGroup (v.adicCompletion K)) ∈
       {x | TauCeti.hilbertSymbolOnSquareClasses α x = 1} := by simp
   rw [hdiff, Set.ncard_sdiff_singleton_of_mem h0mem, Nat.mul_left_cancel two_pos h2]
+
 /-- Rational density `1 / 2 - 1 / 2 ^ ([K_v : ℚ_2] + 2)` of `dyadicGoodFirstClasses v a` when `a`
 is not a local square at `v`. -/
 theorem density_dyadicGoodFirstClasses_of_not_isSquare {v : HeightOneSpectrum (𝓞 K)}
@@ -728,6 +787,7 @@ theorem density_dyadicGoodFirstClasses_of_not_isSquare {v : HeightOneSpectrum (�
     natCard_squareClassGroup_adicCompletion_of_mem_two hv, Nat.cast_sub Nat.one_le_two_pow]
   push_cast; have hne : (2 : ℚ) ^ (n + 2) ≠ 0 := by positivity
   field_simp [hne]; ring
+
 /-- Lower bound `1 / 4 ≤ density` when `a` is not a local square at `v`. -/
 theorem one_fourth_le_density_dyadicGoodFirstClasses_of_not_isSquare {v : HeightOneSpectrum (𝓞 K)}
     (hv : (2 : 𝓞 K) ∈ v.asIdeal) {a : Kˣ} (ha : ¬ IsSquare (v.unitAtFinitePlace a)) :
@@ -754,6 +814,7 @@ theorem ncard_dyadicGoodFirstClasses_of_isSquare {v : HeightOneSpectrum (𝓞 K)
     ext x; simp [dyadicGoodFirstClasses_def, h0]
   rw [heq, Set.ncard_sdiff_singleton_of_mem (Set.mem_univ 0), Set.ncard_univ,
     natCard_squareClassGroup_adicCompletion_of_mem_two hv]
+
 /-- Rational density `1 - 1 / 2 ^ ([K_v : ℚ_2] + 2)` of `dyadicGoodFirstClasses v a` when `a` is a
 local square at `v`. -/
 theorem density_dyadicGoodFirstClasses_of_isSquare {v : HeightOneSpectrum (𝓞 K)}
@@ -768,6 +829,7 @@ theorem density_dyadicGoodFirstClasses_of_isSquare {v : HeightOneSpectrum (𝓞 
     natCard_squareClassGroup_adicCompletion_of_mem_two hv, Nat.cast_sub Nat.one_le_two_pow]
   push_cast; have hne : (2 : ℚ) ^ (n + 2) ≠ 0 := by positivity
   field_simp [hne]
+
 /-- Lower bound `3 / 4 ≤ density` when `a` is a local square at `v`. -/
 theorem three_fourths_le_density_dyadicGoodFirstClasses_of_isSquare {v : HeightOneSpectrum (𝓞 K)}
     (hv : (2 : 𝓞 K) ∈ v.asIdeal) {a : Kˣ} (ha : IsSquare (v.unitAtFinitePlace a)) :
@@ -790,6 +852,7 @@ theorem ncard_hilbertSymbolOnSquareClasses_eq_neg_one {v : HeightOneSpectrum (�
     show 2 ^ (Module.finrank ℚ_[2] (v.adicCompletion K) + 2) =
       2 * 2 ^ (Module.finrank ℚ_[2] (v.adicCompletion K) + 1) by ring] at h2
   exact Nat.mul_left_cancel two_pos h2
+
 /-- For any finite prime `v` and any `x ≠ 0`, the rational density of `{y | (x, y)_v = -1}` in
 `SquareClassGroup (v.adicCompletion K)` equals `1 / 2`. -/
 theorem density_hilbertSymbolOnSquareClasses_eq_neg_one (v : HeightOneSpectrum (𝓞 K))
@@ -874,9 +937,11 @@ section RatExamples
 /-- The unique dyadic finite place `(2)` of `ℚ`. -/
 noncomputable def ratTwoPrime : HeightOneSpectrum (𝓞 ℚ) :=
   (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm ⟨2, Nat.prime_two⟩
+
 /-- Definitional formula for `PaperLib.NumberField.ratTwoPrime`. -/
 theorem ratTwoPrime_def :
     ratTwoPrime = (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm ⟨2, Nat.prime_two⟩ := by rfl
+
 /-- `(2 : 𝓞 ℚ)` belongs to the dyadic prime ideal `ratTwoPrime.asIdeal`. -/
 theorem two_mem_ratTwoPrime : (2 : 𝓞 ℚ) ∈ ratTwoPrime.asIdeal := by
   rw [ratTwoPrime_def]
@@ -925,6 +990,7 @@ theorem singularSquareClasses_empty_rat :
   · rw [Submodule.span_le, Set.singleton_subset_iff, SetLike.mem_coe,
       squareClass_mem_singularSquareClasses_iff]
     intro v _; rw [ordAt_neg, ordAt_one]; exact Even.zero
+
 /-- Over `ℚ`, `singularSquareClasses ∅` has `𝔽₂`-dimension `1`. -/
 theorem finrank_singularSquareClasses_empty_rat :
     Module.finrank (ZMod 2) (singularSquareClasses (∅ : Finset (HeightOneSpectrum (𝓞 ℚ)))) = 1 := by
@@ -962,6 +1028,7 @@ theorem natCard_squareClassGroup_rat_two :
       toValuativeExtension := inferInstance }
   rw [TauCeti.natCard_squareClassGroup_dyadic, Padic.natCard_residueField 2,
     TauCeti.absoluteRamificationIndex_padic 2]; norm_num
+
 /-- At the dyadic prime `(2)` of `ℚ`, `[ratTwoPrime.adicCompletion ℚ : ℚ_[2]] = 1`. -/
 theorem finrank_padicTwo_ratTwoPrime :
     let _ := finitePadicExtensionAdicCompletionTwo two_mem_ratTwoPrime

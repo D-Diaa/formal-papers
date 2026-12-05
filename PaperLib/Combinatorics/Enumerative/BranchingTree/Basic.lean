@@ -104,11 +104,15 @@ instance instDecidableEq [Fintype ι] : DecidableEq (ArityTree ι) :=
   .node (fun _ ↦ .leaf)
 
 theorem corolla_def : (corolla : ArityTree ι) = .node (fun _ ↦ .leaf) := rfl
+
 @[simp] theorem corolla_ne_leaf : (corolla : ArityTree ι) ≠ .leaf := by intro h; cases h
+
 @[simp] theorem leaf_ne_node (c : ι → ArityTree ι) : (.leaf : ArityTree ι) ≠ .node c := by
   intro h; cases h
+
 @[simp] theorem node_ne_leaf (c : ι → ArityTree ι) : .node c ≠ (.leaf : ArityTree ι) := by
   intro h; cases h
+
 @[simp] theorem node_injective : Function.Injective (node : (ι → ArityTree ι) → ArityTree ι) :=
   fun _ _ h ↦ node.inj h
 
@@ -129,13 +133,18 @@ variable {ι : Type*} [Fintype ι]
   | .node c => ∑ i : ι, (c i).numLeaves
 
 @[simp, grind =] theorem numInternal_leaf : (.leaf : ArityTree ι).numInternal = 0 := rfl
+
 @[simp, grind =] theorem numInternal_node (c : ι → ArityTree ι) :
     (node c).numInternal = (∑ i : ι, (c i).numInternal) + 1 := rfl
+
 @[simp, grind =] theorem numLeaves_leaf : (.leaf : ArityTree ι).numLeaves = 1 := rfl
+
 @[simp, grind =] theorem numLeaves_node (c : ι → ArityTree ι) :
     (node c).numLeaves = ∑ i : ι, (c i).numLeaves := rfl
+
 @[simp, grind =] theorem numInternal_corolla : (corolla : ArityTree ι).numInternal = 1 := by
   simp [corolla]
+
 @[simp, grind =] theorem numLeaves_corolla :
     (corolla : ArityTree ι).numLeaves = Fintype.card ι := by simp [corolla]
 
@@ -187,8 +196,10 @@ section Transport
   | .node c => .node (fun j ↦ map f (c (f j)))
 
 @[simp] theorem map_leaf {ι₁ ι₂ : Type*} (f : ι₂ → ι₁) : map f .leaf = .leaf := rfl
+
 @[simp] theorem map_node {ι₁ ι₂ : Type*} (f : ι₂ → ι₁) (c : ι₁ → ArityTree ι₁) :
     map f (.node c) = .node (fun j ↦ map f (c (f j))) := rfl
+
 @[simp] theorem map_id {ι : Type*} (t : ArityTree ι) : map id t = t := by
   induction t with
   | leaf => rfl
@@ -220,18 +231,24 @@ alphabets. -/
       exact congrArg node (funext fun j ↦ by simpa using ih j)
 
 @[simp] theorem mapEquiv_leaf {ι₁ ι₂ : Type*} (e : ι₁ ≃ ι₂) : mapEquiv e .leaf = .leaf := rfl
+
 @[simp] theorem mapEquiv_node {ι₁ ι₂ : Type*} (e : ι₁ ≃ ι₂) (c : ι₁ → ArityTree ι₁) :
     mapEquiv e (.node c) = .node (fun j ↦ mapEquiv e (c (e.symm j))) := rfl
+
 @[simp] theorem mapEquiv_symm {ι₁ ι₂ : Type*} (e : ι₁ ≃ ι₂) :
     (mapEquiv e).symm = mapEquiv e.symm := rfl
+
 @[simp] theorem mapEquiv_refl {ι : Type*} :
     mapEquiv (Equiv.refl ι) = Equiv.refl (ArityTree ι) := by ext t; exact map_id t
+
 @[simp] theorem mapEquiv_trans {ι₁ ι₂ ι₃ : Type*} (e₁ : ι₁ ≃ ι₂) (e₂ : ι₂ ≃ ι₃) :
     (mapEquiv e₁).trans (mapEquiv e₂) = mapEquiv (e₁.trans e₂) := by
   ext t; exact (map_comp e₁.symm e₂.symm t).symm
+
 @[simp] theorem mapEquiv_mapEquiv {ι₁ ι₂ ι₃ : Type*} (e₁ : ι₁ ≃ ι₂) (e₂ : ι₂ ≃ ι₃)
     (t : ArityTree ι₁) : mapEquiv e₂ (mapEquiv e₁ t) = mapEquiv (e₁.trans e₂) t :=
   (map_comp e₁.symm e₂.symm t).symm
+
 @[simp] theorem mapEquiv_corolla {ι₁ ι₂ : Type*} (e : ι₁ ≃ ι₂) :
     mapEquiv e (corolla : ArityTree ι₁) = (corolla : ArityTree ι₂) := rfl
 
@@ -285,9 +302,12 @@ theorem numLeaves_mapEquiv {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
       simp [ofBinaryTree, toBinaryTree, ihl, ihr]
 
 @[simp] theorem equivBinaryTree_leaf : equivBinaryTree .leaf = .nil := rfl
+
 @[simp] theorem equivBinaryTree_node (c : Fin 2 → ArityTree (Fin 2)) :
     equivBinaryTree (.node c) = .node () (equivBinaryTree (c 0)) (equivBinaryTree (c 1)) := rfl
+
 @[simp] theorem equivBinaryTree_symm_nil : equivBinaryTree.symm .nil = .leaf := rfl
+
 @[simp] theorem equivBinaryTree_symm_node (l r : BinaryTree Unit) :
     equivBinaryTree.symm (.node () l r) =
       .node (fun i ↦ if i = 0 then equivBinaryTree.symm l else equivBinaryTree.symm r) := rfl
@@ -341,10 +361,13 @@ theorem numLeaves_equivBinaryTree (t : ArityTree (Fin 2)) :
       simp [ofBinaryTreeBool, boolToBinaryTree, ihl, ihr]
 
 @[simp] theorem boolEquivBinaryTree_leaf : boolEquivBinaryTree .leaf = .nil := rfl
+
 @[simp] theorem boolEquivBinaryTree_node (c : Bool → ArityTree Bool) :
     boolEquivBinaryTree (.node c) =
       .node () (boolEquivBinaryTree (c false)) (boolEquivBinaryTree (c true)) := rfl
+
 @[simp] theorem boolEquivBinaryTree_symm_nil : boolEquivBinaryTree.symm .nil = .leaf := rfl
+
 @[simp] theorem boolEquivBinaryTree_symm_node (l r : BinaryTree Unit) :
     boolEquivBinaryTree.symm (.node () l r) =
       .node (fun b ↦ cond b (boolEquivBinaryTree.symm r) (boolEquivBinaryTree.symm l)) := rfl
@@ -383,8 +406,10 @@ variable {ι : Type*}
 
 @[simp, grind =] theorem subtreeAt?_nil (t : ArityTree ι) : t.subtreeAt? [] = some t := by
   cases t <;> rfl
+
 @[simp, grind =] theorem subtreeAt?_leaf_cons (i : ι) (w : List ι) :
     (.leaf : ArityTree ι).subtreeAt? (i :: w) = none := rfl
+
 @[simp, grind =] theorem subtreeAt?_node_cons (c : ι → ArityTree ι) (i : ι) (w : List ι) :
     (node c).subtreeAt? (i :: w) = (c i).subtreeAt? w := rfl
 
@@ -406,8 +431,10 @@ theorem subtreeAt?_append (t : ArityTree ι) (w₁ w₂ : List ι) :
 
 @[simp, grind =] theorem isInternalPathBool_leaf (w : List ι) :
     (.leaf : ArityTree ι).isInternalPathBool w = false := rfl
+
 @[simp, grind =] theorem isInternalPathBool_node_nil (c : ι → ArityTree ι) :
     (node c).isInternalPathBool [] = true := rfl
+
 @[simp, grind =] theorem isInternalPathBool_node_cons (c : ι → ArityTree ι) (i : ι)
     (w : List ι) : (node c).isInternalPathBool (i :: w) = (c i).isInternalPathBool w := rfl
 
@@ -421,10 +448,13 @@ instance instDecidablePredIsInternalPath (t : ArityTree ι) : DecidablePred t.Is
 
 theorem isInternalPath_def (t : ArityTree ι) (w : List ι) :
     t.IsInternalPath w = (t.isInternalPathBool w = true) := rfl
+
 @[simp] theorem isInternalPath_leaf (w : List ι) : ¬ (.leaf : ArityTree ι).IsInternalPath w := by
   simp [IsInternalPath]
+
 @[simp] theorem isInternalPath_node_nil (c : ι → ArityTree ι) : (node c).IsInternalPath [] := by
   simp [IsInternalPath]
+
 @[simp, grind =] theorem isInternalPath_node_cons (c : ι → ArityTree ι) (i : ι) (w : List ι) :
     (node c).IsInternalPath (i :: w) ↔ (c i).IsInternalPath w := Iff.rfl
 

@@ -99,26 +99,35 @@ namespace SignedLit
 
 /-- The positive literal $v^+$ over variable `v : V`, with polarity `true`. -/
 def pos (v : V) : SignedLit V := ⟨v, true⟩
+
 lemma pos_def (v : V) : pos v = ⟨v, true⟩ := rfl
+
 @[simp, grind =] theorem var_pos (v : V) : (pos v).var = v := rfl
+
 @[simp, grind =] theorem polarity_pos (v : V) : (pos v).polarity = true := rfl
 
 /-- The negative literal $v^-$ over variable `v : V`, with polarity `false`. -/
 def neg (v : V) : SignedLit V := ⟨v, false⟩
+
 lemma neg_def (v : V) : neg v = ⟨v, false⟩ := rfl
+
 @[simp, grind =] theorem var_neg (v : V) : (neg v).var = v := rfl
+
 @[simp, grind =] theorem polarity_neg (v : V) : (neg v).polarity = false := rfl
 
 /-- The positive literal constructor `SignedLit.pos` is injective. -/
 theorem pos_injective : Injective (pos (V := V)) := fun _ _ h ↦ congrArg var h
+
 @[simp, grind =] theorem pos_inj {u v : V} : pos u = pos v ↔ u = v := pos_injective.eq_iff
 
 /-- The negative literal constructor `SignedLit.neg` is injective. -/
 theorem neg_injective : Injective (neg (V := V)) := fun _ _ h ↦ congrArg var h
+
 @[simp, grind =] theorem neg_inj {u v : V} : neg u = neg v ↔ u = v := neg_injective.eq_iff
 
 @[simp] theorem pos_ne_neg (u v : V) : pos u ≠ neg v := fun h ↦ by
   have hp := congrArg polarity h; simp at hp
+
 @[simp] theorem neg_ne_pos (u v : V) : neg u ≠ pos v := (pos_ne_neg v u).symm
 
 /-- Every signed literal is either the positive or the negative literal on its underlying
@@ -134,8 +143,10 @@ def equivProd : SignedLit V ≃ V × Bool where
   right_inv p := by cases p; rfl
 
 lemma equivProd_def (l : SignedLit V) : equivProd l = (l.var, l.polarity) := rfl
+
 @[simp, grind =] theorem equivProd_apply (l : SignedLit V) : equivProd l = (l.var, l.polarity) :=
   rfl
+
 @[simp, grind =] theorem equivProd_symm_apply (p : V × Bool) : equivProd.symm p = ⟨p.1, p.2⟩ := rfl
 
 /-- Finite enumeration of `SignedLit V` transported from `V × Bool`. -/
@@ -155,19 +166,28 @@ instance instNonempty [Nonempty V] : Nonempty (SignedLit V) := Nonempty.map pos 
 /-- Polarity negation $\overline{\ell}$ of a signed literal, preserving `var` and negating
 `polarity`. -/
 def flip (l : SignedLit V) : SignedLit V := ⟨l.var, !l.polarity⟩
+
 lemma flip_def (l : SignedLit V) : l.flip = ⟨l.var, !l.polarity⟩ := rfl
+
 @[simp, grind =] theorem var_flip (l : SignedLit V) : l.flip.var = l.var := rfl
+
 @[simp, grind =] theorem polarity_flip (l : SignedLit V) : l.flip.polarity = !l.polarity := rfl
+
 @[simp, grind =] theorem flip_pos (v : V) : (pos v).flip = neg v := rfl
+
 @[simp, grind =] theorem flip_neg (v : V) : (neg v).flip = pos v := rfl
+
 @[simp, grind =] theorem flip_flip (l : SignedLit V) : l.flip.flip = l := by ext <;> simp
 
 /-- Polarity negation `SignedLit.flip` is an involution on `SignedLit V`. -/
 theorem flip_involutive : Involutive (flip (V := V)) := flip_flip
+
 /-- Polarity negation `SignedLit.flip` is injective. -/
 theorem flip_injective : Injective (flip (V := V)) := flip_involutive.injective
+
 /-- Polarity negation `SignedLit.flip` is bijective. -/
 theorem flip_bijective : Bijective (flip (V := V)) := flip_involutive.bijective
+
 @[simp, grind =] theorem flip_inj {l₁ l₂ : SignedLit V} : l₁.flip = l₂.flip ↔ l₁ = l₂ :=
   flip_injective.eq_iff
 
@@ -177,6 +197,7 @@ theorem flip_eq_iff {l₁ l₂ : SignedLit V} : l₁.flip = l₂ ↔ l₁ = l₂
 
 @[simp] theorem flip_ne_self (l : SignedLit V) : l.flip ≠ l := fun h ↦ by
   have hp := congrArg polarity h; cases l.polarity <;> simp at hp
+
 @[simp] theorem self_ne_flip (l : SignedLit V) : l ≠ l.flip := (flip_ne_self l).symm
 
 /-- Two signed literals share the same underlying variable if and only if they are equal or
@@ -194,12 +215,15 @@ def flipEquiv : SignedLit V ≃ SignedLit V where
   right_inv := flip_flip
 
 lemma flipEquiv_def (l : SignedLit V) : flipEquiv l = l.flip := rfl
+
 @[simp, grind =] theorem flipEquiv_apply (l : SignedLit V) : flipEquiv l = l.flip := rfl
+
 @[simp, grind =] theorem flipEquiv_symm : (flipEquiv (V := V)).symm = flipEquiv := rfl
 
 /-- Truth value of a signed literal `l` under a Boolean assignment `φ : V → Bool`, equal to `true`
 precisely when `φ l.var` agrees with `l.polarity`. -/
 def eval (l : SignedLit V) (φ : V → Bool) : Bool := φ l.var == l.polarity
+
 lemma eval_def (l : SignedLit V) (φ : V → Bool) : l.eval φ = (φ l.var == l.polarity) := rfl
 
 @[simp, grind =] theorem eval_pos (v : V) (φ : V → Bool) : (pos v).eval φ = φ v := by
@@ -260,7 +284,9 @@ def equivProd : Clause V ≃ SignedLit V × SignedLit V where
   right_inv p := by cases p; rfl
 
 lemma equivProd_def (c : Clause V) : equivProd c = (c.fst, c.snd) := rfl
+
 @[simp, grind =] theorem equivProd_apply (c : Clause V) : equivProd c = (c.fst, c.snd) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply (p : SignedLit V × SignedLit V) :
     equivProd.symm p = ⟨p.1, p.2⟩ := rfl
 
@@ -277,26 +303,36 @@ instance instInhabited [Inhabited V] : Inhabited (Clause V) := ⟨⟨default, de
 
 /-- Unit binary clause $(\ell \lor \ell)$ repeating a single signed literal `l`. -/
 def unit (l : SignedLit V) : Clause V := ⟨l, l⟩
+
 lemma unit_def (l : SignedLit V) : unit l = ⟨l, l⟩ := rfl
+
 @[simp, grind =] theorem fst_unit (l : SignedLit V) : (unit l).fst = l := rfl
+
 @[simp, grind =] theorem snd_unit (l : SignedLit V) : (unit l).snd = l := rfl
 
 /-- Transposed binary clause $(\ell_2 \lor \ell_1)$ obtained by swapping `fst` and `snd`. -/
 def swap (c : Clause V) : Clause V := ⟨c.snd, c.fst⟩
+
 lemma swap_def (c : Clause V) : c.swap = ⟨c.snd, c.fst⟩ := rfl
+
 @[simp, grind =] theorem fst_swap (c : Clause V) : c.swap.fst = c.snd := rfl
+
 @[simp, grind =] theorem snd_swap (c : Clause V) : c.swap.snd = c.fst := rfl
+
 @[simp, grind =] theorem swap_swap (c : Clause V) : c.swap.swap = c := by cases c; rfl
 
 /-- Disjunctive Boolean evaluation $\llbracket \ell_1 \rrbracket_\varphi \lor \llbracket \ell_2
 \rrbracket_\varphi$ of a binary clause `c` under a truth assignment `φ : V → Bool`. -/
 def eval (c : Clause V) (φ : V → Bool) : Bool := c.fst.eval φ || c.snd.eval φ
+
 lemma eval_def (c : Clause V) (φ : V → Bool) : c.eval φ = (c.fst.eval φ || c.snd.eval φ) := rfl
 
 @[simp, grind =] theorem eval_mk (l₁ l₂ : SignedLit V) (φ : V → Bool) :
     (Clause.mk l₁ l₂).eval φ = (l₁.eval φ || l₂.eval φ) := rfl
+
 @[simp, grind =] theorem eval_unit (l : SignedLit V) (φ : V → Bool) : (unit l).eval φ = l.eval φ :=
   Bool.or_self (l.eval φ)
+
 @[simp, grind =] theorem eval_swap (c : Clause V) (φ : V → Bool) : c.swap.eval φ = c.eval φ :=
   Bool.or_comm (c.snd.eval φ) (c.fst.eval φ)
 
@@ -469,8 +505,10 @@ export Formula (implicationDigraphAntiAut)
 
 lemma implicationDigraphAntiAut_def (F : Formula V) :
     (implicationDigraphAntiAut F).toEquiv = SignedLit.flipEquiv := rfl
+
 @[simp, grind =] theorem implicationDigraphAntiAut_apply (F : Formula V) (l : SignedLit V) :
     implicationDigraphAntiAut F l = l.flip := rfl
+
 @[simp, grind =] theorem implicationDigraphAntiAut_symm_apply (F : Formula V) (l : SignedLit V) :
     (implicationDigraphAntiAut F).symm l = l.flip := rfl
 
@@ -697,22 +735,27 @@ variable {V : Type*}
 
 /-- The ternary Boolean median (majority) operation `(a && b) || (b && c) || (c && a)`. -/
 def boolMedian (a b c : Bool) : Bool := (a && b) || (b && c) || (c && a)
+
 lemma boolMedian_def (a b c : Bool) :
     boolMedian a b c = ((a && b) || (b && c) || (c && a)) := rfl
 
 @[simp, grind =] theorem boolMedian_self_left (a b : Bool) : boolMedian a a b = a := by
   cases a <;> cases b <;> rfl
+
 @[simp, grind =] theorem boolMedian_self_mid (a b : Bool) : boolMedian a b a = a := by
   cases a <;> cases b <;> rfl
+
 @[simp, grind =] theorem boolMedian_self_right (a b : Bool) : boolMedian a b b = b := by
   cases a <;> cases b <;> rfl
 
 /-- Transposing the first two inputs preserves `boolMedian`. -/
 theorem boolMedian_comm_left (a b c : Bool) : boolMedian b a c = boolMedian a b c := by
   cases a <;> cases b <;> cases c <;> rfl
+
 /-- Transposing the last two inputs preserves `boolMedian`. -/
 theorem boolMedian_comm_right (a b c : Bool) : boolMedian a c b = boolMedian a b c := by
   cases a <;> cases b <;> cases c <;> rfl
+
 /-- Cyclic permutation of inputs preserves `boolMedian`. -/
 theorem boolMedian_rotate (a b c : Bool) : boolMedian b c a = boolMedian a b c := by
   cases a <;> cases b <;> cases c <;> rfl

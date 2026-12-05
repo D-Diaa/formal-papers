@@ -72,8 +72,11 @@ private abbrev toCMap {A B : Type*} [TopologicalSpace A] [TopologicalSpace B] (e
     C(A, B) := ⟨e, e.continuous⟩
 
 private abbrev MS (k d : ℕ) : Type := MooreSusp k d
+
 private abbrev msBase (k d : ℕ) : MS k d := mooreSuspBase k d
+
 private abbrev MC (k d : ℕ) : Type := MooreCone k d
+
 private abbrev mcBase (k d : ℕ) : MC k d := mooreConeBase k d
 
 /-! ### 1. General Comultiplication, Sign-Normalized Pairings, and Exact Hurewicz Laws -/

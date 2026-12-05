@@ -77,10 +77,12 @@ variable (𝕜) in
 /-- `W : ι → Submodule 𝕜 E` is an orthonormal fusion basis if pairwise orthogonal and spanning. -/
 def IsOrthonormalBasis (W : ι → Submodule 𝕜 E) : Prop :=
   Pairwise (fun i j ↦ (W i).IsOrtho (W j)) ∧ ⨆ i, W i = ⊤
+
 variable (𝕜) in
 /-- Definitional equation for `PaperLib.FusionFrame.IsOrthonormalBasis`. -/
 theorem isOrthonormalBasis_def (W : ι → Submodule 𝕜 E) :
     IsOrthonormalBasis 𝕜 W = (Pairwise (fun i j ↦ (W i).IsOrtho (W j)) ∧ ⨆ i, W i = ⊤) := by rfl
+
 /-- Characterization of `PaperLib.FusionFrame.IsOrthonormalBasis`. -/
 @[grind =] theorem isOrthonormalBasis_iff {W : ι → Submodule 𝕜 E} :
     IsOrthonormalBasis 𝕜 W ↔ Pairwise (fun i j ↦ (W i).IsOrtho (W j)) ∧ ⨆ i, W i = ⊤ := by
@@ -298,10 +300,12 @@ variable (𝕜) in
 /-- The canonical dual fusion frame `i ↦ (W i).map (Ring.inverse (fusionOp W 1)).toLinearMap`. -/
 def canonicalDual (W : ι → Submodule 𝕜 E) (i : ι) : Submodule 𝕜 E :=
   (W i).map (Ring.inverse (fusionOp W 1)).toLinearMap
+
 variable (𝕜) in
 /-- Definitional equation for `PaperLib.FusionFrame.canonicalDual`. -/
 theorem canonicalDual_def (W : ι → Submodule 𝕜 E) :
     canonicalDual 𝕜 W = fun i ↦ (W i).map (Ring.inverse (fusionOp W 1)).toLinearMap := by rfl
+
 /-- Pointwise evaluation of `PaperLib.FusionFrame.canonicalDual`. -/
 @[grind =] theorem canonicalDual_apply (W : ι → Submodule 𝕜 E) (i : ι) :
     canonicalDual 𝕜 W i = (W i).map (Ring.inverse (fusionOp W 1)).toLinearMap := by rfl
@@ -424,11 +428,13 @@ variable (𝕜) in
 def potential (W : ι → Submodule 𝕜 E) : ℝ :=
   ∑ i, ∑ j, RCLike.re (LinearMap.trace 𝕜 E
     ((W i).starProjection.toLinearMap ∘ₗ (W j).starProjection.toLinearMap))
+
 variable (𝕜) in
 /-- Definitional equation for `PaperLib.FusionFrame.potential`. -/
 theorem potential_def :
     potential 𝕜 (E := E) (ι := ι) = fun W ↦ ∑ i, ∑ j, RCLike.re (LinearMap.trace 𝕜 E
       ((W i).starProjection.toLinearMap ∘ₗ (W j).starProjection.toLinearMap)) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.FusionFrame.potential`. -/
 @[grind =] theorem potential_apply (W : ι → Submodule 𝕜 E) :
     potential 𝕜 W = ∑ i, ∑ j, RCLike.re (LinearMap.trace 𝕜 E
@@ -597,26 +603,32 @@ section Witnesses
 /-- Orthonormal fusion basis (`xy`-plane and `z`-axis) of `EuclideanSpace ℝ (Fin 3)`. -/
 def orthoBasisFinThree : Fin 2 → Submodule ℝ (EuclideanSpace ℝ (Fin 3)) :=
   ![(ℝ ∙ EuclideanSpace.single 2 1)ᗮ, ℝ ∙ EuclideanSpace.single 2 1]
+
 /-- Definitional equation for `PaperLib.FusionFrame.orthoBasisFinThree`. -/
 theorem orthoBasisFinThree_def : orthoBasisFinThree =
     ![(ℝ ∙ EuclideanSpace.single 2 1)ᗮ, ℝ ∙ EuclideanSpace.single 2 1] := by rfl
+
 /-- Non-tight fusion frame (`xy`-plane and `yz`-plane) of `EuclideanSpace ℝ (Fin 3)`. -/
 def coordPlanesFinThree : Fin 2 → Submodule ℝ (EuclideanSpace ℝ (Fin 3)) :=
   ![(ℝ ∙ EuclideanSpace.single 2 1)ᗮ, (ℝ ∙ EuclideanSpace.single 0 1)ᗮ]
+
 /-- Definitional equation for `PaperLib.FusionFrame.coordPlanesFinThree`. -/
 theorem coordPlanesFinThree_def : coordPlanesFinThree =
     ![(ℝ ∙ EuclideanSpace.single 2 1)ᗮ, (ℝ ∙ EuclideanSpace.single 0 1)ᗮ] := by rfl
 
 private lemma norm_single_finThree (k : Fin 3) : ‖EuclideanSpace.single k (1 : ℝ)‖ = 1 :=
   (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 3)).norm_eq_one k
+
 private lemma finrank_span_single_finThree (k : Fin 3) :
     finrank ℝ (ℝ ∙ EuclideanSpace.single k (1 : ℝ)) = 1 :=
   finrank_span_singleton fun h ↦ by
     have h1 := norm_single_finThree k; rw [h, norm_zero] at h1; exact zero_ne_one h1
+
 private lemma finrank_orth_single_finThree (k : Fin 3) :
     finrank ℝ (ℝ ∙ EuclideanSpace.single k (1 : ℝ))ᗮ = 2 := by
   have h := Submodule.finrank_add_finrank_orthogonal (ℝ ∙ EuclideanSpace.single k (1 : ℝ))
   rw [finrank_span_single_finThree k, finrank_euclideanSpace_fin] at h; omega
+
 private lemma norm_starProjection_orth_single_sq (k : Fin 3) (x : EuclideanSpace ℝ (Fin 3)) :
     ‖(ℝ ∙ EuclideanSpace.single k (1 : ℝ))ᗮ.starProjection x‖ ^ 2 = ‖x‖ ^ 2 - (x k) ^ 2 := by
   have hpyth := Submodule.norm_sq_eq_add_norm_sq_starProjection x
@@ -657,12 +669,15 @@ private lemma orthoBasisFinThree_all :
 /-- `orthoBasisFinThree` is an orthonormal fusion basis of `ℝ³`. -/
 theorem isOrthonormalBasis_orthoBasisFinThree : IsOrthonormalBasis ℝ orthoBasisFinThree :=
   orthoBasisFinThree_all.1
+
 /-- `(orthoBasisFinThree, 1)` is an unweighted fusion frame on `ℝ³`. -/
 theorem isFusionFrame_orthoBasisFinThree : IsFusionFrame orthoBasisFinThree 1 :=
   orthoBasisFinThree_all.2.1
+
 /-- The fusion frame potential of `orthoBasisFinThree` equals `3`. -/
 theorem potential_orthoBasisFinThree : potential ℝ orthoBasisFinThree = 3 :=
   orthoBasisFinThree_all.2.2.1
+
 /-- `orthoBasisFinThree` attains equality in the Casazza--Fickus potential lower bound. -/
 theorem potential_orthoBasisFinThree_eq_bound :
     potential ℝ orthoBasisFinThree =
@@ -711,15 +726,19 @@ private lemma coordPlanesFinThree_all :
 /-- `(coordPlanesFinThree, 1)` has unweighted fusion frame bounds `(1, 2)`. -/
 theorem isFusionFrameWithBounds_coordPlanesFinThree :
     IsFusionFrameWithBounds coordPlanesFinThree 1 1 2 := coordPlanesFinThree_all.1
+
 /-- `(coordPlanesFinThree, 1)` is an unweighted fusion frame on `ℝ³`. -/
 theorem isFusionFrame_coordPlanesFinThree : IsFusionFrame coordPlanesFinThree 1 :=
   coordPlanesFinThree_all.2.1
+
 /-- `(coordPlanesFinThree, 1)` is not `A`-tight for any `A : ℝ`. -/
 theorem not_isTightFusionFrameWithBound_coordPlanesFinThree :
     ¬ ∃ A, IsTightFusionFrameWithBound coordPlanesFinThree 1 A := coordPlanesFinThree_all.2.2.1
+
 /-- The potential of `coordPlanesFinThree` strictly exceeds `16 / 3`. -/
 theorem lt_potential_coordPlanesFinThree : (16 / 3 : ℝ) < potential ℝ coordPlanesFinThree :=
   coordPlanesFinThree_all.2.2.2.1
+
 /-- The potential of `coordPlanesFinThree` strictly exceeds its Casazza--Fickus lower bound. -/
 theorem bound_lt_potential_coordPlanesFinThree :
     (∑ i : Fin 2, (finrank ℝ (coordPlanesFinThree i) : ℝ)) ^ 2 /

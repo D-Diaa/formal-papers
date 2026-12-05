@@ -343,28 +343,36 @@ variable {ι V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- Predicate that every affine hyperplane in `A` passes through the origin (`c_i = 0`). -/
 def IsCentral (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) : Prop := ∀ i, (A i).2 = 0
+
 theorem isCentral_def (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) : IsCentral A ↔ ∀ i, (A i).2 = 0 := Iff.rfl
+
 @[simp, grind =] theorem isCentral_iff (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) :
     IsCentral A ↔ ∀ i, (A i).2 = 0 := Iff.rfl
 
 /-- Predicate that every hyperplane in `A` has a nonzero linear functional. -/
 def IsNonzero (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) : Prop := ∀ i, (A i).1 ≠ 0
+
 theorem isNonzero_def (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) : IsNonzero A ↔ ∀ i, (A i).1 ≠ 0 := Iff.rfl
+
 @[simp, grind =] theorem isNonzero_iff (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) :
     IsNonzero A ↔ ∀ i, (A i).1 ≠ 0 := Iff.rfl
 
 /-- Predicate that `A` is a central arrangement of pairwise distinct proper hyperplanes. -/
 def IsSimpleCentral (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) : Prop :=
   IsCentral A ∧ IsNonzero A ∧ Function.Injective (fun i ↦ LinearMap.ker (A i).1)
+
 theorem isSimpleCentral_def (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) : IsSimpleCentral A ↔
     IsCentral A ∧ IsNonzero A ∧ Function.Injective (fun i ↦ LinearMap.ker (A i).1) := Iff.rfl
+
 @[simp, grind =] theorem isSimpleCentral_iff (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) : IsSimpleCentral A ↔
     IsCentral A ∧ IsNonzero A ∧ Function.Injective (fun i ↦ LinearMap.ker (A i).1) := Iff.rfl
 
 /-- Predicate that the hyperplanes of `A` have trivial common intersection (`⋂_i ker f_i = {0}`). -/
 def IsEssential (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) : Prop := (⨅ i, LinearMap.ker (A i).1) = ⊥
+
 theorem isEssential_def (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) :
     IsEssential A ↔ (⨅ i, LinearMap.ker (A i).1) = ⊥ := Iff.rfl
+
 @[simp, grind =] theorem isEssential_iff (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) :
     IsEssential A ↔ (⨅ i, LinearMap.ker (A i).1) = ⊥ := Iff.rfl
 
@@ -381,8 +389,10 @@ lemma signVector_smul_pos {A : ι → (V →ₗ[ℝ] ℝ) × ℝ} (hcent : IsCen
 /-- The linear subspace cut out by all hyperplanes vanishing on a sign vector `σ`. -/
 def zeroSubspace (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (σ : ι → SignType) : Submodule ℝ V :=
   ⨅ (i : ι) (_ : σ i = 0), LinearMap.ker (A i).1
+
 theorem zeroSubspace_def (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (σ : ι → SignType) :
     zeroSubspace A σ = ⨅ (i : ι) (_ : σ i = 0), LinearMap.ker (A i).1 := by rfl
+
 @[simp, grind =] theorem mem_zeroSubspace_iff (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (σ : ι → SignType)
     (v : V) : v ∈ zeroSubspace A σ ↔ ∀ i, σ i = 0 → (A i).1 v = 0 := by
   simp [zeroSubspace, Submodule.mem_iInf, LinearMap.mem_ker]
@@ -457,6 +467,7 @@ noncomputable def intersectionLines [Fintype ι] (A : ι → (V →ₗ[ℝ] ℝ)
     Finset (Submodule ℝ V) := by
   classical exact Finset.univ.offDiag.image fun p : ι × ι ↦
     LinearMap.ker (A p.1).1 ⊓ LinearMap.ker (A p.2).1
+
 theorem intersectionLines_def [Fintype ι] (A : ι → (V →ₗ[ℝ] ℝ) × ℝ)
     [DecidableEq (Submodule ℝ V)] :
     intersectionLines A = Finset.univ.offDiag.image fun p : ι × ι ↦
@@ -466,6 +477,7 @@ theorem intersectionLines_def [Fintype ι] (A : ι → (V →ₗ[ℝ] ℝ) × �
 /-- Multiplicity `m_A(L) = |{i : ι | L ≤ ker (A i).1}|` of a subspace `L` in `A`. -/
 noncomputable def lineMultiplicity [Fintype ι] (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (L : Submodule ℝ V) : ℕ :=
   by classical exact (Finset.univ.filter fun i : ι ↦ L ≤ LinearMap.ker (A i).1).card
+
 theorem lineMultiplicity_def [Fintype ι] (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (L : Submodule ℝ V)
     [DecidablePred fun i : ι ↦ L ≤ LinearMap.ker (A i).1] :
     lineMultiplicity A L = (Finset.univ.filter fun i : ι ↦ L ≤ LinearMap.ker (A i).1).card := by
@@ -474,6 +486,7 @@ theorem lineMultiplicity_def [Fintype ι] (A : ι → (V →ₗ[ℝ] ℝ) × ℝ
 /-- The `k`-fold intersection-line multiplicity count `t_k(A)` of a finite arrangement `A`. -/
 noncomputable def multiplicityCount [Fintype ι] (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (k : ℕ) : ℕ :=
   ((intersectionLines A).filter fun L ↦ lineMultiplicity A L = k).card
+
 theorem multiplicityCount_def [Fintype ι] (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (k : ℕ) :
     multiplicityCount A k =
       ((intersectionLines A).filter fun L ↦ lineMultiplicity A L = k).card := by rfl
@@ -1095,6 +1108,7 @@ section CentralWitnesses
 /-- The canonical arrangement of the three coordinate planes in `Fin 3 → ℝ`. -/
 def coordPlanesArrangement : Fin 3 → ((Fin 3 → ℝ) →ₗ[ℝ] ℝ) × ℝ :=
   fun i ↦ (LinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) i, 0)
+
 theorem coordPlanesArrangement_def :
     coordPlanesArrangement =
       fun i ↦ (LinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) i, 0) := by rfl

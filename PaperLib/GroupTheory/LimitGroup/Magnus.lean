@@ -61,20 +61,26 @@ theorem leftDeriv_def (a : ι) (f : WordSeries ι R) :
 
 @[simp, grind =] theorem coeff_leftDeriv (a : ι) (f : WordSeries ι R) (w : FreeMonoid ι) :
     coeff w (leftDeriv a f) = coeff (FreeMonoid.of a * w) f := by rw [leftDeriv_def, coeff_mk]
+
 @[simp, grind =] theorem leftDeriv_zero [Zero R] (a : ι) :
     leftDeriv a (0 : WordSeries ι R) = 0 := by ext w; simp
+
 @[simp, grind =] theorem leftDeriv_add [AddCommMonoid R] (a : ι) (f g : WordSeries ι R) :
     leftDeriv a (f + g) = leftDeriv a f + leftDeriv a g := by ext w; simp
+
 @[simp, grind =] theorem leftDeriv_neg [AddCommGroup R] (a : ι) (f : WordSeries ι R) :
     leftDeriv a (-f) = -leftDeriv a f := by ext w; simp
+
 @[simp, grind =] theorem leftDeriv_sub [AddCommGroup R] (a : ι) (f g : WordSeries ι R) :
     leftDeriv a (f - g) = leftDeriv a f - leftDeriv a g := by ext w; simp [sub_eq_add_neg]
+
 @[simp, grind =] theorem leftDeriv_smul {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R]
     (a : ι) (s : S) (f : WordSeries ι R) : leftDeriv a (s • f) = s • leftDeriv a f := by
   ext w; simp
 
 @[simp, grind =] theorem leftDeriv_C [Semiring R] (a : ι) (r : R) :
     leftDeriv a (C r : WordSeries ι R) = 0 := by classical ext w; simp [FreeMonoid.ext_iff]
+
 @[simp, grind =] theorem leftDeriv_one [Semiring R] (a : ι) :
     leftDeriv a (1 : WordSeries ι R) = 0 := by rw [← map_one C, leftDeriv_C]
 
@@ -93,6 +99,7 @@ theorem leftDeriv_X [DecidableEq ι] [Semiring R] (a b : ι) :
 
 @[simp, grind =] theorem leftDeriv_X_self [Semiring R] (a : ι) :
     leftDeriv a (X a : WordSeries ι R) = 1 := by classical simp [leftDeriv_X]
+
 @[simp, grind =] theorem leftDeriv_X_of_ne [Semiring R] {a b : ι} (h : a ≠ b) :
     leftDeriv a (X b : WordSeries ι R) = 0 := by classical simp [leftDeriv_X, h]
 
@@ -148,6 +155,7 @@ theorem invOne_def {ι R : Type*} [Ring R] (f : WordSeries ι R) :
 
 @[simp, grind =] theorem constantCoeff_invOne {ι R : Type*} [Ring R] (f : WordSeries ι R) :
     constantCoeff (invOne f) = 1 := (invOne_def f).1
+
 @[simp, grind =] theorem leftDeriv_invOne {ι R : Type*} [Ring R] (a : ι) (f : WordSeries ι R) :
     leftDeriv a (invOne f) = -leftDeriv a f * invOne f := (invOne_def f).2 a
 
@@ -183,6 +191,7 @@ theorem unitOfConstantCoeffEqOne_def {ι R : Type*} [Ring R] (f : WordSeries ι 
 @[simp, grind =] theorem val_unitOfConstantCoeffEqOne {ι R : Type*} [Ring R] (f : WordSeries ι R)
     (hf : constantCoeff f = 1) :
     ((unitOfConstantCoeffEqOne f hf : (WordSeries ι R)ˣ) : WordSeries ι R) = f := by rfl
+
 @[simp, grind =] theorem val_inv_unitOfConstantCoeffEqOne {ι R : Type*} [Ring R]
     (f : WordSeries ι R) (hf : constantCoeff f = 1) :
     (((unitOfConstantCoeffEqOne f hf)⁻¹ : (WordSeries ι R)ˣ) : WordSeries ι R) =
@@ -218,10 +227,12 @@ noncomputable abbrev MagnusUnitGroup (ι : Type*) : Subgroup (WordSeries ι ℤ)
     {u : (WordSeries ι R)ˣ} :
     u ∈ magnusUnitSubgroup ι R ↔ constantCoeff (u : WordSeries ι R) = 1 := by
   rw [magnusUnitSubgroup_def, MonoidHom.mem_ker, Units.ext_iff]; rfl
+
 @[simp, grind =] theorem constantCoeff_coe_magnusUnitSubgroup {ι R : Type*} [Ring R]
     (u : magnusUnitSubgroup ι R) :
     constantCoeff ((u : (WordSeries ι R)ˣ) : WordSeries ι R) = 1 :=
   mem_magnusUnitSubgroup_iff.mp u.2
+
 @[simp, grind =] theorem coeff_one_coe_magnusUnitSubgroup {ι R : Type*} [Ring R]
     (u : magnusUnitSubgroup ι R) :
     coeff 1 ((u : (WordSeries ι R)ˣ) : WordSeries ι R) = 1 := by
@@ -243,6 +254,7 @@ theorem magnusUnitOfConstantCoeffEqOne_def {ι R : Type*} [Ring R] (f : WordSeri
     (((magnusUnitOfConstantCoeffEqOne f hf : magnusUnitSubgroup ι R) : (WordSeries ι R)ˣ) :
       WordSeries ι R) = f := by
   rw [magnusUnitOfConstantCoeffEqOne_def, val_unitOfConstantCoeffEqOne]
+
 @[simp, grind =] theorem val_inv_coe_magnusUnitOfConstantCoeffEqOne {ι R : Type*} [Ring R]
     (f : WordSeries ι R) (hf : constantCoeff f = 1) :
     (((((magnusUnitOfConstantCoeffEqOne f hf : magnusUnitSubgroup ι R) :
@@ -288,6 +300,7 @@ noncomputable def magnusElemUnit {ι R : Type*} [Ring R] (x : ι) : magnusUnitSu
 /-- Definitional formula for `magnusElemUnit`. -/
 theorem magnusElemUnit_def {ι R : Type*} [Ring R] (x : ι) :
     magnusElemUnit (R := R) x = magnusUnitOfConstantCoeffEqOne (1 + X x) (by simp) := by rfl
+
 @[simp, grind =] theorem coe_magnusElemUnit {ι R : Type*} [Ring R] (x : ι) :
     (((magnusElemUnit x : magnusUnitSubgroup ι R) : (WordSeries ι R)ˣ) : WordSeries ι R) =
       1 + X x := by rw [magnusElemUnit_def, coe_magnusUnitOfConstantCoeffEqOne]
@@ -341,9 +354,11 @@ noncomputable def magnusHom {X : Type*} (R : Type*) [Ring R] :
 /-- Definitional formula for `FreeGroup.magnusHom`. -/
 theorem magnusHom_def {X : Type*} (R : Type*) [Ring R] :
     magnusHom (X := X) R = FreeGroup.lift TauCeti.WordSeries.magnusElemUnit := by rfl
+
 @[simp, grind =] theorem magnusHom_of {X : Type*} (R : Type*) [Ring R] (x : X) :
     magnusHom R (FreeGroup.of x) = TauCeti.WordSeries.magnusElemUnit x := by
   rw [magnusHom_def, FreeGroup.lift_apply_of]
+
 /-- Underlying formal word series $1 + X_x$ of `FreeGroup.magnusHom` on a generator $x \in X$. -/
 @[grind =] theorem coe_magnusHom_of {X : Type*} (R : Type*) [Ring R] (x : X) :
     (((magnusHom R (FreeGroup.of x) : TauCeti.WordSeries.magnusUnitSubgroup X R) :
@@ -357,8 +372,10 @@ open TauCeti TauCeti.WordSeries
 
 private abbrev uVal {X R : Type*} [Ring R] (u : magnusUnitSubgroup X R) : WordSeries X R :=
   ((u : (WordSeries X R)ˣ) : WordSeries X R)
+
 private lemma uVal_one {X R : Type*} [Ring R] :
     uVal (1 : magnusUnitSubgroup X R) = 1 := rfl
+
 private lemma uVal_mul {X R : Type*} [Ring R] (u v : magnusUnitSubgroup X R) :
     uVal (u * v) = uVal u * uVal v := rfl
 

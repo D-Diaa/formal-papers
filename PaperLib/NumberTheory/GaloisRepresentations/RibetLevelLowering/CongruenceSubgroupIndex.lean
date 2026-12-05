@@ -63,28 +63,35 @@ private lemma sl2_mul_apply {R : Type*} [CommRing R] (A B : SL(2, R)) (i j : Fin
     (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j := by
   change ((A : Matrix (Fin 2) (Fin 2) R) * (B : Matrix (Fin 2) (Fin 2) R)) i j = _
   rw [Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma sl2_mul3_apply {R : Type*} [CommRing R] (A B C : SL(2, R)) (i j : Fin 2) :
     (A * B * C) i j =
       (A i 0 * B 0 0 + A i 1 * B 1 0) * C 0 j + (A i 0 * B 0 1 + A i 1 * B 1 1) * C 1 j := by
   rw [sl2_mul_apply, sl2_mul_apply, sl2_mul_apply]
+
 private lemma sl2_inv_apply_one_zero {R : Type*} [CommRing R] (A : SL(2, R)) :
     (A⁻¹ : SL(2, R)) 1 0 = -A 1 0 := by
   rw [SL2_inv_expl]
   rfl
+
 private lemma sl2_inv_apply_one_one {R : Type*} [CommRing R] (A : SL(2, R)) :
     (A⁻¹ : SL(2, R)) 1 1 = A 0 0 := by
   rw [SL2_inv_expl]
   rfl
+
 private lemma sl2_inv_apply_zero_one {R : Type*} [CommRing R] (A : SL(2, R)) :
     (A⁻¹ : SL(2, R)) 0 1 = -A 0 1 := by
   rw [SL2_inv_expl]
   rfl
+
 private lemma mulVec_fin2_zero {R : Type*} [CommRing R] (M : Matrix (Fin 2) (Fin 2) R)
     (v : Fin 2 → R) : (M *ᵥ v) 0 = M 0 0 * v 0 + M 0 1 * v 1 := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 private lemma mulVec_fin2_one {R : Type*} [CommRing R] (M : Matrix (Fin 2) (Fin 2) R)
     (v : Fin 2 → R) : (M *ᵥ v) 1 = M 1 0 * v 0 + M 1 1 * v 1 := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 private lemma sl2_det_expl {R : Type*} [CommRing R] (A : SL(2, R)) :
     A 0 0 * A 1 1 - A 0 1 * A 1 0 = 1 := by
   have h : Matrix.det (A : Matrix (Fin 2) (Fin 2) R) = 1 := A.prop
@@ -162,6 +169,7 @@ theorem gamma0_mul_of_coprime {N p : ℕ} (hcop : Nat.Coprime N p) :
 
 private lemma sl2_transpose_apply {R : Type*} [CommRing R] (A : SL(2, R)) (i j : Fin 2) :
     (SpecialLinearGroup.transpose A) i j = A j i := rfl
+
 private lemma sl2_transpose_mul {R : Type*} [CommRing R] (A B : SL(2, R)) :
     SpecialLinearGroup.transpose (A * B) =
       SpecialLinearGroup.transpose B * SpecialLinearGroup.transpose A :=
@@ -169,6 +177,7 @@ private lemma sl2_transpose_mul {R : Type*} [CommRing R] (A B : SL(2, R)) :
     rw [sl2_transpose_apply, sl2_mul_apply, sl2_mul_apply, sl2_transpose_apply,
       sl2_transpose_apply, sl2_transpose_apply, sl2_transpose_apply]
     ring
+
 private lemma sl2_transpose_inv {R : Type*} [CommRing R] (A : SL(2, R)) :
     SpecialLinearGroup.transpose A⁻¹ = (SpecialLinearGroup.transpose A)⁻¹ :=
   mul_left_cancel (by
@@ -198,6 +207,7 @@ theorem transposeInvAut_involutive : Function.Involutive transposeInvAut := fun 
 private lemma transposeInvAut_one_zero (A : SL(2, ℤ)) : (transposeInvAut A) 1 0 = -A 0 1 := by
   change ((SpecialLinearGroup.transpose A)⁻¹ : SL(2, ℤ)) 1 0 = -A 0 1
   rw [sl2_inv_apply_one_zero, sl2_transpose_apply]
+
 private lemma transposeInvAut_zero_one (A : SL(2, ℤ)) : (transposeInvAut A) 0 1 = -A 1 0 := by
   change ((SpecialLinearGroup.transpose A)⁻¹ : SL(2, ℤ)) 0 1 = -A 1 0
   rw [sl2_inv_apply_zero_one, sl2_transpose_apply]
@@ -287,9 +297,11 @@ private lemma gl2_mul3_apply (X Y Z : GL (Fin 2) ℚ) (i j : Fin 2) :
   change (X.val * Y.val * Z.val) i j = _
   rw [Matrix.mul_apply, Fin.sum_univ_two, Matrix.mul_apply, Fin.sum_univ_two,
     Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma mapGL_rat_apply (g : SL(2, ℤ)) (i j : Fin 2) :
     ((Matrix.SpecialLinearGroup.mapGL ℚ g : GL (Fin 2) ℚ) : Matrix (Fin 2) (Fin 2) ℚ) i j =
       (g i j : ℚ) := rfl
+
 private lemma mapGLRat_degeneracyConj_aux (N p : ℕ) [NeZero p] (A : Gamma0Upper0 N p) :
     diagOneP p * Matrix.SpecialLinearGroup.mapGL ℚ A.1 * (diagOneP p)⁻¹ =
       Matrix.SpecialLinearGroup.mapGL ℚ (degeneracyConj N p A).1 := by
@@ -738,6 +750,7 @@ private lemma sl2_mul_ext {R : Type*} [CommRing R] (A B C : SL(2, R))
     A * B = C :=
   sl2_ext _ _ ((sl2_mul_apply A B 0 0).trans h00) ((sl2_mul_apply A B 0 1).trans h01)
     ((sl2_mul_apply A B 1 0).trans h10) ((sl2_mul_apply A B 1 1).trans h11)
+
 private lemma sl2_mul3_ext {R : Type*} [CommRing R] (A B C D : SL(2, R))
     (h00 : (A 0 0 * B 0 0 + A 0 1 * B 1 0) * C 0 0 +
       (A 0 0 * B 0 1 + A 0 1 * B 1 1) * C 1 0 = D 0 0)
@@ -763,6 +776,7 @@ theorem elemE21_mul {R : Type*} [CommRing R] (s t : R) :
 
 private lemma elemE12_mem_elemSubgroup {R : Type*} [CommRing R] (t : R) :
     elemE12 t ∈ elemSubgroup R := Subgroup.subset_closure (Or.inl ⟨t, rfl⟩)
+
 private lemma elemE21_mem_elemSubgroup {R : Type*} [CommRing R] (t : R) :
     elemE21 t ∈ elemSubgroup R := Subgroup.subset_closure (Or.inr ⟨t, rfl⟩)
 
@@ -979,11 +993,13 @@ private lemma coprime_prime_ne_zero {N p : ℕ} [Fact p.Prime] (hcop : Nat.Copri
     N ≠ 0 := fun hN0 => by
   subst hN0
   exact (Fact.out : p.Prime).ne_one (by simpa using hcop.gcd_eq_one)
+
 private lemma lowerShiftRep_inv_mul_any_entry (N j : ℕ) (γ : SL(2, ℤ)) :
     (((lowerShiftRep N j).1)⁻¹ * γ) 1 0 = γ 1 0 - (N : ℤ) * (j : ℤ) * γ 0 0 := by
   rw [sl2_mul_apply, sl2_inv_apply_one_zero, sl2_inv_apply_one_one]
   change -((N : ℤ) * (j : ℤ)) * γ 0 0 + 1 * γ 1 0 = γ 1 0 - (N : ℤ) * (j : ℤ) * γ 0 0
   ring
+
 private lemma lowerShiftRep_inv_mul_entry (N i j : ℕ) :
     (((lowerShiftRep N i)⁻¹ * lowerShiftRep N j : CongruenceSubgroup.Gamma0 N).1 :
         SL(2, ℤ)) 1 0 = (N : ℤ) * ((j : ℤ) - (i : ℤ)) := by
@@ -991,6 +1007,7 @@ private lemma lowerShiftRep_inv_mul_entry (N i j : ℕ) :
   rw [lowerShiftRep_inv_mul_any_entry]
   change (N : ℤ) * (j : ℤ) - (N : ℤ) * (i : ℤ) * 1 = (N : ℤ) * ((j : ℤ) - (i : ℤ))
   ring
+
 private lemma lowerShiftRep_inv_mul_bezout_entry {N p : ℕ} (hcop : Nat.Coprime N p) (i : ℕ) :
     (((lowerShiftRep N i)⁻¹ * bezoutInfRep hcop : CongruenceSubgroup.Gamma0 N).1 :
         SL(2, ℤ)) 1 0 = (N : ℤ) * (1 - (p : ℤ) * (i : ℤ)) := by
@@ -998,6 +1015,7 @@ private lemma lowerShiftRep_inv_mul_bezout_entry {N p : ℕ} (hcop : Nat.Coprime
   rw [lowerShiftRep_inv_mul_any_entry]
   change (N : ℤ) - (N : ℤ) * (i : ℤ) * (p : ℤ) = (N : ℤ) * (1 - (p : ℤ) * (i : ℤ))
   ring
+
 private lemma bezout_inv_mul_lowerShiftRep_entry {N p : ℕ} (hcop : Nat.Coprime N p) (j : ℕ) :
     (((bezoutInfRep hcop)⁻¹ * lowerShiftRep N j : CongruenceSubgroup.Gamma0 N).1 :
         SL(2, ℤ)) 1 0 = (N : ℤ) * ((p : ℤ) * (j : ℤ) - 1) := by
@@ -1005,6 +1023,7 @@ private lemma bezout_inv_mul_lowerShiftRep_entry {N p : ℕ} (hcop : Nat.Coprime
   rw [sl2_mul_apply, sl2_inv_apply_one_zero, sl2_inv_apply_one_one]
   change -(N : ℤ) * 1 + (p : ℤ) * ((N : ℤ) * (j : ℤ)) = (N : ℤ) * ((p : ℤ) * (j : ℤ) - 1)
   ring
+
 private lemma dvd_lowerShift_inv_mul_of_ne_zero {N p : ℕ} [Fact p.Prime]
     (γ : CongruenceSubgroup.Gamma0 N) (c' : ℤ) (hc' : γ.1 1 0 = (N : ℤ) * c')
     (ha : ((γ.1 0 0 : ℤ) : ZMod p) ≠ 0) :

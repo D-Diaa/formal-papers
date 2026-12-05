@@ -44,6 +44,7 @@ open scoped DayFunctor MonObj
 /-- The `m`-fold shift functor `sh_m = Hom_S(F_m(S⁰), -)` on `SymmetricSpectrum`. -/
 @[expose] noncomputable def shift (m : ℕ) : SymmetricSpectrum ⥤ SymmetricSpectrum :=
   Mod.internalHom ((free m).obj (𝟙_ PointedSSet.{0}))
+
 /-- Definitional expansion of `shift m`. -/
 lemma shift_def (m : ℕ) : shift m = Mod.internalHom ((free m).obj (𝟙_ PointedSSet.{0})) := by rfl
 
@@ -134,6 +135,7 @@ lemma levelSmashMappingSpaceAdjunction_homEquiv_symm_mappingSpacePre {A B : Symm
     Mod.pre_app_hom_comp_ihomι f E
   rw [hext, Category.assoc, hp, ← Category.assoc, MonoidalClosed.uncurry_pre_app,
     MonoidalClosed.uncurry_natural_left]
+
 /-- Compatibility of `mappingSpacePre` with `(levelSmashMappingSpaceAdjunction _).homEquiv`. -/
 @[simp↓] lemma levelSmashMappingSpaceAdjunction_homEquiv_map_comp {A B : SymmetricSpectrum}
     (f : A ⟶ B) {L : PointedSSet.{0}} {E : SymmetricSpectrum} (h : (levelSmash B).obj L ⟶ E) :
@@ -142,6 +144,7 @@ lemma levelSmashMappingSpaceAdjunction_homEquiv_symm_mappingSpacePre {A B : Symm
   apply ((levelSmashMappingSpaceAdjunction A).homEquiv L E).symm.injective
   rw [Equiv.symm_apply_apply,
     levelSmashMappingSpaceAdjunction_homEquiv_symm_mappingSpacePre, Equiv.symm_apply_apply]
+
 /-- Naturality of `X ∧ S⁰ ≅ X` with respect to `levelSmashRight`. -/
 @[reassoc] lemma levelSmashRight_map_comp_levelSmashUnitIso_hom {A B : SymmetricSpectrum}
     (f : A ⟶ B) : (levelSmashRight (𝟙_ PointedSSet.{0})).map f ≫ (levelSmashUnitIso B).hom =
@@ -156,6 +159,7 @@ lemma levelSmashMappingSpaceAdjunction_homEquiv_symm_mappingSpacePre {A B : Symm
   rw [← Category.assoc, ← SymmetricSequence.tensorFreeZeroι_naturality_left f.hom _ n,
     Category.assoc, tensorFreeZeroι_comp_levelSmashUnitIso_hom B n,
     tensorFreeZeroι_comp_levelSmashUnitIso_hom A n, rightUnitor_naturality]
+
 /-- On `S⁰`-vertices, `mappingSpacePre f E` corresponds to precomposition with `f : A ⟶ B`. -/
 @[simp↓] lemma unitHomMappingSpaceEquiv_comp_mappingSpacePre {A B E : SymmetricSpectrum} (f : A ⟶ B)
     (g : 𝟙_ PointedSSet.{0} ⟶ (mappingSpace B).obj E) :
@@ -183,6 +187,7 @@ noncomputable def freeInternalHomUnderlyingIso (m : ℕ) (K : PointedSSet.{0}) :
       Mod.forget SymmetricSequence.sphere ⋙ SymmetricSequence.shiftedIhom m K :=
   Mod.ihomFreeIso ((SymmetricSequence.free m).obj K) ≪≫
     Functor.isoWhiskerLeft (Mod.forget SymmetricSequence.sphere) (SymmetricSequence.freeIhomIso m K)
+
 /-- Level isomorphism `Hom_S(F_m(K), E)_n ≅ Map_*(K, E_{m+n})` for higher free function spectra. -/
 noncomputable def freeInternalHomLevelIso (m : ℕ) (K : PointedSSet.{0}) (E : SymmetricSpectrum)
     (n : ℕ) : (evaluation n).obj ((Mod.internalHom ((free m).obj K)).obj E) ≅
@@ -232,6 +237,7 @@ lemma freeInternalHomLevelIso_hom_eq_ihomι_comp_π_comp_pre (m : ℕ) (K : Poin
   rw [MonoidalClosed.pre_map, NatTrans.comp_app] at h
   exact congrArg (ι.natTrans.app (mk n) ≫
     DayFunctor.π ((free m).obj K).X E.X (mk n) (mk m) ≫ ·) h.symm
+
 /-- Uncurrying `(freeInternalHomLevelIso m K E n).hom` evaluates on `freeι m K` in degree `m`. -/
 lemma uncurry_freeInternalHomLevelIso_hom (m : ℕ) (K : PointedSSet.{0}) (E : SymmetricSpectrum)
     (n : ℕ) : MonoidalClosed.uncurry (freeInternalHomLevelIso m K E n).hom =
@@ -248,6 +254,7 @@ lemma uncurry_freeInternalHomLevelIso_hom (m : ℕ) (K : PointedSSet.{0}) (E : S
   rw [h0, MonoidalClosed.uncurry_pre_app]
   exact congrArg (freeι m K ▷ _ ≫ ·) (DayFunctor.η_app_comp_uncurry_natTrans_app
     (F := ((free m).obj K).X) ι (mk m) (mk n)).symm
+
 /-- Naturality of `freeInternalHomLevelIso` in `E`. -/
 @[simp↓, reassoc (attr := simp↓)]
 lemma freeInternalHomLevelIso_hom_naturality (m : ℕ) (K : PointedSSet.{0})
@@ -256,6 +263,7 @@ lemma freeInternalHomLevelIso_hom_naturality (m : ℕ) (K : PointedSSet.{0})
         (freeInternalHomLevelIso m K F n).hom = (freeInternalHomLevelIso m K E n).hom ≫
         (ihom K).map ((evaluation (m + n)).map f) :=
   congrArg (fun g ↦ g.natTrans.app (mk n)) ((freeInternalHomUnderlyingIso m K).hom.naturality f)
+
 /-- `Σ_n`-equivariance of `freeInternalHomLevelIso` for `σ : mk n ⟶ mk n'`. -/
 @[simp↓, reassoc (attr := simp↓)]
 lemma map_comp_freeInternalHomLevelIso_hom (m : ℕ) (K : PointedSSet.{0}) (E : SymmetricSpectrum)
@@ -264,6 +272,7 @@ lemma map_comp_freeInternalHomLevelIso_hom (m : ℕ) (K : PointedSSet.{0}) (E : 
         (freeInternalHomLevelIso m K E n').hom = (freeInternalHomLevelIso m K E n).hom ≫
         (ihom K).map (E.X.functor.map (mk m ◁ σ)) :=
   ((freeInternalHomUnderlyingIso m K).hom.app E).natTrans.naturality σ
+
 /-- Contravariant naturality of `freeInternalHomLevelIso` along `f : K ⟶ K'`. -/
 @[reassoc] lemma freeInternalHomLevelIso_hom_naturality_left (m : ℕ) {K K' : PointedSSet.{0}}
     (f : K ⟶ K') (E : SymmetricSpectrum) (n : ℕ) :
@@ -278,6 +287,7 @@ lemma map_comp_freeInternalHomLevelIso_hom (m : ℕ) (K : PointedSSet.{0}) (E : 
     (fun g ↦ ((Mod.ihomFreeIso ((SymmetricSequence.free m).obj K')).hom.app E).natTrans.app
       (mk n) ≫ g)
     (SymmetricSequence.freeIhomLevelIso_hom_naturality_left m f E.X n))
+
 /-- At `m = 0`, `freeInternalHomLevelIso` composed with `(λ_ _).hom` equals `cotensorLevelIso`. -/
 @[reassoc] lemma freeInternalHomLevelIso_zero_comp_map_leftUnitor (K : PointedSSet.{0})
     (E : SymmetricSpectrum) (n : ℕ) : (freeInternalHomLevelIso 0 K E n).hom ≫
@@ -291,6 +301,7 @@ lemma map_comp_freeInternalHomLevelIso_hom (m : ℕ) (K : PointedSSet.{0}) (E : 
   have h2 : (cotensorLevelIso K E n).hom =
       c0 ≫ (SymmetricSequence.freeZeroIhomLevelIso K E.X n).hom := cotensorLevelIso_hom K E n
   rw [h1, h2, Category.assoc, SymmetricSequence.freeIhomLevelIso_zero_comp_map_leftUnitor]
+
 /-- Pointed mapping-space isomorphism `Map(F_m(K), E) ≅ Map_*(K, E_m)` (`n = 0` case). -/
 noncomputable def freeMappingSpaceIso (m : ℕ) (K : PointedSSet.{0}) (E : SymmetricSpectrum) :
     (mappingSpace ((free m).obj K)).obj E ≅ (ihom K).obj ((evaluation m).obj E) :=
@@ -328,6 +339,7 @@ noncomputable def freeMappingSpaceNatIso (m : ℕ) (K : PointedSSet.{0}) :
     mappingSpacePre ((free m).map f) E ≫ (freeMappingSpaceIso m K E).hom =
       (freeMappingSpaceIso m K' E).hom ≫ (MonoidalClosed.pre f).app ((evaluation m).obj E) :=
   freeInternalHomLevelIso_hom_naturality_left m f E 0
+
 /-- Uncurried formula for `g : L ⟶ Map(F_m(K), E)` postcomposed with `freeMappingSpaceIso`. -/
 lemma uncurry_comp_freeMappingSpaceIso_hom (m : ℕ) (K : PointedSSet.{0})
     {L : PointedSSet.{0}} {E : SymmetricSpectrum} (g : L ⟶ (mappingSpace ((free m).obj K)).obj E) :
@@ -367,6 +379,7 @@ lemma uncurry_comp_freeMappingSpaceIso_hom (m : ℕ) (K : PointedSSet.{0})
     simp only [DayFunctor.comp_natTrans, NatTrans.comp_app, Category.assoc]; rfl
   rw [hrhs, hρ, DayFunctor.η_app_comp_whiskerLeft_natTrans_app_assoc,
     ← whiskerLeft_comp_assoc, hα, whisker_exchange_assoc]
+
 /-- Generalization of `uncurry_comp_freeMappingSpaceIso_hom` along `f : F_m(K) ⟶ B`. -/
 lemma uncurry_comp_mappingSpacePre_comp_freeMappingSpaceIso_hom (m : ℕ) {K L : PointedSSet.{0}}
     {B E : SymmetricSpectrum} (f : (free m).obj K ⟶ B) (g : L ⟶ (mappingSpace B).obj E) :
@@ -379,6 +392,7 @@ lemma uncurry_comp_mappingSpacePre_comp_freeMappingSpaceIso_hom (m : ℕ) {K L :
     Adjunction.homEquiv_unit, freeEvaluationAdjunction_unit_app, comp_whiskerRight_assoc]
   exact congrArg (freeι m K ▷ L ≫ ·) (SymmetricSequence.tensorFreeZeroι_naturality_left_assoc f.hom
     L m ((evaluation m).map (((levelSmashMappingSpaceAdjunction B).homEquiv L E).symm g))).symm
+
 /-- Pointed mapping-space isomorphism `Map(F_m(S⁰), E) ≅ E_m` out of `F_m(S⁰)`. -/
 noncomputable def freeUnitMappingSpaceIso (m : ℕ) (E : SymmetricSpectrum) :
     (mappingSpace ((free m).obj (𝟙_ PointedSSet.{0}))).obj E ≅ (evaluation m).obj E :=

@@ -64,6 +64,7 @@ attribute [local instance] TauCeti.finrank_euclideanSpace_fin_succ_fact
 section Helpers
 
 private abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin (d + 1))
+
 private abbrev Sph (d : ℕ) := Metric.sphere (0 : Euc d) 1
 
 private lemma sphere_val_ne_zero {E : Type*} [NormedAddCommGroup E] (u : Metric.sphere (0 : E) 1) :

@@ -59,6 +59,7 @@ def equivUpperFinset (n : ℕ) :
 
 @[simp, grind =] theorem equivUpperFinset_apply_val {n : ℕ} (D : PipeDream n) :
     (equivUpperFinset n D).1 = D.crossings := rfl
+
 @[simp, grind =] theorem equivUpperFinset_symm_apply_crossings {n : ℕ}
     (S : {S : Finset (Fin n × Fin n) // ∀ p ∈ S, p.1.val + p.2.val + 1 < n}) :
     ((equivUpperFinset n).symm S).crossings = S.1 := rfl
@@ -84,7 +85,9 @@ def full (n : ℕ) : PipeDream n where
 
 /-- The sum of column indices over all crossings of a pipe dream. -/
 def colSum {n : ℕ} (D : PipeDream n) : ℕ := ∑ p ∈ D.crossings, p.2.val
+
 theorem colSum_def {n : ℕ} (D : PipeDream n) : D.colSum = ∑ p ∈ D.crossings, p.2.val := rfl
+
 @[simp] theorem colSum_empty (n : ℕ) : (empty n).colSum = 0 := rfl
 
 /-- The row-weight vector $\mathrm{wt}_{\mathrm{row}}(D) : \mathbb{N}_0 \to_0 \mathbb{N}_0$
@@ -98,6 +101,7 @@ def rowWeight {n : ℕ} (D : PipeDream n) : ℕ →₀ ℕ where
 
 theorem rowWeight_apply {n : ℕ} (D : PipeDream n) (i : ℕ) :
     D.rowWeight i = (D.crossings.filter fun p ↦ p.1.val = i).card := rfl
+
 @[simp] theorem rowWeight_empty (n : ℕ) : (empty n).rowWeight = 0 := by
   ext i; simp [rowWeight_apply]
 
@@ -133,6 +137,7 @@ noncomputable def weight {n : ℕ} (D : PipeDream n) (R : Type*) [CommSemiring R
 
 theorem weight_def {n : ℕ} (D : PipeDream n) (R : Type*) [CommSemiring R] :
     D.weight R = MvPolynomial.monomial D.rowWeight 1 := rfl
+
 @[simp] theorem weight_empty (n : ℕ) (R : Type*) [CommSemiring R] :
     (empty n).weight R = 1 := by
   rw [weight_def, rowWeight_empty, MvPolynomial.monomial_zero']; exact map_one _
@@ -171,17 +176,21 @@ decreasing_by all_goals omega
 
 /-- The label of the wire exiting the top edge of box `(r, c)`. -/
 def topWire {n : ℕ} (D : PipeDream n) (r c : Fin n) : Fin n := (D.wireExit r c).1
+
 /-- The label of the wire exiting the right edge of box `(r, c)` (for `r + c + 1 < n`). -/
 def rightWire {n : ℕ} (D : PipeDream n) (r c : Fin n) : Fin n := (D.wireExit r c).2
+
 /-- The label of the wire entering the left edge of box `(r, c)`. -/
 def leftWire {n : ℕ} (D : PipeDream n) (r c : Fin n) : Fin n :=
   if hc : 0 < c.val then D.rightWire r ⟨c.val - 1, by omega⟩ else r
+
 /-- The label of the wire entering the bottom edge of box `(r, c)` (for `r + c + 1 < n`). -/
 def botWire {n : ℕ} (D : PipeDream n) (r c : Fin n) : Fin n :=
   if hrc : r.val + c.val + 1 < n then D.topWire ⟨r.val + 1, by omega⟩ c else D.leftWire r c
 
 @[simp, grind =] theorem leftWire_zero {n : ℕ} (D : PipeDream n) (r : Fin n) (h0 : 0 < n) :
     D.leftWire r ⟨0, h0⟩ = r := by simp [leftWire]
+
 @[simp, grind =] theorem leftWire_succ {n : ℕ} (D : PipeDream n) (r : Fin n) {c : ℕ}
     (hc : c + 1 < n) : D.leftWire r ⟨c + 1, hc⟩ = D.rightWire r ⟨c, by omega⟩ := by simp [leftWire]
 
@@ -330,13 +339,16 @@ private def seamFun {n : ℕ} (D : PipeDream n) (r c : ℕ) (hrc : r + c < n) (k
 
 private theorem seamFun_of_lt {n : ℕ} (D : PipeDream n) {r c : ℕ} (hrc : r + c < n) {k : Fin n}
     (hk : k.val < r) : seamFun D r c hrc k = k := by rw [seamFun, dite_eq_left hk]
+
 private theorem seamFun_of_mid {n : ℕ} (D : PipeDream n) {r c : ℕ} (hrc : r + c < n) {k : Fin n}
     (h1 : r ≤ k.val) (h2 : k.val < r + c) :
     seamFun D r c hrc k = D.topWire ⟨r, by omega⟩ ⟨k.val - r, by omega⟩ := by
   rw [seamFun, dite_eq_right (by omega), dite_eq_left h2]
+
 private theorem seamFun_of_eq {n : ℕ} (D : PipeDream n) {r c : ℕ} (hrc : r + c < n) {k : Fin n}
     (hk : k.val = r + c) : seamFun D r c hrc k = D.leftWire ⟨r, by omega⟩ ⟨c, by omega⟩ := by
   rw [seamFun, dite_eq_right (by omega), dite_eq_right (by omega), dite_eq_left hk]
+
 private theorem seamFun_of_gt {n : ℕ} (D : PipeDream n) {r c : ℕ} (hrc : r + c < n) {k : Fin n}
     (hk : r + c < k.val) :
     seamFun D r c hrc k = D.topWire ⟨r + 1, by omega⟩ ⟨k.val - r - 1, by omega⟩ := by
@@ -624,6 +636,7 @@ theorem topWire_zero_bijective {n : ℕ} (D : PipeDream n) (hn : 0 < n) :
 
 /-- The finitary permutation $w(D) \in S_n \le S_\infty$ associated to a pipe dream `D`. -/
 def wirePerm {n : ℕ} (D : PipeDream n) : SymmInf := ofPermFin n D.wirePermFin
+
 theorem wirePerm_def {n : ℕ} (D : PipeDream n) : D.wirePerm = ofPermFin n D.wirePermFin := rfl
 
 /-- The wire permutation of a size-$n$ pipe dream lies in $S_n$. -/

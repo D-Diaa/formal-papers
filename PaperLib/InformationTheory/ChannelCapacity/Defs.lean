@@ -67,9 +67,11 @@ abbrev DiscreteChannel (X Y : Type*) : Type _ := X → PMF Y
 distribution `p : PMF X` and a discrete channel `W : DiscreteChannel X Y`. -/
 def channelJointPMF (p : PMF X) (W : DiscreteChannel X Y) : PMF (X × Y) :=
   p.bind fun x ↦ (W x).map (Prod.mk x)
+
 /-- Definitional unfolding of `channelJointPMF`. -/
 lemma channelJointPMF_def (p : PMF X) (W : DiscreteChannel X Y) :
     channelJointPMF p W = p.bind fun x ↦ (W x).map (Prod.mk x) := rfl
+
 /-- Pointwise evaluation of `channelJointPMF p W` at `(x, y)` equals `p x * W x y`. -/
 @[simp, grind =] theorem channelJointPMF_apply (p : PMF X) (W : DiscreteChannel X Y) (x : X)
     (y : Y) : channelJointPMF p W (x, y) = p x * W x y := by
@@ -77,9 +79,11 @@ lemma channelJointPMF_def (p : PMF X) (W : DiscreteChannel X Y) :
   rw [channelJointPMF_def, PMF.bind_apply, tsum_eq_single x]
   · rw [PMF.map_apply, tsum_eq_single y] <;> [simp; (intro y' hy'; simp [hy'.symm])]
   · intro x' hx'; rw [PMF.map_apply, tsum_eq_zero_iff.mpr fun y' ↦ by simp [hx'.symm], mul_zero]
+
 /-- Product-element evaluation of `channelJointPMF p W` at `z : X × Y`. -/
 theorem channelJointPMF_apply_prod (p : PMF X) (W : DiscreteChannel X Y) (z : X × Y) :
     channelJointPMF p W z = p z.1 * W z.1 z.2 := channelJointPMF_apply p W z.1 z.2
+
 /-- First coordinate marginal of `channelJointPMF p W` recovers the input distribution `p`. -/
 @[simp, grind =] theorem map_fst_channelJointPMF (p : PMF X) (W : DiscreteChannel X Y) :
     (channelJointPMF p W).map Prod.fst = p := by
@@ -91,27 +95,33 @@ theorem channelJointPMF_apply_prod (p : PMF X) (W : DiscreteChannel X Y) (z : X 
 /-- Output probability mass function `p W = p.bind W` on `Y` induced by input `p : PMF X` and
 channel `W : DiscreteChannel X Y`. -/
 def channelOutputPMF (p : PMF X) (W : DiscreteChannel X Y) : PMF Y := p.bind W
+
 /-- Definitional unfolding of `channelOutputPMF`. -/
 lemma channelOutputPMF_def (p : PMF X) (W : DiscreteChannel X Y) :
     channelOutputPMF p W = p.bind W := rfl
+
 /-- Second coordinate marginal of `channelJointPMF p W` equals `channelOutputPMF p W`. -/
 @[simp, grind =] theorem map_snd_channelJointPMF (p : PMF X) (W : DiscreteChannel X Y) :
     (channelJointPMF p W).map Prod.snd = channelOutputPMF p W := by
   rw [channelJointPMF_def, PMF.map_bind, channelOutputPMF_def]; congr 1; funext x
   rw [PMF.map_comp, show Prod.snd ∘ Prod.mk x = (id : Y → Y) from rfl, PMF.map_id]
+
 /-- Channel output distribution under a Dirac input `PMF.pure x` equals `W x`. -/
 @[simp, grind =] theorem channelOutputPMF_pure (x : X) (W : DiscreteChannel X Y) :
     channelOutputPMF (PMF.pure x) W = W x := PMF.pure_bind x W
+
 /-- On a finite input alphabet `X`, `channelOutputPMF p W y = ∑ x : X, p x * W x y`. -/
 theorem channelOutputPMF_apply_fintype [Fintype X] (p : PMF X) (W : DiscreteChannel X Y) (y : Y) :
     channelOutputPMF p W y = ∑ x : X, p x * W x y := by
   rw [channelOutputPMF_def, PMF.bind_apply, tsum_fintype]
+
 /-- Real-valued finite-sum formula for `(channelOutputPMF p W y).toReal`. -/
 theorem toReal_channelOutputPMF_apply [Fintype X] (p : PMF X) (W : DiscreteChannel X Y) (y : Y) :
     (channelOutputPMF p W y).toReal = ∑ x : X, (p x).toReal * (W x y).toReal := by
   rw [channelOutputPMF_apply_fintype,
     ENNReal.toReal_sum fun x _ ↦ ENNReal.mul_ne_top (p.apply_ne_top x) ((W x).apply_ne_top y)]
   exact Finset.sum_congr rfl fun x _ ↦ ENNReal.toReal_mul
+
 /-- Linearity of `channelOutputPMF` in convex mixtures of input distributions. -/
 theorem channelOutputPMF_mix_left {a b : ℝ≥0} (hab : a + b = 1) (p₁ p₂ : PMF X)
     (W : DiscreteChannel X Y) : channelOutputPMF (p₁.mix hab p₂) W =
@@ -123,26 +133,32 @@ theorem channelOutputPMF_mix_left {a b : ℝ≥0} (hab : a + b = 1) (p₁ p₂ :
 for nonnegative weights `a, b : ℝ≥0` with `a + b = 1`. -/
 def channelMix {a b : ℝ≥0} (hab : a + b = 1) (W₁ W₂ : DiscreteChannel X Y) :
     DiscreteChannel X Y := fun x ↦ (W₁ x).mix hab (W₂ x)
+
 /-- Definitional unfolding of `channelMix`. -/
 lemma channelMix_def {a b : ℝ≥0} (hab : a + b = 1) (W₁ W₂ : DiscreteChannel X Y) :
     channelMix hab W₁ W₂ = fun x ↦ (W₁ x).mix hab (W₂ x) := rfl
+
 /-- Evaluating `channelMix hab W₁ W₂` at input `x` yields `(W₁ x).mix hab (W₂ x)`. -/
 @[simp, grind =] theorem channelMix_apply {a b : ℝ≥0} (hab : a + b = 1)
     (W₁ W₂ : DiscreteChannel X Y) (x : X) : channelMix hab W₁ W₂ x = (W₁ x).mix hab (W₂ x) := rfl
+
 /-- Linearity of `channelOutputPMF` in convex mixtures of discrete channels. -/
 theorem channelOutputPMF_channelMix {a b : ℝ≥0} (hab : a + b = 1) (p : PMF X)
     (W₁ W₂ : DiscreteChannel X Y) : channelOutputPMF p (channelMix hab W₁ W₂) =
       (channelOutputPMF p W₁).mix hab (channelOutputPMF p W₂) := by
   ext y; simp only [channelOutputPMF_def, PMF.bind_apply, channelMix_apply, PMF.mix_apply, mul_add,
     mul_left_comm (p _), tsum_add, ENNReal.tsum_mul_left]
+
 /-- Linearity of `channelJointPMF` in convex mixtures of discrete channels. -/
 theorem channelJointPMF_channelMix {a b : ℝ≥0} (hab : a + b = 1) (p : PMF X)
     (W₁ W₂ : DiscreteChannel X Y) : channelJointPMF p (channelMix hab W₁ W₂) =
       (channelJointPMF p W₁).mix hab (channelJointPMF p W₂) := by
   ext ⟨x, y⟩; simp only [channelJointPMF_apply, channelMix_apply, PMF.mix_apply]; ring
+
 private lemma fst_toMeasure_channelJointPMF [MeasurableSpace X] [MeasurableSpace Y]
     (p : PMF X) (W : DiscreteChannel X Y) : (channelJointPMF p W).toMeasure.fst = p.toMeasure := by
   rw [Measure.fst, PMF.toMeasure_map _ _ measurable_fst, map_fst_channelJointPMF]
+
 private lemma snd_toMeasure_channelJointPMF [MeasurableSpace X] [MeasurableSpace Y]
     (p : PMF X) (W : DiscreteChannel X Y) :
     (channelJointPMF p W).toMeasure.snd = (channelOutputPMF p W).toMeasure := by
@@ -393,42 +409,51 @@ variable {X Y : Type*} [Fintype X] [Fintype Y]
 channel `W : DiscreteChannel X Y`. -/
 def infoCapacity (W : DiscreteChannel X Y) : ℝ :=
   sSup (Set.range fun p : PMF X ↦ channelMutualInfo p W)
+
 /-- Definitional unfolding of `infoCapacity`. -/
 lemma infoCapacity_def (W : DiscreteChannel X Y) :
     infoCapacity W = sSup (Set.range fun p : PMF X ↦ channelMutualInfo p W) := rfl
+
 /-- `Set.range (channelMutualInfo · W)` is bounded above by `Real.logb 2 (Fintype.card X)`. -/
 theorem bddAbove_range_channelMutualInfo (W : DiscreteChannel X Y) :
     BddAbove (Set.range fun p : PMF X ↦ channelMutualInfo p W) :=
   ⟨Real.logb 2 (Fintype.card X), by
     rintro _ ⟨p, rfl⟩; exact channelMutualInfo_le_logb_card_left p W⟩
+
 /-- Every input distribution `p` achieves at most `infoCapacity W`: `I(p, W) ≤ C(W)`. -/
 theorem channelMutualInfo_le_infoCapacity (p : PMF X) (W : DiscreteChannel X Y) :
     channelMutualInfo p W ≤ infoCapacity W :=
   le_csSup (bddAbove_range_channelMutualInfo W) ⟨p, rfl⟩
+
 /-- Information capacity on a nonempty finite input alphabet is nonnegative: `0 ≤ infoCapacity W`.
 -/
 theorem infoCapacity_nonneg [Nonempty X] (W : DiscreteChannel X Y) : 0 ≤ infoCapacity W :=
   (channelMutualInfo_nonneg (PMF.uniformFintype X) W).trans
     (channelMutualInfo_le_infoCapacity (PMF.uniformFintype X) W)
+
 /-- Input-alphabet cardinality bound on information capacity: `C(W) ≤ log₂ |X|`. -/
 theorem infoCapacity_le_logb_card_left [Nonempty X] (W : DiscreteChannel X Y) :
     infoCapacity W ≤ Real.logb 2 (Fintype.card X) := by
   rw [infoCapacity_def]
   exact csSup_le ⟨channelMutualInfo (PMF.uniformFintype X) W, ⟨PMF.uniformFintype X, rfl⟩⟩
     fun _ ⟨p, hp⟩ ↦ hp ▸ channelMutualInfo_le_logb_card_left p W
+
 /-- Output-alphabet cardinality bound on information capacity: `C(W) ≤ log₂ |Y|`. -/
 theorem infoCapacity_le_logb_card_right [Nonempty X] (W : DiscreteChannel X Y) :
     infoCapacity W ≤ Real.logb 2 (Fintype.card Y) := by
   rw [infoCapacity_def]
   exact csSup_le ⟨channelMutualInfo (PMF.uniformFintype X) W, ⟨PMF.uniformFintype X, rfl⟩⟩
     fun _ ⟨p, hp⟩ ↦ hp ▸ channelMutualInfo_le_logb_card_right p W
+
 /-- Set $\mathcal{P}_{\mathrm{opt}}(W) = \{p \in \mathrm{PMF}\,X : I(p, W) = C(W)\}$ of
 capacity-achieving input distributions for `W`. -/
 def optimalInputSet (W : DiscreteChannel X Y) : Set (PMF X) :=
   {p : PMF X | channelMutualInfo p W = infoCapacity W}
+
 /-- Definitional unfolding of `optimalInputSet`. -/
 lemma optimalInputSet_def (W : DiscreteChannel X Y) :
     optimalInputSet W = {p : PMF X | channelMutualInfo p W = infoCapacity W} := rfl
+
 /-- Membership characterization for `optimalInputSet W`. -/
 @[simp, grind =] theorem mem_optimalInputSet_iff {W : DiscreteChannel X Y} {p : PMF X} :
     p ∈ optimalInputSet W ↔ channelMutualInfo p W = infoCapacity W := Iff.rfl
@@ -502,22 +527,28 @@ section PmfL1Dist
 variable {X : Type*} [Fintype X]
 /-- Total-variation $\ell_1$ distance $d_1(p, q) = \sum_{x \in X} |p(x) - q(x)|$ on `PMF X`. -/
 def pmfL1Dist (p q : PMF X) : ℝ := ∑ x : X, |(p x).toReal - (q x).toReal|
+
 /-- Definitional unfolding of `pmfL1Dist`. -/
 lemma pmfL1Dist_def (p q : PMF X) :
     pmfL1Dist p q = ∑ x : X, |(p x).toReal - (q x).toReal| := rfl
+
 /-- `pmfL1Dist p p = 0`. -/
 @[simp, grind =] theorem pmfL1Dist_self (p : PMF X) : pmfL1Dist p p = 0 := by simp [pmfL1Dist_def]
+
 /-- Symmetry of `pmfL1Dist`. -/
 theorem pmfL1Dist_comm (p q : PMF X) : pmfL1Dist p q = pmfL1Dist q p := by
   simp only [pmfL1Dist_def, abs_sub_comm]
+
 /-- Nonnegativity of `pmfL1Dist`. -/
 theorem pmfL1Dist_nonneg (p q : PMF X) : 0 ≤ pmfL1Dist p q :=
   Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 /-- Triangle inequality for `pmfL1Dist`. -/
 theorem pmfL1Dist_triangle (p q r : PMF X) :
     pmfL1Dist p r ≤ pmfL1Dist p q + pmfL1Dist q r := by
   rw [pmfL1Dist_def, pmfL1Dist_def, pmfL1Dist_def, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun x _ ↦ abs_sub_le (p x).toReal (q x).toReal (r x).toReal
+
 /-- Diameter bound `pmfL1Dist p q ≤ 2` on the probability simplex. -/
 theorem pmfL1Dist_le_two (p q : PMF X) : pmfL1Dist p q ≤ 2 := by
   calc ∑ x : X, |(p x).toReal - (q x).toReal|
@@ -525,6 +556,7 @@ theorem pmfL1Dist_le_two (p q : PMF X) : pmfL1Dist p q ≤ 2 := by
         refine (abs_sub (p x).toReal (q x).toReal).trans_eq ?_
         rw [abs_of_nonneg ENNReal.toReal_nonneg, abs_of_nonneg ENNReal.toReal_nonneg]
     _ = 2 := by rw [Finset.sum_add_distrib, p.sum_toReal_eq_one, q.sum_toReal_eq_one]; norm_num
+
 /-- Identity of indiscernibles: `pmfL1Dist p q = 0 ↔ p = q`. -/
 @[simp, grind =] theorem pmfL1Dist_eq_zero_iff {p q : PMF X} : pmfL1Dist p q = 0 ↔ p = q := by
   rw [pmfL1Dist_def, Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ abs_nonneg _]
@@ -539,21 +571,26 @@ variable {X Y : Type*} [Fintype Y]
 between discrete channels into a finite output alphabet `Y`. -/
 def channelTVDist (W₁ W₂ : DiscreteChannel X Y) : ℝ :=
   sSup (Set.range fun x : X ↦ pmfL1Dist (W₁ x) (W₂ x))
+
 /-- Definitional unfolding of `channelTVDist`. -/
 lemma channelTVDist_def (W₁ W₂ : DiscreteChannel X Y) :
     channelTVDist W₁ W₂ = sSup (Set.range fun x : X ↦ pmfL1Dist (W₁ x) (W₂ x)) := rfl
+
 private lemma bddAbove_range_pmfL1Dist (W₁ W₂ : DiscreteChannel X Y) :
     BddAbove (Set.range fun x : X ↦ pmfL1Dist (W₁ x) (W₂ x)) :=
   ⟨2, by rintro _ ⟨x, rfl⟩; exact pmfL1Dist_le_two (W₁ x) (W₂ x)⟩
+
 /-- `channelTVDist W W = 0`. -/
 @[simp, grind =] theorem channelTVDist_self (W : DiscreteChannel X Y) : channelTVDist W W = 0 := by
   rw [channelTVDist_def]
   rcases isEmpty_or_nonempty X with _ | _ <;>
     [rw [Set.range_eq_empty, Real.sSup_empty]; simp [Set.range_const]]
+
 /-- Every input symbol `x` satisfies `pmfL1Dist (W₁ x) (W₂ x) ≤ channelTVDist W₁ W₂`. -/
 theorem pmfL1Dist_le_channelTVDist (W₁ W₂ : DiscreteChannel X Y) (x : X) :
     pmfL1Dist (W₁ x) (W₂ x) ≤ channelTVDist W₁ W₂ :=
   le_csSup (bddAbove_range_pmfL1Dist W₁ W₂) ⟨x, rfl⟩
+
 /-- On a finite nonempty input alphabet `X`, `channelTVDist W₁ W₂` is attained by a worst-case
 input symbol. -/
 theorem isGreatest_range_pmfL1Dist [Finite X] [Nonempty X] (W₁ W₂ : DiscreteChannel X Y) :
@@ -566,19 +603,23 @@ theorem isGreatest_range_pmfL1Dist [Finite X] [Nonempty X] (W₁ W₂ : Discrete
   have hgreat : IsGreatest (Set.range fun x : X ↦ pmfL1Dist (W₁ x) (W₂ x)) (s.max' hs_ne) := by
     rw [← hcoe]; exact ⟨Finset.max'_mem s hs_ne, fun a ha ↦ Finset.le_max' s a ha⟩
   rwa [channelTVDist_def, hgreat.csSup_eq]
+
 /-- Upper-bound characterization of `channelTVDist` on a nonempty input alphabet `X`. -/
 theorem channelTVDist_le_iff [Nonempty X] {W₁ W₂ : DiscreteChannel X Y} {δ : ℝ} :
     channelTVDist W₁ W₂ ≤ δ ↔ ∀ x : X, pmfL1Dist (W₁ x) (W₂ x) ≤ δ := by
   rw [channelTVDist_def, csSup_le_iff (bddAbove_range_pmfL1Dist W₁ W₂) (Set.range_nonempty _),
     Set.forall_mem_range]
+
 /-- Symmetry of `channelTVDist`. -/
 theorem channelTVDist_comm (W₁ W₂ : DiscreteChannel X Y) :
     channelTVDist W₁ W₂ = channelTVDist W₂ W₁ := by simp only [channelTVDist_def, pmfL1Dist_comm]
+
 /-- Nonnegativity of `channelTVDist` on a nonempty input alphabet `X`. -/
 theorem channelTVDist_nonneg [Nonempty X] (W₁ W₂ : DiscreteChannel X Y) :
     0 ≤ channelTVDist W₁ W₂ := by
   obtain ⟨x₀⟩ := ‹Nonempty X›
   exact (pmfL1Dist_nonneg (W₁ x₀) (W₂ x₀)).trans (pmfL1Dist_le_channelTVDist W₁ W₂ x₀)
+
 /-- Triangle inequality for `channelTVDist` on a nonempty input alphabet `X`. -/
 theorem channelTVDist_triangle [Nonempty X] (W₁ W₂ W₃ : DiscreteChannel X Y) :
     channelTVDist W₁ W₃ ≤ channelTVDist W₁ W₂ + channelTVDist W₂ W₃ :=
@@ -594,9 +635,11 @@ variable {X Y : Type*}
 each input word `x : Fin n → X` to `PMF.pi (fun i ↦ W (x i))`. -/
 def dmcExtend (n : ℕ) (W : DiscreteChannel X Y) : DiscreteChannel (Fin n → X) (Fin n → Y) :=
   fun x ↦ PMF.pi (fun i ↦ W (x i))
+
 /-- Definitional unfolding of `dmcExtend`. -/
 lemma dmcExtend_def (n : ℕ) (W : DiscreteChannel X Y) :
     dmcExtend n W = fun x ↦ PMF.pi (fun i ↦ W (x i)) := rfl
+
 /-- Evaluating `dmcExtend n W` at input word `x` yields `PMF.pi (fun i ↦ W (x i))`. -/
 @[simp, grind =] theorem dmcExtend_apply (n : ℕ) (W : DiscreteChannel X Y) (x : Fin n → X) :
     dmcExtend n W x = PMF.pi (fun i ↦ W (x i)) := rfl
@@ -616,40 +659,50 @@ variable [Fintype Y] {n M : ℕ}
 `C` across `dmcExtend n W`. -/
 def codeWordError (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M) (m : Fin M) : ℝ :=
   ∑ y : Fin n → Y, if C.decoder y ≠ m then (dmcExtend n W (C.encoder m) y).toReal else 0
+
 /-- Definitional unfolding of `codeWordError`. -/
 lemma codeWordError_def (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M) (m : Fin M) :
     codeWordError W C m =
       ∑ y : Fin n → Y, if C.decoder y ≠ m then (dmcExtend n W (C.encoder m) y).toReal else 0 := rfl
+
 /-- Every codeword decoding error probability is nonnegative. -/
 theorem codeWordError_nonneg (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M) (m : Fin M) :
     0 ≤ codeWordError W C m :=
   Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact ENNReal.toReal_nonneg; exact le_rfl]
+
 /-- Every codeword decoding error probability is at most `1`. -/
 theorem codeWordError_le_one (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M) (m : Fin M) :
     codeWordError W C m ≤ 1 := by
   refine (Finset.sum_le_sum fun y _ ↦ ?_).trans_eq (dmcExtend n W (C.encoder m)).sum_toReal_eq_one
   split_ifs <;> [exact le_rfl; exact ENNReal.toReal_nonneg]
+
 /-- Uniform-message average block decoding error probability
 `avgBlockError W C = (∑ m : Fin M, codeWordError W C m) / M`. -/
 def avgBlockError (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M) : ℝ :=
   (∑ m : Fin M, codeWordError W C m) / (M : ℝ)
+
 /-- Definitional unfolding of `avgBlockError`. -/
 lemma avgBlockError_def (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M) :
     avgBlockError W C = (∑ m : Fin M, codeWordError W C m) / (M : ℝ) := rfl
+
 /-- Worst-case maximum block decoding error probability
 `maxBlockError W C = sSup (Set.range (codeWordError W C))`. -/
 def maxBlockError (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M) : ℝ :=
   sSup (Set.range fun m : Fin M ↦ codeWordError W C m)
+
 /-- Definitional unfolding of `maxBlockError`. -/
 lemma maxBlockError_def (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M) :
     maxBlockError W C = sSup (Set.range fun m : Fin M ↦ codeWordError W C m) := rfl
+
 private lemma bddAbove_range_codeWordError (W : DiscreteChannel X Y)
     (C : ChannelBlockCode X Y n M) : BddAbove (Set.range fun m : Fin M ↦ codeWordError W C m) :=
   ⟨1, by rintro _ ⟨m, rfl⟩; exact codeWordError_le_one W C m⟩
+
 /-- Each codeword error `codeWordError W C m` is bounded above by `maxBlockError W C`. -/
 theorem codeWordError_le_maxBlockError (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M)
     (m : Fin M) : codeWordError W C m ≤ maxBlockError W C :=
   le_csSup (bddAbove_range_codeWordError W C) ⟨m, rfl⟩
+
 /-- When `0 < M`, `maxBlockError W C` is the greatest element of `Set.range (codeWordError W C)`. -/
 theorem isGreatest_range_codeWordError (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M)
     (hM : 0 < M) :
@@ -662,22 +715,26 @@ theorem isGreatest_range_codeWordError (W : DiscreteChannel X Y) (C : ChannelBlo
   have hgreat : IsGreatest (Set.range fun m : Fin M ↦ codeWordError W C m) (s.max' hs_ne) := by
     rw [← hcoe]; exact ⟨Finset.max'_mem s hs_ne, fun a ha ↦ Finset.le_max' s a ha⟩
   rwa [maxBlockError_def, hgreat.csSup_eq]
+
 /-- Upper-bound characterization of `maxBlockError` when `0 < M`. -/
 theorem maxBlockError_le_iff (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M)
     (hM : 0 < M) {ε : ℝ} : maxBlockError W C ≤ ε ↔ ∀ m : Fin M, codeWordError W C m ≤ ε := by
   have _ : Nonempty (Fin M) := Fin.pos_iff_nonempty.mp hM
   rw [maxBlockError_def, csSup_le_iff (bddAbove_range_codeWordError W C) (Set.range_nonempty _),
     Set.forall_mem_range]
+
 /-- When `0 < M`, `0 ≤ avgBlockError W C`. -/
 theorem avgBlockError_nonneg (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M)
     (hM : 0 < M) : 0 ≤ avgBlockError W C := by
   rw [avgBlockError_def]
   exact div_nonneg (Finset.sum_nonneg fun m _ ↦ codeWordError_nonneg W C m) (Nat.cast_pos.mpr hM).le
+
 /-- When `0 < M`, `0 ≤ maxBlockError W C`. -/
 theorem maxBlockError_nonneg (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M)
     (hM : 0 < M) : 0 ≤ maxBlockError W C := by
   obtain ⟨m, hm⟩ := (isGreatest_range_codeWordError W C hM).1
   rw [← hm]; exact codeWordError_nonneg W C m
+
 /-- When `0 < M`, `avgBlockError W C ≤ maxBlockError W C`. -/
 theorem avgBlockError_le_maxBlockError (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M)
     (hM : 0 < M) : avgBlockError W C ≤ maxBlockError W C := by
@@ -686,6 +743,7 @@ theorem avgBlockError_le_maxBlockError (W : DiscreteChannel X Y) (C : ChannelBlo
       ≤ ∑ _m : Fin M, maxBlockError W C :=
         Finset.sum_le_sum fun m _ ↦ codeWordError_le_maxBlockError W C m
     _ = maxBlockError W C * (M : ℝ) := by simp [mul_comm]
+
 /-- When `0 < M`, `maxBlockError W C ≤ 1`. -/
 theorem maxBlockError_le_one (W : DiscreteChannel X Y) (C : ChannelBlockCode X Y n M)
     (hM : 0 < M) : maxBlockError W C ≤ 1 := by
@@ -702,16 +760,19 @@ def IsAchievableAvgRate (W : DiscreteChannel X Y) (R : ℝ) : Prop :=
   0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ n, ChannelBlockCode X Y n (M n)),
     (∀ n, 1 ≤ n → 1 ≤ M n ∧ R ≤ Real.logb 2 (M n) / (n : ℝ)) ∧
       Filter.Tendsto (fun n ↦ avgBlockError W (C n)) Filter.atTop (nhds 0)
+
 /-- Definitional unfolding of `IsAchievableAvgRate`. -/
 lemma isAchievableAvgRate_def (W : DiscreteChannel X Y) (R : ℝ) :
     IsAchievableAvgRate W R = (0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ n, ChannelBlockCode X Y n (M n)),
       (∀ n, 1 ≤ n → 1 ≤ M n ∧ R ≤ Real.logb 2 (M n) / (n : ℝ)) ∧
         Filter.Tendsto (fun n ↦ avgBlockError W (C n)) Filter.atTop (nhds 0)) := rfl
+
 /-- Equivalence characterization of `IsAchievableAvgRate`. -/
 @[simp, grind =] theorem isAchievableAvgRate_iff {W : DiscreteChannel X Y} {R : ℝ} :
     IsAchievableAvgRate W R ↔ 0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ n, ChannelBlockCode X Y n (M n)),
       (∀ n, 1 ≤ n → 1 ≤ M n ∧ R ≤ Real.logb 2 (M n) / (n : ℝ)) ∧
         Filter.Tendsto (fun n ↦ avgBlockError W (C n)) Filter.atTop (nhds 0) := Iff.rfl
+
 /-- A communication rate `R ≥ 0` (in bits per channel use) is achievable under maximum block error
 for `W` if there exist block codes `C n` of size `M n ≥ 1` (`n ≥ 1`) with `(log₂ (M n)) / n ≥ R`
 and `maxBlockError W (C n) → 0` as `n → ∞`. -/
@@ -719,16 +780,19 @@ def IsAchievableMaxRate (W : DiscreteChannel X Y) (R : ℝ) : Prop :=
   0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ n, ChannelBlockCode X Y n (M n)),
     (∀ n, 1 ≤ n → 1 ≤ M n ∧ R ≤ Real.logb 2 (M n) / (n : ℝ)) ∧
       Filter.Tendsto (fun n ↦ maxBlockError W (C n)) Filter.atTop (nhds 0)
+
 /-- Definitional unfolding of `IsAchievableMaxRate`. -/
 lemma isAchievableMaxRate_def (W : DiscreteChannel X Y) (R : ℝ) :
     IsAchievableMaxRate W R = (0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ n, ChannelBlockCode X Y n (M n)),
       (∀ n, 1 ≤ n → 1 ≤ M n ∧ R ≤ Real.logb 2 (M n) / (n : ℝ)) ∧
         Filter.Tendsto (fun n ↦ maxBlockError W (C n)) Filter.atTop (nhds 0)) := rfl
+
 /-- Equivalence characterization of `IsAchievableMaxRate`. -/
 @[simp, grind =] theorem isAchievableMaxRate_iff {W : DiscreteChannel X Y} {R : ℝ} :
     IsAchievableMaxRate W R ↔ 0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ n, ChannelBlockCode X Y n (M n)),
       (∀ n, 1 ≤ n → 1 ≤ M n ∧ R ≤ Real.logb 2 (M n) / (n : ℝ)) ∧
         Filter.Tendsto (fun n ↦ maxBlockError W (C n)) Filter.atTop (nhds 0) := Iff.rfl
+
 /-- Every rate achievable under maximum block error is achievable under average block error. -/
 theorem IsAchievableMaxRate.isAchievableAvgRate {W : DiscreteChannel X Y} {R : ℝ}
     (h : IsAchievableMaxRate W R) : IsAchievableAvgRate W R := by
@@ -737,6 +801,7 @@ theorem IsAchievableMaxRate.isAchievableAvgRate {W : DiscreteChannel X Y} {R : �
   · filter_upwards [eventually_ge_atTop 1] with n hn; exact avgBlockError_nonneg W (C n) (hM n hn).1
   · filter_upwards [eventually_ge_atTop 1] with n hn
     exact avgBlockError_le_maxBlockError W (C n) (hM n hn).1
+
 /-- Zero rate `R = 0` is achievable under maximum block error on a nonempty input alphabet via
 trivial single-message codes (`M n = 1`). -/
 theorem isAchievableMaxRate_zero [Nonempty X] (W : DiscreteChannel X Y) :
@@ -750,20 +815,25 @@ theorem isAchievableMaxRate_zero [Nonempty X] (W : DiscreteChannel X Y) :
       rw [codeWordError_def, Finset.sum_eq_zero fun y _ ↦ by simp [Subsingleton.elim _ m]])
     (maxBlockError_nonneg W (C n) Nat.one_pos)
   simp_rw [herr0]; exact tendsto_const_nhds
+
 /-- Zero rate `R = 0` is achievable under average block error on a nonempty input alphabet. -/
 theorem isAchievableAvgRate_zero [Nonempty X] (W : DiscreteChannel X Y) :
     IsAchievableAvgRate W 0 := (isAchievableMaxRate_zero W).isAchievableAvgRate
+
 /-- Operational average-error channel capacity
 `operationalAvgCapacity W = sSup {R : ℝ | IsAchievableAvgRate W R}`. -/
 def operationalAvgCapacity (W : DiscreteChannel X Y) : ℝ :=
   sSup {R : ℝ | IsAchievableAvgRate W R}
+
 /-- Definitional unfolding of `operationalAvgCapacity`. -/
 lemma operationalAvgCapacity_def (W : DiscreteChannel X Y) :
     operationalAvgCapacity W = sSup {R : ℝ | IsAchievableAvgRate W R} := rfl
+
 /-- Operational maximum-error channel capacity
 `operationalMaxCapacity W = sSup {R : ℝ | IsAchievableMaxRate W R}`. -/
 def operationalMaxCapacity (W : DiscreteChannel X Y) : ℝ :=
   sSup {R : ℝ | IsAchievableMaxRate W R}
+
 /-- Definitional unfolding of `operationalMaxCapacity`. -/
 lemma operationalMaxCapacity_def (W : DiscreteChannel X Y) :
     operationalMaxCapacity W = sSup {R : ℝ | IsAchievableMaxRate W R} := rfl

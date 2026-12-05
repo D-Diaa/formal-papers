@@ -491,24 +491,31 @@ def toAbstractKrivineStructure : AbstractKrivineStructure.{u, u} where
 /-- Stack push in `toAbstractKrivineStructure A S` evaluates to `ImplicativeStructure.imp`. -/
 @[simp, grind =] theorem toAbstractKrivineStructure_pushStack_apply (a b : A) :
     (toAbstractKrivineStructure A S).pushStack a b = imp a b := rfl
+
 /-- Application in `toAbstractKrivineStructure A S` evaluates to `ImplicativeStructure.app`. -/
 @[simp, grind =] theorem toAbstractKrivineStructure_appTerm_apply (a b : A) :
     (toAbstractKrivineStructure A S).appTerm a b = app a b := rfl
+
 /-- The `K` combinator of `toAbstractKrivineStructure A S` is `kComb A`. -/
 @[simp, grind =] theorem toAbstractKrivineStructure_kTerm :
     (toAbstractKrivineStructure A S).kTerm = kComb A := rfl
+
 /-- The `S` combinator of `toAbstractKrivineStructure A S` is `sComb A`. -/
 @[simp, grind =] theorem toAbstractKrivineStructure_sTerm :
     (toAbstractKrivineStructure A S).sTerm = sComb A := rfl
+
 /-- The `cc` combinator of `toAbstractKrivineStructure A S` is `ccComb A`. -/
 @[simp, grind =] theorem toAbstractKrivineStructure_ccTerm :
     (toAbstractKrivineStructure A S).ccTerm = ccComb A := rfl
+
 /-- Continuation terms in `toAbstractKrivineStructure A S` evaluate to `imp π ⊥`. -/
 @[simp, grind =] theorem toAbstractKrivineStructure_contTerm_apply (π : A) :
     (toAbstractKrivineStructure A S).contTerm π = imp π ⊥ := rfl
+
 /-- Quasi-proofs of `toAbstractKrivineStructure A S` coincide with `S`. -/
 @[simp, grind =] theorem toAbstractKrivineStructure_quasiProofs :
     (toAbstractKrivineStructure A S).quasiProofs = S := rfl
+
 /-- Pole relation of `toAbstractKrivineStructure A S` coincides with `≤` on `A`. -/
 @[simp, grind =] theorem toAbstractKrivineStructure_pole_iff (a b : A) :
     (a, b) ∈ (toAbstractKrivineStructure A S).pole ↔ a ≤ b := Iff.rfl

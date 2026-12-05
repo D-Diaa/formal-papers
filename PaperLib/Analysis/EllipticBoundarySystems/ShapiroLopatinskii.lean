@@ -112,6 +112,7 @@ private lemma isBijective_subgraph {V : Type*} [AddCommGroup V] [Module ℝ V]
 hyperbolic** if its characteristic polynomial has no complex roots on the imaginary axis. -/
 def IsSpectrallyHyperbolic (A : E →L[ℝ] E) : Prop :=
   ∀ z : ℂ, aeval z (A : E →ₗ[ℝ] E).charpoly = 0 → z.re ≠ 0
+
 /-- Definitional expansion of `ContinuousLinearMap.IsSpectrallyHyperbolic`. -/
 theorem isSpectrallyHyperbolic_def (A : E →L[ℝ] E) :
     A.IsSpectrallyHyperbolic = ∀ z : ℂ, aeval z (A : E →ₗ[ℝ] E).charpoly = 0 → z.re ≠ 0 := rfl
@@ -357,6 +358,7 @@ operator `A`, projecting onto `A.stableSubspace` along `A.unstableSubspace`. -/
 noncomputable def IsSpectrallyHyperbolic.stableProj {A : E →L[ℝ] E}
     (hA : A.IsSpectrallyHyperbolic) : E →L[ℝ] E :=
   A.stableSubspace.projectionL A.unstableSubspace hA.isTopCompl_stableSubspace_unstableSubspace
+
 /-- Definitional expansion of `IsSpectrallyHyperbolic.stableProj`. -/
 theorem IsSpectrallyHyperbolic.stableProj_def {A : E →L[ℝ] E} (hA : A.IsSpectrallyHyperbolic) :
     hA.stableProj = A.stableSubspace.projectionL A.unstableSubspace
@@ -496,6 +498,7 @@ variable {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 `B` to `A.stableSubspace` is bijective onto `G`. -/
 def SatisfiesShapiroLopatinskii (A : E →L[ℝ] E) (B : E →L[ℝ] G) : Prop :=
   A.IsSpectrallyHyperbolic ∧ Function.Bijective (B.domRestrict A.stableSubspace)
+
 /-- Definitional expansion of `ContinuousLinearMap.SatisfiesShapiroLopatinskii`. -/
 theorem satisfiesShapiroLopatinskii_def (A : E →L[ℝ] E) (B : E →L[ℝ] G) :
     SatisfiesShapiroLopatinskii A B =
@@ -852,6 +855,7 @@ section DiracHalfPlane
 `(u, v) ↦ (-ξ * u, ξ * v)`. -/
 def diracHalfPlaneOp (ξ : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   ((-ξ) • ContinuousLinearMap.id ℝ ℝ).prodMap (ξ • ContinuousLinearMap.id ℝ ℝ)
+
 /-- Definitional expansion of `ContinuousLinearMap.diracHalfPlaneOp`. -/
 theorem diracHalfPlaneOp_def (ξ : ℝ) :
     diracHalfPlaneOp ξ =

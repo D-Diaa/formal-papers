@@ -628,15 +628,19 @@ private lemma d2q9_weight_eq_int (i : Fin 9) :
   fin_cases i <;> norm_num [d2q9, d2q9Weight36]
 
 private lemma d2q9_iso0_int : ∑ i : Fin 9, d2q9Weight36 i = 36 := by decide
+
 private lemma d2q9_iso1_int : ∀ α : Fin 2, ∑ i : Fin 9, d2q9Weight36 i * d2q9VelInt i α = 0 := by
   decide
+
 private lemma d2q9_iso2_int :
     ∀ α β : Fin 2, ∑ i : Fin 9, d2q9Weight36 i * d2q9VelInt i α * d2q9VelInt i β =
       if α = β then 12 else 0 := by decide
+
 private lemma d2q9_iso3_int :
     ∀ α β η : Fin 2,
       ∑ i : Fin 9, d2q9Weight36 i * d2q9VelInt i α * d2q9VelInt i β * d2q9VelInt i η = 0 := by
   decide
+
 private lemma d2q9_iso4_int :
     ∀ α β η ζ : Fin 2,
       ∑ i : Fin 9, d2q9Weight36 i * d2q9VelInt i α * d2q9VelInt i β * d2q9VelInt i η *
@@ -796,15 +800,19 @@ private lemma d3q19_weight_eq_int (i : Fin 19) :
   fin_cases i <;> norm_num [d3q19, d3q19Weight36]
 
 private lemma d3q19_iso0_int : ∑ i : Fin 19, d3q19Weight36 i = 36 := by decide
+
 private lemma d3q19_iso1_int :
     ∀ α : Fin 3, ∑ i : Fin 19, d3q19Weight36 i * d3q19VelInt i α = 0 := by decide
+
 private lemma d3q19_iso2_int :
     ∀ α β : Fin 3, ∑ i : Fin 19, d3q19Weight36 i * d3q19VelInt i α * d3q19VelInt i β =
       if α = β then 12 else 0 := by decide
+
 private lemma d3q19_iso3_int :
     ∀ α β η : Fin 3,
       ∑ i : Fin 19, d3q19Weight36 i * d3q19VelInt i α * d3q19VelInt i β * d3q19VelInt i η = 0 := by
   decide
+
 private lemma d3q19_iso4_int :
     ∀ α β η ζ : Fin 3,
       ∑ i : Fin 19, d3q19Weight36 i * d3q19VelInt i α * d3q19VelInt i β * d3q19VelInt i η *

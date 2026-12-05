@@ -82,12 +82,15 @@ def mkOfLinearInv (carrier : Finset n) (inv : (m → ℝ) →ₗ[ℝ] (carrier �
 /-- Basic solution $\bar{x} \in \mathbb{R}^n$ (`B.colEquiv.symm b` on `B.carrier`, `0` outside). -/
 noncomputable def basicSol (B : SimplexBasis A) (b : m → ℝ) : n → ℝ := by
   classical exact fun i ↦ if hi : i ∈ B.carrier then B.colEquiv.symm b ⟨i, hi⟩ else 0
+
 lemma basicSol_def [DecidableEq n] (B : SimplexBasis A) (b : m → ℝ) (i : n) :
     B.basicSol b i = if hi : i ∈ B.carrier then B.colEquiv.symm b ⟨i, hi⟩ else 0 := by
   unfold basicSol; split_ifs <;> rfl
+
 @[simp, grind =] lemma basicSol_of_mem (B : SimplexBasis A) (b : m → ℝ) {i : n}
     (hi : i ∈ B.carrier) : B.basicSol b i = B.colEquiv.symm b ⟨i, hi⟩ := by
   classical rw [basicSol_def]; simp [hi]
+
 @[simp, grind =] lemma basicSol_of_notMem (B : SimplexBasis A) (b : m → ℝ) {i : n}
     (hi : i ∉ B.carrier) : B.basicSol b i = 0 := by
   classical rw [basicSol_def]; simp [hi]
@@ -95,13 +98,17 @@ lemma basicSol_def [DecidableEq n] (B : SimplexBasis A) (b : m → ℝ) (i : n) 
 /-- Simplex tableau entry $\bar{a}_{ji}$ (`B.basicSol (fun r ↦ A r i) j`). -/
 noncomputable def tableauCoeff (B : SimplexBasis A) (j i : n) : ℝ :=
   B.basicSol (fun r ↦ A r i) j
+
 lemma tableauCoeff_def (B : SimplexBasis A) (j i : n) :
     B.tableauCoeff j i = B.basicSol (fun r ↦ A r i) j := rfl
+
 @[simp, grind =] lemma tableauCoeff_of_mem (B : SimplexBasis A) {j : n} (hj : j ∈ B.carrier)
     (i : n) : B.tableauCoeff j i = B.colEquiv.symm (fun r ↦ A r i) ⟨j, hj⟩ :=
   B.basicSol_of_mem _ hj
+
 @[simp, grind =] lemma tableauCoeff_of_notMem (B : SimplexBasis A) {j : n} (hj : j ∉ B.carrier)
     (i : n) : B.tableauCoeff j i = 0 := B.basicSol_of_notMem _ hj
+
 /-- Basic columns of the simplex tableau form the identity matrix on `B.carrier`. -/
 theorem tableauCoeff_of_mem_of_mem [DecidableEq n] (B : SimplexBasis A) {j k : n}
     (hj : j ∈ B.carrier) (hk : k ∈ B.carrier) :
@@ -113,9 +120,11 @@ theorem tableauCoeff_of_mem_of_mem [DecidableEq n] (B : SimplexBasis A) {j k : n
     · intro hmem; exact (hmem (Finset.mem_univ _)).elim
   rw [B.tableauCoeff_of_mem hj k, ← hv, B.colEquiv.symm_apply_apply]
   by_cases hjk : j = k <;> [subst hjk; skip] <;> simp [*]
+
 /-- Diagonal simplex tableau entry `B.tableauCoeff j j = 1` for `j ∈ B.carrier`. -/
 lemma tableauCoeff_self (B : SimplexBasis A) {j : n} (hj : j ∈ B.carrier) :
     B.tableauCoeff j j = 1 := by classical rw [B.tableauCoeff_of_mem_of_mem hj hj]; simp
+
 /-- Off-diagonal basic tableau entry `B.tableauCoeff j k = 0` for `k ∈ B.carrier` and `j ≠ k`. -/
 lemma tableauCoeff_eq_zero_of_mem_of_ne (B : SimplexBasis A) {j k : n} (hk : k ∈ B.carrier)
     (hjk : j ≠ k) : B.tableauCoeff j k = 0 := by
@@ -128,10 +137,12 @@ lemma tableauCoeff_eq_zero_of_mem_of_ne (B : SimplexBasis A) {j k : n} (hk : k �
 noncomputable def tableauRowVec (B : SimplexBasis A) (j : n) : n → ℝ := by
   classical exact if j ∈ B.carrier then
     fun i ↦ if i = j then 1 else if i ∈ B.carrier then 0 else B.tableauCoeff j i else 0
+
 lemma tableauRowVec_def [DecidableEq n] (B : SimplexBasis A) (j i : n) :
     B.tableauRowVec j i = if j ∈ B.carrier then
       if i = j then 1 else if i ∈ B.carrier then 0 else B.tableauCoeff j i else 0 := by
   unfold tableauRowVec; by_cases hj : j ∈ B.carrier <;> simp [hj]
+
 /-- For `j ∈ B.carrier`, `B.tableauRowVec j` agrees coordinatewise with `B.tableauCoeff j`. -/
 theorem tableauRowVec_eq_tableauCoeff (B : SimplexBasis A) {j : n} (hj : j ∈ B.carrier) :
     B.tableauRowVec j = B.tableauCoeff j := by
@@ -141,12 +152,15 @@ theorem tableauRowVec_eq_tableauCoeff (B : SimplexBasis A) {j : n} (hj : j ∈ B
   · subst hij; simp only [↓reduceIte]; exact (B.tableauCoeff_self hj).symm
   · by_cases hi : i ∈ B.carrier <;>
       [simp [hij, hi, B.tableauCoeff_eq_zero_of_mem_of_ne hi (Ne.symm hij)]; simp [hij, hi]]
+
 @[simp] lemma tableauRowVec_self (B : SimplexBasis A) {j : n} (hj : j ∈ B.carrier) :
     B.tableauRowVec j j = 1 := by rw [B.tableauRowVec_eq_tableauCoeff hj, B.tableauCoeff_self hj]
+
 /-- `B.tableauRowVec j` vanishes at every other basic index `i ∈ B.carrier` with `i ≠ j`. -/
 lemma tableauRowVec_of_mem_of_ne (B : SimplexBasis A) {j i : n} (hj : j ∈ B.carrier)
     (hi : i ∈ B.carrier) (hij : i ≠ j) : B.tableauRowVec j i = 0 := by
   rw [B.tableauRowVec_eq_tableauCoeff hj]; exact B.tableauCoeff_eq_zero_of_mem_of_ne hi hij.symm
+
 /-- On nonbasic indices `i ∉ B.carrier`, `B.tableauRowVec j i` equals `B.tableauCoeff j i`. -/
 lemma tableauRowVec_of_notMem (B : SimplexBasis A) {j i : n} (hj : j ∈ B.carrier)
     (hi : i ∉ B.carrier) : B.tableauRowVec j i = B.tableauCoeff j i := by
@@ -156,17 +170,22 @@ lemma tableauRowVec_of_notMem (B : SimplexBasis A) {j i : n} (hj : j ∈ B.carri
 noncomputable def cornerRay (B : SimplexBasis A) (i : n) : n → ℝ := by
   classical exact if i ∈ B.carrier then 0
   else fun k ↦ if k ∈ B.carrier then -B.tableauCoeff k i else if k = i then 1 else 0
+
 lemma cornerRay_def [DecidableEq n] (B : SimplexBasis A) (i k : n) :
     B.cornerRay i k = if i ∈ B.carrier then 0
       else if k ∈ B.carrier then -B.tableauCoeff k i else if k = i then 1 else 0 := by
   unfold cornerRay; by_cases hi : i ∈ B.carrier <;> [simp [hi]; (simp [hi]; split_ifs <;> rfl)]
+
 @[simp, grind =] lemma cornerRay_of_mem_carrier (B : SimplexBasis A) {i : n}
     (hi : i ∈ B.carrier) : B.cornerRay i = 0 := by classical ext k; rw [B.cornerRay_def]; simp [hi]
+
 @[simp, grind =] lemma cornerRay_apply_of_mem (B : SimplexBasis A) {i k : n}
     (hi : i ∉ B.carrier) (hk : k ∈ B.carrier) : B.cornerRay i k = -B.tableauCoeff k i := by
   classical rw [B.cornerRay_def]; simp [hi, hk]
+
 @[simp, grind =] lemma cornerRay_self (B : SimplexBasis A) {i : n} (hi : i ∉ B.carrier) :
     B.cornerRay i i = 1 := by classical rw [B.cornerRay_def]; simp [hi]
+
 /-- Nonbasic corner ray `B.cornerRay i` vanishes at every other nonbasic coordinate `k ≠ i`. -/
 lemma cornerRay_apply_of_notMem_of_ne (B : SimplexBasis A) {i k : n} (hi : i ∉ B.carrier)
     (hk : k ∉ B.carrier) (hki : k ≠ i) : B.cornerRay i k = 0 := by
@@ -298,6 +317,7 @@ def cornerPolyhedron (B : SimplexBasis A) (b : m → ℝ) : Set (n → ℝ) :=
 /-- Set-builder definition of `B.cornerPolyhedron b`. -/
 lemma cornerPolyhedron_def (B : SimplexBasis A) (b : m → ℝ) :
     B.cornerPolyhedron b = {x | A *ᵥ x = b ∧ ∀ i, i ∉ B.carrier → 0 ≤ x i} := rfl
+
 @[simp, grind =] lemma mem_cornerPolyhedron_iff {B : SimplexBasis A} {b : m → ℝ} {x : n → ℝ} :
     x ∈ B.cornerPolyhedron b ↔ A *ᵥ x = b ∧ ∀ i, i ∉ B.carrier → 0 ≤ x i := .rfl
 
@@ -385,13 +405,16 @@ noncomputable def intersectionCutCoeff (B : SimplexBasis A) (b : m → ℝ) (K :
     (i : n) : ℝ := by
   classical exact if i ∈ B.carrier then 0
   else gauge ((fun d ↦ B.basicSol b + d) ⁻¹' K) (B.cornerRay i)
+
 lemma intersectionCutCoeff_def [DecidableEq n] (B : SimplexBasis A) (b : m → ℝ)
     (K : Set (n → ℝ)) (i : n) : B.intersectionCutCoeff b K i =
       if i ∈ B.carrier then 0 else gauge ((fun d ↦ B.basicSol b + d) ⁻¹' K) (B.cornerRay i) := by
   unfold intersectionCutCoeff; split_ifs <;> rfl
+
 @[simp, grind =] lemma intersectionCutCoeff_of_mem (B : SimplexBasis A) (b : m → ℝ)
     (K : Set (n → ℝ)) {i : n} (hi : i ∈ B.carrier) : B.intersectionCutCoeff b K i = 0 := by
   classical rw [B.intersectionCutCoeff_def]; simp [hi]
+
 @[simp, grind =] lemma intersectionCutCoeff_of_notMem (B : SimplexBasis A) (b : m → ℝ)
     (K : Set (n → ℝ)) {i : n} (hi : i ∉ B.carrier) : B.intersectionCutCoeff b K i =
       gauge ((fun d ↦ B.basicSol b + d) ⁻¹' K) (B.cornerRay i) := by
@@ -400,20 +423,25 @@ lemma intersectionCutCoeff_def [DecidableEq n] (B : SimplexBasis A) (b : m → �
 /-- Normal vector `i ↦ B.intersectionCutCoeff b K i` of `1 ≤ B.intersectionCutLhs b K x`. -/
 noncomputable def intersectionCutVec (B : SimplexBasis A) (b : m → ℝ) (K : Set (n → ℝ)) :
     n → ℝ := B.intersectionCutCoeff b K
+
 lemma intersectionCutVec_def (B : SimplexBasis A) (b : m → ℝ) (K : Set (n → ℝ)) :
     B.intersectionCutVec b K = B.intersectionCutCoeff b K := rfl
+
 @[simp, grind =] lemma intersectionCutVec_apply (B : SimplexBasis A) (b : m → ℝ)
     (K : Set (n → ℝ)) (i : n) : B.intersectionCutVec b K i = B.intersectionCutCoeff b K i := rfl
 
 /-- Left-hand side `B.intersectionCutVec b K ⬝ᵥ x` of `1 ≤ B.intersectionCutLhs b K x`. -/
 noncomputable def intersectionCutLhs [Fintype n] (B : SimplexBasis A) (b : m → ℝ)
     (K : Set (n → ℝ)) (x : n → ℝ) : ℝ := B.intersectionCutVec b K ⬝ᵥ x
+
 lemma intersectionCutLhs_def [Fintype n] (B : SimplexBasis A) (b : m → ℝ) (K : Set (n → ℝ))
     (x : n → ℝ) : B.intersectionCutLhs b K x = B.intersectionCutVec b K ⬝ᵥ x := rfl
+
 /-- Coordinatewise `Finset` sum expansion of `B.intersectionCutLhs b K x`. -/
 theorem intersectionCutLhs_eq_sum [Fintype n] (B : SimplexBasis A) (b : m → ℝ)
     (K : Set (n → ℝ)) (x : n → ℝ) :
     B.intersectionCutLhs b K x = ∑ i, B.intersectionCutCoeff b K i * x i := rfl
+
 /-- `B.intersectionCutLhs b K` vanishes at `B.basicSol b`. -/
 @[simp] theorem intersectionCutLhs_basicSol [Fintype n] (B : SimplexBasis A) (b : m → ℝ)
     (K : Set (n → ℝ)) : B.intersectionCutLhs b K (B.basicSol b) = 0 := by
@@ -431,12 +459,14 @@ def IsIntersectionCut {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → 
     Disjoint (interior K) (mixedIntPoints J) ∧
     (∃ x ∈ {x | LinearProgramming.IsPrimalFeasible A b x}, β < α ⬝ᵥ x) ∧
     α = -B.intersectionCutVec b K ∧ β = -1
+
 lemma isIntersectionCut_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (J : Set n)
     (α : n → ℝ) (β : ℝ) : IsIntersectionCut A b J α β =
       ∃ (B : SimplexBasis A) (K : Set (n → ℝ)), Convex ℝ K ∧ IsClosed K ∧
         B.basicSol b ∈ interior K ∧ Disjoint (interior K) (mixedIntPoints J) ∧
         (∃ x ∈ {x | LinearProgramming.IsPrimalFeasible A b x}, β < α ⬝ᵥ x) ∧
         α = -B.intersectionCutVec b K ∧ β = -1 := rfl
+
 @[simp, grind =] lemma isIntersectionCut_iff {m n : Type*} [Fintype n] {A : Matrix m n ℝ}
     {b : m → ℝ} {J : Set n} {α : n → ℝ} {β : ℝ} : IsIntersectionCut A b J α β ↔
       ∃ (B : SimplexBasis A) (K : Set (n → ℝ)), Convex ℝ K ∧ IsClosed K ∧
@@ -658,29 +688,36 @@ noncomputable def gmiSplitVec (B : SimplexBasis A) (J : Set n) (j : n) (b : m �
   classical exact if i = j then 1 else if i ∈ B.carrier then 0 else if i ∈ J then
     if Int.fract (B.tableauCoeff j i) ≤ Int.fract (B.basicSol b j) then ⌊B.tableauCoeff j i⌋
     else ⌈B.tableauCoeff j i⌉ else 0
+
 /-- Coordinatewise `if`-`then`-`else` formula for `B.gmiSplitVec J j b i`. -/
 lemma gmiSplitVec_def [DecidableEq n] (B : SimplexBasis A) (J : Set n) (j : n) (b : m → ℝ)
     (i : n) [Decidable (i ∈ J)] : B.gmiSplitVec J j b i =
       if i = j then 1 else if i ∈ B.carrier then 0 else if i ∈ J then
         if Int.fract (B.tableauCoeff j i) ≤ Int.fract (B.basicSol b j) then ⌊B.tableauCoeff j i⌋
         else ⌈B.tableauCoeff j i⌉ else 0 := by unfold gmiSplitVec; split_ifs <;> rfl
+
 @[simp] lemma gmiSplitVec_self (B : SimplexBasis A) (J : Set n) (j : n) (b : m → ℝ) :
     B.gmiSplitVec J j b j = 1 := by classical rw [B.gmiSplitVec_def]; simp
+
 /-- `B.gmiSplitVec J j b` vanishes at every other basic index `i ∈ B.carrier` with `i ≠ j`. -/
 lemma gmiSplitVec_of_mem_of_ne (B : SimplexBasis A) (J : Set n) {j i : n} (b : m → ℝ)
     (hi : i ∈ B.carrier) (hij : i ≠ j) : B.gmiSplitVec J j b i = 0 := by
   classical rw [B.gmiSplitVec_def]; simp [hij, hi]
+
 /-- When `j ∈ J`, `B.gmiSplitVec J j b` vanishes at every continuous index `i ∉ J`. -/
 lemma gmiSplitVec_of_notMem_J (B : SimplexBasis A) {J : Set n} {j i : n} (b : m → ℝ)
     (hjJ : j ∈ J) (hiJ : i ∉ J) : B.gmiSplitVec J j b i = 0 := by
   classical rw [B.gmiSplitVec_def]; simp [show i ≠ j from fun h ↦ hiJ (h ▸ hjJ), hiJ]
+
 /-- When `j ∈ J`, `B.gmiSplitVec J j b` is a valid `J`-supported split vector. -/
 theorem isSplitVector_gmiSplitVec (B : SimplexBasis A) {J : Set n} {j : n} (b : m → ℝ)
     (hjJ : j ∈ J) : IsSplitVector J (B.gmiSplitVec J j b) :=
   isSplitVector_iff.mpr fun _ hiJ ↦ B.gmiSplitVec_of_notMem_J b hjJ hiJ
+
 /-- `B.gmiSplitVec J j b` is always nonzero (`1` at coordinate `j`). -/
 theorem gmiSplitVec_ne_zero (B : SimplexBasis A) (J : Set n) (j : n) (b : m → ℝ) :
     B.gmiSplitVec J j b ≠ 0 := fun h ↦ by have hj := congrFun h j; simp at hj
+
 /-- Specializing `J = {j}` reduces `B.gmiSplitVec {j} j b` to `elemSplitVec j`. -/
 theorem gmiSplitVec_singleton_eq_elemSplitVec [DecidableEq n] (B : SimplexBasis A) (j : n)
     (b : m → ℝ) : B.gmiSplitVec ({j} : Set n) j b = elemSplitVec j := by

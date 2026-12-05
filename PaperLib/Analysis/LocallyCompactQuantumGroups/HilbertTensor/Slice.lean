@@ -52,16 +52,19 @@ R_\xi^* \circ T \circ R_\eta \in \mathcal{B}(F)$. -/
 noncomputable def leftSlice (ξ η : E)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) : F →L[𝕜] F :=
   (tmulRight 𝕜 ξ).adjoint ∘L T ∘L tmulRight 𝕜 η
+
 /-- Definitional unfolding of `leftSlice ξ η T` as
 `(tmulRight 𝕜 ξ).adjoint ∘L T ∘L tmulRight 𝕜 η`. -/
 theorem leftSlice_def (ξ η : E) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     leftSlice ξ η T = (tmulRight 𝕜 ξ).adjoint ∘L T ∘L tmulRight 𝕜 η := by rfl
+
 /-- Matrix-coefficient characterization of `leftSlice ξ η T`. -/
 @[simp, grind =] theorem inner_leftSlice_apply (ξ η : E)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) (u v : F) :
     inner 𝕜 u (leftSlice ξ η T v) = inner 𝕜 (tmul 𝕜 ξ u) (T (tmul 𝕜 η v)) := by
   rw [leftSlice_def, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.adjoint_inner_right, tmulRight_apply, tmulRight_apply]
+
 /-- Uniqueness of `leftSlice ξ η T` from its matrix coefficients on `F`. -/
 theorem eq_leftSlice_iff (ξ η : E)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) (S : F →L[𝕜] F) :
@@ -69,39 +72,49 @@ theorem eq_leftSlice_iff (ξ η : E)
       ∀ u v : F, inner 𝕜 u (S v) = inner 𝕜 (tmul 𝕜 ξ u) (T (tmul 𝕜 η v)) :=
   ⟨fun h u v ↦ h ▸ inner_leftSlice_apply ξ η T u v, fun h ↦ by
     ext v; exact ext_inner_left 𝕜 fun u ↦ by rw [h u v, inner_leftSlice_apply]⟩
+
 /-- Slicing on the left with first vector `0` vanishes. -/
 @[simp, grind =] theorem leftSlice_zero_left (η : E)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) : leftSlice 0 η T = 0 := by
   simp [leftSlice_def]
+
 /-- Slicing on the left with second vector `0` vanishes. -/
 @[simp, grind =] theorem leftSlice_zero_mid (ξ : E)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) : leftSlice ξ 0 T = 0 := by
   simp [leftSlice_def]
+
 /-- The left-leg slice of the zero operator is zero. -/
 @[simp, grind =] theorem leftSlice_zero (ξ η : E) :
     leftSlice ξ η (0 : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) = 0 := by simp [leftSlice_def]
+
 /-- Additivity of `leftSlice` in its first vector argument. -/
 theorem leftSlice_add_left (ξ₁ ξ₂ η : E) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     leftSlice (ξ₁ + ξ₂) η T = leftSlice ξ₁ η T + leftSlice ξ₂ η T := by
   simp [leftSlice_def, tmulRight_add, ContinuousLinearMap.add_comp]
+
 /-- Additivity of `leftSlice` in its second vector argument. -/
 theorem leftSlice_add_mid (ξ η₁ η₂ : E) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     leftSlice ξ (η₁ + η₂) T = leftSlice ξ η₁ T + leftSlice ξ η₂ T := by
   simp [leftSlice_def, tmulRight_add, ContinuousLinearMap.comp_add]
+
 /-- Additivity of `leftSlice` in its operator argument. -/
 theorem leftSlice_add (ξ η : E) (T₁ T₂ : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     leftSlice ξ η (T₁ + T₂) = leftSlice ξ η T₁ + leftSlice ξ η T₂ := by
   simp [leftSlice_def, ContinuousLinearMap.add_comp, ContinuousLinearMap.comp_add]
+
 /-- Conjugate-linearity of `leftSlice` in its first vector argument. -/
 theorem leftSlice_smul_left (c : 𝕜) (ξ η : E) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     leftSlice (c • ξ) η T = star c • leftSlice ξ η T := by
   symm; rw [eq_leftSlice_iff]; intro u v; simp [inner_smul_left, inner_smul_right]
+
 /-- Scalar homogeneity of `leftSlice` in its second vector argument. -/
 theorem leftSlice_smul_mid (c : 𝕜) (ξ η : E) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     leftSlice ξ (c • η) T = c • leftSlice ξ η T := by simp [leftSlice_def, tmulRight_smul]
+
 /-- Scalar homogeneity of `leftSlice` in its operator argument. -/
 theorem leftSlice_smul (c : 𝕜) (ξ η : E) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     leftSlice ξ η (c • T) = c • leftSlice ξ η T := by simp [leftSlice_def]
+
 /-- Norm bound $\|(\omega_{\xi, \eta} \otimes \mathrm{id})(T)\| \le \|T\|\,\|\xi\|\,\|\eta\|$. -/
 theorem norm_leftSlice_le (ξ η : E) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     ‖leftSlice ξ η T‖ ≤ ‖T‖ * ‖ξ‖ * ‖η‖ := by
@@ -109,6 +122,7 @@ theorem norm_leftSlice_le (ξ η : E) (T : HilbertTensor 𝕜 E F →L[𝕜] Hil
   rw [LinearIsometryEquiv.norm_map, mul_comm ‖T‖ ‖ξ‖, mul_assoc]
   exact mul_le_mul (norm_tmulRight_le ξ) ((T.opNorm_comp_le _).trans <|
     mul_le_mul_of_nonneg_left (norm_tmulRight_le η) (norm_nonneg T)) (norm_nonneg _) (norm_nonneg _)
+
 /-- Adjoint compatibility $\bigl((\omega_{\xi, \eta} \otimes \mathrm{id})(T)\bigr)^* =
 (\omega_{\eta, \xi} \otimes \mathrm{id})(T^*)$. -/
 @[simp, grind =] theorem adjoint_leftSlice (ξ η : E)
@@ -117,16 +131,19 @@ theorem norm_leftSlice_le (ξ η : E) (T : HilbertTensor 𝕜 E F →L[𝕜] Hil
   rw [leftSlice_def, leftSlice_def, ContinuousLinearMap.adjoint_comp,
     ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_adjoint,
     ContinuousLinearMap.comp_assoc]
+
 /-- Involution (`star`) compatibility of `leftSlice`. -/
 @[simp, grind =] theorem star_leftSlice (ξ η : E)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     star (leftSlice ξ η T) = leftSlice η ξ (star T) := by
   simp only [ContinuousLinearMap.star_eq_adjoint, adjoint_leftSlice]
+
 /-- Factorized evaluation $(\omega_{\xi, \eta} \otimes \mathrm{id})(S_1 \mathbin{\widehat{\otimes}}
 S_2) = \langle \xi, S_1 \eta \rangle\,S_2$. -/
 @[simp, grind =] theorem leftSlice_mapL (ξ η : E) (S₁ : E →L[𝕜] E) (S₂ : F →L[𝕜] F) :
     leftSlice ξ η (mapL S₁ S₂) = inner 𝕜 ξ (S₁ η) • S₂ := by
   symm; rw [eq_leftSlice_iff]; intro u v; simp [inner_smul_right]
+
 /-- Faithfulness of left-leg vector slices: $T = 0$ iff all left-leg slices vanish. -/
 theorem eq_zero_iff_forall_leftSlice_eq_zero
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
@@ -143,16 +160,19 @@ L_u^* \circ T \circ L_v \in \mathcal{B}(E)$. -/
 noncomputable def rightSlice (u v : F)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) : E →L[𝕜] E :=
   (tmulLeft 𝕜 u).adjoint ∘L T ∘L tmulLeft 𝕜 v
+
 /-- Definitional unfolding of `rightSlice u v T` as
 `(tmulLeft 𝕜 u).adjoint ∘L T ∘L tmulLeft 𝕜 v`. -/
 theorem rightSlice_def (u v : F) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     rightSlice u v T = (tmulLeft 𝕜 u).adjoint ∘L T ∘L tmulLeft 𝕜 v := by rfl
+
 /-- Matrix-coefficient characterization of `rightSlice u v T`. -/
 @[simp, grind =] theorem inner_rightSlice_apply (u v : F)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) (ξ η : E) :
     inner 𝕜 ξ (rightSlice u v T η) = inner 𝕜 (tmul 𝕜 ξ u) (T (tmul 𝕜 η v)) := by
   rw [rightSlice_def, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.adjoint_inner_right, tmulLeft_apply, tmulLeft_apply]
+
 /-- Uniqueness of `rightSlice u v T` from its matrix coefficients on `E`. -/
 theorem eq_rightSlice_iff (u v : F)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) (S : E →L[𝕜] E) :
@@ -160,41 +180,51 @@ theorem eq_rightSlice_iff (u v : F)
       ∀ ξ η : E, inner 𝕜 ξ (S η) = inner 𝕜 (tmul 𝕜 ξ u) (T (tmul 𝕜 η v)) :=
   ⟨fun h ξ η ↦ h ▸ inner_rightSlice_apply u v T ξ η, fun h ↦ by
     ext η; exact ext_inner_left 𝕜 fun ξ ↦ by rw [h ξ η, inner_rightSlice_apply]⟩
+
 /-- Slicing on the right with first vector `0` vanishes. -/
 @[simp, grind =] theorem rightSlice_zero_left (v : F)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) : rightSlice 0 v T = 0 := by
   simp [rightSlice_def]
+
 /-- Slicing on the right with second vector `0` vanishes. -/
 @[simp, grind =] theorem rightSlice_zero_mid (u : F)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) : rightSlice u 0 T = 0 := by
   simp [rightSlice_def]
+
 /-- The right-leg slice of the zero operator is zero. -/
 @[simp, grind =] theorem rightSlice_zero (u v : F) :
     rightSlice u v (0 : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) = 0 := by
   simp [rightSlice_def]
+
 /-- Additivity of `rightSlice` in its first vector argument. -/
 theorem rightSlice_add_left (u₁ u₂ v : F) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     rightSlice (u₁ + u₂) v T = rightSlice u₁ v T + rightSlice u₂ v T := by
   simp [rightSlice_def, tmulLeft_add, ContinuousLinearMap.add_comp]
+
 /-- Additivity of `rightSlice` in its second vector argument. -/
 theorem rightSlice_add_mid (u v₁ v₂ : F) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     rightSlice u (v₁ + v₂) T = rightSlice u v₁ T + rightSlice u v₂ T := by
   simp [rightSlice_def, tmulLeft_add, ContinuousLinearMap.comp_add]
+
 /-- Additivity of `rightSlice` in its operator argument. -/
 theorem rightSlice_add (u v : F) (T₁ T₂ : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     rightSlice u v (T₁ + T₂) = rightSlice u v T₁ + rightSlice u v T₂ := by
   simp [rightSlice_def, ContinuousLinearMap.add_comp, ContinuousLinearMap.comp_add]
+
 /-- Conjugate-linearity of `rightSlice` in its first vector argument. -/
 theorem rightSlice_smul_left (c : 𝕜) (u v : F)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     rightSlice (c • u) v T = star c • rightSlice u v T := by
   symm; rw [eq_rightSlice_iff]; intro ξ η; simp [inner_smul_left, inner_smul_right]
+
 /-- Scalar homogeneity of `rightSlice` in its second vector argument. -/
 theorem rightSlice_smul_mid (c : 𝕜) (u v : F) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     rightSlice u (c • v) T = c • rightSlice u v T := by simp [rightSlice_def, tmulLeft_smul]
+
 /-- Scalar homogeneity of `rightSlice` in its operator argument. -/
 theorem rightSlice_smul (c : 𝕜) (u v : F) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     rightSlice u v (c • T) = c • rightSlice u v T := by simp [rightSlice_def]
+
 /-- Norm bound $\|(\mathrm{id} \otimes \omega_{u, v})(T)\| \le \|T\|\,\|u\|\,\|v\|$. -/
 theorem norm_rightSlice_le (u v : F) (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     ‖rightSlice u v T‖ ≤ ‖T‖ * ‖u‖ * ‖v‖ := by
@@ -202,6 +232,7 @@ theorem norm_rightSlice_le (u v : F) (T : HilbertTensor 𝕜 E F →L[𝕜] Hilb
   rw [LinearIsometryEquiv.norm_map, mul_comm ‖T‖ ‖u‖, mul_assoc]
   exact mul_le_mul (norm_tmulLeft_le u) ((T.opNorm_comp_le _).trans <|
     mul_le_mul_of_nonneg_left (norm_tmulLeft_le v) (norm_nonneg T)) (norm_nonneg _) (norm_nonneg _)
+
 /-- Adjoint compatibility $\bigl((\mathrm{id} \otimes \omega_{u, v})(T)\bigr)^* =
 (\mathrm{id} \otimes \omega_{v, u})(T^*)$. -/
 @[simp, grind =] theorem adjoint_rightSlice (u v : F)
@@ -210,11 +241,13 @@ theorem norm_rightSlice_le (u v : F) (T : HilbertTensor 𝕜 E F →L[𝕜] Hilb
   rw [rightSlice_def, rightSlice_def, ContinuousLinearMap.adjoint_comp,
     ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_adjoint,
     ContinuousLinearMap.comp_assoc]
+
 /-- Involution (`star`) compatibility of `rightSlice`. -/
 @[simp, grind =] theorem star_rightSlice (u v : F)
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
     star (rightSlice u v T) = rightSlice v u (star T) := by
   simp only [ContinuousLinearMap.star_eq_adjoint, adjoint_rightSlice]
+
 /-- Flip duality $(\omega_{u, v} \otimes \mathrm{id})(\Sigma_{E, F} \circ T \circ \Sigma_{F, E}) =
 (\mathrm{id} \otimes \omega_{u, v})(T)$. -/
 theorem leftSlice_conj_commIsometry (u v : F)
@@ -228,11 +261,13 @@ theorem leftSlice_conj_commIsometry (u v : F)
     LinearIsometryEquiv.coe_toLinearIsometry, commIsometry_tmul, inner_rightSlice_apply]
   have h : tmul 𝕜 u ξ = commIsometry 𝕜 E F (tmul 𝕜 ξ u) := (commIsometry_tmul ξ u).symm
   rw [h, LinearIsometryEquiv.inner_map_map]
+
 /-- Factorized evaluation $(\mathrm{id} \otimes \omega_{u, v})(S_1 \mathbin{\widehat{\otimes}} S_2)
 = \langle u, S_2 v \rangle\,S_1$. -/
 @[simp, grind =] theorem rightSlice_mapL (u v : F) (S₁ : E →L[𝕜] E) (S₂ : F →L[𝕜] F) :
     rightSlice u v (mapL S₁ S₂) = inner 𝕜 u (S₂ v) • S₁ := by
   symm; rw [eq_rightSlice_iff]; intro ξ η; simp [inner_smul_right, mul_comm]
+
 /-- Faithfulness of right-leg vector slices: $T = 0$ iff all right-leg slices vanish. -/
 theorem eq_zero_iff_forall_rightSlice_eq_zero
     (T : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F) :
@@ -257,6 +292,7 @@ theorem leftSlice_mapL_comp_comp_mapL (ξ η : E) (A₁ A₂ : E →L[𝕜] E) (
   have hadj : tmul 𝕜 (A₁.adjoint ξ) (B₁.adjoint u) = (mapL A₁ B₁).adjoint (tmul 𝕜 ξ u) := by
     rw [adjoint_mapL, mapL_tmul]
   rw [hadj, ContinuousLinearMap.adjoint_inner_left]
+
 /-- Bimodule equivariance $(\mathrm{id} \otimes \omega_{u, v})\bigl((A_1
 \mathbin{\widehat{\otimes}} B_1)\,T\,(A_2 \mathbin{\widehat{\otimes}} B_2)\bigr) =
 A_1\,(\mathrm{id} \otimes \omega_{B_1^* u, B_2 v})(T)\,A_2$. -/
@@ -287,6 +323,7 @@ theorem leftSlice_leg13 [CompleteSpace G] (ξ₁ ξ₂ : E)
   simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
     LinearIsometryEquiv.coe_toLinearIsometry, swap12_tmul]
   rw [← LinearIsometryEquiv.inner_map_map (swap12 𝕜 E F G)]; simp
+
 /-- Right-leg slice of an associator-conjugated $(1, 3)$-leg placement:
 $(\mathrm{id} \otimes \omega_{w_1, w_2})(\alpha^{-1}\,C_{13}\,\alpha) =
 (\mathrm{id} \otimes \omega_{w_1, w_2})(C) \mathbin{\widehat{\otimes}} \mathrm{id}_F$. -/
@@ -319,6 +356,7 @@ theorem leftSlice_leg13_comp_leg23 (ξ₁ ξ₂ : E)
   rw [hid, leftSlice_mapL_comp_comp_mapL, ContinuousLinearMap.id_apply,
     ContinuousLinearMap.adjoint_id, ContinuousLinearMap.id_apply, ContinuousLinearMap.id_comp,
     leftSlice_leg13]
+
 /-- Second Fubini leg-slice identity for $B_{23}\,C_{13}$. -/
 theorem leftSlice_leg23_comp_leg13 (ξ₁ ξ₂ : E)
     (B : HilbertTensor 𝕜 F G →L[𝕜] HilbertTensor 𝕜 F G)
@@ -330,6 +368,7 @@ theorem leftSlice_leg23_comp_leg13 (ξ₁ ξ₂ : E)
   rw [hid, leftSlice_mapL_comp_comp_mapL, ContinuousLinearMap.id_apply,
     ContinuousLinearMap.adjoint_id, ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_id,
     leftSlice_leg13]
+
 /-- Third Fubini leg-slice identity for $\alpha^{-1}\,(A_{12}\,C_{13})\,\alpha$. -/
 theorem rightSlice_conj_assocIsometry_leg12_comp_leg13 (w₁ w₂ : G)
     (A : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F)
@@ -348,6 +387,7 @@ theorem rightSlice_conj_assocIsometry_leg12_comp_leg13 (w₁ w₂ : G)
   rw [hconj, rightSlice_mapL_comp_comp_mapL, ContinuousLinearMap.id_apply,
     ContinuousLinearMap.adjoint_id, ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_id,
     rightSlice_conj_assocIsometry_leg13]
+
 /-- Fourth Fubini leg-slice identity for $\alpha^{-1}\,(C_{13}\,A_{12})\,\alpha$. -/
 theorem rightSlice_conj_assocIsometry_leg13_comp_leg12 (w₁ w₂ : G)
     (A : HilbertTensor 𝕜 E F →L[𝕜] HilbertTensor 𝕜 E F)
@@ -414,6 +454,7 @@ theorem exists_not_nonempty_lidEquiv :
         (completeSpace_coe_iff_isComplete.mp hcomp).isClosed.closure_eq ▸ hw_clos
     have hset : {n : ℕ | (w : ℕ → 𝕜) n ≠ 0} = Set.univ := by ext n; simp [w]
     exact (hset ▸ Set.infinite_univ) (hfin w hw_mem)
+
 /-- On `EuclideanSpace 𝕜 (Fin 2)`, the completed tensor flip is distinct from the identity
 isometric equivalence. -/
 theorem commIsometry_ne_refl_euclideanSpace_fin_two :
@@ -425,6 +466,7 @@ theorem commIsometry_ne_refl_euclideanSpace_fin_two :
     simpa [e₀, e₁] using DFunLike.congr_fun h (tmul 𝕜 e₀ e₁)
   have hin := congrArg (fun v ↦ inner 𝕜 (tmul 𝕜 e₁ e₀) v) heq
   simp [e₀, e₁, EuclideanSpace.inner_single_left] at hin
+
 /-- Non-degeneracy witness on `EuclideanSpace 𝕜 (Fin 2)` exhibiting both non-vanishing and
 orthogonal-vanishing vector slices of bounded operators on the completed tensor square. -/
 theorem exists_leftSlice_witnesses_euclideanSpace_fin_two :
@@ -444,6 +486,7 @@ theorem exists_leftSlice_witnesses_euclideanSpace_fin_two :
     simp [e₀] at hv
   · symm; rw [eq_leftSlice_iff]; intro u v
     simp [e₀, e₁, EuclideanSpace.inner_single_left]
+
 /-- Overlapping leg placements on `EuclideanSpace 𝕜 (Fin 2)` do not commute, contrasting with
 `leg12_mapL_id_comm_leg23`, `leg23_id_mapL_comm_leg12`, and `leg23_mapL_id_comm_leg13`. -/
 theorem leg12_commIsometry_comp_leg23_ne_euclideanSpace_fin_two :

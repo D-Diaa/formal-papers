@@ -176,8 +176,10 @@ theorem univariateIterDeriv_def (k : Fin 3) (f : ℝ → ℝ) :
 
 @[simp, grind =] theorem univariateIterDeriv_zero (f : ℝ → ℝ) :
     univariateIterDeriv 0 f = f := by rfl
+
 @[simp, grind =] theorem univariateIterDeriv_one (f : ℝ → ℝ) :
     univariateIterDeriv 1 f = deriv f := by rfl
+
 @[simp, grind =] theorem univariateIterDeriv_two (f : ℝ → ℝ) :
     univariateIterDeriv 2 f = deriv (deriv f) := by rfl
 

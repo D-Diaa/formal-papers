@@ -87,34 +87,41 @@ theorem ext_of_structI_structJ {H₁ H₂ : SmoothHypercomplexStructure I M}
 
 @[simp] theorem atPoint_structI (H : SmoothHypercomplexStructure I M) (x : M) :
     (H.atPoint x).structI = H.structI.almostComplexStructureAt x := rfl
+
 @[simp] theorem atPoint_structJ (H : SmoothHypercomplexStructure I M) (x : M) :
     (H.atPoint x).structJ = H.structJ.almostComplexStructureAt x := rfl
+
 @[simp] theorem atPoint_structK (H : SmoothHypercomplexStructure I M) (x : M) :
     (H.atPoint x).structK = H.structK.almostComplexStructureAt x := rfl
 
 @[simp, grind =] theorem structI_apply_structJ (H : SmoothHypercomplexStructure I M) (x : M)
     (v : TangentSpace I x) : H.structI x (H.structJ x v) = H.structK x v :=
   H.comp_structI_structJ x v
+
 @[simp, grind =] theorem structJ_apply_structI (H : SmoothHypercomplexStructure I M) (x : M)
     (v : TangentSpace I x) : H.structJ x (H.structI x v) = -H.structK x v := by
   simpa only [atPoint_structI, atPoint_structJ, atPoint_structK,
     SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
     (H.atPoint x).structJ_apply_structI v
+
 @[simp, grind =] theorem structJ_apply_structK (H : SmoothHypercomplexStructure I M) (x : M)
     (v : TangentSpace I x) : H.structJ x (H.structK x v) = H.structI x v := by
   simpa only [atPoint_structI, atPoint_structJ, atPoint_structK,
     SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
     (H.atPoint x).structJ_apply_structK v
+
 @[simp, grind =] theorem structK_apply_structJ (H : SmoothHypercomplexStructure I M) (x : M)
     (v : TangentSpace I x) : H.structK x (H.structJ x v) = -H.structI x v := by
   simpa only [atPoint_structI, atPoint_structJ, atPoint_structK,
     SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
     (H.atPoint x).structK_apply_structJ v
+
 @[simp, grind =] theorem structK_apply_structI (H : SmoothHypercomplexStructure I M) (x : M)
     (v : TangentSpace I x) : H.structK x (H.structI x v) = H.structJ x v := by
   simpa only [atPoint_structI, atPoint_structJ, atPoint_structK,
     SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
     (H.atPoint x).structK_apply_structI v
+
 @[simp, grind =] theorem structI_apply_structK (H : SmoothHypercomplexStructure I M) (x : M)
     (v : TangentSpace I x) : H.structI x (H.structK x v) = -H.structJ x v := by
   simpa only [atPoint_structI, atPoint_structJ, atPoint_structK,
@@ -130,10 +137,13 @@ theorem ext_of_structI_structJ {H₁ H₂ : SmoothHypercomplexStructure I M}
 
 @[simp] theorem cycle_structI (H : SmoothHypercomplexStructure I M) :
     H.cycle.structI = H.structJ := rfl
+
 @[simp] theorem cycle_structJ (H : SmoothHypercomplexStructure I M) :
     H.cycle.structJ = H.structK := rfl
+
 @[simp] theorem cycle_structK (H : SmoothHypercomplexStructure I M) :
     H.cycle.structK = H.structI := rfl
+
 @[simp] theorem cycle_cycle_cycle (H : SmoothHypercomplexStructure I M) :
     H.cycle.cycle.cycle = H := rfl
 
@@ -146,6 +156,7 @@ theorem ext_of_structI_structJ {H₁ H₂ : SmoothHypercomplexStructure I M}
 theorem twistorSection_def (H : SmoothHypercomplexStructure I M) (a : EuclideanSpace ℝ (Fin 3)) :
     H.twistorSection a = a 0 • H.structI.toEndomorphism + a 1 • H.structJ.toEndomorphism +
       a 2 • H.structK.toEndomorphism := rfl
+
 @[simp, grind =] theorem twistorSection_apply (H : SmoothHypercomplexStructure I M)
     (a : EuclideanSpace ℝ (Fin 3)) (x : M) (v : TangentSpace I x) :
     H.twistorSection a x v = a 0 • H.structI x v + a 1 • H.structJ x v + a 2 • H.structK x v := rfl
@@ -169,10 +180,12 @@ almost complex structure on `M`. -/
 @[simp] theorem twistorStructure_toEndomorphism (H : SmoothHypercomplexStructure I M)
     (a : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     (H.twistorStructure a).toEndomorphism = H.twistorSection a.1 := rfl
+
 theorem twistorStructure_apply (H : SmoothHypercomplexStructure I M)
     (a : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) (x : M) (v : TangentSpace I x) :
     H.twistorStructure a x v =
       a.1 0 • H.structI x v + a.1 1 • H.structJ x v + a.1 2 • H.structK x v := rfl
+
 @[simp] theorem twistorStructure_almostComplexStructureAt (H : SmoothHypercomplexStructure I M)
     (a : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) (x : M) :
     (H.twistorStructure a).almostComplexStructureAt x = (H.atPoint x).twistorAlmostComplex a := by

@@ -184,6 +184,7 @@ def subtensor (A : CubicTensor m n R) (f : Fin k → Fin n) : CubicTensor m k R 
 
 theorem subtensor_def (A : CubicTensor m n R) (f : Fin k → Fin n) :
     A.subtensor f = fun idx ↦ A (f ∘ idx) := rfl
+
 @[simp, grind =] theorem subtensor_apply (A : CubicTensor m n R) (f : Fin k → Fin n)
     (idx : Fin m → Fin k) : A.subtensor f idx = A (f ∘ idx) := rfl
 
@@ -198,6 +199,7 @@ def subtensor₂ (A : CubicTensor m n R) (i j : Fin n) : CubicTensor m 2 R :=
 
 theorem subtensor₂_def (A : CubicTensor m n R) (i j : Fin n) :
     A.subtensor₂ i j = A.subtensor ![i, j] := rfl
+
 @[simp, grind =] theorem subtensor₂_apply (A : CubicTensor m n R) (i j : Fin n)
     (idx : Fin m → Fin 2) : A.subtensor₂ i j idx = A (![i, j] ∘ idx) := rfl
 
@@ -211,6 +213,7 @@ def reindex (A : CubicTensor m n R) (σ : Equiv.Perm (Fin n)) : CubicTensor m n 
 
 theorem reindex_def (A : CubicTensor m n R) (σ : Equiv.Perm (Fin n)) :
     A.reindex σ = fun idx ↦ A (σ ∘ idx) := rfl
+
 @[simp, grind =] theorem reindex_apply (A : CubicTensor m n R) (σ : Equiv.Perm (Fin n))
     (idx : Fin m → Fin n) : A.reindex σ idx = A (σ ∘ idx) := rfl
 
@@ -292,6 +295,7 @@ def signFlip (A : CubicTensor m n R) (s : Fin n → R) : CubicTensor m n R :=
 
 theorem signFlip_def (A : CubicTensor m n R) (s : Fin n → R) :
     A.signFlip s = A.allModeMatrixProd (Matrix.diagonal s) := rfl
+
 @[simp, grind =] theorem signFlip_apply (A : CubicTensor m n R) (s : Fin n → R)
     (idx : Fin m → Fin n) : A.signFlip s idx = A idx * ∏ k : Fin m, s (idx k) := by
   rw [signFlip_def, allModeMatrixProd_apply, Finset.sum_eq_single idx]
@@ -321,20 +325,24 @@ variable {m n k : ℕ}
 theorem IsPosSemidef.subtensor {A : CubicTensor m n ℝ} (hA : A.IsPosSemidef)
     (f : Fin k → Fin n) : (A.subtensor f).IsPosSemidef := fun y ↦ by
   rw [homogForm_subtensor_eq_sum]; exact hA _
+
 /-- Pulling back a positive definite cubic tensor along an injective map is positive definite. -/
 theorem IsPosDef.subtensor {A : CubicTensor m n ℝ} (hA : A.IsPosDef) {f : Fin k → Fin n}
     (hf : Function.Injective f) : (A.subtensor f).IsPosDef := fun y hy ↦ by
   rw [homogForm_subtensor A hf y]
   obtain ⟨j, hj⟩ := exists_coord_ne_zero hy
   exact hA _ fun e ↦ hj (by simpa [hf.extend_apply] using congrFun e (f j))
+
 /-- Every 2D coordinate subtensor of a positive semidefinite tensor is positive semidefinite. -/
 theorem IsPosSemidef.subtensor₂ {A : CubicTensor m n ℝ} (hA : A.IsPosSemidef) (i j : Fin n) :
     (A.subtensor₂ i j).IsPosSemidef := hA.subtensor ![i, j]
+
 /-- Restricting a positive definite tensor to two distinct coordinates `i ≠ j` is positive
 definite. -/
 theorem IsPosDef.subtensor₂ {A : CubicTensor m n ℝ} (hA : A.IsPosDef) {i j : Fin n}
     (hij : i ≠ j) : (A.subtensor₂ i j).IsPosDef :=
   hA.subtensor fun a b h ↦ by fin_cases a <;> fin_cases b <;> simp_all
+
 /-- Coordinate permutations preserve and reflect positive semidefiniteness. -/
 theorem isPosSemidef_reindex_iff (A : CubicTensor m n ℝ) (σ : Equiv.Perm (Fin n)) :
     (A.reindex σ).IsPosSemidef ↔ A.IsPosSemidef := by
@@ -342,6 +350,7 @@ theorem isPosSemidef_reindex_iff (A : CubicTensor m n ℝ) (σ : Equiv.Perm (Fin
   · have h' := h (x ∘ σ); rw [homogForm_reindex] at h'
     simpa [Function.comp_def] using h'
   · rw [homogForm_reindex]; exact h (x ∘ σ.symm)
+
 /-- Coordinate permutations preserve and reflect positive definiteness. -/
 theorem isPosDef_reindex_iff (A : CubicTensor m n ℝ) (σ : Equiv.Perm (Fin n)) :
     (A.reindex σ).IsPosDef ↔ A.IsPosDef := by
@@ -351,16 +360,19 @@ theorem isPosDef_reindex_iff (A : CubicTensor m n ℝ) (σ : Equiv.Perm (Fin n))
     simpa [Function.comp_def] using h'
   · have hne : x ∘ σ.symm ≠ 0 := fun e ↦ hx (funext fun i ↦ by simpa using congrFun e (σ i))
     rw [homogForm_reindex]; exact h (x ∘ σ.symm) hne
+
 /-- Diagonal scaling / sign flips preserve positive semidefiniteness. -/
 theorem IsPosSemidef.signFlip {A : CubicTensor m n ℝ} (hA : A.IsPosSemidef) (s : Fin n → ℝ) :
     (A.signFlip s).IsPosSemidef := fun x ↦ by
   rw [homogForm_signFlip]; exact hA _
+
 /-- Nonzero diagonal scaling / sign flips preserve and reflect positive semidefiniteness. -/
 theorem isPosSemidef_signFlip_iff {A : CubicTensor m n ℝ} {s : Fin n → ℝ}
     (hs : ∀ i : Fin n, s i ≠ 0) : (A.signFlip s).IsPosSemidef ↔ A.IsPosSemidef := by
   rw [signFlip_def]
   exact isPosSemidef_allModeMatrixProd_iff
     (by rw [Matrix.det_diagonal]; exact Finset.prod_ne_zero_iff.mpr fun i _ ↦ hs i)
+
 /-- Nonzero diagonal scaling / sign flips preserve and reflect positive definiteness. -/
 theorem isPosDef_signFlip_iff {A : CubicTensor m n ℝ} {s : Fin n → ℝ}
     (hs : ∀ i : Fin n, s i ≠ 0) : (A.signFlip s).IsPosDef ↔ A.IsPosDef := by
@@ -666,6 +678,7 @@ theorem symmQuarticTwo_def {R : Type*} (a₄ a₃ a₂ a₁ a₀ : R) :
       else if countModeIdx idx 1 = 2 then a₂
       else if countModeIdx idx 1 = 3 then a₁
       else a₀ := rfl
+
 @[simp, grind =] theorem symmQuarticTwo_apply {R : Type*} (a₄ a₃ a₂ a₁ a₀ : R)
     (idx : Fin 4 → Fin 2) :
     symmQuarticTwo a₄ a₃ a₂ a₁ a₀ idx =
@@ -688,15 +701,19 @@ private lemma countModeIdx_four_two (idx : Fin 4 → Fin 2) :
 /-- Entry `![0, 0, 0, 0]` of `symmQuarticTwo` equals `a₄`. -/
 theorem symmQuarticTwo_0000 {R : Type*} (a₄ a₃ a₂ a₁ a₀ : R) :
     symmQuarticTwo a₄ a₃ a₂ a₁ a₀ ![0, 0, 0, 0] = a₄ := by simp [countModeIdx_four_two]
+
 /-- Entry `![0, 0, 0, 1]` of `symmQuarticTwo` equals `a₃`. -/
 theorem symmQuarticTwo_0001 {R : Type*} (a₄ a₃ a₂ a₁ a₀ : R) :
     symmQuarticTwo a₄ a₃ a₂ a₁ a₀ ![0, 0, 0, 1] = a₃ := by simp [countModeIdx_four_two]
+
 /-- Entry `![0, 0, 1, 1]` of `symmQuarticTwo` equals `a₂`. -/
 theorem symmQuarticTwo_0011 {R : Type*} (a₄ a₃ a₂ a₁ a₀ : R) :
     symmQuarticTwo a₄ a₃ a₂ a₁ a₀ ![0, 0, 1, 1] = a₂ := by simp [countModeIdx_four_two]
+
 /-- Entry `![0, 1, 1, 1]` of `symmQuarticTwo` equals `a₁`. -/
 theorem symmQuarticTwo_0111 {R : Type*} (a₄ a₃ a₂ a₁ a₀ : R) :
     symmQuarticTwo a₄ a₃ a₂ a₁ a₀ ![0, 1, 1, 1] = a₁ := by simp [countModeIdx_four_two]
+
 /-- Entry `![1, 1, 1, 1]` of `symmQuarticTwo` equals `a₀`. -/
 theorem symmQuarticTwo_1111 {R : Type*} (a₄ a₃ a₂ a₁ a₀ : R) :
     symmQuarticTwo a₄ a₃ a₂ a₁ a₀ ![1, 1, 1, 1] = a₀ := by simp [countModeIdx_four_two]
@@ -719,6 +736,7 @@ noncomputable def psdNotPdQuarticWitness : CubicTensor 4 2 ℝ :=
 
 theorem psdNotPdQuarticWitness_def :
     psdNotPdQuarticWitness = symmQuarticTwo 1 0 (-1 / 3) 0 1 := rfl
+
 @[simp, grind =] theorem psdNotPdQuarticWitness_apply (idx : Fin 4 → Fin 2) :
     psdNotPdQuarticWitness idx =
       if countModeIdx idx 1 = 0 then (1 : ℝ)
@@ -730,6 +748,7 @@ theorem psdNotPdQuarticWitness_def :
 /-- `psdNotPdQuarticWitness` is symmetric. -/
 theorem isSymmetric_psdNotPdQuarticWitness : psdNotPdQuarticWitness.IsSymmetric :=
   isSymmetric_symmQuarticTwo 1 0 (-1 / 3) 0 1
+
 /-- `psdNotPdQuarticWitness` is positive semidefinite. -/
 theorem isPosSemidef_psdNotPdQuarticWitness : psdNotPdQuarticWitness.IsPosSemidef := by
   rw [psdNotPdQuarticWitness_def,
@@ -737,6 +756,7 @@ theorem isPosSemidef_psdNotPdQuarticWitness : psdNotPdQuarticWitness.IsPosSemide
       (symmQuarticTwo_0000 _ _ _ _ _) (symmQuarticTwo_1111 _ _ _ _ _)
       (by rw [symmQuarticTwo_0011]; norm_num)]
   rw [symmQuarticTwo_0001, symmQuarticTwo_0011, symmQuarticTwo_0111]; norm_num
+
 /-- `psdNotPdQuarticWitness` is not positive definite (vanishes at `![1, 1]`). -/
 theorem not_isPosDef_psdNotPdQuarticWitness : ¬ psdNotPdQuarticWitness.IsPosDef := by
   intro hpd
@@ -754,6 +774,7 @@ noncomputable def pdDiscZeroQuarticWitness : CubicTensor 4 2 ℝ :=
 
 theorem pdDiscZeroQuarticWitness_def :
     pdDiscZeroQuarticWitness = symmQuarticTwo 1 (1 / 2) (1 / 2) (1 / 2) 1 := rfl
+
 @[simp, grind =] theorem pdDiscZeroQuarticWitness_apply (idx : Fin 4 → Fin 2) :
     pdDiscZeroQuarticWitness idx =
       if countModeIdx idx 1 = 0 then (1 : ℝ)
@@ -765,6 +786,7 @@ theorem pdDiscZeroQuarticWitness_def :
 /-- `pdDiscZeroQuarticWitness` is symmetric. -/
 theorem isSymmetric_pdDiscZeroQuarticWitness : pdDiscZeroQuarticWitness.IsSymmetric :=
   isSymmetric_symmQuarticTwo 1 (1 / 2) (1 / 2) (1 / 2) 1
+
 /-- `pdDiscZeroQuarticWitness` is positive definite. -/
 theorem isPosDef_pdDiscZeroQuarticWitness : pdDiscZeroQuarticWitness.IsPosDef := by
   rw [pdDiscZeroQuarticWitness_def,
@@ -773,6 +795,7 @@ theorem isPosDef_pdDiscZeroQuarticWitness : pdDiscZeroQuarticWitness.IsPosDef :=
       (by rw [symmQuarticTwo_0011]; norm_num)]
   rw [symmQuarticTwo_0001, symmQuarticTwo_0011, symmQuarticTwo_0111]
   left; norm_num
+
 /-- The quartic polynomial associated with `pdDiscZeroQuarticWitness` lies on the `Δ = 0`
 discriminant boundary. -/
 theorem quarticPolyDisc_pdDiscZeroQuarticWitness :
@@ -789,6 +812,7 @@ def zeroDiagQuarticWitness : CubicTensor 4 2 ℝ := symmQuarticTwo 0 0 1 0 1
 
 theorem zeroDiagQuarticWitness_def :
     zeroDiagQuarticWitness = symmQuarticTwo 0 0 1 0 1 := rfl
+
 @[simp, grind =] theorem zeroDiagQuarticWitness_apply (idx : Fin 4 → Fin 2) :
     zeroDiagQuarticWitness idx =
       if countModeIdx idx 1 = 0 then (0 : ℝ)
@@ -800,9 +824,11 @@ theorem zeroDiagQuarticWitness_def :
 /-- `zeroDiagQuarticWitness` is symmetric. -/
 theorem isSymmetric_zeroDiagQuarticWitness : zeroDiagQuarticWitness.IsSymmetric :=
   isSymmetric_symmQuarticTwo 0 0 1 0 1
+
 /-- `zeroDiagQuarticWitness` is positive semidefinite. -/
 theorem isPosSemidef_zeroDiagQuarticWitness : zeroDiagQuarticWitness.IsPosSemidef := fun x ↦ by
   rw [zeroDiagQuarticWitness_def, homogForm_symmQuarticTwo]; norm_num; positivity
+
 /-- `zeroDiagQuarticWitness` has vanishing `(0, 0, 0, 0)` diagonal entry, hence satisfies
 `t_{0001} = 0` and `0 ≤ t_{0011}` with `t_{0011} = 1`. -/
 theorem zeroDiagQuarticWitness_zero_diag_conseq :
@@ -822,6 +848,7 @@ def zeroDiagNonPsdWitness : CubicTensor 4 2 ℝ := symmQuarticTwo 0 1 0 0 1
 
 theorem zeroDiagNonPsdWitness_def :
     zeroDiagNonPsdWitness = symmQuarticTwo 0 1 0 0 1 := rfl
+
 @[simp, grind =] theorem zeroDiagNonPsdWitness_apply (idx : Fin 4 → Fin 2) :
     zeroDiagNonPsdWitness idx =
       if countModeIdx idx 1 = 0 then (0 : ℝ)
@@ -833,6 +860,7 @@ theorem zeroDiagNonPsdWitness_def :
 /-- `zeroDiagNonPsdWitness` is symmetric. -/
 theorem isSymmetric_zeroDiagNonPsdWitness : zeroDiagNonPsdWitness.IsSymmetric :=
   isSymmetric_symmQuarticTwo 0 1 0 0 1
+
 /-- `zeroDiagNonPsdWitness` has vanishing `(0, 0, 0, 0)` entry and `t_{0001} = 1 ≠ 0`, so it is
 not positive semidefinite. -/
 theorem not_isPosSemidef_zeroDiagNonPsdWitness : ¬ zeroDiagNonPsdWitness.IsPosSemidef := by
@@ -851,6 +879,7 @@ theorem exists_isPosSemidef_not_isPosDef_four_two :
     ∃ A : CubicTensor 4 2 ℝ, A.IsSymmetric ∧ A.IsPosSemidef ∧ ¬ A.IsPosDef :=
   ⟨psdNotPdQuarticWitness, isSymmetric_psdNotPdQuarticWitness,
     isPosSemidef_psdNotPdQuarticWitness, not_isPosDef_psdNotPdQuarticWitness⟩
+
 /-- Boundary positive-definite witness on `CubicTensor 4 2 ℝ` with vanishing quartic
 discriminant. -/
 theorem exists_isPosDef_disc_zero_four_two :
@@ -860,11 +889,13 @@ theorem exists_isPosDef_disc_zero_four_two :
         (A ![0, 0, 0, 1]) (A ![0, 0, 1, 1]) (A ![0, 1, 1, 1])).quarticPolyDisc = 0 :=
   ⟨pdDiscZeroQuarticWitness, isSymmetric_pdDiscZeroQuarticWitness,
     isPosDef_pdDiscZeroQuarticWitness, quarticPolyDisc_pdDiscZeroQuarticWitness⟩
+
 /-- Negative witness on `CubicTensor 4 2 ℝ`: symmetric with zero `(0, 0, 0, 0)` diagonal entry
 yet not positive semidefinite. -/
 theorem exists_isSymmetric_not_isPosSemidef_four_two :
     ∃ A : CubicTensor 4 2 ℝ, A.IsSymmetric ∧ ¬ A.IsPosSemidef :=
   ⟨zeroDiagNonPsdWitness, isSymmetric_zeroDiagNonPsdWitness, not_isPosSemidef_zeroDiagNonPsdWitness⟩
+
 /-- Sharpness witness for `0 < n` in the sign-definiteness criterion: on `Fin 0`,
 `identity 4 0` is vacuously positive definite while no vector has strictly positive form. -/
 theorem exists_isPosDef_fin_zero_not_exists_homogForm_pos :
@@ -874,6 +905,7 @@ theorem exists_isPosDef_fin_zero_not_exists_homogForm_pos :
   rintro ⟨y, hy⟩
   rw [show y = 0 from funext fun i ↦ Fin.elim0 i, homogForm_zero (by decide)] at hy
   exact lt_irrefl 0 hy
+
 /-- Sharpness witness for `Even m` in the sign-definiteness criterion: for odd order `m = 3`,
 `identity 3 1` has `0` as sole root of `homogForm` and attains `1 > 0`, yet fails `IsPosDef`. -/
 theorem exists_odd_eq_zero_and_pos_not_isPosDef :

@@ -94,24 +94,31 @@ section GreenAndPotentials
 /-- Fundamental solution $G(x) = -(4\pi \|x\|)^{-1}$ of the three-dimensional Laplacian
 $\Delta G = \delta_0$, defined as `-TauCeti.newtonianKernel 3 x` (totalized to $0$ at $0$). -/
 def laplaceGreen3D (x : EuclideanSpace ℝ (Fin 3)) : ℝ := -TauCeti.newtonianKernel 3 x
+
 /-- Definitional unfolding of `LayerPotential.laplaceGreen3D`. -/
 theorem laplaceGreen3D_def (x : EuclideanSpace ℝ (Fin 3)) :
     laplaceGreen3D x = -TauCeti.newtonianKernel 3 x := by rfl
+
 /-- Explicit formula $G(x) = -(4\pi \|x\|)^{-1}$ for `LayerPotential.laplaceGreen3D`. -/
 theorem laplaceGreen3D_eq (x : EuclideanSpace ℝ (Fin 3)) :
     laplaceGreen3D x = -(4 * Real.pi * ‖x‖)⁻¹ := by
   rw [laplaceGreen3D_def, TauCeti.newtonianKernel_three]
+
 @[simp, grind =] theorem laplaceGreen3D_zero : laplaceGreen3D 0 = 0 := by
   simp [laplaceGreen3D_def]
+
 @[simp, grind =] theorem laplaceGreen3D_neg (x : EuclideanSpace ℝ (Fin 3)) :
     laplaceGreen3D (-x) = laplaceGreen3D x := by simp [laplaceGreen3D_eq]
+
 /-- Symmetry $G(x - y) = G(y - x)$ of the three-dimensional Laplace Green kernel. -/
 theorem laplaceGreen3D_sub_comm (x y : EuclideanSpace ℝ (Fin 3)) :
     laplaceGreen3D (x - y) = laplaceGreen3D (y - x) := by rw [← neg_sub, laplaceGreen3D_neg]
+
 /-- Away from the origin, `LayerPotential.laplaceGreen3D` is strictly negative. -/
 theorem laplaceGreen3D_neg_of_ne_zero {x : EuclideanSpace ℝ (Fin 3)} (hx : x ≠ 0) :
     laplaceGreen3D x < 0 := by
   rw [laplaceGreen3D_def, neg_lt_zero]; exact TauCeti.newtonianKernel_pos 3 le_rfl hx
+
 /-- Away from the pole $y$, $z \mapsto G(z - y)$ is harmonic. -/
 theorem harmonicAt_laplaceGreen3D_sub {x y : EuclideanSpace ℝ (Fin 3)} (hxy : x ≠ y) :
     InnerProductSpace.HarmonicAt (fun z ↦ laplaceGreen3D (z - y)) x := by
@@ -137,11 +144,13 @@ $\mathcal{S}_\Omega[\varphi](x) = \int_{\partial\Omega} G(x - y)\,\varphi(y)\,d\
 def singleLayerPotential3D (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (φ : EuclideanSpace ℝ (Fin 3) → ℝ) (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ∫ y, laplaceGreen3D (x - y) * φ y ∂TauCeti.PDE.euclideanSurfaceMeasure Ω
+
 /-- Definitional unfolding of `LayerPotential.singleLayerPotential3D`. -/
 theorem singleLayerPotential3D_def (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (φ : EuclideanSpace ℝ (Fin 3) → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     singleLayerPotential3D Ω φ x =
       ∫ y, laplaceGreen3D (x - y) * φ y ∂TauCeti.PDE.euclideanSurfaceMeasure Ω := by rfl
+
 @[simp, grind =] theorem singleLayerPotential3D_zero (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (x : EuclideanSpace ℝ (Fin 3)) : singleLayerPotential3D Ω 0 x = 0 := by
   simp [singleLayerPotential3D_def]
@@ -151,14 +160,17 @@ $\mathcal{S}_\Omega[\varphi](x) = \int_{\partial\Omega} G(x - y)\,\varphi(y)\,d\
 def complexSingleLayerPotential3D (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (φ : EuclideanSpace ℝ (Fin 3) → ℂ) (x : EuclideanSpace ℝ (Fin 3)) : ℂ :=
   ∫ y, (laplaceGreen3D (x - y) : ℂ) * φ y ∂TauCeti.PDE.euclideanSurfaceMeasure Ω
+
 /-- Definitional unfolding of `LayerPotential.complexSingleLayerPotential3D`. -/
 theorem complexSingleLayerPotential3D_def (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (φ : EuclideanSpace ℝ (Fin 3) → ℂ) (x : EuclideanSpace ℝ (Fin 3)) :
     complexSingleLayerPotential3D Ω φ x =
       ∫ y, (laplaceGreen3D (x - y) : ℂ) * φ y ∂TauCeti.PDE.euclideanSurfaceMeasure Ω := by rfl
+
 @[simp, grind =] theorem complexSingleLayerPotential3D_zero (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (x : EuclideanSpace ℝ (Fin 3)) : complexSingleLayerPotential3D Ω 0 x = 0 := by
   simp [complexSingleLayerPotential3D_def]
+
 /-- Compatibility of `complexSingleLayerPotential3D` with real-valued densities. -/
 theorem complexSingleLayerPotential3D_ofReal (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (φ : EuclideanSpace ℝ (Fin 3) → ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
@@ -179,50 +191,63 @@ also connected. -/
 def IsResonatorInclusion (s : ℝ) (D : Set (EuclideanSpace ℝ (Fin 3))) : Prop :=
   0 < s ∧ s ≤ 1 ∧ TauCeti.PDE.IsBoundedCkHolderDomain 1 s D ∧
     IsConnected D ∧ IsConnected (closure D)ᶜ
+
 /-- Definitional unfolding of `LayerPotential.IsResonatorInclusion`. -/
 theorem isResonatorInclusion_def (s : ℝ) (D : Set (EuclideanSpace ℝ (Fin 3))) :
     IsResonatorInclusion s D =
       (0 < s ∧ s ≤ 1 ∧ TauCeti.PDE.IsBoundedCkHolderDomain 1 s D ∧
         IsConnected D ∧ IsConnected (closure D)ᶜ) := by rfl
+
 @[simp, grind =] theorem isResonatorInclusion_iff {s : ℝ} {D : Set (EuclideanSpace ℝ (Fin 3))} :
     IsResonatorInclusion s D ↔
       0 < s ∧ s ≤ 1 ∧ TauCeti.PDE.IsBoundedCkHolderDomain 1 s D ∧
         IsConnected D ∧ IsConnected (closure D)ᶜ := by rfl
+
 /-- Positivity $0 < s$ of the Hölder exponent of a resonator inclusion. -/
 theorem IsResonatorInclusion.holder_pos {s : ℝ} {D : Set (EuclideanSpace ℝ (Fin 3))}
     (h : IsResonatorInclusion s D) : 0 < s := h.1
+
 /-- Upper bound $s \le 1$ on the Hölder exponent of a resonator inclusion. -/
 theorem IsResonatorInclusion.holder_le_one {s : ℝ} {D : Set (EuclideanSpace ℝ (Fin 3))}
     (h : IsResonatorInclusion s D) : s ≤ 1 := h.2.1
+
 /-- Every resonator inclusion is a bounded $C^{1,s}$ domain. -/
 theorem IsResonatorInclusion.isBoundedCkHolderDomain {s : ℝ} {D : Set (EuclideanSpace ℝ (Fin 3))}
     (h : IsResonatorInclusion s D) : TauCeti.PDE.IsBoundedCkHolderDomain 1 s D := h.2.2.1
+
 /-- Every resonator inclusion is a bounded Lipschitz domain. -/
 theorem IsResonatorInclusion.isBoundedLipschitzDomain {s : ℝ} {D : Set (EuclideanSpace ℝ (Fin 3))}
     (h : IsResonatorInclusion s D) : MeasureTheory.IsBoundedLipschitzDomain D :=
   h.isBoundedCkHolderDomain.isBoundedLipschitzDomain
+
 /-- Every resonator inclusion is open. -/
 theorem IsResonatorInclusion.isOpen {s : ℝ} {D : Set (EuclideanSpace ℝ (Fin 3))}
     (h : IsResonatorInclusion s D) : IsOpen D := h.isBoundedCkHolderDomain.isOpen
+
 /-- Every resonator inclusion is bounded. -/
 theorem IsResonatorInclusion.isBounded {s : ℝ} {D : Set (EuclideanSpace ℝ (Fin 3))}
     (h : IsResonatorInclusion s D) : Bornology.IsBounded D := h.isBoundedCkHolderDomain.isBounded
+
 /-- Every resonator inclusion is nonempty. -/
 theorem IsResonatorInclusion.nonempty {s : ℝ} {D : Set (EuclideanSpace ℝ (Fin 3))}
     (h : IsResonatorInclusion s D) : D.Nonempty := h.isBoundedCkHolderDomain.nonempty
+
 /-- Every resonator inclusion is connected. -/
 theorem IsResonatorInclusion.isConnected {s : ℝ} {D : Set (EuclideanSpace ℝ (Fin 3))}
     (h : IsResonatorInclusion s D) : IsConnected D := h.2.2.2.1
+
 /-- The exterior $\mathbb{R}^3 \setminus \overline{D}$ of a resonator inclusion is connected. -/
 theorem IsResonatorInclusion.isConnected_compl_closure {s : ℝ}
     {D : Set (EuclideanSpace ℝ (Fin 3))} (h : IsResonatorInclusion s D) :
     IsConnected (closure D)ᶜ := h.2.2.2.2
+
 /-- Every resonator inclusion has strictly positive surface area. -/
 theorem IsResonatorInclusion.euclideanSurfaceMeasure_univ_pos {s : ℝ}
     {D : Set (EuclideanSpace ℝ (Fin 3))} (h : IsResonatorInclusion s D) :
     0 < TauCeti.PDE.euclideanSurfaceMeasure D univ :=
   (TauCeti.PDE.euclideanSurfaceMeasure_frontier_pos_of_isBoundedLipschitzDomain
     h.isBoundedLipschitzDomain h.nonempty).trans_le (measure_mono (subset_univ _))
+
 /-- Every resonator inclusion has finite surface area. -/
 theorem IsResonatorInclusion.euclideanSurfaceMeasure_univ_lt_top {s : ℝ}
     {D : Set (EuclideanSpace ℝ (Fin 3))} (h : IsResonatorInclusion s D) :
@@ -346,17 +371,20 @@ def IsDisjointResonatorFamily {ι : Type*} (s : ℝ)
     (Ω : ι → Set (EuclideanSpace ℝ (Fin 3))) : Prop :=
   (∀ a, IsResonatorInclusion s (Ω a)) ∧
     Pairwise fun a b ↦ Disjoint (closure (Ω a)) (closure (Ω b))
+
 /-- Definitional unfolding of `LayerPotential.IsDisjointResonatorFamily`. -/
 theorem isDisjointResonatorFamily_def {ι : Type*} (s : ℝ)
     (Ω : ι → Set (EuclideanSpace ℝ (Fin 3))) :
     IsDisjointResonatorFamily s Ω =
       ((∀ a, IsResonatorInclusion s (Ω a)) ∧
         Pairwise fun a b ↦ Disjoint (closure (Ω a)) (closure (Ω b))) := by rfl
+
 @[simp, grind =] theorem isDisjointResonatorFamily_iff {ι : Type*} {s : ℝ}
     {Ω : ι → Set (EuclideanSpace ℝ (Fin 3))} :
     IsDisjointResonatorFamily s Ω ↔
       (∀ a, IsResonatorInclusion s (Ω a)) ∧
         Pairwise fun a b ↦ Disjoint (closure (Ω a)) (closure (Ω b)) := by rfl
+
 /-- Restricting a disjoint resonator family along an injection preserves
 `IsDisjointResonatorFamily`. -/
 theorem IsDisjointResonatorFamily.comp_injective {ι κ : Type*}
@@ -364,6 +392,7 @@ theorem IsDisjointResonatorFamily.comp_injective {ι κ : Type*}
     {f : κ → ι} (hf : Function.Injective f) :
     IsDisjointResonatorFamily s (fun k ↦ Ω (f k)) :=
   ⟨fun k ↦ hfam.1 (f k), hfam.2.comp_of_injective hf⟩
+
 /-- Translating every component of a disjoint resonator family by a common vector preserves
 `IsDisjointResonatorFamily`. -/
 theorem IsDisjointResonatorFamily.translate {ι : Type*} {s : ℝ}
@@ -378,11 +407,13 @@ theorem IsDisjointResonatorFamily.translate {ι : Type*} {s : ℝ}
   refine Set.disjoint_left.mpr ?_
   rintro _ ⟨x, hx, rfl⟩ ⟨y, hy, hxy⟩
   exact Set.disjoint_left.mp (hfam.2 hab) hx (Q.injective hxy ▸ hy)
+
 /-- Single-ball resonator family indexed by `Unit`. -/
 theorem isDisjointResonatorFamily_single_ball {s R : ℝ} (hs₀ : 0 < s) (hs₁ : s ≤ 1) (hR : 0 < R)
     (x₀ : EuclideanSpace ℝ (Fin 3)) :
     IsDisjointResonatorFamily s (fun _ : Unit ↦ ball x₀ R) :=
   ⟨fun _ ↦ isResonatorInclusion_ball hs₀ hs₁ hR x₀, fun _ _ h ↦ (h rfl).elim⟩
+
 /-- The frontier of the union of a finite disjoint resonator family equals the union of its
 component frontiers. -/
 theorem IsDisjointResonatorFamily.frontier_iUnion_eq {ι : Type*} [Finite ι] {s : ℝ}
@@ -396,6 +427,7 @@ theorem IsDisjointResonatorFamily.frontier_iUnion_eq {ι : Type*} [Finite ι] {s
   rcases eq_or_ne a b with rfl | hab
   · exact hxnot_int (by rwa [(hfam.1 a).isOpen.interior_eq])
   · exact Set.disjoint_left.mp (hfam.2 hab) hxa (subset_closure hxb)
+
 /-- Pairwise disjointness of the component frontiers in a disjoint resonator family. -/
 theorem IsDisjointResonatorFamily.pairwise_disjoint_frontier {ι : Type*} {s : ℝ}
     {Ω : ι → Set (EuclideanSpace ℝ (Fin 3))} (hfam : IsDisjointResonatorFamily s Ω) :
@@ -547,6 +579,7 @@ theorem IsDisjointResonatorFamily.euclideanSurfaceMeasure_iUnion_eq {ι : Type*}
       (fun a ↦ hT.inter isClosed_frontier.measurableSet),
     tsum_fintype, measure_finset_sum_apply]
   simp_rw [TauCeti.PDE.euclideanSurfaceMeasure_apply _ hT]
+
 /-- For any disjoint resonator family, `TauCeti.PDE.euclideanSurfaceMeasure (⋃ b, Ω b)` is
 finite. -/
 theorem IsDisjointResonatorFamily.euclideanSurfaceMeasure_iUnion_univ_lt_top {ι : Type*}
@@ -556,6 +589,7 @@ theorem IsDisjointResonatorFamily.euclideanSurfaceMeasure_iUnion_univ_lt_top {ι
   have : Fintype ι := Fintype.ofFinite ι
   rw [hfam.euclideanSurfaceMeasure_iUnion_eq, measure_finset_sum_apply]
   exact ENNReal.sum_lt_top.mpr fun a _ ↦ (hfam.1 a).euclideanSurfaceMeasure_univ_lt_top
+
 /-- Restricting the union surface measure to $\partial\Omega_a$ recovers the $a$-th component
 surface measure. -/
 theorem IsDisjointResonatorFamily.restrict_euclideanSurfaceMeasure_iUnion_eq {ι : Type*}
@@ -578,6 +612,7 @@ def componentIndicatorLp {ι : Type*} [Finite ι] {s : ℝ}
     ⟨hfam.euclideanSurfaceMeasure_iUnion_univ_lt_top⟩
   ((memLp_const (1 : ℝ)).indicator isClosed_frontier.measurableSet.nullMeasurableSet).toLp
     ((frontier (Ω a)).indicator (fun _ ↦ (1 : ℝ)))
+
 /-- Almost-everywhere evaluation of `LayerPotential.componentIndicatorLp`. -/
 theorem coeFn_componentIndicatorLp {ι : Type*} [Finite ι] {s : ℝ}
     {Ω : ι → Set (EuclideanSpace ℝ (Fin 3))} (hfam : IsDisjointResonatorFamily s Ω) (a : ι) :
@@ -595,6 +630,7 @@ def complexComponentIndicatorLp {ι : Type*} [Finite ι] {s : ℝ}
     ⟨hfam.euclideanSurfaceMeasure_iUnion_univ_lt_top⟩
   ((memLp_const (1 : ℂ)).indicator isClosed_frontier.measurableSet.nullMeasurableSet).toLp
     ((frontier (Ω a)).indicator (fun _ ↦ (1 : ℂ)))
+
 /-- Almost-everywhere evaluation of `LayerPotential.complexComponentIndicatorLp`. -/
 theorem coeFn_complexComponentIndicatorLp {ι : Type*} [Finite ι] {s : ℝ}
     {Ω : ι → Set (EuclideanSpace ℝ (Fin 3))} (hfam : IsDisjointResonatorFamily s Ω) (a : ι) :
@@ -802,12 +838,14 @@ def MemBoundaryH1 (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (f : Lp ℂ 2 (TauCeti.PDE.euclideanSurfaceMeasure Ω)) : Prop :=
   MemRealBoundaryH1 Ω (Complex.reCLM.compLp f) ∧
     MemRealBoundaryH1 Ω (Complex.imCLM.compLp f)
+
 /-- Definitional unfolding of `LayerPotential.MemBoundaryH1`. -/
 theorem memBoundaryH1_def (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (f : Lp ℂ 2 (TauCeti.PDE.euclideanSurfaceMeasure Ω)) :
     MemBoundaryH1 Ω f =
       (MemRealBoundaryH1 Ω (Complex.reCLM.compLp f) ∧
         MemRealBoundaryH1 Ω (Complex.imCLM.compLp f)) := by rfl
+
 @[simp, grind =] theorem memBoundaryH1_iff {Ω : Set (EuclideanSpace ℝ (Fin 3))}
     {f : Lp ℂ 2 (TauCeti.PDE.euclideanSurfaceMeasure Ω)} :
     MemBoundaryH1 Ω f ↔
@@ -861,6 +899,7 @@ def boundaryH1Submodule (Ω : Set (EuclideanSpace ℝ (Fin 3))) :
         ((realBoundaryH1Submodule Ω).smul_mem z.im hf.2),
       (realBoundaryH1Submodule Ω).add_mem ((realBoundaryH1Submodule Ω).smul_mem z.re hf.2)
         ((realBoundaryH1Submodule Ω).smul_mem z.im hf.1)⟩
+
 @[simp, grind =] theorem mem_boundaryH1Submodule_iff {Ω : Set (EuclideanSpace ℝ (Fin 3))}
     {f : Lp ℂ 2 (TauCeti.PDE.euclideanSurfaceMeasure Ω)} :
     f ∈ boundaryH1Submodule Ω ↔ MemBoundaryH1 Ω f := by rfl
@@ -1233,6 +1272,7 @@ def complexSingleLayerOp {Ω : Set (EuclideanSpace ℝ (Fin 3))}
     (ae_of_forall_frontier fun x hx ↦ by simp_rw [he]; exact hA_spec x hx)
     (ae_of_forall_frontier fun y hy ↦ by
       simp_rw [he, laplaceGreen3D_sub_comm _ y]; exact hA_spec y hy)
+
 /-- Almost-everywhere boundary integral action of `LayerPotential.complexSingleLayerOp`. -/
 theorem coeFn_complexSingleLayerOp {Ω : Set (EuclideanSpace ℝ (Fin 3))}
     (hΩ : MeasureTheory.IsBoundedLipschitzDomain Ω)
@@ -1259,6 +1299,7 @@ section SphereEigenvaluesAndSharpness
 def sphereParam (x₀ : EuclideanSpace ℝ (Fin 3)) (R : ℝ)
     (u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) : EuclideanSpace ℝ (Fin 3) :=
   x₀ + R • (u : EuclideanSpace ℝ (Fin 3))
+
 /-- Definitional unfolding of `LayerPotential.sphereParam`. -/
 theorem sphereParam_def (x₀ : EuclideanSpace ℝ (Fin 3)) (R : ℝ)
     (u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
@@ -1285,6 +1326,7 @@ theorem euclideanSurfaceMeasure_ball_eq_smul_map_toSphere
   have hunit := TauCeti.euclideanHausdorffMeasure_restrict_sphere (E := EuclideanSpace ℝ (Fin 3))
   rw [show Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) - 1 = 2 by simp] at hunit
   rw [hunit, Measure.map_map (by fun_prop) measurable_subtype_coe, ENNReal.ofReal_pow hR.le]; rfl
+
 /-- Exact surface area $4\pi R^2$ of $\partial B(x_0, R) \subset \mathbb{R}^3$ ($R > 0$). -/
 theorem euclideanSurfaceMeasure_ball_real_univ
     (x₀ : EuclideanSpace ℝ (Fin 3)) {R : ℝ} (hR : 0 < R) :
@@ -1348,12 +1390,14 @@ def boundaryConstOneLp {Ω : Set (EuclideanSpace ℝ (Fin 3))}
   have : IsFiniteMeasure (TauCeti.PDE.euclideanSurfaceMeasure Ω) :=
     isFiniteMeasure_euclideanSurfaceMeasure hΩ
   (memLp_const (1 : ℝ)).toLp (fun _ ↦ (1 : ℝ))
+
 /-- Almost-everywhere evaluation of `LayerPotential.boundaryConstOneLp`. -/
 theorem coeFn_boundaryConstOneLp {Ω : Set (EuclideanSpace ℝ (Fin 3))}
     (hΩ : MeasureTheory.IsBoundedLipschitzDomain Ω) :
     (boundaryConstOneLp hΩ : EuclideanSpace ℝ (Fin 3) → ℝ) =ᵐ[
       TauCeti.PDE.euclideanSurfaceMeasure Ω] fun _ ↦ (1 : ℝ) := by
   rw [boundaryConstOneLp]; exact MemLp.coeFn_toLp _
+
 /-- Action of `singleLayerOp` on the constant-one function on $\partial B(x_0, R)$ ($R > 0$):
 $\mathcal{S}_{B(x_0, R)}[\mathbf{1}] = -R\,\mathbf{1}$. -/
 theorem singleLayerOp_ball_const_one (x₀ : EuclideanSpace ℝ (Fin 3)) {R : ℝ} (hR : 0 < R) :

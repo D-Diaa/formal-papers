@@ -76,9 +76,11 @@ private abbrev ofZ2Op {k : ℕ} (g : (Fin k → ZMod 2) → ZMod 2) : (Fin k →
 private lemma toZ2Op_ofZ2Op {k : ℕ} (g : (Fin k → ZMod 2) → ZMod 2) :
     toZ2Op (ofZ2Op g) = g := funext fun x ↦ by
   simp only [toZ2Op, ofZ2Op, Equiv.apply_symm_apply]
+
 private lemma ofZ2Op_toZ2Op {k : ℕ} (f : (Fin k → Bool) → Bool) :
     ofZ2Op (toZ2Op f) = f := funext fun x ↦ by
   simp only [toZ2Op, ofZ2Op, Equiv.symm_apply_apply]
+
 private lemma toZ2Op_inj {k : ℕ} : Function.Injective (@toZ2Op k) := fun f₁ f₂ h ↦ by
   simpa [ofZ2Op_toZ2Op] using congrArg ofZ2Op h
 
@@ -481,44 +483,64 @@ lemma subset_insertOpBool (F : ∀ k : ℕ, Set ((Fin k → Bool) → Bool))
 
 /-- Unary constant-`false` Boolean connective. -/
 @[expose] def constFalseOp : (Fin 1 → Bool) → Bool := fun _ ↦ false
+
 /-- Unary constant-`true` Boolean connective. -/
 @[expose] def constTrueOp : (Fin 1 → Bool) → Bool := fun _ ↦ true
+
 /-- Unary Boolean negation connective. -/
 @[expose] def notOp : (Fin 1 → Bool) → Bool := fun x ↦ !(x 0)
+
 /-- Binary Boolean conjunction connective. -/
 @[expose] def andOp : (Fin 2 → Bool) → Bool := fun x ↦ x 0 && x 1
+
 /-- Binary Boolean disjunction connective. -/
 @[expose] def orOp : (Fin 2 → Bool) → Bool := fun x ↦ x 0 || x 1
+
 /-- Binary Boolean exclusive-or connective. -/
 @[expose] def xorOp : (Fin 2 → Bool) → Bool := fun x ↦ xor (x 0) (x 1)
+
 /-- Binary Boolean equivalence (XNOR) connective. -/
 @[expose] def beqOp : (Fin 2 → Bool) → Bool := fun x ↦ x 0 == x 1
+
 /-- Binary Sheffer stroke (`NAND`) connective. -/
 @[expose] def nandOp : (Fin 2 → Bool) → Bool := fun x ↦ !(x 0 && x 1)
+
 /-- Binary Peirce arrow (`NOR`) connective. -/
 @[expose] def norOp : (Fin 2 → Bool) → Bool := fun x ↦ !(x 0 || x 1)
+
 /-- Ternary Boolean majority connective. -/
 @[expose] def majOp : (Fin 3 → Bool) → Bool :=
   fun x ↦ (x 0 && x 1) || (x 1 && x 2) || (x 2 && x 0)
 
 @[simp] lemma constFalseOp_apply (x : Fin 1 → Bool) : constFalseOp x = false := rfl
+
 @[simp] lemma constTrueOp_apply (x : Fin 1 → Bool) : constTrueOp x = true := rfl
+
 @[simp] lemma notOp_apply (x : Fin 1 → Bool) : notOp x = !(x 0) := rfl
+
 @[simp] lemma andOp_apply (x : Fin 2 → Bool) : andOp x = (x 0 && x 1) := rfl
+
 @[simp] lemma orOp_apply (x : Fin 2 → Bool) : orOp x = (x 0 || x 1) := rfl
+
 @[simp] lemma xorOp_apply (x : Fin 2 → Bool) : xorOp x = xor (x 0) (x 1) := rfl
+
 @[simp] lemma beqOp_apply (x : Fin 2 → Bool) : beqOp x = (x 0 == x 1) := rfl
+
 @[simp] lemma nandOp_apply (x : Fin 2 → Bool) : nandOp x = !(x 0 && x 1) := rfl
+
 @[simp] lemma norOp_apply (x : Fin 2 → Bool) : norOp x = !(x 0 || x 1) := rfl
+
 @[simp] lemma majOp_apply (x : Fin 3 → Bool) :
     majOp x = ((x 0 && x 1) || (x 1 && x 2) || (x 2 && x 0)) := rfl
 
 /-- Post's zero-preserving class $T_0$ on native `Bool`. -/
 @[expose] def IsZeroPreservingBool {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   f (fun _ ↦ false) = false
+
 /-- Definitional unfolding of `IsZeroPreservingBool`. -/
 lemma isZeroPreservingBool_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsZeroPreservingBool f = (f (fun _ ↦ false) = false) := rfl
+
 /-- Membership equivalence for `IsZeroPreservingBool`. -/
 @[simp, grind =] lemma isZeroPreservingBool_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsZeroPreservingBool f ↔ f (fun _ ↦ false) = false := Iff.rfl
@@ -526,9 +548,11 @@ lemma isZeroPreservingBool_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
 /-- Post's one-preserving class $T_1$ on native `Bool`. -/
 @[expose] def IsOnePreservingBool {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   f (fun _ ↦ true) = true
+
 /-- Definitional unfolding of `IsOnePreservingBool`. -/
 lemma isOnePreservingBool_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsOnePreservingBool f = (f (fun _ ↦ true) = true) := rfl
+
 /-- Membership equivalence for `IsOnePreservingBool`. -/
 @[simp, grind =] lemma isOnePreservingBool_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsOnePreservingBool f ↔ f (fun _ ↦ true) = true := Iff.rfl
@@ -536,9 +560,11 @@ lemma isOnePreservingBool_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
 /-- Post's monotone class $M$ on native `Bool`. -/
 @[expose] def IsMonotoneBool {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   ∀ x y : Fin n → Bool, (∀ i : Fin n, x i ≤ y i) → f x ≤ f y
+
 /-- Definitional unfolding of `IsMonotoneBool`. -/
 lemma isMonotoneBool_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsMonotoneBool f = (∀ x y : Fin n → Bool, (∀ i : Fin n, x i ≤ y i) → f x ≤ f y) := rfl
+
 /-- Membership equivalence for `IsMonotoneBool`. -/
 lemma isMonotoneBool_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsMonotoneBool f ↔ ∀ x y : Fin n → Bool, (∀ i : Fin n, x i ≤ y i) → f x ≤ f y := Iff.rfl
@@ -546,9 +572,11 @@ lemma isMonotoneBool_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
 /-- Post's self-dual class $D$ on native `Bool`. -/
 @[expose] def IsSelfDualBool {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   ∀ x : Fin n → Bool, f (fun i ↦ !(x i)) = !(f x)
+
 /-- Definitional unfolding of `IsSelfDualBool`. -/
 lemma isSelfDualBool_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsSelfDualBool f = (∀ x : Fin n → Bool, f (fun i ↦ !(x i)) = !(f x)) := rfl
+
 /-- Membership equivalence for `IsSelfDualBool`. -/
 lemma isSelfDualBool_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsSelfDualBool f ↔ ∀ x : Fin n → Bool, f (fun i ↦ !(x i)) = !(f x) := Iff.rfl
@@ -730,14 +758,18 @@ theorem post_functionalCompleteness_fiveMaximalClones (F : ∀ k : ℕ, Set ((Fi
 
 /-- `notOp` escapes $T_0$. -/
 theorem not_isZeroPreservingBool_notOp : ¬ IsZeroPreservingBool notOp := fun h ↦ by cases h
+
 /-- `notOp` escapes $T_1$. -/
 theorem not_isOnePreservingBool_notOp : ¬ IsOnePreservingBool notOp := fun h ↦ by cases h
+
 /-- `notOp` escapes $M$. -/
 theorem not_isMonotoneBool_notOp : ¬ IsMonotoneBool notOp :=
   fun h ↦ absurd (h (fun _ ↦ false) (fun _ ↦ true) fun _ ↦ by decide) (by decide)
+
 /-- `andOp` escapes $D$. -/
 theorem not_isSelfDualBool_andOp : ¬ IsSelfDualBool andOp := fun hs ↦ by
   have h := hs ![true, false]; revert h; decide
+
 /-- `andOp` escapes $L$. -/
 theorem not_isAffineBool_andOp : ¬ IsAffineBool andOp := fun ha ↦ by
   have h := ha Finset.univ (by decide); revert h; rw [zhegalkinCoeff_def]; decide
@@ -746,19 +778,23 @@ theorem not_isAffineBool_andOp : ¬ IsAffineBool andOp := fun ha ↦ by
 theorem not_isFunctionallyCompleteBool_zeroPreserving : ¬ IsFunctionallyCompleteBool
     (fun k ↦ {f : (Fin k → Bool) → Bool | IsZeroPreservingBool f}) :=
   (post_functionalCompleteness_fiveMaximalClones _).not.mpr fun ⟨⟨_, _, h, hn⟩, _⟩ ↦ hn h
+
 /-- The one-preserving clone $T_1$ is not functionally complete. -/
 theorem not_isFunctionallyCompleteBool_onePreserving : ¬ IsFunctionallyCompleteBool
     (fun k ↦ {f : (Fin k → Bool) → Bool | IsOnePreservingBool f}) :=
   (post_functionalCompleteness_fiveMaximalClones _).not.mpr fun ⟨_, ⟨_, _, h, hn⟩, _⟩ ↦ hn h
+
 /-- The monotone clone $M$ is not functionally complete. -/
 theorem not_isFunctionallyCompleteBool_monotone : ¬ IsFunctionallyCompleteBool
     (fun k ↦ {f : (Fin k → Bool) → Bool | IsMonotoneBool f}) :=
   (post_functionalCompleteness_fiveMaximalClones _).not.mpr fun ⟨_, _, ⟨_, _, h, hn⟩, _⟩ ↦ hn h
+
 /-- The self-dual clone $D$ is not functionally complete. -/
 theorem not_isFunctionallyCompleteBool_selfDual : ¬ IsFunctionallyCompleteBool
     (fun k ↦ {f : (Fin k → Bool) → Bool | IsSelfDualBool f}) :=
   (post_functionalCompleteness_fiveMaximalClones _).not.mpr
     fun ⟨_, _, _, ⟨_, _, h, hn⟩, _⟩ ↦ hn h
+
 /-- The affine clone $L$ is not functionally complete. -/
 theorem not_isFunctionallyCompleteBool_affine : ¬ IsFunctionallyCompleteBool
     (fun k ↦ {f : (Fin k → Bool) → Bool | IsAffineBool f}) :=
@@ -768,26 +804,38 @@ theorem not_isFunctionallyCompleteBool_affine : ¬ IsFunctionallyCompleteBool
 private lemma isMonotoneBool_andOp : IsMonotoneBool andOp := fun x y hxy ↦ by
   have h0 := hxy 0; have h1 := hxy 1
   cases hx0 : x 0 <;> cases hx1 : x 1 <;> cases hy0 : y 0 <;> cases hy1 : y 1 <;> simp_all [andOp]
+
 private lemma not_isMonotoneBool_xorOp : ¬ IsMonotoneBool xorOp :=
   fun h ↦ absurd (h ![true, false] ![true, true] fun i ↦ by fin_cases i <;> decide) (by decide)
+
 private lemma not_isMonotoneBool_beqOp : ¬ IsMonotoneBool beqOp :=
   fun h ↦ absurd (h ![false, false] ![true, false] fun i ↦ by fin_cases i <;> decide) (by decide)
+
 private lemma isAffineBool_constFalse : IsAffineBool constFalseOp :=
   (isAffineBool_iff_exists_linear _).mpr ⟨fun _ ↦ false, false, fun _ ↦ by simp [boolXorFinset]⟩
+
 private lemma isAffineBool_notOp : IsAffineBool notOp :=
   (isAffineBool_iff_exists_linear _).mpr ⟨fun _ ↦ true, true, fun _ ↦ by
     simp [boolXorFinset_singleton]⟩
+
 private lemma isSelfDualBool_majOp : IsSelfDualBool majOp := fun x ↦ by
   simp only [majOp_apply]; cases x 0 <;> cases x 1 <;> cases x 2 <;> rfl
+
 private lemma not_isAffineBool_majOp : ¬ IsAffineBool majOp := fun h ↦
   absurd (h ({0, 1} : Finset (Fin 3)) (by decide)) (by rw [zhegalkinCoeff_def]; decide)
+
 private lemma not_t0_constTrue : ¬ IsZeroPreservingBool constTrueOp := fun h ↦ by cases h
+
 private lemma not_t1_constFalse : ¬ IsOnePreservingBool constFalseOp := fun h ↦ by cases h
+
 private lemma not_d_constFalse : ¬ IsSelfDualBool constFalseOp := fun h ↦ by cases h fun _ ↦ false
+
 private lemma not_d_or : ¬ IsSelfDualBool orOp := fun h ↦ by
   have h01 := h ![true, false]; revert h01; decide
+
 private lemma not_l_or : ¬ IsAffineBool orOp := fun ha ↦ by
   have h := ha Finset.univ (by decide); revert h; rw [zhegalkinCoeff_def]; decide
+
 private lemma mem_ins {F : ∀ k : ℕ, Set ((Fin k → Bool) → Bool)} {m : ℕ}
     {g : (Fin m → Bool) → Bool} {k : ℕ} {h : (Fin k → Bool) → Bool}
     {Q : ∀ {j : ℕ}, ((Fin j → Bool) → Bool) → Prop} (hh : h ∈ F k) (hQ : ¬ Q h) :
@@ -800,6 +848,7 @@ theorem isFunctionallyCompleteBool_insert_not_zeroPreserving {m : ℕ} {g : (Fin
   (post_functionalCompleteness_fiveMaximalClones _).mpr ⟨⟨m, g, mem_insertOpBool_self _ g, hg⟩,
     mem_ins rfl not_t1_constFalse, mem_ins rfl not_isMonotoneBool_xorOp,
     mem_ins rfl not_isSelfDualBool_andOp, mem_ins rfl not_isAffineBool_andOp⟩
+
 /-- Maximality (precompleteness) of $T_1$: adjoining any non-one-preserving `g` is complete. -/
 theorem isFunctionallyCompleteBool_insert_not_onePreserving {m : ℕ} {g : (Fin m → Bool) → Bool}
     (hg : ¬ IsOnePreservingBool g) : IsFunctionallyCompleteBool
@@ -807,6 +856,7 @@ theorem isFunctionallyCompleteBool_insert_not_onePreserving {m : ℕ} {g : (Fin 
   (post_functionalCompleteness_fiveMaximalClones _).mpr ⟨mem_ins rfl not_t0_constTrue,
     ⟨m, g, mem_insertOpBool_self _ g, hg⟩, mem_ins rfl not_isMonotoneBool_beqOp,
     mem_ins rfl not_d_or, mem_ins rfl not_l_or⟩
+
 /-- Maximality (precompleteness) of $M$: adjoining any non-monotone `g` is complete. -/
 theorem isFunctionallyCompleteBool_insert_not_monotone {m : ℕ} {g : (Fin m → Bool) → Bool}
     (hg : ¬ IsMonotoneBool g) : IsFunctionallyCompleteBool
@@ -816,6 +866,7 @@ theorem isFunctionallyCompleteBool_insert_not_monotone {m : ℕ} {g : (Fin m →
      mem_ins (fun _ _ _ ↦ le_rfl) not_t1_constFalse, ⟨m, g, mem_insertOpBool_self _ g, hg⟩,
      mem_ins isMonotoneBool_andOp not_isSelfDualBool_andOp,
      mem_ins isMonotoneBool_andOp not_isAffineBool_andOp⟩
+
 /-- Maximality (precompleteness) of $D$: adjoining any non-self-dual `g` is complete. -/
 theorem isFunctionallyCompleteBool_insert_not_selfDual {m : ℕ} {g : (Fin m → Bool) → Bool}
     (hg : ¬ IsSelfDualBool g) : IsFunctionallyCompleteBool
@@ -825,6 +876,7 @@ theorem isFunctionallyCompleteBool_insert_not_selfDual {m : ℕ} {g : (Fin m →
      mem_ins (fun _ ↦ rfl) not_isOnePreservingBool_notOp,
      mem_ins (fun _ ↦ rfl) not_isMonotoneBool_notOp, ⟨m, g, mem_insertOpBool_self _ g, hg⟩,
      mem_ins isSelfDualBool_majOp not_isAffineBool_majOp⟩
+
 /-- Maximality (precompleteness) of $L$: adjoining any non-affine `g` is complete. -/
 theorem isFunctionallyCompleteBool_insert_not_affine {m : ℕ} {g : (Fin m → Bool) → Bool}
     (hg : ¬ IsAffineBool g) : IsFunctionallyCompleteBool
@@ -917,12 +969,16 @@ inductive BDDNode (n : ℕ) (Node : Type u) : Type u
 @[expose] def BDDNode.map {n : ℕ} {α : Type u} {β : Type v} (f : α → β) :
     BDDNode n α → BDDNode n β
   | .terminal val => .terminal val | .branch var lo hi => .branch var (f lo) (f hi)
+
 @[simp] lemma BDDNode.map_terminal {n : ℕ} {α : Type u} {β : Type v} (f : α → β) (v : Bool) :
     (BDDNode.terminal v : BDDNode n α).map f = .terminal v := rfl
+
 @[simp] lemma BDDNode.map_branch {n : ℕ} {α : Type u} {β : Type v} (f : α → β) (v : Fin n)
     (lo hi : α) : (BDDNode.branch v lo hi).map f = .branch v (f lo) (f hi) := rfl
+
 @[simp] lemma BDDNode.map_id {n : ℕ} {α : Type u} (x : BDDNode n α) : x.map id = x := by
   cases x <;> rfl
+
 @[simp] lemma BDDNode.map_comp {n : ℕ} {α : Type u} {β : Type v} {γ : Type w} (f : α → β)
     (g : β → γ) (x : BDDNode n α) : (x.map f).map g = x.map (g ∘ f) := by cases x <;> rfl
 
@@ -940,6 +996,7 @@ structure OBDD (n : ℕ) : Type (u + 1) where
 
 private def nodeMeasure {n : ℕ} (G : OBDD.{u} n) (w : G.Node) : ℕ :=
   match G.kind w with | .terminal _ => 0 | .branch v _ _ => n - v.val
+
 private lemma nodeMeasure_child_lt {n : ℕ} (G : OBDD.{u} n) {v : Fin n} {c : G.Node}
     (hc : ∀ v' lo' hi', G.kind c = .branch v' lo' hi' → v < v') :
     nodeMeasure G c < n - v.val := by
@@ -947,10 +1004,12 @@ private lemma nodeMeasure_child_lt {n : ℕ} (G : OBDD.{u} n) {v : Fin n} {c : G
     [simp [nodeMeasure, hk, Nat.sub_pos_of_lt v.isLt];
      (rw [show nodeMeasure G c = n - v'.val from by simp [nodeMeasure, hk]];
       exact Nat.sub_lt_sub_left v.isLt (hc v' _ _ hk))]
+
 private lemma nodeMeasure_lo_lt {n : ℕ} (G : OBDD.{u} n) {w : G.Node} {v : Fin n} {lo hi : G.Node}
     (hk : G.kind w = .branch v lo hi) : nodeMeasure G lo < nodeMeasure G w :=
   (show nodeMeasure G w = n - v.val from by simp [nodeMeasure, hk]) ▸
     nodeMeasure_child_lt G (G.ordered w v lo hi hk).1
+
 private lemma nodeMeasure_hi_lt {n : ℕ} (G : OBDD.{u} n) {w : G.Node} {v : Fin n} {lo hi : G.Node}
     (hk : G.kind w = .branch v lo hi) : nodeMeasure G hi < nodeMeasure G w :=
   (show nodeMeasure G w = n - v.val from by simp [nodeMeasure, hk]) ▸
@@ -962,14 +1021,18 @@ def OBDD.evalFrom {n : ℕ} (G : OBDD.{u} n) (w : G.Node) (x : Fin n → Bool) :
   | .terminal val => val | .branch v lo hi => if x v then G.evalFrom hi x else G.evalFrom lo x
 termination_by nodeMeasure G w
 decreasing_by all_goals first | exact nodeMeasure_hi_lt G _hk | exact nodeMeasure_lo_lt G _hk
+
 lemma OBDD.evalFrom_terminal {n : ℕ} (G : OBDD.{u} n) {w : G.Node} {val : Bool}
     (hk : G.kind w = .terminal val) (x : Fin n → Bool) :
     G.evalFrom w x = val := by rw [OBDD.evalFrom, hk]
+
 lemma OBDD.evalFrom_branch {n : ℕ} (G : OBDD.{u} n) {w : G.Node} {v : Fin n} {lo hi : G.Node}
     (hk : G.kind w = .branch v lo hi) (x : Fin n → Bool) :
     G.evalFrom w x = if x v then G.evalFrom hi x else G.evalFrom lo x := by rw [OBDD.evalFrom, hk]
+
 /-- Evaluate an `OBDD` from its root node `G.root`. -/
 def OBDD.eval {n : ℕ} (G : OBDD.{u} n) (x : Fin n → Bool) : Bool := G.evalFrom G.root x
+
 lemma OBDD.eval_def {n : ℕ} (G : OBDD.{u} n) (x : Fin n → Bool) :
     G.eval x = G.evalFrom G.root x := by rw [OBDD.eval]
 
@@ -980,17 +1043,23 @@ inductive OBDD.Reachable {n : ℕ} (G : OBDD.{u} n) : G.Node → Prop where
       G.Reachable w → G.kind w = .branch v lo hi → G.Reachable lo
   | hi {w : G.Node} {v : Fin n} {lo hi : G.Node} :
       G.Reachable w → G.kind w = .branch v lo hi → G.Reachable hi
+
 /-- Every node in `G.Node` is reachable from `G.root`. -/
 @[expose] def OBDD.IsReachable {n : ℕ} (G : OBDD.{u} n) : Prop := ∀ w : G.Node, G.Reachable w
+
 lemma OBDD.isReachable_def {n : ℕ} (G : OBDD.{u} n) :
     G.IsReachable = ∀ w : G.Node, G.Reachable w := rfl
+
 @[simp, grind =] lemma OBDD.isReachable_iff {n : ℕ} (G : OBDD.{u} n) :
     G.IsReachable ↔ ∀ w : G.Node, G.Reachable w := Iff.rfl
+
 /-- An `OBDD` is reduced when it has no redundant tests (`lo ≠ hi`) and maximal sharing. -/
 @[expose] def OBDD.IsReduced {n : ℕ} (G : OBDD.{u} n) : Prop :=
   (∀ w v lo hi, G.kind w = .branch v lo hi → lo ≠ hi) ∧ Function.Injective G.kind
+
 lemma OBDD.isReduced_def {n : ℕ} (G : OBDD.{u} n) : G.IsReduced =
     ((∀ w v lo hi, G.kind w = .branch v lo hi → lo ≠ hi) ∧ Function.Injective G.kind) := rfl
+
 @[simp, grind =] lemma OBDD.isReduced_iff {n : ℕ} (G : OBDD.{u} n) : G.IsReduced ↔
     (∀ w v lo hi, G.kind w = .branch v lo hi → lo ≠ hi) ∧ Function.Injective G.kind := Iff.rfl
 
@@ -1000,11 +1069,14 @@ structure ROBDDIso {n : ℕ} (G₁ : OBDD.{u} n) (G₂ : OBDD.{v} n) : Type (max
   equiv : G₁.Node ≃ G₂.Node
   map_root : equiv G₁.root = G₂.root
   map_kind : ∀ w : G₁.Node, G₂.kind (equiv w) = (G₁.kind w).map equiv
+
 @[ext] theorem ROBDDIso.ext {n : ℕ} {G₁ : OBDD.{u} n} {G₂ : OBDD.{v} n} {e₁ e₂ : ROBDDIso G₁ G₂}
     (h : e₁.equiv = e₂.equiv) : e₁ = e₂ := by cases e₁; cases e₂; congr
+
 /-- Reflexive identity isomorphism of an `OBDD`. -/
 def ROBDDIso.refl {n : ℕ} (G : OBDD.{u} n) : ROBDDIso G G :=
   ⟨Equiv.refl G.Node, rfl, fun _ ↦ by simp⟩
+
 /-- Inverse of an `OBDD` DAG isomorphism. -/
 def ROBDDIso.symm {n : ℕ} {G₁ : OBDD.{u} n} {G₂ : OBDD.{v} n} (e : ROBDDIso G₁ G₂) :
     ROBDDIso G₂ G₁ where
@@ -1012,6 +1084,7 @@ def ROBDDIso.symm {n : ℕ} {G₁ : OBDD.{u} n} {G₂ : OBDD.{v} n} (e : ROBDDIs
   map_kind w' := by
     have hk := e.map_kind (e.equiv.symm w'); rw [Equiv.apply_symm_apply] at hk
     cases h : G₁.kind (e.equiv.symm w') <;> rw [h] at hk <;> [rw [hk]; (rw [hk]; simp)]; rfl
+
 /-- Composition of two `OBDD` DAG isomorphisms. -/
 def ROBDDIso.trans {n : ℕ} {G₁ : OBDD.{u} n} {G₂ : OBDD.{v} n} {G₃ : OBDD.{w} n}
     (e₁ : ROBDDIso G₁ G₂) (e₂ : ROBDDIso G₂ G₃) : ROBDDIso G₁ G₃ :=
@@ -1028,10 +1101,12 @@ private lemma evalFrom_iso {n : ℕ} {G₁ : OBDD.{u} n} {G₂ : OBDD.{v} n}
     rw [G₂.evalFrom_branch (by rw [e.map_kind, hk, BDDNode.map_branch]), G₁.evalFrom_branch hk,
       evalFrom_iso e x lo, evalFrom_iso e x hi]
 termination_by nodeMeasure G₁ w
+
 /-- Isomorphic `OBDD`s evaluate to the exact same Boolean function. -/
 theorem ROBDDIso.eval_eq {n : ℕ} {G₁ : OBDD.{u} n} {G₂ : OBDD.{v} n} (e : ROBDDIso G₁ G₂) :
     G₁.eval = G₂.eval := by
   ext x; rw [OBDD.eval_def, OBDD.eval_def, ← e.map_root]; exact (evalFrom_iso e x G₁.root).symm
+
 /-- Every `ROBDDIso` out of a reachable `OBDD` is uniquely determined on `Node`. -/
 theorem robdd_iso_unique {n : ℕ} {G₁ : OBDD.{u} n} {G₂ : OBDD.{v} n}
     (hR : G₁.IsReachable) (e₁ e₂ : ROBDDIso G₁ G₂) : e₁.equiv = e₂.equiv := by
@@ -1050,11 +1125,14 @@ private def toADDFrom {n : ℕ} (G : OBDD.{u} n) (w : G.Node) : BoolADD n :=
   | .terminal val => .leaf val | .branch v lo hi => .branch v (toADDFrom G lo) (toADDFrom G hi)
 termination_by nodeMeasure G w
 decreasing_by all_goals first | exact nodeMeasure_hi_lt G _hk | exact nodeMeasure_lo_lt G _hk
+
 private lemma toADDFrom_terminal {n : ℕ} (G : OBDD.{u} n) {w : G.Node} {val : Bool}
     (hk : G.kind w = .terminal val) : toADDFrom G w = .leaf val := by rw [toADDFrom, hk]
+
 private lemma toADDFrom_branch {n : ℕ} (G : OBDD.{u} n) {w : G.Node} {v : Fin n} {lo hi : G.Node}
     (hk : G.kind w = .branch v lo hi) :
     toADDFrom G w = .branch v (toADDFrom G lo) (toADDFrom G hi) := by rw [toADDFrom, hk]
+
 private lemma eval_toADDFrom {n : ℕ} (G : OBDD.{u} n) (w : G.Node) (x : Fin n → Bool) :
     (toADDFrom G w).eval x = G.evalFrom w x := by
   rcases hk : G.kind w with val | ⟨var, lo, hi⟩
@@ -1063,6 +1141,7 @@ private lemma eval_toADDFrom {n : ℕ} (G : OBDD.{u} n) (w : G.Node) (x : Fin n 
     rw [toADDFrom_branch G hk, G.evalFrom_branch hk, eval_branch, eval_toADDFrom G lo x,
       eval_toADDFrom G hi x]
 termination_by nodeMeasure G w
+
 private lemma isOrdered_toADDFrom_and_gt {n : ℕ} (G : OBDD.{u} n) (w : G.Node) :
     (toADDFrom G w).IsOrdered ∧ (∀ u : Fin n,
       (∀ v lo hi, G.kind w = .branch v lo hi → u < v) → (toADDFrom G w).AllVarsGt u) := by
@@ -1075,6 +1154,7 @@ private lemma isOrdered_toADDFrom_and_gt {n : ℕ} (G : OBDD.{u} n) (w : G.Node)
     rw [toADDFrom_branch G hk]; exact ⟨by simp [hlo, hhi, ilo.1, ihi.1], fun u hu ↦ by
       have huv := hu var lo hi rfl; simp [huv, hlo.mono huv, hhi.mono huv]⟩
 termination_by nodeMeasure G w
+
 private lemma toADDFrom_injective_aux {n : ℕ} (G : OBDD.{u} n) (hinj : Function.Injective G.kind)
     (w₁ w₂ : G.Node) : toADDFrom G w₁ = toADDFrom G w₂ → w₁ = w₂ := by
   intro heq; rcases hk₁ : G.kind w₁ with v₁ | ⟨v₁, lo₁, hi₁⟩ <;>
@@ -1089,6 +1169,7 @@ private lemma toADDFrom_injective_aux {n : ℕ} (G : OBDD.{u} n) (hinj : Functio
     cases toADDFrom_injective_aux G hinj lo₁ lo₂ hlo
     cases toADDFrom_injective_aux G hinj hi₁ hi₂ hhi; exact hinj (hk₁.trans hk₂.symm)
 termination_by nodeMeasure G w₁ + nodeMeasure G w₂
+
 private lemma isReduced_toADDFrom {n : ℕ} {G : OBDD.{u} n} (hRed : G.IsReduced) (w : G.Node) :
     (toADDFrom G w).IsReduced := by
   rcases hk : G.kind w with val | ⟨var, lo, hi⟩
@@ -1100,6 +1181,7 @@ private lemma isReduced_toADDFrom {n : ℕ} {G : OBDD.{u} n} (hRed : G.IsReduced
     exact ⟨fun heq ↦ hRed.1 w var lo hi hk (toADDFrom_injective_aux G hRed.2 _ _ heq),
       hord.1, hord.2.1, isReduced_toADDFrom hRed lo, isReduced_toADDFrom hRed hi⟩
 termination_by nodeMeasure G w
+
 private lemma subdiagrams_trans {V α : Type*} [DecidableEq V] [DecidableEq α]
     {A B C : AlgebraicDecisionDiagram V α} (hAB : A ∈ B.subdiagrams) (hBC : B ∈ C.subdiagrams) :
     A ∈ C.subdiagrams := by
@@ -1110,14 +1192,17 @@ private lemma subdiagrams_trans {V α : Type*} [DecidableEq V] [DecidableEq α]
     rcases hBC with rfl | hlo | hhi <;>
       [exact hAB; exact Finset.mem_insert_of_mem (Finset.mem_union_left _ (ih_lo hlo));
        exact Finset.mem_insert_of_mem (Finset.mem_union_right _ (ih_hi hhi))]
+
 private lemma subdiagrams_mem_lo {V α : Type*} [DecidableEq V] [DecidableEq α] {v : V}
     {lo hi D : AlgebraicDecisionDiagram V α} (h : .branch v lo hi ∈ D.subdiagrams) :
     lo ∈ D.subdiagrams := subdiagrams_trans ((subdiagrams_branch v lo hi).symm ▸
   Finset.mem_insert_of_mem (Finset.mem_union_left _ lo.self_mem_subdiagrams)) h
+
 private lemma subdiagrams_mem_hi {V α : Type*} [DecidableEq V] [DecidableEq α] {v : V}
     {lo hi D : AlgebraicDecisionDiagram V α} (h : .branch v lo hi ∈ D.subdiagrams) :
     hi ∈ D.subdiagrams := subdiagrams_trans ((subdiagrams_branch v lo hi).symm ▸
   Finset.mem_insert_of_mem (Finset.mem_union_right _ hi.self_mem_subdiagrams)) h
+
 private lemma toADDFrom_mem_subdiagrams {n : ℕ} {G : OBDD.{u} n}
     (hR : G.IsReachable) (w : G.Node) : toADDFrom G w ∈ (toADDFrom G G.root).subdiagrams := by
   suffices h : ∀ u : G.Node, G.Reachable u →
@@ -1126,6 +1211,7 @@ private lemma toADDFrom_mem_subdiagrams {n : ℕ} {G : OBDD.{u} n}
   | root => exact (toADDFrom G G.root).self_mem_subdiagrams
   | @lo u' _ _ _ _ hk ih => rw [toADDFrom_branch G hk] at ih; exact subdiagrams_mem_lo ih
   | @hi u' _ _ _ _ hk ih => rw [toADDFrom_branch G hk] at ih; exact subdiagrams_mem_hi ih
+
 private lemma mem_subdiagrams_exists_toADDFrom {n : ℕ} (G : OBDD.{u} n) :
     ∀ D' : BoolADD n, (∃ w : G.Node, toADDFrom G w = D') →
       ∀ A ∈ D'.subdiagrams, ∃ w : G.Node, toADDFrom G w = A
@@ -1140,6 +1226,7 @@ private lemma mem_subdiagrams_exists_toADDFrom {n : ℕ} (G : OBDD.{u} n) :
         [exact ⟨w, by rw [toADDFrom_branch G hk, hv, hlo, hhi]⟩;
          exact mem_subdiagrams_exists_toADDFrom G loD ⟨lo, hlo⟩ A hlo';
          exact mem_subdiagrams_exists_toADDFrom G hiD ⟨hi, hhi⟩ A hhi']
+
 private noncomputable def toSubdiagramEquiv {n : ℕ} {G : OBDD.{u} n}
     (hR : G.IsReachable) (hRed : G.IsReduced) :
     G.Node ≃ { A : BoolADD n // A ∈ (toADDFrom G G.root).subdiagrams } :=
@@ -1185,6 +1272,7 @@ private def rawTreeOfFun {n : ℕ} (f : (Fin n → Bool) → Bool) :
   | r + 1, hr, a => .branch ⟨n - (r + 1), by omega⟩
       (rawTreeOfFun f r (by omega) (Function.update a ⟨n - (r + 1), by omega⟩ false))
       (rawTreeOfFun f r (by omega) (Function.update a ⟨n - (r + 1), by omega⟩ true))
+
 private lemma eval_rawTreeOfFun {n : ℕ} (f : (Fin n → Bool) → Bool) :
     ∀ (k : ℕ) (hk : k ≤ n) (a b : Fin n → Bool),
       (rawTreeOfFun f k hk a).eval b = f (fun i ↦ if i.val < n - k then a i else b i)
@@ -1199,6 +1287,7 @@ private lemma eval_rawTreeOfFun {n : ℕ} (f : (Fin n → Bool) → Bool) :
          (rw [show i = ⟨n - (r + 1), by omega⟩ from Fin.ext (by dsimp only; omega),
             Function.update_self]; first | exact hb.symm | exact (Bool.eq_false_iff.mpr hb).symm);
          omega; rfl])
+
 private lemma isReduced_of_mem_subdiagrams {V α : Type*} [DecidableEq V] [DecidableEq α] [LT V]
     {D : AlgebraicDecisionDiagram V α} (hD : D.IsReduced) :
     ∀ {A : AlgebraicDecisionDiagram V α}, A ∈ D.subdiagrams → A.IsReduced := by
@@ -1208,6 +1297,7 @@ private lemma isReduced_of_mem_subdiagrams {V α : Type*} [DecidableEq V] [Decid
     intro A hA; rw [subdiagrams_branch, Finset.mem_insert, Finset.mem_union] at hA
     rcases (isReduced_branch v lo hi).mp hD with ⟨_, _, _, hlo, hhi⟩
     rcases hA with rfl | hAlo | hAhi <;> [exact hD; exact ih_lo hlo hAlo; exact ih_hi hhi hAhi]
+
 private def obddOfReducedADD {n : ℕ} (D : BoolADD n) (hD : D.IsReduced) : OBDD.{0} n where
   Node := { A : BoolADD n // A ∈ D.subdiagrams }; root := ⟨D, D.self_mem_subdiagrams⟩
   kind A := match hA : A.1 with
@@ -1226,6 +1316,7 @@ private def obddOfReducedADD {n : ℕ} (D : BoolADD n) (hD : D.IsReduced) : OBDD
           injection hk' with hv'; subst hv'; exact ((allVarsGt_branch v₀ _ _ _).mp hgl).1
       · rw [← hhi] at hk'; cases hi₀ with | leaf _ => simp at hk' | branch _ _ _ =>
           injection hk' with hv'; subst hv'; exact ((allVarsGt_branch v₀ _ _ _).mp hgh).1
+
 private lemma isReachable_obddOfReducedADD {n : ℕ} (D : BoolADD n) (hD : D.IsReduced) :
     (obddOfReducedADD D hD).IsReachable := by
   intro ⟨A, hA⟩
@@ -1241,6 +1332,7 @@ private lemma isReachable_obddOfReducedADD {n : ℕ} (D : BoolADD n) (hD : D.IsR
     rcases hXB with rfl | h | h <;> [exact hR;
       exact ih_lo (subdiagrams_mem_lo hB) (.lo hR hk) X hX h;
       exact ih_hi (subdiagrams_mem_hi hB) (.hi hR hk) X hX h]
+
 private lemma isReduced_obddOfReducedADD {n : ℕ} (D : BoolADD n) (hD : D.IsReduced) :
     (obddOfReducedADD D hD).IsReduced := by
   refine ⟨?_, ?_⟩
@@ -1255,6 +1347,7 @@ private lemma isReduced_obddOfReducedADD {n : ℕ} (D : BoolADD n) (hD : D.IsRed
         BDDNode.branch.injEq, Subtype.mk.injEq] at hk
     · subst hk; rfl
     · rcases hk with ⟨rfl, rfl, rfl⟩; rfl
+
 private lemma evalFrom_obddOfReducedADD {n : ℕ} (D : BoolADD n) (hD : D.IsReduced)
     (x : Fin n → Bool) : ∀ (A : BoolADD n) (hA : A ∈ D.subdiagrams),
       (obddOfReducedADD D hD).evalFrom ⟨A, hA⟩ x = A.eval x
@@ -1269,20 +1362,25 @@ private lemma evalFrom_obddOfReducedADD {n : ℕ} (D : BoolADD n) (hD : D.IsRedu
 /-- Canonical reduced ordered binary decision diagram representing `f : (Fin n → Bool) → Bool`. -/
 def buildROBDD {n : ℕ} (f : (Fin n → Bool) → Bool) : OBDD.{0} n :=
   obddOfReducedADD (rawTreeOfFun f n le_rfl (fun _ ↦ false)).reduce (isReduced_reduce _)
+
 /-- Canonical `buildROBDD f` has all nodes reachable from the root. -/
 theorem isReachable_buildROBDD {n : ℕ} (f : (Fin n → Bool) → Bool) :
     (buildROBDD f).IsReachable := isReachable_obddOfReducedADD _ _
+
 /-- Canonical `buildROBDD f` satisfies the reducedness invariant. -/
 theorem isReduced_buildROBDD {n : ℕ} (f : (Fin n → Bool) → Bool) :
     (buildROBDD f).IsReduced := isReduced_obddOfReducedADD _ _
+
 @[simp] theorem eval_buildROBDD_apply {n : ℕ} (f : (Fin n → Bool) → Bool) (x : Fin n → Bool) :
     (buildROBDD f).eval x = f x := by
   change (obddOfReducedADD (rawTreeOfFun f n le_rfl (fun _ ↦ false)).reduce _).evalFrom
     ⟨(rawTreeOfFun f n le_rfl (fun _ ↦ false)).reduce, _⟩ x = f x
   rw [evalFrom_obddOfReducedADD, eval_reduce, eval_rawTreeOfFun f n le_rfl (fun _ ↦ false) x,
     Nat.sub_self]; simp
+
 @[simp] theorem eval_buildROBDD {n : ℕ} (f : (Fin n → Bool) → Bool) :
     (buildROBDD f).eval = f := funext (eval_buildROBDD_apply f)
+
 /-- Every Boolean function `f : (Fin n → Bool) → Bool` admits a reachable, reduced `OBDD`
 representation. -/
 theorem exists_robdd_representing {n : ℕ} (f : (Fin n → Bool) → Bool) :
@@ -1296,13 +1394,16 @@ section Witnesses
 theorem zhegalkinCoeff_andOp (S : Finset (Fin 2)) :
     zhegalkinCoeff andOp S = decide (S = Finset.univ) :=
   (by decide : ∀ T : Finset (Fin 2), zhegalkinCoeff andOp T = decide (T = Finset.univ)) S
+
 /-- Concrete Zhegalkin ANF witness for `xorOp`: `zhegalkinCoeff xorOp S = decide (S.card = 1)`. -/
 theorem zhegalkinCoeff_xorOp (S : Finset (Fin 2)) :
     zhegalkinCoeff xorOp S = decide (S.card = 1) :=
   (by decide : ∀ T : Finset (Fin 2), zhegalkinCoeff xorOp T = decide (T.card = 1)) S
+
 /-- Witness that `xorOp` belongs to Post's affine clone $L$. -/
 theorem isAffineBool_xorOp : IsAffineBool xorOp := (isAffineBool_iff _).mpr fun S hS ↦ by
   rw [zhegalkinCoeff_xorOp]; exact decide_eq_false (by omega)
+
 /-- Concrete 5-node `OBDD` witness representing 2-variable `xorOp`. -/
 @[expose] def xorROBDD : OBDD.{0} 2 where
   Node := Fin 5; root := 0
@@ -1310,11 +1411,13 @@ theorem isAffineBool_xorOp : IsAffineBool xorOp := (isAffineBool_iff _).mpr fun 
        | 3 => .terminal false | 4 => .terminal true
   ordered := by intro w v lo hi hk; fin_cases w <;> dsimp only at hk <;> cases hk <;>
     (constructor <;> intro v' lo' hi' h' <;> cases h' <;> decide)
+
 /-- Every node in `xorROBDD` is reachable from the root. -/
 theorem isReachable_xorROBDD : xorROBDD.IsReachable := by
   intro w; change Fin 5 at w; fin_cases w <;>
     first | exact .root | exact .lo .root rfl | exact .hi .root rfl |
       exact .lo (.lo .root rfl) rfl | exact .hi (.lo .root rfl) rfl
+
 /-- `xorROBDD` is reduced (no redundant tests and injective node labels). -/
 theorem isReduced_xorROBDD : xorROBDD.IsReduced := by
   refine ⟨fun w v lo hi hk heq ↦ ?_, fun w₁ w₂ hk ↦ ?_⟩
@@ -1322,6 +1425,7 @@ theorem isReduced_xorROBDD : xorROBDD.IsReduced := by
       exact absurd (Fin.ext_iff.mp heq) (by decide)
   · change Fin 5 at w₁ w₂; fin_cases w₁ <;> fin_cases w₂ <;> first | rfl |
       (dsimp only [xorROBDD] at hk; simp [Fin.ext_iff] at hk)
+
 /-- `xorROBDD` evaluates to binary `xorOp`. -/
 theorem eval_xorROBDD : xorROBDD.eval = xorOp := by
   have hk0 : xorROBDD.kind xorROBDD.root = (.branch 0 1 2 : BDDNode 2 (Fin 5)) := rfl
@@ -1332,14 +1436,17 @@ theorem eval_xorROBDD : xorROBDD.eval = xorOp := by
     xorROBDD.evalFrom_terminal (rfl : xorROBDD.kind (3 : Fin 5) = .terminal false),
     xorROBDD.evalFrom_terminal (rfl : xorROBDD.kind (4 : Fin 5) = .terminal true), xorOp_apply]
   cases x 0 <;> cases x 1 <;> rfl
+
 /-- Canonical isomorphism between `xorROBDD` and `buildROBDD xorOp`. -/
 theorem nonempty_robddIso_xorROBDD_buildROBDD : Nonempty (ROBDDIso xorROBDD (buildROBDD xorOp)) :=
   ((robdd_bryantCanonical_uniqueUpToIso isReachable_xorROBDD isReduced_xorROBDD
     (isReachable_buildROBDD xorOp) (isReduced_buildROBDD xorOp)).1).mp
     (eval_xorROBDD.trans (eval_buildROBDD xorOp).symm)
+
 /-- Minimal 1-node `OBDD` for the constant-`false` unary function. -/
 @[expose] def constFalseOBDDMinimal : OBDD.{0} 1 where
   Node := Fin 1; root := 0; kind _ := .terminal false; ordered _ _ _ _ hk := by cases hk
+
 /-- Non-reduced 2-node `OBDD` for the constant-`false` unary function with `branch 0 1 1`. -/
 @[expose] def constFalseOBDDRedundant : OBDD.{0} 1 where
   Node := Fin 2; root := 0; kind w := if w = 0 then .branch 0 1 1 else .terminal false
@@ -1348,6 +1455,7 @@ theorem nonempty_robddIso_xorROBDD_buildROBDD : Nonempty (ROBDDIso xorROBDD (bui
       Fin.reduceFinMk, one_ne_zero, BDDNode.branch.injEq, reduceCtorEq] at hk
     rcases hk with ⟨rfl, rfl, rfl⟩
     exact ⟨fun v' lo' hi' h' ↦ by simp at h', fun v' lo' hi' h' ↦ by simp at h'⟩
+
 /-- Concrete witness showing that dropping `IsReduced` breaks Bryant canonical uniqueness. -/
 theorem nonReduced_obdd_breaks_uniqueness :
     constFalseOBDDMinimal.IsReachable ∧ constFalseOBDDRedundant.IsReachable ∧

@@ -124,11 +124,13 @@ def scalarAdjointLinearMap (ρ₀ : G →* GeneralLinearGroup n k) :
     · subst hij
       simp
     · simp [hij]
+
 /-- Underlying matrix of `scalarAdjointLinearMap ρ₀ c` is `Matrix.scalar n c`. -/
 @[scoped simp] theorem toMatrix_scalarAdjointLinearMap_apply (ρ₀ : G →* GeneralLinearGroup n k)
     (c : k) :
     ((scalarAdjointLinearMap ρ₀ c).1 : GaloisDeformation.AdjointModule ρ₀).toMatrix =
       Matrix.scalar n c := rfl
+
 /-- When `n` is nonempty, `scalarAdjointLinearMap ρ₀` is injective. -/
 theorem scalarAdjointLinearMap_injective [Nonempty n] (ρ₀ : G →* GeneralLinearGroup n k) :
     Function.Injective (scalarAdjointLinearMap ρ₀) := by
@@ -138,6 +140,7 @@ theorem scalarAdjointLinearMap_injective [Nonempty n] (ρ₀ : G →* GeneralLin
     (fun x : invariantsSubmodule k G (GaloisDeformation.AdjointModule ρ₀) ↦ x.1.toMatrix i₀ i₀) h
   simpa only [toMatrix_scalarAdjointLinearMap_apply, Matrix.scalar_apply,
     Matrix.diagonal_apply_eq] using hij
+
 /-- `scalarAdjointLinearMap ρ₀` is surjective iff `GaloisDeformation.HasScalarCentralizer ρ₀`. -/
 theorem surjective_scalarAdjointLinearMap_iff {ρ₀ : G →* GeneralLinearGroup n k} :
     Function.Surjective (scalarAdjointLinearMap ρ₀) ↔
@@ -149,6 +152,7 @@ theorem surjective_scalarAdjointLinearMap_iff {ρ₀ : G →* GeneralLinearGroup
     exact ⟨c, (congrArg (fun y ↦ y.1.toMatrix) hc).symm⟩
   · obtain ⟨c, hc⟩ := hcent x.1.toMatrix (mem_invariants_adjointModule_iff.mp x.2)
     exact ⟨c, Subtype.ext (GaloisDeformation.AdjointModule.ext hc.symm)⟩
+
 /-- Under `[Nonempty n]` and `HasScalarCentralizer ρ₀`, `scalarAdjointLinearMap ρ₀` upgrades to a
 canonical $k$-linear isomorphism `k ≃ₗ[k] invariantsSubmodule k G (AdjointModule ρ₀)`. -/
 noncomputable def invariantsAdjointLinearEquivOfHasScalarCentralizer [Nonempty n]
@@ -156,21 +160,25 @@ noncomputable def invariantsAdjointLinearEquivOfHasScalarCentralizer [Nonempty n
     k ≃ₗ[k] invariantsSubmodule k G (GaloisDeformation.AdjointModule ρ₀) :=
   LinearEquiv.ofBijective (scalarAdjointLinearMap ρ₀)
     ⟨scalarAdjointLinearMap_injective ρ₀, surjective_scalarAdjointLinearMap_iff.mpr hcent⟩
+
 /-- Forward evaluation of `invariantsAdjointLinearEquivOfHasScalarCentralizer`. -/
 @[simp] theorem invariantsAdjointLinearEquivOfHasScalarCentralizer_apply [Nonempty n]
     {ρ₀ : G →* GeneralLinearGroup n k} (hcent : GaloisDeformation.HasScalarCentralizer ρ₀) (c : k) :
     invariantsAdjointLinearEquivOfHasScalarCentralizer hcent c = scalarAdjointLinearMap ρ₀ c := rfl
+
 /-- When `n` is nonempty, $(\mathrm{ad}\,\rho_0)^G$ has $k$-dimension at least $1$. -/
 theorem one_le_finrank_invariants_adjointModule [Nonempty n] (ρ₀ : G →* GeneralLinearGroup n k) :
     1 ≤ Module.finrank k (invariantsSubmodule k G (GaloisDeformation.AdjointModule ρ₀)) := by
   have hle := LinearMap.finrank_le_finrank_of_injective (scalarAdjointLinearMap_injective ρ₀)
   rwa [Module.finrank_self] at hle
+
 /-- Under `[Nonempty n]` and `HasScalarCentralizer ρ₀`, $\dim_k (\mathrm{ad}\,\rho_0)^G = 1$. -/
 theorem finrank_invariants_adjointModule_of_hasScalarCentralizer [Nonempty n]
     {ρ₀ : G →* GeneralLinearGroup n k} (hcent : GaloisDeformation.HasScalarCentralizer ρ₀) :
     Module.finrank k (invariantsSubmodule k G (GaloisDeformation.AdjointModule ρ₀)) = 1 :=
   (invariantsAdjointLinearEquivOfHasScalarCentralizer hcent).symm.finrank_eq.trans
     (Module.finrank_self k)
+
 /-- Over any nonempty finite index set `n`, $\dim_k (\mathrm{ad}\,\rho_0)^G = 1$ if and only if
 `GaloisDeformation.HasScalarCentralizer ρ₀` holds. -/
 theorem finrank_invariants_adjointModule_eq_one_iff [Nonempty n]
@@ -267,6 +275,7 @@ def contFramedDualLiftOfCocycle (O : Type u) [CommRing O] [Algebra O k]
         exact GeneralLinearGroup.map_fstHom_infinitesimalLiftOfCocycle_apply _ g }
   isOpen_ker := (isOpen_ker_infinitesimalLiftOfCocycle_iff ρ₀ (isAdjointCocycle_of_contZ1 z)).mpr
     (z.2.1.comp GaloisDeformation.AdjointModule.toMatrix)
+
 /-- Pointwise formula for `(contFramedDualLiftOfCocycle O ρ₀ z).hom g` in `GL_n(k[ε])`. -/
 @[scoped simp] theorem contFramedDualLiftOfCocycle_hom_apply (O : Type u) [CommRing O] [Algebra O k]
     (ρ₀ : ContinuousResidualRep G n k)
@@ -274,6 +283,7 @@ def contFramedDualLiftOfCocycle (O : Type u) [CommRing O] [Algebra O k]
     ((contFramedDualLiftOfCocycle O ρ₀ z).hom g : GeneralLinearGroup n k[ε]) =
       GeneralLinearGroup.oneAddEps (z.1 g).toMatrix *
         GeneralLinearGroup.map (TrivSqZeroExt.inlHom k k) (ρ₀.hom g) := rfl
+
 /-- At `z = 0`, `contFramedDualLiftOfCocycle O ρ₀ 0` equals the zero-section lift over `k[ε]`. -/
 @[simp] theorem contFramedDualLiftOfCocycle_zero (O : Type u) [CommRing O] [Algebra O k]
     (ρ₀ : ContinuousResidualRep G n k) :
@@ -318,12 +328,14 @@ def contCocycleOfContFramedDualLift {O : Type u} [CommRing O] [Algebra O k]
       (GeneralLinearGroup.adjointCocycleOfLift ρ₀.hom ρ.hom g),
     hlc.comp GaloisDeformation.AdjointModule.ofMatrix,
     fun g h ↦ GaloisDeformation.AdjointModule.ext (hc g h)⟩
+
 /-- Pointwise matrix evaluation of `contCocycleOfContFramedDualLift`. -/
 @[scoped simp] theorem toMatrix_contCocycleOfContFramedDualLift_apply {O : Type u} [CommRing O]
     [Algebra O k] (ρ₀ : ContinuousResidualRep G n k)
     (ρ : ContFramedLift ρ₀ (ArtinLocalAlg.dualNumbers O k)) (g : G) :
     ((contCocycleOfContFramedDualLift ρ₀ ρ).1 g).toMatrix =
       GeneralLinearGroup.adjointCocycleOfLift ρ₀.hom ρ.hom g := rfl
+
 /-- Left inverse: extracting the cocycle of `contFramedDualLiftOfCocycle O ρ₀ z` recovers `z`. -/
 @[simp] theorem contCocycleOfContFramedDualLift_contFramedDualLiftOfCocycle {O : Type u}
     [CommRing O] [Algebra O k] (ρ₀ : ContinuousResidualRep G n k)
@@ -332,6 +344,7 @@ def contCocycleOfContFramedDualLift {O : Type u} [CommRing O] [Algebra O k]
   Subtype.ext <| funext fun g ↦ GaloisDeformation.AdjointModule.ext <|
     congrFun (GeneralLinearGroup.adjointCocycleOfLift_infinitesimalLiftOfCocycle
       (isAdjointCocycle_of_contZ1 z)) g
+
 /-- Right inverse: rebuilding the lift from `contCocycleOfContFramedDualLift ρ₀ ρ` recovers `ρ`. -/
 @[simp] theorem contFramedDualLiftOfCocycle_contCocycleOfContFramedDualLift {O : Type u}
     [CommRing O] [Algebra O k] (ρ₀ : ContinuousResidualRep G n k)
@@ -450,11 +463,13 @@ noncomputable def contFramedTangentLinearEquiv (O : Type u) [CommRing O] [Algebr
   left_inv := contCocycleOfContFramedDualLift_contFramedDualLiftOfCocycle ρ₀
   right_inv v := TangentSpace.ext (contFramedDualLiftOfCocycle_contCocycleOfContFramedDualLift ρ₀
     v.val)
+
 /-- Underlying dual-number lift of `contFramedTangentLinearEquiv O ρ₀ z`. -/
 @[scoped simp] theorem contFramedTangentLinearEquiv_apply_val (O : Type u) [CommRing O]
     [Algebra O k] (ρ₀ : ContinuousResidualRep G n k)
     (z : ContZ1 k G (GaloisDeformation.AdjointModule ρ₀.hom)) :
     (contFramedTangentLinearEquiv O ρ₀ z).val = contFramedDualLiftOfCocycle O ρ₀ z := rfl
+
 /-- Underlying group homomorphism of `contFramedTangentLinearEquiv O ρ₀ z` at `g : G`. -/
 @[scoped simp] theorem contFramedTangentLinearEquiv_apply_hom (O : Type u) [CommRing O]
     [Algebra O k] (ρ₀ : ContinuousResidualRep G n k)
@@ -463,6 +478,7 @@ noncomputable def contFramedTangentLinearEquiv (O : Type u) [CommRing O] [Algebr
         ContFramedLift ρ₀ (ArtinLocalAlg.dualNumbers O k)).hom g : GeneralLinearGroup n k[ε]) =
       GeneralLinearGroup.oneAddEps (z.1 g).toMatrix *
         GeneralLinearGroup.map (TrivSqZeroExt.inlHom k k) (ρ₀.hom g) := rfl
+
 /-- Explicit `fromResidueDualNumbers` formula for `contFramedTangentLinearEquiv`. -/
 theorem contFramedTangentLinearEquiv_apply_fromResidueDualNumbers (O : Type u) [CommRing O]
     [Algebra O k] (ρ₀ : ContinuousResidualRep G n k)
@@ -483,11 +499,13 @@ theorem contFramedTangentLinearEquiv_apply_fromResidueDualNumbers (O : Type u) [
   rw [residueContFramedLift_hom_apply] at hmap
   exact (ArtinLocalAlg.fromResidueDualNumbers_hom_left_hom_apply (Λ := O) (k := k)
     ((ρ₀.hom g).val r s : (ArtinLocalAlg.residue O k).obj.left)).symm.trans hmap.symm
+
 /-- Inverse evaluation of `contFramedTangentLinearEquiv O ρ₀`. -/
 @[scoped simp] theorem contFramedTangentLinearEquiv_symm_apply (O : Type u) [CommRing O]
     [Algebra O k] (ρ₀ : ContinuousResidualRep G n k)
     (v : TauCeti.Deformation.TangentSpace (contFramedDeformationFunctor O ρ₀)) :
     (contFramedTangentLinearEquiv O ρ₀).symm v = contCocycleOfContFramedDualLift ρ₀ v.val := rfl
+
 /-- Pointwise matrix evaluation of `(contFramedTangentLinearEquiv O ρ₀).symm`. -/
 theorem toMatrix_contFramedTangentLinearEquiv_symm_apply (O : Type u) [CommRing O]
     [Algebra O k] (ρ₀ : ContinuousResidualRep G n k)
@@ -519,6 +537,7 @@ def dualOneAddEpsKer (O : Type u) [CommRing O] [Algebra O k] (X : Matrix n n k) 
       (GeneralLinearGroup.oneAddEps X) = 1
     rw [dualNumbers_augmentation_toRingHom_eq (O := O)]
     exact GeneralLinearGroup.map_fstHom_oneAddEps X⟩
+
 /-- Underlying element of `GL_n(k[ε])` for `dualOneAddEpsKer O X` is `oneAddEps X`. -/
 @[scoped simp] theorem coe_dualOneAddEpsKer (O : Type u) [CommRing O] [Algebra O k]
     (X : Matrix n n k) :
@@ -544,6 +563,7 @@ def dualOneAddEpsKerEquiv (O : Type u) [CommRing O] [Algebra O k] :
         GaloisDeformation.mem_kerAugmentationGL_iff_map.mp u.2
       rwa [dualNumbers_augmentation_toRingHom_eq (O := O)] at hm
     exact (GeneralLinearGroup.eq_oneAddEps_map_snd_of_map_fstHom_eq_one hu).symm
+
 /-- Forward evaluation of `dualOneAddEpsKerEquiv O`. -/
 @[simp] theorem dualOneAddEpsKerEquiv_apply (O : Type u) [CommRing O] [Algebra O k]
     (X : Matrix n n k) : dualOneAddEpsKerEquiv O X = dualOneAddEpsKer O X := rfl
@@ -612,6 +632,7 @@ theorem areContStrictlyEquivalent_contFramedDualLiftOfCocycle_iff (O : Type u) [
     refine congrArg (contFramedDualLiftOfCocycle O ρ₀) ?_
     have hm_neg : (⟨-m.toMatrix⟩ : GaloisDeformation.AdjointModule ρ₀.hom) = -m := rfl
     rw [hm_neg, map_neg, sub_neg_eq_add, hm, add_sub_cancel]
+
 /-- Strict equivalence characterization on `contFramedTangentLinearEquiv`. -/
 theorem areContStrictlyEquivalent_contFramedTangent_iff (O : Type u) [CommRing O] [Algebra O k]
     (ρ₀ : ContinuousResidualRep G n k)
@@ -626,6 +647,7 @@ theorem surjective_schlessingerDifferential_toContDeformation (O : Type u) [Comm
     [Algebra O k] (ρ₀ : ContinuousResidualRep G n k) :
     Function.Surjective (schlessingerDifferential (toContDeformationNatTrans O ρ₀)) :=
   surjective_schlessingerDifferential_of_isFormallySmoothNatTrans (toContDeformationNatTrans O ρ₀)
+
 /-- Kernel of `schlessingerDifferential (toContDeformationNatTrans O ρ₀)` precomposed with
 `contFramedTangentLinearEquiv`. -/
 theorem ker_toContDeformation_comp_contFramedTangent (O : Type u) [CommRing O] [Algebra O k]
@@ -644,6 +666,7 @@ theorem ker_toContDeformation_comp_contFramedTangent (O : Type u) [CommRing O] [
     z ∈ contOneCoboundarySubmodule k G (GaloisDeformation.AdjointModule ρ₀.hom)
   rw [ContDeformation.mk_eq_mk_iff, areContStrictlyEquivalent_contFramedDualLiftOfCocycle_iff,
     sub_zero]
+
 /-- The kernel of `schlessingerDifferential (toContDeformationNatTrans O ρ₀)` is the image of
 $B^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho})$ under `contFramedTangentLinearEquiv`. -/
 theorem ker_schlessingerDifferential_toContDeformation (O : Type u) [CommRing O] [Algebra O k]
@@ -676,6 +699,7 @@ noncomputable def contDeformationTangentLinearEquiv (O : Type u) [CommRing O] [A
       (contFramedTangentLinearEquiv O ρ₀).toLinearMap).quotKerEquivOfSurjective
       ((surjective_schlessingerDifferential_toContDeformation O ρ₀).comp
         (contFramedTangentLinearEquiv O ρ₀).surjective))
+
 /-- Evaluation of `contDeformationTangentLinearEquiv O ρ₀` on a cocycle class `contH1Mk ... z`. -/
 @[simp] theorem contDeformationTangentLinearEquiv_mk (O : Type u) [CommRing O] [Algebra O k]
     (ρ₀ : ContinuousResidualRep G n k)
@@ -684,6 +708,7 @@ noncomputable def contDeformationTangentLinearEquiv (O : Type u) [CommRing O] [A
         (contH1Mk k G (GaloisDeformation.AdjointModule ρ₀.hom) z) =
       schlessingerDifferential (toContDeformationNatTrans O ρ₀)
         (contFramedTangentLinearEquiv O ρ₀ z) := rfl
+
 /-- Underlying `ContDeformation` value of `contDeformationTangentLinearEquiv O ρ₀` on `[z]`. -/
 theorem contDeformationTangentLinearEquiv_mk_val (O : Type u) [CommRing O] [Algebra O k]
     (ρ₀ : ContinuousResidualRep G n k)
@@ -691,6 +716,7 @@ theorem contDeformationTangentLinearEquiv_mk_val (O : Type u) [CommRing O] [Alge
     (contDeformationTangentLinearEquiv O ρ₀
         (contH1Mk k G (GaloisDeformation.AdjointModule ρ₀.hom) z)).val =
       ContDeformation.mk (contFramedDualLiftOfCocycle O ρ₀ z) := rfl
+
 /-- Commutative square intertwining `contH1Mk` and
 `schlessingerDifferential (toContDeformationNatTrans O ρ₀)`. -/
 theorem contDeformationTangentLinearEquiv_comp_contH1Mk (O : Type u) [CommRing O] [Algebra O k]
@@ -700,6 +726,7 @@ theorem contDeformationTangentLinearEquiv_comp_contH1Mk (O : Type u) [CommRing O
       (schlessingerDifferential (toContDeformationNatTrans O ρ₀)).comp
         (contFramedTangentLinearEquiv O ρ₀).toLinearMap :=
   LinearMap.ext fun _ ↦ rfl
+
 /-- Inverse evaluation of `contDeformationTangentLinearEquiv O ρ₀` on `⟨ContDeformation.mk ρ⟩`. -/
 @[scoped simp] theorem contDeformationTangentLinearEquiv_symm_mk (O : Type u) [CommRing O]
     [Algebra O k] (ρ₀ : ContinuousResidualRep G n k)
@@ -746,6 +773,7 @@ theorem finrank_tangentSpace_contFramedDeformationFunctor (O : Type u) [CommRing
     Module.finrank k (TauCeti.Deformation.TangentSpace (contFramedDeformationFunctor O ρ₀)) =
       Module.finrank k (ContZ1 k G (GaloisDeformation.AdjointModule ρ₀.hom)) :=
   (contFramedTangentLinearEquiv O ρ₀).symm.finrank_eq
+
 /-- Unconditional unframed tangent dimension identity:
 $\dim_k t_{D_{\bar{\rho}}} = \dim_k H^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho})$. -/
 theorem finrank_tangentSpace_contDeformationFunctor (O : Type u) [CommRing O] [Algebra O k]
@@ -764,6 +792,7 @@ theorem hasSchlessingerH3_contFramedDeformationFunctor_iff (O : Type u) [CommRin
       have hfin := h.finite_tangentSpace
       exact Module.Finite.equiv (contFramedTangentLinearEquiv O ρ₀).symm,
     fun _ ↦ { finite_tangentSpace := Module.Finite.equiv (contFramedTangentLinearEquiv O ρ₀) }⟩
+
 /-- `HasSchlessingerH3 (contDeformationFunctor O ρ₀)` holds iff
 $H^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho})$ is finite-dimensional over $k$. -/
 theorem hasSchlessingerH3_contDeformationFunctor_iff (O : Type u) [CommRing O] [Algebra O k]
@@ -774,6 +803,7 @@ theorem hasSchlessingerH3_contDeformationFunctor_iff (O : Type u) [CommRing O] [
       have hfin := h.finite_tangentSpace
       exact Module.Finite.equiv (contDeformationTangentLinearEquiv O ρ₀).symm,
     fun _ ↦ { finite_tangentSpace := Module.Finite.equiv (contDeformationTangentLinearEquiv O ρ₀) }⟩
+
 /-- Because $B^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho})$ is always finite-dimensional over $k$,
 `contFramedDeformationFunctor O ρ₀` satisfies $(\mathrm{H}_3)$ iff `contDeformationFunctor O ρ₀`
 satisfies $(\mathrm{H}_3)$. -/
@@ -806,6 +836,7 @@ theorem finrank_tangentSpace_contFramed_add_invariants_of_finite (O : Type u) [C
     finrank_tangentSpace_contDeformationFunctor,
     finrank_contZ1_add_finrank_invariants k G (GaloisDeformation.AdjointModule ρ₀.hom),
     finrank_adjointModule ρ₀.hom]
+
 /-- Whenever $Z^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho})$ is finite-dimensional over $k$, `n`
 is nonempty, and `HasScalarCentralizer ρ₀.hom` holds,
 $\dim_k Z^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho}) =
@@ -822,6 +853,7 @@ theorem finrank_contZ1_adjointModule_of_hasScalarCentralizer [Nonempty n]
     finrank_adjointModule ρ₀.hom] at hsum
   have hcard_sq : 1 ≤ Fintype.card n ^ 2 := Nat.one_le_pow 2 (Fintype.card n) Fintype.card_pos
   omega
+
 /-- Whenever $Z^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho})$ is finite-dimensional over $k$, `n`
 is nonempty, and `HasScalarCentralizer ρ₀.hom` holds,
 $\dim_k t_{D^\square_{\bar{\rho}}} = \dim_k t_{D_{\bar{\rho}}} + (|n|^2 - 1)$. -/
@@ -848,11 +880,13 @@ theorem moduleFinite_tangentSpace_contFramedDeformationFunctor
   have hfinZ : Module.Finite k (ContZ1 k G (GaloisDeformation.AdjointModule ρ₀.hom)) :=
     moduleFinite_contZ1_adjointModule_of_satisfiesMazurPhiP p hPhi ρ₀.isOpen_ker
   exact Module.Finite.equiv (contFramedTangentLinearEquiv O ρ₀)
+
 /-- **Mazur's $\Phi_p$ Condition $(\mathrm{H}_3)$ for `contFramedDeformationFunctor`**. -/
 theorem hasSchlessingerH3_contFramedDeformationFunctor
     (hPhi : GaloisDeformation.SatisfiesMazurPhiP p G) :
     TauCeti.Deformation.HasSchlessingerH3 (contFramedDeformationFunctor O ρ₀) where
   finite_tangentSpace := moduleFinite_tangentSpace_contFramedDeformationFunctor O ρ₀ p hPhi
+
 /-- **Mazur's $\Phi_p$ finite-dimensionality for `contDeformationFunctor`**. -/
 theorem moduleFinite_tangentSpace_contDeformationFunctor
     (hPhi : GaloisDeformation.SatisfiesMazurPhiP p G) :
@@ -860,11 +894,13 @@ theorem moduleFinite_tangentSpace_contDeformationFunctor
   have hfinH : Module.Finite k (ContH1 k G (GaloisDeformation.AdjointModule ρ₀.hom)) :=
     moduleFinite_contH1_adjointModule_of_satisfiesMazurPhiP p hPhi ρ₀.isOpen_ker
   exact Module.Finite.equiv (contDeformationTangentLinearEquiv O ρ₀)
+
 /-- **Mazur's $\Phi_p$ Condition $(\mathrm{H}_3)$ for `contDeformationFunctor`**. -/
 theorem hasSchlessingerH3_contDeformationFunctor
     (hPhi : GaloisDeformation.SatisfiesMazurPhiP p G) :
     TauCeti.Deformation.HasSchlessingerH3 (contDeformationFunctor O ρ₀) where
   finite_tangentSpace := moduleFinite_tangentSpace_contDeformationFunctor O ρ₀ p hPhi
+
 /-- **Mazur's $\Phi_p$ tangent-invariants dimension identity**:
 $\dim_k t_{D^\square_{\bar{\rho}}} + \dim_k (\mathrm{ad}\,\bar{\rho})^G =
 \dim_k t_{D_{\bar{\rho}}} + |n|^2$. -/
@@ -877,6 +913,7 @@ theorem finrank_tangentSpace_contFramed_add_invariants
   have hfinZ : Module.Finite k (ContZ1 k G (GaloisDeformation.AdjointModule ρ₀.hom)) :=
     moduleFinite_contZ1_adjointModule_of_satisfiesMazurPhiP p hPhi ρ₀.isOpen_ker
   exact finrank_tangentSpace_contFramed_add_invariants_of_finite O ρ₀
+
 /-- **Mazur's relative framing dimension formula under $\Phi_p$ and scalar centralizer**:
 $\dim_k t_{D^\square_{\bar{\rho}}} = \dim_k t_{D_{\bar{\rho}}} + (|n|^2 - 1)$. -/
 theorem finrank_tangentSpace_contFramed_of_hasScalarCentralizer [Nonempty n]
@@ -915,6 +952,7 @@ theorem toFramedLift_contFramedTangentLinearEquiv_apply (O : Type u) [CommRing O
     ⟨z.1, NumberTheory.mem_oneCocycleSubmodule_iff.mpr (NumberTheory.isOneCocycle_iff.mpr z.2.2)⟩
   have hR := GaloisDeformation.framedTangentCohomologyLinearEquiv_apply_hom (Λ := O) ρ₀.hom zd g
   exact (contFramedTangentLinearEquiv_apply_hom O ρ₀ z g).trans hR.symm
+
 /-- Over a discrete topological group `G`, `contFramedTangentLinearEquiv` agrees on underlying
 dual-number lifts with `GaloisDeformation.framedTangentCohomologyLinearEquiv` composed with
 `contZ1DiscreteLinearEquiv`. -/
@@ -926,6 +964,7 @@ theorem discrete_contFramedTangentLinearEquiv_compat [DiscreteTopology G]
       (GaloisDeformation.framedTangentCohomologyLinearEquiv (Λ := O) ρ₀.hom
         (contZ1DiscreteLinearEquiv k G (GaloisDeformation.AdjointModule ρ₀.hom) z)).val :=
   toFramedLift_contFramedTangentLinearEquiv_apply O ρ₀ z
+
 /-- Over a discrete topological group `G`, `contDeformationTangentLinearEquiv` agrees on underlying
 dual-number deformations with `GaloisDeformation.deformationTangentCohomologyLinearEquiv` composed
 with `contH1DiscreteLinearEquiv`. -/
@@ -971,6 +1010,7 @@ theorem subsingleton_tangentSpace_contDeformationFunctor_of_isUnit_card
   have hsub : Subsingleton (ContH1 k G (GaloisDeformation.AdjointModule ρ₀.hom)) :=
     subsingleton_contH1_of_isUnit_card hcard
   exact (contDeformationTangentLinearEquiv O ρ₀).symm.injective.subsingleton
+
 /-- **Coprime-order tangent vanishing**: if $G$ is a finite discrete group with $|G|$ invertible in
 $k$, then $\dim_k t_{D_{\bar{\rho}}} = 0$ and `HasSchlessingerH3 (contDeformationFunctor O ρ₀)`
 holds over any residue field $k$. -/
@@ -1000,6 +1040,7 @@ theorem not_hasSchlessingerH3_contDeformationFunctor_pi_zmod (p : ℕ) [Fact p.P
           (trivialResidualRep (∀ _ : ℕ, Multiplicative (ZMod p)) (Fin 1) (ZMod p))) := by
   rw [hasSchlessingerH3_contDeformationFunctor_iff]
   exact not_moduleFinite_contH1_adjointModule_pi_zmod p
+
 /-- **$\Phi_p$ sharpness counterexample over `O = ZMod p`**: on
 $G = \prod_{i \in \mathbb{N}} \mathrm{Multiplicative}(\mathbb{Z}/p\mathbb{Z})$,
 `SatisfiesMazurPhiP p G`, `HasSchlessingerH3` for `contDeformationFunctor`, and
@@ -1023,12 +1064,14 @@ private theorem smul_trivial_adjointModule_eq_self {k G n : Type*} [Field k] [Gr
   have h1 : (trivialResidualRep G n k).hom g = 1 := rfl
   rw [GaloisDeformation.AdjointModule.smul_toMatrix, h1, inv_one, Units.val_one, Matrix.one_mul,
     Matrix.mul_one]
+
 /-- Under `trivialResidualRep G n k`, every continuous $1$-coboundary vanishes. -/
 theorem contOneCoboundary_trivialResidualRep_eq_bot (k G n : Type*) [Field k] [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] [Fintype n] [DecidableEq n] :
     contOneCoboundarySubmodule k G
       (GaloisDeformation.AdjointModule (trivialResidualRep G n k).hom) = ⊥ :=
   contOneCoboundarySubmodule_eq_bot_of_smul_eq_self smul_trivial_adjointModule_eq_self
+
 /-- On any trivial residual representation, `contH1Mk` upgrades to a $k$-linear isomorphism
 $Z^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho}_{\mathrm{triv}}) \simeq_k
 H^1_{\mathrm{cont}}(G, \mathrm{ad}\,\bar{\rho}_{\mathrm{triv}})$. -/
@@ -1101,6 +1144,7 @@ noncomputable def cyclicQuotTrivialGL1ContZ1LinearEquiv (p : ℕ) [Fact p.Prime]
       change ψ (Additive.ofMul g₀) * Multiplicative.toAdd (χ (g₀ ^ r * h ^ p)) =
         ψ (Additive.ofMul (g₀ ^ r * h ^ p))
       rw [hχ, hψ, mul_comm]
+
 /-- Explicit $\mathbb{F}_p$-linear isomorphism identifying the unframed tangent space of the
 trivial $\mathrm{GL}_1(\mathbb{F}_p)$ representation of $\mathrm{Multiplicative}\,\mathbb{Z}_p$
 with $\mathbb{F}_p$. -/
@@ -1125,6 +1169,7 @@ noncomputable def padicTrivialGL1TangentLinearEquiv (p : ℕ) [Fact p.Prime]
       exact (sub_eq_iff_eq_add.mp hy).trans (add_comm _ _))).trans
     ((contZ1EquivContH1Trivial (ZMod p) (Multiplicative ℤ_[p]) (Fin 1)).trans
       (contDeformationTangentLinearEquiv O _))
+
 /-- On $\mathrm{Multiplicative}\,\mathbb{Z}_p$, both continuous framed and unframed tangent spaces
 of `trivialResidualRep _ (Fin 1) (ZMod p)` have $\mathbb{F}_p$-dimension $1$. -/
 theorem finrank_tangentSpace_padic_trivial_gl1 (p : ℕ) [Fact p.Prime]
@@ -1141,6 +1186,7 @@ theorem finrank_tangentSpace_padic_trivial_gl1 (p : ℕ) [Fact p.Prime]
     (GaloisDeformation.satisfiesMazurPhiP_padicInt p) (hasScalarCentralizer_fin_one _)
   rw [hD, Fintype.card_fin] at hFr
   exact ⟨hD, hFr⟩
+
 /-- Explicit $\mathbb{F}_p$-linear isomorphism identifying the unframed tangent space of the
 trivial $\mathrm{GL}_1(\mathbb{F}_p)$ representation of $\mathrm{Multiplicative}(\mathbb{Z}/p)$
 with $\mathbb{F}_p$ ($d_1 = 1$ for $G = \mathbb{Z}/2\mathbb{Z}$ over $\mathbb{F}_2$). -/
@@ -1155,6 +1201,7 @@ noncomputable def zmodTrivialGL1TangentLinearEquiv (p : ℕ) [Fact p.Prime]
       rw [one_pow, mul_one, toAdd_pow, toAdd_ofAdd, nsmul_one, ZMod.natCast_zmod_val])).trans
     ((contZ1EquivContH1Trivial (ZMod p) (Multiplicative (ZMod p)) (Fin 1)).trans
       (contDeformationTangentLinearEquiv O _))
+
 /-- For $G = \mathrm{Multiplicative}(\mathbb{Z}/p\mathbb{Z})$ acting trivially on
 $\mathrm{GL}_1(\mathbb{F}_p)$, both framed and unframed tangent spaces have dimension $1$. -/
 theorem finrank_tangentSpace_zmod_trivial_gl1 (p : ℕ) [Fact p.Prime]
@@ -1172,6 +1219,7 @@ theorem finrank_tangentSpace_zmod_trivial_gl1 (p : ℕ) [Fact p.Prime]
     (hasScalarCentralizer_fin_one _)
   rw [hD, Fintype.card_fin] at hFr
   exact ⟨hD, hFr⟩
+
 /-- Rank-two positive witness on $G = \mathrm{GL}_2(\mathbb{F}_p)$ with the tautological continuous
 residual representation: `SatisfiesMazurPhiP`, `HasScalarCentralizer`, `HasSchlessingerH3`, and
 $\dim_{\mathbb{F}_p} t_{D^\square} = \dim_{\mathbb{F}_p} t_D + 3$ all hold simultaneously. -/

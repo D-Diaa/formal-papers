@@ -130,11 +130,17 @@ def equiv : InducedLie T ≃ₗ[R] V where
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem val_zero : (0 : InducedLie T).val = 0 := by rfl
+
 @[simp, grind =] theorem val_add (u v : InducedLie T) : (u + v).val = u.val + v.val := by rfl
+
 @[simp, grind =] theorem val_neg (u : InducedLie T) : (-u).val = -u.val := by rfl
+
 @[simp, grind =] theorem val_sub (u v : InducedLie T) : (u - v).val = u.val - v.val := by rfl
+
 @[simp, grind =] theorem val_smul (c : R) (u : InducedLie T) : (c • u).val = c • u.val := by rfl
+
 @[simp] theorem equiv_apply (u : InducedLie T) : equiv u = u.val := by rfl
+
 @[simp] theorem equiv_symm_apply (v : V) : (equiv (T := T)).symm v = ⟨v⟩ := by rfl
 
 section LieStructure
@@ -242,6 +248,7 @@ def id (T : V₁ →ₗ[R] A₁) : Hom T T where
   map_lie_mod' _ _ := rfl
 
 @[simp] theorem id_toLieHom (T : V₁ →ₗ[R] A₁) : (Hom.id T).toLieHom = LieHom.id := by rfl
+
 @[simp] theorem id_toLinearMap (T : V₁ →ₗ[R] A₁) : (Hom.id T).toLinearMap = LinearMap.id := by rfl
 
 /-- Composition of homomorphisms of relative Rota–Baxter Lie algebras. -/
@@ -476,7 +483,9 @@ def zero (T : V →ₗ[R] A) (S : M →ₗ[R] B) : Rep T S where
   rhoB_op' _ _ := by simp
 
 @[simp] theorem zero_rhoB (T : V →ₗ[R] A) (S : M →ₗ[R] B) : (zero T S).rhoB = 0 := by rfl
+
 @[simp] theorem zero_rhoM (T : V →ₗ[R] A) (S : M →ₗ[R] B) : (zero T S).rhoM = 0 := by rfl
+
 @[simp] theorem zero_mu (T : V →ₗ[R] A) (S : M →ₗ[R] B) : (zero T S).mu = 0 := by rfl
 
 /-- The adjoint representation of a relative Rota–Baxter Lie algebra `(A, V, T)` on itself
@@ -592,15 +601,24 @@ def toProdEquiv : SemidirectAlg rep ≃ₗ[R] A × B where
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem zero_fst : (0 : SemidirectAlg rep).fst = 0 := by rfl
+
 @[simp, grind =] theorem zero_snd : (0 : SemidirectAlg rep).snd = 0 := by rfl
+
 @[simp, grind =] theorem add_fst (u v : SemidirectAlg rep) : (u + v).fst = u.fst + v.fst := by rfl
+
 @[simp, grind =] theorem add_snd (u v : SemidirectAlg rep) : (u + v).snd = u.snd + v.snd := by rfl
+
 @[simp, grind =] theorem neg_fst (u : SemidirectAlg rep) : (-u).fst = -u.fst := by rfl
+
 @[simp, grind =] theorem neg_snd (u : SemidirectAlg rep) : (-u).snd = -u.snd := by rfl
+
 @[simp, grind =] theorem sub_fst (u v : SemidirectAlg rep) : (u - v).fst = u.fst - v.fst := by rfl
+
 @[simp, grind =] theorem sub_snd (u v : SemidirectAlg rep) : (u - v).snd = u.snd - v.snd := by rfl
+
 @[simp, grind =] theorem smul_fst (c : R) (u : SemidirectAlg rep) :
     (c • u).fst = c • u.fst := by rfl
+
 @[simp, grind =] theorem smul_snd (c : R) (u : SemidirectAlg rep) :
     (c • u).snd = c • u.snd := by rfl
 
@@ -665,15 +683,24 @@ def toProdEquiv : SemidirectMod rep ≃ₗ[R] V × M where
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem zero_fst : (0 : SemidirectMod rep).fst = 0 := by rfl
+
 @[simp, grind =] theorem zero_snd : (0 : SemidirectMod rep).snd = 0 := by rfl
+
 @[simp, grind =] theorem add_fst (u v : SemidirectMod rep) : (u + v).fst = u.fst + v.fst := by rfl
+
 @[simp, grind =] theorem add_snd (u v : SemidirectMod rep) : (u + v).snd = u.snd + v.snd := by rfl
+
 @[simp, grind =] theorem neg_fst (u : SemidirectMod rep) : (-u).fst = -u.fst := by rfl
+
 @[simp, grind =] theorem neg_snd (u : SemidirectMod rep) : (-u).snd = -u.snd := by rfl
+
 @[simp, grind =] theorem sub_fst (u v : SemidirectMod rep) : (u - v).fst = u.fst - v.fst := by rfl
+
 @[simp, grind =] theorem sub_snd (u v : SemidirectMod rep) : (u - v).snd = u.snd - v.snd := by rfl
+
 @[simp, grind =] theorem smul_fst (c : R) (u : SemidirectMod rep) :
     (c • u).fst = c • u.fst := by rfl
+
 @[simp, grind =] theorem smul_snd (c : R) (u : SemidirectMod rep) :
     (c • u).snd = c • u.snd := by rfl
 

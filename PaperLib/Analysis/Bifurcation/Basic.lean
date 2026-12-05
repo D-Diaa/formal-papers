@@ -55,48 +55,61 @@ variable {Λ E Y : Type*} [Zero Y]
 
 /-- The zero-locus solution set $\{(\mu, x) \in \Lambda \times E \mid F(\mu, x) = 0\}$. -/
 def solutionSet (F : Λ × E → Y) : Set (Λ × E) := {p | F p = 0}
+
 /-- Definitional unfolding of `Bifurcation.solutionSet`. -/
 lemma solutionSet_def (F : Λ × E → Y) : solutionSet F = {p | F p = 0} := rfl
+
 @[simp, grind =] lemma mem_solutionSet_iff {F : Λ × E → Y} {p : Λ × E} :
     p ∈ solutionSet F ↔ F p = 0 := Iff.rfl
 
 /-- A curve $\gamma : \Lambda \to E$ is a *solution branch* of $F$ on $S \subseteq \Lambda$ if
 $F(\mu, \gamma(\mu)) = 0$ for all $\mu \in S$. -/
 def IsSolutionBranchOn (F : Λ × E → Y) (γ : Λ → E) (S : Set Λ) : Prop := ∀ μ ∈ S, F (μ, γ μ) = 0
+
 /-- Definitional unfolding of `Bifurcation.IsSolutionBranchOn`. -/
 lemma isSolutionBranchOn_def (F : Λ × E → Y) (γ : Λ → E) (S : Set Λ) :
     IsSolutionBranchOn F γ S = (∀ μ ∈ S, F (μ, γ μ) = 0) := rfl
+
 @[simp, grind =] lemma isSolutionBranchOn_iff {F : Λ × E → Y} {γ : Λ → E} {S : Set Λ} :
     IsSolutionBranchOn F γ S ↔ ∀ μ ∈ S, F (μ, γ μ) = 0 := Iff.rfl
 
 /-- A map $\gamma : \Lambda \to E$ is a global *solution branch* of $F$ if
 $F(\mu, \gamma(\mu)) = 0$ for all $\mu \in \Lambda$. -/
 def IsSolutionBranch (F : Λ × E → Y) (γ : Λ → E) : Prop := ∀ μ, F (μ, γ μ) = 0
+
 /-- Definitional unfolding of `Bifurcation.IsSolutionBranch`. -/
 lemma isSolutionBranch_def (F : Λ × E → Y) (γ : Λ → E) :
     IsSolutionBranch F γ = (∀ μ, F (μ, γ μ) = 0) := rfl
+
 @[simp, grind =] lemma isSolutionBranch_iff {F : Λ × E → Y} {γ : Λ → E} :
     IsSolutionBranch F γ ↔ ∀ μ, F (μ, γ μ) = 0 := Iff.rfl
 
 lemma IsSolutionBranch.isSolutionBranchOn {F : Λ × E → Y} {γ : Λ → E}
     (hγ : IsSolutionBranch F γ) (S : Set Λ) : IsSolutionBranchOn F γ S := fun μ _ ↦ hγ μ
+
 lemma isSolutionBranchOn_univ_iff {F : Λ × E → Y} {γ : Λ → E} :
     IsSolutionBranchOn F γ univ ↔ IsSolutionBranch F γ := by simp
+
 lemma isSolutionBranchOn_empty (F : Λ × E → Y) (γ : Λ → E) :
     IsSolutionBranchOn F γ ∅ := by simp
+
 lemma IsSolutionBranchOn.mono {F : Λ × E → Y} {γ : Λ → E} {S T : Set Λ}
     (hS : IsSolutionBranchOn F γ S) (hTS : T ⊆ S) : IsSolutionBranchOn F γ T :=
   fun μ hμ ↦ hS μ (hTS hμ)
+
 lemma isSolutionBranchOn_union_iff {F : Λ × E → Y} {γ : Λ → E} {S T : Set Λ} :
     IsSolutionBranchOn F γ (S ∪ T) ↔ IsSolutionBranchOn F γ S ∧ IsSolutionBranchOn F γ T :=
   ⟨fun h ↦ ⟨h.mono subset_union_left, h.mono subset_union_right⟩,
     fun ⟨hS, hT⟩ μ hμ ↦ hμ.elim (hS μ) (hT μ)⟩
+
 lemma IsSolutionBranchOn.inter_left {F : Λ × E → Y} {γ : Λ → E} {S : Set Λ}
     (hS : IsSolutionBranchOn F γ S) (T : Set Λ) : IsSolutionBranchOn F γ (S ∩ T) :=
   hS.mono inter_subset_left
+
 lemma IsSolutionBranchOn.eventually_eq_zero [TopologicalSpace Λ] {F : Λ × E → Y} {γ : Λ → E}
     {S : Set Λ} {μ₀ : Λ} (hγ : IsSolutionBranchOn F γ S) (hS : S ∈ 𝓝 μ₀) :
     ∀ᶠ μ in 𝓝 μ₀, F (μ, γ μ) = 0 := eventually_of_mem hS hγ
+
 lemma IsSolutionBranch.eventually_eq_zero [TopologicalSpace Λ] {F : Λ × E → Y} {γ : Λ → E}
     (hγ : IsSolutionBranch F γ) (μ₀ : Λ) : ∀ᶠ μ in 𝓝 μ₀, F (μ, γ μ) = 0 := Eventually.of_forall hγ
 
@@ -104,13 +117,17 @@ lemma IsSolutionBranch.eventually_eq_zero [TopologicalSpace Λ] {F : Λ × E →
 $\{(\mu, x) \in \Lambda \times E \mid F(\mu, x) = 0 \land x \neq \gamma(\mu)\}$. -/
 def nontrivialSolutionSetAlong (F : Λ × E → Y) (γ : Λ → E) : Set (Λ × E) :=
   {p | F p = 0 ∧ p.2 ≠ γ p.1}
+
 /-- Definitional unfolding of `Bifurcation.nontrivialSolutionSetAlong`. -/
 lemma nontrivialSolutionSetAlong_def (F : Λ × E → Y) (γ : Λ → E) :
     nontrivialSolutionSetAlong F γ = {p | F p = 0 ∧ p.2 ≠ γ p.1} := rfl
+
 @[simp, grind =] lemma mem_nontrivialSolutionSetAlong_iff {F : Λ × E → Y} {γ : Λ → E} {p : Λ × E} :
     p ∈ nontrivialSolutionSetAlong F γ ↔ F p = 0 ∧ p.2 ≠ γ p.1 := Iff.rfl
+
 lemma nontrivialSolutionSetAlong_subset_solutionSet (F : Λ × E → Y) (γ : Λ → E) :
     nontrivialSolutionSetAlong F γ ⊆ solutionSet F := fun _ hp ↦ hp.1
+
 lemma graph_notMem_nontrivialSolutionSetAlong (F : Λ × E → Y) (γ : Λ → E) (μ : Λ) :
     (μ, γ μ) ∉ nontrivialSolutionSetAlong F γ := fun h ↦ h.2 rfl
 end AlgebraicFoundations
@@ -121,46 +138,60 @@ variable {Λ E Y : Type*} [Zero E] [Zero Y]
 /-- The zero section $\mu \mapsto 0$ is a *trivial solution branch* of $F$ on $S \subseteq \Lambda$
 if $F(\mu, 0) = 0$ for every $\mu \in S$. -/
 def IsTrivialBranchOn (F : Λ × E → Y) (S : Set Λ) : Prop := ∀ μ ∈ S, F (μ, 0) = 0
+
 /-- Definitional unfolding of `Bifurcation.IsTrivialBranchOn`. -/
 lemma isTrivialBranchOn_def (F : Λ × E → Y) (S : Set Λ) :
     IsTrivialBranchOn F S = (∀ μ ∈ S, F (μ, 0) = 0) := rfl
+
 @[simp, grind =] lemma isTrivialBranchOn_iff {F : Λ × E → Y} {S : Set Λ} :
     IsTrivialBranchOn F S ↔ ∀ μ ∈ S, F (μ, 0) = 0 := Iff.rfl
+
 lemma isSolutionBranchOn_zero_iff {F : Λ × E → Y} {S : Set Λ} :
     IsSolutionBranchOn F (fun _ ↦ 0) S ↔ IsTrivialBranchOn F S := Iff.rfl
 
 /-- The zero section $\mu \mapsto 0$ is a global *trivial solution branch* of $F$ if
 $F(\mu, 0) = 0$ for all $\mu \in \Lambda$. -/
 def IsTrivialBranch (F : Λ × E → Y) : Prop := ∀ μ, F (μ, 0) = 0
+
 /-- Definitional unfolding of `Bifurcation.IsTrivialBranch`. -/
 lemma isTrivialBranch_def (F : Λ × E → Y) : IsTrivialBranch F = (∀ μ, F (μ, 0) = 0) := rfl
+
 @[simp, grind =] lemma isTrivialBranch_iff {F : Λ × E → Y} :
     IsTrivialBranch F ↔ ∀ μ, F (μ, 0) = 0 := Iff.rfl
+
 lemma isSolutionBranch_zero_iff {F : Λ × E → Y} :
     IsSolutionBranch F (fun _ ↦ 0) ↔ IsTrivialBranch F := Iff.rfl
+
 lemma IsTrivialBranch.isTrivialBranchOn {F : Λ × E → Y} (hF : IsTrivialBranch F) (S : Set Λ) :
     IsTrivialBranchOn F S := fun μ _ ↦ hF μ
+
 lemma IsTrivialBranchOn.mono {F : Λ × E → Y} {S T : Set Λ}
     (hS : IsTrivialBranchOn F S) (hTS : T ⊆ S) : IsTrivialBranchOn F T := fun μ hμ ↦ hS μ (hTS hμ)
+
 lemma IsTrivialBranchOn.eventually_eq_zero [TopologicalSpace Λ] {F : Λ × E → Y} {S : Set Λ}
     {μ₀ : Λ} (hF : IsTrivialBranchOn F S) (hS : S ∈ 𝓝 μ₀) : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0 :=
   eventually_of_mem hS hF
+
 lemma IsTrivialBranch.eventually_eq_zero [TopologicalSpace Λ] {F : Λ × E → Y}
     (hF : IsTrivialBranch F) (μ₀ : Λ) : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0 := Eventually.of_forall hF
 
 /-- The set of *nontrivial solutions* $\{(\mu, x) \in \Lambda \times E \mid F(\mu, x) = 0\}$ with
 $x \neq 0$. -/
 def nontrivialSolutionSet (F : Λ × E → Y) : Set (Λ × E) := {p | F p = 0 ∧ p.2 ≠ 0}
+
 /-- Definitional unfolding of `Bifurcation.nontrivialSolutionSet`. -/
 lemma nontrivialSolutionSet_def (F : Λ × E → Y) :
     nontrivialSolutionSet F = {p | F p = 0 ∧ p.2 ≠ 0} := rfl
+
 @[simp, grind =] lemma mem_nontrivialSolutionSet_iff {F : Λ × E → Y} {p : Λ × E} :
     p ∈ nontrivialSolutionSet F ↔ F p = 0 ∧ p.2 ≠ 0 := Iff.rfl
+
 @[simp] lemma nontrivialSolutionSetAlong_zero (F : Λ × E → Y) :
     nontrivialSolutionSetAlong F (fun _ ↦ 0) = nontrivialSolutionSet F := rfl
 
 lemma nontrivialSolutionSet_subset_solutionSet (F : Λ × E → Y) :
     nontrivialSolutionSet F ⊆ solutionSet F := fun _ hp ↦ hp.1
+
 lemma zero_notMem_nontrivialSolutionSet (F : Λ × E → Y) (μ : Λ) :
     (μ, (0 : E)) ∉ nontrivialSolutionSet F := fun h ↦ h.2 rfl
 end TrivialBranchFoundations
@@ -175,15 +206,19 @@ along $\gamma : \Lambda \to E$ if $F(\mu_0, \gamma(\mu_0)) = 0$ and $(\mu_0, \ga
 the closure of `nontrivialSolutionSetAlong F γ`. -/
 def IsBifurcationPointAlong (F : Λ × E → Y) (γ : Λ → E) (μ₀ : Λ) : Prop :=
   F (μ₀, γ μ₀) = 0 ∧ (μ₀, γ μ₀) ∈ closure (nontrivialSolutionSetAlong F γ)
+
 /-- Definitional unfolding of `Bifurcation.IsBifurcationPointAlong`. -/
 lemma isBifurcationPointAlong_def (F : Λ × E → Y) (γ : Λ → E) (μ₀ : Λ) :
     IsBifurcationPointAlong F γ μ₀ =
       (F (μ₀, γ μ₀) = 0 ∧ (μ₀, γ μ₀) ∈ closure (nontrivialSolutionSetAlong F γ)) := rfl
+
 @[grind =] lemma isBifurcationPointAlong_iff {F : Λ × E → Y} {γ : Λ → E} {μ₀ : Λ} :
     IsBifurcationPointAlong F γ μ₀ ↔
       F (μ₀, γ μ₀) = 0 ∧ (μ₀, γ μ₀) ∈ closure (nontrivialSolutionSetAlong F γ) := Iff.rfl
+
 lemma IsBifurcationPointAlong.apply_eq_zero {F : Λ × E → Y} {γ : Λ → E} {μ₀ : Λ}
     (h : IsBifurcationPointAlong F γ μ₀) : F (μ₀, γ μ₀) = 0 := h.1
+
 lemma IsBifurcationPointAlong.mem_closure {F : Λ × E → Y} {γ : Λ → E} {μ₀ : Λ}
     (h : IsBifurcationPointAlong F γ μ₀) :
     (μ₀, γ μ₀) ∈ closure (nontrivialSolutionSetAlong F γ) := h.2
@@ -230,9 +265,11 @@ theorem IsBifurcationPointAlong.of_curve {S : Type*} [TopologicalSpace S] {s₀ 
 /-- The set of all bifurcation parameter values of $F$ along $\gamma$. -/
 def bifurcationSetAlong (F : Λ × E → Y) (γ : Λ → E) : Set Λ :=
   {μ | IsBifurcationPointAlong F γ μ}
+
 /-- Definitional unfolding of `Bifurcation.bifurcationSetAlong`. -/
 lemma bifurcationSetAlong_def (F : Λ × E → Y) (γ : Λ → E) :
     bifurcationSetAlong F γ = {μ | IsBifurcationPointAlong F γ μ} := rfl
+
 @[simp, grind =] lemma mem_bifurcationSetAlong_iff {F : Λ × E → Y} {γ : Λ → E} {μ : Λ} :
     μ ∈ bifurcationSetAlong F γ ↔ IsBifurcationPointAlong F γ μ := Iff.rfl
 end TopologicalBifurcationAlong
@@ -245,18 +282,24 @@ for $F : \Lambda \times E \to Y$ if $F(\mu_0, 0) = 0$ and $(\mu_0, 0)$ lies in t
 `nontrivialSolutionSet F`. -/
 def IsBifurcationPoint (F : Λ × E → Y) (μ₀ : Λ) : Prop :=
   F (μ₀, 0) = 0 ∧ (μ₀, 0) ∈ closure (nontrivialSolutionSet F)
+
 /-- Definitional unfolding of `Bifurcation.IsBifurcationPoint`. -/
 lemma isBifurcationPoint_def (F : Λ × E → Y) (μ₀ : Λ) :
     IsBifurcationPoint F μ₀ = (F (μ₀, 0) = 0 ∧ (μ₀, 0) ∈ closure (nontrivialSolutionSet F)) := rfl
+
 @[grind =] lemma isBifurcationPoint_iff {F : Λ × E → Y} {μ₀ : Λ} :
     IsBifurcationPoint F μ₀ ↔ F (μ₀, 0) = 0 ∧ (μ₀, 0) ∈ closure (nontrivialSolutionSet F) :=
   Iff.rfl
+
 @[simp] lemma isBifurcationPointAlong_zero_iff {F : Λ × E → Y} {μ₀ : Λ} :
     IsBifurcationPointAlong F (fun _ ↦ 0) μ₀ ↔ IsBifurcationPoint F μ₀ := Iff.rfl
+
 lemma IsBifurcationPoint.apply_eq_zero {F : Λ × E → Y} {μ₀ : Λ}
     (h : IsBifurcationPoint F μ₀) : F (μ₀, 0) = 0 := h.1
+
 lemma IsBifurcationPoint.mem_closure {F : Λ × E → Y} {μ₀ : Λ}
     (h : IsBifurcationPoint F μ₀) : (μ₀, 0) ∈ closure (nontrivialSolutionSet F) := h.2
+
 lemma not_isBifurcationPoint_of_nontrivialSolutionSet_eq_empty {F : Λ × E → Y}
     (hempty : nontrivialSolutionSet F = ∅) (μ₀ : Λ) : ¬ IsBifurcationPoint F μ₀ := by
   rw [isBifurcationPoint_iff, hempty, closure_empty]; exact fun ⟨_, h⟩ ↦ h
@@ -302,10 +345,13 @@ theorem IsBifurcationPoint.of_real_curve {F : Λ × E → Y} {μ₀ : Λ} {μ : 
 
 /-- The set of all bifurcation parameter values of $F$ from the trivial branch $x = 0$. -/
 def bifurcationSet (F : Λ × E → Y) : Set Λ := {μ | IsBifurcationPoint F μ}
+
 /-- Definitional unfolding of `Bifurcation.bifurcationSet`. -/
 lemma bifurcationSet_def (F : Λ × E → Y) : bifurcationSet F = {μ | IsBifurcationPoint F μ} := rfl
+
 @[simp, grind =] lemma mem_bifurcationSet_iff {F : Λ × E → Y} {μ : Λ} :
     μ ∈ bifurcationSet F ↔ IsBifurcationPoint F μ := Iff.rfl
+
 @[simp] lemma bifurcationSetAlong_zero (F : Λ × E → Y) :
     bifurcationSetAlong F (fun _ ↦ 0) = bifurcationSet F := rfl
 end TopologicalBifurcationTrivial
@@ -760,12 +806,15 @@ $\mathbb{R} \times \mathbb{R}^2$. -/
 noncomputable def planarPitchfork (p : ℝ × EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![p.2 0 ^ 3 - p.1 * p.2 0, p.2 1]
+
 /-- Definitional unfolding of `Bifurcation.planarPitchfork`. -/
 lemma planarPitchfork_def (p : ℝ × EuclideanSpace ℝ (Fin 2)) :
     planarPitchfork p =
       (EuclideanSpace.equiv (Fin 2) ℝ).symm ![p.2 0 ^ 3 - p.1 * p.2 0, p.2 1] := rfl
+
 @[simp, grind =] lemma planarPitchfork_apply_zero (p : ℝ × EuclideanSpace ℝ (Fin 2)) :
     planarPitchfork p 0 = p.2 0 ^ 3 - p.1 * p.2 0 := rfl
+
 @[simp, grind =] lemma planarPitchfork_apply_one (p : ℝ × EuclideanSpace ℝ (Fin 2)) :
     planarPitchfork p 1 = p.2 1 := rfl
 
@@ -858,12 +907,15 @@ linearization at $(0, 0)$ has a nontrivial kernel even though no nontrivial solu
 noncomputable def planarCubicObstruction (p : ℝ × EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![p.2 0 ^ 3 + p.1 ^ 2 * p.2 0, p.2 1]
+
 /-- Definitional unfolding of `Bifurcation.planarCubicObstruction`. -/
 lemma planarCubicObstruction_def (p : ℝ × EuclideanSpace ℝ (Fin 2)) :
     planarCubicObstruction p =
       (EuclideanSpace.equiv (Fin 2) ℝ).symm ![p.2 0 ^ 3 + p.1 ^ 2 * p.2 0, p.2 1] := rfl
+
 @[simp, grind =] lemma planarCubicObstruction_apply_zero (p : ℝ × EuclideanSpace ℝ (Fin 2)) :
     planarCubicObstruction p 0 = p.2 0 ^ 3 + p.1 ^ 2 * p.2 0 := rfl
+
 @[simp, grind =] lemma planarCubicObstruction_apply_one (p : ℝ × EuclideanSpace ℝ (Fin 2)) :
     planarCubicObstruction p 1 = p.2 1 := rfl
 

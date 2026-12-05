@@ -93,6 +93,7 @@ private def isTerminalPointedPoint :
     (fun X ↦ Under.homMk (SSet.stdSimplex.isTerminalObj₀.from X.right)
       (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _))
     (fun _ _ ↦ Under.UnderMorphism.ext (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _))
+
 /-- The initial symmetric spectrum `⊥_ SymmetricSpectrum` is also terminal, hence a zero object. -/
 theorem isZero_initial : IsZero (⊥_ SymmetricSpectrum) := by
   refine ⟨fun Y ↦ ⟨⟨⟨initial.to Y⟩, fun f ↦ initial.hom_ext f _⟩⟩, ?_⟩
@@ -103,11 +104,14 @@ theorem isZero_initial : IsZero (⊥_ SymmetricSpectrum) := by
           (initialIsInitial.isInitialObj (evaluation n) _)))
       exact Cone.ext (Iso.refl _) fun j ↦ j.as.elim
   exact fun Y ↦ ⟨⟨⟨hterm.from Y⟩, fun f ↦ hterm.hom_ext f _⟩⟩
+
 /-- `SymmetricSpectrum` has a zero object, witnessed by `⊥_ SymmetricSpectrum`. -/
 instance instHasZeroObject : HasZeroObject SymmetricSpectrum := isZero_initial.hasZeroObject
+
 /-- `SymmetricSpectrum` has zero morphisms induced by its zero object. -/
 noncomputable instance instHasZeroMorphisms : HasZeroMorphisms SymmetricSpectrum :=
   isZero_initial.hasZeroMorphisms
+
 /-- Tensoring on the right with any symmetric spectrum preserves the zero object. -/
 theorem isZero_tensor_right (E : SymmetricSpectrum) : IsZero ((0 : SymmetricSpectrum) ⊗ E) := by
   have hR : IsInitial ((⊥_ SymmetricSpectrum) ⊗ E) :=
@@ -116,14 +120,17 @@ theorem isZero_tensor_right (E : SymmetricSpectrum) : IsZero ((0 : SymmetricSpec
   exact isZero_initial.of_iso
     ((IsInitial.uniqueUpToIso hR initialIsInitial).symm.trans
       (whiskerRightIso isZero_initial.isoZero E)).symm
+
 /-- Whiskering a zero morphism on the right by any symmetric spectrum yields the zero morphism. -/
 @[simp] theorem zero_whiskerRight {A B : SymmetricSpectrum} (E : SymmetricSpectrum) :
     (0 : A ⟶ B) ▷ E = 0 := by
   have hfac : (0 : A ⟶ B) = (0 : A ⟶ 0) ≫ (0 : 0 ⟶ B) := by simp
   rw [hfac, comp_whiskerRight, (isZero_tensor_right E).eq_of_tgt ((0 : A ⟶ 0) ▷ E) 0, zero_comp]
+
 /-- The stable homotopy category of symmetric spectra (`stableHomotopyEquivalences.Localization`).
 -/
 abbrev stableHoCategory : Type 1 := stableHomotopyEquivalences.Localization
+
 /-- The canonical localization functor `SymmetricSpectrum ⥤ stableHoCategory`. -/
 noncomputable abbrev stableHoFunctor : SymmetricSpectrum ⥤ stableHoCategory :=
   stableHomotopyEquivalences.Q
@@ -135,12 +142,14 @@ section StableNullhomotopy
 open Simplicial
 private lemma mapπ₀_comp_eq {U V W : SSet.{0}} (f : U ⟶ V) (g : V ⟶ W) :
     SSet.mapπ₀ (f ≫ g) = SSet.mapπ₀ g ∘ SSet.mapπ₀ f := funext (SSet.mapπ₀_comp_apply f g)
+
 private lemma mapπ₀_mappingSpacePre_cofibrantReplacement_comp {X Y Z : SymmetricSpectrum}
     (f : X ⟶ Y) (g : Y ⟶ Z) (E : SymmetricSpectrum) :
     SSet.mapπ₀ (mappingSpacePre (cofibrantReplacement.map (f ≫ g)) E).right =
       SSet.mapπ₀ (mappingSpacePre (cofibrantReplacement.map f) E).right ∘
         SSet.mapπ₀ (mappingSpacePre (cofibrantReplacement.map g) E).right := by
   rw [cofibrantReplacement.map_comp, mappingSpacePre_comp, Under.comp_right, mapπ₀_comp_eq]
+
 private lemma mapπ₀_mappingSpacePre_cofibrantReplacement_comm {X Y : SymmetricSpectrum}
     (f : X ⟶ Y) (E : SymmetricSpectrum) :
     SSet.mapπ₀ (mappingSpacePre (cofibrantReplacementπ.app X) E).right ∘
@@ -152,31 +161,37 @@ private lemma mapπ₀_mappingSpacePre_cofibrantReplacement_comm {X Y : Symmetri
       cofibrantReplacementπ.app X ≫ f := cofibrantReplacementπ.naturality f
   simpa only [mappingSpacePre_comp, Under.comp_right] using
     (congrArg (fun g ↦ (mappingSpacePre g E).right) hnat).symm
+
 /-- A morphism `f : X ⟶ Y` of symmetric spectra is *stably nullhomotopic* if for every
 `Ω`-spectrum `E`, precomposition along `Qf : QX ⟶ QY` agrees on `π₀ Map(-, E)^un` with `Q(0)`. -/
 def IsStablyNullhomotopic {X Y : SymmetricSpectrum} (f : X ⟶ Y) : Prop :=
   ∀ (E : SymmetricSpectrum) [E.IsOmegaSpectrum],
     SSet.mapπ₀ (mappingSpacePre (cofibrantReplacement.map f) E).right =
       SSet.mapπ₀ (mappingSpacePre (cofibrantReplacement.map (0 : X ⟶ Y)) E).right
+
 /-- Unfolding lemma for `IsStablyNullhomotopic`. -/
 theorem isStablyNullhomotopic_def {X Y : SymmetricSpectrum} (f : X ⟶ Y) :
     IsStablyNullhomotopic f ↔
       ∀ (E : SymmetricSpectrum) [E.IsOmegaSpectrum],
         SSet.mapπ₀ (mappingSpacePre (cofibrantReplacement.map f) E).right =
           SSet.mapπ₀ (mappingSpacePre (cofibrantReplacement.map (0 : X ⟶ Y)) E).right := Iff.rfl
+
 /-- Every zero morphism in `SymmetricSpectrum` is stably nullhomotopic. -/
 @[simp] theorem isStablyNullhomotopic_zero (X Y : SymmetricSpectrum) :
     IsStablyNullhomotopic (0 : X ⟶ Y) := fun _ _ ↦ rfl
+
 /-- Stably nullhomotopic morphisms are closed under precomposition. -/
 theorem IsStablyNullhomotopic.comp_left {W X Y : SymmetricSpectrum} (g : W ⟶ X) {f : X ⟶ Y}
     (hf : IsStablyNullhomotopic f) : IsStablyNullhomotopic (g ≫ f) := fun E _ ↦ by
   rw [mapπ₀_mappingSpacePre_cofibrantReplacement_comp, hf E,
     ← mapπ₀_mappingSpacePre_cofibrantReplacement_comp, comp_zero]
+
 /-- Stably nullhomotopic morphisms are closed under postcomposition. -/
 theorem IsStablyNullhomotopic.comp_right {X Y Z : SymmetricSpectrum} {f : X ⟶ Y}
     (hf : IsStablyNullhomotopic f) (h : Y ⟶ Z) : IsStablyNullhomotopic (f ≫ h) := fun E _ ↦ by
   rw [mapπ₀_mappingSpacePre_cofibrantReplacement_comp, hf E,
     ← mapπ₀_mappingSpacePre_cofibrantReplacement_comp, zero_comp]
+
 /-- For projectively cofibrant `X` and `Y`, `f : X ⟶ Y` is stably nullhomotopic iff `f^*` agrees
 directly with `0^*` on `π₀ Map(-, E)^un` for every `Ω`-spectrum `E`. -/
 theorem isStablyNullhomotopic_iff_of_cofibrant {X Y : SymmetricSpectrum}
@@ -198,14 +213,17 @@ theorem isStablyNullhomotopic_iff_of_cofibrant {X Y : SymmetricSpectrum}
     change (SSet.mapπ₀ (mappingSpacePre (cofibrantReplacement.map f) E).right ∘ _) d =
       (SSet.mapπ₀ (mappingSpacePre (cofibrantReplacement.map (0 : X ⟶ Y)) E).right ∘ _) d
     rw [← hf, ← h0, hF]
+
 private noncomputable def levelSmashAddBasepointAdj (Z : SymmetricSpectrum) :
     PointedSSet.addBasepoint ⋙ levelSmash Z ⊣ mappingSpace Z ⋙ PointedSSet.forgetBasepoint :=
   PointedSSet.addBasepointForgetAdjunction.comp (levelSmashMappingSpaceAdjunction Z)
+
 private lemma levelSmash_map_comp_levelSmashRight_map {A B : SymmetricSpectrum}
     {K L : PointedSSet.{0}} (f : A ⟶ B) (g : K ⟶ L) :
     (levelSmash A).map g ≫ (levelSmashRight L).map f =
       (levelSmashRight K).map f ≫ (levelSmash B).map g := by
   apply Mod.Hom.ext; simp only [Mod.comp_hom', Mod.Hom.mk'_hom, whisker_exchange]
+
 private lemma levelSmashRight_comp_levelSmashStdSimplexZeroIso_hom {A B : SymmetricSpectrum}
     (f : A ⟶ B) :
     (levelSmashRight (PointedSSet.addBasepoint.obj Δ[0])).map f ≫
@@ -214,6 +232,7 @@ private lemma levelSmashRight_comp_levelSmashStdSimplexZeroIso_hom {A B : Symmet
     ← levelSmashRight_map_comp_levelSmashUnitIso_hom f, ← Category.assoc,
     ← levelSmash_map_comp_levelSmashRight_map f PointedSSet.addBasepointObj₀Iso.hom,
     Category.assoc]
+
 private noncomputable def cylinderBoundaryMap {Z Y : SymmetricSpectrum}
     (g₀ g₁ : (levelSmash Z).obj (PointedSSet.addBasepoint.obj Δ[0]) ⟶ Y) :
     (levelSmash Z).obj (PointedSSet.addBasepoint.obj (SSet.boundary.{0} 1)) ⟶ Y :=
@@ -222,6 +241,7 @@ private noncomputable def cylinderBoundaryMap {Z Y : SymmetricSpectrum}
     fun j ↦ if j = 1 then adj.homEquiv Δ[0] Y g₁ else adj.homEquiv Δ[0] Y g₀
   (adj.homEquiv (SSet.boundary.{0} 1) Y).symm
     (SSet.boundary.IsCompatible.desc (by simp : SSet.boundary.IsCompatible faces))
+
 private lemma cylinderBoundaryMap_ι {Z Y : SymmetricSpectrum}
     (g₀ g₁ : (levelSmash Z).obj (PointedSSet.addBasepoint.obj Δ[0]) ⟶ Y) (j : Fin 2) :
     (levelSmash Z).map (PointedSSet.addBasepoint.map (SSet.boundary.ι j)) ≫
@@ -240,6 +260,7 @@ private lemma cylinderBoundaryMap_ι {Z Y : SymmetricSpectrum}
       ((adj.homEquiv (SSet.boundary.{0} 1) Y).symm hcomp.desc),
     Equiv.apply_symm_apply, hcomp.ι_desc j]
   fin_cases j <;> simp [faces]
+
 private lemma levelSmash_addBasepoint_boundary_hom_ext {Z B : SymmetricSpectrum}
     {h₁ h₂ : (levelSmash Z).obj (PointedSSet.addBasepoint.obj (SSet.boundary.{0} 1)) ⟶ B}
     (h0 : (levelSmash Z).map (PointedSSet.addBasepoint.map (SSet.boundary.ι 0)) ≫ h₁ =
@@ -255,6 +276,7 @@ private lemma levelSmash_addBasepoint_boundary_hom_ext {Z B : SymmetricSpectrum}
   fin_cases j
   · exact congrArg (adj.homEquiv Δ[0] B) h0
   · exact congrArg (adj.homEquiv Δ[0] B) h1
+
 /-- A spectrum-level cylinder homotopy from `f : A ⟶ B` to `0` implies `IsStablyNullhomotopic f`.
 -/
 theorem isStablyNullhomotopic_of_cylinderHomotopy {A B : SymmetricSpectrum} {f : A ⟶ B}
@@ -319,58 +341,73 @@ theorem isStablyNullhomotopic_of_cylinderHomotopy {A B : SymmetricSpectrum} {f :
     dsimp only [g₀]
     rw [Iso.inv_hom_id_assoc]
   exact fun E _ ↦ (mappingSpacePreHomotopyOfCylinder l.l hl₀ hl₁ E).mapπ₀_eq
+
 /-- A symmetric spectrum `X` is *stably contractible* if `𝟙 X` is stably nullhomotopic. -/
 def IsStablyContractible (X : SymmetricSpectrum) : Prop := IsStablyNullhomotopic (𝟙 X)
+
 /-- Unfolding lemma for `IsStablyContractible`. -/
 theorem isStablyContractible_def (X : SymmetricSpectrum) :
     IsStablyContractible X ↔ IsStablyNullhomotopic (𝟙 X) := Iff.rfl
+
 /-- Every zero object of `SymmetricSpectrum` is stably contractible. -/
 theorem isStablyContractible_of_isZero {X : SymmetricSpectrum} (hX : IsZero X) :
     IsStablyContractible X := by
   rw [isStablyContractible_def, hX.eq_of_src (𝟙 X) 0]; exact isStablyNullhomotopic_zero X X
+
 /-- The zero symmetric spectrum is stably contractible. -/
 @[simp] theorem isStablyContractible_zero : IsStablyContractible (0 : SymmetricSpectrum) :=
   isStablyContractible_of_isZero (isZero_zero SymmetricSpectrum)
+
 /-- Stable contractibility is closed under retracts in `SymmetricSpectrum`. -/
 theorem IsStablyContractible.of_retract {X Y : SymmetricSpectrum} (r : Retract X Y)
     (hY : IsStablyContractible Y) : IsStablyContractible X := by
   rw [isStablyContractible_def, ← r.retract, ← Category.comp_id r.i, Category.assoc]
   exact (hY.comp_left r.i).comp_right r.r
+
 /-- Stable contractibility transfers across isomorphisms in `SymmetricSpectrum`. -/
 theorem IsStablyContractible.of_iso {X Y : SymmetricSpectrum} (e : X ≅ Y)
     (hY : IsStablyContractible Y) : IsStablyContractible X := hY.of_retract e.retract
+
 /-- Stable contractibility is invariant under isomorphisms in `SymmetricSpectrum`. -/
 theorem isStablyContractible_iff_of_iso {X Y : SymmetricSpectrum} (e : X ≅ Y) :
     IsStablyContractible X ↔ IsStablyContractible Y :=
   ⟨fun h ↦ h.of_iso e.symm, fun h ↦ h.of_iso e⟩
+
 /-- A symmetric spectrum `X` is *`E`-homology acyclic* if `Q(X) ⊗ E` is stably contractible. -/
 def IsHomologyAcyclic (E X : SymmetricSpectrum) : Prop :=
   IsStablyContractible (cofibrantReplacement.obj X ⊗ E)
+
 /-- Unfolding lemma for `IsHomologyAcyclic`. -/
 theorem isHomologyAcyclic_def (E X : SymmetricSpectrum) :
     IsHomologyAcyclic E X ↔ IsStablyContractible (cofibrantReplacement.obj X ⊗ E) := Iff.rfl
+
 private noncomputable def tensorFreeZeroIso (X : SymmetricSpectrum) (K : PointedSSet.{0}) :
     X ⊗ (free 0).obj K ≅ (levelSmash X).obj K :=
   (Mod.tensorFreeIso X).app ((SymmetricSequence.free 0).obj K)
+
 private lemma tensorFreeZeroIso_hom_naturality (X : SymmetricSpectrum) {K L : PointedSSet.{0}}
     (f : K ⟶ L) :
     (X ◁ (free 0).map f) ≫ (tensorFreeZeroIso X L).hom =
       (tensorFreeZeroIso X K).hom ≫ (levelSmash X).map f :=
   (Mod.tensorFreeIso X).hom.naturality ((SymmetricSequence.free 0).map f)
+
 private lemma tensorFreeZeroIso_inv_naturality (X : SymmetricSpectrum) {K L : PointedSSet.{0}}
     (f : K ⟶ L) :
     (levelSmash X).map f ≫ (tensorFreeZeroIso X L).inv =
       (tensorFreeZeroIso X K).inv ≫ (X ◁ (free 0).map f) :=
   (Mod.tensorFreeIso X).inv.naturality ((SymmetricSequence.free 0).map f)
+
 private noncomputable def tensorRightBraiding {C : Type*} [Category C] [MonoidalCategory C]
     [BraidedCategory C] (A E Z : C) : (A ⊗ E) ⊗ Z ≅ (A ⊗ Z) ⊗ E :=
   α_ A E Z ≪≫ whiskerLeftIso A (β_ E Z) ≪≫ (α_ A Z E).symm
+
 private lemma tensorRightBraiding_hom {C : Type*} [Category C] [MonoidalCategory C]
     [BraidedCategory C] (A E Z : C) :
     (tensorRightBraiding A E Z).hom =
       (α_ A E Z).hom ≫ A ◁ (β_ E Z).hom ≫ (α_ A Z E).inv := by
   dsimp only [tensorRightBraiding]
   rw [Iso.trans_hom, Iso.trans_hom, whiskerLeftIso_hom, Iso.symm_hom]
+
 private lemma tensorRightBraiding_naturality {C : Type*} [Category C] [MonoidalCategory C]
     [BraidedCategory C] (A E : C) {Z₁ Z₂ : C} (g : Z₁ ⟶ Z₂) :
     ((A ⊗ E) ◁ g) ≫ (tensorRightBraiding A E Z₂).hom =
@@ -379,6 +416,7 @@ private lemma tensorRightBraiding_naturality {C : Type*} [Category C] [MonoidalC
     associator_naturality_right_assoc, ← whiskerLeft_comp_assoc,
     BraidedCategory.braiding_naturality_right, whiskerLeft_comp_assoc,
     associator_inv_naturality_middle, Category.assoc, Category.assoc]
+
 private lemma isoTrans3Naturality {C : Type*} [Category C]
     {X₁ X₂ Y₁ Y₂ Z₁ Z₂ W₁ W₂ : C}
     (a₁ : X₁ ≅ Y₁) (a₂ : X₂ ≅ Y₂)
@@ -393,11 +431,13 @@ private lemma isoTrans3Naturality {C : Type*} [Category C]
   rw [← Category.assoc, ha, Category.assoc, ← Category.assoc fY, hb, Category.assoc,
     Category.assoc, hc]
   simp only [Category.assoc]
+
 private noncomputable def levelSmashTensorRightApp (A E : SymmetricSpectrum) (K : PointedSSet.{0}) :
     (levelSmash (A ⊗ E)).obj K ≅ (levelSmash A).obj K ⊗ E :=
   (tensorFreeZeroIso (A ⊗ E) K).symm ≪≫
     tensorRightBraiding A E ((free 0).obj K) ≪≫
     whiskerRightIso (tensorFreeZeroIso A K) E
+
 private lemma levelSmashTensorRightApp_naturality (A E : SymmetricSpectrum)
     {K L : PointedSSet.{0}} (f : K ⟶ L) :
     (levelSmash (A ⊗ E)).map f ≫ (levelSmashTensorRightApp A E L).hom =
@@ -412,6 +452,7 @@ private lemma levelSmashTensorRightApp_naturality (A E : SymmetricSpectrum)
     (tensorRightBraiding_naturality A E ((free 0).map f))
     (by rw [whiskerRightIso_hom, whiskerRightIso_hom, ← comp_whiskerRight,
       tensorFreeZeroIso_hom_naturality A f, comp_whiskerRight])
+
 /-- The zero symmetric spectrum is `E`-homology acyclic for every symmetric spectrum `E`. -/
 theorem isHomologyAcyclic_zero (E : SymmetricSpectrum) :
     IsHomologyAcyclic E (0 : SymmetricSpectrum) := by
@@ -458,81 +499,104 @@ end StableNullhomotopy
 /-- The `k`-fold iterated smash power `X^{\wedge k}`, reusing `TauCeti.tensorPow`. -/
 @[expose, reducible] noncomputable def smashPowObj (X : SymmetricSpectrum) (k : ℕ) :
     SymmetricSpectrum := TauCeti.tensorPow X k
+
 /-- Unfolding lemma for `smashPowObj`. -/
 theorem smashPowObj_def (X : SymmetricSpectrum) (k : ℕ) :
     smashPowObj X k = TauCeti.tensorPow X k := rfl
+
 /-- The `0`-th smash power of `X` is the sphere spectrum `𝟙_ SymmetricSpectrum`. -/
 theorem smashPowObj_zero (X : SymmetricSpectrum) :
     smashPowObj X 0 = 𝟙_ SymmetricSpectrum := rfl
+
 /-- The `(k + 1)`-st smash power of `X` is `X ⊗ smashPowObj X k`. -/
 theorem smashPowObj_succ (X : SymmetricSpectrum) (k : ℕ) :
     smashPowObj X (k + 1) = X ⊗ smashPowObj X k := rfl
+
 /-- The `k`-fold iterated smash power `f^{\wedge k}`, reusing `TauCeti.tensorPowMap`. -/
 noncomputable def smashPowMap {X Y : SymmetricSpectrum} (f : X ⟶ Y) (k : ℕ) :
     smashPowObj X k ⟶ smashPowObj Y k := TauCeti.tensorPowMap f k
+
 /-- Unfolding lemma for `smashPowMap`. -/
 theorem smashPowMap_def {X Y : SymmetricSpectrum} (f : X ⟶ Y) (k : ℕ) :
     smashPowMap f k = TauCeti.tensorPowMap f k := by unfold smashPowMap; rfl
+
 /-- The `0`-th smash power of any morphism is the identity on the sphere spectrum. -/
 @[simp] theorem smashPowMap_zero {X Y : SymmetricSpectrum} (f : X ⟶ Y) :
     smashPowMap f 0 = 𝟙 (𝟙_ SymmetricSpectrum) := by
   unfold smashPowMap; exact TauCeti.tensorPowMap_zero f
+
 /-- The `(k + 1)`-st smash power of `f` is `f ⊗ₘ smashPowMap f k`. -/
 @[simp] theorem smashPowMap_succ {X Y : SymmetricSpectrum} (f : X ⟶ Y) (k : ℕ) :
     smashPowMap f (k + 1) = f ⊗ₘ smashPowMap f k := by
   unfold smashPowMap; exact TauCeti.tensorPowMap_succ f k
+
 /-- The `k`-th smash power of an identity morphism is the identity on `smashPowObj X k`. -/
 @[simp] theorem smashPowMap_id (X : SymmetricSpectrum) (k : ℕ) :
     smashPowMap (𝟙 X) k = 𝟙 (smashPowObj X k) := TauCeti.tensorPowMap_id X k
+
 /-- Taking `k`-th smash powers is functorial with respect to composition. -/
 @[simp, reassoc] theorem smashPowMap_comp {X Y Z : SymmetricSpectrum} (f : X ⟶ Y) (g : Y ⟶ Z)
     (k : ℕ) : smashPowMap (f ≫ g) k = smashPowMap f k ≫ smashPowMap g k :=
   TauCeti.tensorPowMap_comp f g k
+
 /-- Canonical isomorphism `𝕊^{\wedge k} ≅ 𝕊` for every `k : ℕ`. -/
 noncomputable def smashPowUnitIso :
     (k : ℕ) → smashPowObj (𝟙_ SymmetricSpectrum) k ≅ 𝟙_ SymmetricSpectrum
   | 0 => Iso.refl _
   | k + 1 => whiskerLeftIso (𝟙_ SymmetricSpectrum) (smashPowUnitIso k) ≪≫ λ_ (𝟙_ SymmetricSpectrum)
+
 /-- A morphism `f : X ⟶ Y` is *smash-nilpotent* if `f^{\wedge k}` is stably nullhomotopic for
 some `k ≥ 1`. -/
 def IsSmashNilpotent {X Y : SymmetricSpectrum} (f : X ⟶ Y) : Prop :=
   ∃ k : ℕ, 1 ≤ k ∧ IsStablyNullhomotopic (smashPowMap f k)
+
 /-- Unfolding lemma for `IsSmashNilpotent`. -/
 theorem isSmashNilpotent_def {X Y : SymmetricSpectrum} (f : X ⟶ Y) :
     IsSmashNilpotent f ↔ ∃ k : ℕ, 1 ≤ k ∧ IsStablyNullhomotopic (smashPowMap f k) := Iff.rfl
+
 /-- The `d`-sphere suspension symmetric spectrum `Σ^∞ S^d = F_0((S^1)^{\wedge d})`. -/
 noncomputable def sphereSuspension (d : ℕ) : SymmetricSpectrum :=
   (free 0).obj (PointedSSet.circle.smashPow (Fin d))
+
 /-- Unfolding lemma for `sphereSuspension`. -/
 theorem sphereSuspension_def (d : ℕ) :
     sphereSuspension d = (free 0).obj (PointedSSet.circle.smashPow (Fin d)) := by
   unfold sphereSuspension; rfl
+
 /-- Every sphere suspension spectrum `Σ^∞ S^d` is projectively cofibrant. -/
 instance isProjectivelyCofibrant_sphereSuspension (d : ℕ) :
     (sphereSuspension d).IsProjectivelyCofibrant :=
   isProjectivelyCofibrant_free_obj 0 (PointedSSet.circle.smashPow (Fin d))
+
 /-- Canonical isomorphism `Σ^∞ S^0 ≅ 𝕊`. -/
 noncomputable def sphereSuspensionZeroIso : sphereSuspension 0 ≅ 𝟙_ SymmetricSpectrum :=
   (free 0).mapIso (PointedSSet.smashPowUnitIso PointedSSet.circle (Fin 0)).symm ≪≫
     suspensionUnitIso
+
 /-- Two symmetric spectra are *stably equivalent* if their images in `stableHoCategory` are
 isomorphic. -/
 def StablyEquivalent (X Y : SymmetricSpectrum) : Prop :=
   Nonempty (stableHoFunctor.obj X ≅ stableHoFunctor.obj Y)
+
 /-- Unfolding lemma for `StablyEquivalent`. -/
 theorem stablyEquivalent_def (X Y : SymmetricSpectrum) :
     StablyEquivalent X Y ↔ Nonempty (stableHoFunctor.obj X ≅ stableHoFunctor.obj Y) := Iff.rfl
+
 /-- Reflexivity of `StablyEquivalent`. -/
 theorem StablyEquivalent.refl (X : SymmetricSpectrum) : StablyEquivalent X X := ⟨Iso.refl _⟩
+
 /-- Symmetry of `StablyEquivalent`. -/
 theorem StablyEquivalent.symm {X Y : SymmetricSpectrum} (h : StablyEquivalent X Y) :
     StablyEquivalent Y X := let ⟨e⟩ := h; ⟨e.symm⟩
+
 /-- Transitivity of `StablyEquivalent`. -/
 theorem StablyEquivalent.trans {X Y Z : SymmetricSpectrum} (h₁ : StablyEquivalent X Y)
     (h₂ : StablyEquivalent Y Z) : StablyEquivalent X Z := let ⟨e₁⟩ := h₁; let ⟨e₂⟩ := h₂; ⟨e₁ ≪≫ e₂⟩
+
 /-- Isomorphic symmetric spectra are stably equivalent. -/
 theorem StablyEquivalent.of_iso {X Y : SymmetricSpectrum} (e : X ≅ Y) : StablyEquivalent X Y :=
   ⟨stableHoFunctor.mapIso e⟩
+
 /-- A stable homotopy equivalence induces a stable equivalence. -/
 theorem StablyEquivalent.of_isStableHomotopyEquivalence {X Y : SymmetricSpectrum} (f : X ⟶ Y)
     [hf : IsStableHomotopyEquivalence f] : StablyEquivalent X Y := by
@@ -545,23 +609,29 @@ theorem StablyEquivalent.of_isStableHomotopyEquivalence {X Y : SymmetricSpectrum
 /-- The reduced cone `CX` of `X`, collapsing the top end `i_1` of `X ∧ Δ[1]₊` to `0`. -/
 @[expose] noncomputable def coneObj (X : SymmetricSpectrum) : SymmetricSpectrum :=
   pushout (cylinderIotaOne X) (0 : X ⟶ (0 : SymmetricSpectrum))
+
 /-- Unfolding lemma for `coneObj`. -/
 theorem coneObj_def (X : SymmetricSpectrum) :
     coneObj X = pushout (cylinderIotaOne X) (0 : X ⟶ (0 : SymmetricSpectrum)) := rfl
+
 /-- The canonical base inclusion `X ⟶ CX` into the reduced cone via `i_0`. -/
 noncomputable def coneInl (X : SymmetricSpectrum) : X ⟶ coneObj X :=
   cylinderIotaZero X ≫ pushout.inl (cylinderIotaOne X) (0 : X ⟶ (0 : SymmetricSpectrum))
+
 /-- Unfolding lemma for `coneInl`. -/
 theorem coneInl_def (X : SymmetricSpectrum) :
     coneInl X =
       cylinderIotaZero X ≫ pushout.inl (cylinderIotaOne X) (0 : X ⟶ (0 : SymmetricSpectrum)) := by
   unfold coneInl; rfl
+
 /-- The mapping cone (cofiber) `C(f) = Y ∪_X CX` of `f : X ⟶ Y`. -/
 noncomputable def mappingCone {X Y : SymmetricSpectrum} (f : X ⟶ Y) : SymmetricSpectrum :=
   pushout f (coneInl X)
+
 /-- Unfolding lemma for `mappingCone`. -/
 theorem mappingCone_def {X Y : SymmetricSpectrum} (f : X ⟶ Y) :
     mappingCone f = pushout f (coneInl X) := by unfold mappingCone; rfl
+
 /-- A *stable thick subcategory* of `SymmetricSpectrum`: contains `0`, closed under retracts in
 `stableHoCategory`, invariant under `- ∧ S^1`, and satisfies two-out-of-three on mapping cones. -/
 class IsStableThick (P : ObjectProperty SymmetricSpectrum) : Prop where
@@ -576,28 +646,34 @@ class IsStableThick (P : ObjectProperty SymmetricSpectrum) : Prop where
   prop_mappingCone_two_of_three : ∀ {X Y : SymmetricSpectrum} (f : X ⟶ Y),
     (P X → P Y → P (mappingCone f)) ∧
       (P X → P (mappingCone f) → P Y) ∧ (P Y → P (mappingCone f) → P X)
+
 /-- Stable thick subcategories are closed under `StablyEquivalent`. -/
 theorem IsStableThick.prop_of_stablyEquivalent {P : ObjectProperty SymmetricSpectrum}
     [hP : IsStableThick P] {X Y : SymmetricSpectrum} (h : StablyEquivalent X Y) (hY : P Y) :
     P X := let ⟨e⟩ := h; hP.prop_of_retract e.retract hY
+
 /-- Membership in a stable thick subcategory is invariant under `StablyEquivalent`. -/
 theorem IsStableThick.prop_iff_of_stablyEquivalent {P : ObjectProperty SymmetricSpectrum}
     [IsStableThick P] {X Y : SymmetricSpectrum} (h : StablyEquivalent X Y) : P X ↔ P Y :=
   ⟨fun hX ↦ IsStableThick.prop_of_stablyEquivalent h.symm hX,
     fun hY ↦ IsStableThick.prop_of_stablyEquivalent h hY⟩
+
 /-- Membership in a stable thick subcategory is invariant under stable homotopy equivalences. -/
 theorem IsStableThick.prop_iff_of_isStableHomotopyEquivalence
     {P : ObjectProperty SymmetricSpectrum} [IsStableThick P] {X Y : SymmetricSpectrum} (f : X ⟶ Y)
     [IsStableHomotopyEquivalence f] : P X ↔ P Y :=
   IsStableThick.prop_iff_of_stablyEquivalent (StablyEquivalent.of_isStableHomotopyEquivalence f)
+
 /-- Membership in a stable thick subcategory is invariant under isomorphisms. -/
 theorem IsStableThick.prop_iff_of_iso {P : ObjectProperty SymmetricSpectrum} [IsStableThick P]
     {X Y : SymmetricSpectrum} (e : X ≅ Y) : P X ↔ P Y :=
   IsStableThick.prop_iff_of_stablyEquivalent (StablyEquivalent.of_iso e)
+
 /-- `⊤` is a stable thick subcategory of `SymmetricSpectrum`. -/
 instance instIsStableThickTop : IsStableThick (⊤ : ObjectProperty SymmetricSpectrum) where
   prop_zero := trivial; prop_of_retract _ _ := trivial; prop_shift_iff _ := Iff.rfl
   prop_mappingCone_two_of_three _ := ⟨fun _ _ ↦ trivial, fun _ _ ↦ trivial, fun _ _ ↦ trivial⟩
+
 /-- Binary intersection of stable thick subcategories is stable thick. -/
 instance instIsStableThickInf (P Q : ObjectProperty SymmetricSpectrum) [hP : IsStableThick P]
     [hQ : IsStableThick Q] : IsStableThick (P ⊓ Q) where
@@ -611,6 +687,7 @@ instance instIsStableThickInf (P Q : ObjectProperty SymmetricSpectrum) [hP : IsS
         (hQ.prop_mappingCone_two_of_three f).2.1 hX.2 hC.2⟩,
       fun hY hC ↦ ⟨(hP.prop_mappingCone_two_of_three f).2.2 hY.1 hC.1,
         (hQ.prop_mappingCone_two_of_three f).2.2 hY.2 hC.2⟩⟩
+
 /-- Indexed infimum of stable thick subcategories is stable thick. -/
 instance instIsStableThickIInf {ι : Sort*} (P : ι → ObjectProperty SymmetricSpectrum)
     [hP : ∀ i, IsStableThick (P i)] : IsStableThick (⨅ i, P i) where
@@ -624,48 +701,59 @@ instance instIsStableThickIInf {ι : Sort*} (P : ι → ObjectProperty Symmetric
     exact ⟨fun hX hY i ↦ ((hP i).prop_mappingCone_two_of_three f).1 (hX i) (hY i),
       fun hX hC i ↦ ((hP i).prop_mappingCone_two_of_three f).2.1 (hX i) (hC i),
       fun hY hC i ↦ ((hP i).prop_mappingCone_two_of_three f).2.2 (hY i) (hC i)⟩
+
 /-- Arbitrary set infimum of stable thick subcategories is stable thick. -/
 theorem isStableThick_sInf {S : Set (ObjectProperty SymmetricSpectrum)}
     (hS : ∀ P ∈ S, IsStableThick P) : IsStableThick (sInf S) := by
   rw [sInf_eq_iInf]; have (P : S) : IsStableThick P.1 := hS P.1 P.2
   simpa only [iInf_subtype] using (inferInstance : IsStableThick (⨅ P : S, P.1))
+
 /-- The stable thick subcategory of *finite symmetric spectra*: the smallest stable thick
 subcategory containing `𝕊 = 𝟙_ SymmetricSpectrum`. -/
 def IsFiniteSpectrum : ObjectProperty SymmetricSpectrum :=
   sInf {P : ObjectProperty SymmetricSpectrum | IsStableThick P ∧ P (𝟙_ SymmetricSpectrum)}
+
 /-- Unfolding lemma for `IsFiniteSpectrum`. -/
 theorem isFiniteSpectrum_def : IsFiniteSpectrum =
     sInf {P : ObjectProperty SymmetricSpectrum | IsStableThick P ∧ P (𝟙_ SymmetricSpectrum)} := by
   unfold IsFiniteSpectrum; rfl
+
 /-- Characterization of `IsFiniteSpectrum` via stable thick subcategories containing `𝕊`. -/
 theorem isFiniteSpectrum_iff (X : SymmetricSpectrum) : IsFiniteSpectrum X ↔
     ∀ P : ObjectProperty SymmetricSpectrum, IsStableThick P → P (𝟙_ SymmetricSpectrum) → P X := by
   simp [IsFiniteSpectrum]
+
 /-- `IsFiniteSpectrum` is a stable thick subcategory of `SymmetricSpectrum`. -/
 instance instIsStableThickIsFiniteSpectrum : IsStableThick IsFiniteSpectrum :=
   isStableThick_sInf fun _ hP ↦ hP.1
+
 /-- The sphere spectrum `𝕊 = 𝟙_ SymmetricSpectrum` is a finite symmetric spectrum. -/
 @[simp] theorem isFiniteSpectrum_unit : IsFiniteSpectrum (𝟙_ SymmetricSpectrum) :=
   (isFiniteSpectrum_iff _).2 fun _ _ hunit ↦ hunit
+
 /-- The zero symmetric spectrum is a finite symmetric spectrum. -/
 @[simp] theorem isFiniteSpectrum_zero : IsFiniteSpectrum (0 : SymmetricSpectrum) :=
   instIsStableThickIsFiniteSpectrum.prop_zero
+
 /-- A stable thick subcategory contains all finite spectra iff it contains `𝕊`. -/
 @[simp] theorem isFiniteSpectrum_le_iff {P : ObjectProperty SymmetricSpectrum}
     [hP : IsStableThick P] : IsFiniteSpectrum ≤ P ↔ P (𝟙_ SymmetricSpectrum) :=
   ⟨fun h ↦ h _ isFiniteSpectrum_unit, fun hunit X hX ↦ (isFiniteSpectrum_iff X).1 hX P hP hunit⟩
+
 /-- A *prime thick smash ideal* of finite symmetric spectra: a proper stable thick subcategory
 `P ≤ IsFiniteSpectrum` satisfying `P(Q(X) ⊗ Q(Y)) ↔ P X ∨ P Y` for finite `X, Y`. -/
 def IsPrimeThickSmashIdeal (P : ObjectProperty SymmetricSpectrum) : Prop :=
   IsStableThick P ∧ P ≤ IsFiniteSpectrum ∧ ¬ P (𝟙_ SymmetricSpectrum) ∧
     ∀ {X Y : SymmetricSpectrum}, IsFiniteSpectrum X → IsFiniteSpectrum Y →
       (P (cofibrantReplacement.obj X ⊗ cofibrantReplacement.obj Y) ↔ P X ∨ P Y)
+
 /-- Unfolding lemma for `IsPrimeThickSmashIdeal`. -/
 theorem isPrimeThickSmashIdeal_def (P : ObjectProperty SymmetricSpectrum) :
     IsPrimeThickSmashIdeal P ↔
       IsStableThick P ∧ P ≤ IsFiniteSpectrum ∧ ¬ P (𝟙_ SymmetricSpectrum) ∧
         ∀ {X Y : SymmetricSpectrum}, IsFiniteSpectrum X → IsFiniteSpectrum Y →
           (P (cofibrantReplacement.obj X ⊗ cofibrantReplacement.obj Y) ↔ P X ∨ P Y) := Iff.rfl
+
 /-- Specification predicate for the Hopkins–Smith chromatic tower at a prime `p`. -/
 def IsHopkinsSmithTower (p : ℕ) (C : ℕ → ObjectProperty SymmetricSpectrum) : Prop :=
   C 0 = IsFiniteSpectrum ∧ C 1 = IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane ℚ) ∧
@@ -676,6 +764,7 @@ def IsHopkinsSmithTower (p : ℕ) (C : ℕ → ObjectProperty SymmetricSpectrum)
   (∀ P : ObjectProperty SymmetricSpectrum, IsStableThick P → P ≤ IsFiniteSpectrum →
     (IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane (ZMod p))) ≤ P →
     P = IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane (ZMod p)) ∨ ∃ n, P = C n)
+
 /-- Unfolding lemma for `IsHopkinsSmithTower`. -/
 theorem isHopkinsSmithTower_def (p : ℕ) (C : ℕ → ObjectProperty SymmetricSpectrum) :
     IsHopkinsSmithTower p C ↔
@@ -688,6 +777,7 @@ theorem isHopkinsSmithTower_def (p : ℕ) (C : ℕ → ObjectProperty SymmetricS
         (IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane (ZMod p))) ≤ P →
         P = IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane (ZMod p)) ∨ ∃ n, P = C n) :=
   Iff.rfl
+
 private lemma hopkinsSmithTower_le_step {p : ℕ} {C C' : ℕ → ObjectProperty SymmetricSpectrum}
     (hC : IsHopkinsSmithTower p C) (hC' : IsHopkinsSmithTower p C') {n : ℕ} (ih : C n = C' n) :
     C (n + 1) ≤ C' (n + 1) := by
@@ -703,6 +793,7 @@ private lemma hopkinsSmithTower_le_step {p : ℕ} {C C' : ℕ → ObjectProperty
     have hnm : n + 1 ≤ m := by
       by_contra! hmn; exact not_lt_of_ge (hanti'.antitone (Nat.le_of_lt_succ hmn)) hlt
     rw [hm]; exact hanti'.antitone hnm
+
 /-- Under standard Lean axioms, uniqueness of the Hopkins–Smith chromatic tower. -/
 theorem eq_of_isHopkinsSmithTower {p : ℕ} {C C' : ℕ → ObjectProperty SymmetricSpectrum}
     (hC : IsHopkinsSmithTower p C) (hC' : IsHopkinsSmithTower p C') : C = C' := by
@@ -723,12 +814,14 @@ private lemma tensorPowMap_one_eq {C : Type*} [Category C] [MonoidalCategory C] 
   rw [TauCeti.tensorPowMap_succ, TauCeti.tensorPowMap_zero, tensorHom_id]
   change f ▷ 𝟙_ C = (ρ_ X).hom ≫ f ≫ (ρ_ Y).inv
   rw [← Category.assoc, Iso.eq_comp_inv]; exact rightUnitor_naturality f
+
 private lemma tensorPowMap_two_eq {C : Type*} [Category C] [MonoidalCategory C] {X Y : C}
     (f : X ⟶ Y) :
     TauCeti.tensorPowMap f 2 = (X ◁ (ρ_ X).hom) ≫ (f ⊗ₘ f) ≫ (Y ◁ (ρ_ Y).inv) := by
   change TauCeti.tensorPowMap f (1 + 1) = _
   rw [TauCeti.tensorPowMap_succ, tensorPowMap_one_eq, ← id_tensorHom, ← id_tensorHom,
     tensorHom_comp_tensorHom, tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id]
+
 /-- Base case (under standard Lean axioms) for nilpotence: any stably nullhomotopic morphism is
 smash-nilpotent. -/
 theorem isSmashNilpotent_of_isStablyNullhomotopic {X Y : SymmetricSpectrum} {f : X ⟶ Y}
@@ -736,10 +829,12 @@ theorem isSmashNilpotent_of_isStablyNullhomotopic {X Y : SymmetricSpectrum} {f :
   ⟨1, le_rfl, by
     rw [smashPowMap_def, tensorPowMap_one_eq]
     exact (hf.comp_right (ρ_ Y).inv).comp_left (ρ_ X).hom⟩
+
 /-- Base case (under standard Lean axioms) for nilpotence: every zero morphism is smash-nilpotent.
 -/
 theorem isSmashNilpotent_zero (X Y : SymmetricSpectrum) : IsSmashNilpotent (0 : X ⟶ Y) :=
   isSmashNilpotent_of_isStablyNullhomotopic (isStablyNullhomotopic_zero X Y)
+
 /-- Base case (under standard Lean axioms) for nilpotence: if `f ⊗ₘ f` is stably nullhomotopic, `f`
 is smash-nilpotent.
 -/
@@ -748,10 +843,12 @@ theorem isSmashNilpotent_of_smashSquare_null {X Y : SymmetricSpectrum} {f : X �
   ⟨2, by omega, by
     rw [smashPowMap_def, tensorPowMap_two_eq]
     exact (hf.comp_right (Y ◁ (ρ_ Y).inv)).comp_left (X ◁ (ρ_ X).hom)⟩
+
 private def π₀EquivOfIso {X Y : SSet.{0}} (e : X ≅ Y) : SSet.π₀ X ≃ SSet.π₀ Y where
   toFun := SSet.mapπ₀ e.hom; invFun := SSet.mapπ₀ e.inv
   left_inv c := by rw [← SSet.mapπ₀_comp_apply, e.hom_inv_id, SSet.mapπ₀_id_apply]
   right_inv c := by rw [← SSet.mapπ₀_comp_apply, e.inv_hom_id, SSet.mapπ₀_id_apply]
+
 private lemma subsingleton_π₀_mappingSpace_initial (E : SymmetricSpectrum) :
     Subsingleton (SSet.π₀ ((mappingSpace (⊥_ SymmetricSpectrum)).obj E).right) := by
   have h0 : Subsingleton (((mappingSpace (⊥_ SymmetricSpectrum)).obj E).right _⦋0⦌) :=
@@ -760,6 +857,7 @@ private lemma subsingleton_π₀_mappingSpace_initial (E : SymmetricSpectrum) :
   refine ⟨fun c₁ c₂ ↦ ?_⟩
   obtain ⟨x₁, rfl⟩ := SSet.π₀.mk_surjective c₁; obtain ⟨x₂, rfl⟩ := SSet.π₀.mk_surjective c₂
   exact congrArg SSet.π₀.mk (h0.elim x₁ x₂)
+
 private lemma mapπ₀_mappingSpacePre_zero_eq {X Y : SymmetricSpectrum} (E : SymmetricSpectrum)
     (c₁ c₂ : SSet.π₀ ((mappingSpace Y).obj E).right) :
     SSet.mapπ₀ (mappingSpacePre (0 : X ⟶ Y) E).right c₁ =
@@ -768,6 +866,7 @@ private lemma mapπ₀_mappingSpacePre_zero_eq {X Y : SymmetricSpectrum} (E : Sy
     rw [← isZero_initial.eq_of_src (0 : ⊥_ SymmetricSpectrum ⟶ Y) (isZero_initial.to_ Y), comp_zero]
   rw [hfac, mappingSpacePre_comp, Under.comp_right, SSet.mapπ₀_comp_apply, SSet.mapπ₀_comp_apply]
   exact congrArg _ ((subsingleton_π₀_mappingSpace_initial E).elim _ _)
+
 private noncomputable def mappingSpaceUnitEilenbergMacLaneπ₀Equiv (R : Type) [CommRing R] :
     SSet.π₀ ((mappingSpace (𝟙_ SymmetricSpectrum)).obj (eilenbergMacLane R)).right ≃ R :=
   let eS : ((mappingSpace (𝟙_ SymmetricSpectrum)).obj (eilenbergMacLane R)).right ≅
@@ -779,10 +878,12 @@ private noncomputable def mappingSpaceUnitEilenbergMacLaneπ₀Equiv (R : Type) 
         inv_hom_id := by rw [← mappingSpacePre_comp, Iso.hom_inv_id, mappingSpacePre_id] }
   ((π₀EquivOfIso eS).trans (π₀EquivOfIso (PointedSSet.forgetBasepoint.mapIso
     (freeUnitMappingSpaceIso 0 (eilenbergMacLane R))))).trans (eilenbergMacLaneπ₀LevelZeroEquiv R)
+
 private noncomputable def mappingSpaceVertex {A E : SymmetricSpectrum} (h : A ⟶ E) :
     ((mappingSpace A).obj E).right _⦋0⦌ :=
   ((unitHomMappingSpaceEquiv A E).symm h).right.app (op ⦋0⦌)
     (PointedSSet.tensorUnitSimplex (op ⦋0⦌))
+
 private lemma mappingSpacePre_app_mappingSpaceVertex {A B E : SymmetricSpectrum} (f : A ⟶ B)
     (h : B ⟶ E) :
     (mappingSpacePre f E).right.app (op ⦋0⦌) (mappingSpaceVertex h) =
@@ -790,6 +891,7 @@ private lemma mappingSpacePre_app_mappingSpaceVertex {A B E : SymmetricSpectrum}
   change ((unitHomMappingSpaceEquiv B E).symm h ≫ mappingSpacePre f E).right.app (op ⦋0⦌)
       (PointedSSet.tensorUnitSimplex (op ⦋0⦌)) = _
   rw [unitHomMappingSpaceEquiv_symm_comp]; rfl
+
 private lemma mappingSpaceVertex_surjective (A E : SymmetricSpectrum) :
     Function.Surjective (mappingSpaceVertex (A := A) (E := E)) := fun x ↦ by
   let g : 𝟙_ PointedSSet.{0} ⟶ (mappingSpace A).obj E :=
@@ -806,6 +908,7 @@ private lemma mappingSpaceVertex_surjective (A E : SymmetricSpectrum) :
     PointedSSet.addBasepointHomEquiv_symm_app_some,
     show SSet.stdSimplex.const 0 0 (op ⦋0⦌) = SSet.yonedaEquiv (𝟙 _) from
       SSet.stdSimplex.objEquiv.injective (Subsingleton.elim _ _), SSet.yonedaEquiv_symm_app_id]
+
 /-- The sphere spectrum `𝕊 = 𝟙_ SymmetricSpectrum` is not stably contractible, detected by `Hℤ`. -/
 theorem not_isStablyContractible_unit : ¬ IsStablyContractible (𝟙_ SymmetricSpectrum) := by
   intro hunit
@@ -816,11 +919,13 @@ theorem not_isStablyContractible_unit : ¬ IsStablyContractible (𝟙_ Symmetric
   have hc₁ := congrFun heq c₁; have hc₂ := congrFun heq c₂
   simp only [mappingSpacePre_id, Under.id_right, SSet.mapπ₀_id_apply] at hc₁ hc₂
   exact hne (hc₁.trans ((mapπ₀_mappingSpacePre_zero_eq (eilenbergMacLane ℤ) c₁ c₂).trans hc₂.symm))
+
 /-- Sharpness witness (under standard Lean axioms) for positive-degree smash-nilpotence:
 at degree `0`, the identity `𝟙 𝕊 : 𝕊 ⟶ 𝕊` is not smash-nilpotent. -/
 theorem not_isSmashNilpotent_id_unit : ¬ IsSmashNilpotent (𝟙 (𝟙_ SymmetricSpectrum)) := by
   rintro ⟨k, -, hk⟩; rw [smashPowMap_id] at hk
   exact not_isStablyContractible_unit (IsStablyContractible.of_iso (smashPowUnitIso k).symm hk)
+
 /-- For every nontrivial commutative ring `R`, `HR` is not stably contractible. -/
 theorem not_isStablyContractible_eilenbergMacLane (R : Type) [CommRing R] [Nontrivial R] :
     ¬ IsStablyContractible (eilenbergMacLane R) := by
@@ -847,6 +952,7 @@ theorem not_isStablyContractible_eilenbergMacLane (R : Type) [CommRing R] [Nontr
     exact heval
   exact hne ((bijective_mapπ₀_mappingSpacePre_cofibrantReplacementπ
     (𝟙_ SymmetricSpectrum) (eilenbergMacLane R)).1 ((hnull f₁).trans (hnull f₂).symm))
+
 /-- Base case (under standard Lean axioms) for `hopkins_smith_thick_subcategory`: for every
 nontrivial commutative ring `R`, the sphere spectrum `𝕊` is not `HR`-homology acyclic. -/
 theorem not_isHomologyAcyclic_eilenbergMacLane_unit (R : Type) [CommRing R] [Nontrivial R] :
@@ -864,11 +970,13 @@ theorem not_isHomologyAcyclic_eilenbergMacLane_unit (R : Type) [CommRing R] [Non
         rw [Category.assoc, ← comp_whiskerRight_assoc, hs, id_whiskerRight, Category.id_comp,
           Iso.inv_hom_id] }
   exact not_isStablyContractible_eilenbergMacLane R (hacyc.of_retract r)
+
 /-- Base case (under standard Lean axioms): any stable thick subcategory of finite spectra
 containing `𝕊` equals `IsFiniteSpectrum`. -/
 theorem thick_eq_top_of_mem_unit {P : ObjectProperty SymmetricSpectrum} [IsStableThick P]
     (hPle : P ≤ IsFiniteSpectrum) (hunit : P (𝟙_ SymmetricSpectrum)) : P = IsFiniteSpectrum :=
   le_antisymm hPle (isFiniteSpectrum_le_iff.2 hunit)
+
 /-- Strictness `C 1 < C 0` under standard Lean axioms: rationally acyclic finite spectra form a
 proper subcategory of `IsFiniteSpectrum`, witnessed by `𝕊`. -/
 theorem ratAcyclic_lt_finiteSpectrum :
@@ -876,15 +984,18 @@ theorem ratAcyclic_lt_finiteSpectrum :
   lt_of_le_of_ne inf_le_left fun h ↦
     not_isHomologyAcyclic_eilenbergMacLane_unit ℚ
       ((congrFun h (𝟙_ SymmetricSpectrum)).mpr isFiniteSpectrum_unit).2
+
 /-- Non-vacuity witness under standard Lean axioms: `⊥` is not a stable thick subcategory (it
 omits `0`). -/
 theorem not_isStableThick_bot : ¬ IsStableThick (⊥ : ObjectProperty SymmetricSpectrum) :=
   fun h ↦ h.prop_zero
+
 /-- Non-vacuity witness under standard Lean axioms: `IsFiniteSpectrum` is not a prime thick smash
 ideal (it contains `𝕊`). -/
 theorem not_isPrimeThickSmashIdeal_isFiniteSpectrum :
     ¬ IsPrimeThickSmashIdeal IsFiniteSpectrum :=
   fun h ↦ h.2.2.1 isFiniteSpectrum_unit
+
 /-- Non-vacuity witness under standard Lean axioms: the constant family `fun _ ↦ IsFiniteSpectrum`
 is not a Hopkins–Smith chromatic tower (failing strict descent `C 1 < C 0`). -/
 theorem not_isHopkinsSmithTower_const_isFiniteSpectrum (p : ℕ) :
@@ -973,6 +1084,7 @@ megatheorem hopkins_smith_thick_subcategory (p : ℕ) [Fact p.Prime] :
       (∀ P : ObjectProperty SymmetricSpectrum, IsStableThick P → P ≤ IsFiniteSpectrum →
         (IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane (ZMod p))) ≤ P →
         P = IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane (ZMod p)) ∨ ∃ n, P = C n)
+
 /-- Existence and uniqueness of the Hopkins–Smith chromatic tower `C` for every prime `p`. -/
 @[megatheorem_corollary]
 theorem existsUnique_chromaticTower_of_prime (p : ℕ) [Fact p.Prime] :
@@ -980,56 +1092,67 @@ theorem existsUnique_chromaticTower_of_prime (p : ℕ) [Fact p.Prime] :
   obtain ⟨C, h1, hinf, hlt, hprime, hexh⟩ := hopkins_smith_thick_subcategory p
   have hC := isHopkinsSmithTower_of_minimal h1 hinf hlt hprime hexh
   exact ⟨C, hC, fun C' hC' ↦ eq_of_isHopkinsSmithTower hC' hC⟩
+
 /-- The unique Hopkins–Smith chromatic tower `C_p : ℕ → ObjectProperty SymmetricSpectrum`. -/
 @[megatheorem_corollary]
 noncomputable def chromaticTower (p : ℕ) [Fact p.Prime] : ℕ → ObjectProperty SymmetricSpectrum :=
   (hopkins_smith_thick_subcategory p).choose
+
 /-- `chromaticTower p` satisfies `IsHopkinsSmithTower p`. -/
 @[megatheorem_corollary]
 theorem isHopkinsSmithTower_chromaticTower (p : ℕ) [Fact p.Prime] :
     IsHopkinsSmithTower p (chromaticTower p) := by
   obtain ⟨h1, hinf, hlt, hprime, hexh⟩ := (hopkins_smith_thick_subcategory p).choose_spec
   exact isHopkinsSmithTower_of_minimal h1 hinf hlt hprime hexh
+
 /-- Degree-`0` stage of the Hopkins–Smith chromatic tower is `IsFiniteSpectrum`. -/
 @[megatheorem_corollary]
 theorem chromaticTower_zero (p : ℕ) [Fact p.Prime] :
     chromaticTower p 0 = IsFiniteSpectrum :=
   (isHopkinsSmithTower_chromaticTower p).1
+
 /-- Degree-`1` stage of the Hopkins–Smith chromatic tower is rationally acyclic finite spectra. -/
 @[megatheorem_corollary]
 theorem chromaticTower_one (p : ℕ) [Fact p.Prime] :
     chromaticTower p 1 = IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane ℚ) :=
   (isHopkinsSmithTower_chromaticTower p).2.1
+
 /-- The intersection of all stages of `chromaticTower p` is `H(ℤ/p)`-acyclic finite spectra. -/
 @[megatheorem_corollary]
 theorem iInf_chromaticTower (p : ℕ) [Fact p.Prime] :
     (⨅ n, chromaticTower p n) = IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane (ZMod p)) :=
   (isHopkinsSmithTower_chromaticTower p).2.2.1
+
 /-- Every stage `chromaticTower p n` is a stable thick subcategory. -/
 @[megatheorem_corollary]
 theorem isStableThick_chromaticTower (p : ℕ) [Fact p.Prime] (n : ℕ) :
     IsStableThick (chromaticTower p n) :=
   ((isHopkinsSmithTower_chromaticTower p).2.2.2.1 n).1
+
 /-- Every stage `chromaticTower p n` is contained in `IsFiniteSpectrum`. -/
 @[megatheorem_corollary]
 theorem chromaticTower_le_isFiniteSpectrum (p : ℕ) [Fact p.Prime] (n : ℕ) :
     chromaticTower p n ≤ IsFiniteSpectrum :=
   ((isHopkinsSmithTower_chromaticTower p).2.2.2.1 n).2
+
 /-- The Hopkins–Smith chromatic tower is strictly descending at every step. -/
 @[megatheorem_corollary]
 theorem chromaticTower_succ_lt (p : ℕ) [Fact p.Prime] (n : ℕ) :
     chromaticTower p (n + 1) < chromaticTower p n :=
   (isHopkinsSmithTower_chromaticTower p).2.2.2.2.1 n
+
 /-- Every positive stage `chromaticTower p n` (`1 ≤ n`) is a prime thick smash ideal. -/
 @[megatheorem_corollary]
 theorem isPrimeThickSmashIdeal_chromaticTower (p : ℕ) [Fact p.Prime] {n : ℕ} (hn : 1 ≤ n) :
     IsPrimeThickSmashIdeal (chromaticTower p n) :=
   (isHopkinsSmithTower_chromaticTower p).2.2.2.2.2.1 n hn
+
 /-- The `H(ℤ/p)`-acyclic finite spectra form a prime thick smash ideal. -/
 @[megatheorem_corollary]
 theorem isPrimeThickSmashIdeal_modP_acyclic (p : ℕ) [Fact p.Prime] :
     IsPrimeThickSmashIdeal (IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane (ZMod p))) :=
   (isHopkinsSmithTower_chromaticTower p).2.2.2.2.2.2.1
+
 /-- Exhaustion of the `p`-local thick lattice above `H(ℤ/p)`-acyclic finite spectra. -/
 @[megatheorem_corollary]
 theorem chromaticTower_exhaust (p : ℕ) [Fact p.Prime] {P : ObjectProperty SymmetricSpectrum}
@@ -1038,6 +1161,7 @@ theorem chromaticTower_exhaust (p : ℕ) [Fact p.Prime] {P : ObjectProperty Symm
     P = IsFiniteSpectrum ⊓ IsHomologyAcyclic (eilenbergMacLane (ZMod p)) ∨
       ∃ n, P = chromaticTower p n :=
   (isHopkinsSmithTower_chromaticTower p).2.2.2.2.2.2.2 P hP hPfin hPmod
+
 /-- Total ordering of the `p`-local thick lattice above `H(ℤ/p)`-acyclic finite spectra. -/
 @[megatheorem_corollary]
 theorem chromatic_thick_total_order (p : ℕ) [Fact p.Prime] {P Q : ObjectProperty SymmetricSpectrum}
@@ -1053,6 +1177,7 @@ theorem chromatic_thick_total_order (p : ℕ) [Fact p.Prime] {P Q : ObjectProper
   · rcases hC.2.2.2.2.2.2.2 Q hQ hQfin hQmod with rfl | ⟨n, rfl⟩
     · exact Or.inr hPmod
     · exact (le_total m n).elim (fun h ↦ Or.inr (hanti h)) (fun h ↦ Or.inl (hanti h))
+
 /-- Every finite spectrum that is not `H(ℤ/p)`-acyclic has a unique chromatic type `n`. -/
 @[megatheorem_corollary]
 theorem existsUnique_chromaticType_of_not_modP_acyclic (p : ℕ) [Fact p.Prime]
@@ -1077,12 +1202,14 @@ theorem existsUnique_chromaticType_of_not_modP_acyclic (p : ℕ) [Fact p.Prime]
   refine ⟨n, ⟨hn_mem, hn_not⟩, fun k ⟨hk_mem, hk_not⟩ ↦ by_contra fun hne ↦
     (lt_or_gt_of_ne hne).elim (fun h ↦ hk_not (hanti (Nat.succ_le_of_lt h) X hn_mem))
       (fun h ↦ hn_not (hanti (Nat.succ_le_of_lt h) X hk_mem))⟩
+
 /-- The sphere spectrum `𝕊 = 𝟙_ SymmetricSpectrum` has chromatic type `0` at every prime `p`. -/
 @[megatheorem_corollary]
 theorem chromaticType_sphere_eq_zero (p : ℕ) [Fact p.Prime] :
     chromaticTower p 0 (𝟙_ SymmetricSpectrum) ∧ ¬ chromaticTower p 1 (𝟙_ SymmetricSpectrum) := by
   have hC := isHopkinsSmithTower_chromaticTower p; rw [hC.1, hC.2.1]
   exact ⟨isFiniteSpectrum_unit, fun h ↦ not_isHomologyAcyclic_eilenbergMacLane_unit ℚ h.2⟩
+
 /-- Every proper stable thick subcategory of finite spectra above `H(ℤ/p)`-acyclic spectra is a
 prime thick smash ideal. -/
 @[megatheorem_corollary]

@@ -115,22 +115,28 @@ def equivProd : EisensteinQuaternion ≃ ((ℤ × ℤ) × (ℤ × ℤ)) where
 /-- Evaluation of `EisensteinQuaternion.equivProd` on an Eisenstein quaternion. -/
 @[simp, grind =] theorem equivProd_apply (x : EisensteinQuaternion) :
     equivProd x = ((x.a, x.b), (x.c, x.d)) := rfl
+
 /-- Evaluation of `EisensteinQuaternion.equivProd.symm` on a nested integer quadruple. -/
 @[simp, grind =] theorem equivProd_symm_apply (p : (ℤ × ℤ) × (ℤ × ℤ)) :
     equivProd.symm p = ⟨p.1.1, p.1.2, p.2.1, p.2.2⟩ := rfl
 
 /-- Zero element `0 = ⟨0, 0, 0, 0⟩` of `EisensteinQuaternion`. -/
 instance instZero : Zero EisensteinQuaternion := ⟨⟨0, 0, 0, 0⟩⟩
+
 /-- Multiplicative identity `1 = ⟨1, 0, 0, 0⟩` of `EisensteinQuaternion`. -/
 instance instOne : One EisensteinQuaternion := ⟨⟨1, 0, 0, 0⟩⟩
+
 /-- Coordinatewise addition on `EisensteinQuaternion`. -/
 instance instAdd : Add EisensteinQuaternion :=
   ⟨fun x y ↦ ⟨x.a + y.a, x.b + y.b, x.c + y.c, x.d + y.d⟩⟩
+
 /-- Coordinatewise negation on `EisensteinQuaternion`. -/
 instance instNeg : Neg EisensteinQuaternion := ⟨fun x ↦ ⟨-x.a, -x.b, -x.c, -x.d⟩⟩
+
 /-- Coordinatewise subtraction on `EisensteinQuaternion`. -/
 instance instSub : Sub EisensteinQuaternion :=
   ⟨fun x y ↦ ⟨x.a - y.a, x.b - y.b, x.c - y.c, x.d - y.d⟩⟩
+
 /-- Multiplication on `EisensteinQuaternion` induced by `ω^2 = -1 - ω`, `i^2 = -1`, and
 `i ω = (-1 - ω) i`. -/
 instance instMul : Mul EisensteinQuaternion where
@@ -139,66 +145,94 @@ instance instMul : Mul EisensteinQuaternion where
       x.a * y.b + x.b * y.a - x.b * y.b + x.c * y.d - x.d * y.c,
       x.a * y.c - x.b * y.d + x.c * y.a - x.c * y.b + x.d * y.b,
       x.a * y.d + x.b * y.c - x.b * y.d - x.c * y.b + x.d * y.a⟩
+
 /-- Quaternion conjugation `star ⟨a, b, c, d⟩ = ⟨a - b, -b, -c, -d⟩` on `EisensteinQuaternion`. -/
 instance instStar : Star EisensteinQuaternion := ⟨fun x ↦ ⟨x.a - x.b, -x.b, -x.c, -x.d⟩⟩
 
 /-- Scalar coordinate `a` of `0 : EisensteinQuaternion`. -/
 @[simp, grind =] theorem a_zero : (0 : EisensteinQuaternion).a = 0 := rfl
+
 /-- `ω`-coordinate `b` of `0 : EisensteinQuaternion`. -/
 @[simp, grind =] theorem b_zero : (0 : EisensteinQuaternion).b = 0 := rfl
+
 /-- `i`-coordinate `c` of `0 : EisensteinQuaternion`. -/
 @[simp, grind =] theorem c_zero : (0 : EisensteinQuaternion).c = 0 := rfl
+
 /-- `ω i`-coordinate `d` of `0 : EisensteinQuaternion`. -/
 @[simp, grind =] theorem d_zero : (0 : EisensteinQuaternion).d = 0 := rfl
+
 /-- Scalar coordinate `a` of `1 : EisensteinQuaternion`. -/
 @[simp, grind =] theorem a_one : (1 : EisensteinQuaternion).a = 1 := rfl
+
 /-- `ω`-coordinate `b` of `1 : EisensteinQuaternion`. -/
 @[simp, grind =] theorem b_one : (1 : EisensteinQuaternion).b = 0 := rfl
+
 /-- `i`-coordinate `c` of `1 : EisensteinQuaternion`. -/
 @[simp, grind =] theorem c_one : (1 : EisensteinQuaternion).c = 0 := rfl
+
 /-- `ω i`-coordinate `d` of `1 : EisensteinQuaternion`. -/
 @[simp, grind =] theorem d_one : (1 : EisensteinQuaternion).d = 0 := rfl
+
 /-- Scalar coordinate `a` of `x + y`. -/
 @[simp, grind =] theorem a_add (x y : EisensteinQuaternion) : (x + y).a = x.a + y.a := rfl
+
 /-- `ω`-coordinate `b` of `x + y`. -/
 @[simp, grind =] theorem b_add (x y : EisensteinQuaternion) : (x + y).b = x.b + y.b := rfl
+
 /-- `i`-coordinate `c` of `x + y`. -/
 @[simp, grind =] theorem c_add (x y : EisensteinQuaternion) : (x + y).c = x.c + y.c := rfl
+
 /-- `ω i`-coordinate `d` of `x + y`. -/
 @[simp, grind =] theorem d_add (x y : EisensteinQuaternion) : (x + y).d = x.d + y.d := rfl
+
 /-- Scalar coordinate `a` of `-x`. -/
 @[simp, grind =] theorem a_neg (x : EisensteinQuaternion) : (-x).a = -x.a := rfl
+
 /-- `ω`-coordinate `b` of `-x`. -/
 @[simp, grind =] theorem b_neg (x : EisensteinQuaternion) : (-x).b = -x.b := rfl
+
 /-- `i`-coordinate `c` of `-x`. -/
 @[simp, grind =] theorem c_neg (x : EisensteinQuaternion) : (-x).c = -x.c := rfl
+
 /-- `ω i`-coordinate `d` of `-x`. -/
 @[simp, grind =] theorem d_neg (x : EisensteinQuaternion) : (-x).d = -x.d := rfl
+
 /-- Scalar coordinate `a` of `x - y`. -/
 @[simp, grind =] theorem a_sub (x y : EisensteinQuaternion) : (x - y).a = x.a - y.a := rfl
+
 /-- `ω`-coordinate `b` of `x - y`. -/
 @[simp, grind =] theorem b_sub (x y : EisensteinQuaternion) : (x - y).b = x.b - y.b := rfl
+
 /-- `i`-coordinate `c` of `x - y`. -/
 @[simp, grind =] theorem c_sub (x y : EisensteinQuaternion) : (x - y).c = x.c - y.c := rfl
+
 /-- `ω i`-coordinate `d` of `x - y`. -/
 @[simp, grind =] theorem d_sub (x y : EisensteinQuaternion) : (x - y).d = x.d - y.d := rfl
+
 /-- Scalar coordinate `a` of `star x`. -/
 @[simp, grind =] theorem a_star (x : EisensteinQuaternion) : (star x).a = x.a - x.b := rfl
+
 /-- `ω`-coordinate `b` of `star x`. -/
 @[simp, grind =] theorem b_star (x : EisensteinQuaternion) : (star x).b = -x.b := rfl
+
 /-- `i`-coordinate `c` of `star x`. -/
 @[simp, grind =] theorem c_star (x : EisensteinQuaternion) : (star x).c = -x.c := rfl
+
 /-- `ω i`-coordinate `d` of `star x`. -/
 @[simp, grind =] theorem d_star (x : EisensteinQuaternion) : (star x).d = -x.d := rfl
+
 /-- Scalar coordinate `a` of the Eisenstein product `x * y`. -/
 @[simp, grind =] theorem a_mul (x y : EisensteinQuaternion) :
     (x * y).a = x.a * y.a - x.b * y.b - x.c * y.c + x.c * y.d - x.d * y.d := rfl
+
 /-- `ω`-coordinate `b` of the Eisenstein product `x * y`. -/
 @[simp, grind =] theorem b_mul (x y : EisensteinQuaternion) :
     (x * y).b = x.a * y.b + x.b * y.a - x.b * y.b + x.c * y.d - x.d * y.c := rfl
+
 /-- `i`-coordinate `c` of the Eisenstein product `x * y`. -/
 @[simp, grind =] theorem c_mul (x y : EisensteinQuaternion) :
     (x * y).c = x.a * y.c - x.b * y.d + x.c * y.a - x.c * y.b + x.d * y.b := rfl
+
 /-- `ω i`-coordinate `d` of the Eisenstein product `x * y`. -/
 @[simp, grind =] theorem d_mul (x y : EisensteinQuaternion) :
     (x * y).d = x.a * y.d + x.b * y.c - x.b * y.d - x.c * y.b + x.d * y.a := rfl
@@ -228,12 +262,15 @@ instance instNontrivial : Nontrivial EisensteinQuaternion :=
 /-- Scalar coordinate `a` of an integer cast `(m : EisensteinQuaternion)`. -/
 @[simp, grind =] theorem a_intCast (m : ℤ) : (m : EisensteinQuaternion).a = m := by
   induction m using Int.induction_on <;> simp_all
+
 /-- `ω`-coordinate `b` of an integer cast `(m : EisensteinQuaternion)`. -/
 @[simp, grind =] theorem b_intCast (m : ℤ) : (m : EisensteinQuaternion).b = 0 := by
   induction m using Int.induction_on <;> simp_all
+
 /-- `i`-coordinate `c` of an integer cast `(m : EisensteinQuaternion)`. -/
 @[simp, grind =] theorem c_intCast (m : ℤ) : (m : EisensteinQuaternion).c = 0 := by
   induction m using Int.induction_on <;> simp_all
+
 /-- `ω i`-coordinate `d` of an integer cast `(m : EisensteinQuaternion)`. -/
 @[simp, grind =] theorem d_intCast (m : ℤ) : (m : EisensteinQuaternion).d = 0 := by
   induction m using Int.induction_on <;> simp_all
@@ -259,18 +296,23 @@ def equivQuaternionAlgebra : EisensteinQuaternion ≃⋆ₐ[ℤ] ℍ[ℤ,-1,-1,-
 /-- Defining formula for `EisensteinQuaternion.equivQuaternionAlgebra`. -/
 theorem equivQuaternionAlgebra_def (x : EisensteinQuaternion) :
     equivQuaternionAlgebra x = ⟨x.a, x.b, x.c, x.d⟩ := rfl
+
 /-- Real coordinate of `equivQuaternionAlgebra x`. -/
 @[simp, grind =] theorem re_equivQuaternionAlgebra (x : EisensteinQuaternion) :
     (equivQuaternionAlgebra x).re = x.a := rfl
+
 /-- `imI` coordinate of `equivQuaternionAlgebra x`. -/
 @[simp, grind =] theorem imI_equivQuaternionAlgebra (x : EisensteinQuaternion) :
     (equivQuaternionAlgebra x).imI = x.b := rfl
+
 /-- `imJ` coordinate of `equivQuaternionAlgebra x`. -/
 @[simp, grind =] theorem imJ_equivQuaternionAlgebra (x : EisensteinQuaternion) :
     (equivQuaternionAlgebra x).imJ = x.c := rfl
+
 /-- `imK` coordinate of `equivQuaternionAlgebra x`. -/
 @[simp, grind =] theorem imK_equivQuaternionAlgebra (x : EisensteinQuaternion) :
     (equivQuaternionAlgebra x).imK = x.d := rfl
+
 /-- Evaluation of `EisensteinQuaternion.equivQuaternionAlgebra.symm`. -/
 @[simp, grind =] theorem equivQuaternionAlgebra_symm_apply (q : ℍ[ℤ,-1,-1,-1]) :
     equivQuaternionAlgebra.symm q = ⟨q.re, q.imI, q.imJ, q.imK⟩ := rfl
@@ -285,17 +327,22 @@ theorem normSq_def (x : EisensteinQuaternion) :
 
 /-- The reduced norm of `0 : EisensteinQuaternion` is `0`. -/
 @[simp, grind =] theorem normSq_zero : (0 : EisensteinQuaternion).normSq = 0 := rfl
+
 /-- The reduced norm of `1 : EisensteinQuaternion` is `1`. -/
 @[simp, grind =] theorem normSq_one : (1 : EisensteinQuaternion).normSq = 1 := rfl
+
 /-- Negation preserves the reduced norm on `EisensteinQuaternion`. -/
 @[simp, grind =] theorem normSq_neg (x : EisensteinQuaternion) : (-x).normSq = x.normSq := by
   simp [normSq_def]
+
 /-- Conjugation preserves the reduced norm on `EisensteinQuaternion`. -/
 @[simp, grind =] theorem normSq_star (x : EisensteinQuaternion) : (star x).normSq = x.normSq := by
   simp [normSq_def]; ring
+
 /-- The reduced norm of an integer cast `m : EisensteinQuaternion` is `m ^ 2`. -/
 @[simp, grind =] theorem normSq_intCast (m : ℤ) : (m : EisensteinQuaternion).normSq = m ^ 2 := by
   simp [normSq_def]
+
 /-- The reduced norm of a natural cast `n : EisensteinQuaternion` is `(n : ℤ) ^ 2`. -/
 @[simp, grind =] theorem normSq_natCast (n : ℕ) :
     (n : EisensteinQuaternion).normSq = (n : ℤ) ^ 2 := by

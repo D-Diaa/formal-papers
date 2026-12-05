@@ -48,22 +48,27 @@ variable {𝕜 E F : Type*} {m : ℕ} [RCLike 𝕜]
 def symmetrize (T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F) :
     ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F :=
   ((m.factorial : 𝕜)⁻¹) • ∑ σ : Equiv.Perm (Fin m), T.domDomCongr σ
+
 theorem symmetrize_def (T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F) :
     T.symmetrize = ((m.factorial : 𝕜)⁻¹) • ∑ σ : Equiv.Perm (Fin m), T.domDomCongr σ := by rfl
+
 @[simp, grind =] theorem symmetrize_apply (T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F)
     (x : Fin m → E) :
     T.symmetrize x = ((m.factorial : 𝕜)⁻¹) • ∑ σ : Equiv.Perm (Fin m), T (fun i ↦ x (σ i)) := by
   simp [symmetrize]
+
 @[simp] theorem symmetrize_domDomCongr (T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F)
     (τ : Equiv.Perm (Fin m)) : T.symmetrize.domDomCongr τ = T.symmetrize := by
   ext x; simp only [domDomCongr_apply, symmetrize_apply]; congr 1
   exact Equiv.sum_comp (Equiv.mulLeft τ) fun ρ : Equiv.Perm (Fin m) ↦ T (fun i ↦ x (ρ i))
+
 /-- On the diagonal `(x, …, x)`, `T.symmetrize` coincides with `T`. -/
 theorem symmetrize_diag (T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F) (x : E) :
     T.symmetrize (fun _ ↦ x) = T (fun _ ↦ x) := by
   have hfact : (m.factorial : 𝕜) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero m)
   rw [symmetrize_apply, Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin,
     ← Nat.cast_smul_eq_nsmul 𝕜, smul_smul, inv_mul_cancel₀ hfact, one_smul]
+
 /-- Symmetrizing an already symmetric continuous multilinear map leaves it unchanged. -/
 theorem symmetrize_eq_self {T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F}
     (hT : ∀ σ : Equiv.Perm (Fin m), T.domDomCongr σ = T) : T.symmetrize = T := by
@@ -71,6 +76,7 @@ theorem symmetrize_eq_self {T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦
   rw [symmetrize_def, Finset.sum_congr rfl fun σ _ ↦ hT σ, Finset.sum_const, Finset.card_univ,
     Fintype.card_perm, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul 𝕜, smul_smul,
     inv_mul_cancel₀ hfact, one_smul]
+
 /-- Symmetrization is norm-contractive: `‖T.symmetrize‖ ≤ ‖T‖`. -/
 theorem norm_symmetrize_le (T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F) :
     ‖T.symmetrize‖ ≤ ‖T‖ := by
@@ -83,14 +89,18 @@ theorem norm_symmetrize_le (T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦
     (Finset.sum_le_sum fun σ _ ↦ hdom σ)) (by positivity)).trans ?_
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul,
     inv_mul_cancel_left₀ hpos.ne']
+
 @[simp] theorem symmetrize_zero :
     (0 : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F).symmetrize = 0 := by ext x; simp
+
 theorem symmetrize_add (S T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F) :
     (S + T).symmetrize = S.symmetrize + T.symmetrize := by
   ext x; simp [symmetrize_apply, Finset.sum_add_distrib, smul_add]
+
 theorem symmetrize_smul (c : 𝕜) (T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F) :
     (c • T).symmetrize = c • T.symmetrize := by
   ext x; simp [symmetrize_apply, Finset.smul_sum, smul_comm _ c]
+
 /-- Polarizing the diagonal polynomial of `T` recovers its symmetrization `T.symmetrize`. -/
 theorem polarize_ofMultilinear (T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F) :
     PaperLib.ContinuousHomogeneousPoly.polarize
@@ -106,11 +116,14 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {m : ℕ} {E : Fin m → 
 /-- Elementary rank-one multilinear operator `x ↦ (∏ i, φ i (x i)) • y`. -/
 def ofFunctionals (φ : ∀ i : Fin m, StrongDual 𝕜 (E i)) (y : F) : ContinuousMultilinearMap 𝕜 E F :=
   ((ContinuousMultilinearMap.mkPiAlgebra 𝕜 (Fin m) 𝕜).compContinuousLinearMap φ).smulRight y
+
 theorem ofFunctionals_def (φ : ∀ i : Fin m, StrongDual 𝕜 (E i)) (y : F) : ofFunctionals φ y =
     ((ContinuousMultilinearMap.mkPiAlgebra 𝕜 (Fin m) 𝕜).compContinuousLinearMap φ).smulRight y :=
   by rfl
+
 @[simp, grind =] theorem ofFunctionals_apply (φ : ∀ i : Fin m, StrongDual 𝕜 (E i)) (y : F)
     (x : ∀ i, E i) : ofFunctionals φ y x = (∏ i, φ i (x i)) • y := by simp [ofFunctionals]
+
 /-- Submultiplicative norm bound `‖ofFunctionals φ y‖ ≤ (∏ i, ‖φ i‖) * ‖y‖`. -/
 theorem norm_ofFunctionals_le (φ : ∀ i : Fin m, StrongDual 𝕜 (E i)) (y : F) :
     ‖ofFunctionals φ y‖ ≤ (∏ i, ‖φ i‖) * ‖y‖ := by
@@ -120,13 +133,16 @@ theorem norm_ofFunctionals_le (φ : ∀ i : Fin m, StrongDual 𝕜 (E i)) (y : F
     gcongr with i; exact (φ i).le_opNorm (x i)
   exact (mul_le_mul_of_nonneg_right hprod (norm_nonneg y)).trans_eq
     (by rw [Finset.prod_mul_distrib]; ring)
+
 variable (𝕜 E F) in
 /-- Submodule of finite-type continuous `m`-multilinear maps spanned by elementary tensors. -/
 def finiteTypeSubmodule : Submodule 𝕜 (ContinuousMultilinearMap 𝕜 E F) :=
   Submodule.span 𝕜 {T | ∃ (φ : ∀ i, StrongDual 𝕜 (E i)) (y : F), T = ofFunctionals φ y}
+
 variable (𝕜 E F) in
 theorem finiteTypeSubmodule_def : finiteTypeSubmodule 𝕜 E F =
     Submodule.span 𝕜 {T | ∃ (φ : ∀ i, StrongDual 𝕜 (E i)) (y : F), T = ofFunctionals φ y} := by rfl
+
 /-- Every elementary tensor `ofFunctionals φ y` belongs to `finiteTypeSubmodule`. -/
 theorem ofFunctionals_mem_finiteTypeSubmodule (φ : ∀ i : Fin m, StrongDual 𝕜 (E i)) (y : F) :
     ofFunctionals φ y ∈ finiteTypeSubmodule 𝕜 E F := Submodule.subset_span ⟨φ, y, rfl⟩
@@ -170,10 +186,12 @@ def mulLinearRight (T : ContinuousMultilinearMap 𝕜 (fun i : Fin m ↦ E i.cas
       dsimp; rw [norm_smul]
       exact (mul_le_mul (γ.le_opNorm _) (T.le_opNorm _) (norm_nonneg _)
         (by positivity)).trans_eq (by rw [Fin.prod_univ_castSucc]; ring)
+
 @[simp, grind =] theorem mulLinearRight_apply
     (T : ContinuousMultilinearMap 𝕜 (fun i : Fin m ↦ E i.castSucc) F)
     (γ : StrongDual 𝕜 (E (Fin.last m))) (x : ∀ i, E i) :
     T.mulLinearRight γ x = γ (x (Fin.last m)) • T (fun i ↦ x i.castSucc) := by rfl
+
 /-- Submultiplicative norm bound `‖T.mulLinearRight γ‖ ≤ ‖γ‖ * ‖T‖`. -/
 theorem norm_mulLinearRight_le (T : ContinuousMultilinearMap 𝕜 (fun i : Fin m ↦ E i.castSucc) F)
     (γ : StrongDual 𝕜 (E (Fin.last m))) : ‖T.mulLinearRight γ‖ ≤ ‖γ‖ * ‖T‖ :=
@@ -185,6 +203,7 @@ private lemma update_castAdd_natAdd {m n : ℕ} {E : Fin (m + n) → Type*} [Dec
     (fun j : Fin n ↦ Function.update x (Fin.castAdd n i) w (Fin.natAdd m j)) =
       fun j : Fin n ↦ x (Fin.natAdd m j) := funext fun j ↦ Function.update_of_ne (fun h ↦ by
     have hv := congrArg Fin.val h; simp only [Fin.val_natAdd, Fin.val_castAdd] at hv; omega) w x
+
 private lemma update_castAdd_castAdd {m n : ℕ} {E : Fin (m + n) → Type*}
     [DecidableEq (Fin (m + n))] [DecidableEq (Fin m)] (x : ∀ k, E k) (i : Fin m)
     (w : E (Fin.castAdd n i)) :
@@ -193,11 +212,13 @@ private lemma update_castAdd_castAdd {m n : ℕ} {E : Fin (m + n) → Type*}
   ext i'; by_cases h : i' = i
   · subst h; simp
   · simp [Function.update_of_ne h, Function.update_of_ne (Fin.castAdd_injective m n |>.ne h)]
+
 private lemma update_natAdd_castAdd {m n : ℕ} {E : Fin (m + n) → Type*} [DecidableEq (Fin (m + n))]
     (x : ∀ k, E k) (j : Fin n) (w : E (Fin.natAdd m j)) :
     (fun i : Fin m ↦ Function.update x (Fin.natAdd m j) w (Fin.castAdd n i)) =
       fun i : Fin m ↦ x (Fin.castAdd n i) := funext fun i ↦ Function.update_of_ne (fun h ↦ by
     have hv := congrArg Fin.val h; simp only [Fin.val_natAdd, Fin.val_castAdd] at hv; omega) w x
+
 private lemma update_natAdd_natAdd {m n : ℕ} {E : Fin (m + n) → Type*}
     [DecidableEq (Fin (m + n))] [DecidableEq (Fin n)] (x : ∀ k, E k) (j : Fin n)
     (w : E (Fin.natAdd m j)) :
@@ -236,10 +257,12 @@ def mulScalarForm (T : ContinuousMultilinearMap 𝕜 (fun i : Fin m ↦ E (Fin.c
       dsimp; rw [norm_smul]
       exact (mul_le_mul (Q.le_opNorm _) (T.le_opNorm _) (norm_nonneg _)
         (by positivity)).trans_eq (by rw [Fin.prod_univ_add]; ring)
+
 @[simp, grind =] theorem mulScalarForm_apply
     (T : ContinuousMultilinearMap 𝕜 (fun i : Fin m ↦ E (Fin.castAdd n i)) F)
     (Q : ContinuousMultilinearMap 𝕜 (fun j : Fin n ↦ E (Fin.natAdd m j)) 𝕜) (x : ∀ k, E k) :
     T.mulScalarForm Q x = Q (fun j ↦ x (Fin.natAdd m j)) • T (fun i ↦ x (Fin.castAdd n i)) := by rfl
+
 /-- Submultiplicative norm bound `‖T.mulScalarForm Q‖ ≤ ‖Q‖ * ‖T‖`. -/
 theorem norm_mulScalarForm_le
     (T : ContinuousMultilinearMap 𝕜 (fun i : Fin m ↦ E (Fin.castAdd n i)) F)
@@ -297,11 +320,13 @@ def compMultilinearBlocks (e : Fin n ≃ Σ i : Fin m, Fin (k i)) (t : F →L[�
           Equiv.prod_comp e.symm fun r ↦ ‖x r‖]
       exact (mul_le_mul_of_nonneg_left
         (mul_le_mul_of_nonneg_left hB (norm_nonneg A)) (norm_nonneg t)).trans_eq (by ring)
+
 @[simp, grind =] theorem compMultilinearBlocks_apply (e : Fin n ≃ Σ i : Fin m, Fin (k i))
     (t : F →L[𝕜] H) (A : ContinuousMultilinearMap 𝕜 E F)
     (B : ∀ i : Fin m, ContinuousMultilinearMap 𝕜 (fun j : Fin (k i) ↦ G (e.symm ⟨i, j⟩)) (E i))
     (x : ∀ r : Fin n, G r) :
     compMultilinearBlocks e t A B x = t (A (fun i ↦ B i (fun j ↦ x (e.symm ⟨i, j⟩)))) := by rfl
+
 /-- Submultiplicative norm bound `‖compMultilinearBlocks e t A B‖ ≤ ‖t‖ * ‖A‖ * ∏ i, ‖B i‖`. -/
 theorem norm_compMultilinearBlocks_le (e : Fin n ≃ Σ i : Fin m, Fin (k i)) (t : F →L[𝕜] H)
     (A : ContinuousMultilinearMap 𝕜 E F)
@@ -328,22 +353,27 @@ def compRightCLM (P : ContinuousHomogeneousPoly 𝕜 m E F) (u : G →L[𝕜] E)
     ContinuousHomogeneousPoly 𝕜 m G F :=
   ⟨P ∘ u, let ⟨A, hA⟩ := P.exists_multilinear
     ⟨A.compContinuousLinearMap fun _ ↦ u, fun x ↦ hA (u x)⟩⟩
+
 @[simp, grind =] theorem compRightCLM_apply (P : ContinuousHomogeneousPoly 𝕜 m E F)
     (u : G →L[𝕜] E) (x : G) : P.compRightCLM u x = P (u x) := by rfl
+
 /-- Operator norm bound `‖P.compRightCLM u‖ ≤ ‖P‖ * ‖u‖ ^ m`. -/
 theorem norm_compRightCLM_le (P : ContinuousHomogeneousPoly 𝕜 m E F) (u : G →L[𝕜] E) :
     ‖P.compRightCLM u‖ ≤ ‖P‖ * ‖u‖ ^ m :=
   (norm_le_iff (by positivity)).2 fun x ↦ (P.le_norm_mul_pow (u x)).trans <|
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (u.le_opNorm x) m)
       (norm_nonneg P)).trans_eq (by rw [mul_pow]; ring)
+
 /-- Pointwise product `x ↦ Q x • P x` of `P` with a scalar `n`-homogeneous polynomial `Q`. -/
 def mulScalar (P : ContinuousHomogeneousPoly 𝕜 m E F) (Q : ContinuousHomogeneousPoly 𝕜 n E 𝕜) :
     ContinuousHomogeneousPoly 𝕜 (m + n) E F :=
   ⟨fun x ↦ Q x • P x, let ⟨A, hA⟩ := P.exists_multilinear; let ⟨B, hB⟩ := Q.exists_multilinear
     ⟨A.mulScalarForm B, fun x ↦ by
       rw [ContinuousMultilinearMap.mulScalarForm_apply, ← hA x, ← hB x]; rfl⟩⟩
+
 @[simp, grind =] theorem mulScalar_apply (P : ContinuousHomogeneousPoly 𝕜 m E F)
     (Q : ContinuousHomogeneousPoly 𝕜 n E 𝕜) (x : E) : P.mulScalar Q x = Q x • P x := by rfl
+
 /-- Submultiplicative norm bound `‖P.mulScalar Q‖ ≤ ‖Q‖ * ‖P‖`. -/
 theorem norm_mulScalar_le (P : ContinuousHomogeneousPoly 𝕜 m E F)
     (Q : ContinuousHomogeneousPoly 𝕜 n E 𝕜) : ‖P.mulScalar Q‖ ≤ ‖Q‖ * ‖P‖ :=
@@ -364,6 +394,7 @@ theorem polarize_compRightCLM (P : ContinuousHomogeneousPoly 𝕜 m E F) (u : G 
   ext x; simpa [ContinuousMultilinearMap.domDomCongr_apply] using
     DFunLike.congr_fun (polarize_domDomCongr P σ)
       (fun i ↦ u (x i))
+
 /-- Polarizing `P.mulScalar Q` yields the symmetrization of `(polarize P).mulScalarForm`. -/
 theorem polarize_mulScalar (P : ContinuousHomogeneousPoly 𝕜 m E F)
     (Q : ContinuousHomogeneousPoly 𝕜 n E 𝕜) :
@@ -371,6 +402,7 @@ theorem polarize_mulScalar (P : ContinuousHomogeneousPoly 𝕜 m E F)
   have heq : P.mulScalar Q = ofMultilinear ((polarize P).mulScalarForm (polarize Q)) :=
     ext fun x ↦ by simp [polarize_diag]
   rw [heq, ContinuousMultilinearMap.polarize_ofMultilinear]
+
 /-- Polarizing `P.mulScalar (ofCLM γ)` yields `((polarize P).mulLinearRight γ).symmetrize`. -/
 theorem polarize_mulScalar_ofCLM (P : ContinuousHomogeneousPoly 𝕜 m E F) (γ : StrongDual 𝕜 E) :
     polarize (P.mulScalar (ofCLM γ)) =
@@ -387,10 +419,13 @@ variable {𝕜 E F : Type*} {m : ℕ} [RCLike 𝕜] [NormedAddCommGroup E] [Norm
 /-- Partial evaluation `P_a(x) = polarize P (a, x, …, x)` of an `(m + 1)`-homogeneous polynomial. -/
 def evalFirst (P : ContinuousHomogeneousPoly 𝕜 (m + 1) E F) (a : E) :
     ContinuousHomogeneousPoly 𝕜 m E F := ofMultilinear ((polarize P).curryLeft a)
+
 theorem evalFirst_def (P : ContinuousHomogeneousPoly 𝕜 (m + 1) E F) (a : E) :
     P.evalFirst a = ofMultilinear ((polarize P).curryLeft a) := by rfl
+
 @[simp, grind =] theorem evalFirst_apply (P : ContinuousHomogeneousPoly 𝕜 (m + 1) E F)
     (a x : E) : P.evalFirst a x = polarize P (Fin.cons a fun _ ↦ x) := by simp [evalFirst]
+
 /-- Polarizing `P.evalFirst a` recovers `(polarize P).curryLeft a`. -/
 theorem polarize_evalFirst (P : ContinuousHomogeneousPoly 𝕜 (m + 1) E F) (a : E) :
     polarize (P.evalFirst a) = (polarize P).curryLeft a := by
@@ -402,6 +437,7 @@ theorem polarize_evalFirst (P : ContinuousHomogeneousPoly 𝕜 (m + 1) E F) (a :
   simpa [ContinuousMultilinearMap.domDomCongr_apply, hcons] using
     DFunLike.congr_fun
       (polarize_domDomCongr P (liftPermSucc σ)) (Fin.cons a x)
+
 /-- Norm bound `‖P.evalFirst a‖ ≤ ‖polarize P‖ * ‖a‖`. -/
 theorem norm_evalFirst_le (P : ContinuousHomogeneousPoly 𝕜 (m + 1) E F) (a : E) :
     ‖P.evalFirst a‖ ≤ ‖polarize P‖ * ‖a‖ := by
@@ -409,6 +445,7 @@ theorem norm_evalFirst_le (P : ContinuousHomogeneousPoly 𝕜 (m + 1) E F) (a : 
   refine (norm_ofMultilinear_le _).trans ?_
   rw [hmid]
   exact (((polarize P).curryMid 0).le_opNorm a).trans_eq (by rw [(polarize P).norm_curryMid 0])
+
 /-- In degree `1`, currying `polarize P` recovers `PaperLib.ContinuousHomogeneousPoly.toCLM P`. -/
 theorem continuousMultilinearCurryFin1_polarize (P : ContinuousHomogeneousPoly 𝕜 1 E F) :
     continuousMultilinearCurryFin1 𝕜 E F (polarize P) = toCLM P := by
@@ -427,11 +464,13 @@ open PaperLib TauCeti
 abbrev OperatorSubmoduleFamily (𝕜 : Type u) [RCLike 𝕜] :=
   ∀ (E F : Type v) [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F], Submodule 𝕜 (E →L[𝕜] F)
+
 /-- Family assigning to Banach spaces `E : Fin m → Type v` and `F` a multilinear submodule. -/
 abbrev MultiSubmoduleFamily (𝕜 : Type u) [RCLike 𝕜] (m : ℕ) :=
   ∀ (E : Fin m → Type v) (F : Type v) [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)]
     [∀ i, CompleteSpace (E i)] [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F],
     Submodule 𝕜 (ContinuousMultilinearMap 𝕜 E F)
+
 /-- Family assigning to Banach spaces `E, F` a submodule of `m`-homogeneous polynomials. -/
 abbrev PolySubmoduleFamily (𝕜 : Type u) [RCLike 𝕜] (m : ℕ) :=
   ∀ (E F : Type v) [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
@@ -502,6 +541,7 @@ def IsSymmetricMultiIdeal (𝕜 : Type u) [RCLike 𝕜] (m : ℕ)
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F]
     {T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F},
     T ∈ M (fun _ ↦ E) F → T.symmetrize ∈ M (fun _ ↦ E) F
+
 theorem isSymmetricMultiIdeal_def (𝕜 : Type u) [RCLike 𝕜] (m : ℕ)
     (M : MultiSubmoduleFamily.{u, v} 𝕜 m) : IsSymmetricMultiIdeal 𝕜 m M ↔
       ∀ (E F : Type v) [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
@@ -516,12 +556,14 @@ def IsStronglySymmetricMultiIdeal (𝕜 : Type u) [RCLike 𝕜] (m : ℕ)
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F]
     {T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F} (σ : Equiv.Perm (Fin m)),
     T ∈ M (fun _ ↦ E) F → T.domDomCongr σ ∈ M (fun _ ↦ E) F
+
 theorem isStronglySymmetricMultiIdeal_def (𝕜 : Type u) [RCLike 𝕜] (m : ℕ)
     (M : MultiSubmoduleFamily.{u, v} 𝕜 m) : IsStronglySymmetricMultiIdeal 𝕜 m M ↔
       ∀ (E F : Type v) [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
         [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F]
         {T : ContinuousMultilinearMap 𝕜 (fun _ : Fin m ↦ E) F} (σ : Equiv.Perm (Fin m)),
         T ∈ M (fun _ ↦ E) F → T.domDomCongr σ ∈ M (fun _ ↦ E) F := by rfl
+
 /-- Every strongly symmetric multi-ideal is symmetric. -/
 theorem IsStronglySymmetricMultiIdeal.isSymmetricMultiIdeal {𝕜 : Type u} [RCLike 𝕜] {m : ℕ}
     {M : MultiSubmoduleFamily.{u, v} 𝕜 m} (h : IsStronglySymmetricMultiIdeal 𝕜 m M) :
@@ -803,29 +845,36 @@ theorem isStronglyCoherent_of_polarize {𝕜 : Type u} [RCLike 𝕜]
 /-- The full family `⊤` of all continuous linear operators between Banach spaces. -/
 def topOperatorFamily (𝕜 : Type u) [RCLike 𝕜] : OperatorSubmoduleFamily.{u, v} 𝕜 :=
   fun _ _ _ _ _ _ _ _ ↦ ⊤
+
 @[simp] theorem topOperatorFamily_apply (𝕜 : Type u) [RCLike 𝕜] (E F : Type v)
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F] :
     topOperatorFamily 𝕜 E F = ⊤ := by rfl
+
 /-- The full family `⊤` of all continuous `m`-multilinear operators between Banach spaces. -/
 def topMultiFamily (𝕜 : Type u) [RCLike 𝕜] (m : ℕ) : MultiSubmoduleFamily.{u, v} 𝕜 m :=
   fun _ _ _ _ _ _ _ _ ↦ ⊤
+
 @[simp] theorem topMultiFamily_apply (𝕜 : Type u) [RCLike 𝕜] (m : ℕ)
     (E : Fin m → Type v) (F : Type v) [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)]
     [∀ i, CompleteSpace (E i)] [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F] :
     topMultiFamily 𝕜 m E F = ⊤ := by rfl
+
 /-- The full family `⊤` of all continuous `m`-homogeneous polynomials between Banach spaces. -/
 def topPolyFamily (𝕜 : Type u) [RCLike 𝕜] (m : ℕ) : PolySubmoduleFamily.{u, v} 𝕜 m :=
   fun _ _ _ _ _ _ _ _ ↦ ⊤
+
 @[simp] theorem topPolyFamily_apply (𝕜 : Type u) [RCLike 𝕜] (m : ℕ) (E F : Type v)
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F] :
     topPolyFamily 𝕜 m E F = ⊤ := by rfl
+
 /-- The sequence of all continuous multilinear operators forms a Banach hyper-ideal. -/
 theorem isHyperIdeal_top (𝕜 : Type u) [RCLike 𝕜] :
     IsHyperIdeal 𝕜 (fun m ↦ topMultiFamily.{u, v} 𝕜 m) :=
   ⟨fun _ _ _ _ _ _ _ _ _ ↦ isClosed_univ, fun _ _ _ _ _ _ _ _ _ ↦ le_top,
     by intros; exact Submodule.mem_top⟩
+
 /-- The full operator, multilinear, and polynomial families `(⊤, ⊤, ⊤)` are strongly coherent. -/
 theorem isStronglyCoherent_top (𝕜 : Type u) [RCLike 𝕜] :
     IsStronglyCoherent 𝕜 (topOperatorFamily.{u, v} 𝕜)
@@ -844,10 +893,12 @@ theorem isStronglyCoherent_top (𝕜 : Type u) [RCLike 𝕜] :
 /-- The family of compact linear operators between Banach spaces over `𝕜`. -/
 def compactOperatorFamily (𝕜 : Type u) [RCLike 𝕜] : OperatorSubmoduleFamily.{u, v} 𝕜 :=
   fun E F _ _ _ _ _ _ ↦ compactOperator (RingHom.id 𝕜) E F
+
 @[simp] theorem compactOperatorFamily_apply (𝕜 : Type u) [RCLike 𝕜] (E F : Type v)
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F] :
     compactOperatorFamily 𝕜 E F = compactOperator (RingHom.id 𝕜) E F := by rfl
+
 /-- Compact linear operators between Banach spaces form a Banach operator ideal. -/
 theorem isBanachOperatorIdeal_compactOperator (𝕜 : Type u) [RCLike 𝕜] :
     IsBanachOperatorIdeal 𝕜 (compactOperatorFamily.{u, v} 𝕜) where
@@ -866,6 +917,7 @@ def dunfordPettisSubmodule (𝕜 : Type u) [RCLike 𝕜] (E F : Type v)
     Submodule 𝕜 (E →L[𝕜] F) :=
   ⟨⟨⟨{T | T.IsDunfordPettis}, fun hT hS ↦ hT.add hS⟩, ContinuousLinearMap.isDunfordPettis_zero⟩,
     fun c _ hT ↦ hT.smul c⟩
+
 @[simp, grind =] theorem mem_dunfordPettisSubmodule_iff {𝕜 : Type u} [RCLike 𝕜] {E F : Type v}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     {T : E →L[𝕜] F} : T ∈ dunfordPettisSubmodule 𝕜 E F ↔ T.IsDunfordPettis := by rfl
@@ -899,10 +951,12 @@ theorem isClosed_dunfordPettisSubmodule {𝕜 : Type u} [RCLike 𝕜] (E F : Typ
 /-- The family of Dunford–Pettis linear operators between Banach spaces over `𝕜`. -/
 def dunfordPettisOperatorFamily (𝕜 : Type u) [RCLike 𝕜] : OperatorSubmoduleFamily.{u, v} 𝕜 :=
   fun E F _ _ _ _ _ _ ↦ dunfordPettisSubmodule 𝕜 E F
+
 @[simp] theorem dunfordPettisOperatorFamily_apply (𝕜 : Type u) [RCLike 𝕜] (E F : Type v)
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F] :
     dunfordPettisOperatorFamily 𝕜 E F = dunfordPettisSubmodule 𝕜 E F := by rfl
+
 /-- Dunford–Pettis linear operators between Banach spaces form a Banach operator ideal. -/
 theorem isBanachOperatorIdeal_dunfordPettis (𝕜 : Type u) [RCLike 𝕜] :
     IsBanachOperatorIdeal 𝕜 (dunfordPettisOperatorFamily.{u, v} 𝕜) :=

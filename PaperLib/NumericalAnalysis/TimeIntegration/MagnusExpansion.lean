@@ -1388,6 +1388,7 @@ section Witness
 open scoped Matrix Matrix.Norms.L2Operator
 
 private def magnusWitnessX : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j ↦ if i ≠ j then 1 else 0
+
 private def magnusWitnessZ : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ if i = j then (if i = 0 then 1 else -1) else 0
 

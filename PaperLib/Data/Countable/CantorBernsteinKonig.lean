@@ -1031,6 +1031,7 @@ private theorem disjoint_baEvalAux {x : A} {z : B} :
     · exact disjoint_baEvalAux fun p hp => h p (List.mem_cons_of_mem _ hp)
 
 private noncomputable def baEvalLeft (P : PairedPartition A B) (x : A) : B := baEvalAux P.pairs x
+
 private noncomputable def baEvalRight (P : PairedPartition A B) (y : B) : A :=
   baEvalAux P.swap.pairs y
 

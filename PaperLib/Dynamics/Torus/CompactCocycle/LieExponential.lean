@@ -32,22 +32,30 @@ def su2Bracket (t : ℝ) (z : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
 theorem su2Bracket_def (t : ℝ) (z : ℂ) : su2Bracket t z =
     Matrix.of ![![Complex.I * (t : ℂ), z], ![-(starRingEnd ℂ z), -(Complex.I * (t : ℂ))]] :=
   (rfl)
+
 @[simp, grind =] theorem su2Bracket_apply_zero_zero (t : ℝ) (z : ℂ) :
     su2Bracket t z 0 0 = Complex.I * (t : ℂ) := (rfl)
+
 @[simp, grind =] theorem su2Bracket_apply_zero_one (t : ℝ) (z : ℂ) :
     su2Bracket t z 0 1 = z := (rfl)
+
 @[simp, grind =] theorem su2Bracket_apply_one_zero (t : ℝ) (z : ℂ) :
     su2Bracket t z 1 0 = -(starRingEnd ℂ z) := (rfl)
+
 @[simp, grind =] theorem su2Bracket_apply_one_one (t : ℝ) (z : ℂ) :
     su2Bracket t z 1 1 = -(Complex.I * (t : ℂ)) := (rfl)
+
 @[simp, grind =] theorem su2Bracket_zero : su2Bracket 0 0 = 0 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] theorem su2Bracket_add (t₁ t₂ : ℝ) (z₁ z₂ : ℂ) :
     su2Bracket (t₁ + t₂) (z₁ + z₂) = su2Bracket t₁ z₁ + su2Bracket t₂ z₂ := by
   ext i j; fin_cases i <;> fin_cases j <;> simp <;> ring
+
 @[simp, grind =] theorem su2Bracket_smul (c t : ℝ) (z : ℂ) :
     su2Bracket (c * t) ((c : ℂ) * z) = c • su2Bracket t z := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Complex.real_smul] <;> ring
+
 @[simp, grind =] theorem su2Bracket_neg (t : ℝ) (z : ℂ) :
     su2Bracket (-t) (-z) = -su2Bracket t z := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -64,11 +72,14 @@ theorem su2Bracket_inj {t₁ t₂ : ℝ} {z₁ z₂ : ℂ} :
     su2Bracket t₁ z₁ = su2Bracket t₂ z₂ ↔ t₁ = t₂ ∧ z₁ = z₂ :=
   ⟨fun h ↦ Prod.ext_iff.mp (@su2Bracket_injective (t₁, z₁) (t₂, z₂) h),
     fun ⟨ht, hz⟩ ↦ ht ▸ hz ▸ rfl⟩
+
 @[simp] theorem su2Bracket_eq_zero_iff {t : ℝ} {z : ℂ} :
     su2Bracket t z = 0 ↔ t = 0 ∧ z = 0 := by rw [← su2Bracket_zero, su2Bracket_inj]
+
 @[simp, grind =] theorem su2Bracket_conjTranspose (t : ℝ) (z : ℂ) :
     (su2Bracket t z)ᴴ = -su2Bracket t z := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.conjTranspose_apply]
+
 @[simp, grind =] theorem su2Bracket_trace (t : ℝ) (z : ℂ) : (su2Bracket t z).trace = 0 := by
   simp [Matrix.trace_fin_two]
 
@@ -103,20 +114,28 @@ noncomputable def su2BracketRadius (t : ℝ) (z : ℂ) : ℝ := Real.sqrt (t ^ 2
 /-- Definitional formula for `Dynamics.su2BracketRadius`. -/
 theorem su2BracketRadius_def (t : ℝ) (z : ℂ) :
     su2BracketRadius t z = Real.sqrt (t ^ 2 + Complex.normSq z) := (rfl)
+
 theorem su2BracketRadius_nonneg (t : ℝ) (z : ℂ) : 0 ≤ su2BracketRadius t z := Real.sqrt_nonneg _
+
 theorem su2BracketRadius_sq (t : ℝ) (z : ℂ) :
     su2BracketRadius t z ^ 2 = t ^ 2 + Complex.normSq z :=
   Real.sq_sqrt (add_nonneg (sq_nonneg t) (Complex.normSq_nonneg z))
+
 @[simp, grind =] theorem su2BracketRadius_zero : su2BracketRadius 0 0 = 0 := by
   simp [su2BracketRadius_def]
+
 @[simp, grind =] theorem su2BracketRadius_neg_left (t : ℝ) (z : ℂ) :
     su2BracketRadius (-t) z = su2BracketRadius t z := by simp [su2BracketRadius_def]
+
 @[simp, grind =] theorem su2BracketRadius_neg_right (t : ℝ) (z : ℂ) :
     su2BracketRadius t (-z) = su2BracketRadius t z := by simp [su2BracketRadius_def]
+
 theorem su2BracketRadius_neg (t : ℝ) (z : ℂ) :
     su2BracketRadius (-t) (-z) = su2BracketRadius t z := by simp
+
 @[simp, grind =] theorem su2BracketRadius_conj (t : ℝ) (z : ℂ) :
     su2BracketRadius t (starRingEnd ℂ z) = su2BracketRadius t z := by simp [su2BracketRadius_def]
+
 theorem su2BracketRadius_eq_zero_iff {t : ℝ} {z : ℂ} :
     su2BracketRadius t z = 0 ↔ t = 0 ∧ z = 0 := by
   rw [su2BracketRadius_def, Real.sqrt_eq_zero (add_nonneg (sq_nonneg t) (Complex.normSq_nonneg z))]
@@ -236,11 +255,14 @@ theorem exp_su2Bracket_mem_su2 (t : ℝ) (z : ℂ) :
 /-- Exponential map `su2Exp : ℝ × ℂ → TauCeti.SU2` sending `(t, z)` to `exp (su2Bracket t z)`. -/
 noncomputable def su2Exp (t : ℝ) (z : ℂ) : TauCeti.SU2 :=
   ⟨NormedSpace.exp (su2Bracket t z), exp_su2Bracket_mem_su2 t z⟩
+
 /-- Definitional formula for `Dynamics.su2Exp`. -/
 theorem su2Exp_def (t : ℝ) (z : ℂ) :
     su2Exp t z = ⟨NormedSpace.exp (su2Bracket t z), exp_su2Bracket_mem_su2 t z⟩ := (rfl)
+
 @[simp, grind =] theorem coe_su2Exp (t : ℝ) (z : ℂ) :
     (su2Exp t z : Matrix (Fin 2) (Fin 2) ℂ) = NormedSpace.exp (su2Bracket t z) := (rfl)
+
 @[simp, grind =] theorem su2Exp_zero : su2Exp 0 0 = 1 := by apply Subtype.ext; simp
 
 private lemma coe_inv_su2 (g : TauCeti.SU2) :
@@ -248,8 +270,10 @@ private lemma coe_inv_su2 (g : TauCeti.SU2) :
   have hunit : IsUnit (g : Matrix (Fin 2) (Fin 2) ℂ).det := by
     rw [(Matrix.mem_specialUnitaryGroup_iff.mp g.2).2]; exact isUnit_one
   exact (Matrix.inv_eq_right_inv (congrArg Subtype.val (mul_inv_cancel g))).symm
+
 @[simp, grind =] theorem su2Exp_neg (t : ℝ) (z : ℂ) : su2Exp (-t) (-z) = (su2Exp t z)⁻¹ := by
   apply Subtype.ext; rw [coe_su2Exp, su2Bracket_neg, Matrix.exp_neg, ← coe_su2Exp, ← coe_inv_su2]
+
 /-- **Rodrigues formula** for `Dynamics.su2Exp t z` as a `2 × 2` complex matrix. -/
 theorem su2Exp_rodrigues (t : ℝ) (z : ℂ) : (su2Exp t z : Matrix (Fin 2) (Fin 2) ℂ) =
     (Real.cos (su2BracketRadius t z) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
@@ -281,20 +305,27 @@ private theorem su2AntiDiag_mem :
 
 /-- The canonical anti-commuting involution element `[[0, 1], [-1, 0]]` in `TauCeti.SU2`. -/
 def su2AntiDiag : TauCeti.SU2 := ⟨Matrix.of ![![(0 : ℂ), 1], ![-1, 0]], su2AntiDiag_mem⟩
+
 /-- Definitional formula for the underlying matrix of `Dynamics.su2AntiDiag`. -/
 theorem coe_su2AntiDiag :
     (su2AntiDiag : Matrix (Fin 2) (Fin 2) ℂ) = Matrix.of ![![(0 : ℂ), 1], ![-1, 0]] := (rfl)
+
 @[simp, grind =] theorem su2AntiDiag_apply_zero_zero :
     (su2AntiDiag : Matrix (Fin 2) (Fin 2) ℂ) 0 0 = 0 := (rfl)
+
 @[simp, grind =] theorem su2AntiDiag_apply_zero_one :
     (su2AntiDiag : Matrix (Fin 2) (Fin 2) ℂ) 0 1 = 1 := (rfl)
+
 @[simp, grind =] theorem su2AntiDiag_apply_one_zero :
     (su2AntiDiag : Matrix (Fin 2) (Fin 2) ℂ) 1 0 = -1 := (rfl)
+
 @[simp, grind =] theorem su2AntiDiag_apply_one_one :
     (su2AntiDiag : Matrix (Fin 2) (Fin 2) ℂ) 1 1 = 0 := (rfl)
+
 /-- The square of `su2AntiDiag` in `2 × 2` matrices is `-1`. -/
 theorem su2AntiDiag_sq : (su2AntiDiag : Matrix (Fin 2) (Fin 2) ℂ) ^ 2 = -1 := by
   rw [sq]; ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- The inverse of `su2AntiDiag` has underlying matrix `-su2AntiDiag`. -/
 theorem su2AntiDiag_inv : ((su2AntiDiag⁻¹ : TauCeti.SU2) : Matrix (Fin 2) (Fin 2) ℂ) =
     -(su2AntiDiag : Matrix (Fin 2) (Fin 2) ℂ) := by
@@ -308,6 +339,7 @@ theorem su2AntiDiag_inv : ((su2AntiDiag⁻¹ : TauCeti.SU2) : Matrix (Fin 2) (Fi
     rw [Submonoid.coe_mul, mul_neg, show (su2AntiDiag : Matrix (Fin 2) (Fin 2) ℂ) *
       su2AntiDiag = -1 by simpa [sq] using su2AntiDiag_sq, neg_neg, OneMemClass.coe_one]
   exact congrArg Subtype.val (eq_inv_of_mul_eq_one_right hmul).symm
+
 /-- `su2AntiDiag` equals `su2Exp 0 (π / 2)`. -/
 theorem su2AntiDiag_eq_su2Exp : su2AntiDiag = su2Exp 0 (Real.pi / 2) := by
   apply Subtype.ext; rw [su2Exp_rodrigues]
@@ -317,24 +349,31 @@ theorem su2AntiDiag_eq_su2Exp : su2AntiDiag = su2Exp 0 (Real.pi / 2) := by
       show Real.pi * Real.pi / (2 * 2) = (Real.pi / 2) ^ 2 by ring, Real.sqrt_sq (by positivity)]
   rw [hr, Real.cos_pi_div_two, Real.sinc_of_ne_zero (by positivity), Real.sin_pi_div_two]
   ext i j; fin_cases i <;> fin_cases j <;> simp [map_ofNat, Complex.conj_ofReal]
+
 /-- The maximal-torus geodesic `E_r(x) = torusExp (2π r x)` in `TauCeti.SU2`. -/
 noncomputable def su2Geodesic (r x : ℝ) : TauCeti.SU2 :=
   TauCeti.SU2.torusExp (2 * Real.pi * r * x)
+
 /-- Definitional formula for `Dynamics.su2Geodesic`. -/
 theorem su2Geodesic_def (r x : ℝ) :
     su2Geodesic r x = TauCeti.SU2.torusExp (2 * Real.pi * r * x) := (rfl)
+
 @[simp, grind =] theorem coe_su2Geodesic (r x : ℝ) :
     (su2Geodesic r x : Matrix (Fin 2) (Fin 2) ℂ) =
       Matrix.diagonal ![Complex.exp ((2 * Real.pi * r * x : ℝ) * Complex.I),
         Complex.exp (-((2 * Real.pi * r * x : ℝ) * Complex.I))] := by
   rw [su2Geodesic_def, TauCeti.SU2.coe_torusExp]
+
 @[simp, grind =] theorem su2Geodesic_zero (r : ℝ) : su2Geodesic r 0 = 1 := by
   simp [su2Geodesic_def]
+
 @[simp, grind =] theorem su2Geodesic_zero_left (x : ℝ) : su2Geodesic 0 x = 1 := by
   simp [su2Geodesic_def]
+
 theorem su2Geodesic_add (r x y : ℝ) :
     su2Geodesic r (x + y) = su2Geodesic r x * su2Geodesic r y := by
   rw [su2Geodesic_def, mul_add, TauCeti.SU2.torusExp_add]; rfl
+
 @[simp, grind =] theorem su2Geodesic_neg (r x : ℝ) :
     su2Geodesic r (-x) = (su2Geodesic r x)⁻¹ := by
   rw [su2Geodesic_def, mul_neg, TauCeti.SU2.torusExp_neg]; rfl
@@ -410,12 +449,15 @@ theorem coe_so3RotZ (x : ℝ) : (so3RotZ x : Matrix (Fin 3) (Fin 3) ℝ) =
     Matrix.of ![![Real.cos (2 * Real.pi * x), -Real.sin (2 * Real.pi * x), 0],
       ![Real.sin (2 * Real.pi * x), Real.cos (2 * Real.pi * x), 0],
       ![(0 : ℝ), 0, 1]] := (rfl)
+
 @[simp, grind =] theorem so3RotZ_zero : so3RotZ 0 = 1 := by
   apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [coe_so3RotZ]
+
 theorem so3RotZ_add (x y : ℝ) : so3RotZ (x + y) = so3RotZ x * so3RotZ y := by
   apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;>
     simp [coe_so3RotZ, Matrix.mul_apply, Fin.sum_univ_three, mul_add,
       Real.cos_add, Real.sin_add] <;> ring
+
 @[simp, grind =] theorem so3RotZ_neg (x : ℝ) : so3RotZ (-x) = (so3RotZ x)⁻¹ :=
   eq_inv_of_mul_eq_one_left (by rw [← so3RotZ_add, neg_add_cancel, so3RotZ_zero])
 
@@ -478,11 +520,14 @@ private theorem diag_so3_mem (d : Fin 3 → ℝ) (hd : ∀ i, d i = 1 ∨ d i = 
 def so3AntiDiag : Matrix.specialOrthogonalGroup (Fin 3) ℝ :=
   ⟨Matrix.diagonal ![-1, 1, -1], diag_so3_mem _
     (fun i ↦ by fin_cases i <;> simp) (by simp [Fin.prod_univ_three])⟩
+
 theorem coe_so3AntiDiag :
     (so3AntiDiag : Matrix (Fin 3) (Fin 3) ℝ) = Matrix.diagonal ![-1, 1, -1] := (rfl)
+
 @[simp, grind =] theorem so3AntiDiag_mul_self : so3AntiDiag * so3AntiDiag = 1 := by
   apply Subtype.ext; ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_so3AntiDiag, Matrix.mul_apply, Fin.sum_univ_three]
+
 @[simp, grind =] theorem so3AntiDiag_inv : so3AntiDiag⁻¹ = so3AntiDiag :=
   inv_eq_of_mul_eq_one_left so3AntiDiag_mul_self
 
@@ -499,11 +544,14 @@ theorem toSO3_su2AntiDiag : TauCeti.SU2.toSO3 su2AntiDiag = so3AntiDiag := by
 def so3DiagZ : Matrix.specialOrthogonalGroup (Fin 3) ℝ :=
   ⟨Matrix.diagonal ![-1, -1, 1], diag_so3_mem _
     (fun i ↦ by fin_cases i <;> simp) (by simp [Fin.prod_univ_three])⟩
+
 theorem coe_so3DiagZ :
     (so3DiagZ : Matrix (Fin 3) (Fin 3) ℝ) = Matrix.diagonal ![-1, -1, 1] := (rfl)
+
 @[simp, grind =] theorem so3DiagZ_mul_self : so3DiagZ * so3DiagZ = 1 := by
   apply Subtype.ext; ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_so3DiagZ, Matrix.mul_apply, Fin.sum_univ_three]
+
 @[simp, grind =] theorem so3DiagZ_inv : so3DiagZ⁻¹ = so3DiagZ :=
   inv_eq_of_mul_eq_one_left so3DiagZ_mul_self
 
@@ -572,12 +620,14 @@ theorem su2AntiDiag_conj_su2Exp (t : ℝ) (z : ℂ) :
     su2AntiDiag * su2Exp t z * su2AntiDiag⁻¹ = su2Exp (-t) (starRingEnd ℂ z) := by
   apply Subtype.ext; simp only [Submonoid.coe_mul, coe_su2Exp]
   rw [su2_coe_conj_exp, su2AntiDiag_conj_su2Bracket]
+
 /-- Conjugating `su2Exp t z` by `su2Geodesic r x` rotates `z` by `exp (4π r x i)`. -/
 theorem su2Geodesic_conj_su2Exp (r x t : ℝ) (z : ℂ) :
     su2Geodesic r x * su2Exp t z * (su2Geodesic r x)⁻¹ =
       su2Exp t (Complex.exp (4 * Real.pi * r * x * Complex.I) * z) := by
   apply Subtype.ext; simp only [Submonoid.coe_mul, coe_su2Exp]
   rw [su2_coe_conj_exp, su2Geodesic_conj_su2Bracket]
+
 /-- Conjugating `so3RotZ x` by `so3AntiDiag` yields `so3RotZ (-x)`. -/
 theorem so3AntiDiag_conj_so3RotZ (x : ℝ) :
     so3AntiDiag * so3RotZ x * so3AntiDiag⁻¹ = so3RotZ (-x) := by

@@ -50,6 +50,7 @@ section FreeBoundary
 
 /-- Radial free-boundary interface `h_u(t) = inf {r ≥ 0 | u(r, t) = 0}`. -/
 def radialInterface (u : ℝ → ℝ → ℝ) (t : ℝ) : ℝ := sInf {r : ℝ | 0 ≤ r ∧ u r t = 0}
+
 theorem radialInterface_def (u : ℝ → ℝ → ℝ) (t : ℝ) :
     radialInterface u t = sInf {r : ℝ | 0 ≤ r ∧ u r t = 0} := rfl
 
@@ -60,6 +61,7 @@ private lemma bddBelow_radialZeroSet (u : ℝ → ℝ → ℝ) (t : ℝ) :
 theorem radialInterface_nonneg {u : ℝ → ℝ → ℝ} {t : ℝ}
     (hne : {r : ℝ | 0 ≤ r ∧ u r t = 0}.Nonempty) : 0 ≤ radialInterface u t :=
   le_csInf hne fun _ hr ↦ hr.1
+
 /-- Any nonnegative zero of `u(·, t)` is an upper bound for `radialInterface u t`. -/
 theorem radialInterface_le {u : ℝ → ℝ → ℝ} {t r : ℝ} (hr : 0 ≤ r) (hu : u r t = 0) :
     radialInterface u t ≤ r := csInf_le (bddBelow_radialZeroSet u t) ⟨hr, hu⟩
@@ -77,6 +79,7 @@ theorem apply_radialInterface_eq_zero {u : ℝ → ℝ → ℝ} {t : ℝ}
     (hne : {r : ℝ | 0 ≤ r ∧ u r t = 0}.Nonempty) : u (radialInterface u t) t = 0 :=
   ((hc.preimage_isClosed_of_isClosed isClosed_Ici isClosed_singleton).csInf_mem hne
     (bddBelow_radialZeroSet u t)).2
+
 /-- A nonnegative profile on `[0, ∞)` is strictly positive strictly left of `radialInterface`. -/
 theorem pos_of_lt_radialInterface {u : ℝ → ℝ → ℝ} {t r : ℝ}
     (hnn : ∀ x ≥ 0, 0 ≤ u x t) (hr₀ : 0 ≤ r) (hr : r < radialInterface u t) : 0 < u r t :=
@@ -84,11 +87,13 @@ theorem pos_of_lt_radialInterface {u : ℝ → ℝ → ℝ} {t r : ℝ}
 
 /-- One-dimensional right free-boundary interface `ξ_+(w) = sup {x ∈ ℝ | w(x) > 0}`. -/
 def rightInterface (w : ℝ → ℝ) : ℝ := sSup {x : ℝ | 0 < w x}
+
 theorem rightInterface_def (w : ℝ → ℝ) : rightInterface w = sSup {x : ℝ | 0 < w x} := rfl
 
 /-- Every positivity point of `w` lies at or to the left of `rightInterface w`. -/
 theorem le_rightInterface {w : ℝ → ℝ} {x : ℝ} (hbdd : BddAbove {y : ℝ | 0 < w y})
     (hx : 0 < w x) : x ≤ rightInterface w := le_csSup hbdd hx
+
 /-- An upper bound on the positivity set of `w` bounds `rightInterface w` above. -/
 theorem rightInterface_le {w : ℝ → ℝ} {b : ℝ} (hne : {x : ℝ | 0 < w x}.Nonempty)
     (hb : ∀ x, 0 < w x → x ≤ b) : rightInterface w ≤ b := csSup_le hne hb
@@ -103,6 +108,7 @@ theorem rightInterface_mono {w₁ w₂ : ℝ → ℝ} (hle : ∀ x, w₁ x ≤ w
     (hne : {x : ℝ | 0 < w₁ x}.Nonempty) (hbdd : BddAbove {x : ℝ | 0 < w₂ x}) :
     rightInterface w₁ ≤ rightInterface w₂ :=
   csSup_le_csSup hbdd hne fun x hx ↦ hx.trans_le (hle x)
+
 /-- Translation equivariance of `rightInterface` under right shifts `x ↦ w (x - a)`. -/
 theorem rightInterface_translate {w : ℝ → ℝ} (a : ℝ) (hne : {x : ℝ | 0 < w x}.Nonempty)
     (hbdd : BddAbove {x : ℝ | 0 < w x}) :
@@ -142,12 +148,14 @@ def IsDarcyFreeBoundary (I : Set ℝ) (h : ℝ → ℝ) (v : ℝ → ℝ → ℝ
     (∀ t ∈ I, ∀ r ∈ Set.Ioo 0 (h t), DifferentiableAt ℝ (fun x ↦ v x t) r) ∧
     (∀ t ∈ I, ∀ r ∈ Set.Ico 0 (h t), 0 < v r t) ∧ (∀ t ∈ I, v (h t) t = 0) ∧
     (∀ t ∈ I, Tendsto (fun r ↦ deriv (fun x ↦ v x t) r) (𝓝[<] h t) (𝓝 (-deriv h t)))
+
 theorem isDarcyFreeBoundary_def (I : Set ℝ) (h : ℝ → ℝ) (v : ℝ → ℝ → ℝ) :
     IsDarcyFreeBoundary I h v = ((∀ t ∈ I, 0 < h t) ∧ (∀ t ∈ I, DifferentiableAt ℝ h t) ∧
       (∀ t ∈ I, ContinuousOn (fun r ↦ v r t) (Set.Icc 0 (h t))) ∧
       (∀ t ∈ I, ∀ r ∈ Set.Ioo 0 (h t), DifferentiableAt ℝ (fun x ↦ v x t) r) ∧
       (∀ t ∈ I, ∀ r ∈ Set.Ico 0 (h t), 0 < v r t) ∧ (∀ t ∈ I, v (h t) t = 0) ∧
       (∀ t ∈ I, Tendsto (fun r ↦ deriv (fun x ↦ v x t) r) (𝓝[<] h t) (𝓝 (-deriv h t)))) := rfl
+
 theorem isDarcyFreeBoundary_iff {I : Set ℝ} {h : ℝ → ℝ} {v : ℝ → ℝ → ℝ} :
     IsDarcyFreeBoundary I h v ↔ (∀ t ∈ I, 0 < h t) ∧ (∀ t ∈ I, DifferentiableAt ℝ h t) ∧
       (∀ t ∈ I, ContinuousOn (fun r ↦ v r t) (Set.Icc 0 (h t))) ∧
@@ -198,6 +206,7 @@ theorem IsDarcyFreeBoundary.sub_le_mul {M : ℝ} (hI : Convex ℝ I) (hD : IsDar
     fun _ ht ↦ (hD.2.1 _ (hsub (Set.Ioo_subset_Icc_self ht))).differentiableWithinAt
   have hτM := hM τ (hsub (Set.Ioo_subset_Icc_self hτ))
   rwa [hslope, div_le_iff₀ (sub_pos.mpr hlt)] at hτM
+
 /-- Symmetric Lipschitz difference bound `|h(t₂) - h(t₁)| ≤ M |t₂ - t₁|` under Darcy's law. -/
 theorem abs_interface_sub_le_of_isDarcyFreeBoundary {M : ℝ} (hI : Convex ℝ I)
     (hD : IsDarcyFreeBoundary I h v) (hM : ∀ t ∈ I, deriv h t ≤ M) {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ I)
@@ -207,6 +216,7 @@ theorem abs_interface_sub_le_of_isDarcyFreeBoundary {M : ℝ} (hI : Convex ℝ I
     rwa [abs_of_nonneg h0, abs_of_nonneg (sub_nonneg.mpr hle)]
   · obtain ⟨h0, h1⟩ := hD.sub_le_mul hI hM ht₂ ht₁ hle
     rwa [abs_sub_comm, abs_sub_comm t₂ t₁, abs_of_nonneg h0, abs_of_nonneg (sub_nonneg.mpr hle)]
+
 /-- Under Darcy's law with `h' ≤ M` on a convex set `I`, the interface `h` is `M`-Lipschitz on `I`.
 -/
 theorem lipschitzOnWith_of_isDarcyFreeBoundary {M : ℝ≥0} (hI : Convex ℝ I)
@@ -232,8 +242,10 @@ section CriticalWavefront
 decreasing on `(-∞, 0]`, vanishing on `[0, ∞)`, and tending to `1` as `ξ → -∞`. -/
 def IsCriticalWavefrontProfile (Φ : ℝ → ℝ) : Prop :=
   Continuous Φ ∧ StrictAntiOn Φ (Set.Iic 0) ∧ (∀ ξ ≥ 0, Φ ξ = 0) ∧ Tendsto Φ atBot (𝓝 1)
+
 theorem isCriticalWavefrontProfile_def (Φ : ℝ → ℝ) : IsCriticalWavefrontProfile Φ =
     (Continuous Φ ∧ StrictAntiOn Φ (Set.Iic 0) ∧ (∀ ξ ≥ 0, Φ ξ = 0) ∧ Tendsto Φ atBot (𝓝 1)) := rfl
+
 theorem isCriticalWavefrontProfile_iff {Φ : ℝ → ℝ} :
     IsCriticalWavefrontProfile Φ ↔
       Continuous Φ ∧ StrictAntiOn Φ (Set.Iic 0) ∧ (∀ ξ ≥ 0, Φ ξ = 0) ∧ Tendsto Φ atBot (𝓝 1) :=
@@ -248,11 +260,13 @@ def IsCriticalWavefront (m c : ℝ) (Φ : ℝ → ℝ) : Prop :=
     (∀ ξ < 0, 0 < Φ ξ ∧ Φ ξ < 1 ∧ deriv Φ ξ < 0) ∧ (∀ ξ ≥ 0, Φ ξ = 0) ∧ Tendsto Φ atBot (𝓝 1) ∧
     (∀ ξ < 0, deriv (deriv (fun y ↦ (Φ y) ^ m)) ξ + c * deriv Φ ξ + Φ ξ * (1 - Φ ξ) = 0) ∧
     Tendsto (deriv (fun y ↦ pmePressure m (Φ y))) (𝓝[<] 0) (𝓝 (-c))
+
 theorem isCriticalWavefront_def (m c : ℝ) (Φ : ℝ → ℝ) : IsCriticalWavefront m c Φ =
     (1 < m ∧ 0 < c ∧ Continuous Φ ∧ ContDiffOn ℝ ∞ Φ (Set.Iio 0) ∧
       (∀ ξ < 0, 0 < Φ ξ ∧ Φ ξ < 1 ∧ deriv Φ ξ < 0) ∧ (∀ ξ ≥ 0, Φ ξ = 0) ∧ Tendsto Φ atBot (𝓝 1) ∧
       (∀ ξ < 0, deriv (deriv (fun y ↦ (Φ y) ^ m)) ξ + c * deriv Φ ξ + Φ ξ * (1 - Φ ξ) = 0) ∧
       Tendsto (deriv (fun y ↦ pmePressure m (Φ y))) (𝓝[<] 0) (𝓝 (-c))) := rfl
+
 theorem isCriticalWavefront_iff {m c : ℝ} {Φ : ℝ → ℝ} :
     IsCriticalWavefront m c Φ ↔ 1 < m ∧ 0 < c ∧ Continuous Φ ∧ ContDiffOn ℝ ∞ Φ (Set.Iio 0) ∧
       (∀ ξ < 0, 0 < Φ ξ ∧ Φ ξ < 1 ∧ deriv Φ ξ < 0) ∧ (∀ ξ ≥ 0, Φ ξ = 0) ∧ Tendsto Φ atBot (𝓝 1) ∧
@@ -281,20 +295,24 @@ theorem IsCriticalWavefrontProfile.antitone (h : IsCriticalWavefrontProfile Φ) 
     by_cases h₁ : ξ₁ ≤ 0
     · rw [← h.2.2.1 0 le_rfl]; exact h.2.1.antitoneOn h₁ le_rfl h₁
     · rw [h.2.2.1 ξ₁ (le_of_not_ge h₁)]
+
 /-- A critical wavefront profile is positive at `ξ` iff `ξ < 0`. -/
 theorem IsCriticalWavefrontProfile.pos_iff (h : IsCriticalWavefrontProfile Φ) (ξ : ℝ) :
     0 < Φ ξ ↔ ξ < 0 :=
   ⟨fun hpos ↦ by by_contra hge; linarith [h.2.2.1 ξ (le_of_not_gt hge)],
     fun hlt ↦ by rw [← h.2.2.1 0 le_rfl]; exact h.2.1 hlt.le le_rfl hlt⟩
+
 /-- Every critical wavefront profile is everywhere nonnegative. -/
 theorem IsCriticalWavefrontProfile.nonneg (h : IsCriticalWavefrontProfile Φ) (ξ : ℝ) : 0 ≤ Φ ξ :=
   (lt_or_ge ξ 0).elim (fun hξ ↦ ((h.pos_iff ξ).mpr hξ).le) fun hξ ↦ (h.2.2.1 ξ hξ).ge
+
 /-- Every critical wavefront profile takes values strictly below `1`. -/
 theorem IsCriticalWavefrontProfile.lt_one (h : IsCriticalWavefrontProfile Φ) (ξ : ℝ) : Φ ξ < 1 := by
   by_cases hξ : ξ ≤ 0
   · exact (h.2.1 (show ξ - 1 ≤ 0 by linarith) hξ (by linarith)).trans_le
       (ge_of_tendsto h.2.2.2 (eventually_atBot.mpr ⟨ξ - 1, fun _ hη ↦ h.antitone hη⟩))
   · rw [h.2.2.1 ξ (le_of_not_ge hξ)]; exact zero_lt_one
+
 /-- Every critical wavefront profile has normalized right interface `0`. -/
 theorem IsCriticalWavefrontProfile.rightInterface_eq_zero (h : IsCriticalWavefrontProfile Φ) :
     rightInterface Φ = 0 := rightInterface_eq_of_Iio h.pos_iff
@@ -327,18 +345,22 @@ theorem IsCriticalWavefrontProfile.uniformContinuous (h : IsCriticalWavefrontPro
 /-- Shifted critical wavefront profiles `ξ ↦ Φ (ξ - ξ₀)` are antitone. -/
 theorem IsCriticalWavefrontProfile.antitone_shift (h : IsCriticalWavefrontProfile Φ) (ξ₀ : ℝ) :
     Antitone (fun ξ ↦ Φ (ξ - ξ₀)) := fun _ _ hle ↦ h.antitone (sub_le_sub_right hle ξ₀)
+
 /-- Shifted critical wavefront profiles `ξ ↦ Φ (ξ - ξ₀)` are uniformly continuous. -/
 theorem IsCriticalWavefrontProfile.uniformContinuous_shift (h : IsCriticalWavefrontProfile Φ)
     (ξ₀ : ℝ) : UniformContinuous (fun ξ ↦ Φ (ξ - ξ₀)) :=
   h.uniformContinuous.comp (uniformContinuous_id.sub uniformContinuous_const)
+
 /-- The shifted critical wavefront profile `ξ ↦ Φ (ξ - ξ₀)` has right interface `ξ₀`. -/
 theorem IsCriticalWavefrontProfile.rightInterface_shift (h : IsCriticalWavefrontProfile Φ)
     (ξ₀ : ℝ) : rightInterface (fun ξ ↦ Φ (ξ - ξ₀)) = ξ₀ :=
   rightInterface_eq_of_Iio fun ξ ↦ by rw [h.pos_iff, sub_lt_zero]
+
 /-- Monotonicity of a critical wavefront profile in the shift parameter. -/
 theorem IsCriticalWavefrontProfile.shift_le_shift (h : IsCriticalWavefrontProfile Φ)
     {ξ₁ ξ₂ : ℝ} (hle : ξ₁ ≤ ξ₂) (ξ : ℝ) : Φ (ξ - ξ₁) ≤ Φ (ξ - ξ₂) :=
   h.antitone (sub_le_sub_left hle ξ)
+
 /-- Strict monotonicity of a critical wavefront profile in the shift parameter on `(-∞, ξ₂)`. -/
 theorem IsCriticalWavefrontProfile.shift_lt_shift (h : IsCriticalWavefrontProfile Φ)
     {ξ₁ ξ₂ ξ : ℝ} (hlt : ξ₁ < ξ₂) (hξ : ξ < ξ₂) : Φ (ξ - ξ₁) < Φ (ξ - ξ₂) := by
@@ -351,17 +373,20 @@ theorem IsCriticalWavefront.continuous_pressure (h : IsCriticalWavefront m c Φ)
     Continuous (fun ξ ↦ pmePressure m (Φ ξ)) := by
   simp_rw [pmePressure_def]
   exact continuous_const.mul (h.2.2.1.rpow_const fun _ ↦ Or.inr (sub_pos.mpr h.1).le)
+
 /-- The pressure profile `P_m ∘ Φ` of a critical wavefront is smooth on `(-∞, 0)`. -/
 theorem IsCriticalWavefront.contDiffOn_pressure (h : IsCriticalWavefront m c Φ) :
     ContDiffOn ℝ ∞ (fun ξ ↦ pmePressure m (Φ ξ)) (Set.Iio 0) := by
   simp_rw [pmePressure_def]
   exact contDiffOn_const.mul (h.2.2.2.1.rpow_const_of_ne fun ξ hξ ↦ (h.2.2.2.2.1 ξ hξ).1.ne')
+
 /-- The pressure profile `P_m ∘ Φ` of a critical wavefront is strictly decreasing on `(-∞, 0]`. -/
 theorem IsCriticalWavefront.strictAntiOn_pressure (h : IsCriticalWavefront m c Φ) :
     StrictAntiOn (fun ξ ↦ pmePressure m (Φ ξ)) (Set.Iic 0) :=
   let hp := h.isCriticalWavefrontProfile
   fun _ hξ₁ _ hξ₂ hlt ↦
     (pmePressure_lt_pmePressure h.1 (hp.nonneg _) (hp.nonneg _)).mpr (hp.2.1 hξ₁ hξ₂ hlt)
+
 /-- The pressure profile `P_m ∘ Φ` tends to `pmePressureEquilibrium m` as `ξ → -∞`. -/
 theorem IsCriticalWavefront.tendsto_pressure_atBot (h : IsCriticalWavefront m c Φ) :
     Tendsto (fun ξ ↦ pmePressure m (Φ ξ)) atBot (𝓝 (pmePressureEquilibrium m)) := by
@@ -392,6 +417,7 @@ theorem IsCriticalWavefront.tendsto_deriv_rpow_nhdsLT_zero (h : IsCriticalWavefr
     (Filter.eventually_of_mem self_mem_nhdsWithin fun y hy ↦
       (deriv_rpow_eq_mul_deriv_pmePressure h.1 (h.2.2.2.2.1 y hy).1
         ((h.2.2.2.1.contDiffAt (Iio_mem_nhds hy)).differentiableAt (by simp))).symm)
+
 /-- The power profile `Φ^m` is differentiable at `0` with derivative `0`. -/
 theorem IsCriticalWavefront.hasDerivAt_rpow_zero (h : IsCriticalWavefront m c Φ) :
     HasDerivAt (fun y ↦ (Φ y) ^ m) 0 0 := by
@@ -417,6 +443,7 @@ theorem IsCriticalWavefront.hasDerivAt_rpow_zero (h : IsCriticalWavefront m c Φ
       rw [Real.dist_eq, sub_zero, abs_of_neg hη.2]
       rw [Real.dist_eq, sub_zero, abs_of_neg hy_lt] at hdist; linarith [hη.1])
   have hu := hleft.union hright; rwa [Set.Iic_union_Ici, hasDerivWithinAt_univ] at hu
+
 /-- The Darcy flux `(Φ^m)'(ξ)` vanishes identically for `ξ ≥ 0`. -/
 theorem IsCriticalWavefront.deriv_rpow_eq_zero_of_nonneg (h : IsCriticalWavefront m c Φ)
     {ξ : ℝ} (hξ : 0 ≤ ξ) : deriv (fun y ↦ (Φ y) ^ m) ξ = 0 := by
@@ -426,6 +453,7 @@ theorem IsCriticalWavefront.deriv_rpow_eq_zero_of_nonneg (h : IsCriticalWavefron
       Filter.eventually_of_mem (Ioi_mem_nhds hpos) fun y hy ↦ by
         dsimp only; rw [h.2.2.2.2.2.1 y hy.le, Real.zero_rpow (by linarith [h.1])]
     simpa only [deriv_const] using hev.deriv_eq
+
 /-- The Darcy flux `ξ ↦ (Φ^m)'(ξ)` of a critical wavefront is globally continuous on `ℝ`. -/
 theorem IsCriticalWavefront.continuous_deriv_rpow (h : IsCriticalWavefront m c Φ) :
     Continuous (deriv (fun y ↦ (Φ y) ^ m)) := by
@@ -463,6 +491,7 @@ theorem IsCriticalWavefront.radialPMEOperator_travelingWave_eq_zero (h : IsCriti
       show ξ = x - (c * t + ξ₀) by ring]
     exact deriv_comp_sub_const (f := deriv (fun z ↦ (Φ z) ^ m)) (c * t + ξ₀) x
   rw [radialPMEOperator_def, radialLaplacian_one, hdt, hdxx]; linarith [h.2.2.2.2.2.2.2.1 ξ hξ]
+
 /-- The traveling wave `x ↦ Φ (x - c * t - ξ₀)` has right interface `c * t + ξ₀`. -/
 theorem IsCriticalWavefront.rightInterface_travelingWave (h : IsCriticalWavefront m c Φ)
     (ξ₀ t : ℝ) : rightInterface (fun x ↦ Φ (x - c * t - ξ₀)) = c * t + ξ₀ := by
@@ -471,6 +500,7 @@ theorem IsCriticalWavefront.rightInterface_travelingWave (h : IsCriticalWavefron
 /-- The identically zero profile is not a critical wavefront profile. -/
 theorem not_isCriticalWavefrontProfile_zero : ¬ IsCriticalWavefrontProfile (fun _ ↦ 0) :=
   fun h ↦ zero_ne_one (tendsto_nhds_unique tendsto_const_nhds h.2.2.2)
+
 /-- The identically zero profile is not a critical wavefront. -/
 theorem not_isCriticalWavefront_zero (m c : ℝ) : ¬ IsCriticalWavefront m c (fun _ ↦ 0) :=
   fun h ↦ not_isCriticalWavefrontProfile_zero h.isCriticalWavefrontProfile
@@ -483,18 +513,25 @@ section NewmanAronson
 
 /-- Decay exponent `λ(α) = (-α + √(α² + 4)) / 4` of the `m = 2` Newman–Aronson wavefront. -/
 def newmanAronsonLambda (α : ℝ) : ℝ := (-α + Real.sqrt (α ^ 2 + 4)) / 4
+
 theorem newmanAronsonLambda_def (α : ℝ) :
     newmanAronsonLambda α = (-α + Real.sqrt (α ^ 2 + 4)) / 4 := rfl
+
 /-- Critical wave speed `c(α) = (-α + √(α² + 4)) / 2` of the `m = 2` Newman–Aronson wavefront. -/
 def newmanAronsonSpeed (α : ℝ) : ℝ := (-α + Real.sqrt (α ^ 2 + 4)) / 2
+
 theorem newmanAronsonSpeed_def (α : ℝ) :
     newmanAronsonSpeed α = (-α + Real.sqrt (α ^ 2 + 4)) / 2 := rfl
+
 /-- Explicit `m = 2` Newman–Aronson density profile `Φ(ξ; α) = (1 - exp(λ(α) ξ))_+`. -/
 def newmanAronsonWavefront (α ξ : ℝ) : ℝ := max (1 - Real.exp (newmanAronsonLambda α * ξ)) 0
+
 theorem newmanAronsonWavefront_def (α ξ : ℝ) :
     newmanAronsonWavefront α ξ = max (1 - Real.exp (newmanAronsonLambda α * ξ)) 0 := rfl
+
 /-- Explicit `m = 2` Newman–Aronson pressure profile `φ(ξ; α) = 2 Φ(ξ; α)`. -/
 def newmanAronsonPressure (α ξ : ℝ) : ℝ := 2 * newmanAronsonWavefront α ξ
+
 theorem newmanAronsonPressure_def (α ξ : ℝ) :
     newmanAronsonPressure α ξ = 2 * newmanAronsonWavefront α ξ := rfl
 
@@ -511,39 +548,49 @@ private lemma hasDerivAt_sqrt_sq_add_four (α : ℝ) :
 theorem newmanAronsonSpeed_eq_two_mul_lambda (α : ℝ) :
     newmanAronsonSpeed α = 2 * newmanAronsonLambda α := by
   rw [newmanAronsonSpeed_def, newmanAronsonLambda_def]; ring
+
 /-- Strict positivity of the Newman–Aronson decay exponent `λ(α)`. -/
 theorem newmanAronsonLambda_pos (α : ℝ) : 0 < newmanAronsonLambda α := by
   rw [newmanAronsonLambda_def]; linarith [abs_lt_sqrt_sq_add_four α, le_abs_self α]
+
 /-- Strict positivity of the Newman–Aronson wave speed `c(α)`. -/
 theorem newmanAronsonSpeed_pos (α : ℝ) : 0 < newmanAronsonSpeed α := by
   rw [newmanAronsonSpeed_eq_two_mul_lambda]; linarith [newmanAronsonLambda_pos α]
+
 /-- Characteristic quadratic equation `c(α)² + α c(α) - 1 = 0` for `newmanAronsonSpeed`. -/
 theorem newmanAronsonSpeed_sq_eq (α : ℝ) :
     newmanAronsonSpeed α ^ 2 + α * newmanAronsonSpeed α - 1 = 0 := by
   rw [newmanAronsonSpeed_def]
   have hsq : Real.sqrt (α ^ 2 + 4) ^ 2 = α ^ 2 + 4 := Real.sq_sqrt (by positivity); nlinarith
+
 /-- Characteristic quadratic equation `4 λ(α)² + 2 α λ(α) - 1 = 0` for `newmanAronsonLambda`. -/
 theorem newmanAronsonLambda_sq_eq (α : ℝ) :
     4 * newmanAronsonLambda α ^ 2 + 2 * α * newmanAronsonLambda α - 1 = 0 := by
   have hc := newmanAronsonSpeed_sq_eq α; rw [newmanAronsonSpeed_eq_two_mul_lambda] at hc; linarith
+
 /-- Rationalized representation `c(α) = 2 / (α + √(α² + 4))`. -/
 theorem newmanAronsonSpeed_eq_two_div (α : ℝ) :
     newmanAronsonSpeed α = 2 / (α + Real.sqrt (α ^ 2 + 4)) := by
   have hden : 0 < α + Real.sqrt (α ^ 2 + 4) := by linarith [abs_lt_sqrt_sq_add_four α, neg_le_abs α]
   rw [newmanAronsonSpeed_def, eq_div_iff hden.ne']
   have hsq : Real.sqrt (α ^ 2 + 4) ^ 2 = α ^ 2 + 4 := Real.sq_sqrt (by positivity); nlinarith
+
 /-- Reciprocal reflection symmetry `c(-α) = c(α)⁻¹` of `newmanAronsonSpeed`. -/
 theorem newmanAronsonSpeed_neg (α : ℝ) : newmanAronsonSpeed (-α) = (newmanAronsonSpeed α)⁻¹ := by
   rw [newmanAronsonSpeed_eq_two_div α, inv_div, newmanAronsonSpeed_def]; simp only [neg_neg, neg_sq]
+
 @[simp] theorem newmanAronsonLambda_zero : newmanAronsonLambda 0 = 1 / 2 := by
   rw [newmanAronsonLambda_def, show (0 : ℝ) ^ 2 + 4 = 2 ^ 2 by norm_num, Real.sqrt_sq zero_le_two]
   norm_num
+
 @[simp] theorem newmanAronsonSpeed_zero : newmanAronsonSpeed 0 = 1 := by
   rw [newmanAronsonSpeed_eq_two_mul_lambda, newmanAronsonLambda_zero]; norm_num
+
 /-- Explicit formula for the zero-convection Newman–Aronson wavefront `(1 - exp(ξ / 2))_+`. -/
 theorem newmanAronsonWavefront_zero (ξ : ℝ) :
     newmanAronsonWavefront 0 ξ = max (1 - Real.exp (ξ / 2)) 0 := by
   rw [newmanAronsonWavefront_def, newmanAronsonLambda_zero]; ring_nf
+
 /-- The `m = 2` pressure of `newmanAronsonWavefront α` equals `newmanAronsonPressure α`. -/
 theorem pmePressure_two_newmanAronsonWavefront (α ξ : ℝ) :
     pmePressure 2 (newmanAronsonWavefront α ξ) = newmanAronsonPressure α ξ := by
@@ -553,19 +600,23 @@ theorem pmePressure_two_newmanAronsonWavefront (α ξ : ℝ) :
 theorem contDiff_newmanAronsonSpeed : ContDiff ℝ ∞ newmanAronsonSpeed :=
   ((contDiff_id.neg.add (((contDiff_id.pow 2).add contDiff_const).sqrt
     fun _ ↦ by positivity)).div_const 2)
+
 /-- First derivative of `newmanAronsonSpeed` at `α`. -/
 theorem hasDerivAt_newmanAronsonSpeed (α : ℝ) :
     HasDerivAt newmanAronsonSpeed ((-1 + α / Real.sqrt (α ^ 2 + 4)) / 2) α :=
   ((hasDerivAt_id α).neg.add (hasDerivAt_sqrt_sq_add_four α)).div_const 2
+
 /-- Explicit formula for `deriv newmanAronsonSpeed α`. -/
 theorem deriv_newmanAronsonSpeed (α : ℝ) :
     deriv newmanAronsonSpeed α = (-1 + α / Real.sqrt (α ^ 2 + 4)) / 2 :=
   (hasDerivAt_newmanAronsonSpeed α).deriv
+
 /-- Ratio form `c'(α) = -c(α) / √(α² + 4)` for the Newman–Aronson speed derivative. -/
 theorem deriv_newmanAronsonSpeed_eq_neg_div (α : ℝ) :
     deriv newmanAronsonSpeed α = -(newmanAronsonSpeed α / Real.sqrt (α ^ 2 + 4)) := by
   rw [deriv_newmanAronsonSpeed, newmanAronsonSpeed_def]
   field_simp [(Real.sqrt_pos.mpr (by positivity : (0 : ℝ) < α ^ 2 + 4)).ne']; ring
+
 /-- Strict lower bound `-1 < c'(α)` on the derivative of `newmanAronsonSpeed`. -/
 theorem neg_one_lt_deriv_newmanAronsonSpeed (α : ℝ) : -1 < deriv newmanAronsonSpeed α := by
   rw [deriv_newmanAronsonSpeed]
@@ -573,12 +624,15 @@ theorem neg_one_lt_deriv_newmanAronsonSpeed (α : ℝ) : -1 < deriv newmanAronso
     rw [lt_div_iff₀ (Real.sqrt_pos.mpr (by positivity))]
     linarith [abs_lt_sqrt_sq_add_four α, neg_le_abs α]
   linarith
+
 /-- Strict negativity `c'(α) < 0` of the derivative of `newmanAronsonSpeed`. -/
 theorem deriv_newmanAronsonSpeed_neg (α : ℝ) : deriv newmanAronsonSpeed α < 0 := by
   rw [deriv_newmanAronsonSpeed_eq_neg_div]
   exact neg_lt_zero.mpr (div_pos (newmanAronsonSpeed_pos α) (Real.sqrt_pos.mpr (by positivity)))
+
 @[simp] theorem deriv_newmanAronsonSpeed_zero : deriv newmanAronsonSpeed 0 = -1 / 2 := by
   rw [deriv_newmanAronsonSpeed]; norm_num
+
 /-- Second derivative `c''(α) = 2 / (α² + 4)^(3/2)` of `newmanAronsonSpeed`. -/
 theorem hasDerivAt_deriv_newmanAronsonSpeed (α : ℝ) :
     HasDerivAt (deriv newmanAronsonSpeed) (2 / (α ^ 2 + 4) ^ ((3 : ℝ) / 2)) α := by
@@ -592,17 +646,21 @@ theorem hasDerivAt_deriv_newmanAronsonSpeed (α : ℝ) :
     rw [Real.sqrt_eq_rpow, ← Real.rpow_one_add' hpos.le (by norm_num)]; norm_num
   have hsq : Real.sqrt (α ^ 2 + 4) ^ 2 = α ^ 2 + 4 := Real.sq_sqrt hpos.le
   rw [hpow]; simp only [id_eq]; field_simp [hr.ne', hpos.ne']; nlinarith
+
 /-- Strict positivity of the second derivative `c''(α)` of `newmanAronsonSpeed`. -/
 theorem deriv_deriv_newmanAronsonSpeed_pos (α : ℝ) : 0 < deriv (deriv newmanAronsonSpeed) α := by
   rw [(hasDerivAt_deriv_newmanAronsonSpeed α).deriv]
   exact div_pos two_pos (Real.rpow_pos_of_pos (by positivity) _)
+
 /-- The Newman–Aronson wave speed `c(α)` is strictly decreasing in `α`. -/
 theorem strictAnti_newmanAronsonSpeed : StrictAnti newmanAronsonSpeed :=
   strictAnti_of_deriv_neg deriv_newmanAronsonSpeed_neg
+
 /-- The Newman–Aronson wave speed `c(α)` is strictly convex on `ℝ`. -/
 theorem strictConvexOn_newmanAronsonSpeed : StrictConvexOn ℝ Set.univ newmanAronsonSpeed :=
   strictConvexOn_of_deriv2_pos convex_univ contDiff_newmanAronsonSpeed.continuous.continuousOn
     fun α _ ↦ deriv_deriv_newmanAronsonSpeed_pos α
+
 /-- The Newman–Aronson wave speed `c(α)` is `1`-Lipschitz on `ℝ`. -/
 theorem lipschitzWith_newmanAronsonSpeed : LipschitzWith 1 newmanAronsonSpeed :=
   lipschitzWith_of_nnNorm_deriv_le (fun α ↦ (hasDerivAt_newmanAronsonSpeed α).differentiableAt)
@@ -616,29 +674,36 @@ theorem newmanAronsonWavefront_of_neg {α ξ : ℝ} (hξ : ξ < 0) :
     newmanAronsonWavefront α ξ = 1 - Real.exp (newmanAronsonLambda α * ξ) :=
   max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr
     (mul_nonpos_of_nonneg_of_nonpos (newmanAronsonLambda_pos α).le hξ.le)))
+
 /-- On `[0, ∞)`, `newmanAronsonWavefront α ξ = 0`. -/
 theorem newmanAronsonWavefront_of_nonneg {α ξ : ℝ} (hξ : 0 ≤ ξ) :
     newmanAronsonWavefront α ξ = 0 :=
   max_eq_right (sub_nonpos.mpr (Real.one_le_exp (mul_nonneg (newmanAronsonLambda_pos α).le hξ)))
+
 /-- Nonnegativity of `newmanAronsonWavefront α`. -/
 theorem newmanAronsonWavefront_nonneg (α ξ : ℝ) : 0 ≤ newmanAronsonWavefront α ξ := le_max_right _ _
+
 /-- Strict positivity of `newmanAronsonWavefront α` on `(-∞, 0)`. -/
 theorem newmanAronsonWavefront_pos_of_neg {α ξ : ℝ} (hξ : ξ < 0) :
     0 < newmanAronsonWavefront α ξ := by
   rw [newmanAronsonWavefront_of_neg hξ]
   exact sub_pos.mpr (Real.exp_lt_one_iff.mpr (mul_neg_of_pos_of_neg (newmanAronsonLambda_pos α) hξ))
+
 /-- Upper bound `newmanAronsonWavefront α ξ < 1`. -/
 theorem newmanAronsonWavefront_lt_one (α ξ : ℝ) : newmanAronsonWavefront α ξ < 1 :=
   max_lt (by linarith [Real.exp_pos (newmanAronsonLambda α * ξ)]) zero_lt_one
+
 /-- Global continuity of `newmanAronsonWavefront α`. -/
 theorem continuous_newmanAronsonWavefront (α : ℝ) : Continuous (newmanAronsonWavefront α) :=
   ((continuous_const.sub (Real.continuous_exp.comp (continuous_const.mul continuous_id))).max
     continuous_const)
+
 /-- Smoothness (`C^∞`) of `newmanAronsonWavefront α` on `(-∞, 0)`. -/
 theorem contDiffOn_newmanAronsonWavefront (α : ℝ) :
     ContDiffOn ℝ ∞ (newmanAronsonWavefront α) (Set.Iio 0) :=
   (contDiffOn_const.sub ((contDiffOn_const.mul contDiffOn_id).exp)).congr fun _ hξ ↦
     newmanAronsonWavefront_of_neg hξ
+
 /-- Derivative of `newmanAronsonWavefront α` at `ξ < 0`. -/
 theorem hasDerivAt_newmanAronsonWavefront_of_neg {α ξ : ℝ} (hξ : ξ < 0) :
     HasDerivAt (newmanAronsonWavefront α)
@@ -646,11 +711,13 @@ theorem hasDerivAt_newmanAronsonWavefront_of_neg {α ξ : ℝ} (hξ : ξ < 0) :
   (((hasDerivAt_const ξ (1 : ℝ)).sub (hasDerivAt_exp_mul (newmanAronsonLambda α) ξ)).congr_deriv
     (by ring)).congr_of_eventuallyEq
       (Filter.eventually_of_mem (Iio_mem_nhds hξ) fun _ hy ↦ newmanAronsonWavefront_of_neg hy)
+
 /-- Strict negativity of the derivative of `newmanAronsonWavefront α` on `(-∞, 0)`. -/
 theorem deriv_newmanAronsonWavefront_neg_of_neg {α ξ : ℝ} (hξ : ξ < 0) :
     deriv (newmanAronsonWavefront α) ξ < 0 := by
   rw [(hasDerivAt_newmanAronsonWavefront_of_neg hξ).deriv]
   exact mul_neg_of_neg_of_pos (neg_lt_zero.mpr (newmanAronsonLambda_pos α)) (Real.exp_pos _)
+
 /-- Far-field limit `lim_{ξ → -∞} newmanAronsonWavefront α ξ = 1`. -/
 theorem tendsto_newmanAronsonWavefront_atBot (α : ℝ) :
     Tendsto (newmanAronsonWavefront α) atBot (𝓝 1) := by
@@ -659,6 +726,7 @@ theorem tendsto_newmanAronsonWavefront_atBot (α : ℝ) :
     eventually_atBot.mpr ⟨-1, fun _ hξ ↦ newmanAronsonWavefront_of_neg (by linarith)⟩
   simpa only [sub_zero] using (tendsto_const_nhds.sub (Real.tendsto_exp_atBot.comp
     (Tendsto.const_mul_atBot (newmanAronsonLambda_pos α) tendsto_id))).congr' hev.symm
+
 /-- Derivative of `newmanAronsonPressure α` at `ξ < 0`. -/
 theorem hasDerivAt_newmanAronsonPressure_of_neg {α ξ : ℝ} (hξ : ξ < 0) :
     HasDerivAt (newmanAronsonPressure α)
@@ -667,6 +735,7 @@ theorem hasDerivAt_newmanAronsonPressure_of_neg {α ξ : ℝ} (hξ : ξ < 0) :
     funext (newmanAronsonPressure_def α)]
   refine ((hasDerivAt_newmanAronsonWavefront_of_neg hξ).const_mul 2).congr_deriv ?_
   rw [newmanAronsonSpeed_eq_two_mul_lambda]; ring
+
 /-- Free-boundary Darcy slope `lim_{ξ → 0⁻} (newmanAronsonPressure α)'(ξ) = -c(α)`. -/
 theorem tendsto_deriv_newmanAronsonPressure_nhdsLT_zero (α : ℝ) :
     Tendsto (deriv (newmanAronsonPressure α)) (𝓝[<] 0) (𝓝 (-newmanAronsonSpeed α)) := by
@@ -702,6 +771,7 @@ theorem newmanAronsonWavefront_convection_ode (α : ℝ) {ξ : ℝ} (hξ : ξ < 
     hd1 ξ hξ, (hasDerivAt_newmanAronsonWavefront_of_neg hξ).deriv,
     newmanAronsonWavefront_of_neg hξ, newmanAronsonSpeed_eq_two_mul_lambda]
   linear_combination (E ^ 2 - E) * newmanAronsonLambda_sq_eq α
+
 /-- Exact `m = 2` convection pressure ODE satisfied by `newmanAronsonPressure α` on `(-∞, 0)`. -/
 theorem convectionPMEOperator_newmanAronsonPressure_eq_zero (α : ℝ) {ξ : ℝ} (hξ : ξ < 0) :
     convectionPMEOperator 2 (newmanAronsonSpeed α) α (newmanAronsonPressure α) ξ = 0 := by
@@ -733,6 +803,7 @@ theorem isCriticalWavefront_newmanAronsonWavefront_zero :
   · rw [show (fun y ↦ pmePressure 2 (newmanAronsonWavefront 0 y)) = newmanAronsonPressure 0 from
       funext (pmePressure_two_newmanAronsonWavefront 0)]
     simpa only [newmanAronsonSpeed_zero] using tendsto_deriv_newmanAronsonPressure_nhdsLT_zero 0
+
 /-- `newmanAronsonWavefront 0` satisfies `IsCriticalWavefrontProfile`. -/
 theorem isCriticalWavefrontProfile_newmanAronsonWavefront_zero :
     IsCriticalWavefrontProfile (newmanAronsonWavefront 0) :=
@@ -746,22 +817,29 @@ section BlockingBarrier
 
 /-- Blocking free-boundary curve `bar_h(t) = ε (exp((m - 1) t) - 1) / (m - 1)`. -/
 def blockingInterface (m ε t : ℝ) : ℝ := ε * ((Real.exp ((m - 1) * t) - 1) / (m - 1))
+
 theorem blockingInterface_def (m ε t : ℝ) :
     blockingInterface m ε t = ε * ((Real.exp ((m - 1) * t) - 1) / (m - 1)) := rfl
+
 /-- Self-similar Barenblatt blocking supersolution `bar_u(r, t)` for `m > 1`. -/
 def blockingSupersolution (m ε r t : ℝ) : ℝ :=
   ((m - 1) / m) ^ (1 / (m - 1)) * Real.exp t *
     (max (ε * (blockingInterface m ε t - r)) 0) ^ (1 / (m - 1))
+
 theorem blockingSupersolution_def (m ε r t : ℝ) :
     blockingSupersolution m ε r t = ((m - 1) / m) ^ (1 / (m - 1)) * Real.exp t *
       (max (ε * (blockingInterface m ε t - r)) 0) ^ (1 / (m - 1)) := rfl
+
 /-- Space-time shifted blocking free-boundary curve `hat_h(t) = bar_h(t - t₀) + r₀`. -/
 def shiftedBlockingInterface (m ε r₀ t₀ t : ℝ) : ℝ := blockingInterface m ε (t - t₀) + r₀
+
 theorem shiftedBlockingInterface_def (m ε r₀ t₀ t : ℝ) :
     shiftedBlockingInterface m ε r₀ t₀ t = blockingInterface m ε (t - t₀) + r₀ := rfl
+
 /-- Space-time shifted Barenblatt blocking supersolution `hat_u(r, t) = bar_u(r - r₀, t - t₀)`. -/
 def shiftedBlockingSupersolution (m ε r₀ t₀ r t : ℝ) : ℝ :=
   blockingSupersolution m ε (r - r₀) (t - t₀)
+
 theorem shiftedBlockingSupersolution_def (m ε r₀ t₀ r t : ℝ) :
     shiftedBlockingSupersolution m ε r₀ t₀ r t = blockingSupersolution m ε (r - r₀) (t - t₀) := rfl
 
@@ -773,6 +851,7 @@ theorem contDiff_blockingInterface (m ε : ℝ) : ContDiff ℝ ∞ (blockingInte
   rw [show blockingInterface m ε = fun t ↦ ε * ((Real.exp ((m - 1) * t) - 1) / (m - 1)) from
     funext (blockingInterface_def m ε)]
   exact contDiff_const.mul ((((contDiff_const.mul contDiff_id).exp).sub contDiff_const).div_const _)
+
 /-- Time derivative `bar_h'(t) = ε exp((m - 1) t)` of the blocking interface for `m > 1`. -/
 theorem hasDerivAt_blockingInterface {m : ℝ} (hm : 1 < m) (ε t : ℝ) :
     HasDerivAt (blockingInterface m ε) (ε * Real.exp ((m - 1) * t)) t := by
@@ -791,6 +870,7 @@ private lemma blockingCoeff_pos (hm : 1 < m) : 0 < ((m - 1) / m) ^ (1 / (m - 1))
 theorem deriv_blockingInterface_pos (hm : 1 < m) (hε : 0 < ε) (t : ℝ) :
     0 < deriv (blockingInterface m ε) t := by
   rw [(hasDerivAt_blockingInterface hm ε t).deriv]; exact mul_pos hε (Real.exp_pos _)
+
 /-- Strict monotonicity of the blocking interface `bar_h` for `m > 1` and `ε > 0`. -/
 theorem strictMono_blockingInterface (hm : 1 < m) (hε : 0 < ε) :
     StrictMono (blockingInterface m ε) :=
@@ -800,6 +880,7 @@ theorem strictMono_blockingInterface (hm : 1 < m) (hε : 0 < ε) :
 theorem blockingSupersolution_nonneg (hm : 1 < m) (r t : ℝ) : 0 ≤ blockingSupersolution m ε r t :=
   mul_nonneg (mul_nonneg (blockingCoeff_pos hm).le (Real.exp_pos t).le)
     (Real.rpow_nonneg (le_max_right _ _) _)
+
 /-- Positivity equivalence `0 < bar_u(r, t) ↔ r < bar_h(t)` for `m > 1` and `ε > 0`. -/
 theorem blockingSupersolution_pos_iff (hm : 1 < m) (hε : 0 < ε) (r t : ℝ) :
     0 < blockingSupersolution m ε r t ↔ r < blockingInterface m ε t := by
@@ -811,12 +892,14 @@ theorem blockingSupersolution_pos_iff (hm : 1 < m) (hε : 0 < ε) (r t : ℝ) :
   rw [max_eq_right (mul_nonpos_of_nonneg_of_nonpos hε.le (sub_nonpos.mpr (le_of_not_gt hge))),
     Real.zero_rpow (one_div_ne_zero (sub_pos.mpr hm).ne')] at hpos
   exact lt_irrefl 0 hpos
+
 /-- Vanishing equivalence `bar_u(r, t) = 0 ↔ bar_h(t) ≤ r` for `m > 1` and `ε > 0`. -/
 theorem blockingSupersolution_eq_zero_iff (hm : 1 < m) (hε : 0 < ε) (r t : ℝ) :
     blockingSupersolution m ε r t = 0 ↔ blockingInterface m ε t ≤ r := by
   rw [← not_lt, ← blockingSupersolution_pos_iff hm hε r t]
   exact ⟨fun h0 hlt ↦ hlt.ne' h0,
     fun hnot ↦ le_antisymm (le_of_not_gt hnot) (blockingSupersolution_nonneg hm r t)⟩
+
 /-- Right free-boundary interface of `bar_u(·, t)` equals `bar_h(t)`. -/
 theorem rightInterface_blockingSupersolution (hm : 1 < m) (hε : 0 < ε) (t : ℝ) :
     rightInterface (fun r ↦ blockingSupersolution m ε r t) = blockingInterface m ε t :=
@@ -828,6 +911,7 @@ theorem antitone_blockingSupersolution_space (hm : 1 < m) (hε : 0 < ε) (t : �
   mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (le_max_right _ _) (max_le_max_right 0
     (mul_le_mul_of_nonneg_left (sub_le_sub_left hle _) hε.le))
     (one_div_pos.mpr (sub_pos.mpr hm)).le) (mul_pos (blockingCoeff_pos hm) (Real.exp_pos t)).le
+
 /-- Strict spatial decrease of `bar_u(·, t)` on `(-∞, bar_h(t))`. -/
 theorem strictAntiOn_blockingSupersolution_space (hm : 1 < m) (hε : 0 < ε) (t : ℝ) :
     StrictAntiOn (fun r ↦ blockingSupersolution m ε r t) (Set.Iio (blockingInterface m ε t)) :=
@@ -838,6 +922,7 @@ theorem strictAntiOn_blockingSupersolution_space (hm : 1 < m) (hε : 0 < ε) (t 
     exact mul_lt_mul_of_pos_left (Real.rpow_lt_rpow h2.le
       (mul_lt_mul_of_pos_left (sub_lt_sub_left hlt _) hε) (one_div_pos.mpr (sub_pos.mpr hm)))
       (mul_pos (blockingCoeff_pos hm) (Real.exp_pos t))
+
 /-- Temporal monotonicity of `bar_u(r, ·)` on `ℝ`. -/
 theorem monotone_blockingSupersolution_time (hm : 1 < m) (hε : 0 < ε) (r : ℝ) :
     Monotone (fun t ↦ blockingSupersolution m ε r t) := fun _ t₂ hle ↦
@@ -846,6 +931,7 @@ theorem monotone_blockingSupersolution_time (hm : 1 < m) (hε : 0 < ε) (r : ℝ
       (sub_le_sub_right ((strictMono_blockingInterface hm hε).monotone hle) r) hε.le))
       (one_div_pos.mpr (sub_pos.mpr hm)).le)
     (Real.rpow_nonneg (le_max_right _ _) _) (mul_pos (blockingCoeff_pos hm) (Real.exp_pos t₂)).le
+
 /-- Strict temporal increase of `bar_u(r, ·)` on `{t | r < bar_h(t)}`. -/
 theorem strictMonoOn_blockingSupersolution_time (hm : 1 < m) (hε : 0 < ε) (r : ℝ) :
     StrictMonoOn (fun t ↦ blockingSupersolution m ε r t) {t : ℝ | r < blockingInterface m ε t} :=
@@ -874,6 +960,7 @@ theorem pmePressure_blockingSupersolution_of_lt {r t : ℝ} (hm : 1 < m) (hε : 
     ← Real.rpow_mul hc0, ← Real.rpow_mul hA.le, one_div_mul_cancel hm1, Real.rpow_one,
     Real.rpow_one, ← Real.exp_mul, mul_comm t (m - 1)]
   field_simp [(by linarith : m ≠ 0), hm1]
+
 /-- Spatial derivative of `P_m(bar_u(·, t))` on `{r < bar_h(t)}`. -/
 theorem hasDerivAt_pmePressure_blockingSupersolution_space {r t : ℝ} (hm : 1 < m) (hε : 0 < ε)
     (hr : r < blockingInterface m ε t) :
@@ -883,6 +970,7 @@ theorem hasDerivAt_pmePressure_blockingSupersolution_space {r t : ℝ} (hm : 1 <
     (ε * Real.exp ((m - 1) * t))).congr_deriv (by ring)).congr_of_eventuallyEq
       (Filter.eventually_of_mem (Iio_mem_nhds hr) fun _ hx ↦
         pmePressure_blockingSupersolution_of_lt hm hε hx)
+
 /-- Second spatial derivative of `P_m(bar_u(·, t))` vanishes on `{r < bar_h(t)}`. -/
 theorem hasDerivAt_deriv_pmePressure_blockingSupersolution_space {r t : ℝ} (hm : 1 < m)
     (hε : 0 < ε) (hr : r < blockingInterface m ε t) :
@@ -890,6 +978,7 @@ theorem hasDerivAt_deriv_pmePressure_blockingSupersolution_space {r t : ℝ} (hm
   (hasDerivAt_const r (-(ε * Real.exp ((m - 1) * t)))).congr_of_eventuallyEq
     (Filter.eventually_of_mem (Iio_mem_nhds hr) fun _ hx ↦
       (hasDerivAt_pmePressure_blockingSupersolution_space hm hε hx).deriv)
+
 /-- Time derivative of `P_m(bar_u(r, ·))` on `{r < bar_h(t)}`. -/
 theorem hasDerivAt_pmePressure_blockingSupersolution_time {r t : ℝ} (hm : 1 < m) (hε : 0 < ε)
     (hr : r < blockingInterface m ε t) :
@@ -939,6 +1028,7 @@ theorem blockingSupersolution_malthusian_pde {r t : ℝ} (hm : 1 < m) (hε : 0 <
     apply mul_left_cancel₀ (mul_pos (by linarith : (0 : ℝ) < m) (Real.rpow_pos_of_pos hu _)).ne'
     rw [← heq, hpow]; ring
   rw [radialPMEOperator_def, radialLaplacian_one] at hOp; linarith
+
 /-- Strict negativity of the Darcy flux `(bar_u^m)_r` on `{r < bar_h(t)}`. -/
 theorem deriv_rpow_blockingSupersolution_neg {r t : ℝ} (hm : 1 < m) (hε : 0 < ε)
     (hr : r < blockingInterface m ε t) :
@@ -966,6 +1056,7 @@ theorem radialPMEOperator_blockingSupersolution_nonneg {r t : ℝ} {N : ℕ}
     0 ≤ radialPMEOperator m N (blockingSupersolution m ε) r t :=
   radialPMEOperator_nonneg_of_malthusian hN hr₀
     (blockingSupersolution_malthusian_pde hm hε hr) (deriv_rpow_blockingSupersolution_neg hm hε hr)
+
 /-- Positive witness: `bar_h` and `P_m(bar_u)` satisfy `IsDarcyFreeBoundary` on `(0, ∞)`. -/
 theorem isDarcyFreeBoundary_blocking (hm : 1 < m) (hε : 0 < ε) :
     IsDarcyFreeBoundary (Set.Ioi (0 : ℝ)) (blockingInterface m ε)
@@ -995,20 +1086,24 @@ theorem shiftedBlockingSupersolution_pos_iff (hm : 1 < m) (hε : 0 < ε) (r₀ t
     0 < shiftedBlockingSupersolution m ε r₀ t₀ r t ↔ r < shiftedBlockingInterface m ε r₀ t₀ t := by
   rw [shiftedBlockingSupersolution_def, shiftedBlockingInterface_def,
     blockingSupersolution_pos_iff hm hε, sub_lt_iff_lt_add]
+
 /-- Vanishing equivalence `hat_u(r, t) = 0 ↔ hat_h(t) ≤ r` for the shifted blocking family. -/
 theorem shiftedBlockingSupersolution_eq_zero_iff (hm : 1 < m) (hε : 0 < ε) (r₀ t₀ r t : ℝ) :
     shiftedBlockingSupersolution m ε r₀ t₀ r t = 0 ↔ shiftedBlockingInterface m ε r₀ t₀ t ≤ r := by
   rw [shiftedBlockingSupersolution_def, shiftedBlockingInterface_def,
     blockingSupersolution_eq_zero_iff hm hε, le_sub_iff_add_le]
+
 /-- Right free-boundary interface of `hat_u(·, t)` equals `hat_h(t)`. -/
 theorem rightInterface_shiftedBlockingSupersolution (hm : 1 < m) (hε : 0 < ε) (r₀ t₀ t : ℝ) :
     rightInterface (fun r ↦ shiftedBlockingSupersolution m ε r₀ t₀ r t) =
       shiftedBlockingInterface m ε r₀ t₀ t :=
   rightInterface_eq_of_Iio fun r ↦ shiftedBlockingSupersolution_pos_iff hm hε r₀ t₀ r t
+
 /-- Spatial antitonicity of the shifted blocking supersolution `hat_u(·, t)`. -/
 theorem antitone_shiftedBlockingSupersolution_space (hm : 1 < m) (hε : 0 < ε) (r₀ t₀ t : ℝ) :
     Antitone (fun r ↦ shiftedBlockingSupersolution m ε r₀ t₀ r t) :=
   fun _ _ hle ↦ antitone_blockingSupersolution_space hm hε (t - t₀) (sub_le_sub_right hle r₀)
+
 /-- Temporal monotonicity of the shifted blocking supersolution `hat_u(r, ·)`. -/
 theorem monotone_shiftedBlockingSupersolution_time (hm : 1 < m) (hε : 0 < ε) (r₀ t₀ r : ℝ) :
     Monotone (fun t ↦ shiftedBlockingSupersolution m ε r₀ t₀ r t) :=
@@ -1037,6 +1132,7 @@ theorem shiftedBlockingSupersolution_malthusian_pde {r₀ t₀ r t : ℝ} (hm : 
     shiftedBlockingSupersolution_def]
   exact blockingSupersolution_malthusian_pde hm hε
     (by rw [shiftedBlockingInterface_def] at hr; linarith)
+
 /-- Radial Fisher–KPP supersolution inequality `radialPMEOperator m N hat_u ≥ 0` for `N ≥ 1`. -/
 theorem radialPMEOperator_shiftedBlockingSupersolution_nonneg {r₀ t₀ r t : ℝ} {N : ℕ}
     (hm : 1 < m) (hε : 0 < ε) (hN : 1 ≤ N) (hr₀ : 0 < r)

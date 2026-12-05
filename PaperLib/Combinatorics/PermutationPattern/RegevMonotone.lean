@@ -18,10 +18,10 @@ import TauCeti.Combinatorics.Young.RSK
 # Regev's Monotone Stanley–Wilf Limit
 
 Regev's asymptotic formula `L(12⋯k) = L(k⋯21) = (k - 1)²` for the Stanley–Wilf growth rate of
-monotone patterns, proved under standard Lean axioms. The upper bound
-`|S_n(12⋯k)| ≤ ((k - 1)²)^n` is proved via Patience-Sorting level colorings and uniqueness of
-`12`-avoiding Ferrers-board transversals; the lower bound uses Robinson–Schensted–Knuth on
-`q × (k - 1)` rectangles, the Frobenius–hook `β`-number identity, and multinomial peak estimates.
+monotone patterns. The upper bound `|S_n(12⋯k)| ≤ ((k - 1)²)^n` is proved via Patience-Sorting
+level colorings and uniqueness of `12`-avoiding Ferrers-board transversals; the lower bound uses
+Robinson–Schensted–Knuth on `q × (k - 1)` rectangles, the Frobenius–hook `β`-number identity, and
+multinomial peak estimates.
 
 ## Main declarations
 
@@ -29,8 +29,8 @@ monotone patterns, proved under standard Lean axioms. The upper bound
   `12⋯k`-avoiding permutations of length `n` for `k ≥ 2`.
 * `PatternPerm.stanleyWilfLimit_increasingPerm`: `L(12⋯k) = (k - 1)²` for all `k ≥ 1`.
 * `PatternPerm.stanleyWilfLimit_decreasingPerm`: `L(k⋯21) = (k - 1)²` for all `k ≥ 1`.
-* `PatternPerm.regevMonotone_witnesses`: concrete evaluations for `k = 1, 2, 3, 4` and an explicit
-  finite avoidance bound.
+* `PatternPerm.regevMonotone_witnesses`: concrete evaluations for `increasingPerm` (`k = 1, 2, 3,
+  4`) and `decreasingPerm 4`, together with the finite bound `|S_3(1234)| ≤ 729`.
 -/
 
 public section
@@ -444,8 +444,9 @@ Stanley–Wilf limit of `k⋯21` equals `(k - 1)²`. -/
     (decreasingPerm k hk).stanleyWilfLimit = ((k - 1 : ℕ) : ℝ) ^ 2 := by
   rw [← reverse_increasingPerm, stanleyWilfLimit_reverse, stanleyWilfLimit_increasingPerm]
 
-/-- Concrete witnesses evaluating Regev's monotone Stanley–Wilf limit for `k = 1, 2, 3, 4`
-(`0, 1, 4, 9`), together with the avoidance upper bound `|S_3(1234)| ≤ 729`. -/
+/-- Concrete witnesses evaluating Regev's monotone Stanley–Wilf limit for `increasingPerm` at
+`k = 1, 2, 3, 4` (`0, 1, 4, 9`) and `decreasingPerm 4` (`9`), together with the avoidance upper
+bound `|S_3(1234)| ≤ 729`. -/
 theorem regevMonotone_witnesses :
     (increasingPerm 1 (by decide)).stanleyWilfLimit = 0 ∧
     (increasingPerm 2 (by decide)).stanleyWilfLimit = 1 ∧

@@ -209,25 +209,33 @@ def imageSubgraph (f : Wiring Γ Y) : Y.Subgraph where
 
 /-- Vertices of `f.imageSubgraph` coincide with `f.imageVerts`. -/
 @[simp] lemma imageSubgraph_verts (f : Wiring Γ Y) : f.imageSubgraph.verts = f.imageVerts := rfl
+
 /-- Adjacency in `f.imageSubgraph` is membership of `s(u, v)` in `f.imageEdges`. -/
 @[simp] lemma imageSubgraph_adj (f : Wiring Γ Y) (u v : W) :
     f.imageSubgraph.Adj u v ↔ s(u, v) ∈ f.imageEdges := Iff.rfl
+
 /-- Extended volume of a wiring $f$: `f.imageVerts.encard`. -/
 noncomputable def evolume (f : Wiring Γ Y) : ENat := f.imageVerts.encard
+
 /-- Natural-number volume of a wiring $f$: `f.imageVerts.ncard`. -/
 noncomputable def volume (f : Wiring Γ Y) : ℕ := f.imageVerts.ncard
+
 /-- Definitional unfolding of `Wiring.volume`. -/
 lemma volume_def (f : Wiring Γ Y) : f.volume = f.imageVerts.ncard := rfl
+
 /-- When $V(\Gamma)$ is finite, `f.imageVerts` is finite. -/
 theorem imageVerts_finite [Finite V] (f : Wiring Γ Y) : f.imageVerts.Finite :=
   (Set.finite_range f.vertexMap).union
     (Set.finite_iUnion fun e ↦ (f.edgeWalk e).support.finite_toSet)
+
 /-- When $V(\Gamma)$ is finite, `f.evolume` equals `(f.volume : ℕ∞)`. -/
 theorem evolume_eq_volume [Finite V] (f : Wiring Γ Y) : f.evolume = f.volume :=
   f.imageVerts_finite.cast_ncard_eq.symm
+
 /-- Diameter of a wiring $f : \Gamma \to Y$ measured in the shortest-path metric of $Y$. -/
 noncomputable def diam (f : Wiring Γ Y) : ℝ :=
   ENNReal.toReal (⨆ x ∈ f.imageVerts, ⨆ y ∈ f.imageVerts, (Y.edist x y : ℝ≥0∞))
+
 /-- The diameter of any wiring is nonnegative. -/
 theorem diam_nonneg (f : Wiring Γ Y) : 0 ≤ f.diam := ENNReal.toReal_nonneg
 
@@ -289,26 +297,32 @@ noncomputable def toPath (f : Wiring Γ Y) : Wiring Γ Y :=
 
 /-- `f.toPath` agrees with `f` on vertices. -/
 @[simp] lemma toPath_vertexMap (f : Wiring Γ Y) : f.toPath.vertexMap = f.vertexMap := rfl
+
 /-- Every edge walk of `f.toPath` is a simple path. -/
 theorem toPath_isPath (f : Wiring Γ Y) (e : Γ.edgeSet) : (f.toPath.edgeWalk e).IsPath :=
   let _ : DecidableEq W := Classical.decEq W; (f.edgeWalk e).bypass_isPath
+
 /-- Loop erasure preserves the coarse $k$-wiring property. -/
 theorem toPath_isCoarse {k : ℕ} {f : Wiring Γ Y} (hf : f.IsCoarse k) : f.toPath.IsCoarse k :=
   let _ : DecidableEq W := Classical.decEq W
   ⟨hf.1, fun e' ↦ (Set.encard_le_encard fun e he ↦
     (f.edgeWalk e).edges_bypass_subset_edges he).trans (hf.2 e')⟩
+
 /-- Loop erasure does not enlarge the image vertex set. -/
 theorem toPath_imageVerts_subset (f : Wiring Γ Y) : f.toPath.imageVerts ⊆ f.imageVerts := by
   let _ : DecidableEq W := Classical.decEq W
   intro w hw; rcases mem_imageVerts_iff.mp hw with ⟨v, hv⟩ | ⟨e, he⟩
   · exact mem_imageVerts_iff.mpr (Or.inl ⟨v, hv⟩)
   · exact mem_imageVerts_iff.mpr (Or.inr ⟨e, (f.edgeWalk e).support_bypass_subset_support he⟩)
+
 /-- Loop erasure does not increase extended volume. -/
 theorem toPath_evolume_le (f : Wiring Γ Y) : f.toPath.evolume ≤ f.evolume :=
   Set.encard_le_encard f.toPath_imageVerts_subset
+
 /-- For finite domain graphs, loop erasure does not increase volume. -/
 theorem toPath_volume_le [Finite V] (f : Wiring Γ Y) : f.toPath.volume ≤ f.volume :=
   Set.ncard_le_ncard f.toPath_imageVerts_subset f.imageVerts_finite
+
 /-- For finite domain graphs and connected target graphs, loop erasure does not increase
 diameter. -/
 theorem toPath_diam_le [Finite V] (hY : Y.Connected) (f : Wiring Γ Y) : f.toPath.diam ≤ f.diam :=
@@ -323,6 +337,7 @@ end Wiring
 no coarse $k$-wiring exists. -/
 noncomputable def minWiringVolume (k : ℕ) (Γ : SimpleGraph V) (Y : SimpleGraph W) : ℕ∞ :=
   ⨅ (f : Wiring Γ Y) (_ : f.IsCoarse k), f.evolume
+
 /-- The $k$-wiring profile $\mathrm{wir}^k_{X \to Y}(n)$: supremum of `minWiringVolume k H.coe Y`
 over finite subgraphs $H \le X$ with $|V(H)| \le n$. -/
 noncomputable def wiringProfile (k : ℕ) (X : SimpleGraph V) (Y : SimpleGraph W) (n : ℕ) : ℕ∞ :=
@@ -346,10 +361,12 @@ private lemma exists_wiring_of_minWiringVolume_ne_top {k : ℕ} {Γ : SimpleGrap
 theorem minWiringVolume_mono_k {k l : ℕ} (hkl : k ≤ l) (Γ : SimpleGraph V) (Y : SimpleGraph W) :
     minWiringVolume l Γ Y ≤ minWiringVolume k Γ Y :=
   le_iInf₂ fun _ hf ↦ iInf₂_le_of_le _ (hf.mono hkl) le_rfl
+
 /-- `wiringProfile` is antitone in the multiplicity parameter $k$. -/
 theorem wiringProfile_mono_k {k l : ℕ} (hkl : k ≤ l) (X : SimpleGraph V) (Y : SimpleGraph W)
     (n : ℕ) : wiringProfile l X Y n ≤ wiringProfile k X Y n :=
   iSup_mono fun H ↦ iSup_mono fun _ ↦ iSup_mono fun _ ↦ minWiringVolume_mono_k hkl H.coe Y
+
 /-- `wiringProfile` is monotone in the vertex-size bound $n$. -/
 theorem wiringProfile_mono_n (k : ℕ) (X : SimpleGraph V) (Y : SimpleGraph W) {m n : ℕ}
     (hmn : m ≤ n) : wiringProfile k X Y m ≤ wiringProfile k X Y n :=

@@ -124,23 +124,32 @@ decreasing_by
 
 @[simp] theorem size_output (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).size = 1 := by rw [size]
+
 @[simp] theorem size_input (x y z : Name) (P : Proc Name Label RecVar) :
     (Proc.input x y z P).size = 1 + P.size := by rw [size]
+
 @[simp] theorem size_select (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).size = 1 := by rw [size]
+
 @[simp] theorem size_branch (x z : Name) (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).size = 1 + bs.foldr (fun p acc ↦ p.2.size + acc) 0 := by
   rw [size]
   exact congrArg (1 + ·) (foldr_attach bs (fun q acc ↦ q.2.size + acc) 0)
+
 @[simp] theorem size_res (fwd : Bool) (x y : Name) (P : Proc Name Label RecVar) :
     (Proc.res fwd x y P).size = 1 + P.size := by rw [size]
+
 @[simp] theorem size_par (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).size = 1 + P.size + Q.size := by rw [size]
+
 @[simp] theorem size_nil : (Proc.nil : Proc Name Label RecVar).size = 1 := by rw [size]
+
 @[simp] theorem size_fwd (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).size = 1 := by rw [size]
+
 @[simp] theorem size_recDef (X : RecVar) (zs : List Name) (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).size = 1 + P.size := by rw [size]
+
 @[simp] theorem size_recCall (X : RecVar) (zs : List Name) :
     (Proc.recCall X zs : Proc Name Label RecVar).size = 1 := by rw [size]
 
@@ -301,24 +310,33 @@ private lemma fnBranches_eq (bs : List (Label × Proc Name Label RecVar)) :
 
 @[simp] theorem fn_output (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).fn = {x, y, z} := by rw [fn]
+
 @[simp] theorem fn_input (x y z : Name) (P : Proc Name Label RecVar) :
     (Proc.input x y z P).fn = insert x ((P.fn.erase y).erase z) := by rw [fn]
+
 @[simp] theorem fn_select (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).fn = {x, z} := by rw [fn]
+
 @[simp] theorem fn_branch (x z : Name) (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).fn =
       insert x ((bs.foldr (fun (p : Label × Proc Name Label RecVar) acc ↦ p.2.fn ∪ acc)
         ∅).erase z) := by
   rw [fn, fnBranches_eq]
+
 @[simp] theorem fn_res (fwdEn : Bool) (x y : Name) (P : Proc Name Label RecVar) :
     (Proc.res fwdEn x y P).fn = (P.fn.erase x).erase y := by rw [fn]
+
 @[simp] theorem fn_par (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).fn = P.fn ∪ Q.fn := by rw [fn]
+
 @[simp] theorem fn_nil : (Proc.nil : Proc Name Label RecVar).fn = ∅ := by rw [fn]
+
 @[simp] theorem fn_fwd (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).fn = {x, y} := by rw [fn]
+
 @[simp] theorem fn_recDef (X : RecVar) (zs : List Name) (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).fn = P.fn ∪ zs.toFinset := by rw [fn]
+
 @[simp] theorem fn_recCall (X : RecVar) (args : List Name) :
     (Proc.recCall X args : Proc Name Label RecVar).fn = args.toFinset := by rw [fn]
 
@@ -363,21 +381,30 @@ end
 
 @[simp] theorem an_output (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).an = {x} := by rw [an]
+
 @[simp] theorem an_input (x y z : Name) (P : Proc Name Label RecVar) :
     (Proc.input x y z P).an = {x} := by rw [an]
+
 @[simp] theorem an_select (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).an = {x} := by rw [an]
+
 @[simp] theorem an_branch (x z : Name) (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).an = {x} := by rw [an]
+
 @[simp] theorem an_res (fwd : Bool) (x y : Name) (P : Proc Name Label RecVar) :
     (Proc.res fwd x y P).an = (P.an.erase x).erase y := by rw [an]
+
 @[simp] theorem an_par (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).an = P.an ∪ Q.an := by rw [an]
+
 @[simp] theorem an_nil : (Proc.nil : Proc Name Label RecVar).an = ∅ := by rw [an]
+
 @[simp] theorem an_fwd (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).an = ∅ := by rw [an]
+
 @[simp] theorem an_recDef (X : RecVar) (zs : List Name) (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).an = P.an := by rw [an]
+
 @[simp] theorem an_recCall (X : RecVar) (args : List Name) :
     (Proc.recCall X args : Proc Name Label RecVar).an = ∅ := by rw [an]
 
@@ -435,24 +462,33 @@ private lemma pnBranches_eq (bs : List (Label × Proc Name Label RecVar)) :
 
 @[simp] theorem pn_output (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).pn = {x} := by rw [pn]
+
 @[simp] theorem pn_input (x y z : Name) (P : Proc Name Label RecVar) :
     (Proc.input x y z P).pn = insert x ((P.pn.erase y).erase z) := by rw [pn]
+
 @[simp] theorem pn_select (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).pn = {x} := by rw [pn]
+
 @[simp] theorem pn_branch (x z : Name) (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).pn =
       insert x ((bs.foldr (fun (p : Label × Proc Name Label RecVar) acc ↦ p.2.pn ∪ acc)
         ∅).erase z) := by
   rw [pn, pnBranches_eq]
+
 @[simp] theorem pn_res (fwdEn : Bool) (x y : Name) (P : Proc Name Label RecVar) :
     (Proc.res fwdEn x y P).pn = P.pn := by rw [pn]
+
 @[simp] theorem pn_par (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).pn = P.pn ∪ Q.pn := by rw [pn]
+
 @[simp] theorem pn_nil : (Proc.nil : Proc Name Label RecVar).pn = ∅ := by rw [pn]
+
 @[simp] theorem pn_fwd (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).pn = {x, y} := by rw [pn]
+
 @[simp] theorem pn_recDef (X : RecVar) (zs : List Name) (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).pn = P.pn := by rw [pn]
+
 @[simp] theorem pn_recCall (X : RecVar) (args : List Name) :
     (Proc.recCall X args : Proc Name Label RecVar).pn = ∅ := by rw [pn]
 
@@ -505,22 +541,31 @@ private lemma frvBranches_eq (bs : List (Label × Proc Name Label RecVar)) :
 
 @[simp] theorem frv_output (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).frv = ∅ := by rw [frv]
+
 @[simp] theorem frv_input (x y z : Name) (P : Proc Name Label RecVar) :
     (Proc.input x y z P).frv = P.frv := by rw [frv]
+
 @[simp] theorem frv_select (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).frv = ∅ := by rw [frv]
+
 @[simp] theorem frv_branch (x z : Name) (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).frv = bs.foldr (fun p acc ↦ p.2.frv ∪ acc) ∅ := by
   rw [frv, frvBranches_eq]
+
 @[simp] theorem frv_res (fwd : Bool) (x y : Name) (P : Proc Name Label RecVar) :
     (Proc.res fwd x y P).frv = P.frv := by rw [frv]
+
 @[simp] theorem frv_par (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).frv = P.frv ∪ Q.frv := by rw [frv]
+
 @[simp] theorem frv_nil : (Proc.nil : Proc Name Label RecVar).frv = ∅ := by rw [frv]
+
 @[simp] theorem frv_fwd (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).frv = ∅ := by rw [frv]
+
 @[simp] theorem frv_recDef (X : RecVar) (zs : List Name) (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).frv = P.frv.erase X := by rw [frv]
+
 @[simp] theorem frv_recCall (X : RecVar) (args : List Name) :
     (Proc.recCall X args : Proc Name Label RecVar).frv = {X} := by rw [frv]
 
@@ -576,30 +621,39 @@ private lemma permNameBranches_eq (π : Equiv.Perm Name)
 @[simp] theorem permName_output (π : Equiv.Perm Name) (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).permName π =
       .output (π x) (π y) (π z) := by rw [permName]
+
 @[simp] theorem permName_input (π : Equiv.Perm Name) (x y z : Name)
     (P : Proc Name Label RecVar) :
     (Proc.input x y z P).permName π = .input (π x) (π y) (π z) (P.permName π) := by
   rw [permName]
+
 @[simp] theorem permName_select (π : Equiv.Perm Name) (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).permName π = .select (π x) (π z) l := by
   rw [permName]
+
 @[simp] theorem permName_branch (π : Equiv.Perm Name) (x z : Name)
     (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).permName π =
       .branch (π x) (π z) (bs.map (Prod.map id (permName π))) := by
   rw [permName, permNameBranches_eq]
+
 @[simp] theorem permName_res (π : Equiv.Perm Name) (fwdEn : Bool) (x y : Name)
     (P : Proc Name Label RecVar) :
     (Proc.res fwdEn x y P).permName π = .res fwdEn (π x) (π y) (P.permName π) := by rw [permName]
+
 @[simp] theorem permName_par (π : Equiv.Perm Name) (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).permName π = .par (P.permName π) (Q.permName π) := by rw [permName]
+
 @[simp] theorem permName_nil (π : Equiv.Perm Name) :
     (Proc.nil : Proc Name Label RecVar).permName π = .nil := by rw [permName]
+
 @[simp] theorem permName_fwd (π : Equiv.Perm Name) (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).permName π = .fwd (π x) (π y) := by rw [permName]
+
 @[simp] theorem permName_recDef (π : Equiv.Perm Name) (X : RecVar) (zs : List Name)
     (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).permName π = .recDef X (zs.map π) (P.permName π) := by rw [permName]
+
 @[simp] theorem permName_recCall (π : Equiv.Perm Name) (X : RecVar) (args : List Name) :
     (Proc.recCall X args : Proc Name Label RecVar).permName π = .recCall X (args.map π) := by
   rw [permName]
@@ -793,28 +847,37 @@ private lemma permRecBranches_eq (π : Equiv.Perm RecVar)
 
 @[simp] theorem permRec_output (π : Equiv.Perm RecVar) (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).permRec π = .output x y z := by rw [permRec]
+
 @[simp] theorem permRec_input (π : Equiv.Perm RecVar) (x y z : Name)
     (P : Proc Name Label RecVar) :
     (Proc.input x y z P).permRec π = .input x y z (P.permRec π) := by rw [permRec]
+
 @[simp] theorem permRec_select (π : Equiv.Perm RecVar) (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).permRec π = .select x z l := by rw [permRec]
+
 @[simp] theorem permRec_branch (π : Equiv.Perm RecVar) (x z : Name)
     (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).permRec π =
       .branch x z (bs.map (Prod.map id (permRec π))) := by
   rw [permRec, permRecBranches_eq]
+
 @[simp] theorem permRec_res (π : Equiv.Perm RecVar) (fwdEn : Bool) (x y : Name)
     (P : Proc Name Label RecVar) :
     (Proc.res fwdEn x y P).permRec π = .res fwdEn x y (P.permRec π) := by rw [permRec]
+
 @[simp] theorem permRec_par (π : Equiv.Perm RecVar) (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).permRec π = .par (P.permRec π) (Q.permRec π) := by rw [permRec]
+
 @[simp] theorem permRec_nil (π : Equiv.Perm RecVar) :
     (Proc.nil : Proc Name Label RecVar).permRec π = .nil := by rw [permRec]
+
 @[simp] theorem permRec_fwd (π : Equiv.Perm RecVar) (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).permRec π = .fwd x y := by rw [permRec]
+
 @[simp] theorem permRec_recDef (π : Equiv.Perm RecVar) (X : RecVar) (zs : List Name)
     (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).permRec π = .recDef (π X) zs (P.permRec π) := by rw [permRec]
+
 @[simp] theorem permRec_recCall (π : Equiv.Perm RecVar) (X : RecVar) (args : List Name) :
     (Proc.recCall X args : Proc Name Label RecVar).permRec π = .recCall (π X) args := by
   rw [permRec]
@@ -906,23 +969,32 @@ def hasActionOrFwd : Proc Name Label RecVar → Bool
 
 @[simp] theorem hasActionOrFwd_output (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).hasActionOrFwd = true := by rw [hasActionOrFwd]
+
 @[simp] theorem hasActionOrFwd_input (x y z : Name) (P : Proc Name Label RecVar) :
     (Proc.input x y z P).hasActionOrFwd = true := by rw [hasActionOrFwd]
+
 @[simp] theorem hasActionOrFwd_select (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).hasActionOrFwd = true := by rw [hasActionOrFwd]
+
 @[simp] theorem hasActionOrFwd_branch (x z : Name) (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).hasActionOrFwd = true := by rw [hasActionOrFwd]
+
 @[simp] theorem hasActionOrFwd_res (fwd : Bool) (x y : Name) (P : Proc Name Label RecVar) :
     (Proc.res fwd x y P).hasActionOrFwd = P.hasActionOrFwd := by rw [hasActionOrFwd]
+
 @[simp] theorem hasActionOrFwd_par (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).hasActionOrFwd = (P.hasActionOrFwd || Q.hasActionOrFwd) := by
   rw [hasActionOrFwd]
+
 @[simp] theorem hasActionOrFwd_nil :
     (Proc.nil : Proc Name Label RecVar).hasActionOrFwd = false := by rw [hasActionOrFwd]
+
 @[simp] theorem hasActionOrFwd_fwd (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).hasActionOrFwd = true := by rw [hasActionOrFwd]
+
 @[simp] theorem hasActionOrFwd_recDef (X : RecVar) (zs : List Name) (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).hasActionOrFwd = P.hasActionOrFwd := by rw [hasActionOrFwd]
+
 @[simp] theorem hasActionOrFwd_recCall (X : RecVar) (args : List Name) :
     (Proc.recCall X args : Proc Name Label RecVar).hasActionOrFwd = false := by
   rw [hasActionOrFwd]
@@ -972,28 +1044,37 @@ def unguardedRecCalls : Proc Name Label RecVar → Finset RecVar
 @[simp] theorem unguardedRecCalls_output (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).unguardedRecCalls = ∅ := by
   rw [unguardedRecCalls]
+
 @[simp] theorem unguardedRecCalls_input (x y z : Name) (P : Proc Name Label RecVar) :
     (Proc.input x y z P).unguardedRecCalls = ∅ := by rw [unguardedRecCalls]
+
 @[simp] theorem unguardedRecCalls_select (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).unguardedRecCalls = ∅ := by
   rw [unguardedRecCalls]
+
 @[simp] theorem unguardedRecCalls_branch (x z : Name)
     (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).unguardedRecCalls = ∅ := by rw [unguardedRecCalls]
+
 @[simp] theorem unguardedRecCalls_res (fwd : Bool) (x y : Name) (P : Proc Name Label RecVar) :
     (Proc.res fwd x y P).unguardedRecCalls = P.unguardedRecCalls := by rw [unguardedRecCalls]
+
 @[simp] theorem unguardedRecCalls_par (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).unguardedRecCalls =
       (if Q.hasActionOrFwd then ∅ else P.unguardedRecCalls) ∪
         (if P.hasActionOrFwd then ∅ else Q.unguardedRecCalls) := by rw [unguardedRecCalls]
+
 @[simp] theorem unguardedRecCalls_nil :
     (Proc.nil : Proc Name Label RecVar).unguardedRecCalls = ∅ := by rw [unguardedRecCalls]
+
 @[simp] theorem unguardedRecCalls_fwd (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).unguardedRecCalls = ∅ := by rw [unguardedRecCalls]
+
 @[simp] theorem unguardedRecCalls_recDef (X : RecVar) (zs : List Name)
     (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).unguardedRecCalls = P.unguardedRecCalls.erase X := by
   rw [unguardedRecCalls]
+
 @[simp] theorem unguardedRecCalls_recCall (X : RecVar) (args : List Name) :
     (Proc.recCall X args : Proc Name Label RecVar).unguardedRecCalls = {X} := by
   rw [unguardedRecCalls]
@@ -1068,26 +1149,35 @@ private lemma isContractiveBranches_iff (bs : List (Label × Proc Name Label Rec
 
 @[simp] theorem isContractive_output (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).IsContractive := by rw [IsContractive]; trivial
+
 @[simp] theorem isContractive_input (x y z : Name) (P : Proc Name Label RecVar) :
     (Proc.input x y z P).IsContractive ↔ P.IsContractive := by rw [IsContractive]
+
 @[simp] theorem isContractive_select (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).IsContractive := by rw [IsContractive]; trivial
+
 @[simp] theorem isContractive_branch (x z : Name)
     (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).IsContractive ↔ ∀ p ∈ bs, p.2.IsContractive := by
   rw [IsContractive, isContractiveBranches_iff]
+
 @[simp] theorem isContractive_res (fwd : Bool) (x y : Name) (P : Proc Name Label RecVar) :
     (Proc.res fwd x y P).IsContractive ↔ P.IsContractive := by rw [IsContractive]
+
 @[simp] theorem isContractive_par (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).IsContractive ↔ P.IsContractive ∧ Q.IsContractive := by rw [IsContractive]
+
 @[simp] theorem isContractive_nil : (Proc.nil : Proc Name Label RecVar).IsContractive := by
   rw [IsContractive]; trivial
+
 @[simp] theorem isContractive_fwd (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).IsContractive := by rw [IsContractive]; trivial
+
 @[simp] theorem isContractive_recDef (X : RecVar) (zs : List Name)
     (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).IsContractive ↔ X ∉ P.unguardedRecCalls ∧ P.IsContractive := by
   rw [IsContractive]
+
 @[simp] theorem isContractive_recCall (X : RecVar) (args : List Name) :
     (Proc.recCall X args : Proc Name Label RecVar).IsContractive := by rw [IsContractive]; trivial
 
@@ -1146,11 +1236,14 @@ def fill : EvalCtx Name Label RecVar → Proc Name Label RecVar → Proc Name La
 
 @[simp] theorem fill_hole (P : Proc Name Label RecVar) :
     (EvalCtx.hole : EvalCtx Name Label RecVar).fill P = P := by rw [fill]
+
 @[simp] theorem fill_par (E : EvalCtx Name Label RecVar) (Q P : Proc Name Label RecVar) :
     (EvalCtx.par E Q).fill P = .par (E.fill P) Q := by rw [fill]
+
 @[simp] theorem fill_res (fwd : Bool) (x y : Name) (E : EvalCtx Name Label RecVar)
     (P : Proc Name Label RecVar) :
     (EvalCtx.res fwd x y E).fill P = .res fwd x y (E.fill P) := by rw [fill]
+
 @[simp] theorem fill_recDef (X : RecVar) (zs : List Name) (E : EvalCtx Name Label RecVar)
     (P : Proc Name Label RecVar) :
     (EvalCtx.recDef X zs E).fill P = .recDef X zs (E.fill P) := by rw [fill]
@@ -1172,11 +1265,14 @@ def fn [DecidableEq Name] : EvalCtx Name Label RecVar → Finset Name
 
 @[simp] theorem fn_hole [DecidableEq Name] :
     (EvalCtx.hole : EvalCtx Name Label RecVar).fn = ∅ := by rw [fn]
+
 @[simp] theorem fn_par [DecidableEq Name] (E : EvalCtx Name Label RecVar)
     (Q : Proc Name Label RecVar) : (EvalCtx.par E Q).fn = E.fn ∪ Q.fn := by rw [fn]
+
 @[simp] theorem fn_res [DecidableEq Name] (fwd : Bool) (x y : Name)
     (E : EvalCtx Name Label RecVar) :
     (EvalCtx.res fwd x y E).fn = (E.fn.erase x).erase y := by rw [fn]
+
 @[simp] theorem fn_recDef [DecidableEq Name] (X : RecVar) (zs : List Name)
     (E : EvalCtx Name Label RecVar) :
     (EvalCtx.recDef X zs E).fn = E.fn ∪ zs.toFinset := by rw [fn]
@@ -1199,12 +1295,15 @@ def permName (π : Equiv.Perm Name) :
 
 @[simp] theorem permName_hole (π : Equiv.Perm Name) :
     (EvalCtx.hole : EvalCtx Name Label RecVar).permName π = .hole := by rw [permName]
+
 @[simp] theorem permName_par (π : Equiv.Perm Name) (E : EvalCtx Name Label RecVar)
     (Q : Proc Name Label RecVar) :
     (EvalCtx.par E Q).permName π = .par (E.permName π) (Q.permName π) := by rw [permName]
+
 @[simp] theorem permName_res (π : Equiv.Perm Name) (fwd : Bool) (x y : Name)
     (E : EvalCtx Name Label RecVar) :
     (EvalCtx.res fwd x y E).permName π = .res fwd (π x) (π y) (E.permName π) := by rw [permName]
+
 @[simp] theorem permName_recDef (π : Equiv.Perm Name) (X : RecVar) (zs : List Name)
     (E : EvalCtx Name Label RecVar) :
     (EvalCtx.recDef X zs E).permName π = .recDef X (zs.map π) (E.permName π) := by

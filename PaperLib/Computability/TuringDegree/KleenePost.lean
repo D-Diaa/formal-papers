@@ -52,16 +52,20 @@ private theorem sep_turingReducible_of_primrecPred {B C : Set ℕ} {P : ℕ → 
 
 /-- The `i`-th Cantor column `A^{[i]} := {x ∈ ℕ | Nat.pair i x ∈ A}` of `A : Set ℕ`. -/
 def cantorColumn (A : Set ℕ) (i : ℕ) : Set ℕ := {x : ℕ | Nat.pair i x ∈ A}
+
 /-- Definitional unfolding of `Set.cantorColumn`. -/
 theorem cantorColumn_def (A : Set ℕ) (i : ℕ) : A.cantorColumn i = {x | Nat.pair i x ∈ A} := (rfl)
+
 /-- Membership in `A.cantorColumn i` reduces to membership of `Nat.pair i x` in `A`. -/
 @[simp, grind =] theorem mem_cantorColumn {A : Set ℕ} {i x : ℕ} :
     x ∈ A.cantorColumn i ↔ Nat.pair i x ∈ A := Iff.rfl
 
 /-- The complementary-column set `B_{-i}(A) := {z ∈ A | z.unpair.1 ≠ i}` omitting column `i`. -/
 def complColumn (A : Set ℕ) (i : ℕ) : Set ℕ := {z ∈ A | z.unpair.1 ≠ i}
+
 /-- Definitional unfolding of `Set.complColumn`. -/
 theorem complColumn_def (A : Set ℕ) (i : ℕ) : A.complColumn i = {z ∈ A | z.unpair.1 ≠ i} := (rfl)
+
 /-- Membership in `A.complColumn i` holds iff `z ∈ A` and `z.unpair.1 ≠ i`. -/
 @[simp, grind =] theorem mem_complColumn {A : Set ℕ} {i z : ℕ} :
     z ∈ A.complColumn i ↔ z ∈ A ∧ z.unpair.1 ≠ i := Iff.rfl
@@ -72,11 +76,14 @@ theorem complColumn_def (A : Set ℕ) (i : ℕ) : A.complColumn i = {z ∈ A | z
 
 /-- The tail-column set `S_k(A) := {z ∈ A | k ≤ z.unpair.1}` retaining columns at or above `k`. -/
 def tailColumns (A : Set ℕ) (k : ℕ) : Set ℕ := {z ∈ A | k ≤ z.unpair.1}
+
 /-- Definitional unfolding of `Set.tailColumns`. -/
 theorem tailColumns_def (A : Set ℕ) (k : ℕ) : A.tailColumns k = {z ∈ A | k ≤ z.unpair.1} := (rfl)
+
 /-- Membership in `A.tailColumns k` holds iff `z ∈ A` and `k ≤ z.unpair.1`. -/
 @[simp, grind =] theorem mem_tailColumns {A : Set ℕ} {k z : ℕ} :
     z ∈ A.tailColumns k ↔ z ∈ A ∧ k ≤ z.unpair.1 := Iff.rfl
+
 /-- Taking all tail columns from index `0` recovers `A`. -/
 @[simp, grind =] theorem tailColumns_zero (A : Set ℕ) : A.tailColumns 0 = A := by ext z; simp
 
@@ -171,15 +178,19 @@ private theorem getElem?_eq_some_decide_of_iff {l : List Bool} {z : ℕ} {P : Pr
 all coordinates `z < ρ.length` in column `i` (`z.unpair.1 = i`) and preserving `ρ` elsewhere. -/
 def maskColumn (i : ℕ) (ρ : List Bool) : List Bool :=
   (List.range ρ.length).map fun z ↦ if z.unpair.1 = i then false else ρ[z]?.getD false
+
 /-- Definitional unfolding of `TauCeti.KleenePost.maskColumn`. -/
 theorem maskColumn_def (i : ℕ) (ρ : List Bool) :
     maskColumn i ρ =
       (List.range ρ.length).map fun z ↦ if z.unpair.1 = i then false else ρ[z]?.getD false := (rfl)
+
 /-- Masking column `i` preserves the length of the binary string `ρ`. -/
 @[simp, grind =] theorem length_maskColumn (i : ℕ) (ρ : List Bool) :
     (maskColumn i ρ).length = ρ.length := by simp [maskColumn]
+
 /-- Masking any column of the empty binary string returns `[]`. -/
 @[simp, grind =] theorem maskColumn_nil (i : ℕ) : maskColumn i [] = [] := by simp [maskColumn]
+
 /-- Optional coordinate lookup in `maskColumn i ρ` zeroes out column `i` and preserves others. -/
 @[simp, grind =] theorem getElem?_maskColumn (i : ℕ) (ρ : List Bool) (z : ℕ) :
     (maskColumn i ρ)[z]? = ρ[z]?.map fun b ↦ if z.unpair.1 = i then false else b := by
@@ -252,9 +263,11 @@ theorem mem_oracle_complColumn_of_maskColumn {A : Set ℕ} {ρ : List Bool}
 length `Nat.pair r.unpair.1 σ.length` at stage `r`. -/
 def padPrefix (r : ℕ) (σ : List Bool) : List Bool :=
   σ ++ List.replicate (Nat.pair r.unpair.1 σ.length - σ.length) false
+
 /-- Definitional unfolding of `TauCeti.KleenePost.padPrefix`. -/
 theorem padPrefix_def (r : ℕ) (σ : List Bool) :
     padPrefix r σ = σ ++ List.replicate (Nat.pair r.unpair.1 σ.length - σ.length) false := (rfl)
+
 /-- The padded prefix `padPrefix r σ` has length `Nat.pair r.unpair.1 σ.length`. -/
 @[simp, grind =] theorem length_padPrefix (r : ℕ) (σ : List Bool) :
     (padPrefix r σ).length = Nat.pair r.unpair.1 σ.length := by
@@ -279,6 +292,7 @@ noncomputable def stage : ℕ → List Bool
           p₀.unpair.2 (ofNat Code r.unpair.2) x).map Code.Halt.output).getD 0
         σ_hat ++ [decide (v = 0)] ++ List.ofNatBool p₀.unpair.1)
       (fun _ ↦ σ_hat ++ [false])
+
 /-- Stage `0` of the Kleene–Post construction is the empty binary string `[]`. -/
 @[simp, grind =] theorem stage_zero : stage 0 = [] := by rw [stage]
 
@@ -307,6 +321,7 @@ private def evalProbe (q : (ℕ × List Bool) × ℕ) : Option Code.Halt :=
   Code.evaln (fun z ↦ ((maskColumn q.1.1.unpair.1
     (padPrefix q.1.1 q.1.2 ++ [false] ++ List.ofNatBool q.2.unpair.1)).map Bool.toNat)[z]?)
     q.2.unpair.2 (ofNat Code q.1.1.unpair.2) q.1.2.length
+
 private theorem padPrefix_stage_prefix_stage_succ (r : ℕ) :
     padPrefix r (stage r) <+: stage (r + 1) := by
   by_cases h : ∃ p : ℕ, (evalProbe ((r, stage r), p)).isSome = true
@@ -342,8 +357,10 @@ theorem le_length_stage (r : ℕ) : r ≤ (stage r).length := by
 
 /-- The **Kleene–Post limit set** `A_{\mathrm{KP}} := {z ∈ ℕ | (stage (z + 1))[z]? = some true}`. -/
 def limitSet : Set ℕ := {z : ℕ | (stage (z + 1))[z]? = some true}
+
 /-- Definitional unfolding of `TauCeti.KleenePost.limitSet`. -/
 theorem limitSet_def : limitSet = {z : ℕ | (stage (z + 1))[z]? = some true} := (rfl)
+
 /-- Membership of `z` in `limitSet` is decided by `(stage (z + 1))[z]? = some true`. -/
 @[simp, grind =] theorem mem_limitSet {z : ℕ} :
     z ∈ limitSet ↔ (stage (z + 1))[z]? = some true := Iff.rfl
@@ -382,6 +399,7 @@ private theorem primrec_evalProbe : Primrec evalProbe := by
 private def buildHaltingStage (a : ℕ × List Bool) (p₀ : ℕ) : List Bool :=
   padPrefix a.1 a.2 ++ [decide (((evalProbe (a, p₀)).map Code.Halt.output).getD 0 = 0)] ++
     List.ofNatBool p₀.unpair.1
+
 private theorem primrec₂_buildHaltingStage : Primrec₂ buildHaltingStage := by
   have hout : Primrec fun q : (ℕ × List Bool) × ℕ ↦ ((evalProbe q).map Code.Halt.output).getD 0 :=
     Primrec.option_getD.comp (Primrec.option_map primrec_evalProbe
@@ -605,6 +623,7 @@ open TauCeti.KleenePost
 
 /-- The `i`-th **Kleene–Post degree** `d_i := ofSet (limitSet.cantorColumn i)`. -/
 noncomputable def kleenePost (i : ℕ) : TuringDegree := ofSet (limitSet.cantorColumn i)
+
 /-- Definitional unfolding of `TuringDegree.kleenePost`. -/
 theorem kleenePost_def (i : ℕ) : kleenePost i = ofSet (limitSet.cantorColumn i) := (rfl)
 
@@ -680,6 +699,7 @@ theorem isAntichain_range_kleenePost : IsAntichain (· ≤ ·) (Set.range kleene
 /-- The antichain `Set.range kleenePost` is countably infinite. -/
 theorem infinite_range_kleenePost : (Set.range kleenePost).Infinite :=
   Set.infinite_range_of_injective kleenePost_injective
+
 /-- A Kleene–Post degree `kleenePost i` lies below `G.sup kleenePost` if and only if `i ∈ G`. -/
 @[simp, grind =] theorem kleenePost_le_sup_iff {i : ℕ} {G : Finset ℕ} :
     kleenePost i ≤ G.sup kleenePost ↔ i ∈ G :=
@@ -692,18 +712,23 @@ theorem infinite_range_kleenePost : (Set.range kleenePost).Infinite :=
 /-- **Kleene–Post semilattice embedding**: `F ↦ F.sup kleenePost` embeds `Finset ℕ`. -/
 noncomputable def kleenePostFinsetEmbedding : Finset ℕ ↪o TuringDegree :=
   OrderEmbedding.ofMapLEIff (fun F ↦ F.sup kleenePost) fun _ _ ↦ sup_kleenePost_le_iff
+
 /-- Definitional unfolding of `TuringDegree.kleenePostFinsetEmbedding`. -/
 theorem kleenePostFinsetEmbedding_def :
     kleenePostFinsetEmbedding =
       OrderEmbedding.ofMapLEIff (fun F ↦ F.sup kleenePost) fun _ _ ↦ sup_kleenePost_le_iff := (rfl)
+
 /-- Evaluation of `kleenePostFinsetEmbedding` on a finite index set `F : Finset ℕ`. -/
 @[simp, grind =] theorem kleenePostFinsetEmbedding_apply (F : Finset ℕ) :
     kleenePostFinsetEmbedding F = F.sup kleenePost := (rfl)
+
 /-- `kleenePostFinsetEmbedding` maps `∅` to the computable bottom degree `⊥`. -/
 @[grind =] theorem kleenePostFinsetEmbedding_empty : kleenePostFinsetEmbedding ∅ = ⊥ := by simp
+
 /-- `kleenePostFinsetEmbedding` maps singleton `{i}` to `kleenePost i`. -/
 @[grind =] theorem kleenePostFinsetEmbedding_singleton (i : ℕ) :
     kleenePostFinsetEmbedding {i} = kleenePost i := by simp
+
 /-- `kleenePostFinsetEmbedding` preserves binary unions as degree suprema `⊔`. -/
 @[grind =] theorem kleenePostFinsetEmbedding_union (F G : Finset ℕ) :
     kleenePostFinsetEmbedding (F ∪ G) =
@@ -739,10 +764,12 @@ noncomputable def kleenePostFinSetEmbedding (n : ℕ) : Set (Fin n) ↪o TuringD
       · obtain ⟨i, hiS, rfl⟩ := Finset.mem_map.mp hx
         exact Finset.mem_map.mpr
           ⟨i, (Set.Finite.mem_toFinset _).mpr (hST ((Set.Finite.mem_toFinset _).mp hiS)), rfl⟩
+
 /-- Evaluation of `kleenePostFinSetEmbedding n` on a subset `S : Set (Fin n)`. -/
 @[simp, grind =] theorem kleenePostFinSetEmbedding_apply (n : ℕ) (S : Set (Fin n)) :
     kleenePostFinSetEmbedding n S =
       ((Set.toFinite S).toFinset.map Fin.valEmbedding).sup kleenePost := (rfl)
+
 /-- `kleenePostFinSetEmbedding n` maps `∅` to `⊥`. -/
 @[grind =] theorem kleenePostFinSetEmbedding_empty (n : ℕ) :
     kleenePostFinSetEmbedding n ∅ = ⊥ := by simp
@@ -750,6 +777,7 @@ noncomputable def kleenePostFinSetEmbedding (n : ℕ) : Set (Fin n) ↪o TuringD
 /-- `kleenePostFinSetEmbedding n` preserves the bottom element `⊥` of `Set (Fin n)`. -/
 theorem kleenePostFinSetEmbedding_bot (n : ℕ) : kleenePostFinSetEmbedding n ⊥ = ⊥ :=
   kleenePostFinSetEmbedding_empty n
+
 /-- `kleenePostFinSetEmbedding n` maps set union `∪` to degree supremum `⊔`. -/
 @[grind =] theorem kleenePostFinSetEmbedding_union (n : ℕ) (S T : Set (Fin n)) :
     kleenePostFinSetEmbedding n (S ∪ T) =

@@ -60,6 +60,7 @@ theorem length_eq_finrank_of_augAnn {R : Type uR} {k : Type uK} {M : Type uM}
     ⟨fun _ _ _ ↦ by rw [Algebra.smul_def, mul_smul, augQuotModuleK_smul]⟩
   have _ : Module.Finite k M := hfin
   exact (Module.length_eq_of_surjective hsurj).trans (Module.length_eq_finrank k M)
+
 /-- Bilinear spanning bound: `β : U →ₗ[k] V →ₗ[k] M` spanning `M` gives `dim M ≤ dim U * dim V`. -/
 theorem finrank_le_mul_of_bilinear_span {k : Type uK} {U V M : Type*} [Field k]
     [AddCommGroup U] [Module k U] [AddCommGroup V] [Module k V] [AddCommGroup M] [Module k M]
@@ -85,6 +86,7 @@ theorem finrank_le_mul_of_bilinear_span {k : Type uK} {U V M : Type*} [Field k]
     exact Finset.sum_congr rfl fun b _ ↦ by rw [map_smul, mul_smul]
   exact ⟨Module.Finite.of_surjective Φ hsurj, by
     simpa [Module.finrank_pi] using LinearMap.finrank_le_finrank_of_surjective hsurj⟩
+
 /-- Principal nilpotency filtration bound: `ϖ^N • M = 0` implies `length M ≤ N * length (M/ϖM)`. -/
 theorem length_le_mul_of_pow_smul_eq_zero {R : Type uR} [CommRing R] (ϖ : R) :
     ∀ (N : ℕ) {M : Type uM} [AddCommGroup M] [Module R M],
@@ -116,6 +118,7 @@ theorem length_le_mul_of_pow_smul_eq_zero {R : Type uR} [CommRing R] (ϖ : R) :
     rw [hex, ← hrange]
     exact (add_le_add (hIH.trans (mul_le_mul_right hleQ _)) le_rfl).trans_eq <| by
       rw [Nat.cast_add, Nat.cast_one, add_mul, one_mul]
+
 /-- In rank `r = 2`, intermediate path submodules `pathSubmod D i j` (`i ≠ j`) vanish. -/
 theorem pathSubmod_eq_bot_of_rank_two {O : Type uO} {R : Type uR} {k : Type uK} {G : Type uG}
     [CommRing O] [CommRing R] [Field k] [Monoid G] [Algebra O R] [Algebra O k] [Algebra R k]
@@ -148,9 +151,11 @@ private theorem finrank_reducedOffDiag_le_selmer {D : ReducibleBorelGmaDeformDat
   exact @finrank_le_of_dual_injective k _ (ReducedOffDiagBlock D i j) (SelmerExt1 S) _ modB _ _ _ Φ
     fun _ _ h ↦ (homREquivDualK hsurjR _).symm.injective
       (offDiagExtMap_injective hAlg hRep hij hspan hsep (congrArg Subtype.val h))
+
 /-- Cotangent quotient of the total reducibility ideal: `I_tot(D) / (m_R * I_tot(D))`. -/
 abbrev ReducibilityIdealCotangent (D : ReducibleBorelGmaDeformDatum O R k G r B) : Type uR :=
   totalRedIdeal D ⧸ (borelAugIdeal R k • (⊤ : Submodule R (totalRedIdeal D)))
+
 /-- `borelAugIdeal R k` annihilates `ReducibilityIdealCotangent D`. -/
 theorem borelAugIdeal_ann_reducibilityIdealCotangent
     (D : ReducibleBorelGmaDeformDatum O R k G r B) :
@@ -291,6 +296,7 @@ theorem reducibilityIdeal_cotangent_length_le_selmer_prod :
   rw [length_eq_finrank_of_augAnn hsurjR (borelAugIdeal_ann_reducibilityIdealCotangent D)
     (Module.Finite.of_surjective sumMap hsumSurj)]
   exact_mod_cast hdimQ
+
 /-- Linear Selmer length bound on `I_tot(D) / (m_R * I_tot(D))` under opposite-side cyclicity. -/
 theorem reducibilityIdeal_cotangent_length_le_selmer_sum
     (hOpp : ∀ (i : Fin r) (j : {j : Fin r // i < j}),
@@ -300,6 +306,7 @@ theorem reducibilityIdeal_cotangent_length_le_selmer_sum
   (reducibilityIdeal_cotangent_length_le_selmer_prod D hAlg hRep hsurjR hPath hSpan hSep S
     hOffAdm).trans <| Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ by
       exact_mod_cast (Nat.mul_le_mul_left _ (hOpp i j)).trans_eq (Nat.mul_one _)
+
 /-- Reducibility ideal length bound by Bloch-Kato Selmer sum (`m_R * I_tot(D) = 0`, cyclic dual). -/
 theorem reducibilityIdeal_length_le_selmer_sum
     (hOpp : ∀ (i : Fin r) (j : {j : Fin r // i < j}),
@@ -310,6 +317,7 @@ theorem reducibilityIdeal_length_le_selmer_sum
   rw [(Submodule.quotEquivOfEqBot _ hSqZero).symm.length_eq]
   exact reducibilityIdeal_cotangent_length_le_selmer_sum D hAlg hRep hsurjR hPath hSpan hSep S
     hOffAdm hOpp
+
 /-- Arbitrary-depth reducibility ideal length bound when `m_R = (ϖ)` and `ϖ^N • I_tot(D) = 0`. -/
 theorem reducibilityIdeal_length_le_depth_mul_selmer_sum
     (hOpp : ∀ (i : Fin r) (j : {j : Fin r // i < j}),
@@ -334,6 +342,7 @@ variable {G : Type uG} [Monoid G] {k : Type uK} [Field k]
     η (t.1, t.2.1 * t.2.2) - η (t.1, t.2.1) * (chi_b t.2.2 : k)
   map_add' _ _ := funext fun _ ↦ by simp only [Pi.add_apply]; ring
   map_smul' _ _ := funext fun _ ↦ by simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring
+
 /-- Degree-2 cochain complex identity `galDiff2 ∘ galDiff1 = 0`. -/
 theorem galDiff2_comp_galDiff1 (chi_a chi_b : G →* kˣ) :
     (galDiff2 chi_a chi_b).comp (galDiff1 chi_a chi_b) = 0 :=
@@ -343,30 +352,37 @@ theorem galDiff2_comp_galDiff1 (chi_a chi_b : G →* kˣ) :
       ((chi_a g₁ : k) * c (g₂ * g₃) - c (g₁ * (g₂ * g₃)) + c g₁ * (chi_b (g₂ * g₃) : k)) -
       ((chi_a g₁ : k) * c g₂ - c (g₁ * g₂) + c g₁ * (chi_b g₂ : k)) * (chi_b g₃ : k) = 0
     simp only [map_mul, Units.val_mul, mul_assoc]; ring
+
 /-- Twisted `2`-cocycle space `Z^2(G, Hom_k(chi_b, chi_a)) = ker (galDiff2 chi_a chi_b)`. -/
 @[expose] def galTwoCocycleSubmod (chi_a chi_b : G →* kˣ) : Submodule k (G × G → k) :=
   LinearMap.ker (galDiff2 chi_a chi_b)
+
 /-- Twisted `2`-coboundary subspace `B^2(G, Hom_k(chi_b, chi_a)) = range (galDiff1 chi_a chi_b)`. -/
 @[expose] def galTwoCoboundSubmod (chi_a chi_b : G →* kˣ) : Submodule k (G × G → k) :=
   LinearMap.range (galDiff1 chi_a chi_b)
+
 /-- Corestricted `2`-coboundary map `(G → k) →ₗ[k] galTwoCocycleSubmod chi_a chi_b`. -/
 @[expose] def twoCoboundToCocycle (chi_a chi_b : G →* kˣ) :
     (G → k) →ₗ[k] galTwoCocycleSubmod chi_a chi_b :=
   LinearMap.codRestrict (galTwoCocycleSubmod chi_a chi_b) (galDiff1 chi_a chi_b) fun c ↦
     LinearMap.mem_ker.mpr <| congrArg (fun f : (G → k) →ₗ[k] (G × G × G → k) ↦ f c)
       (galDiff2_comp_galDiff1 chi_a chi_b)
+
 /-- Global degree-2 Galois extension group `Ext^2_{k[G]}(chi_b, chi_a) = Z^2 / B^2`. -/
 abbrev GlobalExt2 (chi_b chi_a : G →* kˣ) : Type (max uG uK) :=
   galTwoCocycleSubmod chi_a chi_b ⧸ LinearMap.range (twoCoboundToCocycle chi_a chi_b)
+
 /-- Canonical degree-2 cohomology projection `Z^2 →ₗ[k] GlobalExt2 chi_b chi_a`. -/
 @[expose] def ext2Mk (chi_a chi_b : G →* kˣ) :
     galTwoCocycleSubmod chi_a chi_b →ₗ[k] GlobalExt2 chi_b chi_a :=
   (LinearMap.range (twoCoboundToCocycle chi_a chi_b)).mkQ
+
 /-- Vanishing characterization of cohomology classes in `GlobalExt2`. -/
 theorem ext2Mk_eq_zero_iff (chi_a chi_b : G →* kˣ) (η : galTwoCocycleSubmod chi_a chi_b) :
     ext2Mk chi_a chi_b η = 0 ↔ (η : G × G → k) ∈ galTwoCoboundSubmod chi_a chi_b := by
   rw [ext2Mk, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
   exact ⟨fun ⟨h, hh⟩ ↦ ⟨h, congrArg Subtype.val hh⟩, fun ⟨h, hh⟩ ↦ ⟨h, Subtype.ext hh⟩⟩
+
 /-- Commuting-pair non-vanishing criterion for `GlobalExt2`. -/
 theorem ext2Mk_ne_zero_of_commute {chi_a chi_b : G →* kˣ} (η : galTwoCocycleSubmod chi_a chi_b)
     {g₁ g₂ : G} (hcomm : g₁ * g₂ = g₂ * g₁)
@@ -378,8 +394,10 @@ theorem ext2Mk_ne_zero_of_commute {chi_a chi_b : G →* kˣ} (η : galTwoCocycle
   have h21 : (chi_a g₂ : k) * h g₁ - h (g₂ * g₁) + h g₂ * (chi_b g₁ : k) = η.1 (g₂, g₁) :=
     congrFun hh (g₂, g₁)
   apply hne; rw [← h12, ← h21, hcomm, heq1, heq2]; ring
+
 /-- Raw cochain cup product `(c₁ ∪ c₂)(g₁, g₂) = c₁(g₁) * c₂(g₂)`. -/
 @[expose] def cupCochain (c₁ c₂ : G → k) (p : G × G) : k := c₁ p.1 * c₂ p.2
+
 /-- The cup product of two twisted `1`-cocycles is a twisted `2`-cocycle. -/
 theorem cupCochain_mem_twoCocycle {chi_a chi_b chi_c : G →* kˣ}
     {c₁ c₂ : G → k} (h₁ : c₁ ∈ galCocycleSubmod chi_a chi_b)
@@ -390,6 +408,7 @@ theorem cupCochain_mem_twoCocycle {chi_a chi_b chi_c : G →* kˣ}
   have hc2 := (mem_galCocycleSubmod_iff.mp h₂) g₂ g₃
   change (chi_a g₁ : k) * (c₁ g₂ * c₂ g₃) - c₁ (g₁ * g₂) * c₂ g₃ +
     c₁ g₁ * c₂ (g₂ * g₃) - c₁ g₁ * c₂ g₂ * (chi_c g₃ : k) = 0; rw [hc1, hc2]; ring
+
 /-- Bilinear cup product `extCupProd : GlobalExt1 chi_b chi_a →ₗ GlobalExt1 chi_c chi_b →ₗ Ext2`. -/
 @[expose] def extCupProd (chi_a chi_b chi_c : G →* kˣ) :
     GlobalExt1 chi_b chi_a →ₗ[k] GlobalExt1 chi_c chi_b →ₗ[k] GlobalExt2 chi_c chi_a := by
@@ -429,11 +448,13 @@ theorem cupCochain_mem_twoCocycle {chi_a chi_b chi_c : G →* kˣ}
     change (chi_a g₁ : k) * -(s * c₂.1 g₂) - -(s * c₂.1 (g₁ * g₂)) +
       -(s * c₂.1 g₁) * (chi_c g₂ : k) = (((chi_b g₁ : k) - (chi_a g₁ : k)) * s) * c₂.1 g₂
     rw [hc2]; ring)
+
 /-- Evaluation of `extCupProd` on quotient classes `ext1Mk`. -/
 theorem extCupProd_mk (chi_a chi_b chi_c : G →* kˣ) (c₁ : galCocycleSubmod chi_a chi_b)
     (c₂ : galCocycleSubmod chi_b chi_c) :
     extCupProd chi_a chi_b chi_c (ext1Mk chi_a chi_b c₁) (ext1Mk chi_b chi_c c₂) =
       ext2Mk chi_a chi_c ⟨cupCochain c₁.1 c₂.1, cupCochain_mem_twoCocycle c₁.2 c₂.2⟩ := rfl
+
 private theorem selfCup_primitive_eq [Invertible (2 : k)] (chi : G →* kˣ)
     (a : galCocycleSubmod chi chi) (g₁ g₂ : G) :
     ⅟(2 : k) * (((chi (g₁ * g₂))⁻¹ : kˣ) : k) * (a.1 (g₁ * g₂)) ^ 2 =
@@ -449,6 +470,7 @@ private theorem selfCup_primitive_eq [Invertible (2 : k)] (chi : G →* kˣ)
     (⅟(2 : k) * (((chi g₁)⁻¹ : kˣ) : k) * (chi g₂ : k) * (a.1 g₁) ^ 2) * hu2 +
     (a.1 g₁ * a.1 g₂) * (2 * ⅟(2 : k) * (chi g₁ : k) * (((chi g₁)⁻¹ : kˣ) : k) * hu2 +
       2 * ⅟(2 : k) * hu1 + mul_invOf_self (2 : k))
+
 /-- Self-cup vanishing in odd characteristic (`[Invertible (2 : k)]`): `a ∪ a = 0`. -/
 theorem extCupProd_self_eq_zero [Invertible (2 : k)] (chi : G →* kˣ) (a : GlobalExt1 chi chi) :
     extCupProd chi chi chi a a = 0 := by
@@ -460,6 +482,7 @@ theorem extCupProd_self_eq_zero [Invertible (2 : k)] (chi : G →* kˣ) (a : Glo
     (-(⅟(2 : k)) * (((chi (g₁ * g₂))⁻¹ : kˣ) : k) * (c.1 (g₁ * g₂)) ^ 2) +
     (-(⅟(2 : k)) * (((chi g₁)⁻¹ : kˣ) : k) * (c.1 g₁) ^ 2) * (chi g₂ : k) = c.1 g₁ * c.1 g₂
   linear_combination selfCup_primitive_eq chi c g₁ g₂
+
 /-- Data-only truncated cubic Artinian ring `TruncCubeRing R = R[ε]/(ε^3)`. -/
 structure TruncCubeRing (R : Type*) where
   /-- Constant coefficient `c_0`. -/
@@ -469,9 +492,11 @@ structure TruncCubeRing (R : Type*) where
   /-- Quadratic coefficient `c_2` of `ε^2`. -/
   c2 : R
   deriving DecidableEq
+
 /-- Extensionality for `TruncCubeRing R`. -/
 @[scoped ext] theorem TruncCubeRing.ext {R : Type*} {x y : TruncCubeRing R}
     (h0 : x.c0 = y.c0) (h1 : x.c1 = y.c1) (h2 : x.c2 = y.c2) : x = y := by cases x; cases y; congr
+
 /-- Commutative ring structure on `TruncCubeRing R = R[ε]/(ε^3)`. -/
 scoped instance instCommRingTruncCubeRing (R : Type*) [CommRing R] :
     CommRing (TruncCubeRing R) where
@@ -521,25 +546,37 @@ scoped instance instCommRingTruncCubeRing (R : Type*) [CommRing R] :
     (by change _ * 0 + _ * 0 + _ * 0 = 0; ring)
   mul_comm _ _ := TruncCubeRing.ext (mul_comm _ _) (by change _ * _ + _ * _ = _ * _ + _ * _; ring)
     (by change _ * _ + _ * _ + _ * _ = _ * _ + _ * _ + _ * _; ring)
+
 private theorem tcrZero0 {R} [CommRing R] : (0 : TruncCubeRing R).c0 = 0 := rfl
+
 private theorem tcrZero1 {R} [CommRing R] : (0 : TruncCubeRing R).c1 = 0 := rfl
+
 private theorem tcrZero2 {R} [CommRing R] : (0 : TruncCubeRing R).c2 = 0 := rfl
+
 private theorem tcrAdd0 {R} [CommRing R] (x y : TruncCubeRing R) : (x + y).c0 = x.c0 + y.c0 := rfl
+
 private theorem tcrAdd1 {R} [CommRing R] (x y : TruncCubeRing R) : (x + y).c1 = x.c1 + y.c1 := rfl
+
 private theorem tcrAdd2 {R} [CommRing R] (x y : TruncCubeRing R) : (x + y).c2 = x.c2 + y.c2 := rfl
+
 private theorem tcrMul0 {R} [CommRing R] (x y : TruncCubeRing R) : (x * y).c0 = x.c0 * y.c0 := rfl
+
 private theorem tcrMul1 {R} [CommRing R] (x y : TruncCubeRing R) :
     (x * y).c1 = x.c0 * y.c1 + x.c1 * y.c0 := rfl
+
 private theorem tcrMul2 {R} [CommRing R] (x y : TruncCubeRing R) :
     (x * y).c2 = x.c0 * y.c2 + x.c1 * y.c1 + x.c2 * y.c0 := rfl
+
 private theorem gmaTwoScale_mul_eq {R} [CommRing R] (p b c : R) :
     (gmaTwoScale R p).mul b c = p * b * c := rfl
+
 /-- Existence of a 2nd-order upper-triangular reducible lift over `k[ε]/(ε^3)`. -/
 @[expose] def HasSecondOrderReducibleLift (chi_1 chi_2 : G →* kˣ) (a_1 a_2 c : G → k) : Prop :=
   ∃ ρ : G →* Matrix (Fin 2) (Fin 2) (TruncCubeRing k),
     (∀ g : G, (ρ g 0 0).c0 = (chi_1 g : k) ∧ (ρ g 0 0).c1 = a_1 g) ∧
     (∀ g : G, (ρ g 1 1).c0 = (chi_2 g : k) ∧ (ρ g 1 1).c1 = a_2 g) ∧
     (∀ g : G, (ρ g 0 1).c0 = 0 ∧ (ρ g 0 1).c1 = c g) ∧ (∀ g : G, ρ g 1 0 = 0)
+
 /-- Nonzero cup product `[a_1] ∪ [c] + [c] ∪ [a_2] ≠ 0` rules out 2nd-order reducible lifts. -/
 theorem cupProduct_obstruction_rules_out_reducible_lift (chi_1 chi_2 : G →* kˣ)
     (a_1 : galCocycleSubmod chi_1 chi_1) (a_2 : galCocycleSubmod chi_2 chi_2)
@@ -557,10 +594,12 @@ theorem cupProduct_obstruction_rules_out_reducible_lift (chi_1 chi_2 : G →* k�
   change (chi_1 g₁ : k) * -(ρ g₂ 0 1).c2 - -(ρ (g₁ * g₂) 0 1).c2 +
     -(ρ g₁ 0 1).c2 * (chi_2 g₂ : k) = a_1.1 g₁ * c.1 g₂ + c.1 g₁ * a_2.1 g₂
   linear_combination hmul
+
 private theorem cocycle_map_one {chi_a chi_b : G →* kˣ} {c : G → k}
     (hc : c ∈ galCocycleSubmod chi_a chi_b) : c 1 = 0 := by
   have h := (mem_galCocycleSubmod_iff.mp hc) 1 1
   simp only [mul_one, map_one, Units.val_one, one_mul, mul_one] at h; linear_combination -h
+
 /-- Exact characterization of 2nd-order reducible lifts in odd characteristic (`[Invertible 2]`). -/
 theorem hasSecondOrderReducibleLift_iff_cupProduct_eq_zero [Invertible (2 : k)]
     (chi_1 chi_2 : G →* kˣ) (a_1 : galCocycleSubmod chi_1 chi_1)
@@ -602,6 +641,7 @@ theorem hasSecondOrderReducibleLift_iff_cupProduct_eq_zero [Invertible (2 : k)]
           | (dsimp only [d1]; rw [selfCup_primitive_eq chi_1 a_1 g₁ g₂]; ring1)
           | (dsimp only [d2]; rw [selfCup_primitive_eq chi_2 a_2 g₁ g₂]; ring1) }
   exact ⟨ρ, fun _ ↦ ⟨rfl, rfl⟩, fun _ ↦ ⟨rfl, rfl⟩, fun _ ↦ ⟨rfl, rfl⟩, fun _ ↦ rfl⟩
+
 /-- Existence of a 2nd-order `3 x 3` upper-triangular Borel lift over `k[ε]/(ε^3)`. -/
 @[expose] def HasBorelThreeLift (chi_0 chi_1 chi_2 : G →* kˣ) (c_12 c_23 : G → k) : Prop :=
   ∃ ρ : G →* Matrix (Fin 3) (Fin 3) (TruncCubeRing k),
@@ -610,6 +650,7 @@ theorem hasSecondOrderReducibleLift_iff_cupProduct_eq_zero [Invertible (2 : k)]
     (∀ g : G, (ρ g 1 2).c0 = 0 ∧ (ρ g 1 2).c1 = c_23 g) ∧
     (∀ g : G, (ρ g 0 2).c0 = 0 ∧ (ρ g 0 2).c1 = 0) ∧
     (∀ g : G, ρ g 1 0 = 0 ∧ ρ g 2 0 = 0 ∧ ρ g 2 1 = 0)
+
 /-- Nonzero cup product `[c_12] ∪ [c_23] ≠ 0` rules out `3 x 3` Borel lifts. -/
 theorem cupProduct_obstruction_rules_out_borelThree_lift (chi_0 chi_1 chi_2 : G →* kˣ)
     (c_12 : galCocycleSubmod chi_0 chi_1) (c_23 : galCocycleSubmod chi_1 chi_2)
@@ -626,12 +667,14 @@ theorem cupProduct_obstruction_rules_out_borelThree_lift (chi_0 chi_1 chi_2 : G 
     (h02 g₁).2, (h02 g₂).1, (h02 g₂).2] at hmul
   change (chi_0 g₁ : k) * -(ρ g₂ 0 2).c2 - -(ρ (g₁ * g₂) 0 2).c2 +
     -(ρ g₁ 0 2).c2 * (chi_2 g₂ : k) = c_12.1 g₁ * c_23.1 g₂; linear_combination hmul
+
 /-- Existence of a 2nd-order `2 x 2` GMA lift over `gmaTwoScale (TruncCubeRing k) ⟨0,0,lam⟩`. -/
 @[expose] def HasSecondOrderGmaTwoLift (chi_0 chi_1 : G →* kˣ) (c_01 c_10 : G → k) (lam : k) :
     Prop :=
   ∃ ρ : G →* GmaTwoElem (gmaTwoScale (TruncCubeRing k) ⟨0, 0, lam⟩),
     (∀ g : G, (ρ g).a.c0 = (chi_0 g : k) ∧ (ρ g).d.c0 = (chi_1 g : k)) ∧
     (∀ g : G, (ρ g).b.c0 = c_01 g ∧ (ρ g).c.c0 = c_10 g)
+
 /-- Wake-Wang-Erickson GMA pairing obstruction: `[c_01] ∪ [c_10] ≠ 0` forces `lam = 0`. -/
 theorem cupProduct_obstruction_kills_gmaTwo_pairing [Invertible (2 : k)] (chi_0 chi_1 : G →* kˣ)
     (c_01 : galCocycleSubmod chi_0 chi_1) (c_10 : galCocycleSubmod chi_1 chi_0) (lam : k)
@@ -664,9 +707,11 @@ end CupProductObstructions
 section ConcreteRealizationsAndSharpness
 /-- Primality instance `Fact (Nat.Prime 5)` for `ZMod 5` field realizations. -/
 scoped instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 /-- Canonical mod-3 reduction algebra structure `ZMod 27 →+* ZMod 3`. -/
 scoped instance instAlgebraZMod27ZMod3 : Algebra (ZMod 27) (ZMod 3) :=
   (ZMod.castHom (by decide : 3 ∣ 27) (ZMod 3)).toAlgebra
+
 /-- 0-binder realization 1: `rank2ZMod9BorelDatum` has exact reducibility ideal length `1`. -/
 theorem rank2ZMod9_reducibilityIdeal_length_eq_one :
     Module.length (ZMod 9) (totalRedIdeal rank2ZMod9BorelDatum) = 1 := by
@@ -698,6 +743,7 @@ theorem rank2ZMod9_reducibilityIdeal_length_eq_one :
   refine le_antisymm ?_ (Order.one_le_iff_pos.mpr Module.length_pos)
   rw [length_eq_finrank_of_augAnn hsurj hann (Module.Finite.of_surjective f hfSurj)]
   exact_mod_cast (LinearMap.finrank_le_finrank_of_surjective hfSurj).trans_eq (by simp)
+
 private theorem aff5_prod_cocycles :
     let G := AffGroup 5 × Multiplicative (ZMod 5)
     let chi1 : G →* (ZMod 5)ˣ := (chiScale 5).comp (MonoidHom.fst _ _)
@@ -716,6 +762,7 @@ private theorem aff5_prod_cocycles :
    mem_galCocycleSubmod_iff.mpr fun g₁ g₂ ↦ by
       change g₁.1.trans + (g₁.1.scale : ZMod 5) * g₂.1.trans =
         (g₁.1.scale : ZMod 5) * g₂.1.trans + g₁.1.trans * 1; ring⟩
+
 /-- 0-binder realization 2: distinct-character cup-product obstruction over `ZMod 5`. -/
 theorem obstruction_distinctChar_zmod5_realization :
     let G := AffGroup 5 × Multiplicative (ZMod 5)
@@ -734,6 +781,7 @@ theorem obstruction_distinctChar_zmod5_realization :
       exact ext2Mk_ne_zero_of_commute _ (g₁ := (⟨1, 0⟩, Multiplicative.ofAdd 1))
         (g₂ := (⟨1, 1⟩, 1)) (Prod.ext (AffGroup.ext rfl (by decide)) (by decide)) rfl rfl
         (by change (1 : ZMod 5) * 1 + 0 * 0 ≠ 0 * 0 + 1 * 0; decide))⟩
+
 /-- 0-binder realization 3: pairwise-distinct CSD `3 x 3` Borel obstruction over `ZMod 5`. -/
 theorem obstruction_borelThree_zmod5_realization :
     let G := AffGroup 5 × AffGroup 5
@@ -774,6 +822,7 @@ theorem obstruction_borelThree_zmod5_realization :
       exact ext2Mk_ne_zero_of_commute _ (g₁ := (⟨1, 1⟩, ⟨1, 0⟩)) (g₂ := (⟨1, 0⟩, ⟨1, 1⟩))
         (Prod.ext (AffGroup.ext rfl (by decide)) (AffGroup.ext rfl (by decide))) rfl rfl
         (by change (1 : ZMod 5) * 1 * 1 ≠ 0 * 1 * 0; decide))⟩
+
 /-- 0-binder realization 4: cup-product obstruction over `ZMod 3` killing GMA pairing `lam`. -/
 theorem obstruction_gmaTwo_zmod3_realization (lam : ZMod 3) :
     let G := Multiplicative (ZMod 3 × ZMod 3)
@@ -801,6 +850,7 @@ private def rangeSelmer (hAlg : IsBorelGmaAlgebra D) (hRep : IsBorelGmaRep D) (i
     SelmerLocalCondition G k (D.resChar j) (D.resChar i) Unit (fun _ ↦ G) :=
   ⟨fun _ ↦ MonoidHom.id _, fun _ ↦
     if h : i ≠ j then LinearMap.range (offDiagExtMap hAlg hRep h) else ⊥⟩
+
 private theorem rangeSelmer_eq (hAlg : IsBorelGmaAlgebra D) (hRep : IsBorelGmaRep D) (i j : Fin r) :
     SelmerExt1 (rangeSelmer hAlg hRep i j) =
       if h : i ≠ j then LinearMap.range (offDiagExtMap hAlg hRep h) else ⊥ := by
@@ -809,10 +859,12 @@ private theorem rangeSelmer_eq (hAlg : IsBorelGmaAlgebra D) (hRep : IsBorelGmaRe
   change ⨅ _ : Unit, (if h : i ≠ j then LinearMap.range (offDiagExtMap hAlg hRep h) else ⊥).comap
     (ext1Restrict (MonoidHom.id G) _ _) = _
   rw [iInf_unique, hid, Submodule.comap_id]
+
 private theorem rangeSelmer_adm (hAlg : IsBorelGmaAlgebra D) (hRep : IsBorelGmaRep D)
     {i j : Fin r} (hij : i ≠ j) :
     IsOffDiagSelmerAdmissible hAlg hRep hij (rangeSelmer hAlg hRep i j) := fun f ↦ by
   rw [rangeSelmer_eq]; split_ifs; exact ⟨f, rfl⟩
+
 private theorem rangeSelmer_finrank (hAlg : IsBorelGmaAlgebra D) (hRep : IsBorelGmaRep D)
     (hsurjR : Function.Surjective (algebraMap R k)) {i j : Fin r} (hij : i ≠ j)
     (hspan : IsBlockCoordSpanning D i j) (hsep : IsAdaptedIdempSep D i j)
@@ -843,10 +895,12 @@ structure TensorPairMonoid where
   q0 : Fin 2 × Fin 2 → ZMod 5
   /-- Lower-right square-zero tensor entry `q1 ∈ Fin 2 × Fin 2 → ZMod 5`. -/
   q1 : Fin 2 × Fin 2 → ZMod 5
+
 /-- Extensionality for `TensorPairMonoid`. -/
 @[scoped ext] theorem TensorPairMonoid.ext {x y : TensorPairMonoid}
     (hu : x.u = y.u) (hv : x.v = y.v) (hw : x.w = y.w) (hq0 : x.q0 = y.q0) (hq1 : x.q1 = y.q1) :
     x = y := by cases x; cases y; congr
+
 /-- Monoid structure on `TensorPairMonoid`. -/
 scoped instance instMonoidTensorPairMonoid : Monoid TensorPairMonoid where
   one := ⟨1, 0, 0, 0, 0⟩
@@ -882,21 +936,26 @@ scoped instance instMonoidTensorPairMonoid : Monoid TensorPairMonoid where
     (funext fun _ ↦ by change _ * (1 : ZMod 5) + 0 = _; ring)
     (funext fun _ ↦ by change _ * (0 : ZMod 5) + _ * 1 + _ * 0 = _; ring)
     (funext fun _ ↦ by change _ + (0 : ZMod 5) + 0 * _ = _; ring)
+
 /-- Square-zero tensor ring `TrivSqZeroExt (ZMod 5) (Fin 2 × Fin 2 → ZMod 5)`. -/
 abbrev TensorSqZeroRing : Type := TrivSqZeroExt (ZMod 5) (Fin 2 × Fin 2 → ZMod 5)
+
 /-- Canonical augmentation `TensorSqZeroRing →+* ZMod 5`. -/
 scoped instance instAlgebraTensorSqZero : Algebra TensorSqZeroRing (ZMod 5) :=
   (TrivSqZeroExt.fstHom (ZMod 5) (ZMod 5) (Fin 2 × Fin 2 → ZMod 5)).toRingHom.toAlgebra
+
 /-- Block module family for the `2 x 2` tensor-pairing GMA over `TensorSqZeroRing`. -/
 @[expose] def TensorPairBlock : Fin 2 → Fin 2 → Type
   | ⟨0, _⟩, ⟨0, _⟩ => TensorSqZeroRing | ⟨0, _⟩, ⟨_ + 1, _⟩ => Fin 2 → ZMod 5
   | ⟨_ + 1, _⟩, ⟨0, _⟩ => Fin 2 → ZMod 5 | ⟨_ + 1, _⟩, ⟨_ + 1, _⟩ => TensorSqZeroRing
+
 /-- `AddCommGroup` on `TensorPairBlock i j`. -/
 scoped instance instAddCommGroupTensorPairBlock : (i j : Fin 2) → AddCommGroup (TensorPairBlock i j)
   | ⟨0, _⟩, ⟨0, _⟩ => inferInstanceAs (AddCommGroup TensorSqZeroRing)
   | ⟨0, _⟩, ⟨_ + 1, _⟩ => inferInstanceAs (AddCommGroup (Fin 2 → ZMod 5))
   | ⟨_ + 1, _⟩, ⟨0, _⟩ => inferInstanceAs (AddCommGroup (Fin 2 → ZMod 5))
   | ⟨_ + 1, _⟩, ⟨_ + 1, _⟩ => inferInstanceAs (AddCommGroup TensorSqZeroRing)
+
 /-- `TensorSqZeroRing`-module structure on `TensorPairBlock i j`. -/
 scoped instance instModuleTensorPairBlock :
     (i j : Fin 2) → Module TensorSqZeroRing (TensorPairBlock i j)
@@ -906,6 +965,7 @@ scoped instance instModuleTensorPairBlock :
   | ⟨_ + 1, _⟩, ⟨0, _⟩ => Module.compHom (Fin 2 → ZMod 5)
       (TrivSqZeroExt.fstHom (ZMod 5) (ZMod 5) (Fin 2 × Fin 2 → ZMod 5)).toRingHom
   | ⟨_ + 1, _⟩, ⟨_ + 1, _⟩ => inferInstanceAs (Module TensorSqZeroRing TensorSqZeroRing)
+
 private theorem tensorPair_selmer_dim {D : ReducibleBorelGmaDeformDatum (ZMod 5) TensorSqZeroRing
     (ZMod 5) TensorPairMonoid 2 TensorPairBlock} (hAlg : IsBorelGmaAlgebra D)
     (hRep : IsBorelGmaRep D) (hsurjR : Function.Surjective (algebraMap TensorSqZeroRing (ZMod 5)))
@@ -934,6 +994,7 @@ private theorem tensorPair_selmer_dim {D : ReducibleBorelGmaDeformDatum (ZMod 5)
         hx ▸ by change reducedOffDiagMk D i j (e (e.symm x)) = _; rw [e.apply_symm_apply]; rfl }
   rw [rangeSelmer_finrank hAlg hRep hsurjR hij hSpan hSep (Module.Finite.equiv eB), ← eB.finrank_eq]
   simp
+
 /-- Drop-one counterexample 1: dropping opposite-side cyclicity `≤ 1` yields `length_R(I_tot) = 4`
 while `dim_k(SelmerExt1 (S 0 1)) = dim_k(SelmerExt1 (S 1 0)) = 2`. -/
 theorem sharpness_drop_opposite_cyclic :
@@ -1101,6 +1162,7 @@ theorem sharpness_drop_opposite_cyclic :
       (by decide)) (hSep 0 1 (by decide)) (LinearEquiv.refl R (Fin 2 → ZMod 5)) hannOff,
     tensorPair_selmer_dim hAlg hRep hsurjR (by decide) (hPath 1 0 (by decide)) (hSpan 1 0
       (by decide)) (hSep 1 0 (by decide)) (LinearEquiv.refl R (Fin 2 → ZMod 5)) hannOff⟩
+
 /-- Drop-one counterexample 2: dropping `m_R • I_tot(D) = ⊥` over `ZMod 27` yields
 `length_R(I_tot) = 2 > 1 = dim_k(SelmerExt1 (S 0 1))` (matching the depth-`2` bound `2 ≤ 2 * 1`). -/
 theorem sharpness_drop_squareZero_reducibility :
@@ -1273,6 +1335,7 @@ theorem sharpness_drop_squareZero_reducibility :
   exact ⟨GSub.toMonoid, D, hAlg, hRep, S, hPath, hSpan, hSep,
     fun _ _ h ↦ rangeSelmer_adm hAlg hRep h, hSelDim 0 1 (by decide), hSelDim 1 0 (by decide),
     hLen2⟩
+
 /-- Drop-one counterexample 3: dropping nonzero sum `[a_1] ∪ [c] + [c] ∪ [a_2] ≠ 0` allows a
 2nd-order reducible lift even though both `[a_1] ∪ [c] ≠ 0` and `[c] ∪ [a_2] ≠ 0`. -/
 theorem sharpness_drop_nonzero_cupSum :
@@ -1305,6 +1368,7 @@ theorem sharpness_drop_nonzero_cupSum :
       Multiplicative.toAdd g₂.2)) + -(g₁.1.trans * Multiplicative.toAdd g₁.2) * 1 =
       (g₁.1.scale : ZMod 5) * Multiplicative.toAdd g₁.2 * g₂.1.trans +
       g₁.1.trans * Multiplicative.toAdd g₂.2; ring
+
 /-- Drop-one counterexample 4: dropping `[Invertible (2 : k)]` over `ZMod 2` gives `[a] ∪ [a] ≠ 0`
 and a 2nd-order `2 x 2` GMA lift with `lam = 1 ≠ 0`. -/
 theorem sharpness_drop_invertibleTwo :

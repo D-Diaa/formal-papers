@@ -59,14 +59,19 @@ instance instCommGroupSubtypeIsMulCocycle₁ : CommGroup {f : G → M // IsMulCo
   mul_assoc _ _ _ := Subtype.ext (mul_assoc _ _ _); one_mul _ := Subtype.ext (one_mul _)
   mul_one _ := Subtype.ext (mul_one _); inv_mul_cancel _ := Subtype.ext (inv_mul_cancel _)
   div_eq_mul_inv _ _ := Subtype.ext (div_eq_mul_inv _ _); mul_comm _ _ := Subtype.ext (mul_comm _ _)
+
 @[simp, grind =] theorem subtypeIsMulCocycle₁_mul_apply (f₁ f₂ : {f : G → M // IsMulCocycle₁ f})
     (g : G) : (f₁ * f₂).1 g = f₁.1 g * f₂.1 g := (rfl)
+
 @[simp] theorem subtypeIsMulCocycle₁_one_apply (g : G) :
     (1 : {f : G → M // IsMulCocycle₁ f}).1 g = 1 := (rfl)
+
 @[simp, grind =] theorem subtypeIsMulCocycle₁_inv_apply (f : {f : G → M // IsMulCocycle₁ f})
     (g : G) : f⁻¹.1 g = (f.1 g)⁻¹ := (rfl)
+
 @[simp, grind =] theorem subtypeIsMulCocycle₁_div_apply (f₁ f₂ : {f : G → M // IsMulCocycle₁ f})
     (g : G) : (f₁ / f₂).1 g = f₁.1 g / f₂.1 g := (rfl)
+
 variable (G M) in
 /-- Subgroup of multiplicative $1$-coboundaries inside `{f : G → M // IsMulCocycle₁ f}`. -/
 def mulCoboundary₁Subgroup : Subgroup {f : G → M // IsMulCocycle₁ f} where
@@ -77,11 +82,13 @@ def mulCoboundary₁Subgroup : Subgroup {f : G → M // IsMulCocycle₁ f} where
   inv_mem' := fun ⟨m, hm⟩ ↦ ⟨m⁻¹, fun g ↦ by
     change g • m⁻¹ / m⁻¹ = (_)⁻¹
     rw [← hm g, smul_inv', div_eq_mul_inv, div_eq_mul_inv, mul_inv]⟩
+
 variable (G M) in
 /-- Underlying carrier set of `groupCohomology.mulCoboundary₁Subgroup`. -/
 theorem mulCoboundary₁Subgroup_def :
     (mulCoboundary₁Subgroup G M : Set {f : G → M // IsMulCocycle₁ f}) =
       {f | IsMulCoboundary₁ f.1} := (rfl)
+
 @[simp, grind =] theorem mem_mulCoboundary₁Subgroup_iff {f : {f : G → M // IsMulCocycle₁ f}} :
     f ∈ mulCoboundary₁Subgroup G M ↔ IsMulCoboundary₁ f.1 := Iff.rfl
 end MulCocycle₁Group
@@ -97,6 +104,7 @@ private noncomputable def mulCocycle₁ToH1Hom :
   map_mul' f₁ f₂ := by
     rw [show cocyclesOfIsMulCocycle₁ (f₁ * f₂).2 =
       cocyclesOfIsMulCocycle₁ f₁.2 + cocyclesOfIsMulCocycle₁ f₂.2 by ext; rfl, map_add, ofAdd_add]
+
 private noncomputable def quotientMulCoboundary₁MulEquiv :
     ({f : G → M // IsMulCocycle₁ f} ⧸ mulCoboundary₁Subgroup G M) ≃*
       Multiplicative (H1 (Rep.ofMulDistribMulAction G M)) :=
@@ -112,6 +120,7 @@ private noncomputable def quotientMulCoboundary₁MulEquiv :
           ⟨QuotientGroup.mk ⟨fun g ↦ Additive.toMul (c g),
             isMulCocycle₁_of_mem_cocycles₁ (M := M) c c.2⟩, congrArg Multiplicative.ofAdd <|
             congrArg (H1π _) (by ext; rfl)⟩⟩
+
 /-- **Canonical additive group isomorphism $Z^1_{\mathrm{mul}}(G, M) / B^1_{\mathrm{mul}}(G, M)
 \simeq_+ H^1(G, M)$**. -/
 noncomputable def quotientMulCoboundary₁AddEquivH1 :
@@ -125,11 +134,13 @@ noncomputable def quotientMulCoboundary₁AddEquivH1 :
     ((quotientMulCoboundary₁MulEquiv G M).apply_symm_apply (Multiplicative.ofAdd y))
   map_add' x₁ x₂ := congrArg Multiplicative.toAdd
     ((quotientMulCoboundary₁MulEquiv G M).map_mul x₁.toMul x₂.toMul)
+
 variable {G M} in
 @[simp, grind =] theorem quotientMulCoboundary₁AddEquivH1_apply_mk
     (f : {f : G → M // IsMulCocycle₁ f}) :
     quotientMulCoboundary₁AddEquivH1 G M (Additive.ofMul (QuotientGroup.mk f)) =
       H1π (Rep.ofMulDistribMulAction G M) (cocyclesOfIsMulCocycle₁ f.2) := (rfl)
+
 variable {G M} in
 @[simp, grind =] theorem quotientMulCoboundary₁AddEquivH1_symm_H1π
     (f : {f : G → M // IsMulCocycle₁ f}) :
@@ -167,6 +178,7 @@ theorem conj_splitting_iff_sectionDiff_eq (hact : TauCeti.GroupExtension.Induces
     rw [TauCeti.GroupExtension.inl_sectionDiff, Splitting.toSection_apply,
       Splitting.toSection_apply, inv_mul_cancel_right]
   rw [← hlhs, ← hrhs, mul_left_inj, S.inl_injective.eq_iff]
+
 /-- Two splittings of an extension with abelian kernel inducing the ambient action are `M`-conjugate
 if and only if `sectionDiff t.toSection u.toSection` is a multiplicative $1$-coboundary. -/
 theorem isConj_iff_isMulCoboundary₁_div (hact : TauCeti.GroupExtension.InducesAction S)
@@ -188,13 +200,16 @@ def ofMulCocycle₁ (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesActi
     rw [f.2 g h, mul_comm (g • f.1 h) (f.1 g), map_mul,
       TauCeti.GroupExtension.inl_smul s.toSection hact, Splitting.toSection_apply, map_mul]; group
   rightInverse_rightHom g := by simp
+
 /-- Underlying function of `GroupExtension.Splitting.ofMulCocycle₁`. -/
 theorem ofMulCocycle₁_def (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAction S)
     (f : {f : G → M // IsMulCocycle₁ f}) :
     (s.ofMulCocycle₁ hact f : G → E) = fun g ↦ S.inl (f.1 g) * s g := (rfl)
+
 @[simp, grind =] theorem ofMulCocycle₁_apply (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (f : {f : G → M // IsMulCocycle₁ f})
     (g : G) : s.ofMulCocycle₁ hact f g = S.inl (f.1 g) * s g := (rfl)
+
 /-- The difference cocycle of a splitting `t` relative to a reference splitting `s`, given by
 `TauCeti.GroupExtension.sectionDiff t.toSection s.toSection`. -/
 noncomputable def toMulCocycle₁ (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAction S)
@@ -203,14 +218,17 @@ noncomputable def toMulCocycle₁ (s : S.Splitting) (hact : TauCeti.GroupExtensi
     rw [mul_comm (g • _) _]; apply S.inl_injective
     simp only [TauCeti.GroupExtension.inl_sectionDiff, Splitting.toSection_apply, map_mul,
       TauCeti.GroupExtension.inl_smul s.toSection hact]; group⟩
+
 @[simp, grind =] theorem coe_toMulCocycle₁ (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (t : S.Splitting) :
     (s.toMulCocycle₁ hact t).1 = TauCeti.GroupExtension.sectionDiff t.toSection s.toSection := (rfl)
+
 /-- Embedding the difference cocycle into the extension gives the quotient of the splittings. -/
 @[grind =] theorem inl_toMulCocycle₁ (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (t : S.Splitting) (g : G) :
     S.inl ((toMulCocycle₁ s hact t).1 g) = t g * (s g)⁻¹ :=
   TauCeti.GroupExtension.inl_sectionDiff t.toSection s.toSection g
+
 /-- Chasles identity for splitting difference cocycles:
 `s.toMulCocycle₁ hact t / s.toMulCocycle₁ hact u = u.toMulCocycle₁ hact t`. -/
 @[simp, grind =] theorem toMulCocycle₁_div_toMulCocycle₁ (s : S.Splitting)
@@ -218,38 +236,48 @@ noncomputable def toMulCocycle₁ (s : S.Splitting) (hact : TauCeti.GroupExtensi
     s.toMulCocycle₁ hact t / s.toMulCocycle₁ hact u = u.toMulCocycle₁ hact t :=
   Subtype.ext (funext (TauCeti.GroupExtension.sectionDiff_div_sectionDiff
     t.toSection u.toSection s.toSection))
+
 @[simp] theorem toMulCocycle₁_self (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) : s.toMulCocycle₁ hact s = 1 := by
   ext; exact S.inl_injective (by simp)
+
 @[simp] theorem ofMulCocycle₁_one (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) : s.ofMulCocycle₁ hact 1 = s :=
   DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem ofMulCocycle₁_mul (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAction S)
     (f₁ f₂ : {f : G → M // IsMulCocycle₁ f}) :
     (s.ofMulCocycle₁ hact f₂).ofMulCocycle₁ hact f₁ = s.ofMulCocycle₁ hact (f₁ * f₂) :=
   DFunLike.ext _ _ fun g ↦ by simp [mul_assoc]
+
 @[simp] theorem ofMulCocycle₁_toMulCocycle₁ (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (t : S.Splitting) :
     s.ofMulCocycle₁ hact (s.toMulCocycle₁ hact t) = t := DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem toMulCocycle₁_ofMulCocycle₁ (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (f : {f : G → M // IsMulCocycle₁ f}) :
     s.toMulCocycle₁ hact (s.ofMulCocycle₁ hact f) = f := by
   ext g; exact S.inl_injective (by simp)
+
 /-- Equivalence between splittings of `S` and multiplicative $1$-cocycles `G → M` relative to a
 reference splitting `s`. -/
 noncomputable def mulCocycle₁Equiv (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) :
     S.Splitting ≃ {f : G → M // IsMulCocycle₁ f} := ⟨s.toMulCocycle₁ hact, s.ofMulCocycle₁ hact,
   s.ofMulCocycle₁_toMulCocycle₁ hact, s.toMulCocycle₁_ofMulCocycle₁ hact⟩
+
 /-- Underlying forward map of `GroupExtension.Splitting.mulCocycle₁Equiv`. -/
 theorem mulCocycle₁Equiv_def (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAction S) :
     ⇑(s.mulCocycle₁Equiv hact) = s.toMulCocycle₁ hact := (rfl)
+
 @[simp, grind =] theorem mulCocycle₁Equiv_apply (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (t : S.Splitting) :
     s.mulCocycle₁Equiv hact t = s.toMulCocycle₁ hact t := (rfl)
+
 @[simp, grind =] theorem mulCocycle₁Equiv_symm_apply (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (f : {f : G → M // IsMulCocycle₁ f}) :
     (s.mulCocycle₁Equiv hact).symm f = s.ofMulCocycle₁ hact f := (rfl)
+
 /-- Fixed-element conjugacy criterion in terms of difference cocycles relative to `s`. -/
 theorem conj_splitting_iff_toMulCocycle₁_div_eq (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (t u : S.Splitting) (m : M) :
@@ -258,6 +286,7 @@ theorem conj_splitting_iff_toMulCocycle₁_div_eq (s : S.Splitting)
   rw [conj_splitting_iff_sectionDiff_eq hact t u m]
   exact forall_congr' fun g ↦ by
     rw [← subtypeIsMulCocycle₁_div_apply, toMulCocycle₁_div_toMulCocycle₁, coe_toMulCocycle₁]
+
 /-- Two splittings are `M`-conjugate if and only if the pointwise ratio of their difference
 cocycles relative to `s` is a multiplicative $1$-coboundary. -/
 theorem isConj_iff_isMulCoboundary₁_toMulCocycle₁_div (s : S.Splitting)
@@ -268,6 +297,7 @@ theorem isConj_iff_isMulCoboundary₁_toMulCocycle₁_div (s : S.Splitting)
     show (fun g ↦ (s.toMulCocycle₁ hact t).1 g / (s.toMulCocycle₁ hact u).1 g) =
       (s.toMulCocycle₁ hact t / s.toMulCocycle₁ hact u).1 from rfl,
     toMulCocycle₁_div_toMulCocycle₁, coe_toMulCocycle₁]
+
 /-- Left multiplicative action of `{f : G → M // IsMulCocycle₁ f}` on `S.Splitting` by twisting on
 the left via `ofMulCocycle₁`. -/
 @[expose, instance_reducible] def mulActionMulCocycle₁
@@ -275,10 +305,12 @@ the left via `ofMulCocycle₁`. -/
     MulAction {f : G → M // IsMulCocycle₁ f} S.Splitting where
   smul f s := s.ofMulCocycle₁ hact f; one_smul s := s.ofMulCocycle₁_one hact
   mul_smul f₁ f₂ s := (s.ofMulCocycle₁_mul hact f₁ f₂).symm
+
 @[simp, grind =] theorem smul_splitting_eq (hact : TauCeti.GroupExtension.InducesAction S)
     (f : {f : G → M // IsMulCocycle₁ f}) (u : S.Splitting) :
     @HSMul.hSMul _ _ _ (@instHSMul _ _ (mulActionMulCocycle₁ hact).toSMul) f u =
       u.ofMulCocycle₁ hact f := (rfl)
+
 /-- Free and transitive `Torsor` structure of `{f : G → M // IsMulCocycle₁ f}` on `S.Splitting`
 when `S` admits a splitting `s`. -/
 @[expose, instance_reducible] noncomputable def torsorMulCocycle₁ (s : S.Splitting)
@@ -288,9 +320,11 @@ when `S` admits a splitting `s`. -/
   { nonempty := ⟨s⟩, sdiv t u := u.toMulCocycle₁ hact t
     sdiv_smul' t u := u.ofMulCocycle₁_toMulCocycle₁ hact t
     smul_sdiv' f u := u.toMulCocycle₁_ofMulCocycle₁ hact f }
+
 @[simp] theorem vdiv_splitting_eq (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (t u : S.Splitting) :
     @SDiv.sdiv _ _ (s.torsorMulCocycle₁ hact).toSDiv t u = u.toMulCocycle₁ hact t := (rfl)
+
 /-- Every splitting `t` is uniquely of the form `f • s` where `f = s.toMulCocycle₁ hact t`. -/
 theorem existsUnique_ofMulCocycle₁_eq (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (t : S.Splitting) :
@@ -314,9 +348,11 @@ private lemma H1π_cocyclesOfIsMulCocycle₁_eq_iff {f₁ f₂ : G → M}
   rw [hsub]
   exact ⟨fun ⟨x, hx⟩ ↦ ⟨Additive.toMul x, fun g ↦ congrFun hx g⟩,
     fun h ↦ (coboundariesOfIsMulCoboundary₁ h).2⟩
+
 private def mulCocycleOfCocycles₁ (c : cocycles₁ (Rep.ofMulDistribMulAction G M)) :
     {f : G → M // IsMulCocycle₁ f} :=
   ⟨fun g ↦ Additive.toMul (c g), isMulCocycle₁_of_mem_cocycles₁ (M := M) c c.2⟩
+
 private lemma cocyclesOfIsMulCocycle₁_mulCocycleOfCocycles₁
     (c : cocycles₁ (Rep.ofMulDistribMulAction G M)) :
     cocyclesOfIsMulCocycle₁ (mulCocycleOfCocycles₁ c).2 = c := by ext; rfl
@@ -326,11 +362,13 @@ relative to a reference splitting `s`. -/
 noncomputable def toH1 (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAction S)
     (t : S.Splitting) : H1 (Rep.ofMulDistribMulAction G M) :=
   H1π (Rep.ofMulDistribMulAction G M) (cocyclesOfIsMulCocycle₁ (s.toMulCocycle₁ hact t).2)
+
 /-- Defining expression for `GroupExtension.Splitting.toH1`. -/
 theorem toH1_def (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAction S)
     (t : S.Splitting) : s.toH1 hact t =
       H1π (Rep.ofMulDistribMulAction G M) (cocyclesOfIsMulCocycle₁ (s.toMulCocycle₁ hact t).2) :=
   (rfl)
+
 @[simp] theorem toH1_self (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAction S) :
     s.toH1 hact s = 0 := by
   rw [toH1, H1π_eq_zero_iff]
@@ -338,6 +376,7 @@ theorem toH1_def (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAction 
     ext g; change Additive.ofMul ((s.toMulCocycle₁ hact s).1 g) = 0
     rw [s.toMulCocycle₁_self hact]; rfl
   exact hc0 ▸ Submodule.zero_mem _
+
 /-- Two splittings have the same relative class in $H^1(G, M)$ if and only if they are
 `M`-conjugate. -/
 theorem toH1_eq_iff_isConj (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAction S)
@@ -345,6 +384,7 @@ theorem toH1_eq_iff_isConj (s : S.Splitting) (hact : TauCeti.GroupExtension.Indu
     s.toH1 hact t = s.toH1 hact u ↔ S.IsConj t u := by
   rw [toH1, toH1, H1π_cocyclesOfIsMulCocycle₁_eq_iff,
     s.isConj_iff_isMulCoboundary₁_toMulCocycle₁_div hact]; rfl
+
 /-- Chasles identity for relative cohomology classes of splittings:
 `s.toH1 hact t - s.toH1 hact u = u.toH1 hact t`. -/
 theorem toH1_sub_toH1 (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAction S)
@@ -356,6 +396,7 @@ theorem toH1_sub_toH1 (s : S.Splitting) (hact : TauCeti.GroupExtension.InducesAc
   rw [← ofMul_div]
   exact congrArg Additive.ofMul
     (TauCeti.GroupExtension.sectionDiff_div_sectionDiff t.toSection u.toSection s.toSection g)
+
 /-- Canonical bijection between `M`-conjugacy classes of splittings `S.ConjClasses` and
 `groupCohomology.H1 (Rep.ofMulDistribMulAction G M)` sending the class of `s` to `0`. -/
 noncomputable def conjClassesEquivH1 (s : S.Splitting)
@@ -372,13 +413,16 @@ noncomputable def conjClassesEquivH1 (s : S.Splitting)
       congr 1; ext g
       change Additive.ofMul ((s.toMulCocycle₁ hact (s.ofMulCocycle₁ hact f)).1 g) = c g
       rw [s.toMulCocycle₁_ofMulCocycle₁ hact f]; exact ofMul_toMul (c g)⟩
+
 @[simp] theorem conjClassesEquivH1_mk (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (t : S.Splitting) :
     s.conjClassesEquivH1 hact (Quotient.mk _ t) = s.toH1 hact t := (rfl)
+
 /-- The reference splitting maps to zero in `H¹(G, M)`. -/
 theorem conjClassesEquivH1_mk_self (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) :
     s.conjClassesEquivH1 hact (Quotient.mk _ s) = 0 := s.toH1_self hact
+
 @[simp, grind =] theorem conjClassesEquivH1_symm_H1π (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (f : {f : G → M // IsMulCocycle₁ f}) :
     (s.conjClassesEquivH1 hact).symm
@@ -389,11 +433,13 @@ theorem conjClassesEquivH1_mk_self (s : S.Splitting)
   congr 1; ext g
   exact congrArg Additive.ofMul
     (congrFun (congrArg Subtype.val (s.toMulCocycle₁_ofMulCocycle₁ hact f).symm) g)
+
 @[simp] theorem conjClassesEquivH1_symm_zero (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) :
     (s.conjClassesEquivH1 hact).symm 0 = Quotient.mk _ s :=
   (s.conjClassesEquivH1 hact).injective <| by
     rw [_root_.Equiv.apply_symm_apply, s.conjClassesEquivH1_mk_self hact]
+
 /-- All splittings of `S` are `M`-conjugate if and only if $H^1(G, M)$ is trivial. -/
 theorem subsingleton_conjClasses_iff_subsingleton_H1 (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) :
@@ -443,6 +489,7 @@ $1$-cocycle. -/
       ((s.ofMulCocycle₁ hact f₂).conjClassesEquivH1 hact).symm (H1π _ c₁)
     rw [hc₁, (s.ofMulCocycle₁ hact f₂).conjClassesEquivH1_symm_H1π hact f₁,
       s.ofMulCocycle₁_mul hact f₁ f₂]
+
 /-- Evaluating `+ᵥ` of `addActionH1ConjClasses hact` on a cocycle class `[f]` and `⟦u⟧`. -/
 @[simp, grind =] theorem vadd_conjClasses_H1π (hact : TauCeti.GroupExtension.InducesAction S)
     (f : {f : G → M // IsMulCocycle₁ f}) (u : S.Splitting) :
@@ -451,6 +498,7 @@ $1$-cocycle. -/
         (Quotient.mk (IsConj.setoid S) u : S.ConjClasses) =
       (Quotient.mk (IsConj.setoid S) (u.ofMulCocycle₁ hact f) : S.ConjClasses) :=
   u.conjClassesEquivH1_symm_H1π hact f
+
 /-- Free and transitive `AddTorsor` structure of `H1 (Rep.ofMulDistribMulAction G M)` on
 `S.ConjClasses` when `S` splits; its translation operation `+ᵥ` is `addActionH1ConjClasses hact`,
 independent of the basepoint `s`. -/
@@ -478,6 +526,7 @@ independent of the basepoint `s`. -/
       rw [← u.conjClassesEquivH1_mk hact (u.ofMulCocycle₁ hact f),
         ← u.conjClassesEquivH1_symm_H1π hact f]
       exact (u.conjClassesEquivH1 hact).apply_symm_apply _ }
+
 /-- Evaluating `-ᵥ` of `addTorsorH1ConjClasses s hact` on `⟦t⟧` and `⟦u⟧` gives `u.toH1 hact t`. -/
 @[simp] theorem vsub_conjClasses_mk (s : S.Splitting)
     (hact : TauCeti.GroupExtension.InducesAction S) (t u : S.Splitting) :
@@ -498,9 +547,11 @@ noncomputable def splittingMulCocycle₁Equiv :
     (toGroupExtension (MulDistribMulAction.toMulAut G M)).Splitting ≃
       {f : G → M // IsMulCocycle₁ f} :=
   (inr_splitting _).mulCocycle₁Equiv inducesAction_toGroupExtension
+
 @[simp, grind =] theorem splittingMulCocycle₁Equiv_inr :
     splittingMulCocycle₁Equiv G M (inr_splitting (MulDistribMulAction.toMulAut G M)) = 1 :=
   (inr_splitting _).toMulCocycle₁_self inducesAction_toGroupExtension
+
 @[simp, grind =] theorem splittingMulCocycle₁Equiv_symm_apply
     (f : {f : G → M // IsMulCocycle₁ f}) (g : G) :
     (splittingMulCocycle₁Equiv G M).symm f g = inl (f.1 g) * inr g := (rfl)
@@ -514,13 +565,16 @@ noncomputable def conjClassesEquivH1 :
     (toGroupExtension (MulDistribMulAction.toMulAut G M)).ConjClasses ≃
       H1 (Rep.ofMulDistribMulAction G M) :=
   (inr_splitting _).conjClassesEquivH1 inducesAction_toGroupExtension
+
 @[simp] theorem conjClassesEquivH1_inr :
     conjClassesEquivH1 G M (Quotient.mk _ (inr_splitting (MulDistribMulAction.toMulAut G M))) =
       0 := (inr_splitting _).conjClassesEquivH1_mk_self inducesAction_toGroupExtension
+
 @[simp] theorem conjClassesEquivH1_symm_zero :
     (conjClassesEquivH1 G M).symm 0 =
       Quotient.mk _ (inr_splitting (MulDistribMulAction.toMulAut G M)) :=
   (inr_splitting _).conjClassesEquivH1_symm_zero inducesAction_toGroupExtension
+
 /-- Every splitting of the semidirect product `M ⋊ G` is `M`-conjugate to `inr_splitting` if and
 only if $H^1(G, M)$ is trivial. -/
 theorem subsingleton_conjClasses_iff_subsingleton_H1 :
@@ -544,14 +598,17 @@ theorem IsComplement'.exists_conjAct_smul_eq_iff {D₁ D₂ : Subgroup G}
   obtain ⟨⟨n, d⟩, rfl⟩ := h₁.surjective g
   exact ⟨n, n.property,
     (conjAct_smul_mul_right_of_mem_normalizer D₁ n (le_normalizer d.property)).symm.trans hg⟩
+
 variable (N) in
 /-- `N`-conjugacy relation on bundled subgroup complements `{D : Subgroup G // N.IsComplement' D}`:
 `D₁` is `N`-conjugate to `D₂` when `D₁ = n D₂ n⁻¹` for some `n ∈ N` (matching the orientation of
 `GroupExtension.IsConj`). -/
 def IsComplementConj (D₁ D₂ : {D : Subgroup G // N.IsComplement' D}) : Prop :=
   ∃ n ∈ N, ConjAct.toConjAct n • D₂.1 = D₁.1
+
 @[simp, grind =] theorem isComplementConj_iff (D₁ D₂ : {D : Subgroup G // N.IsComplement' D}) :
     N.IsComplementConj D₁ D₂ ↔ ∃ n ∈ N, ConjAct.toConjAct n • D₂.1 = D₁.1 := Iff.rfl
+
 variable (N) in
 /-- The equivalence relation of `N`-conjugacy on subgroup complements `{D // N.IsComplement' D}`. -/
 def complementConjSetoid : Setoid {D : Subgroup G // N.IsComplement' D} where
@@ -561,6 +618,7 @@ def complementConjSetoid : Setoid {D : Subgroup G // N.IsComplement' D} where
       symm := fun ⟨n, hn, h⟩ ↦ ⟨n⁻¹, N.inv_mem hn, by rw [← h, map_inv, inv_smul_smul]⟩
       trans := fun ⟨n₁, hn₁, h₁⟩ ⟨n₂, hn₂, h₂⟩ ↦
         ⟨n₁ * n₂, N.mul_mem hn₁ hn₂, by rw [map_mul, mul_smul, h₂, h₁]⟩ }
+
 variable (N) in
 /-- The quotient of `{D : Subgroup G // N.IsComplement' D}` by `N`-conjugacy. -/
 abbrev ComplementConjClasses : Type _ := Quotient N.complementConjSetoid
@@ -600,6 +658,7 @@ theorem quotientExtension_isConj_iff_exists_mem_conjAct_smul_eq
       rw [GroupExtension.Splitting.toMonoidHom_apply, hs1, map_mul, map_mul, map_inv, hn1,
         hs2] at h1; simpa using h1
     simpa [hqq'] using hq'
+
 /-- Two splittings of `N.quotientExtension` are `N`-conjugate if and only if their associated
 subgroup complements are `G`-conjugate. -/
 theorem quotientExtension_isConj_iff_exists_conjAct_smul_eq
@@ -609,6 +668,7 @@ theorem quotientExtension_isConj_iff_exists_conjAct_smul_eq
         (N.quotientSplittingEquiv s₁).1 := by
   rw [quotientExtension_isConj_iff_exists_mem_conjAct_smul_eq,
     (N.quotientSplittingEquiv s₂).2.exists_conjAct_smul_eq_iff]
+
 /-- `N`-conjugacy of bundled complements coincides with `N.quotientExtension.IsConj` on their
 associated quotient splittings. -/
 theorem isComplementConj_iff_isConj_quotientSplittingEquiv_symm
@@ -618,6 +678,7 @@ theorem isComplementConj_iff_isConj_quotientSplittingEquiv_symm
         (N.quotientSplittingEquiv.symm D₂) := by
   rw [quotientExtension_isConj_iff_exists_mem_conjAct_smul_eq, Equiv.apply_symm_apply,
     Equiv.apply_symm_apply, isComplementConj_iff]
+
 variable (N) in
 /-- `N`-conjugacy classes of complements of `N` correspond canonically to `N`-conjugacy classes of
 splittings of `N.quotientExtension`. -/
@@ -637,10 +698,12 @@ noncomputable def complementConjClassesEquivQuotientConjClasses :
           (N.quotientSplittingEquiv.symm (N.quotientSplittingEquiv s)) :
           N.quotientExtension.ConjClasses) = Quotient.mk _ s
         rw [Equiv.symm_apply_apply]⟩⟩
+
 @[simp] theorem complementConjClassesEquivQuotientConjClasses_mk
     (D : {D : Subgroup G // N.IsComplement' D}) :
     N.complementConjClassesEquivQuotientConjClasses (Quotient.mk _ D) =
       Quotient.mk _ (N.quotientSplittingEquiv.symm D) := (rfl)
+
 @[simp] theorem complementConjClassesEquivQuotientConjClasses_symm_mk
     (s : N.quotientExtension.Splitting) :
     N.complementConjClassesEquivQuotientConjClasses.symm (Quotient.mk _ s) =
@@ -686,6 +749,7 @@ theorem conjAct_smul_eq_iff_div_crossedProjection_eq {D₁ D₂ : Subgroup G}
     rw [hc₂, ← hc₁, crossedProjection_conj h₁ n g, mul_div_cancel_right]
   · ext g; rw [mem_conjAct_smul_iff, ← h₁.crossedProjection_eq_one_iff,
       ← h₂.crossedProjection_eq_one_iff, crossedProjection_conj h₁ n g, ← hdiv g, div_mul_cancel]
+
 /-- Two complements `D₁` and `D₂` of an abelian normal subgroup `N` are `N`-conjugate if and only if
 `g ↦ h₂.crossedProjection g / h₁.crossedProjection g` is a multiplicative $1$-coboundary. -/
 theorem exists_mem_conjAct_smul_iff_isMulCoboundary₁_div_crossedProjection
@@ -708,6 +772,7 @@ noncomputable def IsComplement'.complementConjClassesEquivH1 (hD : N.IsComplemen
     N.ComplementConjClasses ≃ H1 (Rep.ofMulDistribMulAction (G ⧸ N) N) :=
   N.complementConjClassesEquivQuotientConjClasses.trans
     (hD.quotientSplitting.conjClassesEquivH1 N.quotientExtension_inducesAction)
+
 @[simp] theorem IsComplement'.complementConjClassesEquivH1_mk_self (hD : N.IsComplement' D) :
     hD.complementConjClassesEquivH1 (Quotient.mk _ ⟨D, hD⟩) = 0 := by
   change (hD.quotientSplitting.conjClassesEquivH1 N.quotientExtension_inducesAction)
@@ -715,10 +780,12 @@ noncomputable def IsComplement'.complementConjClassesEquivH1 (hD : N.IsComplemen
   rw [complementConjClassesEquivQuotientConjClasses_mk,
     DFunLike.ext _ _ (N.quotientSplittingEquiv_symm_apply ⟨D, hD⟩),
     hD.quotientSplitting.conjClassesEquivH1_mk_self]
+
 @[simp] theorem IsComplement'.complementConjClassesEquivH1_symm_zero (hD : N.IsComplement' D) :
     hD.complementConjClassesEquivH1.symm 0 = Quotient.mk _ ⟨D, hD⟩ :=
   hD.complementConjClassesEquivH1.injective
     (by rw [Equiv.apply_symm_apply, hD.complementConjClassesEquivH1_mk_self])
+
 /-- Given a reference complement `hD : N.IsComplement' D` of an abelian normal subgroup `N`, all
 complements of `N` are `N`-conjugate if and only if $H^1(G / N, N)$ is trivial. -/
 theorem IsComplement'.subsingleton_complementConjClasses_iff (hD : N.IsComplement' D) :
@@ -804,6 +871,7 @@ theorem IsComplement'.exists_mem_conjAct_smul_eq_of_coprime_index
     ⟨C ^ e, fun g ↦ ?_⟩
   have hpow : (f g ^ H.index) ^ e = (g • C / C) ^ e := congrArg (· ^ e) (hf_pow g)
   rwa [pow_pow_zmod_val_inv hcop.symm, div_pow, ← smul_pow', eq_comm] at hpow
+
 /-- **Cohomological Schur–Zassenhaus theorem for abelian normal subgroups.** If `N` is an abelian
 normal subgroup of `G` with `Nat.Coprime N.index (Nat.card N)` (with no finiteness assumptions on
 `G`), then `N` admits a complement in `G` and any two complements of `N` in `G` are `N`-conjugate.
@@ -825,6 +893,7 @@ private lemma nsmul_eq_zero_of_coprime {M : Type*} [AddCommGroup M] {a b : ℕ}
     rw [Nat.gcd_eq_gcd_ab, add_smul, mul_comm (a : ℤ), mul_comm (b : ℤ),
       mul_smul, mul_smul, natCast_zsmul, natCast_zsmul, ha, hb, smul_zero, smul_zero, add_zero]
   simpa [hcop.gcd_eq_one] using hgcd
+
 /-- When `N` is an abelian normal subgroup of `G` with `Nat.Coprime N.index (Nat.card N)`, all
 positive-degree group cohomology groups $H^{n + 1}(G / N, N)$ vanish (including edge cases
 `N.index = 0` where `N = ⊥` and `Nat.card N = 0` where `N = ⊤`). -/
@@ -901,6 +970,7 @@ theorem kleinFour_non_conjugate_complements :
   refine ⟨inferInstance, hc1, hc2, hne, fun ⟨g, hg⟩ ↦ hne (?_ : D₁ = D₂)⟩
   rw [← hg]; ext x; rw [Subgroup.mem_conjAct_smul_iff,
     show g⁻¹ * x * g = x by rw [mul_comm g⁻¹ x, mul_assoc, inv_mul_cancel, mul_one]]
+
 /-- **Non-vacuity when coprimality holds (`Equiv.Perm (Fin 3)`).**
 In the symmetric group `Equiv.Perm (Fin 3)`, the alternating subgroup `N = alternatingGroup (Fin 3)`
 is an abelian normal subgroup of order `3` and coprime index `2`, and the point stabilizers of `2`

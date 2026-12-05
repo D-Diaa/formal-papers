@@ -1162,7 +1162,7 @@ theorem compressedEq_iff_occursAt_zero {α : Type*} (G₁ G₂ : SLP α) :
         rw [length_eval, length_eval, hlen]
       simpa [OccursAt, hlength] using hocc.2.symm
 
-/-! ## Section 5: Polynomial-Time Compressed Pattern-Occurrence Queries -/
+/-! ## Section 5: Compressed Single-Symbol Occurrence Queries -/
 
 /-- Bottom-up compressed query testing whether symbol `a` occurs in `evalAt G i`. -/
 def containsCharAt {α : Type*} [DecidableEq α] (G : SLP α) (a : α) (i : Fin G.size) : Bool :=
@@ -1259,7 +1259,7 @@ decreasing_by
   · exact l.2
   · exact r.2
 
-/-- First occurrence position of symbol `a` in `eval G`. -/
+/-- First occurrence position of symbol `a` in `eval G`, or `none` if absent. -/
 def firstPosCharSLP {α : Type*} [DecidableEq α] (G : SLP α) (a : α) : Option ℕ :=
   if h : 0 < G.size then firstPosCharAt G a ⟨G.size - 1, by omega⟩ else none
 

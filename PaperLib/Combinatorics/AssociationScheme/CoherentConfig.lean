@@ -62,17 +62,25 @@ namespace IsCoherentConfig
 variable {A : I → Matrix X X ℂ}
 
 lemma isZeroOneMatrix (hC : IsCoherentConfig A) (i : I) : IsZeroOneMatrix (A i) := hC.1 i
+
 lemma ne_zero (hC : IsCoherentConfig A) (i : I) : A i ≠ 0 := hC.2.1 i
+
 lemma exists_sum_eq_one (hC : IsCoherentConfig A) : ∃ s : Finset I, ∑ i ∈ s, A i = 1 := hC.2.2.1
+
 lemma sum_eq_allOnes (hC : IsCoherentConfig A) : ∑ i, A i = allOnes X ℂ := hC.2.2.2.1
+
 lemma exists_transpose (hC : IsCoherentConfig A) (i : I) : ∃ i', (A i)ᵀ = A i' := hC.2.2.2.2.1 i
+
 lemma exists_mul_eq_sum (hC : IsCoherentConfig A) (i j : I) :
     ∃ p : I → ℂ, A i * A j = ∑ k, p k • A k := hC.2.2.2.2.2 i j
+
 /-- The basis matrices of a coherent configuration are linearly independent over $\mathbb{C}$. -/
 lemma linearIndependent (hC : IsCoherentConfig A) : LinearIndependent ℂ A :=
   linearIndependent_of_sum_allOnes hC.isZeroOneMatrix hC.ne_zero hC.sum_eq_allOnes
+
 /-- Distinct indices of a coherent configuration give distinct adjacency matrices. -/
 lemma injective (hC : IsCoherentConfig A) : Function.Injective A := hC.linearIndependent.injective
+
 /-- Every ordered pair $(x, y)$ has entry $1$ in a unique basis matrix of a coherent
 configuration. -/
 lemma existsUnique_apply_eq_one (hC : IsCoherentConfig A) (x y : X) : ∃! i, A i x y = 1 :=
@@ -148,17 +156,27 @@ instance instSetLike : SetLike (CoherentAlgebra X) (Matrix X X ℂ) where
 
 /-- Underlying $\mathbb{C}$-submodule of a coherent algebra. -/
 def toSubmodule (W : CoherentAlgebra X) : Submodule ℂ (Matrix X X ℂ) := W.toSubalgebra.toSubmodule
+
 lemma toSubmodule_def (W : CoherentAlgebra X) : W.toSubmodule = W.toSubalgebra.toSubmodule := rfl
+
 @[simp, grind =] lemma mem_toSubmodule : M ∈ W.toSubmodule ↔ M ∈ W := Iff.rfl
 
 lemma one_mem (W : CoherentAlgebra X) : (1 : Matrix X X ℂ) ∈ W := W.toSubalgebra.one_mem
+
 lemma zero_mem (W : CoherentAlgebra X) : (0 : Matrix X X ℂ) ∈ W := W.toSubalgebra.zero_mem
+
 lemma add_mem (hM : M ∈ W) (hN : N ∈ W) : M + N ∈ W := W.toSubalgebra.add_mem hM hN
+
 lemma sub_mem (hM : M ∈ W) (hN : N ∈ W) : M - N ∈ W := W.toSubalgebra.sub_mem hM hN
+
 lemma smul_mem (c : ℂ) (hM : M ∈ W) : c • M ∈ W := W.toSubalgebra.smul_mem hM c
+
 lemma mul_mem (hM : M ∈ W) (hN : N ∈ W) : M * N ∈ W := W.toSubalgebra.mul_mem hM hN
+
 lemma allOnes_mem (W : CoherentAlgebra X) : allOnes X ℂ ∈ W := W.allOnes_mem'
+
 lemma transpose_mem (hM : M ∈ W) : Mᵀ ∈ W := W.transpose_mem' M hM
+
 lemma hadamard_mem (hM : M ∈ W) (hN : N ∈ W) : Matrix.hadamard M N ∈ W := W.hadamard_mem' M hM N hN
 
 /-- Inclusion partial order on coherent algebras over `X`. -/

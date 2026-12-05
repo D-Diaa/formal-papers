@@ -77,26 +77,33 @@ noncomputable section
 
 /-- One-dimensional integer-lattice Gaussian summand $\exp(-\pi t n^2)$. -/
 def gaussianTerm1D (t : ℝ) (n : ℤ) : ℝ := Real.exp (-Real.pi * t * (n : ℝ) ^ 2)
+
 @[scoped simp] theorem gaussianTerm1D_zero (t : ℝ) :
     gaussianTerm1D t 0 = 1 := by simp [gaussianTerm1D]
+
 @[scoped simp] theorem gaussianTerm1D_neg (t : ℝ) (n : ℤ) :
     gaussianTerm1D t (-n) = gaussianTerm1D t n := by simp [gaussianTerm1D]
+
 /-- Nonnegativity of every one-dimensional Gaussian lattice summand. -/
 theorem gaussianTerm1D_nonneg (t : ℝ) (n : ℤ) : 0 ≤ gaussianTerm1D t n := (Real.exp_pos _).le
+
 private lemma gaussianTerm1D_antitone {s t : ℝ} (hst : s ≤ t) (n : ℤ) :
     gaussianTerm1D t n ≤ gaussianTerm1D s n := by
   rw [gaussianTerm1D, gaussianTerm1D, Real.exp_le_exp]
   linarith [mul_nonneg (mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hst)) (sq_nonneg (n : ℝ))]
+
 private lemma abs_intCast_le_sq (n : ℤ) : |(n : ℝ)| ≤ (n : ℝ) ^ 2 := by
   rcases eq_or_ne n 0 with rfl | hn
   · simp
   · nlinarith [sq_abs (n : ℝ), (by exact_mod_cast Int.one_le_abs hn : (1 : ℝ) ≤ |(n : ℝ)|)]
+
 /-- Geometric-series majorization $\exp(-\pi t n^2) \le \exp(-\pi t |n|)$ on $\mathbb{Z}$ for
 $t \ge 0$. -/
 theorem gaussianTerm1D_le_exp_neg_pi_mul_abs {t : ℝ} (ht : 0 ≤ t) (n : ℤ) :
     gaussianTerm1D t n ≤ Real.exp (-(Real.pi * t * |(n : ℝ)|)) := by
   rw [gaussianTerm1D, Real.exp_le_exp]
   linarith [mul_le_mul_of_nonneg_left (abs_intCast_le_sq n) (mul_nonneg Real.pi_pos.le ht)]
+
 private lemma one_add_exp_neg_div_one_sub_le {u : ℝ} (hu : 0 < u) :
     (1 + Real.exp (-u)) / (1 - Real.exp (-u)) ≤ 1 + 2 / u := by
   rw [div_le_iff₀ (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos hu)))]
@@ -111,21 +118,26 @@ private lemma one_add_exp_neg_div_one_sub_le {u : ℝ} (hu : 0 < u) :
     (1 + Real.exp (-u)) * u ≤ (1 - Real.exp (-u)) * (u + 2) := by nlinarith
     _ = (1 - Real.exp (-u)) * ((1 + 2 / u) * u) := by rw [hclear]
     _ = (1 + 2 / u) * (1 - Real.exp (-u)) * u := by ring
+
 /-- One-dimensional Jacobi-Rallis Gaussian theta series
 $\theta_1(t) = \sum_{n \in \mathbb{Z}} \exp(-\pi t n^2)$. -/
 def gaussianTheta1D (t : ℝ) : ℝ := ∑' n : ℤ, gaussianTerm1D t n
+
 /-- Summability of the one-dimensional Gaussian lattice series on $\mathbb{Z}$ for $t > 0$. -/
 theorem summable_gaussianTerm1D {t : ℝ} (ht : 0 < t) : Summable (gaussianTerm1D t) :=
   Summable.of_nonneg_of_le (fun n ↦ gaussianTerm1D_nonneg t n)
     (fun n ↦ gaussianTerm1D_le_exp_neg_pi_mul_abs ht.le n)
     (TauCeti.summable_exp_neg_mul_abs_int (mul_pos Real.pi_pos ht))
+
 /-- Nonnegativity of $\theta_1(t)$ for all $t \in \mathbb{R}$. -/
 theorem gaussianTheta1D_nonneg (t : ℝ) : 0 ≤ gaussianTheta1D t :=
   tsum_nonneg (fun n ↦ gaussianTerm1D_nonneg t n)
+
 /-- Lower bound $1 \le \theta_1(t)$ for $t > 0$ from the zero lattice vector $n = 0$. -/
 theorem one_le_gaussianTheta1D {t : ℝ} (ht : 0 < t) : 1 ≤ gaussianTheta1D t := by
   rw [gaussianTheta1D, ← gaussianTerm1D_zero t]
   exact (summable_gaussianTerm1D ht).le_tsum 0 (fun m _ ↦ gaussianTerm1D_nonneg t m)
+
 /-- Explicit Rallis moderate-growth bound $\theta_1(t) \le 1 + \frac{2}{\pi t}$ for $t > 0$. -/
 theorem gaussianTheta1D_le_one_add_two_div {t : ℝ} (ht : 0 < t) :
     gaussianTheta1D t ≤ 1 + 2 / (Real.pi * t) := by
@@ -138,6 +150,7 @@ theorem gaussianTheta1D_le_one_add_two_div {t : ℝ} (ht : 0 < t) :
     _ = (1 + Real.exp (-(Real.pi * t))) / (1 - Real.exp (-(Real.pi * t))) :=
       TauCeti.tsum_int_exp_neg_mul_abs hpt
     _ ≤ 1 + 2 / (Real.pi * t) := one_add_exp_neg_div_one_sub_le hpt
+
 /-- Continuity of $\theta_1$ on every closed ray $[t_0, \infty)$ with $t_0 > 0$. -/
 theorem continuousOn_gaussianTheta1D {t₀ : ℝ} (ht₀ : 0 < t₀) :
     ContinuousOn gaussianTheta1D (Ici t₀) :=
@@ -147,25 +160,32 @@ theorem continuousOn_gaussianTheta1D {t₀ : ℝ} (ht₀ : 0 < t₀) :
     (summable_gaussianTerm1D ht₀) (fun n t ht ↦ by
       rw [Real.norm_of_nonneg (gaussianTerm1D_nonneg t n)]
       exact gaussianTerm1D_antitone ht n)
+
 /-- Continuity of $\theta_1$ on the open positive half-line $(0, \infty)$. -/
 theorem continuousOn_gaussianTheta1D_Ioi : ContinuousOn gaussianTheta1D (Ioi 0) := by
   rw [continuousOn_iff_continuous_domRestrict]
   exact continuous_iff_continuousAt.mpr (fun x ↦
     ((continuousOn_gaussianTheta1D (half_pos x.2)).continuousAt
       (Ici_mem_nhds (half_lt_self x.2))).comp continuous_subtype_val.continuousAt)
+
 /-- Euclidean squared norm $\|\xi\|^2 = \sum_{i = 1}^d \xi_i^2$ of $\xi \in \mathbb{Z}^d$. -/
 def latticeNormSq {d : ℕ} (ξ : Fin d → ℤ) : ℝ := ∑ i : Fin d, (ξ i : ℝ) ^ 2
+
 /-- The $d$-dimensional Gaussian summand $\exp(-\pi t \|\xi\|^2)$ on $\mathbb{Z}^d$. -/
 def gaussianTerm (d : ℕ) (t : ℝ) (ξ : Fin d → ℤ) : ℝ := Real.exp (-Real.pi * t * latticeNormSq ξ)
+
 private lemma gaussianTerm_nonneg (d : ℕ) (t : ℝ) (ξ : Fin d → ℤ) : 0 ≤ gaussianTerm d t ξ :=
   (Real.exp_pos _).le
+
 /-- Coordinate tensor factorization of the $d$-dimensional Gaussian summand on $\mathbb{Z}^d$. -/
 theorem gaussianTerm_eq_prod (d : ℕ) (t : ℝ) (ξ : Fin d → ℤ) :
     gaussianTerm d t ξ = ∏ i : Fin d, gaussianTerm1D t (ξ i) := by
   rw [gaussianTerm, latticeNormSq, Finset.mul_sum, Real.exp_sum]
   rfl
+
 /-- The $d$-dimensional lattice Gaussian theta series $\theta_d(t)$ on $\mathbb{Z}^d$. -/
 def gaussianTheta (d : ℕ) (t : ℝ) : ℝ := ∑' ξ : Fin d → ℤ, gaussianTerm d t ξ
+
 /-- Summability of the $d$-dimensional Gaussian lattice series on $\mathbb{Z}^d$ for $t > 0$. -/
 theorem summable_gaussianTerm (d : ℕ) {t : ℝ} (ht : 0 < t) : Summable (gaussianTerm d t) := by
   have h1 : ∀ _ : Fin d, Summable (fun n : ℤ ↦ ‖gaussianTerm1D t n‖) := fun _ ↦
@@ -173,6 +193,7 @@ theorem summable_gaussianTerm (d : ℕ) {t : ℝ} (ht : 0 < t) : Summable (gauss
       (fun n ↦ (Real.norm_of_nonneg (gaussianTerm1D_nonneg t n)).symm)
   exact (TauCeti.summable_norm_prod_of_summable_norm h1).of_norm.congr
     (fun ξ ↦ (gaussianTerm_eq_prod d t ξ).symm)
+
 /-- Tensor-power identity $\theta_d(t) = \theta_1(t)^d$ for $t > 0$. -/
 theorem gaussianTheta_eq_pow (d : ℕ) {t : ℝ} (ht : 0 < t) :
     gaussianTheta d t = (gaussianTheta1D t) ^ d := by
@@ -185,15 +206,18 @@ theorem gaussianTheta_eq_pow (d : ℕ) {t : ℝ} (ht : 0 < t) :
     _ = ∏ _ : Fin d, ∑' n : ℤ, gaussianTerm1D t n :=
       (TauCeti.prod_tsum_of_summable_norm h1).symm
     _ = (gaussianTheta1D t) ^ d := by simp [gaussianTheta1D]
+
 /-- Lower bound $1 \le \theta_d(t)$ for $t > 0$. -/
 theorem one_le_gaussianTheta (d : ℕ) {t : ℝ} (ht : 0 < t) : 1 ≤ gaussianTheta d t := by
   rw [gaussianTheta_eq_pow d ht]
   exact one_le_pow₀ (one_le_gaussianTheta1D ht)
+
 /-- Rallis moderate-growth bound $\theta_d(t) \le (1 + \frac{2}{\pi t})^d$ for $t > 0$. -/
 theorem gaussianTheta_le_rallis_bound (d : ℕ) {t : ℝ} (ht : 0 < t) :
     gaussianTheta d t ≤ (1 + 2 / (Real.pi * t)) ^ d := by
   rw [gaussianTheta_eq_pow d ht]
   exact pow_le_pow_left₀ (gaussianTheta1D_nonneg t) (gaussianTheta1D_le_one_add_two_div ht) d
+
 /-- Dual-scaled Rallis bound $\theta_d(a^{-2}) \le (1 + \frac{2 a^2}{\pi})^d$ for $a > 0$. -/
 theorem gaussianTheta_inv_sq_le (d : ℕ) {a : ℝ} (ha : 0 < a) :
     gaussianTheta d (a⁻¹ ^ 2) ≤ (1 + 2 * a ^ 2 / Real.pi) ^ d := by
@@ -201,38 +225,48 @@ theorem gaussianTheta_inv_sq_le (d : ℕ) {a : ℝ} (ha : 0 < a) :
   have hrew : 2 / (Real.pi * a⁻¹ ^ 2) = 2 * a ^ 2 / Real.pi := by
     field_simp [Real.pi_pos.ne', ha.ne']
   rwa [hrew] at hbound
+
 /-- Continuity of $\theta_d$ on $[t_0, \infty)$ for every $t_0 > 0$. -/
 theorem continuousOn_gaussianTheta (d : ℕ) {t₀ : ℝ} (ht₀ : 0 < t₀) :
     ContinuousOn (gaussianTheta d) (Ici t₀) :=
   ContinuousOn.congr ((continuousOn_gaussianTheta1D ht₀).pow d)
     (fun _ ht ↦ gaussianTheta_eq_pow d (lt_of_lt_of_le ht₀ ht))
+
 /-- Canonical inclusion $\mathbb{Z}^d \hookrightarrow \mathbb{R}^d$ of the integer lattice. -/
 def embedLattice {d : ℕ} (ξ : Fin d → ℤ) : Fin d → ℝ := fun i ↦ (ξ i : ℝ)
+
 @[scoped simp] theorem embedLattice_apply {d : ℕ} (ξ : Fin d → ℤ) (i : Fin d) :
     embedLattice ξ i = (ξ i : ℝ) := rfl
+
 /-- Gaussian-Schwartz majorization on $H \times \mathbb{R}^d$. -/
 def IsGaussianMajorized {H : Type*} {d : ℕ} (hNorm : H → ℝ) (C_Φ : ℝ) (B : ℕ)
     (Φ : H → (Fin d → ℝ) → ℂ) : Prop :=
   0 ≤ C_Φ ∧ (∀ h : H, 0 ≤ hNorm h) ∧
     ∀ (h : H) (x : Fin d → ℝ),
       ‖Φ h x‖ ≤ C_Φ * (1 + hNorm h) ^ B * Real.exp (-Real.pi * ∑ i : Fin d, (x i) ^ 2)
+
 /-- Direct Weil-scaled lattice summand $a^{m_0} \Phi(h, a \xi)$. -/
 def weilDirectTerm {H : Type*} {d : ℕ} (m₀ : ℕ) (Φ : H → (Fin d → ℝ) → ℂ)
     (a : ℝ) (h : H) (ξ : Fin d → ℤ) : ℂ := (a : ℂ) ^ m₀ * Φ h (a • embedLattice ξ)
+
 /-- Direct Weil-scaled unitary lattice theta series $\Theta_\Phi^{\mathrm{dir}}(a, h)$. -/
 def unitaryThetaSeries {H : Type*} {d : ℕ} (m₀ : ℕ) (Φ : H → (Fin d → ℝ) → ℂ)
     (a : ℝ) (h : H) : ℂ := ∑' ξ : Fin d → ℤ, weilDirectTerm m₀ Φ a h ξ
+
 /-- Dual Weil-scaled lattice summand $a^{m_0} \Phi(h, a^{-1} \xi)$. -/
 def weilDualTerm {H : Type*} {d : ℕ} (m₀ : ℕ) (Φ : H → (Fin d → ℝ) → ℂ)
     (a : ℝ) (h : H) (ξ : Fin d → ℤ) : ℂ := (a : ℂ) ^ m₀ * Φ h (a⁻¹ • embedLattice ξ)
+
 /-- Dual Weil-scaled unitary lattice theta series $\Theta_\Phi^{\mathrm{dual}}(a, h)$. -/
 def dualUnitaryThetaSeries {H : Type*} {d : ℕ} (m₀ : ℕ) (Φ : H → (Fin d → ℝ) → ℂ)
     (a : ℝ) (h : H) : ℂ := ∑' ξ : Fin d → ℤ, weilDualTerm m₀ Φ a h ξ
+
 private lemma gaussianTerm_antitone {d : ℕ} {s t : ℝ} (hst : s ≤ t) (ξ : Fin d → ℤ) :
     gaussianTerm d t ξ ≤ gaussianTerm d s ξ := by
   rw [gaussianTerm_eq_prod, gaussianTerm_eq_prod]
   exact Finset.prod_le_prod₀ (fun i _ ↦ gaussianTerm1D_nonneg t (ξ i))
     (fun i _ ↦ gaussianTerm1D_antitone hst (ξ i))
+
 private lemma norm_scaledWeil_le {H : Type*} {d : ℕ} {hNorm : H → ℝ} {C_Φ : ℝ} {B : ℕ}
     {Φ : H → (Fin d → ℝ) → ℂ} (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {a : ℝ} (ha : 0 ≤ a) (s : ℝ) (h : H) (ξ : Fin d → ℤ) :
@@ -248,12 +282,14 @@ private lemma norm_scaledWeil_le {H : Type*} {d : ℕ} {hNorm : H → ℝ} {C_Φ
   rw [hsum, ← mul_assoc] at hb
   change ‖Φ h (s • embedLattice ξ)‖ ≤ C_Φ * (1 + hNorm h) ^ B * gaussianTerm d (s ^ 2) ξ at hb
   linarith [mul_le_mul_of_nonneg_left hb (pow_nonneg ha m₀)]
+
 private lemma summable_scaledWeil {H : Type*} {d : ℕ} {hNorm : H → ℝ} {C_Φ : ℝ} {B : ℕ}
     {Φ : H → (Fin d → ℝ) → ℂ} (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {a s : ℝ} (ha : 0 ≤ a) (hs : 0 < s ^ 2) (h : H) :
     Summable (fun ξ : Fin d → ℤ ↦ (a : ℂ) ^ m₀ * Φ h (s • embedLattice ξ)) :=
   Summable.of_norm_bounded ((summable_gaussianTerm d hs).mul_left _)
     (fun ξ ↦ norm_scaledWeil_le hΦ m₀ ha s h ξ)
+
 private lemma tsum_norm_scaledWeil_le {H : Type*} {d : ℕ} {hNorm : H → ℝ} {C_Φ : ℝ} {B : ℕ}
     {Φ : H → (Fin d → ℝ) → ℂ} (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {a s : ℝ} (ha : 0 ≤ a) (hs : 0 < s ^ 2) (h : H) :
@@ -270,6 +306,7 @@ private lemma tsum_norm_scaledWeil_le {H : Type*} {d : ℕ} {hNorm : H → ℝ} 
       rw [tsum_mul_left, gaussianTheta]
     _ ≤ C_Φ * (1 + hNorm h) ^ B * a ^ m₀ * (1 + 2 / (Real.pi * s ^ 2)) ^ d :=
       mul_le_mul_of_nonneg_left (gaussianTheta_le_rallis_bound d hs) hCnn
+
 private lemma dual_poly_factor_le (d m₀ : ℕ) {a : ℝ} (ha : 0 < a) :
     a ^ m₀ * (1 + 2 * a ^ 2 / Real.pi) ^ d ≤
       (1 + 2 / Real.pi) ^ d * (1 + a) ^ (m₀ + 2 * d) := by
@@ -287,6 +324,7 @@ private lemma dual_poly_factor_le (d m₀ : ℕ) {a : ℝ} (ha : 0 < a) :
     _ = (1 + 2 / Real.pi) ^ d * (1 + a) ^ (m₀ + 2 * d) := by
       rw [pow_add]
       ring
+
 private lemma one_add_pow_le_ray {t₀ a : ℝ} (ht₀ : 0 < t₀) (ha : t₀ ≤ a) (k : ℕ) :
     (1 + a) ^ k ≤ (t₀⁻¹ + 1) ^ k * a ^ k := by
   rw [← mul_pow]
@@ -294,6 +332,7 @@ private lemma one_add_pow_le_ray {t₀ a : ℝ} (ht₀ : 0 < t₀) (ha : t₀ �
     rw [← inv_mul_cancel₀ ht₀.ne']
     exact mul_le_mul_of_nonneg_left ha (inv_nonneg.mpr ht₀.le)
   exact pow_le_pow_left₀ (by linarith [lt_of_lt_of_le ht₀ ha]) (by linarith) k
+
 private lemma continuousOn_scaledWeilSeries {H : Type*} {d : ℕ} {hNorm : H → ℝ} {C_Φ : ℝ}
     {B : ℕ} {Φ : H → (Fin d → ℝ) → ℂ} (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {t₀ : ℝ} (ht₀ : 0 < t₀) (s : ℝ → ℝ)
@@ -335,16 +374,19 @@ theorem norm_weilDirectTerm_le (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {a : ℝ} (ha : 0 ≤ a) (h : H) (ξ : Fin d → ℤ) : ‖weilDirectTerm m₀ Φ a h ξ‖ ≤
       C_Φ * (1 + hNorm h) ^ B * a ^ m₀ * gaussianTerm d (a ^ 2) ξ :=
   norm_scaledWeil_le hΦ m₀ ha a h ξ
+
 /-- Summability of the direct Weil-scaled lattice series for every $a > 0$ and $h \in H$. -/
 theorem summable_weilDirectTerm (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {a : ℝ} (ha : 0 < a) (h : H) : Summable (weilDirectTerm m₀ Φ a h) :=
   summable_scaledWeil hΦ m₀ ha.le (pow_pos ha 2) h
+
 /-- Exact Rallis bound on the direct Weil-scaled theta series for $a > 0$. -/
 theorem norm_unitaryThetaSeries_le_rallis (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {a : ℝ} (ha : 0 < a) (h : H) : ‖unitaryThetaSeries m₀ Φ a h‖ ≤
       C_Φ * (1 + hNorm h) ^ B * a ^ m₀ * (1 + 2 / (Real.pi * a ^ 2)) ^ d :=
   le_trans (norm_tsum_le_tsum_norm (summable_weilDirectTerm hΦ m₀ ha h).norm)
     (tsum_norm_scaledWeil_le hΦ m₀ ha.le (pow_pos ha 2) h)
+
 /-- Uniform polynomial moderate growth of `unitaryThetaSeries` on $[t_0, \infty)$ ($t_0 > 0$). -/
 theorem norm_unitaryThetaSeries_le_poly (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {t₀ : ℝ} (ht₀ : 0 < t₀) (a : ℝ) (ha : t₀ ≤ a) (h : H) :
@@ -362,15 +404,18 @@ theorem norm_unitaryThetaSeries_le_poly (hΦ : IsGaussianMajorized hNorm C_Φ B 
       (pow_le_pow_left₀ (by positivity) (by linarith) d)
       (by positivity) (pow_nonneg (by linarith) m₀)
   linarith [norm_unitaryThetaSeries_le_rallis hΦ m₀ hapos h, mul_le_mul_of_nonneg_left hmul1 hC1]
+
 /-- Pointwise Gaussian majorant for each dual Weil-scaled lattice summand ($a > 0$). -/
 theorem norm_weilDualTerm_le (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {a : ℝ} (ha : 0 < a) (h : H) (ξ : Fin d → ℤ) : ‖weilDualTerm m₀ Φ a h ξ‖ ≤
       C_Φ * (1 + hNorm h) ^ B * a ^ m₀ * gaussianTerm d (a⁻¹ ^ 2) ξ :=
   norm_scaledWeil_le hΦ m₀ ha.le a⁻¹ h ξ
+
 /-- Summability of the dual Weil-scaled lattice series for every $a > 0$ and $h \in H$. -/
 theorem summable_weilDualTerm (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {a : ℝ} (ha : 0 < a) (h : H) : Summable (weilDualTerm m₀ Φ a h) :=
   summable_scaledWeil hΦ m₀ ha.le (pow_pos (inv_pos.mpr ha) 2) h
+
 private lemma tsum_norm_weilDualTerm_le_rallis (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {a : ℝ} (ha : 0 < a) (h : H) : (∑' ξ : Fin d → ℤ, ‖weilDualTerm m₀ Φ a h ξ‖) ≤
       C_Φ * (1 + hNorm h) ^ B * a ^ m₀ * (1 + 2 * a ^ 2 / Real.pi) ^ d := by
@@ -378,12 +423,14 @@ private lemma tsum_norm_weilDualTerm_le_rallis (hΦ : IsGaussianMajorized hNorm 
   have hrew : 2 / (Real.pi * a⁻¹ ^ 2) = 2 * a ^ 2 / Real.pi := by
     field_simp [Real.pi_pos.ne', ha.ne']
   rwa [hrew] at hb
+
 /-- Exact Rallis bound on the dual Weil-scaled theta series for $a > 0$. -/
 theorem norm_dualUnitaryThetaSeries_le_rallis (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {a : ℝ} (ha : 0 < a) (h : H) : ‖dualUnitaryThetaSeries m₀ Φ a h‖ ≤
       C_Φ * (1 + hNorm h) ^ B * a ^ m₀ * (1 + 2 * a ^ 2 / Real.pi) ^ d :=
   le_trans (norm_tsum_le_tsum_norm (summable_weilDualTerm hΦ m₀ ha h).norm)
     (tsum_norm_weilDualTerm_le_rallis hΦ m₀ ha h)
+
 /-- Polynomial moderate-growth bound of degree $m_0 + 2 d$ for `dualUnitaryThetaSeries` on
 $(0, \infty)$. -/
 theorem norm_dualUnitaryThetaSeries_le_poly (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
@@ -393,6 +440,7 @@ theorem norm_dualUnitaryThetaSeries_le_poly (hΦ : IsGaussianMajorized hNorm C_�
     mul_nonneg hΦ.1 (pow_nonneg (by linarith [hΦ.2.1 h]) B)
   linarith [norm_dualUnitaryThetaSeries_le_rallis hΦ m₀ ha h,
     mul_le_mul_of_nonneg_left (dual_poly_factor_le d m₀ ha) hC1]
+
 /-- Continuity of $a \mapsto \Theta_\Phi^{\mathrm{dir}}(a, h)$ on $[t_0, \infty)$ ($t_0 > 0$). -/
 theorem continuousOn_unitaryThetaSeries (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {t₀ : ℝ} (ht₀ : 0 < t₀) (h : H) (hcont : Continuous (Φ h)) :
@@ -400,6 +448,7 @@ theorem continuousOn_unitaryThetaSeries (hΦ : IsGaussianMajorized hNorm C_Φ B 
   continuousOn_scaledWeilSeries hΦ m₀ ht₀ id (fun _ _ ↦ continuousOn_id)
     (fun _ ↦ t₀ ^ 2) (fun _ _ ↦ pow_pos ht₀ 2)
     (fun _ _ _ haS ↦ pow_le_pow_left₀ ht₀.le haS.1 2) h hcont
+
 /-- Continuity of $a \mapsto \Theta_\Phi^{\mathrm{dual}}(a, h)$ on $[t_0, \infty)$ ($t_0 > 0$). -/
 theorem continuousOn_dualUnitaryThetaSeries (hΦ : IsGaussianMajorized hNorm C_Φ B Φ)
     (m₀ : ℕ) {t₀ : ℝ} (ht₀ : 0 < t₀) (h : H) (hcont : Continuous (Φ h)) :
@@ -416,6 +465,7 @@ end WeilSeries
 def splitDualThetaSeries {H : Type*} {r d : ℕ} (m₀ : Fin r → ℕ)
     (Φ : Fin r → H → (Fin d → ℝ) → ℂ) (a : Fin r → ℝ) (h : H) : ℂ :=
   ∏ i : Fin r, dualUnitaryThetaSeries (m₀ i) (Φ i) (a i) h
+
 /-- Polynomial moderate growth of `splitDualThetaSeries` on positive Levi cones $(0, \infty)^r$. -/
 theorem norm_splitDualThetaSeries_le_poly {H : Type*} {r d : ℕ} {hNorm : H → ℝ}
     {C_Φ : ℝ} {B : ℕ} (m₀ : Fin r → ℕ) {Φ : Fin r → H → (Fin d → ℝ) → ℂ}
@@ -447,11 +497,13 @@ variable {X H : Type*} [MeasurableSpace X]
 anisotropic (finite-measure) automorphic quotient $(X, \mu)$. -/
 def thetaLiftAnisotropic (μ : Measure X) (φ : X → ℂ) (Θ : X → H → ℂ) (h : H) : ℂ :=
   ∫ x, φ x * star (Θ x h) ∂μ
+
 /-- Banach-space-valued global theta lift $\int_X \varphi(x) \cdot \Theta(x, h) \, d\mu(x)$ on an
 anisotropic automorphic quotient $(X, \mu)$. -/
 def vecThetaLiftAnisotropic {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (μ : Measure X) (φ : X → ℂ) (Θ : X → H → E) (h : H) : E :=
   ∫ x, φ x • Θ x h ∂μ
+
 /-- Bochner integrability of a bounded measurable automorphic form paired against a
 polynomial-in-$h$ bounded vector theta kernel on a finite-measure space $(X, \mu)$. -/
 theorem integrable_anisotropic_smul_of_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -465,6 +517,7 @@ theorem integrable_anisotropic_smul_of_bound {E : Type*} [NormedAddCommGroup E] 
     (hφ_meas.smul hΘ_meas) (Filter.Eventually.of_forall (fun x ↦ by
       rw [norm_smul]
       exact mul_le_mul (hφ_bd x) (hΘ_bd x) (norm_nonneg _) hCφ))
+
 /-- Bochner integrability of the scalar anisotropic theta-lift integrand under $L^\infty$ bounds. -/
 theorem integrable_anisotropic_mul_star_of_bound (μ : Measure X) [IsFiniteMeasure μ]
     {φ : X → ℂ} {Θ : X → H → ℂ} {hNorm : H → ℝ} {C_φ C_Θ : ℝ} {B : ℕ} (hCφ : 0 ≤ C_φ)
@@ -474,6 +527,7 @@ theorem integrable_anisotropic_mul_star_of_bound (μ : Measure X) [IsFiniteMeasu
     Integrable (fun x : X ↦ φ x * star (Θ x h)) μ :=
   integrable_anisotropic_smul_of_bound (E := ℂ) (Θ := fun x h' ↦ star (Θ x h')) μ
     hCφ hφ_meas hφ_bd h hΘ_meas.star (fun x ↦ by simpa only [norm_star] using hΘ_bd x)
+
 /-- Explicit polynomial-growth $L^1$ norm bound on `vecThetaLiftAnisotropic`. -/
 theorem norm_vecThetaLiftAnisotropic_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (μ : Measure X) [IsFiniteMeasure μ] {φ : X → ℂ} {Θ : X → H → E}
@@ -485,6 +539,7 @@ theorem norm_vecThetaLiftAnisotropic_le {E : Type*} [NormedAddCommGroup E] [Norm
     (C := C_φ * (C_Θ * (1 + hNorm h) ^ B)) (Filter.Eventually.of_forall (fun x ↦ by
       rw [norm_smul]
       exact mul_le_mul (hφ_bd x) (hΘ_bd x) (norm_nonneg _) hCφ))]
+
 /-- Explicit polynomial-growth $L^1$ norm bound on `thetaLiftAnisotropic`. -/
 theorem norm_thetaLiftAnisotropic_le (μ : Measure X) [IsFiniteMeasure μ]
     {φ : X → ℂ} {Θ : X → H → ℂ} {hNorm : H → ℝ} {C_φ C_Θ : ℝ} {B : ℕ}
@@ -503,6 +558,7 @@ theorem integrable_anisotropic_mul_star_of_continuous {X H : Type*} [Topological
     (hφ : Continuous φ) (h : H) (hΘ : Continuous (fun x : X ↦ Θ x h)) :
     Integrable (fun x : X ↦ φ x * star (Θ x h)) μ :=
   (hφ.mul hΘ.star).integrable_of_compactSpace
+
 /-- Continuity of `thetaLiftAnisotropic` when $X$ is compact, $\varphi$ is continuous, and $\Theta$
 is jointly continuous on $X \times H$. -/
 theorem continuous_thetaLiftAnisotropic {X H : Type*} [TopologicalSpace X] [CompactSpace X]
@@ -514,30 +570,39 @@ theorem continuous_thetaLiftAnisotropic {X H : Type*} [TopologicalSpace X] [Comp
     ⟨fun p ↦ φ p.2 * star (Θ p.2 p.1),
       (hφ.comp continuous_snd).mul (hΘ.comp (continuous_snd.prodMk continuous_fst)).star⟩
   exact TauCeti.continuous_integral_continuousMap.comp F.curry.continuous
+
 /-- Split-corank $r$ Siegel chamber cone $\mathcal{A}_{t_0}^r = [t_0, \infty)^r$. -/
 def siegelCone (r : ℕ) (t₀ : ℝ) : Set (Fin r → ℝ) := Set.univ.pi (fun _ : Fin r ↦ Ici t₀)
+
 @[scoped simp] theorem mem_siegelCone {r : ℕ} {t₀ : ℝ} {a : Fin r → ℝ} :
     a ∈ siegelCone r t₀ ↔ ∀ i : Fin r, t₀ ≤ a i := by
   simp only [siegelCone, mem_univ_pi, mem_Ici]
+
 /-- Measurability of the closed Siegel chamber cone $[t_0, \infty)^r$. -/
 theorem measurableSet_siegelCone (r : ℕ) (t₀ : ℝ) : MeasurableSet (siegelCone r t₀) :=
   MeasurableSet.univ_pi (fun _ ↦ measurableSet_Ici)
+
 /-- Restricted Lebesgue product measure on the split-corank $r$ Siegel cone $[t_0, \infty)^r$. -/
 def siegelConeMeasure (r : ℕ) (t₀ : ℝ) : Measure (Fin r → ℝ) :=
   (Measure.pi (fun _ : Fin r ↦ (volume : Measure ℝ))).restrict (siegelCone r t₀)
+
 /-- Identification of `siegelConeMeasure` with the product of restricted ray measures. -/
 theorem siegelConeMeasure_eq_pi (r : ℕ) (t₀ : ℝ) : siegelConeMeasure r t₀ =
       Measure.pi (fun _ : Fin r ↦ (volume : Measure ℝ).restrict (Ici t₀)) :=
   Measure.restrict_pi_pi (μ := fun _ : Fin r ↦ (volume : Measure ℝ)) (fun _ : Fin r ↦ Ici t₀)
+
 /-- Product Siegel reduction-domain measure $\mu_K \otimes \mathrm{vol}|_{[t_0, \infty)^r}$. -/
 def siegelMeasure {K : Type*} [MeasurableSpace K] (μK : Measure K) (r : ℕ) (t₀ : ℝ) :
     Measure (K × (Fin r → ℝ)) := μK.prod (siegelConeMeasure r t₀)
+
 /-- Parabolic Haar modulus weight $\delta_P^{-1}(a) = \prod_{i=1}^r a_i^{\rho_i}$. -/
 def haarModulus {r : ℕ} (ρ : Fin r → ℤ) (a : Fin r → ℝ) : ℝ := ∏ i : Fin r, (a i) ^ (ρ i)
+
 /-- Pareto tail integrability on $[t_0, \infty)$ ($t_0 > 0$) for any real exponent $p > 1$. -/
 theorem integrableOn_rpow_neg_Ici {t₀ p : ℝ} (ht₀ : 0 < t₀) (hp : 1 < p) :
     IntegrableOn (fun a : ℝ ↦ a ^ (-p)) (Ici t₀) volume :=
   (integrableOn_Ioi_rpow_of_lt (by linarith : -p < -1) ht₀).congr_set_ae Ioi_ae_eq_Ici.symm
+
 /-- Closed-form Pareto tail integral $\int_{t_0}^\infty a^{-p} \, da = \frac{t_0^{1-p}}{p - 1}$
 for $t_0 > 0$ and $p > 1$. -/
 theorem integral_rpow_neg_Ici {t₀ p : ℝ} (ht₀ : 0 < t₀) (hp : 1 < p) :
@@ -548,10 +613,12 @@ theorem integral_rpow_neg_Ici {t₀ p : ℝ} (ht₀ : 0 < t₀) (hp : 1 < p) :
   have h2 : 1 - p = -p + 1 := by ring
   rw [h2, h1]
   field_simp [(by linarith : p - 1 ≠ 0)]
+
 private lemma integrableOn_zpow_neg_two_Ici {t₀ : ℝ} (ht₀ : 0 < t₀) :
     IntegrableOn (fun a : ℝ ↦ a ^ (-2 : ℤ)) (Ici t₀) volume :=
   (integrableOn_rpow_neg_Ici ht₀ (by norm_num : (1 : ℝ) < 2)).congr_fun
     (fun _ _ ↦ by norm_cast) measurableSet_Ici
+
 private lemma integral_zpow_neg_two_Ici {t₀ : ℝ} (ht₀ : 0 < t₀) :
     ∫ a : ℝ in Ici t₀, a ^ (-2 : ℤ) = t₀⁻¹ := by
   rw [setIntegral_congr_fun measurableSet_Ici (fun _ _ ↦ (by norm_cast : _ = _ ^ (-(2 : ℝ)))),
@@ -559,12 +626,14 @@ private lemma integral_zpow_neg_two_Ici {t₀ : ℝ} (ht₀ : 0 < t₀) :
   have hexp : (1 : ℝ) - 2 = ((-1 : ℤ) : ℝ) := by norm_num
   rw [hexp, Real.rpow_intCast, zpow_neg_one]
   ring
+
 /-- Split-corank $r$ Pareto integrability of $\prod_{i=1}^r a_i^{-2}$ on $[t_0, \infty)^r$. -/
 theorem integrable_prod_zpow_neg_two_siegelCone (r : ℕ) {t₀ : ℝ} (ht₀ : 0 < t₀) :
     Integrable (fun a : Fin r → ℝ ↦ ∏ i : Fin r, (a i) ^ (-2 : ℤ))
       (siegelConeMeasure r t₀) := by
   rw [siegelConeMeasure_eq_pi]
   exact MeasureTheory.Integrable.fintype_prod (fun _ ↦ integrableOn_zpow_neg_two_Ici ht₀)
+
 /-- Split-corank $r$ Pareto integral $\int_{[t_0, \infty)^r} \prod_i a_i^{-2} \, da = t_0^{-r}$. -/
 theorem integral_prod_zpow_neg_two_siegelCone (r : ℕ) {t₀ : ℝ} (ht₀ : 0 < t₀) :
     ∫ a : Fin r → ℝ, (∏ i : Fin r, (a i) ^ (-2 : ℤ)) ∂(siegelConeMeasure r t₀) =
@@ -572,6 +641,7 @@ theorem integral_prod_zpow_neg_two_siegelCone (r : ℕ) {t₀ : ℝ} (ht₀ : 0 
   rw [siegelConeMeasure_eq_pi,
     MeasureTheory.integral_fintype_prod_eq_pow (ι := Fin r) (fun x : ℝ ↦ x ^ (-2 : ℤ)),
     Fintype.card_fin, integral_zpow_neg_two_Ici ht₀]
+
 private lemma zpow_le_cutoff_mul_neg_two {t₀ a : ℝ} (ht₀ : 0 < t₀) (ha : t₀ ≤ a)
     {k : ℤ} (hk : k ≤ -2) : a ^ k ≤ t₀ ^ (k + 2) * a ^ (-2 : ℤ) := by
   have hapos : 0 < a := lt_of_lt_of_le ht₀ ha
@@ -587,6 +657,7 @@ private lemma zpow_le_cutoff_mul_neg_two {t₀ a : ℝ} (ht₀ : 0 < t₀) (ha :
     _ ≤ t₀ ^ (-(m : ℤ)) * a ^ (-2 : ℤ) :=
       mul_le_mul_of_nonneg_right hzpow_m (zpow_nonneg hapos.le (-2))
     _ = t₀ ^ (k + 2) * a ^ (-2 : ℤ) := by rw [hm_eq]
+
 /-- Moderate growth of a Banach-space-valued theta kernel on $K \times [t_0, \infty)^r$ (Borel and
 Jacquet 1979, Section 4.2, and Rallis 1984, Section I). -/
 def IsThetaModerateGrowth {K H E : Type*} [MeasurableSpace K] [NormedAddCommGroup E]
@@ -597,6 +668,7 @@ def IsThetaModerateGrowth {K H E : Type*} [MeasurableSpace K] [NormedAddCommGrou
       (fun p : K × (Fin r → ℝ) ↦ Θ p.1 p.2 h) (siegelMeasure μK r t₀)) ∧
     ∀ (k : K) (a : Fin r → ℝ) (h : H), a ∈ siegelCone r t₀ →
       ‖Θ k a h‖ ≤ C_Θ * (1 + hNorm h) ^ B * ∏ i : Fin r, (a i) ^ (α i)
+
 /-- Every split-corank dual Weil theta series attached to continuous Gaussian-majorized test
 functions $\Phi_i$ satisfies `IsThetaModerateGrowth` on $K \times [t_0, \infty)^r$ ($t_0 > 0$). -/
 theorem isThetaModerateGrowth_splitDualThetaSeries {K H : Type*} [MeasurableSpace K]
@@ -631,6 +703,7 @@ theorem isThetaModerateGrowth_splitDualThetaSeries {K H : Type*} [MeasurableSpac
         (pow_nonneg (by linarith [hhN h]) (r * B))
     linarith [norm_splitDualThetaSeries_le_poly m₀ hΦ hapos h,
       mul_le_mul_of_nonneg_left hprod_le hK_nn]
+
 /-- Rapid polynomial cuspidal decay of an automorphic cusp form on $K \times [t_0, \infty)^r$
 (Borel and Jacquet 1979, Section 4.4). -/
 def IsSiegelRapidDecay {K : Type*} [MeasurableSpace K] {r : ℕ} (t₀ : ℝ)
@@ -639,9 +712,11 @@ def IsSiegelRapidDecay {K : Type*} [MeasurableSpace K] {r : ℕ} (t₀ : ℝ)
     ∀ M : ℕ, ∃ C_M : ℝ, 0 ≤ C_M ∧
       ∀ (k : K) (a : Fin r → ℝ), a ∈ siegelCone r t₀ →
         ‖φ k a‖ ≤ C_M * ∏ i : Fin r, (a i) ^ (-(M : ℤ))
+
 /-- Canonical Siegel cutoff exponent $M(\alpha, \rho) = 2 + \sum_{i=1}^r (\alpha_i + \rho_i^+)$. -/
 def siegelCutoffExponent {r : ℕ} (α : Fin r → ℕ) (ρ : Fin r → ℤ) : ℕ :=
   (∑ i : Fin r, (α i + (ρ i).toNat)) + 2
+
 private lemma exp_sum_le_neg_two {r : ℕ} (α : Fin r → ℕ) (ρ : Fin r → ℤ) (i : Fin r) :
     -(siegelCutoffExponent α ρ : ℤ) + (α i : ℤ) + ρ i ≤ -2 := by
   have hterm : α i + (ρ i).toNat ≤ ∑ j : Fin r, (α j + (ρ j).toNat) :=
@@ -649,6 +724,7 @@ private lemma exp_sum_le_neg_two {r : ℕ} (α : Fin r → ℕ) (ρ : Fin r → 
       (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)
   unfold siegelCutoffExponent
   omega
+
 private lemma prod_siegel_majorant_bound {r : ℕ} {t₀ : ℝ} (ht₀ : 0 < t₀)
     (α : Fin r → ℕ) (ρ : Fin r → ℤ) {a : Fin r → ℝ} (ha : a ∈ siegelCone r t₀) :
     (∏ i : Fin r, (a i) ^ (-(siegelCutoffExponent α ρ : ℤ))) *
@@ -662,16 +738,19 @@ private lemma prod_siegel_majorant_bound {r : ℕ} {t₀ : ℝ} (ht₀ : 0 < t�
     (pow_nonneg (hapos i).le _)) (zpow_nonneg (hapos i).le _)) (fun i _ ↦ ?_)
   rw [← zpow_natCast (a i) (α i), ← zpow_add₀ (hapos i).ne', ← zpow_add₀ (hapos i).ne']
   exact zpow_le_cutoff_mul_neg_two ht₀ (mem_siegelCone.mp ha i) (exp_sum_le_neg_two α ρ i)
+
 private lemma aemeasurable_haarModulus {K : Type*} [MeasurableSpace K] (μK : Measure K)
     {r : ℕ} (t₀ : ℝ) (ρ : Fin r → ℤ) :
     AEStronglyMeasurable (fun p : K × (Fin r → ℝ) ↦ (haarModulus ρ p.2 : ℂ))
       (siegelMeasure μK r t₀) :=
   (Complex.continuous_ofReal.measurable.comp (Finset.measurable_prod Finset.univ
     (fun i _ ↦ ((measurable_pi_apply i).comp measurable_snd).pow_const (ρ i)))).aestronglyMeasurable
+
 private lemma ae_mem_siegelCone {K : Type*} [MeasurableSpace K] (μK : Measure K)
     (r : ℕ) (t₀ : ℝ) : ∀ᵐ p : K × (Fin r → ℝ) ∂(siegelMeasure μK r t₀), p.2 ∈ siegelCone r t₀ :=
   MeasureTheory.QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_snd
     (ae_restrict_mem (measurableSet_siegelCone r t₀))
+
 private lemma pointwise_siegel_cutoff_bound {r : ℕ} {t₀ : ℝ} (ht₀ : 0 < t₀)
     {C_M C_Θ B_val : ℝ} (hCM : 0 ≤ C_M) (hCΘ : 0 ≤ C_Θ) (hB : 0 ≤ B_val)
     (α : Fin r → ℕ) (ρ : Fin r → ℤ) {φ_norm Θ_norm : ℝ} (hΘ_nn : 0 ≤ Θ_norm)
@@ -689,6 +768,7 @@ private lemma pointwise_siegel_cutoff_bound {r : ℕ} {t₀ : ℝ} (ht₀ : 0 < 
   have h2 := mul_le_mul_of_nonneg_left (prod_siegel_majorant_bound ht₀ α ρ ha)
     (mul_nonneg (mul_nonneg hCM hCΘ) hB)
   linarith
+
 /-- Bochner integrability of a rapidly decaying cusp form $\varphi$ paired against a
 moderate-growth Banach-space-valued theta kernel $\Theta$ and parabolic Haar modulus on
 $K \times [t_0, \infty)^r$. -/
@@ -734,6 +814,7 @@ theorem integrable_cuspForm_mul_thetaKernel_siegel (μK : Measure K) [IsFiniteMe
     (Filter.Eventually.of_forall (fun _ ↦ ?_))
   simp only [smul_eq_mul]
   ring
+
 /-- `IntegrableOn` formulation of `integrable_cuspForm_mul_thetaKernel_siegel` on
 $K \times [t_0, \infty)^r \subseteq K \times \mathbb{R}^r$. -/
 theorem integrableOn_cuspForm_mul_thetaKernel_siegel (μK : Measure K) [IsFiniteMeasure μK]
@@ -746,10 +827,12 @@ theorem integrableOn_cuspForm_mul_thetaKernel_siegel (μK : Measure K) [IsFinite
       (μK.prod (Measure.pi (fun _ : Fin r ↦ (volume : Measure ℝ)))) := by
   rw [IntegrableOn, ← Measure.prod_restrict, Measure.restrict_univ]
   exact integrable_cuspForm_mul_thetaKernel_siegel μK ht₀ ρ hφ hΘ h
+
 /-- Scalar Siegel-domain Bochner theta lift $\mathcal{I}_\Theta(\varphi)(h)$. -/
 def thetaLiftSiegel (μK : Measure K) {r : ℕ} (t₀ : ℝ) (ρ : Fin r → ℤ)
     (φ : K → (Fin r → ℝ) → ℂ) (Θ : K → (Fin r → ℝ) → H → ℂ) (h : H) : ℂ :=
   ∫ p, φ p.1 p.2 * star (Θ p.1 p.2 h) * (haarModulus ρ p.2 : ℂ) ∂(siegelMeasure μK r t₀)
+
 /-- Explicit closed-form polynomial bound in $h$ on `thetaLiftSiegel` from a cuspidal bound at
 the canonical cutoff exponent `siegelCutoffExponent α ρ`. -/
 theorem norm_thetaLiftSiegel_le (μK : Measure K) [IsFiniteMeasure μK]
@@ -788,6 +871,7 @@ theorem norm_thetaLiftSiegel_le (μK : Measure K) [IsFiniteMeasure μK]
     _ = C_M * C_Θ * K_t0 * μK.real univ * (t₀⁻¹) ^ r * (1 + hNorm h) ^ B := by
       dsimp only [B_const]
       ring
+
 /-- Polynomial moderate growth in $h$ of `thetaLiftSiegel`. -/
 theorem exists_poly_bound_thetaLiftSiegel (μK : Measure K) [IsFiniteMeasure μK]
     {r : ℕ} {t₀ : ℝ} (ht₀ : 0 < t₀) (ρ : Fin r → ℤ)
@@ -840,6 +924,7 @@ theorem integral_anisotropic_mul_theta_eq_tsum {X H : Type*} [MeasurableSpace X]
       simpa only [norm_norm] using hpt x ξ))
   simp_rw [← tsum_mul_left]
   exact (MeasureTheory.integral_tsum_of_summable_integral_norm hint hsum_int).symm
+
 /-- Dominated term-by-term interchange of a cuspidal Siegel-domain automorphic period and the
 dual Weil-scaled lattice theta series via Tonelli's theorem, Rallis moderate growth, and rapid
 cuspidal decay (Rallis 1984, Section II). -/
@@ -919,6 +1004,7 @@ theorem integral_cuspForm_mul_dualTheta_eq_tsum_siegel {K H : Type*} [Measurable
       dsimp only [F, dualUnitaryThetaSeries]
       rw [tsum_mul_right, tsum_mul_left])),
     MeasureTheory.integral_tsum hF_meas hfin]
+
 /-- Unitary Weil operator commutation on anisotropic finite-measure quotients. -/
 theorem weilOperator_vecThetaLiftAnisotropic_comm {X H E F : Type*} [MeasurableSpace X]
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
@@ -933,6 +1019,7 @@ theorem weilOperator_vecThetaLiftAnisotropic_comm {X H E F : Type*} [MeasurableS
   have hint := integrable_anisotropic_smul_of_bound μ hCφ hφ_meas hφ_bd h hΘ_meas hΘ_bd
   rw [vecThetaLiftAnisotropic, vecThetaLiftAnisotropic, ← W_op.integral_comp_comm hint]
   simp_rw [ContinuousLinearMap.map_smul]
+
 /-- Unitary Weil operator commutation on split-corank Siegel reduction domains. -/
 theorem weilOperator_vecThetaLiftSiegel_comm {K H E F : Type*} [MeasurableSpace K]
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
@@ -993,6 +1080,7 @@ theorem integrable_seesaw_siegel_anisotropic : Integrable (fun q : (K × (Fin r 
       (Finset.prod_nonneg (fun _ _ ↦ zpow_nonneg ht₀.le _)))
       (Finset.prod_nonneg (fun i _ ↦
         zpow_nonneg (lt_of_lt_of_le ht₀ (mem_siegelCone.mp hq i)).le _)))
+
 include ht₀ hφ hψ_meas hψ_bd hMH hhN_nn hhN_bd hCΘ hΘ_joint hΘ_bd in
 /-- Mixed cuspidal-anisotropic seesaw adjoint period identity via Fubini's theorem
 (Rallis 1984, Section II). -/
@@ -1102,6 +1190,7 @@ theorem integrable_seesaw_siegel_siegel : Integrable
       (Finset.prod_nonneg (fun i _ ↦
         zpow_nonneg (lt_of_lt_of_le ht₀G (mem_siegelCone.mp hqG i)).le _)))
   linarith
+
 include ht₀G ht₀H hφ hψ hΘ in
 /-- Split-split cuspidal seesaw adjoint period identity on a pair of split-corank Siegel reduction
 domains via Fubini's theorem (Rallis 1984, Section II). -/
@@ -1145,15 +1234,18 @@ end SplitSplitSeesaw
 /-- Standard archimedean Gaussian Schwartz function $\Phi_0(x) = \exp(-\pi \sum_i x_i^2)$. -/
 def standardGaussianSchwartz (d : ℕ) : Unit → (Fin d → ℝ) → ℂ :=
   fun _ x ↦ Complex.ofReal (Real.exp (-Real.pi * ∑ i : Fin d, (x i) ^ 2))
+
 /-- Ground verification that `standardGaussianSchwartz d` satisfies `IsGaussianMajorized`. -/
 theorem isGaussianMajorized_standardGaussianSchwartz (d : ℕ) :
     IsGaussianMajorized (fun _ : Unit ↦ 0) 1 0 (standardGaussianSchwartz d) :=
   ⟨zero_le_one, fun _ ↦ le_refl 0, fun _ _ ↦ by
     simp only [standardGaussianSchwartz, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le,
       pow_zero, one_mul, le_refl]⟩
+
 /-- Non-radial Hermite-modulated Schwartz function on $\mathbb{C} \times \mathbb{R}^d$. -/
 def hermiteModulatedSchwartz (d : ℕ) : ℂ → (Fin d → ℝ) → ℂ := fun h x ↦ (1 + h) * Complex.ofReal
     ((∑ i : Fin d, x i) * Real.exp (-2 * Real.pi * ∑ i : Fin d, (x i) ^ 2))
+
 /-- Ground verification that `hermiteModulatedSchwartz d` satisfies `IsGaussianMajorized`. -/
 theorem isGaussianMajorized_hermiteModulatedSchwartz (d : ℕ) :
     IsGaussianMajorized (fun h : ℂ ↦ ‖h‖) (d : ℝ) 1 (hermiteModulatedSchwartz d) := by
@@ -1185,9 +1277,11 @@ theorem isGaussianMajorized_hermiteModulatedSchwartz (d : ℕ) :
           -Real.pi * ∑ i : Fin d, (x i) ^ 2 := by ring
       rw [hexp]
       ring
+
 /-- Rank-$1$ dual Gaussian Weil theta kernel on $\mathrm{Unit} \times [1, \infty)$. -/
 def rankOneDualGaussianKernel : Unit → (Fin 1 → ℝ) → Unit → ℂ :=
   fun _ a h ↦ splitDualThetaSeries (fun _ ↦ 0) (fun _ ↦ standardGaussianSchwartz 1) a h
+
 /-- Ground verification of `IsThetaModerateGrowth` for `rankOneDualGaussianKernel`. -/
 theorem isThetaModerateGrowth_rankOneDualGaussianKernel :
     IsThetaModerateGrowth 1 (fun _ : Unit ↦ 0)
@@ -1199,10 +1293,12 @@ theorem isThetaModerateGrowth_rankOneDualGaussianKernel :
     (fun _ ↦ isGaussianMajorized_standardGaussianSchwartz 1) (fun _ _ ↦ ?_)
   unfold standardGaussianSchwartz
   fun_prop
+
 /-- Rank-$2$ Hermite-modulated dual Weil theta kernel on
 $\mathrm{UnitAddCircle} \times [1, \infty)^2$. -/
 def rankTwoModulatedThetaKernel : UnitAddCircle → (Fin 2 → ℝ) → ℂ → ℂ :=
   fun _ a h ↦ splitDualThetaSeries (fun _ ↦ 1) (fun _ ↦ hermiteModulatedSchwartz 1) a h
+
 /-- Ground verification of `IsThetaModerateGrowth` for `rankTwoModulatedThetaKernel`. -/
 theorem isThetaModerateGrowth_rankTwoModulatedThetaKernel :
     IsThetaModerateGrowth 1 (fun h : ℂ ↦ ‖h‖)
@@ -1217,6 +1313,7 @@ theorem isThetaModerateGrowth_rankTwoModulatedThetaKernel :
     (fun _ ↦ isGaussianMajorized_hermiteModulatedSchwartz 1) (fun _ _ ↦ ?_)
   unfold hermiteModulatedSchwartz
   fun_prop
+
 private lemma exp_neg_mul_le_zpow_neg {c u : ℝ} (hc : 0 < c) (hu : 0 < u) (M : ℕ) :
     Real.exp (-(c * u)) ≤ ((M + 1 : ℝ) / c) ^ M * u ^ (-(M : ℤ)) := by
   let x : ℝ := c * u / (M + 1 : ℝ)
@@ -1244,10 +1341,12 @@ private lemma exp_neg_mul_le_zpow_neg {c u : ℝ} (hc : 0 < c) (hu : 0 < u) (M :
   refine le_of_mul_le_mul_right ?_ (pow_pos hx_pos M)
   rw [mul_comm (Real.exp _) (x ^ M), hrew]
   exact hprod
+
 /-- Concrete split-rank-$1$ Fourier-Whittaker cusp form $\varphi_1(a) = \exp(-2\pi a_0)$ on
 $\mathrm{Unit} \times [1, \infty)$. -/
 def rankOneWhittakerCuspForm : Unit → (Fin 1 → ℝ) → ℂ :=
   fun _ a ↦ Complex.ofReal (Real.exp (-(2 * Real.pi * a 0)))
+
 /-- Ground verification of `IsSiegelRapidDecay` for `rankOneWhittakerCuspForm`. -/
 theorem isSiegelRapidDecay_rankOneWhittakerCuspForm :
     IsSiegelRapidDecay 1 Measure.count rankOneWhittakerCuspForm := by
@@ -1259,11 +1358,13 @@ theorem isSiegelRapidDecay_rankOneWhittakerCuspForm :
     Fin.prod_univ_one]
   exact exp_neg_mul_le_zpow_neg (mul_pos two_pos Real.pi_pos)
     (lt_of_lt_of_le zero_lt_one (mem_siegelCone.mp ha 0)) M
+
 /-- Concrete split-rank-$2$ cusp form with nontrivial $K$-type character on
 $\mathrm{UnitAddCircle} \times [1, \infty)^2$. -/
 def rankTwoKTypeCuspForm : UnitAddCircle → (Fin 2 → ℝ) → ℂ :=
   fun k a ↦ (AddCircle.toCircle k : ℂ) *
     Complex.ofReal (Real.exp (-(Real.pi * a 0)) * Real.exp (-(Real.pi * a 1)))
+
 /-- Ground verification of `IsSiegelRapidDecay` for `rankTwoKTypeCuspForm`. -/
 theorem isSiegelRapidDecay_rankTwoKTypeCuspForm :
     IsSiegelRapidDecay 1 (volume : Measure UnitAddCircle) rankTwoKTypeCuspForm := by
@@ -1279,9 +1380,11 @@ theorem isSiegelRapidDecay_rankTwoKTypeCuspForm :
   linarith [mul_le_mul (exp_neg_mul_le_zpow_neg Real.pi_pos ha0 M)
     (exp_neg_mul_le_zpow_neg Real.pi_pos ha1 M) (Real.exp_pos _).le
     (mul_nonneg (by positivity) (zpow_nonneg ha0.le _))]
+
 /-- Concrete rank-$(1, 1)$ bi-moderate dual-pair Gaussian theta kernel. -/
 def biGaussianThetaKernel11 : (Unit × (Fin 1 → ℝ)) → (Unit × (Fin 1 → ℝ)) → ℂ :=
   fun g h ↦ Complex.ofReal (gaussianTheta1D ((g.2 0)⁻¹ ^ 2) * gaussianTheta1D ((h.2 0)⁻¹ ^ 2))
+
 /-- Ground verification of `IsBiThetaModerateGrowth` for `biGaussianThetaKernel11`. -/
 theorem isBiThetaModerateGrowth_biGaussianThetaKernel11 :
     IsBiThetaModerateGrowth 1 1 ((1 + 2 / Real.pi) ^ 2 * 16) (fun _ ↦ 2) (fun _ ↦ 2)
@@ -1311,11 +1414,13 @@ theorem isBiThetaModerateGrowth_biGaussianThetaKernel11 :
       Fin.prod_univ_one, Fin.prod_univ_one]
     linarith [mul_le_mul (hray _ (mem_siegelCone.mp hg 0)) (hray _ (mem_siegelCone.mp hh 0))
       (gaussianTheta1D_nonneg _) (by positivity)]
+
 /-- Concrete rank-$(2, 1)$ $K$-equivariant polynomial bi-moderate theta kernel. -/
 def biModulatedThetaKernel21 :
     (UnitAddCircle × (Fin 2 → ℝ)) → (UnitAddCircle × (Fin 1 → ℝ)) → ℂ :=
   fun g h ↦ (AddCircle.toCircle (g.1 - h.1) : ℂ) *
     Complex.ofReal (g.2 0 * g.2 1 * (h.2 0) ^ 2)
+
 /-- Ground verification of `IsBiThetaModerateGrowth` for `biModulatedThetaKernel21`. -/
 theorem isBiThetaModerateGrowth_biModulatedThetaKernel21 :
     IsBiThetaModerateGrowth 1 1 1 (fun _ ↦ 1) (fun _ ↦ 2)
@@ -1333,6 +1438,7 @@ theorem isBiThetaModerateGrowth_biModulatedThetaKernel21 :
     Real.norm_of_nonneg (mul_nonneg (mul_nonneg hg0 hg1) (sq_nonneg _)),
     Fin.prod_univ_two, Fin.prod_univ_one]
   simp
+
 private lemma not_integrableOn_Ici_of_one_le {f : ℝ → ℝ}
     (hf : ∀ a ∈ Ici (1 : ℝ), 1 ≤ f a) : ¬ IntegrableOn f (Ici (1 : ℝ)) volume := by
   intro hint
@@ -1343,6 +1449,7 @@ private lemma not_integrableOn_Ici_of_one_le {f : ℝ → ℝ}
   have hlt_top : volume (Ici (1 : ℝ)) < ∞ :=
     ((integrableOn_const_iff (C := (1 : ℝ)) (by simp)).mp hconst).resolve_left (by simp)
   simp [Real.volume_Ici] at hlt_top
+
 /-- Sharpness counterexample: the non-cuspidal constant automorphic function $\varphi \equiv 1$
 paired against the positive Gaussian theta kernel $\theta_1(a)$ on $[1, \infty)$ is NOT Lebesgue
 integrable, showing that cuspidal decay is indispensable prior to regularization. -/
@@ -1350,6 +1457,7 @@ theorem not_integrable_constant_form_mul_theta_on_siegel :
     ¬ IntegrableOn (fun a : ℝ ↦ (1 : ℝ) * gaussianTheta1D a) (Ici (1 : ℝ)) volume :=
   not_integrableOn_Ici_of_one_le (fun a ha ↦ by
     simpa only [one_mul] using one_le_gaussianTheta1D (lt_of_lt_of_le zero_lt_one ha))
+
 /-- Sharpness counterexample under dual Lagrangian dilation: $\varphi \equiv 1$ paired against
 $\theta_1(a^{-2}) = \sum_{n \in \mathbb{Z}} \exp(-\pi a^{-2} n^2)$ is NOT integrable on
 $[1, \infty)$. -/
@@ -1358,6 +1466,7 @@ theorem not_integrable_constant_form_mul_dualTheta_on_siegel :
   not_integrableOn_Ici_of_one_le (fun a ha ↦ by
     simpa only [one_mul] using
       one_le_gaussianTheta1D (pow_pos (inv_pos.mpr (lt_of_lt_of_le zero_lt_one ha)) 2))
+
 /-- Critical-exponent sharpness counterexample: even with boundary harmonic decay $a^{-1}$ ($p = 1$
 in the Pareto threshold $p > 1$), $a \mapsto a^{-1} \theta_1(a)$ fails to be integrable on
 $[1, \infty)$. -/

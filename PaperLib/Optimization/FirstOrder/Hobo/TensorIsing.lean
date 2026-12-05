@@ -76,12 +76,14 @@ section ModeTupleEquiv
 /-- Maps an `n`-tuple of binary mode indices `b : Fin n → Fin 2` to `{i : Fin n | b i = 1}`. -/
 @[expose] def modeTupleToFinset {n : ℕ} (b : Fin n → Fin 2) : Finset (Fin n) :=
   Finset.univ.filter fun i ↦ b i = 1
+
 @[simp, grind =] lemma mem_modeTupleToFinset {n : ℕ} (b : Fin n → Fin 2) (i : Fin n) :
     i ∈ modeTupleToFinset b ↔ b i = 1 := by simp [modeTupleToFinset]
 
 /-- Maps `S : Finset (Fin n)` to its characteristic mode tuple `fun i ↦ if i ∈ S then 1 else 0`. -/
 @[expose] def finsetToModeTuple {n : ℕ} (S : Finset (Fin n)) : Fin n → Fin 2 :=
   fun i ↦ if i ∈ S then 1 else 0
+
 @[grind =] lemma finsetToModeTuple_apply {n : ℕ} (S : Finset (Fin n)) (i : Fin n) :
     finsetToModeTuple S i = if i ∈ S then 1 else 0 := rfl
 
@@ -102,8 +104,10 @@ section ModeTupleEquiv
   invFun := finsetToModeTuple
   left_inv := finsetToModeTuple_modeTupleToFinset
   right_inv := modeTupleToFinset_finsetToModeTuple
+
 @[simp, grind =] lemma modeTupleEquivFinset_apply (n : ℕ) (b : Fin n → Fin 2) :
     modeTupleEquivFinset n b = modeTupleToFinset b := rfl
+
 @[simp, grind =] lemma modeTupleEquivFinset_symm_apply (n : ℕ) (S : Finset (Fin n)) :
     (modeTupleEquivFinset n).symm S = finsetToModeTuple S := rfl
 
@@ -111,6 +115,7 @@ section ModeTupleEquiv
 @[expose] def compileModeTensor {n : ℕ} {R : Type*} (c : Finset (Fin n) → R) :
     (Fin n → Fin 2) → R :=
   fun b ↦ c (modeTupleToFinset b)
+
 @[grind =] lemma compileModeTensor_apply {n : ℕ} {R : Type*} (c : Finset (Fin n) → R)
     (b : Fin n → Fin 2) : compileModeTensor c b = c (modeTupleToFinset b) := rfl
 
@@ -124,8 +129,10 @@ order-`n` binary mode tensors `(Fin n → Fin 2) → R`. -/
   map_smul' _ _ := rfl
   left_inv c := by ext S; simp [compileModeTensor_apply]
   right_inv T := by ext b; simp [compileModeTensor_apply]
+
 @[simp, grind =] lemma compileModeTensorLinearEquiv_apply (n : ℕ) (R : Type*) [CommRing R]
     (c : Finset (Fin n) → R) : compileModeTensorLinearEquiv n R c = compileModeTensor c := rfl
+
 @[simp, grind =] lemma compileModeTensorLinearEquiv_symm_apply (n : ℕ) (R : Type*) [CommRing R]
     (T : (Fin n → Fin 2) → R) (S : Finset (Fin n)) :
     (compileModeTensorLinearEquiv n R).symm T S = T (finsetToModeTuple S) := rfl
@@ -139,6 +146,7 @@ variable {n : ℕ} {R : Type*} [CommRing R]
 /-- Rank-`1` product mode tensor `⨂_{i=0}^{n-1} (1, x i)` evaluated at `b : Fin n → Fin 2`. -/
 @[expose] def rankOneModeTensor (x : Fin n → R) (b : Fin n → Fin 2) : R :=
   ∏ i : Fin n, if b i = 0 then 1 else x i
+
 @[grind =] lemma rankOneModeTensor_apply (x : Fin n → R) (b : Fin n → Fin 2) :
     rankOneModeTensor x b = ∏ i : Fin n, if b i = 0 then 1 else x i := rfl
 
@@ -151,6 +159,7 @@ private lemma rankOneModeTensor_eq_prod_modeTupleToFinset (x : Fin n → R) (b :
 /-- Full inner-product contraction of `T : (Fin n → Fin 2) → R` against `rankOneModeTensor x`. -/
 @[expose] def contractModeTensor (T : (Fin n → Fin 2) → R) (x : Fin n → R) : R :=
   ∑ b : Fin n → Fin 2, T b * rankOneModeTensor x b
+
 @[grind =] lemma contractModeTensor_apply (T : (Fin n → Fin 2) → R) (x : Fin n → R) :
     contractModeTensor T x = ∑ b : Fin n → Fin 2, T b * rankOneModeTensor x b := rfl
 
@@ -220,6 +229,7 @@ variable {V R : Type*} [Fintype V] [CommRing R] {d : ℕ}
 /-- Evaluates an order-`d` homogeneous interaction tensor `W : (Fin d → V) → R` at `x : V → R`. -/
 @[expose] def evalInteractionTensor (W : (Fin d → V) → R) (x : V → R) : R :=
   ∑ idx : Fin d → V, W idx * ∏ r : Fin d, x (idx r)
+
 @[grind =] lemma evalInteractionTensor_apply (W : (Fin d → V) → R) (x : V → R) :
     evalInteractionTensor W x = ∑ idx : Fin d → V, W idx * ∏ r : Fin d, x (idx r) := rfl
 
@@ -485,8 +495,10 @@ couplings, with inverse `isingToHobo`. -/
   map_smul' := hoboToIsing_smul
   left_inv := isingToHobo_hoboToIsing
   right_inv := hoboToIsing_isingToHobo
+
 @[simp, grind =] lemma hoboIsingLinearEquiv_apply (V : Type*) [Fintype V] (c : Finset V → ℝ) :
     hoboIsingLinearEquiv V c = hoboToIsing c := rfl
+
 @[simp, grind =] lemma hoboIsingLinearEquiv_symm_apply (V : Type*) [Fintype V] (J : Finset V → ℝ) :
     (hoboIsingLinearEquiv V).symm J = isingToHobo J := rfl
 
@@ -661,6 +673,7 @@ theorem hoboToIsing_of_card_eq_pseudoBooleanDeg {c : Finset V → ℝ} {S : Fins
 @[expose] def IsIsingGroundState (J : Finset V → ℝ) (z : V → ℝ) : Prop :=
   Optimization.Qubo.IsIsingSpinVec z ∧
     ∀ z', Optimization.Qubo.IsIsingSpinVec z' → evalPseudoBoolean J z ≤ evalPseudoBoolean J z'
+
 @[grind =] lemma isIsingGroundState_iff (J : Finset V → ℝ) (z : V → ℝ) :
     IsIsingGroundState J z ↔ Optimization.Qubo.IsIsingSpinVec z ∧
       ∀ z', Optimization.Qubo.IsIsingSpinVec z' →
@@ -669,6 +682,7 @@ theorem hoboToIsing_of_card_eq_pseudoBooleanDeg {c : Finset V → ℝ} {S : Fins
 /-- Every Ising ground state is an Ising spin vector. -/
 theorem IsIsingGroundState.isIsingSpinVec {J : Finset V → ℝ} {z : V → ℝ}
     (h : IsIsingGroundState J z) : Optimization.Qubo.IsIsingSpinVec z := h.1
+
 /-- Every Ising ground state has energy at most that of any Ising spin configuration. -/
 theorem IsIsingGroundState.le_of_isIsingSpinVec {J : Finset V → ℝ} {z z' : V → ℝ}
     (h : IsIsingGroundState J z) (hz' : Optimization.Qubo.IsIsingSpinVec z') :
@@ -710,9 +724,11 @@ theorem isIsingGroundState_hoboToIsing_iff (c : Finset V → ℝ) (z : V → ℝ
   invFun z := ⟨_, (isIsingGroundState_hoboToIsing_iff c z.1).mp z.2⟩
   left_inv x := Subtype.ext (Optimization.Qubo.isingToBinary_binaryToIsing x.1)
   right_inv z := Subtype.ext (Optimization.Qubo.binaryToIsing_isingToBinary z.1)
+
 @[simp, grind =] lemma hoboMinSolEquivIsingGroundState_apply (c : Finset V → ℝ)
     (x : {x : V → ℝ // IsHOBOMinSol c x}) :
     (hoboMinSolEquivIsingGroundState c x).1 = Optimization.Qubo.binaryToIsing x.1 := rfl
+
 @[simp, grind =] lemma hoboMinSolEquivIsingGroundState_symm_apply (c : Finset V → ℝ)
     (z : {z : V → ℝ // IsIsingGroundState (hoboToIsing c) z}) :
     ((hoboMinSolEquivIsingGroundState c).symm z).1 = Optimization.Qubo.isingToBinary z.1 := rfl
@@ -751,6 +767,7 @@ section TensorIsingBenchmarkAndPauliZ
 /-- Three-variable cubic benchmark `f_c(x₀, x₁, x₂) = x₀ + x₀ x₁ - 3 x₀ x₁ x₂` on `Fin 3`. -/
 @[expose] def tensorIsingCubeCoeffs : Finset (Fin 3) → ℝ :=
   fun S ↦ if S = {0} then 1 else if S = {0, 1} then 1 else if S = Finset.univ then -3 else 0
+
 @[grind =] lemma tensorIsingCubeCoeffs_apply (S : Finset (Fin 3)) :
     tensorIsingCubeCoeffs S =
       if S = {0} then 1 else if S = {0, 1} then 1 else if S = Finset.univ then -3 else 0 := rfl
@@ -899,6 +916,7 @@ wavefunctions `ψ : (Fin n → Fin 2) → 𝕜` via `Z_i |b⟩ = (1 - 2 b_i) |b�
 @[expose] noncomputable def pauliZDiagHam {n : ℕ} {𝕜 : Type*} [SMul ℝ 𝕜]
     (J : Finset (Fin n) → ℝ) (ψ : (Fin n → Fin 2) → 𝕜) (b : Fin n → Fin 2) : 𝕜 :=
   (∑ S : Finset (Fin n), J S * ∏ i ∈ S, (1 - 2 * ((b i : ℕ) : ℝ))) • ψ b
+
 @[grind =] lemma pauliZDiagHam_apply {n : ℕ} {𝕜 : Type*} [SMul ℝ 𝕜]
     (J : Finset (Fin n) → ℝ) (ψ : (Fin n → Fin 2) → 𝕜) (b : Fin n → Fin 2) :
     pauliZDiagHam J ψ b =

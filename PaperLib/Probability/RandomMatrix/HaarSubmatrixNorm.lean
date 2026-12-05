@@ -39,13 +39,16 @@ namespace ProbabilityTheory
 /-- Expected value of a chi random variable with `m` degrees of freedom:
 `√2 * Γ((m + 1) / 2) / Γ(m / 2)`. -/
 @[expose] def chiDistMean (m : ℝ) : ℝ := √2 * Real.Gamma ((m + 1) / 2) / Real.Gamma (m / 2)
+
 /-- Definitional unfolding of `chiDistMean`. -/
 theorem chiDistMean_def (m : ℝ) :
     chiDistMean m = √2 * Real.Gamma ((m + 1) / 2) / Real.Gamma (m / 2) := rfl
+
 /-- `chiDistMean m` is strictly positive for every `0 < m`. -/
 theorem chiDistMean_pos {m : ℝ} (hm : 0 < m) : 0 < chiDistMean m := by
   rw [chiDistMean_def]; exact div_pos (mul_pos (by positivity)
     (Real.Gamma_pos_of_pos (by linarith))) (Real.Gamma_pos_of_pos (by linarith))
+
 /-- **First moment of the chi distribution**: for `0 < m`, the mean of the chi density with `m`
 degrees of freedom equals `chiDistMean m`. -/
 theorem integral_withDensity_chi_id {m : ℝ} (hm : 0 < m) :
@@ -60,6 +63,7 @@ theorem integral_withDensity_chi_id {m : ℝ} (hm : 0 < m) :
         simp only [Real.sqrt_eq_rpow],
     TauCeti.Probability.integral_rpow_chiSquaredMeasure hm (by linarith), chiDistMean_def,
     Real.sqrt_eq_rpow]; ring_nf
+
 /-- Consecutive product identity: `chiDistMean m * chiDistMean (m + 1) = m` for `0 < m`. -/
 theorem chiDistMean_mul_succ {m : ℝ} (hm : 0 < m) : chiDistMean m * chiDistMean (m + 1) = m := by
   have hm2 : 0 < m / 2 := by linarith
@@ -69,6 +73,7 @@ theorem chiDistMean_mul_succ {m : ℝ} (hm : 0 < m) : chiDistMean m * chiDistMea
   field_simp [(Real.Gamma_pos_of_pos hm2).ne',
     (Real.Gamma_pos_of_pos (by linarith : 0 < (m + 1) / 2)).ne']
   nlinarith [Real.mul_self_sqrt zero_le_two]
+
 /-- Monotonicity of consecutive chi-distribution means: `chiDistMean m ≤ chiDistMean (m + 1)`
 for `0 < m`, proved by quadratic Cauchy–Schwarz on `Real.Gamma_eq_integral`. -/
 theorem chiDistMean_le_succ {m : ℝ} (hm : 0 < m) : chiDistMean m ≤ chiDistMean (m + 1) := by
@@ -107,6 +112,7 @@ theorem chiDistMean_le_succ {m : ℝ} (hm : 0 < m) : chiDistMean m ≤ chiDistMe
   change √2 * b / a ≤ √2 * c / b
   rw [div_le_div_iff₀ (Real.Gamma_pos_of_pos (by linarith)) (Real.Gamma_pos_of_pos (by linarith))]
   nlinarith [Real.sqrt_nonneg 2]
+
 private lemma sub_one_le_chiDistMean_sq {m : ℕ} (hm : 1 ≤ m) :
     (m : ℝ) - 1 ≤ (chiDistMean m) ^ 2 := by
   by_cases hm1 : m = 1; · subst hm1; simp [sq_nonneg]
@@ -114,6 +120,7 @@ private lemma sub_one_le_chiDistMean_sq {m : ℕ} (hm : 1 ≤ m) :
     have hmul := chiDistMean_mul_succ hm1_pos; have hle := chiDistMean_le_succ hm1_pos
     rw [show (m : ℝ) - 1 + 1 = (m : ℝ) by ring] at hmul hle
     nlinarith [chiDistMean_pos (by linarith : (0 : ℝ) < m)]
+
 private lemma chiDistMean_add_two {m : ℝ} (hm : 0 < m) :
     chiDistMean (m + 2) = (m + 1) / m * chiDistMean m := by
   have hm1 : 0 < (m + 1) / 2 := by linarith
@@ -124,6 +131,7 @@ private lemma chiDistMean_add_two {m : ℝ} (hm : 0 < m) :
     show Real.Gamma ((m + 2) / 2) = (m / 2) * Real.Gamma (m / 2) by
       rw [show (m + 2) / 2 = m / 2 + 1 by ring, Real.Gamma_add_one hm2.ne']]
   field_simp [hm.ne', (Real.Gamma_pos_of_pos hm1).ne', (Real.Gamma_pos_of_pos hm2).ne']
+
 /-- **Sharp elementary lower bound for the chi-distribution mean**:
 `√(m - 1 / 2) ≤ chiDistMean m` for every `m : ℕ` with `1 ≤ m`. -/
 theorem chiDistMean_ge_sqrt_sub_half {m : ℕ} (hm : 1 ≤ m) :
@@ -162,6 +170,7 @@ theorem chiDistMean_ge_sqrt_sub_half {m : ℕ} (hm : 1 ≤ m) :
   refine (Real.sqrt_le_sqrt ?_).trans_eq (Real.sqrt_sq (chiDistMean_pos (by exact_mod_cast hm)).le)
   rwa [show q 0 = (chiDistMean m) ^ 2 / ((m : ℝ) - 1 / 2) by simp [q],
     one_le_div (by linarith)] at hq0_ge_one
+
 private lemma two_thirds_rpow_step_le_sqrt {j : ℕ} (hj : 1 ≤ j) :
     (2 / 3 : ℝ) * ((j : ℝ) * √(j : ℝ) - ((j - 1 : ℕ) : ℝ) * √((j - 1 : ℕ) : ℝ)) ≤
       √((j : ℝ) - 1 / 2) := by
@@ -194,6 +203,7 @@ private lemma two_thirds_rpow_step_le_sqrt {j : ℕ} (hj : 1 ≤ j) :
       linarith [show 0 ≤ 3 * x ^ 2 - 1 by nlinarith,
         show (8 * (x ^ 2 - 1 / 4) * (a * b)) ^ 2 - (x * (8 * x ^ 2 - 3)) ^ 2 =
           3 * x ^ 2 - 1 by simp only [mul_pow, ha2, hb2]; ring])]
+
 /-- **Tropp's midpoint-concavity sum lower bound**: for `1 ≤ K ≤ n`,
 `K * √n / (1 + K / (2 * n)) ≤ ∑ i : Fin K, √(n - i - 1 / 2)`. -/
 theorem sum_sqrt_sub_half_ge_tropp {n K : ℕ} (hn : 1 ≤ n) (hK : 1 ≤ K) (hKn : K ≤ n) :
@@ -224,22 +234,27 @@ private lemma isUnit_det_cfcSqrt {K : ℕ} {W : Matrix (Fin K) (Fin K) ℝ} (hW 
     IsUnit (CFC.sqrt W).det := isUnit_iff_ne_zero.mpr fun h0 ↦ by
   have hpos := hW.det_pos; rw [← CFC.sqrt_mul_sqrt_self W hW.posSemidef.nonneg, Matrix.det_mul,
     h0, mul_zero] at hpos; exact lt_irrefl 0 hpos
+
 private lemma measurable_matrix_transpose {m n : ℕ} :
     Measurable (Matrix.transpose : Matrix (Fin m) (Fin n) ℝ → Matrix (Fin n) (Fin m) ℝ) :=
   Matrix.measurable_iff.mpr fun i j ↦ Matrix.measurable_apply (i := j) (j := i)
+
 private lemma measurable_cfcSqrt_transpose_mul (n K : ℕ) :
     Measurable (fun G : Matrix (Fin n) (Fin K) ℝ ↦ CFC.sqrt (Gᵀ * G)) :=
   Matrix.measurable_cfc_sqrt.comp
     (TauCeti.measurable_matrix_mul.comp (measurable_matrix_transpose.prodMk measurable_id))
+
 private lemma orth_transpose_mul_self {K : ℕ} (Q : Matrix.orthogonalGroup (Fin K) ℝ) :
     (Q : Matrix (Fin K) (Fin K) ℝ)ᵀ * (Q : Matrix (Fin K) (Fin K) ℝ) = 1 := by
   simpa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] using
     (Matrix.mem_unitaryGroup_iff'.mp Q.2)
+
 private lemma l2_opNorm_le_one_of_conjTranspose_mul {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     (h : Aᴴ * A = 1) : ‖A‖ ≤ 1 := by
   have hsq : ‖A‖ * ‖A‖ ≤ 1 := by
     rw [← Matrix.l2_opNorm_conjTranspose_mul_self, h]; exact Matrix.l2_opNorm_one_le
   nlinarith [norm_nonneg A]
+
 /-- **Cholesky vs. symmetric square-root trace inequality**: if `W` is positive definite and
 `L * Lᵀ = W`, then `L.trace ≤ (CFC.sqrt W).trace`. -/
 theorem trace_le_trace_cfcSqrt_of_mul_transpose_eq {K : ℕ} {W L : Matrix (Fin K) (Fin K) ℝ}
@@ -282,6 +297,7 @@ theorem trace_le_trace_cfcSqrt_of_mul_transpose_eq {K : ℕ} {W L : Matrix (Fin 
       real_inner_smul_left]]
   exact mul_le_of_le_one_right (hR_pd.eigenvalues_pos j).le
     ((real_inner_le_norm _ _).trans_eq (by rw [hU₀_norm, b.orthonormal.norm_eq_one j, mul_one]))
+
 private lemma l2_opNorm_cfcSqrt_transpose_mul_self {n K : ℕ} (G : Matrix (Fin n) (Fin K) ℝ) :
     ‖CFC.sqrt (Gᵀ * G)‖ = ‖G‖ := by
   have hsq : ‖CFC.sqrt (Gᵀ * G)‖ * ‖CFC.sqrt (Gᵀ * G)‖ = ‖G‖ * ‖G‖ := by
@@ -294,6 +310,7 @@ private lemma l2_opNorm_cfcSqrt_transpose_mul_self {n K : ℕ} (G : Matrix (Fin 
       Matrix.l2_opNorm_conjTranspose_mul_self]
   rcases mul_self_eq_mul_self_iff.mp hsq with h | h; · exact h
   · linarith [norm_nonneg (CFC.sqrt (Gᵀ * G)), norm_nonneg G]
+
 private lemma integrable_l2_opNorm_stdGaussianMatrix (n K : ℕ) :
     Integrable (fun G : Matrix (Fin n) (Fin K) ℝ ↦ ‖G‖)
       (TauCeti.Probability.stdGaussianMatrix n K) := by
@@ -315,12 +332,14 @@ private lemma integrable_l2_opNorm_stdGaussianMatrix (n K : ℕ) :
     _ ≤ √((∑ i : Fin n, ∑ j : Fin K, |G i j|) ^ 2) := htr ▸ Real.sqrt_le_sqrt hsum_sq
     _ = ∑ i : Fin n, ∑ j : Fin K, |G i j| := Real.sqrt_sq
         (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
+
 private lemma integrable_cfcSqrt_transpose_mul_self (n K : ℕ) :
     Integrable (fun G : Matrix (Fin n) (Fin K) ℝ ↦ CFC.sqrt (Gᵀ * G))
       (TauCeti.Probability.stdGaussianMatrix n K) :=
   (integrable_l2_opNorm_stdGaussianMatrix n K).mono'
     (measurable_cfcSqrt_transpose_mul n K).aestronglyMeasurable
     (ae_of_all _ fun G ↦ by rw [l2_opNorm_cfcSqrt_transpose_mul_self])
+
 /-- **Tropp's Gaussian radial trace lower bound**: for `1 ≤ K ≤ n`,
 `K * √n / (1 + K / (2 * n)) ≤ ∫ G, (CFC.sqrt (Gᵀ * G)).trace ∂stdGaussianMatrix n K`. -/
 theorem integral_trace_cfcSqrt_transpose_mul_self_ge {n K : ℕ} (hn : 1 ≤ n) (hK : 1 ≤ K)
@@ -408,6 +427,7 @@ theorem integral_trace_cfcSqrt_transpose_mul_self_ge {n K : ℕ} (hn : 1 ≤ n) 
           ∂TauCeti.Probability.stdGaussianMatrix n K :=
         (integral_map measurable_subtype_coe.aemeasurable
           hmeas_W.aestronglyMeasurable).symm.trans hW_μW.2
+
 /-- **Isotropy of the Gaussian radial square-root factor**: `𝔼[CFC.sqrt (Gᵀ * G)]` is a scalar
 multiple of the identity matrix. -/
 theorem integral_cfcSqrt_transpose_mul_self_eq_smul_one {n K : ℕ} (hK : 1 ≤ K) :
@@ -475,7 +495,9 @@ theorem integral_cfcSqrt_transpose_mul_self_eq_smul_one {n K : ℕ} (hK : 1 ≤ 
   calc M = M ⟨0, hK⟩ ⟨0, hK⟩ • (1 : Matrix (Fin K) (Fin K) ℝ) := hM_eq
     _ = ((K : ℝ)⁻¹ * ∫ G, (CFC.sqrt (Gᵀ * G)).trace ∂μG) • (1 : Matrix (Fin K) (Fin K) ℝ) := by
       rw [hM00]
+
 /-! ### Section 3: Haar–Gaussian polar comparison and Tropp's submatrix norm bound -/
+
 private lemma orthogonalGroup_submatrix_cols_norm_le_one {n K : ℕ} (hKn : K ≤ n)
     (Q : Matrix.orthogonalGroup (Fin n) ℝ) :
     ‖(Q : Matrix (Fin n) (Fin n) ℝ).submatrix id (Fin.castLE hKn)‖ ≤ 1 :=
@@ -483,6 +505,7 @@ private lemma orthogonalGroup_submatrix_cols_norm_le_one {n K : ℕ} (hKn : K �
     simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply,
       Matrix.one_apply] using congrFun (congrFun (orth_transpose_mul_self Q)
         (Fin.castLE hKn i)) (Fin.castLE hKn j)
+
 private lemma exists_orth_extension_of_posDef_transpose_mul_self {n K : ℕ} (hKn : K ≤ n)
     {G : Matrix (Fin n) (Fin K) ℝ} (hG : (Gᵀ * G).PosDef) :
     ∃ V : Matrix.orthogonalGroup (Fin n) ℝ,
@@ -518,11 +541,13 @@ private lemma exists_orth_extension_of_posDef_transpose_mul_self {n K : ℕ} (hK
     OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_toBasis, PiLp.basisFun_repr]
   rw [hb_ext (Fin.castLE hKn j) j.isLt]
   simp only [v, Fin.val_castLE, j.isLt, ↓reduceDIte, WithLp.ofLp_toLp, Matrix.col_apply]; rfl
+
 private lemma l2_opNorm_mul3_le {m n k p : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     {B : Matrix (Fin n) (Fin k) ℝ} (hB : ‖B‖ ≤ 1) (C : Matrix (Fin k) (Fin p) ℝ) :
     ‖A * B * C‖ ≤ ‖A‖ * ‖C‖ :=
   (Matrix.l2_opNorm_mul _ _).trans <| mul_le_mul_of_nonneg_right
     ((Matrix.l2_opNorm_mul A B).trans (mul_le_of_le_one_right (norm_nonneg A) hB)) (norm_nonneg C)
+
 /-- **Haar–Gaussian polar comparison inequality**: for `K ≤ n` and any
 `A : Matrix (Fin m) (Fin n) ℝ`,
 `((K : ℝ)⁻¹ * 𝔼[tr CFC.sqrt (Gᵀ G)]) * 𝔼_{O(n)} ‖A * Q_{[K]}‖ ≤ 𝔼 ‖A * G‖`. -/
@@ -616,6 +641,7 @@ theorem mul_integral_l2_opNorm_haar_le_stdGaussianMatrix {m n K : ℕ} (hKn : K 
             ((continuous_const (y := A)).matrix_mul continuous_id)).aestronglyMeasurable
         rw [integral_map hmp.measurable.aemeasurable hmeas_mul]
         simp_rw [Matrix.mul_assoc]
+
 /-- **Tropp (2011) principal submatrix spectral-norm expectation bound**: for `1 ≤ n` and
 `ℓ, K ≤ n`, `𝔼_{Q ~ O(n)} ‖Q_{[ℓ], [K]}‖ ≤ (1 + K / (2 * n)) * (√K + √ℓ) / √n`. -/
 theorem integral_l2_opNorm_submatrix_haarOrthogonalMeasure_le {n ℓ K : ℕ}
@@ -687,6 +713,7 @@ theorem integral_l2_opNorm_submatrix_haarOrthogonalMeasure_le {n ℓ K : ℕ}
     (integral_nonneg fun _ ↦ norm_nonneg _)).trans (hpolar.trans hgc')
   rwa [← le_div_iff₀' (by positivity : 0 < √(n : ℝ) / (1 + (K : ℝ) / (2 * n))),
     div_div_eq_mul_div, mul_comm] at hstep
+
 /-- **Tropp (2011) arbitrary submatrix spectral-norm expectation bound**: for `1 ≤ n` and any
 injective row/column embeddings `rIdx : Fin ℓ ↪ Fin n`, `cIdx : Fin K ↪ Fin n`,
 `𝔼_{Q ~ O(n)} ‖Q.submatrix rIdx cIdx‖ ≤ (1 + K / (2 * n)) * (√K + √ℓ) / √n`. -/
@@ -726,7 +753,9 @@ theorem integral_l2_opNorm_submatrix_emb_haarOrthogonalMeasure_le {n ℓ K : ℕ
         integral_mul_right_eq_self (fun X ↦ f (Pr * X)) Pc
     _ = ∫ Q, f Q ∂haarOrthogonalMeasure n := integral_mul_left_eq_self f Pr
     _ ≤ _ := integral_l2_opNorm_submatrix_haarOrthogonalMeasure_le hn hℓ hK
+
 /-! ### Section 4: Boundary and non-vacuity witnesses -/
+
 /-- **One-dimensional boundary witness (`n = 1, ℓ = 1, K = 1`)**: every `Q ∈ O(1)` has
 `|Q 0 0| = 1`, so the expected spectral norm is `1 ≤ 3`. -/
 theorem integral_l2_opNorm_submatrix_fin_one_witness :
@@ -735,18 +764,21 @@ theorem integral_l2_opNorm_submatrix_fin_one_witness :
           ∂haarOrthogonalMeasure 1 = 1 ∧
       (1 + (1 : ℝ) / (2 * 1)) * (√(1 : ℝ) + √(1 : ℝ)) / √(1 : ℝ) = 3 :=
   ⟨by simp, by simp [Real.sqrt_one]; norm_num⟩
+
 /-- **Zero-row boundary witness (`ℓ = 0`)**: extracting `0` rows yields expectation `0`. -/
 theorem integral_l2_opNorm_submatrix_zero_left_witness {n K : ℕ} (hK : K ≤ n) :
     ∫ Q : Matrix.orthogonalGroup (Fin n) ℝ,
         ‖(Q : Matrix (Fin n) (Fin n) ℝ).submatrix (Fin.castLE (Nat.zero_le n)) (Fin.castLE hK)‖
           ∂haarOrthogonalMeasure n = 0 := by
   simp [Subsingleton.elim _ (0 : Matrix (Fin 0) (Fin K) ℝ)]
+
 /-- **Zero-column boundary witness (`K = 0`)**: extracting `0` columns yields expectation `0`. -/
 theorem integral_l2_opNorm_submatrix_zero_right_witness {n ℓ : ℕ} (hℓ : ℓ ≤ n) :
     ∫ Q : Matrix.orthogonalGroup (Fin n) ℝ,
         ‖(Q : Matrix (Fin n) (Fin n) ℝ).submatrix (Fin.castLE hℓ) (Fin.castLE (Nat.zero_le n))‖
           ∂haarOrthogonalMeasure n = 0 := by
   simp [Subsingleton.elim _ (0 : Matrix (Fin ℓ) (Fin 0) ℝ)]
+
 /-- **Non-vacuity witness (`n = 2, ℓ = 1, K = 1`)**: `1 / 2 ≤ 𝔼 ‖Q_{[1],[1]}‖ ≤ 5 / (4 * √2)`. -/
 theorem integral_l2_opNorm_submatrix_fin_two_witness :
     (1 / 2 : ℝ) ≤ ∫ Q : Matrix.orthogonalGroup (Fin 2) ℝ,

@@ -252,25 +252,35 @@ variable {s : ℝ}
 
 /-- Zero element of `RealAngularSobolev E s`. -/
 instance instZero : Zero (RealAngularSobolev E s) := ⟨⟨0⟩⟩
+
 /-- Addition on `RealAngularSobolev E s`. -/
 instance instAdd : Add (RealAngularSobolev E s) := ⟨fun u v ↦ ⟨u.besselHalf + v.besselHalf⟩⟩
+
 /-- Negation on `RealAngularSobolev E s`. -/
 instance instNeg : Neg (RealAngularSobolev E s) := ⟨fun u ↦ ⟨-u.besselHalf⟩⟩
+
 /-- Subtraction on `RealAngularSobolev E s`. -/
 instance instSub : Sub (RealAngularSobolev E s) := ⟨fun u v ↦ ⟨u.besselHalf - v.besselHalf⟩⟩
+
 /-- Real scalar multiplication on `RealAngularSobolev E s`. -/
 instance instSMulReal : SMul ℝ (RealAngularSobolev E s) := ⟨fun c u ↦ ⟨c • u.besselHalf⟩⟩
+
 /-- Natural-number scalar multiplication on `RealAngularSobolev E s`. -/
 instance instSMulNat : SMul ℕ (RealAngularSobolev E s) := ⟨fun n u ↦ ⟨n • u.besselHalf⟩⟩
+
 /-- Integer scalar multiplication on `RealAngularSobolev E s`. -/
 instance instSMulInt : SMul ℤ (RealAngularSobolev E s) := ⟨fun n u ↦ ⟨n • u.besselHalf⟩⟩
 
 @[simp] theorem zero_besselHalf : (0 : RealAngularSobolev E s).besselHalf = 0 := rfl
+
 @[simp] theorem add_besselHalf (u v : RealAngularSobolev E s) :
     (u + v).besselHalf = u.besselHalf + v.besselHalf := rfl
+
 @[simp] theorem neg_besselHalf (u : RealAngularSobolev E s) : (-u).besselHalf = -u.besselHalf := rfl
+
 @[simp] theorem sub_besselHalf (u v : RealAngularSobolev E s) :
     (u - v).besselHalf = u.besselHalf - v.besselHalf := rfl
+
 @[simp] theorem smul_besselHalf (c : ℝ) (u : RealAngularSobolev E s) :
     (c • u).besselHalf = c • u.besselHalf := rfl
 
@@ -286,8 +296,10 @@ instance instModuleReal : Module ℝ (RealAngularSobolev E s) :=
 
 /-- Norm on `RealAngularSobolev E s`. -/
 instance instNorm : Norm (RealAngularSobolev E s) := ⟨fun u ↦ ‖u.besselHalf‖⟩
+
 /-- Distance on `RealAngularSobolev E s`. -/
 instance instDist : Dist (RealAngularSobolev E s) := ⟨fun u v ↦ dist u.besselHalf v.besselHalf⟩
+
 /-- Extended distance on `RealAngularSobolev E s`. -/
 instance instEDist : EDist (RealAngularSobolev E s) := ⟨fun u v ↦ edist u.besselHalf v.besselHalf⟩
 
@@ -357,15 +369,19 @@ theorem halfFourier_def (u : RealAngularSobolev E s) :
 
 @[simp] theorem halfFourier_zero : (0 : RealAngularSobolev E s).halfFourier = 0 := by
   rw [halfFourier, zero_besselHalf, map_zero, map_zero]
+
 @[simp] theorem halfFourier_add (u v : RealAngularSobolev E s) :
     (u + v).halfFourier = u.halfFourier + v.halfFourier := by
   rw [halfFourier, halfFourier, halfFourier, add_besselHalf, map_add, map_add]
+
 @[simp] theorem halfFourier_neg (u : RealAngularSobolev E s) :
     (-u).halfFourier = -u.halfFourier := by
   rw [halfFourier, halfFourier, neg_besselHalf, map_neg, map_neg]
+
 @[simp] theorem halfFourier_sub (u v : RealAngularSobolev E s) :
     (u - v).halfFourier = u.halfFourier - v.halfFourier := by
   rw [halfFourier, halfFourier, halfFourier, sub_besselHalf, map_sub, map_sub]
+
 @[simp] theorem halfFourier_smul (c : ℝ) (u : RealAngularSobolev E s) :
     (c • u).halfFourier = c • u.halfFourier := by
   rw [halfFourier, smul_besselHalf, map_smul]
@@ -731,8 +747,10 @@ def copy {s₁ s₂ : ℝ} (u : RealAngularSobolev E s₁) (_h : s₁ = s₂) :
 
 @[simp] theorem copy_besselHalf {s₁ s₂ : ℝ} (u : RealAngularSobolev E s₁) (h : s₁ = s₂) :
     (u.copy h).besselHalf = u.besselHalf := rfl
+
 @[simp] theorem norm_copy {s₁ s₂ : ℝ} (u : RealAngularSobolev E s₁) (h : s₁ = s₂) :
     ‖u.copy h‖ = ‖u‖ := rfl
+
 /-- Transport invariance of `RealAngularSobolev.fourier`. -/
 theorem copy_fourier {s₁ s₂ : ℝ} (u : RealAngularSobolev E s₁) (h : s₁ = s₂) :
     (u.copy h).fourier = u.fourier := by subst h; rfl
@@ -777,6 +795,7 @@ def angularBesselEquiv (s r : ℝ) :
 
 @[simp] theorem angularBesselEquiv_besselHalf (s r : ℝ) (u : RealAngularSobolev E s) :
     (angularBesselEquiv E s r u).besselHalf = u.besselHalf := rfl
+
 @[simp] theorem angularBesselEquiv_symm_besselHalf (s r : ℝ)
     (v : RealAngularSobolev E (s - 2 * r)) :
     ((angularBesselEquiv E s r).symm v).besselHalf = v.besselHalf := rfl

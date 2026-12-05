@@ -334,9 +334,11 @@ lemma swapDemazureOperator_def {a b : σ} (hab : a ≠ b) :
       NilHecke.DemazureOperator.ofIsDemazureOperator
         (rename (Equiv.swap a b) : MvPolynomial σ R →ₐ[R] MvPolynomial σ R).toRingHom
         (swapDividedDiff (R := R) hab).toAddMonoidHom := rfl
+
 /-- The involution of `swapDemazureOperator R hab` is `rename (Equiv.swap a b)`. -/
 @[simp, grind =] lemma swapDemazureOperator_s_apply {a b : σ} (hab : a ≠ b) (f : MvPolynomial σ R) :
     (swapDemazureOperator R hab).s f = rename (Equiv.swap a b) f := rfl
+
 /-- The Demazure operator of `swapDemazureOperator R hab` is `swapDividedDiff hab`. -/
 @[simp, grind =] lemma swapDemazureOperator_demazure_apply {a b : σ} (hab : a ≠ b)
     (f : MvPolynomial σ R) :
@@ -353,6 +355,7 @@ lemma swapRankTwoBasis_def {a b : σ} (hab : a ≠ b) :
     swapRankTwoBasis R hab =
       (swapDemazureOperator R hab).rankTwoBasis (Λ := X a) (swapDividedDiff_X_left hab) := by
   rfl
+
 /-- First Frobenius basis vector `swapRankTwoBasis R hab 0` equals `1`. -/
 @[simp, grind =] lemma swapRankTwoBasis_zero {a b : σ} (hab : a ≠ b) :
     swapRankTwoBasis R hab 0 = 1 :=
@@ -496,8 +499,10 @@ noncomputable def staircaseMonomial (n : ℕ) : MvPolynomial (Fin n) R :=
 /-- Definitional unfolding of `PaperLib.MvPolynomial.staircaseMonomial`. -/
 lemma staircaseMonomial_def (n : ℕ) :
     staircaseMonomial R n = ∏ i : Fin n, X i ^ (n - 1 - (i : ℕ)) := by rfl
+
 /-- The empty staircase monomial `staircaseMonomial R 0` equals `1`. -/
 @[simp, grind =] lemma staircaseMonomial_zero : staircaseMonomial R 0 = 1 := Finset.prod_empty
+
 /-- The one-variable staircase monomial `staircaseMonomial R 1` equals `1`. -/
 @[simp, grind =] lemma staircaseMonomial_one : staircaseMonomial R 1 = 1 := by
   simp [staircaseMonomial_def]
@@ -517,6 +522,7 @@ variable (R) in
 /-- Definitional unfolding of `PaperLib.MvPolynomial.adjDividedDiff`. -/
 lemma adjDividedDiff_def (r : Fin (n - 1)) :
     adjDividedDiff R r = swapDividedDiff (strand_ne_strandSucc r) := rfl
+
 /-- Evaluation of `adjDividedDiff R r` on a polynomial `f`. -/
 @[simp, grind =] lemma adjDividedDiff_apply (r : Fin (n - 1)) (f : MvPolynomial (Fin n) R) :
     adjDividedDiff R r f = swapDividedDiff (strand_ne_strandSucc r) f := rfl

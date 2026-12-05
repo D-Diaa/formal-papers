@@ -66,27 +66,33 @@ theorem isStronglyConvexWrt_def (s : Set E) (p : E → ℝ) (σ : ℝ) (f : E �
       Convex ℝ s ∧ ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → ∀ ⦃a b : ℝ⦄, 0 ≤ a → 0 ≤ b → a + b = 1 →
         f (a • x + b • y) ≤ a * f x + b * f y - a * b * (σ / 2 * (p (x - y)) ^ 2) :=
   Iff.rfl
+
 /-- `simp`-normal unfolding of `TauCeti.IsStronglyConvexWrt`. -/
 @[simp, grind =] theorem isStronglyConvexWrt_iff : IsStronglyConvexWrt s p σ f ↔
     Convex ℝ s ∧ ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → ∀ ⦃a b : ℝ⦄, 0 ≤ a → 0 ≤ b → a + b = 1 →
       f (a • x + b • y) ≤ a * f x + b * f y - a * b * (σ / 2 * (p (x - y)) ^ 2) := Iff.rfl
+
 /-- The domain of a strongly convex function is convex. -/
 theorem IsStronglyConvexWrt.convex (hf : IsStronglyConvexWrt s p σ f) : Convex ℝ s := hf.1
+
 /-- Zero-modulus strong convexity coincides with `ConvexOn`. -/
 theorem isStronglyConvexWrt_zero_iff : IsStronglyConvexWrt s p 0 f ↔ ConvexOn ℝ s f := by
   simp [IsStronglyConvexWrt, ConvexOn, smul_eq_mul]
+
 /-- A `σ`-strongly convex function with `σ ≥ 0` is convex on `s`. -/
 theorem IsStronglyConvexWrt.convexOn (hf : IsStronglyConvexWrt s p σ f) (hσ : 0 ≤ σ) :
     ConvexOn ℝ s f :=
   ⟨hf.1, fun x hx y hy a b ha hb hab ↦ by
     have : 0 ≤ a * b * (σ / 2 * (p (x - y)) ^ 2) := by positivity
     simpa only [smul_eq_mul] using le_trans (hf.2 hx hy ha hb hab) (by linarith)⟩
+
 /-- Lowering the strong convexity modulus preserves `TauCeti.IsStronglyConvexWrt`. -/
 theorem IsStronglyConvexWrt.mono_modulus (hσ : σ₁ ≤ σ₂) (hf : IsStronglyConvexWrt s p σ₂ f) :
     IsStronglyConvexWrt s p σ₁ f :=
   ⟨hf.1, fun x hx y hy a b ha hb hab ↦ (hf.2 hx hy ha hb hab).trans <| by
     have : 0 ≤ a * b * (p (x - y)) ^ 2 := by positivity
     nlinarith⟩
+
 /-- Shrinking the nonnegative gauge preserves `TauCeti.IsStronglyConvexWrt` for `σ ≥ 0`. -/
 theorem IsStronglyConvexWrt.mono_norm (hσ : 0 ≤ σ) (hp : ∀ v, 0 ≤ p₁ v ∧ p₁ v ≤ p₂ v)
     (hf : IsStronglyConvexWrt s p₂ σ f) : IsStronglyConvexWrt s p₁ σ f :=
@@ -94,26 +100,31 @@ theorem IsStronglyConvexWrt.mono_norm (hσ : 0 ≤ σ) (hp : ∀ v, 0 ≤ p₁ v
     have hsq := sq_le_sq' (by linarith [(hp (x - y)).1, (hp (x - y)).2]) (hp (x - y)).2
     have : 0 ≤ a * b * (σ / 2) := by positivity
     nlinarith⟩
+
 /-- Restricting `TauCeti.IsStronglyConvexWrt` to a convex subset preserves strong convexity. -/
 theorem IsStronglyConvexWrt.subset (hf : IsStronglyConvexWrt s p σ f) (hts : t ⊆ s)
     (ht : Convex ℝ t) : IsStronglyConvexWrt t p σ f :=
   ⟨ht, fun _ hx _ hy _ _ ha hb hab ↦ hf.2 (hts hx) (hts hy) ha hb hab⟩
+
 /-- Adding two strongly convex functions with respect to the same gauge adds their moduli. -/
 theorem IsStronglyConvexWrt.add (hf : IsStronglyConvexWrt s p σ₁ f)
     (hg : IsStronglyConvexWrt s p σ₂ g) :
     IsStronglyConvexWrt s p (σ₁ + σ₂) (fun x ↦ f x + g x) :=
   ⟨hf.1, fun _ hx _ hy _ _ ha hb hab ↦ by linarith [hf.2 hx hy ha hb hab, hg.2 hx hy ha hb hab]⟩
+
 /-- Multiplying a `σ`-strongly convex function by `c ≥ 0` scales the modulus by `c`. -/
 theorem IsStronglyConvexWrt.const_mul (hc : 0 ≤ c) (hf : IsStronglyConvexWrt s p σ f) :
     IsStronglyConvexWrt s p (c * σ) (fun x ↦ c * f x) :=
   ⟨hf.1, fun _ hx _ hy _ _ ha hb hab ↦ by
     linarith [mul_le_mul_of_nonneg_left (hf.2 hx hy ha hb hab) hc]⟩
+
 /-- Pullback of strong convexity along a linear map `T : F →ₗ[ℝ] E`. -/
 theorem IsStronglyConvexWrt.comp_linearMap {F : Type*} [AddCommGroup F] [Module ℝ F]
     (hf : IsStronglyConvexWrt s p σ f) (T : F →ₗ[ℝ] E) :
     IsStronglyConvexWrt (T ⁻¹' s) (fun v ↦ p (T v)) σ (fun x ↦ f (T x)) :=
   ⟨hf.1.linear_preimage T, fun _ hx _ hy _ _ ha hb hab ↦ by
     simpa only [map_add, map_smul, map_sub] using hf.2 hx hy ha hb hab⟩
+
 /-- First-order sufficient condition for `TauCeti.IsStronglyConvexWrt` with homogeneous `p`. -/
 theorem isStronglyConvexWrt_of_tangent_le (hs : Convex ℝ s)
     (hp : ∀ (c : ℝ) (v : E), p (c • v) = |c| * p v) (ℓ : E → E →ₗ[ℝ] ℝ)
@@ -142,6 +153,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- With the ambient norm `norm`, `TauCeti.IsStronglyConvexWrt` coincides with `StrongConvexOn`. -/
 theorem isStronglyConvexWrt_norm_iff : IsStronglyConvexWrt s norm σ f ↔ StrongConvexOn s σ f := by
   simp [IsStronglyConvexWrt, StrongConvexOn, UniformConvexOn, smul_eq_mul]
+
 /-- First-order necessary condition for `TauCeti.IsStronglyConvexWrt` via `HasFDerivWithinAt`. -/
 theorem IsStronglyConvexWrt.add_add_le_of_hasFDerivWithinAt (hf : IsStronglyConvexWrt s p σ f)
     (hp_neg : ∀ v, p (-v) = p v) (hx : x ∈ s) (hy : y ∈ s) (hd : HasFDerivWithinAt f f' s x) :
@@ -161,12 +173,14 @@ theorem IsStronglyConvexWrt.add_add_le_of_hasFDerivWithinAt (hf : IsStronglyConv
     (by fun_prop : Continuous _).continuousWithinAt
   linarith [le_of_tendsto_of_tendsto ((hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).1 hφ)
     hlim (mem_of_superset (Ioo_mem_nhdsGT zero_lt_one) hslope)]
+
 /-- Bregman lower bound from `TauCeti.IsStronglyConvexWrt` at a point of differentiability. -/
 theorem IsStronglyConvexWrt.bregmanDivergence_ge (hf : IsStronglyConvexWrt s p σ f)
     (hp_neg : ∀ v, p (-v) = p v) (hx : x ∈ s) (hy : y ∈ s) (hd : DifferentiableAt ℝ f y) :
     σ / 2 * (p (x - y)) ^ 2 ≤ bregmanDivergence f x y := by
   have h := hf.add_add_le_of_hasFDerivWithinAt hp_neg hy hx hd.hasFDerivAt.hasFDerivWithinAt
   rw [bregmanDivergence_def]; linarith
+
 /-- First-order Bregman equivalence for `TauCeti.IsStronglyConvexWrt` on a convex set. -/
 theorem isStronglyConvexWrt_iff_bregmanDivergence_ge (hs : Convex ℝ s)
     (hp : ∀ (c : ℝ) (v : E), p (c • v) = |c| * p v) (hf : ∀ x ∈ s, DifferentiableAt ℝ f x) :
@@ -177,56 +191,68 @@ theorem isStronglyConvexWrt_iff_bregmanDivergence_ge (hs : Convex ℝ s)
   refine ⟨fun h _ hx _ hy ↦ h.bregmanDivergence_ge hp_neg hx hy (hf _ hy), fun h ↦
     isStronglyConvexWrt_of_tangent_le hs hp (fun x ↦ (fderiv ℝ f x : E →ₗ[ℝ] ℝ)) fun _ hx _ hy ↦ ?_⟩
   have hxy := h hy hx; rw [bregmanDivergence_def] at hxy; dsimp; linarith
+
 /-- `f : E → ℝ` is `L`-smooth on `s` with respect to `q : E → ℝ` if `f` is Fréchet differentiable
 on `s` and `bregmanDivergence f y x ≤ L / 2 * (q (y - x)) ^ 2` for all `x, y ∈ s`. -/
 def IsSmoothWrt (s : Set E) (q : E → ℝ) (L : ℝ) (f : E → ℝ) : Prop :=
   (∀ x ∈ s, DifferentiableAt ℝ f x) ∧
     ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → bregmanDivergence f y x ≤ L / 2 * (q (y - x)) ^ 2
+
 /-- Defining formula of `TauCeti.IsSmoothWrt`. -/
 theorem isSmoothWrt_def (s : Set E) (q : E → ℝ) (L : ℝ) (f : E → ℝ) :
     IsSmoothWrt s q L f ↔
       (∀ x ∈ s, DifferentiableAt ℝ f x) ∧
         ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → bregmanDivergence f y x ≤ L / 2 * (q (y - x)) ^ 2 :=
   Iff.rfl
+
 /-- `simp`-normal unfolding of `TauCeti.IsSmoothWrt`. -/
 @[simp, grind =] theorem isSmoothWrt_iff : IsSmoothWrt s q L f ↔
     (∀ x ∈ s, DifferentiableAt ℝ f x) ∧
       ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → bregmanDivergence f y x ≤ L / 2 * (q (y - x)) ^ 2 := Iff.rfl
+
 /-- Differentiability at any point of `s` for an `L`-smooth function on `s`. -/
 theorem IsSmoothWrt.differentiableAt (hf : IsSmoothWrt s q L f) (hx : x ∈ s) :
     DifferentiableAt ℝ f x :=
   hf.1 x hx
+
 /-- Bregman upper bound from `TauCeti.IsSmoothWrt` for points `x, y ∈ s`. -/
 theorem IsSmoothWrt.bregmanDivergence_le (hf : IsSmoothWrt s q L f) (hx : x ∈ s) (hy : y ∈ s) :
     bregmanDivergence f y x ≤ L / 2 * (q (y - x)) ^ 2 :=
   hf.2 hx hy
+
 /-- Restricting `TauCeti.IsSmoothWrt` to a subset preserves smoothness. -/
 theorem IsSmoothWrt.subset (hf : IsSmoothWrt s q L f) (hts : t ⊆ s) : IsSmoothWrt t q L f :=
   ⟨fun x hx ↦ hf.1 x (hts hx), fun _ hx _ hy ↦ hf.2 (hts hx) (hts hy)⟩
+
 /-- Enlarging the nonnegative gauge preserves `TauCeti.IsSmoothWrt` for `L ≥ 0`. -/
 theorem IsSmoothWrt.mono_norm (hL : 0 ≤ L) (hq : ∀ v, 0 ≤ q₁ v ∧ q₁ v ≤ q₂ v)
     (hf : IsSmoothWrt s q₁ L f) : IsSmoothWrt s q₂ L f :=
   ⟨hf.1, fun x hx y hy ↦ (hf.2 hx hy).trans <| by
     have hsq := sq_le_sq' (by linarith [(hq (y - x)).1, (hq (y - x)).2]) (hq (y - x)).2
     nlinarith⟩
+
 /-- Descent inequality for `TauCeti.IsSmoothWrt` in explicit `HasFDerivAt` form. -/
 theorem IsSmoothWrt.apply_le_of_hasFDerivAt (hf : IsSmoothWrt s q L f) (hx : x ∈ s) (hy : y ∈ s)
     (hd : HasFDerivAt f f' x) : f y ≤ f x + f' (y - x) + L / 2 * (q (y - x)) ^ 2 := by
   have hb := hf.2 hx hy; rw [hd.bregmanDivergence_eq] at hb; linarith
+
 /-- Increasing the smoothness constant preserves `TauCeti.IsSmoothWrt`. -/
 theorem IsSmoothWrt.mono_modulus (hL : L₁ ≤ L₂) (hf : IsSmoothWrt s q L₁ f) :
     IsSmoothWrt s q L₂ f :=
   ⟨hf.1, fun x hx y hy ↦ (hf.2 hx hy).trans <| by nlinarith [sq_nonneg (q (y - x))]⟩
+
 /-- Adding two smooth functions adds their smoothness constants. -/
 theorem IsSmoothWrt.add (hf : IsSmoothWrt s q L₁ f) (hg : IsSmoothWrt s q L₂ g) :
     IsSmoothWrt s q (L₁ + L₂) (fun x ↦ f x + g x) :=
   ⟨fun x hx ↦ (hf.1 x hx).add (hg.1 x hx), fun _ hx _ hy ↦ by
     rw [bregmanDivergence_add (hf.1 _ hx) (hg.1 _ hx)]; linarith [hf.2 hx hy, hg.2 hx hy]⟩
+
 /-- Multiplying an `L`-smooth function by `c ≥ 0` scales the smoothness constant by `c`. -/
 theorem IsSmoothWrt.const_mul (hc : 0 ≤ c) (hf : IsSmoothWrt s q L f) :
     IsSmoothWrt s q (c * L) (fun x ↦ c * f x) :=
   ⟨fun x hx ↦ (hf.1 x hx).const_mul c, fun _ hx _ hy ↦ by
     rw [bregmanDivergence_const_mul]; linarith [mul_le_mul_of_nonneg_left (hf.2 hx hy) hc]⟩
+
 /-- Perturbing an `L`-smooth function by a continuous affine functional preserves `L`-smoothness. -/
 theorem IsSmoothWrt.add_clm_add_const (hf : IsSmoothWrt s q L f) (ℓ : E →L[ℝ] ℝ) (c : ℝ) :
     IsSmoothWrt s q L (fun x ↦ f x + ℓ x + c) :=
@@ -246,6 +272,7 @@ def IsDualNormPair (p q : E → ℝ) : Prop :=
     (∀ x v, ⟪x, v⟫_ℝ ≤ p x * q v) ∧
     (∀ x, ∀ ε > 0, ∃ v, q v ≤ 1 ∧ p x - ε ≤ ⟪x, v⟫_ℝ) ∧
     (∀ v, ∀ ε > 0, ∃ x, p x ≤ 1 ∧ q v - ε ≤ ⟪x, v⟫_ℝ)
+
 /-- Defining formula of `TauCeti.IsDualNormPair`. -/
 theorem isDualNormPair_def (p q : E → ℝ) : IsDualNormPair p q ↔
     (∀ x, 0 ≤ p x) ∧ (∀ v, 0 ≤ q v) ∧
@@ -253,6 +280,7 @@ theorem isDualNormPair_def (p q : E → ℝ) : IsDualNormPair p q ↔
       (∀ x v, ⟪x, v⟫_ℝ ≤ p x * q v) ∧
       (∀ x, ∀ ε > 0, ∃ v, q v ≤ 1 ∧ p x - ε ≤ ⟪x, v⟫_ℝ) ∧
       (∀ v, ∀ ε > 0, ∃ x, p x ≤ 1 ∧ q v - ε ≤ ⟪x, v⟫_ℝ) := Iff.rfl
+
 /-- `simp`-normal unfolding of `TauCeti.IsDualNormPair`. -/
 @[simp, grind =] theorem isDualNormPair_iff : IsDualNormPair p q ↔
     (∀ x, 0 ≤ p x) ∧ (∀ v, 0 ≤ q v) ∧
@@ -260,43 +288,56 @@ theorem isDualNormPair_def (p q : E → ℝ) : IsDualNormPair p q ↔
       (∀ x v, ⟪x, v⟫_ℝ ≤ p x * q v) ∧
       (∀ x, ∀ ε > 0, ∃ v, q v ≤ 1 ∧ p x - ε ≤ ⟪x, v⟫_ℝ) ∧
       (∀ v, ∀ ε > 0, ∃ x, p x ≤ 1 ∧ q v - ε ≤ ⟪x, v⟫_ℝ) := Iff.rfl
+
 /-- Nonnegativity of the left norm in a dual-norm pair. -/
 theorem IsDualNormPair.nonneg_left (h : IsDualNormPair p q) (x : E) : 0 ≤ p x := h.1 x
+
 /-- Nonnegativity of the right norm in a dual-norm pair. -/
 theorem IsDualNormPair.nonneg_right (h : IsDualNormPair p q) (v : E) : 0 ≤ q v := h.2.1 v
+
 /-- Absolute homogeneity of the left norm in a dual-norm pair. -/
 theorem IsDualNormPair.smul_left (h : IsDualNormPair p q) (c : ℝ) (x : E) :
     p (c • x) = |c| * p x := h.2.2.1 c x
+
 /-- Absolute homogeneity of the right norm in a dual-norm pair. -/
 theorem IsDualNormPair.smul_right (h : IsDualNormPair p q) (c : ℝ) (v : E) :
     q (c • v) = |c| * q v := h.2.2.2.1 c v
+
 /-- Generalized Hölder / Cauchy–Schwarz inequality for a dual-norm pair. -/
 theorem IsDualNormPair.inner_le (h : IsDualNormPair p q) (x v : E) :
     ⟪x, v⟫_ℝ ≤ p x * q v := h.2.2.2.2.1 x v
+
 /-- Dual-supremum approximation of the left norm over the right unit ball. -/
 theorem IsDualNormPair.exists_dual_left (h : IsDualNormPair p q) (x : E) {ε : ℝ} (hε : 0 < ε) :
     ∃ v, q v ≤ 1 ∧ p x - ε ≤ ⟪x, v⟫_ℝ := h.2.2.2.2.2.1 x ε hε
+
 /-- Dual-supremum approximation of the right norm over the left unit ball. -/
 theorem IsDualNormPair.exists_dual_right (h : IsDualNormPair p q) (v : E) {ε : ℝ} (hε : 0 < ε) :
     ∃ x, p x ≤ 1 ∧ q v - ε ≤ ⟪x, v⟫_ℝ := h.2.2.2.2.2.2 v ε hε
+
 /-- Symmetry of `TauCeti.IsDualNormPair`. -/
 theorem IsDualNormPair.symm (h : IsDualNormPair p q) : IsDualNormPair q p :=
   ⟨h.nonneg_right, h.nonneg_left, h.smul_right, h.smul_left,
     fun v x ↦ by rw [real_inner_comm, mul_comm]; exact h.inner_le x v,
     fun v _ hε ↦ let ⟨x, hx, hle⟩ := h.exists_dual_right v hε; ⟨x, hx, by rwa [real_inner_comm]⟩,
     fun x _ hε ↦ let ⟨v, hv, hle⟩ := h.exists_dual_left x hε; ⟨v, hv, by rwa [real_inner_comm]⟩⟩
+
 /-- Negation invariance of the left norm in a dual-norm pair. -/
 theorem IsDualNormPair.neg_left (h : IsDualNormPair p q) (x : E) : p (-x) = p x := by
   simpa only [neg_one_smul, abs_neg, abs_one, one_mul] using h.smul_left (-1) x
+
 /-- Negation invariance of the right norm in a dual-norm pair. -/
 theorem IsDualNormPair.neg_right (h : IsDualNormPair p q) (v : E) : q (-v) = q v := by
   simpa only [neg_one_smul, abs_neg, abs_one, one_mul] using h.smul_right (-1) v
+
 /-- Vanishing at zero of the left norm in a dual-norm pair. -/
 theorem IsDualNormPair.map_zero_left (h : IsDualNormPair p q) : p 0 = 0 := by
   simpa only [zero_smul, abs_zero, zero_mul] using h.smul_left 0 0
+
 /-- Vanishing at zero of the right norm in a dual-norm pair. -/
 theorem IsDualNormPair.map_zero_right (h : IsDualNormPair p q) : q 0 = 0 := by
   simpa only [zero_smul, abs_zero, zero_mul] using h.smul_right 0 0
+
 /-- Constructor for `TauCeti.IsDualNormPair` when the dual suprema are attained exactly. -/
 theorem IsDualNormPair.of_exists_dual_eq (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ v, 0 ≤ q v)
     (hp_smul : ∀ (c : ℝ) (x : E), p (c • x) = |c| * p x)
@@ -306,6 +347,7 @@ theorem IsDualNormPair.of_exists_dual_eq (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ v, 
   ⟨hp0, hq0, hp_smul, hq_smul, hholder,
     fun x ε hε ↦ let ⟨v, hv, heq⟩ := hp_att x; ⟨v, hv, by linarith⟩,
     fun v ε hε ↦ let ⟨x, hx, heq⟩ := hq_att v; ⟨x, hx, by linarith⟩⟩
+
 /-- The ambient Hilbert norm is self-dual on any real inner product space. -/
 theorem isDualNormPair_norm : IsDualNormPair (norm : E → ℝ) norm := by
   have hatt : ∀ x : E, ∃ v : E, ‖v‖ ≤ 1 ∧ ⟪x, v⟫_ℝ = ‖x‖ := fun x ↦ by
@@ -319,6 +361,7 @@ theorem isDualNormPair_norm : IsDualNormPair (norm : E → ℝ) norm := by
   exact IsDualNormPair.of_exists_dual_eq norm_nonneg norm_nonneg
     (fun c x ↦ by rw [norm_smul, Real.norm_eq_abs]) (fun c v ↦ by rw [norm_smul, Real.norm_eq_abs])
     real_inner_le_norm hatt fun v ↦ let ⟨x, hx, heq⟩ := hatt v; ⟨x, hx, by rwa [real_inner_comm]⟩
+
 private lemma IsDualNormPair.mul_sq_le_of_forall_unit (hd : IsDualNormPair p q)
     {x : E} {c B : ℝ} (hc : 0 ≤ c)
     (hstep : ∀ w : E, q w ≤ 1 → 0 ≤ ⟪x, w⟫_ℝ → c * ⟪x, w⟫_ℝ ^ 2 ≤ B) : c * (p x) ^ 2 ≤ B := by
@@ -333,6 +376,7 @@ private lemma IsDualNormPair.mul_sq_le_of_forall_unit (hd : IsDualNormPair p q)
     obtain ⟨w, hw, hwin⟩ := hd.exists_dual_left x hε.1
     exact (mul_le_mul_of_nonneg_left (sq_le_sq' (by linarith [hε.2]) hwin) hc).trans
       (hstep w hw (by linarith [hε.2]))
+
 /-- Subgradient quadratic lower bound for a strongly convex function, without differentiability. -/
 theorem IsStronglyConvexWrt.subgradient_tangent_le {σ : ℝ} {f : E → ℝ} {x y : E}
     (hf : IsStronglyConvexWrt Set.univ p σ f) (hp_neg : ∀ v, p (-v) = p v)
@@ -381,6 +425,7 @@ theorem sub_sub_deriv_le_of_second_deriv_le {g g' g'' : ℝ → ℝ} {C : ℝ}
         (interior_subset ht).1) (left_mem_Icc.2 zero_le_one) (right_mem_Icc.2 zero_le_one)
     zero_le_one
   simp only [φ] at h01; linarith
+
 /-- One-dimensional second-order Taylor lower bound on `[0, 1]`. -/
 theorem le_sub_sub_deriv_of_le_second_deriv {g g' g'' : ℝ → ℝ} {C : ℝ}
     (hg : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt g (g' t) (Icc 0 1) t)
@@ -406,6 +451,7 @@ private lemma hasDerivAt_line_second_fderiv (hs : Convex ℝ s)
   simpa only [Function.comp_def, ContinuousLinearMap.apply_apply] using
     ((ContinuousLinearMap.apply ℝ ℝ (y - x)).hasFDerivAt.comp_hasDerivAt t
       ((hf'' _ (hmaps ht)).comp_hasDerivAt t AffineMap.hasDerivAt_lineMap)).hasDerivWithinAt
+
 /-- **Second-order smoothness criterion**: `f'' z h h ≤ L * (q h) ^ 2` ⇒ `IsSmoothWrt s q L f`. -/
 theorem isSmoothWrt_of_second_fderiv_le (hs : Convex ℝ s)
     (hf' : ∀ z ∈ s, HasFDerivAt f (f' z) z) (hf'' : ∀ z ∈ s, HasFDerivAt f' (f'' z) z)
@@ -416,6 +462,7 @@ theorem isSmoothWrt_of_second_fderiv_le (hs : Convex ℝ s)
     hbound _ (hs.mapsTo_lineMap hx hy ht) (y - x)
   simp only [AffineMap.lineMap_apply_one, AffineMap.lineMap_apply_zero] at hle
   rw [(hf' x hx).bregmanDivergence_eq]; linarith
+
 /-- **Second-order strong convexity criterion**: `σ * (p h) ^ 2 ≤ f'' z h h` ⇒ strong convexity. -/
 theorem isStronglyConvexWrt_of_le_second_fderiv (hs : Convex ℝ s)
     (hp : ∀ (c : ℝ) (v : E), p (c • v) = |c| * p v)
@@ -439,6 +486,7 @@ theorem isSmoothWrt_of_inner_hessian_le (hs : Convex ℝ s)
   isSmoothWrt_of_second_fderiv_le hs hf
     (fun z hz ↦ (innerSL ℝ : E →L[ℝ] E →L[ℝ] ℝ).hasFDerivAt.comp z (hg z hz)) fun z hz h ↦ by
       rw [ContinuousLinearMap.comp_apply, innerSL_apply_apply]; exact hbound z hz h
+
 /-- Second-order strong convexity criterion in terms of gradient `g` and Hessian `H`. -/
 theorem isStronglyConvexWrt_of_le_inner_hessian (hs : Convex ℝ s)
     (hp : ∀ (c : ℝ) (v : E), p (c • v) = |c| * p v)
@@ -457,13 +505,16 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 private lemma convex_epigraph_coe {f : E → ℝ} (hf : ConvexOn ℝ Set.univ f) :
     Convex ℝ {p : E × ℝ | (f p.1 : EReal) ≤ p.2} := by
   simpa only [mem_univ, ite_true] using convexOn_iff_convex_epigraph_ite.1 hf
+
 private lemma convex_epigraph_of_eq_fenchelConjugate {f g : E → ℝ}
     (hg : ∀ θ, (g θ : EReal) = fenchelConjugate (innerₗ E) (fun z ↦ (f z : EReal)) θ) :
     Convex ℝ {p : E × ℝ | (g p.1 : EReal) ≤ p.2} := by
   simpa only [hg] using convex_epigraph_fenchelConjugate (innerₗ E) (fun z ↦ (f z : EReal))
+
 private lemma sq_mul_le_sq_of_le_one {t r : ℝ} (ht : 0 ≤ t) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
     (t * r) ^ 2 ≤ t ^ 2 :=
   sq_le_sq' (by nlinarith) (mul_le_of_le_one_right ht hr1)
+
 /-- **Smoothness-to-strong-convexity Fenchel duality** (Kakade–Shalev-Shwartz–Tewari): if `f` is
 globally `L`-smooth wrt `q` (`0 < L`), `(p, q)` is a dual-norm pair, and `g` represents `f⋆` on
 convex `s`, then `g` is `(1 / L)`-strongly convex on `s` wrt `p`. -/
@@ -525,6 +576,7 @@ private lemma gradient_mem_subdifferential_coe (hf : ConvexOn ℝ Set.univ f)
   have h := gradient_toReal_mem_subdifferential (convex_epigraph_coe hf)
     (fun _ ↦ EReal.coe_ne_bot _) (EReal.coe_ne_top _) (by simpa only [EReal.toReal_coe] using hd)
   simpa only [EReal.toReal_coe] using h
+
 private lemma mem_subdifferential_of_gradient_fenchelConjugate
     (hf_conv : ConvexOn ℝ Set.univ f) (hf_lsc : LowerSemicontinuous f)
     (hg : ∀ θ, (g θ : EReal) = fenchelConjugate (innerₗ E) (fun z ↦ (f z : EReal)) θ)
@@ -543,6 +595,7 @@ private lemma mem_subdifferential_of_gradient_fenchelConjugate
     simpa only [EReal.toReal_coe] using h
   simpa only [flip_innerₗ, hbiconj] using
     mem_subdifferential_fenchelConjugate_of_mem_subdifferential (innerₗ E) hmem_g
+
 /-- **Legendre gradient inversion** (forward): on a real Hilbert space, if `f` is convex on `univ`,
 `g` represents `f⋆` everywhere, `f` is differentiable at `x`, and `g` is differentiable at `∇ f x`,
 then `∇ g (∇ f x) = x`. -/
@@ -559,6 +612,7 @@ theorem gradient_fenchelConjugate_comp_gradient (hf_conv : ConvexOn ℝ Set.univ
   have hgrad := gradient_toReal_eq_of_mem_subdifferential hmem_g
     (Eventually.of_forall fun θ ↦ by rw [← hg θ]; exact EReal.coe_ne_top _) (by rwa [hg_toReal])
   rwa [hg_toReal] at hgrad
+
 /-- **Legendre gradient inversion** (reverse): on a real Hilbert space, if `f` is convex on `univ`
 and lower semicontinuous, `g` represents `f⋆` everywhere, `g` is differentiable at `y`, and `f` is
 differentiable at `∇ g y`, then `∇ f (∇ g y) = y`. -/
@@ -572,6 +626,7 @@ theorem gradient_comp_gradient_fenchelConjugate (hf_conv : ConvexOn ℝ Set.univ
     (Eventually.of_forall fun _ ↦ EReal.coe_ne_top _)
     (by simpa only [EReal.toReal_coe] using hf_diff)
   simpa only [EReal.toReal_coe] using hgrad
+
 /-- **Bregman divergence duality**: on a real Hilbert space, if `f` is convex on `univ`, `g`
 represents `f⋆` everywhere, `f` is differentiable at `x` and `y`, and `g` is differentiable at
 `∇ f y`, then `D_g(∇ f x, ∇ f y) = D_f(y, x)`. -/
@@ -589,6 +644,7 @@ theorem bregmanDivergence_fenchelConjugate_gradient (hf_conv : ConvexOn ℝ Set.
     hfy x hx, hfy y hy, gradient_fenchelConjugate_comp_gradient hf_conv hg hy hgy]
   simp only [InnerProductSpace.toDual_apply_apply, inner_sub_right]
   rw [real_inner_comm (∇ f x) y, real_inner_comm (∇ f x) x]; ring
+
 /-- **Strong-convexity-to-smoothness Fenchel duality** (Kakade–Shalev-Shwartz–Tewari): if `f` is
 `σ`-strongly convex wrt `p` (`0 < σ`) and l.s.c., `(p, q)` is a dual-norm pair, and `g` represents
 `f⋆` and is everywhere differentiable, then `g` is `(1 / σ)`-smooth on `Set.univ` wrt `q`. -/
@@ -621,6 +677,7 @@ theorem isSmoothWrt_fenchelConjugate_of_isStronglyConvexWrt {σ : ℝ} (hd : IsD
   rw [EReal.coe_le_coe_iff] at hle_ereal
   rw [(hg_diff y₁).hasGradientAt.hasFDerivAt.bregmanDivergence_eq,
     InnerProductSpace.toDual_apply_apply]; linarith
+
 /-- **General-norm co-coercivity**: convex `L`-smooth `f` wrt `p` (`0 < L`) with dual-norm pair
 `(p, q)` satisfies `(q (∇ f x - ∇ f y)) ^ 2 ≤ 2 * L * D_f(x, y)`. -/
 theorem dual_norm_gradient_sub_sq_le_two_mul_bregman {L : ℝ} (hd : IsDualNormPair p q)
@@ -674,6 +731,7 @@ theorem le_inner_of_inner_le_sq_of_rightInv {p q : E → ℝ} {M : ℝ} {A B : E
   have hsq := sq_mul_le_sq_of_le_one (div_nonneg hpos hM.le) (hd.nonneg_right w) hw
   have heq : 2 * (t / M * t) - M * (t / M) ^ 2 = 1 / M * t ^ 2 := by field_simp [hM.ne']; ring
   nlinarith
+
 /-- **Local second-order Hessian duality for Fenchel conjugates**: local Hessians `H_primal` of
 convex `f` at `x` and `H_dual` of `f⋆` at `∇ f x` satisfy `⟪H_dual v, v⟫_ℝ ≤ M * (q v) ^ 2`
 (`0 < M`) ⇒ `(1 / M) * (p v) ^ 2 ≤ ⟪H_primal v, v⟫_ℝ`. -/
@@ -725,6 +783,7 @@ theorem sum_mul_le_sub_of_step_bound (ha : ∀ i < n, 0 ≤ a i)
       ≤ ∑ i ∈ Finset.range n, (φ (S (i + 1)) - φ (S i)) := Finset.sum_le_sum hS_step
     _ = φ (S n) - φ (S 0) := Finset.sum_range_sub (fun k ↦ φ (S k)) n
     _ = φ (a₀ + ∑ i ∈ Finset.range n, a i) - φ a₀ := by simp [S]
+
 /-- Concave differentiable telescoping bound on `[a₀, a₀ + ∑_{i < n} a_i]`. -/
 theorem sum_mul_deriv_le_sub_of_concaveOn (ha : ∀ i < n, 0 ≤ a i)
     (hφ : ConcaveOn ℝ (Icc a₀ (a₀ + ∑ i ∈ Finset.range n, a i)) φ)
@@ -737,6 +796,7 @@ theorem sum_mul_deriv_le_sub_of_concaveOn (ha : ∀ i < n, 0 ≤ a i)
     ⟨hu, huv.trans hv⟩ (hderiv v ⟨hu.trans huv, hv⟩).neg.hasFDerivAt.hasFDerivWithinAt
   simp only [ContinuousLinearMap.toSpanSingleton_apply, Pi.neg_apply, smul_eq_mul, zero_div, sq,
     zero_mul, add_zero] at htan; linarith
+
 /-- **Adaptive logarithmic sum inequality** (`a₀ > 0`, `a ≥ 0`). -/
 theorem sum_div_add_sum_le_log (ha₀ : 0 < a₀) (ha : ∀ i < n, 0 ≤ a i) :
     ∑ i ∈ Finset.range n, a i / (a₀ + ∑ j ∈ Finset.range (i + 1), a j) ≤
@@ -753,11 +813,13 @@ theorem sum_div_add_sum_le_log (ha₀ : 0 < a₀) (ha : ∀ i < n, 0 ≤ a i) :
       Real.log (1 + (∑ i ∈ Finset.range n, a i) / a₀) := by
     rw [← Real.log_div (by linarith) ha₀.ne']; congr 1; field_simp [ha₀.ne']
   simpa only [div_eq_mul_inv, hlog] using hstep
+
 /-- Unit-offset specialization of `TauCeti.sum_div_add_sum_le_log`. -/
 theorem sum_div_one_add_sum_le_log (ha : ∀ i < n, 0 ≤ a i) :
     ∑ i ∈ Finset.range n, a i / (1 + ∑ j ∈ Finset.range (i + 1), a j) ≤
       Real.log (1 + ∑ i ∈ Finset.range n, a i) := by
   simpa only [div_one] using sum_div_add_sum_le_log (a₀ := 1) zero_lt_one ha
+
 /-- **Adaptive square-root sum inequality** (offset `a₀ ≥ 0`, `a ≥ 0`). -/
 theorem sum_div_sqrt_add_sum_le_two_sqrt (ha₀ : 0 ≤ a₀) (ha : ∀ i < n, 0 ≤ a i) :
     ∑ i ∈ Finset.range n, a i / Real.sqrt (a₀ + ∑ j ∈ Finset.range (i + 1), a j) ≤
@@ -775,12 +837,14 @@ theorem sum_div_sqrt_add_sum_le_two_sqrt (ha₀ : 0 ≤ a₀) (ha : ∀ i < n, 0
         rw [hdiff, mul_assoc]
         linarith [mul_le_mul_of_nonneg_left hfac (sub_nonneg.2 (Real.sqrt_le_sqrt huv))]
   simpa only [div_eq_mul_inv, mul_sub] using hstep
+
 /-- Zero-offset adaptive square-root sum inequality (McMahan–Streeter). -/
 theorem sum_div_sqrt_sum_le_two_sqrt (ha : ∀ i < n, 0 ≤ a i) :
     ∑ i ∈ Finset.range n, a i / Real.sqrt (∑ j ∈ Finset.range (i + 1), a j) ≤
       2 * Real.sqrt (∑ i ∈ Finset.range n, a i) := by
   simpa only [zero_add, Real.sqrt_zero, sub_zero] using
     sum_div_sqrt_add_sum_le_two_sqrt (a₀ := 0) le_rfl ha
+
 /-- Matching lower bound: `√(∑_{i < n} a_i) ≤ ∑_{i < n} a_i / √(∑_{j ≤ i} a_j)` for `a ≥ 0`. -/
 theorem sqrt_sum_le_sum_div_sqrt_sum (ha : ∀ i < n, 0 ≤ a i) :
     Real.sqrt (∑ i ∈ Finset.range n, a i) ≤
@@ -824,6 +888,7 @@ theorem exists_isStronglyConvexWrt_and_not :
     have hb := h.bregmanDivergence_ge norm_neg (mem_univ v) (mem_univ 0) (differentiableAt_const _)
     simp only [bregmanDivergence_def, fderiv_const_apply, sub_zero, zero_apply, sub_self] at hb
     nlinarith [norm_pos_iff.2 hv]
+
 /-- Positive and negative witnesses for `TauCeti.IsSmoothWrt` on `[Nontrivial E]`. -/
 theorem exists_isSmoothWrt_and_not :
     (∃ f : E → ℝ, IsSmoothWrt Set.univ norm 1 f) ∧
@@ -834,6 +899,7 @@ theorem exists_isSmoothWrt_and_not :
   have heq : (fun z : E ↦ ‖z‖ ^ 2) = fun z : E ↦ 2 * ((1 / 2 : ℝ) * ‖z‖ ^ 2) := by ext z; ring
   rw [heq, bregmanDivergence_const_mul, bregmanDivergence_half_norm_sq, sub_zero] at hb
   nlinarith [norm_pos_iff.2 hv]
+
 /-- Positive and negative witnesses for `TauCeti.IsDualNormPair` on `[Nontrivial E]`. -/
 theorem exists_isDualNormPair_and_not :
     (∃ p q : E → ℝ, IsDualNormPair p q) ∧ (∃ p q : E → ℝ, ¬ IsDualNormPair p q) := by

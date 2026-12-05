@@ -155,13 +155,16 @@ local notation "pC" => (Polynomial.C : Polynomial ℤ → Polynomial (Polynomial
 private lemma maxStrict [LocallyFiniteOrder α] [DecidableEq α] [DecidableLT α] {a b : α}
     {M : Finset α} (hM : M ∈ maximalChainFinsetsIcc a b) : M ∈ strictChainFinsetsIcc a b :=
   (mem_maximalChainFinsetsIcc.1 hM).1
+
 private lemma maxSub [LocallyFiniteOrder α] [DecidableEq α] [DecidableLT α] {a b : α}
     {M : Finset α} (hM : M ∈ maximalChainFinsetsIcc a b) : M ⊆ Icc a b :=
   (mem_strictChainFinsetsIcc.1 (maxStrict hM)).1
+
 private lemma maxCard [LocallyFiniteOrder α] [DecidableEq α] [DecidableLT α] {rk : α → ℕ}
     (hrk : IsRankedBy α rk) {a b : α} {M : Finset α} (hM : M ∈ maximalChainFinsetsIcc a b) :
     M.card = rk b - rk a + 1 :=
   card_eq_rk_sub_add_one_of_mem_maximalChainFinsetsIcc hrk hM
+
 private lemma maxLbl [LocallyFiniteOrder α] [DecidableEq α] [DecidableLT α] {rk : α → ℕ}
     (hrk : IsRankedBy α rk) (lam : α → α → ℤ) {a b : α} {M : Finset α}
     (hM : M ∈ maximalChainFinsetsIcc a b) (i : Fin (rk b - rk a)) :
@@ -173,17 +176,21 @@ private noncomputable def ascSet (rk : α → ℕ) (lam : α → α → ℤ) (bo
     (Y : Finset (Fin (rk top - rk bot))) : Finset (Fin (rk top - rk bot)) :=
   univ.filter fun i ↦ if h : i.1 + 1 < rk top - rk bot then
     signedEdgeVal rk lam bot top M Y i < signedEdgeVal rk lam bot top M Y ⟨i.1 + 1, h⟩ else False
+
 private lemma mem_ascSet {rk : α → ℕ} {lam : α → α → ℤ} {bot top : α} {M : Finset α}
     {Y : Finset (Fin (rk top - rk bot))} {i : Fin (rk top - rk bot)} :
     i ∈ ascSet rk lam bot top M Y ↔ ∃ h : i.1 + 1 < rk top - rk bot,
       signedEdgeVal rk lam bot top M Y i < signedEdgeVal rk lam bot top M Y ⟨i.1 + 1, h⟩ := by
   rw [ascSet, mem_filter]; by_cases h : i.1 + 1 < rk top - rk bot <;> simp [h]
+
 private noncomputable def rkSet (rk : α → ℕ) (a b : α) (C : Finset α) :
     Finset (Fin (rk b - rk a)) := by
   classical exact univ.filter fun i ↦ ∃ c ∈ C, rk c - rk a = i.1 + 1
+
 omit [PartialOrder α] in
 private lemma mem_rkSet {rk : α → ℕ} {a b : α} {C : Finset α} {i : Fin (rk b - rk a)} :
     i ∈ rkSet rk a b C ↔ ∃ c ∈ C, rk c - rk a = i.1 + 1 := by classical simp [rkSet]
+
 private lemma sum_superset_poly_eq (n : ℕ) (A : Finset (Fin n)) :
     ∑ S : Finset (Fin n), (if A ⊆ S then pX₂ ^ S.card * (1 - pX₂) ^ (n - S.card) else 0) =
       pX₂ ^ A.card := by
@@ -202,12 +209,14 @@ private lemma sum_superset_poly_eq (n : ℕ) (A : Finset (Fin n)) :
   rw [← sum_filter, ← hb, ← mul_sum, sum_powerset_apply_card
     fun m ↦ pX₂ ^ m * (1 - pX₂) ^ (#(univ \ A) - m)]
   simp_rw [nsmul_eq_mul, mul_comm _ (pX₂ ^ _ * _)]; rw [← add_pow]; simp
+
 private lemma card_filter_lt_fin (n k : ℕ) (hk : k ≤ n) :
     ((univ : Finset (Fin n)).filter fun i ↦ i.1 < k).card = k :=
   (card_bij (t := (univ : Finset (Fin k))) (fun i hi ↦ ⟨i.1, (mem_filter.1 hi).2⟩)
     (fun _ _ ↦ mem_univ _) (fun _ _ _ _ h ↦ Fin.ext (by simpa [Fin.ext_iff] using h))
     fun i _ ↦ ⟨⟨i.1, Nat.lt_of_lt_of_le i.2 hk⟩, mem_filter.2 ⟨mem_univ _, i.2⟩, rfl⟩).trans
     (by simp)
+
 private lemma downward_closed_fin_eq {n : ℕ} (Y : Finset (Fin n))
     (hdown : ∀ (i : ℕ) (h : i + 1 < n), ⟨i + 1, h⟩ ∈ Y → ⟨i, by omega⟩ ∈ Y) :
     Y = univ.filter fun i : Fin n ↦ i.1 < Y.card := by
@@ -222,13 +231,16 @@ private lemma downward_closed_fin_eq {n : ℕ} (Y : Finset (Fin n))
   have hc := card_le_card (s := (univ : Finset (Fin n)).filter (·.1 < j.1 + 1)) (t := Y)
     fun i hi ↦ hsub (j.1 - i.1) i j hj (by have := (mem_filter.1 hi).2; omega)
   rw [card_filter_lt_fin n (j.1 + 1) (by omega)] at hc; exact mem_filter.2 ⟨mem_univ _, by omega⟩
+
 private def joinFin {d m n : ℕ} (_ : d + m = n) (Y₁ : Finset (Fin d)) (Y₂ : Finset (Fin m)) :
     Finset (Fin n) :=
   univ.filter fun i : Fin n ↦ if h : i.1 < d then ⟨i.1, h⟩ ∈ Y₁ else ⟨i.1 - d, by omega⟩ ∈ Y₂
+
 private lemma mem_joinFin {d m n : ℕ} (hd : d + m = n) {Y₁ : Finset (Fin d)}
     {Y₂ : Finset (Fin m)} {i : Fin n} : i ∈ joinFin hd Y₁ Y₂ ↔
       if h : i.1 < d then ⟨i.1, h⟩ ∈ Y₁ else ⟨i.1 - d, by omega⟩ ∈ Y₂ := by
   rw [joinFin, mem_filter]; simp
+
 private lemma card_joinFin {d m n : ℕ} (hd : d + m = n) (Y₁ : Finset (Fin d))
     (Y₂ : Finset (Fin m)) : (joinFin hd Y₁ Y₂).card = Y₁.card + Y₂.card := by
   have h1 {k} (S : Finset (Fin k)) : S.card = ∑ i : Fin k, if i ∈ S then (1 : ℕ) else 0 := by
@@ -236,14 +248,17 @@ private lemma card_joinFin {d m n : ℕ} (hd : d + m = n) (Y₁ : Finset (Fin d)
   rw [h1, ← Equiv.sum_comp (finCongr hd), Fin.sum_univ_add, h1 Y₁, h1 Y₂]
   congr 1 <;> exact sum_congr rfl fun i _ ↦ by
     simp [mem_joinFin, i.2, show ¬ d + i.1 < d by omega]
+
 private lemma joinFin_inj {d m n : ℕ} (hd : d + m = n) {Y₁ Z₁ : Finset (Fin d)}
     {Y₂ Z₂ : Finset (Fin m)} (h : joinFin hd Y₁ Y₂ = joinFin hd Z₁ Z₂) : Y₁ = Z₁ ∧ Y₂ = Z₂ :=
   ⟨by ext k; simpa [mem_joinFin, k.2] using Finset.ext_iff.1 h ⟨k.1, by omega⟩, by
     ext k; have hk := Finset.ext_iff.1 h ⟨d + k.1, by omega⟩
     simp only [mem_joinFin, show ¬ d + k.1 < d by omega, dite_false] at hk
     rwa [show (⟨d + k.1 - d, by omega⟩ : Fin m) = k from Fin.ext (by dsimp; omega)] at hk⟩
+
 private def splitRk {n : ℕ} (d m : ℕ) (S : Finset (Fin n)) : Finset (Fin m) :=
   univ.filter fun j ↦ ∃ h : d + j.1 < n, ⟨d + j.1, h⟩ ∈ S
+
 omit [PartialOrder α] in
 private lemma mem_splitRk {n d m : ℕ} {S : Finset (Fin n)} {j : Fin m} :
     j ∈ splitRk d m S ↔ ∃ h : d + j.1 < n, ⟨d + j.1, h⟩ ∈ S := by rw [splitRk, mem_filter]; simp
@@ -260,13 +275,16 @@ private lemma isChainInjective_of_Icc_subset {lam : α → α → ℤ} {bot top 
   exact hinj (L ∪ (M ∪ R)) (maximalChainFinsetsIcc_union hbot (hab.trans htop) hL
     (maximalChainFinsetsIcc_union hab htop hM hR)) _ _ _ _ (by simp [hx₁]) (by simp [hy₁])
     (by simp [hx₂]) (by simp [hy₂]) h1 h2 heq
+
 private lemma rk_Ioc {rk : α → ℕ} (hrk : IsRankedBy α rk) {a b c : α} (hc : c ∈ Ioc a b) :
     rk a < rk c ∧ rk c ≤ rk b :=
   ⟨rk_lt_of_lt hrk (mem_Ioc.1 hc).1, rk_le_of_le hrk (mem_Ioc.1 hc).2⟩
+
 private lemma hw_rk_mem {rk : α → ℕ} (hrk : IsRankedBy α rk) {a b w : α} {d : ℕ}
     (hw : w ∈ (Ioo a b).filter fun w ↦ rk w - rk a = d) : a < w ∧ w < b ∧ rk w = rk a + d := by
   have hI := mem_Ioo.1 (mem_filter.1 hw).1; have := rk_lt_of_lt hrk hI.1
   exact ⟨hI.1, hI.2, by have := (mem_filter.1 hw).2; omega⟩
+
 private lemma rk_sub_sum {rk : α → ℕ} (hrk : IsRankedBy α rk) {a w b : α} (haw : a ≤ w)
     (hwb : w ≤ b) : (rk w - rk a) + (rk b - rk w) = rk b - rk a := by
   have := rk_le_of_le hrk haw; have := rk_le_of_le hrk hwb; omega
@@ -275,26 +293,31 @@ variable [DecidableEq α] [DecidableLT α]
 private noncomputable def lhsSum (rk : α → ℕ) (a b : α) (S : Finset (Fin (rk b - rk a))) :
     Polynomial ℤ :=
   ∑ C ∈ (strictChainsIoc a b).filter (fun C ↦ rkSet rk a b C = S), chainIntervalPoincare rk a b C
+
 private noncomputable def rhsSum (rk : α → ℕ) (lam : α → α → ℤ) (a b : α)
     (S : Finset (Fin (rk b - rk a))) : Polynomial ℤ :=
   ∑ M ∈ maximalChainFinsetsIcc a b, ∑ Y : Finset (Fin (rk b - rk a)),
     if ascSet rk lam a b M Y ⊆ S then pX ^ Y.card else 0
+
 private lemma rhsSum_eq (rk : α → ℕ) (lam : α → α → ℤ) (a b : α)
     (S : Finset (Fin (rk b - rk a))) : rhsSum rk lam a b S =
       ∑ p ∈ ((maximalChainFinsetsIcc a b ×ˢ univ).filter fun p ↦ ascSet rk lam a b p.1 p.2 ⊆ S),
         pX ^ p.2.card := by classical rw [rhsSum, ← sum_product', sum_filter]
+
 private lemma insert_strictChainsIoc {a w b : α} (haw : a < w) (hwb : w ≤ b) {C : Finset α}
     (hC : C ∈ strictChainsIoc w b) : insert w C ∈ strictChainsIoc a b := by
   rcases mem_strictChainsIoc.1 hC with ⟨hsub, hch⟩
   exact mem_strictChainsIoc.2 ⟨insert_subset_iff.2 ⟨mem_Ioc.2 ⟨haw, hwb⟩, hsub.trans
     (Ioc_subset_Ioc_left haw.le)⟩, coe_insert w C ▸ hch.insert fun _ hy _ ↦ Or.inl
     (mem_Ioc.1 (hsub hy)).1⟩
+
 private lemma erase_strictChainsIoc {a w b : α} {C : Finset α} (hC : C ∈ strictChainsIoc a b)
     (hmin : ∀ c ∈ C, w ≤ c) : C.erase w ∈ strictChainsIoc w b := by
   rcases mem_strictChainsIoc.1 hC with ⟨hsub, hch⟩
   refine mem_strictChainsIoc.2 ⟨fun c hc ↦ ?_, hch.mono (coe_subset.2 (erase_subset _ _))⟩
   rcases mem_erase.1 hc with ⟨hne, hcC⟩
   exact mem_Ioc.2 ⟨lt_of_le_of_ne (hmin c hcC) hne.symm, (mem_Ioc.1 (hsub hcC)).2⟩
+
 private lemma insert_strictChainsIoc_mem {a b : α} (hab : a ≤ b) {C : Finset α}
     (hC : C ∈ strictChainsIoc a b) : insert a (insert b C) ∈ strictChainFinsetsIcc a b := by
   rcases mem_strictChainsIoc.1 hC with ⟨hsub, hch⟩
@@ -304,6 +327,7 @@ private lemma insert_strictChainsIoc_mem {a b : α} (hab : a ≤ b) {C : Finset 
   exact (hch.insert fun _ hy h ↦ Or.inr (lt_of_le_of_ne (mem_Ioc.1 (hsub hy)).2 h.symm)).insert
     fun _ hy h ↦ (Set.mem_insert_iff.1 hy).elim (fun e ↦ Or.inl (lt_of_le_of_ne (e ▸ hab) h))
       fun e ↦ Or.inl (mem_Ioc.1 (hsub e)).1
+
 private lemma chainIntervalPoincare_eq_of_insert_eq_pair (rk : α → ℕ) {a b : α} (hab : a < b)
     {C : Finset α} (hC : C ∈ strictChainsIoc a b) (hpair : insert a (insert b C) = {a, b}) :
     chainIntervalPoincare rk a b C = intervalRankPoincare rk a b := by
@@ -319,12 +343,14 @@ private lemma chainIntervalPoincare_eq_of_insert_eq_pair (rk : α → ℕ) {a b 
       rw [(Fin.ext (by dsimp; omega) : (⟨i.1, by omega⟩ : Fin _) = ⟨0, by omega⟩),
         (Fin.ext (by dsimp; omega) : (⟨i.1 + 1, by omega⟩ : Fin _) = ⟨1, by omega⟩), h0, h1],
     Fin.prod_univ_one]
+
 omit [DecidableLT α] in
 private lemma chainIntervalPoincare_empty (rk : α → ℕ) {a b : α} (hab : a < b) :
     chainIntervalPoincare rk a b ∅ = intervalRankPoincare rk a b := by
   classical
   exact chainIntervalPoincare_eq_of_insert_eq_pair rk hab
     (mem_strictChainsIoc.2 ⟨empty_subset _, by simp⟩) (by simp)
+
 private lemma chainIntervalPoincare_cons (rk : α → ℕ) {a w b : α} (haw : a < w) (hwb : w < b)
     {C : Finset α} (hC : C ∈ strictChainsIoc a b) (hwC : w ∈ C) (hmin : ∀ c ∈ C, w ≤ c) :
     chainIntervalPoincare rk a b C =
@@ -363,6 +389,7 @@ private lemma chainIntervalPoincare_cons (rk : α → ℕ) {a w b : α} (haw : a
   · rw [show (⟨i.succ.1, by omega⟩ : Fin (E'.card + 1)) = Fin.succ ⟨i.1, by omega⟩ from rfl,
       show (⟨i.succ.1 + 1, by omega⟩ : Fin (E'.card + 1)) = Fin.succ ⟨i.1 + 1, by omega⟩ from rfl]
     simp [f]; rfl
+
 private lemma card_eq_card_rkSet {rk : α → ℕ} (hrk : IsRankedBy α rk) {a b : α}
     {C : Finset α} (hC : C ∈ strictChainsIoc a b) : C.card = (rkSet rk a b C).card := by
   rcases mem_strictChainsIoc.1 hC with ⟨hsub, hch⟩
@@ -374,12 +401,14 @@ private lemma card_eq_card_rkSet {rk : α → ℕ} (hrk : IsRankedBy α rk) {a b
       by_contra h; exact (hch hc₁ hc₂ h).elim (fun e ↦ (rk_lt_of_lt hrk e).ne hre)
         fun e ↦ (rk_lt_of_lt hrk e).ne' hre)
     fun _ hi ↦ by rcases mem_rkSet.1 hi with ⟨c, hc, _⟩; exact ⟨c, hc, Fin.ext (by dsimp; omega)⟩
+
 private lemma chainEdgeLabels_pos {rk : α → ℕ} (hrk : IsRankedBy α rk) {lam : α → α → ℤ}
     (hpos : ∀ ⦃x y : α⦄, x ⋖ y → 0 < lam x y) {a b : α} {M : Finset α}
     (hM : M ∈ maximalChainFinsetsIcc a b) (i : Fin (rk b - rk a)) :
     0 < chainEdgeLabels rk lam a b M i := by
   have := maxCard hrk hM; rw [maxLbl hrk lam hM]
   exact hpos (chainSeq_covBy_succ_of_mem_maximalChainFinsetsIcc hM i.1 (by omega))
+
 private lemma strictChainsIoc_filter_rkSet_empty {rk : α → ℕ} (hrk : IsRankedBy α rk) {a b : α} :
     (strictChainsIoc a b).filter (fun C ↦ rkSet rk a b C = ∅) = {∅} := by
   ext C; simp only [mem_filter, mem_strictChainsIoc, mem_singleton]
@@ -388,6 +417,7 @@ private lemma strictChainsIoc_filter_rkSet_empty {rk : α → ℕ} (hrk : IsRank
   have := rk_Ioc hrk (hsub hc)
   have hm : ⟨rk c - rk a - 1, by omega⟩ ∈ rkSet rk a b C := mem_rkSet.2 ⟨c, hc, by dsimp; omega⟩
   rw [hr] at hm; simp at hm
+
 private lemma signedEdgeVal_joinFin {rk : α → ℕ} (hrk : IsRankedBy α rk) (lam : α → α → ℤ)
     {a w b : α} (haw : a ≤ w) (hwb : w ≤ b) {M₁ M₂ : Finset α}
     (hM₁ : M₁ ∈ maximalChainFinsetsIcc a w) (hM₂ : M₂ ∈ maximalChainFinsetsIcc w b)
@@ -401,6 +431,7 @@ private lemma signedEdgeVal_joinFin {rk : α → ℕ} (hrk : IsRankedBy α rk) (
       chainEdgeLabels_union_left hrk lam haw hwb hM₁ hM₂ i h]
   · simp only [signedEdgeVal_apply, mem_joinFin, h, dite_false,
       chainEdgeLabels_union_right hrk lam haw hwb hM₁ hM₂ i (Nat.le_of_not_lt h)]
+
 omit [DecidableLT α] in
 private lemma rkSet_insert_eq_iff {rk : α → ℕ} (hrk : IsRankedBy α rk) {a w b : α}
     (haw : a < w) (hwb : w < b) {S : Finset (Fin (rk b - rk a))} {i₀ : Fin (rk b - rk a)}
@@ -430,6 +461,7 @@ private lemma rkSet_insert_eq_iff {rk : α → ℕ} (hrk : IsRankedBy α rk) {a 
             have := j.2; omega⟩ : Fin _) = j) ▸ hj⟩
         rcases mem_rkSet.1 (h ▸ hsp) with ⟨c, hc', hrc⟩
         have := rk_Ioc hrk (hC' hc'); exact ⟨c, Or.inr hc', by dsimp at hrc ⊢; omega⟩
+
 private lemma ascSet_joinFin_subset_iff {rk : α → ℕ} (hrk : IsRankedBy α rk) (lam : α → α → ℤ)
     {a w b : α} (haw : a < w) (hwb : w < b) {S : Finset (Fin (rk b - rk a))}
     {i₀ : Fin (rk b - rk a)} (hi₀_mem : i₀ ∈ S)
@@ -472,6 +504,7 @@ private lemma ascSet_joinFin_subset_iff {rk : α → ℕ} (hrk : IsRankedBy α r
       obtain ⟨hd', hS⟩ := mem_splitRk.1 (h2 (mem_ascSet.2 ⟨by dsimp; omega, hcmp⟩))
       exact (Fin.ext (by dsimp; omega) :
         (⟨(i₀.1 + 1) + (i.1 - (rk w - rk a)), hd'⟩ : Fin _) = i) ▸ hS
+
 private lemma sum_falling_eq_sum_asc_empty {rk : α → ℕ} (hrk : IsRankedBy α rk) {lam : α → α → ℤ}
     (hlam : IsRLabeling lam) (hpos : ∀ ⦃x y : α⦄, x ⋖ y → 0 < lam x y) {a b : α} (hab : a ≤ b)
     (hinj : IsChainInjective lam a b) : intervalRankPoincare rk a b = rhsSum rk lam a b ∅ := by
@@ -536,6 +569,7 @@ private lemma sum_falling_eq_sum_asc_empty {rk : α → ℕ} (hrk : IsRankedBy �
     simp only [mem_filter, mem_univ, true_and, hrk_z, hiY]; omega
   · rintro ⟨z, _⟩ hp; rcases mem_sigma.1 hp with ⟨hz, _⟩; dsimp at hz ⊢
     have := rk_le_of_le hrk (mem_Icc.1 hz).2; rw [card_filter_lt_fin _ (rk z - rk a) (by omega)]
+
 private lemma fixed_rkSet_zero {rk : α → ℕ} (hrk : IsRankedBy α rk) {lam : α → α → ℤ}
     (hlam : IsRLabeling lam) (hpos : ∀ ⦃x y : α⦄, x ⋖ y → 0 < lam x y) {a b : α} (hab : a ≤ b)
     (hinj : IsChainInjective lam a b) {S : Finset (Fin (rk b - rk a))}
@@ -576,6 +610,7 @@ private lemma fixed_rkSet_zero {rk : α → ℕ} (hrk : IsRankedBy α rk) {lam :
     · have hS : S = ∅ := eq_empty_iff_forall_notMem.2 fun i hi ↦ htop (hS_sub i hi ▸ hi)
       subst hS; rw [lhsSum, strictChainsIoc_filter_rkSet_empty hrk, sum_singleton,
         chainIntervalPoincare_empty rk hlt]
+
 private lemma fixed_rkSet_lhs_split {rk : α → ℕ} (hrk : IsRankedBy α rk) {a b : α}
     (S : Finset (Fin (rk b - rk a))) {i₀ : Fin (rk b - rk a)} (hi₀_mem : i₀ ∈ S)
     (_hi₀_lt : i₀.1 + 1 < rk b - rk a) (hi₀_min : ∀ i ∈ S, i.1 + 1 < rk b - rk a → i₀.1 ≤ i.1) :
@@ -624,6 +659,7 @@ private lemma fixed_rkSet_lhs_split {rk : α → ℕ} (hrk : IsRankedBy α rk) {
       (insert_strictChainsIoc haw hwb.le (mem_filter.1 hC').1) (mem_insert_self _ _)
       fun c hc ↦ (mem_insert.1 hc).elim (· ▸ le_rfl) fun hc' ↦ (mem_Ioc.1 (hsub hc')).1.le
     rwa [erase_insert (fun h ↦ (mem_Ioc.1 (hsub h)).1.ne rfl), eq_comm] at hcons
+
 private lemma fixed_rkSet_rhs_split {rk : α → ℕ} (hrk : IsRankedBy α rk) {lam : α → α → ℤ}
     {a b : α} (S : Finset (Fin (rk b - rk a))) {i₀ : Fin (rk b - rk a)} (hi₀_mem : i₀ ∈ S)
     (hi₀_lt : i₀.1 + 1 < rk b - rk a) (hi₀_min : ∀ i ∈ S, i.1 + 1 < rk b - rk a → i₀.1 ≤ i.1) :
@@ -685,6 +721,7 @@ private lemma fixed_rkSet_rhs_split {rk : α → ℕ} (hrk : IsRankedBy α rk) {
       by dsimp; omega⟩, mem_product.2 ⟨mem_filter.2 ⟨mem_product.2 ⟨hM₁, mem_univ _⟩, hasc₁⟩,
       mem_filter.2 ⟨mem_product.2 ⟨hM₂, mem_univ _⟩, hasc₂⟩⟩⟩, Prod.ext hM_eq hY_eq⟩
   · rintro ⟨w, ⟨⟨M₁, Y₁⟩, ⟨M₂, Y₂⟩⟩⟩ _; dsimp; rw [card_joinFin]
+
 private lemma fixed_rkSet_identity {rk : α → ℕ} (hrk : IsRankedBy α rk) {lam : α → α → ℤ}
     (hlam : IsRLabeling lam) (hpos : ∀ ⦃x y : α⦄, x ⋖ y → 0 < lam x y) :
     ∀ (m : ℕ) (a b : α), a ≤ b → IsChainInjective lam a b →
@@ -787,6 +824,7 @@ private lemma fin2_eval_helper {α : Type*} [PartialOrder α] {rk : α → ℕ}
     show (univ : Finset (Finset (Fin 2))) = {∅, {0}, {1}, {0, 1}} by decide,
     sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_singleton]
   simp; ring
+
 private lemma isWeaklyInc_of_sub_pair {α β : Type*} [PartialOrder α] [DecidableEq α] [LE β]
     (lam : α → α → β) {C : Finset α} {a b : α} (hsub : C ⊆ {a, b}) :
     IsWeaklyIncreasingChain lam C :=
@@ -794,6 +832,7 @@ private lemma isWeaklyInc_of_sub_pair {α β : Type*} [PartialOrder α] [Decidab
   have h : ∀ u ∈ C, u = a ∨ u = b := fun u hu ↦ by simpa using hsub hu
   rcases h x hx with rfl | rfl <;> rcases h y hy with rfl | rfl <;> rcases h z hz with rfl | rfl
     <;> exact (lt_irrefl _ (by first | exact hxy | exact hyz | exact hxy.trans hyz)).elim
+
 private lemma chainEdgeLabels_fin3_eq {α : Type*} [PartialOrder α] [LocallyFiniteOrder α]
     [DecidableEq α] [DecidableLT α] {rk : α → ℕ} (hrk : IsRankedBy α rk) (lam : α → α → ℤ)
     {bot top : α} {M : Finset α} (hM : M ∈ maximalChainFinsetsIcc bot top)

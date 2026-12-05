@@ -47,14 +47,17 @@ namespace PaperLib.Algebra.KTheory.DedekindSymbols
 section CommRingMilnorLaws
 private lemma units_inv_neg_aux {R : Type*} [Ring R] (u : Rˣ) : (-u)⁻¹ = -u⁻¹ :=
   inv_eq_of_mul_eq_one_right (Units.ext (by simp))
+
 private lemma units_val_inv_neg_aux {R : Type*} [Ring R] (u : Rˣ) :
     (((-u)⁻¹ : Rˣ) : R) = -((u⁻¹ : Rˣ) : R) := by
   rw [units_inv_neg_aux]
   rfl
+
 private lemma k2_val_mem_center {R : Type*} [Ring R] (z : AlgebraicK2 R) :
     (z : SteinbergGroup R) ∈ Subgroup.center (SteinbergGroup R) := by
   have hz := AlgebraicK2.subtype_mem_center z
   rwa [AlgebraicK2.subtype_apply] at hz
+
 private lemma k2_conj_eq_self {R : Type*} [Ring R] (z : AlgebraicK2 R) (g : SteinbergGroup R) :
     g * (z : SteinbergGroup R) * g⁻¹ = (z : SteinbergGroup R) := by
   rw [Subgroup.mem_center_iff.mp (k2_val_mem_center z) g, mul_inv_cancel_right]
@@ -240,10 +243,12 @@ theorem dennisSteinSym_congr {R : Type*} [CommRing R] {a a' b b' : R} (ha : a = 
   subst ha
   subst hb
   rfl
+
 private lemma conj_mul_five {G : Type*} [Group G] (g x₁ x₂ x₃ x₄ x₅ : G) :
     g * (x₁ * x₂ * x₃ * x₄ * x₅) * g⁻¹ =
       (g * x₁ * g⁻¹) * (g * x₂ * g⁻¹) * (g * x₃ * g⁻¹) * (g * x₄ * g⁻¹) * (g * x₅ * g⁻¹) := by
   group
+
 private lemma dennisSteinElemAt_shift_right {R : Type*} [CommRing R] {i j k : ℕ}
     (hij : i ≠ j) (hkj : k ≠ j) (hik : i ≠ k) (a b : R) (h : IsUnit (1 - a * b)) :
     steinbergWeyl hkj 1 * dennisSteinElemAt hij a b h * (steinbergWeyl hkj 1)⁻¹ =
@@ -257,6 +262,7 @@ private lemma dennisSteinElemAt_shift_right {R : Type*} [CommRing R] {i j k : �
     steinbergWeyl_conj_gen_right_left hkj hij.symm hik.symm 1,
     steinbergWeyl_conj_gen_right_right hkj hij hik 1, ht]
   simp [dennisSteinElemAt]
+
 private lemma dennisSteinElemAt_shift_left {R : Type*} [CommRing R] {i j k : ℕ}
     (hij : i ≠ j) (hki : k ≠ i) (hkj : k ≠ j) (a b : R) (h : IsUnit (1 - a * b)) :
     steinbergWeyl hki 1 * dennisSteinElemAt hij a b h * (steinbergWeyl hki 1)⁻¹ =
@@ -919,11 +925,13 @@ theorem dennisSteinSym_int_neg_one_neg_two_ne_one :
     Units.ext (by simp)
   rw [hneg1] at hmap
   exact milnorSym_neg_one_rat_ne_one hmap
+
 private lemma isSteinbergSymbol_padicTameSymbol (p : ℕ) [Fact p.Prime] :
     IsSteinbergSymbol (padicTameSymbol p) where
   map_mul_left := padicTameSymbol_mul_left p
   map_mul_right := padicTameSymbol_mul_right p
   steinberg := padicTameSymbol_one_sub p
+
 private lemma int_dvd_five_pow_eq {a : ℤ} {n : ℕ} (hdvd : a ∣ (5 : ℤ) ^ n) :
     ∃ k : ℕ, a = (5 : ℤ) ^ k ∨ a = -((5 : ℤ) ^ k) := by
   have ha0 : a ≠ 0 := by
@@ -945,6 +953,7 @@ private lemma int_dvd_five_pow_eq {a : ℤ} {n : ℕ} (hdvd : a ∣ (5 : ℤ) ^ 
     rw [hneg, hk]
     push_cast
     rfl
+
 private lemma away_five_unit_decomp (u : (Localization.Away (5 : ℤ))ˣ) : ∃ (e m : ℤ),
       (-1 : (Localization.Away (5 : ℤ))ˣ) ^ e * (IsLocalization.Away.algebraMap_isUnit (5 : ℤ)
             (S := Localization.Away (5 : ℤ))).unit ^ m = u := by
@@ -1107,6 +1116,7 @@ private def leftStab {G : Type*} [Group G] (T : Set G) : Subgroup G where
     rw [mul_inv_rev, mul_assoc]
     exact (hb _ (ha y hy).2).2⟩
   inv_mem' {a} ha y hy := ⟨(ha y hy).2, by simpa using (ha y hy).1⟩
+
 private lemma mem_leftStab_of_pow_eq_one {G : Type*} [Group G] {T : Set G} {a : G} {n : ℕ}
     (ha : a ^ (n + 1) = 1) (hmul : ∀ y ∈ T, a * y ∈ T) : a ∈ leftStab T := by
   have hpow : ∀ k : ℕ, ∀ y ∈ T, a ^ k * y ∈ T := fun k ↦ by
@@ -1114,6 +1124,7 @@ private lemma mem_leftStab_of_pow_eq_one {G : Type*} [Group G] {T : Set G} {a : 
     | zero => exact fun y hy ↦ by simpa using hy
     | succ k ih => exact fun y hy ↦ pow_succ' a k ▸ mul_assoc a (a ^ k) y ▸ hmul _ (ih y hy)
   exact fun y hy ↦ ⟨hmul y hy, inv_eq_of_mul_eq_one_right (pow_succ' a n ▸ ha) ▸ hpow n y hy⟩
+
 private lemma gen_int_eq_zpow {i j : ℕ} (hij : i ≠ j) (r : ℤ) : gen hij r = (gen hij 1) ^ r := by
   let φ : Multiplicative ℤ →* SteinbergGroup ℤ :=
     { toFun := fun a ↦ gen hij (Multiplicative.toAdd a)
@@ -1125,15 +1136,21 @@ private lemma gen_int_eq_zpow {i j : ℕ} (hij : i ≠ j) (r : ℤ) : gen hij r 
 
 section RankTwoHeckePingPong
 private def x01Int : SteinbergGroup ℤ := gen Nat.zero_ne_one 1
+
 private def y10Int : SteinbergGroup ℤ := gen Nat.zero_ne_one.symm (-1)
+
 private def w01Int : SteinbergGroup ℤ := steinbergWeyl Nat.zero_ne_one (1 : ℤˣ)
+
 private def t01Int : SteinbergGroup ℤ := x01Int * y10Int
+
 private lemma w01Int_eq_xyx : w01Int = x01Int * y10Int * x01Int := by
   simp [w01Int, steinbergWeyl_def, x01Int, y10Int]
+
 private lemma w01Int_eq_yxy : w01Int = y10Int * x01Int * y10Int := by
   have hopp := steinbergWeyl_eq_opp Nat.zero_ne_one (1 : ℤˣ)
   simp only [inv_one, steinbergWeyl_def, Units.val_neg, Units.val_one, inv_neg, neg_neg] at hopp
   exact w01Int_eq_xyx.trans hopp
+
 private lemma t01Int_pow_three : t01Int ^ 3 = w01Int ^ 2 := by
   calc
     t01Int ^ 3 = (x01Int * y10Int * x01Int) * (y10Int * x01Int * y10Int) := by
@@ -1141,6 +1158,7 @@ private lemma t01Int_pow_three : t01Int ^ 3 = w01Int ^ 2 := by
       rw [pow_succ, pow_succ, pow_one]
       group
     _ = w01Int ^ 2 := by rw [← w01Int_eq_xyx, ← w01Int_eq_yxy, sq]
+
 private lemma w01Int_pow_four_and_eight :
     w01Int ^ 4 = (milnorSym (-1 : ℤˣ) (-1 : ℤˣ)).1 ∧ w01Int ^ 8 = 1 := by
   have htor : steinbergTorus Nat.zero_ne_one (-1 : ℤˣ) = (w01Int ^ 2)⁻¹ := by
@@ -1157,10 +1175,13 @@ private lemma w01Int_pow_four_and_eight :
     ((by group : (w01Int ^ 8)⁻¹ = ((w01Int ^ 4)⁻¹) ^ 2).trans (hmil ▸ hsq))
   exact ⟨(eq_inv_of_mul_eq_one_left ((by group : w01Int ^ 4 * w01Int ^ 4 = w01Int ^ 8).trans
     h8)).trans hmil.symm, h8⟩
+
 private def heckeStep {G : Type*} [Group G] (t : G) (c : Fin 2) : G := if c = 0 then t else t ^ 2
+
 private def heckeWord {G : Type*} [Group G] (w t : G) (o : Option (Fin 2)) (l : List (Fin 2))
     (bR : Bool) : G :=
   o.elim 1 (heckeStep t) * (l.map fun c ↦ w * heckeStep t c).prod * (if bR then w else 1)
+
 private lemma map_heckeWord {G₁ G₂ : Type*} [Group G₁] [Group G₂] (f : G₁ →* G₂) (w t : G₁)
     (o : Option (Fin 2)) (l : List (Fin 2)) (bR : Bool) :
     f (heckeWord w t o l bR) = heckeWord (f w) (f t) o l bR := by
@@ -1181,9 +1202,11 @@ private lemma map_heckeWord {G₁ G₂ : Type*} [Group G₁] [Group G₂] (f : G
     show List.map (f ∘ fun c ↦ w * heckeStep t c) l =
       List.map (fun c ↦ f w * heckeStep (f t) c) l from
       List.map_congr_left fun c _ ↦ by simp [hs c]]
+
 private def heckeSetInt : Set (SteinbergGroup ℤ) :=
   {g | ∃ (n : ℕ) (o : Option (Fin 2)) (l : List (Fin 2)) (bR : Bool),
     (w01Int ^ 2) ^ n * heckeWord w01Int t01Int o l bR = g}
+
 private lemma mul_w01Int_mem_heckeSet {g : SteinbergGroup ℤ} (hg : g ∈ heckeSetInt) :
     w01Int * g ∈ heckeSetInt := by
   obtain ⟨n, o, l, bR, rfl⟩ := hg
@@ -1211,6 +1234,7 @@ private lemma mul_w01Int_mem_heckeSet {g : SteinbergGroup ℤ} (hg : g ∈ hecke
       simp only [heckeWord, Option.elim_none, Option.elim_some, List.map_cons, List.prod_cons,
         one_mul, pow_succ]
       group
+
 private lemma mul_t01Int_mem_heckeSet {g : SteinbergGroup ℤ} (hg : g ∈ heckeSetInt) :
     t01Int * g ∈ heckeSetInt := by
   obtain ⟨n, o, l, bR, rfl⟩ := hg
@@ -1234,6 +1258,7 @@ private lemma mul_t01Int_mem_heckeSet {g : SteinbergGroup ℤ} (hg : g ∈ hecke
         one_mul, pow_succ _ n]
       rw [← t01Int_pow_three]
       group
+
 private lemma lowerIndexSubgroup_two_le_heckeSet :
     (SteinbergGroup.lowerIndexSubgroup 2 ℤ : Set (SteinbergGroup ℤ)) ⊆ heckeSetInt := by
   let S := leftStab heckeSetInt
@@ -1266,17 +1291,21 @@ private lemma lowerIndexSubgroup_two_le_heckeSet :
       · exact False.elim (hpq rfl)
   exact fun g hg ↦ by simpa only [mul_one] using (hle hg 1 ⟨0, none, [], false,
     by simp [heckeWord]⟩).1
+
 private def glTwoW : Matrix.GeneralLinearGroup (Fin 2) ℤ :=
   weylGL (by decide : (0 : Fin 2) ≠ 1) (1 : ℤˣ)
+
 private def glTwoT : Matrix.GeneralLinearGroup (Fin 2) ℤ :=
   transvectionUnit (by decide : (0 : Fin 2) ≠ 1) 1 *
     transvectionUnit (by decide : (1 : Fin 2) ≠ 0) (-1)
+
 private lemma mulVec_glTwoW (v : Fin 2 → ℤ) :
     (glTwoW : Matrix (Fin 2) (Fin 2) ℤ).mulVec v = ![v 1, -v 0] := by
   ext i
   fin_cases i
   · simp [glTwoW, Matrix.mulVec, dotProduct, coe_weylGL_apply]
   · simp [glTwoW, Matrix.mulVec, dotProduct, coe_weylGL_apply]
+
 private lemma mulVec_glTwoT (v : Fin 2 → ℤ) :
     (glTwoT : Matrix (Fin 2) (Fin 2) ℤ).mulVec v = ![v 1, v 1 - v 0] := by
   ext i
@@ -1286,10 +1315,12 @@ private lemma mulVec_glTwoT (v : Fin 2 → ℤ) :
   · simp [glTwoT, Units.val_mul, coe_transvectionUnit_eq_one_add_single, Matrix.mulVec, dotProduct,
       Fin.sum_univ_two, Matrix.mul_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
     ring
+
 private lemma one_le_sq_of_ne_zero {z : ℤ} (hz : z ≠ 0) : 1 ≤ z * z := by
   rcases lt_or_gt_of_ne hz with h | h
   · nlinarith
   · nlinarith
+
 private lemma mulVec_glTwoStep_cone (c : Fin 2) (v : Fin 2 → ℤ) {N : ℤ}
     (hN : 1 ≤ N) (hv : v 0 * v 1 ≤ -N) :
     N + 1 ≤ (((heckeStep glTwoT c : Matrix.GeneralLinearGroup (Fin 2) ℤ) :
@@ -1305,6 +1336,7 @@ private lemma mulVec_glTwoStep_cone (c : Fin 2) (v : Fin 2 → ℤ) {N : ℤ}
   · simp only [heckeStep, Fin.mk_one, one_ne_zero, ↓reduceIte, sq, Units.val_mul,
       ← Matrix.mulVec_mulVec, mulVec_glTwoT, Matrix.cons_val_zero, Matrix.cons_val_one]
     nlinarith
+
 private lemma mulVec_wtList_cone :
     ∀ (l : List (Fin 2)) (v : Fin 2 → ℤ) {N : ℤ}, 1 ≤ N → v 0 * v 1 ≤ -N →
       ((((l.map fun c ↦ glTwoW * heckeStep glTwoT c).prod :

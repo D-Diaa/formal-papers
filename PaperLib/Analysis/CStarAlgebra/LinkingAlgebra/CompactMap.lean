@@ -85,41 +85,54 @@ variable {A E F G : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A]
 
 @[simp, grind =] lemma symm_zero : (0 : _root_.CStarModule.AdjointableMap A E F).symm = 0 :=
   ext fun _ ↦ rfl
+
 @[simp, grind =] lemma symm_add (T S : _root_.CStarModule.AdjointableMap A E F) :
     (T + S).symm = T.symm + S.symm := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma symm_neg (T : _root_.CStarModule.AdjointableMap A E F) :
     (-T).symm = -T.symm :=
   ext fun _ ↦ rfl
+
 @[simp, grind =] lemma symm_sub (T S : _root_.CStarModule.AdjointableMap A E F) :
     (T - S).symm = T.symm - S.symm := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma symm_smul (c : ℂ) (T : _root_.CStarModule.AdjointableMap A E F) :
     (c • T).symm = star c • T.symm := ext fun _ ↦ rfl
 
 @[simp, grind =] lemma comp_zero (S : _root_.CStarModule.AdjointableMap A F G) :
     S.comp (0 : _root_.CStarModule.AdjointableMap A E F) = 0 := ext fun _ ↦ map_zero S
+
 @[simp, grind =] lemma zero_comp (T : _root_.CStarModule.AdjointableMap A E F) :
     (0 : _root_.CStarModule.AdjointableMap A F G).comp T = 0 := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma comp_add (S : _root_.CStarModule.AdjointableMap A F G)
     (T₁ T₂ : _root_.CStarModule.AdjointableMap A E F) :
     S.comp (T₁ + T₂) = S.comp T₁ + S.comp T₂ := ext fun _ ↦ map_add S _ _
+
 @[simp, grind =] lemma add_comp (S₁ S₂ : _root_.CStarModule.AdjointableMap A F G)
     (T : _root_.CStarModule.AdjointableMap A E F) :
     (S₁ + S₂).comp T = S₁.comp T + S₂.comp T := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma comp_neg (S : _root_.CStarModule.AdjointableMap A F G)
     (T : _root_.CStarModule.AdjointableMap A E F) :
     S.comp (-T) = -S.comp T := ext fun _ ↦ map_neg S _
+
 @[simp, grind =] lemma neg_comp (S : _root_.CStarModule.AdjointableMap A F G)
     (T : _root_.CStarModule.AdjointableMap A E F) :
     (-S).comp T = -S.comp T := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma comp_sub (S : _root_.CStarModule.AdjointableMap A F G)
     (T₁ T₂ : _root_.CStarModule.AdjointableMap A E F) :
     S.comp (T₁ - T₂) = S.comp T₁ - S.comp T₂ := ext fun _ ↦ map_sub S _ _
+
 @[simp, grind =] lemma sub_comp (S₁ S₂ : _root_.CStarModule.AdjointableMap A F G)
     (T : _root_.CStarModule.AdjointableMap A E F) :
     (S₁ - S₂).comp T = S₁.comp T - S₂.comp T := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma comp_smul (S : _root_.CStarModule.AdjointableMap A F G) (c : ℂ)
     (T : _root_.CStarModule.AdjointableMap A E F) :
     S.comp (c • T) = c • S.comp T := ext fun _ ↦ map_smul S c _
+
 @[simp, grind =] lemma smul_comp (c : ℂ) (S : _root_.CStarModule.AdjointableMap A F G)
     (T : _root_.CStarModule.AdjointableMap A E F) :
     (c • S).comp T = c • S.comp T := ext fun _ ↦ rfl
@@ -371,30 +384,38 @@ lemma leftInnerMap_def (x : E) : leftInnerMap B x = (rightCreation B x).symm := 
 
 @[simp, grind =] lemma rightCreation_zero : rightCreation B (0 : E) = 0 :=
   _root_.CStarModule.AdjointableMap.ext fun _ ↦ by simp
+
 @[simp, grind =] lemma rightCreation_add (x y : E) :
     rightCreation B (x + y) = rightCreation B x + rightCreation B y :=
   _root_.CStarModule.AdjointableMap.ext fun _ ↦ op_smul_add _ _ _
+
 @[simp, grind =] lemma rightCreation_neg (x : E) :
     rightCreation B (-x) = -rightCreation B x :=
   eq_neg_of_add_eq_zero_left <| by rw [← rightCreation_add, neg_add_cancel, rightCreation_zero]
+
 @[simp, grind =] lemma rightCreation_sub (x y : E) :
     rightCreation B (x - y) = rightCreation B x - rightCreation B y := by
   rw [sub_eq_add_neg, rightCreation_add, rightCreation_neg, sub_eq_add_neg]
+
 @[simp, grind =] lemma rightCreation_smul (c : ℂ) (x : E) :
     rightCreation B (c • x) = c • rightCreation B x :=
   _root_.CStarModule.AdjointableMap.ext fun _ ↦ op_smul_comm_complex _ _ _
 
 @[simp, grind =] lemma leftInnerMap_zero : leftInnerMap B (0 : E) = 0 :=
   _root_.CStarModule.AdjointableMap.ext fun _ ↦ by simp
+
 @[simp, grind =] lemma leftInnerMap_add (x y : E) :
     leftInnerMap B (x + y) = leftInnerMap B x + leftInnerMap B y :=
   _root_.CStarModule.AdjointableMap.ext fun _ ↦ by simp
+
 @[simp, grind =] lemma leftInnerMap_neg (x : E) :
     leftInnerMap B (-x) = -leftInnerMap B x :=
   _root_.CStarModule.AdjointableMap.ext fun _ ↦ by simp
+
 @[simp, grind =] lemma leftInnerMap_sub (x y : E) :
     leftInnerMap B (x - y) = leftInnerMap B x - leftInnerMap B y :=
   _root_.CStarModule.AdjointableMap.ext fun _ ↦ by simp
+
 @[simp, grind =] lemma leftInnerMap_smul (c : ℂ) (x : E) :
     leftInnerMap B (c • x) = star c • leftInnerMap B x :=
   _root_.CStarModule.AdjointableMap.ext fun _ ↦ by simp

@@ -49,19 +49,24 @@ private def fd {V : Type*} [AddCommGroup V] (f : V → ℝ) (u : V) : V → ℝ 
 
 private lemma fd_add {V : Type*} [AddCommGroup V] (f g : V → ℝ) (u a : V) :
     fd (fun x ↦ f x + g x) u a = fd f u a + fd g u a := by simp only [fd]; ring
+
 private lemma fd_const {V : Type*} [AddCommGroup V] (c : ℝ) (u a : V) :
     fd (fun _ ↦ c) u a = 0 := sub_self c
+
 private lemma fd_linear {V : Type*} [AddCommGroup V] [Module ℝ V] (L : V →ₗ[ℝ] ℝ) (u a : V) :
     fd (fun x ↦ L x) u a = L u := by simp [fd]
+
 private lemma fd2_bilin {V : Type*} [AddCommGroup V] [Module ℝ V] (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ)
     (u v a : V) : fd (fd (fun x ↦ B x x) u) v a = B u v + B v u := by
   have h : fd (fun x ↦ B x x) u = fun x ↦ (B u + B.flip u) x + B u u := funext fun x ↦ by
     simp only [fd, map_add, LinearMap.add_apply, LinearMap.flip_apply]; ring
   rw [h, fd_add, fd_linear (B u + B.flip u), fd_const, add_zero]; simp
+
 private lemma fd3_bilin {V : Type*} [AddCommGroup V] [Module ℝ V] (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ)
     (u v w a : V) : fd (fd (fd (fun x ↦ B x x) u) v) w a = 0 := by
   have h : fd (fd (fun x ↦ B x x) u) v = fun _ ↦ B u v + B v u := funext (fd2_bilin B u v)
   rw [h, fd_const]
+
 private lemma fd3_trilin {V : Type*} [AddCommGroup V] [Module ℝ V]
     (C : V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (u v w a : V) :
     fd (fd (fd (fun x ↦ C x x x) u) v) w a =
@@ -316,22 +321,28 @@ def sectionalCurv (x : M) (u v : TangentSpace I x) : ℝ :=
 
 theorem sectionalCurv_def (x : M) (u v : TangentSpace I x) :
     S.sectionalCurv x u v = S.metric.sectionalCurvature S.cov x u v := by rfl
+
 theorem sectionalCurv_eq_div_pi1 (x : M) (u v : TangentSpace I x) :
     S.sectionalCurv x u v = S.curv x u v v u / S.pi1 x u v v u := by
   rw [sectionalCurv_def, ContMDiffNondegenerateMetric.sectionalCurvature_def,
     S.pi1_apply_swap_mid, S.curv_apply]
+
 theorem sectionalCurv_comm (x : M) (u v : TangentSpace I x) :
     S.sectionalCurv x u v = S.sectionalCurv x v u :=
   S.isMetricCompatible.sectionalCurvature_comm x u v
+
 theorem sectionalCurv_smul_left (x : M) {c : ℝ} (hc : c ≠ 0) (u v : TangentSpace I x) :
     S.sectionalCurv x (c • u) v = S.sectionalCurv x u v :=
   S.metric.sectionalCurvature_smul_left S.cov x hc u v
+
 theorem sectionalCurv_smul_right (x : M) {c : ℝ} (hc : c ≠ 0) (u v : TangentSpace I x) :
     S.sectionalCurv x u (c • v) = S.sectionalCurv x u v :=
   S.isMetricCompatible.sectionalCurvature_smul_right x hc u v
+
 theorem sectionalCurv_add_smul_left (x : M) (c : ℝ) (u v : TangentSpace I x) :
     S.sectionalCurv x (u + c • v) v = S.sectionalCurv x u v :=
   S.isMetricCompatible.sectionalCurvature_add_smul_left x c u v
+
 theorem sectionalCurv_add_smul_right (x : M) (c : ℝ) (u v : TangentSpace I x) :
     S.sectionalCurv x u (v + c • u) = S.sectionalCurv x u v :=
   S.isMetricCompatible.sectionalCurvature_add_smul_right x c u v
@@ -363,6 +374,7 @@ theorem hasPointwiseConstHolomorphicSectionalCurv_def (x : M) (H₀ : ℝ) :
       ∀ u : TangentSpace I x,
         S.metric.IsNonDegeneratePlane x u (S.J x u) → S.sectionalCurv x u (S.J x u) = H₀ :=
   Iff.rfl
+
 @[simp, grind =] theorem hasPointwiseConstHolomorphicSectionalCurv_iff (x : M) (H₀ : ℝ) :
     S.HasPointwiseConstHolomorphicSectionalCurv x H₀ ↔
       ∀ u : TangentSpace I x,

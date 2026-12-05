@@ -48,12 +48,16 @@ namespace PaperLib.MeasureTheory
 @[expose] def unitCube (d : ℕ) : Set (Fin d → ℝ) := Set.pi Set.univ fun _ ↦ Set.Ico (0 : ℝ) 1
 
 theorem unitCube_def (d : ℕ) : unitCube d = Set.pi Set.univ fun _ ↦ Set.Ico (0 : ℝ) 1 := by rfl
+
 @[simp, grind =] theorem mem_unitCube {d : ℕ} {x : Fin d → ℝ} :
     x ∈ unitCube d ↔ ∀ i, x i ∈ Set.Ico (0 : ℝ) 1 := by simp [unitCube]
+
 @[measurability] theorem measurableSet_unitCube (d : ℕ) : MeasurableSet (unitCube d) :=
   MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico
+
 @[simp] theorem volume_unitCube (d : ℕ) : volume (unitCube d) = 1 := by
   rw [unitCube, Real.volume_pi_Ico]; simp
+
 @[simp] theorem volume_real_unitCube (d : ℕ) : volume.real (unitCube d) = 1 := by
   rw [measureReal_def, volume_unitCube, ENNReal.toReal_one]
 
@@ -73,6 +77,7 @@ theorem unitCube_nonempty (d : ℕ) : (unitCube d).Nonempty := ⟨0, zero_mem_un
 theorem dyadicInterval1D_def (ℓ a : ℤ) :
     dyadicInterval1D ℓ a =
       Set.Ico ((a : ℝ) * (2 : ℝ) ^ (-ℓ)) (((a : ℝ) + 1) * (2 : ℝ) ^ (-ℓ)) := by rfl
+
 @[simp, grind =] theorem mem_dyadicInterval1D {ℓ a : ℤ} {x : ℝ} :
     x ∈ dyadicInterval1D ℓ a ↔
       (a : ℝ) * (2 : ℝ) ^ (-ℓ) ≤ x ∧ x < ((a : ℝ) + 1) * (2 : ℝ) ^ (-ℓ) := Iff.rfl
@@ -80,14 +85,17 @@ theorem dyadicInterval1D_def (ℓ a : ℤ) :
 /-- The left (even) half of `dyadicInterval1D ℓ a`. -/
 @[expose] noncomputable def dyadicInterval1DEven (ℓ a : ℤ) : Set ℝ :=
   dyadicInterval1D (ℓ + 1) (2 * a)
+
 /-- The right (odd) half of `dyadicInterval1D ℓ a`. -/
 @[expose] noncomputable def dyadicInterval1DOdd (ℓ a : ℤ) : Set ℝ :=
   dyadicInterval1D (ℓ + 1) (2 * a + 1)
 
 theorem dyadicInterval1DEven_def (ℓ a : ℤ) :
     dyadicInterval1DEven ℓ a = dyadicInterval1D (ℓ + 1) (2 * a) := by rfl
+
 theorem dyadicInterval1DOdd_def (ℓ a : ℤ) :
     dyadicInterval1DOdd ℓ a = dyadicInterval1D (ℓ + 1) (2 * a + 1) := by rfl
+
 @[measurability] theorem measurableSet_dyadicInterval1D (ℓ a : ℤ) :
     MeasurableSet (dyadicInterval1D ℓ a) := measurableSet_Ico
 
@@ -168,6 +176,7 @@ def haarPosBound : ℕ → ℕ
   | s + 1 => 2 ^ s
 
 @[simp, grind =] theorem haarPosBound_zero : haarPosBound 0 = 1 := by rfl
+
 @[simp, grind =] theorem haarPosBound_succ (s : ℕ) : haarPosBound (s + 1) = 2 ^ s := by rfl
 
 /-- The 1D unnormalized Haar wavelet of order $s$ and position $p$: $\mathbf{1}_{[0, 1)}$ for
@@ -367,13 +376,16 @@ variable {d : ℕ}
 
 @[grind =] theorem subUnitCube_iff {B : DyadicBox d} :
     B.SubUnitCube ↔ ∀ i, 0 ≤ B.pos i ∧ B.pos i < (2 : ℤ) ^ (B.order i) := Iff.rfl
+
 theorem SubUnitCube.pos_nonneg {B : DyadicBox d} (hB : B.SubUnitCube) (i : Fin d) :
     0 ≤ B.pos i := (hB i).1
+
 theorem SubUnitCube.pos_lt {B : DyadicBox d} (hB : B.SubUnitCube) (i : Fin d) :
     B.pos i < (2 : ℤ) ^ (B.order i) := (hB i).2
 
 /-- Total dyadic order $\sum_i \ell_i$ of a $d$-dimensional dyadic box. -/
 def totalOrder (B : DyadicBox d) : ℕ := ∑ i, B.order i
+
 theorem totalOrder_def (B : DyadicBox d) : B.totalOrder = ∑ i, B.order i := by rfl
 
 /-- The subset $\prod_i [a_i 2^{-\ell_i}, (a_i+1) 2^{-\ell_i}) \subset \mathbb{R}^d$ of `B`. -/
@@ -382,13 +394,16 @@ noncomputable def toSet (B : DyadicBox d) : Set (Fin d → ℝ) :=
 
 theorem toSet_def (B : DyadicBox d) :
     B.toSet = Set.pi Set.univ fun i ↦ dyadicInterval1D (B.order i) (B.pos i) := by rfl
+
 @[simp, grind =] theorem mem_toSet {B : DyadicBox d} {x : Fin d → ℝ} :
     x ∈ B.toSet ↔ ∀ i, x i ∈ dyadicInterval1D (B.order i) (B.pos i) := by simp [toSet]
 
 /-- Embed an isotropic `TauCeti.dyadicCube` of level $-\ell$ and position `m` as a `DyadicBox d`. -/
 def ofIsoCube (ℓ : ℕ) (m : Fin d → ℤ) : DyadicBox d := ⟨fun _ ↦ ℓ, m⟩
+
 @[simp, grind =] theorem ofIsoCube_order (ℓ : ℕ) (m : Fin d → ℤ) :
     (ofIsoCube ℓ m).order = fun _ ↦ ℓ := by rfl
+
 @[simp, grind =] theorem ofIsoCube_pos (ℓ : ℕ) (m : Fin d → ℤ) :
     (ofIsoCube ℓ m).pos = m := by rfl
 
@@ -449,32 +464,40 @@ variable {d : ℕ}
 
 /-- Predicate asserting that `H` indexes a valid Haar wavelet supported in $[0, 1)^d$. -/
 @[expose] def InUnitCube (H : HaarIndex d) : Prop := ∀ i, H.pos i < haarPosBound (H.shape i)
+
 @[grind =] theorem inUnitCube_iff {H : HaarIndex d} :
     H.InUnitCube ↔ ∀ i, H.pos i < haarPosBound (H.shape i) := Iff.rfl
 
 /-- Total Haar order $\sum_i s_i$ of a $d$-dimensional Haar index. -/
 def totalOrder (H : HaarIndex d) : ℕ := ∑ i, H.shape i
+
 theorem totalOrder_def (H : HaarIndex d) : H.totalOrder = ∑ i, H.shape i := by rfl
 
 /-- The $d$-dimensional tensor Haar wavelet $H(x) = \prod_i h_{s_i, p_i}(x_i)$. -/
 noncomputable def haarFun (H : HaarIndex d) (x : Fin d → ℝ) : ℝ :=
   ∏ i, haar1D (H.shape i) (H.pos i) (x i)
+
 theorem haarFun_def (H : HaarIndex d) (x : Fin d → ℝ) :
     H.haarFun x = ∏ i, haar1D (H.shape i) (H.pos i) (x i) := by rfl
 
 /-- Positive support $H^+ = \{x \in [0, 1)^d : H(x) = 1\}$. -/
 def posSet (H : HaarIndex d) : Set (Fin d → ℝ) := {x ∈ unitCube d | H.haarFun x = 1}
+
 /-- Negative support $H^- = \{x \in [0, 1)^d : H(x) = -1\}$. -/
 def negSet (H : HaarIndex d) : Set (Fin d → ℝ) := {x ∈ unitCube d | H.haarFun x = -1}
+
 /-- Support $\mathrm{supp}(H) = \{x \in [0, 1)^d : H(x) \neq 0\}$ of `H` inside $[0, 1)^d$. -/
 def suppSet (H : HaarIndex d) : Set (Fin d → ℝ) := {x ∈ unitCube d | H.haarFun x ≠ 0}
 
 @[simp, grind =] theorem mem_posSet {H : HaarIndex d} {x : Fin d → ℝ} :
     x ∈ H.posSet ↔ x ∈ unitCube d ∧ H.haarFun x = 1 := Iff.rfl
+
 @[simp, grind =] theorem mem_negSet {H : HaarIndex d} {x : Fin d → ℝ} :
     x ∈ H.negSet ↔ x ∈ unitCube d ∧ H.haarFun x = -1 := Iff.rfl
+
 @[simp, grind =] theorem mem_suppSet {H : HaarIndex d} {x : Fin d → ℝ} :
     x ∈ H.suppSet ↔ x ∈ unitCube d ∧ H.haarFun x ≠ 0 := Iff.rfl
+
 @[fun_prop] theorem measurable_haarFun (H : HaarIndex d) : Measurable H.haarFun :=
   Finset.measurable_prod _ fun i _ ↦ (measurable_haar1D _ _).comp (measurable_pi_apply i)
 
@@ -499,16 +522,21 @@ theorem haarFun_eq_zero_of_notMem_unitCube {H : HaarIndex d} (hH : H.InUnitCube)
 
 @[measurability] theorem measurableSet_posSet (H : HaarIndex d) : MeasurableSet H.posSet :=
   (measurableSet_unitCube d).inter (H.measurable_haarFun (measurableSet_singleton 1))
+
 @[measurability] theorem measurableSet_negSet (H : HaarIndex d) : MeasurableSet H.negSet :=
   (measurableSet_unitCube d).inter (H.measurable_haarFun (measurableSet_singleton (-1)))
+
 @[measurability] theorem measurableSet_suppSet (H : HaarIndex d) : MeasurableSet H.suppSet :=
   (measurableSet_unitCube d).inter (H.measurable_haarFun (measurableSet_singleton 0).compl)
 
 theorem disjoint_posSet_negSet (H : HaarIndex d) : Disjoint H.posSet H.negSet :=
   Set.disjoint_left.2 fun _ hp hn ↦ by
     have : (1 : ℝ) = -1 := hp.2.symm.trans hn.2; norm_num at this
+
 theorem posSet_subset_unitCube (H : HaarIndex d) : H.posSet ⊆ unitCube d := fun _ h ↦ h.1
+
 theorem negSet_subset_unitCube (H : HaarIndex d) : H.negSet ⊆ unitCube d := fun _ h ↦ h.1
+
 theorem suppSet_subset_unitCube (H : HaarIndex d) : H.suppSet ⊆ unitCube d := fun _ h ↦ h.1
 
 /-- The support of `H` inside $[0, 1)^d$ is the disjoint union of $H^+$ and $H^-$. -/
@@ -553,8 +581,11 @@ end HaarIndex
 
 /-- The constant order-$0$ Haar index $H_0 = (0, 0)$ on $[0, 1)^d$. -/
 def constHaarIndex (d : ℕ) : HaarIndex d := ⟨0, 0⟩
+
 @[simp, grind =] theorem constHaarIndex_shape (d : ℕ) : (constHaarIndex d).shape = 0 := by rfl
+
 @[simp, grind =] theorem constHaarIndex_pos (d : ℕ) : (constHaarIndex d).pos = 0 := by rfl
+
 @[simp, grind =] theorem constHaarIndex_totalOrder (d : ℕ) :
     (constHaarIndex d).totalOrder = 0 := by simp [HaarIndex.totalOrder]
 
@@ -623,6 +654,7 @@ theorem haarFinset_zero_eq_insert (d h : ℕ) :
 
 /-- Number $W(d, h) = |\mathcal{S}_1^h|$ of nonzero $d$-dimensional Haar shapes of order $\le h$. -/
 def haarShapeCount (d h : ℕ) : ℕ := (haarShapeFinset d 1 h).card
+
 theorem haarShapeCount_def (d h : ℕ) : haarShapeCount d h = (haarShapeFinset d 1 h).card := by rfl
 
 @[simp] theorem haarShapeCount_zero_dim (h : ℕ) : haarShapeCount 0 h = 0 := by
@@ -834,16 +866,19 @@ theorem sum_abs_haarFun_eq_haarShapeCount {d h : ℕ} {x : Fin d → ℝ} (hx : 
 /-- The $L^2([0, 1)^d)$ inner product $\langle f, H \rangle = \int_{[0, 1)^d} f(x) H(x)\, dx$. -/
 noncomputable def haarInner {d : ℕ} (f : (Fin d → ℝ) → ℝ) (H : HaarIndex d) : ℝ :=
   ∫ x in unitCube d, f x * H.haarFun x
+
 theorem haarInner_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) (H : HaarIndex d) :
     haarInner f H = ∫ x in unitCube d, f x * H.haarFun x := by rfl
 
 /-- The squared $L^2([0, 1)^d)$ norm $\langle H, H \rangle$. -/
 noncomputable def haarNormSq {d : ℕ} (H : HaarIndex d) : ℝ := haarInner H.haarFun H
+
 theorem haarNormSq_def {d : ℕ} (H : HaarIndex d) : haarNormSq H = haarInner H.haarFun H := by rfl
 
 /-- The normalized Haar coefficient $\langle f, H \rangle / \langle H, H \rangle$. -/
 noncomputable def haarCoeff {d : ℕ} (f : (Fin d → ℝ) → ℝ) (H : HaarIndex d) : ℝ :=
   haarInner f H / haarNormSq H
+
 theorem haarCoeff_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) (H : HaarIndex d) :
     haarCoeff f H = haarInner f H / haarNormSq H := by rfl
 

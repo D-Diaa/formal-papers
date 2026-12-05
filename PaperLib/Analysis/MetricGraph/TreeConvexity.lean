@@ -69,44 +69,58 @@ variable {α : Type*} [PseudoEMetricSpace α] {s t : Set α} {x y : α}
 
 /-- Minimal extended distance $\inf_{x \in s,\, y \in t} \mathrm{edist}(x, y)$ between sets. -/
 noncomputable def setEDist (s t : Set α) : ℝ≥0∞ := ⨅ x ∈ s, infEDist x t
+
 /-- Definitional unfolding of `Metric.setEDist`. -/
 theorem setEDist_def (s t : Set α) : setEDist s t = ⨅ x ∈ s, infEDist x t := rfl
+
 @[simp, grind =] theorem setEDist_empty_left (t : Set α) : setEDist (∅ : Set α) t = ∞ := by
   simp [setEDist_def]
+
 @[simp, grind =] theorem setEDist_empty_right (s : Set α) : setEDist s (∅ : Set α) = ∞ := by
   simp [setEDist_def]
+
 @[simp, grind =] theorem setEDist_singleton_right (s : Set α) (y : α) :
     setEDist s {y} = infEDist y s := by
   simp only [setEDist_def, infEDist, iInf_singleton]
   exact iInf_congr fun x ↦ iInf_congr fun _ ↦ edist_comm x y
+
 @[simp, grind =] theorem setEDist_singleton_left (x : α) (t : Set α) :
     setEDist {x} t = infEDist x t := by simp [setEDist_def]
+
 /-- Symmetry of `Metric.setEDist`. -/
 theorem setEDist_comm (s t : Set α) : setEDist s t = setEDist t s := by
   simp only [setEDist_def, infEDist]; rw [iInf₂_comm]; simp_rw [edist_comm]
+
 /-- `setEDist s t` is bounded above by `infEDist x t` for every `x ∈ s`. -/
 theorem setEDist_le_infEDist_of_mem (hx : x ∈ s) : setEDist s t ≤ infEDist x t := iInf₂_le x hx
+
 /-- `setEDist s t` is bounded above by `edist x y` for every `x ∈ s` and `y ∈ t`. -/
 theorem setEDist_le_edist_of_mem (hx : x ∈ s) (hy : y ∈ t) : setEDist s t ≤ edist x y :=
   (setEDist_le_infEDist_of_mem hx).trans (infEDist_le_edist_of_mem hy)
+
 /-- Lower bound characterization for `Metric.setEDist`. -/
 theorem le_setEDist {d : ℝ≥0∞} : d ≤ setEDist s t ↔ ∀ x ∈ s, ∀ y ∈ t, d ≤ edist x y := by
   simp only [setEDist_def, le_iInf_iff, le_infEDist]
+
 /-- `Metric.setEDist` is antitone in both arguments. -/
 @[gcongr] theorem setEDist_anti {s₁ s₂ t₁ t₂ : Set α} (hs : s₁ ⊆ s₂) (ht : t₁ ⊆ t₂) :
     setEDist s₂ t₂ ≤ setEDist s₁ t₁ :=
   le_setEDist.2 fun _ hx _ hy ↦ setEDist_le_edist_of_mem (hs hx) (ht hy)
+
 /-- Intersecting sets have zero `Metric.setEDist`. -/
 theorem setEDist_eq_zero_of_inter_nonempty (h : (s ∩ t).Nonempty) : setEDist s t = 0 := by
   obtain ⟨x, hx⟩ := h
   exact nonpos_iff_eq_zero.1 ((setEDist_le_edist_of_mem hx.1 hx.2).trans_eq (edist_self x))
+
 /-- Isometries preserve `Metric.setEDist`. -/
 theorem _root_.Isometry.setEDist_image {β : Type*} [PseudoEMetricSpace β] {Φ : α → β}
     (hΦ : Isometry Φ) (s t : Set α) : setEDist (Φ '' s) (Φ '' t) = setEDist s t := by
   simp only [setEDist_def, iInf_image, infEDist_image hΦ]
+
 @[simp] theorem _root_.IsometryEquiv.setEDist_image {β : Type*} [PseudoEMetricSpace β]
     (e : α ≃ᵢ β) (s t : Set α) : setEDist (e '' s) (e '' t) = setEDist s t :=
   e.isometry.setEDist_image s t
+
 /-- Two nonempty compact sets in a pseudo-emetric space attain `Metric.setEDist`. -/
 theorem _root_.IsCompact.exists_mem_setEDist_eq_edist (hs : IsCompact s) (hs_ne : s.Nonempty)
     (ht : IsCompact t) (ht_ne : t.Nonempty) : ∃ x ∈ s, ∃ y ∈ t, setEDist s t = edist x y := by
@@ -121,60 +135,78 @@ variable {α : Type*} [PseudoMetricSpace α] {s t : Set α} {x y : α}
 
 /-- Minimal real distance between two subsets of a pseudometric space (`0` if either is empty). -/
 noncomputable def setDist (s t : Set α) : ℝ := (setEDist s t).toReal
+
 /-- Definitional unfolding of `Metric.setDist`. -/
 theorem setDist_def (s t : Set α) : setDist s t = (setEDist s t).toReal := rfl
+
 /-- `Metric.setDist` is always nonnegative. -/
 theorem setDist_nonneg (s t : Set α) : 0 ≤ setDist s t := toReal_nonneg
+
 @[simp, grind =] theorem setDist_empty_left (t : Set α) : setDist (∅ : Set α) t = 0 := by
   simp [setDist_def]
+
 @[simp, grind =] theorem setDist_empty_right (s : Set α) : setDist s (∅ : Set α) = 0 := by
   simp [setDist_def]
+
 @[simp, grind =] theorem setDist_singleton_right (s : Set α) (y : α) :
     setDist s {y} = infDist y s := by simp [setDist_def, infDist]
+
 @[simp, grind =] theorem setDist_singleton_left (x : α) (t : Set α) :
     setDist {x} t = infDist x t := by simp [setDist_def, infDist]
+
 /-- Symmetry of `Metric.setDist`. -/
 theorem setDist_comm (s t : Set α) : setDist s t = setDist t s := by
   simp only [setDist_def, setEDist_comm]
+
 /-- In a pseudometric space, `Metric.setEDist` between nonempty sets is finite. -/
 theorem setEDist_ne_top (hs : s.Nonempty) (ht : t.Nonempty) : setEDist s t ≠ ⊤ := by
   obtain ⟨x, hx⟩ := hs; obtain ⟨y, hy⟩ := ht
   exact ne_top_of_le_ne_top (edist_ne_top x y) (setEDist_le_edist_of_mem hx hy)
+
 @[simp] theorem setEDist_eq_top_iff : setEDist s t = ⊤ ↔ s = ∅ ∨ t = ∅ := by
   rcases s.eq_empty_or_nonempty with rfl | hs; · simp
   rcases t.eq_empty_or_nonempty with rfl | ht; · simp
   simp [setEDist_ne_top hs ht, hs.ne_empty, ht.ne_empty]
+
 /-- `setDist s t` is bounded above by `infDist x t` for every `x ∈ s`. -/
 theorem setDist_le_infDist_of_mem (hx : x ∈ s) : setDist s t ≤ infDist x t := by
   rcases t.eq_empty_or_nonempty with rfl | ht; · simp
   exact ENNReal.toReal_mono (infEDist_ne_top ht) (setEDist_le_infEDist_of_mem hx)
+
 /-- `setDist s t` is bounded above by `dist x y` for every `x ∈ s` and `y ∈ t`. -/
 theorem setDist_le_dist_of_mem (hx : x ∈ s) (hy : y ∈ t) : setDist s t ≤ dist x y := by
   rw [dist_edist, setDist_def]
   exact ENNReal.toReal_mono (edist_ne_top x y) (setEDist_le_edist_of_mem hx hy)
+
 /-- Lower bound characterization for `Metric.setDist` between nonempty sets. -/
 theorem le_setDist {r : ℝ} (hs : s.Nonempty) (ht : t.Nonempty) :
     r ≤ setDist s t ↔ ∀ x ∈ s, ∀ y ∈ t, r ≤ dist x y := by
   simp_rw [setDist_def, ← ENNReal.ofReal_le_iff_le_toReal (setEDist_ne_top hs ht), le_setEDist,
     ENNReal.ofReal_le_iff_le_toReal (edist_ne_top _ _), ← dist_edist]
+
 /-- Strict upper bound characterization for `Metric.setDist` between nonempty sets. -/
 theorem setDist_lt_iff {r : ℝ} (hs : s.Nonempty) (ht : t.Nonempty) :
     setDist s t < r ↔ ∃ x ∈ s, ∃ y ∈ t, dist x y < r := by simp [← not_le, le_setDist hs ht]
+
 /-- `Metric.setDist` decreases under enlarging subsets when the smaller subsets are nonempty. -/
 theorem setDist_le_setDist_of_subset {s₁ s₂ t₁ t₂ : Set α} (hs : s₁ ⊆ s₂) (ht : t₁ ⊆ t₂)
     (hs₁ : s₁.Nonempty) (ht₁ : t₁.Nonempty) : setDist s₂ t₂ ≤ setDist s₁ t₁ :=
   ENNReal.toReal_mono (setEDist_ne_top hs₁ ht₁) (setEDist_anti hs ht)
+
 /-- Intersecting sets have zero `Metric.setDist`. -/
 theorem setDist_eq_zero_of_inter_nonempty (h : (s ∩ t).Nonempty) : setDist s t = 0 := by
   obtain ⟨x, hx⟩ := h
   exact le_antisymm ((setDist_le_dist_of_mem hx.1 hx.2).trans_eq (dist_self x)) (setDist_nonneg s t)
+
 /-- Isometries preserve `Metric.setDist`. -/
 theorem _root_.Isometry.setDist_image {β : Type*} [PseudoMetricSpace β] {Φ : α → β}
     (hΦ : Isometry Φ) (s t : Set α) : setDist (Φ '' s) (Φ '' t) = setDist s t := by
   simp [setDist_def, hΦ.setEDist_image]
+
 @[simp] theorem _root_.IsometryEquiv.setDist_image {β : Type*} [PseudoMetricSpace β]
     (e : α ≃ᵢ β) (s t : Set α) : setDist (e '' s) (e '' t) = setDist s t :=
   e.isometry.setDist_image s t
+
 /-- Two nonempty compact sets in a pseudometric space attain `Metric.setDist`. -/
 theorem _root_.IsCompact.exists_mem_setDist_eq_dist (hs : IsCompact s) (hs_ne : s.Nonempty)
     (ht : IsCompact t) (ht_ne : t.Nonempty) : ∃ x ∈ s, ∃ y ∈ t, setDist s t = dist x y := by
@@ -191,6 +223,7 @@ theorem setDist_eq_zero_iff_of_isCompact (hs : IsCompact s) (hs_ne : s.Nonempty)
   refine ⟨fun h0 ↦ ?_, setDist_eq_zero_of_inter_nonempty⟩
   obtain ⟨x, hx, y, hy, hxy⟩ := hs.exists_mem_setDist_eq_dist hs_ne ht ht_ne
   exact ⟨x, hx, (dist_eq_zero.mp (hxy.symm.trans h0)) ▸ hy⟩
+
 /-- Two nonempty compact sets in a metric space satisfy `0 < setDist s t` iff they are disjoint. -/
 theorem setDist_pos_iff_disjoint_of_isCompact (hs : IsCompact s) (hs_ne : s.Nonempty)
     (ht : IsCompact t) (ht_ne : t.Nonempty) : 0 < setDist s t ↔ Disjoint s t := by
@@ -209,6 +242,7 @@ private lemma gromovProduct_eq_zero_iff_mem_metricSegment {z x y : T} :
   rw [gromovProduct_eq, mem_metricSegment_iff, dist_comm x z]; constructor <;> intro h <;> linarith
 
 private def branchNear (z x : T) : Set T := {w : T | 0 < gromovProduct z x w}
+
 private def branchAway (z x : T) : Set T :=
   ⋃ (v : T) (_ : v ≠ z ∧ gromovProduct z x v ≤ 0), {w : T | 0 < gromovProduct z v w}
 
@@ -451,17 +485,21 @@ variable {X : Set T} (hX_comp : IsCompact X) (hX_conn : IsConnected X)
 /-- Unique closest point in a nonempty compact connected subset `X` of a metric tree to `z`. -/
 noncomputable def IsRealTree.closestPoint (z : T) : T :=
   (IsRealTree.existsUnique_closest_of_isCompact_isConnected hX_comp hX_conn z).choose
+
 /-- Definitional unfolding of `Metric.IsRealTree.closestPoint`. -/
 theorem IsRealTree.closestPoint_def (z : T) : IsRealTree.closestPoint hX_comp hX_conn z =
     (IsRealTree.existsUnique_closest_of_isCompact_isConnected hX_comp hX_conn z).choose := rfl
+
 /-- `IsRealTree.closestPoint` lies in `X`. -/
 theorem IsRealTree.closestPoint_mem (z : T) : IsRealTree.closestPoint hX_comp hX_conn z ∈ X :=
   (IsRealTree.existsUnique_closest_of_isCompact_isConnected hX_comp hX_conn z).choose_spec.1.1
+
 /-- `IsRealTree.closestPoint` minimizes distance to `z` over `X`. -/
 theorem IsRealTree.dist_closestPoint_le (z : T) {x : T} (hx : x ∈ X) :
     dist z (IsRealTree.closestPoint hX_comp hX_conn z) ≤ dist z x :=
   (IsRealTree.existsUnique_closest_of_isCompact_isConnected hX_comp hX_conn z).choose_spec.1.2
     x hx
+
 /-- Distance from `z` to `IsRealTree.closestPoint` equals `infDist z X`. -/
 theorem IsRealTree.dist_closestPoint_eq_infDist (z : T) :
     dist z (IsRealTree.closestPoint hX_comp hX_conn z) = infDist z X :=
@@ -469,17 +507,20 @@ theorem IsRealTree.dist_closestPoint_eq_infDist (z : T) :
     ((le_infDist hX_conn.nonempty).2 fun _ hx ↦
       IsRealTree.dist_closestPoint_le hX_comp hX_conn z hx)
     (infDist_le_dist_of_mem (IsRealTree.closestPoint_mem hX_comp hX_conn z))
+
 /-- `IsRealTree.closestPoint` lies on `metricSegment T z x` for all `x ∈ X`. -/
 theorem IsRealTree.closestPoint_mem_metricSegment (z : T) {x : T} (hx : x ∈ X) :
     IsRealTree.closestPoint hX_comp hX_conn z ∈ metricSegment T z x :=
   IsRealTree.mem_metricSegment_of_isMinOn hX_conn.isPreconnected
     (IsRealTree.closestPoint_mem hX_comp hX_conn z)
     (fun _ hw ↦ IsRealTree.dist_closestPoint_le hX_comp hX_conn z hw) x hx
+
 /-- Uniqueness characterization of `IsRealTree.closestPoint`. -/
 theorem IsRealTree.eq_closestPoint_of_dist_le {z q : T} (hq : q ∈ X)
     (hmin : ∀ x ∈ X, dist z q ≤ dist z x) : q = IsRealTree.closestPoint hX_comp hX_conn z :=
   (IsRealTree.existsUnique_closest_of_isCompact_isConnected hX_comp hX_conn z).choose_spec.2
     q ⟨hq, hmin⟩
+
 @[simp, grind =] theorem IsRealTree.closestPoint_eq_self {z : T} (hz : z ∈ X) :
     IsRealTree.closestPoint hX_comp hX_conn z = z :=
   (IsRealTree.eq_closestPoint_of_dist_le hX_comp hX_conn hz fun _ _ ↦ by
@@ -581,10 +622,12 @@ variable {X Y : Set T} (hX_comp : IsCompact X) (hX_conn : IsConnected X)
 /-- Unique bridge endpoint pair `(p, q)` between compact connected disjoint sets `X, Y`. -/
 noncomputable def IsRealTree.bridgeEndpoints (hXY : Disjoint X Y) : T × T :=
   (IsRealTree.existsUnique_bridge hX_comp hX_conn hY_comp hY_conn hXY).choose
+
 /-- Definitional unfolding of `Metric.IsRealTree.bridgeEndpoints`. -/
 theorem IsRealTree.bridgeEndpoints_def (hXY : Disjoint X Y) :
     IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY =
       (IsRealTree.existsUnique_bridge hX_comp hX_conn hY_comp hY_conn hXY).choose := rfl
+
 /-- Uniqueness of `IsRealTree.bridgeEndpoints` from the endpoint intersection equations alone. -/
 theorem IsRealTree.eq_bridgeEndpoints_of_inter_eq (hXY : Disjoint X Y) {p q : T}
     (hp : p ∈ X) (hq : q ∈ Y) (hPX : metricSegment T p q ∩ X = {p})
@@ -592,26 +635,31 @@ theorem IsRealTree.eq_bridgeEndpoints_of_inter_eq (hXY : Disjoint X Y) {p q : T}
     (p, q) = IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY :=
   (IsRealTree.existsUnique_bridge hX_comp hX_conn hY_comp hY_conn hXY).choose_spec.2
     (p, q) ⟨hp, hq, hPX, hPY⟩
+
 /-- The left bridge endpoint belongs to `X`. -/
 theorem IsRealTree.bridgeEndpoints_fst_mem (hXY : Disjoint X Y) :
     (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).1 ∈ X :=
   (IsRealTree.existsUnique_bridge hX_comp hX_conn hY_comp hY_conn hXY).choose_spec.1.1
+
 /-- The right bridge endpoint belongs to `Y`. -/
 theorem IsRealTree.bridgeEndpoints_snd_mem (hXY : Disjoint X Y) :
     (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).2 ∈ Y :=
   (IsRealTree.existsUnique_bridge hX_comp hX_conn hY_comp hY_conn hXY).choose_spec.1.2.1
+
 /-- The bridge meets `X` only at its left endpoint. -/
 theorem IsRealTree.metricSegment_bridgeEndpoints_inter_left (hXY : Disjoint X Y) :
     metricSegment T (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).1
         (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).2 ∩ X =
       {(IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).1} :=
   (IsRealTree.existsUnique_bridge hX_comp hX_conn hY_comp hY_conn hXY).choose_spec.1.2.2.1
+
 /-- The bridge meets `Y` only at its right endpoint. -/
 theorem IsRealTree.metricSegment_bridgeEndpoints_inter_right (hXY : Disjoint X Y) :
     metricSegment T (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).1
         (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).2 ∩ Y =
       {(IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).2} :=
   (IsRealTree.existsUnique_bridge hX_comp hX_conn hY_comp hY_conn hXY).choose_spec.1.2.2.2
+
 private lemma bridgeEndpoints_props (hXY : Disjoint X Y) :
     let pq := IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY
     (∀ x ∈ X, ∀ y ∈ Y, metricSegment T pq.1 pq.2 ⊆ metricSegment T x y) ∧
@@ -622,29 +670,34 @@ private lemma bridgeEndpoints_props (hXY : Disjoint X Y) :
     (IsRealTree.bridgeEndpoints_snd_mem hX_comp hX_conn hY_comp hY_conn hXY)
     (IsRealTree.metricSegment_bridgeEndpoints_inter_left hX_comp hX_conn hY_comp hY_conn hXY)
     (IsRealTree.metricSegment_bridgeEndpoints_inter_right hX_comp hX_conn hY_comp hY_conn hXY)
+
 /-- Every segment from `X` to `Y` contains the bridge segment. -/
 theorem IsRealTree.metricSegment_bridgeEndpoints_subset (hXY : Disjoint X Y)
     {x y : T} (hx : x ∈ X) (hy : y ∈ Y) :
     metricSegment T (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).1
       (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).2 ⊆ metricSegment T x y :=
   (bridgeEndpoints_props hX_comp hX_conn hY_comp hY_conn hXY).1 x hx y hy
+
 /-- Every continuous path from `X` to `Y` contains the bridge segment. -/
 theorem IsRealTree.metricSegment_bridgeEndpoints_subset_range_path (hXY : Disjoint X Y)
     {x y : T} (hx : x ∈ X) (hy : y ∈ Y) (γ : Path x y) :
     metricSegment T (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).1
       (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).2 ⊆ Set.range γ :=
   (bridgeEndpoints_props hX_comp hX_conn hY_comp hY_conn hXY).2.1 x hx y hy γ
+
 /-- `setDist X Y` equals the distance between the bridge endpoints. -/
 theorem IsRealTree.setDist_eq_dist_bridgeEndpoints (hXY : Disjoint X Y) :
     setDist X Y =
       dist (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).1
         (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).2 :=
   (bridgeEndpoints_props hX_comp hX_conn hY_comp hY_conn hXY).2.2.1
+
 /-- The distance between the bridge endpoints of disjoint compact connected sets is positive. -/
 theorem IsRealTree.dist_bridgeEndpoints_pos (hXY : Disjoint X Y) :
     0 < dist (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).1
       (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).2 :=
   (bridgeEndpoints_props hX_comp hX_conn hY_comp hY_conn hXY).2.2.2
+
 /-- The bridge segment between compact connected sets `X, Y` (`∅` when they meet). -/
 noncomputable def IsRealTree.bridge : Set T := by
   classical
@@ -652,6 +705,7 @@ noncomputable def IsRealTree.bridge : Set T := by
     let pq := IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY
     metricSegment T pq.1 pq.2
   else ∅
+
 /-- Definitional unfolding of `Metric.IsRealTree.bridge`. -/
 theorem IsRealTree.bridge_def :
     IsRealTree.bridge hX_comp hX_conn hY_comp hY_conn = by
@@ -660,12 +714,14 @@ theorem IsRealTree.bridge_def :
         let pq := IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY
         metricSegment T pq.1 pq.2
       else ∅ := rfl
+
 @[simp] theorem IsRealTree.bridge_of_disjoint (hXY : Disjoint X Y) :
     IsRealTree.bridge hX_comp hX_conn hY_comp hY_conn =
       metricSegment T (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).1
         (IsRealTree.bridgeEndpoints hX_comp hX_conn hY_comp hY_conn hXY).2 := by
   classical
   simp [IsRealTree.bridge_def, hXY]
+
 @[simp] theorem IsRealTree.bridge_of_not_disjoint (hXY : ¬ Disjoint X Y) :
     IsRealTree.bridge hX_comp hX_conn hY_comp hY_conn = ∅ := by
   classical

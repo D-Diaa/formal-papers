@@ -653,30 +653,45 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 /-- Zero element of `BilinAlg mul`. -/
 instance instZero : Zero (BilinAlg mul) := ⟨⟨0⟩⟩
+
 /-- Default element of `BilinAlg mul`. -/
 instance instInhabited : Inhabited (BilinAlg mul) := ⟨0⟩
+
 /-- Addition on `BilinAlg mul`. -/
 instance instAdd : Add (BilinAlg mul) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `BilinAlg mul`. -/
 instance instNeg : Neg (BilinAlg mul) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `BilinAlg mul`. -/
 instance instSub : Sub (BilinAlg mul) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- `ℕ`-scalar multiplication on `BilinAlg mul`. -/
 instance instSMulNat : SMul ℕ (BilinAlg mul) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 /-- `ℤ`-scalar multiplication on `BilinAlg mul`. -/
 instance instSMulInt : SMul ℤ (BilinAlg mul) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
+
 /-- `R`-scalar multiplication on `BilinAlg mul`. -/
 instance instSMul : SMul R (BilinAlg mul) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 /-- Multiplication on `BilinAlg mul` given by `mul`. -/
 instance instMul : Mul (BilinAlg mul) := ⟨fun x y ↦ ⟨mul x.val y.val⟩⟩
 
 @[simp, grind =] theorem zero_val : (0 : BilinAlg mul).val = 0 := rfl
+
 @[simp, grind =] theorem add_val (x y : BilinAlg mul) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem neg_val (x : BilinAlg mul) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem sub_val (x y : BilinAlg mul) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem nsmul_val (n : ℕ) (x : BilinAlg mul) : (n • x).val = n • x.val := rfl
+
 @[simp] theorem zsmul_val (z : ℤ) (x : BilinAlg mul) : (z • x).val = z • x.val := rfl
+
 @[simp, grind =] theorem smul_val (r : R) (x : BilinAlg mul) : (r • x).val = r • x.val := rfl
+
 @[simp, grind =] theorem mul_val (x y : BilinAlg mul) : (x * y).val = mul x.val y.val := rfl
 
 /-- Additive abelian group structure on `BilinAlg mul`. -/
@@ -730,6 +745,7 @@ def toModuleEquiv : BilinAlg mul ≃ₗ[R] M where
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem toModuleEquiv_apply (x : BilinAlg mul) : toModuleEquiv mul x = x.val := rfl
+
 @[simp, grind =] theorem toModuleEquiv_symm_apply (x : M) :
     ((toModuleEquiv mul).symm x).val = x := rfl
 
@@ -1121,22 +1137,29 @@ namespace TwoStepRat
 /-- Additive group structure on `TwoStepRat`. -/
 instance instAddCommGroup : AddCommGroup TwoStepRat :=
   inferInstanceAs (AddCommGroup (Fin 2 → ℚ))
+
 /-- `ℚ`-module structure on `TwoStepRat`. -/
 instance instModule : Module ℚ TwoStepRat :=
   inferInstanceAs (Module ℚ (Fin 2 → ℚ))
+
 /-- `TwoStepRat` is nontrivial. -/
 instance instNontrivial : Nontrivial TwoStepRat :=
   inferInstanceAs (Nontrivial (Fin 2 → ℚ))
+
 /-- `TwoStepRat` is free over `ℚ`. -/
 instance instModuleFree : Module.Free ℚ TwoStepRat :=
   inferInstanceAs (Module.Free ℚ (Fin 2 → ℚ))
+
 /-- `TwoStepRat` is finite over `ℚ`. -/
 instance instModuleFinite : Module.Finite ℚ TwoStepRat :=
   inferInstanceAs (Module.Finite ℚ (Fin 2 → ℚ))
 
 @[simp] theorem zero_apply (i : Fin 2) : (0 : TwoStepRat) i = 0 := rfl
+
 @[simp] theorem add_apply (x y : TwoStepRat) (i : Fin 2) : (x + y) i = x i + y i := rfl
+
 @[simp] theorem neg_apply (x : TwoStepRat) (i : Fin 2) : (-x) i = -x i := rfl
+
 @[simp] theorem smul_apply (c : ℚ) (x : TwoStepRat) (i : Fin 2) : (c • x) i = c * x i := rfl
 
 /-- Multiplication `(x * y) 0 = 0`, `(x * y) 1 = x 0 * y 0` on `TwoStepRat`. -/
@@ -1161,6 +1184,7 @@ instance instNonUnitalRing : NonUnitalRing TwoStepRat where
     fin_cases i <;> simp [mulOp]
 
 @[simp] theorem mul_zero_idx (x y : TwoStepRat) : (x * y) 0 = 0 := rfl
+
 @[simp] theorem mul_one_idx (x y : TwoStepRat) : (x * y) 1 = x 0 * y 0 := rfl
 
 /-- Left scalar-multiplication compatibility on `TwoStepRat`. -/
@@ -1173,10 +1197,12 @@ instance instSMulCommClass : SMulCommClass ℚ TwoStepRat TwoStepRat where
 
 /-- First basis vector `e₀` of `TwoStepRat`. -/
 def e₀ : TwoStepRat := fun i ↦ if i = 0 then 1 else 0
+
 /-- Second basis vector `e₁` of `TwoStepRat`. -/
 def e₁ : TwoStepRat := fun i ↦ if i = 1 then 1 else 0
 
 @[simp] theorem e₀_apply (i : Fin 2) : e₀ i = if i = 0 then 1 else 0 := rfl
+
 @[simp] theorem e₁_apply (i : Fin 2) : e₁ i = if i = 1 then 1 else 0 := rfl
 
 /-- Second dual basis functional `e₁*` on `TwoStepRat` (`x ↦ x 1`). -/
@@ -1315,19 +1341,25 @@ private instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 /-- Additive group structure on `CharTwoCounterexample`. -/
 instance instAddCommGroup : AddCommGroup CharTwoCounterexample :=
   inferInstanceAs (AddCommGroup (Fin 2 → ZMod 2))
+
 /-- `ZMod 2`-module structure on `CharTwoCounterexample`. -/
 instance instModule : Module (ZMod 2) CharTwoCounterexample :=
   inferInstanceAs (Module (ZMod 2) (Fin 2 → ZMod 2))
+
 /-- `CharTwoCounterexample` is nontrivial. -/
 instance instNontrivial : Nontrivial CharTwoCounterexample :=
   inferInstanceAs (Nontrivial (Fin 2 → ZMod 2))
+
 /-- `CharTwoCounterexample` is finite-dimensional over `ZMod 2`. -/
 instance instFiniteDimensional : FiniteDimensional (ZMod 2) CharTwoCounterexample :=
   inferInstanceAs (FiniteDimensional (ZMod 2) (Fin 2 → ZMod 2))
 
 @[simp] theorem zero_apply (i : Fin 2) : (0 : CharTwoCounterexample) i = 0 := rfl
+
 @[simp] theorem add_apply (x y : CharTwoCounterexample) (i : Fin 2) : (x + y) i = x i + y i := rfl
+
 @[simp] theorem neg_apply (x : CharTwoCounterexample) (i : Fin 2) : (-x) i = -x i := rfl
+
 @[simp] theorem smul_apply (c : ZMod 2) (x : CharTwoCounterexample) (i : Fin 2) :
     (c • x) i = c * x i := rfl
 
@@ -1358,10 +1390,12 @@ instance instSMulCommClass :
 
 /-- First standard basis vector `e₀` (`e₀ * e₀ = e₀`, `e₀ * e₁ = e₁`). -/
 def e₀ : CharTwoCounterexample := fun i ↦ if i = 0 then 1 else 0
+
 /-- Second standard basis vector `e₁` (`e₀ * e₁ = e₁`). -/
 def e₁ : CharTwoCounterexample := fun i ↦ if i = 1 then 1 else 0
 
 @[simp] theorem e₀_apply (i : Fin 2) : e₀ i = if i = 0 then 1 else 0 := rfl
+
 @[simp] theorem e₁_apply (i : Fin 2) : e₁ i = if i = 1 then 1 else 0 := rfl
 
 /-- Standard hyperbolic symmetric bilinear form `ω x y = x 0 * y 1 + x 1 * y 0` on

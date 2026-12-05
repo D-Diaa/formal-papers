@@ -36,6 +36,7 @@ private lemma pow_add_pow_le_add_pow {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     nlinarith [mul_nonneg ha (pow_nonneg hb (m + 1)), mul_nonneg hb (pow_nonneg ha (m + 1)),
       show (a + b) * (a ^ (m + 1) + b ^ (m + 1)) =
         a ^ (m + 2) + b ^ (m + 2) + (a * b ^ (m + 1) + b * a ^ (m + 1)) by ring]
+
 private lemma add_pow_le_two_pow_mul {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (m : ℕ) :
     (a + b) ^ m ≤ 2 ^ m * (a ^ m + b ^ m) := by
   have h2 : (max a b) ^ m ≤ a ^ m + b ^ m := by
@@ -44,6 +45,7 @@ private lemma add_pow_le_two_pow_mul {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (
     · rw [max_eq_left h]; linarith [pow_nonneg hb m]
   exact ((pow_le_pow_left₀ (add_nonneg ha hb) (by linarith [le_max_left a b, le_max_right a b])
     m).trans_eq (mul_pow _ _ _)).trans (mul_le_mul_of_nonneg_left h2 (by positivity))
+
 private lemma add_three_pow_le {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (m : ℕ) :
     (a + b + c) ^ m ≤ 3 ^ m * (a ^ m + b ^ m + c ^ m) := by
   have h1 : a + b + c ≤ 3 * max a (max b c) := by
@@ -57,8 +59,10 @@ private lemma add_three_pow_le {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc :
     · rw [max_eq_left h]; linarith [pow_nonneg hb m, pow_nonneg hc m]
   exact ((pow_le_pow_left₀ (by linarith) h1 m).trans_eq (mul_pow _ _ _)).trans
     (mul_le_mul_of_nonneg_left h2 (by positivity))
+
 private lemma abs_pow_two_mul_eq (x : ℝ) (m : ℕ) : |x| ^ (2 * m) = x ^ (2 * m) := by
   rw [pow_mul, sq_abs, ← pow_mul]
+
 private lemma integrable_norm_pow_of_ae_norm_le {Ω E : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E] {f : Ω → E}
     (b : ℝ) (hf : Measurable f) (hb : ∀ᵐ ω ∂P, ‖f ω‖ ≤ b) (k : ℕ) :
@@ -66,12 +70,14 @@ private lemma integrable_norm_pow_of_ae_norm_le {Ω E : Type*} [MeasurableSpace 
   Integrable.of_bound (hf.norm.pow_const k).aestronglyMeasurable (b ^ k) <| hb.mono fun _ hω ↦ by
     rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (norm_nonneg _) k)]
     exact pow_le_pow_left₀ (norm_nonneg _) hω k
+
 private lemma integrable_real_pow_two_mul {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] {f : Ω → ℝ} (b : ℝ) (hf : Measurable f) (hb : ∀ᵐ ω ∂P, |f ω| ≤ b)
     (k : ℕ) : Integrable (fun ω ↦ f ω ^ (2 * k)) P :=
   (integrable_norm_pow_of_ae_norm_le b hf (hb.mono fun _ h ↦ by simpa [Real.norm_eq_abs] using h)
     (2 * k)).congr (Filter.Eventually.of_forall fun _ ↦ by
       dsimp only; rw [Real.norm_eq_abs, abs_pow_two_mul_eq])
+
 private lemma integral_norm_pow_two_mul_le_mul_sq {Ω E : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E] {f : Ω → E}
     {b : ℝ} (hf : Measurable f) (hb : ∀ᵐ ω ∂P, ‖f ω‖ ≤ b) {m : ℕ} (hm : 1 ≤ m) :
@@ -82,6 +88,7 @@ private lemma integral_norm_pow_two_mul_le_mul_sq {Ω E : Type*} [MeasurableSpac
   change ‖f ω‖ ^ (2 * m) ≤ b ^ (2 * m - 2) * ‖f ω‖ ^ 2
   rw [show 2 * m = (2 * m - 2) + 2 by omega, pow_add]
   exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hω _) (sq_nonneg _)
+
 private lemma integrable_quad_sum {ι₁ ι₂ Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] (s : Finset ι₁) (t : Finset ι₂) (B : ι₁ → ι₂ → ℂ)
     {X : ι₁ → Ω → ℂ} {Y : ι₂ → Ω → ℂ} {b : ℝ} (hX_m : ∀ i, Measurable (X i))
@@ -170,6 +177,7 @@ theorem int_norm_sum_pow_two_mul_le {X : ι → Ω → ℂ} {B : ι → ℝ} (hX
         (∑ i, ∫ ω, (X i ω).re ^ (2 * m) ∂P + ∑ i, ∫ ω, (X i ω).im ^ (2 * m) ∂P))).trans
       (mul_le_mul_of_nonneg_left (add_le_add hsq_c h2m_c) (rosenthalEvenConst_nonneg m)))
     (by positivity)).trans_eq (mul_assoc _ _ _).symm
+
 /-- Two-term weighted complex even-order Rosenthal inequality for `∑ i, a i * X i`. -/
 theorem int_norm_sum_mul_pow_two_mul_le {X : ι → Ω → ℂ} {b σ : ℝ} (hX_indep : iIndepFun X P)
     (hX_meas : ∀ i, Measurable (X i)) (hX_zero : ∀ i, ∫ ω, X i ω ∂P = 0) (hb : 0 ≤ b)
@@ -200,6 +208,7 @@ theorem int_norm_sum_mul_pow_two_mul_le {X : ι → Ω → ℂ} {b σ : ℝ} (hX
       (by rw [← Finset.sum_mul]; ring)
   exact hros.trans <| mul_le_mul_of_nonneg_left (add_le_add hsq h2m)
     (mul_nonneg (by positivity) (rosenthalEvenConst_nonneg m))
+
 /-- Complex even-order linear Rosenthal inequality: `∫ ‖∑ i, X i‖^(2m) ≤ (8 m (√v + b))^(2m)`. -/
 theorem rosenthal_complex_pow_two_mul {X : ι → Ω → ℂ} {b v : ℝ} (hX_indep : iIndepFun X P)
     (hX_meas : ∀ i, Measurable (X i)) (hX_zero : ∀ i, ∫ ω, X i ω ∂P = 0) (hb : 0 ≤ b)
@@ -235,6 +244,7 @@ theorem rosenthal_complex_pow_two_mul {X : ι → Ω → ℂ} {b v : ℝ} (hX_in
   exact ((hros.trans (mul_le_mul_of_nonneg_left hinner
     (mul_nonneg (by positivity) (rosenthalEvenConst_nonneg m)))).trans_eq (by ring)).trans <|
     (mul_le_mul_of_nonneg_right hconst (by positivity)).trans_eq (mul_pow _ _ _).symm
+
 /-- Real even-order linear Rosenthal inequality: `∫ (∑ i, X i)^(2m) ≤ (8 m (√v + b))^(2m)`. -/
 theorem rosenthal_real_pow_two_mul {X : ι → Ω → ℝ} {b v : ℝ} (hX_indep : iIndepFun X P)
     (hX_meas : ∀ i, Measurable (X i)) (hX_zero : ∀ i, ∫ ω, X i ω ∂P = 0) (hb : 0 ≤ b)
@@ -324,25 +334,32 @@ theorem prob_linear_gt_le {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω] {P :
 
 /-- Natural scale `σ^2 F + σ b (R₁ + R₂) + b^2 M_B` in the off-diagonal quadratic LDI. -/
 def quadLdiScale (σ b F R₁ R₂ M_B : ℝ) : ℝ := σ ^ 2 * F + σ * b * (R₁ + R₂) + b ^ 2 * M_B
+
 /-- Definitional expansion of `quadLdiScale`. -/
 theorem quadLdiScale_def (σ b F R₁ R₂ M_B : ℝ) :
     quadLdiScale σ b F R₁ R₂ M_B = σ ^ 2 * F + σ * b * (R₁ + R₂) + b ^ 2 * M_B := by rfl
+
 /-- `quadLdiScale` is nonnegative for nonnegative parameters. -/
 theorem quadLdiScale_nonneg {σ b F R₁ R₂ M_B : ℝ} (hσ : 0 ≤ σ) (hb : 0 ≤ b)
     (hF : 0 ≤ F) (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) (hM : 0 ≤ M_B) :
     0 ≤ quadLdiScale σ b F R₁ R₂ M_B := by rw [quadLdiScale_def]; positivity
+
 /-- Explicit dyadic constant `C_quad r` in the `2^r`-th moment quadratic LDI. -/
 def quadLdiConst : ℕ → ℝ
   | 0 => 1
   | 1 => 64
   | r + 2 => 144 * (2 : ℝ) ^ (r + 1) * (8 * (2 : ℝ) ^ (r + 1) + quadLdiConst (r + 1))
+
 /-- Evaluation `quadLdiConst 0 = 1`. -/
 @[simp] theorem quadLdiConst_zero : quadLdiConst 0 = 1 := by rfl
+
 /-- Evaluation `quadLdiConst 1 = 64`. -/
 @[simp] theorem quadLdiConst_one : quadLdiConst 1 = 64 := by rfl
+
 /-- Recurrence for `quadLdiConst (r + 2)`. -/
 theorem quadLdiConst_succ_succ (r : ℕ) : quadLdiConst (r + 2) =
     144 * (2 : ℝ) ^ (r + 1) * (8 * (2 : ℝ) ^ (r + 1) + quadLdiConst (r + 1)) := by rfl
+
 /-- `1 ≤ quadLdiConst r` for every `r : ℕ`. -/
 theorem one_le_quadLdiConst : ∀ r : ℕ, 1 ≤ quadLdiConst r
   | 0 => by rw [quadLdiConst_zero]
@@ -350,6 +367,7 @@ theorem one_le_quadLdiConst : ∀ r : ℕ, 1 ≤ quadLdiConst r
   | r + 2 => by
     rw [quadLdiConst_succ_succ]
     nlinarith [one_le_quadLdiConst (r + 1), one_le_pow₀ (n := r + 1) (by norm_num : (1 : ℝ) ≤ 2)]
+
 /-- Strict positivity `0 < quadLdiConst r`. -/
 theorem quadLdiConst_pos (r : ℕ) : 0 < quadLdiConst r :=
   lt_of_lt_of_le zero_lt_one (one_le_quadLdiConst r)
@@ -404,6 +422,7 @@ private lemma sum_offDiag_eq_decoupled {ι : Type*} [Fintype ι] [DecidableEq ι
         (2 : ℂ) ^ Fintype.card ι := by exact_mod_cast hcnt hij
     rw [← mul_assoc, div_mul_eq_mul_div, mul_comm (4 : ℂ), hcC,
       div_self (pow_ne_zero _ (by norm_num)), one_mul]
+
 private lemma norm_avg_sum_pow_le {α : Type*} [Fintype α] [Nonempty α] (f : α → ℂ) (k : ℕ) :
     ‖(((Fintype.card α : ℝ)⁻¹ : ℝ) : ℂ) * ∑ a : α, f a‖ ^ k ≤
       (Fintype.card α : ℝ)⁻¹ * ∑ a : α, ‖f a‖ ^ k := by
@@ -418,16 +437,19 @@ private lemma norm_avg_sum_pow_le {α : Type*} [Fintype α] [Nonempty α] (f : �
     (fun _ _ ↦ Set.mem_Ici.mpr (norm_nonneg _))
   simp only [smul_eq_mul] at hconv
   exact ((pow_le_pow_left₀ (norm_nonneg _) h1 k).trans hconv).trans_eq (Finset.mul_sum _ _ _).symm
+
 private lemma ae_pi_norm_le {ι : Type*} [Fintype ι] {ν : ι → Measure ℂ}
     [∀ i, IsProbabilityMeasure (ν i)] {b : ℝ} (hν_b : ∀ i, ∀ᵐ z ∂(ν i), ‖z‖ ≤ b) :
     ∀ᵐ x ∂(Measure.pi ν), ∀ i, ‖x i‖ ≤ b :=
   ae_all_iff.mpr fun i ↦ (measurePreserving_eval ν i).quasiMeasurePreserving.ae (hν_b i)
+
 private lemma integral_pi_eval_comp {ι E : Type*} [Fintype ι] [NormedAddCommGroup E]
     [NormedSpace ℝ E] {ν : ι → Measure ℂ} [∀ i, IsProbabilityMeasure (ν i)]
     (i : ι) {g : ℂ → E} (hg : AEStronglyMeasurable g (ν i)) :
     ∫ x, g (x i) ∂(Measure.pi ν) = ∫ z, g z ∂(ν i) := by
   have hmp := (measurePreserving_eval ν i).map_eq
   rw [← hmp, integral_map (measurable_pi_apply i).aemeasurable (hmp.symm ▸ hg)]
+
 private lemma pi_eval_comp_rosenthal {ι : Type*} [Fintype ι] {ν : ι → Measure ℂ}
     [∀ i, IsProbabilityMeasure (ν i)] {b σ : ℝ} (hb : 0 ≤ b)
     (hν_b : ∀ i, ∀ᵐ z ∂(ν i), ‖z‖ ≤ b) (hν_v : ∀ i, ∫ z, ‖z‖ ^ 2 ∂(ν i) ≤ σ ^ 2)
@@ -445,6 +467,7 @@ private lemma pi_eval_comp_rosenthal {ι : Type*} [Fintype ι] {ν : ι → Meas
       change ∫ u, ‖g (u i)‖ ^ 2 ∂(Measure.pi ν) ≤ σ ^ 2; simp_rw [hg_n]
       exact (integral_pi_eval_comp (ν := ν) i
         (continuous_norm.measurable.pow_const 2).aestronglyMeasurable).le.trans (hν_v i)) hm a
+
 private lemma integral_sub_integral_sq_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {f : Ω → ℝ} {b : ℝ} (hf : Measurable f)
     (hb : ∀ᵐ ω ∂P, |f ω| ≤ b) : ∫ ω, (f ω - ∫ x, f x ∂P) ^ 2 ∂P ≤ ∫ ω, f ω ^ 2 ∂P := by
@@ -457,6 +480,7 @@ private lemma integral_sub_integral_sq_le {Ω : Type*} [MeasurableSpace Ω] {P :
     integral_add hsub (integrable_const _), integral_sub h2 (h1.const_mul (2 * c)),
     integral_const_mul, integral_const]
   simp only [probReal_univ, smul_eq_mul]; nlinarith [sq_nonneg c]
+
 private lemma integrable_bipartite_prod {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (ν₁ : ι₁ → Measure ℂ) (ν₂ : ι₂ → Measure ℂ) [∀ i, IsProbabilityMeasure (ν₁ i)]
     [∀ j, IsProbabilityMeasure (ν₂ j)] {b : ℝ} (h₁ : ∀ i, ∀ᵐ z ∂(ν₁ i), ‖z‖ ≤ b)
@@ -473,6 +497,7 @@ private lemma integrable_bipartite_prod {ι₁ ι₂ : Type*} [Fintype ι₁] [F
       dsimp only [Function.comp_apply]; congr 2
       exact Finset.sum_congr rfl fun i _ ↦ by
         rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun j _ ↦ by ring)
+
 private lemma integral_bipartite_quad_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ν : ι → Measure ℂ) [∀ i, IsProbabilityMeasure (ν i)] {b : ℝ}
     (hν_b : ∀ i, ∀ᵐ z ∂(ν i), ‖z‖ ≤ b) (B : ι → ι → ℂ) (I : Finset ι) (k : ℕ) :
@@ -503,6 +528,7 @@ private lemma integral_bipartite_quad_eq {ι : Type*} [Fintype ι] [DecidableEq 
   convert integral_prod_symm _ (integrable_bipartite_prod (fun i : {i // i ∈ I} ↦ ν i.1)
     (fun j : {j // j ∉ I} ↦ ν j.1) (fun i ↦ hν_b i.1) (fun j ↦ hν_b j.1)
     (fun i j ↦ B i.1 j.1) k)
+
 private lemma bipartite_quad_sq_le {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     {ν₁ : ι₁ → Measure ℂ} {ν₂ : ι₂ → Measure ℂ} [∀ i, IsProbabilityMeasure (ν₁ i)]
     [∀ j, IsProbabilityMeasure (ν₂ j)] {b σ F : ℝ}
@@ -1086,12 +1112,14 @@ theorem edge_norm_resolventTransform_semicircleReal_lt_one {z : ℂ} (hz : 0 < z
     have h1 := mul_lt_mul_of_pos_left (show 1 < (Complex.normSq m)⁻¹ by nlinarith) hpos
     rwa [mul_one, mul_inv_cancel₀ hpos.ne'] at h1
   rw [Complex.normSq_eq_norm_sq] at hlt; nlinarith [norm_nonneg m]
+
 /-- `1 < ‖z + m_sc(z)‖` for every `z` in the upper half-plane. -/
 theorem one_lt_norm_add_resolventTransform {z : ℂ} (hz : 0 < z.im) :
     1 < ‖z + resolventTransform (semicircleReal 0 1) z‖ := by
   rw [semicircle_shift_eq_neg_inv hz, norm_neg, norm_inv]
   exact one_lt_inv_iff₀.mpr ⟨norm_pos_iff.mpr (resolventTransform_semicircleReal_ne_zero hz),
     edge_norm_resolventTransform_semicircleReal_lt_one hz⟩
+
 /-- First-quadrant real-part sandwich: `z.re / 2 ≤ (z + m_sc(z)).re ≤ z.re`. -/
 theorem re_add_resolventTransform_bounds {z : ℂ} (hre : 0 ≤ z.re) (hz : 0 < z.im) :
     z.re / 2 ≤ (z + resolventTransform (semicircleReal 0 1) z).re ∧
@@ -1113,6 +1141,7 @@ theorem re_add_resolventTransform_bounds {z : ℂ} (hre : 0 ≤ z.re) (hz : 0 < 
     linarith
   have hm_re : m.re ≤ 0 := by nlinarith
   constructor <;> nlinarith
+
 /-- Square-root edge regularity: `‖m_sc(z) + 1‖ ≤ √‖z - 2‖` for `0 < z.im`. -/
 theorem norm_resolventTransform_add_one_le_sqrt {z : ℂ} (hz : 0 < z.im) :
     ‖resolventTransform (semicircleReal 0 1) z + 1‖ ≤ Real.sqrt ‖z - 2‖ := by
@@ -1132,9 +1161,11 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- Deterministic block-diagonal resolvent `M_B(z) = (B - (z + m_sc(z)) • 1)⁻¹`. -/
 def blockResolvent (B : Matrix n n ℂ) (z : ℂ) : Matrix n n ℂ :=
   (B - (z + resolventTransform (semicircleReal 0 1) z) • (1 : Matrix n n ℂ))⁻¹
+
 /-- Definitional expansion of `blockResolvent`. -/
 theorem blockResolvent_def (B : Matrix n n ℂ) (z : ℂ) : blockResolvent B z =
     (B - (z + resolventTransform (semicircleReal 0 1) z) • (1 : Matrix n n ℂ))⁻¹ := by rfl
+
 /-- For `B = 0`, `blockResolvent 0 z = m_sc(z) • 1`. -/
 theorem blockResolvent_zero {z : ℂ} (hz : 0 < z.im) :
     blockResolvent (0 : Matrix n n ℂ) z = resolventTransform (semicircleReal 0 1) z • 1 := by
@@ -1142,11 +1173,13 @@ theorem blockResolvent_zero {z : ℂ} (hz : 0 < z.im) :
   exact Matrix.inv_eq_right_inv (by
     rw [smul_mul_smul_comm, mul_one, inv_mul_cancel₀ (resolventTransform_semicircleReal_ne_zero hz),
       one_smul])
+
 /-- `B - (z + m_sc(z)) • 1` is invertible for every Hermitian `B` and `0 < z.im`. -/
 theorem isUnit_sub_blockResolvent_shift {B : Matrix n n ℂ} (hB : B.IsHermitian) {z : ℂ}
     (hz : 0 < z.im) :
     IsUnit (B - (z + resolventTransform (semicircleReal 0 1) z) • (1 : Matrix n n ℂ)) :=
   hB.isUnit_sub_smul_one_of_im_ne_zero (im_add_resolventTransform_pos hz).ne'
+
 private lemma abs_eigenvalue_le_l2_opNorm {B : Matrix n n ℂ} (hB : B.IsHermitian) (k : n) :
     |hB.eigenvalues k| ≤ ‖B‖ := by
   have hnorm : ‖B‖ = ‖fun j : n ↦ (hB.eigenvalues j : ℂ)‖ := by
@@ -1154,6 +1187,7 @@ private lemma abs_eigenvalue_le_l2_opNorm {B : Matrix n n ℂ} (hB : B.IsHermiti
     simp only [CStarRing.norm_mul_coe_unitary, CStarRing.norm_coe_unitary_mul,
       Matrix.l2_opNorm_diagonal]; rfl
   rw [hnorm]; simpa [Complex.norm_real] using norm_le_pi_norm (fun j : n ↦ (hB.eigenvalues j : ℂ)) k
+
 private lemma three_fourths_le_norm_eig_sub {B : Matrix n n ℂ} (hB : B.IsHermitian)
     (hB_n : ‖B‖ ≤ 1 / 4) {z : ℂ} (hz : 0 < z.im) (k : n) :
     (3 / 4 : ℝ) ≤ ‖(hB.eigenvalues k : ℂ) - (z + resolventTransform (semicircleReal 0 1) z)‖ := by
@@ -1162,6 +1196,7 @@ private lemma three_fourths_le_norm_eig_sub {B : Matrix n n ℂ} (hB : B.IsHermi
   have htri := norm_sub_norm_le (z + resolventTransform (semicircleReal 0 1) z)
     (hB.eigenvalues k : ℂ)
   rw [norm_sub_rev] at htri; linarith [one_lt_norm_add_resolventTransform hz]
+
 /-- Uniform operator-norm bound `‖M_B(z)‖ ≤ 4 / 3` for Hermitian `B` with `‖B‖ ≤ 1 / 4`. -/
 theorem l2_opNorm_blockResolvent_le {B : Matrix n n ℂ} (hB : B.IsHermitian) (hB_norm : ‖B‖ ≤ 1 / 4)
     {z : ℂ} (hz : 0 < z.im) : ‖blockResolvent B z‖ ≤ 4 / 3 := by
@@ -1174,11 +1209,13 @@ theorem l2_opNorm_blockResolvent_le {B : Matrix n n ℂ} (hB : B.IsHermitian) (h
     rw [norm_inv]
     exact (inv_anti₀ (by norm_num) (three_fourths_le_norm_eig_sub hB hB_norm hz k)).trans_eq
       (by norm_num)
+
 /-- Entrywise bound `‖M_B(z)_{ij}‖ ≤ 4 / 3`. -/
 theorem norm_blockResolvent_apply_le {B : Matrix n n ℂ} (hB : B.IsHermitian) (hB_norm : ‖B‖ ≤ 1 / 4)
     {z : ℂ} (hz : 0 < z.im) (i j : n) : ‖blockResolvent B z i j‖ ≤ 4 / 3 :=
   (Matrix.norm_apply_le_l2_opNorm (blockResolvent B z) i j).trans
     (l2_opNorm_blockResolvent_le hB hB_norm hz)
+
 /-- Exact resolvent identity `M_B(z) - m_sc(z) • 1 = -(m_sc(z) • (M_B(z) * B))`. -/
 theorem blockResolvent_sub_smul_one_eq {B : Matrix n n ℂ} (hB : B.IsHermitian) {z : ℂ}
     (hz : 0 < z.im) : blockResolvent B z - resolventTransform (semicircleReal 0 1) z • 1 =
@@ -1194,6 +1231,7 @@ theorem blockResolvent_sub_smul_one_eq {B : Matrix n n ℂ} (hB : B.IsHermitian)
     simpa only [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one] using hmul)
   simp only [smul_sub, smul_smul, hmw, neg_one_smul, sub_neg_eq_add] at h2
   exact eq_neg_of_add_eq_zero_left (by rw [sub_add_eq_add_sub, add_comm, h2, sub_self])
+
 /-- Operator-norm perturbation bound `‖M_B(z) - m_sc(z) • 1‖ ≤ (4 / 3) * ‖B‖`. -/
 theorem l2_opNorm_blockResolvent_sub_le {B : Matrix n n ℂ} (hB : B.IsHermitian)
     (hB_norm : ‖B‖ ≤ 1 / 4) {z : ℂ} (hz : 0 < z.im) :
@@ -1203,6 +1241,7 @@ theorem l2_opNorm_blockResolvent_sub_le {B : Matrix n n ℂ} (hB : B.IsHermitian
     (norm_mul_le _ _) (norm_nonneg _) zero_le_one).trans <| by
     rw [one_mul]
     exact mul_le_mul_of_nonneg_right (l2_opNorm_blockResolvent_le hB hB_norm hz) (norm_nonneg _)
+
 private lemma blockResolvent_diag_formula {B : Matrix n n ℂ} (hB : B.IsHermitian) {z : ℂ}
     (hz : 0 < z.im) (i : n) :
     blockResolvent B z i i = ∑ k : n, ((‖(hB.eigenvectorUnitary : Matrix n n ℂ) i k‖ ^ 2 : ℝ) : ℂ) *
@@ -1225,6 +1264,7 @@ private lemma blockResolvent_diag_formula {B : Matrix n n ℂ} (hB : B.IsHermiti
       exact Finset.sum_congr rfl fun k _ ↦ by
         rw [Matrix.conjTranspose_apply, Complex.star_def, Complex.mul_conj', Complex.ofReal_pow]
     exact_mod_cast hsum
+
 /-- Positivity and upper bound on the diagonal imaginary part of `M_B(z)`. -/
 theorem im_blockResolvent_diag_pos_and_le {B : Matrix n n ℂ} (hB : B.IsHermitian)
     (hB_norm : ‖B‖ ≤ 1 / 4) {z : ℂ} (hz : 0 < z.im) (i : n) :
@@ -1257,6 +1297,7 @@ theorem im_blockResolvent_diag_pos_and_le {B : Matrix n n ℂ} (hB : B.IsHermiti
       _ = 4 * (resolventTransform (semicircleReal 0 1) z).im + 4 * z.im := by
           rw [← Finset.sum_mul, hsum1, one_mul, show w.im = z.im +
             (resolventTransform (semicircleReal 0 1) z).im by simp [w]]; ring
+
 /-- Diagonal real part bound `(M_B(z)_{ii}).re ≤ -(1 / 12)` on `1 ≤ z.re ≤ 3, 0 < z.im ≤ 1`,
 `‖B‖ ≤ 1 / 8`. -/
 theorem re_blockResolvent_diag_le {B : Matrix n n ℂ} (hB : B.IsHermitian) (hB_norm : ‖B‖ ≤ 1 / 8)
@@ -1288,6 +1329,7 @@ theorem re_blockResolvent_diag_le {B : Matrix n n ℂ} (hB : B.IsHermitian) (hB_
             (show (0 : ℝ) ≤ x - 3 / 8 by dsimp only [x]; linarith)
             (show x - 25 / 8 ≤ 0 by dsimp only [x]; linarith)]) (sq_nonneg _)
     _ = -(1 / 12) := by rw [← Finset.sum_mul, hsum1, one_mul]
+
 /-- Sharp edge real part bound `(M_B(z)_{ii}).re ≤ -(1 / 2)` for `‖z - 2‖ ≤ 1 / 16`, `0 < z.im`,
 `‖B‖ ≤ 1 / 8`. -/
 theorem re_blockResolvent_diag_le_neg_half {B : Matrix n n ℂ} (hB : B.IsHermitian)
@@ -1304,6 +1346,7 @@ theorem re_blockResolvent_diag_le_neg_half {B : Matrix n n ℂ} (hB : B.IsHermit
   have hre_diff := (abs_le.mp ((Complex.abs_re_le_norm _).trans hdiff)).2
   have hre_m := (abs_le.mp ((Complex.abs_re_le_norm _).trans hm1)).2
   simp only [Complex.sub_re, Complex.add_re, Complex.one_re] at hre_diff hre_m; linarith
+
 /-- Averaged trace perturbation bound for `M_B(z)`. -/
 theorem norm_avg_trace_blockResolvent_sub_le [Nonempty n] {B : Matrix n n ℂ} (hB : B.IsHermitian)
     (hB_norm : ‖B‖ ≤ 1 / 4) {z : ℂ} (hz : 0 < z.im) :
@@ -1383,6 +1426,7 @@ theorem norm_avg_trace_blockResolvent_sub_le [Nonempty n] {B : Matrix n n ℂ} (
     linarith [show 0 ≤ ∑ i : n, ∑ j : n, ‖B i j‖ ^ 2 from
       Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _]
   exact (mul_le_mul_of_nonneg_left htr_le (inv_nonneg.mpr (Nat.cast_nonneg _))).trans_eq (by ring)
+
 private lemma inv_block_tri (A : Matrix n n ℂ) (hA : IsUnit A) (C : Finset n)
     (hblock : ∀ a ∈ C, ∀ b ∉ C, A a b = 0) :
     A⁻¹.submatrix (Subtype.val : C → n) (Subtype.val : C → n) =
@@ -1415,6 +1459,7 @@ private lemma inv_block_tri (A : Matrix n n ℂ) (hA : IsUnit A) (C : Finset n)
     rw [hsum_r i b, hAM, Matrix.one_apply_ne hne]
   exact congrFun (calc v = (M₁ * A₁) *ᵥ v := by rw [hM₁A₁, Matrix.one_mulVec]
     _ = 0 := by rw [← Matrix.mulVec_mulVec, hA₁v, Matrix.mulVec_zero]) ⟨a, ha⟩
+
 /-- Block-diagonality preservation: if `B` vanishes off an equivalence relation `P`, then
 `blockResolvent B z` vanishes off `P`. -/
 theorem blockResolvent_apply_eq_zero_of_not_rel {P : n → n → Prop} (hP : Equivalence P)
@@ -1429,6 +1474,7 @@ theorem blockResolvent_apply_eq_zero_of_not_rel {P : n → n → Prop} (hP : Equ
     simp [A, hB_blk a b hnot, hne]
   exact (inv_block_tri A (isUnit_sub_blockResolvent_shift hB hz) C hblock).2 i
     ((hmem i).mpr (hP.refl i)) j ((hmem j).not.mpr hij)
+
 /-- Principal block restriction: if `B` has no entries from `C` to `Cᶜ`, then the `C × C`
 submatrix of `blockResolvent B z` equals `blockResolvent` of the `C × C` submatrix of `B`. -/
 theorem blockResolvent_submatrix_eq {B : Matrix n n ℂ} (hB : B.IsHermitian) (C : Finset n)

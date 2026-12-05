@@ -329,10 +329,13 @@ theorem cubicHermiteShapeSecondDeriv_three (a b t : ℝ) :
 
 theorem cubicHermiteShape_zero_left (a b : ℝ) : cubicHermiteShape a b 0 a = 1 := by
   simp
+
 theorem cubicHermiteShape_one_left (a b : ℝ) : cubicHermiteShape a b 1 a = 0 := by
   simp
+
 theorem cubicHermiteShape_two_left (a b : ℝ) : cubicHermiteShape a b 2 a = 0 := by
   simp
+
 theorem cubicHermiteShape_three_left (a b : ℝ) : cubicHermiteShape a b 3 a = 0 := by
   simp
 

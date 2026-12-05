@@ -76,23 +76,27 @@ variable {R H L : Type*} [CommRing R] [LieRing H] [LieAlgebra R H] [LieRing L] [
     change BalancedExtension.tmul φ (c • u) n =
       algebraMap R (UniversalEnvelopingAlgebra R L) c • BalancedExtension.tmul φ u n
     rw [Algebra.smul_def, BalancedExtension.smul_tmul (f := φ)]
+
 @[elab_as_elim] private lemma pureInduced_induction_on (f : H →ₗ⁅R⁆ L)
     {N : Type*} [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N]
     {C : f.Induced N → Prop} (z : f.Induced N)
     (tmul : ∀ u n, C (f.pureInducedTmul u n))
     (add : ∀ x y, C x → C y → C (x + y)) : C z :=
   BalancedExtension.induction_on z tmul add
+
 private lemma smul_pureInducedTmul (f : H →ₗ⁅R⁆ L)
     {N : Type*} [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N]
     (v u : UniversalEnvelopingAlgebra R L) (n : N) :
     v • f.pureInducedTmul u n = f.pureInducedTmul (v * u) n :=
   BalancedExtension.smul_tmul v u n
+
 private lemma lie_pureInducedTmul (f : H →ₗ⁅R⁆ L)
     {N : Type*} [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N]
     (x : L) (u : UniversalEnvelopingAlgebra R L) (n : N) :
     ⁅x, f.pureInducedTmul u n⁆ =
       f.pureInducedTmul (UniversalEnvelopingAlgebra.ι R x * u) n := by
   rw [asLieRingModule_bracket, smul_pureInducedTmul]
+
 private lemma pureInducedTmul_lie (f : H →ₗ⁅R⁆ L)
     {N : Type*} [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N]
     (u : UniversalEnvelopingAlgebra R L) (y : H) (n : N) :
@@ -103,6 +107,7 @@ private lemma pureInducedTmul_lie (f : H →ₗ⁅R⁆ L)
       u (UniversalEnvelopingAlgebra.ι R y) n).trans
     (congrArg (fun z ↦ f.pureInducedTmul (u * z) n)
       (TauCeti.UniversalEnvelopingAlgebra.map_ι R f y))
+
 private lemma representation_pureInducedTmul (f : H →ₗ⁅R⁆ L)
     {N : Type*} [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N]
     (u v : UniversalEnvelopingAlgebra R L) (n : N) :
@@ -221,6 +226,7 @@ noncomputable def inducedMulEquiv (A B : LieSubalgebra R L)
       have ha1 : mapA a = e (a ⊗ₜ 1) := by simp [e, mapA, LieSubalgebra.mulEquiv_tmul]
       rw [ha1, LinearEquiv.symm_apply_apply]; simp [actAB]
     · rw [map_add, map_add, hx, hy]
+
 @[simp] theorem inducedMulEquiv_tmul (A B : LieSubalgebra R L)
     (h : IsCompl (A : Submodule R L) (B : Submodule R L)) [Module.Free R A] [Module.Free R B]
     {N : Type*} [AddCommGroup N] [Module R N] [LieRingModule B N] [LieModule R B N]
@@ -228,6 +234,7 @@ noncomputable def inducedMulEquiv (A B : LieSubalgebra R L)
     inducedMulEquiv A B h N (a ⊗ₜ[R] n) =
       B.incl.pureInducedTmul (TauCeti.UniversalEnvelopingAlgebra.map R A.incl a) n := by
   simp [inducedMulEquiv]
+
 /-- **Ordered PBW coordinate isomorphism for induced Lie modules**: given an ordered `R`-basis
 `bA : Module.Basis ιA R A` and complementary `B`, `B.incl.Induced N ≃ₗ[R] ((ιA →₀ ℕ) →₀ N)`. -/
 noncomputable def inducedPBWFinsuppEquiv {ιA : Type*} [LinearOrder ιA]
@@ -244,6 +251,7 @@ noncomputable def inducedPBWFinsuppEquiv {ιA : Type*} [LinearOrder ιA]
       (Finsupp.lhom_ext' fun m ↦ LinearMap.ext fun n ↦ by simp)
       (TensorProduct.ext <| bA.pbwBasis.ext fun m ↦ LinearMap.ext fun n ↦ by simp)
   exact (inducedMulEquiv A B h N).symm.trans toFinsupp
+
 theorem inducedPBWFinsuppEquiv_symm_single {ιA : Type*} [LinearOrder ιA]
     (A B : LieSubalgebra R L) (h : IsCompl (A : Submodule R L) (B : Submodule R L))
     (bA : Module.Basis ιA R A) [Module.Free R B]
@@ -270,29 +278,42 @@ namespace NegModeExp
 
 /-- Negative mode index `-p` (`p ≥ 1`) in `{z : ℤ // z < 0}`. -/
 def ofPosNat (p : ℕ) (hp : 1 ≤ p) : {z : ℤ // z < 0} := ⟨-(p : ℤ), by omega⟩
+
 theorem ofPosNat_def (p : ℕ) (hp : 1 ≤ p) :
     (ofPosNat p hp : ℤ) = -(p : ℤ) := by rfl
+
 /-- Total degree `d(i) = ∑_{s ≥ 1} i_s` of a negative-mode exponent vector. -/
 def deg (i : NegModeExp) : ℕ := i.sum fun _ c ↦ c
+
 theorem deg_def (i : NegModeExp) : deg i = i.sum fun _ c ↦ c := by rfl
+
 /-- Virasoro weight `w(i) = ∑_{s ≥ 1} s · i_s` of a negative-mode exponent vector. -/
 def wt (i : NegModeExp) : ℕ := i.sum fun z c ↦ c * (-z.1).toNat
+
 theorem wt_def (i : NegModeExp) : wt i = i.sum fun z c ↦ c * (-z.1).toNat := by rfl
+
 @[simp] theorem deg_zero : deg 0 = 0 := by simp [deg_def]
+
 @[simp] theorem wt_zero : wt 0 = 0 := by simp [wt_def]
+
 theorem deg_add (i j : NegModeExp) : deg (i + j) = deg i + deg j :=
   Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
+
 theorem wt_add (i j : NegModeExp) : wt (i + j) = wt i + wt j :=
   Finsupp.sum_add_index' (fun _ ↦ zero_mul _) (fun _ _ _ ↦ add_mul _ _ _)
+
 @[simp] theorem deg_single (z : {z : ℤ // z < 0}) (c : ℕ) :
     deg (Finsupp.single z c) = c := Finsupp.sum_single_index rfl
+
 @[simp] theorem wt_single (z : {z : ℤ // z < 0}) (c : ℕ) :
     wt (Finsupp.single z c) = c * (-z.1).toNat := Finsupp.sum_single_index (zero_mul _)
+
 theorem deg_le_wt (i : NegModeExp) : deg i ≤ wt i := by
   rw [deg_def, wt_def, Finsupp.sum, Finsupp.sum]
   refine Finset.sum_le_sum fun z _ ↦ ?_
   have hz : 1 ≤ (-z.1).toNat := by have := z.2; omega
   exact Nat.le_mul_of_pos_right _ hz
+
 @[simp] theorem wt_eq_zero_iff {i : NegModeExp} : wt i = 0 ↔ i = 0 := by
   refine ⟨fun h0 ↦ ?_, fun h ↦ h ▸ wt_zero⟩
   have hd0 : deg i = 0 := Nat.eq_zero_of_le_zero (h0 ▸ deg_le_wt i)
@@ -301,13 +322,17 @@ theorem deg_le_wt (i : NegModeExp) : deg i ≤ wt i := by
   by_cases hz : z ∈ i.support
   · exact hd0 z hz
   · exact Finsupp.notMem_support_iff.mp hz
+
 /-- Reverse lexicographic strict order `<` on `NegModeExp`. -/
 def RevLexLt (i j : NegModeExp) : Prop :=
   ∃ z₀ : {z : ℤ // z < 0}, (∀ z > z₀, i z = j z) ∧ i z₀ < j z₀
+
 theorem revLexLt_def (i j : NegModeExp) :
     RevLexLt i j ↔ ∃ z₀ : {z : ℤ // z < 0}, (∀ z > z₀, i z = j z) ∧ i z₀ < j z₀ := by rfl
+
 theorem revLexLt_irrefl (i : NegModeExp) : ¬ RevLexLt i i := by
   rintro ⟨z₀, -, hlt⟩; exact lt_irrefl _ hlt
+
 theorem revLexLt_trans {i j k : NegModeExp} (hij : RevLexLt i j) (hjk : RevLexLt j k) :
     RevLexLt i k := by
   obtain ⟨z₁, heq₁, hlt₁⟩ := hij
@@ -318,6 +343,7 @@ theorem revLexLt_trans {i j k : NegModeExp} (hij : RevLexLt i j) (hjk : RevLexLt
   · rw [max_eq_right h.le, heq₁ z₂ h]; exact hlt₂
   · rw [max_self]; exact hlt₁.trans hlt₂
   · rw [max_eq_left h.le, ← heq₂ z₁ h]; exact hlt₁
+
 theorem revLexLt_trichotomous (i j : NegModeExp) :
     RevLexLt i j ∨ i = j ∨ RevLexLt j i := by
   classical
@@ -341,17 +367,21 @@ theorem revLexLt_trichotomous (i j : NegModeExp) :
     rcases lt_or_gt_of_ne (Finset.mem_filter.mp (Finset.max'_mem S hS)).2 with hlt | hgt
     · exact Or.inl ⟨z₀, hgt_eq, hlt⟩
     · exact Or.inr (Or.inr ⟨z₀, fun z hz ↦ (hgt_eq z hz).symm, hgt⟩)
+
 /-- **Principal strict linear order `<'`** on `NegModeExp`. -/
 def PrincipalLt (i j : NegModeExp) : Prop :=
   wt i < wt j ∨ (wt i = wt j ∧ (deg i < deg j ∨ (deg i = deg j ∧ RevLexLt i j)))
+
 theorem principalLt_def (i j : NegModeExp) :
     PrincipalLt i j ↔
       wt i < wt j ∨ (wt i = wt j ∧ (deg i < deg j ∨ (deg i = deg j ∧ RevLexLt i j))) := by rfl
+
 theorem principalLt_irrefl (i : NegModeExp) : ¬ PrincipalLt i i := by
   rintro (h | ⟨-, h | ⟨-, h⟩⟩)
   · exact lt_irrefl _ h
   · exact lt_irrefl _ h
   · exact revLexLt_irrefl i h
+
 theorem principalLt_trans {i j k : NegModeExp} (hij : PrincipalLt i j) (hjk : PrincipalLt j k) :
     PrincipalLt i k := by
   rcases hij with hw₁ | ⟨hw₁, hd₁ | ⟨hd₁, hr₁⟩⟩ <;>
@@ -365,6 +395,7 @@ theorem principalLt_trans {i j k : NegModeExp} (hij : PrincipalLt i j) (hjk : Pr
   · exact Or.inl (hw₁.symm ▸ hw₂)
   · exact Or.inr ⟨hw₁.trans hw₂, Or.inl (hd₁.symm ▸ hd₂)⟩
   · exact Or.inr ⟨hw₁.trans hw₂, Or.inr ⟨hd₁.trans hd₂, revLexLt_trans hr₁ hr₂⟩⟩
+
 theorem principalLt_trichotomous (i j : NegModeExp) :
     PrincipalLt i j ∨ i = j ∨ PrincipalLt j i := by
   rcases lt_trichotomy (wt i) (wt j) with hw | hw | hw
@@ -377,10 +408,13 @@ theorem principalLt_trichotomous (i j : NegModeExp) :
       · exact Or.inr (Or.inr (Or.inr ⟨hw.symm, Or.inr ⟨hd.symm, hr⟩⟩))
     · exact Or.inr (Or.inr (Or.inr ⟨hw.symm, Or.inl hd⟩))
   · exact Or.inr (Or.inr (Or.inl hw))
+
 /-- Type synonym of `NegModeExp` carrying the `LinearOrder` of `PrincipalLt`. -/
 @[expose] def PrincipalExp : Type := NegModeExp
+
 /-- Equivalence between `NegModeExp` and `PrincipalExp`. -/
 @[expose] def toPrincipalExp : NegModeExp ≃ PrincipalExp := Equiv.refl _
+
 /-- Linear order on `PrincipalExp` induced by `PrincipalLt`. -/
 noncomputable instance instLinearOrderPrincipalExp : LinearOrder PrincipalExp := by
   classical
@@ -408,10 +442,13 @@ noncomputable instance instLinearOrderPrincipalExp : LinearOrder PrincipalExp :=
         · exact Or.inl (Or.inl (toPrincipalExp.symm.injective heq))
         · exact Or.inr (Or.inr h)
       toDecidableLE := Classical.decRel _ }
+
 @[simp] theorem toPrincipalExp_lt_iff {i j : NegModeExp} :
     toPrincipalExp i < toPrincipalExp j ↔ PrincipalLt i j := Iff.rfl
+
 @[simp] theorem toPrincipalExp_le_iff {i j : NegModeExp} :
     toPrincipalExp i ≤ toPrincipalExp j ↔ i = j ∨ PrincipalLt i j := Iff.rfl
+
 private lemma finite_wt_le (W : ℕ) : Finite {j : NegModeExp // wt j ≤ W} := by
   let emb : {y : ℤ // y ∈ Finset.Icc (-(W : ℤ)) (-1)} ↪ {z : ℤ // z < 0} :=
     ⟨fun x ↦ ⟨x.1, by have := Finset.mem_Icc.mp x.2; omega⟩,
@@ -444,6 +481,7 @@ private lemma finite_wt_le (W : ℕ) : Finite {j : NegModeExp // wt j ≤ W} := 
       ⟨⟨z.1, Finset.mem_Icc.mpr ⟨hz, by have := z.2; omega⟩⟩, Finset.mem_attach _ _, rfl⟩
     exact Fin.mk.inj (congrFun hab ⟨z, hz_box⟩)
   · rw [hzero_out a z hz, hzero_out b z hz]
+
 /-- Well-foundedness of the principal order `PrincipalLt` on `NegModeExp`. -/
 theorem wellFounded_principalLt : WellFounded PrincipalLt := by
   refine ⟨fun i ↦ ?_⟩
@@ -460,13 +498,16 @@ theorem wellFounded_principalLt : WellFounded PrincipalLt := by
     rcases hyx with hlt | ⟨heq, -⟩
     · exact hlt.le.trans x.2
     · exact heq.le.trans x.2
+
 /-- Smallest positive integer `p ≥ 1` with `j (-p) ≠ 0` (`zmax = max j.support`). -/
 def minPosMode (j : NegModeExp) (hj : j ≠ 0) : ℕ :=
   (-(j.support.max' (Finsupp.support_nonempty_iff.mpr hj)).1).toNat
+
 theorem one_le_minPosMode {j : NegModeExp} (hj : j ≠ 0) : 1 ≤ minPosMode j hj := by
   dsimp [minPosMode]
   have hz := (j.support.max' (Finsupp.support_nonempty_iff.mpr hj)).2
   omega
+
 theorem ofPosNat_minPosMode_eq_max {j : NegModeExp} (hj : j ≠ 0) :
     ofPosNat (minPosMode j hj) (one_le_minPosMode hj) =
       j.support.max' (Finsupp.support_nonempty_iff.mpr hj) := by
@@ -475,10 +516,12 @@ theorem ofPosNat_minPosMode_eq_max {j : NegModeExp} (hj : j ≠ 0) :
   dsimp [minPosMode]
   have hz := (j.support.max' (Finsupp.support_nonempty_iff.mpr hj)).2
   omega
+
 theorem apply_ofPosNat_minPosMode_ne_zero {j : NegModeExp} (hj : j ≠ 0) :
     j (ofPosNat (minPosMode j hj) (one_le_minPosMode hj)) ≠ 0 := by
   rw [ofPosNat_minPosMode_eq_max hj]
   exact Finsupp.mem_support_iff.mp (Finset.max'_mem _ _)
+
 theorem apply_eq_zero_of_gt_ofPosNat_minPosMode {j : NegModeExp} (hj : j ≠ 0)
     {z : {z : ℤ // z < 0}} (hz : ofPosNat (minPosMode j hj) (one_le_minPosMode hj) < z) :
     j z = 0 := by
@@ -527,6 +570,7 @@ instance instAddCommGroup : AddCommGroup (CentralChargeExt K θ N) where
   zsmul_zero' _ := ext (zero_smul _ _)
   zsmul_succ' _ _ := ext (SubNegMonoid.zsmul_succ' _ _)
   zsmul_neg' _ _ := ext (SubNegMonoid.zsmul_neg' _ _)
+
 @[simp] theorem val_add (a b : CentralChargeExt K θ N) : (a + b).val = a.val + b.val := rfl
 
 section ScalarModule
@@ -542,6 +586,7 @@ instance instModule : Module K (CentralChargeExt K θ N) where
   smul_add _ _ _ := ext (smul_add _ _ _)
   add_smul _ _ _ := ext (add_smul _ _ _)
   zero_smul _ := ext (zero_smul _ _)
+
 @[simp] theorem val_smul (r : K) (a : CentralChargeExt K θ N) : (r • a).val = r • a.val := rfl
 
 end ScalarModule
@@ -584,6 +629,7 @@ private lemma nonnegCentral_lie_toFinsupp_none (x y : nonnegCentralSubalgebra K)
   · simp
   · intro a b _ _ ha hb; rw [add_lie, toFinsupp_add, Finsupp.add_apply, ha, hb, add_zero]
   · intro r a _ ha; rw [smul_lie, toFinsupp_smul, Finsupp.smul_apply, ha, smul_zero]
+
 /-- Projection `x ↦ x - (x none) • c` from `nonnegCentralSubalgebra K` onto
 `nonnegSubalgebra K`. -/
 noncomputable def projNonneg : nonnegCentralSubalgebra K →ₗ⁅K⁆ nonnegSubalgebra K where
@@ -600,8 +646,10 @@ noncomputable def projNonneg : nonnegCentralSubalgebra K →ₗ⁅K⁆ nonnegSub
       ⁅x.1 - x.1.toFinsupp none • central K, y.1 - y.1.toFinsupp none • central K⁆
     rw [nonnegCentral_lie_toFinsupp_none x y, zero_smul, sub_zero]
     simp [sub_lie, lie_sub, smul_lie, lie_smul]
+
 theorem projNonneg_def (x : nonnegCentralSubalgebra K) :
     (projNonneg x : VirasoroAlgebra K) = x.1 - x.1.toFinsupp none • central K := by rfl
+
 /-- `LieRingModule (nonnegCentralSubalgebra K)` structure on `CentralChargeExt K θ N`. -/
 noncomputable instance instLieRingModule :
     LieRingModule (nonnegCentralSubalgebra K) (CentralChargeExt K θ N) where
@@ -628,6 +676,7 @@ noncomputable instance instLieRingModule :
       lie_add, lie_smul, lie_add, lie_smul, smul_add, smul_add, leibniz_lie,
       smul_comm (x.1.toFinsupp none * θ) (y.1.toFinsupp none * θ)]
     abel
+
 /-- `LieModule K (nonnegCentralSubalgebra K)` structure on `CentralChargeExt K θ N`. -/
 noncomputable instance instLieModule :
     LieModule K (nonnegCentralSubalgebra K) (CentralChargeExt K θ N) where
@@ -661,6 +710,7 @@ variable (K : Type*) [Field K] [CharZero K]
 abbrev Induced (N : Type*) [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N] :=
   (nonnegSubalgebra K).incl.Induced N
+
 /-- Central-shift `𝔙`-endomorphism `m ↦ ⁅c, m⁆ - θ • m` on `Induced K N`. -/
 noncomputable def centralShiftHom (θ : K) (N : Type*) [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N] :
@@ -670,32 +720,39 @@ noncomputable def centralShiftHom (θ : K) (N : Type*) [AddCommGroup N] [Module 
   map_smul' r m := by rw [RingHom.id_apply, lie_smul, smul_comm θ r m, smul_sub]
   map_lie' {x m} := by
     rw [lie_sub, lie_smul, leibniz_lie, lie_central_left, zero_lie, zero_add]
+
 theorem centralShiftHom_def (θ : K) {N : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N]
     (m : Induced K N) : centralShiftHom K θ N m = ⁅central K, m⁆ - θ • m := by rfl
+
 /-- The Lie submodule `(c - θ) M(N)` of `Induced K N`. -/
 noncomputable def centralChargeSubmodule (θ : K) (N : Type*) [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N] :
     LieSubmodule K (VirasoroAlgebra K) (Induced K N) :=
   (centralShiftHom K θ N).range
+
 theorem centralChargeSubmodule_def (θ : K) (N : Type*) [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N] :
     centralChargeSubmodule K θ N = (centralShiftHom K θ N).range := by rfl
+
 /-- **Central-charge induced Virasoro module** `Ind_θ(N) = M(N) / (c - θ) M(N)`. -/
 abbrev InducedCentral (θ : K) (N : Type*) [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N] :=
   Induced K N ⧸ centralChargeSubmodule K θ N
+
 /-- Canonical `K`-linear inclusion `n ↦ [1 ⊗ n]` of `N` into `InducedCentral K θ N`. -/
 noncomputable def includeInducedCentral (θ : K) (N : Type*) [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N] :
     N →ₗ[K] InducedCentral K θ N :=
   (LieSubmodule.Quotient.mk' (centralChargeSubmodule K θ N)).toLinearMap.comp
     ((nonnegSubalgebra K).incl.pureInducedTmul 1)
+
 theorem includeInducedCentral_def (θ : K) {N : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N] (n : N) :
     includeInducedCentral K θ N n =
       LieSubmodule.Quotient.mk' (centralChargeSubmodule K θ N)
         ((nonnegSubalgebra K).incl.pureInducedTmul 1 n) := by rfl
+
 /-- `central K` acts on `InducedCentral K θ N` as multiplication by `θ`. -/
 @[simp] theorem lie_central_inducedCentral {θ : K} {N : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N]
@@ -707,6 +764,7 @@ theorem includeInducedCentral_def (θ : K) {N : Type*} [AddCommGroup N] [Module 
     have hq0 := (LieSubmodule.Quotient.mk_eq_zero (centralChargeSubmodule K θ N)).mpr hmem
     rw [map_sub, map_smul, LieModuleHom.map_lie] at hq0
     exact sub_eq_zero.mp hq0
+
 /-- `includeInducedCentral` intertwines the `nonnegSubalgebra K`-action. -/
 @[simp] theorem lie_nonneg_includeInducedCentral {θ : K} {N : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N]
@@ -715,6 +773,7 @@ theorem includeInducedCentral_def (θ : K) {N : Type*} [AddCommGroup N] [Module 
       includeInducedCentral K θ N ⁅x, n⁆ := by
   rw [includeInducedCentral_def, includeInducedCentral_def, ← LieModuleHom.map_lie]
   congr 1; rw [lie_pureInducedTmul, mul_one, pureInducedTmul_lie, one_mul]; rfl
+
 /-- **Frobenius reciprocity for `InducedCentral K θ N`**: given a `VirasoroAlgebra K`-module `M`
 on which `central K` acts by `θ` and a `K`-linear map `f : N →ₗ[K] M` intertwining
 `nonnegSubalgebra K`, `f` lifts to `InducedCentral K θ N →ₗ⁅K,VirasoroAlgebra K⁆ M`. -/
@@ -771,6 +830,7 @@ noncomputable def inducedCentralLift {θ : K} {N M : Type*} [AddCommGroup N] [Mo
       map_lie' {x q} := by
         induction q using Submodule.Quotient.induction_on with
         | H z => exact FLie.map_lie x z }
+
 @[simp] theorem inducedCentralLift_include {θ : K} {N M : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N]
     [AddCommGroup M] [Module K M] [LieRingModule (VirasoroAlgebra K) M]
@@ -789,6 +849,7 @@ noncomputable def inducedCentralLift {θ : K} {N M : Type*} [AddCommGroup N] [Mo
         N →ₛₗ[(map K (nonnegSubalgebra K).incl).toRingHom] M))
     (BalancedExtension.tmul (map K (nonnegSubalgebra K).incl).toRingHom 1 n) = f n
   rw [BalancedExtension.lift_tmul, one_smul]; rfl
+
 private lemma central_lie_inducedExt (θ : K) (N : Type*) [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N]
     (z : (nonnegCentralSubalgebra K).incl.Induced (CentralChargeExt K θ N)) :
@@ -818,6 +879,7 @@ private lemma central_lie_inducedExt (θ : K) (N : Type*) [AddCommGroup N] [Modu
     rw [hcomm, ← pureInducedTmul_lie, hlie_c, map_smul, ← LinearMap.smul_apply,
       ← map_smul ((nonnegCentralSubalgebra K).incl.pureInducedTmul)]
   | add x y hx hy => rw [lie_add, hx, hy, smul_add]
+
 /-- Isomorphism of `VirasoroAlgebra K`-modules identifying `InducedCentral K θ N` with
 `(nonnegCentralSubalgebra K).incl.Induced (CentralChargeExt K θ N)`. -/
 noncomputable def inducedCentralEquivExt (θ : K) (N : Type*) [AddCommGroup N] [Module K N]
@@ -927,6 +989,7 @@ noncomputable def inducedCentralEquivExt (θ : K) (N : Type*) [AddCommGroup N] [
       rfl
     | add z₁ z₂ hz₁ hz₂ => rw [map_add, map_add, hz₁, hz₂]
   exact { __ := fwd, invFun := inv, left_inv := hleft, right_inv := hright }
+
 @[simp] theorem inducedCentralEquivExt_include {θ : K} {N : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N] (v : N) :
     inducedCentralEquivExt K θ N (includeInducedCentral K θ N v) =
@@ -934,6 +997,7 @@ noncomputable def inducedCentralEquivExt (θ : K) (N : Type*) [AddCommGroup N] [
   unfold inducedCentralEquivExt
   dsimp only [LieModuleEquiv.coe_mk]
   rw [inducedCentralLift_include]; rfl
+
 /-- **PBW coordinate equivalence for `InducedCentral K θ N`**:
 `InducedCentral K θ N ≃ₗ[K] (NegModeExp →₀ N)`. -/
 noncomputable def inducedCentralPBWEquiv (θ : K) (N : Type*) [AddCommGroup N] [Module K N]
@@ -943,6 +1007,7 @@ noncomputable def inducedCentralPBWEquiv (θ : K) (N : Type*) [AddCommGroup N] [
     (LieSubalgebra.inducedPBWFinsuppEquiv (negSubalgebra K) (nonnegCentralSubalgebra K)
       (isCompl_neg_nonnegCentral K) (negBasis K) (CentralChargeExt K θ N)).trans
       (Finsupp.mapRange.linearEquiv (CentralChargeExt.equiv K θ N).symm)
+
 theorem inducedCentralPBWEquiv_symm_single {θ : K} {N : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N]
     (i : NegModeExp) (v : N) :
@@ -968,6 +1033,7 @@ theorem inducedCentralPBWEquiv_symm_single {θ : K} {N : Type*} [AddCommGroup N]
   apply (inducedCentralEquivExt K θ N).injective
   change (inducedCentralEquivExt K θ N) ((inducedCentralEquivExt K θ N).symm _) = _
   rw [LieModuleEquiv.apply_symm_apply, inducedCentralEquivExt_include]
+
 @[simp] theorem inducedCentralPBWEquiv_include {θ : K} {N : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N] (v : N) :
     inducedCentralPBWEquiv K θ N (includeInducedCentral K θ N v) = Finsupp.single 0 v := by

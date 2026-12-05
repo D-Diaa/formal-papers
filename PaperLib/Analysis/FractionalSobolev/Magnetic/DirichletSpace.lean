@@ -202,8 +202,11 @@ instance : SMul ℤ (MagneticFracDirichlet Ω s A) where
     Int.cast_smul_eq_zsmul ℝ n u.toLp ▸ ((n : ℝ) • u).memLp_diff⟩
 
 @[simp] theorem toLp_zero : (0 : MagneticFracDirichlet Ω s A).toLp = 0 := rfl
+
 @[simp] theorem toLp_add (u v : MagneticFracDirichlet Ω s A) : (u + v).toLp = u.toLp + v.toLp := rfl
+
 @[simp] theorem toLp_neg (u : MagneticFracDirichlet Ω s A) : (-u).toLp = -u.toLp := rfl
+
 @[simp] theorem toLp_sub (u v : MagneticFracDirichlet Ω s A) : (u - v).toLp = u.toLp - v.toLp := rfl
 
 /-- Additive commutative group structure on `MagneticFracDirichlet Ω s A`. -/

@@ -54,6 +54,7 @@ variable {V : Type*}
 
 lemma IsConnectedDominatingSet.isDominatingSet {G : SimpleGraph V} {S : Set V}
     (h : G.IsConnectedDominatingSet S) : G.IsDominatingSet S := h.2
+
 lemma IsConnectedDominatingSet.connected_induce {G : SimpleGraph V} {S : Set V}
     (h : G.IsConnectedDominatingSet S) : (G.induce S).Connected := h.1
 
@@ -406,10 +407,13 @@ lemma pendantCliqueGraph_def (n : ℕ) (x y : Fin n ⊕ Fin n) :
 
 @[simp, grind =] lemma pendantCliqueGraph_adj_inl_inl (n : ℕ) (i j : Fin n) :
     (pendantCliqueGraph n).Adj (Sum.inl i) (Sum.inl j) ↔ i ≠ j := Iff.rfl
+
 @[simp, grind =] lemma pendantCliqueGraph_adj_inl_inr (n : ℕ) (i j : Fin n) :
     (pendantCliqueGraph n).Adj (Sum.inl i) (Sum.inr j) ↔ i = j := Iff.rfl
+
 @[simp, grind =] lemma pendantCliqueGraph_adj_inr_inl (n : ℕ) (i j : Fin n) :
     (pendantCliqueGraph n).Adj (Sum.inr i) (Sum.inl j) ↔ i = j := Iff.rfl
+
 @[simp, grind =] lemma pendantCliqueGraph_adj_inr_inr (n : ℕ) (i j : Fin n) :
     (pendantCliqueGraph n).Adj (Sum.inr i) (Sum.inr j) ↔ False := Iff.rfl
 
@@ -456,14 +460,18 @@ theorem le_dominationNumber_pendantCliqueGraph (n : ℕ) :
 /-- Canonical equivalence `Fin n ⊕ Fin n ≃ Fin (2 * n)` used to pack `pendantCliqueGraph n`. -/
 def pendantCliqueFinEquiv (n : ℕ) : Fin n ⊕ Fin n ≃ Fin (2 * n) :=
   finSumFinEquiv.trans (finCongr (two_mul n).symm)
+
 /-- The pendant-clique graph $K_n^*$ packed onto `Fin (2 * n)`. -/
 def pendantCliqueFin (n : ℕ) : SimpleGraph (Fin (2 * n)) :=
   (pendantCliqueGraph n).comap (pendantCliqueFinEquiv n).symm
+
 /-- Graph isomorphism between `pendantCliqueFin n` and `pendantCliqueGraph n`. -/
 def pendantCliqueFinIso (n : ℕ) : pendantCliqueFin n ≃g pendantCliqueGraph n :=
   Iso.comap (pendantCliqueFinEquiv n).symm (pendantCliqueGraph n)
+
 theorem connected_pendantCliqueFin {n : ℕ} (hn : 1 ≤ n) : (pendantCliqueFin n).Connected :=
   (pendantCliqueFinIso n).connected_iff.mpr (connected_pendantCliqueGraph hn)
+
 theorem le_dominationNumber_pendantCliqueFin (n : ℕ) :
     n ≤ (pendantCliqueFin n).dominationNumber :=
   (pendantCliqueFinIso n).dominationNumber_eq ▸ le_dominationNumber_pendantCliqueGraph n
@@ -486,20 +494,28 @@ lemma pendantStarGraph_def (n : ℕ) (x y : Unit ⊕ Fin n ⊕ Fin n) :
 
 @[grind =] lemma pendantStarGraph_adj_inl_inl (n : ℕ) (u v : Unit) :
     (pendantStarGraph n).Adj (Sum.inl u) (Sum.inl v) ↔ False := Iff.rfl
+
 @[simp] lemma pendantStarGraph_adj_inl_inr_inl (n : ℕ) (u : Unit) (i : Fin n) :
     (pendantStarGraph n).Adj (Sum.inl u) (Sum.inr (Sum.inl i)) := trivial
+
 @[simp] lemma pendantStarGraph_adj_inr_inl_inl (n : ℕ) (i : Fin n) (u : Unit) :
     (pendantStarGraph n).Adj (Sum.inr (Sum.inl i)) (Sum.inl u) := trivial
+
 @[simp, grind =] lemma pendantStarGraph_adj_inl_inr_inr (n : ℕ) (u : Unit) (i : Fin n) :
     (pendantStarGraph n).Adj (Sum.inl u) (Sum.inr (Sum.inr i)) ↔ False := Iff.rfl
+
 @[simp, grind =] lemma pendantStarGraph_adj_inr_inr_inl (n : ℕ) (i : Fin n) (u : Unit) :
     (pendantStarGraph n).Adj (Sum.inr (Sum.inr i)) (Sum.inl u) ↔ False := Iff.rfl
+
 @[simp, grind =] lemma pendantStarGraph_adj_inr_inl_inr_inl (n : ℕ) (i j : Fin n) :
     (pendantStarGraph n).Adj (Sum.inr (Sum.inl i)) (Sum.inr (Sum.inl j)) ↔ False := Iff.rfl
+
 @[simp, grind =] lemma pendantStarGraph_adj_inr_inl_inr_inr (n : ℕ) (i j : Fin n) :
     (pendantStarGraph n).Adj (Sum.inr (Sum.inl i)) (Sum.inr (Sum.inr j)) ↔ i = j := Iff.rfl
+
 @[simp, grind =] lemma pendantStarGraph_adj_inr_inr_inr_inl (n : ℕ) (i j : Fin n) :
     (pendantStarGraph n).Adj (Sum.inr (Sum.inr i)) (Sum.inr (Sum.inl j)) ↔ i = j := Iff.rfl
+
 @[simp, grind =] lemma pendantStarGraph_adj_inr_inr_inr_inr (n : ℕ) (i j : Fin n) :
     (pendantStarGraph n).Adj (Sum.inr (Sum.inr i)) (Sum.inr (Sum.inr j)) ↔ False := Iff.rfl
 
@@ -556,14 +572,18 @@ theorem le_dominationNumber_pendantStarGraph (n : ℕ) :
 def pendantStarFinEquiv (n : ℕ) : Unit ⊕ Fin n ⊕ Fin n ≃ Fin (2 * n + 1) :=
   ((Equiv.ofUnique Unit (Fin 1)).sumCongr (pendantCliqueFinEquiv n)).trans
     (finSumFinEquiv.trans (finCongr (Nat.add_comm 1 (2 * n))))
+
 /-- The pendant-star graph $K_{1,n}^*$ packed onto `Fin (2 * n + 1)`. -/
 def pendantStarFin (n : ℕ) : SimpleGraph (Fin (2 * n + 1)) :=
   (pendantStarGraph n).comap (pendantStarFinEquiv n).symm
+
 /-- Graph isomorphism between `pendantStarFin n` and `pendantStarGraph n`. -/
 def pendantStarFinIso (n : ℕ) : pendantStarFin n ≃g pendantStarGraph n :=
   Iso.comap (pendantStarFinEquiv n).symm (pendantStarGraph n)
+
 theorem connected_pendantStarFin (n : ℕ) : (pendantStarFin n).Connected :=
   (pendantStarFinIso n).connected_iff.mpr (connected_pendantStarGraph n)
+
 theorem le_dominationNumber_pendantStarFin (n : ℕ) : n ≤ (pendantStarFin n).dominationNumber :=
   (pendantStarFinIso n).dominationNumber_eq ▸ le_dominationNumber_pendantStarGraph n
 
@@ -834,9 +854,11 @@ private noncomputable def bfsStep [Fintype V] [DecidableEq V] (G : SimpleGraph V
 private lemma bfsStep_fst [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (st : Finset V × Finset V × Finset V) :
     (bfsStep G st).1 = st.1 \ G.finsetClosedNeighborFinset st.2.2 := rfl
+
 private lemma bfsStep_snd_fst [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (st : Finset V × Finset V × Finset V) :
     (bfsStep G st).2.1 = (exists_maximal_indep_subset G (bfsStep G st).1).choose := rfl
+
 private lemma bfsStep_snd_snd [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (st : Finset V × Finset V × Finset V) (h : ∀ z ∈ (bfsStep G st).2.1, ∃ y ∈ st.2.1, G.Adj y z) :
     (bfsStep G st).2.2 = (exists_minimal_adj_dom G st.2.1 (bfsStep G st).2.1 h).choose := by

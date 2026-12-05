@@ -52,6 +52,7 @@ lemma choose_pow_mul_succ_cast_zmod (p k q : ℕ) [Fact p.Prime] (hk : 1 ≤ k) 
     simp [show p ^ k ≠ p ^ k * r from fun heq ↦
       hr1 (Nat.eq_of_mul_eq_mul_left (Nat.pow_pos hp.pos) (by simpa using heq.symm))]
   rw [h0, h1, zero_add]
+
 /-- For any odd prime $p$ and even integer $m \ge 4$ with $p \nmid m$ and $m \ne p^k + 1$ for all
 $k \in \mathbb{N}$, there exists an even index $1 \le j < m$ such that $p \nmid \binom{m}{j}$. -/
 lemma exists_even_lt_not_dvd_choose {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (heven : Even m)
@@ -79,10 +80,13 @@ variable {D : Type*} [DivisionRing D]
 private lemma commute_of_mem_subfield (E : Subfield D) [IsMulCommutative E] {a b : D}
     (ha : a ∈ E) (hb : b ∈ E) : Commute a b :=
   congrArg Subtype.val (isMulCommutative_iff.mp ‹IsMulCommutative E› ⟨a, ha⟩ ⟨b, hb⟩)
+
 private lemma ne_two_of_two_ne_zero (p : ℕ) [CharP D p] (h2 : (2 : D) ≠ 0) : p ≠ 2 := by
   rintro rfl; exact h2 (by simpa using CharP.cast_eq_zero D 2)
+
 private lemma odd_of_two_ne_zero (p : ℕ) [CharP D p] [Fact p.Prime] (h2 : (2 : D) ≠ 0) : Odd p :=
   (Fact.out : p.Prime).odd_of_ne_two (ne_two_of_two_ne_zero p h2)
+
 /-- On $D$ of prime characteristic $p \ne 2$, for $i \in \mathbb{N}$, even $m \ge 1$, and $y \in D$,
 $\Phi_{p^i m}(y+1) - \Phi_{p^i m}(y) - 2 = \sum_{j=1}^{m-1} (1+(-1)^j)\binom{m}{j} y^{p^i j}$. -/
 lemma shifted_huaPhi_pow_char_pow_mul_eq_sum (p : ℕ) [CharP D p] [Fact p.Prime] (hp2 : p ≠ 2)
@@ -122,6 +126,7 @@ lemma shifted_huaPhi_pow_char_pow_mul_eq_sum (p : ℕ) [CharP D p] [Fact p.Prime
       ← one_add_mul]
   dsimp only [z, Nat.succ_eq_add_one] at *
   rw [hrhs, Finset.sum_add_distrib, two_mul, ← one_add_one_eq_two]; abel
+
 /-- On noncommutative $D$ of prime char. $p$ ($2 \ne 0$), for even $n \ge 4$ ($n \ne p^i + p^k$),
 $(\Phi_n(y + 1) - \Phi_n(y) - 2) v = 0$ for all $y \ne 0$ commuting with $x$ implies $v = 0$. -/
 lemma eq_zero_of_shifted_huaPhi_mul_eq_zero_of_not_pow_add_pow (p : ℕ) [CharP D p] [Fact p.Prime]
@@ -153,6 +158,7 @@ lemma eq_zero_of_shifted_huaPhi_mul_eq_zero_of_not_pow_add_pow (p : ℕ) [CharP 
   simp only [d, Nat.ne_of_gt hj1, hjm.ne, or_self, ↓reduceIte, hje.neg_one_pow,
     one_add_one_eq_two] at hdj
   exact hjnd ((CharP.cast_eq_zero_iff D p (m.choose j)).mp ((mul_eq_zero.mp hdj).resolve_left h2))
+
 /-- On noncommutative $D$ of prime characteristic $p$ ($2 \ne 0$), for even $n \ge 4$ not of the
 form $p^i + p^k$, any $f : D \to+ D$ with $f(x) = x^n f(x^{-1})$ ($x \ne 0$) has $f = 0$. -/
 theorem eq_zero_of_not_pow_add_pow_of_apply_eq_pow_mul_self_inv_of_two_ne_zero (p : ℕ) [CharP D p]
@@ -161,6 +167,7 @@ theorem eq_zero_of_not_pow_add_pow_of_apply_eq_pow_mul_self_inv_of_two_ne_zero (
     (hf : ∀ x : D, x ≠ 0 → f x = x ^ n * f x⁻¹) : f = 0 := by
   exact AddMonoidHom.ext fun x ↦ eq_zero_of_shifted_huaPhi_mul_eq_zero_of_not_pow_add_pow p h2
     hD heven hn4 hnot fun y hxy hy0 ↦ shifted_huaPhi_mul_eq_zero_of_even heven (by omega) hf hxy hy0
+
 /-- On noncommutative $D$ of prime characteristic $p$ ($(2 : D) \ne 0$), for even $n \ge 4$ not of
 the form $p^i + p^k$, any $h : D \to+ D$ with $h(x) + x^n h(x^{-1}) = 0$ ($x \ne 0$) has $h = 0$. -/
 theorem eq_zero_of_not_pow_add_pow_of_add_pow_mul_inv_of_two_ne_zero (p : ℕ) [CharP D p]
@@ -170,6 +177,7 @@ theorem eq_zero_of_not_pow_add_pow_of_add_pow_mul_inv_of_two_ne_zero (p : ℕ) [
   exact AddMonoidHom.ext fun x ↦ eq_zero_of_shifted_huaPhi_mul_eq_zero_of_not_pow_add_pow p h2 hD
     heven hn4 hnot fun y hxy hy0 ↦
       shifted_huaPhi_mul_eq_zero_of_add_pow_mul_inv (by omega) hh hxy hy0 (heven.neg_pow y).symm
+
 /-- On a division ring $D$ of odd prime characteristic $p \ne 2$,
 $\Phi_{p^i + p^k}(y) = y^{p^i} + y^{p^k}$ holds for all $i, k \in \mathbb{N}$ and $y \in D$. -/
 lemma huaPhi_pow_char_pow_add (p : ℕ) [CharP D p] [Fact p.Prime] (hp2 : p ≠ 2) (i k : ℕ) (y :
@@ -178,6 +186,7 @@ lemma huaPhi_pow_char_pow_add (p : ℕ) [CharP D p] [Fact p.Prime] (hp2 : p ≠ 
   rw [huaPhi_apply, pow_add (1 - y), sub_eq_add_neg (1 : D) y, add_pow_expChar_pow_of_commute p i
     (Commute.one_left (-y)), add_pow_expChar_pow_of_commute p k (Commute.one_left (-y)), one_pow,
     one_pow, (hodd.pow).neg_pow, (hodd.pow).neg_pow, pow_add y]; noncomm_ring
+
 /-- On noncommutative $D$ of prime characteristic $p$ ($(2 : D) \ne 0$), for $i \le k$ ($1 \le k$),
 any $f : D \to+ D$ satisfying $f(x) = x^{p^i + p^k} f(x^{-1})$ ($x \ne 0$) satisfies $f = 0$. -/
 theorem eq_zero_of_pow_char_pow_add_of_apply_eq_pow_mul_self_inv_of_two_ne_zero (p : ℕ) [CharP D p]
@@ -193,6 +202,7 @@ theorem eq_zero_of_pow_char_pow_add_of_apply_eq_pow_mul_self_inv_of_two_ne_zero 
       hk fun x y ↦ mul_right_cancel₀ hf10 ?_)
     linear_combination (norm := noncomm_ring) -htwo (x + y) + htwo x + htwo y + 2 * map_add f x y
   exact AddMonoidHom.ext fun y ↦ (mul_eq_zero.mp (by simpa [hf1] using htwo y)).resolve_left h2
+
 /-- On $D$ of prime characteristic $p$ ($(2 : D) \ne 0$), if $h : D \to+ D$ satisfies
 $h(x) + x^{p^i + p^k} h(x^{-1}) = 0$ ($x \ne 0$), then $h(y^2) = (y^{p^i} + y^{p^k}) h(y)$. -/
 lemma apply_sq_of_pow_char_pow_add_of_add_pow_mul_inv (p : ℕ) [CharP D p] [Fact p.Prime] (h2 :
@@ -203,6 +213,7 @@ lemma apply_sq_of_pow_char_pow_add_of_add_pow_mul_inv (p : ℕ) [CharP D p] [Fac
     (Nat.add_pos_left (Nat.pow_pos (Fact.out : p.Prime).pos) _) hh (Commute.one_left y)
   rwa [mul_one, mul_one, h1, mul_zero, sub_zero,
     huaPhi_pow_char_pow_add p (ne_two_of_two_ne_zero p h2) i k y] at hy
+
 /-- On $D$ of prime characteristic $p$ ($2 \ne 0$), $h(x) + x^{p^i + p^k} h(x^{-1}) = 0$ ($x \ne 0$)
 and $u v = v u$ give $2 h(u v) = (v^{p^i} + v^{p^k}) h(u) + (u^{p^i} + u^{p^k}) h(v)$. -/
 lemma two_mul_apply_mul_of_commute_of_pow_char_pow_add (p : ℕ) [CharP D p] [Fact p.Prime] (h2 : (2 :
@@ -214,6 +225,7 @@ lemma two_mul_apply_mul_of_commute_of_pow_char_pow_add (p : ℕ) [CharP D p] [Fa
       linear_combination (norm := noncomm_ring) -huv.eq, map_add, map_add, map_add, hsq u, hsq v,
     add_pow_expChar_pow_of_commute p i huv, add_pow_expChar_pow_of_commute p k huv, map_add] at heq
   linear_combination (norm := noncomm_ring) heq
+
 /-- On $D$ of prime characteristic $p$ ($(2 : D) \ne 0$), if $h : D \to+ D$ satisfies
 $h(x) + x^{p^k + p^k} h(x^{-1}) = 0$ ($x \ne 0$), then $h(z^p) = 0$ for all $z \in D$. -/
 lemma apply_pow_char_eq_zero_of_two_mul_pow_char_pow (p : ℕ) [CharP D p] [Fact p.Prime] (h2 :
@@ -238,6 +250,7 @@ lemma apply_pow_char_eq_zero_of_two_mul_pow_char_pow (p : ℕ) [CharP D p] [Fact
         _ = ((m + 1 : ℕ) : D) * z ^ (m * p ^ k) * h z := by
             rw [← pow_add, hsub, Nat.cast_add, Nat.cast_one]; noncomm_ring
   rw [hpow p (Fact.out : p.Prime).pos, CharP.cast_eq_zero D p, zero_mul, zero_mul]
+
 /-- On noncommutative $D$ of prime characteristic $p$ ($(2 : D) \ne 0$), for any $k \in \mathbb{N}$,
 every $h : D \to+ D$ with $h(x) + x^{p^k + p^k} h(x^{-1}) = 0$ ($x \ne 0$) satisfies $h = 0$. -/
 theorem eq_zero_of_two_mul_pow_char_pow_of_add_pow_mul_inv_of_two_ne_zero (p : ℕ) [CharP D p]
@@ -247,6 +260,7 @@ theorem eq_zero_of_two_mul_pow_char_pow_of_add_pow_mul_inv_of_two_ne_zero (p : �
   refine hD (isMulCommutative_of_pow_mem_subfieldCenter (Fact.out : p.Prime).pos fun x ↦ hle ?_)
   rw [mem_skewInvKernelSubfield_iff]; intro g hg; rw [← conjRingHom_apply hg, map_pow]
   exact apply_pow_char_eq_zero_of_two_mul_pow_char_pow p h2 k hh (conjRingHom hg x)
+
 /-- On $D$ of prime characteristic $p$ ($2 \ne 0$), $h(x) + x^{p^i + p^k} h(x^{-1}) = 0$ ($x \ne 0$)
 and $u v = v u$ imply $h(u^2 v) = (u^{p^i} v^{p^i} + u^{p^k} v^{p^k}) h(u) + u^{p^i+p^k} h(v)$. -/
 lemma apply_sq_mul_of_commute_of_pow_char_pow_add (p : ℕ) [CharP D p] [Fact p.Prime] (h2 : (2 :
@@ -298,6 +312,7 @@ lemma apply_sq_mul_of_commute_of_pow_char_pow_add (p : ℕ) [CharP D p] [Fact p.
     dsimp only [n]; rw [← mul_assoc (v ^ p ^ i), (huv.symm.pow_pow (p ^ i) (p ^ k)).eq, mul_assoc,
       ← mul_assoc (u ^ p ^ i), ← pow_add, ← pow_add]
   linear_combination (norm := noncomm_ring) -hmul_w - hprod_u * h u
+
 /-- On $D$ of prime characteristic $p$ ($(2 : D) \ne 0$), $h(x) + x^{p^i + p^k} h(x^{-1}) = 0$
 ($x \ne 0$) and $u v = v u$ imply $(u^{p^k} - u^{p^i}) h(v) = (v^{p^k} - v^{p^i}) h(u)$. -/
 lemma pow_sub_pow_mul_apply_eq_of_commute (p : ℕ) [CharP D p] [Fact p.Prime] (h2 : (2 : D) ≠ 0)
@@ -317,6 +332,7 @@ lemma pow_sub_pow_mul_apply_eq_of_commute (p : ℕ) [CharP D p] [Fact p.Prime] (
   · by_cases hv : v ^ p ^ k - v ^ p ^ i = 0; · rw [hu, hv, zero_mul, zero_mul]
     · exact (sub_eq_zero.mp ((mul_eq_zero.mp (hquad v u huv.symm)).resolve_left hv)).symm
   · exact sub_eq_zero.mp ((mul_eq_zero.mp (hquad u v huv)).resolve_left hu)
+
 /-- On $D$ of prime characteristic $p$ ($2 \ne 0$), if $i < k$, $h \ne 0$, and $w \notin Z(D)$,
 $h(x) + x^{p^i + p^k} h(x^{-1}) = 0$ ($x \ne 0$) implies $w^{p^k} \ne w^{p^i}$. -/
 lemma pow_ne_pow_of_notMem_center_of_add_pow_mul_inv (p : ℕ) [CharP D p] [Fact p.Prime] (h2 :
@@ -332,6 +348,7 @@ lemma pow_ne_pow_of_notMem_center_of_add_pow_mul_inv (p : ℕ) [CharP D p] [Fact
   have hprop := pow_sub_pow_mul_apply_eq_of_commute p h2 i k hh hwt; rw [hw'_eq, zero_mul] at hprop
   have ht_ne := pow_ne_pow_of_forall_pow_ne_one ht0 ht_ord (Nat.pow_lt_pow_right hp.one_lt hik)
   simpa only [w', conjRingHom_apply] using (mul_eq_zero.mp hprop.symm).resolve_left ht_ne
+
 /-- On $D$ of prime characteristic $p$ ($(2 : D) \ne 0$), if $h : D \to+ D$ satisfies
 $h(x) + x^{p^i + p^k} h(x^{-1}) = 0$ ($x \ne 0$), the $(y \pm t)^2$ polarization identity holds. -/
 lemma add_sub_pow_mul_apply_add_eq_zero (p : ℕ) [CharP D p] [Fact p.Prime] (h2 : (2 : D) ≠ 0)
@@ -349,6 +366,7 @@ lemma add_sub_pow_mul_apply_add_eq_zero (p : ℕ) [CharP D p] [Fact p.Prime] (h2
       rw [← neg_sub y t, (hodd.pow).neg_pow],
     show (t - y) ^ p ^ k = -(y - t) ^ p ^ k by rw [← neg_sub y t, (hodd.pow).neg_pow]]
   linear_combination (norm := noncomm_ring) hsum
+
 /-- For a commutative subfield $E \le D$, if $(y + t)^a + (y + t)^b = y^a + y^b + (t^a + t^b)$ on
 $E$, then $[y, t^a](s^a - s) + [y, t^b](s^b - s) + (t^a - t)[y, s^a] + (t^b - t)[y, s^b] = 0$. -/
 lemma derivation_defect_of_add_pow_eq (E : Subfield D) [IsMulCommutative E] {a b : ℕ} {y : D}
@@ -365,6 +383,7 @@ lemma derivation_defect_of_add_pow_eq (E : Subfield D) [IsMulCommutative E] {a b
   have hc : Commute t s := commute_of_mem_subfield E ht hs
   have hts := hcomm_symm (t * s) (E.mul_mem ht hs); rw [hc.mul_pow a, hc.mul_pow b] at hts
   linear_combination (norm := noncomm_ring) hts - hcomm_symm t ht * s - t * hcomm_symm s hs
+
 private lemma commutator_pow_eq_zero_of_defect_one (E : Subfield D) [IsMulCommutative E] {b : ℕ}
     (hb : 2 ≤ b) {u₀ y : D} (hu₀E : u₀ ∈ E) (hu₀0 : u₀ ≠ 0) (hu₀_ord : ∀ k : ℕ, 1 ≤ k → u₀ ^ k ≠ 1)
     (hdef : ∀ t ∈ E, ∀ s ∈ E, (y * t ^ b - t ^ b * y) * (s ^ b - s) +
@@ -395,6 +414,7 @@ private lemma commutator_pow_eq_zero_of_defect_one (E : Subfield D) [IsMulCommut
     linear_combination (norm := noncomm_ring) h2 + hinter_rev u₀ hu₀E
   rw [hcomm_s u₀ hu₀E, (mul_eq_zero.mp hb2).resolve_left
     (pow_sub_self_ne_zero_of_forall_pow_ne_one hu₀0 hu₀_ord (by nlinarith)), zero_mul]
+
 private lemma linear_comb_of_two_eq_zero (E : Subfield D) [IsMulCommutative E]
     {α₁₁ α₁₂ α₂₁ α₂₂ A₁ B₁ A₂ B₂ X Y U V : D} (hα₁₁ : α₁₁ ∈ E) (hα₁₂ : α₁₂ ∈ E) (hα₂₂ : α₂₂ ∈ E)
     (hΔ : α₁₁ * α₂₂ - α₁₂ * α₂₁ ≠ 0) (heq₁ : A₁ * U + B₁ * V + α₁₁ * X + α₁₂ * Y = 0)
@@ -408,6 +428,7 @@ private lemma linear_comb_of_two_eq_zero (E : Subfield D) [IsMulCommutative E]
       hcE α₂₂ hα₂₂ α₁₁ hα₁₁ * X - hcE α₂₂ hα₂₂ α₁₂ hα₁₂ * Y
   simpa only [← mul_assoc, inv_mul_cancel₀ hΔ, one_mul, mul_add] using
     congrArg ((α₁₁ * α₂₂ - α₁₂ * α₂₁)⁻¹ * ·) hlin
+
 private lemma three_pow_eq_zero_of_linear_comb (E : Subfield D) [IsMulCommutative E] {a b : ℕ}
     {u₀ y M₂₁ M₂₂ : D} (hu₀E : u₀ ∈ E)
     (hDb : ∀ s ∈ E, y * s ^ b - s ^ b * y = M₂₁ * (s ^ a - s) + M₂₂ * (s ^ b - s)) {t : D}
@@ -420,6 +441,7 @@ private lemma three_pow_eq_zero_of_linear_comb (E : Subfield D) [IsMulCommutativ
     rw [hts.mul_pow b]; noncomm_ring
   rw [hDb (t * u₀ ^ r) (E.mul_mem ht hsE), hts.mul_pow a, hts.mul_pow b, hDb (u₀ ^ r) hsE] at hder
   linear_combination (norm := noncomm_ring) hder
+
 private lemma commutator_pow_eq_zero_of_linear_comb (E : Subfield D) [IsMulCommutative E] {a b : ℕ}
     (ha : 2 ≤ a) (hab : a < b) {u₀ y M₁₁ M₁₂ M₂₁ M₂₂ : D} (hu₀E : u₀ ∈ E) (hu₀0 : u₀ ≠ 0)
     (hu₀_ord : ∀ k : ℕ, 1 ≤ k → u₀ ^ k ≠ 1)
@@ -487,6 +509,7 @@ private lemma commutator_pow_eq_zero_of_linear_comb (E : Subfield D) [IsMulCommu
     (m₁ := 0) (c₁ := 0) (by omega) ha_aa fun r ↦ by
       have hr := hthree1 r; rw [hM12, neg_zero, zero_mul, add_zero] at hr; simpa using hr
   simp [hDb u₀ hu₀E, hM21, (by rwa [hM12, zero_add] at hM12_22 : M₂₂ = 0)]
+
 /-- For commutative $E \le D$, $1 \le a < b$, and $u_0 \in E \setminus \{0\}$ ($u_0^k \ne 1$ for
 $k \ge 1$), $(y + t)^a + (y + t)^b = y^a + y^b + t^a + t^b$ on $E$ gives $y u_0^b - u_0^b y = 0$. -/
 lemma commutator_pow_eq_zero_of_add_pow_eq (E : Subfield D) [IsMulCommutative E] {a b : ℕ}
@@ -516,6 +539,7 @@ lemma commutator_pow_eq_zero_of_add_pow_eq (E : Subfield D) [IsMulCommutative E]
       (by linear_combination (norm := noncomm_ring) hdef u₀ hu₀E s hs)
       (by linear_combination (norm := noncomm_ring) hdef u₂ hu₂E s hs)
     exact commutator_pow_eq_zero_of_linear_comb E ha_gt hab hu₀E hu₀0 hu₀_ord hDa hDb hdef
+
 /-- Construct a ring endomorphism $D \to+* D$ from a multiplicative map $\varphi : D \to D$ with
 $\varphi(0) = 0$ fixing $Z(D)$ pointwise such that $z h(z) = h(z) \varphi(z)$ for an additive map
 $h : D \to+ D$ satisfying $h(1) = 0$ and $z \notin Z(D) \implies h(z) \ne 0$. -/
@@ -534,17 +558,20 @@ def ringHomOfSelfMulAndCenter (h : D →+ D) (h1 : h 1 = 0)
     have hxy : x + y = (x * y⁻¹ + 1) * y := by rw [add_mul, one_mul, inv_mul_cancel_right₀ hy]
     rw [hxy, hmul, hadd_one, add_mul, one_mul, hmul, mul_assoc, ← hmul y⁻¹ y, inv_mul_cancel₀ hy,
       hZ 1 (Subring.center D).one_mem, mul_one]
+
 /-- Underlying function unfolding for `DivisionRing.ringHomOfSelfMulAndCenter`. -/
 lemma ringHomOfSelfMulAndCenter_def (h : D →+ D) (h1 : h 1 = 0)
     (hker : ∀ {z : D}, z ∉ Subring.center D → h z ≠ 0) (φ : D → D) (hφ0 : φ 0 = 0)
     (hself : ∀ z : D, z * h z = h z * φ z) (hZ : ∀ z ∈ Subring.center D, φ z = z)
     (hmul : ∀ a b : D, φ (a * b) = φ a * φ b) :
     ⇑(ringHomOfSelfMulAndCenter h h1 hker φ hφ0 hself hZ hmul) = φ := rfl
+
 /-- Evaluating `DivisionRing.ringHomOfSelfMulAndCenter` at $z \in D$ recovers $\varphi(z)$. -/
 @[simp, defeq, grind =] lemma ringHomOfSelfMulAndCenter_apply (h : D →+ D) (h1 : h 1 = 0) (hker : ∀
     {z : D}, z ∉ Subring.center D → h z ≠ 0) (φ : D → D) (hφ0 : φ 0 = 0) (hself : ∀ z : D, z * h z =
     h z * φ z) (hZ : ∀ z ∈ Subring.center D, φ z = z) (hmul : ∀ a b : D, φ (a * b) = φ a * φ b) (z :
     D) : ringHomOfSelfMulAndCenter h h1 hker φ hφ0 hself hZ hmul z = φ z := rfl
+
 /-- **Twisted Brešar dichotomy**: if $h : D \to+ D$ and $\sigma : D \to+* D$ on a division ring $D$
 satisfy $z h(z) = h(z) \sigma(z)$ for all $z \in D$ and $\sigma$ fixes $Z(D)$ pointwise, then either
 $x h(y) = h(y) \sigma(x)$ for all $x, y \in D$, or $\sigma(z) = c_1 z c_1^{-1}$ for some $c_1 \ne 0$
@@ -594,6 +621,7 @@ lemma exists_commute_self_mul_of_mul_apply_eq_apply_mul (h : D →+ D) (σ : D �
   rw [Commute, SemiconjBy]; have hmul := congrArg (· * c₁) (hself z)
   rw [hσ_inner z, mul_assoc (h z) (c₁ * z * c₁⁻¹) c₁, mul_assoc (c₁ * z) c₁⁻¹ c₁, inv_mul_cancel₀
     hc₁0, mul_one] at hmul; linear_combination (norm := noncomm_ring) -hmul
+
 private lemma eq_zero_of_apply_eq_zero_on_centralizer (p : ℕ) [CharP D p] [Fact p.Prime]
     (h2 : (2 : D) ≠ 0) {i k : ℕ} (hik : i < k) {u₀ : D} (hu₀0 : u₀ ≠ 0)
     (hu₀_ord : ∀ m : ℕ, 1 ≤ m → u₀ ^ m ≠ 1) (hu₀Z : u₀ ^ p ^ k ∉ Subring.center D)
@@ -634,6 +662,7 @@ private lemma eq_zero_of_apply_eq_zero_on_centralizer (p : ℕ) [CharP D p] [Fac
   · linear_combination (norm := noncomm_ring)
       hcomm_y (y₀ + z) (by rwa [map_add, hz, add_zero]) - hcomm_y y₀ hy₀
   · exact hcomm_y z hz
+
 private lemma exists_ringHom_mul_apply_eq_of_normalized (p : ℕ) [CharP D p] [Fact p.Prime]
     (h2 : (2 : D) ≠ 0) {i k : ℕ} (hik : i < k) {u₀ : D} (hu₀0 : u₀ ≠ 0)
     (hu₀_ord : ∀ m : ℕ, 1 ≤ m → u₀ ^ m ≠ 1) (hu₀Z : u₀ ^ p ^ k ∉ Subring.center D)
@@ -701,6 +730,7 @@ private lemma exists_ringHom_mul_apply_eq_of_normalized (p : ℕ) [CharP D p] [F
       ← mul_assoc, inv_mul_cancel₀ hc₀, one_mul, inv_inv]
   exact ⟨ringHomOfSelfMulAndCenter h₀ (by simpa using h₀_E 1 E.one_mem) hz_ker (fun z ↦ (r z)⁻¹)
     (by simp [r]) hself_fn hZ_fn hmul_fn, hself_fn, hZ_fn, hru₀⟩
+
 private lemma eq_zero_of_add_mul_pow_sub_pow_mem_center [Finite (Subring.center D)] {u₀ α q : D}
     (hu₀0 : u₀ ≠ 0) (hu₀_ord : ∀ m : ℕ, 1 ≤ m → u₀ ^ m ≠ 1) {a b : ℕ} (hb2 : 2 ≤ b) (hab : a < b)
     (hmem : ∀ r : ℕ, α * u₀ ^ r + q * ((u₀ ^ r) ^ b - (u₀ ^ r) ^ a) ∈ Subring.center D) :
@@ -717,6 +747,7 @@ private lemma eq_zero_of_add_mul_pow_sub_pow_mem_center [Finite (Subring.center 
   have hb1 : b ≠ 1 := by omega
   simpa [d, hb1, hab.ne'] using
     eq_zero_of_sum_mul_pow_mem_center_of_forall_pow_ne_one hu₀0 hu₀_ord hd (by omega) b.lt_succ_self
+
 private lemma eq_zero_of_pow_char_pow_add_lt_of_finite_center (p : ℕ) [CharP D p] [Fact p.Prime]
     [Finite (Subring.center D)] (h2 : (2 : D) ≠ 0) (hD : ¬ IsMulCommutative D) {i k : ℕ}
     (hik : i < k) {h : D →+ D} (hh : ∀ x : D, x ≠ 0 → h x + x ^ (p ^ i + p ^ k) * h x⁻¹ = 0) :
@@ -797,6 +828,7 @@ private lemma eq_zero_of_pow_char_pow_add_lt_of_finite_center (p : ℕ) [CharP D
       rwa [show 1 * u₀ ^ r + -(c * c₁) * ((u₀ ^ r) ^ p ^ k - (u₀ ^ r) ^ p ^ i) =
         u₀ ^ r - c * (((u₀ ^ r) ^ p ^ k - (u₀ ^ r) ^ p ^ i) * c₁) by
           linear_combination (norm := noncomm_ring) -c * (hc₁_pow r).eq]
+
 /-- On noncommutative $D$ of prime characteristic $p$ ($(2 : D) \ne 0$), for $i < k$, any
 $h : D \to+ D$ with $h(x) + x^{p^i + p^k} h(x^{-1}) = 0$ ($x \ne 0$) satisfies $h = 0$. -/
 theorem eq_zero_of_pow_char_pow_add_lt_of_add_pow_mul_inv_of_two_ne_zero (p : ℕ) [CharP D p]
@@ -825,6 +857,7 @@ theorem eq_zero_of_pow_char_pow_add_lt_of_add_pow_mul_inv_of_two_ne_zero (p : �
     have hxy := hprop (x + y); rw [map_add] at hxy
     linear_combination (norm := noncomm_ring) hxy - hprop x - hprop y
   ext x; exact (mul_eq_zero.mp (by simpa [hz₀_apply] using hprop x)).resolve_left hz₀_ne
+
 /-- On noncommutative $D$ of prime characteristic $p$ ($(2 : D) \ne 0$), for even $n \ge 4$, any
 $f : D \to+ D$ with $f(x) = x^n f(x^{-1})$ ($x \ne 0$) satisfies $f = 0$. -/
 theorem eq_zero_of_even_of_apply_eq_pow_mul_self_inv_of_two_ne_zero (p : ℕ) [CharP D p]
@@ -839,6 +872,7 @@ theorem eq_zero_of_even_of_apply_eq_pow_mul_self_inv_of_two_ne_zero (p : ℕ) [C
         fun x hx ↦ by rw [add_comm (p ^ k) (p ^ i)]; exact hf x hx
   · exact eq_zero_of_not_pow_add_pow_of_apply_eq_pow_mul_self_inv_of_two_ne_zero p h2 hD heven hn4
       hex hf
+
 /-- On noncommutative $D$ of prime characteristic $p$ ($(2 : D) \ne 0$), for even $n \ge 4$, any
 $h : D \to+ D$ with $h(x) + x^n h(x^{-1}) = 0$ ($x \ne 0$) satisfies $h = 0$. -/
 theorem eq_zero_of_even_of_add_pow_mul_inv_of_two_ne_zero (p : ℕ) [CharP D p] [Fact p.Prime]
@@ -851,6 +885,7 @@ theorem eq_zero_of_even_of_add_pow_mul_inv_of_two_ne_zero (p : ℕ) [CharP D p] 
     · exact eq_zero_of_pow_char_pow_add_lt_of_add_pow_mul_inv_of_two_ne_zero p h2 hD hki
         fun x hx ↦ by rw [add_comm (p ^ k) (p ^ i)]; exact hh x hx
   · exact eq_zero_of_not_pow_add_pow_of_add_pow_mul_inv_of_two_ne_zero p h2 hD heven hn4 hex hh
+
 /-- On noncommutative $D$ with $(2 : D) \ne 0$, for any $n \in \mathbb{N}$, every $h : D \to+ D$
 satisfying $h(x) + x^n h(x^{-1}) = 0$ ($x \ne 0$) satisfies $h = 0$. -/
 theorem eq_zero_of_two_ne_zero_of_add_pow_mul_inv (h2 : (2 : D) ≠ 0) (hD : ¬ IsMulCommutative D)
@@ -866,6 +901,7 @@ theorem eq_zero_of_two_ne_zero_of_add_pow_mul_inv (h2 : (2 : D) ≠ 0) (hD : ¬ 
         · have : Fact p.Prime := ⟨hp⟩
           exact eq_zero_of_even_of_add_pow_mul_inv_of_two_ne_zero p h2 hD heven hn4 hh
   · exact eq_zero_of_odd_of_add_pow_mul_inv h2 hodd hh
+
 /-- On a noncommutative division ring $D$ with $(2 : D) \ne 0$, for any $n \ne 2$, every additive
 map $f : D \to+ D$ satisfying $f(x) = x^n f(x^{-1})$ for all $x \ne 0$ vanishes identically. -/
 theorem eq_zero_of_two_ne_zero_of_apply_eq_pow_mul_self_inv (h2 : (2 : D) ≠ 0)
@@ -880,6 +916,7 @@ theorem eq_zero_of_two_ne_zero_of_apply_eq_pow_mul_self_inv (h2 : (2 : D) ≠ 0)
       · have : Fact p.Prime := ⟨hp⟩
         exact eq_zero_of_even_of_apply_eq_pow_mul_self_inv_of_two_ne_zero p h2 hD heven hn4 hf
   · exact eq_zero_of_odd_of_apply_eq_pow_mul_inv h2 hodd hf
+
 /-- On noncommutative $D$ with $(2 : D) \ne 0$, for any $n \in \mathbb{N}$, every $f : D \to+ D$
 satisfying $f(x) = x^n f(x^{-1})$ ($x \ne 0$) satisfies $f(x) = x f(1)$ for all $x \in D$. -/
 theorem apply_eq_mul_apply_one_of_two_ne_zero_of_apply_eq_pow_mul_self_inv (h2 : (2 : D) ≠ 0)
@@ -888,12 +925,14 @@ theorem apply_eq_mul_apply_one_of_two_ne_zero_of_apply_eq_pow_mul_self_inv (h2 :
   rcases eq_or_ne n 2 with rfl | hn2
   · exact apply_eq_mul_apply_one_of_apply_eq_sq_mul_self_inv h2 hf x
   · rw [eq_zero_of_two_ne_zero_of_apply_eq_pow_mul_self_inv h2 hD hn2 hf]; simp
+
 /-- On noncommutative $D$ with $(2 : D) \ne 0$, for any $n \in \mathbb{N}$, any $f, g : D \to+ D$
 satisfying $f(x) = x^n g(x^{-1})$ ($x \ne 0$) satisfy $f = g$. -/
 theorem eq_of_two_ne_zero_of_apply_eq_pow_mul_inv (h2 : (2 : D) ≠ 0) (hD : ¬ IsMulCommutative D)
     {n : ℕ} {f g : D →+ D} (hfg : ∀ x : D, x ≠ 0 → f x = x ^ n * g x⁻¹) : f = g :=
   sub_eq_zero.mp (eq_zero_of_two_ne_zero_of_add_pow_mul_inv h2 hD fun _ hx ↦
     sub_apply_add_pow_mul_inv_eq_zero hfg hx)
+
 /-- On a noncommutative division ring $D$ with $(2 : D) \ne 0$, if $n \ne 2$ and $f, g : D \to+ D$
 satisfy $f(x) = x^n g(x^{-1})$ for all $x \ne 0$, then $f = 0$. -/
 theorem eq_zero_of_two_ne_zero_of_apply_eq_pow_mul_inv_left (h2 : (2 : D) ≠ 0)
@@ -901,6 +940,7 @@ theorem eq_zero_of_two_ne_zero_of_apply_eq_pow_mul_inv_left (h2 : (2 : D) ≠ 0)
     (hfg : ∀ x : D, x ≠ 0 → f x = x ^ n * g x⁻¹) : f = 0 :=
   eq_zero_of_two_ne_zero_of_apply_eq_pow_mul_self_inv h2 hD hn fun x hx ↦
     (eq_of_two_ne_zero_of_apply_eq_pow_mul_inv h2 hD hfg).symm ▸ hfg x hx
+
 /-- On a noncommutative division ring $D$ with $(2 : D) \ne 0$, if $n \ne 2$ and $f, g : D \to+ D$
 satisfy $f(x) = x^n g(x^{-1})$ for all $x \ne 0$, then $g = 0$. -/
 theorem eq_zero_of_two_ne_zero_of_apply_eq_pow_mul_inv_right (h2 : (2 : D) ≠ 0)
@@ -908,6 +948,7 @@ theorem eq_zero_of_two_ne_zero_of_apply_eq_pow_mul_inv_right (h2 : (2 : D) ≠ 0
     (hfg : ∀ x : D, x ≠ 0 → f x = x ^ n * g x⁻¹) : g = 0 :=
   (eq_of_two_ne_zero_of_apply_eq_pow_mul_inv h2 hD hfg).symm.trans
     (eq_zero_of_two_ne_zero_of_apply_eq_pow_mul_inv_left h2 hD hn hfg)
+
 /-- On noncommutative $D$ with $(2 : D) \ne 0$, for any $n \in \mathbb{N}$, $f(x) = x^n g(x^{-1})$
 ($x \ne 0$) for $f, g : D \to+ D$ implies $f(x) = x f(1)$ for all $x \in D$. -/
 theorem apply_eq_mul_apply_one_of_two_ne_zero_of_apply_eq_pow_mul_inv_left (h2 : (2 : D) ≠ 0)
@@ -915,6 +956,7 @@ theorem apply_eq_mul_apply_one_of_two_ne_zero_of_apply_eq_pow_mul_inv_left (h2 :
     (hfg : ∀ x : D, x ≠ 0 → f x = x ^ n * g x⁻¹) (x : D) : f x = x * f 1 :=
   apply_eq_mul_apply_one_of_two_ne_zero_of_apply_eq_pow_mul_self_inv h2 hD
     (fun y hy ↦ (eq_of_two_ne_zero_of_apply_eq_pow_mul_inv h2 hD hfg).symm ▸ hfg y hy) x
+
 /-- On noncommutative $D$ with $(2 : D) \ne 0$, for any $n \in \mathbb{N}$, $f(x) = x^n g(x^{-1})$
 ($x \ne 0$) for $f, g : D \to+ D$ implies $g(x) = x g(1)$ for all $x \in D$. -/
 theorem apply_eq_mul_apply_one_of_two_ne_zero_of_apply_eq_pow_mul_inv_right (h2 : (2 : D) ≠ 0)
@@ -936,16 +978,20 @@ theorem quaternion_eq_zero_of_apply_eq_pow_mul_inv_of_ne_two {n : ℕ} (hn : n �
     (fun h0 ↦ (by norm_num : (1 : ℝ) + 1 ≠ 0)
       (by simpa [← one_add_one_eq_two] using congrArg (·.re) h0))
     (not_isMulCommutative_quaternion (by norm_num : (2 : ℝ) ≠ 0)) hn hfg
+
 /-- The Frobenius-difference additive endomorphism $x \mapsto x^3 - x$ on $\mathbb{F}_3(X)$. -/
 noncomputable def ratFuncZModThreeSkewAddHom : RatFunc (ZMod 3) →+ RatFunc (ZMod 3) :=
   (frobenius (RatFunc (ZMod 3)) 3).toAddMonoidHom - AddMonoidHom.id (RatFunc (ZMod 3))
+
 /-- Definitional unfolding of `DivisionRing.ratFuncZModThreeSkewAddHom`. -/
 lemma ratFuncZModThreeSkewAddHom_def :
     ratFuncZModThreeSkewAddHom = (frobenius (RatFunc (ZMod 3)) 3).toAddMonoidHom -
       AddMonoidHom.id (RatFunc (ZMod 3)) := rfl
+
 /-- Evaluating `DivisionRing.ratFuncZModThreeSkewAddHom` at $x$ yields $x^3 - x$. -/
 @[simp, defeq, grind =] lemma ratFuncZModThreeSkewAddHom_apply (x : RatFunc (ZMod 3)) :
     ratFuncZModThreeSkewAddHom x = x ^ 3 - x := rfl
+
 /-- On $\mathbb{F}_3(X)$, `DivisionRing.ratFuncZModThreeSkewAddHom` satisfies
 $h(x) + x^4 h(x^{-1}) = 0$ for every nonzero $x \in \mathbb{F}_3(X)$. -/
 theorem ratFuncZModThreeSkewAddHom_add_pow_four_mul_inv {x : RatFunc (ZMod 3)} (hx : x ≠ 0) :
@@ -955,6 +1001,7 @@ theorem ratFuncZModThreeSkewAddHom_add_pow_four_mul_inv {x : RatFunc (ZMod 3)} (
       rw [(by ring : x ^ 4 = x * x ^ 3), mul_assoc, mul_inv_cancel₀ (pow_ne_zero 3 hx), mul_one],
     show x ^ 4 * x⁻¹ = x ^ 3 by
       rw [(by ring : x ^ 4 = x ^ 3 * x), mul_assoc, mul_inv_cancel₀ hx, mul_one]]; abel
+
 /-- On $\mathbb{F}_3(X)$, `DivisionRing.ratFuncZModThreeSkewAddHom` is nonzero. -/
 theorem ratFuncZModThreeSkewAddHom_ne_zero : ratFuncZModThreeSkewAddHom ≠ 0 := by
   intro h; have hX := DFunLike.congr_fun h (algebraMap (ZMod 3)[X] (RatFunc (ZMod 3)) Polynomial.X)

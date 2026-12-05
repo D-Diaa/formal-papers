@@ -52,36 +52,48 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
 
 private def mkCone {p : M × ℝ} (u : TangentSpace I p.1) (t : ℝ) :
     TangentSpace (I.prod 𝓘(ℝ)) p := (u, t)
+
 private def horizLift (X : Π x : M, TangentSpace I x) :
     Π p : M × ℝ, TangentSpace (I.prod 𝓘(ℝ)) p :=
   prodVectorField X (0 : Π y : ℝ, TangentSpace 𝓘(ℝ) y)
+
 private def oneVecR : Π y : ℝ, TangentSpace 𝓘(ℝ) y := fun _ ↦ (1 : ℝ)
+
 private def vertLift : Π p : M × ℝ, TangentSpace (I.prod 𝓘(ℝ)) p :=
   prodVectorField (0 : Π x : M, TangentSpace I x) oneVecR
 
 private theorem mkCone_add {p : M × ℝ} (u₁ u₂ : TangentSpace I p.1) (t₁ t₂ : ℝ) :
     mkCone (I := I) (p := p) u₁ t₁ + mkCone u₂ t₂ = mkCone (u₁ + u₂) (t₁ + t₂) := rfl
+
 private theorem mkCone_sub {p : M × ℝ} (u₁ u₂ : TangentSpace I p.1) (t₁ t₂ : ℝ) :
     mkCone (I := I) (p := p) u₁ t₁ - mkCone u₂ t₂ = mkCone (u₁ - u₂) (t₁ - t₂) := rfl
+
 private theorem mkCone_neg {p : M × ℝ} (u : TangentSpace I p.1) (t : ℝ) :
     -mkCone (I := I) (p := p) u t = mkCone (-u) (-t) := rfl
+
 private theorem mkCone_smul {p : M × ℝ} (c : ℝ) (u : TangentSpace I p.1) (t : ℝ) :
     c • mkCone (I := I) (p := p) u t = mkCone (c • u) (c * t) := rfl
+
 private theorem mkCone_zero {p : M × ℝ} : mkCone (I := I) (p := p) 0 0 = 0 := rfl
+
 private theorem horizLift_eq_mkCone (X : Π x : M, TangentSpace I x) (p : M × ℝ) :
     horizLift X p = mkCone (X p.1) 0 :=
   Prod.ext (prodVectorField_fst _ _ p) (prodVectorField_snd _ _ p)
+
 private theorem vertLift_eq_mkCone (p : M × ℝ) : vertLift (I := I) (M := M) p = mkCone 0 1 :=
   Prod.ext (prodVectorField_fst _ _ p) (prodVectorField_snd _ _ p)
+
 private theorem mlieBracket_vertLift_self (p : M × ℝ) :
     mlieBracket (I.prod 𝓘(ℝ)) (vertLift (I := I) (M := M)) vertLift p = 0 := by
   have hs := mlieBracket_swap_apply (I := I.prod 𝓘(ℝ)) (V := vertLift (I := I) (M := M))
     (W := vertLift) (x := p)
   linear_combination (norm := module) (2⁻¹ : ℝ) • hs
+
 private theorem mvfderiv_comp_fst_vertLift (g : M → ℝ) (p : M × ℝ) :
     mvfderiv (I.prod 𝓘(ℝ)) (fun q : M × ℝ ↦ g q.1) p (vertLift p) = 0 := by
   change mvfderiv (I.prod 𝓘(ℝ)) (g ∘ Prod.fst) p (vertLift p) = 0
   rw [TauCeti.mvfderiv_comp_fst_apply, vertLift_eq_mkCone]; exact map_zero (mvfderiv I g p.1)
+
 private theorem mvfderiv_comp_fst_horizLift (g : M → ℝ) (W : Π x : M, TangentSpace I x)
     (p : M × ℝ) : mvfderiv (I.prod 𝓘(ℝ)) (fun q : M × ℝ ↦ g q.1) p (horizLift W p) =
       mvfderiv I g p.1 (W p.1) := by
@@ -94,23 +106,29 @@ variable [IsManifold I ∞ M]
 private theorem contMDiff_horizLift {X : Π x : M, TangentSpace I x} (hX : CMDiff ∞ (T% X)) :
     CMDiff ∞ (T% (horizLift X)) :=
   contMDiff_prodVectorField hX (contMDiff_zeroSection ℝ (TangentSpace 𝓘(ℝ)))
+
 private theorem contMDiff_vertLift : CMDiff ∞ (T% (vertLift (I := I) (M := M))) :=
   contMDiff_prodVectorField (contMDiff_zeroSection ℝ (TangentSpace I))
     ((contMDiff_vectorSpace_iff_contDiff (𝕜 := ℝ) (n := ∞) (V := oneVecR)).2 contDiff_const)
+
 private theorem mdiffAt_zero_R (t : ℝ) : MDiffAt (T% (0 : Π y : ℝ, TangentSpace 𝓘(ℝ) y)) t :=
   (contMDiff_zeroSection ℝ (TangentSpace 𝓘(ℝ))).mdifferentiableAt one_ne_zero
+
 private theorem mdiffAt_one_R (t : ℝ) : MDiffAt (T% oneVecR) t :=
   ((contMDiff_vectorSpace_iff_contDiff (𝕜 := ℝ) (n := ∞) (V := oneVecR)).2
     contDiff_const).contMDiffAt.mdifferentiableAt (by simp)
+
 private theorem mlieBracket_horizLift_vertLift [CompleteSpace E] {W : Π x : M, TangentSpace I x}
     {p : M × ℝ} (hW : MDiffAt (T% W) p.1) :
     mlieBracket (I.prod 𝓘(ℝ)) (horizLift W) vertLift p = 0 := by
   have : IsManifold I (minSmoothness ℝ 2) M := .of_le (n := ∞) (by simp)
   exact mlieBracket_prodVectorField_horizontal_vertical hW (mdiffAt_one_R p.2)
+
 private theorem mlieBracket_vertLift_horizLift [CompleteSpace E] {W : Π x : M, TangentSpace I x}
     {p : M × ℝ} (hW : MDiffAt (T% W) p.1) :
     mlieBracket (I.prod 𝓘(ℝ)) vertLift (horizLift W) p = 0 := by
   rw [mlieBracket_swap_apply, mlieBracket_horizLift_vertLift hW, neg_zero]
+
 private theorem mlieBracket_horizLift_horizLift [CompleteSpace E]
     {V W : Π x : M, TangentSpace I x} {p : M × ℝ} (hV : MDiffAt (T% V) p.1)
     (hW : MDiffAt (T% W) p.1) : mlieBracket (I.prod 𝓘(ℝ)) (horizLift V) (horizLift W) p =
@@ -424,9 +442,11 @@ private def coneEndoLin (S : AlmostContactMetricStructure I M) (p : M × ℝ) :
   toFun v := S.coneEndo p v
   map_add' v w := (S.coneEndo p).map_add v w
   map_smul' c v := (S.coneEndo p).map_smul c v
+
 private theorem coneEndoLin_sq (S : AlmostContactMetricStructure I M) (p : M × ℝ)
     (v : TangentSpace (I.prod 𝓘(ℝ)) p) : S.coneEndoLin p (S.coneEndoLin p v) = -v :=
   S.coneEndo_sq p v
+
 private theorem coneNijenhuis_eq_coneEndoLin (S : AlmostContactMetricStructure I M)
     (U V : Π p : M × ℝ, TangentSpace (I.prod 𝓘(ℝ)) p) (p : M × ℝ) :
     S.coneNijenhuis U V p =
@@ -435,9 +455,11 @@ private theorem coneNijenhuis_eq_coneEndoLin (S : AlmostContactMetricStructure I
         S.coneEndoLin p (mlieBracket (I.prod 𝓘(ℝ)) (fun q ↦ S.coneEndoLin q (U q)) V p) -
         S.coneEndoLin p (mlieBracket (I.prod 𝓘(ℝ)) U (fun q ↦ S.coneEndoLin q (V q)) p) +
         S.coneEndoLin p (S.coneEndoLin p (mlieBracket (I.prod 𝓘(ℝ)) U V p)) := rfl
+
 private theorem coneEndoLin_mkCone (S : AlmostContactMetricStructure I M) {p : M × ℝ}
     (u : TangentSpace I p.1) (t : ℝ) :
     S.coneEndoLin p (mkCone u t) = mkCone (S.φ p.1 u - t • S.ξ p.1) (S.η p.1 u) := rfl
+
 private theorem coneEndoLin_horizLift (S : AlmostContactMetricStructure I M)
     (X : Π x : M, TangentSpace I x) :
     (fun q ↦ S.coneEndoLin q (horizLift X q)) =
@@ -447,11 +469,13 @@ private theorem coneEndoLin_horizLift (S : AlmostContactMetricStructure I M)
     horizLift (fun y ↦ S.φ y (X y)) q + S.η q.1 (X q.1) • vertLift q
   simp only [horizLift_eq_mkCone, vertLift_eq_mkCone, S.coneEndoLin_mkCone, mkCone_smul,
     mkCone_add, zero_smul, sub_zero, smul_zero, add_zero, zero_add, mul_one]
+
 private theorem coneEndoLin_vertLift (S : AlmostContactMetricStructure I M) :
     (fun q ↦ S.coneEndoLin q (vertLift q)) = -horizLift S.ξ := by
   funext q; change S.coneEndoLin q (vertLift q) = -horizLift S.ξ q
   simp only [vertLift_eq_mkCone, horizLift_eq_mkCone, S.coneEndoLin_mkCone, mkCone_neg, map_zero,
     one_smul, zero_sub, neg_zero]
+
 private theorem coneNijenhuis_swap (S : AlmostContactMetricStructure I M)
     (U V : Π p : M × ℝ, TangentSpace (I.prod 𝓘(ℝ)) p) (p : M × ℝ) :
     S.coneNijenhuis U V p = -S.coneNijenhuis V U p := by
@@ -460,6 +484,7 @@ private theorem coneNijenhuis_swap (S : AlmostContactMetricStructure I M)
     mlieBracket_swap_apply (V := fun q ↦ S.coneEndoLin q (U q)) (W := V),
     mlieBracket_swap_apply (V := U) (W := fun q ↦ S.coneEndoLin q (V q)),
     mlieBracket_swap_apply (V := U) (W := V)]; simp only [map_neg]; abel
+
 private theorem coneNijenhuis_congr_nhds (S : AlmostContactMetricStructure I M)
     {U₁ U₂ V₁ V₂ : Π p : M × ℝ, TangentSpace (I.prod 𝓘(ℝ)) p} {p : M × ℝ}
     (hU : U₁ =ᶠ[𝓝 p] U₂) (hV : V₁ =ᶠ[𝓝 p] V₂) :

@@ -52,11 +52,13 @@ variable {k G : Type u} [CommRing k] [Group G] (A : Rep.{u} k G) (N : Subgroup G
   refine (cancel_epi (conjCoinvariantsMk A N 1)).1 ?_
   rw [conjCoinvariantsMk_comp_coresFromConjCoinvariants_assoc, Limits.comp_zero, coinf_def]
   exact (H1CoresCoinf A N).zero
+
 /-- Right short complex `H₁(N, A)_{G ⧸ N} ⟶ H₁(G, A) ⟶ H₁(G ⧸ N, A_N)` of the five-term
 sequence. -/
 @[expose, simps] def fiveTermH1ShortComplex : ShortComplex (ModuleCat.{u} k) :=
   ShortComplex.mk (coresFromConjCoinvariants A N 1) (coinf A N 1)
     (coresFromConjCoinvariants_comp_coinf_one A N)
+
 /-- Exactness of the five-term sequence at `H₁(G, A)` (`range = ker`). -/
 theorem range_coresFromConjCoinvariants_eq_ker_coinf_one :
     LinearMap.range (coresFromConjCoinvariants A N 1).hom = LinearMap.ker (coinf A N 1).hom := by
@@ -71,10 +73,12 @@ theorem range_coresFromConjCoinvariants_eq_ker_coinf_one :
   obtain ⟨z, hzq⟩ : ∃ z, (conjCoinvariantsMk A N 1).hom z = q := by
     rw [conjCoinvariantsMk_def]; exact Coinvariants.mk_surjective (quotientHomologyRep A N 1).ρ q
   exact ⟨z, (coresFromConjCoinvariants_mk A N 1 z).symm.trans ((congrArg _ hzq).trans hqx)⟩
+
 /-- Categorical exactness of `fiveTermH1ShortComplex` at `H₁(G, A)`. -/
 theorem fiveTermH1ShortComplex_exact : (fiveTermH1ShortComplex A N).Exact :=
   (ShortComplex.moduleCat_exact_iff_range_eq_ker _).2
     (range_coresFromConjCoinvariants_eq_ker_coinf_one A N)
+
 private theorem coinf_two_comp_transgressionUpperIso :
     coinf A N 2 ≫ (transgressionUpperIso A N).hom =
       (dimensionShiftDownIso A 0).hom ≫ coinf (Rep.dimensionShiftDown A) N 1 ≫
@@ -110,6 +114,7 @@ private theorem coinf_two_comp_transgressionUpperIso :
       (map_comp (QuotientGroup.mk' N) (MonoidHom.id (G ⧸ N)) mk1 proj 1)
   rw [coinf_def, transgressionUpperIso_hom, dimensionShiftDownIso_hom]
   exact hnat.trans (congrArg (δ hSG 2 1 rfl ≫ ·) hmap)
+
 private theorem coinvariantConnectingHom_coinvariants_comp :
     (Rep.coinvariantsFunctor k (G ⧸ N)).map (coinvariantConnectingHom A N) ≫
         ModuleCat.ofHom (Rep.quotientCoinvariantsEquiv (Rep.dimensionShiftDown A) N).toLinearMap =
@@ -152,6 +157,7 @@ private theorem coinvariantConnectingHom_coinvariants_comp :
     rw [coresFromConjCoinvariants_mk]
   exact hLHS.trans ((congr(($hH0).hom ((δ hSN 1 0 rfl).hom z))).symm.trans
     ((congrArg ((H0Iso (Rep.dimensionShiftDown A)).hom).hom (congr(($hδ).hom z))).trans hRHS.symm))
+
 /-- Exactness of the five-term sequence at `H₂(G ⧸ N, A_N)` (`range = ker`). -/
 theorem range_coinf_two_eq_ker_transgression :
     LinearMap.range (coinf A N 2).hom = LinearMap.ker (transgression A N).hom := by
@@ -179,18 +185,22 @@ theorem range_coinf_two_eq_ker_transgression :
       rw [show (dimensionShiftDownIso A 0).hom (dIso.symm u) = u from dIso.apply_symm_apply u]
       exact hv⟩
   exact hmem.trans ((SetLike.ext_iff.1 hex (uIso x)).trans hker.symm)
+
 /-- Degree-`2` coinflation `coinf A N 2` followed by `transgression A N` is zero. -/
 @[reassoc (attr := simp)] theorem coinf_two_comp_transgression :
     coinf A N 2 ≫ transgression A N = 0 := by
   ext w; have hw : (coinf A N 2).hom w ∈ LinearMap.range (coinf A N 2).hom := ⟨w, rfl⟩
   rwa [range_coinf_two_eq_ker_transgression] at hw
+
 /-- Left short complex `H₂(G, A) ⟶ H₂(G ⧸ N, A_N) ⟶ H₁(N, A)_{G ⧸ N}` of the five-term
 sequence. -/
 @[expose, simps] def fiveTermH2QuotientShortComplex : ShortComplex (ModuleCat.{u} k) :=
   ShortComplex.mk (coinf A N 2) (transgression A N) (coinf_two_comp_transgression A N)
+
 /-- Categorical exactness of `fiveTermH2QuotientShortComplex` at `H₂(G ⧸ N, A_N)`. -/
 theorem fiveTermH2QuotientShortComplex_exact : (fiveTermH2QuotientShortComplex A N).Exact :=
   (ShortComplex.moduleCat_exact_iff_range_eq_ker _).2 (range_coinf_two_eq_ker_transgression A N)
+
 /-- Exactness of the five-term sequence at `H₁(N, A)_{G ⧸ N}` (`range = ker`). -/
 theorem range_transgression_eq_ker_coresFromConjCoinvariants :
     LinearMap.range (transgression A N).hom =
@@ -221,16 +231,19 @@ theorem range_transgression_eq_ker_coresFromConjCoinvariants :
   change ((δ hSG 1 0 rfl ≫ (H0Iso (Rep.dimensionShiftDown A)).hom).hom)
       ((coresFromConjCoinvariants A N 1).hom y) = 0 ↔ (coresFromConjCoinvariants A N 1).hom y = 0
   exact ⟨fun hy ↦ hinj (hy.trans (map_zero _).symm), fun hy ↦ by rw [hy, map_zero]⟩
+
 /-- `transgression A N` followed by `coresFromConjCoinvariants A N 1` is zero. -/
 @[reassoc (attr := simp)] theorem transgression_comp_coresFromConjCoinvariants :
     transgression A N ≫ coresFromConjCoinvariants A N 1 = 0 := by
   ext x; have hx : (transgression A N).hom x ∈ LinearMap.range (transgression A N).hom := ⟨x, rfl⟩
   rwa [range_transgression_eq_ker_coresFromConjCoinvariants] at hx
+
 /-- Middle short complex `H₂(G ⧸ N, A_N) ⟶ H₁(N, A)_{G ⧸ N} ⟶ H₁(G, A)` of the five-term
 sequence. -/
 @[expose, simps] def fiveTermConjCoinvariantsShortComplex : ShortComplex (ModuleCat.{u} k) :=
   ShortComplex.mk (transgression A N) (coresFromConjCoinvariants A N 1)
     (transgression_comp_coresFromConjCoinvariants A N)
+
 /-- Categorical exactness of `fiveTermConjCoinvariantsShortComplex` at `H₁(N, A)_{G ⧸ N}`. -/
 theorem fiveTermConjCoinvariantsShortComplex_exact :
     (fiveTermConjCoinvariantsShortComplex A N).Exact :=
@@ -246,6 +259,7 @@ theorem epi_transgression_iff : Epi (transgression A N) ↔ coresFromConjCoinvar
   rw [ModuleCat.epi_iff_surjective, ← LinearMap.range_eq_top,
     range_transgression_eq_ker_coresFromConjCoinvariants, LinearMap.ker_eq_top]
   exact ⟨fun h ↦ ModuleCat.hom_ext h, fun h ↦ congrArg ModuleCat.Hom.hom h⟩
+
 /-- `transgression A N` is an epimorphism iff `coinf A N 1` is an isomorphism. -/
 theorem epi_transgression_iff_isIso_coinf_one :
     Epi (transgression A N) ↔ IsIso (coinf A N 1) := by
@@ -259,12 +273,14 @@ theorem epi_transgression_iff_isIso_coinf_one :
       rw [range_coresFromConjCoinvariants_eq_ker_coinf_one, LinearMap.ker_eq_bot]
       exact (ModuleCat.mono_iff_injective (coinf A N 1)).1 inferInstance
     exact ModuleCat.hom_ext (LinearMap.range_eq_bot.1 hrange)
+
 /-- Degree-`2` coinflation `coinf A N 2` is an epimorphism iff `transgression A N = 0`. -/
 theorem epi_coinf_two_iff_transgression_eq_zero :
     Epi (coinf A N 2) ↔ transgression A N = 0 := by
   rw [ModuleCat.epi_iff_surjective, ← LinearMap.range_eq_top,
     range_coinf_two_eq_ker_transgression, LinearMap.ker_eq_top]
   exact ⟨fun h ↦ ModuleCat.hom_ext h, fun h ↦ congrArg ModuleCat.Hom.hom h⟩
+
 /-- `coinf A N 2` is an epimorphism iff `coresFromConjCoinvariants A N 1` is a monomorphism. -/
 theorem epi_coinf_two_iff_mono_coresFromConjCoinvariants :
     Epi (coinf A N 2) ↔ Mono (coresFromConjCoinvariants A N 1) := by
@@ -272,15 +288,18 @@ theorem epi_coinf_two_iff_mono_coresFromConjCoinvariants :
     ← LinearMap.ker_eq_bot, ← range_transgression_eq_ker_coresFromConjCoinvariants,
     LinearMap.range_eq_bot]
   exact ⟨fun h ↦ congrArg ModuleCat.Hom.hom h, fun h ↦ ModuleCat.hom_ext h⟩
+
 /-- `coinf A N 2` is an epimorphism whenever `conjCoinvariants A N 1` is a subsingleton. -/
 theorem epi_coinf_two_of_subsingleton_conjCoinvariants [Subsingleton (conjCoinvariants A N 1)] :
     Epi (coinf A N 2) := by
   rw [epi_coinf_two_iff_transgression_eq_zero]; ext; exact Subsingleton.elim _ _
+
 /-- `transgression A N` is a monomorphism iff `coinf A N 2 = 0`. -/
 theorem mono_transgression_iff : Mono (transgression A N) ↔ coinf A N 2 = 0 := by
   rw [ModuleCat.mono_iff_injective, ← LinearMap.ker_eq_bot,
     ← range_coinf_two_eq_ker_transgression, LinearMap.range_eq_bot]
   exact ⟨fun h ↦ ModuleCat.hom_ext h, fun h ↦ congrArg ModuleCat.Hom.hom h⟩
+
 /-- When `H₁(G, A) = 0` and `H₂(G, A) = 0`, `transgression A N` is an isomorphism. -/
 def transgressionIsoOfIsZero
     (h1 : IsZero (groupHomology A 1)) (h2 : IsZero (groupHomology A 2)) :
@@ -289,9 +308,11 @@ def transgressionIsoOfIsZero
   have : Epi (transgression A N) := (epi_transgression_iff A N).2 (h1.eq_of_tgt _ _)
   have : IsIso (transgression A N) := isIso_of_mono_of_epi (transgression A N)
   exact asIso (transgression A N)
+
 @[simp, grind =] theorem transgressionIsoOfIsZero_hom
     (h1 : IsZero (groupHomology A 1)) (h2 : IsZero (groupHomology A 2)) :
     (transgressionIsoOfIsZero A N h1 h2).hom = transgression A N := (rfl)
+
 /-- When `H₂(G, A) = 0`, `transgression A N` induces `H₂(G ⧸ N, A_N) ≃ₗ[k] ker (cor₁)`. -/
 def transgressionKerLinearEquivOfIsZero (h2 : IsZero (groupHomology A 2)) :
     groupHomology (A.quotientToCoinvariants N) 2 ≃ₗ[k]
@@ -307,10 +328,12 @@ def transgressionKerLinearEquivOfIsZero (h2 : IsZero (groupHomology A 2)) :
       have hy : y.1 ∈ LinearMap.range (transgression A N).hom := by
         rw [range_transgression_eq_ker_coresFromConjCoinvariants]; exact y.2
       rcases hy with ⟨x, hx⟩; exact ⟨x, Subtype.ext hx⟩⟩
+
 @[simp, grind =] theorem coe_transgressionKerLinearEquivOfIsZero_apply
     (h2 : IsZero (groupHomology A 2)) (x : groupHomology (A.quotientToCoinvariants N) 2) :
     (transgressionKerLinearEquivOfIsZero A N h2 x : conjCoinvariants A N 1) =
       (transgression A N).hom x := (rfl)
+
 /-- Unconditional multiplicative `Nat.card` identity along the five-term homology sequence. -/
 theorem natCard_H2_quotient_mul_natCard_H1 :
     Nat.card (groupHomology (A.quotientToCoinvariants N) 2) * Nat.card (groupHomology A 1) =
@@ -331,6 +354,7 @@ theorem natCard_H2_quotient_mul_natCard_H1 :
           AddMonoidHom.ker_eq_top_iff])
     (fun _ ↦ ⟨0, Subsingleton.elim _ _⟩)
   rwa [show Nat.card Unit = 1 from Nat.card_unique, mul_one, eq_comm] at h
+
 /-- Multiplicative `Nat.card` identity when `Subsingleton (groupHomology A 2)`. -/
 theorem natCard_H2_quotient_mul_natCard_H1_of_subsingleton [Subsingleton (groupHomology A 2)] :
     Nat.card (groupHomology (A.quotientToCoinvariants N) 2) * Nat.card (groupHomology A 1) =
@@ -387,6 +411,7 @@ def quotMulEquiv : groupCohomology.CyclicFour ⧸ evenSubgroup ≃* Multiplicati
   QuotientGroup.quotientKerEquivOfSurjective modTwoHom fun y ↦
     ⟨Multiplicative.ofAdd (y.toAdd.val : ZMod 4), by
       rw [groupCohomology.CyclicFour.modTwoHom_apply]; revert y; decide⟩
+
 /-- Group isomorphism `evenSubgroup ≃* C₂`. -/
 def evenMulEquiv : evenSubgroup ≃* Multiplicative (ZMod 2) where
   toFun n := Multiplicative.ofAdd (if n.1.toAdd = 0 then 0 else 1)
@@ -408,13 +433,16 @@ def evenMulEquiv : evenSubgroup ≃* Multiplicative (ZMod 2) where
       Multiplicative.ofAdd (if gx.toAdd = 0 then 0 else 1) *
         Multiplicative.ofAdd (if gy.toAdd = 0 then 0 else 1)
     clear hgx hgy; revert gx gy hgx' hgy'; decide
+
 private lemma c2_gen (x : Multiplicative (ZMod 2)) :
     x ∈ Subgroup.zpowers (Multiplicative.ofAdd 1) := by
   rcases (by revert x; decide : x = 1 ∨ x = Multiplicative.ofAdd 1) with rfl | rfl
   · exact ⟨0, rfl⟩
   · exact ⟨1, zpow_one _⟩
+
 private lemma natCard_c2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
   rw [Nat.card_eq_fintype_card]; decide
+
 private def c2H2LinearEquiv :
     groupHomology (Rep.trivial (ZMod 2) (Multiplicative (ZMod 2)) (ZMod 2)) 2 ≃ₗ[ZMod 2] ZMod 2 :=
   (Rep.FiniteCyclicGroup.groupHomologyTrivialLinearEquivEven (ZMod 2) (ZMod 2)
@@ -422,12 +450,14 @@ private def c2H2LinearEquiv :
     LinearEquiv.ofTop _ <| eq_top_iff.2 fun x _ ↦ by
       rw [Submodule.mem_torsionBy_iff, natCard_c2]
       exact (by decide : ∀ u : ZMod 2, ((2 : ℕ) : ZMod 2) • u = 0) x
+
 private def c2H1LinearEquiv :
     groupHomology (Rep.trivial (ZMod 2) (Multiplicative (ZMod 2)) (ZMod 2)) 1 ≃ₗ[ZMod 2] ZMod 2 :=
   (Rep.FiniteCyclicGroup.groupHomologyTrivialLinearEquivOdd (ZMod 2) (ZMod 2)
     (Multiplicative.ofAdd 1) c2_gen 1 ⟨0, rfl⟩).trans <|
     Submodule.quotEquivOfEqBot _ <| eq_bot_iff.2 fun _ ⟨x, _, hx⟩ ↦ hx ▸ by
       rw [natCard_c2]; exact (by decide : ∀ u : ZMod 2, ((2 : ℕ) : ZMod 2) • u = 0) x
+
 /-- Explicit `𝔽₂`-linear isomorphism `H₂(C₄ ⧸ C₂, (𝔽₂)_{C₂}) ≃ₗ[𝔽₂] 𝔽₂`. -/
 def h2QuotLinearEquiv :
     groupHomology (f2Rep.quotientToCoinvariants evenSubgroup) 2 ≃ₗ[ZMod 2] ZMod 2 :=
@@ -436,6 +466,7 @@ def h2QuotLinearEquiv :
       rcases hx with ⟨⟨_, z⟩, rfl⟩; exact sub_self z)
     (fun q ↦ QuotientGroup.induction_on q fun _ ↦ LinearMap.ext fun v ↦ by
       obtain ⟨_, rfl⟩ := Coinvariants.mk_surjective _ v; rfl) 2).toLinearEquiv.trans c2H2LinearEquiv
+
 /-- Explicit `𝔽₂`-linear isomorphism `H₁(C₂, 𝔽₂)_{C₄ ⧸ C₂} ≃ₗ[𝔽₂] 𝔽₂`. -/
 def conjCoinvLinearEquiv : conjCoinvariants f2Rep evenSubgroup 1 ≃ₗ[ZMod 2] ZMod 2 :=
   (Submodule.quotEquivOfEqBot _ <| Submodule.span_eq_bot.2 fun _ hx ↦ by
@@ -452,14 +483,17 @@ def conjCoinvLinearEquiv : conjCoinvariants f2Rep evenSubgroup 1 ≃ₗ[ZMod 2] 
       sub_self]).trans <|
     (groupHomology.mapIso evenMulEquiv (LinearEquiv.refl (ZMod 2) (ZMod 2))
       (fun _ ↦ rfl) 1).toLinearEquiv.trans c2H1LinearEquiv
+
 /-- `H₂(C₄ ⧸ C₂, (𝔽₂)_{C₂})` is `1`-dimensional over `𝔽₂`. -/
 theorem finrank_H2_quotient :
     Module.finrank (ZMod 2) (groupHomology (f2Rep.quotientToCoinvariants evenSubgroup) 2) = 1 :=
   h2QuotLinearEquiv.finrank_eq.trans (Module.finrank_self (ZMod 2))
+
 /-- `H₁(C₂, 𝔽₂)_{C₄ ⧸ C₂}` is `1`-dimensional over `𝔽₂`. -/
 theorem finrank_conjCoinvariants :
     Module.finrank (ZMod 2) (conjCoinvariants f2Rep evenSubgroup 1) = 1 :=
   conjCoinvLinearEquiv.finrank_eq.trans (Module.finrank_self (ZMod 2))
+
 /-- On `(C₄, C₂, 𝔽₂)`, coinvariant corestriction `H₁(C₂, 𝔽₂)_{C₄ ⧸ C₂} ⟶ H₁(C₄, 𝔽₂)` vanishes. -/
 theorem coresFromConjCoinvariants_eq_zero :
     coresFromConjCoinvariants f2Rep evenSubgroup 1 = 0 := by
@@ -490,9 +524,11 @@ theorem coresFromConjCoinvariants_eq_zero :
     rw [hab, map_zsmul, LinearMap.smul_apply, ← map_zsmul,
       (by decide : ∀ v : ZMod 2, (2 : ℤ) • v = 0) a, map_zero]
   | add x y hx hy => rw [map_add, map_add, hx, hy, add_zero]
+
 /-- On `(C₄, C₂, 𝔽₂)`, `transgression f2Rep evenSubgroup` is an epimorphism. -/
 theorem epi_transgression : Epi (transgression f2Rep evenSubgroup) :=
   (epi_transgression_iff f2Rep evenSubgroup).2 coresFromConjCoinvariants_eq_zero
+
 /-- On `(C₄, C₂, 𝔽₂)`, `transgression f2Rep evenSubgroup` is an isomorphism of `1`-dimensional
 `𝔽₂`-vector spaces. -/
 theorem isIso_transgression : IsIso (transgression f2Rep evenSubgroup) := by
@@ -511,6 +547,7 @@ theorem isIso_transgression : IsIso (transgression f2Rep evenSubgroup) := by
       rw [h2QuotLinearEquiv.symm_apply_apply, h2QuotLinearEquiv.symm_apply_apply, hxy]
   have : Epi (transgression f2Rep evenSubgroup) := epi_transgression
   exact isIso_of_mono_of_epi (transgression f2Rep evenSubgroup)
+
 /-- For `(C₄, C₂, 𝔽₂)` with trivial `𝔽₂` coefficients, `transgression f2Rep evenSubgroup ≠ 0`. -/
 theorem transgression_ne_zero : transgression f2Rep evenSubgroup ≠ 0 := fun h0 ↦ by
   obtain ⟨x, hx⟩ := (ModuleCat.epi_iff_surjective _).1 epi_transgression
@@ -535,6 +572,7 @@ theorem DihedralThree.not_isZero_H1_and_epi_coinf_two :
       (congr($(hiz.eq_of_src (𝟙 _) 0).hom DihedralThree.h1Gen)), inferInstance,
     epi_coinf_two_of_subsingleton_conjCoinvariants
       groupCohomology.DihedralThree.trivialRep groupCohomology.DihedralThree.normalSubgroup⟩
+
 /-- Non-vacuity witness for homological `transgression` on `(C₄, C₂, 𝔽₂)`. -/
 theorem exists_transgression_ne_zero :
     ∃ (k G : Type) (_ : CommRing k) (_ : Nontrivial k) (_ : Group G) (_ : Nontrivial G)
@@ -542,6 +580,7 @@ theorem exists_transgression_ne_zero :
   ⟨ZMod 2, groupCohomology.CyclicFour, inferInstance, inferInstance, inferInstance, inferInstance,
     groupCohomology.CyclicFour.evenSubgroup, inferInstance, groupCohomology.CyclicFour.f2Rep,
     CyclicFour.transgression_ne_zero⟩
+
 /-- Sharpness witness: `coinf A N 2` can be epi via `H₁(N, A)_{G ⧸ N} = 0` when `H₁(N, A) ≠ 0`. -/
 theorem exists_epi_coinf_two_of_not_isZero_H1 :
     ∃ (G : Type) (_ : Group G) (_ : Nontrivial G) (N : Subgroup G) (_ : N.Normal) (A : Rep ℤ G),

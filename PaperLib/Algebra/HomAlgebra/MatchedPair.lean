@@ -62,11 +62,13 @@ def homBicrossedCommMul (μA : A →ₗ[R] A →ₗ[R] A) (μB : B →ₗ[R] B �
     (fun _ _ _ ↦ by ext <;> simp [smul_add])
     (fun _ _ _ ↦ by ext <;> (simp; abel))
     (fun _ _ _ ↦ by ext <;> simp [smul_add])
+
 theorem homBicrossedCommMul_def (μA : A →ₗ[R] A →ₗ[R] A) (μB : B →ₗ[R] B →ₗ[R] B)
     (sA : A →ₗ[R] Module.End R B) (sB : B →ₗ[R] Module.End R A) (p₁ p₂ : A × B) :
     homBicrossedCommMul μA μB sA sB p₁ p₂ =
       (μA p₁.1 p₂.1 + sB p₁.2 p₂.1 + sB p₂.2 p₁.1,
         μB p₁.2 p₂.2 + sA p₁.1 p₂.2 + sA p₂.1 p₁.2) := rfl
+
 @[simp, grind =] theorem homBicrossedCommMul_apply (μA : A →ₗ[R] A →ₗ[R] A)
     (μB : B →ₗ[R] B →ₗ[R] B) (sA : A →ₗ[R] Module.End R B) (sB : B →ₗ[R] Module.End R A)
     (p₁ p₂ : A × B) :
@@ -86,11 +88,13 @@ def homBicrossedLieBr (brA : A →ₗ[R] A →ₗ[R] A) (brB : B →ₗ[R] B →
     (fun _ _ _ ↦ by ext <;> simp [smul_add, smul_sub])
     (fun _ _ _ ↦ by ext <;> (simp; abel))
     (fun _ _ _ ↦ by ext <;> simp [smul_add, smul_sub])
+
 theorem homBicrossedLieBr_def (brA : A →ₗ[R] A →ₗ[R] A) (brB : B →ₗ[R] B →ₗ[R] B)
     (ρA : A →ₗ[R] Module.End R B) (ρB : B →ₗ[R] Module.End R A) (p₁ p₂ : A × B) :
     homBicrossedLieBr brA brB ρA ρB p₁ p₂ =
       (brA p₁.1 p₂.1 + ρB p₁.2 p₂.1 - ρB p₂.2 p₁.1,
         brB p₁.2 p₂.2 + ρA p₁.1 p₂.2 - ρA p₂.1 p₁.2) := rfl
+
 @[simp, grind =] theorem homBicrossedLieBr_apply (brA : A →ₗ[R] A →ₗ[R] A)
     (brB : B →ₗ[R] B →ₗ[R] B) (ρA : A →ₗ[R] Module.End R B) (ρB : B →ₗ[R] Module.End R A)
     (p₁ p₂ : A × B) :
@@ -110,11 +114,13 @@ def homBicrossedPreLie (astA : A →ₗ[R] A →ₗ[R] A) (astB : B →ₗ[R] B 
     (fun _ _ _ ↦ by ext <;> simp [smul_add])
     (fun _ _ _ ↦ by ext <;> (simp; abel))
     (fun _ _ _ ↦ by ext <;> simp [smul_add])
+
 theorem homBicrossedPreLie_def (astA : A →ₗ[R] A →ₗ[R] A) (astB : B →ₗ[R] B →ₗ[R] B)
     (lA rA : A →ₗ[R] Module.End R B) (lB rB : B →ₗ[R] Module.End R A) (p₁ p₂ : A × B) :
     homBicrossedPreLie astA astB lA rA lB rB p₁ p₂ =
       (astA p₁.1 p₂.1 + lB p₁.2 p₂.1 + rB p₂.2 p₁.1,
         astB p₁.2 p₂.2 + lA p₁.1 p₂.2 + rA p₂.1 p₁.2) := rfl
+
 @[simp, grind =] theorem homBicrossedPreLie_apply (astA : A →ₗ[R] A →ₗ[R] A)
     (astB : B →ₗ[R] B →ₗ[R] B) (lA rA : A →ₗ[R] Module.End R B) (lB rB : B →ₗ[R] Module.End R A)
     (p₁ p₂ : A × B) :
@@ -1146,9 +1152,11 @@ def matchedWitnessSA : (Fin 3 → R) →ₗ[R] Module.End R (Fin 3 → R) :=
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
+
 theorem matchedWitnessSA_def (x a : Fin 3 → R) :
     matchedWitnessSA R x a = fun i ↦ match i with
       | 0 => 0 | 1 => x 0 * a 1 | 2 => x 0 * a 1 + x 0 * a 2 := rfl
+
 @[simp, grind =] theorem matchedWitnessSA_apply (x a : Fin 3 → R) (i : Fin 3) :
     matchedWitnessSA R x a i = match i with
       | 0 => 0 | 1 => x 0 * a 1 | 2 => x 0 * a 1 + x 0 * a 2 := rfl
@@ -1162,9 +1170,11 @@ def matchedWitnessSB : (Fin 3 → R) →ₗ[R] Module.End R (Fin 3 → R) :=
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
+
 theorem matchedWitnessSB_def (a x : Fin 3 → R) :
     matchedWitnessSB R a x = fun i ↦ match i with
       | 0 => a 0 * x 0 | 1 => a 0 * x 1 | 2 => a 0 * x 1 + a 0 * x 2 := rfl
+
 @[simp, grind =] theorem matchedWitnessSB_apply (a x : Fin 3 → R) (i : Fin 3) :
     matchedWitnessSB R a x i = match i with
       | 0 => a 0 * x 0 | 1 => a 0 * x 1 | 2 => a 0 * x 1 + a 0 * x 2 := rfl
@@ -1176,8 +1186,10 @@ def matchedWitnessLA : (Fin 3 → R) →ₗ[R] Module.End R (Fin 3 → R) :=
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_assoc])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_add])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_left_comm])
+
 theorem matchedWitnessLA_def (x a : Fin 3 → R) :
     matchedWitnessLA R x a = fun i ↦ match i with | 0 => 0 | 1 => 0 | 2 => x 0 * a 1 := rfl
+
 @[simp, grind =] theorem matchedWitnessLA_apply (x a : Fin 3 → R) (i : Fin 3) :
     matchedWitnessLA R x a i = match i with | 0 => 0 | 1 => 0 | 2 => x 0 * a 1 := rfl
 
@@ -1188,8 +1200,10 @@ def matchedWitnessLB : (Fin 3 → R) →ₗ[R] Module.End R (Fin 3 → R) :=
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_assoc])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_add])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_left_comm])
+
 theorem matchedWitnessLB_def (a x : Fin 3 → R) :
     matchedWitnessLB R a x = fun i ↦ match i with | 0 => 0 | 1 => 0 | 2 => a 0 * x 1 := rfl
+
 @[simp, grind =] theorem matchedWitnessLB_apply (a x : Fin 3 → R) (i : Fin 3) :
     matchedWitnessLB R a x i = match i with | 0 => 0 | 1 => 0 | 2 => a 0 * x 1 := rfl
 

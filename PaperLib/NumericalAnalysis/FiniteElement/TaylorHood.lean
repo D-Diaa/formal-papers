@@ -136,15 +136,22 @@ abbrev Vec2 := EuclideanSpace ℝ (Fin 2)
 def vec2 (x y : ℝ) : Vec2 := WithLp.toLp 2 ![x, y]
 
 @[simp, grind =] theorem vec2_zero (x y : ℝ) : vec2 x y 0 = x := rfl
+
 @[simp, grind =] theorem vec2_one (x y : ℝ) : vec2 x y 1 = y := rfl
+
 @[simp] theorem vec2_zero_zero : vec2 0 0 = 0 := by ext i; fin_cases i <;> rfl
+
 @[simp] theorem vec2_add (a b c d : ℝ) : vec2 a b + vec2 c d = vec2 (a + c) (b + d) := by
   ext i; fin_cases i <;> rfl
+
 @[simp] theorem vec2_sub (a b c d : ℝ) : vec2 a b - vec2 c d = vec2 (a - c) (b - d) := by
   ext i; fin_cases i <;> rfl
+
 @[simp] theorem vec2_neg (a b : ℝ) : -vec2 a b = vec2 (-a) (-b) := by ext i; fin_cases i <;> rfl
+
 @[simp] theorem vec2_smul (r a b : ℝ) : r • vec2 a b = vec2 (r * a) (r * b) := by
   ext i; fin_cases i <;> rfl
+
 @[simp] theorem vec2_eta (x : Vec2) : vec2 (x 0) (x 1) = x := by ext i; fin_cases i <;> rfl
 
 /-- Coordinate expansion of the Euclidean inner product on `Vec2`. -/
@@ -173,6 +180,7 @@ noncomputable def partialY (φ : Vec2 → ℝ) (x : Vec2) : ℝ :=
 
 @[simp] theorem partialX_const (c : ℝ) (x : Vec2) : partialX (fun _ ↦ c) x = 0 := by
   simp [partialX]
+
 @[simp] theorem partialY_const (c : ℝ) (x : Vec2) : partialY (fun _ ↦ c) x = 0 := by
   simp [partialY]
 
@@ -235,23 +243,30 @@ theorem hasSecondScalarPartialsAt2D_const (c : ℝ) (x : Vec2) :
 
 theorem partialX_add (hφ : HasScalarPartialsAt2D φ x) (hψ : HasScalarPartialsAt2D ψ x) :
     partialX (fun y ↦ φ y + ψ y) x = partialX φ x + partialX ψ x := deriv_add hφ.1 hψ.1
+
 theorem partialY_add (hφ : HasScalarPartialsAt2D φ x) (hψ : HasScalarPartialsAt2D ψ x) :
     partialY (fun y ↦ φ y + ψ y) x = partialY φ x + partialY ψ x := deriv_add hφ.2 hψ.2
+
 theorem partialX_sub (hφ : HasScalarPartialsAt2D φ x) (hψ : HasScalarPartialsAt2D ψ x) :
     partialX (fun y ↦ φ y - ψ y) x = partialX φ x - partialX ψ x := deriv_sub hφ.1 hψ.1
+
 theorem partialY_sub (hφ : HasScalarPartialsAt2D φ x) (hψ : HasScalarPartialsAt2D ψ x) :
     partialY (fun y ↦ φ y - ψ y) x = partialY φ x - partialY ψ x := deriv_sub hφ.2 hψ.2
+
 theorem partialX_smul (c : ℝ) (hφ : HasScalarPartialsAt2D φ x) :
     partialX (fun y ↦ c * φ y) x = c * partialX φ x := deriv_const_mul c hφ.1
+
 theorem partialY_smul (c : ℝ) (hφ : HasScalarPartialsAt2D φ x) :
     partialY (fun y ↦ c * φ y) x = c * partialY φ x := deriv_const_mul c hφ.2
 
 theorem HasCoordPartialsAt2D.add (hu : HasCoordPartialsAt2D u x) (hv : HasCoordPartialsAt2D v x) :
     HasCoordPartialsAt2D (u + v) x :=
   ⟨⟨hu.1.1.add hv.1.1, hu.1.2.add hv.1.2⟩, ⟨hu.2.1.add hv.2.1, hu.2.2.add hv.2.2⟩⟩
+
 theorem HasCoordPartialsAt2D.sub (hu : HasCoordPartialsAt2D u x) (hv : HasCoordPartialsAt2D v x) :
     HasCoordPartialsAt2D (u - v) x :=
   ⟨⟨hu.1.1.sub hv.1.1, hu.1.2.sub hv.1.2⟩, ⟨hu.2.1.sub hv.2.1, hu.2.2.sub hv.2.2⟩⟩
+
 theorem HasCoordPartialsAt2D.smul (c : ℝ) (hu : HasCoordPartialsAt2D u x) :
     HasCoordPartialsAt2D (c • u) x :=
   ⟨⟨hu.1.1.const_mul c, hu.1.2.const_mul c⟩, ⟨hu.2.1.const_mul c, hu.2.2.const_mul c⟩⟩
@@ -260,7 +275,9 @@ end PartialsLinearity
 /-- Planar gradient `∇φ(x) = (∂_x φ(x), ∂_y φ(x))`. -/
 @[expose]
 noncomputable def grad2D (φ : Vec2 → ℝ) (x : Vec2) : Vec2 := vec2 (partialX φ x) (partialY φ x)
+
 @[simp, grind =] theorem grad2D_zero (φ : Vec2 → ℝ) (x : Vec2) : grad2D φ x 0 = partialX φ x := rfl
+
 @[simp, grind =] theorem grad2D_one (φ : Vec2 → ℝ) (x : Vec2) : grad2D φ x 1 = partialY φ x := rfl
 
 /-- Planar divergence `(∇ · u)(x) = ∂_x u_0(x) + ∂_y u_1(x)`. -/
@@ -290,22 +307,27 @@ variable {u w w₁ w₂ : Vec2 → Vec2} {x : Vec2}
 theorem convective2D_add_left (u₁ u₂ w : Vec2 → Vec2) (x : Vec2) :
     convective2D (u₁ + u₂) w x = convective2D u₁ w x + convective2D u₂ w x := by
   simp only [convective2D, vec2_add, Pi.add_apply, PiLp.add_apply]; congr 1 <;> ring
+
 theorem convective2D_sub_left (u₁ u₂ w : Vec2 → Vec2) (x : Vec2) :
     convective2D (u₁ - u₂) w x = convective2D u₁ w x - convective2D u₂ w x := by
   simp only [convective2D, vec2_sub, Pi.sub_apply, PiLp.sub_apply]; congr 1 <;> ring
+
 theorem convective2D_smul_left (c : ℝ) (u w : Vec2 → Vec2) (x : Vec2) :
     convective2D (c • u) w x = c • convective2D u w x := by
   simp only [convective2D, vec2_smul, Pi.smul_apply, PiLp.smul_apply, smul_eq_mul]; congr 1 <;> ring
+
 theorem convective2D_add_right (h₁ : HasCoordPartialsAt2D w₁ x) (h₂ : HasCoordPartialsAt2D w₂ x) :
     convective2D u (w₁ + w₂) x = convective2D u w₁ x + convective2D u w₂ x := by
   simp only [convective2D, vec2_add, Pi.add_apply, PiLp.add_apply]
   rw [partialX_add h₁.1 h₂.1, partialY_add h₁.1 h₂.1, partialX_add h₁.2 h₂.2,
     partialY_add h₁.2 h₂.2]; congr 1 <;> ring
+
 theorem convective2D_sub_right (h₁ : HasCoordPartialsAt2D w₁ x) (h₂ : HasCoordPartialsAt2D w₂ x) :
     convective2D u (w₁ - w₂) x = convective2D u w₁ x - convective2D u w₂ x := by
   simp only [convective2D, vec2_sub, Pi.sub_apply, PiLp.sub_apply]
   rw [partialX_sub h₁.1 h₂.1, partialY_sub h₁.1 h₂.1, partialX_sub h₁.2 h₂.2,
     partialY_sub h₁.2 h₂.2]; congr 1 <;> ring
+
 theorem convective2D_smul_right {c : ℝ} (hw : HasCoordPartialsAt2D w x) :
     convective2D u (c • w) x = c • convective2D u w x := by
   simp only [convective2D, vec2_smul, Pi.smul_apply, PiLp.smul_apply, smul_eq_mul]
@@ -506,6 +528,7 @@ private lemma laplacianScalar2D_zero (x : Vec2) : laplacianScalar2D (fun _ ↦ 0
 def couetteVelocity2D (x : Vec2) : Vec2 := vec2 (x 1) 0
 
 @[simp, grind =] theorem couetteVelocity2D_zero (x : Vec2) : couetteVelocity2D x 0 = x 1 := rfl
+
 @[simp, grind =] theorem couetteVelocity2D_one (x : Vec2) : couetteVelocity2D x 1 = 0 := rfl
 
 /-- Couette shear flow has second-order coordinate partials at every point `x : Vec2`. -/
@@ -582,6 +605,7 @@ def poiseuilleVelocity2D (c a b : ℝ) (x : Vec2) : Vec2 := vec2 (c * (b - x 1) 
 
 @[simp, grind =] theorem poiseuilleVelocity2D_zero (c a b : ℝ) (x : Vec2) :
     poiseuilleVelocity2D c a b x 0 = c * (b - x 1) * (x 1 - a) := rfl
+
 @[simp, grind =] theorem poiseuilleVelocity2D_one (c a b : ℝ) (x : Vec2) :
     poiseuilleVelocity2D c a b x 1 = 0 := rfl
 

@@ -134,31 +134,40 @@ def Forces (V : P → UpperSet W) : W → IntFormula P → Prop
   | w, var p => w ∈ V p | _, bot => False
   | w, and φ ψ => Forces V w φ ∧ Forces V w ψ | w, or φ ψ => Forces V w φ ∨ Forces V w ψ
   | w, imp φ ψ => ∀ ⦃u : W⦄, w ≤ u → Forces V u φ → Forces V u ψ
+
 /-- Atomic forcing clause: `w` forces `var p` iff `w ∈ V p`. -/
 @[simp, grind =] lemma forces_var (V : P → UpperSet W) (w : W) (p : P) :
     Forces V w (var p) ↔ w ∈ V p := Iff.rfl
+
 /-- Falsum `bot` is never forced at any world. -/
 @[simp] lemma forces_bot (V : P → UpperSet W) (w : W) : ¬ Forces V w (bot : IntFormula P) := id
+
 /-- Conjunction forcing clause: `w` forces `φ.and ψ` iff `w` forces both `φ` and `ψ`. -/
 @[simp, grind =] lemma forces_and (V : P → UpperSet W) (w : W) (φ ψ : IntFormula P) :
     Forces V w (φ.and ψ) ↔ Forces V w φ ∧ Forces V w ψ := Iff.rfl
+
 /-- Disjunction forcing clause: `w` forces `φ.or ψ` iff `w` forces `φ` or `w` forces `ψ`. -/
 @[simp, grind =] lemma forces_or (V : P → UpperSet W) (w : W) (φ ψ : IntFormula P) :
     Forces V w (φ.or ψ) ↔ Forces V w φ ∨ Forces V w ψ := Iff.rfl
+
 /-- Implication forcing clause: `w` forces `φ.imp ψ` iff every `u ≥ w` forcing `φ` forces `ψ`. -/
 @[simp, grind =] lemma forces_imp (V : P → UpperSet W) (w : W) (φ ψ : IntFormula P) :
     Forces V w (φ.imp ψ) ↔ ∀ ⦃u : W⦄, w ≤ u → Forces V u φ → Forces V u ψ := Iff.rfl
+
 /-- Verum `IntFormula.top` is forced at every world under every persistent valuation. -/
 @[simp] theorem forces_top (V : P → UpperSet W) (w : W) :
     Forces V w (top : IntFormula P) := fun _ _ h ↦ h
+
 /-- Negation forcing clause: $w \Vdash_V \neg \varphi \iff \forall u \ge w, u \nVdash_V \varphi$. -/
 @[simp, grind =] theorem forces_neg (V : P → UpperSet W) (w : W) (φ : IntFormula P) :
     Forces V w φ.neg ↔ ∀ ⦃u : W⦄, w ≤ u → ¬ Forces V u φ := Iff.rfl
+
 /-- Bi-implication forcing clause: $w \Vdash_V \varphi \leftrightarrow \psi$ iff for every
 $u \ge w$, $u \Vdash_V \varphi \iff u \Vdash_V \psi$. -/
 @[simp, grind =] theorem forces_biimp (V : P → UpperSet W) (w : W) (φ ψ : IntFormula P) :
     Forces V w (φ.biimp ψ) ↔ ∀ ⦃u : W⦄, w ≤ u → (Forces V u φ ↔ Forces V u ψ) :=
   ⟨fun ⟨h₁, h₂⟩ _ hwu ↦ ⟨h₁ hwu, h₂ hwu⟩, fun h ↦ ⟨fun _ hwu ↦ (h hwu).mp, fun _ hwu ↦ (h hwu).mpr⟩⟩
+
 /-- Persistence (heredity) of Kripke forcing: $w \le u$ and $w \Vdash_V \varphi$ imply
 $u \Vdash_V \varphi$. -/
 theorem Forces.mono {V : P → UpperSet W} {φ : IntFormula P} {w u : W} (hwu : w ≤ u)
@@ -168,6 +177,7 @@ theorem Forces.mono {V : P → UpperSet W} {φ : IntFormula P} {w u : W} (hwu : 
   | and _ _ ih₁ ih₂ => exact ⟨ih₁ hwu h.1, ih₂ hwu h.2⟩
   | or _ _ ih₁ ih₂ => exact h.imp (ih₁ hwu) (ih₂ hwu)
   | imp _ _ _ _ => exact fun _ huv ↦ h (hwu.trans huv)
+
 /-- Forcing of `φ` depends only on the restriction of `V` to `φ.varSet`. -/
 theorem forces_congr {V₁ V₂ : P → UpperSet W} {w : W} {φ : IntFormula P}
     (h : ∀ p ∈ φ.varSet, V₁ p = V₂ p) : Forces V₁ w φ ↔ Forces V₂ w φ := by
@@ -182,41 +192,53 @@ theorem forces_congr {V₁ V₂ : P → UpperSet W} {w : W} {φ : IntFormula P}
   | imp _ _ ih₁ ih₂ =>
     exact forall_congr' fun _ ↦ imp_congr_right fun _ ↦ imp_congr
       (ih₁ fun p hp ↦ h p (Set.mem_union_left _ hp)) (ih₂ fun p hp ↦ h p (Set.mem_union_right _ hp))
+
 /-- Forcing a renamed formula `φ.map f` under `V` coincides with forcing `φ` under `V ∘ f`. -/
 @[simp, grind =] theorem forces_map (f : P → Q) (V : Q → UpperSet W) (w : W) (φ : IntFormula P) :
     Forces V w (φ.map f) ↔ Forces (V ∘ f) w φ := by induction φ generalizing w <;> simp [*]
+
 /-- Bundled truth upper set $\{w \in W \mid w \Vdash_V \varphi\} \in \mathcal{U}(W)$ of `φ`. -/
 def forcingUpperSet (V : P → UpperSet W) (φ : IntFormula P) : UpperSet W :=
   ⟨{w : W | Forces V w φ}, fun _ _ hwu hw ↦ hw.mono hwu⟩
+
 /-- Definitional unfolding of `IntFormula.forcingUpperSet`. -/
 lemma forcingUpperSet_def (V : P → UpperSet W) (φ : IntFormula P) :
     forcingUpperSet V φ = ⟨{w : W | Forces V w φ}, fun _ _ hwu hw ↦ hw.mono hwu⟩ := rfl
+
 /-- Underlying carrier set of `IntFormula.forcingUpperSet V φ`. -/
 @[simp, grind =] lemma coe_forcingUpperSet (V : P → UpperSet W) (φ : IntFormula P) :
     (forcingUpperSet V φ : Set W) = {w : W | Forces V w φ} := rfl
+
 /-- Membership in `IntFormula.forcingUpperSet V φ` is Kripke forcing `Forces V w φ`. -/
 @[simp, grind =] lemma mem_forcingUpperSet_iff {V : P → UpperSet W} {φ : IntFormula P} {w : W} :
     w ∈ forcingUpperSet V φ ↔ Forces V w φ := Iff.rfl
+
 /-- Truth upper set of an atomic variable `var p` equals `V p`. -/
 @[simp, grind =] lemma forcingUpperSet_var (V : P → UpperSet W) (p : P) :
     forcingUpperSet V (var p) = V p := rfl
+
 /-- Truth upper set of falsum `bot` is the empty upper set `⊤ : UpperSet W`. -/
 @[simp, grind =] lemma forcingUpperSet_bot (V : P → UpperSet W) :
     forcingUpperSet V (bot : IntFormula P) = ⊤ := rfl
+
 /-- Truth upper set of verum `top` is the universal upper set `⊥ : UpperSet W`. -/
 @[simp, grind =] lemma forcingUpperSet_top (V : P → UpperSet W) :
     forcingUpperSet V (top : IntFormula P) = ⊥ := by ext w; simp
+
 /-- Truth upper set of a conjunction is the intersection (`⊔` in `UpperSet W`). -/
 @[simp, grind =] lemma forcingUpperSet_and (V : P → UpperSet W) (φ ψ : IntFormula P) :
     forcingUpperSet V (φ.and ψ) = forcingUpperSet V φ ⊔ forcingUpperSet V ψ := rfl
+
 /-- Truth upper set of a disjunction is the union (`⊓` in `UpperSet W`). -/
 @[simp, grind =] lemma forcingUpperSet_or (V : P → UpperSet W) (φ ψ : IntFormula P) :
     forcingUpperSet V (φ.or ψ) = forcingUpperSet V φ ⊓ forcingUpperSet V ψ := rfl
+
 /-- Forcing `φ.bind σ` under `V` coincides with forcing `φ` under `p ↦ forcingUpperSet V (σ p)`. -/
 @[simp, grind =] theorem forces_bind (σ : P → IntFormula Q) (V : Q → UpperSet W) (w : W)
     (φ : IntFormula P) :
     Forces V w (φ.bind σ) ↔ Forces (fun p ↦ forcingUpperSet V (σ p)) w φ := by
   induction φ generalizing w <;> simp [*]
+
 /-- Dual upper-set Heyting algebra bridge: algebraic evaluation of `φ` in
 `OrderDual (UpperSet W)` under `p ↦ OrderDual.toDual (V p)` equals
 `OrderDual.toDual (forcingUpperSet V φ)`. -/
@@ -226,20 +248,25 @@ theorem eval_toDual_upperSet (V : P → UpperSet W) (φ : IntFormula P) :
   | var _ | bot => rfl
   | and _ _ ih₁ ih₂ => rw [eval_and, ih₁, ih₂]; rfl | or _ _ ih₁ ih₂ => rw [eval_or, ih₁, ih₂]; rfl
   | imp _ _ ih₁ ih₂ => rw [eval_imp, ih₁, ih₂]; apply OrderDual.ofDual_inj.mp; ext w; simp
+
 /-- Pointwise dual upper-set Heyting bridge: $w \Vdash_V \varphi$ holds if and only if $w$ belongs
 to `OrderDual.ofDual (φ.eval (fun p ↦ OrderDual.toDual (V p)))`. -/
 @[simp] theorem mem_ofDual_eval_iff (V : P → UpperSet W) (φ : IntFormula P) (w : W) :
     w ∈ (OrderDual.ofDual (φ.eval (fun p ↦ OrderDual.toDual (V p))) : UpperSet W) ↔
       Forces V w φ := by
   rw [eval_toDual_upperSet, OrderDual.ofDual_toDual, mem_forcingUpperSet_iff]
+
 /-- Global validity of `φ` in a Kripke model `(W, ≤, V)`: every world `w : W` forces `φ`. -/
 def ValidInKripke (V : P → UpperSet W) (φ : IntFormula P) : Prop := ∀ w : W, Forces V w φ
+
 /-- Definitional unfolding of `IntFormula.ValidInKripke`. -/
 lemma validInKripke_def (V : P → UpperSet W) (φ : IntFormula P) :
     ValidInKripke V φ = ∀ w : W, Forces V w φ := rfl
+
 /-- Characterization of `IntFormula.ValidInKripke V φ` as forcing at every world `w : W`. -/
 @[simp, grind =] theorem validInKripke_iff {V : P → UpperSet W} {φ : IntFormula P} :
     ValidInKripke V φ ↔ ∀ w : W, Forces V w φ := Iff.rfl
+
 /-- A formula `φ` is valid in `(W, ≤, V)` if and only if its algebraic evaluation in
 `OrderDual (UpperSet W)` equals `⊤`. -/
 theorem validInKripke_iff_eval_eq_top (V : P → UpperSet W) (φ : IntFormula P) :
@@ -247,27 +274,34 @@ theorem validInKripke_iff_eval_eq_top (V : P → UpperSet W) (φ : IntFormula P)
   rw [eval_toDual_upperSet, ← OrderDual.ofDual_inj, OrderDual.ofDual_toDual]
   change (∀ w : W, Forces V w φ) ↔ forcingUpperSet V φ = ⊥
   rw [← UpperSet.coe_eq_univ, coe_forcingUpperSet, Set.eq_univ_iff_forall]; rfl
+
 variable (W) in
 /-- Frame validity of `φ : IntFormula P` on `(W, ≤)` across all `V : P → UpperSet W`. -/
 def KripkeValidOn (φ : IntFormula P) : Prop := ∀ V : P → UpperSet W, ValidInKripke V φ
+
 /-- Definitional unfolding of `IntFormula.KripkeValidOn`. -/
 lemma kripkeValidOn_def (φ : IntFormula P) :
     KripkeValidOn W φ = ∀ V : P → UpperSet W, ValidInKripke V φ := rfl
+
 /-- Characterization of `IntFormula.KripkeValidOn W φ` across persistent valuations. -/
 @[simp, grind =] theorem kripkeValidOn_iff {φ : IntFormula P} :
     KripkeValidOn W φ ↔ ∀ V : P → UpperSet W, ValidInKripke V φ := Iff.rfl
+
 /-- Local Kripke consequence `KripkeEntails Γ φ` across preorders `W : Type u` and worlds `w`. -/
 def KripkeEntails (Γ : Set (IntFormula P)) (φ : IntFormula P) : Prop :=
   ∀ (W : Type u) [Preorder W] (V : P → UpperSet W) (w : W),
     (∀ ψ ∈ Γ, Forces V w ψ) → Forces V w φ
+
 /-- Definitional unfolding of `IntFormula.KripkeEntails`. -/
 lemma kripkeEntails_def (Γ : Set (IntFormula P)) (φ : IntFormula P) : KripkeEntails Γ φ =
     ∀ (W : Type u) [Preorder W] (V : P → UpperSet W) (w : W),
       (∀ ψ ∈ Γ, Forces V w ψ) → Forces V w φ := rfl
+
 /-- Characterization of `IntFormula.KripkeEntails Γ φ` via local forcing across preorders. -/
 @[simp, grind =] theorem kripkeEntails_iff {Γ : Set (IntFormula P)} {φ : IntFormula P} :
     KripkeEntails Γ φ ↔ ∀ (W : Type u) [Preorder W] (V : P → UpperSet W) (w : W),
       (∀ ψ ∈ Γ, Forces V w ψ) → Forces V w φ := Iff.rfl
+
 /-- Pseudo-epimorphism invariance of intuitionistic Kripke forcing: for any
 `[PseudoEpimorphismClass F W W']` morphism `f : F` and persistent valuation `V : P → UpperSet W'`,
 pulling `V` back along `f` preserves and reflects forcing at every world `w : W`. -/
@@ -284,23 +318,27 @@ theorem forces_comap_iff {F : Type*} [FunLike F W W'] [PseudoEpimorphismClass F 
     · obtain ⟨u, hwu, rfl⟩ := exists_map_eq_of_map_le f hfwu'
       exact (ih₂ u).mp (h hwu ((ih₁ u).mpr hu'φ))
     · exact (ih₂ u).mpr (h (OrderHomClass.monotone f hwu) ((ih₁ u).mp huφ))
+
 /-- Equality of bundled truth upper sets under pullback along a pseudo-epimorphism. -/
 theorem forcingUpperSet_comap {F : Type*} [FunLike F W W'] [PseudoEpimorphismClass F W W'] (f : F)
     (V : P → UpperSet W') (φ : IntFormula P) :
     forcingUpperSet (fun p ↦ UpperSet.comap (f : W →o W') (V p)) φ =
       UpperSet.comap (f : W →o W') (forcingUpperSet V φ) := by
   ext w; exact forces_comap_iff f V w φ
+
 /-- Forcing on `Set.Ici w₀` under the restricted valuation coincides with forcing in `W`. -/
 theorem forces_subtype_Ici_iff (V : P → UpperSet W) (w₀ : W) (u : Set.Ici w₀) (φ : IntFormula P) :
     Forces (fun p ↦ UpperSet.comap ⟨Subtype.val, Subtype.mono_coe _⟩ (V p)) u φ ↔
       Forces V u.1 φ :=
   forces_comap_iff (PseudoEpimorphism.subtypeIci w₀) V u φ
+
 /-- Surjective pseudo-epimorphisms preserve frame validity `IntFormula.KripkeValidOn`. -/
 theorem KripkeValidOn.of_surjective_pseudoEpimorphism {F : Type*} [FunLike F W W']
     [PseudoEpimorphismClass F W W'] (f : F) (hsurj : Function.Surjective f) {φ : IntFormula P}
     (hvalid : KripkeValidOn W φ) : KripkeValidOn W' φ := fun V' w' ↦ by
   obtain ⟨w, rfl⟩ := hsurj w'
   exact (forces_comap_iff f V' w φ).mp (hvalid (fun p ↦ UpperSet.comap (f : W →o W') (V' p)) w)
+
 /-- Substitution invariance of frame validity `IntFormula.KripkeValidOn`. -/
 theorem KripkeValidOn.bind {φ : IntFormula P} (hvalid : KripkeValidOn W φ)
     (σ : P → IntFormula Q) : KripkeValidOn W (φ.bind σ) := fun V w ↦
@@ -321,16 +359,20 @@ variable {P : Type u} {H : Type*} [HeytingAlgebra H]
 /-- Persistent valuation on `HeytingSpectrum H` sending `p` to `{F | v p ∈ F}`. -/
 def kripkeValuation (v : P → H) (p : P) : UpperSet (HeytingSpectrum H) :=
   ⟨HeytingSpectrum.basicOpen (v p), HeytingSpectrum.isUpperSet_basicOpen (v p)⟩
+
 /-- Definitional unfolding of `HeytingSpectrum.kripkeValuation`. -/
 lemma kripkeValuation_def (v : P → H) (p : P) :
     kripkeValuation v p =
       ⟨HeytingSpectrum.basicOpen (v p), HeytingSpectrum.isUpperSet_basicOpen (v p)⟩ := rfl
+
 /-- Underlying carrier set of `HeytingSpectrum.kripkeValuation v p`. -/
 @[simp, grind =] lemma coe_kripkeValuation (v : P → H) (p : P) :
     (kripkeValuation v p : Set (HeytingSpectrum H)) = HeytingSpectrum.basicOpen (v p) := rfl
+
 /-- Membership of a prime filter `F` in `HeytingSpectrum.kripkeValuation v p` is `v p ∈ F`. -/
 @[simp, grind =] lemma mem_kripkeValuation_iff {v : P → H} {p : P} {F : HeytingSpectrum H} :
     F ∈ kripkeValuation v p ↔ v p ∈ F := Iff.rfl
+
 /-- Spectral truth lemma over an arbitrary Heyting algebra `H`: a prime filter
 `F : HeytingSpectrum H` forces `φ` under `HeytingSpectrum.kripkeValuation v` if and only if
 `φ.eval v ∈ F`. -/
@@ -342,6 +384,7 @@ lemma kripkeValuation_def (v : P → H) (p : P) :
   | imp _ _ ih₁ ih₂ =>
     simp only [IntFormula.forces_imp, IntFormula.eval_imp, HeytingSpectrum.himp_mem_iff]
     exact forall_congr' fun Q ↦ imp_congr_right fun _ ↦ imp_congr (ih₁ Q) (ih₂ Q)
+
 /-- Model validity of `φ` under `HeytingSpectrum.kripkeValuation v` holds iff `φ.eval v = ⊤`. -/
 @[grind =] theorem validInKripke_kripkeValuation_iff (v : P → H) (φ : IntFormula P) :
     IntFormula.ValidInKripke (kripkeValuation v) φ ↔ φ.eval v = ⊤ := by
@@ -357,19 +400,23 @@ variable {P : Type u}
 /-- Canonical persistent valuation on `HeytingSpectrum (IntLindenbaum Γ)` (`p ↦ {F | [p] ∈ F}`). -/
 def spectrumValuation (Γ : Set (IntFormula P)) : P → UpperSet (HeytingSpectrum (IntLindenbaum Γ)) :=
   HeytingSpectrum.kripkeValuation fun p ↦ mk Γ (.var p)
+
 /-- Definitional unfolding of `IntLindenbaum.spectrumValuation`. -/
 lemma spectrumValuation_def (Γ : Set (IntFormula P)) :
     spectrumValuation Γ = HeytingSpectrum.kripkeValuation fun p ↦ mk Γ (.var p) := rfl
+
 /-- Membership of `F` in `IntLindenbaum.spectrumValuation Γ p` is `mk Γ (.var p) ∈ F`. -/
 @[simp, grind =] lemma mem_spectrumValuation_iff {Γ : Set (IntFormula P)} {p : P}
     {F : HeytingSpectrum (IntLindenbaum Γ)} :
     F ∈ spectrumValuation Γ p ↔ mk Γ (.var p) ∈ F := Iff.rfl
+
 /-- Canonical prime-filter truth lemma for `IntLindenbaum Γ`: a prime filter `F` forces `φ` under
 `IntLindenbaum.spectrumValuation Γ` if and only if `[φ]_Γ ∈ F`. -/
 @[simp, grind =] theorem forces_spectrumValuation_iff {Γ : Set (IntFormula P)}
     (F : HeytingSpectrum (IntLindenbaum Γ)) (φ : IntFormula P) :
     IntFormula.Forces (spectrumValuation Γ) F φ ↔ mk Γ φ ∈ F := by
   rw [spectrumValuation_def, HeytingSpectrum.forces_kripkeValuation_iff, eval_mk_var]
+
 /-- Every `ψ ∈ Γ` is globally valid in `HeytingSpectrum (IntLindenbaum Γ)`. -/
 theorem validInKripke_spectrumValuation_of_mem {Γ : Set (IntFormula P)} {ψ : IntFormula P}
     (hψ : ψ ∈ Γ) : IntFormula.ValidInKripke (spectrumValuation Γ) ψ := fun F ↦ by
@@ -392,18 +439,22 @@ theorem forces_of_forall_forces {W : Type*} [Preorder W] {V : P → UpperSet W} 
   have hvalid : IntFormula.ValidInKripke V₀ φ :=
     (IntFormula.validInKripke_iff_eval_eq_top V₀ φ).mpr (hprov.eval_eq_top hmod)
   exact (IntFormula.forces_subtype_Ici_iff V w₀ ⟨w₀, le_rfl⟩ φ).mp (hvalid ⟨w₀, le_rfl⟩)
+
 /-- Global Kripke model soundness of `IntProvable`. -/
 theorem validInKripke_of_forall_validInKripke {W : Type*} [Preorder W] {V : P → UpperSet W}
     (hprov : IntProvable Γ φ) (hΓ : ∀ ψ ∈ Γ, IntFormula.ValidInKripke V ψ) :
     IntFormula.ValidInKripke V φ := fun w ↦ hprov.forces_of_forall_forces fun ψ hψ ↦ hΓ ψ hψ w
+
 /-- Frame soundness of `IntProvable` on any preorder `W`. -/
 theorem kripkeValidOn {W : Type*} [Preorder W] (hprov : IntProvable (∅ : Set (IntFormula P)) φ) :
     IntFormula.KripkeValidOn W φ := fun V ↦
   (IntFormula.validInKripke_iff_eval_eq_top V φ).mpr
     (hprov.eval_eq_top (IntFormula.modelsTheory_empty _))
+
 /-- `IntProvable Γ φ` implies `IntFormula.KripkeEntails Γ φ`. -/
 theorem kripkeEntails (hprov : IntProvable Γ φ) : IntFormula.KripkeEntails Γ φ :=
   fun _ _ _ _ hΓ ↦ hprov.forces_of_forall_forces hΓ
+
 /-- Strong global Kripke completeness over partial orders: `Γ ⊢_IPC φ` iff in every partial order
 `W : Type u` and persistent valuation `V` validating `Γ`, `φ` is globally valid. -/
 theorem iff_forall_partialOrder_validInKripke :
@@ -417,10 +468,12 @@ theorem iff_forall_partialOrder_validInKripke :
   exact hnotMem <| (IntLindenbaum.forces_spectrumValuation_iff ⟨F₀, hP⟩ φ).mp <|
     h (HeytingSpectrum (IntLindenbaum Γ)) (IntLindenbaum.spectrumValuation Γ)
       (fun _ hψ ↦ IntLindenbaum.validInKripke_spectrumValuation_of_mem hψ) ⟨F₀, hP⟩
+
 /-- Strong local Kripke completeness: `IntProvable Γ φ ↔ IntFormula.KripkeEntails Γ φ`. -/
 theorem iff_kripkeEntails : IntProvable Γ φ ↔ IntFormula.KripkeEntails Γ φ :=
   ⟨kripkeEntails, fun h ↦ iff_forall_partialOrder_validInKripke.mpr fun W _ V hΓ w ↦
     h W V w fun ψ hψ ↦ hΓ ψ hψ w⟩
+
 /-- Strong local Kripke completeness over partial orders `W : Type u`. -/
 theorem iff_forall_partialOrder_forces :
     IntProvable Γ φ ↔
@@ -429,6 +482,7 @@ theorem iff_forall_partialOrder_forces :
   ⟨fun h _ _ _ _ hΓ ↦ h.forces_of_forall_forces hΓ,
     fun h ↦ iff_forall_partialOrder_validInKripke.mpr fun W _ V hΓ w ↦
       h W V w fun ψ hψ ↦ hΓ ψ hψ w⟩
+
 /-- Four-way equivalence (`List.TFAE`) for strong Kripke completeness of `IntProvable Γ φ`:
 provability, local preorder entailment, local poset entailment, and global poset entailment. -/
 theorem kripke_tfae (Γ : Set (IntFormula P)) (φ : IntFormula P) :
@@ -453,9 +507,11 @@ private noncomputable def intFormulaToHeytingTerm {P : Type u} (l : List P) :
   | .bot => .bot | .and φ ψ => .inf (intFormulaToHeytingTerm l φ) (intFormulaToHeytingTerm l ψ)
   | .or φ ψ => .sup (intFormulaToHeytingTerm l φ) (intFormulaToHeytingTerm l ψ)
   | .imp φ ψ => .himp (intFormulaToHeytingTerm l φ) (intFormulaToHeytingTerm l ψ)
+
 private lemma intFormulaToHeytingTerm_impDepth {P : Type u} (l : List P) (φ : IntFormula P) :
     (intFormulaToHeytingTerm l φ).impDepth = φ.impDepth := by
   induction φ <;> simp [intFormulaToHeytingTerm, *]
+
 private lemma intFormulaToHeytingTerm_vars_subset {P : Type u} (l : List P) {φ : IntFormula P}
     (hsub : ∀ p ∈ φ.varSet, p ∈ l) :
     (intFormulaToHeytingTerm l φ).vars ⊆ Finset.range l.length := by
@@ -471,6 +527,7 @@ private lemma intFormulaToHeytingTerm_vars_subset {P : Type u} (l : List P) {φ 
       HeytingAlgebra.Term.vars_himp, Finset.union_subset_iff]
     exact ⟨iha fun p hp ↦ hsub p (Set.mem_union_left _ hp),
       ihb fun p hp ↦ hsub p (Set.mem_union_right _ hp)⟩
+
 private lemma intFormulaToHeytingTerm_eval {P : Type u} {H : Type*} [HeytingAlgebra H]
     (l : List P) (v : P → H) {φ : IntFormula P} (hsub : ∀ p ∈ φ.varSet, p ∈ l) :
     (intFormulaToHeytingTerm l φ).eval (fun i ↦ if h : i < l.length then v l[i] else ⊥) =
@@ -565,6 +622,7 @@ theorem exists_finite_heyting_countermodel_of_not_intProvable
   let e : Fin (Fintype.card D) ≃ D := (Fintype.equivFin D).symm
   refine ⟨Fin (Fintype.card D), e.heytingAlgebra, inferInstance, e.symm ∘ vD, ?_⟩
   rw [IntFormula.eval_equiv_heytingAlgebra e vD φ]; exact fun htop ↦ hneD (e.symm.injective htop)
+
 /-- Finite Kripke countermodel existence: every intuitionistically unprovable formula `φ`
 (`∅ ⊬_IPC φ`) is refuted at some world of a finite partially ordered Kripke frame `W : Type`. -/
 theorem exists_finite_kripke_countermodel_of_not_intProvable
@@ -575,6 +633,7 @@ theorem exists_finite_kripke_countermodel_of_not_intProvable
   obtain ⟨F, hF⟩ : ∃ F, ¬ IntFormula.Forces (HeytingSpectrum.kripkeValuation v) F φ := by
     by_contra! h; exact hne ((HeytingSpectrum.validInKripke_kripkeValuation_iff v φ).mp h)
   exact ⟨HeytingSpectrum H, inferInstance, inferInstance, HeytingSpectrum.kripkeValuation v, F, hF⟩
+
 /-- Universe-polymorphic finite Heyting algebra completeness across `Type v`: `∅ ⊢_IPC φ` holds if
 and only if `φ.eval v = ⊤` in every finite Heyting algebra `H : Type v`. -/
 theorem iff_forall_finite_heyting_eval_eq_top_univ :
@@ -586,12 +645,14 @@ theorem iff_forall_finite_heyting_eval_eq_top_univ :
   let e : ULift.{v, 0} H ≃ H := Equiv.ulift
   have htop := @hall (ULift.{v, 0} H) e.heytingAlgebra inferInstance (e.symm ∘ v)
   exact hne (e.symm.injective ((IntFormula.eval_equiv_heytingAlgebra e v φ).symm.trans htop))
+
 /-- Finite Heyting algebra completeness (`Type 0` formulation): `∅ ⊢_IPC φ` holds if and only if
 `φ.eval v = ⊤` in every finite Heyting algebra `H : Type`. -/
 theorem iff_forall_finite_heyting_eval_eq_top :
     IntProvable (∅ : Set (IntFormula P)) φ ↔
       ∀ (H : Type) [HeytingAlgebra H] [Finite H] (v : P → H), φ.eval v = ⊤ :=
   iff_forall_finite_heyting_eval_eq_top_univ.{u, 0}
+
 /-- Universe-polymorphic finite Kripke poset completeness across `Type v`: `∅ ⊢_IPC φ` holds if
 and only if `φ` is Kripke-valid on every finite partially ordered frame `W : Type v`. -/
 theorem iff_forall_finite_poset_kripkeValidOn_univ :
@@ -603,12 +664,14 @@ theorem iff_forall_finite_poset_kripkeValidOn_univ :
   let e : ULift.{v, 0} W ≃o W := { toEquiv := Equiv.ulift, map_rel_iff' := Iff.rfl }
   exact hnw (IntFormula.KripkeValidOn.of_surjective_pseudoEpimorphism
     e e.surjective (@hall (ULift.{v, 0} W) _ _) V w)
+
 /-- Finite Kripke poset completeness (`Type 0` formulation): `∅ ⊢_IPC φ` holds if and only if `φ`
 is Kripke-valid on every finite partially ordered frame `W : Type`. -/
 theorem iff_forall_finite_poset_kripkeValidOn :
     IntProvable (∅ : Set (IntFormula P)) φ ↔
       ∀ (W : Type) [PartialOrder W] [Finite W], IntFormula.KripkeValidOn W φ :=
   iff_forall_finite_poset_kripkeValidOn_univ.{u, 0}
+
 /-- Five-way `List.TFAE` for the finite Heyting and Kripke model property of `IntProvable`. -/
 theorem fmp_tfae (φ : IntFormula P) :
     [IntProvable (∅ : Set (IntFormula P)) φ,
@@ -630,19 +693,25 @@ section FrameProperties
 variable (W : Type*) [Preorder W]
 /-- Upward linearity: whenever `w ≤ u` and `w ≤ v`, one has `u ≤ v` or `v ≤ u`. -/
 def IsUpwardLinear : Prop := ∀ ⦃w u v : W⦄, w ≤ u → w ≤ v → u ≤ v ∨ v ≤ u
+
 /-- Definitional unfolding of `Order.IsUpwardLinear`. -/
 lemma isUpwardLinear_def : IsUpwardLinear W = ∀ ⦃w u v : W⦄, w ≤ u → w ≤ v → u ≤ v ∨ v ≤ u := rfl
+
 /-- Characterization of `Order.IsUpwardLinear W` via comparability above every world `w`. -/
 @[simp, grind =] theorem isUpwardLinear_iff :
     IsUpwardLinear W ↔ ∀ ⦃w u v : W⦄, w ≤ u → w ≤ v → u ≤ v ∨ v ≤ u := Iff.rfl
+
 /-- Every linear order is upward linear. -/
 theorem isUpwardLinear_of_linearOrder {L : Type*} [LinearOrder L] : IsUpwardLinear L :=
   fun _ u v _ _ ↦ le_total u v
+
 /-- Upward directedness above every world: `w ≤ u` and `w ≤ v` admit a common upper bound `z`. -/
 def IsUpwardDirectedAbove : Prop := ∀ ⦃w u v : W⦄, w ≤ u → w ≤ v → ∃ z : W, u ≤ z ∧ v ≤ z
+
 /-- Definitional unfolding of `Order.IsUpwardDirectedAbove`. -/
 lemma isUpwardDirectedAbove_def :
     IsUpwardDirectedAbove W = ∀ ⦃w u v : W⦄, w ≤ u → w ≤ v → ∃ z : W, u ≤ z ∧ v ≤ z := rfl
+
 /-- Characterization of `Order.IsUpwardDirectedAbove W` via upper bounds above every world `w`. -/
 @[simp, grind =] theorem isUpwardDirectedAbove_iff :
     IsUpwardDirectedAbove W ↔ ∀ ⦃w u v : W⦄, w ≤ u → w ≤ v → ∃ z : W, u ≤ z ∧ v ≤ z := Iff.rfl
@@ -650,6 +719,7 @@ variable {W}
 /-- Every upward-linear preorder is upward directed above every world. -/
 theorem IsUpwardLinear.isUpwardDirectedAbove (h : IsUpwardLinear W) : IsUpwardDirectedAbove W :=
   fun _ u v hwu hwv ↦ (h hwu hwv).elim (fun huv ↦ ⟨v, huv, le_rfl⟩) (fun hvu ↦ ⟨u, le_rfl, hvu⟩)
+
 /-- Every semilattice-sup is upward directed above every world. -/
 theorem isUpwardDirectedAbove_of_semilatticeSup {S : Type*} [SemilatticeSup S] :
     IsUpwardDirectedAbove S := fun _ u v _ _ ↦ ⟨u ⊔ v, le_sup_left, le_sup_right⟩
@@ -661,21 +731,28 @@ section SuperintuitionisticFormulas
 variable {P : Type u}
 /-- Dummett's Gödel–Dummett prelinearity formula `(φ → ψ) ∨ (ψ → φ)`. -/
 def dummett (φ ψ : IntFormula P) : IntFormula P := (φ.imp ψ).or (ψ.imp φ)
+
 /-- Definitional unfolding of Dummett's formula `IntFormula.dummett`. -/
 @[grind =] lemma dummett_def (φ ψ : IntFormula P) : dummett φ ψ = (φ.imp ψ).or (ψ.imp φ) := rfl
+
 /-- Variable renaming commutes with `IntFormula.dummett`. -/
 @[simp, grind =] lemma map_dummett {Q : Type v} (f : P → Q) (φ ψ : IntFormula P) :
     (dummett φ ψ).map f = dummett (φ.map f) (ψ.map f) := rfl
+
 /-- Simultaneous substitution commutes with `IntFormula.dummett`. -/
 @[simp, grind =] lemma bind_dummett {Q : Type v} (σ : P → IntFormula Q) (φ ψ : IntFormula P) :
     (dummett φ ψ).bind σ = dummett (φ.bind σ) (ψ.bind σ) := rfl
+
 /-- Jankov–De Morgan weak excluded middle formula `¬φ ∨ ¬¬φ`. -/
 def weakEM (φ : IntFormula P) : IntFormula P := φ.neg.or φ.neg.neg
+
 /-- Definitional unfolding of weak excluded middle `IntFormula.weakEM`. -/
 @[grind =] lemma weakEM_def (φ : IntFormula P) : weakEM φ = φ.neg.or φ.neg.neg := rfl
+
 /-- Variable renaming commutes with `IntFormula.weakEM`. -/
 @[simp, grind =] lemma map_weakEM {Q : Type v} (f : P → Q) (φ : IntFormula P) :
     (weakEM φ).map f = weakEM (φ.map f) := rfl
+
 /-- Simultaneous substitution commutes with `IntFormula.weakEM`. -/
 @[simp, grind =] lemma bind_weakEM {Q : Type v} (σ : P → IntFormula Q) (φ : IntFormula P) :
     (weakEM φ).bind σ = weakEM (φ.bind σ) := rfl
@@ -694,6 +771,7 @@ theorem Order.IsUpwardLinear.kripkeValidOn_dummett (hlin : Order.IsUpwardLinear 
   rw [not_or, IntFormula.forces_imp, IntFormula.forces_imp] at hnot; push Not at hnot
   rcases hnot with ⟨⟨u, hwu, huφ, huψ⟩, ⟨v, hwv, hvψ, hvφ⟩⟩
   exact (hlin hwu hwv).elim (fun huv ↦ hvφ (huφ.mono huv)) (fun hvu ↦ huψ (hvψ.mono hvu))
+
 /-- Dummett frame completeness: if `p ≠ q` in `P` and `(p → q) ∨ (q → p)` is Kripke-valid on `W`,
 then `W` is upward linear. -/
 theorem IntFormula.isUpwardLinear_of_kripkeValidOn_dummett {p q : P} (hpq : p ≠ q)
@@ -707,6 +785,7 @@ theorem IntFormula.isUpwardLinear_of_kripkeValidOn_dummett {p q : P} (hpq : p �
   rcases hvalid V w with h₁ | h₂
   · exact Or.inr (by simpa [hVq] using (h₁ hwu (by simp [hVp]) : u ∈ V q))
   · exact Or.inl (by simpa [hVp] using (h₂ hwv (by simp [hVq]) : v ∈ V p))
+
 /-- Bidirectional frame correspondence for Dummett's prelinearity law over `[Nontrivial P]`. -/
 theorem Order.isUpwardLinear_iff_forall_kripkeValidOn_dummett (P : Type u) [Nontrivial P] :
     Order.IsUpwardLinear W ↔
@@ -714,6 +793,7 @@ theorem Order.isUpwardLinear_iff_forall_kripkeValidOn_dummett (P : Type u) [Nont
   obtain ⟨p, q, hpq⟩ := exists_pair_ne P
   exact ⟨fun h φ ψ ↦ h.kripkeValidOn_dummett φ ψ,
     fun hall ↦ IntFormula.isUpwardLinear_of_kripkeValidOn_dummett hpq (hall (.var p) (.var q))⟩
+
 /-- Jankov–De Morgan frame soundness: on any preorder `W` upward directed above every world, every
 instance `¬φ ∨ ¬¬φ` of weak excluded middle is Kripke-valid on `W`. -/
 theorem Order.IsUpwardDirectedAbove.kripkeValidOn_weakEM (hdir : Order.IsUpwardDirectedAbove W)
@@ -724,6 +804,7 @@ theorem Order.IsUpwardDirectedAbove.kripkeValidOn_weakEM (hdir : Order.IsUpwardD
   · exact Or.inl hneg
   · right; rw [IntFormula.forces_neg] at hneg ⊢; push Not at hneg; rcases hneg with ⟨u, hwu, huφ⟩
     exact fun v hwv hvneg ↦ let ⟨z, huz, hvz⟩ := hdir hwu hwv; hvneg hvz (huφ.mono huz)
+
 /-- Jankov–De Morgan frame completeness: if `¬p ∨ ¬¬p` is Kripke-valid on `W` for some `p : P`,
 then `W` is upward directed above every world. -/
 theorem IntFormula.isUpwardDirectedAbove_of_kripkeValidOn_weakEM (p : P)
@@ -736,6 +817,7 @@ theorem IntFormula.isUpwardDirectedAbove_of_kripkeValidOn_weakEM (p : P)
   · exact (hneg hwu (by simp [hVp])).elim
   · by_contra hno; push Not at hno
     exact hnn hwv fun z hvz hzp ↦ hno z (by simpa [IntFormula.forces_var, hVp] using hzp) hvz
+
 /-- Exact bidirectional frame correspondence for weak excluded middle over `[Nonempty P]`. -/
 theorem Order.isUpwardDirectedAbove_iff_forall_kripkeValidOn_weakEM (P : Type u) [Nonempty P] :
     Order.IsUpwardDirectedAbove W ↔
@@ -751,6 +833,7 @@ theorem kripkeValidOn_em_of_symm (hsym : Std.Symm ((· ≤ ·) : W → W → Pro
   classical
   exact if hw : Forces V w φ then Or.inl hw
     else Or.inr fun u hwu huφ ↦ hw (huφ.mono (hsym.symm w u hwu))
+
 /-- On a symmetric preorder `(W, ≤)`, every instance `¬¬φ → φ` of double-negation elimination is
 Kripke-valid. -/
 theorem kripkeValidOn_dne_of_symm (hsym : Std.Symm ((· ≤ ·) : W → W → Prop))
@@ -758,6 +841,7 @@ theorem kripkeValidOn_dne_of_symm (hsym : Std.Symm ((· ≤ ·) : W → W → Pr
   classical
   by_contra hnu
   exact hunn le_rfl fun v huv hvφ ↦ hnu (hvφ.mono (hsym.symm u v huv))
+
 /-- If `p ∨ ¬p` is Kripke-valid on `W` for some `p : P`, then `(W, ≤)` is symmetric. -/
 theorem symm_of_kripkeValidOn_em (p : P)
     (hvalid : KripkeValidOn W ((var p).or (var p).neg)) :
@@ -768,6 +852,7 @@ theorem symm_of_kripkeValidOn_em (p : P)
   rcases hvalid V w with hwp | hwneg
   · simpa [Forces, hVp] using hwp
   · exact (hwneg hwu (by simp [Forces, hVp])).elim⟩
+
 /-- If `¬¬p → p` is Kripke-valid on `W` for some `p : P`, then `(W, ≤)` is symmetric. -/
 theorem symm_of_kripkeValidOn_dne (p : P)
     (hvalid : KripkeValidOn W ((var p).neg.neg.imp (var p))) :
@@ -784,6 +869,7 @@ theorem symm_of_kripkeValidOn_dne (p : P)
       exact @hvneg v le_rfl hvV
   have hwp : w ∈ U := by simpa [Forces, hVp] using hvalid V w le_rfl hwnn
   exact hwp le_rfl⟩
+
 variable (W) in
 /-- Four-way equivalence (`List.TFAE`) characterizing classical collapse on a preorder `(W, ≤)`
 with `p : P`: symmetry of `(· ≤ ·)`, validity of `p ∨ ¬p`, validity of `¬¬p → p`, and validity of
@@ -811,8 +897,10 @@ abbrev ForkPoset : Type := WithBot (Σ _ : Bool, PUnit)
 namespace ForkPoset
 /-- Bottom root world below both `left` and `right`. -/
 def root : ForkPoset := ⊥
+
 /-- First incomparable maximal branch world. -/
 def left : ForkPoset := (⟨false, ()⟩ : Σ _ : Bool, PUnit)
+
 /-- Second incomparable maximal branch world. -/
 def right : ForkPoset := (⟨true, ()⟩ : Σ _ : Bool, PUnit)
 
@@ -862,13 +950,16 @@ theorem not_isUpwardDirectedAbove : ¬ IsUpwardDirectedAbove ForkPoset := fun hd
     cases b
     · exact not_right_le_left hzr
     · exact not_left_le_right hzl
+
 /-- `Order.ForkPoset` is not upward linear (`left` and `right` are incomparable above `root`). -/
 theorem not_isUpwardLinear : ¬ IsUpwardLinear ForkPoset :=
   fun hlin ↦ not_isUpwardDirectedAbove hlin.isUpwardDirectedAbove
+
 /-- Weak excluded middle `¬p ∨ ¬¬p` fails on `Order.ForkPoset`. -/
 theorem not_kripkeValidOn_weakEM {P : Type u} (p : P) :
     ¬ IntFormula.KripkeValidOn ForkPoset (IntFormula.weakEM (.var p)) :=
   fun h ↦ not_isUpwardDirectedAbove (IntFormula.isUpwardDirectedAbove_of_kripkeValidOn_weakEM p h)
+
 /-- Dummett's law `(p → q) ∨ (q → p)` for `p ≠ q` fails on `Order.ForkPoset`. -/
 theorem not_kripkeValidOn_dummett {P : Type u} {p q : P} (hpq : p ≠ q) :
     ¬ IntFormula.KripkeValidOn ForkPoset (IntFormula.dummett (.var p) (.var q)) :=
@@ -878,6 +969,7 @@ end ForkPoset
 /-- The four-world diamond poset `Bool × Bool` is upward directed above every world. -/
 theorem isUpwardDirectedAbove_bool_prod : IsUpwardDirectedAbove (Bool × Bool) :=
   isUpwardDirectedAbove_of_semilatticeSup
+
 /-- The four-world diamond poset `Bool × Bool` is not upward linear (`(true, false)` and
 `(false, true)` are incomparable above `(false, false)`). -/
 theorem not_isUpwardLinear_bool_prod : ¬ IsUpwardLinear (Bool × Bool) := fun hlin ↦ by
@@ -885,38 +977,46 @@ theorem not_isUpwardLinear_bool_prod : ¬ IsUpwardLinear (Bool × Bool) := fun h
     (⟨le_rfl, Bool.false_le true⟩ : (false, false) ≤ (false, true)) with hle | hge
   · exact (by decide : ¬ ((true : Bool) ≤ false)) hle.1
   · exact (by decide : ¬ ((true : Bool) ≤ false)) hge.2
+
 /-- Every instance of weak excluded middle `¬φ ∨ ¬¬φ` is Kripke-valid on `Bool × Bool`. -/
 theorem kripkeValidOn_weakEM_bool_prod {P : Type u} (φ : IntFormula P) :
     IntFormula.KripkeValidOn (Bool × Bool) (IntFormula.weakEM φ) :=
   isUpwardDirectedAbove_bool_prod.kripkeValidOn_weakEM φ
+
 /-- Dummett's law `(p → q) ∨ (q → p)` for `p ≠ q` is refuted on `Bool × Bool`, separating the
 Jankov–De Morgan logic $\mathbf{KC}$ from Gödel–Dummett logic $\mathbf{LC}$. -/
 theorem not_kripkeValidOn_dummett_bool_prod {P : Type u} {p q : P} (hpq : p ≠ q) :
     ¬ IntFormula.KripkeValidOn (Bool × Bool) (IntFormula.dummett (.var p) (.var q)) :=
   fun h ↦ not_isUpwardLinear_bool_prod (IntFormula.isUpwardLinear_of_kripkeValidOn_dummett hpq h)
+
 /-- Positive `[Nontrivial]` witness for `Order.IsUpwardLinear` on `Bool`. -/
 theorem exists_nontrivial_isUpwardLinear :
     ∃ (W : Type) (_ : PartialOrder W) (_ : Nontrivial W), IsUpwardLinear W :=
   ⟨Bool, inferInstance, inferInstance, isUpwardLinear_of_linearOrder⟩
+
 /-- Negative `[Nontrivial]` witness for `Order.IsUpwardLinear` on `Bool × Bool`. -/
 theorem exists_nontrivial_not_isUpwardLinear :
     ∃ (W : Type) (_ : PartialOrder W) (_ : Nontrivial W), ¬ IsUpwardLinear W :=
   ⟨Bool × Bool, inferInstance, inferInstance, not_isUpwardLinear_bool_prod⟩
+
 /-- Positive `[Nontrivial]` witness for `Order.IsUpwardDirectedAbove` on `Bool × Bool`. -/
 theorem exists_nontrivial_isUpwardDirectedAbove :
     ∃ (W : Type) (_ : PartialOrder W) (_ : Nontrivial W), IsUpwardDirectedAbove W :=
   ⟨Bool × Bool, inferInstance, inferInstance, isUpwardDirectedAbove_bool_prod⟩
+
 /-- Negative `[Nontrivial]` witness for `Order.IsUpwardDirectedAbove` on `Order.ForkPoset`. -/
 theorem exists_nontrivial_not_isUpwardDirectedAbove :
     ∃ (W : Type) (_ : PartialOrder W) (_ : Nontrivial W), ¬ IsUpwardDirectedAbove W :=
   ⟨ForkPoset, inferInstance,
     ⟨⟨ForkPoset.root, ForkPoset.left, WithBot.bot_ne_coe⟩⟩,
     ForkPoset.not_isUpwardDirectedAbove⟩
+
 /-- Consequently, for `p ≠ q`, Dummett's formula `(p → q) ∨ (q → p)` is not intuitionistically
 provable from `∅`. -/
 theorem _root_.IntProvable.not_intProvable_empty_dummett {P : Type u} {p q : P} (hpq : p ≠ q) :
     ¬ IntProvable (∅ : Set (IntFormula P)) (IntFormula.dummett (.var p) (.var q)) :=
   fun h ↦ not_kripkeValidOn_dummett_bool_prod hpq h.kripkeValidOn
+
 /-- Consequently, weak excluded middle `¬p ∨ ¬¬p` is not intuitionistically provable from `∅`. -/
 theorem _root_.IntProvable.not_intProvable_empty_weakEM {P : Type u} (p : P) :
     ¬ IntProvable (∅ : Set (IntFormula P)) (IntFormula.weakEM (.var p)) :=

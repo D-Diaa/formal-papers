@@ -62,10 +62,13 @@ instance instSetLike : SetLike (FreeGenFrame G) (Finset G) where
 instance instPartialOrder : PartialOrder (FreeGenFrame G) := .ofSetLike (FreeGenFrame G)
 
 @[ext] lemma ext {U V : FreeGenFrame G} (h : ∀ S, S ∈ U ↔ S ∈ V) : U = V := SetLike.ext h
+
 @[simp] lemma mem_mk {s : Set (Finset G)} {hup} {S : Finset G} :
     S ∈ FreeGenFrame.mk s hup ↔ S ∈ s := Iff.rfl
+
 @[simp, norm_cast] lemma coe_mk {s : Set (Finset G)} {hup} :
     (FreeGenFrame.mk s hup : Set (Finset G)) = s := rfl
+
 lemma isUpperSet {U : FreeGenFrame G} {S T : Finset G} (hST : S ⊆ T) (hS : S ∈ U) : T ∈ U :=
   U.isUpperSet' hST hS
 
@@ -96,25 +99,36 @@ instance instInfSet : InfSet (FreeGenFrame G) where
     Set.mem_iInter₂.mpr fun U hU ↦ U.isUpperSet hST (Set.mem_iInter₂.mp hS U hU)⟩
 
 @[simp, norm_cast] lemma coe_bot : ((⊥ : FreeGenFrame G) : Set (Finset G)) = ∅ := rfl
+
 @[simp] lemma mem_bot {S : Finset G} : S ∈ (⊥ : FreeGenFrame G) ↔ False := Iff.rfl
+
 @[simp, norm_cast] lemma coe_top : ((⊤ : FreeGenFrame G) : Set (Finset G)) = Set.univ := rfl
+
 @[simp] lemma mem_top (S : Finset G) : S ∈ (⊤ : FreeGenFrame G) := trivial
+
 @[simp, norm_cast] lemma coe_sup (U V : FreeGenFrame G) :
     ((U ⊔ V : FreeGenFrame G) : Set (Finset G)) = (U : Set (Finset G)) ∪ V := rfl
+
 @[simp, grind =] lemma mem_sup {U V : FreeGenFrame G} {S : Finset G} :
     S ∈ U ⊔ V ↔ S ∈ U ∨ S ∈ V := Iff.rfl
+
 @[simp, norm_cast] lemma coe_inf (U V : FreeGenFrame G) :
     ((U ⊓ V : FreeGenFrame G) : Set (Finset G)) = (U : Set (Finset G)) ∩ V := rfl
+
 @[simp, grind =] lemma mem_inf {U V : FreeGenFrame G} {S : Finset G} :
     S ∈ U ⊓ V ↔ S ∈ U ∧ S ∈ V := Iff.rfl
+
 @[simp, norm_cast] lemma coe_sSup (𝒮 : Set (FreeGenFrame G)) :
     ((sSup 𝒮 : FreeGenFrame G) : Set (Finset G)) = ⋃ U ∈ 𝒮, (U : Set (Finset G)) := rfl
+
 @[simp, grind =] lemma mem_sSup {𝒮 : Set (FreeGenFrame G)} {S : Finset G} :
     S ∈ sSup 𝒮 ↔ ∃ U ∈ 𝒮, S ∈ U := by
   change S ∈ ⋃ U ∈ 𝒮, (U : Set (Finset G)) ↔ _
   simp only [Set.mem_iUnion, exists_prop, SetLike.mem_coe]
+
 @[simp, norm_cast] lemma coe_sInf (𝒮 : Set (FreeGenFrame G)) :
     ((sInf 𝒮 : FreeGenFrame G) : Set (Finset G)) = ⋂ U ∈ 𝒮, (U : Set (Finset G)) := rfl
+
 @[simp, grind =] lemma mem_sInf {𝒮 : Set (FreeGenFrame G)} {S : Finset G} :
     S ∈ sInf 𝒮 ↔ ∀ U ∈ 𝒮, S ∈ U := by
   change S ∈ ⋂ U ∈ 𝒮, (U : Set (Finset G)) ↔ _
@@ -153,6 +167,7 @@ def of (g : G) : FreeGenFrame G where
 
 /-- Unfolding equation for `Order.FreeGenFrame.of`. -/
 theorem of_def (g : G) : (of g : Set (Finset G)) = {S : Finset G | g ∈ S} := rfl
+
 @[simp, grind =] lemma mem_of {g : G} {S : Finset G} : S ∈ of g ↔ g ∈ S := Iff.rfl
 
 private lemma mem_finset_inf_of {S T : Finset G} :
@@ -279,14 +294,19 @@ def eval {G : Type u} {M : Type v} [Order.Frame M] (f : G → M) : FrameTerm.{u,
 
 @[simp] lemma eval_var {G : Type u} {M : Type v} [Order.Frame M] (f : G → M) (g : G) :
     eval f (var g : FrameTerm.{u, w} G) = f g := rfl
+
 @[simp] lemma eval_top {G : Type u} {M : Type v} [Order.Frame M] (f : G → M) :
     eval f (top : FrameTerm.{u, w} G) = ⊤ := rfl
+
 @[simp] lemma eval_bot {G : Type u} {M : Type v} [Order.Frame M] (f : G → M) :
     eval f (bot : FrameTerm.{u, w} G) = ⊥ := rfl
+
 @[simp] lemma eval_inf {G : Type u} {M : Type v} [Order.Frame M] (f : G → M)
     (a b : FrameTerm.{u, w} G) : eval f (inf a b) = eval f a ⊓ eval f b := rfl
+
 @[simp] lemma eval_sup {G : Type u} {M : Type v} [Order.Frame M] (f : G → M)
     (a b : FrameTerm.{u, w} G) : eval f (sup a b) = eval f a ⊔ eval f b := rfl
+
 @[simp] lemma eval_iSup {G : Type u} {M : Type v} [Order.Frame M] (f : G → M)
     {ι : Type w} (φ : ι → FrameTerm.{u, w} G) :
     eval f (iSup φ) = ⨆ i, eval f (φ i) := rfl
@@ -301,14 +321,19 @@ theorem toFreeFrame_def {G : Type u} :
 
 @[simp] lemma toFreeFrame_var {G : Type u} (g : G) :
     (var g : FrameTerm.{u, w} G).toFreeFrame = FreeGenFrame.of g := rfl
+
 @[simp] lemma toFreeFrame_top {G : Type u} :
     (top : FrameTerm.{u, w} G).toFreeFrame = ⊤ := rfl
+
 @[simp] lemma toFreeFrame_bot {G : Type u} :
     (bot : FrameTerm.{u, w} G).toFreeFrame = ⊥ := rfl
+
 @[simp] lemma toFreeFrame_inf {G : Type u} (a b : FrameTerm.{u, w} G) :
     (inf a b).toFreeFrame = a.toFreeFrame ⊓ b.toFreeFrame := rfl
+
 @[simp] lemma toFreeFrame_sup {G : Type u} (a b : FrameTerm.{u, w} G) :
     (sup a b).toFreeFrame = a.toFreeFrame ⊔ b.toFreeFrame := rfl
+
 @[simp] lemma toFreeFrame_iSup {G : Type u} {ι : Type w} (φ : ι → FrameTerm.{u, w} G) :
     (iSup φ).toFreeFrame = ⨆ i, (φ i).toFreeFrame := rfl
 

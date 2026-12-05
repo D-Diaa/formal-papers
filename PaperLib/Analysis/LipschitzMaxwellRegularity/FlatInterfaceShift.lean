@@ -16,9 +16,9 @@ import TauCeti.Analysis.Sobolev.Wkp.LineDeriv
 /-!
 # Flat-Interface Piecewise-$H^2$ Elliptic Transmission Shift
 
-This module establishes the flat-interface piecewise-$H^2$ elliptic shift across the hyperplane
-$\{y_2 = 0\} \subset \mathbb{R}^3$ for uniformly elliptic piecewise-Lipschitz coefficients
-$(a_+, a_-)$ on $\mathbb{R}^3_\pm$ and interface flux jump $\eta \in H^{1/2}(\mathbb{R}^2)$:
+This module establishes the global flat-interface piecewise-$H^2$ elliptic shift across the
+hyperplane $\{y_2 = 0\} \subset \mathbb{R}^3$ for uniformly elliptic piecewise-Lipschitz
+coefficients $(a_+, a_-)$ on $\mathbb{R}^3_\pm$:
 
 * **Half-space tangential difference-quotient bounds and discrete integration by parts**:
   `norm_value_differenceQuotient_upperHalfSpace3_le`,
@@ -27,17 +27,10 @@ $(a_+, a_-)$ on $\mathbb{R}^3_\pm$ and interface flux jump $\eta \in H^{1/2}(\ma
 * **Global flat-interface shift**: `exists_flatInterface_global_wkp_two_shift` applies tangential
   Nirenberg difference quotients simultaneously across `nsUpperHalf3` and `nsLowerHalf3`
   together with `exists_wkp_two_of_tangential_bounds` on each half-space.
-* **Localized flat-interface shift**: `exists_flatInterface_local_wkp_two_shift` combines
-  coefficient extension (`TauCeti.PDE.UniformlyEllipticOn.exists_lipschitzWith_eqOn_inter`),
-  Gagliardo $H^{1/2}(\mathbb{R}^2) \to H^1(\mathbb{R}^3_+)$ lifting
-  (`exists_gagliardo_halfSpace_extension`), smooth cutoff localization without boundary-jump
-  commutators, and the global shift to obtain piecewise $W^{2,2}$ regularity on
-  $V \cap \mathbb{R}^3_\pm$ with a uniform quantitative estimate.
 
 ## Main declarations
 
 * `MeasureTheory.exists_flatInterface_global_wkp_two_shift`
-* `MeasureTheory.exists_flatInterface_local_wkp_two_shift`
 -/
 
 public section

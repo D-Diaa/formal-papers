@@ -932,7 +932,9 @@ private theorem k4_flowCount_eq (A : Type w) [AddCommGroup A] [Fintype A]
   rw [← k4Orient.flowCount_eq A, k4Orient.flowCount_def A, Fintype.card_congr k4_flow_equiv]
 
 private theorem k4_zmod_two_card : Fintype.card (K4Triple (ZMod 2)) = 0 := by decide
+
 private theorem k4_zmod_three_card : Fintype.card (K4Triple (ZMod 3)) = 0 := by decide
+
 private theorem k4_zmod_four_card : Fintype.card (K4Triple (ZMod 4)) = 6 := by decide
 
 /-- Negative witness: `K_4` admits no nowhere-zero `ZMod 2`-flow (`flowCount (ZMod 2) = 0`). -/

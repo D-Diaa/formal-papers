@@ -95,29 +95,35 @@ theorem re_conj_inv_neg_conj_sq_mul {lam : ℂ} (hnorm : ‖lam‖ = 1) (c₁ : 
 /-- Complex Taylor coefficient $g_{20} = \frac{1}{2}\partial_{zz}(F + iG)(0)$ from real partials. -/
 noncomputable def complexCoeff20 (F_XX F_XY F_YY G_XX G_XY G_YY : ℝ) : ℂ :=
   ((F_XX - F_YY + 2 * G_XY : ℝ) + Complex.I * (G_XX - G_YY - 2 * F_XY : ℝ)) / 8
+
 /-- Definitional expansion of `Dynamics.complexCoeff20`. -/
 theorem complexCoeff20_def (F_XX F_XY F_YY G_XX G_XY G_YY : ℝ) :
     complexCoeff20 F_XX F_XY F_YY G_XX G_XY G_YY =
       ((F_XX - F_YY + 2 * G_XY : ℝ) + Complex.I * (G_XX - G_YY - 2 * F_XY : ℝ)) / 8 := rfl
+
 @[simp] theorem complexCoeff20_zero : complexCoeff20 0 0 0 0 0 0 = 0 := by simp [complexCoeff20]
 
 /-- Complex Taylor coefficient $g_{11} = \partial_{z\bar{z}}(F + iG)(0)$ from real partials. -/
 noncomputable def complexCoeff11 (F_XX F_YY G_XX G_YY : ℝ) : ℂ :=
   ((F_XX + F_YY : ℝ) + Complex.I * (G_XX + G_YY : ℝ)) / 4
+
 /-- Definitional expansion of `Dynamics.complexCoeff11`. -/
 theorem complexCoeff11_def (F_XX F_YY G_XX G_YY : ℝ) :
     complexCoeff11 F_XX F_YY G_XX G_YY =
       ((F_XX + F_YY : ℝ) + Complex.I * (G_XX + G_YY : ℝ)) / 4 := rfl
+
 @[simp] theorem complexCoeff11_zero : complexCoeff11 0 0 0 0 = 0 := by simp [complexCoeff11]
 
 /-- Complex Taylor coefficient $g_{02} = \frac{1}{2}\partial_{\bar{z}\bar{z}}(F + iG)(0)$ from
 real partials. -/
 noncomputable def complexCoeff02 (F_XX F_XY F_YY G_XX G_XY G_YY : ℝ) : ℂ :=
   ((F_XX - F_YY - 2 * G_XY : ℝ) + Complex.I * (G_XX - G_YY + 2 * F_XY : ℝ)) / 8
+
 /-- Definitional expansion of `Dynamics.complexCoeff02`. -/
 theorem complexCoeff02_def (F_XX F_XY F_YY G_XX G_XY G_YY : ℝ) :
     complexCoeff02 F_XX F_XY F_YY G_XX G_XY G_YY =
       ((F_XX - F_YY - 2 * G_XY : ℝ) + Complex.I * (G_XX - G_YY + 2 * F_XY : ℝ)) / 8 := rfl
+
 @[simp] theorem complexCoeff02_zero : complexCoeff02 0 0 0 0 0 0 = 0 := by simp [complexCoeff02]
 
 /-- Complex Taylor coefficient $g_{30} = \frac{1}{6}\partial_{zzz}(F + iG)(0)$ from real
@@ -125,11 +131,13 @@ partials. -/
 noncomputable def complexCoeff30 (F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY : ℝ) : ℂ :=
   ((F_XXX - 3 * F_XYY + 3 * G_XXY - G_YYY : ℝ) +
     Complex.I * (G_XXX - 3 * G_XYY - 3 * F_XXY + F_YYY : ℝ)) / 48
+
 /-- Definitional expansion of `Dynamics.complexCoeff30`. -/
 theorem complexCoeff30_def (F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY : ℝ) :
     complexCoeff30 F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY =
       ((F_XXX - 3 * F_XYY + 3 * G_XXY - G_YYY : ℝ) +
         Complex.I * (G_XXX - 3 * G_XYY - 3 * F_XXY + F_YYY : ℝ)) / 48 := rfl
+
 @[simp] theorem complexCoeff30_zero : complexCoeff30 0 0 0 0 0 0 0 0 = 0 := by
   simp [complexCoeff30]
 
@@ -138,11 +146,13 @@ real partials. -/
 noncomputable def complexCoeff21 (F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY : ℝ) : ℂ :=
   ((F_XXX + F_XYY + G_XXY + G_YYY : ℝ) +
     Complex.I * (G_XXX + G_XYY - F_XXY - F_YYY : ℝ)) / 16
+
 /-- Definitional expansion of `Dynamics.complexCoeff21`. -/
 theorem complexCoeff21_def (F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY : ℝ) :
     complexCoeff21 F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY =
       ((F_XXX + F_XYY + G_XXY + G_YYY : ℝ) +
         Complex.I * (G_XXX + G_XYY - F_XXY - F_YYY : ℝ)) / 16 := rfl
+
 @[simp] theorem complexCoeff21_zero : complexCoeff21 0 0 0 0 0 0 0 0 = 0 := by
   simp [complexCoeff21]
 
@@ -151,11 +161,13 @@ real partials. -/
 noncomputable def complexCoeff12 (F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY : ℝ) : ℂ :=
   ((F_XXX + F_XYY - G_XXY - G_YYY : ℝ) +
     Complex.I * (G_XXX + G_XYY + F_XXY + F_YYY : ℝ)) / 16
+
 /-- Definitional expansion of `Dynamics.complexCoeff12`. -/
 theorem complexCoeff12_def (F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY : ℝ) :
     complexCoeff12 F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY =
       ((F_XXX + F_XYY - G_XXY - G_YYY : ℝ) +
         Complex.I * (G_XXX + G_XYY + F_XXY + F_YYY : ℝ)) / 16 := rfl
+
 @[simp] theorem complexCoeff12_zero : complexCoeff12 0 0 0 0 0 0 0 0 = 0 := by
   simp [complexCoeff12]
 
@@ -164,11 +176,13 @@ from real partials. -/
 noncomputable def complexCoeff03 (F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY : ℝ) : ℂ :=
   ((F_XXX - 3 * F_XYY - 3 * G_XXY + G_YYY : ℝ) +
     Complex.I * (G_XXX - 3 * G_XYY + 3 * F_XXY - F_YYY : ℝ)) / 48
+
 /-- Definitional expansion of `Dynamics.complexCoeff03`. -/
 theorem complexCoeff03_def (F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY : ℝ) :
     complexCoeff03 F_XXX F_XXY F_XYY F_YYY G_XXX G_XXY G_XYY G_YYY =
       ((F_XXX - 3 * F_XYY - 3 * G_XXY + G_YYY : ℝ) +
         Complex.I * (G_XXX - 3 * G_XYY + 3 * F_XXY - F_YYY : ℝ)) / 48 := rfl
+
 @[simp] theorem complexCoeff03_zero : complexCoeff03 0 0 0 0 0 0 0 0 = 0 := by
   simp [complexCoeff03]
 
@@ -179,12 +193,14 @@ def complexCubicPoly (lam g₂₀ g₁₁ g₀₂ g₃₀ g₂₁ g₁₂ g₀�
   lam * z + g₂₀ * z ^ 2 + g₁₁ * z * starRingEnd ℂ z + g₀₂ * (starRingEnd ℂ z) ^ 2 +
     g₃₀ * z ^ 3 + g₂₁ * z ^ 2 * starRingEnd ℂ z + g₁₂ * z * (starRingEnd ℂ z) ^ 2 +
     g₀₃ * (starRingEnd ℂ z) ^ 3
+
 /-- Definitional expansion of `Dynamics.complexCubicPoly`. -/
 theorem complexCubicPoly_def (lam g₂₀ g₁₁ g₀₂ g₃₀ g₂₁ g₁₂ g₀₃ z : ℂ) :
     complexCubicPoly lam g₂₀ g₁₁ g₀₂ g₃₀ g₂₁ g₁₂ g₀₃ z =
       lam * z + g₂₀ * z ^ 2 + g₁₁ * z * starRingEnd ℂ z + g₀₂ * (starRingEnd ℂ z) ^ 2 +
         g₃₀ * z ^ 3 + g₂₁ * z ^ 2 * starRingEnd ℂ z + g₁₂ * z * (starRingEnd ℂ z) ^ 2 +
         g₀₃ * (starRingEnd ℂ z) ^ 3 := rfl
+
 @[simp] theorem complexCubicPoly_zero (lam g₂₀ g₁₁ g₀₂ g₃₀ g₂₁ g₁₂ g₀₃ : ℂ) :
     complexCubicPoly lam g₂₀ g₁₁ g₀₂ g₃₀ g₂₁ g₁₂ g₀₃ 0 = 0 := by simp [complexCubicPoly]
 
@@ -264,31 +280,39 @@ section NormalFormCoeffs
 
 /-- Quadratic $w^2$ normal-form conjugacy coefficient $h_{20} = g_{20} / (\lambda^2 - \lambda)$. -/
 noncomputable def nfH20 (lam g₂₀ : ℂ) : ℂ := g₂₀ / (lam ^ 2 - lam)
+
 /-- Definitional expansion of `Dynamics.nfH20`. -/
 theorem nfH20_def (lam g₂₀ : ℂ) : nfH20 lam g₂₀ = g₂₀ / (lam ^ 2 - lam) := rfl
+
 @[simp] theorem nfH20_zero (lam : ℂ) : nfH20 lam 0 = 0 := by simp [nfH20]
 
 /-- Quadratic $w\bar{w}$ normal-form conjugacy coefficient
 $h_{11} = g_{11} / (|\lambda|^2 - \lambda)$. -/
 noncomputable def nfH11 (lam g₁₁ : ℂ) : ℂ := g₁₁ / ((‖lam‖ ^ 2 : ℂ) - lam)
+
 /-- Definitional expansion of `Dynamics.nfH11`. -/
 theorem nfH11_def (lam g₁₁ : ℂ) : nfH11 lam g₁₁ = g₁₁ / ((‖lam‖ ^ 2 : ℂ) - lam) := rfl
+
 @[simp] theorem nfH11_zero (lam : ℂ) : nfH11 lam 0 = 0 := by simp [nfH11]
 
 /-- Quadratic $\bar{w}^2$ normal-form conjugacy coefficient
 $h_{02} = g_{02} / (\bar{\lambda}^2 - \lambda)$. -/
 noncomputable def nfH02 (lam g₀₂ : ℂ) : ℂ := g₀₂ / ((starRingEnd ℂ lam) ^ 2 - lam)
+
 /-- Definitional expansion of `Dynamics.nfH02`. -/
 theorem nfH02_def (lam g₀₂ : ℂ) : nfH02 lam g₀₂ = g₀₂ / ((starRingEnd ℂ lam) ^ 2 - lam) := rfl
+
 @[simp] theorem nfH02_zero (lam : ℂ) : nfH02 lam 0 = 0 := by simp [nfH02]
 
 /-- Cubic $w^3$ homological right-hand side $2 g_{20} h_{20} + g_{11} \bar{h}_{02} + g_{30}$. -/
 noncomputable def nfC30 (lam g₂₀ g₁₁ g₀₂ g₃₀ : ℂ) : ℂ :=
   2 * g₂₀ * nfH20 lam g₂₀ + g₁₁ * starRingEnd ℂ (nfH02 lam g₀₂) + g₃₀
+
 /-- Definitional expansion of `Dynamics.nfC30`. -/
 theorem nfC30_def (lam g₂₀ g₁₁ g₀₂ g₃₀ : ℂ) :
     nfC30 lam g₂₀ g₁₁ g₀₂ g₃₀ =
       2 * g₂₀ * nfH20 lam g₂₀ + g₁₁ * starRingEnd ℂ (nfH02 lam g₀₂) + g₃₀ := rfl
+
 @[simp] theorem nfC30_zero (lam : ℂ) : nfC30 lam 0 0 0 0 = 0 := by simp [nfC30]
 
 /-- Resonant cubic normal-form coefficient
@@ -296,11 +320,13 @@ $c_{21} = 2 g_{20} h_{11} + g_{11}(\bar{h}_{11} + h_{20}) + 2 g_{02}\bar{h}_{02}
 noncomputable def nfC21 (lam g₂₀ g₁₁ g₀₂ g₂₁ : ℂ) : ℂ :=
   2 * g₂₀ * nfH11 lam g₁₁ + g₁₁ * (starRingEnd ℂ (nfH11 lam g₁₁) + nfH20 lam g₂₀) +
     2 * g₀₂ * starRingEnd ℂ (nfH02 lam g₀₂) + g₂₁
+
 /-- Definitional expansion of `Dynamics.nfC21`. -/
 theorem nfC21_def (lam g₂₀ g₁₁ g₀₂ g₂₁ : ℂ) :
     nfC21 lam g₂₀ g₁₁ g₀₂ g₂₁ =
       2 * g₂₀ * nfH11 lam g₁₁ + g₁₁ * (starRingEnd ℂ (nfH11 lam g₁₁) + nfH20 lam g₂₀) +
         2 * g₀₂ * starRingEnd ℂ (nfH02 lam g₀₂) + g₂₁ := rfl
+
 @[simp] theorem nfC21_zero (lam : ℂ) : nfC21 lam 0 0 0 0 = 0 := by simp [nfC21]
 
 /-- Cubic $w\bar{w}^2$ homological right-hand side
@@ -308,54 +334,66 @@ $2 g_{20} h_{02} + g_{11}(h_{11} + \bar{h}_{20}) + 2 g_{02}\bar{h}_{11} + g_{12}
 noncomputable def nfC12 (lam g₂₀ g₁₁ g₀₂ g₁₂ : ℂ) : ℂ :=
   2 * g₂₀ * nfH02 lam g₀₂ + g₁₁ * (nfH11 lam g₁₁ + starRingEnd ℂ (nfH20 lam g₂₀)) +
     2 * g₀₂ * starRingEnd ℂ (nfH11 lam g₁₁) + g₁₂
+
 /-- Definitional expansion of `Dynamics.nfC12`. -/
 theorem nfC12_def (lam g₂₀ g₁₁ g₀₂ g₁₂ : ℂ) :
     nfC12 lam g₂₀ g₁₁ g₀₂ g₁₂ =
       2 * g₂₀ * nfH02 lam g₀₂ + g₁₁ * (nfH11 lam g₁₁ + starRingEnd ℂ (nfH20 lam g₂₀)) +
         2 * g₀₂ * starRingEnd ℂ (nfH11 lam g₁₁) + g₁₂ := rfl
+
 @[simp] theorem nfC12_zero (lam : ℂ) : nfC12 lam 0 0 0 0 = 0 := by simp [nfC12]
 
 /-- Cubic $\bar{w}^3$ homological right-hand side
 $g_{11} h_{02} + 2 g_{02}\bar{h}_{20} + g_{03}$. -/
 noncomputable def nfC03 (lam g₂₀ g₁₁ g₀₂ g₀₃ : ℂ) : ℂ :=
   g₁₁ * nfH02 lam g₀₂ + 2 * g₀₂ * starRingEnd ℂ (nfH20 lam g₂₀) + g₀₃
+
 /-- Definitional expansion of `Dynamics.nfC03`. -/
 theorem nfC03_def (lam g₂₀ g₁₁ g₀₂ g₀₃ : ℂ) :
     nfC03 lam g₂₀ g₁₁ g₀₂ g₀₃ =
       g₁₁ * nfH02 lam g₀₂ + 2 * g₀₂ * starRingEnd ℂ (nfH20 lam g₂₀) + g₀₃ := rfl
+
 @[simp] theorem nfC03_zero (lam : ℂ) : nfC03 lam 0 0 0 0 = 0 := by simp [nfC03]
 
 /-- Cubic $w^3$ normal-form conjugacy coefficient. -/
 noncomputable def nfH30 (lam g₂₀ g₁₁ g₀₂ g₃₀ : ℂ) : ℂ :=
   nfC30 lam g₂₀ g₁₁ g₀₂ g₃₀ / (lam ^ 3 - lam)
+
 /-- Definitional expansion of `Dynamics.nfH30`. -/
 theorem nfH30_def (lam g₂₀ g₁₁ g₀₂ g₃₀ : ℂ) :
     nfH30 lam g₂₀ g₁₁ g₀₂ g₃₀ = nfC30 lam g₂₀ g₁₁ g₀₂ g₃₀ / (lam ^ 3 - lam) := rfl
+
 @[simp] theorem nfH30_zero (lam : ℂ) : nfH30 lam 0 0 0 0 = 0 := by simp [nfH30]
 
 /-- Cubic $w\bar{w}^2$ normal-form conjugacy coefficient. -/
 noncomputable def nfH12 (lam g₂₀ g₁₁ g₀₂ g₁₂ : ℂ) : ℂ :=
   nfC12 lam g₂₀ g₁₁ g₀₂ g₁₂ / ((‖lam‖ ^ 2 : ℂ) * starRingEnd ℂ lam - lam)
+
 /-- Definitional expansion of `Dynamics.nfH12`. -/
 theorem nfH12_def (lam g₂₀ g₁₁ g₀₂ g₁₂ : ℂ) :
     nfH12 lam g₂₀ g₁₁ g₀₂ g₁₂ =
       nfC12 lam g₂₀ g₁₁ g₀₂ g₁₂ / ((‖lam‖ ^ 2 : ℂ) * starRingEnd ℂ lam - lam) := rfl
+
 @[simp] theorem nfH12_zero (lam : ℂ) : nfH12 lam 0 0 0 0 = 0 := by simp [nfH12]
 
 /-- Cubic $\bar{w}^3$ normal-form conjugacy coefficient. -/
 noncomputable def nfH03 (lam g₂₀ g₁₁ g₀₂ g₀₃ : ℂ) : ℂ :=
   nfC03 lam g₂₀ g₁₁ g₀₂ g₀₃ / ((starRingEnd ℂ lam) ^ 3 - lam)
+
 /-- Definitional expansion of `Dynamics.nfH03`. -/
 theorem nfH03_def (lam g₂₀ g₁₁ g₀₂ g₀₃ : ℂ) :
     nfH03 lam g₂₀ g₁₁ g₀₂ g₀₃ =
       nfC03 lam g₂₀ g₁₁ g₀₂ g₀₃ / ((starRingEnd ℂ lam) ^ 3 - lam) := rfl
+
 @[simp] theorem nfH03_zero (lam : ℂ) : nfH03 lam 0 0 0 0 = 0 := by simp [nfH03]
 
 /-- Truncated cubic normal-form map $N(w) = \lambda w + c_{21} w^2 \bar{w}$. -/
 def nfNormalForm (lam c₂₁ w : ℂ) : ℂ := lam * w + c₂₁ * w ^ 2 * starRingEnd ℂ w
+
 /-- Definitional expansion of `Dynamics.nfNormalForm`. -/
 theorem nfNormalForm_def (lam c₂₁ w : ℂ) :
     nfNormalForm lam c₂₁ w = lam * w + c₂₁ * w ^ 2 * starRingEnd ℂ w := rfl
+
 @[simp] theorem nfNormalForm_zero (lam c₂₁ : ℂ) : nfNormalForm lam c₂₁ 0 = 0 := by
   simp [nfNormalForm]
 
@@ -365,11 +403,13 @@ h_{30} w^3 + h_{12} w\bar{w}^2 + h_{03}\bar{w}^3$. -/
 def nfConjugacy (h₂₀ h₁₁ h₀₂ h₃₀ h₁₂ h₀₃ w : ℂ) : ℂ :=
   w + h₂₀ * w ^ 2 + h₁₁ * w * starRingEnd ℂ w + h₀₂ * (starRingEnd ℂ w) ^ 2 +
     h₃₀ * w ^ 3 + h₁₂ * w * (starRingEnd ℂ w) ^ 2 + h₀₃ * (starRingEnd ℂ w) ^ 3
+
 /-- Definitional expansion of `Dynamics.nfConjugacy`. -/
 theorem nfConjugacy_def (h₂₀ h₁₁ h₀₂ h₃₀ h₁₂ h₀₃ w : ℂ) :
     nfConjugacy h₂₀ h₁₁ h₀₂ h₃₀ h₁₂ h₀₃ w =
       w + h₂₀ * w ^ 2 + h₁₁ * w * starRingEnd ℂ w + h₀₂ * (starRingEnd ℂ w) ^ 2 +
         h₃₀ * w ^ 3 + h₁₂ * w * (starRingEnd ℂ w) ^ 2 + h₀₃ * (starRingEnd ℂ w) ^ 3 := rfl
+
 @[simp] theorem nfConjugacy_zero (h₂₀ h₁₁ h₀₂ h₃₀ h₁₂ h₀₃ : ℂ) :
     nfConjugacy h₂₀ h₁₁ h₀₂ h₃₀ h₁₂ h₀₃ 0 = 0 := by simp [nfConjugacy]
 
@@ -379,6 +419,7 @@ def IsNonresonantNormalForm (lam : ℂ) : Prop :=
   lam ^ 2 - lam ≠ 0 ∧ ((‖lam‖ ^ 2 : ℂ) - lam) ≠ 0 ∧ (starRingEnd ℂ lam) ^ 2 - lam ≠ 0 ∧
     lam ^ 3 - lam ≠ 0 ∧ ((‖lam‖ ^ 2 : ℂ) * starRingEnd ℂ lam - lam) ≠ 0 ∧
     (starRingEnd ℂ lam) ^ 3 - lam ≠ 0
+
 /-- Definitional expansion of `Dynamics.IsNonresonantNormalForm`. -/
 theorem isNonresonantNormalForm_def (lam : ℂ) :
     IsNonresonantNormalForm lam =
@@ -386,6 +427,7 @@ theorem isNonresonantNormalForm_def (lam : ℂ) :
         (starRingEnd ℂ lam) ^ 2 - lam ≠ 0 ∧ lam ^ 3 - lam ≠ 0 ∧
         ((‖lam‖ ^ 2 : ℂ) * starRingEnd ℂ lam - lam) ≠ 0 ∧
         (starRingEnd ℂ lam) ^ 3 - lam ≠ 0) := rfl
+
 @[simp, grind =] theorem isNonresonantNormalForm_iff {lam : ℂ} :
     IsNonresonantNormalForm lam ↔
       lam ^ 2 - lam ≠ 0 ∧ ((‖lam‖ ^ 2 : ℂ) - lam) ≠ 0 ∧

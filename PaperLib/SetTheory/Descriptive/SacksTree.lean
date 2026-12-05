@@ -116,7 +116,9 @@ lemma isSacksTree_iff :
         ∀ ⦃u : List A⦄, u ∈ T → ∃ v : List A, u <+: v ∧ IsSplittingNode T v := Iff.rfl
 
 lemma IsSacksTree.nil_mem (hT : IsSacksTree T) : [] ∈ T := hT.1
+
 lemma IsSacksTree.isPruned (hT : IsSacksTree T) : IsPruned T := hT.2.1
+
 lemma IsSacksTree.exists_isSplittingNode (hT : IsSacksTree T) {u : List A} (hu : u ∈ T) :
     ∃ v : List A, u <+: v ∧ IsSplittingNode T v := hT.2.2 hu
 

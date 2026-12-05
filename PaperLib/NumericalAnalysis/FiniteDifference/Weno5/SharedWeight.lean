@@ -111,162 +111,218 @@ section Weno5Basic
 /-- Candidate third-order left interface polynomial `q₀` for fifth-order WENO5. -/
 noncomputable def weno5Poly0 (vm2 vm1 v0 : ℝ) : ℝ :=
   (1 / 3) * vm2 - (7 / 6) * vm1 + (11 / 6) * v0
+
 /-- Candidate third-order central interface polynomial `q₁` for fifth-order WENO5. -/
 noncomputable def weno5Poly1 (vm1 v0 vp1 : ℝ) : ℝ :=
   -(1 / 6) * vm1 + (5 / 6) * v0 + (1 / 3) * vp1
+
 /-- Candidate third-order right interface polynomial `q₂` for fifth-order WENO5. -/
 noncomputable def weno5Poly2 (v0 vp1 vp2 : ℝ) : ℝ :=
   (1 / 3) * v0 + (5 / 6) * vp1 - (1 / 6) * vp2
+
 /-- Ideal fifth-order linear left-biased interface stencil `v̂_lin^+`. -/
 noncomputable def weno5LinearPos (vm2 vm1 v0 vp1 vp2 : ℝ) : ℝ :=
   (1 / 30) * vm2 - (13 / 60) * vm1 + (47 / 60) * v0 + (9 / 20) * vp1 - (1 / 20) * vp2
+
 /-- Ideal fifth-order linear right-biased interface stencil `v̂_lin^-` by mirror symmetry. -/
 noncomputable def weno5LinearNeg (vm1 v0 vp1 vp2 vp3 : ℝ) : ℝ :=
   weno5LinearPos vp3 vp2 vp1 v0 vm1
+
 /-- Left Jiang–Shu WENO5 smoothness indicator `β₀`. -/
 noncomputable def weno5Beta0 (vm2 vm1 v0 : ℝ) : ℝ :=
   (13 / 12) * (vm2 - 2 * vm1 + v0) ^ 2 + (1 / 4) * (vm2 - 4 * vm1 + 3 * v0) ^ 2
+
 /-- Central Jiang–Shu WENO5 smoothness indicator `β₁`. -/
 noncomputable def weno5Beta1 (vm1 v0 vp1 : ℝ) : ℝ :=
   (13 / 12) * (vm1 - 2 * v0 + vp1) ^ 2 + (1 / 4) * (vm1 - vp1) ^ 2
+
 /-- Right Jiang–Shu WENO5 smoothness indicator `β₂`. -/
 noncomputable def weno5Beta2 (v0 vp1 vp2 : ℝ) : ℝ :=
   (13 / 12) * (v0 - 2 * vp1 + vp2) ^ 2 + (1 / 4) * (3 * v0 - 4 * vp1 + vp2) ^ 2
+
 /-- Unnormalized left nonlinear WENO5 weight `α₀ = (1/10) / (ε + β₀)²`. -/
 noncomputable def weno5Alpha0 (ε vm2 vm1 v0 : ℝ) : ℝ :=
   (1 / 10) / (ε + weno5Beta0 vm2 vm1 v0) ^ 2
+
 /-- Unnormalized central nonlinear WENO5 weight `α₁ = (3/5) / (ε + β₁)²`. -/
 noncomputable def weno5Alpha1 (ε vm1 v0 vp1 : ℝ) : ℝ :=
   (3 / 5) / (ε + weno5Beta1 vm1 v0 vp1) ^ 2
+
 /-- Unnormalized right nonlinear WENO5 weight `α₂ = (3/10) / (ε + β₂)²`. -/
 noncomputable def weno5Alpha2 (ε v0 vp1 vp2 : ℝ) : ℝ :=
   (3 / 10) / (ε + weno5Beta2 v0 vp1 vp2) ^ 2
+
 /-- Normalized left nonlinear WENO5 weight `ω₀ = α₀ / (α₀ + α₁ + α₂)`. -/
 noncomputable def weno5Weight0 (ε vm2 vm1 v0 vp1 vp2 : ℝ) : ℝ :=
   weno5Alpha0 ε vm2 vm1 v0 /
     (weno5Alpha0 ε vm2 vm1 v0 + weno5Alpha1 ε vm1 v0 vp1 + weno5Alpha2 ε v0 vp1 vp2)
+
 /-- Normalized central nonlinear WENO5 weight `ω₁ = α₁ / (α₀ + α₁ + α₂)`. -/
 noncomputable def weno5Weight1 (ε vm2 vm1 v0 vp1 vp2 : ℝ) : ℝ :=
   weno5Alpha1 ε vm1 v0 vp1 /
     (weno5Alpha0 ε vm2 vm1 v0 + weno5Alpha1 ε vm1 v0 vp1 + weno5Alpha2 ε v0 vp1 vp2)
+
 /-- Normalized right nonlinear WENO5 weight `ω₂ = α₂ / (α₀ + α₁ + α₂)`. -/
 noncomputable def weno5Weight2 (ε vm2 vm1 v0 vp1 vp2 : ℝ) : ℝ :=
   weno5Alpha2 ε v0 vp1 vp2 /
     (weno5Alpha0 ε vm2 vm1 v0 + weno5Alpha1 ε vm1 v0 vp1 + weno5Alpha2 ε v0 vp1 vp2)
+
 /-- Weighted WENO5 interface reconstruction `R(ω, u) = ω₀ q₀(u) + ω₁ q₁(u) + ω₂ q₂(u)`. -/
 noncomputable def weno5WeightedRecon (ω₀ ω₁ ω₂ vm2 vm1 v0 vp1 vp2 : ℝ) : ℝ :=
   ω₀ * weno5Poly0 vm2 vm1 v0 + ω₁ * weno5Poly1 vm1 v0 vp1 + ω₂ * weno5Poly2 v0 vp1 vp2
+
 /-- Left-biased (`+`) fifth-order Jiang–Shu WENO5 interface reconstruction. -/
 noncomputable def weno5ReconPos' (ε vm2 vm1 v0 vp1 vp2 : ℝ) : ℝ :=
   weno5WeightedRecon (weno5Weight0 ε vm2 vm1 v0 vp1 vp2)
     (weno5Weight1 ε vm2 vm1 v0 vp1 vp2) (weno5Weight2 ε vm2 vm1 v0 vp1 vp2) vm2 vm1 v0 vp1 vp2
+
 /-- Right-biased (`-`) fifth-order Jiang–Shu WENO5 interface reconstruction by mirror symmetry. -/
 noncomputable def weno5ReconNeg' (ε vm1 v0 vp1 vp2 vp3 : ℝ) : ℝ :=
   weno5ReconPos' ε vp3 vp2 vp1 v0 vm1
 
 lemma weno5Poly0_def (vm2 vm1 v0 : ℝ) :
     weno5Poly0 vm2 vm1 v0 = (1 / 3) * vm2 - (7 / 6) * vm1 + (11 / 6) * v0 := by rfl
+
 lemma weno5Poly1_def (vm1 v0 vp1 : ℝ) :
     weno5Poly1 vm1 v0 vp1 = -(1 / 6) * vm1 + (5 / 6) * v0 + (1 / 3) * vp1 := by rfl
+
 lemma weno5Poly2_def (v0 vp1 vp2 : ℝ) :
     weno5Poly2 v0 vp1 vp2 = (1 / 3) * v0 + (5 / 6) * vp1 - (1 / 6) * vp2 := by rfl
+
 lemma weno5LinearPos_def (vm2 vm1 v0 vp1 vp2 : ℝ) : weno5LinearPos vm2 vm1 v0 vp1 vp2 =
     (1 / 30) * vm2 - (13 / 60) * vm1 + (47 / 60) * v0 + (9 / 20) * vp1 - (1 / 20) * vp2 := by rfl
+
 lemma weno5LinearNeg_def (vm1 v0 vp1 vp2 vp3 : ℝ) :
     weno5LinearNeg vm1 v0 vp1 vp2 vp3 = weno5LinearPos vp3 vp2 vp1 v0 vm1 := by rfl
+
 lemma weno5Beta0_def (vm2 vm1 v0 : ℝ) : weno5Beta0 vm2 vm1 v0 =
     (13 / 12) * (vm2 - 2 * vm1 + v0) ^ 2 + (1 / 4) * (vm2 - 4 * vm1 + 3 * v0) ^ 2 := by rfl
+
 lemma weno5Beta1_def (vm1 v0 vp1 : ℝ) : weno5Beta1 vm1 v0 vp1 =
     (13 / 12) * (vm1 - 2 * v0 + vp1) ^ 2 + (1 / 4) * (vm1 - vp1) ^ 2 := by rfl
+
 lemma weno5Beta2_def (v0 vp1 vp2 : ℝ) : weno5Beta2 v0 vp1 vp2 =
     (13 / 12) * (v0 - 2 * vp1 + vp2) ^ 2 + (1 / 4) * (3 * v0 - 4 * vp1 + vp2) ^ 2 := by rfl
+
 lemma weno5Alpha0_def (ε vm2 vm1 v0 : ℝ) :
     weno5Alpha0 ε vm2 vm1 v0 = (1 / 10) / (ε + weno5Beta0 vm2 vm1 v0) ^ 2 := by rfl
+
 lemma weno5Alpha1_def (ε vm1 v0 vp1 : ℝ) :
     weno5Alpha1 ε vm1 v0 vp1 = (3 / 5) / (ε + weno5Beta1 vm1 v0 vp1) ^ 2 := by rfl
+
 lemma weno5Alpha2_def (ε v0 vp1 vp2 : ℝ) :
     weno5Alpha2 ε v0 vp1 vp2 = (3 / 10) / (ε + weno5Beta2 v0 vp1 vp2) ^ 2 := by rfl
+
 lemma weno5Weight0_def (ε vm2 vm1 v0 vp1 vp2 : ℝ) : weno5Weight0 ε vm2 vm1 v0 vp1 vp2 =
     weno5Alpha0 ε vm2 vm1 v0 /
       (weno5Alpha0 ε vm2 vm1 v0 + weno5Alpha1 ε vm1 v0 vp1 + weno5Alpha2 ε v0 vp1 vp2) := by rfl
+
 lemma weno5Weight1_def (ε vm2 vm1 v0 vp1 vp2 : ℝ) : weno5Weight1 ε vm2 vm1 v0 vp1 vp2 =
     weno5Alpha1 ε vm1 v0 vp1 /
       (weno5Alpha0 ε vm2 vm1 v0 + weno5Alpha1 ε vm1 v0 vp1 + weno5Alpha2 ε v0 vp1 vp2) := by rfl
+
 lemma weno5Weight2_def (ε vm2 vm1 v0 vp1 vp2 : ℝ) : weno5Weight2 ε vm2 vm1 v0 vp1 vp2 =
     weno5Alpha2 ε v0 vp1 vp2 /
       (weno5Alpha0 ε vm2 vm1 v0 + weno5Alpha1 ε vm1 v0 vp1 + weno5Alpha2 ε v0 vp1 vp2) := by rfl
+
 lemma weno5WeightedRecon_def (ω₀ ω₁ ω₂ vm2 vm1 v0 vp1 vp2 : ℝ) :
     weno5WeightedRecon ω₀ ω₁ ω₂ vm2 vm1 v0 vp1 vp2 =
       ω₀ * weno5Poly0 vm2 vm1 v0 + ω₁ * weno5Poly1 vm1 v0 vp1 + ω₂ * weno5Poly2 v0 vp1 vp2 := by rfl
+
 lemma weno5ReconPos_def' (ε vm2 vm1 v0 vp1 vp2 : ℝ) : weno5ReconPos' ε vm2 vm1 v0 vp1 vp2 =
     weno5WeightedRecon (weno5Weight0 ε vm2 vm1 v0 vp1 vp2) (weno5Weight1 ε vm2 vm1 v0 vp1 vp2)
       (weno5Weight2 ε vm2 vm1 v0 vp1 vp2) vm2 vm1 v0 vp1 vp2 := by rfl
+
 lemma weno5ReconNeg_def' (ε vm1 v0 vp1 vp2 vp3 : ℝ) :
     weno5ReconNeg' ε vm1 v0 vp1 vp2 vp3 = weno5ReconPos' ε vp3 vp2 vp1 v0 vm1 := by rfl
 
 @[simp, grind =] lemma weno5Poly0_const (c : ℝ) : weno5Poly0 c c c = c := by
   rw [weno5Poly0_def]; ring
+
 @[simp, grind =] lemma weno5Poly1_const (c : ℝ) : weno5Poly1 c c c = c := by
   rw [weno5Poly1_def]; ring
+
 @[simp, grind =] lemma weno5Poly2_const (c : ℝ) : weno5Poly2 c c c = c := by
   rw [weno5Poly2_def]; ring
+
 @[simp, grind =] lemma weno5Poly0_add_const (vm2 vm1 v0 c : ℝ) :
     weno5Poly0 (vm2 + c) (vm1 + c) (v0 + c) = weno5Poly0 vm2 vm1 v0 + c := by
   rw [weno5Poly0_def, weno5Poly0_def]; ring
+
 @[simp, grind =] lemma weno5Poly1_add_const (vm1 v0 vp1 c : ℝ) :
     weno5Poly1 (vm1 + c) (v0 + c) (vp1 + c) = weno5Poly1 vm1 v0 vp1 + c := by
   rw [weno5Poly1_def, weno5Poly1_def]; ring
+
 @[simp, grind =] lemma weno5Poly2_add_const (v0 vp1 vp2 c : ℝ) :
     weno5Poly2 (v0 + c) (vp1 + c) (vp2 + c) = weno5Poly2 v0 vp1 vp2 + c := by
   rw [weno5Poly2_def, weno5Poly2_def]; ring
+
 @[simp, grind =] lemma weno5LinearPos_const (c : ℝ) : weno5LinearPos c c c c c = c := by
   rw [weno5LinearPos_def]; ring
+
 @[simp, grind =] lemma weno5LinearNeg_const (c : ℝ) : weno5LinearNeg c c c c c = c := by
   rw [weno5LinearNeg_def, weno5LinearPos_const]
+
 @[simp, grind =] lemma weno5LinearPos_add_const (vm2 vm1 v0 vp1 vp2 c : ℝ) :
     weno5LinearPos (vm2 + c) (vm1 + c) (v0 + c) (vp1 + c) (vp2 + c) =
       weno5LinearPos vm2 vm1 v0 vp1 vp2 + c := by
   rw [weno5LinearPos_def, weno5LinearPos_def]; ring
+
 @[simp, grind =] lemma weno5LinearNeg_add_const (vm1 v0 vp1 vp2 vp3 c : ℝ) :
     weno5LinearNeg (vm1 + c) (v0 + c) (vp1 + c) (vp2 + c) (vp3 + c) =
       weno5LinearNeg vm1 v0 vp1 vp2 vp3 + c := by
   rw [weno5LinearNeg_def, weno5LinearNeg_def, weno5LinearPos_add_const]
+
 @[simp, grind =] lemma weno5Beta0_const (c : ℝ) : weno5Beta0 c c c = 0 := by
   rw [weno5Beta0_def]; ring
+
 @[simp, grind =] lemma weno5Beta1_const (c : ℝ) : weno5Beta1 c c c = 0 := by
   rw [weno5Beta1_def]; ring
+
 @[simp, grind =] lemma weno5Beta2_const (c : ℝ) : weno5Beta2 c c c = 0 := by
   rw [weno5Beta2_def]; ring
+
 @[simp, grind =] lemma weno5Beta0_add_const (vm2 vm1 v0 c : ℝ) :
     weno5Beta0 (vm2 + c) (vm1 + c) (v0 + c) = weno5Beta0 vm2 vm1 v0 := by
   rw [weno5Beta0_def, weno5Beta0_def]; ring
+
 @[simp, grind =] lemma weno5Beta1_add_const (vm1 v0 vp1 c : ℝ) :
     weno5Beta1 (vm1 + c) (v0 + c) (vp1 + c) = weno5Beta1 vm1 v0 vp1 := by
   rw [weno5Beta1_def, weno5Beta1_def]; ring
+
 @[simp, grind =] lemma weno5Beta2_add_const (v0 vp1 vp2 c : ℝ) :
     weno5Beta2 (v0 + c) (vp1 + c) (vp2 + c) = weno5Beta2 v0 vp1 vp2 := by
   rw [weno5Beta2_def, weno5Beta2_def]; ring
+
 @[simp, grind =] lemma weno5Alpha0_const (ε c : ℝ) : weno5Alpha0 ε c c c = (1 / 10) / ε ^ 2 := by
   simp [weno5Alpha0_def]
+
 @[simp, grind =] lemma weno5Alpha1_const (ε c : ℝ) : weno5Alpha1 ε c c c = (3 / 5) / ε ^ 2 := by
   simp [weno5Alpha1_def]
+
 @[simp, grind =] lemma weno5Alpha2_const (ε c : ℝ) : weno5Alpha2 ε c c c = (3 / 10) / ε ^ 2 := by
   simp [weno5Alpha2_def]
+
 @[simp, grind =] lemma weno5Alpha0_add_const (ε vm2 vm1 v0 c : ℝ) :
     weno5Alpha0 ε (vm2 + c) (vm1 + c) (v0 + c) = weno5Alpha0 ε vm2 vm1 v0 := by
   simp [weno5Alpha0_def]
+
 @[simp, grind =] lemma weno5Alpha1_add_const (ε vm1 v0 vp1 c : ℝ) :
     weno5Alpha1 ε (vm1 + c) (v0 + c) (vp1 + c) = weno5Alpha1 ε vm1 v0 vp1 := by
   simp [weno5Alpha1_def]
+
 @[simp, grind =] lemma weno5Alpha2_add_const (ε v0 vp1 vp2 c : ℝ) :
     weno5Alpha2 ε (v0 + c) (vp1 + c) (vp2 + c) = weno5Alpha2 ε v0 vp1 vp2 := by
   simp [weno5Alpha2_def]
+
 @[simp, grind =] lemma weno5Weight0_add_const (ε vm2 vm1 v0 vp1 vp2 c : ℝ) :
     weno5Weight0 ε (vm2 + c) (vm1 + c) (v0 + c) (vp1 + c) (vp2 + c) =
       weno5Weight0 ε vm2 vm1 v0 vp1 vp2 := by simp [weno5Weight0_def]
+
 @[simp, grind =] lemma weno5Weight1_add_const (ε vm2 vm1 v0 vp1 vp2 c : ℝ) :
     weno5Weight1 ε (vm2 + c) (vm1 + c) (v0 + c) (vp1 + c) (vp2 + c) =
       weno5Weight1 ε vm2 vm1 v0 vp1 vp2 := by simp [weno5Weight1_def]
+
 @[simp, grind =] lemma weno5Weight2_add_const (ε vm2 vm1 v0 vp1 vp2 c : ℝ) :
     weno5Weight2 ε (vm2 + c) (vm1 + c) (v0 + c) (vp1 + c) (vp2 + c) =
       weno5Weight2 ε vm2 vm1 v0 vp1 vp2 := by simp [weno5Weight2_def]
@@ -274,30 +330,39 @@ lemma weno5ReconNeg_def' (ε vm1 v0 vp1 vp2 vp3 : ℝ) :
 /-- Smoothness indicator `weno5Beta0` is nonnegative. -/
 theorem weno5Beta0_nonneg (vm2 vm1 v0 : ℝ) : 0 ≤ weno5Beta0 vm2 vm1 v0 := by
   rw [weno5Beta0_def]; positivity
+
 /-- Smoothness indicator `weno5Beta1` is nonnegative. -/
 theorem weno5Beta1_nonneg (vm1 v0 vp1 : ℝ) : 0 ≤ weno5Beta1 vm1 v0 vp1 := by
   rw [weno5Beta1_def]; positivity
+
 /-- Smoothness indicator `weno5Beta2` is nonnegative. -/
 theorem weno5Beta2_nonneg (v0 vp1 vp2 : ℝ) : 0 ≤ weno5Beta2 v0 vp1 vp2 := by
   rw [weno5Beta2_def]; positivity
+
 /-- For `0 < ε`, `ε + weno5Beta0 vm2 vm1 v0` is strictly positive. -/
 theorem add_weno5Beta0_pos {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 : ℝ) :
     0 < ε + weno5Beta0 vm2 vm1 v0 := add_pos_of_pos_of_nonneg hε (weno5Beta0_nonneg vm2 vm1 v0)
+
 /-- For `0 < ε`, `ε + weno5Beta1 vm1 v0 vp1` is strictly positive. -/
 theorem add_weno5Beta1_pos {ε : ℝ} (hε : 0 < ε) (vm1 v0 vp1 : ℝ) :
     0 < ε + weno5Beta1 vm1 v0 vp1 := add_pos_of_pos_of_nonneg hε (weno5Beta1_nonneg vm1 v0 vp1)
+
 /-- For `0 < ε`, `ε + weno5Beta2 v0 vp1 vp2` is strictly positive. -/
 theorem add_weno5Beta2_pos {ε : ℝ} (hε : 0 < ε) (v0 vp1 vp2 : ℝ) :
     0 < ε + weno5Beta2 v0 vp1 vp2 := add_pos_of_pos_of_nonneg hε (weno5Beta2_nonneg v0 vp1 vp2)
+
 /-- For `0 < ε`, `weno5Alpha0` is strictly positive. -/
 theorem weno5Alpha0_pos {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 : ℝ) : 0 < weno5Alpha0 ε vm2 vm1 v0 :=
   div_pos (by norm_num) (sq_pos_of_pos (add_weno5Beta0_pos hε vm2 vm1 v0))
+
 /-- For `0 < ε`, `weno5Alpha1` is strictly positive. -/
 theorem weno5Alpha1_pos {ε : ℝ} (hε : 0 < ε) (vm1 v0 vp1 : ℝ) : 0 < weno5Alpha1 ε vm1 v0 vp1 :=
   div_pos (by norm_num) (sq_pos_of_pos (add_weno5Beta1_pos hε vm1 v0 vp1))
+
 /-- For `0 < ε`, `weno5Alpha2` is strictly positive. -/
 theorem weno5Alpha2_pos {ε : ℝ} (hε : 0 < ε) (v0 vp1 vp2 : ℝ) : 0 < weno5Alpha2 ε v0 vp1 vp2 :=
   div_pos (by norm_num) (sq_pos_of_pos (add_weno5Beta2_pos hε v0 vp1 vp2))
+
 private lemma weno5Alpha_sum_pos {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 : ℝ) :
     0 < weno5Alpha0 ε vm2 vm1 v0 + weno5Alpha1 ε vm1 v0 vp1 + weno5Alpha2 ε v0 vp1 vp2 :=
   add_pos (add_pos (weno5Alpha0_pos hε vm2 vm1 v0) (weno5Alpha1_pos hε vm1 v0 vp1))
@@ -307,10 +372,12 @@ private lemma weno5Alpha_sum_pos {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 :
 theorem weno5Weight0_pos {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 : ℝ) :
     0 < weno5Weight0 ε vm2 vm1 v0 vp1 vp2 :=
   div_pos (weno5Alpha0_pos hε vm2 vm1 v0) (weno5Alpha_sum_pos hε vm2 vm1 v0 vp1 vp2)
+
 /-- For `0 < ε`, `weno5Weight1` is strictly positive. -/
 theorem weno5Weight1_pos {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 : ℝ) :
     0 < weno5Weight1 ε vm2 vm1 v0 vp1 vp2 :=
   div_pos (weno5Alpha1_pos hε vm1 v0 vp1) (weno5Alpha_sum_pos hε vm2 vm1 v0 vp1 vp2)
+
 /-- For `0 < ε`, `weno5Weight2` is strictly positive. -/
 theorem weno5Weight2_pos {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 : ℝ) :
     0 < weno5Weight2 ε vm2 vm1 v0 vp1 vp2 :=
@@ -328,24 +395,29 @@ theorem weno5Weight0_lt_one {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 : ℝ)
     weno5Weight0 ε vm2 vm1 v0 vp1 vp2 < 1 := by
   linarith [weno5Weight_sum_eq_one hε vm2 vm1 v0 vp1 vp2,
     weno5Weight1_pos hε vm2 vm1 v0 vp1 vp2, weno5Weight2_pos hε vm2 vm1 v0 vp1 vp2]
+
 /-- For `0 < ε`, `weno5Weight1 ε vm2 vm1 v0 vp1 vp2 < 1`. -/
 theorem weno5Weight1_lt_one {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 : ℝ) :
     weno5Weight1 ε vm2 vm1 v0 vp1 vp2 < 1 := by
   linarith [weno5Weight_sum_eq_one hε vm2 vm1 v0 vp1 vp2,
     weno5Weight0_pos hε vm2 vm1 v0 vp1 vp2, weno5Weight2_pos hε vm2 vm1 v0 vp1 vp2]
+
 /-- For `0 < ε`, `weno5Weight2 ε vm2 vm1 v0 vp1 vp2 < 1`. -/
 theorem weno5Weight2_lt_one {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 : ℝ) :
     weno5Weight2 ε vm2 vm1 v0 vp1 vp2 < 1 := by
   linarith [weno5Weight_sum_eq_one hε vm2 vm1 v0 vp1 vp2,
     weno5Weight0_pos hε vm2 vm1 v0 vp1 vp2, weno5Weight1_pos hε vm2 vm1 v0 vp1 vp2]
+
 /-- For `0 < ε`, `weno5Weight0 ε vm2 vm1 v0 vp1 vp2 ∈ Set.Ioo 0 1`. -/
 theorem weno5Weight0_mem_Ioo {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 : ℝ) :
     weno5Weight0 ε vm2 vm1 v0 vp1 vp2 ∈ Set.Ioo 0 1 :=
   ⟨weno5Weight0_pos hε vm2 vm1 v0 vp1 vp2, weno5Weight0_lt_one hε vm2 vm1 v0 vp1 vp2⟩
+
 /-- For `0 < ε`, `weno5Weight1 ε vm2 vm1 v0 vp1 vp2 ∈ Set.Ioo 0 1`. -/
 theorem weno5Weight1_mem_Ioo {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 : ℝ) :
     weno5Weight1 ε vm2 vm1 v0 vp1 vp2 ∈ Set.Ioo 0 1 :=
   ⟨weno5Weight1_pos hε vm2 vm1 v0 vp1 vp2, weno5Weight1_lt_one hε vm2 vm1 v0 vp1 vp2⟩
+
 /-- For `0 < ε`, `weno5Weight2 ε vm2 vm1 v0 vp1 vp2 ∈ Set.Ioo 0 1`. -/
 theorem weno5Weight2_mem_Ioo {ε : ℝ} (hε : 0 < ε) (vm2 vm1 v0 vp1 vp2 : ℝ) :
     weno5Weight2 ε vm2 vm1 v0 vp1 vp2 ∈ Set.Ioo 0 1 :=
@@ -359,6 +431,7 @@ theorem weno5Weight0_eq_of_beta_eq {ε vm2 vm1 v0 vp1 vp2 : ℝ} (hε : 0 < ε)
   have hd : ε + weno5Beta0 vm2 vm1 v0 ≠ 0 := (add_weno5Beta0_pos hε vm2 vm1 v0).ne'
   rw [weno5Weight0_def, weno5Alpha0_def, weno5Alpha1_def, weno5Alpha2_def, ← h12, ← h01]
   field_simp; ring
+
 /-- When `β₀ = β₁ = β₂` and `0 < ε`, `weno5Weight1` recovers `3 / 5`. -/
 theorem weno5Weight1_eq_of_beta_eq {ε vm2 vm1 v0 vp1 vp2 : ℝ} (hε : 0 < ε)
     (h01 : weno5Beta0 vm2 vm1 v0 = weno5Beta1 vm1 v0 vp1)
@@ -367,6 +440,7 @@ theorem weno5Weight1_eq_of_beta_eq {ε vm2 vm1 v0 vp1 vp2 : ℝ} (hε : 0 < ε)
   have hd : ε + weno5Beta0 vm2 vm1 v0 ≠ 0 := (add_weno5Beta0_pos hε vm2 vm1 v0).ne'
   rw [weno5Weight1_def, weno5Alpha0_def, weno5Alpha1_def, weno5Alpha2_def, ← h12, ← h01]
   field_simp; ring
+
 /-- When `β₀ = β₁ = β₂` and `0 < ε`, `weno5Weight2` recovers `3 / 10`. -/
 theorem weno5Weight2_eq_of_beta_eq {ε vm2 vm1 v0 vp1 vp2 : ℝ} (hε : 0 < ε)
     (h01 : weno5Beta0 vm2 vm1 v0 = weno5Beta1 vm1 v0 vp1)
@@ -375,12 +449,15 @@ theorem weno5Weight2_eq_of_beta_eq {ε vm2 vm1 v0 vp1 vp2 : ℝ} (hε : 0 < ε)
   have hd : ε + weno5Beta0 vm2 vm1 v0 ≠ 0 := (add_weno5Beta0_pos hε vm2 vm1 v0).ne'
   rw [weno5Weight2_def, weno5Alpha0_def, weno5Alpha1_def, weno5Alpha2_def, ← h12, ← h01]
   field_simp; ring
+
 /-- On a constant stencil `(c, c, c, c, c)` with `0 < ε`, `weno5Weight0 = 1 / 10`. -/
 @[simp, grind =] theorem weno5Weight0_const {ε : ℝ} (hε : 0 < ε) (c : ℝ) :
     weno5Weight0 ε c c c c c = 1 / 10 := weno5Weight0_eq_of_beta_eq hε (by simp) (by simp)
+
 /-- On a constant stencil `(c, c, c, c, c)` with `0 < ε`, `weno5Weight1 = 3 / 5`. -/
 @[simp, grind =] theorem weno5Weight1_const {ε : ℝ} (hε : 0 < ε) (c : ℝ) :
     weno5Weight1 ε c c c c c = 3 / 5 := weno5Weight1_eq_of_beta_eq hε (by simp) (by simp)
+
 /-- On a constant stencil `(c, c, c, c, c)` with `0 < ε`, `weno5Weight2 = 3 / 10`. -/
 @[simp, grind =] theorem weno5Weight2_const {ε : ℝ} (hε : 0 < ε) (c : ℝ) :
     weno5Weight2 ε c c c c c = 3 / 10 := weno5Weight2_eq_of_beta_eq hε (by simp) (by simp)
@@ -581,6 +658,7 @@ lemma weno5LFInterfaceFluxX_def {Nx Ny : ℕ} (ε : ℝ)
       let fM := fun m : ZMod Nx ↦ (1 / 2) * (F (j, m) - αx (j, i) * U (j, m))
       weno5ReconPos' ε (fP (i - 2)) (fP (i - 1)) (fP i) (fP (i + 1)) (fP (i + 2)) +
         weno5ReconNeg' ε (fM (i - 1)) (fM i) (fM (i + 1)) (fM (i + 2)) (fM (i + 3)) := by rfl
+
 lemma weno5LFInterfaceFluxY_def {Nx Ny : ℕ} (ε : ℝ)
     (G U αy : ZMod Ny × ZMod Nx → ℝ) (p : ZMod Ny × ZMod Nx) :
     weno5LFInterfaceFluxY ε G U αy p =
@@ -589,6 +667,7 @@ lemma weno5LFInterfaceFluxY_def {Nx Ny : ℕ} (ε : ℝ)
       let gM := fun n : ZMod Ny ↦ (1 / 2) * (G (n, i) - αy (j, i) * U (n, i))
       weno5ReconPos' ε (gP (j - 2)) (gP (j - 1)) (gP j) (gP (j + 1)) (gP (j + 2)) +
         weno5ReconNeg' ε (gM (j - 1)) (gM j) (gM (j + 1)) (gM (j + 2)) (gM (j + 3)) := by rfl
+
 lemma weno5LFDivOp2D_def {Nx Ny : ℕ} (ε dx dy : ℝ)
     (F G U αx αy : ZMod Ny × ZMod Nx → ℝ) (p : ZMod Ny × ZMod Nx) :
     weno5LFDivOp2D ε dx dy F G U αx αy p =
@@ -656,33 +735,42 @@ lemma weno5SharedReconPos_def (ε p₀ p₁ p₂ p₃ p₄ b₀ b₁ b₂ b₃ b
     weno5SharedReconPos ε p₀ p₁ p₂ p₃ p₄ b₀ b₁ b₂ b₃ b₄ =
       weno5WeightedRecon (weno5Weight0 ε p₀ p₁ p₂ p₃ p₄)
         (weno5Weight1 ε p₀ p₁ p₂ p₃ p₄) (weno5Weight2 ε p₀ p₁ p₂ p₃ p₄) b₀ b₁ b₂ b₃ b₄ := by rfl
+
 lemma weno5SharedReconNeg_def (ε p₀ p₁ p₂ p₃ p₄ b₀ b₁ b₂ b₃ b₄ : ℝ) :
     weno5SharedReconNeg ε p₀ p₁ p₂ p₃ p₄ b₀ b₁ b₂ b₃ b₄ =
       weno5SharedReconPos ε p₄ p₃ p₂ p₁ p₀ b₄ b₃ b₂ b₁ b₀ := by rfl
+
 @[simp, grind =] lemma weno5SharedReconPos_self (ε p₀ p₁ p₂ p₃ p₄ : ℝ) :
     weno5SharedReconPos ε p₀ p₁ p₂ p₃ p₄ p₀ p₁ p₂ p₃ p₄ = weno5ReconPos' ε p₀ p₁ p₂ p₃ p₄ := by rfl
+
 @[simp, grind =] lemma weno5SharedReconNeg_self (ε p₀ p₁ p₂ p₃ p₄ : ℝ) :
     weno5SharedReconNeg ε p₀ p₁ p₂ p₃ p₄ p₀ p₁ p₂ p₃ p₄ = weno5ReconNeg' ε p₀ p₁ p₂ p₃ p₄ := by rfl
+
 @[simp, grind =] lemma weno5SharedReconPos_const {ε : ℝ} (hε : 0 < ε) (p₀ p₁ p₂ p₃ p₄ c : ℝ) :
     weno5SharedReconPos ε p₀ p₁ p₂ p₃ p₄ c c c c c = c :=
   weno5WeightedRecon_const (weno5Weight_sum_eq_one hε p₀ p₁ p₂ p₃ p₄) c
+
 @[simp, grind =] lemma weno5SharedReconNeg_const {ε : ℝ} (hε : 0 < ε) (p₀ p₁ p₂ p₃ p₄ c : ℝ) :
     weno5SharedReconNeg ε p₀ p₁ p₂ p₃ p₄ c c c c c = c :=
   weno5SharedReconPos_const hε p₄ p₃ p₂ p₁ p₀ c
+
 @[simp, grind =] lemma weno5SharedReconPos_add_const {ε : ℝ} (hε : 0 < ε)
     (p₀ p₁ p₂ p₃ p₄ b₀ b₁ b₂ b₃ b₄ c : ℝ) :
     weno5SharedReconPos ε p₀ p₁ p₂ p₃ p₄ (b₀ + c) (b₁ + c) (b₂ + c) (b₃ + c) (b₄ + c) =
       weno5SharedReconPos ε p₀ p₁ p₂ p₃ p₄ b₀ b₁ b₂ b₃ b₄ + c :=
   weno5WeightedRecon_add_const (weno5Weight_sum_eq_one hε p₀ p₁ p₂ p₃ p₄) b₀ b₁ b₂ b₃ b₄ c
+
 @[simp, grind =] lemma weno5SharedReconNeg_add_const {ε : ℝ} (hε : 0 < ε)
     (p₀ p₁ p₂ p₃ p₄ b₀ b₁ b₂ b₃ b₄ c : ℝ) :
     weno5SharedReconNeg ε p₀ p₁ p₂ p₃ p₄ (b₀ + c) (b₁ + c) (b₂ + c) (b₃ + c) (b₄ + c) =
       weno5SharedReconNeg ε p₀ p₁ p₂ p₃ p₄ b₀ b₁ b₂ b₃ b₄ + c :=
   weno5SharedReconPos_add_const hε p₄ p₃ p₂ p₁ p₀ b₄ b₃ b₂ b₁ b₀ c
+
 lemma weno5SharedReconPos_smul (ε p₀ p₁ p₂ p₃ p₄ c b₀ b₁ b₂ b₃ b₄ : ℝ) :
     weno5SharedReconPos ε p₀ p₁ p₂ p₃ p₄ (c * b₀) (c * b₁) (c * b₂) (c * b₃) (c * b₄) =
       c * weno5SharedReconPos ε p₀ p₁ p₂ p₃ p₄ b₀ b₁ b₂ b₃ b₄ :=
   weno5WeightedRecon_smul _ _ _ c b₀ b₁ b₂ b₃ b₄
+
 lemma weno5SharedReconNeg_smul (ε p₀ p₁ p₂ p₃ p₄ c b₀ b₁ b₂ b₃ b₄ : ℝ) :
     weno5SharedReconNeg ε p₀ p₁ p₂ p₃ p₄ (c * b₀) (c * b₁) (c * b₂) (c * b₃) (c * b₄) =
       c * weno5SharedReconNeg ε p₀ p₁ p₂ p₃ p₄ b₀ b₁ b₂ b₃ b₄ :=
@@ -715,6 +803,7 @@ lemma weno5SharedInterfaceX_def {Nx Ny : ℕ} (ε : ℝ)
         weno5SharedReconNeg ε (P (j, i - 1)) (P (j, i)) (P (j, i + 1)) (P (j, i + 2))
           (P (j, i + 3)) (b (j, i - 1)) (b (j, i)) (b (j, i + 1)) (b (j, i + 2))
           (b (j, i + 3)) := by rfl
+
 lemma weno5SharedInterfaceY_def {Nx Ny : ℕ} (ε : ℝ)
     (P b : ZMod Ny × ZMod Nx → ℝ) (p : ZMod Ny × ZMod Nx) :
     weno5SharedInterfaceY ε P b p =
@@ -730,15 +819,18 @@ lemma weno5SharedInterfaceY_def {Nx Ny : ℕ} (ε : ℝ)
 noncomputable def weno5SharedWeightDerivX {Nx Ny : ℕ} (ε dx : ℝ)
     (P b : ZMod Ny × ZMod Nx → ℝ) (p : ZMod Ny × ZMod Nx) : ℝ :=
   (weno5SharedInterfaceX ε P b p - weno5SharedInterfaceX ε P b (p.1, p.2 - 1)) / (2 * dx)
+
 /-- Shared-weight WENO5 derivative `∂_{W, y}^{(P)} b` along the `y` axis on
 `ZMod Ny × ZMod Nx → ℝ`. -/
 noncomputable def weno5SharedWeightDerivY {Nx Ny : ℕ} (ε dy : ℝ)
     (P b : ZMod Ny × ZMod Nx → ℝ) (p : ZMod Ny × ZMod Nx) : ℝ :=
   (weno5SharedInterfaceY ε P b p - weno5SharedInterfaceY ε P b (p.1 - 1, p.2)) / (2 * dy)
+
 /-- Zero-viscosity WENO5 derivative `∂_{W, x} P` along the `x` axis (`b = P`). -/
 noncomputable def weno5ZeroViscDerivX {Nx Ny : ℕ} (ε dx : ℝ)
     (P : ZMod Ny × ZMod Nx → ℝ) (p : ZMod Ny × ZMod Nx) : ℝ :=
   weno5SharedWeightDerivX ε dx P P p
+
 /-- Zero-viscosity WENO5 derivative `∂_{W, y} P` along the `y` axis (`b = P`). -/
 noncomputable def weno5ZeroViscDerivY {Nx Ny : ℕ} (ε dy : ℝ)
     (P : ZMod Ny × ZMod Nx → ℝ) (p : ZMod Ny × ZMod Nx) : ℝ :=
@@ -749,14 +841,17 @@ lemma weno5SharedWeightDerivX_def {Nx Ny : ℕ} (ε dx : ℝ)
     weno5SharedWeightDerivX ε dx P b p =
       (weno5SharedInterfaceX ε P b p - weno5SharedInterfaceX ε P b (p.1, p.2 - 1)) /
         (2 * dx) := by rfl
+
 lemma weno5SharedWeightDerivY_def {Nx Ny : ℕ} (ε dy : ℝ)
     (P b : ZMod Ny × ZMod Nx → ℝ) (p : ZMod Ny × ZMod Nx) :
     weno5SharedWeightDerivY ε dy P b p =
       (weno5SharedInterfaceY ε P b p - weno5SharedInterfaceY ε P b (p.1 - 1, p.2)) /
         (2 * dy) := by rfl
+
 lemma weno5ZeroViscDerivX_def {Nx Ny : ℕ} (ε dx : ℝ)
     (P : ZMod Ny × ZMod Nx → ℝ) (p : ZMod Ny × ZMod Nx) :
     weno5ZeroViscDerivX ε dx P p = weno5SharedWeightDerivX ε dx P P p := by rfl
+
 lemma weno5ZeroViscDerivY_def {Nx Ny : ℕ} (ε dy : ℝ)
     (P : ZMod Ny × ZMod Nx → ℝ) (p : ZMod Ny × ZMod Nx) :
     weno5ZeroViscDerivY ε dy P p = weno5SharedWeightDerivY ε dy P P p := by rfl

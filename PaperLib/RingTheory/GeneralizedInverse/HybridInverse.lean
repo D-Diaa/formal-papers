@@ -58,10 +58,12 @@ def IsAnnihilatorBCInverse (a v w b c y : R) : Prop :=
 /-- Weighted outer-inverse absorption $y v a w y = y$ for `IsAnnihilatorBCInverse`. -/
 lemma IsAnnihilatorBCInverse.mul_self {a v w b c y : R}
     (h : IsAnnihilatorBCInverse a v w b c y) : y * v * a * w * y = y := h.1
+
 /-- Left-annihilator equality $\mathrm{lann}_R(y v) = \mathrm{lann}_R(b)$. -/
 lemma IsAnnihilatorBCInverse.leftAnnihilator_eq {a v w b c y : R}
     (h : IsAnnihilatorBCInverse a v w b c y) :
     Ring.elemLeftAnnihilator (y * v) = Ring.elemLeftAnnihilator b := h.2.1
+
 /-- Right-annihilator equality $\mathrm{rann}_R(c) = \mathrm{rann}_R(w y)$. -/
 lemma IsAnnihilatorBCInverse.rightAnnihilator_eq {a v w b c y : R}
     (h : IsAnnihilatorBCInverse a v w b c y) :
@@ -73,6 +75,7 @@ def HasAnnihilatorBCInverse (a v w b c : R) : Prop := ∃ y : R, IsAnnihilatorBC
 /-- Definitional unfolding of `HasAnnihilatorBCInverse`. -/
 @[grind =] lemma hasAnnihilatorBCInverse_iff {a v w b c : R} :
     HasAnnihilatorBCInverse a v w b c ↔ ∃ y : R, IsAnnihilatorBCInverse a v w b c y := Iff.rfl
+
 /-- Any witness for `IsAnnihilatorBCInverse` establishes `HasAnnihilatorBCInverse`. -/
 lemma IsAnnihilatorBCInverse.hasAnnihilatorBCInverse {a v w b c y : R}
     (h : IsAnnihilatorBCInverse a v w b c y) : HasAnnihilatorBCInverse a v w b c := ⟨y, h⟩
@@ -86,11 +89,13 @@ noncomputable def annihilatorBCInverse (a v w b c : R) : R := by
 lemma annihilatorBCInverse_def (a v w b c : R) :
     annihilatorBCInverse a v w b c = (by classical
       exact if h : HasAnnihilatorBCInverse a v w b c then Classical.choose h else 0) := rfl
+
 /-- Specification of `annihilatorBCInverse` when `HasAnnihilatorBCInverse` holds. -/
 lemma HasAnnihilatorBCInverse.isAnnihilatorBCInverse_annihilatorBCInverse {a v w b c : R}
     (h : HasAnnihilatorBCInverse a v w b c) :
     IsAnnihilatorBCInverse a v w b c (annihilatorBCInverse a v w b c) := by
   simp only [annihilatorBCInverse, h, ↓reduceDIte]; exact Classical.choose_spec h
+
 /-- Default value $0$ of `annihilatorBCInverse` when `HasAnnihilatorBCInverse` fails. -/
 lemma annihilatorBCInverse_eq_zero_of_not_hasAnnihilatorBCInverse {a v w b c : R}
     (h : ¬ HasAnnihilatorBCInverse a v w b c) : annihilatorBCInverse a v w b c = 0 := by
@@ -113,10 +118,12 @@ def IsRightHybridBCInverse (a v w b c y : R) : Prop :=
 /-- Weighted outer-inverse absorption $y v a w y = y$ for `IsRightHybridBCInverse`. -/
 lemma IsRightHybridBCInverse.mul_self {a v w b c y : R}
     (h : IsRightHybridBCInverse a v w b c y) : y * v * a * w * y = y := h.1
+
 /-- Principal right-ideal equality $y v R = b R$ for `IsRightHybridBCInverse`. -/
 lemma IsRightHybridBCInverse.span_right_eq {a v w b c y : R}
     (h : IsRightHybridBCInverse a v w b c y) :
     Submodule.span Rᵐᵒᵖ ({y * v} : Set R) = Submodule.span Rᵐᵒᵖ ({b} : Set R) := h.2.1
+
 /-- Right-annihilator equality $\mathrm{rann}_R(c) = \mathrm{rann}_R(w y)$. -/
 lemma IsRightHybridBCInverse.rightAnnihilator_eq {a v w b c y : R}
     (h : IsRightHybridBCInverse a v w b c y) :
@@ -128,6 +135,7 @@ def HasRightHybridBCInverse (a v w b c : R) : Prop := ∃ y : R, IsRightHybridBC
 /-- Definitional unfolding of `HasRightHybridBCInverse`. -/
 @[grind =] lemma hasRightHybridBCInverse_iff {a v w b c : R} :
     HasRightHybridBCInverse a v w b c ↔ ∃ y : R, IsRightHybridBCInverse a v w b c y := Iff.rfl
+
 /-- Any witness for `IsRightHybridBCInverse` establishes `HasRightHybridBCInverse`. -/
 lemma IsRightHybridBCInverse.hasRightHybridBCInverse {a v w b c y : R}
     (h : IsRightHybridBCInverse a v w b c y) : HasRightHybridBCInverse a v w b c := ⟨y, h⟩
@@ -141,11 +149,13 @@ noncomputable def rightHybridBCInverse (a v w b c : R) : R := by
 lemma rightHybridBCInverse_def (a v w b c : R) :
     rightHybridBCInverse a v w b c = (by classical
       exact if h : HasRightHybridBCInverse a v w b c then Classical.choose h else 0) := rfl
+
 /-- Specification of `rightHybridBCInverse` when `HasRightHybridBCInverse` holds. -/
 lemma HasRightHybridBCInverse.isRightHybridBCInverse_rightHybridBCInverse {a v w b c : R}
     (h : HasRightHybridBCInverse a v w b c) :
     IsRightHybridBCInverse a v w b c (rightHybridBCInverse a v w b c) := by
   simp only [rightHybridBCInverse, h, ↓reduceDIte]; exact Classical.choose_spec h
+
 /-- Default value $0$ of `rightHybridBCInverse` when `HasRightHybridBCInverse` fails. -/
 lemma rightHybridBCInverse_eq_zero_of_not_hasRightHybridBCInverse {a v w b c : R}
     (h : ¬ HasRightHybridBCInverse a v w b c) : rightHybridBCInverse a v w b c = 0 := by
@@ -166,10 +176,12 @@ def IsLeftHybridBCInverse (a v w b c y : R) : Prop :=
 /-- Weighted outer-inverse absorption $y v a w y = y$ for `IsLeftHybridBCInverse`. -/
 lemma IsLeftHybridBCInverse.mul_self {a v w b c y : R}
     (h : IsLeftHybridBCInverse a v w b c y) : y * v * a * w * y = y := h.1
+
 /-- Left-annihilator equality $\mathrm{lann}_R(b) = \mathrm{lann}_R(y v)$. -/
 lemma IsLeftHybridBCInverse.leftAnnihilator_eq {a v w b c y : R}
     (h : IsLeftHybridBCInverse a v w b c y) :
     Ring.elemLeftAnnihilator b = Ring.elemLeftAnnihilator (y * v) := h.2.1
+
 /-- Principal left-ideal equality $R w y = R c$ for `IsLeftHybridBCInverse`. -/
 lemma IsLeftHybridBCInverse.span_left_eq {a v w b c y : R}
     (h : IsLeftHybridBCInverse a v w b c y) :
@@ -181,6 +193,7 @@ def HasLeftHybridBCInverse (a v w b c : R) : Prop := ∃ y : R, IsLeftHybridBCIn
 /-- Definitional unfolding of `HasLeftHybridBCInverse`. -/
 @[grind =] lemma hasLeftHybridBCInverse_iff {a v w b c : R} :
     HasLeftHybridBCInverse a v w b c ↔ ∃ y : R, IsLeftHybridBCInverse a v w b c y := Iff.rfl
+
 /-- Any witness for `IsLeftHybridBCInverse` establishes `HasLeftHybridBCInverse`. -/
 lemma IsLeftHybridBCInverse.hasLeftHybridBCInverse {a v w b c y : R}
     (h : IsLeftHybridBCInverse a v w b c y) : HasLeftHybridBCInverse a v w b c := ⟨y, h⟩
@@ -194,11 +207,13 @@ noncomputable def leftHybridBCInverse (a v w b c : R) : R := by
 lemma leftHybridBCInverse_def (a v w b c : R) :
     leftHybridBCInverse a v w b c = (by classical
       exact if h : HasLeftHybridBCInverse a v w b c then Classical.choose h else 0) := rfl
+
 /-- Specification of `leftHybridBCInverse` when `HasLeftHybridBCInverse` holds. -/
 lemma HasLeftHybridBCInverse.isLeftHybridBCInverse_leftHybridBCInverse {a v w b c : R}
     (h : HasLeftHybridBCInverse a v w b c) :
     IsLeftHybridBCInverse a v w b c (leftHybridBCInverse a v w b c) := by
   simp only [leftHybridBCInverse, h, ↓reduceDIte]; exact Classical.choose_spec h
+
 /-- Default value $0$ of `leftHybridBCInverse` when `HasLeftHybridBCInverse` fails. -/
 lemma leftHybridBCInverse_eq_zero_of_not_hasLeftHybridBCInverse {a v w b c : R}
     (h : ¬ HasLeftHybridBCInverse a v w b c) : leftHybridBCInverse a v w b c = 0 := by
@@ -210,12 +225,14 @@ lemma isAnnihilatorBCInverse_one_one_iff {a b c y : R} :
       y * a * y = y ∧ Ring.elemLeftAnnihilator y = Ring.elemLeftAnnihilator b ∧
         Ring.elemRightAnnihilator c = Ring.elemRightAnnihilator y := by
   simp only [isAnnihilatorBCInverse_iff, mul_one, one_mul]
+
 /-- Specialization of `IsRightHybridBCInverse` at unit weights $v = w = 1$ in a semiring $R$. -/
 lemma isRightHybridBCInverse_one_one_iff {a b c y : R} :
     IsRightHybridBCInverse a 1 1 b c y ↔
       y * a * y = y ∧ Submodule.span Rᵐᵒᵖ ({y} : Set R) = Submodule.span Rᵐᵒᵖ ({b} : Set R) ∧
         Ring.elemRightAnnihilator c = Ring.elemRightAnnihilator y := by
   simp only [isRightHybridBCInverse_iff, mul_one, one_mul]
+
 /-- Specialization of `IsLeftHybridBCInverse` at unit weights $v = w = 1$ in a semiring $R$. -/
 lemma isLeftHybridBCInverse_one_one_iff {a b c y : R} :
     IsLeftHybridBCInverse a 1 1 b c y ↔
@@ -226,9 +243,11 @@ lemma isLeftHybridBCInverse_one_one_iff {a b c y : R} :
 /-- In any semiring $R$, $0$ is an annihilator $(v, w)$-weighted $(0, 0)$-inverse of $a$. -/
 lemma isAnnihilatorBCInverse_zero_zero (a v w : R) : IsAnnihilatorBCInverse a v w 0 0 0 := by
   simp only [isAnnihilatorBCInverse_iff, zero_mul, mul_zero, and_self]
+
 /-- In any semiring $R$, $0$ is a right hybrid $(v, w)$-weighted $(0, 0)$-inverse of $a$. -/
 lemma isRightHybridBCInverse_zero_zero (a v w : R) : IsRightHybridBCInverse a v w 0 0 0 := by
   simp only [isRightHybridBCInverse_iff, zero_mul, mul_zero, and_self]
+
 /-- In any semiring $R$, $0$ is a left hybrid $(v, w)$-weighted $(0, 0)$-inverse of $a$. -/
 lemma isLeftHybridBCInverse_zero_zero (a v w : R) : IsLeftHybridBCInverse a v w 0 0 0 := by
   simp only [isLeftHybridBCInverse_iff, zero_mul, mul_zero, and_self]
@@ -238,19 +257,23 @@ theorem IsWeightedBCInverse.isRightHybridBCInverse {a v w b c y : R}
     (h : IsWeightedBCInverse a v w b c y) : IsRightHybridBCInverse a v w b c y := by
   rcases isWeightedBCInverse_iff_mul_eq_and_span_eq.mp h with ⟨hy, hspanR, hspanL⟩
   exact ⟨hy, hspanR, rightAnnihilator_eq_of_span_left_eq hspanL.symm⟩
+
 /-- Every $(v, w)$-weighted $(b, c)$-inverse over a semiring is left hybrid. -/
 theorem IsWeightedBCInverse.isLeftHybridBCInverse {a v w b c y : R}
     (h : IsWeightedBCInverse a v w b c y) : IsLeftHybridBCInverse a v w b c y := by
   rcases isWeightedBCInverse_iff_mul_eq_and_span_eq.mp h with ⟨hy, hspanR, hspanL⟩
   exact ⟨hy, leftAnnihilator_eq_of_span_right_eq hspanR.symm, hspanL⟩
+
 /-- Every right hybrid $(v, w)$-weighted $(b, c)$-inverse over a semiring is an annihilator one. -/
 theorem IsRightHybridBCInverse.isAnnihilatorBCInverse {a v w b c y : R}
     (h : IsRightHybridBCInverse a v w b c y) : IsAnnihilatorBCInverse a v w b c y :=
   ⟨h.mul_self, leftAnnihilator_eq_of_span_right_eq h.span_right_eq, h.rightAnnihilator_eq⟩
+
 /-- Every left hybrid $(v, w)$-weighted $(b, c)$-inverse over a semiring is an annihilator one. -/
 theorem IsLeftHybridBCInverse.isAnnihilatorBCInverse {a v w b c y : R}
     (h : IsLeftHybridBCInverse a v w b c y) : IsAnnihilatorBCInverse a v w b c y :=
   ⟨h.mul_self, h.leftAnnihilator_eq.symm, rightAnnihilator_eq_of_span_left_eq h.span_left_eq.symm⟩
+
 /-- Every $(v, w)$-weighted $(b, c)$-inverse over a semiring is an annihilator one. -/
 theorem IsWeightedBCInverse.isAnnihilatorBCInverse {a v w b c y : R}
     (h : IsWeightedBCInverse a v w b c y) : IsAnnihilatorBCInverse a v w b c y :=
@@ -260,18 +283,22 @@ theorem IsWeightedBCInverse.isAnnihilatorBCInverse {a v w b c y : R}
 lemma HasWeightedBCInverse.hasRightHybridBCInverse {a v w b c : R}
     (h : HasWeightedBCInverse a v w b c) : HasRightHybridBCInverse a v w b c :=
   let ⟨y, hy⟩ := h; ⟨y, hy.isRightHybridBCInverse⟩
+
 /-- `HasWeightedBCInverse` implies `HasLeftHybridBCInverse`. -/
 lemma HasWeightedBCInverse.hasLeftHybridBCInverse {a v w b c : R}
     (h : HasWeightedBCInverse a v w b c) : HasLeftHybridBCInverse a v w b c :=
   let ⟨y, hy⟩ := h; ⟨y, hy.isLeftHybridBCInverse⟩
+
 /-- `HasRightHybridBCInverse` implies `HasAnnihilatorBCInverse`. -/
 lemma HasRightHybridBCInverse.hasAnnihilatorBCInverse {a v w b c : R}
     (h : HasRightHybridBCInverse a v w b c) : HasAnnihilatorBCInverse a v w b c :=
   let ⟨y, hy⟩ := h; ⟨y, hy.isAnnihilatorBCInverse⟩
+
 /-- `HasLeftHybridBCInverse` implies `HasAnnihilatorBCInverse`. -/
 lemma HasLeftHybridBCInverse.hasAnnihilatorBCInverse {a v w b c : R}
     (h : HasLeftHybridBCInverse a v w b c) : HasAnnihilatorBCInverse a v w b c :=
   let ⟨y, hy⟩ := h; ⟨y, hy.isAnnihilatorBCInverse⟩
+
 /-- `HasWeightedBCInverse` implies `HasAnnihilatorBCInverse`. -/
 lemma HasWeightedBCInverse.hasAnnihilatorBCInverse {a v w b c : R}
     (h : HasWeightedBCInverse a v w b c) : HasAnnihilatorBCInverse a v w b c :=
@@ -283,16 +310,19 @@ private lemma span_singleton_left_le_map_iff {S : Type*} [Semiring S] (e : R ≃
   rw [span_singleton_left_le_iff, span_singleton_left_le_iff]
   refine ⟨fun ⟨s, hs⟩ ↦ ?_, fun ⟨r, hr⟩ ↦ ⟨e r, by simpa only [map_mul] using congrArg e hr⟩⟩
   obtain ⟨r, rfl⟩ := e.surjective s; exact ⟨r, e.injective (by simpa only [map_mul] using hs)⟩
+
 private lemma span_singleton_right_le_map_iff {S : Type*} [Semiring S] (e : R ≃+* S) {x z : R} :
     Submodule.span Sᵐᵒᵖ ({e x} : Set S) ≤ Submodule.span Sᵐᵒᵖ ({e z} : Set S) ↔
       Submodule.span Rᵐᵒᵖ ({x} : Set R) ≤ Submodule.span Rᵐᵒᵖ ({z} : Set R) := by
   rw [span_singleton_right_le_iff, span_singleton_right_le_iff]
   refine ⟨fun ⟨s, hs⟩ ↦ ?_, fun ⟨r, hr⟩ ↦ ⟨e r, by simpa only [map_mul] using congrArg e hr⟩⟩
   obtain ⟨r, rfl⟩ := e.surjective s; exact ⟨r, e.injective (by simpa only [map_mul] using hs)⟩
+
 private lemma span_singleton_left_eq_map_iff {S : Type*} [Semiring S] (e : R ≃+* S) {x z : R} :
     Submodule.span S ({e x} : Set S) = Submodule.span S ({e z} : Set S) ↔
       Submodule.span R ({x} : Set R) = Submodule.span R ({z} : Set R) := by
   simp only [le_antisymm_iff, span_singleton_left_le_map_iff]
+
 private lemma span_singleton_right_eq_map_iff {S : Type*} [Semiring S] (e : R ≃+* S) {x z : R} :
     Submodule.span Sᵐᵒᵖ ({e x} : Set S) = Submodule.span Sᵐᵒᵖ ({e z} : Set S) ↔
       Submodule.span Rᵐᵒᵖ ({x} : Set R) = Submodule.span Rᵐᵒᵖ ({z} : Set R) := by
@@ -305,6 +335,7 @@ theorem RingEquiv.isAnnihilatorBCInverse_iff {S : Type*} [Semiring S] (e : R ≃
       IsAnnihilatorBCInverse a v w b c y := by
   simp only [_root_.isAnnihilatorBCInverse_iff, ← map_mul, e.injective.eq_iff,
     e.leftAnnihilator_eq_iff, e.rightAnnihilator_eq_iff]
+
 /-- Ring isomorphisms between semirings preserve and reflect `HasAnnihilatorBCInverse`. -/
 theorem RingEquiv.hasAnnihilatorBCInverse_iff {S : Type*} [Semiring S] (e : R ≃+* S)
     {a v w b c : R} :
@@ -319,6 +350,7 @@ theorem RingEquiv.isRightHybridBCInverse_iff {S : Type*} [Semiring S] (e : R ≃
       IsRightHybridBCInverse a v w b c y := by
   simp only [_root_.isRightHybridBCInverse_iff, ← map_mul, e.injective.eq_iff,
     span_singleton_right_eq_map_iff, e.rightAnnihilator_eq_iff]
+
 /-- Ring isomorphisms between semirings preserve and reflect `HasRightHybridBCInverse`. -/
 theorem RingEquiv.hasRightHybridBCInverse_iff {S : Type*} [Semiring S] (e : R ≃+* S)
     {a v w b c : R} :
@@ -333,6 +365,7 @@ theorem RingEquiv.isLeftHybridBCInverse_iff {S : Type*} [Semiring S] (e : R ≃+
       IsLeftHybridBCInverse a v w b c y := by
   simp only [_root_.isLeftHybridBCInverse_iff, ← map_mul, e.injective.eq_iff,
     e.leftAnnihilator_eq_iff, span_singleton_left_eq_map_iff]
+
 /-- Ring isomorphisms between semirings preserve and reflect `HasLeftHybridBCInverse`. -/
 theorem RingEquiv.hasLeftHybridBCInverse_iff {S : Type*} [Semiring S] (e : R ≃+* S)
     {a v w b c : R} :
@@ -375,14 +408,17 @@ theorem IsAnnihilatorBCInverse.mul_left_eq {a v w b c y : R}
 lemma IsRightHybridBCInverse.mul_right_eq {a v w b c y : R}
     (h : IsRightHybridBCInverse a v w b c y) : y * v * a * w * b = b :=
   h.isAnnihilatorBCInverse.mul_right_eq
+
 /-- Left absorption $c v a w y = c$ for `IsRightHybridBCInverse` in an associative ring $R$. -/
 lemma IsRightHybridBCInverse.mul_left_eq {a v w b c y : R}
     (h : IsRightHybridBCInverse a v w b c y) : c * v * a * w * y = c :=
   h.isAnnihilatorBCInverse.mul_left_eq
+
 /-- Right absorption $y v a w b = b$ for `IsLeftHybridBCInverse` in an associative ring $R$. -/
 lemma IsLeftHybridBCInverse.mul_right_eq {a v w b c y : R}
     (h : IsLeftHybridBCInverse a v w b c y) : y * v * a * w * b = b :=
   h.isAnnihilatorBCInverse.mul_right_eq
+
 /-- Left absorption $c v a w y = c$ for `IsLeftHybridBCInverse` in an associative ring $R$. -/
 lemma IsLeftHybridBCInverse.mul_left_eq {a v w b c y : R}
     (h : IsLeftHybridBCInverse a v w b c y) : c * v * a * w * y = c :=
@@ -415,6 +451,7 @@ theorem IsAnnihilatorBCInverse.unique {a v w b c y₁ y₂ : R}
 lemma HasAnnihilatorBCInverse.existsUnique {a v w b c : R}
     (h : HasAnnihilatorBCInverse a v w b c) : ∃! y : R, IsAnnihilatorBCInverse a v w b c y :=
   let ⟨y, hy⟩ := h; ⟨y, hy, fun _ hy' ↦ hy'.unique hy⟩
+
 /-- Any annihilator $(v, w)$-weighted $(b, c)$-inverse equals `annihilatorBCInverse a v w b c`. -/
 lemma IsAnnihilatorBCInverse.eq_annihilatorBCInverse {a v w b c y : R}
     (h : IsAnnihilatorBCInverse a v w b c y) : y = annihilatorBCInverse a v w b c :=
@@ -424,10 +461,12 @@ lemma IsAnnihilatorBCInverse.eq_annihilatorBCInverse {a v w b c y : R}
 theorem IsRightHybridBCInverse.unique {a v w b c y₁ y₂ : R}
     (h₁ : IsRightHybridBCInverse a v w b c y₁) (h₂ : IsRightHybridBCInverse a v w b c y₂) :
     y₁ = y₂ := h₁.isAnnihilatorBCInverse.unique h₂.isAnnihilatorBCInverse
+
 /-- Unique existence of the right hybrid $(v, w)$-weighted $(b, c)$-inverse in a ring $R$. -/
 lemma HasRightHybridBCInverse.existsUnique {a v w b c : R}
     (h : HasRightHybridBCInverse a v w b c) : ∃! y : R, IsRightHybridBCInverse a v w b c y :=
   let ⟨y, hy⟩ := h; ⟨y, hy, fun _ hy' ↦ hy'.unique hy⟩
+
 /-- Any right hybrid $(v, w)$-weighted $(b, c)$-inverse equals `rightHybridBCInverse a v w b c`. -/
 lemma IsRightHybridBCInverse.eq_rightHybridBCInverse {a v w b c y : R}
     (h : IsRightHybridBCInverse a v w b c y) : y = rightHybridBCInverse a v w b c :=
@@ -437,10 +476,12 @@ lemma IsRightHybridBCInverse.eq_rightHybridBCInverse {a v w b c y : R}
 theorem IsLeftHybridBCInverse.unique {a v w b c y₁ y₂ : R}
     (h₁ : IsLeftHybridBCInverse a v w b c y₁) (h₂ : IsLeftHybridBCInverse a v w b c y₂) :
     y₁ = y₂ := h₁.isAnnihilatorBCInverse.unique h₂.isAnnihilatorBCInverse
+
 /-- Unique existence of the left hybrid $(v, w)$-weighted $(b, c)$-inverse in a ring $R$. -/
 lemma HasLeftHybridBCInverse.existsUnique {a v w b c : R}
     (h : HasLeftHybridBCInverse a v w b c) : ∃! y : R, IsLeftHybridBCInverse a v w b c y :=
   let ⟨y, hy⟩ := h; ⟨y, hy, fun _ hy' ↦ hy'.unique hy⟩
+
 /-- Any left hybrid $(v, w)$-weighted $(b, c)$-inverse equals `leftHybridBCInverse a v w b c`. -/
 lemma IsLeftHybridBCInverse.eq_leftHybridBCInverse {a v w b c y : R}
     (h : IsLeftHybridBCInverse a v w b c y) : y = leftHybridBCInverse a v w b c :=
@@ -450,10 +491,12 @@ lemma IsLeftHybridBCInverse.eq_leftHybridBCInverse {a v w b c y : R}
 @[simp, grind =] lemma annihilatorBCInverse_zero_zero (a v w : R) :
     annihilatorBCInverse a v w 0 0 = 0 :=
   (isAnnihilatorBCInverse_zero_zero a v w).eq_annihilatorBCInverse.symm
+
 /-- In an associative ring $R$, `rightHybridBCInverse a v w 0 0 = 0`. -/
 @[simp, grind =] lemma rightHybridBCInverse_zero_zero (a v w : R) :
     rightHybridBCInverse a v w 0 0 = 0 :=
   (isRightHybridBCInverse_zero_zero a v w).eq_rightHybridBCInverse.symm
+
 /-- In an associative ring $R$, `leftHybridBCInverse a v w 0 0 = 0`. -/
 @[simp, grind =] lemma leftHybridBCInverse_zero_zero (a v w : R) :
     leftHybridBCInverse a v w 0 0 = 0 :=
@@ -464,11 +507,13 @@ theorem HasRightHybridBCInverse.rightHybridBCInverse_eq_annihilatorBCInverse {a 
     (h : HasRightHybridBCInverse a v w b c) :
     rightHybridBCInverse a v w b c = annihilatorBCInverse a v w b c :=
   h.isRightHybridBCInverse_rightHybridBCInverse.isAnnihilatorBCInverse.eq_annihilatorBCInverse
+
 /-- When `HasLeftHybridBCInverse` holds, `leftHybridBCInverse` equals `annihilatorBCInverse`. -/
 theorem HasLeftHybridBCInverse.leftHybridBCInverse_eq_annihilatorBCInverse {a v w b c : R}
     (h : HasLeftHybridBCInverse a v w b c) :
     leftHybridBCInverse a v w b c = annihilatorBCInverse a v w b c :=
   h.isLeftHybridBCInverse_leftHybridBCInverse.isAnnihilatorBCInverse.eq_annihilatorBCInverse
+
 /-- When both hybrid $(v, w)$-weighted $(b, c)$-inverses exist in a ring $R$, they coincide. -/
 theorem rightHybridBCInverse_eq_leftHybridBCInverse {a v w b c : R}
     (hr : HasRightHybridBCInverse a v w b c) (hl : HasLeftHybridBCInverse a v w b c) :
@@ -481,11 +526,13 @@ theorem HasWeightedBCInverse.weightedBCInverse_eq_rightHybridBCInverse {a v w b 
     (h : HasWeightedBCInverse a v w b c) :
     weightedBCInverse a v w b c = rightHybridBCInverse a v w b c :=
   h.isWeightedBCInverse_weightedBCInverse.isRightHybridBCInverse.eq_rightHybridBCInverse
+
 /-- When `HasWeightedBCInverse` holds, `weightedBCInverse` equals `leftHybridBCInverse`. -/
 theorem HasWeightedBCInverse.weightedBCInverse_eq_leftHybridBCInverse {a v w b c : R}
     (h : HasWeightedBCInverse a v w b c) :
     weightedBCInverse a v w b c = leftHybridBCInverse a v w b c :=
   h.isWeightedBCInverse_weightedBCInverse.isLeftHybridBCInverse.eq_leftHybridBCInverse
+
 /-- When `HasWeightedBCInverse` holds, `weightedBCInverse` equals `annihilatorBCInverse`. -/
 theorem HasWeightedBCInverse.weightedBCInverse_eq_annihilatorBCInverse {a v w b c : R}
     (h : HasWeightedBCInverse a v w b c) :
@@ -702,12 +749,14 @@ theorem isWeightedBCInverse_one_one_pow_iff_isDrazinInverseOf {a x : M} {k : ℕ
 theorem hasWeightedBCInverse_one_one_pow_iff {a : M} {k : ℕ} :
     HasWeightedBCInverse a 1 1 (a ^ k) (a ^ k) ↔ ∃ x : M, IsDrazinInverseOf a x k := by
   simp only [hasWeightedBCInverse_iff, isWeightedBCInverse_one_one_pow_iff_isDrazinInverseOf]
+
 /-- Group-inverse specialization at $k = 1$: `IsWeightedBCInverse a 1 1 a a x` iff
 `IsDrazinInverseOf a x 1`. -/
 theorem isWeightedBCInverse_one_one_self_iff {a x : M} :
     IsWeightedBCInverse a 1 1 a a x ↔ IsDrazinInverseOf a x 1 := by
   simpa only [pow_one] using
     (isWeightedBCInverse_one_one_pow_iff_isDrazinInverseOf (a := a) (x := x) (k := 1))
+
 /-- `HasWeightedBCInverse a 1 1 a a` iff $a$ is group invertible. -/
 theorem hasWeightedBCInverse_one_one_self_iff_isGroupInvertible {a : M} :
     HasWeightedBCInverse a 1 1 a a ↔ IsGroupInvertible a := by
@@ -724,12 +773,14 @@ theorem IsDrazinInverseOf.weightedBCInverse_one_one_pow_eq_drazinInverse {a x : 
     (h : IsDrazinInverseOf a x k) : weightedBCInverse a 1 1 (a ^ k) (a ^ k) = drazinInverse a := by
   rw [← h.eq_drazinInverse]
   exact (isWeightedBCInverse_one_one_pow_iff_isDrazinInverseOf.mpr h).eq_weightedBCInverse.symm
+
 /-- Under `HasWeightedBCInverse a 1 1 (a ^ k) (a ^ k)`, the chosen inverse is `drazinInverse a`. -/
 theorem HasWeightedBCInverse.weightedBCInverse_one_one_pow_eq_drazinInverse {a : M} {k : ℕ}
     (h : HasWeightedBCInverse a 1 1 (a ^ k) (a ^ k)) :
     weightedBCInverse a 1 1 (a ^ k) (a ^ k) = drazinInverse a :=
   let ⟨_, hx⟩ := hasWeightedBCInverse_one_one_pow_iff.mp h
   hx.weightedBCInverse_one_one_pow_eq_drazinInverse
+
 /-- When `IsGroupInvertible a` holds, `weightedBCInverse a 1 1 a a = drazinInverse a`. -/
 theorem IsGroupInvertible.weightedBCInverse_one_one_self_eq_drazinInverse {a : M}
     (h : IsGroupInvertible a) : weightedBCInverse a 1 1 a a = drazinInverse a := by
@@ -744,10 +795,12 @@ section SeparationWitnesses
 lemma isRightHybridBCInverse_int_prod :
     IsRightHybridBCInverse ((1, 2) : ℤ × ℤ) (1, 3) (1, 5) (1, 0) (1, 0) (1, 0) :=
   isWeightedBCInverse_int_prod.isRightHybridBCInverse
+
 /-- Non-unit positive witness for `IsLeftHybridBCInverse` in $\mathbb{Z} \times \mathbb{Z}$. -/
 lemma isLeftHybridBCInverse_int_prod :
     IsLeftHybridBCInverse ((1, 2) : ℤ × ℤ) (1, 3) (1, 5) (1, 0) (1, 0) (1, 0) :=
   isWeightedBCInverse_int_prod.isLeftHybridBCInverse
+
 /-- Non-unit positive witness for `IsAnnihilatorBCInverse` in $\mathbb{Z} \times \mathbb{Z}$. -/
 lemma isAnnihilatorBCInverse_int_prod :
     IsAnnihilatorBCInverse ((1, 2) : ℤ × ℤ) (1, 3) (1, 5) (1, 0) (1, 0) (1, 0) :=
@@ -757,10 +810,12 @@ lemma isAnnihilatorBCInverse_int_prod :
 lemma hasRightHybridBCInverse_int_prod :
     HasRightHybridBCInverse ((1, 2) : ℤ × ℤ) (1, 3) (1, 5) (1, 0) (1, 0) :=
   isRightHybridBCInverse_int_prod.hasRightHybridBCInverse
+
 /-- Existence witness for `HasLeftHybridBCInverse` in $\mathbb{Z} \times \mathbb{Z}$. -/
 lemma hasLeftHybridBCInverse_int_prod :
     HasLeftHybridBCInverse ((1, 2) : ℤ × ℤ) (1, 3) (1, 5) (1, 0) (1, 0) :=
   isLeftHybridBCInverse_int_prod.hasLeftHybridBCInverse
+
 /-- Existence witness for `HasAnnihilatorBCInverse` in $\mathbb{Z} \times \mathbb{Z}$. -/
 lemma hasAnnihilatorBCInverse_int_prod :
     HasAnnihilatorBCInverse ((1, 2) : ℤ × ℤ) (1, 3) (1, 5) (1, 0) (1, 0) :=
@@ -770,10 +825,12 @@ lemma hasAnnihilatorBCInverse_int_prod :
 lemma rightHybridBCInverse_int_prod :
     rightHybridBCInverse ((1, 2) : ℤ × ℤ) (1, 3) (1, 5) (1, 0) (1, 0) = (1, 0) :=
   isRightHybridBCInverse_int_prod.eq_rightHybridBCInverse.symm
+
 /-- Evaluation of `leftHybridBCInverse` on the $\mathbb{Z} \times \mathbb{Z}$ witness. -/
 lemma leftHybridBCInverse_int_prod :
     leftHybridBCInverse ((1, 2) : ℤ × ℤ) (1, 3) (1, 5) (1, 0) (1, 0) = (1, 0) :=
   isLeftHybridBCInverse_int_prod.eq_leftHybridBCInverse.symm
+
 /-- Evaluation of `annihilatorBCInverse` on the $\mathbb{Z} \times \mathbb{Z}$ witness. -/
 lemma annihilatorBCInverse_int_prod :
     annihilatorBCInverse ((1, 2) : ℤ × ℤ) (1, 3) (1, 5) (1, 0) (1, 0) = (1, 0) :=
@@ -794,6 +851,7 @@ theorem exists_nontrivial_isWeightedBCInverse_nonunit :
 
 private lemma int_leftAnnihilator_eq_bot {n : ℤ} (hn : n ≠ 0) : Ring.elemLeftAnnihilator n = ⊥ := by
   ext r; simp only [Ring.mem_leftAnnihilator_iff, Submodule.mem_bot, mul_eq_zero, hn, or_false]
+
 private lemma int_rightAnnihilator_eq_bot {n : ℤ} (hn : n ≠ 0) :
     Ring.elemRightAnnihilator n = ⊥ := by
   ext r; simp only [Ring.mem_rightAnnihilator_iff, Submodule.mem_bot, mul_eq_zero, hn, false_or]
@@ -803,9 +861,11 @@ lemma isRightHybridBCInverse_int_one_two : IsRightHybridBCInverse (1 : ℤ) 1 1 
   rw [isRightHybridBCInverse_one_one_iff, int_rightAnnihilator_eq_bot (by omega),
     int_rightAnnihilator_eq_bot (by omega)]
   exact ⟨rfl, rfl, rfl⟩
+
 /-- In $\mathbb{Z}$, $1$ admits a right hybrid $(1, 1)$-weighted $(1, 2)$-inverse. -/
 lemma hasRightHybridBCInverse_int_one_two : HasRightHybridBCInverse (1 : ℤ) 1 1 1 2 :=
   isRightHybridBCInverse_int_one_two.hasRightHybridBCInverse
+
 /-- Separation in $\mathbb{Z}$: $1$ admits no left hybrid $(1, 1)$-weighted $(1, 2)$-inverse. -/
 lemma not_hasLeftHybridBCInverse_int_one_two : ¬ HasLeftHybridBCInverse (1 : ℤ) 1 1 1 2 := by
   rw [hasLeftHybridBCInverse_iff_leftAnnihilator_le_and_exists_eq_mul]; rintro ⟨_, s, hs⟩; omega
@@ -815,12 +875,15 @@ lemma isLeftHybridBCInverse_int_two_one : IsLeftHybridBCInverse (1 : ℤ) 1 1 2 
   rw [isLeftHybridBCInverse_one_one_iff, int_leftAnnihilator_eq_bot (by omega),
     int_leftAnnihilator_eq_bot (by omega)]
   exact ⟨rfl, rfl, rfl⟩
+
 /-- In $\mathbb{Z}$, $1$ admits a left hybrid $(1, 1)$-weighted $(2, 1)$-inverse. -/
 lemma hasLeftHybridBCInverse_int_two_one : HasLeftHybridBCInverse (1 : ℤ) 1 1 2 1 :=
   isLeftHybridBCInverse_int_two_one.hasLeftHybridBCInverse
+
 /-- Separation in $\mathbb{Z}$: $1$ admits no right hybrid $(1, 1)$-weighted $(2, 1)$-inverse. -/
 lemma not_hasRightHybridBCInverse_int_two_one : ¬ HasRightHybridBCInverse (1 : ℤ) 1 1 2 1 := by
   rw [hasRightHybridBCInverse_iff_rightAnnihilator_le_and_exists_eq_mul]; rintro ⟨_, t, ht⟩; omega
+
 /-- Non-existence in $\mathbb{Z}$: $1$ admits no $(1, 1)$-weighted $(2, 1)$-inverse. -/
 lemma not_hasWeightedBCInverse_int_two_one : ¬ HasWeightedBCInverse (1 : ℤ) 1 1 2 1 :=
   fun h ↦ not_hasRightHybridBCInverse_int_two_one h.hasRightHybridBCInverse
@@ -831,12 +894,15 @@ lemma isAnnihilatorBCInverse_int_two_two : IsAnnihilatorBCInverse (1 : ℤ) 1 1 
     int_leftAnnihilator_eq_bot (by omega), int_rightAnnihilator_eq_bot (by omega),
     int_rightAnnihilator_eq_bot (by omega)]
   exact ⟨rfl, rfl, rfl⟩
+
 /-- In $\mathbb{Z}$, $1$ admits an annihilator $(1, 1)$-weighted $(2, 2)$-inverse. -/
 lemma hasAnnihilatorBCInverse_int_two_two : HasAnnihilatorBCInverse (1 : ℤ) 1 1 2 2 :=
   isAnnihilatorBCInverse_int_two_two.hasAnnihilatorBCInverse
+
 /-- Separation in $\mathbb{Z}$: $1$ admits no right hybrid $(1, 1)$-weighted $(2, 2)$-inverse. -/
 lemma not_hasRightHybridBCInverse_int_two_two : ¬ HasRightHybridBCInverse (1 : ℤ) 1 1 2 2 := by
   rw [hasRightHybridBCInverse_iff_rightAnnihilator_le_and_exists_eq_mul]; rintro ⟨_, t, ht⟩; omega
+
 /-- Separation in $\mathbb{Z}$: $1$ admits no left hybrid $(1, 1)$-weighted $(2, 2)$-inverse. -/
 lemma not_hasLeftHybridBCInverse_int_two_two : ¬ HasLeftHybridBCInverse (1 : ℤ) 1 1 2 2 := by
   rw [hasLeftHybridBCInverse_iff_leftAnnihilator_le_and_exists_eq_mul]; rintro ⟨_, s, hs⟩; omega
@@ -846,6 +912,7 @@ $0$. -/
 lemma not_isAnnihilatorBCInverse_int_zero_two_two (y : ℤ) :
     ¬ IsAnnihilatorBCInverse (0 : ℤ) 1 1 2 2 y := by
   intro h; have hb := h.mul_right_eq; simp only [mul_one, mul_zero, zero_mul] at hb; omega
+
 /-- Non-existence in $\mathbb{Z}$: $0$ admits no annihilator $(1, 1)$-weighted $(2, 2)$-inverse. -/
 lemma not_hasAnnihilatorBCInverse_int_zero_two_two :
     ¬ HasAnnihilatorBCInverse (0 : ℤ) 1 1 2 2 :=

@@ -62,9 +62,11 @@ connecting `z` and `conj z` across the right-hand side of the origin. -/
 noncomputable def rightArc (z : ℂ) : Set ℂ :=
   {w | ∃ t ∈ Set.Icc (0 : ℝ) 1,
     w = ((‖z‖ : ℝ) : ℂ) * Complex.exp (((1 - 2 * t) * Complex.arg z : ℝ) * Complex.I)}
+
 theorem rightArc_def (z : ℂ) : rightArc z =
     {w | ∃ t ∈ Set.Icc (0 : ℝ) 1,
       w = ((‖z‖ : ℝ) : ℂ) * Complex.exp (((1 - 2 * t) * Complex.arg z : ℝ) * Complex.I)} := rfl
+
 @[simp, grind =] theorem mem_rightArc_iff {z w : ℂ} :
     w ∈ rightArc z ↔ ∃ t ∈ Set.Icc (0 : ℝ) 1,
       w = ((‖z‖ : ℝ) : ℂ) * Complex.exp (((1 - 2 * t) * Complex.arg z : ℝ) * Complex.I) := Iff.rfl
@@ -72,8 +74,11 @@ theorem rightArc_def (z : ℂ) : rightArc z =
 /-- Left-hand circular arc `Arc⁻(z, conj z) = -Arc⁺(-z, -conj z)` connecting `z` and `conj z`
 across the left-hand side of the origin. -/
 noncomputable def leftArc (z : ℂ) : Set ℂ := Neg.neg '' rightArc (-z)
+
 theorem leftArc_def (z : ℂ) : leftArc z = Neg.neg '' rightArc (-z) := rfl
+
 theorem leftArc_eq_neg_rightArc_neg (z : ℂ) : leftArc z = Neg.neg '' rightArc (-z) := rfl
+
 @[simp, grind =] theorem mem_leftArc_iff {z w : ℂ} :
     w ∈ leftArc z ↔ -w ∈ rightArc (-z) := by
   simp only [leftArc_def, Set.mem_image, neg_eq_iff_eq_neg, exists_eq_right]
@@ -245,9 +250,11 @@ universe u
 `Complex.rightArc z ⊆ finiteClassSRG 𝒜` for every `z ∈ finiteClassSRG 𝒜`. -/
 def HasRightArcProperty (𝒜 : Set HilbertOperator.{u}) : Prop :=
   IsSRGFull 𝒜 ∧ ∀ z ∈ finiteClassSRG 𝒜, Complex.rightArc z ⊆ finiteClassSRG 𝒜
+
 theorem hasRightArcProperty_def (𝒜 : Set HilbertOperator.{u}) :
     HasRightArcProperty 𝒜 =
       (IsSRGFull 𝒜 ∧ ∀ z ∈ finiteClassSRG 𝒜, Complex.rightArc z ⊆ finiteClassSRG 𝒜) := rfl
+
 @[simp, grind =] theorem hasRightArcProperty_iff {𝒜 : Set HilbertOperator.{u}} :
     HasRightArcProperty 𝒜 ↔
       IsSRGFull 𝒜 ∧ ∀ z ∈ finiteClassSRG 𝒜, Complex.rightArc z ⊆ finiteClassSRG 𝒜 := Iff.rfl
@@ -256,9 +263,11 @@ theorem hasRightArcProperty_def (𝒜 : Set HilbertOperator.{u}) :
 `Complex.leftArc z ⊆ finiteClassSRG 𝒜` for every `z ∈ finiteClassSRG 𝒜`. -/
 def HasLeftArcProperty (𝒜 : Set HilbertOperator.{u}) : Prop :=
   IsSRGFull 𝒜 ∧ ∀ z ∈ finiteClassSRG 𝒜, Complex.leftArc z ⊆ finiteClassSRG 𝒜
+
 theorem hasLeftArcProperty_def (𝒜 : Set HilbertOperator.{u}) :
     HasLeftArcProperty 𝒜 =
       (IsSRGFull 𝒜 ∧ ∀ z ∈ finiteClassSRG 𝒜, Complex.leftArc z ⊆ finiteClassSRG 𝒜) := rfl
+
 @[simp, grind =] theorem hasLeftArcProperty_iff {𝒜 : Set HilbertOperator.{u}} :
     HasLeftArcProperty 𝒜 ↔
       IsSRGFull 𝒜 ∧ ∀ z ∈ finiteClassSRG 𝒜, Complex.leftArc z ⊆ finiteClassSRG 𝒜 := Iff.rfl
@@ -267,19 +276,25 @@ theorem hasLeftArcProperty_def (𝒜 : Set HilbertOperator.{u}) :
 property or the left-arc property. -/
 def HasArcProperty (𝒜 : Set HilbertOperator.{u}) : Prop :=
   HasRightArcProperty 𝒜 ∨ HasLeftArcProperty 𝒜
+
 theorem hasArcProperty_def (𝒜 : Set HilbertOperator.{u}) :
     HasArcProperty 𝒜 = (HasRightArcProperty 𝒜 ∨ HasLeftArcProperty 𝒜) := rfl
+
 @[simp, grind =] theorem hasArcProperty_iff {𝒜 : Set HilbertOperator.{u}} :
     HasArcProperty 𝒜 ↔ HasRightArcProperty 𝒜 ∨ HasLeftArcProperty 𝒜 := Iff.rfl
 
 theorem HasRightArcProperty.isSRGFull {𝒜 : Set HilbertOperator.{u}} (h : HasRightArcProperty 𝒜) :
     IsSRGFull 𝒜 := h.1
+
 theorem HasLeftArcProperty.isSRGFull {𝒜 : Set HilbertOperator.{u}} (h : HasLeftArcProperty 𝒜) :
     IsSRGFull 𝒜 := h.1
+
 theorem HasArcProperty.isSRGFull {𝒜 : Set HilbertOperator.{u}} (h : HasArcProperty 𝒜) :
     IsSRGFull 𝒜 := h.elim (·.1) (·.1)
+
 theorem HasRightArcProperty.hasArcProperty {𝒜 : Set HilbertOperator.{u}}
     (h : HasRightArcProperty 𝒜) : HasArcProperty 𝒜 := Or.inl h
+
 theorem HasLeftArcProperty.hasArcProperty {𝒜 : Set HilbertOperator.{u}}
     (h : HasLeftArcProperty 𝒜) : HasArcProperty 𝒜 := Or.inr h
 

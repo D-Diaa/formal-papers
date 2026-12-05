@@ -69,12 +69,15 @@ def algebraHochschildCast {m n : ℕ} (h : m = n) :
 @[simp, grind =] theorem algebraHochschildCast_apply {m n : ℕ} (h : m = n)
     (f : algebraHochschildCochains R A m) (a : Fin n → A) :
     algebraHochschildCast R A h f a = f (fun i ↦ a (finCongr h i)) := by subst h; rfl
+
 @[simp] theorem algebraHochschildCast_refl {m : ℕ} (f : algebraHochschildCochains R A m) :
     algebraHochschildCast R A rfl f = f := by ext a; rfl
+
 @[simp] theorem algebraHochschildCast_trans {m n k : ℕ} (h₁ : m = n) (h₂ : n = k)
     (f : algebraHochschildCochains R A m) :
     algebraHochschildCast R A h₂ (algebraHochschildCast R A h₁ f) =
       algebraHochschildCast R A (h₁.trans h₂) f := by subst h₁; subst h₂; rfl
+
 /-- `algebraHochschildCast` commutes with `ℤˣ`-scalar multiplication. -/
 theorem algebraHochschildCast_units_smul {m n : ℕ} (h : m = n) (c : ℤˣ)
     (f : algebraHochschildCochains R A m) :
@@ -85,20 +88,25 @@ theorem algebraHochschildCast_units_smul {m n : ℕ} (h : m = n) (c : ℤˣ)
 def algebraHochschildCoboundary (p : ℕ) :
     algebraHochschildCochains R A p →ₗ[R] algebraHochschildCochains R A (p + 1) :=
   hochschildBimoduleCoboundary R A A p
+
 theorem algebraHochschildCoboundary_def (p : ℕ) :
     algebraHochschildCoboundary R A p = hochschildBimoduleCoboundary R A A p := (rfl)
+
 @[simp] theorem algebraHochschildCoboundary_comp_self (p : ℕ) :
     algebraHochschildCoboundary R A (p + 1) ∘ₗ algebraHochschildCoboundary R A p = 0 :=
   hochschildBimoduleCoboundary_comp_hochschildBimoduleCoboundary
+
 @[simp] theorem algebraHochschildCoboundary_apply_self {p : ℕ}
     (f : algebraHochschildCochains R A p) :
     algebraHochschildCoboundary R A (p + 1) (algebraHochschildCoboundary R A p f) = 0 :=
   hochschildBimoduleCoboundary_hochschildBimoduleCoboundary f
+
 /-- `algebraHochschildCast` intertwines the Hochschild coboundary across equal degrees. -/
 theorem algebraHochschildCast_coboundary {m n : ℕ} (h : m = n)
     (f : algebraHochschildCochains R A m) :
     algebraHochschildCast R A (by omega : m + 1 = n + 1) (algebraHochschildCoboundary R A m f) =
       algebraHochschildCoboundary R A n (algebraHochschildCast R A h f) := by subst h; simp
+
 /-- Explicit alternating face formula for `δ_p f` on a `(p + 1)`-tuple `a`. -/
 theorem algebraHochschildCoboundary_apply_explicit {p : ℕ}
     (f : algebraHochschildCochains R A p) (a : Fin (p + 1) → A) :
@@ -108,6 +116,7 @@ theorem algebraHochschildCoboundary_apply_explicit {p : ℕ}
           (-1 : ℤ) ^ (p + 1) • (f (Fin.init a) * a (Fin.last p)) := by
   simpa [algebraHochschildCoboundary_def, smul_eq_mul, op_smul_eq_mul] using
     hochschildBimoduleCoboundary_apply_eq_add_sum_add (R := R) (A := A) (M := A) f a
+
 /-- Explicit commutator formula for the degree-`0` Hochschild coboundary `(δ_0 g)(a_0)`. -/
 theorem algebraHochschildCoboundary_zero_apply (g : algebraHochschildCochains R A 0)
     (a : Fin 1 → A) :
@@ -134,12 +143,15 @@ along `h : m = n`. -/
 def bimoduleCohomologyCast {m n : ℕ} (h : m = n) :
     BimoduleCohomology R A A m ≃ₗ[R] BimoduleCohomology R A A n := by
   subst h; exact LinearEquiv.refl R _
+
 @[simp] theorem bimoduleCohomologyCast_refl {m : ℕ} (x : BimoduleCohomology R A A m) :
     bimoduleCohomologyCast R A rfl x = x := (rfl)
+
 @[simp] theorem bimoduleCohomologyCast_trans {m n k : ℕ} (h₁ : m = n) (h₂ : n = k)
     (x : BimoduleCohomology R A A m) :
     bimoduleCohomologyCast R A h₂ (bimoduleCohomologyCast R A h₁ x) =
       bimoduleCohomologyCast R A (h₁.trans h₂) x := by subst h₁; subst h₂; rfl
+
 @[simp] theorem bimoduleCohomologyCast_mk {m n : ℕ} (h : m = n)
     (z : BimoduleCocycles R A A m) :
     bimoduleCohomologyCast R A h (BimoduleCohomology.mk R A A m z) =
@@ -155,11 +167,14 @@ def algebraHochschildCochainsZeroEquiv : algebraHochschildCochains R A 0 ≃ₗ[
   map_add' _ _ := rfl; map_smul' _ _ := rfl
   left_inv f := by ext b; exact congrArg f (Subsingleton.elim default b)
   right_inv _ := rfl
+
 @[simp, grind =] theorem algebraHochschildCochainsZeroEquiv_apply
     (f : algebraHochschildCochains R A 0) : algebraHochschildCochainsZeroEquiv R A f = f default :=
   (rfl)
+
 @[simp, grind =] theorem algebraHochschildCochainsZeroEquiv_symm_apply (x : A) (b : Fin 0 → A) :
     (algebraHochschildCochainsZeroEquiv R A).symm x b = x := (rfl)
+
 /-- Every central element `c ∈ Z(A)` defines a Hochschild `0`-cocycle in `BimoduleCocycles`. -/
 theorem algebraHochschildCochainsZeroEquiv_symm_mem_cocycles (c : Subalgebra.center R A) :
     (algebraHochschildCochainsZeroEquiv R A).symm c.1 ∈ BimoduleCocycles R A A 0 := by
@@ -211,10 +226,13 @@ def hochschildCup {p q : ℕ} (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) (a : Fin (p + q) → A) :
     hochschildCup f g a = f (fun i ↦ a (Fin.castAdd q i)) * g (fun j ↦ a (Fin.natAdd p j)) :=
   (rfl)
+
 @[simp] theorem zero_hochschildCup {p q : ℕ} (g : algebraHochschildCochains R A q) :
     hochschildCup (0 : algebraHochschildCochains R A p) g = 0 := by ext a; simp
+
 @[simp] theorem hochschildCup_zero {p q : ℕ} (f : algebraHochschildCochains R A p) :
     hochschildCup f (0 : algebraHochschildCochains R A q) = 0 := by ext a; simp
+
 variable (R A) in
 /-- Bilinear cup product `C^p(A, A) →ₗ[R] C^q(A, A) →ₗ[R] C^{p+q}(A, A)`. -/
 def hochschildCupLinear (p q : ℕ) :
@@ -222,15 +240,19 @@ def hochschildCupLinear (p q : ℕ) :
       algebraHochschildCochains R A q →ₗ[R] algebraHochschildCochains R A (p + q) :=
   LinearMap.mk₂ R hochschildCup (fun _ _ _ ↦ by ext a; simp [add_mul]) (fun _ _ _ ↦ by ext a; simp)
     (fun _ _ _ ↦ by ext a; simp [mul_add]) (fun _ _ _ ↦ by ext a; simp)
+
 @[simp, grind =] theorem hochschildCupLinear_apply {p q : ℕ} (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) : hochschildCupLinear R A p q f g = hochschildCup f g :=
   (rfl)
+
 variable (R A) in
 /-- Unit `0`-cochain `1_A ∈ C^0(A, A)` for the Hochschild cup product. -/
 def hochschildCupUnit : algebraHochschildCochains R A 0 :=
   MultilinearMap.constOfIsEmpty (RingHom.id R) (fun _ : Fin 0 ↦ A) 1
+
 @[simp, grind =] theorem hochschildCupUnit_apply (a : Fin 0 → A) : hochschildCupUnit R A a = 1 :=
   (rfl)
+
 variable (R A) in
 /-- `1_A ∈ C^0(A, A)` is a Hochschild `0`-cocycle in `BimoduleCocycles R A A 0`. -/
 theorem hochschildCupUnit_mem_cocycles :
@@ -238,6 +260,7 @@ theorem hochschildCupUnit_mem_cocycles :
   rw [mem_bimoduleCocycles_iff, hochschildCupUnit,
     hochschildBimoduleCoboundary_constOfIsEmpty_eq_zero_iff]
   exact fun _ ↦ by simp [smul_eq_mul]
+
 /-- Associativity of the cochain cup product. -/
 theorem hochschildCup_assoc {p q r : ℕ} (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) (h : algebraHochschildCochains R A r) :
@@ -248,11 +271,13 @@ theorem hochschildCup_assoc {p q r : ℕ} (f : algebraHochschildCochains R A p)
   exact congrArg₂ (· * ·) (congrArg f (funext fun _ ↦ congrArg a (Fin.ext (by simp))))
     (congrArg₂ (· * ·) (congrArg g (funext fun _ ↦ congrArg a (Fin.ext (by simp))))
       (congrArg h (funext fun _ ↦ congrArg a (Fin.ext (by simp [Nat.add_assoc])))))
+
 theorem hochschildCup_one_left {p : ℕ} (f : algebraHochschildCochains R A p) :
     algebraHochschildCast R A (Nat.zero_add p) (hochschildCup (hochschildCupUnit R A) f) = f := by
   ext a; simp only [algebraHochschildCast_apply, hochschildCup_apply, hochschildCupUnit_apply,
     one_mul]
   exact congrArg f (funext fun _ ↦ congrArg a (Fin.ext (by simp)))
+
 theorem hochschildCup_one_right {p : ℕ} (f : algebraHochschildCochains R A p) :
     algebraHochschildCast R A (Nat.add_zero p) (hochschildCup f (hochschildCupUnit R A)) = f := by
   ext a; simp only [algebraHochschildCast_apply, hochschildCup_apply, hochschildCupUnit_apply,
@@ -265,47 +290,56 @@ def hochschildBraceTuple {p q : ℕ} (i : Fin p) (y : A) (a : Fin (p + q - 1) �
     if _ : (k : ℕ) < i then a ⟨k, by have := i.isLt; omega⟩
     else if _ : (k : ℕ) = i then y
     else a ⟨k - 1 + q, by have := k.isLt; have := i.isLt; omega⟩
+
 /-- Contiguous length-`q` slice `(a_i, ..., a_{i+q-1})` starting at `i : Fin p`. -/
 def hochschildBraceSlice {p : ℕ} (i : Fin p) (q : ℕ) (a : Fin (p + q - 1) → A) : Fin q → A :=
   fun j ↦ a ⟨i + j, by have := i.isLt; have := j.isLt; omega⟩
+
 omit [CommRing R] [Ring A] [Algebra R A] in
 @[simp, grind =] theorem hochschildBraceSlice_apply {p : ℕ} (i : Fin p) (q : ℕ)
     (a : Fin (p + q - 1) → A) (j : Fin q) :
     hochschildBraceSlice i q a j = a ⟨i + j, by have := i.isLt; have := j.isLt; omega⟩ := (rfl)
+
 omit [CommRing R] [Ring A] [Algebra R A] in
 /-- Evaluation of `hochschildBraceTuple` at an index strictly before the insertion slot `i`. -/
 theorem hochschildBraceTuple_apply_of_lt {p q : ℕ} (i k : Fin p) (h : (k : ℕ) < i) (y : A)
     (a : Fin (p + q - 1) → A) :
     hochschildBraceTuple i y a k = a ⟨k, by have := i.isLt; omega⟩ := by
   simp [hochschildBraceTuple, h]
+
 omit [CommRing R] [Ring A] [Algebra R A] in
 /-- Evaluation of `hochschildBraceTuple` at the insertion slot `i`. -/
 theorem hochschildBraceTuple_apply_of_eq {p q : ℕ} (i k : Fin p) (h : (k : ℕ) = i) (y : A)
     (a : Fin (p + q - 1) → A) : hochschildBraceTuple i y a k = y := by
   simp [hochschildBraceTuple, h]
+
 omit [CommRing R] [Ring A] [Algebra R A] in
 /-- Evaluation of `hochschildBraceTuple` at an index strictly after the insertion slot `i`. -/
 theorem hochschildBraceTuple_apply_of_gt {p q : ℕ} (i k : Fin p) (h : (i : ℕ) < k) (y : A)
     (a : Fin (p + q - 1) → A) :
     hochschildBraceTuple i y a k = a ⟨k - 1 + q, by have := k.isLt; have := i.isLt; omega⟩ := by
   simp [hochschildBraceTuple, Nat.not_lt.2 h.le, ne_of_gt h]
+
 omit [CommRing R] [Algebra R A] in
 private theorem braceTuple_eq_update {p q : ℕ} (i : Fin p) (y : A) (a : Fin (p + q - 1) → A) :
     hochschildBraceTuple i y a = Function.update (hochschildBraceTuple i 0 a) i y := by
   ext k; rcases eq_or_ne k i with rfl | hne
   · simp [hochschildBraceTuple]
   · simp [hochschildBraceTuple, Function.update_of_ne hne, Fin.val_ne_of_ne hne]
+
 private theorem brace_map_val_add {p q : ℕ} (i : Fin p) (f : algebraHochschildCochains R A p)
     (y₁ y₂ : A) (a : Fin (p + q - 1) → A) :
     f (hochschildBraceTuple i (y₁ + y₂) a) =
       f (hochschildBraceTuple i y₁ a) + f (hochschildBraceTuple i y₂ a) := by
   rw [braceTuple_eq_update i (y₁ + y₂) a, braceTuple_eq_update i y₁ a,
     braceTuple_eq_update i y₂ a, f.map_update_add]
+
 private theorem brace_map_val_smul {p q : ℕ} (i : Fin p) (f : algebraHochschildCochains R A p)
     (c : R) (y : A) (a : Fin (p + q - 1) → A) :
     f (hochschildBraceTuple i (c • y) a) = c • f (hochschildBraceTuple i y a) := by
   rw [braceTuple_eq_update i (c • y) a, braceTuple_eq_update i y a, f.map_update_smul,
     RingHom.id_apply]
+
 omit [CommRing R] [Ring A] [Algebra R A] in
 private theorem brace_update {p q : ℕ} (i : Fin p) (r : Fin (p + q - 1))
     (a : Fin (p + q - 1) → A) :
@@ -376,11 +410,13 @@ def hochschildBraceAt {p q : ℕ} (i : Fin p) (f : algebraHochschildCochains R A
           simp only [(h _ 0).1, (h _ _).2, g.map_update_smul, brace_map_val_smul]
         · have h := (brace_update i r a).2.2 hmid
           simp only [(h _ 0).1, (h _ _).2, f.map_update_smul])
+
 @[simp, grind =] theorem hochschildBraceAt_apply {p q : ℕ} (i : Fin p)
     (f : algebraHochschildCochains R A p) (g : algebraHochschildCochains R A q)
     (a : Fin (p + q - 1) → A) :
     hochschildBraceAt i f g a = f (hochschildBraceTuple i (g (hochschildBraceSlice i q a)) a) :=
   (rfl)
+
 variable (R A) in
 /-- Bilinear slot-`i` brace insertion `C^p(A, A) →ₗ[R] C^q(A, A) →ₗ[R] C^{p+q-1}(A, A)`. -/
 def hochschildBraceAtLinear {p : ℕ} (i : Fin p) (q : ℕ) :
@@ -389,6 +425,7 @@ def hochschildBraceAtLinear {p : ℕ} (i : Fin p) (q : ℕ) :
   LinearMap.mk₂ R (hochschildBraceAt i) (fun _ _ _ ↦ rfl) (fun _ _ _ ↦ rfl)
     (fun f g₁ g₂ ↦ by ext a; exact brace_map_val_add i f (g₁ _) (g₂ _) a)
     (fun c f g ↦ by ext a; exact brace_map_val_smul i f c (g _) a)
+
 @[simp, grind =] theorem hochschildBraceAtLinear_apply {p q : ℕ} (i : Fin p)
     (f : algebraHochschildCochains R A p) (g : algebraHochschildCochains R A q) :
     hochschildBraceAtLinear R A i q f g = hochschildBraceAt i f g := (rfl)
@@ -397,35 +434,43 @@ def hochschildBraceAtLinear {p : ℕ} (i : Fin p) (q : ℕ) :
 def hochschildCircle {p q : ℕ} (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) : algebraHochschildCochains R A (p + q - 1) :=
   ∑ i : Fin p, ((i : ℤ) * ((q : ℤ) - 1)).negOnePow • hochschildBraceAt i f g
+
 theorem hochschildCircle_def {p q : ℕ} (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) :
     hochschildCircle f g =
       ∑ i : Fin p, ((i : ℤ) * ((q : ℤ) - 1)).negOnePow • hochschildBraceAt i f g := (rfl)
+
 @[simp] theorem hochschildCircle_zero_left {q : ℕ} (f : algebraHochschildCochains R A 0)
     (g : algebraHochschildCochains R A q) : hochschildCircle f g = 0 := by simp [hochschildCircle]
+
 variable (R A) in
 /-- Bilinear pre-Lie circle product `C^p(A, A) →ₗ[R] C^q(A, A) →ₗ[R] C^{p+q-1}(A, A)`. -/
 def hochschildCircleLinear (p q : ℕ) :
     algebraHochschildCochains R A p →ₗ[R]
       algebraHochschildCochains R A q →ₗ[R] algebraHochschildCochains R A (p + q - 1) :=
   ∑ i : Fin p, ((i : ℤ) * ((q : ℤ) - 1)).negOnePow • hochschildBraceAtLinear R A i q
+
 @[simp, grind =] theorem hochschildCircleLinear_apply {p q : ℕ}
     (f : algebraHochschildCochains R A p) (g : algebraHochschildCochains R A q) :
     hochschildCircleLinear R A p q f g = hochschildCircle f g := by
   ext a; simp only [hochschildCircleLinear, hochschildCircle, LinearMap.sum_apply,
     sum_apply, smul_apply]; rfl
+
 @[simp] theorem zero_hochschildCircle {p q : ℕ} (g : algebraHochschildCochains R A q) :
     hochschildCircle (0 : algebraHochschildCochains R A p) g = 0 := by
   simpa only [hochschildCircleLinear_apply, LinearMap.zero_apply] using
     congrArg (· g) (map_zero (hochschildCircleLinear R A p q))
+
 @[simp] theorem hochschildCircle_zero {p q : ℕ} (f : algebraHochschildCochains R A p) :
     hochschildCircle f (0 : algebraHochschildCochains R A q) = 0 := by
   simpa only [hochschildCircleLinear_apply] using map_zero (hochschildCircleLinear R A p q f)
+
 /-- `hochschildCircle` respects `ℤˣ`-scalar multiplication in its first argument. -/
 theorem hochschildCircle_units_smul_left {p q : ℕ} (c : ℤˣ) (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) :
     hochschildCircle (c • f) g = c • hochschildCircle f g := by
   simp only [Units.smul_def, ← hochschildCircleLinear_apply, map_zsmul, LinearMap.smul_apply]
+
 /-- `hochschildCircle` respects `ℤˣ`-scalar multiplication in its second argument. -/
 theorem hochschildCircle_units_smul_right {p q : ℕ} (c : ℤˣ) (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) :
@@ -442,6 +487,7 @@ def hochschildTwoBrace {p q r : ℕ} (x : algebraHochschildCochains R A p)
         hochschildBraceAt ⟨(j : ℕ) - 1 + q, by have := j.isLt; omega⟩
           (hochschildBraceAt i x y) z
     else 0
+
 theorem hochschildTwoBrace_def {p q r : ℕ} (x : algebraHochschildCochains R A p)
     (y : algebraHochschildCochains R A q) (z : algebraHochschildCochains R A r) :
     hochschildTwoBrace x y z =
@@ -458,12 +504,14 @@ def hochschildGerstenhaberBracket {p q : ℕ} (f : algebraHochschildCochains R A
   hochschildCircle f g -
     (((p : ℤ) - 1) * ((q : ℤ) - 1)).negOnePow •
       algebraHochschildCast R A (by omega) (hochschildCircle g f)
+
 theorem hochschildGerstenhaberBracket_def {p q : ℕ} (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) :
     hochschildGerstenhaberBracket f g =
       hochschildCircle f g -
         (((p : ℤ) - 1) * ((q : ℤ) - 1)).negOnePow •
           algebraHochschildCast R A (by omega) (hochschildCircle g f) := (rfl)
+
 /-- Graded skew-symmetry of `hochschildGerstenhaberBracket`. -/
 theorem hochschildGerstenhaberBracket_skew {p q : ℕ} (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) :
@@ -477,18 +525,22 @@ theorem hochschildGerstenhaberBracket_skew {p q : ℕ} (f : algebraHochschildCoc
 def koszulGerstenhaberBracket {p q : ℕ} (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) : algebraHochschildCochains R A (p + q - 1) :=
   (((p : ℤ) - 1) * ((q : ℤ) - 1)).negOnePow • hochschildGerstenhaberBracket f g
+
 theorem koszulGerstenhaberBracket_def {p q : ℕ} (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) :
     koszulGerstenhaberBracket f g =
       (((p : ℤ) - 1) * ((q : ℤ) - 1)).negOnePow • hochschildGerstenhaberBracket f g := (rfl)
+
 @[simp] theorem koszulGerstenhaberBracket_one_left {q : ℕ} (D : algebraHochschildCochains R A 1)
     (g : algebraHochschildCochains R A q) :
     koszulGerstenhaberBracket D g = hochschildGerstenhaberBracket D g := by
   simp [koszulGerstenhaberBracket]
+
 @[simp] theorem koszulGerstenhaberBracket_one_right {p : ℕ} (f : algebraHochschildCochains R A p)
     (D : algebraHochschildCochains R A 1) :
     koszulGerstenhaberBracket f D = hochschildGerstenhaberBracket f D := by
   simp [koszulGerstenhaberBracket]
+
 /-- Graded skew-symmetry of `koszulGerstenhaberBracket`. -/
 theorem koszulGerstenhaberBracket_skew {p q : ℕ} (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) :
@@ -503,6 +555,7 @@ def hochschildMul : algebraHochschildCochains R A 2 :=
   MultilinearMap.mk' (fun a ↦ a 0 * a 1)
     (fun _ i _ _ ↦ by fin_cases i <;> simp [add_mul, mul_add])
     (fun _ i _ _ ↦ by fin_cases i <;> simp)
+
 @[simp, grind =] theorem hochschildMul_apply (a : Fin 2 → A) :
     hochschildMul R A a = a 0 * a 1 := (rfl)
 
@@ -510,25 +563,31 @@ def hochschildMul : algebraHochschildCochains R A 2 :=
 
 private theorem neg_one_pow_nat_smul (n : ℕ) (x : A) :
     (-1 : ℤ) ^ n • x = (n : ℤ).negOnePow • x := by rw [Units.smul_def, Int.negOnePow_def]; simp
+
 private theorem neg_negOnePow (k : ℤ) : -(k.negOnePow) = (k + 1).negOnePow := by
   rw [Int.negOnePow_add, Int.negOnePow_one, mul_neg_one]
+
 private theorem negOnePow_eq_of_even {a b : ℤ} (k : ℤ) (h : a - b = 2 * k) :
     a.negOnePow = b.negOnePow := by rw [Int.negOnePow_eq_iff]; exact ⟨k, by omega⟩
+
 private theorem circle_cast_left' {p p' q : ℕ} (hp : p = p') (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) :
     hochschildCircle (algebraHochschildCast R A hp f) g =
       algebraHochschildCast R A (by omega : p + q - 1 = p' + q - 1) (hochschildCircle f g) := by
   subst hp; simp
+
 private theorem circle_cast_right' {p q q' : ℕ} (hq : q = q') (f : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) :
     hochschildCircle f (algebraHochschildCast R A hq g) =
       algebraHochschildCast R A (by omega : p + q - 1 = p + q' - 1) (hochschildCircle f g) := by
   subst hq; simp
+
 private theorem circle_sub_left {p q : ℕ} (f₁ f₂ : algebraHochschildCochains R A p)
     (g : algebraHochschildCochains R A q) :
     hochschildCircle (f₁ - f₂) g = hochschildCircle f₁ g - hochschildCircle f₂ g := by
   simpa only [hochschildCircleLinear_apply, LinearMap.sub_apply] using
     congrArg (· g) (map_sub (hochschildCircleLinear R A p q) f₁ f₂)
+
 private theorem circle_sub_right {p q : ℕ} (f : algebraHochschildCochains R A p)
     (g₁ g₂ : algebraHochschildCochains R A q) :
     hochschildCircle f (g₁ - g₂) = hochschildCircle f g₁ - hochschildCircle f g₂ := by

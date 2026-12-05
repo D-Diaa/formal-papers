@@ -40,22 +40,28 @@ noncomputable def symplecticAdjoint (T : ButcherTableau s) : ButcherTableau s wh
   matrix := Matrix.of fun i j ↦ T.weights j - T.weights j * T.matrix j i / T.weights i
   weights := T.weights
   nodes := fun i ↦ ∑ j : Fin s, (T.weights j - T.weights j * T.matrix j i / T.weights i)
+
 /-- Definitional unfolding of `ButcherTableau.symplecticAdjoint`. -/
 lemma symplecticAdjoint_def (T : ButcherTableau s) :
     T.symplecticAdjoint =
       ⟨Matrix.of fun i j ↦ T.weights j - T.weights j * T.matrix j i / T.weights i,
         T.weights,
         fun i ↦ ∑ j : Fin s, (T.weights j - T.weights j * T.matrix j i / T.weights i)⟩ := rfl
+
 @[simp, grind =] lemma symplecticAdjoint_matrix_apply (T : ButcherTableau s) (i j : Fin s) :
     T.symplecticAdjoint.matrix i j = T.weights j - T.weights j * T.matrix j i / T.weights i := rfl
+
 @[simp, grind =] lemma symplecticAdjoint_weights_apply (T : ButcherTableau s) (i : Fin s) :
     T.symplecticAdjoint.weights i = T.weights i := rfl
+
 @[simp, grind =] lemma symplecticAdjoint_nodes_apply (T : ButcherTableau s) (i : Fin s) :
     T.symplecticAdjoint.nodes i =
       ∑ j : Fin s, (T.weights j - T.weights j * T.matrix j i / T.weights i) := rfl
+
 /-- The symplectic adjoint tableau is always node-consistent (`c̄_i = ∑_j ā_{ij}`). -/
 theorem symplecticAdjoint_isNodeConsistent (T : ButcherTableau s) :
     T.symplecticAdjoint.IsNodeConsistent := fun _ ↦ rfl
+
 /-- Partitioned symplecticity identity `b_i ā_{ij} + b_j a_{ji} = b_i b_j` whenever
 `T.weights i ≠ 0`. -/
 theorem weights_mul_symplecticAdjoint_add (T : ButcherTableau s) {i : Fin s}
@@ -63,6 +69,7 @@ theorem weights_mul_symplecticAdjoint_add (T : ButcherTableau s) {i : Fin s}
     T.weights i * T.symplecticAdjoint.matrix i j + T.weights j * T.matrix j i =
       T.weights i * T.weights j := by
   rw [symplecticAdjoint_matrix_apply]; field_simp [hbi]; ring
+
 /-- The symplectic adjoint is an involution on node-consistent tableaus with nonzero weights
 (`T̄̄ = T`). -/
 theorem symplecticAdjoint_symplecticAdjoint (T : ButcherTableau s)
@@ -77,6 +84,7 @@ theorem symplecticAdjoint_symplecticAdjoint (T : ButcherTableau s)
     rw [isNodeConsistent_iff.mp hc i]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     have hbi := hb i; have hbj := hb j; field_simp [hbi, hbj]; ring
+
 /-- For a tableau with nonzero weights, `T.symplecticAdjoint = T` holds if and only if `T` is
 both a symplectic tableau and node-consistent. -/
 theorem symplecticAdjoint_eq_self_iff (T : ButcherTableau s)
@@ -101,14 +109,18 @@ theorem symplecticAdjoint_eq_self_iff (T : ButcherTableau s)
     · rw [symplecticAdjoint_nodes_apply, isNodeConsistent_iff.mp hc i]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       have hbi := hb i; have hji := hm i j; field_simp [hbi]; linarith
+
 /-- A Butcher tableau has equal adjoint nodes if `c_i = c̄_i` for every stage `i : Fin s`. -/
 def HasEqualAdjointNodes (T : ButcherTableau s) : Prop :=
   ∀ i : Fin s, T.nodes i = T.symplecticAdjoint.nodes i
+
 /-- Definitional equality unfolding `ButcherTableau.HasEqualAdjointNodes`. -/
 lemma hasEqualAdjointNodes_def (T : ButcherTableau s) :
     T.HasEqualAdjointNodes = ∀ i : Fin s, T.nodes i = T.symplecticAdjoint.nodes i := rfl
+
 @[simp, grind =] lemma hasEqualAdjointNodes_iff {T : ButcherTableau s} :
     T.HasEqualAdjointNodes ↔ ∀ i : Fin s, T.nodes i = T.symplecticAdjoint.nodes i := Iff.rfl
+
 private lemma weights_mul_symplecticAdjoint_nodes_eq {T : ButcherTableau s} (h1 : T.IsOrderOne)
     {i : Fin s} (hbi : T.weights i ≠ 0) :
     T.weights i * T.symplecticAdjoint.nodes i =
@@ -119,6 +131,7 @@ private lemma weights_mul_symplecticAdjoint_nodes_eq {T : ButcherTableau s} (h1 
         T.weights i * T.weights j - T.weights j * T.matrix j i := fun j ↦ by
     field_simp [hbi]
   simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.mul_sum, isOrderOne_iff.mp h1, mul_one]
+
 /-- Under classical order 1 and nonzero weights, `c̄_i = c_i` for all `i` is equivalent to the
 column-sum identity `b_i - ∑_j b_j a_{ji} = b_i c_i` for all `i`. -/
 theorem hasEqualAdjointNodes_iff_weights_sub_sum {T : ButcherTableau s} (h1 : T.IsOrderOne)
@@ -139,23 +152,31 @@ variable {s : ℕ}
 /-- Hager OCP order 1: strictly positive quadrature weights (`∀ i, 0 < b_i`) and `IsOrderOne`. -/
 def IsOCPOrderOne (T : ButcherTableau s) : Prop :=
   (∀ i : Fin s, 0 < T.weights i) ∧ T.IsOrderOne
+
 /-- Definitional equality unfolding `ButcherTableau.IsOCPOrderOne`. -/
 lemma isOCPOrderOne_def (T : ButcherTableau s) :
     T.IsOCPOrderOne = ((∀ i : Fin s, 0 < T.weights i) ∧ T.IsOrderOne) := rfl
+
 @[simp, grind =] lemma isOCPOrderOne_iff {T : ButcherTableau s} :
     T.IsOCPOrderOne ↔ (∀ i : Fin s, 0 < T.weights i) ∧ T.IsOrderOne := Iff.rfl
+
 /-- Hager OCP order 2: `IsOCPOrderOne` and classical `IsOrderTwo`. -/
 def IsOCPOrderTwo (T : ButcherTableau s) : Prop := T.IsOCPOrderOne ∧ T.IsOrderTwo
+
 /-- Definitional equality unfolding `ButcherTableau.IsOCPOrderTwo`. -/
 lemma isOCPOrderTwo_def (T : ButcherTableau s) :
     T.IsOCPOrderTwo = (T.IsOCPOrderOne ∧ T.IsOrderTwo) := rfl
+
 @[simp, grind =] lemma isOCPOrderTwo_iff {T : ButcherTableau s} :
     T.IsOCPOrderTwo ↔ T.IsOCPOrderOne ∧ T.IsOrderTwo := Iff.rfl
+
 /-- OCP order 2 implies strictly positive weights. -/
 theorem IsOCPOrderTwo.weights_pos {T : ButcherTableau s} (h : T.IsOCPOrderTwo) (i : Fin s) :
     0 < T.weights i := h.1.1 i
+
 /-- OCP order 2 implies classical order 2. -/
 theorem IsOCPOrderTwo.isOrderTwo {T : ButcherTableau s} (h : T.IsOCPOrderTwo) : T.IsOrderTwo := h.2
+
 /-- For a node-consistent OCP-order-2 tableau, the adjoint quadrature moment `∑_i b_i c̄_i = 1 / 2`
 holds automatically from symplecticity. -/
 theorem IsOCPOrderTwo.sum_weights_mul_adjoint_nodes {T : ButcherTableau s}
@@ -174,6 +195,7 @@ theorem IsOCPOrderTwo.sum_weights_mul_adjoint_nodes {T : ButcherTableau s}
     _ = 1 - ∑ j : Fin s, T.weights j * T.nodes j := by
           congr 1; exact Finset.sum_congr rfl fun j _ ↦ by rw [← isNodeConsistent_iff.mp hc j]
     _ = 1 / 2 := by rw [h.2.2]; norm_num
+
 /-- Mixed primal-adjoint moment identity: for any tableau with `IsOCPOrderTwo`,
 `∑_i b_i c_i c̄_i = 1 / 2 - ∑_{i,j} b_i a_{ij} c_j`. -/
 theorem sum_weights_mul_nodes_mul_adjoint_nodes_eq {T : ButcherTableau s}
@@ -202,18 +224,22 @@ theorem sum_weights_mul_nodes_mul_adjoint_nodes_eq {T : ButcherTableau s}
           Finset.sum_sub_distrib _ _
     _ = 1 / 2 - ∑ i : Fin s, ∑ j : Fin s, T.weights i * T.matrix i j * T.nodes j := by
           rw [h.2.2, Finset.sum_comm]
+
 /-- Hager OCP order 3: `IsOCPOrderTwo`, classical `IsOrderThree`, and the adjoint quadratic
 quadrature condition `∑_i b_i c̄_i^2 = 1 / 3`. -/
 def IsOCPOrderThree (T : ButcherTableau s) : Prop :=
   T.IsOCPOrderTwo ∧ T.IsOrderThree ∧
     (∑ i : Fin s, T.weights i * T.symplecticAdjoint.nodes i ^ 2) = 1 / 3
+
 /-- Definitional equality unfolding `ButcherTableau.IsOCPOrderThree`. -/
 lemma isOCPOrderThree_def (T : ButcherTableau s) :
     T.IsOCPOrderThree = (T.IsOCPOrderTwo ∧ T.IsOrderThree ∧
       (∑ i : Fin s, T.weights i * T.symplecticAdjoint.nodes i ^ 2) = 1 / 3) := rfl
+
 @[simp, grind =] lemma isOCPOrderThree_iff {T : ButcherTableau s} :
     T.IsOCPOrderThree ↔ T.IsOCPOrderTwo ∧ T.IsOrderThree ∧
       (∑ i : Fin s, T.weights i * T.symplecticAdjoint.nodes i ^ 2) = 1 / 3 := Iff.rfl
+
 /-- Under `IsOCPOrderTwo` and classical `IsOrderThree`, OCP order 3 holds if and only if
 primal and adjoint nodes agree (`c_i = c̄_i` for all `i`). -/
 theorem isOCPOrderThree_iff_hasEqualAdjointNodes {T : ButcherTableau s}
@@ -247,6 +273,7 @@ theorem isOCPOrderThree_iff_hasEqualAdjointNodes {T : ButcherTableau s}
         (∑ i : Fin s, T.weights i * (T.nodes i - T.symplecticAdjoint.nodes i) ^ 2) = 0 :=
       Finset.sum_eq_zero fun i _ ↦ by rw [heq i, sub_self, zero_pow two_ne_zero, mul_zero]
     linarith
+
 /-- Hager OCP / SPRK order 4: `IsOCPOrderThree`, classical `IsOrderFour`, and the ten additional
 partitioned order-4 tree conditions coupling `T` and `T.symplecticAdjoint`. -/
 def IsOCPOrderFour (T : ButcherTableau s) : Prop :=
@@ -265,6 +292,7 @@ def IsOCPOrderFour (T : ButcherTableau s) : Prop :=
       T.weights i * Ta.matrix i j * T.matrix j k * T.nodes k) = 1 / 24 ∧
     (∑ i : Fin s, ∑ j : Fin s, ∑ k : Fin s,
       T.weights i * Ta.matrix i j * Ta.matrix j k * T.nodes k) = 1 / 24
+
 /-- Definitional equality unfolding `ButcherTableau.IsOCPOrderFour`. -/
 lemma isOCPOrderFour_def (T : ButcherTableau s) :
     T.IsOCPOrderFour = (let Ta := T.symplecticAdjoint; T.IsOCPOrderThree ∧ T.IsOrderFour ∧
@@ -281,6 +309,7 @@ lemma isOCPOrderFour_def (T : ButcherTableau s) :
         T.weights i * Ta.matrix i j * T.matrix j k * T.nodes k) = 1 / 24 ∧
       (∑ i : Fin s, ∑ j : Fin s, ∑ k : Fin s,
         T.weights i * Ta.matrix i j * Ta.matrix j k * T.nodes k) = 1 / 24) := rfl
+
 @[simp, grind =] lemma isOCPOrderFour_iff {T : ButcherTableau s} :
     T.IsOCPOrderFour ↔ let Ta := T.symplecticAdjoint; T.IsOCPOrderThree ∧ T.IsOrderFour ∧
       (∑ i : Fin s, T.weights i * Ta.nodes i ^ 3) = 1 / 4 ∧
@@ -296,6 +325,7 @@ lemma isOCPOrderFour_def (T : ButcherTableau s) :
         T.weights i * Ta.matrix i j * T.matrix j k * T.nodes k) = 1 / 24 ∧
       (∑ i : Fin s, ∑ j : Fin s, ∑ k : Fin s,
         T.weights i * Ta.matrix i j * Ta.matrix j k * T.nodes k) = 1 / 24 := Iff.rfl
+
 /-- Every symplectic, node-consistent Butcher tableau with strictly positive weights and classical
 order 4 automatically satisfies OCP order 4 (since `T.symplecticAdjoint = T`). -/
 theorem isOCPOrderFour_of_isSymplecticTableau {T : ButcherTableau s}

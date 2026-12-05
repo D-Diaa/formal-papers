@@ -139,6 +139,7 @@ theorem principalCongruenceSubgroupZMod_inf_eq_mul {ℓ₁ ℓ₂ : ℕ} (hℓ�
         Matrix.GeneralLinearGroup.principalCongruenceSubgroupZMod I (ℓ₁ * ℓ₂) := by
   rw [← Matrix.GeneralLinearGroup.principalCongruenceSubgroupZMod_lcm,
     ((Nat.coprime_primes hℓ₁ hℓ₂).mpr hne).lcm_eq_mul]
+
 /-- **Two-prime Borel neatness**: `Γ_I(ℓ₁) ∩ Γ_I(ℓ₂)` (`ℓ₁ ≠ ℓ₂` prime) is Borel neat. -/
 theorem isBorelNeat_twoPrimeCongruence {ℓ₁ ℓ₂ : ℕ} (hℓ₁ : ℓ₁.Prime) (hℓ₂ : ℓ₂.Prime)
     (hne : ℓ₁ ≠ ℓ₂) :
@@ -148,6 +149,7 @@ theorem isBorelNeat_twoPrimeCongruence {ℓ₁ ℓ₂ : ℕ} (hℓ₁ : ℓ₁.P
   rw [principalCongruenceSubgroupZMod_inf_eq_mul hℓ₁ hℓ₂ hne]
   exact Matrix.GeneralLinearGroup.isBorelNeat_principalCongruenceSubgroupZMod
     (le_trans (by decide : 3 ≤ 6) (six_le_mul_of_primes_ne hℓ₁ hℓ₂ hne))
+
 /-- If `K ≤ Δ.comap f` for a Borel neat subgroup `Δ ≤ GL(I, ℤ)`, then `(adelicCongruenceSubgroup
 ι K g).map (f.comp ι)` is Borel neat. -/
 theorem isBorelNeat_map_adelicCongruence_of_le {Γ Gf : Type*} [Group Γ] [Group Gf]
@@ -160,6 +162,7 @@ theorem isBorelNeat_map_adelicCongruence_of_le {Γ Gf : Type*} [Group Γ] [Group
   rw [SetLike.mem_coe, TauCeti.mem_adelicCongruenceSubgroup_iff] at hγ
   have hmem : (f g)⁻¹ * (f.comp ι) γ * f g ∈ Δ := by simpa [Subgroup.mem_comap] using hK hγ
   exact Subgroup.mem_map.mpr ⟨_, hmem, by simp [MulAut.conj_apply, mul_assoc]⟩
+
 /-- Any subgroup mapping injectively into a Borel neat subgroup of `GL(I, ℤ)` is torsion-free. -/
 theorem isMulTorsionFree_of_map_isBorelNeat {G : Type*} [Group G]
     {f : G →* Matrix.GeneralLinearGroup I ℤ} (hf : Function.Injective f) {Λ : Subgroup G}
@@ -173,6 +176,7 @@ theorem isMulTorsionFree_of_map_isBorelNeat {G : Type*} [Group G]
     (isOfFinOrder_iff_pow_eq_one.mpr ⟨m, hm0, Subtype.ext ?_⟩)
   have hpow' : x.1 ^ m = 1 := by simpa using congrArg Subtype.val hpow
   change (f x.1) ^ m = 1; rw [← map_pow, hpow', map_one]
+
 /-- **Adelic torsion-freeness via `f ∘ ι`**: if `f ∘ ι` is injective into `GL(I, ℤ)` and
 `f(K) ≤ Γ_I(N)` (`3 ≤ N`), then `TauCeti.adelicCongruenceSubgroup ι K g` is torsion-free. -/
 theorem isMulTorsionFree_adelicCongruence_via {Γ Gf : Type*} [Group Γ] [Group Gf]
@@ -182,6 +186,7 @@ theorem isMulTorsionFree_adelicCongruence_via {Γ Gf : Type*} [Group Γ] [Group 
     IsMulTorsionFree (TauCeti.adelicCongruenceSubgroup ι K g) :=
   isMulTorsionFree_of_map_isBorelNeat hcomp (isBorelNeat_map_adelicCongruence_of_le ι f K g hK
     (Matrix.GeneralLinearGroup.isBorelNeat_principalCongruenceSubgroupZMod hN))
+
 /-- **Principal-level adelic torsion-freeness** for injective `ι : Γ →* GL(I, ℤ)` and
 `K ≤ principalCongruenceSubgroupZMod I N` (`3 ≤ N`). -/
 theorem isMulTorsionFree_adelicCongruence_of_principal {Γ : Type*} [Group Γ]
@@ -190,6 +195,7 @@ theorem isMulTorsionFree_adelicCongruence_of_principal {Γ : Type*} [Group Γ]
     {N : ℕ} (hN : 3 ≤ N) (hK : K ≤ Matrix.GeneralLinearGroup.principalCongruenceSubgroupZMod I N) :
     IsMulTorsionFree (TauCeti.adelicCongruenceSubgroup ι K g) :=
   isMulTorsionFree_adelicCongruence_via (f := MonoidHom.id _) hι g hN hK
+
 /-- Two-prime specialization of `isMulTorsionFree_adelicCongruence_of_principal`. -/
 theorem isMulTorsionFree_adelicCongruence_of_twoPrime {Γ : Type*} [Group Γ]
     {ι : Γ →* Matrix.GeneralLinearGroup I ℤ} (hι : Function.Injective ι)
@@ -201,6 +207,7 @@ theorem isMulTorsionFree_adelicCongruence_of_twoPrime {Γ : Type*} [Group Γ]
   isMulTorsionFree_of_map_isBorelNeat hι
     (isBorelNeat_map_adelicCongruence_of_le ι (MonoidHom.id _) K g (by simpa using hK)
       (isBorelNeat_twoPrimeCongruence hℓ₁ hℓ₂ hne))
+
 /-- **Free action via `TauCeti.adelicCongruenceSubgroup`**: when `f ∘ ι` is injective into
 `GL(I, ℤ)` and `f(K) ≤ Γ_I(N)` (`3 ≤ N`), stabilizers at finite-stabilizer points are trivial. -/
 theorem stabilizer_eq_bot_adelicCongruence_via {Γ Gf Y : Type*} [Group Γ] [Group Gf]
@@ -212,6 +219,7 @@ theorem stabilizer_eq_bot_adelicCongruence_via {Γ Gf Y : Type*} [Group Γ] [Gro
   Matrix.GeneralLinearGroup.IsBorelNeat.stabilizer_eq_bot_of_finite_stabilizer hcomp
     (isBorelNeat_map_adelicCongruence_of_le ι f K g hK
       (Matrix.GeneralLinearGroup.isBorelNeat_principalCongruenceSubgroupZMod hN)) y
+
 /-- Free action for `ι : Γ →* GL(I, ℤ)` and `K ≤ principalCongruenceSubgroupZMod I N` (`3 ≤ N`).
 -/
 theorem stabilizer_eq_bot_adelicCongruence_of_principal {Γ Y : Type*} [Group Γ] [MulAction Γ Y]
@@ -221,6 +229,7 @@ theorem stabilizer_eq_bot_adelicCongruence_of_principal {Γ Y : Type*} [Group Γ
     (y : Y) [Finite (MulAction.stabilizer Γ y)] :
     MulAction.stabilizer (TauCeti.adelicCongruenceSubgroup ι K g) y = ⊥ :=
   stabilizer_eq_bot_adelicCongruence_via (f := MonoidHom.id _) hι g hN hK y
+
 /-- Two-prime free action for `ι : Γ →* GL(I, ℤ)` and `K ≤ Γ_I(ℓ₁) ∩ Γ_I(ℓ₂)`. -/
 theorem stabilizer_eq_bot_adelicCongruence_of_twoPrime {Γ Y : Type*} [Group Γ] [MulAction Γ Y]
     {ι : Γ →* Matrix.GeneralLinearGroup I ℤ} (hι : Function.Injective ι)
@@ -350,6 +359,7 @@ theorem mem_pelSplitProdGroup_iff (g : ∀ j : ι, UnitarySimilitude.GU
         (J₁ j : Matrix (Fin n) (Fin n) (R j))) (g j) = Units.map
         ((UnitarySimilitude.SwapProd.diagRingHom.comp (algebraMap K (R j))).toMonoidHom) c :=
           Iff.rfl
+
 /-- Characterization of `pelSplitProdGroup` via `UnitarySimilitude.guSwapProdMulEquiv`. -/
 theorem mem_pelSplitProdGroup_iff_guSwapProdMulEquiv (g : ∀ j : ι, UnitarySimilitude.GU
     (UnitarySimilitude.SwapProd.skewForm (J₁ j : Matrix (Fin n) (Fin n) (R j)))) :
@@ -400,6 +410,7 @@ noncomputable def pelSplitProdMultiplier : pelSplitProdGroup K R J₁ →* Kˣ w
       simpa only [Units.coe_map, MonoidHom.coe_ofClass, RingHom.toMonoidHom_eq_coe] using
         (congrArg (Units.val : (R default)ˣ → R default) hab).symm
     exact Units.ext (FaithfulSMul.algebraMap_injective K (R default) hv)
+
 /-- Specification of `pelSplitProdMultiplier` on each place `j : ι`. -/
 @[simp]
 theorem pelSplitProdMultiplier_spec (g : pelSplitProdGroup K R J₁) (j : ι) :
@@ -408,6 +419,7 @@ theorem pelSplitProdMultiplier_spec (g : pelSplitProdGroup K R J₁) (j : ι) :
       (J₁ j : Matrix (Fin n) (Fin n) (R j))) (g.1 j) = Units.map
       ((UnitarySimilitude.SwapProd.diagRingHom.comp (algebraMap K (R j))).toMonoidHom)
       (pelSplitProdMultiplier K R J₁ g) := g.2.choose_spec j
+
 /-- **Split-prime PEL group decomposition**: for nonempty `ι` and `0 < n` (`[NeZero n]`),
 `pelSplitProdGroup K R J₁ ≃* Kˣ × (∀ j : ι, GL (Fin n) (R j))`. -/
 @[expose]
@@ -441,10 +453,12 @@ noncomputable def pelSplitProdGroupEquiv :
     let : Nonempty (Fin n) := ⟨0⟩
     refine Prod.ext (map_mul (pelSplitProdMultiplier K R J₁) a b) (funext fun j ↦ ?_)
     change (UnitarySimilitude.guSwapProdMulEquiv (J₁ j) (a.1 j * b.1 j)).1 = _; rw [map_mul]; rfl
+
 /-- Multiplier coordinate of `pelSplitProdGroupEquiv`. -/
 @[simp]
 theorem pelSplitProdGroupEquiv_apply_fst (g : pelSplitProdGroup K R J₁) :
     (pelSplitProdGroupEquiv K R J₁ g).1 = pelSplitProdMultiplier K R J₁ g := rfl
+
 /-- `GL (Fin n) (R j)` coordinate of `pelSplitProdGroupEquiv`. -/
 @[simp]
 theorem pelSplitProdGroupEquiv_apply_snd (g : pelSplitProdGroup K R J₁) (j : ι) :
@@ -452,6 +466,7 @@ theorem pelSplitProdGroupEquiv_apply_snd (g : pelSplitProdGroup K R J₁) (j : �
       GeneralLinearGroup.map (UnitarySimilitude.SwapProd.fstRingHom (R := R j)) (g.1 j).1 := by
   let : Nonempty (Fin n) := ⟨0⟩
   exact UnitarySimilitude.guSwapProdMulEquiv_apply_fst (J₁ j) (g.1 j)
+
 /-- Inverse component formula for `pelSplitProdGroupEquiv`. -/
 @[simp]
 theorem pelSplitProdGroupEquiv_symm_coe (p : Kˣ × (∀ j : ι, GL (Fin n) (R j))) (j : ι) :
@@ -462,6 +477,7 @@ theorem pelSplitProdGroupEquiv_symm_coe (p : Kˣ × (∀ j : ι, GL (Fin n) (R j
   let : Nonempty (Fin n) := ⟨0⟩
   exact UnitarySimilitude.guSwapProdMulEquiv_symm_coe (J₁ j)
     (p.2 j, Units.map (algebraMap K (R j)).toMonoidHom p.1)
+
 /-- Unitary kernel isomorphism: `ker (pelSplitProdMultiplier K R J₁) ≃* ∀ j, GL (Fin n) (R j)`. -/
 @[expose]
 noncomputable def pelSplitProdUnitKerEquiv :
@@ -492,6 +508,7 @@ def pelSplitUnitDirectEquiv {ι : Type*} (R : ι → Type*) [∀ j, CommRing (R 
       (UnitarySimilitude.SwapProd.skewForm (J₁ j : Matrix (Fin n) (Fin n) (R j)))) ≃*
       (∀ j : ι, GL (Fin n) (R j)) :=
   MulEquiv.piCongrRight fun j ↦ UnitarySimilitude.uSwapProdMulEquiv (J₁ j)
+
 /-- Coordinate evaluation of `pelSplitUnitDirectEquiv`. -/
 @[simp]
 theorem pelSplitUnitDirectEquiv_apply {ι : Type*} (R : ι → Type*) [∀ j, CommRing (R j)]
@@ -521,10 +538,12 @@ def swapProdMapRingHom {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B) :
   map_mul' x y := by apply UnitarySimilitude.SwapProd.ext <;> exact map_mul f _ _
   map_zero' := by apply UnitarySimilitude.SwapProd.ext <;> exact map_zero f
   map_add' x y := by apply UnitarySimilitude.SwapProd.ext <;> exact map_add f _ _
+
 /-- Evaluation of `swapProdMapRingHom`. -/
 @[simp]
 theorem swapProdMapRingHom_apply {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B)
     (x : UnitarySimilitude.SwapProd A) : swapProdMapRingHom f x = ⟨(f x.fst, f x.snd)⟩ := rfl
+
 /-- `swapProdMapRingHom` commutes with the `SwapProd` involution. -/
 theorem swapProdMapRingHom_star {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B)
     (x : UnitarySimilitude.SwapProd A) :
@@ -575,13 +594,16 @@ def symplecticDualLattice (ψ : LinearMap.BilinForm ℚ V) (L : Submodule ℤ V)
   smul_mem' n {v} hv x hx := by
     obtain ⟨z, hz⟩ := hv x hx
     exact ⟨n * z, by rw [map_zsmul, LinearMap.smul_apply, zsmul_eq_mul, hz, Int.cast_mul]⟩
+
 /-- Definitional unfolding of `symplecticDualLattice`. -/
 theorem symplecticDualLattice_def (ψ : LinearMap.BilinForm ℚ V) (L : Submodule ℤ V) :
     (symplecticDualLattice ψ L : Set V) = {v : V | ∀ x ∈ L, ∃ z : ℤ, ψ v x = (z : ℚ)} := rfl
+
 /-- Membership characterization for `symplecticDualLattice`. -/
 @[simp, grind =]
 theorem mem_symplecticDualLattice_iff {ψ : LinearMap.BilinForm ℚ V} {L : Submodule ℤ V} {v : V} :
     v ∈ symplecticDualLattice ψ L ↔ ∀ x ∈ L, ∃ z : ℤ, ψ v x = (z : ℚ) := Iff.rfl
+
 /-- Antitonicity of `symplecticDualLattice`. -/
 theorem symplecticDualLattice_antitone (ψ : LinearMap.BilinForm ℚ V) :
     Antitone (symplecticDualLattice ψ) := fun _ _ hle _ hv x hx ↦ hv x (hle hx)
@@ -597,12 +619,14 @@ def IsSelfDualOrderLattice (O_B : Subring B) (ψ : LinearMap.BilinForm ℚ V)
     (L : Submodule ℤ V) : Prop :=
   Submodule.span ℚ (L : Set V) = ⊤ ∧ Module.Finite ℤ L ∧ (∀ b ∈ O_B, ∀ x ∈ L, b • x ∈ L) ∧
     (∀ x ∈ L, ∀ y ∈ L, ∃ z : ℤ, ψ x y = (z : ℚ)) ∧ symplecticDualLattice ψ L = L
+
 /-- Definitional unfolding of `IsSelfDualOrderLattice`. -/
 theorem isSelfDualOrderLattice_def (O_B : Subring B) (ψ : LinearMap.BilinForm ℚ V)
     (L : Submodule ℤ V) :
     IsSelfDualOrderLattice O_B ψ L =
       (Submodule.span ℚ (L : Set V) = ⊤ ∧ Module.Finite ℤ L ∧ (∀ b ∈ O_B, ∀ x ∈ L, b • x ∈ L) ∧
         (∀ x ∈ L, ∀ y ∈ L, ∃ z : ℤ, ψ x y = (z : ℚ)) ∧ symplecticDualLattice ψ L = L) := rfl
+
 /-- Equational characterization of `IsSelfDualOrderLattice`. -/
 @[simp, grind =]
 theorem isSelfDualOrderLattice_iff {O_B : Subring B} {ψ : LinearMap.BilinForm ℚ V}
@@ -765,18 +789,21 @@ variable {n : ℕ} [NeZero n] {R : Type*} [Ring R] {M : Type*} [AddCommGroup M]
 @[simp, grind =]
 theorem moritaRowFactorEquiv_apply (m : M) (i : Fin n) :
     (moritaRowFactorEquiv R M m i : M) = Matrix.single (0 : Fin n) i (1 : R) • m := rfl
+
 /-- Inverse sum formula for `moritaRowFactorEquiv`. -/
 @[simp, grind =]
 theorem moritaRowFactorEquiv_symm_apply
     (f : Fin n → MatrixModCat.toModuleCatObj R M (0 : Fin n)) :
     (moritaRowFactorEquiv R M).symm f =
       ∑ i : Fin n, Matrix.single i (0 : Fin n) (1 : R) • (f i).1 := rfl
+
 /-- `R₀`-linear restriction of `moritaRowFactorEquiv` for `[Algebra R₀ R]`. -/
 @[expose]
 def moritaRowFactorEquivOver (R₀ : Type*) [CommRing R₀] [Algebra R₀ R] [Module R₀ M]
     [IsScalarTower R₀ R M] :
     M ≃ₗ[R₀] (Fin n → MatrixModCat.toModuleCatObj R M (0 : Fin n)) :=
   (moritaRowFactorEquiv R M).restrictScalars R₀
+
 /-- Coordinatewise `p`-divisible tower lift for every row index `i : Fin n`. -/
 theorem moritaPDivisibleTowerCoord {p : ℕ} {u : ℕ → M}
     (hu : AddCommGroup.IsPDivisibleTower p u) (i : Fin n) :
@@ -789,6 +816,7 @@ theorem moritaPDivisibleTowerCoord {p : ℕ} {u : ℕ → M}
   change Matrix.single (0 : Fin n) i (1 : R) • (p • u (k + 1)) =
     p • (Matrix.single (0 : Fin n) i (1 : R) • u (k + 1)) at hns
   rw [← hns, hu.smul_succ k]
+
 /-- **Morita `p`-divisible tower lift**: if `u : ℕ → M` is `AddCommGroup.IsPDivisibleTower p`,
 then `k ↦ e₀₀ • u k` is a `p`-divisible tower in `MatrixModCat.toModuleCatObj R M (0 : Fin n)`.
 -/
@@ -799,6 +827,7 @@ theorem moritaPDivisibleTowerFactor {p : ℕ} {u : ℕ → M}
         (MatrixModCat.mem_toModuleCatObj (R := R) (M := M) (0 : Fin n)).mpr ⟨u k, rfl⟩⟩ :
         MatrixModCat.toModuleCatObj R M (0 : Fin n))) :=
   moritaPDivisibleTowerCoord (R := R) (M := M) hu (0 : Fin n)
+
 /-- Equivalence characterizing `p`-divisible towers in `M` by their `n` Morita row factors. -/
 theorem isPDivisibleTower_iff_moritaRowFactor {p : ℕ} {u : ℕ → M} :
     AddCommGroup.IsPDivisibleTower p u ↔
@@ -873,6 +902,7 @@ theorem isUnitaryModPDieudonne_of_prod_equiv {a₁ b₁ a₂ b₂ : ℕ}
     DieudonneModule.IsUnitaryModPDieudonne (a₁ + a₂) (b₁ + b₂)
       ((A₁.prod B₁).map e.symm.toLinearMap) ((A₂.prod B₂).map e.symm.toLinearMap) F V :=
   (h₁.prod h₂).map_equiv e.symm (intertwining_symm e he) rfl rfl
+
 /-- **Split-prime mod-`p` Dieudonné decomposition**: for `1 ≤ n`, if `M ≃ₗ[k] M₁ × M₂`
 commutes with `(F, V)`, where `M₁` carries signature `(1, n - 1)` and `M₂` carries signature
 `(0, n)`, then `M` carries `IsUnitaryModPDieudonne 1 (2 * n - 1)`. -/
@@ -896,6 +926,7 @@ def oortUpperSubmodule (k : Type*) [Field k] (d : ℕ) : Submodule k (Fin (d + d
   zero_mem' _ _ := rfl
   add_mem' ha hb i hi := by simp [ha i hi, hb i hi]
   smul_mem' _ _ ha i hi := by simp [ha i hi]
+
 /-- Membership characterization for `oortUpperSubmodule`. -/
 @[simp, grind =]
 theorem mem_oortUpperSubmodule_iff {k : Type*} [Field k] {d : ℕ} {v : Fin (d + d) → k} :

@@ -207,6 +207,7 @@ noncomputable def restrictedLeastSquares (A : Matrix m J ℝ) (y : m → ℝ) (T
 lemma restrictedLeastSquares_def (A : Matrix m J ℝ) (y : m → ℝ) (T : Finset J) :
     restrictedLeastSquares A y T =
       Classical.choose (exists_isRestrictedLeastSquares_vecL2Norm_le A y T) := by rfl
+
 /-- `PaperLib.Matrix.restrictedLeastSquares A y T` is a $T$-restricted least-squares solution. -/
 theorem isRestrictedLeastSquares_restrictedLeastSquares (A : Matrix m J ℝ) (y : m → ℝ)
     (T : Finset J) : IsRestrictedLeastSquares A y T (restrictedLeastSquares A y T) :=
@@ -240,12 +241,14 @@ def IsCoSaMPStep (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) (v vNext : J →
   ∃ (Ω U : Finset J) (b : J → ℝ), IsTopMagnitudeSupport (2 * s) (Aᵀ *ᵥ (y - A *ᵥ v)) Ω ∧
     IsRestrictedLeastSquares A y (sparseSupport v ∪ Ω) b ∧
     IsTopMagnitudeSupport s b U ∧ vNext = vecRestrict U b
+
 /-- Definitional unfolding of `PaperLib.Matrix.IsCoSaMPStep`. -/
 lemma isCoSaMPStep_def (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) (v vNext : J → ℝ) :
     IsCoSaMPStep A y s v vNext = ∃ (Ω U : Finset J) (b : J → ℝ),
       IsTopMagnitudeSupport (2 * s) (Aᵀ *ᵥ (y - A *ᵥ v)) Ω ∧
         IsRestrictedLeastSquares A y (sparseSupport v ∪ Ω) b ∧
         IsTopMagnitudeSupport s b U ∧ vNext = vecRestrict U b := by rfl
+
 lemma isCoSaMPStep_iff {A : Matrix m J ℝ} {y : m → ℝ} {s : ℕ} {v vNext : J → ℝ} :
     IsCoSaMPStep A y s v vNext ↔ ∃ (Ω U : Finset J) (b : J → ℝ),
       IsTopMagnitudeSupport (2 * s) (Aᵀ *ᵥ (y - A *ᵥ v)) Ω ∧
@@ -265,12 +268,14 @@ noncomputable def cosampStep (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) (v :
   let Ω := Classical.choose (exists_isTopMagnitudeSupport (2 * s) (Aᵀ *ᵥ (y - A *ᵥ v)))
   let b := restrictedLeastSquares A y (sparseSupport v ∪ Ω)
   vecRestrict (Classical.choose (exists_isTopMagnitudeSupport s b)) b
+
 /-- Definitional unfolding of `PaperLib.Matrix.cosampStep`. -/
 lemma cosampStep_def (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) (v : J → ℝ) :
     cosampStep A y s v =
       let Ω := Classical.choose (exists_isTopMagnitudeSupport (2 * s) (Aᵀ *ᵥ (y - A *ᵥ v)))
       let b := restrictedLeastSquares A y (sparseSupport v ∪ Ω)
       vecRestrict (Classical.choose (exists_isTopMagnitudeSupport s b)) b := by rfl
+
 /-- `PaperLib.Matrix.cosampStep A y s v` is a valid one-step CoSaMP update of $v$. -/
 theorem isCoSaMPStep_cosampStep (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) (v : J → ℝ) :
     IsCoSaMPStep A y s v (cosampStep A y s v) := by
@@ -282,9 +287,11 @@ theorem isCoSaMPStep_cosampStep (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) (
 $v^\ell$ for $(A, y, s)$. -/
 def IsCoSaMPSeq (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) (v : ℕ → J → ℝ) : Prop :=
   v 0 = 0 ∧ ∀ ℓ : ℕ, IsCoSaMPStep A y s (v ℓ) (v (ℓ + 1))
+
 /-- Definitional unfolding of `PaperLib.Matrix.IsCoSaMPSeq`. -/
 lemma isCoSaMPSeq_def (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) (v : ℕ → J → ℝ) :
     IsCoSaMPSeq A y s v = (v 0 = 0 ∧ ∀ ℓ : ℕ, IsCoSaMPStep A y s (v ℓ) (v (ℓ + 1))) := by rfl
+
 lemma isCoSaMPSeq_iff {A : Matrix m J ℝ} {y : m → ℝ} {s : ℕ} {v : ℕ → J → ℝ} :
     IsCoSaMPSeq A y s v ↔ v 0 = 0 ∧ ∀ ℓ : ℕ, IsCoSaMPStep A y s (v ℓ) (v (ℓ + 1)) := by
   exact Iff.rfl
@@ -301,13 +308,17 @@ theorem IsCoSaMPSeq.isSparseVec {A : Matrix m J ℝ} {y : m → ℝ} {s : ℕ} {
 `PaperLib.Matrix.cosampStep`. -/
 noncomputable def cosampSeq (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) (ℓ : ℕ) : J → ℝ :=
   Nat.rec 0 (fun _ v ↦ cosampStep A y s v) ℓ
+
 /-- Definitional unfolding of `PaperLib.Matrix.cosampSeq`. -/
 lemma cosampSeq_def (A : Matrix m J ℝ) (y : m → ℝ) (s ℓ : ℕ) :
     cosampSeq A y s ℓ = Nat.rec 0 (fun _ v ↦ cosampStep A y s v) ℓ := by rfl
+
 @[simp, grind =] lemma cosampSeq_zero (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) :
     cosampSeq A y s 0 = 0 := by rfl
+
 @[simp, grind =] lemma cosampSeq_succ (A : Matrix m J ℝ) (y : m → ℝ) (s ℓ : ℕ) :
     cosampSeq A y s (ℓ + 1) = cosampStep A y s (cosampSeq A y s ℓ) := by rfl
+
 /-- `PaperLib.Matrix.cosampSeq A y s` satisfies `PaperLib.Matrix.IsCoSaMPSeq A y s`. -/
 theorem isCoSaMPSeq_cosampSeq (A : Matrix m J ℝ) (y : m → ℝ) (s : ℕ) :
     IsCoSaMPSeq A y s (cosampSeq A y s) := by
@@ -712,9 +723,11 @@ section FoucartConvergence
 /-- Contraction rate $\rho(\delta) = \sqrt{\frac{4\delta^2(1 + 3\delta^2)}{1 - \delta^2}}$ for
 CoSaMP under the order-$4s$ Restricted Isometry Property. -/
 noncomputable def cosampRho (δ : ℝ) : ℝ := Real.sqrt (4 * δ ^ 2 * (1 + 3 * δ ^ 2) / (1 - δ ^ 2))
+
 /-- Definitional unfolding of `PaperLib.Matrix.cosampRho`. -/
 lemma cosampRho_def (δ : ℝ) :
     cosampRho δ = Real.sqrt (4 * δ ^ 2 * (1 + 3 * δ ^ 2) / (1 - δ ^ 2)) := by rfl
+
 /-- The CoSaMP contraction factor $\rho(\delta)$ is nonnegative. -/
 lemma cosampRho_nonneg (δ : ℝ) : 0 ≤ cosampRho δ := Real.sqrt_nonneg _
 
@@ -723,9 +736,11 @@ $\tau(\delta) = \sqrt{\frac{2(1 + \delta)(1 + 3\delta^2)}{1 - \delta^2}} +
 \frac{2}{\sqrt{1 - \delta}}$ for CoSaMP under the order-$4s$ Restricted Isometry Property. -/
 noncomputable def cosampTau (δ : ℝ) : ℝ :=
   Real.sqrt (2 * (1 + δ) * (1 + 3 * δ ^ 2) / (1 - δ ^ 2)) + 2 / Real.sqrt (1 - δ)
+
 /-- Definitional unfolding of `PaperLib.Matrix.cosampTau`. -/
 lemma cosampTau_def (δ : ℝ) : cosampTau δ =
     Real.sqrt (2 * (1 + δ) * (1 + 3 * δ ^ 2) / (1 - δ ^ 2)) + 2 / Real.sqrt (1 - δ) := by rfl
+
 /-- The CoSaMP noise amplification factor $\tau(\delta)$ is nonnegative. -/
 lemma cosampTau_nonneg (δ : ℝ) : 0 ≤ cosampTau δ :=
   add_nonneg (Real.sqrt_nonneg _) (div_nonneg (by norm_num) (Real.sqrt_nonneg _))

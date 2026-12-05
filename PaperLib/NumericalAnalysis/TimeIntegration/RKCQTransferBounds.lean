@@ -44,29 +44,41 @@ open NumericalAnalysis PaperLib.ButcherTableau
 namespace PaperLib.NumericalAnalysis
 
 private abbrev CMat (s : ℕ) := Matrix (Fin s) (Fin s) ℂ
+
 private abbrev CVec (s : ℕ) := Fin s → ℂ
+
 private abbrev rhp (σ : ℝ) : TopologicalSpace.Opens ℂ :=
   ⟨{w : ℂ | σ < w.re}, isOpen_lt continuous_const Complex.continuous_re⟩
+
 private noncomputable abbrev vnorm (σ₁ y : ℝ) : ℝ := ‖(σ₁ : ℂ) + (y : ℂ) * Complex.I‖
+
 private noncomputable abbrev rkcqPref {s : ℕ} (T : ButcherTableau s) (ζ : ℂ) : ℂ :=
   ζ / (1 - (T.stabilityAtInfinity : ℂ) * ζ)
+
 private noncomputable abbrev rkcqTailOp {s : ℕ} (T : ButcherTableau s) (y : CVec s) : ℂ :=
   dotProduct T.complexWeights (T.complexMatrix⁻¹ *ᵥ y)
+
 private noncomputable abbrev rkcqDefl {s : ℕ} (T : ButcherTableau s) (α₀ : ℝ) (ζ w : ℂ) :
     CMat s :=
   T.rkcqSymbol ζ * (1 - rkcqRankOneProj T w) + (α₀ : ℂ) • rkcqRankOneProj T w
+
 private noncomputable def rkcqPrefBound {s : ℕ} (T : ButcherTableau s) : ℝ :=
   (1 - ‖T.stabilityAtInfinity‖)⁻¹
+
 private noncomputable def rkcqWeightsNorm {s : ℕ} (T : ButcherTableau s) : ℝ :=
   (∑ i : Fin s, ‖T.complexWeights i‖) * ‖T.complexMatrix⁻¹‖
+
 private noncomputable def rkcqSymbolBound {s : ℕ} (T : ButcherTableau s) : ℝ :=
   ‖T.complexMatrix⁻¹‖ + rkcqPrefBound T *
     ‖T.complexMatrix⁻¹ * Matrix.vecMulVec (fun _ ↦ 1) T.complexWeights * T.complexMatrix⁻¹‖
+
 private lemma rkcqPrefBound_nonneg {s : ℕ} {T : ButcherTableau s}
     (hinf : ‖T.stabilityAtInfinity‖ < 1) : 0 ≤ rkcqPrefBound T :=
   inv_nonneg.mpr (sub_pos.mpr hinf).le
+
 private lemma rkcqWeightsNorm_nonneg {s : ℕ} (T : ButcherTableau s) : 0 ≤ rkcqWeightsNorm T :=
   mul_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) (norm_nonneg _)
+
 private lemma rkcqSymbolBound_nonneg {s : ℕ} {T : ButcherTableau s}
     (hinf : ‖T.stabilityAtInfinity‖ < 1) : 0 ≤ rkcqSymbolBound T :=
   add_nonneg (norm_nonneg _) (mul_nonneg (rkcqPrefBound_nonneg hinf) (norm_nonneg _))
@@ -79,6 +91,7 @@ private lemma rpow_le_max_endpoints {x a b μ : ℝ} (ha : 0 < a) (hax : a ≤ x
   by_cases hμ : 0 ≤ μ
   · exact (Real.rpow_le_rpow (ha.le.trans hax) hxb hμ).trans (le_max_right _ _)
   · exact (Real.rpow_le_rpow_of_nonpos ha hax (le_of_not_ge hμ)).trans (le_max_left _ _)
+
 private lemma eval_charpoly_eq_det_sub {s : ℕ} (M : CMat s) (ζ : ℂ) :
     M.charpoly.eval ζ = (ζ • (1 : CMat s) - M).det := by
   rw [Matrix.charpoly]; change Polynomial.evalRingHom ζ M.charmatrix.det = _
@@ -87,10 +100,12 @@ private lemma eval_charpoly_eq_det_sub {s : ℕ} (M : CMat s) (ζ : ℂ) :
     Matrix.smul_apply, Matrix.one_apply, Matrix.diagonal_apply, smul_eq_mul, mul_ite, mul_one,
     mul_zero, Polynomial.coe_evalRingHom]
   split_ifs <;> simp
+
 private lemma mem_spectrum_of_isRoot_charpoly {s : ℕ} {M : CMat s} {μ : ℂ}
     (hroot : M.charpoly.IsRoot μ) : μ ∈ spectrum ℂ M := by
   rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,
     Algebra.algebraMap_eq_smul_one, ← eval_charpoly_eq_det_sub]; exact hroot
+
 private lemma pow_le_norm_multiset_prod {δ : ℝ} (hδ : 0 ≤ δ) (m : Multiset ℂ)
     (hm : ∀ z ∈ m, δ ≤ ‖z‖) : δ ^ m.card ≤ ‖m.prod‖ := by
   induction m using Multiset.induction with
@@ -99,6 +114,7 @@ private lemma pow_le_norm_multiset_prod {δ : ℝ} (hδ : 0 ≤ δ) (m : Multise
     rw [Multiset.card_cons, pow_succ', Multiset.prod_cons, norm_mul]
     exact mul_le_mul (hm a (Multiset.mem_cons_self a t))
       (ih fun z hz ↦ hm z (Multiset.mem_cons_of_mem hz)) (pow_nonneg hδ _) (norm_nonneg a)
+
 private lemma continuous_matrix_adjugate (s : ℕ) :
     Continuous (Matrix.adjugate : CMat s → CMat s) := by
   refine continuous_pi fun i ↦ continuous_pi fun j ↦ ?_
@@ -108,6 +124,7 @@ private lemma continuous_matrix_adjugate (s : ℕ) :
   by_cases hab : a = j
   · subst hab; simp only [Matrix.updateRow_self]; exact continuous_const
   · simp only [Matrix.updateRow_ne hab]; exact (continuous_apply b).comp (continuous_apply a)
+
 private lemma resolvent_eq_det_inv_smul_adjugate {s : ℕ} {M : CMat s} {ζ : ℂ}
     (hdet : (ζ • (1 : CMat s) - M).det ≠ 0) :
     resolvent M ζ = (ζ • (1 : CMat s) - M).det⁻¹ • (ζ • (1 : CMat s) - M).adjugate := by
@@ -294,6 +311,7 @@ private lemma mem_spectrum_of_mulVec_eq_smul {s : ℕ} {M : CMat s} {lam₀ : �
       Matrix.one_mulVec, heig, sub_self]
   exact hv <| (show v = ((u⁻¹ : (CMat s)ˣ) : CMat s) *ᵥ ((u : CMat s) *ᵥ v) by
     rw [Matrix.mulVec_mulVec]; simp).trans (by rw [hu, hzero, Matrix.mulVec_zero])
+
 private lemma mul_rkcqRankOneProj_eq_smul {s : ℕ} {T : ButcherTableau s} {w α : ℂ} {X : CMat s}
     (heig : X *ᵥ rkcqRightEigvec T w = α • rkcqRightEigvec T w) :
     X * rkcqRankOneProj T w = α • rkcqRankOneProj T w := by
@@ -307,6 +325,7 @@ private lemma mul_rkcqRankOneProj_eq_smul {s : ℕ} {T : ButcherTableau s} {w α
           ((∑ k : Fin s, X i k * rkcqRightEigvec T w k) * rkcqLeftEigvec T w j) := by
         rw [Finset.sum_mul, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
     _ = _ := by rw [hi]; ring
+
 private lemma rkcqRankOneProj_mulVec {s : ℕ} (T : ButcherTableau s) (w : ℂ) (d : CVec s) :
     rkcqRankOneProj T w *ᵥ d =
       ((rkcqLeftEigvec T w ⬝ᵥ rkcqRightEigvec T w)⁻¹ * (rkcqLeftEigvec T w ⬝ᵥ d)) •
@@ -315,6 +334,7 @@ private lemma rkcqRankOneProj_mulVec {s : ℕ} (T : ButcherTableau s) (w : ℂ) 
   simp only [Matrix.mulVec, dotProduct, rkcqRankOneProj_apply, Pi.smul_apply,
     smul_eq_mul, Finset.mul_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma norm_one_sub_mul_stabilityAtInfinity_ge {s : ℕ} {T : ButcherTableau s}
     {ζ : ℂ} (hζ : ‖ζ‖ < 1) :
     1 - ‖T.stabilityAtInfinity‖ ≤ ‖(1 : ℂ) - ζ * (T.stabilityAtInfinity : ℂ)‖ := by
@@ -322,6 +342,7 @@ private lemma norm_one_sub_mul_stabilityAtInfinity_ge {s : ℕ} {T : ButcherTabl
     rw [norm_mul, Complex.norm_real]
     exact (mul_le_mul_of_nonneg_right hζ.le (norm_nonneg _)).trans (by simp)
   linarith [norm_one (α := ℂ) ▸ norm_sub_norm_le (1 : ℂ) (ζ * (T.stabilityAtInfinity : ℂ))]
+
 private lemma norm_prefactor_le {s : ℕ} {T : ButcherTableau s}
     (hinf : ‖T.stabilityAtInfinity‖ < 1) {ζ : ℂ} (hζ : ‖ζ‖ < 1) :
     ‖rkcqPref T ζ‖ ≤ rkcqPrefBound T := by
@@ -329,6 +350,7 @@ private lemma norm_prefactor_le {s : ℕ} {T : ButcherTableau s}
   simpa using mul_le_mul hζ.le (inv_anti₀ (sub_pos.mpr hinf)
     (norm_one_sub_mul_stabilityAtInfinity_ge (T := T) hζ))
     (inv_nonneg.mpr (norm_nonneg _)) zero_le_one
+
 private lemma norm_rkcqSymbol_le_of_norm_lt_one {s : ℕ} {T : ButcherTableau s}
     (hA : IsUnit T.matrix.det) (hinf : ‖T.stabilityAtInfinity‖ < 1) {ζ : ℂ} (hζ : ‖ζ‖ < 1) :
     ‖T.rkcqSymbol ζ‖ ≤ rkcqSymbolBound T := by
@@ -336,6 +358,7 @@ private lemma norm_rkcqSymbol_le_of_norm_lt_one {s : ℕ} {T : ButcherTableau s}
   have hquot : ‖ζ / (1 - ζ * (T.stabilityAtInfinity : ℂ))‖ ≤ rkcqPrefBound T := by
     rw [mul_comm ζ]; exact norm_prefactor_le hinf hζ
   exact ((norm_sub_le _ _).trans_eq (by rw [norm_smul])).trans (by gcongr)
+
 private lemma norm_rkcqB_le {s : ℕ} {T : ButcherTableau s} {M_γ C_proj α₀ : ℝ}
     (hα₀ : 0 ≤ α₀) {ζ w : ℂ} (hγ : ‖T.rkcqSymbol ζ‖ ≤ M_γ)
     (hQ : ‖rkcqRankOneProj T w‖ ≤ C_proj) (h1Q : ‖(1 : CMat s) - rkcqRankOneProj T w‖ ≤ C_proj) :
@@ -343,6 +366,7 @@ private lemma norm_rkcqB_le {s : ℕ} {T : ButcherTableau s} {M_γ C_proj α₀ 
   have hM_γ : 0 ≤ M_γ := (norm_nonneg _).trans hγ
   exact ((norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (by rw [norm_smul]))).trans <| by
     rw [Complex.norm_real, Real.norm_of_nonneg hα₀]; gcongr
+
 private lemma spectrum_rkcqB_subset {s : ℕ} {B : CMat s} {σ₀ c₂ C₂ h : ℝ}
     (hσ₀ : 0 < σ₀) (hc₂ : 0 < c₂) (hh_pos : 0 < h) (hh_c₂ : h ≤ c₂ / σ₀)
     (hB_spec : ∀ lam ∈ spectrum ℂ B, 2 * c₂ ≤ lam.re ∧ ‖lam‖ ≤ C₂) :
@@ -351,6 +375,7 @@ private lemma spectrum_rkcqB_subset {s : ℕ} {B : CMat s} {σ₀ c₂ C₂ h : 
   have hσh : σ₀ * h ≤ c₂ := by
     have := mul_le_mul_of_nonneg_left hh_c₂ hσ₀.le; rwa [mul_div_cancel₀ c₂ hσ₀.ne'] at this
   change σ₀ * h < lam.re; linarith [(hB_spec lam hlam).1]
+
 private lemma rkcqKernelSymbol_mul_one_sub_proj_eq {s : ℕ} {T : ButcherTableau s}
     (hA : IsUnit T.matrix.det) (hinf : ‖T.stabilityAtInfinity‖ < 1)
     {K : ℂ → ℂ} {U : TopologicalSpace.Opens ℂ} (hK : DifferentiableOn ℂ K (U : Set ℂ))
@@ -497,12 +522,15 @@ end ExpCircleBound
 section TransferIntegralBound
 private lemma norm_vert_ge_re {σ₁ : ℝ} (y : ℝ) : σ₁ ≤ vnorm σ₁ y := by
   simpa [vnorm, Complex.add_re] using Complex.re_le_norm ((σ₁ : ℂ) + (y : ℂ) * Complex.I)
+
 private lemma norm_vert_ge_abs (σ₁ y : ℝ) : |y| ≤ vnorm σ₁ y := by
   simpa [vnorm, Complex.add_im] using Complex.abs_im_le_norm ((σ₁ : ℂ) + (y : ℂ) * Complex.I)
+
 private lemma norm_vert_neg (σ₁ y : ℝ) : vnorm σ₁ (-y) = vnorm σ₁ y := by
   dsimp [vnorm]
   rw [show (σ₁ : ℂ) + ((-y : ℝ) : ℂ) * Complex.I =
     starRingEnd ℂ ((σ₁ : ℂ) + (y : ℂ) * Complex.I) by simp, Complex.norm_conj]
+
 private lemma integrable_norm_vert_rpow_neg {σ₁ α : ℝ} (hσ₁ : 0 < σ₁) (hα : 1 < α) :
     Integrable (fun y : ℝ ↦ vnorm σ₁ y ^ (-α)) := by
   have hcont : Continuous (fun y : ℝ ↦ vnorm σ₁ y ^ (-α)) :=

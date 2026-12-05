@@ -78,7 +78,9 @@ namespace IsCentralInvolution
 variable {G : Type*} [Monoid G] (u : G) [IsCentralInvolution u]
 
 theorem comm_mul (g : G) : g * u = u * g := (IsCentralInvolution.mul_comm (u := u) g).symm
+
 @[simp] theorem sq_eq_one : u ^ 2 = 1 := by rw [sq, IsCentralInvolution.mul_self]
+
 theorem mem_center : u ∈ Submonoid.center G := Submonoid.mem_center_iff.mpr fun g ↦ comm_mul u g
 
 @[simp] theorem inv_eq {H : Type*} [Group H] (w : H) [IsCentralInvolution w] : w⁻¹ = w :=
@@ -143,19 +145,24 @@ noncomputable def uAction (V : FDRep k G) : V ⟶ V where
       IsCentralInvolution.mul_comm (u := u) g]
 
 @[simp] theorem uAction_hom_hom (V : FDRep k G) : (uAction u V).hom.hom.hom = V.ρ u := rfl
+
 @[simp] theorem uAction_comp_self (V : FDRep k G) : uAction u V ≫ uAction u V = 𝟙 V := by
   ext1; apply FGModuleCat.hom_ext; ext v
   change V.ρ u (V.ρ u v) = v
   rw [← mul_apply_eq_comp, ← map_mul, IsCentralInvolution.mul_self, map_one, one_apply_eq_self]
+
 @[reassoc (attr := simp)]
 theorem uAction_naturality {V W : FDRep k G} (f : V ⟶ W) : f ≫ uAction u W = uAction u V ≫ f := by
   ext1; apply FGModuleCat.hom_ext; ext v
   simpa using (LinearMap.congr_fun (FDRep.hom_hom_hom_comm f u) v).symm
+
 @[simp] theorem uAction_tensorUnit : uAction u (𝟙_ (FDRep k G)) = 𝟙 (𝟙_ (FDRep k G)) := by
   ext1; apply FGModuleCat.hom_ext; rfl
+
 @[simp] theorem uAction_tensorObj (V W : FDRep k G) :
     uAction u (V ⊗ W) = uAction u V ⊗ₘ uAction u W := by
   ext1; apply FGModuleCat.hom_ext; apply TensorProduct.ext'; intro v w; rfl
+
 @[simp] theorem uAction_one (V : FDRep k G) : uAction (1 : G) V = 𝟙 V := by
   ext1; apply FGModuleCat.hom_ext; ext v; simp
 
@@ -168,24 +175,31 @@ variable (u : G) [IsCentralInvolution u]
 
 /-- The even eigenspace projection `⅟2 • (𝟙 V + uAction u V)` in `FDRep k G`. -/
 noncomputable def evenProjHom (V : FDRep k G) : V ⟶ V := ⅟(2 : k) • (𝟙 V + uAction u V)
+
 /-- The odd eigenspace projection `⅟2 • (𝟙 V - uAction u V)` in `FDRep k G`. -/
 noncomputable def oddProjHom (V : FDRep k G) : V ⟶ V := ⅟(2 : k) • (𝟙 V - uAction u V)
 
 theorem evenProjHom_def (V : FDRep k G) : evenProjHom u V = ⅟(2 : k) • (𝟙 V + uAction u V) := rfl
+
 theorem oddProjHom_def (V : FDRep k G) : oddProjHom u V = ⅟(2 : k) • (𝟙 V - uAction u V) := rfl
+
 @[simp] theorem evenProjHom_hom_hom (V : FDRep k G) :
     (evenProjHom u V).hom.hom.hom = Module.End.evenProj (V.ρ u) := by
   ext v; simp [evenProjHom, Module.End.evenProj_apply]
+
 @[simp] theorem oddProjHom_hom_hom (V : FDRep k G) :
     (oddProjHom u V).hom.hom.hom = Module.End.oddProj (V.ρ u) := by
   ext v; simp [oddProjHom, Module.End.oddProj_apply]
+
 @[simp] theorem evenProjHom_add_oddProjHom (V : FDRep k G) :
     evenProjHom u V + oddProjHom u V = 𝟙 V := by
   rw [evenProjHom_def, oddProjHom_def, ← smul_add, add_add_sub_cancel, ← two_smul k (𝟙 V),
     smul_smul, invOf_mul_self, one_smul]
+
 theorem uAction_eq_id_sub_two_smul_oddProjHom (V : FDRep k G) :
     uAction u V = 𝟙 V - (2 : k) • oddProjHom u V := by
   rw [oddProjHom_def, smul_smul, mul_invOf_self, one_smul, sub_sub_cancel]
+
 @[simp] theorem oddProjHom_comp_self (V : FDRep k G) :
     oddProjHom u V ≫ oddProjHom u V = oddProjHom u V := by
   rw [oddProjHom_def, Linear.smul_comp, Linear.comp_smul, smul_smul]
@@ -194,11 +208,14 @@ theorem uAction_eq_id_sub_two_smul_oddProjHom (V : FDRep k G) :
   have h : 𝟙 V - uAction u V - (uAction u V - 𝟙 V) = (2 : k) • (𝟙 V - uAction u V) := by
     rw [two_smul]; abel
   rw [h, smul_smul, mul_assoc, invOf_mul_self, mul_one]
+
 @[reassoc (attr := simp)]
 theorem oddProjHom_naturality {V W : FDRep k G} (f : V ⟶ W) :
     f ≫ oddProjHom u W = oddProjHom u V ≫ f := by simp [oddProjHom_def]
+
 @[simp] theorem oddProjHom_tensorUnit : oddProjHom u (𝟙_ (FDRep k G)) = 0 := by
   simp [oddProjHom_def]
+
 @[simp] theorem oddProjHom_one (V : FDRep k G) : oddProjHom (1 : G) V = 0 := by
   simp [oddProjHom_def]
 
@@ -233,6 +250,7 @@ noncomputable def superTwistHom (V W : FDRep k G) : V ⊗ W ⟶ V ⊗ W :=
 
 theorem superTwistHom_def (V W : FDRep k G) :
     superTwistHom u V W = 𝟙 (V ⊗ W) - (2 : k) • (oddProjHom u V ⊗ₘ oddProjHom u W) := rfl
+
 @[simp] theorem superTwistHom_comp_self (V W : FDRep k G) :
     superTwistHom u V W ≫ superTwistHom u V W = 𝟙 (V ⊗ W) := by
   rw [superTwistHom_def]
@@ -244,6 +262,7 @@ theorem superTwistHom_def (V W : FDRep k G) :
       (2 : k) • (oddProjHom u V ⊗ₘ oddProjHom u W) =
       (4 : k) • (oddProjHom u V ⊗ₘ oddProjHom u W) := by rw [← add_smul]; norm_num
   rw [h4, ← h22]; abel
+
 @[reassoc (attr := simp)]
 theorem superTwistHom_naturality {V V' W W' : FDRep k G} (f : V ⟶ V') (g : W ⟶ W') :
     (f ⊗ₘ g) ≫ superTwistHom u V' W' = superTwistHom u V W ≫ (f ⊗ₘ g) := by
@@ -257,10 +276,12 @@ noncomputable def superBraidingHom (V W : FDRep k G) : V ⊗ W ⟶ W ⊗ V :=
 
 theorem superBraidingHom_def (V W : FDRep k G) :
     superBraidingHom u V W = superTwistHom u V W ≫ (β_ V W).hom := rfl
+
 theorem superBraidingHom_eq_braiding_comp_superTwist (V W : FDRep k G) :
     superBraidingHom u V W = (β_ V W).hom ≫ superTwistHom u W V := by
   simp only [superBraidingHom_def, superTwistHom_def, Preadditive.sub_comp, Preadditive.comp_sub,
     Category.id_comp, Category.comp_id, Linear.smul_comp, Linear.comp_smul, braiding_naturality]
+
 /-- Formula for `FDRep.superBraidingHom u V W` in terms of `uAction`. -/
 theorem superBraidingHom_eq_invOf_two_smul (V W : FDRep k G) :
     superBraidingHom u V W =
@@ -278,11 +299,13 @@ theorem superBraidingHom_eq_invOf_two_smul (V W : FDRep k G) :
   simp only [Preadditive.sub_comp, Preadditive.comp_sub, id_whiskerRight, whiskerLeft_id,
     Category.id_comp, Category.comp_id, ← tensorHom_def, two_smul]
   abel
+
 theorem superBraidingHom_apply (V W : FDRep k G) (v : V) (w : W) :
     (superBraidingHom u V W).hom.hom.hom (v ⊗ₜ[k] w) =
       ⅟(2 : k) • (w ⊗ₜ[k] v + (W.ρ u w) ⊗ₜ[k] v + w ⊗ₜ[k] (V.ρ u v) -
         (W.ρ u w) ⊗ₜ[k] (V.ρ u v)) := by
   rw [superBraidingHom_eq_invOf_two_smul]; rfl
+
 theorem superBraidingHom_apply_oddProj (V W : FDRep k G) (v : V) (w : W) :
     (superBraidingHom u V W).hom.hom.hom (v ⊗ₜ[k] w) =
       w ⊗ₜ[k] v - (2 : k) • (Module.End.oddProj (W.ρ u) w ⊗ₜ[k] Module.End.oddProj (V.ρ u) v) := by
@@ -290,18 +313,22 @@ theorem superBraidingHom_apply_oddProj (V W : FDRep k G) (v : V) (w : W) :
   change w ⊗ₜ[k] v - (2 : k) • ((oddProjHom u W).hom.hom.hom w ⊗ₜ[k]
     (oddProjHom u V).hom.hom.hom v) = _
   rw [oddProjHom_hom_hom, oddProjHom_hom_hom]
+
 @[simp] theorem superBraidingHom_one (V W : FDRep k G) :
     superBraidingHom (1 : G) V W = (β_ V W).hom := by
   simp [superBraidingHom_def, superTwistHom_def]
+
 @[simp] theorem superBraidingHom_comp_self (V W : FDRep k G) :
     superBraidingHom u V W ≫ superBraidingHom u W V = 𝟙 (V ⊗ W) := by
   rw [superBraidingHom_def, superBraidingHom_eq_braiding_comp_superTwist, Category.assoc,
     SymmetricCategory.symmetry_assoc, superTwistHom_comp_self]
+
 @[reassoc (attr := simp)]
 theorem superBraidingHom_naturality_left {V V' : FDRep k G} (f : V ⟶ V') (W : FDRep k G) :
     f ▷ W ≫ superBraidingHom u V' W = superBraidingHom u V W ≫ W ◁ f := by
   rw [superBraidingHom_def, superBraidingHom_def, ← tensorHom_id,
     superTwistHom_naturality_assoc, tensorHom_id, braiding_naturality_left, Category.assoc]
+
 @[reassoc (attr := simp)]
 theorem superBraidingHom_naturality_right (V : FDRep k G) {W W' : FDRep k G} (g : W ⟶ W') :
     V ◁ g ≫ superBraidingHom u V W' = superBraidingHom u V W ≫ g ▷ V := by
@@ -381,6 +408,7 @@ noncomputable def superBraidingIso (V W : FDRep k G) : V ⊗ W ≅ W ⊗ V where
 
 @[simp] theorem superBraidingIso_hom (V W : FDRep k G) :
     (superBraidingIso u V W).hom = superBraidingHom u V W := rfl
+
 @[simp] theorem superBraidingIso_inv (V W : FDRep k G) :
     (superBraidingIso u V W).inv = superBraidingHom u W V := rfl
 
@@ -427,7 +455,9 @@ instance instCategory : Category (SuperFDRep k G u) where
 
 @[ext] theorem hom_ext {V W : SuperFDRep k G u} {f g : V ⟶ W} (h : f.hom = g.hom) : f = g :=
   Hom.ext h
+
 @[simp] theorem id_hom (V : SuperFDRep k G u) : (𝟙 V : V ⟶ V).hom = 𝟙 V.rep := rfl
+
 @[simp, reassoc] theorem comp_hom {U V W : SuperFDRep k G u} (f : U ⟶ V) (g : V ⟶ W) :
     (f ≫ g).hom = f.hom ≫ g.hom := rfl
 
@@ -435,6 +465,7 @@ instance instCategory : Category (SuperFDRep k G u) where
 def homMk {V W : SuperFDRep k G u} (f : V.rep ⟶ W.rep) : V ⟶ W := ⟨f⟩
 
 @[simp] theorem homMk_hom {V W : SuperFDRep k G u} (f : V.rep ⟶ W.rep) : (homMk f).hom = f := rfl
+
 @[simp] theorem homMk_rep {V W : SuperFDRep k G u} (f : V ⟶ W) : homMk f.hom = f := rfl
 
 /-- Construct an isomorphism in `SuperFDRep k G u` from an isomorphism of underlying reps. -/
@@ -446,6 +477,7 @@ def isoMk {V W : SuperFDRep k G u} (e : V.rep ≅ W.rep) : V ≅ W where
 
 @[simp] theorem isoMk_hom_hom {V W : SuperFDRep k G u} (e : V.rep ≅ W.rep) :
     (isoMk e).hom.hom = e.hom := rfl
+
 @[simp] theorem isoMk_inv_hom {V W : SuperFDRep k G u} (e : V.rep ≅ W.rep) :
     (isoMk e).inv.hom = e.inv := rfl
 
@@ -472,16 +504,22 @@ def forgetEquiv : SuperFDRep k G u ≌ FDRep k G where
 variable {k G u}
 
 @[simp] theorem forget_obj (V : SuperFDRep k G u) : (forget k G u).obj V = V.rep := rfl
+
 @[simp] theorem forget_map {V W : SuperFDRep k G u} (f : V ⟶ W) :
     (forget k G u).map f = f.hom := rfl
+
 @[simp] theorem ofFunctor_obj (V : FDRep k G) : (ofFunctor k G u).obj V = ⟨V⟩ := rfl
+
 @[simp] theorem ofFunctor_map {V W : FDRep k G} (f : V ⟶ W) :
     (ofFunctor k G u).map f = homMk f := rfl
+
 @[simp] theorem forgetEquiv_functor : (forgetEquiv k G u).functor = forget k G u := rfl
+
 @[simp] theorem forgetEquiv_inverse : (forgetEquiv k G u).inverse = ofFunctor k G u := rfl
 
 instance instIsEquivalenceForget : (forget k G u).IsEquivalence :=
   (forgetEquiv k G u).isEquivalence_functor
+
 instance instIsEquivalenceOfFunctor : (ofFunctor k G u).IsEquivalence :=
   (forgetEquiv k G u).isEquivalence_inverse
 
@@ -492,10 +530,15 @@ section PreadditiveLinear
 variable {k : Type u₁} {G : Type v} [CommRing k] [Monoid G] {u : G}
 
 instance instAddHom (V W : SuperFDRep k G u) : Add (V ⟶ W) := ⟨fun f g ↦ ⟨f.hom + g.hom⟩⟩
+
 instance instZeroHom (V W : SuperFDRep k G u) : Zero (V ⟶ W) := ⟨⟨0⟩⟩
+
 instance instNegHom (V W : SuperFDRep k G u) : Neg (V ⟶ W) := ⟨fun f ↦ ⟨-f.hom⟩⟩
+
 instance instSubHom (V W : SuperFDRep k G u) : Sub (V ⟶ W) := ⟨fun f g ↦ ⟨f.hom - g.hom⟩⟩
+
 instance instSMulNatHom (V W : SuperFDRep k G u) : SMul ℕ (V ⟶ W) := ⟨fun n f ↦ ⟨n • f.hom⟩⟩
+
 instance instSMulIntHom (V W : SuperFDRep k G u) : SMul ℤ (V ⟶ W) := ⟨fun n f ↦ ⟨n • f.hom⟩⟩
 
 instance instAddCommGroupHom (V W : SuperFDRep k G u) : AddCommGroup (V ⟶ W) :=
@@ -503,8 +546,11 @@ instance instAddCommGroupHom (V W : SuperFDRep k G u) : AddCommGroup (V ⟶ W) :
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 @[simp] theorem zero_hom (V W : SuperFDRep k G u) : (0 : V ⟶ W).hom = 0 := rfl
+
 @[simp] theorem add_hom {V W : SuperFDRep k G u} (f g : V ⟶ W) : (f + g).hom = f.hom + g.hom := rfl
+
 @[simp] theorem neg_hom {V W : SuperFDRep k G u} (f : V ⟶ W) : (-f).hom = -f.hom := rfl
+
 @[simp] theorem sub_hom {V W : SuperFDRep k G u} (f g : V ⟶ W) : (f - g).hom = f.hom - g.hom := rfl
 
 instance instPreadditive : Preadditive (SuperFDRep k G u) where
@@ -512,6 +558,7 @@ instance instPreadditive : Preadditive (SuperFDRep k G u) where
   comp_add _ _ _ _ _ _ := hom_ext (Preadditive.comp_add _ _ _ _ _ _)
 
 instance instAdditiveForget : (forget k G u).Additive where map_add := fun {_ _ _ _} ↦ rfl
+
 instance instAdditiveOfFunctor : (ofFunctor k G u).Additive where map_add := fun {_ _ _ _} ↦ rfl
 
 instance instSMulHom (V W : SuperFDRep k G u) : SMul k (V ⟶ W) := ⟨fun c f ↦ ⟨c • f.hom⟩⟩
@@ -529,6 +576,7 @@ instance instLinear : Linear k (SuperFDRep k G u) where
   comp_smul _ _ _ _ _ _ := hom_ext (Linear.comp_smul _ _ _ _ _ _)
 
 instance instLinearForget : (forget k G u).Linear k where map_smul := fun _ _ ↦ rfl
+
 instance instLinearOfFunctor : (ofFunctor k G u).Linear k where map_smul := fun _ _ ↦ rfl
 
 /-- The `k`-linear equivalence `(V ⟶ W) ≃ₗ[k] (V.rep ⟶ W.rep)` induced by `forget`. -/
@@ -542,6 +590,7 @@ def forgetLinearEquiv (V W : SuperFDRep k G u) : (V ⟶ W) ≃ₗ[k] (V.rep ⟶ 
 
 @[simp] theorem forgetLinearEquiv_apply {V W : SuperFDRep k G u} (f : V ⟶ W) :
     forgetLinearEquiv V W f = f.hom := rfl
+
 @[simp] theorem forgetLinearEquiv_symm_apply {V W : SuperFDRep k G u} (f : V.rep ⟶ W.rep) :
     (forgetLinearEquiv V W).symm f = homMk f := rfl
 
@@ -560,8 +609,10 @@ noncomputable instance instHasLimitsOfShape (J : Type*) [Category* J]
 
 noncomputable instance instHasFiniteLimits : HasFiniteLimits (SuperFDRep k G u) :=
   ⟨fun _ ↦ inferInstance⟩
+
 noncomputable instance instHasFiniteBiproducts : HasFiniteBiproducts (SuperFDRep k G u) :=
   HasFiniteBiproducts.of_hasFiniteProducts
+
 noncomputable instance instAbelian : Abelian (SuperFDRep k G u) :=
   abelianOfEquivalence (forget k G u)
 
@@ -583,20 +634,30 @@ noncomputable instance instMonoidalCategoryStruct : MonoidalCategoryStruct (Supe
   rightUnitor X := isoMk (ρ_ X.rep)
 
 @[simp] theorem tensorObj_rep (V W : SuperFDRep k G u) : (V ⊗ W).rep = V.rep ⊗ W.rep := rfl
+
 @[simp] theorem tensorUnit_rep : (𝟙_ (SuperFDRep k G u)).rep = 𝟙_ (FDRep k G) := rfl
+
 @[simp] theorem whiskerLeft_hom (V : SuperFDRep k G u) {W₁ W₂ : SuperFDRep k G u} (f : W₁ ⟶ W₂) :
     (V ◁ f).hom = V.rep ◁ f.hom := rfl
+
 @[simp] theorem whiskerRight_hom {V₁ V₂ : SuperFDRep k G u} (f : V₁ ⟶ V₂) (W : SuperFDRep k G u) :
     (f ▷ W).hom = f.hom ▷ W.rep := rfl
+
 @[simp] theorem tensorHom_hom {V₁ V₂ W₁ W₂ : SuperFDRep k G u} (f : V₁ ⟶ V₂) (g : W₁ ⟶ W₂) :
     (f ⊗ₘ g).hom = f.hom ⊗ₘ g.hom := rfl
+
 @[simp] theorem associator_hom_hom (X Y Z : SuperFDRep k G u) :
     (α_ X Y Z).hom.hom = (α_ X.rep Y.rep Z.rep).hom := rfl
+
 @[simp] theorem associator_inv_hom (X Y Z : SuperFDRep k G u) :
     (α_ X Y Z).inv.hom = (α_ X.rep Y.rep Z.rep).inv := rfl
+
 @[simp] theorem leftUnitor_hom_hom (X : SuperFDRep k G u) : (λ_ X).hom.hom = (λ_ X.rep).hom := rfl
+
 @[simp] theorem leftUnitor_inv_hom (X : SuperFDRep k G u) : (λ_ X).inv.hom = (λ_ X.rep).inv := rfl
+
 @[simp] theorem rightUnitor_hom_hom (X : SuperFDRep k G u) : (ρ_ X).hom.hom = (ρ_ X.rep).hom := rfl
+
 @[simp] theorem rightUnitor_inv_hom (X : SuperFDRep k G u) : (ρ_ X).inv.hom = (ρ_ X.rep).inv := rfl
 
 noncomputable instance instMonoidalCategory : MonoidalCategory (SuperFDRep k G u) :=
@@ -606,8 +667,11 @@ noncomputable instance instMonoidalForget : (forget k G u).Monoidal :=
   Functor.CoreMonoidal.toMonoidal { εIso := Iso.refl _, μIso := fun _ _ ↦ Iso.refl _ }
 
 @[simp] theorem forget_ε : ε (forget k G u) = 𝟙 _ := rfl
+
 @[simp] theorem forget_η : η (forget k G u) = 𝟙 _ := rfl
+
 @[simp] theorem forget_μ (V W : SuperFDRep k G u) : μ (forget k G u) V W = 𝟙 _ := rfl
+
 @[simp] theorem forget_δ (V W : SuperFDRep k G u) : δ (forget k G u) V W = 𝟙 _ := rfl
 
 noncomputable instance instMonoidalOfFunctor : (ofFunctor k G u).Monoidal :=
@@ -647,8 +711,11 @@ noncomputable instance instRigidCategory : RigidCategory (SuperFDRep k G u) wher
           coevaluation_evaluation' := hom_ext (coevaluation_evaluation (ᘁV.rep) V.rep) } }
 
 @[simp] theorem rightDual_rep (V : SuperFDRep k G u) : (Vᘁ).rep = V.repᘁ := rfl
+
 @[simp] theorem leftDual_rep (V : SuperFDRep k G u) : (ᘁV).rep = ᘁV.rep := rfl
+
 @[simp] theorem evaluation_hom (V : SuperFDRep k G u) : (ε_ V Vᘁ).hom = ε_ V.rep V.repᘁ := rfl
+
 @[simp] theorem coevaluation_hom (V : SuperFDRep k G u) : (η_ V Vᘁ).hom = η_ V.rep V.repᘁ := rfl
 
 @[simp] theorem formToRightDual_hom {V : SuperFDRep k G u} (b : V ⊗ V ⟶ 𝟙_ (SuperFDRep k G u)) :
@@ -686,6 +753,7 @@ noncomputable instance instSymmetricCategory : SymmetricCategory (SuperFDRep k G
 
 @[simp] theorem braiding_hom_hom (V W : SuperFDRep k G u) :
     (β_ V W).hom.hom = superBraidingHom u V.rep W.rep := rfl
+
 @[simp] theorem braiding_inv_hom (V W : SuperFDRep k G u) :
     (β_ V W).inv.hom = superBraidingHom u W.rep V.rep := rfl
 
@@ -720,8 +788,10 @@ theorem simple_iff_rep (V : SuperFDRep k G u) : Simple V ↔ Simple V.rep :=
 
 instance instSimpleMk (V : FDRep k G) [Simple V] : Simple (⟨V⟩ : SuperFDRep k G u) :=
   (simple_iff_rep ⟨V⟩).mpr inferInstance
+
 instance instSimpleRep (V : SuperFDRep k G u) [Simple V] : Simple V.rep :=
   (simple_iff_rep V).mp inferInstance
+
 instance instSimpleTensorUnit : Simple (𝟙_ (SuperFDRep k G u)) :=
   (simple_iff_rep (𝟙_ (SuperFDRep k G u))).mpr (FDRep.instSimpleTensorUnit k G)
 
@@ -774,16 +844,20 @@ noncomputable def uScalar (V : FDRep k G) [Simple V] : k :=
 theorem uAction_eq_uScalar_smul (V : FDRep k G) [Simple V] :
     uAction u V = uScalar u V • 𝟙 V :=
   (endomorphism_simple_eq_smul_id k (uAction u V)).choose_spec.symm
+
 theorem uScalar_eq_iff (V : FDRep k G) [Simple V] {c : k} :
     uScalar u V = c ↔ uAction u V = c • 𝟙 V :=
   ⟨fun h ↦ h ▸ uAction_eq_uScalar_smul u V,
    fun h ↦ smul_left_injective k (CategoryTheory.id_ne_zero V)
      ((uAction_eq_uScalar_smul u V).symm.trans h)⟩
+
 theorem rho_u_eq_uScalar_smul (V : FDRep k G) [Simple V] :
     V.ρ u = uScalar u V • LinearMap.id := by
   rw [← uAction_hom_hom u V, uAction_eq_uScalar_smul u V]; rfl
+
 @[simp] theorem rho_u_apply_eq_uScalar_smul (V : FDRep k G) [Simple V] (v : V) :
     V.ρ u v = uScalar u V • v := by rw [rho_u_eq_uScalar_smul u V]; rfl
+
 @[simp] theorem uScalar_sq_eq_one (V : FDRep k G) [Simple V] : uScalar u V ^ 2 = 1 := by
   have h : (uScalar u V ^ 2) • 𝟙 V = (1 : k) • 𝟙 V := by
     calc (uScalar u V ^ 2) • 𝟙 V
@@ -792,9 +866,11 @@ theorem rho_u_eq_uScalar_smul (V : FDRep k G) [Simple V] :
       _ = uAction u V ≫ uAction u V := by rw [← uAction_eq_uScalar_smul u V]
       _ = (1 : k) • 𝟙 V := by rw [uAction_comp_self, one_smul]
   exact smul_left_injective k (CategoryTheory.id_ne_zero V) h
+
 /-- The scalar `uScalar u V` is either `1` or `-1`. -/
 theorem uScalar_eq_one_or_neg_one (V : FDRep k G) [Simple V] :
     uScalar u V = 1 ∨ uScalar u V = -1 := sq_eq_one_iff.mp (uScalar_sq_eq_one u V)
+
 theorem uScalar_congr {V W : FDRep k G} [Simple V] [Simple W] (e : V ≅ W) :
     uScalar u V = uScalar u W := by
   rw [uScalar_eq_iff]
@@ -803,6 +879,7 @@ theorem uScalar_congr {V W : FDRep k G} [Simple V] [Simple W] (e : V ≅ W) :
   have h2 := congrArg (· ≫ e.inv) h
   simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Linear.smul_comp] at h2
   exact h2.symm
+
 @[simp] theorem uScalar_tensorUnit :
     @uScalar k G _ _ _ u _ (𝟙_ (FDRep k G)) (FDRep.instSimpleTensorUnit k G) = 1 := by
   let _ : Simple (𝟙_ (FDRep k G)) := FDRep.instSimpleTensorUnit k G
@@ -815,6 +892,7 @@ variable [Invertible (2 : k)]
 theorem oddProjHom_simple_eq_zero (V : FDRep k G) [Simple V] (hV : uScalar u V = 1) :
     oddProjHom u V = 0 := by
   rw [oddProjHom_def, uAction_eq_uScalar_smul u V, hV, one_smul, sub_self, smul_zero]
+
 theorem oddProjHom_simple_eq_id (V : FDRep k G) [Simple V] (hV : uScalar u V = -1) :
     oddProjHom u V = 𝟙 V := by
   rw [oddProjHom_def, uAction_eq_uScalar_smul u V, hV, neg_one_smul, sub_neg_eq_add,
@@ -1162,17 +1240,20 @@ noncomputable def zmodTwoSignForm (k : Type u₁) [Field k] :
 theorem zmodTwoSignForm_apply (k : Type u₁) [Field k] (x y : zmodTwoSignRep k) :
     (zmodTwoSignForm k).hom.hom.hom (x ⊗ₜ[k] y) =
       zmodTwoSignRepEquiv k x * zmodTwoSignRepEquiv k y := rfl
+
 theorem zmodTwoSignForm_ne_zero (k : Type u₁) [Field k] : zmodTwoSignForm k ≠ 0 := fun h ↦ by
   have h1 := congrArg (fun φ : zmodTwoSignRep k ⊗ zmodTwoSignRep k ⟶
       𝟙_ (FDRep k (Multiplicative (ZMod 2))) ↦
       φ.hom.hom.hom ((zmodTwoSignRepEquiv k).symm 1 ⊗ₜ[k] (zmodTwoSignRepEquiv k).symm 1)) h
   rw [zmodTwoSignForm_apply] at h1; simp at h1
+
 theorem isSymmetricForm_zmodTwoSignForm (k : Type u₁) [Field k] :
     IsSymmetricForm (zmodTwoSignForm k) := by
   rw [isSymmetricForm_def]; ext1; apply FGModuleCat.hom_ext; apply TensorProduct.ext'; intro x y
   change zmodTwoSignRepEquiv k y * zmodTwoSignRepEquiv k x =
     zmodTwoSignRepEquiv k x * zmodTwoSignRepEquiv k y
   exact mul_comm _ _
+
 theorem braiding_zmodTwoSignRep_eq_id (k : Type u₁) [Field k] :
     (β_ (zmodTwoSignRep k) (zmodTwoSignRep k)).hom = 𝟙 _ := by
   ext1; apply FGModuleCat.hom_ext; apply TensorProduct.ext'; intro x y
@@ -1187,6 +1268,7 @@ theorem braiding_zmodTwoSignRep_eq_id (k : Type u₁) [Field k] :
     _ = (e x • e.symm 1) ⊗ₜ[k] (e y • e.symm 1) := by
           rw [← TensorProduct.smul_tmul', TensorProduct.tmul_smul, smul_smul]
     _ = x ⊗ₜ[k] y := congrArg₂ (· ⊗ₜ[k] ·) hx.symm hy.symm
+
 theorem superBraidingHom_zmodTwoSignRep (k : Type u₁) [Field k] [Invertible (2 : k)] :
     superBraidingHom (Multiplicative.ofAdd (1 : ZMod 2)) (zmodTwoSignRep k) (zmodTwoSignRep k) =
       -(β_ (zmodTwoSignRep k) (zmodTwoSignRep k)).hom := by
@@ -1267,12 +1349,14 @@ theorem superBraiding_ne_braiding_rat_zmodTwo :
         (Multiplicative.ofAdd (1 : ZMod 2))) ⟨zmodTwoSignRep ℚ⟩).hom.hom ≠
       (β_ (zmodTwoSignRep ℚ) (zmodTwoSignRep ℚ)).hom :=
   superBraiding_ne_braiding_zmodTwoSignRep ℚ
+
 /-- Ground-field separation witness over `ℂ`. -/
 theorem superBraiding_ne_braiding_complex_zmodTwo :
     (β_ (⟨zmodTwoSignRep ℂ⟩ : SuperFDRep ℂ (Multiplicative (ZMod 2))
         (Multiplicative.ofAdd (1 : ZMod 2))) ⟨zmodTwoSignRep ℂ⟩).hom.hom ≠
       (β_ (zmodTwoSignRep ℂ) (zmodTwoSignRep ℂ)).hom :=
   superBraiding_ne_braiding_zmodTwoSignRep ℂ
+
 /-- Form-symmetry separation over `ℂ`. -/
 theorem isSymmetricForm_separation_complex_zmodTwo :
     IsSymmetricForm (zmodTwoSignForm ℂ) ∧

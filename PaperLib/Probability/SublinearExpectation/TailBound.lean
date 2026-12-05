@@ -73,6 +73,7 @@ private lemma measureReal_iUnion_le_tsum_of_summable (P : Measure Ω) [IsFiniteM
   rw [h3] at h1
   have h4 := ENNReal.toReal_mono ENNReal.ofReal_ne_top h1
   rwa [ENNReal.toReal_ofReal (tsum_nonneg fun _ ↦ measureReal_nonneg)] at h4
+
 /-- If `∑' n, upperProb 𝓟 (A n)` is summable, then `∑' n, P.real (A n)` is summable (`P ∈ 𝓟`). -/
 theorem summable_measureReal_of_summable_upperProb
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {A : ℕ → Set Ω}
@@ -80,6 +81,7 @@ theorem summable_measureReal_of_summable_upperProb
     Summable (fun n : ℕ ↦ P.real (A n)) :=
   Summable.of_nonneg_of_le (fun _ ↦ measureReal_nonneg)
     (fun n ↦ le_upperProb_of_mem hprob hP (A n)) hsum
+
 /-- **Countable subadditivity of `upperProb`** for arbitrary `A : ℕ → Set Ω` under `Summable`. -/
 theorem upperProb_iUnion_le_tsum (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {A : ℕ → Set Ω}
@@ -90,6 +92,7 @@ theorem upperProb_iUnion_le_tsum (hne : 𝓟.Nonempty)
   have hsumP := summable_measureReal_of_summable_upperProb hprob hsum hP
   exact (measureReal_iUnion_le_tsum_of_summable P hsumP).trans
     (Summable.tsum_le_tsum (fun n ↦ le_upperProb_of_mem hprob hP (A n)) hsumP hsum)
+
 /-- **Upward supremum continuity of `upperProb`** along any monotone sequence `A : ℕ → Set Ω`. -/
 theorem upperProb_iUnion_eq_sSup_of_monotone (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {A : ℕ → Set Ω} (hmono : Monotone A) :
@@ -107,6 +110,7 @@ theorem upperProb_iUnion_eq_sSup_of_monotone (hne : 𝓟.Nonempty)
       (le_upperProb_of_mem hprob hP (A n)).trans (le_csSup hbdd ⟨n, rfl⟩)
   · refine csSup_le (range_nonempty _) ?_
     rintro _ ⟨n, rfl⟩; exact upperProb_mono_set hne hprob (subset_iUnion A n)
+
 /-- **Unconditional upward monotone continuity of `upperProb`** along `Monotone A`. -/
 theorem tendsto_upperProb_iUnion_of_monotone (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {A : ℕ → Set Ω} (hmono : Monotone A) :
@@ -118,6 +122,7 @@ theorem tendsto_upperProb_iUnion_of_monotone (hne : 𝓟.Nonempty)
     ⟨1, by rintro _ ⟨n, rfl⟩; exact upperProb_le_one hne hprob (A n)⟩
   rw [upperProb_iUnion_eq_sSup_of_monotone hne hprob hmono, sSup_range]
   exact tendsto_atTop_ciSup hmonoProb hbdd
+
 /-- **Downward infimum continuity of `lowerProb`** along measurable `Antitone B`. -/
 theorem lowerProb_iInter_eq_sInf_of_antitone (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {B : ℕ → Set Ω}
@@ -137,6 +142,7 @@ theorem lowerProb_iInter_eq_sInf_of_antitone (hne : 𝓟.Nonempty)
           ⟨0, measure_ne_top P _⟩)
     exact ge_of_tendsto ht <| Filter.Eventually.of_forall fun n ↦
       (csInf_le hbdd ⟨n, rfl⟩).trans (lowerProb_le_of_mem hP (B n))
+
 /-- **Unconditional downward monotone continuity of `lowerProb`** along measurable `Antitone B`. -/
 theorem tendsto_lowerProb_iInter_of_antitone (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {B : ℕ → Set Ω}
@@ -152,6 +158,7 @@ theorem tendsto_lowerProb_iInter_of_antitone (hne : 𝓟.Nonempty)
     rw [← compl_iInter, ← lowerProb_eq_one_sub_upperProb_compl hne hprob
       (MeasurableSet.iInter hB)]
   rwa [hfun, hlim] at ht
+
 /-- **Finite-credal downward continuity of `upperProb`** along measurable `Antitone B`. -/
 theorem tendsto_upperProb_iInter_of_antitone_of_finite (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) (hfin : 𝓟.Finite) {B : ℕ → Set Ω}
@@ -181,6 +188,7 @@ theorem tendsto_upperProb_iInter_of_antitone_of_finite (hne : 𝓟.Nonempty)
       have hd := abs_lt.mp (by simpa [Real.dist_eq] using hN n hn P hP)
       linarith [le_upperProb_of_mem hprob hP (⋂ k : ℕ, B k)]
     linarith
+
 /-- **Finite-credal upward continuity of `lowerProb`** along measurable `Monotone A`. -/
 theorem tendsto_lowerProb_iUnion_of_monotone_of_finite (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) (hfin : 𝓟.Finite) {A : ℕ → Set Ω}
@@ -206,23 +214,29 @@ section EscapingDiracCounterexample
 
 /-- Countable credal set `{Measure.dirac k | k : ℕ}` of all Dirac point masses on `ℕ`. -/
 noncomputable def natDiracCredal : Set (Measure ℕ) := Set.range Measure.dirac
+
 /-- Definitional equation unfolding `natDiracCredal` as `Set.range Measure.dirac`. -/
 theorem natDiracCredal_def : natDiracCredal = Set.range Measure.dirac := by rfl
+
 /-- `P ∈ natDiracCredal` iff `Measure.dirac k = P` for some `k : ℕ`. -/
 @[simp, grind =] theorem mem_natDiracCredal_iff {P : Measure ℕ} :
     P ∈ natDiracCredal ↔ ∃ k : ℕ, Measure.dirac k = P := by
   simp [natDiracCredal_def]
+
 /-- `natDiracCredal` is nonempty. -/
 theorem nonempty_natDiracCredal : natDiracCredal.Nonempty :=
   ⟨Measure.dirac 0, mem_natDiracCredal_iff.mpr ⟨0, rfl⟩⟩
+
 /-- Every measure in `natDiracCredal` is a probability measure on `ℕ`. -/
 theorem isProbabilityMeasure_of_mem_natDiracCredal {P : Measure ℕ} (hP : P ∈ natDiracCredal) :
     IsProbabilityMeasure P := by
   obtain ⟨k, rfl⟩ := mem_natDiracCredal_iff.mp hP; infer_instance
+
 /-- At the empty intersection `⋂ n : ℕ, Set.Ici n`, `upperProb natDiracCredal` vanishes. -/
 theorem upperProb_natDiracCredal_iInter_Ici :
     upperProb natDiracCredal (⋂ n : ℕ, Set.Ici n) = 0 := by
   simp only [← compl_Iio, ← compl_iUnion, Set.iUnion_Iio, compl_univ, upperProb_empty]
+
 /-- Every tail event `Set.Ici n` has upper probability `1` under `natDiracCredal`. -/
 theorem upperProb_natDiracCredal_Ici (n : ℕ) :
     upperProb natDiracCredal (Set.Ici n) = 1 := by
@@ -234,12 +248,14 @@ theorem upperProb_natDiracCredal_Ici (n : ℕ) :
     (P := Measure.dirac n) (mem_natDiracCredal_iff.mpr ⟨n, rfl⟩) (Set.Ici n)
   have h1 : (Measure.dirac n).real (Set.Ici n) = 1 := by simp [Measure.real]
   linarith
+
 /-- **Escaping-Dirac failure of downward continuity** along `Set.Ici n` on `ℕ`. -/
 theorem not_tendsto_upperProb_natDiracCredal_iInter :
     ¬ Filter.Tendsto (fun n : ℕ ↦ upperProb natDiracCredal (Set.Ici n)) Filter.atTop
         (𝓝 (upperProb natDiracCredal (⋂ n : ℕ, Set.Ici n))) := by
   simp only [upperProb_natDiracCredal_Ici, upperProb_natDiracCredal_iInter_Ici]
   intro ht; exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds ht)
+
 /-- Dual failure for `lowerProb`: every initial segment `Set.Iio n` has lower probability `0`. -/
 theorem lowerProb_natDiracCredal_Iio (n : ℕ) :
     lowerProb natDiracCredal (Set.Iio n) = 0 := by
@@ -247,12 +263,14 @@ theorem lowerProb_natDiracCredal_Iio (n : ℕ) :
   rw [lowerProb_eq_one_sub_upperProb_compl nonempty_natDiracCredal
     (fun _ hP ↦ isProbabilityMeasure_of_mem_natDiracCredal hP) trivial, hcompl,
     upperProb_natDiracCredal_Ici, sub_self]
+
 /-- Since `⋃ n : ℕ, Set.Iio n = Set.univ`, `lowerProb natDiracCredal (⋃ n, Set.Iio n) = 1`. -/
 theorem lowerProb_natDiracCredal_iUnion_Iio :
     lowerProb natDiracCredal (⋃ n : ℕ, Set.Iio n) = 1 := by
   rw [Set.iUnion_Iio]
   exact lowerProb_univ nonempty_natDiracCredal
     fun _ hP ↦ isProbabilityMeasure_of_mem_natDiracCredal hP
+
 /-- Dual escaping-Dirac failure of upward continuity for `lowerProb natDiracCredal`. -/
 theorem not_tendsto_lowerProb_natDiracCredal_iUnion :
     ¬ Filter.Tendsto (fun n : ℕ ↦ lowerProb natDiracCredal (Set.Iio n)) Filter.atTop
@@ -281,6 +299,7 @@ theorem mul_upperProb_ge_le_upperExpectation (hne : 𝓟.Nonempty)
         (hXint P hP) a
       exact (le_div_iff₀' hapos).mpr (hmarkov.trans (le_upperExpectation_of_mem hbdd hP))
     exact (le_div_iff₀' hapos).mp hle
+
 /-- **Sublinear `L^p` Markov inequality (multiplicative form)** for `0 ≤ a` and `0 < p`. -/
 theorem mul_upperProb_ge_le_upperExpectation_rpow (hne : 𝓟.Nonempty)
     {X : Ω → ℝ} {a p : ℝ} (ha : 0 ≤ a) (hp : 0 < p)
@@ -296,6 +315,7 @@ theorem mul_upperProb_ge_le_upperExpectation_rpow (hne : 𝓟.Nonempty)
     rw [hset]
     exact mul_upperProb_ge_le_upperExpectation hne (Real.rpow_nonneg ha p)
       (fun _ ↦ Real.rpow_nonneg (abs_nonneg _) p) hint hbdd
+
 /-- **Sublinear `L^p` Markov inequality (divided form)** for `0 < a` and `0 < p`. -/
 theorem upperProb_ge_le_upperExpectation_rpow_div (hne : 𝓟.Nonempty)
     {X : Ω → ℝ} {a p : ℝ} (ha : 0 < a) (hp : 0 < p)
@@ -304,6 +324,7 @@ theorem upperProb_ge_le_upperExpectation_rpow_div (hne : 𝓟.Nonempty)
     upperProb 𝓟 {ω | a ≤ |X ω|} ≤ upperExpectation 𝓟 (fun ω ↦ |X ω| ^ p) / a ^ p :=
   (le_div_iff₀' (Real.rpow_pos_of_pos ha p)).mpr
     (mul_upperProb_ge_le_upperExpectation_rpow hne ha.le hp hint hbdd)
+
 /-- **Sublinear Chebyshev inequality (multiplicative form)** for `0 ≤ a` and center `c : ℝ`. -/
 theorem mul_upperProb_sub_ge_le_upperExpectation_sq (hne : 𝓟.Nonempty)
     {X : Ω → ℝ} {a : ℝ} (ha : 0 ≤ a) (c : ℝ)
@@ -315,6 +336,7 @@ theorem mul_upperProb_sub_ge_le_upperExpectation_sq (hne : 𝓟.Nonempty)
   have h := mul_upperProb_ge_le_upperExpectation_rpow hne (X := fun ω ↦ X ω - c) ha two_pos
     (by rwa [hsq]) (by rwa [hsq])
   rwa [Real.rpow_two, hsq] at h
+
 /-- **Sublinear Chebyshev inequality (divided form)** for `0 < a` and center `c : ℝ`. -/
 theorem upperProb_sub_ge_le_upperExpectation_sq_div (hne : 𝓟.Nonempty)
     {X : Ω → ℝ} {a : ℝ} (ha : 0 < a) (c : ℝ)
@@ -323,6 +345,7 @@ theorem upperProb_sub_ge_le_upperExpectation_sq_div (hne : 𝓟.Nonempty)
     upperProb 𝓟 {ω | a ≤ |X ω - c|} ≤ upperExpectation 𝓟 (fun ω ↦ (X ω - c) ^ 2) / a ^ 2 :=
   (le_div_iff₀' (pow_pos ha 2)).mpr
     (mul_upperProb_sub_ge_le_upperExpectation_sq hne ha.le c hint hbdd)
+
 /-- Shifted square integrability: if `X` is strongly measurable and `X ^ 2` is `P`-integrable across
 a family of probability measures `𝓟`, then `(X - μ) ^ 2` is `P`-integrable for every `μ : ℝ` and
 `P ∈ 𝓟` via `(x - μ) ^ 2 ≤ 2 * x ^ 2 + 2 * μ ^ 2`. -/
@@ -337,6 +360,7 @@ theorem integrable_sub_const_sq_of_integrable_sq (hprob : ∀ P ∈ 𝓟, IsProb
     (Filter.Eventually.of_forall fun ω ↦ ?_)
   rw [Real.norm_of_nonneg (sq_nonneg _)]
   nlinarith [sq_nonneg (X ω + μ)]
+
 /-- Uniform upper boundedness of `{∫ (X - μ)^2 ∂P | P ∈ 𝓟}` from `{∫ X^2 ∂P | P ∈ 𝓟}` across a
 family of probability measures `𝓟`. -/
 theorem bddAbove_image_integral_sub_const_sq (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P)
@@ -357,6 +381,7 @@ theorem bddAbove_image_integral_sub_const_sq (hprob : ∀ P ∈ 𝓟, IsProbabil
     rw [integral_add ((hint P hP).const_mul 2) (integrable_const _), integral_const_mul]
     simp [probReal_univ]
   linarith [hM ⟨P, hP, rfl⟩]
+
 /-- **Uniform second-moment sublinear Chebyshev inequality**: if `X` is measurable across `𝓟` with
 `X ^ 2` integrable and `upperExpectation 𝓟 (X ^ 2)` finite, then for every shift `μ : ℝ` and
 `0 < a`, `upperProb 𝓟 {|X - μ| ≥ a} ≤ upperExpectation 𝓟 ((X - μ) ^ 2) / a ^ 2`. -/
@@ -369,6 +394,7 @@ theorem upperProb_sub_ge_le_upperExpectation_sq_div_of_sq (h𝓟_ne : 𝓟.Nonem
   upperProb_sub_ge_le_upperExpectation_sq_div h𝓟_ne ha μ
     (fun _ hP ↦ integrable_sub_const_sq_of_integrable_sq hprob hmeas hint μ hP)
     (bddAbove_image_integral_sub_const_sq hprob hmeas hint hbdd μ)
+
 /-- **Infimum ambiguous-variance sublinear Chebyshev inequality**: under uniform `X ^ 2`
 integrability and boundedness across `𝓟`, for every `0 < a`,
 `inf_{μ : ℝ} upperProb 𝓟 {|X - μ| ≥ a} ≤ sublinearAmbiguousVar (upperExpectation 𝓟) X / a ^ 2`. -/
@@ -388,6 +414,7 @@ theorem sInf_upperProb_sub_ge_le_sublinearAmbiguousVar_div (h𝓟_ne : 𝓟.None
   rw [← le_div_iff₀ ha2]
   exact (csInf_le hbelow ⟨μ, rfl⟩).trans
     (upperProb_sub_ge_le_upperExpectation_sq_div_of_sq h𝓟_ne hprob hmeas hint hbdd μ ha)
+
 /-- **Sublinear exponential Chernoff–Cramér tail bound** for `0 < t` and `a : ℝ`. -/
 theorem upperProb_ge_le_exp_mul_upperExpectation_exp (hne : 𝓟.Nonempty)
     {X : Ω → ℝ} {t : ℝ} (ht : 0 < t) (a : ℝ)
@@ -403,6 +430,7 @@ theorem upperProb_ge_le_exp_mul_upperExpectation_exp (hne : 𝓟.Nonempty)
     (fun ω ↦ (Real.exp_pos (t * X ω)).le) hint hbdd
   have hexp : Real.exp (-t * a) = (Real.exp (t * a))⁻¹ := by rw [neg_mul, Real.exp_neg]
   rw [hexp]; exact (le_inv_mul_iff₀ (Real.exp_pos (t * a))).mpr hmarkov
+
 /-- **First Sublinear Borel–Cantelli Lemma** (`upperProb 𝓟 (limsup A atTop) = 0`). -/
 theorem upperProb_limsup_eq_zero (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {A : ℕ → Set Ω}
@@ -420,6 +448,7 @@ theorem upperProb_limsup_eq_zero (hne : 𝓟.Nonempty)
       (upperProb_iUnion_le_tsum hne hprob ((summable_nat_add_iff N).mpr hsum))
   exact ge_of_tendsto (tendsto_sum_nat_add fun n : ℕ ↦ upperProb 𝓟 (A n))
     (Filter.Eventually.of_forall htail)
+
 /-- **First Sublinear Borel–Cantelli Lemma (frequent-membership form)**. -/
 theorem upperProb_frequently_eq_zero (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {A : ℕ → Set Ω}
@@ -428,6 +457,7 @@ theorem upperProb_frequently_eq_zero (hne : 𝓟.Nonempty)
   have heq : {ω | ∃ᶠ n in Filter.atTop, ω ∈ A n} = Filter.limsup A Filter.atTop := by
     ext ω; exact Filter.mem_limsup_iff_frequently_mem.symm
   rw [heq]; exact upperProb_limsup_eq_zero hne hprob hsum
+
 /-- Complement lower-probability form of the First Sublinear Borel–Cantelli Lemma. -/
 theorem lowerProb_compl_limsup_eq_one (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {A : ℕ → Set Ω}
@@ -440,6 +470,7 @@ theorem lowerProb_compl_limsup_eq_one (hne : 𝓟.Nonempty)
       MeasurableSet.iUnion fun _ ↦ hA n
   rw [lowerProb_eq_one_sub_upperProb_compl hne hprob hmeasLimsup.compl, compl_compl,
     upperProb_limsup_eq_zero hne hprob hsum, sub_zero]
+
 /-- Liminf complement form of the First Sublinear Borel–Cantelli Lemma. -/
 theorem lowerProb_liminf_compl_eq_one (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {A : ℕ → Set Ω}
@@ -450,6 +481,7 @@ theorem lowerProb_liminf_compl_eq_one (hne : 𝓟.Nonempty)
       (Filter.limsup A Filter.atTop)ᶜ := by
     ext ω; simp [Filter.mem_liminf_iff_eventually_mem, Filter.mem_limsup_iff_frequently_mem]
   rw [hcompl]; exact lowerProb_compl_limsup_eq_one hne hprob hA hsum
+
 /-- Eventual non-membership form of the First Sublinear Borel–Cantelli Lemma. -/
 theorem lowerProb_eventually_not_mem_eq_one (hne : 𝓟.Nonempty)
     (hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P) {A : ℕ → Set Ω}

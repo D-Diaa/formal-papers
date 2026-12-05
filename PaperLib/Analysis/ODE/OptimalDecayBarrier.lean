@@ -68,8 +68,10 @@ section ComparisonAndDomains
 
 /-- Half-open nonnegative interval `[0, a)` in `ℝ` parameterized by `a : EReal`. -/
 def classKInterval (a : EReal) : Set ℝ := {r : ℝ | 0 ≤ r ∧ (r : EReal) < a}
+
 theorem classKInterval_def (a : EReal) :
     classKInterval a = {r : ℝ | 0 ≤ r ∧ (r : EReal) < a} := rfl
+
 @[simp, grind =] theorem mem_classKInterval_iff {a : EReal} {r : ℝ} :
     r ∈ classKInterval a ↔ 0 ≤ r ∧ (r : EReal) < a := Iff.rfl
 
@@ -102,9 +104,11 @@ theorem convex_classKInterval (a : EReal) : Convex ℝ (classKInterval a) := by
 /-- Restricted class-$\mathcal{K}$ predicate on `[0, a)`. -/
 def IsClassKOn (γ : ℝ → ℝ) (a : EReal) : Prop :=
   0 < a ∧ ContinuousOn γ (classKInterval a) ∧ γ 0 = 0 ∧ StrictMonoOn γ (classKInterval a)
+
 theorem isClassKOn_def (γ : ℝ → ℝ) (a : EReal) : IsClassKOn γ a =
     (0 < a ∧ ContinuousOn γ (classKInterval a) ∧ γ 0 = 0 ∧ StrictMonoOn γ (classKInterval a)) :=
   rfl
+
 @[grind =] theorem isClassKOn_iff {γ : ℝ → ℝ} {a : EReal} : IsClassKOn γ a ↔
     0 < a ∧ ContinuousOn γ (classKInterval a) ∧ γ 0 = 0 ∧ StrictMonoOn γ (classKInterval a) :=
   Iff.rfl
@@ -117,18 +121,26 @@ theorem isClassKOn_def (γ : ℝ → ℝ) (a : EReal) : IsClassKOn γ a =
 namespace IsClassKOn
 variable {γ : ℝ → ℝ} {a : EReal}
 theorem pos (h : IsClassKOn γ a) : 0 < a := h.1
+
 theorem continuousOn (h : IsClassKOn γ a) : ContinuousOn γ (classKInterval a) := h.2.1
+
 theorem map_zero (h : IsClassKOn γ a) : γ 0 = 0 := h.2.2.1
+
 theorem strictMonoOn (h : IsClassKOn γ a) : StrictMonoOn γ (classKInterval a) := h.2.2.2
+
 theorem monotoneOn (h : IsClassKOn γ a) : MonotoneOn γ (classKInterval a) :=
   h.strictMonoOn.monotoneOn
+
 theorem nonneg (h : IsClassKOn γ a) {r : ℝ} (hr : r ∈ classKInterval a) : 0 ≤ γ r :=
   h.map_zero ▸ h.monotoneOn (zero_mem_classKInterval h.pos) hr hr.1
+
 theorem pos_of_pos (h : IsClassKOn γ a) {r : ℝ} (hr : r ∈ classKInterval a) (hr0 : 0 < r) :
     0 < γ r := h.map_zero ▸ h.strictMonoOn (zero_mem_classKInterval h.pos) hr hr0
+
 theorem lt_of_apply_lt (h : IsClassKOn γ a) {r₁ r₂ : ℝ}
     (hr₁ : r₁ ∈ classKInterval a) (hr₂ : r₂ ∈ classKInterval a) (hlt : γ r₁ < γ r₂) : r₁ < r₂ :=
   by_contra fun hle ↦ not_le_of_gt hlt (h.monotoneOn hr₂ hr₁ (not_lt.mp hle))
+
 theorem le_of_apply_le (h : IsClassKOn γ a) {r₁ r₂ : ℝ}
     (hr₁ : r₁ ∈ classKInterval a) (hr₂ : r₂ ∈ classKInterval a) (hle : γ r₁ ≤ γ r₂) : r₁ ≤ r₂ :=
   by_contra fun hlt ↦ not_lt_of_ge hle (h.strictMonoOn hr₂ hr₁ (not_le.mp hlt))
@@ -137,8 +149,10 @@ end IsClassKOn
 /-- Extended class-$\mathcal{K}$ predicate on a subset `I : Set ℝ` containing `0`. -/
 def IsExtendedClassKOn (α : ℝ → ℝ) (I : Set ℝ) : Prop :=
   (0 : ℝ) ∈ I ∧ ContinuousOn α I ∧ α 0 = 0 ∧ StrictMonoOn α I
+
 theorem isExtendedClassKOn_def (α : ℝ → ℝ) (I : Set ℝ) :
     IsExtendedClassKOn α I = ((0 : ℝ) ∈ I ∧ ContinuousOn α I ∧ α 0 = 0 ∧ StrictMonoOn α I) := rfl
+
 @[simp, grind =] theorem isExtendedClassKOn_iff {α : ℝ → ℝ} {I : Set ℝ} :
     IsExtendedClassKOn α I ↔ (0 : ℝ) ∈ I ∧ ContinuousOn α I ∧ α 0 = 0 ∧ StrictMonoOn α I :=
   Iff.rfl
@@ -146,24 +160,35 @@ theorem isExtendedClassKOn_def (α : ℝ → ℝ) (I : Set ℝ) :
 namespace IsExtendedClassKOn
 variable {α : ℝ → ℝ} {I : Set ℝ}
 theorem zero_mem (h : IsExtendedClassKOn α I) : (0 : ℝ) ∈ I := h.1
+
 theorem continuousOn (h : IsExtendedClassKOn α I) : ContinuousOn α I := h.2.1
+
 theorem map_zero (h : IsExtendedClassKOn α I) : α 0 = 0 := h.2.2.1
+
 theorem strictMonoOn (h : IsExtendedClassKOn α I) : StrictMonoOn α I := h.2.2.2
+
 theorem monotoneOn (h : IsExtendedClassKOn α I) : MonotoneOn α I := h.strictMonoOn.monotoneOn
+
 theorem nonpos_of_nonpos (h : IsExtendedClassKOn α I) {r : ℝ} (hr : r ∈ I) (hr0 : r ≤ 0) :
     α r ≤ 0 := h.map_zero ▸ h.monotoneOn hr h.zero_mem hr0
+
 theorem neg_of_neg (h : IsExtendedClassKOn α I) {r : ℝ} (hr : r ∈ I) (hr0 : r < 0) : α r < 0 :=
   h.map_zero ▸ h.strictMonoOn hr h.zero_mem hr0
+
 theorem nonneg_of_nonneg (h : IsExtendedClassKOn α I) {r : ℝ} (hr : r ∈ I) (hr0 : 0 ≤ r) :
     0 ≤ α r := h.map_zero ▸ h.monotoneOn h.zero_mem hr hr0
+
 theorem pos_of_pos (h : IsExtendedClassKOn α I) {r : ℝ} (hr : r ∈ I) (hr0 : 0 < r) : 0 < α r :=
   h.map_zero ▸ h.strictMonoOn h.zero_mem hr hr0
+
 theorem lt_of_apply_lt (h : IsExtendedClassKOn α I) {r₁ r₂ : ℝ}
     (hr₁ : r₁ ∈ I) (hr₂ : r₂ ∈ I) (hlt : α r₁ < α r₂) : r₁ < r₂ :=
   by_contra fun hle ↦ not_le_of_gt hlt (h.monotoneOn hr₂ hr₁ (not_lt.mp hle))
+
 theorem le_of_apply_le (h : IsExtendedClassKOn α I) {r₁ r₂ : ℝ}
     (hr₁ : r₁ ∈ I) (hr₂ : r₂ ∈ I) (hle : α r₁ ≤ α r₂) : r₁ ≤ r₂ :=
   by_contra fun hlt ↦ not_lt_of_ge hle (h.strictMonoOn hr₂ hr₁ (not_le.mp hlt))
+
 theorem mono {J : Set ℝ} (h : IsExtendedClassKOn α I) (h0 : (0 : ℝ) ∈ J) (hJI : J ⊆ I) :
     IsExtendedClassKOn α J := ⟨h0, h.continuousOn.mono hJI, h.map_zero, h.strictMonoOn.mono hJI⟩
 end IsExtendedClassKOn
@@ -174,37 +199,48 @@ variable {E : Type*}
 
 /-- Lower barrier radius `b = -inf_{x : E} h x` in `EReal`. -/
 noncomputable def barrierLowerRadius (h : E → ℝ) : EReal := -⨅ x : E, (h x : EReal)
+
 theorem barrierLowerRadius_def (h : E → ℝ) : barrierLowerRadius h = -⨅ x : E, (h x : EReal) := rfl
 
 /-- Upper barrier radius `sup_{x : E} h x` in `EReal`. -/
 noncomputable def barrierUpperRadius (h : E → ℝ) : EReal := ⨆ x : E, (h x : EReal)
+
 theorem barrierUpperRadius_def (h : E → ℝ) : barrierUpperRadius h = ⨆ x : E, (h x : EReal) := rfl
 
 /-- Superlevel safe set `{x | 0 ≤ h x}` of a scalar barrier candidate `h : E → ℝ`. -/
 def superlevelSafeSet (h : E → ℝ) : Set E := {x | 0 ≤ h x}
+
 theorem superlevelSafeSet_def (h : E → ℝ) : superlevelSafeSet h = {x | 0 ≤ h x} := rfl
+
 @[simp, grind =] theorem mem_superlevelSafeSet_iff {h : E → ℝ} {x : E} :
     x ∈ superlevelSafeSet h ↔ 0 ≤ h x := Iff.rfl
 
 /-- Zero level set `{x | h x = 0}` of a scalar barrier candidate `h : E → ℝ`. -/
 def superlevelZeroSet (h : E → ℝ) : Set E := {x | h x = 0}
+
 theorem superlevelZeroSet_def (h : E → ℝ) : superlevelZeroSet h = {x | h x = 0} := rfl
+
 @[simp, grind =] theorem mem_superlevelZeroSet_iff {h : E → ℝ} {x : E} :
     x ∈ superlevelZeroSet h ↔ h x = 0 := Iff.rfl
 
 /-- `r`-thickened superlevel set `{x | 0 ≤ h x + r}` of `h : E → ℝ`. -/
 def superlevelThickening (h : E → ℝ) (r : ℝ) : Set E := {x | 0 ≤ h x + r}
+
 theorem superlevelThickening_def (h : E → ℝ) (r : ℝ) :
     superlevelThickening h r = {x | 0 ≤ h x + r} := rfl
+
 @[simp, grind =] theorem mem_superlevelThickening_iff {h : E → ℝ} {r : ℝ} {x : E} :
     x ∈ superlevelThickening h r ↔ 0 ≤ h x + r := Iff.rfl
+
 @[simp] theorem superlevelThickening_zero (h : E → ℝ) :
     superlevelThickening h 0 = superlevelSafeSet h := by ext x; simp
 
 /-- Strict sub-infimum barrier domain `{x : E | -barrierLowerRadius h < (h x : EReal)}`. -/
 def barrierDomain (h : E → ℝ) : Set E := {x : E | -barrierLowerRadius h < (h x : EReal)}
+
 theorem barrierDomain_def (h : E → ℝ) :
     barrierDomain h = {x : E | -barrierLowerRadius h < (h x : EReal)} := rfl
+
 @[simp, grind =] theorem mem_barrierDomain_iff {h : E → ℝ} {x : E} :
     x ∈ barrierDomain h ↔ -barrierLowerRadius h < (h x : EReal) := Iff.rfl
 
@@ -237,9 +273,11 @@ class-$\mathcal{K}$ functions associated with `h`. -/
 def barrierClassKDomain (h : E → ℝ) : Set ℝ :=
   {r : ℝ | -barrierLowerRadius h < (r : EReal) ∧
     ((r : EReal) < barrierUpperRadius h ∨ ∃ x : E, h x = r)}
+
 theorem barrierClassKDomain_def (h : E → ℝ) : barrierClassKDomain h =
     {r : ℝ | -barrierLowerRadius h < (r : EReal) ∧
       ((r : EReal) < barrierUpperRadius h ∨ ∃ x : E, h x = r)} := rfl
+
 @[simp, grind =] theorem mem_barrierClassKDomain_iff {h : E → ℝ} {r : ℝ} :
     r ∈ barrierClassKDomain h ↔ -barrierLowerRadius h < (r : EReal) ∧
       ((r : EReal) < barrierUpperRadius h ∨ ∃ x : E, h x = r) := Iff.rfl
@@ -305,6 +343,7 @@ private lemma exists_neg_mem_barrierClassKDomain {h : E → ℝ}
 /-- Supremum `-inf_{r ∈ I} α r` of `-α` over the negative branch of `I`. -/
 noncomputable def extendedClassKLowerSup (α : ℝ → ℝ) (I : Set ℝ) : EReal :=
   -⨅ r : I, (α r.1 : EReal)
+
 theorem extendedClassKLowerSup_def (α : ℝ → ℝ) (I : Set ℝ) :
     extendedClassKLowerSup α I = -⨅ r : I, (α r.1 : EReal) := rfl
 
@@ -344,6 +383,7 @@ defaulting to `0`. -/
 noncomputable def extendedClassKNegInv (α : ℝ → ℝ) (I : Set ℝ) (y : ℝ) : ℝ :=
   @dite ℝ (∃ r ∈ I ∩ Iic 0, α r = -y) (Classical.propDecidable _)
     (fun h ↦ -h.choose) (fun _ ↦ 0)
+
 theorem extendedClassKNegInv_def (α : ℝ → ℝ) (I : Set ℝ) (y : ℝ) :
     extendedClassKNegInv α I y =
       @dite ℝ (∃ r ∈ I ∩ Iic 0, α r = -y) (Classical.propDecidable _)
@@ -563,23 +603,29 @@ variable {E U W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Lie derivative `L_v h(x) = fderiv ℝ h x (v x)` of `h : E → ℝ` along `v : E → E`. -/
 noncomputable def lieDeriv (v : E → E) (h : E → ℝ) (x : E) : ℝ := fderiv ℝ h x (v x)
+
 theorem lieDeriv_def (v : E → E) (h : E → ℝ) (x : E) : lieDeriv v h x = fderiv ℝ h x (v x) := rfl
+
 @[simp] theorem lieDeriv_apply (v : E → E) (h : E → ℝ) (x : E) :
     lieDeriv v h x = fderiv ℝ h x (v x) := rfl
 
 /-- Lie-derivative operator `L_g h(x) = (fderiv ℝ h x).comp (g x) : U →L[ℝ] ℝ`. -/
 noncomputable def lieDerivMap (g : E → (U →L[ℝ] E)) (h : E → ℝ) (x : E) : U →L[ℝ] ℝ :=
   (fderiv ℝ h x).comp (g x)
+
 theorem lieDerivMap_def (g : E → (U →L[ℝ] E)) (h : E → ℝ) (x : E) :
     lieDerivMap g h x = (fderiv ℝ h x).comp (g x) := rfl
+
 @[simp] theorem lieDerivMap_apply (g : E → (U →L[ℝ] E)) (h : E → ℝ) (x : E) :
     lieDerivMap g h x = (fderiv ℝ h x).comp (g x) := rfl
 
 /-- Disturbed control-affine vector field `f x + g x u + w x d`. -/
 def disturbedControlAffine (f : E → E) (g : E → (U →L[ℝ] E)) (w : E → (W →L[ℝ] E))
     (u : U) (d : W) (x : E) : E := f x + g x u + w x d
+
 theorem disturbedControlAffine_def (f : E → E) (g : E → (U →L[ℝ] E)) (w : E → (W →L[ℝ] E))
     (u : U) (d : W) (x : E) : disturbedControlAffine f g w u d x = f x + g x u + w x d := rfl
+
 @[simp] theorem disturbedControlAffine_apply (f : E → E) (g : E → (U →L[ℝ] E))
     (w : E → (W →L[ℝ] E)) (u : U) (d : W) (x : E) :
     disturbedControlAffine f g w u d x = f x + g x u + w x d := rfl
@@ -601,9 +647,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def IsForwardODESolutionOn (v : ℝ → E → E) (Ω : Set E) (J : Set ℝ) (x₀ : E) (x : ℝ → E) : Prop :=
   (0 : ℝ) ∈ J ∧ ContinuousOn x J ∧ x 0 = x₀ ∧ (∀ t ∈ J, x t ∈ Ω) ∧
     ∀ t ∈ J, HasDerivWithinAt x (v t (x t)) (J ∩ Ici t) t
+
 theorem isForwardODESolutionOn_def (v : ℝ → E → E) (Ω : Set E) (J : Set ℝ) (x₀ : E) (x : ℝ → E) :
     IsForwardODESolutionOn v Ω J x₀ x = ((0 : ℝ) ∈ J ∧ ContinuousOn x J ∧ x 0 = x₀ ∧
       (∀ t ∈ J, x t ∈ Ω) ∧ ∀ t ∈ J, HasDerivWithinAt x (v t (x t)) (J ∩ Ici t) t) := rfl
+
 @[simp, grind =] theorem isForwardODESolutionOn_iff {v : ℝ → E → E} {Ω : Set E} {J : Set ℝ}
     {x₀ : E} {x : ℝ → E} :
     IsForwardODESolutionOn v Ω J x₀ x ↔ (0 : ℝ) ∈ J ∧ ContinuousOn x J ∧ x 0 = x₀ ∧
@@ -612,20 +660,27 @@ theorem isForwardODESolutionOn_def (v : ℝ → E → E) (Ω : Set E) (J : Set �
 namespace IsForwardODESolutionOn
 variable {v : ℝ → E → E} {Ω : Set E} {J : Set ℝ} {x₀ : E} {x : ℝ → E}
 theorem zero_mem (hx : IsForwardODESolutionOn v Ω J x₀ x) : (0 : ℝ) ∈ J := hx.1
+
 theorem continuousOn (hx : IsForwardODESolutionOn v Ω J x₀ x) : ContinuousOn x J := hx.2.1
+
 theorem apply_zero (hx : IsForwardODESolutionOn v Ω J x₀ x) : x 0 = x₀ := hx.2.2.1
+
 theorem mem_domain (hx : IsForwardODESolutionOn v Ω J x₀ x) {t : ℝ} (ht : t ∈ J) :
     x t ∈ Ω := hx.2.2.2.1 t ht
+
 theorem hasDerivWithinAt (hx : IsForwardODESolutionOn v Ω J x₀ x) {t : ℝ} (ht : t ∈ J) :
     HasDerivWithinAt x (v t (x t)) (J ∩ Ici t) t := hx.2.2.2.2 t ht
+
 theorem mono (hx : IsForwardODESolutionOn v Ω J x₀ x) {J' : Set ℝ} (h0 : (0 : ℝ) ∈ J')
     (hJ' : J' ⊆ J) : IsForwardODESolutionOn v Ω J' x₀ x :=
   ⟨h0, hx.continuousOn.mono hJ', hx.apply_zero, fun _ ht ↦ hx.mem_domain (hJ' ht),
     fun _ ht ↦ (hx.hasDerivWithinAt (hJ' ht)).mono (inter_subset_inter_left _ hJ')⟩
+
 theorem hasDerivWithinAt_Ici_of_nhdsWithin (hx : IsForwardODESolutionOn v Ω J x₀ x)
     {t : ℝ} (ht : t ∈ J) (hnhds : J ∩ Ici t ∈ 𝓝[Ici t] t) :
     HasDerivWithinAt x (v t (x t)) (Ici t) t :=
   (hx.hasDerivWithinAt ht).mono_of_mem_nhdsWithin hnhds
+
 theorem hasDerivWithinAt_Ici_of_Ico {T : ℝ} (hx : IsForwardODESolutionOn v Ω (Ico 0 T) x₀ x)
     {t : ℝ} (ht : t ∈ Ico 0 T) : HasDerivWithinAt x (v t (x t)) (Ici t) t :=
   hx.hasDerivWithinAt_Ici_of_nhdsWithin ht
@@ -637,9 +692,11 @@ end IsForwardODESolutionOn
 def IsForwardODESolutionIciOn (v : ℝ → E → E) (Ω : Set E) (x₀ : E) (x : ℝ → E) : Prop :=
   ContinuousOn x (Ici 0) ∧ x 0 = x₀ ∧ (∀ t ∈ Ici 0, x t ∈ Ω) ∧
     ∀ t ∈ Ici 0, HasDerivWithinAt x (v t (x t)) (Ici t) t
+
 theorem isForwardODESolutionIciOn_def (v : ℝ → E → E) (Ω : Set E) (x₀ : E) (x : ℝ → E) :
     IsForwardODESolutionIciOn v Ω x₀ x = (ContinuousOn x (Ici 0) ∧ x 0 = x₀ ∧
       (∀ t ∈ Ici 0, x t ∈ Ω) ∧ ∀ t ∈ Ici 0, HasDerivWithinAt x (v t (x t)) (Ici t) t) := rfl
+
 @[simp, grind =] theorem isForwardODESolutionIciOn_iff {v : ℝ → E → E} {Ω : Set E}
     {x₀ : E} {x : ℝ → E} :
     IsForwardODESolutionIciOn v Ω x₀ x ↔ ContinuousOn x (Ici 0) ∧ x 0 = x₀ ∧
@@ -648,9 +705,12 @@ theorem isForwardODESolutionIciOn_def (v : ℝ → E → E) (Ω : Set E) (x₀ :
 namespace IsForwardODESolutionIciOn
 variable {v : ℝ → E → E} {Ω : Set E} {x₀ : E} {x : ℝ → E}
 theorem continuousOn (hx : IsForwardODESolutionIciOn v Ω x₀ x) : ContinuousOn x (Ici 0) := hx.1
+
 theorem apply_zero (hx : IsForwardODESolutionIciOn v Ω x₀ x) : x 0 = x₀ := hx.2.1
+
 theorem mem_domain (hx : IsForwardODESolutionIciOn v Ω x₀ x) {t : ℝ} (ht : t ∈ Ici 0) :
     x t ∈ Ω := hx.2.2.1 t ht
+
 theorem hasDerivWithinAt (hx : IsForwardODESolutionIciOn v Ω x₀ x) {t : ℝ} (ht : t ∈ Ici 0) :
     HasDerivWithinAt x (v t (x t)) (Ici t) t := hx.2.2.2 t ht
 
@@ -703,10 +763,12 @@ def IsCBFOn (f : E → E) (g : E → (U →L[ℝ] E)) (D : Set E) (h : E → ℝ
   (∀ x ∈ D, DifferentiableAt ℝ h x) ∧
     ∃ α : ℝ → ℝ, IsExtendedClassKOn α (barrierClassKDomain h) ∧
       ∀ x ∈ D, ∃ u : U, lieDeriv f h x + lieDerivMap g h x u > -α (h x)
+
 theorem isCBFOn_def (f : E → E) (g : E → (U →L[ℝ] E)) (D : Set E) (h : E → ℝ) :
     IsCBFOn f g D h = ((∀ x ∈ D, DifferentiableAt ℝ h x) ∧
       ∃ α : ℝ → ℝ, IsExtendedClassKOn α (barrierClassKDomain h) ∧
         ∀ x ∈ D, ∃ u : U, lieDeriv f h x + lieDerivMap g h x u > -α (h x)) := rfl
+
 @[simp, grind =] theorem isCBFOn_iff {f : E → E} {g : E → (U →L[ℝ] E)} {D : Set E} {h : E → ℝ} :
     IsCBFOn f g D h ↔ (∀ x ∈ D, DifferentiableAt ℝ h x) ∧
       ∃ α : ℝ → ℝ, IsExtendedClassKOn α (barrierClassKDomain h) ∧
@@ -721,6 +783,7 @@ def IsISSfOn (f : E → E) (g : E → (U →L[ℝ] E)) (w : E → (W →L[ℝ] E
         ∀ x₀ ∈ superlevelThickening h (γ δ) ∩ D, ∀ x : ℝ → E,
           IsForwardODESolutionIciOn (fun t y ↦ disturbedControlAffine f g w (k y) (d t) y)
             D x₀ x → ∀ t ∈ Ici 0, x t ∈ superlevelThickening h (γ δ)
+
 theorem isISSfOn_def (f : E → E) (g : E → (U →L[ℝ] E)) (w : E → (W →L[ℝ] E))
     (k : E → U) (D : Set E) (h : E → ℝ) :
     IsISSfOn f g w k D h = (∃ a : EReal, 0 < a ∧ ∃ γ : ℝ → ℝ, IsClassKOn γ a ∧
@@ -729,6 +792,7 @@ theorem isISSfOn_def (f : E → E) (g : E → (U →L[ℝ] E)) (w : E → (W →
           ∀ x₀ ∈ superlevelThickening h (γ δ) ∩ D, ∀ x : ℝ → E,
             IsForwardODESolutionIciOn (fun t y ↦ disturbedControlAffine f g w (k y) (d t) y)
               D x₀ x → ∀ t ∈ Ici 0, x t ∈ superlevelThickening h (γ δ)) := rfl
+
 @[simp, grind =] theorem isISSfOn_iff {f : E → E} {g : E → (U →L[ℝ] E)} {w : E → (W →L[ℝ] E)}
     {k : E → U} {D : Set E} {h : E → ℝ} :
     IsISSfOn f g w k D h ↔ ∃ a : EReal, 0 < a ∧ ∃ γ : ℝ → ℝ, IsClassKOn γ a ∧
@@ -744,12 +808,14 @@ def IsISSfCBFOn (f : E → E) (g : E → (U →L[ℝ] E)) (D : Set E) (h : E →
     ∃ α : ℝ → ℝ, IsExtendedClassKOn α (barrierClassKDomain h) ∧
       ∃ ε : ℝ, 0 < ε ∧ ∀ x ∈ D, ∃ u : U,
         lieDeriv f h x + lieDerivMap g h x u > -α (h x) + (1 / ε) * ‖fderiv ℝ h x‖ ^ 2
+
 theorem isISSfCBFOn_def (f : E → E) (g : E → (U →L[ℝ] E)) (D : Set E) (h : E → ℝ) :
     IsISSfCBFOn f g D h = ((∀ x ∈ D, DifferentiableAt ℝ h x) ∧
       ∃ α : ℝ → ℝ, IsExtendedClassKOn α (barrierClassKDomain h) ∧
         ∃ ε : ℝ, 0 < ε ∧ ∀ x ∈ D, ∃ u : U,
           lieDeriv f h x + lieDerivMap g h x u >
             -α (h x) + (1 / ε) * ‖fderiv ℝ h x‖ ^ 2) := rfl
+
 @[simp, grind =] theorem isISSfCBFOn_iff {f : E → E} {g : E → (U →L[ℝ] E)} {D : Set E} {h : E → ℝ} :
     IsISSfCBFOn f g D h ↔ (∀ x ∈ D, DifferentiableAt ℝ h x) ∧
       ∃ α : ℝ → ℝ, IsExtendedClassKOn α (barrierClassKDomain h) ∧
@@ -765,12 +831,14 @@ def IsODCBFWithOn (f : E → E) (g : E → (U →L[ℝ] E)) (D : Set E) (h : E �
     IsExtendedClassKOn α (barrierClassKDomain h) ∧
     ∀ x ∈ D, ∃ u : U, ∃ θ : ℝ, θd ≤ θ ∧
       lieDeriv f h x + lieDerivMap g h x u + θ * α (h x) > 0
+
 theorem isODCBFWithOn_def (f : E → E) (g : E → (U →L[ℝ] E)) (D : Set E) (h : E → ℝ)
     (α : ℝ → ℝ) (θd : ℝ) :
     IsODCBFWithOn f g D h α θd = ((∀ x ∈ D, DifferentiableAt ℝ h x) ∧ 0 < θd ∧
       IsExtendedClassKOn α (barrierClassKDomain h) ∧
       ∀ x ∈ D, ∃ u : U, ∃ θ : ℝ, θd ≤ θ ∧
         lieDeriv f h x + lieDerivMap g h x u + θ * α (h x) > 0) := rfl
+
 @[simp, grind =] theorem isODCBFWithOn_iff {f : E → E} {g : E → (U →L[ℝ] E)}
     {D : Set E} {h : E → ℝ} {α : ℝ → ℝ} {θd : ℝ} :
     IsODCBFWithOn f g D h α θd ↔ (∀ x ∈ D, DifferentiableAt ℝ h x) ∧ 0 < θd ∧
@@ -782,8 +850,10 @@ theorem isODCBFWithOn_def (f : E → E) (g : E → (U →L[ℝ] E)) (D : Set E) 
 `D`. -/
 def IsODCBFOn (f : E → E) (g : E → (U →L[ℝ] E)) (D : Set E) (h : E → ℝ) : Prop :=
   ∃ α : ℝ → ℝ, ∃ θd : ℝ, IsODCBFWithOn f g D h α θd
+
 theorem isODCBFOn_def (f : E → E) (g : E → (U →L[ℝ] E)) (D : Set E) (h : E → ℝ) :
     IsODCBFOn f g D h = ∃ α : ℝ → ℝ, ∃ θd : ℝ, IsODCBFWithOn f g D h α θd := rfl
+
 @[simp, grind =] theorem isODCBFOn_iff {f : E → E} {g : E → (U →L[ℝ] E)}
     {D : Set E} {h : E → ℝ} :
     IsODCBFOn f g D h ↔ ∃ α : ℝ → ℝ, ∃ θd : ℝ, IsODCBFWithOn f g D h α θd := Iff.rfl
@@ -791,8 +861,10 @@ theorem isODCBFOn_def (f : E → E) (g : E → (U →L[ℝ] E)) (D : Set E) (h :
 /-- Disturbance matching on `D`: `range (w x) ⊆ range (g x)` for every `x ∈ D`. -/
 def IsDisturbanceMatchedOn (g : E → (U →L[ℝ] E)) (w : E → (W →L[ℝ] E)) (D : Set E) : Prop :=
   ∀ x ∈ D, ∀ d : W, ∃ u : U, w x d = g x u
+
 theorem isDisturbanceMatchedOn_def (g : E → (U →L[ℝ] E)) (w : E → (W →L[ℝ] E)) (D : Set E) :
     IsDisturbanceMatchedOn g w D = ∀ x ∈ D, ∀ d : W, ∃ u : U, w x d = g x u := rfl
+
 @[simp, grind =] theorem isDisturbanceMatchedOn_iff {g : E → (U →L[ℝ] E)} {w : E → (W →L[ℝ] E)}
     {D : Set E} : IsDisturbanceMatchedOn g w D ↔ ∀ x ∈ D, ∀ d : W, ∃ u : U, w x d = g x u :=
   Iff.rfl

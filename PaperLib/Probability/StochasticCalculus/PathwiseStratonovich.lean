@@ -290,21 +290,26 @@ theorem stepStratonovichSum_def (g : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ →
 
 @[simp] theorem stepStratonovichSum_zero (g : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ → ℝ) (σ : Fin 1 → ℝ) :
     stepStratonovichSum g x σ = 0 := by simp [stepStratonovichSum_def]
+
 @[simp] theorem stepStratonovichSum_zero_left (x : ℝ → ℝ) {M : ℕ} (σ : Fin (M + 1) → ℝ) :
     stepStratonovichSum (0 : ℝ → (ℝ → ℝ) → ℝ) x σ = 0 := by simp [stepStratonovichSum_def]
+
 @[simp] theorem stepStratonovichSum_add_left (g₁ g₂ : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ → ℝ) {M : ℕ}
     (σ : Fin (M + 1) → ℝ) : stepStratonovichSum (g₁ + g₂) x σ =
       stepStratonovichSum g₁ x σ + stepStratonovichSum g₂ x σ := by
   simp only [stepStratonovichSum_def, Pi.add_apply, ← sum_add_distrib]
   exact sum_congr rfl fun _ _ ↦ by ring
+
 @[simp] theorem stepStratonovichSum_smul_left (c : ℝ) (g : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ → ℝ) {M : ℕ}
     (σ : Fin (M + 1) → ℝ) : stepStratonovichSum (c • g) x σ = c * stepStratonovichSum g x σ := by
   simp only [stepStratonovichSum_def, Pi.smul_apply, smul_eq_mul, mul_sum]
   exact sum_congr rfl fun _ _ ↦ by ring
+
 @[simp] theorem stepStratonovichSum_neg_left (g : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ → ℝ) {M : ℕ}
     (σ : Fin (M + 1) → ℝ) : stepStratonovichSum (-g) x σ = -stepStratonovichSum g x σ := by
   simp only [stepStratonovichSum_def, Pi.neg_apply, ← sum_neg_distrib]
   exact sum_congr rfl fun _ _ ↦ by ring
+
 @[simp] theorem stepStratonovichSum_sub_left (g₁ g₂ : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ → ℝ) {M : ℕ}
     (σ : Fin (M + 1) → ℝ) : stepStratonovichSum (g₁ - g₂) x σ =
       stepStratonovichSum g₁ x σ - stepStratonovichSum g₂ x σ := by
@@ -347,6 +352,7 @@ defined via convergence of `stepStratonovichSum g x (stoppedPartition t (τ k))`
 def HasPathwiseStratonovichIntegral (g : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ)
     {κ : Type*} (l : Filter κ) {M : κ → ℕ} (τ : ∀ k, Fin (M k + 1) → ℝ) (I : ℝ) : Prop :=
   Tendsto (fun k ↦ stepStratonovichSum g x (stoppedPartition t (τ k))) l (𝓝 I)
+
 theorem hasPathwiseStratonovichIntegral_iff (g : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ)
     {κ : Type*} (l : Filter κ) {M : κ → ℕ} (τ : ∀ k, Fin (M k + 1) → ℝ) (I : ℝ) :
     HasPathwiseStratonovichIntegral g x t l τ I ↔
@@ -356,6 +362,7 @@ theorem hasPathwiseStratonovichIntegral_iff (g : ℝ → (ℝ → ℝ) → ℝ) 
 def pathwiseStratonovichIntegral (g : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ)
     {κ : Type*} (l : Filter κ) {M : κ → ℕ} (τ : ∀ k, Fin (M k + 1) → ℝ) : ℝ :=
   limUnder l (fun k ↦ stepStratonovichSum g x (stoppedPartition t (τ k)))
+
 theorem pathwiseStratonovichIntegral_def (g : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ → ℝ) (t : ℝ)
     {κ : Type*} (l : Filter κ) {M : κ → ℕ} (τ : ∀ k, Fin (M k + 1) → ℝ) :
     pathwiseStratonovichIntegral g x t l τ =
@@ -368,18 +375,22 @@ variable {g g₁ g₂ : ℝ → (ℝ → ℝ) → ℝ} {x : ℝ → ℝ} {t : �
 theorem HasPathwiseStratonovichIntegral.eq [l.NeBot]
     (h : HasPathwiseStratonovichIntegral g x t l τ I) :
     pathwiseStratonovichIntegral g x t l τ = I := h.limUnder_eq
+
 theorem HasPathwiseStratonovichIntegral.unique [l.NeBot]
     (h₁ : HasPathwiseStratonovichIntegral g x t l τ I₁)
     (h₂ : HasPathwiseStratonovichIntegral g x t l τ I₂) : I₁ = I₂ := tendsto_nhds_unique h₁ h₂
+
 theorem hasPathwiseStratonovichIntegral_zero (x : ℝ → ℝ) (t : ℝ) {κ : Type*} (l : Filter κ)
     {M : κ → ℕ} (τ : ∀ k, Fin (M k + 1) → ℝ) :
     HasPathwiseStratonovichIntegral (0 : ℝ → (ℝ → ℝ) → ℝ) x t l τ 0 := by
   simpa only [hasPathwiseStratonovichIntegral_iff, stepStratonovichSum_zero_left] using
     tendsto_const_nhds
+
 theorem hasPathwiseStratonovichIntegral_const_zero (x : ℝ → ℝ) (t : ℝ) {κ : Type*}
     (l : Filter κ) {M : κ → ℕ} (τ : ∀ k, Fin (M k + 1) → ℝ) :
     HasPathwiseStratonovichIntegral (fun _ _ ↦ 0) x t l τ 0 :=
   hasPathwiseStratonovichIntegral_zero x t l τ
+
 theorem hasPathwiseStratonovichIntegral_zero_time (g : ℝ → (ℝ → ℝ) → ℝ) (x : ℝ → ℝ)
     {κ : Type*} (l : Filter κ) {M : κ → ℕ} {τ : ∀ k, Fin (M k + 1) → ℝ}
     (hτ_mono : ∀ k, Monotone (τ k)) (hτ_zero : ∀ k, 0 ≤ τ k 0) :
@@ -389,6 +400,7 @@ theorem hasPathwiseStratonovichIntegral_zero_time (g : ℝ → (ℝ → ℝ) →
     have h0 (j : Fin (M k + 1)) := min_eq_right ((hτ_zero k).trans (hτ_mono k (Fin.zero_le j)))
     simp only [stoppedPartition_apply, h0, sub_self, mul_zero]
   simpa only [hasPathwiseStratonovichIntegral_iff, hz] using tendsto_const_nhds
+
 theorem hasPathwiseStratonovichIntegral_const (c : ℝ) (x : ℝ → ℝ) {t : ℝ} (ht : 0 ≤ t)
     {κ : Type*} (l : Filter κ) {M : κ → ℕ} {τ : ∀ k, Fin (M k + 1) → ℝ}
     (hτ_zero : ∀ k, τ k 0 = 0) (hτ_last : ∀ k, t ≤ τ k (Fin.last (M k))) :
@@ -400,28 +412,33 @@ theorem hasPathwiseStratonovichIntegral_const (c : ℝ) (x : ℝ → ℝ) {t : �
       Fin.sum_univ_succ_sub_castSucc fun j ↦ x (stoppedPartition t (τ k) j),
       stoppedPartition_last (hτ_last k), stoppedPartition_zero (hτ_zero k ▸ ht), hτ_zero k]
   simpa only [hasPathwiseStratonovichIntegral_iff, heq] using tendsto_const_nhds
+
 theorem HasPathwiseStratonovichIntegral.add
     (h₁ : HasPathwiseStratonovichIntegral g₁ x t l τ I₁)
     (h₂ : HasPathwiseStratonovichIntegral g₂ x t l τ I₂) :
     HasPathwiseStratonovichIntegral (g₁ + g₂) x t l τ (I₁ + I₂) := by
   simpa only [hasPathwiseStratonovichIntegral_iff, stepStratonovichSum_add_left] using
     Filter.Tendsto.add h₁ h₂
+
 theorem HasPathwiseStratonovichIntegral.smul (c : ℝ)
     (h : HasPathwiseStratonovichIntegral g x t l τ I) :
     HasPathwiseStratonovichIntegral (c • g) x t l τ (c * I) := by
   simpa only [hasPathwiseStratonovichIntegral_iff, stepStratonovichSum_smul_left] using
     h.const_mul c
+
 theorem HasPathwiseStratonovichIntegral.neg
     (h : HasPathwiseStratonovichIntegral g x t l τ I) :
     HasPathwiseStratonovichIntegral (-g) x t l τ (-I) := by
   simpa only [hasPathwiseStratonovichIntegral_iff, stepStratonovichSum_neg_left] using
     Filter.Tendsto.neg h
+
 theorem HasPathwiseStratonovichIntegral.sub
     (h₁ : HasPathwiseStratonovichIntegral g₁ x t l τ I₁)
     (h₂ : HasPathwiseStratonovichIntegral g₂ x t l τ I₂) :
     HasPathwiseStratonovichIntegral (g₁ - g₂) x t l τ (I₁ - I₂) := by
   simpa only [hasPathwiseStratonovichIntegral_iff, stepStratonovichSum_sub_left] using
     Filter.Tendsto.sub h₁ h₂
+
 theorem HasPathwiseStratonovichIntegral.congr_stopped (ht : 0 ≤ t) (hx : IsCadlagIcc t x)
     (hτ_mono : ∀ k, Monotone (τ k)) (hτ_zero : ∀ k, 0 ≤ τ k 0)
     (hg : ∀ r ∈ Ioc 0 t, ∀ y, IsCadlagIcc t y → g₁ r y = g₂ r y)
@@ -431,6 +448,7 @@ theorem HasPathwiseStratonovichIntegral.congr_stopped (ht : 0 ≤ t) (hx : IsCad
     (fun j ↦ by
       rw [stoppedPartition_apply]
       exact ⟨le_min ((hτ_zero k).trans (hτ_mono k (Fin.zero_le j))) ht, min_le_right _ _⟩) hg
+
 theorem pathwiseStratonovichIntegral_congr_stopped (ht : 0 ≤ t) (hx : IsCadlagIcc t x)
     (hτ_mono : ∀ k, Monotone (τ k)) (hτ_zero : ∀ k, 0 ≤ τ k 0)
     (hg : ∀ r ∈ Ioc 0 t, ∀ y, IsCadlagIcc t y → g₁ r y = g₂ r y) :

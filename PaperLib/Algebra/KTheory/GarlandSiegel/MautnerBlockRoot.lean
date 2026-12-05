@@ -609,7 +609,7 @@ theorem block_conj_trans {𝕜 : Type} [RCLike 𝕜] {N : ℕ} (hN : 3 ≤ N)
     · simp [hj2]
   rw [mul_assoc, hmul, ← mul_assoc, inv_mul_cancel, one_mul]
 
-/-! ### 2. Explicit Five-Element Kazhdan Set and Unitary Mautner Propagation -/
+/-! ### 2. Explicit Five-Element Subset and Unitary Mautner Propagation -/
 
 /-- Unit upper unipotent element in `SL(2, ℝ)` (`\label{def:gs-mbr-set}`). -/
 @[expose]
@@ -632,7 +632,7 @@ def slTwoDiag (k : ℕ) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
     have h4 : (4 : ℝ) ^ k ≠ 0 := pow_ne_zero k (by norm_num)
     simp [h4]⟩
 
-/-- Explicit five-element real Kazhdan generating set `{u, v, d₁, d₂, d₃}` in `SL(N, 𝕜)` (`3 ≤ N`)
+/-- Explicit five-element real subset `{u, v, d₁, d₂, d₃}` of `SL(N, 𝕜)` (`3 ≤ N`)
 (`\label{def:gs-mbr-set}`). -/
 @[expose]
 def kazhdanSet {𝕜 : Type} [RCLike 𝕜] {N : ℕ} (hN : 3 ≤ N) :

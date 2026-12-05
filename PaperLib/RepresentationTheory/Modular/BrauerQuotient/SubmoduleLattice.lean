@@ -81,9 +81,11 @@ def fixedPointsConjLinearEquiv (P : Subgroup G) (g : G) :
   invFun m := ⟨g⁻¹ • (m : M), inv_smul_mem_fixedPointsSubmodule_of_mem_conj g P m⟩
   left_inv m := Subtype.ext (inv_smul_smul g (m : M))
   right_inv m := Subtype.ext (smul_inv_smul g (m : M))
+
 @[simp, grind =] lemma fixedPointsConjLinearEquiv_coe_apply (P : Subgroup G) (g : G)
     (m : fixedPointsSubmodule R M P) :
     (fixedPointsConjLinearEquiv R M P g m : M) = g • (m.1 : M) := rfl
+
 @[simp, grind =] lemma fixedPointsConjLinearEquiv_symm_coe_apply (P : Subgroup G) (g : G)
     (m : fixedPointsSubmodule R M (MulAut.conj g • P)) :
     ((fixedPointsConjLinearEquiv R M P g).symm m : M) = g⁻¹ • (m.1 : M) := rfl
@@ -115,13 +117,16 @@ noncomputable def brauerQuotientConjLinearEquiv (g : G) :
     congrArg Submodule.Quotient.mk ((fixedPointsConjLinearEquiv R M P g).left_inv m)
   right_inv := Quotient.ind fun m ↦
     congrArg Submodule.Quotient.mk ((fixedPointsConjLinearEquiv R M P g).right_inv m)
+
 @[simp, grind =] lemma brauerQuotientConjLinearEquiv_mk (g : G) (m : fixedPointsSubmodule R M P) :
     brauerQuotientConjLinearEquiv R M P g (Submodule.Quotient.mk m) =
       Submodule.Quotient.mk (fixedPointsConjLinearEquiv R M P g m) := rfl
+
 @[simp, grind =] lemma brauerQuotientConjLinearEquiv_symm_mk (g : G)
     (m : fixedPointsSubmodule R M (MulAut.conj g • P)) :
     (brauerQuotientConjLinearEquiv R M P g).symm (Submodule.Quotient.mk m) =
       Submodule.Quotient.mk ((fixedPointsConjLinearEquiv R M P g).symm m) := rfl
+
 /-- Brauer conjugation $c_{g,P} : M(P) \simeq_R M(g P g^{-1})$ intertwines the Weyl actions along
 `Subgroup.normalizerQuotientEquivMap`. -/
 theorem brauerQuotientConjLinearEquiv_weylGroup_smul (g : G) (w : P.WeylGroup)
@@ -151,6 +156,7 @@ theorem brauerQuotientConjLinearEquiv_weylGroup_smul (g : G) (w : P.WeylGroup)
   change g • ((n : G) • m.1) = ((P.normalizerEquivMap (MulAut.conj g) n : G) • (g • m.1))
   rw [Subgroup.normalizerEquivMap_apply_coe]
   simp [mul_smul]
+
 /-- Conjugation naturality of `MulAction.brauerQuotientLinearMap`:
 $f(g P g^{-1}) \circ c_{g,P} = c_{g,P} \circ f(P)$. -/
 theorem brauerQuotientLinearMap_conj_apply {N : Type*} [AddCommGroup N] [Module R N]
@@ -163,6 +169,7 @@ theorem brauerQuotientLinearMap_conj_apply {N : Type*} [AddCommGroup N] [Module 
     rw [brauerQuotientConjLinearEquiv_mk, brauerQuotientLinearMap_mk, brauerQuotientLinearMap_mk,
       brauerQuotientConjLinearEquiv_mk]
     exact congrArg Submodule.Quotient.mk (Subtype.ext (hf g m.1))
+
 /-- Nonvanishing of $f(P)$ is invariant under subgroup conjugation $P \mapsto g P g^{-1}$. -/
 theorem brauerQuotientLinearMap_conj_smul_ne_zero_iff {N : Type*} [AddCommGroup N] [Module R N]
     [DistribMulAction G N] [SMulCommClass G R N] (g : G) (f : M →ₗ[R] N)
@@ -181,8 +188,10 @@ variable (R M) in
 noncomputable def brauerQuotientSubmodule (U : Submodule R M) :
     Submodule R (IntrinsicBrauerQuotient R M P) :=
   (U.comap (fixedPointsSubmodule R M P).subtype).map (intrinsicBrauerQuotientMk R M P)
+
 lemma brauerQuotientSubmodule_def (U : Submodule R M) : brauerQuotientSubmodule R M P U =
     (U.comap (fixedPointsSubmodule R M P).subtype).map (intrinsicBrauerQuotientMk R M P) := rfl
+
 @[simp, grind =] lemma mem_brauerQuotientSubmodule_iff (U : Submodule R M)
     (q : IntrinsicBrauerQuotient R M P) : q ∈ brauerQuotientSubmodule R M P U ↔
       ∃ m : fixedPointsSubmodule R M P, (m : M) ∈ U ∧ intrinsicBrauerQuotientMk R M P m = q :=
@@ -193,19 +202,23 @@ variable (R M) in
 noncomputable def brauerQuotientSubmoduleLift
     (V : Submodule R (IntrinsicBrauerQuotient R M P)) : Submodule R M :=
   (V.comap (intrinsicBrauerQuotientMk R M P)).map (fixedPointsSubmodule R M P).subtype
+
 lemma brauerQuotientSubmoduleLift_def (V : Submodule R (IntrinsicBrauerQuotient R M P)) :
     brauerQuotientSubmoduleLift R M P V =
       (V.comap (intrinsicBrauerQuotientMk R M P)).map (fixedPointsSubmodule R M P).subtype := rfl
+
 @[simp, grind =] lemma mem_brauerQuotientSubmoduleLift_iff
     (V : Submodule R (IntrinsicBrauerQuotient R M P)) (m : M) :
     m ∈ brauerQuotientSubmoduleLift R M P V ↔ ∃ hm : m ∈ fixedPointsSubmodule R M P,
       intrinsicBrauerQuotientMk R M P ⟨m, hm⟩ ∈ V :=
   ⟨fun ⟨⟨_, hx⟩, hxV, rfl⟩ ↦ ⟨hx, hxV⟩, fun ⟨hm, hmV⟩ ↦ ⟨⟨m, hm⟩, hmV, rfl⟩⟩
+
 /-- Every lifted Brauer submodule $\widetilde{V}$ is contained in $M^P$. -/
 theorem brauerQuotientSubmoduleLift_le_fixedPointsSubmodule
     (V : Submodule R (IntrinsicBrauerQuotient R M P)) :
     brauerQuotientSubmoduleLift R M P V ≤ fixedPointsSubmodule R M P := by
   rintro _ ⟨x, _, rfl⟩; exact x.2
+
 /-- Every lifted Brauer submodule $\widetilde{V}$ contains $M_{<P}^P$. -/
 theorem relativeTraceSumSubmodule_le_brauerQuotientSubmoduleLift
     (V : Submodule R (IntrinsicBrauerQuotient R M P)) :
@@ -218,9 +231,11 @@ variable (R M) in
 /-- An $R$-submodule $U \le M$ is trace-saturated $P$-fixed if $M_{<P}^P \le U \le M^P$. -/
 def IsTraceSaturatedFixedSubmodule (U : Submodule R M) : Prop :=
   relativeTraceSumSubmodule R M P ≤ U ∧ U ≤ fixedPointsSubmodule R M P
+
 @[simp, grind =] lemma isTraceSaturatedFixedSubmodule_iff (U : Submodule R M) :
     IsTraceSaturatedFixedSubmodule R M P U ↔
       relativeTraceSumSubmodule R M P ≤ U ∧ U ≤ fixedPointsSubmodule R M P := Iff.rfl
+
 /-- Every lifted Brauer submodule $\widetilde{V} \le M$ is trace-saturated at $P$. -/
 theorem isTraceSaturatedFixedSubmodule_brauerQuotientSubmoduleLift
     (V : Submodule R (IntrinsicBrauerQuotient R M P)) :
@@ -234,6 +249,7 @@ theorem isTraceSaturatedFixedSubmodule_brauerQuotientSubmoduleLift
   dsimp [brauerQuotientSubmodule, brauerQuotientSubmoduleLift]
   rw [Submodule.comap_map_eq_of_injective (Submodule.injective_subtype _)]
   exact Submodule.map_comap_eq_self (Quotient.ind fun x _ ↦ ⟨x, rfl⟩)
+
 /-- Lifting $\overline{U}(P)$ recovers any trace-saturated $P$-fixed submodule $U \le M$. -/
 theorem brauerQuotientSubmoduleLift_brauerQuotientSubmodule
     {U : Submodule R M} (hfix : U ≤ fixedPointsSubmodule R M P)
@@ -245,6 +261,7 @@ theorem brauerQuotientSubmoduleLift_brauerQuotientSubmodule
     rw [← Submodule.Quotient.mk_eq_zero, ← intrinsicBrauerQuotientMk_apply, map_sub, hy_eq,
       sub_self]
   rw [(sub_sub_cancel (y : M) m).symm]; exact U.sub_mem hyU (htrace ⟨y - ⟨m, hm⟩, hsub_ker, rfl⟩)
+
 @[simp] theorem brauerQuotientSubmodule_eq_bot_iff
     {U : Submodule R M} (hfix : U ≤ fixedPointsSubmodule R M P) :
     brauerQuotientSubmodule R M P U = ⊥ ↔ U ≤ relativeTraceSumSubmodule R M P := by
@@ -276,9 +293,11 @@ noncomputable def brauerQuotientSubmoduleOrderIso :
       ← brauerQuotientSubmoduleLift_brauerQuotientSubmodule P U₂.2.2 U₂.2.1]
     exact Submodule.map_mono (Submodule.comap_mono h),
     fun h ↦ Submodule.map_mono (Submodule.comap_mono h)⟩
+
 @[simp, grind =] lemma brauerQuotientSubmoduleOrderIso_apply_coe
     (U : {U : Submodule R M // IsTraceSaturatedFixedSubmodule R M P U}) :
     brauerQuotientSubmoduleOrderIso R M P U = brauerQuotientSubmodule R M P U.1 := rfl
+
 @[simp, grind =] lemma brauerQuotientSubmoduleOrderIso_symm_apply_coe
     (V : Submodule R (IntrinsicBrauerQuotient R M P)) :
     ((brauerQuotientSubmoduleOrderIso R M P).symm V : Submodule R M) =
@@ -301,11 +320,13 @@ noncomputable def nontrivialBrauerSubmoduleEquiv :
               (brauerQuotientSubmoduleLift_le_fixedPointsSubmodule P V.1)).mpr heq.symm.le])⟩
   left_inv U := Subtype.ext (brauerQuotientSubmoduleLift_brauerQuotientSubmodule P U.2.1.2 U.2.1.1)
   right_inv V := Subtype.ext (brauerQuotientSubmodule_brauerQuotientSubmoduleLift P V.1)
+
 @[simp, grind =] lemma nontrivialBrauerSubmoduleEquiv_apply_coe
     (U : {U : Submodule R M //
       IsTraceSaturatedFixedSubmodule R M P U ∧ relativeTraceSumSubmodule R M P < U}) :
     (nontrivialBrauerSubmoduleEquiv R M P U : Submodule R (IntrinsicBrauerQuotient R M P)) =
       brauerQuotientSubmodule R M P U.1 := rfl
+
 @[simp, grind =] lemma nontrivialBrauerSubmoduleEquiv_symm_apply_coe
     (V : {V : Submodule R (IntrinsicBrauerQuotient R M P) // V ≠ ⊥}) :
     ((nontrivialBrauerSubmoduleEquiv R M P).symm V : Submodule R M) =
@@ -376,6 +397,7 @@ theorem isIdempotentElem_brauerQuotientLinearMap
   LinearMap.ext fun q ↦ Submodule.Quotient.induction_on _ q fun m ↦ by
     rw [mul_apply_eq_comp, brauerQuotientLinearMap_mk, brauerQuotientLinearMap_mk]
     exact congrArg Submodule.Quotient.mk (Subtype.ext (LinearMap.congr_fun hidem.eq m.1))
+
 /-- For any $G$-equivariant linear endomorphism $e : M \to_R M$, $\mathrm{im}(e(P))$ is
 $W_G(P)$-invariant. -/
 theorem weylGroup_smul_range_brauerQuotientLinearMap_le
@@ -383,6 +405,7 @@ theorem weylGroup_smul_range_brauerQuotientLinearMap_le
     w • LinearMap.range (brauerQuotientLinearMap P e he) ≤
       LinearMap.range (brauerQuotientLinearMap P e he) := by
   rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩; exact ⟨w • x, brauerQuotientLinearMap_weylGroup_smul P e he w x⟩
+
 /-- For any $G$-equivariant linear endomorphism $e : M \to_R M$, $\ker(e(P))$ is
 $W_G(P)$-invariant. -/
 theorem weylGroup_smul_ker_brauerQuotientLinearMap_le
@@ -443,6 +466,7 @@ lemma permFinThreeSwapSubgroup_ne_bot : permFinThreeSwapSubgroup ≠ ⊥ := fun 
   have hmem : Equiv.swap (0 : Fin 3) 1 ∈ permFinThreeSwapSubgroup :=
     (mem_permFinThreeSwapSubgroup_iff _).mpr (Or.inr rfl)
   rw [hbot, Subgroup.mem_bot] at hmem; exact absurd hmem (by decide)
+
 /-- The swap subgroup $\langle (0\,1) \rangle \le \mathfrak{S}_3$ is a $2$-group. -/
 lemma isPGroup_permFinThreeSwapSubgroup : IsPGroup 2 permFinThreeSwapSubgroup := fun g ↦ ⟨1,
   Subtype.ext (by

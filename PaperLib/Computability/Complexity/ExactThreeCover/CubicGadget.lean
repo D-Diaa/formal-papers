@@ -44,17 +44,22 @@ namespace CubicX3CGadget
 private lemma mul_add_lt {a A b B : ℕ} (ha : a < A) (hb : b < B) : a * B + b < A * B :=
   Nat.lt_of_lt_of_le (Nat.add_lt_add_left hb _)
     (by rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right B ha)
+
 private lemma div_lt_of_lt_mul' {a b c : ℕ} (h : a < b * c) : a / c < b :=
   Nat.div_lt_of_lt_mul (by rwa [mul_comm])
+
 private lemma div_mul_add_mod' (p D : ℕ) : (p / D) * D + p % D = p := by
   rw [Nat.mul_comm, Nat.div_add_mod]
+
 private lemma add_mul_div_mod_lt {i q B : ℕ} (hq : q < B) :
     (i * B + q) / B = i ∧ (i * B + q) % B = q :=
   ⟨by rw [Nat.add_comm, Nat.add_mul_div_right _ _ (Nat.zero_lt_of_lt hq),
         Nat.div_eq_of_lt hq, Nat.zero_add],
    by rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hq]⟩
+
 private lemma ite_T {α : Type*} {p : Prop} [Decidable p] {a b : α} (h : p) :
     (if p then a else b) = a := ite_eq_left_of_eq_true a b (eq_true h)
+
 private lemma ite_F {α : Type*} {p : Prop} [Decidable p] {a b : α} (h : ¬p) :
     (if p then a else b) = b := ite_eq_right_of_eq_false a b (eq_false h)
 
@@ -90,36 +95,43 @@ private lemma getElem?_flatMap_range {α : Type*} (N w : ℕ) (f : ℕ → List 
 
 /-- Number of constant-0 supply units `9 * m * (n + 1)`. -/
 def cubicUnits (n m : ℕ) : ℕ := 9 * m * (n + 1)
+
 /-- Unfolding of `cubicUnits`. -/
 lemma cubicUnits_def (n m : ℕ) : cubicUnits n m = 9 * m * (n + 1) := rfl
 
 /-- Total number of `z`-elements `54 * m * (n + 1) = 6 * cubicUnits n m`. -/
 def cubicK (n m : ℕ) : ℕ := 54 * m * (n + 1)
+
 /-- Unfolding of `cubicK`. -/
 lemma cubicK_def (n m : ℕ) : cubicK n m = 54 * m * (n + 1) := rfl
 
 /-- Base index of the constant-0 gadget universe block. -/
 def cubicSupBase (n m : ℕ) : ℕ := 78 * m + 54 * (n * m)
+
 /-- Unfolding of `cubicSupBase`. -/
 lemma cubicSupBase_def (n m : ℕ) : cubicSupBase n m = 78 * m + 54 * (n * m) := rfl
 
 /-- Total number of universe elements (and triples) in the Cubic X3C reduction gadget. -/
 def cubicNumElts (n m : ℕ) : ℕ := cubicSupBase n m + 9 * cubicUnits n m
+
 /-- Unfolding of `cubicNumElts`. -/
 lemma cubicNumElts_def (n m : ℕ) : cubicNumElts n m = cubicSupBase n m + 9 * cubicUnits n m := rfl
 
 /-- Triple-list offset of the variable-pair cycle block (`60 * m`). -/
 def offX (m : ℕ) : ℕ := 60 * m
+
 /-- Unfolding of `offX`. -/
 lemma offX_def (m : ℕ) : offX m = 60 * m := rfl
 
 /-- Triple-list offset of the constant-0 supply-unit block (`60 * m + 36 * (n * m)`). -/
 def offUnit (n m : ℕ) : ℕ := 60 * m + 36 * (n * m)
+
 /-- Unfolding of `offUnit`. -/
 lemma offUnit_def (n m : ℕ) : offUnit n m = 60 * m + 36 * (n * m) := rfl
 
 /-- Triple index for variable-cycle vertex `i`, copy slot `q`, polarity bit `b`. -/
 def xIdx (m i q b : ℕ) : ℕ := offX m + (2 * (i * (18 * m) + q) + b)
+
 /-- Unfolding of `xIdx`. -/
 lemma xIdx_def (m i q b : ℕ) : xIdx m i q b = offX m + (2 * (i * (18 * m) + q) + b) := rfl
 
@@ -134,93 +146,116 @@ lemma cubicBounds (n m : ℕ) :
 
 /-- Element index `T2(c, k)` in `[0, 18 * m)`. -/
 def clT2 (m c k : ℕ) : ℕ := c * (3 * m) + k
+
 /-- Unfolding of `clT2`. -/
 lemma clT2_def (m c k : ℕ) : clT2 m c k = c * (3 * m) + k := rfl
 
 /-- Element index `T3(c, j)` in `[18 * m, 24 * m)`. -/
 def clT3 (m c j : ℕ) : ℕ := 18 * m + c * m + j
+
 /-- Unfolding of `clT3`. -/
 lemma clT3_def (m c j : ℕ) : clT3 m c j = 18 * m + c * m + j := rfl
 
 /-- Element index `A(i, q)` in `[24 * m, 24 * m + 18 * n * m)`. -/
 def clA (m i q : ℕ) : ℕ := 24 * m + i * (18 * m) + q
+
 /-- Unfolding of `clA`. -/
 lemma clA_def (m i q : ℕ) : clA m i q = 24 * m + i * (18 * m) + q := rfl
 
 /-- Element index `B(i, q)` in `[24 * m + 18 * n * m, 24 * m + 36 * n * m)`. -/
 def clB (n m i q : ℕ) : ℕ := 24 * m + 18 * (n * m) + i * (18 * m) + q
+
 /-- Unfolding of `clB`. -/
 lemma clB_def (n m i q : ℕ) : clB n m i q = 24 * m + 18 * (n * m) + i * (18 * m) + q := rfl
 
 /-- Element index `UD(i, q)` in `[24 * m + 36 * n * m, 24 * m + 54 * n * m)`. -/
 def clUD (n m i q : ℕ) : ℕ := 24 * m + 36 * (n * m) + i * (18 * m) + q
+
 /-- Unfolding of `clUD`. -/
 lemma clUD_def (n m i q : ℕ) : clUD n m i q = 24 * m + 36 * (n * m) + i * (18 * m) + q := rfl
 
 /-- Element index `PBar(c, k)` in `[24 * m + 54 * n * m, 42 * m + 54 * n * m)`. -/
 def clPBar (n m c k : ℕ) : ℕ := 24 * m + 54 * (n * m) + c * (3 * m) + k
+
 /-- Unfolding of `clPBar`. -/
 lemma clPBar_def (n m c k : ℕ) : clPBar n m c k = 24 * m + 54 * (n * m) + c * (3 * m) + k := rfl
 
 /-- Element index `S1(c, k)` in `[42 * m + 54 * n * m, 60 * m + 54 * n * m)`. -/
 def clS1 (n m c k : ℕ) : ℕ := 42 * m + 54 * (n * m) + c * (3 * m) + k
+
 /-- Unfolding of `clS1`. -/
 lemma clS1_def (n m c k : ℕ) : clS1 n m c k = 42 * m + 54 * (n * m) + c * (3 * m) + k := rfl
 
 /-- Element index `S2(c, k)` in `[60 * m + 54 * n * m, 78 * m + 54 * n * m)`. -/
 def clS2 (n m c k : ℕ) : ℕ := 60 * m + 54 * (n * m) + c * (3 * m) + k
+
 /-- Unfolding of `clS2`. -/
 lemma clS2_def (n m c k : ℕ) : clS2 n m c k = 60 * m + 54 * (n * m) + c * (3 * m) + k := rfl
 
 /-- Upper bound `clT2 m c k < 18 * m`. -/
 lemma clT2_lt {m c k : ℕ} (hc : c < 6) (hk : k < 3 * m) : clT2 m c k < 18 * m := by
   have := mul_add_lt hc hk; unfold clT2; omega
+
 /-- Range of `clT3 m c j`. -/
 lemma clT3_range {m c j : ℕ} (hc : c < 6) (hj : j < m) :
     18 * m ≤ clT3 m c j ∧ clT3 m c j < 24 * m := by have := mul_add_lt hc hj; unfold clT3; omega
+
 /-- Range of `clA m i q`. -/
 lemma clA_range {n m i q : ℕ} (hi : i < n) (hq : q < 18 * m) :
     24 * m ≤ clA m i q ∧ clA m i q < 24 * m + 18 * (n * m) := by
   have := mul_add_lt hi hq; rw [Nat.mul_left_comm n 18 m] at this; unfold clA; omega
+
 /-- Range of `clB n m i q`. -/
 lemma clB_range {n m i q : ℕ} (hi : i < n) (hq : q < 18 * m) :
     24 * m + 18 * (n * m) ≤ clB n m i q ∧ clB n m i q < 24 * m + 36 * (n * m) := by
   have := mul_add_lt hi hq; rw [Nat.mul_left_comm n 18 m] at this; unfold clB; omega
+
 /-- Range of `clUD n m i q`. -/
 lemma clUD_range {n m i q : ℕ} (hi : i < n) (hq : q < 18 * m) :
     24 * m + 36 * (n * m) ≤ clUD n m i q ∧ clUD n m i q < 24 * m + 54 * (n * m) := by
   have := mul_add_lt hi hq; rw [Nat.mul_left_comm n 18 m] at this; unfold clUD; omega
+
 private lemma clPBar_range {n m c k : ℕ} (hc : c < 6) (hk : k < 3 * m) :
     24 * m + 54 * (n * m) ≤ clPBar n m c k ∧ clPBar n m c k < 42 * m + 54 * (n * m) := by
   have := mul_add_lt hc hk; unfold clPBar; omega
+
 private lemma clS1_range {n m c k : ℕ} (hc : c < 6) (hk : k < 3 * m) :
     42 * m + 54 * (n * m) ≤ clS1 n m c k ∧ clS1 n m c k < 60 * m + 54 * (n * m) := by
   have := mul_add_lt hc hk; unfold clS1; omega
+
 private lemma clS2_range {n m c k : ℕ} (hc : c < 6) (hk : k < 3 * m) :
     60 * m + 54 * (n * m) ≤ clS2 n m c k ∧ clS2 n m c k < cubicSupBase n m := by
   have := mul_add_lt hc hk; unfold clS2 cubicSupBase; omega
+
 private lemma clUD_lt_clUD {n m i q₁ q₂ : ℕ} (h : q₁ < q₂) : clUD n m i q₁ < clUD n m i q₂ := by
   unfold clUD; omega
 
 /-- Cyclic predecessor in `Fin (18 * m)`. -/
 def qPrev (m q : ℕ) : ℕ := if q = 0 then 18 * m - 1 else q - 1
+
 /-- Unfolding of `qPrev`. -/
 lemma qPrev_def (m q : ℕ) : qPrev m q = if q = 0 then 18 * m - 1 else q - 1 := rfl
+
 /-- Cyclic successor in `Fin (18 * m)`. -/
 def qNext (m q : ℕ) : ℕ := if q + 1 < 18 * m then q + 1 else 0
+
 /-- Unfolding of `qNext`. -/
 lemma qNext_def (m q : ℕ) : qNext m q = if q + 1 < 18 * m then q + 1 else 0 := rfl
 
 /-- Bound `qPrev m q < 18 * m`. -/
 lemma qPrev_lt {m q : ℕ} (hq : q < 18 * m) : qPrev m q < 18 * m := by
   unfold qPrev; split_ifs <;> omega
+
 /-- Bound `qNext m q < 18 * m`. -/
 lemma qNext_lt {m q : ℕ} (hm : 0 < m) : qNext m q < 18 * m := by unfold qNext; split_ifs <;> omega
+
 /-- Inverse identity `qPrev m (qNext m q) = q`. -/
 lemma qPrev_qNext {m q : ℕ} (hq : q < 18 * m) : qPrev m (qNext m q) = q := by
   by_cases h : q + 1 < 18 * m <;> [simp [qPrev, qNext, h]; (simp [qPrev, qNext, h]; omega)]
+
 /-- Non-equality `qPrev m q ≠ q`. -/
 lemma qPrev_ne {m q : ℕ} (hq : q < 18 * m) : qPrev m q ≠ q := by unfold qPrev; split_ifs <;> omega
+
 /-- Non-equality `qNext m q ≠ q`. -/
 lemma qNext_ne {m q : ℕ} (hq : q < 18 * m) : qNext m q ≠ q := by unfold qNext; split_ifs <;> omega
 
@@ -551,6 +586,7 @@ lemma getElem_unit {Φ : ThreeSATInstance} {s r : ℕ}
 
 /-- Triple index holding the forced-false supply copy of element `24 * m + p`. -/
 def supplyZOwner (n m p : ℕ) : ℕ := offUnit n m + (11 * (p / 6) + (5 + p % 6))
+
 /-- Unfolding of `supplyZOwner`. -/
 lemma supplyZOwner_def (n m p : ℕ) :
     supplyZOwner n m p = offUnit n m + (11 * (p / 6) + (5 + p % 6)) := rfl

@@ -43,23 +43,29 @@ def consCell {k : ℕ} {β₀ β₁ β₂ : K.RealizationCell (k + 1)} (α : K.R
     (hs : α.1.1 ⊆ β₀.1.1) (hu : (α.1, β₀.1) ∉ V) (hp : (α.1, β₁.1) ∈ V)
     (r : K.Trajectory V β₁ β₂) : K.Trajectory V β₀ β₂ :=
   cons α.1 hs (β₀.2.trans (congrArg (· + 1) α.2.symm)) hu hp r
+
 /-- Number of `V`-steps in a `V`-trajectory. -/
 def length {q} {β₀ β₁ : K.RealizationCell q} : K.Trajectory V β₀ β₁ → ℕ
   | .nil => 0 | .cons _ _ _ _ _ r => r.length + 1
+
 /-- Concatenation of compatible `V`-trajectories. -/
 def append {q} {β₀ β₁ β₂ : K.RealizationCell q} :
     K.Trajectory V β₀ β₁ → K.Trajectory V β₁ β₂ → K.Trajectory V β₀ β₂
   | .nil, Q => Q | .cons α hs hc hu hp r, Q => .cons α hs hc hu hp (r.append Q)
+
 /-- Ordered list of visited `q`-dimensional upper cells along `P`. -/
 def upperCells {q} {β₀ β₁ : K.RealizationCell q} :
     K.Trajectory V β₀ β₁ → List (K.RealizationCell q)
   | .nil => [β₀] | .cons _ _ _ _ _ r => β₀ :: r.upperCells
+
 /-- Ordered list of intermediate lower faces traversed by `P`. -/
 def lowerFaces {q} {β₀ β₁ : K.RealizationCell q} : K.Trajectory V β₀ β₁ → List (Face K)
   | .nil => [] | .cons α _ _ _ _ r => α :: r.lowerFaces
+
 /-- Ordered list of `V`-pairs `(α_i, γ_{i + 1})` traversed by `P`. -/
 def stepPairs {q} {β₀ β₁ : K.RealizationCell q} : K.Trajectory V β₀ β₁ → List K.FacePair
   | .nil => [] | .cons (β₁ := γ) α _ _ _ _ r => (α, γ.1) :: r.stepPairs
+
 /-- Ordered list of intermediate `k`-cells traversed by a `(k + 1)`-trajectory. -/
 def lowerCells {k} {β₀ β₁ : K.RealizationCell (k + 1)} :
     K.Trajectory V β₀ β₁ → List (K.RealizationCell k)
@@ -67,12 +73,14 @@ def lowerCells {k} {β₀ β₁ : K.RealizationCell (k + 1)} :
 section SameDim
 variable {q : ℕ} {β β₀ β₁ β₂ β₃ : K.RealizationCell q}
 @[simp] theorem length_nil : (nil : K.Trajectory V β β).length = 0 := rfl
+
 @[simp] theorem nil_append (Q : K.Trajectory V β₀ β₁) : nil.append Q = Q := rfl
 section ConsAPI
 variable (α : Face K) (hs : α.1 ⊆ β₀.1.1) (hc : β₀.1.1.card = α.1.card + 1)
   (hu : (α, β₀.1) ∉ V) (hp : (α, β₁.1) ∈ V)
 @[simp] theorem length_cons (r : K.Trajectory V β₁ β₂) :
     (cons α hs hc hu hp r).length = r.length + 1 := rfl
+
 @[simp] theorem cons_append (P : K.Trajectory V β₁ β₂) (Q : K.Trajectory V β₂ β₃) :
     (cons α hs hc hu hp P).append Q = cons α hs hc hu hp (P.append Q) := rfl
 end ConsAPI
@@ -82,57 +90,75 @@ private theorem stepPairs_inj {P₁ : K.Trajectory V β₀ β₁} {P₂ : K.Traj
   | cons _ _ _ _ _ _ ih => cases P₂ with | nil => simp [stepPairs] at h | cons =>
     obtain ⟨hh, ht⟩ := List.cons.inj h; obtain ⟨rfl, hγ⟩ := Prod.mk.inj hh
     cases Subtype.ext hγ; obtain ⟨hp, rfl⟩ := ih ht; cases eq_of_heq hp; exact ⟨.rfl, rfl⟩
+
 /-- A `V`-trajectory with fixed endpoints is uniquely determined by `stepPairs`. -/
 theorem ext_stepPairs {P₁ P₂ : K.Trajectory V β₀ β₁} (h : P₁.stepPairs = P₂.stepPairs) : P₁ = P₂ :=
   eq_of_heq (stepPairs_inj h).1
 variable (P : K.Trajectory V β₀ β₁) (Q : K.Trajectory V β₁ β₂) (R : K.Trajectory V β₂ β₃)
 @[simp] theorem append_nil : P.append nil = P := by
   induction P with | nil => rfl | cons _ _ _ _ _ _ ih => exact congrArg _ ih
+
 @[simp] theorem append_assoc : (P.append Q).append R = P.append (Q.append R) := by
   induction P with | nil => rfl | cons _ _ _ _ _ _ ih => exact congrArg _ (ih Q)
+
 @[simp] theorem length_append : (P.append Q).length = P.length + Q.length := by
   induction P <;> simp [*, Nat.add_right_comm]
+
 /-- Append a single `V`-step at the right endpoint of a `V`-trajectory. -/
 def snoc (α : Face K) (hs : α.1 ⊆ β₁.1.1) (hc : β₁.1.1.card = α.1.card + 1) (hu : (α, β₁.1) ∉ V)
     (hp : (α, β₂.1) ∈ V) : K.Trajectory V β₀ β₂ := P.append (cons α hs hc hu hp nil)
+
 @[simp] theorem length_snoc (α : Face K) (hs : α.1 ⊆ β₁.1.1) (hc : β₁.1.1.card = α.1.card + 1)
     (hu : (α, β₁.1) ∉ V) (hp : (α, β₂.1) ∈ V) :
     (P.snoc α hs hc hu hp).length = P.length + 1 := by simp [snoc]
+
 theorem upperCells_ne_nil : P.upperCells ≠ [] := by cases P <;> simp [upperCells]
+
 @[simp] theorem head_upperCells (h : P.upperCells ≠ [] := P.upperCells_ne_nil) :
     P.upperCells.head h = β₀ := by cases P <;> rfl
+
 @[simp] theorem getLast_upperCells (h : P.upperCells ≠ [] := P.upperCells_ne_nil) :
     P.upperCells.getLast h = β₁ := by induction P with
   | nil => rfl | cons _ _ _ _ _ r ih => exact (List.getLast_cons r.upperCells_ne_nil).trans (ih _)
+
 theorem mem_upperCells_of_left : β₀ ∈ P.upperCells := by cases P <;> simp [upperCells]
+
 theorem mem_upperCells_of_right : β₁ ∈ P.upperCells := by
   induction P with | nil => simp [upperCells] | cons _ _ _ _ _ _ ih => exact .tail _ ih
+
 theorem upperCells_append : (P.append Q).upperCells = P.upperCells ++ Q.upperCells.tail := by
   induction P with
   | nil => simpa [upperCells, head_upperCells Q Q.upperCells_ne_nil] using
       (List.cons_head_tail Q.upperCells_ne_nil).symm
   | cons _ _ _ _ _ _ ih => simp [upperCells, ih]
+
 @[simp] theorem length_upperCells : P.upperCells.length = P.length + 1 := by
   induction P <;> simp [upperCells, *]
+
 @[simp] theorem length_lowerFaces : P.lowerFaces.length = P.length := by
   induction P <;> simp [lowerFaces, *]
+
 @[simp] theorem lowerFaces_append : (P.append Q).lowerFaces = P.lowerFaces ++ Q.lowerFaces := by
   induction P <;> simp [lowerFaces, *]
+
 @[simp] theorem length_stepPairs : P.stepPairs.length = P.length := by
   induction P <;> simp [stepPairs, *]
 end SameDim
 private theorem zero_trivial {β₀ β₁ : K.RealizationCell 0} (P : K.Trajectory V β₀ β₁) :
     β₀ = β₁ ∧ P.length = 0 := by cases P with | nil => exact ⟨rfl, rfl⟩ | cons α =>
   exact absurd β₀.2 (by have := Finset.card_pos.mpr (K.isRelLowerSet_faces.prop_of_mem α.2); omega)
+
 /-- Every `0`-dimensional `V`-trajectory has equal endpoints. -/
 theorem eq_of_zero {β₀ β₁ : K.RealizationCell 0} (P : K.Trajectory V β₀ β₁) : β₀ = β₁ :=
   (zero_trivial P).1
+
 @[simp] theorem length_eq_zero_of_zero {β₀ β₁ : K.RealizationCell 0} (P : K.Trajectory V β₀ β₁) :
     P.length = 0 := (zero_trivial P).2
 variable {k : ℕ} {β₀ β₁ β₂ β₃ : K.RealizationCell (k + 1)} (α : K.RealizationCell k)
   (hs : α.1.1 ⊆ β₀.1.1) (hu : (α.1, β₀.1) ∉ V) (hp : (α.1, β₁.1) ∈ V)
 @[simp] theorem length_consCell (r : K.Trajectory V β₁ β₂) :
     (consCell α hs hu hp r).length = r.length + 1 := rfl
+
 @[simp] theorem consCell_append (P : K.Trajectory V β₁ β₂) (Q : K.Trajectory V β₂ β₃) :
     (consCell α hs hu hp P).append Q = consCell α hs hu hp (P.append Q) := rfl
 end Trajectory
@@ -153,30 +179,41 @@ variable {k : ℕ} {σ β : K.RealizationCell (k + 1)} {τ α : K.RealizationCel
 theorem ext_stepPairs {P₁ P₂ : K.StepTrajectory V σ τ} (h : P₁.init.stepPairs = P₂.init.stepPairs) :
     P₁ = P₂ := by rcases P₁ with ⟨_, _, _, _⟩; rcases P₂ with ⟨_, _, _, _⟩
                   obtain ⟨hp, rfl⟩ := Trajectory.stepPairs_inj h; cases eq_of_heq hp; rfl
+
 /-- Length-`0` codimension-one step `V`-trajectory for an unpaired subface `τ ⊆ σ`. -/
 def single (σ : K.RealizationCell (k + 1)) (τ : K.RealizationCell k) (hs : τ.1.1 ⊆ σ.1.1)
     (hu : (τ.1, σ.1) ∉ V) : K.StepTrajectory V σ τ := ⟨σ, .nil, hs, hu⟩
+
 theorem single_def (σ : K.RealizationCell (k + 1)) (τ : K.RealizationCell k) (hs : τ.1.1 ⊆ σ.1.1)
     (hu : (τ.1, σ.1) ∉ V) : single σ τ hs hu = ⟨σ, .nil, hs, hu⟩ := rfl
+
 @[simp] theorem lastUpper_single (hs : τ.1.1 ⊆ σ.1.1) (hu : (τ.1, σ.1) ∉ V) :
     (single σ τ hs hu).lastUpper = σ := rfl
+
 @[simp] theorem init_single (hs : τ.1.1 ⊆ σ.1.1) (hu : (τ.1, σ.1) ∉ V) :
     (single σ τ hs hu).init = .nil := rfl
+
 /-- Prepend one `(k + 1)`-dimensional `V`-step at the front of a `StepTrajectory`. -/
 def consCell (α : K.RealizationCell k) (hs : α.1.1 ⊆ σ.1.1) (hu : (α.1, σ.1) ∉ V)
     (hp : (α.1, β.1) ∈ V) (r : K.StepTrajectory V β τ) : K.StepTrajectory V σ τ :=
   ⟨r.lastUpper, .consCell α hs hu hp r.init, r.subset_last, r.unpaired_last⟩
+
 /-- Number of `V`-pairs traversed by a `StepTrajectory`. -/
 def length (P : K.StepTrajectory V σ τ) : ℕ := P.init.length
+
 @[simp] theorem length_single (hs : τ.1.1 ⊆ σ.1.1) (hu : (τ.1, σ.1) ∉ V) :
     (single σ τ hs hu).length = 0 := rfl
+
 @[simp] theorem length_consCell (α : K.RealizationCell k) (hs : α.1.1 ⊆ σ.1.1)
     (hu : (α.1, σ.1) ∉ V) (hp : (α.1, β.1) ∈ V) (r : K.StepTrajectory V β τ) :
     (consCell α hs hu hp r).length = r.length + 1 := rfl
+
 /-- Ordered list of `(k + 1)`-cells visited by `P`. -/
 def upperCells (P : K.StepTrajectory V σ τ) : List (K.RealizationCell (k + 1)) := P.init.upperCells
+
 /-- Ordered list `P.init.lowerFaces ++ [τ.1]` of lower faces visited by `P`. -/
 def lowerFaces (P : K.StepTrajectory V σ τ) : List (Face K) := P.init.lowerFaces ++ [τ.1]
+
 /-- Ordered list `P.init.lowerCells ++ [τ]` of `k`-cells visited by `P`. -/
 def lowerCells (P : K.StepTrajectory V σ τ) : List (K.RealizationCell k) := P.init.lowerCells ++ [τ]
 end StepTrajectory
@@ -184,10 +221,13 @@ end StepTrajectory
 def Trajectory.appendStep {k : ℕ} {σ β : K.RealizationCell (k + 1)} {τ : K.RealizationCell k}
     (P : K.Trajectory V σ β) (S : K.StepTrajectory V β τ) : K.StepTrajectory V σ τ :=
   ⟨S.lastUpper, P.append S.init, S.subset_last, S.unpaired_last⟩
+
 @[simp] theorem Trajectory.length_appendStep {k : ℕ} {σ β : K.RealizationCell (k + 1)}
     {τ : K.RealizationCell k} (P : K.Trajectory V σ β) (S : K.StepTrajectory V β τ) :
     (P.appendStep S).length = P.length + S.length := P.length_append S.init
+
 /-! ### 2. Co-`V`-trajectories and codimension-one step co-`V`-trajectories -/
+
 /-- Same-dimension Forman co-`V`-trajectory between `q`-dimensional realization cells of `K`. -/
 inductive CoTrajectory (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) {q : ℕ} :
     K.RealizationCell q → K.RealizationCell q → Type u
@@ -202,17 +242,21 @@ variable {q : ℕ}
 /-- Number of co-`V`-steps in a co-`V`-trajectory. -/
 def length {α₀ α₁} : K.CoTrajectory V (q := q) α₀ α₁ → ℕ
   | .nil => 0 | .cons _ _ _ _ r => r.length + 1
+
 /-- Concatenation of compatible co-`V`-trajectories. -/
 def append {α₀ α₁ α₂ : K.RealizationCell q} :
     K.CoTrajectory V α₀ α₁ → K.CoTrajectory V α₁ α₂ → K.CoTrajectory V α₀ α₂
   | .nil, Q => Q | .cons γ hs hu hp r, Q => .cons γ hs hu hp (r.append Q)
+
 /-- Ordered list of `q`-dimensional lower cells visited by `Q`. -/
 def lowerCells {α₀ α₁ : K.RealizationCell q} : K.CoTrajectory V α₀ α₁ → List (K.RealizationCell q)
   | .nil => [α₀] | .cons _ _ _ _ r => α₀ :: r.lowerCells
+
 /-- Ordered list of `(q + 1)`-dimensional upper cells traversed by `Q`. -/
 def upperCells {α₀ α₁ : K.RealizationCell q} :
     K.CoTrajectory V α₀ α₁ → List (K.RealizationCell (q + 1))
   | .nil => [] | .cons γ _ _ _ r => γ :: r.upperCells
+
 /-- Ordered list of `V`-pairs `(α_{i + 1}, γ_i)` traversed by `Q`. -/
 def stepPairs {α₀ α₁ : K.RealizationCell q} : K.CoTrajectory V α₀ α₁ → List K.FacePair
   | .nil => [] | .cons (α₁ := β) γ _ _ _ r => (β.1, γ.1) :: r.stepPairs
@@ -223,6 +267,7 @@ variable (γ : K.RealizationCell (q + 1)) (hs : α₀.1.1 ⊆ γ.1.1) (hu : (α�
   (hp : (α₁.1, γ.1) ∈ V)
 @[simp] theorem length_cons (r : K.CoTrajectory V α₁ α₂) :
     (cons γ hs hu hp r).length = r.length + 1 := rfl
+
 @[simp] theorem cons_append (P : K.CoTrajectory V α₁ α₂) (Q : K.CoTrajectory V α₂ α₃) :
     (cons γ hs hu hp P).append Q = cons γ hs hu hp (P.append Q) := rfl
 end ConsAPI
@@ -232,20 +277,25 @@ private theorem stepPairs_inj {Q₁ : K.CoTrajectory V α₀ α₁} {Q₂ : K.Co
   | cons _ _ _ _ _ ih => cases Q₂ with | nil => simp [stepPairs] at h | cons =>
     obtain ⟨hh, ht⟩ := List.cons.inj h; obtain ⟨hα, hγ⟩ := Prod.mk.inj hh; cases Subtype.ext hα
     cases Subtype.ext hγ; obtain ⟨hq, rfl⟩ := ih ht; cases eq_of_heq hq; exact ⟨.rfl, rfl⟩
+
 /-- A co-`V`-trajectory with fixed endpoints is uniquely determined by `stepPairs`. -/
 theorem ext_stepPairs {Q₁ Q₂ : K.CoTrajectory V α₀ α₁} (h : Q₁.stepPairs = Q₂.stepPairs) :
     Q₁ = Q₂ := eq_of_heq (stepPairs_inj h).1
 variable (P : K.CoTrajectory V α₀ α₁) (Q : K.CoTrajectory V α₁ α₂)
 @[simp] theorem length_append : (P.append Q).length = P.length + Q.length := by
   induction P <;> simp [append, *, Nat.add_right_comm]
+
 /-- Append a single co-`V`-step at the right endpoint of a co-`V`-trajectory. -/
 def snoc (γ : K.RealizationCell (q + 1)) (hs : α₁.1.1 ⊆ γ.1.1) (hu : (α₁.1, γ.1) ∉ V)
     (hp : (α₂.1, γ.1) ∈ V) : K.CoTrajectory V α₀ α₂ := P.append (cons γ hs hu hp nil)
+
 @[simp] theorem length_snoc (γ : K.RealizationCell (q + 1)) (hs : α₁.1.1 ⊆ γ.1.1)
     (hu : (α₁.1, γ.1) ∉ V) (hp : (α₂.1, γ.1) ∈ V) :
     (P.snoc γ hs hu hp).length = P.length + 1 := by simp [snoc]
+
 @[simp] theorem length_lowerCells : P.lowerCells.length = P.length + 1 := by
   induction P <;> simp [lowerCells, *]
+
 @[simp] theorem length_stepPairs : P.stepPairs.length = P.length := by
   induction P <;> simp [stepPairs, *]
 end CoTrajectory
@@ -267,6 +317,7 @@ theorem ext_stepPairs {Q₁ Q₂ : K.StepCoTrajectory V τ σ}
     (h : Q₁.init.stepPairs = Q₂.init.stepPairs) : Q₁ = Q₂ := by
   rcases Q₁ with ⟨_, _, _, _⟩; rcases Q₂ with ⟨_, _, _, _⟩
   obtain ⟨hq, rfl⟩ := CoTrajectory.stepPairs_inj h; cases eq_of_heq hq; rfl
+
 /-- Number of `V`-pairs traversed by a `StepCoTrajectory`. -/
 def length (Q : K.StepCoTrajectory V τ σ) : ℕ := Q.init.length
 end StepCoTrajectory
@@ -275,9 +326,11 @@ section Weights
 variable [LinearOrder ι]
 private theorem int_unit_mul {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
     a * b = 1 ∨ a * b = -1 := by rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> decide
+
 private theorem int_neg_unit_mul {a b c : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1)
     (hc : c = 1 ∨ c = -1) : -(a * b) * c = 1 ∨ -(a * b) * c = -1 := by
   rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;> decide
+
 private theorem ring_sq_eq_one {R : Type v} [Ring R] {z : ℤ} {w : R} (hw : (z : R) = w)
     (hz : z = 1 ∨ z = -1) : w * w = 1 := by
   rw [← hw, ← Int.cast_mul]; rcases hz with rfl | rfl <;> simp
@@ -288,6 +341,7 @@ def weight (R : Type v) [Ring R] {β₀ β₁ : K.RealizationCell (k + 1)} : K.T
   | .nil => 1 | .cons (β₀ := b₀) (β₁ := γ) α _ hc _ _ r =>
     let α' : K.RealizationCell k := ⟨α, Nat.succ.inj (hc.symm.trans b₀.2)⟩
     (-(b₀.incidence R α' * γ.incidence R α')) * r.weight R
+
 /-- Universal integral Forman weight `P.weight ℤ ∈ {-1, 0, 1}` of a `(k + 1)`-trajectory `P`. -/
 def intWeight {β₀ β₁ : K.RealizationCell (k + 1)} (P : K.Trajectory V β₀ β₁) : ℤ := P.weight ℤ
 variable {β β₀ β₁ β₂ : K.RealizationCell (k + 1)}
@@ -299,28 +353,35 @@ theorem intWeight_eq_one_or_neg_one (hV : K.IsDiscreteVectorField V) (P : K.Traj
       (b₁.intIncidence_eq_one_or_neg_one_of_subset (τ := α') (hV.subset_of_mem hp)) ih
 variable (R : Type v) [Ring R]
 @[simp] theorem weight_nil : (nil : K.Trajectory V β β).weight R = 1 := rfl
+
 @[simp] theorem weight_cons {β₀ β₁ β₂ : K.RealizationCell (k + 1)} (α : Face K)
     (hs : α.1 ⊆ β₀.1.1) (hc : β₀.1.1.card = α.1.card + 1) (hu : (α, β₀.1) ∉ V)
     (hp : (α, β₁.1) ∈ V) (r : K.Trajectory V β₁ β₂) :
     (cons α hs hc hu hp r).weight R =
       (-(β₀.incidence R ⟨α, Nat.succ.inj (hc.symm.trans β₀.2)⟩ *
         β₁.incidence R ⟨α, Nat.succ.inj (hc.symm.trans β₀.2)⟩)) * r.weight R := rfl
+
 @[simp] theorem weight_consCell (α : K.RealizationCell k) (hs : α.1.1 ⊆ β₀.1.1)
     (hu : (α.1, β₀.1) ∉ V) (hp : (α.1, β₁.1) ∈ V) (r : K.Trajectory V β₁ β₂) :
     (consCell α hs hu hp r).weight R = (-(β₀.incidence R α * β₁.incidence R α)) * r.weight R := rfl
+
 @[simp] theorem intCast_intWeight (P : K.Trajectory V β₀ β₁) : (P.intWeight : R) = P.weight R := by
   induction P with | nil => exact Int.cast_one | @cons b₀ _ _ α _ hc _ _ _ ih =>
     dsimp only [intWeight, weight] at *; simp only [Int.cast_mul, Int.cast_neg,
       ← RealizationCell.intIncidence_def, RealizationCell.intCast_intIncidence, ih]
+
 theorem commute_weight (P : K.Trajectory V β₀ β₁) (r : R) : Commute (P.weight R) r := by
   rw [← P.intCast_intWeight R]; exact Int.cast_commute P.intWeight r
+
 theorem weight_mul_self (hV : K.IsDiscreteVectorField V) (P : K.Trajectory V β₀ β₁) :
     P.weight R * P.weight R = 1 :=
   ring_sq_eq_one (P.intCast_intWeight R) (P.intWeight_eq_one_or_neg_one hV)
+
 @[simp] theorem weight_append (P : K.Trajectory V β₀ β₁) (Q : K.Trajectory V β₁ β₂) :
     (P.append Q).weight R = P.weight R * Q.weight R := by induction P with
   | nil => exact (one_mul _).symm | cons _ _ _ _ _ _ ih =>
     dsimp only [cons_append, weight]; rw [ih, mul_assoc]
+
 theorem weight_snoc (P : K.Trajectory V β₀ β₁) (α : Face K) (hs : α.1 ⊆ β₁.1.1)
     (hc : β₁.1.1.card = α.1.card + 1) (hu : (α, β₁.1) ∉ V) (hp : (α, β₂.1) ∈ V) :
     (P.snoc α hs hc hu hp).weight R =
@@ -333,11 +394,14 @@ variable {k : ℕ} {σ β : K.RealizationCell (k + 1)} {τ : K.RealizationCell k
 /-- Ring-valued Forman weight `P.init.weight R * ⟨P.lastUpper, τ⟩_R` of a `StepTrajectory`. -/
 def weight (R : Type v) [Ring R] (P : K.StepTrajectory V σ τ) : R :=
   P.init.weight R * P.lastUpper.incidence R τ
+
 /-- Definitional unfolding of `StepTrajectory.weight`. -/
 theorem weight_def (R : Type v) [Ring R] (P : K.StepTrajectory V σ τ) :
     P.weight R = P.init.weight R * P.lastUpper.incidence R τ := rfl
+
 /-- Universal integral Forman weight `P.weight ℤ ∈ {-1, 0, 1}` of a `StepTrajectory`. -/
 def intWeight (P : K.StepTrajectory V σ τ) : ℤ := P.weight ℤ
+
 theorem intWeight_eq_one_or_neg_one (hV : K.IsDiscreteVectorField V) (P : K.StepTrajectory V σ τ) :
     P.intWeight = 1 ∨ P.intWeight = -1 := int_unit_mul (P.init.intWeight_eq_one_or_neg_one hV)
   (P.lastUpper.intIncidence_eq_one_or_neg_one_of_subset P.subset_last)
@@ -347,13 +411,17 @@ variable (R : Type v) [Ring R]
   dsimp only [intWeight, weight]; rw [Int.cast_mul, ← Trajectory.intWeight,
     Trajectory.intCast_intWeight, ← RealizationCell.intIncidence_def,
     RealizationCell.intCast_intIncidence]
+
 theorem commute_weight (P : K.StepTrajectory V σ τ) (r : R) : Commute (P.weight R) r := by
   rw [← P.intCast_intWeight R]; exact Int.cast_commute P.intWeight r
+
 theorem weight_mul_self (hV : K.IsDiscreteVectorField V) (P : K.StepTrajectory V σ τ) :
     P.weight R * P.weight R = 1 :=
   ring_sq_eq_one (P.intCast_intWeight R) (P.intWeight_eq_one_or_neg_one hV)
+
 @[simp] theorem weight_single (hs : τ.1.1 ⊆ σ.1.1) (hu : (τ.1, σ.1) ∉ V) :
     (single σ τ hs hu).weight R = σ.incidence R τ := one_mul _
+
 @[simp] theorem weight_consCell (α : K.RealizationCell k) (hs : α.1.1 ⊆ σ.1.1)
     (hu : (α.1, σ.1) ∉ V) (hp : (α.1, β.1) ∈ V) (r : K.StepTrajectory V β τ) :
     (consCell α hs hu hp r).weight R = (-(σ.incidence R α * β.incidence R α)) * r.weight R :=
@@ -369,6 +437,7 @@ variable {q : ℕ}
 def weight (R : Type v) [Ring R] {α₀ α₁ : K.RealizationCell q} : K.CoTrajectory V α₀ α₁ → R
   | .nil => 1 | .cons (α₀ := a₀) (α₁ := β) γ _ _ _ r =>
     (-(γ.incidence R a₀ * γ.incidence R β)) * r.weight R
+
 /-- Universal integral Forman weight `Q.weight ℤ ∈ {-1, 0, 1}` of a co-`V`-trajectory `Q`. -/
 def intWeight {α₀ α₁ : K.RealizationCell q} (Q : K.CoTrajectory V α₀ α₁) : ℤ := Q.weight ℤ
 variable {α α₀ α₁ α₂ : K.RealizationCell q}
@@ -379,23 +448,29 @@ theorem intWeight_eq_one_or_neg_one (hV : K.IsDiscreteVectorField V) (Q : K.CoTr
       (γ.intIncidence_eq_one_or_neg_one_of_subset (hV.subset_of_mem hp)) ih
 variable (R : Type v) [Ring R]
 @[simp] theorem weight_nil : (nil : K.CoTrajectory V α α).weight R = 1 := rfl
+
 @[simp] theorem weight_cons (γ : K.RealizationCell (q + 1)) (hs : α₀.1.1 ⊆ γ.1.1)
     (hu : (α₀.1, γ.1) ∉ V) (hp : (α₁.1, γ.1) ∈ V) (r : K.CoTrajectory V α₁ α₂) :
     (cons γ hs hu hp r).weight R = (-(γ.incidence R α₀ * γ.incidence R α₁)) * r.weight R := rfl
+
 @[simp] theorem intCast_intWeight (Q : K.CoTrajectory V α₀ α₁) :
     (Q.intWeight : R) = Q.weight R := by induction Q with
   | nil => exact Int.cast_one | @cons _ _ _ _ _ _ _ _ ih =>
     dsimp only [intWeight, weight] at *; simp only [Int.cast_mul, Int.cast_neg,
       ← RealizationCell.intIncidence_def, RealizationCell.intCast_intIncidence, ih]
+
 theorem commute_weight (Q : K.CoTrajectory V α₀ α₁) (r : R) : Commute (Q.weight R) r := by
   rw [← Q.intCast_intWeight R]; exact Int.cast_commute Q.intWeight r
+
 theorem weight_mul_self (hV : K.IsDiscreteVectorField V) (Q : K.CoTrajectory V α₀ α₁) :
     Q.weight R * Q.weight R = 1 :=
   ring_sq_eq_one (Q.intCast_intWeight R) (Q.intWeight_eq_one_or_neg_one hV)
+
 @[simp] theorem weight_append (P : K.CoTrajectory V α₀ α₁) (Q : K.CoTrajectory V α₁ α₂) :
     (P.append Q).weight R = P.weight R * Q.weight R := by induction P with
   | nil => exact (one_mul _).symm | cons _ _ _ _ _ ih =>
     rw [cons_append, weight_cons, ih, weight_cons, mul_assoc]
+
 @[simp] theorem weight_snoc (Q : K.CoTrajectory V α₀ α₁) (γ : K.RealizationCell (q + 1))
     (hs : α₁.1.1 ⊆ γ.1.1) (hu : (α₁.1, γ.1) ∉ V) (hp : (α₂.1, γ.1) ∈ V) :
     (Q.snoc γ hs hu hp).weight R = Q.weight R * (-(γ.incidence R α₁ * γ.incidence R α₂)) := by
@@ -406,8 +481,10 @@ variable {k : ℕ} {τ : K.RealizationCell k} {σ : K.RealizationCell (k + 1)}
 /-- Ring-valued Forman weight `Q.init.weight R * ⟨σ, Q.lastLower⟩_R` of a `StepCoTrajectory`. -/
 def weight (R : Type v) [Ring R] (Q : K.StepCoTrajectory V τ σ) : R :=
   Q.init.weight R * σ.incidence R Q.lastLower
+
 /-- Universal integral Forman weight `Q.weight ℤ ∈ {-1, 0, 1}` of a `StepCoTrajectory`. -/
 def intWeight (Q : K.StepCoTrajectory V τ σ) : ℤ := Q.weight ℤ
+
 theorem intWeight_eq_one_or_neg_one (hV : K.IsDiscreteVectorField V)
     (Q : K.StepCoTrajectory V τ σ) : Q.intWeight = 1 ∨ Q.intWeight = -1 := int_unit_mul
   (Q.init.intWeight_eq_one_or_neg_one hV) (σ.intIncidence_eq_one_or_neg_one_of_subset Q.subset_last)
@@ -416,8 +493,10 @@ variable (R : Type v) [Ring R]
     (Q.intWeight : R) = Q.weight R := by dsimp only [intWeight, weight]; rw [Int.cast_mul,
   ← CoTrajectory.intWeight, CoTrajectory.intCast_intWeight, ← RealizationCell.intIncidence_def,
   RealizationCell.intCast_intIncidence]
+
 theorem commute_weight (Q : K.StepCoTrajectory V τ σ) (r : R) : Commute (Q.weight R) r := by
   rw [← Q.intCast_intWeight R]; exact Int.cast_commute Q.intWeight r
+
 theorem weight_mul_self (hV : K.IsDiscreteVectorField V) (Q : K.StepCoTrajectory V τ σ) :
     Q.weight R * Q.weight R = 1 :=
   ring_sq_eq_one (Q.intCast_intWeight R) (Q.intWeight_eq_one_or_neg_one hV)
@@ -429,20 +508,24 @@ def Trajectory.revStep {k : ℕ} {τ : K.RealizationCell k} {σ β : K.Realizati
   | .nil, hs, hu => ⟨τ, .nil, hs, hu⟩ | .cons (β₁ := β₁) α hs₀ hc₀ hu₀ hp₀ r, hs, hu =>
     let Q := r.revStep hs hu; let α' : K.RealizationCell k := ⟨α, Nat.succ.inj (hc₀.symm.trans σ.2)⟩
     ⟨α', Q.init.snoc (α₂ := α') β₁ Q.subset_last Q.unpaired_last hp₀, hs₀, hu₀⟩
+
 /-- Reverse a `k`-co-trajectory `Q` with `α ⊆ σ` unpaired into `K.StepTrajectory V σ τ`. -/
 def CoTrajectory.revStep {k : ℕ} {σ : K.RealizationCell (k + 1)} {τ α : K.RealizationCell k} :
     K.CoTrajectory V τ α → α.1.1 ⊆ σ.1.1 → (α.1, σ.1) ∉ V → K.StepTrajectory V σ τ
   | .nil, hs, hu => .single σ τ hs hu | .cons (α₁ := α₁) γ hs₀ hu₀ hp₀ r, hs, hu =>
     let P := r.revStep hs hu; ⟨γ, P.init.snoc α₁.1 P.subset_last
       (P.lastUpper.2.trans (congrArg (· + 1) α₁.2.symm)) P.unpaired_last hp₀, hs₀, hu₀⟩
+
 private def stepCoCons {k : ℕ} {τ α : K.RealizationCell k} {σ γ : K.RealizationCell (k + 1)}
     (hs : τ.1.1 ⊆ γ.1.1) (hu : (τ.1, γ.1) ∉ V) (hp : (α.1, γ.1) ∈ V)
     (Q : K.StepCoTrajectory V α σ) : K.StepCoTrajectory V τ σ :=
   ⟨Q.lastLower, .cons γ hs hu hp Q.init, Q.subset_last, Q.unpaired_last⟩
+
 private def stepSnoc {k : ℕ} {σ γ : K.RealizationCell (k + 1)} {α τ : K.RealizationCell k}
     (hp : (α.1, γ.1) ∈ V) (hs : τ.1.1 ⊆ γ.1.1) (hu : (τ.1, γ.1) ∉ V)
     (P : K.StepTrajectory V σ α) : K.StepTrajectory V σ τ := ⟨γ, P.init.snoc α.1 P.subset_last
   (P.lastUpper.2.trans (congrArg (· + 1) α.2.symm)) P.unpaired_last hp, hs, hu⟩
+
 private theorem revStep_snoc {k : ℕ} {σ β γ : K.RealizationCell (k + 1)}
     {α₁ τ : K.RealizationCell k} (P : K.Trajectory V σ β) (hs₁ : α₁.1.1 ⊆ β.1.1)
     (hc₁ : β.1.1.card = α₁.1.1.card + 1) (hu₁ : (α₁.1, β.1) ∉ V) (hp₀ : (α₁.1, γ.1) ∈ V)
@@ -451,6 +534,7 @@ private theorem revStep_snoc {k : ℕ} {σ β γ : K.RealizationCell (k + 1)}
   | nil => rfl | cons α₀ s₀ c₀ u₀ hp' r ih =>
     change ((Trajectory.cons α₀ s₀ c₀ u₀ hp' (r.snoc α₁.1 hs₁ hc₁ hu₁ hp₀)).revStep hs₀ hu₀) = _
     dsimp only [Trajectory.revStep]; rw [ih hs₁ hc₁ hu₁]; rfl
+
 private theorem revCoStep_snoc {k : ℕ} {σ γ : K.RealizationCell (k + 1)}
     {τ α₁ α₂ : K.RealizationCell k} (Q : K.CoTrajectory V τ α₁) (hs₁ : α₁.1.1 ⊆ γ.1.1)
     (hu₁ : (α₁.1, γ.1) ∉ V) (hp₀ : (α₂.1, γ.1) ∈ V) (hs₀ : α₂.1.1 ⊆ σ.1.1) (hu₀ : (α₂.1, σ.1) ∉ V) :
@@ -459,6 +543,7 @@ private theorem revCoStep_snoc {k : ℕ} {σ γ : K.RealizationCell (k + 1)}
   | nil => rfl | cons γ₀ s₀ u₀ hp' r ih =>
     change stepSnoc hp' s₀ u₀ ((r.snoc γ hs₁ hu₁ hp₀).revStep hs₀ hu₀) = _
     rw [ih hs₁ hu₁]; rfl
+
 /-- Canonical reversal bijection between `K.StepTrajectory V σ τ` and `K.StepCoTrajectory V τ σ`. -/
 def stepTrajectoryRevEquiv (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) {k : ℕ}
     (σ : K.RealizationCell (k + 1)) (τ : K.RealizationCell k) :
@@ -472,6 +557,7 @@ def stepTrajectoryRevEquiv (K : AbstractSimplicialComplex ι) (V : Set K.FacePai
     | nil => rfl | cons _ s₀ u₀ hp' r ih =>
       change ((stepSnoc hp' s₀ u₀ (r.revStep hs hu)).init.revStep s₀ u₀) = _
       dsimp only [stepSnoc]; rw [revStep_snoc]; exact congrArg (stepCoCons s₀ u₀ hp') (ih hs hu)
+
 @[simp] theorem length_stepTrajectoryRevEquiv (K : AbstractSimplicialComplex ι)
     (V : Set K.FacePair) {k : ℕ} (σ : K.RealizationCell (k + 1)) (τ : K.RealizationCell k)
     (P : K.StepTrajectory V σ τ) : (K.stepTrajectoryRevEquiv V σ τ P).length = P.length := by
@@ -479,6 +565,7 @@ def stepTrajectoryRevEquiv (K : AbstractSimplicialComplex ι) (V : Set K.FacePai
     dsimp only [stepTrajectoryRevEquiv, Equiv.coe_fn_mk, Trajectory.revStep,
       StepCoTrajectory.length, StepTrajectory.length, Trajectory.length_cons]
     rw [CoTrajectory.length_snoc]; exact congrArg (· + 1) (ih hs hu)
+
 /-- Step-trajectory reversal preserves `R`-valued Forman weights over every unital ring `R`. -/
 @[simp] theorem weight_stepTrajectoryRevEquiv [LinearOrder ι]
     (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) (R : Type v) [Ring R] {k : ℕ}
@@ -494,7 +581,9 @@ def stepTrajectoryRevEquiv (K : AbstractSimplicialComplex ι) (V : Set K.FacePai
       StepCoTrajectory.intWeight, StepCoTrajectory.weight, StepTrajectory.intWeight,
       StepTrajectory.weight, Trajectory.weight]
     rw [CoTrajectory.weight_snoc]; linear_combination -(σ.incidence ℤ α' * β₁.incidence ℤ α') * hQ
+
 /-! ### 4. Closed-trajectory duality, gradient vector fields, acyclicity, and finiteness -/
+
 /-- Cyclic shift-reversal duality between nontrivial closed trajectories and co-trajectories. -/
 theorem exists_nontrivialClosed_trajectory_iff_coTrajectory
     (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) :
@@ -510,14 +599,18 @@ theorem exists_nontrivialClosed_trajectory_iff_coTrajectory
     let Ps := (K.stepTrajectoryRevEquiv V γ α₁).symm ⟨α, r, hs, hu⟩
     exact ⟨k + 1, γ, Ps.init.snoc α₁.1 Ps.subset_last
       (Ps.lastUpper.2.trans (congrArg (· + 1) α₁.2.symm)) Ps.unpaired_last hp, by simp⟩
+
 /-- Forman gradient discrete vector field on `K`: a discrete vector field without closed loops. -/
 def IsGradientVectorField (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) : Prop :=
   K.IsDiscreteVectorField V ∧ ∀ {q} (β : K.RealizationCell q) (P : K.Trajectory V β β), P.length = 0
+
 theorem isGradientVectorField_def (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) :
     K.IsGradientVectorField V ↔ K.IsDiscreteVectorField V ∧
       ∀ {q} (β : K.RealizationCell q) (P : K.Trajectory V β β), P.length = 0 := Iff.rfl
+
 @[simp] theorem isGradientVectorField_iff : K.IsGradientVectorField V ↔ K.IsDiscreteVectorField V ∧
     ∀ {q} (β : K.RealizationCell q) (P : K.Trajectory V β β), P.length = 0 := Iff.rfl
+
 /-- Co-trajectory characterization of `IsGradientVectorField`. -/
 theorem isGradientVectorField_iff_coTrajectory :
     K.IsGradientVectorField V ↔ K.IsDiscreteVectorField V ∧
@@ -527,16 +620,19 @@ theorem isGradientVectorField_iff_coTrajectory :
       ⟨q, α, Q, Nat.pos_of_ne_zero hne⟩; exact hp.ne' (h β P)
   · obtain ⟨_, α, Q, hp⟩ := (K.exists_nontrivialClosed_trajectory_iff_coTrajectory V).mp
       ⟨q, β, P, Nat.pos_of_ne_zero hne⟩; exact hp.ne' (h α Q)
+
 /-- The empty discrete vector field is a gradient discrete vector field on `K`. -/
 theorem isGradientVectorField_empty (K : AbstractSimplicialComplex ι) :
     K.IsGradientVectorField ∅ := ⟨K.isDiscreteVectorField_empty, fun _ P ↦ by
   cases P with | nil => rfl | cons _ _ _ _ hp => exact False.elim hp⟩
+
 private def mapSubsetAux {V' : Set K.FacePair} (hV : K.IsDiscreteVectorField V) (hsV : V' ⊆ V)
     {q} {β₀ β₁ : K.RealizationCell q} :
     (P : K.Trajectory V' β₀ β₁) → {Q : K.Trajectory V β₀ β₁ // Q.length = P.length}
   | .nil => ⟨.nil, rfl⟩ | .cons α hs hc hu' hp' r => let ⟨R, hR⟩ := mapSubsetAux hV hsV r
     ⟨.cons α hs hc (fun hb ↦ hu' (by simpa [hV.eq_of_mem_left hb (hsV hp')] using hp'))
       (hsV hp') R, congrArg (· + 1) hR⟩
+
 /-- Every subset of a gradient discrete vector field is a gradient discrete vector field. -/
 theorem IsGradientVectorField.mono {V' : Set K.FacePair} (hV : K.IsGradientVectorField V)
     (hsub : V' ⊆ V) : K.IsGradientVectorField V' :=
@@ -546,21 +642,28 @@ variable {q : ℕ} {β β₀ β₁ : K.RealizationCell q}
 private theorem uzero (P : K.Trajectory V β₀ β₁) (h : ∀ x, (x, β₁.1) ∉ V) :
     β₀ = β₁ ∧ P.length = 0 := by induction P with
   | nil => exact ⟨rfl, rfl⟩ | cons x _ _ _ hp _ ih => obtain ⟨rfl, _⟩ := ih h; exact absurd hp (h x)
+
 private theorem unil (P : K.Trajectory V β β) (h : ∀ x, (x, β.1) ∉ V) : P = .nil :=
   ext_stepPairs (List.length_eq_zero_iff.mp (P.length_stepPairs.trans (P.uzero h).2))
+
 theorem eq_of_isCritical_right (P : K.Trajectory V β₀ β₁) (hc : K.IsFieldCritical V β₁.1) : β₀ =
     β₁ :=
   (P.uzero hc.2).1
+
 theorem length_eq_zero_of_isCritical_right (P : K.Trajectory V β₀ β₁)
     (hc : K.IsFieldCritical V β₁.1) :
     P.length = 0 := (P.uzero hc.2).2
+
 theorem subsingleton_of_isCritical_right (hc : K.IsFieldCritical V β.1) :
     Subsingleton (K.Trajectory V β β) := ⟨fun P₁ P₂ ↦ (P₁.unil hc.2).trans (P₂.unil hc.2).symm⟩
+
 theorem isEmpty_of_isCritical_right (hne : β₀ ≠ β₁) (hc : K.IsFieldCritical V β₁.1) :
     IsEmpty (K.Trajectory V β₀ β₁) := ⟨fun P ↦ hne (P.eq_of_isCritical_right hc)⟩
+
 theorem eq_of_mem_left_right (hV : K.IsDiscreteVectorField V) {γ : Face K}
     (P : K.Trajectory V β₀ β₁) (hm : (β₁.1, γ) ∈ V) : β₀ = β₁ :=
   (P.uzero fun _ ↦ hV.not_mem_right_of_mem_left hm).1
+
 theorem length_eq_zero_of_mem_left_right (hV : K.IsDiscreteVectorField V) {γ : Face K}
     (P : K.Trajectory V β₀ β₁) (hm : (β₁.1, γ) ∈ V) : P.length = 0 :=
   (P.uzero fun _ ↦ hV.not_mem_right_of_mem_left hm).2
@@ -570,21 +673,28 @@ variable {q : ℕ} {β β₀ β₁ : K.RealizationCell q}
 private theorem uzero {α₀ α₁ : K.RealizationCell q} (Q : K.CoTrajectory V α₀ α₁)
     (h : ∀ y, (α₁.1, y) ∉ V) : α₀ = α₁ ∧ Q.length = 0 := by induction Q with
   | nil => exact ⟨rfl, rfl⟩ | cons γ _ _ hp _ ih => obtain ⟨rfl, _⟩ := ih h; exact absurd hp (h γ.1)
+
 private theorem unil (Q : K.CoTrajectory V β β) (h : ∀ y, (β.1, y) ∉ V) : Q = .nil :=
   ext_stepPairs (List.length_eq_zero_iff.mp (Q.length_stepPairs.trans (Q.uzero h).2))
+
 theorem eq_of_isCritical_right (Q : K.CoTrajectory V β₀ β₁) (hc : K.IsFieldCritical V β₁.1) : β₀ =
     β₁ :=
   (Q.uzero hc.1).1
+
 theorem length_eq_zero_of_isCritical_right (Q : K.CoTrajectory V β₀ β₁)
     (hc : K.IsFieldCritical V β₁.1) :
     Q.length = 0 := (Q.uzero hc.1).2
+
 theorem subsingleton_of_isCritical_right (hc : K.IsFieldCritical V β.1) :
     Subsingleton (K.CoTrajectory V β β) := ⟨fun Q₁ Q₂ ↦ (Q₁.unil hc.1).trans (Q₂.unil hc.1).symm⟩
+
 theorem isEmpty_of_isCritical_right (hne : β₀ ≠ β₁) (hc : K.IsFieldCritical V β₁.1) :
     IsEmpty (K.CoTrajectory V β₀ β₁) := ⟨fun Q ↦ hne (Q.eq_of_isCritical_right hc)⟩
+
 theorem eq_of_mem_right_right (hV : K.IsDiscreteVectorField V) {δ : Face K}
     (Q : K.CoTrajectory V β₀ β₁) (hm : (δ, β₁.1) ∈ V) : β₀ = β₁ :=
   (Q.uzero fun _ ↦ hV.not_mem_left_of_mem_right hm).1
+
 theorem length_eq_zero_of_mem_right_right (hV : K.IsDiscreteVectorField V) {δ : Face K}
     (Q : K.CoTrajectory V β₀ β₁) (hm : (δ, β₁.1) ∈ V) : Q.length = 0 :=
   (Q.uzero fun _ ↦ hV.not_mem_left_of_mem_right hm).2
@@ -597,23 +707,27 @@ private theorem exists_prefix_of_mem_upperCells {γ : K.RealizationCell q}
   induction P with | nil => exact List.mem_singleton.mp h ▸ ⟨.nil⟩ | cons x hs hc hu hp _ ih =>
     rcases List.mem_cons.mp h with rfl | hm; · exact ⟨.nil⟩
     obtain ⟨R⟩ := ih hm; exact ⟨.cons x hs hc hu hp R⟩
+
 private theorem exists_upperCell_tail_of_mem_lowerFaces {x : Face K}
     (P : K.Trajectory V β₀ β₁) (hx : x ∈ P.lowerFaces) :
     ∃ γ ∈ P.upperCells.tail, (x, γ.1) ∈ V ∧ Nonempty (K.Trajectory V γ β₁) := by induction P with
   | nil => simp [Trajectory.lowerFaces] at hx | @cons _ γ _ _ _ _ _ hp r ih =>
     rcases List.mem_cons.mp hx with rfl | hm; · exact ⟨γ, r.mem_upperCells_of_left, hp, ⟨r⟩⟩
     obtain ⟨δ, hδ, hpδ, hR⟩ := ih hm; exact ⟨δ, List.mem_of_mem_tail hδ, hpδ, hR⟩
+
 private theorem exists_prefix_of_mem_lowerCells {δ : K.RealizationCell q}
     (Q : K.CoTrajectory V β₀ β₁) (h : δ ∈ Q.lowerCells) : Nonempty (K.CoTrajectory V β₀ δ) := by
   induction Q with | nil => exact List.mem_singleton.mp h ▸ ⟨.nil⟩ | cons γ hs hu hp _ ih =>
     rcases List.mem_cons.mp h with rfl | hm; · exact ⟨.nil⟩
     obtain ⟨R⟩ := ih hm; exact ⟨.cons γ hs hu hp R⟩
+
 /-- Visited upper cells of any `V`-trajectory along a gradient vector field are `Nodup`. -/
 theorem nodup_upperCells (hV : K.IsGradientVectorField V) (P : K.Trajectory V β₀ β₁) :
     P.upperCells.Nodup := by induction P with
   | nil => exact List.nodup_singleton _ | cons x hs hc hu hp r ih =>
     refine List.nodup_cons.mpr ⟨fun hm ↦ ?_, ih⟩; obtain ⟨R⟩ := exists_prefix_of_mem_upperCells r hm
     have hz := hV.2 _ (.cons x hs hc hu hp R); simp at hz
+
 /-- Traversed lower faces of any `V`-trajectory along a gradient vector field are `Nodup`. -/
 theorem nodup_lowerFaces (hV : K.IsGradientVectorField V) (P : K.Trajectory V β₀ β₁) :
     P.lowerFaces.Nodup := by induction P with
@@ -623,6 +737,7 @@ theorem nodup_lowerFaces (hV : K.IsGradientVectorField V) (P : K.Trajectory V β
     have hn := hV.nodup_upperCells r
     rw [← List.cons_head_tail r.upperCells_ne_nil, Trajectory.head_upperCells] at hn
     exact (List.nodup_cons.mp hn).1 (Subtype.ext (hV.1.eq_of_mem_left hp hpδ) ▸ hδ)
+
 /-- Visited lower cells of any co-`V`-trajectory along a gradient vector field are `Nodup`. -/
 theorem nodup_lowerCells_coTrajectory (hV : K.IsGradientVectorField V)
     (Q : K.CoTrajectory V β₀ β₁) : Q.lowerCells.Nodup := by
@@ -631,12 +746,14 @@ theorem nodup_lowerCells_coTrajectory (hV : K.IsGradientVectorField V)
   induction Q with | nil => exact List.nodup_singleton _ | cons γ hs hu hp r ih =>
     refine List.nodup_cons.mpr ⟨fun hm ↦ ?_, ih⟩; obtain ⟨R⟩ := exists_prefix_of_mem_lowerCells r hm
     have hz := hco _ (.cons γ hs hu hp R); simp at hz
+
 /-- Every `V`-trajectory along a gradient vector field has length `< |C_q(K)|`. -/
 theorem length_lt_card (hV : K.IsGradientVectorField V) (P : K.Trajectory V β₀ β₁)
     [Fintype (K.RealizationCell q)] : P.length < Fintype.card (K.RealizationCell q) := by
   classical
   have hle := Finset.card_le_univ P.upperCells.toFinset
   rw [List.toFinset_card_of_nodup (hV.nodup_upperCells P), P.length_upperCells] at hle; omega
+
 /-- Every co-`V`-trajectory along a gradient vector field has length `< |C_q(K)|`. -/
 theorem length_coTrajectory_lt_card (hV : K.IsGradientVectorField V) (Q : K.CoTrajectory V β₀ β₁)
     [Fintype (K.RealizationCell q)] : Q.length < Fintype.card (K.RealizationCell q) := by
@@ -662,23 +779,27 @@ private theorem finite_of_stepPairs {X C : Type u} [Finite C] (f : X → List K.
     (fun x (i : Fin (Fintype.card C)) ↦ (f x)[i.1]?) fun x y h ↦ hf <| List.ext_getElem? fun n ↦
       if hn : n < Fintype.card C then congrFun h ⟨n, hn⟩ else (List.getElem?_eq_none
         (by have := hb x; omega)).trans (List.getElem?_eq_none (by have := hb y; omega)).symm
+
 /-- Finiteness of `K.Trajectory V β₀ β₁` on a `Finite` vertex type for gradient `V`. -/
 theorem finite_trajectory (hV : K.IsGradientVectorField V) {q : ℕ} (β₀ β₁ : K.RealizationCell q) :
     Finite (K.Trajectory V β₀ β₁) :=
   finite_of_stepPairs (C := K.RealizationCell q) Trajectory.stepPairs
     (fun _ _ ↦ Trajectory.ext_stepPairs) fun P ↦ P.length_stepPairs.trans_lt (hV.length_lt_card P)
+
 /-- Finiteness of `K.StepTrajectory V σ τ` on a `Finite` vertex type for gradient `V`. -/
 theorem finite_stepTrajectory (hV : K.IsGradientVectorField V) {k : ℕ}
     (σ : K.RealizationCell (k + 1)) (τ : K.RealizationCell k) : Finite (K.StepTrajectory V σ τ) :=
   finite_of_stepPairs (C := K.RealizationCell (k + 1)) (fun P ↦ P.init.stepPairs)
     (fun _ _ ↦ StepTrajectory.ext_stepPairs)
     fun P ↦ P.init.length_stepPairs.trans_lt (hV.length_lt_card P.init)
+
 /-- Finiteness of `K.CoTrajectory V α₀ α₁` on a `Finite` vertex type for gradient `V`. -/
 theorem finite_coTrajectory (hV : K.IsGradientVectorField V) {q : ℕ} (α₀ α₁ : K.RealizationCell q) :
     Finite (K.CoTrajectory V α₀ α₁) :=
   finite_of_stepPairs (C := K.RealizationCell q) CoTrajectory.stepPairs
     (fun _ _ ↦ CoTrajectory.ext_stepPairs)
     fun Q ↦ Q.length_stepPairs.trans_lt (hV.length_coTrajectory_lt_card Q)
+
 /-- Finiteness of `K.StepCoTrajectory V τ σ` on a `Finite` vertex type for gradient `V`. -/
 theorem finite_stepCoTrajectory (hV : K.IsGradientVectorField V) {k : ℕ} (τ : K.RealizationCell k)
     (σ : K.RealizationCell (k + 1)) : Finite (K.StepCoTrajectory V τ σ) :=
@@ -688,9 +809,12 @@ end General
 /-! ### 5. Positive and negative `Fin 3` gradient vector field witnesses -/
 section FinThreeWitnesses
 private abbrev K3 : AbstractSimplicialComplex (Fin 3) := ⊤
+
 private def f3 (s : Finset (Fin 3)) (hs : s.Nonempty := by decide) : Face K3 :=
   ⟨s, TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr hs⟩
+
 private def pot3 (s : Finset (Fin 3)) : ℕ := if s = {1, 2} then 0 else if s = {0, 1} then 1 else 2
+
 private theorem isDVF3 {a b c d e f : Face K3} (ha : a.1 ⊆ b.1 ∧ b.1.card = a.1.card + 1)
     (hc : c.1 ⊆ d.1 ∧ d.1.card = c.1.card + 1) (he : e.1 ⊆ f.1 ∧ f.1.card = e.1.card + 1)
     (hdisj : List.Nodup [a.1, b.1, c.1, d.1, e.1, f.1]) :
@@ -700,6 +824,7 @@ private theorem isDVF3 {a b c d e f : Face K3} (ha : a.1 ⊆ b.1 ∧ b.1.card = 
     first | rfl | (have hv := congrArg Subtype.val (h₁.trans h₂.symm)
                    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false] at hdisj
                    tauto)
+
 /-- Positive `Fin 3` witness: `⊤` admits a nonempty gradient discrete vector field. -/
 theorem exists_nonempty_isGradientVectorField_fin_three :
     ∃ V : Set (⊤ : AbstractSimplicialComplex (Fin 3)).FacePair,
@@ -719,6 +844,7 @@ theorem exists_nonempty_isGradientVectorField_fin_three :
       simp only [Trajectory.length_cons]; omega
   refine ⟨V, ⟨(f3 {0}, f3 {0, 1}), by simp [V]⟩,
     isDVF3 (by decide) (by decide) (by decide) (by decide), fun β P ↦ by have := hdec P; omega⟩
+
 /-- Negative `Fin 3` witness: a cyclic `3`-pair discrete vector field on `⊤` is not gradient. -/
 theorem exists_isDiscreteVectorField_not_isGradientVectorField_fin_three :
     ∃ V : Set (⊤ : AbstractSimplicialComplex (Fin 3)).FacePair,

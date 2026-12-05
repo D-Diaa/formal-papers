@@ -58,29 +58,35 @@ private lemma mem_savedBlock_dStar {b n k : ℕ} {S : Finset (Fin n)} {P : Finse
     (t : Fin k) (r : Fin (b - 1)) : vDStar b n k t r ∈ savedBlock b n k S P := by
   simp only [savedBlock, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
   exact Or.inl ⟨(t, r), rfl⟩
+
 private lemma mem_savedBlock_dLeaf {b n k : ℕ} {S : Finset (Fin n)} {P : Finset (Fin n × Fin n)}
     (t : Fin k) (r : Fin (b - 1)) (l : Fin (ffWD b n k)) :
     vDLeaf b n k t r l ∈ savedBlock b n k S P := by
   simp only [savedBlock, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
   exact Or.inr (Or.inl ⟨(t, r, l), rfl⟩)
+
 private lemma mem_savedBlock_dFinal {b n k : ℕ} {S : Finset (Fin n)} {P : Finset (Fin n × Fin n)}
     (r : Fin b) : vDFinal b n k r ∈ savedBlock b n k S P := by
   simp only [savedBlock, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
   exact Or.inr (Or.inr (Or.inl ⟨r, rfl⟩))
+
 private lemma mem_savedBlock_dFinalLeaf {b n k : ℕ} {S : Finset (Fin n)}
     {P : Finset (Fin n × Fin n)} (r : Fin b) (l : Fin (ffWD b n k)) :
     vDFinalLeaf b n k r l ∈ savedBlock b n k S P := by
   simp only [savedBlock, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
   exact Or.inr (Or.inr (Or.inr (Or.inl ⟨(r, l), rfl⟩)))
+
 private lemma mem_savedBlock_orig {b n k : ℕ} {S : Finset (Fin n)} {P : Finset (Fin n × Fin n)}
     {v : Fin n} (hv : v ∈ S) : vOrig b n k v ∈ savedBlock b n k S P := by
   simp only [savedBlock, Finset.mem_union, Finset.mem_image]
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨v, hv, rfl⟩))))
+
 private lemma mem_savedBlock_origLeaf {b n k : ℕ} {S : Finset (Fin n)}
     {P : Finset (Fin n × Fin n)} {v : Fin n} (hv : v ∈ S) (l : Fin (ffWV b n k)) :
     vOrigLeaf b n k v l ∈ savedBlock b n k S P := by
   simp only [savedBlock, Finset.mem_union, Finset.mem_image, Finset.mem_product, Finset.mem_univ]
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨(v, l), ⟨hv, trivial⟩, rfl⟩)))))
+
 private lemma mem_savedBlock_pair {b n k : ℕ} {S : Finset (Fin n)} {P : Finset (Fin n × Fin n)}
     {u v : Fin n} (hp : (u, v) ∈ P) : vPair b n k u v ∈ savedBlock b n k S P := by
   simp only [savedBlock, Finset.mem_union, Finset.mem_image]

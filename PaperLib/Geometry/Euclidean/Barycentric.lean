@@ -45,15 +45,19 @@ section AffineBarycentric
 $\omega(u, v, w) = ((u + v + w)^{-1} u, (u + v + w)^{-1} v, (u + v + w)^{-1} w)$ on `Fin 3`. -/
 noncomputable def baryWeights (u v w : ℝ) : Fin 3 → ℝ :=
   ![(u + v + w)⁻¹ * u, (u + v + w)⁻¹ * v, (u + v + w)⁻¹ * w]
+
 /-- Definitional unfolding of `EuclideanGeometry.baryWeights`. -/
 theorem baryWeights_def (u v w : ℝ) :
     baryWeights u v w = ![(u + v + w)⁻¹ * u, (u + v + w)⁻¹ * v, (u + v + w)⁻¹ * w] := by rfl
+
 /-- Zeroth coordinate of `baryWeights u v w`, equal to `(u + v + w)⁻¹ * u`. -/
 @[simp, grind =] theorem baryWeights_zero (u v w : ℝ) :
     baryWeights u v w 0 = (u + v + w)⁻¹ * u := by rfl
+
 /-- First coordinate of `baryWeights u v w`, equal to `(u + v + w)⁻¹ * v`. -/
 @[simp, grind =] theorem baryWeights_one (u v w : ℝ) :
     baryWeights u v w 1 = (u + v + w)⁻¹ * v := by rfl
+
 /-- Second coordinate of `baryWeights u v w`, equal to `(u + v + w)⁻¹ * w`. -/
 @[simp, grind =] theorem baryWeights_two (u v w : ℝ) :
     baryWeights u v w 2 = (u + v + w)⁻¹ * w := by rfl
@@ -80,6 +84,7 @@ variable {V P : Type*} [AddCommGroup V] [Module ℝ V] [AddTorsor V P]
 $P$ over $V$, defined as the affine combination of $(A, B, C)$ with weights `baryWeights u v w`. -/
 noncomputable def baryPoint (A B C : P) (u v w : ℝ) : P :=
   (Finset.univ : Finset (Fin 3)).affineCombination ℝ ![A, B, C] (baryWeights u v w)
+
 /-- Definitional affine-combination unfolding of `EuclideanGeometry.baryPoint`. -/
 theorem baryPoint_def (A B C : P) (u v w : ℝ) :
     baryPoint A B C u v w =
@@ -94,12 +99,15 @@ private theorem baryPoint_piSingle (A B C : P) {u v w : ℝ} {i : Fin 3}
     (hw : baryWeights u v w = Pi.single i (1 : ℝ)) : baryPoint A B C u v w = ![A, B, C] i := by
   rw [baryPoint_def, hw,
     Finset.affineCombination_piSingle ℝ Finset.univ ![A, B, C] (Finset.mem_univ i)]
+
 /-- Evaluating `baryPoint A B C` at homogeneous coordinates `(1, 0, 0)` yields `A`. -/
 @[simp, grind =] theorem baryPoint_one_zero_zero (A B C : P) : baryPoint A B C 1 0 0 = A :=
   baryPoint_piSingle A B C (i := 0) (by ext j; fin_cases j <;> simp)
+
 /-- Evaluating `baryPoint A B C` at homogeneous coordinates `(0, 1, 0)` yields `B`. -/
 @[simp, grind =] theorem baryPoint_zero_one_zero (A B C : P) : baryPoint A B C 0 1 0 = B :=
   baryPoint_piSingle A B C (i := 1) (by ext j; fin_cases j <;> simp)
+
 /-- Evaluating `baryPoint A B C` at homogeneous coordinates `(0, 0, 1)` yields `C`. -/
 @[simp, grind =] theorem baryPoint_zero_zero_one (A B C : P) : baryPoint A B C 0 0 1 = C :=
   baryPoint_piSingle A B C (i := 2) (by ext j; fin_cases j <;> simp)
@@ -179,9 +187,11 @@ noncomputable def triangleSpanBasis {A B C : P} (h : AffineIndependent ℝ ![A, 
   ⟨fun i ↦ ⟨![A, B, C] i, subset_affineSpan ℝ _ ⟨i, rfl⟩⟩,
     AffineIndependent.of_comp (affineSpan ℝ (Set.range ![A, B, C])).subtype h,
     affineSpan_triangleSubtype_eq_top A B C⟩
+
 /-- Definitional unfolding of the vertex family of `EuclideanGeometry.triangleSpanBasis`. -/
 theorem triangleSpanBasis_def {A B C : P} (h : AffineIndependent ℝ ![A, B, C]) :
     ⇑(triangleSpanBasis h) = fun i ↦ ⟨![A, B, C] i, subset_affineSpan ℝ _ ⟨i, rfl⟩⟩ := by rfl
+
 /-- Coercion of the `i`-th vertex of `triangleSpanBasis h` back to `P` is `![A, B, C] i`. -/
 @[simp, grind =] theorem coe_triangleSpanBasis_apply {A B C : P}
     (h : AffineIndependent ℝ ![A, B, C]) (i : Fin 3) :
@@ -192,24 +202,29 @@ $\lambda^S_i \colon \mathrm{aff}(A, B, C) \to^{\mathrm{a}}_{\mathbb{R}} \mathbb{
 noncomputable def spanBaryCoord {A B C : P} (h : AffineIndependent ℝ ![A, B, C]) (i : Fin 3) :
     affineSpan ℝ (Set.range ![A, B, C]) →ᵃ[ℝ] ℝ :=
   (triangleSpanBasis h).coord i
+
 /-- Definitional unfolding of `EuclideanGeometry.spanBaryCoord`. -/
 theorem spanBaryCoord_def {A B C : P} (h : AffineIndependent ℝ ![A, B, C]) (i : Fin 3) :
     spanBaryCoord h i = (triangleSpanBasis h).coord i := by rfl
+
 /-- Kronecker-delta evaluation of `spanBaryCoord h i` on basis vertex `triangleSpanBasis h j`. -/
 @[simp, grind =] theorem spanBaryCoord_triangleSpanBasis {A B C : P}
     (h : AffineIndependent ℝ ![A, B, C]) (i j : Fin 3) :
     spanBaryCoord h i (triangleSpanBasis h j) = if i = j then 1 else 0 := by
   exact (triangleSpanBasis h).coord_apply i j
+
 /-- Evaluation of `spanBaryCoord h i` at vertex `A`. -/
 @[simp, grind =] theorem spanBaryCoord_vertex_zero {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
     (hA : A ∈ affineSpan ℝ (Set.range ![A, B, C])) (i : Fin 3) :
     spanBaryCoord h i ⟨A, hA⟩ = if i = 0 then 1 else 0 := by
   exact spanBaryCoord_triangleSpanBasis h i 0
+
 /-- Evaluation of `spanBaryCoord h i` at vertex `B`. -/
 @[simp, grind =] theorem spanBaryCoord_vertex_one {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
     (hB : B ∈ affineSpan ℝ (Set.range ![A, B, C])) (i : Fin 3) :
     spanBaryCoord h i ⟨B, hB⟩ = if i = 1 then 1 else 0 := by
   exact spanBaryCoord_triangleSpanBasis h i 1
+
 /-- Evaluation of `spanBaryCoord h i` at vertex `C`. -/
 @[simp, grind =] theorem spanBaryCoord_vertex_two {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
     (hC : C ∈ affineSpan ℝ (Set.range ![A, B, C])) (i : Fin 3) :
@@ -231,10 +246,12 @@ theorem spanBaryCoord_def {A B C : P} (h : AffineIndependent ℝ ![A, B, C]) (i 
       (affineSpan ℝ (Set.range ![A, B, C])).subtype).symm
   rw [spanBaryCoord_def, hcomb]
   exact (triangleSpanBasis h).coord_apply_combination_of_mem (Finset.mem_univ i) hsum
+
 /-- The three affine-span barycentric coordinates of any point `X` in `aff(A, B, C)` sum to `1`. -/
 @[simp] theorem sum_spanBaryCoord {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
     (X : affineSpan ℝ (Set.range ![A, B, C])) : ∑ i : Fin 3, spanBaryCoord h i X = 1 := by
   exact (triangleSpanBasis h).sum_coord_apply_eq_one X
+
 /-- Reconstructing `baryPoint` from `spanBaryCoord` recovers the point `X` in `aff(A, B, C)`. -/
 @[simp] theorem baryPoint_spanBaryCoord {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
     (X : affineSpan ℝ (Set.range ![A, B, C])) :
@@ -334,10 +351,12 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 (u + v + w) X = u A + v B + w C$ on a real vector space $V$. -/
 def HasHomogeneousBarycentric (A B C X : V) (u v w : ℝ) : Prop :=
   u + v + w ≠ 0 ∧ (u + v + w) • X = u • A + v • B + w • C
+
 /-- Definitional unfolding of `EuclideanGeometry.HasHomogeneousBarycentric`. -/
 theorem hasHomogeneousBarycentric_def (A B C X : V) (u v w : ℝ) :
     HasHomogeneousBarycentric A B C X u v w =
       (u + v + w ≠ 0 ∧ (u + v + w) • X = u • A + v • B + w • C) := by rfl
+
 /-- Equivalence unfolding of `EuclideanGeometry.HasHomogeneousBarycentric`. -/
 @[simp, grind =] theorem hasHomogeneousBarycentric_iff {A B C X : V} {u v w : ℝ} :
     HasHomogeneousBarycentric A B C X u v w ↔
@@ -394,10 +413,12 @@ noncomputable def triangleOrthProj (A B C X : P) : affineSpan ℝ (Set.range ![A
   ⟨(affineSpan ℝ (Set.range ![A, B, C])).direction.starProjection (X -ᵥ A) +ᵥ A,
     AffineSubspace.vadd_mem_of_mem_direction
       (Submodule.starProjection_apply_mem _ _) (subset_affineSpan ℝ _ ⟨0, rfl⟩)⟩
+
 /-- Definitional unfolding of the ambient point of `EuclideanGeometry.triangleOrthProj`. -/
 theorem triangleOrthProj_def (A B C X : P) :
     (triangleOrthProj A B C X : P) =
       (affineSpan ℝ (Set.range ![A, B, C])).direction.starProjection (X -ᵥ A) +ᵥ A := by rfl
+
 /-- On $\mathrm{aff}(A, B, C)$, `triangleOrthProj A B C` acts as the identity. -/
 theorem triangleOrthProj_of_mem_affineSpan (A B C : P)
     {X : P} (hX : X ∈ affineSpan ℝ (Set.range ![A, B, C])) :
@@ -418,9 +439,11 @@ $\mu_i(X) = \lambda^S_i(\pi_{A, B, C}(X))$ relative to an affinely independent $
 noncomputable def orthBaryCoord {A B C : P} (h : AffineIndependent ℝ ![A, B, C]) (i : Fin 3)
     (X : P) : ℝ :=
   spanBaryCoord h i (triangleOrthProj A B C X)
+
 /-- Definitional unfolding of `EuclideanGeometry.orthBaryCoord`. -/
 theorem orthBaryCoord_def {A B C : P} (h : AffineIndependent ℝ ![A, B, C]) (i : Fin 3) (X : P) :
     orthBaryCoord h i X = spanBaryCoord h i (triangleOrthProj A B C X) := by rfl
+
 /-- On $\mathrm{aff}(A, B, C)$, `orthBaryCoord h i` agrees with `spanBaryCoord h i`. -/
 theorem orthBaryCoord_of_mem_affineSpan {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
     {X : P} (hX : X ∈ affineSpan ℝ (Set.range ![A, B, C])) (i : Fin 3) :
@@ -434,16 +457,19 @@ theorem orthBaryCoord_of_mem_affineSpan {A B C : P} (h : AffineIndependent ℝ !
     orthBaryCoord h i (baryPoint A B C u v w) = baryWeights u v w i := by
   have hmem := baryPoint_mem_affineSpan (A := A) (B := B) (C := C) huvw
   rw [orthBaryCoord_of_mem_affineSpan h hmem i, spanBaryCoord_baryPoint h huvw hmem i]
+
 /-- Evaluation of `orthBaryCoord h i` at vertex `A`. -/
 @[simp, grind =] theorem orthBaryCoord_vertex_zero {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
     (i : Fin 3) : orthBaryCoord h i A = if i = 0 then 1 else 0 := by
   have hA : A ∈ affineSpan ℝ (Set.range ![A, B, C]) := subset_affineSpan ℝ _ ⟨0, rfl⟩
   rw [orthBaryCoord_of_mem_affineSpan h hA i, spanBaryCoord_vertex_zero]
+
 /-- Evaluation of `orthBaryCoord h i` at vertex `B`. -/
 @[simp, grind =] theorem orthBaryCoord_vertex_one {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
     (i : Fin 3) : orthBaryCoord h i B = if i = 1 then 1 else 0 := by
   have hB : B ∈ affineSpan ℝ (Set.range ![A, B, C]) := subset_affineSpan ℝ _ ⟨1, rfl⟩
   rw [orthBaryCoord_of_mem_affineSpan h hB i, spanBaryCoord_vertex_one]
+
 /-- Evaluation of `orthBaryCoord h i` at vertex `C`. -/
 @[simp, grind =] theorem orthBaryCoord_vertex_two {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
     (i : Fin 3) : orthBaryCoord h i C = if i = 2 then 1 else 0 := by
@@ -469,14 +495,17 @@ noncomputable def triangleAffineBasis {A B C : EuclideanSpace ℝ (Fin 2)}
     (h : AffineIndependent ℝ ![A, B, C]) :
     AffineBasis (Fin 3) ℝ (EuclideanSpace ℝ (Fin 2)) :=
   ⟨![A, B, C], h, (h.affineSpan_eq_top_iff_card_eq_finrank_add_one).mpr (by simp)⟩
+
 /-- Definitional unfolding of `EuclideanGeometry.triangleAffineBasis`. -/
 theorem triangleAffineBasis_def {A B C : EuclideanSpace ℝ (Fin 2)}
     (h : AffineIndependent ℝ ![A, B, C]) :
     triangleAffineBasis h =
       ⟨![A, B, C], h, (h.affineSpan_eq_top_iff_card_eq_finrank_add_one).mpr (by simp)⟩ := by rfl
+
 /-- The underlying vertex family of `triangleAffineBasis h` is `![A, B, C]`. -/
 @[simp, grind =] theorem coe_triangleAffineBasis {A B C : EuclideanSpace ℝ (Fin 2)}
     (h : AffineIndependent ℝ ![A, B, C]) : ⇑(triangleAffineBasis h) = ![A, B, C] := by rfl
+
 /-- Evaluating `(triangleAffineBasis h).coord i` on `baryPoint A B C u v w` ($u + v + w \ne 0$)
 recovers `baryWeights u v w i`. -/
 @[simp] theorem triangleAffineBasis_coord_baryPoint {A B C : EuclideanSpace ℝ (Fin 2)}
@@ -525,15 +554,19 @@ section AlgebraicIsogonal
 $\mathbb{R} \times \mathbb{R} \times \mathbb{R}$. -/
 def algIsogonal (a₂ b₂ c₂ : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (a₂ * p.2.1 * p.2.2, b₂ * p.1 * p.2.2, c₂ * p.1 * p.2.1)
+
 /-- Definitional unfolding of `EuclideanGeometry.algIsogonal`. -/
 theorem algIsogonal_def (a₂ b₂ c₂ : ℝ) (p : ℝ × ℝ × ℝ) :
     algIsogonal a₂ b₂ c₂ p = (a₂ * p.2.1 * p.2.2, b₂ * p.1 * p.2.2, c₂ * p.1 * p.2.1) := by rfl
+
 /-- First coordinate of `algIsogonal a₂ b₂ c₂ p`. -/
 @[simp, grind =] theorem algIsogonal_fst (a₂ b₂ c₂ : ℝ) (p : ℝ × ℝ × ℝ) :
     (algIsogonal a₂ b₂ c₂ p).1 = a₂ * p.2.1 * p.2.2 := by rfl
+
 /-- Second coordinate of `algIsogonal a₂ b₂ c₂ p`. -/
 @[simp, grind =] theorem algIsogonal_snd_fst (a₂ b₂ c₂ : ℝ) (p : ℝ × ℝ × ℝ) :
     (algIsogonal a₂ b₂ c₂ p).2.1 = b₂ * p.1 * p.2.2 := by rfl
+
 /-- Third coordinate of `algIsogonal a₂ b₂ c₂ p`. -/
 @[simp, grind =] theorem algIsogonal_snd_snd (a₂ b₂ c₂ : ℝ) (p : ℝ × ℝ × ℝ) :
     (algIsogonal a₂ b₂ c₂ p).2.2 = c₂ * p.1 * p.2.1 := by rfl
@@ -554,9 +587,11 @@ variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 /-- Inner-product vertex factor $S_A = \langle B -_{\mathrm{v}} A, C -_{\mathrm{v}} A \rangle$ at
 vertex $A$ of $(A, B, C)$ in $P$. -/
 def innerFactorA (A B C : P) : ℝ := ⟪B -ᵥ A, C -ᵥ A⟫_ℝ
+
 /-- Definitional function-level unfolding of `EuclideanGeometry.innerFactorA`. -/
 theorem innerFactorA_def :
     (innerFactorA (V := V) : P → P → P → ℝ) = fun A B C ↦ ⟪B -ᵥ A, C -ᵥ A⟫_ℝ := by rfl
+
 /-- Pointwise evaluation formula for `EuclideanGeometry.innerFactorA`. -/
 @[simp, grind =]
 theorem innerFactorA_apply (A B C : P) : innerFactorA A B C = ⟪B -ᵥ A, C -ᵥ A⟫_ℝ := by rfl
@@ -564,9 +599,11 @@ theorem innerFactorA_apply (A B C : P) : innerFactorA A B C = ⟪B -ᵥ A, C -�
 /-- Inner-product vertex factor $S_B = \langle C -_{\mathrm{v}} B, A -_{\mathrm{v}} B \rangle$ at
 vertex $B$ of $(A, B, C)$ in $P$. -/
 def innerFactorB (A B C : P) : ℝ := ⟪C -ᵥ B, A -ᵥ B⟫_ℝ
+
 /-- Definitional function-level unfolding of `EuclideanGeometry.innerFactorB`. -/
 theorem innerFactorB_def :
     (innerFactorB (V := V) : P → P → P → ℝ) = fun A B C ↦ ⟪C -ᵥ B, A -ᵥ B⟫_ℝ := by rfl
+
 /-- Pointwise evaluation formula for `EuclideanGeometry.innerFactorB`. -/
 @[simp, grind =]
 theorem innerFactorB_apply (A B C : P) : innerFactorB A B C = ⟪C -ᵥ B, A -ᵥ B⟫_ℝ := by rfl
@@ -574,9 +611,11 @@ theorem innerFactorB_apply (A B C : P) : innerFactorB A B C = ⟪C -ᵥ B, A -�
 /-- Inner-product vertex factor $S_C = \langle A -_{\mathrm{v}} C, B -_{\mathrm{v}} C \rangle$ at
 vertex $C$ of $(A, B, C)$ in $P$. -/
 def innerFactorC (A B C : P) : ℝ := ⟪A -ᵥ C, B -ᵥ C⟫_ℝ
+
 /-- Definitional function-level unfolding of `EuclideanGeometry.innerFactorC`. -/
 theorem innerFactorC_def :
     (innerFactorC (V := V) : P → P → P → ℝ) = fun A B C ↦ ⟪A -ᵥ C, B -ᵥ C⟫_ℝ := by rfl
+
 /-- Pointwise evaluation formula for `EuclideanGeometry.innerFactorC`. -/
 @[simp, grind =]
 theorem innerFactorC_apply (A B C : P) : innerFactorC A B C = ⟪A -ᵥ C, B -ᵥ C⟫_ℝ := by rfl
@@ -606,6 +645,7 @@ noncomputable def paramIsogonalPoint {A B C : P} (h : AffineIndependent ℝ ![A,
   baryPoint A B C (a₂ * orthBaryCoord h 1 X * orthBaryCoord h 2 X)
     (b₂ * orthBaryCoord h 0 X * orthBaryCoord h 2 X)
     (c₂ * orthBaryCoord h 0 X * orthBaryCoord h 1 X)
+
 /-- Definitional unfolding of `EuclideanGeometry.paramIsogonalPoint`. -/
 theorem paramIsogonalPoint_def {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
     (a₂ b₂ c₂ : ℝ) (X : P) :
@@ -618,6 +658,7 @@ theorem paramIsogonalPoint_def {A B C : P} (h : AffineIndependent ℝ ![A, B, C]
 to an affinely independent triangle $(A, B, C)$. -/
 noncomputable def isogonalConjugate {A B C : P} (h : AffineIndependent ℝ ![A, B, C]) (X : P) : P :=
   paramIsogonalPoint h (‖B -ᵥ C‖ ^ 2) (‖C -ᵥ A‖ ^ 2) (‖A -ᵥ B‖ ^ 2) X
+
 /-- Definitional unfolding of `EuclideanGeometry.isogonalConjugate`. -/
 theorem isogonalConjugate_def {A B C : P} (h : AffineIndependent ℝ ![A, B, C]) (X : P) :
     isogonalConjugate h X =
@@ -626,6 +667,7 @@ theorem isogonalConjugate_def {A B C : P} (h : AffineIndependent ℝ ![A, B, C])
 /-- Symmedian point $K(A, B, C) = \mathrm{bary}_{A, B, C}(a^2, b^2, c^2)$ in $P$. -/
 noncomputable def symmedianPoint (A B C : P) : P :=
   baryPoint A B C (‖B -ᵥ C‖ ^ 2) (‖C -ᵥ A‖ ^ 2) (‖A -ᵥ B‖ ^ 2)
+
 /-- Definitional unfolding of `EuclideanGeometry.symmedianPoint`. -/
 theorem symmedianPoint_def (A B C : P) :
     symmedianPoint A B C = baryPoint A B C (‖B -ᵥ C‖ ^ 2) (‖C -ᵥ A‖ ^ 2) (‖A -ᵥ B‖ ^ 2) := by rfl
@@ -635,6 +677,7 @@ theorem symmedianPoint_def (A B C : P) :
 noncomputable def baryCircumcenter (A B C : P) : P :=
   baryPoint A B C (‖B -ᵥ C‖ ^ 2 * innerFactorA A B C) (‖C -ᵥ A‖ ^ 2 * innerFactorB A B C)
     (‖A -ᵥ B‖ ^ 2 * innerFactorC A B C)
+
 /-- Definitional unfolding of `EuclideanGeometry.baryCircumcenter`. -/
 theorem baryCircumcenter_def (A B C : P) :
     baryCircumcenter A B C =
@@ -646,6 +689,7 @@ theorem baryCircumcenter_def (A B C : P) :
 noncomputable def baryOrthocenter (A B C : P) : P :=
   baryPoint A B C (innerFactorB A B C * innerFactorC A B C)
     (innerFactorC A B C * innerFactorA A B C) (innerFactorA A B C * innerFactorB A B C)
+
 /-- Definitional unfolding of `EuclideanGeometry.baryOrthocenter`. -/
 theorem baryOrthocenter_def (A B C : P) :
     baryOrthocenter A B C =

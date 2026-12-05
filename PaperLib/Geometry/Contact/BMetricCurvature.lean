@@ -729,17 +729,21 @@ theorem ricciCLM_def (x : M) :
 
 /-- The Ricci operator `Q : T_x M →ₗ[ℝ] T_x M` raising an index of `Ric` via `S.metric`. -/
 def ricciOp (x : M) : TangentSpace I x →ₗ[ℝ] TangentSpace I x := S.metric.ricciOp S.cov x
+
 theorem ricciOp_def (x : M) : S.ricciOp x = S.metric.ricciOp S.cov x := by rfl
 
 /-- The Ricci operator viewed as a field of continuous endomorphisms `T_x M →L[ℝ] T_x M`. -/
 def ricciOpCLM (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x :=
   (S.ricciOp x).toContinuousLinearMap
+
 theorem ricciOpCLM_def (x : M) : S.ricciOpCLM x = (S.ricciOp x).toContinuousLinearMap := by rfl
+
 @[simp, grind =] theorem ricciOpCLM_apply (x : M) (u : TangentSpace I x) :
     S.ricciOpCLM x u = S.metric.ricciOp S.cov x u := by rfl
 
 /-- The scalar curvature `τ(x) = tr_g(Ric_x)` of an almost contact B-metric manifold. -/
 def scalarCurvature (x : M) : ℝ := S.metric.scalarCurvature S.cov x
+
 theorem scalarCurvature_def (x : M) : S.scalarCurvature x = S.metric.scalarCurvature S.cov x := by
   rfl
 
@@ -749,9 +753,11 @@ def IsEinsteinLike (a b c : ℝ) : Prop :=
   ∀ (x : M) (u v : TangentSpace I x),
     S.cov.ricciTensor x u v =
       a * S.metric x u v + b * S.associatedMetric x u v + c * (S.η x u * S.η x v)
+
 /-- An almost contact B-metric manifold is **`η`-Einstein** with constants `(a, c)` if
 `Ric = a g + c η ⊗ η` everywhere. -/
 def IsEtaEinstein (a c : ℝ) : Prop := S.IsEinsteinLike a 0 c
+
 /-- An almost contact B-metric manifold is **Einstein** with constant `a` if `Ric = a g`. -/
 def IsEinstein (a : ℝ) : Prop := S.IsEinsteinLike a 0 0
 
@@ -760,18 +766,23 @@ theorem isEinsteinLike_def (a b c : ℝ) :
       ∀ (x : M) (u v : TangentSpace I x),
         S.cov.ricciTensor x u v =
           a * S.metric x u v + b * S.associatedMetric x u v + c * (S.η x u * S.η x v) := Iff.rfl
+
 @[simp, grind =] theorem isEinsteinLike_iff (a b c : ℝ) :
     S.IsEinsteinLike a b c ↔
       ∀ (x : M) (u v : TangentSpace I x),
         S.cov.ricciTensor x u v =
           a * S.metric x u v + b * S.associatedMetric x u v + c * (S.η x u * S.η x v) := Iff.rfl
+
 theorem isEtaEinstein_def (a c : ℝ) : S.IsEtaEinstein a c ↔ S.IsEinsteinLike a 0 c := Iff.rfl
+
 @[simp, grind =] theorem isEtaEinstein_iff (a c : ℝ) :
     S.IsEtaEinstein a c ↔
       ∀ (x : M) (u v : TangentSpace I x),
         S.cov.ricciTensor x u v = a * S.metric x u v + c * (S.η x u * S.η x v) := by
   simp [isEtaEinstein_def]
+
 theorem isEinstein_def (a : ℝ) : S.IsEinstein a ↔ S.IsEinsteinLike a 0 0 := Iff.rfl
+
 @[simp, grind =] theorem isEinstein_iff (a : ℝ) :
     S.IsEinstein a ↔
       ∀ (x : M) (u v : TangentSpace I x), S.cov.ricciTensor x u v = a * S.metric x u v := by
@@ -779,33 +790,40 @@ theorem isEinstein_def (a : ℝ) : S.IsEinstein a ↔ S.IsEinsteinLike a 0 0 := 
 
 /-- An almost contact B-metric manifold is **Ricci-symmetric** if `∇ Ric = 0`. -/
 def IsRicciSymmetric : Prop := IsParallelBilin S.cov S.ricciCLM
+
 /-- The Ricci tensor is **Reeb-parallel** (`ξ`-parallel) if `∇_ξ Ric = 0`. -/
 def IsReebParallelRicci : Prop :=
   ∀ (x : M) (v w : TangentSpace I x), S.cov.derivBilinearTensor S.ricciCLM x v w (S.ξ x) = 0
+
 /-- The Ricci tensor is **`η`-parallel** if `(∇_u Ric)(v, w) = 0` for all `u, v, w ∈ ker η`. -/
 def IsEtaParallelRicci : Prop :=
   ∀ (x : M) (u v w : TangentSpace I x),
     S.η x u = 0 → S.η x v = 0 → S.η x w = 0 → S.cov.derivBilinearTensor S.ricciCLM x v w u = 0
 
 theorem isRicciSymmetric_def : S.IsRicciSymmetric ↔ IsParallelBilin S.cov S.ricciCLM := Iff.rfl
+
 @[simp, grind =] theorem isRicciSymmetric_iff :
     S.IsRicciSymmetric ↔
       ∀ (x : M) (u v w : TangentSpace I x),
         S.cov.derivBilinearTensor S.ricciCLM x v w u = 0 :=
   isParallelBilin_iff S.cov S.ricciCLM
+
 theorem isReebParallelRicci_def :
     S.IsReebParallelRicci ↔
       ∀ (x : M) (v w : TangentSpace I x),
         S.cov.derivBilinearTensor S.ricciCLM x v w (S.ξ x) = 0 := Iff.rfl
+
 @[simp, grind =] theorem isReebParallelRicci_iff :
     S.IsReebParallelRicci ↔
       ∀ (x : M) (v w : TangentSpace I x),
         S.cov.derivBilinearTensor S.ricciCLM x v w (S.ξ x) = 0 := Iff.rfl
+
 theorem isEtaParallelRicci_def :
     S.IsEtaParallelRicci ↔
       ∀ (x : M) (u v w : TangentSpace I x),
         S.η x u = 0 → S.η x v = 0 → S.η x w = 0 →
           S.cov.derivBilinearTensor S.ricciCLM x v w u = 0 := Iff.rfl
+
 @[simp, grind =] theorem isEtaParallelRicci_iff :
     S.IsEtaParallelRicci ↔
       ∀ (x : M) (u v w : TangentSpace I x),
@@ -1243,20 +1261,27 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- A soliton constant `lm` is **shrinking** if `lm < 0`. -/
 def IsShrinkingRicciLikeSoliton (lm : ℝ) : Prop := lm < 0
+
 /-- A soliton constant `lm` is **steady** if `lm = 0`. -/
 def IsSteadyRicciLikeSoliton (lm : ℝ) : Prop := lm = 0
+
 /-- A soliton constant `lm` is **expanding** if `0 < lm`. -/
 def IsExpandingRicciLikeSoliton (lm : ℝ) : Prop := 0 < lm
 
 theorem isShrinkingRicciLikeSoliton_def (lm : ℝ) : IsShrinkingRicciLikeSoliton lm ↔ lm < 0 :=
   Iff.rfl
+
 @[simp, grind =] theorem isShrinkingRicciLikeSoliton_iff (lm : ℝ) :
     IsShrinkingRicciLikeSoliton lm ↔ lm < 0 := Iff.rfl
+
 theorem isSteadyRicciLikeSoliton_def (lm : ℝ) : IsSteadyRicciLikeSoliton lm ↔ lm = 0 := Iff.rfl
+
 @[simp, grind =] theorem isSteadyRicciLikeSoliton_iff (lm : ℝ) :
     IsSteadyRicciLikeSoliton lm ↔ lm = 0 := Iff.rfl
+
 theorem isExpandingRicciLikeSoliton_def (lm : ℝ) : IsExpandingRicciLikeSoliton lm ↔ 0 < lm :=
   Iff.rfl
+
 @[simp, grind =] theorem isExpandingRicciLikeSoliton_iff (lm : ℝ) :
     IsExpandingRicciLikeSoliton lm ↔ 0 < lm := Iff.rfl
 
@@ -1266,11 +1291,14 @@ def IsRicciLikeSoliton (V : Π x : M, TangentSpace I x) (lm mu nu : ℝ) : Prop 
   ∀ (x : M) (u v : TangentSpace I x),
     (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov V x u v + S.cov.ricciTensor x u v +
       lm * S.metric x u v + mu * S.associatedMetric x u v + nu * (S.η x u * S.η x v) = 0
+
 /-- A **Ricci-like soliton with potential Reeb vector field `ξ`**. -/
 def IsRicciLikeSolitonReeb (lm mu nu : ℝ) : Prop := S.IsRicciLikeSoliton S.ξ lm mu nu
+
 /-- An **`η`-Ricci soliton** (`mu = 0`). -/
 def IsEtaRicciSoliton (V : Π x : M, TangentSpace I x) (lm nu : ℝ) : Prop :=
   S.IsRicciLikeSoliton V lm 0 nu
+
 /-- A **Ricci soliton** (`mu = nu = 0`). -/
 def IsRicciSoliton (V : Π x : M, TangentSpace I x) (lm : ℝ) : Prop :=
   S.IsRicciLikeSoliton V lm 0 0
@@ -1281,30 +1309,37 @@ theorem isRicciLikeSoliton_def (V : Π x : M, TangentSpace I x) (lm mu nu : ℝ)
         (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov V x u v + S.cov.ricciTensor x u v +
           lm * S.metric x u v + mu * S.associatedMetric x u v + nu * (S.η x u * S.η x v) = 0 :=
   Iff.rfl
+
 @[simp, grind =] theorem isRicciLikeSoliton_iff (V : Π x : M, TangentSpace I x) (lm mu nu : ℝ) :
     S.IsRicciLikeSoliton V lm mu nu ↔
       ∀ (x : M) (u v : TangentSpace I x),
         (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov V x u v + S.cov.ricciTensor x u v +
           lm * S.metric x u v + mu * S.associatedMetric x u v + nu * (S.η x u * S.η x v) = 0 :=
   Iff.rfl
+
 theorem isRicciLikeSolitonReeb_def (lm mu nu : ℝ) :
     S.IsRicciLikeSolitonReeb lm mu nu ↔ S.IsRicciLikeSoliton S.ξ lm mu nu := Iff.rfl
+
 @[simp, grind =] theorem isRicciLikeSolitonReeb_iff (lm mu nu : ℝ) :
     S.IsRicciLikeSolitonReeb lm mu nu ↔
       ∀ (x : M) (u v : TangentSpace I x),
         (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov S.ξ x u v + S.cov.ricciTensor x u v +
           lm * S.metric x u v + mu * S.associatedMetric x u v + nu * (S.η x u * S.η x v) = 0 :=
   Iff.rfl
+
 theorem isEtaRicciSoliton_def (V : Π x : M, TangentSpace I x) (lm nu : ℝ) :
     S.IsEtaRicciSoliton V lm nu ↔ S.IsRicciLikeSoliton V lm 0 nu := Iff.rfl
+
 @[simp, grind =] theorem isEtaRicciSoliton_iff (V : Π x : M, TangentSpace I x) (lm nu : ℝ) :
     S.IsEtaRicciSoliton V lm nu ↔
       ∀ (x : M) (u v : TangentSpace I x),
         (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov V x u v + S.cov.ricciTensor x u v +
           lm * S.metric x u v + nu * (S.η x u * S.η x v) = 0 := by
   simp [isEtaRicciSoliton_def]
+
 theorem isRicciSoliton_def (V : Π x : M, TangentSpace I x) (lm : ℝ) :
     S.IsRicciSoliton V lm ↔ S.IsRicciLikeSoliton V lm 0 0 := Iff.rfl
+
 @[simp, grind =] theorem isRicciSoliton_iff (V : Π x : M, TangentSpace I x) (lm : ℝ) :
     S.IsRicciSoliton V lm ↔
       ∀ (x : M) (u v : TangentSpace I x),

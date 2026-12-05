@@ -655,6 +655,7 @@ theorem cpdPolyQ_def (n : ℕ) :
   rfl
 
 @[simp] theorem cpdPolyQ_zero : cpdPolyQ 0 = 0 := by simp [cpdPolyQ_def]
+
 @[simp] theorem cpdPolyQ_one : cpdPolyQ 1 = 0 := by simp [cpdPolyQ_def]
 
 theorem cpdPolyQ_of_two_le {n : ℕ} (hn : 2 ≤ n) :

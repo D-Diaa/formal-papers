@@ -446,12 +446,15 @@ section BesselFlux
 
 /-- Radial energy flux `r · Im(conj(y r) · y' r)` of a complex radial profile `y : ℝ → ℂ`. -/
 noncomputable def besselFlux (y : ℝ → ℂ) (r : ℝ) : ℝ := r * (star (y r) * deriv y r).im
+
 /-- Definitional unfolding of `besselFlux`. -/
 lemma besselFlux_def (y : ℝ → ℂ) (r : ℝ) :
     besselFlux y r = r * (star (y r) * deriv y r).im := rfl
+
 /-- At `r = 0`, the radial flux `besselFlux y 0` vanishes. -/
 @[simp, grind =] lemma besselFlux_zero_pt (y : ℝ → ℂ) : besselFlux y 0 = 0 := by
   simp [besselFlux_def]
+
 /-- The radial flux of the identically zero profile vanishes everywhere. -/
 @[simp, grind =] lemma besselFlux_zero (r : ℝ) : besselFlux 0 r = 0 := by simp [besselFlux_def]
 

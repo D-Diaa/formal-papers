@@ -76,9 +76,11 @@ section CroftonPerimeter
 noncomputable def planarRot (θ : ℝ) :
     EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) :=
   (complexEuclideanEquiv.symm.trans (unitDirLinearIsometryEquiv θ)).trans complexEuclideanEquiv
+
 lemma planarRot_def (θ : ℝ) : planarRot θ =
     (complexEuclideanEquiv.symm.trans (unitDirLinearIsometryEquiv θ)).trans
       complexEuclideanEquiv := rfl
+
 @[simp, grind =] theorem planarRot_apply_planarPt (θ s y : ℝ) :
     planarRot θ (planarPt s y) =
       planarPt (s * Real.cos θ - y * Real.sin θ) (s * Real.sin θ + y * Real.cos θ) := by
@@ -88,8 +90,10 @@ lemma planarRot_def (θ : ℝ) : planarRot θ =
 /-- 1D line slice of `K` along `{s * u_θ + y * u_θ^⊥ | y ∈ ℝ}`. -/
 def lineSlice (K : Set (EuclideanSpace ℝ (Fin 2))) (θ s : ℝ) : Set ℝ :=
   {y | planarPt (s * Real.cos θ - y * Real.sin θ) (s * Real.sin θ + y * Real.cos θ) ∈ K}
+
 lemma lineSlice_def (K : Set (EuclideanSpace ℝ (Fin 2))) (θ s : ℝ) : lineSlice K θ s =
     {y | planarPt (s * Real.cos θ - y * Real.sin θ) (s * Real.sin θ + y * Real.cos θ) ∈ K} := rfl
+
 @[simp, grind =] theorem mem_lineSlice {K : Set (EuclideanSpace ℝ (Fin 2))} {θ s y : ℝ} :
     y ∈ lineSlice K θ s ↔
       planarPt (s * Real.cos θ - y * Real.sin θ) (s * Real.sin θ + y * Real.cos θ) ∈ K := Iff.rfl
@@ -105,10 +109,12 @@ theorem isCompact_lineSlice {C : Set (EuclideanSpace ℝ (Fin 2))} (hc : IsCompa
     IsCompact (lineSlice C θ s) := by
   rw [lineSlice_eq_slice2D_image_symm]
   exact isCompact_slice2D (hc.image (planarRot θ).symm.continuous) s
+
 theorem convex_lineSlice {C : Set (EuclideanSpace ℝ (Fin 2))} (hcv : Convex ℝ C) (θ s : ℝ) :
     Convex ℝ (lineSlice C θ s) := by
   rw [lineSlice_eq_slice2D_image_symm]
   exact convex_slice2D (hcv.linear_image (planarRot θ).symm.toLinearMap) s
+
 theorem isConvexRing1D_lineSlice {K : Set (EuclideanSpace ℝ (Fin 2))} (hK : IsConvexRing2D K)
     (θ s : ℝ) : IsConvexRing1D (lineSlice K θ s) := by
   rw [lineSlice_eq_slice2D_image_symm]
@@ -149,6 +155,7 @@ theorem lineSlice_vadd (v : EuclideanSpace ℝ (Fin 2)) (K : Set (EuclideanSpace
 /-- 1D Euler characteristic of `lineSlice K θ s`. -/
 noncomputable def lineSliceEuler (K : Set (EuclideanSpace ℝ (Fin 2))) (θ s : ℝ) : ℤ :=
   eulerChar1D (lineSlice K θ s)
+
 lemma lineSliceEuler_def (K : Set (EuclideanSpace ℝ (Fin 2))) (θ s : ℝ) :
     lineSliceEuler K θ s = eulerChar1D (lineSlice K θ s) := rfl
 
@@ -269,6 +276,7 @@ theorem integrableOn_integral_lineSliceEuler {K : Set (EuclideanSpace ℝ (Fin 2
 /-- Crofton / Hadwiger perimeter `= 2 V_1(K)` on `IsConvexRing2D`. -/
 noncomputable def croftonPerimeter (K : Set (EuclideanSpace ℝ (Fin 2))) : ℝ :=
   ∫ θ in Set.Ioo 0 Real.pi, ∫ s : ℝ, (lineSliceEuler K θ s : ℝ)
+
 lemma croftonPerimeter_def (K : Set (EuclideanSpace ℝ (Fin 2))) :
     croftonPerimeter K = ∫ θ in Set.Ioo 0 Real.pi, ∫ s : ℝ, (lineSliceEuler K θ s : ℝ) := rfl
 
@@ -562,14 +570,18 @@ theorem croftonPerimeter_closedRect {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤
 
 theorem croftonPerimeter_unitSquare (k : ℤ × ℤ) : croftonPerimeter (unitSquare k) = 4 := by
   rw [unitSquare_def, croftonPerimeter_closedRect (by linarith) (by linarith)]; ring
+
 theorem croftonPerimeter_horizSegment {a b c : ℝ} (hab : a ≤ b) :
     croftonPerimeter (closedRect a b c c) = 2 * (b - a) := by
   rw [croftonPerimeter_closedRect hab le_rfl]; ring
+
 theorem croftonPerimeter_vertSegment {a c d : ℝ} (hcd : c ≤ d) :
     croftonPerimeter (closedRect a a c d) = 2 * (d - c) := by
   rw [croftonPerimeter_closedRect le_rfl hcd]; ring
+
 theorem croftonPerimeter_bottomEdge (k : ℤ × ℤ) : croftonPerimeter (bottomEdge k) = 2 := by
   rw [bottomEdge_def, croftonPerimeter_horizSegment (by linarith)]; ring
+
 theorem croftonPerimeter_leftEdge (k : ℤ × ℤ) : croftonPerimeter (leftEdge k) = 2 := by
   rw [leftEdge_def, croftonPerimeter_vertSegment (by linarith)]; ring
 
@@ -596,24 +608,33 @@ section UnitSquareGridTelescoping
 /-- Rectangular integer grid `[a, a + m) × [c, c + p)` of unit-square indices. -/
 def gridBox (a c : ℤ) (m p : ℕ) : Finset (ℤ × ℤ) :=
   Finset.Ico a (a + m) ×ˢ Finset.Ico c (c + p)
+
 lemma gridBox_def (a c : ℤ) (m p : ℕ) :
     gridBox a c m p = Finset.Ico a (a + m) ×ˢ Finset.Ico c (c + p) := rfl
+
 /-- Symmetric `[-n, n) × [-n, n)` grid of `(2n)²` unit squares tiling `[-n, n]²`. -/
 def squareGrid (n : ℕ) : Finset (ℤ × ℤ) := gridBox (-n) (-n) (2 * n) (2 * n)
+
 lemma squareGrid_def (n : ℕ) : squareGrid n = gridBox (-n) (-n) (2 * n) (2 * n) := rfl
+
 /-- Closed square box `[-n, n]²` in `EuclideanSpace ℝ (Fin 2)`. -/
 def squareBox (n : ℕ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   closedRect (-(n : ℝ)) (n : ℝ) (-(n : ℝ)) (n : ℝ)
+
 lemma squareBox_def (n : ℕ) :
     squareBox n = closedRect (-(n : ℝ)) (n : ℝ) (-(n : ℝ)) (n : ℝ) := rfl
+
 /-- Bottom boundary edge `[-n, n] × {-n}` of `squareBox n`. -/
 def squareBottomEdge (n : ℕ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   closedRect (-(n : ℝ)) (n : ℝ) (-(n : ℝ)) (-(n : ℝ))
+
 lemma squareBottomEdge_def (n : ℕ) :
     squareBottomEdge n = closedRect (-(n : ℝ)) (n : ℝ) (-(n : ℝ)) (-(n : ℝ)) := rfl
+
 /-- Left boundary edge `{-n} × [-n, n]` of `squareBox n`. -/
 def squareLeftEdge (n : ℕ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   closedRect (-(n : ℝ)) (-(n : ℝ)) (-(n : ℝ)) (n : ℝ)
+
 lemma squareLeftEdge_def (n : ℕ) :
     squareLeftEdge n = closedRect (-(n : ℝ)) (-(n : ℝ)) (-(n : ℝ)) (n : ℝ) := rfl
 
@@ -624,11 +645,13 @@ private lemma closedRect_union_right {a b b' c d : ℝ} (hab : a ≤ b) (hbb : b
       (fun ⟨h1, h2, h3, h4⟩ ↦ ⟨hab.trans h1, h2, h3, h4⟩),
     fun ⟨h1, h2, h3, h4⟩ ↦ (le_total (p 0) b).elim (fun h ↦ Or.inl ⟨h1, h, h3, h4⟩)
       (fun h ↦ Or.inr ⟨h, h2, h3, h4⟩)⟩
+
 private lemma closedRect_inter_right {a b b' c d : ℝ} (hab : a ≤ b) (hbb : b ≤ b') :
     closedRect a b c d ∩ closedRect b b' c d = closedRect b b c d := by
   ext p; simp only [Set.mem_inter_iff, mem_closedRect]
   exact ⟨fun ⟨⟨_, h2, h3, h4⟩, ⟨h5, _, _, _⟩⟩ ↦ ⟨h5, h2, h3, h4⟩,
     fun ⟨h1, h2, h3, h4⟩ ↦ ⟨⟨hab.trans h1, h2, h3, h4⟩, ⟨h1, h2.trans hbb, h3, h4⟩⟩⟩
+
 private lemma closedRect_union_top {a b c d d' : ℝ} (hcd : c ≤ d) (hdd : d ≤ d') :
     closedRect a b c d ∪ closedRect a b d d' = closedRect a b c d' := by
   ext p; simp only [Set.mem_union, mem_closedRect]
@@ -636,11 +659,13 @@ private lemma closedRect_union_top {a b c d d' : ℝ} (hcd : c ≤ d) (hdd : d �
       (fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, hcd.trans h3, h4⟩),
     fun ⟨h1, h2, h3, h4⟩ ↦ (le_total (p 1) d).elim (fun h ↦ Or.inl ⟨h1, h2, h3, h⟩)
       (fun h ↦ Or.inr ⟨h1, h2, h, h4⟩)⟩
+
 private lemma closedRect_inter_top {a b c d d' : ℝ} (hcd : c ≤ d) (hdd : d ≤ d') :
     closedRect a b c d ∩ closedRect a b d d' = closedRect a b d d := by
   ext p; simp only [Set.mem_inter_iff, mem_closedRect]
   exact ⟨fun ⟨⟨h1, h2, _, h4⟩, ⟨_, _, h5, _⟩⟩ ↦ ⟨h1, h2, h5, h4⟩,
     fun ⟨h1, h2, h3, h4⟩ ↦ ⟨⟨h1, h2, hcd.trans h3, h4⟩, ⟨h1, h2, h3, h4.trans hdd⟩⟩⟩
+
 private lemma closedRect_point (k : ℤ × ℤ) :
     closedRect (k.1 : ℝ) (k.1 : ℝ) (k.2 : ℝ) (k.2 : ℝ) = {gridCorner k} := by
   ext p; simp only [mem_closedRect, Set.mem_singleton_iff]
@@ -956,6 +981,7 @@ theorem hadwigerEuler_two_disjoint_balls :
 /-- Square annulus `[0, 3]² \ (1, 2)²` written as a union of four closed rectangles. -/
 def squareAnnulus : Set (EuclideanSpace ℝ (Fin 2)) :=
   (closedRect 0 3 0 1 ∪ closedRect 0 3 2 3) ∪ (closedRect 0 1 0 3 ∪ closedRect 2 3 0 3)
+
 lemma squareAnnulus_def : squareAnnulus =
     (closedRect 0 3 0 1 ∪ closedRect 0 3 2 3) ∪ (closedRect 0 1 0 3 ∪ closedRect 2 3 0 3) := rfl
 
@@ -1055,13 +1081,16 @@ theorem croftonPerimeter_squareAnnulus : croftonPerimeter squareAnnulus = 16 := 
 /-- Witness: closed unit disk has `hadwigerEuler = 1`. -/
 theorem hadwigerEuler_unitBall : hadwigerEuler (Metric.closedBall (0 : _) 1) = 1 :=
   hadwigerEuler_closedBall 0 zero_le_one
+
 /-- Witness: closed unit disk has `croftonPerimeter = 2 * π`. -/
 theorem croftonPerimeter_unitBall :
     croftonPerimeter (Metric.closedBall (0 : _) 1) = 2 * Real.pi := by
   simpa using croftonPerimeter_closedBall (0 : EuclideanSpace ℝ (Fin 2)) zero_le_one
+
 /-- Witness: unit square `[0, 1]²` has `hadwigerEuler = 1`. -/
 theorem hadwigerEuler_unitSquare_zero : hadwigerEuler (unitSquare (0, 0)) = 1 :=
   hadwigerEuler_unitSquare (0, 0)
+
 /-- Witness: unit square `[0, 1]²` has `croftonPerimeter = 4`. -/
 theorem croftonPerimeter_unitSquare_zero : croftonPerimeter (unitSquare (0, 0)) = 4 :=
   croftonPerimeter_unitSquare (0, 0)

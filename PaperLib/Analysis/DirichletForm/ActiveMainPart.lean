@@ -50,13 +50,16 @@ private lemma ae_abs_le_eLpNorm_top {f : X → ℝ} (hf : MemLp f ⊤ μ) :
   (ae_le_eLpNormEssSup (f := f) (μ := μ)).mono fun _ hx ↦ by
     rw [Real.eNorm_eq_ofReal_abs, ← eLpNorm_exponent_top hf.aestronglyMeasurable] at hx
     simpa [ENNReal.toReal_ofReal (abs_nonneg _)] using ENNReal.toReal_mono hf.eLpNorm_ne_top hx
+
 private lemma ae_abs_le_one {u : Lp ℝ 2 μ} (hu0 : 0 ≤ u) (hu1 : u ≤ᵐ[μ] (1 : X → ℝ)) :
     ∀ᵐ x ∂μ, |(u : X → ℝ) x| ≤ 1 :=
   ((Lp.coeFn_nonneg u).mpr hu0 |>.and hu1).mono fun _ ⟨h0, h1⟩ ↦ (abs_of_nonneg h0).trans_le h1
+
 private lemma mulLp_nonneg {f g : Lp ℝ 2 μ} (hf : 0 ≤ f) (hg : 0 ≤ g)
     (hg_top : MemLp (g : X → ℝ) ⊤ μ) : 0 ≤ mulLpOfMemLpTop f g hg_top :=
   (Lp.coeFn_nonneg _).mp <| (mulLpOfMemLpTop_coeFn f g hg_top |>.and ((Lp.coeFn_nonneg f).mpr hf
     |>.and ((Lp.coeFn_nonneg g).mpr hg))).mono fun _ ⟨h1, h2, h3⟩ ↦ h1.symm ▸ mul_nonneg h2 h3
+
 private lemma norm_mulLp_le (f g : Lp ℝ 2 μ) (hg : MemLp (g : X → ℝ) ⊤ μ) {B : ℝ} (hB : 0 ≤ B)
     (hgB : ∀ᵐ x ∂μ, |(g : X → ℝ) x| ≤ B) : ‖mulLpOfMemLpTop f g hg‖ ≤ B * ‖f‖ := by
   rw [Lp.norm_def, Lp.norm_def, ← ENNReal.toReal_ofReal hB, ← ENNReal.toReal_mul]
@@ -66,10 +69,12 @@ private lemma norm_mulLp_le (f g : Lp ℝ 2 μ) (hg : MemLp (g : X → ℝ) ⊤ 
     hgB).mono fun _ ⟨h1, h2⟩ ↦ by
       simp only [Real.norm_eq_abs, h1, Pi.smul_apply, smul_eq_mul, abs_mul, abs_of_nonneg hB]
       rw [mul_comm]; exact mul_le_mul_of_nonneg_right h2 (abs_nonneg _)
+
 private lemma mulLp_sub_left (f₁ f₂ g : Lp ℝ 2 μ) (hg : MemLp (g : X → ℝ) ⊤ μ) :
     mulLpOfMemLpTop f₁ g hg - mulLpOfMemLpTop f₂ g hg = mulLpOfMemLpTop (f₁ - f₂) g hg := by
   rw [sub_eq_add_neg, sub_eq_add_neg f₁, ← neg_one_smul ℝ f₂, ← neg_one_smul ℝ
     (mulLpOfMemLpTop _ g hg), ← mulLpOfMemLpTop_smul_left, ← mulLpOfMemLpTop_add_left]
+
 private lemma tendsto_mulLp_right {s : ℕ → Lp ℝ 2 μ} {u g : Lp ℝ 2 μ} (hs : Tendsto s atTop (𝓝 u))
     (hg : MemLp (g : X → ℝ) ⊤ μ) {B : ℝ} (hB : 0 ≤ B) (hgB : ∀ᵐ x ∂μ, |(g : X → ℝ) x| ≤ B) :
     Tendsto (fun n ↦ mulLpOfMemLpTop (s n) g hg) atTop (𝓝 (mulLpOfMemLpTop u g hg)) :=
@@ -77,6 +82,7 @@ private lemma tendsto_mulLp_right {s : ℕ → Lp ℝ 2 μ} {u g : Lp ℝ 2 μ} 
     (mulLp_sub_left (s n) u g hg).symm ▸ norm_mulLp_le (s n - u) g hg hB hgB) <| by
     simpa only [mul_zero] using
       (tendsto_const_nhds (x := B)).mul (tendsto_iff_norm_sub_tendsto_zero.mp hs)
+
 private lemma mulLp_polarization {f g : Lp ℝ 2 μ} (hf : MemLp (f : X → ℝ) ⊤ μ)
     (hg : MemLp (g : X → ℝ) ⊤ μ) :
     have h1 : MemLp ((f + g : Lp ℝ 2 μ) : X → ℝ) ⊤ μ := (hf.add hg).ae_eq (Lp.coeFn_add f g).symm
@@ -91,23 +97,28 @@ private lemma mulLp_polarization {f g : Lp ℝ 2 μ} (hf : MemLp (f : X → ℝ)
     Lp.coeFn_add f g, Lp.coeFn_sub f g] with _ x1 x2 x3 x4 x5 x6 x7
   simp only [x1, x2, Pi.smul_apply, smul_eq_mul, x3, Pi.sub_apply, x4, x5, x6, Pi.add_apply, x7]
   ring
+
 private lemma unitCutoffLp_eq_lipLp (u : Lp ℝ 2 μ) : unitCutoffLp u =
     lipLp unitCutoff unitCutoff_zero abs_unitCutoff_sub_le continuous_unitCutoff u :=
   Lp.ext ((unitCutoffLp_coeFn u).trans (lipLp_coeFn _ _ _ _ u).symm)
+
 private lemma norm_unitCutoffLp_le (u : Lp ℝ 2 μ) : ‖unitCutoffLp u‖ ≤ ‖u‖ :=
   Lp.norm_def (f := unitCutoffLp u) ▸ Lp.norm_def (f := u) ▸ ENNReal.toReal_mono
     (Lp.eLpNorm_ne_top u) (eLpNorm_mono_ae (Lp.aestronglyMeasurable _) <|
       (unitCutoffLp_coeFn u).mono fun _ hx ↦ by
         rw [hx, Real.norm_eq_abs, Real.norm_eq_abs]
         simpa [unitCutoff_zero] using abs_unitCutoff_sub_le (u _) 0)
+
 private lemma exists_seq_dense {E : Type*} [NormedAddCommGroup E] (w : E) {ι : Type*}
     {f : ι → E} (hf : DenseRange f) : ∃ s : ℕ → ι, Tendsto (fun n ↦ f (s n)) atTop (𝓝 w) := by
   obtain ⟨x, hx, hlim⟩ := mem_closure_iff_seq_limit.mp (hf.closure_eq ▸ Set.mem_univ w)
   choose s hs using fun n ↦ hx n; exact ⟨s, by simpa only [hs] using hlim⟩
+
 private lemma clampLp_nonneg {K : ℝ} (hK : 0 ≤ K) {u : Lp ℝ 2 μ} (hu : 0 ≤ u) :
     0 ≤ clampLp K hK u :=
   (Lp.coeFn_nonneg _).mp <| ((clampLp_coeFn hK u).and ((Lp.coeFn_nonneg u).mpr hu)).mono
     fun _ ⟨h1, h2⟩ ↦ h1 ▸ le_max_of_le_right (le_min h2 hK)
+
 private lemma tendsto_clampLp_lim {s : ℕ → Lp ℝ 2 μ} {u : Lp ℝ 2 μ} (hs : Tendsto s atTop (𝓝 u))
     {M : ℝ} (hM : 0 ≤ M) (huM : ∀ᵐ x ∂μ, |(u : X → ℝ) x| ≤ M) :
     Tendsto (fun n ↦ clampLp M hM (s n)) atTop (𝓝 u) :=
@@ -116,21 +127,28 @@ private lemma tendsto_clampLp_lim {s : ℕ → Lp ℝ 2 μ} {u : Lp ℝ 2 μ} (h
       (continuous_const.max (continuous_id.min continuous_const)) (s n) u
     rwa [show lipLp _ _ _ _ u = u from clampLp_eq_self hM huM] at h0)
     (tendsto_iff_norm_sub_tendsto_zero.mp hs)
+
 private def posShiftReal (n : ℕ) (x : ℝ) : ℝ := max (x - 1 / ((n : ℝ) + 1)) 0
+
 private lemma posShiftReal_zero (n : ℕ) : posShiftReal n 0 = 0 := by
   dsimp only [posShiftReal]; rw [zero_sub, max_eq_right (neg_nonpos.mpr (by positivity))]
+
 private lemma posShiftReal_lip (n : ℕ) (x y : ℝ) :
     |posShiftReal n x - posShiftReal n y| ≤ |x - y| := by
   rcases le_total (x - 1 / ((n : ℝ) + 1)) 0 with hx | hx <;> rcases le_total
     (y - 1 / ((n : ℝ) + 1)) 0 with hy | hy <;> simp only [posShiftReal, max_eq_right, max_eq_left,
     *] <;> rw [abs_le] <;> constructor <;> linarith [le_abs_self (x - y), neg_abs_le (x - y)]
+
 private def posShiftLp (n : ℕ) (u : Lp ℝ 2 μ) : Lp ℝ 2 μ :=
   lipLp (posShiftReal n) (posShiftReal_zero n) (posShiftReal_lip n)
     ((continuous_id.sub continuous_const).max continuous_const) u
+
 private lemma posShiftLp_coeFn (n : ℕ) (u : Lp ℝ 2 μ) :
     (posShiftLp n u : X → ℝ) =ᵐ[μ] fun x ↦ posShiftReal n (u x) := lipLp_coeFn _ _ _ _ u
+
 private lemma posShiftLp_nonneg (n : ℕ) (u : Lp ℝ 2 μ) : 0 ≤ posShiftLp n u :=
   (Lp.coeFn_nonneg _).mp <| (posShiftLp_coeFn n u).mono fun _ hx ↦ hx ▸ le_max_right _ _
+
 private lemma memLp_top_posShiftLp (n : ℕ) {w : Lp ℝ 2 μ} (hw_top : MemLp (w : X → ℝ) ⊤ μ) :
     MemLp ((posShiftLp n w : Lp ℝ 2 μ) : X → ℝ) ⊤ μ :=
   memLp_top_of_bound (Lp.aestronglyMeasurable _) (eLpNorm (w : X → ℝ) ⊤ μ).toReal <|
@@ -138,6 +156,7 @@ private lemma memLp_top_posShiftLp (n : ℕ) {w : Lp ℝ 2 μ} (hw_top : MemLp (
       rw [Real.norm_eq_abs, h1, abs_of_nonneg (le_max_right _ _)]
       exact max_le (by linarith [le_abs_self (w x), div_pos one_pos (by positivity : (0 : ℝ) <
         (n : ℝ) + 1)]) ENNReal.toReal_nonneg
+
 private lemma tendsto_posShiftLp {u : Lp ℝ 2 μ} (hu : 0 ≤ u) :
     Tendsto (fun n : ℕ ↦ posShiftLp n u) atTop (𝓝 u) :=
   tendsto_lipLp posShiftReal posShiftReal_zero posShiftReal_lip _ u <|
@@ -145,6 +164,7 @@ private lemma tendsto_posShiftLp {u : Lp ℝ 2 μ} (hu : 0 ≤ u) :
       rw [Pi.zero_apply] at hux
       simpa [posShiftReal, max_eq_left hux, one_div] using ((tendsto_const_nhds (x := u x)).sub
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))).max (tendsto_const_nhds (x := (0 : ℝ)))
+
 private lemma memLp_top_sup_zero {f : Lp ℝ 2 μ} (hf : MemLp (f : X → ℝ) ⊤ μ) :
     MemLp ((f ⊔ 0 : Lp ℝ 2 μ) : X → ℝ) ⊤ μ :=
   memLp_top_of_bound (Lp.aestronglyMeasurable _) (eLpNorm (f : X → ℝ) ⊤ μ).toReal <|
@@ -152,6 +172,7 @@ private lemma memLp_top_sup_zero {f : Lp ℝ 2 μ} (hf : MemLp (f : X → ℝ) �
       fun _ ⟨hs, hz, hm⟩ ↦ by
         rw [Real.norm_eq_abs, hs, Pi.sup_apply, hz, Pi.zero_apply, abs_of_nonneg (le_max_right _ _)]
         exact max_le ((le_abs_self _).trans hm) ENNReal.toReal_nonneg
+
 private lemma lp_eq_pos_sub_neg (w : Lp ℝ 2 μ) : w = (w ⊔ 0) - ((-w) ⊔ 0) := Lp.ext <| by
   filter_upwards [Lp.coeFn_sub (w ⊔ 0) ((-w) ⊔ 0), Lp.coeFn_sup w 0, Lp.coeFn_sup (-w) 0,
     Lp.coeFn_neg w, Lp.coeFn_zero ℝ 2 μ] with _ h1 h2 h3 h4 hz
@@ -159,6 +180,7 @@ private lemma lp_eq_pos_sub_neg (w : Lp ℝ 2 μ) : w = (w ⊔ 0) - ((-w) ⊔ 0)
   rcases le_total 0 (w _) with hx | hx
   · rw [max_eq_left hx, max_eq_right (neg_nonpos.mpr hx), sub_zero]
   · rw [max_eq_right hx, max_eq_left (neg_nonneg.mpr hx), zero_sub, neg_neg]
+
 private lemma bilin_add_sub_eq {M : Type*} [AddCommGroup M] [Module ℝ M] (B : M →ₗ[ℝ] M →ₗ[ℝ] ℝ)
     (hsym : ∀ x y, B x y = B y x) (x y : M) :
     B (x + y) (x + y) + B (x - y) (x - y) = 2 * B x x + 2 * B y y := by
@@ -187,9 +209,11 @@ private lemma prePart_clamp (s : Q.prePartDomain φ hφ0 hφ1) {M : ℝ} (hM : 0
       Q.prePartForm φ hφ0 hφ1 ⟨_, hm⟩ ⟨_, hm⟩ ≤ Q.prePartForm φ hφ0 hφ1 s s :=
   Q.prePartForm_contraction_le φ hφ0 hφ1 s (clampReal M) (clampReal_zero hM) (clampReal_lip M)
     (continuous_const.max (continuous_id.min continuous_const)) (memLp_top_clampLp hM s.1)
+
 private lemma ae_clampLp_abs_le {M : ℝ} (hM : 0 ≤ M) (u : Lp ℝ 2 μ) :
     ∀ᵐ x ∂μ, |(clampLp M hM u : Lp ℝ 2 μ) x| ≤ M :=
   (clampLp_coeFn hM u).mono fun _ hx ↦ hx ▸ clampReal_abs_le hM _
+
 private lemma tendsto_prePart_bdd {s : ℕ → Q.prePartDomain φ hφ0 hφ1}
     {u : Q.prePartDomain φ hφ0 hφ1} (hs_lim : Tendsto (fun n ↦ (s n : Lp ℝ 2 μ)) atTop (𝓝 u.1))
     {M R : ℝ} (hM : 0 ≤ M) (hsM : ∀ n : ℕ, ∀ᵐ x ∂μ, |((s n : Lp ℝ 2 μ) : X → ℝ) x| ≤ M)
@@ -245,6 +269,7 @@ private lemma tendsto_prePart_bdd {s : ℕ → Q.prePartDomain φ hφ0 hφ1}
   simp_rw [Q.prePartForm_apply φ hφ0 hφ1 _ v]
   exact hlim1.sub (Q.tendsto_form_of_bounded_tendsto_Lp (s := fun n ↦ b (s n)) (u := b u)
     hbv_lim hb_bd φ)
+
 private lemma prePart_le_bdd_lim {s : ℕ → Q.prePartDomain φ hφ0 hφ1}
     {u : Q.prePartDomain φ hφ0 hφ1} (hs_lim : Tendsto (fun n ↦ (s n : Lp ℝ 2 μ)) atTop (𝓝 u.1))
     {M R : ℝ} (hM : 0 ≤ M) (hsM : ∀ n : ℕ, ∀ᵐ x ∂μ, |((s n : Lp ℝ 2 μ) : X → ℝ) x| ≤ M)
@@ -256,6 +281,7 @@ private lemma prePart_le_bdd_lim {s : ℕ → Q.prePartDomain φ hφ0 hφ1}
       have h0 := Q.prePartForm_nonneg φ hφ0 hφ1 (s n - u)
       simp only [map_sub, LinearMap.sub_apply, Q.prePartForm_symm φ hφ0 hφ1 u (s n)] at h0
       linarith [hs_bd n])
+
 private lemma prePart_le_lim {s : ℕ → Q.prePartDomain φ hφ0 hφ1} {u : Q.prePartDomain φ hφ0 hφ1}
     (hs_lim : Tendsto (fun n ↦ (s n : Lp ℝ 2 μ)) atTop (𝓝 u.1))
     {R : ℝ} (hs_bd : ∀ n : ℕ, Q.prePartForm φ hφ0 hφ1 (s n) (s n) ≤ R) :
@@ -265,6 +291,7 @@ private lemma prePart_le_lim {s : ℕ → Q.prePartDomain φ hφ0 hφ1} {u : Q.p
   exact prePart_le_bdd_lim (s := fun n ↦ ⟨clampLp M hM (s n).1, (hc n).1⟩)
     (tendsto_clampLp_lim hs_lim hM (ae_abs_le_eLpNorm_top (memLp_top_of_mem_prePartDomain u.2)))
     hM (fun n ↦ ae_clampLp_abs_le hM (s n).1) (fun n ↦ (hc n).2.trans (hs_bd n))
+
 private lemma prePart_closable {s : ℕ → Q.prePartDomain φ hφ0 hφ1}
     (hs_lim : Tendsto (fun n ↦ (s n : Lp ℝ 2 μ)) atTop (𝓝 0)) (hs_cau : ∀ ε > 0, ∃ N : ℕ,
       ∀ m ≥ N, ∀ n ≥ N, Q.prePartForm φ hφ0 hφ1 (s m - s n) (s m - s n) ≤ ε) :
@@ -295,11 +322,13 @@ private instance instAddCommGroupPrePartH : AddCommGroup (PrePartH Q φ hφ0 hφ
     change Int.negSucc n • _ = -(((n + 1 : ℕ) : ℤ) • _); rw [negSucc_zsmul, natCast_zsmul]
   neg_add_cancel _ := PrePartH.ext (neg_add_cancel _); add_comm _ _ := PrePartH.ext (add_comm _ _)
   sub_eq_add_neg _ _ := PrePartH.ext (sub_eq_add_neg _ _)
+
 private instance instModulePrePartH : Module ℝ (PrePartH Q φ hφ0 hφ1) where
   smul c u := ⟨c • u.val⟩; one_smul _ := PrePartH.ext (one_smul _ _)
   mul_smul _ _ _ := PrePartH.ext (mul_smul _ _ _); smul_zero _ := PrePartH.ext (smul_zero _)
   smul_add _ _ _ := PrePartH.ext (smul_add _ _ _); add_smul _ _ _ := PrePartH.ext (add_smul _ _ _)
   zero_smul _ := PrePartH.ext (zero_smul ℝ _)
+
 @[instance_reducible]
 private def prePartCore (Q : DirichletForm μ) (φ : Q.domain) (hφ0 : 0 ≤ (φ : Lp ℝ 2 μ))
     (hφ1 : (φ : Lp ℝ 2 μ) ≤ᵐ[μ] (1 : X → ℝ)) : InnerProductSpace.Core ℝ (PrePartH Q φ hφ0 hφ1) where
@@ -320,34 +349,44 @@ private def prePartCore (Q : DirichletForm μ) (φ : Q.domain) (hφ0 : 0 ≤ (φ
     rw [real_inner_self_eq_norm_sq] at hu
     refine PrePartH.ext <| Subtype.ext <| norm_eq_zero.mp <| le_antisymm ?_ (norm_nonneg _)
     nlinarith [Q.prePartForm_nonneg φ hφ0 hφ1 u.val, norm_nonneg (u.val : Lp ℝ 2 μ)]
+
 private instance instNormedAddCommGroupPrePartH : NormedAddCommGroup (PrePartH Q φ hφ0 hφ1) :=
   (prePartCore Q φ hφ0 hφ1).toNormedAddCommGroup
+
 private instance instInnerProductSpacePrePartH : InnerProductSpace ℝ (PrePartH Q φ hφ0 hφ1) :=
   InnerProductSpace.ofCore (prePartCore Q φ hφ0 hφ1).toCore
+
 private abbrev PartH (Q : DirichletForm μ) (φ : Q.domain) (hφ0 : 0 ≤ (φ : Lp ℝ 2 μ))
     (hφ1 : (φ : Lp ℝ 2 μ) ≤ᵐ[μ] (1 : X → ℝ)) := UniformSpace.Completion (PrePartH Q φ hφ0 hφ1)
+
 private lemma prePartH_norm_sq (u : PrePartH Q φ hφ0 hφ1) :
     ‖u‖ ^ 2 = Q.prePartForm φ hφ0 hφ1 u.val u.val + ‖(u.val : Lp ℝ 2 μ)‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq]; change Q.prePartForm φ hφ0 hφ1 u.val u.val +
     inner ℝ (u.val : Lp ℝ 2 μ) (u.val : Lp ℝ 2 μ) = _; rw [real_inner_self_eq_norm_sq]
+
 private lemma norm_val_le_prePartH (u : PrePartH Q φ hφ0 hφ1) : ‖(u.val : Lp ℝ 2 μ)‖ ≤ ‖u‖ := by
   have := prePartH_norm_sq u; have := Q.prePartForm_nonneg φ hφ0 hφ1 u.val
   nlinarith [norm_nonneg (u.val : Lp ℝ 2 μ), norm_nonneg u]
+
 private def partToLp (Q : DirichletForm μ) (φ : Q.domain) (hφ0 : 0 ≤ (φ : Lp ℝ 2 μ))
     (hφ1 : (φ : Lp ℝ 2 μ) ≤ᵐ[μ] (1 : X → ℝ)) : PartH Q φ hφ0 hφ1 →L[ℝ] Lp ℝ 2 μ :=
   (LinearMap.mkContinuous
     { toFun := fun u ↦ (u.val : Lp ℝ 2 μ), map_add' := fun _ _ ↦ rfl,
       map_smul' := fun _ _ ↦ rfl }
     1 fun u ↦ (one_mul ‖u‖).symm ▸ norm_val_le_prePartH u).fromCompletion
+
 private abbrev PartDom (Q : DirichletForm μ) (φ : Q.domain) (hφ0 : 0 ≤ (φ : Lp ℝ 2 μ))
     (hφ1 : (φ : Lp ℝ 2 μ) ≤ᵐ[μ] (1 : X → ℝ)) := LinearMap.range (partToLp Q φ hφ0 hφ1).toLinearMap
+
 private lemma partToLp_coe (u : PrePartH Q φ hφ0 hφ1) :
     partToLp Q φ hφ0 hφ1 (u : PartH Q φ hφ0 hφ1) = (u.val : Lp ℝ 2 μ) :=
   ContinuousLinearMap.fromCompletion_apply_coe _ u
+
 private lemma norm_partToLp_le (w : PartH Q φ hφ0 hφ1) : ‖partToLp Q φ hφ0 hφ1 w‖ ≤ ‖w‖ :=
   UniformSpace.Completion.denseRange_coe.induction_on w
     (isClosed_le (partToLp Q φ hφ0 hφ1).continuous.norm continuous_norm) fun u ↦ by
     rw [partToLp_coe, UniformSpace.Completion.norm_coe]; exact norm_val_le_prePartH u
+
 private lemma partToLp_inj : Function.Injective (partToLp Q φ hφ0 hφ1) := by
   rw [injective_iff_map_eq_zero]; intro w hw
   obtain ⟨s, hs_lim⟩ := exists_seq_dense w UniformSpace.Completion.denseRange_coe
@@ -372,12 +411,15 @@ private lemma partToLp_inj : Function.Injective (partToLp Q φ hφ0 hφ1) := by
         exact (hN n hn).trans_lt (half_lt_self hε)
     simpa using hE0.add (hs_lp.norm.pow 2)
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp (tendsto_nhds_unique (hs_lim.norm.pow 2) hsq0))
+
 private def partEquiv (Q : DirichletForm μ) (φ : Q.domain) (hφ0 : 0 ≤ (φ : Lp ℝ 2 μ))
     (hφ1 : (φ : Lp ℝ 2 μ) ≤ᵐ[μ] (1 : X → ℝ)) : PartH Q φ hφ0 hφ1 ≃ₗ[ℝ] PartDom Q φ hφ0 hφ1 :=
   LinearEquiv.ofInjective _ partToLp_inj
+
 private lemma partEquiv_apply_symm (u : PartDom Q φ hφ0 hφ1) :
     partToLp Q φ hφ0 hφ1 ((partEquiv Q φ hφ0 hφ1).symm u) = u.1 :=
   congrArg Subtype.val ((partEquiv Q φ hφ0 hφ1).apply_symm_apply u)
+
 private def partBilin (Q : DirichletForm μ) (φ : Q.domain) (hφ0 : 0 ≤ (φ : Lp ℝ 2 μ))
     (hφ1 : (φ : Lp ℝ 2 μ) ≤ᵐ[μ] (1 : X → ℝ)) :
     PartDom Q φ hφ0 hφ1 →ₗ[ℝ] PartDom Q φ hφ0 hφ1 →ₗ[ℝ] ℝ :=
@@ -388,10 +430,12 @@ private def partBilin (Q : DirichletForm μ) (φ : Q.domain) (hφ0 : 0 ≤ (φ :
       star_trivial]; ring)
     (fun _ _ _ ↦ by simp only [map_add, inner_add_right, Submodule.coe_add]; ring)
     (fun _ _ _ ↦ by simp only [map_smul, inner_smul_right, Submodule.coe_smul]; ring)
+
 private lemma partBilin_nonneg (u : PartDom Q φ hφ0 hφ1) : 0 ≤ partBilin Q φ hφ0 hφ1 u u := by
   change 0 ≤ inner ℝ ((partEquiv Q φ hφ0 hφ1).symm u) _ - inner ℝ (u : Lp ℝ 2 μ) u.1
   rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, sub_nonneg, ← partEquiv_apply_symm u]
   exact pow_le_pow_left₀ (norm_nonneg _) (norm_partToLp_le _) 2
+
 private lemma partClosed_complete (s : ℕ → PartDom Q φ hφ0 hφ1)
     (hs_cau : ∀ ε > 0, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, ‖(s m : Lp ℝ 2 μ) - (s n : Lp ℝ 2 μ)‖ ^ 2 +
       partBilin Q φ hφ0 hφ1 (s m - s n) (s m - s n) < ε) : ∃ u : PartDom Q φ hφ0 hφ1,
@@ -410,6 +454,7 @@ private lemma partClosed_complete (s : ℕ → PartDom Q φ hφ0 hφ1)
   have hw_eq : E ⟨partToLp Q φ hφ0 hφ1 w, w, rfl⟩ = w := (partEquiv Q φ hφ0 hφ1).symm_apply_apply w
   have h0 := (hw.sub_const w).norm.pow 2; rw [sub_self, norm_zero, zero_pow two_ne_zero] at h0
   exact ⟨⟨partToLp Q φ hφ0 hφ1 w, w, rfl⟩, h0.congr fun n ↦ by rw [hid, hw_eq]⟩
+
 private lemma partClosed_markov (u : PartDom Q φ hφ0 hφ1) : ∃ u_star : PartDom Q φ hφ0 hφ1,
     (u_star : Lp ℝ 2 μ) =ᵐ[μ] (fun x ↦ unitCutoff ((u : Lp ℝ 2 μ) x)) ∧
       partBilin Q φ hφ0 hφ1 u_star u_star ≤ partBilin Q φ hφ0 hφ1 u u := by
@@ -491,6 +536,7 @@ private lemma partClosed_markov (u : PartDom Q φ hφ0 hφ1) : ∃ u_star : Part
   have h1 := pow_le_pow_left₀ (norm_nonneg _) (hp_le n (subset_closedConvexHull ⟨0, rfl⟩)) 2
   dsimp only; simp only [add_zero] at h1
   rw [UniformSpace.Completion.norm_coe, prePartH_norm_sq] at h1 ⊢; linarith [(ht_mem n).2]
+
 private def partClosed (Q : DirichletForm μ) (φ : Q.domain) (hφ0 : 0 ≤ (φ : Lp ℝ 2 μ))
     (hφ1 : (φ : Lp ℝ 2 μ) ≤ᵐ[μ] (1 : X → ℝ)) : ClosedMarkovForm μ where
   domain := PartDom Q φ hφ0 hφ1; form := partBilin Q φ hφ0 hφ1
@@ -499,6 +545,7 @@ private def partClosed (Q : DirichletForm μ) (φ : Q.domain) (hφ0 : 0 ≤ (φ 
     change inner ℝ ((partEquiv Q φ hφ0 hφ1).symm u) _ - inner ℝ (u : Lp ℝ 2 μ) v.1 =
       inner ℝ ((partEquiv Q φ hφ0 hφ1).symm v) _ - inner ℝ (v : Lp ℝ 2 μ) u.1
     rw [real_inner_comm ((partEquiv Q φ hφ0 hφ1).symm v), real_inner_comm v.1]
+
 private lemma partClosed_form_eq (f g : Q.prePartDomain φ hφ0 hφ1)
     (hf : f.1 ∈ (partClosed Q φ hφ0 hφ1).domain) (hg : g.1 ∈ (partClosed Q φ hφ0 hφ1).domain) :
     (partClosed Q φ hφ0 hφ1).form ⟨f.1, hf⟩ ⟨g.1, hg⟩ = Q.prePartForm φ hφ0 hφ1 f g := by
@@ -509,6 +556,7 @@ private lemma partClosed_form_eq (f g : Q.prePartDomain φ hφ0 hφ1)
     ⟨g.1, hg⟩) - inner ℝ f.1 g.1 = _
   rw [hinv f hf, hinv g hg, UniformSpace.Completion.inner_coe]
   change Q.prePartForm φ hφ0 hφ1 f g + inner ℝ f.1 g.1 - inner ℝ f.1 g.1 = _; ring
+
 private lemma dense_partClosed_dom : Dense ((partClosed Q φ hφ0 hφ1).domain : Set (Lp ℝ 2 μ)) :=
   fun x ↦ closure_minimal (fun u hu ↦ mem_closure_of_tendsto (tendsto_clampLp u)
     (Eventually.of_forall fun n ↦ by
@@ -630,11 +678,14 @@ namespace Cutoff
 instance {Q : DirichletForm μ} : Zero Q.Cutoff where
   zero := ⟨0, le_rfl, (Lp.coeFn_zero ℝ 2 μ).mono fun _ hx ↦ by
     rw [Pi.one_apply]; change ((0 : Lp ℝ 2 μ) : X → ℝ) _ ≤ 1; rw [hx, Pi.zero_apply]; norm_num⟩
+
 instance {Q : DirichletForm μ} : Inhabited Q.Cutoff := ⟨0⟩
+
 instance {Q : DirichletForm μ} : PartialOrder Q.Cutoff where
   le c₁ c₂ := (c₁.val : Lp ℝ 2 μ) ≤ (c₂.val : Lp ℝ 2 μ)
   le_refl _ := le_rfl; le_trans _ _ _ := le_trans
   le_antisymm _ _ h1 h2 := Cutoff.ext (Subtype.ext (le_antisymm h1 h2))
+
 instance {Q : DirichletForm μ} : SemilatticeSup Q.Cutoff where
   sup c₁ c₂ := ⟨⟨(c₁.val : Lp ℝ 2 μ) ⊔ (c₂.val : Lp ℝ 2 μ), by
     have heq : (c₁.val : Lp ℝ 2 μ) ⊔ (c₂.val : Lp ℝ 2 μ) =
@@ -657,8 +708,10 @@ instance {Q : DirichletForm μ} : SemilatticeSup Q.Cutoff where
 /-- The closed truncated Dirichlet form `Q.partForm c.val c.nonneg c.le_one` for `c : Q.Cutoff`. -/
 @[expose] def partForm {Q : DirichletForm μ} (c : Q.Cutoff) : DirichletForm μ :=
   Q.partForm c.val c.nonneg c.le_one
+
 private lemma partForm_mono {Q : DirichletForm μ} {c₁ c₂ : Q.Cutoff} (h : c₁ ≤ c₂) :
     c₂.partForm ≤ c₁.partForm := Q.partForm_antitone c₁.nonneg h c₂.le_one
+
 private lemma partForm_form {Q : DirichletForm μ} (c : Q.Cutoff) {f g : Lp ℝ 2 μ}
     (hf : f ∈ c.partForm.domain) (hg : g ∈ c.partForm.domain) : c.partForm.form ⟨f, hf⟩ ⟨g, hg⟩ =
     (Q.partForm c.val c.nonneg c.le_one).form ⟨f, hf⟩ ⟨g, hg⟩ := rfl
@@ -680,19 +733,24 @@ private def ampSubmod (Q : DirichletForm μ) : Submodule ℝ (Lp ℝ 2 μ) where
       rintro _ ⟨c, rfl⟩; change c.partForm.form (r • ⟨a, haD c⟩) (r • ⟨a, haD c⟩) ≤ _
       simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, ← mul_assoc, ← sq]
       exact mul_le_mul_of_nonneg_left (hBa ⟨c, rfl⟩) (sq_nonneg r)⟩⟩
+
 private abbrev AmpDom (Q : DirichletForm μ) := ampSubmod Q
+
 private def ampQuad (Q : DirichletForm μ) (u : AmpDom Q) : ℝ :=
   ⨆ c : Q.Cutoff, c.partForm.form ⟨u.1, u.2.choose c⟩ ⟨u.1, u.2.choose c⟩
+
 private lemma tendsto_ampQuad (Q : DirichletForm μ) (u : AmpDom Q) :
     Tendsto (fun c : Q.Cutoff ↦ c.partForm.form ⟨u.1, u.2.choose c⟩ ⟨u.1, u.2.choose c⟩)
       atTop (𝓝 (ampQuad Q u)) :=
   tendsto_atTop_ciSup (fun _ _ h ↦ (DirichletForm.le_iff.mp (Cutoff.partForm_mono h)).2 ⟨u.1, _⟩)
     u.2.choose_spec
+
 private lemma tendsto_ampBilin (Q : DirichletForm μ) (u v : AmpDom Q) :
     Tendsto (fun c : Q.Cutoff ↦ c.partForm.form ⟨u.1, u.2.choose c⟩ ⟨v.1, v.2.choose c⟩)
       atTop (𝓝 ((ampQuad Q (u + v) - ampQuad Q (u - v)) / 4)) := by
   simp_rw [fun c : Q.Cutoff ↦ c.partForm.polarization ⟨u.1, u.2.choose c⟩ ⟨v.1, v.2.choose c⟩]
   exact ((tendsto_ampQuad Q (u + v)).sub (tendsto_ampQuad Q (u - v))).div_const 4
+
 private def ampBilin (Q : DirichletForm μ) : AmpDom Q →ₗ[ℝ] AmpDom Q →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ (fun u v ↦ (ampQuad Q (u + v) - ampQuad Q (u - v)) / 4)
     (fun u₁ u₂ v ↦ tendsto_nhds_unique (tendsto_ampBilin Q (u₁ + u₂) v) <|
@@ -709,15 +767,19 @@ private def ampBilin (Q : DirichletForm μ) : AmpDom Q →ₗ[ℝ] AmpDom Q →�
     (fun r u v ↦ tendsto_nhds_unique (tendsto_ampBilin Q u (r • v)) <|
       ((tendsto_const_nhds (x := r)).mul (tendsto_ampBilin Q u v)).congr fun c ↦ by
         change _ = c.partForm.form _ (r • ⟨v.1, v.2.choose c⟩); rw [map_smul, smul_eq_mul])
+
 private lemma ampBilin_self (Q : DirichletForm μ) (u : AmpDom Q) : ampBilin Q u u = ampQuad Q u :=
   tendsto_nhds_unique (tendsto_ampBilin Q u u) (tendsto_ampQuad Q u)
+
 private lemma ampBilin_nonneg (Q : DirichletForm μ) (u : AmpDom Q) : 0 ≤ ampBilin Q u u :=
   (ampBilin_self Q u).symm ▸ ge_of_tendsto (tendsto_ampQuad Q u)
     (Eventually.of_forall fun c ↦ c.partForm.nonneg ⟨u.1, u.2.choose c⟩)
+
 private lemma ampBilin_symm (Q : DirichletForm μ) (u v : AmpDom Q) :
     ampBilin Q u v = ampBilin Q v u := tendsto_nhds_unique (tendsto_ampBilin Q u v) <| by
   simp_rw [fun c : Q.Cutoff ↦ c.partForm.symm ⟨u.1, u.2.choose c⟩ ⟨v.1, v.2.choose c⟩]
   exact tendsto_ampBilin Q v u
+
 private lemma ampClosed_complete (Q : DirichletForm μ) (s : ℕ → AmpDom Q)
     (hs_cau : ∀ ε > 0, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, ‖(s m : Lp ℝ 2 μ) - (s n : Lp ℝ 2 μ)‖ ^ 2 +
       ampBilin Q (s m - s n) (s m - s n) < ε) : ∃ u : AmpDom Q,
@@ -758,6 +820,7 @@ private lemma ampClosed_complete (Q : DirichletForm μ) (s : ℕ → AmpDom Q)
           sq_nonneg ‖(s m : Lp ℝ 2 μ) - (s (k + N) : Lp ℝ 2 μ)‖]).2
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (add_nonneg (sq_nonneg _) (ampBilin_nonneg Q _))]
   linarith
+
 private lemma ampClosed_markov (Q : DirichletForm μ) (u : AmpDom Q) :
     ∃ u_star : AmpDom Q, (u_star : Lp ℝ 2 μ) =ᵐ[μ] (fun x ↦ unitCutoff ((u : Lp ℝ 2 μ) x)) ∧
       ampBilin Q u_star u_star ≤ ampBilin Q u u := by
@@ -772,9 +835,11 @@ private lemma ampClosed_markov (Q : DirichletForm μ) (u : AmpDom Q) :
     h ▸ (hc c).2.trans (le_ciSup u.2.choose_spec c)⟩⟩, unitCutoffLp_coeFn u.1, ?_⟩
   rw [ampBilin_self, ampBilin_self]
   exact ciSup_le fun c ↦ (hc c).2.trans (le_ciSup u.2.choose_spec c)
+
 private def ampClosed (Q : DirichletForm μ) : ClosedMarkovForm μ where
   domain := AmpDom Q; form := ampBilin Q; symm := ampBilin_symm Q; nonneg := ampBilin_nonneg Q
   complete := ampClosed_complete Q; markov := ampClosed_markov Q
+
 private lemma dom_le_ampDom (Q : DirichletForm μ) (u : Q.domain) :
     ∃ hu : u.1 ∈ AmpDom Q, ampBilin Q ⟨u.1, hu⟩ ⟨u.1, hu⟩ ≤ Q.form u u :=
   have hc (c : Q.Cutoff) := DirichletForm.le_iff.mp (Q.le_partForm c.val c.nonneg c.le_one)
@@ -817,6 +882,7 @@ private lemma mulLp_eq_self_ae_one {w ψ : Lp ℝ 2 μ} (hw0 : 0 ≤ w)
   rw [Pi.zero_apply] at h2; rw [h1]; rcases eq_or_lt_of_le h2 with h0 | hpos'
   · rw [← h0, zero_mul]
   · rw [h3 hpos', mul_one]
+
 private lemma isAlgIdeal_amp (Q : DirichletForm μ) :
     IsAlgebraicIdeal Q.domain Q.activeMainPart.domain := by
   refine ⟨Q.le_activeMainPart.1, fun f hf g hg hf_top hg_top fg hfg ↦ ?_⟩
@@ -845,6 +911,7 @@ private lemma isAlgIdeal_amp (Q : DirichletForm μ) :
   rw [← mulLp_sub_left]; exact Q.domain.sub_mem (hnn (Q.posPart_mem_domain ⟨f, hf⟩) le_sup_right
     (memLp_top_sup_zero hf_top)) (hnn (Q.negPart_mem_domain ⟨f, hf⟩) le_sup_right
     (memLp_top_sup_zero (hf_top.neg.ae_eq (Lp.coeFn_neg f).symm)))
+
 private lemma dom_amp_bdd (Q : DirichletForm μ) {a b : Lp ℝ 2 μ}
     (haQ : a ∈ Q.domain) (hbQ : b ∈ Q.domain) (haM : a ∈ Q.activeMainPart.domain)
     (hbM : b ∈ Q.activeMainPart.domain) (ha0 : 0 ≤ a) (hb0 : 0 ≤ b)
@@ -921,10 +988,12 @@ private lemma dom_amp_bdd (Q : DirichletForm μ) {a b : Lp ℝ 2 μ}
     show (⟨mulLpOfMemLpTop hab_lp ψ.val.1 hψ_top, (mem_prePartDomain_iff.mp
       (Q.mul_mem_prePartDomain ha_pre hb_pre)).2⟩ : Q.domain) = ⟨hab_lp, hab_D⟩
       from Subtype.ext hmul_ab]; exact sub_le_self _ htail_nn
+
 private lemma clamp_mem (P : DirichletForm μ) (u : P.domain) (n : ℕ) :
     ∃ h : clampLp (n : ℝ) n.cast_nonneg u.1 ∈ P.domain, P.form ⟨_, h⟩ ⟨_, h⟩ ≤ P.form u u :=
   P.normal_contraction_mem_domain u (clampReal_zero n.cast_nonneg) (clampReal_lip n)
     (clampLp_coeFn n.cast_nonneg u.1)
+
 private lemma tendsto_form_clamp (P : DirichletForm μ) (u v : P.domain) :
     Tendsto (fun n : ℕ ↦ P.form ⟨_, (clamp_mem P u n).1⟩ ⟨_, (clamp_mem P v n).1⟩)
       atTop (𝓝 (P.form u v)) := P.tendsto_form_bilin_of_le (tendsto_clampLp u.1)
@@ -1084,12 +1153,16 @@ end DirichletForm
 section BoolWitnesses
 open DirichletForm
 private abbrev bMeas : Measure Bool := Measure.count
+
 private lemma memLp_count_bool (f : Bool → ℝ) : MemLp f 2 bMeas :=
   (memLp_two_iff_integrable_sq (Measurable.aestronglyMeasurable (by fun_prop))).mpr
     Integrable.of_finite
+
 private def mkBoolLp (f : Bool → ℝ) : Lp ℝ 2 bMeas := (memLp_count_bool f).toLp f
+
 private lemma mkBoolLp_eval (f : Bool → ℝ) (b : Bool) : (mkBoolLp f) b = f b :=
   (Measure.ae_count_iff.mp ((memLp_count_bool f).coeFn_toLp)) b
+
 private lemma memLp_top_count_bool (u : Lp ℝ 2 bMeas) : MemLp (u : Bool → ℝ) ⊤ bMeas :=
   memLp_top_of_bound (Lp.aestronglyMeasurable u) (max |u false| |u true|) <|
     Eventually.of_forall fun b ↦ by rw [Real.norm_eq_abs]; cases b <;> simp

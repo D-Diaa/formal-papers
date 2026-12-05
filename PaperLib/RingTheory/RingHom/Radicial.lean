@@ -95,6 +95,7 @@ def Radicial {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S)
 /-- Definitional unfolding of `RingHom.Radicial` to `Algebra.IsRadicial` via `f.toAlgebra`. -/
 theorem radicial_def {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S) :
     f.Radicial = @Algebra.IsRadicial R S _ _ f.toAlgebra := rfl
+
 /-- Helper lemma for `algebraize` turning `f.Radicial` into `Algebra.IsRadicial`. -/
 theorem Radicial.toAlgebra {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     {f : R →+* S} (hf : f.Radicial) : @Algebra.IsRadicial R S _ _ f.toAlgebra := hf
@@ -129,6 +130,7 @@ theorem isRadicial_iff_ker_lmul_le_nilradical :
     isRadicial_iff]
   refine forall_congr' fun b ↦ ?_
   rw [SetLike.mem_coe, mem_nilradical, ← neg_sub, isNilpotent_neg_iff]
+
 /-- Equivalence between `ker (lmul' R) ≤ nilradical (S ⊗[R] S)` and surjectivity of
 `PrimeSpectrum.comap (lmul' R)`. -/
 theorem ker_lmul_le_nilradical_iff_comap_surjective :
@@ -155,6 +157,7 @@ theorem isRadicial_iff_comap_lmul_surjective :
       Function.Surjective
         (PrimeSpectrum.comap (Algebra.TensorProduct.lmul' R (S := S)).toRingHom) :=
   isRadicial_iff_ker_lmul_le_nilradical.trans ker_lmul_le_nilradical_iff_comap_surjective
+
 /-- Any two `R`-algebra homomorphisms from a radicial `R`-algebra `S` into a reduced commutative
 ring `K` (in any universe) are equal. -/
 theorem IsRadicial.algHom_ext_of_isReduced [h : Algebra.IsRadicial R S]
@@ -166,6 +169,7 @@ theorem IsRadicial.algHom_ext_of_isReduced [h : Algebra.IsRadicial R S]
   have hdiff : ψ (b ⊗ₜ[R] (1 : S) - (1 : S) ⊗ₜ[R] b) = g₁ b - g₂ b := by simp [ψ]
   rw [hdiff] at hnil
   exact sub_eq_zero.mp hnil.eq_zero
+
 /-- Arbitrary-universe reduced-ring right-cancellation for a radicial `R`-algebra `S`. -/
 theorem IsRadicial.ext_of_isReduced [Algebra.IsRadicial R S]
     {K : Type w} [CommRing K] [IsReduced K] {g₁ g₂ : S →+* K}
@@ -195,6 +199,7 @@ theorem isRadicial_iff_forall_field :
   have heq : g₁ = g₂ := hK P.ResidueField g₁ g₂ hg
   rw [← Ideal.algebraMap_residueField_eq_zero, map_sub]
   exact sub_eq_zero.mpr (congr($heq b))
+
 private theorem comap_tensorProduct_injective_of_forall_field
     {T : Type w} [CommRing T] [Algebra R T]
     (hK : ∀ (K : Type (max w v)) [Field K] (g₁ g₂ : S →+* K),
@@ -257,12 +262,14 @@ private theorem comap_tensorProduct_injective_of_forall_field
   have hker₂ : RingHom.ker Φ₂ = P₂.asIdeal := by
     ext z; simp [Φ₂, K₂, RingHom.mem_ker]
   exact PrimeSpectrum.ext (hker₁.symm.trans (hΦ ▸ hker₂))
+
 /-- Universal spectral injectivity: if `S` is radicial over `R`, then `Spec(T ⊗[R] S) → Spec(T)`
 is injective for every commutative `R`-algebra `T` in any universe `w`. -/
 theorem IsRadicial.comap_tensorProduct_injective [Algebra.IsRadicial R S]
     (T : Type w) [CommRing T] [Algebra R T] :
     Function.Injective (PrimeSpectrum.comap (algebraMap T (T ⊗[R] S))) :=
   comap_tensorProduct_injective_of_forall_field fun _ _ _ _ hg ↦ IsRadicial.ext_of_isReduced hg
+
 /-- If `S` is radicial over `R`, then `PrimeSpectrum.comap (algebraMap R S)` is injective. -/
 theorem IsRadicial.comap_injective [Algebra.IsRadicial R S] :
     Function.Injective (PrimeSpectrum.comap (algebraMap R S)) := by
@@ -279,6 +286,7 @@ theorem IsRadicial.comap_injective [Algebra.IsRadicial R S] :
   rw [← PrimeSpectrum.comap_comp_apply, ← PrimeSpectrum.comap_comp_apply, hinv,
     PrimeSpectrum.comap_id] at h3
   exact h3
+
 /-- If `S` is radicial over `R`, every induced residue-field extension is purely inseparable. -/
 theorem IsRadicial.isPurelyInseparable_residueFieldMap [Algebra.IsRadicial R S]
     (q : Ideal S) [q.IsPrime] :
@@ -297,6 +305,7 @@ theorem IsRadicial.isPurelyInseparable_residueFieldMap [Algebra.IsRadicial R S]
     (algebraMap R S) rfl r]
   exact (σ₁.commutes (algebraMap R p.ResidueField r)).trans
     (σ₂.commutes (algebraMap R p.ResidueField r)).symm
+
 private theorem ext_field_of_comap_injective_of_isPurelyInseparable
     (hinj : Function.Injective (PrimeSpectrum.comap (algebraMap R S)))
     (hinsep : ∀ (q : Ideal S) [q.IsPrime],
@@ -387,6 +396,7 @@ theorem Radicial.ext_of_isReduced {K : Type w} [CommRing K] [IsReduced K]
   let _ : Algebra R S := f.toAlgebra
   have _ : Algebra.IsRadicial R S := hf
   exact Algebra.IsRadicial.ext_of_isReduced h
+
 /-- Equivalence of `ker lmul' ≤ nilradical` with surjectivity of `PrimeSpectrum.comap lmul'`. -/
 theorem ker_lmul_le_nilradical_iff_comap_surjective (f : R →+* S) :
     let _ := f.toAlgebra
@@ -395,12 +405,14 @@ theorem ker_lmul_le_nilradical_iff_comap_surjective (f : R →+* S) :
         (PrimeSpectrum.comap (Algebra.TensorProduct.lmul' R (S := S)).toRingHom) := by
   let _ : Algebra R S := f.toAlgebra
   exact Algebra.ker_lmul_le_nilradical_iff_comap_surjective
+
 /-- Every radicial ring homomorphism induces an injective map on prime spectra. -/
 theorem Radicial.comap_injective {f : R →+* S} (hf : f.Radicial) :
     Function.Injective (PrimeSpectrum.comap f) := by
   let _ : Algebra R S := f.toAlgebra
   have _ : Algebra.IsRadicial R S := hf
   exact Algebra.IsRadicial.comap_injective
+
 /-- Every radicial ring homomorphism induces purely inseparable residue-field extensions. -/
 theorem Radicial.isPurelyInseparable_residueFieldMap {f : R →+* S} (hf : f.Radicial)
     (q : Ideal S) [q.IsPrime] :
@@ -507,6 +519,7 @@ theorem RingHom.IsEpimorphism.radicial {R : Type u} {S : Type v} [CommRing R] [C
   let _ : Algebra R S := f.toAlgebra
   have _ : Algebra.IsEpi R S := hf.toAlgebra
   exact Algebra.IsRadicial.of_isEpi
+
 /-- If `p` is prime, `(p : S) = 0`, and every element of `S` has some `p ^ n`-th power in `f.range`,
 then `f : R →+* S` is radicial. -/
 theorem RingHom.Radicial.of_pow_prime_mem_range {R : Type u} {S : Type v}
@@ -530,10 +543,12 @@ theorem RingHom.Radicial.of_pow_prime_mem_range {R : Type u} {S : Type v}
       ← hr]
     change (algebraMap R S r) ⊗ₜ[R] (1 : S) - (1 : S) ⊗ₜ[R] (algebraMap R S r) = 0
     rw [Algebra.TensorProduct.tmul_one_eq_one_tmul, sub_self]
+
 /-- The `p`-th power Frobenius endomorphism of a characteristic-`p` commutative ring is radicial. -/
 theorem RingHom.Radicial.frobenius (R : Type u) [CommRing R] (p : ℕ) [hp : Fact p.Prime]
     [CharP R p] : (_root_.frobenius R p).Radicial :=
   of_pow_prime_mem_range hp.out (CharP.cast_eq_zero R p) fun b ↦ ⟨1, b, by rw [pow_one]; rfl⟩
+
 /-- **Unramified rigidity (`Algebra` version)**: for an essentially finite-type `R`-algebra `S`,
 `S` is an epimorphism over `R` if and only if `S` is radicial and formally unramified over `R`. -/
 theorem Algebra.isEpi_iff_isRadicial_and_formallyUnramified {R : Type u} {S : Type v}
@@ -557,6 +572,7 @@ theorem Algebra.isEpi_iff_isRadicial_and_formallyUnramified {R : Type u} {S : Ty
       RingHom.ker (Algebra.TensorProduct.lmul' R (S := S)).toRingHom := by simp
   rw [hker_eq, Ideal.mem_bot] at hmem
   exact sub_eq_zero.mp hmem
+
 /-- **Unramified rigidity (`RingHom` version)** for essentially finite-type ring homomorphisms. -/
 theorem RingHom.isEpimorphism_iff_radicial_and_formallyUnramified {R : Type u} {S : Type v}
     [CommRing R] [CommRing S] {f : R →+* S} (hf : f.EssFiniteType) :
@@ -565,6 +581,7 @@ theorem RingHom.isEpimorphism_iff_radicial_and_formallyUnramified {R : Type u} {
   let _ : Algebra R S := f.toAlgebra
   have _ : Algebra.EssFiniteType R S := hf
   exact Algebra.isEpi_iff_isRadicial_and_formallyUnramified
+
 /-- An étale `R`-algebra is radicial if and only if it is flat and an epimorphism. -/
 theorem Algebra.Etale.isRadicial_iff_flat_and_isEpi {R : Type u} {S : Type v}
     [CommRing R] [CommRing S] [Algebra R S] [Algebra.Etale R S] :
@@ -572,6 +589,7 @@ theorem Algebra.Etale.isRadicial_iff_flat_and_isEpi {R : Type u} {S : Type v}
   ⟨fun hrad ↦ ⟨inferInstance,
     Algebra.isEpi_iff_isRadicial_and_formallyUnramified.mpr ⟨hrad, inferInstance⟩⟩,
    fun ⟨_, _⟩ ↦ inferInstance⟩
+
 /-- An étale ring homomorphism `f : R →+* S` is radicial iff it is a flat epimorphism. -/
 theorem RingHom.Etale.radicial_iff_flat_and_isEpimorphism {R : Type u} {S : Type v}
     [CommRing R] [CommRing S] {f : R →+* S} (hf : f.Etale) :
@@ -581,6 +599,7 @@ theorem RingHom.Etale.radicial_iff_flat_and_isEpimorphism {R : Type u} {S : Type
   have _ : Algebra.Etale R S := hf
   rw [← f.algebraMap_toAlgebra, RingHom.radicial_algebraMap, RingHom.flat_algebraMap_iff]
   exact Algebra.Etale.isRadicial_iff_flat_and_isEpi
+
 /-- An étale ring homomorphism `f : R →+* S` is bijective iff it is radicial and faithfully flat. -/
 theorem RingHom.Etale.bijective_iff_radicial_and_faithfullyFlat {R : Type u} {S : Type v}
     [CommRing R] [CommRing S] {f : R →+* S} (hf : f.Etale) :
@@ -589,6 +608,7 @@ theorem RingHom.Etale.bijective_iff_radicial_and_faithfullyFlat {R : Type u} {S 
     RingHom.FaithfullyFlat.of_bijective hbij⟩,
    fun ⟨hrad, hff⟩ ↦ hff.isEpimorphism_iff_bijective.mp
     (hf.radicial_iff_flat_and_isEpimorphism.mp hrad).2⟩
+
 /-- An étale ring homomorphism is bijective iff it is radicial and surjective on prime spectra. -/
 theorem RingHom.Etale.bijective_iff_radicial_and_comap_surjective {R : Type u} {S : Type v}
     [CommRing R] [CommRing S] {f : R →+* S} (hf : f.Etale) :
@@ -604,11 +624,13 @@ namespace Algebra.IsRadicial
 instance self (R : Type u) [CommRing R] : Algebra.IsRadicial R R :=
   have _ : Algebra.IsEpi R R := Algebra.isEpi_of_surjective_algebraMap R R Function.surjective_id
   inferInstance
+
 /-- Surjective `R`-algebra structure maps are radicial. -/
 theorem of_surjective {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S]
     (h : Function.Surjective (algebraMap R S)) : Algebra.IsRadicial R S :=
   have _ : Algebra.IsEpi R S := Algebra.isEpi_of_surjective_algebraMap R S h
   inferInstance
+
 /-- Bijective `R`-algebra structure maps are radicial. -/
 theorem of_bijective {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S]
     (h : Function.Bijective (algebraMap R S)) : Algebra.IsRadicial R S := of_surjective h.2
@@ -679,15 +701,19 @@ variable {R : Type u} {S : Type v} {T : Type w} [CommRing R] [CommRing S] [CommR
 variable (R) in
 /-- The identity homomorphism of any commutative ring is radicial. -/
 theorem id : (RingHom.id R).Radicial := Algebra.IsRadicial.self R
+
 /-- Every surjective ring homomorphism is radicial. -/
 theorem of_surjective {f : R →+* S} (hf : Function.Surjective f) : f.Radicial := by
   let _ : Algebra R S := f.toAlgebra; exact Algebra.IsRadicial.of_surjective hf
+
 /-- Every bijective ring homomorphism is radicial. -/
 theorem of_bijective {f : R →+* S} (hf : Function.Bijective f) : f.Radicial := of_surjective hf.2
+
 /-- Composition of radicial ring homomorphisms across arbitrary universes. -/
 theorem comp {f : R →+* S} {g : S →+* T} (hf : f.Radicial) (hg : g.Radicial) :
     (g.comp f).Radicial := by
   algebraize [f, g, g.comp f]; exact Algebra.IsRadicial.trans R S T
+
 /-- Right-cancellation: if `g.comp f` is radicial, then `g` is radicial across universes. -/
 theorem of_comp {f : R →+* S} {g : S →+* T} (h : (g.comp f).Radicial) : g.Radicial := by
   algebraize [f, g, g.comp f]; exact Algebra.IsRadicial.of_restrictScalars R S T
@@ -696,24 +722,30 @@ section MetaPropertiesAndDescent
 
 /-- `RingHom.Radicial` contains all identity ring homomorphisms. -/
 theorem containsIdentities : ContainsIdentities.{u} Radicial := fun R _ ↦ id R
+
 /-- `RingHom.Radicial` is stable under composition. -/
 theorem stableUnderComposition : StableUnderComposition.{u} Radicial :=
   fun _ _ _ _ _ _ _ _ hf hg ↦ hf.comp hg
+
 /-- `RingHom.Radicial` respects ring isomorphisms. -/
 theorem respectsIso : RespectsIso.{u} Radicial :=
   stableUnderComposition.respectsIso fun e ↦ of_bijective e.bijective
+
 /-- `RingHom.Radicial` is stable under arbitrary cobase change. -/
 theorem isStableUnderBaseChange : IsStableUnderBaseChange.{u} Radicial := by
   refine IsStableUnderBaseChange.mk respectsIso fun R S T _ _ _ _ _ h ↦ ?_
   rw [radicial_algebraMap] at h ⊢; infer_instance
+
 /-- Every localization map `R →+* M⁻¹R` is radicial. -/
 theorem holdsForLocalization : HoldsForLocalization.{u} Radicial := by
   intro R S _ _ _ M _
   rw [radicial_algebraMap, Algebra.isRadicial_iff_forall_field]
   exact fun _ _ _ _ hg ↦ IsLocalization.ringHom_ext M hg
+
 /-- Every principal localization map `R →+* R[1/r]` is radicial. -/
 theorem holdsForLocalizationAway : HoldsForLocalizationAway.{u} Radicial :=
   holdsForLocalization.holdsForLocalizationAway
+
 /-- `RingHom.Radicial` is preserved by localization at any multiplicative submonoid. -/
 theorem localizationPreserves : LocalizationPreserves.{u} Radicial :=
   isStableUnderBaseChange.localizationPreserves
@@ -798,6 +830,7 @@ theorem codescendsAlong_faithfullyFlat : CodescendsAlong.{u} Radicial Faithfully
 /-- The diagonal map `algebraMap ℚ (ℚ × ℚ)` is not radicial. -/
 theorem not_radicial_algebraMap_rat_prod : ¬ (algebraMap ℚ (ℚ × ℚ)).Radicial :=
   not_radicial_algebraMap_prod ℚ
+
 private theorem surjective_comp_away_idempotent {e : ℚ × ℚ} (he : e * e = e)
     (heq : ∀ p : ℚ × ℚ, ∃ q : ℚ, e * p = e * (q, q)) :
     Function.Surjective

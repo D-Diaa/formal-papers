@@ -111,27 +111,36 @@ variable {J : Type*} {β : Set.Ioo (0 : ℝ) 1}
 
 /-- Left shift on `OneSidedSym J β`. -/
 def shift (ω : OneSidedSym J β) : OneSidedSym J β := ⟨fun k ↦ ω.seq (k + 1)⟩
+
 @[simp] lemma shift_seq (ω : OneSidedSym J β) (k : ℕ) : (shift ω).seq k = ω.seq (k + 1) := rfl
+
 @[simp] lemma shift_iterate_seq (ω : OneSidedSym J β) (n k : ℕ) :
     (shift^[n] ω).seq k = ω.seq (k + n) := by
   induction n generalizing ω with
   | zero => simp
   | succ n ih => rw [Function.iterate_succ_apply, ih, shift_seq]; exact congrArg ω.seq (by omega)
+
 /-- Time-0 cylinder partition piece `{ ω | ω.seq 0 = j }`. -/
 def cyl (j : J) : Set (OneSidedSym J β) := { ω | ω.seq 0 = j }
+
 @[simp, grind =] lemma mem_cyl_iff {j : J} {ω : OneSidedSym J β} :
     ω ∈ cyl j ↔ ω.seq 0 = j := Iff.rfl
+
 lemma samePartitionPiece_cyl_iff (ω η : OneSidedSym J β) :
     samePartitionPiece (cyl (J := J) (β := β)) ω η ↔ ω.seq 0 = η.seq 0 :=
   ⟨fun ⟨_, h1, h2⟩ ↦ h1.trans h2.symm, fun h ↦ ⟨ω.seq 0, rfl, h.symm⟩⟩
+
 lemma pairwise_disjoint_cyl : Pairwise (Disjoint on cyl (J := J) (β := β)) := fun _ _ hij ↦
   Set.disjoint_left.mpr fun _ h1 h2 ↦ hij (h1.symm.trans h2)
+
 lemma iUnion_cyl : (⋃ j : J, cyl (J := J) (β := β) j) = Set.univ :=
   Set.eq_univ_of_forall fun ω ↦ Set.mem_iUnion.mpr ⟨ω.seq 0, rfl⟩
+
 lemma natCast_le_separationTime_cyl_iff (ω η : OneSidedSym J β) (N : ℕ) :
     (N : ℕ∞) ≤ separationTime (shift (J := J) (β := β)) cyl ω η ↔ ∀ k < N, ω.seq k = η.seq k := by
   rw [natCast_le_separationTime_iff]
   simp only [samePartitionPiece_cyl_iff, shift_iterate_seq, zero_add]
+
 lemma separationTime_cyl_eq_top_iff (ω η : OneSidedSym J β) :
     separationTime (shift (J := J) (β := β)) cyl ω η = ⊤ ↔ ω = η := by
   rw [separationTime_eq_top_iff]
@@ -148,11 +157,14 @@ noncomputable instance instMetricSpace : MetricSpace (OneSidedSym J β) where
     ((symbolicDist_eq_zero_iff β.2.1 _ _).mp h)
 
 lemma dist_eq (ω η : OneSidedSym J β) : dist ω η = symbolicDist shift cyl β.1 ω η := rfl
+
 lemma dist_le_one (ω η : OneSidedSym J β) : dist ω η ≤ 1 :=
   symbolicDist_le_one β.2.1.le β.2.2.le ω η
+
 lemma dist_le_pow_iff (ω η : OneSidedSym J β) (N : ℕ) :
     dist ω η ≤ β.1 ^ N ↔ ∀ k < N, ω.seq k = η.seq k := by
   rw [dist_eq, symbolicDist_le_pow_iff β.2.1 β.2.2, natCast_le_separationTime_cyl_iff]
+
 lemma seq_eq_of_dist_lt {ω η : OneSidedSym J β} {N : ℕ} (h : dist ω η < β.1 ^ N) :
     ∀ k ≤ N, ω.seq k = η.seq k := fun k hk ↦
   (natCast_le_separationTime_cyl_iff ω η (N + 1)).mp
@@ -193,13 +205,16 @@ instance instSeparableSpace [Countable J] : TopologicalSpace.SeparableSpace (One
 /-- Product σ-algebra on `OneSidedSym J β`, pulled back along `OneSidedSym.seq`. -/
 instance instMeasurableSpace [MeasurableSpace J] : MeasurableSpace (OneSidedSym J β) :=
   MeasurableSpace.comap OneSidedSym.seq MeasurableSpace.pi
+
 lemma measurable_seq [MeasurableSpace J] : Measurable (OneSidedSym.seq (J := J) (β := β)) :=
   comap_measurable OneSidedSym.seq
+
 lemma measurable_mk [MeasurableSpace J] : Measurable (OneSidedSym.mk (J := J) (β := β)) :=
   measurable_iff_comap_le.mpr (by
     rw [instMeasurableSpace, MeasurableSpace.comap_comp]
     change MeasurableSpace.comap id MeasurableSpace.pi ≤ MeasurableSpace.pi
     rw [MeasurableSpace.comap_id])
+
 lemma measurable_eval [MeasurableSpace J] (k : ℕ) :
     Measurable fun ω : OneSidedSym J β ↦ ω.seq k := (measurable_pi_apply k).comp measurable_seq
 
@@ -241,9 +256,11 @@ instance instBorelSpace [Countable J] [MeasurableSpace J] [DiscreteMeasurableSpa
 
 lemma measurable_shift [MeasurableSpace J] : Measurable (shift (J := J) (β := β)) :=
   measurable_mk.comp (Measurable.of_eval fun k ↦ measurable_eval (k + 1))
+
 lemma measurableSet_cyl [MeasurableSpace J] [DiscreteMeasurableSpace J] (j : J) :
     MeasurableSet (cyl (J := J) (β := β) j) :=
   (measurable_eval 0) (MeasurableSet.of_discrete (s := {j}))
+
 lemma bijOn_shift_cyl (j : J) : Set.BijOn (shift (J := J) (β := β)) (cyl j) Set.univ := by
   refine ⟨fun _ _ ↦ Set.mem_univ _, fun ω hω η hη hsh ↦ OneSidedSym.ext (funext fun k ↦ ?_),
     fun y _ ↦ ⟨⟨fun k ↦ match k with | 0 => j | k + 1 => y.seq k⟩, rfl, OneSidedSym.ext rfl⟩⟩
@@ -374,52 +391,69 @@ variable {J : Type*} {β : Set.Ioo (0 : ℝ) 1}
 
 /-- Two-sided left shift `ξ ↦ (k ↦ ξ (k + 1))`. -/
 def shift (ξ : TwoSidedSym J β) : TwoSidedSym J β := ⟨fun k ↦ ξ.seq (k + 1)⟩
+
 @[simp] lemma shift_seq (ξ : TwoSidedSym J β) (k : ℤ) : (shift ξ).seq k = ξ.seq (k + 1) := rfl
+
 @[simp] lemma shift_iterate_seq (ξ : TwoSidedSym J β) (n : ℕ) (k : ℤ) :
     (shift^[n] ξ).seq k = ξ.seq (k + n) := by
   induction n generalizing ξ with
   | zero => simp
   | succ n ih => rw [Function.iterate_succ_apply, ih, shift_seq]; exact congrArg ξ.seq (by omega)
+
 /-- Quotient projection `TwoSidedSym J β → OneSidedSym J β`, keeping nonnegative coordinates. -/
 def proj (ξ : TwoSidedSym J β) : OneSidedSym J β := ⟨fun k : ℕ ↦ ξ.seq k⟩
+
 /-- Folding map `TwoSidedSym J β ≃ OneSidedSym (J × J) β` sending `ξ` to `k ↦ (ξ k, ξ (-k - 1))`.
 -/
 def fold (ξ : TwoSidedSym J β) : OneSidedSym (J × J) β :=
   ⟨fun k : ℕ ↦ (ξ.seq k, ξ.seq (-(k : ℤ) - 1))⟩
+
 /-- Inverse unfolding map `OneSidedSym (J × J) β → TwoSidedSym J β`. -/
 def unfold (ω : OneSidedSym (J × J) β) : TwoSidedSym J β :=
   ⟨fun z : ℤ ↦ if 0 ≤ z then (ω.seq z.toNat).1 else (ω.seq (-z - 1).toNat).2⟩
+
 lemma unfold_fold (ξ : TwoSidedSym J β) : unfold (fold ξ) = ξ :=
   TwoSidedSym.ext <| funext fun z ↦ by
     by_cases hz : 0 ≤ z
     · simp [unfold, fold, hz]
     · simp only [unfold, fold, hz, ↓reduceIte]; exact congrArg ξ.seq (by omega)
+
 lemma fold_unfold (ω : OneSidedSym (J × J) β) : fold (unfold ω) = ω :=
   OneSidedSym.ext <| funext fun k ↦ by
     have hneg : ¬ (0 : ℤ) ≤ -(k : ℤ) - 1 := by omega
     have hto : (-(-(k : ℤ) - 1) - 1).toNat = k := by omega
     simp only [fold, unfold, Nat.cast_nonneg, ↓reduceIte, Int.toNat_natCast, hneg, hto]
+
 /-- Bijection `TwoSidedSym J β ≃ OneSidedSym (J × J) β`. -/
 def foldEquiv : TwoSidedSym J β ≃ OneSidedSym (J × J) β where
   toFun := fold; invFun := unfold; left_inv := unfold_fold; right_inv := fold_unfold
+
 @[simp] lemma proj_seq (ξ : TwoSidedSym J β) (k : ℕ) : (proj ξ).seq k = ξ.seq k := rfl
+
 lemma semiconj_proj : Function.Semiconj (proj (J := J) (β := β)) shift OneSidedSym.shift :=
   fun _ ↦ OneSidedSym.ext (funext fun k ↦ by simp [proj, shift, Nat.cast_add])
+
 lemma surjective_proj [Nonempty J] : Function.Surjective (proj (J := J) (β := β)) := fun ω ↦ by
   rcases ‹Nonempty J› with ⟨j₀⟩
   exact ⟨⟨fun k : ℤ ↦ if 0 ≤ k then ω.seq k.toNat else j₀⟩,
     OneSidedSym.ext (funext fun k ↦ by simp [proj])⟩
+
 /-- Stable leaf `{ η | ∀ k : ℕ, η.seq k = ξ.seq k }` (matching nonnegative coordinates). -/
 def ws (ξ : TwoSidedSym J β) : Set (TwoSidedSym J β) := { η | ∀ k : ℕ, η.seq k = ξ.seq k }
+
 /-- Unstable leaf `{ η | ∀ k : ℕ, η.seq (-k - 1) = ξ.seq (-k - 1) }` (matching negative coords). -/
 def wu (ξ : TwoSidedSym J β) : Set (TwoSidedSym J β) :=
   { η | ∀ k : ℕ, η.seq (-(k : ℤ) - 1) = ξ.seq (-(k : ℤ) - 1) }
+
 @[simp, grind =] lemma mem_ws_iff {ξ η : TwoSidedSym J β} :
     η ∈ ws ξ ↔ ∀ k : ℕ, η.seq k = ξ.seq k := Iff.rfl
+
 @[simp, grind =] lemma mem_wu_iff {ξ η : TwoSidedSym J β} :
     η ∈ wu ξ ↔ ∀ k : ℕ, η.seq (-(k : ℤ) - 1) = ξ.seq (-(k : ℤ) - 1) := Iff.rfl
+
 lemma proj_eq_iff (ξ η : TwoSidedSym J β) : proj ξ = proj η ↔ η ∈ ws ξ := by
   simp [OneSidedSym.ext_iff, funext_iff, proj, mem_ws_iff, eq_comm]
+
 lemma product_structure (ξ η : TwoSidedSym J β) : ∃! ζ : TwoSidedSym J β, ζ ∈ ws ξ ∧ ζ ∈ wu η := by
   refine ⟨⟨fun k : ℤ ↦ if 0 ≤ k then ξ.seq k else η.seq k⟩, ⟨fun k ↦ by simp, fun k ↦ ?_⟩, ?_⟩
   · have hneg : ¬ (0 : ℤ) ≤ -(k : ℤ) - 1 := by omega
@@ -434,16 +468,22 @@ lemma product_structure (ξ η : TwoSidedSym J β) : ∃! ζ : TwoSidedSym J β,
 -/
 noncomputable instance instMetricSpace : MetricSpace (TwoSidedSym J β) :=
   MetricSpace.induced fold foldEquiv.injective inferInstance
+
 lemma dist_eq (ξ η : TwoSidedSym J β) : dist ξ η = dist (fold ξ) (fold η) := rfl
+
 lemma isometry_fold : Isometry (fold (J := J) (β := β)) := fun _ _ ↦ rfl
+
 lemma isometry_unfold : Isometry (unfold (J := J) (β := β)) :=
   Isometry.of_dist_eq fun ω η ↦ by rw [dist_eq, fold_unfold, fold_unfold]
+
 lemma dist_le_one (ξ η : TwoSidedSym J β) : dist ξ η ≤ 1 :=
   OneSidedSym.dist_le_one (fold ξ) (fold η)
+
 lemma dist_le_pow_iff (ξ η : TwoSidedSym J β) (N : ℕ) :
     dist ξ η ≤ β.1 ^ N ↔
       ∀ k < N, ξ.seq k = η.seq k ∧ ξ.seq (-(k : ℤ) - 1) = η.seq (-(k : ℤ) - 1) := by
   rw [dist_eq, OneSidedSym.dist_le_pow_iff]; simp only [fold, Prod.mk.injEq]
+
 lemma seq_eq_of_dist_lt {ξ η : TwoSidedSym J β} {N : ℕ} (h : dist ξ η < β.1 ^ N) :
     ∀ k ≤ N, ξ.seq k = η.seq k ∧ ξ.seq (-(k : ℤ) - 1) = η.seq (-(k : ℤ) - 1) := fun k hk ↦
   Prod.mk.inj (OneSidedSym.seq_eq_of_dist_lt h k hk)
@@ -468,13 +508,16 @@ instance instSeparableSpace [Countable J] : TopologicalSpace.SeparableSpace (Two
 /-- Product σ-algebra on `TwoSidedSym J β`, pulled back along `TwoSidedSym.seq`. -/
 instance instMeasurableSpace [MeasurableSpace J] : MeasurableSpace (TwoSidedSym J β) :=
   MeasurableSpace.comap TwoSidedSym.seq MeasurableSpace.pi
+
 lemma measurable_seq [MeasurableSpace J] : Measurable (TwoSidedSym.seq (J := J) (β := β)) :=
   comap_measurable TwoSidedSym.seq
+
 lemma measurable_mk [MeasurableSpace J] : Measurable (TwoSidedSym.mk (J := J) (β := β)) :=
   measurable_iff_comap_le.mpr (by
     rw [instMeasurableSpace, MeasurableSpace.comap_comp]
     change MeasurableSpace.comap id MeasurableSpace.pi ≤ MeasurableSpace.pi
     rw [MeasurableSpace.comap_id])
+
 lemma measurable_eval [MeasurableSpace J] (z : ℤ) :
     Measurable fun ξ : TwoSidedSym J β ↦ ξ.seq z := (measurable_pi_apply z).comp measurable_seq
 
@@ -510,14 +553,17 @@ instance instBorelSpace [Countable J] [MeasurableSpace J] [DiscreteMeasurableSpa
 
 lemma measurable_shift [MeasurableSpace J] : Measurable (shift (J := J) (β := β)) :=
   measurable_mk.comp (Measurable.of_eval fun k ↦ measurable_eval (k + 1))
+
 lemma measurable_proj [MeasurableSpace J] : Measurable (proj (J := J) (β := β)) :=
   OneSidedSym.measurable_mk.comp (Measurable.of_eval fun k ↦ measurable_eval (k : ℤ))
+
 lemma dist_shift_iterate_stable_le {ξ ζ : TwoSidedSym J β} (hws : ζ ∈ ws ξ) (n : ℕ) :
     dist (shift^[n] ζ) (shift^[n] ξ) ≤ β.1 ^ n :=
   (dist_le_pow_iff _ _ n).mpr fun k hk ↦ by
     simp only [shift_iterate_seq]
     refine ⟨by simpa [Nat.cast_add] using hws (k + n), ?_⟩
     rw [show -(k : ℤ) - 1 + (n : ℤ) = ((n - k - 1 : ℕ) : ℤ) by omega]; exact hws (n - k - 1)
+
 lemma dist_shift_iterate_unstable_le {ξ ζ : TwoSidedSym J β} (hwu : ζ ∈ wu ξ) (n k : ℕ)
     (hsep : ((n + k : ℕ) : ℕ∞) ≤
       separationTime OneSidedSym.shift OneSidedSym.cyl (proj ξ) (proj ζ)) :
@@ -537,9 +583,11 @@ end TwoSidedSym
 noncomputable def twoSidedProdMeasure {J : Type*} [MeasurableSpace J]
     {β : Set.Ioo (0 : ℝ) 1} (w : J → ℝ) : Measure (TwoSidedSym J β) :=
   (Measure.infinitePi (fun _ : ℤ ↦ discreteProbMeasure w)).map TwoSidedSym.mk
+
 lemma twoSidedProdMeasure_def {J : Type*} [MeasurableSpace J]
     {β : Set.Ioo (0 : ℝ) 1} (w : J → ℝ) : twoSidedProdMeasure (β := β) w =
       (Measure.infinitePi (fun _ : ℤ ↦ discreteProbMeasure w)).map TwoSidedSym.mk := rfl
+
 lemma isProbabilityMeasure_twoSidedProdMeasure {J : Type*} [MeasurableSpace J]
     [DiscreteMeasurableSpace J] {β : Set.Ioo (0 : ℝ) 1} {w : J → ℝ}
     (hw : ∀ j, 0 ≤ w j) (hsum : HasSum w 1) :
@@ -547,6 +595,7 @@ lemma isProbabilityMeasure_twoSidedProdMeasure {J : Type*} [MeasurableSpace J]
   have := isProbabilityMeasure_discreteProbMeasure hw hsum
   exact ⟨by rw [twoSidedProdMeasure_def, Measure.map_apply TwoSidedSym.measurable_mk
     MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+
 lemma measurePreserving_twoSidedShift {J : Type*} [MeasurableSpace J] [DiscreteMeasurableSpace J]
     {β : Set.Ioo (0 : ℝ) 1} {w : J → ℝ} (hw : ∀ j, 0 ≤ w j) (hsum : HasSum w 1) :
     MeasurePreserving (TwoSidedSym.shift (J := J) (β := β))
@@ -560,6 +609,7 @@ lemma measurePreserving_twoSidedShift {J : Type*} [MeasurableSpace J] [DiscreteM
     ← Measure.map_map TwoSidedSym.measurable_mk (Measurable.of_eval fun k ↦
       measurable_pi_apply (k + 1)),
     Measure.map_infinitePi_infinitePi_of_inj (f := fun k : ℤ ↦ k + 1) (add_left_injective 1)]
+
 lemma map_twoSidedProj_prodMeasure {J : Type*} [MeasurableSpace J] [DiscreteMeasurableSpace J]
     {β : Set.Ioo (0 : ℝ) 1} {w : J → ℝ} (hw : ∀ j, 0 ≤ w j) (hsum : HasSum w 1) :
     (twoSidedProdMeasure (β := β) w).map TwoSidedSym.proj = oneSidedProdMeasure w := by
@@ -625,12 +675,15 @@ noncomputable instance instMetricSpace : MetricSpace (SymbolicTower (β := β) R
   dist_comm p q := towerSymbolicDist_symm (symbolicRoof Rj) p.toTower q.toTower
   dist_triangle p q r := towerSymbolicDist_triangle (symbolicRoof Rj) p.toTower q.toTower r.toTower
   eq_of_dist_eq_zero h := SymbolicTower.ext (towerSymbolicDist_eq_zero.mp h)
+
 lemma dist_eq (p q : SymbolicTower (β := β) Rj) :
     dist p q = towerSymbolicDist (symbolicRoof Rj) p.toTower q.toTower := rfl
+
 lemma dist_eq_if (p q : SymbolicTower (β := β) Rj) :
     dist p q = if p.toTower.level = q.toTower.level then
       dist p.toTower.baseProj q.toTower.baseProj else 1 :=
   towerSymbolicDist_eq_dist_of_le_one TwoSidedSym.dist_le_one p.toTower q.toTower
+
 lemma dist_le_one (p q : SymbolicTower (β := β) Rj) : dist p q ≤ 1 :=
   towerSymbolicDist_le_one (symbolicRoof Rj) p.toTower q.toTower
 
@@ -693,9 +746,11 @@ instance instSeparableSpace [Countable J] :
 instance instMeasurableSpace [MeasurableSpace J] :
     MeasurableSpace (SymbolicTower (β := β) Rj) :=
   MeasurableSpace.comap SymbolicTower.toTower inferInstance
+
 lemma measurable_toTower [MeasurableSpace J] :
     Measurable (SymbolicTower.toTower (J := J) (β := β) (Rj := Rj)) :=
   comap_measurable SymbolicTower.toTower
+
 lemma measurable_mk [MeasurableSpace J] :
     Measurable (SymbolicTower.mk (J := J) (β := β) (Rj := Rj)) :=
   measurable_iff_comap_le.mpr (by
@@ -754,11 +809,14 @@ instance instBorelSpace [Countable J] [MeasurableSpace J] [DiscreteMeasurableSpa
 /-- Tower dynamics on `SymbolicTower Rj`. -/
 def towerMap (hR : ∀ j, 1 ≤ Rj j) (p : SymbolicTower (β := β) Rj) : SymbolicTower (β := β) Rj :=
   ⟨YoungTower.map TwoSidedSym.shift (fun ξ ↦ hR (ξ.seq 0)) p.toTower⟩
+
 /-- Base slice `{ p | p.toTower.level = 0 } ⊆ SymbolicTower Rj`. -/
 def baseSlice (Rj : J → ℕ) : Set (SymbolicTower (β := β) Rj) := { p | p.toTower.level = 0 }
+
 /-- Base inclusion `TwoSidedSym J β → SymbolicTower.baseSlice Rj`. -/
 def baseEmb (hR : ∀ j, 1 ≤ Rj j) (ξ : TwoSidedSym J β) : baseSlice (β := β) Rj :=
   ⟨⟨YoungTower.baseIncl (R := symbolicRoof Rj) (fun η ↦ hR (η.seq 0)) ξ⟩, rfl⟩
+
 /-- Canonical base equivalence `baseSlice Rj ≃ᵐ TwoSidedSym J β`. -/
 def baseMeasEquiv [MeasurableSpace J] (hR : ∀ j, 1 ≤ Rj j) :
     baseSlice (β := β) Rj ≃ᵐ TwoSidedSym J β where

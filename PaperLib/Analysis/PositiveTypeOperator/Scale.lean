@@ -406,9 +406,13 @@ instance instSMulReal : SMul ℝ (G.PosTypeScale hG hinj τ) :=
   ⟨fun c x ↦ ⟨c • x.val, Submodule.smul_mem _ c x.mem⟩⟩
 
 @[simp] theorem val_zero : (0 : G.PosTypeScale hG hinj τ).val = 0 := rfl
+
 @[simp] theorem val_add (x y : G.PosTypeScale hG hinj τ) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : G.PosTypeScale hG hinj τ) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : G.PosTypeScale hG hinj τ) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem val_smul (c : ℝ) (x : G.PosTypeScale hG hinj τ) : (c • x).val = c • x.val := rfl
 
 instance instAddCommGroup : AddCommGroup (G.PosTypeScale hG hinj τ) :=

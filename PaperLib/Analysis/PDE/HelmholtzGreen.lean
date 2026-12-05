@@ -104,15 +104,18 @@ theorem norm_helmholtzGreen3D_le_of_dist (k : ℝ) {x y : EuclideanSpace ℝ (Fi
 
 private def radialHelmholtz (k r : ℝ) : ℂ :=
   ((4 * Real.pi * r)⁻¹ : ℝ) * Complex.exp (Complex.I * (k : ℂ) * (r : ℂ))
+
 private lemma helmholtzGreen3D_eq_radialHelmholtz (k : ℝ) (x y : E3) :
     helmholtzGreen3D k x y = radialHelmholtz k ‖x - y‖ := by
   rw [helmholtzGreen3D_eq_div, radialHelmholtz, div_eq_inv_mul]; push_cast; rfl
+
 private lemma contDiffAt_radialHelmholtz {n : ℕ∞ω} (k : ℝ) {r : ℝ} (hr : r ≠ 0) :
     ContDiffAt ℝ n (radialHelmholtz k) r := by
   have hof : ContDiff ℝ n (fun t : ℝ ↦ (t : ℂ)) := Complex.ofRealCLM.contDiff
   exact (hof.contDiffAt.comp r ((contDiffAt_const.mul contDiffAt_id).inv
     (mul_ne_zero (by positivity) hr))).mul
     (Complex.contDiff_exp.comp (contDiff_const.mul hof)).contDiffAt
+
 private lemma hasDerivAt_radialHelmholtz (k : ℝ) {r : ℝ} (hr : r ≠ 0) :
     HasDerivAt (radialHelmholtz k) ((Complex.I * (k : ℂ) - (r : ℂ)⁻¹) * radialHelmholtz k r) r := by
   have hof : HasDerivAt (fun t : ℝ ↦ (t : ℂ)) 1 r := Complex.ofRealCLM.hasDerivAt
@@ -128,6 +131,7 @@ private lemma hasDerivAt_radialHelmholtz (k : ℝ) {r : ℝ} (hr : r ≠ 0) :
     ext t; simp [radialHelmholtz, div_eq_inv_mul]]
   refine (hexp.div hden hne).congr_deriv ?_
   dsimp only [radialHelmholtz]; field_simp [hne, Complex.ofReal_ne_zero.mpr hr, Real.pi_ne_zero]
+
 private lemma hasDerivAt_deriv_radialHelmholtz (k : ℝ) {r : ℝ} (hr : r ≠ 0) :
     HasDerivAt (deriv (radialHelmholtz k))
       ((-2 * (r : ℂ)⁻¹) * deriv (radialHelmholtz k) r - (k : ℂ) ^ 2 * radialHelmholtz k r) r := by
@@ -215,9 +219,11 @@ theorem laplacian_helmholtzGreen3D_add_sq_mul (k : ℝ)
   have him := laplacian_clm_radialHelmholtz Complex.imCLM k hxy
   simp only [Complex.reCLM_apply] at hre; simp only [Complex.imCLM_apply] at him
   apply Complex.ext <;> simp [hre, him, pow_two]
+
 private lemma measurable_helmholtzGreen3D (k : ℝ) (y : E3) :
     Measurable (fun z ↦ helmholtzGreen3D k z y) := by
   rw [funext fun z ↦ helmholtzGreen3D_eq_div k z y]; fun_prop
+
 private lemma integrableOn_norm_rpow_helmholtzGreen3D_ball (k : ℝ) (x : E3) {p R : ℝ}
     (hp3 : p < 3) : IntegrableOn (fun y ↦ ‖helmholtzGreen3D k x y‖ ^ p) (ball x R) volume := by
   by_cases hR : R ≤ 0
@@ -389,24 +395,29 @@ theorem isSommerfeldOutgoing3D_helmholtzGreen3D (k : ℝ) (y : EuclideanSpace �
 private def greenBoundaryFlux (k : ℝ) (u : E3 → ℂ) (c x z : E3) : ℂ :=
   fderiv ℝ u z (‖z - c‖⁻¹ • (z - c)) * helmholtzGreen3D k z x -
     u z * fderiv ℝ (fun w ↦ helmholtzGreen3D k w x) z (‖z - c‖⁻¹ • (z - c))
+
 private lemma muHE2_sphere_eq (c : E3) {r : ℝ} (hr : 0 < r) :
     (μHE[2] : Measure E3) (sphere c r) = ENNReal.ofReal (4 * Real.pi * r ^ 2) := by
   have h := TauCeti.euclideanHausdorffMeasure_sphere c hr
   rw [finrank_euclideanSpace_fin, EuclideanSpace.volume_ball_fin_three] at h; norm_num at h
   rw [h, ← ENNReal.ofReal_pow hr.le, show (3 : ENNReal) = ENNReal.ofReal 3 by norm_num,
     ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul (by positivity)]; congr 1; ring
+
 private lemma muHE2_real_sphere_eq (c : E3) {r : ℝ} (hr : 0 < r) :
     (μHE[2] : Measure E3).real (sphere c r) = 4 * Real.pi * r ^ 2 := by
   rw [Measure.real_def, muHE2_sphere_eq c hr, ENNReal.toReal_ofReal (by positivity)]
+
 private lemma isFiniteMeasure_sphere (c : E3) {r : ℝ} (hr : 0 < r) :
     IsFiniteMeasure ((μHE[2] : Measure E3).restrict (sphere c r)) :=
   ⟨by rw [Measure.restrict_apply_univ, muHE2_sphere_eq c hr]; exact ENNReal.ofReal_lt_top⟩
+
 private lemma integrableOn_sphere_of_continuousOn {f : E3 → ℂ} {c : E3} {r : ℝ} (hr : 0 < r)
     (hf : ContinuousOn f (sphere c r)) : IntegrableOn f (sphere c r) μHE[2] := by
   have := isFiniteMeasure_sphere c hr
   obtain ⟨B, hB⟩ := (isCompact_sphere c r).exists_bound_of_continuousOn hf
   refine (integrable_const B).mono' (hf.aestronglyMeasurable isClosed_sphere.measurableSet) ?_
   filter_upwards [ae_restrict_mem isClosed_sphere.measurableSet] with z hz; exact hB z hz
+
 private lemma tendsto_setIntegral_indicator {α : Type*} {l : Filter α} [l.IsCountablyGenerated]
     {s : Set E3} {A : α → Set E3} (hA : ∀ i, MeasurableSet (A i))
     {g : E3 → ℂ} (hg : IntegrableOn g s volume)
@@ -419,6 +430,7 @@ private lemma tendsto_setIntegral_indicator {α : Type*} {l : Filter α} [l.IsCo
     hg.norm (hae.mono fun z hz ↦ (tendsto_const_nhds (x := g z)).congr'
       (hz.mono fun _ hi ↦ (indicator_of_mem hi _).symm))).congr fun i ↦ by
     rw [setIntegral_indicator (hA i)]
+
 private lemma greenSecondIdentity_ball_sdiff_ball (k : ℝ) {u : E3 → ℂ} (hu : ContDiff ℝ 2 u)
     (x₀ x : E3) {R ε : ℝ} (hR : 0 < R) (hε : 0 < ε) (hsub : closedBall x ε ⊆ ball x₀ R) :
     (∫ z in ball x₀ R \ ball x ε, (Δ u z + (k : ℂ) ^ 2 * u z) * helmholtzGreen3D k z x) =
@@ -497,6 +509,7 @@ private lemma greenSecondIdentity_ball_sdiff_ball (k : ℝ) {u : E3 → ℂ} (hu
     Measure.restrict_restrict_of_subset subset_rfl,
     setIntegral_congr_fun isClosed_sphere.measurableSet hbd_out,
     setIntegral_congr_fun isClosed_sphere.measurableSet (fun z _ ↦ hflux_eq x z)]
+
 private lemma tendsto_innerSphere_helmholtzGreen3D (k : ℝ) {u : E3 → ℂ} (hu : ContDiff ℝ 2 u)
     (x : E3) : Tendsto (fun ε : ℝ ↦ ∫ z in sphere x ε, greenBoundaryFlux k u x x z ∂μHE[2])
       (𝓝[>] 0) (𝓝 (u x)) := by
@@ -608,6 +621,7 @@ private lemma tendsto_innerSphere_helmholtzGreen3D (k : ℝ) {u : E3 → ℂ} (h
       (((contDiffAt_helmholtzGreen3D (n := 2) k (hzx_ne z hz)).fderiv_right (m := 1)
         (by norm_num)).continuousAt).continuousWithinAt) hν_cont)))
   exact (integral_sub hi1 hi2).symm
+
 private lemma integral_ball_helmholtzGreen3D_eq_boundary (k : ℝ) {u : E3 → ℂ}
     (hu : ContDiff ℝ 2 u) (x₀ x : E3) {R : ℝ} (hx : x ∈ ball x₀ R) :
     (∫ z in ball x₀ R, (Δ u z + (k : ℂ) ^ 2 * u z) * helmholtzGreen3D k z x) =
@@ -668,6 +682,7 @@ theorem integral_laplacian_add_sq_mul_helmholtzGreen3D (k : ℝ)
     simp [image_eq_zero_of_notMem_tsupport hx_not,
       image_eq_zero_of_notMem_tsupport fun hm ↦ hx_not (TauCeti.tsupport_laplacian_subset φ hm)]
   rw [hvol_eq, integral_ball_helmholtzGreen3D_eq_boundary k hφ 0 y hy_mem, hbd_zero, zero_sub]
+
 private lemma tendsto_outerSphere_sommerfeld (k : ℝ) {v : E3 → ℂ}
     (hout : IsSommerfeldOutgoing3D k v) (x : E3) :
     Tendsto (fun R : ℝ ↦ ∫ z in sphere 0 R, greenBoundaryFlux k v 0 x z ∂μHE[2])

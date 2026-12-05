@@ -327,6 +327,7 @@ instance instPolishSpaceNiceGraphSet : PolishSpace niceGraphSet := isGδ_niceGra
 section Subdivision
 
 private abbrev OrdPairNat : Type := {p : ℕ × ℕ // p.1 < p.2}
+
 private def mkOrdPair (u v : ℕ) (h : u ≠ v) : OrdPairNat := ⟨(min u v, max u v), by omega⟩
 
 private theorem eq_mkOrdPair_of_mem {e : OrdPairNat} {u v : ℕ} (huv : u ≠ v)

@@ -846,9 +846,11 @@ section PlanarWitnesses
 /-- The planar diamond graph $G_{\mathrm{diam}} = K_4 \setminus \{\{0, 2\}\}$ on `Fin 4`, obtained
 by deleting the diagonal $\{0, 2\}$ from $K_4$. -/
 def planarDiamondGraph : SimpleGraph (Fin 4) := (⊤ : SimpleGraph (Fin 4)).deleteEdges {s(0, 2)}
+
 /-- Definitional unfolding of `EuclideanGeometry.planarDiamondGraph`. -/
 theorem planarDiamondGraph_def :
     planarDiamondGraph = (⊤ : SimpleGraph (Fin 4)).deleteEdges {s(0, 2)} := rfl
+
 /-- Adjacency characterization of `EuclideanGeometry.planarDiamondGraph`. -/
 @[simp, grind =] theorem planarDiamondGraph_adj {i j : Fin 4} :
     planarDiamondGraph.Adj i j ↔ i ≠ j ∧ ¬((i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0)) := by

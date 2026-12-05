@@ -84,11 +84,14 @@ variable {V C : Type*}
 /-- The set `C(G)` of active colors appearing in a color-indexed family `G : C → SimpleGraph V`,
 consisting of all colors whose color class has at least one edge. -/
 def activeColors (G : C → SimpleGraph V) : Set C := {c | (G c).edgeSet.Nonempty}
+
 /-- Definitional unfolding of `SimpleGraph.activeColors`. -/
 lemma activeColors_def (G : C → SimpleGraph V) :
     activeColors G = {c | (G c).edgeSet.Nonempty} := rfl
+
 @[simp, grind =] theorem mem_activeColors_iff {G : C → SimpleGraph V} {c : C} :
     c ∈ activeColors G ↔ (G c).edgeSet.Nonempty := .rfl
+
 /-- A color `c` is active in `G` if and only if some pair of vertices is adjacent in `G c`. -/
 theorem mem_activeColors_iff_exists_adj {G : C → SimpleGraph V} {c : C} :
     c ∈ activeColors G ↔ ∃ u v, (G c).Adj u v := by
@@ -97,19 +100,24 @@ theorem mem_activeColors_iff_exists_adj {G : C → SimpleGraph V} {c : C} :
 /-- The set `C(X) = C(G[X])` of colors appearing on edges with both endpoints in `X`. -/
 def inducedColors (G : C → SimpleGraph V) (X : Set V) : Set C :=
   {c | ∃ u ∈ X, ∃ v ∈ X, (G c).Adj u v}
+
 /-- Definitional unfolding of `SimpleGraph.inducedColors`. -/
 lemma inducedColors_def (G : C → SimpleGraph V) (X : Set V) :
     inducedColors G X = {c | ∃ u ∈ X, ∃ v ∈ X, (G c).Adj u v} := rfl
+
 @[simp, grind =] theorem mem_inducedColors_iff {G : C → SimpleGraph V} {X : Set V} {c : C} :
     c ∈ inducedColors G X ↔ ∃ u ∈ X, ∃ v ∈ X, (G c).Adj u v := .rfl
+
 /-- Every color appearing in `G[X]` is an active color of `G`. -/
 theorem inducedColors_subset_activeColors (G : C → SimpleGraph V) (X : Set V) :
     inducedColors G X ⊆ activeColors G := by
   rintro c ⟨u, -, v, -, huv⟩; exact mem_activeColors_iff_exists_adj.mpr ⟨u, v, huv⟩
+
 /-- `inducedColors G X` is monotone in the vertex subset `X`. -/
 theorem inducedColors_mono (G : C → SimpleGraph V) {X Y : Set V} (hXY : X ⊆ Y) :
     inducedColors G X ⊆ inducedColors G Y := by
   rintro c ⟨u, hu, v, hv, huv⟩; exact ⟨u, hXY hu, v, hXY hv, huv⟩
+
 @[simp] theorem inducedColors_univ (G : C → SimpleGraph V) :
     inducedColors G Set.univ = activeColors G := by
   ext c; rw [mem_inducedColors_iff, mem_activeColors_iff_exists_adj]; simp
@@ -121,6 +129,7 @@ noncomputable def colorClassDefect [Finite V] (G : C → SimpleGraph V) [Fintype
   classical
   exact ∑ c : C, if (G c).edgeSet.Nonempty then
     (r - (Set.toFinite (G c).edgeSet).toFinset.card) else 0
+
 /-- Definitional unfolding of `SimpleGraph.colorClassDefect`. -/
 lemma colorClassDefect_def [Finite V] (G : C → SimpleGraph V) [Fintype C] (r : ℕ) :
     colorClassDefect G r =
@@ -130,12 +139,14 @@ lemma colorClassDefect_def [Finite V] (G : C → SimpleGraph V) [Fintype C] (r :
   simp only [colorClassDefect]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   rw [Set.ncard_eq_toFinset_card (G c).edgeSet (Set.toFinite _)]
+
 /-- `colorClassDefect G r` equals the sum of `r - (G c).edgeSet.ncard` over active colors. -/
 theorem colorClassDefect_eq_sum_filter [Finite V] (G : C → SimpleGraph V) [Fintype C] (r : ℕ) :
     colorClassDefect G r =
       ∑ c ∈ @Finset.filter C (fun c ↦ (G c).edgeSet.Nonempty)
         (fun _ ↦ Classical.propDecidable _) Finset.univ, (r - (G c).edgeSet.ncard) := by
   classical rw [colorClassDefect_def, Finset.sum_filter]
+
 /-- When every color class is nonempty, `colorClassDefect G r` sums `r - (G c).edgeSet.ncard`
 over all `c : C`. -/
 theorem colorClassDefect_eq_sum_of_nonempty [Finite V] (G : C → SimpleGraph V) [Fintype C]
@@ -144,6 +155,7 @@ theorem colorClassDefect_eq_sum_of_nonempty [Finite V] (G : C → SimpleGraph V)
   classical
   rw [colorClassDefect_def]
   exact Finset.sum_congr rfl fun c _ ↦ by simp [h c]
+
 /-- `colorClassDefect G r = 0` if and only if every active color class has at least `r` edges. -/
 theorem colorClassDefect_eq_zero_iff [Finite V] (G : C → SimpleGraph V) [Fintype C] (r : ℕ) :
     colorClassDefect G r = 0 ↔ ∀ c, (G c).edgeSet.Nonempty → r ≤ (G c).edgeSet.ncard := by
@@ -161,9 +173,11 @@ theorem colorClassDefect_eq_zero_iff [Finite V] (G : C → SimpleGraph V) [Finty
 of `H` is incident to `v`. -/
 def IsStarAt (H : SimpleGraph V) (v : V) : Prop :=
   H.edgeSet.Nonempty ∧ ∀ x y, H.Adj x y → x = v ∨ y = v
+
 /-- Definitional unfolding of `SimpleGraph.IsStarAt`. -/
 lemma isStarAt_def (H : SimpleGraph V) (v : V) :
     H.IsStarAt v = (H.edgeSet.Nonempty ∧ ∀ x y, H.Adj x y → x = v ∨ y = v) := rfl
+
 @[grind =] theorem isStarAt_iff {H : SimpleGraph V} {v : V} :
     H.IsStarAt v ↔ H.edgeSet.Nonempty ∧ ∀ x y, H.Adj x y → x = v ∨ y = v := .rfl
 
@@ -272,17 +286,21 @@ theorem isStarAt_or_exists_matching_two_or_triangle {H : SimpleGraph V}
 
 /-- A simple graph `H` has a star center if there exists `v : V` such that `H.IsStarAt v`. -/
 def HasStarCenter (H : SimpleGraph V) : Prop := ∃ v, H.IsStarAt v
+
 /-- Definitional unfolding of `SimpleGraph.HasStarCenter`. -/
 lemma hasStarCenter_def (H : SimpleGraph V) : H.HasStarCenter = ∃ v, H.IsStarAt v := rfl
+
 @[simp, grind =] theorem hasStarCenter_iff {H : SimpleGraph V} :
     H.HasStarCenter ↔ ∃ v, H.IsStarAt v := .rfl
 
 /-- A vertex `v : V` is a *star vertex* of `G : C → SimpleGraph V` if some color class `G c` is
 a star graph centered at `v`. -/
 def IsStarVertex (G : C → SimpleGraph V) (v : V) : Prop := ∃ c, (G c).IsStarAt v
+
 /-- Definitional unfolding of `SimpleGraph.IsStarVertex`. -/
 lemma isStarVertex_def (G : C → SimpleGraph V) (v : V) :
     IsStarVertex G v = ∃ c, (G c).IsStarAt v := rfl
+
 @[simp, grind =] theorem isStarVertex_iff {G : C → SimpleGraph V} {v : V} :
     IsStarVertex G v ↔ ∃ c, (G c).IsStarAt v := .rfl
 
@@ -317,13 +335,16 @@ namespace RainbowPath
 /-- A rainbow path uses colors in `S : Set C` if every edge color belongs to `S`. -/
 def UsesColorsIn {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) (S : Set C) : Prop := ∀ i : Fin l, p.colors i ∈ S
+
 /-- Definitional unfolding of `RainbowPath.UsesColorsIn`. -/
 lemma usesColorsIn_def {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) (S : Set C) :
     p.UsesColorsIn S = ∀ i : Fin l, p.colors i ∈ S := rfl
+
 @[simp, grind =] theorem usesColorsIn_iff {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     {p : RainbowPath G u v l} {S : Set C} :
     p.UsesColorsIn S ↔ ∀ i : Fin l, p.colors i ∈ S := .rfl
+
 /-- `UsesColorsIn` is monotone in the color set `S`. -/
 theorem UsesColorsIn.mono {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     {p : RainbowPath G u v l} {S T : Set C} (hST : S ⊆ T) (hp : p.UsesColorsIn S) :
@@ -332,17 +353,21 @@ theorem UsesColorsIn.mono {G : C → SimpleGraph V} {u v : V} {l : ℕ}
 /-- A rainbow path lies in vertex set `X : Set V` if every vertex of the path belongs to `X`. -/
 def InVertexSet {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) (X : Set V) : Prop := ∀ i : Fin (l + 1), p.verts i ∈ X
+
 /-- Definitional unfolding of `RainbowPath.InVertexSet`. -/
 lemma inVertexSet_def {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) (X : Set V) :
     p.InVertexSet X = ∀ i : Fin (l + 1), p.verts i ∈ X := rfl
+
 @[simp, grind =] theorem inVertexSet_iff {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     {p : RainbowPath G u v l} {X : Set V} :
     p.InVertexSet X ↔ ∀ i : Fin (l + 1), p.verts i ∈ X := .rfl
+
 /-- `InVertexSet` is monotone in the vertex set `X`. -/
 theorem InVertexSet.mono {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     {p : RainbowPath G u v l} {X Y : Set V} (hXY : X ⊆ Y) (hp : p.InVertexSet X) :
     p.InVertexSet Y := fun i ↦ hXY (hp i)
+
 /-- If a rainbow path lies in `X`, then all of its colors lie in `inducedColors G X`. -/
 theorem InVertexSet.usesColorsIn_inducedColors {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     {p : RainbowPath G u v l} {X : Set V} (hp : p.InVertexSet X) :
@@ -358,6 +383,7 @@ def nil (G : C → SimpleGraph V) (u : V) : RainbowPath G u u 0 where
   start_eq := rfl
   end_eq := rfl
   adj i := i.elim0
+
 @[simp] theorem nil_verts (G : C → SimpleGraph V) (u : V) (i : Fin 1) :
     (nil G u).verts i = u := rfl
 
@@ -371,10 +397,13 @@ def single {G : C → SimpleGraph V} {u v : V} {c : C} (h : (G c).Adj u v) :
   start_eq := rfl
   end_eq := rfl
   adj i := by fin_cases i; simpa using h
+
 @[simp] theorem single_verts_zero {G : C → SimpleGraph V} {u v : V} {c : C} (h : (G c).Adj u v) :
     (single h).verts 0 = u := rfl
+
 @[simp] theorem single_verts_one {G : C → SimpleGraph V} {u v : V} {c : C} (h : (G c).Adj u v) :
     (single h).verts 1 = v := rfl
+
 @[simp] theorem single_colors {G : C → SimpleGraph V} {u v : V} {c : C} (h : (G c).Adj u v)
     (i : Fin 1) : (single h).colors i = c := rfl
 
@@ -391,10 +420,13 @@ def reverse {G : C → SimpleGraph V} {u v : V} {l : ℕ} (p : RainbowPath G u v
     have h1 : i.castSucc.rev = i.rev.succ := by ext; simp; omega
     have h2 : i.succ.rev = i.rev.castSucc := by ext; simp
     rw [h1, h2]; exact (p.adj i.rev).symm
+
 @[simp] theorem reverse_verts {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) (i : Fin (l + 1)) : p.reverse.verts i = p.verts i.rev := rfl
+
 @[simp] theorem reverse_colors {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) (i : Fin l) : p.reverse.colors i = p.colors i.rev := rfl
+
 @[simp] theorem reverse_reverse {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) : p.reverse.reverse = p := by
   ext i
@@ -426,15 +458,19 @@ def cons {G : C → SimpleGraph V} {u v w : V} {c : C} {l : ℕ}
   start_eq := by simp
   end_eq := by rw [show Fin.last (l + 1) = (Fin.last l).succ from rfl, Fin.cons_succ, p.end_eq]
   adj i := Fin.cases (by simpa [p.start_eq] using h) (fun i' ↦ by simpa using p.adj i') i
+
 @[simp] theorem cons_verts_zero {G : C → SimpleGraph V} {u v w : V} {c : C} {l : ℕ}
     (h : (G c).Adj u v) (p : RainbowPath G v w l) (hu : ∀ i, p.verts i ≠ u)
     (hc : ∀ i, p.colors i ≠ c) : (p.cons h hu hc).verts 0 = u := rfl
+
 @[simp] theorem cons_verts_succ {G : C → SimpleGraph V} {u v w : V} {c : C} {l : ℕ}
     (h : (G c).Adj u v) (p : RainbowPath G v w l) (hu : ∀ i, p.verts i ≠ u)
     (hc : ∀ i, p.colors i ≠ c) (i : Fin (l + 1)) : (p.cons h hu hc).verts i.succ = p.verts i := rfl
+
 @[simp] theorem cons_colors_zero {G : C → SimpleGraph V} {u v w : V} {c : C} {l : ℕ}
     (h : (G c).Adj u v) (p : RainbowPath G v w l) (hu : ∀ i, p.verts i ≠ u)
     (hc : ∀ i, p.colors i ≠ c) : (p.cons h hu hc).colors 0 = c := rfl
+
 @[simp] theorem cons_colors_succ {G : C → SimpleGraph V} {u v w : V} {c : C} {l : ℕ}
     (h : (G c).Adj u v) (p : RainbowPath G v w l) (hu : ∀ i, p.verts i ≠ u)
     (hc : ∀ i, p.colors i ≠ c) (i : Fin l) : (p.cons h hu hc).colors i.succ = p.colors i := rfl
@@ -475,17 +511,21 @@ def snoc {G : C → SimpleGraph V} {u v w : V} {c : C} {l : ℕ}
       exact h
     · rw [Fin.snoc_castSucc, Fin.snoc_castSucc, Fin.succ_castSucc, Fin.snoc_castSucc]
       exact p.adj i'
+
 @[simp] theorem snoc_verts_castSucc {G : C → SimpleGraph V} {u v w : V} {c : C} {l : ℕ}
     (p : RainbowPath G u v l) (h : (G c).Adj v w) (hw : ∀ i, p.verts i ≠ w)
     (hc : ∀ i, p.colors i ≠ c) (i : Fin (l + 1)) :
     (p.snoc h hw hc).verts i.castSucc = p.verts i := by simp [snoc]
+
 @[simp] theorem snoc_verts_last {G : C → SimpleGraph V} {u v w : V} {c : C} {l : ℕ}
     (p : RainbowPath G u v l) (h : (G c).Adj v w) (hw : ∀ i, p.verts i ≠ w)
     (hc : ∀ i, p.colors i ≠ c) : (p.snoc h hw hc).verts (Fin.last (l + 1)) = w := by simp [snoc]
+
 @[simp] theorem snoc_colors_castSucc {G : C → SimpleGraph V} {u v w : V} {c : C} {l : ℕ}
     (p : RainbowPath G u v l) (h : (G c).Adj v w) (hw : ∀ i, p.verts i ≠ w)
     (hc : ∀ i, p.colors i ≠ c) (i : Fin l) :
     (p.snoc h hw hc).colors i.castSucc = p.colors i := by simp [snoc]
+
 @[simp] theorem snoc_colors_last {G : C → SimpleGraph V} {u v w : V} {c : C} {l : ℕ}
     (p : RainbowPath G u v l) (h : (G c).Adj v w) (hw : ∀ i, p.verts i ≠ w)
     (hc : ∀ i, p.colors i ≠ c) : (p.snoc h hw hc).colors (Fin.last l) = c := by simp [snoc]
@@ -554,6 +594,7 @@ def append {G : C → SimpleGraph V} {u v w : V} {l₁ l₂ : ℕ}
       have hstep := q.adj ⟨k.val - l₁, by omega⟩
       rw [hcast, hsucc] at hstep
       exact hstep
+
 @[simp] theorem append_verts_of_lt {G : C → SimpleGraph V} {u v w : V} {l₁ l₂ : ℕ}
     (p : RainbowPath G u v l₁) (q : RainbowPath G v w l₂)
     (hv : ∀ (i : Fin (l₁ + 1)) (j : Fin (l₂ + 1)),
@@ -561,6 +602,7 @@ def append {G : C → SimpleGraph V} {u v w : V} {l₁ l₂ : ℕ}
     (hc : ∀ (i : Fin l₁) (j : Fin l₂), p.colors i ≠ q.colors j)
     {k : Fin (l₁ + l₂ + 1)} (hk : k.val < l₁) :
     (p.append q hv hc).verts k = p.verts ⟨k.val, by omega⟩ := by simp [append, hk]
+
 @[simp] theorem append_verts_of_le {G : C → SimpleGraph V} {u v w : V} {l₁ l₂ : ℕ}
     (p : RainbowPath G u v l₁) (q : RainbowPath G v w l₂)
     (hv : ∀ (i : Fin (l₁ + 1)) (j : Fin (l₂ + 1)),
@@ -569,6 +611,7 @@ def append {G : C → SimpleGraph V} {u v w : V} {l₁ l₂ : ℕ}
     {k : Fin (l₁ + l₂ + 1)} (hk : l₁ ≤ k.val) :
     (p.append q hv hc).verts k = q.verts ⟨k.val - l₁, by omega⟩ := by
   simp [append, Nat.not_lt.mpr hk]
+
 @[simp] theorem append_colors_of_lt {G : C → SimpleGraph V} {u v w : V} {l₁ l₂ : ℕ}
     (p : RainbowPath G u v l₁) (q : RainbowPath G v w l₂)
     (hv : ∀ (i : Fin (l₁ + 1)) (j : Fin (l₂ + 1)),
@@ -576,6 +619,7 @@ def append {G : C → SimpleGraph V} {u v w : V} {l₁ l₂ : ℕ}
     (hc : ∀ (i : Fin l₁) (j : Fin l₂), p.colors i ≠ q.colors j)
     {k : Fin (l₁ + l₂)} (hk : k.val < l₁) :
     (p.append q hv hc).colors k = p.colors ⟨k.val, hk⟩ := by simp [append, hk]
+
 @[simp] theorem append_colors_of_le {G : C → SimpleGraph V} {u v w : V} {l₁ l₂ : ℕ}
     (p : RainbowPath G u v l₁) (q : RainbowPath G v w l₂)
     (hv : ∀ (i : Fin (l₁ + 1)) (j : Fin (l₂ + 1)),
@@ -600,9 +644,11 @@ def take {G : C → SimpleGraph V} {u v : V} {l : ℕ}
   start_eq := p.start_eq
   end_eq := rfl
   adj i := p.adj ⟨i.val, by omega⟩
+
 @[simp] theorem take_verts {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) (k : ℕ) (hk : k ≤ l) (i : Fin (k + 1)) :
     (p.take k hk).verts i = p.verts ⟨i.val, by omega⟩ := rfl
+
 @[simp] theorem take_colors {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) (k : ℕ) (hk : k ≤ l) (i : Fin k) :
     (p.take k hk).colors i = p.colors ⟨i.val, by omega⟩ := rfl
@@ -631,9 +677,11 @@ def drop {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     have hstep := p.adj ⟨k + i.val, by omega⟩
     rw [hcast, hsucc] at hstep
     exact hstep
+
 @[simp] theorem drop_verts {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) (k : ℕ) (hk : k ≤ l) (i : Fin (l - k + 1)) :
     (p.drop k hk).verts i = p.verts ⟨k + i.val, by omega⟩ := rfl
+
 @[simp] theorem drop_colors {G : C → SimpleGraph V} {u v : V} {l : ℕ}
     (p : RainbowPath G u v l) (k : ℕ) (hk : k ≤ l) (i : Fin (l - k)) :
     (p.drop k hk).colors i = p.colors ⟨k + i.val, by omega⟩ := rfl
@@ -648,8 +696,10 @@ def ofLe {G G' : C → SimpleGraph V} {u v : V} {l : ℕ}
   start_eq := p.start_eq
   end_eq := p.end_eq
   adj i := hle (p.colors i) (p.adj i)
+
 @[simp] theorem ofLe_verts {G G' : C → SimpleGraph V} {u v : V} {l : ℕ}
     (hle : ∀ c, G c ≤ G' c) (p : RainbowPath G u v l) : (p.ofLe hle).verts = p.verts := rfl
+
 @[simp] theorem ofLe_colors {G G' : C → SimpleGraph V} {u v : V} {l : ℕ}
     (hle : ∀ c, G c ≤ G' c) (p : RainbowPath G u v l) : (p.ofLe hle).colors = p.colors := rfl
 
@@ -677,9 +727,11 @@ structure RainbowCycle (G : C → SimpleGraph V) (l : ℕ) where
 if there exists `l ≤ b` admitting a `RainbowCycle G l`. -/
 def HasRainbowCycleOfLengthLe (G : C → SimpleGraph V) (b : ℕ) : Prop :=
   ∃ l ≤ b, Nonempty (RainbowCycle G l)
+
 /-- Definitional unfolding of `SimpleGraph.HasRainbowCycleOfLengthLe`. -/
 lemma hasRainbowCycleOfLengthLe_def (G : C → SimpleGraph V) (b : ℕ) :
     HasRainbowCycleOfLengthLe G b = ∃ l ≤ b, Nonempty (RainbowCycle G l) := rfl
+
 @[grind =] theorem hasRainbowCycleOfLengthLe_iff {G : C → SimpleGraph V} {b : ℕ} :
     HasRainbowCycleOfLengthLe G b ↔ ∃ l ≤ b, Nonempty (RainbowCycle G l) := .rfl
 
@@ -785,8 +837,10 @@ def ofLe {G G' : C → SimpleGraph V} {l : ℕ}
   verts_injective := c.verts_injective
   colors_injective := c.colors_injective
   adj i := hle (c.colors i) (c.adj i)
+
 @[simp] theorem ofLe_verts {G G' : C → SimpleGraph V} {l : ℕ}
     (hle : ∀ c, G c ≤ G' c) (c : RainbowCycle G l) : (c.ofLe hle).verts = c.verts := rfl
+
 @[simp] theorem ofLe_colors {G G' : C → SimpleGraph V} {l : ℕ}
     (hle : ∀ c, G c ≤ G' c) (c : RainbowCycle G l) : (c.ofLe hle).colors = c.colors := rfl
 
@@ -1085,11 +1139,13 @@ at least `r` contains a rainbow cycle of length at most `(n + r - 1) / r = ⌈n 
 def AharoniRainbowCycleConjectureAt (n r : ℕ) : Prop :=
   1 ≤ n → 1 ≤ r → ∀ (G : Fin n → SimpleGraph (Fin n)),
     (∀ c, r ≤ (G c).edgeSet.ncard) → HasRainbowCycleOfLengthLe G ((n + r - 1) / r)
+
 /-- Definitional unfolding of `SimpleGraph.AharoniRainbowCycleConjectureAt`. -/
 lemma aharoniRainbowCycleConjectureAt_def (n r : ℕ) :
     AharoniRainbowCycleConjectureAt n r =
       (1 ≤ n → 1 ≤ r → ∀ (G : Fin n → SimpleGraph (Fin n)),
         (∀ c, r ≤ (G c).edgeSet.ncard) → HasRainbowCycleOfLengthLe G ((n + r - 1) / r)) := rfl
+
 theorem aharoniRainbowCycleConjectureAt_iff {n r : ℕ} :
     AharoniRainbowCycleConjectureAt n r ↔
       (1 ≤ n → 1 ≤ r → ∀ (G : Fin n → SimpleGraph (Fin n)),
@@ -1109,9 +1165,11 @@ theorem aharoniRainbowCycleConjectureAt_iff_natCeil {n r : ℕ} :
 `1 ≤ r`, every simple `n`-vertex edge-colored graph with `n` color classes of size at least `r`
 contains a rainbow cycle of length at most `⌈n / r⌉`. -/
 def AharoniRainbowCycleConjecture : Prop := ∀ n r : ℕ, AharoniRainbowCycleConjectureAt n r
+
 /-- Definitional unfolding of `SimpleGraph.AharoniRainbowCycleConjecture`. -/
 lemma aharoniRainbowCycleConjecture_def :
     AharoniRainbowCycleConjecture = ∀ n r : ℕ, AharoniRainbowCycleConjectureAt n r := rfl
+
 theorem aharoniRainbowCycleConjecture_iff :
     AharoniRainbowCycleConjecture ↔ ∀ n r : ℕ, AharoniRainbowCycleConjectureAt n r := .rfl
 
@@ -1207,10 +1265,12 @@ def toColorFamily (D : Digraph V) : V → SimpleGraph V := fun u ↦
       · exact .inr ⟨rfl, h, hne.symm⟩
       · exact .inl ⟨rfl, h, hne.symm⟩⟩
     loopless := ⟨by rintro x (⟨_, _, hne⟩ | ⟨_, _, hne⟩) <;> exact hne rfl⟩ }
+
 /-- Definitional characterization of adjacency in `D.toColorFamily u`. -/
 lemma toColorFamily_def (D : Digraph V) (u x y : V) :
     (D.toColorFamily u).Adj x y ↔
       (x = u ∧ D.Adj u y ∧ x ≠ y) ∨ (y = u ∧ D.Adj u x ∧ x ≠ y) := .rfl
+
 @[simp, grind =] theorem toColorFamily_adj (D : Digraph V) (u x y : V) :
     (D.toColorFamily u).Adj x y ↔
       (x = u ∧ D.Adj u y ∧ x ≠ y) ∨ (y = u ∧ D.Adj u x ∧ x ≠ y) := .rfl
@@ -1259,9 +1319,12 @@ theorem IsLoopless.ncard_edgeSet_toColorFamily [Fintype V] {D : Digraph V}
 
 private def cycSucc {l : ℕ} (i : Fin l) : Fin l :=
   ⟨(i.val + 1) % l, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
+
 private def cycRev {l : ℕ} (i : Fin l) : Fin l := ⟨l - 1 - i.val, by omega⟩
+
 private lemma cycRev_involutive {l : ℕ} : Involutive (cycRev (l := l)) := fun i ↦ by
   ext; change l - 1 - (l - 1 - i.val) = i.val; have := i.isLt; omega
+
 private lemma cycSucc_cycRev_cycSucc {l : ℕ} (i : Fin l) :
     cycSucc (cycRev (cycSucc i)) = cycRev i := by
   ext; change (l - 1 - (i.val + 1) % l + 1) % l = l - 1 - i.val; have hi := i.isLt

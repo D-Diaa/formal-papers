@@ -51,16 +51,20 @@ section RefTriangle
 
 /-- Standard closed reference 2-simplex `{ξ ∈ ℝ² | 0 ≤ ξ₀ ∧ 0 ≤ ξ₁ ∧ ξ₀ + ξ₁ ≤ 1}`. -/
 def refTriangle : Set (EuclideanSpace ℝ (Fin 2)) := {ξ | 0 ≤ ξ 0 ∧ 0 ≤ ξ 1 ∧ ξ 0 + ξ 1 ≤ 1}
+
 theorem refTriangle_def : refTriangle = {ξ | 0 ≤ ξ 0 ∧ 0 ≤ ξ 1 ∧ ξ 0 + ξ 1 ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_refTriangle_iff {ξ : EuclideanSpace ℝ (Fin 2)} :
     ξ ∈ refTriangle ↔ 0 ≤ ξ 0 ∧ 0 ≤ ξ 1 ∧ ξ 0 + ξ 1 ≤ 1 := Iff.rfl
 
 private noncomputable def euclideanTwoEquivProd : EuclideanSpace ℝ (Fin 2) ≃ᵐ ℝ × ℝ :=
   (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).symm.trans (MeasurableEquiv.piFinTwo fun _ ↦ ℝ)
+
 private lemma measurePreserving_euclideanTwoEquivProd :
     MeasurePreserving euclideanTwoEquivProd volume volume :=
   (volume_preserving_piFinTwo fun _ ↦ ℝ).comp
     (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 2))
+
 /-- Exact 2D Lebesgue measure of `{ξ ∈ ℝ² | ξ₀ ∈ [a₁, b₁] ∧ ξ₁ ∈ [a₂, b₂]}` for `a₁ ≤ b₁`. -/
 theorem volume_coordRect {a₁ b₁ : ℝ} (h₁ : a₁ ≤ b₁) (a₂ b₂ : ℝ) :
     volume {ξ : EuclideanSpace ℝ (Fin 2) | ξ 0 ∈ Icc a₁ b₁ ∧ ξ 1 ∈ Icc a₂ b₂} =
@@ -77,6 +81,7 @@ theorem convex_refTriangle : Convex ℝ refTriangle :=
   fun _ ⟨hξ0, hξ1, hξs⟩ _ ⟨hη0, hη1, hηs⟩ a b ha hb hab ↦ by
     rw [mem_refTriangle_iff]; simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
     exact ⟨by positivity, by positivity, by nlinarith⟩
+
 private lemma isClosed_refTriangle : IsClosed refTriangle := by
   have hc0 : Continuous fun ξ : EuclideanSpace ℝ (Fin 2) ↦ ξ 0 := PiLp.continuous_apply 2 _ 0
   have hc1 : Continuous fun ξ : EuclideanSpace ℝ (Fin 2) ↦ ξ 1 := PiLp.continuous_apply 2 _ 1
@@ -167,6 +172,7 @@ theorem volume_refTriangle : volume refTriangle = ENNReal.ofReal (1 / 2) := by
 /-- Real-valued 2D Lebesgue area `volume.real refTriangle = 1 / 2`. -/
 theorem volume_real_refTriangle : volume.real refTriangle = 1 / 2 := by
   rw [Measure.real, volume_refTriangle, ENNReal.toReal_ofReal (by positivity)]
+
 private lemma volume_affineLine_zero (a b c : ℝ) (hab : a ≠ 0 ∨ b ≠ 0) :
     volume {ξ : EuclideanSpace ℝ (Fin 2) | a * ξ 0 + b * ξ 1 = c} = 0 := by
   let L : Set (ℝ × ℝ) := {p | a * p.1 + b * p.2 = c}; have hL_meas : MeasurableSet L :=
@@ -209,8 +215,10 @@ theorem volume_refTriangle_diff_interior : volume (refTriangle \ interior refTri
 /-- Closed interior collar square `[1 / 6, 1 / 3] × [1 / 6, 1 / 3]` inside `refTriangle`. -/
 def refInnerSquare : Set (EuclideanSpace ℝ (Fin 2)) :=
   {ξ | ξ 0 ∈ Icc (1 / 6 : ℝ) (1 / 3) ∧ ξ 1 ∈ Icc (1 / 6 : ℝ) (1 / 3)}
+
 theorem refInnerSquare_def :
     refInnerSquare = {ξ | ξ 0 ∈ Icc (1 / 6 : ℝ) (1 / 3) ∧ ξ 1 ∈ Icc (1 / 6 : ℝ) (1 / 3)} := rfl
+
 @[simp, grind =] theorem mem_refInnerSquare_iff {ξ : EuclideanSpace ℝ (Fin 2)} :
     ξ ∈ refInnerSquare ↔ ξ 0 ∈ Icc (1 / 6 : ℝ) (1 / 3) ∧ ξ 1 ∈ Icc (1 / 6 : ℝ) (1 / 3) := Iff.rfl
 
@@ -249,9 +257,13 @@ section RefTriangleBubble
 
 /-- One-dimensional piecewise-linear tent function on `[1 / 6, 1 / 3]` peaking at `1 / 12`. -/
 noncomputable def refTent1D (t : ℝ) : ℝ := max 0 (min (t - 1 / 6) (1 / 3 - t))
+
 theorem refTent1D_def (t : ℝ) : refTent1D t = max 0 (min (t - 1 / 6) (1 / 3 - t)) := rfl
+
 @[simp] theorem refTent1D_one_sixth : refTent1D 6⁻¹ = 0 := by rw [refTent1D_def]; norm_num
+
 @[simp] theorem refTent1D_one_fourth : refTent1D 4⁻¹ = 1 / 12 := by rw [refTent1D_def]; norm_num
+
 @[simp] theorem refTent1D_one_third : refTent1D 3⁻¹ = 0 := by rw [refTent1D_def]; norm_num
 
 /-- `refTent1D` is everywhere nonnegative. -/
@@ -279,8 +291,10 @@ theorem abs_refTent1D_sub_le (s t : ℝ) : |refTent1D s - refTent1D t| ≤ |s - 
 /-- Two-dimensional tensor-product tent bubble supported inside `refInnerSquare`. -/
 noncomputable def refTriangleBubble (ξ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   refTent1D (ξ 0) * refTent1D (ξ 1)
+
 theorem refTriangleBubble_def :
     refTriangleBubble = fun ξ : EuclideanSpace ℝ (Fin 2) ↦ refTent1D (ξ 0) * refTent1D (ξ 1) := rfl
+
 @[simp, grind =] theorem refTriangleBubble_apply (ξ : EuclideanSpace ℝ (Fin 2)) :
     refTriangleBubble ξ = refTent1D (ξ 0) * refTent1D (ξ 1) := rfl
 
@@ -619,6 +633,7 @@ end SingularKernelBound
 noncomputable def trianglePatchMeasure (chart : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3))
     (J : EuclideanSpace ℝ (Fin 2) → ℝ) : Measure (EuclideanSpace ℝ (Fin 3)) :=
   ((volume.restrict refTriangle).withDensity fun ξ ↦ ENNReal.ofReal (J ξ)).map chart
+
 theorem trianglePatchMeasure_def (chart : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3))
     (J : EuclideanSpace ℝ (Fin 2) → ℝ) : trianglePatchMeasure chart J =
       ((volume.restrict refTriangle).withDensity fun ξ ↦ ENNReal.ofReal (J ξ)).map chart := rfl
@@ -683,17 +698,20 @@ variable {N_s : ℕ} (T : SurfaceTriangulation N_s)
 /-- Surface measure supported on the `k`-th triangle patch of `T`. -/
 noncomputable def patchMeasure (k : Fin N_s) : Measure (EuclideanSpace ℝ (Fin 3)) :=
   trianglePatchMeasure (T.chart k) (T.jacobian k)
+
 theorem patchMeasure_def (k : Fin N_s) :
     T.patchMeasure k = trianglePatchMeasure (T.chart k) (T.jacobian k) := rfl
 
 /-- Global surface measure on `T`, defined as the sum of `T.patchMeasure k` over `k : Fin N_s`. -/
 noncomputable def surfaceMeasure : Measure (EuclideanSpace ℝ (Fin 3)) := Measure.sum T.patchMeasure
+
 theorem surfaceMeasure_def : T.surfaceMeasure = Measure.sum T.patchMeasure := rfl
 
 /-- Upper 2-Ahlfors ball-area bound phrased directly for `T.surfaceMeasure`. -/
 theorem surfaceMeasure_ball_le (x : EuclideanSpace ℝ (Fin 3)) {r : ℝ} (hr : 0 < r) :
     T.surfaceMeasure (Metric.ball x r) ≤ ENNReal.ofReal (T.ahlforsUpper * r ^ 2) :=
   T.ahlfors_upper x hr
+
 /-- Explicit Lebesgue integral formula for `T.patchMeasure k s` on any measurable set `s`. -/
 theorem patchMeasure_apply (k : Fin N_s) {s : Set (EuclideanSpace ℝ (Fin 3))}
     (hs : MeasurableSet s) : T.patchMeasure k s =
@@ -702,6 +720,7 @@ theorem patchMeasure_apply (k : Fin N_s) {s : Set (EuclideanSpace ℝ (Fin 3))}
     Measure.map_apply (T.continuous_chart k).measurable hs,
     withDensity_apply _ (hs.preimage (T.continuous_chart k).measurable),
     Measure.restrict_restrict (hs.preimage (T.continuous_chart k).measurable), inter_comm]
+
 private lemma isClosed_image_chart_refTriangle (k : Fin N_s) :
     IsClosed (T.chart k '' refTriangle) :=
   (isCompact_refTriangle.image (T.continuous_chart k)).isClosed
@@ -769,6 +788,7 @@ theorem patchMeasure_image_other_eq_zero {k k' : Fin N_s} (hne : k ≠ k') :
       Set.disjoint_left.mp (T.patch_interior_disjoint hne.symm) ⟨ξ, hint, rfl⟩ h.2⟩)
       volume_refTriangle_diff_interior
   rw [Measure.restrict_eq_zero.mpr hzero, lintegral_zero_measure]
+
 private lemma integrableOn_jacobian (k : Fin N_s) :
     IntegrableOn (T.jacobian k) refTriangle volume := by
   have hfin : volume refTriangle < ⊤ := by rw [volume_refTriangle]; exact ENNReal.ofReal_lt_top
@@ -779,6 +799,7 @@ private lemma integrableOn_jacobian (k : Fin N_s) :
   have hJ_nn : 0 ≤ T.jacobian k ξ :=
     le_trans (mul_nonneg T.jacLower_pos.le (sq_nonneg _)) (T.jacobian_bounds k ξ hξ).1
   rw [Real.norm_eq_abs, abs_of_nonneg hJ_nn]; exact (T.jacobian_bounds k ξ hξ).2
+
 private lemma patchMeasure_real_univ_eq_integral (k : Fin N_s) :
     (T.patchMeasure k).real univ = ∫ ξ in refTriangle, T.jacobian k ξ := by
   rw [show (T.patchMeasure k).real univ =
@@ -794,6 +815,7 @@ theorem le_patchMeasure_real_univ (k : Fin N_s) :
       rw [setIntegral_const, smul_eq_mul, volume_real_refTriangle]; ring]
   exact setIntegral_mono_on (integrableOn_const hfin) (T.integrableOn_jacobian k)
     measurableSet_refTriangle fun ξ hξ ↦ (T.jacobian_bounds k ξ hξ).1
+
 /-- Upper patch area bound `(T.patchMeasure k).real univ ≤ (T.jacUpper / 2) * T.meshWidth ^ 2`. -/
 theorem patchMeasure_real_univ_le (k : Fin N_s) :
     (T.patchMeasure k).real univ ≤ (T.jacUpper / 2) * T.meshWidth ^ 2 := by
@@ -803,6 +825,7 @@ theorem patchMeasure_real_univ_le (k : Fin N_s) :
       rw [setIntegral_const, smul_eq_mul, volume_real_refTriangle]; ring]
   exact setIntegral_mono_on (T.integrableOn_jacobian k) (integrableOn_const hfin)
     measurableSet_refTriangle fun ξ hξ ↦ (T.jacobian_bounds k ξ hξ).2
+
 /-- On any nonempty triangulation (`0 < N_s`), `T.meshWidth` is controlled by total surface area. -/
 theorem meshWidth_le_sqrt_surfaceMeasure (hN : 0 < N_s) :
     T.meshWidth ≤ Real.sqrt (2 * T.surfaceMeasure.real univ / T.jacLower) := by
@@ -822,10 +845,12 @@ theorem meshWidth_le_sqrt_surfaceMeasure (hN : 0 < N_s) :
 noncomputable def pushforwardBasis {κ_s : Type*} (ψ_ref : κ_s → EuclideanSpace ℝ (Fin 2) → ℝ)
     (k : Fin N_s) (m : κ_s) (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   by classical exact if hx : x ∈ T.chart k '' refTriangle then ψ_ref m hx.choose else 0
+
 theorem pushforwardBasis_def {κ_s : Type*} (ψ_ref : κ_s → EuclideanSpace ℝ (Fin 2) → ℝ)
     (k : Fin N_s) (m : κ_s) (x : EuclideanSpace ℝ (Fin 3)) :
     T.pushforwardBasis ψ_ref k m x =
       by classical exact if hx : x ∈ T.chart k '' refTriangle then ψ_ref m hx.choose else 0 := rfl
+
 @[simp, grind =] theorem pushforwardBasis_chart_apply {κ_s : Type*}
     (ψ_ref : κ_s → EuclideanSpace ℝ (Fin 2) → ℝ) (k : Fin N_s) (m : κ_s)
     {ξ : EuclideanSpace ℝ (Fin 2)} (hξ : ξ ∈ refTriangle) :
@@ -874,6 +899,7 @@ theorem measurable_pushforwardBasis {κ_s : Type*} {ψ_ref : κ_s → EuclideanS
     · simp [piecewise, hx, T.pushforwardBasis_of_notMem ψ_ref k m hx]
   rw [hpw]; exact hcontOn.measurable_piecewise continuousOn_const
     (T.isClosed_image_chart_refTriangle k).measurableSet
+
 private lemma exists_norm_pushforwardBasis_le {κ_s : Type*}
     {ψ_ref : κ_s → EuclideanSpace ℝ (Fin 2) → ℝ} (k : Fin N_s) (m : κ_s)
     (hψ : ContinuousOn (ψ_ref m) refTriangle) :

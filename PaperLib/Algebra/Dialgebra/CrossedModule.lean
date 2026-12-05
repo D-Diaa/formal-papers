@@ -171,10 +171,13 @@ def trivial : DialgebraAction R D L where
 
 @[simp] theorem trivial_dashvLeft (x : D) (a : L) :
     (trivial R D L).dashvLeft x a = 0 := by unfold trivial; rfl
+
 @[simp] theorem trivial_dashvRight (a : L) (x : D) :
     (trivial R D L).dashvRight a x = 0 := by unfold trivial; rfl
+
 @[simp] theorem trivial_vdashLeft (x : D) (a : L) :
     (trivial R D L).vdashLeft x a = 0 := by unfold trivial; rfl
+
 @[simp] theorem trivial_vdashRight (a : L) (x : D) :
     (trivial R D L).vdashRight a x = 0 := by unfold trivial; rfl
 
@@ -214,10 +217,13 @@ def self : DialgebraAction R D D where
 
 @[simp] theorem self_dashvLeft (x a : D) :
     (self R D).dashvLeft x a = DialgebraRing.dashv x a := by unfold self; rfl
+
 @[simp] theorem self_dashvRight (a x : D) :
     (self R D).dashvRight a x = DialgebraRing.dashv a x := by unfold self; rfl
+
 @[simp] theorem self_vdashLeft (x a : D) :
     (self R D).vdashLeft x a = DialgebraRing.vdash x a := by unfold self; rfl
+
 @[simp] theorem self_vdashRight (a x : D) :
     (self R D).vdashRight a x = DialgebraRing.vdash a x := by unfold self; rfl
 
@@ -278,10 +284,13 @@ def comap (act : DialgebraAction R D L) (f : DialgebraHom R D' D) : DialgebraAct
 
 @[simp] theorem comap_dashvLeft (act : DialgebraAction R D L) (f : DialgebraHom R D' D)
     (x : D') (a : L) : (act.comap f).dashvLeft x a = act.dashvLeft (f x) a := by unfold comap; rfl
+
 @[simp] theorem comap_dashvRight (act : DialgebraAction R D L) (f : DialgebraHom R D' D)
     (a : L) (x : D') : (act.comap f).dashvRight a x = act.dashvRight a (f x) := by unfold comap; rfl
+
 @[simp] theorem comap_vdashLeft (act : DialgebraAction R D L) (f : DialgebraHom R D' D)
     (x : D') (a : L) : (act.comap f).vdashLeft x a = act.vdashLeft (f x) a := by unfold comap; rfl
+
 @[simp] theorem comap_vdashRight (act : DialgebraAction R D L) (f : DialgebraHom R D' D)
     (a : L) (x : D') : (act.comap f).vdashRight a x = act.vdashRight a (f x) := by unfold comap; rfl
 
@@ -373,12 +382,15 @@ def IsDialgebraIdeal.dialgebraAction : DialgebraAction R D I where
 @[simp] theorem IsDialgebraIdeal.dialgebraAction_dashvLeft_coe (x : D) (a : I) :
     ((IsDialgebraIdeal.dialgebraAction I).dashvLeft x a : D) = DialgebraRing.dashv x a.1 := by
   unfold IsDialgebraIdeal.dialgebraAction; rfl
+
 @[simp] theorem IsDialgebraIdeal.dialgebraAction_dashvRight_coe (a : I) (x : D) :
     ((IsDialgebraIdeal.dialgebraAction I).dashvRight a x : D) = DialgebraRing.dashv a.1 x := by
   unfold IsDialgebraIdeal.dialgebraAction; rfl
+
 @[simp] theorem IsDialgebraIdeal.dialgebraAction_vdashLeft_coe (x : D) (a : I) :
     ((IsDialgebraIdeal.dialgebraAction I).vdashLeft x a : D) = DialgebraRing.vdash x a.1 := by
   unfold IsDialgebraIdeal.dialgebraAction; rfl
+
 @[simp] theorem IsDialgebraIdeal.dialgebraAction_vdashRight_coe (a : I) (x : D) :
     ((IsDialgebraIdeal.dialgebraAction I).vdashRight a x : D) = DialgebraRing.vdash a.1 x := by
   unfold IsDialgebraIdeal.dialgebraAction; rfl
@@ -410,6 +422,7 @@ variable {act : DialgebraAction R D L}
 
 @[simp] theorem toProd_of (p : L × D) :
     (of p : DialgebraSemidirectProduct R L D act).toProd = p := rfl
+
 @[simp] theorem of_toProd (x : DialgebraSemidirectProduct R L D act) : of x.toProd = x := rfl
 
 /-- Extensionality for elements of `DialgebraSemidirectProduct R L D act`. -/
@@ -445,12 +458,16 @@ instance instModule : Module R (DialgebraSemidirectProduct R L D act) where
 
 @[simp] theorem toProd_zero :
     (0 : DialgebraSemidirectProduct R L D act).toProd = 0 := rfl
+
 @[simp] theorem toProd_add (x y : DialgebraSemidirectProduct R L D act) :
     (x + y).toProd = x.toProd + y.toProd := rfl
+
 @[simp] theorem toProd_neg (x : DialgebraSemidirectProduct R L D act) :
     (-x).toProd = -x.toProd := rfl
+
 @[simp] theorem toProd_sub (x y : DialgebraSemidirectProduct R L D act) :
     (x - y).toProd = x.toProd - y.toProd := rfl
+
 @[simp] theorem toProd_smul (r : R) (x : DialgebraSemidirectProduct R L D act) :
     (r • x).toProd = r • x.toProd := rfl
 
@@ -539,6 +556,7 @@ def snd : DialgebraHom R (DialgebraSemidirectProduct R L D act) D where
 
 @[simp] theorem snd_apply (p : DialgebraSemidirectProduct R L D act) :
     snd p = p.toProd.2 := by unfold snd; rfl
+
 /-- Pointwise vanishing of `snd.comp inl`. -/
 theorem snd_comp_inl_apply (a : L) :
     (snd (act := act)).comp inl a = 0 := by unfold snd inl; rfl
@@ -691,6 +709,7 @@ def id : DialgebraCrossedModule R D D where
   peiffer_vdash_left _ _ := rfl; peiffer_vdash_right _ _ := rfl
 
 @[simp] theorem id_mu : (id R D).mu = DialgebraHom.id := by unfold id; rfl
+
 @[simp] theorem id_action : (id R D).action = DialgebraAction.self R D := by unfold id; rfl
 
 end Id
@@ -805,6 +824,7 @@ def id (cm : DialgebraCrossedModule R L₁ D₁) : DialgebraCrossedModuleHom cm 
 
 @[simp] theorem id_fst (cm : DialgebraCrossedModule R L₁ D₁) :
     (id cm).fst = DialgebraHom.id := by unfold id; rfl
+
 @[simp] theorem id_snd (cm : DialgebraCrossedModule R L₁ D₁) :
     (id cm).snd = DialgebraHom.id := by unfold id; rfl
 
@@ -824,13 +844,16 @@ def comp {cm₁ : DialgebraCrossedModule R L₁ D₁} {cm₂ : DialgebraCrossedM
     {cm₂ : DialgebraCrossedModule R L₂ D₂} {cm₃ : DialgebraCrossedModule R L₃ D₃}
     (g : DialgebraCrossedModuleHom cm₂ cm₃) (f : DialgebraCrossedModuleHom cm₁ cm₂) :
     (g.comp f).fst = g.fst.comp f.fst := by unfold comp; rfl
+
 @[simp] theorem comp_snd {cm₁ : DialgebraCrossedModule R L₁ D₁}
     {cm₂ : DialgebraCrossedModule R L₂ D₂} {cm₃ : DialgebraCrossedModule R L₃ D₃}
     (g : DialgebraCrossedModuleHom cm₂ cm₃) (f : DialgebraCrossedModuleHom cm₁ cm₂) :
     (g.comp f).snd = g.snd.comp f.snd := by unfold comp; rfl
+
 @[simp] theorem comp_id {cm₁ : DialgebraCrossedModule R L₁ D₁}
     {cm₂ : DialgebraCrossedModule R L₂ D₂} (f : DialgebraCrossedModuleHom cm₁ cm₂) :
     f.comp (id cm₁) = f := by ext <;> simp
+
 @[simp] theorem id_comp {cm₁ : DialgebraCrossedModule R L₁ D₁}
     {cm₂ : DialgebraCrossedModule R L₂ D₂} (f : DialgebraCrossedModuleHom cm₁ cm₂) :
     (id cm₂).comp f = f := by ext <;> simp
@@ -884,6 +907,7 @@ def toDialgebraCrossedModuleHom {cm₁ : DialgebraCrossedModule R L₁ D₁}
     {cm₂ : DialgebraCrossedModule R L₂ D₂} (e : DialgebraCrossedModuleEquiv cm₁ cm₂) :
     e.toDialgebraCrossedModuleHom.fst = e.fst.toDialgebraHom := by
   unfold toDialgebraCrossedModuleHom; rfl
+
 @[simp] theorem toDialgebraCrossedModuleHom_snd {cm₁ : DialgebraCrossedModule R L₁ D₁}
     {cm₂ : DialgebraCrossedModule R L₂ D₂} (e : DialgebraCrossedModuleEquiv cm₁ cm₂) :
     e.toDialgebraCrossedModuleHom.snd = e.snd.toDialgebraHom := by
@@ -903,6 +927,7 @@ def refl (cm : DialgebraCrossedModule R L₁ D₁) : DialgebraCrossedModuleEquiv
 
 @[simp] theorem refl_fst (cm : DialgebraCrossedModule R L₁ D₁) :
     (refl cm).fst = DialgebraEquiv.refl := by unfold refl; rfl
+
 @[simp] theorem refl_snd (cm : DialgebraCrossedModule R L₁ D₁) :
     (refl cm).snd = DialgebraEquiv.refl := by unfold refl; rfl
 
@@ -928,6 +953,7 @@ def refl (cm : DialgebraCrossedModule R L₁ D₁) : DialgebraCrossedModuleEquiv
 @[simp] theorem symm_fst {cm₁ : DialgebraCrossedModule R L₁ D₁}
     {cm₂ : DialgebraCrossedModule R L₂ D₂} (e : DialgebraCrossedModuleEquiv cm₁ cm₂) :
     e.symm.fst = e.fst.symm := by unfold symm; rfl
+
 @[simp] theorem symm_snd {cm₁ : DialgebraCrossedModule R L₁ D₁}
     {cm₂ : DialgebraCrossedModule R L₂ D₂} (e : DialgebraCrossedModuleEquiv cm₁ cm₂) :
     e.symm.snd = e.snd.symm := by unfold symm; rfl
@@ -948,6 +974,7 @@ def refl (cm : DialgebraCrossedModule R L₁ D₁) : DialgebraCrossedModuleEquiv
     {cm₂ : DialgebraCrossedModule R L₂ D₂} {cm₃ : DialgebraCrossedModule R L₃ D₃}
     (e₁ : DialgebraCrossedModuleEquiv cm₁ cm₂) (e₂ : DialgebraCrossedModuleEquiv cm₂ cm₃) :
     (e₁.trans e₂).fst = e₁.fst.trans e₂.fst := by unfold trans; rfl
+
 @[simp] theorem trans_snd {cm₁ : DialgebraCrossedModule R L₁ D₁}
     {cm₂ : DialgebraCrossedModule R L₂ D₂} {cm₃ : DialgebraCrossedModule R L₃ D₃}
     (e₁ : DialgebraCrossedModuleEquiv cm₁ cm₂) (e₂ : DialgebraCrossedModuleEquiv cm₂ cm₃) :

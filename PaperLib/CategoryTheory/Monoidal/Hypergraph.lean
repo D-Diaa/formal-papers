@@ -93,51 +93,62 @@ variable [HypergraphCategory C]
 
 /-- The Frobenius unit morphism `𝟙_ C ⟶ X` of an object `X` in a hypergraph category. -/
 def frobOne (X : C) : 𝟙_ C ⟶ X := (monObj X).one
+
 /-- Definitional unfolding of `HypergraphCategory.frobOne`. -/
 theorem frobOne_def (X : C) : frobOne X = (monObj X).one := by rfl
 
 /-- The Frobenius multiplication morphism `X ⊗ X ⟶ X` of an object `X` in a hypergraph
 category. -/
 def frobMul (X : C) : X ⊗ X ⟶ X := (monObj X).mul
+
 /-- Definitional unfolding of `HypergraphCategory.frobMul`. -/
 theorem frobMul_def (X : C) : frobMul X = (monObj X).mul := by rfl
 
 /-- The Frobenius counit morphism `X ⟶ 𝟙_ C` of an object `X` in a hypergraph category. -/
 def frobCounit (X : C) : X ⟶ 𝟙_ C := (comonObj X).counit
+
 /-- Definitional unfolding of `HypergraphCategory.frobCounit`. -/
 theorem frobCounit_def (X : C) : frobCounit X = (comonObj X).counit := by rfl
 
 /-- The Frobenius comultiplication morphism `X ⟶ X ⊗ X` of an object `X` in a hypergraph
 category. -/
 def frobComul (X : C) : X ⟶ X ⊗ X := (comonObj X).comul
+
 /-- Definitional unfolding of `HypergraphCategory.frobComul`. -/
 theorem frobComul_def (X : C) : frobComul X = (comonObj X).comul := by rfl
 
 @[reassoc (attr := simp)]
 theorem frobOne_mul (X : C) : frobOne X ▷ X ≫ frobMul X = (λ_ X).hom := by
   let _ := monObj X; simp [frobOne_def, frobMul_def]
+
 @[reassoc (attr := simp)]
 theorem frobMul_one (X : C) : X ◁ frobOne X ≫ frobMul X = (ρ_ X).hom := by
   let _ := monObj X; simp [frobOne_def, frobMul_def]
+
 @[reassoc (attr := simp)]
 theorem frobOne_mul_hom {X Z : C} (f : Z ⟶ X) :
     (frobOne X ⊗ₘ f) ≫ frobMul X = (λ_ Z).hom ≫ f := by
   let _ := monObj X; simp [frobOne_def, frobMul_def]
+
 @[reassoc (attr := simp)]
 theorem frobMul_one_hom {X Z : C} (f : Z ⟶ X) :
     (f ⊗ₘ frobOne X) ≫ frobMul X = (ρ_ Z).hom ≫ f := by
   let _ := monObj X; simp [frobOne_def, frobMul_def]
+
 @[reassoc (attr := simp)]
 theorem frobMul_assoc (X : C) :
     frobMul X ▷ X ≫ frobMul X = (α_ X X X).hom ≫ X ◁ frobMul X ≫ frobMul X := by
   let _ := monObj X; simp [frobMul_def]
+
 @[reassoc]
 theorem frobMul_assoc_flip (X : C) :
     X ◁ frobMul X ≫ frobMul X = (α_ X X X).inv ≫ frobMul X ▷ X ≫ frobMul X := by
   let _ := monObj X; rw [frobMul_def, MonObj.mul_assoc_flip]
+
 @[reassoc (attr := simp)]
 theorem frobMul_comm (X : C) : (β_ X X).hom ≫ frobMul X = frobMul X := by
   let _ := monObj X; let _ := (isCommFrob X).toIsCommMonObj; simp [frobMul_def]
+
 @[reassoc (attr := simp)]
 theorem frobMul_comm' (X : C) : (β_ X X).inv ≫ frobMul X = frobMul X := by
   let _ := monObj X; let _ := (isCommFrob X).toIsCommMonObj; simp [frobMul_def]
@@ -145,30 +156,37 @@ theorem frobMul_comm' (X : C) : (β_ X X).inv ≫ frobMul X = frobMul X := by
 @[reassoc (attr := simp)]
 theorem frobCounit_comul (X : C) : frobComul X ≫ frobCounit X ▷ X = (λ_ X).inv := by
   let _ := comonObj X; simp [frobCounit_def, frobComul_def]
+
 @[reassoc (attr := simp)]
 theorem frobComul_counit (X : C) : frobComul X ≫ X ◁ frobCounit X = (ρ_ X).inv := by
   let _ := comonObj X; simp [frobCounit_def, frobComul_def]
+
 @[reassoc (attr := simp)]
 theorem frobCounit_comul_hom {X Z : C} (f : X ⟶ Z) :
     frobComul X ≫ (frobCounit X ⊗ₘ f) = f ≫ (λ_ Z).inv := by
   let _ := comonObj X; simp [frobCounit_def, frobComul_def]
+
 @[reassoc (attr := simp)]
 theorem frobComul_counit_hom {X Z : C} (f : X ⟶ Z) :
     frobComul X ≫ (f ⊗ₘ frobCounit X) = f ≫ (ρ_ Z).inv := by
   let _ := comonObj X; simp [frobCounit_def, frobComul_def]
+
 @[reassoc (attr := simp)]
 theorem frobComul_assoc (X : C) :
     frobComul X ≫ X ◁ frobComul X = frobComul X ≫ frobComul X ▷ X ≫ (α_ X X X).hom := by
   let _ := comonObj X; simp [frobComul_def]
+
 @[reassoc]
 theorem frobComul_assoc_flip (X : C) :
     frobComul X ≫ frobComul X ▷ X = frobComul X ≫ X ◁ frobComul X ≫ (α_ X X X).inv := by
   let _ := comonObj X; rw [frobComul_def, ComonObj.comul_assoc_flip]
+
 @[reassoc (attr := simp)]
 theorem frobComul_comm (X : C) : frobComul X ≫ (β_ X X).hom = frobComul X := by
   let _ := monObj X; let _ := comonObj X; let _ := isCommFrob X
   let _ : IsCommComonObj X := isCommComonObj_of_isCommFrobeniusMonObj X
   simp [frobComul_def]
+
 @[reassoc (attr := simp)]
 theorem frobComul_comm' (X : C) : frobComul X ≫ (β_ X X).inv = frobComul X := by
   rw [← SymmetricCategory.braiding_swap_eq_inv_braiding, frobComul_comm]
@@ -199,6 +217,7 @@ theorem frobComul_mul (X : C) : frobComul X ≫ frobMul X = 𝟙 X := by
 @[reassoc] theorem frobBraiding_mul_counit (X : C) :
     (β_ X X).hom ≫ frobMul X ≫ frobCounit X = frobMul X ≫ frobCounit X := by
   rw [frobMul_comm_assoc]
+
 /-- Symmetry of the Frobenius coevaluation pairing `η_X ≫ Δ_X`. -/
 @[reassoc] theorem frobOne_comul_braiding (X : C) :
     frobOne X ≫ frobComul X ≫ (β_ X X).hom = frobOne X ≫ frobComul X := by
@@ -206,10 +225,13 @@ theorem frobComul_mul (X : C) : frobComul X ≫ frobMul X = 𝟙 X := by
 
 @[simp] theorem frobOne_tensorUnit : frobOne (𝟙_ C) = 𝟙 (𝟙_ C) := by
   simpa [frobOne_def] using (one_tensorUnit (C := C))
+
 @[simp] theorem frobMul_tensorUnit : frobMul (𝟙_ C) = (λ_ (𝟙_ C)).hom := by
   simpa [frobMul_def] using (mul_tensorUnit (C := C))
+
 @[simp] theorem frobCounit_tensorUnit : frobCounit (𝟙_ C) = 𝟙 (𝟙_ C) := by
   simpa [frobCounit_def] using (counit_tensorUnit (C := C))
+
 @[simp] theorem frobComul_tensorUnit : frobComul (𝟙_ C) = (λ_ (𝟙_ C)).inv := by
   simpa [frobComul_def] using (comul_tensorUnit (C := C))
 
@@ -217,14 +239,17 @@ theorem frobComul_mul (X : C) : frobComul X ≫ frobMul X = 𝟙 X := by
 @[simp, reassoc] theorem frobOne_tensorObj (X Y : C) :
     frobOne (X ⊗ Y) = (λ_ (𝟙_ C)).inv ≫ (frobOne X ⊗ₘ frobOne Y) := by
   simpa [frobOne_def] using one_tensorObj X Y
+
 /-- Coherence of `frobMul` with tensor products `X ⊗ Y`. -/
 @[simp, reassoc] theorem frobMul_tensorObj (X Y : C) :
     frobMul (X ⊗ Y) = tensorμ X Y X Y ≫ (frobMul X ⊗ₘ frobMul Y) := by
   simpa [frobMul_def] using mul_tensorObj X Y
+
 /-- Coherence of `frobCounit` with tensor products `X ⊗ Y`. -/
 @[simp, reassoc] theorem frobCounit_tensorObj (X Y : C) :
     frobCounit (X ⊗ Y) = (frobCounit X ⊗ₘ frobCounit Y) ≫ (λ_ (𝟙_ C)).hom := by
   simpa [frobCounit_def] using counit_tensorObj X Y
+
 /-- Coherence of `frobComul` with tensor products `X ⊗ Y`. -/
 @[simp, reassoc] theorem frobComul_tensorObj (X Y : C) :
     frobComul (X ⊗ Y) = (frobComul X ⊗ₘ frobComul Y) ≫ tensorμ X X Y Y := by
@@ -246,7 +271,9 @@ def tensorPow (X : C) : ℕ → C
   | n + 1 => X ⊗ tensorPow X n
 
 @[simp] theorem tensorPow_zero (X : C) : tensorPow X 0 = 𝟙_ C := rfl
+
 @[simp] theorem tensorPow_succ (X : C) (n : ℕ) : tensorPow X (n + 1) = X ⊗ tensorPow X n := rfl
+
 theorem tensorPow_one (X : C) : tensorPow X 1 = X ⊗ 𝟙_ C := rfl
 
 variable [SymmetricCategory C] [HypergraphCategory C]
@@ -257,6 +284,7 @@ def frobComulPow (X : C) : (n : ℕ) → (X ⟶ tensorPow X n)
   | n + 1 => frobComul X ≫ (X ◁ frobComulPow X n)
 
 @[simp] theorem frobComulPow_zero (X : C) : frobComulPow X 0 = frobCounit X := by rfl
+
 @[simp] theorem frobComulPow_succ (X : C) (n : ℕ) :
     frobComulPow X (n + 1) = frobComul X ≫ (X ◁ frobComulPow X n) := by rfl
 
@@ -279,6 +307,7 @@ def frobMulPow (X : C) : (n : ℕ) → (tensorPow X n ⟶ X)
   | n + 1 => (X ◁ frobMulPow X n) ≫ frobMul X
 
 @[simp] theorem frobMulPow_zero (X : C) : frobMulPow X 0 = frobOne X := by rfl
+
 @[simp] theorem frobMulPow_succ (X : C) (n : ℕ) :
     frobMulPow X (n + 1) = (X ◁ frobMulPow X n) ≫ frobMul X := by rfl
 
@@ -333,11 +362,14 @@ def tensorPowIso (F : C ⥤ D) [F.Monoidal] (X : C) :
 
 @[simp] theorem tensorPowIso_zero_hom (F : C ⥤ D) [F.Monoidal] (X : C) :
     (tensorPowIso F X 0).hom = ε F := by rfl
+
 @[simp] theorem tensorPowIso_zero_inv (F : C ⥤ D) [F.Monoidal] (X : C) :
     (tensorPowIso F X 0).inv = η F := by rfl
+
 @[simp] theorem tensorPowIso_succ_hom (F : C ⥤ D) [F.Monoidal] (X : C) (n : ℕ) :
     (tensorPowIso F X (n + 1)).hom =
       (F.obj X ◁ (tensorPowIso F X n).hom) ≫ μ F X (tensorPow X n) := by rfl
+
 @[simp] theorem tensorPowIso_succ_inv (F : C ⥤ D) [F.Monoidal] (X : C) (n : ℕ) :
     (tensorPowIso F X (n + 1)).inv =
       δ F X (tensorPow X n) ≫ (F.obj X ◁ (tensorPowIso F X n).inv) := by rfl
@@ -388,11 +420,14 @@ variable (F : C ⥤ D) [F.Braided] [F.IsHypergraph]
 
 @[reassoc] theorem map_frobOne' (X : C) : F.map (frobOne X) = η F ≫ frobOne (F.obj X) := by
   rw [← map_frobOne, Monoidal.η_ε_assoc]
+
 @[reassoc] theorem map_frobMul' (X : C) : F.map (frobMul X) = δ F X X ≫ frobMul (F.obj X) := by
   rw [← map_frobMul, Monoidal.δ_μ_assoc]
+
 @[reassoc] theorem map_frobCounit' (X : C) :
     F.map (frobCounit X) = frobCounit (F.obj X) ≫ ε F := by
   rw [← map_frobCounit, Category.assoc, Monoidal.η_ε, Category.comp_id]
+
 @[reassoc] theorem map_frobComul' (X : C) :
     F.map (frobComul X) = frobComul (F.obj X) ≫ μ F X X := by
   rw [← map_frobComul, Category.assoc, Monoidal.δ_μ, Category.comp_id]
@@ -498,10 +533,13 @@ instance instMonoidalTensorSquare {C : Type u} [Category.{v} C] [MonoidalCategor
 
 @[simp] theorem tensorSquare_ε {C : Type u} [Category.{v} C] [MonoidalCategory C]
     [BraidedCategory C] : ε (tensorSquare C) = (λ_ (𝟙_ C)).inv := rfl
+
 @[simp] theorem tensorSquare_η {C : Type u} [Category.{v} C] [MonoidalCategory C]
     [BraidedCategory C] : η (tensorSquare C) = (λ_ (𝟙_ C)).hom := rfl
+
 @[simp] theorem tensorSquare_μ {C : Type u} [Category.{v} C] [MonoidalCategory C]
     [BraidedCategory C] (X Y : C) : μ (tensorSquare C) X Y = tensorμ X X Y Y := rfl
+
 @[simp] theorem tensorSquare_δ {C : Type u} [Category.{v} C] [MonoidalCategory C]
     [BraidedCategory C] (X Y : C) : δ (tensorSquare C) X Y = tensorδ X X Y Y := rfl
 
@@ -571,14 +609,17 @@ open MonoidalCategory BraidedCategory
 section RelCatWitness
 
 private abbrev relProd (X Y : RelCat.{u}) : RelCat.{u} := (X × Y : Type u)
+
 private abbrev relUnit : RelCat.{u} := (PUnit.{u + 1} : Type u)
 
 private lemma rel_prod_inj {A B : Type u} {a₁ a₂ : A} {b₁ b₂ : B}
     (h : (a₁, b₁) = (a₂, b₂)) : a₁ = a₂ ∧ b₁ = b₂ :=
   ⟨congrArg (fun p : A × B ↦ p.1) h, congrArg (fun p : A × B ↦ p.2) h⟩
+
 private lemma rel_prod3r_inj {A B C : Type u} {a₁ a₂ : A} {b₁ b₂ : B} {c₁ c₂ : C}
     (h : (a₁, (b₁, c₁)) = (a₂, (b₂, c₂))) : a₁ = a₂ ∧ b₁ = b₂ ∧ c₁ = c₂ :=
   let ⟨h₁, h₂⟩ := rel_prod_inj h; ⟨h₁, rel_prod_inj h₂⟩
+
 private lemma rel_prod3l_inj {A B C : Type u} {a₁ a₂ : A} {b₁ b₂ : B} {c₁ c₂ : C}
     (h : ((a₁, b₁), c₁) = ((a₂, b₂), c₂)) : a₁ = a₂ ∧ b₁ = b₂ ∧ c₁ = c₂ :=
   let ⟨h₁, h₂⟩ := rel_prod_inj h; let ⟨h₁₁, h₁₂⟩ := rel_prod_inj h₁; ⟨h₁₁, h₁₂, h₂⟩

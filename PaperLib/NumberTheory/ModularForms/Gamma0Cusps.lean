@@ -67,10 +67,13 @@ theorem sl2zOfCusp_def (a c : ℤ) (hac : Int.gcd a c = 1) :
 
 @[simp, grind =] theorem sl2zOfCusp_zero_zero (a c : ℤ) (hac : Int.gcd a c = 1) :
     (sl2zOfCusp a c hac) 0 0 = a := rfl
+
 @[simp, grind =] theorem sl2zOfCusp_zero_one (a c : ℤ) (hac : Int.gcd a c = 1) :
     (sl2zOfCusp a c hac) 0 1 = -Int.gcdB a c := rfl
+
 @[simp, grind =] theorem sl2zOfCusp_one_zero (a c : ℤ) (hac : Int.gcd a c = 1) :
     (sl2zOfCusp a c hac) 1 0 = c := rfl
+
 @[simp, grind =] theorem sl2zOfCusp_one_one (a c : ℤ) (hac : Int.gcd a c = 1) :
     (sl2zOfCusp a c hac) 1 1 = Int.gcdA a c := rfl
 

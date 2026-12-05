@@ -7,17 +7,34 @@ import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
-# Lower-Dimensional Slab Decoupling for Paraboloid Caps
+# Coordinate Slicing and Cap Projection Infrastructure for Slab Decoupling
 
-This module proves global and locally weighted paraboloid decoupling for collections of separated
-`K⁻²`-caps whose centers lie in a `B K⁻¹`-neighborhood of an affine hyperplane in `ℝ^{d-1}`,
-reducing `d`-dimensional slab decoupling at the critical exponent `p_c(d) = 2(d+1)/(d-1)` to
-`(d - 1)`-dimensional decoupling via:
-1. a Householder reflection aligning the hyperplane normal with the last coordinate of `ℝ^{d-1}`;
-2. a unit-scale parabolic translation (`σ = 1`) shifting the slab to height `O(B K⁻¹)` around `0`;
-3. coordinate slicing (`SchwartzMap.sliceRightCLM`) and Fubini–Minkowski integration;
-4. smooth frequency-localized spatial windowing to obtain `localWeightedSlabDecoupling` at radius
-   `K²` with zero weight-exponent loss.
+This module provides Householder reflection, coordinate slicing, Fourier slice, and
+paraboloid cap projection infrastructure for reducing `d`-dimensional paraboloid caps
+(`3 ≤ d`) near a hyperplane slab to `(d - 1)`-dimensional caps.
+
+## Main definitions
+
+* `MeasureTheory.householderMap`: Householder reflection on `ℝ^m` mapping a unit vector `u`
+  to a unit vector `e`, together with the last standard basis vector `euclidLastUnit`.
+* `MeasureTheory.slabMergeLI`, `MeasureTheory.slabMerge`: Measure-preserving orthogonal
+  equivalence merging the slab-normal coordinate `s : ℝ` with `y : ℝ^{d-1}` into `ℝ^d`.
+* `MeasureTheory.slabSlice`: Schwartz slice obtained by freezing the slab-normal coordinate
+  at `t : ℝ`.
+
+## Main results
+
+* `MeasureTheory.fourier_slabSlice_apply`: The Fourier transform of `slabSlice` equals the
+  partial inverse-Fourier integral along the frozen coordinate.
+* `MeasureTheory.tsupport_fourier_slabSlice_subset`: Fourier support containment for
+  `slabSlice`.
+* `MeasureTheory.eLpNorm_eq_lintegral_slabSlice`: Decomposition of `eLpNorm g p ^ p` as the
+  integral of slice `L^p` norms.
+* `MeasureTheory.tsupport_fourier_orthoLiftSchwartz_subset` and
+  `MeasureTheory.tsupport_fourier_parabolicZoomIn_unit_subset`: Fourier support containment
+  of paraboloid caps under orthogonal lifts and unit-scale parabolic translations.
+* `MeasureTheory.slabMerge_mem_lower_paraboloidBallCap`: Projection of a `4 K⁻²`-cap in
+  `ℝ^d` near the slab into a `(4 + (B + 2)²) K⁻²`-cap in `ℝ^{d-1}`.
 -/
 
 @[expose] public section

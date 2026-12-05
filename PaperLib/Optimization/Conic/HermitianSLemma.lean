@@ -192,6 +192,7 @@ private lemma add_min_div_mul_lt {q tr δ : ℝ} (hq : q < 0)
 
 private lemma costHerm_toMatrix_eq {L N : Type*} (P : HermitianSDP L N) (hP : P.IsHermitian) :
     (P.costHerm hP).toMatrix = P.cost := rfl
+
 private lemma rhsVec_ofLp_eq {L N : Type*} (P : HermitianSDP L N) (l : L) :
     P.rhsVec.ofLp l = P.rhs l := rfl
 

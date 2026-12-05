@@ -41,12 +41,16 @@ variable {S₁ S₂ S₃ S₄ : Type*} [Shelf S₁] [Shelf S₂] [Shelf S₃] [S
 
 /-- Evaluation of the identity shelf homomorphism `ShelfHom.id S₁`. -/
 @[simp, grind =] theorem id_apply (x : S₁) : ShelfHom.id S₁ x = x := rfl
+
 /-- Coercion of `ShelfHom.id S₁` to a function is `id`. -/
 @[simp] theorem coe_id : ⇑(ShelfHom.id S₁) = _root_.id := rfl
+
 /-- Right identity law for shelf homomorphism composition. -/
 @[simp] theorem comp_id (f : S₁ →◃ S₂) : f.comp (ShelfHom.id S₁) = f := by ext x; rfl
+
 /-- Left identity law for shelf homomorphism composition. -/
 @[simp] theorem id_comp (f : S₁ →◃ S₂) : (ShelfHom.id S₂).comp f = f := by ext x; rfl
+
 /-- Associativity of shelf homomorphism composition. -/
 theorem comp_assoc (h : S₃ →◃ S₄) (g : S₂ →◃ S₃) (f : S₁ →◃ S₂) :
     (h.comp g).comp f = h.comp (g.comp f) := by ext x; rfl
@@ -58,9 +62,11 @@ variable {R₁ R₂ : Type*} [Rack R₁] [Rack R₂]
 /-- Every shelf homomorphism between racks automatically preserves the inverse left action `◃⁻¹`. -/
 @[simp, grind =] theorem map_invAct (f : R₁ →◃ R₂) (x y : R₁) : f (x ◃⁻¹ y) = f x ◃⁻¹ f y := by
   rw [← Rack.left_cancel (f x), ← f.map_act, Rack.act_invAct_eq, Rack.act_invAct_eq]
+
 /-- Every shelf homomorphism between racks intertwines `Rack.selfApplyEquiv`. -/
 theorem map_selfApplyEquiv (f : R₁ →◃ R₂) (x : R₁) :
     f (Rack.selfApplyEquiv R₁ x) = Rack.selfApplyEquiv R₂ (f x) := f.map_act
+
 /-- Every shelf homomorphism between racks intertwines `(Rack.selfApplyEquiv _)⁻¹`. -/
 theorem map_selfApplyEquiv_symm (f : R₁ →◃ R₂) (x : R₁) :
     f ((Rack.selfApplyEquiv R₁).symm x) = (Rack.selfApplyEquiv R₂).symm (f x) := f.map_invAct x x
@@ -89,32 +95,44 @@ instance instEquivLike : EquivLike (S₁ ≃◃ S₂) S₁ S₂ where
 
 /-- `e.toEquiv` coincides with coercing `e : S₁ ≃◃ S₂` to `S₁ ≃ S₂`. -/
 @[simp] theorem toEquiv_eq_coe (e : S₁ ≃◃ S₂) : e.toEquiv = e := rfl
+
 /-- Coercion of `(e : S₁ ≃ S₂)` to a function agrees with `e`. -/
 @[simp] theorem coe_toEquiv (e : S₁ ≃◃ S₂) : ⇑(e : S₁ ≃ S₂) = e := rfl
+
 /-- Coercion of `e.toShelfHom` to a function agrees with `e`. -/
 @[simp] theorem coe_toShelfHom (e : S₁ ≃◃ S₂) : ⇑e.toShelfHom = e := rfl
+
 /-- The `toFun` field of `e : S₁ ≃◃ S₂` agrees with its function coercion. -/
 @[simp] theorem toFun_eq_coe (e : S₁ ≃◃ S₂) : e.toFun = e := rfl
+
 /-- Two shelf equivalences are equal iff they agree pointwise. -/
 @[ext] theorem ext {e₁ e₂ : S₁ ≃◃ S₂} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 /-- Every shelf equivalence preserves the shelf operation `◃`. -/
 @[simp, grind =] theorem map_act (e : S₁ ≃◃ S₂) (x y : S₁) : e (x ◃ y) = e x ◃ e y := e.map_act'
+
 /-- Bijectivity of a shelf equivalence. -/
 protected theorem bijective (e : ShelfEquiv S₁ S₂) : Function.Bijective e := EquivLike.bijective e
+
 /-- Injectivity of a shelf equivalence. -/
 protected theorem injective (e : ShelfEquiv S₁ S₂) : Function.Injective e := EquivLike.injective e
+
 /-- Surjectivity of a shelf equivalence. -/
 protected theorem surjective (e : ShelfEquiv S₁ S₂) : Function.Surjective e :=
   EquivLike.surjective e
 
 /-- Identity shelf equivalence on `S`. -/
 @[refl] def refl (S : Type*) [Shelf S] : S ≃◃ S := { Equiv.refl S with map_act' := rfl }
+
 /-- `S ≃◃ S` is inhabited by `ShelfEquiv.refl S`. -/
 instance instInhabited (S : Type*) [Shelf S] : Inhabited (S ≃◃ S) := ⟨refl S⟩
+
 /-- Evaluation of the identity shelf equivalence `ShelfEquiv.refl S₁`. -/
 @[simp, grind =] theorem refl_apply (x : S₁) : refl S₁ x = x := rfl
+
 /-- Coercion of `ShelfEquiv.refl S₁` to a function is `id`. -/
 @[simp] theorem coe_refl : ⇑(refl S₁) = _root_.id := rfl
+
 /-- Underlying shelf homomorphism of `ShelfEquiv.refl S₁` is `ShelfHom.id S₁`. -/
 @[simp] theorem toShelfHom_refl : (refl S₁).toShelfHom = ShelfHom.id S₁ := rfl
 
@@ -128,21 +146,28 @@ instance instInhabited (S : Type*) [Shelf S] : Inhabited (S ≃◃ S) := ⟨refl
 
 /-- Coercion of `(e : S₁ ≃ S₂).symm` to a function agrees with `e.symm`. -/
 @[simp] theorem coe_toEquiv_symm (e : S₁ ≃◃ S₂) : ⇑(e : S₁ ≃ S₂).symm = e.symm := rfl
+
 /-- The `invFun` field of `e : S₁ ≃◃ S₂` agrees with `e.symm`. -/
 @[simp] theorem invFun_eq_symm (e : S₁ ≃◃ S₂) : e.invFun = e.symm := rfl
+
 /-- Taking `ShelfEquiv.symm` twice recovers `e`. -/
 @[simp, grind =] theorem symm_symm (e : S₁ ≃◃ S₂) : e.symm.symm = e := rfl
+
 /-- Left inverse cancellation `e.symm (e x) = x` for a shelf equivalence. -/
 @[simp, grind =] theorem symm_apply_apply (e : S₁ ≃◃ S₂) (x : S₁) : e.symm (e x) = x :=
   e.toEquiv.symm_apply_apply x
+
 /-- Right inverse cancellation `e (e.symm y) = y` for a shelf equivalence. -/
 @[simp, grind =] theorem apply_symm_apply (e : S₁ ≃◃ S₂) (y : S₂) : e (e.symm y) = y :=
   e.toEquiv.apply_symm_apply y
+
 /-- Inverse of the identity shelf equivalence is itself. -/
 @[simp] theorem refl_symm : (refl S₁).symm = refl S₁ := rfl
+
 /-- Characterization of `e.symm x = y` as `x = e y`. -/
 theorem symm_apply_eq (e : S₁ ≃◃ S₂) {x : S₂} {y : S₁} : e.symm x = y ↔ x = e y :=
   e.toEquiv.symm_apply_eq
+
 /-- Characterization of `y = e.symm x` as `e y = x`. -/
 theorem eq_symm_apply (e : S₁ ≃◃ S₂) {x : S₂} {y : S₁} : y = e.symm x ↔ e y = x :=
   e.toEquiv.eq_symm_apply
@@ -150,27 +175,36 @@ theorem eq_symm_apply (e : S₁ ≃◃ S₂) {x : S₂} {y : S₁} : y = e.symm 
 /-- Composition of shelf equivalences in diagram order (`(e₁.trans e₂) x = e₂ (e₁ x)`). -/
 @[trans] def trans (e₁ : S₁ ≃◃ S₂) (e₂ : S₂ ≃◃ S₃) : S₁ ≃◃ S₃ :=
   { e₁.toEquiv.trans e₂.toEquiv with map_act' := by simp }
+
 /-- Evaluation of the composite shelf equivalence `e₁.trans e₂`. -/
 @[simp, grind =] theorem trans_apply (e₁ : S₁ ≃◃ S₂) (e₂ : S₂ ≃◃ S₃) (x : S₁) :
     (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 /-- Function coercion of `e₁.trans e₂` is `e₂ ∘ e₁`. -/
 @[simp] theorem coe_trans (e₁ : S₁ ≃◃ S₂) (e₂ : S₂ ≃◃ S₃) : ⇑(e₁.trans e₂) = e₂ ∘ e₁ := rfl
+
 /-- Underlying shelf homomorphism of `e₁.trans e₂` is `e₂.toShelfHom.comp e₁.toShelfHom`. -/
 @[simp] theorem toShelfHom_trans (e₁ : S₁ ≃◃ S₂) (e₂ : S₂ ≃◃ S₃) :
     (e₁.trans e₂).toShelfHom = e₂.toShelfHom.comp e₁.toShelfHom := rfl
+
 /-- Evaluation of `(e₁.trans e₂).symm` on `z : S₃`. -/
 @[simp] theorem symm_trans_apply (e₁ : S₁ ≃◃ S₂) (e₂ : S₂ ≃◃ S₃) (z : S₃) :
     (e₁.trans e₂).symm z = e₁.symm (e₂.symm z) := rfl
+
 /-- Right identity law for `ShelfEquiv.trans`. -/
 @[simp, grind =] theorem trans_refl (e : S₁ ≃◃ S₂) : e.trans (refl S₂) = e := by ext x; rfl
+
 /-- Left identity law for `ShelfEquiv.trans`. -/
 @[simp, grind =] theorem refl_trans (e : S₁ ≃◃ S₂) : (refl S₁).trans e = e := by ext x; rfl
+
 /-- Associativity of `ShelfEquiv.trans`. -/
 theorem trans_assoc (e₁ : S₁ ≃◃ S₂) (e₂ : S₂ ≃◃ S₃) (e₃ : S₃ ≃◃ S₄) :
     (e₁.trans e₂).trans e₃ = e₁.trans (e₂.trans e₃) := by ext x; rfl
+
 /-- Composing `e.symm` followed by `e` yields `ShelfEquiv.refl S₂`. -/
 @[simp, grind =] theorem symm_trans_self (e : S₁ ≃◃ S₂) : e.symm.trans e = refl S₂ := by
   ext x; simp
+
 /-- Composing `e` followed by `e.symm` yields `ShelfEquiv.refl S₁`. -/
 @[simp, grind =] theorem self_trans_symm (e : S₁ ≃◃ S₂) : e.trans e.symm = refl S₁ := by
   ext x; simp
@@ -178,12 +212,15 @@ theorem trans_assoc (e₁ : S₁ ≃◃ S₂) (e₂ : S₂ ≃◃ S₃) (e₃ : 
 /-- Every bijective shelf homomorphism upgrades to a `ShelfEquiv`. -/
 noncomputable def ofBijective (f : S₁ →◃ S₂) (hf : Function.Bijective f) : S₁ ≃◃ S₂ :=
   { Equiv.ofBijective f hf with map_act' := f.map_act }
+
 /-- Evaluation of `ShelfEquiv.ofBijective f hf`. -/
 @[simp, grind =] theorem ofBijective_apply (f : S₁ →◃ S₂) (hf : Function.Bijective f) (x : S₁) :
     ofBijective f hf x = f x := rfl
+
 /-- Function coercion of `ShelfEquiv.ofBijective f hf` agrees with `f`. -/
 @[simp] theorem coe_ofBijective (f : S₁ →◃ S₂) (hf : Function.Bijective f) :
     ⇑(ofBijective f hf) = f := rfl
+
 /-- Underlying shelf homomorphism of `ShelfEquiv.ofBijective f hf` is `f`. -/
 @[simp] theorem toShelfHom_ofBijective (f : S₁ →◃ S₂) (hf : Function.Bijective f) :
     (ofBijective f hf).toShelfHom = f := by ext x; rfl
@@ -203,21 +240,29 @@ variable {S : Type*} [Shelf S]
 instance instGroup : Group (S ≃◃ S) where
   mul e₁ e₂ := e₂.trans e₁; one := refl S; inv := symm
   mul_assoc _ _ _ := rfl; one_mul _ := rfl; mul_one _ := rfl; inv_mul_cancel := self_trans_symm
+
 /-- Evaluation of the identity automorphism `1 : S ≃◃ S`. -/
 @[simp, grind =] theorem one_apply (x : S) : (1 : S ≃◃ S) x = x := rfl
+
 /-- Evaluation of a product `e₁ * e₂` in the automorphism group `S ≃◃ S`. -/
 @[simp, grind =] theorem mul_apply (e₁ e₂ : S ≃◃ S) (x : S) : (e₁ * e₂) x = e₁ (e₂ x) := rfl
+
 /-- Definitional identity `1 = ShelfEquiv.refl S` in `S ≃◃ S`. -/
 theorem one_def : (1 : S ≃◃ S) = refl S := rfl
+
 /-- Definitional multiplication formula `e₁ * e₂ = e₂.trans e₁` in `S ≃◃ S`. -/
 theorem mul_def (e₁ e₂ : S ≃◃ S) : e₁ * e₂ = e₂.trans e₁ := rfl
+
 /-- Group inversion in `S ≃◃ S` coincides with `ShelfEquiv.symm`. -/
 theorem inv_eq_symm (e : S ≃◃ S) : e⁻¹ = e.symm := rfl
+
 /-- Evaluation of the group inverse `e⁻¹` in `S ≃◃ S`. -/
 @[simp] theorem inv_apply (e : S ≃◃ S) (x : S) : e⁻¹ x = e.symm x := rfl
+
 /-- Evaluation `e⁻¹ (e x) = x` for a shelf automorphism `e`. -/
 @[grind =] theorem inv_apply_self (e : S ≃◃ S) (x : S) : e⁻¹ (e x) = x :=
   e.symm_apply_apply x
+
 /-- Evaluation `e (e⁻¹ x) = x` for a shelf automorphism `e`. -/
 @[grind =] theorem apply_inv_self (e : S ≃◃ S) (x : S) : e (e⁻¹ x) = x :=
   e.apply_symm_apply x
@@ -226,8 +271,10 @@ variable (S) in
 /-- Faithful group homomorphism embedding shelf automorphisms `S ≃◃ S` into `Equiv.Perm S`. -/
 def toPermHom : (S ≃◃ S) →* Equiv.Perm S where
   toFun e := e.toEquiv; map_one' := rfl; map_mul' _ _ := rfl
+
 /-- Evaluation of `ShelfEquiv.toPermHom S e` on `x : S`. -/
 @[simp, grind =] theorem toPermHom_apply (e : S ≃◃ S) (x : S) : toPermHom S e x = e x := rfl
+
 variable (S) in
 /-- `ShelfEquiv.toPermHom` is injective. -/
 theorem toPermHom_injective : Function.Injective (toPermHom S) :=
@@ -236,8 +283,10 @@ theorem toPermHom_injective : Function.Injective (toPermHom S) :=
 /-- Canonical action of the shelf automorphism group `S ≃◃ S` on `S` by evaluation. -/
 instance instMulAction : MulAction (S ≃◃ S) S where
   smul e x := e x; one_smul _ := rfl; mul_smul _ _ _ := rfl
+
 /-- Action of `e : S ≃◃ S` on `x : S` is evaluation `e x`. -/
 @[simp, grind =] theorem smul_def (e : S ≃◃ S) (x : S) : e • x = e x := rfl
+
 /-- The action of `S ≃◃ S` on `S` is faithful. -/
 instance instFaithfulSMul : FaithfulSMul (S ≃◃ S) S := ⟨fun h ↦ ext h⟩
 end AutGroup
@@ -259,8 +308,10 @@ variable {X Y Z : Type*}
 
 /-- Canonical bijection between `Shelf.Trivial X` and `X`. -/
 def equiv (X : Type*) : Trivial X ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `Shelf.Trivial.equiv X`. -/
 @[simp, grind =] theorem equiv_apply (x : Trivial X) : equiv X x = x.val := rfl
+
 /-- Evaluation of `(Shelf.Trivial.equiv X).symm`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv X).symm x = ofVal x := rfl
 
@@ -268,43 +319,56 @@ def equiv (X : Type*) : Trivial X ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ �
 instance instQuandle : Quandle (Trivial X) where
   act _ y := y; self_distrib := rfl; invAct _ y := y
   left_inv _ _ := rfl; right_inv _ _ := rfl; fix := rfl
+
 /-- Forward action on `Shelf.Trivial X` is projection `x ◃ y = y`. -/
 @[simp, grind =] theorem act_eq (x y : Trivial X) : x ◃ y = y := rfl
+
 /-- Inverse action on `Shelf.Trivial X` is projection `x ◃⁻¹ y = y`. -/
 @[simp, grind =] theorem invAct_eq (x y : Trivial X) : x ◃⁻¹ y = y := rfl
 
 /-- `Shelf.Trivial X` is nonempty whenever `X` is nonempty. -/
 instance instNonempty [h : Nonempty X] : Nonempty (Trivial X) := h.map ofVal
+
 /-- `Shelf.Trivial X` is inhabited whenever `X` is inhabited. -/
 instance instInhabited [Inhabited X] : Inhabited (Trivial X) := ⟨ofVal default⟩
+
 /-- `Shelf.Trivial X` is a subsingleton whenever `X` is a subsingleton. -/
 instance instSubsingleton [Subsingleton X] : Subsingleton (Trivial X) :=
   (equiv X).injective.subsingleton
+
 /-- `Shelf.Trivial X` is nontrivial whenever `X` is nontrivial. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (Trivial X) :=
   (equiv X).symm.injective.nontrivial
+
 /-- `Shelf.Trivial X` is finite whenever `X` is finite. -/
 instance instFinite [Finite X] : Finite (Trivial X) := Finite.of_equiv X (equiv X).symm
+
 /-- `Shelf.Trivial X` carries a canonical `Fintype` structure whenever `X` does. -/
 instance instFintype [Fintype X] : Fintype (Trivial X) := Fintype.ofEquiv X (equiv X).symm
 
 /-- Every map of types `f : X → Y` is a shelf homomorphism `Shelf.Trivial X →◃ Shelf.Trivial Y`. -/
 def map (f : X → Y) : Trivial X →◃ Trivial Y := ⟨fun x ↦ ofVal (f x.val), rfl⟩
+
 /-- Evaluation of `Shelf.Trivial.map f`. -/
 @[simp, grind =] theorem map_apply (f : X → Y) (x : Trivial X) : map f x = ofVal (f x.val) := rfl
+
 /-- Underlying value of `Shelf.Trivial.map f x`. -/
 @[simp] theorem val_map (f : X → Y) (x : Trivial X) : (map f x).val = f x.val := rfl
+
 /-- `Shelf.Trivial.map` preserves the identity function. -/
 @[simp] theorem map_id : map (_root_.id : X → X) = ShelfHom.id (Trivial X) := by ext x; rfl
+
 /-- Functoriality of `Shelf.Trivial.map` under function composition. -/
 theorem map_comp (g : Y → Z) (f : X → Y) : map (g ∘ f) = (map g).comp (map f) := by ext x; rfl
 
 /-- Every equivalence `e : X ≃ Y` induces a shelf isomorphism `Trivial X ≃◃ Trivial Y`. -/
 def mapEquiv (e : X ≃ Y) : Trivial X ≃◃ Trivial Y :=
   { (equiv X).trans (e.trans (equiv Y).symm) with map_act' := rfl }
+
 /-- Evaluation of `Shelf.Trivial.mapEquiv e`. -/
 @[simp, grind =] theorem mapEquiv_apply (e : X ≃ Y) (x : Trivial X) :
     mapEquiv e x = ofVal (e x.val) := rfl
+
 /-- Evaluation of `(Shelf.Trivial.mapEquiv e).symm`. -/
 @[simp, grind =] theorem mapEquiv_symm_apply (e : X ≃ Y) (y : Trivial Y) :
     (mapEquiv e).symm y = ofVal (e.symm y.val) := rfl
@@ -313,12 +377,15 @@ end Trivial
 /-- Coordinatewise shelf structure on a binary Cartesian product `S₁ × S₂`. -/
 instance instProd {S₁ S₂ : Type*} [Shelf S₁] [Shelf S₂] : Shelf (S₁ × S₂) where
   act p q := (p.1 ◃ q.1, p.2 ◃ q.2); self_distrib := Prod.ext self_distrib self_distrib
+
 /-- First coordinate of the product shelf action `p ◃ q`. -/
 @[simp, grind =] theorem fst_act {S₁ S₂ : Type*} [Shelf S₁] [Shelf S₂] (p q : S₁ × S₂) :
     (p ◃ q).1 = p.1 ◃ q.1 := rfl
+
 /-- Second coordinate of the product shelf action `p ◃ q`. -/
 @[simp, grind =] theorem snd_act {S₁ S₂ : Type*} [Shelf S₁] [Shelf S₂] (p q : S₁ × S₂) :
     (p ◃ q).2 = p.2 ◃ q.2 := rfl
+
 /-- Coordinatewise formula for `(x₁, x₂) ◃ (y₁, y₂)` in a product shelf. -/
 @[simp, grind =] theorem mk_act_mk {S₁ S₂ : Type*} [Shelf S₁] [Shelf S₂]
     (x₁ y₁ : S₁) (x₂ y₂ : S₂) : (x₁, x₂) ◃ (y₁, y₂) = (x₁ ◃ y₁, x₂ ◃ y₂) := rfl
@@ -326,6 +393,7 @@ instance instProd {S₁ S₂ : Type*} [Shelf S₁] [Shelf S₂] : Shelf (S₁ ×
 /-- Coordinatewise shelf structure on an indexed direct product `∀ i, S i`. -/
 instance instPi {ι : Type*} {S : ι → Type*} [∀ i, Shelf (S i)] : Shelf (∀ i, S i) where
   act f g i := f i ◃ g i; self_distrib := funext fun _ ↦ self_distrib
+
 /-- Coordinate evaluation of the indexed product shelf action `f ◃ g`. -/
 @[simp, grind =] theorem pi_act_apply {ι : Type*} {S : ι → Type*} [∀ i, Shelf (S i)]
     (f g : ∀ i, S i) (i : ι) : (f ◃ g) i = f i ◃ g i := rfl
@@ -337,12 +405,15 @@ instance instProd {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] : Rack (R₁ × R�
   invAct p q := (p.1 ◃⁻¹ q.1, p.2 ◃⁻¹ q.2)
   left_inv p q := Prod.ext (left_inv p.1 q.1) (left_inv p.2 q.2)
   right_inv p q := Prod.ext (right_inv p.1 q.1) (right_inv p.2 q.2)
+
 /-- First coordinate of the product rack inverse action `p ◃⁻¹ q`. -/
 @[simp, grind =] theorem fst_invAct {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (p q : R₁ × R₂) :
     (p ◃⁻¹ q).1 = p.1 ◃⁻¹ q.1 := rfl
+
 /-- Second coordinate of the product rack inverse action `p ◃⁻¹ q`. -/
 @[simp, grind =] theorem snd_invAct {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (p q : R₁ × R₂) :
     (p ◃⁻¹ q).2 = p.2 ◃⁻¹ q.2 := rfl
+
 /-- Coordinatewise formula for `(x₁, x₂) ◃⁻¹ (y₁, y₂)` in a product rack. -/
 @[simp, grind =] theorem mk_invAct_mk {R₁ R₂ : Type*} [Rack R₁] [Rack R₂]
     (x₁ y₁ : R₁) (x₂ y₂ : R₂) : (x₁, x₂) ◃⁻¹ (y₁, y₂) = (x₁ ◃⁻¹ y₁, x₂ ◃⁻¹ y₂) := rfl
@@ -352,6 +423,7 @@ instance instPi {ι : Type*} {R : ι → Type*} [∀ i, Rack (R i)] : Rack (∀ 
   invAct f g i := f i ◃⁻¹ g i
   left_inv f g := funext fun i ↦ left_inv (f i) (g i)
   right_inv f g := funext fun i ↦ right_inv (f i) (g i)
+
 /-- Coordinate evaluation of the indexed product rack inverse action `f ◃⁻¹ g`. -/
 @[simp, grind =] theorem pi_invAct_apply {ι : Type*} {R : ι → Type*} [∀ i, Rack (R i)]
     (f g : ∀ i, R i) (i : ι) : (f ◃⁻¹ g) i = f i ◃⁻¹ g i := rfl
@@ -361,9 +433,11 @@ namespace Quandle
 /-- Coordinatewise quandle structure on a binary Cartesian product `Q₁ × Q₂`. -/
 instance instProd {Q₁ Q₂ : Type*} [Quandle Q₁] [Quandle Q₂] : Quandle (Q₁ × Q₂) :=
   { fix := Prod.ext fix fix }
+
 /-- Coordinatewise quandle structure on an indexed direct product `∀ i, Q i`. -/
 instance instPi {ι : Type*} {Q : ι → Type*} [∀ i, Quandle (Q i)] : Quandle (∀ i, Q i) :=
   { fix := funext fun _ ↦ fix }
+
 /-- Explicit inverse conjugation formula `x ◃⁻¹ y = x⁻¹ * y * x` on `Quandle.Conj G`. -/
 @[simp, grind =] theorem conj_invAct_eq {G : Type*} [Group G] (x y : Conj G) :
     x ◃⁻¹ y = ((x : G)⁻¹ * (y : G) * (x : G) : G) := by
@@ -372,42 +446,58 @@ instance instPi {ι : Type*} {Q : ι → Type*} [∀ i, Quandle (Q i)] : Quandle
 namespace Dihedral
 /-- Views an element of `Quandle.Dihedral n` in the underlying residue ring `ZMod n`. -/
 def toZMod {n : ℕ} (x : Dihedral n) : ZMod n := x
+
 /-- Views a residue class in `ZMod n` as an element of `Quandle.Dihedral n`. -/
 def ofZMod {n : ℕ} (x : ZMod n) : Dihedral n := x
+
 /-- Canonical coordinate equivalence between `Quandle.Dihedral n` and `ZMod n`. -/
 def equivZMod (n : ℕ) : Dihedral n ≃ ZMod n := ⟨toZMod, ofZMod, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `Quandle.Dihedral.equivZMod n`. -/
 @[simp, grind =] theorem equivZMod_apply {n : ℕ} (x : Dihedral n) : equivZMod n x = toZMod x := rfl
+
 /-- Evaluation of `(Quandle.Dihedral.equivZMod n).symm`. -/
 @[simp, grind =] theorem equivZMod_symm_apply {n : ℕ} (x : ZMod n) :
     (equivZMod n).symm x = ofZMod x := rfl
+
 /-- Left inverse `toZMod (ofZMod x) = x` on `Quandle.Dihedral n`. -/
 @[simp, grind =] theorem toZMod_ofZMod {n : ℕ} (x : ZMod n) : toZMod (ofZMod x) = x := rfl
+
 /-- Right inverse `ofZMod (toZMod x) = x` on `Quandle.Dihedral n`. -/
 @[simp, grind =] theorem ofZMod_toZMod {n : ℕ} (x : Dihedral n) : ofZMod (toZMod x) = x := rfl
+
 /-- Two elements of `Quandle.Dihedral n` are equal iff their `ZMod n` coordinates agree. -/
 @[ext] theorem ext {n : ℕ} {x y : Dihedral n} (h : toZMod x = toZMod y) : x = y := h
+
 @[simp, grind =] theorem toZMod_act {n : ℕ} (x y : Dihedral n) :
     toZMod (x ◃ y) = 2 * toZMod x - toZMod y := rfl
+
 /-- Inverse action on `Quandle.Dihedral n` in `ZMod n` coordinates: `2 * x - y`. -/
 @[simp, grind =] theorem toZMod_invAct {n : ℕ} (x y : Dihedral n) :
     toZMod (x ◃⁻¹ y) = 2 * toZMod x - toZMod y := rfl
+
 /-- Forward action on `Dihedral.ofZMod` elements. -/
 @[simp, grind =] theorem ofZMod_act {n : ℕ} (x y : ZMod n) :
     ofZMod x ◃ ofZMod y = ofZMod (2 * x - y) := rfl
+
 /-- Inverse action on `Dihedral.ofZMod` elements. -/
 @[simp, grind =] theorem ofZMod_invAct {n : ℕ} (x y : ZMod n) :
     ofZMod x ◃⁻¹ ofZMod y = ofZMod (2 * x - y) := rfl
+
 /-- `Quandle.Dihedral n` is always nonempty (`ofZMod 0`). -/
 instance instNonempty (n : ℕ) : Nonempty (Dihedral n) := ⟨ofZMod 0⟩
+
 /-- `Quandle.Dihedral n` is inhabited by `ofZMod 0`. -/
 instance instInhabited (n : ℕ) : Inhabited (Dihedral n) := ⟨ofZMod 0⟩
+
 /-- `Quandle.Dihedral n` is nontrivial whenever `1 < n` (`Fact (1 < n)`). -/
 instance instNontrivial {n : ℕ} [Fact (1 < n)] : Nontrivial (Dihedral n) :=
   (equivZMod n).symm.injective.nontrivial
+
 /-- `Quandle.Dihedral n` carries a canonical `Fintype` structure when `[NeZero n]`. -/
 instance instFintype (n : ℕ) [NeZero n] : Fintype (Dihedral n) :=
   Fintype.ofEquiv (ZMod n) (equivZMod n).symm
+
 /-- `Quandle.Dihedral n` carries decidable equality inherited from `ZMod n`. -/
 instance instDecidableEq (n : ℕ) : DecidableEq (Dihedral n) := (equivZMod n).decidableEq
 end Dihedral
@@ -416,23 +506,30 @@ end Quandle
 namespace ShelfHom
 /-- First projection `S₁ × S₂ →◃ S₁` from a product of shelves. -/
 def fst (S₁ S₂ : Type*) [Shelf S₁] [Shelf S₂] : S₁ × S₂ →◃ S₁ := ⟨Prod.fst, rfl⟩
+
 /-- Second projection `S₁ × S₂ →◃ S₂` from a product of shelves. -/
 def snd (S₁ S₂ : Type*) [Shelf S₁] [Shelf S₂] : S₁ × S₂ →◃ S₂ := ⟨Prod.snd, rfl⟩
+
 /-- Evaluation of the first projection `ShelfHom.fst S₁ S₂`. -/
 @[simp, grind =] theorem fst_apply {S₁ S₂ : Type*} [Shelf S₁] [Shelf S₂] (p : S₁ × S₂) :
     fst S₁ S₂ p = p.1 := rfl
+
 /-- Evaluation of the second projection `ShelfHom.snd S₁ S₂`. -/
 @[simp, grind =] theorem snd_apply {S₁ S₂ : Type*} [Shelf S₁] [Shelf S₂] (p : S₁ × S₂) :
     snd S₁ S₂ p = p.2 := rfl
+
 /-- Product of two shelf homomorphisms with common domain `T →◃ S₁ × S₂`. -/
 def prod {T S₁ S₂ : Type*} [Shelf T] [Shelf S₁] [Shelf S₂]
     (f : T →◃ S₁) (g : T →◃ S₂) : T →◃ S₁ × S₂ := ⟨fun x ↦ (f x, g x), Prod.ext f.map_act g.map_act⟩
+
 /-- Evaluation of the product shelf homomorphism `f.prod g`. -/
 @[simp, grind =] theorem prod_apply {T S₁ S₂ : Type*} [Shelf T] [Shelf S₁] [Shelf S₂]
     (f : T →◃ S₁) (g : T →◃ S₂) (x : T) : f.prod g x = (f x, g x) := rfl
+
 /-- First projection of `f.prod g` recovers `f`. -/
 @[simp] theorem fst_comp_prod {T S₁ S₂ : Type*} [Shelf T] [Shelf S₁] [Shelf S₂]
     (f : T →◃ S₁) (g : T →◃ S₂) : (fst S₁ S₂).comp (f.prod g) = f := by ext x; rfl
+
 /-- Second projection of `f.prod g` recovers `g`. -/
 @[simp] theorem snd_comp_prod {T S₁ S₂ : Type*} [Shelf T] [Shelf S₁] [Shelf S₂]
     (f : T →◃ S₁) (g : T →◃ S₂) : (snd S₁ S₂).comp (f.prod g) = g := by ext x; rfl
@@ -440,15 +537,19 @@ def prod {T S₁ S₂ : Type*} [Shelf T] [Shelf S₁] [Shelf S₂]
 /-- Evaluation at `i` as a shelf homomorphism `(∀ j, S j) →◃ S i`. -/
 def piEval {ι : Type*} (S : ι → Type*) [∀ j, Shelf (S j)] (i : ι) : (∀ j, S j) →◃ S i :=
   ⟨fun f ↦ f i, rfl⟩
+
 /-- Evaluation of the coordinate projection `ShelfHom.piEval S i`. -/
 @[simp, grind =] theorem piEval_apply {ι : Type*} (S : ι → Type*) [∀ j, Shelf (S j)]
     (i : ι) (f : ∀ j, S j) : piEval S i f = f i := rfl
+
 /-- Universal shelf homomorphism into an indexed direct product `T →◃ ∀ i, S i`. -/
 def pi {ι T : Type*} {S : ι → Type*} [Shelf T] [∀ i, Shelf (S i)]
     (f : ∀ i, T →◃ S i) : T →◃ ∀ i, S i := ⟨fun x i ↦ f i x, funext fun i ↦ (f i).map_act⟩
+
 /-- Coordinate evaluation of the universal product homomorphism `ShelfHom.pi f`. -/
 @[simp, grind =] theorem pi_apply {ι T : Type*} {S : ι → Type*} [Shelf T] [∀ i, Shelf (S i)]
     (f : ∀ i, T →◃ S i) (x : T) (i : ι) : pi f x i = f i x := rfl
+
 /-- Composing `ShelfHom.pi f` with `ShelfHom.piEval S i` recovers `f i`. -/
 @[simp] theorem piEval_comp_pi {ι T : Type*} {S : ι → Type*} [Shelf T] [∀ i, Shelf (S i)]
     (f : ∀ i, T →◃ S i) (i : ι) : (piEval S i).comp (pi f) = f i := by ext x; rfl
@@ -459,23 +560,29 @@ end ShelfHom
 namespace Shelf
 /-- A shelf `S` is trivial if left action by every element is the identity (`x ◃ y = y`). -/
 def IsTrivial (S : Type*) [Shelf S] : Prop := ∀ x y : S, x ◃ y = y
+
 /-- Characterization of `Shelf.IsTrivial S` as `∀ x y : S, x ◃ y = y`. -/
 @[simp, grind =] theorem isTrivial_iff {S : Type*} [Shelf S] :
     IsTrivial S ↔ ∀ x y : S, x ◃ y = y := Iff.rfl
+
 /-- Every `Shelf.Trivial X` is a trivial shelf. -/
 theorem Trivial.isTrivial (X : Type*) : IsTrivial (Trivial X) := fun _ _ ↦ rfl
+
 /-- Triviality descends along surjective shelf homomorphisms. -/
 theorem IsTrivial.of_surjective {S₁ S₂ : Type*} [Shelf S₁] [Shelf S₂]
     (h : IsTrivial S₁) (f : S₁ →◃ S₂) (hf : Function.Surjective f) : IsTrivial S₂ := by
   intro u v; obtain ⟨x, rfl⟩ := hf u; obtain ⟨y, rfl⟩ := hf v; rw [← f.map_act, h x y]
+
 /-- Triviality is invariant under shelf equivalence. -/
 theorem isTrivial_congr {S₁ S₂ : Type*} [Shelf S₁] [Shelf S₂] (e : S₁ ≃◃ S₂) :
     IsTrivial S₁ ↔ IsTrivial S₂ :=
   ⟨fun h ↦ h.of_surjective e.toShelfHom e.surjective,
     fun h ↦ h.of_surjective e.symm.toShelfHom e.symm.surjective⟩
+
 /-- Every trivial rack is involutory. -/
 theorem IsTrivial.isInvolutory {R : Type*} [Rack R] (h : IsTrivial R) : Rack.IsInvolutory R :=
   fun x y ↦ by rw [h x y, h x y]
+
 /-- Every trivial rack is medial (abelian). -/
 theorem IsTrivial.isAbelian {R : Type*} [Rack R] (h : IsTrivial R) : Rack.IsAbelian R :=
   fun x y z w ↦ by simp only [h x y, h z w, h x z, h y w]
@@ -491,14 +598,17 @@ theorem isTrivial_iff_invAct {R : Type*} [Rack R] :
 /-- Characterization of `Rack.IsInvolutory R` as `∀ x y : R, x ◃ (x ◃ y) = y`. -/
 @[simp, grind =] theorem isInvolutory_iff {R : Type*} [Rack R] :
     IsInvolutory R ↔ ∀ x y : R, x ◃ (x ◃ y) = y := Iff.rfl
+
 /-- A rack is involutory iff its forward and inverse actions coincide (`x ◃⁻¹ y = x ◃ y`). -/
 theorem isInvolutory_iff_invAct_eq_act {R : Type*} [Rack R] :
     IsInvolutory R ↔ ∀ x y : R, x ◃⁻¹ y = x ◃ y :=
   ⟨involutory_invAct_eq_act, fun h x y ↦ by rw [← h x (x ◃ y), invAct_act_eq]⟩
+
 /-- Involutivity descends along surjective shelf homomorphisms between racks. -/
 theorem IsInvolutory.of_surjective {R₁ R₂ : Type*} [Rack R₁] [Rack R₂]
     (h : IsInvolutory R₁) (f : R₁ →◃ R₂) (hf : Function.Surjective f) : IsInvolutory R₂ := by
   intro u v; obtain ⟨x, rfl⟩ := hf u; obtain ⟨y, rfl⟩ := hf v; rw [← f.map_act, ← f.map_act, h x y]
+
 /-- Involutivity is invariant under rack equivalence. -/
 theorem isInvolutory_congr {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (e : R₁ ≃◃ R₂) :
     IsInvolutory R₁ ↔ IsInvolutory R₂ :=
@@ -508,12 +618,14 @@ theorem isInvolutory_congr {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (e : R₁
 /-- Characterization of `Rack.IsAbelian R` via the medial identity. -/
 @[simp, grind =] theorem isAbelian_iff {R : Type*} [Rack R] :
     IsAbelian R ↔ ∀ x y z w : R, (x ◃ y) ◃ z ◃ w = (x ◃ z) ◃ y ◃ w := Iff.rfl
+
 /-- Mediality (`Rack.IsAbelian`) descends along surjective shelf homomorphisms between racks. -/
 theorem IsAbelian.of_surjective {R₁ R₂ : Type*} [Rack R₁] [Rack R₂]
     (h : IsAbelian R₁) (f : R₁ →◃ R₂) (hf : Function.Surjective f) : IsAbelian R₂ := by
   intro a b c d
   obtain ⟨x, rfl⟩ := hf a; obtain ⟨y, rfl⟩ := hf b; obtain ⟨z, rfl⟩ := hf c; obtain ⟨w, rfl⟩ := hf d
   simp only [← f.map_act, h x y z w]
+
 /-- Mediality (`Rack.IsAbelian`) is invariant under rack equivalence. -/
 theorem isAbelian_congr {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (e : R₁ ≃◃ R₂) :
     IsAbelian R₁ ↔ IsAbelian R₂ :=
@@ -522,13 +634,16 @@ theorem isAbelian_congr {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (e : R₁ �
 
 /-- A rack `R` is faithful if the left-translation assignment `x ↦ (x ◃ ·)` is injective. -/
 def IsFaithful (R : Type*) [Rack R] : Prop := Function.Injective (Shelf.act : R → R → R)
+
 /-- Definitional unfolding of `Rack.IsFaithful`. -/
 theorem isFaithful_def (R : Type*) [Rack R] :
     IsFaithful R = Function.Injective (Shelf.act : R → R → R) := rfl
+
 /-- Characterization of `Rack.IsFaithful R` by injectivity of left translations. -/
 @[simp, grind =] theorem isFaithful_iff {R : Type*} [Rack R] :
     IsFaithful R ↔ ∀ x y : R, (∀ z : R, x ◃ z = y ◃ z) → x = y := by
   simp only [IsFaithful, Function.Injective, funext_iff]
+
 /-- Faithfulness is invariant under rack equivalence. -/
 theorem isFaithful_congr {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (e : R₁ ≃◃ R₂) :
     IsFaithful R₁ ↔ IsFaithful R₂ := by
@@ -540,20 +655,26 @@ theorem isFaithful_congr {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (e : R₁ �
 
 /-- Elementary inner automorphism `L_x : R ≃◃ R` sending `y ↦ x ◃ y`, with inverse `y ↦ x ◃⁻¹ y`. -/
 def innerAut {R : Type*} [Rack R] (x : R) : R ≃◃ R := ⟨act' x, self_distrib⟩
+
 /-- Definitional unfolding of `Rack.innerAut`. -/
 theorem innerAut_def {R : Type*} [Rack R] (x : R) :
     innerAut x = { toEquiv := act' x, map_act' := self_distrib } := rfl
+
 /-- Evaluation of the elementary inner automorphism `Rack.innerAut x`. -/
 @[simp, grind =] theorem innerAut_apply {R : Type*} [Rack R] (x y : R) : innerAut x y = x ◃ y := rfl
+
 /-- Evaluation of `(Rack.innerAut x).symm` as `x ◃⁻¹ y`. -/
 @[simp, grind =] theorem innerAut_symm_apply {R : Type*} [Rack R] (x y : R) :
     (innerAut x).symm y = x ◃⁻¹ y := rfl
+
 /-- Evaluation of `(Rack.innerAut x)⁻¹` as `x ◃⁻¹ y`. -/
 @[simp] theorem innerAut_inv_apply {R : Type*} [Rack R] (x y : R) :
     (innerAut x)⁻¹ y = x ◃⁻¹ y := rfl
+
 /-- Conjugating `innerAut x` by any rack automorphism `α : R ≃◃ R` yields `innerAut (α x)`. -/
 theorem conj_innerAut {R : Type*} [Rack R] (α : R ≃◃ R) (x : R) :
     α * innerAut x * α⁻¹ = innerAut (α x) := by ext z; simp
+
 /-- Self-distributivity in `R ≃◃ R` expressed via conjugation of `innerAut`. -/
 theorem innerAut_act {R : Type*} [Rack R] (x y : R) :
     innerAut (x ◃ y) = innerAut x * innerAut y * (innerAut x)⁻¹ :=
@@ -562,14 +683,17 @@ theorem innerAut_act {R : Type*} [Rack R] (x y : R) :
 /-- Canonical rack homomorphism `R →◃ Quandle.Conj (R ≃◃ R)` sending `x` to `innerAut x`. -/
 def innerAutHom (R : Type*) [Rack R] : R →◃ Quandle.Conj (R ≃◃ R) :=
   ⟨innerAut, fun {x y} ↦ innerAut_act x y⟩
+
 /-- Evaluation of `Rack.innerAutHom R` at `x : R`. -/
 @[simp, grind =] theorem innerAutHom_apply {R : Type*} [Rack R] (x : R) :
     innerAutHom R x = innerAut x := rfl
+
 /-- A rack is involutory iff every elementary inner automorphism satisfies `innerAut x ^ 2 = 1`. -/
 theorem isInvolutory_iff_innerAut_sq_eq_one {R : Type*} [Rack R] :
     IsInvolutory R ↔ ∀ x : R, innerAut x ^ 2 = 1 := by
   simp only [isInvolutory_iff, sq, ShelfEquiv.ext_iff, ShelfEquiv.mul_apply, innerAut_apply,
     ShelfEquiv.one_apply]
+
 /-- A rack is faithful iff `Rack.innerAut : R → (R ≃◃ R)` is injective. -/
 theorem isFaithful_iff_injective_innerAut {R : Type*} [Rack R] :
     IsFaithful R ↔ Function.Injective (innerAut : R → R ≃◃ R) := by
@@ -578,9 +702,11 @@ theorem isFaithful_iff_injective_innerAut {R : Type*} [Rack R] :
 /-- The inner automorphism subgroup `Inn(R) ≤ R ≃◃ R` generated by `{innerAut x | x : R}`. -/
 def innerAutSubgroup (R : Type*) [Rack R] : Subgroup (R ≃◃ R) :=
   Subgroup.closure (Set.range innerAut)
+
 /-- Definitional unfolding of `Rack.innerAutSubgroup`. -/
 theorem innerAutSubgroup_def (R : Type*) [Rack R] :
     innerAutSubgroup R = Subgroup.closure (Set.range innerAut) := rfl
+
 /-- Every elementary inner automorphism `innerAut x` belongs to `innerAutSubgroup R`. -/
 theorem innerAut_mem_innerAutSubgroup {R : Type*} [Rack R] (x : R) :
     innerAut x ∈ innerAutSubgroup R := Subgroup.subset_closure ⟨x, rfl⟩
@@ -619,9 +745,11 @@ theorem exists_innerAutSubgroup_map {R₁ R₂ : Type*} [Rack R₁] [Rack R₂]
 pretransitively on `R`. -/
 def IsConnected (R : Type*) [Rack R] : Prop :=
   Nonempty R ∧ MulAction.IsPretransitive (innerAutSubgroup R) R
+
 /-- Definitional unfolding of `Rack.IsConnected`. -/
 theorem isConnected_def (R : Type*) [Rack R] :
     IsConnected R = (Nonempty R ∧ MulAction.IsPretransitive (innerAutSubgroup R) R) := rfl
+
 /-- Characterization of `Rack.IsConnected R` by nonemptiness and `Inn(R)`-transitivity. -/
 @[simp, grind =] theorem isConnected_iff {R : Type*} [Rack R] :
     IsConnected R ↔ Nonempty R ∧ ∀ x y : R, ∃ g : innerAutSubgroup R, g • x = y :=
@@ -630,9 +758,11 @@ theorem isConnected_def (R : Type*) [Rack R] :
 /-- A rack `R` is homogeneous if `R` is nonempty and `R ≃◃ R` acts pretransitively on `R`. -/
 def IsHomogeneous (R : Type*) [Rack R] : Prop :=
   Nonempty R ∧ MulAction.IsPretransitive (R ≃◃ R) R
+
 /-- Definitional unfolding of `Rack.IsHomogeneous`. -/
 theorem isHomogeneous_def (R : Type*) [Rack R] :
     IsHomogeneous R = (Nonempty R ∧ MulAction.IsPretransitive (R ≃◃ R) R) := rfl
+
 /-- Characterization of `Rack.IsHomogeneous R` by nonemptiness and `Aut(R)`-transitivity. -/
 @[simp, grind =] theorem isHomogeneous_iff {R : Type*} [Rack R] :
     IsHomogeneous R ↔ Nonempty R ∧ ∀ x y : R, ∃ α : R ≃◃ R, α x = y :=
@@ -697,6 +827,7 @@ namespace Quandle
 /-- For every `n : ℕ`, the dihedral quandle `Quandle.Dihedral n` is involutory (a kei). -/
 theorem isInvolutory_dihedral (n : ℕ) : Rack.IsInvolutory (Dihedral n) := by
   intro x y; ext; simp only [Dihedral.toZMod_act]; ring
+
 /-- For every `n : ℕ`, the dihedral quandle `Quandle.Dihedral n` is medial (`Rack.IsAbelian`). -/
 theorem isAbelian_dihedral (n : ℕ) : Rack.IsAbelian (Dihedral n) := by
   intro x y z w; ext; simp only [Dihedral.toZMod_act]; ring

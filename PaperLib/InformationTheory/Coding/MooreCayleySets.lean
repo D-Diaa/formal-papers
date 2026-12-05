@@ -591,6 +591,7 @@ private lemma multiplicative_zmod_two_eq (z : Multiplicative (ZMod 2)) :
     rw [← ZMod.natCast_zmod_val (Multiplicative.toAdd z), h1]; rfl
 
 private lemma zmod2_ne_one : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1 := by decide
+
 private lemma zmod2_mul_self :
     Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 = 1 := by decide
 

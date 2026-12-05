@@ -1087,7 +1087,9 @@ variable {G : Type u}
 def empty (G : Type u) [One G] : RawWord G := ⟨1, []⟩
 
 private theorem empty_def_raw [One G] : (empty G) = ⟨1, []⟩ := rfl
+
 private theorem empty_head_raw [One G] : (empty G).head = 1 := rfl
+
 private theorem empty_toList_raw [One G] : (empty G).toList = [] := rfl
 
 /-- Definitional unfolding of `HNNExtension.RawWord.empty`. -/
@@ -1103,7 +1105,9 @@ theorem empty_def [One G] : (empty G) = ⟨1, []⟩ := empty_def_raw
 def ofGroup (g : G) : RawWord G := ⟨g, []⟩
 
 private theorem ofGroup_def_raw (g : G) : ofGroup g = ⟨g, []⟩ := rfl
+
 private theorem ofGroup_head_raw (g : G) : (ofGroup g).head = g := rfl
+
 private theorem ofGroup_toList_raw (g : G) : (ofGroup g).toList = [] := rfl
 
 /-- Definitional unfolding of `HNNExtension.RawWord.ofGroup`. -/

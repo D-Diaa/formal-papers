@@ -890,8 +890,11 @@ def planarSymplecticJ : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![0, 1], ![-1, 0]]
 
 @[simp, grind =] theorem planarSymplecticJ_zero_zero : planarSymplecticJ 0 0 = 0 := rfl
+
 @[simp, grind =] theorem planarSymplecticJ_zero_one : planarSymplecticJ 0 1 = 1 := rfl
+
 @[simp, grind =] theorem planarSymplecticJ_one_zero : planarSymplecticJ 1 0 = -1 := rfl
+
 @[simp, grind =] theorem planarSymplecticJ_one_one : planarSymplecticJ 1 1 = 0 := rfl
 
 /-- The inverse $J^{-1} = -J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ of
@@ -901,8 +904,11 @@ def planarSymplecticJInv : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![0, -1], ![1, 0]]
 
 @[simp, grind =] theorem planarSymplecticJInv_zero_zero : planarSymplecticJInv 0 0 = 0 := rfl
+
 @[simp, grind =] theorem planarSymplecticJInv_zero_one : planarSymplecticJInv 0 1 = -1 := rfl
+
 @[simp, grind =] theorem planarSymplecticJInv_one_zero : planarSymplecticJInv 1 0 = 1 := rfl
+
 @[simp, grind =] theorem planarSymplecticJInv_one_one : planarSymplecticJInv 1 1 = 0 := rfl
 
 /-- $J^{-1} = -J$ for the planar symplectic matrix. -/

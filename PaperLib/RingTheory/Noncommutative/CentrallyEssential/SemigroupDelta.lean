@@ -1295,9 +1295,11 @@ scoped instance instIsCancelMulMultiplicativePNat : IsCancelMul (Multiplicative 
 /-- Positive witness: `Multiplicative ℕ` satisfies the right Ore condition. -/
 lemma hasRightOreProperty_multiplicative_nat : HasRightOreProperty (Multiplicative ℕ) :=
   hasRightOreProperty_of_commSemigroup
+
 /-- Positive witness: `Multiplicative ℕ` satisfies the left Ore condition. -/
 lemma hasLeftOreProperty_multiplicative_nat : HasLeftOreProperty (Multiplicative ℕ) :=
   hasLeftOreProperty_of_commSemigroup
+
 /-- Positive witness: `Semigroup.fcCenter (Multiplicative ℕ) = ⊤`. -/
 lemma fcCenter_multiplicative_nat_eq_top : fcCenter (Multiplicative ℕ) = ⊤ :=
   eq_top_iff.mpr ((Subsemigroup.center_eq_top (M := Multiplicative ℕ)) ▸ center_le_fcCenter)
@@ -1335,6 +1337,7 @@ lemma isCancelMul_withOne_multiplicative_pnat : IsCancelMul (WithOne (Multiplica
 /-- Positive witness: `Multiplicative ℕ+` satisfies the right Ore condition. -/
 lemma hasRightOreProperty_multiplicative_pnat : HasRightOreProperty (Multiplicative ℕ+) :=
   hasRightOreProperty_of_commSemigroup
+
 /-- Positive witness: `Semigroup.fcCenter (Multiplicative ℕ+) = ⊤`. -/
 lemma fcCenter_multiplicative_pnat_eq_top : fcCenter (Multiplicative ℕ+) = ⊤ :=
   eq_top_iff.mpr ((Subsemigroup.center_eq_top (M := Multiplicative ℕ+)) ▸ center_le_fcCenter)
@@ -1384,8 +1387,10 @@ theorem not_hasLeftOreProperty_freeSemigroup_bool :
 
 private def fpow {α : Type*} (a : FreeSemigroup α) : ℕ → FreeSemigroup α
   | 0 => a | n + 1 => a * fpow a n
+
 private lemma fpow_head {α : Type*} (a : FreeSemigroup α) : ∀ n : ℕ, (fpow a n).head = a.head
   | 0 => rfl | n + 1 => by simp [fpow]
+
 private lemma fpow_length {α : Type*} (a : FreeSemigroup α) :
     ∀ n : ℕ, (fpow a n).length = a.length * (n + 1)
   | 0 => by simp [fpow] | n + 1 => by rw [fpow, FreeSemigroup.length_mul, fpow_length a n]; ring

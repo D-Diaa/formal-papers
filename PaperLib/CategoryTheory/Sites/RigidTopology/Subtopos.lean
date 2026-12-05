@@ -257,7 +257,9 @@ def id : GeometricEmbedding E E where
 instance instInhabited : Inhabited (GeometricEmbedding E E) := ⟨GeometricEmbedding.id E⟩
 
 @[simp] theorem id_inverseImage : (GeometricEmbedding.id E).inverseImage = 𝟭 E := rfl
+
 @[simp] theorem id_directImage : (GeometricEmbedding.id E).directImage = 𝟭 E := rfl
+
 @[simp] theorem id_adj : (GeometricEmbedding.id E).adj = Adjunction.id := rfl
 
 /-- The identity geometric embedding is essential. -/

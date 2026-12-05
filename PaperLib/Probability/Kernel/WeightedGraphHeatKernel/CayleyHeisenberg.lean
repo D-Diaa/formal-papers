@@ -503,14 +503,17 @@ section Heisenberg
 
 /-- Standard generator $a = (1, 0, 0)$ of $\mathrm{HeisenbergGroup}(\mathbb{Z})$. -/
 def heisenbergGenA : HeisenbergGroup ℤ := ⟨1, 0, 0⟩
+
 lemma heisenbergGenA_def : heisenbergGenA = (⟨1, 0, 0⟩ : HeisenbergGroup ℤ) := by rfl
 
 /-- Standard generator $b = (0, 1, 0)$ of $\mathrm{HeisenbergGroup}(\mathbb{Z})$. -/
 def heisenbergGenB : HeisenbergGroup ℤ := ⟨0, 1, 0⟩
+
 lemma heisenbergGenB_def : heisenbergGenB = (⟨0, 1, 0⟩ : HeisenbergGroup ℤ) := by rfl
 
 /-- Central commutator generator $c = (0, 0, 1)$ of $\mathrm{HeisenbergGroup}(\mathbb{Z})$. -/
 def heisenbergGenC : HeisenbergGroup ℤ := ⟨0, 0, 1⟩
+
 lemma heisenbergGenC_def : heisenbergGenC = (⟨0, 0, 1⟩ : HeisenbergGroup ℤ) := by rfl
 
 /-- The central generator $c$ equals the group commutator $a b a^{-1} b^{-1}$. -/

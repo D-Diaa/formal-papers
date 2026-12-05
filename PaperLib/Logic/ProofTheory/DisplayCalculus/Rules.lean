@@ -219,10 +219,13 @@ def AnalyticStructuralRule.AllPrimConcl {sig : LESig.{u}}
 
 @[simp] theorem orientedLeft_fSort {sig : LESig.{u}} {α : Type w} (φ ψ : Formula sig α) :
     orientedLeft .fSort φ ψ = φ := rfl
+
 @[simp] theorem orientedLeft_gSort {sig : LESig.{u}} {α : Type w} (φ ψ : Formula sig α) :
     orientedLeft .gSort φ ψ = ψ := rfl
+
 @[simp] theorem orientedRight_fSort {sig : LESig.{u}} {α : Type w} (φ ψ : Formula sig α) :
     orientedRight .fSort φ ψ = ψ := rfl
+
 @[simp] theorem orientedRight_gSort {sig : LESig.{u}} {α : Type w} (φ ψ : Formula sig α) :
     orientedRight .gSort φ ψ = φ := rfl
 
@@ -692,60 +695,78 @@ def size : {S : Sequent sig α} → CutFreeDeriv sig RSet α S → ℕ
 
 @[simp] theorem size_idAtom (a : α) :
     (CutFreeDeriv.idAtom (sig := sig) (RSet := RSet) a).size = 1 := by rfl
+
 @[simp] theorem size_display {S₁ S₂ : Sequent sig α} (h : DisplayStep sig α S₁ S₂)
     (d : CutFreeDeriv sig RSet α S₁) : (CutFreeDeriv.display h d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_topHatW (Γ : Struct sig α .fSort) {Δ : Struct sig α .gSort}
     (d : CutFreeDeriv sig RSet α (.topHat, Δ)) :
     (CutFreeDeriv.topHatW Γ d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_botCheckW {Γ : Struct sig α .fSort} (Δ : Struct sig α .gSort)
     (d : CutFreeDeriv sig RSet α (Γ, .botCheck)) :
     (CutFreeDeriv.botCheckW Δ d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_topL {Δ : Struct sig α .gSort} (d : CutFreeDeriv sig RSet α (.topHat, Δ)) :
     (CutFreeDeriv.topL d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_topR (Γ : Struct sig α .fSort) :
     (CutFreeDeriv.topR (RSet := RSet) Γ).size = 1 := by rfl
+
 @[simp] theorem size_botL (Δ : Struct sig α .gSort) :
     (CutFreeDeriv.botL (RSet := RSet) Δ).size = 1 := by rfl
+
 @[simp] theorem size_botR {Γ : Struct sig α .fSort} (d : CutFreeDeriv sig RSet α (Γ, .botCheck)) :
     (CutFreeDeriv.botR d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_andL₁ {A : Formula sig α} (B : Formula sig α) {Δ : Struct sig α .gSort}
     (d : CutFreeDeriv sig RSet α (.form .fSort A, Δ)) :
     (CutFreeDeriv.andL₁ B d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_andL₂ (A : Formula sig α) {B : Formula sig α} {Δ : Struct sig α .gSort}
     (d : CutFreeDeriv sig RSet α (.form .fSort B, Δ)) :
     (CutFreeDeriv.andL₂ A d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_andR {Γ : Struct sig α .fSort} {A B : Formula sig α}
     (d₁ : CutFreeDeriv sig RSet α (Γ, .form .gSort A))
     (d₂ : CutFreeDeriv sig RSet α (Γ, .form .gSort B)) :
     (CutFreeDeriv.andR d₁ d₂).size = d₁.size + d₂.size + 1 := by rfl
+
 @[simp] theorem size_orL {A B : Formula sig α} {Δ : Struct sig α .gSort}
     (d₁ : CutFreeDeriv sig RSet α (.form .fSort A, Δ))
     (d₂ : CutFreeDeriv sig RSet α (.form .fSort B, Δ)) :
     (CutFreeDeriv.orL d₁ d₂).size = d₁.size + d₂.size + 1 := by rfl
+
 @[simp] theorem size_orR₁ {Γ : Struct sig α .fSort} {A : Formula sig α} (B : Formula sig α)
     (d : CutFreeDeriv sig RSet α (Γ, .form .gSort A)) :
     (CutFreeDeriv.orR₁ B d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_orR₂ {Γ : Struct sig α .fSort} (A : Formula sig α) {B : Formula sig α}
     (d : CutFreeDeriv sig RSet α (Γ, .form .gSort B)) :
     (CutFreeDeriv.orR₂ A d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_fL (f : sig.Op .fSort) (A : Fin (sig.arity f) → Formula sig α)
     {Δ : Struct sig α .gSort}
     (d : CutFreeDeriv sig RSet α
       (.op (.prim f) (fun i => .form (SortTag.fSort.act (sig.ot f i)) (A i)), Δ)) :
     (CutFreeDeriv.fL f A d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_fR (f : sig.Op .fSort) (A : Fin (sig.arity f) → Formula sig α)
     (Ξ : (i : Fin (sig.arity f)) → Struct sig α (SortTag.fSort.act (sig.ot f i)))
     (ds : (i : Fin (sig.arity f)) → CutFreeDeriv sig RSet α (mkFormulaSeq (Ξ i) (A i))) :
     (CutFreeDeriv.fR f A Ξ ds).size = 1 + ∑ i, (ds i).size := by rfl
+
 @[simp] theorem size_gL (g : sig.Op .gSort) (A : Fin (sig.arity g) → Formula sig α)
     (Ξ : (i : Fin (sig.arity g)) → Struct sig α (SortTag.gSort.act (sig.ot g i)))
     (ds : (i : Fin (sig.arity g)) → CutFreeDeriv sig RSet α (mkFormulaSeq (Ξ i) (A i))) :
     (CutFreeDeriv.gL g A Ξ ds).size = 1 + ∑ i, (ds i).size := by rfl
+
 @[simp] theorem size_gR (g : sig.Op .gSort) (A : Fin (sig.arity g) → Formula sig α)
     {Γ : Struct sig α .fSort}
     (d : CutFreeDeriv sig RSet α
       (Γ, .op (.prim g) (fun i => .form (SortTag.gSort.act (sig.ot g i)) (A i)))) :
     (CutFreeDeriv.gR g A d).size = d.size + 1 := by rfl
+
 @[simp] theorem size_rule (r : AnalyticStructuralRule sig) (hr : r ∈ RSet)
     (ρ : (s : SortTag) → ℕ → Struct sig α s)
     (ds : (i : Fin r.numPrem) → CutFreeDeriv sig RSet α ((r.premises i).inst ρ)) :

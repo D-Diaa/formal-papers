@@ -66,11 +66,16 @@ lemma vars_def [DecidableEq α] (φ : Formula α) :
       | .inf φ₁ φ₂ | .sup φ₁ φ₂ => φ₁.vars ∪ φ₂.vars := by cases φ <;> rfl
 
 @[simp, grind =] lemma vars_bot [DecidableEq α] : (Formula.bot : Formula α).vars = ∅ := rfl
+
 @[simp, grind =] lemma vars_top [DecidableEq α] : (Formula.top : Formula α).vars = ∅ := rfl
+
 @[simp, grind =] lemma vars_var [DecidableEq α] (x : α) : (Formula.var x).vars = {x} := rfl
+
 @[simp, grind =] lemma vars_compl [DecidableEq α] (φ : Formula α) : φ.compl.vars = φ.vars := rfl
+
 @[simp, grind =] lemma vars_inf [DecidableEq α] (φ₁ φ₂ : Formula α) :
     (φ₁.inf φ₂).vars = φ₁.vars ∪ φ₂.vars := rfl
+
 @[simp, grind =] lemma vars_sup [DecidableEq α] (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).vars = φ₁.vars ∪ φ₂.vars := rfl
 
@@ -96,7 +101,9 @@ theorem eval_congr_vars {B : Type*} [BooleanAlgebra B] [DecidableEq α] (φ : Fo
 def disjList (L : List (Formula α)) : Formula α := L.foldr Formula.sup Formula.bot
 
 lemma disjList_def (L : List (Formula α)) : disjList L = L.foldr Formula.sup Formula.bot := rfl
+
 @[simp, grind =] lemma disjList_nil : disjList ([] : List (Formula α)) = .bot := rfl
+
 @[simp, grind =] lemma disjList_cons (φ : Formula α) (L : List (Formula α)) :
     disjList (φ :: L) = φ.sup (disjList L) := rfl
 
@@ -136,7 +143,9 @@ lemma mem_vars_disjList [DecidableEq α] {L : List (Formula α)} {x : α} :
 def conjList (L : List (Formula α)) : Formula α := L.foldr Formula.inf Formula.top
 
 lemma conjList_def (L : List (Formula α)) : conjList L = L.foldr Formula.inf Formula.top := rfl
+
 @[simp, grind =] lemma conjList_nil : conjList ([] : List (Formula α)) = .top := rfl
+
 @[simp, grind =] lemma conjList_cons (φ : Formula α) (L : List (Formula α)) :
     conjList (φ :: L) = φ.inf (conjList L) := rfl
 
@@ -209,8 +218,10 @@ under every Boolean truth assignment `v : α → Bool`. -/
 def IsTautology (φ : Formula α) : Prop := ∀ v : α → Bool, φ.eval v = true
 
 lemma isTautology_def (φ : Formula α) : φ.IsTautology = ∀ v : α → Bool, φ.eval v = true := rfl
+
 @[grind =] lemma isTautology_iff {φ : Formula α} :
     φ.IsTautology ↔ ∀ v : α → Bool, φ.eval v = true := Iff.rfl
+
 @[simp] lemma isTautology_top : (Formula.top : Formula α).IsTautology := fun _ ↦ rfl
 
 /-- `Formula.bot` is never a tautology. -/

@@ -56,11 +56,14 @@ variable {ι κ : Type*} [Fintype ι] [DecidableEq κ]
 assignment map $c : \iota \to \kappa$. -/
 def clusterFiber (c : ι → κ) (k : κ) : Finset ι :=
   Finset.univ.filter fun i ↦ c i = k
+
 lemma clusterFiber_def (c : ι → κ) :
     clusterFiber c = fun k ↦ Finset.univ.filter fun i ↦ c i = k := rfl
+
 /-- Bridge identifying `clusterFiber` with `voronoiCluster` on `Finset.univ`. -/
 lemma clusterFiber_eq_voronoiCluster (c : ι → κ) (k : κ) :
     clusterFiber c k = voronoiCluster Finset.univ c k := by rw [voronoiCluster_apply]; rfl
+
 @[simp, grind =]
 lemma mem_clusterFiber_iff (c : ι → κ) (k : κ) (i : ι) :
     i ∈ clusterFiber c k ↔ c i = k := by simp [clusterFiber]
@@ -135,8 +138,10 @@ variable {U G ι κ : Type*}
 `g : κ → G` under the dissimilarity functional `loss : U → G → ℝ`. -/
 def IsInGenVoronoiCell (loss : U → G → ℝ) (g : κ → G) (k : κ) (u : U) : Prop :=
   ∀ j : κ, loss u (g k) ≤ loss u (g j)
+
 lemma isInGenVoronoiCell_def (loss : U → G → ℝ) (g : κ → G) (k : κ) (u : U) :
     IsInGenVoronoiCell loss g k u = (∀ j : κ, loss u (g k) ≤ loss u (g j)) := rfl
+
 @[simp, grind =]
 lemma isInGenVoronoiCell_iff (loss : U → G → ℝ) (g : κ → G) (k : κ) (u : U) :
     IsInGenVoronoiCell loss g k u ↔ ∀ j : κ, loss u (g k) ≤ loss u (g j) := Iff.rfl
@@ -163,8 +168,10 @@ theorem isInGenVoronoiCell_iff_eq_inf' [Fintype κ] [Nonempty κ] (loss : U → 
 /-- The `k`-th generalized Voronoi cell as a subset of `U`. -/
 def genVoronoiCellSet (loss : U → G → ℝ) (g : κ → G) (k : κ) : Set U :=
   {u | IsInGenVoronoiCell loss g k u}
+
 lemma genVoronoiCellSet_def (loss : U → G → ℝ) (g : κ → G) (k : κ) :
     genVoronoiCellSet loss g k = {u | IsInGenVoronoiCell loss g k u} := rfl
+
 @[simp, grind =]
 lemma mem_genVoronoiCellSet_iff (loss : U → G → ℝ) (g : κ → G) (k : κ) (u : U) :
     u ∈ genVoronoiCellSet loss g k ↔ IsInGenVoronoiCell loss g k u := Iff.rfl
@@ -183,10 +190,12 @@ set `S : Finset U` with respect to generators `g : κ → G` indexed by `C : Fin
 def IsGenVoronoiPartition [DecidableEq U] (loss : U → G → ℝ) (g : κ → G) (S : Finset U)
     (C : Finset κ) (P : κ → Finset U) : Prop :=
   IsClusterPartition S C P ∧ ∀ k ∈ C, ∀ u ∈ P k, ∀ j ∈ C, loss u (g k) ≤ loss u (g j)
+
 lemma isGenVoronoiPartition_def [DecidableEq U] (loss : U → G → ℝ) (g : κ → G) (S : Finset U)
     (C : Finset κ) (P : κ → Finset U) :
     IsGenVoronoiPartition loss g S C P =
       (IsClusterPartition S C P ∧ ∀ k ∈ C, ∀ u ∈ P k, ∀ j ∈ C, loss u (g k) ≤ loss u (g j)) := rfl
+
 @[simp, grind =]
 lemma isGenVoronoiPartition_iff [DecidableEq U] (loss : U → G → ℝ) (g : κ → G) (S : Finset U)
     (C : Finset κ) (P : κ → Finset U) :
@@ -199,10 +208,12 @@ covering `U`. -/
 def IsGenVoronoiSetPartition (loss : U → G → ℝ) (g : κ → G) (V : κ → Set U) : Prop :=
   (⋃ k : κ, V k = Set.univ) ∧ Pairwise (fun k₁ k₂ ↦ Disjoint (V k₁) (V k₂)) ∧
     ∀ k : κ, ∀ u ∈ V k, IsInGenVoronoiCell loss g k u
+
 lemma isGenVoronoiSetPartition_def (loss : U → G → ℝ) (g : κ → G) (V : κ → Set U) :
     IsGenVoronoiSetPartition loss g V =
       ((⋃ k : κ, V k = Set.univ) ∧ Pairwise (fun k₁ k₂ ↦ Disjoint (V k₁) (V k₂)) ∧
         ∀ k : κ, ∀ u ∈ V k, IsInGenVoronoiCell loss g k u) := rfl
+
 @[simp, grind =]
 lemma isGenVoronoiSetPartition_iff (loss : U → G → ℝ) (g : κ → G) (V : κ → Set U) :
     IsGenVoronoiSetPartition loss g V ↔
@@ -213,8 +224,10 @@ lemma isGenVoronoiSetPartition_iff (loss : U → G → ℝ) (g : κ → G) (V : 
 minimizing generator in `g : κ → G`. -/
 def IsGenVoronoiAssignment (loss : U → G → ℝ) (g : κ → G) (u : ι → U) (c : ι → κ) : Prop :=
   ∀ i : ι, IsInGenVoronoiCell loss g (c i) (u i)
+
 lemma isGenVoronoiAssignment_def (loss : U → G → ℝ) (g : κ → G) (u : ι → U) (c : ι → κ) :
     IsGenVoronoiAssignment loss g u c = (∀ i : ι, IsInGenVoronoiCell loss g (c i) (u i)) := rfl
+
 @[simp, grind =]
 lemma isGenVoronoiAssignment_iff (loss : U → G → ℝ) (g : κ → G) (u : ι → U) (c : ι → κ) :
     IsGenVoronoiAssignment loss g u c ↔ ∀ i : ι, IsInGenVoronoiCell loss g (c i) (u i) := Iff.rfl
@@ -328,29 +341,38 @@ variable {U G ι κ : Type*}
 
 /-- Empirical generalized cluster loss $\sum_{u \in s} \mathrm{loss}(u, g)$ over `s : Finset U`. -/
 def genClusterLoss (loss : U → G → ℝ) (s : Finset U) (g : G) : ℝ := ∑ u ∈ s, loss u g
+
 lemma genClusterLoss_def (loss : U → G → ℝ) (s : Finset U) :
     genClusterLoss loss s = fun g ↦ ∑ u ∈ s, loss u g := rfl
+
 @[simp, grind =]
 lemma genClusterLoss_apply (loss : U → G → ℝ) (s : Finset U) (g : G) :
     genClusterLoss loss s g = ∑ u ∈ s, loss u g := rfl
+
 lemma genClusterLoss_empty (loss : U → G → ℝ) (g : G) : genClusterLoss loss (∅ : Finset U) g = 0 :=
   by simp
+
 lemma genClusterLoss_nonneg {loss : U → G → ℝ} {s : Finset U} {g : G}
     (hnn : ∀ u ∈ s, 0 ≤ loss u g) : 0 ≤ genClusterLoss loss s g := Finset.sum_nonneg hnn
 
 /-- Indexed generalized cluster loss $\sum_{i \in s} \mathrm{loss}(u_i, g)$ over `s : Finset ι`. -/
 def indexedGenClusterLoss (loss : U → G → ℝ) (u : ι → U) (s : Finset ι) (g : G) : ℝ :=
   ∑ i ∈ s, loss (u i) g
+
 lemma indexedGenClusterLoss_def (loss : U → G → ℝ) (u : ι → U) (s : Finset ι) :
     indexedGenClusterLoss loss u s = fun g ↦ ∑ i ∈ s, loss (u i) g := rfl
+
 @[simp, grind =]
 lemma indexedGenClusterLoss_apply (loss : U → G → ℝ) (u : ι → U) (s : Finset ι) (g : G) :
     indexedGenClusterLoss loss u s g = ∑ i ∈ s, loss (u i) g := rfl
+
 lemma indexedGenClusterLoss_empty (loss : U → G → ℝ) (u : ι → U) (g : G) :
     indexedGenClusterLoss loss u (∅ : Finset ι) g = 0 := by simp
+
 lemma indexedGenClusterLoss_nonneg {loss : U → G → ℝ} {u : ι → U} {s : Finset ι} {g : G}
     (hnn : ∀ i ∈ s, 0 ≤ loss (u i) g) : 0 ≤ indexedGenClusterLoss loss u s g :=
   Finset.sum_nonneg hnn
+
 /-- Specialization bridge: under squared norm loss, `indexedGenClusterLoss` equals `clusterWCSS`. -/
 lemma indexedGenClusterLoss_norm_sq_eq_clusterWCSS {E : Type*} [NormedAddCommGroup E] (x : ι → E)
     (s : Finset ι) (μ : E) :
@@ -360,11 +382,14 @@ lemma indexedGenClusterLoss_norm_sq_eq_clusterWCSS {E : Type*} [NormedAddCommGro
 /-- Total generalized CVT energy $\sum_{k \in C} \sum_{u \in P(k)} \mathrm{loss}(u, g_k)$. -/
 def genCVTEnergy (loss : U → G → ℝ) (C : Finset κ) (P : κ → Finset U) (g : κ → G) : ℝ :=
   ∑ k ∈ C, genClusterLoss loss (P k) (g k)
+
 lemma genCVTEnergy_def (loss : U → G → ℝ) (C : Finset κ) (P : κ → Finset U) :
     genCVTEnergy loss C P = fun g ↦ ∑ k ∈ C, genClusterLoss loss (P k) (g k) := rfl
+
 @[simp, grind =]
 lemma genCVTEnergy_apply (loss : U → G → ℝ) (C : Finset κ) (P : κ → Finset U) (g : κ → G) :
     genCVTEnergy loss C P g = ∑ k ∈ C, genClusterLoss loss (P k) (g k) := rfl
+
 /-- Single-cluster reduction of `ProbabilityTheory.genCVTEnergy` on `Fin 1`. -/
 theorem genCVTEnergy_fin_one (loss : U → G → ℝ) (P : Fin 1 → Finset U) (g : Fin 1 → G) :
     genCVTEnergy loss Finset.univ P g = genClusterLoss loss (P 0) (g 0) := by
@@ -375,10 +400,12 @@ $\sum_{k \in \kappa} \sum_{i : c(i) = k} \mathrm{loss}(u_i, g_k)$. -/
 def indexedGenCVTEnergy [Fintype ι] [Fintype κ] [DecidableEq κ] (loss : U → G → ℝ) (u : ι → U)
     (c : ι → κ) (g : κ → G) : ℝ :=
   ∑ k : κ, indexedGenClusterLoss loss u (clusterFiber c k) (g k)
+
 lemma indexedGenCVTEnergy_def [Fintype ι] [Fintype κ] [DecidableEq κ] (loss : U → G → ℝ)
     (u : ι → U) (c : ι → κ) :
     indexedGenCVTEnergy loss u c =
       fun g ↦ ∑ k : κ, indexedGenClusterLoss loss u (clusterFiber c k) (g k) := rfl
+
 @[simp, grind =]
 lemma indexedGenCVTEnergy_apply [Fintype ι] [Fintype κ] [DecidableEq κ] (loss : U → G → ℝ)
     (u : ι → U) (c : ι → κ) (g : κ → G) :
@@ -405,9 +432,11 @@ theorem indexedGenCVTEnergy_fin_one [Fintype ι] (loss : U → G → ℝ) (u : �
 /-- Predicate asserting that `g` is a generalized centroid of `s : Finset U` within `A : Set G`. -/
 def IsGenCentroid (loss : U → G → ℝ) (A : Set G) (s : Finset U) (g : G) : Prop :=
   g ∈ A ∧ ∀ g' ∈ A, genClusterLoss loss s g ≤ genClusterLoss loss s g'
+
 lemma isGenCentroid_def (loss : U → G → ℝ) (A : Set G) (s : Finset U) (g : G) :
     IsGenCentroid loss A s g =
       (g ∈ A ∧ ∀ g' ∈ A, genClusterLoss loss s g ≤ genClusterLoss loss s g') := rfl
+
 @[simp, grind =]
 lemma isGenCentroid_iff (loss : U → G → ℝ) (A : Set G) (s : Finset U) (g : G) :
     IsGenCentroid loss A s g ↔
@@ -418,10 +447,12 @@ lemma isGenCentroid_iff (loss : U → G → ℝ) (A : Set G) (s : Finset U) (g :
 def IsIndexedGenCentroid (loss : U → G → ℝ) (u : ι → U) (A : Set G) (s : Finset ι) (g : G) :
     Prop :=
   g ∈ A ∧ ∀ g' ∈ A, indexedGenClusterLoss loss u s g ≤ indexedGenClusterLoss loss u s g'
+
 lemma isIndexedGenCentroid_def (loss : U → G → ℝ) (u : ι → U) (A : Set G) (s : Finset ι) (g : G) :
     IsIndexedGenCentroid loss u A s g =
       (g ∈ A ∧ ∀ g' ∈ A, indexedGenClusterLoss loss u s g ≤ indexedGenClusterLoss loss u s g') :=
   rfl
+
 @[simp, grind =]
 lemma isIndexedGenCentroid_iff (loss : U → G → ℝ) (u : ι → U) (A : Set G) (s : Finset ι) (g : G) :
     IsIndexedGenCentroid loss u A s g ↔
@@ -433,10 +464,12 @@ lemma isIndexedGenCentroid_iff (loss : U → G → ℝ) (u : ι → U) (A : Set 
 def IsGenCVT [DecidableEq U] (loss : U → G → ℝ) (S : Finset U) (C : Finset κ) (P : κ → Finset U)
     (A : κ → Set G) (g : κ → G) : Prop :=
   IsGenVoronoiPartition loss g S C P ∧ ∀ k ∈ C, IsGenCentroid loss (A k) (P k) (g k)
+
 lemma isGenCVT_def [DecidableEq U] (loss : U → G → ℝ) (S : Finset U) (C : Finset κ)
     (P : κ → Finset U) (A : κ → Set G) (g : κ → G) :
     IsGenCVT loss S C P A g =
       (IsGenVoronoiPartition loss g S C P ∧ ∀ k ∈ C, IsGenCentroid loss (A k) (P k) (g k)) := rfl
+
 @[simp, grind =]
 lemma isGenCVT_iff [DecidableEq U] (loss : U → G → ℝ) (S : Finset U) (C : Finset κ)
     (P : κ → Finset U) (A : κ → Set G) (g : κ → G) :
@@ -449,11 +482,13 @@ def IsIndexedGenCVT [Fintype ι] [DecidableEq κ] (loss : U → G → ℝ) (u : 
     (c : ι → κ) (g : κ → G) : Prop :=
   IsGenVoronoiAssignment loss g u c ∧
     ∀ k : κ, IsIndexedGenCentroid loss u (A k) (clusterFiber c k) (g k)
+
 lemma isIndexedGenCVT_def [Fintype ι] [DecidableEq κ] (loss : U → G → ℝ) (u : ι → U)
     (A : κ → Set G) (c : ι → κ) (g : κ → G) :
     IsIndexedGenCVT loss u A c g =
       (IsGenVoronoiAssignment loss g u c ∧
         ∀ k : κ, IsIndexedGenCentroid loss u (A k) (clusterFiber c k) (g k)) := rfl
+
 @[simp, grind =]
 lemma isIndexedGenCVT_iff [Fintype ι] [DecidableEq κ] (loss : U → G → ℝ) (u : ι → U)
     (A : κ → Set G) (c : ι → κ) (g : κ → G) :
@@ -537,15 +572,18 @@ noncomputable def lloydGenStep (loss : U → G → ℝ) (u : ι → U) (φ : Fin
     (state : (ι → Fin K) × (Fin K → G)) : (ι → Fin K) × (Fin K → G) :=
   let c' : ι → Fin K := genVoronoiAssign loss state.2 ∘ u
   (c', fun k ↦ φ k (clusterFiber c' k))
+
 lemma lloydGenStep_def (loss : U → G → ℝ) (u : ι → U) (φ : Fin K → Finset ι → G)
     (state : (ι → Fin K) × (Fin K → G)) :
     lloydGenStep loss u φ state =
       (genVoronoiAssign loss state.2 ∘ u,
         fun k ↦ φ k (clusterFiber (genVoronoiAssign loss state.2 ∘ u) k)) := rfl
+
 @[simp, grind =]
 lemma lloydGenStep_fst (loss : U → G → ℝ) (u : ι → U) (φ : Fin K → Finset ι → G)
     (state : (ι → Fin K) × (Fin K → G)) :
     (lloydGenStep loss u φ state).1 = genVoronoiAssign loss state.2 ∘ u := rfl
+
 @[simp, grind =]
 lemma lloydGenStep_snd (loss : U → G → ℝ) (u : ι → U) (φ : Fin K → Finset ι → G)
     (state : (ι → Fin K) × (Fin K → G)) (k : Fin K) :
@@ -586,9 +624,11 @@ theorem antitone_indexedGenCVTEnergy_iterate {loss : U → G → ℝ} {u : ι �
 def IsGenCVTStopped (loss : U → G → ℝ) (u : ι → U) (φ : Fin K → Finset ι → G)
     (state : (ι → Fin K) × (Fin K → G)) : Prop :=
   lloydGenStep loss u φ state = state
+
 lemma isGenCVTStopped_def (loss : U → G → ℝ) (u : ι → U) (φ : Fin K → Finset ι → G)
     (state : (ι → Fin K) × (Fin K → G)) :
     IsGenCVTStopped loss u φ state = (lloydGenStep loss u φ state = state) := rfl
+
 @[simp, grind =]
 lemma isGenCVTStopped_iff (loss : U → G → ℝ) (u : ι → U) (φ : Fin K → Finset ι → G)
     (state : (ι → Fin K) × (Fin K → G)) :
@@ -624,13 +664,17 @@ over a region `C : Set U`. Under Bochner integration, evaluates to `0` when `u �
 integrable on `C`. -/
 noncomputable def expectedClusterLoss (μ : Measure U) (loss : U → G → ℝ) (C : Set U) (g : G) : ℝ :=
   ∫ u in C, loss u g ∂μ
+
 lemma expectedClusterLoss_def (μ : Measure U) (loss : U → G → ℝ) (C : Set U) :
     expectedClusterLoss μ loss C = fun g ↦ ∫ u in C, loss u g ∂μ := rfl
+
 @[simp, grind =]
 lemma expectedClusterLoss_apply (μ : Measure U) (loss : U → G → ℝ) (C : Set U) (g : G) :
     expectedClusterLoss μ loss C g = ∫ u in C, loss u g ∂μ := rfl
+
 lemma expectedClusterLoss_empty (μ : Measure U) (loss : U → G → ℝ) (g : G) :
     expectedClusterLoss μ loss (∅ : Set U) g = 0 := by simp [expectedClusterLoss_apply]
+
 lemma expectedClusterLoss_nonneg {μ : Measure U} {loss : U → G → ℝ} {C : Set U} {g : G}
     (hC : MeasurableSet C) (hnn : ∀ u ∈ C, 0 ≤ loss u g) : 0 ≤ expectedClusterLoss μ loss C g :=
   setIntegral_nonneg hC hnn
@@ -639,9 +683,11 @@ lemma expectedClusterLoss_nonneg {μ : Measure U} {loss : U → G → ℝ} {C : 
 def IsExpectedGenCentroid (μ : Measure U) (loss : U → G → ℝ) (A : Set G) (C : Set U) (g : G) :
     Prop :=
   g ∈ A ∧ ∀ g' ∈ A, expectedClusterLoss μ loss C g ≤ expectedClusterLoss μ loss C g'
+
 lemma isExpectedGenCentroid_def (μ : Measure U) (loss : U → G → ℝ) (A : Set G) (C : Set U) (g : G) :
     IsExpectedGenCentroid μ loss A C g =
       (g ∈ A ∧ ∀ g' ∈ A, expectedClusterLoss μ loss C g ≤ expectedClusterLoss μ loss C g') := rfl
+
 @[simp, grind =]
 lemma isExpectedGenCentroid_iff (μ : Measure U) (loss : U → G → ℝ) (A : Set G) (C : Set U) (g : G) :
     IsExpectedGenCentroid μ loss A C g ↔
@@ -652,11 +698,13 @@ Voronoi tessellation with respect to `μ` and admissible generator sets `A`. -/
 def IsContinuousGenCVT (μ : Measure U) (loss : U → G → ℝ) (A : κ → Set G) (V : κ → Set U)
     (g : κ → G) : Prop :=
   IsGenVoronoiSetPartition loss g V ∧ ∀ k : κ, IsExpectedGenCentroid μ loss (A k) (V k) (g k)
+
 lemma isContinuousGenCVT_def (μ : Measure U) (loss : U → G → ℝ) (A : κ → Set G) (V : κ → Set U)
     (g : κ → G) :
     IsContinuousGenCVT μ loss A V g =
       (IsGenVoronoiSetPartition loss g V ∧
         ∀ k : κ, IsExpectedGenCentroid μ loss (A k) (V k) (g k)) := rfl
+
 @[simp, grind =]
 lemma isContinuousGenCVT_iff (μ : Measure U) (loss : U → G → ℝ) (A : κ → Set G) (V : κ → Set U)
     (g : κ → G) :
@@ -669,8 +717,10 @@ over a finite generator index type `κ`. -/
 noncomputable def continuousGenCVTEnergy [Fintype κ] (μ : Measure U) (loss : U → G → ℝ)
     (V : κ → Set U) (g : κ → G) : ℝ :=
   ∑ k : κ, expectedClusterLoss μ loss (V k) (g k)
+
 lemma continuousGenCVTEnergy_def [Fintype κ] (μ : Measure U) (loss : U → G → ℝ) (V : κ → Set U) :
     continuousGenCVTEnergy μ loss V = fun g ↦ ∑ k : κ, expectedClusterLoss μ loss (V k) (g k) := rfl
+
 @[simp, grind =]
 lemma continuousGenCVTEnergy_apply [Fintype κ] (μ : Measure U) (loss : U → G → ℝ) (V : κ → Set U)
     (g : κ → G) :

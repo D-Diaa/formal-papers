@@ -72,10 +72,13 @@ public theorem ofBipartiteRel_def (r : X → Y → Prop) (u v : X ⊕ Y) :
 
 @[simp, grind =] public theorem ofBipartiteRel_adj_inl_inr (r : X → Y → Prop) (x : X) (y : Y) :
     (ofBipartiteRel r).Adj (.inl x) (.inr y) ↔ r x y := Iff.rfl
+
 @[simp, grind =] public theorem ofBipartiteRel_adj_inr_inl (r : X → Y → Prop) (y : Y) (x : X) :
     (ofBipartiteRel r).Adj (.inr y) (.inl x) ↔ r x y := Iff.rfl
+
 @[simp] public theorem not_ofBipartiteRel_adj_inl_inl (r : X → Y → Prop) (x₁ x₂ : X) :
     ¬ (ofBipartiteRel r).Adj (.inl x₁) (.inl x₂) := id
+
 @[simp] public theorem not_ofBipartiteRel_adj_inr_inr (r : X → Y → Prop) (y₁ y₂ : Y) :
     ¬ (ofBipartiteRel r).Adj (.inr y₁) (.inr y₂) := id
 

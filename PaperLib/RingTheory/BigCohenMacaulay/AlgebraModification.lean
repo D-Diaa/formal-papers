@@ -11,8 +11,9 @@ import Mathlib.RingTheory.MvPolynomial.Ideal
 
 Given a commutative ring `R`, a list `x : List R`, and an `R`-algebra `B₀`, this file constructs
 Hochster's iterated algebra modification `ColimMod R x B₀` in the same universe as `B₀`, proves
-that `x` is weakly regular on `ColimMod R x B₀`, and establishes the finite `ModWitness`
-extraction and uniform weighted-degree denominator bound (`ModWitness.pow_mem_of_almostRegular`).
+that `x` is weakly regular on `ColimMod R x B₀`, defines finite triangular modification witnesses
+(`ModWitness`), and establishes the uniform weighted-degree denominator bound
+(`ModWitness.pow_mem_of_almostRegular`).
 
 ## Main declarations
 
@@ -23,8 +24,6 @@ extraction and uniform weighted-degree denominator bound (`ModWitness.pow_mem_of
   combinatorial weight depending only on the witness polynomials.
 * `ModWitness.pow_mem_of_almostRegular`: if `(B₀, δ)` is `x`-almost regular, then
   `δ ^ witnessWeight w ∈ (Ideal.ofList x • ⊤ : Submodule R B₀)`.
-* `exists_modWitness_of_one_mem_colimMod`: extracts a finite `ModWitness` from
-  `(1 : ColimMod R x B₀) ∈ Ideal.ofList x • ⊤`.
 * `ModWitness.one_mem_of_isWeaklyRegular`: pushes a finite `ModWitness` into any weakly
   `x`-regular `B₀`-algebra `C`.
 -/

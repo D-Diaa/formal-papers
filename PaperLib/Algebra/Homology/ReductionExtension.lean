@@ -45,7 +45,9 @@ variable (dX : ∀ k, X k →ₗ[R] X (k + 1))
 /-- The submodule of degree-`k` cocycles `ker (dX k)` of an `ℕ`-indexed cochain complex of
 `R`-modules. -/
 def cocycles (k : ℕ) : Submodule R (X k) := LinearMap.ker (dX k)
+
 theorem cocycles_def (k : ℕ) : cocycles dX k = LinearMap.ker (dX k) := by rfl
+
 @[simp, grind =] theorem mem_cocycles_iff {k : ℕ} {x : X k} :
     x ∈ cocycles dX k ↔ dX k x = 0 := LinearMap.mem_ker
 
@@ -54,7 +56,9 @@ theorem cocycles_def (k : ℕ) : cocycles dX k = LinearMap.ker (dX k) := by rfl
 def coboundaries : (k : ℕ) → Submodule R (X k)
   | 0 => ⊥
   | k + 1 => LinearMap.range (dX k)
+
 @[simp, grind =] theorem coboundaries_zero : coboundaries dX 0 = ⊥ := by rfl
+
 @[simp, grind =] theorem coboundaries_succ (k : ℕ) :
     coboundaries dX (k + 1) = LinearMap.range (dX k) := by rfl
 
@@ -87,9 +91,11 @@ theorem apply_mem_cocycles (k : ℕ) (x : X k) : dX k x ∈ cocycles dX (k + 1) 
 /-- The submodule of degree-`k` coboundaries inside `cocycles dX k`. -/
 def coboundariesSub (k : ℕ) : Submodule R (cocycles dX k) :=
   LinearMap.range (Submodule.inclusion (coboundaries_le_cocycles dX hdX k))
+
 theorem coboundariesSub_def (k : ℕ) :
     coboundariesSub dX hdX k =
       LinearMap.range (Submodule.inclusion (coboundaries_le_cocycles dX hdX k)) := by rfl
+
 @[simp, grind =] theorem mem_coboundariesSub_iff {k : ℕ} (z : cocycles dX k) :
     z ∈ coboundariesSub dX hdX k ↔ (z : X k) ∈ coboundaries dX k := by
   simp only [coboundariesSub, LinearMap.mem_range]
@@ -106,9 +112,12 @@ abbrev Cohomology (k : ℕ) : Type _ := cocycles dX k ⧸ coboundariesSub dX hdX
 
 /-- The canonical quotient `R`-linear map sending a degree-`k` cocycle to its cohomology class. -/
 def cohomologyMk (k : ℕ) : cocycles dX k →ₗ[R] Cohomology dX hdX k := (coboundariesSub dX hdX k).mkQ
+
 theorem cohomologyMk_def (k : ℕ) : cohomologyMk dX hdX k = (coboundariesSub dX hdX k).mkQ := by rfl
+
 theorem cohomologyMk_surjective (k : ℕ) : Function.Surjective (cohomologyMk dX hdX k) :=
   Submodule.mkQ_surjective _
+
 @[simp, grind =] theorem cohomologyMk_eq_zero_iff {k : ℕ} (z : cocycles dX k) :
     cohomologyMk dX hdX k z = 0 ↔ (z : X k) ∈ coboundaries dX k := by
   rw [cohomologyMk, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, mem_coboundariesSub_iff]
@@ -147,6 +156,7 @@ def cocyclesMap (dY : ∀ k, Y k →ₗ[R] Y (k + 1)) (f : ∀ k, X k →ₗ[R] 
     rw [mem_cocycles_iff] at hx ⊢
     have h := LinearMap.congr_fun (hf k) x
     simp only [LinearMap.comp_apply, hx, map_zero] at h; exact h
+
 @[simp, grind =] theorem coe_cocyclesMap (dY : ∀ k, Y k →ₗ[R] Y (k + 1)) (f : ∀ k, X k →ₗ[R] Y k)
     (hf : ∀ k, (dY k).comp (f k) = (f (k + 1)).comp (dX k)) (k : ℕ) (z : cocycles dX k) :
     (cocyclesMap dX dY f hf k z : Y k) = f k z := by rfl
@@ -184,6 +194,7 @@ def cohomologyMap (f : ∀ k, X k →ₗ[R] Y k)
     ((cohomologyMk dY hdY k).comp (cocyclesMap dX dY f hf k)) fun z hz ↦ by
       rw [LinearMap.mem_ker, LinearMap.comp_apply, cohomologyMk_eq_zero_iff, coe_cocyclesMap]
       exact map_mem_coboundaries dX dY f hf ((mem_coboundariesSub_iff dX hdX z).mp hz)
+
 @[simp, grind =] theorem cohomologyMap_mk (f : ∀ k, X k →ₗ[R] Y k)
     (hf : ∀ k, (dY k).comp (f k) = (f (k + 1)).comp (dX k)) (k : ℕ) (z : cocycles dX k) :
     cohomologyMap dX hdX dY hdY f hf k (cohomologyMk dX hdX k z) =
@@ -214,11 +225,13 @@ def cohomologyEquivOfIso (e : ∀ k, X k ≃ₗ[R] Y k)
       obtain ⟨z, rfl⟩ := cohomologyMk_surjective dY hdY k c; simp [cohomologyMk_eq_iff])
     (LinearMap.ext fun c ↦ by
       obtain ⟨z, rfl⟩ := cohomologyMk_surjective dX hdX k c; simp [cohomologyMk_eq_iff])
+
 @[simp, grind =] theorem cohomologyEquivOfIso_apply (e : ∀ k, X k ≃ₗ[R] Y k)
     (he : ∀ k, (dY k).comp (e k).toLinearMap = (e (k + 1)).toLinearMap.comp (dX k))
     (k : ℕ) (c : Cohomology dX hdX k) :
     cohomologyEquivOfIso dX hdX dY hdY e he k c =
       cohomologyMap dX hdX dY hdY (fun n ↦ (e n).toLinearMap) he k c := by rfl
+
 @[simp, grind =] theorem cohomologyEquivOfIso_symm_apply (e : ∀ k, X k ≃ₗ[R] Y k)
     (he : ∀ k, (dY k).comp (e k).toLinearMap = (e (k + 1)).toLinearMap.comp (dX k))
     (k : ℕ) (c : Cohomology dY hdY k) :
@@ -328,6 +341,7 @@ def cohomologyEquivOfReductionExtension (k : ℕ) : Cohomology dX hdX k ≃ₗ[R
     (c : Cohomology dX hdX k) :
     cohomologyEquivOfReductionExtension dX hdX dY hdY red ext hC1' hC2 hC3_red hC3_ext k c =
       cohomologyMap dX hdX dY hdY red hC3_red k c := by rfl
+
 @[simp, grind =] theorem cohomologyEquivOfReductionExtension_symm_apply (k : ℕ)
     (c : Cohomology dY hdY k) :
     (cohomologyEquivOfReductionExtension dX hdX dY hdY red ext hC1' hC2 hC3_red hC3_ext k).symm c =
@@ -347,10 +361,12 @@ def cohomologyEquivOfReductionExtensionEq (k : ℕ) :
     Cohomology dX hdX k ≃ₗ[R] Cohomology dY hdY k :=
   cohomologyEquivOfReductionExtension dX hdX dY hdY red ext
     (fun n y hy ↦ by rw [hC1 n y hy, sub_self]; exact Submodule.zero_mem _) hC2 hC3_red hC3_ext k
+
 @[simp, grind =] theorem cohomologyEquivOfReductionExtensionEq_apply (k : ℕ)
     (c : Cohomology dX hdX k) :
     cohomologyEquivOfReductionExtensionEq dX hdX dY hdY red ext hC1 hC2 hC3_red hC3_ext k c =
       cohomologyMap dX hdX dY hdY red hC3_red k c := by rfl
+
 @[simp, grind =] theorem cohomologyEquivOfReductionExtensionEq_symm_apply (k : ℕ)
     (c : Cohomology dY hdY k) :
     (cohomologyEquivOfReductionExtensionEq dX hdX dY hdY red ext hC1 hC2 hC3_red hC3_ext k).symm
@@ -373,9 +389,11 @@ def cohomologyEquivOfExactKernel (k : ℕ) : Cohomology dX hdX k ≃ₗ[R] Cohom
   cohomologyEquivOfReductionExtensionEq dX hdX dY hdY red ext hC1
     (ext_red_sub_mem_coboundaries_of_exactKernel dX dY red ext hC1 hC3_red hC3_ext hker)
     hC3_red hC3_ext k
+
 @[simp, grind =] theorem cohomologyEquivOfExactKernel_apply (k : ℕ) (c : Cohomology dX hdX k) :
     cohomologyEquivOfExactKernel dX hdX dY hdY red ext hC1 hC3_red hC3_ext hker k c =
       cohomologyMap dX hdX dY hdY red hC3_red k c := by rfl
+
 @[simp, grind =] theorem cohomologyEquivOfExactKernel_symm_apply (k : ℕ)
     (c : Cohomology dY hdY k) :
     (cohomologyEquivOfExactKernel dX hdX dY hdY red ext hC1 hC3_red hC3_ext hker k).symm c =
@@ -418,6 +436,7 @@ private theorem cochainComplexOf_mem_cocycles_iff (n : ℕ) (z : X n) :
       (cochainComplexOf R X dX hdX).d n (n + 1) ((cochainComplexOfXIso R X dX hdX n).inv z) = 0 :=
   by rw [mem_cocycles_iff, ← (cochainComplexOf R X dX hdX).moduleCat_d_inv_eq_zero_iff dX
     (cochainComplexOf_d R X dX hdX) z]
+
 private theorem cochainComplexOf_mem_coboundaries_iff (n : ℕ) (z : X n) :
     z ∈ coboundaries dX n ↔
       ∃ y : (cochainComplexOf R X dX hdX).X ((ComplexShape.up ℕ).prev n),
@@ -432,6 +451,7 @@ noncomputable def cocyclesToModuleCatHomology (k : ℕ) :
     cocycles dX k →ₗ[R] (cochainComplexOf R X dX hdX).homology k :=
   (cochainComplexOf R X dX hdX).moduleCatCohomologyClassOfIso X (cocycles dX)
     (cochainComplexOfXIso R X dX hdX) (cochainComplexOf_mem_cocycles_iff R X dX hdX) k
+
 /-- The canonical class map from degree-`k` concrete cocycles to categorical homology is
 surjective. -/
 theorem cocyclesToModuleCatHomology_surjective (k : ℕ) :
@@ -459,6 +479,7 @@ noncomputable def cohomologyEquivModuleCatHomology (k : ℕ) :
       (ker_cocyclesToModuleCatHomology R X dX hdX k).symm).trans
     ((cocyclesToModuleCatHomology R X dX hdX k).quotKerEquivOfSurjective
       (cocyclesToModuleCatHomology_surjective R X dX hdX k))
+
 @[simp, grind =] theorem cohomologyEquivModuleCatHomology_mk (k : ℕ) (z : cocycles dX k) :
     cohomologyEquivModuleCatHomology R X dX hdX k (cohomologyMk dX hdX k z) =
       cocyclesToModuleCatHomology R X dX hdX k z := by rfl
@@ -542,11 +563,13 @@ section Witnesses
 variable (R : Type*) [Ring R]
 
 private def altDiff (k : ℕ) : R →ₗ[R] R := if Even k then LinearMap.id else 0
+
 private theorem altDiff_comp_altDiff (k : ℕ) : (altDiff R (k + 1)).comp (altDiff R k) = 0 := by
   by_cases hk : Even k
   · have hodd : ¬ Even (k + 1) := by simpa [Nat.even_add_one] using hk
     simp [altDiff, hodd]
   · simp [altDiff, hk]
+
 private theorem altDiff_exact (k : ℕ) (x : R) (hx : altDiff R k x = 0) :
     x ∈ coboundaries (altDiff R) k := by
   by_cases hk : Even k
@@ -557,18 +580,23 @@ private theorem altDiff_exact (k : ℕ) (x : R) (hx : altDiff R k x = 0) :
     | succ m =>
       have hm : Even m := by simpa [Nat.even_add_one] using hk
       rw [mem_coboundaries_succ_iff]; exact ⟨x, by simp [altDiff, hm]⟩
+
 private theorem cohomology_altDiff_eq_zero (k : ℕ)
     (c : Cohomology (altDiff R) (altDiff_comp_altDiff R) k) : c = 0 := by
   obtain ⟨z, rfl⟩ := cohomologyMk_surjective (altDiff R) (altDiff_comp_altDiff R) k c
   rw [cohomologyMk_eq_zero_iff]
   exact altDiff_exact R k z.1 ((mem_cocycles_iff (altDiff R)).mp z.2)
+
 private theorem zeroDiff_sq : ∀ _ : ℕ, ((0 : R →ₗ[R] R)).comp (0 : R →ₗ[R] R) = 0 := fun _ ↦ by
   ext; simp
+
 private theorem nontrivial_cohomology_zeroDiff [Nontrivial R] (k : ℕ) :
     Nontrivial (Cohomology (fun _ : ℕ ↦ (0 : R →ₗ[R] R)) (zeroDiff_sq R) k) := by
   refine ⟨⟨cohomologyMk _ _ k ⟨1, (mem_cocycles_iff _).mpr rfl⟩, 0, ?_⟩⟩
   rw [ne_eq, cohomologyMk_eq_zero_iff]; cases k <;> simp
+
 private def extDiff (k : ℕ) : R × R →ₗ[R] R × R := LinearMap.prodMap (0 : R →ₗ[R] R) (altDiff R k)
+
 private theorem extDiff_comp_extDiff (k : ℕ) : (extDiff R (k + 1)).comp (extDiff R k) = 0 := by
   refine LinearMap.ext fun p ↦ Prod.ext (by simp [extDiff]) ?_
   simpa [extDiff] using LinearMap.congr_fun (altDiff_comp_altDiff R k) p.2

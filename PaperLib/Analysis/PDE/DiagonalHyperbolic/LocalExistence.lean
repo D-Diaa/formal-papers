@@ -43,6 +43,7 @@ def courantLaxStep (ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ) : ℝ
     (min (Real.log 2 / (Llam_x + Llam_w * (2 * B₀ + 1) + 1))
       (min (1 / (2 * (Lg_x + Lg_w * (2 * B₀ + 1)) + 1))
         ((1 / 2) / ((2 * B₀ + 1) * Llam_w + 2 * Lg_w + 1)))))
+
 /-- Defining equation for `courantLaxStep`. -/
 theorem courantLaxStep_def (ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ) :
     courantLaxStep ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w =
@@ -50,9 +51,11 @@ theorem courantLaxStep_def (ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w : �
         (min (Real.log 2 / (Llam_x + Llam_w * (2 * B₀ + 1) + 1))
           (min (1 / (2 * (Lg_x + Lg_w * (2 * B₀ + 1)) + 1))
             ((1 / 2) / ((2 * B₀ + 1) * Llam_w + 2 * Lg_w + 1))))) := by rfl
+
 /-- `courantLaxStep` never exceeds `horizon`. -/
 theorem courantLaxStep_le_horizon (ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ) :
     courantLaxStep ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w ≤ horizon := min_le_left _ _
+
 /-- Strict positivity of `courantLaxStep` under positive `ρ`, positive `horizon`, and nonnegative
 constants. -/
 theorem courantLaxStep_pos {ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ}
@@ -70,11 +73,13 @@ private lemma mul_courantLaxStep_le {a δ b : ℝ} (ha : 0 ≤ a) (hδb : δ ≤
     have := mul_le_mul_of_nonneg_left hδb hden.le; rwa [mul_div_cancel₀ _ hden.ne'] at this
   rcases le_or_gt 0 δ with hδ0 | hδ0; · nlinarith
   · nlinarith [mul_nonpos_of_nonneg_of_nonpos ha hδ0.le]
+
 private lemma mul_courantLaxStep_enclosure {ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ}
     (hρ : 0 < ρ) (hB₀ : 0 ≤ B₀) (hMlam : 0 ≤ Mlam) (hMg : 0 ≤ Mg) :
     (B₀ * Mlam + Mg) * courantLaxStep ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w ≤ ρ / 2 :=
   mul_courantLaxStep_le (by positivity) ((min_le_right _ _).trans (min_le_left _ _))
     (half_pos hρ).le
+
 private lemma mul_courantLaxStep_speed {ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ}
     (hB₀ : 0 ≤ B₀) (hLlam_x : 0 ≤ Llam_x) (hLlam_w : 0 ≤ Llam_w) :
     (Llam_x + Llam_w * (2 * B₀ + 1)) *
@@ -82,6 +87,7 @@ private lemma mul_courantLaxStep_speed {ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg
   mul_courantLaxStep_le (by positivity)
     ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
     (Real.log_pos (by norm_num)).le
+
 private lemma mul_courantLaxStep_source {ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ}
     (hB₀ : 0 ≤ B₀) (hLg_x : 0 ≤ Lg_x) (hLg_w : 0 ≤ Lg_w) :
     2 * (Lg_x + Lg_w * (2 * B₀ + 1)) *
@@ -89,6 +95,7 @@ private lemma mul_courantLaxStep_source {ρ horizon B₀ Mlam Llam_x Llam_w Mg L
   mul_courantLaxStep_le (by positivity)
     ((min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans
       (min_le_left _ _)))) zero_le_one
+
 private lemma mul_courantLaxStep_contract {ρ horizon B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w : ℝ}
     (hB₀ : 0 ≤ B₀) (hLlam_w : 0 ≤ Llam_w) (hLg_w : 0 ≤ Lg_w) :
     ((2 * B₀ + 1) * Llam_w + 2 * Lg_w) *
@@ -96,12 +103,14 @@ private lemma mul_courantLaxStep_contract {ρ horizon B₀ Mlam Llam_x Llam_w Mg
   mul_courantLaxStep_le (by positivity)
     ((min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans
       (min_le_right _ _)))) (by norm_num)
+
 private lemma abs_exp_sub_exp_le_of_le {a b M : ℝ} (ha : a ≤ M) (hb : b ≤ M) :
     |Real.exp a - Real.exp b| ≤ Real.exp M * |a - b| := by
   simpa only [Real.norm_eq_abs] using (convex_Iic M).norm_image_sub_le_of_norm_hasDerivWithin_le
     (fun z _ ↦ (Real.hasDerivAt_exp z).hasDerivWithinAt)
     (fun z hz ↦ by rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos z)]; exact Real.exp_le_exp.mpr hz)
     hb ha
+
 private lemma gronwallBound_zero_le_mul_exp {K ε r : ℝ} (hK : 0 ≤ K) (hε : 0 ≤ ε) (hr : 0 ≤ r) :
     gronwallBound 0 K ε r ≤ ε * r * Real.exp (K * r) := by
   by_cases hK0 : K = 0
@@ -115,6 +124,7 @@ private lemma gronwallBound_zero_le_mul_exp {K ε r : ℝ} (hK : 0 ≤ K) (hε :
     calc ε / K * (Real.exp (K * r) - 1) ≤ ε / K * (K * r * Real.exp (K * r)) :=
           mul_le_mul_of_nonneg_left hexp (div_nonneg hε hK)
       _ = ε * r * Real.exp (K * r) := by field_simp
+
 private lemma abs_nonautFlow_sub_init_le {F : ℝ → ℝ → ℝ} {a b K M t τ : ℝ}
     (ht : t ∈ Icc a b) (hτ : τ ∈ Icc a b) (hF_cont : ContinuousOn (uncurry F) (Icc a b ×ˢ univ))
     (hF_lip : ∀ s ∈ Icc a b, ∀ y₁ y₂ : ℝ, ‖F s y₁ - F s y₂‖ ≤ K * ‖y₁ - y₂‖)
@@ -123,6 +133,7 @@ private lemma abs_nonautFlow_sub_init_le {F : ℝ → ℝ → ℝ} {a b K M t τ
   rw [ODE.nonautFlow_eq_integral ht hF_cont hF_lip x hτ, add_sub_cancel_left, ← Real.norm_eq_abs]
   exact intervalIntegral.norm_integral_le_of_norm_le_const fun σ hσ ↦ by
     simpa only [Real.norm_eq_abs] using hF_bound σ (uIcc_subset_Icc ht hτ (uIoc_subset_uIcc hσ)) _
+
 private lemma tendsto_of_le_half_add {d e : ℕ → ℝ} (hd_nn : ∀ k, 0 ≤ d k)
     (hstep : ∀ k, d (k + 1) ≤ (1 / 2) * d k + e k) (he : Tendsto e atTop (𝓝 0)) :
     Tendsto d atTop (𝓝 0) := by
@@ -148,6 +159,7 @@ private lemma tendsto_of_le_half_add {d e : ℕ → ℝ} (hd_nn : ∀ k, 0 ≤ d
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (mul_nonneg (by positivity) (hd_nn N))] at hlt
   rw [Real.dist_eq, sub_zero, show N + M + m = N + (M + m) by omega, abs_of_nonneg (hd_nn _)]
   linarith [hrec (M + m)]
+
 private lemma continuousOn_nonautFlow_joint {F : ℝ → ℝ → ℝ} {a b K M : ℝ}
     (hK : 0 ≤ K) (hF_cont : ContinuousOn (uncurry F) (Icc a b ×ˢ univ))
     (hF_lip : ∀ s ∈ Icc a b, ∀ y₁ y₂ : ℝ, ‖F s y₁ - F s y₂‖ ≤ K * ‖y₁ - y₂‖)
@@ -208,6 +220,7 @@ private lemma continuousOn_nonautFlow_joint {F : ℝ → ℝ → ℝ} {a b K M :
   refine (LipschitzWith.of_dist_le_mul (K := Real.toNNReal (M + Real.exp (K * (b - a)) * (M + 1)))
     fun q₁ q₂ ↦ ?_).continuous
   rw [Real.coe_toNNReal _ (by positivity)]; exact hlip q₁.1 q₂.1 q₁.2 q₂.2
+
 private lemma continuousOn_slab_integral_var {X : Type*} [PseudoMetricSpace X]
     {S : Set X} {a b : X → ℝ} {H : X → ℝ → ℝ} {t₀ t₁ B : ℝ}
     (ha_cont : ContinuousOn a S) (hb_cont : ContinuousOn b S)
@@ -283,6 +296,7 @@ private lemma continuousOn_slab_integral_var {X : Type*} [PseudoMetricSpace X]
   linarith [abs_add_le ((∫ τ in a x..a x₀, H x τ) + (∫ τ in b x₀..b x, H x τ))
     (∫ τ in a x₀..b x₀, (H x τ - H x₀ τ)),
     abs_add_le (∫ τ in a x..a x₀, H x τ) (∫ τ in b x₀..b x, H x τ)]
+
 private lemma locCompact_slab (t₀ t₁ : ℝ) : ∀ p₀ ∈ Icc t₀ t₁ ×ˢ (univ : Set ℝ),
     ∃ V ∈ 𝓝[Icc t₀ t₁ ×ˢ (univ : Set ℝ)] p₀, IsCompact V ∧ V ⊆ Icc t₀ t₁ ×ˢ univ := fun p₀ _ ↦ by
   refine ⟨Icc t₀ t₁ ×ˢ Icc (p₀.2 - 1) (p₀.2 + 1), ?_, isCompact_Icc.prod isCompact_Icc,
@@ -291,6 +305,7 @@ private lemma locCompact_slab (t₀ t₁ : ℝ) : ∀ p₀ ∈ Icc t₀ t₁ ×�
   have hd2 : |p.2 - p₀.2| < 1 :=
     (le_max_right (dist p.1 p₀.1) (dist p.2 p₀.2)).trans_lt (Metric.mem_ball.mp hball)
   exact ⟨by linarith [(abs_lt.mp hd2).1], by linarith [(abs_lt.mp hd2).2]⟩
+
 private lemma locCompact_slab_time (t₀ t₁ : ℝ) :
     ∀ q₀ ∈ (Icc t₀ t₁ ×ˢ (univ : Set ℝ)) ×ˢ Icc t₀ t₁,
       ∃ V ∈ 𝓝[(Icc t₀ t₁ ×ˢ (univ : Set ℝ)) ×ˢ Icc t₀ t₁] q₀,
@@ -308,13 +323,16 @@ private lemma locCompact_slab_time (t₀ t₁ : ℝ) :
 private def clFieldDx {n : ℕ} (F : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ))
     (v p : ℝ → ℝ → (Fin n → ℝ)) (i : Fin n) (σ y : ℝ) : ℝ :=
   deriv (fun z ↦ F σ z (v σ y) i) y + fderiv ℝ (fun w ↦ F σ y w i) (v σ y) (p σ y)
+
 private def clPicardStep {n : ℕ} (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ))
     (u₀ : ℝ → (Fin n → ℝ)) (t₀ t₁ : ℝ) (v : ℝ → ℝ → (Fin n → ℝ)) (t x : ℝ) (i : Fin n) : ℝ :=
   u₀ (diagCharFlow lam v i t₀ t₁ t x t₀) i +
     ∫ τ in t₀..t, g τ (diagCharFlow lam v i t₀ t₁ t x τ) (v τ (diagCharFlow lam v i t₀ t₁ t x τ)) i
+
 private def clJacFactor {n : ℕ} (lam : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ))
     (t₀ t₁ : ℝ) (v p : ℝ → ℝ → (Fin n → ℝ)) (i : Fin n) (t x τ : ℝ) : ℝ :=
   Real.exp (∫ σ in t..τ, clFieldDx lam v p i σ (diagCharFlow lam v i t₀ t₁ t x σ))
+
 private def clDerivOp {n : ℕ} (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ))
     (u₀ : ℝ → (Fin n → ℝ)) (t₀ t₁ : ℝ) (v p : ℝ → ℝ → (Fin n → ℝ)) (t x : ℝ) (i : Fin n) : ℝ :=
   deriv (fun y ↦ u₀ y i) (diagCharFlow lam v i t₀ t₁ t x t₀) * clJacFactor lam t₀ t₁ v p i t x t₀ +
@@ -348,20 +366,24 @@ private abbrev clCtx {n : ℕ} (U K₀ : Set (Fin n → ℝ))
     (ContDiff ℝ 1 u₀ ∧ (∀ x, u₀ x ∈ K₀) ∧ ∀ x i, |deriv (fun y ↦ u₀ y i) x| ≤ B₀) ∧
     (B₀ * Mlam + Mg) * δ ≤ ρ / 2 ∧ (Llam_x + Llam_w * (2 * B₀ + 1)) * δ ≤ Real.log 2 ∧
     2 * (Lg_x + Lg_w * (2 * B₀ + 1)) * δ ≤ 1 ∧ ((2 * B₀ + 1) * Llam_w + 2 * Lg_w) * δ ≤ 1 / 2
+
 private abbrev clProf {n : ℕ} (lam : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ))
     (u₀ : ℝ → (Fin n → ℝ)) (t₀ δ ρ B₀ Llam_x Llam_w : ℝ) (v : ℝ → ℝ → (Fin n → ℝ)) : Prop :=
   ContinuousOn (uncurry v) (Icc t₀ (t₀ + δ) ×ˢ univ) ∧
     (∀ t ∈ Icc t₀ (t₀ + δ), ∀ x : ℝ, ‖v t x - u₀ x‖ ≤ ρ / 2) ∧
     ∀ t ∈ Icc t₀ (t₀ + δ), ∀ y₁ y₂ : ℝ, ∀ i : Fin n,
       ‖lam t y₁ (v t y₁) i - lam t y₂ (v t y₂) i‖ ≤ (Llam_x + Llam_w * (2 * B₀ + 1)) * ‖y₁ - y₂‖
+
 private abbrev clDer {n : ℕ} (t₀ δ B₀ : ℝ) (p : ℝ → ℝ → (Fin n → ℝ)) : Prop :=
   ContinuousOn (uncurry p) (Icc t₀ (t₀ + δ) ×ˢ univ) ∧
     ∀ t ∈ Icc t₀ (t₀ + δ), ∀ x : ℝ, ‖p t x‖ ≤ 2 * B₀ + 1
+
 private lemma clProf_mem (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v : ℝ → ℝ → (Fin n → ℝ)} (hv : clProf lam u₀ t₀ δ ρ B₀ Llam_x Llam_w v)
     (t : ℝ) (ht : t ∈ Icc t₀ (t₀ + δ)) (x : ℝ) : v t x ∈ thickenedCompact K₀ ρ :=
   mem_thickenedCompact.mpr
     ⟨u₀ x, hc.2.2.2.1.2.1 x, (hv.2.1 t ht x).trans (by linarith [hc.1.2.1])⟩
+
 private lemma abs_clFieldDx_le {F : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)}
     {v p : ℝ → ℝ → (Fin n → ℝ)} {i : Fin n} {σ y Lx Lw M₁ : ℝ} (hLw : 0 ≤ Lw)
     (hx : |deriv (fun z ↦ F σ z (v σ y) i) y| ≤ Lx)
@@ -370,6 +392,7 @@ private lemma abs_clFieldDx_le {F : ℝ → ℝ → (Fin n → ℝ) → (Fin n �
   refine (abs_add_le _ _).trans (add_le_add hx ?_)
   rw [← Real.norm_eq_abs]
   exact (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul hw hp (norm_nonneg _) hLw)
+
 private lemma clComp_setup (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v : ℝ → ℝ → (Fin n → ℝ)} (hv : clProf lam u₀ t₀ δ ρ B₀ Llam_x Llam_w v) :
     (0 ≤ 2 * B₀ + 1 ∧ 0 ≤ Llam_x + Llam_w * (2 * B₀ + 1) ∧ 0 ≤ Lg_x + Lg_w * (2 * B₀ + 1) ∧
@@ -392,6 +415,7 @@ private lemma clComp_setup (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Ll
       ⟨((ContinuousLinearMap.proj (R := ℝ) i).continuous.comp_continuousOn hb'.2.1).comp hgr hm,
        ((ContinuousLinearMap.proj (R := ℝ) i).continuous.comp_continuousOn hb'.2.2.1).comp hgr hm⟩,
     hgr, hm⟩
+
 private lemma clCharFlow_contOn (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v : ℝ → ℝ → (Fin n → ℝ)} (hv : clProf lam u₀ t₀ δ ρ B₀ Llam_x Llam_w v) (i : Fin n) :
     ContinuousOn (fun q : ℝ × ℝ × ℝ ↦ diagCharFlow lam v i t₀ (t₀ + δ) q.1 q.2.1 q.2.2)
@@ -408,6 +432,7 @@ private lemma clCharFlow_contOn (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Ml
       ODE.nonautFlow (fun σ y ↦ lam σ y (v σ y) i) t₀ (t₀ + δ) t x from
         funext fun _ ↦ diagCharFlow_def _ _ _ _ _ _ _ _]
     exact ODE.continuousOn_nonautFlow ht (hfg i).1 (fun s hs y₁ y₂ ↦ hv.2.2 s hs y₁ y₂ i) x
+
 private lemma clComp_field_cont_bound
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v p : ℝ → ℝ → (Fin n → ℝ)} (hv : clProf lam u₀ t₀ δ ρ B₀ Llam_x Llam_w v)
@@ -427,9 +452,11 @@ private lemma clComp_field_cont_bound
     fun σ hσ y ↦ abs_clFieldDx_le hb'.1.2.2.2.2.2.2
       (hb'.2.2.2.2.2 σ hσ y _ (clProf_mem hc hv σ hσ y) i).2.2.2.2.1
       (hb'.2.2.2.2.2 σ hσ y _ (clProf_mem hc hv σ hσ y) i).2.2.2.2.2 (hp.2 σ hσ y)⟩
+
 private lemma clJacFactor_pos {n : ℕ} (lam : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)) (t₀ t₁ : ℝ)
     (v p : ℝ → ℝ → (Fin n → ℝ)) (i : Fin n) (t x τ : ℝ) :
     0 < clJacFactor lam t₀ t₁ v p i t x τ := Real.exp_pos _
+
 private lemma clJacFactor_le_two (hA₁0 : 0 ≤ Llam_x + Llam_w * (2 * B₀ + 1))
     (hspeed_δ : (Llam_x + Llam_w * (2 * B₀ + 1)) * δ ≤ Real.log 2)
     {v p : ℝ → ℝ → (Fin n → ℝ)} {i : Fin n} {t x τ : ℝ} (ht : t ∈ Icc t₀ (t₀ + δ))
@@ -447,6 +474,7 @@ private lemma clJacFactor_le_two (hA₁0 : 0 ≤ Llam_x + Llam_w * (2 * B₀ + 1
       ((mul_le_mul_of_nonneg_left
         (abs_le.mpr ⟨by linarith [hτ.1, ht.2], by linarith [hτ.2, ht.1]⟩) hA₁0).trans hspeed_δ)
   exact ⟨hint, (Real.exp_le_exp.mpr hint).trans_eq (Real.exp_log (by norm_num))⟩
+
 private lemma clDerivOp_cont_and_bound
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v p : ℝ → ℝ → (Fin n → ℝ)} (hv : clProf lam u₀ t₀ δ ρ B₀ Llam_x Llam_w v)
@@ -519,6 +547,7 @@ private lemma clDerivOp_cont_and_bound
       nlinarith [hLg_b τ hτ_mem (diagCharFlow lam v i t₀ t₁ t x τ), hJle i ht x hτ_mem,
         abs_nonneg (clFieldDx g v p i τ (diagCharFlow lam v i t₀ t₁ t x τ))]
     dsimp only [clDerivOp]; exact (abs_add_le _ _).trans (add_le_add h1 h2)
+
 private lemma abs_clDerivOp_sub_le
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v₁ p₁ v₂ p₂ : ℝ → ℝ → (Fin n → ℝ)}
@@ -609,6 +638,7 @@ private lemma abs_clDerivOp_sub_le
       mul_le_mul (hLg₁_b τ hτ_slab (Φ₁ τ)) hJd (abs_nonneg _) hA₂0]
   dsimp only [clDerivOp]; rw [add_sub_add_comm]
   exact ((abs_add_le _ _).trans (add_le_add hp1 hp2)).trans_eq (by ring)
+
 private lemma clDerivOp_sub_le
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v p q : ℝ → ℝ → (Fin n → ℝ)} (hv : clProf lam u₀ t₀ δ ρ B₀ Llam_x Llam_w v)
@@ -645,6 +675,7 @@ private lemma clDerivOp_sub_le
   exact ((abs_clDerivOp_sub_le hc hv hp hv hq ht x i le_rfl (mul_nonneg hb'.1.2.2.2.1 hD)
     (mul_nonneg hb'.1.2.2.2.2.2.2 hD) (by simp) hd₁ hd₂).trans_eq (by ring)).trans
     (mul_le_mul_of_nonneg_right hcoef hD)
+
 private lemma hasDerivAt_charSourceIntegral
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v p : ℝ → ℝ → (Fin n → ℝ)} (hv : clProf lam u₀ t₀ δ ρ B₀ Llam_x Llam_w v)
@@ -706,6 +737,7 @@ private lemma hasDerivAt_charSourceIntegral
     (hFp_int z) (intervalIntegrable_iff.mp hFp'_int).aestronglyMeasurable h_bound
     (intervalIntegrable_const (μ := volume)) (Eventually.of_forall fun τ hτ y _ ↦
       (hv_dg τ (hsub hτ) _).comp y (hfd y τ (hsub hτ)))).2
+
 private lemma clLip_of_hasDerivAt
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v p : ℝ → ℝ → (Fin n → ℝ)}
@@ -735,6 +767,7 @@ private lemma clLip_of_hasDerivAt
         (hb'.2.2.2.2.2 t ht y _ (hv_mem t ht y) i).2.2.2.2.1
         (hb'.2.2.2.2.2 t ht y _ (hv_mem t ht y) i).2.2.2.2.2 (hp.2 t ht y))
       (mem_univ y₂) (mem_univ y₁)
+
 private lemma clPicardStep_step_props
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v p : ℝ → ℝ → (Fin n → ℝ)}
@@ -808,6 +841,7 @@ private lemma clPicardStep_step_props
           (hKU (clProf_mem hc hv σ hσ y)) (hp_deriv σ hσ y) i) hLv_b x
     exact (((hu₀_coord_lip_and_cont hu₀_c1 hu₀_deriv i).2.2.1 _).comp x hfd).add
       (hasDerivAt_charSourceIntegral hc hv hp hp_deriv ht ht x i)
+
 private lemma abs_diagCharFlow_sub_of_state_le
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v₁ v₂ : ℝ → ℝ → (Fin n → ℝ)} (hv₁ : clProf lam u₀ t₀ δ ρ B₀ Llam_x Llam_w v₁)
@@ -841,6 +875,7 @@ private lemma abs_diagCharFlow_sub_of_state_le
     (abs_nonneg _))).trans ((mul_le_mul (mul_le_mul_of_nonneg_left hlen
       (mul_nonneg hb'.1.2.2.2.1 hD)) hexp2 (Real.exp_pos _).le
       (mul_nonneg (mul_nonneg hb'.1.2.2.2.1 hD) hδ.le)).trans_eq (by ring))
+
 private lemma clPicardStep_sub_le
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {v₁ v₂ : ℝ → ℝ → (Fin n → ℝ)} (hv₁ : clProf lam u₀ t₀ δ ρ B₀ Llam_x Llam_w v₁)
@@ -898,10 +933,12 @@ private lemma clPicardStep_sub_le
   dsimp only [clPicardStep]; rw [add_sub_add_comm]
   exact ((abs_add_le _ _).trans (add_le_add hpart1 hpart2)).trans
     (by nlinarith [mul_le_mul_of_nonneg_right hcoef hD])
+
 private lemma tendsto_div_two_pow (C : ℝ) : Tendsto (fun k : ℕ ↦ C / (2 : ℝ) ^ k) atTop (𝓝 0) := by
   simpa only [mul_zero, inv_pow, div_eq_mul_inv] using
     ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).const_mul C :
       Tendsto (fun k : ℕ ↦ C * (2⁻¹ : ℝ) ^ k) atTop (𝓝 (C * 0)))
+
 private lemma exists_uniform_limit_of_le_geometric_two {X E : Type*} [TopologicalSpace X]
     [NormedAddCommGroup E] [CompleteSpace E] {S : Set X} {F : ℕ → X → E} {C : ℝ}
     (hcont : ∀ k, ContinuousOn (F k) S)
@@ -924,6 +961,7 @@ private lemma exists_uniform_limit_of_le_geometric_two {X E : Type*} [Topologica
     rw [dist_comm, dist_eq_norm]; exact ((hf x hx).2 k).trans_lt hk
   exact ⟨f, hunif.continuousOn (Frequently.of_forall hcont), fun k x hx ↦ (hf x hx).2 k,
     fun x hx ↦ (hf x hx).1⟩
+
 private lemma clDerivOp_trapezoid_unif
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w) (hK₀ : IsCompact K₀)
     {uIter : ℕ → ℝ → ℝ → (Fin n → ℝ)} {u p : ℝ → ℝ → (Fin n → ℝ)}
@@ -1040,6 +1078,7 @@ private lemma clDerivOp_trapezoid_unif
   refine ⟨Finset.univ.sup N, fun k hk q hq ↦ (pi_norm_le_iff_of_nonneg hε.le).mpr fun i ↦ ?_⟩
   rw [Pi.sub_apply, Real.norm_eq_abs]
   exact hN i k ((Finset.le_sup (Finset.mem_univ i)).trans hk) q hq
+
 private lemma clTimeDeriv_of_fixedPoints
     (hc : clCtx U K₀ lam g u₀ t₀ δ ρ B₀ Mlam Llam_x Llam_w Mg Lg_x Lg_w)
     {u p : ℝ → ℝ → (Fin n → ℝ)} (hu : clProf lam u₀ t₀ δ ρ B₀ Llam_x Llam_w u)

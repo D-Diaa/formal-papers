@@ -201,17 +201,26 @@ instance : SetLike (CoherentJordanAlgebra X F) (Matrix X X F) where
   coe_injective _ _ h := CoherentJordanAlgebra.ext (SetLike.coe_injective h)
 
 @[simp, grind =] lemma mem_toRainbowAlgebra : M ∈ A.toRainbowAlgebra ↔ M ∈ A := Iff.rfl
+
 lemma mem_toSubmodule : M ∈ A.toSubmodule ↔ M ∈ A := Iff.rfl
 
 lemma one_mem (A : CoherentJordanAlgebra X F) : (1 : Matrix X X F) ∈ A := A.one_mem'
+
 lemma zero_mem (A : CoherentJordanAlgebra X F) : (0 : Matrix X X F) ∈ A := A.toSubmodule.zero_mem
+
 lemma add_mem (hM : M ∈ A) (hN : N ∈ A) : M + N ∈ A := A.toSubmodule.add_mem hM hN
+
 lemma sub_mem (hM : M ∈ A) (hN : N ∈ A) : M - N ∈ A := A.toSubmodule.sub_mem hM hN
+
 lemma smul_mem (c : F) (hM : M ∈ A) : c • M ∈ A := A.toSubmodule.smul_mem c hM
+
 lemma allOnes_mem (A : CoherentJordanAlgebra X F) : allOnes X F ∈ A := A.allOnes_mem'
+
 lemma transpose_mem (hM : M ∈ A) : Mᵀ ∈ A := A.transpose_mem' M hM
+
 lemma hadamard_mem (hM : M ∈ A) (hN : N ∈ A) : Matrix.hadamard M N ∈ A :=
   A.hadamard_mem' M hM N hN
+
 lemma jordanMul_mem (hM : M ∈ A) (hN : N ∈ A) : jordanMul M N ∈ A := A.jordanMul_mem' M hM N hN
 
 lemma mul_self_mem (hM : M ∈ A) : M * M ∈ A := by

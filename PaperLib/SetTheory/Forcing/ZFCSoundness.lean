@@ -29,7 +29,7 @@ namespace Forcing
 
 open FirstOrder FirstOrder.Language
 
-/-! ### Canonical standard Lean axioms in $\mathcal{L}_{\in}$ -/
+/-! ### Canonical ZFC axioms in $\mathcal{L}_{\in}$ -/
 
 section ZFCAxioms
 
@@ -178,7 +178,7 @@ instances of the Separation and Replacement schemas. -/
 
 end ZFCAxioms
 
-/-! ### Soundness of all standard Lean axioms in $V^{(B)}$ and sanity check in `ZFSet` -/
+/-! ### Soundness of all ZFC axioms in $V^{(B)}$ and sanity check in `ZFSet` -/
 
 section ZFCSoundness
 

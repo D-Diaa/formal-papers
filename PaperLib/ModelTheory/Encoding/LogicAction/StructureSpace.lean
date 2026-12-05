@@ -99,6 +99,7 @@ variable {L : Language.{u, v}} {V : Type w} {W : Type w'} {X : Type w''}
 
 /-- Construct the function atom associated with `f : L.Functions n` and `x : Fin n → V`. -/
 @[expose] def mkAtom {n : ℕ} (f : L.Functions n) (x : Fin n → V) : FuncAtom L V := ⟨n, f, x⟩
+
 /-- Unfolding identity for `FuncAtom.mkAtom`. -/
 theorem mkAtom_def {n : ℕ} (f : L.Functions n) (x : Fin n → V) :
     mkAtom f x = (⟨n, f, x⟩ : FuncAtom L V) := rfl
@@ -111,14 +112,18 @@ theorem induction_mkAtom {motive : FuncAtom L V → Prop}
 
 /-- Relabel the argument tuple of a function atom along `g : V → W`. -/
 @[expose] def map (g : V → W) (a : FuncAtom L V) : FuncAtom L W := ⟨a.1, a.2.1, g ∘ a.2.2⟩
+
 /-- Unfolding identity for `FuncAtom.map`. -/
 theorem map_def (g : V → W) (a : FuncAtom L V) :
     a.map g = (⟨a.1, a.2.1, g ∘ a.2.2⟩ : FuncAtom L W) := rfl
+
 /-- Mapping `mkAtom f x` along `g` relabels its tuple to `g ∘ x`. -/
 @[simp, grind =] theorem map_mkAtom (g : V → W) {n : ℕ} (f : L.Functions n) (x : Fin n → V) :
     (mkAtom f x).map g = mkAtom f (g ∘ x) := rfl
+
 /-- Mapping a function atom along `id` is the identity. -/
 @[simp, grind =] theorem map_id (a : FuncAtom L V) : a.map id = a := rfl
+
 /-- Mapping a function atom along `h ∘ g` composes the maps. -/
 theorem map_comp (h : W → X) (g : V → W) (a : FuncAtom L V) :
     a.map (h ∘ g) = (a.map g).map h := rfl
@@ -153,17 +158,20 @@ variable {L : Language.{u, v}} {V : Type w}
 
 /-- Underlying relational configuration of `S : StructureSpace L V`. -/
 @[expose] def relConfig (S : StructureSpace L V) : RelationalConfiguration L V := S.1
+
 /-- Unfolding identity for `StructureSpace.relConfig`. -/
 theorem relConfig_def (S : StructureSpace L V) : S.relConfig = S.1 := rfl
 
 /-- Underlying function-atom evaluation table of `S : StructureSpace L V`. -/
 @[expose] def funTable (S : StructureSpace L V) : FuncAtom L V → V := S.2
+
 /-- Unfolding identity for `StructureSpace.funTable`. -/
 theorem funTable_def (S : StructureSpace L V) : S.funTable = S.2 := rfl
 
 /-- Boolean truth value assigned by `S : StructureSpace L V` to `R : L.Relations n` at `x`. -/
 @[expose] def relEval (S : StructureSpace L V) {n : ℕ} (R : L.Relations n) (x : Fin n → V) : Bool :=
   S.relConfig.eval (RelationalConfiguration.atom R x)
+
 /-- Unfolding identity for `StructureSpace.relEval`. -/
 theorem relEval_def (S : StructureSpace L V) {n : ℕ} (R : L.Relations n) (x : Fin n → V) :
     S.relEval R x = S.relConfig.eval (RelationalConfiguration.atom R x) := rfl
@@ -171,6 +179,7 @@ theorem relEval_def (S : StructureSpace L V) {n : ℕ} (R : L.Relations n) (x : 
 /-- Carrier value assigned by `S : StructureSpace L V` to `f : L.Functions n` at `x`. -/
 @[expose] def funEval (S : StructureSpace L V) {n : ℕ} (f : L.Functions n) (x : Fin n → V) : V :=
   S.funTable (FuncAtom.mkAtom f x)
+
 /-- Unfolding identity for `StructureSpace.funEval`. -/
 theorem funEval_def (S : StructureSpace L V) {n : ℕ} (f : L.Functions n) (x : Fin n → V) :
     S.funEval f x = S.funTable (FuncAtom.mkAtom f x) := rfl
@@ -178,23 +187,29 @@ theorem funEval_def (S : StructureSpace L V) {n : ℕ} (f : L.Functions n) (x : 
 /-- Assemble an element of `StructureSpace L V` from its relational and functional coordinates. -/
 @[expose] def mkSpace (c : RelationalConfiguration L V) (F : FuncAtom L V →
   V) : StructureSpace L V := (c, F)
+
 /-- Unfolding identity for `StructureSpace.mkSpace`. -/
 theorem mkSpace_def (c : RelationalConfiguration L V) (F : FuncAtom L V → V) :
     mkSpace c F = (c, F) := rfl
+
 /-- Relational projection of `mkSpace c F`. -/
 @[simp, grind =] theorem relConfig_mkSpace (c : RelationalConfiguration L V)
     (F : FuncAtom L V → V) : (mkSpace c F).relConfig = c := rfl
+
 /-- Function-table projection of `mkSpace c F`. -/
 @[simp, grind =] theorem funTable_mkSpace (c : RelationalConfiguration L V)
     (F : FuncAtom L V → V) : (mkSpace c F).funTable = F := rfl
+
 /-- Relational evaluation of `mkSpace c F` at `R` and `x`. -/
 @[simp, grind =] theorem relEval_mkSpace (c : RelationalConfiguration L V)
     (F : FuncAtom L V → V) {n : ℕ} (R : L.Relations n) (x : Fin n → V) :
     (mkSpace c F).relEval R x = c.eval (RelationalConfiguration.atom R x) := rfl
+
 /-- Function evaluation of `mkSpace c F` at `f` and `x`. -/
 @[simp, grind =] theorem funEval_mkSpace (c : RelationalConfiguration L V)
     (F : FuncAtom L V → V) {n : ℕ} (f : L.Functions n) (x : Fin n → V) :
     (mkSpace c F).funEval f x = F (FuncAtom.mkAtom f x) := rfl
+
 /-- Reassembling `S.relConfig` and `S.funTable` recovers `S`. -/
 @[simp, grind =] theorem mkSpace_relConfig_funTable (S : StructureSpace L V) :
     mkSpace S.relConfig S.funTable = S := rfl
@@ -244,14 +259,17 @@ vocabularies. -/
 /-- Projection `relConfig` is continuous. -/
 @[fun_prop] theorem continuous_relConfig : Continuous (relConfig (L := L) (V := V)) :=
   continuous_fst
+
 /-- Projection `funTable` is continuous. -/
 @[fun_prop] theorem continuous_funTable : Continuous (funTable (L := L) (V := V)) :=
   continuous_snd
+
 /-- Evaluating `relEval R x` is continuous. -/
 @[fun_prop] theorem continuous_relEval {n : ℕ} (R : L.Relations n) (x : Fin n → V) :
     Continuous (fun S : StructureSpace L V ↦ S.relEval R x) :=
   (RelationalConfiguration.continuous_eval (RelationalConfiguration.atom R x)).comp
     continuous_relConfig
+
 /-- Evaluating `funEval f x` is continuous. -/
 @[fun_prop] theorem continuous_funEval {n : ℕ} (f : L.Functions n) (x : Fin n → V) :
     Continuous (fun S : StructureSpace L V ↦ S.funEval f x) :=
@@ -299,14 +317,17 @@ a Borel space. -/
 /-- Projection `relConfig` is measurable. -/
 @[fun_prop] theorem measurable_relConfig : Measurable (relConfig (L := L) (V := V)) :=
   measurable_fst
+
 /-- Projection `funTable` is measurable. -/
 @[fun_prop] theorem measurable_funTable : Measurable (funTable (L := L) (V := V)) :=
   measurable_snd
+
 /-- Evaluating `relEval R x` is measurable. -/
 @[fun_prop] theorem measurable_relEval {n : ℕ} (R : L.Relations n) (x : Fin n → V) :
     Measurable (fun S : StructureSpace L V ↦ S.relEval R x) :=
   (RelationalConfiguration.measurable_eval (RelationalConfiguration.atom R x)).comp
     measurable_relConfig
+
 /-- Evaluating `funEval f x` is measurable. -/
 @[fun_prop] theorem measurable_funEval {n : ℕ} (f : L.Functions n) (x : Fin n → V) :
     Measurable (fun S : StructureSpace L V ↦ S.funEval f x) :=
@@ -356,6 +377,7 @@ def toStructure (S : StructureSpace L V) : L.Structure V where
 /-- Function interpretation of `S.toStructure` agrees with `S.funEval`. -/
 @[simp] theorem toStructure_funMap (S : StructureSpace L V) {n : ℕ} (f : L.Functions n)
     (x : Fin n → V) : @Structure.funMap L V S.toStructure n f x = S.funEval f x := rfl
+
 /-- Relation interpretation of `S.toStructure` holds iff `S.relEval R x = true`. -/
 @[simp] theorem toStructure_relMap (S : StructureSpace L V) {n : ℕ} (R : L.Relations n)
     (x : Fin n → V) : @Structure.RelMap L V S.toStructure n R x ↔ S.relEval R x = true := Iff.rfl
@@ -370,15 +392,18 @@ theorem ofStructure_def (L : Language.{u, v}) (V : Type w) [L.Structure V] :
     ofStructure L V =
       mkSpace (RelationalConfiguration.ofStructure L V) (fun a ↦ Structure.funMap a.2.1 a.2.2) :=
   rfl
+
 /-- Relational projection of `ofStructure L V` is `RelationalConfiguration.ofStructure L V`. -/
 @[simp, grind =] theorem relConfig_ofStructure [L.Structure V] :
     (ofStructure L V).relConfig = RelationalConfiguration.ofStructure L V := rfl
+
 /-- Relational evaluation of `ofStructure L V` decides `Structure.RelMap R x`. -/
 @[simp, grind =] theorem relEval_ofStructure [L.Structure V] {n : ℕ} (R : L.Relations n)
     (x : Fin n → V) :
     (ofStructure L V).relEval R x =
       @decide (Structure.RelMap R x) (Classical.propDecidable _) := by
   classical simp [ofStructure_def, relEval_def]
+
 /-- Function evaluation of `ofStructure L V` evaluates `Structure.funMap f x`. -/
 @[simp, grind =] theorem funEval_ofStructure [L.Structure V] {n : ℕ} (f : L.Functions n)
     (x : Fin n → V) : (ofStructure L V).funEval f x = Structure.funMap f x := rfl
@@ -406,6 +431,7 @@ noncomputable def equivStructure : StructureSpace L V ≃ L.Structure V where
 /-- Forward application of `StructureSpace.equivStructure` is `toStructure`. -/
 @[simp, grind =] theorem equivStructure_apply (S : StructureSpace L V) :
     equivStructure S = S.toStructure := by rfl
+
 /-- Inverse application of `StructureSpace.equivStructure` is `ofStructure`. -/
 @[simp, grind =] theorem equivStructure_symm_apply (S : L.Structure V) :
     equivStructure.symm S = @ofStructure L V S := by rfl
@@ -434,6 +460,7 @@ def homeomorphRelationalConfiguration [L.IsRelational] [TopologicalSpace V] :
 @[simp, grind =] theorem homeomorphRelationalConfiguration_apply [L.IsRelational]
     [TopologicalSpace V] (S : StructureSpace L V) :
     homeomorphRelationalConfiguration S = S.relConfig := by rfl
+
 /-- Inverse application of `homeomorphRelationalConfiguration` pairs `c` with `isEmptyElim`. -/
 @[simp, grind =] theorem homeomorphRelationalConfiguration_symm_apply [L.IsRelational]
     [TopologicalSpace V] (c : RelationalConfiguration L V) :
@@ -456,6 +483,7 @@ def measurableEquivRelationalConfiguration [L.IsRelational] [MeasurableSpace V] 
 @[simp, grind =] theorem measurableEquivRelationalConfiguration_apply [L.IsRelational]
     [MeasurableSpace V] (S : StructureSpace L V) :
     measurableEquivRelationalConfiguration S = S.relConfig := by rfl
+
 /-- Inverse application of `measurableEquivRelationalConfiguration` pairs `c` with `isEmptyElim`. -/
 @[simp, grind =] theorem measurableEquivRelationalConfiguration_symm_apply [L.IsRelational]
     [MeasurableSpace V] (c : RelationalConfiguration L V) :
@@ -477,17 +505,21 @@ instance instSMulPerm : SMul (Equiv.Perm V) (StructureSpace L V) where
 /-- Unfolding identity for `g • S` on `StructureSpace L V`. -/
 theorem smul_def (g : Equiv.Perm V) (S : StructureSpace L V) :
     g • S = mkSpace (g • S.relConfig) (fun a ↦ g (S.funTable (a.map g.symm))) := rfl
+
 /-- Relational projection of `g • S` is `g • S.relConfig`. -/
 @[simp, grind =] theorem relConfig_smul (g : Equiv.Perm V) (S : StructureSpace L V) :
     (g • S).relConfig = g • S.relConfig := rfl
+
 /-- Evaluating `funTable` of `g • S` conjugates `S.funTable` by `g` and `FuncAtom.map g.symm`. -/
 @[simp, grind =] theorem funTable_smul_apply (g : Equiv.Perm V) (S : StructureSpace L V)
     (a : FuncAtom L V) : (g • S).funTable a = g (S.funTable (a.map g.symm)) := rfl
+
 /-- Relational evaluation of `g • S` reads `S` at `g.symm ∘ x`. -/
 @[simp, grind =] theorem relEval_smul (g : Equiv.Perm V) (S : StructureSpace L V) {n : ℕ}
     (R : L.Relations n) (x : Fin n → V) : (g • S).relEval R x = S.relEval R (g.symm ∘ x) := by
   rw [smul_def, relEval_mkSpace, RelationalConfiguration.eval_perm_smul,
     RelationalConfiguration.Atom.map_atom, relEval_def]
+
 /-- Function evaluation of `g • S` conjugates `S.funEval f` by `g`. -/
 @[simp, grind =] theorem funEval_smul (g : Equiv.Perm V) (S : StructureSpace L V) {n : ℕ}
     (f : L.Functions n) (x : Fin n → V) : (g • S).funEval f x = g (S.funEval f (g.symm ∘ x)) := rfl
@@ -559,31 +591,38 @@ def mapEquiv (e : V ≃ W) : StructureSpace L V ≃ StructureSpace L W where
 theorem mapEquiv_apply (e : V ≃ W) (S : StructureSpace L V) :
     mapEquiv e S =
       mkSpace (S.relConfig.restrict e.symm) (fun a ↦ e (S.funTable (a.map e.symm))) := by rfl
+
 /-- Relational evaluation of `mapEquiv e S` reads `S` at `e.symm ∘ y`. -/
 @[simp, grind =] theorem relEval_mapEquiv (e : V ≃ W) (S : StructureSpace L V) {n : ℕ}
     (R : L.Relations n) (y : Fin n → W) :
     (mapEquiv e S).relEval R y = S.relEval R (e.symm ∘ y) := by
   rw [mapEquiv_apply, relEval_mkSpace, RelationalConfiguration.eval_restrict,
     RelationalConfiguration.Atom.map_atom, relEval_def]
+
 /-- Function evaluation of `mapEquiv e S` conjugates `S.funEval f` by `e`. -/
 @[simp, grind =] theorem funEval_mapEquiv (e : V ≃ W) (S : StructureSpace L V) {n : ℕ}
     (f : L.Functions n) (y : Fin n → W) :
     (mapEquiv e S).funEval f y = e (S.funEval f (e.symm ∘ y)) := by rfl
+
 /-- Inverse of `mapEquiv e` is `mapEquiv e.symm`. -/
 @[simp, grind =] theorem mapEquiv_symm (e : V ≃ W) :
     (mapEquiv (L := L) e).symm = mapEquiv e.symm := by rfl
+
 /-- Transport along `_root_.Equiv.refl V` is the identity equivalence. -/
 @[simp, grind =] theorem mapEquiv_refl :
     mapEquiv (L := L) (_root_.Equiv.refl V) = _root_.Equiv.refl (StructureSpace L V) := by
   ext S n s x <;> simp
+
 /-- Transport along `e₁.trans e₂` is the composite of transports. -/
 theorem mapEquiv_trans (e₁ : V ≃ W) (e₂ : W ≃ X) :
     mapEquiv (L := L) (e₁.trans e₂) = (mapEquiv e₁).trans (mapEquiv e₂) := by
   ext S n s z <;> simp [Function.comp_def]
+
 /-- `mapEquiv e` intertwines `g • S` with `e.permCongr g • mapEquiv e S`. -/
 @[simp, grind =] theorem mapEquiv_smul (e : V ≃ W) (g : Equiv.Perm V) (S : StructureSpace L V) :
     mapEquiv e (g • S) = e.permCongr g • mapEquiv e S := by
   ext n s y <;> simp [Equiv.permCongr_def, Function.comp_def]
+
 /-- Decoding `mapEquiv e S` gives `Equiv.inducedStructure e` on `S.toStructure`. -/
 @[simp] theorem toStructure_mapEquiv (e : V ≃ W) (S : StructureSpace L V) :
     (mapEquiv e S).toStructure = @Equiv.inducedStructure L V W S.toStructure e :=
@@ -608,6 +647,7 @@ def mapHomeomorph [TopologicalSpace V] [TopologicalSpace W]
 @[simp, grind =] theorem coe_mapHomeomorph [TopologicalSpace V] [TopologicalSpace W]
     [DiscreteTopology V] [DiscreteTopology W] (e : V ≃ W) :
     ⇑(mapHomeomorph (L := L) e) = mapEquiv e := by rfl
+
 /-- Inverse of `mapHomeomorph e` is `mapHomeomorph e.symm`. -/
 @[simp, grind =] theorem mapHomeomorph_symm [TopologicalSpace V] [TopologicalSpace W]
     [DiscreteTopology V] [DiscreteTopology W] (e : V ≃ W) :
@@ -632,6 +672,7 @@ def mapMeasurableEquiv [MeasurableSpace V] [MeasurableSpace W]
 @[simp, grind =] theorem coe_mapMeasurableEquiv [MeasurableSpace V] [MeasurableSpace W]
     [DiscreteMeasurableSpace V] [DiscreteMeasurableSpace W] (e : V ≃ W) :
     ⇑(mapMeasurableEquiv (L := L) e) = mapEquiv e := by rfl
+
 /-- Inverse of `mapMeasurableEquiv e` is `mapMeasurableEquiv e.symm`. -/
 @[simp, grind =] theorem mapMeasurableEquiv_symm [MeasurableSpace V] [MeasurableSpace W]
     [DiscreteMeasurableSpace V] [DiscreteMeasurableSpace W] (e : V ≃ W) :
@@ -692,30 +733,37 @@ theorem isoSetoid_eq_orbitRel :
 /-- Isomorphism class of `S : StructureSpace L V` inside `StructureSpace L V`. -/
 @[expose] def isoClass (S : StructureSpace L V) : Set (StructureSpace L V) :=
   {T | Nonempty (@Language.Equiv L V V T.toStructure S.toStructure)}
+
 /-- Unfolding identity for `StructureSpace.isoClass`. -/
 theorem isoClass_def (S : StructureSpace L V) :
     S.isoClass = {T | Nonempty (@Language.Equiv L V V T.toStructure S.toStructure)} := rfl
+
 /-- Membership in `S.isoClass` holds iff `T.toStructure` and `S.toStructure` are isomorphic. -/
 @[simp, grind =] theorem mem_isoClass_iff {S T : StructureSpace L V} :
     T ∈ S.isoClass ↔ Nonempty (@Language.Equiv L V V T.toStructure S.toStructure) := Iff.rfl
+
 /-- `S.isoClass` coincides with the `Equiv.Perm V`-orbit of `S`. -/
 theorem isoClass_eq_orbit (S : StructureSpace L V) :
     S.isoClass = MulAction.orbit (Equiv.Perm V) S := by
   ext T; rw [mem_isoClass_iff, ← isoSetoid_apply, ← (isoSetoid L V).comm',
     isoSetoid_iff_exists_perm_smul_eq, MulAction.mem_orbit_iff]
+
 /-- Every structure `S` belongs to its own isomorphism class `S.isoClass`. -/
 theorem self_mem_isoClass (S : StructureSpace L V) : S ∈ S.isoClass :=
   ⟨@Language.Equiv.refl L V S.toStructure⟩
+
 /-- Membership in `S.isoClass` is invariant under `Equiv.Perm V`. -/
 @[grind =] theorem smul_mem_isoClass_iff (g : Equiv.Perm V) {S T : StructureSpace L V} :
     g • T ∈ S.isoClass ↔ T ∈ S.isoClass := by
   rw [isoClass_eq_orbit]
   exact ⟨fun h ↦ by simpa using MulAction.mem_orbit_of_mem_orbit g⁻¹ h,
     MulAction.mem_orbit_of_mem_orbit g⟩
+
 /-- Relabelling `S` by `g : Equiv.Perm V` preserves its isomorphism class. -/
 @[simp, grind =] theorem smul_isoClass (g : Equiv.Perm V) (S : StructureSpace L V) :
     (g • S).isoClass = S.isoClass := by
   rw [isoClass_eq_orbit, isoClass_eq_orbit, MulAction.orbit_smul]
+
 /-- Two points in `StructureSpace L V` have equal isomorphism classes iff isomorphic. -/
 theorem isoClass_eq_isoClass_iff {S T : StructureSpace L V} :
     S.isoClass = T.isoClass ↔ isoSetoid L V S T := by
@@ -735,14 +783,17 @@ variable {L : Language.{u, v}} {L' : Language.{u', v'}} {L'' : Language.{u'', v'
   : StructureSpace L V :=
   StructureSpace.mkSpace (φ.reductConfiguration S.relConfig)
     (fun a ↦ S.funTable ⟨a.1, φ.onFunction a.2.1, a.2.2⟩)
+
 /-- Unfolding identity for `LHom.reductStructureSpace`. -/
 theorem LHom.reductStructureSpace_def (φ : L →ᴸ L') (S : StructureSpace L' V) :
     LHom.reductStructureSpace φ S = StructureSpace.mkSpace (φ.reductConfiguration S.relConfig)
       (fun a ↦ S.funTable ⟨a.1, φ.onFunction a.2.1, a.2.2⟩) := rfl
+
 /-- Relational projection of `LHom.reductStructureSpace φ S`. -/
 @[simp, grind =] theorem LHom.relConfig_reductStructureSpace (φ : L →ᴸ L')
     (S : StructureSpace L' V) :
     (LHom.reductStructureSpace φ S).relConfig = φ.reductConfiguration S.relConfig := rfl
+
 /-- Relational evaluation of `LHom.reductStructureSpace φ S` reads `φ.onRelation R`. -/
 @[simp, grind =] theorem LHom.relEval_reductStructureSpace (φ : L →ᴸ L')
     (S : StructureSpace L' V) {n : ℕ} (R : L.Relations n) (x : Fin n → V) :
@@ -750,13 +801,16 @@ theorem LHom.reductStructureSpace_def (φ : L →ᴸ L') (S : StructureSpace L' 
   rw [reductStructureSpace_def, StructureSpace.relEval_mkSpace,
     _root_.FirstOrder.Language.LHom.eval_reductConfiguration,
     _root_.FirstOrder.Language.LHom.onAtom_atom, StructureSpace.relEval_def]
+
 /-- Function evaluation of `LHom.reductStructureSpace φ S` reads `φ.onFunction f`. -/
 @[simp, grind =] theorem LHom.funEval_reductStructureSpace (φ : L →ᴸ L')
     (S : StructureSpace L' V) {n : ℕ} (f : L.Functions n) (x : Fin n → V) :
     (LHom.reductStructureSpace φ S).funEval f x = S.funEval (φ.onFunction f) x := rfl
+
 /-- Reduct along `LHom.id L` is the identity. -/
 @[simp, grind =] theorem LHom.id_reductStructureSpace (S : StructureSpace L V) :
     LHom.reductStructureSpace (_root_.FirstOrder.Language.LHom.id L) S = S := by ext n s x <;> simp
+
 /-- Reduct along a composite language map is the reverse composite of reducts. -/
 theorem LHom.comp_reductStructureSpace (ψ : L' →ᴸ L'') (φ : L →ᴸ L') (S : StructureSpace L'' V) :
     LHom.reductStructureSpace (ψ.comp φ) S =
@@ -1235,6 +1289,7 @@ theorem not_isRelational_unaryFuncLanguage : ¬ unaryFuncLanguage.IsRelational :
 def unaryIdSpace : StructureSpace unaryFuncLanguage ℕ :=
   StructureSpace.mkSpace (RelationalConfiguration.mk fun a ↦ Empty.elim a.2.1)
     fun a ↦ match a with | ⟨1, (), x⟩ => x 0
+
 /-- Evaluating `unaryFuncSym` in `unaryIdSpace` at `x` returns `x 0`. -/
 @[simp, grind =] theorem funEval_unaryIdSpace (x : Fin 1 → ℕ) :
     unaryIdSpace.funEval unaryFuncSym x = x 0 := by rfl
@@ -1243,6 +1298,7 @@ def unaryIdSpace : StructureSpace unaryFuncLanguage ℕ :=
 def unarySuccSpace : StructureSpace unaryFuncLanguage ℕ :=
   StructureSpace.mkSpace (RelationalConfiguration.mk fun a ↦ Empty.elim a.2.1)
     fun a ↦ match a with | ⟨1, (), x⟩ => x 0 + 1
+
 /-- Evaluating `unaryFuncSym` in `unarySuccSpace` at `x` returns `x 0 + 1`. -/
 @[simp, grind =] theorem funEval_unarySuccSpace (x : Fin 1 → ℕ) :
     unarySuccSpace.funEval unaryFuncSym x = x 0 + 1 := by rfl

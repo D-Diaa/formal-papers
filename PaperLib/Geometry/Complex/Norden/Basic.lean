@@ -93,8 +93,11 @@ namespace IsNordenMetric
 variable {J} {g : LinearMap.BilinForm ℝ V}
 
 theorem isSymm (hg : J.IsNordenMetric g) : g.IsSymm := hg.1
+
 theorem nondegenerate (hg : J.IsNordenMetric g) : g.Nondegenerate := hg.2.1
+
 theorem apply_J_J (hg : J.IsNordenMetric g) (u v : V) : g (J u) (J v) = -g u v := hg.2.2 u v
+
 theorem apply_comm (hg : J.IsNordenMetric g) (u v : V) : g u v = g v u := hg.isSymm.eq u v
 
 /-- **Self-adjointness of `J`** with respect to a Norden metric `g`: `g(J u, v) = g(u, J v)`. -/

@@ -54,32 +54,45 @@ section PlanarLatticeDist
 /-- The standard bilinear pairing $\langle m, n \rangle = m_0 n_0 + m_1 n_1$ between
 $M = \mathbb{Z}^2$ and $N = \mathbb{Z}^2$. -/
 def planarDot (m n : Fin 2 → ℤ) : ℤ := m 0 * n 0 + m 1 * n 1
+
 theorem planarDot_def (m n : Fin 2 → ℤ) : planarDot m n = m 0 * n 0 + m 1 * n 1 := (rfl)
+
 @[simp, grind =] theorem planarDot_vecCons (a b c d : ℤ) :
     planarDot ![a, b] ![c, d] = a * c + b * d := (rfl)
+
 @[grind =] theorem planarDot_comm (m n : Fin 2 → ℤ) : planarDot m n = planarDot n m := by
   rw [planarDot_def, planarDot_def]; ring
+
 @[simp] theorem planarDot_zero_left (n : Fin 2 → ℤ) : planarDot 0 n = 0 := by simp [planarDot_def]
+
 @[simp] theorem planarDot_zero_right (m : Fin 2 → ℤ) : planarDot m 0 = 0 := by simp [planarDot_def]
+
 @[simp] theorem planarDot_add_left (m₁ m₂ n : Fin 2 → ℤ) :
     planarDot (m₁ + m₂) n = planarDot m₁ n + planarDot m₂ n := by
   simp only [planarDot_def, Pi.add_apply]; ring
+
 @[simp] theorem planarDot_add_right (m n₁ n₂ : Fin 2 → ℤ) :
     planarDot m (n₁ + n₂) = planarDot m n₁ + planarDot m n₂ := by
   simp only [planarDot_def, Pi.add_apply]; ring
+
 @[simp] theorem planarDot_sub_left (m₁ m₂ n : Fin 2 → ℤ) :
     planarDot (m₁ - m₂) n = planarDot m₁ n - planarDot m₂ n := by
   simp only [planarDot_def, Pi.sub_apply]; ring
+
 @[simp] theorem planarDot_sub_right (m n₁ n₂ : Fin 2 → ℤ) :
     planarDot m (n₁ - n₂) = planarDot m n₁ - planarDot m n₂ := by
   simp only [planarDot_def, Pi.sub_apply]; ring
+
 @[simp] theorem planarDot_neg_left (m n : Fin 2 → ℤ) : planarDot (-m) n = -planarDot m n := by
   simp only [planarDot_def, Pi.neg_apply]; ring
+
 @[simp] theorem planarDot_neg_right (m n : Fin 2 → ℤ) : planarDot m (-n) = -planarDot m n := by
   simp only [planarDot_def, Pi.neg_apply]; ring
+
 theorem planarDot_smul_left (c : ℤ) (m n : Fin 2 → ℤ) :
     planarDot (c • m) n = c * planarDot m n := by
   simp only [planarDot_def, Pi.smul_apply, smul_eq_mul]; ring
+
 theorem planarDot_smul_right (c : ℤ) (m n : Fin 2 → ℤ) :
     planarDot m (c • n) = c * planarDot m n := by
   simp only [planarDot_def, Pi.smul_apply, smul_eq_mul]; ring
@@ -87,31 +100,43 @@ theorem planarDot_smul_right (c : ℤ) (m n : Fin 2 → ℤ) :
 /-- The quarter-turn rotation $n^\perp = (-n_1, n_0)$ on $\mathbb{Z}^2$, satisfying
 $\langle n^\perp, n \rangle = 0$ and $\langle n^\perp, v \rangle = \det(n, v)$. -/
 def planarPerp (n : Fin 2 → ℤ) : Fin 2 → ℤ := ![-n 1, n 0]
+
 theorem planarPerp_def (n : Fin 2 → ℤ) : planarPerp n = ![-n 1, n 0] := (rfl)
+
 @[simp, grind =] theorem planarPerp_zero_coord (n : Fin 2 → ℤ) : planarPerp n 0 = -n 1 := (rfl)
+
 @[simp, grind =] theorem planarPerp_one_coord (n : Fin 2 → ℤ) : planarPerp n 1 = n 0 := (rfl)
+
 @[simp] theorem planarPerp_zero : planarPerp 0 = 0 := by ext i; fin_cases i <;> simp
+
 @[simp] theorem planarPerp_add (u v : Fin 2 → ℤ) :
     planarPerp (u + v) = planarPerp u + planarPerp v := by
   ext i; fin_cases i <;> simp [planarPerp_def]; ring
+
 @[simp] theorem planarPerp_sub (u v : Fin 2 → ℤ) :
     planarPerp (u - v) = planarPerp u - planarPerp v := by
   ext i; fin_cases i <;> simp [planarPerp_def]; ring
+
 @[simp] theorem planarPerp_neg (u : Fin 2 → ℤ) : planarPerp (-u) = -planarPerp u := by
   ext i; fin_cases i <;> simp [planarPerp_def]
+
 theorem planarPerp_smul (c : ℤ) (u : Fin 2 → ℤ) : planarPerp (c • u) = c • planarPerp u := by
   ext i; fin_cases i <;> simp [planarPerp_def]
+
 /-- `planarPerp` is injective on `Fin 2 → ℤ`. -/
 theorem planarPerp_injective : Function.Injective planarPerp := by
   intro u v h; ext i; fin_cases i
   · exact congrFun h 1
   · have h0 := congrFun h 0; simp only [planarPerp_zero_coord] at h0; change u 1 = v 1; omega
+
 @[simp] theorem planarDot_planarPerp_self (n : Fin 2 → ℤ) : planarDot (planarPerp n) n = 0 := by
   simp only [planarDot_def, planarPerp_zero_coord, planarPerp_one_coord]; ring
+
 /-- Relating `finTwoDet` and `planarDot` via `planarPerp`: `⟨u^\perp, v⟩ = det(u, v)`. -/
 theorem planarDot_planarPerp_left (u v : Fin 2 → ℤ) :
     planarDot (planarPerp u) v = finTwoDet u v := by
   simp only [planarDot_def, planarPerp_zero_coord, planarPerp_one_coord, finTwoDet_apply]; ring
+
 /-- Dual form: `det(u, v) = ⟨u^\perp, v⟩`. -/
 theorem finTwoDet_eq_planarDot_planarPerp (u v : Fin 2 → ℤ) :
     finTwoDet u v = planarDot (planarPerp u) v := (planarDot_planarPerp_left u v).symm
@@ -161,24 +186,30 @@ theorem isPrimitive_iff_gcd_eq_one (v : Fin 2 → ℤ) : IsPrimitive v ↔ Int.g
 points $m, m' \in \mathbb{Z}^2$, equal to $0$ when $m = m'$ and one more than the number of
 interior lattice points on the segment $[m, m']$ otherwise. -/
 def latticeSegmentDist (m m' : Fin 2 → ℤ) : ℕ := Int.gcd (m' 0 - m 0) (m' 1 - m 1)
+
 theorem latticeSegmentDist_def (m m' : Fin 2 → ℤ) :
     latticeSegmentDist m m' = Int.gcd (m' 0 - m 0) (m' 1 - m 1) := (rfl)
+
 @[simp] theorem latticeSegmentDist_self (m : Fin 2 → ℤ) : latticeSegmentDist m m = 0 := by
   simp [latticeSegmentDist_def]
+
 @[simp, grind =] theorem latticeSegmentDist_eq_zero_iff {m m' : Fin 2 → ℤ} :
     latticeSegmentDist m m' = 0 ↔ m = m' := by
   rw [latticeSegmentDist_def, Int.gcd_eq_zero_iff]; constructor
   · rintro ⟨h0, h1⟩; ext i; fin_cases i <;> [change m 0 = m' 0; change m 1 = m' 1] <;> omega
   · rintro rfl; simp
+
 /-- `latticeSegmentDist` is symmetric in its two endpoints. -/
 theorem latticeSegmentDist_symm (m m' : Fin 2 → ℤ) :
     latticeSegmentDist m m' = latticeSegmentDist m' m := by
   rw [latticeSegmentDist_def, latticeSegmentDist_def, Int.gcd, Int.gcd,
     ← Int.natAbs_neg (m' 0 - m 0), ← Int.natAbs_neg (m' 1 - m 1), neg_sub, neg_sub]
+
 /-- `latticeSegmentDist` is invariant under simultaneous lattice translation. -/
 @[simp] theorem latticeSegmentDist_add_right (m m' t : Fin 2 → ℤ) :
     latticeSegmentDist (m + t) (m' + t) = latticeSegmentDist m m' := by
   simp only [latticeSegmentDist_def, Pi.add_apply, add_sub_add_right_eq_sub]
+
 /-- Bridge to Layer 3 Pick's theorem segment count (`Polygon.ncard_latticePoints_segment`):
 `latticeSegmentDist m m'` equals one less than the number of lattice points on the closed segment
 between `m` and `m'`. -/
@@ -230,6 +261,7 @@ theorem latticeSegmentDist_zsmul_of_isPrimitive {a v : Fin 2 → ℤ} (hv : IsPr
   have hgcd : Int.gcd (v 0) (v 1) = 1 := (isPrimitive_iff_gcd_eq_one v).mp hv
   rw [latticeSegmentDist_def]; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul,
     add_sub_cancel_left]; rw [Int.gcd_mul_left, Int.natAbs_natCast, hgcd, mul_one]
+
 /-- If `m' - m = (k : ℤ) • v` with `v` primitive, then `latticeSegmentDist m m' = k`. -/
 theorem latticeSegmentDist_eq_of_sub_eq_zsmul {m m' v : Fin 2 → ℤ} {k : ℕ}
     (hv : IsPrimitive v) (hsub : m' - m = (k : ℤ) • v) : latticeSegmentDist m m' = k := by
@@ -244,19 +276,24 @@ section LaurentAndNewton
 $F \in R[M] = \mathrm{AddMonoidAlgebra}\; R\; (\mathrm{Fin}\; 2 \to \mathbb{Z})$. -/
 def laurentSupport {R : Type*} [Semiring R] (F : AddMonoidAlgebra R (Fin 2 → ℤ)) :
     Finset (Fin 2 → ℤ) := F.coeff.support
+
 theorem laurentSupport_def {R : Type*} [Semiring R] (F : AddMonoidAlgebra R (Fin 2 → ℤ)) :
     laurentSupport F = F.coeff.support := (rfl)
+
 @[simp, grind =] theorem mem_laurentSupport_iff {R : Type*} [Semiring R]
     (F : AddMonoidAlgebra R (Fin 2 → ℤ)) (m : Fin 2 → ℤ) : m ∈ laurentSupport F ↔ F.coeff m ≠ 0 :=
   Finsupp.mem_support_iff
+
 /-- Multiplication of a Laurent polynomial $F \in R[M]$ by the character unit $\chi^t$
 ($t \in \mathbb{Z}^2$). -/
 noncomputable def laurentMonomialShift {R : Type*} [Semiring R] (t : Fin 2 → ℤ)
     (F : AddMonoidAlgebra R (Fin 2 → ℤ)) : AddMonoidAlgebra R (Fin 2 → ℤ) :=
   AddMonoidAlgebra.single t (1 : R) * F
+
 theorem laurentMonomialShift_def {R : Type*} [Semiring R] (t : Fin 2 → ℤ)
     (F : AddMonoidAlgebra R (Fin 2 → ℤ)) :
     laurentMonomialShift t F = AddMonoidAlgebra.single t (1 : R) * F := (rfl)
+
 @[simp] theorem laurentMonomialShift_apply {R : Type*} [Semiring R] (t : Fin 2 → ℤ)
     (F : AddMonoidAlgebra R (Fin 2 → ℤ)) (m : Fin 2 → ℤ) :
     (laurentMonomialShift t F).coeff m = F.coeff (m - t) := by
@@ -264,6 +301,7 @@ theorem laurentMonomialShift_def {R : Type*} [Semiring R] (t : Fin 2 → ℤ)
   rw [laurentMonomialShift_def, AddMonoidAlgebra.coeff_single_mul_eq_mul_coeff (m - t) (fun m' _ ↦
     ⟨fun h ↦ by rw [← h, add_sub_cancel_left], fun h ↦ by subst h; exact add_sub_cancel t m⟩),
     one_mul]
+
 /-- Multiplying a Laurent polynomial $F$ by $\chi^t$ translates its support $\mathcal{P}(F)^+$ by
 $t$. -/
 theorem laurentSupport_laurentMonomialShift {R : Type*} [Semiring R] (t : Fin 2 → ℤ)
@@ -272,16 +310,21 @@ theorem laurentSupport_laurentMonomialShift {R : Type*} [Semiring R] (t : Fin 2 
   classical ext m; simp only [mem_laurentSupport_iff, laurentMonomialShift_apply, Finset.mem_image]
   exact ⟨fun hm ↦ ⟨m - t, hm, sub_add_cancel m t⟩,
     fun ⟨a, ha, h⟩ ↦ by subst h; simpa only [add_sub_cancel_right] using ha⟩
+
 /-- The Newton polygon $\mathcal{P}(S) = \mathrm{conv}(i_2(S)) \subseteq \mathbb{R}^2$ of a finite
 lattice support $S \subset \mathbb{Z}^2$. -/
 def newtonPolygonHull (S : Finset (Fin 2 → ℤ)) : Set (Fin 2 → ℝ) :=
   convexHull ℝ ((intCastVec (d := 2)) '' (S : Set (Fin 2 → ℤ)))
+
 theorem newtonPolygonHull_def (S : Finset (Fin 2 → ℤ)) :
     newtonPolygonHull S = convexHull ℝ ((intCastVec (d := 2)) '' (S : Set (Fin 2 → ℤ))) := (rfl)
+
 theorem subset_newtonPolygonHull (S : Finset (Fin 2 → ℤ)) :
     (intCastVec (d := 2)) '' (S : Set (Fin 2 → ℤ)) ⊆ newtonPolygonHull S := subset_convexHull ℝ _
+
 theorem convex_newtonPolygonHull (S : Finset (Fin 2 → ℤ)) : Convex ℝ (newtonPolygonHull S) :=
   convex_convexHull ℝ _
+
 /-- Translating a finite support $S \subset \mathbb{Z}^2$ by $t \in \mathbb{Z}^2$ translates its
 Newton polygon by `intCastVec t`. -/
 theorem newtonPolygonHull_translate (S : Finset (Fin 2 → ℤ)) (t : Fin 2 → ℤ) :
@@ -294,6 +337,7 @@ theorem newtonPolygonHull_translate (S : Finset (Fin 2 → ℤ)) (t : Fin 2 → 
     exact Set.image_congr fun m _ ↦ by simp [map_add, add_comm]
   rw [himg, ← (AffineEquiv.constVAdd ℝ (Fin 2 → ℝ) (intCastVec t)).toAffineMap.image_convexHull]
   rfl
+
 /-- Well-definedness of the Newton polygon $\mathcal{P}(F)$ up to translation under multiplication
 by a unit $\chi^t$. -/
 theorem newtonPolygonHull_laurentMonomialShift {R : Type*} [Semiring R] (t : Fin 2 → ℤ)
@@ -310,19 +354,23 @@ section SupportingLinesAndVertices
 $\mathrm{ev}_n$ over a nonempty finite lattice support $S \subset \mathbb{Z}^2$. -/
 def toricSupportMin (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (n : Fin 2 → ℤ) : ℤ :=
   (S.image (fun m ↦ planarDot m n)).min' (hS.image _)
+
 theorem toricSupportMin_def (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (n : Fin 2 → ℤ) :
     toricSupportMin S hS n = (S.image (fun m ↦ planarDot m n)).min' (hS.image _) := (rfl)
+
 /-- Every point $m \in S$ satisfies
 $\mathrm{toricSupportMin}(S, hS, n) \le \langle m, n \rangle$. -/
 theorem toricSupportMin_le (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (n : Fin 2 → ℤ)
     {m : Fin 2 → ℤ} (hm : m ∈ S) : toricSupportMin S hS n ≤ planarDot m n :=
   Finset.min'_le _ _ (Finset.mem_image_of_mem _ hm)
+
 /-- The minimum `toricSupportMin S hS n` is attained at some support point $m \in S$. -/
 theorem exists_mem_planarDot_eq_toricSupportMin (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty)
     (n : Fin 2 → ℤ) : ∃ m ∈ S, planarDot m n = toricSupportMin S hS n := by
   rcases Finset.mem_image.mp
     (Finset.min'_mem (S.image (fun m ↦ planarDot m n)) (hS.image _)) with ⟨m, hm, hval⟩
   exact ⟨m, hm, hval⟩
+
 /-- Characterization of `toricSupportMin S hS n = c`: `c` is a lower bound on `S` and attained on
 `S`. -/
 theorem toricSupportMin_eq_iff (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (n : Fin 2 → ℤ) (c : ℤ) :
@@ -332,6 +380,7 @@ theorem toricSupportMin_eq_iff (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (n
     exists_mem_planarDot_eq_toricSupportMin S hS n⟩, fun ⟨hle, m, hm, h⟩ ↦ h ▸ le_antisymm
     (toricSupportMin_le S hS n hm) ?_⟩
   obtain ⟨m', hm', hm'eq⟩ := exists_mem_planarDot_eq_toricSupportMin S hS n; linarith [hle m' hm']
+
 /-- Translation covariance of `toricSupportMin`. -/
 theorem toricSupportMin_translate (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (t n : Fin 2 → ℤ) :
     toricSupportMin (S.image (· + t)) (hS.image _) n =
@@ -349,16 +398,20 @@ theorem toricSupportMin_translate (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty)
 \min_{p \in S} \langle p, n \rangle \}$ associated to a ray $n$ and nonempty support $S$. -/
 def supportingLineSet (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (n : Fin 2 → ℤ) :
     Set (Fin 2 → ℤ) := {m : Fin 2 → ℤ | planarDot m n = toricSupportMin S hS n}
+
 @[simp, grind =] theorem mem_supportingLineSet_iff (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty)
     (n m : Fin 2 → ℤ) :
     m ∈ supportingLineSet S hS n ↔ planarDot m n = toricSupportMin S hS n := Iff.rfl
+
 /-- The finite set $\ell_n \cap S$ of support points lying on the supporting line $\ell_n$. -/
 def supportingLineSupport (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (n : Fin 2 → ℤ) :
     Finset (Fin 2 → ℤ) := S.filter (fun m ↦ planarDot m n = toricSupportMin S hS n)
+
 @[simp, grind =] theorem mem_supportingLineSupport_iff (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty)
     (n m : Fin 2 → ℤ) :
     m ∈ supportingLineSupport S hS n ↔ m ∈ S ∧ planarDot m n = toricSupportMin S hS n :=
   Finset.mem_filter
+
 theorem supportingLineSupport_nonempty (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty)
     (n : Fin 2 → ℤ) : (supportingLineSupport S hS n).Nonempty := by
   obtain ⟨m, hm, hval⟩ := exists_mem_planarDot_eq_toricSupportMin S hS n
@@ -368,8 +421,10 @@ theorem supportingLineSupport_nonempty (S : Finset (Fin 2 → ℤ)) (hS : S.None
 `⟨μ, n₁⟩ = c₁` and `⟨μ, n₂⟩ = c₂` whenever `finTwoDet n₁ n₂ = 1`. -/
 def supportingLineInter (n₁ n₂ : Fin 2 → ℤ) (c₁ c₂ : ℤ) : Fin 2 → ℤ :=
   c₂ • planarPerp n₁ - c₁ • planarPerp n₂
+
 theorem supportingLineInter_def (n₁ n₂ : Fin 2 → ℤ) (c₁ c₂ : ℤ) :
     supportingLineInter n₁ n₂ c₁ c₂ = c₂ • planarPerp n₁ - c₁ • planarPerp n₂ := (rfl)
+
 /-- Cramer identity: `det(n₁, n₂) • m = supportingLineInter n₁ n₂ ⟨m, n₁⟩ ⟨m, n₂⟩`. -/
 theorem finTwoDet_smul_eq_supportingLineInter (n₁ n₂ m : Fin 2 → ℤ) :
     finTwoDet n₁ n₂ • m = supportingLineInter n₁ n₂ (planarDot m n₁) (planarDot m n₂) := by
@@ -380,10 +435,12 @@ theorem finTwoDet_smul_eq_supportingLineInter (n₁ n₂ m : Fin 2 → ℤ) :
   · change finTwoDet n₁ n₂ * m 1 = planarDot m n₂ * planarPerp n₁ 1 -
       planarDot m n₁ * planarPerp n₂ 1
     simp only [planarPerp_one_coord, planarDot_def, finTwoDet_apply]; ring
+
 theorem planarDot_supportingLineInter_left {n₁ n₂ : Fin 2 → ℤ} (h : finTwoDet n₁ n₂ = 1)
     (c₁ c₂ : ℤ) : planarDot (supportingLineInter n₁ n₂ c₁ c₂) n₁ = c₁ := by
   rw [supportingLineInter_def, planarDot_sub_left, planarDot_smul_left, planarDot_smul_left,
     planarDot_planarPerp_self, planarDot_planarPerp_left, finTwoDet_swap n₁ n₂, h]; ring
+
 theorem planarDot_supportingLineInter_right {n₁ n₂ : Fin 2 → ℤ} (h : finTwoDet n₁ n₂ = 1)
     (c₁ c₂ : ℤ) : planarDot (supportingLineInter n₁ n₂ c₁ c₂) n₂ = c₂ := by
   rw [supportingLineInter_def, planarDot_sub_left, planarDot_smul_left, planarDot_smul_left,
@@ -393,17 +450,21 @@ theorem planarDot_supportingLineInter_right {n₁ n₂ : Fin 2 → ℤ} (h : fin
 for consecutive rays $n_1, n_2$ of a smooth planar fan and nonempty support $S$. -/
 def circumscribingVertex (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (n₁ n₂ : Fin 2 → ℤ) :
     Fin 2 → ℤ := supportingLineInter n₁ n₂ (toricSupportMin S hS n₁) (toricSupportMin S hS n₂)
+
 theorem circumscribingVertex_def (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty) (n₁ n₂ : Fin 2 → ℤ) :
     circumscribingVertex S hS n₁ n₂ =
       supportingLineInter n₁ n₂ (toricSupportMin S hS n₁) (toricSupportMin S hS n₂) := (rfl)
+
 theorem planarDot_circumscribingVertex_left {S : Finset (Fin 2 → ℤ)} {hS : S.Nonempty}
     {n₁ n₂ : Fin 2 → ℤ} (h : finTwoDet n₁ n₂ = 1) :
     planarDot (circumscribingVertex S hS n₁ n₂) n₁ = toricSupportMin S hS n₁ :=
   planarDot_supportingLineInter_left h _ _
+
 theorem planarDot_circumscribingVertex_right {S : Finset (Fin 2 → ℤ)} {hS : S.Nonempty}
     {n₁ n₂ : Fin 2 → ℤ} (h : finTwoDet n₁ n₂ = 1) :
     planarDot (circumscribingVertex S hS n₁ n₂) n₂ = toricSupportMin S hS n₂ :=
   planarDot_supportingLineInter_right h _ _
+
 /-- For a smooth two-ray cone (`finTwoDet n₁ n₂ = 1`), `circumscribingVertex S hS n₁ n₂` is the
 unique lattice point in $\ell_{n_1} \cap \ell_{n_2}$. -/
 theorem circumscribingVertex_unique {S : Finset (Fin 2 → ℤ)} {hS : S.Nonempty}
@@ -425,6 +486,7 @@ theorem sub_circumscribingVertex_right_eq_zsmul_planarPerp {S : Finset (Fin 2 �
   rw [h, one_smul, (mem_supportingLineSet_iff S hS n₁ m).mp hm] at hid
   conv_lhs => rw [hid]
   rw [circumscribingVertex_def, supportingLineInter_def, supportingLineInter_def, sub_smul]; abel
+
 /-- Decomposition along $\ell_{n_1}$ relative to $\mu(n_0, n_1)$:
 $\mu(n_0, n_1) - m = (\langle m, n_0 \rangle - c_0) \cdot n_1^\perp$. -/
 theorem circumscribingVertex_left_sub_eq_zsmul_planarPerp {S : Finset (Fin 2 → ℤ)}
@@ -444,6 +506,7 @@ private lemma isPrimitive_of_finTwoDet_eq_one_left {u v : Fin 2 → ℤ} (h : fi
                          map_smul' := fun c x ↦ by
                            simp only [finTwoDet_apply, Pi.smul_apply, smul_eq_mul,
                              RingHom.id_apply]; ring }, h⟩
+
 private lemma isPrimitive_of_finTwoDet_eq_one_right {u v : Fin 2 → ℤ} (h : finTwoDet u v = 1) :
     IsPrimitive v :=
   isPrimitive_def.mpr ⟨{ toFun := fun x ↦ finTwoDet u x
@@ -485,25 +548,30 @@ noncomputable def edgeExtremeMinus (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty
     (n₁ n₂ : Fin 2 → ℤ) : Fin 2 → ℤ :=
   (Finset.exists_max_image (supportingLineSupport S hS n₁) (fun m ↦ planarDot m n₂)
     (supportingLineSupport_nonempty S hS n₁)).choose
+
 /-- The extreme support point $\nu_i^+ \in \ell_{n_i} \cap S$ closest to $\mu_i$
 (equivalently, minimizing $\langle m, n_{i+1} \rangle$ among $m \in \ell_{n_i} \cap S$). -/
 noncomputable def edgeExtremePlus (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty)
     (n₁ n₂ : Fin 2 → ℤ) : Fin 2 → ℤ :=
   (Finset.exists_min_image (supportingLineSupport S hS n₁) (fun m ↦ planarDot m n₂)
     (supportingLineSupport_nonempty S hS n₁)).choose
+
 theorem edgeExtremeMinus_mem_supportingLineSupport (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty)
     (n₁ n₂ : Fin 2 → ℤ) : edgeExtremeMinus S hS n₁ n₂ ∈ supportingLineSupport S hS n₁ :=
   (Finset.exists_max_image (supportingLineSupport S hS n₁) (fun m ↦ planarDot m n₂)
     (supportingLineSupport_nonempty S hS n₁)).choose_spec.1
+
 theorem planarDot_le_edgeExtremeMinus (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty)
     (n₁ n₂ : Fin 2 → ℤ) {m : Fin 2 → ℤ} (hm : m ∈ supportingLineSupport S hS n₁) :
     planarDot m n₂ ≤ planarDot (edgeExtremeMinus S hS n₁ n₂) n₂ :=
   (Finset.exists_max_image (supportingLineSupport S hS n₁) (fun m ↦ planarDot m n₂)
     (supportingLineSupport_nonempty S hS n₁)).choose_spec.2 m hm
+
 theorem edgeExtremePlus_mem_supportingLineSupport (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty)
     (n₁ n₂ : Fin 2 → ℤ) : edgeExtremePlus S hS n₁ n₂ ∈ supportingLineSupport S hS n₁ :=
   (Finset.exists_min_image (supportingLineSupport S hS n₁) (fun m ↦ planarDot m n₂)
     (supportingLineSupport_nonempty S hS n₁)).choose_spec.1
+
 theorem edgeExtremePlus_le_planarDot (S : Finset (Fin 2 → ℤ)) (hS : S.Nonempty)
     (n₁ n₂ : Fin 2 → ℤ) {m : Fin 2 → ℤ} (hm : m ∈ supportingLineSupport S hS n₁) :
     planarDot (edgeExtremePlus S hS n₁ n₂) n₂ ≤ planarDot m n₂ :=
@@ -525,6 +593,7 @@ theorem edgeExtremeMinus_eq_of_mem {S : Finset (Fin 2 → ℤ)} {hS : S.Nonempty
   have hid₂ := finTwoDet_smul_eq_supportingLineInter n₁ n₂ m
   rw [h₁₂, one_smul, hdot₁, hdot₂] at hid₁; rw [h₁₂, one_smul] at hid₂
   exact hid₁.trans hid₂.symm
+
 /-- When $\det(n_1, n_2) = 1$, `edgeExtremePlus S hS n₁ n₂` is uniquely determined by membership
 in `supportingLineSupport S hS n₁` and minimization of $\langle \cdot, n_2 \rangle$. -/
 theorem edgeExtremePlus_eq_of_mem {S : Finset (Fin 2 → ℤ)} {hS : S.Nonempty}
@@ -562,6 +631,7 @@ theorem planarDot_prev_add_next_eq_of_mem_supportingLineSet {S : Finset (Fin 2 �
     have hn0 : n₁ = 0 := planarPerp_injective (hz.trans planarPerp_zero.symm)
     rw [hn0, finTwoDet_zero_left] at h₁₂; omega
   have := smul_left_injective ℤ hne hcomb; omega
+
 /-- Because $\langle m, n_0 \rangle + \langle m, n_2 \rangle$ is constant on $\ell_{n_1}$,
 $\nu_i^+$ simultaneously maximizes $\langle m, n_{i-1} \rangle$ on $\ell_{n_i} \cap S$. -/
 theorem planarDot_prev_le_edgeExtremePlus {S : Finset (Fin 2 → ℤ)} {hS : S.Nonempty}
@@ -589,6 +659,7 @@ theorem latticeSegmentDist_edgeExtremeMinus_circumscribingVertex {S : Finset (Fi
     (Int.toNat_of_nonneg hnn).symm
   rw [hk] at hsub ⊢; rw [latticeSegmentDist_symm, latticeSegmentDist_eq_of_sub_eq_zsmul
     (isPrimitive_planarPerp_iff.mpr (isPrimitive_of_finTwoDet_eq_one_left h₁₂)) hsub]
+
 /-- The affine-chart restriction degree on $S_{i-1}$ equals $\delta(\mu_{i-1}, \nu_i^+)$. -/
 theorem latticeSegmentDist_circumscribingVertex_edgeExtremePlus {S : Finset (Fin 2 → ℤ)}
     {hS : S.Nonempty} {n₀ n₁ n₂ : Fin 2 → ℤ} (h₀₁ : finTwoDet n₀ n₁ = 1) :
@@ -604,6 +675,7 @@ theorem latticeSegmentDist_circumscribingVertex_edgeExtremePlus {S : Finset (Fin
     (Int.toNat_of_nonneg hnn).symm
   rw [hk] at hsub ⊢; rw [latticeSegmentDist_symm, latticeSegmentDist_eq_of_sub_eq_zsmul
     (isPrimitive_planarPerp_iff.mpr (isPrimitive_of_finTwoDet_eq_one_right h₀₁)) hsub]
+
 /-- The overlap degree on $S_{i-1} \cap S_i$ equals $\delta(\nu_i^-, \nu_i^+)$. -/
 theorem latticeSegmentDist_edgeExtremeMinus_edgeExtremePlus {S : Finset (Fin 2 → ℤ)}
     {hS : S.Nonempty} {n₁ n₂ : Fin 2 → ℤ} (h₁₂ : finTwoDet n₁ n₂ = 1) :
@@ -640,30 +712,36 @@ variable {c : ℕ}
 def cyclicCircumscribingVertex (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) : Fin 2 → ℤ :=
   circumscribingVertex S hS (r i) (r (cyclicNext i))
+
 theorem cyclicCircumscribingVertex_def (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) :
     cyclicCircumscribingVertex r S hS i = circumscribingVertex S hS (r i) (r (cyclicNext i)) :=
   (rfl)
+
 /-- The edge lattice length $\delta(\mu_{i-1}, \mu_i)$ of the $i$-th edge of
 $\overline{\mathcal{P}}(F)$. -/
 def cyclicEdgeDist (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) : ℕ :=
   latticeSegmentDist (cyclicCircumscribingVertex r S hS (cyclicPrev i))
     (cyclicCircumscribingVertex r S hS i)
+
 theorem cyclicEdgeDist_def (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) :
     cyclicEdgeDist r S hS i =
       latticeSegmentDist (cyclicCircumscribingVertex r S hS (cyclicPrev i))
         (cyclicCircumscribingVertex r S hS i) := (rfl)
+
 /-- The shifted support $S - \mu_i = \mathcal{P}(F \cdot \chi^{-\mu_i})^+$ in the affine chart
 $S_i = \mathrm{Spec}\,\mathbb{C}[\sigma_i^\vee \cap M]$. -/
 def chartShiftedSupport (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) : Finset (Fin 2 → ℤ) :=
   S.image (fun m ↦ m - cyclicCircumscribingVertex r S hS i)
+
 theorem chartShiftedSupport_def (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) :
     chartShiftedSupport r S hS i = S.image (fun m ↦ m - cyclicCircumscribingVertex r S hS i) :=
   (rfl)
+
 /-- Every exponent $m' \in \mathcal{P}(F_i)^+$ in the affine chart $S_i$ lies in the dual cone
 $\sigma_i^\vee$: $\langle m', n_i \rangle \ge 0$ and $\langle m', n_{i+1} \rangle \ge 0$, with
 each inequality attained with equality by at least one point of $\mathcal{P}(F_i)^+$. -/
@@ -693,31 +771,37 @@ noncomputable def chartIntersectionDegCurr (r : Fin c → (Fin 2 → ℤ)) (S : 
     (hS : S.Nonempty) (i : Fin c) : ℕ :=
   latticeSegmentDist (edgeExtremeMinus S hS (r i) (r (cyclicNext i)))
     (cyclicCircumscribingVertex r S hS i)
+
 theorem chartIntersectionDegCurr_def (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) :
     chartIntersectionDegCurr r S hS i =
       latticeSegmentDist (edgeExtremeMinus S hS (r i) (r (cyclicNext i)))
         (cyclicCircumscribingVertex r S hS i) := (rfl)
+
 /-- Degree of $C' \cap D_i$ in the affine chart $S_{i-1}$: $\delta(\mu_{i-1}, \nu_i^+)$. -/
 noncomputable def chartIntersectionDegPrev (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) : ℕ :=
   latticeSegmentDist (cyclicCircumscribingVertex r S hS (cyclicPrev i))
     (edgeExtremePlus S hS (r i) (r (cyclicNext i)))
+
 theorem chartIntersectionDegPrev_def (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) :
     chartIntersectionDegPrev r S hS i =
       latticeSegmentDist (cyclicCircumscribingVertex r S hS (cyclicPrev i))
         (edgeExtremePlus S hS (r i) (r (cyclicNext i))) := (rfl)
+
 /-- Degree of $C' \cap D_i$ on the torus overlap $S_{i-1} \cap S_i$: $\delta(\nu_i^-, \nu_i^+)$. -/
 noncomputable def chartIntersectionDegOverlap (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) : ℕ :=
   latticeSegmentDist (edgeExtremeMinus S hS (r i) (r (cyclicNext i)))
     (edgeExtremePlus S hS (r i) (r (cyclicNext i)))
+
 theorem chartIntersectionDegOverlap_def (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) :
     chartIntersectionDegOverlap r S hS i =
       latticeSegmentDist (edgeExtremeMinus S hS (r i) (r (cyclicNext i)))
         (edgeExtremePlus S hS (r i) (r (cyclicNext i))) := (rfl)
+
 /-- The intersection multiplicity $C' \cdot D_i$ computed by two-chart inclusion-exclusion on
 $S_{i-1} \cup S_i$:
 $\delta(\nu_i^-, \mu_i) + \delta(\mu_{i-1}, \nu_i^+) - \delta(\nu_i^-, \nu_i^+)$. -/
@@ -725,6 +809,7 @@ noncomputable def toricDivisorInterDeg (r : Fin c → (Fin 2 → ℤ)) (S : Fins
     (hS : S.Nonempty) (i : Fin c) : ℕ :=
   chartIntersectionDegCurr r S hS i + chartIntersectionDegPrev r S hS i -
     chartIntersectionDegOverlap r S hS i
+
 theorem toricDivisorInterDeg_def (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) (i : Fin c) :
     toricDivisorInterDeg r S hS i =
@@ -791,9 +876,11 @@ theorem toricDivisorInterDeg_eq_edgeDist {r : Fin c → (Fin 2 → ℤ)}
 support $S$ on the smooth toric surface determined by `r`. -/
 noncomputable def toricAnticanonicalDeg (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) : ℕ := ∑ i : Fin c, toricDivisorInterDeg r S hS i
+
 theorem toricAnticanonicalDeg_def (r : Fin c → (Fin 2 → ℤ)) (S : Finset (Fin 2 → ℤ))
     (hS : S.Nonempty) :
     toricAnticanonicalDeg r S hS = ∑ i : Fin c, toricDivisorInterDeg r S hS i := (rfl)
+
 /-- **Anticanonical degree = perimeter of circumscribing polygon**:
 $C' \cdot (-K_S) = \sum_{i=1}^c \delta(\mu_{i-1}, \mu_i)$. -/
 theorem toricAnticanonicalDeg_eq_sum_edgeDist {r : Fin c → (Fin 2 → ℤ)}
@@ -900,6 +987,7 @@ lattice length `2`, whereas the trivial segment from `(0, 0)` to `(0, 0)` has la
 theorem latticeSegmentDist_witness :
     latticeSegmentDist ![0, 0] ![2, 2] = 2 ∧ latticeSegmentDist ![0, 0] ![0, 0] = 0 :=
   ⟨by decide, by simp⟩
+
 /-- Concrete witness for `toricAnticanonicalDeg`: a singleton support `{(0, 0)}` (monomial) on
 $\mathbb{P}^2$ has anticanonical degree `0`. -/
 theorem toricAnticanonicalDeg_singleton_zero_witness :

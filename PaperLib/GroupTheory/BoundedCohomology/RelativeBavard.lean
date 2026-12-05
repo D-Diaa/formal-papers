@@ -763,8 +763,10 @@ private lemma cast_single_eq_rel {α : Type*} (a z : α) (c : ℤ) :
 
 private noncomputable def relBarNorm {α β : Type*} (ξ : (α ⊕ β) →₀ ℝ) : ℝ :=
   ξ.sum fun i v ↦ if i.isLeft then |v| else 0
+
 private lemma relBarNorm_nonneg {α β : Type*} (ξ : (α ⊕ β) →₀ ℝ) : 0 ≤ relBarNorm ξ :=
   Finset.sum_nonneg fun i _ ↦ by cases i <;> simp [abs_nonneg]
+
 private lemma relBarNorm_add_le {α β : Type*} (ξ₁ ξ₂ : (α ⊕ β) →₀ ℝ) :
     relBarNorm (ξ₁ + ξ₂) ≤ relBarNorm ξ₁ + relBarNorm ξ₂ := by
   classical
@@ -775,14 +777,17 @@ private lemma relBarNorm_add_le {α β : Type*} (ξ₁ ξ₂ : (α ⊕ β) →�
   rw [hsub _ Finsupp.support_add, hsub _ Finset.subset_union_left,
     hsub _ Finset.subset_union_right, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun i _ ↦ by cases i <;> simp [abs_add_le]
+
 private lemma relBarNorm_smul {α β : Type*} (c : ℝ) (ξ : (α ⊕ β) →₀ ℝ) :
     relBarNorm (c • ξ) = |c| * relBarNorm ξ := by
   classical
   rw [relBarNorm, Finsupp.sum_of_support_subset (c • ξ) Finsupp.support_smul _ (by simp),
     relBarNorm, Finsupp.sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by cases i <;> simp [abs_mul]
+
 private lemma relBarNorm_neg {α β : Type*} (ξ : (α ⊕ β) →₀ ℝ) :
     relBarNorm (-ξ) = relBarNorm ξ := by simpa using relBarNorm_smul (-1) ξ
+
 private lemma relBarNorm_single {α β : Type*} (i : α ⊕ β) (c : ℝ) :
     relBarNorm (Finsupp.single i c) = if i.isLeft then |c| else 0 :=
   Finsupp.sum_single_index (by simp)

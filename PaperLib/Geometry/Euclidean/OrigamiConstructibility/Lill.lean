@@ -81,8 +81,10 @@ def lillPointA (b c d : ℝ) : EuclideanSpace ℝ (Fin 2) :=
 
 /-- Definitional unfolding of `PaperLib.EuclideanGeometry.lillPointA`. -/
 theorem lillPointA_def (b c d : ℝ) : lillPointA b c d = planarPt (d - b) (1 - c) := by rfl
+
 @[simp, grind =]
 theorem lillPointA_apply_zero (b c d : ℝ) : lillPointA b c d 0 = d - b := by rfl
+
 @[simp, grind =]
 theorem lillPointA_apply_one (b c d : ℝ) : lillPointA b c d 1 = 1 - c := by rfl
 

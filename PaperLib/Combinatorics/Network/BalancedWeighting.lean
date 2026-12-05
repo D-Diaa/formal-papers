@@ -506,20 +506,28 @@ variable {P : Type u} {Q : Type v}
 private instance instSubsingletonWeightingArrow {R : P → Q → Prop}
     (x y : WeightingVertex P Q) : Subsingleton (WeightingArrow R x y) :=
   ⟨fun e₁ e₂ ↦ by cases e₁ <;> cases e₂ <;> rfl⟩
+
 private instance instIsEmptyToSource {R : P → Q → Prop} (x : WeightingVertex P Q) :
     IsEmpty (WeightingArrow R x .source) := ⟨fun e ↦ by cases e⟩
+
 private instance instIsEmptyFromSink {R : P → Q → Prop} (y : WeightingVertex P Q) :
     IsEmpty (WeightingArrow R .sink y) := ⟨fun e ↦ by cases e⟩
+
 private instance instIsEmptySourceRight {R : P → Q → Prop} (d : Q) :
     IsEmpty (WeightingArrow R .source (.right d)) := ⟨fun e ↦ by cases e⟩
+
 private instance instIsEmptySourceSink {R : P → Q → Prop} :
     IsEmpty (WeightingArrow R (.source : WeightingVertex P Q) .sink) := ⟨fun e ↦ by cases e⟩
+
 private instance instIsEmptyLeftLeft {R : P → Q → Prop} (a₁ a₂ : P) :
     IsEmpty (WeightingArrow R (.left a₁) (.left a₂)) := ⟨fun e ↦ by cases e⟩
+
 private instance instIsEmptyLeftSink {R : P → Q → Prop} (a : P) :
     IsEmpty (WeightingArrow R (.left a) .sink) := ⟨fun e ↦ by cases e⟩
+
 private instance instIsEmptyRightLeft {R : P → Q → Prop} (d : Q) (a : P) :
     IsEmpty (WeightingArrow R (.right d) (.left a)) := ⟨fun e ↦ by cases e⟩
+
 private instance instIsEmptyRightRight {R : P → Q → Prop} (d₁ d₂ : Q) :
     IsEmpty (WeightingArrow R (.right d₁) (.right d₂)) := ⟨fun e ↦ by cases e⟩
 

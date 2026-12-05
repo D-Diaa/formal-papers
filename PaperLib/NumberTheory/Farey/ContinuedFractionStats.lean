@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
-# Continued-Fraction Tail Bounds, Orbit Cutoffs, and Equidistribution on Farey Sequences
+# Continued-Fraction Tail Bounds and Orbit Cutoffs on Farey Sequences
 
 This module builds on `PaperLib.NumberTheory.Farey.CylinderDiscrepancy` to establish:
 
@@ -20,14 +20,7 @@ This module builds on `PaperLib.NumberTheory.Farey.CylinderDiscrepancy` to estab
    `Rat.sum_farey_openCylinder_min_cfDigit_le`,
    `Rat.tendsto_card_fareyFinset_filter_den_le_rpow_div`,
    `Rat.tendsto_card_fareyFinset_filter_abs_log_den_div_sub_ge`,
-   `Rat.sum_fareyFinset_gaussMap_orbit_le`);
-3. **Farey–Gauss equidistribution and characteristic-function bridge**
-   (`Rat.tendsto_sum_fareyFinset_div_integral_of_piecewiseContinuous`,
-   `Rat.tendsto_sum_fareyFinset_div_integral_of_continuousOn`,
-   `Rat.tendsto_sum_fareyFinset_div_integral_of_continuousOn_Ioc`,
-   `Rat.tendsto_sum_fareyFinset_prefixDigits_tail_div_integral`,
-   `Rat.tendsto_sum_fareyFinset_prefixDigits_div_integral`,
-   `Rat.tendsto_charFun_fareyFinset_prefixDigits_tail`).
+   `Rat.sum_fareyFinset_gaussMap_orbit_le`).
 -/
 
 @[expose] public section

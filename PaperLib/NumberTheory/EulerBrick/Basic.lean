@@ -134,6 +134,7 @@ $a^2 + b^2$, $a^2 + c^2$, and $b^2 + c^2$ are integer squares. -/
 def IsEulerBrick (a b c : ℤ) : Prop :=
   0 < a ∧ 0 < b ∧ 0 < c ∧
     IsSquare (a ^ 2 + b ^ 2) ∧ IsSquare (a ^ 2 + c ^ 2) ∧ IsSquare (b ^ 2 + c ^ 2)
+
 @[simp, grind =]
 theorem isEulerBrick_iff {a b c : ℤ} :
     IsEulerBrick a b c ↔
@@ -162,6 +163,7 @@ theorem isEulerBrick_iff_exists_pos_sq {a b c : ℤ} :
 /-- An integer Euler brick $(a, b, c)$ is **primitive** if $\gcd(a, b, c) = 1$. -/
 def IsPrimitiveEulerBrick (a b c : ℤ) : Prop :=
   IsEulerBrick a b c ∧ Int.gcd (Int.gcd a b) c = 1
+
 @[simp, grind =]
 theorem isPrimitiveEulerBrick_iff {a b c : ℤ} :
     IsPrimitiveEulerBrick a b c ↔ IsEulerBrick a b c ∧ Int.gcd (Int.gcd a b) c = 1 := (Iff.rfl)
@@ -186,6 +188,7 @@ theorem isPrimitiveEulerBrick_iff_dvd_isUnit {a b c : ℤ} :
 whose space diagonal squared $a^2 + b^2 + c^2$ is an integer square. -/
 def IsPerfectCuboid (a b c : ℤ) : Prop :=
   IsEulerBrick a b c ∧ IsSquare (a ^ 2 + b ^ 2 + c ^ 2)
+
 @[simp, grind =]
 theorem isPerfectCuboid_iff {a b c : ℤ} :
     IsPerfectCuboid a b c ↔ IsEulerBrick a b c ∧ IsSquare (a ^ 2 + b ^ 2 + c ^ 2) := (Iff.rfl)
@@ -194,28 +197,39 @@ theorem isPerfectCuboid_iff {a b c : ℤ} :
 primitive Euler brick and a perfect cuboid. -/
 def IsPrimitivePerfectCuboid (a b c : ℤ) : Prop :=
   IsPrimitiveEulerBrick a b c ∧ IsSquare (a ^ 2 + b ^ 2 + c ^ 2)
+
 @[simp, grind =]
 theorem isPrimitivePerfectCuboid_iff {a b c : ℤ} :
     IsPrimitivePerfectCuboid a b c ↔
       IsPrimitiveEulerBrick a b c ∧ IsSquare (a ^ 2 + b ^ 2 + c ^ 2) := (Iff.rfl)
 
 lemma IsEulerBrick.pos₁ {a b c : ℤ} (h : IsEulerBrick a b c) : 0 < a := h.1
+
 lemma IsEulerBrick.pos₂ {a b c : ℤ} (h : IsEulerBrick a b c) : 0 < b := h.2.1
+
 lemma IsEulerBrick.pos₃ {a b c : ℤ} (h : IsEulerBrick a b c) : 0 < c := h.2.2.1
+
 lemma IsEulerBrick.isSquare₁₂ {a b c : ℤ} (h : IsEulerBrick a b c) :
     IsSquare (a ^ 2 + b ^ 2) := h.2.2.2.1
+
 lemma IsEulerBrick.isSquare₁₃ {a b c : ℤ} (h : IsEulerBrick a b c) :
     IsSquare (a ^ 2 + c ^ 2) := h.2.2.2.2.1
+
 lemma IsEulerBrick.isSquare₂₃ {a b c : ℤ} (h : IsEulerBrick a b c) :
     IsSquare (b ^ 2 + c ^ 2) := h.2.2.2.2.2
+
 lemma IsPrimitiveEulerBrick.isEulerBrick {a b c : ℤ} (h : IsPrimitiveEulerBrick a b c) :
     IsEulerBrick a b c := h.1
+
 lemma IsPerfectCuboid.isEulerBrick {a b c : ℤ} (h : IsPerfectCuboid a b c) :
     IsEulerBrick a b c := h.1
+
 lemma IsPerfectCuboid.isSquare_space {a b c : ℤ} (h : IsPerfectCuboid a b c) :
     IsSquare (a ^ 2 + b ^ 2 + c ^ 2) := h.2
+
 lemma IsPrimitivePerfectCuboid.isPrimitiveEulerBrick {a b c : ℤ}
     (h : IsPrimitivePerfectCuboid a b c) : IsPrimitiveEulerBrick a b c := h.1
+
 lemma IsPrimitivePerfectCuboid.isPerfectCuboid {a b c : ℤ}
     (h : IsPrimitivePerfectCuboid a b c) : IsPerfectCuboid a b c := ⟨h.1.1, h.2⟩
 
@@ -224,36 +238,49 @@ lemma IsPrimitivePerfectCuboid.isPerfectCuboid {a b c : ℤ}
 /-- Swapping the first two edges preserves `EulerBrick.IsEulerBrick`. -/
 theorem IsEulerBrick.swap₁₂ {a b c : ℤ} (h : IsEulerBrick a b c) : IsEulerBrick b a c :=
   ⟨h.pos₂, h.pos₁, h.pos₃, by simpa [add_comm] using h.isSquare₁₂, h.isSquare₂₃, h.isSquare₁₃⟩
+
 /-- Swapping the last two edges preserves `EulerBrick.IsEulerBrick`. -/
 theorem IsEulerBrick.swap₂₃ {a b c : ℤ} (h : IsEulerBrick a b c) : IsEulerBrick a c b :=
   ⟨h.pos₁, h.pos₃, h.pos₂, h.isSquare₁₃, h.isSquare₁₂, by simpa [add_comm] using h.isSquare₂₃⟩
+
 /-- Cyclically permuting the edges preserves `EulerBrick.IsEulerBrick`. -/
 theorem IsEulerBrick.cycle {a b c : ℤ} (h : IsEulerBrick a b c) : IsEulerBrick b c a :=
   h.swap₁₂.swap₂₃
+
 theorem isEulerBrick_swap₁₂_iff {a b c : ℤ} : IsEulerBrick b a c ↔ IsEulerBrick a b c :=
   ⟨IsEulerBrick.swap₁₂, IsEulerBrick.swap₁₂⟩
+
 theorem isEulerBrick_swap₂₃_iff {a b c : ℤ} : IsEulerBrick a c b ↔ IsEulerBrick a b c :=
   ⟨IsEulerBrick.swap₂₃, IsEulerBrick.swap₂₃⟩
+
 theorem IsPrimitiveEulerBrick.swap₁₂ {a b c : ℤ} (h : IsPrimitiveEulerBrick a b c) :
     IsPrimitiveEulerBrick b a c := by
   rw [isPrimitiveEulerBrick_iff_dvd_isUnit] at h ⊢
   exact ⟨h.1.swap₁₂, fun d hdb hda hdc ↦ h.2 d hda hdb hdc⟩
+
 theorem IsPrimitiveEulerBrick.swap₂₃ {a b c : ℤ} (h : IsPrimitiveEulerBrick a b c) :
     IsPrimitiveEulerBrick a c b := by
   rw [isPrimitiveEulerBrick_iff_dvd_isUnit] at h ⊢
   exact ⟨h.1.swap₂₃, fun d hda hdc hdb ↦ h.2 d hda hdb hdc⟩
+
 theorem IsPrimitiveEulerBrick.cycle {a b c : ℤ} (h : IsPrimitiveEulerBrick a b c) :
     IsPrimitiveEulerBrick b c a := h.swap₁₂.swap₂₃
+
 theorem IsPerfectCuboid.swap₁₂ {a b c : ℤ} (h : IsPerfectCuboid a b c) :
     IsPerfectCuboid b a c := ⟨h.1.swap₁₂, by convert h.2 using 1; ring⟩
+
 theorem IsPerfectCuboid.swap₂₃ {a b c : ℤ} (h : IsPerfectCuboid a b c) :
     IsPerfectCuboid a c b := ⟨h.1.swap₂₃, by convert h.2 using 1; ring⟩
+
 theorem IsPerfectCuboid.cycle {a b c : ℤ} (h : IsPerfectCuboid a b c) :
     IsPerfectCuboid b c a := h.swap₁₂.swap₂₃
+
 theorem IsPrimitivePerfectCuboid.swap₁₂ {a b c : ℤ} (h : IsPrimitivePerfectCuboid a b c) :
     IsPrimitivePerfectCuboid b a c := ⟨h.1.swap₁₂, by convert h.2 using 1; ring⟩
+
 theorem IsPrimitivePerfectCuboid.swap₂₃ {a b c : ℤ} (h : IsPrimitivePerfectCuboid a b c) :
     IsPrimitivePerfectCuboid a c b := ⟨h.1.swap₂₃, by convert h.2 using 1; ring⟩
+
 theorem IsPrimitivePerfectCuboid.cycle {a b c : ℤ} (h : IsPrimitivePerfectCuboid a b c) :
     IsPrimitivePerfectCuboid b c a := h.swap₁₂.swap₂₃
 
@@ -319,6 +346,7 @@ theorem IsEulerBrick.ne₁₂ {a b c : ℤ} (h : IsEulerBrick a b c) : a ≠ b :
     (by push_cast; linear_combination -hr)
 
 theorem IsEulerBrick.ne₁₃ {a b c : ℤ} (h : IsEulerBrick a b c) : a ≠ c := h.swap₂₃.ne₁₂
+
 theorem IsEulerBrick.ne₂₃ {a b c : ℤ} (h : IsEulerBrick a b c) : b ≠ c := h.cycle.ne₁₂
 
 /-- **Parity theorem for primitive Euler bricks**: among the three edges of any primitive Euler
@@ -381,15 +409,19 @@ theorem not_isEulerBrick_3_4_5 : ¬ IsEulerBrick 3 4 5 := fun h ↦
 
 /-- First Saunderson edge polynomial $u (4 v^2 - w^2)$ over a commutative ring. -/
 def saundersonX {R : Type*} [CommRing R] (u v w : R) : R := u * (4 * v ^ 2 - w ^ 2)
+
 /-- Second Saunderson edge polynomial $v (4 u^2 - w^2)$ over a commutative ring. -/
 def saundersonY {R : Type*} [CommRing R] (u v w : R) : R := v * (4 * u ^ 2 - w ^ 2)
+
 /-- Third Saunderson edge polynomial $4 u v w$ over a commutative ring. -/
 def saundersonZ {R : Type*} [CommRing R] (u v w : R) : R := 4 * u * v * w
 
 theorem saundersonX_def {R : Type*} [CommRing R] (u v w : R) :
     saundersonX u v w = u * (4 * v ^ 2 - w ^ 2) := (rfl)
+
 theorem saundersonY_def {R : Type*} [CommRing R] (u v w : R) :
     saundersonY u v w = v * (4 * u ^ 2 - w ^ 2) := (rfl)
+
 theorem saundersonZ_def {R : Type*} [CommRing R] (u v w : R) :
     saundersonZ u v w = 4 * u * v * w := (rfl)
 
@@ -397,10 +429,12 @@ theorem saundersonZ_def {R : Type*} [CommRing R] (u v w : R) :
 theorem saundersonX_sq_add_saundersonZ_sq {R : Type*} [CommRing R] (u v w : R) :
     saundersonX u v w ^ 2 + saundersonZ u v w ^ 2 = (u * (4 * v ^ 2 + w ^ 2)) ^ 2 := by
   rw [saundersonX_def, saundersonZ_def]; ring
+
 /-- Second algebraic Saunderson face-diagonal identity: $Y^2 + Z^2 = (v (4 u^2 + w^2))^2$. -/
 theorem saundersonY_sq_add_saundersonZ_sq {R : Type*} [CommRing R] (u v w : R) :
     saundersonY u v w ^ 2 + saundersonZ u v w ^ 2 = (v * (4 * u ^ 2 + w ^ 2)) ^ 2 := by
   rw [saundersonY_def, saundersonZ_def]; ring
+
 /-- Third algebraic Saunderson face-diagonal identity: if $u^2 + v^2 = w^2$ then
 $X^2 + Y^2 = (w^3)^2$. -/
 theorem saundersonX_sq_add_saundersonY_sq {R : Type*} [CommRing R] {u v w : R}
@@ -433,23 +467,30 @@ theorem saunderson_isEulerBrick {u v w : ℤ} (hu : 0 < u) (hv : 0 < v) (hw : 0 
 
 /-- First Euler one-parameter brick polynomial $n^6 - 15 n^4 + 15 n^2 - 1$. -/
 def eulerPolyX {R : Type*} [CommRing R] (n : R) : R := n ^ 6 - 15 * n ^ 4 + 15 * n ^ 2 - 1
+
 /-- Second Euler one-parameter brick polynomial $6 n^5 - 20 n^3 + 6 n$. -/
 def eulerPolyY {R : Type*} [CommRing R] (n : R) : R := 6 * n ^ 5 - 20 * n ^ 3 + 6 * n
+
 /-- Third Euler one-parameter brick polynomial $8 n^5 - 8 n$. -/
 def eulerPolyZ {R : Type*} [CommRing R] (n : R) : R := 8 * n ^ 5 - 8 * n
 
 theorem eulerPolyX_def {R : Type*} [CommRing R] (n : R) :
     eulerPolyX n = n ^ 6 - 15 * n ^ 4 + 15 * n ^ 2 - 1 := (rfl)
+
 theorem eulerPolyY_def {R : Type*} [CommRing R] (n : R) :
     eulerPolyY n = 6 * n ^ 5 - 20 * n ^ 3 + 6 * n := (rfl)
+
 theorem eulerPolyZ_def {R : Type*} [CommRing R] (n : R) :
     eulerPolyZ n = 8 * n ^ 5 - 8 * n := (rfl)
+
 theorem eulerPolyX_eq_neg_saundersonX {R : Type*} [CommRing R] (n : R) :
     eulerPolyX n = -saundersonX (n ^ 2 - 1) (2 * n) (n ^ 2 + 1) := by
   rw [eulerPolyX_def, saundersonX_def]; ring
+
 theorem eulerPolyY_eq_saundersonY {R : Type*} [CommRing R] (n : R) :
     eulerPolyY n = saundersonY (n ^ 2 - 1) (2 * n) (n ^ 2 + 1) := by
   rw [eulerPolyY_def, saundersonY_def]; ring
+
 theorem eulerPolyZ_eq_saundersonZ {R : Type*} [CommRing R] (n : R) :
     eulerPolyZ n = saundersonZ (n ^ 2 - 1) (2 * n) (n ^ 2 + 1) := by
   rw [eulerPolyZ_def, saundersonZ_def]; ring
@@ -471,35 +512,46 @@ noncomputable def faceDiag (a b : ℝ) : ℝ := Real.sqrt (a ^ 2 + b ^ 2)
 noncomputable def spaceDiag (a b c : ℝ) : ℝ := Real.sqrt (a ^ 2 + b ^ 2 + c ^ 2)
 
 theorem faceDiag_def (a b : ℝ) : faceDiag a b = Real.sqrt (a ^ 2 + b ^ 2) := (rfl)
+
 theorem spaceDiag_def (a b c : ℝ) : spaceDiag a b c = Real.sqrt (a ^ 2 + b ^ 2 + c ^ 2) := (rfl)
 
 @[simp, grind =]
 theorem faceDiag_sq (a b : ℝ) : faceDiag a b ^ 2 = a ^ 2 + b ^ 2 := Real.sq_sqrt (by positivity)
+
 theorem faceDiag_nonneg (a b : ℝ) : 0 ≤ faceDiag a b := Real.sqrt_nonneg _
+
 theorem faceDiag_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : 0 < faceDiag a b :=
   Real.sqrt_pos.mpr (by positivity)
+
 theorem faceDiag_comm (a b : ℝ) : faceDiag a b = faceDiag b a := by
   rw [faceDiag_def, faceDiag_def, add_comm]
 
 @[simp, grind =]
 theorem spaceDiag_sq (a b c : ℝ) : spaceDiag a b c ^ 2 = a ^ 2 + b ^ 2 + c ^ 2 :=
   Real.sq_sqrt (by positivity)
+
 theorem spaceDiag_nonneg (a b c : ℝ) : 0 ≤ spaceDiag a b c := Real.sqrt_nonneg _
+
 theorem spaceDiag_pos {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     0 < spaceDiag a b c := Real.sqrt_pos.mpr (by positivity)
+
 theorem spaceDiag_swap₁₂ (a b c : ℝ) : spaceDiag b a c = spaceDiag a b c := by
   rw [spaceDiag_def, spaceDiag_def]; congr 1; ring
+
 theorem spaceDiag_swap₂₃ (a b c : ℝ) : spaceDiag a c b = spaceDiag a b c := by
   rw [spaceDiag_def, spaceDiag_def]; congr 1; ring
+
 theorem spaceDiag_cycle (a b c : ℝ) : spaceDiag b c a = spaceDiag a b c := by
   rw [spaceDiag_def, spaceDiag_def]; congr 1; ring
 
 /-- First space-diagonal right-triangle identity: $a^2 + d_{bc}^2 = g^2$. -/
 theorem sq_add_faceDiag_sq_eq_spaceDiag_sq₁ (a b c : ℝ) :
     a ^ 2 + faceDiag b c ^ 2 = spaceDiag a b c ^ 2 := by rw [faceDiag_sq, spaceDiag_sq]; ring
+
 /-- Second space-diagonal right-triangle identity: $b^2 + d_{ac}^2 = g^2$. -/
 theorem sq_add_faceDiag_sq_eq_spaceDiag_sq₂ (a b c : ℝ) :
     b ^ 2 + faceDiag a c ^ 2 = spaceDiag a b c ^ 2 := by rw [faceDiag_sq, spaceDiag_sq]; ring
+
 /-- Third space-diagonal right-triangle identity: $c^2 + d_{ab}^2 = g^2$. -/
 theorem sq_add_faceDiag_sq_eq_spaceDiag_sq₃ (a b c : ℝ) :
     c ^ 2 + faceDiag a b ^ 2 = spaceDiag a b c ^ 2 := by rw [faceDiag_sq, spaceDiag_sq]; ring
@@ -508,34 +560,51 @@ theorem sq_add_faceDiag_sq_eq_spaceDiag_sq₃ (a b c : ℝ) :
 parallelepiped with edges $(a, b, c) \in \mathbb{R}^3$. -/
 noncomputable def cuboidElements (a b c : ℝ) : Fin 7 → ℝ :=
   ![a, b, c, faceDiag a b, faceDiag a c, faceDiag b c, spaceDiag a b c]
+
 theorem cuboidElements_def (a b c : ℝ) :
     cuboidElements a b c =
       ![a, b, c, faceDiag a b, faceDiag a c, faceDiag b c, spaceDiag a b c] := (rfl)
+
 @[simp, grind =] theorem cuboidElements_zero (a b c : ℝ) : cuboidElements a b c 0 = a := (rfl)
+
 @[simp, grind =] theorem cuboidElements_one (a b c : ℝ) : cuboidElements a b c 1 = b := (rfl)
+
 @[simp, grind =] theorem cuboidElements_two (a b c : ℝ) : cuboidElements a b c 2 = c := (rfl)
+
 @[simp, grind =] theorem cuboidElements_three (a b c : ℝ) :
     cuboidElements a b c 3 = faceDiag a b := (rfl)
+
 @[simp, grind =] theorem cuboidElements_four (a b c : ℝ) :
     cuboidElements a b c 4 = faceDiag a c := (rfl)
+
 @[simp, grind =] theorem cuboidElements_five (a b c : ℝ) :
     cuboidElements a b c 5 = faceDiag b c := (rfl)
+
 @[simp, grind =] theorem cuboidElements_six (a b c : ℝ) :
     cuboidElements a b c 6 = spaceDiag a b c := (rfl)
 
 /-- A real number $x \in \mathbb{R}$ is an integer if $x \in \mathbb{Z} \subset \mathbb{R}$. -/
 def IsIntReal (x : ℝ) : Prop := ∃ n : ℤ, (n : ℝ) = x
+
 theorem isIntReal_iff {x : ℝ} : IsIntReal x ↔ ∃ n : ℤ, (n : ℝ) = x := (Iff.rfl)
+
 @[simp] theorem isIntReal_intCast (n : ℤ) : IsIntReal (n : ℝ) := ⟨n, rfl⟩
+
 @[simp] theorem isIntReal_natCast (n : ℕ) : IsIntReal (n : ℝ) := ⟨n, by simp⟩
+
 @[simp] theorem isIntReal_zero : IsIntReal 0 := ⟨0, by simp⟩
+
 @[simp] theorem isIntReal_one : IsIntReal 1 := ⟨1, by simp⟩
+
 @[simp] theorem isIntReal_ofNat (n : ℕ) [n.AtLeastTwo] : IsIntReal (ofNat(n) : ℝ) :=
   ⟨ofNat(n), by simp⟩
+
 @[simp] theorem isIntReal_neg_iff {x : ℝ} : IsIntReal (-x) ↔ IsIntReal x :=
   ⟨fun ⟨n, hn⟩ ↦ ⟨-n, by push_cast; linarith⟩, fun ⟨n, hn⟩ ↦ ⟨-n, by push_cast; linarith⟩⟩
+
 theorem IsIntReal.add {x y : ℝ} (hx : IsIntReal x) (hy : IsIntReal y) : IsIntReal (x + y) := by
   rcases hx with ⟨m, rfl⟩; rcases hy with ⟨n, rfl⟩; exact ⟨m + n, by push_cast; rfl⟩
+
 theorem IsIntReal.mul {x y : ℝ} (hx : IsIntReal x) (hy : IsIntReal y) : IsIntReal (x * y) := by
   rcases hx with ⟨m, rfl⟩; rcases hy with ⟨n, rfl⟩; exact ⟨m * n, by push_cast; rfl⟩
 
@@ -553,6 +622,7 @@ theorem isIntReal_faceDiag_intCast_iff (a b : ℤ) :
     IsIntReal (faceDiag (a : ℝ) (b : ℝ)) ↔ IsSquare (a ^ 2 + b ^ 2) := by
   have hcast : (a : ℝ) ^ 2 + (b : ℝ) ^ 2 = ((a ^ 2 + b ^ 2 : ℤ) : ℝ) := by push_cast; rfl
   rw [faceDiag_def, hcast, isIntReal_sqrt_intCast_iff (by positivity)]
+
 theorem isIntReal_spaceDiag_intCast_iff (a b c : ℤ) :
     IsIntReal (spaceDiag (a : ℝ) (b : ℝ) (c : ℝ)) ↔ IsSquare (a ^ 2 + b ^ 2 + c ^ 2) := by
   have hcast : (a : ℝ) ^ 2 + (b : ℝ) ^ 2 + (c : ℝ) ^ 2 = ((a ^ 2 + b ^ 2 + c ^ 2 : ℤ) : ℝ) := by
@@ -562,6 +632,7 @@ theorem isIntReal_spaceDiag_intCast_iff (a b c : ℤ) :
 /-- Number of integer elements among the seven lengths of $(a, b, c) \in \mathbb{R}^3$. -/
 noncomputable def intElementCount (a b c : ℝ) : ℕ := by
   classical exact (Finset.univ.filter fun i : Fin 7 ↦ IsIntReal (cuboidElements a b c i)).card
+
 /-- Number of noninteger elements among the seven lengths of $(a, b, c) \in \mathbb{R}^3$. -/
 noncomputable def nonIntElementCount (a b c : ℝ) : ℕ := by
   classical exact (Finset.univ.filter fun i : Fin 7 ↦ ¬ IsIntReal (cuboidElements a b c i)).card
@@ -576,6 +647,7 @@ theorem intElementCount_add_nonIntElementCount (a b c : ℝ) :
 
 theorem intElementCount_le_seven (a b c : ℝ) : intElementCount a b c ≤ 7 := by
   linarith [intElementCount_add_nonIntElementCount a b c]
+
 theorem nonIntElementCount_le_seven (a b c : ℝ) : nonIntElementCount a b c ≤ 7 := by
   linarith [intElementCount_add_nonIntElementCount a b c]
 
@@ -654,23 +726,28 @@ theorem intElementCount_swap₁₂ (a b c : ℝ) : intElementCount b a c = intEl
   let f : Fin 7 → Fin 7 := ![1, 0, 2, 3, 5, 4, 6]
   refine intElementCount_eq_of_perm ⟨f, f, by decide, by decide⟩ fun i ↦ ?_
   fin_cases i <;> simp [f, faceDiag_comm, spaceDiag_swap₁₂]
+
 /-- Swapping the last two edges preserves `EulerBrick.intElementCount`. -/
 theorem intElementCount_swap₂₃ (a b c : ℝ) : intElementCount a c b = intElementCount a b c := by
   let f : Fin 7 → Fin 7 := ![0, 2, 1, 4, 3, 5, 6]
   refine intElementCount_eq_of_perm ⟨f, f, by decide, by decide⟩ fun i ↦ ?_
   fin_cases i <;> simp [f, faceDiag_comm, spaceDiag_swap₂₃]
+
 theorem intElementCount_cycle (a b c : ℝ) : intElementCount b c a = intElementCount a b c := by
   rw [intElementCount_swap₂₃, intElementCount_swap₁₂]
+
 theorem nonIntElementCount_swap₁₂ (a b c : ℝ) :
     nonIntElementCount b a c = nonIntElementCount a b c := by
   have h1 := intElementCount_add_nonIntElementCount b a c
   have h2 := intElementCount_add_nonIntElementCount a b c
   rw [intElementCount_swap₁₂] at h1; omega
+
 theorem nonIntElementCount_swap₂₃ (a b c : ℝ) :
     nonIntElementCount a c b = nonIntElementCount a b c := by
   have h1 := intElementCount_add_nonIntElementCount a c b
   have h2 := intElementCount_add_nonIntElementCount a b c
   rw [intElementCount_swap₂₃] at h1; omega
+
 theorem nonIntElementCount_cycle (a b c : ℝ) :
     nonIntElementCount b c a = nonIntElementCount a b c := by
   rw [nonIntElementCount_swap₂₃, nonIntElementCount_swap₁₂]
@@ -682,6 +759,7 @@ diagonals are all integers. -/
 def IsRealEulerBrick (a b c : ℝ) : Prop :=
   0 < a ∧ 0 < b ∧ 0 < c ∧ IsIntReal a ∧ IsIntReal b ∧ IsIntReal c ∧
     IsIntReal (faceDiag a b) ∧ IsIntReal (faceDiag a c) ∧ IsIntReal (faceDiag b c)
+
 @[simp, grind =]
 theorem isRealEulerBrick_iff {a b c : ℝ} :
     IsRealEulerBrick a b c ↔
@@ -692,6 +770,7 @@ theorem isRealEulerBrick_iff {a b c : ℝ} :
 integers. -/
 def IsRealPerfectCuboid (a b c : ℝ) : Prop :=
   IsRealEulerBrick a b c ∧ IsIntReal (spaceDiag a b c)
+
 @[simp, grind =]
 theorem isRealPerfectCuboid_iff {a b c : ℝ} :
     IsRealPerfectCuboid a b c ↔ IsRealEulerBrick a b c ∧ IsIntReal (spaceDiag a b c) := (Iff.rfl)
@@ -701,6 +780,7 @@ space diagonal) if all three edges and three face diagonals are integers while t
 not an integer. -/
 def IsBodyCuboid (a b c : ℝ) : Prop :=
   IsRealEulerBrick a b c ∧ ¬ IsIntReal (spaceDiag a b c)
+
 @[simp, grind =]
 theorem isBodyCuboid_iff {a b c : ℝ} :
     IsBodyCuboid a b c ↔ IsRealEulerBrick a b c ∧ ¬ IsIntReal (spaceDiag a b c) := (Iff.rfl)
@@ -710,6 +790,7 @@ and exactly two of its three face diagonals are integers. -/
 def IsFaceCuboid (a b c : ℝ) : Prop :=
   0 < a ∧ 0 < b ∧ 0 < c ∧ IsIntReal a ∧ IsIntReal b ∧ IsIntReal c ∧
     IsIntReal (spaceDiag a b c) ∧ intElementCount a b c = 6
+
 @[simp, grind =]
 theorem isFaceCuboid_iff {a b c : ℝ} :
     IsFaceCuboid a b c ↔
@@ -721,6 +802,7 @@ diagonal, and exactly two of its three edges are integers. -/
 def IsEdgeCuboid (a b c : ℝ) : Prop :=
   0 < a ∧ 0 < b ∧ 0 < c ∧ IsIntReal (faceDiag a b) ∧ IsIntReal (faceDiag a c) ∧
     IsIntReal (faceDiag b c) ∧ IsIntReal (spaceDiag a b c) ∧ intElementCount a b c = 6
+
 @[simp, grind =]
 theorem isEdgeCuboid_iff {a b c : ℝ} :
     IsEdgeCuboid a b c ↔
@@ -833,42 +915,56 @@ theorem IsRealEulerBrick.swap₁₂ {a b c : ℝ} (h : IsRealEulerBrick a b c) :
     IsRealEulerBrick b a c :=
   ⟨h.2.1, h.1, h.2.2.1, h.2.2.2.2.1, h.2.2.2.1, h.2.2.2.2.2.1,
     by rw [faceDiag_comm]; exact h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2, h.2.2.2.2.2.2.2.1⟩
+
 theorem IsRealEulerBrick.swap₂₃ {a b c : ℝ} (h : IsRealEulerBrick a b c) :
     IsRealEulerBrick a c b :=
   ⟨h.1, h.2.2.1, h.2.1, h.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.1,
     h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.1, by rw [faceDiag_comm]; exact h.2.2.2.2.2.2.2.2⟩
+
 theorem IsRealEulerBrick.cycle {a b c : ℝ} (h : IsRealEulerBrick a b c) :
     IsRealEulerBrick b c a := h.swap₁₂.swap₂₃
+
 theorem IsRealPerfectCuboid.swap₁₂ {a b c : ℝ} (h : IsRealPerfectCuboid a b c) :
     IsRealPerfectCuboid b a c := ⟨h.1.swap₁₂, by rw [spaceDiag_swap₁₂]; exact h.2⟩
+
 theorem IsRealPerfectCuboid.swap₂₃ {a b c : ℝ} (h : IsRealPerfectCuboid a b c) :
     IsRealPerfectCuboid a c b := ⟨h.1.swap₂₃, by rw [spaceDiag_swap₂₃]; exact h.2⟩
+
 theorem IsRealPerfectCuboid.cycle {a b c : ℝ} (h : IsRealPerfectCuboid a b c) :
     IsRealPerfectCuboid b c a := h.swap₁₂.swap₂₃
+
 theorem IsBodyCuboid.swap₁₂ {a b c : ℝ} (h : IsBodyCuboid a b c) :
     IsBodyCuboid b a c := ⟨h.1.swap₁₂, by rw [spaceDiag_swap₁₂]; exact h.2⟩
+
 theorem IsBodyCuboid.swap₂₃ {a b c : ℝ} (h : IsBodyCuboid a b c) :
     IsBodyCuboid a c b := ⟨h.1.swap₂₃, by rw [spaceDiag_swap₂₃]; exact h.2⟩
+
 theorem IsBodyCuboid.cycle {a b c : ℝ} (h : IsBodyCuboid a b c) :
     IsBodyCuboid b c a := h.swap₁₂.swap₂₃
+
 theorem IsFaceCuboid.swap₁₂ {a b c : ℝ} (h : IsFaceCuboid a b c) : IsFaceCuboid b a c :=
   ⟨h.2.1, h.1, h.2.2.1, h.2.2.2.2.1, h.2.2.2.1, h.2.2.2.2.2.1,
     by rw [spaceDiag_swap₁₂]; exact h.2.2.2.2.2.2.1,
     by rw [intElementCount_swap₁₂]; exact h.2.2.2.2.2.2.2⟩
+
 theorem IsFaceCuboid.swap₂₃ {a b c : ℝ} (h : IsFaceCuboid a b c) : IsFaceCuboid a c b :=
   ⟨h.1, h.2.2.1, h.2.1, h.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.1,
     by rw [spaceDiag_swap₂₃]; exact h.2.2.2.2.2.2.1,
     by rw [intElementCount_swap₂₃]; exact h.2.2.2.2.2.2.2⟩
+
 theorem IsFaceCuboid.cycle {a b c : ℝ} (h : IsFaceCuboid a b c) :
     IsFaceCuboid b c a := h.swap₁₂.swap₂₃
+
 theorem IsEdgeCuboid.swap₁₂ {a b c : ℝ} (h : IsEdgeCuboid a b c) : IsEdgeCuboid b a c :=
   ⟨h.2.1, h.1, h.2.2.1, by rw [faceDiag_comm]; exact h.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.1,
     by rw [spaceDiag_swap₁₂]; exact h.2.2.2.2.2.2.1,
     by rw [intElementCount_swap₁₂]; exact h.2.2.2.2.2.2.2⟩
+
 theorem IsEdgeCuboid.swap₂₃ {a b c : ℝ} (h : IsEdgeCuboid a b c) : IsEdgeCuboid a c b :=
   ⟨h.1, h.2.2.1, h.2.1, h.2.2.2.2.1, h.2.2.2.1, by rw [faceDiag_comm]; exact h.2.2.2.2.2.1,
     by rw [spaceDiag_swap₂₃]; exact h.2.2.2.2.2.2.1,
     by rw [intElementCount_swap₂₃]; exact h.2.2.2.2.2.2.2⟩
+
 theorem IsEdgeCuboid.cycle {a b c : ℝ} (h : IsEdgeCuboid a b c) :
     IsEdgeCuboid b c a := h.swap₁₂.swap₂₃
 
@@ -895,9 +991,11 @@ theorem six_int_cuboid_trichotomy {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 
 /-- Body cuboids and face cuboids are disjoint. -/
 theorem not_isBodyCuboid_and_isFaceCuboid {a b c : ℝ} :
     ¬ (IsBodyCuboid a b c ∧ IsFaceCuboid a b c) := fun ⟨hB, hF⟩ ↦ hB.2 hF.2.2.2.2.2.2.1
+
 /-- Body cuboids and edge cuboids are disjoint. -/
 theorem not_isBodyCuboid_and_isEdgeCuboid {a b c : ℝ} :
     ¬ (IsBodyCuboid a b c ∧ IsEdgeCuboid a b c) := fun ⟨hB, hE⟩ ↦ hB.2 hE.2.2.2.2.2.2.1
+
 /-- Face cuboids and edge cuboids are disjoint. -/
 theorem not_isFaceCuboid_and_isEdgeCuboid {a b c : ℝ} :
     ¬ (IsFaceCuboid a b c ∧ IsEdgeCuboid a b c) := by

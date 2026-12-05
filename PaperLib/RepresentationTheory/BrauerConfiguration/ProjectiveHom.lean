@@ -44,10 +44,12 @@ variable (k : Type*) [CommRing k] {H : Type*} [Finite H] (Γ : BrauerConfigurati
 `TauCeti.cornerSubmodule`. -/
 noncomputable def projCorner (U W : Γ.Polygon) : Submodule k (Γ.BrauerAlgebra k) :=
   TauCeti.cornerSubmodule k (Γ.vertexIdem k U) (Γ.vertexIdem k W)
+
 /-- Definitional unfolding of `projCorner` as `TauCeti.cornerSubmodule` for the vertex
 idempotents $\overline{e}_U$ and $\overline{e}_W$. -/
 lemma projCorner_def (U W : Γ.Polygon) :
     Γ.projCorner k U W = TauCeti.cornerSubmodule k (Γ.vertexIdem k U) (Γ.vertexIdem k W) := rfl
+
 /-- Membership in $\overline{e}_U \Lambda_\Gamma(k) \overline{e}_W$:
 $a \in \overline{e}_U \Lambda_\Gamma(k) \overline{e}_W \iff \overline{e}_U a = a \wedge
 a \overline{e}_W = a$. -/
@@ -58,10 +60,12 @@ a \overline{e}_W = a$. -/
     TauCeti.mul_eq_self_of_mem_cornerSubmodule_right (Γ.vertexIdem_mul_self k W) ha⟩,
     fun ⟨hl, hr⟩ ↦ (TauCeti.mem_cornerSubmodule_iff k (Γ.vertexIdem_mul_self k U)
       (Γ.vertexIdem_mul_self k W)).mpr (by rw [hl, hr])⟩
+
 /-- The stationary idempotent $\overline{e}_U$ lies in $\overline{e}_U \Lambda_\Gamma(k)
 \overline{e}_U$. -/
 theorem vertexIdem_mem_projCorner (U : Γ.Polygon) : Γ.vertexIdem k U ∈ Γ.projCorner k U U :=
   (Γ.mem_projCorner_iff k U U).mpr ⟨Γ.vertexIdem_mul_self k U, Γ.vertexIdem_mul_self k U⟩
+
 /-- Multiplication carries $(\overline{e}_U \Lambda_\Gamma(k) \overline{e}_W) \times
 (\overline{e}_W \Lambda_\Gamma(k) \overline{e}_X)$ into $\overline{e}_U \Lambda_\Gamma(k)
 \overline{e}_X$. -/
@@ -70,6 +74,7 @@ theorem mul_mem_projCorner {U W X : Γ.Polygon} {a b : Γ.BrauerAlgebra k}
     a * b ∈ Γ.projCorner k U X := by
   rw [Γ.mem_projCorner_iff k U W] at ha; rw [Γ.mem_projCorner_iff k W X] at hb
   exact (Γ.mem_projCorner_iff k U X).mpr ⟨by rw [← mul_assoc, ha.1], by rw [mul_assoc, hb.2]⟩
+
 /-- Coordinate characterization of $\overline{e}_U \Lambda_\Gamma(k) \overline{e}_W$ for
 nondegenerate $\Gamma$: $a$ lies in the corner iff $\varphi_\beta(a) = 0$ whenever
 $s(p(\beta)) \neq W$ or $t(p(\beta)) \neq U$. -/
@@ -117,17 +122,20 @@ noncomputable def projRightMulHom (U W : Γ.Polygon) (a : Γ.projCorner K U W) :
     (Γ.mem_projSummand_iff K W).mpr (by rw [mul_assoc, ((Γ.mem_projCorner_iff K U W).mp a.2).2])⟩
   map_add' y z := Subtype.ext (add_mul (y : Γ.BrauerAlgebra K) (z : Γ.BrauerAlgebra K) _)
   map_smul' r y := Subtype.ext (mul_assoc r (y : Γ.BrauerAlgebra K) _)
+
 /-- Definitional unfolding of `projRightMulHom` applied to $y \in P(U)$. -/
 lemma projRightMulHom_def (U W : Γ.Polygon) (a : Γ.projCorner K U W) (y : Γ.projSummand K U) :
     Γ.projRightMulHom K U W a y =
       ⟨(y : Γ.BrauerAlgebra K) * (a : Γ.BrauerAlgebra K),
         (Γ.mem_projSummand_iff K W).mpr (by
           rw [mul_assoc, ((Γ.mem_projCorner_iff K U W).mp a.2).2])⟩ := rfl
+
 /-- Underlying algebra element of $\rho_a(y)$ is $y a$. -/
 @[simp, grind =] theorem coe_projRightMulHom_apply (U W : Γ.Polygon) (a : Γ.projCorner K U W)
     (y : Γ.projSummand K U) :
     (Γ.projRightMulHom K U W a y : Γ.BrauerAlgebra K) =
       (y : Γ.BrauerAlgebra K) * (a : Γ.BrauerAlgebra K) := rfl
+
 /-- Composition of right-multiplication homomorphisms: $\rho_b \circ \rho_a = \rho_{a b}$. -/
 theorem projRightMulHom_comp (U W X : Γ.Polygon) (a : Γ.projCorner K U W)
     (b : Γ.projCorner K W X) :
@@ -135,10 +143,12 @@ theorem projRightMulHom_comp (U W X : Γ.Polygon) (a : Γ.projCorner K U W)
       Γ.projRightMulHom K U X
         ⟨(a : Γ.BrauerAlgebra K) * (b : Γ.BrauerAlgebra K), Γ.mul_mem_projCorner K a.2 b.2⟩ :=
   LinearMap.ext fun y ↦ Subtype.ext (mul_assoc (y : Γ.BrauerAlgebra K) a.1 b.1)
+
 /-- Right multiplication by $\overline{e}_U$ is $\mathrm{id}_{P(U)}$. -/
 theorem projRightMulHom_vertexIdem (U : Γ.Polygon) :
     Γ.projRightMulHom K U U ⟨Γ.vertexIdem K U, Γ.vertexIdem_mem_projCorner K U⟩ = LinearMap.id :=
   LinearMap.ext fun y ↦ Subtype.ext ((Γ.mem_projSummand_iff K U).mp y.2)
+
 /-- For any $\Lambda_\Gamma(K)$-linear map $\varphi : P(U) \to P(W)$,
 $\varphi(\overline{e}_U) \in \overline{e}_U \Lambda_\Gamma(K) \overline{e}_W$. -/
 theorem apply_projIdem_mem_projCorner (U W : Γ.Polygon)
@@ -150,6 +160,7 @@ theorem apply_projIdem_mem_projCorner (U W : Γ.Polygon)
     Subtype.ext (Γ.vertexIdem_mul_self K U)
   exact congrArg Subtype.val
     ((map_smul φ (Γ.vertexIdem K U) (Γ.projIdem K U)).symm.trans (congrArg φ hid))
+
 /-- **Corner identification**: $\mathrm{ev}_{U, W}(\varphi) = \varphi(\overline{e}_U)$ gives
 $\mathrm{Hom}_{\Lambda_\Gamma(K)}(P(U), P(W)) \simeq_K \overline{e}_U \Lambda_\Gamma(K)
 \overline{e}_W$ with inverse $a \mapsto \rho_a$. -/
@@ -167,18 +178,21 @@ noncomputable def projHomEquivCorner (U W : Γ.Polygon) :
   right_inv a := Subtype.ext <|
     (Γ.coe_projRightMulHom_apply K U W a (Γ.projIdem K U)).trans
       ((Γ.mem_projCorner_iff K U W).mp a.2).1
+
 /-- Definitional unfolding of `projHomEquivCorner` applied to a projective homomorphism
 $\varphi$. -/
 lemma projHomEquivCorner_def (U W : Γ.Polygon)
     (φ : Γ.projSummand K U →ₗ[Γ.BrauerAlgebra K] Γ.projSummand K W) :
     Γ.projHomEquivCorner K U W φ =
       ⟨(φ (Γ.projIdem K U) : Γ.BrauerAlgebra K), Γ.apply_projIdem_mem_projCorner K U W φ⟩ := rfl
+
 /-- Evaluation $\mathrm{ev}_{U, W}(\varphi)$ equals $\varphi(\overline{e}_U)$ in
 $\Lambda_\Gamma(K)$. -/
 @[simp, grind =] theorem coe_projHomEquivCorner_apply (U W : Γ.Polygon)
     (φ : Γ.projSummand K U →ₗ[Γ.BrauerAlgebra K] Γ.projSummand K W) :
     (Γ.projHomEquivCorner K U W φ : Γ.BrauerAlgebra K) =
       (φ (Γ.projIdem K U) : Γ.BrauerAlgebra K) := rfl
+
 /-- The inverse of $\mathrm{ev}_{U, W}$ is right multiplication $a \mapsto \rho_a$. -/
 @[simp, grind =] theorem projHomEquivCorner_symm_apply (U W : Γ.Polygon)
     (a : Γ.projCorner K U W) :
@@ -201,10 +215,12 @@ noncomputable def radProjHom (U W : Γ.Polygon) :
   smul_mem' c {φ} hφ := by
     rintro _ ⟨x, rfl⟩; change c • φ x ∈ Module.jacobson (Γ.BrauerAlgebra K) (Γ.projSummand K W)
     rw [← algebraMap_smul (Γ.BrauerAlgebra K) c (φ x)]; exact Submodule.smul_mem _ _ (hφ ⟨x, rfl⟩)
+
 /-- Definitional unfolding of the carrier of `radProjHom`. -/
 lemma radProjHom_def (U W : Γ.Polygon) :
     (Γ.radProjHom K U W : Set (Γ.projSummand K U →ₗ[Γ.BrauerAlgebra K] Γ.projSummand K W)) =
       {φ | LinearMap.range φ ≤ Module.jacobson (Γ.BrauerAlgebra K) (Γ.projSummand K W)} := rfl
+
 /-- Membership in $\mathrm{rad}_{\Lambda_\Gamma(K)}(P(U), P(W))$. -/
 @[simp, grind =] theorem mem_radProjHom_iff (U W : Γ.Polygon)
     {φ : Γ.projSummand K U →ₗ[Γ.BrauerAlgebra K] Γ.projSummand K W} :
@@ -223,6 +239,7 @@ theorem mem_radProjHom_iff_not_surjective (U W : Γ.Polygon)
   rw [Γ.mem_radProjHom_iff K U W, Γ.jacobson_projSummand K W, ← LinearMap.range_eq_top]
   exact ⟨fun hle htop ↦ (Γ.isCoatom_projRadical K W).1 (top_le_iff.mp (htop ▸ hle)),
     Γ.le_projRadical_of_ne_top K W⟩
+
 /-- A homomorphism $\varphi : P(U) \to P(W)$ is radical iff
 $\varepsilon_W(\varphi(\overline{e}_U)) = 0$. -/
 theorem mem_radProjHom_iff_augAlgHom_eq_zero (U W : Γ.Polygon)
@@ -238,6 +255,7 @@ theorem mem_radProjHom_iff_augAlgHom_eq_zero (U W : Γ.Polygon)
     congrArg (fun f : Γ.projSummand K U →ₗ[Γ.BrauerAlgebra K] Γ.projSummand K W ↦
       (f y : Γ.BrauerAlgebra K)) hφ.symm
   rw [hmul, map_mul, h0, mul_zero]
+
 /-- **Three-way characterization of radical projective homomorphisms**. -/
 theorem mem_radProjHom_tfae (U W : Γ.Polygon)
     (φ : Γ.projSummand K U →ₗ[Γ.BrauerAlgebra K] Γ.projSummand K W) :
@@ -246,16 +264,19 @@ theorem mem_radProjHom_tfae (U W : Γ.Polygon)
   tfae_have 1 ↔ 2 := Γ.mem_radProjHom_iff_not_surjective K U W
   tfae_have 1 ↔ 3 := Γ.mem_radProjHom_iff_augAlgHom_eq_zero K U W
   tfae_finish
+
 /-- Whenever $U \neq W$, every $\Lambda_\Gamma(K)$-linear map $P(U) \to P(W)$ is radical. -/
 theorem radProjHom_eq_top_of_ne {U W : Γ.Polygon} (hUW : U ≠ W) :
     Γ.radProjHom K U W = ⊤ := by
   rw [eq_top_iff]; intro φ _; rw [Γ.mem_radProjHom_iff_augAlgHom_eq_zero K U W]
   have hl := ((Γ.mem_projCorner_iff K U W).mp (Γ.apply_projIdem_mem_projCorner K U W φ)).1
   rw [← hl, map_mul, Γ.augAlgHom_vertexIdem_of_ne K hUW.symm, zero_mul]
+
 /-- The identity $\mathrm{id}_{P(U)}$ is never radical (non-tautology witness). -/
 theorem id_notMem_radProjHom (U : Γ.Polygon) :
     (LinearMap.id : Module.End (Γ.BrauerAlgebra K) (Γ.projSummand K U)) ∉ Γ.radProjHom K U U := by
   rw [Γ.mem_radProjHom_iff_not_surjective K U U, not_not]; exact Function.surjective_id
+
 /-- Every diagonal projective endomorphism space contains a nonzero radical endomorphism (positive
 non-vacuity witness for `BrauerConfiguration.radProjHom`). -/
 theorem exists_ne_zero_mem_radProjHom (U : Γ.Polygon) :
@@ -287,12 +308,14 @@ def fullOrbitSubpathSet (W U : Γ.Polygon) : Set (TotalPath Γ.FullQuiverVertex)
   {p | ∃ (h : H) (r t : ℕ), Γ.polygonOf h = W ∧ r < Γ.m (Γ.s h) ∧
     1 ≤ t ∧ t ≤ Γ.valency (Γ.s h) ∧ Γ.polygonOf ((Γ.σ ^ t) h) = U ∧
     p = Γ.fullOrbitTotalPath h (r * Γ.valency (Γ.s h) + t)}
+
 /-- Definitional unfolding of `fullOrbitSubpathSet`. -/
 lemma fullOrbitSubpathSet_def (W U : Γ.Polygon) :
     Γ.fullOrbitSubpathSet W U =
       {p | ∃ (h : H) (r t : ℕ), Γ.polygonOf h = W ∧ r < Γ.m (Γ.s h) ∧
         1 ≤ t ∧ t ≤ Γ.valency (Γ.s h) ∧ Γ.polygonOf ((Γ.σ ^ t) h) = U ∧
         p = Γ.fullOrbitTotalPath h (r * Γ.valency (Γ.s h) + t)} := rfl
+
 /-- Membership in $\mathcal{P}(W, U)$. -/
 @[simp, grind =] theorem mem_fullOrbitSubpathSet_iff (W U : Γ.Polygon)
     {p : TotalPath Γ.FullQuiverVertex} :
@@ -300,14 +323,17 @@ lemma fullOrbitSubpathSet_def (W U : Γ.Polygon) :
       ∃ (h : H) (r t : ℕ), Γ.polygonOf h = W ∧ r < Γ.m (Γ.s h) ∧
         1 ≤ t ∧ t ≤ Γ.valency (Γ.s h) ∧ Γ.polygonOf ((Γ.σ ^ t) h) = U ∧
         p = Γ.fullOrbitTotalPath h (r * Γ.valency (Γ.s h) + t) := Iff.rfl
+
 /-- Positive-length normal-form basis index subtype $\mathcal{B}_{\mathrm{rad}}(W, U)$. -/
 abbrev RadBasisIndex (W U : Γ.Polygon) : Type _ :=
   {b : Γ.BasisIndex // (∀ V : Γ.Polygon, b ≠ .idem V) ∧
     b.sourcePolygon = W ∧ b.targetPolygon = U}
+
 private lemma σ_pow_mul_valency_add (h : H) (r t : ℕ) :
     (Γ.σ ^ (r * Γ.valency (Γ.s h) + t)) h = (Γ.σ ^ t) h := by
   rw [add_comm, pow_add, Equiv.Perm.mul_apply,
     (Γ.σ_pow_apply_eq_self_iff h (r * Γ.valency (Γ.s h))).mpr (dvd_mul_left _ _)]
+
 private lemma mul_valency_add_le_specialCycleLength (h : H) {r t : ℕ}
     (hr : r < Γ.m (Γ.s h)) (ht : t ≤ Γ.valency (Γ.s h)) :
     r * Γ.valency (Γ.s h) + t ≤ Γ.specialCycleLength h := by
@@ -315,6 +341,7 @@ private lemma mul_valency_add_le_specialCycleLength (h : H) {r t : ℕ}
   calc r * Γ.valency (Γ.s h) + t
       ≤ (r + 1) * Γ.valency (Γ.s h) := by have := ht; nlinarith
     _ ≤ Γ.m (Γ.s h) * Γ.valency (Γ.s h) := Nat.mul_le_mul_right _ hr
+
 private lemma div_valency_lt_m (h : H) {m : ℕ} (hm₁ : 1 ≤ m) (hm₂ : m ≤ Γ.specialCycleLength h) :
     (m - 1) / Γ.valency (Γ.s h) < Γ.m (Γ.s h) := by
   rw [specialCycleLength_apply] at hm₂; set v := Γ.valency (Γ.s h)
@@ -348,15 +375,18 @@ variable (k : Type*) [CommRing k] {H : Type*} [Finite H] (Γ : BrauerConfigurati
 $\widetilde{I}_\Gamma$ of all paths in $\mathcal{P}(W, U)$. -/
 noncomputable def fullOrbitCosetSet (W U : Γ.Polygon) : Set (Γ.FullBrauerAlgebra k) :=
   (fun p ↦ Γ.mkQFullBrauerAlgebra k (ofPath p)) '' Γ.fullOrbitSubpathSet W U
+
 /-- Definitional unfolding of `fullOrbitCosetSet`. -/
 lemma fullOrbitCosetSet_def (W U : Γ.Polygon) :
     Γ.fullOrbitCosetSet k W U =
       (fun p ↦ Γ.mkQFullBrauerAlgebra k (ofPath p)) '' Γ.fullOrbitSubpathSet W U := rfl
+
 /-- Membership in $\mathcal{C}(W, U)$. -/
 @[simp, grind =] theorem mem_fullOrbitCosetSet_iff (W U : Γ.Polygon)
     {c : Γ.FullBrauerAlgebra k} :
     c ∈ Γ.fullOrbitCosetSet k W U ↔
       ∃ p ∈ Γ.fullOrbitSubpathSet W U, Γ.mkQFullBrauerAlgebra k (ofPath p) = c := Iff.rfl
+
 private lemma exists_mul_valency_add_of_le_specialCycleLength (h : H) {m : ℕ}
     (hm₁ : 1 ≤ m) (hm₂ : m ≤ Γ.specialCycleLength h) :
     ∃ r t : ℕ, r < Γ.m (Γ.s h) ∧ 1 ≤ t ∧ t ≤ Γ.valency (Γ.s h) ∧
@@ -416,6 +446,7 @@ theorem bijOn_fullBrauerAlgEquiv_fullOrbitCosetSet (W U : Γ.Polygon) :
       dsimp only
       rw [fullBrauerAlgEquiv_apply, Γ.fromFullBrauerAlgHom_fullOrbit_specialCycleLength k h,
         hh, BasisIndex.toAlgebra_specialCycle]
+
 /-- For $c \in \mathcal{C}(W, U)$, $\Psi_\Gamma(c) \in \overline{e}_U \Lambda_\Gamma(k)
 \overline{e}_W$. -/
 theorem fullBrauerAlgEquiv_mem_projCorner_of_mem_fullOrbitCosetSet {W U : Γ.Polygon}
@@ -426,6 +457,7 @@ theorem fullBrauerAlgEquiv_mem_projCorner_of_mem_fullOrbitCosetSet {W U : Γ.Pol
   dsimp only at hb; rw [← hb, Γ.mem_projCorner_iff k U W]; classical
   exact ⟨by rw [Γ.vertexIdem_mul_toAlgebra k, htgt, ite_eq_left rfl],
     by rw [Γ.toAlgebra_mul_vertexIdem k, hsrc, ite_eq_left rfl]⟩
+
 /-- For $c \in \mathcal{C}(W, U)$, $\varepsilon_W(\Psi_\Gamma(c)) = 0$. -/
 theorem augAlgHom_fullBrauerAlgEquiv_of_mem_fullOrbitCosetSet {W U : Γ.Polygon}
     {c : Γ.FullBrauerAlgebra k} (hc : c ∈ Γ.fullOrbitCosetSet k W U) :
@@ -448,6 +480,7 @@ noncomputable def inducedProjHom (U W : Γ.Polygon) (c : Γ.fullOrbitCosetSet K 
   Γ.projRightMulHom K U W
     ⟨Γ.fullBrauerAlgEquiv K c.1,
       Γ.fullBrauerAlgEquiv_mem_projCorner_of_mem_fullOrbitCosetSet K c.2⟩
+
 /-- Definitional unfolding of `inducedProjHom` in terms of `projRightMulHom` and
 `fullBrauerAlgEquiv`. -/
 lemma inducedProjHom_def (U W : Γ.Polygon) (c : Γ.fullOrbitCosetSet K W U) :
@@ -455,32 +488,38 @@ lemma inducedProjHom_def (U W : Γ.Polygon) (c : Γ.fullOrbitCosetSet K W U) :
       Γ.projRightMulHom K U W
         ⟨Γ.fullBrauerAlgEquiv K c.1,
           Γ.fullBrauerAlgEquiv_mem_projCorner_of_mem_fullOrbitCosetSet K c.2⟩ := rfl
+
 /-- Underlying algebra element of $\widetilde{\rho}_c(y)$ is $y\,\Psi_\Gamma(c)$. -/
 @[simp, grind =] theorem coe_inducedProjHom_apply (U W : Γ.Polygon)
     (c : Γ.fullOrbitCosetSet K W U) (y : Γ.projSummand K U) :
     (Γ.inducedProjHom K U W c y : Γ.BrauerAlgebra K) =
       (y : Γ.BrauerAlgebra K) * Γ.fullBrauerAlgEquiv K c.1 := rfl
+
 private lemma coe_inducedProjHom_projIdem (U W : Γ.Polygon) (c : Γ.fullOrbitCosetSet K W U) :
     (Γ.inducedProjHom K U W c (Γ.projIdem K U) : Γ.BrauerAlgebra K) =
       Γ.fullBrauerAlgEquiv K c.1 :=
   (Γ.coe_inducedProjHom_apply K U W c (Γ.projIdem K U)).trans
     ((Γ.mem_projCorner_iff K U W).mp
       (Γ.fullBrauerAlgEquiv_mem_projCorner_of_mem_fullOrbitCosetSet K c.2)).1
+
 /-- Every coset-induced homomorphism $\widetilde{\rho}_c$ is radical. -/
 theorem inducedProjHom_mem_radProjHom (U W : Γ.Polygon) (c : Γ.fullOrbitCosetSet K W U) :
     Γ.inducedProjHom K U W c ∈ Γ.radProjHom K U W := by
   rw [Γ.mem_radProjHom_iff_augAlgHom_eq_zero K U W, coe_inducedProjHom_projIdem]
   exact Γ.augAlgHom_fullBrauerAlgEquiv_of_mem_fullOrbitCosetSet K c.2
+
 private lemma injective_radBasisIndex_toAlgebra (W U : Γ.Polygon) :
     Function.Injective (fun b : Γ.RadBasisIndex W U ↦ b.1.toAlgebra K) :=
   ((Γ.linearIndependent_toAlgebra K).comp
     (Subtype.val : Γ.RadBasisIndex W U → Γ.BasisIndex) Subtype.val_injective).injective
+
 /-- Canonical bijection $\mathcal{C}(W, U) \simeq \mathcal{B}_{\mathrm{rad}}(W, U)$ induced by
 $\Psi_\Gamma$ over $K$. -/
 noncomputable def fullOrbitCosetSetEquivRadBasisIndex (W U : Γ.Polygon) :
     Γ.fullOrbitCosetSet K W U ≃ Γ.RadBasisIndex W U :=
   ((Γ.bijOn_fullBrauerAlgEquiv_fullOrbitCosetSet K W U).equiv _).trans
     (Equiv.ofInjective _ (by exact injective_radBasisIndex_toAlgebra K Γ W U)).symm
+
 /-- Basis element associated to `fullOrbitCosetSetEquivRadBasisIndex c` equals $\Psi_\Gamma(c)$. -/
 @[simp, grind =] theorem toAlgebra_fullOrbitCosetSetEquivRadBasisIndex (W U : Γ.Polygon)
     (c : Γ.fullOrbitCosetSet K W U) :
@@ -490,6 +529,7 @@ noncomputable def fullOrbitCosetSetEquivRadBasisIndex (W U : Γ.Polygon) :
     ((Equiv.ofInjective (fun b : Γ.RadBasisIndex W U ↦ b.1.toAlgebra K)
       (injective_radBasisIndex_toAlgebra K Γ W U)).apply_symm_apply
       ((Γ.bijOn_fullBrauerAlgEquiv_fullOrbitCosetSet K W U).equiv _ c))
+
 private lemma linearIndependent_radProjHom (U W : Γ.Polygon) :
     LinearIndependent K (fun c : Γ.fullOrbitCosetSet K W U ↦
       (⟨Γ.inducedProjHom K U W c, Γ.inducedProjHom_mem_radProjHom K U W c⟩ :
@@ -508,6 +548,7 @@ private lemma linearIndependent_radProjHom (U W : Γ.Polygon) :
   rw [hcomp]
   exact (Γ.linearIndependent_toAlgebra K).comp _
     (Subtype.val_injective.comp (Γ.fullOrbitCosetSetEquivRadBasisIndex K W U).injective)
+
 private lemma span_radProjHom_eq_top (U W : Γ.Polygon) :
     Submodule.span K (Set.range fun c : Γ.fullOrbitCosetSet K W U ↦
       (⟨Γ.inducedProjHom K U W c, Γ.inducedProjHom_mem_radProjHom K U W c⟩ :
@@ -542,17 +583,20 @@ private lemma span_radProjHom_eq_top (U W : Γ.Polygon) :
     · by_contra hne; exact hb0 (by rw [ha_coord b (Or.inr hne), zero_smul])
   rw [← hsum_eq]
   exact Submodule.sum_mem _ fun b _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨e.symm b, rfl⟩)
+
 /-- **Explicit $K$-basis $\{\widetilde{\rho}_c\}_{c \in \mathcal{C}(W, U)}$ of
 $\mathrm{rad}_{\Lambda_\Gamma(K)}(P(U), P(W))$**. -/
 noncomputable def radProjHomBasis (U W : Γ.Polygon) :
     Module.Basis (Γ.fullOrbitCosetSet K W U) K (Γ.radProjHom K U W) :=
   Module.Basis.mk (v := fun c ↦ ⟨Γ.inducedProjHom K U W c, Γ.inducedProjHom_mem_radProjHom K U W c⟩)
     (by exact linearIndependent_radProjHom K Γ U W) (by exact (span_radProjHom_eq_top K Γ U W).ge)
+
 /-- Underlying homomorphism of `radProjHomBasis K U W c` is $\widetilde{\rho}_c$. -/
 @[simp, grind =] theorem coe_radProjHomBasis_apply (U W : Γ.Polygon)
     (c : Γ.fullOrbitCosetSet K W U) : (Γ.radProjHomBasis K U W c :
       Γ.projSummand K U →ₗ[Γ.BrauerAlgebra K] Γ.projSummand K W) = Γ.inducedProjHom K U W c := by
   rw [radProjHomBasis, Module.Basis.mk_apply]
+
 /-- **Explicit $K$-basis $\{\widetilde{\rho}_c\}_{c \in \mathcal{C}(W, U)}$ of
 $\mathrm{Hom}_{\Lambda_\Gamma(K)}(P(U), P(W))$ for distinct polygons $U \neq W$**. -/
 noncomputable def projHomBasisOfNe {U W : Γ.Polygon} (hUW : U ≠ W) :
@@ -560,11 +604,13 @@ noncomputable def projHomBasisOfNe {U W : Γ.Polygon} (hUW : U ≠ W) :
       (Γ.projSummand K U →ₗ[Γ.BrauerAlgebra K] Γ.projSummand K W) :=
   (Γ.radProjHomBasis K U W).map
     (LinearEquiv.ofTop (Γ.radProjHom K U W) (Γ.radProjHom_eq_top_of_ne K hUW))
+
 /-- Evaluation of `projHomBasisOfNe` at $c$ equals $\widetilde{\rho}_c$. -/
 @[simp, grind =] theorem coe_projHomBasisOfNe_apply {U W : Γ.Polygon} (hUW : U ≠ W)
     (c : Γ.fullOrbitCosetSet K W U) :
     Γ.projHomBasisOfNe K hUW c = Γ.inducedProjHom K U W c := by
   rw [projHomBasisOfNe, Module.Basis.map_apply, LinearEquiv.ofTop_apply, coe_radProjHomBasis_apply]
+
 private lemma linearIndependent_projEndBasis (U : Γ.Polygon) :
     LinearIndependent K (fun x : Option (Γ.fullOrbitCosetSet K U U) ↦ x.elim
       (LinearMap.id : Module.End (Γ.BrauerAlgebra K) (Γ.projSummand K U))
@@ -589,6 +635,7 @@ private lemma linearIndependent_projEndBasis (U : Γ.Polygon) :
       exact (coe_inducedProjHom_projIdem K Γ U U c).trans
         (Γ.toAlgebra_fullOrbitCosetSetEquivRadBasisIndex K U U c).symm
   rw [hcomp]; exact (Γ.linearIndependent_toAlgebra K).comp emb hemb_inj
+
 private lemma span_projEndBasis_eq_top (U : Γ.Polygon) :
     Submodule.span K (Set.range fun x : Option (Γ.fullOrbitCosetSet K U U) ↦ x.elim
       (LinearMap.id : Module.End (Γ.BrauerAlgebra K) (Γ.projSummand K U))
@@ -613,6 +660,7 @@ private lemma span_projEndBasis_eq_top (U : Γ.Polygon) :
     rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩; exact ⟨some c, (Γ.coe_radProjHomBasis_apply K U U c).symm⟩
   rw [← sub_add_cancel φ (μ • LinearMap.id)]
   exact Submodule.add_mem _ hψ_span (Submodule.smul_mem _ μ (Submodule.subset_span ⟨none, rfl⟩))
+
 /-- **Explicit $K$-basis $\{\mathrm{id}_{P(U)}\} \sqcup \{\widetilde{\rho}_c\}_{c \in
 \mathcal{C}(U, U)}$ of $\mathrm{End}_{\Lambda_\Gamma(K)}(P(U))$**. -/
 noncomputable def projEndBasis (U : Γ.Polygon) :
@@ -620,9 +668,11 @@ noncomputable def projEndBasis (U : Γ.Polygon) :
       (Module.End (Γ.BrauerAlgebra K) (Γ.projSummand K U)) :=
   Module.Basis.mk (v := fun x ↦ x.elim LinearMap.id (Γ.inducedProjHom K U U))
     (by exact linearIndependent_projEndBasis K Γ U) (by exact (span_projEndBasis_eq_top K Γ U).ge)
+
 /-- Evaluation of `projEndBasis K U` at `none` is $\mathrm{id}_{P(U)}$. -/
 @[simp, grind =] theorem projEndBasis_none (U : Γ.Polygon) :
     Γ.projEndBasis K U none = LinearMap.id := by rw [projEndBasis, Module.Basis.mk_apply]; rfl
+
 /-- Evaluation of `projEndBasis K U` at `some c` is $\widetilde{\rho}_c$. -/
 @[simp, grind =] theorem projEndBasis_some (U : Γ.Polygon) (c : Γ.fullOrbitCosetSet K U U) :
     Γ.projEndBasis K U (some c) = Γ.inducedProjHom K U U c := by
@@ -636,8 +686,10 @@ variable {H : Type*} [Fintype H] [DecidableEq H] (Γ : BrauerConfiguration H)
 
 private def OrbitStepFiber (h : H) (U : Γ.Polygon) : Type _ :=
   {m : ℕ // 1 ≤ m ∧ m ≤ Γ.specialCycleLength h ∧ Γ.polygonOf ((Γ.σ ^ m) h) = U}
+
 private def OrbitPairIndex (W U : Γ.Polygon) : Type _ :=
   Σ h : {h : H // Γ.polygonOf h = W}, OrbitStepFiber Γ h.1 U
+
 private noncomputable def orbitStepFiberEquiv (h : H) (U : Γ.Polygon) :
     OrbitStepFiber Γ h U ≃ Fin (Γ.m (Γ.s h)) × {f : H // Γ.s f = Γ.s h ∧ Γ.polygonOf f = U} where
   toFun x :=
@@ -667,10 +719,12 @@ private noncomputable def orbitStepFiberEquiv (h : H) (U : Γ.Polygon) :
       rw [show r * v + t - 1 = (t - 1) + r * v by omega, Nat.add_mul_div_right _ _ hv,
         Nat.div_eq_of_lt (by omega), zero_add]
     · apply Subtype.ext; dsimp only; rw [σ_pow_mul_valency_add, Γ.σ_pow_stepExponent_apply]
+
 private noncomputable def orbitPairIndexEquivSigma (W U : Γ.Polygon) :
     OrbitPairIndex Γ W U ≃ Σ h : {h : H // Γ.polygonOf h = W},
       Fin (Γ.m (Γ.s h.1)) × {f : H // Γ.s f = Γ.s h.1 ∧ Γ.polygonOf f = U} :=
   Equiv.sigmaCongrRight fun h ↦ orbitStepFiberEquiv Γ h.1 U
+
 private lemma card_orbitPairIndex (W U : Γ.Polygon) [Fintype (OrbitPairIndex Γ W U)] :
     Fintype.card (OrbitPairIndex Γ W U) = ∑ w : Γ.Vertex, Γ.m w * Γ.occ w U * Γ.occ w W := by
   classical
@@ -696,6 +750,7 @@ private lemma card_orbitPairIndex (W U : Γ.Polygon) [Fintype (OrbitPairIndex Γ
   rw [hconst, show ((Γ.polygonFinset W).filter (fun h ↦ Γ.s h = w)).card = Γ.occ w W from by
     rw [Γ.occ_eq_card_filter w W]; congr 1; ext h
     simp [Finset.mem_filter, Γ.mem_polygonFinset_iff, and_comm]]; ring
+
 private noncomputable def orbitPairIndexEquivRadBasisIndexOfNe {U W : Γ.Polygon} (hUW : U ≠ W) :
     OrbitPairIndex Γ W U ≃ Γ.RadBasisIndex W U where
   toFun x :=
@@ -713,6 +768,7 @@ private noncomputable def orbitPairIndexEquivRadBasisIndexOfNe {U W : Γ.Polygon
     | idem V => exact False.elim (hni V rfl)
     | properOrbit _ _ _ _ => rfl
     | specialCycle _ => exact False.elim (hUW (htgt.symm.trans hsrc))
+
 private noncomputable def radBasisIndexSelfSumEquiv (U : Γ.Polygon) :
     Γ.RadBasisIndex U U ⊕ {h : H // Γ.polygonOf h = U} ≃ OrbitPairIndex Γ U U ⊕ Unit where
   toFun
@@ -761,6 +817,7 @@ theorem finrank_projHom_of_ne {U W : Γ.Polygon} (hUW : U ≠ W) :
   rw [Module.finrank_eq_card_basis (Γ.projHomBasisOfNe K hUW),
     Fintype.card_congr (Γ.fullOrbitCosetSetEquivRadBasisIndex K W U),
     ← Fintype.card_congr (orbitPairIndexEquivRadBasisIndexOfNe Γ hUW), card_orbitPairIndex Γ W U]
+
 /-- **Diagonal Cartan dimension identity (additive, subtraction-free form)**:
 $\dim_K \mathrm{End}_{\Lambda_\Gamma(K)}(P(U)) + \# U =
 2 + \sum_{w \in \Gamma_0} \mathfrak{m}(w)\,\mathrm{occ}(w, U)^2$. -/
@@ -780,6 +837,7 @@ theorem finrank_projEnd_add_polygonSize (U : Γ.Polygon) :
   rw [Module.finrank_eq_card_basis (Γ.projEndBasis K U), Fintype.card_option,
     Fintype.card_congr (Γ.fullOrbitCosetSetEquivRadBasisIndex K U U)]
   rw [hpol, hsq] at hcard_sum; omega
+
 /-- **Diagonal Cartan dimension formula (guarded natural-number form)**:
 $\dim_K \mathrm{End}_{\Lambda_\Gamma(K)}(P(U)) =
 2 + \sum_{w \in \Gamma_0} \mathfrak{m}(w)\,\mathrm{occ}(w, U)^2 - \# U$
@@ -788,6 +846,7 @@ theorem finrank_projEnd (U : Γ.Polygon) :
     Module.finrank K (Module.End (Γ.BrauerAlgebra K) (Γ.projSummand K U)) =
       2 + ∑ w : Γ.Vertex, Γ.m w * Γ.occ w U ^ 2 - Γ.polygonSize U := by
   have h := Γ.finrank_projEnd_add_polygonSize K U; omega
+
 /-- **Diagonal Cartan dimension formula in $\mathbb{Z}$**:
 $\dim_K \mathrm{End}_{\Lambda_\Gamma(K)}(P(U)) =
 2 - \# U + \sum_{w \in \Gamma_0} \mathfrak{m}(w)\,\mathrm{occ}(w, U)^2$. -/
@@ -796,6 +855,7 @@ theorem finrank_projEnd_int (U : Γ.Polygon) :
       2 - (Γ.polygonSize U : ℤ) + ∑ w : Γ.Vertex, (Γ.m w : ℤ) * (Γ.occ w U : ℤ) ^ 2 := by
   have h := congrArg (Nat.cast (R := ℤ)) (Γ.finrank_projEnd_add_polygonSize K U)
   push_cast at h; omega
+
 /-- **Edge Cartan dimension formula**: whenever $U \in \Gamma_1$ is an edge ($\# U = 2$),
 $\dim_K \mathrm{End}_{\Lambda_\Gamma(K)}(P(U)) =
 \sum_{w \in \Gamma_0} \mathfrak{m}(w)\,\mathrm{occ}(w, U)^2$. -/
@@ -827,6 +887,7 @@ private lemma doubleEdge_vertex_univ : (Finset.univ : Finset doubleEdgeBrauerGra
   ext w; obtain ⟨h, rfl⟩ := doubleEdgeBrauerGraph.s_surjective w
   simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff,
     doubleEdgeBrauerGraph_s_eq_iff]; fin_cases h <;> decide
+
 private lemma doubleEdge_occ_eq (a b c : Fin 4) (hc : ∀ h : Fin 4,
     (a = h ∨ a = (Equiv.swap 0 2 * Equiv.swap 1 3 : Equiv.Perm (Fin 4)) h) ∧
     (b = h ∨ b = (Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) h) ↔ h = c) :
@@ -837,6 +898,7 @@ private lemma doubleEdge_occ_eq (a b c : Fin 4) (hc : ∀ h : Fin 4,
     ext h; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
       doubleEdgeBrauerGraph_s_eq_iff, doubleEdgeBrauerGraph_polygonOf_eq_iff]
     exact hc h, Finset.card_singleton]
+
 private lemma singleVertex_sum_m_occ_sq {H : Type*} [Fintype H] [DecidableEq H]
     (Γ : BrauerConfiguration H) (h₀ : H) (hs : ∀ h : H, Γ.s h = Γ.s h₀)
     (hp : ∀ h : H, Γ.polygonOf h = Γ.polygonOf h₀) :
@@ -879,6 +941,7 @@ theorem finrank_projEnd_doubleEdgeBrauerGraph (K : Type*) [Field K] :
     doubleEdgeBrauerGraph.m_eq_one_of_isMultiplicityFree,
     doubleEdge_occ_eq 0 0 0 (by decide),
     doubleEdge_occ_eq 1 0 1 (by decide)]; norm_num
+
 /-- Concrete self-folded edge Cartan witness on `loopBrauerGraph`: over any field $K$,
 $\dim_K \mathrm{End}_{\Lambda_\Gamma(K)}(P(U)) = 4$. -/
 theorem finrank_projEnd_loopBrauerGraph (K : Type*) [Field K] :
@@ -888,6 +951,7 @@ theorem finrank_projEnd_loopBrauerGraph (K : Type*) [Field K] :
   rw [loopBrauerGraph.finrank_projEnd_of_isBrauerGraph K,
     singleVertex_sum_m_occ_sq loopBrauerGraph 0 loopBrauerGraph_s_eq loopBrauerGraph_polygonOf_eq,
     loopBrauerGraph_m, Fintype.card_fin]; norm_num
+
 /-- Concrete non-edge ($3$-gon) Cartan witness on `triangleBrauerConfig`: over any field $K$,
 $\dim_K \mathrm{End}_{\Lambda_\Gamma(K)}(P(U)) = 2 - 3 + 1 \cdot 3^2 = 8$. -/
 theorem finrank_projEnd_triangleBrauerConfig (K : Type*) [Field K] :

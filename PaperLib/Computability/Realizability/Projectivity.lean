@@ -52,10 +52,12 @@ variable {A : Type u} [PartialCombinatoryAlgebra A] {A' : ElementarySubPCA A}
 private lemma mem_eval_app {n : ℕ} {t₁ t₂ : PCATerm A n} {env : Fin n → A} {a b c : A}
     (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (hc : c ∈ papp a b) :
     c ∈ (t₁.app t₂).eval env := mem_pappPart_iff.mpr ⟨a, ha, b, hb, hc⟩
+
 private lemma mem_eval_app₂ {n : ℕ} {t₀ t₁ t₂ : PCATerm A n} {env : Fin n → A} {f a b c : A}
     (hf : f ∈ t₀.eval env) (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (hc : c ∈ papp₂ f a b) :
     c ∈ ((t₀.app t₁).app t₂).eval env :=
   let ⟨_, hu, huc⟩ := mem_papp₂_iff.mp hc; mem_eval_app (mem_eval_app hf ha hu) hb huc
+
 private lemma mem_eval_app₃ {n : ℕ} {t₀ t₁ t₂ t₃ : PCATerm A n} {env : Fin n → A}
     {f a b c d : A} (hf : f ∈ t₀.eval env) (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env)
     (hc : c ∈ t₃.eval env) (hd : d ∈ papp₃ f a b c) :
@@ -70,10 +72,12 @@ private lemma mem_eval_pair_term {n : ℕ} {t₁ t₂ : PCATerm A n} {env : Fin 
 private lemma mem_eval_capp {n : ℕ} (c : A) {t : PCATerm A n} {env : Fin n → A} {a b : A}
     (ha : a ∈ t.eval env) (hb : b ∈ papp c a) : b ∈ ((PCATerm.const c).app t).eval env :=
   mem_eval_app (Part.mem_some c) ha hb
+
 private lemma mem_eval_capp₂ {n : ℕ} (c : A) {t₁ t₂ : PCATerm A n} {env : Fin n → A} {a b d : A}
     (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (hd : d ∈ papp₂ c a b) :
     d ∈ (((PCATerm.const c).app t₁).app t₂).eval env :=
   mem_eval_app₂ (Part.mem_some c) ha hb hd
+
 private lemma mem_eval_capp₃ {n : ℕ} (c : A) {t₁ t₂ t₃ : PCATerm A n} {env : Fin n → A}
     {a b e d : A} (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (he : e ∈ t₃.eval env)
     (hd : d ∈ papp₃ c a b e) :
@@ -81,24 +85,32 @@ private lemma mem_eval_capp₃ {n : ℕ} (c : A) {t₁ t₂ t₃ : PCATerm A n} 
   mem_eval_app₃ (Part.mem_some c) ha hb he hd
 
 private lemma mem_ev₁_0 (x : A) : x ∈ (PCATerm.var (0 : Fin 1)).eval ![x] := Part.mem_some x
+
 private lemma mem_ev₂_0 (x y : A) : x ∈ (PCATerm.var (0 : Fin 2)).eval ![x, y] := Part.mem_some x
+
 private lemma mem_ev₂_1 (x y : A) : y ∈ (PCATerm.var (1 : Fin 2)).eval ![x, y] := Part.mem_some y
+
 private lemma mem_ev₃_0 (x y z : A) : x ∈ (PCATerm.var (0 : Fin 3)).eval ![x, y, z] :=
   Part.mem_some x
+
 private lemma mem_ev₃_1 (x y z : A) : y ∈ (PCATerm.var (1 : Fin 3)).eval ![x, y, z] :=
   Part.mem_some y
+
 private lemma mem_ev₃_2 (x y z : A) : z ∈ (PCATerm.var (2 : Fin 3)).eval ![x, y, z] :=
   Part.mem_some z
 
 private lemma mem_snoc₃_0 (x y z p : A) :
     x ∈ (PCATerm.var (0 : Fin 3).castSucc).eval (Fin.snoc ![x, y, z] p) := by
   rw [PCATerm.eval_var, Fin.snoc_castSucc]; exact Part.mem_some x
+
 private lemma mem_snoc₃_1 (x y z p : A) :
     y ∈ (PCATerm.var (1 : Fin 3).castSucc).eval (Fin.snoc ![x, y, z] p) := by
   rw [PCATerm.eval_var, Fin.snoc_castSucc]; exact Part.mem_some y
+
 private lemma mem_snoc₃_2 (x y z p : A) :
     z ∈ (PCATerm.var (2 : Fin 3).castSucc).eval (Fin.snoc ![x, y, z] p) := by
   rw [PCATerm.eval_var, Fin.snoc_castSucc]; exact Part.mem_some z
+
 private lemma mem_snoc₃_last (x y z p : A) :
     p ∈ (PCATerm.var (Fin.last 3)).eval (Fin.snoc ![x, y, z] p) := by
   rw [PCATerm.eval_var, Fin.snoc_last]; exact Part.mem_some p
@@ -106,8 +118,10 @@ private lemma mem_snoc₃_last (x y z p : A) :
 private def pairMapComb (f g : A) : A :=
   abst₁ (.app (.app (.const pairComb) (.app (.const f) (.app (.const fstComb) (.var 0))))
     (.app (.const g) (.app (.const sndComb) (.var 0))))
+
 private lemma pairMapComb_mem {f g : A} (hf : f ∈ A') (hg : g ∈ A') : pairMapComb f g ∈ A' :=
   abst₁_mem ⟨⟨pairComb_mem A', hf, fstComb_mem A', trivial⟩, hg, sndComb_mem A', trivial⟩
+
 private lemma mem_papp_pairMapComb {f g p u v a b : A}
     (hu : u ∈ papp fstComb p) (hv : v ∈ papp sndComb p) (ha : a ∈ papp f u) (hb : b ∈ papp g v) :
     pair a b ∈ papp (pairMapComb f g) p :=
@@ -116,8 +130,10 @@ private lemma mem_papp_pairMapComb {f g p u v a b : A}
 
 private def pairSplitComb (f g : A) : A :=
   abst₁ (.app (.app (.const pairComb) (.app (.const f) (.var 0))) (.app (.const g) (.var 0)))
+
 private lemma pairSplitComb_mem {f g : A} (hf : f ∈ A') (hg : g ∈ A') : pairSplitComb f g ∈ A' :=
   abst₁_mem ⟨⟨pairComb_mem A', hf, trivial⟩, hg, trivial⟩
+
 private lemma mem_papp_pairSplitComb {f g x a b : A} (ha : a ∈ papp f x) (hb : b ∈ papp g x) :
     pair a b ∈ papp (pairSplitComb f g) x :=
   mem_papp_abst₁ (mem_eval_pair_term (mem_eval_capp _ (mem_ev₁_0 x) ha)
@@ -126,9 +142,11 @@ private lemma mem_papp_pairSplitComb {f g x a b : A} (ha : a ∈ papp f x) (hb :
 private def sndTransSymmComb (symm tr : A) : A :=
   abst₂ (.app (.app (.const tr) (.app (.const symm) (.app (.const sndComb) (.var 0))))
     (.app (.const sndComb) (.var 1)))
+
 private lemma sndTransSymmComb_mem {symm tr : A} (hs : symm ∈ A') (ht : tr ∈ A') :
     sndTransSymmComb symm tr ∈ A' :=
   abst₂_mem ⟨⟨ht, hs, sndComb_mem A', trivial⟩, sndComb_mem A', trivial⟩
+
 private lemma mem_papp₂_sndTransSymmComb {symm tr u₁ u₂ q₁ q₁' q₂ d : A}
     (hq₁ : q₁ ∈ papp sndComb u₁) (hq₂ : q₂ ∈ papp sndComb u₂)
     (hq₁' : q₁' ∈ papp symm q₁) (hd : d ∈ papp₂ tr q₁' q₂) :
@@ -137,11 +155,15 @@ private lemma mem_papp₂_sndTransSymmComb {symm tr u₁ u₂ q₁ q₁' q₂ d 
     (mem_eval_capp _ (mem_ev₂_1 u₁ u₂) hq₂) hd)
 
 private def postCompComb (f : A) : A := abst₂ (.app (.const f) (.app (.var 0) (.var 1)))
+
 private def postCompApp (f r : A) : A := abst₂App₁ (.app (.const f) (.app (.var 0) (.var 1))) r
+
 private lemma postCompComb_mem {f : A} (hf : f ∈ A') : postCompComb f ∈ A' :=
   abst₂_mem ⟨hf, trivial, trivial⟩
+
 private lemma mem_papp_postCompComb (f r : A) : postCompApp f r ∈ papp (postCompComb f) r := by
   simp only [postCompComb, postCompApp, papp_abst₂, Part.mem_some_iff]
+
 private lemma mem_papp_postCompApp {f r p u q : A} (hu : u ∈ papp r p) (hq : q ∈ papp f u) :
     q ∈ papp (postCompApp f r) p :=
   mem_papp_abst₂App₁ (mem_eval_capp _ (mem_eval_app (mem_ev₂_0 r p) (mem_ev₂_1 r p) hu) hq)
@@ -386,6 +408,7 @@ for a partitioned assembly `P`. -/
 def evalPartitionedHom (hP : P.IsPartitioned) (X : RTObj.{u, w} A') :
     RTHom A' ((expPartitioned hP X).prodObj (P.toRTObj A')) X :=
   RTHom.mk (evalPartitionedFuncRel hP X)
+
 private lemma evalPartitionedHom_def (hP : P.IsPartitioned) (X : RTObj.{u, w} A') :
     evalPartitionedHom hP X = RTHom.mk (evalPartitionedFuncRel hP X) := rfl
 

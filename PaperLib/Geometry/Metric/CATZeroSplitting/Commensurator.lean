@@ -49,11 +49,13 @@ def IsCommensurated {G : Type*} [Group G] (A Γ : Subgroup G) : Prop :=
     ((A ⊓ A.map (MulAut.conj γ).toMonoidHom).subgroupOf A).FiniteIndex ∧
     ((A ⊓ A.map (MulAut.conj γ).toMonoidHom).subgroupOf
       (A.map (MulAut.conj γ).toMonoidHom)).FiniteIndex
+
 theorem isCommensurated_def {G : Type*} [Group G] (A Γ : Subgroup G) :
     IsCommensurated A Γ = ∀ γ ∈ Γ,
       ((A ⊓ A.map (MulAut.conj γ).toMonoidHom).subgroupOf A).FiniteIndex ∧
       ((A ⊓ A.map (MulAut.conj γ).toMonoidHom).subgroupOf
         (A.map (MulAut.conj γ).toMonoidHom)).FiniteIndex := (rfl)
+
 @[grind =] theorem isCommensurated_iff {G : Type*} [Group G] {A Γ : Subgroup G} :
     IsCommensurated A Γ ↔ ∀ γ ∈ Γ,
       ((A ⊓ A.map (MulAut.conj γ).toMonoidHom).subgroupOf A).FiniteIndex ∧
@@ -67,10 +69,12 @@ def AreParallelFlats {k : ℕ} (F₁ F₂ : EuclideanSpace ℝ (Fin k) → X) : 
   Isometry F₁ ∧ Isometry F₂ ∧
     ∃ (φ : EuclideanSpace ℝ (Fin k) ≃ᵢ EuclideanSpace ℝ (Fin k)) (C : ℝ),
       ∀ u : EuclideanSpace ℝ (Fin k), dist (F₁ u) (F₂ (φ u)) ≤ C
+
 theorem areParallelFlats_def {k : ℕ} (F₁ F₂ : EuclideanSpace ℝ (Fin k) → X) :
     AreParallelFlats F₁ F₂ = (Isometry F₁ ∧ Isometry F₂ ∧
       ∃ (φ : EuclideanSpace ℝ (Fin k) ≃ᵢ EuclideanSpace ℝ (Fin k)) (C : ℝ),
         ∀ u : EuclideanSpace ℝ (Fin k), dist (F₁ u) (F₂ (φ u)) ≤ C) := (rfl)
+
 @[grind =] theorem areParallelFlats_iff {k : ℕ} {F₁ F₂ : EuclideanSpace ℝ (Fin k) → X} :
     AreParallelFlats F₁ F₂ ↔ Isometry F₁ ∧ Isometry F₂ ∧
       ∃ (φ : EuclideanSpace ℝ (Fin k) ≃ᵢ EuclideanSpace ℝ (Fin k)) (C : ℝ),
@@ -79,9 +83,11 @@ theorem areParallelFlats_def {k : ℕ} (F₁ F₂ : EuclideanSpace ℝ (Fin k) �
 /-- The union $P(F)$ of all isometric $k$-flats parallel to an isometric $k$-flat $F$. -/
 def parallelFlatSet {k : ℕ} (F : EuclideanSpace ℝ (Fin k) → X) : Set X :=
   {x : X | ∃ F' : EuclideanSpace ℝ (Fin k) → X, AreParallelFlats F F' ∧ x ∈ range F'}
+
 theorem parallelFlatSet_def {k : ℕ} (F : EuclideanSpace ℝ (Fin k) → X) :
     parallelFlatSet F =
       {x : X | ∃ F' : EuclideanSpace ℝ (Fin k) → X, AreParallelFlats F F' ∧ x ∈ range F'} := (rfl)
+
 @[grind =] theorem mem_parallelFlatSet_iff {k : ℕ} {F : EuclideanSpace ℝ (Fin k) → X} {x : X} :
     x ∈ parallelFlatSet F ↔
       ∃ F' : EuclideanSpace ℝ (Fin k) → X, AreParallelFlats F F' ∧ x ∈ range F' := Iff.rfl

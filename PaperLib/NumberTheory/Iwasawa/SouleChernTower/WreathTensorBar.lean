@@ -342,28 +342,38 @@ lemma sum_shiftDeg {p : ℕ} (hp : 0 < p) (a : Fin p → ℕ) :
 
 @[simp] theorem shiftDeg_apply {p : ℕ} (hp : 0 < p) (a : Fin p → ℕ) (i : Fin p) :
     shiftDeg hp a i = a (shiftIdx hp i) := rfl
+
 @[simp] theorem shiftBarIdx_deg {H : Type} {p m : ℕ} (hp : 0 < p) (x : TensorBarIdx H p m) :
     (shiftBarIdx hp x).deg = shiftDeg hp x.deg := rfl
+
 @[simp] theorem shiftBarIdx_tuple {H : Type} {p m : ℕ} (hp : 0 < p) (x : TensorBarIdx H p m)
     (i : Fin p) : (shiftBarIdx hp x).tuple i = x.tuple (shiftIdx hp i) := rfl
+
 theorem shiftDegSign_eq_zSign {p : ℕ} (hp : 0 < p) (a : Fin p → ℕ) :
     shiftDegSign hp a =
       zSign (a ⟨p - 1, Nat.sub_lt hp Nat.one_pos⟩ *
         degPrefix a ⟨p - 1, Nat.sub_lt hp Nat.one_pos⟩) :=
   rfl
+
 @[simp] theorem shiftDegSign_const_zero {p : ℕ} (hp : 0 < p) :
     shiftDegSign hp (fun _ ↦ 0) = 1 := by simp [shiftDegSign, zSign_zero]
+
 @[simp] theorem shiftDegPow_zero {p : ℕ} (hp : 0 < p) (a : Fin p → ℕ) :
     shiftDegPow hp 0 a = a := rfl
+
 @[simp] theorem shiftDegPow_succ {p : ℕ} (hp : 0 < p) (t : ℕ) (a : Fin p → ℕ) :
     shiftDegPow hp (t + 1) a = shiftDeg hp (shiftDegPow hp t a) := rfl
+
 @[simp] theorem shiftBarIdxPow_zero {H : Type} {p m : ℕ} (hp : 0 < p) (x : TensorBarIdx H p m) :
     shiftBarIdxPow hp 0 x = x := rfl
+
 @[simp] theorem shiftBarIdxPow_succ {H : Type} {p m : ℕ} (hp : 0 < p) (t : ℕ)
     (x : TensorBarIdx H p m) :
     shiftBarIdxPow hp (t + 1) x = shiftBarIdx hp (shiftBarIdxPow hp t x) := rfl
+
 @[simp] theorem shiftDegSignPow_zero {p : ℕ} (hp : 0 < p) (a : Fin p → ℕ) :
     shiftDegSignPow hp 0 a = 1 := rfl
+
 @[simp] theorem shiftDegSignPow_succ {p : ℕ} (hp : 0 < p) (t : ℕ) (a : Fin p → ℕ) :
     shiftDegSignPow hp (t + 1) a =
       shiftDegSign hp (shiftDegPow hp t a) * shiftDegSignPow hp t a := rfl

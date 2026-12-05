@@ -96,15 +96,19 @@ variable {ι κ ℓ : Type*} [Fintype ι] [Fintype κ] [Fintype ℓ]
 $\widehat{x}_{M, Z}(b) = (Z^{\mathsf{T}} M)^+ Z^{\mathsf{T}} b$. -/
 noncomputable def gappyPodCoeff (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (b : ι → ℝ) : κ → ℝ :=
   (Zᵀ * M).pinv *ᵥ (Zᵀ *ᵥ b)
+
 /-- Unfolded definition of `Matrix.gappyPodCoeff`. -/
 theorem gappyPodCoeff_def (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (b : ι → ℝ) :
     gappyPodCoeff M Z b = (Zᵀ * M).pinv *ᵥ (Zᵀ *ᵥ b) := by rfl
+
 @[simp, grind =] theorem gappyPodCoeff_zero_right (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) :
     gappyPodCoeff M Z 0 = 0 := by rw [gappyPodCoeff_def, mulVec_zero, mulVec_zero]
+
 /-- Additivity of `Matrix.gappyPodCoeff` in the target vector `b`. -/
 theorem gappyPodCoeff_add (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (b₁ b₂ : ι → ℝ) :
     gappyPodCoeff M Z (b₁ + b₂) = gappyPodCoeff M Z b₁ + gappyPodCoeff M Z b₂ := by
   rw [gappyPodCoeff_def, gappyPodCoeff_def, gappyPodCoeff_def, mulVec_add, mulVec_add]
+
 /-- Scalar homogeneity of `Matrix.gappyPodCoeff` in the target vector `b`. -/
 theorem gappyPodCoeff_smul (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (c : ℝ) (b : ι → ℝ) :
     gappyPodCoeff M Z (c • b) = c • gappyPodCoeff M Z b := by
@@ -113,12 +117,15 @@ theorem gappyPodCoeff_smul (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (c : �
 /-- Gappy POD oblique projector $\mathcal{P}_{M, Z} = M (Z^{\mathsf{T}} M)^+ Z^{\mathsf{T}}$. -/
 noncomputable def gappyPodProj (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) : Matrix ι ι ℝ :=
   M * (Zᵀ * M).pinv * Zᵀ
+
 /-- Unfolded definition of `Matrix.gappyPodProj`. -/
 theorem gappyPodProj_def (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) :
     gappyPodProj M Z = M * (Zᵀ * M).pinv * Zᵀ := by rfl
+
 @[simp, grind =] theorem gappyPodProj_zero_left (Z : Matrix ι ℓ ℝ) :
     gappyPodProj (0 : Matrix ι κ ℝ) Z = 0 := by
   rw [gappyPodProj_def, Matrix.mul_zero, pinv_zero, Matrix.mul_zero, Matrix.zero_mul]
+
 @[simp, grind =] theorem gappyPodProj_zero_right (M : Matrix ι κ ℝ) :
     gappyPodProj M (0 : Matrix ι ℓ ℝ) = 0 := by
   rw [gappyPodProj_def, transpose_zero, Matrix.mul_zero]
@@ -126,21 +133,26 @@ theorem gappyPodProj_def (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) :
 /-- Gappy POD reconstruction $\widetilde{b}_{M, Z}(b) = M \widehat{x}_{M, Z}(b)$ of `b : ι → ℝ`. -/
 noncomputable def gappyPodApprox (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (b : ι → ℝ) : ι → ℝ :=
   M *ᵥ gappyPodCoeff M Z b
+
 /-- Unfolded definition of `Matrix.gappyPodApprox`. -/
 theorem gappyPodApprox_def (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (b : ι → ℝ) :
     gappyPodApprox M Z b = M *ᵥ gappyPodCoeff M Z b := by rfl
+
 /-- Action identity: `gappyPodApprox M Z b = gappyPodProj M Z *ᵥ b`. -/
 theorem gappyPodApprox_eq_gappyPodProj_mulVec (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (b : ι → ℝ) :
     gappyPodApprox M Z b = gappyPodProj M Z *ᵥ b := by
   rw [gappyPodApprox_def, gappyPodCoeff_def, gappyPodProj_def, mulVec_mulVec, mulVec_mulVec,
     Matrix.mul_assoc]
+
 @[simp, grind =] theorem gappyPodApprox_zero_right (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) :
     gappyPodApprox M Z 0 = 0 := by rw [gappyPodApprox_def, gappyPodCoeff_zero_right, mulVec_zero]
+
 /-- Additivity of `Matrix.gappyPodApprox` in the target vector `b`. -/
 theorem gappyPodApprox_add (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (b₁ b₂ : ι → ℝ) :
     gappyPodApprox M Z (b₁ + b₂) = gappyPodApprox M Z b₁ + gappyPodApprox M Z b₂ := by
   rw [gappyPodApprox_def, gappyPodCoeff_add, mulVec_add, ← gappyPodApprox_def,
     ← gappyPodApprox_def]
+
 /-- Scalar homogeneity of `Matrix.gappyPodApprox` in the target vector `b`. -/
 theorem gappyPodApprox_smul (M : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (c : ℝ) (b : ι → ℝ) :
     gappyPodApprox M Z (c • b) = c • gappyPodApprox M Z b := by
@@ -309,9 +321,11 @@ variable {ι κ ℓ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [Fintype
 $d_{Q, Z}(b) = (Z^{\mathsf{T}} Q)^+ Z^{\mathsf{T}} (I - Q Q^{\mathsf{T}}) b$. -/
 noncomputable def gappyPodDefect (Q : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (b : ι → ℝ) : κ → ℝ :=
   (Zᵀ * Q).pinv *ᵥ (Zᵀ *ᵥ ((1 - Q * Qᵀ) *ᵥ b))
+
 /-- Unfolded definition of `Matrix.gappyPodDefect`. -/
 theorem gappyPodDefect_def (Q : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (b : ι → ℝ) :
     gappyPodDefect Q Z b = (Zᵀ * Q).pinv *ᵥ (Zᵀ *ᵥ ((1 - Q * Qᵀ) *ᵥ b)) := by rfl
+
 /-- `Matrix.gappyPodDefect Q Z b` equals `Matrix.gappyPodCoeff Q Z ((1 - Q * Qᵀ) *ᵥ b)`. -/
 theorem gappyPodDefect_eq_gappyPodCoeff (Q : Matrix ι κ ℝ) (Z : Matrix ι ℓ ℝ) (b : ι → ℝ) :
     gappyPodDefect Q Z b = gappyPodCoeff Q Z ((1 - Q * Qᵀ) *ᵥ b) := by rfl
@@ -540,31 +554,40 @@ variable {ι κ : Type*} [Fintype ι]
 `j`. -/
 noncomputable def colNorm (A : Matrix ι κ ℝ) (j : κ) : ℝ :=
   Real.sqrt (dotProduct (A.col j) (A.col j))
+
 /-- Unfolded definition of `Matrix.colNorm`. -/
 theorem colNorm_def (A : Matrix ι κ ℝ) (j : κ) :
     colNorm A j = Real.sqrt (dotProduct (A.col j) (A.col j)) := by rfl
+
 /-- `Matrix.colNorm A j` equals `‖WithLp.toLp 2 (A.col j)‖`. -/
 theorem colNorm_eq_norm_toLp (A : Matrix ι κ ℝ) (j : κ) :
     colNorm A j = ‖WithLp.toLp 2 (A.col j)‖ := by
   rw [colNorm_def, ← norm_toLp_sq_eq_dotProduct, Real.sqrt_sq (norm_nonneg _)]
+
 /-- Nonnegativity of `Matrix.colNorm`. -/
 theorem colNorm_nonneg (A : Matrix ι κ ℝ) (j : κ) : 0 ≤ colNorm A j := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem colNorm_sq (A : Matrix ι κ ℝ) (j : κ) :
     colNorm A j ^ 2 = dotProduct (A.col j) (A.col j) :=
   Real.sq_sqrt (Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (A i j))
+
 @[simp, grind =] theorem colNorm_zero (j : κ) : colNorm (0 : Matrix ι κ ℝ) j = 0 := by
   rw [colNorm_def, show (0 : Matrix ι κ ℝ).col j = 0 by ext; rfl, dotProduct_zero, Real.sqrt_zero]
+
 @[simp, grind =] theorem colNorm_neg (A : Matrix ι κ ℝ) (j : κ) : colNorm (-A) j = colNorm A j := by
   rw [colNorm_eq_norm_toLp, colNorm_eq_norm_toLp]; exact norm_neg (WithLp.toLp 2 (A.col j))
+
 /-- `Matrix.colNorm A j = 0` iff `A.col j = 0`. -/
 @[simp, grind =] theorem colNorm_eq_zero_iff {A : Matrix ι κ ℝ} {j : κ} :
     colNorm A j = 0 ↔ A.col j = 0 := by
   rw [colNorm_eq_norm_toLp, norm_eq_zero]
   exact ⟨fun h ↦ congrArg WithLp.ofLp h, fun h ↦ WithLp.ofLp_injective 2 h⟩
+
 /-- Strict positivity `0 < colNorm A j` iff `A.col j ≠ 0`. -/
 theorem colNorm_pos_iff {A : Matrix ι κ ℝ} {j : κ} : 0 < colNorm A j ↔ A.col j ≠ 0 :=
   ⟨fun h h0 ↦ h.ne' (colNorm_eq_zero_iff.mpr h0),
     fun h ↦ lt_of_le_of_ne (colNorm_nonneg A j) fun h0 ↦ h (colNorm_eq_zero_iff.mp h0.symm)⟩
+
 /-- Right column scaling by `Matrix.diagonal c` scales `colNorm` by `|c j|`. -/
 theorem colNorm_mul_diagonal [Fintype κ] [DecidableEq κ] (A : Matrix ι κ ℝ) (c : κ → ℝ) (j : κ) :
     colNorm (A * Matrix.diagonal c) j = |c j| * colNorm A j := by
@@ -699,6 +722,7 @@ $\mathcal{S}(A) = \bigl(\sqrt{\det(A^{\mathsf{T}} A)} /
 \prod_{j \in \kappa} \|A_{\cdot, j}\|_2\bigr)^{1 / |\kappa|}$. -/
 noncomputable def sOptScore (A : Matrix ι κ ℝ) : ℝ :=
   (Real.sqrt (Aᵀ * A).det / ∏ j : κ, colNorm A j) ^ (1 / (Fintype.card κ : ℝ))
+
 /-- Unfolded definition of `Matrix.sOptScore`. -/
 theorem sOptScore_def (A : Matrix ι κ ℝ) :
     sOptScore A = (Real.sqrt (Aᵀ * A).det / ∏ j : κ, colNorm A j) ^ (1 / (Fintype.card κ : ℝ)) := by
@@ -722,6 +746,7 @@ private lemma sOptQuot_le_one (A : Matrix ι κ ℝ) :
 /-- Nonnegativity of `Matrix.sOptScore`: `0 ≤ sOptScore A`. -/
 theorem sOptScore_nonneg (A : Matrix ι κ ℝ) : 0 ≤ sOptScore A :=
   Real.rpow_nonneg (sOptQuot_nonneg A) _
+
 /-- Upper bound `sOptScore A ≤ 1` via Hadamard's Gram determinant inequality. -/
 theorem sOptScore_le_one (A : Matrix ι κ ℝ) : sOptScore A ≤ 1 :=
   Real.rpow_le_one (sOptQuot_nonneg A) (sOptQuot_le_one A) (by positivity)
@@ -806,9 +831,11 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Remaining unselected candidate indices `Finset.univ.filter (fun i ↦ i ∉ Set.range p_prev)`. -/
 def sOptAvail {m : ℕ} (p_prev : Fin m → ι) : Finset ι :=
   Finset.univ.filter (fun i ↦ i ∉ Set.range p_prev)
+
 /-- Unfolded definition of `Matrix.sOptAvail`. -/
 theorem sOptAvail_def {m : ℕ} (p_prev : Fin m → ι) :
     sOptAvail p_prev = Finset.univ.filter (fun i ↦ i ∉ Set.range p_prev) := by rfl
+
 @[simp, grind =] theorem mem_sOptAvail_iff {m : ℕ} {p_prev : Fin m → ι} {i : ι} :
     i ∈ sOptAvail p_prev ↔ i ∉ Set.range p_prev := by simp [sOptAvail_def]
 
@@ -828,6 +855,7 @@ noncomputable def sOptGreedyStep {p j : ℕ} (Q : Matrix ι (Fin p) ℝ) (p_prev
   let score := fun ℓ : ι ↦ sOptScore ((deimSelectionMatrix (Fin.snoc p_prev ℓ))ᵀ *
     deimPrefixMatrix Q (min (j + 2) p) (Nat.min_le_right (j + 2) p))
   Fin.snoc p_prev ((sOptAvail p_prev).exists_max_image score (sOptAvail_nonempty p_prev hj)).choose
+
 /-- Unfolded definition of `Matrix.sOptGreedyStep`. -/
 theorem sOptGreedyStep_def {p j : ℕ} (Q : Matrix ι (Fin p) ℝ) (p_prev : Fin (j + 1) → ι)
     (hj : j + 2 ≤ Fintype.card ι) :
@@ -853,18 +881,22 @@ noncomputable def sOptIndicesPrefix {p : ℕ} (Q : Matrix ι (Fin p) ℝ) :
     if hp : 0 < p then Fin.snoc Fin.elim0 (deimArgmax (fun i ↦ Q i ⟨0, hp⟩))
     else Fin.snoc Fin.elim0 (Finset.univ_nonempty (α := ι)).choose
   | j + 2, hj => sOptGreedyStep Q (sOptIndicesPrefix Q (j + 1) (Nat.le_of_succ_le hj)) hj
+
 @[simp, grind =] theorem sOptIndicesPrefix_zero {p : ℕ} (Q : Matrix ι (Fin p) ℝ)
     (h0 : 0 ≤ Fintype.card ι) : sOptIndicesPrefix Q 0 h0 = Fin.elim0 := by rfl
+
 /-- Single-sensor greedy S-OPT base step when `0 < p`: selects `deimArgmax` of the first column. -/
 theorem sOptIndicesPrefix_one_of_pos {p : ℕ} (Q : Matrix ι (Fin p) ℝ) (hp : 0 < p)
     (h1 : 1 ≤ Fintype.card ι) :
     sOptIndicesPrefix Q 1 h1 = Fin.snoc Fin.elim0 (deimArgmax (fun i ↦ Q i ⟨0, hp⟩)) := by
   simp [sOptIndicesPrefix, hp]
+
 /-- Single-sensor greedy S-OPT base step in the degenerate case `p = 0`. -/
 theorem sOptIndicesPrefix_one_of_eq_zero {p : ℕ} (Q : Matrix ι (Fin p) ℝ) (hp : p = 0)
     (h1 : 1 ≤ Fintype.card ι) :
     sOptIndicesPrefix Q 1 h1 = Fin.snoc Fin.elim0 (Finset.univ_nonempty (α := ι)).choose := by
   simp [sOptIndicesPrefix, hp]
+
 /-- Inductive step of `Matrix.sOptIndicesPrefix` at prefix length `j + 2`. -/
 theorem sOptIndicesPrefix_succ_succ {p : ℕ} (Q : Matrix ι (Fin p) ℝ) (j : ℕ)
     (hj : j + 2 ≤ Fintype.card ι) :
@@ -874,6 +906,7 @@ theorem sOptIndicesPrefix_succ_succ {p : ℕ} (Q : Matrix ι (Fin p) ℝ) (j : �
 /-- Complete `n`-sensor tuple selected by greedy S-OPT (`n ≤ Fintype.card ι`). -/
 noncomputable def sOptIndices {p : ℕ} (Q : Matrix ι (Fin p) ℝ) (n : ℕ) (hn : n ≤ Fintype.card ι) :
     Fin n → ι := sOptIndicesPrefix Q n hn
+
 /-- Unfolded definition of `Matrix.sOptIndices`. -/
 theorem sOptIndices_def {p : ℕ} (Q : Matrix ι (Fin p) ℝ) (n : ℕ) (hn : n ≤ Fintype.card ι) :
     sOptIndices Q n hn = sOptIndicesPrefix Q n hn := by rfl

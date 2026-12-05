@@ -74,8 +74,10 @@ def absoluteCenter (G : Type*) [Group G] : Subgroup G where
   one_mem' α := map_one α
   mul_mem' hx hy α := by rw [map_mul, hx α, hy α]
   inv_mem' hx α := by rw [map_inv, hx α]
+
 theorem absoluteCenter_def (G : Type*) [Group G] :
     (absoluteCenter G : Set G) = {g : G | ∀ α : MulAut G, α g = g} := rfl
+
 @[simp, grind =] theorem mem_absoluteCenter_iff {G : Type*} [Group G] {g : G} :
     g ∈ absoluteCenter G ↔ ∀ α : MulAut G, α g = g := Iff.rfl
 
@@ -87,16 +89,20 @@ instance instCharacteristicAbsoluteCenter (G : Type*) [Group G] :
   refine ⟨fun h α ↦ ?_, fun h α ↦ by rw [h φ, h α]⟩
   have hφ : g = φ g := by simpa using h φ⁻¹
   exact (congrArg α hφ).trans ((h α).trans hφ.symm)
+
 /-- `Subgroup.absoluteCenter G` is a normal subgroup of `G`. -/
 instance instNormalAbsoluteCenter (G : Type*) [Group G] : (absoluteCenter G).Normal := inferInstance
+
 /-- The absolute center `Subgroup.absoluteCenter G` is contained in `Subgroup.center G`. -/
 theorem absoluteCenter_le_center (G : Type*) [Group G] : absoluteCenter G ≤ center G :=
   fun _ hg ↦ mem_center_iff.mpr fun x ↦
     mul_inv_eq_iff_eq_mul.mp (mem_absoluteCenter_iff.mp hg (MulAut.conj x))
+
 /-- Since `Subgroup.absoluteCenter G ≤ Subgroup.center G`, the absolute center is commutative. -/
 instance instCommGroupAbsoluteCenter (G : Type*) [Group G] : CommGroup (absoluteCenter G) :=
   { (absoluteCenter G).toGroup with
     mul_comm := fun a b ↦ Subtype.ext (mem_center_iff.mp (absoluteCenter_le_center G b.2) a.1) }
+
 /-- The absolute center of `G` equals `⊤` if and only if `MulAut G` is a subsingleton. -/
 theorem absoluteCenter_eq_top_iff (G : Type*) [Group G] :
     absoluteCenter G = ⊤ ↔ Subsingleton (MulAut G) := by
@@ -104,6 +110,7 @@ theorem absoluteCenter_eq_top_iff (G : Type*) [Group G] :
   refine ⟨fun h ↦ ⟨fun α β ↦ MulEquiv.ext fun g ↦ ?_⟩, fun _ g ↦ mem_absoluteCenter_iff.mpr ?_⟩
   · rw [mem_absoluteCenter_iff.mp (h g) α, mem_absoluteCenter_iff.mp (h g) β]
   · intro α; rw [Subsingleton.elim α 1, MulAut.one_apply]
+
 /-- The absolute center of any subsingleton group is trivial. -/
 theorem absoluteCenter_eq_bot_of_subsingleton (G : Type*) [Group G] [Subsingleton G] :
     absoluteCenter G = ⊥ := Subsingleton.elim _ _
@@ -125,24 +132,31 @@ theorem map_absoluteCenter (e : G ≃* H) :
   · refine Subgroup.mem_absoluteCenter_iff.mpr fun α ↦ ?_
     have h := Subgroup.mem_absoluteCenter_iff.mp hy (e.symm.trans (α.trans e))
     exact e.injective (by simpa using h)
+
 /-- Group isomorphism `Subgroup.absoluteCenter G ≃* Subgroup.absoluteCenter H` induced by `e`. -/
 def absoluteCenterCongr (e : G ≃* H) : Subgroup.absoluteCenter G ≃* Subgroup.absoluteCenter H :=
   (e.subgroupMap (Subgroup.absoluteCenter G)).trans (MulEquiv.subgroupCongr e.map_absoluteCenter)
+
 theorem absoluteCenterCongr_def (e : G ≃* H) :
     e.absoluteCenterCongr = (e.subgroupMap (Subgroup.absoluteCenter G)).trans
       (MulEquiv.subgroupCongr e.map_absoluteCenter) := rfl
+
 @[simp, grind =] theorem coe_absoluteCenterCongr_apply (e : G ≃* H)
     (x : Subgroup.absoluteCenter G) : (e.absoluteCenterCongr x : H) = e x := rfl
+
 @[simp, grind =] theorem coe_absoluteCenterCongr_symm_apply (e : G ≃* H)
     (y : Subgroup.absoluteCenter H) : (e.absoluteCenterCongr.symm y : G) = e.symm y := by
   apply e.injective; rw [← coe_absoluteCenterCongr_apply, apply_symm_apply, apply_symm_apply]
+
 variable (G) in
 @[simp] theorem absoluteCenterCongr_refl :
     (MulEquiv.refl G).absoluteCenterCongr = MulEquiv.refl (Subgroup.absoluteCenter G) := by
   ext x; rfl
+
 /-- Symmetry of `MulEquiv.absoluteCenterCongr`. -/
 theorem absoluteCenterCongr_symm (e : G ≃* H) :
     e.absoluteCenterCongr.symm = e.symm.absoluteCenterCongr := by ext y; simp
+
 @[simp] theorem absoluteCenterCongr_trans (e₁ : G ≃* H) (e₂ : H ≃* K) :
     e₁.absoluteCenterCongr.trans e₂.absoluteCenterCongr = (e₁.trans e₂).absoluteCenterCongr := by
   ext x; rfl
@@ -158,17 +172,21 @@ namespace Subgroup
 \alpha \in \mathrm{Aut}(G)\rangle$. -/
 def autocommutator (G : Type*) [Group G] : Subgroup G :=
   closure {x : G | ∃ (g : G) (α : MulAut G), g⁻¹ * α g = x}
+
 theorem autocommutator_def (G : Type*) [Group G] :
     autocommutator G = closure {x : G | ∃ (g : G) (α : MulAut G), g⁻¹ * α g = x} := rfl
+
 /-- Every autocommutator `g⁻¹ * α g` belongs to `Subgroup.autocommutator G`. -/
 theorem inv_mul_apply_mem_autocommutator {G : Type*} [Group G] (g : G) (α : MulAut G) :
     g⁻¹ * α g ∈ autocommutator G := subset_closure ⟨g, α, rfl⟩
+
 /-- The commutator subgroup `_root_.commutator G` is contained in `Subgroup.autocommutator G`. -/
 theorem commutator_le_autocommutator (G : Type*) [Group G] :
     _root_.commutator G ≤ autocommutator G := by
   rw [_root_.commutator_def, commutator_le]; rintro x - y -
   simpa [commutatorElement_def, MulAut.conj_apply, mul_assoc] using
     inv_mul_apply_mem_autocommutator x⁻¹ (MulAut.conj y)
+
 /-- `Subgroup.autocommutator G` is a characteristic subgroup of `G`. -/
 instance instCharacteristicAutocommutator (G : Type*) [Group G] :
     (autocommutator G).Characteristic := by
@@ -177,8 +195,10 @@ instance instCharacteristicAutocommutator (G : Type*) [Group G] :
   rw [SetLike.mem_coe, mem_comap, MulEquiv.coe_toMonoidHom, map_mul, map_inv,
     show φ (α g) = (φ * α * φ⁻¹) (φ g) by simp]
   exact inv_mul_apply_mem_autocommutator (φ g) (φ * α * φ⁻¹)
+
 /-- `Subgroup.autocommutator G` is a normal subgroup of `G`. -/
 instance instNormalAutocommutator (G : Type*) [Group G] : (autocommutator G).Normal := inferInstance
+
 /-- Universal property of `Subgroup.autocommutator G`: for any characteristic subgroup `N ≤ G`,
 `Subgroup.autocommutator G ≤ N` holds iff every automorphism of `G` acts trivially on `G ⧸ N`. -/
 theorem autocommutator_le_iff_mapQuotient_eq_one {G : Type*} [Group G]
@@ -210,6 +230,7 @@ private lemma map_autocommutator_le (e : G ≃* H) :
   rw [SetLike.mem_coe, Subgroup.mem_comap, coe_toMonoidHom, map_mul, map_inv,
     show e (α g) = (e.symm.trans (α.trans e)) (e g) by simp]
   exact Subgroup.inv_mul_apply_mem_autocommutator (e g) (e.symm.trans (α.trans e))
+
 /-- Any group isomorphism `e : G ≃* H` maps `Subgroup.autocommutator G` onto
 `Subgroup.autocommutator H`. -/
 theorem map_autocommutator (e : G ≃* H) :
@@ -220,24 +241,31 @@ theorem map_autocommutator (e : G ≃* H) :
         rw [Subgroup.map_map]; ext y; simp
     _ ≤ (Subgroup.autocommutator G).map e.toMonoidHom :=
         Subgroup.map_mono e.symm.map_autocommutator_le
+
 /-- Group isomorphism `Subgroup.autocommutator G ≃* Subgroup.autocommutator H` induced by `e`. -/
 def autocommutatorCongr (e : G ≃* H) : Subgroup.autocommutator G ≃* Subgroup.autocommutator H :=
   (e.subgroupMap (Subgroup.autocommutator G)).trans (MulEquiv.subgroupCongr e.map_autocommutator)
+
 theorem autocommutatorCongr_def (e : G ≃* H) :
     e.autocommutatorCongr = (e.subgroupMap (Subgroup.autocommutator G)).trans
       (MulEquiv.subgroupCongr e.map_autocommutator) := rfl
+
 @[simp, grind =] theorem coe_autocommutatorCongr_apply (e : G ≃* H)
     (x : Subgroup.autocommutator G) : (e.autocommutatorCongr x : H) = e x := rfl
+
 @[simp, grind =] theorem coe_autocommutatorCongr_symm_apply (e : G ≃* H)
     (y : Subgroup.autocommutator H) : (e.autocommutatorCongr.symm y : G) = e.symm y := by
   apply e.injective; rw [← coe_autocommutatorCongr_apply, apply_symm_apply, apply_symm_apply]
+
 variable (G) in
 @[simp] theorem autocommutatorCongr_refl :
     (MulEquiv.refl G).autocommutatorCongr = MulEquiv.refl (Subgroup.autocommutator G) := by
   ext x; rfl
+
 /-- Symmetry of `MulEquiv.autocommutatorCongr`. -/
 theorem autocommutatorCongr_symm (e : G ≃* H) :
     e.autocommutatorCongr.symm = e.symm.autocommutatorCongr := by ext y; simp
+
 @[simp] theorem autocommutatorCongr_trans (e₁ : G ≃* H) (e₂ : H ≃* K) :
     e₁.autocommutatorCongr.trans e₂.autocommutatorCongr = (e₁.trans e₂).autocommutatorCongr := by
   ext x; rfl
@@ -252,12 +280,16 @@ namespace MulAut
 /-- The central automorphism subgroup $\mathrm{Aut}_{\mathrm{C}}(G) =
 \ker(\mathrm{Aut}(G) \to \mathrm{Aut}(G / Z(G)))$. -/
 def centralAut (G : Type*) [Group G] : Subgroup (MulAut G) := (quotientCenter (G := G)).ker
+
 theorem centralAut_def (G : Type*) [Group G] : centralAut G = (quotientCenter (G := G)).ker := rfl
+
 @[simp, grind =] theorem mem_centralAut_iff {G : Type*} [Group G] {α : MulAut G} :
     α ∈ centralAut G ↔ ∀ g : G, g⁻¹ * α g ∈ Subgroup.center G := mem_ker_quotientCenter_iff α
+
 /-- `MulAut.centralAut G` is a normal subgroup of `MulAut G`. -/
 instance instNormalCentralAut (G : Type*) [Group G] : (centralAut G).Normal :=
   (quotientCenter (G := G)).normal_ker
+
 /-- On a commutative group `A`, every automorphism is central (`MulAut.centralAut A = ⊤`). -/
 @[simp] theorem centralAut_eq_top_of_commGroup (A : Type*) [CommGroup A] : centralAut A = ⊤ :=
   eq_top_iff.mpr fun _ _ ↦ mem_centralAut_iff.mpr fun _ ↦
@@ -266,7 +298,9 @@ instance instNormalCentralAut (G : Type*) [Group G] : (centralAut G).Normal :=
 /-- The IA-automorphism subgroup $\mathrm{Aut}_{\mathrm{IA}}(G) =
 \ker(\mathrm{Aut}(G) \to \mathrm{Aut}(G^{\mathrm{ab}}))$. -/
 def iaAut (G : Type*) [Group G] : Subgroup (MulAut G) := (abelianizationHom G).ker
+
 theorem iaAut_def (G : Type*) [Group G] : iaAut G = (abelianizationHom G).ker := rfl
+
 @[simp, grind =] theorem mem_iaAut_iff {G : Type*} [Group G] {α : MulAut G} :
     α ∈ iaAut G ↔ ∀ g : G, g⁻¹ * α g ∈ commutator G := by
   rw [iaAut_def, MonoidHom.mem_ker, abelianizationHom_apply, MulEquiv.ext_iff]
@@ -282,12 +316,15 @@ theorem iaAut_def (G : Type*) [Group G] : iaAut G = (abelianizationHom G).ker :=
     have hker : g⁻¹ * α g ∈ (Group.Abelianization.of (G := G)).ker := by
       rw [Group.Abelianization.ker_of]; exact h g
     rw [MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one] at hker; exact hker.symm
+
 /-- Every inner automorphism of `G` is an IA-automorphism (`MulAut.innerAut G ≤ MulAut.iaAut G`). -/
 theorem innerAut_le_iaAut (G : Type*) [Group G] : innerAut G ≤ iaAut G :=
   OutAut.innerAut_le_ker_abelianizationHom G
+
 /-- `MulAut.iaAut G` is a normal subgroup of `MulAut G`. -/
 instance instNormalIaAut (G : Type*) [Group G] : (iaAut G).Normal :=
   (abelianizationHom G).normal_ker
+
 /-- On a commutative group `A`, the only IA-automorphism is the identity (`MulAut.iaAut A = ⊥`). -/
 @[simp] theorem iaAut_eq_bot_of_commGroup (A : Type*) [CommGroup A] : iaAut A = ⊥ := by
   rw [eq_bot_iff]; intro α hα; rw [Subgroup.mem_bot]
@@ -315,15 +352,19 @@ theorem map_congr_centralAut (e : G ≃* H) :
     have himg : e.symm ((e x)⁻¹ * β (e x)) ∈ Subgroup.center G := by
       rw [← Subgroup.map_center_eq e.symm]; exact ⟨_, MulAut.mem_centralAut_iff.mp hβ (e x), rfl⟩
     simpa [MulAut.congr_apply, map_mul, map_inv] using himg
+
 /-- Group isomorphism `MulAut.centralAut G ≃* MulAut.centralAut H` induced by `e : G ≃* H`. -/
 def centralAutCongr (e : G ≃* H) : MulAut.centralAut G ≃* MulAut.centralAut H :=
   ((MulAut.congr e).subgroupMap (MulAut.centralAut G)).trans
     (MulEquiv.subgroupCongr e.map_congr_centralAut)
+
 theorem centralAutCongr_def (e : G ≃* H) :
     e.centralAutCongr = ((MulAut.congr e).subgroupMap (MulAut.centralAut G)).trans
       (MulEquiv.subgroupCongr e.map_congr_centralAut) := rfl
+
 @[simp, grind =] theorem coe_centralAutCongr_apply (e : G ≃* H) (α : MulAut.centralAut G) :
     (e.centralAutCongr α : MulAut H) = MulAut.congr e α := rfl
+
 @[simp, grind =] theorem coe_centralAutCongr_symm_apply (e : G ≃* H) (β : MulAut.centralAut H) :
     (e.centralAutCongr.symm β : MulAut G) = MulAut.congr e.symm β := by
   apply (MulAut.congr e).injective; rw [← coe_centralAutCongr_apply, apply_symm_apply]
@@ -332,6 +373,7 @@ theorem centralAutCongr_def (e : G ≃* H) :
 private lemma map_commutator_equiv (e : G ≃* H) :
     (_root_.commutator G).map e.toMonoidHom = _root_.commutator H := by
   simp [_root_.commutator, Subgroup.map_commutator]
+
 /-- Transporting `MulAut.iaAut G` along `MulAut.congr e` yields `MulAut.iaAut H`. -/
 theorem map_congr_iaAut (e : G ≃* H) :
     (MulAut.iaAut G).map (MulAut.congr e).toMonoidHom = MulAut.iaAut H := by
@@ -345,15 +387,19 @@ theorem map_congr_iaAut (e : G ≃* H) :
     have himg : e.symm ((e x)⁻¹ * β (e x)) ∈ _root_.commutator G := by
       rw [← map_commutator_equiv e.symm]; exact ⟨_, MulAut.mem_iaAut_iff.mp hβ (e x), rfl⟩
     simpa [MulAut.congr_apply, map_mul, map_inv] using himg
+
 /-- Group isomorphism `MulAut.iaAut G ≃* MulAut.iaAut H` induced by `e : G ≃* H`. -/
 def iaAutCongr (e : G ≃* H) : MulAut.iaAut G ≃* MulAut.iaAut H :=
   ((MulAut.congr e).subgroupMap (MulAut.iaAut G)).trans
     (MulEquiv.subgroupCongr e.map_congr_iaAut)
+
 theorem iaAutCongr_def (e : G ≃* H) :
     e.iaAutCongr = ((MulAut.congr e).subgroupMap (MulAut.iaAut G)).trans
       (MulEquiv.subgroupCongr e.map_congr_iaAut) := rfl
+
 @[simp, grind =] theorem coe_iaAutCongr_apply (e : G ≃* H) (α : MulAut.iaAut G) :
     (e.iaAutCongr α : MulAut H) = MulAut.congr e α := rfl
+
 @[simp, grind =] theorem coe_iaAutCongr_symm_apply (e : G ≃* H) (β : MulAut.iaAut H) :
     (e.iaAutCongr.symm β : MulAut G) = MulAut.congr e.symm β := by
   apply (MulAut.congr e).injective; rw [← coe_iaAutCongr_apply, apply_symm_apply]
@@ -370,33 +416,42 @@ namespace Group
 protected class IsComplete (G : Type*) [Group G] : Prop where
   /-- Inner conjugation `MulAut.conj : G →* MulAut G` is bijective. -/
   bijective_conj : Function.Bijective (MulAut.conj (G := G))
+
 @[simp, grind =] theorem isComplete_iff (G : Type*) [Group G] :
     Group.IsComplete G ↔ Function.Bijective (MulAut.conj (G := G)) :=
   ⟨fun h ↦ h.bijective_conj, fun h ↦ ⟨h⟩⟩
+
 /-- A group `G` is complete iff `Subgroup.center G = ⊥` and `MulAut.innerAut G = ⊤`. -/
 theorem isComplete_iff_center_eq_bot_and_innerAut_eq_top (G : Type*) [Group G] :
     Group.IsComplete G ↔ Subgroup.center G = ⊥ ∧ MulAut.innerAut G = ⊤ := by
   rw [isComplete_iff, Function.Bijective, ← MonoidHom.ker_eq_bot_iff, MulAut.ker_conj_eq_center,
     ← MonoidHom.range_eq_top, ← MulAut.innerAut_def]
+
 /-- A group `G` is complete iff `Subgroup.center G = ⊥` and `Subsingleton (MulAut.OutAut G)`. -/
 theorem isComplete_iff_center_eq_bot_and_subsingleton_outAut (G : Type*) [Group G] :
     Group.IsComplete G ↔ Subgroup.center G = ⊥ ∧ Subsingleton (MulAut.OutAut G) := by
   rw [isComplete_iff_center_eq_bot_and_innerAut_eq_top, QuotientGroup.subsingleton_iff]
+
 /-- Every complete group has trivial center. -/
 theorem IsComplete.center_eq_bot {G : Type*} [Group G] [h : Group.IsComplete G] :
     Subgroup.center G = ⊥ := ((isComplete_iff_center_eq_bot_and_innerAut_eq_top G).mp h).1
+
 /-- Every complete group has trivial absolute center. -/
 theorem IsComplete.absoluteCenter_eq_bot {G : Type*} [Group G] [Group.IsComplete G] :
     Subgroup.absoluteCenter G = ⊥ :=
   eq_bot_iff.mpr ((Subgroup.absoluteCenter_le_center G).trans IsComplete.center_eq_bot.le)
+
 /-- In a complete group, every automorphism is inner (`MulAut.innerAut G = ⊤`). -/
 theorem IsComplete.innerAut_eq_top {G : Type*} [Group G] [h : Group.IsComplete G] :
     MulAut.innerAut G = ⊤ := ((isComplete_iff_center_eq_bot_and_innerAut_eq_top G).mp h).2
+
 /-- Canonical group isomorphism `G ≃* MulAut G` given by `MulAut.conj` on a complete group `G`. -/
 noncomputable def conjMulEquiv (G : Type*) [Group G] [h : Group.IsComplete G] : G ≃* MulAut G :=
   MulEquiv.ofBijective (MulAut.conj (G := G)) h.bijective_conj
+
 theorem conjMulEquiv_def (G : Type*) [Group G] [h : Group.IsComplete G] :
     conjMulEquiv G = MulEquiv.ofBijective (MulAut.conj (G := G)) h.bijective_conj := rfl
+
 @[simp, grind =] theorem conjMulEquiv_apply {G : Type*} [Group G] [Group.IsComplete G] (g : G) :
     conjMulEquiv G g = MulAut.conj g := rfl
 
@@ -409,6 +464,7 @@ private lemma isComplete_of {G H : Type*} [Group G] [Group H] (e : G ≃* H)
   refine ⟨by rw [← Subgroup.map_center_eq e, hG.1, Subgroup.map_bot], ?_⟩
   rw [← MulAut.OutAut.map_congr_innerAut e, hG.2]
   exact Subgroup.map_top_of_surjective _ (MulAut.congr e).surjective
+
 /-- Completeness of groups is preserved and reflected by group isomorphisms. -/
 theorem isComplete_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     Group.IsComplete G ↔ Group.IsComplete H := ⟨e.isComplete_of, e.symm.isComplete_of⟩
@@ -510,10 +566,12 @@ noncomputable def piMulEquivOfCoprime
       right_inv := fun f ↦ by ext i y; simp
       map_mul' := fun e₁ e₂ ↦ by
         ext i y; exact mulAut_pi_apply_eq_mulSingle hcop e₁ (e₂ (Pi.mulSingle i y)) i }
+
 @[simp, grind =] theorem piMulEquivOfCoprime_symm_apply
     (hcop : Pairwise fun i j ↦ Nat.Coprime (Nat.card (H i)) (Nat.card (H j)))
     (f : ∀ i, MulAut (H i)) (x : ∀ i, H i) (i : ι) :
     (piMulEquivOfCoprime hcop).symm f x i = f i (x i) := rfl
+
 /-- Coordinate evaluation of `MulAut.piMulEquivOfCoprime` on `(x i)` without `DecidableEq ι`. -/
 theorem piMulEquivOfCoprime_apply_apply
     (hcop : Pairwise fun i j ↦ Nat.Coprime (Nat.card (H i)) (Nat.card (H j)))
@@ -521,6 +579,7 @@ theorem piMulEquivOfCoprime_apply_apply
     piMulEquivOfCoprime hcop e i (x i) = e x i := by
   have h := congrFun (DFunLike.congr_fun ((piMulEquivOfCoprime hcop).symm_apply_apply e) x) i
   rwa [piMulEquivOfCoprime_symm_apply] at h
+
 @[simp, grind =] theorem piMulEquivOfCoprime_apply [DecidableEq ι]
     (hcop : Pairwise fun i j ↦ Nat.Coprime (Nat.card (H i)) (Nat.card (H j)))
     (e : MulAut (∀ i, H i)) (i : ι) (y : H i) :
@@ -539,11 +598,13 @@ theorem fst_mem_absoluteCenter_of_mem_prod {p : G × H} (hp : p ∈ absoluteCent
     p.1 ∈ absoluteCenter G :=
   mem_absoluteCenter_iff.mpr fun α ↦
     congrArg Prod.fst (mem_absoluteCenter_iff.mp hp (α.prodCongr (MulEquiv.refl H)))
+
 /-- Unconditional second-coordinate projection of `Subgroup.absoluteCenter (G × H)`. -/
 theorem snd_mem_absoluteCenter_of_mem_prod {p : G × H} (hp : p ∈ absoluteCenter (G × H)) :
     p.2 ∈ absoluteCenter H :=
   mem_absoluteCenter_iff.mpr fun β ↦
     congrArg Prod.snd (mem_absoluteCenter_iff.mp hp ((MulEquiv.refl G).prodCongr β))
+
 /-- **Coprime binary direct-product splitting of absolute centers**: when `Nat.card G` and
 `Nat.card H` are coprime, `Subgroup.absoluteCenter (G × H)` splits as `(absoluteCenter G).prod
 (absoluteCenter H)`. -/
@@ -556,6 +617,7 @@ theorem absoluteCenter_prod_of_coprime (h : Nat.Coprime (Nat.card G) (Nat.card H
   conv_lhs => rw [← (MulAut.prodMulEquivOfCoprime h).symm_apply_apply e]
   rw [MulAut.prodMulEquivOfCoprime_symm_apply]
   exact Prod.ext (mem_absoluteCenter_iff.mp hp1 _) (mem_absoluteCenter_iff.mp hp2 _)
+
 /-- Canonical group isomorphism `Subgroup.absoluteCenter (G × H) ≃*
 Subgroup.absoluteCenter G × Subgroup.absoluteCenter H` under coprime group cardinalities. -/
 def absoluteCenterProdMulEquiv (h : Nat.Coprime (Nat.card G) (Nat.card H)) :
@@ -566,14 +628,17 @@ def absoluteCenterProdMulEquiv (h : Nat.Coprime (Nat.card G) (Nat.card H)) :
   left_inv _ := Subtype.ext (Prod.ext rfl rfl)
   right_inv _ := Prod.ext (Subtype.ext rfl) (Subtype.ext rfl)
   map_mul' _ _ := rfl
+
 @[simp, grind =] theorem absoluteCenterProdMulEquiv_apply
     (h : Nat.Coprime (Nat.card G) (Nat.card H)) (p : absoluteCenter (G × H)) :
     absoluteCenterProdMulEquiv h p =
       (⟨p.1.1, fst_mem_absoluteCenter_of_mem_prod p.2⟩,
         ⟨p.1.2, snd_mem_absoluteCenter_of_mem_prod p.2⟩) := rfl
+
 @[simp, grind =] theorem absoluteCenterProdMulEquiv_symm_apply
     (h : Nat.Coprime (Nat.card G) (Nat.card H)) (q : absoluteCenter G × absoluteCenter H) :
     ((absoluteCenterProdMulEquiv h).symm q : G × H) = (q.1.1, q.2.1) := rfl
+
 /-- Multiplicativity of absolute-center cardinality on coprime direct products. -/
 theorem natCard_absoluteCenter_prod_of_coprime (h : Nat.Coprime (Nat.card G) (Nat.card H)) :
     Nat.card (absoluteCenter (G × H)) =
@@ -606,6 +671,7 @@ theorem absoluteCenter_pi_of_coprime
     fun hx ↦ mem_absoluteCenter_iff.mpr fun e ↦ ?_⟩
   ext i; rw [← MulAut.piMulEquivOfCoprime_apply_apply hcop e x i]
   exact mem_absoluteCenter_iff.mp (hx i (Set.mem_univ i)) (MulAut.piMulEquivOfCoprime hcop e i)
+
 /-- Canonical group isomorphism `Subgroup.absoluteCenter (∀ i, H i) ≃*
 ∀ i, Subgroup.absoluteCenter (H i)` under pairwise coprime factor cardinalities on a finite `ι`. -/
 noncomputable def absoluteCenterPiMulEquiv
@@ -617,10 +683,12 @@ noncomputable def absoluteCenterPiMulEquiv
   left_inv _ := Subtype.ext rfl
   right_inv _ := funext fun _ ↦ Subtype.ext rfl
   map_mul' _ _ := rfl
+
 @[simp, grind =] theorem coe_absoluteCenterPiMulEquiv_apply
     (hcop : Pairwise fun i j ↦ Nat.Coprime (Nat.card (H i)) (Nat.card (H j)))
     (x : absoluteCenter (∀ i, H i)) (i : ι) :
     (absoluteCenterPiMulEquiv hcop x i : H i) = x.1 i := rfl
+
 @[simp, grind =] theorem coe_absoluteCenterPiMulEquiv_symm_apply
     (hcop : Pairwise fun i j ↦ Nat.Coprime (Nat.card (H i)) (Nat.card (H j)))
     (y : ∀ i, absoluteCenter (H i)) (i : ι) :
@@ -673,6 +741,7 @@ theorem eq_pi_map_eval_of_coprime
   rcases List.mem_map.mp hw with ⟨i, _, rfl⟩
   rcases hy i (Set.mem_univ i) with ⟨z, hz, hzy⟩
   exact hzy ▸ mulSingle_apply_mem_of_coprime hcop T hz i
+
 /-- Canonical group isomorphism `↥T ≃* ∀ i, ↥(T.map (Pi.evalMonoidHom H i))` decomposing any
 subgroup `T` of a finite pairwise-coprime product into its coordinate projections. -/
 def piSubgroupMulEquivOfCoprime
@@ -686,10 +755,12 @@ def piSubgroupMulEquivOfCoprime
   left_inv _ := Subtype.ext rfl
   right_inv _ := funext fun _ ↦ Subtype.ext rfl
   map_mul' _ _ := rfl
+
 @[simp, grind =] theorem coe_piSubgroupMulEquivOfCoprime_apply
     (hcop : Pairwise fun i j ↦ Nat.Coprime (Nat.card (H i)) (Nat.card (H j)))
     (T : Subgroup (∀ i, H i)) (x : T) (i : ι) :
     (piSubgroupMulEquivOfCoprime hcop T x i : H i) = x.1 i := rfl
+
 @[simp, grind =] theorem coe_piSubgroupMulEquivOfCoprime_symm_apply
     (hcop : Pairwise fun i j ↦ Nat.Coprime (Nat.card (H i)) (Nat.card (H j)))
     (T : Subgroup (∀ i, H i)) (y : ∀ i, T.map (Pi.evalMonoidHom H i)) (i : ι) :
@@ -722,6 +793,7 @@ theorem sq_eq_one_of_mem_absoluteCenter_of_commGroup {A : Type*} [CommGroup A] {
   calc x ^ 2 = x * x := sq x
     _ = x⁻¹ * x := by nth_rw 1 [← hinv]
     _ = 1 := inv_mul_cancel x
+
 /-- Every commutative group `A` of odd natural cardinality has trivial absolute center. -/
 theorem absoluteCenter_eq_bot_of_odd_natCard {A : Type*} [CommGroup A]
     (hodd : Odd (Nat.card A)) : absoluteCenter A = ⊥ := by
@@ -842,9 +914,11 @@ theorem isComplete_perm_fin_three : Group.IsComplete (Equiv.Perm (Fin 3)) := by
   have hcomp_eq : (eqv ∘ (eqv.symm ∘ MulAut.conj (G := Equiv.Perm (Fin 3)))) =
       MulAut.conj (G := Equiv.Perm (Fin 3)) := by funext x; simp
   exact hcomp_eq ▸ eqv.bijective.comp hbij_comp
+
 /-- Typeclass instance witnessing completeness of `Equiv.Perm (Fin 3)`. -/
 instance instIsCompletePermFinThree : Group.IsComplete (Equiv.Perm (Fin 3)) :=
   isComplete_perm_fin_three
+
 /-- Concrete negative witness: `Multiplicative (ZMod 3)` is not complete. -/
 theorem not_isComplete_multiplicative_zmod_three :
     ¬ Group.IsComplete (Multiplicative (ZMod 3)) := by
@@ -865,6 +939,7 @@ theorem absoluteCenter_multiplicative_zmod_three_eq_bot :
     absoluteCenter (Multiplicative (ZMod 3)) = ⊥ := by
   refine absoluteCenter_eq_bot_of_odd_natCard ?_
   rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]; exact ⟨1, rfl⟩
+
 /-- Concrete strict-inclusion witness: on `Multiplicative (ZMod 4)`, `absoluteCenter < center`. -/
 theorem absoluteCenter_lt_center_multiplicative_zmod_four :
     absoluteCenter (Multiplicative (ZMod 4)) < center (Multiplicative (ZMod 4)) := by
@@ -876,6 +951,7 @@ theorem absoluteCenter_lt_center_multiplicative_zmod_four :
     rw [CommGroup.center_eq_top, Subgroup.card_top, Nat.card_congr Multiplicative.toAdd,
       Nat.card_zmod]
   rw [heq, hcardZ] at hcardL; omega
+
 /-- Concrete infinite cyclic witness: the absolute center of `Multiplicative ℤ` is trivial. -/
 theorem absoluteCenter_multiplicative_int_eq_bot :
     absoluteCenter (Multiplicative ℤ) = ⊥ := by

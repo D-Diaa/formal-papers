@@ -161,29 +161,42 @@ theorem map_actLeft (φ : BanachLeftModuleHom 𝕜 A X Y) (a : A) (x : X) :
   φ.map_actLeft' a x
 
 instance : Zero (BanachLeftModuleHom 𝕜 A X Y) := ⟨⟨0, fun _ _ ↦ (map_zero _).symm⟩⟩
+
 instance : Add (BanachLeftModuleHom 𝕜 A X Y) :=
   ⟨fun φ ψ ↦ ⟨φ.toCLM + ψ.toCLM, fun a x ↦ by simp [map_add]⟩⟩
+
 instance : Neg (BanachLeftModuleHom 𝕜 A X Y) :=
   ⟨fun φ ↦ ⟨-φ.toCLM, fun a x ↦ by simp⟩⟩
+
 instance : Sub (BanachLeftModuleHom 𝕜 A X Y) :=
   ⟨fun φ ψ ↦ ⟨φ.toCLM - ψ.toCLM, fun a x ↦ by simp [map_sub]⟩⟩
+
 instance : SMul ℕ (BanachLeftModuleHom 𝕜 A X Y) :=
   ⟨fun n φ ↦ ⟨n • φ.toCLM, fun a x ↦ by simp⟩⟩
+
 instance : SMul ℤ (BanachLeftModuleHom 𝕜 A X Y) :=
   ⟨fun n φ ↦ ⟨n • φ.toCLM, fun a x ↦ by simp⟩⟩
+
 instance : SMul 𝕜 (BanachLeftModuleHom 𝕜 A X Y) :=
   ⟨fun c φ ↦ ⟨c • φ.toCLM, fun a x ↦ by simp [map_smul]⟩⟩
+
 instance : Norm (BanachLeftModuleHom 𝕜 A X Y) := ⟨fun φ ↦ ‖φ.toCLM‖⟩
+
 instance : Dist (BanachLeftModuleHom 𝕜 A X Y) := ⟨fun φ ψ ↦ dist φ.toCLM ψ.toCLM⟩
 
 @[simp] theorem zero_toCLM : (0 : BanachLeftModuleHom 𝕜 A X Y).toCLM = 0 := rfl
+
 @[simp] theorem add_toCLM (φ ψ : BanachLeftModuleHom 𝕜 A X Y) :
     (φ + ψ).toCLM = φ.toCLM + ψ.toCLM := rfl
+
 @[simp] theorem neg_toCLM (φ : BanachLeftModuleHom 𝕜 A X Y) : (-φ).toCLM = -φ.toCLM := rfl
+
 @[simp] theorem sub_toCLM (φ ψ : BanachLeftModuleHom 𝕜 A X Y) :
     (φ - ψ).toCLM = φ.toCLM - ψ.toCLM := rfl
+
 @[simp] theorem smul_toCLM (c : 𝕜) (φ : BanachLeftModuleHom 𝕜 A X Y) :
     (c • φ).toCLM = c • φ.toCLM := rfl
+
 @[simp] theorem norm_toCLM (φ : BanachLeftModuleHom 𝕜 A X Y) : ‖φ.toCLM‖ = ‖φ‖ := rfl
 
 instance : SeminormedAddCommGroup (BanachLeftModuleHom 𝕜 A X Y) where
@@ -257,6 +270,7 @@ def id : BanachLeftModuleHom 𝕜 A X X where
   map_actLeft' _ _ := rfl
 
 @[simp] theorem id_toCLM : (id 𝕜 A X).toCLM = ContinuousLinearMap.id 𝕜 X := rfl
+
 @[simp] theorem id_apply (x : X) : id 𝕜 A X x = x := rfl
 
 /-- Composition of bounded left `A`-module morphisms. -/
@@ -320,29 +334,42 @@ theorem map_actRight (φ : BanachRightModuleHom 𝕜 A X Y) (x : X) (a : A) :
   φ.map_actRight' x a
 
 instance : Zero (BanachRightModuleHom 𝕜 A X Y) := ⟨⟨0, fun _ _ ↦ by simp⟩⟩
+
 instance : Add (BanachRightModuleHom 𝕜 A X Y) :=
   ⟨fun φ ψ ↦ ⟨φ.toCLM + ψ.toCLM, fun x a ↦ by simp [map_add]⟩⟩
+
 instance : Neg (BanachRightModuleHom 𝕜 A X Y) :=
   ⟨fun φ ↦ ⟨-φ.toCLM, fun x a ↦ by simp⟩⟩
+
 instance : Sub (BanachRightModuleHom 𝕜 A X Y) :=
   ⟨fun φ ψ ↦ ⟨φ.toCLM - ψ.toCLM, fun x a ↦ by simp [map_sub]⟩⟩
+
 instance : SMul ℕ (BanachRightModuleHom 𝕜 A X Y) :=
   ⟨fun n φ ↦ ⟨n • φ.toCLM, fun x a ↦ by simp⟩⟩
+
 instance : SMul ℤ (BanachRightModuleHom 𝕜 A X Y) :=
   ⟨fun n φ ↦ ⟨n • φ.toCLM, fun x a ↦ by simp⟩⟩
+
 instance : SMul 𝕜 (BanachRightModuleHom 𝕜 A X Y) :=
   ⟨fun c φ ↦ ⟨c • φ.toCLM, fun x a ↦ by simp [map_smul]⟩⟩
+
 instance : Norm (BanachRightModuleHom 𝕜 A X Y) := ⟨fun φ ↦ ‖φ.toCLM‖⟩
+
 instance : Dist (BanachRightModuleHom 𝕜 A X Y) := ⟨fun φ ψ ↦ dist φ.toCLM ψ.toCLM⟩
 
 @[simp] theorem zero_toCLM : (0 : BanachRightModuleHom 𝕜 A X Y).toCLM = 0 := rfl
+
 @[simp] theorem add_toCLM (φ ψ : BanachRightModuleHom 𝕜 A X Y) :
     (φ + ψ).toCLM = φ.toCLM + ψ.toCLM := rfl
+
 @[simp] theorem neg_toCLM (φ : BanachRightModuleHom 𝕜 A X Y) : (-φ).toCLM = -φ.toCLM := rfl
+
 @[simp] theorem sub_toCLM (φ ψ : BanachRightModuleHom 𝕜 A X Y) :
     (φ - ψ).toCLM = φ.toCLM - ψ.toCLM := rfl
+
 @[simp] theorem smul_toCLM (c : 𝕜) (φ : BanachRightModuleHom 𝕜 A X Y) :
     (c • φ).toCLM = c • φ.toCLM := rfl
+
 @[simp] theorem norm_toCLM (φ : BanachRightModuleHom 𝕜 A X Y) : ‖φ.toCLM‖ = ‖φ‖ := rfl
 
 instance : SeminormedAddCommGroup (BanachRightModuleHom 𝕜 A X Y) where
@@ -416,6 +443,7 @@ def id : BanachRightModuleHom 𝕜 A X X where
   map_actRight' _ _ := rfl
 
 @[simp] theorem id_toCLM : (id 𝕜 A X).toCLM = ContinuousLinearMap.id 𝕜 X := rfl
+
 @[simp] theorem id_apply (x : X) : id 𝕜 A X x = x := rfl
 
 /-- Composition of bounded right `A`-module morphisms. -/
@@ -727,19 +755,27 @@ def toRightHom (φ : BanachBimoduleHom 𝕜 A B X Y) : BanachRightModuleHom 𝕜
 
 instance : Zero (BanachBimoduleHom 𝕜 A B X Y) :=
   ⟨⟨0, fun _ _ ↦ (map_zero _).symm, fun _ _ ↦ by simp⟩⟩
+
 instance : Add (BanachBimoduleHom 𝕜 A B X Y) :=
   ⟨fun φ ψ ↦ ⟨φ.toCLM + ψ.toCLM, fun a x ↦ by simp [map_add], fun x b ↦ by simp [map_add]⟩⟩
+
 instance : Neg (BanachBimoduleHom 𝕜 A B X Y) :=
   ⟨fun φ ↦ ⟨-φ.toCLM, fun a x ↦ by simp, fun x b ↦ by simp⟩⟩
+
 instance : Sub (BanachBimoduleHom 𝕜 A B X Y) :=
   ⟨fun φ ψ ↦ ⟨φ.toCLM - ψ.toCLM, fun a x ↦ by simp [map_sub], fun x b ↦ by simp [map_sub]⟩⟩
+
 instance : SMul ℕ (BanachBimoduleHom 𝕜 A B X Y) :=
   ⟨fun n φ ↦ ⟨n • φ.toCLM, fun a x ↦ by simp, fun x b ↦ by simp⟩⟩
+
 instance : SMul ℤ (BanachBimoduleHom 𝕜 A B X Y) :=
   ⟨fun n φ ↦ ⟨n • φ.toCLM, fun a x ↦ by simp, fun x b ↦ by simp⟩⟩
+
 instance : SMul 𝕜 (BanachBimoduleHom 𝕜 A B X Y) :=
   ⟨fun c φ ↦ ⟨c • φ.toCLM, fun a x ↦ by simp [map_smul], fun x b ↦ by simp [map_smul]⟩⟩
+
 instance : Norm (BanachBimoduleHom 𝕜 A B X Y) := ⟨fun φ ↦ ‖φ.toCLM‖⟩
+
 instance : Dist (BanachBimoduleHom 𝕜 A B X Y) := ⟨fun φ ψ ↦ dist φ.toCLM ψ.toCLM⟩
 
 @[simp] theorem norm_toCLM (φ : BanachBimoduleHom 𝕜 A B X Y) : ‖φ.toCLM‖ = ‖φ‖ := rfl
@@ -820,6 +856,7 @@ def id : BanachBimoduleHom 𝕜 A B X X where
   map_actRight' _ _ := rfl
 
 @[simp] theorem id_toCLM : (id 𝕜 A B X).toCLM = ContinuousLinearMap.id 𝕜 X := rfl
+
 @[simp] theorem id_apply (x : X) : id 𝕜 A B X x = x := rfl
 
 /-- Composition of bounded `(A, B)`-bimodule morphisms. -/

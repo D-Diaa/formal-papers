@@ -64,26 +64,33 @@ variable {R V : Type*} [Semiring R] [AddCommGroup V] [Module R V]
 
 /-- Identity element $(0, 1)$ of `AffineGeneralLinearGroup R V`. -/
 instance instOne : One (AffineGeneralLinearGroup R V) := ⟨⟨0, 1⟩⟩
+
 /-- Semidirect multiplication $(b_1, A_1)(b_2, A_2) = (b_1 + A_1 \cdot b_2, A_1 A_2)$. -/
 instance instMul : Mul (AffineGeneralLinearGroup R V) :=
   ⟨fun g₁ g₂ ↦ ⟨g₁.translation + g₁.linear • g₂.translation, g₁.linear * g₂.linear⟩⟩
+
 /-- Semidirect inverse $(b, A)^{-1} = (-A^{-1} \cdot b, A^{-1})$. -/
 instance instInv : Inv (AffineGeneralLinearGroup R V) :=
   ⟨fun g ↦ ⟨-(g.linear⁻¹ • g.translation), g.linear⁻¹⟩⟩
 
 /-- Translation part of the identity element in `AffineGeneralLinearGroup R V`. -/
 @[simp, grind =] lemma one_translation : (1 : AffineGeneralLinearGroup R V).translation = 0 := rfl
+
 /-- Linear part of the identity element in `AffineGeneralLinearGroup R V`. -/
 @[simp, grind =] lemma one_linear : (1 : AffineGeneralLinearGroup R V).linear = 1 := rfl
+
 /-- Translation part of a product in `AffineGeneralLinearGroup R V`. -/
 @[simp, grind =] lemma mul_translation (g₁ g₂ : AffineGeneralLinearGroup R V) :
     (g₁ * g₂).translation = g₁.translation + g₁.linear • g₂.translation := rfl
+
 /-- Linear part of a product in `AffineGeneralLinearGroup R V`. -/
 @[simp, grind =] lemma mul_linear (g₁ g₂ : AffineGeneralLinearGroup R V) :
     (g₁ * g₂).linear = g₁.linear * g₂.linear := rfl
+
 /-- Translation part of an inverse in `AffineGeneralLinearGroup R V`. -/
 @[simp, grind =] lemma inv_translation (g : AffineGeneralLinearGroup R V) :
     g⁻¹.translation = -(g.linear⁻¹ • g.translation) := rfl
+
 /-- Linear part of an inverse in `AffineGeneralLinearGroup R V`. -/
 @[simp, grind =] lemma inv_linear (g : AffineGeneralLinearGroup R V) :
     g⁻¹.linear = g.linear⁻¹ := rfl
@@ -103,6 +110,7 @@ instance instGroup : Group (AffineGeneralLinearGroup R V) where
 /-- Natural affine scalar action $(b, A) \cdot x = b + A \cdot x$ on $V$. -/
 instance instSMul : SMul (AffineGeneralLinearGroup R V) V :=
   ⟨fun g x ↦ g.translation + g.linear • x⟩
+
 /-- Evaluation of the affine action of `g : AffineGeneralLinearGroup R V` on `x : V`. -/
 @[simp, grind =] lemma smul_apply (g : AffineGeneralLinearGroup R V) (x : V) :
     g • x = g.translation + g.linear • x := rfl
@@ -129,9 +137,11 @@ def linearHom : AffineGeneralLinearGroup R V →* LinearMap.GeneralLinearGroup R
   toFun := linear
   map_one' := rfl
   map_mul' _ _ := rfl
+
 variable (R V) in
 /-- Definitional equality unfolding `linearHom R V`. -/
 theorem linearHom_def (g : AffineGeneralLinearGroup R V) : linearHom R V g = g.linear := rfl
+
 /-- Evaluation of `linearHom R V` at an element `g : AffineGeneralLinearGroup R V`. -/
 @[simp, grind =] lemma linearHom_apply (g : AffineGeneralLinearGroup R V) :
     linearHom R V g = g.linear := rfl
@@ -141,9 +151,11 @@ subgroup $G_0 \le \mathrm{GL}_R(V)$. -/
 def semidirectSubgroup (G₀ : Subgroup (LinearMap.GeneralLinearGroup R V)) :
     Subgroup (AffineGeneralLinearGroup R V) :=
   G₀.comap (linearHom R V)
+
 /-- Definitional equality unfolding `semidirectSubgroup G₀`. -/
 theorem semidirectSubgroup_def (G₀ : Subgroup (LinearMap.GeneralLinearGroup R V)) :
     semidirectSubgroup G₀ = G₀.comap (linearHom R V) := rfl
+
 /-- Membership characterization for `semidirectSubgroup G₀`. -/
 @[simp, grind =] lemma mem_semidirectSubgroup_iff
     {G₀ : Subgroup (LinearMap.GeneralLinearGroup R V)} {g : AffineGeneralLinearGroup R V} :
@@ -163,13 +175,16 @@ def semidirectSubgroupBotMulEquiv :
   map_mul' g₁ g₂ := by
     have h1 : g₁.1.linear = 1 := Subgroup.mem_bot.mp g₁.2
     simp only [Subgroup.coe_mul, mul_translation, h1, one_smul, ofAdd_add]
+
 /-- Evaluation of `semidirectSubgroupBotMulEquiv R V` at an element of `semidirectSubgroup ⊥`. -/
 @[simp, grind =] lemma semidirectSubgroupBotMulEquiv_apply
     (g : semidirectSubgroup (⊥ : Subgroup (LinearMap.GeneralLinearGroup R V))) :
     semidirectSubgroupBotMulEquiv R V g = Multiplicative.ofAdd g.1.translation := rfl
+
 /-- Translation component of `(semidirectSubgroupBotMulEquiv R V).symm v`. -/
 @[simp, grind =] lemma semidirectSubgroupBotMulEquiv_symm_translation (v : Multiplicative V) :
     ((semidirectSubgroupBotMulEquiv R V).symm v).1.translation = Multiplicative.toAdd v := rfl
+
 /-- Linear component of `(semidirectSubgroupBotMulEquiv R V).symm v`. -/
 @[simp, grind =] lemma semidirectSubgroupBotMulEquiv_symm_linear (v : Multiplicative V) :
     ((semidirectSubgroupBotMulEquiv R V).symm v).1.linear = 1 := rfl
@@ -178,6 +193,7 @@ def semidirectSubgroupBotMulEquiv :
 only $G_0$-invariant $R$-submodules of $V$ are $\bot$ and $\top$. -/
 def IsIrreducibleLinearSubgroup (G₀ : Subgroup (LinearMap.GeneralLinearGroup R V)) : Prop :=
   Nontrivial V ∧ ∀ W : Submodule R V, (∀ g ∈ G₀, ∀ w ∈ W, g • w ∈ W) → W = ⊥ ∨ W = ⊤
+
 /-- Characterization of `IsIrreducibleLinearSubgroup G₀` in terms of nontriviality and invariant
 submodules of $V$. -/
 @[grind =] lemma isIrreducibleLinearSubgroup_iff
@@ -235,10 +251,12 @@ def twistedWreathBase (φ : Q →* MulAut T) : Subgroup (P → T) where
   one_mem' _ _ := by simp only [Pi.one_apply, map_one]
   mul_mem' {f g} hf hg p q := by simp only [Pi.mul_apply, hf p q, hg p q, map_mul]
   inv_mem' {f} hf p q := by simp only [Pi.inv_apply, hf p q, map_inv]
+
 /-- Definitional equality for the carrier set of `twistedWreathBase φ`. -/
 theorem twistedWreathBase_def (φ : Q →* MulAut T) :
     (twistedWreathBase φ : Set (P → T)) =
       {f : P → T | ∀ (p : P) (q : Q), f (p * q) = (φ q)⁻¹ (f p)} := rfl
+
 /-- Membership characterization for `twistedWreathBase φ`. -/
 @[simp, grind =] lemma mem_twistedWreathBase_iff (φ : Q →* MulAut T) {f : P → T} :
     f ∈ twistedWreathBase φ ↔ ∀ (p : P) (q : Q), f (p * q) = (φ q)⁻¹ (f p) := Iff.rfl
@@ -250,9 +268,11 @@ def twistedWreathShiftEquiv (φ : Q →* MulAut T) (x : P) : MulAut (twistedWrea
   left_inv f := Subtype.ext (funext fun p ↦ congrArg f.1 (inv_mul_cancel_left x p))
   right_inv f := Subtype.ext (funext fun p ↦ congrArg f.1 (mul_inv_cancel_left x p))
   map_mul' _ _ := rfl
+
 /-- Coordinate evaluation of `twistedWreathShiftEquiv φ x f`. -/
 @[simp, grind =] lemma twistedWreathShiftEquiv_apply (φ : Q →* MulAut T) (x : P)
     (f : twistedWreathBase φ) (p : P) : (twistedWreathShiftEquiv φ x f).1 p = f.1 (x⁻¹ * p) := rfl
+
 /-- Coordinate evaluation of `(twistedWreathShiftEquiv φ x).symm f`. -/
 @[simp, grind =] lemma twistedWreathShiftEquiv_symm_apply (φ : Q →* MulAut T) (x : P)
     (f : twistedWreathBase φ) (p : P) :
@@ -265,9 +285,11 @@ def twistedWreathConj (φ : Q →* MulAut T) : P →* MulAut (twistedWreathBase 
     simp only [twistedWreathShiftEquiv_apply, inv_one, one_mul, MulAut.one_apply])
   map_mul' x y := MulEquiv.ext fun f ↦ Subtype.ext (funext fun p ↦ by
     simp only [twistedWreathShiftEquiv_apply, mul_inv_rev, mul_assoc, MulAut.mul_apply])
+
 /-- Definitional equality unfolding `twistedWreathConj φ x`. -/
 theorem twistedWreathConj_def (φ : Q →* MulAut T) (x : P) :
     twistedWreathConj φ x = twistedWreathShiftEquiv φ x := rfl
+
 /-- Coordinate evaluation of `twistedWreathConj φ x f`. -/
 @[simp, grind =] lemma twistedWreathConj_apply (φ : Q →* MulAut T) (x : P)
     (f : twistedWreathBase φ) (p : P) : (twistedWreathConj φ x f).1 p = f.1 (x⁻¹ * p) := rfl
@@ -290,6 +312,7 @@ instance instMulActionBase (φ : Q →* MulAut T) :
   mul_smul _ _ _ := by
     simp only [HSMul.hSMul, SMul.smul, SemidirectProduct.mul_left, SemidirectProduct.mul_right,
       map_mul, MulAut.mul_apply, mul_assoc]
+
 /-- Evaluation of the base action of `TwistedWreathProduct φ` on `twistedWreathBase φ`. -/
 @[simp, grind =] lemma smul_apply (φ : Q →* MulAut T) (x : TwistedWreathProduct φ)
     (b : twistedWreathBase φ) : x • b = x.left * twistedWreathConj φ x.right b := rfl
@@ -342,6 +365,7 @@ $e_\Omega \colon \Omega_1 \simeq \Omega_2$ intertwining the scalar actions. -/
 def IsPermActionEquiv (G₁ Ω₁ G₂ Ω₂ : Type*) [Group G₁] [MulAction G₁ Ω₁]
     [Group G₂] [MulAction G₂ Ω₂] : Prop :=
   ∃ (eG : G₁ ≃* G₂) (eΩ : Ω₁ ≃ Ω₂), ∀ (g : G₁) (ω : Ω₁), eΩ (g • ω) = eG g • eΩ ω
+
 /-- Characterization of `IsPermActionEquiv G₁ Ω₁ G₂ Ω₂` via intertwining isomorphisms. -/
 @[grind =] lemma isPermActionEquiv_iff (G₁ Ω₁ G₂ Ω₂ : Type*) [Group G₁] [MulAction G₁ Ω₁]
     [Group G₂] [MulAction G₂ Ω₂] :
@@ -570,12 +594,15 @@ variable (G Ω : Type*) [Group G] [MulAction G Ω]
 /-- Reduction of `IsOfONanScottType .holomorphAffine G Ω` to `IsHolomorphAffine G Ω`. -/
 @[simp, grind =] lemma isOfONanScottType_holomorphAffine_iff :
     IsOfONanScottType .holomorphAffine G Ω ↔ IsHolomorphAffine G Ω := Iff.rfl
+
 /-- Reduction of `IsOfONanScottType .almostSimple G Ω` to `IsAlmostSimplePrimitive G Ω`. -/
 @[simp, grind =] lemma isOfONanScottType_almostSimple_iff :
     IsOfONanScottType .almostSimple G Ω ↔ IsAlmostSimplePrimitive G Ω := Iff.rfl
+
 /-- Reduction of `IsOfONanScottType .simpleDiagonal G Ω` to `IsSimpleDiagonal G Ω`. -/
 @[simp, grind =] lemma isOfONanScottType_simpleDiagonal_iff :
     IsOfONanScottType .simpleDiagonal G Ω ↔ IsSimpleDiagonal G Ω := Iff.rfl
+
 /-- Unfolding of `IsOfONanScottType .compoundDiagonal G Ω`. -/
 @[grind =] lemma isOfONanScottType_compoundDiagonal_iff :
     IsOfONanScottType .compoundDiagonal G Ω ↔
@@ -590,9 +617,11 @@ variable (G Ω : Type*) [Group G] [MulAction G Ω]
             (∀ (g : G) (ω : Ω), eΩ (g • ω) = eG g • eΩ ω) ∧
             ∀ g : G, g ∈ Subgroup.socle G ↔
               (eG g).1.right = 1 ∧ ∀ i : Fin m, (eG g).1.left i ∈ Subgroup.socle H := Iff.rfl
+
 /-- Reduction of `IsOfONanScottType .holomorphSimple G Ω` to `IsHolomorphSimple G Ω`. -/
 @[simp, grind =] lemma isOfONanScottType_holomorphSimple_iff :
     IsOfONanScottType .holomorphSimple G Ω ↔ IsHolomorphSimple G Ω := Iff.rfl
+
 /-- Unfolding of `IsOfONanScottType .holomorphCompound G Ω`. -/
 @[grind =] lemma isOfONanScottType_holomorphCompound_iff :
     IsOfONanScottType .holomorphCompound G Ω ↔
@@ -603,6 +632,7 @@ variable (G Ω : Type*) [Group G] [MulAction G Ω]
         Nonempty (N ≃* (Fin m → T)) ∧ Subgroup.socle G = M ⊔ N ∧ IsRegular M Ω ∧ IsRegular N Ω ∧
         Nat.card Ω = Nat.card T ^ m ∧ IsPreprimitive H (Fin d) ∧ IsHolomorphSimple H (Fin d) ∧
         d = Nat.card T ∧ IsPermActionEquiv G Ω G' (Fin m → Fin d) := Iff.rfl
+
 /-- Unfolding of `IsOfONanScottType .productAction G Ω`. -/
 @[grind =] lemma isOfONanScottType_productAction_iff :
     IsOfONanScottType .productAction G Ω ↔
@@ -617,6 +647,7 @@ variable (G Ω : Type*) [Group G] [MulAction G Ω]
             (∀ (g : G) (ω : Ω), eΩ (g • ω) = eG g • eΩ ω) ∧
             ∀ g : G, g ∈ Subgroup.socle G ↔
               (eG g).1.right = 1 ∧ ∀ i : Fin k, (eG g).1.left i ∈ Subgroup.socle H := Iff.rfl
+
 /-- Unfolding of `IsOfONanScottType .twistedWreath G Ω`. -/
 @[grind =] lemma isOfONanScottType_twistedWreath_iff :
     IsOfONanScottType .twistedWreath G Ω ↔

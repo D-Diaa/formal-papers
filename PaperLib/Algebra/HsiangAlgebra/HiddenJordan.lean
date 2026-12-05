@@ -666,16 +666,23 @@ instance instInner : Inner ℝ (HiddenJordanAlg h hc hcc) :=
   ⟨fun x y ↦ B x.val y.val⟩
 
 @[simp, grind =] theorem zero_val : (0 : HiddenJordanAlg h hc hcc).val = 0 := rfl
+
 @[simp, grind =] theorem one_val : (1 : HiddenJordanAlg h hc hcc).val = (2 : ℝ) • c := rfl
+
 @[simp, grind =] theorem add_val (x y : HiddenJordanAlg h hc hcc) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem neg_val (x : HiddenJordanAlg h hc hcc) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem sub_val (x y : HiddenJordanAlg h hc hcc) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem mul_val (x y : HiddenJordanAlg h hc hcc) :
     (x * y).val = hiddenMul B c x.val y.val := rfl
+
 @[simp, grind =] theorem smul_val (r : ℝ) (x : HiddenJordanAlg h hc hcc) :
     (r • x).val = r • x.val := rfl
+
 @[simp, grind =] theorem inner_eq (x y : HiddenJordanAlg h hc hcc) :
     ⟪x, y⟫_ℝ = B x.val y.val := rfl
 

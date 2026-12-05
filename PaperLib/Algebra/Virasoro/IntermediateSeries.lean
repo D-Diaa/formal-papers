@@ -73,6 +73,7 @@ theorem mem_of_sum_mem_eigenspace_of_invariant {K M ι : Type*} [Field K] [AddCo
     · exact (show v i = (∑ j ∈ insert i s, v j) - ∑ j ∈ s, v j by
         rw [Finset.sum_insert has, add_sub_cancel_right]) ▸ N.sub_mem hsum (N.sum_mem hs_mem)
     · exact hs_mem i his
+
 /-- `Finsupp` version of `Submodule.mem_of_sum_mem_eigenspace_of_invariant`. -/
 theorem mem_of_finsupp_sum_mem_eigenspace_of_invariant {K M ι : Type*} [Field K] [AddCommGroup M]
     [Module K M] {f : Module.End K M} {N : Submodule K M} (hN : ∀ x ∈ N, f x ∈ N)
@@ -81,6 +82,7 @@ theorem mem_of_finsupp_sum_mem_eigenspace_of_invariant {K M ι : Type*} [Field K
     ∀ i, g i ∈ N := fun i ↦ by
   by_cases hi : i ∈ g.support; · exact mem_of_sum_mem_eigenspace_of_invariant hN hμ hg hsum i hi
   · rw [Finsupp.notMem_support_iff.mp hi]; exact N.zero_mem
+
 /-- Intersecting an `f`-invariant submodule with the span of eigenspaces distributes across the
 supremum of the eigenspaces without finite-dimensionality hypotheses. -/
 theorem inf_iSup_eigenspace {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
@@ -92,6 +94,7 @@ theorem inf_iSup_eigenspace {K M : Type*} [Field K] [AddCommGroup M] [Module K M
   have hgN := mem_of_finsupp_sum_mem_eigenspace_of_invariant hN
     Function.injective_id.injOn (fun μ _ ↦ hg μ) hxN
   exact (Submodule.mem_iSup_iff_exists_finsupp _ _).mpr ⟨g, fun μ ↦ ⟨hgN μ, hg μ⟩, rfl⟩
+
 /-- If `f : Module.End K M` has eigenspaces spanning `M`, then every `f`-invariant submodule is
 the supremum of its intersections with the eigenspaces of `f`. -/
 theorem eq_iSup_inf_eigenspace_of_iSup_eigenspace_eq_top {K M : Type*} [Field K] [AddCommGroup M]
@@ -119,6 +122,7 @@ private noncomputable def lieQuotKerEquivRange {R L M N : Type*} [CommRing R] [L
       ⁅x, ((f : M →ₗ[R] N).quotKerEquivRange (Submodule.Quotient.mk m) : N)⁆
     simp only [LinearMap.quotKerEquivRange_apply_mk, LieModuleHom.coe_toLinearMap,
       LieModuleHom.map_lie]
+
 private def lieQuotientEquiv {R L M₁ M₂ : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
     [AddCommGroup M₁] [Module R M₁] [LieRingModule L M₁] [LieModule R L M₁]
     [AddCommGroup M₂] [Module R M₂] [LieRingModule L M₂] [LieModule R L M₂]
@@ -130,16 +134,19 @@ private def lieQuotientEquiv {R L M₁ M₂ : Type*} [CommRing R] [LieRing L] [L
     induction q using Submodule.Quotient.induction_on with | H m =>
     have hl : e ⁅x, m⁆ = ⁅x, e m⁆ := e.toLieModuleHom.map_lie x m
     change LieSubmodule.Quotient.mk (e ⁅x, m⁆) = ⁅x, LieSubmodule.Quotient.mk (e m)⁆; rw [hl]; rfl
+
 private def lieQuotEquivOfEqBot {R L M : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
     [AddCommGroup M] [Module R M] [LieRingModule L M] [LieModule R L M]
     (N : LieSubmodule R L M) (h : N = ⊥) : (M ⧸ N) ≃ₗ⁅R,L⁆ M where
   __ := N.toSubmodule.quotEquivOfEqBot (by simp [h])
   map_lie' {x q} := by induction q using Submodule.Quotient.induction_on with | H m => rfl
+
 private def lieSubmoduleEquivOfEq {R L M : Type*} [CommRing R] [LieRing L]
     [AddCommGroup M] [Module R M] [LieRingModule L M]
     (N₁ N₂ : LieSubmodule R L M) (h : N₁ = N₂) : N₁ ≃ₗ⁅R,L⁆ N₂ where
   __ := LinearEquiv.ofEq N₁.toSubmodule N₂.toSubmodule (congrArg LieSubmodule.toSubmodule h)
   map_lie' {x m} := by subst h; rfl
+
 private lemma isIrreducible_of_equiv {R L M N : Type*} [CommRing R] [LieRing L]
     [AddCommGroup M] [Module R M] [LieRingModule L M] [AddCommGroup N] [Module R N]
     [LieRingModule L N] (e : M ≃ₗ⁅R,L⁆ N) (h : LieModule.IsIrreducible R L N) :
@@ -171,8 +178,10 @@ noncomputable instance instAddCommGroup : AddCommGroup (IntermediateSeries K α 
   neg_add_cancel _ := IntermediateSeries.ext (neg_add_cancel _)
   add_comm _ _ := IntermediateSeries.ext (add_comm _ _)
   sub_eq_add_neg _ _ := IntermediateSeries.ext (sub_eq_add_neg _ _)
+
 /-- Inhabited instance on `IntermediateSeries K α β`, given by `0`. -/
 noncomputable instance instInhabited : Inhabited (IntermediateSeries K α β) := ⟨0⟩
+
 /-- Componentwise `K`-module structure on `IntermediateSeries K α β`. -/
 noncomputable instance instModule : Module K (IntermediateSeries K α β) where
   smul r x := ⟨r • x.toFinsupp⟩; one_smul _ := IntermediateSeries.ext (one_smul _ _)
@@ -181,17 +190,24 @@ noncomputable instance instModule : Module K (IntermediateSeries K α β) where
   smul_add _ _ _ := IntermediateSeries.ext (smul_add _ _ _)
   add_smul _ _ _ := IntermediateSeries.ext (add_smul _ _ _)
   zero_smul x := IntermediateSeries.ext (zero_smul K x.toFinsupp)
+
 @[simp, grind =] theorem zero_toFinsupp : (0 : IntermediateSeries K α β).toFinsupp = 0 := by rfl
+
 @[simp, grind =] theorem add_toFinsupp (x y : IntermediateSeries K α β) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := by rfl
+
 @[simp, grind =] theorem neg_toFinsupp (x : IntermediateSeries K α β) :
     (-x).toFinsupp = -x.toFinsupp := by rfl
+
 @[simp, grind =] theorem sub_toFinsupp (x y : IntermediateSeries K α β) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := by rfl
+
 @[simp, grind =] theorem smul_toFinsupp (r : K) (x : IntermediateSeries K α β) :
     (r • x).toFinsupp = r • x.toFinsupp := by rfl
+
 @[simp, grind =] theorem nsmul_toFinsupp (n : ℕ) (x : IntermediateSeries K α β) :
     (n • x).toFinsupp = n • x.toFinsupp := by rfl
+
 @[simp, grind =] theorem zsmul_toFinsupp (z : ℤ) (x : IntermediateSeries K α β) :
     (z • x).toFinsupp = z • x.toFinsupp := by rfl
 variable (K α β)
@@ -199,43 +215,58 @@ variable (K α β)
 def ofFinsupp : (ℤ →₀ K) ≃ₗ[K] IntermediateSeries K α β where
   toFun f := ⟨f⟩; invFun x := x.toFinsupp; left_inv _ := rfl; right_inv _ := rfl
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Definitional formula for `IntermediateSeries.ofFinsupp`. -/
 theorem ofFinsupp_def (f : ℤ →₀ K) : ofFinsupp K α β f = ⟨f⟩ := by rfl
+
 @[simp, grind =] theorem toFinsupp_ofFinsupp (f : ℤ →₀ K) :
     (ofFinsupp K α β f).toFinsupp = f := by rfl
+
 @[simp, grind =] theorem ofFinsupp_symm_apply (x : IntermediateSeries K α β) :
     (ofFinsupp K α β).symm x = x.toFinsupp := by rfl
+
 /-- The `k`-th standard basis vector `v_k` (`k ∈ ℤ`) of `IntermediateSeries K α β`. -/
 noncomputable def v (k : ℤ) : IntermediateSeries K α β := ofFinsupp K α β (Finsupp.single k 1)
+
 /-- Definitional formula for `IntermediateSeries.v`. -/
 theorem v_def (k : ℤ) : v K α β k = ofFinsupp K α β (Finsupp.single k 1) := by rfl
+
 @[simp, grind =] theorem v_toFinsupp (k : ℤ) : (v K α β k).toFinsupp = Finsupp.single k 1 := by rfl
+
 /-- Canonical `ℤ`-indexed `K`-basis of `IntermediateSeries K α β`, sending `k ↦ v_k`. -/
 noncomputable def basis : Module.Basis ℤ K (IntermediateSeries K α β) :=
   (Finsupp.basisSingleOne).map (ofFinsupp K α β)
+
 @[simp, grind =] theorem basis_apply (k : ℤ) : basis K α β k = v K α β k := by simp [basis, v_def]
+
 @[simp, grind =] theorem basis_repr_apply (x : IntermediateSeries K α β) (k : ℤ) :
     (basis K α β).repr x k = x.toFinsupp k := by simp [basis]
+
 /-- `IntermediateSeries K α β` is a free `K`-module. -/
 instance instModuleFree : Module.Free K (IntermediateSeries K α β) :=
   Module.Free.of_basis (basis K α β)
+
 /-- Over a nontrivial commutative ring, every basis vector `v_k` is nonzero. -/
 theorem v_ne_zero [Nontrivial K] (k : ℤ) : v K α β k ≠ 0 := fun h ↦ (one_ne_zero : (1 : K) ≠ 0)
   (by simpa using congrArg (fun y : IntermediateSeries K α β ↦ y.toFinsupp k) h)
+
 /-- Over a nontrivial commutative ring, `IntermediateSeries K α β` is nontrivial. -/
 theorem nontrivial [Nontrivial K] : Nontrivial (IntermediateSeries K α β) :=
   ⟨⟨v K α β 0, 0, v_ne_zero K α β 0⟩⟩
+
 instance instNontrivial [Nontrivial K] : Nontrivial (IntermediateSeries K α β) := nontrivial K α β
 variable {K α β}
 private lemma toFinsupp_finset_sum {ι : Type*} (s : Finset ι) (f : ι → IntermediateSeries K α β) :
     (∑ i ∈ s, f i).toFinsupp = ∑ i ∈ s, (f i).toFinsupp :=
   map_sum ((ofFinsupp K α β).symm.toAddMonoidHom) f s
+
 /-- Every element `x : IntermediateSeries K α β` expands uniquely as a finite sum of `v K α β k`. -/
 theorem eq_sum_v (x : IntermediateSeries K α β) : x = x.toFinsupp.sum fun k r ↦ r • v K α β k := by
   refine IntermediateSeries.ext ?_; rw [Finsupp.sum, toFinsupp_finset_sum]
   conv_lhs => rw [← Finsupp.sum_single x.toFinsupp, Finsupp.sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by
     rw [smul_toFinsupp, v_toFinsupp, Finsupp.smul_single, smul_eq_mul, mul_one]
+
 /-- Two `K`-linear maps out of `IntermediateSeries K α β` are equal if they agree on all `v_k`. -/
 theorem linearMap_ext_v {M : Type*} [AddCommMonoid M] [Module K M]
     {f g : IntermediateSeries K α β →ₗ[K] M} (h : ∀ k : ℤ, f (v K α β k) = g (v K α β k)) :
@@ -248,20 +279,24 @@ variable {K : Type*} [CommRing K] {α β : K}
 noncomputable instance instBracket : Bracket (Virasoro K) (IntermediateSeries K α β) where
   bracket x m := ⟨x.mode.sum fun n a ↦
     m.toFinsupp.sum fun k b ↦ Finsupp.single (k + n) (a * b * (α + k + n * β))⟩
+
 /-- Coordinate formula for the Virasoro action on `IntermediateSeries K α β`. -/
 theorem lie_toFinsupp (x : Virasoro K) (m : IntermediateSeries K α β) :
     (⁅x, m⁆).toFinsupp = x.mode.sum fun n a ↦
       m.toFinsupp.sum fun k b ↦ Finsupp.single (k + n) (a * b * (α + k + n * β)) := by rfl
+
 private lemma bracket_add_left (x y : Virasoro K) (m : IntermediateSeries K α β) :
     ⁅x + y, m⁆ = ⁅x, m⁆ + ⁅y, m⁆ := IntermediateSeries.ext <| by
   rw [lie_toFinsupp, add_mode, add_toFinsupp, lie_toFinsupp, lie_toFinsupp]
   refine Finsupp.sum_add_index' (fun _ ↦ by simp) fun _ _ _ ↦ ?_; rw [← Finsupp.sum_add]
   exact Finsupp.sum_congr fun _ _ ↦ by rw [← Finsupp.single_add]; congr 1; ring
+
 private lemma bracket_add_right (x : Virasoro K) (m₁ m₂ : IntermediateSeries K α β) :
     ⁅x, m₁ + m₂⁆ = ⁅x, m₁⁆ + ⁅x, m₂⁆ := IntermediateSeries.ext <| by
   rw [lie_toFinsupp, add_toFinsupp, add_toFinsupp, lie_toFinsupp, lie_toFinsupp, ← Finsupp.sum_add]
   refine Finsupp.sum_congr fun _ _ ↦ Finsupp.sum_add_index' (fun _ ↦ by simp) fun _ _ _ ↦ ?_
   rw [← Finsupp.single_add]; congr 1; ring
+
 private lemma bracket_smul_left (r : K) (x : Virasoro K) (m : IntermediateSeries K α β) :
     ⁅r • x, m⁆ = r • ⁅x, m⁆ := IntermediateSeries.ext <| by
   rw [lie_toFinsupp, smul_mode, smul_toFinsupp, lie_toFinsupp, Finsupp.smul_sum,
@@ -269,6 +304,7 @@ private lemma bracket_smul_left (r : K) (x : Virasoro K) (m : IntermediateSeries
   refine Finsupp.sum_congr fun _ _ ↦ ?_; rw [Finsupp.smul_sum]
   exact Finsupp.sum_congr fun _ _ ↦ by
     rw [Finsupp.smul_single, smul_eq_mul, smul_eq_mul]; congr 1; ring
+
 private lemma bracket_smul_right (r : K) (x : Virasoro K) (m : IntermediateSeries K α β) :
     ⁅x, r • m⁆ = r • ⁅x, m⁆ := IntermediateSeries.ext <| by
   rw [lie_toFinsupp, smul_toFinsupp, smul_toFinsupp, lie_toFinsupp, Finsupp.smul_sum]
@@ -276,19 +312,24 @@ private lemma bracket_smul_right (r : K) (x : Virasoro K) (m : IntermediateSerie
   rw [Finsupp.smul_sum, Finsupp.sum_smul_index' (g := m.toFinsupp) (fun _ ↦ by simp)]
   exact Finsupp.sum_congr fun _ _ ↦ by
     rw [Finsupp.smul_single, smul_eq_mul, smul_eq_mul]; congr 1; ring
+
 @[simp, grind =] theorem lie_d_v (n k : ℤ) :
     ⁅d K n, v K α β k⁆ = (α + k + n * β) • v K α β (k + n) := IntermediateSeries.ext <| by
   rw [lie_toFinsupp, d_mode, v_toFinsupp, Finsupp.sum_single_index (by simp),
     Finsupp.sum_single_index (by simp), smul_toFinsupp, v_toFinsupp, Finsupp.smul_single,
     smul_eq_mul, one_mul, one_mul, mul_one]
+
 @[simp, grind =] theorem lie_c (x : IntermediateSeries K α β) : ⁅c K, x⁆ = 0 :=
   IntermediateSeries.ext (by rw [lie_toFinsupp, c_mode, Finsupp.sum_zero_index, zero_toFinsupp])
+
 /-- Action of `d_0` on the standard basis vector `v_k` of `IntermediateSeries K α β`. -/
 theorem lie_d_zero_v (k : ℤ) : ⁅d K 0, v K α β k⁆ = (α + k) • v K α β k := by rw [lie_d_v]; simp
+
 /-- Transition formula `d_{j - k} · v_k = (α + (1 - β) * k + β * j) • v_j`. -/
 theorem lie_d_sub_v (k j : ℤ) :
     ⁅d K (j - k), v K α β k⁆ = (α + (1 - β) * k + β * j) • v K α β j := by
   rw [lie_d_v, show k + (j - k) = j by omega]; congr 1; push_cast; ring
+
 /-- Coordinate formula for the `d_0`-action on `IntermediateSeries K α β`. -/
 theorem lie_d_zero_toFinsupp (x : IntermediateSeries K α β) (k : ℤ) :
     (⁅d K 0, x⁆).toFinsupp k = (α + k) * x.toFinsupp k := by
@@ -296,6 +337,7 @@ theorem lie_d_zero_toFinsupp (x : IntermediateSeries K α β) (k : ℤ) :
     Finsupp.sum_eq_single k]; · simp [mul_comm]
   · intro j _ hjk; rw [Finsupp.single_eq_of_ne (by omega)]
   · intro _; simp
+
 private lemma lie_toFinsupp_eq_zero_of {y : Virasoro K} {x : IntermediateSeries K α β} {j : ℤ}
     (h : ∀ n : ℤ, ∀ k ∈ x.toFinsupp.support, k + n = j → α + k + n * β = 0) :
     (⁅y, x⁆).toFinsupp j = 0 := by
@@ -303,9 +345,11 @@ private lemma lie_toFinsupp_eq_zero_of {y : Virasoro K} {x : IntermediateSeries 
   rw [Finsupp.sum_apply, Finsupp.sum]; refine Finset.sum_eq_zero fun k hk ↦ ?_
   by_cases hkn : k + n = j; · rw [h n k hk hkn, mul_zero, Finsupp.single_zero, Finsupp.zero_apply]
   · rw [Finsupp.single_eq_of_ne (Ne.symm hkn)]
+
 private noncomputable def actLeft (x : Virasoro K) :
     IntermediateSeries K α β →ₗ[K] IntermediateSeries K α β where
   toFun m := ⁅x, m⁆; map_add' := bracket_add_right x; map_smul' r m := bracket_smul_right r x m
+
 private noncomputable def actRight (m : IntermediateSeries K α β) :
     Virasoro K →ₗ[K] IntermediateSeries K α β where
   toFun x := ⁅x, m⁆; map_add' x₁ x₂ := bracket_add_left x₁ x₂ m
@@ -327,6 +371,7 @@ private lemma bracket_d_d_v (a b k : ℤ) :
     smul_smul, smul_smul, ← Int.cast_smul_eq_zsmul K, smul_smul,
     show k + b + a = k + a + b by omega, show k + (a + b) = k + a + b by omega, ← add_smul]
   congr 1; push_cast; ring
+
 private lemma bracket_leibniz (x y : Virasoro K) (m : IntermediateSeries K α β) :
     ⁅x, ⁅y, m⁆⁆ = ⁅⁅x, y⁆, m⁆ + ⁅y, ⁅x, m⁆⁆ := by
   have h0L : ∀ u : IntermediateSeries K α β, ⁅(0 : Virasoro K), u⁆ = 0 := fun u ↦
@@ -356,16 +401,19 @@ private lemma bracket_leibniz (x y : Virasoro K) (m : IntermediateSeries K α β
       actLeft ⁅d K a, d K b⁆ + (actLeft (d K b)).comp (actLeft (d K a)) from
     LinearMap.congr_fun this m
   exact linearMap_ext_v fun k ↦ bracket_d_d_v a b k
+
 /-- `LieRingModule` structure for `LieAlgebra.Virasoro K` acting on `IntermediateSeries K α β`. -/
 noncomputable instance instLieRingModule :
     LieRingModule (Virasoro K) (IntermediateSeries K α β) where
   add_lie x y m := by exact bracket_add_left x y m
   lie_add x m₁ m₂ := by exact bracket_add_right x m₁ m₂
   leibniz_lie x y m := by exact bracket_leibniz x y m
+
 /-- `LieModule K` structure for `LieAlgebra.Virasoro K` acting on `IntermediateSeries K α β`. -/
 noncomputable instance instLieModule : LieModule K (Virasoro K) (IntermediateSeries K α β) where
   smul_lie r x m := by exact bracket_smul_left r x m
   lie_smul r x m := by exact bracket_smul_right r x m
+
 private lemma lie_comp_linearMap_eq {α₁ β₁ α₂ β₂ : K}
     (f : IntermediateSeries K α₁ β₁ →ₗ[K] IntermediateSeries K α₂ β₂)
     (hd : ∀ n k : ℤ, f ⁅d K n, v K α₁ β₁ k⁆ = ⁅d K n, f (v K α₁ β₁ k)⁆)
@@ -398,6 +446,7 @@ theorem eigenspace_d_zero (k : ℤ) :
     have hdiff : ((j - k : ℤ) : K) * x.toFinsupp j = 0 := by
       rw [← sub_eq_zero.mpr hc, Int.cast_sub]; ring
     exact ((mul_eq_zero.mp hdiff).resolve_left (Int.cast_ne_zero.mpr (sub_ne_zero.mpr hjk))).symm
+
 /-- Any scalar outside `α + ℤ` has trivial `d_0`-eigenspace on `IntermediateSeries K α β`. -/
 theorem eigenspace_d_zero_of_notMem {μ : K} (hμ : ∀ k : ℤ, μ ≠ α + k) :
     (LieModule.toEnd K (Virasoro K) (IntermediateSeries K α β) (d K 0)).eigenspace μ = ⊥ := by
@@ -408,6 +457,7 @@ theorem eigenspace_d_zero_of_notMem {μ : K} (hμ : ∀ k : ℤ, μ ≠ α + k) 
   rw [lie_d_zero_toFinsupp, smul_toFinsupp, Finsupp.smul_apply, smul_eq_mul] at hc
   have hdiff : (α + j - μ) * x.toFinsupp j = 0 := by rw [sub_mul, hc, sub_self]
   simpa using (mul_eq_zero.mp hdiff).resolve_left (sub_ne_zero.mpr (hμ j).symm)
+
 /-- The `d_0`-eigenspaces span `IntermediateSeries K α β`. -/
 theorem iSup_eigenspace_d_zero_eq_top :
     ⨆ μ : K,
@@ -415,6 +465,7 @@ theorem iSup_eigenspace_d_zero_eq_top :
   rw [eq_top_iff]; intro x _; rw [eq_sum_v x, Finsupp.sum]
   refine Submodule.sum_mem _ fun k _ ↦ Submodule.mem_iSup_of_mem (α + k) ?_
   rw [eigenspace_d_zero]; exact Submodule.smul_mem _ _ (Submodule.subset_span rfl)
+
 /-- If `x` lies in a Virasoro submodule `N ≤ IntermediateSeries K α β`, then every basis vector
 `v_k` in the support of `x` lies in `N`. -/
 theorem v_mem_of_mem_support {N : LieSubmodule K (Virasoro K) (IntermediateSeries K α β)}
@@ -429,6 +480,7 @@ theorem v_mem_of_mem_support {N : LieSubmodule K (Virasoro K) (IntermediateSerie
     (by change (x.toFinsupp.sum fun j r ↦ r • v K α β j) ∈ N; rw [← eq_sum_v x]; exact hx) k hk
   simpa [smul_smul, inv_mul_cancel₀ (Finsupp.mem_support_iff.mp hk)] using
     N.smul_mem (x.toFinsupp k)⁻¹ hmem
+
 private lemma exists_v_mem_of_ne_bot {N : LieSubmodule K (Virasoro K) (IntermediateSeries K α β)}
     (hN : N ≠ ⊥) : ∃ k : ℤ, v K α β k ∈ N := by
   have hne : ∃ x ∈ N, x ≠ 0 := by_contra fun h ↦ hN <| (LieSubmodule.eq_bot_iff N).mpr fun x hx ↦
@@ -436,12 +488,14 @@ private lemma exists_v_mem_of_ne_bot {N : LieSubmodule K (Virasoro K) (Intermedi
   obtain ⟨x, hxN, hx0⟩ := hne
   obtain ⟨k, hk⟩ := Finsupp.support_nonempty_iff.mpr fun h ↦ hx0 (IntermediateSeries.ext h)
   exact ⟨k, v_mem_of_mem_support hxN hk⟩
+
 /-- An element of `IntermediateSeries K α β` lies in a Lie submodule `N` if and only if every
 basis vector in its support lies in `N`. -/
 theorem mem_iff_support_subset {N : LieSubmodule K (Virasoro K) (IntermediateSeries K α β)}
     {x : IntermediateSeries K α β} : x ∈ N ↔ ∀ k ∈ x.toFinsupp.support, v K α β k ∈ N :=
   ⟨fun hx k hk ↦ v_mem_of_mem_support hx hk, fun h ↦ by
     rw [eq_sum_v x, Finsupp.sum]; exact sum_mem fun k hk ↦ N.smul_mem _ (h k hk)⟩
+
 /-- Every Lie submodule `N` of `IntermediateSeries K α β` is spanned over `K` by the basis
 vectors `v_k` that it contains. -/
 theorem toSubmodule_eq_span_v (N : LieSubmodule K (Virasoro K) (IntermediateSeries K α β)) :
@@ -451,6 +505,7 @@ theorem toSubmodule_eq_span_v (N : LieSubmodule K (Virasoro K) (IntermediateSeri
   intro x hx; rw [eq_sum_v x, Finsupp.sum]
   exact Submodule.sum_mem _ fun k hk ↦ Submodule.smul_mem _ _
     (Submodule.subset_span ⟨k, v_mem_of_mem_support hx hk, rfl⟩)
+
 /-- Support transition inside a Lie submodule: if `v_k ∈ N` and `α + (1 - β) * k + β * j ≠ 0`,
 then `v_j ∈ N`. -/
 theorem v_mem_of_v_mem_of_transition_ne_zero
@@ -487,8 +542,10 @@ section Classification
 variable {K : Type*} [Field K] [CharZero K]
 private def shiftIntEquiv (m : ℤ) : ℤ ≃ ℤ :=
   ⟨fun k ↦ k - m, fun k ↦ k + m, fun k ↦ sub_add_cancel k m, fun k ↦ add_sub_cancel_right k m⟩
+
 private noncomputable def shiftLinearEquiv (m : ℤ) : (ℤ →₀ K) ≃ₗ[K] (ℤ →₀ K) :=
   Finsupp.mapDomain.linearEquiv K K (shiftIntEquiv m)
+
 /-- Shift isomorphism `V_{α, β} ≃ V_{α + m, β}` sending `v_k ↦ v_{k - m}` for `m ∈ ℤ`. -/
 noncomputable def shiftEquiv (α β : K) (m : ℤ) :
     IntermediateSeries K α β ≃ₗ⁅K,Virasoro K⁆ IntermediateSeries K (α + m) β where
@@ -508,18 +565,22 @@ noncomputable def shiftEquiv (α β : K) (m : ℤ) :
     change (f ⁅d K n, v K α β k⁆).toFinsupp = (⁅d K n, f (v K α β k)⁆).toFinsupp
     rw [lie_d_v, map_smul, hv (k + n), hv k, lie_d_v, smul_toFinsupp, smul_toFinsupp, v_toFinsupp,
       v_toFinsupp, show k + n - m = (k - m) + n by omega]; congr 2; push_cast; ring
+
 @[simp, grind =] theorem shiftEquiv_v (α β : K) (m k : ℤ) :
     shiftEquiv α β m (v K α β k) = v K (α + m) β (k - m) := IntermediateSeries.ext <| by
   change (shiftLinearEquiv m) (Finsupp.single k 1) = Finsupp.single (k - m) 1
   exact Finsupp.mapDomain_single
+
 @[simp, grind =] theorem shiftEquiv_symm_v (α β : K) (m k : ℤ) :
     (shiftEquiv α β m).symm (v K (α + m) β k) = v K α β (k + m) :=
   (shiftEquiv α β m).symm_apply_eq.mpr (by rw [shiftEquiv_v, add_sub_cancel_right])
+
 theorem shiftEquiv_toFinsupp (α β : K) (m : ℤ) (x : IntermediateSeries K α β) (j : ℤ) :
     (shiftEquiv α β m x).toFinsupp j = x.toFinsupp (j + m) := by
   change (Finsupp.mapDomain (shiftIntEquiv m) x.toFinsupp) j = x.toFinsupp (j + m)
   conv_lhs => rw [show j = shiftIntEquiv m (j + m) from (add_sub_cancel_right j m).symm,
     Finsupp.mapDomain_apply_of_injective (shiftIntEquiv m).injective]
+
 theorem shiftEquiv_symm_toFinsupp (α β : K) (m : ℤ) (y : IntermediateSeries K (α + m) β)
     (k : ℤ) : ((shiftEquiv α β m).symm y).toFinsupp k = y.toFinsupp (k - m) := by
   change (Finsupp.mapDomain (shiftIntEquiv m).symm y.toFinsupp) k = y.toFinsupp (k - m)
@@ -536,6 +597,7 @@ noncomputable def zeroLine : LieSubmodule K (Virasoro K) (IntermediateSeries K 0
         add_zero]
       exact Finset.sum_eq_zero fun n _ ↦ by rw [smul_lie, lie_d_v]; simp
     rw [lie_smul, hv0, smul_zero]; exact Submodule.zero_mem _
+
 /-- `Submodule` coercion of `zeroLine K`. -/
 theorem zeroLine_toSubmodule :
     (zeroLine K : Submodule K (IntermediateSeries K 0 0)) = Submodule.span K {v K 0 0 0} := by rfl
@@ -549,11 +611,13 @@ variable {K}
   rw [smul_toFinsupp, v_toFinsupp, Finsupp.smul_single, smul_eq_mul, mul_one]
   by_cases hk0 : k = 0; · subst hk0; simp
   · rw [Finsupp.single_eq_of_ne hk0, hx k hk0]
+
 theorem v_zero_mem_zeroLine : v K 0 0 0 ∈ zeroLine K :=
   mem_zeroLine_iff.mpr fun k hk ↦ by rw [v_toFinsupp, Finsupp.single_eq_of_ne hk]
 variable (K)
 theorem zeroLine_ne_bot : zeroLine K ≠ ⊥ := fun h ↦
   v_ne_zero K 0 0 0 ((LieSubmodule.mem_bot _).mp (h ▸ v_zero_mem_zeroLine))
+
 theorem zeroLine_ne_top : zeroLine K ≠ ⊤ := fun h ↦ by
   have h1 : (v K 0 0 1).toFinsupp 1 = 0 :=
     mem_zeroLine_iff.mp (h ▸ LieSubmodule.mem_top _) 1 one_ne_zero
@@ -570,6 +634,7 @@ theorem eq_zeroLine_of_ne_bot_of_ne_top {N : LieSubmodule K (Virasoro K) (Interm
   refine le_antisymm (fun y hy ↦ mem_zeroLine_iff.mpr fun k hk ↦ by_contra fun hyk ↦ hk
     (h0 k (v_mem_of_mem_support hy (Finsupp.mem_support_iff.mpr hyk)))) fun y hy ↦ ?_
   rcases Submodule.mem_span_singleton.mp hy with ⟨r, rfl⟩; exact N.smul_mem r hv0
+
 /-- The quotient `IntermediateSeries K 0 0 ⧸ zeroLine K` is an irreducible Virasoro module. -/
 theorem isIrreducible_quotient_zeroLine :
     LieModule.IsIrreducible K (Virasoro K) (IntermediateSeries K 0 0 ⧸ zeroLine K) := by
@@ -603,6 +668,7 @@ noncomputable def codimOneSubmodule :
 variable {K}
 @[grind =] theorem mem_codimOneSubmodule_iff {x : IntermediateSeries K 0 1} :
     x ∈ codimOneSubmodule K ↔ x.toFinsupp 0 = 0 := by rfl
+
 @[simp, grind =] theorem v_mem_codimOneSubmodule_iff (k : ℤ) :
     v K 0 1 k ∈ codimOneSubmodule K ↔ k ≠ 0 := by
   rw [mem_codimOneSubmodule_iff, v_toFinsupp]
@@ -610,6 +676,7 @@ variable {K}
 variable (K)
 theorem codimOneSubmodule_ne_bot : codimOneSubmodule K ≠ ⊥ := fun h ↦ v_ne_zero K 0 1 1
   ((LieSubmodule.mem_bot _).mp (h ▸ (v_mem_codimOneSubmodule_iff 1).mpr one_ne_zero))
+
 theorem codimOneSubmodule_ne_top : codimOneSubmodule K ≠ ⊤ := fun h ↦
   (v_mem_codimOneSubmodule_iff 0).mp (h ▸ LieSubmodule.mem_top _) rfl
 variable {K}
@@ -626,6 +693,7 @@ theorem eq_codimOneSubmodule_of_ne_bot_of_ne_top
     (v_mem_of_mem_support hy (Finsupp.mem_support_iff.mpr hy0)))
     fun _ hy ↦ mem_iff_support_subset.mpr fun j hj ↦ hnz j fun hj0 ↦
       (Finsupp.mem_support_iff.mp hj) (hj0 ▸ mem_codimOneSubmodule_iff.mp hy)
+
 /-- `codimOneSubmodule K` is an irreducible Virasoro module. -/
 theorem isIrreducible_codimOneSubmodule :
     LieModule.IsIrreducible K (Virasoro K) (codimOneSubmodule K) := by
@@ -641,6 +709,7 @@ theorem isIrreducible_codimOneSubmodule :
   have h_eq := eq_codimOneSubmodule_of_ne_bot_of_ne_top hne_bot hne_top
   rw [← (codimOneSubmodule K).map_incl_top] at h_eq
   exact LieSubmodule.map_injective_of_injective (LieSubmodule.injective_incl _) h_eq
+
 /-- Kac--Raina irreducibility criterion: `IntermediateSeries K α β` is irreducible as a
 `LieAlgebra.Virasoro K`-module if and only if `α ∉ ℤ` or `β ∉ {0, 1}`. -/
 theorem isIrreducible_iff (α β : K) :
@@ -697,6 +766,7 @@ noncomputable def topSubmodule : LieSubmodule K (Virasoro K) (IntermediateSeries
   smul_mem' _ _ hx hβ k hk := by simp [hx hβ k hk]
   lie_mem {_ _} _ hβ k hk := lie_toFinsupp_eq_zero_of fun n j _ hjn ↦ by
     rw [hβ, mul_one, add_assoc, ← Int.cast_add, hjn, hk]
+
 /-- Lower submodule `B_{α, β} ≤ topSubmodule K α β`: equals `K v_{-m}` when `β = 0` and
 `α = m ∈ ℤ`, and `⊥` otherwise. -/
 noncomputable def botSubmodule : LieSubmodule K (Virasoro K) (topSubmodule K α β) where
@@ -714,6 +784,7 @@ noncomputable def botSubmodule : LieSubmodule K (Virasoro K) (topSubmodule K α 
 variable {K α β}
 @[grind =] theorem mem_topSubmodule_iff {x : IntermediateSeries K α β} :
     x ∈ topSubmodule K α β ↔ (β = 1 → ∀ k : ℤ, α + k = 0 → x.toFinsupp k = 0) := by rfl
+
 @[simp, grind =] theorem v_mem_topSubmodule_iff (k : ℤ) :
     v K α β k ∈ topSubmodule K α β ↔ ¬(β = 1 ∧ α + k = 0) := by
   rw [mem_topSubmodule_iff, v_toFinsupp]
@@ -721,17 +792,21 @@ variable {K α β}
     fun h hβ j hj ↦ ?_⟩
   by_cases hjk : j = k; · subst hjk; exact absurd ⟨hβ, hj⟩ h
   · exact Finsupp.single_eq_of_ne hjk
+
 @[grind =] theorem mem_botSubmodule_iff {x : topSubmodule K α β} :
     x ∈ botSubmodule K α β ↔ ∀ k : ℤ, (β = 0 ∧ α + k = 0) ∨ x.1.toFinsupp k = 0 := by rfl
+
 theorem topSubmodule_eq_top (h : (∀ m : ℤ, α ≠ (m : K)) ∨ β ≠ 1) : topSubmodule K α β = ⊤ := by
   rw [eq_top_iff]; intro x _ hβ k hk
   exact h.elim (fun hα ↦ absurd (by rw [Int.cast_neg, ← add_eq_zero_iff_eq_neg]; exact hk)
     (hα (-k))) (fun hβ1 ↦ absurd hβ hβ1)
+
 theorem botSubmodule_eq_bot (h : (∀ m : ℤ, α ≠ (m : K)) ∨ β ≠ 0) : botSubmodule K α β = ⊥ := by
   rw [eq_bot_iff]; intro x hx; refine Subtype.ext (IntermediateSeries.ext (Finsupp.ext fun k ↦ ?_))
   exact (hx k).elim (fun ⟨hβ, hk⟩ ↦ h.elim (fun hα ↦
     absurd (by rw [Int.cast_neg, ← add_eq_zero_iff_eq_neg]; exact hk) (hα (-k)))
     (fun hβ0 ↦ absurd hβ hβ0)) id
+
 private noncomputable def dualityLinear (α : K) :
     IntermediateSeries K α 0 →ₗ[K] IntermediateSeries K α 1 where
   toFun x := ⟨Finsupp.onFinset x.toFinsupp.support (fun k ↦ (α + k) * x.toFinsupp k)
@@ -740,6 +815,7 @@ private noncomputable def dualityLinear (α : K) :
     simp [Finsupp.onFinset_apply, mul_add]
   map_smul' _ _ := IntermediateSeries.ext <| Finsupp.ext fun _ ↦ by
     simp [Finsupp.onFinset_apply]; ring
+
 /-- The canonical Virasoro-module homomorphism `Φ_α : V_{α, 0} → V_{α, 1}` sending
 `v_k ↦ (α + k) • v_k`. -/
 noncomputable def dualityHom (α : K) :
@@ -753,14 +829,17 @@ noncomputable def dualityHom (α : K) :
     refine lie_comp_linearMap_eq (dualityLinear α) (fun n k ↦ ?_) z x
     rw [lie_d_v, map_smul, hv (k + n), hv k, _root_.lie_smul (R := K), lie_d_v, mul_zero,
       add_zero, mul_one, smul_smul, smul_smul]; congr 1; push_cast; ring
+
 theorem dualityHom_toFinsupp (α : K) (x : IntermediateSeries K α 0) (k : ℤ) :
     (dualityHom α x).toFinsupp k = (α + k) * x.toFinsupp k := by rfl
+
 @[simp, grind =] theorem dualityHom_v (α : K) (k : ℤ) :
     dualityHom α (v K α 0 k) = (α + k) • v K α 1 k :=
   IntermediateSeries.ext <| Finsupp.ext fun j ↦ by
     rw [dualityHom_toFinsupp, v_toFinsupp, smul_toFinsupp, v_toFinsupp, Finsupp.smul_single,
       smul_eq_mul, mul_one, Finsupp.single_apply, Finsupp.single_apply]
     split_ifs with h <;> simp [h]
+
 theorem ker_dualityHom (α : K) :
     (dualityHom α).ker.comap (topSubmodule K α 0).incl = botSubmodule K α 0 := by
   ext ⟨x, hx⟩
@@ -772,6 +851,7 @@ theorem ker_dualityHom (α : K) :
     exact hk.elim (fun h ↦ Or.inl ⟨trivial, h⟩) Or.inr
   · rw [dualityHom_toFinsupp, zero_toFinsupp, Finsupp.zero_apply, mul_eq_zero]
     exact (hx' k).elim (fun ⟨_, h⟩ ↦ Or.inl h) Or.inr
+
 theorem range_dualityHom (α : K) : (dualityHom α).range = topSubmodule K α 1 := by
   ext y; rw [LieModuleHom.mem_range, mem_topSubmodule_iff]
   refine ⟨by rintro ⟨x, rfl⟩ _ k hk; rw [dualityHom_toFinsupp, hk, zero_mul], fun hy ↦ ?_⟩
@@ -804,9 +884,11 @@ theorem v_eq_mk {α β : K} {k : ℤ} (hk : ¬(β = 1 ∧ α + k = 0)) :
     v K α β k = LieSubmodule.Quotient.mk' (IntermediateSeries.botSubmodule K α β)
       ⟨IntermediateSeries.v K α β k, (IntermediateSeries.v_mem_topSubmodule_iff k).mpr hk⟩ := by
   rw [v]; split_ifs; rfl
+
 theorem v_eq_zero_of {α β : K} {k : ℤ} (h : β = 1 ∧ α + k = 0) : v K α β k = 0 := by
   by_cases hc : ¬(β = 1 ∧ α + k = 0); · exact absurd h hc
   · rw [v]; split_ifs; rfl
+
 theorem v_ne_zero_iff (α β : K) (k : ℤ) : v K α β k ≠ 0 ↔ ¬(α + k = 0 ∧ (β = 0 ∨ β = 1)) := by
   by_cases h1 : β = 1 ∧ α + k = 0; · rw [v_eq_zero_of h1]; simp [h1.1, h1.2]
   · rw [v_eq_mk h1, ne_eq, LieSubmodule.Quotient.mk_eq_zero]
@@ -815,14 +897,18 @@ theorem v_ne_zero_iff (α β : K) (k : ℤ) : v K α β k ≠ 0 ↔ ¬(α + k = 
       fun h hbot ↦ (hbot k).elim (fun ⟨hβ0, hk⟩ ↦ h ⟨hk, Or.inl hβ0⟩) (fun hv0 ↦ by simp at hv0)⟩
     subst hβ0; by_cases hjk : j = k; · subst hjk; exact Or.inl ⟨rfl, hk⟩
     · exact Or.inr (by rw [IntermediateSeries.v_toFinsupp, Finsupp.single_eq_of_ne hjk])
+
 @[simp, grind =] theorem v_eq_zero_of_zero_zero : v K 0 0 0 = 0 := by
   by_contra h; exact (v_ne_zero_iff (K := K) 0 0 0).mp h ⟨by simp, Or.inl rfl⟩
+
 @[simp, grind =] theorem v_eq_zero_of_zero_one : v K 0 1 0 = 0 := v_eq_zero_of ⟨rfl, by simp⟩
+
 theorem v_ne_zero_of_ne_one {α β : K} {k : ℤ} (hβ : β ≠ 1) (h : α + k ≠ 0 ∨ β ≠ 0) :
     v K α β k ≠ 0 :=
   (v_ne_zero_iff α β k).mpr fun ⟨hk, hβ01⟩ ↦ hβ01.elim (fun hβ0 ↦ h.elim (· hk) (· hβ0)) hβ
 
 private abbrev S (α β : K) := {k : ℤ // ¬(α + k = 0 ∧ (β = 0 ∨ β = 1))}
+
 private noncomputable def reprFun (α β : K) :
     IrreducibleIntermediate K α β →ₗ[K] (S (K := K) α β →₀ K) :=
   (IntermediateSeries.botSubmodule K α β).toSubmodule.liftQ
@@ -834,11 +920,13 @@ private noncomputable def reprFun (α β : K) :
     fun x hx ↦ by
       rw [LinearMap.mem_ker]; ext ⟨k, hk⟩; change x.1.toFinsupp k = 0
       exact (hx k).elim (fun ⟨hβ, hα⟩ ↦ absurd ⟨hα, Or.inl hβ⟩ hk) id
+
 private lemma reprFun_mk (α β : K)
     (x : IntermediateSeries.topSubmodule K α β) (i : S (K := K) α β) :
     reprFun α β (LieSubmodule.Quotient.mk x) i = x.1.toFinsupp i.1 := by
   change (Finsupp.lcomapDomain (R := K) Subtype.val Subtype.val_injective x.1.toFinsupp) i = _
   rw [Finsupp.lcomapDomain_apply, Finsupp.comapDomain_apply]
+
 private noncomputable def reprEquiv (α β : K) :
     IrreducibleIntermediate K α β ≃ₗ[K] (S (K := K) α β →₀ K) :=
   LinearEquiv.ofLinearMap (reprFun α β)
@@ -882,17 +970,21 @@ variable {K}
   change (reprEquiv α β).symm (Finsupp.single i 1) = _
   change Submodule.Quotient.mk _ = Submodule.Quotient.mk _; congr 1; apply Subtype.ext
   apply IntermediateSeries.ext; exact Finsupp.mapDomain_single
+
 theorem basis_repr_mk (α β : K) (x : IntermediateSeries.topSubmodule K α β)
     (i : {k : ℤ // ¬(α + k = 0 ∧ (β = 0 ∨ β = 1))}) :
     (basis K α β).repr (LieSubmodule.Quotient.mk x) i = x.1.toFinsupp i.1 := reprFun_mk α β x i
+
 instance instModuleFree (α β : K) : Module.Free K (IrreducibleIntermediate K α β) :=
   Module.Free.of_basis (basis K α β)
+
 /-- `IrreducibleIntermediate K α β` is nontrivial for all `α, β : K`. -/
 theorem nontrivial (α β : K) : Nontrivial (IrreducibleIntermediate K α β) := by
   by_cases h0 : α + (0 : ℤ) = 0
   · refine ⟨⟨v K α β 1, 0, (v_ne_zero_iff α β 1).mpr fun ⟨h1, _⟩ ↦ (one_ne_zero : (1 : K) ≠ 0) ?_⟩⟩
     rw [Int.cast_zero, add_zero] at h0; rw [Int.cast_one, h0, zero_add] at h1; exact h1
   · exact ⟨⟨v K α β 0, 0, (v_ne_zero_iff α β 0).mpr fun ⟨h, _⟩ ↦ h0 h⟩⟩
+
 instance instNontrivial (α β : K) : Nontrivial (IrreducibleIntermediate K α β) := nontrivial α β
 
 section ActionAndWeights
@@ -901,6 +993,7 @@ variable {α β : K}
   induction x using Submodule.Quotient.induction_on with | H y =>
   change LieSubmodule.Quotient.mk' (IntermediateSeries.botSubmodule K α β) ⁅c K, y⁆ = 0
   rw [show ⁅c K, y⁆ = 0 from Subtype.ext (IntermediateSeries.lie_c y.1), map_zero]
+
 /-- Action of `d_n` on `IrreducibleIntermediate.v K α β k` when `¬(β = 1 ∧ α + k = 0)`. -/
 theorem lie_d_v {n k : ℤ} (hk : ¬(β = 1 ∧ α + k = 0)) :
     ⁅d K n, v K α β k⁆ = (α + k + n * β) • v K α β (k + n) := by
@@ -918,13 +1011,16 @@ theorem lie_d_v {n k : ℤ} (hk : ¬(β = 1 ∧ α + k = 0)) :
       change ⁅d K n, IntermediateSeries.v K α β k⁆ = 0
       rw [IntermediateSeries.lie_d_v, hcoeff, zero_smul]
     rw [hzero, map_zero, hcoeff, zero_smul]
+
 /-- Action of `d_n` on `IrreducibleIntermediate.v K α β k` when `β ≠ 1`. -/
 theorem lie_d_v_of_ne_one (hβ : β ≠ 1) (n k : ℤ) :
     ⁅d K n, v K α β k⁆ = (α + k + n * β) • v K α β (k + n) := lie_d_v fun h ↦ hβ h.1
+
 /-- Unconditional action of `d_0` on `IrreducibleIntermediate.v K α β k`. -/
 theorem lie_d_zero_v (k : ℤ) : ⁅d K 0, v K α β k⁆ = (α + k) • v K α β k := by
   by_cases hk : ¬(β = 1 ∧ α + k = 0); · simpa using lie_d_v (n := 0) (k := k) hk
   · push Not at hk; rw [v_eq_zero_of hk, _root_.lie_zero, hk.2, zero_smul]
+
 private lemma basis_repr_lie_d_zero (x : IrreducibleIntermediate K α β) (i : S (K := K) α β) :
     (basis K α β).repr ⁅d K 0, x⁆ i = (α + i.1) * (basis K α β).repr x i := by
   induction x using Submodule.Quotient.induction_on with | H y =>
@@ -932,6 +1028,7 @@ private lemma basis_repr_lie_d_zero (x : IrreducibleIntermediate K α β) (i : S
     (α + i.1) * (basis K α β).repr (LieSubmodule.Quotient.mk y) i
   rw [basis_repr_mk, basis_repr_mk, LieSubmodule.coe_bracket]
   exact IntermediateSeries.lie_d_zero_toFinsupp _ _
+
 /-- The `(α + k)`-eigenspace of `d_0` on `IrreducibleIntermediate K α β` equals the span of
 `IrreducibleIntermediate.v K α β k` (which is `⊥` when `α + k = 0` and `β ∈ {0, 1}`). -/
 theorem eigenspace_d_zero (k : ℤ) :
@@ -979,6 +1076,7 @@ private noncomputable def shiftTopEquiv (α β : K) (m : ℤ) :
     map_add' := fun x₁ x₂ ↦ Subtype.ext (ψ.map_add x₁.1 x₂.1)
     map_smul' := fun r x ↦ Subtype.ext (ψ.map_smul r x.1)
     map_lie' := fun {z x} ↦ Subtype.ext (ψ.toLieModuleHom.map_lie z x.1) }
+
 /-- Shift isomorphism `V'_{α, β} ≃ V'_{α + m, β}` induced by `IntermediateSeries.shiftEquiv`. -/
 noncomputable def shiftEquiv (α β : K) (m : ℤ) :
     IrreducibleIntermediate K α β ≃ₗ⁅K,Virasoro K⁆ IrreducibleIntermediate K (α + m) β :=
@@ -998,6 +1096,7 @@ noncomputable def shiftEquiv (α β : K) (m : ℤ) :
       rw [hval, IntermediateSeries.shiftEquiv_symm_toFinsupp]
       exact (hybot (k - m)).elim
         (fun ⟨hβ, hk⟩ ↦ Or.inl ⟨hβ, by rw [← hk, Int.cast_sub]; ring⟩) Or.inr
+
 @[simp, grind =] theorem shiftEquiv_v (α β : K) (m k : ℤ) :
     shiftEquiv α β m (v K α β k) = v K (α + m) β (k - m) := by
   by_cases hk : ¬(β = 1 ∧ α + k = 0)
@@ -1010,9 +1109,11 @@ noncomputable def shiftEquiv (α β : K) (m : ℤ) :
   · push Not at hk
     have hk' : β = 1 ∧ (α + m) + (k - m : ℤ) = 0 := ⟨hk.1, by rw [← hk.2, Int.cast_sub]; ring⟩
     rw [v_eq_zero_of hk, v_eq_zero_of hk', map_zero]
+
 @[simp, grind =] theorem shiftEquiv_symm_v (α β : K) (m k : ℤ) :
     (shiftEquiv α β m).symm (v K (α + m) β k) = v K α β (k + m) :=
   (shiftEquiv α β m).symm_apply_eq.mpr (by rw [shiftEquiv_v, add_sub_cancel_right])
+
 /-- When `IntermediateSeries K α β` is already irreducible (`α ∉ ℤ` or `β ∉ {0, 1}`),
 `IrreducibleIntermediate K α β` is canonically isomorphic to `IntermediateSeries K α β`. -/
 noncomputable def equivIntermediateSeries {α β : K}
@@ -1022,6 +1123,7 @@ noncomputable def equivIntermediateSeries {α β : K}
   have hb := IntermediateSeries.botSubmodule_eq_bot (h.elim Or.inl fun ⟨h0, _⟩ ↦ Or.inr h0)
   (lieQuotEquivOfEqBot _ hb).trans
     ((lieSubmoduleEquivOfEq _ ⊤ ht).trans (LieModuleEquiv.ofTop K (Virasoro K) _))
+
 @[simp, grind =] theorem equivIntermediateSeries_v {α β : K}
     (h : (∀ m : ℤ, α ≠ (m : K)) ∨ (β ≠ 0 ∧ β ≠ 1)) (k : ℤ) :
     equivIntermediateSeries h (v K α β k) = IntermediateSeries.v K α β k := by
@@ -1029,6 +1131,7 @@ noncomputable def equivIntermediateSeries {α β : K}
     h.elim (fun hα ↦ hα (-k) (by rw [Int.cast_neg, ← add_eq_zero_iff_eq_neg]; exact h0))
       (fun ⟨_, hβ1⟩ ↦ hβ1 h1)
   rw [v_eq_mk hk]; rfl
+
 @[simp, grind =] theorem equivIntermediateSeries_symm_v {α β : K}
     (h : (∀ m : ℤ, α ≠ (m : K)) ∨ (β ≠ 0 ∧ β ≠ 1)) (k : ℤ) :
     (equivIntermediateSeries h).symm (IntermediateSeries.v K α β k) = v K α β k :=
@@ -1055,6 +1158,7 @@ variable {K}
 @[simp, grind =] theorem equivQuotientZeroLine_v (k : ℤ) :
     equivQuotientZeroLine K (v K 0 0 k) =
       LieSubmodule.Quotient.mk (IntermediateSeries.v K 0 0 k) := by rw [v_eq_mk (by simp)]; rfl
+
 theorem equivQuotientZeroLine_symm_mk_v (k : ℤ) :
     (equivQuotientZeroLine K).symm (LieSubmodule.Quotient.mk (IntermediateSeries.v K 0 0 k)) =
       v K 0 0 k := (equivQuotientZeroLine K).symm_apply_eq.mpr (equivQuotientZeroLine_v k).symm
@@ -1071,11 +1175,13 @@ theorem equivCodimOneSubmodule_v {k : ℤ} (hk : k ≠ 0) :
     (equivCodimOneSubmodule K (v K 0 1 k) : IntermediateSeries K 0 1) =
       IntermediateSeries.v K 0 1 k := by
   rw [v_eq_mk (fun ⟨_, h0⟩ ↦ hk (by simpa using h0))]; rfl
+
 theorem equivCodimOneSubmodule_symm_v {k : ℤ} (hk : k ≠ 0) :
     (equivCodimOneSubmodule K).symm
       ⟨IntermediateSeries.v K 0 1 k, (IntermediateSeries.v_mem_codimOneSubmodule_iff k).mpr hk⟩ =
       v K 0 1 k :=
   (equivCodimOneSubmodule K).symm_apply_eq.mpr (Subtype.ext (equivCodimOneSubmodule_v hk).symm)
+
 /-- For every `α, β : K` over a characteristic-zero field `K`, `IrreducibleIntermediate K α β`
 is an irreducible `LieAlgebra.Virasoro K`-module. -/
 theorem isIrreducible (α β : K) :
@@ -1091,8 +1197,10 @@ theorem isIrreducible (α β : K) :
     · have hβ1 : β = 1 := hβ hβ0; subst hβ1
       exact isIrreducible_of_equiv (equivCodimOneSubmodule K)
         IntermediateSeries.isIrreducible_codimOneSubmodule
+
 instance instIsIrreducible (α β : K) :
     LieModule.IsIrreducible K (Virasoro K) (IrreducibleIntermediate K α β) := isIrreducible α β
+
 /-- Duality isomorphism `IrreducibleIntermediate K α 0 ≃ IrreducibleIntermediate K α 1` induced
 by `IntermediateSeries.dualityHom α`, sending `v_k ↦ (α + k) • v_k`. -/
 noncomputable def zeroEquivOne (α : K) :
@@ -1114,6 +1222,7 @@ noncomputable def zeroEquivOne (α : K) :
     ((lieQuotKerEquivRange f).trans
       ((lieSubmoduleEquivOfEq f.range (IntermediateSeries.topSubmodule K α 1) hrange).trans
         (lieQuotEquivOfEqBot (IntermediateSeries.botSubmodule K α 1) hb1).symm))
+
 @[simp, grind =] theorem zeroEquivOne_v (α : K) (k : ℤ) :
     zeroEquivOne α (v K α 0 k) = (α + k) • v K α 1 k := by
   rw [v_eq_mk (fun ⟨h, _⟩ ↦ zero_ne_one h)]
@@ -1137,6 +1246,7 @@ noncomputable def zeroEquivOne (α : K) :
       (IntermediateSeries.v K α 0 k), hmem⟩ : IntermediateSeries.topSubmodule K α 1) = 0
     rw [show (⟨IntermediateSeries.dualityHom α (IntermediateSeries.v K α 0 k), hmem⟩ :
       IntermediateSeries.topSubmodule K α 1) = 0 from Subtype.ext h0]; rfl
+
 theorem zeroEquivOne_symm_v (α : K) {k : ℤ} (hk : α + k ≠ 0) :
     (zeroEquivOne α).symm (v K α 1 k) = (α + k)⁻¹ • v K α 0 k :=
   (zeroEquivOne α).symm_apply_eq.mpr <| by

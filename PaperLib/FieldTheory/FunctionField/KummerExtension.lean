@@ -16,7 +16,7 @@ import TauCeti.FieldTheory.Kummer.Cyclic
 import TauCeti.FieldTheory.Kummer.Extension
 
 /-!
-# Kummer Function Fields, Weierstrass Gaps, and Pure-Gap Criteria
+# Kummer Function Fields, Genus, and Riemann–Roch Decomposition
 
 Let `k` be a field and let `F = k(x, y)` be the Kummer algebraic function field over `k(x)`
 defined by `y ^ m = ∏_{i = 1}^r (x - α_i) ^ {λ_i}` with distinct `α_1, ..., α_r ∈ k` and
@@ -29,9 +29,9 @@ defined by `y ^ m = ∏_{i = 1}^r (x - α_i) ^ {λ_i}` with distinct `α_1, ...,
 * Unique totally ramified places `Q_0, Q_1, ..., Q_r` over `P_∞, P_1, ..., P_r` whenever
   `gcd(m, λ_i) = 1`, together with the non-gap property `k₀ * m ∉ G(Q_i)`.
 * Explicit `k`-linear decomposition of Riemann–Roch spaces `ℒ(D)` for divisors `D` supported
-  on totally ramified places, yielding the Bartoli–Masuda–Montanucci–Quoos (2018) dimension-jump
-  criterion and the Hu–Yang (2018) single-point Weierstrass gap characterization.
-* Concrete non-vacuity witnesses for `y ^ 3 = x (x - 1)` over `ℚ`.
+  on totally ramified places and the resulting exact Riemann–Roch dimension formula over
+  `RatFunc k`.
+* Concrete non-vacuity witnesses for `y ^ 3 = x (x - 1)` over fields where `3 ≠ 0`.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ defined by `y ^ m = ∏_{i = 1}^r (x - α_i) ^ {λ_i}` with distinct `α_1, ...,
   `KummerFunctionField.dim_ramifiedDivisor`: Riemann–Roch decomposition over `RatFunc k`.
 * `KummerFunctionField.witnessRoots`, `KummerFunctionField.witnessMult`,
   `KummerFunctionField.witness_irreducible`, `KummerFunctionField.witness_genus`: concrete
-  non-vacuity witnesses for `y ^ 3 = x (x - 1)` over `ℚ`.
+  non-vacuity witnesses for `y ^ 3 = x (x - 1)` over fields where `3 ≠ 0`.
 -/
 
 public section

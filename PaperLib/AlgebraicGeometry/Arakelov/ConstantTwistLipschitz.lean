@@ -138,10 +138,13 @@ theorem natCard_smallSections_mono {m : ℕ} {c₁ c₂ : ℝ} (hc : c₁ ≤ c�
 
 /-- Logarithmic small-section count $\widehat{h}^0(m, c) := \log \# S_m(T, c)$. -/
 noncomputable def arithH0 (m : ℕ) (c : ℝ) : ℝ := Real.log (Nat.card (T.smallSections m c) : ℝ)
+
 theorem arithH0_def (m : ℕ) (c : ℝ) :
     T.arithH0 m c = Real.log (Nat.card (T.smallSections m c) : ℝ) := rfl
+
 theorem arithH0_nonneg (m : ℕ) (c : ℝ) : 0 ≤ T.arithH0 m c :=
   Real.log_nonneg (by exact_mod_cast T.one_le_natCard_smallSections m c)
+
 theorem arithH0_mono {m : ℕ} {c₁ c₂ : ℝ} (hc : c₁ ≤ c₂) : T.arithH0 m c₁ ≤ T.arithH0 m c₂ :=
   Real.log_le_log (by exact_mod_cast T.one_le_natCard_smallSections m c₁)
     (by exact_mod_cast T.natCard_smallSections_mono hc)
@@ -165,14 +168,17 @@ theorem arithH0_eq_zero_of_lt_floor {m : ℕ} (hm : 1 ≤ m) {γ c : ℝ} (hc : 
 /-- Normalized generic rank ratio $r_m (n - 1)! / m^{n - 1}$ at level `m`. -/
 noncomputable def geomRankRatio (m : ℕ) : ℝ :=
   (T.rank m : ℝ) * ((n - 1).factorial : ℝ) / (m : ℝ) ^ (n - 1)
+
 theorem geomRankRatio_def (m : ℕ) :
     T.geomRankRatio m = (T.rank m : ℝ) * ((n - 1).factorial : ℝ) / (m : ℝ) ^ (n - 1) := rfl
+
 theorem geomRankRatio_nonneg (m : ℕ) : 0 ≤ T.geomRankRatio m :=
   div_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (pow_nonneg (Nat.cast_nonneg _) _)
 
 /-- Extended upper geometric volume in $\mathbb{R}_{\ge 0}^{\infty}$. -/
 noncomputable def ennrealGeomVol : ℝ≥0∞ :=
   Filter.limsup (fun m : ℕ ↦ ENNReal.ofReal (T.geomRankRatio m)) Filter.atTop
+
 theorem ennrealGeomVol_ne_top : T.ennrealGeomVol ≠ ⊤ := by
   obtain ⟨B, hB⟩ := T.bddAbove_geomRank
   exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top
@@ -181,7 +187,9 @@ theorem ennrealGeomVol_ne_top : T.ennrealGeomVol ≠ ⊤ := by
 
 /-- Real asymptotic upper geometric volume $\overline{\mathrm{vol}}_{\mathrm{geom}}(T)$. -/
 noncomputable def upperGeomVol : ℝ := T.ennrealGeomVol.toReal
+
 theorem upperGeomVol_nonneg : 0 ≤ T.upperGeomVol := ENNReal.toReal_nonneg
+
 theorem ofReal_upperGeomVol : ENNReal.ofReal T.upperGeomVol = T.ennrealGeomVol :=
   ENNReal.ofReal_toReal T.ennrealGeomVol_ne_top
 
@@ -196,8 +204,10 @@ theorem upperGeomVol_eq_of_tendsto {v : ℝ}
 noncomputable def ennrealArithVolume (c : ℝ) : ℝ≥0∞ :=
   Filter.limsup (fun m : ℕ ↦ ENNReal.ofReal (T.arithH0 m c * (n.factorial : ℝ) / (m : ℝ) ^ n))
     Filter.atTop
+
 /-- Real continuous arithmetic volume $\widehat{\mathrm{vol}}(T, c) \in \mathbb{R}_{\ge 0}$. -/
 noncomputable def arithVolume (c : ℝ) : ℝ := (T.ennrealArithVolume c).toReal
+
 theorem arithVolume_nonneg (c : ℝ) : 0 ≤ T.arithVolume c := ENNReal.toReal_nonneg
 
 theorem ennrealArithVolume_mono {c₁ c₂ : ℝ} (hc : c₁ ≤ c₂) :
@@ -294,10 +304,13 @@ theorem smallSections_twist (τ : ℝ) (m : ℕ) (c : ℝ) :
 
 @[scoped simp] theorem arithH0_twist (τ : ℝ) (m : ℕ) (c : ℝ) :
     (T.twist τ).arithH0 m c = T.arithH0 m (c + τ) := by simp [arithH0, smallSections_twist]
+
 @[scoped simp] theorem upperGeomVol_twist (τ : ℝ) : (T.twist τ).upperGeomVol = T.upperGeomVol := rfl
+
 @[scoped simp] theorem ennrealArithVolume_twist (τ c : ℝ) :
     (T.twist τ).ennrealArithVolume c = T.ennrealArithVolume (c + τ) := by
   simp [ennrealArithVolume, arithH0_twist]
+
 @[scoped simp] theorem arithVolume_twist (τ c : ℝ) :
     (T.twist τ).arithVolume c = T.arithVolume (c + τ) := by
   simp [arithVolume, ennrealArithVolume_twist]

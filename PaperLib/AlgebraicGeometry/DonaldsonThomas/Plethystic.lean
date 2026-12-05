@@ -67,19 +67,23 @@ noncomputable def plethysticDivisorTransform (ψ : ℕ → A →+ A) : A⟦X⟧ 
     · simp
     · rw [Algebra.smul_def, Finset.mul_sum]; refine Finset.sum_congr rfl fun d _ ↦ ?_
       rw [map_rat_smul (ψ d), Algebra.smul_def]; ring
+
 /-- Explicit series formula for `plethysticDivisorTransform`. -/
 theorem plethysticDivisorTransform_def (ψ : ℕ → A →+ A) (f : A⟦X⟧) :
     plethysticDivisorTransform ψ f = mk fun n ↦ if n = 0 then 0 else
       ∑ d ∈ n.divisors, algebraMap ℚ A (1 / (d : ℚ)) * ψ d (coeff (n / d) f) := rfl
+
 /-- The $n$-th coefficient of `plethysticDivisorTransform ψ f`. -/
 @[simp, grind =] theorem coeff_plethysticDivisorTransform (ψ : ℕ → A →+ A) (f : A⟦X⟧) (n : ℕ) :
     coeff n (plethysticDivisorTransform ψ f) = if n = 0 then 0 else
       ∑ d ∈ n.divisors, algebraMap ℚ A (1 / (d : ℚ)) * ψ d (coeff (n / d) f) := by
   rw [plethysticDivisorTransform_def, coeff_mk]
+
 /-- The constant coefficient of `plethysticDivisorTransform ψ f` vanishes. -/
 @[simp, grind =] theorem constantCoeff_plethysticDivisorTransform (ψ : ℕ → A →+ A) (f : A⟦X⟧) :
     constantCoeff (plethysticDivisorTransform ψ f) = 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_plethysticDivisorTransform, ite_eq_left rfl]
+
 /-- Projecting out the constant term leaves `plethysticDivisorTransform` unchanged. -/
 theorem plethysticDivisorTransform_sub_C_constantCoeff (ψ : ℕ → A →+ A) (f : A⟦X⟧) :
     plethysticDivisorTransform ψ (f - C (constantCoeff f)) = plethysticDivisorTransform ψ f := by
@@ -90,6 +94,7 @@ theorem plethysticDivisorTransform_sub_C_constantCoeff (ψ : ℕ → A →+ A) (
     have hnd : n / d ≠ 0 := fun h0 ↦
       hn (by rw [← Nat.div_mul_cancel (Nat.dvd_of_mem_divisors hd), h0, zero_mul])
     rw [map_sub, coeff_C_of_ne_zero hnd, sub_zero]
+
 /-- The $\psi$-twisted Möbius plethystic inverse transform $\mathcal{M}_\psi \colon
 A\llbracket X \rrbracket \to A\llbracket X \rrbracket$ sending $h$ to the series with zero constant
 term and $n$-th coefficient $\sum_{d \mid n} \frac{\mu(d)}{d}\,\psi_d([X^{n/d}] h)$ ($n \ge 1$). -/
@@ -104,89 +109,113 @@ noncomputable def plethysticMoebiusTransform (ψ : ℕ → A →+ A) : A⟦X⟧ 
     · simp
     · rw [Algebra.smul_def, Finset.mul_sum]; refine Finset.sum_congr rfl fun d _ ↦ ?_
       rw [map_rat_smul (ψ d), Algebra.smul_def]; ring
+
 /-- Explicit series formula for `plethysticMoebiusTransform`. -/
 theorem plethysticMoebiusTransform_def (ψ : ℕ → A →+ A) (h : A⟦X⟧) :
     plethysticMoebiusTransform ψ h = mk fun n ↦ if n = 0 then 0 else
       ∑ d ∈ n.divisors,
         algebraMap ℚ A ((ArithmeticFunction.moebius d : ℚ) / (d : ℚ)) * ψ d (coeff (n / d) h) := rfl
+
 /-- The $n$-th coefficient of `plethysticMoebiusTransform ψ h`. -/
 @[simp, grind =] theorem coeff_plethysticMoebiusTransform (ψ : ℕ → A →+ A) (h : A⟦X⟧) (n : ℕ) :
     coeff n (plethysticMoebiusTransform ψ h) = if n = 0 then 0 else
       ∑ d ∈ n.divisors,
         algebraMap ℚ A ((ArithmeticFunction.moebius d : ℚ) / (d : ℚ)) * ψ d (coeff (n / d) h) := by
   rw [plethysticMoebiusTransform_def, coeff_mk]
+
 /-- The constant coefficient of `plethysticMoebiusTransform ψ h` vanishes. -/
 @[simp, grind =] theorem constantCoeff_plethysticMoebiusTransform (ψ : ℕ → A →+ A) (h : A⟦X⟧) :
     constantCoeff (plethysticMoebiusTransform ψ h) = 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_plethysticMoebiusTransform, ite_eq_left rfl]
+
 /-- The ordinary plethystic divisor transform $\mathcal{F}$ ($\psi_k = \mathrm{id}_A$). -/
 noncomputable def divisorTransform : A⟦X⟧ →ₗ[ℚ] A⟦X⟧ :=
   plethysticDivisorTransform (fun _ ↦ AddMonoidHom.id A)
+
 /-- Definition of `divisorTransform` via `plethysticDivisorTransform` with identity maps. -/
 theorem divisorTransform_def (f : A⟦X⟧) :
     divisorTransform f = plethysticDivisorTransform (fun _ ↦ AddMonoidHom.id A) f := rfl
+
 /-- The $n$-th coefficient of the ordinary plethystic divisor transform `divisorTransform f`. -/
 @[simp, grind =] theorem coeff_divisorTransform (f : A⟦X⟧) (n : ℕ) :
     coeff n (divisorTransform f) = if n = 0 then 0 else
       ∑ d ∈ n.divisors, algebraMap ℚ A (1 / (d : ℚ)) * coeff (n / d) f := by
   simp [divisorTransform]
+
 /-- The constant coefficient of `divisorTransform f` vanishes. -/
 @[simp, grind =] theorem constantCoeff_divisorTransform (f : A⟦X⟧) :
     constantCoeff (divisorTransform f) = 0 := constantCoeff_plethysticDivisorTransform _ f
+
 /-- The ordinary Möbius plethystic inverse transform $\mathcal{M}$ ($\psi_k = \mathrm{id}_A$). -/
 noncomputable def moebiusTransform : A⟦X⟧ →ₗ[ℚ] A⟦X⟧ :=
   plethysticMoebiusTransform (fun _ ↦ AddMonoidHom.id A)
+
 /-- Definition of `moebiusTransform` via `plethysticMoebiusTransform` with identity maps. -/
 theorem moebiusTransform_def (h : A⟦X⟧) :
     moebiusTransform h = plethysticMoebiusTransform (fun _ ↦ AddMonoidHom.id A) h := rfl
+
 /-- The $n$-th coefficient of the ordinary Möbius inverse transform `moebiusTransform h`. -/
 @[simp, grind =] theorem coeff_moebiusTransform (h : A⟦X⟧) (n : ℕ) :
     coeff n (moebiusTransform h) = if n = 0 then 0 else
       ∑ d ∈ n.divisors,
         algebraMap ℚ A ((ArithmeticFunction.moebius d : ℚ) / (d : ℚ)) * coeff (n / d) h := by
   simp [moebiusTransform]
+
 /-- The constant coefficient of `moebiusTransform h` vanishes. -/
 @[simp, grind =] theorem constantCoeff_moebiusTransform (h : A⟦X⟧) :
     constantCoeff (moebiusTransform h) = 0 := constantCoeff_plethysticMoebiusTransform _ h
+
 /-- The $\psi$-twisted plethystic exponential $\mathrm{PExp}_\psi(f) :=
 \exp_A(\mathcal{F}_\psi(f)) \in 1 + A\llbracket X \rrbracket_+$. -/
 noncomputable def plethysticExpWith (ψ : ℕ → A →+ A) (f : A⟦X⟧) : A⟦X⟧ :=
   (exp A).subst (plethysticDivisorTransform ψ f)
+
 /-- Definition of `plethysticExpWith` via substitution into `exp`. -/
 theorem plethysticExpWith_def (ψ : ℕ → A →+ A) (f : A⟦X⟧) :
     plethysticExpWith ψ f = (exp A).subst (plethysticDivisorTransform ψ f) := rfl
+
 /-- The constant coefficient of `plethysticExpWith ψ f` equals `1`. -/
 @[simp, grind =] theorem constantCoeff_plethysticExpWith (ψ : ℕ → A →+ A) (f : A⟦X⟧) :
     constantCoeff (plethysticExpWith ψ f) = 1 :=
   constantCoeff_subst_exp (constantCoeff_plethysticDivisorTransform ψ f)
+
 /-- Projecting out the constant term leaves `plethysticExpWith` unchanged. -/
 theorem plethysticExpWith_sub_C_constantCoeff (ψ : ℕ → A →+ A) (f : A⟦X⟧) :
     plethysticExpWith ψ (f - C (constantCoeff f)) = plethysticExpWith ψ f := by
   rw [plethysticExpWith, plethysticDivisorTransform_sub_C_constantCoeff, plethysticExpWith]
+
 /-- The $\psi$-twisted plethystic logarithm $\mathrm{PLog}_\psi(g) :=
 \mathcal{M}_\psi(\log_A(1 + (g - 1))) \in A\llbracket X \rrbracket_+$. -/
 noncomputable def plethysticLogWith (ψ : ℕ → A →+ A) (g : A⟦X⟧) : A⟦X⟧ :=
   plethysticMoebiusTransform ψ (logOf g)
+
 /-- Definition of `plethysticLogWith` via `plethysticMoebiusTransform` and `logOf`. -/
 theorem plethysticLogWith_def (ψ : ℕ → A →+ A) (g : A⟦X⟧) :
     plethysticLogWith ψ g = plethysticMoebiusTransform ψ (logOf g) := rfl
+
 /-- The constant coefficient of `plethysticLogWith ψ g` vanishes. -/
 @[simp, grind =] theorem constantCoeff_plethysticLogWith (ψ : ℕ → A →+ A) (g : A⟦X⟧) :
     constantCoeff (plethysticLogWith ψ g) = 0 :=
   constantCoeff_plethysticMoebiusTransform ψ (logOf g)
+
 /-- The ordinary plethystic exponential $\mathrm{PExp}(f) := \exp_A(\mathcal{F}(f))$. -/
 noncomputable def plethysticExp (f : A⟦X⟧) : A⟦X⟧ :=
   plethysticExpWith (fun _ ↦ AddMonoidHom.id A) f
+
 /-- Definition of `plethysticExp` via `divisorTransform` and `exp`. -/
 theorem plethysticExp_def (f : A⟦X⟧) : plethysticExp f = (exp A).subst (divisorTransform f) := rfl
+
 /-- The constant coefficient of `plethysticExp f` equals `1`. -/
 @[simp, grind =] theorem constantCoeff_plethysticExp (f : A⟦X⟧) :
     constantCoeff (plethysticExp f) = 1 := constantCoeff_plethysticExpWith _ f
+
 /-- The ordinary plethystic logarithm $\mathrm{PLog}(g) := \mathcal{M}(\log_A(1 + (g - 1)))$. -/
 noncomputable def plethysticLog (g : A⟦X⟧) : A⟦X⟧ :=
   plethysticLogWith (fun _ ↦ AddMonoidHom.id A) g
+
 /-- Definition of `plethysticLog` via `moebiusTransform` and `logOf`. -/
 theorem plethysticLog_def (g : A⟦X⟧) : plethysticLog g = moebiusTransform (logOf g) := rfl
+
 /-- The constant coefficient of `plethysticLog g` vanishes. -/
 @[simp, grind =] theorem constantCoeff_plethysticLog (g : A⟦X⟧) :
     constantCoeff (plethysticLog g) = 0 := constantCoeff_plethysticLogWith _ g
@@ -257,6 +286,7 @@ private lemma expand_divisor_double_sum_reindex
       dsimp only; rw [Nat.mul_div_cancel_left _ hd0]
   rw [hbij, Finset.sum_sigma]
   exact Finset.sum_congr rfl fun c _ ↦ by dsimp only; exact (Finset.sum_mul ..).symm
+
 /-- **Möbius inversion of the plethystic divisor transform (left inverse)**: if $\psi_1 =
 \mathrm{id}_A$ and $\psi_j \circ \psi_k = \psi_{jk}$ for all $j, k \ge 1$, then
 $\mathcal{M}_\psi(\mathcal{F}_\psi(f)) = f$ for every $f \in A\llbracket X \rrbracket_+$. -/
@@ -284,6 +314,7 @@ theorem plethysticMoebiusTransform_plethysticDivisorTransform (ψ : ℕ → A �
     split_ifs with hc1 <;> simp [hc1, hψ1]
   rw [Finset.sum_congr rfl hcollapse, Finset.sum_ite_eq' n.divisors 1]
   simp [Nat.one_mem_divisors.mpr hn]
+
 /-- **Möbius inversion of the plethystic divisor transform (right inverse)**: if $\psi_1 =
 \mathrm{id}_A$ and $\psi_j \circ \psi_k = \psi_{jk}$ for all $j, k \ge 1$, then
 $\mathcal{F}_\psi(\mathcal{M}_\psi(h)) = h$ for every $h \in A\llbracket X \rrbracket_+$. -/
@@ -312,16 +343,19 @@ theorem plethysticDivisorTransform_plethysticMoebiusTransform
     split_ifs with hc1 <;> simp [hc1, hψ1]
   rw [Finset.sum_congr rfl hcollapse, Finset.sum_ite_eq' n.divisors 1]
   simp [Nat.one_mem_divisors.mpr hn]
+
 /-- Ordinary Möbius inversion (left inverse): $\mathcal{M}(\mathcal{F}(f)) = f$ for
 $f \in A\llbracket X \rrbracket_+$. -/
 @[simp] theorem moebiusTransform_divisorTransform {f : A⟦X⟧} (hf : constantCoeff f = 0) :
     moebiusTransform (divisorTransform f) = f :=
   plethysticMoebiusTransform_plethysticDivisorTransform _ rfl (fun _ _ ↦ rfl) hf
+
 /-- Ordinary Möbius inversion (right inverse): $\mathcal{F}(\mathcal{M}(h)) = h$ for
 $h \in A\llbracket X \rrbracket_+$. -/
 @[simp] theorem divisorTransform_moebiusTransform {h : A⟦X⟧} (hh : constantCoeff h = 0) :
     divisorTransform (moebiusTransform h) = h :=
   plethysticDivisorTransform_plethysticMoebiusTransform _ rfl (fun _ _ ↦ rfl) hh
+
 /-- Bundled $\mathbb{Q}$-linear automorphism of
 $A\llbracket X \rrbracket_+ = \ker(\mathrm{coeff}_0)$ given by $\mathcal{F}_\psi$ and
 $\mathcal{M}_\psi$. -/
@@ -341,12 +375,14 @@ noncomputable def plethysticDivisorLinearEquiv
     (coeff_zero_eq_constantCoeff_apply f.1 ▸ LinearMap.mem_ker.mp f.2)
   right_inv h := Subtype.ext <| plethysticDivisorTransform_plethysticMoebiusTransform ψ hψ1 hψ_mul
     (coeff_zero_eq_constantCoeff_apply h.1 ▸ LinearMap.mem_ker.mp h.2)
+
 /-- Underlying series of `plethysticDivisorLinearEquiv ψ hψ1 hψ_mul f`. -/
 @[simp, grind =] theorem coe_plethysticDivisorLinearEquiv_apply
     (ψ : ℕ → A →+ A) (hψ1 : ψ 1 = AddMonoidHom.id A)
     (hψ_mul : ∀ {j k : ℕ}, 1 ≤ j → 1 ≤ k → (ψ j).comp (ψ k) = ψ (j * k))
     (f : LinearMap.ker (coeff (R := A) 0)) :
     (plethysticDivisorLinearEquiv ψ hψ1 hψ_mul f : A⟦X⟧) = plethysticDivisorTransform ψ f.1 := rfl
+
 /-- Underlying series of `(plethysticDivisorLinearEquiv ψ hψ1 hψ_mul).symm h`. -/
 @[simp, grind =] theorem coe_plethysticDivisorLinearEquiv_symm_apply
     (ψ : ℕ → A →+ A) (hψ1 : ψ 1 = AddMonoidHom.id A)
@@ -354,14 +390,17 @@ noncomputable def plethysticDivisorLinearEquiv
     (h : LinearMap.ker (coeff (R := A) 0)) :
     ((plethysticDivisorLinearEquiv ψ hψ1 hψ_mul).symm h : A⟦X⟧) =
       plethysticMoebiusTransform ψ h.1 := rfl
+
 /-- Bundled $\mathbb{Q}$-linear automorphism of
 $A\llbracket X \rrbracket_+ = \ker(\mathrm{coeff}_0)$ given by $\mathcal{F}$ and $\mathcal{M}$. -/
 noncomputable def divisorLinearEquiv :
     LinearMap.ker (coeff (R := A) 0) ≃ₗ[ℚ] LinearMap.ker (coeff (R := A) 0) :=
   plethysticDivisorLinearEquiv (fun _ ↦ AddMonoidHom.id A) rfl (fun _ _ ↦ rfl)
+
 /-- Underlying series of `divisorLinearEquiv f`. -/
 @[simp, grind =] theorem coe_divisorLinearEquiv_apply (f : LinearMap.ker (coeff (R := A) 0)) :
     (divisorLinearEquiv f : A⟦X⟧) = divisorTransform f.1 := rfl
+
 /-- Underlying series of `divisorLinearEquiv.symm h`. -/
 @[simp, grind =] theorem coe_divisorLinearEquiv_symm_apply (h : LinearMap.ker (coeff (R := A) 0)) :
     (divisorLinearEquiv.symm h : A⟦X⟧) = moebiusTransform h.1 := rfl
@@ -378,9 +417,11 @@ theorem subst_exp_add {h₁ h₂ : A⟦X⟧} (hh₁ : constantCoeff h₁ = 0) (h
     rw [map_mul, hc1, hc2, mul_one]
   rw [← logOf_inj (constantCoeff_subst_exp h12) hc12, logOf_subst_exp h12,
     logOf_mul hc1 hc2, logOf_subst_exp hh₁, logOf_subst_exp hh₂]
+
 /-- Substituting `0` into the formal exponential series `exp A` gives `1`. -/
 @[simp] theorem subst_exp_zero : (exp A).subst (0 : A⟦X⟧) = 1 := by
   rw [subst_zero_eq_C_constantCoeff, constantCoeff_exp]; simp
+
 /-- **Plethystic logarithm of plethystic exponential**: under $\psi_1 = \mathrm{id}_A$ and
 $\psi_j \circ \psi_k = \psi_{jk}$, $\mathrm{PLog}_\psi(\mathrm{PExp}_\psi(f)) = f$ for all
 $f \in A\llbracket X \rrbracket_+$. -/
@@ -392,6 +433,7 @@ theorem plethysticLogWith_plethysticExpWith
   rw [plethysticLogWith, plethysticExpWith,
     logOf_subst_exp (constantCoeff_plethysticDivisorTransform ψ f)]
   exact plethysticMoebiusTransform_plethysticDivisorTransform ψ hψ1 hψ_mul hf
+
 /-- **Plethystic exponential of plethystic logarithm**: under $\psi_1 = \mathrm{id}_A$ and
 $\psi_j \circ \psi_k = \psi_{jk}$, $\mathrm{PExp}_\psi(\mathrm{PLog}_\psi(g)) = g$ for all
 $g \in 1 + A\llbracket X \rrbracket_+$. -/
@@ -403,6 +445,7 @@ theorem plethysticExpWith_plethysticLogWith
   rw [plethysticExpWith, plethysticLogWith,
     plethysticDivisorTransform_plethysticMoebiusTransform ψ hψ1 hψ_mul (constantCoeff_logOf hg),
     subst_exp_logOf hg]
+
 /-- **Exponential addition law for $\mathrm{PExp}_\psi$**: $\mathrm{PExp}_\psi(f_1 + f_2) =
 \mathrm{PExp}_\psi(f_1) \cdot \mathrm{PExp}_\psi(f_2)$. -/
 theorem plethysticExpWith_add (ψ : ℕ → A →+ A) (f₁ f₂ : A⟦X⟧) :
@@ -411,21 +454,26 @@ theorem plethysticExpWith_add (ψ : ℕ → A →+ A) (f₁ f₂ : A⟦X⟧) :
     subst_exp_add (constantCoeff_plethysticDivisorTransform ψ f₁)
       (constantCoeff_plethysticDivisorTransform ψ f₂),
     ← plethysticExpWith, ← plethysticExpWith]
+
 /-- **Logarithmic multiplication law for $\mathrm{PLog}_\psi$** on principal units. -/
 theorem plethysticLogWith_mul (ψ : ℕ → A →+ A) {g₁ g₂ : A⟦X⟧}
     (hg₁ : constantCoeff g₁ = 1) (hg₂ : constantCoeff g₂ = 1) :
     plethysticLogWith ψ (g₁ * g₂) = plethysticLogWith ψ g₁ + plethysticLogWith ψ g₂ := by
   rw [plethysticLogWith, logOf_mul hg₁ hg₂, map_add, ← plethysticLogWith, ← plethysticLogWith]
+
 /-- **Plethystic exponential at zero**: $\mathrm{PExp}_\psi(0) = 1$. -/
 @[simp, grind =] theorem plethysticExpWith_zero (ψ : ℕ → A →+ A) :
     plethysticExpWith ψ (0 : A⟦X⟧) = 1 := by rw [plethysticExpWith, map_zero, subst_exp_zero]
+
 /-- **Plethystic logarithm at one**: $\mathrm{PLog}_\psi(1) = 0$. -/
 @[simp, grind =] theorem plethysticLogWith_one (ψ : ℕ → A →+ A) :
     plethysticLogWith ψ (1 : A⟦X⟧) = 0 := by rw [plethysticLogWith, logOf_one, map_zero]
+
 /-- Product of `plethysticExpWith ψ f` with `plethysticExpWith ψ (-f)` equals `1`. -/
 theorem plethysticExpWith_mul_neg (ψ : ℕ → A →+ A) (f : A⟦X⟧) :
     plethysticExpWith ψ f * plethysticExpWith ψ (-f) = 1 := by
   rw [← plethysticExpWith_add, add_neg_cancel, plethysticExpWith_zero]
+
 /-- Unit-valued $\psi$-twisted plethystic exponential $\mathrm{PExp}_\psi \colon
 A\llbracket X \rrbracket \to A\llbracket X \rrbracket^\times$. -/
 noncomputable def plethysticExpUnitsWith (ψ : ℕ → A →+ A) :
@@ -437,66 +485,82 @@ noncomputable def plethysticExpUnitsWith (ψ : ℕ → A →+ A) :
       inv_val := by rw [mul_comm]; exact plethysticExpWith_mul_neg ψ f.toAdd }
   map_one' := Units.ext (plethysticExpWith_zero ψ)
   map_mul' f₁ f₂ := Units.ext (plethysticExpWith_add ψ f₁.toAdd f₂.toAdd)
+
 /-- Underlying formal power series of `plethysticExpUnitsWith ψ (Multiplicative.ofAdd f)`. -/
 @[simp, grind =] theorem val_plethysticExpUnitsWith (ψ : ℕ → A →+ A) (f : A⟦X⟧) :
     ((plethysticExpUnitsWith ψ (Multiplicative.ofAdd f) : A⟦X⟧ˣ) : A⟦X⟧) =
       plethysticExpWith ψ f := rfl
+
 /-- Underlying series of `(plethysticExpUnitsWith ψ (Multiplicative.ofAdd f))⁻¹`. -/
 @[simp, grind =] theorem val_inv_plethysticExpUnitsWith (ψ : ℕ → A →+ A) (f : A⟦X⟧) :
     (((plethysticExpUnitsWith ψ (Multiplicative.ofAdd f))⁻¹ : A⟦X⟧ˣ) : A⟦X⟧) =
       plethysticExpWith ψ (-f) := rfl
+
 /-- **Inversion law for $\mathrm{PExp}_\psi$** in $A\llbracket X \rrbracket^\times$. -/
 theorem plethysticExpWith_neg (ψ : ℕ → A →+ A) (f : A⟦X⟧) :
     plethysticExpWith ψ (-f) =
       (((plethysticExpUnitsWith ψ (Multiplicative.ofAdd f))⁻¹ : A⟦X⟧ˣ) : A⟦X⟧) := rfl
+
 /-- Integer scalar multiples in `plethysticExpWith` correspond to integer unit powers. -/
 theorem plethysticExpWith_zsmul (ψ : ℕ → A →+ A) (c : ℤ) (f : A⟦X⟧) :
     plethysticExpWith ψ (c • f) =
       (((plethysticExpUnitsWith ψ (Multiplicative.ofAdd f)) ^ c : A⟦X⟧ˣ) : A⟦X⟧) := by
   have h := map_zpow (plethysticExpUnitsWith ψ) (Multiplicative.ofAdd f) c
   rw [← ofAdd_zsmul] at h; exact congrArg Units.val h
+
 /-- Unit-valued ordinary plethystic exponential $\mathrm{PExp} \colon A\llbracket X \rrbracket \to
 A\llbracket X \rrbracket^\times$. -/
 noncomputable def plethysticExpUnits : Multiplicative A⟦X⟧ →* A⟦X⟧ˣ :=
   plethysticExpUnitsWith (fun _ ↦ AddMonoidHom.id A)
+
 /-- Underlying formal power series of `plethysticExpUnits (Multiplicative.ofAdd f)`. -/
 @[simp, grind =] theorem val_plethysticExpUnits (f : A⟦X⟧) :
     ((plethysticExpUnits (Multiplicative.ofAdd f) : A⟦X⟧ˣ) : A⟦X⟧) = plethysticExp f := rfl
+
 /-- Underlying series of `(plethysticExpUnits (Multiplicative.ofAdd f))⁻¹`. -/
 @[simp, grind =] theorem val_inv_plethysticExpUnits (f : A⟦X⟧) :
     (((plethysticExpUnits (Multiplicative.ofAdd f))⁻¹ : A⟦X⟧ˣ) : A⟦X⟧) = plethysticExp (-f) := rfl
+
 /-- Ordinary left inverse law: $\mathrm{PLog}(\mathrm{PExp}(f)) = f$ for
 $f \in A\llbracket X \rrbracket_+$. -/
 @[simp] theorem plethysticLog_plethysticExp {f : A⟦X⟧} (hf : constantCoeff f = 0) :
     plethysticLog (plethysticExp f) = f :=
   plethysticLogWith_plethysticExpWith _ rfl (fun _ _ ↦ rfl) hf
+
 /-- Ordinary right inverse law: $\mathrm{PExp}(\mathrm{PLog}(g)) = g$ for
 $g \in 1 + A\llbracket X \rrbracket_+$. -/
 @[simp] theorem plethysticExp_plethysticLog {g : A⟦X⟧} (hg : constantCoeff g = 1) :
     plethysticExp (plethysticLog g) = g :=
   plethysticExpWith_plethysticLogWith _ rfl (fun _ _ ↦ rfl) hg
+
 /-- Exponential addition law for the ordinary plethystic exponential `plethysticExp`. -/
 theorem plethysticExp_add (f₁ f₂ : A⟦X⟧) :
     plethysticExp (f₁ + f₂) = plethysticExp f₁ * plethysticExp f₂ := plethysticExpWith_add _ f₁ f₂
+
 /-- Logarithmic multiplication law for the ordinary plethystic logarithm `plethysticLog`. -/
 theorem plethysticLog_mul {g₁ g₂ : A⟦X⟧}
     (hg₁ : constantCoeff g₁ = 1) (hg₂ : constantCoeff g₂ = 1) :
     plethysticLog (g₁ * g₂) = plethysticLog g₁ + plethysticLog g₂ :=
   plethysticLogWith_mul _ hg₁ hg₂
+
 /-- Ordinary plethystic exponential at zero: $\mathrm{PExp}(0) = 1$. -/
 @[simp, grind =] theorem plethysticExp_zero : plethysticExp (0 : A⟦X⟧) = 1 :=
   plethysticExpWith_zero _
+
 /-- Ordinary plethystic logarithm at one: $\mathrm{PLog}(1) = 0$. -/
 @[simp, grind =] theorem plethysticLog_one : plethysticLog (1 : A⟦X⟧) = 0 :=
   plethysticLogWith_one _
+
 /-- Inversion law for the ordinary plethystic exponential `plethysticExp`. -/
 theorem plethysticExp_neg (f : A⟦X⟧) :
     plethysticExp (-f) = (((plethysticExpUnits (Multiplicative.ofAdd f))⁻¹ : A⟦X⟧ˣ) : A⟦X⟧) := rfl
+
 /-- Integer scalar multiples in `plethysticExp` correspond to integer powers in `A⟦X⟧ˣ`. -/
 theorem plethysticExp_zsmul (c : ℤ) (f : A⟦X⟧) :
     plethysticExp (c • f) =
       (((plethysticExpUnits (Multiplicative.ofAdd f)) ^ c : A⟦X⟧ˣ) : A⟦X⟧) :=
   plethysticExpWith_zsmul _ c f
+
 /-- **Bundled plethystic group isomorphism**: for compatible $\psi$, $\mathrm{PExp}_\psi$ and
 $\mathrm{PLog}_\psi$ induce mutually inverse group isomorphisms between
 $(A\llbracket X \rrbracket_+, +)$ and $(1 + A\llbracket X \rrbracket_+, \cdot)$. -/
@@ -516,6 +580,7 @@ noncomputable def plethysticExpMulEquivWith
   right_inv g := Subtype.ext <| Units.ext <|
     plethysticExpWith_plethysticLogWith ψ hψ1 hψ_mul (congrArg Units.val (MonoidHom.mem_ker.mp g.2))
   map_mul' f₁ f₂ := Subtype.ext <| Units.ext <| plethysticExpWith_add ψ f₁.toAdd.1 f₂.toAdd.1
+
 /-- Underlying formal power series of `plethysticExpMulEquivWith ψ hψ1 hψ_mul f`. -/
 @[simp, grind =] theorem coe_plethysticExpMulEquivWith_apply
     (ψ : ℕ → A →+ A) (hψ1 : ψ 1 = AddMonoidHom.id A)
@@ -523,6 +588,7 @@ noncomputable def plethysticExpMulEquivWith
     (f : Multiplicative (LinearMap.ker (coeff (R := A) 0))) :
     (((plethysticExpMulEquivWith ψ hψ1 hψ_mul f).1 : A⟦X⟧ˣ) : A⟦X⟧) =
       plethysticExpWith ψ f.toAdd.1 := rfl
+
 /-- Underlying formal power series of `(plethysticExpMulEquivWith ψ hψ1 hψ_mul).symm g`. -/
 @[simp, grind =] theorem coe_plethysticExpMulEquivWith_symm_apply
     (ψ : ℕ → A →+ A) (hψ1 : ψ 1 = AddMonoidHom.id A)
@@ -530,20 +596,24 @@ noncomputable def plethysticExpMulEquivWith
     (g : MonoidHom.ker (Units.map (constantCoeff (R := A) : A⟦X⟧ →* A))) :
     ((plethysticExpMulEquivWith ψ hψ1 hψ_mul).symm g).toAdd.1 =
       plethysticLogWith ψ (g.1 : A⟦X⟧) := rfl
+
 /-- Bundled ordinary plethystic group isomorphism between $(A\llbracket X \rrbracket_+, +)$ and
 $(1 + A\llbracket X \rrbracket_+, \cdot)$. -/
 noncomputable def plethysticExpMulEquiv :
     Multiplicative (LinearMap.ker (coeff (R := A) 0)) ≃*
       MonoidHom.ker (Units.map (constantCoeff (R := A) : A⟦X⟧ →* A)) :=
   plethysticExpMulEquivWith (fun _ ↦ AddMonoidHom.id A) rfl (fun _ _ ↦ rfl)
+
 /-- Underlying formal power series of `plethysticExpMulEquiv f`. -/
 @[simp, grind =] theorem coe_plethysticExpMulEquiv_apply
     (f : Multiplicative (LinearMap.ker (coeff (R := A) 0))) :
     (((plethysticExpMulEquiv f).1 : A⟦X⟧ˣ) : A⟦X⟧) = plethysticExp f.toAdd.1 := rfl
+
 /-- Underlying formal power series of `plethysticExpMulEquiv.symm g`. -/
 @[simp, grind =] theorem coe_plethysticExpMulEquiv_symm_apply
     (g : MonoidHom.ker (Units.map (constantCoeff (R := A) : A⟦X⟧ →* A))) :
     (plethysticExpMulEquiv.symm g).toAdd.1 = plethysticLog (g.1 : A⟦X⟧) := rfl
+
 /-- Expansion $X \mapsto X^k$ ($k \ge 1$) commutes with $\mathcal{F}_\psi$. -/
 theorem plethysticDivisorTransform_expand (ψ : ℕ → A →+ A) (k : ℕ) (hk : k ≠ 0) (f : A⟦X⟧) :
     plethysticDivisorTransform ψ (expand k hk f) =
@@ -580,10 +650,12 @@ theorem plethysticDivisorTransform_expand (ψ : ℕ → A →+ A) (k : ℕ) (hk 
     have hnot : ¬ k ∣ n / d := fun ⟨q, hq⟩ ↦
       hkn ⟨q * d, by rw [← Nat.div_mul_cancel (Nat.dvd_of_mem_divisors hd), hq, mul_assoc]⟩
     rw [ite_eq_right hnot, map_zero, mul_zero]
+
 /-- Expansion `X ↦ X ^ k` commutes with `divisorTransform`. -/
 theorem divisorTransform_expand (k : ℕ) (hk : k ≠ 0) (f : A⟦X⟧) :
     divisorTransform (expand k hk f) = expand k hk (divisorTransform f) :=
   plethysticDivisorTransform_expand _ k hk f
+
 /-- Expansion $X \mapsto X^k$ ($k \ge 1$) commutes with $\mathrm{PExp}$. -/
 theorem plethysticExp_expand (k : ℕ) (hk : k ≠ 0) (f : A⟦X⟧) :
     plethysticExp (expand k hk f) = expand k hk (plethysticExp f) := by
@@ -603,6 +675,7 @@ noncomputable def oneSubXPowUnit (R : Type*) [CommRing R] (m : ℕ) (hm : m ≠ 
   inv := expand m hm (mk 1)
   val_inv := by rw [mul_comm]; exact expand_mk_one_mul_one_sub_X_pow m hm
   inv_val := expand_mk_one_mul_one_sub_X_pow m hm
+
 /-- Underlying formal power series of `oneSubXPowUnit R m hm`. -/
 theorem oneSubXPowUnit_def (R : Type*) [CommRing R] (m : ℕ) (hm : m ≠ 0) :
     (oneSubXPowUnit R m hm : R⟦X⟧) = 1 - X ^ m := rfl
@@ -611,13 +684,16 @@ variable {R S : Type*} [CommRing R] [CommRing S]
 /-- Coercion of `oneSubXPowUnit R m hm` to `R⟦X⟧` equals `1 - X ^ m`. -/
 @[simp, grind =] theorem val_oneSubXPowUnit (m : ℕ) (hm : m ≠ 0) :
     ((oneSubXPowUnit R m hm : R⟦X⟧ˣ) : R⟦X⟧) = 1 - X ^ m := rfl
+
 /-- Coercion of `(oneSubXPowUnit R m hm)⁻¹` to `R⟦X⟧` equals `expand m hm (mk 1)`. -/
 @[simp, grind =] theorem val_inv_oneSubXPowUnit (m : ℕ) (hm : m ≠ 0) :
     (((oneSubXPowUnit R m hm)⁻¹ : R⟦X⟧ˣ) : R⟦X⟧) = expand m hm (mk 1) := rfl
+
 /-- Base change along a ring homomorphism `φ : R →+* S` preserves `oneSubXPowUnit`. -/
 @[simp] theorem map_oneSubXPowUnit (φ : R →+* S) (m : ℕ) (hm : m ≠ 0) :
     Units.map (map φ : R⟦X⟧ →* S⟦X⟧) (oneSubXPowUnit R m hm) = oneSubXPowUnit S m hm := by
   ext; simp
+
 /-- Integer powers of `(1 - X ^ m)⁻¹` arise by applying `expand m` to powers of `(1 - X)⁻¹`. -/
 theorem expand_oneSubXPowUnit_inv_zpow (m : ℕ) (hm : m ≠ 0) (c : ℤ) :
     (((oneSubXPowUnit R m hm)⁻¹ ^ c : R⟦X⟧ˣ) : R⟦X⟧) =
@@ -626,6 +702,7 @@ theorem expand_oneSubXPowUnit_inv_zpow (m : ℕ) (hm : m ≠ 0) (c : ℤ) :
   have hφ : φ (oneSubXPowUnit R 1 one_ne_zero) = oneSubXPowUnit R m hm := by ext; simp [φ]
   have hpow := (map_zpow φ (oneSubXPowUnit R 1 one_ne_zero)⁻¹ c).symm
   rw [map_inv, hφ] at hpow; exact congrArg Units.val hpow
+
 /-- Every integer power of `oneSubXPowUnit R m hm` has constant coefficient `1`. -/
 @[simp] theorem constantCoeff_oneSubXPowUnit_zpow (m : ℕ) (hm : m ≠ 0) (c : ℤ) :
     constantCoeff (((oneSubXPowUnit R m hm) ^ c : R⟦X⟧ˣ) : R⟦X⟧) = 1 := by
@@ -633,10 +710,12 @@ theorem expand_oneSubXPowUnit_inv_zpow (m : ℕ) (hm : m ≠ 0) (c : ℤ) :
   have h1 : cc (oneSubXPowUnit R m hm) = 1 := by ext; simp [cc, hm]
   have hc := map_zpow cc (oneSubXPowUnit R m hm) c
   rw [h1, one_zpow] at hc; exact congrArg Units.val hc
+
 /-- Every integer power of `(1 - X ^ m)⁻¹` has constant coefficient `1`. -/
 theorem constantCoeff_oneSubXPowUnit_inv_zpow (m : ℕ) (hm : m ≠ 0) (c : ℤ) :
     constantCoeff (((oneSubXPowUnit R m hm)⁻¹ ^ c : R⟦X⟧ˣ) : R⟦X⟧) = 1 := by
   rw [inv_zpow', constantCoeff_oneSubXPowUnit_zpow]
+
 /-- Every integer power of `(1 - X ^ m)⁻¹` is congruent to `1` modulo `X ^ m`. -/
 theorem X_pow_dvd_oneSubXPowUnit_inv_zpow_sub_one (m : ℕ) (hm : m ≠ 0) (c : ℤ) :
     X ^ m ∣ (((oneSubXPowUnit R m hm)⁻¹ ^ c : R⟦X⟧ˣ) : R⟦X⟧) - 1 := by
@@ -662,6 +741,7 @@ private lemma divisorTransform_neg_X :
       have hmul := Nat.div_mul_cancel (Nat.dvd_of_mem_divisors hd); rwa [h1, one_mul] at hmul
     simp [coeff_X, hne1]
   · exact fun hn_not ↦ absurd (Nat.mem_divisors_self n hn) hn_not
+
 /-- **Single-monomial negative plethystic exponential**: $\mathrm{PExp}(-X^m) = 1 - X^m$
 ($m \ge 1$). -/
 theorem plethysticExp_neg_X_pow {m : ℕ} (hm : m ≠ 0) :
@@ -670,11 +750,13 @@ theorem plethysticExp_neg_X_pow {m : ℕ} (hm : m ≠ 0) :
     rw [plethysticExp_def, divisorTransform_neg_X, subst_exp_logOf (by simp)]
   have hexp : (-(X ^ m : A⟦X⟧)) = expand m hm (-(X : A⟦X⟧)) := by simp
   rw [hexp, plethysticExp_expand, hm1]; simp
+
 /-- **Single-monomial positive plethystic exponential**: $\mathrm{PExp}(X^m) \cdot (1 - X^m) = 1$
 ($m \ge 1$). -/
 theorem plethysticExp_X_pow_mul_one_sub_X_pow {m : ℕ} (hm : m ≠ 0) :
     plethysticExp (X ^ m : A⟦X⟧) * (1 - X ^ m) = 1 := by
   rw [← plethysticExp_neg_X_pow hm, ← plethysticExp_add, add_neg_cancel, plethysticExp_zero]
+
 /-- Unit-level evaluation: `plethysticExpUnits` maps `X ^ m` ($m \ge 1$) to `(1 - X ^ m)⁻¹`. -/
 @[simp] theorem plethysticExpUnits_X_pow {m : ℕ} (hm : m ≠ 0) :
     plethysticExpUnits (Multiplicative.ofAdd (X ^ m : A⟦X⟧)) = (oneSubXPowUnit A m hm)⁻¹ := by
@@ -686,6 +768,7 @@ theorem plethysticExp_X_pow_mul_one_sub_X_pow {m : ℕ} (hm : m ≠ 0) :
           ((oneSubXPowUnit A m hm : A⟦X⟧) * (((oneSubXPowUnit A m hm)⁻¹ : A⟦X⟧ˣ) : A⟦X⟧)) := by
         rw [Units.mul_inv, mul_one]; rfl
     _ = (((oneSubXPowUnit A m hm)⁻¹ : A⟦X⟧ˣ) : A⟦X⟧) := by rw [← mul_assoc, h, one_mul]
+
 /-- **Single-monomial integer-weighted plethystic exponential**: for $c \in \mathbb{Z}$ and
 $m \ge 1$, $\mathrm{PExp}(c \cdot X^m) = ((1 - X^m)^{-1})^c$ in
 $A\llbracket X \rrbracket^\times$. -/
@@ -693,12 +776,14 @@ theorem plethysticExp_zsmul_X_pow {m : ℕ} (hm : m ≠ 0) (c : ℤ) :
     plethysticExp (c • (X ^ m : A⟦X⟧)) =
       (((oneSubXPowUnit A m hm)⁻¹ ^ c : A⟦X⟧ˣ) : A⟦X⟧) := by
   rw [plethysticExp_zsmul, plethysticExpUnits_X_pow hm]
+
 private lemma X_pow_dvd_plethysticDivisorTransform (ψ : ℕ → A →+ A) {N : ℕ} {f : A⟦X⟧}
     (hf : X ^ N ∣ f) : X ^ N ∣ plethysticDivisorTransform ψ f := by
   rw [X_pow_dvd_iff] at hf ⊢; intro n hn; rw [coeff_plethysticDivisorTransform]; split_ifs
   · rfl
   · exact Finset.sum_eq_zero fun d _ ↦ by
       rw [hf (n / d) (lt_of_le_of_lt (Nat.div_le_self n d) hn), map_zero, mul_zero]
+
 private lemma coeff_plethysticExp_eq_coeff_prod (c : ℕ → ℤ) (n : ℕ) :
     coeff n (plethysticExp (mk fun k ↦ if k = 0 then 0 else (c k : A))) =
       coeff n (∏ m ∈ Finset.range n,
@@ -732,6 +817,7 @@ private lemma coeff_plethysticExp_eq_coeff_prod (c : ℕ → ℤ) (n : ℕ) :
     exact hmap.trans
       (Finset.prod_congr rfl fun m _ ↦ plethysticExp_zsmul_X_pow (Nat.succ_ne_zero m) (c (m + 1)))
   rw [hcoeff_eq, hfn_prod]
+
 open scoped PowerSeries.WithPiTopology in
 /-- **Convergent Euler product expansion of $\mathrm{PExp}$ (`HasProd` form)** in the
 coefficientwise topology `PowerSeries.WithPiTopology` for any integer sequence $(c_m)_{m \ge 1}$. -/
@@ -750,6 +836,7 @@ theorem hasProd_plethysticExp_euler_product [TopologicalSpace A] (c : ℕ → �
       plethysticExp (mk fun n ↦ if n = 0 then 0 else (c n : A)) := by
     ext n; rw [coeff_mk, coeff_plethysticExp_eq_coeff_prod]
   rwa [heq] at hprod
+
 open scoped PowerSeries.WithPiTopology in
 /-- **Convergent Euler product expansion of $\mathrm{PExp}$ (`tprod` form)** over any Hausdorff
 topological $\mathbb{Q}$-algebra $A$ (including `[DiscreteTopology A]`). -/
@@ -767,25 +854,31 @@ finite product cutoff $[X^n] \prod_{m = 0}^{n - 1} ((1 - X^{m+1})^{-1})^{m+1}$. 
 noncomputable def macMahonSeries (R : Type*) [CommRing R] : R⟦X⟧ :=
   mk fun n ↦ coeff n (∏ m ∈ Finset.range n,
     (((oneSubXPowUnit R (m + 1) (Nat.succ_ne_zero m))⁻¹ ^ (m + 1) : R⟦X⟧ˣ) : R⟦X⟧))
+
 /-- Explicit finite-cutoff series formula for `macMahonSeries`. -/
 theorem macMahonSeries_def (R : Type*) [CommRing R] :
     macMahonSeries R = mk fun n ↦ coeff n (∏ m ∈ Finset.range n,
       (((oneSubXPowUnit R (m + 1) (Nat.succ_ne_zero m))⁻¹ ^ (m + 1) : R⟦X⟧ˣ) : R⟦X⟧)) := rfl
+
 /-- The constant coefficient of `macMahonSeries R` equals `1`. -/
 @[simp, grind =] theorem constantCoeff_macMahonSeries (R : Type*) [CommRing R] :
     constantCoeff (macMahonSeries R) = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply, macMahonSeries, coeff_mk, Finset.prod_range_zero,
     coeff_zero_eq_constantCoeff_apply, map_one]
+
 /-- The zeroth coefficient of `macMahonSeries R` equals `1`. -/
 theorem coeff_zero_macMahonSeries (R : Type*) [CommRing R] :
     coeff 0 (macMahonSeries R) = 1 := by
   rw [coeff_zero_eq_constantCoeff_apply, constantCoeff_macMahonSeries]
+
 /-- The formal MacMahon series `macMahonSeries R` is a unit in `R⟦X⟧`. -/
 theorem isUnit_macMahonSeries (R : Type*) [CommRing R] : IsUnit (macMahonSeries R) :=
   isUnit_iff_constantCoeff.mpr (by rw [constantCoeff_macMahonSeries]; exact isUnit_one)
+
 /-- The formal MacMahon series $M_R(X)$ as a principal unit in $R\llbracket X \rrbracket^\times$. -/
 noncomputable def macMahonUnit (R : Type*) [CommRing R] : R⟦X⟧ˣ :=
   (isUnit_macMahonSeries R).unit
+
 /-- Coercion of `macMahonUnit R` to `R⟦X⟧` equals `macMahonSeries R`. -/
 @[simp, grind =] theorem val_macMahonUnit (R : Type*) [CommRing R] :
     ((macMahonUnit R : R⟦X⟧ˣ) : R⟦X⟧) = macMahonSeries R :=
@@ -804,6 +897,7 @@ theorem coeff_macMahonSeries_eq_coeff_prod {n N : ℕ} (hn : n ≤ N) :
   have hdvd := X_pow_dvd_oneSubXPowUnit_inv_zpow_sub_one (R := R) (m + 1) (Nat.succ_ne_zero m)
     ((m + 1 : ℕ) : ℤ)
   rw [zpow_natCast] at hdvd; exact (pow_dvd_pow (X : R⟦X⟧) hle).trans hdvd
+
 open scoped PowerSeries.WithPiTopology in
 /-- Coefficientwise product convergence $\prod_{m = 1}^\infty ((1 - X^m)^{-1})^m = M_R(X)$. -/
 theorem hasProd_macMahonSeries [TopologicalSpace R] :
@@ -814,12 +908,14 @@ theorem hasProd_macMahonSeries [TopologicalSpace R] :
   have hdvd := X_pow_dvd_oneSubXPowUnit_inv_zpow_sub_one (R := R) (m + 1) (Nat.succ_ne_zero m)
     ((m + 1 : ℕ) : ℤ)
   rw [zpow_natCast] at hdvd; exact (pow_dvd_pow (X : R⟦X⟧) hle).trans hdvd
+
 open scoped PowerSeries.WithPiTopology in
 /-- Topological infinite-product formula for `macMahonSeries R` over any `T2Space R`. -/
 theorem macMahonSeries_eq_tprod [TopologicalSpace R] [T2Space R] :
     macMahonSeries R = ∏' m : ℕ,
       (((oneSubXPowUnit R (m + 1) (Nat.succ_ne_zero m))⁻¹ ^ (m + 1) : R⟦X⟧ˣ) : R⟦X⟧) :=
   hasProd_macMahonSeries.tprod_eq.symm
+
 /-- Base change along a ring homomorphism `φ : R →+* S` preserves `macMahonSeries`. -/
 @[simp] theorem map_macMahonSeries (φ : R →+* S) :
     map φ (macMahonSeries R) = macMahonSeries S := by
@@ -830,10 +926,12 @@ theorem macMahonSeries_eq_tprod [TopologicalSpace R] [T2Space R] :
       (oneSubXPowUnit S (m + 1) (Nat.succ_ne_zero m))⁻¹ ^ (m + 1) := by
     rw [map_pow, map_inv, map_oneSubXPowUnit]
   exact congrArg Units.val hu
+
 /-- Base change along a ring homomorphism `φ : R →+* S` preserves `macMahonUnit`. -/
 @[simp] theorem map_macMahonUnit (φ : R →+* S) :
     Units.map (map φ : R⟦X⟧ →* S⟦X⟧) (macMahonUnit R) = macMahonUnit S := by
   ext; simp [map_macMahonSeries]
+
 private lemma oneSubXPowUnit_inv_pow_val (m : ℕ) (hm : m ≠ 0) (d : ℕ) :
     (((oneSubXPowUnit R m hm)⁻¹ ^ (d + 1) : R⟦X⟧ˣ) : R⟦X⟧) =
       expand m hm (mk fun k ↦ (Nat.choose (d + k) d : R)) := by
@@ -843,6 +941,7 @@ end MacMahonGeneralAPI
 @[simp] theorem coeff_one_macMahonSeries (R : Type*) [CommRing R] :
     coeff 1 (macMahonSeries R) = 1 := by
   rw [macMahonSeries, coeff_mk, Finset.prod_range_one, oneSubXPowUnit_inv_pow_val]; simp
+
 /-- The degree-$2$ coefficient of `macMahonSeries R` equals `3`. -/
 @[simp] theorem coeff_two_macMahonSeries (R : Type*) [CommRing R] :
     coeff 2 (macMahonSeries R) = 3 := by
@@ -851,6 +950,7 @@ end MacMahonGeneralAPI
     coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, coeff_expand, coeff_mk]
   norm_num
+
 /-- The degree-$3$ coefficient of `macMahonSeries R` equals `6`. -/
 @[simp] theorem coeff_three_macMahonSeries (R : Type*) [CommRing R] :
     coeff 3 (macMahonSeries R) = 6 := by
@@ -882,6 +982,7 @@ theorem oneSubXPowUnit_one_inv_zpow_eq_rescale_binomialSeries
     rw [hval, show -Int.negSucc d = ((d + 1 : ℕ) : ℤ) by omega, binomialSeries_nat,
       ← coe_rescaleAlgHom, map_pow]
     congr 1; simp [coe_rescaleAlgHom, sub_eq_add_neg]
+
 /-- Rational single-particle identity $(\sum_{m \ge 1} m X^m) \cdot (1 - X)^2 = X$. -/
 theorem mk_natCast_mul_one_sub_X_sq (R : Type*) [CommRing R] :
     mk (fun m ↦ (m : R)) * (1 - X) ^ 2 = X := by
@@ -898,6 +999,7 @@ theorem plethysticExp_zsmul_X (χ : ℤ) :
       rescale (-1 : A) (binomialSeries A (-χ)) :=
   ⟨by simpa using plethysticExp_zsmul_X_pow (A := A) one_ne_zero χ,
     oneSubXPowUnit_one_inv_zpow_eq_rescale_binomialSeries χ⟩
+
 /-- **Coefficient form of Macdonald's symmetric-power formula**: $[X^n]\mathrm{PExp}(\chi \cdot X)
 = (-1)^n \binom{-\chi}{n} = \binom{\chi + n - 1}{n}$ in $A$. -/
 theorem coeff_plethysticExp_zsmul_X (χ : ℤ) (n : ℕ) :
@@ -916,6 +1018,7 @@ theorem coeff_plethysticExp_zsmul_X (χ : ℤ) (n : ℕ) :
       = (((-1 : ℤ) ^ n * Ring.choose (-χ) n : ℤ) : A) := by
         rw [zsmul_eq_mul, mul_one]; push_cast; rfl
     _ = Ring.choose (χ + (n : ℤ) - 1) n • (1 : A) := by rw [h, zsmul_eq_mul, mul_one]
+
 /-- Positive-integer specialization of Macdonald's symmetric-power coefficients ($d \ge 1$). -/
 theorem coeff_plethysticExp_natCast_smul_X {d : ℕ} (hd : 1 ≤ d) (n : ℕ) :
     coeff n (plethysticExp ((d : ℤ) • (X : A⟦X⟧))) = (Nat.choose (d + n - 1) n : A) := by
@@ -923,6 +1026,7 @@ theorem coeff_plethysticExp_natCast_smul_X {d : ℕ} (hd : 1 ≤ d) (n : ℕ) :
     (coeff_plethysticExp_zsmul_X (A := A) (d : ℤ) n).2]
   have hcast : ((d : ℤ) + (n : ℤ) - 1) = ((d + n - 1 : ℕ) : ℤ) := by omega
   rw [hcast, Ring.choose_natCast, zsmul_eq_mul, mul_one, Int.cast_natCast]
+
 /-- **Plethystic form of the MacMahon series**: $\mathrm{PExp}(\sum_{m \ge 1} m X^m) = M_A(X)$. -/
 theorem plethysticExp_mk_natCast_eq_macMahonSeries :
     plethysticExp (mk fun m ↦ (m : A)) = macMahonSeries A := by
@@ -930,11 +1034,13 @@ theorem plethysticExp_mk_natCast_eq_macMahonSeries :
     ext n; rw [coeff_mk, coeff_mk]; split_ifs with hn <;> simp [hn]
   ext n; rw [hmk, coeff_plethysticExp_eq_coeff_prod (fun k ↦ (k : ℤ)) n, macMahonSeries, coeff_mk]
   simp_rw [zpow_natCast]
+
 /-- Unit-level MacMahon identity: `plethysticExpUnits` maps $\sum_{m \ge 1} m X^m$ to
 `macMahonUnit A`. -/
 @[simp] theorem plethysticExpUnits_mk_natCast :
     plethysticExpUnits (Multiplicative.ofAdd (mk fun m ↦ (m : A))) = macMahonUnit A := by
   ext; simp [plethysticExp_mk_natCast_eq_macMahonSeries]
+
 /-- **Logarithm coefficients of the MacMahon series**: $[X^n]\log_A(M_A(X)) =
 \frac{1}{n} \sum_{d \mid n} d^2$ for $n \ge 1$. -/
 theorem coeff_logOf_macMahonSeries {n : ℕ} (hn : n ≠ 0) :
@@ -958,6 +1064,7 @@ theorem coeff_logOf_macMahonSeries {n : ℕ} (hn : n ≠ 0) :
       exact_mod_cast (Nat.div_mul_cancel hd_dvd).symm
     push_cast; rw [hn_eq]; field_simp
   rw [hbij, ← Finset.sum_div, Nat.cast_sum]
+
 /-- **Degree-zero Maulik--Nekrasov--Okounkov--Pandharipande partition series**:
 $\mathcal{S}_{-1}(\mathrm{PExp}(\chi \sum_{m \ge 1} m X^m)) = M_A(-X)^\chi$
 ($\chi \in \mathbb{Z}$). -/
@@ -967,6 +1074,7 @@ theorem rescale_neg_one_plethysticExp_zsmul_mk_natCast (χ : ℤ) :
   rw [plethysticExp_zsmul, plethysticExpUnits_mk_natCast, ← coe_rescaleAlgHom]
   let φ : A⟦X⟧ˣ →* A⟦X⟧ˣ := Units.map (rescaleAlgHom (-1 : A)).toMonoidHom
   exact (congrArg Units.val (map_zpow φ (macMahonUnit A) χ).symm).symm
+
 /-- At $\chi = 1$, $[X^n]\mathcal{S}_{-1}(\mathrm{PExp}(\sum_{m \ge 1} m X^m)) =
 (-1)^n [X^n] M_A(X)$. -/
 theorem coeff_rescale_neg_one_plethysticExp_mk_natCast (n : ℕ) :
@@ -1031,6 +1139,7 @@ theorem plethysticExp_X_ne_exp (A : Type*) [CommRing A] [Algebra ℚ A] [Nontriv
   have h12 : (1 : ℚ) = 1 / 2 := (RingHom.injective (algebraMap ℚ A))
     (by rw [map_one]; simpa [Nat.factorial_two] using h2)
   norm_num at h12
+
 /-- Separation witness over any nontrivial $\mathbb{Q}$-algebra: $M_A(X) \neq \mathrm{PExp}(X)$. -/
 theorem macMahonSeries_ne_plethysticExp_X (A : Type*) [CommRing A] [Algebra ℚ A] [Nontrivial A] :
     macMahonSeries A ≠ plethysticExp (X : A⟦X⟧) := fun h ↦ by
@@ -1041,6 +1150,7 @@ theorem macMahonSeries_ne_plethysticExp_X (A : Type*) [CommRing A] [Algebra ℚ 
   have h31 : (3 : ℚ) = 1 := (RingHom.injective (algebraMap ℚ A))
     (by rw [map_ofNat, map_one]; exact h2)
   norm_num at h31
+
 /-- Separation witness over any nontrivial $\mathbb{Q}$-algebra: $M_A(-X) \neq M_A(X)$. -/
 theorem rescale_neg_one_macMahonSeries_ne_self
     (A : Type*) [CommRing A] [Algebra ℚ A] [Nontrivial A] :

@@ -99,58 +99,72 @@ variable {L : Type*} [LieRing L] [LieAlgebra ℝ L]
 /-- The Nijenhuis torsion of an almost complex structure `J` on a real Lie algebra `L`. -/
 def nijenhuis (J : AlmostComplexStructure L) : L →ₗ[ℝ] L →ₗ[ℝ] L :=
   LinearMap.nijenhuisTorsion (LieAlgebra.lieBracket ℝ L) J.toLinearMap
+
 /-- Definitional unfolding of `LieAlgebra.nijenhuis`. -/
 theorem nijenhuis_def (J : AlmostComplexStructure L) :
     nijenhuis J = LinearMap.nijenhuisTorsion (LieAlgebra.lieBracket ℝ L) J.toLinearMap := rfl
+
 /-- Explicit bracket formula for the Nijenhuis torsion of `J` on a real Lie algebra. -/
 theorem nijenhuis_apply (J : AlmostComplexStructure L) (x y : L) :
     nijenhuis J x y = ⁅J x, J y⁆ - ⁅x, y⁆ - J ⁅J x, y⁆ - J ⁅x, J y⁆ := by
   rw [nijenhuis_def, LinearMap.nijenhuisTorsion_of_comp_self_eq_neg_id _ J.square_neg]
   simp only [LieAlgebra.lieBracket_apply]
   change ⁅J x, J y⁆ - J ⁅J x, y⁆ - J ⁅x, J y⁆ - ⁅x, y⁆ = _; abel
+
 /-- The Nijenhuis torsion is alternating: `nijenhuis J x x = 0`. -/
 @[simp, grind =] theorem nijenhuis_self (J : AlmostComplexStructure L) (x : L) :
     nijenhuis J x x = 0 :=
   LinearMap.nijenhuisTorsion_self (LieAlgebra.lieBracket_self ℝ L) J.toLinearMap x
+
 /-- Skew-symmetry of the Nijenhuis torsion. -/
 theorem nijenhuis_swap (J : AlmostComplexStructure L) (x y : L) :
     nijenhuis J y x = -nijenhuis J x y :=
   LinearMap.nijenhuisTorsion_swap (LieAlgebra.lieBracket_self ℝ L) J.toLinearMap x y
+
 /-- Left $J$-antilinearity of the Nijenhuis torsion. -/
 @[simp, grind =] theorem nijenhuis_apply_left (J : AlmostComplexStructure L) (x y : L) :
     nijenhuis J (J x) y = -J (nijenhuis J x y) := by
   rw [nijenhuis_apply, nijenhuis_apply, J.apply_apply]
   simp only [neg_lie, J.apply_sub, J.apply_apply, map_neg]; abel
+
 /-- Right $J$-antilinearity of the Nijenhuis torsion. -/
 @[simp, grind =] theorem nijenhuis_apply_right (J : AlmostComplexStructure L) (x y : L) :
     nijenhuis J x (J y) = -J (nijenhuis J x y) := by
   rw [nijenhuis_swap, nijenhuis_apply_left, nijenhuis_swap, map_neg, neg_neg]
+
 /-- Double $J$-application negates the Nijenhuis torsion. -/
 theorem nijenhuis_apply_both (J : AlmostComplexStructure L) (x y : L) :
     nijenhuis J (J x) (J y) = -nijenhuis J x y := by simp
+
 /-- The Nijenhuis torsion vanishes on any pair `(x, J x)`. -/
 theorem nijenhuis_apply_self_apply (J : AlmostComplexStructure L) (x : L) :
     nijenhuis J x (J x) = 0 := by simp
+
 /-- The torsion submodule `⨆ x, range (nijenhuis J x)` spanned by all values of `nijenhuis J`. -/
 def torsionSubmodule (J : AlmostComplexStructure L) : Submodule ℝ L :=
   ⨆ x : L, LinearMap.range (nijenhuis J x)
+
 /-- Definitional unfolding of `LieAlgebra.torsionSubmodule`. -/
 theorem torsionSubmodule_def (J : AlmostComplexStructure L) :
     torsionSubmodule J = ⨆ x : L, LinearMap.range (nijenhuis J x) := rfl
+
 /-- Every value `nijenhuis J x y` belongs to `torsionSubmodule J`. -/
 theorem nijenhuis_mem_torsionSubmodule (J : AlmostComplexStructure L) (x y : L) :
     nijenhuis J x y ∈ torsionSubmodule J := Submodule.mem_iSup_of_mem x ⟨y, rfl⟩
+
 /-- Universal property of `torsionSubmodule J` as a submodule upper bound. -/
 theorem torsionSubmodule_le_iff (J : AlmostComplexStructure L) {p : Submodule ℝ L} :
     torsionSubmodule J ≤ p ↔ ∀ x y : L, nijenhuis J x y ∈ p :=
   ⟨fun h x y ↦ h (nijenhuis_mem_torsionSubmodule J x y), fun h ↦ iSup_le fun x ↦
     LinearMap.range_le_iff_comap.mpr (Submodule.eq_top_iff'.mpr fun y ↦ h x y)⟩
+
 /-- The torsion submodule is trivial if and only if the Nijenhuis torsion vanishes. -/
 theorem torsionSubmodule_eq_bot_iff (J : AlmostComplexStructure L) :
     torsionSubmodule J = ⊥ ↔ nijenhuis J = 0 := by
   rw [← le_bot_iff, torsionSubmodule_le_iff]
   exact ⟨fun h ↦ LinearMap.ext fun x ↦ LinearMap.ext fun y ↦ (Submodule.mem_bot ℝ).mp (h x y),
     fun h x y ↦ by simp [h]⟩
+
 /-- The torsion submodule is $J$-invariant. -/
 theorem apply_mem_torsionSubmodule (J : AlmostComplexStructure L) {v : L}
     (hv : v ∈ torsionSubmodule J) : J v ∈ torsionSubmodule J :=
@@ -159,6 +173,7 @@ theorem apply_mem_torsionSubmodule (J : AlmostComplexStructure L) {v : L}
     rw [show J (nijenhuis J x y) = -nijenhuis J (J x) y by rw [nijenhuis_apply_left, neg_neg]]
     exact (torsionSubmodule J).neg_mem (nijenhuis_mem_torsionSubmodule J (J x) y) :
     torsionSubmodule J ≤ (torsionSubmodule J).comap J.toLinearMap) hv
+
 /-- The torsion submodule lies in `L' ⊔ J(L')`, where `L' = derivedSeries ℝ L 1`. -/
 theorem torsionSubmodule_le_derivedSeries_sup_map (J : AlmostComplexStructure L) :
     torsionSubmodule J ≤
@@ -170,6 +185,7 @@ theorem torsionSubmodule_le_derivedSeries_sup_map (J : AlmostComplexStructure L)
       (⁅J x, J y⁆ - ⁅x, y⁆) - J (⁅J x, y⁆ + ⁅x, J y⁆) by rw [J.apply_add]; abel]
   exact Submodule.sub_mem _ (Submodule.mem_sup_left (Submodule.sub_mem _ (hm _ _) (hm _ _)))
     (Submodule.mem_sup_right ⟨_, Submodule.add_mem _ (hm _ _) (hm _ _), rfl⟩)
+
 /-- On any real Lie algebra, `⁅a • x + b • J x, J (a • x + b • J x)⁆ = (a² + b²) • ⁅x, J x⁆`. -/
 theorem lie_smul_add_smul_apply (J : AlmostComplexStructure L) (x : L) (a b : ℝ) :
     ⁅a • x + b • J x, J (a • x + b • J x)⁆ = (a ^ 2 + b ^ 2) • ⁅x, J x⁆ := by
@@ -239,6 +255,7 @@ theorem span_pair_eq_torsionSubmodule (J : AlmostComplexStructure L)
     (Submodule.span_le.mpr (Set.pair_subset hx (apply_mem_torsionSubmodule J hx)))
     (by rw [← range_vec2, finrank_span_eq_card (J.linearIndependent_pair hx0), Fintype.card_fin,
       finrank_torsionSubmodule_eq_two J hdim hN])
+
 /-- **CR vanishing**: `nijenhuis J` vanishes on `torsionSubmodule J` in dimension $4$. -/
 theorem nijenhuis_eq_zero_of_mem_torsionSubmodule (J : AlmostComplexStructure L)
     (hdim : Module.finrank ℝ L = 4) (hN : nijenhuis J ≠ 0)
@@ -248,6 +265,7 @@ theorem nijenhuis_eq_zero_of_mem_torsionSubmodule (J : AlmostComplexStructure L)
   obtain ⟨r, s, rfl⟩ := Submodule.mem_span_pair.mp
     ((span_pair_eq_torsionSubmodule J hdim hN ha ha0) ▸ hb)
   simp [map_add, map_smul]
+
 /-- **Non-vanishing across the torsion submodule**: for nonzero `x ∈ torsionSubmodule J` and
 `y ∉ torsionSubmodule J`, `nijenhuis J x y ≠ 0`. -/
 theorem nijenhuis_ne_zero_of_mem_of_notMem_torsionSubmodule (J : AlmostComplexStructure L)
@@ -269,14 +287,17 @@ variable {L : Type*} [LieRing L] [LieAlgebra ℝ L]
 def HasNondegenerateTorsion (J : AlmostComplexStructure L) : Prop :=
   Module.finrank ℝ L = 4 ∧ nijenhuis J ≠ 0 ∧
     ∃ x ∈ torsionSubmodule J, ⁅x, J x⁆ ∉ torsionSubmodule J
+
 /-- Definitional unfolding of `LieAlgebra.HasNondegenerateTorsion`. -/
 theorem hasNondegenerateTorsion_def (J : AlmostComplexStructure L) :
     HasNondegenerateTorsion J = (Module.finrank ℝ L = 4 ∧ nijenhuis J ≠ 0 ∧
       ∃ x ∈ torsionSubmodule J, ⁅x, J x⁆ ∉ torsionSubmodule J) := rfl
+
 /-- Equivalence unfolding of `LieAlgebra.HasNondegenerateTorsion`. -/
 theorem hasNondegenerateTorsion_iff {J : AlmostComplexStructure L} :
     HasNondegenerateTorsion J ↔ Module.finrank ℝ L = 4 ∧ nijenhuis J ≠ 0 ∧
       ∃ x ∈ torsionSubmodule J, ⁅x, J x⁆ ∉ torsionSubmodule J := Iff.rfl
+
 /-- Non-degeneracy of torsion is equivalent to `⁅x, J x⁆ ∉ torsionSubmodule J` for every nonzero
 `x ∈ torsionSubmodule J`. -/
 theorem hasNondegenerateTorsion_iff_forall {J : AlmostComplexStructure L} :
@@ -297,6 +318,7 @@ theorem hasNondegenerateTorsion_iff_forall {J : AlmostComplexStructure L} :
     obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
       (show torsionSubmodule J ≠ ⊥ by intro hbot; rw [hbot, finrank_bot] at hfin; omega)
     exact ⟨hdim, hN, x, hx, hall x hx hx0⟩
+
 /-- Under non-degenerate torsion, `![x, J x, ⁅x, J x⁆, J ⁅x, J x⁆]` is linearly independent. -/
 theorem linearIndependent_adaptedFrame {J : AlmostComplexStructure L}
     (hJ : HasNondegenerateTorsion J) {x : L} (hx : x ∈ torsionSubmodule J) (hx0 : x ≠ 0) :
@@ -308,25 +330,31 @@ theorem linearIndependent_adaptedFrame {J : AlmostComplexStructure L}
 def torsionDerivedTwo (J : AlmostComplexStructure L) : Submodule ℝ L :=
   torsionSubmodule J ⊔
     Submodule.span ℝ {z : L | ∃ x ∈ torsionSubmodule J, ∃ y ∈ torsionSubmodule J, ⁅x, y⁆ = z}
+
 /-- Definitional unfolding of `LieAlgebra.torsionDerivedTwo`. -/
 theorem torsionDerivedTwo_def (J : AlmostComplexStructure L) :
     torsionDerivedTwo J = torsionSubmodule J ⊔
       Submodule.span ℝ {z : L | ∃ x ∈ torsionSubmodule J, ∃ y ∈ torsionSubmodule J, ⁅x, y⁆ = z} :=
   rfl
+
 /-- The third term `𝒱₋₃` of the torsion derived filtration. -/
 def torsionDerivedThree (J : AlmostComplexStructure L) : Submodule ℝ L :=
   torsionDerivedTwo J ⊔
     Submodule.span ℝ {z : L | ∃ x ∈ torsionSubmodule J, ∃ y ∈ torsionDerivedTwo J, ⁅x, y⁆ = z}
+
 /-- Definitional unfolding of `LieAlgebra.torsionDerivedThree`. -/
 theorem torsionDerivedThree_def (J : AlmostComplexStructure L) :
     torsionDerivedThree J = torsionDerivedTwo J ⊔
       Submodule.span ℝ {z : L | ∃ x ∈ torsionSubmodule J, ∃ y ∈ torsionDerivedTwo J, ⁅x, y⁆ = z} :=
   rfl
+
 /-- The torsion submodule is *fundamental* if `torsionDerivedThree J = ⊤`. -/
 def IsFundamentalTorsion (J : AlmostComplexStructure L) : Prop := torsionDerivedThree J = ⊤
+
 /-- Definitional unfolding of `LieAlgebra.IsFundamentalTorsion`. -/
 theorem isFundamentalTorsion_def (J : AlmostComplexStructure L) :
     IsFundamentalTorsion J = (torsionDerivedThree J = ⊤) := rfl
+
 /-- Equivalence unfolding of `LieAlgebra.IsFundamentalTorsion`. -/
 theorem isFundamentalTorsion_iff {J : AlmostComplexStructure L} :
     IsFundamentalTorsion J ↔ torsionDerivedThree J = ⊤ := Iff.rfl
@@ -362,6 +390,7 @@ theorem finrank_torsionDerivedTwo_eq_three {J : AlmostComplexStructure L}
     exact ⟨fun ⟨i, hi⟩ ↦ by subst hi; fin_cases i <;> simp,
       fun h ↦ by rcases h with rfl | rfl | rfl; exacts [⟨0, rfl⟩, ⟨1, rfl⟩, ⟨2, rfl⟩]⟩
   rw [torsionDerivedTwo_eq_span_triple hJ hx hx0, ← hr, finrank_span_eq_card hli3, Fintype.card_fin]
+
 /-- Under non-degenerate torsion, `torsionDerivedThree J` has dimension $3$ or $4$. -/
 theorem finrank_torsionDerivedThree_eq_three_or_four {J : AlmostComplexStructure L}
     (hJ : HasNondegenerateTorsion J) :
@@ -429,22 +458,27 @@ variable {L : Type*} [LieRing L] [LieAlgebra ℝ L]
 `nijenhuis J x ⁅x, J x⁆ = x`. -/
 def IsDistinguishedVector (J : AlmostComplexStructure L) (x : L) : Prop :=
   x ∈ torsionSubmodule J ∧ x ≠ 0 ∧ nijenhuis J x ⁅x, J x⁆ = x
+
 /-- Definitional unfolding of `LieAlgebra.IsDistinguishedVector`. -/
 theorem isDistinguishedVector_def (J : AlmostComplexStructure L) (x : L) :
     IsDistinguishedVector J x =
       (x ∈ torsionSubmodule J ∧ x ≠ 0 ∧ nijenhuis J x ⁅x, J x⁆ = x) := rfl
+
 /-- Equivalence unfolding of `LieAlgebra.IsDistinguishedVector`. -/
 theorem isDistinguishedVector_iff {J : AlmostComplexStructure L} {x : L} :
     IsDistinguishedVector J x ↔
       x ∈ torsionSubmodule J ∧ x ≠ 0 ∧ nijenhuis J x ⁅x, J x⁆ = x := Iff.rfl
+
 /-- Negating `x` preserves the bracket `⁅x, J x⁆`. -/
 theorem lie_neg_apply_neg (J : AlmostComplexStructure L) (x : L) :
     ⁅-x, J (-x)⁆ = ⁅x, J x⁆ := by simp [map_neg]
+
 /-- The negative of a distinguished vector is again distinguished. -/
 theorem IsDistinguishedVector.neg {J : AlmostComplexStructure L} {x : L}
     (hx : IsDistinguishedVector J x) : IsDistinguishedVector J (-x) :=
   ⟨(torsionSubmodule J).neg_mem hx.1, neg_ne_zero.mpr hx.2.1, by
     rw [lie_neg_apply_neg, map_neg, LinearMap.neg_apply, hx.2.2]⟩
+
 /-- Any distinguished vector on a $4$-dimensional real Lie algebra witnesses non-degenerate
 torsion. -/
 theorem IsDistinguishedVector.hasNondegenerateTorsion {J : AlmostComplexStructure L}
@@ -536,22 +570,27 @@ noncomputable def adaptedBasis {J : AlmostComplexStructure L}
   let _ : FiniteDimensional ℝ L := Module.finite_of_finrank_pos (by omega)
   basisOfLinearIndependentOfCardEqFinrank
     (linearIndependent_adaptedFrame (hx.hasNondegenerateTorsion hdim) hx.1 hx.2.1) (by simp [hdim])
+
 /-- Definitional evaluation of `LieAlgebra.adaptedBasis`. -/
 theorem adaptedBasis_apply {J : AlmostComplexStructure L} (hdim : Module.finrank ℝ L = 4)
     {x : L} (hx : IsDistinguishedVector J x) (i : Fin 4) :
     adaptedBasis hdim hx i = ![x, J x, ⁅x, J x⁆, J ⁅x, J x⁆] i := by simp [adaptedBasis]
+
 /-- The zeroth adapted basis vector is the distinguished vector `x`. -/
 @[simp, grind =] theorem adaptedBasis_zero {J : AlmostComplexStructure L}
     (hdim : Module.finrank ℝ L = 4) {x : L} (hx : IsDistinguishedVector J x) :
     adaptedBasis hdim hx 0 = x := by simp [adaptedBasis_apply]
+
 /-- The first adapted basis vector is `J x`. -/
 @[simp, grind =] theorem adaptedBasis_one {J : AlmostComplexStructure L}
     (hdim : Module.finrank ℝ L = 4) {x : L} (hx : IsDistinguishedVector J x) :
     adaptedBasis hdim hx 1 = J x := by simp [adaptedBasis_apply]
+
 /-- The second adapted basis vector is `⁅x, J x⁆`. -/
 @[simp, grind =] theorem adaptedBasis_two {J : AlmostComplexStructure L}
     (hdim : Module.finrank ℝ L = 4) {x : L} (hx : IsDistinguishedVector J x) :
     adaptedBasis hdim hx 2 = ⁅x, J x⁆ := by simp [adaptedBasis_apply]
+
 /-- The third adapted basis vector is `J ⁅x, J x⁆`. -/
 @[simp, grind =] theorem adaptedBasis_three {J : AlmostComplexStructure L}
     (hdim : Module.finrank ℝ L = 4) {x : L} (hx : IsDistinguishedVector J x) :
@@ -566,6 +605,7 @@ theorem map_nijenhuis (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : AlmostComplexStru
     {J₂ : AlmostComplexStructure L₂} (hφ : ∀ x, φ (J₁ x) = J₂ (φ x)) (x y : L₁) :
     φ (nijenhuis J₁ x y) = nijenhuis J₂ (φ x) (φ y) := by
   rw [nijenhuis_apply, nijenhuis_apply]; simp only [map_sub, LieEquiv.map_lie, hφ]
+
 /-- Intertwining Lie algebra isomorphisms map `torsionSubmodule J₁` onto `torsionSubmodule J₂`. -/
 theorem map_torsionSubmodule (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : AlmostComplexStructure L₁}
     {J₂ : AlmostComplexStructure L₂} (hφ : ∀ x, φ (J₁ x) = J₂ (φ x)) :
@@ -577,12 +617,14 @@ theorem map_torsionSubmodule (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : AlmostComp
       ⟨nijenhuis J₁ (φ.symm u) (φ.symm v), nijenhuis_mem_torsionSubmodule J₁ _ _, by
         change φ (nijenhuis J₁ (φ.symm u) (φ.symm v)) = nijenhuis J₂ u v
         rw [map_nijenhuis φ hφ, φ.apply_symm_apply, φ.apply_symm_apply]⟩)
+
 /-- Membership in `torsionSubmodule` is preserved and reflected by intertwining Lie isomorphisms. -/
 theorem mem_torsionSubmodule_map_iff (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : AlmostComplexStructure L₁}
     {J₂ : AlmostComplexStructure L₂} (hφ : ∀ x, φ (J₁ x) = J₂ (φ x)) (x : L₁) :
     φ x ∈ torsionSubmodule J₂ ↔ x ∈ torsionSubmodule J₁ := by
   rw [← map_torsionSubmodule φ hφ, Submodule.mem_map]
   exact ⟨fun ⟨y, hy, hxy⟩ ↦ φ.injective hxy ▸ hy, fun hx ↦ ⟨x, hx, rfl⟩⟩
+
 /-- Non-degeneracy of the torsion is invariant under intertwining Lie algebra isomorphisms. -/
 theorem hasNondegenerateTorsion_congr (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : AlmostComplexStructure L₁}
     {J₂ : AlmostComplexStructure L₂} (hφ : ∀ x, φ (J₁ x) = J₂ (φ x)) :
@@ -615,12 +657,14 @@ private lemma map_span_lie (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {P₁ Q₁ : Submodu
       φ.symm v, (hQ _).mp (by simpa using hv), rfl⟩, by
         change φ ⁅φ.symm u, φ.symm v⁆ = ⁅u, v⁆
         rw [LieEquiv.map_lie, φ.apply_symm_apply, φ.apply_symm_apply]⟩
+
 /-- Intertwining Lie algebra isomorphisms map `torsionDerivedTwo J₁` onto `torsionDerivedTwo J₂`. -/
 theorem map_torsionDerivedTwo (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : AlmostComplexStructure L₁}
     {J₂ : AlmostComplexStructure L₂} (hφ : ∀ x, φ (J₁ x) = J₂ (φ x)) :
     (torsionDerivedTwo J₁).map φ.toLinearEquiv.toLinearMap = torsionDerivedTwo J₂ := by
   rw [torsionDerivedTwo_def, torsionDerivedTwo_def, Submodule.map_sup, map_torsionSubmodule φ hφ,
     map_span_lie φ (mem_torsionSubmodule_map_iff φ hφ) (mem_torsionSubmodule_map_iff φ hφ)]
+
 /-- Intertwining Lie isomorphisms map `torsionDerivedThree J₁` onto `torsionDerivedThree J₂`. -/
 theorem map_torsionDerivedThree (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : AlmostComplexStructure L₁}
     {J₂ : AlmostComplexStructure L₂} (hφ : ∀ x, φ (J₁ x) = J₂ (φ x)) :
@@ -630,6 +674,7 @@ theorem map_torsionDerivedThree (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : AlmostC
     exact ⟨fun ⟨y, hy, hxy⟩ ↦ φ.injective hxy ▸ hy, fun hx ↦ ⟨x, hx, rfl⟩⟩
   rw [torsionDerivedThree_def, torsionDerivedThree_def, Submodule.map_sup,
     map_torsionDerivedTwo φ hφ, map_span_lie φ (mem_torsionSubmodule_map_iff φ hφ) hmem2]
+
 /-- Fundamentality of the torsion submodule is invariant under intertwining Lie isomorphisms. -/
 theorem isFundamentalTorsion_congr (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : AlmostComplexStructure L₁}
     {J₂ : AlmostComplexStructure L₂} (hφ : ∀ x, φ (J₁ x) = J₂ (φ x)) :
@@ -639,6 +684,7 @@ theorem isFundamentalTorsion_congr (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : Almo
     fun h ↦ Submodule.eq_top_iff'.mpr fun x ↦
       let ⟨y, hy, hyx⟩ := Submodule.mem_map.mp (h ▸ Submodule.mem_top (x := φ x))
       φ.injective hyx ▸ hy⟩
+
 /-- Distinguished vectors are preserved and reflected by intertwining Lie algebra isomorphisms. -/
 theorem isDistinguishedVector_congr (φ : L₁ ≃ₗ⁅ℝ⁆ L₂) {J₁ : AlmostComplexStructure L₁}
     {J₂ : AlmostComplexStructure L₂} (hφ : ∀ x, φ (J₁ x) = J₂ (φ x)) (x : L₁) :
@@ -792,6 +838,7 @@ theorem isCompl_derivedSeries_one_center_of_not_isSolvable
   have : FiniteDimensional K L := Module.finite_of_finrank_pos (by omega)
   have _ := (hasCentralRadical_and_finrank_center_of_not_isSolvable hdim hns).1
   exact (TauCeti.isCompl_center_derivedSeries K L).symm
+
 /-- **Non-solvable $4$-dimensional Lie algebras have $3$-dimensional derived ideal**. -/
 theorem finrank_derivedSeries_one_eq_three_of_not_isSolvable
     (hdim : Module.finrank K L = 4) (hns : ¬ IsSolvable L) :
@@ -802,6 +849,7 @@ theorem finrank_derivedSeries_one_eq_three_of_not_isSolvable
     (isCompl_derivedSeries_one_center_of_not_isSolvable hdim hns))).trans hdim
   change Module.finrank K (derivedSeries K L 1) + Module.finrank K (center K L) = 4 at hsum
   omega
+
 /-- **No $4$-dimensional Lie algebra over a field of characteristic zero is perfect**. -/
 theorem finrank_derivedSeries_one_le_three (hdim : Module.finrank K L = 4) :
     Module.finrank K (derivedSeries K L 1) ≤ 3 := by
@@ -896,18 +944,30 @@ def Fin4Model (_ : Fin 3) : Type := Fin 4 → ℝ
 namespace Fin4Model
 variable {k : Fin 3}
 instance : AddCommGroup (Fin4Model k) := inferInstanceAs (AddCommGroup (Fin 4 → ℝ))
+
 instance : Module ℝ (Fin4Model k) := inferInstanceAs (Module ℝ (Fin 4 → ℝ))
+
 /-- Coordinate constructor for `Fin4Model k`. -/
 def vec (a b c d : ℝ) : Fin4Model k := ![a, b, c, d]
+
 private lemma vec0 (a b c d : ℝ) : (vec a b c d : Fin4Model k) 0 = a := rfl
+
 private lemma vec1 (a b c d : ℝ) : (vec a b c d : Fin4Model k) 1 = b := rfl
+
 private lemma vec2 (a b c d : ℝ) : (vec a b c d : Fin4Model k) 2 = c := rfl
+
 private lemma vec3 (a b c d : ℝ) : (vec a b c d : Fin4Model k) 3 = d := rfl
+
 private lemma add_app (x y : Fin4Model k) (i : Fin 4) : (x + y) i = x i + y i := rfl
+
 private lemma sub_app (x y : Fin4Model k) (i : Fin 4) : (x - y) i = x i - y i := rfl
+
 private lemma neg_app (x : Fin4Model k) (i : Fin 4) : (-x) i = -x i := rfl
+
 private lemma smul_app (r : ℝ) (x : Fin4Model k) (i : Fin 4) : (r • x) i = r * x i := rfl
+
 private lemma zero_app (i : Fin 4) : (0 : Fin4Model k) i = 0 := rfl
+
 /-- Standard almost complex structure on `Fin4Model k` pairing `(0, 1)` and `(2, 3)`. -/
 def J (k : Fin 3) : AlmostComplexStructure (Fin4Model k) where
   toLinearMap :=
@@ -920,7 +980,9 @@ def J (k : Fin 3) : AlmostComplexStructure (Fin4Model k) where
     let w : Fin4Model k := vec (-v 1) (v 0) (-v 3) (v 2)
     change (vec (-w 1) (w 0) (-w 3) (w 2) : Fin4Model k) i = (-v) i
     fin_cases i <;> simp [w, neg_app, vec0, vec1, vec2, vec3]
+
 private lemma J_app (x : Fin4Model k) : J k x = vec (-x 1) (x 0) (-x 3) (x 2) := rfl
+
 /-- `Fin4Model k` has dimension $4$. -/
 theorem finrank_eq_four : Module.finrank ℝ (Fin4Model k) = 4 := Module.finrank_fin_fun ℝ
 end Fin4Model
@@ -931,9 +993,11 @@ attribute [local simp] Fin4Model.vec0 Fin4Model.vec1 Fin4Model.vec2 Fin4Model.ve
 
 /-- Fundamental solvable $4$-dimensional model Lie algebra $\mathbb{R} \ltimes \mathbb{R}^3$. -/
 abbrev ModelFundamental : Type := Fin4Model 0
+
 /-- Non-fundamental non-solvable $4$-dimensional model Lie algebra
 $\mathfrak{sl}_2(\mathbb{R}) \oplus \mathbb{R}$. -/
 abbrev ModelNonFundamental : Type := Fin4Model 1
+
 /-- Abelian $4$-dimensional model Lie algebra on `Fin 4 → ℝ` with zero bracket. -/
 abbrev ModelAbelian : Type := Fin4Model 2
 
@@ -942,26 +1006,33 @@ open Fin4Model
 instance : Bracket ModelFundamental ModelFundamental where
   bracket x y := vec 0 (x 0 * y 3 - y 0 * x 3)
     (x 0 * (y 1 - y 3) - y 0 * (x 1 - x 3)) (x 0 * y 2 - y 0 * x 2)
+
 instance : LieRing ModelFundamental where
   add_lie _ _ _ := funext fun i ↦ by fin_cases i <;> simp [Bracket.bracket] <;> ring
   lie_add _ _ _ := funext fun i ↦ by fin_cases i <;> simp [Bracket.bracket] <;> ring
   lie_self _ := funext fun i ↦ by fin_cases i <;> simp [Bracket.bracket]
   leibniz_lie _ _ _ := funext fun i ↦ by fin_cases i <;> simp [Bracket.bracket] <;> ring
+
 instance : LieAlgebra ℝ ModelFundamental where
   lie_smul _ _ _ := funext fun i ↦ by fin_cases i <;> simp [Bracket.bracket] <;> ring
+
 /-- Standard almost complex structure on `ModelFundamental`. -/
 abbrev J : AlmostComplexStructure ModelFundamental := Fin4Model.J 0
+
 /-- Distinguished basis vector `e₀ = (1, 0, 0, 0)` of `ModelFundamental`. -/
 def e0 : ModelFundamental := vec 1 0 0 0
+
 /-- `e0` is a distinguished vector for `(ModelFundamental, J)`. -/
 theorem isDistinguishedVector_e0 : IsDistinguishedVector J e0 := by
   have hNe0 : nijenhuis J e0 ⁅e0, J e0⁆ = e0 := by
     rw [nijenhuis_apply]; exact funext fun i ↦ by fin_cases i <;> simp [e0, Bracket.bracket]
   refine ⟨hNe0 ▸ nijenhuis_mem_torsionSubmodule J e0 ⁅e0, J e0⁆, fun h0 ↦ ?_, hNe0⟩
   have h := congrFun h0 0; simp [e0] at h
+
 /-- `ModelFundamental.J` has non-degenerate torsion. -/
 theorem hasNondegenerateTorsion_J : HasNondegenerateTorsion J :=
   isDistinguishedVector_e0.hasNondegenerateTorsion finrank_eq_four
+
 /-- `ModelFundamental.J` has fundamental torsion. -/
 theorem isFundamentalTorsion_J : IsFundamentalTorsion J := by
   rw [isFundamentalTorsion_iff, eq_top_iff]
@@ -988,17 +1059,22 @@ namespace ModelNonFundamental
 open Fin4Model
 instance : Bracket ModelNonFundamental ModelNonFundamental where
   bracket x y := vec (-(x 1 * y 2 - x 2 * y 1)) (x 2 * y 0 - x 0 * y 2) (x 0 * y 1 - x 1 * y 0) 0
+
 instance : LieRing ModelNonFundamental where
   add_lie _ _ _ := funext fun i ↦ by fin_cases i <;> simp [Bracket.bracket] <;> ring
   lie_add _ _ _ := funext fun i ↦ by fin_cases i <;> simp [Bracket.bracket] <;> ring
   lie_self _ := funext fun i ↦ by fin_cases i <;> simp [Bracket.bracket] <;> ring
   leibniz_lie _ _ _ := funext fun i ↦ by fin_cases i <;> simp [Bracket.bracket] <;> ring
+
 instance : LieAlgebra ℝ ModelNonFundamental where
   lie_smul _ _ _ := funext fun i ↦ by fin_cases i <;> simp [Bracket.bracket] <;> ring
+
 /-- Standard almost complex structure on `ModelNonFundamental`. -/
 abbrev J : AlmostComplexStructure ModelNonFundamental := Fin4Model.J 1
+
 /-- Distinguished vector `x₀ = (1/2, 1/2, 0, 0)` of `(ModelNonFundamental, J)`. -/
 noncomputable def x0 : ModelNonFundamental := vec (1 / 2) (1 / 2) 0 0
+
 /-- `x0` is a distinguished vector for `(ModelNonFundamental, J)`. -/
 theorem isDistinguishedVector_x0 : IsDistinguishedVector J x0 := by
   have hNx0 : nijenhuis J x0 ⁅x0, J x0⁆ = x0 := by
@@ -1006,9 +1082,11 @@ theorem isDistinguishedVector_x0 : IsDistinguishedVector J x0 := by
       fin_cases i <;> simp [x0, Bracket.bracket] <;> ring
   refine ⟨hNx0 ▸ nijenhuis_mem_torsionSubmodule J x0 ⁅x0, J x0⁆, fun h0 ↦ ?_, hNx0⟩
   have h := congrFun h0 0; simp [x0] at h
+
 /-- `ModelNonFundamental.J` has non-degenerate torsion. -/
 theorem hasNondegenerateTorsion_J : HasNondegenerateTorsion J :=
   isDistinguishedVector_x0.hasNondegenerateTorsion finrank_eq_four
+
 /-- `ModelNonFundamental.J` is non-fundamental (its `torsionDerivedTwo` is `sl₂(ℝ)`). -/
 theorem not_isFundamentalTorsion_J : ¬ IsFundamentalTorsion J := fun hfund ↦ by
   let H : Submodule ℝ ModelNonFundamental :=
@@ -1034,15 +1112,19 @@ end ModelNonFundamental
 
 namespace ModelAbelian
 instance : Bracket ModelAbelian ModelAbelian := ⟨fun _ _ ↦ 0⟩
+
 instance : LieRing ModelAbelian where
   add_lie _ _ _ := by simp [Bracket.bracket]
   lie_add _ _ _ := by simp [Bracket.bracket]
   lie_self _ := rfl
   leibniz_lie _ _ _ := by simp [Bracket.bracket]
+
 instance : LieAlgebra ℝ ModelAbelian where
   lie_smul _ _ _ := by simp [Bracket.bracket]
+
 /-- Standard almost complex structure on `ModelAbelian`. -/
 abbrev J : AlmostComplexStructure ModelAbelian := Fin4Model.J 2
+
 /-- `ModelAbelian.J` fails `HasNondegenerateTorsion` because its Nijenhuis torsion vanishes. -/
 theorem not_hasNondegenerateTorsion_J : ¬ HasNondegenerateTorsion J := fun hJ ↦
   hJ.2.1 (LinearMap.ext fun x ↦ LinearMap.ext fun y ↦ by

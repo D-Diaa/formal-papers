@@ -801,6 +801,7 @@ abbrev ofHom {X Y : Type u} [AddGroup X] [GroupWithAction X] [IsReducedGroupWith
 
 /-- Coercion of the identity morphism in `ReducedGrpWithActionCat` to a function. -/
 lemma coe_id {X : ReducedGrpWithActionCat.{u}} : (𝟙 X : X → X) = id := rfl
+
 /-- Coercion of a composite morphism in `ReducedGrpWithActionCat` to function composition. -/
 lemma coe_comp {X Y Z : ReducedGrpWithActionCat.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} :
     (f ≫ g : X → Z) = g ∘ f := rfl
@@ -814,14 +815,19 @@ lemma hom_ext {X Y : ReducedGrpWithActionCat.{u}} {f g : X ⟶ Y} (h : f.hom = g
 
 @[simp] lemma hom_id {X : ReducedGrpWithActionCat.{u}} :
     (𝟙 X : X ⟶ X).hom = GroupWithActionHom.id X := rfl
+
 @[simp] lemma hom_comp {X Y Z : ReducedGrpWithActionCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 @[simp] lemma hom_ofHom {X Y : Type u} [AddGroup X] [GroupWithAction X] [IsReducedGroupWithAction X]
     [AddGroup Y] [GroupWithAction Y] [IsReducedGroupWithAction Y]
     (f : GroupWithActionHom X Y) : (ofHom f).hom = f := rfl
+
 @[simp] lemma ofHom_hom {X Y : ReducedGrpWithActionCat.{u}} (f : X ⟶ Y) : ofHom f.hom = f := rfl
+
 @[simp] lemma ofHom_id {X : Type u} [AddGroup X] [GroupWithAction X] [IsReducedGroupWithAction X] :
     ofHom (GroupWithActionHom.id X) = 𝟙 (of X) := rfl
+
 @[simp] lemma ofHom_comp {X Y Z : Type u} [AddGroup X] [GroupWithAction X]
     [IsReducedGroupWithAction X] [AddGroup Y] [GroupWithAction Y] [IsReducedGroupWithAction Y]
     [AddGroup Z] [GroupWithAction Z] [IsReducedGroupWithAction Z]
@@ -843,6 +849,7 @@ instance instInhabited : Inhabited ReducedGrpWithActionCat.{u} := ⟨of PUnit⟩
 
 @[simp] lemma forgetToGrpWithActionCat_obj (X : ReducedGrpWithActionCat.{u}) :
     forgetToGrpWithActionCat.obj X = GrpWithActionCat.of X := rfl
+
 @[simp] lemma forgetToGrpWithActionCat_map {X Y : ReducedGrpWithActionCat.{u}} (f : X ⟶ Y) :
     forgetToGrpWithActionCat.map f = GrpWithActionCat.ofHom f.hom := rfl
 
@@ -868,6 +875,7 @@ instance instHasZeroMorphisms : HasZeroMorphisms ReducedGrpWithActionCat.{u} whe
   comp_zero _ _ := ext fun _ ↦ rfl
 
 @[simp] lemma hom_zero (X Y : ReducedGrpWithActionCat.{u}) : (0 : X ⟶ Y).hom = 0 := rfl
+
 @[simp] lemma zero_apply (X Y : ReducedGrpWithActionCat.{u}) (x : X) : (0 : X ⟶ Y) x = 0 := rfl
 
 /-- `forgetToGrpWithActionCat` preserves zero morphisms. -/
@@ -1089,10 +1097,15 @@ instance instAddCommGroup : AddCommGroup SignZMod3x2 where
   zsmul_neg' n a := ext (SubNegMonoid.zsmul_neg' n a.fst) (SubNegMonoid.zsmul_neg' n a.snd)
 
 @[simp, grind =] lemma zero_fst : (0 : SignZMod3x2).fst = 0 := rfl
+
 @[simp, grind =] lemma zero_snd : (0 : SignZMod3x2).snd = 0 := rfl
+
 @[simp, grind =] lemma add_fst (x y : SignZMod3x2) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] lemma add_snd (x y : SignZMod3x2) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] lemma neg_fst (x : SignZMod3x2) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] lemma neg_snd (x : SignZMod3x2) : (-x).snd = -x.snd := rfl
 
 /-- `Nontrivial` instance on `SignZMod3x2`. -/
@@ -1263,13 +1276,21 @@ instance instAddCommGroup : AddCommGroup CycleSignZMod3x2x2 where
     (SubNegMonoid.zsmul_neg' n a.snd) (SubNegMonoid.zsmul_neg' n a.thd)
 
 @[simp, grind =] lemma zero_fst : (0 : CycleSignZMod3x2x2).fst = 0 := rfl
+
 @[simp, grind =] lemma zero_snd : (0 : CycleSignZMod3x2x2).snd = 0 := rfl
+
 @[simp, grind =] lemma zero_thd : (0 : CycleSignZMod3x2x2).thd = 0 := rfl
+
 @[simp, grind =] lemma add_fst (x y : CycleSignZMod3x2x2) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] lemma add_snd (x y : CycleSignZMod3x2x2) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] lemma add_thd (x y : CycleSignZMod3x2x2) : (x + y).thd = x.thd + y.thd := rfl
+
 @[simp, grind =] lemma neg_fst (x : CycleSignZMod3x2x2) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] lemma neg_snd (x : CycleSignZMod3x2x2) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] lemma neg_thd (x : CycleSignZMod3x2x2) : (-x).thd = -x.thd := rfl
 
 /-- `Nontrivial` instance on `CycleSignZMod3x2x2`. -/

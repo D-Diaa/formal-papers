@@ -32,6 +32,7 @@ namespace Real
 open FirstOrder Language Structure
 
 private noncomputable abbrev L_anStar := realExpansion anStarFamily
+
 private noncomputable abbrev L_expLog := realExpansion anStarExpLogFamily
 
 /-! ### 0. Convex Valuation, Finite Product, and Embedding Utilities -/

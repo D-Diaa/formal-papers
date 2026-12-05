@@ -122,13 +122,18 @@ def aPart {X Y : C} (f : X ⟶ Y) : F.toA (F.midObj f) ⟶ F.toA Y := (F.homEqui
 
 theorem iLift_def {Z Y : C} (a : F.toA Z ⟶ F.toA Y) :
     F.iLift a = eqToHom (F.i_obj_toA Z).symm ≫ i.map a ≫ eqToHom (F.i_obj_toA Y) := rfl
+
 theorem jLift_def {X Z : C} (b : F.toB X ⟶ F.toB Z) :
     F.jLift b = eqToHom (F.j_obj_toB X).symm ≫ j.map b ≫ eqToHom (F.j_obj_toB Z) := rfl
+
 @[simp] theorem iLift_id (Z : C) : F.iLift (𝟙 (F.toA Z)) = 𝟙 Z := by simp [iLift_def]
+
 @[simp] theorem jLift_id (X : C) : F.jLift (𝟙 (F.toB X)) = 𝟙 X := by simp [jLift_def]
+
 @[simp, reassoc]
 theorem iLift_comp {X Y Z : C} (a₁ : F.toA X ⟶ F.toA Y) (a₂ : F.toA Y ⟶ F.toA Z) :
     F.iLift (a₁ ≫ a₂) = F.iLift a₁ ≫ F.iLift a₂ := by simp [iLift_def]
+
 @[simp, reassoc]
 theorem jLift_comp {X Y Z : C} (b₁ : F.toB X ⟶ F.toB Y) (b₂ : F.toB Y ⟶ F.toB Z) :
     F.jLift (b₁ ≫ b₂) = F.jLift b₁ ≫ F.jLift b₂ := by simp [jLift_def]
@@ -147,16 +152,20 @@ theorem homEquiv_jLift_comp_iLift {X Z Y : C}
     (b : F.toB X ⟶ F.toB Z) (a : F.toA Z ⟶ F.toA Y) :
     F.homEquiv X Y (F.jLift b ≫ F.iLift a) = ⟨Z, (b, a)⟩ := by
   rw [← F.homEquiv_symm_apply ⟨Z, (b, a)⟩, (F.homEquiv X Y).apply_symm_apply]
+
 @[simp]
 theorem homEquiv_iLift {Z Y : C} (a : F.toA Z ⟶ F.toA Y) :
     F.homEquiv Z Y (F.iLift a) = ⟨Z, (𝟙 (F.toB Z), a)⟩ := by
   simpa using F.homEquiv_jLift_comp_iLift (𝟙 (F.toB Z)) a
+
 @[simp]
 theorem homEquiv_jLift {X Z : C} (b : F.toB X ⟶ F.toB Z) :
     F.homEquiv X Z (F.jLift b) = ⟨Z, (b, 𝟙 (F.toA Z))⟩ := by
   simpa using F.homEquiv_jLift_comp_iLift b (𝟙 (F.toA Z))
+
 @[simp] theorem midObj_iLift {Z Y : C} (a : F.toA Z ⟶ F.toA Y) : F.midObj (F.iLift a) = Z := by
   simp [midObj]
+
 @[simp] theorem midObj_jLift {X Z : C} (b : F.toB X ⟶ F.toB Z) : F.midObj (F.jLift b) = Z := by
   simp [midObj]
 
@@ -303,6 +312,7 @@ section Restriction
 @[simp] theorem restrictLeft_obj (k : Type w) [CommRing k]
     {A : Type uA} [Category.{vA} A] {C : Type uC} [Category.{vC} C] (i : A ⥤ C)
     (F : CMod.{r} C k) : (restrictLeft.{r} k i).obj F = i ⋙ F := rfl
+
 @[simp] theorem restrictLeft_map (k : Type w) [CommRing k]
     {A : Type uA} [Category.{vA} A] {C : Type uC} [Category.{vC} C] (i : A ⥤ C)
     {F₁ F₂ : CMod.{r} C k} (α : F₁ ⟶ F₂) :

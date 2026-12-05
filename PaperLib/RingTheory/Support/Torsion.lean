@@ -52,6 +52,7 @@ section CommSemiring
 variable {R : Type*} [CommSemiring R]
 
 theorem minimalPrimeSpectrum_def : minimalPrimeSpectrum R = {p | p.asIdeal ∈ minimalPrimes R} := rfl
+
 @[simp, grind =] theorem mem_minimalPrimeSpectrum_iff {p : PrimeSpectrum R} :
     p ∈ minimalPrimeSpectrum R ↔ p.asIdeal ∈ minimalPrimes R := Iff.rfl
 
@@ -59,6 +60,7 @@ theorem minimalPrimeSpectrum_def : minimalPrimeSpectrum R = {p | p.asIdeal ∈ m
 theorem image_asIdeal_minimalPrimeSpectrum :
     PrimeSpectrum.asIdeal '' minimalPrimeSpectrum R = minimalPrimes R :=
   Set.ext fun _ ↦ ⟨fun ⟨_, hp, h⟩ ↦ h ▸ hp, fun hI ↦ ⟨⟨_, hI.1.1⟩, hI, rfl⟩⟩
+
 /-- Points of `minimalPrimeSpectrum R` are precisely the minimal elements of `PrimeSpectrum R`. -/
 theorem minimalPrimeSpectrum_eq_setOf_isMin :
     minimalPrimeSpectrum R = {p : PrimeSpectrum R | IsMin p} := by
@@ -66,6 +68,7 @@ theorem minimalPrimeSpectrum_eq_setOf_isMin :
     Set.mem_ofPred_eq, IsMin]
   exact ⟨fun hp q hqp ↦ hp.2 q.isPrime hqp,
     fun hp ↦ ⟨p.isPrime, fun q hq hqp ↦ hp (b := ⟨q, hq⟩) hqp⟩⟩
+
 /-- The minimal prime spectrum of any commutative semiring carries a $T_1$ subspace topology. -/
 instance instT1SpaceMinimalPrimeSpectrum : T1Space (minimalPrimeSpectrum R) := by
   rw [t1Space_iff_specializes_imp_eq]; intro p q hpq
@@ -73,6 +76,7 @@ instance instT1SpaceMinimalPrimeSpectrum : T1Space (minimalPrimeSpectrum R) := b
     (PrimeSpectrum.le_iff_specializes p.1 q.1).mpr (hpq.map continuous_subtype_val)
   exact Subtype.ext (le_antisymm hle
     (((Set.ext_iff.mp minimalPrimeSpectrum_eq_setOf_isMin q.1).mp q.2) hle))
+
 /-- The zero locus of a positive ideal power $I^n$ ($n \neq 0$) equals $\mathcal{V}(I)$. -/
 theorem zeroLocus_ideal_pow_eq (I : Ideal R) {n : ℕ} (hn : n ≠ 0) :
     zeroLocus ((I ^ n : Ideal R) : Set R) = zeroLocus (I : Set R) := zeroLocus_pow I hn
@@ -82,10 +86,12 @@ variable (R) in
 /-- Over a Noetherian commutative semiring, `minimalPrimeSpectrum R` is finite. -/
 theorem finite_minimalPrimeSpectrum : (minimalPrimeSpectrum R).Finite :=
   (minimalPrimes.finite_of_isNoetherianRing R).preimage fun _ _ _ _ h ↦ PrimeSpectrum.ext h
+
 /-- Over a Noetherian commutative semiring, the minimal prime spectrum is discrete. -/
 instance instDiscreteTopologyMinimalPrimeSpectrum : DiscreteTopology (minimalPrimeSpectrum R) :=
   have : Finite (minimalPrimeSpectrum R) := (finite_minimalPrimeSpectrum R).to_subtype
   inferInstance
+
 /-- If $\mathrm{Min}(R) \subseteq \mathcal{V}(K) \cup \mathcal{V}(L)$ for Noetherian $R$,
 then $K^n L^n = 0$ for some $n \ge 1$. -/
 theorem exists_pos_pow_mul_pow_eq_bot_of_minimalPrimeSpectrum_subset {K L : Ideal R}
@@ -134,6 +140,7 @@ variable {R M N P : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 
 theorem associatedPrimeSpectrum_def :
     associatedPrimeSpectrum R M = {p | p.asIdeal ∈ associatedPrimes R M} := rfl
+
 @[simp, grind =] theorem mem_associatedPrimeSpectrum_iff {p : PrimeSpectrum R} :
     p ∈ associatedPrimeSpectrum R M ↔ p.asIdeal ∈ associatedPrimes R M := Iff.rfl
 
@@ -141,9 +148,11 @@ theorem associatedPrimeSpectrum_def :
 theorem image_asIdeal_associatedPrimeSpectrum :
     PrimeSpectrum.asIdeal '' associatedPrimeSpectrum R M = associatedPrimes R M :=
   Set.ext fun _ ↦ ⟨fun ⟨_, hp, h⟩ ↦ h ▸ hp, fun hI ↦ ⟨⟨_, hI.isPrime⟩, hI, rfl⟩⟩
+
 /-- A subsingleton module has empty associated prime spectrum. -/
 theorem associatedPrimeSpectrum_eq_empty_of_subsingleton [Subsingleton M] :
     associatedPrimeSpectrum R M = ∅ := by ext; simp [associatedPrimes.eq_empty_of_subsingleton]
+
 variable (R M) in
 /-- Over a Noetherian ring, `associatedPrimeSpectrum R M = ∅ ↔ Subsingleton M`. -/
 theorem associatedPrimeSpectrum_eq_empty_iff [IsNoetherianRing R] :
@@ -152,15 +161,18 @@ theorem associatedPrimeSpectrum_eq_empty_iff [IsNoetherianRing R] :
   have : Nontrivial M := not_subsingleton_iff_nontrivial.mp hns
   obtain ⟨p, hp⟩ := associatedPrimes.nonempty R M
   exact Set.notMem_empty (⟨p, hp.isPrime⟩ : PrimeSpectrum R) (h ▸ hp)
+
 /-- An injective linear map induces an inclusion of associated prime spectra. -/
 theorem associatedPrimeSpectrum_subset_of_injective {f : M →ₗ[R] N} (hf : Function.Injective f) :
     associatedPrimeSpectrum R M ⊆ associatedPrimeSpectrum R N :=
   fun _ hp ↦ associatedPrimes.subset_of_injective hf hp
+
 /-- Exactness bound: $\mathrm{Ass}_R(N) \subseteq \mathrm{Ass}_R(M) \cup \mathrm{Ass}_R(P)$. -/
 theorem associatedPrimeSpectrum_subset_union_of_exact {f : M →ₗ[R] N} {g : N →ₗ[R] P}
     (hf : Function.Injective f) (hfg : Function.Exact f g) :
     associatedPrimeSpectrum R N ⊆ associatedPrimeSpectrum R M ∪ associatedPrimeSpectrum R P :=
   fun _ hp ↦ associatedPrimes.subset_union_of_exact hf hfg hp
+
 /-- Linear equivalences preserve `Module.associatedPrimeSpectrum`. -/
 theorem _root_.LinearEquiv.associatedPrimeSpectrum_eq (e : M ≃ₗ[R] N) :
     associatedPrimeSpectrum R M = associatedPrimeSpectrum R N := by
@@ -194,12 +206,14 @@ theorem support_subset_iff_associatedPrimeSpectrum_subset {W : Set (PrimeSpectru
     Module.support R M ⊆ W ↔ associatedPrimeSpectrum R M ⊆ W := by
   rw [support_eq_specializationClosure_associatedPrimes]
   exact PaperLib.TopologicalSpace.StableUnderSpecialization.specializationClosure_subset_iff hW
+
 /-- Over Noetherian $R$ with finite $M$, `Ass (M →ₗ[R] N) = Ass N ∩ Supp M`. -/
 theorem associatedPrimeSpectrum_linearMap [Module.Finite R M] :
     associatedPrimeSpectrum R (M →ₗ[R] N) = associatedPrimeSpectrum R N ∩ Module.support R M := by
   ext p; simp only [mem_associatedPrimeSpectrum_iff, associatedPrimes_linearMap, Set.mem_inter_iff,
     Set.mem_image]
   exact and_congr_right fun _ ↦ ⟨fun ⟨_, hq, h⟩ ↦ PrimeSpectrum.ext h ▸ hq, fun hp ↦ ⟨p, hp, rfl⟩⟩
+
 /-- For Noetherian $R$ and finite $M$, `Subsingleton (M →ₗ[R] N) ↔ Disjoint Supp Ass`. -/
 theorem subsingleton_linearMap_iff_disjoint_support_associatedPrimeSpectrum [Module.Finite R M] :
     Subsingleton (M →ₗ[R] N) ↔ Disjoint (Module.support R M) (associatedPrimeSpectrum R N) := by
@@ -238,6 +252,7 @@ def supportTorsion (W : Set (PrimeSpectrum R)) (M : Type*) [AddCommGroup M] [Mod
 /-- A module $M$ is $W$-support-torsion if $\Gamma_W(M) = \top$. -/
 def IsSupportTorsion (W : Set (PrimeSpectrum R)) (M : Type*) [AddCommGroup M] [Module R M] :
     Prop := supportTorsion W M = ⊤
+
 /-- A module $M$ is $W$-support-torsionfree if $\Gamma_W(M) = \bot$. -/
 def IsSupportTorsionfree (W : Set (PrimeSpectrum R)) (M : Type*) [AddCommGroup M] [Module R M] :
     Prop := supportTorsion W M = ⊥
@@ -254,15 +269,19 @@ private lemma map_span_singleton (f : M →ₗ[R] N) (x : M) :
 
 theorem supportTorsion_def (W : Set (PrimeSpectrum R)) :
     (supportTorsion W M : Set M) = {x : M | Module.support R (Submodule.span R {x}) ⊆ W} := rfl
+
 @[simp, grind =] theorem mem_supportTorsion_iff {W : Set (PrimeSpectrum R)} {x : M} :
     x ∈ supportTorsion W M ↔ Module.support R (Submodule.span R {x}) ⊆ W := Iff.rfl
+
 theorem mem_supportTorsion_iff_zeroLocus_subset {W : Set (PrimeSpectrum R)} {x : M} :
     x ∈ supportTorsion W M ↔
       PrimeSpectrum.zeroLocus (((Submodule.span R {x}).annihilator : Ideal R) : Set R) ⊆ W := by
   have : Module.Finite R (Submodule.span R {x}) := Module.Finite.span_singleton R x
   rw [mem_supportTorsion_iff, Module.support_eq_zeroLocus]
+
 theorem isSupportTorsion_def (W : Set (PrimeSpectrum R)) :
     IsSupportTorsion W M ↔ supportTorsion W M = ⊤ := Iff.rfl
+
 theorem isSupportTorsionfree_def (W : Set (PrimeSpectrum R)) :
     IsSupportTorsionfree W M ↔ supportTorsion W M = ⊥ := Iff.rfl
 
@@ -291,9 +310,11 @@ theorem isSupportTorsion_iff_support_subset {W : Set (PrimeSpectrum R)} :
   rw [isSupportTorsion_def, Submodule.eq_top_iff',
     Module.support_eq_iUnion_zeroLocus_annihilator_span_singleton, Set.iUnion_subset_iff]
   exact forall_congr' fun _ ↦ mem_supportTorsion_iff_zeroLocus_subset
+
 theorem isSupportTorsion_congr {W : Set (PrimeSpectrum R)} (e : M ≃ₗ[R] N) :
     IsSupportTorsion W M ↔ IsSupportTorsion W N := by
   rw [isSupportTorsion_iff_support_subset, isSupportTorsion_iff_support_subset, e.support_eq]
+
 theorem isSupportTorsionfree_congr {W : Set (PrimeSpectrum R)} (e : M ≃ₗ[R] N) :
     IsSupportTorsionfree W M ↔ IsSupportTorsionfree W N := by
   have h := supportTorsion_comap_eq_of_injective W (f := e.toLinearMap) e.injective
@@ -349,6 +370,7 @@ def supportTorsionCodRestrict (f : L →ₗ[R] M) (hL : IsSupportTorsion W L) :
     L →ₗ[R] supportTorsion W M :=
   f.codRestrict (supportTorsion W M) fun x ↦
     map_supportTorsion_le W f ⟨x, hL.symm ▸ Submodule.mem_top, rfl⟩
+
 @[simp, grind =] theorem coe_supportTorsionCodRestrict_apply (f : L →ₗ[R] M)
     (hL : IsSupportTorsion W L) (x : L) : (supportTorsionCodRestrict f hL x : M) = f x := rfl
 
@@ -369,6 +391,7 @@ noncomputable def supportTorsionEquivOfExact (hf : Function.Injective f) (hfg : 
     (hL : IsSupportTorsion W L) (hN : IsSupportTorsionfree W N) : L ≃ₗ[R] supportTorsion W M :=
   LinearEquiv.ofBijective (supportTorsionCodRestrict f hL)
     (bijective_supportTorsionCodRestrict_of_exact hf hfg hL hN)
+
 @[simp] theorem coe_supportTorsionEquivOfExact_apply (hf : Function.Injective f)
     (hfg : Function.Exact f g) (hL : IsSupportTorsion W L) (hN : IsSupportTorsionfree W N)
     (x : L) : (supportTorsionEquivOfExact hf hfg hL hN x : M) = f x := rfl
@@ -382,6 +405,7 @@ noncomputable def quotientSupportTorsionEquivOfExact (hfg : Function.Exact f g)
      fun hm ↦ let ⟨l, hl⟩ := (hfg m).mp hm
               hl ▸ map_supportTorsion_le W f ⟨l, hL.symm ▸ Submodule.mem_top, rfl⟩⟩
   (Submodule.quotEquivOfEq _ _ hker).trans (g.quotKerEquivOfSurjective hg)
+
 @[simp] theorem quotientSupportTorsionEquivOfExact_mk (hfg : Function.Exact f g)
     (hg : Function.Surjective g) (hL : IsSupportTorsion W L) (hN : IsSupportTorsionfree W N)
     (m : M) : quotientSupportTorsionEquivOfExact hfg hg hL hN (Submodule.Quotient.mk m) = g m := rfl
@@ -483,14 +507,18 @@ def supportTorsionFunctor (W : Set (PrimeSpectrum R)) : ModuleCat.{v} R ⥤ Modu
     f.hom.restrict fun x hx ↦ Module.map_supportTorsion_le W f.hom ⟨x, hx, rfl⟩
   map_id _ := by ext x; rfl
   map_comp _ _ := by ext x; rfl
+
 @[simp] theorem supportTorsionFunctor_obj (W : Set (PrimeSpectrum R)) (M : ModuleCat.{v} R) :
     (supportTorsionFunctor W).obj M = ModuleCat.of R (Module.supportTorsion W M) := rfl
+
 theorem supportTorsionFunctor_map_apply (W : Set (PrimeSpectrum R)) {M N : ModuleCat.{v} R}
     (f : M ⟶ N) (x : (supportTorsionFunctor W).obj M) :
     (((supportTorsionFunctor W).map f).hom x).1 = f.hom x.1 := rfl
+
 /-- `ModuleCat.supportTorsionFunctor W` is additive. -/
 instance instAdditiveSupportTorsionFunctor (W : Set (PrimeSpectrum R)) :
     (supportTorsionFunctor.{u, v} W).Additive where map_add := by intros; ext x; rfl
+
 /-- `ModuleCat.supportTorsionFunctor W` is $R$-linear. -/
 instance instLinearSupportTorsionFunctor (W : Set (PrimeSpectrum R)) :
     (supportTorsionFunctor.{u, v} W).Linear R where map_smul := by intros; ext x; rfl
@@ -531,8 +559,10 @@ def isoOfLinearEquiv (e : M ≃ₗ[R] N) : M ≅ N where
   inv := FGModuleCat.ofHom e.symm.toLinearMap
   hom_inv_id := by ext x; exact e.left_inv x
   inv_hom_id := by ext x; exact e.right_inv x
+
 @[simp] theorem isoOfLinearEquiv_hom (e : M ≃ₗ[R] N) :
     (isoOfLinearEquiv e).hom = FGModuleCat.ofHom e.toLinearMap := rfl
+
 @[simp] theorem isoOfLinearEquiv_inv (e : M ≃ₗ[R] N) :
     (isoOfLinearEquiv e).inv = FGModuleCat.ofHom e.symm.toLinearMap := rfl
 
@@ -541,12 +571,16 @@ def linearEquivOfIso (e : M ≅ N) : M ≃ₗ[R] N :=
   LinearEquiv.ofLinearMap e.hom.hom.hom e.inv.hom.hom
     (LinearMap.ext fun x ↦ congrArg (fun φ : N ⟶ N ↦ φ.hom.hom x) e.inv_hom_id)
     (LinearMap.ext fun x ↦ congrArg (fun φ : M ⟶ M ↦ φ.hom.hom x) e.hom_inv_id)
+
 @[simp] theorem linearEquivOfIso_apply (e : M ≅ N) (x : M) :
     linearEquivOfIso e x = e.hom.hom.hom x := rfl
+
 @[simp] theorem linearEquivOfIso_symm_apply (e : M ≅ N) (y : N) :
     (linearEquivOfIso e).symm y = e.inv.hom.hom y := rfl
+
 @[simp] theorem linearEquivOfIso_isoOfLinearEquiv (e : M ≃ₗ[R] N) :
     linearEquivOfIso (isoOfLinearEquiv e) = e := by ext x; rfl
+
 @[simp] theorem isoOfLinearEquiv_linearEquivOfIso (e : M ≅ N) :
     isoOfLinearEquiv (linearEquivOfIso e) = e := by ext x; rfl
 
@@ -584,8 +618,10 @@ variable {R : Type u} [CommRing R]
 /-- The $R$-linear equivalence `(M ⟶ N) ≃ₗ[R] (M →ₗ[R] N)` in `FGModuleCat R`. -/
 def homLinearEquiv (M N : FGModuleCat.{v} R) : (M ⟶ N) ≃ₗ[R] (M →ₗ[R] N) :=
   InducedCategory.homLinearEquiv ≪≫ₗ ModuleCat.homLinearEquiv
+
 @[simp] theorem homLinearEquiv_apply (M N : FGModuleCat.{v} R) (f : M ⟶ N) :
     homLinearEquiv M N f = f.hom.hom := rfl
+
 @[simp] theorem homLinearEquiv_symm_apply (M N : FGModuleCat.{v} R) (f : M →ₗ[R] N) :
     (homLinearEquiv M N).symm f = FGModuleCat.ofHom f := rfl
 
@@ -595,15 +631,18 @@ noncomputable def quotientPrimeObj [Small.{v} R] (p : PrimeSpectrum R) : FGModul
   have : Module.Finite R (Shrink.{v} (R ⧸ p.asIdeal)) :=
     Module.Finite.equiv (Shrink.linearEquiv R (R ⧸ p.asIdeal)).symm
   FGModuleCat.of R (Shrink.{v} (R ⧸ p.asIdeal))
+
 /-- Canonical $R$-linear equivalence `quotientPrimeObj p ≃ₗ[R] R ⧸ p.asIdeal`. -/
 noncomputable def quotientPrimeObjLinearEquiv [Small.{v} R] (p : PrimeSpectrum R) :
     quotientPrimeObj.{u, v} p ≃ₗ[R] (R ⧸ p.asIdeal) :=
   have : Small.{v} (R ⧸ p.asIdeal) := small_of_surjective Ideal.Quotient.mk_surjective
   Shrink.linearEquiv R (R ⧸ p.asIdeal)
+
 @[simp] theorem associatedPrimeSpectrum_quotientPrimeObj [Small.{v} R] (p : PrimeSpectrum R) :
     Module.associatedPrimeSpectrum R (quotientPrimeObj.{u, v} p) = {p} := by
   rw [(quotientPrimeObjLinearEquiv p).associatedPrimeSpectrum_eq,
     Module.associatedPrimeSpectrum_quotient_prime]
+
 @[simp] theorem support_quotientPrimeObj [Small.{v} R] (p : PrimeSpectrum R) :
     Module.support R (quotientPrimeObj.{u, v} p) = PrimeSpectrum.zeroLocus (p.asIdeal : Set R) := by
   rw [(quotientPrimeObjLinearEquiv p).support_eq, Module.support_quotient_ideal]
@@ -611,6 +650,7 @@ noncomputable def quotientPrimeObjLinearEquiv [Small.{v} R] (p : PrimeSpectrum R
 /-- The quotient object $M / \Gamma_W(M)$ in `FGModuleCat R`. -/
 def supportTorsionQuotObj (W : Set (PrimeSpectrum R)) (M : FGModuleCat.{v} R) :
     FGModuleCat.{v} R := FGModuleCat.of R (M ⧸ Module.supportTorsion W M)
+
 /-- The canonical projection $M \longrightarrow M / \Gamma_W(M)$ in `FGModuleCat R`. -/
 def supportTorsionMkQ (W : Set (PrimeSpectrum R)) (M : FGModuleCat.{v} R) :
     M ⟶ supportTorsionQuotObj W M := FGModuleCat.ofHom (Module.supportTorsion W M).mkQ
@@ -623,6 +663,7 @@ def supportTorsionObj (W : Set (PrimeSpectrum R)) (M : FGModuleCat.{v} R) : FGMo
   have : Module.Finite R (Module.supportTorsion W M) :=
     Module.finite_def.mpr (IsNoetherian.noetherian _)
   FGModuleCat.of R (Module.supportTorsion W M)
+
 /-- The canonical inclusion $\Gamma_W(M) \longrightarrow M$ in `FGModuleCat R`. -/
 def supportTorsionSubtype (W : Set (PrimeSpectrum R)) (M : FGModuleCat.{v} R) :
     supportTorsionObj W M ⟶ M := FGModuleCat.ofHom (Module.supportTorsion W M).subtype
@@ -672,11 +713,14 @@ end NoetherianTorsion
 /-- The support $\bigcup_{M \in \mathcal{X}} \mathrm{Supp}_R(M)$ of a subcategory $\mathcal{X}$. -/
 def support (X : ObjectProperty (FGModuleCat.{v} R)) : Set (PrimeSpectrum R) :=
   ⋃ (M : FGModuleCat.{v} R) (_ : X M), Module.support R M
+
 theorem support_def (X : ObjectProperty (FGModuleCat.{v} R)) :
     support X = ⋃ (M : FGModuleCat.{v} R) (_ : X M), Module.support R M := rfl
+
 @[simp, grind =] theorem mem_support_iff {X : ObjectProperty (FGModuleCat.{v} R)}
     {p : PrimeSpectrum R} :
     p ∈ support X ↔ ∃ M : FGModuleCat.{v} R, X M ∧ p ∈ Module.support R M := by simp [support_def]
+
 /-- The support of any subcategory of `FGModuleCat R` is stable under specialization. -/
 theorem stableUnderSpecialization_support (X : ObjectProperty (FGModuleCat.{v} R)) :
     StableUnderSpecialization (support X) := fun _ _ hpq hp ↦
@@ -686,9 +730,11 @@ theorem stableUnderSpecialization_support (X : ObjectProperty (FGModuleCat.{v} R
 /-- The associated-prime locus $\bigcup_{M \in \mathcal{X}} \mathrm{Ass}_R(M)$ of a subcategory. -/
 def associatedPrimeSpectrum (X : ObjectProperty (FGModuleCat.{v} R)) : Set (PrimeSpectrum R) :=
   ⋃ (M : FGModuleCat.{v} R) (_ : X M), Module.associatedPrimeSpectrum R M
+
 theorem associatedPrimeSpectrum_def (X : ObjectProperty (FGModuleCat.{v} R)) :
     associatedPrimeSpectrum X =
       ⋃ (M : FGModuleCat.{v} R) (_ : X M), Module.associatedPrimeSpectrum R M := rfl
+
 @[simp, grind =] theorem mem_associatedPrimeSpectrum_iff {X : ObjectProperty (FGModuleCat.{v} R)}
     {p : PrimeSpectrum R} : p ∈ associatedPrimeSpectrum X ↔
       ∃ M : FGModuleCat.{v} R, X M ∧ p ∈ Module.associatedPrimeSpectrum R M := by
@@ -697,10 +743,13 @@ theorem associatedPrimeSpectrum_def (X : ObjectProperty (FGModuleCat.{v} R)) :
 /-- The subcategory $\mathrm{Supp}^{-1}(W)$ of objects $M$ with $\mathrm{Supp}_R(M) \subseteq W$. -/
 def supportPreimage (W : Set (PrimeSpectrum R)) : ObjectProperty (FGModuleCat.{v} R) :=
   fun M ↦ Module.support R M ⊆ W
+
 theorem supportPreimage_def (W : Set (PrimeSpectrum R)) :
     supportPreimage.{u, v} W = fun (M : FGModuleCat.{v} R) ↦ Module.support R M ⊆ W := rfl
+
 @[simp, grind =] theorem supportPreimage_iff {W : Set (PrimeSpectrum R)} {M : FGModuleCat.{v} R} :
     supportPreimage.{u, v} W M ↔ Module.support R M ⊆ W := Iff.rfl
+
 /-- Galois connection between `support` and `supportPreimage`. -/
 theorem support_subset_iff (X : ObjectProperty (FGModuleCat.{v} R)) (W : Set (PrimeSpectrum R)) :
     support X ⊆ W ↔ X ≤ supportPreimage W :=
@@ -710,12 +759,15 @@ theorem support_subset_iff (X : ObjectProperty (FGModuleCat.{v} R)) (W : Set (Pr
 /-- The subcategory $\mathrm{Ass}^{-1}(W)$ of objects $M$ with $\mathrm{Ass}_R(M) \subseteq W$. -/
 def associatedPrimesPreimage (W : Set (PrimeSpectrum R)) : ObjectProperty (FGModuleCat.{v} R) :=
   fun M ↦ Module.associatedPrimeSpectrum R M ⊆ W
+
 theorem associatedPrimesPreimage_def (W : Set (PrimeSpectrum R)) :
     associatedPrimesPreimage.{u, v} W =
       fun (M : FGModuleCat.{v} R) ↦ Module.associatedPrimeSpectrum R M ⊆ W := rfl
+
 @[simp, grind =] theorem associatedPrimesPreimage_iff {W : Set (PrimeSpectrum R)}
     {M : FGModuleCat.{v} R} :
     associatedPrimesPreimage.{u, v} W M ↔ Module.associatedPrimeSpectrum R M ⊆ W := Iff.rfl
+
 /-- Galois connection between `associatedPrimeSpectrum` and `associatedPrimesPreimage`. -/
 theorem associatedPrimeSpectrum_subset_iff (X : ObjectProperty (FGModuleCat.{v} R))
     (W : Set (PrimeSpectrum R)) : associatedPrimeSpectrum X ⊆ W ↔ X ≤ associatedPrimesPreimage W :=
@@ -726,22 +778,26 @@ theorem associatedPrimeSpectrum_subset_iff (X : ObjectProperty (FGModuleCat.{v} 
 instance instIsClosedUnderIsomorphismsSupportPreimage (W : Set (PrimeSpectrum R)) :
     (supportPreimage.{u, v} W).IsClosedUnderIsomorphisms where
   of_iso e h := by rw [supportPreimage_iff, ← (linearEquivOfIso e).support_eq]; exact h
+
 /-- `supportPreimage W` contains zero objects. -/
 instance instContainsZeroSupportPreimage (W : Set (PrimeSpectrum R)) :
     (supportPreimage.{u, v} W).ContainsZero where
   exists_zero := ⟨FGModuleCat.of R PUnit, isZero_iff_subsingleton.mpr inferInstance, by
     rw [supportPreimage_iff, Module.support_eq_empty]; exact Set.empty_subset W⟩
+
 /-- `supportPreimage W` is closed under quotients. -/
 instance instIsClosedUnderQuotientsSupportPreimage (W : Set (PrimeSpectrum R)) :
     (supportPreimage.{u, v} W).IsClosedUnderQuotients where
   prop_of_epi f _ hX := (Module.support_subset_of_surjective f.hom.hom
     ((ModuleCat.epi_iff_surjective
       ((forget₂ (FGModuleCat.{v} R) (ModuleCat.{v} R)).map f)).mp inferInstance)).trans hX
+
 /-- `associatedPrimesPreimage W` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsAssociatedPrimesPreimage (W : Set (PrimeSpectrum R)) :
     (associatedPrimesPreimage.{u, v} W).IsClosedUnderIsomorphisms where
   of_iso e h := by
     rw [associatedPrimesPreimage_iff, ← (linearEquivOfIso e).associatedPrimeSpectrum_eq]; exact h
+
 /-- `associatedPrimesPreimage W` contains zero objects. -/
 instance instContainsZeroAssociatedPrimesPreimage (W : Set (PrimeSpectrum R)) :
     (associatedPrimesPreimage.{u, v} W).ContainsZero where
@@ -775,6 +831,7 @@ variable [IsNoetherianRing R]
 private lemma injective_of_mono_fg {M N : FGModuleCat.{v} R} (f : M ⟶ N) [Mono f] :
     Function.Injective f.hom.hom := (ModuleCat.mono_iff_injective
   ((forget₂ (FGModuleCat.{v} R) (ModuleCat.{v} R)).map f)).mp inferInstance
+
 private lemma exact_of_shortExact_fg {S : ShortComplex (FGModuleCat.{v} R)} (hS : S.ShortExact) :
     Function.Exact S.f.hom.hom S.g.hom.hom :=
   (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact
@@ -786,20 +843,24 @@ instance instIsClosedUnderSubobjectsSupportPreimage (W : Set (PrimeSpectrum R)) 
     (supportPreimage.{u, v} W).IsClosedUnderSubobjects where
   prop_of_mono f _ hY :=
     (Module.support_subset_of_injective f.hom.hom (injective_of_mono_fg f)).trans hY
+
 /-- Over a Noetherian ring, `supportPreimage W` is closed under extensions. -/
 instance instIsClosedUnderExtensionsSupportPreimage (W : Set (PrimeSpectrum R)) :
     (supportPreimage.{u, v} W).IsClosedUnderExtensions where
   prop_X₂_of_shortExact hS h₁ h₃ :=
     (Module.support_subset_union_of_exact (exact_of_shortExact_fg hS)).trans
       (Set.union_subset h₁ h₃)
+
 /-- Over a Noetherian ring, `supportPreimage W` is a Serre subcategory. -/
 instance instIsSerreClassSupportPreimage (W : Set (PrimeSpectrum R)) :
     (supportPreimage.{u, v} W).IsSerreClass where
+
 /-- Over a Noetherian ring, `associatedPrimesPreimage W` is closed under subobjects. -/
 instance instIsClosedUnderSubobjectsAssociatedPrimesPreimage (W : Set (PrimeSpectrum R)) :
     (associatedPrimesPreimage.{u, v} W).IsClosedUnderSubobjects where
   prop_of_mono f _ hY :=
     (Module.associatedPrimeSpectrum_subset_of_injective (injective_of_mono_fg f)).trans hY
+
 /-- Over a Noetherian ring, `associatedPrimesPreimage W` is closed under extensions. -/
 instance instIsClosedUnderExtensionsAssociatedPrimesPreimage (W : Set (PrimeSpectrum R)) :
     (associatedPrimesPreimage.{u, v} W).IsClosedUnderExtensions where
@@ -881,6 +942,7 @@ theorem isSupportTorsion_quotient_span_two_int :
     IsSupportTorsion (PrimeSpectrum.zeroLocus (Ideal.span {(2 : ℤ)} : Set ℤ))
       (ℤ ⧸ Ideal.span {(2 : ℤ)}) := by
   rw [isSupportTorsion_iff_support_subset, support_quotient_ideal]
+
 /-- Negative witness: $\mathbb{Z}$ is not $\mathcal{V}((2))$-support-torsion. -/
 theorem not_isSupportTorsion_int_zeroLocus_two :
     ¬ IsSupportTorsion (PrimeSpectrum.zeroLocus (Ideal.span {(2 : ℤ)} : Set ℤ)) ℤ := by
@@ -889,6 +951,7 @@ theorem not_isSupportTorsion_int_zeroLocus_two :
     rw [support_of_algebra, PrimeSpectrum.mem_zeroLocus]
     exact fun r hr ↦ (show r = 0 by simpa using RingHom.mem_ker.mp hr) ▸ Submodule.zero_mem _
   exact two_ne_zero (Ideal.mem_bot.mp (h hbot (Ideal.subset_span rfl)))
+
 /-- Positive witness: $\mathbb{Z}$ is $\mathcal{V}((2))$-support-torsionfree. -/
 theorem isSupportTorsionfree_int_zeroLocus_two :
     IsSupportTorsionfree (PrimeSpectrum.zeroLocus (Ideal.span {(2 : ℤ)} : Set ℤ)) ℤ := by
@@ -898,6 +961,7 @@ theorem isSupportTorsionfree_int_zeroLocus_two :
   have h2 : (2 : ℤ) ∈ p.asIdeal := hpW (Ideal.subset_span rfl)
   rw [hx, Submodule.mem_colon_singleton, Submodule.mem_bot, smul_eq_mul] at h2
   exact (mul_eq_zero.mp h2).elim (by decide) fun h0 ↦ hp_prime.ne_top (by simp [hx, h0])
+
 /-- Negative witness: $\mathbb{Z} / (2)$ is not $\mathcal{V}((2))$-support-torsionfree. -/
 theorem not_isSupportTorsionfree_quotient_span_two_int :
     ¬ IsSupportTorsionfree (PrimeSpectrum.zeroLocus (Ideal.span {(2 : ℤ)} : Set ℤ))
@@ -916,6 +980,7 @@ theorem nontrivial_supportTorsion_quotient_span_six_int :
       (PrimeSpectrum.isClosed_zeroLocus _).stableUnderSpecialization,
     associatedPrimeSpectrum_quotient_span_six_int, zeroLocus_two_int_eq_singleton]
   exact Set.Nonempty.ne_empty ⟨Int.primeSpecTwo, Or.inl rfl, rfl⟩
+
 /-- Nontriviality witness: $(\mathbb{Z} / (6)) / \Gamma_{\mathcal{V}((2))}(\mathbb{Z} / (6))$
 is nontrivial. -/
 theorem nontrivial_quotient_supportTorsion_quotient_span_six_int :

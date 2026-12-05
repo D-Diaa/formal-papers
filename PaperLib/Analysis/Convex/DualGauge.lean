@@ -1059,6 +1059,7 @@ private abbrev E2 := EuclideanSpace ℝ (Fin 2)
 private noncomputable def vec2 (a b : ℝ) : E2 := (EuclideanSpace.equiv (Fin 2) ℝ).symm ![a, b]
 
 private lemma vec2_zero (a b : ℝ) : vec2 a b 0 = a := rfl
+
 private lemma vec2_one (a b : ℝ) : vec2 a b 1 = b := rfl
 
 private lemma inner_e2 (x y : E2) : ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 := by

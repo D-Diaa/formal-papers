@@ -50,6 +50,7 @@ theorem integral_gaussianSteinOp_gaussianReal (m : ℝ) (v : ℝ≥0) {f : ℝ �
   rw [integral_sub (hdf.const_mul (v : ℝ)) hxf, integral_const_mul,
     TauCeti.Probability.integral_sub_mul_eq_mul_integral_deriv_gaussianReal m v f hf hxf hdf,
     sub_self]
+
 /-- Standard-normal forward Stein expectation vanishing under `gaussianReal 0 1`. -/
 theorem integral_normalSteinOp_gaussianReal {f : ℝ → ℝ} (hf : Differentiable ℝ f)
     (hxf : Integrable (fun x ↦ x * f x) (gaussianReal 0 1))
@@ -57,12 +58,14 @@ theorem integral_normalSteinOp_gaussianReal {f : ℝ → ℝ} (hf : Differentiab
     ∫ x, normalSteinOp f x ∂gaussianReal 0 1 = 0 := by
   simpa only [gaussianSteinOp_zero_one] using
     integral_gaussianSteinOp_gaussianReal 0 1 hf (by simpa using hxf) hdf
+
 /-- A Borel measure `μ` on `ℝ` satisfies the `(m, v)`-Gaussian Stein identity if `id` is
 `μ`-integrable and `∫ x, gaussianSteinOp m v f x ∂μ = 0` for bounded `f ∈ C¹` with `f'` bounded. -/
 def SatisfiesGaussianStein (m : ℝ) (v : ℝ≥0) (μ : Measure ℝ) : Prop :=
   Integrable id μ ∧
     ∀ f : ℝ → ℝ, ContDiff ℝ 1 f → (∃ A, ∀ x, |f x| ≤ A) → (∃ B, ∀ x, |deriv f x| ≤ B) →
       ∫ x, gaussianSteinOp m v f x ∂μ = 0
+
 /-- Definitional equation for the Gaussian Stein identity predicate `SatisfiesGaussianStein`. -/
 lemma satisfiesGaussianStein_def (m : ℝ) (v : ℝ≥0) (μ : Measure ℝ) :
     SatisfiesGaussianStein m v μ = (Integrable id μ ∧
@@ -74,6 +77,7 @@ lemma satisfiesGaussianStein_def (m : ℝ) (v : ℝ≥0) (μ : Measure ℝ) :
     SatisfiesGaussianStein m v μ ↔ Integrable id μ ∧
       ∀ f : ℝ → ℝ, ContDiff ℝ 1 f → (∃ A, ∀ x, |f x| ≤ A) → (∃ B, ∀ x, |deriv f x| ≤ B) →
         ∫ x, gaussianSteinOp m v f x ∂μ = 0 := Iff.rfl
+
 /-- Every real Gaussian measure `gaussianReal m v` satisfies `SatisfiesGaussianStein m v`. -/
 theorem satisfiesGaussianStein_gaussianReal (m : ℝ) (v : ℝ≥0) :
     SatisfiesGaussianStein m v (gaussianReal m v) := by
@@ -90,6 +94,7 @@ theorem satisfiesGaussianStein_gaussianReal (m : ℝ) (v : ℝ≥0) :
           (add_nonneg (abs_nonneg x) (abs_nonneg m))))
     (Integrable.of_bound (hf.continuous_deriv le_rfl).aestronglyMeasurable B
       (ae_of_all _ fun x ↦ by simpa [Real.norm_eq_abs] using hB x))
+
 private lemma eq_gaussianReal_zero_one_of_satisfiesGaussianStein {ν : Measure ℝ}
     [IsProbabilityMeasure ν] (hν : SatisfiesGaussianStein 0 1 ν) : ν = gaussianReal 0 1 := by
   obtain ⟨_, hν_stein⟩ := hν
@@ -128,6 +133,7 @@ private lemma eq_gaussianReal_zero_one_of_satisfiesGaussianStein {ν : Measure �
   rw [hexp_eq ν, hexp_eq (gaussianReal 0 1),
     hexpect_eq (fun y ↦ cos (t * y)) (by fun_prop) ⟨1, fun y ↦ abs_cos_le_one (t * y)⟩,
     hexpect_eq (fun y ↦ sin (t * y)) (by fun_prop) ⟨1, fun y ↦ abs_sin_le_one (t * y)⟩]
+
 /-- **Stein's Characterization of Real Gaussian Measures** (`SatisfiesGaussianStein` form). -/
 theorem eq_gaussianReal_iff_satisfiesGaussianStein {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (m : ℝ) (v : ℝ≥0) : μ = gaussianReal m v ↔ SatisfiesGaussianStein m v μ := by
@@ -210,6 +216,7 @@ theorem eq_gaussianReal_iff_satisfiesGaussianStein {μ : Measure ℝ} [IsProbabi
     rw [← hrec, eq_gaussianReal_zero_one_of_satisfiesGaussianStein hν_stein,
       TauCeti.Probability.gaussianReal_map_const_add_const_mul]
     simp only [mul_zero, add_zero, mul_one]; congr 1; ext; simp [hσ_sq]
+
 /-- **Stein's Characterization of Real Gaussian Measures** (explicit integral form). -/
 theorem eq_gaussianReal_iff_integral_gaussianSteinOp_eq_zero {μ : Measure ℝ}
     [IsProbabilityMeasure μ] (m : ℝ) (v : ℝ≥0) :
@@ -217,6 +224,7 @@ theorem eq_gaussianReal_iff_integral_gaussianSteinOp_eq_zero {μ : Measure ℝ}
       ∀ f : ℝ → ℝ, ContDiff ℝ 1 f → (∃ A, ∀ x, |f x| ≤ A) → (∃ B, ∀ x, |deriv f x| ≤ B) →
         ∫ x, gaussianSteinOp m v f x ∂μ = 0 :=
   eq_gaussianReal_iff_satisfiesGaussianStein m v
+
 /-- **Stein's Standard-Normal Characterization**. -/
 theorem eq_gaussianReal_zero_one_iff_integral_normalSteinOp_eq_zero {μ : Measure ℝ}
     [IsProbabilityMeasure μ] :
@@ -225,6 +233,7 @@ theorem eq_gaussianReal_zero_one_iff_integral_normalSteinOp_eq_zero {μ : Measur
         ∫ x, normalSteinOp f x ∂μ = 0 := by
   simpa only [gaussianSteinOp_zero_one] using
     eq_gaussianReal_iff_integral_gaussianSteinOp_eq_zero (μ := μ) 0 1
+
 /-- Negative witness: the symmetric Rademacher law fails `SatisfiesGaussianStein 0 1`. -/
 theorem not_satisfiesGaussianStein_rademacher :
     ¬ SatisfiesGaussianStein 0 1
@@ -244,10 +253,12 @@ theorem not_satisfiesGaussianStein_rademacher :
     exact measure_singleton (1 : ℝ)
   rw [heq, hmass_γ] at hmass_μ
   exact (ENNReal.inv_ne_zero.mpr ENNReal.ofNat_ne_top) hmass_μ.symm
+
 /-- Positive non-vacuity witness for `SatisfiesGaussianStein`. -/
 theorem exists_satisfiesGaussianStein (m : ℝ) (v : ℝ≥0) :
     ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ SatisfiesGaussianStein m v μ :=
   ⟨gaussianReal m v, inferInstance, satisfiesGaussianStein_gaussianReal m v⟩
+
 /-- Negative non-vacuity witness for `SatisfiesGaussianStein` with mean `0` and variance `1`. -/
 theorem exists_not_satisfiesGaussianStein :
     ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ Integrable id μ ∧

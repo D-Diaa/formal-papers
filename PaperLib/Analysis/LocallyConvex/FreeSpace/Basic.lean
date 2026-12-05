@@ -267,11 +267,17 @@ instance instFunLike : FunLike (FreeRealVectorSpace X) X ℝ where
 theorem ext {χ ψ : FreeRealVectorSpace X} (h : ∀ x, χ x = ψ x) : χ = ψ := DFunLike.ext χ ψ h
 
 @[simp] theorem toFinsupp_apply (χ : FreeRealVectorSpace X) (x : X) : χ.toFinsupp x = χ x := rfl
+
 @[simp] theorem toFinsupp_symm_apply (f : X →₀ ℝ) (x : X) : (toFinsupp.symm f) x = f x := rfl
+
 @[simp] theorem zero_apply (x : X) : (0 : FreeRealVectorSpace X) x = 0 := rfl
+
 @[simp] theorem add_apply (χ ψ : FreeRealVectorSpace X) (x : X) : (χ + ψ) x = χ x + ψ x := rfl
+
 @[simp] theorem sub_apply (χ ψ : FreeRealVectorSpace X) (x : X) : (χ - ψ) x = χ x - ψ x := rfl
+
 @[simp] theorem neg_apply (χ : FreeRealVectorSpace X) (x : X) : (-χ) x = -χ x := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (χ : FreeRealVectorSpace X) (x : X) : (c • χ) x = c * χ x := rfl
 
 @[simp]
@@ -336,8 +342,10 @@ theorem notMem_support_iff {χ : FreeRealVectorSpace X} {x : X} : x ∉ χ.suppo
   Finsupp.notMem_support_iff
 
 @[simp] theorem support_zero : (0 : FreeRealVectorSpace X).support = ∅ := Finsupp.support_zero
+
 @[simp] theorem support_of (x : X) : (of x).support = {x} := by
   simp [support, Finsupp.support_single]
+
 @[simp] theorem support_neg (χ : FreeRealVectorSpace X) : (-χ).support = χ.support :=
   Finsupp.support_neg χ.toFinsupp
 
@@ -376,6 +384,7 @@ theorem l1Norm_nonneg (χ : FreeRealVectorSpace X) : 0 ≤ l1Norm χ :=
   Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
 
 @[simp] theorem l1Norm_zero : l1Norm (0 : FreeRealVectorSpace X) = 0 := by simp [l1Norm]
+
 @[simp] theorem l1Norm_neg (χ : FreeRealVectorSpace X) : l1Norm (-χ) = l1Norm χ := by simp [l1Norm]
 
 theorem l1Norm_smul (c : ℝ) (χ : FreeRealVectorSpace X) : l1Norm (c • χ) = |c| * l1Norm χ := by

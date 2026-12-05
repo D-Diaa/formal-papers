@@ -339,8 +339,10 @@ instance instCoeFun : CoeFun (SeqLp p r μ) (fun _ ↦ ℕ → Ω → ℝ) where
 
 theorem aestronglyMeasurable_coord (ε : SeqLp p r μ) (k : ℕ) : AEStronglyMeasurable (ε k) μ :=
   (ε.toFun k).aestronglyMeasurable
+
 theorem memSeqLp (ε : SeqLp p r μ) : MemSeqLp ε p r μ :=
   ⟨ε.aestronglyMeasurable_coord, ε.eSeqEllLpNorm_lt_top'⟩
+
 theorem memLp_coord (ε : SeqLp p r μ) (k : ℕ) : MemLp (ε k) p μ :=
   ε.memSeqLp.memLp_coord (zero_lt_one.trans_le Fact.out) k
 
@@ -427,15 +429,20 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (SeqLp p r μ
           ((enorm_le_seqEllNorm (zero_lt_one.trans_le Fact.out) ε k ω).trans_eq hω) zero_le }
 
 theorem coeFn_zero (k : ℕ) : (0 : SeqLp p r μ) k =ᵐ[μ] 0 := AEEqFun.coeFn_zero
+
 theorem coeFn_neg (ε : SeqLp p r μ) (k : ℕ) : (-ε) k =ᵐ[μ] -(ε k) := AEEqFun.coeFn_neg _
+
 theorem coeFn_add (ε₁ ε₂ : SeqLp p r μ) (k : ℕ) :
     (ε₁ + ε₂) k =ᵐ[μ] ε₁ k + ε₂ k := AEEqFun.coeFn_add _ _
+
 theorem coeFn_sub (ε₁ ε₂ : SeqLp p r μ) (k : ℕ) :
     (ε₁ - ε₂) k =ᵐ[μ] ε₁ k - ε₂ k := AEEqFun.coeFn_sub _ _
+
 theorem coeFn_smul (c : ℝ) (ε : SeqLp p r μ) (k : ℕ) :
     (c • ε) k =ᵐ[μ] c • ε k := AEEqFun.coeFn_smul _ _
 
 theorem norm_def (ε : SeqLp p r μ) : ‖ε‖ = (eSeqEllLpNorm p r μ ε).toReal := rfl
+
 theorem enorm_def (ε : SeqLp p r μ) : ‖ε‖ₑ = eSeqEllLpNorm p r μ ε := by
   rw [← eNorm_norm, norm_def, Real.eNorm_of_nonneg ENNReal.toReal_nonneg,
     ENNReal.ofReal_toReal ε.eSeqEllLpNorm_lt_top'.ne]

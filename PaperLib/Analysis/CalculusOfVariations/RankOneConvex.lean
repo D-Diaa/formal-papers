@@ -218,10 +218,13 @@ lemma rotQuarterFinTwo_def : rotQuarterFinTwo = Matrix.of ![![0, -1], ![1, 0]] :
 
 /-- The `(0, 0)` entry of `Matrix.rotQuarterFinTwo` is `0`. -/
 @[simp, grind =] lemma rotQuarterFinTwo_apply_zero_zero : rotQuarterFinTwo 0 0 = 0 := rfl
+
 /-- The `(0, 1)` entry of `Matrix.rotQuarterFinTwo` is `-1`. -/
 @[simp, grind =] lemma rotQuarterFinTwo_apply_zero_one : rotQuarterFinTwo 0 1 = -1 := rfl
+
 /-- The `(1, 0)` entry of `Matrix.rotQuarterFinTwo` is `1`. -/
 @[simp, grind =] lemma rotQuarterFinTwo_apply_one_zero : rotQuarterFinTwo 1 0 = 1 := rfl
+
 /-- The `(1, 1)` entry of `Matrix.rotQuarterFinTwo` is `0`. -/
 @[simp, grind =] lemma rotQuarterFinTwo_apply_one_one : rotQuarterFinTwo 1 1 = 0 := rfl
 
@@ -234,10 +237,13 @@ lemma diagFinTwo_def (x y : ℝ) : diagFinTwo x y = Matrix.of ![![x, 0], ![0, y]
 
 /-- The `(0, 0)` entry of `Matrix.diagFinTwo x y` is `x`. -/
 @[simp, grind =] lemma diagFinTwo_apply_zero_zero (x y : ℝ) : diagFinTwo x y 0 0 = x := rfl
+
 /-- The `(0, 1)` entry of `Matrix.diagFinTwo x y` is `0`. -/
 @[simp, grind =] lemma diagFinTwo_apply_zero_one (x y : ℝ) : diagFinTwo x y 0 1 = 0 := rfl
+
 /-- The `(1, 0)` entry of `Matrix.diagFinTwo x y` is `0`. -/
 @[simp, grind =] lemma diagFinTwo_apply_one_zero (x y : ℝ) : diagFinTwo x y 1 0 = 0 := rfl
+
 /-- The `(1, 1)` entry of `Matrix.diagFinTwo x y` is `y`. -/
 @[simp, grind =] lemma diagFinTwo_apply_one_one (x y : ℝ) : diagFinTwo x y 1 1 = y := rfl
 

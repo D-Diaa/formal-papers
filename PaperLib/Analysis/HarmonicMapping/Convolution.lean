@@ -49,12 +49,15 @@ section CanonicalParts
 $h(z) = f(0) + \int_0^1 z\,\partial_z f(t z)\,dt$ of `f : ℂ → ℂ` on the unit disc. -/
 noncomputable def harmonicAnalyticPart (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   f 0 + ∫ t in (0 : ℝ)..1, z * planarWirtingerDeriv f ((t : ℂ) * z)
+
 lemma harmonicAnalyticPart_def (f : ℂ → ℂ) :
     harmonicAnalyticPart f =
       fun z ↦ f 0 + ∫ t in (0 : ℝ)..1, z * planarWirtingerDeriv f ((t : ℂ) * z) := rfl
+
 @[grind =] lemma harmonicAnalyticPart_apply (f : ℂ → ℂ) (z : ℂ) :
     harmonicAnalyticPart f z =
       f 0 + ∫ t in (0 : ℝ)..1, z * planarWirtingerDeriv f ((t : ℂ) * z) := rfl
+
 /-- At the origin, `harmonicAnalyticPart f 0 = f 0`. -/
 @[simp] theorem harmonicAnalyticPart_zero (f : ℂ → ℂ) : harmonicAnalyticPart f 0 = f 0 := by
   simp [harmonicAnalyticPart_apply]
@@ -64,12 +67,15 @@ $g(z) = \int_0^1 z\,\overline{\partial_{\bar z} f(t z)}\,dt$ of `f : ℂ → ℂ
 normalized by `g 0 = 0`. -/
 noncomputable def harmonicCoanalyticPart (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, z * conj (planarWirtingerDerivBar f ((t : ℂ) * z))
+
 lemma harmonicCoanalyticPart_def (f : ℂ → ℂ) :
     harmonicCoanalyticPart f =
       fun z ↦ ∫ t in (0 : ℝ)..1, z * conj (planarWirtingerDerivBar f ((t : ℂ) * z)) := rfl
+
 @[grind =] lemma harmonicCoanalyticPart_apply (f : ℂ → ℂ) (z : ℂ) :
     harmonicCoanalyticPart f z =
       ∫ t in (0 : ℝ)..1, z * conj (planarWirtingerDerivBar f ((t : ℂ) * z)) := rfl
+
 /-- At the origin, `harmonicCoanalyticPart f 0 = 0`. -/
 @[simp] theorem harmonicCoanalyticPart_zero (f : ℂ → ℂ) : harmonicCoanalyticPart f 0 = 0 := by
   simp [harmonicCoanalyticPart_apply]
@@ -242,9 +248,11 @@ $\omega_f(z) = \overline{\partial_{\bar z} f(z)} / \partial_z f(z)$ of `f : ℂ 
 evaluating to `0` when `∂_z f(z) = 0`. -/
 noncomputable def secondComplexDilatation (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   conj (planarWirtingerDerivBar f z) / planarWirtingerDeriv f z
+
 lemma secondComplexDilatation_def (f : ℂ → ℂ) :
     secondComplexDilatation f =
       fun z ↦ conj (planarWirtingerDerivBar f z) / planarWirtingerDeriv f z := rfl
+
 @[simp, grind =] lemma secondComplexDilatation_apply (f : ℂ → ℂ) (z : ℂ) :
     secondComplexDilatation f z =
       conj (planarWirtingerDerivBar f z) / planarWirtingerDeriv f z := rfl
@@ -297,10 +305,12 @@ section HarmonicClasses
 def IsHarmonicSchlicht (f : ℂ → ℂ) : Prop :=
   HarmonicOnNhd f (ball (0 : ℂ) 1) ∧ InjOn f (ball (0 : ℂ) 1) ∧
     IsSensePreservingOn f (ball (0 : ℂ) 1) ∧ f 0 = 0 ∧ planarWirtingerDeriv f 0 = 1
+
 theorem isHarmonicSchlicht_def {f : ℂ → ℂ} :
     IsHarmonicSchlicht f ↔
       HarmonicOnNhd f (ball (0 : ℂ) 1) ∧ InjOn f (ball (0 : ℂ) 1) ∧
         IsSensePreservingOn f (ball (0 : ℂ) 1) ∧ f 0 = 0 ∧ planarWirtingerDeriv f 0 = 1 := Iff.rfl
+
 @[simp, grind =] theorem isHarmonicSchlicht_iff {f : ℂ → ℂ} :
     IsHarmonicSchlicht f ↔
       HarmonicOnNhd f (ball (0 : ℂ) 1) ∧ InjOn f (ball (0 : ℂ) 1) ∧
@@ -309,8 +319,10 @@ theorem isHarmonicSchlicht_def {f : ℂ → ℂ} :
 /-- The subclass $\mathcal{S}_H^0 \subset \mathcal{S}_H$ with `planarWirtingerDerivBar f 0 = 0`. -/
 def IsHarmonicSchlichtZero (f : ℂ → ℂ) : Prop :=
   IsHarmonicSchlicht f ∧ planarWirtingerDerivBar f 0 = 0
+
 theorem isHarmonicSchlichtZero_def {f : ℂ → ℂ} :
     IsHarmonicSchlichtZero f ↔ IsHarmonicSchlicht f ∧ planarWirtingerDerivBar f 0 = 0 := Iff.rfl
+
 @[simp, grind =] theorem isHarmonicSchlichtZero_iff {f : ℂ → ℂ} :
     IsHarmonicSchlichtZero f ↔ IsHarmonicSchlicht f ∧ planarWirtingerDerivBar f 0 = 0 := Iff.rfl
 
@@ -318,51 +330,66 @@ theorem isHarmonicSchlichtZero_def {f : ℂ → ℂ} :
 `Metric.ball (0 : ℂ) 1` whose image `f '' Metric.ball (0 : ℂ) 1` is convex over `ℝ`. -/
 def IsConvexHarmonic (f : ℂ → ℂ) : Prop :=
   IsHarmonicSchlicht f ∧ Convex ℝ (f '' ball (0 : ℂ) 1)
+
 theorem isConvexHarmonic_def {f : ℂ → ℂ} :
     IsConvexHarmonic f ↔ IsHarmonicSchlicht f ∧ Convex ℝ (f '' ball (0 : ℂ) 1) := Iff.rfl
+
 @[simp, grind =] theorem isConvexHarmonic_iff {f : ℂ → ℂ} :
     IsConvexHarmonic f ↔ IsHarmonicSchlicht f ∧ Convex ℝ (f '' ball (0 : ℂ) 1) := Iff.rfl
 
 /-- The subclass $\mathcal{K}_H^0 \subset \mathcal{K}_H$ with `planarWirtingerDerivBar f 0 = 0`. -/
 def IsConvexHarmonicZero (f : ℂ → ℂ) : Prop :=
   IsConvexHarmonic f ∧ planarWirtingerDerivBar f 0 = 0
+
 theorem isConvexHarmonicZero_def {f : ℂ → ℂ} :
     IsConvexHarmonicZero f ↔ IsConvexHarmonic f ∧ planarWirtingerDerivBar f 0 = 0 := Iff.rfl
+
 @[simp, grind =] theorem isConvexHarmonicZero_iff {f : ℂ → ℂ} :
     IsConvexHarmonicZero f ↔ IsConvexHarmonic f ∧ planarWirtingerDerivBar f 0 = 0 := Iff.rfl
 
 /-- Harmonicity of `f ∈ IsHarmonicSchlicht` on neighborhoods of `Metric.ball (0 : ℂ) 1`. -/
 theorem IsHarmonicSchlicht.harmonicOnNhd {f : ℂ → ℂ} (hf : IsHarmonicSchlicht f) :
     HarmonicOnNhd f (ball (0 : ℂ) 1) := hf.1
+
 /-- Univalence of `f ∈ IsHarmonicSchlicht` on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsHarmonicSchlicht.injOn {f : ℂ → ℂ} (hf : IsHarmonicSchlicht f) :
     InjOn f (ball (0 : ℂ) 1) := hf.2.1
+
 /-- Sense-preservation of `f ∈ IsHarmonicSchlicht` on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsHarmonicSchlicht.isSensePreservingOn {f : ℂ → ℂ} (hf : IsHarmonicSchlicht f) :
     IsSensePreservingOn f (ball (0 : ℂ) 1) := hf.2.2.1
+
 /-- Origin vanishing `f 0 = 0` for `f ∈ IsHarmonicSchlicht`. -/
 theorem IsHarmonicSchlicht.map_zero {f : ℂ → ℂ} (hf : IsHarmonicSchlicht f) : f 0 = 0 := hf.2.2.2.1
+
 /-- Holomorphic Wirtinger normalization `∂_z f(0) = 1` for `f ∈ IsHarmonicSchlicht`. -/
 theorem IsHarmonicSchlicht.planarWirtingerDeriv_zero {f : ℂ → ℂ} (hf : IsHarmonicSchlicht f) :
     planarWirtingerDeriv f 0 = 1 := hf.2.2.2.2
+
 /-- Inclusion $\mathcal{S}_H^0 \subset \mathcal{S}_H$. -/
 theorem IsHarmonicSchlichtZero.isHarmonicSchlicht {f : ℂ → ℂ} (hf : IsHarmonicSchlichtZero f) :
     IsHarmonicSchlicht f := hf.1
+
 /-- Co-analytic origin normalization `∂_{\bar z} f(0) = 0` for `f ∈ IsHarmonicSchlichtZero`. -/
 theorem IsHarmonicSchlichtZero.planarWirtingerDerivBar_zero {f : ℂ → ℂ}
     (hf : IsHarmonicSchlichtZero f) : planarWirtingerDerivBar f 0 = 0 := hf.2
+
 /-- Inclusion $\mathcal{K}_H \subset \mathcal{S}_H$. -/
 theorem IsConvexHarmonic.isHarmonicSchlicht {f : ℂ → ℂ} (hf : IsConvexHarmonic f) :
     IsHarmonicSchlicht f := hf.1
+
 /-- Convexity of the unit-disc image for `f ∈ IsConvexHarmonic`. -/
 theorem IsConvexHarmonic.convex_image {f : ℂ → ℂ} (hf : IsConvexHarmonic f) :
     Convex ℝ (f '' ball (0 : ℂ) 1) := hf.2
+
 /-- Inclusion $\mathcal{K}_H^0 \subset \mathcal{K}_H$. -/
 theorem IsConvexHarmonicZero.isConvexHarmonic {f : ℂ → ℂ} (hf : IsConvexHarmonicZero f) :
     IsConvexHarmonic f := hf.1
+
 /-- Inclusion $\mathcal{K}_H^0 \subset \mathcal{S}_H^0$. -/
 theorem IsConvexHarmonicZero.isHarmonicSchlichtZero {f : ℂ → ℂ} (hf : IsConvexHarmonicZero f) :
     IsHarmonicSchlichtZero f := ⟨hf.1.1, hf.2⟩
+
 /-- Co-analytic origin normalization `∂_{\bar z} f(0) = 0` for `f ∈ IsConvexHarmonicZero`. -/
 theorem IsConvexHarmonicZero.planarWirtingerDerivBar_zero {f : ℂ → ℂ}
     (hf : IsConvexHarmonicZero f) : planarWirtingerDerivBar f 0 = 0 := hf.2
@@ -502,9 +529,11 @@ theorem isConvexHarmonicZero_id : IsConvexHarmonicZero id := by
 
 /-- Positive benchmark: the identity map belongs to `IsConvexHarmonic`. -/
 theorem isConvexHarmonic_id : IsConvexHarmonic id := isConvexHarmonicZero_id.isConvexHarmonic
+
 /-- Positive benchmark: the identity map belongs to `IsHarmonicSchlichtZero`. -/
 theorem isHarmonicSchlichtZero_id : IsHarmonicSchlichtZero id :=
   isConvexHarmonicZero_id.isHarmonicSchlichtZero
+
 /-- Positive benchmark: the identity map belongs to `IsHarmonicSchlicht`. -/
 theorem isHarmonicSchlicht_id : IsHarmonicSchlicht id := isConvexHarmonic_id.isHarmonicSchlicht
 
@@ -544,10 +573,12 @@ parts. -/
 noncomputable def harmonicConv (f F : ℂ → ℂ) (z : ℂ) : ℂ :=
   hadamardProd (harmonicAnalyticPart f) (harmonicAnalyticPart F) z +
     conj (hadamardProd (harmonicCoanalyticPart f) (harmonicCoanalyticPart F) z)
+
 lemma harmonicConv_def (f F : ℂ → ℂ) :
     harmonicConv f F = fun z ↦
       hadamardProd (harmonicAnalyticPart f) (harmonicAnalyticPart F) z +
         conj (hadamardProd (harmonicCoanalyticPart f) (harmonicCoanalyticPart F) z) := rfl
+
 @[simp, grind =] lemma harmonicConv_apply (f F : ℂ → ℂ) (z : ℂ) :
     harmonicConv f F z =
       hadamardProd (harmonicAnalyticPart f) (harmonicAnalyticPart F) z +
@@ -768,8 +799,10 @@ section OpenEllipses
 $\{z \in \mathbb{C} : (\mathrm{Re}(z - c) / a)^2 + (\mathrm{Im}(z - c) / b)^2 < 1\}$. -/
 def openAxisEllipseAt (c : ℂ) (a b : ℝ) : Set ℂ :=
   {z : ℂ | ((z - c).re / a) ^ 2 + ((z - c).im / b) ^ 2 < 1}
+
 theorem openAxisEllipseAt_def (c : ℂ) (a b : ℝ) :
     openAxisEllipseAt c a b = {z : ℂ | ((z - c).re / a) ^ 2 + ((z - c).im / b) ^ 2 < 1} := rfl
+
 @[simp, grind =] theorem mem_openAxisEllipseAt_iff {c : ℂ} {a b : ℝ} {z : ℂ} :
     z ∈ openAxisEllipseAt c a b ↔ ((z - c).re / a) ^ 2 + ((z - c).im / b) ^ 2 < 1 := Iff.rfl
 
@@ -844,10 +877,12 @@ theorem openAxisEllipseAt_eq_image_ball (c : ℂ) {a b : ℝ} (ha : 0 < a) (hb :
 def IsOpenEllipse (E : Set ℂ) : Prop :=
   ∃ (c : ℂ) (u : Circle) (a b : ℝ),
     0 < a ∧ 0 < b ∧ E = (fun z : ℂ ↦ c + (u : ℂ) * z) '' openAxisEllipseAt 0 a b
+
 theorem isOpenEllipse_def {E : Set ℂ} :
     IsOpenEllipse E ↔
       ∃ (c : ℂ) (u : Circle) (a b : ℝ),
         0 < a ∧ 0 < b ∧ E = (fun z : ℂ ↦ c + (u : ℂ) * z) '' openAxisEllipseAt 0 a b := Iff.rfl
+
 @[simp, grind =] theorem isOpenEllipse_iff {E : Set ℂ} :
     IsOpenEllipse E ↔
       ∃ (c : ℂ) (u : Circle) (a b : ℝ),

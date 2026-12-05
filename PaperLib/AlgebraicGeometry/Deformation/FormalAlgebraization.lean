@@ -43,6 +43,7 @@ private lemma map_pow_smul_le {R A B : Type*} [CommRing R] [AddCommGroup A] [Mod
     [AddCommGroup B] [Module R B] (I : Ideal R) (n : ℕ) (f : A →ₗ[R] B) :
     Submodule.map f (I ^ (n + 1) • ⊤) ≤ I ^ (n + 1) • ⊤ := by
   rw [Submodule.map_smul'']; exact Submodule.smul_mono le_rfl le_top
+
 private lemma isInternal_iff {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [DecidableEq ι] (G : ι → Submodule R M) : DirectSum.IsInternal G ↔ iSupIndep G ∧ ⨆ i, G i = ⊤ :=
   DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top G
@@ -55,6 +56,7 @@ variable {R : Type u} [CommRing R] {K M Q : ℕ → Type v}
 @[expose] def IsMittagLefflerSystem (θ : ∀ n, M (n + 1) →ₗ[R] M n) : Prop :=
   ∀ m, ∃ k, ∃ hmk : m ≤ k, ∀ n (hkn : k ≤ n),
     LinearMap.range (θLE θ (hmk.trans hkn)) = LinearMap.range (θLE θ hmk)
+
 /-- Every inverse system of Artinian `R`-modules satisfies `IsMittagLefflerSystem`. -/
 theorem isMittagLefflerSystem_of_isArtinian (θ : ∀ n, M (n + 1) →ₗ[R] M n)
     [∀ n, IsArtinian R (M n)] : IsMittagLefflerSystem θ := fun m ↦ by
@@ -69,6 +71,7 @@ theorem isMittagLefflerSystem_of_isArtinian (θ : ∀ n, M (n + 1) →ₗ[R] M n
   exact ⟨m + d, Nat.le_add_right m d, fun n hn ↦
     (hle ((Nat.le_add_right m d).trans hn) (Nat.le_add_right m (n - m)) (by omega)).trans
       (congrArg OrderDual.ofDual (hd (n - m) (by omega)).symm)⟩
+
 /-- Over a Noetherian local ring `(R, 𝔪)`, any finite `R`-module killed by `𝔪^(n+1)` is Artinian. -/
 theorem isArtinian_of_finite_of_pow_smul_eq_bot [IsLocalRing R] [IsNoetherianRing R]
     {N : Type v} [AddCommGroup N] [Module R N] [Module.Finite R N] {n : ℕ}
@@ -84,6 +87,7 @@ theorem isArtinian_of_finite_of_pow_smul_eq_bot [IsLocalRing R] [IsNoetherianRin
     Quotient.inductionOn' q fun r ↦ S.smul_mem r hx⟩, fun h ↦ lt_iff_le_not_ge.mpr ⟨fun _ hx ↦
       h.le hx, fun hle ↦ h.not_ge fun _ hx ↦ hle hx⟩⟩ : RelHom (LT.lt (α := Submodule R N))
       (LT.lt (α := Submodule (R ⧸ I) N))) (wellFounded_lt (α := Submodule (R ⧸ I) N))).apply⟩
+
 /-- Over Noetherian local `(R, 𝔪)`, finite `R`-module systems killed by `𝔪^(n+1)` are ML. -/
 theorem isMittagLefflerSystem_of_finite_quotient_maximalIdeal_pow
     [IsLocalRing R] [IsNoetherianRing R] (θ : ∀ n, M (n + 1) →ₗ[R] M n) [∀ n, Module.Finite R (M n)]
@@ -91,6 +95,7 @@ theorem isMittagLefflerSystem_of_finite_quotient_maximalIdeal_pow
     IsMittagLefflerSystem θ :=
   have : ∀ n, IsArtinian R (M n) := fun n ↦ isArtinian_of_finite_of_pow_smul_eq_bot (hann n)
   isMittagLefflerSystem_of_isArtinian θ
+
 private lemma θLE_comp_map {θ : ∀ n, K (n + 1) →ₗ[R] K n} {θ' : ∀ n, M (n + 1) →ₗ[R] M n}
     (f : ∀ n, K n →ₗ[R] M n) (hf : ∀ n x, θ' n (f (n + 1) x) = f n (θ n x))
     {m n : ℕ} (h : m ≤ n) (x : K n) : θLE θ' h (f n x) = f m (θLE θ h x) := by
@@ -98,6 +103,7 @@ private lemma θLE_comp_map {θ : ∀ n, K (n + 1) →ₗ[R] K n} {θ' : ∀ n, 
   | base => simp [θLE_refl]
   | succ k hk ih =>
     rw [θLE_succ_of_le θ' hk, θLE_succ_of_le θ hk]; exact (congrArg _ (hf k x)).trans (ih _)
+
 /-- **Mittag–Leffler exactness**: `varprojlim` preserves short exactness when `(K_n)` is ML. -/
 theorem exact_adicProjectiveLimitMap_of_isMittagLeffler
     {θK : ∀ n, K (n + 1) →ₗ[R] K n} {θM : ∀ n, M (n + 1) →ₗ[R] M n} {θQ : ∀ n, Q (n + 1) →ₗ[R] Q n}
@@ -156,6 +162,7 @@ theorem artinRees_pow_inf_eq_pow_smul [IsNoetherianRing R] (I : Ideal R)
     {M : Type v} [AddCommGroup M] [Module R M] [Module.Finite R M] (N : Submodule R M) :
     ∃ c, ∀ n, c ≤ n → (I ^ n • (⊤ : Submodule R M)) ⊓ N =
       I ^ (n - c) • ((I ^ c • (⊤ : Submodule R M)) ⊓ N) := Ideal.exists_pow_inf_eq_pow_smul I N
+
 /-- Quotient base-change criterion: surjective `f` with kernel `J • ⊤` gives `IsBaseChange`. -/
 theorem isBaseChange_quotient_of_surjective_ker (J : Ideal R) {M N : Type u}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module (R ⧸ J) N]
@@ -178,6 +185,7 @@ theorem isBaseChange_quotient_of_surjective_ker (J : Ideal R) {M N : Type u}
                            rw [smul_add, eR.map_add, eR.map_add, smul_add, hx, hy] }
   exact IsBaseChange.of_equiv eQ fun x ↦ by
     change eR (Ideal.Quotient.mk J 1 ⊗ₜ[R] x) = f x; rw [ht, one_smul]
+
 /-- **Complete Hom rigidity**: mod-`I^(n+1)` reductions recover Homs over complete `(R, I)`. -/
 theorem bijective_linearMap_adicReduction [IsNoetherianRing R] (I : Ideal R) [IsAdicComplete I R]
     {M N : Type v} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module.Finite R N] :
@@ -219,8 +227,10 @@ section
 variable {R : Type u} [CommRing R]
 instance instFormalGradedRingCommRing (S : FormalGradedRing R) (n : ℕ) : CommRing (S.ring n) :=
   S.instCommRing n
+
 instance instFormalGradedRingAlgebra (S : FormalGradedRing R) (n : ℕ) : Algebra R (S.ring n) :=
   S.instAlgebra n
+
 /-- Data-only inverse system `(M_n, α_n)` of `ℤ`-graded modules over `S`. Zero `: Prop` fields. -/
 structure FormalCoherentModule (S : FormalGradedRing R) : Type (u + 1) where
   /-- Level-`n` carrier `F_n`. -/ carrier : ℕ → Type u
@@ -229,14 +239,19 @@ structure FormalCoherentModule (S : FormalGradedRing R) : Type (u + 1) where
   /-- `R`-module on `carrier n`. -/ [instModuleR : ∀ n, Module R (carrier n)]
   /-- Degree-`d` piece `F_{n, d}`. -/ grade : ∀ n, ℤ → Submodule R (carrier n)
   /-- Transition `F_{n+1} →ₗ[R] F_n`. -/ transition : ∀ n, carrier (n + 1) →ₗ[R] carrier n
+
 /-- Canonical alias `FormalCoherentSystem` for inverse systems of coherent sheaves / modules. -/
 abbrev FormalCoherentSystem (S : FormalGradedRing R) : Type (u + 1) := FormalCoherentModule S
+
 instance instFormalCoherentModuleAddCommGroup {S : FormalGradedRing R}
     (F : FormalCoherentSystem S) (n : ℕ) : AddCommGroup (F.carrier n) := F.instAddCommGroup n
+
 instance instFormalCoherentModuleModule {S : FormalGradedRing R}
     (F : FormalCoherentSystem S) (n : ℕ) : Module (S.ring n) (F.carrier n) := F.instModule n
+
 instance instFormalCoherentModuleModuleR {S : FormalGradedRing R}
     (F : FormalCoherentSystem S) (n : ℕ) : Module R (F.carrier n) := F.instModuleR n
+
 /-- Data-only levelwise morphism between two `FormalCoherentSystem`s over `S`. -/
 @[ext] structure FormalCoherentHom {S : FormalGradedRing R} (F G : FormalCoherentSystem S) :
     Type u where
@@ -250,6 +265,7 @@ structure FormalProjectiveTower (R : Type u) [CommRing R] (I : Ideal R) : Type (
   /-- Invertible sheaf `ℒ_n`. -/ lineBundle : ∀ n, InvertibleSheaf (level n)
   /-- Pullback iso `(step n)^* ℒ_{n+1} ≅ ℒ_n`. -/ pullbackIso : ∀ n,
     (Scheme.Modules.pullback (step n)).obj (lineBundle (n + 1)).obj ≅ (lineBundle n).obj
+
 private lemma isInternal_of_pointwise {R : Type u} [CommRing R] {ι : Type*} [DecidableEq ι]
     {M : ℕ → Type u} [∀ n, AddCommGroup (M n)] [∀ n, Module R (M n)]
     {G : ∀ n, ι → Submodule R (M n)} (hint : ∀ n, DirectSum.IsInternal (G n))
@@ -265,6 +281,7 @@ private lemma isInternal_of_pointwise {R : Type u} [CommRing R] {ι : Type*} [De
           (motive := fun w _ ↦ w.1 n ∈ ⨆ (j) (_ : j ≠ d), G n j)
           (fun hi w hw ↦ Submodule.mem_iSup_of_mem i (Submodule.mem_iSup_of_mem hi (hmem i w hw n)))
           (zero_mem _) (fun _ _ _ _ ↦ add_mem) hz) (zero_mem _) (fun _ _ _ _ ↦ add_mem) hxs), hspan⟩
+
 @[instance_reducible] private def gradedAlgebraTransfer {R₁ R₂ A : Type*} [CommRing R₁]
     [CommRing R₂] [CommRing A] [Algebra R₁ A] [Algebra R₂ A] {G₁ : ℕ → Submodule R₁ A}
     (G₂ : ℕ → Submodule R₂ A) [GradedAlgebra G₁] (hmem : ∀ d x, x ∈ G₂ d ↔ x ∈ G₁ d) :
@@ -285,6 +302,7 @@ private lemma isInternal_of_pointwise {R : Type u} [CommRing R] {ι : Type*} [De
       (Function.bijective_iff_has_inverse.mpr ⟨invM,
         fun z ↦ DirectSum.induction_on z (by simp) (fun _ _ ↦ by simp [toM, invM]) (by simp_all),
         fun z ↦ DirectSum.induction_on z (by simp) (fun _ _ ↦ by simp [toM, invM]) (by simp_all)⟩)
+
 /-- Submodule of compatible sequences lying pointwise in a family of submodules `G n`. -/
 @[expose] def gradedLimitSub {R : Type u} [CommRing R] {M : ℕ → Type u}
     [∀ n, AddCommGroup (M n)] [∀ n, Module R (M n)]
@@ -295,6 +313,7 @@ private lemma isInternal_of_pointwise {R : Type u} [CommRing R] {ι : Type*} [De
     ⟨fun n ↦ map_zero (θ n), fun n ↦ zero_mem (G n)⟩⟩,
     fun r _ hx ↦ ⟨fun n ↦ by rw [Pi.smul_apply, map_smul, hx.1 n]; rfl,
       fun n ↦ Submodule.smul_mem (G n) r (hx.2 n)⟩⟩
+
 /-- Equivalence between compatible homogeneous sequences in `H` and `adicProjectiveLimit`. -/
 @[expose] def gradedLimitEquiv {R : Type u} [CommRing R] {M : ℕ → Type u}
     [∀ n, AddCommGroup (M n)] [∀ n, Module R (M n)] {θ : ∀ n, M (n + 1) →ₗ[R] M n}
@@ -313,6 +332,7 @@ private lemma isInternal_of_pointwise {R : Type u} [CommRing R] {ι : Type*} [De
     right_inv _ := Subtype.ext (funext fun _ ↦ Subtype.ext rfl),
     map_add' _ _ := Subtype.ext (funext fun _ ↦ Subtype.ext rfl),
     map_smul' _ _ := Subtype.ext (funext fun _ ↦ Subtype.ext rfl) }
+
 private lemma map_decompose_eq {R A B ι : Type*} [DecidableEq ι] [CommRing R]
     [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B] {G₁ : ι → Submodule R A}
     [DirectSum.Decomposition G₁] {G₂ : ι → Submodule R B} [DirectSum.Decomposition G₂]
@@ -328,6 +348,7 @@ private lemma map_decompose_eq {R A B ι : Type*} [DecidableEq ι] [CommRing R]
     rwa [decompose_of_mem_same G₂ (hf d _), decompose_of_mem_same G₂ hy] at h0
   · intro i _ hid; change (decompose G₂ _ d).1 = 0; rw [decompose_of_mem_ne G₂ (hf i _) hid]
   · intro hd; rw [DFinsupp.notMem_support_iff.mp hd, ZeroMemClass.coe_zero, map_zero, map_zero]
+
 private lemma surjective_and_ker_of_degEquiv {R : Type u} [CommRing R] (I : Ideal R)
     [IsNoetherianRing R] [IsAdicComplete I R] {ι : Type*} [DecidableEq ι]
     {L : Type u} [AddCommGroup L] [Module R L] (Glim : ι → Submodule R L)
@@ -371,11 +392,13 @@ variable {R : Type u} [CommRing R] (S : FormalGradedRing R)
 /-- Transitions of `S` preserve the `ℕ`-grading. -/
 @[expose] def IsGradedTransition : Prop :=
   ∀ (n d : ℕ) (x : S.ring (n + 1)), x ∈ S.grade (n + 1) d → S.transition n x ∈ S.grade n d
+
 /-- Degree-`d` `R`-linear transition `S_{n+1, d} →ₗ[R] S_{n, d}`. -/
 @[expose] def degTransition (hgr : S.IsGradedTransition) (d n : ℕ) :
     S.grade (n + 1) d →ₗ[R] S.grade n d :=
   ⟨⟨fun x ↦ ⟨S.transition n x.1, hgr n d x.1 x.2⟩, fun _ _ ↦ Subtype.ext (map_add _ _ _)⟩,
     fun _ _ ↦ Subtype.ext (map_smul _ _ _)⟩
+
 /-- Adic coherence predicate on `S` with respect to `I : Ideal R`. -/
 @[expose] def IsAdic (I : Ideal R) : Prop :=
   ∃ hgr : S.IsGradedTransition, (∀ n, (I ^ (n + 1) • (⊤ : Submodule R (S.ring n))) = ⊥) ∧
@@ -384,13 +407,16 @@ variable {R : Type u} [CommRing R] (S : FormalGradedRing R)
     (∀ n d, LinearMap.ker (S.degTransition hgr d n) =
       (I ^ (n + 1) • (⊤ : Submodule R (S.grade (n + 1) d)))) ∧
     (∀ d, Module.Finite R (S.grade 0 d))
+
 /-- Special-fiber degree-one generation of `S.ring 0`. -/
 @[expose] def IsDegOneGeneratedZero : Prop :=
   ∃ (r : ℕ) (g : Fin r → S.grade 0 1), ∀ d, 0 < d →
     (S.grade 0 d : Set (S.ring 0)) ⊆ Algebra.adjoin R (Set.range fun i : Fin r ↦ (g i).1)
+
 /-- Degree-`d` compatible sequences as an `R`-submodule of `∀ n, S.ring n`. -/
 @[expose] def limitGradeSub (d : ℕ) : Submodule R (∀ n, S.ring n) :=
   gradedLimitSub (fun n ↦ (S.transition n).toLinearMap) (fun n ↦ S.grade n d)
+
 /-- **Homogeneous projective limit graded algebra** `S_∞ = ⨁_{d ≥ 0} varprojlim_n S_{n, d}`. -/
 @[expose] def limitRing (hmon : ∀ n, SetLike.GradedMonoid (S.grade n)) :
     Subalgebra R (∀ n, S.ring n) where
@@ -410,17 +436,20 @@ variable {R : Type u} [CommRing R] (S : FormalGradedRing R)
   algebraMap_mem' r := Submodule.mem_iSup_of_mem 0 ⟨fun n ↦ (S.transition n).commutes r, fun n ↦ by
     change algebraMap R (S.ring n) r ∈ S.grade n 0
     rw [Algebra.algebraMap_eq_smul_one]; exact Submodule.smul_mem _ r (hmon n).one_mem⟩
+
 /-- Elements of `S.limitRing hmon` satisfy the inverse-system transition equations. -/
 theorem limitRing_compat (hmon : ∀ n, SetLike.GradedMonoid (S.grade n))
     (x : S.limitRing hmon) (n : ℕ) : S.transition n (x.1 (n + 1)) = x.1 n :=
   Submodule.iSup_induction' S.limitGradeSub (motive := fun z _ ↦ S.transition n (z (n + 1)) = z n)
     (fun _ _ hz ↦ hz.1 n) (map_zero _)
     (fun _ _ _ _ h1 h2 ↦ by rw [Pi.add_apply, map_add, h1, h2]; rfl) x.2
+
 /-- Degree-`d` homogeneous piece of `S.limitRing hmon`. -/
 @[expose] def limitGrade (hmon : ∀ n, SetLike.GradedMonoid (S.grade n)) (d : ℕ) :
     Submodule R (S.limitRing hmon) :=
   ⟨⟨⟨{ x | ∀ n, x.1 n ∈ S.grade n d }, fun hx hy n ↦ add_mem (hx n) (hy n)⟩, fun _ ↦ zero_mem _⟩,
     fun r _ hx n ↦ Submodule.smul_mem _ r (hx n)⟩
+
 /-- Canonical `GradedAlgebra` instance on `S.limitRing hmon`. -/
 @[instance_reducible] def gradedAlgebraLimitGrade [∀ n, GradedAlgebra (S.grade n)] :
     GradedAlgebra (S.limitGrade fun _ ↦ inferInstance) := by
@@ -433,6 +462,7 @@ theorem limitRing_compat (hmon : ∀ n, SetLike.GradedMonoid (S.grade n))
       (eq_top_iff.mpr fun x _ ↦ Submodule.iSup_induction' S.limitGradeSub
         (motive := fun z hz ↦ (⟨z, hz⟩ : S.limitRing hmon) ∈ ⨆ d, S.limitGrade hmon d)
         (fun d _ hz ↦ Submodule.mem_iSup_of_mem d hz.2) (zero_mem _) (fun _ _ _ _ ↦ add_mem) x.2)
+
 /-- Canonical `R`-linear equivalence `S.limitGrade hmon d ≃ₗ[R] adicProjectiveLimit`. -/
 @[expose] def limitGradeEquiv (hmon : ∀ n, SetLike.GradedMonoid (S.grade n))
     (hgr : S.IsGradedTransition) (d : ℕ) : S.limitGrade hmon d ≃ₗ[R]
@@ -440,14 +470,17 @@ theorem limitRing_compat (hmon : ∀ n, SetLike.GradedMonoid (S.grade n))
   gradedLimitEquiv (L := (S.limitRing hmon).toSubmodule) (S.degTransition hgr d) (fun _ _ ↦ rfl)
     (fun x n ↦ S.limitRing_compat hmon x n)
     (fun _ h1 h2 ↦ Submodule.mem_iSup_of_mem d ⟨h1, h2⟩) (S.limitGrade hmon d) (fun _ ↦ Iff.rfl)
+
 /-- Level-`n` projection `S_∞ →ₐ[R] S_n`. -/
 @[expose] def limitProj (hmon : ∀ n, SetLike.GradedMonoid (S.grade n)) (n : ℕ) :
     S.limitRing hmon →ₐ[R] S.ring n :=
   ⟨⟨⟨⟨fun x ↦ x.1 n, rfl⟩, fun _ _ ↦ rfl⟩, rfl, fun _ _ ↦ rfl⟩, fun _ ↦ rfl⟩
+
 /-- Level-`n` evaluation of `S.limitGradeEquiv` agrees with `S.limitProj`. -/
 @[simp] theorem limitGradeEquiv_apply (hmon : ∀ n, SetLike.GradedMonoid (S.grade n))
     (hgr : S.IsGradedTransition) (d n : ℕ) (x : S.limitGrade hmon d) :
     ((S.limitGradeEquiv hmon hgr d x).1 n).1 = S.limitProj hmon n x.1 := rfl
+
 /-- `(R ⧸ I^(n+1))`-algebra structure on `S.ring n` induced by `I^(n+1)`-annihilation. -/
 @[instance_reducible, expose] def quotAlgebra (I : Ideal R)
     (hRingAnn : ∀ n, (I ^ (n + 1) • (⊤ : Submodule R (S.ring n))) = ⊥) (n : ℕ) :
@@ -456,6 +489,7 @@ theorem limitRing_compat (hmon : ∀ n, SetLike.GradedMonoid (S.grade n))
     have h0 : r • (1 : S.ring n) = 0 :=
       (Submodule.mem_bot R).mp (hRingAnn n ▸ Submodule.smul_mem_smul hr Submodule.mem_top)
     simpa [Algebra.smul_def] using h0
+
 /-- Degree-`d` piece `S.grade n d` viewed as an `(R ⧸ I^(n+1))`-submodule of `S.ring n`. -/
 @[expose] def quotGrade (I : Ideal R)
     (hRingAnn : ∀ n, (I ^ (n + 1) • (⊤ : Submodule R (S.ring n))) = ⊥) (n d : ℕ) :
@@ -464,12 +498,14 @@ theorem limitRing_compat (hmon : ∀ n, SetLike.GradedMonoid (S.grade n))
     Quotient.inductionOn' q fun r ↦ by
       change algebraMap R (S.ring n) r * _ ∈ _
       rw [← Algebra.smul_def]; exact (S.grade n d).smul_mem r hx⟩
+
 /-- `GradedAlgebra` instance on `S.quotGrade I hRingAnn n`. -/
 @[instance_reducible] def gradedAlgebraQuotGrade (I : Ideal R)
     (hRingAnn : ∀ n, (I ^ (n + 1) • (⊤ : Submodule R (S.ring n))) = ⊥) (n : ℕ)
     [GradedAlgebra (S.grade n)] :
     let _ := S.quotAlgebra I hRingAnn n; GradedAlgebra (S.quotGrade I hRingAnn n) :=
   let _ := S.quotAlgebra I hRingAnn n; gradedAlgebraTransfer (G₁ := S.grade n) _ (fun _ _ ↦ Iff.rfl)
+
 /-- Structure-sheaf `FormalCoherentSystem` of `S` viewed as a `ℤ`-graded self-module. -/
 @[expose] def asCoherentSystem : FormalCoherentSystem S where
   carrier := S.ring; instAddCommGroup _ := inferInstance; instModule _ := inferInstance
@@ -482,19 +518,23 @@ variable {R : Type u} [CommRing R] {S : FormalGradedRing R} (F : FormalCoherentS
 @[expose] def twist (m : ℤ) : FormalCoherentSystem S where
   carrier := F.carrier; instAddCommGroup := F.instAddCommGroup; instModule := F.instModule
   instModuleR := F.instModuleR; grade n k := F.grade n (k + m); transition := F.transition
+
 /-- Associated quasi-coherent sheaf `F_n~` on `Proj (S.grade n)` at level `n`. -/
 @[expose] def levelSheaf (n : ℕ) [GradedRing (S.grade n)]
     [GradedModuleAction (S.grade n) (F.grade n)] : (Proj (S.grade n)).Modules :=
   Proj.gradedModuleSheaf (S.grade n) (F.grade n)
+
 /-- Transitions of `F` preserve grading and are `S.transition`-semilinear. -/
 @[expose] def IsGradedSemilinear : Prop :=
   (∀ n (d : ℤ) x, x ∈ F.grade (n + 1) d → F.transition n x ∈ F.grade n d) ∧
   (∀ n (a : S.ring (n + 1)) x, F.transition n (a • x) = S.transition n a • F.transition n x)
+
 /-- Degree-`d` `R`-linear transition `F_{n+1, d} →ₗ[R] F_{n, d}`. -/
 @[expose] def degTransition (hgr : F.IsGradedSemilinear) (d : ℤ) (n : ℕ) :
     F.grade (n + 1) d →ₗ[R] F.grade n d :=
   ⟨⟨fun x ↦ ⟨F.transition n x.1, hgr.1 n d x.1 x.2⟩, fun _ _ ↦ Subtype.ext (map_add _ _ _)⟩,
     fun _ _ ↦ Subtype.ext (map_smul _ _ _)⟩
+
 /-- Adic coherence predicate on `F` over `S` with respect to `I : Ideal R`. -/
 @[expose] def IsAdicCoherent (I : Ideal R) : Prop :=
   ∃ hgr : F.IsGradedSemilinear, (∀ n, IsScalarTower R (S.ring n) (F.carrier n)) ∧
@@ -508,6 +548,7 @@ variable {R : Type u} [CommRing R] {S : FormalGradedRing R} (F : FormalCoherentS
     (∃ (s : ℕ) (e : Fin s → ℤ) (g : ∀ j : Fin s, F.grade 0 (e j)), ∀ (d : ℤ) (y : F.grade 0 d),
       ∃ c : ∀ j : Fin s, S.grade 0 (d - e j).toNat,
         y.1 = ∑ j : Fin s, if _ : 0 ≤ d - e j then (c j).1 • (g j).1 else 0)
+
 /-- Serre twisting preserves `IsAdicCoherent`. -/
 theorem twist_isAdicCoherent (I : Ideal R) (hF : F.IsAdicCoherent I) (m : ℤ) :
     (F.twist m).IsAdicCoherent I := by
@@ -526,15 +567,19 @@ theorem twist_isAdicCoherent (I : Ideal R) (hF : F.IsAdicCoherent I) (m : ℤ) :
   have hint := (isInternal_iff (F.grade n)).mp (DirectSum.Decomposition.isInternal (F.grade n))
   exact ⟨((isInternal_iff _).mpr ⟨hint.1.comp (Equiv.addRight m).injective,
     (Equiv.iSup_comp (g := F.grade n) (Equiv.addRight m)).trans hint.2⟩).chooseDecomposition⟩
+
 /-- Degree-`d` compatible sequences as an `R`-submodule of `∀ n, F.carrier n`. -/
 @[expose] def limitGradeSub (d : ℤ) : Submodule R (∀ n, F.carrier n) :=
   gradedLimitSub F.transition (fun n ↦ F.grade n d)
+
 /-- **Algebraized graded module** `L = ⨁_{d : ℤ} varprojlim_n F_{n, d}`. -/
 @[expose] def limitModule : Submodule R (∀ n, F.carrier n) := ⨆ d : ℤ, F.limitGradeSub d
+
 /-- Degree-`d` homogeneous piece of `F.limitModule`. -/
 @[expose] def limitGrade (d : ℤ) : Submodule R F.limitModule :=
   ⟨⟨⟨{ x | ∀ n, x.1 n ∈ F.grade n d }, fun hx hy n ↦ add_mem (hx n) (hy n)⟩, fun _ ↦ zero_mem _⟩,
     fun r _ hx n ↦ Submodule.smul_mem _ r (hx n)⟩
+
 /-- Level-`n` projection `F.limitModule →ₗ[R] F.carrier n`. -/
 @[expose] def limitProj (n : ℕ) : F.limitModule →ₗ[R] F.carrier n :=
   ⟨⟨fun x ↦ x.1 n, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
@@ -545,6 +590,7 @@ end FormalCoherentModule
   (∀ n x, G.transition n (φ.app (n + 1) x) = φ.app n (F.transition n x)) ∧
   (∀ n (a : S.ring n) x, φ.app n (a • x) = a • φ.app n x) ∧
   (∀ n (d : ℤ) x, x ∈ F.grade n d → φ.app n x ∈ G.grade n d)
+
 /-- Any `I`-adic `FormalGradedRing` yields an `I`-adic coherent structure-sheaf system. -/
 theorem FormalGradedRing.asCoherentSystem_isAdicCoherent {R : Type u} [CommRing R] (I : Ideal R)
     (S : FormalGradedRing R) [hGA : ∀ n, GradedAlgebra (S.grade n)] (hadic : S.IsAdic I) :
@@ -592,6 +638,7 @@ theorem finite_limitGrade (I : Ideal R) [IsAdicComplete I R] (S : FormalGradedRi
   rcases hadic with ⟨hgr, _, hAnn, hSurj, hKer, hFin⟩; have := hFin d
   have := finite_adicProjectiveLimit (I := I) (θ := S.degTransition hgr d) (hAnn · d) (hSurj · d)
     (hKer · d); exact Module.Finite.equiv (S.limitGradeEquiv hmon hgr d).symm
+
 /-- `S.limitProj hmon n` maps `S.limitGrade hmon d` surjectively onto `S.grade n d`. -/
 theorem limitProj_grade_surjective (I : Ideal R) (S : FormalGradedRing R)
     (hmon : ∀ n, SetLike.GradedMonoid (S.grade n)) (hadic : S.IsAdic I) (n d : ℕ)
@@ -600,6 +647,7 @@ theorem limitProj_grade_surjective (I : Ideal R) (S : FormalGradedRing R)
   let ⟨z, hz⟩ := adicProjectiveLimitProj_surjective (fun k ↦ hSurj k d) n y
   ⟨(S.limitGradeEquiv hmon hgr d).symm z,
     congrArg Subtype.val (adicProjectiveLimitProj_apply _ n z ▸ hz)⟩
+
 /-- Over complete Noetherian `(R, I)`, `S.limitProj hmon n` is surjective, kernel `I^(n+1)•⊤`. -/
 theorem limitProj_surjective_and_ker (I : Ideal R) [IsNoetherianRing R] [IsAdicComplete I R]
     (S : FormalGradedRing R) [∀ k, GradedAlgebra (S.grade k)] (hadic : S.IsAdic I) (n : ℕ) :
@@ -610,6 +658,7 @@ theorem limitProj_surjective_and_ker (I : Ideal R) [IsNoetherianRing R] [IsAdicC
   exact surjective_and_ker_of_degEquiv I (S.limitGrade hmon) S.grade (S.degTransition hgr)
     (fun k ↦ (S.limitProj hmon k).toLinearMap) (fun k _ x ↦ x.2 k)
     (S.limitGradeEquiv hmon hgr) (fun _ _ _ ↦ rfl) hA hS hK hF n
+
 open _root_.SymmetricAlgebra in
 /-- **Nakayama lifting of homogeneous degree-one generators** from `S.ring 0` to `S.limitRing`. -/
 theorem exists_degOneGen_limitRing (I : Ideal R) [IsAdicComplete I R] (S : FormalGradedRing R)
@@ -695,12 +744,14 @@ variable (I : Ideal R) [IsNoetherianRing R] [IsAdicComplete I R]
       (fun _ _ h1 h2 ↦ by rw [add_smul]; exact add_mem h1 h2)).comp
     (RingHom.quotientKerEquivOfSurjective (f := (S.limitProj hmon n).toRingHom)
       hsk.1).symm.toRingHom
+
 /-- `I`-adic completion functor sending `(M, ℳ)` to its `FormalCoherentSystem S`. -/
 @[expose] def formalCompletionSystem (ℳ : ℤ → Submodule R M) : FormalCoherentSystem S where
   carrier n := M ⧸ (I ^ (n + 1) • (⊤ : Submodule R M))
   instAddCommGroup _ := inferInstance; instModule n := quotModuleOfLimitProj I S hadic n
   instModuleR _ := inferInstance; transition n := factorPow I M (Nat.le_succ (n + 1))
   grade n d := Submodule.map (mkQ (I ^ (n + 1) • (⊤ : Submodule R M))) (ℳ d)
+
 /-- Scalar action of `S.limitProj hmon n a` on `(formalCompletionSystem I S hadic ℳ).carrier n`. -/
 theorem formalCompletionSystem_smul_mk (ℳ : ℤ → Submodule R M) (n : ℕ)
     (a : S.limitRing (fun _ ↦ inferInstance)) (m : M) :
@@ -717,6 +768,7 @@ theorem formalCompletionSystem_smul_mk (ℳ : ℤ → Submodule R M) (n : ℕ)
     (Submodule.Quotient.mk m) = _
   unfold quotModuleOfLimitProj; rw [hcomp, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
     RingHom.coe_coe, show e.symm (S.limitProj hmon n a) = Ideal.Quotient.mk _ a from h1]; rfl
+
 /-- Scalar tower `R → S.ring n → End((formalCompletionSystem I S hadic ℳ).carrier n)`. -/
 instance instIsScalarTowerFormalCompletion (ℳ : ℤ → Submodule R M) (n : ℕ) :
     IsScalarTower R (S.ring n) ((formalCompletionSystem I S hadic ℳ).carrier n) :=
@@ -724,21 +776,25 @@ instance instIsScalarTowerFormalCompletion (ℳ : ℤ → Submodule R M) (n : �
     let qm : (formalCompletionSystem I S hadic ℳ).carrier n := Submodule.Quotient.mk m
     change S.limitProj (fun _ ↦ inferInstance) n (algebraMap R _ r) • qm = r • qm
     rw [formalCompletionSystem_smul_mk I S hadic ℳ]; exact congrArg _ (algebraMap_smul _ r m)
+
 /-- `R` and `S.ring n` scalar actions commute on `(formalCompletionSystem ...).carrier n`. -/
 instance instSMulCommClassFormalCompletion (ℳ : ℤ → Submodule R M) (n : ℕ) :
     SMulCommClass R (S.ring n) ((formalCompletionSystem I S hadic ℳ).carrier n) :=
   ⟨fun r s q ↦ by rw [← algebraMap_smul (S.ring n) r (s • q), ← algebraMap_smul (S.ring n) r q,
     smul_smul, mul_comm, ← smul_smul]⟩
+
 /-- Scalar tower `IsScalarTower R (S.ring n)` for `quotModuleOfLimitProj`. -/
 theorem isScalarTower_quotModuleOfLimitProj (n : ℕ) :
     let _ := quotModuleOfLimitProj I S hadic (M := M) n
     IsScalarTower R (S.ring n) (M ⧸ (I ^ (n + 1) • (⊤ : Submodule R M))) :=
   instIsScalarTowerFormalCompletion I S hadic (fun _ ↦ ⊥) n
+
 /-- Commutativity `SMulCommClass R (S.ring n)` for `quotModuleOfLimitProj`. -/
 theorem smulCommClass_quotModuleOfLimitProj (n : ℕ) :
     let _ := quotModuleOfLimitProj I S hadic (M := M) n
     SMulCommClass R (S.ring n) (M ⧸ (I ^ (n + 1) • (⊤ : Submodule R M))) :=
   instSMulCommClassFormalCompletion I S hadic (fun _ ↦ ⊥) n
+
 /-- Action of `I`-adic completion on graded `S.limitRing`-linear morphisms. -/
 @[expose] def formalCompletionHom (ℳ : ℤ → Submodule R M) (𝒩 : ℤ → Submodule R N)
     (f : M →ₗ[S.limitRing (fun _ ↦ inferInstance)] N) : FormalCoherentHom
@@ -746,6 +802,7 @@ theorem smulCommClass_quotModuleOfLimitProj (n : ℕ) :
   ⟨fun n ↦ mapQ (I ^ (n + 1) • ⊤) (I ^ (n + 1) • ⊤) (f.restrictScalars R) (by
     rw [← Submodule.map_le_iff_le_comap, Submodule.map_smul'']
     exact Submodule.smul_mono le_rfl le_top)⟩
+
 /-- `formalCompletionHom` of a degree-preserving `S.limitRing`-linear map is compatible. -/
 theorem formalCompletionHom_isCompatible (ℳ : ℤ → Submodule R M) (𝒩 : ℤ → Submodule R N)
     (f : M →ₗ[S.limitRing (fun _ ↦ inferInstance)] N)
@@ -763,6 +820,7 @@ theorem formalCompletionHom_isCompatible (ℳ : ℤ → Submodule R M) (𝒩 : �
         formalCompletionSystem_smul_mk I S hadic 𝒩 n a (f m)]
       exact congrArg Submodule.Quotient.mk (f.map_smul a m),
     fun _ d _ ⟨x, hx, hEq⟩ ↦ ⟨f x, hf d x hx, hEq ▸ rfl⟩⟩
+
 /-- `GradedModuleAction` on each level of `formalCompletionSystem`. -/
 theorem gradedModuleActionFormalCompletion (ℳ : ℤ → Submodule R M)
     [GradedModuleAction (S.limitGrade (fun _ ↦ inferInstance)) ℳ] (n : ℕ) :
@@ -783,6 +841,7 @@ private lemma mem_pow_smul_grade_iff {M : Type u} [AddCommGroup M] [Module R M]
     exact (Subtype.ext (decompose_of_mem_same ℳ y.2) : pD y.1 = y) ▸
       map_pow_smul_le I n pD ⟨_, hy, rfl⟩,
    fun hy ↦ map_pow_smul_le I n (ℳ d).subtype ⟨y, hy, rfl⟩⟩
+
 /-- **Serre twisting surjectivity**: `m > -(k + 2)` kills `H¹(ℙ^{k+1}_R, 𝒪(m))`, lifting `H⁰`. -/
 theorem serre_twist_sections_surjective (k : ℕ) (m : ℤ) (hm : -((k + 2 : ℕ) : ℤ) < m)
     (S_ex : ShortComplex (Proj (TauCeti.SymmetricAlgebra.homogeneousSubmodule R
@@ -793,6 +852,7 @@ theorem serre_twist_sections_surjective (k : ℕ) (m : ℤ) (hm : -((k + 2 : ℕ
   Scheme.Modules.sections_surjective hS <| by
     rw [hX₁]; exact Module.Basis.subsingleton_cohomology_twistingSheaf_of_neg_card_lt
       (Pi.basisFun R (Fin (k + 2))) (by simpa using hm) Nat.one_pos
+
 /-- Projective scheme, ample `𝒪_X(1)`, and coupled `FormalProjectiveTower` for `S`. -/
 @[expose] def FormalGradedRing.HasProjectiveAlgebraization [IsLocalRing R] (S : FormalGradedRing R)
     [∀ k, GradedAlgebra (S.grade k)] : Prop :=
@@ -812,6 +872,7 @@ theorem serre_twist_sections_surjective (k : ℕ) (m : ℤ) (hm : -((k + 2 : ℕ
             ((AdicThickeningSystem.spfToSpec (maximalIdeal R)).app n) ∧
           T.step n ≫ ι (n + 1) = ι n ∧ Nonempty ((Scheme.Modules.pullback (ι n)).obj
             (Proj.twistingSheaf lG 1) ≅ (T.lineBundle n).obj)
+
 /-- Essential surjectivity and level-`n` sheaf algebraization for a `FormalCoherentSystem` `F`. -/
 @[expose] def FormalCoherentModule.HasAlgebraization [IsLocalRing R] [IsNoetherianRing R]
     [IsAdicComplete (maximalIdeal R) R] {S : FormalGradedRing R} [∀ k, GradedAlgebra (S.grade k)]
@@ -829,6 +890,7 @@ theorem serre_twist_sections_surjective (k : ℕ) (m : ℤ) (hm : -((k + 2 : ℕ
         (∀ x : F.limitModule, e (Submodule.Quotient.mk x) = F.limitProj n x) ∧
         ∀ [GradedModuleAction (S.grade n) (F.grade n)],
           Nonempty (Proj.gradedModuleSheaf (S.grade n) (C.grade n) ≅ F.levelSheaf n)
+
 open _root_.SymmetricAlgebra in
 private lemma grothendieck_part1_aux [IsLocalRing R] [IsNoetherianRing R]
     [IsAdicComplete (maximalIdeal R) R] (S : FormalGradedRing R) [∀ k, GradedAlgebra (S.grade k)]
@@ -891,6 +953,7 @@ private lemma grothendieck_part1_aux [IsLocalRing R] [IsNoetherianRing R]
           (S.limitProj hmon n).toLinearMap hsurj hker)),
     by rw [← Proj.map_comp]; congr 1; ext x; exact S.limitRing_compat hmon x n,
     ⟨Proj.pullbackTwistingSheafIso (fn n) (hirr_f n) a ha hcover 1⟩⟩
+
 private lemma grothendieck_part3_aux [IsLocalRing R] [IsNoetherianRing R]
     [IsAdicComplete (maximalIdeal R) R] (S : FormalGradedRing R) [∀ k, GradedAlgebra (S.grade k)]
     (hadic : S.IsAdic (maximalIdeal R)) (F : FormalCoherentSystem S)
@@ -1006,6 +1069,7 @@ private lemma grothendieck_part3_aux [IsLocalRing R] [IsNoetherianRing R]
   have _ := gradedModuleActionFormalCompletion I S hadic F.limitGrade n
   exact ⟨eS, heS_gr, fun _ ↦ rfl, ⟨Proj.gradedModuleSheaf.mapIso (S.grade n) (CL.grade n)
     (F.grade n) eS (fun _ _ ↦ heS_gr _ _)⟩⟩
+
 /-- **Graded-coordinate-ring realization of ÉGA III₁ §5.4 Thm. 5.4.5**: under degreewise
 surjectivity (`S.IsAdic`, `F.IsAdicCoherent`), builds `FormalProjectiveTower` from `S`, proves
 full faithfulness on graded modules, and proves essential surjectivity with sheaf recovery. -/
@@ -1117,12 +1181,14 @@ section GroundInstancesAndSharpness
   grade n d := (MvPolynomial.homogeneousSubmodule (Fin k) (R ⧸ I ^ (n + 1)) d).restrictScalars R
   transition n := MvPolynomial.mapAlgHom
     (Ideal.Quotient.factorₐ R (Ideal.pow_le_pow_right (Nat.le_succ (n + 1))))
+
 /-- `GradedAlgebra` instance on each level of `mvPolyFormalRing`. -/
 @[instance_reducible] def mvPolyFormalRingGradedAlgebra (R : Type) [CommRing R] (I : Ideal R)
     (k n : ℕ) : GradedAlgebra ((mvPolyFormalRing R I k).grade n) :=
   let _ := MvPolynomial.gradedAlgebra (σ := Fin k) (R := R ⧸ I ^ (n + 1))
   gradedAlgebraTransfer (G₁ := MvPolynomial.homogeneousSubmodule (Fin k) (R ⧸ I ^ (n + 1))) _
     (fun _ _ ↦ Iff.rfl)
+
 open MvPolynomial in
 /-- `mvPolyFormalRing R I k` is `I`-adic and degree-one generated on the special fiber. -/
 theorem mvPolyFormalRing_isAdic_and_gen (R : Type) [CommRing R] (I : Ideal R) (k : ℕ) :
@@ -1188,6 +1254,7 @@ theorem mvPolyFormalRing_isAdic_and_gen (R : Type) [CommRing R] (I : Ideal R) (k
   obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective (p.coeff m); rw [monomial_eq, ← hr]
   exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ r) (Subalgebra.prod_mem _ fun i _ ↦
     Subalgebra.pow_mem _ (Algebra.subset_adjoin (Set.mem_range_self i)) _)
+
 open MvPolynomial in
 private lemma nonempty_proj_mvPolyFormalRing (R : Type) [CommRing R] [IsLocalRing R]
     (k : ℕ) (hk : 0 < k) :
@@ -1209,6 +1276,7 @@ private lemma nonempty_proj_mvPolyFormalRing (R : Type) [CommRing R] [IsLocalRin
     (HomogeneousIdeal.mem_irrelevant_iff _ _).mpr <|
       (decompose_of_mem_ne (S.limitGrade hmon) x.2 (by decide : 1 ≠ 0) ▸ rfl)
   rw [hx, rename_X] at h0; exact X_ne_zero 0 h0
+
 /-- **Closed `0`-binder witness on `ℙ¹_{ℤ₂}`**: non-empty algebraization of `S.asCoherentSystem`. -/
 theorem formalAlgebraization_projLine_padicIntTwo :
     let S := mvPolyFormalRing ℤ_[2] (maximalIdeal ℤ_[2]) 2
@@ -1223,6 +1291,7 @@ theorem formalAlgebraization_projLine_padicIntTwo :
   have hG := grothendieck_formal_algebraization S ha hg
   exact ⟨nonempty_proj_mvPolyFormalRing ℤ_[2] 2 Nat.two_pos, hG.1, ha,
     hG.2.2 _ (S.asCoherentSystem_isAdicCoherent _ ha)⟩
+
 /-- **Closed `0`-binder witness on `ℙ²_{ℚ⟦X⟧}`**: non-empty algebraization of `𝒪(1)`. -/
 theorem formalAlgebraization_projPlane_powerSeriesRat :
     let _ : IsAdicComplete (maximalIdeal ℚ) ℚ := by rw [maximalIdeal_eq_bot]; infer_instance
@@ -1240,6 +1309,7 @@ theorem formalAlgebraization_projPlane_powerSeriesRat :
   have hG := grothendieck_formal_algebraization S ha hg
   exact ⟨nonempty_proj_mvPolyFormalRing (PowerSeries ℚ) 3 (by decide), hG.1, ha,
     hG.2.2 _ (S.asCoherentSystem.twist_isAdicCoherent _ (S.asCoherentSystem_isAdicCoherent _ ha) 1)⟩
+
 /-- **Sharpness (no completeness)**: over `ℤ_{(2)}`, adic reduction on `R →ₗ[R] R` is not full. -/
 theorem not_full_without_completeness_localizationIntTwo :
     let hp : (Ideal.span {(2 : ℤ)}).IsPrime :=
@@ -1309,6 +1379,7 @@ theorem not_full_without_completeness_localizationIntTwo :
       ⟨(a, s), IsLocalization.mk'_eq_iff_eq_mul.mpr h.symm⟩)).comp hInj)).1
   exact (Bool.not_eq_self _).mp (congrFun (Function.leftInverse_invFun he
     (fun k ↦ !(Function.invFun e k k))).symm (e (fun k ↦ !(Function.invFun e k k))))
+
 open TauCeti.SymmetricAlgebra in
 /-- **Non-triviality of `IsAmple` & sharpness of `serre_twist_sections_surjective`** (`k=0, m=-2`):
 on `ℙ¹_ℚ`, `𝒪 = 1` is non-ample (`¬ IsAmple`) and `H¹(𝒪(-2))` is nontrivial. -/

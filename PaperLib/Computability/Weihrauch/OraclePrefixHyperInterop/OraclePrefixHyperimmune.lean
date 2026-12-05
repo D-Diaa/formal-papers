@@ -267,16 +267,20 @@ def oddProjection : List Bool → List Bool
 
 /-- Even projection of the empty list is empty. -/
 @[simp, grind =] theorem evenProjection_nil : evenProjection [] = [] := (rfl)
+
 /-- Even projection of a singleton list `[a]` is `[a]`. -/
 @[simp, grind =] theorem evenProjection_singleton (a : Bool) : evenProjection [a] = [a] := (rfl)
+
 /-- Even projection of `a :: b :: t` prepends `a` to `evenProjection t`. -/
 @[simp, grind =] theorem evenProjection_cons_cons (a b : Bool) (t : List Bool) :
     evenProjection (a :: b :: t) = a :: evenProjection t := (rfl)
 
 /-- Odd projection of the empty list is empty. -/
 @[simp, grind =] theorem oddProjection_nil : oddProjection [] = [] := (rfl)
+
 /-- Odd projection of a singleton list `[a]` is empty. -/
 @[simp, grind =] theorem oddProjection_singleton (a : Bool) : oddProjection [a] = [] := (rfl)
+
 /-- Odd projection of `a :: b :: t` prepends `b` to `oddProjection t`. -/
 @[simp, grind =] theorem oddProjection_cons_cons (a b : Bool) (t : List Bool) :
     oddProjection (a :: b :: t) = b :: oddProjection t := (rfl)

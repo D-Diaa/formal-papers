@@ -910,6 +910,7 @@ end StrangCoerciveNormed
 section Witnesses
 
 private abbrev e0 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private abbrev e1 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 /-- Orthogonal projection onto the first coordinate axis in `EuclideanSpace ℝ (Fin 2)`. -/

@@ -94,6 +94,7 @@ to `pure i`. -/
 def sigmaPureFst : (Σ i : I, K i) → Ultrafilter I := fun p ↦ pure p.1
 
 theorem sigmaPureFst_def (p : Σ i : I, K i) : sigmaPureFst K p = pure p.1 := rfl
+
 @[simp, grind =]
 theorem sigmaPureFst_apply (i : I) (x : K i) : sigmaPureFst K ⟨i, x⟩ = pure i := rfl
 
@@ -102,14 +103,20 @@ $J \subseteq I$. -/
 def sigmaSubsum (J : Set I) : Set (Σ i : I, K i) := {p | p.1 ∈ J}
 
 theorem sigmaSubsum_def (J : Set I) : sigmaSubsum K J = {p | p.1 ∈ J} := rfl
+
 @[simp, grind =]
 theorem mem_sigmaSubsum_iff {J : Set I} {p : Σ i : I, K i} :
     p ∈ sigmaSubsum K J ↔ p.1 ∈ J := Iff.rfl
+
 @[simp] theorem sigmaSubsum_compl (J : Set I) : sigmaSubsum K Jᶜ = (sigmaSubsum K J)ᶜ := rfl
+
 @[simp] theorem sigmaSubsum_univ : sigmaSubsum K (Set.univ : Set I) = Set.univ := rfl
+
 @[simp] theorem sigmaSubsum_empty : sigmaSubsum K (∅ : Set I) = ∅ := rfl
+
 @[simp] theorem sigmaSubsum_inter (J₁ J₂ : Set I) :
     sigmaSubsum K (J₁ ∩ J₂) = sigmaSubsum K J₁ ∩ sigmaSubsum K J₂ := rfl
+
 @[simp] theorem sigmaSubsum_union (J₁ J₂ : Set I) :
     sigmaSubsum K (J₁ ∪ J₂) = sigmaSubsum K J₁ ∪ sigmaSubsum K J₂ := rfl
 
@@ -178,9 +185,11 @@ noncomputable def sigmaBetaProj : StoneCech (Σ i : I, K i) → Ultrafilter I :=
   stoneCechExtend (continuous_sigmaPureFst K)
 
 theorem sigmaBetaProj_def : sigmaBetaProj K = stoneCechExtend (continuous_sigmaPureFst K) := rfl
+
 @[continuity, fun_prop]
 theorem continuous_sigmaBetaProj : Continuous (sigmaBetaProj K) :=
   continuous_stoneCechExtend (continuous_sigmaPureFst K)
+
 @[simp, grind =]
 theorem sigmaBetaProj_stoneCechUnit (p : Σ i : I, K i) :
     sigmaBetaProj K (stoneCechUnit p) = pure p.1 :=
@@ -204,11 +213,14 @@ noncomputable def sigmaFibre (U : Ultrafilter I) : Set (StoneCech (Σ i : I, K i
   sigmaBetaProj K ⁻¹' {U}
 
 theorem sigmaFibre_def (U : Ultrafilter I) : sigmaFibre K U = sigmaBetaProj K ⁻¹' {U} := rfl
+
 @[simp, grind =]
 theorem mem_sigmaFibre_iff {U : Ultrafilter I} {z : StoneCech (Σ i : I, K i)} :
     z ∈ sigmaFibre K U ↔ sigmaBetaProj K z = U := Iff.rfl
+
 theorem isClosed_sigmaFibre (U : Ultrafilter I) : IsClosed (sigmaFibre K U) :=
   isClosed_singleton.preimage (continuous_sigmaBetaProj K)
+
 theorem isCompact_sigmaFibre (U : Ultrafilter I) : IsCompact (sigmaFibre K U) :=
   (isClosed_sigmaFibre K U).isCompact
 
@@ -993,13 +1005,16 @@ noncomputable def intervalZero (U : Ultrafilter I) : StoneCech (intervalSum I) :
 
 theorem intervalZero_def (U : Ultrafilter I) :
     intervalZero U = intervalUltralimit (fun _ ↦ (0 : unitInterval)) U := rfl
+
 @[simp, grind =]
 theorem intervalZero_pure (i : I) :
     intervalZero (pure i) = stoneCechUnit (⟨i, (0 : unitInterval)⟩ : intervalSum I) :=
   intervalUltralimit_pure _ i
+
 @[simp, grind =]
 theorem intervalBetaProj_intervalZero (U : Ultrafilter I) : intervalBetaProj (intervalZero U) = U :=
   intervalBetaProj_intervalUltralimit _ U
+
 theorem intervalZero_mem_intervalFibre (U : Ultrafilter I) : intervalZero U ∈ intervalFibre U :=
   intervalUltralimit_mem_intervalFibre _ U
 
@@ -1009,13 +1024,16 @@ noncomputable def intervalOne (U : Ultrafilter I) : StoneCech (intervalSum I) :=
 
 theorem intervalOne_def (U : Ultrafilter I) :
     intervalOne U = intervalUltralimit (fun _ ↦ (1 : unitInterval)) U := rfl
+
 @[simp, grind =]
 theorem intervalOne_pure (i : I) :
     intervalOne (pure i) = stoneCechUnit (⟨i, (1 : unitInterval)⟩ : intervalSum I) :=
   intervalUltralimit_pure _ i
+
 @[simp, grind =]
 theorem intervalBetaProj_intervalOne (U : Ultrafilter I) : intervalBetaProj (intervalOne U) = U :=
   intervalBetaProj_intervalUltralimit _ U
+
 theorem intervalOne_mem_intervalFibre (U : Ultrafilter I) : intervalOne U ∈ intervalFibre U :=
   intervalUltralimit_mem_intervalFibre _ U
 
@@ -1031,9 +1049,11 @@ noncomputable def intervalHalf (U : Ultrafilter I) : StoneCech (intervalSum I) :
 theorem intervalHalf_def (U : Ultrafilter I) :
     intervalHalf U =
       intervalUltralimit (fun _ ↦ (⟨1 / 2, by norm_num, by norm_num⟩ : unitInterval)) U := rfl
+
 @[simp, grind =]
 theorem intervalBetaProj_intervalHalf (U : Ultrafilter I) : intervalBetaProj (intervalHalf U) = U :=
   intervalBetaProj_intervalUltralimit _ U
+
 theorem intervalHalf_mem_intervalFibre (U : Ultrafilter I) : intervalHalf U ∈ intervalFibre U :=
   intervalUltralimit_mem_intervalFibre _ U
 
@@ -1064,6 +1084,7 @@ noncomputable def openIntervalFibre (U : Ultrafilter I) : Set (StoneCech (interv
 
 theorem openIntervalFibre_def (U : Ultrafilter I) :
     openIntervalFibre U = intervalFibre U \ {intervalZero U, intervalOne U} := rfl
+
 @[simp, grind =]
 theorem mem_openIntervalFibre_iff {U : Ultrafilter I} {z : StoneCech (intervalSum I)} :
     z ∈ openIntervalFibre U ↔ z ∈ intervalFibre U ∧ z ≠ intervalZero U ∧ z ≠ intervalOne U := by
@@ -1075,9 +1096,11 @@ noncomputable def standardPoints (U : Ultrafilter I) : Set (StoneCech (intervalS
 
 theorem standardPoints_def (U : Ultrafilter I) :
     standardPoints U = Set.range fun x : I → unitInterval ↦ intervalUltralimit x U := rfl
+
 @[simp, grind =]
 theorem mem_standardPoints_iff {U : Ultrafilter I} {z : StoneCech (intervalSum I)} :
     z ∈ standardPoints U ↔ ∃ x : I → unitInterval, intervalUltralimit x U = z := Iff.rfl
+
 theorem standardPoints_subset_intervalFibre (U : Ultrafilter I) :
     standardPoints U ⊆ intervalFibre U := by
   rintro _ ⟨x, rfl⟩; exact intervalUltralimit_mem_intervalFibre x U
@@ -1088,11 +1111,13 @@ noncomputable def standardInteriorPoints (U : Ultrafilter I) : Set (StoneCech (i
 
 theorem standardInteriorPoints_def (U : Ultrafilter I) :
     standardInteriorPoints U = standardPoints U \ {intervalZero U, intervalOne U} := rfl
+
 @[simp, grind =]
 theorem mem_standardInteriorPoints_iff {U : Ultrafilter I} {z : StoneCech (intervalSum I)} :
     z ∈ standardInteriorPoints U ↔
       z ∈ standardPoints U ∧ z ≠ intervalZero U ∧ z ≠ intervalOne U := by
   simp [standardInteriorPoints_def, not_or]
+
 theorem standardInteriorPoints_subset_openIntervalFibre (U : Ultrafilter I) :
     standardInteriorPoints U ⊆ openIntervalFibre U :=
   Set.sdiff_subset_sdiff_left (standardPoints_subset_intervalFibre U)

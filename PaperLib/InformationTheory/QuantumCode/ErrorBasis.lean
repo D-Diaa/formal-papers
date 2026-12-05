@@ -162,18 +162,21 @@ theorem trace_mul_conjTranspose_self (hB : IsUnitaryBasis op idIdx) (i : ι) :
 theorem trace_mul_conjTranspose_ne (hB : IsUnitaryBasis op idIdx) {i j : ι} (hij : i ≠ j) :
     (op i * (op j)ᴴ).trace = 0 := by
   rw [Matrix.trace_mul_comm]; exact hB.trace_conjTranspose_mul_ne hij.symm
+
 /-- Trace orthogonality `Tr ((op i)ᴴ * op j) = if i = j then |α| else 0`. -/
 theorem trace_conjTranspose_mul_ite [DecidableEq ι] (hB : IsUnitaryBasis op idIdx) (i j : ι) :
     ((op i)ᴴ * op j).trace = if i = j then (Fintype.card α : ℂ) else 0 := by
   split_ifs with h
   · subst h; exact hB.trace_conjTranspose_mul_self i
   · exact hB.trace_conjTranspose_mul_ne h
+
 /-- Trace orthogonality `Tr (op i * (op j)ᴴ) = if i = j then |α| else 0`. -/
 theorem trace_mul_conjTranspose_ite [DecidableEq ι] (hB : IsUnitaryBasis op idIdx) (i j : ι) :
     (op i * (op j)ᴴ).trace = if i = j then (Fintype.card α : ℂ) else 0 := by
   split_ifs with h
   · subst h; exact hB.trace_mul_conjTranspose_self i
   · exact hB.trace_mul_conjTranspose_ne h
+
 /-- The adjoint family `fun i ↦ (op i)ᴴ` is also a unitary basis. -/
 theorem conjTranspose (hB : IsUnitaryBasis op idIdx) :
     IsUnitaryBasis (fun i ↦ (op i)ᴴ) idIdx where
@@ -186,12 +189,15 @@ theorem conjTranspose (hB : IsUnitaryBasis op idIdx) :
     exact hB.conjTranspose_mul_op i
   trace_conjTranspose_mul_ne i j hij := by
     rw [Matrix.conjTranspose_conjTranspose]; exact hB.trace_mul_conjTranspose_ne hij
+
 /-- Trace of the identity basis element is `|α|`. -/
 theorem trace_op_idIdx (hB : IsUnitaryBasis op idIdx) :
     (op idIdx).trace = (Fintype.card α : ℂ) := by rw [hB.op_idIdx, Matrix.trace_one]
+
 /-- Every non-identity unitary basis operator is traceless. -/
 theorem trace_op_eq_zero_of_ne (hB : IsUnitaryBasis op idIdx) {i : ι} (hi : i ≠ idIdx) :
     (op i).trace = 0 := by simpa [hB.op_idIdx] using hB.trace_conjTranspose_mul_ne hi.symm
+
 /-- Distinct indices correspond to distinct operators. -/
 theorem op_injective (hB : IsUnitaryBasis op idIdx) : Function.Injective op := by
   intro i j hij; by_contra hne
@@ -199,6 +205,7 @@ theorem op_injective (hB : IsUnitaryBasis op idIdx) : Function.Injective op := b
     rw [hij, hB.trace_conjTranspose_mul_self]
   rw [hB.trace_conjTranspose_mul_ne hne] at htr
   exact hB.card_carrier_ne_zero htr.symm
+
 /-- Equality of unitary basis operators is equivalent to equality of their indices. -/
 theorem op_inj (hB : IsUnitaryBasis op idIdx) {i j : ι} : op i = op j ↔ i = j :=
   hB.op_injective.eq_iff
@@ -225,12 +232,15 @@ theorem span_eq_top (hB : IsUnitaryBasis op idIdx) : Submodule.span ℂ (Set.ran
 /-- The `Module.Basis` of `Matrix α α ℂ` formed by a unitary basis. -/
 def toBasis (hB : IsUnitaryBasis op idIdx) : Module.Basis ι ℂ (Matrix α α ℂ) :=
   Module.Basis.mk hB.linearIndependent hB.span_eq_top.ge
+
 /-- Definitional expansion of `IsUnitaryBasis.toBasis`. -/
 theorem toBasis_def (hB : IsUnitaryBasis op idIdx) :
     hB.toBasis = Module.Basis.mk hB.linearIndependent hB.span_eq_top.ge := rfl
+
 /-- Applying `IsUnitaryBasis.toBasis` to index `i` yields `op i`. -/
 @[simp, grind =] theorem toBasis_apply (hB : IsUnitaryBasis op idIdx) (i : ι) :
     hB.toBasis i = op i := Module.Basis.mk_apply hB.linearIndependent hB.span_eq_top.ge i
+
 /-- Explicit Fourier-trace coordinate formula for `M` in `IsUnitaryBasis.toBasis`. -/
 theorem toBasis_repr_apply (hB : IsUnitaryBasis op idIdx) (M : Matrix α α ℂ) (i : ι) :
     hB.toBasis.repr M i = (Fintype.card α : ℂ)⁻¹ * ((op i)ᴴ * M).trace := by
@@ -244,6 +254,7 @@ theorem toBasis_repr_apply (hB : IsUnitaryBasis op idIdx) (M : Matrix α α ℂ)
         hB.trace_conjTranspose_mul_ne hji.symm, mul_zero]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   rw [htr, mul_comm, mul_assoc, mul_inv_cancel₀ hB.card_carrier_ne_zero, mul_one]
+
 /-- Unscaled completeness expansion: `|α| • M = ∑ i, Tr ((op i)ᴴ * M) • op i`. -/
 theorem matrix_eq_sum_trace (hB : IsUnitaryBasis op idIdx) (M : Matrix α α ℂ) :
     (Fintype.card α : ℂ) • M = ∑ i, ((op i)ᴴ * M).trace • op i := by
@@ -251,10 +262,12 @@ theorem matrix_eq_sum_trace (hB : IsUnitaryBasis op idIdx) (M : Matrix α α ℂ
   rw [Finset.smul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [hB.toBasis_apply, hB.toBasis_repr_apply, smul_smul,
     mul_inv_cancel_left₀ hB.card_carrier_ne_zero]
+
 /-- Scaled completeness expansion: `M = |α|⁻¹ • ∑ i, Tr ((op i)ᴴ * M) • op i`. -/
 theorem matrix_eq_inv_card_smul_sum_trace (hB : IsUnitaryBasis op idIdx) (M : Matrix α α ℂ) :
     M = (Fintype.card α : ℂ)⁻¹ • ∑ i, ((op i)ᴴ * M).trace • op i := by
   rw [← hB.matrix_eq_sum_trace M, smul_smul, inv_mul_cancel₀ hB.card_carrier_ne_zero, one_smul]
+
 /-- Conjugate-basis completeness expansion: `M = |α|⁻¹ • ∑ i, Tr (op i * M) • (op i)ᴴ`. -/
 theorem matrix_eq_inv_card_smul_sum_trace_conjTranspose (hB : IsUnitaryBasis op idIdx)
     (M : Matrix α α ℂ) : M = (Fintype.card α : ℂ)⁻¹ • ∑ i, (op i * M).trace • (op i)ᴴ := by
@@ -394,22 +407,27 @@ theorem commPhase_mul_symm (hE : IsErrorBasis op idIdx commPhase rootOrder) (i j
 theorem commPhase_ne_zero (hE : IsErrorBasis op idIdx commPhase rootOrder) (i j : ι) :
     commPhase i j ≠ 0 := fun h0 ↦ by
   have h := hE.commPhase_mul_symm i j; rw [h0, zero_mul] at h; exact zero_ne_one h
+
 /-- Every commutation phase lies on the complex unit circle: `‖commPhase i j‖ = 1`. -/
 theorem norm_commPhase (hE : IsErrorBasis op idIdx commPhase rootOrder) (i j : ι) :
     ‖commPhase i j‖ = 1 :=
   (pow_eq_one_iff_of_nonneg (norm_nonneg _) hE.rootOrder_pos.ne').mp
     (by rw [← norm_pow, hE.commPhase_pow i j, norm_one])
+
 /-- Complex conjugation equals inversion on `commPhase i j`. -/
 theorem star_commPhase (hE : IsErrorBasis op idIdx commPhase rootOrder) (i j : ι) :
     star (commPhase i j) = (commPhase i j)⁻¹ :=
   (Complex.inv_eq_conj (hE.norm_commPhase i j)).symm
+
 /-- Antisymmetry equals complex conjugation: `ω(j, i) = star (ω(i, j))`. -/
 theorem commPhase_symm_eq_star (hE : IsErrorBasis op idIdx commPhase rootOrder) (i j : ι) :
     commPhase j i = star (commPhase i j) := by
   rw [hE.star_commPhase i j]; exact eq_inv_of_mul_eq_one_right (hE.commPhase_mul_symm i j)
+
 /-- Antisymmetry equals multiplicative inversion: `ω(j, i) = (ω(i, j))⁻¹`. -/
 theorem commPhase_symm_eq_inv (hE : IsErrorBasis op idIdx commPhase rootOrder) (i j : ι) :
     commPhase j i = (commPhase i j)⁻¹ := eq_inv_of_mul_eq_one_right (hE.commPhase_mul_symm i j)
+
 /-- The identity operator commutes trivially on the left: `ω(idIdx, i) = 1`. -/
 theorem commPhase_id_left (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     commPhase idIdx i = 1 := by
@@ -418,6 +436,7 @@ theorem commPhase_id_left (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : 
   have h2 := congrArg (· * (op i)ᴴ) h
   rw [Matrix.smul_mul, hE.op_mul_conjTranspose i] at h2
   exact scalar_eq_one_of_smul_one hE.nonempty_site h2.symm
+
 /-- The identity operator commutes trivially on the right: `ω(i, idIdx) = 1`. -/
 theorem commPhase_id_right (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     commPhase i idIdx = 1 := by rw [hE.commPhase_symm_eq_star, hE.commPhase_id_left, star_one]
@@ -569,40 +588,49 @@ theorem existsUnique_conjTranspose_eq_smul (hE : IsErrorBasis op idIdx commPhase
 /-- Unique partner index `conjIdx i` with `(op i)ᴴ` a scalar multiple of `op (conjIdx i)`. -/
 def conjIdx (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) : ι :=
   (hE.existsUnique_conjTranspose_eq_smul i).choose
+
 /-- Definitional expansion of `IsErrorBasis.conjIdx`. -/
 theorem conjIdx_def (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     hE.conjIdx i = (hE.existsUnique_conjTranspose_eq_smul i).choose := rfl
+
 /-- Unimodular scalar `conjScalar i` with `(op i)ᴴ = conjScalar i • op (conjIdx i)`. -/
 def conjScalar (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) : ℂ :=
   (hE.existsUnique_conjTranspose_eq_smul i).choose_spec.1.choose
+
 /-- Definitional expansion of `IsErrorBasis.conjScalar`. -/
 theorem conjScalar_def (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     hE.conjScalar i = (hE.existsUnique_conjTranspose_eq_smul i).choose_spec.1.choose := rfl
+
 /-- Adjoint expansion in an error basis: `(op i)ᴴ = conjScalar i • op (conjIdx i)`. -/
 theorem op_conjTranspose_eq_smul (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     (op i)ᴴ = hE.conjScalar i • op (hE.conjIdx i) :=
   (hE.existsUnique_conjTranspose_eq_smul i).choose_spec.1.choose_spec
+
 /-- Any `j` with `(op i)ᴴ = c • op j` equals `hE.conjIdx i`. -/
 theorem eq_conjIdx_of_conjTranspose_eq_smul (hE : IsErrorBasis op idIdx commPhase rootOrder)
     {i j : ι} {c : ℂ} (h : (op i)ᴴ = c • op j) : j = hE.conjIdx i :=
   (hE.existsUnique_conjTranspose_eq_smul i).choose_spec.2 j ⟨c, h⟩
+
 /-- The conjugate index of `idIdx` is `idIdx`. -/
 @[simp] theorem conjIdx_idIdx (hE : IsErrorBasis op idIdx commPhase rootOrder) :
     hE.conjIdx idIdx = idIdx :=
   (hE.eq_conjIdx_of_conjTranspose_eq_smul (c := 1)
     (by rw [hE.op_idIdx, Matrix.conjTranspose_one, one_smul])).symm
+
 /-- The conjugate scalar of `idIdx` is `1`. -/
 @[simp] theorem conjScalar_idIdx (hE : IsErrorBasis op idIdx commPhase rootOrder) :
     hE.conjScalar idIdx = 1 := by
   have h := hE.op_conjTranspose_eq_smul idIdx
   rw [hE.conjIdx_idIdx, hE.op_idIdx, Matrix.conjTranspose_one] at h
   exact scalar_eq_one_of_smul_one hE.nonempty_site h.symm
+
 /-- Every `conjScalar i` is nonzero. -/
 theorem conjScalar_ne_zero (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     hE.conjScalar i ≠ 0 := fun h0 ↦ by
   have h := hE.op_conjTranspose_eq_smul i; rw [h0, zero_smul] at h
   exact false_of_one_eq_zero hE.nonempty_site
     (by rw [← hE.conjTranspose_mul_op i, h, Matrix.zero_mul])
+
 /-- Every `conjScalar i` has modulus `1`: `‖conjScalar i‖ = 1`. -/
 theorem norm_conjScalar (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     ‖hE.conjScalar i‖ = 1 := by
@@ -620,33 +648,41 @@ theorem norm_conjScalar (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι
   rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_re,
     Complex.one_re] at hre
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by positivity)).mp hre
+
 /-- Complex conjugation equals inversion on `conjScalar i`. -/
 theorem star_conjScalar (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     star (hE.conjScalar i) = (hE.conjScalar i)⁻¹ :=
   (Complex.inv_eq_conj (hE.norm_conjScalar i)).symm
+
 /-- Adjoint of the conjugated operator: `(op (conjIdx i))ᴴ = conjScalar i • op i`. -/
 theorem conjTranspose_op_conjIdx (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     (op (hE.conjIdx i))ᴴ = hE.conjScalar i • op i := by
   have h := congrArg Matrix.conjTranspose (hE.op_conjTranspose_eq_smul i)
   rw [Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_smul] at h
   rw [h, smul_smul, hE.star_conjScalar i, mul_inv_cancel₀ (hE.conjScalar_ne_zero i), one_smul]
+
 /-- `conjIdx` is an involution: `conjIdx (conjIdx i) = i`. -/
 @[simp] theorem conjIdx_conjIdx (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     hE.conjIdx (hE.conjIdx i) = i :=
   (hE.eq_conjIdx_of_conjTranspose_eq_smul (hE.conjTranspose_op_conjIdx i)).symm
+
 /-- `conjIdx` is injective. -/
 theorem conjIdx_injective (hE : IsErrorBasis op idIdx commPhase rootOrder) :
     Function.Injective hE.conjIdx := Function.Involutive.injective hE.conjIdx_conjIdx
+
 /-- `conjIdx` is bijective. -/
 theorem conjIdx_bijective (hE : IsErrorBasis op idIdx commPhase rootOrder) :
     Function.Bijective hE.conjIdx := Function.Involutive.bijective hE.conjIdx_conjIdx
+
 /-- `conjIdx i = conjIdx j ↔ i = j`. -/
 @[simp] theorem conjIdx_inj (hE : IsErrorBasis op idIdx commPhase rootOrder) {i j : ι} :
     hE.conjIdx i = hE.conjIdx j ↔ i = j := hE.conjIdx_injective.eq_iff
+
 /-- `conjIdx i = idIdx ↔ i = idIdx`. -/
 @[simp] theorem conjIdx_eq_idIdx_iff (hE : IsErrorBasis op idIdx commPhase rootOrder) {i : ι} :
     hE.conjIdx i = idIdx ↔ i = idIdx := by
   simpa only [hE.conjIdx_idIdx] using hE.conjIdx_inj (i := i) (j := idIdx)
+
 /-- `conjScalar` is invariant under `conjIdx`: `conjScalar (conjIdx i) = conjScalar i`. -/
 @[simp] theorem conjScalar_conjIdx (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     hE.conjScalar (hE.conjIdx i) = hE.conjScalar i := by
@@ -657,11 +693,13 @@ theorem conjIdx_bijective (hE : IsErrorBasis op idIdx commPhase rootOrder) :
   have h4 : (hE.conjScalar (hE.conjIdx i) - hE.conjScalar i) • (1 : Matrix α α ℂ) = 0 := by
     rw [sub_smul, h3, sub_self]
   obtain ⟨a₀⟩ := hE.nonempty_site; exact sub_eq_zero.mp (by simpa using congr_fun₂ h4 a₀ a₀)
+
 /-- Expressing `op (conjIdx i)` directly in terms of `(op i)ᴴ`. -/
 theorem op_conjIdx (hE : IsErrorBasis op idIdx commPhase rootOrder) (i : ι) :
     op (hE.conjIdx i) = star (hE.conjScalar i) • (op i)ᴴ := by
   rw [hE.op_conjTranspose_eq_smul i, smul_smul, hE.star_conjScalar i,
     inv_mul_cancel₀ (hE.conjScalar_ne_zero i), one_smul]
+
 /-- Left conjugation invariance: `commPhase (conjIdx i) j = star (commPhase i j)`. -/
 theorem commPhase_conjIdx_left (hE : IsErrorBasis op idIdx commPhase rootOrder) (i j : ι) :
     commPhase (hE.conjIdx i) j = star (commPhase i j) := by
@@ -708,28 +746,36 @@ variable {σ α ι : Type*} [Fintype σ]
 /-- Multi-site tensor-product operator family `⨂_{s : σ} op (v s)` via `Matrix.piKronecker`. -/
 def multiOp (op : ι → Matrix α α ℂ) (v : σ → ι) : Matrix (σ → α) (σ → α) ℂ :=
   Matrix.piKronecker fun s ↦ op (v s)
+
 /-- Definitional expansion of `multiOp`. -/
 theorem multiOp_def (op : ι → Matrix α α ℂ) (v : σ → ι) :
     multiOp op v = Matrix.piKronecker fun s ↦ op (v s) := rfl
+
 /-- Entrywise formula for `multiOp`. -/
 @[simp, grind =] theorem multiOp_apply (op : ι → Matrix α α ℂ) (v : σ → ι) (x y : σ → α) :
     multiOp op v x y = ∏ s, op (v s) (x s) (y s) := by rw [multiOp_def, Matrix.piKronecker_apply]
+
 /-- Multi-site commutation phase `∏ s, commPhase (u s) (v s)`. -/
 def multiCommPhase (commPhase : ι → ι → ℂ) (u v : σ → ι) : ℂ := ∏ s, commPhase (u s) (v s)
+
 /-- Definitional expansion of `multiCommPhase`. -/
 theorem multiCommPhase_def (commPhase : ι → ι → ℂ) (u v : σ → ι) :
     multiCommPhase commPhase u v = ∏ s, commPhase (u s) (v s) := rfl
+
 /-- Pointwise evaluation of `multiCommPhase`. -/
 @[simp, grind =] theorem multiCommPhase_apply (commPhase : ι → ι → ℂ) (u v : σ → ι) :
     multiCommPhase commPhase u v = ∏ s, commPhase (u s) (v s) := rfl
+
 /-- Multiplication of multi-site operators acts sitewise. -/
 theorem multiOp_mul [DecidableEq σ] [Fintype α] (op : ι → Matrix α α ℂ) (u v : σ → ι) :
     multiOp op u * multiOp op v = Matrix.piKronecker fun s ↦ op (u s) * op (v s) :=
   Matrix.piKronecker_mul _ _
+
 /-- Conjugate transpose of a multi-site operator acts sitewise. -/
 theorem multiOp_conjTranspose (op : ι → Matrix α α ℂ) (v : σ → ι) :
     (multiOp op v)ᴴ = Matrix.piKronecker fun s ↦ (op (v s))ᴴ :=
   Matrix.piKronecker_conjTranspose _
+
 /-- Evaluating `multiOp` at the all-identity tuple yields `1` whenever `op idIdx = 1`. -/
 theorem multiOp_const_idIdx [DecidableEq α] {op : ι → Matrix α α ℂ} {idIdx : ι}
     (hid : op idIdx = 1) : multiOp op (fun _ : σ ↦ idIdx) = 1 := by
@@ -821,19 +867,24 @@ theorem IsErrorBasis.multiOp_conjTranspose_eq_smul {σ α ι : Type*} [Fintype �
 /-- Binary Kronecker product of two operator families. -/
 def prodOp {α₁ α₂ ι₁ ι₂ : Type*} (op₁ : ι₁ → Matrix α₁ α₁ ℂ) (op₂ : ι₂ → Matrix α₂ α₂ ℂ)
     (p : ι₁ × ι₂) : Matrix (α₁ × α₂) (α₁ × α₂) ℂ := op₁ p.1 ⊗ₖ op₂ p.2
+
 /-- Definitional expansion of `prodOp`. -/
 theorem prodOp_def {α₁ α₂ ι₁ ι₂ : Type*} (op₁ : ι₁ → Matrix α₁ α₁ ℂ) (op₂ : ι₂ → Matrix α₂ α₂ ℂ)
     (p : ι₁ × ι₂) : prodOp op₁ op₂ p = op₁ p.1 ⊗ₖ op₂ p.2 := rfl
+
 /-- Entrywise evaluation of `prodOp`. -/
 @[simp, grind =] theorem prodOp_apply {α₁ α₂ ι₁ ι₂ : Type*} (op₁ : ι₁ → Matrix α₁ α₁ ℂ)
     (op₂ : ι₂ → Matrix α₂ α₂ ℂ) (p : ι₁ × ι₂) (a b : α₁ × α₂) :
     prodOp op₁ op₂ p a b = op₁ p.1 a.1 b.1 * op₂ p.2 a.2 b.2 := rfl
+
 /-- Binary product commutation phase `φ₁ p.1 q.1 * φ₂ p.2 q.2`. -/
 def prodCommPhase {ι₁ ι₂ : Type*} (φ₁ : ι₁ → ι₁ → ℂ) (φ₂ : ι₂ → ι₂ → ℂ) (p q : ι₁ × ι₂) : ℂ :=
   φ₁ p.1 q.1 * φ₂ p.2 q.2
+
 /-- Definitional expansion of `prodCommPhase`. -/
 theorem prodCommPhase_def {ι₁ ι₂ : Type*} (φ₁ : ι₁ → ι₁ → ℂ) (φ₂ : ι₂ → ι₂ → ℂ)
     (p q : ι₁ × ι₂) : prodCommPhase φ₁ φ₂ p q = φ₁ p.1 q.1 * φ₂ p.2 q.2 := rfl
+
 /-- Pointwise evaluation of `prodCommPhase`. -/
 @[simp, grind =] theorem prodCommPhase_apply {ι₁ ι₂ : Type*} (φ₁ : ι₁ → ι₁ → ℂ)
     (φ₂ : ι₂ → ι₂ → ℂ) (p q : ι₁ × ι₂) : prodCommPhase φ₁ φ₂ p q = φ₁ p.1 q.1 * φ₂ p.2 q.2 := rfl
@@ -882,19 +933,24 @@ theorem isErrorBasis_prodOp {α₁ α₂ ι₁ ι₂ : Type*} [Fintype α₁] [D
 /-- Reindexed operator family along equivalences `eα : α ≃ β` and `eι : ι ≃ κ`. -/
 def reindexOp {α β ι κ : Type*} (eα : α ≃ β) (eι : ι ≃ κ)
     (op : ι → Matrix α α ℂ) (k : κ) : Matrix β β ℂ := (op (eι.symm k)).reindex eα eα
+
 /-- Definitional expansion of `reindexOp`. -/
 theorem reindexOp_def {α β ι κ : Type*} (eα : α ≃ β) (eι : ι ≃ κ)
     (op : ι → Matrix α α ℂ) (k : κ) : reindexOp eα eι op k = (op (eι.symm k)).reindex eα eα := rfl
+
 /-- Entrywise evaluation of `reindexOp`. -/
 @[simp, grind =] theorem reindexOp_apply {α β ι κ : Type*} (eα : α ≃ β) (eι : ι ≃ κ)
     (op : ι → Matrix α α ℂ) (k : κ) (x y : β) :
     reindexOp eα eι op k x y = op (eι.symm k) (eα.symm x) (eα.symm y) := rfl
+
 /-- Reindexed commutation phase table along `eι : ι ≃ κ`. -/
 def reindexCommPhase {ι κ : Type*} (eι : ι ≃ κ) (commPhase : ι → ι → ℂ) (k l : κ) : ℂ :=
   commPhase (eι.symm k) (eι.symm l)
+
 /-- Definitional expansion of `reindexCommPhase`. -/
 theorem reindexCommPhase_def {ι κ : Type*} (eι : ι ≃ κ) (commPhase : ι → ι → ℂ) (k l : κ) :
     reindexCommPhase eι commPhase k l = commPhase (eι.symm k) (eι.symm l) := rfl
+
 /-- Pointwise evaluation of `reindexCommPhase`. -/
 @[simp, grind =] theorem reindexCommPhase_apply {ι κ : Type*} (eι : ι ≃ κ)
     (commPhase : ι → ι → ℂ) (k l : κ) :
@@ -938,17 +994,22 @@ theorem pauliFinTwoOp_def (p : Fin 2 × Fin 2) :
       | (0, 1) => Matrix.of fun i j ↦ if i = j then (if i = 0 then 1 else -1) else 0
       | (1, 0) => Matrix.of fun i j ↦ if i = j then 0 else 1
       | (1, 1) => Matrix.of fun i j ↦ if i = j then 0 else (if i = 0 then -1 else 1) := rfl
+
 /-- Evaluation of `pauliFinTwoOp (0, 0)` as the identity matrix. -/
 @[simp, grind =] theorem pauliFinTwoOp_zero_zero : pauliFinTwoOp (0, 0) = 1 := rfl
+
 /-- Commutation phase `(-1) ^ (p.2.val * q.1.val + p.1.val * q.2.val)` on `Fin 2 × Fin 2`. -/
 def pauliFinTwoCommPhase (p q : Fin 2 × Fin 2) : ℂ :=
   (-1 : ℂ) ^ (p.2.val * q.1.val + p.1.val * q.2.val)
+
 /-- Definitional expansion of `pauliFinTwoCommPhase`. -/
 theorem pauliFinTwoCommPhase_def (p q : Fin 2 × Fin 2) :
     pauliFinTwoCommPhase p q = (-1 : ℂ) ^ (p.2.val * q.1.val + p.1.val * q.2.val) := rfl
+
 /-- Pointwise evaluation of `pauliFinTwoCommPhase`. -/
 @[simp, grind =] theorem pauliFinTwoCommPhase_apply (p q : Fin 2 × Fin 2) :
     pauliFinTwoCommPhase p q = (-1 : ℂ) ^ (p.2.val * q.1.val + p.1.val * q.2.val) := rfl
+
 /-- The single-qubit Pauli operators form a unitary basis on `Fin 2`. -/
 theorem isUnitaryBasis_pauliFinTwo :
     IsUnitaryBasis pauliFinTwoOp ((0 : Fin 2), (0 : Fin 2)) where
@@ -967,6 +1028,7 @@ theorem isUnitaryBasis_pauliFinTwo :
       first
       | (exfalso; exact hne rfl)
       | simp [pauliFinTwoOp, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- The single-qubit Pauli operators form a nice error basis of order `2` on `Fin 2`. -/
 theorem isErrorBasis_pauliFinTwo :
     IsErrorBasis pauliFinTwoOp ((0 : Fin 2), (0 : Fin 2)) pauliFinTwoCommPhase 2 where
@@ -979,11 +1041,13 @@ theorem isErrorBasis_pauliFinTwo :
         simp [pauliFinTwoOp, pauliFinTwoCommPhase, Matrix.mul_apply, Fin.sum_univ_two])
   commPhase_pow p q := by
     rw [pauliFinTwoCommPhase_apply, ← pow_mul, mul_comm, pow_mul, neg_one_sq, one_pow]
+
 /-- Positive witness: `Fin 2` admits a nice error basis. -/
 theorem exists_isErrorBasis_fin_two :
     ∃ (op : (Fin 2 × Fin 2) → Matrix (Fin 2) (Fin 2) ℂ) (idIdx : Fin 2 × Fin 2)
       (φ : (Fin 2 × Fin 2) → (Fin 2 × Fin 2) → ℂ) (r : ℕ), IsErrorBasis op idIdx φ r :=
   ⟨pauliFinTwoOp, (0, 0), pauliFinTwoCommPhase, 2, isErrorBasis_pauliFinTwo⟩
+
 /-- Negative witness: a constant family on `Fin 2` is not a unitary basis. -/
 theorem exists_not_isUnitaryBasis_fin_two :
     ∃ (op : (Fin 2 × Fin 2) → Matrix (Fin 2) (Fin 2) ℂ) (idIdx : Fin 2 × Fin 2),

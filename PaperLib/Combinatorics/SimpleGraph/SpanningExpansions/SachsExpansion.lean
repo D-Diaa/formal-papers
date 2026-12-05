@@ -89,6 +89,7 @@ theorem Iso.isElemGraph_iff {W₁ W₂ : Type*} {H₁ : SimpleGraph W₁} {H₂ 
 /-- The number of connected components of `H` isomorphic to `K₂` (`⊤ : SimpleGraph (Fin 2)`). -/
 noncomputable def edgeCompCount {W : Type*} (H : SimpleGraph W) : ℕ :=
   Nat.card {c : H.ConnectedComponent // Nonempty (c.toSimpleGraph ≃g (⊤ : SimpleGraph (Fin 2)))}
+
 /-- Definitional unfolding of `SimpleGraph.edgeCompCount`. -/
 theorem edgeCompCount_def {W : Type*} (H : SimpleGraph W) :
     H.edgeCompCount = Nat.card {c : H.ConnectedComponent //
@@ -97,6 +98,7 @@ theorem edgeCompCount_def {W : Type*} (H : SimpleGraph W) :
 /-- The number of connected components of `H` isomorphic to `cycleGraph m` (`m ≥ 3`). -/
 noncomputable def cycleCompCount {W : Type*} (H : SimpleGraph W) : ℕ :=
   Nat.card {c : H.ConnectedComponent // ∃ m ≥ 3, Nonempty (c.toSimpleGraph ≃g cycleGraph m)}
+
 /-- Definitional unfolding of `SimpleGraph.cycleCompCount`. -/
 theorem cycleCompCount_def {W : Type*} (H : SimpleGraph W) :
     H.cycleCompCount = Nat.card {c : H.ConnectedComponent //
@@ -223,31 +225,39 @@ private lemma autCount_congr_iso {W₁ W₂ : Type*} {H₁ : SimpleGraph W₁} {
 /-- Number of `K₂` connected components of any representative of `c : ElemIsoClass r`. -/
 noncomputable def ElemIsoClass.edgeCompCount {r : ℕ} (c : ElemIsoClass r) : ℕ :=
   Quotient.liftOn c (fun p ↦ p.1.edgeCompCount) fun _ _ ⟨e⟩ ↦ edgeCompCount_congr_iso e
+
 /-- Number of cycle connected components (length `≥ 3`) of `c : ElemIsoClass r`. -/
 noncomputable def ElemIsoClass.cycleCompCount {r : ℕ} (c : ElemIsoClass r) : ℕ :=
   Quotient.liftOn c (fun p ↦ p.1.cycleCompCount) fun _ _ ⟨e⟩ ↦ cycleCompCount_congr_iso e
+
 /-- Unlabeled subgraph copy count of `c : ElemIsoClass r` in `G`. -/
 noncomputable def ElemIsoClass.copyCount {V : Type*} [Fintype V] {r : ℕ}
     (c : ElemIsoClass r) (G : SimpleGraph V) : ℕ :=
   Quotient.liftOn c (fun p ↦ G.copyCount p.1) fun _ _ ⟨e⟩ ↦ copyCount_congr_iso G e
+
 /-- Labelled subgraph copy count of `c : ElemIsoClass r` in `G`. -/
 noncomputable def ElemIsoClass.labelledCopyCount {V : Type*} [Fintype V] {r : ℕ}
     (c : ElemIsoClass r) (G : SimpleGraph V) : ℕ :=
   Quotient.liftOn c (fun p ↦ G.labelledCopyCount p.1) fun _ _ ⟨e⟩ ↦ labelledCopyCount_congr_iso G e
+
 /-- Automorphism group cardinality `|Aut(H)|` of any representative of `c : ElemIsoClass r`. -/
 noncomputable def ElemIsoClass.autCount {r : ℕ} (c : ElemIsoClass r) : ℕ :=
   Quotient.liftOn c (fun p ↦ Nat.card (p.1 ≃g p.1)) fun _ _ ⟨e⟩ ↦ autCount_congr_iso e
 
 @[simp] theorem ElemIsoClass.edgeCompCount_mk {r : ℕ} (H : SimpleGraph (Fin r))
     (hH : H.IsElemGraph) : (ElemIsoClass.mk H hH).edgeCompCount = H.edgeCompCount := by rfl
+
 @[simp] theorem ElemIsoClass.cycleCompCount_mk {r : ℕ} (H : SimpleGraph (Fin r))
     (hH : H.IsElemGraph) : (ElemIsoClass.mk H hH).cycleCompCount = H.cycleCompCount := by rfl
+
 @[simp] theorem ElemIsoClass.copyCount_mk {V : Type*} [Fintype V] {r : ℕ}
     (H : SimpleGraph (Fin r)) (hH : H.IsElemGraph) (G : SimpleGraph V) :
     (ElemIsoClass.mk H hH).copyCount G = G.copyCount H := by rfl
+
 @[simp] theorem ElemIsoClass.labelledCopyCount_mk {V : Type*} [Fintype V] {r : ℕ}
     (H : SimpleGraph (Fin r)) (hH : H.IsElemGraph) (G : SimpleGraph V) :
     (ElemIsoClass.mk H hH).labelledCopyCount G = G.labelledCopyCount H := by rfl
+
 @[simp] theorem ElemIsoClass.autCount_mk {r : ℕ} (H : SimpleGraph (Fin r))
     (hH : H.IsElemGraph) : (ElemIsoClass.mk H hH).autCount = Nat.card (H ≃g H) := by rfl
 
@@ -296,12 +306,15 @@ noncomputable instance instFintypeElemSubgraph : Fintype (ElemSubgraph V) :=
 /-- The vertex support of an unordered pair of permutations, defined via `Sym2.lift`. -/
 def ElemSubgraph.cycleSupport (C : Sym2 (Equiv.Perm V)) : Finset V :=
   C.lift ⟨fun c₁ c₂ ↦ c₁.support ∪ c₂.support, fun _ _ ↦ Finset.union_comm _ _⟩
+
 /-- Definitional unfolding of `SimpleGraph.ElemSubgraph.cycleSupport`. -/
 theorem ElemSubgraph.cycleSupport_def (C : Sym2 (Equiv.Perm V)) : ElemSubgraph.cycleSupport C =
     C.lift ⟨fun c₁ c₂ ↦ c₁.support ∪ c₂.support, fun _ _ ↦ Finset.union_comm _ _⟩ := by rfl
+
 /-- Evaluation of `SimpleGraph.ElemSubgraph.cycleSupport` on an explicit pair `s(c₁, c₂)`. -/
 theorem ElemSubgraph.cycleSupport_mk (c₁ c₂ : Equiv.Perm V) :
     ElemSubgraph.cycleSupport s(c₁, c₂) = c₁.support ∪ c₂.support := by rfl
+
 /-- For an undirected cycle pair `s(c, c⁻¹)`, `ElemSubgraph.cycleSupport` equals `c.support`. -/
 @[simp] theorem ElemSubgraph.cycleSupport_pair_inv (c : Equiv.Perm V) :
     ElemSubgraph.cycleSupport s(c, c⁻¹) = c.support := by
@@ -311,9 +324,11 @@ theorem ElemSubgraph.cycleSupport_mk (c₁ c₂ : Equiv.Perm V) :
 a single cycle with `3 ≤ #c.support` and every arc `u → c u` on its support is an edge of `G`. -/
 def IsDicycle (G : SimpleGraph V) (c : Equiv.Perm V) : Prop :=
   c.IsCycle ∧ 3 ≤ #c.support ∧ ∀ u ∈ c.support, G.Adj u (c u)
+
 /-- Definitional unfolding of `SimpleGraph.IsDicycle`. -/
 theorem isDicycle_def (G : SimpleGraph V) (c : Equiv.Perm V) :
     G.IsDicycle c = (c.IsCycle ∧ 3 ≤ #c.support ∧ ∀ u ∈ c.support, G.Adj u (c u)) := by rfl
+
 /-- Characterization of `SimpleGraph.IsDicycle`. -/
 theorem isDicycle_iff {G : SimpleGraph V} {c : Equiv.Perm V} :
     G.IsDicycle c ↔ c.IsCycle ∧ 3 ≤ #c.support ∧ ∀ u ∈ c.support, G.Adj u (c u) := by rfl
@@ -322,20 +337,25 @@ namespace IsDicycle
 variable {G : SimpleGraph V} {c : Equiv.Perm V}
 /-- A directed cycle is a cycle permutation. -/
 theorem isCycle (hc : G.IsDicycle c) : c.IsCycle := hc.1
+
 /-- A directed cycle has support of cardinality at least `3`. -/
 theorem three_le_card_support (hc : G.IsDicycle c) : 3 ≤ #c.support := hc.2.1
+
 /-- Every vertex in the support of a directed cycle is adjacent to its image under `c`. -/
 theorem adj_apply (hc : G.IsDicycle c) {u : V} (hu : u ∈ c.support) : G.Adj u (c u) := hc.2.2 u hu
+
 /-- Reversing a directed cycle yields a directed cycle. -/
 theorem inv (hc : G.IsDicycle c) : G.IsDicycle c⁻¹ :=
   ⟨hc.isCycle.inv, by simpa using hc.three_le_card_support, fun u hu ↦ by
     have hcu : c⁻¹ u ∈ c.support := Equiv.Perm.support_inv c ▸ Equiv.Perm.apply_mem_support.mpr hu
     simpa using (hc.adj_apply hcu).symm⟩
+
 /-- A directed cycle is distinct from its inverse (as its length is at least `3`). -/
 theorem inv_ne_self (hc : G.IsDicycle c) : c⁻¹ ≠ c := fun h ↦ by
   have := hc.isCycle.orderOf ▸ Nat.le_of_dvd (by decide : 0 < 2)
     (orderOf_dvd_of_pow_eq_one (by rw [sq]; nth_rw 1 [← h]; exact inv_mul_cancel c))
   linarith [hc.three_le_card_support]
+
 /-- No vertex in the support of a directed cycle is mapped back to itself in two steps. -/
 theorem apply_apply_ne_self (hc : G.IsDicycle c) {u : V} (hu : u ∈ c.support) : c (c u) ≠ u :=
   fun h ↦ by
@@ -347,6 +367,7 @@ end IsDicycle
 /-- `finRotate 3` is a directed cycle of `cycleGraph 3`. -/
 theorem isDicycle_finRotate_three : (cycleGraph 3).IsDicycle (finRotate 3) :=
   ⟨isCycle_finRotate, by simp [support_finRotate], fun u _ ↦ by fin_cases u <;> decide⟩
+
 /-- The identity permutation `1` is not a directed cycle of `cycleGraph 3`. -/
 theorem not_isDicycle_one_fin_three : ¬ (cycleGraph 3).IsDicycle (1 : Equiv.Perm (Fin 3)) :=
   fun h ↦ Equiv.Perm.not_isCycle_one h.isCycle
@@ -361,6 +382,7 @@ def IsElemSubgraph (G : SimpleGraph V) (r : ℕ) (U : ElemSubgraph V) : Prop :=
       Disjoint (ElemSubgraph.cycleSupport C₁) (ElemSubgraph.cycleSupport C₂)) ∧
     (∀ ⦃e⦄, e ∈ U.edges → ∀ ⦃C⦄, C ∈ U.cycles → Disjoint e.toFinset (ElemSubgraph.cycleSupport C)) ∧
     #(U.edges.biUnion Sym2.toFinset ∪ U.cycles.biUnion ElemSubgraph.cycleSupport) = r
+
 /-- Definitional unfolding of `SimpleGraph.IsElemSubgraph`. -/
 theorem isElemSubgraph_def (G : SimpleGraph V) (r : ℕ) (U : ElemSubgraph V) :
     G.IsElemSubgraph r U = ((∀ e ∈ U.edges, e ∈ G.edgeSet) ∧
@@ -371,6 +393,7 @@ theorem isElemSubgraph_def (G : SimpleGraph V) (r : ℕ) (U : ElemSubgraph V) :
       (∀ ⦃e⦄, e ∈ U.edges → ∀ ⦃C⦄, C ∈ U.cycles →
         Disjoint e.toFinset (ElemSubgraph.cycleSupport C)) ∧
       #(U.edges.biUnion Sym2.toFinset ∪ U.cycles.biUnion ElemSubgraph.cycleSupport) = r) := by rfl
+
 /-- Characterization of `SimpleGraph.IsElemSubgraph`. -/
 theorem isElemSubgraph_iff {G : SimpleGraph V} {r : ℕ} {U : ElemSubgraph V} :
     G.IsElemSubgraph r U ↔ (∀ e ∈ U.edges, e ∈ G.edgeSet) ∧
@@ -388,6 +411,7 @@ def toElemSubgraph (σ : Equiv.Perm V) : ElemSubgraph V where
   edges := (σ.cycleFactorsFinset.filter (fun c ↦ #c.support = 2)).biUnion
     (fun c ↦ c.support.image (fun u ↦ s(u, c u)))
   cycles := (σ.cycleFactorsFinset.filter (fun c ↦ 3 ≤ #c.support)).image (fun c ↦ s(c, c⁻¹))
+
 /-- Definitional unfolding of `SimpleGraph.toElemSubgraph`. -/
 theorem toElemSubgraph_def (σ : Equiv.Perm V) : toElemSubgraph σ =
     ⟨(σ.cycleFactorsFinset.filter (fun c ↦ #c.support = 2)).biUnion
@@ -398,6 +422,7 @@ theorem toElemSubgraph_def (σ : Equiv.Perm V) : toElemSubgraph σ =
 noncomputable def elemSubgraphs (G : SimpleGraph V) (r : ℕ) : Finset (ElemSubgraph V) :=
   (@Finset.filter _ (fun σ : Equiv.Perm V ↦ #σ.support = r ∧ ∀ u ∈ σ.support, G.Adj u (σ u))
     (Classical.decPred _) Finset.univ).image toElemSubgraph
+
 /-- Definitional unfolding of `SimpleGraph.elemSubgraphs`. -/
 theorem elemSubgraphs_def (G : SimpleGraph V) (r : ℕ) : G.elemSubgraphs r =
     (@Finset.filter _ (fun σ : Equiv.Perm V ↦ #σ.support = r ∧ ∀ u ∈ σ.support, G.Adj u (σ u))
@@ -406,10 +431,13 @@ theorem elemSubgraphs_def (G : SimpleGraph V) (r : ℕ) : G.elemSubgraphs r =
 private noncomputable def validPerms (G : SimpleGraph V) (r : ℕ) : Finset (Equiv.Perm V) :=
   @Finset.filter _ (fun σ : Equiv.Perm V ↦ #σ.support = r ∧ ∀ u ∈ σ.support, G.Adj u (σ u))
     (Classical.decPred _) Finset.univ
+
 private lemma elemSubgraphs_eq_image_validPerms (G : SimpleGraph V) (r : ℕ) :
     G.elemSubgraphs r = (validPerms G r).image toElemSubgraph := rfl
+
 private lemma mem_validPerms_iff {G : SimpleGraph V} {r : ℕ} {σ : Equiv.Perm V} :
     σ ∈ validPerms G r ↔ #σ.support = r ∧ ∀ u ∈ σ.support, G.Adj u (σ u) := by simp [validPerms]
+
 private def swapOfEdge (e : Sym2 V) : Equiv.Perm V := e.lift ⟨Equiv.swap, Equiv.swap_comm⟩
 
 omit [Fintype V] in

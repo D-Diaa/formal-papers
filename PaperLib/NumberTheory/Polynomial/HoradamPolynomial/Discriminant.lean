@@ -560,6 +560,7 @@ open _root_.Polynomial
 section HoradamDiscriminant
 
 private abbrev UnivCoeff₀ : Type := MvPolynomial (Fin 2) ℤ
+
 private abbrev UnivCoeff₁ : Type := UnivCoeff₀[X]
 
 private lemma comp_neg_X_sq_injective :

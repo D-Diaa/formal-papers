@@ -42,14 +42,18 @@ variable {n : ℕ} {R : Type*} [Rack R]
 def braidGenFun (i : Fin (n - 1)) (t : Fin n → R) : Fin n → R := fun k ↦
   if k = strand i then t (strand i) ◃ t (strandSucc i)
   else if k = strandSucc i then t (strand i) else t k
+
 theorem braidGenFun_def (i : Fin (n - 1)) (t : Fin n → R) (k : Fin n) :
     braidGenFun i t k = if k = strand i then t (strand i) ◃ t (strandSucc i)
       else if k = strandSucc i then t (strand i) else t k := (rfl)
+
 @[simp, grind =] theorem braidGenFun_strand (i : Fin (n - 1)) (t : Fin n → R) :
     braidGenFun i t (strand i) = t (strand i) ◃ t (strandSucc i) := by simp [braidGenFun_def]
+
 @[simp, grind =] theorem braidGenFun_strandSucc (i : Fin (n - 1)) (t : Fin n → R) :
     braidGenFun i t (strandSucc i) = t (strand i) := by
   simp [braidGenFun_def, (TauCeti.BraidGroup.strand_ne_strandSucc i).symm]
+
 /-- `PaperLib.Rack.braidGenFun i` fixes every coordinate distinct from `strand i` and
 `strandSucc i`. -/
 theorem braidGenFun_of_ne (i : Fin (n - 1)) (t : Fin n → R) {k : Fin n}
@@ -60,14 +64,18 @@ theorem braidGenFun_of_ne (i : Fin (n - 1)) (t : Fin n → R) {k : Fin n}
 def braidGenInvFun (i : Fin (n - 1)) (t : Fin n → R) : Fin n → R := fun k ↦
   if k = strand i then t (strandSucc i)
   else if k = strandSucc i then t (strandSucc i) ◃⁻¹ t (strand i) else t k
+
 theorem braidGenInvFun_def (i : Fin (n - 1)) (t : Fin n → R) (k : Fin n) :
     braidGenInvFun i t k = if k = strand i then t (strandSucc i)
       else if k = strandSucc i then t (strandSucc i) ◃⁻¹ t (strand i) else t k := (rfl)
+
 @[simp, grind =] theorem braidGenInvFun_strand (i : Fin (n - 1)) (t : Fin n → R) :
     braidGenInvFun i t (strand i) = t (strandSucc i) := by simp [braidGenInvFun_def]
+
 @[simp, grind =] theorem braidGenInvFun_strandSucc (i : Fin (n - 1)) (t : Fin n → R) :
     braidGenInvFun i t (strandSucc i) = t (strandSucc i) ◃⁻¹ t (strand i) := by
   simp [braidGenInvFun_def, (TauCeti.BraidGroup.strand_ne_strandSucc i).symm]
+
 /-- `PaperLib.Rack.braidGenInvFun i` fixes every coordinate distinct from `strand i` and
 `strandSucc i`. -/
 theorem braidGenInvFun_of_ne (i : Fin (n - 1)) (t : Fin n → R) {k : Fin n}
@@ -78,6 +86,7 @@ theorem braidGenInvFun_of_ne (i : Fin (n - 1)) (t : Fin n → R) {k : Fin n}
     braidGenInvFun i (braidGenFun i t) = t := by
   have hne := TauCeti.BraidGroup.strand_ne_strandSucc i
   ext k; simp only [braidGenInvFun_def, braidGenFun_def]; split_ifs <;> simp_all
+
 @[simp, grind =] theorem braidGenFun_braidGenInvFun (i : Fin (n - 1)) (t : Fin n → R) :
     braidGenFun i (braidGenInvFun i t) = t := by
   have hne := TauCeti.BraidGroup.strand_ne_strandSucc i
@@ -86,8 +95,10 @@ theorem braidGenInvFun_of_ne (i : Fin (n - 1)) (t : Fin n → R) {k : Fin n}
 /-- The `i`-th elementary Artin rack operator bundled in `Equiv.Perm (Fin n → R)`. -/
 def braidGenPerm (i : Fin (n - 1)) : Equiv.Perm (Fin n → R) :=
   ⟨braidGenFun i, braidGenInvFun i, braidGenInvFun_braidGenFun i, braidGenFun_braidGenInvFun i⟩
+
 @[simp, grind =] theorem braidGenPerm_apply (i : Fin (n - 1)) (t : Fin n → R) :
     braidGenPerm i t = braidGenFun i t := (rfl)
+
 @[simp, grind =] theorem braidGenPerm_symm_apply (i : Fin (n - 1)) (t : Fin n → R) :
     (braidGenPerm i).symm t = braidGenInvFun i t := (rfl)
 
@@ -100,6 +111,7 @@ theorem braidGenPerm_mul_comm {i j : Fin (n - 1)} (h : (i : ℕ) + 2 ≤ j ∨ (
   rcases hnod with ⟨⟨hii, hil_jl, hil_jr⟩, ⟨hir_jl, hir_jr⟩, hjj, _⟩
   ext t k; simp only [Equiv.Perm.mul_apply, braidGenPerm_apply, braidGenFun_def]
   split_ifs <;> simp_all
+
 /-- Adjacent elementary Artin rack operators satisfy the Artin braid relation. -/
 theorem braidGenPerm_braid {i j : Fin (n - 1)} (h : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i) :
     braidGenPerm (R := R) i * braidGenPerm j * braidGenPerm i =
@@ -116,6 +128,7 @@ theorem braidGenPerm_braid {i j : Fin (n - 1)} (h : (i : ℕ) + 1 = j ∨ (j : �
   have hir_jr := TauCeti.BraidGroup.strandSucc_ne_strandSucc hij_ne
   ext t k; simp only [Equiv.Perm.mul_apply, braidGenPerm_apply, braidGenFun_def, ← hmid]
   split_ifs <;> first | (simp_all; done) | (subst_vars; exact Shelf.self_distrib.symm)
+
 variable (n R) in
 /-- Group homomorphism `BraidGroup n →* (Equiv.Perm (Fin n → R))ᵐᵒᵖ` for the right action. -/
 def braidRightHom : BraidGroup n →* (Equiv.Perm (Fin n → R))ᵐᵒᵖ :=
@@ -124,26 +137,36 @@ def braidRightHom : BraidGroup n →* (Equiv.Perm (Fin n → R))ᵐᵒᵖ :=
     (fun h ↦ by
       rw [← MulOpposite.op_mul, ← MulOpposite.op_mul, ← MulOpposite.op_mul, ← MulOpposite.op_mul,
         ← mul_assoc, ← mul_assoc, braidGenPerm_braid h])
+
 @[simp, grind =] theorem braidRightHom_sigma (i : Fin (n - 1)) :
     braidRightHom n R (sigma i) = MulOpposite.op (braidGenPerm i) :=
   TauCeti.BraidGroup.lift_sigma _ _ _ i
+
 /-- Top-to-bottom right Artin action of `b : TauCeti.BraidGroup n` on `t : Fin n → R`. -/
 def braidAct (b : BraidGroup n) (t : Fin n → R) : Fin n → R :=
   (MulOpposite.unop (braidRightHom n R b)) t
+
 theorem braidAct_def (b : BraidGroup n) (t : Fin n → R) :
     braidAct b t = (MulOpposite.unop (braidRightHom n R b)) t := (rfl)
+
 @[simp, grind =] theorem braidAct_one (t : Fin n → R) : braidAct (1 : BraidGroup n) t = t := by
   simp [braidAct_def]
+
 @[simp, grind =] theorem braidAct_mul (b₁ b₂ : BraidGroup n) (t : Fin n → R) :
     braidAct (b₁ * b₂) t = braidAct b₂ (braidAct b₁ t) := by simp [braidAct_def]
+
 @[simp, grind =] theorem braidAct_sigma (i : Fin (n - 1)) (t : Fin n → R) :
     braidAct (sigma i) t = braidGenFun i t := by simp [braidAct_def]
+
 @[simp, grind =] theorem braidAct_inv_sigma (i : Fin (n - 1)) (t : Fin n → R) :
     braidAct (sigma i)⁻¹ t = braidGenInvFun i t := by simp [braidAct_def, Equiv.Perm.inv_def]
+
 @[simp, grind =] theorem braidAct_inv_braidAct (b : BraidGroup n) (t : Fin n → R) :
     braidAct b⁻¹ (braidAct b t) = t := by rw [← braidAct_mul, mul_inv_cancel, braidAct_one]
+
 @[simp, grind =] theorem braidAct_braidAct_inv (b : BraidGroup n) (t : Fin n → R) :
     braidAct b (braidAct b⁻¹ t) = t := by rw [← braidAct_mul, inv_mul_cancel, braidAct_one]
+
 /-- Acting by `b ^ m` iterates `PaperLib.Rack.braidAct b` `m` times. -/
 theorem braidAct_pow (b : BraidGroup n) (m : ℕ) (t : Fin n → R) :
     braidAct (b ^ m) t = (braidAct b)^[m] t := by
@@ -157,9 +180,11 @@ variable {n : ℕ}
 private theorem comp_braidGenFun {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (φ : R₁ →◃ R₂)
     (i : Fin (n - 1)) (t : Fin n → R₁) : φ ∘ braidGenFun i t = braidGenFun i (φ ∘ t) := by
   ext k; simp only [Function.comp_apply, braidGenFun_def]; split_ifs <;> simp [φ.map_act]
+
 private theorem comp_braidGenInvFun {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (φ : R₁ →◃ R₂)
     (i : Fin (n - 1)) (t : Fin n → R₁) : φ ∘ braidGenInvFun i t = braidGenInvFun i (φ ∘ t) := by
   ext k; simp only [Function.comp_apply, braidGenInvFun_def]; split_ifs <;> simp
+
 /-- Postcomposition with a shelf homomorphism between racks commutes with `PaperLib.Rack.braidAct`.
 -/
 theorem comp_braidAct {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (φ : R₁ →◃ R₂)
@@ -171,9 +196,11 @@ theorem comp_braidAct {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (φ : R₁ →
   | inv b ih =>
     intro t; have h := ih (braidAct b⁻¹ t); rw [braidAct_braidAct_inv] at h
     rw [h, braidAct_inv_braidAct]
+
 @[simp, grind =] theorem map_braidAct_apply {R₁ R₂ : Type*} [Rack R₁] [Rack R₂]
     (φ : R₁ →◃ R₂) (b : BraidGroup n) (t : Fin n → R₁) (k : Fin n) :
     φ (braidAct b t k) = braidAct b (φ ∘ t) k := congrFun (comp_braidAct φ b t) k
+
 /-- Every constant tuple in a quandle `Q` is fixed by `PaperLib.Rack.braidAct`. -/
 @[simp] theorem braidAct_const {Q : Type*} [Quandle Q] (b : BraidGroup n) (q : Q) :
     braidAct b (fun _ : Fin n ↦ q) = fun _ ↦ q := by
@@ -183,6 +210,7 @@ theorem comp_braidAct {R₁ R₂ : Type*} [Rack R₁] [Rack R₂] (φ : R₁ →
   | one => simp
   | mul b₁ b₂ ih₁ ih₂ => rw [braidAct_mul, ih₁, ih₂]
   | inv b ih => exact (congrArg (braidAct b⁻¹) ih.symm).trans (braidAct_inv_braidAct b _)
+
 private theorem braidGenFun_castSucc_snoc {R : Type*} [Rack R] (i : Fin n)
     (t : Fin (n + 1) → R) (r : R) :
     braidGenFun (n := n + 2) i.castSucc (Fin.snoc t r) =
@@ -190,6 +218,7 @@ private theorem braidGenFun_castSucc_snoc {R : Type*} [Rack R] (i : Fin n)
   ext k; refine Fin.lastCases ?_ (fun m ↦ ?_) k <;>
     simp [braidGenFun_def, TauCeti.BraidGroup.strand_castSucc,
       TauCeti.BraidGroup.strandSucc_castSucc, (Fin.castSucc_ne_last _).symm]
+
 /-- `strandIncl b` acts on `Fin.snoc t r` by applying `b` to `t` and fixing `r`. -/
 @[simp, grind =] theorem braidAct_strandIncl_snoc {R : Type*} [Rack R]
     (b : BraidGroup (n + 1)) (t : Fin (n + 1) → R) (r : R) :
@@ -203,6 +232,7 @@ private theorem braidGenFun_castSucc_snoc {R : Type*} [Rack R] (i : Fin n)
   | inv b ih =>
     intro t; rw [map_inv, ← braidAct_inv_braidAct (strandIncl b) (Fin.snoc (braidAct b⁻¹ t) r)]
     congr 1; rw [ih, braidAct_braidAct_inv]
+
 /-- On `Quandle.Conj G`, `PaperLib.Rack.braidGenFun` agrees with
 `PaperLib.GroupTheory.Braid.HurwitzAction.hurwitzGenFun`. -/
 theorem braidGenFun_conj {G : Type*} [Group G] (i : Fin (n - 1))
@@ -211,6 +241,7 @@ theorem braidGenFun_conj {G : Type*} [Group G] (i : Fin (n - 1))
   ext k
   simp only [braidGenFun_def, PaperLib.GroupTheory.Braid.HurwitzAction.hurwitzGenFun_def,
     _root_.Quandle.conj_act_eq_conj]
+
 private theorem braidGenInvFun_conj {G : Type*} [Group G] (i : Fin (n - 1))
     (t : Fin n → _root_.Quandle.Conj G) :
     braidGenInvFun i t =
@@ -218,6 +249,7 @@ private theorem braidGenInvFun_conj {G : Type*} [Group G] (i : Fin (n - 1))
   ext k
   simp only [braidGenInvFun_def, PaperLib.GroupTheory.Braid.HurwitzAction.hurwitzGenInvFun_def,
     _root_.Quandle.conj_invAct_eq]
+
 /-- On `Quandle.Conj G`, `PaperLib.Rack.braidAct` along `TauCeti.BraidWord.toBraid w.reverse`
 coincides with the left Hurwitz action
 `PaperLib.GroupTheory.Braid.HurwitzAction.hurwitzHom n G w.toBraid`. -/
@@ -245,6 +277,7 @@ variable {n : ℕ}
 private theorem shelfEquiv_eq_of_of {e₁ e₂ : FreeQuandle (Fin n) ≃◃ FreeQuandle (Fin n)}
     (h : ∀ k, e₁ (of k) = e₂ (of k)) : e₁ = e₂ :=
   ShelfEquiv.ext fun q ↦ DFunLike.congr_fun (hom_ext h : e₁.toShelfHom = e₂.toShelfHom) q
+
 /-- Elementary Artin quandle automorphism of `FreeQuandle (Fin n)`. -/
 def braidGenAut (i : Fin (n - 1)) : FreeQuandle (Fin n) ≃◃ FreeQuandle (Fin n) where
   toFun := lift (Rack.braidGenFun i of)
@@ -258,14 +291,18 @@ def braidGenAut (i : Fin (n - 1)) : FreeQuandle (Fin n) ≃◃ FreeQuandle (Fin 
     simpa [Function.comp_def] using h :
     (lift (Rack.braidGenFun i of)).comp (lift (Rack.braidGenInvFun i of)) = .id _) q
   map_act' := (lift (Rack.braidGenFun i of)).map_act
+
 @[simp, grind =] theorem braidGenAut_of (i : Fin (n - 1)) (k : Fin n) :
     braidGenAut i (of k) = Rack.braidGenFun i of k := lift_of (Rack.braidGenFun i of) k
+
 @[simp, grind =] theorem braidGenAut_symm_of (i : Fin (n - 1)) (k : Fin n) :
     (braidGenAut i).symm (of k) = Rack.braidGenInvFun i of k :=
   lift_of (Rack.braidGenInvFun i of) k
+
 private theorem map_braidGenAut_of {R : Type*} [Rack R] (φ : FreeQuandle (Fin n) →◃ R)
     (i : Fin (n - 1)) (k : Fin n) : φ (braidGenAut i (of k)) = Rack.braidGenFun i (φ ∘ of) k := by
   rw [braidGenAut_of, ← Rack.braidAct_sigma, ← Rack.braidAct_sigma, Rack.map_braidAct_apply]
+
 /-- Distant elementary Artin quandle automorphisms of `FreeQuandle (Fin n)` commute. -/
 theorem braidGenAut_mul_comm {i j : Fin (n - 1)} (h : (i : ℕ) + 2 ≤ j ∨ (j : ℕ) + 2 ≤ i) :
     braidGenAut (n := n) i * braidGenAut j = braidGenAut j * braidGenAut i :=
@@ -275,6 +312,7 @@ theorem braidGenAut_mul_comm {i j : Fin (n - 1)} (h : (i : ℕ) + 2 ≤ j ∨ (j
     rw [map_braidGenAut_of, map_braidGenAut_of]
     have hcomm := congrFun (Equiv.congr_fun (Rack.braidGenPerm_mul_comm h.symm) of) k
     simpa [Function.comp_def] using hcomm
+
 /-- Adjacent elementary Artin quandle automorphisms satisfy the Artin braid relation. -/
 theorem braidGenAut_braid {i j : Fin (n - 1)} (h : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i) :
     braidGenAut (n := n) i * braidGenAut j * braidGenAut i =
@@ -290,14 +328,17 @@ theorem braidGenAut_braid {i j : Fin (n - 1)} (h : (i : ℕ) + 1 = j ∨ (j : �
       (braidGenAut j * braidGenAut i).toShelfHom (braidGenAut j (of k))
     rw [map_braidGenAut_of, map_braidGenAut_of, hij, hji]
     exact congrFun (Equiv.congr_fun (Rack.braidGenPerm_braid h) of) k
+
 variable (n) in
 /-- Artin quandle automorphism representation `BraidGroup n →* (FreeQuandle (Fin n) ≃◃
 FreeQuandle (Fin n))` sending `sigma i` to `PaperLib.FreeQuandle.braidGenAut i`. -/
 def braidAut : BraidGroup n →* (FreeQuandle (Fin n) ≃◃ FreeQuandle (Fin n)) :=
   TauCeti.BraidGroup.lift braidGenAut braidGenAut_mul_comm braidGenAut_braid
+
 @[simp, grind =] theorem braidAut_sigma (i : Fin (n - 1)) :
     braidAut n (sigma i) = braidGenAut i :=
   TauCeti.BraidGroup.lift_sigma braidGenAut braidGenAut_mul_comm braidGenAut_braid i
+
 /-- Contravariant compatibility between `PaperLib.FreeQuandle.braidAut` and
 `PaperLib.Rack.braidAct`. -/
 @[simp, grind =] theorem map_braidAut_of {Q : Type*} [Quandle Q]
@@ -318,16 +359,20 @@ def braidAut : BraidGroup n →* (FreeQuandle (Fin n) ≃◃ FreeQuandle (Fin n)
         simp only [Function.comp_apply, ShelfHom.comp_apply, ShelfEquiv.coe_toShelfHom,
           ← ShelfEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one, ShelfEquiv.one_apply])
     exact congrFun ((Rack.braidAct_inv_braidAct b _).symm.trans (congrArg _ hact)) k
+
 /-- On generators `of`, `braidAut n b (of k)` equals `PaperLib.Rack.braidAct b of k`. -/
 theorem braidAut_of (b : BraidGroup n) (k : Fin n) :
     braidAut n b (of k) = Rack.braidAct b of k :=
   map_braidAut_of (ShelfHom.id (FreeQuandle (Fin n))) b k
+
 /-- Closed-braid rack congruence on `FreeQuandle (Fin n)`. -/
 def braidClosureSetoid (b : BraidGroup n) : Setoid (FreeQuandle (Fin n)) :=
   _root_.Rack.congrGen fun u v ↦ ∃ k : Fin n, u = braidAut n b (of k) ∧ v = of k
+
 /-- `PaperLib.FreeQuandle.braidClosureSetoid b` is a rack congruence on `FreeQuandle (Fin n)`. -/
 instance instIsCongruenceBraidClosureSetoid (b : BraidGroup n) :
     _root_.Rack.IsCongruence (braidClosureSetoid b) := _root_.Rack.instIsCongruenceCongrGen _
+
 /-- Every closing relation `(braidAut n b (of k), of k)` holds in `braidClosureSetoid b`. -/
 theorem braidClosureSetoid_rel_braidAut_of (b : BraidGroup n) (k : Fin n) :
     braidClosureSetoid b (braidAut n b (of k)) (of k) := _root_.Rack.congrGen_of ⟨k, rfl, rfl⟩
@@ -358,9 +403,11 @@ private def equivOfHomEquiv {Q₁ Q₂ : Type} [Quandle Q₁] [Quandle Q₂]
     rw [← hnat ((E Q₂).symm (ShelfHom.id Q₂)) (ShelfHom.id Q₁), ShelfHom.comp_id,
       (E Q₂).apply_symm_apply] :
     ((E Q₂).symm (ShelfHom.id Q₂)).comp (E Q₁ (ShelfHom.id Q₁)) = ShelfHom.id Q₂) y
+
 private theorem equivOfHomEquiv_apply {Q₁ Q₂ : Type} [Quandle Q₁] [Quandle Q₂]
     (E : ∀ (Z : Type) [Quandle Z], (Q₁ →◃ Z) ≃ (Q₂ →◃ Z)) (hnat) (x : Q₁) :
     equivOfHomEquiv E hnat x = (E Q₂).symm (ShelfHom.id Q₂) x := by delta equivOfHomEquiv; rfl
+
 private theorem equivOfHomEquiv_symm_apply {Q₁ Q₂ : Type} [Quandle Q₁] [Quandle Q₂]
     (E : ∀ (Z : Type) [Quandle Z], (Q₁ →◃ Z) ≃ (Q₂ →◃ Z)) (hnat) (y : Q₂) :
     (equivOfHomEquiv E hnat).symm y = E Q₁ (ShelfHom.id Q₁) y := by delta equivOfHomEquiv; rfl
@@ -371,17 +418,23 @@ variable {n : ℕ} (b : BraidGroup n)
 /-- Canonical quandle structure on `PaperLib.Quandle.BraidClosure b`. -/
 instance instQuandle : Quandle (BraidClosure b) :=
   _root_.Quandle.instQuandleQuotient (FreeQuandle.braidClosureSetoid b)
+
 /-- `PaperLib.Quandle.BraidClosure b` is empty when `Fin n` is empty (`n = 0`). -/
 instance instIsEmpty [IsEmpty (Fin n)] : IsEmpty (BraidClosure b) :=
   ⟨fun q ↦ Quotient.inductionOn q isEmptyElim⟩
+
 private def ofFreeQuandle : FreeQuandle (Fin n) →◃ BraidClosure b :=
   Shelf.quotientMk (FreeQuandle.braidClosureSetoid b)
+
 /-- The `k`-th meridian strand generator of `PaperLib.Quandle.BraidClosure b`. -/
 def gen (k : Fin n) : BraidClosure b := ofFreeQuandle b (_root_.FreeQuandle.of k)
+
 /-- `PaperLib.Quandle.BraidClosure b` is nonempty whenever `Fin n` is nonempty (`n ≥ 1`). -/
 instance instNonempty [h : Nonempty (Fin n)] : Nonempty (BraidClosure b) := h.map (gen b)
+
 /-- `PaperLib.Quandle.BraidClosure b` is inhabited whenever `Fin n` is inhabited (`n ≥ 1`). -/
 instance instInhabited [Inhabited (Fin n)] : Inhabited (BraidClosure b) := ⟨gen b default⟩
+
 @[simp, grind =] theorem braidAct_gen : Rack.braidAct b (gen b) = gen b := by
   ext k
   have hrel : ofFreeQuandle b (FreeQuandle.braidAut n b (_root_.FreeQuandle.of k)) = gen b k :=
@@ -415,25 +468,31 @@ def homEquiv (Q : Type*) [Quandle Q] :
   right_inv t := Subtype.ext <| funext fun k ↦
     (DFunLike.congr_fun (Shelf.quotientLift_comp_quotientMk ..) _).trans
       (_root_.FreeQuandle.lift_of t.1 k)
+
 @[simp, grind =] theorem homEquiv_apply (Q : Type*) [Quandle Q] (φ : BraidClosure b →◃ Q)
     (k : Fin n) : (homEquiv b Q φ).1 k = φ (gen b k) := (rfl)
+
 @[simp, grind =] theorem homEquiv_symm_gen (Q : Type*) [Quandle Q]
     (t : {t : Fin n → Q // Rack.braidAct b t = t}) (k : Fin n) :
     (homEquiv b Q).symm t (gen b k) = t.1 k :=
   (DFunLike.congr_fun (Shelf.quotientLift_comp_quotientMk ..) _).trans
     (_root_.FreeQuandle.lift_of t.1 k)
+
 /-- Naturality of `(BraidClosure.homEquiv b _).symm` under postcomposition with `ψ : Q₁ →◃ Q₂`. -/
 theorem comp_homEquiv_symm {Q₁ Q₂ : Type*} [Quandle Q₁] [Quandle Q₂] (ψ : Q₁ →◃ Q₂)
     (t : {t : Fin n → Q₁ // Rack.braidAct b t = t}) :
     ψ.comp ((homEquiv b Q₁).symm t) =
       (homEquiv b Q₂).symm ⟨ψ ∘ t.1, by rw [← Rack.comp_braidAct, t.2]⟩ :=
   hom_ext fun _ ↦ by simp
+
 /-- `BraidClosure b →◃ Q` is finite whenever `Q` is finite. -/
 instance instFiniteHom (Q : Type*) [Quandle Q] [Finite Q] : Finite (BraidClosure b →◃ Q) :=
   Finite.of_equiv _ (homEquiv b Q).symm
+
 /-- `BraidClosure b →◃ Q` has decidable equality whenever `Q` has decidable equality. -/
 instance instDecidableEqHom (Q : Type*) [Quandle Q] [DecidableEq Q] :
     DecidableEq (BraidClosure b →◃ Q) := (homEquiv b Q).decidableEq
+
 /-- `BraidClosure b →◃ Q` carries a `Fintype` structure for finite decidable `Q`. -/
 instance instFintypeHom (Q : Type*) [Quandle Q] [Fintype Q] [DecidableEq Q] :
     Fintype (BraidClosure b →◃ Q) := Fintype.ofEquiv _ (homEquiv b Q).symm
@@ -442,8 +501,10 @@ end Universal
 /-- Strand-count cast isomorphism `BraidClosure (h ▸ b) ≃◃ BraidClosure b` for `h : m = n`. -/
 def castCongr {m n : ℕ} (h : m = n) (b : BraidGroup m) : BraidClosure (h ▸ b) ≃◃ BraidClosure b :=
   match h with | rfl => ShelfEquiv.refl (BraidClosure b)
+
 @[simp, grind =] theorem castCongr_gen {m n : ℕ} (h : m = n) (b : BraidGroup m) (k : Fin n) :
     castCongr h b (gen (h ▸ b) k) = gen b (k.cast h.symm) := by subst h; rfl
+
 @[simp, grind =] theorem castCongr_symm_gen {m n : ℕ} (h : m = n) (b : BraidGroup m) (j : Fin m) :
     (castCongr h b).symm (gen b j) = gen (h ▸ b) (j.cast h) := by subst h; rfl
 
@@ -453,9 +514,11 @@ def oneEquivFreeQuandle (n : ℕ) : BraidClosure (1 : BraidGroup n) ≃◃ FreeQ
     (fun Z _ ↦ (homEquiv 1 Z).trans <| (Equiv.subtypeUnivEquiv fun t ↦ Rack.braidAct_one t).trans
       (_root_.FreeQuandle.liftEquiv (Fin n) Z).symm)
     (fun _ _ ↦ _root_.FreeQuandle.hom_ext fun _ ↦ by simp)
+
 @[simp, grind =] theorem oneEquivFreeQuandle_gen (n : ℕ) (k : Fin n) :
     oneEquivFreeQuandle n (gen 1 k) = _root_.FreeQuandle.of k := by
   rw [oneEquivFreeQuandle, equivOfHomEquiv_apply]; simp
+
 @[simp, grind =] theorem oneEquivFreeQuandle_symm_of (n : ℕ) (k : Fin n) :
     (oneEquivFreeQuandle n).symm (_root_.FreeQuandle.of k) = gen 1 k := by
   rw [oneEquivFreeQuandle, equivOfHomEquiv_symm_apply]; simp
@@ -481,11 +544,13 @@ def conjEquiv {n : ℕ} (b c : BraidGroup n) : BraidClosure (c * b * c⁻¹) ≃
           ψ ∘ (homEquiv (c * b * c⁻¹) _ f).1 := funext fun _ ↦ by simp
       simp only [Equiv.trans_apply, homEquiv_symm_gen, ShelfHom.comp_apply, conjTupleEquiv,
         Equiv.coe_fn_mk, hfun, ← Rack.map_braidAct_apply])
+
 @[simp, grind =] theorem conjEquiv_gen {n : ℕ} (b c : BraidGroup n) (k : Fin n) :
     conjEquiv b c (gen (c * b * c⁻¹) k) = Rack.braidAct c⁻¹ (gen b) k := by
   rw [conjEquiv, equivOfHomEquiv_apply]
   simp only [Equiv.symm_trans_apply, Equiv.symm_symm, homEquiv_symm_gen, conjTupleEquiv,
     Equiv.coe_fn_symm_mk]; rfl
+
 @[simp, grind =] theorem conjEquiv_symm_gen {n : ℕ} (b c : BraidGroup n) (k : Fin n) :
     (conjEquiv b c).symm (gen b k) = Rack.braidAct c (gen (c * b * c⁻¹)) k := by
   rw [conjEquiv, equivOfHomEquiv_symm_apply]
@@ -495,8 +560,10 @@ variable {n : ℕ} (b : BraidGroup (n + 1))
 
 private theorem strand_last : strand (n := n + 2) (Fin.last n) = (Fin.last n).castSucc :=
   Fin.ext (by simp [TauCeti.BraidGroup.val_strand])
+
 private theorem strandSucc_last : strandSucc (n := n + 2) (Fin.last n) = Fin.last (n + 1) :=
   Fin.ext (by simp [TauCeti.BraidGroup.val_strandSucc])
+
 private theorem braidGenFun_last_snoc_self {Z : Type*} [Quandle Z] (s : Fin (n + 1) → Z) :
     Rack.braidGenFun (n := n + 2) (Fin.last n) (Fin.snoc s (s (Fin.last n))) =
       Fin.snoc s (s (Fin.last n)) := by
@@ -558,13 +625,16 @@ private def stabilizeAuxEquiv (b' : BraidGroup (n + 2))
 `BraidClosure (strandIncl b * sigma (Fin.last n)) ≃◃ BraidClosure b`. -/
 def stabilizeEquiv : BraidClosure (strandIncl b * sigma (Fin.last n)) ≃◃ BraidClosure b :=
   stabilizeAuxEquiv b _ (stabilize_fixed_iff b)
+
 @[simp, grind =] theorem stabilizeEquiv_gen_castSucc (j : Fin (n + 1)) :
     stabilizeEquiv b (gen (strandIncl b * sigma (Fin.last n)) j.castSucc) = gen b j := by
   rw [stabilizeEquiv, stabilizeAuxEquiv, equivOfHomEquiv_apply]; simp
+
 @[simp, grind =] theorem stabilizeEquiv_gen_last :
     stabilizeEquiv b (gen (strandIncl b * sigma (Fin.last n)) (Fin.last (n + 1))) =
       gen b (Fin.last n) := by
   rw [stabilizeEquiv, stabilizeAuxEquiv, equivOfHomEquiv_apply]; simp
+
 @[simp, grind =] theorem stabilizeEquiv_symm_gen (j : Fin (n + 1)) :
     (stabilizeEquiv b).symm (gen b j) = gen (strandIncl b * sigma (Fin.last n)) j.castSucc := by
   rw [stabilizeEquiv, stabilizeAuxEquiv, equivOfHomEquiv_symm_apply]; simp [Fin.init]
@@ -573,13 +643,16 @@ def stabilizeEquiv : BraidClosure (strandIncl b * sigma (Fin.last n)) ≃◃ Bra
 `BraidClosure (strandIncl b * (sigma (Fin.last n))⁻¹) ≃◃ BraidClosure b`. -/
 def stabilizeInvEquiv : BraidClosure (strandIncl b * (sigma (Fin.last n))⁻¹) ≃◃ BraidClosure b :=
   stabilizeAuxEquiv b _ (stabilizeInv_fixed_iff b)
+
 @[simp, grind =] theorem stabilizeInvEquiv_gen_castSucc (j : Fin (n + 1)) :
     stabilizeInvEquiv b (gen (strandIncl b * (sigma (Fin.last n))⁻¹) j.castSucc) = gen b j := by
   rw [stabilizeInvEquiv, stabilizeAuxEquiv, equivOfHomEquiv_apply]; simp
+
 @[simp, grind =] theorem stabilizeInvEquiv_gen_last :
     stabilizeInvEquiv b (gen (strandIncl b * (sigma (Fin.last n))⁻¹) (Fin.last (n + 1))) =
       gen b (Fin.last n) := by
   rw [stabilizeInvEquiv, stabilizeAuxEquiv, equivOfHomEquiv_apply]; simp
+
 @[simp, grind =] theorem stabilizeInvEquiv_symm_gen (j : Fin (n + 1)) :
     (stabilizeInvEquiv b).symm (gen b j) =
       gen (strandIncl b * (sigma (Fin.last n))⁻¹) j.castSucc := by
@@ -595,33 +668,43 @@ section Basic
 variable (β : MarkovBraid)
 /-- Canonical quandle structure on `PaperLib.Quandle.MarkovFundamental β`. -/
 instance instQuandle : Quandle (MarkovFundamental β) := BraidClosure.instQuandle β.braid
+
 /-- `PaperLib.Quandle.MarkovFundamental β` is always nonempty. -/
 instance instNonempty : Nonempty (MarkovFundamental β) := BraidClosure.instNonempty β.braid
+
 /-- `PaperLib.Quandle.MarkovFundamental β` is always inhabited. -/
 instance instInhabited : Inhabited (MarkovFundamental β) := BraidClosure.instInhabited β.braid
+
 /-- The `k`-th meridian strand generator of `PaperLib.Quandle.MarkovFundamental β`. -/
 def gen (k : Fin (β.predStrands + 1)) : MarkovFundamental β := BraidClosure.gen β.braid k
+
 @[simp, grind =] theorem braidAct_gen : Rack.braidAct β.braid (gen β) = gen β :=
   BraidClosure.braidAct_gen β.braid
+
 /-- Universal coloring equivalence `(MarkovFundamental β →◃ Q) ≃
 {t : Fin (β.predStrands + 1) → Q // PaperLib.Rack.braidAct β.braid t = t}`. -/
 def homEquiv (Q : Type*) [Quandle Q] :
     (MarkovFundamental β →◃ Q) ≃
       {t : Fin (β.predStrands + 1) → Q // Rack.braidAct β.braid t = t} :=
   BraidClosure.homEquiv β.braid Q
+
 @[simp, grind =] theorem homEquiv_apply (Q : Type*) [Quandle Q]
     (φ : MarkovFundamental β →◃ Q) (k : Fin (β.predStrands + 1)) :
     (homEquiv β Q φ).1 k = φ (gen β k) := (rfl)
+
 @[simp, grind =] theorem homEquiv_symm_gen (Q : Type*) [Quandle Q]
     (t : {t : Fin (β.predStrands + 1) → Q // Rack.braidAct β.braid t = t})
     (k : Fin (β.predStrands + 1)) : (homEquiv β Q).symm t (gen β k) = t.1 k :=
   BraidClosure.homEquiv_symm_gen β.braid Q t k
+
 /-- `MarkovFundamental β →◃ Q` is finite whenever `Q` is finite. -/
 instance instFiniteHom (Q : Type*) [Quandle Q] [Finite Q] : Finite (MarkovFundamental β →◃ Q) :=
   BraidClosure.instFiniteHom β.braid Q
+
 /-- `MarkovFundamental β →◃ Q` has decidable equality whenever `Q` has decidable equality. -/
 instance instDecidableEqHom (Q : Type*) [Quandle Q] [DecidableEq Q] :
     DecidableEq (MarkovFundamental β →◃ Q) := BraidClosure.instDecidableEqHom β.braid Q
+
 /-- `MarkovFundamental β →◃ Q` carries a `Fintype` structure for finite decidable `Q`. -/
 instance instFintypeHom (Q : Type*) [Quandle Q] [Fintype Q] [DecidableEq Q] :
     Fintype (MarkovFundamental β →◃ Q) := BraidClosure.instFintypeHom β.braid Q
@@ -631,6 +714,7 @@ end Basic
 @[ext] theorem hom_ext {β : MarkovBraid} {R : Type*} [Rack R] {φ₁ φ₂ : MarkovFundamental β →◃ R}
     (h : ∀ k : Fin (β.predStrands + 1), φ₁ (gen β k) = φ₂ (gen β k)) : φ₁ = φ₂ :=
   BraidClosure.hom_ext h
+
 /-- Every elementary Markov move induces a quandle isomorphism of
 `PaperLib.Quandle.MarkovFundamental`. -/
 theorem nonempty_equiv_of_isMarkovMove {β γ : MarkovBraid} (h : IsMarkovMove β γ) :
@@ -639,6 +723,7 @@ theorem nonempty_equiv_of_isMarkovMove {β γ : MarkovBraid} (h : IsMarkovMove �
   | conj b c => exact ⟨BraidClosure.conjEquiv b c⟩
   | stabilize b => exact ⟨BraidClosure.stabilizeEquiv b⟩
   | stabilizeInv b => exact ⟨BraidClosure.stabilizeInvEquiv b⟩
+
 /-- Joyce--Birman--Fenn--Rourke Markov invariance: Markov-equivalent braids have isomorphic
 closed-braid fundamental quandles. -/
 theorem nonempty_equiv_of_markovEquiv {β γ : MarkovBraid} (h : MarkovEquiv β γ) :
@@ -646,12 +731,14 @@ theorem nonempty_equiv_of_markovEquiv {β γ : MarkovBraid} (h : MarkovEquiv β 
   h.induction (fun hmove ↦ nonempty_equiv_of_isMarkovMove hmove)
     (fun β ↦ ⟨ShelfEquiv.refl (MarkovFundamental β)⟩) (fun _ ⟨e⟩ ↦ ⟨e.symm⟩)
     (fun _ _ ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁.trans e₂⟩)
+
 /-- Markov-equivalent braids have isomorphic Cho--Nelson quandle coloring quivers. -/
 theorem nonempty_coloringQuiver_equiv_of_markovEquiv {β γ : MarkovBraid}
     (h : MarkovEquiv β γ) (X : Type*) [Quandle X] (S : Set (X →◃ X)) :
     Nonempty (Quiver.Equiv (ColoringQuiver (MarkovFundamental β) X S)
       (ColoringQuiver (MarkovFundamental γ) X S)) :=
   let ⟨e⟩ := nonempty_equiv_of_markovEquiv h; ⟨ColoringQuiver.congrLeft e S⟩
+
 /-- Markov-equivalent braids have equal quandle coloring counts into any finite target quandle. -/
 theorem card_hom_eq_of_markovEquiv {β γ : MarkovBraid} (h : MarkovEquiv β γ)
     (X : Type*) [Quandle X] [Fintype X] [DecidableEq X] :
@@ -668,6 +755,7 @@ private theorem braidGenFun_zero_dihedral {m : ℕ} (a b : ZMod m) :
   have hs : strand (n := 2) (0 : Fin 1) = 0 := Fin.ext (by simp)
   have hss : strandSucc (n := 2) (0 : Fin 1) = 1 := Fin.ext (by simp)
   ext k; fin_cases k <;> simp [Rack.braidGenFun_def, hs, hss]
+
 private theorem braidAct_trefoil_dihedral_three (t : Fin 2 → Dihedral 3) :
     Rack.braidAct (sigma (0 : Fin 1) ^ 3) t = t := by
   let a := Dihedral.toZMod (t 0); let b := Dihedral.toZMod (t 1)
@@ -682,6 +770,7 @@ private theorem braidAct_trefoil_dihedral_three (t : Fin 2 → Dihedral 3) :
       (by rw [hchar, add_zero]),
     (show 2 * (2 * a - b) - a = b + (3 : ZMod 3) * (a - b) by ring).trans
       (by rw [hchar, add_zero])]
+
 /-- The closed trefoil braid `⟨1, sigma 0 ^ 3⟩` admits `9` Fox 3-colorings into `Dihedral 3`. -/
 theorem card_hom_trefoil_dihedral_three :
     Fintype.card (MarkovFundamental ⟨1, sigma 0 ^ 3⟩ →◃ Dihedral 3) = 9 := by
@@ -689,6 +778,7 @@ theorem card_hom_trefoil_dihedral_three :
     Fintype.card_congr (Equiv.subtypeUnivEquiv braidAct_trefoil_dihedral_three),
     Fintype.card_fun, Fintype.card_fin, Fintype.card_congr (Dihedral.equivZMod 3), ZMod.card]
   decide
+
 /-- The 1-strand unknot braid `⟨0, 1⟩` admits `3` Fox 3-colorings into `Dihedral 3`. -/
 theorem card_hom_unknot_dihedral_three :
     Fintype.card (MarkovFundamental ⟨0, 1⟩ →◃ Dihedral 3) = 3 := by
@@ -696,6 +786,7 @@ theorem card_hom_unknot_dihedral_three :
     Fintype.card_congr (Equiv.subtypeUnivEquiv fun t ↦ Rack.braidAct_one t),
     Fintype.card_fun, Fintype.card_fin, pow_one, Fintype.card_congr (Dihedral.equivZMod 3),
     ZMod.card]
+
 /-- Separation of single-component braid closures via `PaperLib.Quandle.MarkovFundamental`: the
 trefoil braid `⟨1, sigma 0 ^ 3⟩` is not Markov equivalent to the unknot braid `⟨0, 1⟩`. -/
 theorem not_markovEquiv_trefoil_unknot : ¬ MarkovEquiv ⟨1, sigma 0 ^ 3⟩ ⟨0, 1⟩ := by

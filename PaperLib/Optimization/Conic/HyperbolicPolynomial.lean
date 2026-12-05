@@ -80,6 +80,7 @@ private lemma rootMultiplicity_eq_of_eq_pow_mul {p w : ℝ[X]} {r : ℝ} {m : �
     ((le_rootMultiplicity_iff hp0).mpr ⟨w, hp⟩)
   rw [hp, pow_succ] at hdvd
   exact dvd_iff_isRoot.mp ((mul_dvd_mul_iff_left (pow_ne_zero m (X_sub_C_ne_zero r))).mp hdvd)
+
 private lemma aeval_prod_linear_ne_zero (s : Multiset ℝ) {z : ℂ} (hz : 0 < z.im) :
     aeval z (s.map fun a : ℝ ↦ X - C a).prod ≠ 0 := by
   induction s using Multiset.induction_on with
@@ -88,6 +89,7 @@ private lemma aeval_prod_linear_ne_zero (s : Multiset ℝ) {z : ℂ} (hz : 0 < z
     rw [Multiset.map_cons, Multiset.prod_cons, map_mul]; refine mul_ne_zero (fun h0 ↦ ?_) ih
     simp only [map_sub, aeval_X, aeval_C] at h0
     have him := congrArg Complex.im h0; simp at him; linarith
+
 private lemma aeval_derivative_div_prod_linear (s : Multiset ℝ) {z : ℂ} (hz : 0 < z.im) :
     aeval z (s.map fun a : ℝ ↦ X - C a).prod.derivative /
       aeval z (s.map fun a : ℝ ↦ X - C a).prod = (s.map fun a : ℝ ↦ (z - (a : ℂ))⁻¹).sum := by
@@ -102,6 +104,7 @@ private lemma aeval_derivative_div_prod_linear (s : Multiset ℝ) {z : ℂ} (hz 
       derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero, one_mul, map_add,
       map_mul, map_mul, map_sub, aeval_X, aeval_C, Multiset.map_cons, Multiset.sum_cons, ← ih,
       show (algebraMap ℝ ℂ) a = (a : ℂ) from rfl]; field_simp [hza, hPz]
+
 private lemma aeval_derivative_div_of_splits {f : ℝ[X]} (hf0 : f ≠ 0) (hf : f.Splits)
     {z : ℂ} (hz : 0 < z.im) :
     aeval z f.derivative / aeval z f = (f.roots.map fun a : ℝ ↦ (z - (a : ℂ))⁻¹).sum := by
@@ -109,6 +112,7 @@ private lemma aeval_derivative_div_of_splits {f : ℝ[X]} (hf0 : f ≠ 0) (hf : 
   conv_lhs => rw [hf.eq_prod_roots, derivative_C_mul]
   rw [map_mul, map_mul, aeval_C, show (algebraMap ℝ ℂ) f.leadingCoeff = ↑f.leadingCoeff from rfl,
     mul_div_mul_left _ _ hc0]; exact aeval_derivative_div_prod_linear f.roots hz
+
 private lemma im_sum_inv_sub_nonpos (s : Multiset ℝ) {z : ℂ} (hz : 0 < z.im) :
     ((s.map fun a : ℝ ↦ (z - (a : ℂ))⁻¹).sum).im ≤ 0 := by
   induction s using Multiset.induction_on with
@@ -117,10 +121,12 @@ private lemma im_sum_inv_sub_nonpos (s : Multiset ℝ) {z : ℂ} (hz : 0 < z.im)
     rw [Multiset.map_cons, Multiset.sum_cons, Complex.add_im, Complex.inv_im]
     linarith [div_nonpos_of_nonpos_of_nonneg
       (show -(z - (a : ℂ)).im ≤ 0 by simp; linarith) (Complex.normSq_nonneg (z - (a : ℂ)))]
+
 private lemma im_inv_sub_neg (a : ℝ) {z : ℂ} (hz : 0 < z.im) : ((z - (a : ℂ))⁻¹).im < 0 := by
   have hza : z - (a : ℂ) ≠ 0 := fun h0 ↦ by
     have him := congrArg Complex.im h0; simp at him; linarith
   rw [Complex.inv_im]; exact div_neg_of_neg_of_pos (by simp; linarith) (Complex.normSq_pos.2 hza)
+
 private lemma eval_derivative_div_prod_linear (s : Multiset ℝ) {x : ℝ} (hx : ∀ a ∈ s, x ≠ a) :
     (s.map fun a : ℝ ↦ X - C a).prod.derivative.eval x /
       (s.map fun a : ℝ ↦ X - C a).prod.eval x = (s.map fun a : ℝ ↦ (x - a)⁻¹).sum := by
@@ -140,12 +146,14 @@ private lemma eval_derivative_div_prod_linear (s : Multiset ℝ) {x : ℝ} (hx :
       derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero, one_mul, eval_add,
       eval_mul, eval_mul, eval_sub, eval_X, eval_C, Multiset.map_cons, Multiset.sum_cons, ← hih]
     field_simp [hxa, hPx]
+
 private lemma eval_derivative_div_of_splits {f : ℝ[X]} (hf0 : f ≠ 0) (hf : f.Splits)
     {x : ℝ} (hfx : f.eval x ≠ 0) :
     f.derivative.eval x / f.eval x = (f.roots.map fun a : ℝ ↦ (x - a)⁻¹).sum := by
   conv_lhs => rw [hf.eq_prod_roots, derivative_C_mul]
   rw [eval_mul, eval_mul, eval_C, mul_div_mul_left _ _ (leadingCoeff_ne_zero.mpr hf0)]
   exact eval_derivative_div_prod_linear f.roots fun a ha hxa ↦ hfx (hxa ▸ (mem_roots hf0).mp ha)
+
 /-- If `f : ℝ[X]` splits over `ℝ`, then its derivative `f.derivative` splits over `ℝ`. -/
 theorem splits_derivative_of_splits {f : ℝ[X]} (hf : f.Splits) : f.derivative.Splits := by
   by_cases hfd0 : f.derivative = 0
@@ -160,6 +168,7 @@ theorem splits_derivative_of_splits {f : ℝ[X]} (hf : f.Splits) : f.derivative.
   rw [hzero, zero_div, hroots, Multiset.map_cons, Multiset.sum_cons] at hdiv
   have him := congrArg Complex.im hdiv; simp only [Complex.zero_im, Complex.add_im] at him
   linarith [im_inv_sub_neg a hz, im_sum_inv_sub_nonpos t hz]
+
 /-- Every real root `r` of `f` has multiplicity `rootMultiplicity r f - 1` in `f.derivative`. -/
 theorem rootMultiplicity_derivative_of_isRoot {f : ℝ[X]} {r : ℝ} (hr : f.IsRoot r) :
     rootMultiplicity r f.derivative = rootMultiplicity r f - 1 := by
@@ -175,6 +184,7 @@ theorem rootMultiplicity_derivative_of_isRoot {f : ℝ[X]} {r : ℝ} (hr : f.IsR
       sub_zero, mul_one]; ring
   · simp only [eval_add, eval_mul, eval_C, eval_sub, eval_X, sub_self, zero_mul, add_zero]
     exact mul_ne_zero (by positivity) fun h0 ↦ hnotdvd (dvd_iff_isRoot.mpr h0)
+
 /-- If `f : ℝ[X]` splits over `ℝ` and has degree at least `1`, then the roots of `f.derivative`
 interlace the roots of `f`. -/
 theorem hasInterlacingRoots_derivative_of_splits {f : ℝ[X]} (hf : f.Splits)
@@ -194,6 +204,7 @@ theorem hasInterlacingRoots_derivative_of_splits {f : ℝ[X]} (hf : f.Splits)
   have hint := hbr.hasInterlacingRoots hgd_pos.ne_zero hg_pos.ne_zero
   rwa [derivative_C_mul, hasInterlacingRoots_C_mul_left (inv_ne_zero hc0),
     hasInterlacingRoots_C_mul_right (inv_ne_zero hc0)] at hint
+
 private lemma sum_inv_sub_nonpos_of_forall_le (t : Multiset ℝ) {x : ℝ} (hle : ∀ b ∈ t, x ≤ b) :
     (t.map fun b : ℝ ↦ (x - b)⁻¹).sum ≤ 0 := by
   induction t using Multiset.induction_on with
@@ -202,6 +213,7 @@ private lemma sum_inv_sub_nonpos_of_forall_le (t : Multiset ℝ) {x : ℝ} (hle 
     rw [Multiset.map_cons, Multiset.sum_cons]
     linarith [inv_nonpos.mpr (sub_nonpos.mpr (hle b (Multiset.mem_cons_self b s))),
       ih fun c hc ↦ hle c (Multiset.mem_cons_of_mem hc)]
+
 private lemma not_mem_roots_derivative_of_forall_lt {f : ℝ[X]} (hf : f.Splits) {r : ℝ}
     (hlt : ∀ a ∈ f.roots, r < a) : r ∉ f.derivative.roots := fun hr ↦ by
   have hfd0 : f.derivative ≠ 0 := ne_zero_of_mem_roots hr
@@ -216,12 +228,14 @@ private lemma not_mem_roots_derivative_of_forall_lt {f : ℝ[X]} (hf : f.Splits)
     Multiset.sum_cons] at hdiv
   linarith [inv_lt_zero.mpr (sub_neg.mpr (hlt a ha)), sum_inv_sub_nonpos_of_forall_le t
     fun b hb ↦ (hlt b (hroots ▸ Multiset.mem_cons_of_mem hb)).le]
+
 /-- If `f : ℝ[X]` splits over `ℝ` and all roots of `f` are nonnegative, then all roots of
 `f.derivative` are nonnegative. -/
 theorem roots_derivative_nonneg_of_splits {f : ℝ[X]} (hf : f.Splits)
     (hroots : ∀ r ∈ f.roots, 0 ≤ r) : ∀ r ∈ f.derivative.roots, 0 ≤ r := fun r hr ↦ by
   by_contra hneg; push Not at hneg
   exact not_mem_roots_derivative_of_forall_lt hf (fun a ha ↦ lt_of_lt_of_le hneg (hroots a ha)) hr
+
 /-- If `f : ℝ[X]` splits over `ℝ` and all roots of `f` are strictly positive, then all roots of
 `f.derivative` are strictly positive. -/
 theorem roots_derivative_pos_of_splits {f : ℝ[X]} (hf : f.Splits)
@@ -233,32 +247,40 @@ theorem roots_derivative_pos_of_splits {f : ℝ[X]} (hf : f.Splits)
 
 /-- Homogeneous radial Nuij–Renegar smoothing `f + ε X f'` of a univariate real polynomial `f`. -/
 noncomputable def radialSmooth (ε : ℝ) (f : ℝ[X]) : ℝ[X] := f + C ε * X * f.derivative
+
 /-- Unfolded formula for `radialSmooth`. -/
 theorem radialSmooth_def (ε : ℝ) (f : ℝ[X]) :
     radialSmooth ε f = f + C ε * X * f.derivative := by rfl
+
 /-- Pointwise evaluation of `radialSmooth ε f`. -/
 @[simp, grind =] theorem eval_radialSmooth (ε : ℝ) (f : ℝ[X]) (t : ℝ) :
     (radialSmooth ε f).eval t = f.eval t + ε * t * f.derivative.eval t := by simp [radialSmooth]
+
 /-- Radial smoothing with parameter `0` is the identity. -/
 @[simp, grind =] theorem radialSmooth_zero_left (f : ℝ[X]) : radialSmooth 0 f = f := by
   simp [radialSmooth]
+
 /-- Radial smoothing maps the zero polynomial to `0`. -/
 @[simp, grind =] theorem radialSmooth_zero_right (ε : ℝ) : radialSmooth ε 0 = 0 := by
   simp [radialSmooth]
+
 /-- The `k`-th coefficient of `radialSmooth ε f` equals `(1 + ε * k) * f.coeff k`. -/
 theorem coeff_radialSmooth (ε : ℝ) (f : ℝ[X]) (k : ℕ) :
     (radialSmooth ε f).coeff k = (1 + ε * (k : ℝ)) * f.coeff k := by
   rw [radialSmooth, mul_assoc, coeff_add, coeff_C_mul]
   rcases k with _ | m; · simp
   rw [coeff_X_mul, coeff_derivative]; push_cast; ring
+
 private lemma support_radialSmooth {ε : ℝ} (hε : 0 < ε) (f : ℝ[X]) :
     (radialSmooth ε f).support = f.support := by
   ext k; simp only [mem_support_iff, coeff_radialSmooth, mul_ne_zero_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨by positivity, h⟩⟩
+
 /-- For `0 < ε` and `f ≠ 0`, `radialSmooth ε f` is nonzero. -/
 theorem radialSmooth_ne_zero {ε : ℝ} {f : ℝ[X]} (hε : 0 < ε) (hf0 : f ≠ 0) :
     radialSmooth ε f ≠ 0 := by
   rwa [← support_nonempty, support_radialSmooth hε, support_nonempty]
+
 /-- For `0 < ε`, `radialSmooth ε f` has the same `natDegree` as `f`. -/
 theorem natDegree_radialSmooth {ε : ℝ} {f : ℝ[X]} (hε : 0 < ε) :
     (radialSmooth ε f).natDegree = f.natDegree := by
@@ -267,10 +289,12 @@ theorem natDegree_radialSmooth {ε : ℝ} {f : ℝ[X]} (hε : 0 < ε) :
     (le_natDegree_of_ne_zero ?_)
   · rw [coeff_radialSmooth, coeff_eq_zero_of_natDegree_lt hk, mul_zero]
   · rw [coeff_radialSmooth]; exact mul_ne_zero (by positivity) (leadingCoeff_ne_zero.mpr hf0)
+
 /-- For `0 < ε`, `(radialSmooth ε f).leadingCoeff = (1 + ε * f.natDegree) * f.leadingCoeff`. -/
 theorem leadingCoeff_radialSmooth {ε : ℝ} {f : ℝ[X]} (hε : 0 < ε) :
     (radialSmooth ε f).leadingCoeff = (1 + ε * (f.natDegree : ℝ)) * f.leadingCoeff := by
   rw [leadingCoeff, natDegree_radialSmooth hε, coeff_radialSmooth, ← leadingCoeff]
+
 /-- Radial Nuij–Renegar smoothing preserves splitting over `ℝ` for every `ε > 0`. -/
 theorem splits_radialSmooth {ε : ℝ} {f : ℝ[X]} (hf : f.Splits) (hε : 0 < ε) :
     (radialSmooth ε f).Splits := by
@@ -292,6 +316,7 @@ theorem splits_radialSmooth {ε : ℝ} {f : ℝ[X]} (hf : f.Splits) (hε : 0 < �
     rw [neg_div, one_div, Complex.neg_im, Complex.inv_im, neg_div, neg_neg]
     exact div_pos (by simpa using mul_pos hε hz) (Complex.normSq_pos.mpr hεz)
   rw [heq] at him_le; linarith
+
 /-- For `0 < ε`, the root multiplicity of `0` in `radialSmooth ε f` equals that in `f`. -/
 theorem rootMultiplicity_zero_radialSmooth {ε : ℝ} (hε : 0 < ε) (f : ℝ[X]) :
     rootMultiplicity 0 (radialSmooth ε f) = rootMultiplicity 0 f := by
@@ -304,6 +329,7 @@ theorem rootMultiplicity_zero_radialSmooth {ε : ℝ} (hε : 0 < ε) (f : ℝ[X]
   · rw [le_rootMultiplicity_iff hq0, C_0, sub_zero, X_pow_dvd_iff]
     have hdvd := pow_rootMultiplicity_dvd f 0; rw [C_0, sub_zero, X_pow_dvd_iff] at hdvd
     intro j hj; rw [coeff_radialSmooth, hdvd j hj, mul_zero]
+
 /-- For `0 < ε` and `r ≠ 0` with `f.IsRoot r`, `radialSmooth` reduces root multiplicity by `1`. -/
 theorem rootMultiplicity_radialSmooth_of_isRoot {ε : ℝ} {f : ℝ[X]} (hε : 0 < ε) {r : ℝ}
     (hr0 : r ≠ 0) (hr : f.IsRoot r) :
@@ -322,6 +348,7 @@ theorem rootMultiplicity_radialSmooth_of_isRoot {ε : ℝ} {f : ℝ[X]} (hε : 0
       zero_mul, add_zero]
     exact mul_ne_zero (mul_ne_zero (mul_ne_zero hε.ne' hr0) (by positivity))
       fun h0 ↦ hnotdvd (dvd_iff_isRoot.mpr h0)
+
 private lemma laguerre_prod_linear_nonpos (s : Multiset ℝ) (r : ℝ) :
     (s.map fun a : ℝ ↦ X - C a).prod.derivative.derivative.eval r *
       (s.map fun a : ℝ ↦ X - C a).prod.eval r -
@@ -343,6 +370,7 @@ private lemma laguerre_prod_linear_nonpos (s : Multiset ℝ) (r : ℝ) :
         -(P.eval r) ^ 2 + (r - a) ^ 2 *
           (P.derivative.derivative.eval r * P.eval r - (P.derivative.eval r) ^ 2) := by ring
     rw [hid]; nlinarith [sq_nonneg (P.eval r), sq_nonneg (r - a), ih]
+
 private lemma laguerre_nonpos_of_splits {f : ℝ[X]} (hf : f.Splits) (r : ℝ) :
     f.derivative.derivative.eval r * f.eval r - (f.derivative.eval r) ^ 2 ≤ 0 := by
   rcases eq_or_ne f 0 with rfl | hf0; · simp
@@ -353,6 +381,7 @@ private lemma laguerre_nonpos_of_splits {f : ℝ[X]} (hf : f.Splits) (r : ℝ) :
       (f.leadingCoeff * P.derivative.eval r) ^ 2 = f.leadingCoeff ^ 2 *
         (P.derivative.derivative.eval r * P.eval r - (P.derivative.eval r) ^ 2) := by ring
   rw [hid]; exact mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) (laguerre_prod_linear_nonpos _ r)
+
 /-- Every newly created nonzero root `r ≠ 0` (`¬ f.IsRoot r`) of `radialSmooth ε f` for splitting
 `f` and `0 < ε` is simple (`rootMultiplicity r (radialSmooth ε f) ≤ 1`). -/
 theorem rootMultiplicity_radialSmooth_le_one_of_not_isRoot {ε : ℝ} {f : ℝ[X]} (hf : f.Splits)
@@ -379,6 +408,7 @@ theorem rootMultiplicity_radialSmooth_le_one_of_not_isRoot {ε : ℝ} {f : ℝ[X
   have hid : f.derivative.derivative.eval r * f.eval r - (f.derivative.eval r) ^ 2 =
       ε * (f.eval r / (ε * r)) ^ 2 := by rw [hfddr, hfdr]; field_simp [hεr]; ring
   rw [hid] at hlag; linarith [mul_pos hε (sq_pos_of_ne_zero (div_ne_zero hr hεr))]
+
 private lemma deriv_nonpos_of_pos_on_Ico {u : ℝ[X]} {b : ℝ} (hb : 0 < b)
     (hpos : ∀ t ∈ Set.Ico 0 b, 0 < u.eval t) (hub : u.eval b = 0) :
     u.derivative.eval b ≤ 0 := by
@@ -390,11 +420,13 @@ private lemma deriv_nonpos_of_pos_on_Ico {u : ℝ[X]} {b : ℝ} (hb : 0 < b)
   filter_upwards [mem_nhdsWithin.mpr ⟨Set.Ioi 0, isOpen_Ioi, hb, fun _ hx ↦ hx⟩] with t ht
   by_contra hq_pos; push Not at hq_pos; have hut := hpos t ⟨ht.1.le, ht.2⟩
   rw [huq, eval_mul, eval_sub, eval_X, eval_C] at hut; nlinarith [Set.mem_Iio.mp ht.2]
+
 private lemma radialSmooth_X_pow_mul (ε : ℝ) (k : ℕ) (u : ℝ[X]) :
     radialSmooth ε (X ^ k * u) = X ^ k * (C (1 + ε * (k : ℝ)) * u + C ε * X * u.derivative) := by
   rw [radialSmooth]; refine Polynomial.funext fun x ↦ ?_
   rcases k with _ | m; · simp
   rw [derivative_mul, derivative_X_pow_succ]; simp; ring
+
 /-- If `f : ℝ[X]` has at least one strictly positive real root and `0 < ε`, then
 `radialSmooth ε f` also has at least one strictly positive real root. -/
 theorem exists_pos_isRoot_radialSmooth {ε : ℝ} {f : ℝ[X]} (hε : 0 < ε) :
@@ -458,6 +490,7 @@ theorem exists_pos_isRoot_radialSmooth {ε : ℝ} {f : ℝ[X]} (hε : 0 < ε) :
     rcases intermediate_value_Icc' hb_pos.le v.continuous.continuousOn
       ⟨hvb_neg.le, hv0_pos.le⟩ with ⟨s, hs, hvs⟩
     exact hmk (lt_of_le_of_ne hs.1 fun hs0 ↦ by rw [← hs0] at hvs; linarith) hvs
+
 /-- If `f : ℝ[X]` splits over `ℝ`, `0 < ε`, and `f` has no roots in `(1, ∞)`, then
 `radialSmooth ε f` has no roots in `(1, ∞)`. -/
 theorem not_isRoot_radialSmooth_of_gt_one {ε : ℝ} {f : ℝ[X]} (hf : f.Splits) (hε : 0 < ε)
@@ -485,11 +518,13 @@ theorem radialSmooth_X_sub_one_sq (ε : ℝ) :
   Polynomial.funext fun t ↦ by
     rw [eval_radialSmooth, derivative_sq, derivative_sub, derivative_X, derivative_one,
       sub_zero, mul_one]; simp; ring
+
 /-- For `0 < ε`, `radialSmooth` reduces the root multiplicity of `1` in `(X - 1) ^ 2` to `1`. -/
 theorem rootMultiplicity_one_radialSmooth_X_sub_one_sq {ε : ℝ} (hε : 0 < ε) :
     rootMultiplicity 1 (radialSmooth ε ((X - 1) ^ 2)) = 1 :=
   rootMultiplicity_eq_of_eq_pow_mul (w := C (1 + 2 * ε) * X - 1)
     (by rw [pow_one, C_1, radialSmooth_X_sub_one_sq]) (by simp; linarith)
+
 /-- For `0 < ε`, `radialSmooth ε ((X - 1) ^ 2)` has simple roots (`Nodup`). -/
 theorem nodup_roots_radialSmooth_X_sub_one_sq {ε : ℝ} (hε : 0 < ε) :
     (radialSmooth ε ((X - 1) ^ 2)).roots.Nodup := by
@@ -514,6 +549,7 @@ namespace MvPolynomial
 private noncomputable def ringLinePoly {R ι : Type*} [CommRing R] [Algebra ℝ R]
     (h : MvPolynomial ι ℝ) (a b : ι → R) : Polynomial R :=
   MvPolynomial.aeval (fun i ↦ Polynomial.C (a i) * Polynomial.X - Polynomial.C (b i)) h
+
 private lemma eval_ringLinePoly {R ι : Type*} [CommRing R] [Algebra ℝ R]
     (h : MvPolynomial ι ℝ) (a b : ι → R) (z : R) :
     Polynomial.eval z (ringLinePoly h a b) = MvPolynomial.aeval (fun i ↦ a i * z - b i) h := by
@@ -524,18 +560,22 @@ private lemma eval_ringLinePoly {R ι : Type*} [CommRing R] [Algebra ℝ R]
   | mul_X p i hp =>
     simp only [ringLinePoly, map_mul, aeval_X, Polynomial.eval_mul, Polynomial.eval_sub,
       Polynomial.eval_C, Polynomial.eval_X] at hp ⊢; rw [hp]
+
 /-- Univariate polynomial `t ↦ h(t • e - x)` restricting `h` to the line `t ↦ t • e - x`. -/
 noncomputable def linePoly {ι : Type*} (h : MvPolynomial ι ℝ) (e x : ι → ℝ) : Polynomial ℝ :=
   MvPolynomial.aeval (fun i ↦ Polynomial.C (e i) * Polynomial.X - Polynomial.C (x i)) h
+
 /-- Unfolded formula for `linePoly`. -/
 theorem linePoly_def {ι : Type*} (h : MvPolynomial ι ℝ) (e x : ι → ℝ) :
     linePoly h e x = MvPolynomial.aeval
       (fun i ↦ Polynomial.C (e i) * Polynomial.X - Polynomial.C (x i)) h := by rfl
+
 /-- Real evaluation of `linePoly h e x` at `t` equals `eval (t • e - x) h`. -/
 @[simp, grind =] theorem eval_linePoly {ι : Type*} (h : MvPolynomial ι ℝ) (e x : ι → ℝ) (t : ℝ) :
     Polynomial.eval t (linePoly h e x) = eval (t • e - x) h := by
   rw [show linePoly h e x = ringLinePoly h e x from rfl, eval_ringLinePoly, aeval_eq_eval]
   congr 2; ext i; simp [mul_comm]
+
 /-- Complex evaluation of `linePoly h e x` at `z : ℂ`. -/
 @[simp] theorem aeval_complex_linePoly {ι : Type*} (h : MvPolynomial ι ℝ) (e x : ι → ℝ) (z : ℂ) :
     Polynomial.aeval z (linePoly h e x) =
@@ -546,6 +586,7 @@ theorem linePoly_def {ι : Type*} (h : MvPolynomial ι ℝ) (e x : ι → ℝ) :
   | mul_X p i hp =>
     simp only [linePoly, map_mul, aeval_X, map_sub, Polynomial.aeval_C,
       Polynomial.aeval_X] at hp ⊢; rw [hp]; rfl
+
 private lemma coeff_mul_of_natDegree_le {R : Type*} [Semiring R] {P Q : Polynomial R} {a b : ℕ}
     (hP : P.natDegree ≤ a) (hQ : Q.natDegree ≤ b) :
     (P * Q).coeff (a + b) = P.coeff a * Q.coeff b := by
@@ -559,15 +600,18 @@ private lemma coeff_mul_of_natDegree_le {R : Type*} [Semiring R] {P Q : Polynomi
         · omega
       rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hQ h2), mul_zero]
   · exact (habs (Finset.mem_antidiagonal.mpr rfl)).elim
+
 private lemma natDegree_linear_factor_le {R : Type*} [CommRing R] (a b : R) :
     (Polynomial.C a * Polynomial.X - Polynomial.C b).natDegree ≤ 1 :=
   (Polynomial.natDegree_sub_le _ _).trans
     (max_le ((Polynomial.natDegree_C_mul_le a Polynomial.X).trans Polynomial.natDegree_X_le)
       (by simp))
+
 private lemma coeff_one_linear_factor {R : Type*} [CommRing R] (a b : R) :
     (Polynomial.C a * Polynomial.X - Polynomial.C b).coeff 1 = a := by
   rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_X_one, mul_one,
     Polynomial.coeff_C_succ, sub_zero]
+
 private lemma pow_linear_deg_coeff {R : Type*} [CommRing R] (a b : R) (m : ℕ) :
     ((Polynomial.C a * Polynomial.X - Polynomial.C b) ^ m).natDegree ≤ m ∧
       ((Polynomial.C a * Polynomial.X - Polynomial.C b) ^ m).coeff m = a ^ m := by
@@ -579,6 +623,7 @@ private lemma pow_linear_deg_coeff {R : Type*} [CommRing R] (a b : R) (m : ℕ) 
     rw [pow_succ, coeff_mul_of_natDegree_le (Polynomial.natDegree_pow_le.trans
       (by simpa using Nat.mul_le_mul_left m (natDegree_linear_factor_le a b)))
       (natDegree_linear_factor_le a b), ih, coeff_one_linear_factor, pow_succ]
+
 private lemma prod_linear_deg_coeff {R ι : Type*} [CommRing R] (t : Finset ι) (s : ι → ℕ)
     (e x : ι → R) :
     (∏ i ∈ t, (Polynomial.C (e i) * Polynomial.X - Polynomial.C (x i)) ^ s i).natDegree ≤
@@ -593,6 +638,7 @@ private lemma prod_linear_deg_coeff {R ι : Type*} [CommRing R] (t : Finset ι) 
     exact ⟨Polynomial.natDegree_mul_le.trans (Nat.add_le_add (pow_linear_deg_coeff _ _ _).1 ih.1),
       by rw [coeff_mul_of_natDegree_le (pow_linear_deg_coeff _ _ _).1 ih.1,
         (pow_linear_deg_coeff _ _ _).2, ih.2]⟩
+
 private lemma natDegree_ringLinePoly_le {R ι : Type*} [CommRing R] [Algebra ℝ R]
     {h : MvPolynomial ι ℝ} {d : ℕ} (hh : h.IsHomogeneous d) (a b : ι → R) :
     (ringLinePoly h a b).natDegree ≤ d := by
@@ -602,6 +648,7 @@ private lemma natDegree_ringLinePoly_le {R ι : Type*} [CommRing R] [Algebra ℝ
     Polynomial.C (algebraMap ℝ R (h.coeff s)) from rfl]
   refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
   rw [Finsupp.prod, hh.degree_eq_sum_deg_support hs]; exact (prod_linear_deg_coeff _ s a b).1
+
 private lemma coeff_ringLinePoly_eq_aeval {R ι : Type*} [CommRing R] [Algebra ℝ R]
     {h : MvPolynomial ι ℝ} {d : ℕ} (hh : h.IsHomogeneous d) (a b : ι → R) :
     (ringLinePoly h a b).coeff d = MvPolynomial.aeval a h := by
@@ -612,32 +659,38 @@ private lemma coeff_ringLinePoly_eq_aeval {R ι : Type*} [CommRing R] [Algebra �
     Polynomial.C (algebraMap ℝ R (h.coeff s)) from rfl, Polynomial.coeff_C_mul, aeval_monomial,
     Finsupp.prod, Finsupp.prod, hh.degree_eq_sum_deg_support hs,
     (prod_linear_deg_coeff s.support s a b).2]
+
 /-- If `h` is homogeneous of degree `d`, then `(linePoly h e x).natDegree ≤ d`. -/
 theorem natDegree_linePoly_le {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
     (hh : h.IsHomogeneous d) (e x : ι → ℝ) : (linePoly h e x).natDegree ≤ d :=
   natDegree_ringLinePoly_le hh e x
+
 /-- For `h` homogeneous of degree `d`, `(linePoly h e x).coeff d = eval e h`. -/
 theorem coeff_linePoly_eq_eval {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
     (hh : h.IsHomogeneous d) (e x : ι → ℝ) : (linePoly h e x).coeff d = eval e h := by
   rw [show linePoly h e x = ringLinePoly h e x from rfl, coeff_ringLinePoly_eq_aeval hh e x,
     aeval_eq_eval]
+
 /-- If `h` is homogeneous of degree `d` and `eval e h ≠ 0`, `(linePoly h e x).natDegree = d`. -/
 theorem natDegree_linePoly {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
     (hh : h.IsHomogeneous d) {e : ι → ℝ} (he : eval e h ≠ 0) (x : ι → ℝ) :
     (linePoly h e x).natDegree = d :=
   le_antisymm (natDegree_linePoly_le hh e x)
     (Polynomial.le_natDegree_of_ne_zero (by rwa [coeff_linePoly_eq_eval hh e x]))
+
 /-- If `h` is homogeneous of degree `d` and `eval e h ≠ 0`,
 `(linePoly h e x).leadingCoeff = eval e h`. -/
 theorem leadingCoeff_linePoly {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
     (hh : h.IsHomogeneous d) {e : ι → ℝ} (he : eval e h ≠ 0) (x : ι → ℝ) :
     (linePoly h e x).leadingCoeff = eval e h := by
   rw [Polynomial.leadingCoeff, natDegree_linePoly hh he x, coeff_linePoly_eq_eval hh e x]
+
 /-- If `h` is homogeneous of degree `d` and `eval e h ≠ 0`, then `linePoly h e x ≠ 0`. -/
 theorem linePoly_ne_zero {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
     (hh : h.IsHomogeneous d) {e : ι → ℝ} (he : eval e h ≠ 0) (x : ι → ℝ) :
     linePoly h e x ≠ 0 :=
   Polynomial.leadingCoeff_ne_zero.mp (by rw [leadingCoeff_linePoly hh he x]; exact he)
+
 private lemma aeval_smul_of_isHomogeneous {ι R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     {h : MvPolynomial ι R} {d : ℕ} (hh : h.IsHomogeneous d) (c : S) (v : ι → S) :
     MvPolynomial.aeval (fun i ↦ c * v i) h = c ^ d * MvPolynomial.aeval v h := by
@@ -647,45 +700,57 @@ private lemma aeval_smul_of_isHomogeneous {ι R S : Type*} [CommRing R] [CommRin
   rw [aeval_monomial, aeval_monomial]
   simp only [Finsupp.prod, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum,
     (hh.degree_eq_sum_deg_support hs).symm]; ring
+
 private lemma eval_smul_of_isHomogeneous {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
     (hh : h.IsHomogeneous d) (c : ℝ) (v : ι → ℝ) : eval (c • v) h = c ^ d * eval v h := by
   change eval (fun i ↦ c * v i) h = c ^ d * eval v h
   rw [← aeval_eq_eval, ← aeval_eq_eval]; exact aeval_smul_of_isHomogeneous hh c v
+
 /-- Multivariate polynomial `h` is hyperbolic of degree `d` in direction `e` if `h` is homogeneous
 of degree `d`, `eval e h ≠ 0`, and `linePoly h e x` splits over `ℝ` for every `x : ι → ℝ`. -/
 def IsHyperbolic {ι : Type*} (h : MvPolynomial ι ℝ) (d : ℕ) (e : ι → ℝ) : Prop :=
   h.IsHomogeneous d ∧ eval e h ≠ 0 ∧ ∀ x : ι → ℝ, (linePoly h e x).Splits
+
 /-- Unfolded formula for `IsHyperbolic`. -/
 theorem isHyperbolic_def {ι : Type*} (h : MvPolynomial ι ℝ) (d : ℕ) (e : ι → ℝ) :
     h.IsHyperbolic d e =
       (h.IsHomogeneous d ∧ eval e h ≠ 0 ∧ ∀ x : ι → ℝ, (linePoly h e x).Splits) := by rfl
+
 /-- Characterization of `IsHyperbolic`. -/
 @[simp, grind =] theorem isHyperbolic_iff {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e : ι → ℝ} :
     h.IsHyperbolic d e ↔
       h.IsHomogeneous d ∧ eval e h ≠ 0 ∧ ∀ x : ι → ℝ, (linePoly h e x).Splits := by rfl
+
 /-- Open hyperbolicity cone `{x | ∀ r ∈ (linePoly h e x).roots, 0 < r}` of `h` along `e`. -/
 def openHyperbolicityCone {ι : Type*} (h : MvPolynomial ι ℝ) (e : ι → ℝ) : Set (ι → ℝ) :=
   {x | ∀ r ∈ (linePoly h e x).roots, 0 < r}
+
 /-- Unfolded formula for `openHyperbolicityCone`. -/
 theorem openHyperbolicityCone_def {ι : Type*} (h : MvPolynomial ι ℝ) (e : ι → ℝ) :
     openHyperbolicityCone h e = {x | ∀ r ∈ (linePoly h e x).roots, 0 < r} := by rfl
+
 /-- Membership in `openHyperbolicityCone h e`. -/
 @[simp, grind =] theorem mem_openHyperbolicityCone_iff {ι : Type*} {h : MvPolynomial ι ℝ}
     {e x : ι → ℝ} :
     x ∈ openHyperbolicityCone h e ↔ ∀ r ∈ (linePoly h e x).roots, 0 < r := by rfl
+
 /-- Closed hyperbolicity cone `{x | ∀ r ∈ (linePoly h e x).roots, 0 ≤ r}` of `h` along `e`. -/
 def hyperbolicityCone {ι : Type*} (h : MvPolynomial ι ℝ) (e : ι → ℝ) : Set (ι → ℝ) :=
   {x | ∀ r ∈ (linePoly h e x).roots, 0 ≤ r}
+
 /-- Unfolded formula for `hyperbolicityCone`. -/
 theorem hyperbolicityCone_def {ι : Type*} (h : MvPolynomial ι ℝ) (e : ι → ℝ) :
     hyperbolicityCone h e = {x | ∀ r ∈ (linePoly h e x).roots, 0 ≤ r} := by rfl
+
 /-- Membership in `hyperbolicityCone h e`. -/
 @[simp, grind =] theorem mem_hyperbolicityCone_iff {ι : Type*} {h : MvPolynomial ι ℝ}
     {e x : ι → ℝ} : x ∈ hyperbolicityCone h e ↔ ∀ r ∈ (linePoly h e x).roots, 0 ≤ r := by rfl
+
 /-- The open hyperbolicity cone is contained in the closed hyperbolicity cone. -/
 theorem openHyperbolicityCone_subset_hyperbolicityCone {ι : Type*} (h : MvPolynomial ι ℝ)
     (e : ι → ℝ) : openHyperbolicityCone h e ⊆ hyperbolicityCone h e :=
   fun _ hx r hr ↦ (hx r hr).le
+
 private lemma linePoly_self {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
     (hh : h.IsHomogeneous d) (e : ι → ℝ) :
     linePoly h e e = Polynomial.C (eval e h) * (Polynomial.X - 1) ^ d :=
@@ -694,11 +759,13 @@ private lemma linePoly_self {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
       eval_smul_of_isHomogeneous hh]
     simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_sub,
       Polynomial.eval_X, Polynomial.eval_one]; ring
+
 private lemma linePoly_zero_right {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
     (hh : h.IsHomogeneous d) (e : ι → ℝ) :
     linePoly h e 0 = Polynomial.C (eval e h) * Polynomial.X ^ d :=
   Polynomial.funext fun t ↦ by
     rw [eval_linePoly, sub_zero, eval_smul_of_isHomogeneous hh]; simp; ring
+
 /-- The hyperbolicity direction `e` belongs to `openHyperbolicityCone h e`. -/
 theorem self_mem_openHyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e : ι → ℝ}
     (hh : h.IsHyperbolic d e) : e ∈ openHyperbolicityCone h e := fun r hr ↦ by
@@ -706,12 +773,14 @@ theorem self_mem_openHyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d
     show (Polynomial.X - 1 : Polynomial ℝ) = Polynomial.X - Polynomial.C 1 by simp,
     Polynomial.roots_X_sub_C, Multiset.mem_nsmul, Multiset.mem_singleton] at hr
   linarith [hr.2]
+
 /-- The origin `0` belongs to `hyperbolicityCone h e` whenever `h.IsHyperbolic d e`. -/
 theorem zero_mem_hyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e : ι → ℝ}
     (hh : h.IsHyperbolic d e) : (0 : ι → ℝ) ∈ hyperbolicityCone h e := fun r hr ↦ by
   rw [linePoly_zero_right hh.1 e, Polynomial.roots_C_mul _ hh.2.1, Polynomial.roots_X_pow,
     Multiset.mem_nsmul, Multiset.mem_singleton] at hr
   linarith [hr.2]
+
 private lemma eval_add_smul_eq_zero_iff {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
     {e x : ι → ℝ} (hh : h.IsHyperbolic d e) (s : ℝ) :
     eval (x + s • e) h = 0 ↔ -s ∈ (linePoly h e x).roots := by
@@ -720,6 +789,7 @@ private lemma eval_add_smul_eq_zero_iff {ι : Type*} {h : MvPolynomial ι ℝ} {
       eval_smul_of_isHomogeneous hh.1]
   rw [heq, mul_eq_zero_iff_left (pow_ne_zero d (by norm_num)),
     Polynomial.mem_roots (linePoly_ne_zero hh.1 hh.2.1 x), Polynomial.IsRoot.def]
+
 /-- Root-free ray characterization of `openHyperbolicityCone h e`: `x ∈ openHyperbolicityCone h e`
 if and only if `eval (x + s • e) h ≠ 0` for all `s ≥ 0`. -/
 theorem mem_openHyperbolicityCone_iff_eval_ne_zero {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
@@ -729,6 +799,7 @@ theorem mem_openHyperbolicityCone_iff_eval_ne_zero {ι : Type*} {h : MvPolynomia
     fun hray r hr ↦ by
       by_contra hle; push Not at hle
       exact hray (-r) (by linarith) ((eval_add_smul_eq_zero_iff hh (-r)).mpr (by simpa using hr))⟩
+
 /-- Root-free ray characterization of `hyperbolicityCone h e`: `x ∈ hyperbolicityCone h e` if and
 only if `eval (x + s • e) h ≠ 0` for all `s > 0`. -/
 theorem mem_hyperbolicityCone_iff_eval_ne_zero {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
@@ -738,6 +809,7 @@ theorem mem_hyperbolicityCone_iff_eval_ne_zero {ι : Type*} {h : MvPolynomial ι
     fun hray r hr ↦ by
       by_contra hlt; push Not at hlt
       exact hray (-r) (by linarith) ((eval_add_smul_eq_zero_iff hh (-r)).mpr (by simpa using hr))⟩
+
 /-- Every point `x` in `openHyperbolicityCone h e` satisfies `eval x h ≠ 0`. -/
 theorem eval_ne_zero_of_mem_openHyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
     {e x : ι → ℝ} (hh : h.IsHyperbolic d e) (hx : x ∈ openHyperbolicityCone h e) :
@@ -752,6 +824,7 @@ private lemma aeval_ofReal {ι : Type*} (h : MvPolynomial ι ℝ) (v : ι → �
   | C r => simp
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp]
+
 private lemma ringLinePoly_ofReal {ι : Type*} (h : MvPolynomial ι ℝ) (e x : ι → ℝ) :
     ringLinePoly h (fun i ↦ (e i : ℂ)) (fun i ↦ (x i : ℂ)) =
       (linePoly h e x).map (algebraMap ℝ ℂ) := by
@@ -763,6 +836,7 @@ private lemma ringLinePoly_ofReal {ι : Type*} (h : MvPolynomial ι ℝ) (e x : 
     simp only [ringLinePoly, linePoly, map_mul, aeval_X] at hp ⊢
     rw [Polynomial.map_mul, hp, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C,
       Polynomial.map_X, Polynomial.map_C]; rfl
+
 private lemma continuous_sum_finset {T α : Type*} [TopologicalSpace T] {s : Finset α}
     {f : α → T → ℂ} (hf : ∀ a ∈ s, Continuous (f a)) : Continuous fun x ↦ ∑ a ∈ s, f a x := by
   classical
@@ -772,6 +846,7 @@ private lemma continuous_sum_finset {T α : Type*} [TopologicalSpace T] {s : Fin
     simp_rw [Finset.sum_insert hat]
     exact (hf a (Finset.mem_insert_self a t)).add
       (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 private lemma continuous_coeff_ringLinePoly {T ι : Type*} [TopologicalSpace T]
     (h : MvPolynomial ι ℝ) (a : ι → ℂ) {b : T → ι → ℂ} (hb : ∀ i, Continuous fun p ↦ b p i) :
     ∀ k : ℕ, Continuous fun p : T ↦ (ringLinePoly h a (b p)).coeff k := by
@@ -793,6 +868,7 @@ private lemma continuous_coeff_ringLinePoly {T ι : Type*} [TopologicalSpace T]
     · have h2 : (fun x : T ↦ (Polynomial.C (a i) * Polynomial.X -
           Polynomial.C (b x i)).coeff (m + 1 + 1)) = fun _ ↦ 0 := funext fun _ ↦ by simp
       rw [h2]; exact continuous_const
+
 private lemma continuous_eval_of_natDegree_le {T : Type*} [TopologicalSpace T]
     {P : T → Polynomial ℂ} {d : ℕ} (hdeg : ∀ t, (P t).natDegree ≤ d)
     (hcoeff : ∀ k, Continuous fun t ↦ (P t).coeff k) :
@@ -803,6 +879,7 @@ private lemma continuous_eval_of_natDegree_le {T : Type*} [TopologicalSpace T]
       Polynomial.eval_eq_sum_range' (lt_of_le_of_lt (hdeg q.1) (Nat.lt_succ_self d)) q.2
   rw [heq]; exact continuous_sum_finset fun k _ ↦
     ((hcoeff k).comp continuous_fst).mul (continuous_snd.pow k)
+
 private lemma eventually_forall_mem_compact_of_continuous {T Y : Type*} [TopologicalSpace T]
     [TopologicalSpace Y] {K : Set Y} (hK : IsCompact K) {g : T × Y → ℝ} (hg : Continuous g)
     {x₀ : T} (hpos : ∀ y ∈ K, 0 < g (x₀, y)) : ∀ᶠ x in nhds x₀, ∀ y ∈ K, 0 < g (x, y) := by
@@ -814,6 +891,7 @@ private lemma eventually_forall_mem_compact_of_continuous {T Y : Type*} [Topolog
     ⟨U, hU, V, hV, hsub⟩
   exact ⟨V, mem_nhdsWithin_of_mem_nhds hV, Filter.eventually_of_mem hU fun x hx y' hy' ↦
     hsub ⟨hx, hy'⟩⟩
+
 private lemma eval_ne_zero_of_coeff_bound {p : Polynomial ℂ} {d : ℕ} {c : ℂ} (hc0 : c ≠ 0)
     (hdeg : p.natDegree ≤ d) (hcd : p.coeff d = c) {B : ℕ → ℝ}
     (hB : ∀ k ∈ Finset.range d, ‖p.coeff k‖ ≤ B k) (hB0 : ∀ k ∈ Finset.range d, 0 ≤ B k)
@@ -845,6 +923,7 @@ private lemma eval_ne_zero_of_coeff_bound {p : Polynomial ℂ} {d : ℕ} {c : �
       _ = ‖c‖ * ‖z‖ ^ d := by rw [mul_assoc, ← pow_succ', Nat.sub_add_cancel hd_pos]
       _ = ‖c * z ^ d‖ := by rw [norm_mul, norm_pow]
   intro hzero; rw [eq_neg_of_add_eq_zero_right hzero, norm_neg] at hlt; exact hlt.false
+
 private lemma eventually_forall_eval_ne_zero_of_isClosed {T : Type*} [TopologicalSpace T]
     {P : T → Polynomial ℂ} {d : ℕ} {c : ℂ} (hc0 : c ≠ 0)
     (hdeg : ∀ t, (P t).natDegree ≤ d) (hcd : ∀ t, (P t).coeff d = c)
@@ -868,6 +947,7 @@ private lemma eventually_forall_eval_ne_zero_of_isClosed {T : Type*} [Topologica
   · rw [Metric.mem_closedBall, dist_zero_right, not_le] at hzM
     exact eval_ne_zero_of_coeff_bound hc0 (hdeg t) (hcd t) ht₁
       (fun k _ ↦ by dsimp [B]; positivity) hzM
+
 private lemma eventually_exists_root_ball {T : Type*} [TopologicalSpace T]
     {P : T → Polynomial ℂ} (hcont : Continuous fun q : T × ℂ ↦ Polynomial.eval q.2 (P q.1))
     {x₀ : T} (hp0 : P x₀ ≠ 0) {w₀ : ℂ} (hw₀ : Polynomial.eval w₀ (P x₀) = 0) {ε : ℝ}
@@ -891,15 +971,18 @@ private lemma eventually_exists_root_ball {T : Type*} [TopologicalSpace T]
       have := hx z hz; dsimp only [g] at this; linarith).mp
       ⟨w₀, Metric.mem_ball_self hr_Ioo.1, hw₀⟩ with ⟨w, hw, hw0⟩
   exact ⟨w, Metric.ball_subset_ball hr_Ioo.2.le hw, hw0⟩
+
 private lemma aeval_complex_ofReal (p : Polynomial ℝ) (r : ℝ) :
     Polynomial.aeval (r : ℂ) p = ((Polynomial.eval r p : ℝ) : ℂ) := by
   induction p using Polynomial.induction_on' with
   | add _ _ hp hq => simp [hp, hq]
   | monomial _ _ => simp
+
 private lemma eval_ringLinePoly_ofReal {ι : Type*} (h : MvPolynomial ι ℝ) (e x : ι → ℝ) (r : ℝ) :
     Polynomial.eval (r : ℂ) (ringLinePoly h (fun i ↦ (e i : ℂ)) (fun i ↦ (x i : ℂ))) =
       ((Polynomial.eval r (linePoly h e x) : ℝ) : ℂ) := by
   rw [eval_ringLinePoly, ← aeval_complex_linePoly, aeval_complex_ofReal]
+
 private lemma mem_of_aeval_prod_linear_eq_zero (s : Multiset ℝ) {z : ℂ}
     (hz : Polynomial.aeval z (s.map fun a : ℝ ↦ Polynomial.X - Polynomial.C a).prod = 0) :
     z.im = 0 ∧ z.re ∈ s := by
@@ -911,12 +994,14 @@ private lemma mem_of_aeval_prod_linear_eq_zero (s : Multiset ℝ) {z : ℂ}
     · simp only [map_sub, Polynomial.aeval_X, Polynomial.aeval_C] at hhead
       rw [sub_eq_zero.mp hhead]; exact ⟨Complex.ofReal_im a, by simp⟩
     · exact ⟨(ih htail).1, Multiset.mem_cons_of_mem (ih htail).2⟩
+
 private lemma complex_root_real_of_splits {p : Polynomial ℝ} (hp0 : p ≠ 0) (hp : p.Splits)
     {z : ℂ} (hz : Polynomial.aeval z p = 0) : z.im = 0 ∧ z.re ∈ p.roots := by
   rw [hp.eq_prod_roots, map_mul, Polynomial.aeval_C] at hz
   have hc0 : ((algebraMap ℝ ℂ) p.leadingCoeff) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hp0)
   exact mem_of_aeval_prod_linear_eq_zero p.roots ((mul_eq_zero.mp hz).resolve_left hc0)
+
 /-- Gårding's openness theorem: if `h` is hyperbolic of degree `d` in direction `e`, then
 `openHyperbolicityCone h e` is open in `ι → ℝ`. -/
 theorem isOpen_openHyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e : ι → ℝ}
@@ -942,6 +1027,7 @@ theorem isOpen_openHyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d :
   refine hx (r : ℂ) ⟨Complex.ofReal_im r, by simpa using hle⟩ ?_
   rw [eval_ringLinePoly_ofReal,
     ((Polynomial.mem_roots (linePoly_ne_zero hh.1 hh.2.1 x)).mp hr).eq_zero, Complex.ofReal_zero]
+
 /-- Gårding's closedness theorem: if `h` is hyperbolic of degree `d` in direction `e`, then
 `hyperbolicityCone h e` is closed in `ι → ℝ`. -/
 theorem isClosed_hyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e : ι → ℝ}
@@ -971,6 +1057,7 @@ theorem isClosed_hyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : �
   have hre : |w.re - r₀| < -r₀ :=
     lt_of_le_of_lt (by simpa using Complex.abs_re_le_norm (w - (r₀ : ℂ))) hw
   linarith [hx_cone w.re hw_re_mem, (abs_lt.mp hre).2]
+
 /-- Gårding's connected-component theorem: `openHyperbolicityCone h e` equals the connected
 component of `{x | eval x h ≠ 0}` containing `e`. -/
 theorem openHyperbolicityCone_eq_connectedComponentIn {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
@@ -1007,11 +1094,13 @@ theorem openHyperbolicityCone_eq_connectedComponentIn {ι : Type*} {h : MvPolyno
     refine lt_of_le_of_ne (hx_closed r hr) fun hr0 ↦ connectedComponentIn_subset U e hx_comp ?_
     rw [← hr0] at hr
     simpa using (eval_add_smul_eq_zero_iff hh (x := x) 0).mpr (by simpa using hr)
+
 private lemma im_pos_of_mem_ball {w w₀ : ℂ} (hb : w ∈ Metric.ball w₀ w₀.im) : 0 < w.im := by
   rw [Metric.mem_ball, dist_eq_norm] at hb
   have him : |w.im - w₀.im| < w₀.im :=
     lt_of_le_of_lt (by simpa using Complex.abs_im_le_norm (w - w₀)) hb
   linarith [(abs_lt.mp him).1]
+
 /-- Gårding's hyperbolicity theorem: if `h` is hyperbolic of degree `d` in direction `e`, then `h`
 is hyperbolic of degree `d` in every direction `v ∈ openHyperbolicityCone h e`. -/
 theorem isHyperbolic_of_mem_openHyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ}
@@ -1130,6 +1219,7 @@ theorem isHyperbolic_of_mem_openHyperbolicityCone {ι : Type*} {h : MvPolynomial
   rw [hscale] at hw_zero
   exact (mul_eq_zero.mp hw_zero).resolve_left
     (pow_ne_zero d (Complex.ofReal_ne_zero.mpr hR_pos.ne'))
+
 /-- Open hyperbolicity cone is invariant under changing direction within the open cone. -/
 theorem openHyperbolicityCone_eq_of_mem {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e v : ι → ℝ}
     (hh : h.IsHyperbolic d e) (hv : v ∈ openHyperbolicityCone h e) :
@@ -1140,6 +1230,7 @@ theorem openHyperbolicityCone_eq_of_mem {ι : Type*} {h : MvPolynomial ι ℝ} {
   rw [openHyperbolicityCone_eq_connectedComponentIn hhv,
     openHyperbolicityCone_eq_connectedComponentIn hh]
   exact (connectedComponentIn_eq hv_comp).symm
+
 /-- The closure of `openHyperbolicityCone h e` equals `hyperbolicityCone h e`. -/
 theorem closure_openHyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e : ι → ℝ}
     (hh : h.IsHyperbolic d e) : closure (openHyperbolicityCone h e) = hyperbolicityCone h e := by
@@ -1153,12 +1244,14 @@ theorem closure_openHyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d 
   have hε_pos : (0 : ℝ) < ε := hε
   rw [mem_openHyperbolicityCone_iff_eval_ne_zero hh]; intro s hs; rw [add_assoc, ← add_smul]
   exact (mem_hyperbolicityCone_iff_eval_ne_zero hh).mp hx (ε + s) (by linarith)
+
 /-- Closed hyperbolicity cone is invariant under changing direction within the open cone. -/
 theorem hyperbolicityCone_eq_of_mem {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e v : ι → ℝ}
     (hh : h.IsHyperbolic d e) (hv : v ∈ openHyperbolicityCone h e) :
     hyperbolicityCone h v = hyperbolicityCone h e := by
   rw [← closure_openHyperbolicityCone (isHyperbolic_of_mem_openHyperbolicityCone hh hv),
     openHyperbolicityCone_eq_of_mem hh hv, closure_openHyperbolicityCone hh]
+
 /-- The interior of `hyperbolicityCone h e` equals `openHyperbolicityCone h e`. -/
 theorem interior_hyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e : ι → ℝ}
     (hh : h.IsHyperbolic d e) : interior (hyperbolicityCone h e) = openHyperbolicityCone h e := by
@@ -1175,6 +1268,7 @@ theorem interior_hyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : �
   rw [show x + s • e = (x - δ • e) + (δ + s) • e by ext i; simp; ring]
   exact (mem_hyperbolicityCone_iff_eval_ne_zero hh).mp (interior_subset hδ_int) (δ + s)
     (by linarith)
+
 /-- Gårding's convexity theorem for `openHyperbolicityCone`: if `h` is hyperbolic of degree `d` in
 direction `e`, then `openHyperbolicityCone h e` is convex. -/
 theorem convex_openHyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e : ι → ℝ}
@@ -1202,6 +1296,7 @@ theorem convex_openHyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d :
     rw [openHyperbolicityCone_eq_connectedComponentIn hh, connectedComponentIn_eq hx_comp]
     exact hsub ⟨1, zero_le_one, by simp [γ]⟩
   rw [convex_iff_forall_pos]; intro _ hx _ hy _ _ ha hb _; exact hadd (hsmul hx ha) (hsmul hy hb)
+
 /-- Gårding's convexity theorem for `hyperbolicityCone`: if `h` is hyperbolic of degree `d` in
 direction `e`, then `hyperbolicityCone h e` is convex. -/
 theorem convex_hyperbolicityCone {ι : Type*} {h : MvPolynomial ι ℝ} {d : ℕ} {e : ι → ℝ}
@@ -1215,11 +1310,13 @@ theorem eval_one_esymm {ι : Type*} [Fintype ι] (k : ℕ) :
     eval (fun _ : ι ↦ (1 : ℝ)) (esymm ι ℝ k) = ((Fintype.card ι).choose k : ℝ) := by
   rw [← aeval_eq_eval, aeval_esymm_eq_multiset_esymm, Finset.esymm_map_val]
   simp [Finset.card_powersetCard]
+
 private lemma linePoly_esymm_eq_sum_powersetCard {ι : Type*} [Fintype ι] (k : ℕ) (y : ι → ℝ) :
     linePoly (esymm ι ℝ k) (fun _ ↦ 1) y =
       ∑ t ∈ (Finset.univ : Finset ι).powersetCard k,
         ∏ i ∈ t, (Polynomial.X - Polynomial.C (y i)) := by
   rw [linePoly, aeval_esymm_eq_multiset_esymm, Finset.esymm_map_val]; simp
+
 private lemma derivative_prod_X_sub_C {ι : Type*} [DecidableEq ι] (t : Finset ι) (y : ι → ℝ) :
     (∏ i ∈ t, (Polynomial.X - Polynomial.C (y i))).derivative =
       ∑ i ∈ t, ∏ j ∈ t.erase i, (Polynomial.X - Polynomial.C (y j)) := by
@@ -1232,6 +1329,7 @@ private lemma derivative_prod_X_sub_C {ι : Type*} [DecidableEq ι] (t : Finset 
     congr 1; refine Finset.sum_congr rfl fun i hi ↦ ?_
     rw [Finset.erase_insert_of_ne (fun h : a = i ↦ has (h ▸ hi)),
       Finset.prod_insert (fun hmem ↦ has (Finset.mem_of_mem_erase hmem))]
+
 /-- Derivative recursion for the univariate line polynomials of `esymm` in direction `fun _ ↦ 1`:
 `(linePoly (esymm ι ℝ (k + 1)) (fun _ ↦ 1) y).derivative =
   C (card ι - k) * linePoly (esymm ι ℝ k) (fun _ ↦ 1) y`. -/
@@ -1274,17 +1372,20 @@ theorem derivative_linePoly_esymm {ι : Type*} [Fintype ι] (k : ℕ) (y : ι �
       Finset.mem_insert_self _ _⟩
   · simp only [P1, Finset.mem_filter] at hp; exact Prod.ext (Finset.insert_erase hp.2) rfl
   · simp only [P2, Finset.mem_filter] at hq; exact Prod.ext (Finset.erase_insert hq.2) rfl
+
 private lemma linePoly_esymm_card {ι : Type*} [Fintype ι] (y : ι → ℝ) :
     linePoly (esymm ι ℝ (Fintype.card ι)) (fun _ ↦ 1) y =
       ∏ i : ι, (Polynomial.X - Polynomial.C (y i)) := by
   rw [linePoly_esymm_eq_sum_powersetCard, ← Finset.card_univ, Finset.powersetCard_self,
     Finset.sum_singleton]
+
 private lemma splits_prod_X_sub_C {ι : Type*} (s : Finset ι) (y : ι → ℝ) :
     (∏ i ∈ s, (Polynomial.X - Polynomial.C (y i))).Splits := by
   classical
   induction s using Finset.induction_on with
   | empty => simp [Polynomial.Splits.one]
   | insert _ _ hat ih => rw [Finset.prod_insert hat]; exact (Polynomial.Splits.X_sub_C _).mul ih
+
 /-- Every elementary symmetric polynomial `esymm ι ℝ k` with `k ≤ Fintype.card ι` is hyperbolic of
 degree `k` in direction `fun _ ↦ 1`. -/
 theorem isHyperbolic_esymm {ι : Type*} [Fintype ι] {k : ℕ} (hkn : k ≤ Fintype.card ι) :
@@ -1308,6 +1409,7 @@ theorem isHyperbolic_esymm {ι : Type*} [Fintype ι] {k : ℕ} (hkn : k ≤ Fint
   have hev : eval (fun _ : ι ↦ (1 : ℝ)) (esymm ι ℝ k) ≠ 0 := by
     rw [eval_one_esymm]; exact Nat.cast_ne_zero.mpr (Nat.choose_pos hkn).ne'
   exact ⟨isHomogeneous_esymm k, hev, hsp (Fintype.card ι - k) k (Nat.add_sub_of_le hkn)⟩
+
 /-- Inclusion of closed hyperbolicity cones of consecutive elementary symmetric polynomials:
 `hyperbolicityCone (esymm ι ℝ (k + 1)) 1 ⊆ hyperbolicityCone (esymm ι ℝ k) 1` for
 `k + 1 ≤ Fintype.card ι`. -/
@@ -1319,6 +1421,7 @@ theorem hyperbolicityCone_esymm_subset {ι : Type*} [Fintype ι] {k : ℕ}
   have hc0 : ((Fintype.card ι - k : ℕ) : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (show 0 < Fintype.card ι - k by omega).ne'
   rw [derivative_linePoly_esymm, Polynomial.roots_C_mul _ hc0] at hder; exact hder r hr
+
 /-- Inclusion of open hyperbolicity cones of consecutive elementary symmetric polynomials:
 `openHyperbolicityCone (esymm ι ℝ (k + 1)) 1 ⊆ openHyperbolicityCone (esymm ι ℝ k) 1` for
 `k + 1 ≤ Fintype.card ι`. -/
@@ -1330,6 +1433,7 @@ theorem openHyperbolicityCone_esymm_subset {ι : Type*} [Fintype ι] {k : ℕ}
   have hc0 : ((Fintype.card ι - k : ℕ) : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (show 0 < Fintype.card ι - k by omega).ne'
   rw [derivative_linePoly_esymm, Polynomial.roots_C_mul _ hc0] at hder; exact hder r hr
+
 /-- At top degree `k = Fintype.card ι`, `hyperbolicityCone (esymm ι ℝ (Fintype.card ι)) 1` equals
 the nonnegative orthant `{y | ∀ i, 0 ≤ y i}`. -/
 theorem hyperbolicityCone_esymm_card {ι : Type*} [Fintype ι] :
@@ -1341,6 +1445,7 @@ theorem hyperbolicityCone_esymm_card {ι : Type*} [Fintype ι] :
     Polynomial.roots_prod _ _ hprod_ne, Multiset.mem_bind, Finset.mem_val, Finset.mem_univ,
     true_and, Polynomial.roots_X_sub_C, Multiset.mem_singleton]
   exact ⟨fun h i ↦ h (y i) ⟨i, rfl⟩, fun h _ ⟨i, hr⟩ ↦ hr ▸ h i⟩
+
 /-- For `1 ≤ Fintype.card ι`, `hyperbolicityCone (esymm ι ℝ 1) 1` equals the closed half-space
 `{y | 0 ≤ ∑ i, y i}`. -/
 theorem hyperbolicityCone_esymm_one {ι : Type*} [Fintype ι] (hn : 1 ≤ Fintype.card ι) :
@@ -1373,6 +1478,7 @@ theorem isHyperbolic_X_zero_sq_sub_X_one_sq :
         Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, Pi.sub_apply, Pi.smul_apply,
         smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
   rw [hfac]; exact (Polynomial.Splits.X_sub_C _).mul (Polynomial.Splits.X_sub_C _)
+
 /-- Negative witness: the positive-definite quadratic form `X 0 ^ 2 + X 1 ^ 2` on `Fin 2 → ℝ` is
 homogeneous of degree `2` and nonzero at `![1, 0]`, yet not hyperbolic in direction `![1, 0]`. -/
 theorem not_isHyperbolic_X_zero_sq_add_X_one_sq :

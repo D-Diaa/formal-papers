@@ -48,15 +48,18 @@ private lemma ofReal_integral_le_lintegral_ofReal {α : Type*} [MeasurableSpace 
   by_cases hint : Integrable f μ
   · rw [ofReal_integral_eq_lintegral_ofReal hint hf]
   · rw [integral_undef hint, ENNReal.ofReal_zero]; exact bot_le
+
 private lemma jacobiWeight_nonneg_Icc {α β t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) :
     0 ≤ jacobiWeight α β t := by
   rw [jacobiWeight_def]
   exact mul_nonneg (Real.rpow_nonneg (sub_nonneg.mpr ht.2) _)
     (Real.rpow_nonneg (by linarith [ht.1]) _)
+
 private lemma intervalIntegrable_mul_jacobiWeight {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     {f : ℝ → ℝ} (hf : ContinuousOn f (Icc (-1 : ℝ) 1)) :
     IntervalIntegrable (fun t ↦ f t * jacobiWeight α β t) volume (-1) 1 :=
   (intervalIntegrable_jacobiWeight_mul hα hβ hf).congr fun _ _ ↦ by rw [jacobiWeight_def]; ring
+
 private lemma lintegral_Ioo_comp_affine {m : ℝ} (hm : 0 < m) (c d k : ℝ) (f : ℝ → ℝ≥0∞) :
     ∫⁻ y in Ioo (m * c + k) (m * d + k), f y =
       ENNReal.ofReal m * ∫⁻ x in Ioo c d, f (m * x + k) := by
@@ -70,6 +73,7 @@ private lemma lintegral_Ioo_comp_affine {m : ℝ} (hm : 0 < m) (c d k : ℝ) (f 
       (by ring)) (fun _ _ _ _ h ↦ mul_left_cancel₀ hm.ne' (by linarith)) f
   rw [himg] at hjac; rw [hjac, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   exact setLIntegral_congr_fun measurableSet_Ioo fun _ _ ↦ by rw [abs_of_pos hm]
+
 private lemma lintegral_Ioi_comp_mul {m : ℝ} (hm : 0 < m) (f : ℝ → ℝ≥0∞) :
     ∫⁻ y in Ioi (0 : ℝ), f y = ENNReal.ofReal m * ∫⁻ x in Ioi (0 : ℝ), f (m * x) := by
   have himg : (fun x : ℝ ↦ m * x) '' Ioi (0 : ℝ) = Ioi (0 : ℝ) := by
@@ -81,6 +85,7 @@ private lemma lintegral_Ioi_comp_mul {m : ℝ} (hm : 0 < m) (f : ℝ → ℝ≥0
     (fun _ _ _ _ h ↦ mul_left_cancel₀ hm.ne' h) f
   rw [himg] at hjac; rw [hjac, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   exact setLIntegral_congr_fun measurableSet_Ioi fun _ _ ↦ by rw [abs_of_pos hm]
+
 private lemma lintegral_Ioo_comp_sub_left (c a b : ℝ) (f : ℝ → ℝ≥0∞) :
     ∫⁻ y in Ioo (c - b) (c - a), f y = ∫⁻ x in Ioo a b, f (c - x) := by
   have himg : (fun x : ℝ ↦ c - x) '' Ioo a b = Ioo (c - b) (c - a) := by
@@ -91,6 +96,7 @@ private lemma lintegral_Ioo_comp_sub_left (c a b : ℝ) (f : ℝ → ℝ≥0∞)
     (fun x _ ↦ ((hasDerivAt_id x).const_sub c).hasDerivWithinAt) (fun _ _ _ _ h ↦ by linarith) f
   rw [himg] at hjac; rw [hjac]
   exact setLIntegral_congr_fun measurableSet_Ioo fun _ _ ↦ by simp
+
 private lemma lintegral_Ioo_rpow_one_sub {u v : ℝ} (hu : -1 < u) (hv : -1 < v) :
     ∫⁻ w in Ioo (0 : ℝ) 1, ENNReal.ofReal (w ^ u * (1 - w) ^ v) =
       ENNReal.ofReal (jacobiBetaConst u v)⁻¹ := by
@@ -105,6 +111,7 @@ private lemma lintegral_Ioo_rpow_one_sub {u v : ℝ} (hu : -1 < u) (hv : -1 < v)
       ((intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mp hi) hnn,
     ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one,
     intervalIntegral_rpow_one_sub_rpow hu hv]
+
 private lemma lintegral_Ioo_rpow_zero_one {p : ℝ} (hp : -1 < p) :
     ∫⁻ u in Ioo (0 : ℝ) 1, ENNReal.ofReal (u ^ p) = ENNReal.ofReal (p + 1)⁻¹ := by
   have hi := intervalIntegral.intervalIntegrable_rpow' (a := (0 : ℝ)) (b := 1) hp
@@ -114,6 +121,7 @@ private lemma lintegral_Ioo_rpow_zero_one {p : ℝ} (hp : -1 < p) :
       ((intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mp hi) hnn,
     ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one,
     integral_rpow (Or.inl hp), Real.one_rpow, Real.zero_rpow (by linarith), sub_zero, one_div]
+
 private lemma lintegral_Ioo_one_sub_rpow {a R : ℝ} (ha : -1 < a) (hR : R ∈ Ioo (0 : ℝ) 1) :
     ∫⁻ w in Ioo R 1, ENNReal.ofReal ((1 - w) ^ a) =
       ENNReal.ofReal ((a + 1)⁻¹ * (1 - R) ^ (a + 1)) := by
@@ -131,6 +139,7 @@ private lemma lintegral_Ioo_one_sub_rpow {a R : ℝ} (ha : -1 < a) (hR : R ∈ I
       rw [Real.mul_rpow h1R.le hu.1.le, ENNReal.ofReal_mul (Real.rpow_nonneg h1R.le _)]
   rw [h1, h2, h3, ← mul_assoc, ← ENNReal.ofReal_mul h1R.le, ← ENNReal.ofReal_mul (by positivity)]
   congr 1; rw [mul_comm (1 - R), ← Real.rpow_add_one h1R.ne', mul_comm]
+
 private lemma lintegral_Ioi_one_rpow_neg_three_halves :
     ∫⁻ u in Ioi (1 : ℝ), ENNReal.ofReal (u ^ (-(3 / 2 : ℝ))) = ENNReal.ofReal 2 := by
   have hon := integrableOn_Ioi_rpow_of_lt (a := -(3 / 2 : ℝ)) (c := 1) (by norm_num) zero_lt_one
@@ -138,6 +147,7 @@ private lemma lintegral_Ioi_one_rpow_neg_three_halves :
     (ae_restrict_mem measurableSet_Ioi).mono fun _ hu ↦ Real.rpow_nonneg (zero_le_one.trans hu.le) _
   rw [← ofReal_integral_eq_lintegral_ofReal hon hnn,
     integral_Ioi_rpow_of_lt (by norm_num) zero_lt_one]; norm_num
+
 private lemma lintegral_Ioo_neg_one_one_one_sub_sq {b : ℝ} (hb : -1 / 2 < b) :
     ∫⁻ u in Ioo (-1 : ℝ) 1, ENNReal.ofReal ((1 - u ^ 2) ^ (b - 1 / 2)) =
       ENNReal.ofReal (gegenbauerWeightConst b)⁻¹ := by
@@ -154,11 +164,13 @@ private lemma lintegral_Ioo_neg_one_one_one_sub_sq {b : ℝ} (hb : -1 / 2 < b) :
       ((intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num : (-1 : ℝ) ≤ 1)).mp hi) hnn,
     ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1),
     intervalIntegral_one_sub_sq_rpow hb]
+
 private lemma lintegral_Ioo_split {a c b : ℝ} (hac : a < c) (hcb : c < b) (f : ℝ → ℝ≥0∞) :
     ∫⁻ x in Ioo a b, f x = (∫⁻ x in Ioo a c, f x) + ∫⁻ x in Ioo c b, f x := by
   rw [setLIntegral_congr Ioo_ae_eq_Ioc, setLIntegral_congr Ioo_ae_eq_Ioc,
     setLIntegral_congr Ioo_ae_eq_Ioc, ← Ioc_union_Ioc_eq_Ioc hac.le hcb.le,
     lintegral_union measurableSet_Ioc (Ioc_disjoint_Ioc_of_le le_rfl)]
+
 private lemma lintegral_Ioi_split_one (f : ℝ → ℝ≥0∞) :
     ∫⁻ u in Ioi (0 : ℝ), f u = (∫⁻ u in Ioo (0 : ℝ) 1, f u) + ∫⁻ u in Ioi (1 : ℝ), f u := by
   rw [setLIntegral_congr (s := Ioo (0 : ℝ) 1) Ioo_ae_eq_Ioc, ← Ioc_union_Ioi_eq_Ioi zero_le_one,

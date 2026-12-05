@@ -69,29 +69,37 @@ section LowFreqRemoval
 
 private def unitBumpEuc (n : ℕ) : ContDiffBump (0 : EuclideanSpace ℝ (Fin n)) :=
   ⟨1, 2, zero_lt_one, by norm_num⟩
+
 private def unitBumpSchwartz (n : ℕ) : 𝓢(EuclideanSpace ℝ (Fin n), ℂ) :=
   ((unitBumpEuc n).hasCompactSupport.comp_left Complex.ofReal_zero).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp (unitBumpEuc n).contDiff)
+
 private def scaledBumpSchwartz (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
     𝓢(EuclideanSpace ℝ (Fin n), ℂ) :=
   ((((unitBumpEuc n).hasCompactSupport.comp_smul (inv_ne_zero hε.ne')).comp_left
     Complex.ofReal_zero)).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp
       ((unitBumpEuc n).contDiff.comp (contDiff_id.const_smul ε⁻¹)))
+
 private lemma scaledBumpSchwartz_apply (n : ℕ) {ε : ℝ} (hε : 0 < ε)
     (ξ : EuclideanSpace ℝ (Fin n)) :
     scaledBumpSchwartz n hε ξ = ((unitBumpEuc n (ε⁻¹ • ξ) : ℝ) : ℂ) := rfl
+
 private def lowFreqPart {n : ℕ} {ε : ℝ} (hε : 0 < ε)
     (χ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) : 𝓢(EuclideanSpace ℝ (Fin n), ℂ) :=
   SchwartzMap.fourierMultiplierCLM ℂ (scaledBumpSchwartz n hε) χ
+
 private def lowFreqRemoved {n : ℕ} {ε : ℝ} (hε : 0 < ε)
     (χ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) : 𝓢(EuclideanSpace ℝ (Fin n), ℂ) :=
   χ - lowFreqPart hε χ
+
 private lemma fourier_sub_schwartz {n : ℕ} (f g : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
     𝓕 (f - g) = 𝓕 f - 𝓕 g := map_sub (SchwartzMap.fourierTransformCLM ℂ) f g
+
 private lemma lineDerivOp_sub_schwartz {n : ℕ} (v : EuclideanSpace ℝ (Fin n))
     (f g : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) : ∂_{v} (f - g) = ∂_{v} f - ∂_{v} g :=
   map_sub (LineDeriv.lineDerivOpCLM ℂ 𝓢(EuclideanSpace ℝ (Fin n), ℂ) v) f g
+
 private lemma laplacian_sub_schwartz {n : ℕ} (f g : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
     Δ (f - g) = Δ f - Δ g := by
   rw [SchwartzMap.laplacian_eq_sum (EuclideanSpace.basisFun (Fin n) ℝ),

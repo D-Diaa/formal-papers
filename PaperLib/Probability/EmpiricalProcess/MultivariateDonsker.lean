@@ -120,10 +120,13 @@ lemma measurable_iff_eval {Ω : Type*} [MeasurableSpace Ω] (Φ : Ω → D) :
 
 @[simp] lemma eval_zero (x : Cube01 l) : eval (0 : D) x = 0 := by
   simpa using eval_smul (0 : ℝ) (0 : D) x
+
 @[simp] lemma eval_neg (u : D) (x : Cube01 l) : eval (-u) x = -eval u x := by
   simpa using eval_smul (-1 : ℝ) u x
+
 @[simp] lemma eval_sub (u v : D) (x : Cube01 l) : eval (u - v) x = eval u x - eval v x := by
   rw [sub_eq_add_neg, eval_add, eval_neg, sub_eq_add_neg]
+
 lemma eval_sum {ι : Type*} (s : Finset ι) (u : ι → D) (x : Cube01 l) :
     eval (∑ i ∈ s, u i) x = ∑ i ∈ s, eval (u i) x := by
   classical
@@ -139,10 +142,13 @@ instance instNontrivial : Nontrivial D := ⟨⟨ofContinuous 1, 0, fun h ↦ by
 def supNormD (u : D) : ℝ := sSup (Set.range fun x : Cube01 l ↦ |eval u x|)
 
 lemma supNormD_def (u : D) : supNormD u = sSup (Set.range fun x : Cube01 l ↦ |eval u x|) := rfl
+
 lemma supNormD_nonneg (u : D) : 0 ≤ supNormD u :=
   le_csSup_of_le (bddAbove_range_abs_eval u) ⟨0, rfl⟩ (abs_nonneg _)
+
 lemma abs_eval_le_supNormD (u : D) (x : Cube01 l) : |eval u x| ≤ supNormD u :=
   le_csSup (bddAbove_range_abs_eval u) ⟨x, rfl⟩
+
 lemma supNormD_le {u : D} {B : ℝ} (hB : ∀ x : Cube01 l, |eval u x| ≤ B) : supNormD u ≤ B :=
   csSup_le (Set.range_nonempty _) (by rintro _ ⟨x, rfl⟩; exact hB x)
 
@@ -531,14 +537,20 @@ instance instFunLike : FunLike TimeChangeLip01 I I where
 
 @[ext] lemma ext {lam mu : TimeChangeLip01} (h : ∀ t : I, lam t = mu t) : lam = mu :=
   DFunLike.ext lam mu h
+
 lemma strictMono (lam : TimeChangeLip01) : StrictMono lam := lam.toTimeChange01.strictMono
+
 lemma monotone (lam : TimeChangeLip01) : Monotone lam := lam.toTimeChange01.monotone
+
 @[simp] lemma map_zero (lam : TimeChangeLip01) : lam 0 = 0 := lam.toTimeChange01.map_zero
+
 @[simp] lemma map_one (lam : TimeChangeLip01) : lam 1 = 1 := lam.toTimeChange01.map_one
 
 instance instOne : One TimeChangeLip01 :=
   ⟨⟨1, ⟨0, le_rfl, fun _ _ _ ↦ ⟨by simp, by simp⟩⟩⟩⟩
+
 instance instInhabited : Inhabited TimeChangeLip01 := ⟨1⟩
+
 @[simp] lemma one_apply (t : I) : (1 : TimeChangeLip01) t = t := rfl
 
 instance instMul : Mul TimeChangeLip01 where
@@ -570,6 +582,7 @@ instance instInv : Inv TimeChangeLip01 where
 
 @[simp] lemma inv_apply_apply (lam : TimeChangeLip01) (t : I) : lam⁻¹ (lam t) = t :=
   lam.toTimeChange01.inv_apply_apply t
+
 @[simp] lemma apply_inv_apply (lam : TimeChangeLip01) (t : I) : lam (lam⁻¹ t) = t :=
   lam.toTimeChange01.apply_inv_apply t
 
@@ -599,16 +612,20 @@ lemma bddAbove_logSlopeNorm (lam : TimeChangeLip01) :
 
 lemma logSlopeNorm_nonneg (lam : TimeChangeLip01) : 0 ≤ logSlopeNorm lam :=
   le_ciSup_of_le (bddAbove_logSlopeNorm lam) ⟨(0, 1), zero_lt_one⟩ (abs_nonneg _)
+
 @[simp] lemma logSlopeNorm_one : logSlopeNorm 1 = 0 := le_antisymm
   (ciSup_le fun ⟨⟨_, _⟩, h⟩ ↦ by simp [div_self (sub_pos.mpr (Subtype.coe_lt_coe.mpr h)).ne'])
   (logSlopeNorm_nonneg 1)
+
 lemma logSlopeNorm_le {lam : TimeChangeLip01} {M : ℝ} (h : ∀ s t : I, s < t →
     |Real.log (((lam t : ℝ) - (lam s : ℝ)) / ((t : ℝ) - (s : ℝ)))| ≤ M) :
     logSlopeNorm lam ≤ M := ciSup_le fun ⟨⟨s, t⟩, hst⟩ ↦ h s t hst
+
 lemma logSlopeNorm_le_of_logLip {lam : TimeChangeLip01} {M : ℝ}
     (h1 : ∀ s t : I, s ≤ t → Real.exp (-M) * ((t : ℝ) - (s : ℝ)) ≤ (lam t : ℝ) - (lam s : ℝ) ∧
       (lam t : ℝ) - (lam s : ℝ) ≤ Real.exp M * ((t : ℝ) - (s : ℝ))) :
     logSlopeNorm lam ≤ M := logSlopeNorm_le fun _ _ hst ↦ abs_log_slope_le_of_logLip h1 hst
+
 lemma abs_log_slope_le {lam : TimeChangeLip01} {s t : I} (hst : s < t) :
     |Real.log (((lam t : ℝ) - (lam s : ℝ)) / ((t : ℝ) - (s : ℝ)))| ≤ logSlopeNorm lam :=
   le_ciSup (bddAbove_logSlopeNorm lam) ⟨(s, t), hst⟩

@@ -408,10 +408,13 @@ namespace LFDFormula
 variable {L : Language.{u, v}} {V : Type w}
 
 @[simp] theorem isQuantifierFree_bot : (bot : LFDFormula L V).IsQuantifierFree := trivial
+
 @[simp, grind =] theorem isQuantifierFree_or (φ ψ : LFDFormula L V) :
     (φ.or ψ).IsQuantifierFree ↔ φ.IsQuantifierFree ∧ ψ.IsQuantifierFree := Iff.rfl
+
 @[simp, grind =] theorem isQuantifierFree_imp (φ ψ : LFDFormula L V) :
     (φ.imp ψ).IsQuantifierFree ↔ φ.IsQuantifierFree ∧ ψ.IsQuantifierFree := Iff.rfl
+
 @[simp, grind =] theorem isQuantifierFree_iff (φ ψ : LFDFormula L V) :
     (φ.iff ψ).IsQuantifierFree ↔
       (φ.IsQuantifierFree ∧ ψ.IsQuantifierFree) ∧ (ψ.IsQuantifierFree ∧ φ.IsQuantifierFree) :=
@@ -671,6 +674,7 @@ $1 \mapsto y$. -/
 def pairTuple {α : Type*} (x y : α) : Fin 2 → α := fun i ↦ if i = 0 then x else y
 
 @[simp, grind =] theorem pairTuple_zero {α : Type*} (x y : α) : pairTuple x y 0 = x := rfl
+
 @[simp, grind =] theorem pairTuple_one {α : Type*} (x y : α) : pairTuple x y 1 = y := rfl
 
 @[simp, grind =]

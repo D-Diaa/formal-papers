@@ -62,15 +62,19 @@ section SupportedAndPushforward
 for every $\gamma \in \Gamma$. -/
 def IsCurveFamilySupportedIn {X : Type*} (U : Set X) (Γ : Set (ℝ → X)) : Prop :=
   ∀ γ ∈ Γ, Set.MapsTo γ (Icc 0 1) U
+
 /-- Definitional equation for `Metric.IsCurveFamilySupportedIn`. -/
 lemma isCurveFamilySupportedIn_def {X : Type*} (U : Set X) (Γ : Set (ℝ → X)) :
     IsCurveFamilySupportedIn U Γ = ∀ γ ∈ Γ, Set.MapsTo γ (Icc 0 1) U := rfl
+
 /-- Characterization of `Metric.IsCurveFamilySupportedIn`. -/
 @[simp, grind =] lemma isCurveFamilySupportedIn_iff {X : Type*} {U : Set X} {Γ : Set (ℝ → X)} :
     IsCurveFamilySupportedIn U Γ ↔ ∀ γ ∈ Γ, Set.MapsTo γ (Icc 0 1) U := Iff.rfl
+
 /-- The empty curve family is supported in every subset $U \subseteq X$. -/
 lemma isCurveFamilySupportedIn_empty {X : Type*} (U : Set X) :
     IsCurveFamilySupportedIn U (∅ : Set (ℝ → X)) := fun _ ↦ False.elim
+
 /-- Every curve family in $X$ is supported in `Set.univ`. -/
 lemma isCurveFamilySupportedIn_univ {X : Type*} (Γ : Set (ℝ → X)) :
     IsCurveFamilySupportedIn (univ : Set X) Γ := fun _ _ _ _ ↦ trivial
@@ -79,10 +83,12 @@ lemma isCurveFamilySupportedIn_univ {X : Type*} (Γ : Set (ℝ → X)) :
 theorem IsCurveFamilySupportedIn.mono_set {X : Type*} {U₁ U₂ : Set X} {Γ : Set (ℝ → X)}
     (hU : U₁ ⊆ U₂) (hΓ : IsCurveFamilySupportedIn U₁ Γ) : IsCurveFamilySupportedIn U₂ Γ :=
   fun γ hγ ↦ (hΓ γ hγ).mono_right hU
+
 /-- Restricting to a smaller curve family preserves `Metric.IsCurveFamilySupportedIn`. -/
 theorem IsCurveFamilySupportedIn.mono_family {X : Type*} {U : Set X} {Γ₁ Γ₂ : Set (ℝ → X)}
     (hsub : Γ₁ ⊆ Γ₂) (hΓ : IsCurveFamilySupportedIn U Γ₂) : IsCurveFamilySupportedIn U Γ₁ :=
   fun γ hγ ↦ hΓ γ (hsub hγ)
+
 /-- Nontrivial positive witness on $\mathbb{R}$ for `Metric.IsCurveFamilySupportedIn`. -/
 theorem exists_isCurveFamilySupportedIn_real :
     ∃ (U : Set ℝ) (Γ : Set (ℝ → ℝ)), Γ.Nonempty ∧ U ≠ univ ∧ IsCurveFamilySupportedIn U Γ :=
@@ -90,6 +96,7 @@ theorem exists_isCurveFamilySupportedIn_real :
       have h2 : (2 : ℝ) ∈ Icc (0 : ℝ) 1 := h.symm ▸ mem_univ (2 : ℝ)
       linarith [h2.2],
     fun γ hγ _ ht ↦ mem_singleton_iff.mp hγ ▸ ht⟩
+
 /-- Nontrivial negative witness on $\mathbb{R}$ for `Metric.IsCurveFamilySupportedIn`. -/
 theorem exists_not_isCurveFamilySupportedIn_real :
     ∃ (U : Set ℝ) (Γ : Set (ℝ → ℝ)), U.Nonempty ∧ Γ.Nonempty ∧ ¬ IsCurveFamilySupportedIn U Γ :=
@@ -99,19 +106,24 @@ theorem exists_not_isCurveFamilySupportedIn_real :
 /-- Pushforward curve family $f_*(\Gamma) = \{f \circ \gamma : \gamma \in \Gamma\}$. -/
 def pushforwardCurveFamily {X Y : Type*} (f : X → Y) (Γ : Set (ℝ → X)) : Set (ℝ → Y) :=
   (f ∘ ·) '' Γ
+
 /-- Definitional equation for `Metric.pushforwardCurveFamily`. -/
 lemma pushforwardCurveFamily_def {X Y : Type*} (f : X → Y) (Γ : Set (ℝ → X)) :
     pushforwardCurveFamily f Γ = (f ∘ ·) '' Γ := rfl
+
 /-- Membership characterization for `Metric.pushforwardCurveFamily`. -/
 @[simp, grind =] lemma mem_pushforwardCurveFamily_iff {X Y : Type*} {f : X → Y}
     {Γ : Set (ℝ → X)} {δ : ℝ → Y} :
     δ ∈ pushforwardCurveFamily f Γ ↔ ∃ γ ∈ Γ, f ∘ γ = δ := Iff.rfl
+
 /-- Pushing forward the empty curve family yields the empty curve family. -/
 @[simp] lemma pushforwardCurveFamily_empty {X Y : Type*} (f : X → Y) :
     pushforwardCurveFamily f (∅ : Set (ℝ → X)) = ∅ := image_empty _
+
 /-- Pushing forward a curve family along the identity map leaves it unchanged. -/
 @[simp] lemma pushforwardCurveFamily_id {X : Type*} (Γ : Set (ℝ → X)) :
     pushforwardCurveFamily (id : X → X) Γ = Γ := by simp [pushforwardCurveFamily_def]
+
 /-- Functoriality $(g \circ f)_*(\Gamma) = g_*(f_*(\Gamma))$ of `Metric.pushforwardCurveFamily`. -/
 theorem pushforwardCurveFamily_comp {X Y Z : Type*} (g : Y → Z) (f : X → Y) (Γ : Set (ℝ → X)) :
     pushforwardCurveFamily (g ∘ f) Γ = pushforwardCurveFamily g (pushforwardCurveFamily f Γ) := by
@@ -423,6 +435,7 @@ def IsQuasiconformalOn {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → EuclideanSp
 lemma isQuasiconformalOn_def {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U V : Set (EuclideanSpace ℝ (Fin n))) :
     IsQuasiconformalOn f U V = ∃ K : ℝ, IsQuasiconformalMapOn K f U V := rfl
+
 /-- Characterization of `MeasureTheory.IsQuasiconformalOn`. -/
 @[simp, grind =] lemma isQuasiconformalOn_iff {n : ℕ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}

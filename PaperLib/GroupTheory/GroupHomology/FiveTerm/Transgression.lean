@@ -37,26 +37,32 @@ def transgressionUpperIso (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
   (map_chainsFunctor_shortExact (coinvariantIndBotShortComplex_shortExact A N)).δIso
     2 1 rfl (isZero_quotientToCoinvariants_indBot_succ A.V N 1)
     (isZero_quotientToCoinvariants_indBot_succ A.V N 0)
+
 /-- Forward morphism of `transgressionUpperIso`. -/
 theorem transgressionUpperIso_hom (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
     (transgressionUpperIso A N).hom =
       δ (coinvariantIndBotShortComplex_shortExact A N) 2 1 rfl := (rfl)
+
 /-- Connecting homomorphism `∂⁽¹⁾_A : H₁(G ⧸ N, K_A) ⟶ H₁(N, A)_{G ⧸ N}`. -/
 def transgressionLower (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
     groupHomology (coinvariantIndBotKer A N) 1 ⟶ ModuleCat.of k (conjCoinvariants A N 1) :=
   δ (coinvariantShiftShortComplex_shortExact A N) 1 0 rfl ≫ (H0Iso (quotientHomologyRep A N 1)).hom
+
 /-- Defining expression for `transgressionLower`. -/
 theorem transgressionLower_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
     transgressionLower A N = δ (coinvariantShiftShortComplex_shortExact A N) 1 0 rfl ≫
       (H0Iso (quotientHomologyRep A N 1)).hom := (rfl)
+
 /-- The **algebraic homological transgression homomorphism**
 `τ_{A, N} = ∂⁽¹⁾_A ∘ ∂⁽²⁾_A : H₂(G ⧸ N, A_N) ⟶ H₁(N, A)_{G ⧸ N}`. -/
 def transgression (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
     groupHomology (A.quotientToCoinvariants N) 2 ⟶ ModuleCat.of k (conjCoinvariants A N 1) :=
   (transgressionUpperIso A N).hom ≫ transgressionLower A N
+
 /-- Defining expression for `transgression`. -/
 theorem transgression_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
     transgression A N = (transgressionUpperIso A N).hom ≫ transgressionLower A N := (rfl)
+
 /-- Naturality of `transgressionUpperIso` with respect to `ψ : A ⟶ B` in `Rep k G`. -/
 @[reassoc] theorem transgressionUpperIso_hom_naturality {A B : Rep.{u} k G} (ψ : A ⟶ B)
     (N : Subgroup G) [N.Normal] :
@@ -69,6 +75,7 @@ theorem transgression_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
     (coinvariantIndBotShortComplexMap ψ N) 2 1 rfl).symm
   rw [coinvariantIndBotShortComplexMap_τ₁, coinvariantIndBotShortComplexMap_τ₃] at hδ
   rw [transgressionUpperIso_hom, transgressionUpperIso_hom]; exact hδ
+
 /-- Naturality of `transgressionLower` with respect to `ψ : A ⟶ B` in `Rep k G`. -/
 @[reassoc] theorem transgressionLower_naturality {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup G)
     [N.Normal] :
@@ -86,6 +93,7 @@ theorem transgression_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
     (Category.assoc _ _ _).trans <|
     (congrArg (δ (coinvariantShiftShortComplex_shortExact A N) 1 0 rfl ≫ ·) hH0).trans
     (Category.assoc _ _ _).symm
+
 /-- **Naturality of homological transgression in coefficients** (`ψ : A ⟶ B`). -/
 @[reassoc] theorem transgression_naturality {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup G)
     [N.Normal] :
@@ -102,14 +110,17 @@ variable {k G₁ G₂ : Type u} [CommRing k] [Group G₁] [Group G₂]
 def normalSubgroupMap {N₁ : Subgroup G₁} {N₂ : Subgroup G₂}
     (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f) : N₁ →* N₂ :=
   (f.comp N₁.subtype).codRestrict N₂ fun x ↦ hf x.2
+
 @[simp, grind =] theorem coe_normalSubgroupMap_apply {N₁ : Subgroup G₁} {N₂ : Subgroup G₂}
     (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f) (x : N₁) : (normalSubgroupMap f hf x : G₂) = f x := (rfl)
+
 /-- Restricted coefficient morphism `Res_{N₁} M₁ ⟶ Res_{normalSubgroupMap}(Res_{N₂} M₂)`. -/
 def normalSubgroupResHom {N₁ : Subgroup G₁} {N₂ : Subgroup G₂}
     (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f)
     {M₁ : Rep.{u} k G₁} {M₂ : Rep.{u} k G₂} (ψ : M₁ ⟶ Rep.res f M₂) :
     Rep.res N₁.subtype M₁ ⟶ Rep.res (normalSubgroupMap f hf) (Rep.res N₂.subtype M₂) :=
   Rep.ofHom ⟨ψ.hom.toLinearMap, fun x ↦ by ext m; exact Rep.hom_comm_apply ψ (x : G₁) m⟩
+
 @[simp, grind =] theorem normalSubgroupResHom_hom_apply {N₁ : Subgroup G₁} {N₂ : Subgroup G₂}
     (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f)
     {M₁ : Rep.{u} k G₁} {M₂ : Rep.{u} k G₂} (ψ : M₁ ⟶ Rep.res f M₂) (m : M₁) :
@@ -133,10 +144,12 @@ def quotientToCoinvariantsResHom (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap 
         LinearMap.ext fun m ↦ by
           change Coinvariants.mk (M₂.ρ.comp N₂.subtype) (ψ.hom (M₁.ρ g m)) = _
           rw [Rep.hom_comm_apply]; rfl }
+
 @[simp, grind =] theorem quotientToCoinvariantsResHom_mk (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f)
     {M₁ : Rep.{u} k G₁} {M₂ : Rep.{u} k G₂} (ψ : M₁ ⟶ Rep.res f M₂) (m : M₁) :
     (quotientToCoinvariantsResHom f hf ψ).hom (Coinvariants.mk (M₁.ρ.comp N₁.subtype) m) =
       Coinvariants.mk (M₂.ρ.comp N₂.subtype) (ψ.hom m) := (rfl)
+
 /-- Quotient-group compatible morphism on conjugation representations `quotientHomologyRep`. -/
 def quotientHomologyRepResHom (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f)
     (φ : A₁ ⟶ Rep.res f A₂) (n : ℕ) : quotientHomologyRep A₁ N₁ n ⟶
@@ -176,6 +189,7 @@ def quotientHomologyRepResHom (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f)
             map (normalConjHom N₂ (f g)) (normalConjResHom A₂ N₂ (f g)) n).hom z := by
           simp [conjActMap_def]
         exact hL.trans ((congr(($hcomm).hom z)).trans hR.symm) }
+
 /-- Change-of-groups morphism `Hₙ(N₁, A₁)_{G₁ ⧸ N₁} ⟶ Hₙ(N₂, A₂)_{G₂ ⧸ N₂}` induced by `(f, φ)`. -/
 def conjCoinvariantsChangeOfGroups (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f)
     (φ : A₁ ⟶ Rep.res f A₂) (n : ℕ) :
@@ -188,6 +202,7 @@ def conjCoinvariantsChangeOfGroups (f : G₁ →* G₂) (hf : N₁ ≤ N₂.coma
       rw [Rep.hom_comm_apply]
       exact Coinvariants.mk_self_apply (quotientHomologyRep A₂ N₂ n).ρ
         (QuotientGroup.map N₁ N₂ f hf q) _
+
 /-- Defining characterization of `conjCoinvariantsChangeOfGroups` on `conjCoinvariantsMk`. -/
 @[reassoc (attr := simp)]
 theorem conjCoinvariantsMk_comp_changeOfGroups (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f)
@@ -197,17 +212,20 @@ theorem conjCoinvariantsMk_comp_changeOfGroups (f : G₁ →* G₂) (hf : N₁ �
         conjCoinvariantsMk A₂ N₂ n := by
   rw [conjCoinvariantsMk_def, conjCoinvariantsMk_def]
   exact ModuleCat.hom_ext <| LinearMap.ext fun _ ↦ rfl
+
 @[simp, grind =] theorem conjCoinvariantsChangeOfGroups_mk (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f)
     (φ : A₁ ⟶ Rep.res f A₂) (n : ℕ) (z : groupHomology (Rep.res N₁.subtype A₁) n) :
     (conjCoinvariantsChangeOfGroups f hf φ n).hom ((conjCoinvariantsMk A₁ N₁ n).hom z) =
       (conjCoinvariantsMk A₂ N₂ n).hom
         ((map (normalSubgroupMap f hf) (normalSubgroupResHom f hf φ) n).hom z) :=
   congr(($(conjCoinvariantsMk_comp_changeOfGroups f hf φ n)).hom z)
+
 private def indBotResHom' (f : G₁ →* G₂) (φ : A₁ ⟶ Rep.res f A₂) :
     Rep.indBot k G₁ A₁.V ⟶ Rep.res f (Rep.indBot k G₂ A₂.V) :=
   Rep.fromIndBot (Rep.res f (Rep.indBot k G₂ A₂.V))
     (IndV.mk (⊥ : Subgroup G₂).subtype (Representation.trivial k (⊥ : Subgroup G₂) A₂.V) 1 ∘ₗ
       φ.hom.toLinearMap)
+
 private theorem indBotResHom'_comp_counit (f : G₁ →* G₂) (φ : A₁ ⟶ Rep.res f A₂) :
     indBotResHom' f φ ≫ (Rep.resFunctor f).map (Rep.indBotCounit A₂) =
       Rep.indBotCounit A₁ ≫ φ := Rep.indBot_hom_ext fun a ↦ by
@@ -218,6 +236,7 @@ private theorem indBotResHom'_comp_counit (f : G₁ →* G₂) (φ : A₁ ⟶ Re
   rw [indBotResHom', Rep.fromIndBot_hom_mk, inv_one, map_one, Module.End.one_eq_id,
     LinearMap.id_apply, LinearMap.comp_apply, Rep.indBotCounit_hom_mk, Rep.indBotCounit_hom_mk]
   simp
+
 private def dimensionShiftDownResHom (f : G₁ →* G₂) (φ : A₁ ⟶ Rep.res f A₂) :
     Rep.dimensionShiftDown A₁ ⟶ Rep.res f (Rep.dimensionShiftDown A₂) :=
   (Fork.IsLimit.lift' (shiftSES_res_shortExact A₂ f).fIsKernel
@@ -226,10 +245,12 @@ private def dimensionShiftDownResHom (f : G₁ →* G₂) (φ : A₁ ⟶ Rep.res
         (Rep.resFunctor f).map (Rep.indBotCounit A₂) = 0
       rw [Category.assoc, indBotResHom'_comp_counit, ← Category.assoc,
         Rep.dimensionShiftDownι_comp_indBotCounit, Limits.zero_comp])).1
+
 private theorem dimensionShiftDownResHom_comp_ι (f : G₁ →* G₂) (φ : A₁ ⟶ Rep.res f A₂) :
     dimensionShiftDownResHom f φ ≫ (Rep.resFunctor f).map (Rep.dimensionShiftDownι A₂) =
       Rep.dimensionShiftDownι A₁ ≫ indBotResHom' f φ :=
   (Fork.IsLimit.lift' (shiftSES_res_shortExact A₂ f).fIsKernel _ _).2
+
 private def coinvariantIndBotKerResHom (f : G₁ →* G₂) (hf : N₁ ≤ N₂.comap f)
     (φ : A₁ ⟶ Rep.res f A₂) : coinvariantIndBotKer A₁ N₁ ⟶
       Rep.res (QuotientGroup.map N₁ N₂ f hf) (coinvariantIndBotKer A₂ N₂) :=
@@ -261,6 +282,7 @@ private def coinvariantIndBotKerResHom (f : G₁ →* G₂) (hf : N₁ ≤ N₂.
               map_zero])
       isIntertwining' q := LinearMap.ext fun x ↦ Subtype.ext <|
         Rep.hom_comm_apply (quotientToCoinvariantsResHom f hf (indBotResHom' f φ)) q x.1 }
+
 /-- **Change-of-groups naturality of homological transgression**: for any group homomorphism
 `f : G₁ →* G₂` with `N₁ ≤ N₂.comap f` and any compatible morphism `φ : A₁ ⟶ Res_f A₂`,
 `transgression` commutes with the induced maps on `H₂(Gᵢ ⧸ Nᵢ, (Aᵢ)_{Nᵢ})` and

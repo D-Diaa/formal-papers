@@ -1212,8 +1212,11 @@ theorem hirzebruchRays_def (a : ℤ) :
   rfl
 
 @[simp, grind =] theorem hirzebruchRays_zero (a : ℤ) : hirzebruchRays a 0 = ![1, 0] := rfl
+
 @[simp, grind =] theorem hirzebruchRays_one (a : ℤ) : hirzebruchRays a 1 = ![0, 1] := rfl
+
 @[simp, grind =] theorem hirzebruchRays_two (a : ℤ) : hirzebruchRays a 2 = ![-1, a] := rfl
+
 @[simp, grind =] theorem hirzebruchRays_three (a : ℤ) : hirzebruchRays a 3 = ![0, -1] := rfl
 
 /-- Every Hirzebruch ray system `hirzebruchRays a` (`a : ℤ`) is a smooth complete planar fan. -/

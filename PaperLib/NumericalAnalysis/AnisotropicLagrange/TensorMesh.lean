@@ -70,54 +70,82 @@ variable (T : TensorMesh)
 
 /-- Horizontal mesh step size `h_{x,i} = x_{i+1} - x_i`. -/
 def hx (i : ℕ) : ℝ := T.x (i + 1) - T.x i
+
 theorem hx_def (i : ℕ) : T.hx i = T.x (i + 1) - T.x i := rfl
+
 /-- Vertical mesh step size `h_{y,j} = y_{j+1} - y_j`. -/
 def hy (j : ℕ) : ℝ := T.y (j + 1) - T.y j
+
 theorem hy_def (j : ℕ) : T.hy j = T.y (j + 1) - T.y j := rfl
+
 /-- Equispaced degree-`k` horizontal subnode `x_i + (s / k) * h_{x,i}`. -/
 def subnodeX (k i s : ℕ) : ℝ := T.x i + ((s : ℝ) / (k : ℝ)) * T.hx i
+
 theorem subnodeX_def (k i s : ℕ) : T.subnodeX k i s = T.x i + ((s : ℝ) / (k : ℝ)) * T.hx i := rfl
+
 /-- Equispaced degree-`k` vertical subnode `y_j + (t / k) * h_{y,j}`. -/
 def subnodeY (k j t : ℕ) : ℝ := T.y j + ((t : ℝ) / (k : ℝ)) * T.hy j
+
 theorem subnodeY_def (k j t : ℕ) : T.subnodeY k j t = T.y j + ((t : ℝ) / (k : ℝ)) * T.hy j := rfl
+
 /-- Closed mesh cell `[x_i, x_{i+1}] × [y_j, y_{j+1}]`. -/
 def rect (i j : ℕ) : Set (ℝ × ℝ) := Set.Icc (T.x i) (T.x (i + 1)) ×ˢ Set.Icc (T.y j) (T.y (j + 1))
+
 theorem rect_def (i j : ℕ) :
     T.rect i j = Set.Icc (T.x i) (T.x (i + 1)) ×ˢ Set.Icc (T.y j) (T.y (j + 1)) := rfl
+
 /-- Open mesh cell `(x_i, x_{i+1}) × (y_j, y_{j+1})`. -/
 def openRect (i j : ℕ) : Set (ℝ × ℝ) :=
   Set.Ioo (T.x i) (T.x (i + 1)) ×ˢ Set.Ioo (T.y j) (T.y (j + 1))
+
 theorem openRect_def (i j : ℕ) :
     T.openRect i j = Set.Ioo (T.x i) (T.x (i + 1)) ×ˢ Set.Ioo (T.y j) (T.y (j + 1)) := rfl
+
 /-- Closed union rectangle `[x_{i₁}, x_{i₂}] × [y_{j₁}, y_{j₂}]` bounded by mesh lines. -/
 def subRect (i₁ i₂ j₁ j₂ : ℕ) : Set (ℝ × ℝ) :=
   Set.Icc (T.x i₁) (T.x i₂) ×ˢ Set.Icc (T.y j₁) (T.y j₂)
+
 theorem subRect_def (i₁ i₂ j₁ j₂ : ℕ) :
     T.subRect i₁ i₂ j₁ j₂ = Set.Icc (T.x i₁) (T.x i₂) ×ˢ Set.Icc (T.y j₁) (T.y j₂) := rfl
+
 /-- Coordinate-swapped tensor mesh `(T.y, T.x)`. -/
 def swap : TensorMesh := ⟨T.N, T.y, T.x⟩
+
 theorem swap_def : T.swap = ⟨T.N, T.y, T.x⟩ := rfl
+
 /-- Reflected tensor mesh in the `x`-coordinate (`x'_i = 1 - x_{N - i}`). -/
 def reflectXMesh : TensorMesh := ⟨T.N, fun i ↦ 1 - T.x (T.N - i), T.y⟩
+
 theorem reflectXMesh_def : T.reflectXMesh = ⟨T.N, fun i ↦ 1 - T.x (T.N - i), T.y⟩ := rfl
+
 /-- Reflected tensor mesh in the `y`-coordinate (`y'_j = 1 - y_{N - j}`). -/
 def reflectYMesh : TensorMesh := ⟨T.N, T.x, fun j ↦ 1 - T.y (T.N - j)⟩
+
 theorem reflectYMesh_def : T.reflectYMesh = ⟨T.N, T.x, fun j ↦ 1 - T.y (T.N - j)⟩ := rfl
 
 @[simp, grind =] theorem swap_N : T.swap.N = T.N := rfl
+
 @[simp, grind =] theorem swap_x : T.swap.x = T.y := rfl
+
 @[simp, grind =] theorem swap_y : T.swap.y = T.x := rfl
+
 @[simp, grind =] theorem swap_swap : T.swap.swap = T := rfl
+
 @[simp, grind =] theorem reflectXMesh_N : T.reflectXMesh.N = T.N := rfl
+
 @[simp, grind =] theorem reflectYMesh_N : T.reflectYMesh.N = T.N := rfl
+
 @[simp, grind =] theorem subnodeX_zero (k i : ℕ) : T.subnodeX k i 0 = T.x i := by
   simp [subnodeX_def]
+
 @[simp, grind =] theorem subnodeY_zero (k j : ℕ) : T.subnodeY k j 0 = T.y j := by
   simp [subnodeY_def]
+
 @[simp, grind =] theorem subnodeX_self {k : ℕ} (hk : 1 ≤ k) (i : ℕ) :
     T.subnodeX k i k = T.x (i + 1) := by
   have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   rw [subnodeX_def, div_self hk0, one_mul, hx_def, add_sub_cancel]
+
 @[simp, grind =] theorem subnodeY_self {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
     T.subnodeY k j k = T.y (j + 1) := by
   have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -126,20 +154,26 @@ theorem reflectYMesh_def : T.reflectYMesh = ⟨T.N, T.x, fun j ↦ 1 - T.y (T.N 
 theorem rect_eq_rectSet (i j : ℕ) :
     T.rect i j = rectSet (T.x i) (T.x (i + 1)) (T.y j) (T.y (j + 1)) := by
   rw [rect_def, rectSet_def]
+
 theorem openRect_eq_openRectSet (i j : ℕ) :
     T.openRect i j = openRectSet (T.x i) (T.x (i + 1)) (T.y j) (T.y (j + 1)) := by
   rw [openRect_def, openRectSet_def]
+
 theorem subRect_eq_rectSet (i₁ i₂ j₁ j₂ : ℕ) :
     T.subRect i₁ i₂ j₁ j₂ = rectSet (T.x i₁) (T.x i₂) (T.y j₁) (T.y j₂) := by
   rw [subRect_def, rectSet_def]
 
 theorem measurableSet_rect (i j : ℕ) : MeasurableSet (T.rect i j) := by
   rw [rect_eq_rectSet]; exact measurableSet_rectSet _ _ _ _
+
 theorem isCompact_rect (i j : ℕ) : IsCompact (T.rect i j) := by
   rw [rect_eq_rectSet]; exact isCompact_rectSet _ _ _ _
+
 theorem isClosed_rect (i j : ℕ) : IsClosed (T.rect i j) := (T.isCompact_rect i j).isClosed
+
 theorem measurableSet_subRect (i₁ i₂ j₁ j₂ : ℕ) : MeasurableSet (T.subRect i₁ i₂ j₁ j₂) := by
   rw [subRect_eq_rectSet]; exact measurableSet_rectSet _ _ _ _
+
 theorem rect_ae_eq_openRect (i j : ℕ) : T.rect i j =ᵐ[volume] T.openRect i j := by
   rw [rect_eq_rectSet, openRect_eq_openRectSet]; exact rectSet_ae_eq_openRectSet _ _ _ _
 
@@ -160,6 +194,7 @@ theorem isRegular_iff :
 /-- Uniform `N × N` tensor-product mesh on `[0, 1]²`. -/
 def uniformMesh (N : ℕ) : TensorMesh :=
   ⟨N, fun i ↦ (i : ℝ) / (N : ℝ), fun j ↦ (j : ℝ) / (N : ℝ)⟩
+
 theorem uniformMesh_def (N : ℕ) :
     uniformMesh N = ⟨N, fun i ↦ (i : ℝ) / (N : ℝ), fun j ↦ (j : ℝ) / (N : ℝ)⟩ := rfl
 
@@ -178,28 +213,37 @@ section RegularProperties
 variable {T : TensorMesh}
 
 theorem IsRegular.pos (hT : T.IsRegular) : 0 < T.N := hT.1
+
 theorem IsRegular.hx_pos (hT : T.IsRegular) {i : ℕ} (hi : i < T.N) : 0 < T.hx i :=
   sub_pos.mpr (hT.2.1 (Nat.le_of_lt hi) hi (Nat.lt_succ_self i))
+
 theorem IsRegular.hy_pos (hT : T.IsRegular) {j : ℕ} (hj : j < T.N) : 0 < T.hy j :=
   sub_pos.mpr (hT.2.2.1 (Nat.le_of_lt hj) hj (Nat.lt_succ_self j))
+
 theorem IsRegular.x_le_x (hT : T.IsRegular) {i₁ i₂ : ℕ} (h12 : i₁ ≤ i₂) (hi₂ : i₂ ≤ T.N) :
     T.x i₁ ≤ T.x i₂ :=
   hT.2.1.monotoneOn (h12.trans hi₂) hi₂ h12
+
 theorem IsRegular.y_le_y (hT : T.IsRegular) {j₁ j₂ : ℕ} (h12 : j₁ ≤ j₂) (hj₂ : j₂ ≤ T.N) :
     T.y j₁ ≤ T.y j₂ :=
   hT.2.2.1.monotoneOn (h12.trans hj₂) hj₂ h12
+
 theorem IsRegular.x_lt_x (hT : T.IsRegular) {i₁ i₂ : ℕ} (h12 : i₁ < i₂) (hi₂ : i₂ ≤ T.N) :
     T.x i₁ < T.x i₂ :=
   hT.2.1 (h12.le.trans hi₂) hi₂ h12
+
 theorem IsRegular.y_lt_y (hT : T.IsRegular) {j₁ j₂ : ℕ} (h12 : j₁ < j₂) (hj₂ : j₂ ≤ T.N) :
     T.y j₁ < T.y j₂ :=
   hT.2.2.1 (h12.le.trans hj₂) hj₂ h12
+
 theorem IsRegular.x_mem_Icc (hT : T.IsRegular) {i : ℕ} (hi : i ≤ T.N) :
     T.x i ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨hT.2.2.2.1 ▸ hT.x_le_x (Nat.zero_le i) hi, hT.2.2.2.2.1 ▸ hT.x_le_x hi le_rfl⟩
+
 theorem IsRegular.y_mem_Icc (hT : T.IsRegular) {j : ℕ} (hj : j ≤ T.N) :
     T.y j ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨hT.2.2.2.2.2.1 ▸ hT.y_le_y (Nat.zero_le j) hj, hT.2.2.2.2.2.2 ▸ hT.y_le_y hj le_rfl⟩
+
 theorem IsRegular.rect_subset_unitSquareClosed (hT : T.IsRegular) {i j : ℕ}
     (hi : i < T.N) (hj : j < T.N) : T.rect i j ⊆ unitSquareClosed := by
   have hx0 := (hT.x_mem_Icc hi.le).1; have hx1 := (hT.x_mem_Icc hi).2
@@ -208,6 +252,7 @@ theorem IsRegular.rect_subset_unitSquareClosed (hT : T.IsRegular) {i j : ℕ}
   rw [T.rect_eq_rectSet, mem_rectSet_iff] at hp
   rw [mem_unitSquareClosed_iff]
   exact ⟨hx0.trans hp.1, hp.2.1.trans hx1, hy0.trans hp.2.2.1, hp.2.2.2.trans hy1⟩
+
 theorem IsRegular.subRect_subset_unitSquareClosed (hT : T.IsRegular) {i₁ i₂ j₁ j₂ : ℕ}
     (hi₁ : i₁ ≤ T.N) (hi₂ : i₂ ≤ T.N) (hj₁ : j₁ ≤ T.N) (hj₂ : j₂ ≤ T.N) :
     T.subRect i₁ i₂ j₁ j₂ ⊆ unitSquareClosed := by
@@ -217,10 +262,13 @@ theorem IsRegular.subRect_subset_unitSquareClosed (hT : T.IsRegular) {i₁ i₂ 
   rw [T.subRect_eq_rectSet, mem_rectSet_iff] at hp
   rw [mem_unitSquareClosed_iff]
   exact ⟨hx0.trans hp.1, hp.2.1.trans hx1, hy0.trans hp.2.2.1, hp.2.2.2.trans hy1⟩
+
 theorem IsRegular.sum_hx_eq_one (hT : T.IsRegular) : ∑ i ∈ Finset.range T.N, T.hx i = 1 := by
   simp only [hx_def, Finset.sum_range_sub, hT.2.2.2.1, hT.2.2.2.2.1, sub_zero]
+
 theorem IsRegular.sum_hy_eq_one (hT : T.IsRegular) : ∑ j ∈ Finset.range T.N, T.hy j = 1 := by
   simp only [hy_def, Finset.sum_range_sub, hT.2.2.2.2.2.1, hT.2.2.2.2.2.2, sub_zero]
+
 theorem IsRegular.subnodeX_mem_Icc (hT : T.IsRegular) {k i s : ℕ} (hi : i < T.N) (hs : s ≤ k) :
     T.subnodeX k i s ∈ Set.Icc (0 : ℝ) 1 := by
   have hx0 := (hT.x_mem_Icc hi.le).1; have hx1 := (hT.x_mem_Icc hi).2
@@ -233,6 +281,7 @@ theorem IsRegular.subnodeX_mem_Icc (hT : T.IsRegular) {k i s : ℕ} (hi : i < T.
     have hq0 : 0 ≤ (s : ℝ) / (k : ℝ) := div_nonneg (Nat.cast_nonneg s) hkr.le
     have hq1 : (s : ℝ) / (k : ℝ) ≤ 1 := (div_le_one hkr).mpr (Nat.cast_le.mpr hs)
     rw [hx_def] at *; exact ⟨by nlinarith, by nlinarith⟩
+
 theorem IsRegular.subnodeY_mem_Icc (hT : T.IsRegular) {k j t : ℕ} (hj : j < T.N) (ht : t ≤ k) :
     T.subnodeY k j t ∈ Set.Icc (0 : ℝ) 1 := by
   have hswap : T.swap.IsRegular := (isRegular_swap_iff T).mpr hT
@@ -632,14 +681,18 @@ theorem vanishesOnBoundary_iff (u : ℝ × ℝ → ℝ) :
     VanishesOnBoundary u ↔ ∀ p ∈ unitSquareBoundary, u p = 0 := Iff.rfl
 
 theorem vanishesOnBoundary_zero : VanishesOnBoundary 0 := fun _ _ ↦ rfl
+
 theorem VanishesOnBoundary.add {u v : ℝ × ℝ → ℝ} (hu : VanishesOnBoundary u)
     (hv : VanishesOnBoundary v) : VanishesOnBoundary (u + v) :=
   fun p hp ↦ by simp [hu p hp, hv p hp]
+
 theorem VanishesOnBoundary.sub {u v : ℝ × ℝ → ℝ} (hu : VanishesOnBoundary u)
     (hv : VanishesOnBoundary v) : VanishesOnBoundary (u - v) :=
   fun p hp ↦ by simp [hu p hp, hv p hp]
+
 theorem VanishesOnBoundary.neg {u : ℝ × ℝ → ℝ} (hu : VanishesOnBoundary u) :
     VanishesOnBoundary (-u) := fun p hp ↦ by simp [hu p hp]
+
 theorem VanishesOnBoundary.const_mul (c : ℝ) {u : ℝ × ℝ → ℝ} (hu : VanishesOnBoundary u) :
     VanishesOnBoundary (fun p ↦ c * u p) := fun p hp ↦ by simp [hu p hp]
 

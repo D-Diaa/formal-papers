@@ -65,6 +65,7 @@ variable {E : Type*}
 
 /-- A point `xStar : E` is a global minimizer of `f : E → ℝ` if `f xStar ≤ f x` for all `x : E`. -/
 @[expose] def IsGlobalMinimizer (f : E → ℝ) (xStar : E) : Prop := ∀ x : E, f xStar ≤ f x
+
 lemma isGlobalMinimizer_iff (f : E → ℝ) (xStar : E) :
     IsGlobalMinimizer f xStar ↔ ∀ x : E, f xStar ≤ f x := Iff.rfl
 
@@ -77,10 +78,13 @@ theorem isGlobalMinimizer_iff_isMinOn_univ (f : E → ℝ) (xStar : E) :
 `fStar`. -/
 def HasMinimumValue (f : E → ℝ) (fStar : ℝ) : Prop :=
   ∃ xStar : E, IsGlobalMinimizer f xStar ∧ f xStar = fStar
+
 lemma hasMinimumValue_iff (f : E → ℝ) (fStar : ℝ) :
     HasMinimumValue f fStar ↔ ∃ xStar : E, IsGlobalMinimizer f xStar ∧ f xStar = fStar := Iff.rfl
+
 lemma HasMinimumValue.le {f : E → ℝ} {fStar : ℝ} (h : HasMinimumValue f fStar) (x : E) :
     fStar ≤ f x := by obtain ⟨xStar, hmin, rfl⟩ := h; exact hmin x
+
 lemma HasMinimumValue.unique {f : E → ℝ} {f₁ f₂ : ℝ} (h₁ : HasMinimumValue f f₁)
     (h₂ : HasMinimumValue f f₂) : f₁ = f₂ := by
   obtain ⟨x₁, hmin₁, rfl⟩ := h₁; obtain ⟨x₂, hmin₂, rfl⟩ := h₂
@@ -90,12 +94,16 @@ lemma HasMinimumValue.unique {f : E → ℝ} {f₁ f₂ : ℝ} (h₁ : HasMinimu
 `f xHat - fStar ≤ ε`. -/
 def IsEpsilonAccurate (f : E → ℝ) (fStar ε : ℝ) (xHat : E) : Prop :=
   0 < ε ∧ f xHat - fStar ≤ ε
+
 lemma isEpsilonAccurate_iff (f : E → ℝ) (fStar ε : ℝ) (xHat : E) :
     IsEpsilonAccurate f fStar ε xHat ↔ 0 < ε ∧ f xHat - fStar ≤ ε := Iff.rfl
+
 lemma IsEpsilonAccurate.eps_pos {f : E → ℝ} {fStar ε : ℝ} {xHat : E}
     (h : IsEpsilonAccurate f fStar ε xHat) : 0 < ε := h.1
+
 lemma IsEpsilonAccurate.sub_le {f : E → ℝ} {fStar ε : ℝ} {xHat : E}
     (h : IsEpsilonAccurate f fStar ε xHat) : f xHat - fStar ≤ ε := h.2
+
 lemma IsEpsilonAccurate.mono {f : E → ℝ} {fStar ε₁ ε₂ : ℝ} {xHat : E}
     (h : IsEpsilonAccurate f fStar ε₁ xHat) (hε : ε₁ ≤ ε₂) :
     IsEpsilonAccurate f fStar ε₂ xHat := ⟨lt_of_lt_of_le h.1 hε, h.2.trans hε⟩
@@ -111,15 +119,20 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Bounded solution distance: `0 < R`, `xStar` globally minimizes `f`, and `‖x₀ - xStar‖ ≤ R`. -/
 def HasBoundedSolutionDist (f : E → ℝ) (x₀ xStar : E) (R : ℝ) : Prop :=
   0 < R ∧ IsGlobalMinimizer f xStar ∧ ‖x₀ - xStar‖ ≤ R
+
 lemma hasBoundedSolutionDist_iff (f : E → ℝ) (x₀ xStar : E) (R : ℝ) :
     HasBoundedSolutionDist f x₀ xStar R ↔
       0 < R ∧ IsGlobalMinimizer f xStar ∧ ‖x₀ - xStar‖ ≤ R := Iff.rfl
+
 lemma HasBoundedSolutionDist.R_pos {f : E → ℝ} {x₀ xStar : E} {R : ℝ}
     (h : HasBoundedSolutionDist f x₀ xStar R) : 0 < R := h.1
+
 lemma HasBoundedSolutionDist.isGlobalMinimizer {f : E → ℝ} {x₀ xStar : E} {R : ℝ}
     (h : HasBoundedSolutionDist f x₀ xStar R) : IsGlobalMinimizer f xStar := h.2.1
+
 lemma HasBoundedSolutionDist.norm_sub_le {f : E → ℝ} {x₀ xStar : E} {R : ℝ}
     (h : HasBoundedSolutionDist f x₀ xStar R) : ‖x₀ - xStar‖ ≤ R := h.2.2
+
 lemma HasBoundedSolutionDist.norm_sub_sq_le {f : E → ℝ} {x₀ xStar : E} {R : ℝ}
     (h : HasBoundedSolutionDist f x₀ xStar R) : ‖x₀ - xStar‖ ^ 2 ≤ R ^ 2 := by
   nlinarith [h.norm_sub_le, norm_nonneg (x₀ - xStar), h.R_pos]
@@ -127,8 +140,10 @@ lemma HasBoundedSolutionDist.norm_sub_sq_le {f : E → ℝ} {x₀ xStar : E} {R 
 /-- Proximal-regularized objective `A_lam(x; z) = f(x) + (1 / (2 * lam)) * ‖x - z‖ ^ 2`. -/
 noncomputable def proxRegObj (f : E → ℝ) (lam : ℝ) (z x : E) : ℝ :=
   f x + (1 / (2 * lam)) * ‖x - z‖ ^ 2
+
 lemma proxRegObj_def (f : E → ℝ) (lam : ℝ) (z x : E) :
     proxRegObj f lam z x = f x + (1 / (2 * lam)) * ‖x - z‖ ^ 2 := by rfl
+
 @[simp, grind =] lemma proxRegObj_self (f : E → ℝ) (lam : ℝ) (z : E) :
     proxRegObj f lam z z = f z := by simp [proxRegObj]
 
@@ -158,16 +173,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def evalHighOrderOracle (f : E → ℝ) (p : ℕ) (x : E) : HighOrderOracleCall E p where
   val := f x
   derivs i := iteratedFDeriv ℝ (i.1 + 1) f x
+
 @[simp, grind =] lemma evalHighOrderOracle_val (f : E → ℝ) (p : ℕ) (x : E) :
     (evalHighOrderOracle f p x).val = f x := by rfl
+
 @[simp, grind =] lemma evalHighOrderOracle_derivs (f : E → ℝ) (p : ℕ) (x : E) (i : Fin p) :
     (evalHighOrderOracle f p x).derivs i = iteratedFDeriv ℝ (i.1 + 1) f x := by rfl
 
 /-- Gradient of the proximal-regularized objective: `grad_f(x) + lam⁻¹ • (x - z)`. -/
 noncomputable def proxRegGrad (grad_f : E → E) (lam : ℝ) (z x : E) : E :=
   grad_f x + lam⁻¹ • (x - z)
+
 lemma proxRegGrad_def (grad_f : E → E) (lam : ℝ) (z x : E) :
     proxRegGrad grad_f lam z x = grad_f x + lam⁻¹ • (x - z) := by rfl
+
 @[simp, grind =] lemma proxRegGrad_self (grad_f : E → E) (lam : ℝ) (z : E) :
     proxRegGrad grad_f lam z z = grad_f z := by simp [proxRegGrad]
 
@@ -175,9 +194,11 @@ lemma proxRegGrad_def (grad_f : E → E) (lam : ℝ) (z x : E) :
 `‖grad_f(x) + lam⁻¹ • (x - z)‖ ≤ σ * lam⁻¹ * ‖x - z‖`. -/
 def SatisfiesAHPEProxCond (grad_f : E → E) (lam σ : ℝ) (z x : E) : Prop :=
   ‖proxRegGrad grad_f lam z x‖ ≤ σ * lam⁻¹ * ‖x - z‖
+
 lemma satisfiesAHPEProxCond_iff (grad_f : E → E) (lam σ : ℝ) (z x : E) :
     SatisfiesAHPEProxCond grad_f lam σ z x ↔
       ‖proxRegGrad grad_f lam z x‖ ≤ σ * lam⁻¹ * ‖x - z‖ := Iff.rfl
+
 lemma satisfiesAHPEProxCond_iff_norm_add_le (grad_f : E → E) (lam σ : ℝ) (z x : E) :
     SatisfiesAHPEProxCond grad_f lam σ z x ↔
       ‖grad_f x + lam⁻¹ • (x - z)‖ ≤ σ * lam⁻¹ * ‖x - z‖ := Iff.rfl
@@ -186,6 +207,7 @@ lemma satisfiesAHPEProxCond_iff_norm_add_le (grad_f : E → E) (lam σ : ℝ) (z
 `proxRegGrad grad_f lam z xStar = 0`. -/
 def IsProxRegStationary (grad_f : E → E) (lam : ℝ) (z xStar : E) : Prop :=
   proxRegGrad grad_f lam z xStar = 0
+
 lemma isProxRegStationary_iff (grad_f : E → E) (lam : ℝ) (z xStar : E) :
     IsProxRegStationary grad_f lam z xStar ↔ proxRegGrad grad_f lam z xStar = 0 := Iff.rfl
 
@@ -196,24 +218,32 @@ section StopConst
 /-- Stopping constant `c(σ) = (1 + σ⁻¹)⁻¹` converting proximal-minimizer distance bounds into the
 A-HPE relative proximal error condition. -/
 noncomputable def ahpeStopConst (σ : ℝ) : ℝ := (1 + σ⁻¹)⁻¹
+
 lemma ahpeStopConst_def (σ : ℝ) : ahpeStopConst σ = (1 + σ⁻¹)⁻¹ := by rfl
+
 lemma ahpeStopConst_eq_div {σ : ℝ} (hσ : 0 < σ) : ahpeStopConst σ = σ / (1 + σ) := by
   rw [ahpeStopConst_def]; have : 1 + σ ≠ 0 := by linarith
   have : σ ≠ 0 := hσ.ne'; field_simp; ring
+
 lemma ahpeStopConst_pos {σ : ℝ} (hσ : 0 < σ) : 0 < ahpeStopConst σ := by
   rw [ahpeStopConst_eq_div hσ]; positivity
+
 lemma ahpeStopConst_lt_one {σ : ℝ} (hσ : 0 < σ) : ahpeStopConst σ < 1 := by
   rw [ahpeStopConst_eq_div hσ, div_lt_one (by linarith)]; linarith
+
 lemma one_sub_ahpeStopConst_eq {σ : ℝ} (hσ : 0 < σ) : 1 - ahpeStopConst σ = 1 / (1 + σ) := by
   rw [ahpeStopConst_eq_div hσ]; have : 1 + σ ≠ 0 := by linarith
   field_simp; ring
+
 lemma one_sub_ahpeStopConst_pos {σ : ℝ} (hσ : 0 < σ) : 0 < 1 - ahpeStopConst σ := by
   rw [one_sub_ahpeStopConst_eq hσ]; positivity
+
 lemma ahpeStopConst_div_one_sub_eq {σ : ℝ} (hσ : 0 < σ) :
     ahpeStopConst σ / (1 - ahpeStopConst σ) = σ := by
   rw [one_sub_ahpeStopConst_eq hσ, ahpeStopConst_eq_div hσ]
   have : 1 + σ ≠ 0 := by linarith
   field_simp
+
 lemma one_div_inv_ahpeStopConst_sub_one_eq {σ : ℝ} (hσ : 0 < σ) :
     1 / ((ahpeStopConst σ)⁻¹ - 1) = σ := by
   rw [ahpeStopConst_def, inv_inv]; have : σ ≠ 0 := hσ.ne'
@@ -417,6 +447,7 @@ def ahpePrevBeta (β : ℕ → ℝ) : ℕ → ℝ
   | k + 1 => β k
 
 @[simp, grind =] lemma ahpePrevBeta_zero (β : ℕ → ℝ) : ahpePrevBeta β 0 = 0 := by rfl
+
 @[simp, grind =] lemma ahpePrevBeta_succ (β : ℕ → ℝ) (k : ℕ) :
     ahpePrevBeta β (k + 1) = β k := by rfl
 

@@ -52,6 +52,7 @@ theorem sq_add_mul_sq_mul_sq_add_mul_sq_sub (d x₁ y₁ x₂ y₂ : R) :
       (x₁ * x₂ - d * y₁ * y₂) ^ 2 + d * (x₁ * y₂ + x₂ * y₁) ^ 2 := by
   simpa only [add_comm (y₁ * x₂) (x₁ * y₂), mul_comm y₁ x₂] using
     sq_add_mul_sq_mul_sq_add_mul_sq (x₁ := x₁) (x₂ := y₁) (y₁ := x₂) (y₂ := y₂) (n := d)
+
 /-- The plus-sign Diophantus–Brahmagupta identity `(x₁² + d y₁²)(x₂² + d y₂²) =
 (x₁ x₂ + d y₁ y₂)² + d (x₁ y₂ - x₂ y₁)²` over any commutative ring. -/
 theorem sq_add_mul_sq_mul_sq_add_mul_sq_add (d x₁ y₁ x₂ y₂ : R) :
@@ -69,28 +70,36 @@ condition if `b = 0`, `b = a`, or `a = c`. -/
 def IsAmbiguousBoundary (f : BinaryQuadraticForm ℤ) : Prop :=
   f.b = 0 ∨ f.b = f.a ∨ f.a = f.c
 deriving Decidable
+
 /-- Defining formula for `IsAmbiguousBoundary`. -/
 theorem isAmbiguousBoundary_def (f : BinaryQuadraticForm ℤ) :
     IsAmbiguousBoundary f = (f.b = 0 ∨ f.b = f.a ∨ f.a = f.c) := by rfl
+
 /-- Unfolding characterization of `IsAmbiguousBoundary`. -/
 @[simp, grind =] theorem isAmbiguousBoundary_iff {f : BinaryQuadraticForm ℤ} :
     IsAmbiguousBoundary f ↔ f.b = 0 ∨ f.b = f.a ∨ f.a = f.c := Iff.rfl
+
 /-- Positive non-vacuity witness: `x² + y² = ⟨1, 0, 1⟩` satisfies `IsAmbiguousBoundary`. -/
 theorem exists_isAmbiguousBoundary : ∃ f : BinaryQuadraticForm ℤ, IsAmbiguousBoundary f :=
   ⟨⟨1, 0, 1⟩, Or.inl rfl⟩
+
 /-- Negative non-vacuity witness: `2 x² + x y + 3 y² = ⟨2, 1, 3⟩` fails `IsAmbiguousBoundary`. -/
 theorem exists_not_isAmbiguousBoundary : ∃ f : BinaryQuadraticForm ℤ, ¬ IsAmbiguousBoundary f :=
   ⟨⟨2, 1, 3⟩, by decide⟩
+
 /-- The finite set of ambiguous primitive reduced forms of discriminant `-n`: those forms in
 `primitiveReducedForms n` satisfying `b = 0 ∨ b = a ∨ a = c`. -/
 def ambiguousReducedForms (n : ℕ) : Finset (BinaryQuadraticForm ℤ) :=
   {f ∈ primitiveReducedForms n | IsAmbiguousBoundary f}
+
 /-- Defining formula for `ambiguousReducedForms`. -/
 theorem ambiguousReducedForms_def (n : ℕ) :
     ambiguousReducedForms n = {f ∈ primitiveReducedForms n | IsAmbiguousBoundary f} := by rfl
+
 /-- Membership characterization of `ambiguousReducedForms`. -/
 @[simp, grind =] theorem mem_ambiguousReducedForms_iff {n : ℕ} {f : BinaryQuadraticForm ℤ} :
     f ∈ ambiguousReducedForms n ↔ f ∈ primitiveReducedForms n ∧ IsAmbiguousBoundary f := mem_filter
+
 /-- Every ambiguous reduced form of discriminant `-n` is a primitive reduced form. -/
 theorem ambiguousReducedForms_subset_primitiveReducedForms (n : ℕ) :
     ambiguousReducedForms n ⊆ primitiveReducedForms n := filter_subset _ _
@@ -103,14 +112,17 @@ discriminant and middle coefficient. -/
 def IsDirichletConcordant (f₁ f₂ : BinaryQuadraticForm ℤ) : Prop :=
   f₁.a ≠ 0 ∧ f₂.a ≠ 0 ∧ f₁.IsPrimitive ∧ f₂.IsPrimitive ∧ f₁.discrim = f₂.discrim ∧
     f₁.b = f₂.b ∧ Int.gcd f₁.a f₂.a = 1
+
 /-- Defining formula for `IsDirichletConcordant`. -/
 theorem isDirichletConcordant_def (f₁ f₂ : BinaryQuadraticForm ℤ) :
     IsDirichletConcordant f₁ f₂ = (f₁.a ≠ 0 ∧ f₂.a ≠ 0 ∧ f₁.IsPrimitive ∧ f₂.IsPrimitive ∧
       f₁.discrim = f₂.discrim ∧ f₁.b = f₂.b ∧ Int.gcd f₁.a f₂.a = 1) := by rfl
+
 /-- Unfolding characterization of `IsDirichletConcordant`. -/
 @[simp, grind =] theorem isDirichletConcordant_iff {f₁ f₂ : BinaryQuadraticForm ℤ} :
     IsDirichletConcordant f₁ f₂ ↔ f₁.a ≠ 0 ∧ f₂.a ≠ 0 ∧ f₁.IsPrimitive ∧ f₂.IsPrimitive ∧
       f₁.discrim = f₂.discrim ∧ f₁.b = f₂.b ∧ Int.gcd f₁.a f₂.a = 1 := Iff.rfl
+
 /-- Positive non-vacuity witness for `IsDirichletConcordant`: `⟨2, 0, 3⟩` and `⟨3, 0, 2⟩` of
 discriminant `-24`. -/
 theorem exists_isDirichletConcordant :
@@ -119,72 +131,91 @@ theorem exists_isDirichletConcordant :
     isPrimitive_of_linearCombination_eq_one _ (-1) 0 1 (by norm_num),
     isPrimitive_of_linearCombination_eq_one _ 1 0 (-1) (by norm_num),
     by simp [discrim_def, discrim], rfl, by decide⟩
+
 /-- Negative non-vacuity witness for `IsDirichletConcordant`. -/
 theorem exists_not_isDirichletConcordant :
     ∃ f₁ f₂ : BinaryQuadraticForm ℤ, ¬ IsDirichletConcordant f₁ f₂ :=
   ⟨⟨2, 0, 3⟩, ⟨2, 0, 3⟩, fun h ↦ by have := h.2.2.2.2.2.2; norm_num at this⟩
+
 /-- Dirichlet's concordant composition `⟨a₁ a₂, b₁, (b₁² - D(f₁)) / (4 a₁ a₂)⟩`. -/
 def concordantComp (f₁ f₂ : BinaryQuadraticForm ℤ) : BinaryQuadraticForm ℤ :=
   ⟨f₁.a * f₂.a, f₁.b, (f₁.b ^ 2 - f₁.discrim) / (4 * f₁.a * f₂.a)⟩
+
 /-- Defining formula for `concordantComp`. -/
 theorem concordantComp_def (f₁ f₂ : BinaryQuadraticForm ℤ) :
     concordantComp f₁ f₂ = ⟨f₁.a * f₂.a, f₁.b, (f₁.b ^ 2 - f₁.discrim) / (4 * f₁.a * f₂.a)⟩ := by
   rfl
+
 /-- The leading coefficient of `concordantComp f₁ f₂` is `f₁.a * f₂.a`. -/
 @[simp, grind =] theorem concordantComp_a (f₁ f₂ : BinaryQuadraticForm ℤ) :
     (concordantComp f₁ f₂).a = f₁.a * f₂.a := by rfl
+
 /-- The middle coefficient of `concordantComp f₁ f₂` is `f₁.b`. -/
 @[simp, grind =] theorem concordantComp_b (f₁ f₂ : BinaryQuadraticForm ℤ) :
     (concordantComp f₁ f₂).b = f₁.b := by rfl
+
 /-- The third coefficient of `concordantComp f₁ f₂` is
 `(f₁.b ^ 2 - f₁.discrim) / (4 * f₁.a * f₂.a)`. -/
 @[simp, grind =] theorem concordantComp_c (f₁ f₂ : BinaryQuadraticForm ℤ) :
     (concordantComp f₁ f₂).c = (f₁.b ^ 2 - f₁.discrim) / (4 * f₁.a * f₂.a) := by rfl
+
 /-- Two integral binary quadratic forms `f₁` and `f₂` are Dirichlet-united when both leading
 coefficients are nonzero, `D(f₁) = D(f₂)`, and `gcd(gcd(a₁, a₂), (b₁ + b₂) / 2) = 1`. -/
 def IsDirichletUnited (f₁ f₂ : BinaryQuadraticForm ℤ) : Prop :=
   f₁.a ≠ 0 ∧ f₂.a ≠ 0 ∧ f₁.discrim = f₂.discrim ∧
     Int.gcd (Int.gcd f₁.a f₂.a : ℤ) ((f₁.b + f₂.b) / 2) = 1
+
 /-- Defining formula for `IsDirichletUnited`. -/
 theorem isDirichletUnited_def (f₁ f₂ : BinaryQuadraticForm ℤ) :
     IsDirichletUnited f₁ f₂ = (f₁.a ≠ 0 ∧ f₂.a ≠ 0 ∧ f₁.discrim = f₂.discrim ∧
       Int.gcd (Int.gcd f₁.a f₂.a : ℤ) ((f₁.b + f₂.b) / 2) = 1) := by rfl
+
 /-- Unfolding characterization of `IsDirichletUnited`. -/
 @[simp, grind =] theorem isDirichletUnited_iff {f₁ f₂ : BinaryQuadraticForm ℤ} :
     IsDirichletUnited f₁ f₂ ↔ f₁.a ≠ 0 ∧ f₂.a ≠ 0 ∧ f₁.discrim = f₂.discrim ∧
       Int.gcd (Int.gcd f₁.a f₂.a : ℤ) ((f₁.b + f₂.b) / 2) = 1 := Iff.rfl
+
 /-- Every Dirichlet-concordant pair is Dirichlet-united. -/
 theorem IsDirichletConcordant.isDirichletUnited {f₁ f₂ : BinaryQuadraticForm ℤ}
     (h : IsDirichletConcordant f₁ f₂) : IsDirichletUnited f₁ f₂ :=
   ⟨h.1, h.2.1, h.2.2.2.2.1, by simp [h.2.2.2.2.2.2]⟩
+
 /-- Positive non-vacuity witness for `IsDirichletUnited`: `⟨2, 1, 3⟩` with itself. -/
 theorem exists_isDirichletUnited :
     ∃ f₁ f₂ : BinaryQuadraticForm ℤ, IsDirichletUnited f₁ f₂ :=
   ⟨⟨2, 1, 3⟩, ⟨2, 1, 3⟩, by decide, by decide, rfl, by decide⟩
+
 /-- Negative non-vacuity witness for `IsDirichletUnited`: `⟨2, 2, 3⟩` with itself. -/
 theorem exists_not_isDirichletUnited :
     ∃ f₁ f₂ : BinaryQuadraticForm ℤ, ¬ IsDirichletUnited f₁ f₂ :=
   ⟨⟨2, 2, 3⟩, ⟨2, 2, 3⟩, fun h ↦ by have := h.2.2.2; norm_num at this⟩
+
 /-- Parameterized united composition `f₁ ∘_N f₂ := ⟨a₁ a₂, N, (N² - D(f₁)) / (4 a₁ a₂)⟩` at a
 chosen middle coefficient `N : ℤ`. -/
 def unitedCompAt (f₁ f₂ : BinaryQuadraticForm ℤ) (N : ℤ) : BinaryQuadraticForm ℤ :=
   ⟨f₁.a * f₂.a, N, (N ^ 2 - f₁.discrim) / (4 * f₁.a * f₂.a)⟩
+
 /-- Defining formula for `unitedCompAt`. -/
 theorem unitedCompAt_def (f₁ f₂ : BinaryQuadraticForm ℤ) (N : ℤ) :
     unitedCompAt f₁ f₂ N = ⟨f₁.a * f₂.a, N, (N ^ 2 - f₁.discrim) / (4 * f₁.a * f₂.a)⟩ := by rfl
+
 /-- The leading coefficient of `unitedCompAt f₁ f₂ N` is `f₁.a * f₂.a`. -/
 @[simp, grind =] theorem unitedCompAt_a (f₁ f₂ : BinaryQuadraticForm ℤ) (N : ℤ) :
     (unitedCompAt f₁ f₂ N).a = f₁.a * f₂.a := by rfl
+
 /-- The middle coefficient of `unitedCompAt f₁ f₂ N` is `N`. -/
 @[simp, grind =] theorem unitedCompAt_b (f₁ f₂ : BinaryQuadraticForm ℤ) (N : ℤ) :
     (unitedCompAt f₁ f₂ N).b = N := by rfl
+
 /-- The third coefficient of `unitedCompAt f₁ f₂ N` is
 `(N ^ 2 - f₁.discrim) / (4 * f₁.a * f₂.a)`. -/
 @[simp, grind =] theorem unitedCompAt_c (f₁ f₂ : BinaryQuadraticForm ℤ) (N : ℤ) :
     (unitedCompAt f₁ f₂ N).c = (N ^ 2 - f₁.discrim) / (4 * f₁.a * f₂.a) := by rfl
+
 /-- Concordant composition is `unitedCompAt` at the shared middle coefficient `f₁.b`. -/
 theorem concordantComp_eq_unitedCompAt (f₁ f₂ : BinaryQuadraticForm ℤ) :
     concordantComp f₁ f₂ = unitedCompAt f₁ f₂ f₁.b := by rfl
+
 /-- The canonical Bézout middle coefficient `N(f₁, f₂) ∈ [0, |2 a₁ a₂|)` of a Dirichlet-united
 pair `(f₁, f₂)`, computed via extended Euclidean multipliers `Int.gcdA` and `Int.gcdB` for
 `(a₁, a₂)` and `(gcd(a₁, a₂), (b₁ + b₂) / 2)` reduced modulo `2 a₁ a₂`. -/
@@ -195,25 +226,31 @@ def unitedMiddle (f₁ f₂ : BinaryQuadraticForm ℤ) : ℤ :=
   let v : ℤ := Int.gcdB f₁.a f₂.a * Int.gcdA g s
   let w : ℤ := Int.gcdB g s
   (f₁.a * u * f₂.b + f₂.a * v * f₁.b + w * (s * f₁.b - 2 * f₁.a * f₁.c)) % (2 * f₁.a * f₂.a)
+
 /-- Defining formula for `unitedMiddle`. -/
 theorem unitedMiddle_def (f₁ f₂ : BinaryQuadraticForm ℤ) :
     unitedMiddle f₁ f₂ = (let g : ℤ := ↑(Int.gcd f₁.a f₂.a); let s : ℤ := (f₁.b + f₂.b) / 2
       (f₁.a * (Int.gcdA f₁.a f₂.a * Int.gcdA g s) * f₂.b +
         f₂.a * (Int.gcdB f₁.a f₂.a * Int.gcdA g s) * f₁.b +
         Int.gcdB g s * (s * f₁.b - 2 * f₁.a * f₁.c)) % (2 * f₁.a * f₂.a)) := by rfl
+
 /-- The canonical united composition `f₁ ∘ f₂ := f₁ ∘_{N(f₁, f₂)} f₂` of two Dirichlet-united
 integral binary quadratic forms. -/
 def unitedComp (f₁ f₂ : BinaryQuadraticForm ℤ) : BinaryQuadraticForm ℤ :=
   unitedCompAt f₁ f₂ (unitedMiddle f₁ f₂)
+
 /-- Defining formula for `unitedComp`. -/
 theorem unitedComp_def (f₁ f₂ : BinaryQuadraticForm ℤ) :
     unitedComp f₁ f₂ = unitedCompAt f₁ f₂ (unitedMiddle f₁ f₂) := by rfl
+
 /-- The leading coefficient of `unitedComp f₁ f₂` is `f₁.a * f₂.a`. -/
 @[simp, grind =] theorem unitedComp_a (f₁ f₂ : BinaryQuadraticForm ℤ) :
     (unitedComp f₁ f₂).a = f₁.a * f₂.a := by rfl
+
 /-- The middle coefficient of `unitedComp f₁ f₂` is `unitedMiddle f₁ f₂`. -/
 @[simp, grind =] theorem unitedComp_b (f₁ f₂ : BinaryQuadraticForm ℤ) :
     (unitedComp f₁ f₂).b = unitedMiddle f₁ f₂ := by rfl
+
 /-- The third coefficient of `unitedComp f₁ f₂` is
 `((unitedMiddle f₁ f₂) ^ 2 - f₁.discrim) / (4 * f₁.a * f₂.a)`. -/
 @[simp, grind =] theorem unitedComp_c (f₁ f₂ : BinaryQuadraticForm ℤ) :
@@ -232,10 +269,12 @@ private lemma two_mul_ediv_add_b {f₁ f₂ : BinaryQuadraticForm ℤ}
       exact (h'.add (even_two_mul f₂.b)).two_dvd
     · exact h'.two_dvd
   omega
+
 /-- Symmetry of `IsDirichletUnited` upon swapping `f₁` and `f₂`. -/
 theorem IsDirichletUnited.symm {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂) :
     IsDirichletUnited f₂ f₁ :=
   ⟨h.2.1, h.1, h.2.2.1.symm, by have := h.2.2.2; rwa [Int.gcd_comm f₂.a f₁.a, add_comm]⟩
+
 private lemma bezout_united {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂) :
     let g : ℤ := ↑(Int.gcd f₁.a f₂.a)
     let s : ℤ := (f₁.b + f₂.b) / 2
@@ -245,6 +284,7 @@ private lemma bezout_united {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichl
   have hab2 := Int.gcd_eq_gcd_ab (↑(Int.gcd f₁.a f₂.a) : ℤ) ((f₁.b + f₂.b) / 2)
   rw [h.2.2.2, Nat.cast_one] at hab2; dsimp only
   linear_combination -Int.gcdA (↑(Int.gcd f₁.a f₂.a) : ℤ) ((f₁.b + f₂.b) / 2) * hab1 - hab2
+
 /-- For a Dirichlet-united pair `(f₁, f₂)`, `unitedMiddle f₁ f₂` lies in `[0, |2 a₁ a₂|)` and
 satisfies Arndt's three congruences modulo `2 a₁`, `2 a₂`, and `4 a₁ a₂`. -/
 theorem unitedMiddle_arndt_spec {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂) :
@@ -291,21 +331,26 @@ theorem unitedMiddle_arndt_spec {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDir
   have h2 : (unitedMiddle f₁ f₂) ^ 2 - N₀ ^ 2 = 4 * f₁.a * f₂.a * (q * (f₁.a * f₂.a * q - N₀)) := by
     rw [hq]; ring
   linear_combination -h1 - h2
+
 /-- For Dirichlet-united `f₁, f₂`, `0 ≤ unitedMiddle f₁ f₂ < |2 a₁ a₂|`. -/
 theorem unitedMiddle_mem_Ico {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂) :
     0 ≤ unitedMiddle f₁ f₂ ∧ unitedMiddle f₁ f₂ < |2 * f₁.a * f₂.a| :=
   ⟨(unitedMiddle_arndt_spec h).1, (unitedMiddle_arndt_spec h).2.1⟩
+
 /-- First Arndt congruence: `unitedMiddle f₁ f₂ ≡ f₁.b [ZMOD 2 * f₁.a]`. -/
 theorem unitedMiddle_modEq_left {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂) :
     unitedMiddle f₁ f₂ ≡ f₁.b [ZMOD 2 * f₁.a] := (unitedMiddle_arndt_spec h).2.2.1
+
 /-- Second Arndt congruence: `unitedMiddle f₁ f₂ ≡ f₂.b [ZMOD 2 * f₂.a]`. -/
 theorem unitedMiddle_modEq_right {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂) :
     unitedMiddle f₁ f₂ ≡ f₂.b [ZMOD 2 * f₂.a] := (unitedMiddle_arndt_spec h).2.2.2.1
+
 /-- Third Arndt congruence: `(unitedMiddle f₁ f₂)² ≡ f₁.discrim [ZMOD 4 * f₁.a * f₂.a]`. -/
 theorem unitedMiddle_sq_modEq_discrim {f₁ f₂ : BinaryQuadraticForm ℤ}
     (h : IsDirichletUnited f₁ f₂) :
     (unitedMiddle f₁ f₂) ^ 2 ≡ f₁.discrim [ZMOD 4 * f₁.a * f₂.a] :=
   (unitedMiddle_arndt_spec h).2.2.2.2
+
 /-- Any two solutions `N₁, N₂ : ℤ` to Arndt's three congruences for a Dirichlet-united pair
 `(f₁, f₂)` are congruent modulo `2 a₁ a₂`. -/
 theorem arndt_modEq_of_modEq {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂)
@@ -334,6 +379,7 @@ theorem arndt_modEq_of_modEq {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirich
     Int.gcdA f₁.a f₂.a * Int.gcdA (↑(Int.gcd f₁.a f₂.a)) ((f₁.b + f₂.b) / 2) * f₁.a * hr₂ +
     Int.gcdB f₁.a f₂.a * Int.gcdA (↑(Int.gcd f₁.a f₂.a)) ((f₁.b + f₂.b) / 2) * f₂.a * hr₁ +
     Int.gcdB (↑(Int.gcd f₁.a f₂.a)) ((f₁.b + f₂.b) / 2) * hs_div
+
 /-- Every solution `N' : ℤ` to Arndt's three congruences for a Dirichlet-united pair `(f₁, f₂)` is
 congruent modulo `2 a₁ a₂` to `unitedMiddle f₁ f₂`. -/
 theorem modEq_unitedMiddle_of_arndt {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂)
@@ -342,6 +388,7 @@ theorem modEq_unitedMiddle_of_arndt {f₁ f₂ : BinaryQuadraticForm ℤ} (h : I
     N' ≡ unitedMiddle f₁ f₂ [ZMOD 2 * f₁.a * f₂.a] :=
   arndt_modEq_of_modEq h h₁ h₂ h₃ (unitedMiddle_modEq_left h) (unitedMiddle_modEq_right h)
     (unitedMiddle_sq_modEq_discrim h)
+
 /-- Arndt's existence and uniqueness theorem: for a Dirichlet-united pair `(f₁, f₂)`,
 `unitedMiddle f₁ f₂` is the unique integer in `[0, |2 a₁ a₂|)` satisfying Arndt's three
 congruences. -/
@@ -358,6 +405,7 @@ theorem existsUnique_unitedMiddle_modEq {f₁ f₂ : BinaryQuadraticForm ℤ}
   have hdiff : |unitedMiddle f₁ f₂ - N'| < |2 * f₁.a * f₂.a| := abs_lt.mpr ⟨by omega, by omega⟩
   rw [hq, abs_mul] at hdiff
   rw [abs_eq_zero.mp (by nlinarith [abs_nonneg q] : |q| = 0), mul_zero] at hq; omega
+
 /-- For a Dirichlet-united pair `(f₁, f₂)`, `unitedMiddle f₁ f₂ = unitedMiddle f₂ f₁`. -/
 theorem unitedMiddle_comm {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂) :
     unitedMiddle f₁ f₂ = unitedMiddle f₂ f₁ := by
@@ -366,11 +414,13 @@ theorem unitedMiddle_comm {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichlet
     (unitedMiddle_arndt_spec h) ⟨hge, ?_, h₂, h₁, ?_⟩
   · simpa only [mul_right_comm (2 : ℤ) f₁.a f₂.a] using hlt
   · rw [h.2.2.1]; simpa only [mul_right_comm (4 : ℤ) f₁.a f₂.a] using h₃
+
 /-- Commutativity of canonical united composition: `unitedComp f₁ f₂ = unitedComp f₂ f₁`. -/
 theorem unitedComp_comm {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂) :
     unitedComp f₁ f₂ = unitedComp f₂ f₁ := by
   ext <;> simp only [unitedComp_a, unitedComp_b, unitedComp_c, mul_comm f₁.a f₂.a,
     unitedMiddle_comm h, h.2.2.1, mul_right_comm (4 : ℤ) f₁.a f₂.a]
+
 /-- Under Arndt's congruences on `N`, `unitedCompAt f₁ f₂ N` preserves `f₁.discrim`. -/
 theorem discrim_unitedCompAt {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂)
     {N : ℤ} (h₃ : N ^ 2 ≡ f₁.discrim [ZMOD 4 * f₁.a * f₂.a]) :
@@ -379,6 +429,7 @@ theorem discrim_unitedCompAt {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirich
   rw [discrim_def, discrim, unitedCompAt_a, unitedCompAt_b, unitedCompAt_c]
   apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero four_ne_zero h.1) h.2.1)
   linear_combination -4 * f₁.a * f₂.a * hCN
+
 private lemma T_zpow_smul_eq_dirichlet_shape {f₁ f₂ : BinaryQuadraticForm ℤ}
     (h : IsDirichletUnited f₁ f₂) {N : ℤ}
     (h₁ : N ≡ f₁.b [ZMOD 2 * f₁.a]) (h₂ : N ≡ f₂.b [ZMOD 2 * f₂.a])
@@ -406,6 +457,7 @@ private lemma T_zpow_smul_eq_dirichlet_shape {f₁ f₂ : BinaryQuadraticForm �
     · dsimp only; linear_combination hk₂
     · dsimp only; apply mul_left_cancel₀ (mul_ne_zero (four_ne_zero (α := ℤ)) ha₂)
       linear_combination -hD2 - hCN + (N + f₂.b + 2 * f₂.a * ((N - f₂.b) / (2 * f₂.a))) * hk₂
+
 /-- Under Arndt's congruences on `N`, `unitedCompAt f₁ f₂ N` preserves `IsPrimitive`. -/
 theorem isPrimitive_unitedCompAt {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂)
     {N : ℤ} (h₁ : N ≡ f₁.b [ZMOD 2 * f₁.a]) (h₂ : N ≡ f₂.b [ZMOD 2 * f₂.a])
@@ -417,12 +469,14 @@ theorem isPrimitive_unitedCompAt {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDi
   exact isPrimitive_mk_mul_of_isPrimitive
     (by rw [← hT₁, isPrimitive_smul_iff]; exact hp₁)
     (by rw [← hT₂, isPrimitive_smul_iff]; exact hp₂)
+
 /-- Under Arndt's congruences on `N`, `unitedCompAt f₁ f₂ N` preserves positive definiteness. -/
 theorem posDef_unitedCompAt {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂)
     {N : ℤ} (h₃ : N ^ 2 ≡ f₁.discrim [ZMOD 4 * f₁.a * f₂.a])
     (ha₁ : 0 < f₁.a) (ha₂ : 0 < f₂.a) (hneg : f₁.discrim < 0) :
     0 < (unitedCompAt f₁ f₂ N).a ∧ (unitedCompAt f₁ f₂ N).discrim < 0 :=
   ⟨by rw [unitedCompAt_a]; exact mul_pos ha₁ ha₂, (discrim_unitedCompAt h h₃).trans_lt hneg⟩
+
 /-- Ring-polymorphic bilinear composition identity: for a Dirichlet-united pair `(f₁, f₂)` and any
 `N : ℤ` satisfying Arndt's three congruences, over any commutative ring `R`,
 `f₁(x₁, y₁) * f₂(x₂, y₂) = (f₁ ∘_N f₂)(X_N, Y)`. -/
@@ -462,6 +516,7 @@ theorem eval_map_unitedCompAt {R : Type*} [CommRing R] {f₁ f₂ : BinaryQuadra
   change _ = _ * _ + _ * _ * (↑f₁.a * x₁ * y₂ + ↑f₂.a * x₂ * y₁ + ↑s * y₁ * y₂) +
     _ * (↑f₁.a * x₁ * y₂ + ↑f₂.a * x₂ * y₁ + ↑s * y₁ * y₂) ^ 2
   rw [hs_eq]; push_cast; ring
+
 /-- Integral specialization of the bilinear united composition identity:
 `f₁.eval x₁ y₁ * f₂.eval x₂ y₂ = (unitedCompAt f₁ f₂ N).eval X_N Y`. -/
 theorem eval_unitedCompAt {f₁ f₂ : BinaryQuadraticForm ℤ} (h : IsDirichletUnited f₁ f₂) {N : ℤ}
@@ -506,16 +561,19 @@ variable (n : ℕ) [NeZero n] [Fact ((-n : ℤ) % 4 = 0 ∨ (-n : ℤ) % 4 = 1)]
 `Pic (QuadraticOrder.numberFieldOrder (-n) Fact.out)` across `posDefProperClassEquivPic`. -/
 noncomputable instance instCommGroupPosDefProperClass : CommGroup (PosDefProperClass n) :=
   (posDefProperClassEquivPic n Fact.out).commGroup
+
 /-- The form-ideal correspondence upgraded to a multiplicative group isomorphism
 `PosDefProperClass n ≃* Pic (QuadraticOrder.numberFieldOrder (-n) Fact.out)`. -/
 noncomputable def posDefProperClassMulEquivPic :
     PosDefProperClass n ≃* Pic (QuadraticOrder.numberFieldOrder (-n) Fact.out) :=
   (posDefProperClassEquivPic n Fact.out).mulEquiv
+
 /-- Applying `posDefProperClassMulEquivPic n` computes `posDefProperClassToPic n`. -/
 theorem posDefProperClassMulEquivPic_apply (q : PosDefProperClass n) :
     posDefProperClassMulEquivPic n q = posDefProperClassToPic n Fact.out q := by
   change (posDefProperClassEquivPic n Fact.out).mulEquiv q = _
   rw [Equiv.mulEquiv_apply, posDefProperClassEquivPic_apply]
+
 /-- The identity element of `PosDefProperClass n` is the proper class of `principalForm (-n)`. -/
 theorem one_posDefProperClass_eq :
     (1 : PosDefProperClass n) =
@@ -523,6 +581,7 @@ theorem one_posDefProperClass_eq :
         ⟨principalForm (-n), principalForm_mem_posDef_inf_primitiveForms n Fact.out⟩ := by
   apply (posDefProperClassMulEquivPic n).injective
   rw [map_one, posDefProperClassMulEquivPic_apply, posDefProperClassToPic_principalForm]
+
 /-- The inverse in `PosDefProperClass n` is the opposite-form involution `reflectedClass n`. -/
 @[simp]
 theorem inv_posDefProperClass_eq (q : PosDefProperClass n) :
@@ -532,6 +591,7 @@ theorem inv_posDefProperClass_eq (q : PosDefProperClass n) :
   rw [map_inv, reflectedClass_mk, posDefProperClassMulEquivPic_apply,
     posDefProperClassMulEquivPic_apply]
   exact (posDefProperClassToPic_mk_eq_inv_of_eq_reflected n Fact.out rfl).symm
+
 /-- On Dirichlet-united primitive positive-definite representatives `f₁, f₂`, the group product in
 `PosDefProperClass n` is represented by `unitedComp f₁ f₂`. -/
 theorem mul_posDefProperClass_mk_eq_unitedComp
@@ -610,6 +670,7 @@ theorem sq_posDefProperClass_mk_eq_one_iff_isAmbiguousBoundary (f : primitiveRed
     exact ⟨γ⁻¹, by simpa [inv_smul_eq_iff] using (congrArg Subtype.val hγ).symm⟩
   · obtain ⟨γ, hγ⟩ := (exists_smul_eq_reflected_iff_isAmbiguousBoundary hred hneg).mpr h
     exact orbitRel_apply.mpr (mem_orbit_iff.mpr ⟨γ⁻¹, Subtype.ext <| by simp [← hγ]⟩)
+
 /-- Gauss reduction restricts to a bijection between the `2`-torsion subgroup of
 `PosDefProperClass n` and `ambiguousReducedForms n`. -/
 noncomputable def posDefProperClassTwoTorsionEquivAmbiguous :
@@ -627,6 +688,7 @@ noncomputable def posDefProperClassTwoTorsionEquivAmbiguous :
   rw [MonoidHom.mem_ker, powMonoidHom_apply]
   conv_lhs => rw [← eRed.apply_symm_apply q]
   exact sq_posDefProperClass_mk_eq_one_iff_isAmbiguousBoundary n (eRed.symm q)
+
 /-- Gauss reduction restricts to a bijection between the `2`-torsion subgroup of
 `Pic (QuadraticOrder.numberFieldOrder (-n) Fact.out)` and `ambiguousReducedForms n`. -/
 noncomputable def picTwoTorsionEquivAmbiguous :
@@ -655,6 +717,7 @@ private lemma card_divisors_of_squarefree {k : ℕ} (hk : Squarefree k) :
   have := hk.natFactorization_le_one p
   have : k.factorization p ≠ 0 := Finsupp.mem_support_iff.mp hp
   omega
+
 private lemma two_mul_card_divisors_lt_sq {k : ℕ} (hk : Squarefree k) (hk1 : k ≠ 1) :
     2 * #{d ∈ k.divisors | d ^ 2 < k} = #k.divisors := by
   have hk0 := hk.ne_zero
@@ -692,6 +755,7 @@ private lemma two_mul_card_divisors_lt_sq {k : ℕ} (hk : Squarefree k) (hk1 : k
       (fun q hq ↦ Nat.div_div_self (Nat.mem_divisors.mp (mem_filter.mp hq).1).1 hk0)
   have hcard := congrArg Finset.card hpart
   rw [card_union_of_disjoint hdisj, ← hbij] at hcard; omega
+
 private lemma div_natAbs_eq_of_mul_eq {n : ℕ} {d q : ℤ} (hd : 0 < d) (hmul : d * q = n) :
     d.natAbs ∣ n ∧ ((n / d.natAbs : ℕ) : ℤ) = q := by
   have hd_nat : (d.natAbs : ℤ) = d := by rw [Int.natCast_natAbs, abs_of_pos hd]
@@ -699,6 +763,7 @@ private lemma div_natAbs_eq_of_mul_eq {n : ℕ} {d q : ℤ} (hd : 0 < d) (hmul :
   have hmul' : (d.natAbs : ℤ) * (n / d.natAbs : ℕ) = n := by
     exact_mod_cast Nat.mul_div_cancel' hdvd
   exact ⟨hdvd, mul_left_cancel₀ hd.ne' ((hd_nat ▸ hmul').trans hmul.symm)⟩
+
 private lemma amb_case1_mem_and_inv {n : ℕ} (hn3 : n % 4 = 3)
     {f : BinaryQuadraticForm ℤ} (hf : f ∈ ambiguousReducedForms n) :
     let d := if f.b = f.a then f.a.natAbs else (2 * f.a - f.b).natAbs
@@ -737,6 +802,7 @@ private lemma amb_case1_mem_and_inv {n : ℕ} (hn3 : n % 4 = 3)
       exact_mod_cast hltZ
     · rw [Int.natCast_natAbs, abs_of_pos (by omega), hq, ite_eq_right (by omega)]
       ext <;> dsimp only <;> omega
+
 private lemma card_ambiguous_case1 {n : ℕ} (hn3 : n % 4 = 3) (hsf : Squarefree n) :
     #(ambiguousReducedForms n) = #{d ∈ n.divisors | d ^ 2 < n} := by
   have hn0 : n ≠ 0 := by omega
@@ -794,6 +860,7 @@ private lemma card_ambiguous_case1 {n : ℕ} (hn3 : n % 4 = 3) (hsf : Squarefree
       have hbeqZ : ((n / d : ℕ) - (d : ℤ)) / 2 = ((d : ℤ) + (n / d : ℕ)) / 4 := hbeq'; linarith
     · rw [show 2 * (((d : ℤ) + (n / d : ℕ)) / 4) - ((n / d : ℕ) - (d : ℤ)) / 2 = d by linarith]
       exact Int.natAbs_natCast d
+
 private lemma exists_half_b_of_mem_ambiguous_four_mul {k : ℕ} (hk0 : k ≠ 0)
     {f : BinaryQuadraticForm ℤ} (hf : f ∈ ambiguousReducedForms (4 * k)) :
     ∃ β : ℤ, f.b = 2 * β ∧ f.a * f.c - β ^ 2 = k ∧ 0 < f.a ∧ IsReducedForm f ∧
@@ -807,6 +874,7 @@ private lemma exists_half_b_of_mem_ambiguous_four_mul {k : ℕ} (hk0 : k ≠ 0)
     Int.prime_two.dvd_of_dvd_pow (n := 2) ⟨2 * f.a * f.c - 2 * k, by linarith⟩
   exact ⟨β, hβ, mul_left_cancel₀ (four_ne_zero (α := ℤ))
     (by linear_combination -hd' + (f.b + 2 * β) * hβ), ha_pos, hred, hamb⟩
+
 private lemma card_ambiguous_case2 {k : ℕ} (hk2 : k % 4 = 2) (hsf : Squarefree k) :
     #(ambiguousReducedForms (4 * k)) = #{d ∈ k.divisors | d ^ 2 < k} := by
   have hk0 : k ≠ 0 := by omega
@@ -870,6 +938,7 @@ private lemma card_ambiguous_case2 {k : ℕ} (hk2 : k % 4 = 2) (hsf : Squarefree
     have hac_prod : f.a * f.c = k := by rw [show β = 0 by omega] at hk_eq; simpa using hk_eq
     obtain ⟨-, hc_eq⟩ := div_natAbs_eq_of_mul_eq ha_pos hac_prod
     ext <;> simp [abs_of_pos ha_pos, hb0, hc_eq]
+
 private lemma amb_case3_mem_and_inv {k : ℕ} (hk0 : k ≠ 0)
     {f : BinaryQuadraticForm ℤ} (hf : f ∈ ambiguousReducedForms (4 * k)) :
     let d := if f.b = 0 then f.a.natAbs
@@ -907,6 +976,7 @@ private lemma amb_case3_mem_and_inv {k : ℕ} (hk0 : k ≠ 0)
       rw [Int.natCast_natAbs, abs_of_pos (by omega), hq,
         ite_eq_right (by omega), ite_eq_right (by omega)]
       ext <;> dsimp only <;> omega
+
 private lemma card_ambiguous_case3 {k : ℕ} (hk1 : k % 4 = 1) (hsf : Squarefree k) :
     #(ambiguousReducedForms (4 * k)) = #k.divisors := by
   have hk0 : k ≠ 0 := by omega
@@ -984,6 +1054,7 @@ private lemma card_ambiguous_case3 {k : ℕ} (hk1 : k % 4 = 1) (hsf : Squarefree
         simp only [show (d : ℤ) - (k / d : ℕ) ≠ 0 by omega,
           show (d : ℤ) - (k / d : ℕ) ≠ ((d : ℤ) + (k / d : ℕ)) / 2 by omega, ↓reduceIte]
         apply Int.natCast_inj.mp; rw [Int.natCast_natAbs, abs_of_pos (by omega)]; omega
+
 /-- Every negative fundamental discriminant `-n` (`n > 0`) has at least one prime divisor:
 `1 ≤ #n.primeFactors`. -/
 theorem one_le_card_primeFactors_of_isFundamentalDiscr_neg {n : ℕ} [NeZero n]
@@ -991,6 +1062,7 @@ theorem one_le_card_primeFactors_of_isFundamentalDiscr_neg {n : ℕ} [NeZero n]
   have hn0 : n ≠ 0 := NeZero.ne n
   have hn1 : n ≠ 1 := by rintro rfl; have := hfund.emod_four_eq_zero_or_one; omega
   exact Finset.card_pos.mpr (Nat.nonempty_primeFactors.mpr (by omega))
+
 /-- Gauss's genus count of ambiguous reduced forms: for a negative fundamental discriminant `-n`
 (`n ≠ 0`), `#(ambiguousReducedForms n) = 2 ^ (#n.primeFactors - 1)`. -/
 theorem card_ambiguousReducedForms {n : ℕ} [NeZero n] (hfund : Int.IsFundamentalDiscr (-n)) :
@@ -1051,10 +1123,12 @@ private noncomputable def elementaryTwoMulEquiv {G : Type*} [CommGroup G] [Finit
     b.equivFun.toAddEquiv.trans
       (AddEquiv.arrowCongr (Fintype.equivFinOfCardEq hfin) (AddEquiv.refl (ZMod 2)))
   exact (AddEquiv.toMultiplicativeRight eAdd).trans (MulEquiv.piMultiplicative _)
+
 /-- Every negative fundamental discriminant `-n` satisfies `-n ≡ 0` or `1 (mod 4)` as a `Fact`. -/
 theorem isFundamentalDiscr_neg_fact {n : ℕ} (hfund : Int.IsFundamentalDiscr (-n)) :
     Fact ((-n : ℤ) % 4 = 0 ∨ (-n : ℤ) % 4 = 1) :=
   ⟨hfund.emod_four_eq_zero_or_one⟩
+
 /-- Gauss's genus `2`-torsion isomorphism for the form class group: for a negative fundamental
 discriminant `-n`, the `2`-torsion subgroup of `PosDefProperClass n` is multiplicatively
 isomorphic to `Fin (#n.primeFactors - 1) → Multiplicative (ZMod 2)`. -/
@@ -1067,6 +1141,7 @@ noncomputable def posDefProperClassTwoTorsionMulEquiv {n : ℕ} [NeZero n]
   refine elementaryTwoMulEquiv (fun g ↦ Subtype.ext g.2) ?_
   rw [Nat.card_congr (posDefProperClassTwoTorsionEquivAmbiguous n), Nat.card_eq_finsetCard,
     card_ambiguousReducedForms hfund]
+
 /-- Gauss's genus `2`-torsion isomorphism for the Picard group: for a negative fundamental
 discriminant `-n`, the `2`-torsion subgroup of `Pic O_{-n}` is multiplicatively isomorphic to
 `Fin (#n.primeFactors - 1) → Multiplicative (ZMod 2)`. -/
@@ -1088,14 +1163,17 @@ noncomputable def picTwoTorsionMulEquiv {n : ℕ} [NeZero n]
 scoped instance instFactModFourNegFour :
     Fact ((-(4 : ℕ) : ℤ) % 4 = 0 ∨ (-(4 : ℕ) : ℤ) % 4 = 1) :=
   ⟨Or.inl (by decide)⟩
+
 /-- `-(20 : ℤ) ≡ 0 (mod 4)` as a `Fact` instance for `PosDefProperClass 20`. -/
 scoped instance instFactModFourNegTwenty :
     Fact ((-(20 : ℕ) : ℤ) % 4 = 0 ∨ (-(20 : ℕ) : ℤ) % 4 = 1) :=
   ⟨Or.inl (by decide)⟩
+
 /-- `-(84 : ℤ) ≡ 0 (mod 4)` as a `Fact` instance for `PosDefProperClass 84`. -/
 scoped instance instFactModFourNegEightyFour :
     Fact ((-(84 : ℕ) : ℤ) % 4 = 0 ∨ (-(84 : ℕ) : ℤ) % 4 = 1) :=
   ⟨Or.inl (by decide)⟩
+
 /-- At discriminant `-4`, `PosDefProperClass 4 ≃* Multiplicative (ZMod 1)`. -/
 noncomputable def posDefProperClassFourMulEquiv :
     PosDefProperClass 4 ≃* Multiplicative (ZMod 1) := by
@@ -1104,6 +1182,7 @@ noncomputable def posDefProperClassFourMulEquiv :
   have hsub : Subsingleton (PosDefProperClass 4) := Finite.card_le_one_iff_subsingleton.mp hcard.le
   exact MulEquiv.mk (Equiv.mk (fun _ ↦ 1) (fun _ ↦ 1)
     (fun _ ↦ Subsingleton.elim _ _) (fun _ ↦ Subsingleton.elim _ _)) fun _ _ ↦ (mul_one 1).symm
+
 /-- At discriminant `-20`, `PosDefProperClass 20 ≃* Multiplicative (ZMod 2)`. -/
 noncomputable def posDefProperClassTwentyMulEquiv :
     PosDefProperClass 20 ≃* Multiplicative (ZMod 2) := by
@@ -1117,6 +1196,7 @@ noncomputable def posDefProperClassTwentyMulEquiv :
     simpa [hfc] using pow_card_eq_one (x := q)
   exact (elementaryTwoMulEquiv hsq hcard).trans
     (MulEquiv.funUnique (Fin 1) (Multiplicative (ZMod 2)))
+
 /-- At discriminant `-84`, all four primitive reduced forms are ambiguous, so
 `PosDefProperClass 84 ≃* (Fin 2 → Multiplicative (ZMod 2))`. -/
 noncomputable def posDefProperClassEightyFourMulEquiv :

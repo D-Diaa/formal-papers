@@ -59,13 +59,16 @@ theorem of_isLocalization {R : Type u} [CommSemiring R] (M : Submonoid R) (S : T
     _ = (↑u⁻¹ ⊗ₜ[R] (1 : S)) * (algebraMap R S r ⊗ₜ[R] (1 : S)) := by
         rw [hm, Algebra.algebraMap_eq_smul_one, _root_.TensorProduct.smul_tmul]
     _ = x ⊗ₜ[R] (1 : S) := by rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, ← hx]
+
 /-- The canonical localization `Localization M` of a commutative semiring `R` is epimorphic. -/
 instance instLocalization {R : Type u} [CommSemiring R] (M : Submonoid R) :
     Algebra.IsEpi R (Localization M) := of_isLocalization M (Localization M)
+
 /-- The localization `Localization.Away r` of a commutative semiring `R` is epimorphic. -/
 instance instLocalizationAway {R : Type u} [CommSemiring R] (r : R) :
     Algebra.IsEpi R (Localization.Away r) :=
   of_isLocalization (Submonoid.powers r) (Localization.Away r)
+
 /-- Right-cancellation of semiring homomorphisms out of an epimorphic commutative `R`-algebra. -/
 theorem ext {R : Type u} {S : Type v} {U : Type w} [CommSemiring R] [CommSemiring S] [Semiring U]
     [Algebra R S] [Algebra.IsEpi R S] {h₁ h₂ : S →+* U}
@@ -81,6 +84,7 @@ theorem ext {R : Type u} {S : Type v} {U : Type w} [CommSemiring R] [CommSemirin
       mul_assoc, hr, ← mul_assoc]
   ext b; simpa [B] using (congrArg (TensorProduct.liftAddHom B hB)
     ((Algebra.isEpi_iff_forall_one_tmul_eq R S).mp inferInstance b)).symm
+
 /-- Transitivity of `Algebra.IsEpi` along scalar towers of commutative semirings. -/
 theorem trans (R : Type u) (S : Type v) (T : Type w) [CommSemiring R] [CommSemiring S]
     [CommSemiring T] [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
@@ -95,6 +99,7 @@ theorem trans (R : Type u) (S : Type v) (T : Type w) [CommSemiring R] [CommSemir
       (ι₂.comp (algebraMap S T)).comp (algebraMap R S) := by
     simpa [RingHom.comp_assoc, ← IsScalarTower.algebraMap_eq] using hR
   exact (RingHom.congr_fun (ext (ext hS)) t).symm
+
 /-- Right-factor cancellation of `Algebra.IsEpi` along scalar towers of commutative semirings. -/
 theorem of_tower_top (R : Type u) (S : Type v) (T : Type w) [CommSemiring R] [CommSemiring S]
     [CommSemiring T] [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
@@ -105,6 +110,7 @@ theorem of_tower_top (R : Type u) (S : Type v) (T : Type w) [CommSemiring R] [Co
       (by ext r; exact IsScalarTower.algebraMap_apply R S T r)
       (by ext r; exact IsScalarTower.algebraMap_apply R S T r)
   simpa [ψ] using congrArg ψ ((Algebra.isEpi_iff_forall_one_tmul_eq R T).mp inferInstance t)
+
 /-- Cobase change preserves `Algebra.IsEpi` over commutative semirings. -/
 instance baseChange {R : Type u} {S : Type v} {R' : Type w} [CommSemiring R] [CommSemiring S]
     [CommSemiring R'] [Algebra R S] [Algebra R R'] [Algebra.IsEpi R S] :
@@ -131,15 +137,19 @@ over `R` via `f.toAlgebra`. -/
 @[algebraize RingHom.IsEpimorphism.toAlgebra]
 def IsEpimorphism {R : Type u} {S : Type v} [CommSemiring R] [CommSemiring S] (f : R →+* S) :
     Prop := @Algebra.IsEpi R S _ _ f.toAlgebra
+
 theorem isEpimorphism_def {R : Type u} {S : Type v} [CommSemiring R] [CommSemiring S]
     (f : R →+* S) : f.IsEpimorphism ↔ @Algebra.IsEpi R S _ _ f.toAlgebra := Iff.rfl
+
 /-- Bridge from `RingHom.IsEpimorphism f` to `Algebra.IsEpi R S` for `f.toAlgebra`. -/
 theorem IsEpimorphism.toAlgebra {R : Type u} {S : Type v} [CommSemiring R] [CommSemiring S]
     {f : R →+* S} (hf : f.IsEpimorphism) : @Algebra.IsEpi R S _ _ f.toAlgebra := hf
+
 @[simp, grind =]
 theorem isEpimorphism_algebraMap {R : Type u} {S : Type v} [CommSemiring R] [CommSemiring S]
     [Algebra R S] : (algebraMap R S).IsEpimorphism ↔ Algebra.IsEpi R S := by
   rw [IsEpimorphism, toAlgebra_algebraMap]
+
 /-- Elementwise tensor-square criterion `∀ b, 1 ⊗ₜ b = b ⊗ₜ 1` for `RingHom.IsEpimorphism`. -/
 theorem isEpimorphism_iff_forall_one_tmul_eq {R : Type u} {S : Type v} [CommSemiring R]
     [CommSemiring S] (f : R →+* S) :
@@ -152,43 +162,55 @@ namespace IsEpimorphism
 theorem algebraMap_isLocalization {R : Type u} {S : Type v} [CommSemiring R] [CommSemiring S]
     [Algebra R S] (M : Submonoid R) [IsLocalization M S] : (algebraMap R S).IsEpimorphism :=
   isEpimorphism_algebraMap.mpr (Algebra.IsEpi.of_isLocalization M S)
+
 /-- Every surjective homomorphism of commutative semirings is an epimorphism. -/
 theorem of_surjective {R : Type u} {S : Type v} [CommSemiring R] [CommSemiring S] {f : R →+* S}
     (hf : Function.Surjective f) : f.IsEpimorphism := by
   let _ := f.toAlgebra; exact Algebra.isEpi_of_surjective_algebraMap R S hf
+
 /-- The identity homomorphism of any commutative semiring is an epimorphism. -/
 theorem id (R : Type u) [CommSemiring R] : (RingHom.id R).IsEpimorphism :=
   of_surjective Function.surjective_id
+
 /-- Every bijective homomorphism of commutative semirings is an epimorphism. -/
 theorem of_bijective {R : Type u} {S : Type v} [CommSemiring R] [CommSemiring S] {f : R →+* S}
     (hf : Function.Bijective f) : f.IsEpimorphism := of_surjective hf.surjective
+
 /-- Right-cancellation along an epimorphism of commutative semirings into any semiring `U`. -/
 theorem ext {R : Type u} {S : Type v} {U : Type w} [CommSemiring R] [CommSemiring S] [Semiring U]
     {f : R →+* S} (hf : f.IsEpimorphism) {h₁ h₂ : S →+* U} (h : h₁.comp f = h₂.comp f) :
     h₁ = h₂ := by
   let _ := f.toAlgebra; have _ : Algebra.IsEpi R S := hf; exact Algebra.IsEpi.ext h
+
 /-- Epimorphisms of commutative semirings are closed under composition across universes. -/
 theorem comp {R : Type u} {S : Type v} {T : Type w} [CommSemiring R] [CommSemiring S]
     [CommSemiring T] {g : S →+* T} {f : R →+* S} (hg : g.IsEpimorphism) (hf : f.IsEpimorphism) :
     (g.comp f).IsEpimorphism := by algebraize [f, g, g.comp f]; exact Algebra.IsEpi.trans R S T
+
 /-- Right-factor cancellation: if `g.comp f` is an epimorphism, then `g` is an epimorphism. -/
 theorem of_comp {R : Type u} {S : Type v} {T : Type w} [CommSemiring R] [CommSemiring S]
     [CommSemiring T] {f : R →+* S} {g : S →+* T} (h : (g.comp f).IsEpimorphism) :
     g.IsEpimorphism := by algebraize [f, g, g.comp f]; exact Algebra.IsEpi.of_tower_top R S T
+
 /-- `RingHom.IsEpimorphism` contains all identity ring homomorphisms. -/
 theorem containsIdentities : ContainsIdentities.{u} IsEpimorphism := fun R _ ↦ id R
+
 /-- `RingHom.IsEpimorphism` is stable under composition of commutative ring homomorphisms. -/
 theorem stableUnderComposition : StableUnderComposition.{u} IsEpimorphism :=
   fun _ _ _ _ _ _ _ _ hf hg ↦ hg.comp hf
+
 /-- `RingHom.IsEpimorphism` respects ring isomorphisms on either side. -/
 theorem respectsIso : RespectsIso.{u} IsEpimorphism :=
   stableUnderComposition.respectsIso fun e ↦ of_bijective e.bijective
+
 /-- `RingHom.IsEpimorphism` is stable under cobase change along pushouts of commutative rings. -/
 theorem isStableUnderBaseChange : IsStableUnderBaseChange.{u} IsEpimorphism := by
   refine .mk respectsIso ?_; introv h; rw [isEpimorphism_algebraMap] at h ⊢; infer_instance
+
 /-- `RingHom.IsEpimorphism` holds for all localization maps of commutative rings. -/
 theorem holdsForLocalization : HoldsForLocalization.{u} IsEpimorphism :=
   fun _ _ _ _ _ M _ ↦ algebraMap_isLocalization M
+
 /-- `RingHom.IsEpimorphism` holds for all localizations away from an element. -/
 theorem holdsForLocalizationAway : HoldsForLocalizationAway.{u} IsEpimorphism :=
   holdsForLocalization.holdsForLocalizationAway
@@ -209,12 +231,14 @@ theorem isEpi_iff_bijective_lmul' (R : Type u) (S : Type v) [CommSemiring R] [Co
     rw [Algebra.TensorProduct.lmul'_toLinearMap]; rfl
   exact ⟨fun h ↦ ⟨by rw [heq]; exact h.injective_lift_mul, fun s ↦ ⟨s ⊗ₜ[R] 1, by simp⟩⟩,
     fun h ↦ ⟨by rw [← heq]; exact h.1⟩⟩
+
 /-- Over commutative rings, `S` is epimorphic over `R` iff `ker (lmul' R).toRingHom = ⊥`. -/
 theorem isEpi_iff_ker_lmul'_eq_bot (R : Type u) (S : Type v) [CommRing R] [CommRing S]
     [Algebra R S] :
     Algebra.IsEpi R S ↔ RingHom.ker (Algebra.TensorProduct.lmul' R (S := S)).toRingHom = ⊥ := by
   rw [isEpi_iff_bijective_lmul', ← RingHom.injective_iff_ker_eq_bot]
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun s ↦ ⟨s ⊗ₜ[R] 1, by simp⟩⟩⟩
+
 /-- Over commutative rings, `S` is epimorphic over `R` iff `S ⊗[R] (S ⧸ range f)` vanishes. -/
 theorem isEpi_iff_subsingleton_tensor_quotient (R : Type u) (S : Type v) [CommRing R]
     [CommRing S] [Algebra R S] : Algebra.IsEpi R S ↔
@@ -249,6 +273,7 @@ theorem isEpi_iff_subsingleton_tensor_quotient (R : Type u) (S : Type v) [CommRi
   have hmul := congrArg (Algebra.TensorProduct.lmul' R (S := S)) hEq
   simp only [map_sub, Algebra.TensorProduct.lmul'_apply_tmul, mul_one, one_mul, sub_self] at hmul
   rw [hmul, _root_.TensorProduct.zero_tmul] at hEq; exact sub_eq_zero.mp hEq.symm
+
 /-- **Silver–Olivier Six-Way Characterization** (`Algebra` form). -/
 theorem isEpi_tfae (R S : Type u) [CommRing R] [CommRing S] [Algebra R S] :
     List.TFAE
@@ -271,6 +296,7 @@ theorem isEpi_tfae (R S : Type u) [CommRing R] [CommRing S] [Algebra R S] :
   tfae_have 1 ↔ 5 := isEpi_iff_ker_lmul'_eq_bot R S
   tfae_have 1 ↔ 6 := isEpi_iff_subsingleton_tensor_quotient R S
   tfae_finish
+
 /-- Every epimorphic commutative `R`-algebra is formally unramified. -/
 instance (priority := 100) FormallyUnramified.of_isEpi {R : Type u} {S : Type v} [CommRing R]
     [CommRing S] [Algebra R S] [Algebra.IsEpi R S] : Algebra.FormallyUnramified R S := by
@@ -301,6 +327,7 @@ theorem isEpimorphism_tfae {R S : Type u} [CommRing R] [CommRing S] (f : R →+*
        let _ := f.toAlgebra;
          Subsingleton (S ⊗[R] (S ⧸ LinearMap.range (Algebra.linearMap R S)))] := by
   let _ := f.toAlgebra; exact Algebra.isEpi_tfae R S
+
 /-- Every epimorphism of commutative rings is formally unramified across arbitrary universes. -/
 theorem IsEpimorphism.formallyUnramified {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     {f : R →+* S} (hf : f.IsEpimorphism) : f.FormallyUnramified := by
@@ -326,10 +353,12 @@ theorem surjective_of_field {K : Type u} {S : Type v} [Field K] [CommRing S] {f 
         have h1 : ψ ((1 : S) ⊗ₜ[K] q) = q := by simp [ψ, hφ1]
         rw [← h1, Subsingleton.elim ((1 : S) ⊗ₜ[K] q) 0, map_zero]
     rwa [Submodule.Quotient.subsingleton_iff, LinearMap.range_eq_top] at hQ
+
 /-- Every ring epimorphism whose source satisfies `IsField` is surjective. -/
 theorem surjective_of_isField {K : Type u} {S : Type v} [CommRing K] [CommRing S]
     (hK : IsField K) {f : K →+* S} (hf : f.IsEpimorphism) : Function.Surjective f := by
   let _ : Field K := hK.toField; exact surjective_of_field hf
+
 /-- Every ring epimorphism induces an injective map on `PrimeSpectrum`. -/
 theorem comap_injective {R : Type u} {S : Type v} [CommRing R] [CommRing S] {f : R →+* S}
     (hf : f.IsEpimorphism) : Function.Injective (PrimeSpectrum.comap f) := by
@@ -342,6 +371,7 @@ theorem comap_injective {R : Type u} {S : Type v} [CommRing R] [CommRing S] {f :
   have hsubP : Subsingleton (PrimeSpectrum.comap (algebraMap R S) ⁻¹' {p}) :=
     (PrimeSpectrum.preimageEquivFiber R S p).subsingleton
   exact congrArg Subtype.val (@Subsingleton.elim _ hsubP ⟨q₁, rfl⟩ ⟨q₂, hq.symm⟩)
+
 /-- For an epimorphism `f : R →+* S` and prime ideals `p = q.comap f`, the induced residue-field
 homomorphism `Ideal.ResidueField.map p q f h : p.ResidueField →+* q.ResidueField` is bijective. -/
 theorem bijective_residueFieldMap {R : Type u} {S : Type v} [CommRing R] [CommRing S]
@@ -355,9 +385,11 @@ theorem bijective_residueFieldMap {R : Type u} {S : Type v} [CommRing R] [CommRi
       (algebraMap S q.ResidueField).comp f by
         ext r; exact Ideal.ResidueField.map_algebraMap p q f h r) ▸ hS.comp hf
   exact ⟨RingHom.injective _, surjective_of_field (of_comp hcomp)⟩
+
 /-- `RingHom.IsEpimorphism` is preserved by arbitrary multiplicative localizations. -/
 theorem localizationPreserves : LocalizationPreserves.{u} IsEpimorphism :=
   isStableUnderBaseChange.localizationPreserves
+
 private theorem baseChange_tmul_sub_eq_zero (R R' S : Type u) [CommRing R] [CommRing R']
     [CommRing S] [Algebra R R'] [Algebra R S] [Algebra.IsEpi R' (R' ⊗[R] S)] (b : S) :
     (1 : R') ⊗ₜ[R] ((1 : S) ⊗ₜ[R] b - b ⊗ₜ[R] (1 : S)) = 0 := by
@@ -370,6 +402,7 @@ private theorem baseChange_tmul_sub_eq_zero (R R' S : Type u) [CommRing R] [Comm
       (1 : R') ⊗ₜ[R] ((1 : S) ⊗ₜ[R] b - b ⊗ₜ[R] (1 : S)) := by
     simp [e1, TensorProduct.tmul_sub, Algebra.TensorProduct.one_def]
   rw [← he1, sub_eq_zero.mpr hb, map_zero]
+
 /-- `RingHom.IsEpimorphism` satisfies faithfully flat descent (`CodescendsAlong`). -/
 theorem codescendsAlong_faithfullyFlat : CodescendsAlong.{u} IsEpimorphism FaithfullyFlat := by
   refine CodescendsAlong.mk _ respectsIso fun {R R' S} _ _ _ _ _ hff hepi ↦ ?_
@@ -377,6 +410,7 @@ theorem codescendsAlong_faithfullyFlat : CodescendsAlong.{u} IsEpimorphism Faith
   refine (Algebra.isEpi_iff_forall_one_tmul_eq R S).mpr fun b ↦ sub_eq_zero.mp ?_
   rw [← Module.FaithfullyFlat.one_tmul_eq_zero_iff (R := R) (M := S ⊗[R] S) (A := R')]
   exact baseChange_tmul_sub_eq_zero R R' S b
+
 /-- `RingHom.IsEpimorphism` is local on the algebraic source (`OfLocalizationSpan`). -/
 theorem ofLocalizationSpan : OfLocalizationSpan.{u} IsEpimorphism := by
   refine OfLocalizationSpan.mk _ respectsIso fun {R S} _ _ _ s hs hf ↦ ?_
@@ -406,14 +440,17 @@ theorem faithfullyFlat_and_isEpimorphism_iff_bijective {R : Type u} {S : Type v}
       ((Algebra.isEpi_iff_subsingleton_tensor_quotient R S).mp inferInstance)
   rw [Submodule.Quotient.subsingleton_iff, LinearMap.range_eq_top] at hQ
   exact ⟨hff.injective, hQ⟩
+
 /-- A faithfully flat ring homomorphism is an epimorphism if and only if it is bijective. -/
 theorem FaithfullyFlat.isEpimorphism_iff_bijective {R : Type u} {S : Type v} [CommRing R]
     [CommRing S] {f : R →+* S} (hf : f.FaithfullyFlat) : f.IsEpimorphism ↔ Function.Bijective f :=
   ⟨fun hepi ↦ faithfullyFlat_and_isEpimorphism_iff_bijective.mp ⟨hf, hepi⟩, .of_bijective⟩
+
 /-- The diagonal inclusion `algebraMap ℚ (ℚ × ℚ)` is not an epimorphism of commutative rings. -/
 theorem not_isEpimorphism_rat_prod : ¬ (algebraMap ℚ (ℚ × ℚ)).IsEpimorphism := fun h ↦
   one_ne_zero (RingHom.congr_fun (h.ext (h₁ := RingHom.fst ℚ ℚ) (h₂ := RingHom.snd ℚ ℚ)
     (by ext; rfl)) (1, 0))
+
 /-- Localizing `ℚ × ℚ` away from `(1, 0)` makes `ℚ →+* ℚ × ℚ` an epimorphism. -/
 theorem isEpimorphism_away_fst_rat_prod :
     ((algebraMap (ℚ × ℚ) (Localization.Away ((1, 0) : ℚ × ℚ))).comp
@@ -425,6 +462,7 @@ theorem isEpimorphism_away_fst_rat_prod :
       (algebraMap ℚ (ℚ × ℚ)) = e.toRingEquiv.toRingHom := by
     ext q; exact (AlgEquiv.commutes e (q, q)).symm
   exact heq ▸ .of_bijective e.bijective
+
 /-- Localizing `ℚ × ℚ` away from `(0, 1)` makes `ℚ →+* ℚ × ℚ` an epimorphism. -/
 theorem isEpimorphism_away_snd_rat_prod :
     ((algebraMap (ℚ × ℚ) (Localization.Away ((0, 1) : ℚ × ℚ))).comp
@@ -436,6 +474,7 @@ theorem isEpimorphism_away_snd_rat_prod :
       (algebraMap ℚ (ℚ × ℚ)) = e.toRingEquiv.toRingHom := by
     ext q; exact (AlgEquiv.commutes e (q, q)).symm
   exact heq ▸ .of_bijective e.bijective
+
 /-- `RingHom.IsEpimorphism` is not local on the algebraic target (`¬ OfLocalizationSpanTarget`). -/
 theorem IsEpimorphism.not_ofLocalizationSpanTarget :
     ¬ OfLocalizationSpanTarget.{0} RingHom.IsEpimorphism := by
@@ -449,27 +488,33 @@ theorem IsEpimorphism.not_ofLocalizationSpanTarget :
       rw [h1]; exact isEpimorphism_away_fst_rat_prod
     · change ((algebraMap (ℚ × ℚ) (Localization.Away (r : ℚ × ℚ))).comp _).IsEpimorphism
       rw [Set.mem_singleton_iff.mp h2]; exact isEpimorphism_away_snd_rat_prod
+
 /-- `algebraMap ℤ ℚ` is an epimorphism of commutative rings. -/
 theorem isEpimorphism_algebraMap_int_rat : (algebraMap ℤ ℚ).IsEpimorphism :=
   isEpimorphism_algebraMap.mpr inferInstance
+
 /-- `algebraMap ℤ ℚ` is a flat ring homomorphism. -/
 theorem flat_algebraMap_int_rat : (algebraMap ℤ ℚ).Flat :=
   flat_algebraMap_iff.mpr (IsLocalization.flat ℚ ℤ⁰)
+
 /-- `algebraMap ℤ ℚ` is injective. -/
 theorem injective_algebraMap_int_rat : Function.Injective (algebraMap ℤ ℚ) :=
   FaithfulSMul.algebraMap_injective ℤ ℚ
+
 /-- `algebraMap ℤ ℚ` is not surjective (`1 / 2 ∉ range (algebraMap ℤ ℚ)`). -/
 theorem not_surjective_algebraMap_int_rat : ¬ Function.Surjective (algebraMap ℤ ℚ) := by
   rintro hsurj; obtain ⟨n, hn⟩ := hsurj (1 / 2 : ℚ)
   have h2 : (n : ℚ) * 2 = 1 := by change algebraMap ℤ ℚ n * 2 = 1; rw [hn]; norm_num
   have : n * 2 = 1 := by exact_mod_cast h2
   omega
+
 /-- `algebraMap ℤ ℚ` is not integral (`1 / 2` is not integral over `ℤ`). -/
 theorem not_isIntegral_algebraMap_int_rat : ¬ (algebraMap ℤ ℚ).IsIntegral := by
   rintro hint; obtain ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.mp (hint (1 / 2 : ℚ))
   have h2 : (n : ℚ) * 2 = 1 := by change algebraMap ℤ ℚ n * 2 = 1; rw [hn]; norm_num
   have : n * 2 = 1 := by exact_mod_cast h2
   omega
+
 private theorem isEpi_prod_of_isUnit_of_eq_zero {R S₁ S₂ : Type*} [CommSemiring R]
     [CommSemiring S₁] [CommSemiring S₂] [Algebra R S₁] [Algebra R S₂] [Algebra.IsEpi R S₁]
     [Algebra.IsEpi R S₂] (r : R) (h1 : IsUnit (algebraMap R S₁ r)) (h2 : algebraMap R S₂ r = 0) :
@@ -493,6 +538,7 @@ private theorem isEpi_prod_of_isUnit_of_eq_zero {R S₁ S₂ : Type*} [CommSemir
     show ((a, b) : S₁ × S₂) = (a, 0) + (0, b) by ext <;> simp]
   simp only [_root_.TensorProduct.add_tmul, TensorProduct.tmul_add, ha, hb, hc1, hc2,
     add_zero, zero_add]
+
 /-- `algebraMap ℤ (Localization.Away (2 : ℤ) × ZMod 2)` is a ring epimorphism. -/
 theorem isEpimorphism_int_prod_away_two_zmod_two :
     (algebraMap ℤ (Localization.Away (2 : ℤ) × ZMod 2)).IsEpimorphism := by
@@ -501,6 +547,7 @@ theorem isEpimorphism_int_prod_away_two_zmod_two :
   exact isEpimorphism_algebraMap.mpr (isEpi_prod_of_isUnit_of_eq_zero (2 : ℤ)
     (IsLocalization.map_units (Localization.Away (2 : ℤ)) ⟨2, Submonoid.mem_powers 2⟩)
     (by change (2 : ZMod 2) = 0; decide))
+
 /-- `algebraMap ℤ (Localization.Away (2 : ℤ) × ZMod 2)` induces a bijection on `PrimeSpectrum`. -/
 theorem bijective_comap_int_prod_away_two_zmod_two :
     Function.Bijective
@@ -521,6 +568,7 @@ theorem bijective_comap_int_prod_away_two_zmod_two :
       (Submonoid.powers (2 : ℤ)) _ p.asIdeal p.isPrime hdisj
     exact ⟨PrimeSpectrum.comap (RingHom.fst _ _) ⟨q₀, hq₀⟩, PrimeSpectrum.ext <|
       IsLocalization.under_map_of_isPrime_disjoint (Submonoid.powers (2 : ℤ)) _ p.isPrime hdisj⟩
+
 /-- `algebraMap ℤ (Localization.Away (2 : ℤ) × ZMod 2)` is not surjective. -/
 theorem not_surjective_int_prod_away_two_zmod_two :
     ¬ Function.Surjective (algebraMap ℤ (Localization.Away (2 : ℤ) × ZMod 2)) := by
@@ -531,6 +579,7 @@ theorem not_surjective_int_prod_away_two_zmod_two :
     Submonoid.powers_le.mpr (mem_nonZeroDivisors_of_ne_zero (by decide))
   have hn0 : n = 0 := IsLocalization.injective _ hle h1
   subst hn0; exact absurd (congrArg Prod.snd hn) (by decide)
+
 /-- `algebraMap ℤ (Localization.Away (2 : ℤ) × ZMod 2)` is not flat. -/
 theorem not_flat_int_prod_away_two_zmod_two :
     ¬ (algebraMap ℤ (Localization.Away (2 : ℤ) × ZMod 2)).Flat := fun hflat ↦
@@ -548,24 +597,30 @@ def ferrandLazardIdeal (k : Type u) [CommRing k] : Ideal (MvPolynomial ℕ k) :=
   Ideal.span ({p | ∃ i : ℕ, p = MvPolynomial.X i ^ 2} ∪
     {p | ∃ n : ℕ, p = MvPolynomial.X n -
       MvPolynomial.X (3 * n + 1) * MvPolynomial.X (3 * n + 2) * MvPolynomial.X (3 * n + 3)})
+
 theorem ferrandLazardIdeal_def (k : Type u) [CommRing k] :
     ferrandLazardIdeal k = Ideal.span ({p | ∃ i : ℕ, p = MvPolynomial.X i ^ 2} ∪
       {p | ∃ n : ℕ, p = MvPolynomial.X n -
         MvPolynomial.X (3 * n + 1) * MvPolynomial.X (3 * n + 2) * MvPolynomial.X (3 * n + 3)}) :=
   rfl
+
 /-- Target `k`-algebra `MvPolynomial ℕ k ⧸ ferrandLazardIdeal k` of the Ferrand–Lazard witness. -/
 abbrev FerrandLazardTarget (k : Type u) [CommRing k] : Type u :=
   MvPolynomial ℕ k ⧸ ferrandLazardIdeal k
+
 /-- Residue class `x̄_i ∈ FerrandLazardTarget k` of the `i`-th indeterminate `X_i`. -/
 def ferrandLazardX {k : Type u} [CommRing k] (i : ℕ) : FerrandLazardTarget k :=
   Ideal.Quotient.mk (ferrandLazardIdeal k) (MvPolynomial.X i)
+
 theorem ferrandLazardX_def {k : Type u} [CommRing k] (i : ℕ) :
     ferrandLazardX (k := k) i = Ideal.Quotient.mk (ferrandLazardIdeal k) (MvPolynomial.X i) := rfl
+
 @[simp, grind =]
 theorem ferrandLazardX_sq {k : Type u} [CommRing k] (i : ℕ) :
     ferrandLazardX (k := k) i ^ 2 = 0 := by
   rw [ferrandLazardX, ← map_pow, Ideal.Quotient.eq_zero_iff_mem]
   exact Ideal.subset_span (Or.inl ⟨i, rfl⟩)
+
 /-- Ternary factorization `x̄_n = x̄_{3n+1} x̄_{3n+2} x̄_{3n+3}` in `FerrandLazardTarget k`. -/
 theorem ferrandLazardX_eq_mul {k : Type u} [CommRing k] (n : ℕ) :
     ferrandLazardX (k := k) n =
@@ -573,39 +628,52 @@ theorem ferrandLazardX_eq_mul {k : Type u} [CommRing k] (n : ℕ) :
   rw [← sub_eq_zero, ferrandLazardX, ferrandLazardX, ferrandLazardX, ferrandLazardX,
     ← map_mul, ← map_mul, ← map_sub, Ideal.Quotient.eq_zero_iff_mem]
   exact Ideal.subset_span (Or.inr ⟨n, rfl⟩)
+
 /-- First generator family `a_n := x̄_{3n+1} x̄_{3n+2}` of `ferrandLazardSource k`. -/
 def ferrandLazardA {k : Type u} [CommRing k] (n : ℕ) : FerrandLazardTarget k :=
   ferrandLazardX (3 * n + 1) * ferrandLazardX (3 * n + 2)
+
 theorem ferrandLazardA_def {k : Type u} [CommRing k] (n : ℕ) :
     ferrandLazardA (k := k) n = ferrandLazardX (3 * n + 1) * ferrandLazardX (3 * n + 2) := rfl
+
 /-- Second generator family `b_n := x̄_{3n+2}` of `ferrandLazardSource k`. -/
 def ferrandLazardB {k : Type u} [CommRing k] (n : ℕ) : FerrandLazardTarget k :=
   ferrandLazardX (3 * n + 2)
+
 theorem ferrandLazardB_def {k : Type u} [CommRing k] (n : ℕ) :
     ferrandLazardB (k := k) n = ferrandLazardX (3 * n + 2) := rfl
+
 /-- Third generator family `c_n := x̄_{3n+2} x̄_{3n+3}` of `ferrandLazardSource k`. -/
 def ferrandLazardC {k : Type u} [CommRing k] (n : ℕ) : FerrandLazardTarget k :=
   ferrandLazardX (3 * n + 2) * ferrandLazardX (3 * n + 3)
+
 theorem ferrandLazardC_def {k : Type u} [CommRing k] (n : ℕ) :
     ferrandLazardC (k := k) n = ferrandLazardX (3 * n + 2) * ferrandLazardX (3 * n + 3) := rfl
+
 /-- The `k`-subalgebra of `FerrandLazardTarget k` generated by `{a_n, b_n, c_n | n ∈ ℕ}`. -/
 def ferrandLazardSource (k : Type u) [CommRing k] : Subalgebra k (FerrandLazardTarget k) :=
   Algebra.adjoin k (Set.range (ferrandLazardA (k := k)) ∪
     Set.range (ferrandLazardB (k := k)) ∪ Set.range (ferrandLazardC (k := k)))
+
 theorem ferrandLazardSource_def (k : Type u) [CommRing k] :
     ferrandLazardSource k = Algebra.adjoin k (Set.range (ferrandLazardA (k := k)) ∪
       Set.range (ferrandLazardB (k := k)) ∪ Set.range (ferrandLazardC (k := k))) := rfl
+
 /-- The Ferrand–Lazard subalgebra inclusion `ferrandLazardSource k →+* FerrandLazardTarget k`. -/
 def ferrandLazardHom (k : Type u) [CommRing k] :
     ferrandLazardSource k →+* FerrandLazardTarget k := (ferrandLazardSource k).val.toRingHom
+
 theorem ferrandLazardHom_def (k : Type u) [CommRing k] :
     ferrandLazardHom k = (ferrandLazardSource k).val.toRingHom := rfl
+
 @[simp, grind =]
 theorem ferrandLazardHom_apply {k : Type u} [CommRing k] (x : ferrandLazardSource k) :
     ferrandLazardHom k x = x.1 := rfl
+
 /-- The Ferrand–Lazard homomorphism is injective. -/
 theorem ferrandLazardHom_injective (k : Type u) [CommRing k] :
     Function.Injective (ferrandLazardHom k) := Subtype.val_injective
+
 /-- The Ferrand–Lazard homomorphism is integral. -/
 theorem ferrandLazardHom_isIntegral (k : Type u) [CommRing k] :
     (ferrandLazardHom k).IsIntegral := by
@@ -619,6 +687,7 @@ theorem ferrandLazardHom_isIntegral (k : Type u) [CommRing k] :
     exact RingHom.isIntegralElem_map (ferrandLazardHom k)
   | add _ _ hf hg => rw [map_add]; exact hf.add _ hg
   | mul_X _ i hf => rw [map_mul]; exact hf.mul _ (hX i)
+
 /-- The Ferrand–Lazard homomorphism is an epimorphism via Lazard's three-step tensor zigzag. -/
 theorem ferrandLazardHom_isEpimorphism (k : Type u) [CommRing k] :
     (ferrandLazardHom k).IsEpimorphism := by
@@ -671,9 +740,11 @@ theorem ferrandLazardHom_isEpimorphism (k : Type u) [CommRing k] :
             congrArg₂ (· * ·) hf (hX i)
       _ = (Ideal.Quotient.mk _ f * ferrandLazardX i) ⊗ₜ[A] (1 : S) := by
             rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
+
 private def flAnc (s : ℕ → Fin 3) : ℕ → ℕ
   | 0 => 0
   | d + 1 => 3 * flAnc s d + (s d).val + 1
+
 private lemma flAnc_inj_depth (s : ℕ → Fin 3) {d₁ d₂ : ℕ} (h : flAnc s d₁ = flAnc s d₂) :
     d₁ = d₂ := by
   induction d₁ generalizing d₂ with
@@ -684,6 +755,7 @@ private lemma flAnc_inj_depth (s : ℕ → Fin 3) {d₁ d₂ : ℕ} (h : flAnc s
     | succ d₂ =>
       simp only [flAnc] at h; have := (s d₁).isLt; have := (s d₂).isLt
       exact congrArg Nat.succ (ih (by omega))
+
 private lemma exists_stream_for_node : ∀ i : ℕ, ∃ (s : ℕ → Fin 3) (d : ℕ), flAnc s d = i
   | 0 => ⟨fun _ ↦ 0, 0, rfl⟩
   | m + 1 => by
@@ -697,15 +769,19 @@ private lemma exists_stream_for_node : ∀ i : ℕ, ∃ (s : ℕ → Fin 3) (d :
         have hne : t ≠ d := by omega
         simp [flAnc, ih (by omega), s, hne]
     exact ⟨s, d + 1, by simp only [flAnc, hagree d le_rfl, hd, s, ↓reduceIte]; omega⟩
+
 private def flCover (e : ℕ →₀ ℕ) (s : ℕ → Fin 3) : ℕ :=
   e.sum fun i m ↦ @ite _ (∃ d, flAnc s d = i) (Classical.propDecidable _) m 0
+
 private lemma flCover_add (e₁ e₂ : ℕ →₀ ℕ) (s : ℕ → Fin 3) :
     flCover (e₁ + e₂) s = flCover e₁ s + flCover e₂ s :=
   Finsupp.sum_add_index' (fun _ ↦ by split_ifs <;> rfl) (fun _ _ _ ↦ by split_ifs <;> rfl)
+
 private lemma flCover_single (i m : ℕ) (s : ℕ → Fin 3) :
     flCover (Finsupp.single i m) s =
       @ite _ (∃ d, flAnc s d = i) (Classical.propDecidable _) m 0 :=
   Finsupp.sum_single_index (by split_ifs <;> rfl)
+
 private lemma flCover_split (n : ℕ) (s : ℕ → Fin 3) :
     flCover (Finsupp.single n 1) s =
       flCover (Finsupp.single (3 * n + 1) 1 + Finsupp.single (3 * n + 2) 1 +
@@ -728,12 +804,15 @@ private lemma flCover_split (n : ℕ) (s : ℕ → Fin 3) :
     simp only [hex, ↓reduceIte, uniq]; generalize s d = c; fin_cases c <;> decide
   · have hno (c : Fin 3) : ¬ ∃ d, flAnc s d = n ∧ s d = c := fun ⟨d, hd, _⟩ ↦ hn ⟨d, hd⟩
     simp [hn, hno]
+
 private def flIsExactCover (e : ℕ →₀ ℕ) : Prop := ∀ s : ℕ → Fin 3, flCover e s = 1
+
 private def flAvoid (e : ℕ →₀ ℕ) : ℕ → ℕ × Fin 3
   | 0 => (0, if e 1 = 0 then 0 else 2)
   | d + 1 =>
     let p := flAvoid e d; let a := 3 * p.1 + p.2.val + 1
     (a, if e (3 * a + 1) = 0 then 0 else 2)
+
 private lemma not_flIsExactCover_of_good (e : ℕ →₀ ℕ) (he0 : e 0 = 0)
     (he_le : ∀ a : ℕ, e (3 * a + 1) + e (3 * a + 3) ≤ e (3 * a + 2)) :
     ¬ flIsExactCover e := fun hexact ↦ by
@@ -764,10 +843,12 @@ private lemma not_flIsExactCover_of_good (e : ℕ →₀ ℕ) (he0 : e 0 = 0)
     · obtain ⟨d, rfl⟩ := hm; exact absurd (he_anc d) (Finsupp.mem_support_iff.mp hi)
     · rfl
   have h1 := hexact s; omega
+
 private def flSigmaPre (k : Type u) [CommRing k] : MvPolynomial ℕ k →ₗ[k] k :=
   (Finsupp.lsum k fun (e : ℕ →₀ ℕ) ↦
     @ite _ (flIsExactCover e) (Classical.propDecidable _) (LinearMap.id (R := k) (M := k)) 0) ∘ₗ
     (AddMonoidAlgebra.coeffLinearEquiv k).toLinearMap
+
 private lemma flSigmaPre_monomial (k : Type u) [CommRing k] (e : ℕ →₀ ℕ) (c : k) :
     flSigmaPre k (MvPolynomial.monomial e c) =
       @ite k (flIsExactCover e) (Classical.propDecidable _) c 0 := by
@@ -777,6 +858,7 @@ private lemma flSigmaPre_monomial (k : Type u) [CommRing k] (e : ℕ →₀ ℕ)
   simp only [MvPolynomial.monomial, AddMonoidAlgebra.lsingle_apply,
     AddMonoidAlgebra.coeffLinearEquiv_apply, AddMonoidAlgebra.coeff_single, Finsupp.lsum_single]
   by_cases hp : flIsExactCover e <;> simp [hp]
+
 private lemma flSigmaPre_vanishes_ideal (k : Type u) [CommRing k] :
     (ferrandLazardIdeal k).restrictScalars k ≤ LinearMap.ker (flSigmaPre k) := by
   have hmul : ∀ p ∈ ferrandLazardIdeal k, ∀ q : MvPolynomial ℕ k, flSigmaPre k (q * p) = 0 :=
@@ -815,11 +897,13 @@ private lemma flSigmaPre_vanishes_ideal (k : Type u) [CommRing k] :
       (fun _ ↦ by simp) (fun _ _ _ _ hx hy q ↦ by rw [mul_add, map_add, hx, hy, add_zero])
       (fun a _ _ hx q ↦ by rw [smul_eq_mul, ← mul_assoc]; exact hx (q * a)) hp
   exact fun p hp ↦ LinearMap.mem_ker.mpr (by simpa using hmul p hp 1)
+
 private def flGoodExp : AddSubmonoid (ℕ →₀ ℕ) where
   carrier := {e | e 0 = 0 ∧ ∀ a : ℕ, e (3 * a + 1) + e (3 * a + 3) ≤ e (3 * a + 2)}
   zero_mem' := ⟨rfl, fun _ ↦ by simp⟩
   add_mem' h₁ h₂ := ⟨by simp [h₁.1, h₂.1], fun a ↦ by
     have ha₁ := h₁.2 a; have ha₂ := h₂.2 a; simp only [Finsupp.add_apply]; omega⟩
+
 private lemma flGood_mem_of_pair (n i : ℕ) (hi : i = 3 * n + 1 ∨ i = 3 * n + 3) :
     Finsupp.single i 1 + Finsupp.single (3 * n + 2) 1 ∈ flGoodExp := by
   refine ⟨by simp only [Finsupp.add_apply]; rw [Finsupp.single_eq_of_ne (by omega),
@@ -833,6 +917,7 @@ private lemma flGood_mem_of_pair (n i : ℕ) (hi : i = 3 * n + 1 ∨ i = 3 * n +
   · rw [Finsupp.single_eq_of_ne (by omega), Finsupp.single_eq_of_ne (by omega),
       Finsupp.single_eq_of_ne (by omega), Finsupp.single_eq_of_ne (by omega),
       Finsupp.single_eq_of_ne (by omega), Finsupp.single_eq_of_ne (by omega)]; omega
+
 /-- Over any nontrivial commutative ring `k`, the root residue class `x̄_0` does not belong to
 `ferrandLazardSource k`. -/
 theorem ferrandLazardX_zero_notMem_source (k : Type u) [CommRing k] [Nontrivial k] :
@@ -885,6 +970,7 @@ theorem ferrandLazardX_zero_notMem_source (k : Type u) [CommRing k] [Nontrivial 
     simp [hexact0]
   have hsigma_eq : σ (ferrandLazardX 0) = flSigmaPre k p := by rw [← hp_eq]; rfl
   exact one_ne_zero (hsigma_x0.symm.trans (hsigma_eq.trans hsigma_p))
+
 /-- Over any nontrivial commutative ring `k`, `ferrandLazardHom k` is not surjective. -/
 theorem not_surjective_ferrandLazardHom (k : Type u) [CommRing k] [Nontrivial k] :
     ¬ Function.Surjective (ferrandLazardHom k) := fun hsurj ↦ by

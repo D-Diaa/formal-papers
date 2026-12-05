@@ -61,6 +61,7 @@ def withBotRel (I : L.SyntacticInterpretation L') : L.SyntacticInterpretation L'
   eqFormula := I.eqFormula
   funFormula := I.funFormula
   relFormula _ := ⊥
+
 /-- Definitional unfolding of `I.withBotRel`. -/
 lemma withBotRel_def (I : L.SyntacticInterpretation L') :
     I.withBotRel =
@@ -68,15 +69,19 @@ lemma withBotRel_def (I : L.SyntacticInterpretation L') :
         eqFormula := I.eqFormula
         funFormula := I.funFormula
         relFormula := fun _ ↦ ⊥ } := rfl
+
 /-- The domain formula of `I.withBotRel` coincides with `I.domFormula`. -/
 @[simp, grind =] lemma withBotRel_domFormula (I : L.SyntacticInterpretation L') :
     I.withBotRel.domFormula = I.domFormula := rfl
+
 /-- The equality formula of `I.withBotRel` coincides with `I.eqFormula`. -/
 @[simp, grind =] lemma withBotRel_eqFormula (I : L.SyntacticInterpretation L') :
     I.withBotRel.eqFormula = I.eqFormula := rfl
+
 /-- Each function-graph formula of `I.withBotRel` coincides with `I.funFormula f`. -/
 @[simp, grind =] lemma withBotRel_funFormula (I : L.SyntacticInterpretation L')
     {r : ℕ} (f : L'.Functions r) : I.withBotRel.funFormula f = I.funFormula f := rfl
+
 /-- Each relation formula of `I.withBotRel` is `⊥`. -/
 @[simp, grind =] lemma withBotRel_relFormula (I : L.SyntacticInterpretation L')
     {r : ℕ} (R : L'.Relations r) : I.withBotRel.relFormula R = ⊥ := rfl

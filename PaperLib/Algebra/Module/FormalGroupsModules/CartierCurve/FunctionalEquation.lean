@@ -29,8 +29,6 @@ homomorphisms, and isomorphisms to subrings.
 
 ## Main results
 
-- `PaperLib.FormalGroupHom.map_ofMap`, `PaperLib.FormalGroupIso.map_ofMap`: base change of
-  descended formal group homomorphisms and isomorphisms recovers the original morphism.
 - `PaperLib.SatisfiesFunctionalEquation.coeff_inv_subst_mem`,
   `PaperLib.SatisfiesFunctionalEquation.coeff_inv_smul_𝔾ₐ_mem`: series integrality for
   compositions `f⁻¹(h)` and formal group laws `f⁻¹ • 𝔾ₐ` satisfying Hazewinkel's functional

@@ -84,16 +84,22 @@ section DualCriterion
 
 /-- A rational number $q \in \mathbb{Q}$ is $p$-integral if $p \nmid q.\mathrm{den}$. -/
 @[expose] def IsPIntegral (p : ℕ) (q : ℚ) : Prop := ¬ (p ∣ q.den)
+
 theorem isPIntegral_def (p : ℕ) (q : ℚ) : IsPIntegral p q ↔ ¬ (p ∣ q.den) := Iff.rfl
+
 theorem isPIntegral_zero {p : ℕ} (hp : p.Prime) : IsPIntegral p 0 := by
   rw [isPIntegral_def, Rat.den_ofNat]; exact hp.not_dvd_one
+
 theorem isPIntegral_one {p : ℕ} (hp : p.Prime) : IsPIntegral p 1 := by
   rw [isPIntegral_def, Rat.den_ofNat]; exact hp.not_dvd_one
+
 theorem isPIntegral_neg {p : ℕ} {q : ℚ} (hq : IsPIntegral p q) : IsPIntegral p (-q) := by
   simpa [isPIntegral_def] using hq
+
 theorem isPIntegral_add {p : ℕ} (hp : p.Prime) {q₁ q₂ : ℚ}
     (h1 : IsPIntegral p q₁) (h2 : IsPIntegral p q₂) : IsPIntegral p (q₁ + q₂) := fun hd ↦
   (hp.dvd_mul.mp (dvd_trans hd (Rat.add_den_dvd q₁ q₂))).elim h1 h2
+
 theorem isPIntegral_mul {p : ℕ} (hp : p.Prime) {q₁ q₂ : ℚ}
     (h1 : IsPIntegral p q₁) (h2 : IsPIntegral p q₂) : IsPIntegral p (q₁ * q₂) := fun hd ↦
   (hp.dvd_mul.mp (dvd_trans hd (Rat.mul_den_dvd q₁ q₂))).elim h1 h2
@@ -137,7 +143,9 @@ noncomputable def atPrimeToRat : R₀ →+* ℚ :=
 
 theorem atPrimeToRat_algebraMap (z : ℤ) :
     atPrimeToRat R₀ p (algebraMap ℤ R₀ z) = (z : ℚ) := by simp [atPrimeToRat]
+
 theorem atPrimeToRat_intCast (z : ℤ) : atPrimeToRat R₀ p (z : R₀) = (z : ℚ) := by simp
+
 theorem atPrimeToRat_natCast (k : ℕ) : atPrimeToRat R₀ p (k : R₀) = (k : ℚ) := by simp
 
 theorem atPrimeToRat_injective : Function.Injective (atPrimeToRat R₀ p) := by

@@ -70,9 +70,11 @@ class IsMatrixLieGroup (G : Subgroup (GL ι 𝕂)) : Prop where
 /-- Unfolding characterization of `PaperLib.Matrix.IsMatrixLieGroup`. -/
 theorem isMatrixLieGroup_def (G : Subgroup (GL ι 𝕂)) :
     IsMatrixLieGroup G ↔ IsClosed (G : Set (GL ι 𝕂)) := ⟨fun h ↦ h.isClosed, fun h ↦ ⟨h⟩⟩
+
 /-- The general linear group `⊤ : Subgroup (GL ι 𝕂)` is a matrix Lie group. -/
 instance instIsMatrixLieGroupTop : IsMatrixLieGroup (⊤ : Subgroup (GL ι 𝕂)) :=
   ⟨by rw [Subgroup.coe_top]; exact isClosed_univ⟩
+
 /-- The intersection of two matrix Lie groups in `GL ι 𝕂` is a matrix Lie group. -/
 instance instIsMatrixLieGroupInf (G H : Subgroup (GL ι 𝕂))
     [IsMatrixLieGroup G] [IsMatrixLieGroup H] : IsMatrixLieGroup (G ⊓ H) :=
@@ -85,6 +87,7 @@ attribute [local instance] _root_.Matrix.linftyOpTopologicalSpace
 private lemma isEmbedding_units_val_gl_aux :
     Topology.IsEmbedding (Units.val : GL ι 𝕂 → _root_.Matrix ι ι 𝕂) :=
   (Units.isOpenEmbedding_val (R := _root_.Matrix ι ι 𝕂)).isEmbedding
+
 private lemma firstCountableTopology_gl_aux : FirstCountableTopology (GL ι 𝕂) :=
   isEmbedding_units_val_gl_aux.isInducing.firstCountableTopology
 end OperatorEmbedding
@@ -124,15 +127,18 @@ section ClassicalSubgroups
 @[expose] def specialLinearMatrixSubgroup (ι 𝕂 : Type*) [Fintype ι] [DecidableEq ι] [CommRing 𝕂] :
     Subgroup (GL ι 𝕂) :=
   (_root_.Matrix.SpecialLinearGroup.toGL : SpecialLinearGroup ι 𝕂 →* GL ι 𝕂).range
+
 /-- Unfolding definition of `PaperLib.Matrix.specialLinearMatrixSubgroup`. -/
 theorem specialLinearMatrixSubgroup_def (ι 𝕂 : Type*) [Fintype ι] [DecidableEq ι] [CommRing 𝕂] :
     specialLinearMatrixSubgroup ι 𝕂 =
       (_root_.Matrix.SpecialLinearGroup.toGL : SpecialLinearGroup ι 𝕂 →* GL ι 𝕂).range := rfl
+
 @[simp, grind =] theorem mem_specialLinearMatrixSubgroup_iff {ι 𝕂 : Type*} [Fintype ι]
     [DecidableEq ι] [CommRing 𝕂] {g : GL ι 𝕂} :
     g ∈ specialLinearMatrixSubgroup ι 𝕂 ↔ (g : _root_.Matrix ι ι 𝕂).det = 1 := by
   rw [specialLinearMatrixSubgroup_def, _root_.Matrix.SpecialLinearGroup.range_toGL_eq_ker_det,
     MonoidHom.mem_ker, Units.ext_iff, _root_.Matrix.GeneralLinearGroup.val_det_apply, Units.val_one]
+
 /-- The special linear group `SL(ι, 𝕂)` over `[RCLike 𝕂]` is a matrix Lie group. -/
 instance instIsMatrixLieGroupSpecialLinear (ι 𝕂 : Type*) [Fintype ι] [DecidableEq ι]
     [RCLike 𝕂] : IsMatrixLieGroup (specialLinearMatrixSubgroup ι 𝕂) := by
@@ -155,20 +161,24 @@ instance instIsMatrixLieGroupSpecialLinear (ι 𝕂 : Type*) [Fintype ι] [Decid
   inv_mem' {a} ha := by
     change (Units.val a⁻¹)ᵀ * Units.val a⁻¹ = 1
     rw [a.inv_eq_of_mul_eq_one_left ha, transpose_transpose, mul_eq_one_comm.mp ha]
+
 /-- Unfolding characterization of `PaperLib.Matrix.orthogonalMatrixSubgroup`. -/
 theorem orthogonalMatrixSubgroup_def (ι : Type*) [Fintype ι] [DecidableEq ι] :
     (orthogonalMatrixSubgroup ι : Set (GL ι ℝ)) =
       {g : GL ι ℝ | (g : _root_.Matrix ι ι ℝ)ᵀ * (g : _root_.Matrix ι ι ℝ) = 1} := rfl
+
 @[simp, grind =] theorem mem_orthogonalMatrixSubgroup_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     {g : GL ι ℝ} :
     g ∈ orthogonalMatrixSubgroup ι ↔
       (g : _root_.Matrix ι ι ℝ)ᵀ * (g : _root_.Matrix ι ι ℝ) = 1 := Iff.rfl
+
 private lemma orthogonalMatrixSubgroup_eq_unitarySubgroup (ι : Type*) [Fintype ι] [DecidableEq ι] :
     orthogonalMatrixSubgroup ι = unitarySubgroup (GL ι ℝ) := by
   ext g
   rw [mem_orthogonalMatrixSubgroup_iff, mem_unitarySubgroup_iff, TauCeti.mem_unitary_units_iff,
     Unitary.mem_iff, star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial]
   exact ⟨fun h ↦ ⟨h, mul_eq_one_comm.mp h⟩, fun h ↦ h.1⟩
+
 /-- The orthogonal group `O(ι)` is a matrix Lie group. -/
 instance instIsMatrixLieGroupOrthogonal (ι : Type*) [Fintype ι] [DecidableEq ι] :
     IsMatrixLieGroup (orthogonalMatrixSubgroup ι) :=
@@ -178,10 +188,12 @@ instance instIsMatrixLieGroupOrthogonal (ι : Type*) [Fintype ι] [DecidableEq �
 @[expose] def specialOrthogonalMatrixSubgroup (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Subgroup (GL ι ℝ) :=
   orthogonalMatrixSubgroup ι ⊓ specialLinearMatrixSubgroup ι ℝ
+
 /-- Unfolding definition of `PaperLib.Matrix.specialOrthogonalMatrixSubgroup`. -/
 theorem specialOrthogonalMatrixSubgroup_def (ι : Type*) [Fintype ι] [DecidableEq ι] :
     specialOrthogonalMatrixSubgroup ι =
       orthogonalMatrixSubgroup ι ⊓ specialLinearMatrixSubgroup ι ℝ := rfl
+
 @[simp, grind =] theorem mem_specialOrthogonalMatrixSubgroup_iff {ι : Type*} [Fintype ι]
     [DecidableEq ι] {g : GL ι ℝ} :
     g ∈ specialOrthogonalMatrixSubgroup ι ↔
@@ -189,6 +201,7 @@ theorem specialOrthogonalMatrixSubgroup_def (ι : Type*) [Fintype ι] [Decidable
         (g : _root_.Matrix ι ι ℝ).det = 1 := by
   rw [specialOrthogonalMatrixSubgroup_def, Subgroup.mem_inf, mem_orthogonalMatrixSubgroup_iff,
     mem_specialLinearMatrixSubgroup_iff]
+
 /-- The special orthogonal group `SO(ι)` is a matrix Lie group. -/
 instance instIsMatrixLieGroupSpecialOrthogonal (ι : Type*) [Fintype ι] [DecidableEq ι] :
     IsMatrixLieGroup (specialOrthogonalMatrixSubgroup ι) := by
@@ -208,20 +221,24 @@ instance instIsMatrixLieGroupSpecialOrthogonal (ι : Type*) [Fintype ι] [Decida
   inv_mem' {a} ha := by
     change star (Units.val a⁻¹) * Units.val a⁻¹ = 1
     rw [a.inv_eq_of_mul_eq_one_left ha, star_star, mul_eq_one_comm.mp ha]
+
 /-- Unfolding characterization of `PaperLib.Matrix.unitaryMatrixSubgroup`. -/
 theorem unitaryMatrixSubgroup_def (ι : Type*) [Fintype ι] [DecidableEq ι] :
     (unitaryMatrixSubgroup ι : Set (GL ι ℂ)) =
       {g : GL ι ℂ | star (g : _root_.Matrix ι ι ℂ) * (g : _root_.Matrix ι ι ℂ) = 1} := rfl
+
 @[simp, grind =] theorem mem_unitaryMatrixSubgroup_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     {g : GL ι ℂ} :
     g ∈ unitaryMatrixSubgroup ι ↔
       star (g : _root_.Matrix ι ι ℂ) * (g : _root_.Matrix ι ι ℂ) = 1 := Iff.rfl
+
 private lemma unitaryMatrixSubgroup_eq_unitarySubgroup (ι : Type*) [Fintype ι] [DecidableEq ι] :
     unitaryMatrixSubgroup ι = unitarySubgroup (GL ι ℂ) := by
   ext g
   rw [mem_unitaryMatrixSubgroup_iff, mem_unitarySubgroup_iff, TauCeti.mem_unitary_units_iff,
     Unitary.mem_iff]
   exact ⟨fun h ↦ ⟨h, mul_eq_one_comm.mp h⟩, fun h ↦ h.1⟩
+
 /-- The unitary group `U(ι)` is a matrix Lie group. -/
 instance instIsMatrixLieGroupUnitary (ι : Type*) [Fintype ι] [DecidableEq ι] :
     IsMatrixLieGroup (unitaryMatrixSubgroup ι) :=
@@ -231,10 +248,12 @@ instance instIsMatrixLieGroupUnitary (ι : Type*) [Fintype ι] [DecidableEq ι] 
 @[expose] def specialUnitaryMatrixSubgroup (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Subgroup (GL ι ℂ) :=
   unitaryMatrixSubgroup ι ⊓ specialLinearMatrixSubgroup ι ℂ
+
 /-- Unfolding definition of `PaperLib.Matrix.specialUnitaryMatrixSubgroup`. -/
 theorem specialUnitaryMatrixSubgroup_def (ι : Type*) [Fintype ι] [DecidableEq ι] :
     specialUnitaryMatrixSubgroup ι =
       unitaryMatrixSubgroup ι ⊓ specialLinearMatrixSubgroup ι ℂ := rfl
+
 @[simp, grind =] theorem mem_specialUnitaryMatrixSubgroup_iff {ι : Type*} [Fintype ι]
     [DecidableEq ι] {g : GL ι ℂ} :
     g ∈ specialUnitaryMatrixSubgroup ι ↔
@@ -242,6 +261,7 @@ theorem specialUnitaryMatrixSubgroup_def (ι : Type*) [Fintype ι] [DecidableEq 
         (g : _root_.Matrix ι ι ℂ).det = 1 := by
   rw [specialUnitaryMatrixSubgroup_def, Subgroup.mem_inf, mem_unitaryMatrixSubgroup_iff,
     mem_specialLinearMatrixSubgroup_iff]
+
 /-- The special unitary group `SU(ι)` is a matrix Lie group. -/
 instance instIsMatrixLieGroupSpecialUnitary (ι : Type*) [Fintype ι] [DecidableEq ι] :
     IsMatrixLieGroup (specialUnitaryMatrixSubgroup ι) := by
@@ -251,18 +271,22 @@ instance instIsMatrixLieGroupSpecialUnitary (ι : Type*) [Fintype ι] [Decidable
 theorem isCompact_orthogonalMatrixSubgroup (ι : Type*) [Fintype ι] [DecidableEq ι] :
     IsCompact (orthogonalMatrixSubgroup ι : Set (GL ι ℝ)) :=
   orthogonalMatrixSubgroup_eq_unitarySubgroup ι ▸ GeneralLinearGroup.isCompact_unitarySubgroup
+
 /-- Compactness of `SO(ι) ≤ GL ι ℝ`. -/
 theorem isCompact_specialOrthogonalMatrixSubgroup (ι : Type*) [Fintype ι] [DecidableEq ι] :
     IsCompact (specialOrthogonalMatrixSubgroup ι : Set (GL ι ℝ)) :=
   (isCompact_orthogonalMatrixSubgroup ι).of_isClosed_subset IsMatrixLieGroup.isClosed fun _ h ↦ h.1
+
 /-- Compactness of `U(ι) ≤ GL ι ℂ`. -/
 theorem isCompact_unitaryMatrixSubgroup (ι : Type*) [Fintype ι] [DecidableEq ι] :
     IsCompact (unitaryMatrixSubgroup ι : Set (GL ι ℂ)) :=
   unitaryMatrixSubgroup_eq_unitarySubgroup ι ▸ GeneralLinearGroup.isCompact_unitarySubgroup
+
 /-- Compactness of `SU(ι) ≤ GL ι ℂ`. -/
 theorem isCompact_specialUnitaryMatrixSubgroup (ι : Type*) [Fintype ι] [DecidableEq ι] :
     IsCompact (specialUnitaryMatrixSubgroup ι : Set (GL ι ℂ)) :=
   (isCompact_unitaryMatrixSubgroup ι).of_isClosed_subset IsMatrixLieGroup.isClosed fun _ h ↦ h.1
+
 /-- The indefinite orthogonal subgroup `O(η) ≤ GL ι ℝ` preserving `Matrix.diagonal η`. -/
 @[expose] def indefiniteOrthogonalSubgroup {ι : Type*} [Fintype ι] [DecidableEq ι] (η : ι → ℝ) :
     Subgroup (GL ι ℝ) where
@@ -291,16 +315,19 @@ theorem isCompact_specialUnitaryMatrixSubgroup (ι : Type*) [Fintype ι] [Decida
           simp only [_root_.Matrix.mul_assoc]
       _ = _root_.Matrix.diagonal η := by
           rw [h1, a.mul_inv, _root_.Matrix.one_mul, _root_.Matrix.mul_one]
+
 /-- Unfolding characterization of `PaperLib.Matrix.indefiniteOrthogonalSubgroup`. -/
 theorem indefiniteOrthogonalSubgroup_def {ι : Type*} [Fintype ι] [DecidableEq ι] (η : ι → ℝ) :
     (indefiniteOrthogonalSubgroup η : Set (GL ι ℝ)) =
       {g : GL ι ℝ | (g : _root_.Matrix ι ι ℝ).transpose * _root_.Matrix.diagonal η *
         (g : _root_.Matrix ι ι ℝ) = _root_.Matrix.diagonal η} := rfl
+
 @[simp, grind =] theorem mem_indefiniteOrthogonalSubgroup_iff {ι : Type*} [Fintype ι]
     [DecidableEq ι] {η : ι → ℝ} {g : GL ι ℝ} :
     g ∈ indefiniteOrthogonalSubgroup η ↔
       (g : _root_.Matrix ι ι ℝ).transpose * _root_.Matrix.diagonal η *
         (g : _root_.Matrix ι ι ℝ) = _root_.Matrix.diagonal η := Iff.rfl
+
 /-- Every indefinite orthogonal group `O(η)` is a matrix Lie group. -/
 instance instIsMatrixLieGroupIndefiniteOrthogonal {ι : Type*} [Fintype ι] [DecidableEq ι]
     (η : ι → ℝ) : IsMatrixLieGroup (indefiniteOrthogonalSubgroup η) :=
@@ -310,12 +337,15 @@ instance instIsMatrixLieGroupIndefiniteOrthogonal {ι : Type*} [Fintype ι] [Dec
 
 /-- The planar split indefinite orthogonal group `O(1, 1) ≤ GL (Fin 2) ℝ` (`η = ![1, -1]`). -/
 @[expose] def o11Subgroup : Subgroup (GL (Fin 2) ℝ) := indefiniteOrthogonalSubgroup ![1, -1]
+
 /-- Unfolding definition of `PaperLib.Matrix.o11Subgroup`. -/
 theorem o11Subgroup_def : o11Subgroup = indefiniteOrthogonalSubgroup ![1, -1] := rfl
+
 @[simp, grind =] theorem mem_o11Subgroup_iff {g : GL (Fin 2) ℝ} :
     g ∈ o11Subgroup ↔
       (g : _root_.Matrix (Fin 2) (Fin 2) ℝ).transpose * _root_.Matrix.diagonal ![1, -1] *
         (g : _root_.Matrix (Fin 2) (Fin 2) ℝ) = _root_.Matrix.diagonal ![1, -1] := Iff.rfl
+
 /-- `O(1, 1)` is a matrix Lie group. -/
 instance instIsMatrixLieGroupO11 : IsMatrixLieGroup o11Subgroup := by
   rw [o11Subgroup_def]; infer_instance
@@ -323,20 +353,25 @@ instance instIsMatrixLieGroupO11 : IsMatrixLieGroup o11Subgroup := by
 /-- The planar Lorentz boost matrix at rapidity `t : ℝ`. -/
 @[expose] noncomputable def lorentzBoostMatrix (t : ℝ) : _root_.Matrix (Fin 2) (Fin 2) ℝ :=
   _root_.Matrix.of fun i j ↦ if i = j then Real.cosh t else Real.sinh t
+
 /-- Unfolding definition of `PaperLib.Matrix.lorentzBoostMatrix`. -/
 theorem lorentzBoostMatrix_def (t : ℝ) :
     lorentzBoostMatrix t =
       _root_.Matrix.of fun i j ↦ if i = j then Real.cosh t else Real.sinh t := rfl
+
 @[simp, grind =] theorem lorentzBoostMatrix_apply (t : ℝ) (i j : Fin 2) :
     lorentzBoostMatrix t i j = if i = j then Real.cosh t else Real.sinh t := rfl
+
 @[simp] theorem lorentzBoostMatrix_zero : lorentzBoostMatrix 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- Addition law for planar Lorentz boost matrices. -/
 theorem lorentzBoostMatrix_add (s t : ℝ) :
     lorentzBoostMatrix (s + t) = lorentzBoostMatrix s * lorentzBoostMatrix t := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [_root_.Matrix.mul_apply, Fin.sum_univ_two, Real.cosh_add, Real.sinh_add] <;> ring
+
 @[simp] theorem det_lorentzBoostMatrix (t : ℝ) : (lorentzBoostMatrix t).det = 1 := by
   rw [_root_.Matrix.det_fin_two]
   simp only [lorentzBoostMatrix_apply, ↓reduceIte, Fin.isValue, one_ne_zero, zero_ne_one]
@@ -346,15 +381,20 @@ theorem lorentzBoostMatrix_add (s t : ℝ) :
 @[expose] noncomputable def lorentzBoostGL (t : ℝ) : GL (Fin 2) ℝ :=
   Units.mkOfMulEqOne (lorentzBoostMatrix t) (lorentzBoostMatrix (-t)) <| by
     rw [← lorentzBoostMatrix_add, add_neg_cancel, lorentzBoostMatrix_zero]
+
 @[simp, grind =] theorem coe_lorentzBoostGL (t : ℝ) :
     (lorentzBoostGL t : _root_.Matrix (Fin 2) (Fin 2) ℝ) = lorentzBoostMatrix t := rfl
+
 @[simp] theorem lorentzBoostGL_zero : lorentzBoostGL 0 = 1 := Units.ext lorentzBoostMatrix_zero
+
 @[simp] theorem lorentzBoostGL_neg (t : ℝ) : lorentzBoostGL (-t) = (lorentzBoostGL t)⁻¹ :=
   Units.ext rfl
+
 /-- Group homomorphism law for `PaperLib.Matrix.lorentzBoostGL`. -/
 theorem lorentzBoostGL_add (s t : ℝ) :
     lorentzBoostGL (s + t) = lorentzBoostGL s * lorentzBoostGL t :=
   Units.ext (lorentzBoostMatrix_add s t)
+
 /-- Continuity of `t ↦ lorentzBoostGL t`. -/
 @[fun_prop] theorem continuous_lorentzBoostGL : Continuous lorentzBoostGL := by
   refine Units.continuous_iff.mpr ⟨continuous_matrix fun i j ↦ ?_, continuous_matrix fun i j ↦ ?_⟩
@@ -369,11 +409,13 @@ theorem lorentzBoostGL_add (s t : ℝ) :
     { toFun := fun t : Multiplicative ℝ ↦ lorentzBoostGL (Multiplicative.toAdd t)
       map_one' := by simp
       map_mul' := fun s t ↦ lorentzBoostGL_add (Multiplicative.toAdd s) (Multiplicative.toAdd t) }
+
 /-- Unfolding characterization of `PaperLib.Matrix.lorentzBoostSubgroup`. -/
 theorem lorentzBoostSubgroup_def :
     (lorentzBoostSubgroup : Set (GL (Fin 2) ℝ)) = Set.range lorentzBoostGL := by
   ext g
   exact ⟨fun ⟨t, h⟩ ↦ ⟨Multiplicative.toAdd t, h⟩, fun ⟨t, h⟩ ↦ ⟨Multiplicative.ofAdd t, h⟩⟩
+
 @[grind =] theorem mem_lorentzBoostSubgroup_iff {g : GL (Fin 2) ℝ} :
     g ∈ lorentzBoostSubgroup ↔ ∃ t : ℝ, lorentzBoostGL t = g := by
   rw [← SetLike.mem_coe, lorentzBoostSubgroup_def, Set.mem_range]
@@ -434,6 +476,7 @@ instance instIsMatrixLieGroupLorentzBoost : IsMatrixLieGroup lorentzBoostSubgrou
 theorem isConnected_lorentzBoostSubgroup :
     IsConnected (lorentzBoostSubgroup : Set (GL (Fin 2) ℝ)) := by
   rw [lorentzBoostSubgroup_def]; exact isConnected_range continuous_lorentzBoostGL
+
 /-- Every planar Lorentz boost belongs to `O(1, 1) ⊓ SL(2, ℝ)`. -/
 theorem lorentzBoostSubgroup_le_o11Subgroup_inf_specialLinear :
     lorentzBoostSubgroup ≤ o11Subgroup ⊓ specialLinearMatrixSubgroup (Fin 2) ℝ := by
@@ -445,6 +488,7 @@ theorem lorentzBoostSubgroup_le_o11Subgroup_inf_specialLinear :
       simp [_root_.Matrix.mul_apply, Fin.sum_univ_two] <;>
       linarith [Real.cosh_sq_sub_sinh_sq t]
   · rw [mem_specialLinearMatrixSubgroup_iff, coe_lorentzBoostGL, det_lorentzBoostMatrix]
+
 /-- `-1 : GL (Fin 2) ℝ` belongs to `O(1, 1)` with determinant `1`, yet lies outside `Lor(1, 1)`. -/
 theorem neg_one_mem_o11Subgroup_and_not_mem_lorentzBoostSubgroup :
     (-1 : GL (Fin 2) ℝ) ∈ o11Subgroup ∧
@@ -452,6 +496,7 @@ theorem neg_one_mem_o11Subgroup_and_not_mem_lorentzBoostSubgroup :
       (-1 : GL (Fin 2) ℝ) ∉ lorentzBoostSubgroup := by
   refine ⟨by rw [mem_o11Subgroup_iff]; simp, by simp [_root_.Matrix.det_fin_two], ?_⟩
   rw [mem_lorentzBoostSubgroup_iff_entries]; simp
+
 /-- `Lor(1, 1)` is strictly contained in `O(1, 1) ⊓ SL(2, ℝ)`. -/
 theorem lorentzBoostSubgroup_lt_o11Subgroup_inf_specialLinear :
     lorentzBoostSubgroup < o11Subgroup ⊓ specialLinearMatrixSubgroup (Fin 2) ℝ := by
@@ -482,17 +527,20 @@ bottom row `(0, ..., 0, 1)`. -/
     · simpa [ha (Fin.last n), _root_.Matrix.one_apply, eq_comm] using hmul
     · intro k _ hk; simp [ha k, hk]
     · intro habs; exact (habs (Finset.mem_univ _)).elim
+
 /-- Unfolding characterization of `PaperLib.Matrix.affineMatrixSubgroup`. -/
 theorem affineMatrixSubgroup_def (n : ℕ) (𝕂 : Type*) [CommRing 𝕂] :
     (affineMatrixSubgroup n 𝕂 : Set (GL (Fin (n + 1)) 𝕂)) =
       {g : GL (Fin (n + 1)) 𝕂 | ∀ j : Fin (n + 1),
         (g : _root_.Matrix (Fin (n + 1)) (Fin (n + 1)) 𝕂) (Fin.last n) j =
           if j = Fin.last n then 1 else 0} := rfl
+
 @[grind =] theorem mem_affineMatrixSubgroup_iff {n : ℕ} {𝕂 : Type*} [CommRing 𝕂]
     {g : GL (Fin (n + 1)) 𝕂} :
     g ∈ affineMatrixSubgroup n 𝕂 ↔ ∀ j : Fin (n + 1),
       (g : _root_.Matrix (Fin (n + 1)) (Fin (n + 1)) 𝕂) (Fin.last n) j =
         if j = Fin.last n then 1 else 0 := Iff.rfl
+
 /-- The affine group `Aff_n(𝕂)` over `[RCLike 𝕂]` is a matrix Lie group. -/
 instance instIsMatrixLieGroupAffine (n : ℕ) (𝕂 : Type*) [RCLike 𝕂] :
     IsMatrixLieGroup (affineMatrixSubgroup n 𝕂) := by
@@ -514,21 +562,27 @@ variable {ι 𝕂 : Type*} [Fintype ι] [DecidableEq ι] [RCLike 𝕂]
 @[expose] noncomputable def expGL (X : _root_.Matrix ι ι 𝕂) : GL ι 𝕂 :=
   Units.mkOfMulEqOne (NormedSpace.exp X) (NormedSpace.exp (-X))
     (_root_.Matrix.exp_mul_exp_neg X)
+
 /-- Unfolding definition of `PaperLib.Matrix.expGL`. -/
 theorem expGL_def (X : _root_.Matrix ι ι 𝕂) :
     expGL X =
       Units.mkOfMulEqOne (NormedSpace.exp X) (NormedSpace.exp (-X))
         (_root_.Matrix.exp_mul_exp_neg X) :=
   rfl
+
 @[simp, grind =] theorem coe_expGL (X : _root_.Matrix ι ι 𝕂) :
     (expGL X : _root_.Matrix ι ι 𝕂) = NormedSpace.exp X := rfl
+
 @[simp, grind =] theorem expGL_zero :
     expGL (0 : _root_.Matrix ι ι 𝕂) = 1 := Units.ext NormedSpace.exp_zero
+
 @[simp, grind =] theorem expGL_neg (X : _root_.Matrix ι ι 𝕂) :
     expGL (-X) = (expGL X)⁻¹ := Units.ext rfl
+
 /-- Addition law for `PaperLib.Matrix.expGL` on commuting matrices. -/
 theorem expGL_add_of_commute {X Y : _root_.Matrix ι ι 𝕂} (h : Commute X Y) :
     expGL (X + Y) = expGL X * expGL Y := Units.ext (_root_.Matrix.exp_add_of_commute X Y h)
+
 @[simp, grind =] theorem expGL_add_smul (X : _root_.Matrix ι ι 𝕂) (s t : ℝ) :
     expGL ((s + t) • X) = expGL (s • X) * expGL (t • X) := by
   rw [add_smul]; exact expGL_add_of_commute (((Commute.refl X).smul_left s).smul_right t)
@@ -542,6 +596,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 private lemma continuous_expGL_aux : Continuous (expGL : _root_.Matrix ι ι 𝕂 → GL ι 𝕂) :=
   Units.continuous_iff.mpr ⟨NormedSpace.exp_continuous,
     NormedSpace.exp_continuous.comp continuous_neg⟩
+
 private lemma forall_expGL_smul_mem_iff_tauCeti (G : Subgroup (GL ι 𝕂)) [IsMatrixLieGroup G]
     (X : _root_.Matrix ι ι 𝕂) :
     (∀ t : ℝ, expGL (t • X) ∈ G) ↔
@@ -552,6 +607,7 @@ private lemma forall_expGL_smul_mem_iff_tauCeti (G : Subgroup (GL ι 𝕂)) [IsM
   refine forall_congr' fun t ↦ ?_
   rw [show expGL (t • X) = TauCeti.expUnit (t • X) from
     Units.ext (TauCeti.expUnit_coe (t • X)).symm]
+
 private lemma expGL_smul_add_mem_aux {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G]
     {X Y : _root_.Matrix ι ι 𝕂} (hX : ∀ t : ℝ, expGL (t • X) ∈ G)
     (hY : ∀ t : ℝ, expGL (t • Y) ∈ G) (t : ℝ) : expGL (t • (X + Y)) ∈ G := by
@@ -560,6 +616,7 @@ private lemma expGL_smul_add_mem_aux {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGro
   refine (forall_expGL_smul_mem_iff_tauCeti G (X + Y)).mpr ?_ t
   rw [map_add]
   exact (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, _root_.Matrix ι ι 𝕂)) G).add_mem hX' hY'
+
 private lemma expGL_smul_commutator_mem_aux {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G]
     {X Y : _root_.Matrix ι ι 𝕂} (hX : ∀ t : ℝ, expGL (t • X) ∈ G)
     (hY : ∀ t : ℝ, expGL (t • Y) ∈ G) (t : ℝ) : expGL (t • (X * Y - Y * X)) ∈ G := by
@@ -573,6 +630,7 @@ end TauCetiBridge
 /-- Continuity of `expGL : Matrix ι ι 𝕂 → GL ι 𝕂`. -/
 @[fun_prop] theorem continuous_expGL : Continuous (expGL : _root_.Matrix ι ι 𝕂 → GL ι 𝕂) :=
   continuous_expGL_aux
+
 /-- Additive closure of exponential lines in a matrix Lie group `G`. -/
 theorem expGL_smul_add_mem {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G]
     {X Y : _root_.Matrix ι ι 𝕂} (hX : ∀ t : ℝ, expGL (t • X) ∈ G)
@@ -587,14 +645,17 @@ theorem expGL_smul_add_mem {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G]
   zero_mem' t := by simp
   smul_mem' c {X} hX t := by rw [smul_smul]; exact hX (t * c)
   add_mem' hX hY := expGL_smul_add_mem hX hY
+
 @[grind =] theorem mem_matrixLieSubmodule_iff {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G]
     {X : _root_.Matrix ι ι 𝕂} :
     X ∈ matrixLieSubmodule G ↔ ∀ t : ℝ, expGL (t • X) ∈ G := Iff.rfl
+
 /-- Closure of `PaperLib.Matrix.matrixLieSubmodule G` under `[X, Y] = X * Y - Y * X`. -/
 theorem commutator_mem_matrixLieSubmodule {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G]
     {X Y : _root_.Matrix ι ι 𝕂} (hX : X ∈ matrixLieSubmodule G)
     (hY : Y ∈ matrixLieSubmodule G) :
     X * Y - Y * X ∈ matrixLieSubmodule G := expGL_smul_commutator_mem_aux hX hY
+
 /-- `PaperLib.Matrix.matrixLieSubmodule G` is a closed subset of `Matrix ι ι 𝕂`. -/
 theorem isClosed_matrixLieSubmodule (G : Subgroup (GL ι 𝕂)) [IsMatrixLieGroup G] :
     IsClosed (matrixLieSubmodule G : Set (_root_.Matrix ι ι 𝕂)) := by
@@ -608,15 +669,19 @@ theorem isClosed_matrixLieSubmodule (G : Subgroup (GL ι 𝕂)) [IsMatrixLieGrou
 @[expose] noncomputable def matrixTangentSpace (G : Subgroup (GL ι 𝕂)) [IsMatrixLieGroup G]
     (B : GL ι 𝕂) : Submodule ℝ (_root_.Matrix ι ι 𝕂) :=
   (matrixLieSubmodule G).comap (LinearMap.mulLeft ℝ (Units.val B⁻¹))
+
 /-- Unfolding definition of `PaperLib.Matrix.matrixTangentSpace`. -/
 theorem matrixTangentSpace_def (G : Subgroup (GL ι 𝕂)) [IsMatrixLieGroup G] (B : GL ι 𝕂) :
     matrixTangentSpace G B =
       (matrixLieSubmodule G).comap (LinearMap.mulLeft ℝ (Units.val B⁻¹)) := rfl
+
 @[simp, grind =] theorem mem_matrixTangentSpace_iff {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G]
     {B : GL ι 𝕂} {V : _root_.Matrix ι ι 𝕂} :
     V ∈ matrixTangentSpace G B ↔ Units.val B⁻¹ * V ∈ matrixLieSubmodule G := Iff.rfl
+
 @[simp] theorem matrixTangentSpace_one (G : Subgroup (GL ι 𝕂)) [IsMatrixLieGroup G] :
     matrixTangentSpace G 1 = matrixLieSubmodule G := by ext V; simp [mem_matrixTangentSpace_iff]
+
 /-- `V ∈ matrixTangentSpace G B` if and only if `V = B * X` for some `X ∈ matrixLieSubmodule G`. -/
 theorem mem_matrixTangentSpace_iff_exists {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G]
     {B : GL ι 𝕂} {V : _root_.Matrix ι ι 𝕂} :
@@ -631,6 +696,7 @@ theorem mem_matrixTangentSpace_iff_exists {G : Subgroup (GL ι 𝕂)} [IsMatrixL
 /-- The **matrix tangent bundle** $T(G) = \bigsqcup_{B \in G} T_B G$ of a matrix Lie group `G`. -/
 @[expose] def MatrixTangentBundle (G : Subgroup (GL ι 𝕂)) [IsMatrixLieGroup G] : Type _ :=
   Σ B : G, matrixTangentSpace G B.1
+
 /-- Canonical left-trivialization equivalence $T(G) \simeq G \times \mathfrak{g}$. -/
 @[expose] noncomputable def matrixTangentBundleEquiv (G : Subgroup (GL ι 𝕂)) [IsMatrixLieGroup G] :
     MatrixTangentBundle G ≃ G × matrixLieSubmodule G where
@@ -642,10 +708,12 @@ theorem mem_matrixTangentSpace_iff_exists {G : Subgroup (GL ι 𝕂)} [IsMatrixL
     (by dsimp only; rw [← _root_.Matrix.mul_assoc, B.1.mul_inv, _root_.Matrix.one_mul])))
   right_inv := fun ⟨B, ⟨_, _⟩⟩ ↦ Prod.ext rfl (Subtype.ext
     (by dsimp only; rw [← _root_.Matrix.mul_assoc, B.1.inv_mul, _root_.Matrix.one_mul]))
+
 @[simp, grind =] theorem matrixTangentBundleEquiv_apply (G : Subgroup (GL ι 𝕂))
     [IsMatrixLieGroup G] (B : G) (V : matrixTangentSpace G B.1) :
     matrixTangentBundleEquiv G ⟨B, V⟩ =
       (B, ⟨Units.val B.1⁻¹ * V.1, mem_matrixTangentSpace_iff.mp V.2⟩) := rfl
+
 @[simp, grind =] theorem matrixTangentBundleEquiv_symm_apply (G : Subgroup (GL ι 𝕂))
     [IsMatrixLieGroup G] (B : G) (X : matrixLieSubmodule G) :
     (matrixTangentBundleEquiv G).symm (B, X) =
@@ -669,6 +737,7 @@ variable {ι 𝕂 : Type*} [Fintype ι] [DecidableEq ι] [RCLike 𝕂]
   map_mul' s t := Subtype.ext (by simp [toAdd_mul, expGL_add_smul])
   continuous_toFun :=
     (continuous_expGL.comp (continuous_toAdd.smul continuous_const)).subtype_mk _
+
 @[simp, grind =] theorem matrixOneParameterSubgroup_apply (G : Subgroup (GL ι 𝕂))
     [IsMatrixLieGroup G] (X : matrixLieSubmodule G) (t : ℝ) :
     matrixOneParameterSubgroup G X (Multiplicative.ofAdd t) =
@@ -686,6 +755,7 @@ private lemma matrixOneParameterSubgroup_injective_aux (G : Subgroup (GL ι 𝕂
   exact TauCeti.eq_of_forall_exp_smul_eq fun t ↦
     congrArg (fun γ : Multiplicative ℝ →ₜ* G ↦
       ((γ (Multiplicative.ofAdd t)).1 : _root_.Matrix ι ι 𝕂)) hXY
+
 private lemma matrixOneParameterSubgroup_surjective_aux (G : Subgroup (GL ι 𝕂))
     [IsMatrixLieGroup G] : Function.Surjective (matrixOneParameterSubgroup G) := by
   intro γ
@@ -702,12 +772,15 @@ private lemma matrixOneParameterSubgroup_surjective_aux (G : Subgroup (GL ι �
     mem_matrixLieSubmodule_iff.mpr fun t ↦ hγt t ▸ (γ (Multiplicative.ofAdd t)).2
   refine ⟨⟨X, hX⟩, ContinuousMonoidHom.ext fun t ↦ ?_⟩
   rw [← ofAdd_toAdd t]; exact Subtype.ext (hγt (Multiplicative.toAdd t)).symm
+
 private lemma contDiff_exp_smul_aux (Y : _root_.Matrix ι ι 𝕂) :
     ContDiff ℝ ∞ (fun t : ℝ ↦ NormedSpace.exp (t • Y)) :=
   (TauCeti.contDiff_exp_smul Y).of_le (by simp)
+
 private lemma hasDerivAt_exp_smul_zero_aux (Y : _root_.Matrix ι ι 𝕂) :
     HasDerivAt (fun t : ℝ ↦ NormedSpace.exp (t • Y)) Y 0 := by
   simpa using hasDerivAt_exp_smul_const Y (0 : ℝ)
+
 private lemma mem_matrixLieSubmodule_iff_exists_hasDerivAt_aux {G : Subgroup (GL ι 𝕂)}
     [IsMatrixLieGroup G] {X : _root_.Matrix ι ι 𝕂} :
     X ∈ matrixLieSubmodule G ↔
@@ -764,10 +837,12 @@ private lemma mem_matrixLieSubmodule_iff_exists_hasDerivAt_aux {G : Subgroup (GL
         lieExp_eq_expUnit, LinearEquiv.apply_symm_apply]
       exact Units.ext ((TauCeti.expUnit_coe _).trans (hm.trans hgmval.symm))
     exact hexp_eq ▸ hgmG
+
 private lemma exp_neg_mul_exp_op (M : _root_.Matrix ι ι 𝕂) :
     NormedSpace.exp (-M) * NormedSpace.exp M = 1 := by
   rw [← NormedSpace.exp_add_of_commute ((Commute.refl M).neg_left), neg_add_cancel,
     NormedSpace.exp_zero]
+
 private lemma autonomous_matrix_ode_iff_aux (A₀ X : _root_.Matrix ι ι 𝕂)
     (A : ℝ → _root_.Matrix ι ι 𝕂) :
     ((∀ t : ℝ, HasDerivAt A (A t * X) t) ∧ A 0 = A₀) ↔
@@ -790,6 +865,7 @@ private lemma autonomous_matrix_ode_iff_aux (A₀ X : _root_.Matrix ι ι 𝕂)
     refine ⟨fun t ↦ ?_, by simp [h 0]⟩
     rw [show A = fun s ↦ A₀ * NormedSpace.exp (s • X) from funext h]
     dsimp only; rw [_root_.Matrix.mul_assoc]; exact (hasDerivAt_exp_smul_const X t).const_mul A₀
+
 private lemma hasDerivAt_mul_exp_intervalIntegral_of_commute_aux (A₀ : _root_.Matrix ι ι 𝕂)
     {X : ℝ → _root_.Matrix ι ι 𝕂} (hX : Continuous X)
     (hcomm : ∀ t : ℝ, Commute (∫ τ in (0 : ℝ)..t, X τ) (X t)) :
@@ -814,6 +890,7 @@ private lemma hasDerivAt_mul_exp_intervalIntegral_of_commute_aux (A₀ : _root_.
         ← _root_.Matrix.mul_assoc, exp_neg_mul_exp_op, _root_.Matrix.one_mul]
     exact (intervalIntegral.integral_congr hcongr).trans (by simp)
   rw [hdexp] at hexp; simpa only [Ω, _root_.Matrix.mul_assoc] using hexp.const_mul A₀
+
 private lemma mem_orthogonal_lie_aux (Y : _root_.Matrix ι ι ℝ) :
     (∀ t : ℝ, NormedSpace.exp (t • Y) ∈ _root_.Matrix.orthogonalGroup ι ℝ) ↔ Yᵀ + Y = 0 :=
   (_root_.Matrix.forall_exp_smul_mem_orthogonalGroup_iff_mem_so Y).trans
@@ -823,16 +900,19 @@ end PrivateOperatorAux
 /-- Distinct elements of `matrixLieSubmodule G` generate distinct one-parameter subgroups. -/
 theorem matrixOneParameterSubgroup_injective (G : Subgroup (GL ι 𝕂)) [IsMatrixLieGroup G] :
     Function.Injective (matrixOneParameterSubgroup G) := matrixOneParameterSubgroup_injective_aux G
+
 /-- Every continuous one-parameter subgroup of `G` is generated by `matrixLieSubmodule G`. -/
 theorem matrixOneParameterSubgroup_surjective (G : Subgroup (GL ι 𝕂)) [IsMatrixLieGroup G] :
     Function.Surjective (matrixOneParameterSubgroup G) :=
   matrixOneParameterSubgroup_surjective_aux G
+
 /-- **Bijection between the real Lie algebra and continuous one-parameter subgroups.** -/
 @[expose] noncomputable def matrixOneParameterSubgroupEquiv (G : Subgroup (GL ι 𝕂))
     [IsMatrixLieGroup G] :
     matrixLieSubmodule G ≃ (Multiplicative ℝ →ₜ* G) :=
   Equiv.ofBijective (matrixOneParameterSubgroup G)
     ⟨matrixOneParameterSubgroup_injective G, matrixOneParameterSubgroup_surjective G⟩
+
 @[simp, grind =] theorem matrixOneParameterSubgroupEquiv_apply (G : Subgroup (GL ι 𝕂))
     [IsMatrixLieGroup G] (X : matrixLieSubmodule G) :
     matrixOneParameterSubgroupEquiv G X = matrixOneParameterSubgroup G X :=
@@ -859,11 +939,13 @@ theorem mem_matrixLieSubmodule_iff_exists_hasDerivAt {G : Subgroup (GL ι 𝕂)}
       ∃ γ : ℝ → _root_.Matrix ι ι 𝕂, Differentiable ℝ γ ∧
         (∀ t : ℝ, ∃ g ∈ G, (g : _root_.Matrix ι ι 𝕂) = γ t) ∧ γ 0 = 1 ∧ HasDerivAt γ X 0 :=
   mem_matrixLieSubmodule_iff_exists_hasDerivAt_aux
+
 /-- **Automatic smoothness of continuous one-parameter subgroups.** -/
 theorem contDiff_coe_oneParameterSubgroup {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G]
     (γ : Multiplicative ℝ →ₜ* G) :
     ContDiff ℝ ∞ (fun t : ℝ ↦ ((γ (Multiplicative.ofAdd t)).1 : _root_.Matrix ι ι 𝕂)) := by
   rw [coe_oneParameterSubgroup_eq_exp γ]; exact contDiff_exp_smul_aux _
+
 /-- The initial velocity at `0` of `γ : Multiplicative ℝ →ₜ* G` recovers its generator. -/
 theorem hasDerivAt_coe_oneParameterSubgroup_zero {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G]
     (γ : Multiplicative ℝ →ₜ* G) :
@@ -871,10 +953,12 @@ theorem hasDerivAt_coe_oneParameterSubgroup_zero {G : Subgroup (GL ι 𝕂)} [Is
       (((matrixOneParameterSubgroupEquiv G).symm γ : matrixLieSubmodule G) :
         _root_.Matrix ι ι 𝕂) 0 := by
   rw [coe_oneParameterSubgroup_eq_exp γ]; exact hasDerivAt_exp_smul_zero_aux _
+
 /-- **Existence and uniqueness for autonomous linear matrix ODEs.** -/
 theorem autonomous_matrix_ode_iff (A₀ X : _root_.Matrix ι ι 𝕂) (A : ℝ → _root_.Matrix ι ι 𝕂) :
     ((∀ t : ℝ, HasDerivAt A (A t * X) t) ∧ A 0 = A₀) ↔
       ∀ t : ℝ, A t = A₀ * NormedSpace.exp (t • X) := autonomous_matrix_ode_iff_aux A₀ X A
+
 /-- **Non-autonomous commuting matrix ODE.** -/
 theorem hasDerivAt_mul_exp_intervalIntegral_of_commute (A₀ : _root_.Matrix ι ι 𝕂)
     {X : ℝ → _root_.Matrix ι ι 𝕂} (hX : Continuous X)
@@ -894,22 +978,26 @@ section AlgebraicODEAndWitnesses
     [RCLike 𝕂] (A₀ X : _root_.Matrix ι ι 𝕂) (t : ℝ) :
     IsUnit (A₀ * NormedSpace.exp (t • X)) ↔ IsUnit A₀ :=
   (_root_.Matrix.isUnit_exp (t • X)).mul_right_iff
+
 /-- **Jacobi determinant formula along matrix exponential trajectories.** -/
 theorem det_mul_exp_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A₀ X : _root_.Matrix ι ι ℝ) (t : ℝ) :
     (A₀ * NormedSpace.exp (t • X)).det = A₀.det * Real.exp (t * X.trace) := by
   rw [_root_.Matrix.det_mul, _root_.Matrix.det_exp, _root_.Matrix.trace_smul, smul_eq_mul,
     Real.exp_eq_exp_ℝ]
+
 @[grind =] theorem det_mul_exp_smul_pos_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A₀ X : _root_.Matrix ι ι ℝ) (t : ℝ) :
     0 < (A₀ * NormedSpace.exp (t • X)).det ↔ 0 < A₀.det := by
   rw [det_mul_exp_smul, mul_pos_iff_of_pos_right (Real.exp_pos _)]
+
 @[grind =] theorem det_mul_exp_smul_neg_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A₀ X : _root_.Matrix ι ι ℝ) (t : ℝ) :
     (A₀ * NormedSpace.exp (t • X)).det < 0 ↔ A₀.det < 0 := by
   rw [det_mul_exp_smul]
   exact ⟨fun h ↦ neg_of_mul_neg_left h (Real.exp_pos _).le,
     fun h ↦ mul_neg_of_neg_of_pos h (Real.exp_pos _)⟩
+
 /-- **Connected-component invariance in a matrix Lie group.** -/
 theorem mul_expGL_smul_mem_connectedComponent {ι 𝕂 : Type*} [Fintype ι] [DecidableEq ι]
     [RCLike 𝕂] {G : Subgroup (GL ι 𝕂)} [IsMatrixLieGroup G] (B : G) {X : _root_.Matrix ι ι 𝕂}
@@ -922,6 +1010,7 @@ theorem mul_expGL_smul_mem_connectedComponent {ι 𝕂 : Type*} [Fintype ι] [De
     (continuous_const.mul (continuous_expGL.comp (continuous_id.smul continuous_const))).subtype_mk
       _
   exact (isPreconnected_range hc).subset_connectedComponent ⟨0, Subtype.ext (by simp [c])⟩ ⟨t, rfl⟩
+
 /-- The real Lie algebra of `specialLinearMatrixSubgroup ι 𝕂` consists of trace-zero matrices. -/
 @[grind =] theorem mem_matrixLieSubmodule_specialLinear_iff {ι 𝕂 : Type*} [Fintype ι]
     [DecidableEq ι] [RCLike 𝕂] {X : _root_.Matrix ι ι 𝕂} :
@@ -929,6 +1018,7 @@ theorem mul_expGL_smul_mem_connectedComponent {ι 𝕂 : Type*} [Fintype ι] [De
   rw [mem_matrixLieSubmodule_iff]
   simp only [mem_specialLinearMatrixSubgroup_iff, coe_expGL,
     _root_.Matrix.forall_det_exp_smul_eq_one_iff_mem_sl, LieAlgebra.SpecialLinear.mem_sl_iff]
+
 /-- The real Lie algebra of `orthogonalMatrixSubgroup ι` consists of skew-symmetric matrices. -/
 @[grind =] theorem mem_matrixLieSubmodule_orthogonal_iff {ι : Type*} [Fintype ι]
     [DecidableEq ι] {X : _root_.Matrix ι ι ℝ} :
@@ -938,6 +1028,7 @@ theorem mul_expGL_smul_mem_connectedComponent {ι 𝕂 : Type*} [Fintype ι] [De
   exact mem_matrixLieSubmodule_iff.trans
     ((forall_congr' fun _ ↦ mem_orthogonalMatrixSubgroup_iff.trans (horth _)).trans
       (mem_orthogonal_lie_aux X))
+
 /-- **Trace lower bound on $\exp(\mathfrak{sl}_2(\mathbb{R}))$.** Every `2 × 2` real matrix `X` of
 trace zero satisfies `-2 ≤ (NormedSpace.exp X).trace`. -/
 theorem trace_exp_ge_neg_two_of_trace_eq_zero_fin_two (X : _root_.Matrix (Fin 2) (Fin 2) ℝ)
@@ -950,6 +1041,7 @@ theorem trace_exp_ge_neg_two_of_trace_eq_zero_fin_two (X : _root_.Matrix (Fin 2)
   rw [hsq, _root_.Matrix.trace_fin_two, _root_.Matrix.mul_apply, _root_.Matrix.mul_apply,
     Fin.sum_univ_two, Fin.sum_univ_two]
   nlinarith [sq_nonneg (M 0 0 + M 1 1)]
+
 /-- **Non-surjectivity of $\exp \colon \mathfrak{sl}_2(\mathbb{R}) \to \mathrm{SL}_2(\mathbb{R})$.**
 The diagonal matrix `diag(-2, -1/2)` lies in `SL(2, ℝ)` with trace `-5/2 < -2`. -/
 theorem exists_mem_specialLinear_not_mem_range_expGL :

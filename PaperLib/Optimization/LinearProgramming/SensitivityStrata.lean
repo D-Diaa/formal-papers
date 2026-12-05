@@ -82,12 +82,15 @@ lemma augConstraintsRhs_def {m n K : ℕ} (b : Fin m → ℝ) (cuts : Fin K → 
 @[simp] lemma augConstraintsMatrix_castAdd {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (cuts : Fin K → (Fin n → ℝ) × ℝ) (i : Fin m) :
     augConstraintsMatrix A cuts (Fin.castAdd K i) = A i := by simp [augConstraintsMatrix_def]
+
 @[simp] lemma augConstraintsMatrix_natAdd {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (cuts : Fin K → (Fin n → ℝ) × ℝ) (j : Fin K) :
     augConstraintsMatrix A cuts (Fin.natAdd m j) = (cuts j).1 := by simp [augConstraintsMatrix_def]
+
 @[simp] lemma augConstraintsRhs_castAdd {m n K : ℕ} (b : Fin m → ℝ)
     (cuts : Fin K → (Fin n → ℝ) × ℝ) (i : Fin m) :
     augConstraintsRhs b cuts (Fin.castAdd K i) = b i := by simp [augConstraintsRhs_def]
+
 @[simp] lemma augConstraintsRhs_natAdd {m n K : ℕ} (b : Fin m → ℝ)
     (cuts : Fin K → (Fin n → ℝ) × ℝ) (j : Fin K) :
     augConstraintsRhs b cuts (Fin.natAdd m j) = (cuts j).2 := by simp [augConstraintsRhs_def]
@@ -678,14 +681,19 @@ def LPSensIdx.isLowDeg {m n K : ℕ} : LPSensIdx m n K → Bool
 
 @[simp] lemma LPSensIdx.isLowDeg_cutSep {m n K : ℕ} (j : Fin K) :
     (LPSensIdx.cutSep (m := m) (n := n) j).isLowDeg = true := rfl
+
 @[simp] lemma LPSensIdx.isLowDeg_augDet {m n K : ℕ} (cand : LPCand m n K) :
     (LPSensIdx.augDet cand).isLowDeg = true := rfl
+
 @[simp] lemma LPSensIdx.isLowDeg_edgeFeas {m n K : ℕ} (cand : LPCand m n K) (i : Fin m)
     (hi : i ∉ cand.rowSet) : (LPSensIdx.edgeFeas cand i hi).isLowDeg = true := rfl
+
 @[simp] lemma LPSensIdx.isLowDeg_cutFeas {m n K : ℕ} (cand : LPCand m n K) (j' : Fin K)
     (hj' : j' ∉ cand.cutSet) : (LPSensIdx.cutFeas cand j' hj').isLowDeg = true := rfl
+
 @[simp] lemma LPSensIdx.isLowDeg_objDiff {m n K : ℕ} (cand₁ cand₂ : LPCand m n K) :
     (LPSensIdx.objDiff cand₁ cand₂).isLowDeg = false := rfl
+
 @[simp] lemma LPSensIdx.isLowDeg_coordDiff {m n K : ℕ} (cand₁ cand₂ : LPCand m n K) (r : Fin n) :
     (LPSensIdx.coordDiff cand₁ cand₂ r).isLowDeg = false := rfl
 
@@ -732,21 +740,26 @@ noncomputable def lpSensitivityPolys {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ
 @[simp] lemma lpSensitivityPolys_cutSep {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (c : Fin n → ℝ) (j : Fin K) : lpSensitivityPolys A b c K (.cutSep j) =
       cutSepPoly (polytopeLexOpt (A.halfspacePolyhedron b) c) j := rfl
+
 @[simp] lemma lpSensitivityPolys_augDet {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (c : Fin n → ℝ) (cand : LPCand m n K) : lpSensitivityPolys A b c K (.augDet cand) =
       augDetPoly cand.hk_le_n A cand.rowEmb cand.cutEmb := rfl
+
 @[simp] lemma lpSensitivityPolys_edgeFeas {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ) (cand : LPCand m n K) (i : Fin m) (hi : i ∉ cand.rowSet) :
     lpSensitivityPolys A b c K (.edgeFeas cand i hi) =
       edgeFeasPoly cand.hk_le_n A b cand.rowEmb cand.cutEmb i := rfl
+
 @[simp] lemma lpSensitivityPolys_cutFeas {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ) (cand : LPCand m n K) (j' : Fin K)
     (hj' : j' ∉ cand.cutSet) : lpSensitivityPolys A b c K (.cutFeas cand j' hj') =
       cutFeasPoly cand.hk_le_n A b cand.rowEmb cand.cutEmb j' := rfl
+
 @[simp] lemma lpSensitivityPolys_objDiff {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ) (cand₁ cand₂ : LPCand m n K) :
     lpSensitivityPolys A b c K (.objDiff cand₁ cand₂) = objDiffPoly cand₁.hk_le_n cand₂.hk_le_n
       A b c cand₁.rowEmb cand₁.cutEmb cand₂.rowEmb cand₂.cutEmb := rfl
+
 @[simp] lemma lpSensitivityPolys_coordDiff {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ) (cand₁ cand₂ : LPCand m n K) (r : Fin n) :
     lpSensitivityPolys A b c K (.coordDiff cand₁ cand₂ r) = coordDiffPoly cand₁.hk_le_n
@@ -755,25 +768,30 @@ noncomputable def lpSensitivityPolys {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ
 theorem totalDegree_lpSensitivityPolys_cutSep_le {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ) (j : Fin K) :
     (lpSensitivityPolys A b c K (.cutSep j)).totalDegree ≤ 1 := totalDegree_cutSepPoly_le _ j
+
 theorem totalDegree_lpSensitivityPolys_augDet_le {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ) (cand : LPCand m n K) :
     (lpSensitivityPolys A b c K (.augDet cand)).totalDegree ≤ cand.k.1 :=
   totalDegree_augDetPoly_le cand.hk_le_n A cand.rowEmb cand.cutEmb
+
 theorem totalDegree_lpSensitivityPolys_edgeFeas_le {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ) (cand : LPCand m n K) (i : Fin m) (hi : i ∉ cand.rowSet) :
     (lpSensitivityPolys A b c K (.edgeFeas cand i hi)).totalDegree ≤ cand.k.1 :=
   totalDegree_edgeFeasPoly_le cand.hk_le_n A b cand.rowEmb cand.cutEmb i
+
 theorem totalDegree_lpSensitivityPolys_cutFeas_le {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ) (cand : LPCand m n K) (j' : Fin K)
     (hj' : j' ∉ cand.cutSet) :
     (lpSensitivityPolys A b c K (.cutFeas cand j' hj')).totalDegree ≤ K :=
   totalDegree_cutFeasPoly_le_of_notMem cand.hk_le_n A b cand.rowEmb cand.cutEmb (by
     rwa [LPCand.cutEmb, Finset.range_orderEmbOfFin, Finset.mem_coe])
+
 theorem totalDegree_lpSensitivityPolys_objDiff_le {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ) (cand₁ cand₂ : LPCand m n K) :
     (lpSensitivityPolys A b c K (.objDiff cand₁ cand₂)).totalDegree ≤ cand₁.k.1 + cand₂.k.1 :=
   totalDegree_objDiffPoly_le cand₁.hk_le_n cand₂.hk_le_n A b c
     cand₁.rowEmb cand₁.cutEmb cand₂.rowEmb cand₂.cutEmb
+
 theorem totalDegree_lpSensitivityPolys_coordDiff_le {m n K : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ) (cand₁ cand₂ : LPCand m n K) (r : Fin n) :
     (lpSensitivityPolys A b c K (.coordDiff cand₁ cand₂ r)).totalDegree ≤ cand₁.k.1 + cand₂.k.1 :=

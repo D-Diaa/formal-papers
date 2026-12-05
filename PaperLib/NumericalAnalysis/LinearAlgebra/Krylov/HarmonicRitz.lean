@@ -68,27 +68,33 @@ private lemma injective_toEuclideanLin {A : Matrix I I 𝕜} (hA : IsUnit A) :
 /-- The $k$-th GMRES residual $b - A x_k$ for $A x = b$ with initial guess $x_0$. -/
 noncomputable def gmresResidual (A : Matrix I I 𝕜) (b x₀ : EuclideanSpace 𝕜 I) (k : ℕ) :
     EuclideanSpace 𝕜 I := b - A.toEuclideanLin (A.gmresIterate b x₀ k)
+
 /-- Definitional expansion of `Matrix.gmresResidual`. -/
 theorem gmresResidual_def (A : Matrix I I 𝕜) (b x₀ : EuclideanSpace 𝕜 I) (k : ℕ) :
     A.gmresResidual b x₀ k = b - A.toEuclideanLin (A.gmresIterate b x₀ k) := by rfl
+
 /-- The `0`-th GMRES residual equals the initial residual $b - A x_0$. -/
 @[simp, grind =] theorem gmresResidual_zero (A : Matrix I I 𝕜) (b x₀ : EuclideanSpace 𝕜 I) :
     A.gmresResidual b x₀ 0 = b - A.toEuclideanLin x₀ := by simp [gmresResidual_def]
+
 /-- Infimum residual-polynomial characterization of `‖A.gmresResidual b x₀ k‖`. -/
 theorem norm_gmresResidual_eq_sInf_residualPolySet {A : Matrix I I 𝕜} (hA : IsUnit A)
     (b x₀ : EuclideanSpace 𝕜 I) (k : ℕ) : ‖A.gmresResidual b x₀ k‖ =
       sInf ((fun p : 𝕜[X] ↦ ‖(aeval A.toEuclideanLin p) (b - A.toEuclideanLin x₀)‖) ''
         Polynomial.residualPolySet 𝕜 k) := norm_sub_gmresIterate_eq_sInf_residualPolySet hA b x₀ k
+
 /-- Upper bound on `‖A.gmresResidual b x₀ k‖` from any polynomial $p \in \mathcal{P}_k^{(1)}$. -/
 theorem norm_gmresResidual_le_of_mem_residualPolySet {A : Matrix I I 𝕜} (hA : IsUnit A)
     (b x₀ : EuclideanSpace 𝕜 I) (k : ℕ) {p : 𝕜[X]} (hp : p ∈ Polynomial.residualPolySet 𝕜 k) :
     ‖A.gmresResidual b x₀ k‖ ≤ ‖(aeval A.toEuclideanLin p) (b - A.toEuclideanLin x₀)‖ :=
   (isLeast_residualPolySet_norm_sub_gmresIterate hA b x₀ k).2 ⟨p, hp, rfl⟩
+
 /-- Monotonicity of GMRES residual norms: $k_1 \le k_2 \implies \|r_{k_2}\|_2 \le \|r_{k_1}\|_2$. -/
 theorem gmresResidual_antitone {A : Matrix I I 𝕜} (hA : IsUnit A) (b x₀ : EuclideanSpace 𝕜 I) :
     Antitone (fun k ↦ ‖A.gmresResidual b x₀ k‖) := fun k₁ k₂ hk ↦
   (isLeast_norm_sub_gmresIterate hA b x₀ k₂).2 ⟨A.gmresIterate b x₀ k₁,
     Module.End.krylovSubspace_mono _ _ hk (gmresIterate_sub_mem_krylovSubspace hA b x₀ k₁), rfl⟩
+
 /-- Vanishing of the GMRES residual for $k \ge m(A, b - A x_0)$. -/
 theorem gmresResidual_eq_zero_of_krylovBreakdownIdx_le {A : Matrix I I 𝕜} (hA : IsUnit A)
     (b x₀ : EuclideanSpace 𝕜 I) {k : ℕ}
@@ -97,6 +103,7 @@ theorem gmresResidual_eq_zero_of_krylovBreakdownIdx_le {A : Matrix I I 𝕜} (hA
   rw [gmresResidual_def, ← weightedGmresIterate_one, krylovBreakdownIdx_def] at *
   exact sub_toEuclideanLin_weightedGmresIterate_eq_zero_of_finrank_le
     (PosDef.one : (1 : Matrix I I 𝕜).PosDef) hA b x₀ hk
+
 /-- Finite termination of GMRES residuals in at most $|I|$ steps. -/
 theorem gmresResidual_eq_zero_of_card_le {A : Matrix I I 𝕜} (hA : IsUnit A)
     (b x₀ : EuclideanSpace 𝕜 I) {k : ℕ} (hk : Fintype.card I ≤ k) :
@@ -107,24 +114,29 @@ residual polynomial for $(A, b, x_0)$, i.e., $p(A)(b - A x_0) = r_l$. -/
 def IsGmresResidualPoly (A : Matrix I I 𝕜) (b x₀ : EuclideanSpace 𝕜 I) (l : ℕ) (p : 𝕜[X]) : Prop :=
   p ∈ Polynomial.residualPolySet 𝕜 l ∧
     (aeval A.toEuclideanLin p) (b - A.toEuclideanLin x₀) = A.gmresResidual b x₀ l
+
 /-- Definitional expansion of `Matrix.IsGmresResidualPoly`. -/
 theorem isGmresResidualPoly_def (A : Matrix I I 𝕜) (b x₀ : EuclideanSpace 𝕜 I) (l : ℕ)
     (p : 𝕜[X]) : A.IsGmresResidualPoly b x₀ l p ↔ p ∈ Polynomial.residualPolySet 𝕜 l ∧
       (aeval A.toEuclideanLin p) (b - A.toEuclideanLin x₀) = A.gmresResidual b x₀ l := by rfl
+
 /-- Characterization of `Matrix.IsGmresResidualPoly`. -/
 @[simp, grind =] theorem isGmresResidualPoly_iff {A : Matrix I I 𝕜} {b x₀ : EuclideanSpace 𝕜 I}
     {l : ℕ} {p : 𝕜[X]} : A.IsGmresResidualPoly b x₀ l p ↔ p ∈ Polynomial.residualPolySet 𝕜 l ∧
       (aeval A.toEuclideanLin p) (b - A.toEuclideanLin x₀) = A.gmresResidual b x₀ l := by rfl
+
 /-- Every GMRES residual polynomial is nonzero (as $p(0) = 1$). -/
 theorem IsGmresResidualPoly.ne_zero {A : Matrix I I 𝕜} {b x₀ : EuclideanSpace 𝕜 I} {l : ℕ}
     {p : 𝕜[X]} (hp : A.IsGmresResidualPoly b x₀ l p) : p ≠ 0 := fun h0 ↦ by
   have h1 := (Polynomial.mem_residualPolySet_iff.mp hp.1).2; rw [h0, eval_zero] at h1
   exact zero_ne_one h1
+
 /-- Zero is never a root of a GMRES residual polynomial. -/
 theorem IsGmresResidualPoly.zero_notMem_roots {A : Matrix I I 𝕜} {b x₀ : EuclideanSpace 𝕜 I}
     {l : ℕ} {p : 𝕜[X]} (hp : A.IsGmresResidualPoly b x₀ l p) : (0 : 𝕜) ∉ p.roots := by
   rw [mem_roots hp.ne_zero, IsRoot.def, (Polynomial.mem_residualPolySet_iff.mp hp.1).2]
   exact one_ne_zero
+
 /-- Existence of a step-$l$ GMRES residual polynomial for any nonsingular matrix `A`. -/
 theorem exists_isGmresResidualPoly {A : Matrix I I 𝕜} (hA : IsUnit A)
     (b x₀ : EuclideanSpace 𝕜 I) (l : ℕ) : ∃ p : 𝕜[X], A.IsGmresResidualPoly b x₀ l p := by
@@ -136,6 +148,7 @@ theorem exists_isGmresResidualPoly {A : Matrix I I 𝕜} (hA : IsUnit A)
       r₀ - A.toEuclideanLin ((aeval A.toEuclideanLin q) r₀) by
       simp [map_sub, map_mul, aeval_X, mul_apply_eq_comp], hq_eq, map_sub, gmresResidual_def]
   simp only [r₀]; abel
+
 /-- Uniqueness of the step-$l$ GMRES residual polynomial before Krylov breakdown. -/
 theorem IsGmresResidualPoly.unique_of_le_krylovBreakdownIdx {A : Matrix I I 𝕜} (hA : IsUnit A)
     {b x₀ : EuclideanSpace 𝕜 I} {l : ℕ}
@@ -181,6 +194,7 @@ theorem IsGmresResidualPoly.unique_of_le_krylovBreakdownIdx {A : Matrix I I 𝕜
     rw [hq_sum]; exact Finset.sum_eq_zero fun j _ ↦ by
       rw [linearIndependent_iff'.mp hli Finset.univ _ hlin j (Finset.mem_univ j),
         map_zero, zero_mul]) hq_ne
+
 /-- Exact degree of a step-$l$ GMRES residual polynomial when $1 \le l$ and $r_l \ne r_{l-1}$. -/
 theorem IsGmresResidualPoly.natDegree_eq_of_gmresResidual_ne {A : Matrix I I 𝕜} (hA : IsUnit A)
     {b x₀ : EuclideanSpace 𝕜 I} {l : ℕ} (hl : 1 ≤ l) {p : 𝕜[X]}
@@ -213,6 +227,7 @@ theorem IsGmresResidualPoly.natDegree_eq_of_gmresResidual_ne {A : Matrix I I �
         rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg (norm_nonneg _)])
   have hy0 : y = 0 := norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm (by linarith) (sq_nonneg _)))
   exact hne (by rw [hr_curr, hy0, add_zero])
+
 /-- Step-`1` orthogonality characterization of GMRES residual polynomials. -/
 theorem isGmresResidualPoly_one_of_orth {A : Matrix I I 𝕜} (hA : IsUnit A)
     {b x₀ : EuclideanSpace 𝕜 I} (hr₀ : b - A.toEuclideanLin x₀ ≠ 0) {c : 𝕜}
@@ -253,11 +268,14 @@ section HarmonicRitzValues
 /-- The multiset of harmonic Ritz values of a complex polynomial $p \in \mathbb{C}[X]$, defined
 as its root multiset `p.roots` counted with algebraic multiplicity. -/
 noncomputable def harmonicRitzValues (p : ℂ[X]) : Multiset ℂ := p.roots
+
 /-- Definitional expansion of `Matrix.harmonicRitzValues`. -/
 theorem harmonicRitzValues_def (p : ℂ[X]) : harmonicRitzValues p = p.roots := by rfl
+
 /-- Membership characterization for `Matrix.harmonicRitzValues`. -/
 @[simp, grind =] theorem mem_harmonicRitzValues_iff {p : ℂ[X]} {ν : ℂ} :
     ν ∈ harmonicRitzValues p ↔ ν ∈ p.roots := by rfl
+
 /-- Zero does not belong to `harmonicRitzValues p` whenever $p(0) = 1$. -/
 theorem zero_notMem_harmonicRitzValues {p : ℂ[X]} (hp : p.eval 0 = 1) :
     (0 : ℂ) ∉ harmonicRitzValues p := by
@@ -283,6 +301,7 @@ theorem eq_prod_one_sub_inv_mul_X_of_eval_zero {p : ℂ[X]} (hp : p.eval 0 = 1) 
       ← mul_assoc, ← C_mul, show p.leadingCoeff * (p.roots.map fun ν ↦ -ν).prod = 1 from heval0,
       C_1, one_mul]
   rfl
+
 /-- Pointwise evaluation formula for `Matrix.harmonicRitzValues`. -/
 theorem eval_eq_prod_one_sub_div_harmonicRitzValues {p : ℂ[X]} (hp : p.eval 0 = 1) (z : ℂ) :
     p.eval z = ((harmonicRitzValues p).map fun ν : ℂ ↦ 1 - z / ν).prod := by
@@ -291,12 +310,14 @@ theorem eval_eq_prod_one_sub_div_harmonicRitzValues {p : ℂ[X]} (hp : p.eval 0 
   exact Multiset.map_congr rfl fun ν _ ↦ by
     simp only [Function.comp_apply, eval_sub, eval_one, eval_mul, eval_C, eval_X, div_eq_mul_inv]
     ring
+
 /-- Harmonic Ritz multiset of a degree-$1$ normalized polynomial $1 - c X$ ($c \ne 0$). -/
 @[simp, grind =] theorem harmonicRitzValues_one_sub_C_mul_X {c : ℂ} (hc : c ≠ 0) :
     harmonicRitzValues (1 - C c * X) = {c⁻¹} := by
   rw [harmonicRitzValues_def, show 1 - C c * X = C (-c) * (X - C c⁻¹) by
     simp only [mul_sub, ← C_mul, neg_mul, mul_inv_cancel₀ hc, C_neg, C_1]; ring,
     roots_C_mul _ (neg_ne_zero.mpr hc), roots_X_sub_C]
+
 /-- Normalized quotient factorization for `N_J ≤ harmonicRitzValues p`. -/
 theorem exists_quotient_poly_of_le_harmonicRitzValues {l : ℕ} {p : ℂ[X]}
     (hp : p ∈ Polynomial.residualPolySet ℂ l) {N_J : Multiset ℂ}
@@ -333,12 +354,15 @@ variable {I : Type*} [Fintype I]
 /-- The eigenvector condition number $\kappa(\hat{v}, v) = \|\hat{v}\|_2 \|v\|_2$ of a left/right
 eigenvector pair. -/
 noncomputable def eigenvectorCond (vHat v : EuclideanSpace ℂ I) : ℝ := ‖vHat‖ * ‖v‖
+
 /-- Definitional expansion of `Matrix.eigenvectorCond`. -/
 theorem eigenvectorCond_def (vHat v : EuclideanSpace ℂ I) :
     eigenvectorCond vHat v = ‖vHat‖ * ‖v‖ := by rfl
+
 /-- Nonnegativity of `Matrix.eigenvectorCond`. -/
 theorem eigenvectorCond_nonneg (vHat v : EuclideanSpace ℂ I) : 0 ≤ eigenvectorCond vHat v :=
   mul_nonneg (norm_nonneg _) (norm_nonneg _)
+
 /-- Biorthogonal normalization $\langle \hat{v}, v \rangle = 1$ forces
 $\kappa(\hat{v}, v) \ge 1$. -/
 theorem one_le_eigenvectorCond_of_inner_eq_one {vHat v : EuclideanSpace ℂ I}
@@ -358,12 +382,14 @@ def IsBiorthogonalEigenbasis (A : Matrix I I ℂ) (lam : I → ℂ)
   (∀ i, A.toEuclideanLin (v i) = lam i • v i) ∧
   (∀ i, Aᴴ.toEuclideanLin (vHat i) = star (lam i) • vHat i) ∧
   (∀ i j, ⟪vHat i, v j⟫_ℂ = if i = j then 1 else 0)
+
 /-- Definitional expansion of `Matrix.IsBiorthogonalEigenbasis`. -/
 theorem isBiorthogonalEigenbasis_def (A : Matrix I I ℂ) (lam : I → ℂ)
     (v vHat : I → EuclideanSpace ℂ I) : A.IsBiorthogonalEigenbasis lam v vHat ↔
       (∀ i, A.toEuclideanLin (v i) = lam i • v i) ∧
       (∀ i, Aᴴ.toEuclideanLin (vHat i) = star (lam i) • vHat i) ∧
       (∀ i j, ⟪vHat i, v j⟫_ℂ = if i = j then 1 else 0) := by rfl
+
 /-- Characterization of `Matrix.IsBiorthogonalEigenbasis`. -/
 @[simp, grind =] theorem isBiorthogonalEigenbasis_iff {A : Matrix I I ℂ} {lam : I → ℂ}
     {v vHat : I → EuclideanSpace ℂ I} : A.IsBiorthogonalEigenbasis lam v vHat ↔
@@ -403,6 +429,7 @@ theorem isBiorthogonalEigenbasis_of_conj_diagonal {A V : Matrix I I ℂ} {lam : 
       simp only [toEuclideanLin, ← LinearMap.comp_apply, ← toLpLin_mul_same,
         nonsing_inv_mul V hdetV, toLpLin_one, LinearMap.id_apply],
     EuclideanSpace.inner_single_left, PiLp.single_apply]; simp
+
 /-- For $A = V \mathrm{diag}(\lambda) V^{-1}$, every eigenvector condition number is bounded by
 $\kappa_2(V)$. -/
 theorem eigenvectorCond_conj_diagonal_le (V : Matrix I I ℂ) (i : I) :
@@ -430,6 +457,7 @@ private lemma inner_eq_zero_of_eigenvector_ne {A : Matrix I I ℂ} {lam : I → 
   exact (mul_eq_zero.mp (by linear_combination hpair :
     (lam j - lam i) * ⟪vHat i, v j⟫_ℂ = 0)).resolve_left
     (sub_ne_zero.mpr (hlam.ne fun h ↦ hij h.symm))
+
 /-- Biorthogonal eigenbasis from normalized simple-spectrum left/right eigenpairs. -/
 theorem isBiorthogonalEigenbasis_of_injective {A : Matrix I I ℂ} {lam : I → ℂ}
     {v vHat : I → EuclideanSpace ℂ I} (hlam : Function.Injective lam)
@@ -440,6 +468,7 @@ theorem isBiorthogonalEigenbasis_of_injective {A : Matrix I I ℂ} {lam : I → 
     split_ifs with hij
     · subst hij; exact hnorm i
     · exact inner_eq_zero_of_eigenvector_ne hlam hv hvHat hij⟩
+
 /-- Biorthogonal normalization from unnormalized nonzero simple-spectrum eigenpairs. -/
 theorem exists_isBiorthogonalEigenbasis_of_injective {A : Matrix I I ℂ} {lam : I → ℂ}
     {v vHat : I → EuclideanSpace ℂ I} (hlam : Function.Injective lam)
@@ -467,6 +496,7 @@ theorem exists_isBiorthogonalEigenbasis_of_injective {A : Matrix I I ℂ} {lam :
     (fun i ↦ by simp only [vHat', inner_smul_left, ← RCLike.star_def, star_inv₀, star_star]
                 exact inv_mul_cancel₀ (hdiag_ne i)), fun i ↦ ?_⟩
   simp only [eigenvectorCond_def, vHat', norm_smul, norm_inv, norm_star]; ring
+
 /-- Right eigenvectors in a biorthogonal eigenbasis are linearly independent. -/
 theorem IsBiorthogonalEigenbasis.linearIndependent_right {A : Matrix I I ℂ} {lam : I → ℂ}
     {v vHat : I → EuclideanSpace ℂ I} (hB : A.IsBiorthogonalEigenbasis lam v vHat) :
@@ -476,6 +506,7 @@ theorem IsBiorthogonalEigenbasis.linearIndependent_right {A : Matrix I I ℂ} {l
   · simpa [inner_smul_right, hB.2.2 i i] using hinner
   · intro j _ hji; simp [inner_smul_right, hB.2.2 i j, hji.symm]
   · exact fun hi' ↦ absurd hi hi'
+
 /-- Spectral expansion in a biorthogonal eigenbasis:
 $x = \sum_i \langle \hat{v}_i, x \rangle v_i$. -/
 theorem IsBiorthogonalEigenbasis.spectral_expansion {A : Matrix I I ℂ} {lam : I → ℂ}
@@ -490,6 +521,7 @@ theorem IsBiorthogonalEigenbasis.spectral_expansion {A : Matrix I I ℂ} {lam : 
   · simp [inner_smul_right, hB.2.2 i i]
   · intro j _ hji; simp [inner_smul_right, hB.2.2 i j, hji.symm]
   · exact fun hi ↦ absurd (Finset.mem_univ i) hi
+
 /-- Left-eigenvector polynomial pairing:
 $\langle \hat{v}_i, q(A) x \rangle = q(\lambda_i) \langle \hat{v}_i, x \rangle$. -/
 theorem IsBiorthogonalEigenbasis.inner_aeval_eq {A : Matrix I I ℂ} {lam : I → ℂ}
@@ -509,6 +541,7 @@ theorem IsBiorthogonalEigenbasis.inner_aeval_eq {A : Matrix I I ℂ} {lam : I �
   | monomial n c =>
     simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
       LinearMap.smul_apply, inner_smul_right, eval_monomial, hpow n]; ring
+
 /-- Polynomial spectral expansion:
 $q(A) x = \sum_i q(\lambda_i) \langle \hat{v}_i, x \rangle v_i$. -/
 theorem IsBiorthogonalEigenbasis.aeval_eq_sum {A : Matrix I I ℂ} {lam : I → ℂ}
@@ -517,6 +550,7 @@ theorem IsBiorthogonalEigenbasis.aeval_eq_sum {A : Matrix I I ℂ} {lam : I → 
     (aeval A.toEuclideanLin q) x = ∑ i : I, (q.eval (lam i) * ⟪vHat i, x⟫_ℂ) • v i := by
   conv_lhs => rw [hB.spectral_expansion ((aeval A.toEuclideanLin q) x)]
   refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [hB.inner_aeval_eq i q x]
+
 /-- Every eigenvalue of a nonsingular matrix admitting a biorthogonal eigenbasis is nonzero. -/
 theorem IsBiorthogonalEigenbasis.eigval_ne_zero {A : Matrix I I ℂ} (hA : IsUnit A) {lam : I → ℂ}
     {v vHat : I → EuclideanSpace ℂ I} (hB : A.IsBiorthogonalEigenbasis lam v vHat) (i : I) :
@@ -536,20 +570,24 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 $s_\Lambda^N(z) = \prod_{\mu \in \Lambda} (1 - z / \mu) / \prod_{\nu \in N} (1 - z / \nu)$. -/
 noncomputable def harmonicRitzFilter (Λ : Finset ℂ) (N : Multiset ℂ) (z : ℂ) : ℂ :=
   (∏ μ ∈ Λ, (1 - z / μ)) / (N.map fun ν ↦ 1 - z / ν).prod
+
 /-- Definitional expansion of `Matrix.harmonicRitzFilter`. -/
 theorem harmonicRitzFilter_def (Λ : Finset ℂ) (N : Multiset ℂ) (z : ℂ) :
     harmonicRitzFilter Λ N z = (∏ μ ∈ Λ, (1 - z / μ)) / (N.map fun ν ↦ 1 - z / ν).prod := by rfl
+
 /-- Normalization at the origin: $s_\Lambda^N(0) = 1$. -/
 @[simp, grind =] theorem harmonicRitzFilter_zero (Λ : Finset ℂ) (N : Multiset ℂ) :
     harmonicRitzFilter Λ N 0 = 1 := by
   rw [harmonicRitzFilter_def, Finset.prod_eq_one fun _ _ ↦ by simp,
     Multiset.prod_eq_one fun t ht ↦ by rcases Multiset.mem_map.mp ht with ⟨ν, _, rfl⟩; simp,
     div_one]
+
 /-- Vanishing of `Matrix.harmonicRitzFilter` at every nonzero target eigenvalue
 $\mu \in \Lambda$. -/
 theorem harmonicRitzFilter_eq_zero_of_mem {Λ : Finset ℂ} {N : Multiset ℂ} {z : ℂ}
     (hz : z ∈ Λ) (hz0 : z ≠ 0) : harmonicRitzFilter Λ N z = 0 := by
   rw [harmonicRitzFilter_def, Finset.prod_eq_zero hz (by simp [div_self hz0]), zero_div]
+
 /-- Cleared-denominator identity for `Matrix.harmonicRitzFilter` away from poles and $0 \in N$. -/
 theorem harmonicRitzFilter_mul_prod_eq {Λ : Finset ℂ} {N : Multiset ℂ} (hN0 : (0 : ℂ) ∉ N)
     {z : ℂ} (hz : ∀ ν ∈ N, z ≠ ν) :
@@ -656,6 +694,7 @@ theorem norm_gmresResidual_add_le_sum_harmonicRitz {A : Matrix I I ℂ} (hA : Is
         mul_le_mul_of_nonneg_left hcs (mul_nonneg (norm_nonneg _) (norm_nonneg _))
     _ = eigenvectorCond (vHat i) (v i) * ‖harmonicRitzFilter Λ N_J (lam i)‖ *
           ‖q_m.eval (lam i)‖ * ‖A.gmresResidual b x₀ l‖ := by ring
+
 /-- **Cao and Dolean--Marchand--Modave--Raynaud Local Harmonic Ritz GMRES Convergence Bound
 (cleared-denominator form)**: valid for any diagonalizable `A` and $m \in \mathbb{N}$. -/
 theorem norm_gmresResidual_add_le_harmonicRitz {A : Matrix I I ℂ} (hA : IsUnit A)
@@ -705,6 +744,7 @@ theorem norm_gmresResidual_add_le_harmonicRitz {A : Matrix I I ℂ} (hA : IsUnit
     · exact (div_le_iff₀' hC_pos).mp (le_csInf hE_ne fun _ ⟨q_m, hqm, he⟩ ↦
         he ▸ (div_le_iff₀' hC_pos).mpr (hfor q_m hqm))
   exact hle_inf.trans_eq (by simp only [C]; ring)
+
 /-- **Cao and Dolean--Marchand--Modave--Raynaud Local Harmonic Ritz GMRES Convergence Bound
 (ratio form)**: valid whenever $r_l \ne 0$. -/
 theorem div_norm_gmresResidual_add_le_harmonicRitz {A : Matrix I I ℂ} (hA : IsUnit A)
@@ -724,6 +764,7 @@ theorem div_norm_gmresResidual_add_le_harmonicRitz {A : Matrix I I ℂ} (hA : Is
           Polynomial.residualPolySet ℂ m) :=
   (div_le_iff₀ (norm_pos_iff.mpr hrl)).mpr
     (norm_gmresResidual_add_le_harmonicRitz hA hB hp hNJ_le hNJ_card hΛ0 hΛ_card hdisj hcset m)
+
 /-- **Simple-spectrum specialization** over $\Lambda^{\mathrm{c}} = \sigma(A) \setminus \Lambda$. -/
 theorem div_norm_gmresResidual_add_le_harmonicRitz_of_injective
     {A : Matrix I I ℂ} (hA : IsUnit A)
@@ -781,16 +822,20 @@ section Witnesses
 
 private lemma isUnit_of_mul_eq_one {n : ℕ} {V W : Matrix (Fin n) (Fin n) ℂ} (hVW : V * W = 1) :
     IsUnit V := isUnit_iff_exists_inv.mpr ⟨W, hVW⟩
+
 private lemma isUnit_diagonal_of_ne_zero {n : ℕ} {d : Fin n → ℂ} (hd : ∀ i, d i ≠ 0) :
     IsUnit (diagonal d) := isUnit_of_mul_eq_one (by
   rw [diagonal_mul_diagonal]
   exact (congr_arg diagonal (funext fun i ↦ mul_inv_cancel₀ (hd i))).trans diagonal_one)
+
 private lemma natDegree_one_sub_C_mul_X {c : ℂ} (hc : c ≠ 0) : (1 - C c * X).natDegree = 1 := by
   have h1 : 1 - C c * X = -(C c * X) + C 1 := by rw [C_1]; ring
   rw [h1, natDegree_add_C, natDegree_neg, natDegree_C_mul hc, natDegree_X]
+
 private lemma one_le_krylovBreakdownIdx_of_ne_zero {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ)
     {b : EuclideanSpace ℂ (Fin n)} (hb : b ≠ 0) : 1 ≤ A.krylovBreakdownIdx b :=
   Nat.pos_of_ne_zero (mt (krylovBreakdownIdx_eq_zero_iff A b).mp hb)
+
 private lemma sInf_eval_one_le {I : Type*} {S : Set I} (hS : S.Nonempty) (hfin : S.Finite)
     (f : I → ℂ) (c : ℂ) {M : ℝ} (hM : ∀ i ∈ S, ‖(1 - C c * X).eval (f i)‖ ≤ M) :
     sInf ((fun q : ℂ[X] ↦ sSup ((fun i : I ↦ ‖q.eval (f i)‖) '' S)) ''
@@ -800,6 +845,7 @@ private lemma sInf_eval_one_le {I : Type*} {S : Set I} (hS : S.Nonempty) (hfin :
     ⟨1 - C c * X, Polynomial.mem_residualPolySet_iff_exists_degreeLT.mpr
       ⟨C c, Polynomial.mem_degreeLT.mpr (degree_C_le.trans_lt (by simp)), by ring⟩, rfl⟩
     (csSup_le (hS.image _) (by rintro _ ⟨i, hi, rfl⟩; exact hM i hi))
+
 private lemma sInf_eval_one_nonneg {I : Type*} {S : Set I} (hS : S.Nonempty) (hfin : S.Finite)
     (f : I → ℂ) : 0 ≤ sInf ((fun q : ℂ[X] ↦ sSup ((fun i : I ↦ ‖q.eval (f i)‖) '' S)) ''
       Polynomial.residualPolySet ℂ 1) :=

@@ -75,6 +75,7 @@ section SpectralAndDissipation
 $\lambda_j = 1 - \cos(2 \pi j / N)$. -/
 def torusEigenvalue1D (N : ℕ) (j : ℕ) : ℝ :=
   1 - Real.cos (2 * Real.pi * (j : ℝ) / (N : ℝ))
+
 /-- Definitional expansion of `ProbabilityTheory.torusEigenvalue1D`. -/
 theorem torusEigenvalue1D_def (N j : ℕ) :
     torusEigenvalue1D N j = 1 - Real.cos (2 * Real.pi * (j : ℝ) / (N : ℝ)) := by rfl
@@ -90,9 +91,11 @@ theorem torusEigenvalue1D_eq_two_mul_sq_sin (N j : ℕ) :
 /-- At mode `j = 0`, `torusEigenvalue1D N 0 = 0`. -/
 @[simp, grind =] theorem torusEigenvalue1D_zero (N : ℕ) : torusEigenvalue1D N 0 = 0 := by
   simp [torusEigenvalue1D_def]
+
 /-- Nonnegativity `0 ≤ torusEigenvalue1D N j` for all `N j : ℕ`. -/
 theorem torusEigenvalue1D_nonneg (N j : ℕ) : 0 ≤ torusEigenvalue1D N j := by
   rw [torusEigenvalue1D_eq_two_mul_sq_sin]; positivity
+
 /-- Upper bound `torusEigenvalue1D N j ≤ 2` for all `N j : ℕ`. -/
 theorem torusEigenvalue1D_le_two (N j : ℕ) : torusEigenvalue1D N j ≤ 2 := by
   rw [torusEigenvalue1D_def]
@@ -110,28 +113,36 @@ theorem torusEigenvalue1D_pos {N j : ℕ} (hj1 : 1 ≤ j) (hjN : j < N) :
 
 /-- The spectral gap $\gamma_N = 1 - \cos(2 \pi / N)$ of the $1$-dimensional torus walk. -/
 def torusSpectralGap (N : ℕ) : ℝ := torusEigenvalue1D N 1
+
 /-- Definitional expansion of `ProbabilityTheory.torusSpectralGap`. -/
 theorem torusSpectralGap_def (N : ℕ) : torusSpectralGap N = torusEigenvalue1D N 1 := by rfl
+
 /-- At `N = 0`, `torusSpectralGap 0 = 0`. -/
 @[simp, grind =] theorem torusSpectralGap_zero : torusSpectralGap 0 = 0 := by
   simp [torusSpectralGap_def, torusEigenvalue1D_def]
+
 /-- At `N = 1`, `torusSpectralGap 1 = 0`. -/
 @[simp, grind =] theorem torusSpectralGap_one : torusSpectralGap 1 = 0 := by
   simp [torusSpectralGap_def, torusEigenvalue1D_def]
 
 /-- The relaxation time $\tau_{\mathrm{rel}}(N) = \gamma_N^{-1}$ of the 1D torus walk. -/
 def torusRelaxationTime (N : ℕ) : ℝ := (torusSpectralGap N)⁻¹
+
 /-- Definitional expansion of `ProbabilityTheory.torusRelaxationTime`. -/
 theorem torusRelaxationTime_def (N : ℕ) : torusRelaxationTime N = (torusSpectralGap N)⁻¹ := by rfl
+
 /-- At `N = 0`, `torusRelaxationTime 0 = 0`. -/
 @[simp, grind =] theorem torusRelaxationTime_zero : torusRelaxationTime 0 = 0 := by
   simp [torusRelaxationTime_def]
+
 /-- At `N = 1`, `torusRelaxationTime 1 = 0`. -/
 @[simp, grind =] theorem torusRelaxationTime_one : torusRelaxationTime 1 = 0 := by
   simp [torusRelaxationTime_def]
+
 /-- Strict positivity `0 < torusSpectralGap N` for `2 ≤ N`. -/
 theorem torusSpectralGap_pos {N : ℕ} (hN : 2 ≤ N) : 0 < torusSpectralGap N :=
   torusEigenvalue1D_pos le_rfl hN
+
 /-- Strict positivity `0 < torusRelaxationTime N` for `2 ≤ N`. -/
 theorem torusRelaxationTime_pos {N : ℕ} (hN : 2 ≤ N) : 0 < torusRelaxationTime N :=
   inv_pos.mpr (torusSpectralGap_pos hN)
@@ -231,12 +242,15 @@ theorem tendsto_torusRelaxationTime_div_sq :
 by frequency `m : Fin d → ZMod N`. -/
 def torusEigenvalue (d N : ℕ) (m : Fin d → ZMod N) : ℝ :=
   ∑ i : Fin d, torusEigenvalue1D N (m i).val
+
 /-- Definitional expansion of `ProbabilityTheory.torusEigenvalue`. -/
 theorem torusEigenvalue_def (d N : ℕ) (m : Fin d → ZMod N) :
     torusEigenvalue d N m = ∑ i : Fin d, torusEigenvalue1D N (m i).val := by rfl
+
 /-- At zero frequency, `torusEigenvalue d N 0 = 0`. -/
 @[simp, grind =] theorem torusEigenvalue_zero (d N : ℕ) : torusEigenvalue d N 0 = 0 := by
   simp [torusEigenvalue_def]
+
 /-- Nonnegativity of `torusEigenvalue d N m`. -/
 theorem torusEigenvalue_nonneg (d N : ℕ) (m : Fin d → ZMod N) :
     0 ≤ torusEigenvalue d N m :=
@@ -258,6 +272,7 @@ def torusDoubleSrw1D (N : ℕ) (t : ℝ) (x : ZMod N) : ℝ :=
   (N : ℝ)⁻¹ * ∑ j ∈ Finset.range N,
     Real.cos (2 * Real.pi * (x.val : ℝ) * (j : ℝ) / (N : ℝ)) *
       Real.exp (-2 * torusEigenvalue1D N j * t)
+
 /-- Definitional expansion of `ProbabilityTheory.torusDoubleSrw1D`. -/
 theorem torusDoubleSrw1D_def (N : ℕ) (t : ℝ) (x : ZMod N) :
     torusDoubleSrw1D N t x =

@@ -60,12 +60,15 @@ namespace AlgebraicGeometry
 /-- The set of affine `R`-rational points `{(x, y) ∈ R × R | y ^ 2 = f.eval x}` on $y^2 = f(x)$. -/
 def affineHyperellipticPoints {R : Type*} [CommSemiring R] (f : Polynomial R) : Set (R × R) :=
   {p : R × R | p.2 ^ 2 = f.eval p.1}
+
 /-- Unfolding equality for `affineHyperellipticPoints`. -/
 theorem affineHyperellipticPoints_def {R : Type*} [CommSemiring R] (f : Polynomial R) :
     affineHyperellipticPoints f = {p : R × R | p.2 ^ 2 = f.eval p.1} := by rfl
+
 @[simp, grind =]
 theorem mem_affineHyperellipticPoints_iff {R : Type*} [CommSemiring R] {f : Polynomial R}
     {p : R × R} : p ∈ affineHyperellipticPoints f ↔ p.2 ^ 2 = f.eval p.1 := by rfl
+
 /-- First-coordinate projection of `affineHyperellipticPoints f` onto square values of `f`. -/
 theorem fst_image_affineHyperellipticPoints {R : Type*} [CommSemiring R] (f : Polynomial R) :
     Prod.fst '' affineHyperellipticPoints f = {x : R | IsSquare (f.eval x)} := by
@@ -79,6 +82,7 @@ private theorem algHom_aeval_eq {R A B : Type*} [CommSemiring R] [CommSemiring A
   induction p using Polynomial.induction_on' with
   | add _ _ hp hq => simp [hp, hq]
   | monomial n c => simp [aeval_monomial]
+
 private theorem eq_reverse_reverse_mul_pow_natTrailingDegree {K : Type*} [Field K]
     (p : Polynomial K) : p = p.reverse.reverse * X ^ p.natTrailingDegree := by
   calc p = reflect p.natDegree (reflect p.natDegree p) := reflect_reflect.symm
@@ -86,6 +90,7 @@ private theorem eq_reverse_reverse_mul_pow_natTrailingDegree {K : Type*} [Field 
         rw [mul_one, ← reverse, ← natDegree_eq_reverse_natDegree_add_natTrailingDegree]
     _ = p.reverse.reverse * X ^ p.natTrailingDegree := by
         rw [reflect_mul _ _ le_rfl (by simp), ← reverse, reflect_one]
+
 private theorem squarefree_reverse {K : Type*} [Field K] {p : Polynomial K} (hp : Squarefree p) :
     Squarefree p.reverse := by
   intro u ⟨q, hq⟩
@@ -99,6 +104,7 @@ private theorem squarefree_reverse {K : Type*} [Field K] {p : Polynomial K} (hp 
     simp only [reverse_mul_of_domain, mul_assoc]⟩
   obtain ⟨c, hc0, hcrev⟩ := Polynomial.isUnit_iff.mp (hp u.reverse hdvd)
   exact Polynomial.isUnit_iff.mpr ⟨c, hc0, by rw [hu_eq, ← hcrev, reverse_C]⟩
+
 private theorem separable_reverse {K : Type*} [Field K] {p : Polynomial K} (hp : p.Separable) :
     p.reverse.Separable := by
   let Ω := AlgebraicClosure K; rw [← Polynomial.separable_map (algebraMap K Ω)]
@@ -106,6 +112,7 @@ private theorem separable_reverse {K : Type*} [Field K] {p : Polynomial K} (hp :
     rw [reverse, reverse, Polynomial.natDegree_map, reflect_map]
   rw [hrev_map, PerfectField.separable_iff_squarefree]
   exact squarefree_reverse (hp.map (f := algebraMap K Ω)).squarefree
+
 private theorem reflect_two_mul_separable_and_pos {K : Type*} [Field K] {f : Polynomial K}
     (hf : f.Separable) (hd : 1 ≤ f.natDegree) :
     (reflect (2 * ((f.natDegree + 1) / 2)) f).Separable ∧
@@ -129,14 +136,17 @@ private theorem reflect_two_mul_separable_and_pos {K : Type*} [Field K] {f : Pol
       rw [X_dvd_iff, coeff_zero_reverse]; exact leadingCoeff_ne_zero.mpr hf0).symm
     refine ⟨(separable_reverse hf).mul separable_X hcop, ?_⟩
     rw [natDegree_mul (reverse_eq_zero.not.mpr hf0) X_ne_zero, natDegree_X]; omega
+
 private def hyperellipticPlanePoly {R : Type*} [CommRing R] (g : Polynomial R) :
     MvPolynomial (Fin 2) R := MvPolynomial.X 1 ^ 2 - Polynomial.aeval (MvPolynomial.X 0) g
+
 private theorem map_hyperellipticPlanePoly {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
     (g : Polynomial R) : (hyperellipticPlanePoly g).map φ = hyperellipticPlanePoly (g.map φ) := by
   rw [hyperellipticPlanePoly, hyperellipticPlanePoly, map_sub, map_pow, MvPolynomial.map_X]; congr 1
   induction g using Polynomial.induction_on' with
   | add _ _ hp hq => rw [map_add, Polynomial.map_add, map_add, map_add, hp, hq]
   | monomial n a => simp [Polynomial.aeval_monomial, MvPolynomial.algebraMap_eq]
+
 private theorem locally_isStandardSmooth_hyperellipticPlaneQuotient {K : Type u} [Field K]
     (h2 : (2 : K) ≠ 0) {g : Polynomial K} (hg : g.Separable) :
     RingHom.Locally (RingHom.IsStandardSmoothOfRelativeDimension 1)
@@ -193,6 +203,7 @@ private theorem exists_aeval_decomp_quotient {K : Type*} [Field K] (g : Polynomi
       change (Polynomial.aeval x₀ p + Polynomial.aeval x₀ r * x₁) * x₀ = _; ring
     · refine ⟨r * g, p, ?_⟩; rw [map_mul, hp, map_mul, ← hx1_sq]
       change (Polynomial.aeval x₀ p + Polynomial.aeval x₀ r * x₁) * x₁ = _; ring
+
 private theorem ratFunc_linear_indep_of_sq_eq {K F : Type*} [Field K] [Field F]
     [Algebra (RatFunc K) F] {g : Polynomial K} (hg : Squarefree g) (hgd : 1 ≤ g.natDegree)
     {w : F} (hgen : (RatFunc K)⟮w⟯ = ⊤)
@@ -208,6 +219,7 @@ private theorem ratFunc_linear_indep_of_sq_eq {K F : Type*} [Field K] [Field F]
     have hbot := IntermediateField.adjoin_simple_eq_bot_iff.mpr ⟨-a / b, hw_eq.symm⟩
     rw [hgen, eq_comm, IntermediateField.bot_eq_top_iff_finrank_eq_one, hrank] at hbot; omega
   subst hb; simpa using hab
+
 private theorem exists_ratFunc_decomp_of_sq_eq {K F : Type*} [Field K] [Field F]
     [Algebra (RatFunc K) F] {g : Polynomial K} {w : F} (hgen : (RatFunc K)⟮w⟯ = ⊤)
     (hw : w ^ 2 = algebraMap (RatFunc K) F (algebraMap (Polynomial K) (RatFunc K) g)) (z : F) :
@@ -229,6 +241,7 @@ private theorem exists_ratFunc_decomp_of_sq_eq {K F : Type*} [Field K] [Field F]
     calc (ι a₁ + ι b₁ * w) * (ι a₂ + ι b₂ * w)
       _ = ι a₁ * ι a₂ + ι b₁ * ι b₂ * w ^ 2 + (ι a₁ * ι b₂ + ι b₁ * ι a₂) * w := by ring
       _ = _ := by rw [hw]
+
 private theorem ord_adic_nonneg_of_algebraMap_mem_holomorphyRing {K F : Type u} [Field K]
     [Field F] [Algebra K F] [Algebra (RatFunc K) F] [IsScalarTower K (RatFunc K) F]
     [FiniteDimensional (RatFunc K) F] (hF : TauCeti.IsFunctionField K F) {c : RatFunc K}
@@ -248,6 +261,7 @@ private theorem ord_adic_nonneg_of_algebraMap_mem_holomorphyRing {K F : Type u} 
   have hcP := P.mem_integers_iff_ord_nonneg.mp ((TauCeti.mem_holomorphyRing_iff.mp hc) P huP)
   rw [TauCeti.Place.ord_algebraMap_restrict K (RatFunc K) P, hPQ] at hcP
   have := TauCeti.Place.ramificationIdx_pos (RatFunc K) P; nlinarith
+
 private noncomputable def hyperellipticChartEquiv {K F : Type u} [Field K] [Field F]
     [Algebra K F] [Algebra (RatFunc K) F] [IsScalarTower K (RatFunc K) F]
     (h2 : (2 : K) ≠ 0) {g : Polynomial K} (hg : Squarefree g) (hgd : 1 ≤ g.natDegree)
@@ -344,6 +358,7 @@ private noncomputable def hyperellipticChartEquiv {K F : Type u} [Field K] [Fiel
     obtain ⟨r, rfl⟩ := TauCeti.Place.forall_ord_adicOfIrreducible_nonneg_iff.mp hbord
     refine ⟨Polynomial.aeval q0 p + Polynomial.aeval q0 r * q1, Subtype.ext ?_⟩
     rw [map_add, map_mul, AddMemClass.coe_add, MulMemClass.coe_mul, hφ_x0, hφ_x0, hφ_x1, ← hab]
+
 private noncomputable def hyperellipticAdjoinChartEquiv {K F : Type u} [Field K] [Field F]
     [Algebra K F] (h2 : (2 : K) ≠ 0) {g : Polynomial K} (hg : Squarefree g)
     (hgd : 1 ≤ g.natDegree) {u w : F} (hut : Transcendental K u) (hgen : K⟮w, u⟯ = ⊤)
@@ -363,6 +378,7 @@ private noncomputable def hyperellipticAdjoinChartEquiv {K F : Type u} [Field K]
 /-! ### 4. The two-chart hyperelliptic curve scheme and its geometric properties -/
 private def HyperellipticPoly {K : Type u} [Field K] {f : Polynomial K} (_hf : Squarefree f)
     (_hd : 1 ≤ f.natDegree) : Polynomial (RatFunc K) := X ^ 2 - C (algebraMap (Polynomial K) _ f)
+
 private theorem irreducible_hyperellipticPoly {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) : Irreducible (HyperellipticPoly hf hd) := by
   classical
@@ -373,21 +389,26 @@ private theorem irreducible_hyperellipticPoly {K : Type u} [Field K] {f : Polyno
   have hord := congrArg (TauCeti.Place.adicOfIrreducible hq).ord hb
   rw [TauCeti.Place.ord_pow, TauCeti.Place.ord_adicOfIrreducible_algebraMap_of_squarefree hq hf,
     ite_eq_left_iff.mpr fun h ↦ absurd hqf h] at hord; omega
+
 private instance instFactIrreducibleHyperellipticPoly {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) :
     Fact (Irreducible (HyperellipticPoly hf hd)) := ⟨irreducible_hyperellipticPoly hf hd⟩
+
 private abbrev HyperellipticFunctionField {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) : Type u := AdjoinRoot (HyperellipticPoly hf hd)
+
 private theorem hyperellipticRoot_sq {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) :
     (AdjoinRoot.root (HyperellipticPoly hf hd)) ^ 2 = algebraMap (RatFunc K)
       (HyperellipticFunctionField hf hd) (algebraMap (Polynomial K) (RatFunc K) f) := by
   have hroot := AdjoinRoot.eval₂_root (HyperellipticPoly hf hd)
   rwa [HyperellipticPoly, eval₂_sub, eval₂_pow, eval₂_X, eval₂_C, sub_eq_zero] at hroot
+
 private theorem adjoin_hyperellipticRoot {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) :
     (RatFunc K)⟮AdjoinRoot.root (HyperellipticPoly hf hd)⟯ = ⊤ :=
   IntermediateField.adjoin_root_eq_top (HyperellipticPoly hf hd)
+
 private theorem isFunctionField_hyperelliptic {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) :
     TauCeti.IsFunctionField K (HyperellipticFunctionField hf hd) := by
@@ -396,40 +417,49 @@ private theorem isFunctionField_hyperelliptic {K : Type u} [Field K] {f : Polyno
   have : FiniteDimensional (RatFunc K) (HyperellipticFunctionField hf hd) :=
     Module.finite_of_finrank_pos (by rw [hrank]; exact Nat.zero_lt_two)
   exact TauCeti.isFunctionField_iff_functionField.mpr inferInstance
+
 private abbrev hyperellipticCoordX {K : Type u} [Field K] {f : Polynomial K} (hf : Squarefree f)
     (hd : 1 ≤ f.natDegree) : HyperellipticFunctionField hf hd :=
   algebraMap (RatFunc K) (HyperellipticFunctionField hf hd) RatFunc.X
+
 private theorem transcendental_hyperellipticCoordX {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) : Transcendental K (hyperellipticCoordX hf hd) :=
   (transcendental_algebraMap_iff
     (FaithfulSMul.algebraMap_injective (RatFunc K) _)).mpr RatFunc.transcendental_X
+
 private theorem hyperellipticCoordX_ne_zero {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) : hyperellipticCoordX hf hd ≠ 0 :=
   (transcendental_hyperellipticCoordX hf hd).ne_zero
+
 /-- Proper integral two-chart curve scheme over `Spec K` for $y^2 = f(x)$. -/
 def hyperellipticCurve {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) : Scheme.{u} :=
   TauCeti.AlgebraicGeometry.twoChartModel (isFunctionField_hyperelliptic hf hd)
     (hyperellipticCoordX_ne_zero hf hd)
+
 /-- Structure morphism `hyperellipticCurve hf hd ⟶ Spec (.of K)` over `Spec K`. -/
 def hyperellipticCurveHom {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) : hyperellipticCurve hf hd ⟶ Spec (.of K) :=
   TauCeti.AlgebraicGeometry.twoChartModel (isFunctionField_hyperelliptic hf hd)
     (hyperellipticCoordX_ne_zero hf hd) ↘ Spec (.of K)
+
 /-- Canonical `Over (Spec K)` structure on `hyperellipticCurve hf hd`. -/
 instance instOverHyperellipticCurve {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) : (hyperellipticCurve hf hd).Over (Spec (.of K)) :=
   ⟨hyperellipticCurveHom hf hd⟩
+
 /-- `hyperellipticCurve hf hd` is an integral scheme. -/
 instance instIsIntegralHyperellipticCurve {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) : IsIntegral (hyperellipticCurve hf hd) :=
   inferInstanceAs (IsIntegral (TauCeti.AlgebraicGeometry.twoChartModel
     (isFunctionField_hyperelliptic hf hd) (hyperellipticCoordX_ne_zero hf hd)))
+
 /-- The structure morphism `hyperellipticCurve hf hd ↘ Spec (.of K)` is proper. -/
 instance instIsProperHyperellipticCurve {K : Type u} [Field K] {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) :
     IsProper (hyperellipticCurve hf hd ↘ Spec (.of K)) :=
   TauCeti.AlgebraicGeometry.twoChartModel.isProper
+
 /-- Automatic finite-dimensionality of `H¹(C_f, 𝒪_{C_f})` over `K`. -/
 instance instFiniteDimensionalCohomologyOneTrivialHyperellipticCurve {K : Type u} [Field K]
     {f : Polynomial K} (hf : Squarefree f) (hd : 1 ≤ f.natDegree) :
@@ -441,6 +471,7 @@ instance instFiniteDimensionalCohomologyOneTrivialHyperellipticCurve {K : Type u
   exact TauCeti.AlgebraicGeometry.finiteDimensional_cohomology_one_trivial_of_isProper K
     (X := TauCeti.AlgebraicGeometry.twoChartModel hF hx)
     (TauCeti.AlgebraicGeometry.twoChartModel.topologicalKrullDim_eq_one hxt)
+
 /-- Away from characteristic `2`, `hyperellipticCurve hf hd` has genus `(f.natDegree - 1) / 2`. -/
 theorem genus_hyperellipticCurve {K : Type u} [Field K] (h2 : (2 : K) ≠ 0) {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) :
@@ -451,6 +482,7 @@ theorem genus_hyperellipticCurve {K : Type u} [Field K] (h2 : (2 : K) ≠ 0) {f 
   exact (TauCeti.AlgebraicGeometry.twoChartModel.genus_eq_genus hxt hk).trans
     (TauCeti.genus_eq_of_sq_eq h2 hf hd (adjoin_hyperellipticRoot hf hd)
       (hyperellipticRoot_sq hf hd))
+
 /-- Away from characteristic `2`, for separable `f : Polynomial K` with `1 ≤ f.natDegree`,
 `C_f ↘ Spec K` is smooth of relative dimension `1`. -/
 theorem smoothOfRelativeDimension_one_hyperellipticCurve {K : Type u} [Field K]
@@ -528,6 +560,7 @@ theorem smoothOfRelativeDimension_one_hyperellipticCurve {K : Type u} [Field K]
     exact (HasRingHomProperty.iff_of_isAffine (P := @SmoothOfRelativeDimension 1)).mp hfin_sm
   · rw [TauCeti.AlgebraicGeometry.twoChartModel.chartCover_f_true]
     exact (HasRingHomProperty.iff_of_isAffine (P := @SmoothOfRelativeDimension 1)).mp hinf_sm
+
 /-- Away from characteristic `2`, for separable `f : Polynomial K` with `1 ≤ f.natDegree`,
 `C_f ↘ Spec K` is geometrically integral. -/
 theorem geometricallyIntegral_hyperellipticCurve {K : Type u} [Field K]
@@ -576,6 +609,7 @@ theorem geometricallyIntegral_hyperellipticCurve {K : Type u} [Field K]
     TauCeti.AlgebraicGeometry.GeometricallyIrreducible.of_comp_isDominant ιFin _
   have : GeometricallyConnected (hyperellipticCurve hsqf hd ↘ Spec (.of K)) := inferInstance
   infer_instance
+
 private noncomputable def hyperellipticPlaneEvalAlgHom {K : Type u} [Field K] {f : Polynomial K}
     (p : affineHyperellipticPoints f) :
     (MvPolynomial (Fin 2) K ⧸ Ideal.span {hyperellipticPlanePoly f}) →ₐ[K] K :=
@@ -590,14 +624,17 @@ private noncomputable def hyperellipticPlaneEvalAlgHom {K : Type u} [Field K] {f
       have hH : MvPolynomial.aeval ![p.1.1, p.1.2] (hyperellipticPlanePoly f) = 0 := by
         rw [hyperellipticPlanePoly, map_sub, map_pow, hx1, haeval, p.2, sub_self]
       rw [map_mul, hH, zero_mul]
+
 private theorem hyperellipticPlaneEvalAlgHom_X_zero {K : Type u} [Field K] {f : Polynomial K}
     (p : affineHyperellipticPoints f) :
     hyperellipticPlaneEvalAlgHom p (Ideal.Quotient.mk _ (MvPolynomial.X 0)) = p.1.1 := by
   simp [hyperellipticPlaneEvalAlgHom]
+
 private theorem hyperellipticPlaneEvalAlgHom_X_one {K : Type u} [Field K] {f : Polynomial K}
     (p : affineHyperellipticPoints f) :
     hyperellipticPlaneEvalAlgHom p (Ideal.Quotient.mk _ (MvPolynomial.X 1)) = p.1.2 := by
   simp [hyperellipticPlaneEvalAlgHom]
+
 /-- `K`-rational point on `hyperellipticCurve` attached to `p : affineHyperellipticPoints f`. -/
 def hyperellipticAffinePoint {K : Type u} [Field K] (h2 : (2 : K) ≠ 0) {f : Polynomial K}
     (hf : Squarefree f) (hd : 1 ≤ f.natDegree) (p : affineHyperellipticPoints f) :
@@ -608,6 +645,7 @@ def hyperellipticAffinePoint {K : Type u} [Field K] (h2 : (2 : K) ≠ 0) {f : Po
   Scheme.Hom.RationalPoint.map (TauCeti.AlgebraicGeometry.twoChartModel.ιFinite_over hF hx)
     (Scheme.Hom.rationalPointSpecEquivAlgHom.symm
       ((hyperellipticPlaneEvalAlgHom p).comp e.symm.toAlgHom))
+
 /-- The affine rational-point map `hyperellipticAffinePoint h2 hf hd` is injective. -/
 theorem hyperellipticAffinePoint_injective {K : Type u} [Field K] (h2 : (2 : K) ≠ 0)
     {f : Polynomial K} (hf : Squarefree f) (hd : 1 ≤ f.natDegree) :
@@ -628,6 +666,7 @@ theorem hyperellipticAffinePoint_injective {K : Type u} [Field K] (h2 : (2 : K) 
   simp only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AlgEquiv.symm_apply_apply,
     hyperellipticPlaneEvalAlgHom_X_zero, hyperellipticPlaneEvalAlgHom_X_one] at hx0 hx1
   exact Subtype.ext (Prod.ext hx0 hx1)
+
 @[simp, grind =]
 theorem hyperellipticAffinePoint_eq_iff {K : Type u} [Field K] (h2 : (2 : K) ≠ 0)
     {f : Polynomial K} (hf : Squarefree f) (hd : 1 ≤ f.natDegree)
@@ -647,6 +686,7 @@ theorem finite_rationalPoint_hyperellipticCurve {K : Type u} [Field K] [HasFalti
   have hg : 2 ≤ (hyperellipticCurve hf.squarefree hd1).genus K := by
     rw [genus_hyperellipticCurve h2 hf.squarefree hd1]; omega
   exact HasFaltingsMordell.finite_rationalPoint_of_two_le_genus _ hg
+
 /-- **Faltings's finiteness theorem (general field form)**: under `HasFaltingsMordell K` with
 `(2 : K) ≠ 0`, `f.Separable`, and `5 ≤ f.natDegree`, `affineHyperellipticPoints f` is finite. -/
 theorem finite_affineHyperellipticPoints_of_separable {K : Type u} [Field K]
@@ -655,18 +695,21 @@ theorem finite_affineHyperellipticPoints_of_separable {K : Type u} [Field K]
   have := finite_rationalPoint_hyperellipticCurve h2 hf hd
   exact Set.finite_coe_iff.mp (Finite.of_injective _
     (hyperellipticAffinePoint_injective h2 hf.squarefree (Nat.le_trans (Nat.le_add_left 1 4) hd)))
+
 /-- Under `HasFaltingsMordell K` and `(2 : K) ≠ 0`, `{x : K | IsSquare (f.eval x)}` is finite. -/
 theorem finite_isSquare_eval_of_separable {K : Type u} [Field K] [HasFaltingsMordell K]
     (h2 : (2 : K) ≠ 0) {f : Polynomial K} (hf : f.Separable) (hd : 5 ≤ f.natDegree) :
     {x : K | IsSquare (f.eval x)}.Finite := by
   rw [← fst_image_affineHyperellipticPoints]
   exact (finite_affineHyperellipticPoints_of_separable h2 hf hd).image Prod.fst
+
 /-- **Faltings's finiteness theorem over a perfect field**: under `HasFaltingsMordell K`,
 `(2 : K) ≠ 0`, `Squarefree f`, and `5 ≤ f.natDegree`, `affineHyperellipticPoints f` is finite. -/
 theorem finite_affineHyperellipticPoints {K : Type u} [Field K] [PerfectField K]
     [HasFaltingsMordell K] (h2 : (2 : K) ≠ 0) {f : Polynomial K} (hf : Squarefree f)
     (hd : 5 ≤ f.natDegree) : (affineHyperellipticPoints f).Finite :=
   finite_affineHyperellipticPoints_of_separable h2 (PerfectField.separable_iff_squarefree.mpr hf) hd
+
 /-- Square-value projection form over a perfect field satisfying `HasFaltingsMordell K`. -/
 theorem finite_isSquare_eval {K : Type u} [Field K] [PerfectField K] [HasFaltingsMordell K]
     (h2 : (2 : K) ≠ 0) {f : Polynomial K} (hf : Squarefree f) (hd : 5 ≤ f.natDegree) :
@@ -683,6 +726,7 @@ theorem finite_rationalPoint_hyperellipticCurve_of_numberField {K : Type u} [Fie
   have := hasFaltingsMordell_of_numberField K
   exact finite_rationalPoint_hyperellipticCurve two_ne_zero
     (PerfectField.separable_iff_squarefree.mpr hf) hd
+
 /-- **Faltings's affine finiteness theorem over number fields**: for squarefree `f : Polynomial K`
 with `5 ≤ f.natDegree`, `affineHyperellipticPoints f` is finite. -/
 @[megatheorem_corollary]
@@ -691,6 +735,7 @@ theorem finite_affineHyperellipticPoints_of_numberField {K : Type u} [Field K] [
     (affineHyperellipticPoints f).Finite := by
   have := hasFaltingsMordell_of_numberField K
   exact finite_affineHyperellipticPoints two_ne_zero hf hd
+
 /-- Over a number field `K`, `{x : K | IsSquare (f.eval x)}` is finite for `5 ≤ f.natDegree`. -/
 @[megatheorem_corollary]
 theorem finite_isSquare_eval_of_numberField {K : Type u} [Field K] [NumberField K]
@@ -709,8 +754,10 @@ private theorem separable_X_pow_six_add_one {K : Type*} [Field K] (h6 : (6 : K) 
   calc (1 : Polynomial K) * (X ^ 6 + 1) + (-C (6 : K)⁻¹ * X) * (C 6 * X ^ 5)
     _ = 1 + (1 - C (6 : K)⁻¹ * C 6) * X ^ 6 := by ring
     _ = 1 := by rw [hinv, sub_self, zero_mul, add_zero]
+
 private theorem natDegree_X_pow_six_add_one {K : Type*} [Field K] :
     (X ^ 6 + 1 : Polynomial K).natDegree = 6 := by compute_degree!
+
 /-- **Genus-`2` hyperelliptic model witness**: when `2 ≠ 0` and `6 ≠ 0`, `X ^ 6 + 1` defines a
 smooth, proper, geometrically integral curve over `Spec K` of genus `2`. -/
 theorem genus_hyperellipticCurve_X_pow_six_add_one {K : Type u} [Field K]
@@ -726,6 +773,7 @@ theorem genus_hyperellipticCurve_X_pow_six_add_one {K : Type u} [Field K]
     (genus_hyperellipticCurve h2 hsep.squarefree hd).trans (by rw [natDegree_X_pow_six_add_one])
   exact ⟨hsep.squarefree, hd, smoothOfRelativeDimension_one_hyperellipticCurve h2 hsep hd,
     geometricallyIntegral_hyperellipticCurve h2 hsep hd, hg⟩
+
 /-- **Unconditional finite-field witness**: over any finite field `K` with `2 ≠ 0` and `6 ≠ 0`,
 `X ^ 6 + 1` is separable of degree `6 ≥ 5` with finitely many affine points. -/
 theorem finite_affineHyperellipticPoints_X_pow_six_add_one_of_finite {K : Type u} [Field K]
@@ -735,11 +783,13 @@ theorem finite_affineHyperellipticPoints_X_pow_six_add_one_of_finite {K : Type u
   have hsep : (X ^ 6 + 1 : Polynomial K).Separable := separable_X_pow_six_add_one h6
   have hd : 5 ≤ (X ^ 6 + 1 : Polynomial K).natDegree := by rw [natDegree_X_pow_six_add_one]; decide
   exact ⟨hsep, hd, finite_affineHyperellipticPoints_of_separable h2 hsep hd⟩
+
 /-- **Concrete `ZMod 5` instantiation**: `2 ≠ 0`, `6 ≠ 0`, and finite affine points. -/
 theorem finite_affineHyperellipticPoints_X_pow_six_add_one_zmod_five :
     (2 : ZMod 5) ≠ 0 ∧ (6 : ZMod 5) ≠ 0 ∧
       (affineHyperellipticPoints (X ^ 6 + 1 : Polynomial (ZMod 5))).Finite :=
   ⟨by decide, by decide, Set.toFinite _⟩
+
 /-- **Sharpness of `5 ≤ f.natDegree`**: `X : Polynomial ℚ` is squarefree with infinite locus. -/
 theorem infinite_affineHyperellipticPoints_X_rat :
     Squarefree (X : Polynomial ℚ) ∧ (X : Polynomial ℚ).natDegree < 5 ∧
@@ -748,6 +798,7 @@ theorem infinite_affineHyperellipticPoints_X_rat :
   refine Set.infinite_of_injective_forall_mem (f := fun n : ℕ ↦ (((n : ℚ) ^ 2, (n : ℚ)) : ℚ × ℚ))
     (fun m n h ↦ Nat.cast_injective (R := ℚ) (congrArg Prod.snd h)) fun n ↦ ?_
   simp [mem_affineHyperellipticPoints_iff]
+
 /-- **Sharpness of `Squarefree f` at degree `6`**: `X ^ 6 : Polynomial ℚ` has infinite locus. -/
 theorem infinite_affineHyperellipticPoints_X_pow_six_rat :
     ¬ Squarefree (X ^ 6 : Polynomial ℚ) ∧ 5 ≤ (X ^ 6 : Polynomial ℚ).natDegree ∧
@@ -758,6 +809,7 @@ theorem infinite_affineHyperellipticPoints_X_pow_six_rat :
   refine Set.infinite_of_injective_forall_mem (f := fun n : ℕ ↦ (((n : ℚ), (n : ℚ) ^ 3) : ℚ × ℚ))
     (fun m n h ↦ Nat.cast_injective (R := ℚ) (congrArg Prod.fst h)) fun n ↦ ?_
   rw [mem_affineHyperellipticPoints_iff, eval_pow, eval_X]; ring
+
 /-- **Sharpness of `[HasFaltingsMordell K]`**: over `AlgebraicClosure ℚ`, `X ^ 6 + 1` is separable
 of degree `6 ≥ 5` yet has infinitely many affine points. -/
 theorem infinite_affineHyperellipticPoints_X_pow_six_add_one_algebraicClosure_rat :

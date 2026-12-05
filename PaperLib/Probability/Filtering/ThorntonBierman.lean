@@ -63,12 +63,16 @@ variable (U : Matrix (Fin m) (Fin m) R) (u : Fin m → R) (δ : R)
 lemma borderUpperRight_def : borderUpperRight U u δ = fun i j ↦
     Fin.lastCases (Fin.lastCases δ (fun _ ↦ 0) j)
       (fun i' ↦ Fin.lastCases (u i') (fun j' ↦ U i' j') j) i := rfl
+
 @[simp, grind =] lemma borderUpperRight_castSucc_castSucc (i j : Fin m) :
     borderUpperRight U u δ i.castSucc j.castSucc = U i j := by simp [borderUpperRight_def]
+
 @[simp, grind =] lemma borderUpperRight_castSucc_last (i : Fin m) :
     borderUpperRight U u δ i.castSucc (Fin.last m) = u i := by simp [borderUpperRight_def]
+
 @[simp, grind =] lemma borderUpperRight_last_castSucc (j : Fin m) :
     borderUpperRight U u δ (Fin.last m) j.castSucc = 0 := by simp [borderUpperRight_def]
+
 @[simp, grind =] lemma borderUpperRight_last_last :
     borderUpperRight U u δ (Fin.last m) (Fin.last m) = δ := by simp [borderUpperRight_def]
 end BorderedMatrixAPI
@@ -96,6 +100,7 @@ section ThorntonDefs
 def thorntonPivotScalar {R ι : Type*} [Semiring R] [Fintype ι] {m : ℕ}
     (w : ι → R) (W : Matrix (Fin (m + 1)) ι R) : R :=
   ∑ s : ι, w s * W (Fin.last m) s ^ 2
+
 /-- Definitional unfolding of `thorntonPivotScalar w W`. -/
 lemma thorntonPivotScalar_def {R ι : Type*} [Semiring R] [Fintype ι] {m : ℕ}
     (w : ι → R) (W : Matrix (Fin (m + 1)) ι R) :
@@ -110,18 +115,23 @@ $u_j(w, W) = d_m(w, W)^{-1} \sum_{s \in \iota} w_s W_{j, s} W_{m, s}$. -/
 @[expose]
 def thorntonOffDiagCol : Fin m → K :=
   fun j ↦ (thorntonPivotScalar w W)⁻¹ * ∑ s : ι, w s * W j.castSucc s * W (Fin.last m) s
+
 /-- Definitional unfolding of `thorntonOffDiagCol w W`. -/
 lemma thorntonOffDiagCol_def : thorntonOffDiagCol w W = fun j ↦
     (thorntonPivotScalar w W)⁻¹ * ∑ s : ι, w s * W j.castSucc s * W (Fin.last m) s := rfl
+
 @[simp, grind =] lemma thorntonOffDiagCol_apply (j : Fin m) : thorntonOffDiagCol w W j =
     (thorntonPivotScalar w W)⁻¹ * ∑ s : ι, w s * W j.castSucc s * W (Fin.last m) s := rfl
+
 /-- Thornton deflated generator matrix $W'(w, W)_{j, s} = W_{j, s} - u_j(w, W) W_{m, s}$. -/
 @[expose]
 def thorntonDeflate : Matrix (Fin m) ι K :=
   fun j s ↦ W j.castSucc s - thorntonOffDiagCol w W j * W (Fin.last m) s
+
 /-- Definitional unfolding of `thorntonDeflate w W`. -/
 lemma thorntonDeflate_def : thorntonDeflate w W =
     fun j s ↦ W j.castSucc s - thorntonOffDiagCol w W j * W (Fin.last m) s := rfl
+
 @[simp, grind =] lemma thorntonDeflate_apply (j : Fin m) (s : ι) :
     thorntonDeflate w W j s = W j.castSucc s - thorntonOffDiagCol w W j * W (Fin.last m) s := rfl
 end StepDefs
@@ -133,8 +143,10 @@ def thorntonMWGS : {m : ℕ} → (ι → K) → Matrix (Fin m) ι K → Matrix (
   | _ + 1, w, W =>
     let prev := thorntonMWGS w (thorntonDeflate w W)
     (borderUpperRight prev.1 (thorntonOffDiagCol w W) 1, Fin.snoc prev.2 (thorntonPivotScalar w W))
+
 @[simp, grind =] lemma thorntonMWGS_zero (w : ι → K) (W : Matrix (Fin 0) ι K) :
     thorntonMWGS w W = (1, Fin.elim0) := rfl
+
 @[simp, grind =] lemma thorntonMWGS_succ {m : ℕ} (w : ι → K) (W : Matrix (Fin (m + 1)) ι K) :
     thorntonMWGS w W =
       (borderUpperRight (thorntonMWGS w (thorntonDeflate w W)).1 (thorntonOffDiagCol w W) 1,
@@ -149,12 +161,15 @@ variable [Semiring R] (F U : Matrix (Fin n) (Fin n) R) (G : Matrix (Fin n) (Fin 
 concatenating the $n$ columns of $F U$ with the $q$ columns of $G$. -/
 @[expose]
 def thorntonTimeUpdateGen : Matrix (Fin n) (Fin (n + q)) R := fun i ↦ Fin.append ((F * U) i) (G i)
+
 /-- Definitional unfolding of `thorntonTimeUpdateGen F U G`. -/
 lemma thorntonTimeUpdateGen_def :
     thorntonTimeUpdateGen F U G = fun i ↦ Fin.append ((F * U) i) (G i) := rfl
+
 @[simp, grind =] lemma thorntonTimeUpdateGen_castAdd (i j : Fin n) :
     thorntonTimeUpdateGen F U G i (Fin.castAdd q j) = (F * U) i j := by
   simp [thorntonTimeUpdateGen_def, Fin.append_left]
+
 @[simp, grind =] lemma thorntonTimeUpdateGen_natAdd (i : Fin n) (k : Fin q) :
     thorntonTimeUpdateGen F U G i (Fin.natAdd n k) = G i k := by
   simp [thorntonTimeUpdateGen_def, Fin.append_right]
@@ -164,11 +179,14 @@ variable (d : Fin n → R) (θ : Fin q → R)
 /-- Stacked time-update weight vector $\omega_{\mathrm{tu}}(d, \theta) = (d, \theta)$. -/
 @[expose]
 def thorntonTimeUpdateWeights : Fin (n + q) → R := Fin.append d θ
+
 /-- Definitional unfolding of `thorntonTimeUpdateWeights d θ`. -/
 lemma thorntonTimeUpdateWeights_def : thorntonTimeUpdateWeights d θ = Fin.append d θ := rfl
+
 @[simp, grind =] lemma thorntonTimeUpdateWeights_castAdd (j : Fin n) :
     thorntonTimeUpdateWeights d θ (Fin.castAdd q j) = d j := by
   simp [thorntonTimeUpdateWeights_def, Fin.append_left]
+
 @[simp, grind =] lemma thorntonTimeUpdateWeights_natAdd (k : Fin q) :
     thorntonTimeUpdateWeights d θ (Fin.natAdd n k) = θ k := by
   simp [thorntonTimeUpdateWeights_def, Fin.append_right]
@@ -184,6 +202,7 @@ private lemma mul_diagonal_mul_transpose_apply {R ι κ : Type*} [CommSemiring R
     (U * diagonal d * Uᵀ) i j = ∑ k : κ, d k * U i k * U j k := by
   rw [Matrix.mul_apply]; simp only [Matrix.mul_diagonal, Matrix.transpose_apply]
   exact Finset.sum_congr rfl fun k _ ↦ by ring
+
 private lemma dotProduct_mulVec_mul_diagonal_mul_transpose {R ι κ : Type*} [CommSemiring R]
     [Fintype ι] [Fintype κ] [DecidableEq κ] (W : Matrix ι κ R) (w : κ → R) (x : ι → R) :
     x ⬝ᵥ ((W * diagonal w * Wᵀ) *ᵥ x) = ∑ s : κ, w s * (Wᵀ *ᵥ x) s ^ 2 := by
@@ -196,6 +215,7 @@ private lemma dotProduct_mulVec_mul_diagonal_mul_transpose {R ι κ : Type*} [Co
     _ = ∑ s : κ, w s * (Wᵀ *ᵥ x) s ^ 2 := by
           simp only [dotProduct, Matrix.mulVec_diagonal]
           exact Finset.sum_congr rfl fun s _ ↦ by ring
+
 /-- Global uniqueness of unipotent $U \mathrm{diag}(d) U^\top$ factorizations over any commutative
 integral domain when the diagonal factor of the first representation has no zero entries. -/
 theorem eq_of_isUpperUnitriangular_mul_diagonal_mul_transpose_eq
@@ -240,6 +260,7 @@ theorem eq_of_isUpperUnitriangular_mul_diagonal_mul_transpose_eq
       · rw [hU₁.apply_diag i, hU₂.apply_diag i]
       · rw [hU₁.isUpperTriangular hji, hU₂.isUpperTriangular hji]
   exact ⟨funext fun j ↦ (hcol j).1, Matrix.ext fun i j ↦ (hcol j).2 i⟩
+
 /-- For any upper-unitriangular matrix $U$ over a star-ordered commutative integral domain with
 trivial involution, $U \mathrm{diag}(d) U^\top$ is positive definite if and only if every diagonal
 entry $d_i$ is strictly positive. -/
@@ -262,6 +283,7 @@ theorem isUpperUnitriangular_thorntonMWGS {m : ℕ} (w : ι → K) (W : Matrix (
   | succ m ih =>
     rw [thorntonMWGS_succ]
     exact isUpperUnitriangular_borderUpperRight (ih (thorntonDeflate w W)) (thorntonOffDiagCol w W)
+
 /-- Weighted orthogonality of every deflated row of `thorntonDeflate w W` against the bottom row of
 $W$ whenever the bottom-row pivot scalar is nonzero. -/
 theorem thorntonDeflate_weighted_orthog {m : ℕ} (w : ι → K) (W : Matrix (Fin (m + 1)) ι K)
@@ -273,6 +295,7 @@ theorem thorntonDeflate_weighted_orthog {m : ℕ} (w : ι → K) (W : Matrix (Fi
     rw [thorntonPivotScalar_def, Finset.mul_sum]; exact Finset.sum_congr rfl fun s _ ↦ by ring
   rw [hsum, thorntonOffDiagCol_apply, mul_comm (thorntonPivotScalar w W)⁻¹, mul_assoc,
     inv_mul_cancel₀ hd, mul_one, sub_self]
+
 /-- Exact weighted Gram reconstruction for Thornton's MWGS factorization over any field whenever all
 computed diagonal factors are nonzero. -/
 theorem thorntonMWGS_mul_diagonal_mul_transpose [DecidableEq ι] {m : ℕ}
@@ -324,6 +347,7 @@ theorem thorntonMWGS_mul_diagonal_mul_transpose [DecidableEq ι] {m : ℕ}
           rw [hiW, hlW]; ring
         rw [hdecomp, thorntonDeflate_weighted_orthog w W hd_last i',
           thorntonDeflate_weighted_orthog w W hd_last l', mul_zero, mul_zero, add_zero, add_zero]
+
 /-- Uniqueness of Thornton's MWGS factorization among all upper-unitriangular $U D U^\top$
 factorizations of $W \mathrm{diag}(w) W^\top$. -/
 theorem eq_thorntonMWGS_of_mul_diagonal_mul_transpose_eq [DecidableEq ι] {m : ℕ}
@@ -379,6 +403,7 @@ theorem thorntonMWGS_pos_of_dotProduct_mulVec_pos {m : ℕ} (w : ι → K) (W : 
     have hprev := ih (thorntonDeflate w W) hdef_pos
     intro i; rw [thorntonMWGS_succ]
     refine Fin.lastCases (by simpa using hlast) (fun j ↦ by simpa using hprev j) i
+
 /-- Over any linearly ordered field, strict positivity of the quadratic form of
 $W \mathrm{diag}(w) W^\top$ implies both strict positivity of all Thornton MWGS diagonal factors and
 exact weighted Gram reconstruction. -/
@@ -390,6 +415,7 @@ theorem thorntonMWGS_pos_and_eq_of_dotProduct_mulVec_pos {m : ℕ} (w : ι → K
         W * diagonal w * Wᵀ := by
   have hpos := thorntonMWGS_pos_of_dotProduct_mulVec_pos w W hM
   exact ⟨hpos, thorntonMWGS_mul_diagonal_mul_transpose w W fun i ↦ (hpos i).ne'⟩
+
 /-- Over any linearly ordered field, if all weights $w_s$ are strictly positive and $W^\top$ has
 injective action on vectors, then Thornton's MWGS recursion yields strictly positive diagonal
 factors and an exact factorization of $W \mathrm{diag}(w) W^\top$. -/
@@ -404,6 +430,7 @@ theorem thorntonMWGS_pos_and_eq_of_weights_pos {m : ℕ} {w : ι → K} {W : Mat
   obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ι, (Wᵀ *ᵥ x) s₀ ≠ 0 := Function.ne_iff.mp hWx
   exact Finset.sum_pos' (fun s _ ↦ mul_nonneg (hw s).le (sq_nonneg _))
     ⟨s₀, Finset.mem_univ s₀, mul_pos (hw s₀) (sq_pos_of_ne_zero hs₀)⟩
+
 /-- Over any linearly ordered field with trivial involution (in particular `ℝ`), positive
 definiteness of $W \mathrm{diag}(w) W^\top$ implies strict positivity of all Thornton MWGS diagonal
 factors and exact weighted Gram reconstruction. -/
@@ -433,18 +460,22 @@ def biermanCarry : ℕ → R × (Fin n → R)
     if h : t < n then
       (prev.1 + f ⟨t, h⟩ * v ⟨t, h⟩, fun i ↦ prev.2 i + U i ⟨t, h⟩ * v ⟨t, h⟩)
     else prev
+
 @[simp, grind =] lemma biermanCarry_zero : biermanCarry f v r U 0 = (r, 0) := rfl
+
 /-- Definitional one-step unfolding of `biermanCarry f v r U (t + 1)`. -/
 lemma biermanCarry_succ (t : ℕ) : biermanCarry f v r U (t + 1) =
     let prev := biermanCarry f v r U t
     if h : t < n then
       (prev.1 + f ⟨t, h⟩ * v ⟨t, h⟩, fun i ↦ prev.2 i + U i ⟨t, h⟩ * v ⟨t, h⟩)
     else prev := rfl
+
 @[simp, grind =] lemma biermanCarry_succ_of_lt {t : ℕ} (ht : t < n) :
     biermanCarry f v r U (t + 1) =
       ((biermanCarry f v r U t).1 + f ⟨t, ht⟩ * v ⟨t, ht⟩,
         fun i ↦ (biermanCarry f v r U t).2 i + U i ⟨t, ht⟩ * v ⟨t, ht⟩) := by
   simp [biermanCarry_succ, ht]
+
 @[simp, grind =] lemma biermanCarry_succ_of_ge {t : ℕ} (ht : n ≤ t) :
     biermanCarry f v r U (t + 1) = biermanCarry f v r U t := by
   simp [biermanCarry_succ, not_lt.mpr ht]
@@ -463,6 +494,7 @@ def biermanScalarUpdate : Matrix (Fin n) (Fin n) K × (Fin n → K) × (Fin n �
   (fun i j ↦ U i j - (f j / (carry j.1).1) * (carry j.1).2 i,
    fun j ↦ d j * (carry j.1).1 / (carry (j.1 + 1)).1,
    fun i ↦ (carry n).2 i / (carry n).1)
+
 /-- Definitional unfolding of `biermanScalarUpdate h r U d`. -/
 lemma biermanScalarUpdate_def : biermanScalarUpdate h r U d =
     let f : Fin n → K := Uᵀ *ᵥ h
@@ -471,14 +503,17 @@ lemma biermanScalarUpdate_def : biermanScalarUpdate h r U d =
     (fun i j ↦ U i j - (f j / (carry j.1).1) * (carry j.1).2 i,
      fun j ↦ d j * (carry j.1).1 / (carry (j.1 + 1)).1,
      fun i ↦ (carry n).2 i / (carry n).1) := rfl
+
 @[simp, grind =] lemma biermanScalarUpdate_fst_apply (i j : Fin n) :
     (biermanScalarUpdate h r U d).1 i j = U i j -
       ((Uᵀ *ᵥ h) j / (biermanCarry (Uᵀ *ᵥ h) (fun k ↦ d k * (Uᵀ *ᵥ h) k) r U j.1).1) *
         (biermanCarry (Uᵀ *ᵥ h) (fun k ↦ d k * (Uᵀ *ᵥ h) k) r U j.1).2 i := rfl
+
 @[simp, grind =] lemma biermanScalarUpdate_snd_fst_apply (j : Fin n) :
     (biermanScalarUpdate h r U d).2.1 j =
       d j * (biermanCarry (Uᵀ *ᵥ h) (fun k ↦ d k * (Uᵀ *ᵥ h) k) r U j.1).1 /
         (biermanCarry (Uᵀ *ᵥ h) (fun k ↦ d k * (Uᵀ *ᵥ h) k) r U (j.1 + 1)).1 := rfl
+
 @[simp, grind =] lemma biermanScalarUpdate_snd_snd_apply (i : Fin n) :
     (biermanScalarUpdate h r U d).2.2 i =
       (biermanCarry (Uᵀ *ᵥ h) (fun k ↦ d k * (Uᵀ *ᵥ h) k) r U n).2 i /
@@ -500,6 +535,7 @@ theorem biermanCarry_fst_eq_sum {R : Type*} [Semiring R] {n : ℕ}
     have hlt : t < n := Nat.lt_of_succ_le ht
     rw [biermanCarry_succ_of_lt _ _ _ _ hlt]; dsimp only
     rw [ih hlt.le, Fin.sum_univ_castSucc, add_assoc]; rfl
+
 /-- Closed partial-sum formula for the vector carry $b_{t, i}$ at step $0 \le t \le n$. -/
 theorem biermanCarry_snd_eq_sum {R : Type*} [Semiring R] {n : ℕ}
     (f v : Fin n → R) (r : R) (U : Matrix (Fin n) (Fin n) R) {t : ℕ} (ht : t ≤ n) (i : Fin n) :
@@ -511,6 +547,7 @@ theorem biermanCarry_snd_eq_sum {R : Type*} [Semiring R] {n : ℕ}
     have hlt : t < n := Nat.lt_of_succ_le ht
     rw [biermanCarry_succ_of_lt _ _ _ _ hlt]; dsimp only
     rw [ih hlt.le, Fin.sum_univ_castSucc]; rfl
+
 /-- At the terminal step $t = n$, the Bierman scalar carry equals the scalar innovation variance
 $r + h^\top (U \mathrm{diag}(d) U^\top) h$. -/
 theorem biermanCarry_fst_eq_quad {R : Type*} [CommSemiring R] {n : ℕ}
@@ -520,6 +557,7 @@ theorem biermanCarry_fst_eq_quad {R : Type*} [CommSemiring R] {n : ℕ}
   rw [biermanCarry_fst_eq_sum _ _ _ _ le_rfl, dotProduct_mulVec_mul_diagonal_mul_transpose]
   congr 1; refine Finset.sum_congr rfl fun s _ ↦ ?_
   change (Uᵀ *ᵥ h) s * (d s * (Uᵀ *ᵥ h) s) = d s * (Uᵀ *ᵥ h) s ^ 2; ring
+
 /-- At the terminal step $t = n$, the Bierman vector carry equals the cross-covariance vector
 $(U \mathrm{diag}(d) U^\top) h$. -/
 theorem biermanCarry_snd_eq_mulVec {R : Type*} [CommSemiring R] {n : ℕ}
@@ -553,6 +591,7 @@ theorem isUpperUnitriangular_biermanScalarUpdate (h : Fin n → K) (r : K)
   · rw [biermanScalarUpdate_fst_apply, hb_zero i j hji.le, mul_zero, sub_zero,
       hU.isUpperTriangular hji]
   · rw [biermanScalarUpdate_fst_apply, hb_zero i i le_rfl, mul_zero, sub_zero, hU.apply_diag i]
+
 /-- Bierman's scalar gain vector equals $(r + h^\top P h)^{-1} P h$ for
 $P = U \mathrm{diag}(d) U^\top$ over any field (with the convention $x / 0 = 0 = 0^{-1} x$). -/
 theorem biermanScalarUpdate_gain_eq (h : Fin n → K) (r : K) (U : Matrix (Fin n) (Fin n) K)
@@ -562,6 +601,7 @@ theorem biermanScalarUpdate_gain_eq (h : Fin n → K) (r : K) (U : Matrix (Fin n
   ext i
   rw [biermanScalarUpdate_snd_snd_apply, biermanCarry_fst_eq_quad, biermanCarry_snd_eq_mulVec,
     Pi.smul_apply, smul_eq_mul, div_eq_inv_mul]
+
 /-- Field-level exact rank-one covariance update identity for Bierman's scalar UD update whenever
 every intermediate carry scalar $\alpha_t$ ($0 \le t \le n$) is nonzero. -/
 theorem biermanScalarUpdate_mul_diagonal_mul_transpose (h : Fin n → K) (r : K)
@@ -626,6 +666,7 @@ theorem biermanCarry_fst_pos (h : Fin n → K) {r : K} (U : Matrix (Fin n) (Fin 
         rw [hsq]; exact mul_nonneg (hd ⟨t, ht⟩) (sq_nonneg _)
       exact add_pos_of_pos_of_nonneg ih hterm
     · rw [biermanCarry_succ_of_ge _ _ _ _ (not_lt.mp ht)]; exact ih
+
 /-- Over any linearly ordered field, Bierman's rank-one covariance identity holds unconditionally
 whenever $r > 0$ and $d_j \ge 0$ for all $j$. -/
 theorem biermanScalarUpdate_mul_diagonal_mul_transpose_of_pos (h : Fin n → K) {r : K}
@@ -637,6 +678,7 @@ theorem biermanScalarUpdate_mul_diagonal_mul_transpose_of_pos (h : Fin n → K) 
           vecMulVec ((U * diagonal d * Uᵀ) *ᵥ h) ((U * diagonal d * Uᵀ) *ᵥ h) :=
   biermanScalarUpdate_mul_diagonal_mul_transpose h r U d fun t _ ↦
     (biermanCarry_fst_pos h U hr hd t).ne'
+
 /-- Over any linearly ordered field, Bierman's scalar UD update preserves strict positivity of the
 diagonal variance factors whenever $r > 0$ and $d_j > 0$ for all $j$. -/
 theorem biermanScalarUpdate_diag_pos (h : Fin n → K) {r : K} (U : Matrix (Fin n) (Fin n) K)
@@ -667,6 +709,7 @@ theorem thorntonTimeUpdateGen_mul_diagonal_mul_transpose {R : Type*} [CommSemiri
   simp only [Matrix.add_apply, mul_diagonal_mul_transpose_apply, Fin.sum_univ_add,
     thorntonTimeUpdateGen_castAdd, thorntonTimeUpdateGen_natAdd,
     thorntonTimeUpdateWeights_castAdd, thorntonTimeUpdateWeights_natAdd]
+
 /-- Real identification of the stacked time-update weighted Gram matrix with
 `ProbabilityTheory.kalmanTimeUpdateCov`. -/
 theorem thorntonTimeUpdateGen_eq_kalmanTimeUpdateCov {n q : ℕ}
@@ -676,6 +719,7 @@ theorem thorntonTimeUpdateGen_eq_kalmanTimeUpdateCov {n q : ℕ}
         (thorntonTimeUpdateGen F U G)ᵀ =
       kalmanTimeUpdateCov F G (diagonal θ) (U * diagonal d * Uᵀ) :=
   thorntonTimeUpdateGen_mul_diagonal_mul_transpose F U G d θ
+
 /-- Positive definiteness of `kalmanTimeUpdateCov F G (diagonal θ) (U * diagonal d * Uᵀ)` when $F$
 is invertible, $U$ is upper unitriangular, $d > 0$, and $\theta \ge 0$. -/
 theorem posDef_kalmanTimeUpdateCov_of_ud {n q : ℕ}
@@ -692,6 +736,7 @@ theorem posDef_kalmanTimeUpdateCov_of_ud {n q : ℕ}
     simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
       (Matrix.posSemidef_diagonal_iff.mpr hθ).mul_mul_conjTranspose_same G
   exact hFPF.add_posSemidef hGΘG
+
 /-- Complete bridge from Thornton's MWGS factorization of the stacked time-update pre-array to
 `kalmanTimeUpdateCov` whenever the predicted covariance is positive definite. -/
 theorem thorntonMWGS_kalmanTimeUpdateCov {n q : ℕ}
@@ -713,6 +758,7 @@ theorem thorntonMWGS_kalmanTimeUpdateCov {n q : ℕ}
   obtain ⟨hpos, hrec⟩ := thorntonMWGS_pos_and_eq_of_posDef hM
   exact ⟨isUpperUnitriangular_thorntonMWGS _ _, hpos,
     hrec.trans (thorntonTimeUpdateGen_eq_kalmanTimeUpdateCov F U G d θ)⟩
+
 /-- On any one-element measurement index type `[Unique nz]`, Bierman's terminal carry scalar
 $\alpha_n$ coincides with the unique entry of `kalmanInnovCov`. -/
 theorem biermanCarry_fst_eq_kalmanInnovCov {nz : Type*} [Unique nz] {n : ℕ}
@@ -728,6 +774,7 @@ theorem biermanCarry_fst_eq_kalmanInnovCov {nz : Type*} [Unique nz] {n : ℕ}
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ by ring
   exact hquad (U * diagonal d * Uᵀ)
+
 /-- Complete bridge from Bierman's scalar UD measurement update to `kalmanInnovCov`,
 `kalmanFilterGain`, and `kalmanMeasUpdateCov` on any one-element measurement coordinate type
 `[Unique nz]`. -/
@@ -786,6 +833,7 @@ theorem biermanScalarUpdate_kalmanMeasUpdateCov {nz : Type*} [Unique nz] {n : �
       (biermanScalarUpdate (H default) (R default default) U d).2.2 i * (H * P) default l
     rw [biermanScalarUpdate_gain_eq, Pi.smul_apply, smul_eq_mul, hHP, mul_assoc]
   exact ⟨hS_pos, hgain, hcov⟩
+
 /-- Specialization of `biermanScalarUpdate_kalmanMeasUpdateCov` to the canonical scalar measurement
 coordinate type `Fin 1`. -/
 theorem biermanScalarUpdate_kalmanMeasUpdateCov_fin_one {n : ℕ}

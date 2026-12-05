@@ -70,6 +70,7 @@ variable {𝕜 I J : Type*} [RCLike 𝕜] [Fintype I]
 noncomputable def tripleProduct (Φ : Matrix I J 𝕜) (j k l : J) : 𝕜 :=
   ⟪frameCol Φ j, frameCol Φ k⟫_𝕜 * ⟪frameCol Φ k, frameCol Φ l⟫_𝕜 *
     ⟪frameCol Φ l, frameCol Φ j⟫_𝕜
+
 theorem tripleProduct_def (Φ : Matrix I J 𝕜) (j k l : J) :
     tripleProduct Φ j k l =
       ⟪frameCol Φ j, frameCol Φ k⟫_𝕜 * ⟪frameCol Φ k, frameCol Φ l⟫_𝕜 *
@@ -92,12 +93,16 @@ variable {𝕜 I J : Type*} [RCLike 𝕜] [Fintype I] [DecidableEq I]
 
 private lemma star_mul_self_one {z : 𝕜} (hz : ‖z‖ = 1) : star z * z = 1 := by
   rw [RCLike.star_def, RCLike.conj_mul, hz, RCLike.ofReal_one, one_pow]
+
 private lemma mul_star_self_one {z : 𝕜} (hz : ‖z‖ = 1) : z * star z = 1 := by
   rw [mul_comm, star_mul_self_one hz]
+
 private lemma star_eq_inv_of_norm_one {z : 𝕜} (hz : ‖z‖ = 1) : star z = z⁻¹ :=
   eq_inv_of_mul_eq_one_left (star_mul_self_one hz)
+
 private lemma unitary_mul_conjT (U : Matrix.unitaryGroup I 𝕜) : U.1 * U.1ᴴ = 1 := by
   simpa [Matrix.star_eq_conjTranspose] using (Matrix.mem_unitaryGroup_iff.mp U.2)
+
 private lemma unitary_conjT_mul (U : Matrix.unitaryGroup I 𝕜) : U.1ᴴ * U.1 = 1 := by
   simpa [Matrix.star_eq_conjTranspose] using (Matrix.mem_unitaryGroup_iff'.mp U.2)
 
@@ -106,10 +111,12 @@ some unitary `U ∈ unitaryGroup I 𝕜` and unimodular column phases `η : J �
 def IsSwitchingEquivalent [Fintype J] [DecidableEq J] (Φ Ψ : Matrix I J 𝕜) : Prop :=
   ∃ (U : Matrix.unitaryGroup I 𝕜) (η : J → 𝕜),
     (∀ j, ‖η j‖ = 1) ∧ Ψ = U.1 * Φ * Matrix.diagonal η
+
 theorem isSwitchingEquivalent_def [Fintype J] [DecidableEq J] (Φ Ψ : Matrix I J 𝕜) :
     IsSwitchingEquivalent Φ Ψ =
       (∃ (U : Matrix.unitaryGroup I 𝕜) (η : J → 𝕜),
         (∀ j, ‖η j‖ = 1) ∧ Ψ = U.1 * Φ * Matrix.diagonal η) := rfl
+
 @[simp, grind =] theorem isSwitchingEquivalent_iff [Fintype J] [DecidableEq J]
     {Φ Ψ : Matrix I J 𝕜} :
     IsSwitchingEquivalent Φ Ψ ↔
@@ -361,8 +368,10 @@ variable {𝕜 I₁ I₂ J : Type*} [RCLike 𝕜] [Fintype I₁] [Fintype I₂] 
 `Ψᴴ * Ψ = (A : 𝕜) • 1 - Φᴴ * Φ`. -/
 def IsNaimarkComplement (Φ : Matrix I₁ J 𝕜) (Ψ : Matrix I₂ J 𝕜) (A : ℝ) : Prop :=
   Ψᴴ * Ψ = (A : 𝕜) • (1 : Matrix J J 𝕜) - Φᴴ * Φ
+
 theorem isNaimarkComplement_def (Φ : Matrix I₁ J 𝕜) (Ψ : Matrix I₂ J 𝕜) (A : ℝ) :
     IsNaimarkComplement Φ Ψ A = (Ψᴴ * Ψ = (A : 𝕜) • (1 : Matrix J J 𝕜) - Φᴴ * Φ) := rfl
+
 @[simp, grind =] theorem isNaimarkComplement_iff {Φ : Matrix I₁ J 𝕜} {Ψ : Matrix I₂ J 𝕜} {A : ℝ} :
     IsNaimarkComplement Φ Ψ A ↔ Ψᴴ * Ψ = (A : 𝕜) • (1 : Matrix J J 𝕜) - Φᴴ * Φ := Iff.rfl
 
@@ -556,10 +565,12 @@ variable {𝕜 I J : Type*} [RCLike 𝕜] [Fintype I] [DecidableEq I]
 def IsVectorAutomorphism (Φ : Matrix I J 𝕜) (U : Matrix.unitaryGroup I 𝕜)
     (σ : Equiv.Perm J) : Prop :=
   ∀ j : J, WithLp.toLp 2 (U.1.mulVec (frameCol Φ j)) = frameCol Φ (σ j)
+
 theorem isVectorAutomorphism_def (Φ : Matrix I J 𝕜) (U : Matrix.unitaryGroup I 𝕜)
     (σ : Equiv.Perm J) :
     IsVectorAutomorphism Φ U σ =
       (∀ j : J, WithLp.toLp 2 (U.1.mulVec (frameCol Φ j)) = frameCol Φ (σ j)) := rfl
+
 @[simp, grind =] theorem isVectorAutomorphism_iff {Φ : Matrix I J 𝕜}
     {U : Matrix.unitaryGroup I 𝕜} {σ : Equiv.Perm J} :
     IsVectorAutomorphism Φ U σ ↔
@@ -580,11 +591,13 @@ def IsLineAutomorphism (Φ : Matrix I J 𝕜) (U : Matrix.unitaryGroup I 𝕜)
     (σ : Equiv.Perm J) : Prop :=
   ∃ η : J → 𝕜, (∀ j, ‖η j‖ = 1) ∧
     ∀ j : J, WithLp.toLp 2 (U.1.mulVec (frameCol Φ j)) = η j • frameCol Φ (σ j)
+
 theorem isLineAutomorphism_def (Φ : Matrix I J 𝕜) (U : Matrix.unitaryGroup I 𝕜)
     (σ : Equiv.Perm J) :
     IsLineAutomorphism Φ U σ =
       (∃ η : J → 𝕜, (∀ j, ‖η j‖ = 1) ∧
         ∀ j : J, WithLp.toLp 2 (U.1.mulVec (frameCol Φ j)) = η j • frameCol Φ (σ j)) := rfl
+
 @[simp, grind =] theorem isLineAutomorphism_iff {Φ : Matrix I J 𝕜}
     {U : Matrix.unitaryGroup I 𝕜} {σ : Equiv.Perm J} :
     IsLineAutomorphism Φ U σ ↔
@@ -686,9 +699,11 @@ def vectorSymmetryGroup (Φ : Matrix I J 𝕜) : Subgroup (Equiv.Perm J) where
       WithLp.toLp 2 ((U⁻¹ : Matrix.unitaryGroup I 𝕜).1.mulVec v)) (hU (σ⁻¹ j))
     rw [toLp_inv_mulVec_mulVec, show σ (σ⁻¹ j) = j from Equiv.apply_symm_apply σ j] at h1
     exact h1.symm
+
 theorem vectorSymmetryGroup_def (Φ : Matrix I J 𝕜) :
     (vectorSymmetryGroup Φ : Set (Equiv.Perm J)) =
       {σ : Equiv.Perm J | ∃ U : Matrix.unitaryGroup I 𝕜, IsVectorAutomorphism Φ U σ} := rfl
+
 @[simp, grind =] theorem mem_vectorSymmetryGroup {Φ : Matrix I J 𝕜} {σ : Equiv.Perm J} :
     σ ∈ vectorSymmetryGroup Φ ↔
       ∃ U : Matrix.unitaryGroup I 𝕜, IsVectorAutomorphism Φ U σ := Iff.rfl
@@ -721,9 +736,11 @@ def lineSymmetryGroup (Φ : Matrix I J 𝕜) : Subgroup (Equiv.Perm J) where
     rw [hsmul, show σ (σ⁻¹ j) = j from Equiv.apply_symm_apply σ j] at h1
     have h2 := congrArg (star (η (σ⁻¹ j)) • ·) h1
     rw [smul_smul, star_mul_self_one (hη (σ⁻¹ j)), one_smul] at h2; exact h2.symm
+
 theorem lineSymmetryGroup_def (Φ : Matrix I J 𝕜) :
     (lineSymmetryGroup Φ : Set (Equiv.Perm J)) =
       {σ : Equiv.Perm J | ∃ U : Matrix.unitaryGroup I 𝕜, IsLineAutomorphism Φ U σ} := rfl
+
 @[simp, grind =] theorem mem_lineSymmetryGroup {Φ : Matrix I J 𝕜} {σ : Equiv.Perm J} :
     σ ∈ lineSymmetryGroup Φ ↔
       ∃ U : Matrix.unitaryGroup I 𝕜, IsLineAutomorphism Φ U σ := Iff.rfl

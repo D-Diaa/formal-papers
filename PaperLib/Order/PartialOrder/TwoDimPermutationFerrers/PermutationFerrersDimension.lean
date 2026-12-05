@@ -71,27 +71,32 @@ section ConjugateComparability
 orientation $R$ (a strict partial order with $x \parallel y \iff R(x, y) \vee R(y, x)$). -/
 def IsConjugateComparable (P : Type*) [Preorder P] : Prop :=
   ∃ R : P → P → Prop, IsStrictOrder P R ∧ ∀ x y : P, IncompRel (· ≤ ·) x y ↔ R x y ∨ R y x
+
 /-- Definitional unfolding of `IsConjugateComparable`. -/
 theorem isConjugateComparable_def (P : Type*) [Preorder P] :
     IsConjugateComparable P =
       ∃ R : P → P → Prop, IsStrictOrder P R ∧ ∀ x y : P, IncompRel (· ≤ ·) x y ↔ R x y ∨ R y x :=
   propext Iff.rfl
+
 /-- Characterization of `IsConjugateComparable`. -/
 @[grind =] theorem isConjugateComparable_iff {P : Type*} [Preorder P] :
     IsConjugateComparable P ↔
       ∃ R : P → P → Prop, IsStrictOrder P R ∧ ∀ x y : P, IncompRel (· ≤ ·) x y ↔ R x y ∨ R y x :=
   Iff.rfl
+
 /-- Every subsingleton preorder is conjugate-comparable. -/
 theorem isConjugateComparable_of_subsingleton (P : Type*) [Preorder P] [Subsingleton P] :
     IsConjugateComparable P :=
   ⟨fun _ _ ↦ False, { irrefl := fun _ h ↦ h, trans := fun _ _ _ h _ ↦ h }, fun x y ↦ by
     rw [Subsingleton.elim x y]
     exact ⟨fun h ↦ (h.1 le_rfl).elim, fun h ↦ h.elim False.elim False.elim⟩⟩
+
 /-- Every total preorder is conjugate-comparable. -/
 theorem isConjugateComparable_of_total (P : Type*) [Preorder P] [Std.Total (· ≤ · : P → P → Prop)] :
     IsConjugateComparable P :=
   ⟨fun _ _ ↦ False, { irrefl := fun _ h ↦ h, trans := fun _ _ _ h _ ↦ h },
     fun x y ↦ ⟨fun h ↦ (not_incompRel_of_total x y h).elim, fun h ↦ h.elim False.elim False.elim⟩⟩
+
 /-- Pulling back along an order embedding preserves `IsConjugateComparable`. -/
 theorem IsConjugateComparable.comap_orderEmbedding {P Q : Type*} [Preorder P] [Preorder Q]
     (f : P ↪o Q) (hQ : IsConjugateComparable Q) : IsConjugateComparable P := by
@@ -100,11 +105,13 @@ theorem IsConjugateComparable.comap_orderEmbedding {P Q : Type*} [Preorder P] [P
     { irrefl := fun x h ↦ hR.irrefl (f x) h, trans := fun x y z h₁ h₂ ↦ hR.trans _ _ _ h₁ h₂ },
     fun x y ↦ (by simp only [IncompRel, f.le_iff_le] :
       IncompRel (· ≤ ·) x y ↔ IncompRel (· ≤ ·) (f x) (f y)).trans (hor (f x) (f y))⟩
+
 /-- Order-isomorphic preorders are simultaneously conjugate-comparable. -/
 theorem isConjugateComparable_orderIso_iff {P Q : Type*} [Preorder P] [Preorder Q] (e : P ≃o Q) :
     IsConjugateComparable P ↔ IsConjugateComparable Q :=
   ⟨fun hP ↦ hP.comap_orderEmbedding e.symm.toOrderEmbedding,
     fun hQ ↦ hQ.comap_orderEmbedding e.toOrderEmbedding⟩
+
 /-- Passing to the order dual preserves `IsConjugateComparable`. -/
 @[simp] theorem isConjugateComparable_orderDual_iff (P : Type u) [Preorder P] :
     IsConjugateComparable Pᵒᵈ ↔ IsConjugateComparable P := by
@@ -209,34 +216,45 @@ namespace PermutationPoset
 variable {n : ℕ} {π : Equiv.Perm (Fin n)}
 
 @[simp] theorem val_of (i : Fin n) : (of i : PermutationPoset π).val = i := rfl
+
 @[simp, grind =] theorem of_val (x : PermutationPoset π) : of x.val = x := rfl
+
 /-- Canonical bijection between `PermutationPoset π` and `Fin n`. -/
 @[expose] def equivFin (π : Equiv.Perm (Fin n)) : PermutationPoset π ≃ Fin n :=
   ⟨val, of, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equivFin_apply (x : PermutationPoset π) : equivFin π x = x.val := rfl
+
 @[simp, grind =] theorem equivFin_symm_apply (i : Fin n) : (equivFin π).symm i = of i := rfl
+
 /-- Finiteness of `PermutationPoset π`. -/
 instance instFintype (π : Equiv.Perm (Fin n)) : Fintype (PermutationPoset π) :=
   Fintype.ofEquiv (Fin n) (equivFin π).symm
+
 /-- Cardinality of `PermutationPoset π`. -/
 @[simp] theorem card (π : Equiv.Perm (Fin n)) : Fintype.card (PermutationPoset π) = n := by
   simp [Fintype.ofEquiv_card (equivFin π).symm]
+
 /-- `Nat.card` of `PermutationPoset π`. -/
 theorem natCard (π : Equiv.Perm (Fin n)) : Nat.card (PermutationPoset π) = n := by
   rw [Nat.card_eq_fintype_card, card]
+
 /-- Partial order on `PermutationPoset π`. -/
 instance instPartialOrder (π : Equiv.Perm (Fin n)) : PartialOrder (PermutationPoset π) where
   le x y := x.val ≤ y.val ∧ π x.val ≤ π y.val
   le_refl _ := ⟨le_rfl, le_rfl⟩
   le_trans _ _ _ h₁ h₂ := ⟨h₁.1.trans h₂.1, h₁.2.trans h₂.2⟩
   le_antisymm _ _ h₁ h₂ := PermutationPoset.ext (le_antisymm h₁.1 h₂.1)
+
 /-- Order characterization on `PermutationPoset π`. -/
 @[simp, grind =] theorem le_iff (π : Equiv.Perm (Fin n)) {x y : PermutationPoset π} :
     x ≤ y ↔ x.val ≤ y.val ∧ π x.val ≤ π y.val := Iff.rfl
+
 /-- Decidable `≤` on `PermutationPoset π`. -/
 instance instDecidableLE (π : Equiv.Perm (Fin n)) :
     DecidableRel ((· ≤ ·) : PermutationPoset π → PermutationPoset π → Prop) :=
   fun x y ↦ decidable_of_iff (x.val ≤ y.val ∧ π x.val ≤ π y.val) (le_iff π).symm
+
 /-- Strict order characterization on `PermutationPoset π`. -/
 @[simp, grind =] theorem lt_iff (π : Equiv.Perm (Fin n)) {x y : PermutationPoset π} :
     x < y ↔ x.val < y.val ∧ π x.val < π y.val := by
@@ -244,10 +262,12 @@ instance instDecidableLE (π : Equiv.Perm (Fin n)) :
   refine ⟨fun ⟨⟨h₁, h₂⟩, hyx⟩ ↦ ?_, fun ⟨h₁, h₂⟩ ↦ ⟨⟨h₁.le, h₂.le⟩, fun h ↦ h₁.not_ge h.1⟩⟩
   have hne : x.val ≠ y.val := fun heq ↦ hyx ⟨heq.ge, heq ▸ le_rfl⟩
   exact ⟨lt_of_le_of_ne h₁ hne, lt_of_le_of_ne h₂ (π.injective.ne hne)⟩
+
 /-- Decidable `<` on `PermutationPoset π`. -/
 instance instDecidableLT (π : Equiv.Perm (Fin n)) :
     DecidableRel ((· < ·) : PermutationPoset π → PermutationPoset π → Prop) :=
   fun x y ↦ decidable_of_iff (x.val < y.val ∧ π x.val < π y.val) (lt_iff π).symm
+
 /-- **Inversion characterization of incomparability** in `PermutationPoset π`. -/
 theorem incompRel_iff (π : Equiv.Perm (Fin n)) (x y : PermutationPoset π) :
     IncompRel (· ≤ ·) x y ↔
@@ -258,6 +278,7 @@ theorem incompRel_iff (π : Equiv.Perm (Fin n)) (x y : PermutationPoset π) :
       fun h ↦ Or.inr ⟨h, lt_of_not_ge fun hle ↦ hyx ⟨h.le, hle⟩⟩,
     fun h ↦ h.elim (fun ⟨h₁, h₂⟩ ↦ ⟨fun h ↦ h₂.not_ge h.2, fun h ↦ h₁.not_ge h.1⟩)
       fun ⟨h₁, h₂⟩ ↦ ⟨fun h ↦ h₁.not_ge h.1, fun h ↦ h₂.not_ge h.2⟩⟩
+
 /-- Comparison in `PermutationPoset π` when $x.\mathrm{val} \le y.\mathrm{val}$. -/
 theorem le_iff_perm_le_of_val_le (π : Equiv.Perm (Fin n)) {x y : PermutationPoset π}
     (hxy : x.val ≤ y.val) : x ≤ y ↔ π x.val ≤ π y.val := by rw [le_iff, and_iff_right hxy]
@@ -286,6 +307,7 @@ theorem permutationPoset_twoRealizer_inversion {n : ℕ} (π : Equiv.Perm (Fin n
 theorem posetDim_permutationPoset_le_two {n : ℕ} (π : Equiv.Perm (Fin n)) :
     posetDim (PermutationPoset π) ≤ 2 :=
   posetDim_le_iff_exists_isRealizer.mpr ⟨_, (permutationPoset_twoRealizer_inversion π).1⟩
+
 /-- Every permutation poset is conjugate-comparable. -/
 theorem isConjugateComparable_permutationPoset {n : ℕ} (π : Equiv.Perm (Fin n)) :
     IsConjugateComparable (PermutationPoset π) :=
@@ -293,6 +315,7 @@ theorem isConjugateComparable_permutationPoset {n : ℕ} (π : Equiv.Perm (Fin n
 
 private structure PermChainWrapper {P : Type*} (_r : P → P → Prop) where
   ofVal :: val : P
+
 @[instance_reducible]
 private noncomputable def linearOrderPermChainWrapper {P : Type*} {r : P → P → Prop}
     (hr : IsLinearOrder P r) : LinearOrder (PermChainWrapper r) where
@@ -343,12 +366,15 @@ section DedekindCompletion
 /-- Every concept lattice on a finite object type `A` is finite. -/
 theorem finite_concept_of_finite_left {A X : Type*} (r : A → X → Prop) [Finite A] :
     Finite (Concept A X r) := Finite.of_injective Concept.extent Concept.extent_injective
+
 /-- Every concept lattice on a finite attribute type `X` is finite. -/
 theorem finite_concept_of_finite_right {A X : Type*} (r : A → X → Prop) [Finite X] :
     Finite (Concept A X r) := Finite.of_injective Concept.intent Concept.intent_injective
+
 /-- The Dedekind–MacNeille completion of a finite preorder is finite. -/
 theorem finite_dedekindCut (P : Type*) [Preorder P] [Finite P] : Finite (DedekindCut P) :=
   finite_concept_of_finite_left (· ≤ · : P → P → Prop)
+
 /-- Scoped `Finite` instance for concept lattices with a finite object domain. -/
 scoped instance instFiniteConcept {A X : Type*} {r : A → X → Prop} [Finite A] :
     Finite (Concept A X r) := finite_concept_of_finite_left r
@@ -421,6 +447,7 @@ variable {P : Type*} [PartialOrder P] (D : PlanarHasseDiagram P)
 /-- Monotonicity of the vertical coordinate `D.y`. -/
 theorem y_le_y {a b : P} (h : a ≤ b) : D.y a ≤ D.y b :=
   h.eq_or_lt.elim (fun e ↦ e ▸ le_rfl) fun hlt ↦ (D.y_strictMono hlt).le
+
 /-- Horizontal reflection `x ↦ -x` of a planar Hasse diagram. -/
 noncomputable def reflect : PlanarHasseDiagram P where
   x a := -D.x a; y := D.y
@@ -433,15 +460,20 @@ noncomputable def reflect : PlanarHasseDiagram P where
   edgeX_avoid_vertex _ _ h w h₁ h₂ := neg_inj.ne.mpr (D.edgeX_avoid_vertex h w h₁ h₂)
   edgeX_disjoint _ _ _ _ h h' hne t h₁ h₂ h₃ h₄ :=
     neg_inj.ne.mpr (D.edgeX_disjoint h h' hne t h₁ h₂ h₃ h₄)
+
 /-- Horizontal coordinate of `D.reflect`. -/
 @[simp, grind =] theorem reflect_x (a : P) : D.reflect.x a = -D.x a := by rfl
+
 /-- Vertical coordinate of `D.reflect`. -/
 @[simp, grind =] theorem reflect_y (a : P) : D.reflect.y a = D.y a := by rfl
+
 /-- Edge curve of `D.reflect`. -/
 @[simp, grind =] theorem reflect_edgeX {u v : P} (h : u ⋖ v) (t : ℝ) :
     D.reflect.edgeX h t = -D.edgeX h t := by rfl
+
 /-- Horizontal reflection is an involution. -/
 @[simp] theorem reflect_reflect : D.reflect.reflect = D := by cases D; simp only [reflect, neg_neg]
+
 /-- Vertical order-dual inversion `(x, y) ↦ (x, -y)` of a planar Hasse diagram. -/
 noncomputable def dual : PlanarHasseDiagram Pᵒᵈ where
   x a := D.x (OrderDual.ofDual a); y a := -D.y (OrderDual.ofDual a)
@@ -460,10 +492,13 @@ noncomputable def dual : PlanarHasseDiagram Pᵒᵈ where
       (congrArg OrderDual.toDual (Prod.ext_iff.mp heq).2)
       (congrArg OrderDual.toDual (Prod.ext_iff.mp heq).1)))
       (-t) (lt_neg.mp h₂) (neg_lt.mp h₁) (lt_neg.mp h₄) (neg_lt.mp h₃)
+
 /-- Horizontal coordinate of `D.dual`. -/
 @[simp, grind =] theorem dual_x (a : Pᵒᵈ) : D.dual.x a = D.x (OrderDual.ofDual a) := by rfl
+
 /-- Vertical coordinate of `D.dual`. -/
 @[simp, grind =] theorem dual_y (a : Pᵒᵈ) : D.dual.y a = -D.y (OrderDual.ofDual a) := by rfl
+
 /-- Edge curve of `D.dual`. -/
 @[simp, grind =] theorem dual_edgeX {u v : Pᵒᵈ} (h : u ⋖ v) (t : ℝ) :
     D.dual.edgeX h t = D.edgeX h.ofDual (-t) := by rfl
@@ -471,15 +506,19 @@ end PlanarHasseDiagram
 
 /-- A partial order `P` is a **planar Hasse order** if it admits a `PlanarHasseDiagram P`. -/
 def IsPlanarHasseOrder (P : Type*) [PartialOrder P] : Prop := Nonempty (PlanarHasseDiagram P)
+
 /-- Definitional unfolding of `IsPlanarHasseOrder`. -/
 theorem isPlanarHasseOrder_def (P : Type*) [PartialOrder P] :
     IsPlanarHasseOrder P = Nonempty (PlanarHasseDiagram P) := propext Iff.rfl
+
 /-- Characterization of `IsPlanarHasseOrder`. -/
 @[simp, grind =] theorem isPlanarHasseOrder_iff {P : Type*} [PartialOrder P] :
     IsPlanarHasseOrder P ↔ Nonempty (PlanarHasseDiagram P) := Iff.rfl
+
 /-- Horizontal reflection preserves `IsPlanarHasseOrder`. -/
 theorem IsPlanarHasseOrder.reflect {P : Type*} [PartialOrder P] (hP : IsPlanarHasseOrder P) :
     IsPlanarHasseOrder P := hP.elim fun D ↦ ⟨D.reflect⟩
+
 /-- Passing to the order dual preserves `IsPlanarHasseOrder`. -/
 theorem IsPlanarHasseOrder.dual {P : Type*} [PartialOrder P] (hP : IsPlanarHasseOrder P) :
     IsPlanarHasseOrder Pᵒᵈ := hP.elim fun D ↦ ⟨D.dual⟩
@@ -596,10 +635,12 @@ private lemma chain_head_le_of_mem {a : P} {t : List P} (hl : (a :: t).IsChain (
     (hb : b ∈ a :: t) : a ≤ b :=
   (List.mem_cons.mp hb).elim (fun h ↦ h ▸ le_rfl) fun h ↦
     ((hl.imp fun _ _ hc ↦ CovBy.lt hc).rel_cons h).le
+
 private lemma chain_head_le_getLast {l : List P} (hl : l.IsChain (· ⋖ ·)) (hne : l ≠ []) :
     l.head hne ≤ l.getLast hne := by
   cases l with | nil => exact (hne rfl).elim | cons a t =>
     exact chain_head_le_of_mem hl (List.getLast_mem (List.cons_ne_nil a t))
+
 private noncomputable def chainX (D : PlanarHasseDiagram P) :
     (l : List P) → l.IsChain (· ⋖ ·) → ℝ → ℝ
   | [], _, _ => 0
@@ -608,10 +649,12 @@ private noncomputable def chainX (D : PlanarHasseDiagram P) :
   | a :: b :: c :: rest, hl, t =>
     if t ≤ D.y b then D.edgeX (u := a) (v := b) (List.isChain_cons_cons.mp hl).1 t
     else chainX D (b :: c :: rest) (List.isChain_cons_cons.mp hl).2 t
+
 private lemma chainX_cons_of_le (D : PlanarHasseDiagram P) (a b : P) (rest : List P)
     (hl : (a :: b :: rest).IsChain (· ⋖ ·)) {t : ℝ} (ht : t ≤ D.y b) :
     chainX D (a :: b :: rest) hl t = D.edgeX (List.isChain_cons_cons.mp hl).1 t := by
   cases rest with | nil => rfl | cons _ _ => exact ite_eq_left_iff.mpr fun h ↦ absurd ht h
+
 private lemma chainX_cons_of_ge (D : PlanarHasseDiagram P) (a b : P) (rest : List P)
     (hrest : rest ≠ []) (hl : (a :: b :: rest).IsChain (· ⋖ ·)) {t : ℝ} (ht : D.y b ≤ t) :
     chainX D (a :: b :: rest) hl t = chainX D (b :: rest) (List.isChain_cons_cons.mp hl).2 t := by
@@ -622,6 +665,7 @@ private lemma chainX_cons_of_ge (D : PlanarHasseDiagram P) (a b : P) (rest : Lis
         (D.y_strictMono (List.isChain_cons_cons.mp hcons.2).1.lt).le,
         D.edgeX_right hcons.1, D.edgeX_left]
     · exact ite_eq_right_iff.mpr fun h ↦ absurd h hlt.not_ge
+
 private lemma continuousOn_chainX (D : PlanarHasseDiagram P) :
     ∀ (l : List P) (hl : l.IsChain (· ⋖ ·)) (hne : l ≠ []),
       ContinuousOn (chainX D l hl) (Set.Icc (D.y (l.head hne)) (D.y (l.getLast hne)))
@@ -639,6 +683,7 @@ private lemma continuousOn_chainX (D : PlanarHasseDiagram P) :
     rw [Set.Icc_union_Icc_eq_Icc (D.y_strictMono hcons.1.lt).le
       (D.y_le_y (chain_head_le_getLast hcons.2 (List.cons_ne_nil _ _)))] at hu
     simpa only [List.head_cons, List.getLast_cons_cons] using hu
+
 private lemma chainX_mem (D : PlanarHasseDiagram P) :
     ∀ {l : List P} (hl : l.IsChain (· ⋖ ·)) {a : P}, a ∈ l → chainX D l hl (D.y a) = D.x a
   | [], _, _, ha => (List.not_mem_nil ha).elim
@@ -653,6 +698,7 @@ private lemma chainX_mem (D : PlanarHasseDiagram P) :
       exact D.edgeX_left _
     · rw [chainX_cons_of_ge D x y (z :: rest) (List.cons_ne_nil _ _) hl
         (D.y_le_y (chain_head_le_of_mem hcons.2 ha'))]; exact chainX_mem D hcons.2 ha'
+
 private lemma chainX_reflect (D : PlanarHasseDiagram P) :
     ∀ (l : List P) (hl : l.IsChain (· ⋖ ·)) (t : ℝ), chainX D.reflect l hl t = -chainX D l hl t
   | [], _, _ => neg_zero.symm
@@ -663,6 +709,7 @@ private lemma chainX_reflect (D : PlanarHasseDiagram P) :
       -(if t ≤ D.y b then D.edgeX (List.isChain_cons_cons.mp hl).1 t
         else chainX D (b :: c :: rest) (List.isChain_cons_cons.mp hl).2 t)
     split_ifs <;> [rfl; exact chainX_reflect D (b :: c :: rest) (List.isChain_cons_cons.mp hl).2 t]
+
 private lemma chainX_eq_edgeX_of_infix (D : PlanarHasseDiagram P) :
     ∀ {l : List P} (hl : l.IsChain (· ⋖ ·)) {u v : P} (huv : u ⋖ v),
       [u, v] <:+: l → ∀ s ∈ Set.Icc (D.y u) (D.y v), chainX D l hl s = D.edgeX huv s
@@ -691,6 +738,7 @@ private lemma chainX_eq_edgeX_of_infix (D : PlanarHasseDiagram P) :
       rw [chainX_cons_of_ge D a b (c :: rest) (List.cons_ne_nil _ _) hl
         ((D.y_le_y (chain_head_le_of_mem hcons.2 (hinf_tail.subset (by simp)))).trans hs_mem.1)]
       exact chainX_eq_edgeX_of_infix D hcons.2 huv hinf_tail s hs_mem
+
 private lemma eq_or_exists_infix_of_mem_Icc (D : PlanarHasseDiagram P) :
     ∀ {l : List P} (hl : l.IsChain (· ⋖ ·)) (hne : l ≠ []) {t : ℝ},
       t ∈ Set.Icc (D.y (l.head hne)) (D.y (l.getLast hne)) →
@@ -716,6 +764,7 @@ private lemma eq_or_exists_infix_of_mem_Icc (D : PlanarHasseDiagram P) :
       · exact Or.inl ⟨d, List.mem_cons_of_mem a hd, hdy⟩
       · rw [← chainX_cons_of_ge D a b (c :: rest) (List.cons_ne_nil _ _) hl hgt.le] at hval
         exact Or.inr ⟨u, v, huv, hinf.trans ⟨[a], [], by simp⟩, hlo, hhi, hval⟩
+
 private lemma exists_mem_inter_of_chainX_cross (D : PlanarHasseDiagram P)
     {l₁ l₂ : List P} (hl₁ : l₁.IsChain (· ⋖ ·)) (hl₂ : l₂.IsChain (· ⋖ ·))
     (hne₁ : l₁ ≠ []) (hne₂ : l₂ ≠ []) {t₁ t₂ : ℝ} (ht₁₂ : t₁ < t₂)
@@ -760,6 +809,7 @@ private lemma exists_mem_inter_of_chainX_cross (D : PlanarHasseDiagram P)
         exact hc₁.ne ((chainX_eq_edgeX_of_infix D hl₁ hu₁v₁ hinf₁ t₁ hm).trans
           (chainX_eq_edgeX_of_infix D hl₂ hu₁v₁ hinf₂ t₁ hm).symm)
       exact ⟨u₁, hinf₁.subset (by simp), hinf₂.subset (by simp), htu, hlo₁.trans ht₂_lt⟩
+
 private lemma mem_of_x_eq_chainX (D : PlanarHasseDiagram P) {l : List P} (hl : l.IsChain (· ⋖ ·))
     (hne : l ≠ []) {z : P} (hy_lo : D.y (l.head hne) ≤ D.y z)
     (hy_hi : D.y z ≤ D.y (l.getLast hne)) (hx : D.x z = chainX D l hl (D.y z)) : z ∈ l := by
@@ -769,12 +819,14 @@ private lemma mem_of_x_eq_chainX (D : PlanarHasseDiagram P) {l : List P} (hl : l
       hyc.symm)
     exact hc
   · exact absurd (hx.trans hedge) (D.edgeX_avoid_vertex huv z hlo hhi)
+
 private structure FullChain (Q : Type*) [PartialOrder Q] [BoundedOrder Q] where
   l : List Q
   ne_nil : l ≠ []
   isChain : l.IsChain (· ⋖ ·)
   head_eq : l.head ne_nil = ⊥
   getLast_eq : l.getLast ne_nil = ⊤
+
 private lemma FullChain.mem_total [BoundedOrder P] (C : FullChain P) {u v : P}
     (hu : u ∈ C.l) (hv : v ∈ C.l) : u ≤ v ∨ v ≤ u := by
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hu; obtain ⟨j, hj, rfl⟩ :=
@@ -784,15 +836,18 @@ private lemma FullChain.mem_total [BoundedOrder P] (C : FullChain P) {u v : P}
     (fun h ↦ Or.inl (List.pairwise_iff_getElem.mp hp i j hi hj h).le)
     fun h ↦ h.elim (fun e ↦ Or.inl (e ▸ le_rfl))
       fun h ↦ Or.inr (List.pairwise_iff_getElem.mp hp j i hj hi h).le
+
 private lemma FullChain.lt_of_y_lt [BoundedOrder P] (D : PlanarHasseDiagram P) (C : FullChain P)
     {u v : P} (hu : u ∈ C.l) (hv : v ∈ C.l) (hy : D.y u < D.y v) : u < v :=
   (C.mem_total hu hv).elim (fun h ↦ lt_of_le_of_ne h fun e ↦ hy.ne (congrArg D.y e))
     fun h ↦ (hy.not_ge (D.y_le_y h)).elim
+
 private lemma FullChain.mem_iff_x_eq [BoundedOrder P] (D : PlanarHasseDiagram P) (C : FullChain P)
     {a : P} : a ∈ C.l ↔ D.x a = chainX D C.l C.isChain (D.y a) :=
   ⟨fun ha ↦ (chainX_mem D C.isChain ha).symm, fun hx ↦
     mem_of_x_eq_chainX D C.isChain C.ne_nil (by rw [C.head_eq]; exact D.y_le_y bot_le)
       (by rw [C.getLast_eq]; exact D.y_le_y le_top) hx⟩
+
 private lemma exists_saturatedChain_of_le [Finite P] {u v : P} (huv : u ≤ v) :
     ∃ (l : List P) (hne : l ≠ []), l.IsChain (· ⋖ ·) ∧ l.head hne = u ∧ l.getLast hne = v := by
   obtain ⟨a, ha0, n, han, hcov⟩ := exists_covBy_seq_of_wellFoundedLT_wellFoundedGT_of_le huv
@@ -803,6 +858,7 @@ private lemma exists_saturatedChain_of_le [Finite P] {u v : P} (huv : u ≤ v) :
     by rw [List.head_eq_getElem]; simp [l, ha0],
     by rw [List.getLast_eq_getElem]; simp only [l, List.length_ofFn, List.getElem_ofFn,
       Nat.add_sub_cancel]; exact han⟩
+
 private lemma exists_fullChain_mem [BoundedOrder P] [Finite P] (a : P) :
     ∃ C : FullChain P, a ∈ C.l := by
   obtain ⟨l₁, hne₁, hc₁, hh₁, hl₁⟩ := exists_saturatedChain_of_le (bot_le : ⊥ ≤ a)
@@ -819,6 +875,7 @@ private lemma exists_fullChain_mem [BoundedOrder P] [Finite P] (a : P) :
         exact hu ▸ hl₁ ▸ hv ▸ (List.isChain_cons_cons.mp hc₂).1
     · cases t₂ with | nil => simpa [List.append_nil, hl₁] using hl₂ | cons y rest =>
         rw [List.getLast_append_of_ne_nil _ (List.cons_ne_nil y rest)]; exact hl₂
+
 private lemma exists_mem_inter_of_le_of_left_right [BoundedOrder P] [Finite P]
     (D : PlanarHasseDiagram P) (C : FullChain P) {u v : P} (huv : u ≤ v)
     (hu : D.x u ≤ chainX D C.l C.isChain (D.y u)) (hv : chainX D C.l C.isChain (D.y v) ≤ D.x v) :
@@ -839,9 +896,11 @@ private lemma exists_mem_inter_of_le_of_left_right [BoundedOrder P] [Finite P]
   refine ⟨c, hcC, ?_, hlast ▸ (hl.imp fun _ _ h ↦ h.le).backwards_induction (· ≤ l.getLast hne) l
     (fun _ _ hxy hy ↦ hxy.trans hy) (fun _ ↦ le_rfl) c hcl⟩
   cases l with | nil => exact (hne rfl).elim | cons _ _ => exact hhead ▸ chain_head_le_of_mem hl hcl
+
 private def LeftOfHasse [BoundedOrder P] (D : PlanarHasseDiagram P) (a b : P) : Prop :=
   IncompRel (· ≤ ·) a b ∧ ∃ C : FullChain P,
     D.x a ≤ chainX D C.l C.isChain (D.y a) ∧ chainX D C.l C.isChain (D.y b) ≤ D.x b
+
 private lemma leftOfHasse_strict_left [BoundedOrder P] [Finite P] (D : PlanarHasseDiagram P)
     {a b : P} (h : LeftOfHasse D a b) (C₂ : FullChain P) (hb₂ : b ∈ C₂.l) :
     D.x a < chainX D C₂.l C₂.isChain (D.y a) := by
@@ -982,10 +1041,12 @@ variable {A : Type u} {X : Type v}
 $F_i$ is a biorder and $r$ is the pointwise intersection of the $F_i$. -/
 def IsFerrersRealizer (r : A → X → Prop) {ι : Type w} (F : ι → A → X → Prop) : Prop :=
   (∀ i, IsBiorder (F i)) ∧ ∀ a : A, ∀ x : X, r a x ↔ ∀ i, F i a x
+
 /-- Definitional unfolding of `IsFerrersRealizer`. -/
 theorem isFerrersRealizer_def (r : A → X → Prop) {ι : Type w} (F : ι → A → X → Prop) :
     IsFerrersRealizer r F = ((∀ i, IsBiorder (F i)) ∧ ∀ a : A, ∀ x : X, r a x ↔ ∀ i, F i a x) :=
   propext Iff.rfl
+
 /-- Characterization of `IsFerrersRealizer`. -/
 @[grind =] theorem isFerrersRealizer_iff {r : A → X → Prop} {ι : Type w}
     {F : ι → A → X → Prop} :
@@ -996,17 +1057,21 @@ namespace IsFerrersRealizer
 variable {r : A → X → Prop} {ι : Type w} {F : ι → A → X → Prop}
 /-- Each coordinate relation $F_i$ of a Ferrers realizer is a biorder. -/
 theorem isBiorder (hF : IsFerrersRealizer r F) (i : ι) : IsBiorder (F i) := hF.1 i
+
 /-- Recovery of $r(a, x)$ as pointwise intersection across a Ferrers realizer. -/
 theorem rel_iff (hF : IsFerrersRealizer r F) {a : A} {x : X} : r a x ↔ ∀ i, F i a x := hF.2 a x
+
 /-- Flipping every biorder in a Ferrers realizer yields a Ferrers realizer of `Function.swap r`. -/
 theorem flip (hF : IsFerrersRealizer r F) :
     IsFerrersRealizer (Function.swap r) (fun i x a ↦ F i a x) :=
   ⟨fun i ↦ (hF.isBiorder i).flip, fun _ _ ↦ hF.rel_iff⟩
+
 /-- Reindexing a Ferrers realizer along an equivalence $e : \iota' \simeq \iota$. -/
 theorem comp_equiv (hF : IsFerrersRealizer r F) {ι' : Type*} (e : ι' ≃ ι) :
     IsFerrersRealizer r (fun j ↦ F (e j)) :=
   ⟨fun j ↦ hF.isBiorder (e j), fun _ _ ↦ hF.rel_iff.trans
     ⟨fun h j ↦ h (e j), fun h i ↦ e.apply_symm_apply i ▸ h (e.symm i)⟩⟩
+
 /-- Pulling back a Ferrers realizer along maps $f : A' \to A$ and $g : X' \to X$. -/
 theorem comap (hF : IsFerrersRealizer r F) {A' X' : Type*} (f : A' → A) (g : X' → X) :
     IsFerrersRealizer (fun a' x' ↦ r (f a') (g x')) (fun i a' x' ↦ F i (f a') (g x')) :=
@@ -1052,11 +1117,13 @@ theorem exists_isFerrersRealizer_natCard_left (r : A → X → Prop) [Finite A] 
 /-- The **Ferrers dimension** (biorder dimension) $\dim_F(r) \in \mathbb{N}_\infty$. -/
 noncomputable def biorderDim (r : A → X → Prop) : ℕ∞ :=
   ⨅ d : {d : ℕ // ∃ F : Fin d → A → X → Prop, IsFerrersRealizer r F}, (d.1 : ℕ∞)
+
 /-- Definitional unfolding of `biorderDim`. -/
 theorem biorderDim_def (r : A → X → Prop) :
     biorderDim r =
       ⨅ d : {d : ℕ // ∃ F : Fin d → A → X → Prop, IsFerrersRealizer r F}, (d.1 : ℕ∞) :=
   Eq.symm rfl
+
 /-- Upper-bound threshold characterization of `biorderDim`. -/
 theorem biorderDim_le_coe_iff {r : A → X → Prop} {d : ℕ} :
     biorderDim r ≤ d ↔ ∃ F : Fin d → A → X → Prop, IsFerrersRealizer r F := by
@@ -1065,12 +1132,14 @@ theorem biorderDim_le_coe_iff {r : A → X → Prop} {d : ℕ} :
       (k.1 : ℕ∞)) ⟨d, hd⟩⟩
   obtain ⟨k, hkd⟩ := iInf_lt_iff.mp (lt_of_le_of_lt hle (Nat.cast_lt.mpr (Nat.lt_succ_self d)))
   exact exists_isFerrersRealizer_mono (Nat.lt_succ_iff.mp (Nat.cast_lt.mp hkd)) k.2
+
 /-- `biorderDim r = 0` iff $r$ is the universal relation. -/
 @[grind =] theorem biorderDim_eq_zero_iff {r : A → X → Prop} :
     biorderDim r = 0 ↔ ∀ a : A, ∀ x : X, r a x := by
   rw [← nonpos_iff_eq_zero, show (0 : ℕ∞) = ((0 : ℕ) : ℕ∞) from rfl, biorderDim_le_coe_iff]
   exact ⟨fun ⟨_, hF⟩ a x ↦ hF.rel_iff.mpr fun i ↦ i.elim0, fun hall ↦
     ⟨Fin.elim0, ⟨fun i ↦ i.elim0, fun a x ↦ ⟨fun _ i ↦ i.elim0, fun _ ↦ hall a x⟩⟩⟩⟩
+
 /-- `biorderDim r ≤ 1` iff $r$ is a biorder. -/
 @[simp, grind =] theorem biorderDim_le_one_iff {r : A → X → Prop} :
     biorderDim r ≤ 1 ↔ IsBiorder r := by
@@ -1080,6 +1149,7 @@ theorem biorderDim_le_coe_iff {r : A → X → Prop} {d : ℕ} :
   have hr0 : ∀ u v, r u v ↔ F 0 u v := fun _ _ ↦
     hF.rel_iff.trans ⟨fun h ↦ h 0, fun h i ↦ by fin_cases i; exact h⟩
   rw [hr0 a y, hr0 b x]; exact (hF.isBiorder 0).ferrers ((hr0 a x).mp hax) ((hr0 b y).mp hby)
+
 /-- `biorderDim r = 1` iff $r$ is a non-universal biorder. -/
 theorem biorderDim_eq_one_iff {r : A → X → Prop} :
     biorderDim r = 1 ↔ IsBiorder r ∧ ∃ a : A, ∃ x : X, ¬ r a x := by
@@ -1088,12 +1158,14 @@ theorem biorderDim_eq_one_iff {r : A → X → Prop} :
       hn (hall a x))))⟩
   have hnot : ¬ ∀ a x, r a x := mt biorderDim_eq_zero_iff.mpr (by rw [h]; exact one_ne_zero)
   push Not at hnot; exact ⟨biorderDim_le_one_iff.mp h.le, hnot⟩
+
 /-- Ferrers dimension is invariant under flipping arguments. -/
 @[simp] theorem biorderDim_flip (r : A → X → Prop) :
     biorderDim (Function.swap r) = biorderDim r :=
   le_antisymm
     (le_iInf fun d ↦ biorderDim_le_coe_iff.mpr (let ⟨_, hF⟩ := d.2; ⟨_, hF.flip⟩))
     (le_iInf fun d ↦ biorderDim_le_coe_iff.mpr (let ⟨_, hF⟩ := d.2; ⟨_, hF.flip⟩))
+
 /-- Pulling back a relation decreases or preserves Ferrers dimension. -/
 theorem biorderDim_comap_le {A' X' : Type*} (r : A → X → Prop) (f : A' → A) (g : X' → X) :
     biorderDim (fun a' x' ↦ r (f a') (g x')) ≤ biorderDim r :=
@@ -1107,46 +1179,55 @@ private lemma exists_isFerrersRealizer_of_finite (r : A → X → Prop) [Finite 
 noncomputable def finiteBiorderDim (r : A → X → Prop) [Finite A] : ℕ :=
   @Nat.find (fun d ↦ ∃ F : Fin d → A → X → Prop, IsFerrersRealizer r F) (Classical.decPred _)
     (exists_isFerrersRealizer_of_finite r)
+
 /-- Definitional unfolding of `finiteBiorderDim`. -/
 theorem finiteBiorderDim_def (r : A → X → Prop) [Finite A] :
     finiteBiorderDim r =
       @Nat.find (fun d ↦ ∃ F : Fin d → A → X → Prop, IsFerrersRealizer r F) (Classical.decPred _)
         ⟨Nat.card A, exists_isFerrersRealizer_natCard_left r⟩ := Eq.symm rfl
+
 /-- Every finite-left-domain relation admits a Ferrers realizer of size `finiteBiorderDim r`. -/
 theorem exists_isFerrersRealizer_finiteBiorderDim (r : A → X → Prop) [Finite A] :
     ∃ F : Fin (finiteBiorderDim r) → A → X → Prop, IsFerrersRealizer r F :=
   @Nat.find_spec (fun d ↦ ∃ F : Fin d → A → X → Prop, IsFerrersRealizer r F) (Classical.decPred _)
     (exists_isFerrersRealizer_of_finite r)
+
 /-- Upper-bound characterization of `finiteBiorderDim`. -/
 theorem finiteBiorderDim_le_iff {r : A → X → Prop} [Finite A] {d : ℕ} :
     finiteBiorderDim r ≤ d ↔ ∃ F : Fin d → A → X → Prop, IsFerrersRealizer r F :=
   ⟨fun hle ↦ exists_isFerrersRealizer_mono hle (exists_isFerrersRealizer_finiteBiorderDim r),
     fun hd ↦ @Nat.find_min' (fun d ↦ ∃ F : Fin d → A → X → Prop, IsFerrersRealizer r F)
       (Classical.decPred _) (exists_isFerrersRealizer_of_finite r) d hd⟩
+
 /-- `finiteBiorderDim r` coerced to $\mathbb{N}_\infty$ equals `biorderDim r`. -/
 theorem coe_finiteBiorderDim_eq_biorderDim (r : A → X → Prop) [Finite A] :
     (finiteBiorderDim r : ℕ∞) = biorderDim r :=
   le_antisymm (le_iInf fun d ↦ Nat.cast_le.mpr (finiteBiorderDim_le_iff.mpr d.2))
     (biorderDim_le_coe_iff.mpr (exists_isFerrersRealizer_finiteBiorderDim r))
+
 /-- `finiteBiorderDim r ≤ Nat.card A`. -/
 theorem finiteBiorderDim_le_natCard_left (r : A → X → Prop) [Finite A] :
     finiteBiorderDim r ≤ Nat.card A :=
   finiteBiorderDim_le_iff.mpr (exists_isFerrersRealizer_natCard_left r)
+
 /-- `finiteBiorderDim r ≤ Nat.card X` when both domains are finite. -/
 theorem finiteBiorderDim_le_natCard_right (r : A → X → Prop) [Finite A] [Finite X] :
     finiteBiorderDim r ≤ Nat.card X :=
   let ⟨F, hF⟩ := exists_isFerrersRealizer_natCard_left (Function.swap r)
   finiteBiorderDim_le_iff.mpr ⟨fun i a x ↦ F i x a, hF.flip⟩
+
 /-- Characterization of `finiteBiorderDim r = 0`. -/
 @[grind =] theorem finiteBiorderDim_eq_zero_iff {r : A → X → Prop} [Finite A] :
     finiteBiorderDim r = 0 ↔ ∀ a : A, ∀ x : X, r a x := by
   rw [← Nat.cast_inj (R := ℕ∞), coe_finiteBiorderDim_eq_biorderDim, Nat.cast_zero]
   exact biorderDim_eq_zero_iff
+
 /-- Characterization of `finiteBiorderDim r ≤ 1`. -/
 @[simp, grind =] theorem finiteBiorderDim_le_one_iff {r : A → X → Prop} [Finite A] :
     finiteBiorderDim r ≤ 1 ↔ IsBiorder r := by
   rw [← Nat.cast_le (α := ℕ∞), coe_finiteBiorderDim_eq_biorderDim, Nat.cast_one]
   exact biorderDim_le_one_iff
+
 /-- Characterization of `finiteBiorderDim r = 1`. -/
 theorem finiteBiorderDim_eq_one_iff {r : A → X → Prop} [Finite A] :
     finiteBiorderDim r = 1 ↔ IsBiorder r ∧ ∃ a : A, ∃ x : X, ¬ r a x := by
@@ -1180,6 +1261,7 @@ private noncomputable def linearOrderConceptOfIsBiorder {r : A → X → Prop} (
         split_ifs with h
         · exact sup_eq_right.mpr h
         · exact sup_eq_left.mpr ((htot a b).resolve_left h) }
+
 /-- **Riguet's linear-threshold theorem**: $r$ is a biorder iff $r(a, x) \iff f(a) \le g(x)$
 for maps $f : A \to L$, $g : X \to L$ into a linear order $L$. -/
 theorem isBiorder_iff_exists_linearThreshold (r : A → X → Prop) :
@@ -1303,16 +1385,19 @@ theorem riguetFerrersRelation_biorderDim_eq (r : A → X → Prop) :
       exact orderDim_le_coe_iff.mpr
         ((exists_isFerrersRealizer_iff_hasChainProductEmbedding_concept r).mp
           (biorderDim_le_coe_iff.mp hd.ge))
+
 /-- **Cogis's Ferrers-dimension identity** (finite case). -/
 theorem finiteBiorderDim_eq_posetDim_concept (r : A → X → Prop)
     [Finite A] [Finite (Concept A X r)] : finiteBiorderDim r = posetDim (Concept A X r) := by
   apply Nat.cast_injective (R := ℕ∞)
   rw [coe_finiteBiorderDim_eq_biorderDim, coe_posetDim_eq_orderDim,
     riguetFerrersRelation_biorderDim_eq]
+
 /-- **Poset specialization of Cogis's identity**: `biorderDim (· ≤ ·) = orderDim P`. -/
 @[simp] theorem biorderDim_le_eq_orderDim (P : Type u) [PartialOrder P] :
     biorderDim (· ≤ · : P → P → Prop) = orderDim P :=
   (riguetFerrersRelation_biorderDim_eq (· ≤ · : P → P → Prop)).trans (orderDim_dedekindCut_eq P)
+
 /-- **Finite poset specialization of Cogis's identity**: `finiteBiorderDim (· ≤ ·) = posetDim P`. -/
 @[simp] theorem finiteBiorderDim_le_eq_posetDim (P : Type u) [PartialOrder P] [Finite P] :
     finiteBiorderDim (· ≤ · : P → P → Prop) = posetDim P := by
@@ -1324,13 +1409,16 @@ section Witnesses
 /-- The four-element diamond `Fin 2 × Fin 2` is conjugate-comparable. -/
 theorem isConjugateComparable_fin_two_prod : IsConjugateComparable (Fin 2 × Fin 2) :=
   posetDimTwo_iff_conjugateComparability.mp (by rw [posetDim_fin_two_prod_fin_two])
+
 /-- Permutation realization witnessing `Fin 2 × Fin 2 ≃o PermutationPoset π`. -/
 theorem exists_perm_orderIso_fin_two_prod : ∃ π : Equiv.Perm (Fin (Nat.card (Fin 2 × Fin 2))),
     Nonempty ((Fin 2 × Fin 2) ≃o PermutationPoset π) :=
   posetDim_le_two_iff_exists_orderIso_permutationPoset.mp (by rw [posetDim_fin_two_prod_fin_two])
+
 /-- The Dedekind–MacNeille completion of `Fin 2 × Fin 2` admits a planar Hasse diagram. -/
 theorem isPlanarOrder_dedekindCut_fin_two_prod : IsPlanarHasseOrder (DedekindCut (Fin 2 × Fin 2)) :=
   ((posetDim_le_two_tfae (Fin 2 × Fin 2)).out 1 4).mp (by rw [posetDim_fin_two_prod_fin_two])
+
 /-- The permutation poset of `Equiv.swap (0 : Fin 2) 1` has order dimension $2$. -/
 theorem posetDim_permutationPoset_swap_fin_two :
     posetDim (PermutationPoset (Equiv.swap (0 : Fin 2) 1)) = 2 := by
@@ -1338,28 +1426,34 @@ theorem posetDim_permutationPoset_swap_fin_two :
   have hinc := ((permutationPoset_twoRealizer_inversion
     (Equiv.swap (0 : Fin 2) 1)).2 ⟨0⟩ ⟨1⟩).mpr (Or.inl ⟨by decide, by decide⟩)
   exact ⟨⟨0⟩, ⟨1⟩, hinc.not_le, hinc.not_ge⟩
+
 /-- The six-element standard example $S_3$ has order dimension $3 > 2$. -/
 theorem not_posetDim_le_two_standardExample_three : ¬ posetDim (StandardExample 3) ≤ 2 := by
   rw [posetDim_standardExample (by omega : 2 ≤ 3)]; omega
+
 /-- $S_3$ fails conjugate comparability. -/
 theorem not_isConjugateComparable_standardExample_three :
     ¬ IsConjugateComparable (StandardExample 3) :=
   mt posetDimTwo_iff_conjugateComparability.mpr not_posetDim_le_two_standardExample_three
+
 /-- $S_3$ is not order-isomorphic to any permutation poset. -/
 theorem not_exists_perm_orderIso_standardExample_three :
     ¬ ∃ π : Equiv.Perm (Fin (Nat.card (StandardExample 3))),
       Nonempty (StandardExample 3 ≃o PermutationPoset π) :=
   mt posetDim_le_two_iff_exists_orderIso_permutationPoset.mpr
     not_posetDim_le_two_standardExample_three
+
 /-- The Dedekind–MacNeille completion of $S_3$ is not planar. -/
 theorem not_isPlanarOrder_dedekindCut_standardExample_three :
     ¬ IsPlanarHasseOrder (DedekindCut (StandardExample 3)) :=
   mt ((posetDim_le_two_tfae (StandardExample 3)).out 1 4).mpr
     not_posetDim_le_two_standardExample_three
+
 /-- Inequality `(· ≠ ·)` on `Fin 3` is not a biorder. -/
 theorem not_isBiorder_ne_fin_three : ¬ IsBiorder (fun x y : Fin 3 ↦ x ≠ y) := fun h ↦
   (h.ferrers (by decide : (0 : Fin 3) ≠ 1) (by decide : (1 : Fin 3) ≠ 0)).elim
     (fun h00 ↦ h00 rfl) fun h11 ↦ h11 rfl
+
 /-- For every $n \in \mathbb{N}$, inequality `(· ≠ ·)` on `Fin n` has Ferrers dimension $n$. -/
 theorem finiteBiorderDim_ne_fin (n : ℕ) : finiteBiorderDim (fun x y : Fin n ↦ x ≠ y) = n := by
   refine le_antisymm (le_trans (finiteBiorderDim_le_natCard_left _) (by simp)) ?_
@@ -1372,12 +1466,15 @@ theorem finiteBiorderDim_ne_fin (n : ℕ) : finiteBiorderDim (fun x y : Fin n �
     exact ((hF.isBiorder (idx x)).ferrers ((hF.rel_iff.mp hne) (idx x))
       (hxy ▸ (hF.rel_iff.mp (Ne.symm hne)) (idx y))).elim (hidx x) fun hyy ↦ hidx y (hxy ▸ hyy)
   simpa only [Fintype.card_fin] using Fintype.card_le_of_injective idx hinj
+
 /-- Inequality `(· ≠ ·)` on `Fin 3` has `finiteBiorderDim = 3`. -/
 theorem finiteBiorderDim_ne_fin_three :
     finiteBiorderDim (fun x y : Fin 3 ↦ x ≠ y) = 3 := finiteBiorderDim_ne_fin 3
+
 /-- Inequality `(· ≠ ·)` on `Fin 3` has `biorderDim = 3`. -/
 theorem biorderDim_ne_fin_three : biorderDim (fun x y : Fin 3 ↦ x ≠ y) = 3 := by
   rw [← coe_finiteBiorderDim_eq_biorderDim, finiteBiorderDim_ne_fin_three]; rfl
+
 /-- Strict inequality `(<)` on any nonempty linear order has Ferrers dimension $1$. -/
 theorem biorderDim_lt_of_linearOrder (α : Type*) [LinearOrder α] [Nonempty α] :
     biorderDim (· < · : α → α → Prop) = 1 :=

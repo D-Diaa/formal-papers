@@ -45,6 +45,7 @@ namespace SSet
 @[mk_iff] class IsDiscrete (K : SSet.{w}) : Prop where
   /-- Every `n`-simplex of `K` lies in the image of `K.map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op`. -/
   surjective_map_const : ∀ n : ℕ, Function.Surjective (K.map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op)
+
 /-- `K` is discrete iff every `n`-simplex equals the constant simplex on its initial vertex. -/
 theorem isDiscrete_iff_eq_map_const (K : SSet.{w}) :
     K.IsDiscrete ↔ ∀ (n : ℕ) (x : K _⦋n⦌),
@@ -55,9 +56,11 @@ theorem isDiscrete_iff_eq_map_const (K : SSet.{w}) :
   obtain ⟨y, rfl⟩ := h n x
   rw [map_map_const_zero, Subsingleton.elim (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0) (𝟙 ⦋0⦌)]
   simp
+
 /-- Every constant simplicial set `(Functor.const SimplexCategoryᵒᵖ).obj ι` is discrete. -/
 instance instIsDiscreteConst (ι : Type w) :
     IsDiscrete ((Functor.const SimplexCategoryᵒᵖ).obj ι) := ⟨fun _ x ↦ ⟨x, rfl⟩⟩
+
 /-- Discreteness of simplicial sets is invariant under isomorphism. -/
 theorem IsDiscrete.of_iso {K L : SSet.{w}} [K.IsDiscrete] (e : K ≅ L) : L.IsDiscrete where
   surjective_map_const n y := by
@@ -65,14 +68,17 @@ theorem IsDiscrete.of_iso {K L : SSet.{w}} [K.IsDiscrete] (e : K ≅ L) : L.IsDi
     refine ⟨e.hom.app (op ⦋0⦌) x, ?_⟩
     rw [← NatTrans.naturality_apply e.hom (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op x, hx]
     exact Iso.inv_hom_id_app_apply e (op ⦋n⦌) y
+
 /-- Isomorphic simplicial sets are simultaneously discrete or non-discrete. -/
 theorem isDiscrete_congr {K L : SSet.{w}} (e : K ≅ L) : K.IsDiscrete ↔ L.IsDiscrete :=
   ⟨fun _ ↦ IsDiscrete.of_iso e, fun _ ↦ IsDiscrete.of_iso e.symm⟩
+
 /-- `K` is discrete iff `(constHomEquiv (K _⦋0⦌)).symm id : const(K₀) ⟶ K` is an isomorphism. -/
 theorem isDiscrete_iff_isIso_constHomEquiv_symm (K : SSet.{w}) :
     K.IsDiscrete ↔ IsIso ((constHomEquiv (K _⦋0⦌)).symm id) :=
   ⟨fun h ↦ isIso_constHomEquiv_symm Function.bijective_id h.surjective_map_const,
     fun _ ↦ IsDiscrete.of_iso (asIso ((constHomEquiv (K _⦋0⦌)).symm id))⟩
+
 /-- `K` is discrete iff `K.toπ₀ : K ⟶ const(π₀ K)` is an isomorphism of simplicial sets. -/
 theorem isDiscrete_iff_isIso_toπ₀ (K : SSet.{w}) : K.IsDiscrete ↔ IsIso K.toπ₀ := by
   refine ⟨fun h ↦ ?_, fun _ ↦ IsDiscrete.of_iso (asIso K.toπ₀).symm⟩
@@ -89,6 +95,7 @@ theorem isDiscrete_iff_isIso_toπ₀ (K : SSet.{w}) : K.IsDiscrete ↔ IsIso K.t
       (Functor.const SimplexCategoryᵒᵖ).map (↾(π₀.mk (X := K))) := by
     apply (constHomEquiv (K _⦋0⦌)).injective; ext x; simp
   exact IsIso.of_isIso_fac_left hcomp
+
 /-- `SSet.uliftFunctor` preserves and reflects `SSet.IsDiscrete`. -/
 @[simp, grind =] theorem isDiscrete_uliftFunctor_obj_iff (K : SSet.{w}) :
     (SSet.uliftFunctor.{w', w}.obj K).IsDiscrete ↔ K.IsDiscrete := by
@@ -96,15 +103,18 @@ theorem isDiscrete_iff_isIso_toπ₀ (K : SSet.{w}) : K.IsDiscrete ↔ IsIso K.t
   refine ⟨fun h n x ↦ ?_, fun h n x ↦ ?_⟩
   · obtain ⟨⟨y⟩, hy⟩ := h n (ULift.up x); exact ⟨y, congrArg ULift.down hy⟩
   · obtain ⟨y, hy⟩ := h n x.down; exact ⟨ULift.up y, ULift.ext hy⟩
+
 /-- Every right mapping space of a strict Segal simplicial set is discrete. -/
 instance instIsDiscreteRightMappingSpaceOfIsStrictSegal (X : SSet.{w}) [X.IsStrictSegal]
     (x y : X _⦋0⦌) : IsDiscrete (X.rightMappingSpace x y : SSet.{w}) :=
   IsDiscrete.of_iso (rightMappingSpace.constEdgeIso x y)
+
 /-- Positive non-vacuity witness for `SSet.IsDiscrete`: the constant simplicial set on `ℤ` has
 nontrivial vertices and is discrete. -/
 theorem isDiscrete_const_int : Nontrivial (((Functor.const SimplexCategoryᵒᵖ).obj ℤ) _⦋0⦌) ∧
     IsDiscrete ((Functor.const SimplexCategoryᵒᵖ).obj ℤ) :=
   ⟨inferInstanceAs (Nontrivial ℤ), inferInstance⟩
+
 /-- Negative non-tautology witness for `SSet.IsDiscrete`: `Δ[1]` has nontrivial vertices (`0 ≠ 1`)
 and is not discrete because its identity `1`-simplex is not constant. -/
 theorem not_isDiscrete_stdSimplex_one :
@@ -127,6 +137,7 @@ namespace TauCeti
 functors, realized as `CategoryTheory.EnrichedCat` over `CochainComplex (ModuleCat.{v} R) ℤ`. -/
 abbrev DGCat (R : Type v) [CommRing R] : Type (max (u + 1) (v + 1)) :=
   EnrichedCat.{v, v + 1, u} (CochainComplex (ModuleCat.{v} R) ℤ)
+
 /-- The differential graded nerve functor `DGCat R ⥤ SSet`, sending `C` to `dgNerve R C.α` and
 `F` to `EnrichedFunctor.mapDGNerve F`. -/
 @[expose] noncomputable def dgNerveFunctor (R : Type v) [CommRing R] :
@@ -134,15 +145,18 @@ abbrev DGCat (R : Type v) [CommRing R] : Type (max (u + 1) (v + 1)) :=
   obj C := dgNerve R C.α; map F := EnrichedFunctor.mapDGNerve F
   map_id C := EnrichedFunctor.id_mapDGNerve (R := R) (C := C.α)
   map_comp F G := EnrichedFunctor.comp_mapDGNerve F G
+
 /-- Unfolding formula for `TauCeti.dgNerveFunctor`. -/
 theorem dgNerveFunctor_def (R : Type v) [CommRing R] :
     dgNerveFunctor.{v, u} R =
       { obj := fun C ↦ dgNerve R C.α, map := fun F ↦ EnrichedFunctor.mapDGNerve F
         map_id := fun C ↦ EnrichedFunctor.id_mapDGNerve (R := R) (C := C.α)
         map_comp := fun F G ↦ EnrichedFunctor.comp_mapDGNerve F G } := rfl
+
 /-- Object action of `TauCeti.dgNerveFunctor`. -/
 @[simp, grind =] theorem dgNerveFunctor_obj (R : Type v) [CommRing R] (C : DGCat.{v, u} R) :
     (dgNerveFunctor.{v, u} R).obj C = dgNerve R C.α := rfl
+
 /-- Morphism action of `TauCeti.dgNerveFunctor`. -/
 @[simp, grind =] theorem dgNerveFunctor_map (R : Type v) [CommRing R] {C D : DGCat.{v, u} R}
     (F : C ⟶ D) : (dgNerveFunctor.{v, u} R).map F = EnrichedFunctor.mapDGNerve F := rfl
@@ -154,6 +168,7 @@ variable (R : Type v) [CommRing R] (C : Type u) [DGCategory R C]
 /-- When `C` has empty object type, `dgNerve R C` is an initial object in `SSet`. -/
 noncomputable def isInitialOfIsEmpty [IsEmpty C] : IsInitial (dgNerve R C) :=
   SSet.isInitialOfNotNonempty fun ⟨x⟩ ↦ isEmptyElim (dgNerveEquiv R C x)
+
 /-- `dgNerve R C` is initial in `SSet` if and only if `C` is empty. -/
 theorem nonempty_isInitial_iff_isEmpty : Nonempty (IsInitial (dgNerve R C)) ↔ IsEmpty C := by
   refine ⟨fun ⟨hI⟩ ↦ ⟨fun X ↦ ?_⟩, fun _ ↦ ⟨isInitialOfIsEmpty R C⟩⟩
@@ -189,9 +204,11 @@ noncomputable def uniqueOfUnique (R : Type v) [CommRing R] (C : Type u) [DGCateg
 end DGNerve.Simplex
 private noncomputable def spanHom {R : Type v} [CommRing R] {M : ModuleCat.{v} R} (m : M) :
     ModuleCat.of R R ⟶ M := ModuleCat.ofHom (LinearMap.toSpanSingleton R M m)
+
 private lemma spanHom_comp {R : Type v} [CommRing R] {M N : ModuleCat.{v} R} (m : M) (φ : M ⟶ N) :
     spanHom m ≫ φ = spanHom (φ.hom m) := by
   apply ModuleCat.hom_ext; apply LinearMap.ext_ring; simp [spanHom]
+
 private lemma spanHom_injective {R : Type v} [CommRing R] {M : ModuleCat.{v} R} {m₁ m₂ : M}
     (h : spanHom m₁ = spanHom m₂) : m₁ = m₂ := by
   simpa [spanHom] using LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) (1 : R)
@@ -208,6 +225,7 @@ noncomputable def isTerminalOfUnique (C : Type u) [DGCategory R C] [Unique C]
     (fun _ ↦ { app := fun Δ ↦ ↾fun _ ↦ (u Δ.unop.len).default
                naturality := fun _ Δ' _ ↦ by ext; exact ((u Δ'.unop.len).uniq _).symm })
     (fun _ _ ↦ by ext Δ x; exact (u Δ.unop.len).uniq _)
+
 /-- Every nonpositive-degree Hom module in `terminalVCat` is subsingleton. -/
 theorem subsingleton_terminalVCat_dgHom (m : ℕ) :
     Subsingleton (DGHom R (-(m : ℤ)) (default : EnrichedCat.TerminalVCatObj.{u}) default) :=
@@ -215,11 +233,13 @@ theorem subsingleton_terminalVCat_dgHom (m : ℕ) :
     IsTerminal.isTerminalObj (HomologicalComplex.eval (ModuleCat.{v} R) (ComplexShape.up ℤ) _) _
       terminalIsTerminal
   Subsingleton.intro fun _ _ ↦ spanHom_injective (hT.hom_ext _ _)
+
 /-- Every simplex level of `dgNerve R (terminalVCat _).α` has a unique element. -/
 noncomputable instance instUniqueSimplexTerminalVCat (n : ℕ) : Unique (Simplex R
     (EnrichedCat.terminalVCat.{v, v + 1, u} (CochainComplex (ModuleCat.{v} R) ℤ)).α n) :=
   Simplex.uniqueOfUnique R EnrichedCat.TerminalVCatObj.{u}
     (subsingleton_terminalVCat_dgHom.{v, u} R) n
+
 /-- The differential graded nerve of `EnrichedCat.terminalVCat` is terminal in `SSet`. -/
 noncomputable def isTerminalTerminalVCat : IsTerminal (dgNerve R
     (EnrichedCat.terminalVCat.{v, v + 1, u} (CochainComplex (ModuleCat.{v} R) ℤ)).α) :=
@@ -232,10 +252,12 @@ variable (R : Type v) [CommRing R]
 noncomputable def dgNerveTerminalIsoUnit : dgNerve R (EnrichedCat.terminalVCat.{v, v + 1, u}
     (CochainComplex (ModuleCat.{v} R) ℤ)).α ≅ 𝟙_ SSet.{max u v} :=
   (dgNerve.isTerminalTerminalVCat R).uniqueUpToIso isTerminalTensorUnit
+
 /-- Canonical isomorphism `dgNerve R (terminalVCat _).α ≅ Δ[0]`. -/
 noncomputable def dgNerveTerminalIsoStdSimplex₀ : dgNerve R (EnrichedCat.terminalVCat.{v, v + 1, u}
     (CochainComplex (ModuleCat.{v} R) ℤ)).α ≅ (Δ[0] : SSet.{max u v}) :=
   (dgNerve.isTerminalTerminalVCat R).uniqueUpToIso SSet.stdSimplex.isTerminalObj₀
+
 /-- `dgNerveFunctor R` preserves terminal objects (`Limits.PreservesLimit (Functor.empty _) _`). -/
 noncomputable instance instPreservesLimitEmptyDgNerveFunctor :
     PreservesLimit (Functor.empty.{0} (DGCat.{v, u} R)) (dgNerveFunctor.{v, u} R) :=
@@ -268,6 +290,7 @@ private lemma dgMap_dgDifferential_eq_boundary_of_coh
   exact congrArg (_ • ·) (congrArg₂ (· - ·) (hcoh _ _ _ _ _ _ _).symm
     (congrArg _ (congrArg₂ (fun a b ↦ dgComp R a b _)
       (hcoh _ _ _ _ _ _ _).symm (hcoh _ _ _ _ _ _ _).symm)))
+
 private def mkSimplexOfJointDGMap
     {P C₁ C₂ : Type u} [DGCategory R P] [DGCategory R C₁] [DGCategory R C₂]
     (π₁ : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) P C₁)
@@ -291,6 +314,7 @@ private def mkSimplexOfJointDGMap
   dgDifferential_coh i j S d hij hS hd := hext
     (dgMap_dgDifferential_eq_boundary_of_coh π₁ obj coh x₁ hobj₁ hcoh₁ i j S d hij hS hd)
     (dgMap_dgDifferential_eq_boundary_of_coh π₂ obj coh x₂ hobj₂ hcoh₂ i j S d hij hS hd)
+
 private lemma eq_mapDGNerveSimplex_of_joint {P C₁ : Type u} [DGCategory R P] [DGCategory R C₁]
     (π₁ : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) P C₁)
     {n : ℕ} (z : Simplex R P n) (x₁ : Simplex R C₁ n) (hobj : x₁.obj = fun i ↦ π₁.obj (z.obj i))
@@ -299,6 +323,7 @@ private lemma eq_mapDGNerveSimplex_of_joint {P C₁ : Type u} [DGCategory R P] [
     π₁.mapDGNerveSimplex z = x₁ := by
   rw [← x₁.copy_eq _ hobj]
   exact Simplex.ext rfl fun i j S d hij hS hd ↦ heq_of_eq (hcoh i j S d hij hS hd)
+
 private lemma simplex_ext_of_jointFunctors
     {P C₁ C₂ : Type u} [DGCategory R P] [DGCategory R C₁] [DGCategory R C₂]
     (π₁ : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) P C₁)
@@ -320,22 +345,27 @@ private lemma simplex_ext_of_jointFunctors
   exact Simplex.ext rfl fun i j S d hij hS hd ↦ heq_of_eq (hext
     (eq_of_heq (congr_arg_heq (fun s : Simplex R C₁ n ↦ s.coh i j S d hij hS hd) hc₁))
     (eq_of_heq (congr_arg_heq (fun s : Simplex R C₂ n ↦ s.coh i j S d hij hS hd) hc₂)))
+
 private def evalProdIsLimit (K₁ K₂ : CochainComplex (ModuleCat.{v} R) ℤ) (d : ℤ) :=
   mapIsLimitOfPreservesOfIsLimit (HomologicalComplex.eval (ModuleCat.{v} R) (ComplexShape.up ℤ) d)
     (Limits.prod.fst : K₁ ⨯ K₂ ⟶ K₁) Limits.prod.snd (prodIsProd K₁ K₂)
+
 private def complexProdLift {K₁ K₂ : CochainComplex (ModuleCat.{v} R) ℤ} {d : ℤ}
     (u : K₁.X d) (v : K₂.X d) : (K₁ ⨯ K₂).X d :=
   ((BinaryFan.IsLimit.lift' (evalProdIsLimit K₁ K₂ d) (spanHom u) (spanHom v)).1).hom (1 : R)
+
 private lemma complexProdLift_fst {K₁ K₂ : CochainComplex (ModuleCat.{v} R) ℤ} {d : ℤ}
     (u : K₁.X d) (v : K₂.X d) :
     ((Limits.prod.fst : K₁ ⨯ K₂ ⟶ K₁).f d).hom (complexProdLift u v) = u := by
   have h := (BinaryFan.IsLimit.lift' (evalProdIsLimit K₁ K₂ d) (spanHom u) (spanHom v)).2.1
   simpa [complexProdLift, spanHom] using LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) (1 : R)
+
 private lemma complexProdLift_snd {K₁ K₂ : CochainComplex (ModuleCat.{v} R) ℤ} {d : ℤ}
     (u : K₁.X d) (v : K₂.X d) :
     ((Limits.prod.snd : K₁ ⨯ K₂ ⟶ K₂).f d).hom (complexProdLift u v) = v := by
   have h := (BinaryFan.IsLimit.lift' (evalProdIsLimit K₁ K₂ d) (spanHom u) (spanHom v)).2.2
   simpa [complexProdLift, spanHom] using LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) (1 : R)
+
 private lemma complexProd_ext {K₁ K₂ : CochainComplex (ModuleCat.{v} R) ℤ} {d : ℤ}
     {w₁ w₂ : (K₁ ⨯ K₂).X d}
     (h₁ : ((Limits.prod.fst : K₁ ⨯ K₂ ⟶ K₁).f d).hom w₁ =
@@ -345,18 +375,22 @@ private lemma complexProd_ext {K₁ K₂ : CochainComplex (ModuleCat.{v} R) ℤ}
   spanHom_injective (BinaryFan.IsLimit.hom_ext (evalProdIsLimit K₁ K₂ d)
     (by change _ ≫ (Limits.prod.fst : K₁ ⨯ K₂ ⟶ K₁).f d = _ ≫ _; simp [spanHom_comp, h₁])
     (by change _ ≫ (Limits.prod.snd : K₁ ⨯ K₂ ⟶ K₂).f d = _ ≫ _; simp [spanHom_comp, h₂]))
+
 private def evalPullbackIsLimit {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v} R) ℤ}
     (φ : K₁ ⟶ K₃) (ψ : K₂ ⟶ K₃) (d : ℤ) :=
   isLimitOfHasPullbackOfPreservesLimit (HomologicalComplex.eval _ _ d) φ ψ
+
 private lemma spanHom_pullback_cond {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v} R) ℤ}
     (φ : K₁ ⟶ K₃) (ψ : K₂ ⟶ K₃) {d : ℤ} {u : K₁.X d} {v : K₂.X d}
     (huv : (φ.f d).hom u = (ψ.f d).hom v) : spanHom u ≫ φ.f d = spanHom v ≫ ψ.f d := by
   rw [spanHom_comp, spanHom_comp, huv]
+
 private def complexPullbackLift {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v} R) ℤ}
     (φ : K₁ ⟶ K₃) (ψ : K₂ ⟶ K₃) {d : ℤ}
     (u : K₁.X d) (v : K₂.X d) (huv : (φ.f d).hom u = (ψ.f d).hom v) : (Limits.pullback φ ψ).X d :=
   (PullbackCone.IsLimit.lift (evalPullbackIsLimit φ ψ d) (spanHom u) (spanHom v)
     (spanHom_pullback_cond φ ψ huv)).hom 1
+
 private lemma complexPullbackLift_fst {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v} R) ℤ}
     (φ : K₁ ⟶ K₃) (ψ : K₂ ⟶ K₃) {d : ℤ}
     (u : K₁.X d) (v : K₂.X d) (huv : (φ.f d).hom u = (ψ.f d).hom v) :
@@ -364,6 +398,7 @@ private lemma complexPullbackLift_fst {K₁ K₂ K₃ : CochainComplex (ModuleCa
   have h := PullbackCone.IsLimit.lift_fst (evalPullbackIsLimit φ ψ d) (spanHom u) (spanHom v)
     (spanHom_pullback_cond φ ψ huv)
   simpa [complexPullbackLift, spanHom] using LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) 1
+
 private lemma complexPullbackLift_snd {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v} R) ℤ}
     (φ : K₁ ⟶ K₃) (ψ : K₂ ⟶ K₃) {d : ℤ}
     (u : K₁.X d) (v : K₂.X d) (huv : (φ.f d).hom u = (ψ.f d).hom v) :
@@ -371,6 +406,7 @@ private lemma complexPullbackLift_snd {K₁ K₂ K₃ : CochainComplex (ModuleCa
   have h := PullbackCone.IsLimit.lift_snd (evalPullbackIsLimit φ ψ d) (spanHom u) (spanHom v)
     (spanHom_pullback_cond φ ψ huv)
   simpa [complexPullbackLift, spanHom] using LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) 1
+
 private lemma complexPullback_ext {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v} R) ℤ}
     {φ : K₁ ⟶ K₃} {ψ : K₂ ⟶ K₃} {d : ℤ} {w₁ w₂ : (Limits.pullback φ ψ).X d}
     (h₁ : ((Limits.pullback.fst φ ψ).f d).hom w₁ = ((Limits.pullback.fst φ ψ).f d).hom w₂)
@@ -379,6 +415,7 @@ private lemma complexPullback_ext {K₁ K₂ K₃ : CochainComplex (ModuleCat.{v
   spanHom_injective (PullbackCone.IsLimit.hom_ext (evalPullbackIsLimit φ ψ d)
     (by change _ ≫ (Limits.pullback.fst φ ψ).f d = _ ≫ _; simp [spanHom_comp, h₁])
     (by change _ ≫ (Limits.pullback.snd φ ψ).f d = _ ≫ _; simp [spanHom_comp, h₂]))
+
 private lemma eqToHom_f_hom_eq_of_heq {C : Type u} [DGCategory R C] {X₁ Y₁ X₂ Y₂ : C}
     (hX : X₁ = X₂) (hY : Y₁ = Y₂)
     (hEq : (X₁ ⟶[CochainComplex (ModuleCat.{v} R) ℤ] Y₁) =
@@ -414,6 +451,7 @@ private lemma prod_dgMap_ext {A B : DGCat.{v, u} R} {p q : (EnrichedCat.prodVCat
       (h₁.trans ((EnrichedCat.prodFst A B : EnrichedFunctor _ _ A.α).dgMap_apply _)))
     (((EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).dgMap_apply _).symm.trans
       (h₂.trans ((EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).dgMap_apply _)))
+
 /-- Pairing two `n`-simplices in `A` and `B` into an `n`-simplex of `EnrichedCat.prodVCat A B`. -/
 def prodPair (A B : DGCat.{v, u} R) {n : ℕ} (x : Simplex R A.α n) (y : Simplex R B.α n) :
     Simplex R (EnrichedCat.prodVCat A B).α n :=
@@ -425,10 +463,12 @@ def prodPair (A B : DGCat.{v, u} R) {n : ℕ} (x : Simplex R A.α n) (y : Simple
       (complexProdLift_fst _ _))
     (fun _ _ _ _ _ _ _ ↦ ((EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).dgMap_apply _).trans
       (complexProdLift_snd _ _))
+
 /-- Vertex action of `Simplex.prodPair`. -/
 @[simp, grind =] theorem prodPair_obj (A B : DGCat.{v, u} R) {n : ℕ}
     (x : Simplex R A.α n) (y : Simplex R B.α n) (i : Fin (n + 1)) :
     (prodPair A B x y).obj i = (x.obj i, y.obj i) := by rw [prodPair]; rfl
+
 /-- Projecting `prodPair A B x y` along `EnrichedCat.prodFst` recovers `x`. -/
 @[simp, grind =] theorem prodFst_mapDGNerveSimplex_prodPair (A B : DGCat.{v, u} R) {n : ℕ}
     (x : Simplex R A.α n) (y : Simplex R B.α n) :
@@ -436,6 +476,7 @@ def prodPair (A B : DGCat.{v, u} R) {n : ℕ} (x : Simplex R A.α n) (y : Simple
   eq_mapDGNerveSimplex_of_joint (EnrichedCat.prodFst A B) (prodPair A B x y) x rfl
     fun i j S d hij hS hd ↦ ((EnrichedCat.prodFst A B : EnrichedFunctor _ _ A.α).dgMap_apply
       _).trans (complexProdLift_fst (x.coh i j S d hij hS hd) _)
+
 /-- Projecting `prodPair A B x y` along `EnrichedCat.prodSnd` recovers `y`. -/
 @[simp, grind =] theorem prodSnd_mapDGNerveSimplex_prodPair (A B : DGCat.{v, u} R) {n : ℕ}
     (x : Simplex R A.α n) (y : Simplex R B.α n) :
@@ -443,6 +484,7 @@ def prodPair (A B : DGCat.{v, u} R) {n : ℕ} (x : Simplex R A.α n) (y : Simple
   eq_mapDGNerveSimplex_of_joint (EnrichedCat.prodSnd A B) (prodPair A B x y) y rfl
     fun i j S d hij hS hd ↦ ((EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).dgMap_apply
       _).trans (complexProdLift_snd _ (y.coh i j S d hij hS hd))
+
 /-- Two simplices in `EnrichedCat.prodVCat A B` agree when their projections to `A` and `B` do. -/
 theorem prodSimplex_ext {A B : DGCat.{v, u} R} {n : ℕ}
     {z₁ z₂ : Simplex R (EnrichedCat.prodVCat A B).α n}
@@ -452,6 +494,7 @@ theorem prodSimplex_ext {A B : DGCat.{v, u} R} {n : ℕ}
       (EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).mapDGNerveSimplex z₂) : z₁ = z₂ :=
   simplex_ext_of_jointFunctors (EnrichedCat.prodFst A B) (EnrichedCat.prodSnd A B)
     (fun ha hb ↦ Prod.ext ha hb) prod_dgMap_ext h₁ h₂
+
 /-- Canonical equivalence between `n`-simplices of `dgNerve R (EnrichedCat.prodVCat A B).α` and
 pairs of `n`-simplices in `dgNerve R A.α` and `dgNerve R B.α`. -/
 def prodEquiv (A B : DGCat.{v, u} R) (n : ℕ) :
@@ -464,22 +507,26 @@ def prodEquiv (A B : DGCat.{v, u} R) (n : ℕ) :
     (prodSnd_mapDGNerveSimplex_prodPair A B _ _)
   right_inv xy := Prod.ext (prodFst_mapDGNerveSimplex_prodPair A B xy.1 xy.2)
     (prodSnd_mapDGNerveSimplex_prodPair A B xy.1 xy.2)
+
 /-- Unfolding formula for `Simplex.prodEquiv` on an `n`-simplex `z`. -/
 theorem prodEquiv_def (A B : DGCat.{v, u} R) {n : ℕ}
     (z : Simplex R (EnrichedCat.prodVCat A B).α n) :
     prodEquiv A B n z = ((EnrichedCat.prodFst A B : EnrichedFunctor _ _ A.α).mapDGNerveSimplex z,
       (EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).mapDGNerveSimplex z) := by
   rw [prodEquiv]; rfl
+
 /-- First component of `Simplex.prodEquiv`. -/
 @[simp, grind =] theorem prodEquiv_apply_fst (A B : DGCat.{v, u} R) {n : ℕ}
     (z : Simplex R (EnrichedCat.prodVCat A B).α n) : (prodEquiv A B n z).1 =
       (EnrichedCat.prodFst A B : EnrichedFunctor _ _ A.α).mapDGNerveSimplex z := by
   rw [prodEquiv]; rfl
+
 /-- Second component of `Simplex.prodEquiv`. -/
 @[simp, grind =] theorem prodEquiv_apply_snd (A B : DGCat.{v, u} R) {n : ℕ}
     (z : Simplex R (EnrichedCat.prodVCat A B).α n) : (prodEquiv A B n z).2 =
       (EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).mapDGNerveSimplex z := by
   rw [prodEquiv]; rfl
+
 /-- Inverse evaluation formula for `Simplex.prodEquiv`. -/
 @[simp, grind =] theorem prodEquiv_symm_apply (A B : DGCat.{v, u} R) {n : ℕ}
     (xy : Simplex R A.α n × Simplex R B.α n) :
@@ -505,6 +552,7 @@ private lemma lift_mapDGNerve_app (A B : DGCat.{v, u} R) (Δ : SimplexCategory�
     (EnrichedFunctor.mapDGNerve_app π₂ z)
   exact Prod.ext (hf1.trans (Simplex.prodEquiv_apply_fst A B z).symm)
     (hf2.trans (Simplex.prodEquiv_apply_snd A B z).symm)
+
 /-- The differential graded nerve preserves binary Cartesian products: for `A, B : DGCat R`,
 `dgNerve R (EnrichedCat.prodVCat A B).α ≅ dgNerve R A.α ⊗ dgNerve R B.α` in `SSet`. -/
 def dgNerveProdIso (A B : DGCat.{v, u} R) :
@@ -531,21 +579,25 @@ def dgNerveProdIso (A B : DGCat.{v, u} R) :
       apply NatTrans.ext; ext Δ xy
       exact (lift_mapDGNerve_app A B Δ _).trans
         ((Simplex.prodEquiv A B Δ.unop.len).apply_symm_apply xy) }
+
 /-- Unfolding formula for `(dgNerveProdIso A B).hom`. -/
 theorem dgNerveProdIso_hom_def (A B : DGCat.{v, u} R) :
     (dgNerveProdIso A B).hom = CartesianMonoidalCategory.lift
       (EnrichedCat.prodFst A B : EnrichedFunctor _ _ A.α).mapDGNerve
       (EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).mapDGNerve := by rw [dgNerveProdIso]
+
 /-- First projection compatibility for `dgNerveProdIso`. -/
 @[reassoc (attr := simp)] theorem dgNerveProdIso_hom_fst (A B : DGCat.{v, u} R) :
     (dgNerveProdIso A B).hom ≫ fst (dgNerve R A.α) (dgNerve R B.α) =
       (EnrichedCat.prodFst A B : EnrichedFunctor _ _ A.α).mapDGNerve := by
   rw [dgNerveProdIso]; exact CartesianMonoidalCategory.lift_fst _ _
+
 /-- Second projection compatibility for `dgNerveProdIso`. -/
 @[reassoc (attr := simp)] theorem dgNerveProdIso_hom_snd (A B : DGCat.{v, u} R) :
     (dgNerveProdIso A B).hom ≫ snd (dgNerve R A.α) (dgNerve R B.α) =
       (EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).mapDGNerve := by
   rw [dgNerveProdIso]; exact CartesianMonoidalCategory.lift_snd _ _
+
 /-- Naturality of `dgNerveProdIso` with respect to pairing `EnrichedCat.prodLift`. -/
 @[reassoc (attr := simp)]
 theorem mapDGNerve_prodLift_comp_dgNerveProdIso_hom {X A B : DGCat.{v, u} R}
@@ -563,6 +615,7 @@ theorem mapDGNerve_prodLift_comp_dgNerveProdIso_hom {X A B : DGCat.{v, u} R}
       (((Functor.map_comp (dgNerveFunctor.{v, u} R) _ _).symm.trans
         (congrArg (dgNerveFunctor.{v, u} R).map (EnrichedCat.prodLift_snd f g))).trans
         (CartesianMonoidalCategory.lift_snd _ _).symm))
+
 /-- Naturality of `dgNerveProdIso` with respect to differential graded functors `f : A ⟶ A'` and
 `g : B ⟶ B'`. -/
 @[reassoc]
@@ -586,6 +639,7 @@ theorem dgNerveProdIso_naturality {A A' B B' : DGCat.{v, u} R} (f : A ⟶ A') (g
         ((Category.assoc _ _ _).trans
           (congrArg ((dgNerveProdIso A B).hom ≫ ·)
             (CartesianMonoidalCategory.tensorHom_snd _ _).symm)))
+
 /-- Action of `dgNerveProdIso` on vertices. -/
 @[simp, grind =]
 theorem dgNerveProdIso_hom_app_vertex (A B : DGCat.{v, u} R) (X : (EnrichedCat.prodVCat A B).α) :
@@ -595,6 +649,7 @@ theorem dgNerveProdIso_hom_app_vertex (A B : DGCat.{v, u} R) (X : (EnrichedCat.p
     ((lift_mapDGNerve_app A B (op ⦋0⦌) _).trans ((Simplex.prodEquiv_def A B _).trans (Prod.ext
       ((EnrichedCat.prodFst A B : EnrichedFunctor _ _ A.α).mapDGNerveSimplex_vertex X)
       ((EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).mapDGNerveSimplex_vertex X))))
+
 /-- Action of `(dgNerveProdIso A B).inv` on vertices. -/
 @[simp, grind =] theorem dgNerveProdIso_inv_app_vertex (A B : DGCat.{v, u} R) (X : A.α) (Y : B.α) :
     (dsimp% (dgNerveProdIso A B).inv.app (op ⦋0⦌)
@@ -603,6 +658,7 @@ theorem dgNerveProdIso_hom_app_vertex (A B : DGCat.{v, u} R) (X : (EnrichedCat.p
   (congrArg ((dgNerveProdIso A B).inv.app (op ⦋0⦌))
     (dgNerveProdIso_hom_app_vertex A B ((X, Y) : (EnrichedCat.prodVCat A B).α)).symm).trans
     ((dgNerveProdIso A B).hom_inv_id_app_apply (op ⦋0⦌) _)
+
 /-- Action of `dgNerveProdIso` on `1`-simplices constructed from closed degree-zero morphisms. -/
 @[simp] theorem dgNerveProdIso_hom_app_edge (A B : DGCat.{v, u} R)
     {X Y : (EnrichedCat.prodVCat A B).α} (φ : dgCycles R X Y) :
@@ -615,6 +671,7 @@ theorem dgNerveProdIso_hom_app_vertex (A B : DGCat.{v, u} R) (X : (EnrichedCat.p
     ((lift_mapDGNerve_app A B (op ⦋1⦌) _).trans ((Simplex.prodEquiv_def A B _).trans (Prod.ext
       ((EnrichedCat.prodFst A B : EnrichedFunctor _ _ A.α).mapDGNerveSimplex_edge φ)
       ((EnrichedCat.prodSnd A B : EnrichedFunctor _ _ B.α).mapDGNerveSimplex_edge φ))))
+
 variable (R) in
 /-- `dgNerveFunctor R` preserves binary products for any pair `(A, B)`. -/
 instance instPreservesLimitPairDgNerveFunctor (A B : DGCat.{v, u} R) :
@@ -627,6 +684,7 @@ instance instPreservesLimitPairDgNerveFunctor (A B : DGCat.{v, u} R) :
         BinaryFan.ext (dgNerveProdIso A B).symm
           ((Iso.inv_comp_eq (dgNerveProdIso A B)).mpr (dgNerveProdIso_hom_fst A B).symm).symm
           ((Iso.inv_comp_eq (dgNerveProdIso A B)).mpr (dgNerveProdIso_hom_snd A B).symm).symm
+
 variable (R) in
 /-- `dgNerveFunctor R` preserves all limits of shape `Discrete WalkingPair`. -/
 instance instPreservesLimitsOfShapeWalkingPairDgNerveFunctor :
@@ -641,6 +699,7 @@ private def pullbackObj {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : B ⟶ C) {n 
       (g : EnrichedFunctor _ B.α C.α).mapDGNerveSimplex y) (i : Fin (n + 1)) :
     (EnrichedCat.pullbackVCat f g).α :=
   ⟨x.obj i, y.obj i, congrArg (fun s : Simplex R C.α n ↦ s.obj i) hxy⟩
+
 private lemma pullbackPair_coh_cond {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : B ⟶ C) {n : ℕ}
     (x : Simplex R A.α n) (y : Simplex R B.α n)
     (hxy : (f : EnrichedFunctor _ A.α C.α).mapDGNerveSimplex x =
@@ -659,6 +718,7 @@ private lemma pullbackPair_coh_cond {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : 
   rw [EnrichedFunctor.mapDGNerveSimplex_coh, EnrichedFunctor.mapDGNerveSimplex_coh] at hc
   exact eqToHom_f_hom_eq_of_heq (congrArg (fun s : Simplex R C.α n ↦ s.obj i) hxy).symm
     (congrArg (fun s : Simplex R C.α n ↦ s.obj j) hxy).symm _ hc
+
 private lemma pullback_dgMap_ext {A B C : DGCat.{v, u} R} {f : A ⟶ C} {g : B ⟶ C}
     {p q : (EnrichedCat.pullbackVCat f g).α} {d : ℤ} {w₁ w₂ : DGHom R d p q}
     (h₁ : (EnrichedCat.pullbackFst f g : EnrichedFunctor _ _ A.α).dgMap d w₁ =
@@ -670,6 +730,7 @@ private lemma pullback_dgMap_ext {A B C : DGCat.{v, u} R} {f : A ⟶ C} {g : B �
       (h₁.trans ((EnrichedCat.pullbackFst f g : EnrichedFunctor _ _ A.α).dgMap_apply _)))
     (((EnrichedCat.pullbackSnd f g : EnrichedFunctor _ _ B.α).dgMap_apply _).symm.trans
       (h₂.trans ((EnrichedCat.pullbackSnd f g : EnrichedFunctor _ _ B.α).dgMap_apply _)))
+
 /-- Assemble compatible `n`-simplices `x` of `dgNerve R A.α` and `y` of `dgNerve R B.α` with equal
 images in `dgNerve R C.α` into an `n`-simplex of `dgNerve R (EnrichedCat.pullbackVCat f g).α`. -/
 def pullbackPair {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : B ⟶ C) {n : ℕ}
@@ -689,6 +750,7 @@ def pullbackPair {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : B ⟶ C) {n : ℕ}
     (fun i j S d hij hS hd ↦ ((EnrichedCat.pullbackSnd f g : EnrichedFunctor _ _ B.α).dgMap_apply
       _).trans (complexPullbackLift_snd _ _ _ _
         (pullbackPair_coh_cond f g x y hxy i j S d hij hS hd)))
+
 /-- Vertex action of `Simplex.pullbackPair`. -/
 @[simp, grind =] theorem pullbackPair_obj {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : B ⟶ C) {n : ℕ}
     (x : Simplex R A.α n) (y : Simplex R B.α n)
@@ -697,6 +759,7 @@ def pullbackPair {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : B ⟶ C) {n : ℕ}
     (pullbackPair f g x y hxy).obj i =
       ⟨x.obj i, y.obj i, congrArg (fun s : Simplex R C.α n ↦ s.obj i) hxy⟩ := by
   rw [pullbackPair]; rfl
+
 /-- Projecting `pullbackPair f g x y hxy` along `EnrichedCat.pullbackFst` recovers `x`. -/
 @[simp, grind =] theorem pullbackFst_mapDGNerveSimplex_pullbackPair {A B C : DGCat.{v, u} R}
     (f : A ⟶ C) (g : B ⟶ C) {n : ℕ} (x : Simplex R A.α n) (y : Simplex R B.α n)
@@ -708,6 +771,7 @@ def pullbackPair {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : B ⟶ C) {n : ℕ}
     fun i j S d hij hS hd ↦ ((EnrichedCat.pullbackFst f g : EnrichedFunctor _ _ A.α).dgMap_apply
       _).trans (complexPullbackLift_fst _ _ _ _
         (pullbackPair_coh_cond f g x y hxy i j S d hij hS hd))
+
 /-- Projecting `pullbackPair f g x y hxy` along `EnrichedCat.pullbackSnd` recovers `y`. -/
 @[simp, grind =] theorem pullbackSnd_mapDGNerveSimplex_pullbackPair {A B C : DGCat.{v, u} R}
     (f : A ⟶ C) (g : B ⟶ C) {n : ℕ} (x : Simplex R A.α n) (y : Simplex R B.α n)
@@ -719,6 +783,7 @@ def pullbackPair {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : B ⟶ C) {n : ℕ}
     fun i j S d hij hS hd ↦ ((EnrichedCat.pullbackSnd f g : EnrichedFunctor _ _ B.α).dgMap_apply
       _).trans (complexPullbackLift_snd _ _ _ _
         (pullbackPair_coh_cond f g x y hxy i j S d hij hS hd))
+
 /-- Two simplices in `EnrichedCat.pullbackVCat f g` agree when their projections to `A` and `B`
 agree. -/
 theorem pullbackSimplex_ext {A B C : DGCat.{v, u} R} {f : A ⟶ C} {g : B ⟶ C} {n : ℕ}
@@ -773,6 +838,7 @@ def pullbackConeIsLimit {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : B ⟶ C) :
       · exact (EnrichedFunctor.mapDGNerve_app π₂ _).symm.trans
           ((ConcreteCategory.congr_hom (NatTrans.congr_app hm₂ Δ) p).trans
             (Simplex.pullbackSnd_mapDGNerveSimplex_pullbackPair f g _ _ _).symm))
+
 /-- `dgNerveFunctor R` maps `EnrichedCat.pullbackVCat f g` to a pullback square in `SSet`. -/
 theorem isPullback_pullbackVCat {A B C : DGCat.{v, u} R} (f : A ⟶ C) (g : B ⟶ C) :
     IsPullback ((dgNerveFunctor.{v, u} R).map (EnrichedCat.pullbackFst f g))
@@ -791,16 +857,19 @@ instance instPreservesLimitCospanDgNerveFunctor {A B C : DGCat.{v, u} R} (f : A 
   preservesLimit_of_preserves_limit_cone (EnrichedCat.pullbackIsLimit f g)
     ((PullbackCone.isLimitMapConeEquiv _ (dgNerveFunctor.{v, u} R)).symm
       (dgNerve.pullbackConeIsLimit f g))
+
 /-- `dgNerveFunctor R` preserves all limits of shape `WalkingCospan`. -/
 instance instPreservesLimitsOfShapeWalkingCospanDgNerveFunctor :
     PreservesLimitsOfShape WalkingCospan (dgNerveFunctor.{v, u} R) :=
   ⟨fun {K} ↦ preservesLimit_of_iso_diagram (dgNerveFunctor.{v, u} R) (diagramIsoCospan K).symm⟩
+
 /-- `dgNerveFunctor R` preserves all finite limits. -/
 instance instPreservesFiniteLimitsDgNerveFunctor :
     PreservesFiniteLimits (dgNerveFunctor.{v, u} R) :=
   have : PreservesLimitsOfShape (Discrete PEmpty.{1}) (dgNerveFunctor.{v, u} R) :=
     preservesLimitsOfShape_pempty_of_preservesTerminal (dgNerveFunctor.{v, u} R)
   preservesFiniteLimits_of_preservesTerminal_and_pullbacks (dgNerveFunctor.{v, u} R)
+
 /-- `dgNerveFunctor R` preserves all finite products. -/
 instance instPreservesFiniteProductsDgNerveFunctor :
     PreservesFiniteProducts (dgNerveFunctor.{v, u} R) := inferInstance
@@ -823,6 +892,7 @@ private lemma mapDGNerveSimplex_ofComposableArrows {D : Type u} [DGCategory R D]
     exact (F.dgClosedHom_forget_map (G.map hij.hom)).symm
   · rw [EnrichedFunctor.mapDGNerveSimplex_coh, Simplex.ofComposableArrows_coh_of_ne_empty G hS0,
       Simplex.ofComposableArrows_coh_of_ne_empty _ hS0, map_zero]; rfl
+
 /-- Naturality of the ordinary nerve comparison `dgNerve.fromNerve` with respect to differential
 graded functors `F`. -/
 @[reassoc] theorem fromNerve_naturality {D : Type u} [DGCategory R D]
@@ -835,12 +905,14 @@ graded functors `F`. -/
       ((congrArg Simplex.ofComposableArrows
         (ConcreteCategory.congr_hom (nerveMap_app F.forget (op ⦋n⦌)) G)).symm.trans
         (fromNerve_app_apply R D ((nerveMap F.forget).app (op ⦋n⦌) G)).symm))
+
 private def toComposableArrowsOne (x : Simplex R C 1) :
     ComposableArrows (ForgetEnrichment (CochainComplex (ModuleCat.{v} R) ℤ) C) 1 :=
   ComposableArrows.mk₁ (X₀ := ForgetEnrichment.of _ (x.obj 0))
     (X₁ := ForgetEnrichment.of _ (x.obj 1))
     (dgClosedHomOf R (x.coh 0 1 ∅ 0 (by decide) (empty_subset _) (by simp))
       x.coh_zero_one_mem_dgCycles)
+
 private lemma ofComposableArrows_toComposableArrowsOne (x : Simplex R C 1) :
     Simplex.ofComposableArrows (toComposableArrowsOne x) = x := by
   have hobj : (Simplex.ofComposableArrows (toComposableArrowsOne x)).obj = x.obj := by
@@ -854,6 +926,7 @@ private lemma ofComposableArrows_toComposableArrowsOne (x : Simplex R C 1) :
       (heq_of_eq (dgClosedHom_dgClosedHomOf R _ _))
   · exact absurd hij (by decide)
   · rw [(Simplex.ofComposableArrows _).coh_self, x.coh_self]; rfl
+
 private lemma toComposableArrowsOne_ofComposableArrows
     (G : ComposableArrows (ForgetEnrichment (CochainComplex (ModuleCat.{v} R) ℤ) C) 1) :
     toComposableArrowsOne (Simplex.ofComposableArrows G) = G := by
@@ -872,6 +945,7 @@ theorem bijective_fromNerve_app_zero : Function.Bijective ((fromNerve R C).app (
         (ComposableArrows.ext₀ rfl),
       fun x ↦ (fromNerve_app_apply R C (Δ := op ⦋0⦌)
         (ComposableArrows.mk₀ (ForgetEnrichment.of _ (x.obj 0)))).trans (Simplex.ext_zero rfl)⟩
+
 /-- Without any degree-vanishing assumption on `C`, `(fromNerve R C).app (op ⦋1⦌)` is bijective. -/
 theorem bijective_fromNerve_app_one : Function.Bijective ((fromNerve R C).app (op ⦋1⦌)) :=
   Function.bijective_iff_has_inverse.mpr
@@ -880,9 +954,11 @@ theorem bijective_fromNerve_app_one : Function.Bijective ((fromNerve R C).app (o
         (toComposableArrowsOne_ofComposableArrows G),
       fun x ↦ (fromNerve_app_apply R C (Δ := op ⦋1⦌) (toComposableArrowsOne x)).trans
         (ofComposableArrows_toComposableArrowsOne x)⟩
+
 /-- Unconditional `IsIso` instance on `(fromNerve R C).app (op ⦋0⦌)`. -/
 instance instIsIsoFromNerveAppZero : IsIso ((fromNerve R C).app (op ⦋0⦌)) :=
   (isIso_iff_bijective _).mpr (bijective_fromNerve_app_zero R C)
+
 /-- Unconditional `IsIso` instance on `(fromNerve R C).app (op ⦋1⦌)`. -/
 instance instIsIsoFromNerveAppOne : IsIso ((fromNerve R C).app (op ⦋1⦌)) :=
   (isIso_iff_bijective _).mpr (bijective_fromNerve_app_one R C)
@@ -949,6 +1025,7 @@ private noncomputable def probeSimplexChainMap {R : Type v} [Ring R]
         rw [h.1, card_erase_of_mem (mem_univ 0), card_univ, Fintype.card_fin] at this
         exact h1 ⟨eq_univ_of_card J (by rw [Fintype.card_fin]; omega), by omega⟩
       rw [dite_eq_right (fun h ↦ hn1 h.1), dite_eq_right hn2, smul_zero]
+
 /-- If the simplicial set `K.simplexChainMaps` of normalized simplex chain maps into a cochain
 complex `K` is discrete, then `K.X d` vanishes (`Subsingleton`) in every negative degree `d < 0`. -/
 theorem subsingleton_X_of_isDiscrete_simplexChainMaps {R : Type v} [Ring R]
@@ -978,6 +1055,7 @@ variable (R : Type v) [CommRing R] (C : Type u) [DGCategory R C]
 private lemma isIso_fromNerve_of_subsingleton_neg
     (h : ∀ (X Y : C) (d : ℤ), d < 0 → Subsingleton (DGHom R d X Y)) : IsIso (fromNerve R C) := by
   rw [← nerveIso_hom R C h]; infer_instance
+
 private lemma subsingleton_neg_of_forall_isDiscrete_rightMappingSpace
     (h : ∀ X Y : C, SSet.IsDiscrete (((dgNerve R C).rightMappingSpace
       ((dgNerveEquiv R C).symm X) ((dgNerveEquiv R C).symm Y) : SSet.{max u v})))
@@ -986,18 +1064,21 @@ private lemma subsingleton_neg_of_forall_isDiscrete_rightMappingSpace
   have := (SSet.isDiscrete_uliftFunctor_obj_iff (dgHomComplex R X Y).simplexChainMaps).mp
     (SSet.IsDiscrete.of_iso (rightMappingSpaceIso X Y))
   CochainComplex.subsingleton_X_of_isDiscrete_simplexChainMaps (dgHomComplex R X Y) d hd
+
 /-- `dgNerve.fromNerve R C` is an isomorphism iff all Hom complexes vanish in negative degrees. -/
 theorem isIso_fromNerve_iff :
     IsIso (fromNerve R C) ↔ ∀ (X Y : C) (d : ℤ), d < 0 → Subsingleton (DGHom R d X Y) :=
   ⟨fun _ ↦ subsingleton_neg_of_forall_isDiscrete_rightMappingSpace R C fun _ _ ↦
       let _ := SSet.IsStrictSegal.of_iso (asIso (fromNerve R C)); inferInstance,
     isIso_fromNerve_of_subsingleton_neg R C⟩
+
 /-- `dgNerve R C` is strict Segal iff all Hom complexes vanish in negative degrees. -/
 theorem isStrictSegal_iff :
     (dgNerve R C).IsStrictSegal ↔ ∀ (X Y : C) (d : ℤ), d < 0 → Subsingleton (DGHom R d X Y) :=
   ⟨fun _ ↦ subsingleton_neg_of_forall_isDiscrete_rightMappingSpace R C fun _ _ ↦ inferInstance,
     fun h ↦ let _ := isIso_fromNerve_of_subsingleton_neg R C h
       SSet.IsStrictSegal.of_iso (asIso (fromNerve R C))⟩
+
 /-- All right mapping spaces of `dgNerve R C` are discrete iff all Hom complexes vanish in
 strictly negative degrees. -/
 theorem forall_isDiscrete_rightMappingSpace_iff :
@@ -1006,6 +1087,7 @@ theorem forall_isDiscrete_rightMappingSpace_iff :
       ∀ (X Y : C) (d : ℤ), d < 0 → Subsingleton (DGHom R d X Y) :=
   ⟨subsingleton_neg_of_forall_isDiscrete_rightMappingSpace R C,
     fun h _ _ ↦ let _ := (isStrictSegal_iff R C).mpr h; inferInstance⟩
+
 /-- **Four-way characterization of strict Segal differential graded nerves**: for any `R`-linear
 differential graded category `C`, negative-degree vanishing of Hom complexes, invertibility of
 `dgNerve.fromNerve R C`, `SSet.IsStrictSegal` on `dgNerve R C`, and discreteness of all right
@@ -1027,23 +1109,30 @@ degree-`+1` morphisms from `false` to `true` and zero morphisms in all negative 
   /-- Underlying `Bool` object (`false` or `true`). -/
   val : Bool
   deriving DecidableEq
+
 /-- `PosDegBoolDG` has two distinct objects `⟨false⟩` and `⟨true⟩`. -/
 instance instNontrivialPosDegBoolDG : Nontrivial PosDegBoolDG :=
   ⟨⟨⟨false⟩, ⟨true⟩, fun h ↦ Bool.false_ne_true (congrArg PosDegBoolDG.val h)⟩⟩
+
 private abbrev singleComplex (R : Type v) [CommRing R] (k : ℤ) :
     CochainComplex (ModuleCat.{v} R) ℤ :=
   (HomologicalComplex.single (ModuleCat.{v} R) (ComplexShape.up ℤ) k).obj (ModuleCat.of R R)
+
 private def zeroComplex (R : Type v) [CommRing R] : CochainComplex (ModuleCat.{v} R) ℤ where
   X _ := ModuleCat.of R PUnit; d _ _ := 0; shape _ _ _ := rfl; d_comp_d' _ _ _ _ _ := zero_comp
+
 private def singleEquiv {R : Type v} [CommRing R] {k d : ℤ} (h : d = k) :
     (singleComplex R k).X d ≃ₗ[R] R := (((singleComplex R k).XIsoOfEq h).trans
   (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) k (ModuleCat.of R R))).toLinearEquiv
+
 private lemma subsingleton_singleComplex_of_ne {R : Type v} [CommRing R] {k d : ℤ} (h : d ≠ k) :
     Subsingleton ((singleComplex R k).X d) :=
   let hz := HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) k (ModuleCat.of R R) d h
   Subsingleton.intro fun _ _ ↦ spanHom_injective (hz.eq_of_tgt _ _)
+
 private instance instSubsingletonZeroComplex {R : Type v} [CommRing R] (d : ℤ) :
     Subsingleton ((zeroComplex R).X d) := inferInstanceAs (Subsingleton PUnit)
+
 private def mulSingle {R : Type v} [CommRing R] {k₁ k₂ k₃ p q n : ℤ}
     (hk : k₁ + k₂ = k₃) (hpq : p + q = n) :
     (singleComplex R k₁).X p →ₗ[R] (singleComplex R k₂).X q →ₗ[R] (singleComplex R k₃).X n :=
@@ -1057,6 +1146,7 @@ private def mulSingle {R : Type v} [CommRing R] {k₁ k₂ k₃ p q n : ℤ}
         (fun r a b ↦ by rw [map_smul, mul_smul_comm, map_smul])
     else 0
   else 0
+
 private lemma mulSingle_assoc {R : Type v} [CommRing R]
     {k₁ k₂ k₃ pqk qrk k₄ p q r pq qr n : ℤ}
     (h12 : k₁ + k₂ = pqk) (h23 : k₂ + k₃ = qrk) (h123 : k₁ + k₂ + k₃ = k₄)
@@ -1072,18 +1162,21 @@ private lemma mulSingle_assoc {R : Type v} [CommRing R]
       · by_cases hqrk : qr = qrk <;> simp [mulSingle, hp, hq, hqrk]
     · simp [mulSingle, hp]
   · exact @Subsingleton.elim _ (subsingleton_singleComplex_of_ne hn) _ _
+
 private lemma mulSingle_id_left {R : Type v} [CommRing R] {k q : ℤ}
     (g : (singleComplex R k).X q) :
     mulSingle (zero_add k) (zero_add q) ((singleEquiv (R := R) rfl).symm 1) g = g := by
   by_cases hq : q = k
   · simp [mulSingle, hq]
   · exact @Subsingleton.elim _ (subsingleton_singleComplex_of_ne hq) _ _
+
 private lemma mulSingle_id_right {R : Type v} [CommRing R] {k p : ℤ}
     (f : (singleComplex R k).X p) :
     mulSingle (add_zero k) (add_zero p) f ((singleEquiv (R := R) rfl).symm 1) = f := by
   by_cases hp : p = k
   · simp [mulSingle, hp]
   · exact @Subsingleton.elim _ (subsingleton_singleComplex_of_ne hp) _ _
+
 /-- Explicit Hom-complex data on `PosDegBoolDG` with `Hom(false, false) = Hom(true, true) = R[0]`,
 `Hom(false, true) = R[-1]` concentrated in cohomological degree `+1`, and `Hom(true, false) = 0`. -/
 def posDegBoolDGData (R : Type v) [CommRing R] : DGCategoryData R PosDegBoolDG where
@@ -1109,12 +1202,15 @@ def posDegBoolDGData (R : Type v) [CommRing R] : DGCategoryData R PosDegBoolDG w
   comp_id {X Y p} f := by
     rcases X with ⟨_ | _⟩ <;> rcases Y with ⟨_ | _⟩ <;>
       first | exact mulSingle_id_right f | exact Subsingleton.elim _ _
+
 /-- Differential graded category instance on `PosDegBoolDG` induced by `posDegBoolDGData R`. -/
 instance instDGCategoryPosDegBoolDG (R : Type v) [CommRing R] : DGCategory R PosDegBoolDG :=
   (posDegBoolDGData R).toDGCategory
+
 /-- Linear equivalence `DGHom R 1 ⟨false⟩ ⟨true⟩ ≃ₗ[R] R` in `PosDegBoolDG`. -/
 def posDegBoolDGHomOneLinearEquiv (R : Type v) [CommRing R] :
     DGHom R 1 (⟨false⟩ : PosDegBoolDG) ⟨true⟩ ≃ₗ[R] R := singleEquiv rfl
+
 private lemma dgHomComplex_posDegBoolDG (R : Type v) [CommRing R] (X Y : PosDegBoolDG) :
     dgHomComplex R X Y = match X.val, Y.val with
       | false, false | true, true => singleComplex R 0
@@ -1125,6 +1221,7 @@ namespace dgNerve
 theorem nontrivial_dgHom_one_posDegBoolDG :
     Nontrivial (DGHom ℤ 1 (⟨false⟩ : PosDegBoolDG) ⟨true⟩) :=
   (posDegBoolDGHomOneLinearEquiv ℤ).symm.injective.nontrivial
+
 /-- Every negative-degree Hom module in `PosDegBoolDG` over `R` is subsingleton. -/
 theorem subsingleton_dgHom_neg_posDegBoolDG (R : Type v) [CommRing R]
     (X Y : PosDegBoolDG) (d : ℤ) (hd : d < 0) : Subsingleton (DGHom R d X Y) := by
@@ -1133,12 +1230,14 @@ theorem subsingleton_dgHom_neg_posDegBoolDG (R : Type v) [CommRing R]
   rcases X with ⟨_ | _⟩ <;> rcases Y with ⟨_ | _⟩ <;> first
     | infer_instance
     | exact subsingleton_singleComplex_of_ne (R := R) (by omega)
+
 /-- Positive witness for `dgNerve.isStrictSegal_tfae`: `dgNerve ℤ PosDegBoolDG` satisfies
 `IsStrictSegal` while `Nontrivial (DGHom ℤ 1 ⟨false⟩ ⟨true⟩)`. -/
 theorem isStrictSegal_posDegBoolDG : (dgNerve ℤ PosDegBoolDG).IsStrictSegal ∧
     Nontrivial (DGHom ℤ 1 (⟨false⟩ : PosDegBoolDG) ⟨true⟩) :=
   ⟨(isStrictSegal_iff ℤ PosDegBoolDG).mpr (subsingleton_dgHom_neg_posDegBoolDG ℤ),
     nontrivial_dgHom_one_posDegBoolDG⟩
+
 /-- `CochainComplex (ModuleCat.{0} ℤ) ℤ` is a nontrivial object carrier (`ℤ[0] ≠ ℤ[1]`). -/
 theorem nontrivial_cochainComplex_int : Nontrivial (CochainComplex (ModuleCat.{0} ℤ) ℤ) :=
   ⟨⟨singleComplex ℤ 0, singleComplex ℤ (-1), fun h ↦ by
@@ -1147,6 +1246,7 @@ theorem nontrivial_cochainComplex_int : Nontrivial (CochainComplex (ModuleCat.{0
     have : Subsingleton ((singleComplex ℤ 0).X 0) :=
       h ▸ subsingleton_singleComplex_of_ne (R := ℤ) (k := -1) (d := 0) (by decide)
     exact false_of_nontrivial_of_subsingleton ((singleComplex ℤ 0).X 0)⟩⟩
+
 /-- Negative witness for `dgNerve.isStrictSegal_tfae`: the differential graded nerve
 `dgNerve ℤ (CochainComplex (ModuleCat.{0} ℤ) ℤ)` is **not** strict Segal because `ℤ[0]` to `ℤ[1]`
 carries a nonzero degree-`(-1)` cochain. -/

@@ -87,7 +87,9 @@ universe u
   | ⟨2, _⟩ => Z
 
 @[simp] theorem triMode_zero (X Y Z : Type u) : triMode X Y Z 0 = X := rfl
+
 @[simp] theorem triMode_one (X Y Z : Type u) : triMode X Y Z 1 = Y := rfl
+
 @[simp] theorem triMode_two (X Y Z : Type u) : triMode X Y Z 2 = Z := rfl
 
 /-- Finiteness of each mode in `PaperLib.PiTensorProduct.triMode X Y Z` when `X, Y, Z` are

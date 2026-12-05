@@ -70,34 +70,43 @@ variable {F : Type*} [Field F]
 theorem valuation_eq_one_iff_ord_eq_zero (v : Valuation F ℤᵐ⁰) (u : Fˣ) :
     v (u : F) = 1 ↔ v.ord (u : F) = 0 := by
   rw [v.ord_eq_iff_valuation_eq_exp_neg (v.ne_zero_iff.mpr u.ne_zero), neg_zero, WithZero.exp_zero]
+
 /-- Every unit of `F` of additive order zero belongs to `v.valuationSubring.unitGroup`. -/
 theorem mem_unitGroup_of_ord_eq_zero (v : Valuation F ℤᵐ⁰) {u : Fˣ}
     (hu : v.ord (u : F) = 0) : u ∈ v.valuationSubring.unitGroup :=
   (Valuation.mem_unitGroup_iff F v u).mpr ((valuation_eq_one_iff_ord_eq_zero v u).mpr hu)
+
 /-- The unit `-1 : Fˣ` always has valuation order zero. -/
 theorem ord_neg_one_unit (v : Valuation F ℤᵐ⁰) : v.ord ((-1 : Fˣ) : F) = 0 := by
   rw [Units.val_neg, Units.val_one, v.ord_neg, v.ord_one]
+
 private theorem ord_units_mul (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     v.ord ((a * b : Fˣ) : F) = v.ord (a : F) + v.ord (b : F) := by
   rw [Units.val_mul]
   exact v.ord_mul (v.ne_zero_iff.mpr a.ne_zero) (v.ne_zero_iff.mpr b.ne_zero)
+
 theorem ord_units_mul_eq_zero (v : Valuation F ℤᵐ⁰) {a b : Fˣ}
     (ha : v.ord (a : F) = 0) (hb : v.ord (b : F) = 0) : v.ord ((a * b : Fˣ) : F) = 0 := by
   rw [ord_units_mul, ha, hb, add_zero]
+
 theorem ord_units_inv_eq_zero (v : Valuation F ℤᵐ⁰) {a : Fˣ}
     (ha : v.ord (a : F) = 0) : v.ord ((a⁻¹ : Fˣ) : F) = 0 := by
   rw [Units.val_inv_eq_inv_val, v.ord_inv, ha, neg_zero]
+
 theorem ord_units_zpow_eq_zero (v : Valuation F ℤᵐ⁰) {a : Fˣ}
     (ha : v.ord (a : F) = 0) (n : ℤ) : v.ord ((a ^ n : Fˣ) : F) = 0 := by
   rw [Units.val_zpow_eq_zpow_val, v.ord_zpow, ha, mul_zero]
+
 /-- The residue-field unit attached to an element `u : Fˣ` of valuation order zero. -/
 noncomputable def valuationResidueUnit (v : Valuation F ℤᵐ⁰) (u : Fˣ)
     (hu : v.ord (u : F) = 0) : (IsLocalRing.ResidueField v.valuationSubring)ˣ :=
   v.valuationSubring.unitGroupToResidueFieldUnits ⟨u, mem_unitGroup_of_ord_eq_zero v hu⟩
+
 @[simp] theorem coe_valuationResidueUnit (v : Valuation F ℤᵐ⁰) (u : Fˣ) (hu : v.ord (u : F) = 0) :
     (valuationResidueUnit v u hu : IsLocalRing.ResidueField v.valuationSubring) =
       IsLocalRing.residue v.valuationSubring
         ⟨(u : F), (v.mem_valuationSubring_iff_ord_nonneg).mpr hu.ge⟩ := by rfl
+
 theorem valuationResidueUnit_congr (v : Valuation F ℤᵐ⁰) {u₁ u₂ : Fˣ} (h : u₁ = u₂)
     (hu₁ : v.ord (u₁ : F) = 0) (hu₂ : v.ord (u₂ : F) = 0) :
     valuationResidueUnit v u₁ hu₁ = valuationResidueUnit v u₂ hu₂ := by
@@ -107,15 +116,18 @@ theorem valuationResidueUnit_congr (v : Valuation F ℤᵐ⁰) {u₁ u₂ : Fˣ}
 @[simp] theorem valuationResidueUnit_one (v : Valuation F ℤᵐ⁰) :
     valuationResidueUnit v 1 (v.ord_one) = 1 :=
   map_one v.valuationSubring.unitGroupToResidueFieldUnits
+
 theorem valuationResidueUnit_mul (v : Valuation F ℤᵐ⁰) {u₁ u₂ : Fˣ}
     (hu₁ : v.ord (u₁ : F) = 0) (hu₂ : v.ord (u₂ : F) = 0) :
     valuationResidueUnit v (u₁ * u₂) (ord_units_mul_eq_zero v hu₁ hu₂) =
       valuationResidueUnit v u₁ hu₁ * valuationResidueUnit v u₂ hu₂ :=
   map_mul v.valuationSubring.unitGroupToResidueFieldUnits
     ⟨u₁, mem_unitGroup_of_ord_eq_zero v hu₁⟩ ⟨u₂, mem_unitGroup_of_ord_eq_zero v hu₂⟩
+
 theorem valuationResidueUnit_inv (v : Valuation F ℤᵐ⁰) {u : Fˣ} (hu : v.ord (u : F) = 0) :
     valuationResidueUnit v u⁻¹ (ord_units_inv_eq_zero v hu) = (valuationResidueUnit v u hu)⁻¹ :=
   map_inv v.valuationSubring.unitGroupToResidueFieldUnits ⟨u, mem_unitGroup_of_ord_eq_zero v hu⟩
+
 theorem valuationResidueUnit_zpow (v : Valuation F ℤᵐ⁰) {u : Fˣ}
     (hu : v.ord (u : F) = 0) (n : ℤ) :
     valuationResidueUnit v (u ^ n) (ord_units_zpow_eq_zero v hu n) =
@@ -157,41 +169,50 @@ private theorem even_mul_sub_one (n : ℤ) : Even (n * (n - 1)) := by
   rcases Int.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · exact ⟨k * (2 * k - 1), by ring⟩
   · exact ⟨(2 * k + 1) * k, by ring⟩
+
 private theorem neg_one_zpow_mul_sub_one (n : ℤ) : (-1 : Fˣ) ^ (n * (n - 1)) = 1 := by
   obtain ⟨k, hk⟩ := even_mul_sub_one n
   rw [hk, ← two_mul, zpow_mul]
   simp
+
 private theorem neg_one_zpow_neg (n : ℤ) : (-1 : Fˣ) ^ (-n) = (-1 : Fˣ) ^ n := by
   rw [zpow_neg, ← inv_zpow]
   have hinv : (-1 : Fˣ)⁻¹ = (-1 : Fˣ) := Units.ext (by simp)
   rw [hinv]
+
 /-- **The signed tame unit** `(-1) ^ (v.ord a * v.ord b) * a ^ v.ord b * b ^ (-v.ord a)` in `Fˣ`
 attached to `v : Valuation F ℤᵐ⁰` and `a, b : Fˣ` (Milnor, Section 11). -/
 noncomputable def tameUnit (v : Valuation F ℤᵐ⁰) (a b : Fˣ) : Fˣ :=
   (-1 : Fˣ) ^ (v.ord (a : F) * v.ord (b : F)) * a ^ v.ord (b : F) * b ^ (-v.ord (a : F))
+
 theorem tameUnit_def (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     tameUnit v a b =
       (-1 : Fˣ) ^ (v.ord (a : F) * v.ord (b : F)) * a ^ v.ord (b : F) * b ^ (-v.ord (a : F)) := by
   rfl
+
 /-- The signed tame unit `tameUnit v a b` always has valuation order `0`. -/
 theorem ord_tameUnit (v : Valuation F ℤᵐ⁰) (a b : Fˣ) : v.ord (tameUnit v a b : F) = 0 := by
   rw [tameUnit_def, ord_units_mul, ord_units_mul, Units.val_zpow_eq_zpow_val,
     Units.val_zpow_eq_zpow_val, Units.val_zpow_eq_zpow_val, v.ord_zpow, v.ord_zpow, v.ord_zpow,
     ord_neg_one_unit]
   ring
+
 /-- Because `tameUnit v a b` has order zero, `(tameUnit v a b : F) ∈ v.valuationSubring`. -/
 theorem coe_tameUnit_mem_valuationSubring (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     (tameUnit v a b : F) ∈ v.valuationSubring :=
   (v.mem_valuationSubring_iff_ord_nonneg).mpr (ord_tameUnit v a b).ge
+
 /-- The inverse of `tameUnit v a b` also lies in `v.valuationSubring`. -/
 theorem coe_inv_tameUnit_mem_valuationSubring (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     ((tameUnit v a b)⁻¹ : Fˣ).1 ∈ v.valuationSubring :=
   (v.mem_valuationSubring_iff_ord_nonneg).mpr (ord_units_inv_eq_zero v (ord_tameUnit v a b)).ge
+
 theorem tameUnit_mul_left (v : Valuation F ℤᵐ⁰) (a₁ a₂ b : Fˣ) :
     tameUnit v (a₁ * a₂) b = tameUnit v a₁ b * tameUnit v a₂ b := by
   rw [tameUnit_def, tameUnit_def, tameUnit_def, ord_units_mul, add_mul, zpow_add, mul_zpow,
     neg_add, zpow_add, mul_mul_mul_comm ((-1 : Fˣ) ^ _) ((-1 : Fˣ) ^ _),
     mul_mul_mul_comm (_ * _) (_ * _)]
+
 theorem tameUnit_mul_right (v : Valuation F ℤᵐ⁰) (a b₁ b₂ : Fˣ) :
     tameUnit v a (b₁ * b₂) = tameUnit v a b₁ * tameUnit v a b₂ := by
   rw [tameUnit_def, tameUnit_def, tameUnit_def, ord_units_mul, mul_add, zpow_add, zpow_add,
@@ -200,19 +221,24 @@ theorem tameUnit_mul_right (v : Valuation F ℤᵐ⁰) (a b₁ b₂ : Fˣ) :
 
 @[simp] theorem tameUnit_one_left (v : Valuation F ℤᵐ⁰) (b : Fˣ) : tameUnit v 1 b = 1 := by
   simp [tameUnit_def]
+
 @[simp] theorem tameUnit_one_right (v : Valuation F ℤᵐ⁰) (a : Fˣ) : tameUnit v a 1 = 1 := by
   simp [tameUnit_def]
+
 theorem tameUnit_inv_left (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     tameUnit v a⁻¹ b = (tameUnit v a b)⁻¹ := by
   apply mul_left_cancel (a := tameUnit v a b)
   rw [← tameUnit_mul_left, mul_inv_cancel, tameUnit_one_left, mul_inv_cancel]
+
 theorem tameUnit_inv_right (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     tameUnit v a b⁻¹ = (tameUnit v a b)⁻¹ := by
   apply mul_left_cancel (a := tameUnit v a b)
   rw [← tameUnit_mul_right, mul_inv_cancel, tameUnit_one_right, mul_inv_cancel]
+
 theorem tameUnit_zpow_left (v : Valuation F ℤᵐ⁰) (a b : Fˣ) (n : ℤ) :
     tameUnit v (a ^ n) b = tameUnit v a b ^ n :=
   map_zpow (MonoidHom.mk' (fun x ↦ tameUnit v x b) fun x y ↦ tameUnit_mul_left v x y b) a n
+
 theorem tameUnit_zpow_right (v : Valuation F ℤᵐ⁰) (a b : Fˣ) (n : ℤ) :
     tameUnit v a (b ^ n) = tameUnit v a b ^ n :=
   map_zpow (MonoidHom.mk' (fun y ↦ tameUnit v a y) fun x y ↦ tameUnit_mul_right v a x y) b n
@@ -250,9 +276,11 @@ theorem tameUnit_self (v : Valuation F ℤᵐ⁰) (a : Fˣ) :
 theorem tameUnit_of_ord_left_eq_zero {v : Valuation F ℤᵐ⁰} {a : Fˣ}
     (ha : v.ord (a : F) = 0) (b : Fˣ) : tameUnit v a b = a ^ v.ord (b : F) := by
   simp [tameUnit_def, ha]
+
 theorem tameUnit_of_ord_right_eq_zero {v : Valuation F ℤᵐ⁰} (a : Fˣ) {b : Fˣ}
     (hb : v.ord (b : F) = 0) : tameUnit v a b = b ^ (-v.ord (a : F)) := by
   simp [tameUnit_def, hb]
+
 theorem tameUnit_of_ord_eq_zero {v : Valuation F ℤᵐ⁰} {a b : Fˣ}
     (ha : v.ord (a : F) = 0) (hb : v.ord (b : F) = 0) : tameUnit v a b = 1 := by
   simp [tameUnit_def, ha, hb]
@@ -271,62 +299,76 @@ variable {F : Type*} [Field F]
 noncomputable def valuationTameSymbol (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     (IsLocalRing.ResidueField v.valuationSubring)ˣ :=
   valuationResidueUnit v (tameUnit v a b) (ord_tameUnit v a b)
+
 @[simp] theorem coe_valuationTameSymbol (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     (valuationTameSymbol v a b : IsLocalRing.ResidueField v.valuationSubring) =
       IsLocalRing.residue v.valuationSubring
         ⟨(tameUnit v a b : F), coe_tameUnit_mem_valuationSubring v a b⟩ := by rfl
+
 theorem valuationTameSymbol_mul_left (v : Valuation F ℤᵐ⁰) (a₁ a₂ b : Fˣ) :
     valuationTameSymbol v (a₁ * a₂) b =
       valuationTameSymbol v a₁ b * valuationTameSymbol v a₂ b := by
   rw [valuationTameSymbol, valuationTameSymbol, valuationTameSymbol, ← valuationResidueUnit_mul]
   exact valuationResidueUnit_congr v (tameUnit_mul_left v a₁ a₂ b) _ _
+
 theorem valuationTameSymbol_mul_right (v : Valuation F ℤᵐ⁰) (a b₁ b₂ : Fˣ) :
     valuationTameSymbol v a (b₁ * b₂) =
       valuationTameSymbol v a b₁ * valuationTameSymbol v a b₂ := by
   rw [valuationTameSymbol, valuationTameSymbol, valuationTameSymbol, ← valuationResidueUnit_mul]
   exact valuationResidueUnit_congr v (tameUnit_mul_right v a b₁ b₂) _ _
+
 @[simp] theorem valuationTameSymbol_one_left (v : Valuation F ℤᵐ⁰) (b : Fˣ) :
     valuationTameSymbol v 1 b = 1 := by
   rw [valuationTameSymbol, ← valuationResidueUnit_one v]
   exact valuationResidueUnit_congr v (tameUnit_one_left v b) _ _
+
 @[simp] theorem valuationTameSymbol_one_right (v : Valuation F ℤᵐ⁰) (a : Fˣ) :
     valuationTameSymbol v a 1 = 1 := by
   rw [valuationTameSymbol, ← valuationResidueUnit_one v]
   exact valuationResidueUnit_congr v (tameUnit_one_right v a) _ _
+
 /-- `valuationTameSymbol` bundled as a multiplicative homomorphism in its first argument. -/
 noncomputable def valuationTameSymbolHomLeft (v : Valuation F ℤᵐ⁰) (b : Fˣ) :
     Fˣ →* (IsLocalRing.ResidueField v.valuationSubring)ˣ where
   toFun a := valuationTameSymbol v a b
   map_one' := valuationTameSymbol_one_left v b
   map_mul' a₁ a₂ := valuationTameSymbol_mul_left v a₁ a₂ b
+
 @[simp] theorem valuationTameSymbolHomLeft_apply (v : Valuation F ℤᵐ⁰) (b a : Fˣ) :
     valuationTameSymbolHomLeft v b a = valuationTameSymbol v a b := by rfl
+
 /-- `valuationTameSymbol` bundled as a multiplicative homomorphism in its second argument. -/
 noncomputable def valuationTameSymbolHomRight (v : Valuation F ℤᵐ⁰) (a : Fˣ) :
     Fˣ →* (IsLocalRing.ResidueField v.valuationSubring)ˣ where
   toFun b := valuationTameSymbol v a b
   map_one' := valuationTameSymbol_one_right v a
   map_mul' b₁ b₂ := valuationTameSymbol_mul_right v a b₁ b₂
+
 @[simp] theorem valuationTameSymbolHomRight_apply (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     valuationTameSymbolHomRight v a b = valuationTameSymbol v a b := by rfl
 
 theorem valuationTameSymbol_inv_left (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     valuationTameSymbol v a⁻¹ b = (valuationTameSymbol v a b)⁻¹ :=
   map_inv (valuationTameSymbolHomLeft v b) a
+
 theorem valuationTameSymbol_inv_right (v : Valuation F ℤᵐ⁰) (a b : Fˣ) :
     valuationTameSymbol v a b⁻¹ = (valuationTameSymbol v a b)⁻¹ :=
   map_inv (valuationTameSymbolHomRight v a) b
+
 theorem valuationTameSymbol_div_left (v : Valuation F ℤᵐ⁰) (a₁ a₂ b : Fˣ) :
     valuationTameSymbol v (a₁ / a₂) b =
       valuationTameSymbol v a₁ b / valuationTameSymbol v a₂ b :=
   map_div (valuationTameSymbolHomLeft v b) a₁ a₂
+
 theorem valuationTameSymbol_div_right (v : Valuation F ℤᵐ⁰) (a b₁ b₂ : Fˣ) :
     valuationTameSymbol v a (b₁ / b₂) =
       valuationTameSymbol v a b₁ / valuationTameSymbol v a b₂ :=
   map_div (valuationTameSymbolHomRight v a) b₁ b₂
+
 theorem valuationTameSymbol_zpow_left (v : Valuation F ℤᵐ⁰) (a b : Fˣ) (n : ℤ) :
     valuationTameSymbol v (a ^ n) b = valuationTameSymbol v a b ^ n :=
   map_zpow (valuationTameSymbolHomLeft v b) a n
+
 theorem valuationTameSymbol_zpow_right (v : Valuation F ℤᵐ⁰) (a b : Fˣ) (n : ℤ) :
     valuationTameSymbol v a (b ^ n) = valuationTameSymbol v a b ^ n :=
   map_zpow (valuationTameSymbolHomRight v a) b n
@@ -358,22 +400,27 @@ theorem valuationTameSymbol_of_ord_left_eq_zero {v : Valuation F ℤᵐ⁰} {a :
     valuationTameSymbol v a b = valuationResidueUnit v a ha ^ v.ord (b : F) := by
   rw [valuationTameSymbol, ← valuationResidueUnit_zpow v ha (v.ord (b : F))]
   exact valuationResidueUnit_congr v (tameUnit_of_ord_left_eq_zero ha b) _ _
+
 theorem valuationTameSymbol_of_ord_right_eq_zero {v : Valuation F ℤᵐ⁰} (a : Fˣ) {b : Fˣ}
     (hb : v.ord (b : F) = 0) :
     valuationTameSymbol v a b = valuationResidueUnit v b hb ^ (-v.ord (a : F)) := by
   rw [valuationTameSymbol, ← valuationResidueUnit_zpow v hb (-v.ord (a : F))]
   exact valuationResidueUnit_congr v (tameUnit_of_ord_right_eq_zero a hb) _ _
+
 theorem valuationTameSymbol_of_ord_eq_zero {v : Valuation F ℤᵐ⁰} {a b : Fˣ}
     (ha : v.ord (a : F) = 0) (hb : v.ord (b : F) = 0) : valuationTameSymbol v a b = 1 := by
   rw [valuationTameSymbol_of_ord_left_eq_zero ha b, hb, zpow_zero]
+
 theorem valuationTameSymbol_unit_uniformizer {v : Valuation F ℤᵐ⁰} {u π : Fˣ}
     (hu : v.ord (u : F) = 0) (hπ : v.ord (π : F) = 1) :
     valuationTameSymbol v u π = valuationResidueUnit v u hu := by
   rw [valuationTameSymbol_of_ord_left_eq_zero hu π, hπ, zpow_one]
+
 theorem valuationTameSymbol_uniformizer_unit {v : Valuation F ℤᵐ⁰} {u π : Fˣ}
     (hu : v.ord (u : F) = 0) (hπ : v.ord (π : F) = 1) :
     valuationTameSymbol v π u = (valuationResidueUnit v u hu)⁻¹ := by
   rw [valuationTameSymbol_of_ord_right_eq_zero π hu, hπ, zpow_neg_one]
+
 theorem valuationTameSymbol_uniformizer_self {v : Valuation F ℤᵐ⁰} {π : Fˣ}
     (hπ : v.ord (π : F) = 1) :
     valuationTameSymbol v π π = valuationResidueUnit v (-1) (ord_neg_one_unit v) := by
@@ -514,22 +561,26 @@ private theorem map_valuationResidueUnit_eq_place_residueUnit (P : TauCeti.Place
 /-- **The tame symbol at a place `P : TauCeti.Place k F`**, taking values in `P.ResidueFieldˣ`. -/
 noncomputable def placeTameSymbol (P : TauCeti.Place k F) (a b : Fˣ) : P.ResidueFieldˣ :=
   P.residueUnit (tameUnit P.valuation a b) (ord_place_tameUnit P a b)
+
 @[simp] theorem coe_placeTameSymbol (P : TauCeti.Place k F) (a b : Fˣ) :
     (placeTameSymbol P a b : P.ResidueField) =
       IsLocalRing.residue P.integers
         ⟨(tameUnit P.valuation a b : F),
           P.mem_integers_iff_ord_nonneg.mpr (ord_place_tameUnit P a b).ge⟩ :=
   P.coe_residueUnit (tameUnit P.valuation a b) (ord_place_tameUnit P a b)
+
 theorem placeTameSymbol_eq_map_valuationTameSymbol (P : TauCeti.Place k F) (a b : Fˣ) :
     placeTameSymbol P a b =
       Units.mapEquiv (placeResidueRingEquiv P).toMulEquiv
         (valuationTameSymbol P.valuation a b) :=
   (map_valuationResidueUnit_eq_place_residueUnit P (tameUnit P.valuation a b)
     (ord_tameUnit P.valuation a b)).symm
+
 theorem placeTameSymbol_mul_left (P : TauCeti.Place k F) (a₁ a₂ b : Fˣ) :
     placeTameSymbol P (a₁ * a₂) b = placeTameSymbol P a₁ b * placeTameSymbol P a₂ b := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, placeTameSymbol_eq_map_valuationTameSymbol,
     placeTameSymbol_eq_map_valuationTameSymbol, valuationTameSymbol_mul_left, map_mul]
+
 theorem placeTameSymbol_mul_right (P : TauCeti.Place k F) (a b₁ b₂ : Fˣ) :
     placeTameSymbol P a (b₁ * b₂) = placeTameSymbol P a b₁ * placeTameSymbol P a b₂ := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, placeTameSymbol_eq_map_valuationTameSymbol,
@@ -538,21 +589,26 @@ theorem placeTameSymbol_mul_right (P : TauCeti.Place k F) (a b₁ b₂ : Fˣ) :
 @[simp] theorem placeTameSymbol_one_left (P : TauCeti.Place k F) (b : Fˣ) :
     placeTameSymbol P 1 b = 1 := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, valuationTameSymbol_one_left, map_one]
+
 @[simp] theorem placeTameSymbol_one_right (P : TauCeti.Place k F) (a : Fˣ) :
     placeTameSymbol P a 1 = 1 := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, valuationTameSymbol_one_right, map_one]
+
 theorem placeTameSymbol_inv_left (P : TauCeti.Place k F) (a b : Fˣ) :
     placeTameSymbol P a⁻¹ b = (placeTameSymbol P a b)⁻¹ := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, placeTameSymbol_eq_map_valuationTameSymbol,
     valuationTameSymbol_inv_left, map_inv]
+
 theorem placeTameSymbol_inv_right (P : TauCeti.Place k F) (a b : Fˣ) :
     placeTameSymbol P a b⁻¹ = (placeTameSymbol P a b)⁻¹ := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, placeTameSymbol_eq_map_valuationTameSymbol,
     valuationTameSymbol_inv_right, map_inv]
+
 theorem placeTameSymbol_zpow_left (P : TauCeti.Place k F) (a b : Fˣ) (n : ℤ) :
     placeTameSymbol P (a ^ n) b = placeTameSymbol P a b ^ n := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, placeTameSymbol_eq_map_valuationTameSymbol,
     valuationTameSymbol_zpow_left, map_zpow]
+
 theorem placeTameSymbol_zpow_right (P : TauCeti.Place k F) (a b : Fˣ) (n : ℤ) :
     placeTameSymbol P a (b ^ n) = placeTameSymbol P a b ^ n := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, placeTameSymbol_eq_map_valuationTameSymbol,
@@ -562,13 +618,16 @@ theorem placeTameSymbol_zpow_right (P : TauCeti.Place k F) (a b : Fˣ) (n : ℤ)
 theorem placeTameSymbol_one_sub (P : TauCeti.Place k F) (a : Fˣ) (ha : (1 : F) - a ≠ 0) :
     placeTameSymbol P a (Units.mk0 ((1 : F) - a) ha) = 1 := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, valuationTameSymbol_one_sub, map_one]
+
 theorem placeTameSymbol_symm (P : TauCeti.Place k F) (a b : Fˣ) :
     placeTameSymbol P b a = (placeTameSymbol P a b)⁻¹ := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, placeTameSymbol_eq_map_valuationTameSymbol,
     valuationTameSymbol_symm, map_inv]
+
 @[simp] theorem placeTameSymbol_neg_self (P : TauCeti.Place k F) (a : Fˣ) :
     placeTameSymbol P a (-a) = 1 := by
   rw [placeTameSymbol_eq_map_valuationTameSymbol, valuationTameSymbol_neg_self, map_one]
+
 theorem placeTameSymbol_of_ord_left_eq_zero {P : TauCeti.Place k F} {a : Fˣ}
     (ha : P.ord (a : F) = 0) (b : Fˣ) :
     placeTameSymbol P a b = P.residueUnit a ha ^ P.ord (b : F) := by
@@ -576,6 +635,7 @@ theorem placeTameSymbol_of_ord_left_eq_zero {P : TauCeti.Place k F} {a : Fˣ}
   rw [placeTameSymbol_eq_map_valuationTameSymbol,
     valuationTameSymbol_of_ord_left_eq_zero ha' b, map_zpow, P.ord_valuation,
     map_valuationResidueUnit_eq_place_residueUnit P a ha']
+
 theorem placeTameSymbol_of_ord_right_eq_zero {P : TauCeti.Place k F} (a : Fˣ) {b : Fˣ}
     (hb : P.ord (b : F) = 0) :
     placeTameSymbol P a b = P.residueUnit b hb ^ (-P.ord (a : F)) := by
@@ -583,15 +643,18 @@ theorem placeTameSymbol_of_ord_right_eq_zero {P : TauCeti.Place k F} (a : Fˣ) {
   rw [placeTameSymbol_eq_map_valuationTameSymbol,
     valuationTameSymbol_of_ord_right_eq_zero a hb', map_zpow, P.ord_valuation,
     map_valuationResidueUnit_eq_place_residueUnit P b hb']
+
 theorem placeTameSymbol_of_ord_eq_zero {P : TauCeti.Place k F} {a b : Fˣ}
     (ha : P.ord (a : F) = 0) (hb : P.ord (b : F) = 0) : placeTameSymbol P a b = 1 := by
   rw [placeTameSymbol_of_ord_left_eq_zero ha b, hb, zpow_zero]
+
 /-- Evaluating `placeTameSymbol P u π` at a unit `u` and uniformizer `π` recovers
 `P.residueUnit u hu`. -/
 theorem placeTameSymbol_uniformizer {P : TauCeti.Place k F} {u π : Fˣ}
     (hu : P.ord (u : F) = 0) (hπ : P.ord (π : F) = 1) :
     placeTameSymbol P u π = P.residueUnit u hu := by
   rw [placeTameSymbol_of_ord_left_eq_zero hu π, hπ, zpow_one]
+
 theorem placeTameSymbol_uniformizer_right {P : TauCeti.Place k F} {u π : Fˣ}
     (hu : P.ord (u : F) = 0) (hπ : P.ord (π : F) = 1) :
     placeTameSymbol P π u = (P.residueUnit u hu)⁻¹ := by
@@ -629,20 +692,25 @@ theorem normPlaceTameSymbol_mul_left (P : TauCeti.Place k F) (a₁ a₂ b : Fˣ)
       normPlaceTameSymbol P a₁ b * normPlaceTameSymbol P a₂ b := by
   rw [normPlaceTameSymbol, normPlaceTameSymbol, normPlaceTameSymbol,
     placeTameSymbol_mul_left, map_mul]
+
 theorem normPlaceTameSymbol_mul_right (P : TauCeti.Place k F) (a b₁ b₂ : Fˣ) :
     normPlaceTameSymbol P a (b₁ * b₂) =
       normPlaceTameSymbol P a b₁ * normPlaceTameSymbol P a b₂ := by
   rw [normPlaceTameSymbol, normPlaceTameSymbol, normPlaceTameSymbol,
     placeTameSymbol_mul_right, map_mul]
+
 theorem normPlaceTameSymbol_one_sub (P : TauCeti.Place k F) (a : Fˣ) (ha : (1 : F) - a ≠ 0) :
     normPlaceTameSymbol P a (Units.mk0 ((1 : F) - a) ha) = 1 := by
   rw [normPlaceTameSymbol, placeTameSymbol_one_sub, map_one]
+
 theorem normPlaceTameSymbol_symm (P : TauCeti.Place k F) (a b : Fˣ) :
     normPlaceTameSymbol P b a = (normPlaceTameSymbol P a b)⁻¹ := by
   rw [normPlaceTameSymbol, normPlaceTameSymbol, placeTameSymbol_symm, map_inv]
+
 @[simp] theorem normPlaceTameSymbol_neg_self (P : TauCeti.Place k F) (a : Fˣ) :
     normPlaceTameSymbol P a (-a) = 1 := by
   rw [normPlaceTameSymbol, placeTameSymbol_neg_self, map_one]
+
 theorem normPlaceTameSymbol_of_ord_eq_zero {P : TauCeti.Place k F} {a b : Fˣ}
     (ha : P.ord (a : F) = 0) (hb : P.ord (b : F) = 0) : normPlaceTameSymbol P a b = 1 := by
   rw [normPlaceTameSymbol, placeTameSymbol_of_ord_eq_zero ha hb, map_one]
@@ -714,10 +782,12 @@ theorem support_placeTameSymbol_subset (hF : TauCeti.IsFunctionField k F) (a b :
     TauCeti.Divisor.mem_support_principal_iff]
   by_contra! h0
   exact hP (placeTameSymbol_of_ord_eq_zero h0.1 h0.2)
+
 theorem finite_setOf_placeTameSymbol_ne_one (hF : TauCeti.IsFunctionField k F) (a b : Fˣ) :
     {P : TauCeti.Place k F | placeTameSymbol P a b ≠ 1}.Finite :=
   ((Finset.finite_toSet _).union (Finset.finite_toSet _)).subset
     (support_placeTameSymbol_subset hF a b)
+
 theorem support_normPlaceTameSymbol_subset (hF : TauCeti.IsFunctionField k F) (a b : Fˣ) :
     {P : TauCeti.Place k F | normPlaceTameSymbol P a b ≠ 1} ⊆
       ((TauCeti.Divisor.principal hF a).support : Set (TauCeti.Place k F)) ∪
@@ -725,6 +795,7 @@ theorem support_normPlaceTameSymbol_subset (hF : TauCeti.IsFunctionField k F) (a
   intro P hP
   refine support_placeTameSymbol_subset hF a b fun h1 ↦ hP ?_
   rw [normPlaceTameSymbol, h1, map_one]
+
 theorem finite_setOf_normPlaceTameSymbol_ne_one (hF : TauCeti.IsFunctionField k F) (a b : Fˣ) :
     {P : TauCeti.Place k F | normPlaceTameSymbol P a b ≠ 1}.Finite :=
   ((Finset.finite_toSet _).union (Finset.finite_toSet _)).subset
@@ -753,18 +824,22 @@ section PadicTameSymbol
 /-- **The normalized multiplicative `p`-adic valuation on `ℚ`**, taking values in `ℤᵐ⁰`. -/
 noncomputable def padicValuationZ (p : ℕ) [Fact p.Prime] : Valuation ℚ ℤᵐ⁰ :=
   Rat.padicValuation p
+
 theorem ord_padicValuationZ_of_ne_zero {p : ℕ} [Fact p.Prime] {q : ℚ} (hq : q ≠ 0) :
     (padicValuationZ p).ord q = padicValRat p q := by
   simp [padicValuationZ, Valuation.ord_def, Rat.padicValuation, hq]
+
 @[simp] theorem ord_padicValuationZ_self (p : ℕ) [Fact p.Prime] :
     (padicValuationZ p).ord (p : ℚ) = 1 := by
   simp [padicValuationZ, Valuation.ord_def]
+
 theorem ord_padicValuationZ_intCast_eq_zero {p : ℕ} [Fact p.Prime] {m : ℤ}
     (hm : ¬ (p : ℤ) ∣ m) : (padicValuationZ p).ord (m : ℚ) = 0 := by
   have hv : Rat.padicValuation p (m : ℚ) = 1 := by
     rw [Rat.padicValuation_cast, Int.padicValuation_eq_one_iff]
     exact hm
   simp [padicValuationZ, Valuation.ord_def, hv]
+
 theorem padicValuationZ_surjective (p : ℕ) [Fact p.Prime] :
     Function.Surjective (padicValuationZ p) :=
   Rat.surjective_padicValuation p
@@ -825,18 +900,23 @@ theorem padicResidueFieldRingEquiv_residue_intCast (p : ℕ) [Fact p.Prime] (m :
 noncomputable def padicTameSymbol (p : ℕ) [Fact p.Prime] (a b : ℚˣ) : (ZMod p)ˣ :=
   Units.mapEquiv (padicResidueFieldRingEquiv p).toMulEquiv
     (valuationTameSymbol (padicValuationZ p) a b)
+
 theorem padicTameSymbol_mul_left (p : ℕ) [Fact p.Prime] (a₁ a₂ b : ℚˣ) :
     padicTameSymbol p (a₁ * a₂) b = padicTameSymbol p a₁ b * padicTameSymbol p a₂ b := by
   rw [padicTameSymbol, padicTameSymbol, padicTameSymbol, valuationTameSymbol_mul_left, map_mul]
+
 theorem padicTameSymbol_mul_right (p : ℕ) [Fact p.Prime] (a b₁ b₂ : ℚˣ) :
     padicTameSymbol p a (b₁ * b₂) = padicTameSymbol p a b₁ * padicTameSymbol p a b₂ := by
   rw [padicTameSymbol, padicTameSymbol, padicTameSymbol, valuationTameSymbol_mul_right, map_mul]
+
 theorem padicTameSymbol_one_sub (p : ℕ) [Fact p.Prime] (a : ℚˣ) (ha : (1 : ℚ) - a ≠ 0) :
     padicTameSymbol p a (Units.mk0 ((1 : ℚ) - a) ha) = 1 := by
   rw [padicTameSymbol, valuationTameSymbol_one_sub, map_one]
+
 theorem padicTameSymbol_symm (p : ℕ) [Fact p.Prime] (a b : ℚˣ) :
     padicTameSymbol p b a = (padicTameSymbol p a b)⁻¹ := by
   rw [padicTameSymbol, padicTameSymbol, valuationTameSymbol_symm, map_inv]
+
 @[simp] theorem padicTameSymbol_neg_self (p : ℕ) [Fact p.Prime] (a : ℚˣ) :
     padicTameSymbol p a (-a) = 1 := by
   rw [padicTameSymbol, valuationTameSymbol_neg_self, map_one]
@@ -1056,6 +1136,7 @@ theorem padic_unsignedTameSymbol_three_one_div_three :
       ((2 : ℤ) : (padicValuationZ 3).valuationSubring) := Subtype.ext rfl
   rw [hsub, padicResidueFieldRingEquiv_residue_intCast]
   rfl
+
 /-- Explicit `p = 3`, `a = 1 / 3` counterexample showing that `unsignedTameSymbol` violates the
 Steinberg relation `symbol a (1 - a) = 1`. -/
 theorem unsignedTameSymbol_three_one_div_three_ne_one :
@@ -1066,6 +1147,7 @@ theorem unsignedTameSymbol_three_one_div_three_ne_one :
   have hmap := padic_unsignedTameSymbol_three_one_div_three
   rw [h1, Units.val_one, map_one] at hmap
   exact absurd hmap (by decide)
+
 /-- **Sharpness of the sign factor `(-1) ^ (v(a) v(b))`**: omitting the sign from the tame symbol
 breaks the Steinberg relation already on `ℚ` at `p = 3`, `a = 1 / 3`, `1 - a = 2 / 3`. -/
 theorem unsignedTameSymbol_not_steinberg :

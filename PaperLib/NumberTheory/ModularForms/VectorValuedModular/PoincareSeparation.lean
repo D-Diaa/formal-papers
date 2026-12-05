@@ -914,6 +914,7 @@ private theorem exists_meromorphicFunction_poincareDivDelta (H : Subgroup SL(2, 
 def testPointTwoI : ℍ := ⟨2 * Complex.I, by simp⟩
 
 @[simp] lemma coe_testPointTwoI : (testPointTwoI : ℂ) = 2 * Complex.I := by simp [testPointTwoI]
+
 @[simp] lemma im_testPointTwoI : testPointTwoI.im = 2 := by simp [testPointTwoI]
 
 /-- The stabilizer of `2 I` in `SL(2, ℤ)` is `{±1}`. -/

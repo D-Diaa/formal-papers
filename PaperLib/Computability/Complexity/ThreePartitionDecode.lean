@@ -51,8 +51,11 @@ lemma digitPack_def (V m d5 d4 d3 d2 d1 d0 : ℕ) :
       d5 * m4 + d4 * m3 + d3 * m2 + d2 * m1 + d1 * m0 + d0 := rfl
 
 lemma clsVal_def (c : ℕ) : clsVal c = if c = 0 then 5 else if c = 1 then 6 else 8 := rfl
+
 lemma edgeCnt_def (Φ : ThreeSATInstance) : edgeCnt Φ = 3 * Φ.clauses.length := rfl
+
 lemma ringHalf_def (Φ : ThreeSATInstance) : ringHalf Φ = Φ.numVars * edgeCnt Φ := rfl
+
 lemma numTriples_def (Φ : ThreeSATInstance) :
     numTriples Φ = (6 * Φ.numVars + 16) * Φ.clauses.length := rfl
 
@@ -194,6 +197,7 @@ lemma targetT_def (V m : ℕ) :
     targetT V m = digitPack V m 19 (6 * V ^ 2) (6 * V) (9 * m ^ 2) (9 * m) 6 := rfl
 
 lemma tValZ_def (c t : ℕ) : tValZ c t = if c < 2 then (t : ℤ) + 1 else -2 * ((t : ℤ) + 1) := rfl
+
 lemma tSqZ_def (c t : ℕ) :
     tSqZ c t = if c < 2 then ((t : ℤ) + 1) ^ 2 else -2 * ((t : ℤ) + 1) ^ 2 := rfl
 

@@ -43,19 +43,24 @@ namespace ProbabilityTheory
 section TensorPartitionNorms
 /-- Multi-index coordinate type `∏_{r : Fin q} Fin (n r)` for an order-`q` tensor of shape `n`. -/
 abbrev TensorCoord {q : ℕ} (n : Fin q → ℕ) : Type := ∀ r : Fin q, Fin (n r)
+
 /-- Block multi-index coordinate type `∏_{r ∈ I} Fin (n r)` on a coordinate subset `I`. -/
 abbrev BlockCoord {q : ℕ} (n : Fin q → ℕ) (I : Finset (Fin q)) : Type := ∀ r : I, Fin (n r.1)
 variable {q : ℕ} {n : Fin q → ℕ}
 /-- Projection of a tensor multi-index `i : TensorCoord n` onto a coordinate block `I`. -/
 def tensorBlockRestrict (I : Finset (Fin q)) (i : TensorCoord n) : BlockCoord n I :=
   fun r ↦ i r.1
+
 theorem tensorBlockRestrict_def (I : Finset (Fin q)) (i : TensorCoord n) :
     tensorBlockRestrict I i = fun (r : I) ↦ i r.1 := rfl
+
 @[simp] theorem tensorBlockRestrict_apply (I : Finset (Fin q)) (i : TensorCoord n) (r : I) :
     tensorBlockRestrict I i r = i r.1 := rfl
+
 private lemma blockCoord_cast_eq {P : Finpartition (Finset.univ : Finset (Fin q))}
     (y : ∀ I : P.parts, BlockCoord n I.1) {I J : P.parts} (hIJ : I = J)
     {r : Fin q} (hrI : r ∈ I.1) (hrJ : r ∈ J.1) : y I ⟨r, hrI⟩ = y J ⟨r, hrJ⟩ := by subst hIJ; rfl
+
 /-- Canonical equivalence splitting a tensor coordinate along the blocks of a partition `P`. -/
 def tensorBlockSplitEquiv (P : Finpartition (Finset.univ : Finset (Fin q))) :
     TensorCoord n ≃ ∀ I : P.parts, BlockCoord n I.1 where
@@ -66,23 +71,32 @@ def tensorBlockSplitEquiv (P : Finpartition (Finset.univ : Finset (Fin q))) :
     funext I r; obtain ⟨r, hr⟩ := r
     exact blockCoord_cast_eq y (Subtype.ext (P.part_eq_of_mem I.2 hr) :
       (⟨P.part r, P.part_mem.mpr (Finset.mem_univ r)⟩ : P.parts) = I) _ _
+
 @[simp] theorem tensorBlockSplitEquiv_apply (P : Finpartition (Finset.univ : Finset (Fin q)))
     (i : TensorCoord n) (I : P.parts) :
     tensorBlockSplitEquiv P i I = tensorBlockRestrict I.1 i := rfl
+
 /-- Frobenius norm `√(∑ i, a i ^ 2)` of a real order-`q` tensor `a : TensorCoord n → ℝ`. -/
 noncomputable def tensorFrobNorm (a : TensorCoord n → ℝ) : ℝ := Real.sqrt (∑ i, a i ^ 2)
+
 theorem tensorFrobNorm_def (a : TensorCoord n → ℝ) :
     tensorFrobNorm a = Real.sqrt (∑ i : TensorCoord n, a i ^ 2) := rfl
+
 @[simp] theorem tensorFrobNorm_zero : tensorFrobNorm (0 : TensorCoord n → ℝ) = 0 := by
   simp [tensorFrobNorm_def]
+
 theorem tensorFrobNorm_nonneg (a : TensorCoord n → ℝ) : 0 ≤ tensorFrobNorm a := Real.sqrt_nonneg _
+
 theorem tensorFrobNorm_sq (a : TensorCoord n → ℝ) :
     tensorFrobNorm a ^ 2 = ∑ i : TensorCoord n, a i ^ 2 :=
   Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 @[simp] theorem tensorFrobNorm_neg (a : TensorCoord n → ℝ) :
     tensorFrobNorm (-a) = tensorFrobNorm a := by simp [tensorFrobNorm_def]
+
 @[fun_prop] theorem continuous_tensorFrobNorm : Continuous (tensorFrobNorm (q := q) (n := n)) := by
   change Continuous fun a : TensorCoord n → ℝ ↦ Real.sqrt (∑ i, a i ^ 2); fun_prop
+
 /-- Latała's tensor partition norm `‖a‖_P` for `a : TensorCoord n → ℝ` and a partition `P` of
 `Finset.univ : Finset (Fin q)`. -/
 noncomputable def tensorPartitionNorm (a : TensorCoord n → ℝ)
@@ -90,18 +104,21 @@ noncomputable def tensorPartitionNorm (a : TensorCoord n → ℝ)
   sSup ((fun x : ∀ I : P.parts, BlockCoord n I.1 → ℝ ↦
       ∑ i : TensorCoord n, a i * ∏ I : P.parts, x I (tensorBlockRestrict I.1 i)) ''
     {x | ∀ I : P.parts, ∑ j : BlockCoord n I.1, x I j ^ 2 ≤ 1})
+
 theorem tensorPartitionNorm_def (a : TensorCoord n → ℝ)
     (P : Finpartition (Finset.univ : Finset (Fin q))) :
     tensorPartitionNorm a P =
       sSup ((fun x : ∀ I : P.parts, BlockCoord n I.1 → ℝ ↦
           ∑ i : TensorCoord n, a i * ∏ I : P.parts, x I (tensorBlockRestrict I.1 i)) ''
         {x | ∀ I : P.parts, ∑ j : BlockCoord n I.1, x I j ^ 2 ≤ 1}) := rfl
+
 private lemma nonempty_tensorPartitionNorm (a : TensorCoord n → ℝ)
     (P : Finpartition (Finset.univ : Finset (Fin q))) :
     ((fun x : ∀ I : P.parts, BlockCoord n I.1 → ℝ ↦
         ∑ i : TensorCoord n, a i * ∏ I : P.parts, x I (tensorBlockRestrict I.1 i)) ''
       {x | ∀ I : P.parts, ∑ j : BlockCoord n I.1, x I j ^ 2 ≤ 1}).Nonempty :=
   ⟨_, 0, fun _ ↦ by simp, rfl⟩
+
 private lemma abs_sum_mul_prod_le_tensorFrobNorm (a : TensorCoord n → ℝ)
     {P : Finpartition (Finset.univ : Finset (Fin q))} {x : ∀ I : P.parts, BlockCoord n I.1 → ℝ}
     (hx : ∀ I : P.parts, ∑ j : BlockCoord n I.1, x I j ^ 2 ≤ 1) :
@@ -118,6 +135,7 @@ private lemma abs_sum_mul_prod_le_tensorFrobNorm (a : TensorCoord n → ℝ)
     rw [tensorFrobNorm_sq]; exact (Finset.sum_mul_sq_le_sq_mul_sq _ a _).trans
       (mul_le_of_le_one_right (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) hprod_sq)
   exact abs_le.mpr (abs_le_of_sq_le_sq' hsq (tensorFrobNorm_nonneg a))
+
 private lemma bddAbove_tensorPartitionNorm (a : TensorCoord n → ℝ)
     (P : Finpartition (Finset.univ : Finset (Fin q))) :
     BddAbove ((fun x : ∀ I : P.parts, BlockCoord n I.1 → ℝ ↦
@@ -125,6 +143,7 @@ private lemma bddAbove_tensorPartitionNorm (a : TensorCoord n → ℝ)
       {x | ∀ I : P.parts, ∑ j : BlockCoord n I.1, x I j ^ 2 ≤ 1}) :=
   ⟨tensorFrobNorm a, fun _ ⟨_, hx, h⟩ ↦
     h ▸ (le_abs_self _).trans (abs_sum_mul_prod_le_tensorFrobNorm a hx)⟩
+
 private lemma exists_flip_feasible (hq : 1 ≤ q) (a : TensorCoord n → ℝ)
     {P : Finpartition (Finset.univ : Finset (Fin q))} {x : ∀ I : P.parts, BlockCoord n I.1 → ℝ}
     (hx : ∀ I : P.parts, ∑ j : BlockCoord n I.1, x I j ^ 2 ≤ 1) :
@@ -143,12 +162,14 @@ private lemma exists_flip_feasible (hq : 1 ≤ q) (a : TensorCoord n → ℝ)
   simp only [↓reduceIte, neg_mul]; congr 2
   exact Finset.prod_congr rfl fun I hI ↦
     ite_eq_right_iff.mpr fun h ↦ absurd h (Finset.ne_of_mem_erase hI)
+
 @[simp] theorem tensorPartitionNorm_zero (P : Finpartition (Finset.univ : Finset (Fin q))) :
     tensorPartitionNorm (0 : TensorCoord n → ℝ) P = 0 := by
   rw [tensorPartitionNorm_def, show (fun x : ∀ I : P.parts, BlockCoord n I.1 → ℝ ↦
       ∑ i : TensorCoord n, (0 : TensorCoord n → ℝ) i *
         ∏ I : P.parts, x I (tensorBlockRestrict I.1 i)) =
     fun _ ↦ 0 from by ext; simp, Set.Nonempty.image_const ⟨0, fun _ ↦ by simp⟩, csSup_singleton]
+
 /-- Nonnegativity of `tensorPartitionNorm` for `q ≥ 1`. -/
 theorem tensorPartitionNorm_nonneg (hq : 1 ≤ q) (a : TensorCoord n → ℝ)
     (P : Finpartition (Finset.univ : Finset (Fin q))) : 0 ≤ tensorPartitionNorm a P := by
@@ -158,6 +179,7 @@ theorem tensorPartitionNorm_nonneg (hq : 1 ≤ q) (a : TensorCoord n → ℝ)
       (∑ i : TensorCoord n, a i * ∏ I : P.parts,
         (0 : ∀ I : P.parts, BlockCoord n I.1 → ℝ) I (tensorBlockRestrict I.1 i)) = 0) ▸
     le_csSup (bddAbove_tensorPartitionNorm a P) ⟨0, fun _ ↦ by simp, rfl⟩
+
 /-- Feasibility upper bound `|∑ a_i ∏ x_I| ≤ tensorPartitionNorm a P` (`q ≥ 1`). -/
 theorem abs_le_tensorPartitionNorm_mul (hq : 1 ≤ q) (a : TensorCoord n → ℝ)
     {P : Finpartition (Finset.univ : Finset (Fin q))} {x : ∀ I : P.parts, BlockCoord n I.1 → ℝ}
@@ -167,16 +189,20 @@ theorem abs_le_tensorPartitionNorm_mul (hq : 1 ≤ q) (a : TensorCoord n → ℝ
   obtain ⟨x', hx', hneg⟩ := exists_flip_feasible hq a hx; rw [tensorPartitionNorm_def]
   exact abs_le.mpr ⟨by linarith [le_csSup (bddAbove_tensorPartitionNorm a P) ⟨x', hx', hneg⟩],
     le_csSup (bddAbove_tensorPartitionNorm a P) ⟨x, hx, rfl⟩⟩
+
 /-- Every partition norm is bounded above by the tensor Frobenius norm. -/
 theorem tensorPartitionNorm_le_tensorFrobNorm (a : TensorCoord n → ℝ)
     (P : Finpartition (Finset.univ : Finset (Fin q))) :
     tensorPartitionNorm a P ≤ tensorFrobNorm a :=
   csSup_le (nonempty_tensorPartitionNorm a P) fun _ ⟨_, hx, h⟩ ↦
     h ▸ (le_abs_self _).trans (abs_sum_mul_prod_le_tensorFrobNorm a hx)
+
 private def castBlock {I J : Finset (Fin q)} (h : I = J) (b : BlockCoord n I) :
     BlockCoord n J := fun r ↦ b ⟨r.1, h ▸ r.2⟩
+
 private def univBlockEquiv : BlockCoord n (Finset.univ : Finset (Fin q)) ≃ TensorCoord n where
   toFun b r := b ⟨r, Finset.mem_univ r⟩; invFun i r := i r.1; left_inv _ := rfl; right_inv _ := rfl
+
 /-- On the indiscrete partition (`q ≥ 1`), `tensorPartitionNorm` equals `tensorFrobNorm`. -/
 theorem tensorPartitionNorm_indiscrete (hq : 1 ≤ q) (a : TensorCoord n → ℝ) :
     tensorPartitionNorm a
@@ -207,6 +233,7 @@ theorem tensorPartitionNorm_indiscrete (hq : 1 ≤ q) (a : TensorCoord n → ℝ
     (∑ i : TensorCoord n, a i * ∏ I : P.parts, x I (tensorBlockRestrict I.1 i)) =
       tensorFrobNorm a) ▸
     le_csSup (bddAbove_tensorPartitionNorm a P) ⟨x, hx, rfl⟩
+
 /-- Entrywise bound `|a i₀| ≤ tensorPartitionNorm a P` (`q ≥ 1`). -/
 theorem abs_apply_le_tensorPartitionNorm (hq : 1 ≤ q) (a : TensorCoord n → ℝ)
     (P : Finpartition (Finset.univ : Finset (Fin q))) (i₀ : TensorCoord n) :
@@ -228,6 +255,7 @@ theorem abs_apply_le_tensorPartitionNorm (hq : 1 ≤ q) (a : TensorCoord n → �
   exact (by simp_rw [hprod]; simp :
     (∑ i : TensorCoord n, a i * ∏ I : P.parts, x I (tensorBlockRestrict I.1 i)) = a i₀) ▸
     abs_le_tensorPartitionNorm_mul hq a fun I ↦ by simp [x]
+
 @[simp] theorem tensorPartitionNorm_neg (hq : 1 ≤ q) (a : TensorCoord n → ℝ)
     (P : Finpartition (Finset.univ : Finset (Fin q))) :
     tensorPartitionNorm (-a) P = tensorPartitionNorm a P := by
@@ -239,6 +267,7 @@ theorem abs_apply_le_tensorPartitionNorm (hq : 1 ≤ q) (a : TensorCoord n → �
           ∑ i, b i * ∏ I, x' I (tensorBlockRestrict I.1 i)) ▸
         le_csSup (bddAbove_tensorPartitionNorm b P) ⟨x', hx', rfl⟩
   exact le_antisymm (hle a) (by simpa only [neg_neg] using hle (-a))
+
 /-- Absolute homogeneity `tensorPartitionNorm (c • a) P = |c| * tensorPartitionNorm a P`
 (`q ≥ 1`). -/
 theorem tensorPartitionNorm_smul (hq : 1 ≤ q) (c : ℝ) (a : TensorCoord n → ℝ)
@@ -265,6 +294,7 @@ theorem tensorPartitionNorm_smul (hq : 1 ≤ q) (c : ℝ) (a : TensorCoord n →
       tensorPartitionNorm_neg hq]
   · simp
   · rw [abs_of_pos hc]; exact hpos hc a
+
 /-- Triangle inequality `tensorPartitionNorm (a + b) P ≤ ‖a‖_P + ‖b‖_P`. -/
 theorem tensorPartitionNorm_add_le (a b : TensorCoord n → ℝ)
     (P : Finpartition (Finset.univ : Finset (Fin q))) :
@@ -277,6 +307,7 @@ theorem tensorPartitionNorm_add_le (a b : TensorCoord n → ℝ)
           ∑ i : TensorCoord n, b i * ∏ I : P.parts, x I (tensorBlockRestrict I.1 i)) ▸
       add_le_add (le_csSup (bddAbove_tensorPartitionNorm a P) ⟨x, hx, rfl⟩)
         (le_csSup (bddAbove_tensorPartitionNorm b P) ⟨x, hx, rfl⟩)
+
 @[simp] theorem tensorPartitionNorm_eq_zero_iff {a : TensorCoord n → ℝ}
     {P : Finpartition (Finset.univ : Finset (Fin q))} : tensorPartitionNorm a P = 0 ↔ a = 0 := by
   refine ⟨fun h ↦ funext fun i ↦ ?_, fun h ↦ by subst h; simp⟩
@@ -294,6 +325,7 @@ theorem tensorPartitionNorm_add_le (a b : TensorCoord n → ℝ)
       Set.Nonempty.image_const ⟨0, fun _ ↦ by simp⟩, csSup_singleton]).symm.trans h
   · exact abs_eq_zero.mp
       (le_antisymm (h ▸ abs_apply_le_tensorPartitionNorm hq a P i) (abs_nonneg _))
+
 /-- Frobenius Lipschitz bound `|‖a‖_P - ‖b‖_P| ≤ tensorFrobNorm (a - b)`. -/
 theorem abs_tensorPartitionNorm_sub_le (a b : TensorCoord n → ℝ)
     (P : Finpartition (Finset.univ : Finset (Fin q))) :
@@ -303,6 +335,7 @@ theorem abs_tensorPartitionNorm_sub_le (a b : TensorCoord n → ℝ)
   have hb1 := tensorPartitionNorm_le_tensorFrobNorm (a - b) P
   have hb2 := tensorPartitionNorm_le_tensorFrobNorm (-(a - b)) P; rw [tensorFrobNorm_neg] at hb2
   exact abs_le.mpr ⟨by linarith, by linarith⟩
+
 @[fun_prop] theorem continuous_tensorPartitionNorm
     (P : Finpartition (Finset.univ : Finset (Fin q))) :
     Continuous (fun a : TensorCoord n → ℝ ↦ tensorPartitionNorm a P) :=
@@ -310,10 +343,12 @@ theorem abs_tensorPartitionNorm_sub_le (a b : TensorCoord n → ℝ)
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (((continuous_tensorFrobNorm.comp (continuous_id.sub continuous_const)).tendsto b).trans_eq
         (by simp)) (fun _ ↦ abs_nonneg _) (fun a ↦ abs_tensorPartitionNorm_sub_le a b P)
+
 /-- Borel measurability of `a ↦ tensorPartitionNorm a P`. -/
 theorem measurable_tensorPartitionNorm (P : Finpartition (Finset.univ : Finset (Fin q))) :
     Measurable (fun a : TensorCoord n → ℝ ↦ tensorPartitionNorm a P) :=
   (continuous_tensorPartitionNorm P).measurable
+
 /-- Lower metric equivalence (`q ≥ 1`): `tensorFrobNorm a ≤ ∑ P, tensorPartitionNorm a P`. -/
 theorem tensorFrobNorm_le_sum_tensorPartitionNorm (hq : 1 ≤ q) (a : TensorCoord n → ℝ) :
     tensorFrobNorm a ≤
@@ -321,12 +356,14 @@ theorem tensorFrobNorm_le_sum_tensorPartitionNorm (hq : 1 ≤ q) (a : TensorCoor
   classical
   rw [← tensorPartitionNorm_indiscrete hq a]
   exact Finset.single_le_sum (fun P _ ↦ tensorPartitionNorm_nonneg hq a P) (Finset.mem_univ _)
+
 /-- Upper metric equivalence: `∑ P, tensorPartitionNorm a P ≤ B_q * tensorFrobNorm a`. -/
 theorem sum_tensorPartitionNorm_le (a : TensorCoord n → ℝ) :
     (∑ P : Finpartition (Finset.univ : Finset (Fin q)), tensorPartitionNorm a P) ≤
       (Fintype.card (Finpartition (Finset.univ : Finset (Fin q))) : ℝ) * tensorFrobNorm a :=
   (Finset.sum_le_sum fun P _ ↦ tensorPartitionNorm_le_tensorFrobNorm a P).trans_eq <| by
     simp [Finset.sum_const, nsmul_eq_mul]
+
 /-- Separability of any tensor-valued family `A : α → TensorCoord n → ℝ` on `T : Set α` under both
 `tensorFrobNorm` and the partition-norm sum metric `∑ P, tensorPartitionNorm (A s - A t) P`. -/
 theorem separable_range_tensor {α : Type*} (A : α → TensorCoord n → ℝ) (T : Set α) :
@@ -388,6 +425,7 @@ theorem finpartition_fin_two_eq (P : Finpartition (Finset.univ : Finset (Fin 2))
         exact hp1.symm.trans (P.part_eq_of_mem ht hr)]
     · fin_cases r <;> [simpa [hp0] using P.part_mem.mpr (Finset.mem_univ 0);
         simpa [hp1] using P.part_mem.mpr (Finset.mem_univ 1)]
+
 /-- Summation over all partitions of `Finset.univ : Finset (Fin 2)` splits into two terms. -/
 theorem sum_finpartition_fin_two (f : Finpartition (Finset.univ : Finset (Fin 2)) → ℝ) :
     ∑ P : Finpartition (Finset.univ : Finset (Fin 2)), f P =
@@ -402,10 +440,13 @@ variable {n : Fin 2 → ℕ}
 /-- Matrix representation `Matrix (Fin (n 0)) (Fin (n 1)) ℝ` of a `Fin 2`-order tensor. -/
 def matrixOfFinTwoTensor (a : TensorCoord n → ℝ) : Matrix (Fin (n 0)) (Fin (n 1)) ℝ :=
   Matrix.of fun i j ↦ a ((piFinTwoEquiv fun r ↦ Fin (n r)).symm (i, j))
+
 theorem matrixOfFinTwoTensor_def (a : TensorCoord n → ℝ) : matrixOfFinTwoTensor a =
     Matrix.of fun i j ↦ a ((piFinTwoEquiv fun r ↦ Fin (n r)).symm (i, j)) := rfl
+
 @[simp] theorem matrixOfFinTwoTensor_apply (a : TensorCoord n → ℝ) (i : Fin (n 0)) (j : Fin (n 1)) :
     matrixOfFinTwoTensor a i j = a ((piFinTwoEquiv fun r ↦ Fin (n r)).symm (i, j)) := rfl
+
 /-- For `q = 2`, the partition norm at the indiscrete partition equals `Matrix.matrixFrobNorm`. -/
 theorem tensorPartitionNorm_fin_two_indiscrete (a : TensorCoord n → ℝ) :
     tensorPartitionNorm a (Finpartition.indiscrete Finset.univ_nonempty.ne_empty) =
@@ -417,12 +458,14 @@ theorem tensorPartitionNorm_fin_two_indiscrete (a : TensorCoord n → ℝ) :
     (fun k ↦ by rw [(piFinTwoEquiv fun r ↦ Fin (n r)).symm_apply_apply k]), Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
     simp [matrixOfFinTwoTensor_apply, Real.norm_eq_abs, sq_abs]
+
 private def singletonBlockEquiv {q : ℕ} {n : Fin q → ℕ} (r₀ : Fin q) :
     BlockCoord n {r₀} ≃ Fin (n r₀) where
   toFun b := b ⟨r₀, Finset.mem_singleton_self r₀⟩
   invFun i r := cast (congrArg (fun t ↦ Fin (n t)) (Finset.mem_singleton.mp r.2).symm) i
   left_inv _ := funext fun r ↦ by obtain ⟨r', hr'⟩ := r; cases Finset.mem_singleton.mp hr'; rfl
   right_inv _ := rfl
+
 private lemma finTwo_bot_pair_sum (a : TensorCoord n → ℝ) (u : Fin (n 0) → ℝ) (v : Fin (n 1) → ℝ) :
     (∑ k : TensorCoord n, a k * (u (k 0) * v (k 1))) =
       ⟪WithLp.toLp 2 u, WithLp.toLp 2 ((matrixOfFinTwoTensor a).mulVec v)⟫ := by
@@ -434,9 +477,11 @@ private lemma finTwo_bot_pair_sum (a : TensorCoord n → ℝ) (u : Fin (n 0) →
   simp only [star_trivial, dotProduct, Matrix.mulVec, Finset.sum_mul]
   exact Finset.sum_congr rfl fun j _ ↦ by
     change matrixOfFinTwoTensor a i j * (u i * v j) = matrixOfFinTwoTensor a i j * v j * u i; ring
+
 private lemma finTwo_bot_parts_mem (r : Fin 2) :
     ({r} : Finset (Fin 2)) ∈ (⊥ : Finpartition (Finset.univ : Finset (Fin 2))).parts := by
   rw [Finpartition.parts_bot, Finset.mem_map]; exact ⟨r, Finset.mem_univ r, rfl⟩
+
 private lemma finTwo_bot_parts_univ :
     (Finset.univ : Finset (⊥ : Finpartition (Finset.univ : Finset (Fin 2))).parts) =
       {⟨{0}, finTwo_bot_parts_mem 0⟩, ⟨{1}, finTwo_bot_parts_mem 1⟩} := by
@@ -444,14 +489,17 @@ private lemma finTwo_bot_parts_univ :
   rw [Finpartition.parts_bot, Finset.mem_map] at hI
   obtain ⟨r, _, hr⟩ := hI; fin_cases r <;> [exact Or.inl (Subtype.ext hr.symm);
     exact Or.inr (Subtype.ext hr.symm)]
+
 private lemma finTwo_bot_parts_ne :
     (⟨{0}, finTwo_bot_parts_mem 0⟩ : (⊥ : Finpartition (Finset.univ : Finset (Fin 2))).parts) ≠
       ⟨{1}, finTwo_bot_parts_mem 1⟩ :=
   fun h ↦ by have h01 := congrArg Subtype.val h; simp at h01
+
 private noncomputable def finTwoBotTest (u : Fin (n 0) → ℝ) (v : Fin (n 1) → ℝ) :
     ∀ I : (⊥ : Finpartition (Finset.univ : Finset (Fin 2))).parts, BlockCoord n I.1 → ℝ :=
   fun I b ↦ if h0 : I.1 = {0} then u (singletonBlockEquiv 0 (castBlock h0 b))
     else if h1 : I.1 = {1} then v (singletonBlockEquiv 1 (castBlock h1 b)) else 0
+
 private lemma finTwoBotTest_feasible {u : Fin (n 0) → ℝ} {v : Fin (n 1) → ℝ}
     (hu : ∑ i : Fin (n 0), u i ^ 2 ≤ 1) (hv : ∑ j : Fin (n 1), v j ^ 2 ≤ 1) :
     ∀ I : (⊥ : Finpartition (Finset.univ : Finset (Fin 2))).parts,
@@ -462,6 +510,7 @@ private lemma finTwoBotTest_feasible {u : Fin (n 0) → ℝ} {v : Fin (n 1) → 
   · obtain rfl := Finset.mem_singleton.mp hI1
     exact (Fintype.sum_equiv (singletonBlockEquiv 1) _ _ fun b ↦ by
       simp [finTwoBotTest, show ({1} : Finset (Fin 2)) ≠ {0} by decide]; rfl).trans_le hv
+
 private lemma finTwo_bot_prod (f : ∀ I : (⊥ : Finpartition (Finset.univ : Finset (Fin 2))).parts,
     BlockCoord n I.1 → ℝ) (k : TensorCoord n) :
     (∏ I : (⊥ : Finpartition (Finset.univ : Finset (Fin 2))).parts,
@@ -469,6 +518,7 @@ private lemma finTwo_bot_prod (f : ∀ I : (⊥ : Finpartition (Finset.univ : Fi
       f ⟨{0}, finTwo_bot_parts_mem 0⟩ (tensorBlockRestrict {0} k) *
         f ⟨{1}, finTwo_bot_parts_mem 1⟩ (tensorBlockRestrict {1} k) := by
   rw [finTwo_bot_parts_univ, Finset.prod_pair finTwo_bot_parts_ne]
+
 private lemma finTwoBotTest_eval (a : TensorCoord n → ℝ) (u : Fin (n 0) → ℝ) (v : Fin (n 1) → ℝ) :
     (∑ k : TensorCoord n, a k * ∏ I : (⊥ : Finpartition (Finset.univ : Finset (Fin 2))).parts,
         finTwoBotTest u v I (tensorBlockRestrict I.1 k)) =
@@ -479,6 +529,7 @@ private lemma finTwoBotTest_eval (a : TensorCoord n → ℝ) (u : Fin (n 0) → 
         u (k 0) * v (k 1)
       from fun k ↦ by simp [finTwoBotTest, show ({1} : Finset (Fin 2)) ≠ {0} by decide]; rfl]
   exact finTwo_bot_pair_sum a u v
+
 private lemma finTwo_opNorm_bound_step (a : TensorCoord n → ℝ)
     (v : EuclideanSpace ℝ (Fin (n 1))) (hv : 0 < ‖v‖) :
     ‖WithLp.toLp 2 ((matrixOfFinTwoTensor a).mulVec v.ofLp)‖ ≤
@@ -502,6 +553,7 @@ private lemma finTwo_opNorm_bound_step (a : TensorCoord n → ℝ)
     (finTwoBotTest_feasible (u := fun i ↦ w.ofLp i / ‖w‖) (v := fun j ↦ v.ofLp j / ‖v‖)
       (hdiv w hw_pos) (hdiv v hv)))
   rw [finTwoBotTest_eval, hval, div_le_iff₀ hv] at hle; exact hle
+
 /-- For `q = 2`, the partition norm at the discrete singleton partition `⊥` equals `‖A‖` in
 `Matrix.Norms.L2Operator`. -/
 theorem tensorPartitionNorm_fin_two_discrete (a : TensorCoord n → ℝ) :
@@ -554,30 +606,39 @@ variable {q : ℕ} {n : Fin q → ℕ}
 /-- Decoupled Gaussian chaos of order `q`: `∑ i, a i * ∏ r, g r (i r)`. -/
 def decoupledGaussianChaos (a : TensorCoord n → ℝ) (g : ∀ r : Fin q, Fin (n r) → ℝ) : ℝ :=
   ∑ i, a i * ∏ r, g r (i r)
+
 theorem decoupledGaussianChaos_def (a : TensorCoord n → ℝ) (g : ∀ r : Fin q, Fin (n r) → ℝ) :
     decoupledGaussianChaos a g = ∑ i, a i * ∏ r, g r (i r) := rfl
+
 @[simp] theorem decoupledGaussianChaos_zero (g : ∀ r : Fin q, Fin (n r) → ℝ) :
     decoupledGaussianChaos (0 : TensorCoord n → ℝ) g = 0 := by simp [decoupledGaussianChaos_def]
+
 theorem decoupledGaussianChaos_add (a b : TensorCoord n → ℝ) (g : ∀ r : Fin q, Fin (n r) → ℝ) :
     decoupledGaussianChaos (a + b) g = decoupledGaussianChaos a g + decoupledGaussianChaos b g :=
   by simp [decoupledGaussianChaos_def, add_mul, Finset.sum_add_distrib]
+
 theorem decoupledGaussianChaos_sub (a b : TensorCoord n → ℝ) (g : ∀ r : Fin q, Fin (n r) → ℝ) :
     decoupledGaussianChaos (a - b) g = decoupledGaussianChaos a g - decoupledGaussianChaos b g :=
   by simp [decoupledGaussianChaos_def, sub_mul, Finset.sum_sub_distrib]
+
 theorem decoupledGaussianChaos_smul (c : ℝ) (a : TensorCoord n → ℝ)
     (g : ∀ r : Fin q, Fin (n r) → ℝ) :
     decoupledGaussianChaos (c • a) g = c * decoupledGaussianChaos a g :=
   by simp [decoupledGaussianChaos_def, mul_assoc, Finset.mul_sum]
+
 @[simp] theorem decoupledGaussianChaos_neg (a : TensorCoord n → ℝ)
     (g : ∀ r : Fin q, Fin (n r) → ℝ) :
     decoupledGaussianChaos (-a) g = -decoupledGaussianChaos a g :=
   by simp [decoupledGaussianChaos_def, Finset.sum_neg_distrib]
+
 @[fun_prop] theorem continuous_decoupledGaussianChaos (a : TensorCoord n → ℝ) :
     Continuous (fun g : ∀ r : Fin q, Fin (n r) → ℝ ↦ decoupledGaussianChaos a g) := by
   change Continuous fun (g : ∀ r : Fin q, Fin (n r) → ℝ) ↦ ∑ i, a i * ∏ r, g r (i r); fun_prop
+
 theorem measurable_decoupledGaussianChaos (a : TensorCoord n → ℝ) :
     Measurable (fun g : ∀ r : Fin q, Fin (n r) → ℝ ↦ decoupledGaussianChaos a g) :=
   (continuous_decoupledGaussianChaos a).measurable
+
 /-- Cauchy–Schwarz Frobenius–`ℓ²` Lipschitz bound for `decoupledGaussianChaos`. -/
 theorem abs_decoupledGaussianChaos_sub_le (a b : TensorCoord n → ℝ)
     (g : ∀ r : Fin q, Fin (n r) → ℝ) :
@@ -599,6 +660,7 @@ theorem abs_decoupledGaussianChaos_sub_le (a b : TensorCoord n → ℝ)
       (Finset.univ : Finset (TensorCoord n)) (a - b) fun i ↦ ∏ r : Fin q, g r (i r)
   exact abs_le.mpr (abs_le_of_sq_le_sq' hsq
     (mul_nonneg (tensorFrobNorm_nonneg _) (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _)))
+
 /-- Zero-mean identity for `decoupledGaussianChaos` under `Measure.pi ν` (`q ≥ 1`). -/
 theorem integral_decoupledGaussianChaos_eq_zero (hq : 1 ≤ q) (a : TensorCoord n → ℝ)
     (ν : ∀ r : Fin q, Measure (Fin (n r) → ℝ)) [∀ r, SigmaFinite (ν r)]
@@ -610,6 +672,7 @@ theorem integral_decoupledGaussianChaos_eq_zero (hq : 1 ≤ q) (a : TensorCoord 
   exact Finset.sum_eq_zero fun i _ ↦ by
     rw [integral_const_mul, integral_fintype_prod_eq_prod (fun r (x : Fin (n r) → ℝ) ↦ x (i r)),
       Finset.prod_eq_zero (Finset.mem_univ (⟨0, hq⟩ : Fin q)) (hzero ⟨0, hq⟩ (i ⟨0, hq⟩)), mul_zero]
+
 /-- Zero-mean identity for `decoupledGaussianChaos` of independent centered vectors (`q ≥ 1`). -/
 theorem integral_decoupledGaussianChaos_comp_eq_zero_of_iIndepFun (hq : 1 ≤ q)
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (a : TensorCoord n → ℝ)
@@ -626,6 +689,7 @@ theorem integral_decoupledGaussianChaos_comp_eq_zero_of_iIndepFun (hq : 1 ≤ q)
     (fun r j ↦ (integrable_map_measure (continuous_apply j).aestronglyMeasurable (hX_meas r)).mpr
       (hX_int r j)) (fun r j ↦ by
       rw [integral_map (hX_meas r) (continuous_apply j).aestronglyMeasurable]; exact hX_zero r j)
+
 /-- Zero-mean identity under independent standard Gaussians (`q ≥ 1`). -/
 theorem integral_decoupledGaussianChaos_pi_gaussianReal_eq_zero (hq : 1 ≤ q)
     (a : TensorCoord n → ℝ) :
@@ -639,6 +703,7 @@ private lemma rpow_le_of_rpow_inv_le_nonneg {x y p : ℝ} (hx : 0 ≤ x) (hp : 0
     (h : x ^ (1 / p) ≤ y) : x ≤ y ^ p := by
   have h1 := Real.rpow_le_rpow (Real.rpow_nonneg hx _) h hp.le
   rwa [← Real.rpow_mul hx, one_div_mul_cancel hp.ne', Real.rpow_one] at h1
+
 private lemma lintegral_inner_mulVec_rpow_le {n : Fin 2 → ℕ}
     (A : Matrix (Fin (n 0)) (Fin (n 1)) ℝ) {p : ℝ} (hp : 1 ≤ p) (g₁ : Fin (n 1) → ℝ) :
     (∫⁻ g₀ : Fin (n 0) → ℝ, ‖⟪WithLp.toLp 2 g₀, WithLp.toLp 2 (A.mulVec g₁)⟫‖ₑ ^ p
@@ -658,6 +723,7 @@ private lemma lintegral_inner_mulVec_rpow_le {n : Fin 2 → ℕ}
   exact hlint ▸ ENNReal.ofReal_le_ofReal ((rpow_le_of_rpow_inv_le_nonneg
     (integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _) hp0 hbd.2).trans_eq
     (Real.mul_rpow (by positivity) (norm_nonneg v)))
+
 /-- **Latała moment inequality (`q = 2`, standard Lean axioms)**: for `p ≥ 1` and any real
 matrix-shaped order-`2` tensor `a`, `decoupledGaussianChaos a g ∈ L^p(μ)` and
 `‖C(a)‖_{L^p} ≤ 16 ∑_{P ∈ 𝔓_2} p^{|P|/2} ‖a‖_P` under independent standard Gaussian vectors. -/
@@ -727,6 +793,7 @@ theorem latala_gaussian_chaos_moments_two_le (n : Fin 2 → ℕ) (a : TensorCoor
     ← Real.sqrt_eq_rpow, Real.rpow_one]
   refine htoReal_le.trans ?_; rw [hB_eq]
   nlinarith [Real.sqrt_nonneg p, Matrix.matrixFrobNorm_nonneg A, norm_nonneg A]
+
 /-- Non-trivial `Fin 2` witness on the `2 × 2` identity tensor: `‖a‖_F = √2`, `‖a‖_top = √2`,
 `‖a‖_⊥ = 1`, `‖a‖_⊥ < ‖a‖_top`, and `‖a‖_P ≤ ‖a‖_F` for all `P`. -/
 theorem exists_fin_two_partitionNorm_witness :

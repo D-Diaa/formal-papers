@@ -74,13 +74,17 @@ variable {Δ E : Type*} [MeasurableSpace Δ]
 /-- Probability of violation of `x : E` under constraint family `C : Δ → Set E` and `P`. -/
 noncomputable def pointViolation (P : Measure Δ) (C : Δ → Set E) (x : E) : ℝ :=
   P.real {δ | x ∉ C δ}
+
 theorem pointViolation_def (P : Measure Δ) (C : Δ → Set E) :
     pointViolation P C = fun x ↦ P.real {δ | x ∉ C δ} := by rfl
+
 @[simp, grind =] theorem pointViolation_apply (P : Measure Δ) (C : Δ → Set E) (x : E) :
     pointViolation P C x = P.real {δ | x ∉ C δ} := by rfl
+
 /-- Nonnegativity of `pointViolation`. -/
 theorem pointViolation_nonneg (P : Measure Δ) (C : Δ → Set E) (x : E) :
     0 ≤ pointViolation P C x := measureReal_nonneg
+
 /-- Upper bound `pointViolation ≤ 1` for zero or probability measures. -/
 theorem pointViolation_le_one (P : Measure Δ) [IsZeroOrProbabilityMeasure P] (C : Δ → Set E)
     (x : E) : pointViolation P C x ≤ 1 := measureReal_le_one
@@ -95,19 +99,24 @@ theorem pointViolation_eq_one_sub {P : Measure Δ} [IsProbabilityMeasure P] {C :
 /-- Worst-case violation probability of a set `S : Set E` (totalized to `0` when `S = ∅`). -/
 noncomputable def setViolation (P : Measure Δ) (C : Δ → Set E) (S : Set E) : ℝ :=
   sSup (pointViolation P C '' S)
+
 theorem setViolation_def (P : Measure Δ) (C : Δ → Set E) (S : Set E) :
     setViolation P C S = sSup (pointViolation P C '' S) := by rfl
+
 /-- Conditional expression for `setViolation` highlighting the empty-set default `0`. -/
 theorem setViolation_eq_ite (P : Measure Δ) (C : Δ → Set E) (S : Set E) [Decidable S.Nonempty] :
     setViolation P C S = if S.Nonempty then sSup (pointViolation P C '' S) else 0 := by
   split_ifs with hS
   · rfl
   · simp [setViolation_def, Set.not_nonempty_iff_eq_empty.mp hS]
+
 @[simp, grind =] theorem setViolation_empty (P : Measure Δ) (C : Δ → Set E) :
     setViolation P C ∅ = 0 := by simp [setViolation_def]
+
 /-- `setViolation` of a singleton `{x}` equals `pointViolation P C x`. -/
 theorem setViolation_singleton (P : Measure Δ) (C : Δ → Set E) (x : E) :
     setViolation P C {x} = pointViolation P C x := by simp [setViolation_def]
+
 /-- Nonnegativity of `setViolation`. -/
 theorem setViolation_nonneg (P : Measure Δ) (C : Δ → Set E) (S : Set E) :
     0 ≤ setViolation P C S :=
@@ -218,6 +227,7 @@ section EpsAposteriori
 /-- A posteriori scenario violation level `2 - (1 + β) ^ (1 / K)` solving
 `∑ i ∈ Finset.range K, (K.choose i : ℝ) * (1 - ε) ^ (K - i) = β`. -/
 noncomputable def epsAposteriori (K : ℕ) (β : ℝ) : ℝ := 2 - (1 + β) ^ ((K : ℝ)⁻¹)
+
 theorem epsAposteriori_def (K : ℕ) (β : ℝ) :
     epsAposteriori K β = 2 - (1 + β) ^ ((K : ℝ)⁻¹) := by rfl
 
@@ -295,8 +305,10 @@ variable {Δ : Type*} {K : ℕ}
 /-- Canonical order-preserving restriction of `δ : Fin K → Δ` to `I : Finset (Fin K)`. -/
 def subSample (δ : Fin K → Δ) (I : Finset (Fin K)) : Fin I.card → Δ :=
   fun j ↦ δ (I.orderEmbOfFin rfl j)
+
 theorem subSample_def (δ : Fin K → Δ) (I : Finset (Fin K)) :
     subSample δ I = fun j ↦ δ (I.orderEmbOfFin rfl j) := by rfl
+
 @[simp, grind =] theorem subSample_apply (δ : Fin K → Δ) (I : Finset (Fin K)) (j : Fin I.card) :
     subSample δ I j = δ (I.orderEmbOfFin rfl j) := by rfl
 end SubSample
@@ -308,8 +320,10 @@ variable {Δ E : Type*}
 sample length `l`, multisample `δ`, and index `i`, `(Alg l δ).1 ⊆ C (δ i)`. -/
 def IsConsistentAlg (C : Δ → Set E) (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) : Prop :=
   ∀ (l : ℕ) (δ : Fin l → Δ) (i : Fin l), (Alg l δ).1 ⊆ C (δ i)
+
 theorem isConsistentAlg_def (C : Δ → Set E) (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) :
     IsConsistentAlg C Alg ↔ ∀ (l : ℕ) (δ : Fin l → Δ) (i : Fin l), (Alg l δ).1 ⊆ C (δ i) := Iff.rfl
+
 @[grind =] theorem isConsistentAlg_iff {C : Δ → Set E}
     {Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E} :
     IsConsistentAlg C Alg ↔ ∀ (l : ℕ) (δ : Fin l → Δ) (i : Fin l), (Alg l δ).1 ⊆ C (δ i) := Iff.rfl
@@ -318,9 +332,11 @@ theorem isConsistentAlg_def (C : Δ → Set E) (Alg : ∀ l : ℕ, (Fin l → Δ
 `Alg` on `subSample δ I` gives the same `(S, x)` as running `Alg` on `δ`. -/
 def IsCompressionIndexSet (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) {K : ℕ} (δ : Fin K → Δ)
     (I : Finset (Fin K)) : Prop := Alg I.card (subSample δ I) = Alg K δ
+
 theorem isCompressionIndexSet_def (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) {K : ℕ}
     (δ : Fin K → Δ) (I : Finset (Fin K)) :
     IsCompressionIndexSet Alg δ I ↔ Alg I.card (subSample δ I) = Alg K δ := Iff.rfl
+
 @[simp, grind =] theorem isCompressionIndexSet_iff {Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E} {K : ℕ}
     {δ : Fin K → Δ} {I : Finset (Fin K)} :
     IsCompressionIndexSet Alg δ I ↔ Alg I.card (subSample δ I) = Alg K δ := Iff.rfl
@@ -371,9 +387,11 @@ theorem isCompressionIndexSet_univ (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E 
 def IsSupportIndex (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) {K : ℕ} (δ : Fin K → Δ)
     (i : Fin K) : Prop :=
   Alg (Finset.univ.erase i).card (subSample δ (Finset.univ.erase i)) ≠ Alg K δ
+
 theorem isSupportIndex_def (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) {K : ℕ} (δ : Fin K → Δ)
     (i : Fin K) : IsSupportIndex Alg δ i ↔
       Alg (Finset.univ.erase i).card (subSample δ (Finset.univ.erase i)) ≠ Alg K δ := Iff.rfl
+
 @[simp, grind =] theorem isSupportIndex_iff {Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E} {K : ℕ}
     {δ : Fin K → Δ} {i : Fin K} : IsSupportIndex Alg δ i ↔
       Alg (Finset.univ.erase i).card (subSample δ (Finset.univ.erase i)) ≠ Alg K δ := Iff.rfl
@@ -382,9 +400,11 @@ theorem isSupportIndex_def (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) {K
 noncomputable def supportIndexSet (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) {K : ℕ}
     (δ : Fin K → Δ) : Finset (Fin K) :=
   @Finset.filter (Fin K) (IsSupportIndex Alg δ) (Classical.decPred _) Finset.univ
+
 theorem supportIndexSet_def (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) {K : ℕ} (δ : Fin K → Δ) :
     supportIndexSet Alg δ =
       @Finset.filter (Fin K) (IsSupportIndex Alg δ) (Classical.decPred _) Finset.univ := by rfl
+
 @[simp, grind =] theorem mem_supportIndexSet_iff {Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E} {K : ℕ}
     {δ : Fin K → Δ} {i : Fin K} : i ∈ supportIndexSet Alg δ ↔ IsSupportIndex Alg δ i := by
   simp [supportIndexSet_def]
@@ -399,10 +419,12 @@ theorem supportIndexSet_card_le (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × 
 def IsNonDegenerateAlg [MeasurableSpace Δ] (P : Measure Δ)
     (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) (K : ℕ) : Prop :=
   ∀ᵐ δ ∂Measure.pi (fun _ : Fin K ↦ P), IsCompressionIndexSet Alg δ (supportIndexSet Alg δ)
+
 theorem isNonDegenerateAlg_def [MeasurableSpace Δ] (P : Measure Δ)
     (Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E) (K : ℕ) : IsNonDegenerateAlg P Alg K ↔
       ∀ᵐ δ ∂Measure.pi (fun _ : Fin K ↦ P), IsCompressionIndexSet Alg δ (supportIndexSet Alg δ) :=
   Iff.rfl
+
 @[grind =] theorem isNonDegenerateAlg_iff [MeasurableSpace Δ] {P : Measure Δ}
     {Alg : ∀ l : ℕ, (Fin l → Δ) → Set E × E} {K : ℕ} : IsNonDegenerateAlg P Alg K ↔
       ∀ᵐ δ ∂Measure.pi (fun _ : Fin K ↦ P), IsCompressionIndexSet Alg δ (supportIndexSet Alg δ) :=
@@ -698,6 +720,7 @@ section IntervalWitness
 
 /-- Uniform Lebesgue probability measure restricted to `[0, 1] ⊆ ℝ`. -/
 noncomputable def unitIntervalMeasure : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
+
 theorem unitIntervalMeasure_def :
     unitIntervalMeasure = volume.restrict (Set.Icc (0 : ℝ) 1) := by rfl
 
@@ -867,8 +890,10 @@ section CyclicFinThreeWitness
 
 /-- Cyclic 3-constraint family on `Fin 3`: `C δ = {x : Fin 3 | x ≠ δ}`. -/
 def cyclicFinThreeConstraint (δ : Fin 3) : Set (Fin 3) := {x : Fin 3 | x ≠ δ}
+
 theorem cyclicFinThreeConstraint_def (δ : Fin 3) :
     cyclicFinThreeConstraint δ = {x : Fin 3 | x ≠ δ} := by rfl
+
 @[simp, grind =] theorem mem_cyclicFinThreeConstraint_iff {δ x : Fin 3} :
     x ∈ cyclicFinThreeConstraint δ ↔ x ≠ δ := Iff.rfl
 
@@ -977,11 +1002,13 @@ theorem pointViolation_cyclicFinThree_eq (x : Fin 3) :
   rw [pointViolation_apply, show {δ : Fin 3 | x ∉ cyclicFinThreeConstraint δ} = {x} by
       ext δ; simp [cyclicFinThreeConstraint_def, eq_comm],
     Measure.real, ProbabilityTheory.uniformOn_univ]; simp
+
 /-- Singleton set violation under uniform `Fin 3` measure equals `1 / 3`. -/
 theorem setViolation_cyclicFinThree_singleton (x : Fin 3) :
     setViolation (ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3)))
       cyclicFinThreeConstraint {x} = 1 / 3 := by
   rw [setViolation_singleton, pointViolation_cyclicFinThree_eq]
+
 /-- For `K = 2`, the cyclic `Fin 3` scheme violates threshold `0.3` with probability `1`. -/
 theorem measureReal_cyclicFinThree_gt_pointThree_eq_one :
     (Measure.pi fun _ : Fin 2 ↦ ProbabilityTheory.uniformOn (Set.univ : Set (Fin 3))).real
@@ -993,6 +1020,7 @@ theorem measureReal_cyclicFinThree_gt_pointThree_eq_one :
       cyclicFinThreeConstraint (cyclicFinThreeAlg 2 δ).1} = Set.univ by
     ext δ; simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true, cyclicFinThreeAlg]
     split_ifs <;> · simp [setViolation_cyclicFinThree_singleton]; norm_num, probReal_univ]
+
 /-- Negative sharpness witness: on the `Fin 3` cyclic 3-constraint compression scheme (`K = 2`),
 every 2-sample has minimal compression cardinality `1` (`d = 1`), yet the Campi–Garatti convex
 formula `∑ i ∈ range 1, (2 choose i) (0.3)^i (1 - 0.3)^(2 - i) = 0.49` is strictly smaller than

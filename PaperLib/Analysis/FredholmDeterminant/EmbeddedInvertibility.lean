@@ -41,6 +41,7 @@ variable {B : Type*} [NormedAddCommGroup B] [NormedSpace ℂ B] {D : EmbeddedSub
 theorem trace_zero (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace) :
     D.trace 0 = 0 := by
   rw [trace_eq_finiteRankTrace hD hbdd D.zero_mem_finiteRankSet, Elem.op_zero, finiteRankTrace_zero]
+
 /-- Additivity of the extended trace `D.trace`. -/
 theorem trace_add (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace) (A E : D.Elem) :
     D.trace (A + E) = D.trace A + D.trace E := by
@@ -52,6 +53,7 @@ theorem trace_add (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace) (
       (tendsto_finiteRankTrace_of_tendsto hD hbdd hGm hGl)).congr fun n ↦ ?_)
   rw [Elem.op_add, finiteRankTrace_add ((D.mem_finiteRankSet_iff _).1 (hFm n))
     ((D.mem_finiteRankSet_iff _).1 (hGm n))]
+
 /-- `ℂ`-homogeneity of the extended trace `D.trace`. -/
 theorem trace_smul (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace)
     (c : ℂ) (A : D.Elem) : D.trace (c • A) = c * D.trace A := by
@@ -60,13 +62,16 @@ theorem trace_smul (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace)
       (fun n ↦ D.smul_mem_finiteRankSet c (hFm n)) (hFl.const_smul c))
     (((tendsto_finiteRankTrace_of_tendsto hD hbdd hFm hFl).const_mul c).congr fun n ↦ ?_)
   rw [Elem.op_smul, finiteRankTrace_smul c ((D.mem_finiteRankSet_iff _).1 (hFm n))]
+
 /-- Negation law for `D.trace`. -/
 theorem trace_neg (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace) (A : D.Elem) :
     D.trace (-A) = -D.trace A := by simpa using trace_smul hD hbdd (-1 : ℂ) A
+
 /-- Subtraction law for `D.trace`. -/
 theorem trace_sub (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace) (A E : D.Elem) :
     D.trace (A - E) = D.trace A - D.trace E := by
   rw [sub_eq_add_neg, trace_add hD hbdd, trace_neg hD hbdd, sub_eq_add_neg]
+
 /-- Norm bound for `D.trace` from an explicit bound `M` on `D.finiteRankSet`. -/
 theorem norm_trace_le (hD : D.IsApproximable) {M : ℝ} (hM : 0 ≤ M)
     (htr : ∀ F ∈ D.finiteRankSet, ‖finiteRankTrace F.op‖ ≤ M * ‖F‖) (A : D.Elem) :
@@ -75,6 +80,7 @@ theorem norm_trace_le (hD : D.IsApproximable) {M : ℝ} (hM : 0 ≤ M)
   obtain ⟨F, hFm, hFl⟩ := exists_seq_finiteRankSet_tendsto hD A
   exact le_of_tendsto_of_tendsto (tendsto_finiteRankTrace_of_tendsto hD hbdd hFm hFl).norm
     (hFl.norm.const_mul M) (Eventually.of_forall fun n ↦ htr (F n) (hFm n))
+
 /-- The extended trace bundled as a continuous `ℂ`-linear functional `D.Elem →L[ℂ] ℂ`. -/
 noncomputable def traceCLM (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace) :
     D.Elem →L[ℂ] ℂ :=
@@ -84,8 +90,10 @@ noncomputable def traceCLM (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRan
     (D.hasBoundedFiniteRankTrace_iff.1 hbdd).choose
     (norm_trace_le hD (D.hasBoundedFiniteRankTrace_iff.1 hbdd).choose_spec.1
       (D.hasBoundedFiniteRankTrace_iff.1 hbdd).choose_spec.2)
+
 @[simp, grind =] theorem traceCLM_apply (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace)
     (A : D.Elem) : traceCLM hD hbdd A = D.trace A := by simp [traceCLM]
+
 /-- Cyclicity of the extended trace: `D.trace (A * E) = D.trace (E * A)`. -/
 theorem trace_mul_comm (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace)
     (A E : D.Elem) : D.trace (A * E) = D.trace (E * A) := by
@@ -97,10 +105,12 @@ theorem trace_mul_comm (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTra
       (fun n ↦ D.mul_mem_finiteRankSet_left (hGm n) (F n)) (hGl.mul hFl)).congr fun n ↦ ?_)
   rw [Elem.op_mul, Elem.op_mul,
     finiteRankTrace_mul_comm (Or.inl ((D.mem_finiteRankSet_iff _).1 (hGm n)))]
+
 /-- Normalization of the extended determinant: `D.det 0 = 1`. -/
 theorem det_zero [CompleteSpace B] (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace) :
     D.det 0 = 1 := by
   rw [det_eq_finiteRankDet hD hbdd D.zero_mem_finiteRankSet, Elem.op_zero, finiteRankDet_zero]
+
 /-- Multiplicativity of the extended determinant: `D.det (A + E + A * E) = D.det A * D.det E`. -/
 theorem det_mul_formula [CompleteSpace B] (hD : D.IsApproximable)
     (hbdd : D.HasBoundedFiniteRankTrace) (A E : D.Elem) :
@@ -115,6 +125,7 @@ theorem det_mul_formula [CompleteSpace B] (hD : D.IsApproximable)
   rw [Elem.op_add, Elem.op_add, Elem.op_mul,
     finiteRankDet_mul_formula ((D.mem_finiteRankSet_iff _).1 (hFm n))
       ((D.mem_finiteRankSet_iff _).1 (hGm n))]
+
 /-- Sylvester determinant identity: `D.det (A * E) = D.det (E * A)`. -/
 theorem det_mul_comm [CompleteSpace B] (hD : D.IsApproximable)
     (hbdd : D.HasBoundedFiniteRankTrace) (A E : D.Elem) : D.det (A * E) = D.det (E * A) := by
@@ -132,6 +143,7 @@ private lemma norm_neg_one_pow_div_add_one' (j : ℕ) :
   rw [norm_div, norm_pow, norm_neg, norm_one, one_pow, one_div,
     show ((j : ℂ) + 1) = ((j + 1 : ℕ) : ℂ) by push_cast; rfl, Complex.norm_natCast]
   push_cast; rfl
+
 private lemma summable_exp_trace_terms {D : EmbeddedSubalgebra B} (hD : D.IsApproximable)
     {M r : ℝ} (hM : 0 ≤ M) (hr1 : r < 1)
     (htr : ∀ F ∈ D.finiteRankSet, ‖finiteRankTrace F.op‖ ≤ M * ‖F‖) {X : D.Elem} (hXr : ‖X‖ ≤ r) :
@@ -218,6 +230,7 @@ theorem det_eq_exp_tsum_trace [CompleteSpace B] (hD : D.IsApproximable)
   simpa [S, D.op_powSucc, trace_eq_finiteRankTrace hD hbdd
     (D.powSucc_mem_finiteRankSet (hFm n) _)] using (finiteRankDet_smul_eq_exp_tsum_trace
     (F := (F n).op) hFn_fin (r := ‖F n‖) hroots (z := 1) (by simpa using hFn_lt.trans hr1)).2
+
 /-- Nonvanishing of `D.det` on the open unit ball `‖A‖ < 1`. -/
 theorem det_ne_zero_of_norm_lt_one [CompleteSpace B] (hD : D.IsApproximable)
     (hbdd : D.HasBoundedFiniteRankTrace) {A : D.Elem} (hA : ‖A‖ < 1) : D.det A ≠ 0 := by
@@ -232,15 +245,21 @@ variable {B₁ B₂ : Type*} [NormedAddCommGroup B₁] [NormedSpace ℂ B₁]
 
 private def conjOp (e : B₁ ≃L[ℂ] B₂) (T : B₁ →L[ℂ] B₁) : B₂ →L[ℂ] B₂ :=
   (e : B₁ →L[ℂ] B₂).comp (T.comp (e.symm : B₂ →L[ℂ] B₁))
+
 private lemma conjOp_symm (e : B₁ ≃L[ℂ] B₂) (T : B₁ →L[ℂ] B₁) :
     conjOp e.symm (conjOp e T) = T := by ext x; simp [conjOp]
+
 private lemma conjOp_conjOp_symm (e : B₁ ≃L[ℂ] B₂) (T : B₂ →L[ℂ] B₂) :
     conjOp e (conjOp e.symm T) = T := by ext x; simp [conjOp]
+
 private lemma conjOp_zero (e : B₁ ≃L[ℂ] B₂) : conjOp e 0 = 0 := by ext x; simp [conjOp]
+
 private lemma conjOp_add (e : B₁ ≃L[ℂ] B₂) (S T : B₁ →L[ℂ] B₁) :
     conjOp e (S + T) = conjOp e S + conjOp e T := by ext x; simp [conjOp]
+
 private lemma conjOp_smul (e : B₁ ≃L[ℂ] B₂) (c : ℂ) (T : B₁ →L[ℂ] B₁) :
     conjOp e (c • T) = c • conjOp e T := by ext x; simp [conjOp]
+
 private lemma conjOp_mul (e : B₁ ≃L[ℂ] B₂) (S T : B₁ →L[ℂ] B₁) :
     conjOp e (S * T) = conjOp e S * conjOp e T := by ext x; simp [conjOp]
 
@@ -297,9 +316,11 @@ def mapConj (D : EmbeddedSubalgebra B₁) (e : B₁ ≃L[ℂ] B₂) : EmbeddedSu
 
 private lemma mem_mapConj_iff (D : EmbeddedSubalgebra B₁) (e : B₁ ≃L[ℂ] B₂) (T : B₂ →L[ℂ] B₂) :
     T ∈ (D.mapConj e).toNonUnitalSubalgebra ↔ conjOp e.symm T ∈ D.toNonUnitalSubalgebra := Iff.rfl
+
 private lemma mapConj_algebraNorm (D : EmbeddedSubalgebra B₁) (e : B₁ ≃L[ℂ] B₂)
     (T : (D.mapConj e).toNonUnitalSubalgebra) : (D.mapConj e).algebraNorm T =
       D.algebraNorm ⟨conjOp e.symm T.1, (mem_mapConj_iff D e T.1).1 T.2⟩ := rfl
+
 /-- Isometric `ℂ`-linear equivalence `D.Elem ≃ₗᵢ[ℂ] (D.mapConj e).Elem` induced by conjugation. -/
 def mapConjEquiv (D : EmbeddedSubalgebra B₁) (e : B₁ ≃L[ℂ] B₂) :
     D.Elem ≃ₗᵢ[ℂ] (D.mapConj e).Elem where
@@ -316,20 +337,24 @@ def mapConjEquiv (D : EmbeddedSubalgebra B₁) (e : B₁ ≃L[ℂ] B₂) :
     change ‖B‖ = ‖A‖; rw [Elem.norm_eq_algebraNorm, Elem.norm_eq_algebraNorm, mapConj_algebraNorm]
     congr 1; apply Subtype.ext
     rw [Subtype.coe_mk, ← Elem.op_def, Elem.op_mkOfMem, conjOp_symm, Elem.op_def]
+
 @[simp, grind =] theorem op_mapConjEquiv (D : EmbeddedSubalgebra B₁) (e : B₁ ≃L[ℂ] B₂)
     (A : D.Elem) :
     (D.mapConjEquiv e A).op = (e : B₁ →L[ℂ] B₂).comp (A.op.comp (e.symm : B₂ →L[ℂ] B₁)) :=
   Elem.op_mkOfMem (conjOp e A.op) _
+
 @[simp, grind =] theorem op_mapConjEquiv_symm (D : EmbeddedSubalgebra B₁) (e : B₁ ≃L[ℂ] B₂)
     (T : (D.mapConj e).Elem) : ((D.mapConjEquiv e).symm T).op =
       (e.symm : B₂ →L[ℂ] B₁).comp (T.op.comp (e : B₁ →L[ℂ] B₂)) :=
   Elem.op_mkOfMem (conjOp e.symm T.op) _
+
 /-- Conjugation transfer `mapConjEquiv` is multiplicative. -/
 theorem mapConjEquiv_mul (D : EmbeddedSubalgebra B₁) (e : B₁ ≃L[ℂ] B₂) (A E : D.Elem) :
     D.mapConjEquiv e (A * E) = D.mapConjEquiv e A * D.mapConjEquiv e E :=
   Elem.op_injective (by
     rw [op_mapConjEquiv, Elem.op_mul, Elem.op_mul, op_mapConjEquiv, op_mapConjEquiv]
     exact conjOp_mul e A.op E.op)
+
 /-- Conjugation transfer preserves membership in the finite-rank ideal `finiteRankSet`. -/
 theorem mapConjEquiv_mem_finiteRankSet_iff (D : EmbeddedSubalgebra B₁) (e : B₁ ≃L[ℂ] B₂)
     (A : D.Elem) : D.mapConjEquiv e A ∈ (D.mapConj e).finiteRankSet ↔ A ∈ D.finiteRankSet := by
@@ -347,6 +372,7 @@ theorem mapConjEquiv_mem_finiteRankSet_iff (D : EmbeddedSubalgebra B₁) (e : B�
       Submodule.finiteDimensional_of_le (S₂ := (LinearMap.range (A.op : B₁ →ₗ[ℂ] B₁)).map
         (e : B₁ →ₗ[ℂ] B₂)) fun _ ⟨y, hy⟩ ↦ hy ▸ ⟨A.op (e.symm y), ⟨e.symm y, rfl⟩, rfl⟩
     exact Module.Finite.iff_fg.1 inferInstance
+
 /-- Conjugation preserves approximability. -/
 theorem isApproximable_mapConj {D : EmbeddedSubalgebra B₁} (e : B₁ ≃L[ℂ] B₂)
     (hD : D.IsApproximable) : (D.mapConj e).IsApproximable := by
@@ -355,6 +381,7 @@ theorem isApproximable_mapConj {D : EmbeddedSubalgebra B₁} (e : B₁ ≃L[ℂ]
   refine ⟨D.mapConjEquiv e F, (mapConjEquiv_mem_finiteRankSet_iff D e F).2 hFm, ?_⟩
   rwa [← (D.mapConjEquiv e).norm_map ((D.mapConjEquiv e).symm T - F), map_sub,
     LinearIsometryEquiv.apply_symm_apply] at hFd
+
 /-- Conjugation preserves boundedness of the finite-rank trace. -/
 theorem hasBoundedFiniteRankTrace_mapConj {D : EmbeddedSubalgebra B₁} (e : B₁ ≃L[ℂ] B₂)
     (hbdd : D.HasBoundedFiniteRankTrace) : (D.mapConj e).HasBoundedFiniteRankTrace := by
@@ -366,6 +393,7 @@ theorem hasBoundedFiniteRankTrace_mapConj {D : EmbeddedSubalgebra B₁} (e : B�
   rw [← (D.mapConjEquiv e).apply_symm_apply G, op_mapConjEquiv, finiteRankTrace_conj e F.op,
     (D.mapConjEquiv e).norm_map]
   exact htr F hFm
+
 /-- Conjugation preserves continuous extendability of the finite-rank determinant. -/
 theorem hasContinuousDetExtension_mapConj {D : EmbeddedSubalgebra B₁} (e : B₁ ≃L[ℂ] B₂)
     (hext : D.HasContinuousDetExtension) : (D.mapConj e).HasContinuousDetExtension := by
@@ -378,6 +406,7 @@ theorem hasContinuousDetExtension_mapConj {D : EmbeddedSubalgebra B₁} (e : B�
   change Δ F = finiteRankDet G.op
   rw [hΔ_eq F hFm, ← (D.mapConjEquiv e).apply_symm_apply G, op_mapConjEquiv,
     finiteRankDet_conj e F.op]
+
 /-- Conjugation invariance of the extended trace. -/
 theorem trace_mapConjEquiv {D : EmbeddedSubalgebra B₁} (e : B₁ ≃L[ℂ] B₂)
     (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace) (A : D.Elem) :
@@ -389,6 +418,7 @@ theorem trace_mapConjEquiv {D : EmbeddedSubalgebra B₁} (e : B₁ ≃L[ℂ] B�
       ((D.mapConjEquiv e).continuous.continuousAt.tendsto.comp hFl))
     ((tendsto_finiteRankTrace_of_tendsto hD hbdd hFm hFl).congr fun n ↦ ?_)
   rw [op_mapConjEquiv]; exact (finiteRankTrace_conj e (F n).op).symm
+
 /-- Conjugation invariance of the extended determinant. -/
 theorem det_mapConjEquiv [CompleteSpace B₁] [CompleteSpace B₂] {D : EmbeddedSubalgebra B₁}
     (e : B₁ ≃L[ℂ] B₂) (hD : D.IsApproximable) (hbdd : D.HasBoundedFiniteRankTrace) (A : D.Elem) :
@@ -411,6 +441,7 @@ private lemma hasFiniteRange_of_le {F : B →L[ℂ] B} {W : Submodule ℂ B} [Fi
   have : FiniteDimensional ℂ (LinearMap.range (F : B →ₗ[ℂ] B)) :=
     Submodule.finiteDimensional_of_le hle
   Module.Finite.iff_fg.1 inferInstance
+
 private lemma continuous_finiteRankDet_mul_left' {F₀ : B →L[ℂ] B}
     (hF₀ : (F₀ : B →ₗ[ℂ] B).HasFiniteRange) :
     Continuous (fun T : B →L[ℂ] B ↦ finiteRankDet (F₀ * T)) := by
@@ -428,6 +459,7 @@ private lemma continuous_finiteRankDet_mul_left' {F₀ : B →L[ℂ] B}
     (b.coord i).toContinuousLinearMap.continuous.comp
       (((ContinuousLinearMap.apply ℂ B (b j).1).continuous.comp
         (continuous_const.add (continuous_const.mul continuous_id))).subtype_mk _)
+
 private lemma neg_pow_clm (T : B →L[ℂ] B) (k : ℕ) : (-T) ^ k = ((-1 : ℂ) ^ k) • T ^ k := by
   induction k with
   | zero => simp
@@ -569,52 +601,70 @@ end InvertibilityCriterion
 
 section L1DiagonalWitness
 private abbrev H₂ : Type := lp (fun _ : ℕ ↦ ℂ) 2
+
 private abbrev L₁ : Type := lp (fun _ : ℕ ↦ ℂ) 1
+
 private noncomputable abbrev l2Basis (n : ℕ) : H₂ := lp.single (E := fun _ : ℕ ↦ ℂ) 2 n (1 : ℂ)
+
 private lemma l1_norm_eq_tsum (a : L₁) : ‖a‖ = ∑' n : ℕ, ‖a n‖ := by
   simpa using lp.norm_rpow_eq_tsum (by simp : (0 : ℝ) < (1 : ENNReal).toReal) a
+
 private lemma l1_summable_norm (a : L₁) : Summable (fun n : ℕ ↦ ‖a n‖) := by
   simpa using (lp.memℓp a).summable (by simp : (0 : ℝ) < (1 : ENNReal).toReal)
+
 private lemma l1_apply_le_norm (a : L₁) (n : ℕ) : ‖a n‖ ≤ ‖a‖ :=
   lp.norm_apply_le_norm (by simp) a n
+
 /-- Bounded diagonal operator `D_a` on `lp (fun _ : ℕ ↦ ℂ) 2` for `a ∈ lp (fun _ : ℕ ↦ ℂ) 1`. -/
 noncomputable def l1DiagOp (a : lp (fun _ : ℕ ↦ ℂ) 1) :
     lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 :=
   lp.mapCLM 2 (fun n ↦ a n • ContinuousLinearMap.id ℂ ℂ) (norm_nonneg a) fun n ↦ by
     rw [norm_smul, ContinuousLinearMap.norm_id, mul_one]; exact l1_apply_le_norm a n
+
 @[simp, grind =] theorem l1DiagOp_apply (a : lp (fun _ : ℕ ↦ ℂ) 1) (x : lp (fun _ : ℕ ↦ ℂ) 2)
     (n : ℕ) : l1DiagOp a x n = a n * x n := by simp [l1DiagOp]
+
 private lemma l1DiagOp_injective : Function.Injective l1DiagOp := fun _ _ h ↦
   lp.ext <| funext fun n ↦ by
     simpa [l1DiagOp_apply, l2Basis] using congrArg (fun T : H₂ →L[ℂ] H₂ ↦ T (l2Basis n) n) h
+
 private lemma l1DiagOp_zero : l1DiagOp 0 = 0 :=
   ContinuousLinearMap.ext fun x ↦ lp.ext <| funext fun n ↦ by simp [l1DiagOp_apply]
+
 private lemma l1DiagOp_add (a b : L₁) : l1DiagOp (a + b) = l1DiagOp a + l1DiagOp b :=
   ContinuousLinearMap.ext fun x ↦ lp.ext <| funext fun n ↦ by simp [l1DiagOp_apply, add_mul]
+
 private lemma l1DiagOp_smul (c : ℂ) (a : L₁) : l1DiagOp (c • a) = c • l1DiagOp a :=
   ContinuousLinearMap.ext fun x ↦ lp.ext <| funext fun n ↦ by simp [l1DiagOp_apply, mul_assoc]
+
 private noncomputable def l1Mul (a b : L₁) : L₁ :=
   ⟨fun n ↦ a n * b n, Memℓp.mono (g := fun n ↦ ‖a‖ * ‖b n‖) ((lp.memℓp b).norm.const_smul ‖a‖)
     fun n ↦ by
       rw [norm_mul]; exact mul_le_mul_of_nonneg_right (l1_apply_le_norm a n) (norm_nonneg _)⟩
+
 private lemma l1DiagOp_mul (a b : L₁) : l1DiagOp (l1Mul a b) = l1DiagOp a * l1DiagOp b :=
   ContinuousLinearMap.ext fun x ↦ lp.ext <| funext fun n ↦ by
     simp [l1DiagOp_apply, l1Mul, mul_assoc]
+
 private lemma norm_l1Mul_le (a b : L₁) : ‖l1Mul a b‖ ≤ ‖a‖ * ‖b‖ := by
   rw [l1_norm_eq_tsum, l1_norm_eq_tsum b, ← tsum_mul_left]
   refine (l1_summable_norm (l1Mul a b)).tsum_le_tsum (fun n ↦ ?_)
     ((l1_summable_norm b).mul_left ‖a‖)
   change ‖a n * b n‖ ≤ ‖a‖ * ‖b n‖
   rw [norm_mul]; exact mul_le_mul_of_nonneg_right (l1_apply_le_norm a n) (norm_nonneg _)
+
 private noncomputable def l1DiagNonUnitalSubalgebra : NonUnitalSubalgebra ℂ (H₂ →L[ℂ] H₂) where
   carrier := Set.range l1DiagOp
   zero_mem' := ⟨0, l1DiagOp_zero⟩
   add_mem' := by rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨a + b, l1DiagOp_add a b⟩
   smul_mem' := by rintro c _ ⟨a, rfl⟩; exact ⟨c • a, l1DiagOp_smul c a⟩
   mul_mem' := by rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨l1Mul a b, l1DiagOp_mul a b⟩
+
 private noncomputable def l1DiagCoord (T : l1DiagNonUnitalSubalgebra) : L₁ := T.2.choose
+
 private lemma l1DiagOp_coord (T : l1DiagNonUnitalSubalgebra) :
     l1DiagOp (l1DiagCoord T) = (T : H₂ →L[ℂ] H₂) := T.2.choose_spec
+
 /-- The non-unital $\ell^1(\mathbb{N})$-diagonal embedded subalgebra on `lp (fun _ : ℕ ↦ ℂ) 2`,
 with norm `‖D_a‖ = ‖a‖₁`. -/
 noncomputable def l1DiagSubalgebra : EmbeddedSubalgebra (lp (fun _ : ℕ ↦ ℂ) 2) where
@@ -637,26 +687,34 @@ noncomputable def l1DiagSubalgebra : EmbeddedSubalgebra (lp (fun _ : ℕ ↦ ℂ
     rw [show l1DiagCoord (S * T) = l1Mul (l1DiagCoord S) (l1DiagCoord T) from l1DiagOp_injective
       (by rw [l1DiagOp_coord, l1DiagOp_mul, l1DiagOp_coord, l1DiagOp_coord]; rfl)]
     exact norm_l1Mul_le _ _
+
 private lemma mem_l1DiagSubalgebra_iff (T : H₂ →L[ℂ] H₂) :
     T ∈ l1DiagSubalgebra.toNonUnitalSubalgebra ↔ T ∈ l1DiagNonUnitalSubalgebra := Iff.rfl
+
 private lemma l1DiagSubalgebra_algebraNorm (T : l1DiagSubalgebra.toNonUnitalSubalgebra) :
     l1DiagSubalgebra.algebraNorm T =
       ‖l1DiagCoord ⟨T.1, (mem_l1DiagSubalgebra_iff T.1).1 T.2⟩‖ := rfl
+
 /-- Package `a : lp (fun _ : ℕ ↦ ℂ) 1` as an element of `l1DiagSubalgebra.Elem`. -/
 noncomputable def l1DiagElem (a : lp (fun _ : ℕ ↦ ℂ) 1) : l1DiagSubalgebra.Elem :=
   Elem.mkOfMem (D := l1DiagSubalgebra) (l1DiagOp a) ⟨a, rfl⟩
+
 @[simp, grind =] theorem op_l1DiagElem (a : lp (fun _ : ℕ ↦ ℂ) 1) :
     (l1DiagElem a).op = l1DiagOp a := Elem.op_mkOfMem (D := l1DiagSubalgebra) (l1DiagOp a) ⟨a, rfl⟩
+
 @[grind =] theorem norm_l1DiagElem (a : lp (fun _ : ℕ ↦ ℂ) 1) : ‖l1DiagElem a‖ = ‖a‖ := by
   rw [Elem.norm_eq_algebraNorm, l1DiagSubalgebra_algebraNorm]
   exact congrArg norm (l1DiagOp_injective
     (by rw [l1DiagOp_coord, Subtype.coe_mk, ← Elem.op_def, op_l1DiagElem]))
+
 private noncomputable def l1Trunc (a : L₁) (N : ℕ) : L₁ :=
   ⟨fun n ↦ if n < N then a n else 0,
     Memℓp.mono (g := fun n ↦ ‖a n‖) (lp.memℓp a).norm fun n ↦ by split_ifs <;> simp⟩
+
 private lemma l1DiagElem_sub (a b : L₁) : l1DiagElem a - l1DiagElem b = l1DiagElem (a - b) :=
   Elem.op_injective <| ContinuousLinearMap.ext fun x ↦ lp.ext <| funext fun n ↦ by
     simp [Elem.op_sub, op_l1DiagElem, l1DiagOp_apply, sub_mul]
+
 private lemma tendsto_l1DiagElem_trunc (a : L₁) :
     Tendsto (fun N ↦ l1DiagElem (l1Trunc a N)) atTop (𝓝 (l1DiagElem a)) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
@@ -674,6 +732,7 @@ private lemma tendsto_l1DiagElem_trunc (a : L₁) :
   simp_rw [h1]
   simpa [sub_self] using (tendsto_const_nhds (x := ∑' n : ℕ, ‖a n‖)).sub
     (l1_summable_norm a).hasSum.tendsto_sum_nat
+
 private lemma l1DiagOp_trunc_eq_sum (a : L₁) (N : ℕ) :
     l1DiagOp (l1Trunc a N) = ∑ k ∈ Finset.range N,
       (a k • (lp.evalCLM ℂ (fun _ : ℕ ↦ ℂ) 2 k)).smulRight (l2Basis k) := by
@@ -690,6 +749,7 @@ private lemma l1DiagOp_trunc_eq_sum (a : L₁) (N : ℕ) :
       have hne : n ≠ k := fun h ↦ hn (h ▸ Finset.mem_range.1 hk)
       simp [l2Basis, lp.single_apply, Pi.single_eq_of_ne hne]]
     simp [hn]
+
 private lemma l1Trunc_mem_finiteRankSet (a : L₁) (N : ℕ) :
     l1DiagElem (l1Trunc a N) ∈ l1DiagSubalgebra.finiteRankSet := by
   rw [mem_finiteRankSet_iff, op_l1DiagElem]; classical
@@ -701,6 +761,7 @@ private lemma l1Trunc_mem_finiteRankSet (a : L₁) (N : ℕ) :
       l1DiagOp_trunc_eq_sum, FunLike.coe_sum, Finset.sum_apply]
     exact Submodule.sum_mem W fun k hk ↦ Submodule.smul_mem W _ <|
       Submodule.subset_span <| Finset.mem_coe.2 (Finset.mem_image_of_mem _ hk)
+
 /-- The `ℓ¹`-diagonal embedded subalgebra is approximable. -/
 theorem isApproximable_l1DiagSubalgebra : l1DiagSubalgebra.IsApproximable := by
   rw [isApproximable_iff]; rintro A ε hε; obtain ⟨a, ha⟩ := A.op_mem
@@ -708,10 +769,12 @@ theorem isApproximable_l1DiagSubalgebra : l1DiagSubalgebra.IsApproximable := by
   obtain ⟨N, hN⟩ := Metric.tendsto_atTop.1 (tendsto_l1DiagElem_trunc a) ε hε
   refine ⟨l1DiagElem (l1Trunc a N), l1Trunc_mem_finiteRankSet a N, ?_⟩
   rw [hA, norm_sub_rev, ← dist_eq_norm]; exact hN N le_rfl
+
 private lemma finiteRankTrace_l1DiagOp_trunc (a : L₁) (N : ℕ) :
     finiteRankTrace (l1DiagOp (l1Trunc a N)) = ∑ k ∈ Finset.range N, a k := by
   rw [l1DiagOp_trunc_eq_sum, finiteRankTrace_sum_smulRight]
   exact Finset.sum_congr rfl fun k _ ↦ by change a k * (l2Basis k) k = a k; simp [l2Basis]
+
 private lemma finiteRankDet_l1DiagOp_trunc (a : L₁) (N : ℕ) :
     finiteRankDet (l1DiagOp (l1Trunc a N)) = ∏ k ∈ Finset.range N, (1 + a k) := by
   induction N with
@@ -751,6 +814,7 @@ private lemma finiteRankDet_l1DiagOp_trunc (a : L₁) (N : ℕ) :
     rw [hstep, finiteRankDet_mul_formula hTN_fin hR1_fin, ih, Finset.prod_range_succ,
       finiteRankDet_smulRight]
     congr 1; change 1 + a N * (l2Basis N) N = 1 + a N; simp [l2Basis]
+
 private lemma linearIndependent_single_in_range {a : L₁} {S : Set ℕ} (hS : ∀ n ∈ S, a n ≠ 0) :
     LinearIndependent ℂ (fun i : S ↦
       (⟨l2Basis i.1, ⟨(a i.1)⁻¹ • l2Basis i.1, lp.ext <| funext fun n ↦ by
@@ -770,6 +834,7 @@ private lemma linearIndependent_single_in_range {a : L₁} {S : Set ℕ} (hS : �
     have hne : i.1 ≠ j.1 := fun h ↦ hji (Subtype.ext h.symm)
     simp [l2Basis, lp.single_apply, Pi.single_eq_of_ne hne]
   · intro h; exact absurd hi h
+
 /-- The `ℓ¹`-diagonal embedded subalgebra has bounded finite-rank trace (with constant `1`). -/
 theorem hasBoundedFiniteRankTrace_l1DiagSubalgebra :
     l1DiagSubalgebra.HasBoundedFiniteRankTrace := by
@@ -796,6 +861,7 @@ theorem hasBoundedFiniteRankTrace_l1DiagSubalgebra :
     · simp [hn, show a n = 0 from by_contra fun h ↦ hn (hN n h)]
   rw [heq, finiteRankTrace_l1DiagOp_trunc, ← heq, l1_norm_eq_tsum]
   exact (norm_sum_le _ _).trans ((l1_summable_norm a).sum_le_tsum _ fun _ _ ↦ norm_nonneg _)
+
 /-- Exact trace formula: `l1DiagSubalgebra.trace (l1DiagElem a) = ∑' n, a n`. -/
 theorem trace_l1DiagElem (a : lp (fun _ : ℕ ↦ ℂ) 1) :
     l1DiagSubalgebra.trace (l1DiagElem a) = ∑' n : ℕ, a n :=
@@ -805,6 +871,7 @@ theorem trace_l1DiagElem (a : lp (fun _ : ℕ ↦ ℂ) 1) :
       (tendsto_l1DiagElem_trunc a)).congr fun N ↦ by
         rw [op_l1DiagElem]; exact finiteRankTrace_l1DiagOp_trunc a N)
     ((lp.memℓp a).summable_of_one).hasSum.tendsto_sum_nat
+
 /-- Sequential infinite-product limit for `l1DiagSubalgebra.det (l1DiagElem a)`. -/
 theorem tendsto_prod_l1DiagElem_det (a : lp (fun _ : ℕ ↦ ℂ) 1) :
     Tendsto (fun N ↦ ∏ k ∈ Finset.range N, (1 + a k)) atTop
@@ -813,20 +880,25 @@ theorem tendsto_prod_l1DiagElem_det (a : lp (fun _ : ℕ ↦ ℂ) 1) :
     hasBoundedFiniteRankTrace_l1DiagSubalgebra (l1Trunc_mem_finiteRankSet a)
     (tendsto_l1DiagElem_trunc a)).congr
     fun N ↦ by rw [op_l1DiagElem]; exact finiteRankDet_l1DiagOp_trunc a N
+
 /-- Infinite-rank invertible example sequence `a⁺_n = 2^{-(n+1)}` in `l1DiagSubalgebra`. -/
 noncomputable def l1DiagPosSeq : lp (fun _ : ℕ ↦ ℂ) 1 :=
   ⟨fun n ↦ ((1 / 2 : ℂ) ^ (n + 1)), (memℓp_gen_iff (by simp)).2 <| by
     simpa [norm_pow, pow_succ', one_div] using
       (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 2⁻¹) (by norm_num)).mul_left (2⁻¹ : ℝ)⟩
+
 /-- Infinite-rank invertible example operator `D_{a⁺}` in `l1DiagSubalgebra.Elem`. -/
 noncomputable def l1DiagPosElem : l1DiagSubalgebra.Elem := l1DiagElem l1DiagPosSeq
+
 /-- Infinite-rank non-invertible example sequence `a⁻_n = -2^{-n}` in `l1DiagSubalgebra`. -/
 noncomputable def l1DiagSingSeq : lp (fun _ : ℕ ↦ ℂ) 1 :=
   ⟨fun n ↦ -((1 / 2 : ℂ) ^ n), (memℓp_gen_iff (by simp)).2 <| by
     simpa [norm_pow] using
       summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)⟩
+
 /-- Infinite-rank singular example operator `D_{a⁻}` in `l1DiagSubalgebra.Elem`. -/
 noncomputable def l1DiagSingElem : l1DiagSubalgebra.Elem := l1DiagElem l1DiagSingSeq
+
 private lemma not_mem_finiteRankSet_of_forall_ne_zero {a : L₁} (ha : ∀ n : ℕ, a n ≠ 0) :
     l1DiagElem a ∉ l1DiagSubalgebra.finiteRankSet := fun hF ↦ by
   have hFr : (l1DiagOp a : H₂ →ₗ[ℂ] H₂).HasFiniteRange := by
@@ -835,6 +907,7 @@ private lemma not_mem_finiteRankSet_of_forall_ne_zero {a : L₁} (ha : ∀ n : �
     Module.Finite.iff_fg.2 hFr
   exact Set.infinite_univ (α := ℕ) <| Set.finite_coe_iff.1
     (linearIndependent_single_in_range (a := a) (S := Set.univ) fun n _ ↦ ha n).finite
+
 /-- Concrete infinite-rank invertible example on `lp (fun _ : ℕ ↦ ℂ) 2`. -/
 theorem l1DiagPosWitness :
     l1DiagPosElem ∉ l1DiagSubalgebra.finiteRankSet ∧
@@ -859,6 +932,7 @@ theorem l1DiagPosWitness :
   exact ⟨hinf, hdet_ne, (isUnit_one_add_iff_det_ne_zero_of_hasBoundedFiniteRankTrace
     isApproximable_l1DiagSubalgebra hasBoundedFiniteRankTrace_l1DiagSubalgebra l1DiagPosElem).2
     hdet_ne⟩
+
 /-- Concrete infinite-rank singular example on `lp (fun _ : ℕ ↦ ℂ) 2`. -/
 theorem l1DiagSingWitness :
     l1DiagSingElem ∉ l1DiagSubalgebra.finiteRankSet ∧

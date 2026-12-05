@@ -57,6 +57,7 @@ private def mkBilinL {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (C : ℝ)
     (hB : ∀ x y, |B x y| ≤ C * ‖x‖ * ‖y‖) : E →L[ℝ] F →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂ B C fun x y ↦ by rw [Real.norm_eq_abs]; exact hB x y
+
 private theorem mkBilinL_apply {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (C : ℝ)
     (hB : ∀ x y, |B x y| ≤ C * ‖x‖ * ‖y‖) (x : E) (y : F) :
@@ -78,6 +79,7 @@ private def mkTrilinL {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
           (mul_nonneg (mul_nonneg h.choose_spec.1.le (norm_nonneg x)) (norm_nonneg y)) fun z ↦ by
             change ‖T x y z‖ ≤ _; rw [Real.norm_eq_abs]
             simpa only [mul_assoc] using h.choose_spec.2 x y z
+
 private theorem mkTrilinL_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (T : E →ₗ[ℝ] E →ₗ[ℝ] E →ₗ[ℝ] ℝ)
     (h : ∃ M > 0, ∀ x y z, |T x y z| ≤ M * ‖x‖ * ‖y‖ * ‖z‖) (x y z : E) :
@@ -263,12 +265,16 @@ end Helpers
 variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 /-- High-priority local `NormedAddCommGroup` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) : NormedAddCommGroup (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `InnerProductSpace` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) : InnerProductSpace ℝ (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `NormedSpace` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) : NormedSpace ℝ (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `AddCommGroup` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) : AddCommGroup (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `Module` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) : Module ℝ (SobolevH10Vec Ω) := inferInstance
 
@@ -333,10 +339,12 @@ variable (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) (hd1 : 1 ≤ d
 def galerkinOseenPicardMap {ν : ℝ} (hν : 0 < ν) (f : Vh →ₗ[ℝ] ℝ) (uPrev : Vh) : Vh :=
   oseenPicardMap (isInnerProductForm_galerkinGradForm hb Vh) hν
     (galerkinTemamForm_self_eq_zero hb hd1 hd3 Vh) f uPrev
+
 theorem galerkinOseenPicardMap_def {ν : ℝ} (hν : 0 < ν) (f : Vh →ₗ[ℝ] ℝ) (uPrev : Vh) :
     galerkinOseenPicardMap hb hd1 hd3 Vh hν f uPrev =
       oseenPicardMap (isInnerProductForm_galerkinGradForm hb Vh) hν
         (galerkinTemamForm_self_eq_zero hb hd1 hd3 Vh) f uPrev := by rfl
+
 /-- `galerkinOseenPicardMap` satisfies the Galerkin Oseen--Picard step equation on `Vh`. -/
 theorem galerkinOseenPicardMap_spec {ν : ℝ} (hν : 0 < ν) (f : Vh →ₗ[ℝ] ℝ)
     (uPrev : Vh) :
@@ -367,6 +375,7 @@ theorem formNorm_galerkinOseenPicardMap_sub_le {ν M : ℝ} (hν : 0 < ν) (hM :
   rw [galerkinOseenPicardMap_def, galerkinOseenPicardMap_def]
   exact formNorm_oseenPicardMap_sub_le (isInnerProductForm_galerkinGradForm hb Vh) hν hM
     (galerkinTemamForm_self_eq_zero hb hd1 hd3 Vh) hbBound f u₁ u₂
+
 /-- Small-data existence and uniqueness of a Galerkin steady Navier--Stokes solution. -/
 theorem existsUnique_galerkinSteadyNS_of_kappa_lt_one {ν M : ℝ} (hν : 0 < ν) (hM : 0 ≤ M)
     (hbBound : ∀ x y z : Vh, |galerkinTemamForm hb hd1 hd3 Vh x y z| ≤
@@ -385,10 +394,12 @@ def solenoidalGradBilinL (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
     solenoidalH10Submodule Ω →L[ℝ] solenoidalH10Submodule Ω →L[ℝ] ℝ :=
   mkBilinL (galerkinGradForm (solenoidalH10Submodule Ω)) 1
     (abs_galerkinGradForm_le (solenoidalH10Submodule Ω))
+
 @[simp, grind =]
 theorem solenoidalGradBilinL_apply (u v : solenoidalH10Submodule Ω) :
     solenoidalGradBilinL Ω u v = galerkinGradForm (solenoidalH10Submodule Ω) u v := by
   exact mkBilinL_apply _ _ _ u v
+
 /-- Coercivity of `solenoidalGradBilinL Ω` on bounded open domains via Dirichlet Poincaré. -/
 theorem exists_coercive_solenoidalGradBilinL
     (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) :
@@ -409,22 +420,26 @@ private theorem exists_abs_solenoidalTemam_le :
   (exists_poincare_velocityH10 (Ω := Ω) hb).elim fun _ hCp_and ↦
     (exists_temamCoupledConst hb hd1 hd3 hCp_and.1 hCp_and.2).elim fun M hM_and ↦
       ⟨M, hM_and.1, abs_solenoidalTemam_le hb hd1 hd3 hM_and.1 hM_and.2.2⟩
+
 /-- Continuous Temam trilinear form on `solenoidalH10Submodule Ω`. -/
 def solenoidalTemamTrilinL :
     solenoidalH10Submodule Ω →L[ℝ] solenoidalH10Submodule Ω →L[ℝ]
       solenoidalH10Submodule Ω →L[ℝ] ℝ :=
   mkTrilinL (galerkinTemamForm hb hd1 hd3 (solenoidalH10Submodule Ω))
     (exists_abs_solenoidalTemam_le hb hd1 hd3)
+
 @[simp, grind =]
 theorem solenoidalTemamTrilinL_apply (u v w : solenoidalH10Submodule Ω) :
     solenoidalTemamTrilinL hb hd1 hd3 u v w =
       galerkinTemamForm hb hd1 hd3 (solenoidalH10Submodule Ω) u v w := by
   exact mkTrilinL_apply _ _ u v w
+
 @[grind =]
 theorem solenoidalTemamTrilinL_self_eq_zero (w v : solenoidalH10Submodule Ω) :
     solenoidalTemamTrilinL hb hd1 hd3 w v v = 0 :=
   (solenoidalTemamTrilinL_apply hb hd1 hd3 w v v).trans
     (galerkinTemamForm_self_eq_zero hb hd1 hd3 _ w v)
+
 private theorem existsUnique_solenoidalOseenPicardStep {ν : ℝ} (hν : 0 < ν)
     (f : StrongDual ℝ (solenoidalH10Submodule Ω)) (uPrev : solenoidalH10Submodule Ω) :
     ∃! uNext : solenoidalH10Submodule Ω,
@@ -436,11 +451,13 @@ private theorem existsUnique_solenoidalOseenPicardStep {ν : ℝ} (hν : 0 < ν)
       (A := solenoidalGradBilinL Ω) (bStar := solenoidalTemamTrilinL hb hd1 hd3)
       solenoidalGradBilinL_apply (solenoidalTemamTrilinL_apply hb hd1 hd3) hν hc_and.1 hc_and.2
       (solenoidalTemamTrilinL_self_eq_zero hb hd1 hd3) f uPrev
+
 /-- Continuous Hilbert-space Oseen--Picard solution operator on `solenoidalH10Submodule Ω`. -/
 def solenoidalOseenPicardMap {ν : ℝ} (hν : 0 < ν)
     (f : StrongDual ℝ (solenoidalH10Submodule Ω)) (uPrev : solenoidalH10Submodule Ω) :
     solenoidalH10Submodule Ω :=
   (existsUnique_solenoidalOseenPicardStep hb hd1 hd3 hν f uPrev).choose
+
 /-- `solenoidalOseenPicardMap` satisfies the continuous solenoidal Oseen--Picard equation. -/
 theorem solenoidalOseenPicardMap_spec {ν : ℝ} (hν : 0 < ν)
     (f : StrongDual ℝ (solenoidalH10Submodule Ω)) (uPrev : solenoidalH10Submodule Ω) :
@@ -448,6 +465,7 @@ theorem solenoidalOseenPicardMap_spec {ν : ℝ} (hν : 0 < ν)
       (galerkinTemamForm hb hd1 hd3 (solenoidalH10Submodule Ω)) ν f.toLinearMap uPrev
       (solenoidalOseenPicardMap hb hd1 hd3 hν f uPrev) :=
   (existsUnique_solenoidalOseenPicardStep hb hd1 hd3 hν f uPrev).choose_spec.1
+
 /-- Uniqueness characterization of `solenoidalOseenPicardMap`: any solution of the solenoidal
 Oseen--Picard step equation from `uPrev` equals `solenoidalOseenPicardMap ... uPrev`. -/
 theorem eq_solenoidalOseenPicardMap_of_isOseenPicardStep {ν : ℝ} (hν : 0 < ν)
@@ -459,6 +477,7 @@ theorem eq_solenoidalOseenPicardMap_of_isOseenPicardStep {ν : ℝ} (hν : 0 < �
     (isInnerProductForm_galerkinGradForm hb (solenoidalH10Submodule Ω)) hν
     (galerkinTemamForm_self_eq_zero hb hd1 hd3 _ uPrev) hstep
     (solenoidalOseenPicardMap_spec hb hd1 hd3 hν f uPrev)
+
 /-- Fixed points of `solenoidalOseenPicardMap` coincide with weak steady Navier--Stokes solutions
 on `solenoidalH10Submodule Ω`. -/
 theorem solenoidalOseenPicardMap_fixed_iff_isWeakSteadyNSSolution {ν : ℝ} (hν : 0 < ν)
@@ -472,6 +491,7 @@ theorem solenoidalOseenPicardMap_fixed_iff_isWeakSteadyNSSolution {ν : ℝ} (h�
     rwa [hfix] at hsp,
    fun hsol ↦ (eq_solenoidalOseenPicardMap_of_isOseenPicardStep hb hd1 hd3 hν f
     (isWeakSteadyNSSolution_iff_isOseenPicardStep_self.mp hsol)).symm⟩
+
 /-- Uniform energy stability `‖∇ g(u)‖ ≤ ν⁻¹ ‖f‖_{V'}` for `solenoidalOseenPicardMap`. -/
 theorem formNorm_solenoidalOseenPicardMap_le {ν : ℝ} (hν : 0 < ν)
     (f : StrongDual ℝ (solenoidalH10Submodule Ω)) (uPrev : solenoidalH10Submodule Ω) :
@@ -487,6 +507,7 @@ theorem formNorm_solenoidalOseenPicardMap_le {ν : ℝ} (hν : 0 < ν)
           (norm_nonneg f)).trans_eq (mul_assoc _ _ _).symm)⟩
       (galerkinTemamForm_self_eq_zero hb hd1 hd3 _ _ _)
       (solenoidalOseenPicardMap_spec hb hd1 hd3 hν f uPrev)
+
 /-- Global Lipschitz contraction of `solenoidalOseenPicardMap` with constant
 `κ = M ν⁻² ‖f‖_{V'}`. -/
 theorem formNorm_solenoidalOseenPicardMap_sub_le {ν M : ℝ} (hν : 0 < ν) (hM : 0 ≤ M)
@@ -506,6 +527,7 @@ theorem formNorm_solenoidalOseenPicardMap_sub_le {ν M : ℝ} (hν : 0 < ν) (hM
     (formNorm_solenoidalOseenPicardMap_le hb hd1 hd3 hν f u₂)
     (solenoidalOseenPicardMap_spec hb hd1 hd3 hν f u₁)
     (solenoidalOseenPicardMap_spec hb hd1 hd3 hν f u₂)
+
 /-- **Small-data existence and uniqueness of a weak steady Navier--Stokes solution** on the
 complete Hilbert space `solenoidalH10Submodule Ω`. -/
 theorem existsUnique_solenoidalSteadyNS_of_kappa_lt_one {ν M : ℝ} (hν : 0 < ν) (hM : 0 ≤ M)
@@ -538,8 +560,10 @@ def divPressureBilin (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
     SobolevH10Vec Ω →L[ℝ] l2ZeroMeanSubmodule Ω →L[ℝ] ℝ :=
   mkBilinL (-((innerₗ _).compl₁₂ (sobolevDivH10L (Ω := Ω)).toLinearMap
     (l2ZeroMeanSubmodule Ω).subtype)) ‖sobolevDivH10L (Ω := Ω)‖ abs_divPressure_le
+
 theorem divPressureBilin_def (v : SobolevH10Vec Ω) (q : l2ZeroMeanSubmodule Ω) :
     divPressureBilin Ω v q = -⟪sobolevDivH10L v, q.1⟫_ℝ := by exact mkBilinL_apply _ _ _ v q
+
 @[simp, grind =]
 theorem divPressureBilin_apply (v : SobolevH10Vec Ω) (q : l2ZeroMeanSubmodule Ω) :
     divPressureBilin Ω v q = -⟪sobolevDivH10L v, q.1⟫_ℝ := by exact mkBilinL_apply _ _ _ v q
@@ -549,8 +573,10 @@ variable (Xh : Submodule ℝ (SobolevH10Vec Ω)) (Qh : Submodule ℝ (l2ZeroMean
 /-- Discretely divergence-free subspace `{v ∈ Xh | ∀ q ∈ Qh, ⟪div v, q⟫_{L²} = 0}`. -/
 def discretelyDivFreeSubmodule : Submodule ℝ Xh :=
   (divPressureBilin Ω).discreteConstraintKer Xh Qh
+
 theorem discretelyDivFreeSubmodule_def :
     discretelyDivFreeSubmodule Xh Qh = (divPressureBilin Ω).discreteConstraintKer Xh Qh := by rfl
+
 @[simp, grind =]
 theorem mem_discretelyDivFreeSubmodule_iff (v : Xh) :
     v ∈ discretelyDivFreeSubmodule Xh Qh ↔
@@ -558,11 +584,13 @@ theorem mem_discretelyDivFreeSubmodule_iff (v : Xh) :
   rw [discretelyDivFreeSubmodule_def,
     ContinuousLinearMap.mem_discreteConstraintKer_iff (b := divPressureBilin Ω)]
   simp only [divPressureBilin_apply, neg_eq_zero]
+
 /-- Gradient-norm discrete Babuška--Brezzi (LBB) inf--sup condition on `(Xh, Qh)`. -/
 def IsGradBabuskaBrezziWith (β : ℝ) : Prop :=
   0 < β ∧ ∀ q : Qh, β * ‖q‖ ≤
     sSup {r : ℝ | ∃ v : Xh, formNorm (velocityGradForm Ω) v.1 ≤ 1 ∧
       r = |⟪sobolevDivH10L v.1, q.1.1⟫_ℝ|}
+
 theorem isGradBabuskaBrezziWith_iff (β : ℝ) :
     IsGradBabuskaBrezziWith Xh Qh β ↔ 0 < β ∧ ∀ q : Qh, β * ‖q‖ ≤
       sSup {r : ℝ | ∃ v : Xh, formNorm (velocityGradForm Ω) v.1 ≤ 1 ∧

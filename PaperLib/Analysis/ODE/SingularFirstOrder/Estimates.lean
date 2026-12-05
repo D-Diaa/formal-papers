@@ -1291,10 +1291,13 @@ section Witnesses
 
 private lemma poly_hh : ContinuousOn (fun φ : ℝ ↦ 2 * φ) (Icc 0 1) :=
   (by continuity : Continuous fun φ : ℝ ↦ 2 * φ).continuousOn
+
 private lemma poly_hq : ContinuousOn (fun φ : ℝ ↦ φ * (1 - φ)) (Icc 0 1) :=
   (by continuity : Continuous fun φ : ℝ ↦ φ * (1 - φ)).continuousOn
+
 private lemma poly_hq_pos : ∀ φ ∈ Ioo (0 : ℝ) 1, 0 < φ * (1 - φ) :=
   fun _ hφ ↦ mul_pos hφ.1 (sub_pos.mpr hφ.2)
+
 private lemma hasDerivWithinAt_poly_q :
     HasDerivWithinAt (fun φ : ℝ ↦ φ * (1 - φ)) 1 (Ici 0) 0 :=
   (((hasDerivAt_id' (0 : ℝ)).mul ((hasDerivAt_const (0 : ℝ) (1 : ℝ)).sub
@@ -1302,10 +1305,13 @@ private lemma hasDerivWithinAt_poly_q :
 
 private lemma cubic_hh : ContinuousOn (fun φ : ℝ ↦ 3 * φ ^ 2 - 3 * φ) (Icc 0 1) :=
   (by continuity : Continuous fun φ : ℝ ↦ 3 * φ ^ 2 - 3 * φ).continuousOn
+
 private lemma cubic_hq : ContinuousOn (fun φ : ℝ ↦ φ ^ 3 * (1 - φ)) (Icc 0 1) :=
   (by continuity : Continuous fun φ : ℝ ↦ φ ^ 3 * (1 - φ)).continuousOn
+
 private lemma cubic_hq_pos : ∀ φ ∈ Ioo (0 : ℝ) 1, 0 < φ ^ 3 * (1 - φ) :=
   fun _ hφ ↦ mul_pos (pow_pos hφ.1 3) (sub_pos.mpr hφ.2)
+
 private lemma hasDerivWithinAt_cubic_q :
     HasDerivWithinAt (fun φ : ℝ ↦ φ ^ 3 * (1 - φ)) 0 (Ici 0) 0 :=
   ((((hasDerivAt_id' (0 : ℝ)).pow 3).mul ((hasDerivAt_const (0 : ℝ) (1 : ℝ)).sub

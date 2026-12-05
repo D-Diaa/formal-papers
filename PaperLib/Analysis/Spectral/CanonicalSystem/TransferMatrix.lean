@@ -656,8 +656,10 @@ noncomputable def linearSingularFactor (L : ℝ) (P : Matrix (Fin 2) (Fin 2) ℝ
 
 theorem singularFactor_def (p : Polynomial ℝ) (P : Matrix (Fin 2) (Fin 2) ℝ) (z : ℂ) :
     singularFactor p P z = 1 + (Polynomial.aeval z p) • (symplecticJ * liftRealMatrix P) := by rfl
+
 theorem linearSingularFactor_def (L : ℝ) (P : Matrix (Fin 2) (Fin 2) ℝ) (z : ℂ) :
     linearSingularFactor L P z = 1 + ((L : ℂ) * z) • (symplecticJ * liftRealMatrix P) := by rfl
+
 /-- A linear singular factor equals `singularFactor (C L * X) P`. -/
 theorem linearSingularFactor_eq_singularFactor (L : ℝ) (P : Matrix (Fin 2) (Fin 2) ℝ) (z : ℂ) :
     linearSingularFactor L P z = singularFactor (Polynomial.C L * Polynomial.X) P z := by

@@ -44,21 +44,29 @@ variable {R : Type*}
 
 /-- Combine a spatial 3-vector `a : Fin 3 → R` and temporal scalar `t : R` into $R^4$. -/
 def spaceTimeVec (a : Fin 3 → R) (t : R) : Fin 4 → R := Fin.snoc a t
+
 /-- Definitional unfolding of `Matrix.spaceTimeVec`. -/
 theorem spaceTimeVec_def (a : Fin 3 → R) (t : R) : spaceTimeVec a t = Fin.snoc a t := rfl
+
 @[simp, grind =] theorem init_spaceTimeVec (a : Fin 3 → R) (t : R) :
     Fin.init (spaceTimeVec a t) = a := Fin.init_snoc (α := fun _ ↦ R) t a
+
 @[simp, grind =] theorem spaceTimeVec_three (a : Fin 3 → R) (t : R) : spaceTimeVec a t 3 = t :=
   Fin.snoc_last (α := fun _ ↦ R) t a
+
 @[simp, grind =] theorem spaceTimeVec_castSucc (a : Fin 3 → R) (t : R) (i : Fin 3) :
     spaceTimeVec a t i.castSucc = a i := Fin.snoc_castSucc (α := fun _ ↦ R) t a i
+
 private lemma spaceTime_coords (a : Fin 3 → R) (t : R) :
     spaceTimeVec a t 0 = a 0 ∧ spaceTimeVec a t 1 = a 1 ∧ spaceTimeVec a t 2 = a 2 :=
   ⟨spaceTimeVec_castSucc a t 0, spaceTimeVec_castSucc a t 1, spaceTimeVec_castSucc a t 2⟩
+
 private lemma update3_zero (u v w x : Fin 4 → R) : Function.update ![u, v, w] 0 x = ![x, v, w] := by
   ext k; fin_cases k <;> rfl
+
 private lemma update3_one (u v w x : Fin 4 → R) : Function.update ![u, v, w] 1 x = ![u, x, w] := by
   ext k; fin_cases k <;> rfl
+
 private lemma update3_two (u v w x : Fin 4 → R) : Function.update ![u, v, w] 2 x = ![u, v, x] := by
   ext k; fin_cases k <;> rfl
 end SpaceTimeVec
@@ -68,15 +76,21 @@ variable {R : Type*} [Zero R]
 
 /-- Embed a spatial 3-vector `a : Fin 3 → R` into space-time $R^4$ with zero temporal component. -/
 def embedSpatial (a : Fin 3 → R) : Fin 4 → R := Fin.snoc a 0
+
 /-- Definitional unfolding of `Matrix.embedSpatial`. -/
 theorem embedSpatial_def (a : Fin 3 → R) : embedSpatial a = Fin.snoc a 0 := rfl
+
 theorem embedSpatial_eq_spaceTimeVec (a : Fin 3 → R) : embedSpatial a = spaceTimeVec a 0 := rfl
+
 @[simp, grind =] theorem init_embedSpatial (a : Fin 3 → R) : Fin.init (embedSpatial a) = a :=
   Fin.init_snoc (α := fun _ ↦ R) 0 a
+
 @[simp, grind =] theorem embedSpatial_three (a : Fin 3 → R) : embedSpatial a 3 = 0 :=
   Fin.snoc_last (α := fun _ ↦ R) 0 a
+
 @[simp, grind =] theorem embedSpatial_castSucc (a : Fin 3 → R) (i : Fin 3) :
     embedSpatial a i.castSucc = a i := Fin.snoc_castSucc (α := fun _ ↦ R) 0 a i
+
 private lemma embedSpatial_coords (a : Fin 3 → R) :
     embedSpatial a 0 = a 0 ∧ embedSpatial a 1 = a 1 ∧ embedSpatial a 2 = a 2 :=
   ⟨embedSpatial_castSucc a 0, embedSpatial_castSucc a 1, embedSpatial_castSucc a 2⟩
@@ -114,20 +128,25 @@ private lemma det_vec4_first_row (x u v w : Fin 4 → R) :
 determinant with top row equal to the $i$-th standard basis vector. -/
 def tripleCross (u v w : Fin 4 → R) : Fin 4 → R :=
   fun i ↦ Matrix.det ![Pi.single i (1 : R), u, v, w]
+
 /-- Definitional unfolding of `Matrix.tripleCross`. -/
 theorem tripleCross_def (u v w : Fin 4 → R) :
     tripleCross u v w = fun i ↦ Matrix.det ![Pi.single i (1 : R), u, v, w] := rfl
+
 @[simp, grind =] theorem tripleCross_apply (u v w : Fin 4 → R) (i : Fin 4) :
     tripleCross u v w i = Matrix.det ![Pi.single i (1 : R), u, v, w] := rfl
 
 /-- Bundled alternating trilinear map $(R^4)^3 \to R^4$ representing `Matrix.tripleCross`. -/
 def tripleCrossAlternating : AlternatingMap R (Fin 4 → R) (Fin 4 → R) (Fin 3) :=
   AlternatingMap.pi fun i ↦ Matrix.detRowAlternating.curryLeft (Pi.single i (1 : R))
+
 /-- Definitional unfolding of `Matrix.tripleCrossAlternating`. -/
 theorem tripleCrossAlternating_def : (tripleCrossAlternating (R := R)) =
     AlternatingMap.pi fun i ↦ Matrix.detRowAlternating.curryLeft (Pi.single i (1 : R)) := rfl
+
 @[simp, grind =] theorem tripleCrossAlternating_apply (m : Fin 3 → Fin 4 → R) (i : Fin 4) :
     tripleCrossAlternating m i = Matrix.det (Matrix.vecCons (Pi.single i (1 : R)) m) := rfl
+
 /-- Applying `Matrix.tripleCrossAlternating` to `![u, v, w]` yields `Matrix.tripleCross u v w`. -/
 @[simp, grind =] theorem tripleCrossAlternating_vec3 (u v w : Fin 4 → R) :
     tripleCrossAlternating ![u, v, w] = tripleCross u v w := rfl
@@ -136,14 +155,17 @@ theorem tripleCrossAlternating_def : (tripleCrossAlternating (R := R)) =
 theorem tripleCross_zero (u v w : Fin 4 → R) :
     tripleCross u v w 0 = Matrix.det ![![u 1, u 2, u 3], ![v 1, v 2, v 3], ![w 1, w 2, w 3]] := by
   rw [tripleCross_apply, det_vec4_first_row]; simp
+
 /-- Explicit signed minor formula for coordinate $1$ of `Matrix.tripleCross`. -/
 theorem tripleCross_one (u v w : Fin 4 → R) :
     tripleCross u v w 1 = -Matrix.det ![![u 0, u 2, u 3], ![v 0, v 2, v 3], ![w 0, w 2, w 3]] := by
   rw [tripleCross_apply, det_vec4_first_row]; simp
+
 /-- Explicit minor formula for coordinate $2$ of `Matrix.tripleCross`. -/
 theorem tripleCross_two (u v w : Fin 4 → R) :
     tripleCross u v w 2 = Matrix.det ![![u 0, u 1, u 3], ![v 0, v 1, v 3], ![w 0, w 1, w 3]] := by
   rw [tripleCross_apply, det_vec4_first_row]; simp
+
 /-- Explicit signed minor formula for coordinate $3$ of `Matrix.tripleCross`. -/
 theorem tripleCross_three (u v w : Fin 4 → R) :
     tripleCross u v w 3 = -Matrix.det ![![u 0, u 1, u 2], ![v 0, v 1, v 2], ![w 0, w 1, w 2]] := by
@@ -154,6 +176,7 @@ theorem dotProduct_tripleCross (x u v w : Fin 4 → R) :
     x ⬝ᵥ tripleCross u v w = Matrix.det ![x, u, v, w] := by
   rw [dotProduct, Fin.sum_univ_four, tripleCross_zero, tripleCross_one, tripleCross_two,
     tripleCross_three, det_vec4_first_row]; ring
+
 /-- Symmetric dot-product identity `tripleCross u v w ⬝ᵥ x = Matrix.det ![x, u, v, w]`. -/
 theorem tripleCross_dotProduct (u v w x : Fin 4 → R) :
     tripleCross u v w ⬝ᵥ x = Matrix.det ![x, u, v, w] := by
@@ -164,20 +187,25 @@ theorem tripleCross_dotProduct (u v w x : Fin 4 → R) :
     u ⬝ᵥ tripleCross u v w = 0 := by
   rw [dotProduct_tripleCross]
   exact Matrix.det_zero_of_row_eq (M := Matrix.of ![u, u, v, w]) (i := 0) (j := 1) (by decide) rfl
+
 /-- Orthogonality of `tripleCross u v w` to its second argument `v`. -/
 @[simp] theorem dotProduct_tripleCross_self_second (u v w : Fin 4 → R) :
     v ⬝ᵥ tripleCross u v w = 0 := by
   rw [dotProduct_tripleCross]
   exact Matrix.det_zero_of_row_eq (M := Matrix.of ![v, u, v, w]) (i := 0) (j := 2) (by decide) rfl
+
 /-- Orthogonality of `tripleCross u v w` to its third argument `w`. -/
 @[simp] theorem dotProduct_tripleCross_self_third (u v w : Fin 4 → R) :
     w ⬝ᵥ tripleCross u v w = 0 := by
   rw [dotProduct_tripleCross]
   exact Matrix.det_zero_of_row_eq (M := Matrix.of ![w, u, v, w]) (i := 0) (j := 3) (by decide) rfl
+
 @[simp] theorem tripleCross_dotProduct_self_first (u v w : Fin 4 → R) :
     tripleCross u v w ⬝ᵥ u = 0 := by rw [dotProduct_comm, dotProduct_tripleCross_self_first]
+
 @[simp] theorem tripleCross_dotProduct_self_second (u v w : Fin 4 → R) :
     tripleCross u v w ⬝ᵥ v = 0 := by rw [dotProduct_comm, dotProduct_tripleCross_self_second]
+
 @[simp] theorem tripleCross_dotProduct_self_third (u v w : Fin 4 → R) :
     tripleCross u v w ⬝ᵥ w = 0 := by rw [dotProduct_comm, dotProduct_tripleCross_self_third]
 
@@ -186,50 +214,64 @@ theorem tripleCross_add_left (u₁ u₂ v w : Fin 4 → R) :
     tripleCross (u₁ + u₂) v w = tripleCross u₁ v w + tripleCross u₂ v w := by
   simpa only [update3_zero, tripleCrossAlternating_vec3] using
     (tripleCrossAlternating (R := R)).map_update_add ![u₁, v, w] 0 u₁ u₂
+
 /-- Additivity of `tripleCross` in the second slot. -/
 theorem tripleCross_add_mid (u v₁ v₂ w : Fin 4 → R) :
     tripleCross u (v₁ + v₂) w = tripleCross u v₁ w + tripleCross u v₂ w := by
   simpa only [update3_one, tripleCrossAlternating_vec3] using
     (tripleCrossAlternating (R := R)).map_update_add ![u, v₁, w] 1 v₁ v₂
+
 /-- Additivity of `tripleCross` in the third slot. -/
 theorem tripleCross_add_right (u v w₁ w₂ : Fin 4 → R) :
     tripleCross u v (w₁ + w₂) = tripleCross u v w₁ + tripleCross u v w₂ := by
   simpa only [update3_two, tripleCrossAlternating_vec3] using
     (tripleCrossAlternating (R := R)).map_update_add ![u, v, w₁] 2 w₁ w₂
+
 /-- Scalar linearity of `tripleCross` in the first slot. -/
 theorem tripleCross_smul_left (c : R) (u v w : Fin 4 → R) :
     tripleCross (c • u) v w = c • tripleCross u v w := by
   simpa only [update3_zero, tripleCrossAlternating_vec3] using
     (tripleCrossAlternating (R := R)).map_update_smul ![u, v, w] 0 c u
+
 /-- Scalar linearity of `tripleCross` in the second slot. -/
 theorem tripleCross_smul_mid (c : R) (u v w : Fin 4 → R) :
     tripleCross u (c • v) w = c • tripleCross u v w := by
   simpa only [update3_one, tripleCrossAlternating_vec3] using
     (tripleCrossAlternating (R := R)).map_update_smul ![u, v, w] 1 c v
+
 /-- Scalar linearity of `tripleCross` in the third slot. -/
 theorem tripleCross_smul_right (c : R) (u v w : Fin 4 → R) :
     tripleCross u v (c • w) = c • tripleCross u v w := by
   simpa only [update3_two, tripleCrossAlternating_vec3] using
     (tripleCrossAlternating (R := R)).map_update_smul ![u, v, w] 2 c w
+
 @[simp] theorem tripleCross_zero_left (v w : Fin 4 → R) : tripleCross 0 v w = 0 := by
   simpa using tripleCross_smul_left (0 : R) 0 v w
+
 @[simp] theorem tripleCross_zero_mid (u w : Fin 4 → R) : tripleCross u 0 w = 0 := by
   simpa using tripleCross_smul_mid (0 : R) u 0 w
+
 @[simp] theorem tripleCross_zero_right (u v : Fin 4 → R) : tripleCross u v 0 = 0 := by
   simpa using tripleCross_smul_right (0 : R) u v 0
+
 @[simp] theorem tripleCross_neg_left (u v w : Fin 4 → R) :
     tripleCross (-u) v w = -tripleCross u v w := by simpa using tripleCross_smul_left (-1 : R) u v w
+
 @[simp] theorem tripleCross_neg_mid (u v w : Fin 4 → R) :
     tripleCross u (-v) w = -tripleCross u v w := by simpa using tripleCross_smul_mid (-1 : R) u v w
+
 @[simp] theorem tripleCross_neg_right (u v w : Fin 4 → R) :
     tripleCross u v (-w) = -tripleCross u v w := by
   simpa using tripleCross_smul_right (-1 : R) u v w
+
 theorem tripleCross_sub_left (u₁ u₂ v w : Fin 4 → R) :
     tripleCross (u₁ - u₂) v w = tripleCross u₁ v w - tripleCross u₂ v w := by
   rw [sub_eq_add_neg, tripleCross_add_left, tripleCross_neg_left, sub_eq_add_neg]
+
 theorem tripleCross_sub_mid (u v₁ v₂ w : Fin 4 → R) :
     tripleCross u (v₁ - v₂) w = tripleCross u v₁ w - tripleCross u v₂ w := by
   rw [sub_eq_add_neg, tripleCross_add_mid, tripleCross_neg_mid, sub_eq_add_neg]
+
 theorem tripleCross_sub_right (u v w₁ w₂ : Fin 4 → R) :
     tripleCross u v (w₁ - w₂) = tripleCross u v w₁ - tripleCross u v w₂ := by
   rw [sub_eq_add_neg, tripleCross_add_right, tripleCross_neg_right, sub_eq_add_neg]
@@ -239,22 +281,27 @@ theorem tripleCross_swap_left (u v w : Fin 4 → R) : tripleCross v u w = -tripl
   have hvec : ![u, v, w] ∘ Equiv.swap (0 : Fin 3) 1 = ![v, u, w] := by ext k; fin_cases k <;> rfl
   simpa only [hvec, tripleCrossAlternating_vec3] using
     (tripleCrossAlternating (R := R)).map_swap ![u, v, w] (i := 0) (j := 1) (by decide)
+
 /-- Antisymmetry of `tripleCross` under swapping the last two arguments. -/
 theorem tripleCross_swap_right (u v w : Fin 4 → R) : tripleCross u w v = -tripleCross u v w := by
   have hvec : ![u, v, w] ∘ Equiv.swap (1 : Fin 3) 2 = ![u, w, v] := by ext k; fin_cases k <;> rfl
   simpa only [hvec, tripleCrossAlternating_vec3] using
     (tripleCrossAlternating (R := R)).map_swap ![u, v, w] (i := 1) (j := 2) (by decide)
+
 /-- Antisymmetry of `tripleCross` under swapping the outer arguments. -/
 theorem tripleCross_swap_outer (u v w : Fin 4 → R) : tripleCross w v u = -tripleCross u v w := by
   have hvec : ![u, v, w] ∘ Equiv.swap (0 : Fin 3) 2 = ![w, v, u] := by ext k; fin_cases k <;> rfl
   simpa only [hvec, tripleCrossAlternating_vec3] using
     (tripleCrossAlternating (R := R)).map_swap ![u, v, w] (i := 0) (j := 2) (by decide)
+
 /-- Vanishing of `tripleCross` when its first two arguments coincide. -/
 @[simp] theorem tripleCross_self_left (u w : Fin 4 → R) : tripleCross u u w = 0 :=
   (tripleCrossAlternating (R := R)).map_eq_zero_of_eq ![u, u, w] (i := 0) (j := 1) rfl (by decide)
+
 /-- Vanishing of `tripleCross` when its last two arguments coincide. -/
 @[simp] theorem tripleCross_self_right (u v : Fin 4 → R) : tripleCross u v v = 0 :=
   (tripleCrossAlternating (R := R)).map_eq_zero_of_eq ![u, v, v] (i := 1) (j := 2) rfl (by decide)
+
 /-- Vanishing of `tripleCross` when its outer arguments coincide. -/
 @[simp] theorem tripleCross_self_outer (u v : Fin 4 → R) : tripleCross u v u = 0 :=
   (tripleCrossAlternating (R := R)).map_eq_zero_of_eq ![u, v, u] (i := 0) (j := 2) rfl (by decide)
@@ -275,14 +322,17 @@ private lemma tripleCross_eq_of_coords (u v w y : Fin 4 → R)
 @[simp] theorem tripleCross_basis_one_two_three :
     tripleCross (Pi.single 1 (1 : R)) (Pi.single 2 (1 : R)) (Pi.single 3 (1 : R)) =
       Pi.single 0 (1 : R) := by apply tripleCross_eq_of_coords <;> simp [det3_of_fn]
+
 /-- Standard basis identity $e_0 \times e_2 \times e_3 = -e_1$ in $R^4$. -/
 @[simp] theorem tripleCross_basis_zero_two_three :
     tripleCross (Pi.single 0 (1 : R)) (Pi.single 2 (1 : R)) (Pi.single 3 (1 : R)) =
       -Pi.single 1 (1 : R) := by apply tripleCross_eq_of_coords <;> simp [det3_of_fn]
+
 /-- Standard basis identity $e_0 \times e_1 \times e_3 = e_2$ in $R^4$. -/
 @[simp] theorem tripleCross_basis_zero_one_three :
     tripleCross (Pi.single 0 (1 : R)) (Pi.single 1 (1 : R)) (Pi.single 3 (1 : R)) =
       Pi.single 2 (1 : R) := by apply tripleCross_eq_of_coords <;> simp [det3_of_fn]
+
 /-- Standard basis identity $e_0 \times e_1 \times e_2 = -e_3$ in $R^4$. -/
 @[simp] theorem tripleCross_basis_zero_one_two :
     tripleCross (Pi.single 0 (1 : R)) (Pi.single 1 (1 : R)) (Pi.single 2 (1 : R)) =
@@ -291,11 +341,14 @@ private lemma tripleCross_eq_of_coords (u v w y : Fin 4 → R)
 /-- The $3 \times 3$ Gram matrix of three 4-vectors `u, v, w : Fin 4 → R`. -/
 def gramMatrix3 (u v w : Fin 4 → R) : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of fun i j ↦ ![u, v, w] i ⬝ᵥ ![u, v, w] j
+
 /-- Definitional unfolding of `Matrix.gramMatrix3`. -/
 theorem gramMatrix3_def (u v w : Fin 4 → R) :
     gramMatrix3 u v w = Matrix.of fun i j ↦ ![u, v, w] i ⬝ᵥ ![u, v, w] j := rfl
+
 @[simp, grind =] theorem gramMatrix3_apply (u v w : Fin 4 → R) (i j : Fin 3) :
     gramMatrix3 u v w i j = ![u, v, w] i ⬝ᵥ ![u, v, w] j := rfl
+
 theorem gramMatrix3_eq_mul_transpose (u v w : Fin 4 → R) :
     gramMatrix3 u v w = Matrix.of ![u, v, w] * (Matrix.of ![u, v, w])ᵀ := by
   ext i j; simp [Matrix.mul_apply, dotProduct]
@@ -353,6 +406,7 @@ variable {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
 theorem det_gramMatrix3_nonneg (u v w : Fin 4 → R) : 0 ≤ (gramMatrix3 u v w).det := by
   rw [← tripleCross_dotProduct_self, dotProduct]
   exact Finset.sum_nonneg fun i _ ↦ mul_self_nonneg _
+
 /-- Over a strictly ordered commutative ring, `tripleCross u v w = 0` iff
 `(gramMatrix3 u v w).det = 0`. -/
 theorem tripleCross_eq_zero_iff_det_gramMatrix3_eq_zero {u v w : Fin 4 → R} :
@@ -365,12 +419,14 @@ theorem tripleCross_eq_zero_iff_det_gramMatrix3_eq_zero {u v w : Fin 4 → R} :
   ext i; fin_cases i <;>
   · simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Pi.zero_apply]
     exact mul_self_eq_zero.mp (by linarith)
+
 /-- Over a strictly ordered commutative ring, `tripleCross u v w ≠ 0` iff `![u, v, w]` is linearly
 independent over `R`. -/
 theorem tripleCross_ne_zero_iff_linearIndependent {u v w : Fin 4 → R} :
     tripleCross u v w ≠ 0 ↔ LinearIndependent R ![u, v, w] := by
   rw [ne_eq, tripleCross_eq_zero_iff_det_gramMatrix3_eq_zero, gramMatrix3_eq_mul_transpose]
   exact Matrix.det_mul_transpose_ne_zero_iff (A := Matrix.of ![u, v, w])
+
 /-- Over a strictly ordered commutative ring, `tripleCross u v w = 0` iff `![u, v, w]` is linearly
 dependent over `R`. -/
 theorem tripleCross_eq_zero_iff_not_linearIndependent {u v w : Fin 4 → R} :
@@ -398,19 +454,27 @@ def prismBasis (k : Fin 6) (ζ₁ ζ₂ τ : ℝ) : ℝ :=
   match k with
   | 0 => (1 - ζ₁ - ζ₂) * (1 - τ) | 1 => ζ₁ * (1 - τ) | 2 => ζ₂ * (1 - τ)
   | 3 => (1 - ζ₁ - ζ₂) * τ | 4 => ζ₁ * τ | 5 => ζ₂ * τ
+
 /-- Definitional unfolding of `EuclideanGeometry.prismBasis`. -/
 theorem prismBasis_def (k : Fin 6) (ζ₁ ζ₂ τ : ℝ) :
     prismBasis k ζ₁ ζ₂ τ = match k with
       | 0 => (1 - ζ₁ - ζ₂) * (1 - τ) | 1 => ζ₁ * (1 - τ) | 2 => ζ₂ * (1 - τ)
       | 3 => (1 - ζ₁ - ζ₂) * τ | 4 => ζ₁ * τ | 5 => ζ₂ * τ := rfl
+
 @[simp, grind =] theorem prismBasis_zero (ζ₁ ζ₂ τ : ℝ) :
     prismBasis 0 ζ₁ ζ₂ τ = (1 - ζ₁ - ζ₂) * (1 - τ) := rfl
+
 @[simp, grind =] theorem prismBasis_one (ζ₁ ζ₂ τ : ℝ) : prismBasis 1 ζ₁ ζ₂ τ = ζ₁ * (1 - τ) := rfl
+
 @[simp, grind =] theorem prismBasis_two (ζ₁ ζ₂ τ : ℝ) : prismBasis 2 ζ₁ ζ₂ τ = ζ₂ * (1 - τ) := rfl
+
 @[simp, grind =] theorem prismBasis_three (ζ₁ ζ₂ τ : ℝ) :
     prismBasis 3 ζ₁ ζ₂ τ = (1 - ζ₁ - ζ₂) * τ := rfl
+
 @[simp, grind =] theorem prismBasis_four (ζ₁ ζ₂ τ : ℝ) : prismBasis 4 ζ₁ ζ₂ τ = ζ₁ * τ := rfl
+
 @[simp, grind =] theorem prismBasis_five (ζ₁ ζ₂ τ : ℝ) : prismBasis 5 ζ₁ ζ₂ τ = ζ₂ * τ := rfl
+
 /-- Partition of unity for the six bilinear triangular-prism basis functions. -/
 @[simp] theorem sum_prismBasis (ζ₁ ζ₂ τ : ℝ) : ∑ k : Fin 6, prismBasis k ζ₁ ζ₂ τ = 1 := by
   rw [Fin.sum_univ_six]; simp only [prismBasis]; ring
@@ -420,14 +484,17 @@ def prismRefVertex (k : Fin 6) : ℝ × ℝ × ℝ :=
   match k with
   | 0 => (0, 0, 0) | 1 => (1, 0, 0) | 2 => (0, 1, 0)
   | 3 => (0, 0, 1) | 4 => (1, 0, 1) | 5 => (0, 1, 1)
+
 /-- Definitional unfolding of `EuclideanGeometry.prismRefVertex`. -/
 theorem prismRefVertex_def (k : Fin 6) : prismRefVertex k = match k with
     | 0 => (0, 0, 0) | 1 => (1, 0, 0) | 2 => (0, 1, 0)
     | 3 => (0, 0, 1) | 4 => (1, 0, 1) | 5 => (0, 1, 1) := rfl
+
 /-- Kronecker-delta interpolation property of `prismBasis` at the six reference-prism vertices. -/
 @[simp] theorem prismBasis_prismRefVertex (k j : Fin 6) :
     prismBasis k (prismRefVertex j).1 (prismRefVertex j).2.1 (prismRefVertex j).2.2 =
       if k = j then 1 else 0 := by fin_cases k <;> fin_cases j <;> norm_num [prismRefVertex]
+
 /-- Nonnegativity of `prismBasis` on the reference triangular prism. -/
 theorem prismBasis_nonneg (k : Fin 6) {ζ₁ ζ₂ τ : ℝ}
     (hζ₁ : 0 ≤ ζ₁) (hζ₂ : 0 ≤ ζ₂) (hζ : ζ₁ + ζ₂ ≤ 1) (hτ₀ : 0 ≤ τ) (hτ₁ : τ ≤ 1) :
@@ -435,6 +502,7 @@ theorem prismBasis_nonneg (k : Fin 6) {ζ₁ ζ₂ τ : ℝ}
   have h1ζ : 0 ≤ 1 - ζ₁ - ζ₂ := by linarith
   have h1τ : 0 ≤ 1 - τ := by linarith
   fin_cases k <;> dsimp [prismBasis] <;> exact mul_nonneg (by assumption) (by assumption)
+
 /-- Upper bound `prismBasis k ζ₁ ζ₂ τ ≤ 1` on the reference triangular prism. -/
 theorem prismBasis_le_one (k : Fin 6) {ζ₁ ζ₂ τ : ℝ}
     (hζ₁ : 0 ≤ ζ₁) (hζ₂ : 0 ≤ ζ₂) (hζ : ζ₁ + ζ₂ ≤ 1) (hτ₀ : 0 ≤ τ) (hτ₁ : τ ≤ 1) :
@@ -450,17 +518,22 @@ section PrismSurface
 /-- Linearly interpolated first edge vector $(1 - \tau)(A_1 - A_0) + \tau(B_1 - B_0)$. -/
 def prismEdge1 (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) : Fin 3 → ℝ :=
   (1 - τ) • (A 1 - A 0) + τ • (B 1 - B 0)
+
 /-- Definitional unfolding of `EuclideanGeometry.prismEdge1`. -/
 theorem prismEdge1_def (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) :
     prismEdge1 A B τ = (1 - τ) • (A 1 - A 0) + τ • (B 1 - B 0) := rfl
+
 @[simp, grind =] theorem prismEdge1_apply (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) (i : Fin 3) :
     prismEdge1 A B τ i = (1 - τ) * (A 1 i - A 0 i) + τ * (B 1 i - B 0 i) := rfl
+
 /-- Linearly interpolated second edge vector $(1 - \tau)(A_2 - A_0) + \tau(B_2 - B_0)$. -/
 def prismEdge2 (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) : Fin 3 → ℝ :=
   (1 - τ) • (A 2 - A 0) + τ • (B 2 - B 0)
+
 /-- Definitional unfolding of `EuclideanGeometry.prismEdge2`. -/
 theorem prismEdge2_def (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) :
     prismEdge2 A B τ = (1 - τ) • (A 2 - A 0) + τ • (B 2 - B 0) := rfl
+
 @[simp, grind =] theorem prismEdge2_apply (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) (i : Fin 3) :
     prismEdge2 A B τ i = (1 - τ) * (A 2 i - A 0 i) + τ * (B 2 i - B 0 i) := rfl
 
@@ -471,35 +544,43 @@ def prismMap (A B : Fin 3 → Fin 3 → ℝ) (t₀ dt ζ₁ ζ₂ τ : ℝ) : Fi
     (prismBasis 0 ζ₁ ζ₂ τ • A 0 + prismBasis 1 ζ₁ ζ₂ τ • A 1 + prismBasis 2 ζ₁ ζ₂ τ • A 2
       + prismBasis 3 ζ₁ ζ₂ τ • B 0 + prismBasis 4 ζ₁ ζ₂ τ • B 1 + prismBasis 5 ζ₁ ζ₂ τ • B 2)
     (t₀ + τ * dt)
+
 /-- Definitional unfolding of `EuclideanGeometry.prismMap`. -/
 theorem prismMap_def (A B : Fin 3 → Fin 3 → ℝ) (t₀ dt ζ₁ ζ₂ τ : ℝ) :
     prismMap A B t₀ dt ζ₁ ζ₂ τ = spaceTimeVec
       (prismBasis 0 ζ₁ ζ₂ τ • A 0 + prismBasis 1 ζ₁ ζ₂ τ • A 1 + prismBasis 2 ζ₁ ζ₂ τ • A 2
         + prismBasis 3 ζ₁ ζ₂ τ • B 0 + prismBasis 4 ζ₁ ζ₂ τ • B 1 + prismBasis 5 ζ₁ ζ₂ τ • B 2)
       (t₀ + τ * dt) := rfl
+
 @[simp, grind =] theorem init_prismMap (A B : Fin 3 → Fin 3 → ℝ) (t₀ dt ζ₁ ζ₂ τ : ℝ) :
     Fin.init (prismMap A B t₀ dt ζ₁ ζ₂ τ) =
       prismBasis 0 ζ₁ ζ₂ τ • A 0 + prismBasis 1 ζ₁ ζ₂ τ • A 1 + prismBasis 2 ζ₁ ζ₂ τ • A 2
         + prismBasis 3 ζ₁ ζ₂ τ • B 0 + prismBasis 4 ζ₁ ζ₂ τ • B 1 + prismBasis 5 ζ₁ ζ₂ τ • B 2 :=
   init_spaceTimeVec _ _
+
 @[simp, grind =] theorem prismMap_three (A B : Fin 3 → Fin 3 → ℝ) (t₀ dt ζ₁ ζ₂ τ : ℝ) :
     prismMap A B t₀ dt ζ₁ ζ₂ τ 3 = t₀ + τ * dt := spaceTimeVec_three _ _
 
 /-- First spatial tangent vector $\partial_{\zeta_1} \Phi$ of `prismMap`. -/
 def prismTangentZeta1 (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) : Fin 4 → ℝ :=
   embedSpatial (prismEdge1 A B τ)
+
 /-- Definitional unfolding of `EuclideanGeometry.prismTangentZeta1`. -/
 theorem prismTangentZeta1_def (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) :
     prismTangentZeta1 A B τ = embedSpatial (prismEdge1 A B τ) := rfl
+
 /-- Second spatial tangent vector $\partial_{\zeta_2} \Phi$ of `prismMap`. -/
 def prismTangentZeta2 (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) : Fin 4 → ℝ :=
   embedSpatial (prismEdge2 A B τ)
+
 /-- Definitional unfolding of `EuclideanGeometry.prismTangentZeta2`. -/
 theorem prismTangentZeta2_def (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) :
     prismTangentZeta2 A B τ = embedSpatial (prismEdge2 A B τ) := rfl
+
 /-- Temporal-direction tangent vector $\partial_\tau \Phi$ of `prismMap`. -/
 def prismTangentTau (A B : Fin 3 → Fin 3 → ℝ) (dt ζ₁ ζ₂ : ℝ) : Fin 4 → ℝ :=
   spaceTimeVec ((1 - ζ₁ - ζ₂) • (B 0 - A 0) + ζ₁ • (B 1 - A 1) + ζ₂ • (B 2 - A 2)) dt
+
 /-- Definitional unfolding of `EuclideanGeometry.prismTangentTau`. -/
 theorem prismTangentTau_def (A B : Fin 3 → Fin 3 → ℝ) (dt ζ₁ ζ₂ : ℝ) :
     prismTangentTau A B dt ζ₁ ζ₂ =
@@ -507,6 +588,7 @@ theorem prismTangentTau_def (A B : Fin 3 → Fin 3 → ℝ) (dt ζ₁ ζ₂ : �
 
 private lemma hasDerivAt_affine (c₁ c₀ x : ℝ) : HasDerivAt (fun s : ℝ ↦ c₁ * s + c₀) c₁ x := by
   simpa using ((hasDerivAt_id x).const_mul c₁).add_const c₀
+
 private lemma hasDerivAt_spaceTimeVec {f : ℝ → Fin 3 → ℝ} {f' : Fin 3 → ℝ} {g : ℝ → ℝ} {g' x : ℝ}
     (hf : ∀ k : Fin 3, HasDerivAt (fun s ↦ f s k) (f' k) x) (hg : HasDerivAt g g' x) :
     HasDerivAt (fun s ↦ spaceTimeVec (f s) (g s)) (spaceTimeVec f' g') x := by
@@ -520,6 +602,7 @@ theorem hasDerivAt_prismMap_zeta1 (A B : Fin 3 → Fin 3 → ℝ) (t₀ dt ζ₁
   convert hasDerivAt_affine (prismEdge1 A B τ k)
     ((1 - ζ₂) * ((1 - τ) * A 0 k + τ * B 0 k) + ζ₂ * ((1 - τ) * A 2 k + τ * B 2 k)) ζ₁ using 1
   ext s; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, prismBasis, prismEdge1_apply]; ring
+
 /-- `prismTangentZeta2` is the exact coordinate partial derivative of `prismMap` in $\zeta_2$. -/
 theorem hasDerivAt_prismMap_zeta2 (A B : Fin 3 → Fin 3 → ℝ) (t₀ dt ζ₁ ζ₂ τ : ℝ) :
     HasDerivAt (fun s ↦ prismMap A B t₀ dt ζ₁ s τ) (prismTangentZeta2 A B τ) ζ₂ := by
@@ -527,6 +610,7 @@ theorem hasDerivAt_prismMap_zeta2 (A B : Fin 3 → Fin 3 → ℝ) (t₀ dt ζ₁
   convert hasDerivAt_affine (prismEdge2 A B τ k)
     ((1 - ζ₁) * ((1 - τ) * A 0 k + τ * B 0 k) + ζ₁ * ((1 - τ) * A 1 k + τ * B 1 k)) ζ₂ using 1
   ext s; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, prismBasis, prismEdge2_apply]; ring
+
 /-- `prismTangentTau` is the exact coordinate partial derivative of `prismMap` in $\tau$. -/
 theorem hasDerivAt_prismMap_tau (A B : Fin 3 → Fin 3 → ℝ) (t₀ dt ζ₁ ζ₂ τ : ℝ) :
     HasDerivAt (fun s ↦ prismMap A B t₀ dt ζ₁ ζ₂ s) (prismTangentTau A B dt ζ₁ ζ₂) τ := by
@@ -539,15 +623,18 @@ theorem hasDerivAt_prismMap_tau (A B : Fin 3 → Fin 3 → ℝ) (t₀ dt ζ₁ �
 /-- Pointwise 4D space-time surface normal of `prismMap`. -/
 def prismNormal (A B : Fin 3 → Fin 3 → ℝ) (dt ζ₁ ζ₂ τ : ℝ) : Fin 4 → ℝ :=
   tripleCross (prismTangentZeta1 A B τ) (prismTangentZeta2 A B τ) (prismTangentTau A B dt ζ₁ ζ₂)
+
 /-- Definitional unfolding of `EuclideanGeometry.prismNormal`. -/
 theorem prismNormal_def (A B : Fin 3 → Fin 3 → ℝ) (dt ζ₁ ζ₂ τ : ℝ) :
     prismNormal A B dt ζ₁ ζ₂ τ = tripleCross (prismTangentZeta1 A B τ) (prismTangentZeta2 A B τ)
       (prismTangentTau A B dt ζ₁ ζ₂) := rfl
+
 /-- Spatial part of `prismNormal`: independent of $(\zeta_1, \zeta_2)$ and quadratic in $\tau$. -/
 @[simp, grind =] theorem init_prismNormal (A B : Fin 3 → Fin 3 → ℝ) (dt ζ₁ ζ₂ τ : ℝ) :
     Fin.init (prismNormal A B dt ζ₁ ζ₂ τ) =
       dt • crossProduct (prismEdge1 A B τ) (prismEdge2 A B τ) :=
   init_tripleCross_embedSpatial _ _ _ _
+
 /-- Polynomial expansion in $\tau$ of `prismEdge1 A B τ ⨯₃ prismEdge2 A B τ`. -/
 theorem crossProduct_prismEdge1_prismEdge2 (A B : Fin 3 → Fin 3 → ℝ) (τ : ℝ) :
     crossProduct (prismEdge1 A B τ) (prismEdge2 A B τ) =
@@ -558,6 +645,7 @@ theorem crossProduct_prismEdge1_prismEdge2 (A B : Fin 3 → Fin 3 → ℝ) (τ :
   rw [prismEdge1_def, prismEdge2_def]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_add, smul_smul]
   ext i; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 /-- Temporal part of `prismNormal`: affine in $(\zeta_1, \zeta_2)$ and quadratic in $\tau$. -/
 @[simp, grind =] theorem prismNormal_three (A B : Fin 3 → Fin 3 → ℝ) (dt ζ₁ ζ₂ τ : ℝ) :
     prismNormal A B dt ζ₁ ζ₂ τ 3 =
@@ -573,6 +661,7 @@ noncomputable def integratedPrismNormal (A B : Fin 3 → Fin 3 → ℝ) (dt : �
     + crossProduct (B 1 - B 0) (B 2 - B 0)
   spaceTimeVec ((dt / 6) • nAvg)
     (-(1 / 18 : ℝ) * (nAvg ⬝ᵥ ((B 0 - A 0) + (B 1 - A 1) + (B 2 - A 2))))
+
 /-- Definitional unfolding of `EuclideanGeometry.integratedPrismNormal`. -/
 theorem integratedPrismNormal_def (A B : Fin 3 → Fin 3 → ℝ) (dt : ℝ) :
     integratedPrismNormal A B dt =
@@ -582,6 +671,7 @@ theorem integratedPrismNormal_def (A B : Fin 3 → Fin 3 → ℝ) (dt : ℝ) :
         + crossProduct (B 1 - B 0) (B 2 - B 0)
       spaceTimeVec ((dt / 6) • nAvg)
         (-(1 / 18 : ℝ) * (nAvg ⬝ᵥ ((B 0 - A 0) + (B 1 - A 1) + (B 2 - A 2)))) := rfl
+
 /-- Spatial part of `integratedPrismNormal`. -/
 @[simp, grind =] theorem init_integratedPrismNormal (A B : Fin 3 → Fin 3 → ℝ) (dt : ℝ) :
     Fin.init (integratedPrismNormal A B dt) =
@@ -589,6 +679,7 @@ theorem integratedPrismNormal_def (A B : Fin 3 → Fin 3 → ℝ) (dt : ℝ) :
         + (1 / 2 : ℝ) •
             (crossProduct (A 1 - A 0) (B 2 - B 0) + crossProduct (B 1 - B 0) (A 2 - A 0))
         + crossProduct (B 1 - B 0) (B 2 - B 0)) := init_spaceTimeVec _ _
+
 /-- Temporal part of `integratedPrismNormal`, independent of the time-step `dt`. -/
 @[simp, grind =] theorem integratedPrismNormal_three (A B : Fin 3 → Fin 3 → ℝ) (dt : ℝ) :
     integratedPrismNormal A B dt 3 =
@@ -692,32 +783,41 @@ section GeometricConservationLaw
 /-- Signed volume $\frac{1}{6}\det(P_1 - P_0, P_2 - P_0, P_3 - P_0)$ of a tetrahedron. -/
 noncomputable def signedTetVolume (P : Fin 4 → Fin 3 → ℝ) : ℝ :=
   (1 / 6 : ℝ) * Matrix.det ![P 1 - P 0, P 2 - P 0, P 3 - P 0]
+
 /-- Definitional unfolding of `EuclideanGeometry.signedTetVolume`. -/
 theorem signedTetVolume_def (P : Fin 4 → Fin 3 → ℝ) :
     signedTetVolume P = (1 / 6 : ℝ) * Matrix.det ![P 1 - P 0, P 2 - P 0, P 3 - P 0] := rfl
+
 @[simp] theorem signedTetVolume_add_const (P : Fin 4 → Fin 3 → ℝ) (c : Fin 3 → ℝ) :
     signedTetVolume (fun k ↦ P k + c) = signedTetVolume P := by
   simp only [signedTetVolume_def, add_sub_add_right_eq_sub]
+
 /-- Signed volume $\frac{1}{6}\det(V_0, V_1, V_2)$ of the origin pyramid over triangle $V$. -/
 noncomputable def signedTriOriginVol (V : Fin 3 → Fin 3 → ℝ) : ℝ :=
   (1 / 6 : ℝ) * Matrix.det ![V 0, V 1, V 2]
+
 /-- Definitional unfolding of `EuclideanGeometry.signedTriOriginVol`. -/
 theorem signedTriOriginVol_def (V : Fin 3 → Fin 3 → ℝ) :
     signedTriOriginVol V = (1 / 6 : ℝ) * Matrix.det ![V 0, V 1, V 2] := rfl
+
 /-- Outward-oriented vertex-index triples for the four boundary faces of a tetrahedron. -/
 def tetFaceVertices (k : Fin 4) : Fin 3 → Fin 4 :=
   match k with | 0 => ![1, 2, 3] | 1 => ![0, 3, 2] | 2 => ![0, 1, 3] | 3 => ![0, 2, 1]
+
 /-- Definitional unfolding of `EuclideanGeometry.tetFaceVertices`. -/
 theorem tetFaceVertices_def (k : Fin 4) : tetFaceVertices k =
     match k with | 0 => ![1, 2, 3] | 1 => ![0, 3, 2] | 2 => ![0, 1, 3] | 3 => ![0, 2, 1] := rfl
+
 private lemma det3_of_fn (a b c : Fin 3 → ℝ) :
     Matrix.det ![a, b, c] = a 0 * b 1 * c 2 - a 0 * b 2 * c 1 - a 1 * b 0 * c 2
       + a 1 * b 2 * c 0 + a 2 * b 0 * c 1 - a 2 * b 1 * c 0 :=
   Matrix.det_fin_three (Matrix.of ![a, b, c])
+
 theorem signedTetVolume_smul (c : ℝ) (P : Fin 4 → Fin 3 → ℝ) :
     signedTetVolume (fun k ↦ c • P k) = c ^ 3 * signedTetVolume P := by
   rw [signedTetVolume_def, signedTetVolume_def, det3_of_fn, det3_of_fn]
   simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 /-- Decompose `signedTetVolume P` into the signed origin-pyramid volumes of its four faces. -/
 theorem sum_signedTriOriginVol_tetFaceVertices (P : Fin 4 → Fin 3 → ℝ) :
     (∑ k : Fin 4, signedTriOriginVol (P ∘ tetFaceVertices k)) = signedTetVolume P := by
@@ -730,16 +830,19 @@ number of times as its reversal $(b, a)$ across the boundary edges of `faces`. -
 def IsClosedTriSurface {ι : Type*} [DecidableEq ι] (faces : List (Fin 3 → ι)) : Prop :=
   ∀ a b : ι, (faces.flatMap fun f ↦ [(f 0, f 1), (f 1, f 2), (f 2, f 0)]).count (a, b) =
     (faces.flatMap fun f ↦ [(f 0, f 1), (f 1, f 2), (f 2, f 0)]).count (b, a)
+
 /-- Definitional unfolding of `EuclideanGeometry.IsClosedTriSurface`. -/
 theorem isClosedTriSurface_def {ι : Type*} [DecidableEq ι] (faces : List (Fin 3 → ι)) :
     IsClosedTriSurface faces = ∀ a b : ι,
       (faces.flatMap fun f ↦ [(f 0, f 1), (f 1, f 2), (f 2, f 0)]).count (a, b) =
         (faces.flatMap fun f ↦ [(f 0, f 1), (f 1, f 2), (f 2, f 0)]).count (b, a) := rfl
+
 @[simp, grind =] theorem isClosedTriSurface_iff {ι : Type*} [DecidableEq ι]
     {faces : List (Fin 3 → ι)} :
     IsClosedTriSurface faces ↔ ∀ a b : ι,
       (faces.flatMap fun f ↦ [(f 0, f 1), (f 1, f 2), (f 2, f 0)]).count (a, b) =
         (faces.flatMap fun f ↦ [(f 0, f 1), (f 1, f 2), (f 2, f 0)]).count (b, a) := Iff.rfl
+
 /-- The four outward-oriented faces of a tetrahedron form a closed oriented triangulated surface. -/
 theorem isClosedTriSurface_tetFaces : IsClosedTriSurface (List.ofFn tetFaceVertices) := by
   rw [isClosedTriSurface_iff]; decide
@@ -797,12 +900,14 @@ private noncomputable def spatialEdgeFlux {ι : Type*} (pos0 pos1 : ι → Fin 3
   (dt / 6) • (crossProduct (pos0 a) (pos0 b)
     + (1 / 2 : ℝ) • (crossProduct (pos0 a) (pos1 b) + crossProduct (pos1 a) (pos0 b))
     + crossProduct (pos1 a) (pos1 b))
+
 private lemma spatialEdgeFlux_skew {ι : Type*} (pos0 pos1 : ι → Fin 3 → ℝ) (dt : ℝ) (a b : ι) :
     spatialEdgeFlux pos0 pos1 dt a b = -spatialEdgeFlux pos0 pos1 dt b a := by
   dsimp [spatialEdgeFlux]
   rw [← cross_anticomm (pos0 b) (pos0 a), ← cross_anticomm (pos0 b) (pos1 a),
     ← cross_anticomm (pos1 b) (pos0 a), ← cross_anticomm (pos1 b) (pos1 a)]
   ext k; simp only [Pi.add_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 private lemma init_integratedPrismNormal_eq_sum_spatialEdgeFlux {ι : Type*}
     (pos0 pos1 : ι → Fin 3 → ℝ) (dt : ℝ) (f : Fin 3 → ι) :
     Fin.init (integratedPrismNormal (pos0 ∘ f) (pos1 ∘ f) dt) =
@@ -833,11 +938,13 @@ theorem sum_init_integratedPrismNormal_eq_zero {ι : Type*} [DecidableEq ι]
 
 private noncomputable def temporalEdgeFlux {ι : Type*} (pos0 pos1 : ι → Fin 3 → ℝ)
     (a b : ι) : ℝ := integratedPrismNormal ![0, pos0 a, pos0 b] ![0, pos1 a, pos1 b] 0 3
+
 private lemma temporalEdgeFlux_skew {ι : Type*} (pos0 pos1 : ι → Fin 3 → ℝ) (a b : ι) :
     temporalEdgeFlux pos0 pos1 a b = -temporalEdgeFlux pos0 pos1 b a := by
   simp only [temporalEdgeFlux, integratedPrismNormal_three, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val, sub_zero, zero_add, cross_apply, dotProduct,
     Fin.sum_univ_three, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 private lemma integratedPrismNormal_three_add_vol_diff_eq_sum_temporalEdgeFlux {ι : Type*}
     (pos0 pos1 : ι → Fin 3 → ℝ) (dt : ℝ) (f : Fin 3 → ι) :
     integratedPrismNormal (pos0 ∘ f) (pos1 ∘ f) dt 3

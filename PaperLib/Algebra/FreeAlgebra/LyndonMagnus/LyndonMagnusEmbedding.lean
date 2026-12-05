@@ -798,17 +798,23 @@ theorem magnusPowerSeriesHom_of (α : Type u) (i : α) :
 
 private abbrev unitVal {α : Type*} (u : magnusUnitGroup α) : WordSeries α ℤ :=
   ((u : (WordSeries α ℤ)ˣ) : WordSeries α ℤ)
+
 private lemma unitVal_one {α : Type*} : unitVal (1 : magnusUnitGroup α) = 1 := rfl
+
 private lemma unitVal_mul {α : Type*} (u v : magnusUnitGroup α) :
     unitVal (u * v) = unitVal u * unitVal v := rfl
+
 private lemma unitVal_mul_inv {α : Type*} (u : magnusUnitGroup α) :
     unitVal u * unitVal u⁻¹ = 1 := by rw [← unitVal_mul, mul_inv_cancel, unitVal_one]
+
 private lemma unitVal_inv_mul {α : Type*} (u : magnusUnitGroup α) :
     unitVal u⁻¹ * unitVal u = 1 := by rw [← unitVal_mul, inv_mul_cancel, unitVal_one]
+
 private lemma unitVal_pow {α : Type*} (u : magnusUnitGroup α) :
     ∀ k : ℕ, unitVal (u ^ k) = (unitVal u) ^ k
   | 0 => rfl
   | k + 1 => by rw [pow_succ, pow_succ, unitVal_mul, unitVal_pow u k]
+
 private lemma unitVal_inv_magnusElemUnit {α : Type u} (x : α) :
     unitVal (magnusElemUnit α x)⁻¹ = wsElemInvSeries x := rfl
 

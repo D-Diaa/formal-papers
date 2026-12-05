@@ -321,11 +321,14 @@ variable {R : Type*} [AddCommGroup R]
 
 /-- Zero element of `ZeroLieAlgebra R`. -/
 instance : Zero (ZeroLieAlgebra R) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Componentwise addition on `ZeroLieAlgebra R`. -/
 instance : Add (ZeroLieAlgebra R) :=
   ⟨fun u v ↦ ⟨u.xCoeff + v.xCoeff, u.yCoeff + v.yCoeff, u.hCoeff + v.hCoeff⟩⟩
+
 /-- Componentwise negation on `ZeroLieAlgebra R`. -/
 instance : Neg (ZeroLieAlgebra R) := ⟨fun u ↦ ⟨-u.xCoeff, -u.yCoeff, -u.hCoeff⟩⟩
+
 /-- Componentwise subtraction on `ZeroLieAlgebra R`. -/
 instance : Sub (ZeroLieAlgebra R) :=
   ⟨fun u v ↦ ⟨u.xCoeff - v.xCoeff, u.yCoeff - v.yCoeff, u.hCoeff - v.hCoeff⟩⟩
@@ -429,15 +432,19 @@ variable (R)
 
 /-- Canonical `x`-generator `⟨1, 0, 0⟩` of `ZeroLieAlgebra R`. -/
 @[expose] def xGen : ZeroLieAlgebra R := ⟨1, 0, 0⟩
+
 /-- Canonical `y`-generator `⟨0, 1, 0⟩` of `ZeroLieAlgebra R`. -/
 @[expose] def yGen : ZeroLieAlgebra R := ⟨0, 1, 0⟩
+
 /-- Canonical `h`-generator `⟨0, 0, 1⟩` of `ZeroLieAlgebra R`. -/
 @[expose] def hGen : ZeroLieAlgebra R := ⟨0, 0, 1⟩
 
 /-- Definitional expansion of `xGen R`. -/
 theorem xGen_def : xGen R = ⟨1, 0, 0⟩ := rfl
+
 /-- Definitional expansion of `yGen R`. -/
 theorem yGen_def : yGen R = ⟨0, 1, 0⟩ := rfl
+
 /-- Definitional expansion of `hGen R`. -/
 theorem hGen_def : hGen R = ⟨0, 0, 1⟩ := rfl
 
@@ -511,8 +518,10 @@ theorem basis_def : basis R = Module.Basis.ofEquivFun (toFunLinearEquiv R) := rf
 
 /-- `ZeroLieAlgebra R` is a free `R`-module. -/
 instance : Module.Free R (ZeroLieAlgebra R) := Module.Free.of_equiv (toFunLinearEquiv R).symm
+
 /-- `ZeroLieAlgebra R` is a finite `R`-module. -/
 instance : Module.Finite R (ZeroLieAlgebra R) := Module.Finite.equiv (toFunLinearEquiv R).symm
+
 /-- `ZeroLieAlgebra R` is nontrivial whenever `R` is nontrivial. -/
 instance [Nontrivial R] : Nontrivial (ZeroLieAlgebra R) :=
   (toFunLinearEquiv R).symm.injective.nontrivial

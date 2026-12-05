@@ -73,7 +73,9 @@ private lemma tendstoInMeasure_zero_of_tendsto_integral_sq {Y : ℕ → Ω → �
     ((Real.continuous_sqrt.tendsto 0).comp htend)).trans (by simp)
 
 private noncomputable def bernsteinP (N : ℕ) : ℕ := Nat.floor ((N : ℝ) ^ (1 / 3 : ℝ))
+
 private noncomputable def bernsteinQ (N : ℕ) : ℕ := Nat.floor ((N : ℝ) ^ (1 / 4 : ℝ))
+
 private noncomputable def bernsteinK (N : ℕ) : ℕ := N / (bernsteinP N + bernsteinQ N)
 
 private lemma bernstein_params_asymptotics :

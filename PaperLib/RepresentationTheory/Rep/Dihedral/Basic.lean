@@ -332,8 +332,10 @@ def trivMatRep (n : ℕ) : DihedralGroup n →* Matrix (Fin 1) (Fin 1) ℝ where
 
 /-- Definitional expansion of `PaperLib.DihedralGroup.trivMatRep`. -/
 theorem trivMatRep_def (n : ℕ) (g : DihedralGroup n) : trivMatRep n g = 1 := (rfl)
+
 @[simp, grind =] theorem trivMatRep_apply (n : ℕ) (g : DihedralGroup n) :
     trivMatRep n g = 1 := (rfl)
+
 theorem trivMatRep_transpose (n : ℕ) (g : DihedralGroup n) :
     (trivMatRep n g)ᵀ = trivMatRep n g⁻¹ := by simp
 
@@ -352,10 +354,13 @@ theorem altMatRep_def (n : ℕ) (g : DihedralGroup n) :
   cases g <;> rfl
 
 @[simp, grind =] theorem altMatRep_r (n : ℕ) (j : ZMod n) : altMatRep n (.r j) = 1 := (rfl)
+
 @[simp, grind =] theorem altMatRep_sr (n : ℕ) (j : ZMod n) :
     altMatRep n (.sr j) = Matrix.of fun _ _ ↦ (-1 : ℝ) := (rfl)
+
 @[simp] theorem altMatRep_sr_apply (n : ℕ) (j : ZMod n) (a b : Fin 1) :
     altMatRep n (.sr j) a b = -1 := (rfl)
+
 @[simp] theorem altMatRep_transpose (n : ℕ) (g : DihedralGroup n) :
     (altMatRep n g)ᵀ = altMatRep n g⁻¹ := by
   cases g with | r j => simp | sr j => ext a b; simp
@@ -415,12 +420,16 @@ theorem phiMatRep_def {n : ℕ} (hn : Even n) (g : DihedralGroup n) :
 
 @[simp, grind =] theorem phiMatRep_r {n : ℕ} (hn : Even n) (j : ZMod n) :
     phiMatRep hn (.r j) = Matrix.of fun _ _ ↦ (-1 : ℝ) ^ j.val := (rfl)
+
 @[simp, grind =] theorem phiMatRep_sr {n : ℕ} (hn : Even n) (j : ZMod n) :
     phiMatRep hn (.sr j) = Matrix.of fun _ _ ↦ (-1 : ℝ) ^ j.val := (rfl)
+
 @[simp] theorem phiMatRep_r_apply {n : ℕ} (hn : Even n) (j : ZMod n) (a b : Fin 1) :
     phiMatRep hn (.r j) a b = (-1 : ℝ) ^ j.val := (rfl)
+
 @[simp] theorem phiMatRep_sr_apply {n : ℕ} (hn : Even n) (j : ZMod n) (a b : Fin 1) :
     phiMatRep hn (.sr j) a b = (-1 : ℝ) ^ j.val := (rfl)
+
 @[simp] theorem phiMatRep_transpose {n : ℕ} (hn : Even n) (g : DihedralGroup n) :
     (phiMatRep hn g)ᵀ = phiMatRep hn g⁻¹ := by
   cases g with | r j => ext a b; simp [neg_one_pow_val_neg hn] | sr j => ext a b; simp
@@ -447,12 +456,16 @@ theorem psiMatRep_def {n : ℕ} (hn : Even n) (g : DihedralGroup n) :
 
 @[simp, grind =] theorem psiMatRep_r {n : ℕ} (hn : Even n) (j : ZMod n) :
     psiMatRep hn (.r j) = Matrix.of fun _ _ ↦ (-1 : ℝ) ^ j.val := (rfl)
+
 @[simp, grind =] theorem psiMatRep_sr {n : ℕ} (hn : Even n) (j : ZMod n) :
     psiMatRep hn (.sr j) = Matrix.of fun _ _ ↦ -((-1 : ℝ) ^ j.val) := (rfl)
+
 @[simp] theorem psiMatRep_r_apply {n : ℕ} (hn : Even n) (j : ZMod n) (a b : Fin 1) :
     psiMatRep hn (.r j) a b = (-1 : ℝ) ^ j.val := (rfl)
+
 @[simp] theorem psiMatRep_sr_apply {n : ℕ} (hn : Even n) (j : ZMod n) (a b : Fin 1) :
     psiMatRep hn (.sr j) a b = -((-1 : ℝ) ^ j.val) := (rfl)
+
 @[simp] theorem psiMatRep_transpose {n : ℕ} (hn : Even n) (g : DihedralGroup n) :
     (psiMatRep hn g)ᵀ = psiMatRep hn g⁻¹ := by
   cases g with | r j => ext a b; simp [neg_one_pow_val_neg hn] | sr j => ext a b; simp
@@ -865,12 +878,16 @@ theorem card_dihedralIrrepIndex (n : ℕ) :
   | .twoDim _ _ => 2
 
 @[simp, grind =] theorem irrepDeg_tau (n : ℕ) : irrepDeg (.tau : DihedralIrrepIndex n) = 1 := (rfl)
+
 @[simp, grind =] theorem irrepDeg_alpha (n : ℕ) :
     irrepDeg (.alpha : DihedralIrrepIndex n) = 1 := (rfl)
+
 @[simp, grind =] theorem irrepDeg_phi {n : ℕ} (hn : Even n) :
     irrepDeg (.phi hn : DihedralIrrepIndex n) = 1 := (rfl)
+
 @[simp, grind =] theorem irrepDeg_psi {n : ℕ} (hn : Even n) :
     irrepDeg (.psi hn : DihedralIrrepIndex n) = 1 := (rfl)
+
 @[simp, grind =] theorem irrepDeg_twoDim {n k : ℕ} (hk : 0 < k ∧ 2 * k < n) :
     irrepDeg (.twoDim k hk : DihedralIrrepIndex n) = 2 := (rfl)
 
@@ -898,12 +915,16 @@ theorem irrepMatRep_def {n : ℕ} (α : DihedralIrrepIndex n) :
 
 @[simp, grind =] theorem irrepMatRep_tau (n : ℕ) :
     irrepMatRep (.tau : DihedralIrrepIndex n) = trivMatRep n := (rfl)
+
 @[simp, grind =] theorem irrepMatRep_alpha (n : ℕ) :
     irrepMatRep (.alpha : DihedralIrrepIndex n) = altMatRep n := (rfl)
+
 @[simp, grind =] theorem irrepMatRep_phi {n : ℕ} (hn : Even n) :
     irrepMatRep (.phi hn : DihedralIrrepIndex n) = phiMatRep hn := (rfl)
+
 @[simp, grind =] theorem irrepMatRep_psi {n : ℕ} (hn : Even n) :
     irrepMatRep (.psi hn : DihedralIrrepIndex n) = psiMatRep hn := (rfl)
+
 @[simp, grind =] theorem irrepMatRep_twoDim {n : ℕ} [NeZero n] {k : ℕ} (hk : 0 < k ∧ 2 * k < n) :
     irrepMatRep (.twoDim k hk : DihedralIrrepIndex n) = twoDimMatRep n k := (rfl)
 

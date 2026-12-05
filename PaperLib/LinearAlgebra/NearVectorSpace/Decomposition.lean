@@ -1119,20 +1119,33 @@ structure CubicTwistZMod5 where
 namespace CubicTwistZMod5
 
 instance : Zero CubicTwistZMod5 := ⟨⟨0, 0⟩⟩
+
 instance : Add CubicTwistZMod5 := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 instance : Neg CubicTwistZMod5 := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 instance : Sub CubicTwistZMod5 := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 instance : SMul (ZMod 5) CubicTwistZMod5 := ⟨fun α u ↦ ⟨α * u.fst, α ^ 3 * u.snd⟩⟩
 
 @[simp] theorem zero_fst : (0 : CubicTwistZMod5).fst = 0 := by rfl
+
 @[simp] theorem zero_snd : (0 : CubicTwistZMod5).snd = 0 := by rfl
+
 @[simp] theorem add_fst (u v : CubicTwistZMod5) : (u + v).fst = u.fst + v.fst := by rfl
+
 @[simp] theorem add_snd (u v : CubicTwistZMod5) : (u + v).snd = u.snd + v.snd := by rfl
+
 @[simp] theorem neg_fst (u : CubicTwistZMod5) : (-u).fst = -u.fst := by rfl
+
 @[simp] theorem neg_snd (u : CubicTwistZMod5) : (-u).snd = -u.snd := by rfl
+
 @[simp] theorem sub_fst (u v : CubicTwistZMod5) : (u - v).fst = u.fst - v.fst := by rfl
+
 @[simp] theorem sub_snd (u v : CubicTwistZMod5) : (u - v).snd = u.snd - v.snd := by rfl
+
 @[simp] theorem smul_fst (α : ZMod 5) (u : CubicTwistZMod5) : (α • u).fst = α * u.fst := by rfl
+
 @[simp] theorem smul_snd (α : ZMod 5) (u : CubicTwistZMod5) :
     (α • u).snd = α ^ 3 * u.snd := by rfl
 
@@ -1149,6 +1162,7 @@ instance : AddCommGroup CubicTwistZMod5 where
 end CubicTwistZMod5
 
 private theorem zmod5_pow_three_pow_three : ∀ α : ZMod 5, (α ^ 3) ^ 3 = α := by decide
+
 private theorem zmod5_pow_three_inj {α β : ZMod 5} (h : α ^ 3 = β ^ 3) : α = β :=
   (by decide : ∀ a b : ZMod 5, a ^ 3 = b ^ 3 → a = b) α β h
 

@@ -70,8 +70,10 @@ lemma queuedSubdiagram_eq_iff (S T : QueuedSubdiagram n L K) :
 
 @[simp] lemma queuedSubdiagram_diag_mk (D : MDD n L K) (c : K) (P : Set (List L)) :
     (QueuedSubdiagram.mk D c P).diag = D := rfl
+
 @[simp] lemma queuedSubdiagram_prefCost_mk (D : MDD n L K) (c : K) (P : Set (List L)) :
     (QueuedSubdiagram.mk D c P).prefCost = c := rfl
+
 @[simp] lemma queuedSubdiagram_prefixes_mk (D : MDD n L K) (c : K) (P : Set (List L)) :
     (QueuedSubdiagram.mk D c P).prefixes = P := rfl
 
@@ -93,8 +95,10 @@ lemma isAligned_def (S : QueuedSubdiagram n L K) :
 
 lemma IsAligned.isWellFormed {S : QueuedSubdiagram n L K} (h : S.IsAligned) :
     S.diag.IsWellFormed := h.1
+
 lemma IsAligned.termLayer_val_eq {S : QueuedSubdiagram n L K} (h : S.IsAligned) :
     S.diag.termLayer.1 = n := h.2.1
+
 lemma IsAligned.prefix_length_eq {S : QueuedSubdiagram n L K} (h : S.IsAligned) {pfx : List L}
     (hp : pfx ∈ S.prefixes) : pfx.length = S.diag.rootLayer.1 := h.2.2 pfx hp
 
@@ -139,8 +143,11 @@ theorem residualDepth_lt_of_rootLayer_lt {S C : QueuedSubdiagram n L K}
 def init [Zero K] (M : MDD n L K) : QueuedSubdiagram n L K := ⟨M, 0, {[]}⟩
 
 lemma init_def [Zero K] (M : MDD n L K) : init M = ⟨M, 0, {[]}⟩ := rfl
+
 @[simp, grind =] lemma init_diag [Zero K] (M : MDD n L K) : (init M).diag = M := rfl
+
 @[simp, grind =] lemma init_prefCost [Zero K] (M : MDD n L K) : (init M).prefCost = 0 := rfl
+
 @[simp, grind =] lemma init_prefixes [Zero K] (M : MDD n L K) : (init M).prefixes = {[]} := rfl
 
 end QueuedSubdiagram

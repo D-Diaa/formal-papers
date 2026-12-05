@@ -43,6 +43,7 @@ namespace ProbabilityTheory
 `(1 / π) ∫_{E₁}^{E₂} Im Tr (A - (E + iη) I)⁻¹ dE`. -/
 def edgeResolventInt {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (E₁ E₂ η : ℝ) : ℝ :=
   (1 / Real.pi) * ∫ E in E₁..E₂, (((A - (⟨E, η⟩ : ℂ) • 1)⁻¹).trace).im
+
 /-- Definitional expansion of `edgeResolventInt`. -/
 theorem edgeResolventInt_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (E₁ E₂ η : ℝ) :
     edgeResolventInt A E₁ E₂ η =
@@ -116,6 +117,7 @@ def twEdgeCut₁ (x : ℝ) : ℝ :=
     let u := 3 * x - 1
     1 - 462 * u ^ 6 + 1980 * u ^ 7 - 3465 * u ^ 8 + 3080 * u ^ 9 - 1386 * u ^ 10 + 252 * u ^ 11
   else 0
+
 /-- Definitional expansion of `twEdgeCut₁`. -/
 theorem twEdgeCut_def₁ (x : ℝ) : twEdgeCut₁ x =
     if x ≤ 1 / 3 then 1

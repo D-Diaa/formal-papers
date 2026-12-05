@@ -43,6 +43,7 @@ private lemma integrable_of_measurePreserving {α β E : Type*} [MeasurableSpace
     [MeasurableSpace β] [NormedAddCommGroup E] {μ : Measure α} {ν : Measure β} {f : β → E}
     {g : α → β} (hf : Integrable f ν) (hg : MeasurePreserving g μ ν) : Integrable (f ∘ g) μ :=
   memLp_one_iff_integrable.mp ((memLp_one_iff_integrable.mpr hf).comp_measurePreserving hg)
+
 private lemma memLp_of_quasiMeasurePreserving_smul {α β E : Type*} [MeasurableSpace α]
     [MeasurableSpace β] [NormedAddCommGroup E] {μ : Measure α} {ν : Measure β} {f : β → E}
     {p : ℝ≥0∞} (e : α ≃ᵐ β) {c : ℝ≥0∞} (hc : c ≠ ⊤) (hmap : Measure.map e μ = c • ν)
@@ -55,6 +56,7 @@ private lemma memLp_of_quasiMeasurePreserving_smul {α β E : Type*} [Measurable
   have hf_smul : MemLp f p (c • (ν.restrict T)) := hf.smul_measure hc
   rw [← heq] at hf_smul
   exact (memLp_map_measure_iff hf_smul.aestronglyMeasurable e.measurable.aemeasurable).mp hf_smul
+
 private lemma integrable_of_quasiMeasurePreserving_smul {α β E : Type*} [MeasurableSpace α]
     [MeasurableSpace β] [NormedAddCommGroup E] {μ : Measure α} {ν : Measure β} {f : β → E}
     (e : α ≃ᵐ β) {c : ℝ≥0∞} (hc : c ≠ ⊤) (hmap : Measure.map e μ = c • ν)
@@ -62,6 +64,7 @@ private lemma integrable_of_quasiMeasurePreserving_smul {α β E : Type*} [Measu
     (hf : Integrable f (ν.restrict T)) : Integrable (f ∘ e) (μ.restrict S) :=
   memLp_one_iff_integrable.mp
     (memLp_of_quasiMeasurePreserving_smul e hc hmap hT hpre (memLp_one_iff_integrable.mpr hf))
+
 private lemma measurePreserving_restrict_preimage {α β : Type*} [MeasurableSpace α]
     [MeasurableSpace β] {μ : Measure α} {ν : Measure β} (e : α ≃ᵐ β)
     (hmap : Measure.map e μ = ν) {S : Set α} {T : Set β} (hT : MeasurableSet T)
@@ -70,6 +73,7 @@ private lemma measurePreserving_restrict_preimage {α β : Type*} [MeasurableSpa
     rw [Measure.map_apply e.measurable hE, Measure.restrict_apply (e.measurable hE),
       Measure.restrict_apply hE, ← hmap, Measure.map_apply e.measurable (hE.inter hT), ← hpre,
       preimage_inter]⟩
+
 private lemma quasiMeasurePreserving_restrict_preimage {α β : Type*} [MeasurableSpace α]
     [MeasurableSpace β] {μ : Measure α} {ν : Measure β} (e : α ≃ᵐ β) {c : ℝ≥0∞}
     (hmap : Measure.map e μ = c • ν) {S : Set α} {T : Set β} (hT : MeasurableSet T)
@@ -197,6 +201,7 @@ private lemma setIntegral_addRight_vec3 {F : Type*} [NormedAddCommGroup F] [Norm
   have hmap : Measure.map e volume = volume := map_add_right_eq_self volume x₀
   have heq := setIntegral_map_equiv (μ := volume) e f S
   rw [hmap] at heq; exact heq.symm
+
 private lemma setIntegral_smul_vec3 {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {lam : ℝ} (hlam : 0 < lam) (S : Set Vec3) (f : Vec3 → F) :
     ∫ x in (fun x ↦ lam • x) ⁻¹' S, f (lam • x) = (lam ^ 3)⁻¹ • ∫ y in S, f y := by
@@ -205,6 +210,7 @@ private lemma setIntegral_smul_vec3 {F : Type*} [NormedAddCommGroup F] [NormedSp
   rw [map_smul_vec3_volume hlam, Measure.restrict_smul, integral_smul_measure,
     ENNReal.toReal_ofReal (by positivity)] at heq
   exact heq.symm
+
 private lemma locallyIntegrableOn_comp_addRight {E : Type*} [NormedAddCommGroup E]
     {Ω : Set Vec3} (hΩ : IsOpen Ω) (x₀ : Vec3) {v : Vec3 → E}
     (hv : LocallyIntegrableOn v Ω volume) :
@@ -218,6 +224,7 @@ private lemma locallyIntegrableOn_comp_addRight {E : Type*} [NormedAddCommGroup 
   exact integrable_of_measurePreserving (hv.integrableOn_compact_subset hK_img hKc_img)
     (measurePreserving_restrict_preimage ex (map_add_right_eq_self volume x₀)
       hKc_img.isClosed.measurableSet (ex.toEquiv.preimage_image K))
+
 private lemma locallyIntegrableOn_comp_smul {E : Type*} [NormedAddCommGroup E]
     {Ω : Set Vec3} (hΩ : IsOpen Ω) {lam : ℝ} (hlam : 0 < lam) {v : Vec3 → E}
     (hv : LocallyIntegrableOn v Ω volume) :
@@ -232,6 +239,7 @@ private lemma locallyIntegrableOn_comp_smul {E : Type*} [NormedAddCommGroup E]
     (map_smul_vec3_volume hlam) hKc_img.isClosed.measurableSet
     ((Homeomorph.smul (Units.mk0 lam hlam.ne')).toEquiv.preimage_image K)
     (hv.integrableOn_compact_subset hK_img hKc_img)
+
 private lemma testFun_subRight {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Ω : Set Vec3} (x₀ : Vec3) {f : Vec3 → E} (hf : ContDiff ℝ ∞ f)
     (hf_cs : HasCompactSupport f) (hf_sub : tsupport f ⊆ (fun x ↦ x + x₀) ⁻¹' Ω) :
@@ -240,6 +248,7 @@ private lemma testFun_subRight {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   ⟨hf.comp (contDiff_id.sub contDiff_const), hf_cs.comp_homeomorph (Homeomorph.subRight x₀),
     (tsupport_comp_subset_preimage f (continuous_id.sub continuous_const)).trans fun y hy ↦ by
       simpa using hf_sub hy⟩
+
 private lemma testFun_invSmul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Ω : Set Vec3} {lam : ℝ} (hlam : 0 < lam) {f : Vec3 → E} (hf : ContDiff ℝ ∞ f)
     (hf_cs : HasCompactSupport f) (hf_sub : tsupport f ⊆ (fun x ↦ lam • x) ⁻¹' Ω) :
@@ -249,15 +258,19 @@ private lemma testFun_invSmul {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     hf_cs.comp_homeomorph (Homeomorph.smul (Units.mk0 lam⁻¹ (inv_ne_zero hlam.ne'))),
     (tsupport_comp_subset_preimage f (continuous_id.const_smul lam⁻¹)).trans fun y hy ↦ by
       simpa [smul_inv_smul₀ hlam.ne'] using hf_sub hy⟩
+
 private lemma contDiff_slice_x {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : Spacetime3 → E} (hf : ContDiff ℝ ∞ f) (t : ℝ) : ContDiff ℝ ∞ (fun x ↦ f (x, t)) :=
   hf.comp (contDiff_id.prodMk contDiff_const)
+
 private lemma contDiff_slice_t {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : Spacetime3 → E} (hf : ContDiff ℝ ∞ f) (x : Vec3) : ContDiff ℝ ∞ (fun s ↦ f (x, s)) :=
   hf.comp (contDiff_const.prodMk contDiff_id)
+
 private lemma contDiff_slice_coord {ψ : Spacetime3 → Vec3} (hψ : ContDiff ℝ ∞ ψ) (t : ℝ)
     (i : Fin 3) : ContDiff ℝ ∞ (fun x ↦ ψ (x, t) i) :=
   (proj i : Vec3 →L[ℝ] ℝ).contDiff.comp (contDiff_slice_x hψ t)
+
 private lemma gradient_comp_add_right (x₀ : Vec3) {f : Vec3 → ℝ} (hf : ContDiff ℝ 1 f)
     (x : Vec3) : ∇ (fun y ↦ f (y + x₀)) x = ∇ f (x + x₀) := by
   apply ext_inner_right ℝ; intro v
@@ -266,6 +279,7 @@ private lemma gradient_comp_add_right (x₀ : Vec3) {f : Vec3 → ℝ} (hf : Con
       ((fderiv ℝ f (x + x₀)).comp (ContinuousLinearMap.id ℝ Vec3)) x :=
     ((hf.differentiable one_ne_zero (x + x₀)).hasFDerivAt).comp x ((hasFDerivAt_id x).add_const x₀)
   rw [hd.fderiv, ContinuousLinearMap.comp_id]
+
 private lemma gradient_comp_smul (c : ℝ) {f : Vec3 → ℝ} (hf : ContDiff ℝ 1 f) (x : Vec3) :
     ∇ (fun y ↦ f (c • y)) x = c • ∇ f (c • x) := by
   apply ext_inner_right ℝ; intro v
@@ -275,6 +289,7 @@ private lemma gradient_comp_smul (c : ℝ) {f : Vec3 → ℝ} (hf : ContDiff ℝ
   have hd : HasFDerivAt (fun y ↦ f (c • y)) ((fderiv ℝ f (c • x)).comp Lc) x :=
     ((hf.differentiable one_ne_zero (c • x)).hasFDerivAt).comp x Lc.hasFDerivAt
   rw [hd.fderiv]; rfl
+
 private lemma deriv_comp_sub_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : ℝ → E} {t a : ℝ} (hf : DifferentiableAt ℝ f t) :
     deriv (fun s ↦ f (s - a)) (t + a) = deriv f t := by
@@ -284,6 +299,7 @@ private lemma deriv_comp_sub_const {E : Type*} [NormedAddCommGroup E] [NormedSpa
     simpa using (hasDerivAt_id (t + a)).sub_const a
   change deriv (f ∘ fun s ↦ s - a) (t + a) = deriv f t
   simpa using (HasDerivAt.scomp (t + a) h1 h2).deriv
+
 private lemma deriv_comp_inv_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : ℝ → E} {t c : ℝ} (hc : c ≠ 0) (hf : DifferentiableAt ℝ f t) :
     deriv (fun s ↦ f (c⁻¹ * s)) (c * t) = c⁻¹ • deriv f t := by
@@ -292,35 +308,44 @@ private lemma deriv_comp_inv_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace
   have h2 : HasDerivAt (fun s : ℝ ↦ c⁻¹ * s) c⁻¹ (c * t) := by
     simpa using (hasDerivAt_id (c * t)).const_mul c⁻¹
   exact (HasDerivAt.scomp (c * t) h1 h2).deriv
+
 private lemma preimage_addRight_Ioo (a b t₀ : ℝ) :
     (fun t : ℝ ↦ t + t₀) ⁻¹' Ioo a b = Ioo (a - t₀) (b - t₀) := by
   ext t; simp [sub_lt_iff_lt_add, lt_sub_iff_add_lt]
+
 private lemma preimage_addRight_Ioc (a b t₀ : ℝ) :
     (fun t : ℝ ↦ t + t₀) ⁻¹' Ioc a b = Ioc (a - t₀) (b - t₀) := by
   ext t; simp [sub_lt_iff_lt_add, le_sub_iff_add_le]
+
 private lemma preimage_mul_pos_Ioo {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     (fun t : ℝ ↦ c * t) ⁻¹' Ioo a b = Ioo (c⁻¹ * a) (c⁻¹ * b) := by
   ext t; simp only [mem_preimage, mem_Ioo, inv_mul_lt_iff₀ hc, lt_inv_mul_iff₀ hc]
+
 private lemma preimage_mul_pos_Ioc {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     (fun t : ℝ ↦ c * t) ⁻¹' Ioc a b = Ioc (c⁻¹ * a) (c⁻¹ * b) := by
   ext t; simp only [mem_preimage, mem_Ioc, inv_mul_lt_iff₀ hc, le_inv_mul_iff₀ hc]
+
 private lemma preimage_translateSpacetime_prod_Ioo (Ω : Set Vec3) (a b : ℝ) (z₀ : Spacetime3) :
     translateSpacetime z₀ ⁻¹' (Ω ×ˢ Ioo a b) =
       ((fun x ↦ x + z₀.1) ⁻¹' Ω) ×ˢ Ioo (a - z₀.2) (b - z₀.2) := by
   ext z; simp [sub_lt_iff_lt_add, lt_sub_iff_add_lt]
+
 private lemma preimage_parabolicPointScale_prod_Ioo {Ω : Set Vec3} {lam a b : ℝ} (hlam : 0 < lam) :
     parabolicPointScale lam ⁻¹' (Ω ×ˢ Ioo a b) =
       ((fun x ↦ lam • x) ⁻¹' Ω) ×ˢ Ioo ((lam ^ 2)⁻¹ * a) ((lam ^ 2)⁻¹ * b) := by
   have hlam2 : 0 < lam ^ 2 := sq_pos_of_pos hlam
   ext z; simp only [mem_preimage, mem_prod, mem_Ioo, fst_parabolicPointScale,
     snd_parabolicPointScale, inv_mul_lt_iff₀ hlam2, lt_inv_mul_iff₀ hlam2]
+
 private def invParabolicHomeomorph {lam : ℝ} (hlam : 0 < lam) : Spacetime3 ≃ₜ Spacetime3 :=
   Homeomorph.prodCongr (Homeomorph.smul (Units.mk0 lam⁻¹ (inv_ne_zero hlam.ne')))
     (Homeomorph.mulLeft₀ (lam ^ 2)⁻¹ (inv_ne_zero (sq_pos_of_pos hlam).ne'))
+
 private abbrev localEnergyRHS (u : Spacetime3 → Vec3) (π φ : Spacetime3 → ℝ) (z : Spacetime3) :
     ℝ :=
   ‖u z‖ ^ 2 * (deriv (fun s ↦ φ (z.1, s)) z.2 + Δ (fun x ↦ φ (x, z.2)) z.1) +
     ⟪u z, ∇ (fun x ↦ φ (x, z.2)) z.1⟫ * (‖u z‖ ^ 2 + 2 * π z)
+
 private abbrev LocalEnergyIneqOn (Ω : Set Vec3) (t₁ t₂ : ℝ) (u : Spacetime3 → Vec3)
     (G : Spacetime3 → VelGrad3) (π : Spacetime3 → ℝ) : Prop :=
   ∀ φ, IsLocalEnergyCutoffOn Ω t₁ φ → ∀ᵐ t ∂volume.restrict (Ioc t₁ t₂),
@@ -872,6 +897,7 @@ private lemma preimage_translateSpacetime_closedTopParabolicCyl (z₀ w₀ : Spa
     snd_translateSpacetime, dist_add_right]
   exact and_congr_right fun _ ↦
     ⟨fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩, fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩⟩
+
 private lemma preimage_parabolicPointScale_closedTopParabolicCyl {lam : ℝ} (hlam : 0 < lam)
     (z₀ : Spacetime3) (δ : ℝ) :
     parabolicPointScale lam ⁻¹' closedTopParabolicCyl (parabolicPointScale lam z₀) (lam * δ) =
@@ -882,6 +908,7 @@ private lemma preimage_parabolicPointScale_closedTopParabolicCyl {lam : ℝ} (hl
   exact ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨lt_of_mul_lt_mul_left h1 hlam.le, by nlinarith,
       le_of_mul_le_mul_left h3 hlam2⟩, fun ⟨h1, h2, h3⟩ ↦
     ⟨mul_lt_mul_of_pos_left h1 hlam, by nlinarith, mul_le_mul_of_nonneg_left h3 hlam2.le⟩⟩
+
 private lemma isRegularPointAt_translate_of {u : Spacetime3 → Vec3} {z₀ w₀ : Spacetime3}
     (h : IsRegularPointAt u (translateSpacetime z₀ w₀)) :
     IsRegularPointAt (fun z ↦ u (translateSpacetime z₀ z)) w₀ := by
@@ -942,6 +969,7 @@ private lemma iteratedFDeriv_const_smul_comp_smul {lam : ℝ} (hlam : 0 < lam)
   exact (iteratedFDeriv_const_smul_apply (a := lam)
     (hf.comp x (contDiff_id.const_smul lam).contDiffAt)).trans
     (by rw [show f ∘ HSMul.hSMul lam = f ∘ l from rfl, hright, smul_smul, ← pow_succ'])
+
 private lemma isRegularPointAt_rescaleVel_of {lam : ℝ} (hlam : 0 < lam)
     {u : Spacetime3 → Vec3} {z₀ : Spacetime3}
     (h : IsRegularPointAt u (parabolicPointScale lam z₀)) :

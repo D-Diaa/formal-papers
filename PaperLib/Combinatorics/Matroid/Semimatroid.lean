@@ -271,6 +271,7 @@ lemma isIndep_def (S : Semimatroid α) (X : Finset α) :
     S.IsIndep X ↔ X ∈ S.C ∧ S.rk X = X.card := Iff.rfl
 
 lemma IsIndep.mem_C (hX : S.IsIndep X) : X ∈ S.C := hX.1
+
 lemma IsIndep.rk_eq_card (hX : S.IsIndep X) : S.rk X = X.card := hX.2
 
 @[simp]
@@ -324,6 +325,7 @@ lemma isDep_def (S : Semimatroid α) (X : Finset α) :
     S.IsDep X ↔ X ∈ S.C ∧ S.rk X < X.card := Iff.rfl
 
 lemma IsDep.mem_C (hX : S.IsDep X) : X ∈ S.C := hX.1
+
 lemma IsDep.rk_lt_card (hX : S.IsDep X) : S.rk X < X.card := hX.2
 
 lemma isDep_iff_not_isIndep (hX : X ∈ S.C) : S.IsDep X ↔ ¬ S.IsIndep X := by
@@ -399,11 +401,15 @@ theorem isBase_iff_isIndep_card_eq_totalRank :
     exact (eq_of_subset_of_card_le hBY (by omega)).symm
 
 lemma IsBase.isIndep (hB : S.IsBase B) : S.IsIndep B := hB.1
+
 lemma IsBase.mem_C (hB : S.IsBase B) : B ∈ S.C := hB.1.1
+
 lemma IsBase.card_eq_totalRank (hB : S.IsBase B) : B.card = S.totalRank :=
   (isBase_iff_isIndep_card_eq_totalRank.mp hB).2
+
 lemma IsBase.rk_eq_totalRank (hB : S.IsBase B) : S.rk B = S.totalRank := by
   rw [hB.1.2, hB.card_eq_totalRank]
+
 lemma IsBase.eq_of_isIndep_subset (hB : S.IsBase B) (hY : S.IsIndep Y) (hBY : B ⊆ Y) :
     Y = B := hB.2 Y hY hBY
 
@@ -462,7 +468,9 @@ lemma isCircuit_def (S : Semimatroid α) (K : Finset α) :
     S.IsCircuit K ↔ S.IsDep K ∧ ∀ Y, S.IsDep Y → Y ⊆ K → Y = K := Iff.rfl
 
 lemma IsCircuit.isDep (hK : S.IsCircuit K) : S.IsDep K := hK.1
+
 lemma IsCircuit.mem_C (hK : S.IsCircuit K) : K ∈ S.C := hK.1.1
+
 lemma IsCircuit.eq_of_isDep_subset (hK : S.IsCircuit K) (hY : S.IsDep Y) (hYK : Y ⊆ K) :
     Y = K := hK.2 Y hY hYK
 
@@ -526,7 +534,9 @@ theorem isLoop_iff : S.IsLoop e ↔ {e} ∈ S.C ∧ S.rk {e} = 0 := by
     · rfl
 
 lemma IsLoop.mem_C (he : S.IsLoop e) : {e} ∈ S.C := (isLoop_iff.mp he).1
+
 lemma IsLoop.rk_eq_zero (he : S.IsLoop e) : S.rk {e} = 0 := (isLoop_iff.mp he).2
+
 lemma IsLoop.mem_ground (he : S.IsLoop e) : e ∈ S.E :=
   singleton_subset_iff.mp (S.subset_ground he.mem_C)
 
@@ -546,6 +556,7 @@ lemma isIsthmus_def (S : Semimatroid α) (e : α) :
     S.IsIsthmus e ↔ {e} ∈ S.C ∧ ∀ B, S.IsBase B → e ∈ B := Iff.rfl
 
 lemma IsIsthmus.mem_C (he : S.IsIsthmus e) : {e} ∈ S.C := he.1
+
 lemma IsIsthmus.mem_ground (he : S.IsIsthmus e) : e ∈ S.E :=
   singleton_subset_iff.mp (S.subset_ground he.mem_C)
 
@@ -671,6 +682,7 @@ theorem closure_mem_and_rk_eq (hX : X ∈ S.C) :
     exact hres
 
 lemma closure_mem (hX : X ∈ S.C) : S.closure X ∈ S.C := (S.closure_mem_and_rk_eq hX).1
+
 lemma rk_closure (hX : X ∈ S.C) : S.rk (S.closure X) = S.rk X := (S.closure_mem_and_rk_eq hX).2
 
 /-- A central set `X` is a *flat* of `S` if `S.closure X = X`. -/
@@ -682,6 +694,7 @@ lemma isFlat_def (S : Semimatroid α) (X : Finset α) :
     S.IsFlat X ↔ X ∈ S.C ∧ S.closure X = X := Iff.rfl
 
 lemma IsFlat.mem_C (hX : S.IsFlat X) : X ∈ S.C := hX.1
+
 lemma IsFlat.closure_eq (hX : S.IsFlat X) : S.closure X = X := hX.2
 
 /-- The finite collection `L(C)` of all flats of `S`. -/
@@ -773,6 +786,7 @@ lemma isCyclicFlat_def (S : Semimatroid α) (T : Finset α) :
     S.IsCyclicFlat T ↔ S.IsFlat T ∧ ∀ e, ¬ (S.restrict T).IsIsthmus e := Iff.rfl
 
 lemma IsCyclicFlat.isFlat (hX : S.IsCyclicFlat X) : S.IsFlat X := hX.1
+
 lemma IsCyclicFlat.mem_C (hX : S.IsCyclicFlat X) : X ∈ S.C := hX.1.1
 
 /-- The finite collection of all cyclic flats of `S`. -/

@@ -513,9 +513,11 @@ theorem isMvUpperTo_def (Q : Ideal (MvPolynomial σ R)) (p : Ideal R) :
 /-- Every upper `Q` to `p` is a prime ideal of `MvPolynomial σ R`. -/
 theorem IsMvUpperTo.isPrime {Q : Ideal (MvPolynomial σ R)} {p : Ideal R} (h : Q.IsMvUpperTo p) :
     Q.IsPrime := h.1
+
 /-- Every upper `Q` to `p` contracts along `MvPolynomial.C` to `p`. -/
 theorem IsMvUpperTo.comap_C_eq {Q : Ideal (MvPolynomial σ R)} {p : Ideal R} (h : Q.IsMvUpperTo p) :
     Q.comap (C : R →+* MvPolynomial σ R) = p := h.2.1
+
 /-- Every upper `Q` to `p` is distinct from the extended ideal `p.map MvPolynomial.C`. -/
 theorem IsMvUpperTo.ne_map_C {Q : Ideal (MvPolynomial σ R)} {p : Ideal R} (h : Q.IsMvUpperTo p) :
     Q ≠ p.map (C : R →+* MvPolynomial σ R) := h.2.2

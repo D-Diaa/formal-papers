@@ -59,9 +59,11 @@ variable {A : Type*} {T : A → A → Prop} {m m' : ℕ} {φ ψ : OneSidedMarkov
 /-- `φ` is locally constant at level `m` if `φ x = φ y` whenever `OneSidedAgreesUpTo m x y`. -/
 def IsLocallyConstantAtLevel (T : A → A → Prop) (m : ℕ) (φ : OneSidedMarkovSpace T → ℝ) : Prop :=
   ∀ x y : OneSidedMarkovSpace T, OneSidedAgreesUpTo m x y → φ x = φ y
+
 lemma isLocallyConstantAtLevel_def (T : A → A → Prop) (m : ℕ) (φ : OneSidedMarkovSpace T → ℝ) :
     IsLocallyConstantAtLevel T m φ =
       ∀ x y : OneSidedMarkovSpace T, OneSidedAgreesUpTo m x y → φ x = φ y := rfl
+
 @[simp, grind =] lemma isLocallyConstantAtLevel_iff :
     IsLocallyConstantAtLevel T m φ ↔
       ∀ x y : OneSidedMarkovSpace T, OneSidedAgreesUpTo m x y → φ x = φ y := Iff.rfl
@@ -69,59 +71,75 @@ lemma isLocallyConstantAtLevel_def (T : A → A → Prop) (m : ℕ) (φ : OneSid
 /-- `φ` is locally constant if it is locally constant at some finite cylinder level `m`. -/
 def IsLocallyConstantPotential (T : A → A → Prop) (φ : OneSidedMarkovSpace T → ℝ) : Prop :=
   ∃ m : ℕ, IsLocallyConstantAtLevel T m φ
+
 lemma isLocallyConstantPotential_def (T : A → A → Prop) (φ : OneSidedMarkovSpace T → ℝ) :
     IsLocallyConstantPotential T φ = ∃ m : ℕ, IsLocallyConstantAtLevel T m φ := rfl
+
 @[simp, grind =] lemma isLocallyConstantPotential_iff :
     IsLocallyConstantPotential T φ ↔ ∃ m : ℕ, IsLocallyConstantAtLevel T m φ := Iff.rfl
 
 /-- Monotonicity of `IsLocallyConstantAtLevel` in `m`. -/
 theorem IsLocallyConstantAtLevel.mono (hφ : IsLocallyConstantAtLevel T m φ) (hle : m ≤ m') :
     IsLocallyConstantAtLevel T m' φ := fun x y hxy ↦ hφ x y fun k hk ↦ hxy k (lt_of_lt_of_le hk hle)
+
 /-- Every level-`m` locally constant potential is locally constant. -/
 theorem IsLocallyConstantAtLevel.isLocallyConstantPotential
     (hφ : IsLocallyConstantAtLevel T m φ) : IsLocallyConstantPotential T φ := ⟨m, hφ⟩
+
 /-- Constant potentials are locally constant at every level `m`. -/
 theorem isLocallyConstantAtLevel_const (T : A → A → Prop) (m : ℕ) (c : ℝ) :
     IsLocallyConstantAtLevel T m (fun _ ↦ c) := fun _ _ _ ↦ rfl
+
 /-- The zero potential is locally constant at every level `m`. -/
 theorem isLocallyConstantAtLevel_zero (T : A → A → Prop) (m : ℕ) :
     IsLocallyConstantAtLevel T m 0 := isLocallyConstantAtLevel_const T m 0
+
 /-- Constant potentials are locally constant. -/
 theorem isLocallyConstantPotential_const (T : A → A → Prop) (c : ℝ) :
     IsLocallyConstantPotential T (fun _ ↦ c) := ⟨0, isLocallyConstantAtLevel_const T 0 c⟩
+
 /-- The zero potential is locally constant. -/
 theorem isLocallyConstantPotential_zero (T : A → A → Prop) :
     IsLocallyConstantPotential T 0 := isLocallyConstantPotential_const T 0
+
 /-- Addition preserves `IsLocallyConstantAtLevel`. -/
 theorem IsLocallyConstantAtLevel.add (hφ : IsLocallyConstantAtLevel T m φ)
     (hψ : IsLocallyConstantAtLevel T m ψ) : IsLocallyConstantAtLevel T m (φ + ψ) :=
   fun x y hxy ↦ by simp only [Pi.add_apply, hφ x y hxy, hψ x y hxy]
+
 /-- Scalar multiplication preserves `IsLocallyConstantAtLevel`. -/
 theorem IsLocallyConstantAtLevel.smul (c : ℝ) (hφ : IsLocallyConstantAtLevel T m φ) :
     IsLocallyConstantAtLevel T m (c • φ) := fun x y hxy ↦ by simp only [Pi.smul_apply, hφ x y hxy]
+
 /-- Negation preserves `IsLocallyConstantAtLevel`. -/
 theorem IsLocallyConstantAtLevel.neg (hφ : IsLocallyConstantAtLevel T m φ) :
     IsLocallyConstantAtLevel T m (-φ) := fun x y hxy ↦ by simp only [Pi.neg_apply, hφ x y hxy]
+
 /-- Subtraction preserves `IsLocallyConstantAtLevel`. -/
 theorem IsLocallyConstantAtLevel.sub (hφ : IsLocallyConstantAtLevel T m φ)
     (hψ : IsLocallyConstantAtLevel T m ψ) : IsLocallyConstantAtLevel T m (φ - ψ) :=
   fun x y hxy ↦ by simp only [Pi.sub_apply, hφ x y hxy, hψ x y hxy]
+
 /-- Addition preserves `IsLocallyConstantPotential`. -/
 theorem IsLocallyConstantPotential.add (hφ : IsLocallyConstantPotential T φ)
     (hψ : IsLocallyConstantPotential T ψ) : IsLocallyConstantPotential T (φ + ψ) := by
   obtain ⟨m₁, hm₁⟩ := hφ; obtain ⟨m₂, hm₂⟩ := hψ
   exact ⟨max m₁ m₂, (hm₁.mono (le_max_left _ _)).add (hm₂.mono (le_max_right _ _))⟩
+
 /-- Scalar multiplication preserves `IsLocallyConstantPotential`. -/
 theorem IsLocallyConstantPotential.smul (c : ℝ) (hφ : IsLocallyConstantPotential T φ) :
     IsLocallyConstantPotential T (c • φ) := by obtain ⟨m, hm⟩ := hφ; exact ⟨m, hm.smul c⟩
+
 /-- Negation preserves `IsLocallyConstantPotential`. -/
 theorem IsLocallyConstantPotential.neg (hφ : IsLocallyConstantPotential T φ) :
     IsLocallyConstantPotential T (-φ) := by obtain ⟨m, hm⟩ := hφ; exact ⟨m, hm.neg⟩
+
 /-- Subtraction preserves `IsLocallyConstantPotential`. -/
 theorem IsLocallyConstantPotential.sub (hφ : IsLocallyConstantPotential T φ)
     (hψ : IsLocallyConstantPotential T ψ) : IsLocallyConstantPotential T (φ - ψ) := by
   obtain ⟨m₁, hm₁⟩ := hφ; obtain ⟨m₂, hm₂⟩ := hψ
   exact ⟨max m₁ m₂, (hm₁.mono (le_max_left _ _)).sub (hm₂.mono (le_max_right _ _))⟩
+
 /-- Any function factored through the length-`m` prefix is locally constant at level `m`. -/
 theorem isLocallyConstantAtLevel_of_word (T : A → A → Prop) (m : ℕ) (f : (Fin m → A) → ℝ) :
     IsLocallyConstantAtLevel T m (fun x ↦ f fun i : Fin m ↦ x.1 i.1) :=
@@ -169,6 +187,7 @@ theorem IsLocallyConstantAtLevel.isOneSidedHolder [Finite A]
 theorem IsLocallyConstantPotential.isOneSidedHolder [Finite A]
     (hφ : IsLocallyConstantPotential T φ) {ρ : ℝ} (hρ : 0 < ρ) : IsOneSidedHolder ρ φ := by
   obtain ⟨m, hm⟩ := hφ; exact hm.isOneSidedHolder hρ
+
 /-- Over a finite discrete alphabet, every locally constant potential is continuous. -/
 theorem IsLocallyConstantPotential.continuous [Finite A] [TopologicalSpace A] [DiscreteTopology A]
     (hφ : IsLocallyConstantPotential T φ) : Continuous φ :=
@@ -185,9 +204,11 @@ variable {A : Type*}
 def prependFull {L : ℕ} (w : Fin L → A) (x : OneSidedMarkovSpace (FullRel A)) :
     OneSidedMarkovSpace (FullRel A) :=
   ⟨fun k ↦ if hk : k < L then w ⟨k, hk⟩ else x.1 (k - L), fun _ ↦ trivial⟩
+
 lemma prependFull_def {L : ℕ} (w : Fin L → A) (x : OneSidedMarkovSpace (FullRel A)) :
     prependFull w x =
       ⟨fun k ↦ if hk : k < L then w ⟨k, hk⟩ else x.1 (k - L), fun _ ↦ trivial⟩ := rfl
+
 @[simp, grind =] lemma prependFull_val_apply {L : ℕ} (w : Fin L → A)
     (x : OneSidedMarkovSpace (FullRel A)) (k : ℕ) :
     (prependFull w x).1 k = if hk : k < L then w ⟨k, hk⟩ else x.1 (k - L) := rfl
@@ -334,6 +355,7 @@ variable {A : Type*} {T : A → A → Prop}
 noncomputable def cylinderInfApprox (T : A → A → Prop) (φ : OneSidedMarkovSpace T → ℝ) (n : ℕ)
     (x : OneSidedMarkovSpace T) : ℝ :=
   sInf (φ '' {y : OneSidedMarkovSpace T | OneSidedAgreesUpTo n y x})
+
 lemma cylinderInfApprox_def (T : A → A → Prop) (φ : OneSidedMarkovSpace T → ℝ) (n : ℕ)
     (x : OneSidedMarkovSpace T) :
     cylinderInfApprox T φ n x =
@@ -343,6 +365,7 @@ lemma cylinderInfApprox_def (T : A → A → Prop) (φ : OneSidedMarkovSpace T �
 noncomputable def cylinderSupApprox (T : A → A → Prop) (φ : OneSidedMarkovSpace T → ℝ) (n : ℕ)
     (x : OneSidedMarkovSpace T) : ℝ :=
   sSup (φ '' {y : OneSidedMarkovSpace T | OneSidedAgreesUpTo n y x})
+
 lemma cylinderSupApprox_def (T : A → A → Prop) (φ : OneSidedMarkovSpace T → ℝ) (n : ℕ)
     (x : OneSidedMarkovSpace T) :
     cylinderSupApprox T φ n x =
@@ -359,27 +382,32 @@ theorem isLocallyConstantAtLevel_cylinderInfApprox (T : A → A → Prop)
     (φ : OneSidedMarkovSpace T → ℝ) (n : ℕ) :
     IsLocallyConstantAtLevel T n (cylinderInfApprox T φ n) :=
   fun _ _ h ↦ by rw [cylinderInfApprox_def, cylinderInfApprox_def, cylinderSet_eq h]
+
 /-- `cylinderSupApprox T φ n` is locally constant at level `n`. -/
 theorem isLocallyConstantAtLevel_cylinderSupApprox (T : A → A → Prop)
     (φ : OneSidedMarkovSpace T → ℝ) (n : ℕ) :
     IsLocallyConstantAtLevel T n (cylinderSupApprox T φ n) :=
   fun _ _ h ↦ by rw [cylinderSupApprox_def, cylinderSupApprox_def, cylinderSet_eq h]
+
 /-- `cylinderInfApprox T φ n x ≤ φ x` whenever `φ` is bounded below. -/
 theorem cylinderInfApprox_le_self {φ : OneSidedMarkovSpace T → ℝ}
     (hbdd : BddBelow (Set.range φ)) (n : ℕ) (x : OneSidedMarkovSpace T) :
     cylinderInfApprox T φ n x ≤ φ x :=
   csInf_le (hbdd.mono (image_subset_range _ _)) ⟨x, fun _ _ ↦ rfl, rfl⟩
+
 /-- `φ x ≤ cylinderSupApprox T φ n x` whenever `φ` is bounded above. -/
 theorem self_le_cylinderSupApprox {φ : OneSidedMarkovSpace T → ℝ}
     (hbdd : BddAbove (Set.range φ)) (n : ℕ) (x : OneSidedMarkovSpace T) :
     φ x ≤ cylinderSupApprox T φ n x :=
   le_csSup (hbdd.mono (image_subset_range _ _)) ⟨x, fun _ _ ↦ rfl, rfl⟩
+
 /-- `cylinderInfApprox T φ n` is monotone increasing in `n`. -/
 theorem cylinderInfApprox_mono {φ : OneSidedMarkovSpace T → ℝ}
     (hbdd : BddBelow (Set.range φ)) {m n : ℕ} (hmn : m ≤ n) (x : OneSidedMarkovSpace T) :
     cylinderInfApprox T φ m x ≤ cylinderInfApprox T φ n x :=
   csInf_le_csInf (hbdd.mono (image_subset_range _ _)) ⟨φ x, ⟨x, fun _ _ ↦ rfl, rfl⟩⟩
     (image_mono fun _ hy k hk ↦ hy k (lt_of_lt_of_le hk hmn))
+
 /-- `cylinderSupApprox T φ n` is antitone decreasing in `n`. -/
 theorem cylinderSupApprox_anti {φ : OneSidedMarkovSpace T → ℝ}
     (hbdd : BddAbove (Set.range φ)) {m n : ℕ} (hmn : m ≤ n) (x : OneSidedMarkovSpace T) :
@@ -550,9 +578,11 @@ section SupportingIntercepts
 /-- `F : ℝ → ℝ` has supporting lines on `s` with vertical-axis intercepts in `[a, b]`. -/
 def HasSupportingInterceptsInOn (F : ℝ → ℝ) (s : Set ℝ) (a b : ℝ) : Prop :=
   ∀ t ∈ s, ∃ m c : ℝ, a ≤ c ∧ c ≤ b ∧ F t = m * t + c ∧ ∀ u ∈ s, m * u + c ≤ F u
+
 lemma hasSupportingInterceptsInOn_def (F : ℝ → ℝ) (s : Set ℝ) (a b : ℝ) :
     HasSupportingInterceptsInOn F s a b =
       ∀ t ∈ s, ∃ m c : ℝ, a ≤ c ∧ c ≤ b ∧ F t = m * t + c ∧ ∀ u ∈ s, m * u + c ≤ F u := rfl
+
 @[simp, grind =] lemma hasSupportingInterceptsInOn_iff {F : ℝ → ℝ} {s : Set ℝ} {a b : ℝ} :
     HasSupportingInterceptsInOn F s a b ↔
       ∀ t ∈ s, ∃ m c : ℝ, a ≤ c ∧ c ≤ b ∧ F t = m * t + c ∧ ∀ u ∈ s, m * u + c ≤ F u := Iff.rfl
@@ -560,8 +590,10 @@ lemma hasSupportingInterceptsInOn_def (F : ℝ → ℝ) (s : Set ℝ) (a b : ℝ
 /-- Global supporting-line intercept envelope on `Set.univ`. -/
 def HasSupportingInterceptsIn (F : ℝ → ℝ) (a b : ℝ) : Prop :=
   HasSupportingInterceptsInOn F Set.univ a b
+
 lemma hasSupportingInterceptsIn_def (F : ℝ → ℝ) (a b : ℝ) :
     HasSupportingInterceptsIn F a b = HasSupportingInterceptsInOn F Set.univ a b := rfl
+
 @[simp, grind =] lemma hasSupportingInterceptsIn_iff {F : ℝ → ℝ} {a b : ℝ} :
     HasSupportingInterceptsIn F a b ↔
       ∀ t : ℝ, ∃ m c : ℝ, a ≤ c ∧ c ≤ b ∧ F t = m * t + c ∧ ∀ u : ℝ, m * u + c ≤ F u := by
@@ -572,12 +604,14 @@ theorem HasSupportingInterceptsInOn.mono_interval {F : ℝ → ℝ} {s : Set ℝ
     (h : HasSupportingInterceptsInOn F s a b) (ha : a' ≤ a) (hb : b ≤ b') :
     HasSupportingInterceptsInOn F s a' b' := fun t ht ↦ by
   obtain ⟨m, c, hca, hcb, hEq, hle⟩ := h t ht; exact ⟨m, c, ha.trans hca, hcb.trans hb, hEq, hle⟩
+
 /-- Restricting the domain preserves `HasSupportingInterceptsInOn`. -/
 theorem HasSupportingInterceptsInOn.mono_set {F : ℝ → ℝ} {s s' : Set ℝ} {a b : ℝ}
     (h : HasSupportingInterceptsInOn F s a b) (hss : s' ⊆ s) :
     HasSupportingInterceptsInOn F s' a b := fun t ht ↦ by
   obtain ⟨m, c, hca, hcb, hEq, hle⟩ := h t (hss ht)
   exact ⟨m, c, hca, hcb, hEq, fun u hu ↦ hle u (hss hu)⟩
+
 /-- Any function admitting supporting lines on a convex set `s` is convex on `s`. -/
 theorem HasSupportingInterceptsInOn.convexOn {F : ℝ → ℝ} {s : Set ℝ} {a b : ℝ}
     (hs : Convex ℝ s) (h : HasSupportingInterceptsInOn F s a b) : ConvexOn ℝ s F := by
@@ -587,6 +621,7 @@ theorem HasSupportingInterceptsInOn.convexOn {F : ℝ → ℝ} {s : Set ℝ} {a 
   calc F (p * x + q * y) = m * (p * x + q * y) + c := hEq
     _ = p * (m * x + c) + q * (m * y + c) := by linear_combination -c * hpq
     _ ≤ p * F x + q * F y := by nlinarith [hle x hx, hle y hy]
+
 /-- Any function with global supporting lines is convex on `Set.univ`. -/
 theorem HasSupportingInterceptsIn.convexOn {F : ℝ → ℝ} {a b : ℝ}
     (h : HasSupportingInterceptsIn F a b) : ConvexOn ℝ Set.univ F :=

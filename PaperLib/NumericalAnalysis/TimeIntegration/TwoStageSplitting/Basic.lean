@@ -203,8 +203,10 @@ noncomputable def twoStageFusedWeights (b : ℝ) : ℕ → List (ℝ ⊕ ℝ)
       [Sum.inr (2 * b), Sum.inl (1 / 2), Sum.inr (1 - 2 * b), Sum.inl (1 / 2), Sum.inr b]
 
 @[simp, grind =] lemma twoStageFusedWeights_zero (b : ℝ) : twoStageFusedWeights b 0 = [] := rfl
+
 @[simp, grind =] lemma twoStageFusedWeights_one (b : ℝ) :
     twoStageFusedWeights b 1 = twoStageWeights b := rfl
+
 @[simp, grind =] lemma twoStageFusedWeights_succ_succ (b : ℝ) (n : ℕ) :
     twoStageFusedWeights b (n + 2) =
       (twoStageFusedWeights b (n + 1)).dropLast ++
@@ -314,20 +316,26 @@ noncomputable def twoStageStabilityDenom (h b : ℝ) : ℝ :=
 
 lemma twoStageOscA_def (h b : ℝ) :
     twoStageOscA h b = 1 - h ^ 2 / 2 + b * (1 / 2 - b) / 2 * h ^ 4 := rfl
+
 lemma twoStageOscB_def (h b : ℝ) :
     twoStageOscB h b = (h / 2) * (2 - (1 / 2 - b) * h ^ 2) := rfl
+
 lemma twoStageOscC_def (h b : ℝ) :
     twoStageOscC h b = (h / 2) * (2 - b * h ^ 2) * (1 - b * (1 / 2 - b) * h ^ 2) := rfl
+
 lemma twoStageStabilityDenom_def (h b : ℝ) :
     twoStageStabilityDenom h b =
       (2 - b * h ^ 2) * (2 - (1 / 2 - b) * h ^ 2) * (1 - b * (1 / 2 - b) * h ^ 2) := rfl
 
 @[simp, grind =] lemma twoStageOscA_zero (b : ℝ) : twoStageOscA 0 b = 1 := by
   rw [twoStageOscA_def]; norm_num
+
 @[simp, grind =] lemma twoStageOscB_zero (b : ℝ) : twoStageOscB 0 b = 0 := by
   rw [twoStageOscB_def]; norm_num
+
 @[simp, grind =] lemma twoStageOscC_zero (b : ℝ) : twoStageOscC 0 b = 0 := by
   rw [twoStageOscC_def]; norm_num
+
 @[simp, grind =] lemma twoStageStabilityDenom_zero (b : ℝ) :
     twoStageStabilityDenom 0 b = 4 := by rw [twoStageStabilityDenom_def]; norm_num
 
@@ -346,10 +354,13 @@ lemma twoStageOscillatorMatrix_def (h b : ℝ) :
 
 @[simp, grind =] lemma twoStageOscillatorMatrix_00 (h b : ℝ) :
     twoStageOscillatorMatrix h b 0 0 = twoStageOscA h b := rfl
+
 @[simp, grind =] lemma twoStageOscillatorMatrix_01 (h b : ℝ) :
     twoStageOscillatorMatrix h b 0 1 = twoStageOscB h b := rfl
+
 @[simp, grind =] lemma twoStageOscillatorMatrix_10 (h b : ℝ) :
     twoStageOscillatorMatrix h b 1 0 = -twoStageOscC h b := rfl
+
 @[simp, grind =] lemma twoStageOscillatorMatrix_11 (h b : ℝ) :
     twoStageOscillatorMatrix h b 1 1 = twoStageOscA h b := rfl
 
@@ -365,6 +376,7 @@ lemma twoStageOscillatorStep_def (h b : ℝ) (z : ℝ × ℝ) :
 
 @[simp, grind =] lemma twoStageOscillatorStep_fst (h b : ℝ) (z : ℝ × ℝ) :
     (twoStageOscillatorStep h b z).1 = twoStageOscA h b * z.1 + twoStageOscB h b * z.2 := rfl
+
 @[simp, grind =] lemma twoStageOscillatorStep_snd (h b : ℝ) (z : ℝ × ℝ) :
     (twoStageOscillatorStep h b z).2 = -twoStageOscC h b * z.1 + twoStageOscA h b * z.2 := rfl
 

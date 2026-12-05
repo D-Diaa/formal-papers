@@ -76,10 +76,12 @@ token `x ∈ S` along a directed arc `D.Adj x y` to an unoccupied vertex `y ∉ 
 def tokenDigraph (D : Digraph V) (k : ℕ) : Digraph {S : Finset V // S.card = k} where
   Adj S T := ∃ x ∈ S.val, ∃ y ∉ S.val, D.Adj x y ∧
     ∀ z : V, z ∈ T.val ↔ z = y ∨ (z ∈ S.val ∧ z ≠ x)
+
 /-- Definitional unfolding of `Digraph.tokenDigraph`. -/
 lemma tokenDigraph_def (D : Digraph V) (k : ℕ) :
     D.tokenDigraph k = ⟨fun S T ↦ ∃ x ∈ S.val, ∃ y ∉ S.val, D.Adj x y ∧
       ∀ z : V, z ∈ T.val ↔ z = y ∨ (z ∈ S.val ∧ z ≠ x)⟩ := by rfl
+
 /-- Adjacency characterization for `Digraph.tokenDigraph`. -/
 theorem tokenDigraph_adj (D : Digraph V) (k : ℕ)
     (S T : {S : Finset V // S.card = k}) :
@@ -104,6 +106,7 @@ private lemma token_step_unique {S T : Finset V} {x y x' y' : V}
   have hy'S : y' ∈ S := (hS y').mpr (.inl rfl)
   exact ⟨((hT x').mp hx'T).resolve_right fun h ↦ hx'S h.1,
     by_contra fun hne ↦ hy'T ((hT y').mpr (.inr ⟨hy'S, hne⟩))⟩
+
 /-- When `V` has decidable equality, adjacency in `D.tokenDigraph k` is characterized by
 `T.val = insert y (S.val.erase x)`. -/
 theorem tokenDigraph_adj_iff_insert_erase [DecidableEq V] {D : Digraph V} {k : ℕ}
@@ -111,6 +114,7 @@ theorem tokenDigraph_adj_iff_insert_erase [DecidableEq V] {D : Digraph V} {k : �
     (D.tokenDigraph k).Adj S T ↔
       ∃ x ∈ S.val, ∃ y ∉ S.val, D.Adj x y ∧ T.val = insert y (S.val.erase x) := by
   simp only [tokenDigraph_adj, Finset.ext_iff, Finset.mem_insert, Finset.mem_erase, and_comm]
+
 /-- When `V` has decidable equality, adjacency in `D.tokenDigraph k` is characterized by
 `T.val = S.val \ {x} ∪ {y}`. -/
 theorem tokenDigraph_adj_iff_sdiff_union [DecidableEq V] {D : Digraph V} {k : ℕ}
@@ -119,6 +123,7 @@ theorem tokenDigraph_adj_iff_sdiff_union [DecidableEq V] {D : Digraph V} {k : �
       ∃ x ∈ S.val, ∃ y ∉ S.val, D.Adj x y ∧ T.val = S.val \ {x} ∪ {y} := by
   simp only [tokenDigraph_adj, Finset.ext_iff, Finset.mem_union, Finset.mem_sdiff,
     Finset.mem_singleton, or_comm]
+
 /-- Decidability of adjacency in `D.tokenDigraph k` when `V` has decidable equality and `D.Adj` is
 decidable (without requiring finiteness of `V`). -/
 instance instDecidableRelTokenDigraphAdj [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
@@ -129,9 +134,11 @@ instance instDecidableRelTokenDigraphAdj [DecidableEq V] (D : Digraph V) [Decida
       exact exists_congr fun x ↦ and_congr_right fun _ ↦
         ⟨fun ⟨y, _, hyS, hxy, hT⟩ ↦ ⟨y, hyS, hxy, hT⟩,
          fun ⟨y, hyS, hxy, hT⟩ ↦ ⟨y, hT ▸ Finset.mem_insert_self y _, hyS, hxy, hT⟩⟩
+
 /-- Every token digraph `D.tokenDigraph k` is loopless, even if `D` contains self-loops. -/
 theorem isLoopless_tokenDigraph (D : Digraph V) (k : ℕ) : (D.tokenDigraph k).IsLoopless :=
   isLoopless_iff.mpr fun _ ⟨_, _, y, hyS, _, hS⟩ ↦ hyS ((hS y).mpr (.inl rfl))
+
 /-- Deleting self-loops from `D` leaves `D.tokenDigraph k` unchanged. -/
 @[simp] theorem tokenDigraph_loopless (D : Digraph V) (k : ℕ) :
     D.loopless.tokenDigraph k = D.tokenDigraph k := by
@@ -139,29 +146,35 @@ theorem isLoopless_tokenDigraph (D : Digraph V) (k : ℕ) : (D.tokenDigraph k).I
   exact exists_congr fun x ↦ and_congr_right fun hxS ↦
     exists_congr fun y ↦ and_congr_right fun hyS ↦
       and_congr_left fun _ ↦ ⟨And.left, fun h ↦ ⟨h, fun heq ↦ hyS (heq ▸ hxS)⟩⟩
+
 /-- The `k`-token digraph of the empty digraph `⊥` is `⊥`. -/
 @[simp] theorem tokenDigraph_bot (k : ℕ) : (⊥ : Digraph V).tokenDigraph k = ⊥ := by
   ext; simp [tokenDigraph_adj]
+
 /-- At `k = 0`, `D.tokenDigraph 0` is the empty digraph `⊥`. -/
 @[simp] theorem tokenDigraph_zero (D : Digraph V) : D.tokenDigraph 0 = ⊥ := by
   ext S T; simp only [tokenDigraph_adj, bot_adj, iff_false, not_exists, not_and]
   intro x hxS; rw [Finset.card_eq_zero.mp S.property] at hxS
   exact absurd hxS (Finset.notMem_empty x)
+
 /-- At `k = Fintype.card V`, `D.tokenDigraph (Fintype.card V)` is the empty digraph `⊥`. -/
 @[simp] theorem tokenDigraph_card [Fintype V] (D : Digraph V) :
     D.tokenDigraph (Fintype.card V) = ⊥ := by
   classical ext S T; simp only [tokenDigraph_adj, bot_adj, iff_false, not_exists, not_and]
   intro _ _ y hyS; rw [Finset.eq_univ_of_card S.val S.property] at hyS
   exact absurd (Finset.mem_univ y) hyS
+
 /-- Whenever `Fintype.card V < k`, the vertex type `{S : Finset V // S.card = k}` is empty and
 `D.tokenDigraph k = ⊥`. -/
 theorem tokenDigraph_eq_bot_of_card_lt [Fintype V] (D : Digraph V) {k : ℕ}
     (hk : Fintype.card V < k) : D.tokenDigraph k = ⊥ := by
   ext S T; have hle := S.val.card_le_univ; have hs := S.property; omega
+
 /-- Forming the `k`-token digraph is monotone with respect to spanning subdigraph inclusion. -/
 @[gcongr, mono] theorem tokenDigraph_mono {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) (k : ℕ) :
     D₁.tokenDigraph k ≤ D₂.tokenDigraph k :=
   fun _ _ ⟨x, hxS, y, hyS, hxy, hT⟩ ↦ ⟨x, hxS, y, hyS, h hxy, hT⟩
+
 /-- Taking the `k`-token digraph commutes with global arc reversal `Digraph.reverse`. -/
 @[simp, grind =] theorem reverse_tokenDigraph (D : Digraph V) (k : ℕ) :
     (D.tokenDigraph k).reverse = D.reverse.tokenDigraph k := by
@@ -170,6 +183,7 @@ theorem tokenDigraph_eq_bot_of_card_lt [Fintype V] (D : Digraph V) {k : ℕ}
       let ⟨hxS, hyS, hT⟩ := token_step_symm_mem hyT hxT hS; ⟨x, hxS, y, hyS, hyx, hT⟩,
     fun ⟨x, hxS, y, hyS, hyx, hT⟩ ↦
       let ⟨hyT, hxT, hS⟩ := token_step_symm_mem hxS hyS hT; ⟨y, hyT, x, hxT, hyx, hS⟩⟩
+
 /-- The `k`-token digraph of a symmetric digraph is symmetric. -/
 theorem IsSymmetric.tokenDigraph {D : Digraph V} (h : D.IsSymmetric) (k : ℕ) :
     (D.tokenDigraph k).IsSymmetric := by
@@ -263,14 +277,17 @@ def Iso.tokenDigraph {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (k : ℕ) :
     exact (congrArg (· ∈ S.val) (φ.toEquiv.symm_apply_apply x)).to_iff
   right_inv T := by ext y; simp
   map_rel_iff' := (Embedding.tokenDigraph φ.toRelEmbedding k).map_rel_iff'
+
 /-- Forward `Finset` evaluation of `Iso.tokenDigraph`. -/
 @[simp, grind =] theorem Iso.val_tokenDigraph_apply {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (k : ℕ) (S : {S : Finset V // S.card = k}) :
     (φ.tokenDigraph k S).val = S.val.map φ.toEquiv.toEmbedding := by rfl
+
 /-- Inverse `Finset` evaluation of `Iso.tokenDigraph`. -/
 @[simp, grind =] theorem Iso.val_tokenDigraph_symm_apply {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (k : ℕ) (T : {T : Finset W // T.card = k}) :
     ((φ.tokenDigraph k).symm T).val = T.val.map φ.toEquiv.symm.toEmbedding := by rfl
+
 /-- Lifting the identity isomorphism on `D` yields the identity isomorphism on `D.tokenDigraph k`.
 -/
 @[simp] theorem Iso.tokenDigraph_refl (D : Digraph V) (k : ℕ) :
@@ -278,9 +295,11 @@ def Iso.tokenDigraph {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (k : ℕ) :
   RelIso.ext fun S ↦ Subtype.ext <| Finset.ext fun x ↦ by
     simp only [Iso.val_tokenDigraph_apply, RelIso.refl_apply, Finset.mem_map_equiv]
     exact Iff.rfl
+
 /-- Lifting the inverse isomorphism `φ.symm` equals `(φ.tokenDigraph k).symm`. -/
 @[simp] theorem Iso.tokenDigraph_symm {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (k : ℕ) :
     Iso.tokenDigraph φ.symm k = (φ.tokenDigraph k).symm := by rfl
+
 /-- Lifting a composite isomorphism agrees with composing the lifted token-digraph isomorphisms. -/
 theorem Iso.tokenDigraph_trans {D : Digraph V} {E : Digraph W} {F : Digraph U}
     (φ : D.Iso E) (ψ : E.Iso F) (k : ℕ) :
@@ -288,6 +307,7 @@ theorem Iso.tokenDigraph_trans {D : Digraph V} {E : Digraph W} {F : Digraph U}
   ext S u; simp only [Iso.val_tokenDigraph_apply, RelIso.trans_apply, Finset.mem_map,
     Equiv.coe_toEmbedding, RelIso.coe_fn_toEquiv]
   exact ⟨fun ⟨v, hv, h⟩ ↦ ⟨φ v, ⟨v, hv, rfl⟩, h⟩, fun ⟨_, ⟨v, hv, rfl⟩, h⟩ ↦ ⟨v, hv, h⟩⟩
+
 /-- Canonical digraph isomorphism `(D.tokenDigraph 1).Iso D.loopless` sending `{v}` to `v`. -/
 noncomputable def tokenDigraphOneIso (D : Digraph V) : (D.tokenDigraph 1).Iso D.loopless where
   toFun S := (Finset.card_eq_one.mp S.property).choose
@@ -311,13 +331,16 @@ noncomputable def tokenDigraphOneIso (D : Digraph V) : (D.tokenDigraph 1).Iso D.
       have hyv : y = v := Finset.mem_singleton.mp (hT ▸ (hz y).mpr (.inl rfl))
       subst hxu hyv
       exact ⟨hxy, fun heq ↦ hyS (heq ▸ hxS)⟩
+
 /-- Inverse evaluation of `tokenDigraphOneIso`: `v` maps to the singleton `{v}`. -/
 @[simp] theorem tokenDigraphOneIso_symm_apply (D : Digraph V) (v : V) :
     D.tokenDigraphOneIso.symm v = ⟨{v}, Finset.card_singleton v⟩ := by rfl
+
 /-- Forward evaluation of `tokenDigraphOneIso` on a singleton token set `{v}`. -/
 @[simp] theorem tokenDigraphOneIso_apply (D : Digraph V) (v : V) :
     D.tokenDigraphOneIso ⟨{v}, Finset.card_singleton v⟩ = v :=
   D.tokenDigraphOneIso.apply_symm_apply v
+
 /-- For every `1`-element subset `S`, `{D.tokenDigraphOneIso S}` recovers `S.val`. -/
 @[simp] theorem singleton_tokenDigraphOneIso_apply (D : Digraph V)
     (S : {S : Finset V // S.card = 1}) :
@@ -358,20 +381,24 @@ noncomputable def tokenDigraphComplIso [Fintype V] (D : Digraph V) {k : ℕ}
           simpa only [reverse_reverse, compl_compl] using h',
          fun h ↦ hstep D S.property T.property
           (by rw [Finset.card_compl, S.property]) (by rw [Finset.card_compl, T.property]) h⟩ }
+
 /-- Membership characterization of `tokenDigraphComplIso D hk S` (without `[DecidableEq V]`). -/
 @[simp, grind =] theorem mem_tokenDigraphComplIso_apply [Fintype V] (D : Digraph V) {k : ℕ}
     (hk : k ≤ Fintype.card V) (S : {S : Finset V // S.card = k}) (v : V) :
     v ∈ (D.tokenDigraphComplIso hk S).val ↔ v ∉ S.val := by classical simp [tokenDigraphComplIso]
+
 /-- Membership characterization of `(tokenDigraphComplIso D hk).symm T` (without
 `[DecidableEq V]`). -/
 @[simp, grind =] theorem mem_tokenDigraphComplIso_symm_apply [Fintype V] (D : Digraph V) {k : ℕ}
     (hk : k ≤ Fintype.card V) (T : {T : Finset V // T.card = Fintype.card V - k}) (v : V) :
     v ∈ ((D.tokenDigraphComplIso hk).symm T).val ↔ v ∉ T.val := by
   classical simp [tokenDigraphComplIso]
+
 /-- Explicit `Finset.compl` formula for `tokenDigraphComplIso` when `[DecidableEq V]` is present. -/
 theorem val_tokenDigraphComplIso_apply [Fintype V] [DecidableEq V] (D : Digraph V) {k : ℕ}
     (hk : k ≤ Fintype.card V) (S : {S : Finset V // S.card = k}) :
     (D.tokenDigraphComplIso hk S).val = S.valᶜ := by ext; simp
+
 /-- Explicit `Finset.compl` formula for `(tokenDigraphComplIso D hk).symm` when `[DecidableEq V]`
 is present. -/
 theorem val_tokenDigraphComplIso_symm_apply [Fintype V] [DecidableEq V] (D : Digraph V) {k : ℕ}
@@ -774,6 +801,7 @@ theorem isStronglyConnected_tokenDigraph_zero (D : Digraph V) :
     ⟨fun S T ↦ Subtype.ext ((Finset.card_eq_zero.mp S.property).trans
       (Finset.card_eq_zero.mp T.property).symm)⟩
   exact isStronglyConnected_of_subsingleton _
+
 /-- At `k = Fintype.card V`, `D.tokenDigraph (Fintype.card V)` is vacuously strongly connected for
 every digraph `D` (the unique `|V|`-subset is `Finset.univ`). -/
 theorem isStronglyConnected_tokenDigraph_card [Fintype V] (D : Digraph V) :
@@ -783,6 +811,7 @@ theorem isStronglyConnected_tokenDigraph_card [Fintype V] (D : Digraph V) :
     ⟨fun S T ↦ Subtype.ext ((Finset.eq_univ_of_card S.val S.property).trans
       (Finset.eq_univ_of_card T.val T.property).symm)⟩
   exact isStronglyConnected_of_subsingleton _
+
 /-- Whenever `Fintype.card V < k`, `D.tokenDigraph k` has an empty vertex set and is vacuously
 strongly connected. -/
 theorem isStronglyConnected_tokenDigraph_of_card_lt [Fintype V] (D : Digraph V) {k : ℕ}
@@ -790,6 +819,7 @@ theorem isStronglyConnected_tokenDigraph_of_card_lt [Fintype V] (D : Digraph V) 
   have : Subsingleton {S : Finset V // S.card = k} :=
     ⟨fun S _ ↦ by have hle := S.val.card_le_univ; have hs := S.property; omega⟩
   exact isStronglyConnected_of_subsingleton _
+
 /-- Lower-bound sharpness (`1 ≤ k`) in `isStronglyConnected_tokenDigraph_iff`: on `Fin 2`,
 `(⊥ : Digraph (Fin 2)).tokenDigraph 0` is strongly connected whereas `(⊥ : Digraph (Fin 2))` is not
 strongly connected. -/
@@ -797,6 +827,7 @@ theorem isStronglyConnected_tokenDigraph_bot_fin_two_zero :
     ((⊥ : Digraph (Fin 2)).tokenDigraph 0).IsStronglyConnected ∧
       ¬ (⊥ : Digraph (Fin 2)).IsStronglyConnected :=
   ⟨isStronglyConnected_tokenDigraph_zero ⊥, not_isStronglyConnected_bot_of_nontrivial⟩
+
 /-- Upper-bound sharpness (`k < Fintype.card V`) in `isStronglyConnected_tokenDigraph_iff`: on
 `Fin 2`, `(⊥ : Digraph (Fin 2)).tokenDigraph 2` is strongly connected whereas
 `(⊥ : Digraph (Fin 2))` is not strongly connected. -/

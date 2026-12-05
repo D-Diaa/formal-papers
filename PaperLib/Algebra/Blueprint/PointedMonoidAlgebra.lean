@@ -88,8 +88,11 @@ theorem ext_coeff {x y : PointedMonoidAlgebra D} (h : ∀ d : D, x.coeff d = y.c
   simpa [coeff_of_ne_zero, hd] using h d
 
 instance instInhabited : Inhabited (PointedMonoidAlgebra D) := ⟨⟨0⟩⟩
+
 instance instZero : Zero (PointedMonoidAlgebra D) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (PointedMonoidAlgebra D) := ⟨fun x y ↦ ⟨x.toFinsupp + y.toFinsupp⟩⟩
+
 instance instSMulNat : SMul ℕ (PointedMonoidAlgebra D) := ⟨fun n x ↦ ⟨n • x.toFinsupp⟩⟩
 
 /-- Definitional characterization of `0` in `PointedMonoidAlgebra D`. -/

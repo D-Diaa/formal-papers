@@ -62,21 +62,29 @@ open Matrix
 section L3FourExt2
 
 private abbrev GF4 := GaloisField 2 2
+
 private abbrev Mat3 := Matrix (Fin 3) (Fin 3) GF4
+
 private abbrev Vec3 := Fin 3 → GF4
+
 private abbrev SL3Four := Matrix.SpecialLinearGroup (Fin 3) GF4
+
 private abbrev PSL3Four := Matrix.ProjectiveSpecialLinearGroup (Fin 3) GF4
 
 private local instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 private noncomputable local instance instFintypeGF4 : Fintype GF4 := Fintype.ofFinite _
 
 private lemma galoisField_2_2_card : Fintype.card GF4 = 4 := by
   rw [← Nat.card_eq_fintype_card, GaloisField.card 2 2 (by decide)]; norm_num
+
 private lemma galoisField_2_2_pow_4 (x : GF4) : x ^ 4 = x := by
   have h := FiniteField.pow_card x; rwa [galoisField_2_2_card] at h
+
 private lemma galoisField_2_2_pow_3 {x : GF4} (hx : x ≠ 0) : x ^ 3 = 1 := by
   have h := galoisField_2_2_pow_4 x; rw [pow_succ] at h
   exact mul_right_cancel₀ hx (by simpa using h)
+
 private lemma galoisField_2_2_char_two (x : GF4) : x + x = 0 := by
   have h2 : (2 : GF4) = 0 := CharP.cast_eq_zero GF4 2; rw [← two_mul, h2, zero_mul]
 
@@ -115,6 +123,7 @@ private lemma map_frob2_one : ((1 : Mat3).map frob2) = 1 := by
 
 private lemma sl3Four_mul_inv_val (A : SL3Four) : A.1 * A⁻¹.1 = 1 :=
   congrArg Subtype.val (mul_inv_cancel A)
+
 private lemma sl3Four_inv_mul_val (A : SL3Four) : A⁻¹.1 * A.1 = 1 :=
   congrArg Subtype.val (inv_mul_cancel A)
 
@@ -347,6 +356,7 @@ private lemma basisChangeMatrices (Bas : Module.Basis (Fin 3) GF4 Vec3) :
 
 private lemma basisMatrix_mulVec_single (Bas : Module.Basis (Fin 3) GF4 Vec3) (j : Fin 3) :
     (Matrix.of fun i k ↦ Bas k i) *ᵥ Pi.single j (1 : GF4) = Bas j := by simp [Matrix.mulVec_single]
+
 private lemma invBasisMatrix_mulVec_basis (Bas : Module.Basis (Fin 3) GF4 Vec3) {Q : Mat3}
     (hQP : Q * (Matrix.of fun i k ↦ Bas k i) = 1) (j : Fin 3) :
     Q *ᵥ Bas j = Pi.single j (1 : GF4) := by
@@ -730,6 +740,7 @@ private noncomputable def hermForm (M : Mat3) (u v : Vec3) : GF4 := (frob2 ∘ u
 private lemma hermForm_add_right (M : Mat3) (u v w : Vec3) :
     hermForm M u (v + w) = hermForm M u v + hermForm M u w := by
   simp [hermForm, Matrix.mulVec_add, dotProduct_add]
+
 private lemma hermForm_smul_right (M : Mat3) (a : GF4) (u v : Vec3) :
     hermForm M u (a • v) = a * hermForm M u v := by
   simp [hermForm, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]

@@ -45,39 +45,53 @@ variable {α : Type*} {M : Matroid α}
 /-- `SetLike` structure on `M.ProperFlat` by inclusion in `Set α`. -/
 instance instSetLike : SetLike M.ProperFlat α :=
   ⟨fun F ↦ (F.carrier : Set α), fun ⟨_, _, _⟩ ⟨_, _, _⟩ h ↦ by congr; exact SetLike.coe_injective h⟩
+
 /-- Partial order on `M.ProperFlat` ordered by flat inclusion. -/
 instance instPartialOrder : PartialOrder M.ProperFlat := .ofSetLike M.ProperFlat
+
 /-- Coercion from `M.ProperFlat` to `M.Flat`. -/
 instance instCoeFlat : CoeOut M.ProperFlat M.Flat := ⟨ProperFlat.carrier⟩
+
 /-- Membership in `F.carrier` agrees with membership in `F : M.ProperFlat`. -/
 @[simp, grind =] lemma mem_carrier {F : M.ProperFlat} {e : α} :
     e ∈ F.carrier ↔ e ∈ (F : Set α) := Iff.rfl
+
 /-- Coercing `F.carrier` to `Set α` agrees with coercing `F` directly. -/
 @[simp] lemma coe_carrier (F : M.ProperFlat) : ((F.carrier : M.Flat) : Set α) = (F : Set α) := rfl
+
 /-- Coercion of `ProperFlat.mk` to `Set α` returns the underlying flat's set. -/
 @[simp] lemma coe_mk (F : M.Flat) (hbot : ⊥ < F) (htop : F < ⊤) :
     ((⟨F, hbot, htop⟩ : M.ProperFlat) : Set α) = (F : Set α) := rfl
+
 /-- Membership in `ProperFlat.mk` reduces to membership in the underlying flat. -/
 @[simp, grind =] lemma mem_mk {F : M.Flat} {hbot : ⊥ < F} {htop : F < ⊤} {e : α} :
     e ∈ (⟨F, hbot, htop⟩ : M.ProperFlat) ↔ e ∈ F := Iff.rfl
+
 /-- Extensionality for proper flats of `M` by element membership. -/
 @[ext] theorem ext {F₁ F₂ : M.ProperFlat} (h : ∀ e, e ∈ F₁ ↔ e ∈ F₂) : F₁ = F₂ := SetLike.ext h
+
 /-- Injectivity of `ProperFlat.carrier`. -/
 theorem carrier_injective : Function.Injective (ProperFlat.carrier (M := M)) :=
   fun ⟨_, _, _⟩ ⟨_, _, _⟩ h ↦ by congr
+
 /-- Order compatibility of `ProperFlat.carrier` with `(· ≤ ·)`. -/
 @[simp, grind =] lemma carrier_le_carrier {F₁ F₂ : M.ProperFlat} :
     F₁.carrier ≤ F₂.carrier ↔ F₁ ≤ F₂ := Iff.rfl
+
 /-- Strict order compatibility of `ProperFlat.carrier` with `(· < ·)`. -/
 @[simp, grind =] lemma carrier_lt_carrier {F₁ F₂ : M.ProperFlat} :
     F₁.carrier < F₂.carrier ↔ F₁ < F₂ := Iff.rfl
+
 /-- Every proper flat is a subset of the ground set `M.E`. -/
 lemma subset_ground (F : M.ProperFlat) : (F : Set α) ⊆ M.E := F.carrier.subset_ground
+
 /-- Every proper flat strictly contains `M.loops`. -/
 lemma loops_ssubset (F : M.ProperFlat) : M.loops ⊂ (F : Set α) := F.bot_lt
+
 /-- Every proper flat contains at least one nonloop element of `M`. -/
 lemma exists_mem_sdiff_loops (F : M.ProperFlat) : ∃ e ∈ (F : Set α), e ∈ M.E \ M.loops :=
   let ⟨e, heF, heL⟩ := exists_of_ssubset F.loops_ssubset; ⟨e, heF, F.subset_ground heF, heL⟩
+
 private lemma flat_rk_lt_of_lt [RankFinite M] {F₁ F₂ : M.Flat} (h : F₁ < F₂) :
     M.rk (F₁ : Set α) < M.rk (F₂ : Set α) := by
   obtain ⟨e, he₂, he₁⟩ := exists_of_ssubset (show (F₁ : Set α) ⊂ F₂ from h)
@@ -87,20 +101,25 @@ private lemma flat_rk_lt_of_lt [RankFinite M] {F₁ F₂ : M.Flat} (h : F₁ < F
   rw [← cast_rk_eq (M.isRkFinite_set _), ← cast_rk_eq (M.isRkFinite_set _)] at h1 h2
   have hle : M.rk (F₁ : Set α) + 1 ≤ M.rk (F₂ : Set α) := by exact_mod_cast h1.symm.trans_le h2
   omega
+
 /-- Every proper flat of a finite-rank matroid has rank at least `1`. -/
 lemma one_le_rk [RankFinite M] (F : M.ProperFlat) : 1 ≤ M.rk (F : Set α) := by
   have hlt := flat_rk_lt_of_lt F.bot_lt
   rw [Flat.coe_bot, loops, rk_closure_eq, rk_empty, coe_carrier] at hlt; omega
+
 /-- Every proper flat of a finite-rank matroid has rank strictly less than `M.rank`. -/
 lemma rk_lt_rank [RankFinite M] (F : M.ProperFlat) : M.rk (F : Set α) < M.rank := by
   have hlt := flat_rk_lt_of_lt F.lt_top; rwa [Flat.coe_top, rk_ground, coe_carrier] at hlt
+
 /-- Strictly ordered proper flats of a finite-rank matroid have strictly ordered ranks. -/
 lemma rk_lt_rk_of_lt [RankFinite M] {F₁ F₂ : M.ProperFlat} (h : F₁ < F₂) :
     M.rk (F₁ : Set α) < M.rk (F₂ : Set α) := by
   simpa only [coe_carrier] using flat_rk_lt_of_lt (carrier_lt_carrier.mpr h)
+
 /-- When `M` has finite rank and `M.rank ≤ 1`, `M.ProperFlat` is empty. -/
 theorem isEmpty_of_rank_le_one [RankFinite M] (hr : M.rank ≤ 1) : IsEmpty M.ProperFlat :=
   ⟨fun F ↦ by have := F.one_le_rk; have := F.rk_lt_rank; omega⟩
+
 /-- On any finite matroid `M`, the type `M.ProperFlat` of proper flats is finite. -/
 instance instFinite [M.Finite] : _root_.Finite M.ProperFlat :=
   have : _root_.Finite (𝒫 M.E) := M.ground_finite.powerset
@@ -108,6 +127,7 @@ instance instFinite [M.Finite] : _root_.Finite M.ProperFlat :=
     (fun F : M.Flat ↦ (⟨F, F.subset_ground⟩ : 𝒫 M.E))
     (fun _ _ h ↦ SetLike.coe_injective (congrArg Subtype.val h))
   _root_.Finite.of_injective ProperFlat.carrier carrier_injective
+
 private noncomputable def mkFreePairAtom {a b x : α} (hx : x = a ∨ x = b) (hab : a ≠ b) :
     (freeOn {a, b}).ProperFlat :=
   ⟨⟨{x}, by rcases hx with rfl | rfl <;>
@@ -118,6 +138,7 @@ private noncomputable def mkFreePairAtom {a b x : α} (hx : x = a ∨ x = b) (ha
        rcases hx with rfl | rfl <;> refine ssubset_iff_subset_ne.mpr ⟨by simp, fun hEq ↦ hab ?_⟩
        · exact (mem_singleton_iff.mp (hEq ▸ mem_insert_of_mem x (mem_singleton b))).symm
        · exact mem_singleton_iff.mp (hEq ▸ mem_insert a _)⟩
+
 /-- Non-vacuity witness: on any nontrivial carrier `α`, some finite matroid has a proper flat. -/
 theorem exists_nonempty_properFlat [Nontrivial α] :
     ∃ M : Matroid α, M.Finite ∧ Nonempty M.ProperFlat :=
@@ -129,18 +150,23 @@ section Incomparability
 variable {α : Type*} {M : Matroid α}
 /-- Two proper flats `F` and `G` of `M` are incomparable if neither contains the other. -/
 def AreIncomparableFlats (F G : M.ProperFlat) : Prop := ¬ (F ≤ G) ∧ ¬ (G ≤ F)
+
 /-- Definitional equation for `Matroid.AreIncomparableFlats`. -/
 lemma areIncomparableFlats_def (F G : M.ProperFlat) :
     AreIncomparableFlats F G = (¬ (F ≤ G) ∧ ¬ (G ≤ F)) := rfl
+
 /-- Characterization of `Matroid.AreIncomparableFlats` as mutual non-containment. -/
 @[simp, grind =] lemma areIncomparableFlats_iff {F G : M.ProperFlat} :
     AreIncomparableFlats F G ↔ ¬ (F ≤ G) ∧ ¬ (G ≤ F) := Iff.rfl
+
 /-- Irreflexivity of `Matroid.AreIncomparableFlats`. -/
 lemma not_areIncomparableFlats_self (F : M.ProperFlat) : ¬ AreIncomparableFlats F F :=
   fun h ↦ h.1 le_rfl
+
 /-- Symmetry of `Matroid.AreIncomparableFlats`. -/
 @[symm] lemma AreIncomparableFlats.symm {F G : M.ProperFlat} (h : AreIncomparableFlats F G) :
   AreIncomparableFlats G F := ⟨h.2, h.1⟩
+
 /-- Positive and negative witnesses for `Matroid.AreIncomparableFlats` on any nontrivial type. -/
 theorem exists_areIncomparableFlats_and_not [Nontrivial α] :
     (∃ (M : Matroid α) (F G : M.ProperFlat), M.Finite ∧ AreIncomparableFlats F G) ∧
@@ -159,38 +185,46 @@ variable {α : Type*} (R : Type*) [CommSemiring R]
 noncomputable def incomparableFlatIdeal (M : Matroid α) : Ideal (MvPolynomial M.ProperFlat R) :=
   Ideal.span {p | ∃ F G : M.ProperFlat, AreIncomparableFlats F G ∧
     p = MvPolynomial.X F * MvPolynomial.X G}
+
 /-- Definitional equation for `Matroid.incomparableFlatIdeal`. -/
 lemma incomparableFlatIdeal_def (M : Matroid α) :
     incomparableFlatIdeal R M = Ideal.span {p | ∃ F G : M.ProperFlat, AreIncomparableFlats F G ∧
       p = MvPolynomial.X F * MvPolynomial.X G} := rfl
+
 /-- Incidence linear form $\ell_e^+ = \sum_{e \in F} x_F$ in `MvPolynomial M.ProperFlat R`. -/
 noncomputable def chowIncidenceForm (M : Matroid α) [M.Finite] (e : α) :
     MvPolynomial M.ProperFlat R :=
   ∑ F ∈ (Set.toFinite {F : M.ProperFlat | e ∈ (F.carrier : Set α)}).toFinset, MvPolynomial.X F
+
 /-- Definitional equation for `Matroid.chowIncidenceForm`. -/
 lemma chowIncidenceForm_def (M : Matroid α) [M.Finite] (e : α) :
     chowIncidenceForm R M e = ∑ F ∈ (Set.toFinite
       {F : M.ProperFlat | e ∈ (F.carrier : Set α)}).toFinset, MvPolynomial.X F := rfl
+
 /-- Expresses `chowIncidenceForm R M e` as a filtered `Fintype` sum over proper flats containing
 `e`. -/
 lemma chowIncidenceForm_eq_sum (M : Matroid α) [M.Finite] [Fintype M.ProperFlat] (e : α)
     [DecidablePred (fun F : M.ProperFlat ↦ e ∈ (F.carrier : Set α))] :
     chowIncidenceForm R M e = ∑ F : M.ProperFlat with e ∈ (F.carrier : Set α), MvPolynomial.X F :=
   Finset.sum_congr (by ext; simp) fun _ _ ↦ rfl
+
 /-- Complement linear form $\ell_e^- = \sum_{e \notin F} x_F$ in `MvPolynomial M.ProperFlat R`. -/
 noncomputable def chowComplForm (M : Matroid α) [M.Finite] (e : α) :
     MvPolynomial M.ProperFlat R :=
   ∑ F ∈ (Set.toFinite {F : M.ProperFlat | e ∉ (F.carrier : Set α)}).toFinset, MvPolynomial.X F
+
 /-- Definitional equation for `Matroid.chowComplForm`. -/
 lemma chowComplForm_def (M : Matroid α) [M.Finite] (e : α) :
     chowComplForm R M e = ∑ F ∈ (Set.toFinite
       {F : M.ProperFlat | e ∉ (F.carrier : Set α)}).toFinset, MvPolynomial.X F := rfl
+
 /-- Expresses `chowComplForm R M e` as a filtered `Fintype` sum over proper flats not containing
 `e`. -/
 lemma chowComplForm_eq_sum (M : Matroid α) [M.Finite] [Fintype M.ProperFlat] (e : α)
     [DecidablePred (fun F : M.ProperFlat ↦ e ∉ (F.carrier : Set α))] :
     chowComplForm R M e = ∑ F : M.ProperFlat with e ∉ (F.carrier : Set α), MvPolynomial.X F :=
   Finset.sum_congr (by ext; simp) fun _ _ ↦ rfl
+
 /-- Partition of the total variable sum into $\ell_e^+ + \ell_e^-$ for any `e : α`. -/
 theorem chowIncidenceForm_add_chowComplForm (M : Matroid α) [M.Finite] (e : α) :
     chowIncidenceForm R M e + chowComplForm R M e =
@@ -207,41 +241,53 @@ noncomputable def chowLinearIdeal (M : Matroid α) [M.Finite] :
     Ideal (MvPolynomial M.ProperFlat R) :=
   Ideal.span {p | ∃ e₁ ∈ M.E \ M.loops, ∃ e₂ ∈ M.E \ M.loops,
     p = chowIncidenceForm R M e₁ - chowIncidenceForm R M e₂}
+
 /-- Definitional equation for `Matroid.chowLinearIdeal`. -/
 lemma chowLinearIdeal_def (M : Matroid α) [M.Finite] :
     chowLinearIdeal R M = Ideal.span {p | ∃ e₁ ∈ M.E \ M.loops, ∃ e₂ ∈ M.E \ M.loops,
       p = chowIncidenceForm R M e₁ - chowIncidenceForm R M e₂} := rfl
+
 /-- The Chow ideal $I_{\mathrm{Chow}}(M; R) = I_{\mathrm{inc}}(M; R) + J_{\mathrm{lin}}(M; R)$. -/
 noncomputable def chowIdeal (M : Matroid α) [M.Finite] : Ideal (MvPolynomial M.ProperFlat R) :=
   incomparableFlatIdeal R M ⊔ chowLinearIdeal R M
+
 /-- Definitional equation for `Matroid.chowIdeal`. -/
 lemma chowIdeal_def (M : Matroid α) [M.Finite] :
     chowIdeal R M = incomparableFlatIdeal R M ⊔ chowLinearIdeal R M := rfl
+
 /-- The Feichtner–Yuzvinsky Bergman Chow ring $A^*(M; R) = S_M(R) / I_{\mathrm{Chow}}(M; R)$. -/
 abbrev ChowRing (M : Matroid α) [M.Finite] : Type _ := MvPolynomial M.ProperFlat R ⧸ chowIdeal R M
+
 /-- The Chow class $\bar{x}_F \in A^*(M; R)$ of a proper flat `F : M.ProperFlat`. -/
 noncomputable def chowFlatClass (M : Matroid α) [M.Finite] (F : M.ProperFlat) : ChowRing R M :=
   Ideal.Quotient.mk (chowIdeal R M) (MvPolynomial.X F)
+
 /-- Definitional equation for `Matroid.chowFlatClass`. -/
 lemma chowFlatClass_def (M : Matroid α) [M.Finite] (F : M.ProperFlat) :
     chowFlatClass R M F = Ideal.Quotient.mk (chowIdeal R M) (MvPolynomial.X F) := rfl
+
 /-- The incidence linear Chow class $\beta_M(e) = \ell_e^+ \bmod I_{\mathrm{Chow}}(M; R)$. -/
 noncomputable def chowBetaClass (M : Matroid α) [M.Finite] (e : α) : ChowRing R M :=
   Ideal.Quotient.mk (chowIdeal R M) (chowIncidenceForm R M e)
+
 /-- Definitional equation for `Matroid.chowBetaClass`. -/
 lemma chowBetaClass_def (M : Matroid α) [M.Finite] (e : α) :
     chowBetaClass R M e = Ideal.Quotient.mk (chowIdeal R M) (chowIncidenceForm R M e) := rfl
+
 /-- The complement linear Chow class $\alpha_M(e) = \ell_e^- \bmod I_{\mathrm{Chow}}(M; R)$. -/
 noncomputable def chowAlphaClass (M : Matroid α) [M.Finite] (e : α) : ChowRing R M :=
   Ideal.Quotient.mk (chowIdeal R M) (chowComplForm R M e)
+
 /-- Definitional equation for `Matroid.chowAlphaClass`. -/
 lemma chowAlphaClass_def (M : Matroid α) [M.Finite] (e : α) :
     chowAlphaClass R M e = Ideal.Quotient.mk (chowIdeal R M) (chowComplForm R M e) := rfl
+
 /-- Any two nonloops `e₁, e₂ ∈ M.E \ M.loops` define the same incidence class `chowBetaClass`. -/
 theorem chowBetaClass_eq_of_mem_sdiff_loops {M : Matroid α} [M.Finite]
     {e₁ e₂ : α} (he₁ : e₁ ∈ M.E \ M.loops) (he₂ : e₂ ∈ M.E \ M.loops) :
     chowBetaClass R M e₁ = chowBetaClass R M e₂ :=
   Ideal.Quotient.eq.mpr <| Ideal.mem_sup_right (Ideal.subset_span ⟨e₁, he₁, e₂, he₂, rfl⟩)
+
 /-- Any two nonloops `e₁, e₂ ∈ M.E \ M.loops` define the same complement class `chowAlphaClass`. -/
 theorem chowAlphaClass_eq_of_mem_sdiff_loops {M : Matroid α} [M.Finite]
     {e₁ e₂ : α} (he₁ : e₁ ∈ M.E \ M.loops) (he₂ : e₂ ∈ M.E \ M.loops) :
@@ -252,40 +298,49 @@ theorem chowAlphaClass_eq_of_mem_sdiff_loops {M : Matroid α} [M.Finite]
         linear_combination chowIncidenceForm_add_chowComplForm R M e₁ -
           chowIncidenceForm_add_chowComplForm R M e₂]
     exact Ideal.subset_span ⟨e₂, he₂, e₁, he₁, rfl⟩
+
 /-- Canonical Bergman incidence class $\beta_M \in A^*(M; R)$ (`0` when `M.E \ M.loops = ∅`). -/
 noncomputable def bergmanBetaClass (M : Matroid α) [M.Finite] : ChowRing R M := by
   classical exact if h : (M.E \ M.loops).Nonempty then chowBetaClass R M h.some else 0
+
 /-- Characterization of `Matroid.bergmanBetaClass` via `(M.E \ M.loops).Nonempty`. -/
 lemma bergmanBetaClass_def (M : Matroid α) [M.Finite] [Decidable (M.E \ M.loops).Nonempty] :
     bergmanBetaClass R M =
       if h : (M.E \ M.loops).Nonempty then chowBetaClass R M h.some else 0 := by
   dsimp only [bergmanBetaClass]; split_ifs <;> rfl
+
 /-- For any nonloop `e ∈ M.E \ M.loops`, `chowBetaClass R M e = bergmanBetaClass R M`. -/
 @[simp] theorem chowBetaClass_eq_bergmanBetaClass {M : Matroid α} [M.Finite] {e : α}
     (he : e ∈ M.E \ M.loops) : chowBetaClass R M e = bergmanBetaClass R M := by classical
   have hne : (M.E \ M.loops).Nonempty := ⟨e, he⟩; rw [bergmanBetaClass_def, dite_eq_left hne]
   exact chowBetaClass_eq_of_mem_sdiff_loops R he hne.some_mem
+
 /-- When `M` has no nonloops, `bergmanBetaClass R M = 0`. -/
 @[simp] theorem bergmanBetaClass_eq_zero_of_sdiff_loops_eq_empty {M : Matroid α} [M.Finite]
     (h : M.E \ M.loops = ∅) : bergmanBetaClass R M = 0 := by classical
   rw [bergmanBetaClass_def, dite_eq_right (h ▸ not_nonempty_empty)]
+
 /-- Canonical Bergman complement class $\alpha_M \in A^*(M; R)$ (`0` when `M.E \ M.loops = ∅`). -/
 noncomputable def bergmanAlphaClass (M : Matroid α) [M.Finite] : ChowRing R M := by
   classical exact if h : (M.E \ M.loops).Nonempty then chowAlphaClass R M h.some else 0
+
 /-- Characterization of `Matroid.bergmanAlphaClass` via `(M.E \ M.loops).Nonempty`. -/
 lemma bergmanAlphaClass_def (M : Matroid α) [M.Finite] [Decidable (M.E \ M.loops).Nonempty] :
     bergmanAlphaClass R M =
       if h : (M.E \ M.loops).Nonempty then chowAlphaClass R M h.some else 0 := by
   dsimp only [bergmanAlphaClass]; split_ifs <;> rfl
+
 /-- For any nonloop `e ∈ M.E \ M.loops`, `chowAlphaClass R M e = bergmanAlphaClass R M`. -/
 @[simp] theorem chowAlphaClass_eq_bergmanAlphaClass {M : Matroid α} [M.Finite] {e : α}
     (he : e ∈ M.E \ M.loops) : chowAlphaClass R M e = bergmanAlphaClass R M := by classical
   have hne : (M.E \ M.loops).Nonempty := ⟨e, he⟩; rw [bergmanAlphaClass_def, dite_eq_left hne]
   exact chowAlphaClass_eq_of_mem_sdiff_loops R he hne.some_mem
+
 /-- When `M` has no nonloops, `bergmanAlphaClass R M = 0`. -/
 @[simp] theorem bergmanAlphaClass_eq_zero_of_sdiff_loops_eq_empty {M : Matroid α} [M.Finite]
     (h : M.E \ M.loops = ∅) : bergmanAlphaClass R M = 0 := by classical
   rw [bergmanAlphaClass_def, dite_eq_right (h ▸ not_nonempty_empty)]
+
 /-- Whenever `M` has a nonloop, `bergmanBetaClass + bergmanAlphaClass` sums all `chowFlatClass`. -/
 theorem bergmanBetaClass_add_bergmanAlphaClass {M : Matroid α} [M.Finite]
     (hne : (M.E \ M.loops).Nonempty) :
@@ -303,11 +358,13 @@ lemma isHomogeneous_chowIncidenceForm (M : Matroid α) [M.Finite] (e : α) :
     (chowIncidenceForm R M e).IsHomogeneous 1 := by classical
   have := Fintype.ofFinite M.ProperFlat; rw [chowIncidenceForm_eq_sum]
   exact MvPolynomial.IsHomogeneous.sum _ _ 1 fun F _ ↦ MvPolynomial.isHomogeneous_X R F
+
 /-- `chowComplForm R M e` is homogeneous of degree `1`. -/
 lemma isHomogeneous_chowComplForm (M : Matroid α) [M.Finite] (e : α) :
     (chowComplForm R M e).IsHomogeneous 1 := by classical
   have := Fintype.ofFinite M.ProperFlat; rw [chowComplForm_eq_sum]
   exact MvPolynomial.IsHomogeneous.sum _ _ 1 fun F _ ↦ MvPolynomial.isHomogeneous_X R F
+
 /-- `incomparableFlatIdeal R M` is homogeneous for `MvPolynomial.homogeneousSubmodule`. -/
 theorem isHomogeneous_incomparableFlatIdeal (M : Matroid α) :
     (incomparableFlatIdeal R M).IsHomogeneous
@@ -326,58 +383,71 @@ theorem isHomogeneous_chowLinearIdeal (M : Matroid α) [M.Finite] :
     ⟨1, hEq ▸ Submodule.sub_mem (MvPolynomial.homogeneousSubmodule M.ProperFlat R 1)
       ((MvPolynomial.mem_homogeneousSubmodule 1 _).mpr (isHomogeneous_chowIncidenceForm R M e₁))
       ((MvPolynomial.mem_homogeneousSubmodule 1 _).mpr (isHomogeneous_chowIncidenceForm R M e₂))⟩
+
 /-- `chowIdeal R M` is homogeneous for `MvPolynomial.homogeneousSubmodule`. -/
 theorem isHomogeneous_chowIdeal (M : Matroid α) [M.Finite] :
     (chowIdeal R M).IsHomogeneous (MvPolynomial.homogeneousSubmodule M.ProperFlat R) :=
   (isHomogeneous_incomparableFlatIdeal R M).sup (isHomogeneous_chowLinearIdeal R M)
+
 /-- The degree-`k` graded piece $A^k(M; R)$ of `ChowRing R M`. -/
 noncomputable def chowPiece (M : Matroid α) [M.Finite] (k : ℕ) : Submodule R (ChowRing R M) :=
   TauCeti.GradedAlgebra.quotientPiece (MvPolynomial.homogeneousSubmodule M.ProperFlat R)
     (chowIdeal R M) k
+
 /-- Definitional equation for `Matroid.chowPiece`. -/
 lemma chowPiece_def (M : Matroid α) [M.Finite] (k : ℕ) :
     chowPiece R M k = TauCeti.GradedAlgebra.quotientPiece
       (MvPolynomial.homogeneousSubmodule M.ProperFlat R) (chowIdeal R M) k := rfl
+
 /-- Membership in `chowPiece R M k` is representability by a degree-`k` homogeneous polynomial. -/
 lemma mem_chowPiece_iff {M : Matroid α} [M.Finite] {k : ℕ} {x : ChowRing R M} :
     x ∈ chowPiece R M k ↔ ∃ p : MvPolynomial M.ProperFlat R, p.IsHomogeneous k ∧
       Ideal.Quotient.mk (chowIdeal R M) p = x := by
   simp only [chowPiece_def, TauCeti.GradedAlgebra.mem_quotientPiece_iff,
     MvPolynomial.mem_homogeneousSubmodule]
+
 /-- Each flat generator `chowFlatClass R M F` lies in degree `1`. -/
 @[simp] lemma chowFlatClass_mem_chowPiece_one (M : Matroid α) [M.Finite] (F : M.ProperFlat) :
     chowFlatClass R M F ∈ chowPiece R M 1 :=
   (mem_chowPiece_iff R).mpr ⟨MvPolynomial.X F, MvPolynomial.isHomogeneous_X R F, rfl⟩
+
 /-- Each incidence class `chowBetaClass R M e` lies in degree `1`. -/
 @[simp] lemma chowBetaClass_mem_chowPiece_one (M : Matroid α) [M.Finite] (e : α) :
     chowBetaClass R M e ∈ chowPiece R M 1 :=
   (mem_chowPiece_iff R).mpr ⟨chowIncidenceForm R M e, isHomogeneous_chowIncidenceForm R M e, rfl⟩
+
 /-- Each complement class `chowAlphaClass R M e` lies in degree `1`. -/
 @[simp] lemma chowAlphaClass_mem_chowPiece_one (M : Matroid α) [M.Finite] (e : α) :
     chowAlphaClass R M e ∈ chowPiece R M 1 :=
   (mem_chowPiece_iff R).mpr ⟨chowComplForm R M e, isHomogeneous_chowComplForm R M e, rfl⟩
+
 /-- The canonical Bergman incidence class `bergmanBetaClass R M` lies in degree `1`. -/
 @[simp] lemma bergmanBetaClass_mem_chowPiece_one (M : Matroid α) [M.Finite] :
     bergmanBetaClass R M ∈ chowPiece R M 1 := by
   classical rw [bergmanBetaClass_def]; split_ifs with h
   exacts [chowBetaClass_mem_chowPiece_one R M h.some, (chowPiece R M 1).zero_mem]
+
 /-- The canonical Bergman complement class `bergmanAlphaClass R M` lies in degree `1`. -/
 @[simp] lemma bergmanAlphaClass_mem_chowPiece_one (M : Matroid α) [M.Finite] :
     bergmanAlphaClass R M ∈ chowPiece R M 1 := by
   classical rw [bergmanAlphaClass_def]; split_ifs with h
   exacts [chowAlphaClass_mem_chowPiece_one R M h.some, (chowPiece R M 1).zero_mem]
+
 /-- Internal `ℕ`-graded `R`-algebra structure on `ChowRing R M` graded by `chowPiece R M`. -/
 @[instance_reducible]
 noncomputable def gradedAlgebraChowPiece (M : Matroid α) [M.Finite] :
     GradedAlgebra (chowPiece R M) :=
   TauCeti.GradedAlgebra.gradedAlgebraQuotientPiece
     (MvPolynomial.homogeneousSubmodule M.ProperFlat R) (chowIdeal R M) (isHomogeneous_chowIdeal R M)
+
 /-- Direct-sum decomposition of `ChowRing R M` into `chowPiece R M`. -/
 theorem isInternal_chowPiece (M : Matroid α) [M.Finite] : DirectSum.IsInternal (chowPiece R M) :=
   (gradedAlgebraChowPiece R M).isInternal
+
 /-- Multiplicative grading compatibility on `ChowRing R M`. -/
 instance instGradedMonoidChowPiece (M : Matroid α) [M.Finite] :
     SetLike.GradedMonoid (chowPiece R M) := (gradedAlgebraChowPiece R M).toGradedMonoid
+
 /-- Every polynomial in `chowIdeal R M` has zero constant coefficient. -/
 lemma constantCoeff_eq_zero_of_mem_chowIdeal {M : Matroid α} [M.Finite]
     {p : MvPolynomial M.ProperFlat R} (hp : p ∈ chowIdeal R M) :
@@ -393,6 +463,7 @@ lemma constantCoeff_eq_zero_of_mem_chowIdeal {M : Matroid α} [M.Finite]
         (isHomogeneous_chowIncidenceForm R M e₂).constantCoeff_eq_zero one_ne_zero, sub_self])
     (by simp) (fun _ _ _ _ hx hy ↦ by simp [hx, hy]) (fun _ _ _ hx ↦ by simp [hx]) hv
   simp [hu0, hv0]
+
 /-- Canonical `R`-linear isomorphism $R \xrightarrow{\sim} A^0(M; R)$. -/
 noncomputable def chowPieceZeroLinearEquiv (M : Matroid α) [M.Finite] :
     R ≃ₗ[R] chowPiece R M 0 :=
@@ -407,9 +478,11 @@ noncomputable def chowPieceZeroLinearEquiv (M : Matroid α) [M.Finite] :
       rw [MvPolynomial.homogeneousSubmodule_zero, Submodule.mem_one] at hp
       obtain ⟨r, rfl⟩ := hp; ext; simp [← MvPolynomial.algebraMap_eq]; rfl)
     (LinearMap.ext fun r ↦ by simp)
+
 /-- Coercion evaluation of `chowPieceZeroLinearEquiv R M` on a scalar `r : R`. -/
 @[simp] lemma coe_chowPieceZeroLinearEquiv_apply (M : Matroid α) [M.Finite] (r : R) :
     (chowPieceZeroLinearEquiv R M r : ChowRing R M) = algebraMap R (ChowRing R M) r := rfl
+
 /-- Inverse evaluation of `chowPieceZeroLinearEquiv R M` on `algebraMap R (ChowRing R M) r`. -/
 @[simp] lemma chowPieceZeroLinearEquiv_symm_algebraMap (M : Matroid α) [M.Finite] (r : R) :
     (chowPieceZeroLinearEquiv R M).symm ⟨algebraMap R (ChowRing R M) r,
@@ -424,6 +497,7 @@ theorem chowFlatClass_mul_eq_zero_of_areIncomparableFlats {M : Matroid α} [M.Fi
     chowFlatClass R M F * chowFlatClass R M G = 0 := by
   rw [chowFlatClass_def, chowFlatClass_def, ← map_mul, Ideal.Quotient.eq_zero_iff_mem]
   exact Ideal.mem_sup_left (Ideal.subset_span ⟨F, G, h, rfl⟩)
+
 /-- Any monomial `MvPolynomial.monomial d c` whose support is not a chain maps to `0`. -/
 theorem chowMonomial_eq_zero_of_not_isChain_support {M : Matroid α} [M.Finite]
     {d : M.ProperFlat →₀ ℕ} (c : R) (hnot : ¬ IsChain (· ≤ ·) (d.support : Set M.ProperFlat)) :
@@ -447,20 +521,25 @@ theorem chowMonomial_eq_zero_of_not_isChain_support {M : Matroid α} [M.Finite]
       MvPolynomial.monomial_mul_monomial, one_mul, one_mul], map_mul, map_mul]
   change (chowFlatClass R M F * chowFlatClass R M G) * _ = 0
   rw [chowFlatClass_mul_eq_zero_of_areIncomparableFlats R hinc', zero_mul]
+
 /-- The squarefree flag monomial $\prod_{H \in s} \bar{x}_H \in A^*(M; R)$. -/
 noncomputable def chowFlagMonomial (M : Matroid α) [M.Finite] (s : Finset M.ProperFlat) :
     ChowRing R M := ∏ H ∈ s, chowFlatClass R M H
+
 /-- Definitional equation for `Matroid.chowFlagMonomial`. -/
 lemma chowFlagMonomial_def (M : Matroid α) [M.Finite] (s : Finset M.ProperFlat) :
     chowFlagMonomial R M s = ∏ H ∈ s, chowFlatClass R M H := rfl
+
 /-- The empty flag monomial equals `1`. -/
 @[simp] lemma chowFlagMonomial_empty (M : Matroid α) [M.Finite] : chowFlagMonomial R M ∅ = 1 :=
   Finset.prod_empty
+
 /-- Inserting a fresh flat `F ∉ s` multiplies `chowFlagMonomial R M s` by `chowFlatClass R M F`. -/
 @[simp] lemma chowFlagMonomial_insert (M : Matroid α) [M.Finite] [DecidableEq M.ProperFlat]
     {F : M.ProperFlat} {s : Finset M.ProperFlat} (hF : F ∉ s) :
     chowFlagMonomial R M (insert F s) = chowFlatClass R M F * chowFlagMonomial R M s :=
   Finset.prod_insert hF
+
 /-- Every flag monomial `chowFlagMonomial R M s` belongs to degree `s.card`. -/
 lemma chowFlagMonomial_mem_chowPiece (M : Matroid α) [M.Finite] (s : Finset M.ProperFlat) :
     chowFlagMonomial R M s ∈ chowPiece R M s.card :=
@@ -468,12 +547,15 @@ lemma chowFlagMonomial_mem_chowPiece (M : Matroid α) [M.Finite] (s : Finset M.P
       simpa using MvPolynomial.IsHomogeneous.prod s _ (fun _ ↦ 1)
         fun H _ ↦ MvPolynomial.isHomogeneous_X R H,
     by simp [chowFlagMonomial_def, chowFlatClass_def]⟩
+
 /-- Lower chain neighbor $F_{i - 1} \in \mathcal{L}(M)$ of `F` in `s` (`⊥` if minimal). -/
 noncomputable def chowLowerNeighbor {M : Matroid α} (s : Finset M.ProperFlat)
     (F : M.ProperFlat) : M.Flat := sSup {K : M.Flat | ∃ H ∈ s, H < F ∧ K = H.carrier}
+
 /-- Upper chain neighbor $F_{i + 1} \in \mathcal{L}(M)$ of `F` in `s` (`⊤` if maximal). -/
 noncomputable def chowUpperNeighbor {M : Matroid α} (s : Finset M.ProperFlat)
     (F : M.ProperFlat) : M.Flat := sInf {K : M.Flat | ∃ H ∈ s, F < H ∧ K = H.carrier}
+
 /-- In a chain `s`, `chowLowerNeighbor s F` is strictly below `F` and is either `⊥` or attained by
 an element of `s`. -/
 lemma chowLowerNeighbor_lt_of_isChain {M : Matroid α} {s : Finset M.ProperFlat}
@@ -493,6 +575,7 @@ lemma chowLowerNeighbor_lt_of_isChain {M : Matroid α} {s : Finset M.ProperFlat}
       (le_sSup (s := {K : M.Flat | ∃ H ∈ s, H < F ∧ K = H.carrier})
         ⟨H₀, hH₀.prop.1, hH₀.prop.2, rfl⟩)
     exact ⟨hsup.trans_lt hH₀.prop.2, Or.inr ⟨H₀, hH₀.prop.1, hH₀.prop.2, hsup⟩⟩
+
 /-- In a chain `s`, `chowUpperNeighbor s F` is strictly above `F` and is either `⊤` or attained by
 an element of `s`. -/
 lemma lt_chowUpperNeighbor_of_isChain {M : Matroid α} {s : Finset M.ProperFlat}
@@ -513,6 +596,7 @@ lemma lt_chowUpperNeighbor_of_isChain {M : Matroid α} {s : Finset M.ProperFlat}
         (hs.total hH₁.prop.1 hHs).elim id fun hge ↦ hH₁.eq_of_le ⟨hHs, hFH⟩ hge ▸ le_rfl)
     exact ⟨(ProperFlat.carrier_lt_carrier.mpr hH₁.prop.2).trans_eq hinf.symm,
       Or.inr ⟨H₁, hH₁.prop.1, hH₁.prop.2, hinf⟩⟩
+
 private lemma isChain_insert_of_between_lower {M : Matroid α} {s : Finset M.ProperFlat}
     (hs : IsChain (· ≤ ·) (s : Set M.ProperFlat)) {F G : M.ProperFlat} (hFs : F ∈ s)
     (hlow : chowLowerNeighbor s F < G.carrier) (hGF : G < F) :
@@ -525,6 +609,7 @@ private lemma isChain_insert_of_between_lower {M : Matroid α} {s : Finset M.Pro
           (le_sSup (s := {K : M.Flat | ∃ H ∈ s, H < F ∧ K = H.carrier})
             ⟨H, hHs, hlt, rfl⟩).trans hlow.le)
       (fun hFH ↦ Or.inl (hGF.le.trans hFH))⟩
+
 private lemma isChain_insert_of_between_upper {M : Matroid α} {s : Finset M.ProperFlat}
     (hs : IsChain (· ≤ ·) (s : Set M.ProperFlat)) {F G : M.ProperFlat} (hFs : F ∈ s)
     (hFG : F < G) (hup : G.carrier < chowUpperNeighbor s F) :
@@ -536,6 +621,7 @@ private lemma isChain_insert_of_between_upper {M : Matroid α} {s : Finset M.Pro
         ProperFlat.carrier_le_carrier.mp <| hup.le.trans <|
           sInf_le (s := {K : M.Flat | ∃ H ∈ s, F < H ∧ K = H.carrier}) ⟨H, hHs, hlt, rfl⟩)
       (fun hHF ↦ Or.inr (hHF.trans hFG.le))⟩
+
 /-- **Flag Refinement Identity**: for any chain `s : Finset M.ProperFlat`, `F ∈ s`,
 `a ∈ F \ chowLowerNeighbor s F`, and `b ∈ chowUpperNeighbor s F \ F`,
 `chowFlagMonomial R M s * chowFlatClass R M F` expands over refining proper flats `G` in the two
@@ -744,6 +830,7 @@ private lemma mk_monomial_mem_span_flagMonomials {M : Matroid α} [M.Finite] (k 
           (isChain_insert_of_between_upper hch hFs (Finset.mem_filter.mp hG).2.1
             (Finset.mem_filter.mp hG).2.2.1).1)
     · rw [chowMonomial_eq_zero_of_not_isChain_support R 1 hch]; exact Submodule.zero_mem _
+
 /-- **Squarefree Flag Spanning**: every graded piece `chowPiece R M k` is spanned over `R` by
 squarefree flag monomials `chowFlagMonomial R M s` over chains `s` of cardinality `k`. -/
 theorem chowPiece_eq_span_flagMonomials (M : Matroid α) [M.Finite] (k : ℕ) :
@@ -758,12 +845,14 @@ theorem chowPiece_eq_span_flagMonomials (M : Matroid α) [M.Finite] (k : ℕ) :
       AddMonoidAlgebra.supported_eq_span_single]; rfl
   rw [chowPiece_def, TauCeti.GradedAlgebra.quotientPiece_le_iff_of_eq_span _ (chowIdeal R M) hspan]
   rintro _ ⟨d, hd, rfl⟩; exact mk_monomial_mem_span_flagMonomials R k (k - d.support.card) hd rfl
+
 /-- **Top-Degree Vanishing (Rank Zero)**: if `M.rank = 0`, `chowPiece R M k = ⊥` for `1 ≤ k`. -/
 theorem chowPiece_eq_bot_of_rank_eq_zero {M : Matroid α} [M.Finite] (hr : M.rank = 0) {k : ℕ}
     (hk : 1 ≤ k) : chowPiece R M k = ⊥ := by
   have : IsEmpty M.ProperFlat := ProperFlat.isEmpty_of_rank_le_one (by omega)
   rw [chowPiece_eq_span_flagMonomials, Submodule.span_eq_bot]; rintro _ ⟨s, _, rfl, rfl⟩
   have := Finset.card_eq_zero.mpr (Finset.eq_empty_of_isEmpty s); omega
+
 /-- **Top-Degree Vanishing**: for `1 ≤ M.rank`, `chowPiece R M k = ⊥` whenever `M.rank ≤ k`. -/
 theorem chowPiece_eq_bot_of_rank_le {M : Matroid α} [M.Finite] (hr : 1 ≤ M.rank) {k : ℕ}
     (hk : M.rank ≤ k) : chowPiece R M k = ⊥ := by classical
@@ -776,11 +865,13 @@ theorem chowPiece_eq_bot_of_rank_le {M : Matroid α} [M.Finite] (hr : 1 ≤ M.ra
     Finset.card_le_card fun _ hj ↦ let ⟨F, _, hF⟩ := Finset.mem_image.mp hj
       hF ▸ Finset.mem_Ico.mpr ⟨F.one_le_rk, F.rk_lt_rank⟩
   rw [Nat.card_Ico] at hle_card; omega
+
 /-- The formal top piece `chowPiece R M (M.rank - 1)` is spanned by maximal-flag monomials. -/
 theorem chowPiece_sub_one_eq_span_maximalFlags (M : Matroid α) [M.Finite] :
     chowPiece R M (M.rank - 1) = Submodule.span R {x : ChowRing R M | ∃ s : Finset M.ProperFlat,
       IsChain (· ≤ ·) (s : Set M.ProperFlat) ∧ s.card = M.rank - 1 ∧
         x = chowFlagMonomial R M s} := chowPiece_eq_span_flagMonomials R M (M.rank - 1)
+
 /-- When `M.rank ≤ 1`, `ChowRing R M` is canonically isomorphic as an `R`-algebra to `R`. -/
 noncomputable def chowRingAlgEquivOfRankLeOne {M : Matroid α} [M.Finite] (hr : M.rank ≤ 1) :
     ChowRing R M ≃ₐ[R] R := by
@@ -791,10 +882,12 @@ noncomputable def chowRingAlgEquivOfRankLeOne {M : Matroid α} [M.Finite] (hr : 
   exact (Ideal.quotientEquivAlgOfEq R hbot).trans
     ((AlgEquiv.quotientBot R (MvPolynomial M.ProperFlat R)).trans
       (MvPolynomial.isEmptyAlgEquiv R M.ProperFlat))
+
 /-- Forward evaluation of `chowRingAlgEquivOfRankLeOne` on `algebraMap R (ChowRing R M) r`. -/
 lemma chowRingAlgEquivOfRankLeOne_algebraMap {M : Matroid α} [M.Finite] (hr : M.rank ≤ 1)
     (r : R) : chowRingAlgEquivOfRankLeOne R hr (algebraMap R (ChowRing R M) r) = r :=
   (chowRingAlgEquivOfRankLeOne R hr).commutes r
+
 /-- Forward evaluation of `chowRingAlgEquivOfRankLeOne` on a quotient class `mk p`. -/
 @[simp] lemma chowRingAlgEquivOfRankLeOne_mk {M : Matroid α} [M.Finite] (hr : M.rank ≤ 1)
     (p : MvPolynomial M.ProperFlat R) :
@@ -803,6 +896,7 @@ lemma chowRingAlgEquivOfRankLeOne_algebraMap {M : Matroid α} [M.Finite] (hr : M
   have : IsEmpty M.ProperFlat := ProperFlat.isEmpty_of_rank_le_one hr
   conv_lhs => rw [MvPolynomial.eq_C_of_isEmpty p, ← MvPolynomial.algebraMap_eq]
   exact chowRingAlgEquivOfRankLeOne_algebraMap R hr _
+
 /-- Inverse evaluation of `chowRingAlgEquivOfRankLeOne` on a scalar `r : R`. -/
 @[simp] lemma chowRingAlgEquivOfRankLeOne_symm_apply {M : Matroid α} [M.Finite] (hr : M.rank ≤ 1)
     (r : R) : (chowRingAlgEquivOfRankLeOne R hr).symm r = algebraMap R (ChowRing R M) r :=
@@ -812,6 +906,7 @@ section RankTwo
 variable {α : Type*}
 private lemma rk_eq_one_of_rk2 {M : Matroid α} [RankFinite M] (hr : M.rank = 2)
     (P : M.ProperFlat) : M.rk (P : Set α) = 1 := by have := P.one_le_rk; have := P.rk_lt_rank; omega
+
 /-- In rank `2`, the closure of any nonloop `{e}` is a proper flat (`⊥ < cl {e} < ⊤`). -/
 lemma properFlat_of_nonloop_of_rank_eq_two {M : Matroid α}
     (hr : M.rank = 2) {e : α} (he : e ∈ M.E \ M.loops) :
@@ -822,6 +917,7 @@ lemma properFlat_of_nonloop_of_rank_eq_two {M : Matroid α}
     show M.closure {e} ⊂ M.E from ssubset_of_subset_of_ne (M.closure_subset_ground _) fun hEq ↦ ?_⟩
   have hrk : M.rk (M.closure {e}) = M.rank := by rw [hEq, rk_ground]
   rw [rk_closure_eq, hnl.indep.rk_eq_ncard, ncard_singleton] at hrk; omega
+
 private lemma eq_ofClosure_of_mem_of_rank_eq_two {M : Matroid α} [RankFinite M] (hr : M.rank = 2)
     {P : M.ProperFlat} {e : α} (heP : e ∈ (P : Set α)) (he : e ∈ M.E \ M.loops) :
     P = ⟨Flat.ofClosure M {e}, (properFlat_of_nonloop_of_rank_eq_two hr he).1,
@@ -832,6 +928,7 @@ private lemma eq_ofClosure_of_mem_of_rank_eq_two {M : Matroid α} [RankFinite M]
     fun hlt ↦ ?_).symm
   have hrk := ProperFlat.rk_lt_rk_of_lt hlt; rw [rk_eq_one_of_rk2 hr, rk_eq_one_of_rk2 hr] at hrk
   omega
+
 /-- In rank `2`, the incidence linear form of a nonloop `e` is the single variable `X (cl {e})`. -/
 lemma chowIncidenceForm_eq_X_of_rank_eq_two (R : Type*) [CommSemiring R] {M : Matroid α}
     [M.Finite] (hr : M.rank = 2) {e : α} (he : e ∈ M.E \ M.loops) :
@@ -846,6 +943,7 @@ lemma chowIncidenceForm_eq_X_of_rank_eq_two (R : Type*) [CommSemiring R] {M : Ma
     ext P; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
     exact ⟨fun heP ↦ eq_ofClosure_of_mem_of_rank_eq_two hr heP he,
       fun hEq ↦ hEq ▸ M.mem_closure_self e he.1⟩, Finset.sum_singleton]
+
 /-- In any matroid `M` of rank `2`, there exist at least two distinct proper flats (atoms). -/
 theorem exists_pair_ne_properFlat_of_rank_eq_two {M : Matroid α} (hr : M.rank = 2) :
     ∃ P Q : M.ProperFlat, P ≠ Q := by
@@ -864,6 +962,7 @@ theorem exists_pair_ne_properFlat_of_rank_eq_two {M : Matroid α} (hr : M.rank =
   exact ((indep_singleton.mpr (isNonloop_iff_mem_compl_loops.mpr ha_nl)).insert_indep_iff_of_notMem
     (mem_singleton_iff.not.mpr hab.symm) |>.mp (pair_comm a b ▸ hB.indep)).2
     (hset.symm ▸ M.mem_closure_self b hb_nl.1)
+
 /-- In a finite matroid `M` of rank `2`, all proper-flat Chow classes `chowFlatClass R M P` are
 equal to one another. -/
 theorem chowFlatClass_eq_of_rank_eq_two (R : Type*) [CommRing R] {M : Matroid α} [M.Finite]
@@ -875,6 +974,7 @@ theorem chowFlatClass_eq_of_rank_eq_two (R : Type*) [CommRing R] {M : Matroid α
     rw [chowBetaClass_def, chowIncidenceForm_eq_X_of_rank_eq_two R hr he,
       ← eq_ofClosure_of_mem_of_rank_eq_two hr heA he, chowFlatClass_def]
   rw [hX P e₁ he₁P he₁_nl, hX Q e₂ he₂Q he₂_nl, chowBetaClass_eq_of_mem_sdiff_loops R he₁_nl he₂_nl]
+
 /-- In a finite matroid `M` of rank `2`, $\bar{x}_P \bar{x}_Q = 0$ for all `P, Q : M.ProperFlat`. -/
 theorem chowFlatClass_mul_eq_zero_of_rank_eq_two (R : Type*) [CommRing R] {M : Matroid α}
     [M.Finite] (hr : M.rank = 2) (P Q : M.ProperFlat) :
@@ -887,6 +987,7 @@ theorem chowFlatClass_mul_eq_zero_of_rank_eq_two (R : Type*) [CommRing R] {M : M
   exact chowFlatClass_mul_eq_zero_of_areIncomparableFlats R
     ⟨fun hle ↦ hne (eq_of_le_of_not_lt hle (hnot_lt P₁ P₂)),
       fun hge ↦ hne (eq_of_le_of_not_lt hge (hnot_lt P₂ P₁)).symm⟩
+
 /-- In rank `2`, $\alpha_M = (|\mathcal{L}^*(M)| - 1) \cdot \bar{x}_{P_0}$ for every atom `P₀`. -/
 theorem bergmanAlphaClass_eq_nsmul_of_rank_eq_two (R : Type*) [CommRing R] {M : Matroid α}
     [M.Finite] [Fintype M.ProperFlat] (hr : M.rank = 2) (P₀ : M.ProperFlat) :
@@ -904,6 +1005,7 @@ theorem bergmanAlphaClass_eq_nsmul_of_rank_eq_two (R : Type*) [CommRing R] {M : 
   exact add_left_cancel (hsum.trans <| by
     conv_lhs => rw [show Fintype.card M.ProperFlat = 1 + (Fintype.card M.ProperFlat - 1) by omega]
     rw [add_nsmul, one_nsmul])
+
 /-- Explicit `R`-algebra isomorphism $A^*(M; R) \xrightarrow{\sim} R[X] / (X^2)$ when
 `M.rank = 2`. -/
 noncomputable def chowRingAlgEquivQuotientXSqOfRankTwo (R : Type*) [CommRing R] {M : Matroid α}
@@ -941,6 +1043,7 @@ noncomputable def chowRingAlgEquivQuotientXSqOfRankTwo (R : Type*) [CommRing R] 
       rw [show fwd (chowFlatClass R M P) = xBar from MvPolynomial.aeval_X _ P,
         show bwd xBar = chowFlatClass R M P₀ from Polynomial.aeval_X _]
       exact chowFlatClass_eq_of_rank_eq_two R hr P₀ P)
+
 /-- Forward image of any flat class `chowFlatClass R M P` under
 `chowRingAlgEquivQuotientXSqOfRankTwo`. -/
 @[simp] lemma chowRingAlgEquivQuotientXSqOfRankTwo_chowFlatClass (R : Type*) [CommRing R]
@@ -948,6 +1051,7 @@ noncomputable def chowRingAlgEquivQuotientXSqOfRankTwo (R : Type*) [CommRing R] 
     chowRingAlgEquivQuotientXSqOfRankTwo R hr (chowFlatClass R M P) =
       Ideal.Quotient.mk (Ideal.span {(Polynomial.X : R[X]) ^ 2}) Polynomial.X :=
   MvPolynomial.aeval_X _ P
+
 /-- Forward image of `bergmanBetaClass R M` under `chowRingAlgEquivQuotientXSqOfRankTwo`. -/
 @[simp] lemma chowRingAlgEquivQuotientXSqOfRankTwo_bergmanBetaClass (R : Type*) [CommRing R]
     {M : Matroid α} [M.Finite] (hr : M.rank = 2) :
@@ -958,6 +1062,7 @@ noncomputable def chowRingAlgEquivQuotientXSqOfRankTwo (R : Type*) [CommRing R] 
   rw [← chowBetaClass_eq_bergmanBetaClass R he_nl, chowBetaClass_def,
     chowIncidenceForm_eq_X_of_rank_eq_two R hr he_nl, ← chowFlatClass_def]
   exact chowRingAlgEquivQuotientXSqOfRankTwo_chowFlatClass R hr _
+
 /-- Inverse image of $\bar{X}$ under `chowRingAlgEquivQuotientXSqOfRankTwo`. -/
 @[simp] lemma chowRingAlgEquivQuotientXSqOfRankTwo_symm_mk_X (R : Type*) [CommRing R]
     {M : Matroid α} [M.Finite] (hr : M.rank = 2) :
@@ -966,6 +1071,7 @@ noncomputable def chowRingAlgEquivQuotientXSqOfRankTwo (R : Type*) [CommRing R] 
       bergmanBetaClass R M :=
   (chowRingAlgEquivQuotientXSqOfRankTwo_bergmanBetaClass R hr) ▸
     (chowRingAlgEquivQuotientXSqOfRankTwo R hr).symm_apply_apply _
+
 /-- In rank `2`, `(chowRingAlgEquivQuotientXSqOfRankTwo R hr).symm` maps $\bar{X}$ to
 `chowFlatClass R M P` for every atom `P : M.ProperFlat`. -/
 theorem chowRingAlgEquivQuotientXSqOfRankTwo_symm_mk_X_eq_chowFlatClass (R : Type*) [CommRing R]
@@ -975,6 +1081,7 @@ theorem chowRingAlgEquivQuotientXSqOfRankTwo_symm_mk_X_eq_chowFlatClass (R : Typ
       chowFlatClass R M P :=
   (chowRingAlgEquivQuotientXSqOfRankTwo_chowFlatClass R hr P) ▸
     (chowRingAlgEquivQuotientXSqOfRankTwo R hr).symm_apply_apply _
+
 /-- Degree-`1` coefficient functional on `R[X] ⧸ (X ^ 2)`. -/
 noncomputable def coeffOneModXSq (R : Type*) [CommRing R] :
     (R[X] ⧸ Ideal.span {(Polynomial.X : R[X]) ^ 2}) →ₗ[R] R where
@@ -985,6 +1092,7 @@ noncomputable def coeffOneModXSq (R : Type*) [CommRing R] :
     Ideal.Quotient.mk_surjective y; exact Polynomial.coeff_add p q 1
   map_smul' r x := by obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x; exact
     AddMonoidAlgebra.coeff_smul_apply r p 1
+
 /-- Explicit `R`-linear isomorphism $R \xrightarrow{\sim} A^1(M; R)$ when `M.rank = 2`, sending
 $c \mapsto c \cdot \bar{x}_{P_0}$ (inverse sending every atom class $\bar{x}_P$ to `1`). -/
 noncomputable def chowPieceOneLinearEquivOfRankTwo (R : Type*) [CommRing R] {M : Matroid α}
@@ -1010,10 +1118,12 @@ noncomputable def chowPieceOneLinearEquivOfRankTwo (R : Type*) [CommRing R] {M :
     apply Subtype.ext; dsimp only
     rw [map_smul, chowRingAlgEquivQuotientXSqOfRankTwo_chowFlatClass, map_smul]
     change (c • (Polynomial.X : R[X]).coeff 1) • chowFlatClass R M P₀ = _; simp
+
 /-- Coercion evaluation of `chowPieceOneLinearEquivOfRankTwo` on a scalar `c : R`. -/
 @[simp] lemma coe_chowPieceOneLinearEquivOfRankTwo_apply (R : Type*) [CommRing R] {M : Matroid α}
     [M.Finite] (hr : M.rank = 2) (P₀ : M.ProperFlat) (c : R) :
     (chowPieceOneLinearEquivOfRankTwo R hr P₀ c : ChowRing R M) = c • chowFlatClass R M P₀ := rfl
+
 /-- Inverse evaluation of `chowPieceOneLinearEquivOfRankTwo` on any atom class `chowFlatClass`. -/
 @[simp] lemma chowPieceOneLinearEquivOfRankTwo_symm_chowFlatClass (R : Type*) [CommRing R]
     {M : Matroid α} [M.Finite] (hr : M.rank = 2) (P₀ P : M.ProperFlat) :

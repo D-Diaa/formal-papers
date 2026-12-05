@@ -303,13 +303,18 @@ instance instNormedSpaceReal (a b : ℝ) : NormedSpace ℝ (H2H10Complex a b) wh
   norm_smul_le r u := norm_smul_le r u.val
 
 @[simp, grind =] theorem val_zero (a b : ℝ) : (0 : H2H10Complex a b).val = 0 := rfl
+
 @[simp, grind =] theorem val_add {a b : ℝ} (u v : H2H10Complex a b) :
     (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] theorem val_neg {a b : ℝ} (u : H2H10Complex a b) : (-u).val = -u.val := rfl
+
 @[simp, grind =] theorem val_sub {a b : ℝ} (u v : H2H10Complex a b) :
     (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =] theorem val_smul_real {a b : ℝ} (r : ℝ) (u : H2H10Complex a b) :
     (r • u).val = r • u.val := rfl
+
 @[simp, grind =] theorem val_smul {a b : ℝ} (c : ℂ) (u : H2H10Complex a b) :
     (c • u).val = c • u.val := rfl
 
@@ -752,13 +757,18 @@ instance instNormedSpaceReal (a b : ℝ) : NormedSpace ℝ (H4H20Complex a b) wh
     exact norm_smul_le r u.val
 
 @[simp, grind =] theorem val_zero (a b : ℝ) : (0 : H4H20Complex a b).val = 0 := rfl
+
 @[simp, grind =] theorem val_add {a b : ℝ} (u v : H4H20Complex a b) :
     (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] theorem val_neg {a b : ℝ} (u : H4H20Complex a b) : (-u).val = -u.val := rfl
+
 @[simp, grind =] theorem val_sub {a b : ℝ} (u v : H4H20Complex a b) :
     (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =] theorem val_smul_real {a b : ℝ} (r : ℝ) (u : H4H20Complex a b) :
     (r • u).val = r • u.val := rfl
+
 @[simp, grind =] theorem val_smul {a b : ℝ} (c : ℂ) (u : H4H20Complex a b) :
     (c • u).val = c • u.val := rfl
 

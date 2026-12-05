@@ -96,6 +96,7 @@ noncomputable def radialCollapse : TreeGluedSpace D → TreeGluedSpace (radialGl
 
 @[simp, grind =] theorem radialCollapse_piecePt (i : I) (x : D.X i) :
     radialCollapse D (piecePt i x) = piecePt (D := radialGluing D) i (radialPt D i x) := rfl
+
 @[simp, grind =] theorem radialCollapse_edgePt {i : I} (hi : i ≠ D.tree.root) {t : ℝ}
     (ht : 0 < t ∧ t < D.edgeLen i) :
     radialCollapse D (edgePt (D := D) i hi t ht) = edgePt (D := radialGluing D) i hi t ht := rfl
@@ -238,14 +239,17 @@ noncomputable def pieceShadowVert (p : Σ j, D.X j) (a : I) : D.X a :=
 
 private lemma pieceShadowVert_self (i : I) (x : D.X i) :
     pieceShadowVert D ⟨i, x⟩ i = x := by unfold pieceShadowVert; simp
+
 private lemma pieceShadowVert_of_not_isAnc (p : Σ j, D.X j) {a : I} (hna : ¬ D.tree.IsAnc a p.1) :
     pieceShadowVert D p a = D.attachChild a := by
   unfold pieceShadowVert
   simp only [dite_eq_right (fun h : p.1 = a ↦ hna (h ▸ D.tree.isAnc_refl a)), dite_eq_right hna]
+
 private lemma pieceShadowVert_strict_anc (p : Σ j, D.X j) {a : I} (hne : p.1 ≠ a)
     (hanc : D.tree.IsAnc a p.1) : pieceShadowVert D p a =
       parent_ancAt_succ D hne hanc ▸ D.attachParent (D.tree.ancAt p.1 (D.tree.depth a + 1)) := by
   unfold pieceShadowVert; simp only [dite_eq_right hne, dite_eq_left hanc]
+
 private lemma pieceShadowVert_parent_step (i : I) (hi : i ≠ D.tree.root) (x : D.X i) {a : I}
     (hai : a ≠ i) : pieceShadowVert D ⟨i, x⟩ a = pieceShadowVert D (parEnd D i) a := by
   have hdp := D.tree.depth_parent i hi
@@ -271,6 +275,7 @@ private lemma pieceShadowVert_parent_step (i : I) (hi : i ≠ D.tree.root) (x : 
   · exact (pieceShadowVert_of_not_isAnc D ⟨i, x⟩ hanc).trans
       (pieceShadowVert_of_not_isAnc D (parEnd D i)
         (fun h ↦ hanc (D.tree.isAnc_trans h ⟨1, rfl⟩))).symm
+
 private lemma pieceShadowVert_eq_upWalk (p : Σ j, D.X j) {n : ℕ} (hn : n ≤ D.tree.depth p.1) :
     pieceShadowVert D p (upWalk D p.1 p.2 n).2.1 = (upWalk D p.1 p.2 n).2.2 := by
   induction n generalizing p with
@@ -300,6 +305,7 @@ noncomputable def ancFinset (i : I) : Finset I :=
 private lemma enc_snd_inj (enc : I × ℕ ↪ ℕ) (a : I) :
     Function.Injective (fun n : ℕ ↦ enc (a, n)) :=
   fun _ _ h ↦ (Prod.mk.inj (enc.injective h)).2
+
 private lemma extend_norm_rpow (enc : I × ℕ ↪ ℕ) (a : I) {r : ℝ} (hr : 0 < r) (v : ℕ → ℝ) :
     (fun k ↦ ‖Function.extend (fun n ↦ enc (a, n)) v 0 k‖ ^ r) =
       Function.extend (fun n ↦ enc (a, n)) (fun n ↦ ‖v n‖ ^ r) 0 := by
@@ -308,6 +314,7 @@ private lemma extend_norm_rpow (enc : I × ℕ ↪ ℕ) (a : I) {r : ℝ} (hr : 
   · rcases hex with ⟨n, rfl⟩; rw [hi.extend_apply, hi.extend_apply]
   · rw [Function.extend_apply' _ _ _ hex, Function.extend_apply' _ _ _ hex,
       Pi.zero_apply, norm_zero, Real.zero_rpow hr.ne']
+
 private lemma extend_norm_le {p : ℝ≥0∞} [Fact (1 ≤ p)] (enc : I × ℕ ↪ ℕ) (a : I)
     (v : lp (fun _ : ℕ ↦ ℝ) p) (k : ℕ) :
     ‖Function.extend (fun n ↦ enc (a, n)) (fun n ↦ v n) 0 k‖ ≤ ‖v‖ := by
@@ -340,6 +347,7 @@ private lemma norm_blockEmbed_le {p : ℝ≥0∞} [Fact (1 ≤ p)] (enc : I × �
     change ∑' k, ‖Function.extend (fun n ↦ enc (a, n)) (fun n ↦ v n) 0 k‖ ^ p.toReal ≤ _
     rw [extend_norm_rpow enc a hp_pos, tsum_extend_zero (enc_snd_inj enc a),
       lp.norm_rpow_eq_tsum hp_pos]
+
 private lemma blockEmbed_sub {p : ℝ≥0∞} [Fact (1 ≤ p)] (enc : I × ℕ ↪ ℕ) (a : I)
     (v w : lp (fun _ : ℕ ↦ ℝ) p) :
     blockEmbed enc a v - blockEmbed enc a w = blockEmbed enc a (v - w) := by
@@ -350,6 +358,7 @@ private lemma blockEmbed_sub {p : ℝ≥0∞} [Fact (1 ≤ p)] (enc : I × ℕ �
   · rcases hex with ⟨n, rfl⟩
     simp only [(enc_snd_inj enc a).extend_apply, lp.coeFn_sub, Pi.sub_apply]
   · simp only [Function.extend_apply' _ _ _ hex, Pi.zero_apply, sub_self]
+
 private lemma blockEmbed_zero {p : ℝ≥0∞} [Fact (1 ≤ p)] (enc : I × ℕ ↪ ℕ) (a : I) :
     blockEmbed (p := p) enc a 0 = 0 := by
   simpa only [sub_self] using (blockEmbed_sub enc a (0 : lp (fun _ : ℕ ↦ ℝ) p) 0).symm
@@ -380,6 +389,7 @@ private lemma pieceSumEmbed_eq_sum_of_subset {p : ℝ≥0∞} [Fact (1 ≤ p)] (
         exact pieceShadowVert_of_not_isAnc D (parEnd D i)
           fun h ↦ hna (D.tree.isAnc_trans h ⟨1, rfl⟩)
     rw [hsh, hf0, blockEmbed_zero]
+
 private lemma pieceSumEmbed_eq_portal {p : ℝ≥0∞} [Fact (1 ≤ p)] (enc : I × ℕ ↪ ℕ)
     (f : ∀ i : I, D.X i → lp (fun _ : ℕ ↦ ℝ) p) (hf0 : ∀ i, f i (D.attachChild i) = 0)
     (z : TreeGluedSpace D) (b : Bool) :
@@ -403,6 +413,7 @@ private lemma pieceSumEmbed_eq_portal {p : ℝ≥0∞} [Fact (1 ≤ p)] (enc : I
           pieceShadowVert_of_not_isAnc D (parEnd D a) (not_isAnc_parent D hi)]
       · change pieceShadowVert D (parEnd D i) a = pieceShadowVert D (chEnd D i) a
         rw [chEnd_def, pieceShadowVert_parent_step D i hi (D.attachChild i) hai]
+
 private lemma pieceSumEmbed_upWalk_le {p : ℝ≥0∞} [Fact (1 ≤ p)] (enc : I × ℕ ↪ ℕ)
     (f : ∀ i : I, D.X i → lp (fun _ : ℕ ↦ ℝ) p) (hf0 : ∀ i, f i (D.attachChild i) = 0)
     {δ L C : ℝ} (hδ : 0 < δ) (hedge : ∀ i, i ≠ D.tree.root → δ ≤ D.edgeLen i)
@@ -591,6 +602,7 @@ variable {I : Type u} (D : TreeGluing I)
 /-- Helper `Fact (1 ≤ ENNReal.ofReal q)` from `1 ≤ q`. -/
 theorem fact_one_le_ofReal {q : ℝ} (hq : 1 ≤ q) : Fact (1 ≤ ENNReal.ofReal q) :=
   ⟨by simpa only [ENNReal.ofReal_one] using ENNReal.ofReal_le_ofReal hq⟩
+
 /-- Every countable-index radial tree-glued space $(1, 6)$-quasi-isometrically embeds into a
 countable simplicial tree. -/
 theorem exists_radialTree_tree [Countable I] :

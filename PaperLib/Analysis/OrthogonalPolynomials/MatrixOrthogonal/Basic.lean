@@ -93,40 +93,56 @@ noncomputable def evalPolyRingHom (z : R) : (Matrix ι ι R)[X] →+* Matrix ι 
 
 @[simp, grind =] theorem evalPolyRingHom_apply (z : R) (P : (Matrix ι ι R)[X]) :
     evalPolyRingHom z P = evalPoly P z := by rfl
+
 @[simp, grind =] theorem evalPoly_zero (z : R) : evalPoly (0 : (Matrix ι ι R)[X]) z = 0 :=
   (evalPolyRingHom z).map_zero
+
 @[simp, grind =] theorem evalPoly_one (z : R) : evalPoly (1 : (Matrix ι ι R)[X]) z = 1 :=
   (evalPolyRingHom z).map_one
+
 @[simp, grind =] theorem evalPoly_add (P Q : (Matrix ι ι R)[X]) (z : R) :
     evalPoly (P + Q) z = evalPoly P z + evalPoly Q z := (evalPolyRingHom z).map_add P Q
+
 @[simp, grind =] theorem evalPoly_sub (P Q : (Matrix ι ι R)[X]) (z : R) :
     evalPoly (P - Q) z = evalPoly P z - evalPoly Q z := (evalPolyRingHom z).map_sub P Q
+
 @[simp, grind =] theorem evalPoly_neg (P : (Matrix ι ι R)[X]) (z : R) :
     evalPoly (-P) z = -evalPoly P z := (evalPolyRingHom z).map_neg P
+
 @[simp, grind =] theorem evalPoly_mul (P Q : (Matrix ι ι R)[X]) (z : R) :
     evalPoly (P * Q) z = evalPoly P z * evalPoly Q z := (evalPolyRingHom z).map_mul P Q
+
 @[simp, grind =] theorem evalPoly_pow (P : (Matrix ι ι R)[X]) (k : ℕ) (z : R) :
     evalPoly (P ^ k) z = evalPoly P z ^ k := (evalPolyRingHom z).map_pow P k
+
 @[simp, grind =] theorem evalPoly_C (A : Matrix ι ι R) (z : R) :
     evalPoly (Polynomial.C A) z = A := by simp [evalPoly_def]
+
 @[simp, grind =] theorem evalPoly_X (z : R) :
     evalPoly (Polynomial.X : (Matrix ι ι R)[X]) z = Matrix.scalar ι z := by simp [evalPoly_def]
+
 @[grind =] theorem evalPoly_X_pow (k : ℕ) (z : R) :
     evalPoly ((Polynomial.X : (Matrix ι ι R)[X]) ^ k) z = Matrix.scalar ι (z ^ k) := by
   rw [evalPoly_pow, evalPoly_X, ← map_pow]
+
 @[simp, grind =] theorem evalPoly_monomial (k : ℕ) (A : Matrix ι ι R) (z : R) :
     evalPoly (Polynomial.monomial k A) z = z ^ k • A := by
   rw [evalPoly_def, Polynomial.eval₂_monomial, RingHom.id_apply, ← map_pow]
   ext i j; simp [Matrix.scalar_apply, mul_comm]
+
 @[grind =] theorem evalPoly_C_mul (A : Matrix ι ι R) (P : (Matrix ι ι R)[X]) (z : R) :
     evalPoly (Polynomial.C A * P) z = A * evalPoly P z := by rw [evalPoly_mul, evalPoly_C]
+
 @[grind =] theorem evalPoly_mul_C (P : (Matrix ι ι R)[X]) (A : Matrix ι ι R) (z : R) :
     evalPoly (P * Polynomial.C A) z = evalPoly P z * A := by rw [evalPoly_mul, evalPoly_C]
+
 @[grind =] theorem evalPoly_X_mul (P : (Matrix ι ι R)[X]) (z : R) :
     evalPoly (Polynomial.X * P) z = z • evalPoly P z := by
   rw [evalPoly_mul, evalPoly_X]; ext i j; simp [Matrix.scalar_apply]
+
 @[grind =] theorem evalPoly_mul_X (P : (Matrix ι ι R)[X]) (z : R) :
     evalPoly (P * Polynomial.X) z = z • evalPoly P z := by rw [← Polynomial.X_mul, evalPoly_X_mul]
+
 @[simp, grind =] theorem evalPoly_sum {α : Type*} (s : Finset α)
     (f : α → (Matrix ι ι R)[X]) (z : R) :
     evalPoly (∑ a ∈ s, f a) z = ∑ a ∈ s, evalPoly (f a) z := map_sum (evalPolyRingHom z) f s
@@ -187,6 +203,7 @@ noncomputable def polyRingEquiv : (Matrix ι ι R)[X] ≃+* Matrix ι ι R[X] wh
 
 @[simp, grind =] theorem polyRingEquiv_apply (P : (Matrix ι ι R)[X]) (i j : ι) :
     polyRingEquiv P i j = entryPoly P i j := by rfl
+
 @[simp, grind =] theorem polyRingEquiv_symm_apply (M : Matrix ι ι R[X]) :
     polyRingEquiv.symm M = ofEntryPoly M := by rfl
 
@@ -302,36 +319,44 @@ theorem momentPairing_eq_sum_range (μ : ℕ → Matrix ι ι R) (P Q : (Matrix 
 
 @[simp, grind =] theorem momentPairing_zero_left (μ : ℕ → Matrix ι ι R) (Q : (Matrix ι ι R)[X]) :
     momentPairing μ 0 Q = 0 := by simp [momentPairing_def]
+
 @[simp, grind =] theorem momentPairing_zero_right (μ : ℕ → Matrix ι ι R) (P : (Matrix ι ι R)[X]) :
     momentPairing μ P 0 = 0 := by simp [momentPairing_def]
+
 @[simp, grind =] theorem momentPairing_add_left (μ : ℕ → Matrix ι ι R)
     (P₁ P₂ Q : (Matrix ι ι R)[X]) :
     momentPairing μ (P₁ + P₂) Q = momentPairing μ P₁ Q + momentPairing μ P₂ Q := by
   simp_rw [momentPairing_eq_poly_sum]
   refine Polynomial.sum_add_index P₁ P₂ _ (fun _ ↦ by simp [Polynomial.sum_def]) fun _ _ _ ↦ by
     rw [← Polynomial.sum_add]; simp [add_mul]
+
 @[simp, grind =] theorem momentPairing_add_right (μ : ℕ → Matrix ι ι R)
     (P Q₁ Q₂ : (Matrix ι ι R)[X]) :
     momentPairing μ P (Q₁ + Q₂) = momentPairing μ P Q₁ + momentPairing μ P Q₂ := by
   simp_rw [momentPairing_eq_poly_sum, ← Polynomial.sum_add]
   refine congr_arg (P.sum ·) (funext₂ fun _ _ ↦ ?_)
   exact Polynomial.sum_add_index Q₁ Q₂ _ (fun _ ↦ by simp) fun _ _ _ ↦ by simp [mul_add]
+
 @[simp, grind =] theorem momentPairing_neg_left (μ : ℕ → Matrix ι ι R) (P Q : (Matrix ι ι R)[X]) :
     momentPairing μ (-P) Q = -momentPairing μ P Q := by
   rw [momentPairing_def, momentPairing_def, Polynomial.support_neg, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by rw [← Finset.sum_neg_distrib]; simp
+
 @[simp, grind =] theorem momentPairing_neg_right (μ : ℕ → Matrix ι ι R) (P Q : (Matrix ι ι R)[X]) :
     momentPairing μ P (-Q) = -momentPairing μ P Q := by
   rw [momentPairing_def, momentPairing_def, Polynomial.support_neg, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by rw [← Finset.sum_neg_distrib]; simp
+
 @[simp, grind =] theorem momentPairing_sub_left (μ : ℕ → Matrix ι ι R)
     (P₁ P₂ Q : (Matrix ι ι R)[X]) :
     momentPairing μ (P₁ - P₂) Q = momentPairing μ P₁ Q - momentPairing μ P₂ Q := by
   rw [sub_eq_add_neg, momentPairing_add_left, momentPairing_neg_left, ← sub_eq_add_neg]
+
 @[simp, grind =] theorem momentPairing_sub_right (μ : ℕ → Matrix ι ι R)
     (P Q₁ Q₂ : (Matrix ι ι R)[X]) :
     momentPairing μ P (Q₁ - Q₂) = momentPairing μ P Q₁ - momentPairing μ P Q₂ := by
   rw [sub_eq_add_neg, momentPairing_add_right, momentPairing_neg_right, ← sub_eq_add_neg]
+
 @[simp, grind =] theorem momentPairing_sum_left {α : Type*} (μ : ℕ → Matrix ι ι R) (s : Finset α)
     (f : α → (Matrix ι ι R)[X]) (Q : (Matrix ι ι R)[X]) :
     momentPairing μ (∑ a ∈ s, f a) Q = ∑ a ∈ s, momentPairing μ (f a) Q := by
@@ -339,6 +364,7 @@ theorem momentPairing_eq_sum_range (μ : ℕ → Matrix ι ι R) (P Q : (Matrix 
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+
 @[simp, grind =] theorem momentPairing_sum_right {α : Type*} (μ : ℕ → Matrix ι ι R)
     (P : (Matrix ι ι R)[X]) (s : Finset α) (g : α → (Matrix ι ι R)[X]) :
     momentPairing μ P (∑ a ∈ s, g a) = ∑ a ∈ s, momentPairing μ P (g a) := by
@@ -346,11 +372,13 @@ theorem momentPairing_eq_sum_range (μ : ℕ → Matrix ι ι R) (P Q : (Matrix 
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+
 @[simp, grind =] theorem momentPairing_monomial (μ : ℕ → Matrix ι ι R) (i j : ℕ)
     (A B : Matrix ι ι R) :
     momentPairing μ (Polynomial.monomial i A) (Polynomial.monomial j B) = A * μ (i + j) * B := by
   rw [momentPairing_eq_poly_sum, Polynomial.sum_monomial_index A _ (by simp [Polynomial.sum_def])]
   exact Polynomial.sum_monomial_index B _ (by simp)
+
 @[simp, grind =] theorem momentPairing_C_mul_left (μ : ℕ → Matrix ι ι R) (A : Matrix ι ι R)
     (P Q : (Matrix ι ι R)[X]) :
     momentPairing μ (Polynomial.C A * P) Q = A * momentPairing μ P Q := by
@@ -363,6 +391,7 @@ theorem momentPairing_eq_sum_range (μ : ℕ → Matrix ι ι R) (P Q : (Matrix 
     | monomial j D =>
       rw [Polynomial.C_mul_monomial, momentPairing_monomial, momentPairing_monomial]
       simp only [Matrix.mul_assoc]
+
 @[simp, grind =] theorem momentPairing_mul_C_right (μ : ℕ → Matrix ι ι R)
     (P Q : (Matrix ι ι R)[X]) (B : Matrix ι ι R) :
     momentPairing μ P (Q * Polynomial.C B) = momentPairing μ P Q * B := by
@@ -376,16 +405,20 @@ theorem momentPairing_eq_sum_range (μ : ℕ → Matrix ι ι R) (P Q : (Matrix 
       rw [← Polynomial.monomial_zero_left (a := B), Polynomial.monomial_mul_monomial, add_zero,
         momentPairing_monomial, momentPairing_monomial]
       simp only [Matrix.mul_assoc]
+
 @[simp, grind =] theorem momentPairing_X_pow_X_pow (μ : ℕ → Matrix ι ι R) (i j : ℕ) :
     momentPairing μ (Polynomial.X ^ i) (Polynomial.X ^ j) = μ (i + j) := by
   rw [Polynomial.X_pow_eq_monomial, Polynomial.X_pow_eq_monomial, momentPairing_monomial,
     one_mul, mul_one]
+
 @[simp, grind =] theorem momentPairing_one_one (μ : ℕ → Matrix ι ι R) :
     momentPairing μ 1 1 = μ 0 := by simpa using momentPairing_X_pow_X_pow μ 0 0
+
 @[simp, grind =] theorem momentPairing_C_left (μ : ℕ → Matrix ι ι R) (A : Matrix ι ι R)
     (Q : (Matrix ι ι R)[X]) :
     momentPairing μ (Polynomial.C A) Q = A * momentPairing μ 1 Q := by
   simpa using momentPairing_C_mul_left μ A 1 Q
+
 @[simp, grind =] theorem momentPairing_C_right (μ : ℕ → Matrix ι ι R) (P : (Matrix ι ι R)[X])
     (B : Matrix ι ι R) :
     momentPairing μ P (Polynomial.C B) = momentPairing μ P 1 * B := by
@@ -425,6 +458,7 @@ def blockHankelMatrix (μ : ℕ → Matrix ι ι R) (n : ℕ) :
 
 theorem blockHankelMatrix_def (μ : ℕ → Matrix ι ι R) (n : ℕ) :
     blockHankelMatrix μ n = Matrix.of fun p q ↦ μ ((p.1 : ℕ) + (q.1 : ℕ)) p.2 q.2 := by rfl
+
 @[simp, grind =] theorem blockHankelMatrix_apply (μ : ℕ → Matrix ι ι R) (n : ℕ)
     (p q : Fin (n + 1) × ι) :
     blockHankelMatrix μ n p q = μ ((p.1 : ℕ) + (q.1 : ℕ)) p.2 q.2 := by rfl
@@ -435,6 +469,7 @@ def IsRegularMomentSeq [Fintype ι] [DecidableEq ι] [CommRing R] (μ : ℕ → 
 
 theorem isRegularMomentSeq_def [Fintype ι] [DecidableEq ι] [CommRing R] (μ : ℕ → Matrix ι ι R) :
     IsRegularMomentSeq μ = ∀ n : ℕ, IsUnit (blockHankelMatrix μ n).det := by rfl
+
 @[grind =] theorem isRegularMomentSeq_iff [Fintype ι] [DecidableEq ι] [CommRing R]
     {μ : ℕ → Matrix ι ι R} :
     IsRegularMomentSeq μ ↔ ∀ n : ℕ, IsUnit (blockHankelMatrix μ n).det := by exact Iff.rfl
@@ -475,6 +510,7 @@ def IsMonicMatrixPolyDeg (P : (Matrix ι ι R)[X]) (n : ℕ) : Prop :=
 
 theorem isMonicMatrixPolyDeg_def (P : (Matrix ι ι R)[X]) (n : ℕ) :
     IsMonicMatrixPolyDeg P n = (P.coeff n = 1 ∧ ∀ k > n, P.coeff k = 0) := by rfl
+
 @[grind =] theorem isMonicMatrixPolyDeg_iff {P : (Matrix ι ι R)[X]} {n : ℕ} :
     IsMonicMatrixPolyDeg P n ↔ P.coeff n = 1 ∧ ∀ k > n, P.coeff k = 0 := by exact Iff.rfl
 
@@ -505,6 +541,7 @@ theorem isLeftMonicOrthogonal_def (μ : ℕ → Matrix ι ι R)
     IsLeftMonicOrthogonal μ PL Cinv = ((∀ n, IsMonicMatrixPolyDeg (PL n) n) ∧
       (∀ n, IsUnit (Cinv n)) ∧ (∀ n k, k < n → momentPairing μ (PL n) (Polynomial.X ^ k) = 0) ∧
       (∀ n, momentPairing μ (PL n) (Polynomial.X ^ n) = Cinv n)) := by rfl
+
 @[grind =] theorem isLeftMonicOrthogonal_iff {μ : ℕ → Matrix ι ι R}
     {PL : ℕ → (Matrix ι ι R)[X]} {Cinv : ℕ → Matrix ι ι R} :
     IsLeftMonicOrthogonal μ PL Cinv ↔ (∀ n, IsMonicMatrixPolyDeg (PL n) n) ∧
@@ -523,6 +560,7 @@ theorem isRightMonicOrthogonal_def (μ : ℕ → Matrix ι ι R)
     IsRightMonicOrthogonal μ PR Cinv = ((∀ n, IsMonicMatrixPolyDeg (PR n) n) ∧
       (∀ n, IsUnit (Cinv n)) ∧ (∀ n k, k < n → momentPairing μ (Polynomial.X ^ k) (PR n) = 0) ∧
       (∀ n, momentPairing μ (Polynomial.X ^ n) (PR n) = Cinv n)) := by rfl
+
 @[grind =] theorem isRightMonicOrthogonal_iff {μ : ℕ → Matrix ι ι R}
     {PR : ℕ → (Matrix ι ι R)[X]} {Cinv : ℕ → Matrix ι ι R} :
     IsRightMonicOrthogonal μ PR Cinv ↔ (∀ n, IsMonicMatrixPolyDeg (PR n) n) ∧
@@ -542,6 +580,7 @@ theorem isBiorthogonalMatrixPolySeq_def (μ : ℕ → Matrix ι ι R)
     IsBiorthogonalMatrixPolySeq μ PL PR Cinv = ((∀ n, IsMonicMatrixPolyDeg (PL n) n) ∧
       (∀ n, IsMonicMatrixPolyDeg (PR n) n) ∧ (∀ n, IsUnit (Cinv n)) ∧
       (∀ n m, momentPairing μ (PL n) (PR m) = if n = m then Cinv n else 0)) := by rfl
+
 @[grind =] theorem isBiorthogonalMatrixPolySeq_iff {μ : ℕ → Matrix ι ι R}
     {PL PR : ℕ → (Matrix ι ι R)[X]} {Cinv : ℕ → Matrix ι ι R} :
     IsBiorthogonalMatrixPolySeq μ PL PR Cinv ↔ (∀ n, IsMonicMatrixPolyDeg (PL n) n) ∧
@@ -865,10 +904,13 @@ noncomputable def normingMatrix (μ : ℕ → Matrix ι ι R) (n : ℕ) : Matrix
 
 theorem normingMatrix_def (μ : ℕ → Matrix ι ι R) (n : ℕ) :
     normingMatrix μ n = (normingInvMatrix μ n)⁻¹ := by rfl
+
 @[simp, grind =] theorem leftMonicOrthogonalPoly_zero (μ : ℕ → Matrix ι ι R) :
     leftMonicOrthogonalPoly μ 0 = 1 := by rfl
+
 @[simp, grind =] theorem rightMonicOrthogonalPoly_zero (μ : ℕ → Matrix ι ι R) :
     rightMonicOrthogonalPoly μ 0 = 1 := by rfl
+
 @[simp, grind =] theorem normingInvMatrix_zero (μ : ℕ → Matrix ι ι R) :
     normingInvMatrix μ 0 = μ 0 := by rfl
 
@@ -1097,6 +1139,7 @@ def diagBlockMatrix (D : ℕ → Matrix ι ι R) (n : ℕ) :
 theorem diagBlockMatrix_def (D : ℕ → Matrix ι ι R) (n : ℕ) :
     diagBlockMatrix D n = Matrix.of fun p q ↦ if (p.1 : ℕ) = (q.1 : ℕ) then D p.1 p.2 q.2 else 0 :=
   by rfl
+
 @[simp, grind =] theorem diagBlockMatrix_apply (D : ℕ → Matrix ι ι R) (n : ℕ)
     (p q : Fin (n + 1) × ι) :
     diagBlockMatrix D n p q = if (p.1 : ℕ) = (q.1 : ℕ) then D p.1 p.2 q.2 else 0 := by rfl
@@ -1112,6 +1155,7 @@ def leftTaylorBlockMatrix (PL : ℕ → (Matrix ι ι R)[X]) (n : ℕ) :
 
 theorem leftTaylorBlockMatrix_def (PL : ℕ → (Matrix ι ι R)[X]) (n : ℕ) :
     leftTaylorBlockMatrix PL n = Matrix.of fun p q ↦ (PL p.1).coeff q.1 p.2 q.2 := by rfl
+
 @[simp, grind =] theorem leftTaylorBlockMatrix_apply (PL : ℕ → (Matrix ι ι R)[X]) (n : ℕ)
     (p q : Fin (n + 1) × ι) : leftTaylorBlockMatrix PL n p q = (PL p.1).coeff q.1 p.2 q.2 := by rfl
 
@@ -1122,6 +1166,7 @@ def rightTaylorBlockMatrix (PR : ℕ → (Matrix ι ι R)[X]) (n : ℕ) :
 
 theorem rightTaylorBlockMatrix_def (PR : ℕ → (Matrix ι ι R)[X]) (n : ℕ) :
     rightTaylorBlockMatrix PR n = Matrix.of fun p q ↦ (PR q.1).coeff p.1 p.2 q.2 := by rfl
+
 @[simp, grind =] theorem rightTaylorBlockMatrix_apply (PR : ℕ → (Matrix ι ι R)[X]) (n : ℕ)
     (p q : Fin (n + 1) × ι) : rightTaylorBlockMatrix PR n p q = (PR q.1).coeff p.1 p.2 q.2 := by rfl
 
@@ -1260,8 +1305,10 @@ theorem not_isRegularMomentSeq_const_one_fin_two_rat :
   exact not_isUnit_zero (h0 ▸ hreg 1)
 
 private def swapFinTwo : Matrix (Fin 2) (Fin 2) ℚ := Matrix.of fun i j ↦ if i = j then 0 else 1
+
 private def chebJacobiStep (v : ℕ → Matrix (Fin 2) (Fin 2) ℚ) : ℕ → Matrix (Fin 2) (Fin 2) ℚ
   | 0 => v 0 * (-swapFinTwo) + v 1 | m + 1 => v m + v (m + 2)
+
 private def chebBasisVec (n : ℕ) : ℕ → Matrix (Fin 2) (Fin 2) ℚ := fun j ↦ if j = n then 1 else 0
 
 /-- Non-diagonal Berezanskii–Chebyshev `2 × 2` rational moment sequence on `[-2, 2]`. -/

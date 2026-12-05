@@ -141,10 +141,13 @@ theorem simpStepMatrix_def (b : R) :
 
 /-- The `(0, 0)` entry of `simpStepMatrix b` is `b`. -/
 @[simp, grind =] theorem simpStepMatrix_zero_zero (b : R) : simpStepMatrix b 0 0 = b := by rfl
+
 /-- The `(0, 1)` entry of `simpStepMatrix b` is `1`. -/
 @[simp, grind =] theorem simpStepMatrix_zero_one (b : R) : simpStepMatrix b 0 1 = 1 := by rfl
+
 /-- The `(1, 0)` entry of `simpStepMatrix b` is `1`. -/
 @[simp, grind =] theorem simpStepMatrix_one_zero (b : R) : simpStepMatrix b 1 0 = 1 := by rfl
+
 /-- The `(1, 1)` entry of `simpStepMatrix b` is `0`. -/
 @[simp, grind =] theorem simpStepMatrix_one_one (b : R) : simpStepMatrix b 1 1 = 0 := by rfl
 
@@ -439,10 +442,13 @@ theorem stepMatrix_def (p : Pair K) :
 
 /-- The `(0, 0)` entry of `stepMatrix p` is `p.b`. -/
 @[simp, grind =] theorem stepMatrix_zero_zero (p : Pair K) : stepMatrix p 0 0 = p.b := by rfl
+
 /-- The `(0, 1)` entry of `stepMatrix p` is `p.a`. -/
 @[simp, grind =] theorem stepMatrix_zero_one (p : Pair K) : stepMatrix p 0 1 = p.a := by rfl
+
 /-- The `(1, 0)` entry of `stepMatrix p` is `1`. -/
 @[simp, grind =] theorem stepMatrix_one_zero (p : Pair K) : stepMatrix p 1 0 = 1 := by rfl
+
 /-- The `(1, 1)` entry of `stepMatrix p` is `0`. -/
 @[simp, grind =] theorem stepMatrix_one_one (p : Pair K) : stepMatrix p 1 1 = 0 := by rfl
 

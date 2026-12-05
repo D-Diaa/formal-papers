@@ -131,6 +131,7 @@ instance category : Category (SequentialPrespectrum K) where
 /-- Two morphisms of sequential `K`-prespectra are equal when their degreewise components agree. -/
 @[ext] lemma hom_ext {X Y : SequentialPrespectrum K} {f g : X ⟶ Y} (h : ∀ n, f.app n = g.app n) :
     f = g := Hom.ext (funext h)
+
 /-- Construct an isomorphism of sequential `K`-prespectra from degreewise isomorphisms commuting
 with the structure morphisms. -/
 @[simps] def isoMk {X Y : SequentialPrespectrum K} (app : ∀ n, X.level n ≅ Y.level n)
@@ -143,6 +144,7 @@ with the structure morphisms. -/
         rw [← cancel_mono (app (n + 1)).hom, Category.assoc, Category.assoc, Iso.inv_hom_id,
           Category.comp_id, comm n, ← Category.assoc, ← whiskerLeft_comp, Iso.inv_hom_id,
           whiskerLeft_id, Category.id_comp] }
+
 /-- A morphism of sequential `K`-prespectra whose degreewise components are isomorphisms is an
 isomorphism. -/
 lemma isIso_of_isIso_app {X Y : SequentialPrespectrum K} (f : X ⟶ Y) [∀ n, IsIso (f.app n)] :
@@ -150,6 +152,7 @@ lemma isIso_of_isIso_app {X Y : SequentialPrespectrum K} (f : X ⟶ Y) [∀ n, I
   ⟨(isoMk (fun n ↦ asIso (f.app n)) f.comm).inv,
     hom_ext fun n ↦ IsIso.hom_inv_id (f.app n),
     hom_ext fun n ↦ IsIso.inv_hom_id (f.app n)⟩
+
 /-- A morphism of sequential `K`-prespectra is an isomorphism if and only if every degreewise
 component is an isomorphism. -/
 theorem isIso_iff_isIso_app {X Y : SequentialPrespectrum K} (f : X ⟶ Y) :
@@ -200,6 +203,7 @@ theorem structureMap_comm_iff_adjointStructureMap_comm {X Y : SequentialPrespect
   · have hu := congrArg MonoidalClosed.uncurry h
     rwa [MonoidalClosed.uncurry_natural_right, MonoidalClosed.uncurry_natural_left,
       uncurry_adjointStructureMap, uncurry_adjointStructureMap] at hu
+
 /-- Morphisms of sequential `K`-prespectra commute with the adjoint structure morphisms in every
 degree. -/
 @[reassoc (attr := simp, grind =)]
@@ -207,16 +211,19 @@ lemma adjointStructureMap_hom {X Y : SequentialPrespectrum K} (f : X ⟶ Y) (n :
     X.adjointStructureMap n ≫ (CategoryTheory.ihom K).map (f.app (n + 1)) =
       f.app n ≫ Y.adjointStructureMap n :=
   (structureMap_comm_iff_adjointStructureMap_comm f.app n).1 (f.comm n)
+
 /-- The basepoint `(Δ[0], id)` is terminal in `PointedSSet`. -/
 noncomputable def isTerminalBasepoint : IsTerminal (Under.mk (𝟙 (Δ[0] : SSet.{u}))) :=
   IsTerminal.ofUniqueHom
     (fun X ↦ Under.homMk (SSet.stdSimplex.isTerminalObj₀.from X.right)
       (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _))
     (fun _ m ↦ Under.UnderMorphism.ext (SSet.stdSimplex.isTerminalObj₀.hom_ext m.right _))
+
 /-- The basepoint `(Δ[0], id)` is a zero object in `PointedSSet`. -/
 lemma isZero_basepoint : IsZero (Under.mk (𝟙 (Δ[0] : SSet.{u}))) where
   unique_to X := ⟨⟨Under.mkIdInitial.to X⟩, fun f ↦ Under.mkIdInitial.hom_ext f _⟩
   unique_from X := ⟨⟨isTerminalBasepoint.from X⟩, fun f ↦ isTerminalBasepoint.hom_ext f _⟩
+
 /-- Every initial object of `PointedSSet` is a zero object. -/
 lemma _root_.TauCeti.PointedSSet.isZero_of_isInitial {Z : PointedSSet.{u}} (hZ : IsInitial Z) :
     IsZero Z :=
@@ -299,16 +306,20 @@ noncomputable def freeObj : SequentialPrespectrum K where
         (freeLevel K m L (n + 1))
     else
       eqToHom (freeLevel_succ_of_ge K m L (Nat.le_of_not_lt hn)).symm
+
 /-- Below degree `m`, the free `K`-prespectrum `freeObj K m L` is the point `(Δ[0], id)`. -/
 lemma freeObj_level_of_lt {n : ℕ} (h : n < m) :
     (freeObj K m L).level n = Under.mk (𝟙 (Δ[0] : SSet.{u})) :=
   freeLevel_of_lt K m L h
+
 /-- Below degree `m`, level `n` of `freeObj K m L` is initial in `PointedSSet`. -/
 noncomputable def isInitialFreeObjLevel {n : ℕ} (h : n < m) : IsInitial ((freeObj K m L).level n) :=
   IsInitial.ofIso Under.mkIdInitial (eqToIso (freeObj_level_of_lt K m L h).symm)
+
 /-- Below degree `m`, level `n` of `freeObj K m L` is a zero object in `PointedSSet`. -/
 lemma isZero_freeObj_level {n : ℕ} (h : n < m) : IsZero ((freeObj K m L).level n) :=
   isZero_basepoint.of_iso (eqToIso (freeObj_level_of_lt K m L h))
+
 /-- At degree `m`, level `m` of `freeObj K m L` equals `L`. -/
 lemma freeObj_level_self : (freeObj K m L).level m = L := freeLevel_self K m L
 
@@ -320,11 +331,13 @@ lemma freeObj_level_of_eq {n : ℕ} (h : n = m) : (freeObj K m L).level n = L :=
 lemma freeObj_level_succ_of_ge {k : ℕ} (h : m ≤ k) :
     (freeObj K m L).level (k + 1) = K ⊗ (freeObj K m L).level k :=
   freeLevel_succ_of_ge K m L h
+
 /-- For `k ≥ m`, the structure map of `freeObj K m L` is the canonical equality isomorphism
 `K ⊗ level k ⟶ level (k + 1)`. -/
 lemma freeObj_structureMap_of_ge {k : ℕ} (h : m ≤ k) :
     (freeObj K m L).structureMap k = eqToHom (freeObj_level_succ_of_ge K m L h).symm := by
   simp [freeObj, Nat.not_lt.2 h]
+
 /-- For `k ≥ m`, the `k`-th structure morphism of `freeObj K m L` is an isomorphism. -/
 instance isIso_freeObj_structureMap {k : ℕ} [Fact (m ≤ k)] :
     IsIso ((freeObj K m L).structureMap k) := by

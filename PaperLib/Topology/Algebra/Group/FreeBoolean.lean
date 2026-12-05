@@ -48,18 +48,23 @@ namespace IsBooleanAddGroup
 section Basic
 variable {B : Type*} [AddGroup B] [IsBooleanAddGroup B]
 @[simp] theorem add_self (b : B) : b + b = 0 := add_self_eq_zero b
+
 /-- In a Boolean additive group, every element equals its own negation. -/
 theorem neg_eq_self (b : B) : -b = b := by
   rw [← add_zero (-b), ← add_self b, ← add_assoc, neg_add_cancel, zero_add]
+
 /-- In a Boolean additive group, subtraction coincides with addition. -/
 theorem sub_eq_add (a b : B) : a - b = a + b := by rw [sub_eq_add_neg, neg_eq_self]
+
 /-- Every Boolean additive group is commutative. -/
 theorem add_comm (a b : B) : a + b = b + a := by
   have h : (a + b) + (b + a) = 0 := by
     rw [add_assoc, ← add_assoc b b a, add_self, zero_add, add_self]
   exact (eq_neg_of_add_eq_zero_left h).trans (neg_eq_self _)
+
 @[simp] theorem add_cancel_left (a b : B) : a + (a + b) = b := by
   rw [← add_assoc, add_self, zero_add]
+
 @[simp] theorem add_cancel_right (a b : B) : (a + b) + b = a := by
   rw [add_assoc, add_self, add_zero]
 end Basic
@@ -98,19 +103,24 @@ instance instIsBooleanAddGroupOfModuleZMod2 {M : Type*} [AddCommGroup M] [Module
 namespace IsBooleanAddGroup
 /-- `ZMod 2` is a Boolean additive group. -/
 instance : IsBooleanAddGroup (ZMod 2) where add_self_eq_zero b := by fin_cases b <;> decide
+
 /-- Pointwise dependent functions into Boolean additive groups form a Boolean additive group. -/
 instance {ι : Type*} {B : ι → Type*} [∀ i, AddGroup (B i)] [∀ i, IsBooleanAddGroup (B i)] :
     IsBooleanAddGroup (∀ i, B i) where add_self_eq_zero f := funext fun i ↦ add_self (f i)
+
 /-- Finitely supported functions into a Boolean additive group form a Boolean additive group. -/
 instance {ι B : Type*} [AddGroup B] [IsBooleanAddGroup B] : IsBooleanAddGroup (ι →₀ B) where
   add_self_eq_zero f := by ext i; exact add_self (f i)
+
 /-- Every additive subgroup of a Boolean additive group is Boolean. -/
 instance {B : Type*} [AddGroup B] [IsBooleanAddGroup B] (S : AddSubgroup B) :
     IsBooleanAddGroup S where add_self_eq_zero b := Subtype.ext (add_self b.1)
+
 /-- The product of two Boolean additive groups is Boolean. -/
 instance {B₁ B₂ : Type*} [AddGroup B₁] [AddGroup B₂]
     [IsBooleanAddGroup B₁] [IsBooleanAddGroup B₂] : IsBooleanAddGroup (B₁ × B₂) where
   add_self_eq_zero b := Prod.ext (add_self b.1) (add_self b.2)
+
 /-- Universe lift preserves the Boolean additive group property. -/
 instance {B : Type*} [AddGroup B] [IsBooleanAddGroup B] : IsBooleanAddGroup (ULift B) where
   add_self_eq_zero b := by cases b with | up v => exact congrArg ULift.up (add_self v)
@@ -217,17 +227,22 @@ variable {X : Type u} {e : X}
 /-- Abelian group structure on `GraevFreeBooleanGroup X e`. -/
 noncomputable instance instAddCommGroup : AddCommGroup (GraevFreeBooleanGroup X e) :=
   inferInstanceAs (AddCommGroup ({x : X // x ≠ e} →₀ ZMod 2))
+
 /-- `ZMod 2`-vector space structure on `GraevFreeBooleanGroup X e`. -/
 noncomputable instance instModuleZMod2 : Module (ZMod 2) (GraevFreeBooleanGroup X e) :=
   inferInstanceAs (Module (ZMod 2) ({x : X // x ≠ e} →₀ ZMod 2))
+
 /-- Boolean additive group structure on `GraevFreeBooleanGroup X e`. -/
 instance instIsBooleanAddGroup : IsBooleanAddGroup (GraevFreeBooleanGroup X e) := inferInstance
+
 /-- Default inhabited instance on `GraevFreeBooleanGroup X e`. -/
 noncomputable instance instInhabited : Inhabited (GraevFreeBooleanGroup X e) := ⟨0⟩
+
 /-- Canonical equivalence `GraevFreeBooleanGroup X e ≃+ ({x : X // x ≠ e} →₀ ZMod 2)`. -/
 @[expose] noncomputable def toFinsupp :
     GraevFreeBooleanGroup X e ≃+ ({x : X // x ≠ e} →₀ ZMod 2) :=
   AddEquiv.refl ({x : X // x ≠ e} →₀ ZMod 2)
+
 /-- The canonical pointed insertion `X → GraevFreeBooleanGroup X e`, sending `e` to `0`. -/
 @[expose] noncomputable def of (X : Type u) (e : X) (x : X) : GraevFreeBooleanGroup X e := by
   classical exact if hx : x = e then 0 else Finsupp.single ⟨x, hx⟩ 1
@@ -239,13 +254,16 @@ private lemma toFinsupp_of_ne {x : X} (hx : x ≠ e) :
   split_ifs with h <;> first | exact absurd h hx | rfl
 
 @[simp] theorem of_basepoint (X : Type u) (e : X) : of X e e = 0 := by classical simp [of]
+
 /-- For `x ≠ e`, `of X e x` is nonzero in `GraevFreeBooleanGroup X e`. -/
 theorem of_ne_zero {x : X} (hx : x ≠ e) : of X e x ≠ 0 := fun h ↦ by
   have h' : Finsupp.single (⟨x, hx⟩ : {z : X // z ≠ e}) (1 : ZMod 2) = 0 :=
     (toFinsupp_of_ne hx).symm.trans (by rw [h, map_zero])
   simp at h'
+
 @[simp] theorem of_eq_zero_iff {x : X} : of X e x = 0 ↔ x = e :=
   ⟨fun h ↦ by_contra fun hne ↦ of_ne_zero hne h, fun h ↦ h ▸ of_basepoint X e⟩
+
 /-- The canonical insertion `of X e : X → GraevFreeBooleanGroup X e` is injective. -/
 theorem of_injective (X : Type u) (e : X) : Function.Injective (of X e) := fun x y hxy ↦ by
   by_cases hx : x = e
@@ -253,39 +271,51 @@ theorem of_injective (X : Type u) (e : X) : Function.Injective (of X e) := fun x
   · have hy : y ≠ e := fun hye ↦ by subst hye; rw [of_basepoint] at hxy; exact of_ne_zero hx hxy
     exact congrArg Subtype.val <| Finsupp.single_left_injective (one_ne_zero : (1 : ZMod 2) ≠ 0)
       ((toFinsupp_of_ne hx).symm.trans ((congrArg toFinsupp hxy).trans (toFinsupp_of_ne hy)))
+
 /-- `GraevFreeBooleanGroup X e` is nontrivial when `X` is nontrivial. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (GraevFreeBooleanGroup X e) :=
   let ⟨x, hx⟩ := exists_ne e; ⟨⟨of X e x, 0, of_ne_zero hx⟩⟩
+
 /-- `GraevFreeBooleanGroup X e` is trivial when `X` is subsingleton. -/
 noncomputable instance instUnique [Subsingleton X] : Unique (GraevFreeBooleanGroup X e) := by
   have : IsEmpty {x : X // x ≠ e} := ⟨fun x ↦ x.2 (Subsingleton.elim x.1 e)⟩
   exact inferInstanceAs (Unique ({x : X // x ≠ e} →₀ ZMod 2))
+
 /-- The canonical `ZMod 2`-basis of `GraevFreeBooleanGroup X e` indexed by `{x : X // x ≠ e}`. -/
 @[expose] noncomputable def basis (X : Type u) (e : X) :
     Module.Basis {x : X // x ≠ e} (ZMod 2) (GraevFreeBooleanGroup X e) := Finsupp.basisSingleOne
+
 @[simp] theorem basis_apply (x : {x : X // x ≠ e}) : basis X e x = of X e x.1 := by
   change toFinsupp ((Finsupp.basisSingleOne :
     Module.Basis {z : X // z ≠ e} (ZMod 2) ({z : X // z ≠ e} →₀ ZMod 2)) x) = toFinsupp (of X e x.1)
   rw [Finsupp.coe_basisSingleOne, toFinsupp_of_ne x.2]; rfl
+
 /-- The finite support in `X \ {e}` of an element `g : GraevFreeBooleanGroup X e`. -/
 @[expose] noncomputable def support {X : Type u} {e : X} (g : GraevFreeBooleanGroup X e) :
     Finset X := (Finsupp.support (toFinsupp g)).map ⟨Subtype.val, Subtype.val_injective⟩
+
 @[simp] theorem notMem_support_basepoint (g : GraevFreeBooleanGroup X e) : e ∉ support g := by
   simp only [support, Finset.mem_map, Function.Embedding.coeFn_mk, Subtype.exists, exists_and_right,
     exists_eq_right, not_exists]
   exact fun hne _ ↦ hne rfl
+
 /-- Every element in `support g` is distinct from the basepoint `e`. -/
 theorem ne_basepoint_of_mem_support {g : GraevFreeBooleanGroup X e} {x : X} (hx : x ∈ support g) :
     x ≠ e := fun hxe ↦ notMem_support_basepoint g (hxe ▸ hx)
+
 @[simp] theorem support_zero : support (0 : GraevFreeBooleanGroup X e) = ∅ := by simp [support]
+
 @[simp] theorem support_eq_empty_iff {g : GraevFreeBooleanGroup X e} : support g = ∅ ↔ g = 0 := by
   rw [support, Finset.map_eq_empty, Finsupp.support_eq_empty, AddEquiv.map_eq_zero_iff]
+
 /-- `support g` is nonempty if and only if `g ≠ 0`. -/
 theorem support_nonempty_iff {g : GraevFreeBooleanGroup X e} : (support g).Nonempty ↔ g ≠ 0 := by
   rw [Finset.nonempty_iff_ne_empty, ne_eq, support_eq_empty_iff]
+
 /-- For `x ≠ e`, the support of `of X e x` is `{x}`. -/
 theorem support_of_ne {x : X} (hx : x ≠ e) : support (of X e x) = {x} := by
   rw [support, toFinsupp_of_ne hx, Finsupp.support_single _ one_ne_zero]; simp
+
 /-- The support of any generator `of X e x` has cardinality at most `1`. -/
 theorem card_support_of_le (x : X) : (support (of X e x)).card ≤ 1 := by
   by_cases hx : x = e <;> simp [hx, support_of_ne]
@@ -376,15 +406,18 @@ variable [AddGroup H] [IsBooleanAddGroup H]
 /-- The unique additive homomorphism `GraevFreeBooleanGroup X e →+ H` extending a pointed map. -/
 noncomputable def lift (f : X → H) (_ : f e = 0) : GraevFreeBooleanGroup X e →+ H :=
   (booleanFinsuppLift fun x : {x : X // x ≠ e} ↦ f x.1).comp toFinsupp.toAddMonoidHom
+
 @[simp] theorem lift_of (f : X → H) (hf : f e = 0) (x : X) : lift f hf (of X e x) = f x := by
   by_cases hx : x = e
   · subst hx; rw [of_basepoint, map_zero, hf]
   · change booleanFinsuppLift (fun y : {y : X // y ≠ e} ↦ f y.1) (toFinsupp (of X e x)) = f x
     rw [toFinsupp_of_ne hx, booleanFinsuppLift_single]
+
 /-- Uniqueness in the algebraic universal property of `GraevFreeBooleanGroup X e`. -/
 theorem lift_unique (f : X → H) (hf : f e = 0) (φ : GraevFreeBooleanGroup X e →+ H)
     (hφ : ∀ x, φ (of X e x) = f x) : φ = lift f hf :=
   hom_ext fun x ↦ (hφ x).trans (lift_of f hf x).symm
+
 /-- Natural bijection `{f : X → H // f e = 0} ≃ (GraevFreeBooleanGroup X e →+ H)`. -/
 @[expose] noncomputable def liftEquiv :
     {f : X → H // f e = 0} ≃ (GraevFreeBooleanGroup X e →+ H) where
@@ -392,7 +425,9 @@ theorem lift_unique (f : X → H) (hf : f e = 0) (φ : GraevFreeBooleanGroup X e
   invFun φ := ⟨fun x ↦ φ (of X e x), by simp⟩
   left_inv f := Subtype.ext (funext (lift_of f.1 f.2))
   right_inv φ := (lift_unique _ _ φ fun _ ↦ rfl).symm
+
 @[simp] theorem liftEquiv_apply (f : {f : X → H // f e = 0}) : liftEquiv f = lift f.1 f.2 := rfl
+
 @[simp] theorem liftEquiv_symm_apply (φ : GraevFreeBooleanGroup X e →+ H) (x : X) :
     (liftEquiv.symm φ).1 x = φ (of X e x) := rfl
 end UniversalProperty
@@ -412,14 +447,18 @@ variable {X : Type u} [TopologicalSpace X] {e : X}
 /-- Abelian group structure on `FreeBooleanTopologicalGroup X e`. -/
 noncomputable instance instAddCommGroup : AddCommGroup (FreeBooleanTopologicalGroup X e) :=
   inferInstanceAs (AddCommGroup (GraevFreeBooleanGroup X e))
+
 /-- `ZMod 2`-vector space structure on `FreeBooleanTopologicalGroup X e`. -/
 noncomputable instance instModuleZMod2 : Module (ZMod 2) (FreeBooleanTopologicalGroup X e) :=
   inferInstanceAs (Module (ZMod 2) (GraevFreeBooleanGroup X e))
+
 /-- Boolean additive group structure on `FreeBooleanTopologicalGroup X e`. -/
 instance instIsBooleanAddGroup : IsBooleanAddGroup (FreeBooleanTopologicalGroup X e) :=
   inferInstanceAs (IsBooleanAddGroup (GraevFreeBooleanGroup X e))
+
 /-- Default inhabited instance on `FreeBooleanTopologicalGroup X e`. -/
 noncomputable instance instInhabited : Inhabited (FreeBooleanTopologicalGroup X e) := ⟨0⟩
+
 /-- Canonical isomorphism `FreeBooleanTopologicalGroup X e ≃+ GraevFreeBooleanGroup X e`. -/
 @[expose] noncomputable def toGraevFreeBooleanGroup :
     FreeBooleanTopologicalGroup X e ≃+ GraevFreeBooleanGroup X e :=
@@ -430,11 +469,14 @@ section PointedOps
 /-- The canonical pointed insertion `X → FreeBooleanTopologicalGroup X e`. -/
 @[expose] noncomputable def of (X : Type u) [TopologicalSpace X] (e : X) (x : X) :
     FreeBooleanTopologicalGroup X e := GraevFreeBooleanGroup.of X e x
+
 @[simp] theorem of_basepoint (X : Type u) [TopologicalSpace X] (e : X) : of X e e = 0 :=
   GraevFreeBooleanGroup.of_basepoint X e
+
 /-- The canonical insertion `of X e : X → FreeBooleanTopologicalGroup X e` is injective. -/
 theorem of_injective (X : Type u) [TopologicalSpace X] (e : X) : Function.Injective (of X e) :=
   GraevFreeBooleanGroup.of_injective X e
+
 /-- The additive subgroup generated by `Set.range (of X e)` is `⊤`. -/
 theorem addSubgroup_closure_range_of (X : Type u) [TopologicalSpace X] (e : X) :
     AddSubgroup.closure (Set.range (of X e)) = ⊤ :=
@@ -446,79 +488,104 @@ variable {X : Type u} [TopologicalSpace X] {e : X}
 /-- The finite support in `X \ {e}` of `g : FreeBooleanTopologicalGroup X e`. -/
 @[expose] noncomputable def support (g : FreeBooleanTopologicalGroup X e) : Finset X :=
   GraevFreeBooleanGroup.support g
+
 @[simp] theorem toGraevFreeBooleanGroup_of (x : X) :
     toGraevFreeBooleanGroup (of X e x) = GraevFreeBooleanGroup.of X e x := rfl
+
 @[simp] theorem toGraevFreeBooleanGroup_symm_of (x : X) :
     toGraevFreeBooleanGroup.symm (GraevFreeBooleanGroup.of X e x) = of X e x := rfl
+
 @[simp] theorem support_toGraevFreeBooleanGroup (g : FreeBooleanTopologicalGroup X e) :
     GraevFreeBooleanGroup.support (toGraevFreeBooleanGroup g) = support g := rfl
+
 /-- For `x ≠ e`, `of X e x` is nonzero in `FreeBooleanTopologicalGroup X e`. -/
 theorem of_ne_zero {x : X} (hx : x ≠ e) : of X e x ≠ 0 := GraevFreeBooleanGroup.of_ne_zero hx
+
 @[simp] theorem of_eq_zero_iff {x : X} : of X e x = 0 ↔ x = e :=
   GraevFreeBooleanGroup.of_eq_zero_iff
+
 /-- `FreeBooleanTopologicalGroup X e` is nontrivial when `X` is nontrivial. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (FreeBooleanTopologicalGroup X e) :=
   inferInstanceAs (Nontrivial (GraevFreeBooleanGroup X e))
+
 /-- `FreeBooleanTopologicalGroup X e` is trivial when `X` is subsingleton. -/
 noncomputable instance instUnique [Subsingleton X] : Unique (FreeBooleanTopologicalGroup X e) :=
   inferInstanceAs (Unique (GraevFreeBooleanGroup X e))
+
 @[simp] theorem notMem_support_basepoint (g : FreeBooleanTopologicalGroup X e) : e ∉ support g :=
   GraevFreeBooleanGroup.notMem_support_basepoint g
+
 /-- Every element in `support g` is distinct from `e`. -/
 theorem ne_basepoint_of_mem_support {g : FreeBooleanTopologicalGroup X e} {x : X}
     (hx : x ∈ support g) : x ≠ e := GraevFreeBooleanGroup.ne_basepoint_of_mem_support hx
+
 @[simp] theorem support_zero : support (0 : FreeBooleanTopologicalGroup X e) = ∅ :=
   GraevFreeBooleanGroup.support_zero
+
 @[simp] theorem support_eq_empty_iff {g : FreeBooleanTopologicalGroup X e} :
     support g = ∅ ↔ g = 0 := GraevFreeBooleanGroup.support_eq_empty_iff
+
 /-- `support g` is nonempty if and only if `g ≠ 0`. -/
 theorem support_nonempty_iff {g : FreeBooleanTopologicalGroup X e} : (support g).Nonempty ↔ g ≠ 0 :=
   GraevFreeBooleanGroup.support_nonempty_iff
+
 /-- For `x ≠ e`, the support of `of X e x` is `{x}`. -/
 theorem support_of_ne {x : X} (hx : x ≠ e) : support (of X e x) = {x} :=
   GraevFreeBooleanGroup.support_of_ne hx
+
 /-- The support of any generator `of X e x` has cardinality at most `1`. -/
 theorem card_support_of_le (x : X) : (support (of X e x)).card ≤ 1 :=
   GraevFreeBooleanGroup.card_support_of_le x
+
 /-- Every element `g : FreeBooleanTopologicalGroup X e` equals `∑ x ∈ support g, of X e x`. -/
 theorem sum_support_of (g : FreeBooleanTopologicalGroup X e) : ∑ x ∈ support g, of X e x = g :=
   GraevFreeBooleanGroup.sum_support_of g
+
 /-- Membership in `support (g + h)` is the exclusive-or of `support g` and `support h`. -/
 theorem mem_support_add_iff {g h : FreeBooleanTopologicalGroup X e} {x : X} :
     x ∈ support (g + h) ↔ ¬ (x ∈ support g ↔ x ∈ support h) :=
   GraevFreeBooleanGroup.mem_support_add_iff
+
 /-- The support of `g + h` is the symmetric difference of `support g` and `support h`. -/
 theorem support_add [DecidableEq X] (g h : FreeBooleanTopologicalGroup X e) :
     support (g + h) = symmDiff (support g) (support h) := GraevFreeBooleanGroup.support_add g h
+
 /-- For any finite subset `s` avoiding `e`, the support of `∑ x ∈ s, of X e x` is `s`. -/
 theorem eq_support_of_sum_of {s : Finset X} (he : e ∉ s) : support (∑ x ∈ s, of X e x) = s :=
   GraevFreeBooleanGroup.eq_support_of_sum_of he
+
 /-- The support of a finite sum of generators lies in the image of the indexing set. -/
 theorem support_finset_sum_subset {ι : Type*} (I : Finset ι) (f : ι → X) :
     ↑(support (∑ i ∈ I, of X e (f i))) ⊆ f '' ↑I :=
   GraevFreeBooleanGroup.support_finset_sum_subset I f
+
 /-- The support of a finite sum of `|I|` generators has cardinality at most `|I|`. -/
 theorem card_support_finset_sum_le {ι : Type*} (I : Finset ι) (f : ι → X) :
     (support (∑ i ∈ I, of X e (f i))).card ≤ I.card :=
   GraevFreeBooleanGroup.card_support_finset_sum_le I f
+
 /-- Finest additive group topology on `FreeBooleanTopologicalGroup X e` making `of X e`
 continuous. -/
 instance instTopologicalSpace : TopologicalSpace (FreeBooleanTopologicalGroup X e) :=
   ⨅ (t : TopologicalSpace (FreeBooleanTopologicalGroup X e))
     (_ : @IsTopologicalAddGroup (FreeBooleanTopologicalGroup X e) t _)
     (_ : @Continuous X (FreeBooleanTopologicalGroup X e) _ t (of X e)), t
+
 /-- `FreeBooleanTopologicalGroup X e` is an additive topological group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (FreeBooleanTopologicalGroup X e) :=
   isTopologicalAddGroup_iInf fun _ ↦
     isTopologicalAddGroup_iInf fun ht ↦ isTopologicalAddGroup_iInf fun _ ↦ ht
+
 /-- The canonical pointed insertion `of X e : X → FreeBooleanTopologicalGroup X e` is continuous. -/
 @[continuity, fun_prop] theorem continuous_of : Continuous (of X e) :=
   continuous_iInf_rng.mpr fun _ ↦ continuous_iInf_rng.mpr fun _ ↦ continuous_iInf_rng.mpr id
+
 /-- The Graev topology is finer than every additive group topology making `of X e` continuous. -/
 theorem topologicalSpace_le (t : TopologicalSpace (FreeBooleanTopologicalGroup X e))
     (ht : @IsTopologicalAddGroup (FreeBooleanTopologicalGroup X e) t _)
     (hof : @Continuous X (FreeBooleanTopologicalGroup X e) _ t (of X e)) :
     instTopologicalSpace ≤ t := iInf_le_of_le t (iInf_le_of_le ht (iInf_le _ hof))
+
 /-- The Graev topology coincides with `AddGroupTopology.coinduced (of X e)`. -/
 theorem topologicalSpace_eq_coinduced :
     instTopologicalSpace = (AddGroupTopology.coinduced (of X e)).toTopologicalSpace :=
@@ -533,6 +600,7 @@ variable {X : Type u} [TopologicalSpace X] {e : X} {H : Type v} [AddGroup H] [To
   ContinuousAddMonoidHom.toAddMonoidHom_injective <|
     addMonoidHom_eq_of_closure_range_eq_top (addSubgroup_closure_range_of X e)
       fun _ ⟨x, hx⟩ ↦ hx ▸ h x
+
 /-- An additive homomorphism out of `FreeBooleanTopologicalGroup X e` into `H` is continuous iff
 its precomposition with `of X e` is continuous. -/
 theorem continuous_iff_continuous_comp_of [IsTopologicalAddGroup H]
@@ -548,14 +616,18 @@ noncomputable def lift (f : C(X, H)) (hf : f e = 0) : FreeBooleanTopologicalGrou
         (⇑((GraevFreeBooleanGroup.lift f hf).comp toGraevFreeBooleanGroup.toAddMonoidHom)) ∘
           of X e = ⇑f := funext fun x ↦ GraevFreeBooleanGroup.lift_of f hf x
     exact hcomp.symm ▸ f.continuous
+
 @[simp] theorem lift_of (f : C(X, H)) (hf : f e = 0) (x : X) : lift f hf (of X e x) = f x :=
   GraevFreeBooleanGroup.lift_of f hf x
+
 @[simp] theorem lift_comp_of (f : C(X, H)) (hf : f e = 0) :
     (lift f hf : FreeBooleanTopologicalGroup X e → H) ∘ of X e = f := funext (lift_of f hf)
+
 /-- Uniqueness in the continuous universal property of `FreeBooleanTopologicalGroup X e`. -/
 theorem lift_unique (f : C(X, H)) (hf : f e = 0) (φ : FreeBooleanTopologicalGroup X e →ₜ+ H)
     (hφ : ∀ x, φ (of X e x) = f x) : φ = lift f hf :=
   hom_ext fun x ↦ (hφ x).trans (lift_of f hf x).symm
+
 /-- Natural bijection `{f : C(X, H) // f e = 0} ≃ (FreeBooleanTopologicalGroup X e →ₜ+ H)`. -/
 @[expose] noncomputable def liftEquiv :
     {f : C(X, H) // f e = 0} ≃ (FreeBooleanTopologicalGroup X e →ₜ+ H) where
@@ -564,14 +636,18 @@ theorem lift_unique (f : C(X, H)) (hf : f e = 0) (φ : FreeBooleanTopologicalGro
     change φ (of X e e) = 0; simp⟩
   left_inv f := Subtype.ext (ContinuousMap.ext (lift_of f.1 f.2))
   right_inv φ := (lift_unique _ _ φ fun _ ↦ rfl).symm
+
 @[simp] theorem liftEquiv_apply (f : {f : C(X, H) // f e = 0}) : liftEquiv f = lift f.1 f.2 := rfl
+
 @[simp] theorem liftEquiv_symm_apply (φ : FreeBooleanTopologicalGroup X e →ₜ+ H) (x : X) :
     (liftEquiv.symm φ).1 x = φ (of X e x) := rfl
+
 /-- Naturality of `lift` under postcomposition with a continuous additive homomorphism. -/
 theorem comp_lift {K : Type w} [AddGroup K] [IsBooleanAddGroup K]
     [TopologicalSpace K] [IsTopologicalAddGroup K]
     (ψ : H →ₜ+ K) (f : C(X, H)) (hf : f e = 0) :
     ψ.comp (lift f hf) = lift (ψ.toContinuousMap.comp f) (by simp [hf]) := hom_ext fun x ↦ by simp
+
 @[simp] theorem lift_of_eq_id :
     lift ⟨of X e, continuous_of⟩ (of_basepoint X e) =
       ContinuousAddMonoidHom.id (FreeBooleanTopologicalGroup X e) :=
@@ -586,21 +662,26 @@ noncomputable def map (f : C(X, Y)) {eX : X} {eY : Y} (hf : f eX = eY) :
     FreeBooleanTopologicalGroup X eX →ₜ+ FreeBooleanTopologicalGroup Y eY :=
   lift ⟨of Y eY ∘ f, continuous_of.comp f.continuous⟩ (by
     change of Y eY (f eX) = 0; rw [hf, of_basepoint])
+
 @[simp] theorem map_of (f : C(X, Y)) {eX : X} {eY : Y} (hf : f eX = eY) (x : X) :
     map f hf (of X eX x) = of Y eY (f x) := lift_of _ _ x
+
 @[simp] theorem map_id (e : X) :
     map (ContinuousMap.id X) (rfl : ContinuousMap.id X e = e) =
       ContinuousAddMonoidHom.id (FreeBooleanTopologicalGroup X e) :=
   hom_ext fun x ↦ by rw [map_of]; rfl
+
 /-- Composition law for `FreeBooleanTopologicalGroup.map`. -/
 theorem map_comp (g : C(Y, Z)) (f : C(X, Y)) {eX : X} {eY : Y} {eZ : Z}
     (hf : f eX = eY) (hg : g eY = eZ) :
     map (g.comp f) (by simp [hf, hg]) = (map g hg).comp (map f hf) := hom_ext fun x ↦ by simp
+
 /-- Compatibility of `lift` with precomposition by `map`. -/
 theorem lift_comp_map {H : Type w} [AddGroup H] [IsBooleanAddGroup H]
     [TopologicalSpace H] [IsTopologicalAddGroup H]
     (g : C(Y, H)) (f : C(X, Y)) {eX : X} {eY : Y} (hf : f eX = eY) (hg : g eY = 0) :
     (lift g hg).comp (map f hf) = lift (g.comp f) (by simp [hf, hg]) := hom_ext fun x ↦ by simp
+
 /-- A pointed homeomorphism `X ≃ₜ Y` induces a topological group isomorphism. -/
 @[expose] noncomputable def congr (h : X ≃ₜ Y) {eX : X} {eY : Y} (he : h eX = eY) :
     FreeBooleanTopologicalGroup X eX ≃ₜ+ FreeBooleanTopologicalGroup Y eY where
@@ -615,20 +696,25 @@ theorem lift_comp_map {H : Type w} [AddGroup H] [IsBooleanAddGroup H]
   map_add' := (map ⟨h, h.continuous⟩ he).map_add
   continuous_toFun := (map ⟨h, h.continuous⟩ he).continuous
   continuous_invFun := (map ⟨h.symm, h.symm.continuous⟩ (h.symm_apply_eq.mpr he.symm)).continuous
+
 @[simp] theorem congr_of (h : X ≃ₜ Y) {eX : X} {eY : Y} (he : h eX = eY) (x : X) :
     congr h he (of X eX x) = of Y eY (h x) := map_of ⟨h, h.continuous⟩ he x
+
 @[simp] theorem congr_symm (h : X ≃ₜ Y) {eX : X} {eY : Y} (he : h eX = eY) :
     (congr h he).symm = congr h.symm (h.symm_apply_eq.mpr he.symm) := rfl
+
 @[simp] theorem congr_refl (e : X) :
     congr (Homeomorph.refl X) (rfl : Homeomorph.refl X e = e) =
       ContinuousAddEquiv.refl (FreeBooleanTopologicalGroup X e) :=
   ContinuousAddEquiv.ext fun w ↦ DFunLike.congr_fun (map_id e) w
+
 /-- Compatibility of `congr` with composition of pointed homeomorphisms. -/
 theorem congr_trans (h₁ : X ≃ₜ Y) (h₂ : Y ≃ₜ Z) {eX : X} {eY : Y} {eZ : Z}
     (he₁ : h₁ eX = eY) (he₂ : h₂ eY = eZ) :
     congr (h₁.trans h₂) (by simp [he₁, he₂]) = (congr h₁ he₁).trans (congr h₂ he₂) :=
   ContinuousAddEquiv.ext fun w ↦
     DFunLike.congr_fun (map_comp ⟨h₂, h₂.continuous⟩ ⟨h₁, h₁.continuous⟩ he₁ he₂) w
+
 /-- If `X` carries the discrete topology, then `FreeBooleanTopologicalGroup X e` is discrete. -/
 theorem discreteTopology_of_discreteTopology (e : X) [DiscreteTopology X] :
     DiscreteTopology (FreeBooleanTopologicalGroup X e) :=
@@ -654,18 +740,22 @@ FreeBooleanTopologicalGroup X e₂` via `of X e₁ x ↦ of X e₂ x + of X e₂
       (ψ := ContinuousAddMonoidHom.id _) fun x ↦ by
         simp [φ, ψ, IsBooleanAddGroup.add_cancel_right]) w
     map_add' := φ.map_add, continuous_toFun := φ.continuous, continuous_invFun := ψ.continuous }
+
 @[simp] theorem basepointEquiv_of (X : Type u) [TopologicalSpace X] (e₁ e₂ x : X) :
     basepointEquiv X e₁ e₂ (of X e₁ x) = of X e₂ x + of X e₂ e₁ :=
   lift_of ⟨fun y ↦ of X e₂ y + of X e₂ e₁, continuous_of.add continuous_const⟩
     (IsBooleanAddGroup.add_self _) x
+
 @[simp] theorem basepointEquiv_symm (X : Type u) [TopologicalSpace X] (e₁ e₂ : X) :
     (basepointEquiv X e₁ e₂).symm = basepointEquiv X e₂ e₁ := rfl
+
 @[simp] theorem basepointEquiv_refl (X : Type u) [TopologicalSpace X] (e : X) :
     basepointEquiv X e e = ContinuousAddEquiv.refl (FreeBooleanTopologicalGroup X e) :=
   ContinuousAddEquiv.ext fun w ↦ DFunLike.congr_fun (hom_ext
     (φ := (basepointEquiv X e e : FreeBooleanTopologicalGroup X e →ₜ+ _))
     (ψ := ContinuousAddMonoidHom.id _) fun x ↦ by
       change basepointEquiv X e e (of X e x) = of X e x; simp) w
+
 /-- Transitivity of Graev's basepoint-independence isomorphism. -/
 theorem basepointEquiv_trans (X : Type u) [TopologicalSpace X] (e₁ e₂ e₃ : X) :
     (basepointEquiv X e₁ e₂).trans (basepointEquiv X e₂ e₃) = basepointEquiv X e₁ e₃ := by
@@ -697,26 +787,35 @@ variable {X : Type u} [TopologicalSpace X]
 /-- Abelian group structure on `MarkovFreeBooleanTopologicalGroup X`. -/
 noncomputable instance instAddCommGroup : AddCommGroup (MarkovFreeBooleanTopologicalGroup X) :=
   inferInstanceAs (AddCommGroup (X →₀ ZMod 2))
+
 /-- `ZMod 2`-vector space structure on `MarkovFreeBooleanTopologicalGroup X`. -/
 noncomputable instance instModuleZMod2 : Module (ZMod 2) (MarkovFreeBooleanTopologicalGroup X) :=
   inferInstanceAs (Module (ZMod 2) (X →₀ ZMod 2))
+
 /-- Boolean additive group structure on `MarkovFreeBooleanTopologicalGroup X`. -/
 instance instIsBooleanAddGroup : IsBooleanAddGroup (MarkovFreeBooleanTopologicalGroup X) :=
   inferInstance
+
 /-- Default inhabited instance on `MarkovFreeBooleanTopologicalGroup X`. -/
 noncomputable instance instInhabited : Inhabited (MarkovFreeBooleanTopologicalGroup X) := ⟨0⟩
+
 /-- Canonical algebraic isomorphism `MarkovFreeBooleanTopologicalGroup X ≃+ (X →₀ ZMod 2)`. -/
 @[expose] noncomputable def toFinsupp : MarkovFreeBooleanTopologicalGroup X ≃+ (X →₀ ZMod 2) :=
   AddEquiv.refl (X →₀ ZMod 2)
+
 /-- The canonical insertion of generators `X → MarkovFreeBooleanTopologicalGroup X`. -/
 @[expose] noncomputable def of (x : X) : MarkovFreeBooleanTopologicalGroup X := Finsupp.single x 1
+
 /-- The canonical insertion `of : X → MarkovFreeBooleanTopologicalGroup X` is injective. -/
 theorem of_injective : Function.Injective (of : X → MarkovFreeBooleanTopologicalGroup X) :=
   fun _ _ h ↦ Finsupp.single_left_injective (one_ne_zero : (1 : ZMod 2) ≠ 0) h
+
 @[simp] theorem of_ne_zero (x : X) : of x ≠ 0 := Finsupp.single_ne_zero.mpr one_ne_zero
+
 /-- `MarkovFreeBooleanTopologicalGroup X` is nontrivial when `X` is nonempty. -/
 instance instNontrivial [Nonempty X] : Nontrivial (MarkovFreeBooleanTopologicalGroup X) :=
   let ⟨x⟩ := ‹Nonempty X›; ⟨⟨of x, 0, of_ne_zero x⟩⟩
+
 /-- `MarkovFreeBooleanTopologicalGroup X` is trivial when `X` is empty. -/
 noncomputable instance instUnique [IsEmpty X] : Unique (MarkovFreeBooleanTopologicalGroup X) :=
   inferInstanceAs (Unique (X →₀ ZMod 2))
@@ -733,26 +832,31 @@ theorem addSubgroup_closure_range_of :
     AddSubgroup.closure (Set.range (of : X → MarkovFreeBooleanTopologicalGroup X)) = ⊤ := by
   rw [eq_top_iff]; intro g _; rw [sum_finsupp_support_of g]
   exact sum_mem fun x _ ↦ AddSubgroup.subset_closure ⟨x, rfl⟩
+
 /-- Finest additive group topology on `MarkovFreeBooleanTopologicalGroup X` making `of`
 continuous. -/
 instance instTopologicalSpace : TopologicalSpace (MarkovFreeBooleanTopologicalGroup X) :=
   ⨅ (t : TopologicalSpace (MarkovFreeBooleanTopologicalGroup X))
     (_ : @IsTopologicalAddGroup (MarkovFreeBooleanTopologicalGroup X) t _)
     (_ : @Continuous X (MarkovFreeBooleanTopologicalGroup X) _ t of), t
+
 /-- `MarkovFreeBooleanTopologicalGroup X` is an additive topological group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (MarkovFreeBooleanTopologicalGroup X) :=
   isTopologicalAddGroup_iInf fun _ ↦
     isTopologicalAddGroup_iInf fun ht ↦ isTopologicalAddGroup_iInf fun _ ↦ ht
+
 /-- The canonical insertion `of : X → MarkovFreeBooleanTopologicalGroup X` is continuous. -/
 @[continuity, fun_prop] theorem continuous_of :
     Continuous (of : X → MarkovFreeBooleanTopologicalGroup X) :=
   continuous_iInf_rng.mpr fun _ ↦ continuous_iInf_rng.mpr fun _ ↦ continuous_iInf_rng.mpr id
+
 /-- The Markov Boolean topology is finer than every additive group topology making `of`
 continuous. -/
 theorem topologicalSpace_le (t : TopologicalSpace (MarkovFreeBooleanTopologicalGroup X))
     (ht : @IsTopologicalAddGroup (MarkovFreeBooleanTopologicalGroup X) t _)
     (hof : @Continuous X (MarkovFreeBooleanTopologicalGroup X) _ t of) :
     instTopologicalSpace ≤ t := iInf_le_of_le t (iInf_le_of_le ht (iInf_le _ hof))
+
 /-- The Markov Boolean topology coincides with `AddGroupTopology.coinduced of`. -/
 theorem topologicalSpace_eq_coinduced :
     instTopologicalSpace =
@@ -768,6 +872,7 @@ variable {X : Type u} [TopologicalSpace X] {H : Type v} [AddGroup H] [Topologica
     (h : ∀ x, φ (of x) = ψ (of x)) : φ = ψ :=
   ContinuousAddMonoidHom.toAddMonoidHom_injective <|
     addMonoidHom_eq_of_closure_range_eq_top addSubgroup_closure_range_of fun _ ⟨x, hx⟩ ↦ hx ▸ h x
+
 /-- An additive homomorphism out of `MarkovFreeBooleanTopologicalGroup X` into `H` is continuous
 iff its precomposition with `of` is continuous. -/
 theorem continuous_iff_continuous_comp_of [IsTopologicalAddGroup H]
@@ -783,27 +888,35 @@ noncomputable def lift (f : C(X, H)) : MarkovFreeBooleanTopologicalGroup X →�
     continuous_toFun := (continuous_iff_continuous_comp_of φ).mpr <| by
       have hcomp : ⇑φ ∘ of = ⇑f := funext fun x ↦ booleanFinsuppLift_single _ x
       exact hcomp.symm ▸ f.continuous }
+
 @[simp] theorem lift_of (f : C(X, H)) (x : X) : lift f (of x) = f x :=
   booleanFinsuppLift_single _ x
+
 @[simp] theorem lift_comp_of (f : C(X, H)) :
     (lift f : MarkovFreeBooleanTopologicalGroup X → H) ∘ of = f := funext (lift_of f)
+
 /-- Uniqueness in the continuous universal property of `MarkovFreeBooleanTopologicalGroup X`. -/
 theorem lift_unique (f : C(X, H)) (φ : MarkovFreeBooleanTopologicalGroup X →ₜ+ H)
     (hφ : ∀ x, φ (of x) = f x) : φ = lift f := hom_ext fun x ↦ (hφ x).trans (lift_of f x).symm
+
 /-- The natural bijection `C(X, H) ≃ (MarkovFreeBooleanTopologicalGroup X →ₜ+ H)`. -/
 @[expose] noncomputable def liftEquiv : C(X, H) ≃ (MarkovFreeBooleanTopologicalGroup X →ₜ+ H) where
   toFun := lift
   invFun φ := ⟨φ ∘ of, φ.continuous.comp continuous_of⟩
   left_inv f := ContinuousMap.ext (lift_of f)
   right_inv φ := (lift_unique _ φ fun _ ↦ rfl).symm
+
 @[simp] theorem liftEquiv_apply (f : C(X, H)) : liftEquiv f = lift f := rfl
+
 @[simp] theorem liftEquiv_symm_apply (φ : MarkovFreeBooleanTopologicalGroup X →ₜ+ H) (x : X) :
     liftEquiv.symm φ x = φ (of x) := rfl
+
 /-- Naturality of `lift` under postcomposition with a continuous additive homomorphism. -/
 theorem comp_lift {K : Type w} [AddGroup K] [IsBooleanAddGroup K]
     [TopologicalSpace K] [IsTopologicalAddGroup K]
     (ψ : H →ₜ+ K) (f : C(X, H)) : ψ.comp (lift f) = lift (ψ.toContinuousMap.comp f) :=
   hom_ext fun x ↦ by simp
+
 @[simp] theorem lift_of_eq_id :
     lift ⟨of, continuous_of⟩ = ContinuousAddMonoidHom.id (MarkovFreeBooleanTopologicalGroup X) :=
   (lift_unique _ _ fun _ ↦ rfl).symm
@@ -816,17 +929,22 @@ variable {X : Type u} [TopologicalSpace X] {Y : Type v} [TopologicalSpace Y]
 noncomputable def map (f : C(X, Y)) :
     MarkovFreeBooleanTopologicalGroup X →ₜ+ MarkovFreeBooleanTopologicalGroup Y :=
   lift ⟨of ∘ f, continuous_of.comp f.continuous⟩
+
 @[simp] theorem map_of (f : C(X, Y)) (x : X) : map f (of x) = of (f x) := lift_of _ x
+
 @[simp] theorem map_id :
     map (ContinuousMap.id X) = ContinuousAddMonoidHom.id (MarkovFreeBooleanTopologicalGroup X) :=
   hom_ext fun x ↦ by simp
+
 /-- Composition law for `MarkovFreeBooleanTopologicalGroup.map`. -/
 theorem map_comp (g : C(Y, Z)) (f : C(X, Y)) : map (g.comp f) = (map g).comp (map f) :=
   hom_ext fun x ↦ by simp
+
 /-- Compatibility of `lift` with precomposition by `map`. -/
 theorem lift_comp_map {H : Type w} [AddGroup H] [IsBooleanAddGroup H]
     [TopologicalSpace H] [IsTopologicalAddGroup H]
     (g : C(Y, H)) (f : C(X, Y)) : (lift g).comp (map f) = lift (g.comp f) := hom_ext fun x ↦ by simp
+
 /-- A homeomorphism `X ≃ₜ Y` induces a topological group isomorphism. -/
 @[expose] noncomputable def congr (e : X ≃ₜ Y) :
     MarkovFreeBooleanTopologicalGroup X ≃ₜ+ MarkovFreeBooleanTopologicalGroup Y where
@@ -841,17 +959,22 @@ theorem lift_comp_map {H : Type w} [AddGroup H] [IsBooleanAddGroup H]
   map_add' := (map ⟨e, e.continuous⟩).map_add
   continuous_toFun := (map ⟨e, e.continuous⟩).continuous
   continuous_invFun := (map ⟨e.symm, e.symm.continuous⟩).continuous
+
 @[simp] theorem congr_of (e : X ≃ₜ Y) (x : X) : congr e (of x) = of (e x) :=
   map_of ⟨e, e.continuous⟩ x
+
 @[simp] theorem congr_symm (e : X ≃ₜ Y) : (congr e).symm = congr e.symm := rfl
+
 @[simp] theorem congr_refl :
     congr (Homeomorph.refl X) = ContinuousAddEquiv.refl (MarkovFreeBooleanTopologicalGroup X) :=
   ContinuousAddEquiv.ext fun w ↦ DFunLike.congr_fun (map_id (X := X)) w
+
 /-- Compatibility of `congr` with composition of homeomorphisms. -/
 theorem congr_trans (e₁ : X ≃ₜ Y) (e₂ : Y ≃ₜ Z) :
     congr (e₁.trans e₂) = (congr e₁).trans (congr e₂) :=
   ContinuousAddEquiv.ext fun w ↦
     DFunLike.congr_fun (map_comp ⟨e₂, e₂.continuous⟩ ⟨e₁, e₁.continuous⟩) w
+
 /-- If `X` carries the discrete topology, then `MarkovFreeBooleanTopologicalGroup X` is discrete. -/
 theorem discreteTopology_of_discreteTopology [DiscreteTopology X] :
     DiscreteTopology (MarkovFreeBooleanTopologicalGroup X) :=
@@ -888,13 +1011,16 @@ isomorphic as a topological group to `FreeBooleanTopologicalGroup (X ⊕ Unit) (
           change 0 = FreeBooleanTopologicalGroup.of (X ⊕ Unit) (Sum.inr ()) (Sum.inr ())
           rw [FreeBooleanTopologicalGroup.of_basepoint]) w
     map_add' := φ.map_add, continuous_toFun := φ.continuous, continuous_invFun := ψ.continuous }
+
 @[simp] theorem markovEquivGraevSum_of (X : Type u) [TopologicalSpace X] (x : X) :
     markovEquivGraevSum X (of x) =
       FreeBooleanTopologicalGroup.of (X ⊕ Unit) (Sum.inr ()) (Sum.inl x) := lift_of _ x
+
 @[simp] theorem markovEquivGraevSum_symm_of_inl (X : Type u) [TopologicalSpace X] (x : X) :
     (markovEquivGraevSum X).symm
         (FreeBooleanTopologicalGroup.of (X ⊕ Unit) (Sum.inr ()) (Sum.inl x)) = of x := by
   rw [← markovEquivGraevSum_of, ContinuousAddEquiv.symm_apply_apply]
+
 /-- Evaluation of `(markovEquivGraevSum X).symm` at the added basepoint `Sum.inr u`. -/
 theorem markovEquivGraevSum_symm_of_inr (X : Type u) [TopologicalSpace X] (u : Unit) :
     (markovEquivGraevSum X).symm
@@ -928,6 +1054,7 @@ theorem isEmbedding_of [ZeroDimensionalSpace X] : IsEmbedding (of X e) := by
       (isOpen_discrete _).preimage φ.continuous, fun y hy ↦ by_contra fun hyU ↦ ?_⟩
     exact one_ne_zero ((by simpa [φ] using hy : clopenCharZMod2 hV y = 1).symm.trans
       (clopenCharZMod2_of_notMem hV fun hv ↦ hyU (hVU hv)))
+
 /-- **Zero-dimensional Hausdorffness of `B(X, e)`**: if `X` is zero-dimensional and `T₀`, then
 `FreeBooleanTopologicalGroup X e` is Hausdorff via clopen indicator homomorphisms into `ZMod 2`. -/
 instance instT2Space [T0Space X] [ZeroDimensionalSpace X] :
@@ -960,6 +1087,7 @@ theorem isEmbedding_of [ZeroDimensionalSpace X] :
     (isOpen_discrete _).preimage φ.continuous, fun y hy ↦ by_contra fun hyU ↦ ?_⟩
   exact one_ne_zero ((by simpa [φ] using hy : clopenCharZMod2 hV y = 1).symm.trans
     (clopenCharZMod2_of_notMem hV fun hv ↦ hyU (hVU hv)))
+
 /-- **Zero-dimensional Hausdorffness of `B_M(X)`**: if `X` is zero-dimensional and `T₀`, then
 `MarkovFreeBooleanTopologicalGroup X` is Hausdorff via clopen indicator homomorphisms into
 `ZMod 2`. -/
@@ -988,6 +1116,7 @@ theorem FreeBooleanTopologicalGroup.t2Space_of_t2Space {X : Type u} [Topological
     [T2Space (FreeBooleanTopologicalGroup X e)] : T2Space X :=
   T2Space.of_injective_continuous (FreeBooleanTopologicalGroup.of_injective X e)
     FreeBooleanTopologicalGroup.continuous_of
+
 /-- If `MarkovFreeBooleanTopologicalGroup X` is Hausdorff, then `X` is Hausdorff. -/
 theorem MarkovFreeBooleanTopologicalGroup.t2Space_of_t2Space {X : Type u} [TopologicalSpace X]
     [T2Space (MarkovFreeBooleanTopologicalGroup X)] : T2Space X :=
@@ -1016,6 +1145,7 @@ theorem FreeBooleanTopologicalGroup.discrete_bool_witness :
       T2Space (FreeBooleanTopologicalGroup Bool false) :=
   ⟨inferInstance, FreeBooleanTopologicalGroup.discreteTopology_of_discreteTopology false,
     inferInstance⟩
+
 /-- Discrete `[Nontrivial]` witness: `MarkovFreeBooleanTopologicalGroup Bool`. -/
 theorem MarkovFreeBooleanTopologicalGroup.discrete_bool_witness :
     Nontrivial (MarkovFreeBooleanTopologicalGroup Bool) ∧
@@ -1023,6 +1153,7 @@ theorem MarkovFreeBooleanTopologicalGroup.discrete_bool_witness :
       T2Space (MarkovFreeBooleanTopologicalGroup Bool) :=
   ⟨inferInstance, MarkovFreeBooleanTopologicalGroup.discreteTopology_of_discreteTopology,
     inferInstance⟩
+
 /-- Cantor-space `[Nontrivial]` witness on
 `FreeBooleanTopologicalGroup (ℕ → Bool) (fun _ ↦ false)`. -/
 theorem FreeBooleanTopologicalGroup.cantor_witness :
@@ -1032,6 +1163,7 @@ theorem FreeBooleanTopologicalGroup.cantor_witness :
   ⟨inferInstance, inferInstance, fun _ ↦ not_discreteTopology_cantor
     (FreeBooleanTopologicalGroup.isEmbedding_of (X := ℕ → Bool)
       (e := fun _ ↦ false)).discreteTopology⟩
+
 /-- Cantor-space `[Nontrivial]` witness on `MarkovFreeBooleanTopologicalGroup (ℕ → Bool)`. -/
 theorem MarkovFreeBooleanTopologicalGroup.cantor_witness :
     Nontrivial (MarkovFreeBooleanTopologicalGroup (ℕ → Bool)) ∧
@@ -1039,6 +1171,7 @@ theorem MarkovFreeBooleanTopologicalGroup.cantor_witness :
       ¬ DiscreteTopology (MarkovFreeBooleanTopologicalGroup (ℕ → Bool)) :=
   ⟨inferInstance, inferInstance, fun _ ↦
     not_discreteTopology_cantor MarkovFreeBooleanTopologicalGroup.isEmbedding_of.discreteTopology⟩
+
 /-- Indiscrete non-Hausdorff witness on `FreeBooleanTopologicalGroup Bool false`. -/
 theorem FreeBooleanTopologicalGroup.not_t2Space_indiscrete_bool :
     @Nontrivial (@FreeBooleanTopologicalGroup Bool ⊤ false) ∧
@@ -1047,6 +1180,7 @@ theorem FreeBooleanTopologicalGroup.not_t2Space_indiscrete_bool :
   ⟨@FreeBooleanTopologicalGroup.instNontrivial Bool ⊤ false _, fun hT2 ↦
     not_t2Space_indiscrete_bool_aux
       (@FreeBooleanTopologicalGroup.t2Space_of_t2Space Bool ⊤ false hT2)⟩
+
 /-- Indiscrete non-Hausdorff witness on `MarkovFreeBooleanTopologicalGroup Bool`. -/
 theorem MarkovFreeBooleanTopologicalGroup.not_t2Space_indiscrete_bool :
     @Nontrivial (@MarkovFreeBooleanTopologicalGroup Bool ⊤) ∧

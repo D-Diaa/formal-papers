@@ -107,14 +107,21 @@ section Basic
 variable {α : Type*} [LE α] [LT α] [Psoset α] {a b : α}
 
 lemma le_rfl : a ≤ a := Psoset.le_refl a
+
 lemma le_antisymm_iff : a = b ↔ a ≤ b ∧ b ≤ a :=
   ⟨fun h ↦ h ▸ ⟨le_rfl, le_rfl⟩, fun ⟨hab, hba⟩ ↦ Psoset.le_antisymm a b hab hba⟩
+
 lemma lt_irrefl (a : α) : ¬ a < a := fun h ↦ (Psoset.lt_iff_le_ne a a |>.1 h).2 rfl
+
 @[simp] lemma lt_self_iff_false (a : α) : a < a ↔ False := ⟨lt_irrefl a, False.elim⟩
+
 lemma le_of_lt (h : a < b) : a ≤ b := (Psoset.lt_iff_le_ne a b |>.1 h).1
+
 lemma ne_of_lt (h : a < b) : a ≠ b := (Psoset.lt_iff_le_ne a b |>.1 h).2
+
 lemma lt_of_le_of_ne (hab : a ≤ b) (hne : a ≠ b) : a < b :=
   (Psoset.lt_iff_le_ne a b).2 ⟨hab, hne⟩
+
 lemma lt_asymm (h : a < b) : ¬ b < a := fun hba ↦
   ne_of_lt h (Psoset.le_antisymm a b (le_of_lt h) (le_of_lt hba))
 
@@ -130,11 +137,16 @@ variable {α : Type*} [LE α] {a x : α}
 
 /-- Principal downset `{x | x ≤ a}` of `a` in a psoset. -/
 @[expose] def downset (a : α) : Set α := {x | x ≤ a}
+
 lemma downset_def (a : α) : downset a = {x | x ≤ a} := rfl
+
 /-- Principal upset `{x | a ≤ x}` of `a` in a psoset. -/
 @[expose] def upset (a : α) : Set α := {x | a ≤ x}
+
 lemma upset_def (a : α) : upset a = {x | a ≤ x} := rfl
+
 @[simp, grind =] lemma mem_downset : x ∈ downset a ↔ x ≤ a := Iff.rfl
+
 @[simp, grind =] lemma mem_upset : x ∈ upset a ↔ a ≤ x := Iff.rfl
 
 end PrincipalSets
@@ -146,28 +158,41 @@ variable {α : Type*} [LE α] {s t : Set α} {a b c : α}
 
 /-- Reachability `a ≤* b` in a psoset: reflexive-transitive closure of `· ≤ ·`. -/
 @[expose] def Reach (a b : α) : Prop := Relation.ReflTransGen (· ≤ ·) a b
+
 lemma reach_def (a b : α) : Reach a b ↔ Relation.ReflTransGen (· ≤ ·) a b := Iff.rfl
+
 @[refl] lemma Reach.refl (a : α) : Reach a a := Relation.ReflTransGen.refl
+
 lemma Reach.rfl : Reach a a := Reach.refl a
+
 lemma Reach.single (h : a ≤ b) : Reach a b := Relation.ReflTransGen.single h
+
 @[trans] lemma Reach.trans (hab : Reach a b) (hbc : Reach b c) : Reach a c :=
   Relation.ReflTransGen.trans hab hbc
 
 /-- Restricted reachability inside `s`: reflexive-transitive closure of `≤`-steps within `s`. -/
 @[expose] def ReachIn (s : Set α) (a b : α) : Prop :=
   Relation.ReflTransGen (fun x y ↦ x ∈ s ∧ y ∈ s ∧ x ≤ y) a b
+
 lemma reachIn_def (s : Set α) (a b : α) :
     ReachIn s a b ↔ Relation.ReflTransGen (fun x y ↦ x ∈ s ∧ y ∈ s ∧ x ≤ y) a b := Iff.rfl
+
 @[refl] lemma ReachIn.refl (s : Set α) (a : α) : ReachIn s a a := Relation.ReflTransGen.refl
+
 lemma ReachIn.rfl : ReachIn s a a := ReachIn.refl s a
+
 lemma ReachIn.single (ha : a ∈ s) (hb : b ∈ s) (hab : a ≤ b) : ReachIn s a b :=
   Relation.ReflTransGen.single ⟨ha, hb, hab⟩
+
 @[trans] lemma ReachIn.trans (hab : ReachIn s a b) (hbc : ReachIn s b c) : ReachIn s a c :=
   Relation.ReflTransGen.trans hab hbc
+
 lemma ReachIn.reach (h : ReachIn s a b) : Reach a b :=
   Relation.ReflTransGen.mono (fun _ _ hxy ↦ hxy.2.2) a b h
+
 lemma ReachIn.mono (hst : s ⊆ t) (h : ReachIn s a b) : ReachIn t a b :=
   Relation.ReflTransGen.mono (fun _ _ ⟨hx, hy, hxy⟩ ↦ ⟨hst hx, hst hy, hxy⟩) a b h
+
 @[simp] lemma reachIn_univ (a b : α) : ReachIn Set.univ a b ↔ Reach a b := by
   simp only [ReachIn, Reach, Set.mem_univ, true_and]
 
@@ -227,14 +252,17 @@ private lemma exists_step_of_reachIn_ne (h : ReachIn s a b) (hne : a ≠ b) :
 -/
 @[expose] def IsPseudoChain (s : Set α) : Prop :=
   ∀ x ∈ s, ∀ y ∈ s, ReachIn s x y ∨ ReachIn s y x
+
 lemma isPseudoChain_iff (s : Set α) :
     IsPseudoChain s ↔ ∀ x ∈ s, ∀ y ∈ s, ReachIn s x y ∨ ReachIn s y x := Iff.rfl
 
 /-- A subset `s` of a psoset is a **cycle** if every pair in `s` is mutually reachable in `s`. -/
 @[expose] def IsCycle (s : Set α) : Prop :=
   ∀ x ∈ s, ∀ y ∈ s, ReachIn s x y ∧ ReachIn s y x
+
 lemma isCycle_iff (s : Set α) :
     IsCycle s ↔ ∀ x ∈ s, ∀ y ∈ s, ReachIn s x y ∧ ReachIn s y x := Iff.rfl
+
 lemma IsCycle.isPseudoChain (hs : IsCycle s) : IsPseudoChain s :=
   fun x hx y hy ↦ Or.inl (hs x hx y hy).1
 
@@ -284,28 +312,37 @@ variable {α : Type*} [LE α] {s : Set α} {a : α}
 
 /-- `a` is a lower bound of `s` in a psoset if `a ≤ x` for all `x ∈ s`. -/
 @[expose] def IsLowerBound (s : Set α) (a : α) : Prop := ∀ x ∈ s, a ≤ x
+
 lemma isLowerBound_iff (s : Set α) (a : α) : IsLowerBound s a ↔ ∀ x ∈ s, a ≤ x := Iff.rfl
+
 /-- `a` is an upper bound of `s` in a psoset if `x ≤ a` for all `x ∈ s`. -/
 @[expose] def IsUpperBound (s : Set α) (a : α) : Prop := ∀ x ∈ s, x ≤ a
+
 lemma isUpperBound_iff (s : Set α) (a : α) : IsUpperBound s a ↔ ∀ x ∈ s, x ≤ a := Iff.rfl
 
 /-- `a` is a greatest lower bound (GLB) of `s` in a psoset. -/
 @[expose] def IsGLB (s : Set α) (a : α) : Prop :=
   IsLowerBound s a ∧ ∀ b, IsLowerBound s b → b ≤ a
+
 lemma isGLB_iff (s : Set α) (a : α) :
     IsGLB s a ↔ IsLowerBound s a ∧ ∀ b, IsLowerBound s b → b ≤ a := Iff.rfl
+
 /-- `a` is a least upper bound (LUB) of `s` in a psoset. -/
 @[expose] def IsLUB (s : Set α) (a : α) : Prop :=
   IsUpperBound s a ∧ ∀ b, IsUpperBound s b → a ≤ b
+
 lemma isLUB_iff (s : Set α) (a : α) :
     IsLUB s a ↔ IsUpperBound s a ∧ ∀ b, IsUpperBound s b → a ≤ b := Iff.rfl
 
 /-- `a` is a minimal element of `s` in a psoset. -/
 @[expose] def IsMinimal (s : Set α) (a : α) : Prop := a ∈ s ∧ ∀ x ∈ s, x ≤ a → x = a
+
 lemma isMinimal_iff (s : Set α) (a : α) :
     IsMinimal s a ↔ a ∈ s ∧ ∀ x ∈ s, x ≤ a → x = a := Iff.rfl
+
 /-- `a` is a maximal element of `s` in a psoset. -/
 @[expose] def IsMaximal (s : Set α) (a : α) : Prop := a ∈ s ∧ ∀ x ∈ s, a ≤ x → x = a
+
 lemma isMaximal_iff (s : Set α) (a : α) :
     IsMaximal s a ↔ a ∈ s ∧ ∀ x ∈ s, a ≤ x → x = a := Iff.rfl
 
@@ -320,6 +357,7 @@ variable {α : Type*} [LE α] [LT α] [Psoset α] {s : Set α} {a b : α}
 /-- A greatest lower bound of `s` in a psoset is unique. -/
 theorem IsGLB.unique (ha : IsGLB s a) (hb : IsGLB s b) : a = b :=
   Psoset.le_antisymm a b (hb.2 a ha.1) (ha.2 b hb.1)
+
 /-- A least upper bound of `s` in a psoset is unique. -/
 theorem IsLUB.unique (ha : IsLUB s a) (hb : IsLUB s b) : a = b :=
   Psoset.le_antisymm a b (ha.2 b hb.1) (hb.2 a ha.1)
@@ -364,7 +402,9 @@ theorem inf_comm (a b : α) : a ⊓ b = b ⊓ a :=
      (MeetSemiTrellis.le_inf a a b Psoset.le_rfl h)⟩
 
 @[simp] theorem inf_eq_right_iff : a ⊓ b = b ↔ b ≤ a := by rw [inf_comm, inf_eq_left_iff]
+
 theorem le_iff_inf_eq_left : a ≤ b ↔ a ⊓ b = a := inf_eq_left_iff.symm
+
 theorem le_iff_inf_eq_right : a ≤ b ↔ b ⊓ a = a := inf_eq_right_iff.symm
 
 lemma isGLB_pair (a b : α) : Psoset.IsGLB {a, b} (a ⊓ b) := by
@@ -398,7 +438,9 @@ theorem sup_comm (a b : α) : a ⊔ b = b ⊔ a :=
      (JoinSemiTrellis.le_sup_right a b)⟩
 
 @[simp] theorem sup_eq_left_iff : a ⊔ b = a ↔ b ≤ a := by rw [sup_comm, sup_eq_right_iff]
+
 theorem le_iff_sup_eq_right : a ≤ b ↔ a ⊔ b = b := sup_eq_right_iff.symm
+
 theorem le_iff_sup_eq_left : a ≤ b ↔ b ⊔ a = b := sup_eq_left_iff.symm
 
 lemma isLUB_pair (a b : α) : Psoset.IsLUB {a, b} (a ⊔ b) := by
@@ -416,18 +458,25 @@ variable {α : Type*} [LE α] [LT α] [Min α] [Max α] [Trellis α]
 
 @[simp] theorem sup_inf_self (a b : α) : a ⊔ (b ⊓ a) = a :=
   JoinSemiTrellis.sup_eq_left_iff.mpr (MeetSemiTrellis.inf_le_right b a)
+
 @[simp] theorem sup_inf_self_left (a b : α) : a ⊔ (a ⊓ b) = a :=
   JoinSemiTrellis.sup_eq_left_iff.mpr (MeetSemiTrellis.inf_le_left a b)
+
 @[simp] theorem inf_sup_self_right (a b : α) : (b ⊓ a) ⊔ a = a :=
   JoinSemiTrellis.sup_eq_right_iff.mpr (MeetSemiTrellis.inf_le_right b a)
+
 @[simp] theorem inf_left_sup_self (a b : α) : (a ⊓ b) ⊔ a = a :=
   JoinSemiTrellis.sup_eq_right_iff.mpr (MeetSemiTrellis.inf_le_left a b)
+
 @[simp] theorem inf_sup_self (a b : α) : a ⊓ (b ⊔ a) = a :=
   MeetSemiTrellis.inf_eq_left_iff.mpr (JoinSemiTrellis.le_sup_right b a)
+
 @[simp] theorem inf_sup_self_left (a b : α) : a ⊓ (a ⊔ b) = a :=
   MeetSemiTrellis.inf_eq_left_iff.mpr (JoinSemiTrellis.le_sup_left a b)
+
 @[simp] theorem sup_inf_self_right (a b : α) : (b ⊔ a) ⊓ a = a :=
   MeetSemiTrellis.inf_eq_right_iff.mpr (JoinSemiTrellis.le_sup_right b a)
+
 @[simp] theorem sup_left_inf_self (a b : α) : (a ⊔ b) ⊓ a = a :=
   MeetSemiTrellis.inf_eq_right_iff.mpr (JoinSemiTrellis.le_sup_left a b)
 
@@ -435,6 +484,7 @@ variable {α : Type*} [LE α] [LT α] [Min α] [Max α] [Trellis α]
 @[simp] theorem sup_inf_sup_inf (a b c : α) : a ⊔ ((a ⊓ b) ⊔ (a ⊓ c)) = a :=
   JoinSemiTrellis.sup_eq_left_iff.mpr (JoinSemiTrellis.sup_le (a ⊓ b) (a ⊓ c) a
     (MeetSemiTrellis.inf_le_left a b) (MeetSemiTrellis.inf_le_left a c))
+
 /-- Dual Skala part-preservation identity `a ⊓ ((a ⊔ b) ⊓ (a ⊔ c)) = a` in a trellis. -/
 @[simp] theorem inf_sup_inf_sup (a b c : α) : a ⊓ ((a ⊔ b) ⊓ (a ⊔ c)) = a :=
   MeetSemiTrellis.inf_eq_left_iff.mpr (MeetSemiTrellis.le_inf a (a ⊔ b) (a ⊔ c)
@@ -452,8 +502,10 @@ attribute [simp] BoundedPsoset.bot_le BoundedPsoset.le_top
 
 @[simp] theorem le_bot_iff : a ≤ ⊥ ↔ a = ⊥ :=
   ⟨fun h ↦ Psoset.le_antisymm a ⊥ h (BoundedPsoset.bot_le a), fun h ↦ h ▸ Psoset.le_rfl⟩
+
 @[simp] theorem top_le_iff : ⊤ ≤ a ↔ a = ⊤ :=
   ⟨fun h ↦ Psoset.le_antisymm a ⊤ (BoundedPsoset.le_top a) h, fun h ↦ h ▸ Psoset.le_rfl⟩
+
 lemma IsCoatom.lt_top (ha : Psoset.IsCoatom a) : a < ⊤ :=
   Psoset.lt_of_le_of_ne (BoundedPsoset.le_top a) ha.1
 end PsosetBounds
@@ -462,9 +514,12 @@ section MeetSemiTrellisBounds
 variable {α : Type*} [LE α] [LT α] [Min α] [MeetSemiTrellis α] [Bot α] [Top α] [BoundedPsoset α]
   (a : α)
 @[simp] theorem inf_bot_eq : a ⊓ ⊥ = ⊥ := le_bot_iff.mp (MeetSemiTrellis.inf_le_right a ⊥)
+
 @[simp] theorem bot_inf_eq : ⊥ ⊓ a = ⊥ := le_bot_iff.mp (MeetSemiTrellis.inf_le_left ⊥ a)
+
 @[simp] theorem inf_top_eq : a ⊓ ⊤ = a :=
   MeetSemiTrellis.inf_eq_left_iff.mpr (BoundedPsoset.le_top a)
+
 @[simp] theorem top_inf_eq : ⊤ ⊓ a = a :=
   MeetSemiTrellis.inf_eq_right_iff.mpr (BoundedPsoset.le_top a)
 end MeetSemiTrellisBounds
@@ -474,9 +529,12 @@ variable {α : Type*} [LE α] [LT α] [Max α] [JoinSemiTrellis α] [Bot α] [To
   (a : α)
 @[simp] theorem sup_bot_eq : a ⊔ ⊥ = a :=
   JoinSemiTrellis.sup_eq_left_iff.mpr (BoundedPsoset.bot_le a)
+
 @[simp] theorem bot_sup_eq : ⊥ ⊔ a = a :=
   JoinSemiTrellis.sup_eq_right_iff.mpr (BoundedPsoset.bot_le a)
+
 @[simp] theorem sup_top_eq : a ⊔ ⊤ = ⊤ := top_le_iff.mp (JoinSemiTrellis.le_sup_right a ⊤)
+
 @[simp] theorem top_sup_eq : ⊤ ⊔ a = ⊤ := top_le_iff.mp (JoinSemiTrellis.le_sup_left ⊤ a)
 end JoinSemiTrellisBounds
 end BoundedPsoset
@@ -582,37 +640,50 @@ section Substructures
 /-- A subset `s` of a meet-semitrellis is a **meet-subtrellis** if it is closed under `⊓`. -/
 @[expose] def IsMeetSubTrellis {α : Type*} [Min α] (s : Set α) : Prop :=
   ∀ ⦃a b : α⦄, a ∈ s → b ∈ s → a ⊓ b ∈ s
+
 lemma isMeetSubTrellis_iff {α : Type*} [Min α] (s : Set α) :
     IsMeetSubTrellis s ↔ ∀ ⦃a b : α⦄, a ∈ s → b ∈ s → a ⊓ b ∈ s := Iff.rfl
+
 /-- A subset `s` of a join-semitrellis is a **join-subtrellis** if it is closed under `⊔`. -/
 @[expose] def IsJoinSubTrellis {α : Type*} [Max α] (s : Set α) : Prop :=
   ∀ ⦃a b : α⦄, a ∈ s → b ∈ s → a ⊔ b ∈ s
+
 lemma isJoinSubTrellis_iff {α : Type*} [Max α] (s : Set α) :
     IsJoinSubTrellis s ↔ ∀ ⦃a b : α⦄, a ∈ s → b ∈ s → a ⊔ b ∈ s := Iff.rfl
+
 /-- A subset `s` of a trellis is a **subtrellis** if it is closed under both `⊓` and `⊔`. -/
 @[expose] def IsSubTrellis {α : Type*} [Min α] [Max α] (s : Set α) : Prop :=
   IsMeetSubTrellis s ∧ IsJoinSubTrellis s
+
 lemma isSubTrellis_iff {α : Type*} [Min α] [Max α] (s : Set α) :
     IsSubTrellis s ↔ IsMeetSubTrellis s ∧ IsJoinSubTrellis s := Iff.rfl
+
 /-- A subset `s` is **transitive on `s`** if `a ≤ b` and `b ≤ c` imply `a ≤ c` on `s`. -/
 @[expose] def IsTransitiveOn {α : Type*} [LE α] (s : Set α) : Prop :=
   ∀ ⦃a b c : α⦄, a ∈ s → b ∈ s → c ∈ s → a ≤ b → b ≤ c → a ≤ c
+
 lemma isTransitiveOn_iff {α : Type*} [LE α] (s : Set α) :
     IsTransitiveOn s ↔ ∀ ⦃a b c : α⦄, a ∈ s → b ∈ s → c ∈ s → a ≤ b → b ≤ c → a ≤ c :=
   Iff.rfl
+
 /-- A subset `s` is a **meet-sublattice** if it is a meet-subtrellis and transitive on `s`. -/
 @[expose] def IsMeetSubLattice {α : Type*} [LE α] [Min α] (s : Set α) : Prop :=
   IsMeetSubTrellis s ∧ IsTransitiveOn s
+
 lemma isMeetSubLattice_iff {α : Type*} [LE α] [Min α] (s : Set α) :
     IsMeetSubLattice s ↔ IsMeetSubTrellis s ∧ IsTransitiveOn s := Iff.rfl
+
 /-- A subset `s` is a **join-sublattice** if it is a join-subtrellis and transitive on `s`. -/
 @[expose] def IsJoinSubLattice {α : Type*} [LE α] [Max α] (s : Set α) : Prop :=
   IsJoinSubTrellis s ∧ IsTransitiveOn s
+
 lemma isJoinSubLattice_iff {α : Type*} [LE α] [Max α] (s : Set α) :
     IsJoinSubLattice s ↔ IsJoinSubTrellis s ∧ IsTransitiveOn s := Iff.rfl
+
 /-- A subset `s` of a trellis is a **sublattice** if it is a subtrellis and transitive on `s`. -/
 @[expose] def IsSubLattice {α : Type*} [LE α] [Min α] [Max α] (s : Set α) : Prop :=
   IsSubTrellis s ∧ IsTransitiveOn s
+
 theorem isSubLattice_iff {α : Type*} [LE α] [Min α] [Max α] (s : Set α) :
     IsSubLattice s ↔ IsMeetSubLattice s ∧ IsJoinSubLattice s :=
   ⟨fun ⟨⟨hm, hj⟩, ht⟩ ↦ ⟨⟨hm, ht⟩, ⟨hj, ht⟩⟩, fun ⟨⟨hm, ht⟩, ⟨hj, _⟩⟩ ↦ ⟨⟨hm, hj⟩, ht⟩⟩
@@ -925,8 +996,10 @@ instance instDecidableEq : DecidableEq FiveTrellis :=
 
 /-- Decidable `≤` relation on `FiveTrellis`. -/
 instance instLE : LE FiveTrellis := ⟨fun x y ↦ leBool x y = true⟩
+
 /-- Decidable `<` relation on `FiveTrellis`. -/
 instance instLT : LT FiveTrellis := ⟨fun x y ↦ x ≤ y ∧ x ≠ y⟩
+
 /-- `DecidableRel (· ≤ ·)` instance on `FiveTrellis`. -/
 instance instDecidableLE : DecidableRel (α := FiveTrellis) (· ≤ ·) :=
   fun x y ↦ inferInstanceAs (Decidable (leBool x y = true))
@@ -939,6 +1012,7 @@ instance instMin : Min FiveTrellis where
     | .a, .a | .a, .b | .b, .a => .a
     | .b, .b | .b, .c | .c, .b => .b
     | .c, .c => .c
+
 /-- Join operation on `FiveTrellis`. -/
 instance instMax : Max FiveTrellis where
   max
@@ -947,8 +1021,10 @@ instance instMax : Max FiveTrellis where
     | .a, .a => .a
     | .a, .b | .b, .a | .b, .b => .b
     | .b, .c | .c, .b | .c, .c => .c
+
 /-- Bottom element of `FiveTrellis`. -/
 instance instBot : Bot FiveTrellis := ⟨.bot⟩
+
 /-- Top element of `FiveTrellis`. -/
 instance instTop : Top FiveTrellis := ⟨.top⟩
 

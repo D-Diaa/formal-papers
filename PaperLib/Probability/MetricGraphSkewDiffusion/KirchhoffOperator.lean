@@ -42,43 +42,55 @@ variable (G : MetricGraph V BEdge Ray)
 /-- Radial coordinate projection $\rho : G.\mathrm{Point} \to \mathbb{R}$ measuring coordinate
 distance along unbounded rays (`r.1` at `.ray _ r` and `0` elsewhere). -/
 def starRadial : G.Point → ℝ | .vertex _ | .edge _ _ => 0 | .ray _ r => r.1
+
 /-- Unfolding equation for `MetricGraph.starRadial`. -/
 lemma starRadial_def (x : G.Point) : G.starRadial x =
     match x with | .vertex _ | .edge _ _ => 0 | .ray _ r => r.1 := by cases x <;> rfl
+
 /-- The radial coordinate projection `G.starRadial` vanishes at every vertex. -/
 @[simp, grind =] lemma starRadial_vertex (v : V) : G.starRadial (.vertex v) = 0 := rfl
+
 /-- The radial coordinate projection `G.starRadial` vanishes on open bounded edges. -/
 @[simp, grind =] lemma starRadial_edge (e : BEdge) (t : Ioo (0 : ℝ) (G.edgeLen e)) :
     G.starRadial (.edge e t) = 0 := rfl
+
 /-- On an open ray point `.ray i r`, `G.starRadial` returns the ray coordinate `r.1`. -/
 @[simp, grind =] lemma starRadial_ray (i : Ray) (r : Ioi (0 : ℝ)) :
     G.starRadial (.ray i r) = r.1 := rfl
+
 /-- On any closed ray `[0, +∞)`, `G.starRadial (G.rayMap i r) = r`. -/
 @[simp, grind =] theorem starRadial_rayMap (i : Ray) {r : ℝ} (hr : 0 ≤ r) :
     G.starRadial (G.rayMap i r) = r := by
   rcases eq_or_lt_of_le hr with rfl | hp; · simp
   rw [G.rayMap_of_pos i hp, starRadial_ray]
+
 /-- `G.starRadial` is everywhere nonnegative. -/
 theorem starRadial_nonneg (x : G.Point) : 0 ≤ G.starRadial x := by
   cases x with | vertex _ | edge _ _ => exact le_rfl | ray _ r => exact r.2.le
+
 /-- Local half-edge chart $\gamma_{v,h} : \mathbb{R} \to G.\mathrm{Point}$ along $h$. -/
 noncomputable def halfEdgeChart {v : V} (h : G.IncidHalfEdge v) (s : ℝ) : G.Point := match h with
   | .outEdge e _ => G.edgeMap e s | .inEdge e _ => G.edgeMap e (G.edgeLen e - s)
   | .ray r _ => G.rayMap r s
+
 /-- Unfolding equation for `MetricGraph.halfEdgeChart`. -/
 lemma halfEdgeChart_def {v : V} (h : G.IncidHalfEdge v) (s : ℝ) : G.halfEdgeChart h s = match h with
     | .outEdge e _ => G.edgeMap e s | .inEdge e _ => G.edgeMap e (G.edgeLen e - s)
     | .ray r _ => G.rayMap r s := by cases h <;> rfl
+
 /-- Along an outgoing bounded half-edge `e`, `G.halfEdgeChart` coincides with `G.edgeMap e`. -/
 @[simp, grind =] lemma halfEdgeChart_outEdge {v : V} (e : BEdge) (he : G.src e = v) (s : ℝ) :
     G.halfEdgeChart (.outEdge e he) s = G.edgeMap e s := rfl
+
 /-- Along an incoming bounded half-edge `e`, `G.halfEdgeChart` traverses `G.edgeMap e` backwards
 from `G.edgeLen e`. -/
 @[simp, grind =] lemma halfEdgeChart_inEdge {v : V} (e : BEdge) (he : G.tgt e = v) (s : ℝ) :
     G.halfEdgeChart (.inEdge e he) s = G.edgeMap e (G.edgeLen e - s) := rfl
+
 /-- Along an attached ray `r`, `G.halfEdgeChart` coincides with `G.rayMap r`. -/
 @[simp, grind =] lemma halfEdgeChart_ray {v : V} (r : Ray) (hr : G.rayOrigin r = v) (s : ℝ) :
     G.halfEdgeChart (.ray r hr) s = G.rayMap r s := rfl
+
 /-- For nonpositive coordinate `s ≤ 0`, `G.halfEdgeChart h s` clamps to the incident vertex `v`. -/
 @[simp, grind =] theorem halfEdgeChart_of_nonpos {v : V} (h : G.IncidHalfEdge v) {s : ℝ} (hs : s ≤
     0) : G.halfEdgeChart h s = .vertex v := by
@@ -86,51 +98,64 @@ from `G.edgeLen e`. -/
   · rw [halfEdgeChart_outEdge, G.edgeMap_of_le_zero e hs, he]
   · rw [halfEdgeChart_inEdge, G.edgeMap_of_ge_edgeLen e (by linarith), he]
   · rw [halfEdgeChart_ray, G.rayMap_of_le_zero r hs, hr]
+
 /-- Evaluating `G.halfEdgeChart h` at `0` yields the incident vertex `.vertex v`. -/
 lemma halfEdgeChart_zero {v : V} (h : G.IncidHalfEdge v) : G.halfEdgeChart h 0 =
     .vertex v := G.halfEdgeChart_of_nonpos h le_rfl
+
 /-- Coordinate profile $u_{v,h}(s) = u(\gamma_{v,h}(s))$ along $h \in \mathcal{H}(v)$. -/
 noncomputable def halfEdgeProfile (u : G.Point → ℝ) {v : V} (h : G.IncidHalfEdge v) (s : ℝ) : ℝ := u
     (G.halfEdgeChart h s)
+
 /-- Unfolding equation for `MetricGraph.halfEdgeProfile`. -/
 lemma halfEdgeProfile_def (u : G.Point → ℝ) {v : V} (h : G.IncidHalfEdge v) : G.halfEdgeProfile u h
     = fun s ↦ u (G.halfEdgeChart h s) := rfl
+
 /-- Pointwise evaluation of `G.halfEdgeProfile u h` at coordinate `s`. -/
 @[simp, grind =] lemma halfEdgeProfile_apply (u : G.Point → ℝ) {v : V} (h : G.IncidHalfEdge v) (s :
     ℝ) : G.halfEdgeProfile u h s = u (G.halfEdgeChart h s) := rfl
+
 /-- The half-edge profile of a constant observable `c` is the constant function `c`. -/
 @[simp] lemma halfEdgeProfile_const (c : ℝ) {v : V} (h : G.IncidHalfEdge v) : G.halfEdgeProfile (fun
     _ ↦ c) h = Function.const ℝ c := rfl
+
 /-- Outward directional derivative $\partial_h u(v) = (D^+ u_{v,h})(0)$ within $[0, +\infty)$. -/
 noncomputable def outwardDeriv (u : G.Point → ℝ) {v : V} (h : G.IncidHalfEdge v) : ℝ := derivWithin
     (G.halfEdgeProfile u h) (Ici 0) 0
+
 /-- Unfolding equation for `MetricGraph.outwardDeriv`. -/
 lemma outwardDeriv_def (u : G.Point → ℝ) {v : V} (h : G.IncidHalfEdge v) : G.outwardDeriv u h =
     derivWithin (G.halfEdgeProfile u h) (Ici 0) 0 := rfl
+
 /-- Every constant observable has zero outward derivative along any incident half-edge. -/
 @[simp] lemma outwardDeriv_const (c : ℝ) {v : V} (h : G.IncidHalfEdge v) : G.outwardDeriv (fun _ ↦
     c) h = 0 := by
   rw [outwardDeriv_def, halfEdgeProfile_const, derivWithin_const]; rfl
+
 /-- Additivity of `G.outwardDeriv` for observables whose half-edge profiles are right-differentiable
 at `0` within `[0, +∞)`. -/
 lemma outwardDeriv_add {u₁ u₂ : G.Point → ℝ} {v : V} {h : G.IncidHalfEdge v} (hu₁ :
     DifferentiableWithinAt ℝ (G.halfEdgeProfile u₁ h) (Ici 0) 0) (hu₂ : DifferentiableWithinAt ℝ
     (G.halfEdgeProfile u₂ h) (Ici 0) 0) : G.outwardDeriv (u₁ + u₂) h = G.outwardDeriv u₁ h +
     G.outwardDeriv u₂ h := derivWithin_add hu₁ hu₂
+
 /-- Scalar homogeneity of `G.outwardDeriv` along any incident half-edge. -/
 lemma outwardDeriv_smul (c : ℝ) (u : G.Point → ℝ) {v : V} (h : G.IncidHalfEdge v) : G.outwardDeriv
     (c • u) h = c * G.outwardDeriv u h := derivWithin_const_mul_field c
+
 /-- Right-hand derivative formula along an outgoing bounded half-edge. -/
 theorem hasDerivWithinAt_halfEdgeProfile_outEdge {u : G.Point → ℝ} {e : BEdge} {v : V} (he : G.src e
     = v) {U : ℝ → ℝ} {d : ℝ} (hU : HasDerivAt U d 0) (hu : ∀ t ∈ Icc 0 (G.edgeLen e), u (G.edgeMap e
     t) = U t) : HasDerivWithinAt (G.halfEdgeProfile u (.outEdge e he)) d (Ici 0) 0 := by
   refine hU.hasDerivWithinAt.congr_of_eventuallyEq ?_ (hu 0 ⟨le_rfl, G.edgeLen_nonneg e⟩)
   filter_upwards [Icc_mem_nhdsGE (G.edgeLen_pos e)] with t ht using hu t ht
+
 /-- Outward derivative $\partial_{\mathrm{out}(e)} u(\mathrm{src}(e)) = U'(0)$. -/
 theorem outwardDeriv_outEdge_eq {u : G.Point → ℝ} {e : BEdge} {v : V} (he : G.src e = v) {U : ℝ → ℝ}
     (hU : DifferentiableAt ℝ U 0) (hu : ∀ t ∈ Icc 0 (G.edgeLen e), u (G.edgeMap e t) = U t) :
     G.outwardDeriv u (.outEdge e he) = deriv U 0 := (G.hasDerivWithinAt_halfEdgeProfile_outEdge he
     hU.hasDerivAt hu).derivWithin (uniqueDiffWithinAt_Ici 0)
+
 /-- Right-hand derivative formula along an incoming bounded half-edge. -/
 theorem hasDerivWithinAt_halfEdgeProfile_inEdge {u : G.Point → ℝ} {e : BEdge} {w : V}
     (he : G.tgt e = w) {U : ℝ → ℝ} {d : ℝ} (hU : HasDerivAt U d (G.edgeLen e))
@@ -145,18 +170,21 @@ theorem hasDerivWithinAt_halfEdgeProfile_inEdge {u : G.Point → ℝ} {e : BEdge
   refine ((hU0.comp 0 hsub).congr_deriv (by ring)).hasDerivWithinAt.congr_of_eventuallyEq hev ?_
   dsimp only [halfEdgeProfile_apply, halfEdgeChart_inEdge, Function.comp_apply]; rw [sub_zero]
   exact hu (G.edgeLen e) ⟨G.edgeLen_nonneg e, le_rfl⟩
+
 /-- Outward derivative $\partial_{\mathrm{in}(e)} u(\mathrm{tgt}(e)) = -U'(\ell_e)$. -/
 theorem outwardDeriv_inEdge_eq {u : G.Point → ℝ} {e : BEdge} {w : V} (he : G.tgt e = w) {U : ℝ → ℝ}
     (hU : DifferentiableAt ℝ U (G.edgeLen e)) (hu : ∀ t ∈ Icc 0 (G.edgeLen e), u (G.edgeMap e t) = U
     t) : G.outwardDeriv u (.inEdge e he) = -deriv U (G.edgeLen e) :=
     (G.hasDerivWithinAt_halfEdgeProfile_inEdge he hU.hasDerivAt hu).derivWithin
     (uniqueDiffWithinAt_Ici 0)
+
 /-- Right-hand derivative formula along an attached ray. -/
 theorem hasDerivWithinAt_halfEdgeProfile_ray {u : G.Point → ℝ} {r : Ray} {v : V} (hr : G.rayOrigin r
     = v) {U : ℝ → ℝ} {d : ℝ} (hU : HasDerivAt U d 0) (hu : ∀ t ≥ 0, u (G.rayMap r t) = U t) :
     HasDerivWithinAt (G.halfEdgeProfile u (.ray r hr)) d (Ici 0) 0 := by
   refine hU.hasDerivWithinAt.congr_of_eventuallyEq ?_ (hu 0 le_rfl)
   filter_upwards [self_mem_nhdsWithin] with t ht using hu t ht
+
 /-- Outward derivative $\partial_{\mathrm{ray}(r)} u(\mathrm{orig}(r)) = U'(0)$ along a ray. -/
 theorem outwardDeriv_ray_eq {u : G.Point → ℝ} {r : Ray} {v : V} (hr : G.rayOrigin r = v) {U : ℝ → ℝ}
     (hU : DifferentiableAt ℝ U 0) (hu : ∀ t ≥ 0, u (G.rayMap r t) = U t) : G.outwardDeriv u (.ray r
@@ -166,25 +194,31 @@ theorem outwardDeriv_ray_eq {u : G.Point → ℝ} {r : Ray} {v : V} (hr : G.rayO
 /-- Weighted Kirchhoff flux $\mathcal{K}_\alpha(u) = \sum_{h} \alpha(h)\,\partial_h u(v)$. -/
 noncomputable def kirchhoffFlux {v : V} (α : G.IncidHalfEdge v → ℝ) (u : G.Point → ℝ) : ℝ := ∑ᶠ h :
     G.IncidHalfEdge v, α h * G.outwardDeriv u h
+
 /-- Unfolding equation for `MetricGraph.kirchhoffFlux`. -/
 lemma kirchhoffFlux_def {v : V} (α : G.IncidHalfEdge v → ℝ) (u : G.Point → ℝ) : G.kirchhoffFlux α u
     = ∑ᶠ h : G.IncidHalfEdge v, α h * G.outwardDeriv u h := rfl
+
 /-- When the incident half-edge fiber at `v` is finite, `G.kirchhoffFlux α u` equals the finite sum
 $\sum_{h \in \mathcal{H}(v)} \alpha(h)\,\partial_h u(v)$. -/
 @[simp, grind =] theorem kirchhoffFlux_eq_sum {v : V} [Fintype (G.IncidHalfEdge v)] (α :
     G.IncidHalfEdge v → ℝ) (u : G.Point → ℝ) : G.kirchhoffFlux α u = ∑ h : G.IncidHalfEdge v, α h *
     G.outwardDeriv u h := finsum_eq_sum_of_fintype _
+
 /-- Every constant observable has zero weighted Kirchhoff flux at any vertex. -/
 @[simp] lemma kirchhoffFlux_const {v : V} (α : G.IncidHalfEdge v → ℝ) (c : ℝ) :
     G.kirchhoffFlux α (fun _ ↦ c) = 0 := by simp [kirchhoffFlux_def]
+
 /-- Zero half-edge weights yield zero Kirchhoff flux for every observable. -/
 @[simp, grind =] lemma kirchhoffFlux_zero_weights {v : V} (u : G.Point → ℝ) :
     G.kirchhoffFlux (0 : G.IncidHalfEdge v → ℝ) u = 0 := by simp [kirchhoffFlux_def]
+
 /-- Scalar homogeneity of `G.kirchhoffFlux` in the observable `u`. -/
 lemma kirchhoffFlux_smul {v : V} (α : G.IncidHalfEdge v → ℝ) (c : ℝ) (u : G.Point → ℝ) :
     G.kirchhoffFlux α (c • u) = c * G.kirchhoffFlux α u := by
   simp_rw [kirchhoffFlux_def, G.outwardDeriv_smul, ← mul_left_comm c]
   exact (mul_finsum (fun h ↦ α h * G.outwardDeriv u h) c).symm
+
 /-- Additivity of `G.kirchhoffFlux` at a vertex with finite incident half-edge fiber when both
 observables are right-differentiable along every incident half-edge. -/
 lemma kirchhoffFlux_add {v : V} [Finite (G.IncidHalfEdge v)] (α : G.IncidHalfEdge v → ℝ) {u₁ u₂ :
@@ -194,6 +228,7 @@ lemma kirchhoffFlux_add {v : V} [Finite (G.IncidHalfEdge v)] (α : G.IncidHalfEd
   cases nonempty_fintype (G.IncidHalfEdge v)
   simp_rw [G.kirchhoffFlux_eq_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun h _ ↦ by rw [G.outwardDeriv_add (hu₁ h) (hu₂ h), mul_add]
+
 /-- Compact bounded-edge re-indexing identity over all vertices and incident half-edges. -/
 theorem sum_finsum_incidHalfEdge_eq_sum_edges [Fintype V] [Fintype BEdge] [IsEmpty Ray] (Φ : (v : V)
     → G.IncidHalfEdge v → ℝ) : ∑ v : V, ∑ᶠ h : G.IncidHalfEdge v, Φ v h = ∑ e : BEdge, (Φ (G.src e)
@@ -214,41 +249,52 @@ theorem sum_finsum_incidHalfEdge_eq_sum_edges [Fintype V] [Fintype BEdge] [IsEmp
     (Fintype.sum_sigma (f := fun p ↦ Φ p.1 p.2)).symm).trans <|
     (Equiv.sum_comp eqv.symm (fun p ↦ Φ p.1 p.2)).symm.trans <|
       (Fintype.sum_sum_type _).trans Finset.sum_add_distrib.symm
+
 /-- Skew transmission weight at vertex $v$: $\alpha(h) \ge 0$ and $\sum_h \alpha(h) = 1$. -/
 def IsSkewTransmissionWeight {v : V} (α : G.IncidHalfEdge v → ℝ) : Prop := (∀ h, 0 ≤ α h) ∧ ∑ᶠ h, α
     h = 1
+
 /-- Unfolding equation for `MetricGraph.IsSkewTransmissionWeight`. -/
 lemma isSkewTransmissionWeight_def {v : V} (α : G.IncidHalfEdge v → ℝ) : G.IsSkewTransmissionWeight
     α = ((∀ h, 0 ≤ α h) ∧ ∑ᶠ h, α h = 1) := rfl
+
 /-- Characterization of `G.IsSkewTransmissionWeight α` as nonnegativity and unit `finsum`. -/
 @[simp, grind =] lemma isSkewTransmissionWeight_iff {v : V} {α : G.IncidHalfEdge v → ℝ} :
     G.IsSkewTransmissionWeight α ↔ (∀ h, 0 ≤ α h) ∧ ∑ᶠ h, α h = 1 := Iff.rfl
+
 /-- Strictly positive skew transmission weight: $\alpha(h) > 0$ and $\sum_h \alpha(h) = 1$. -/
 def IsPosSkewTransmissionWeight {v : V} (α : G.IncidHalfEdge v → ℝ) : Prop := (∀ h, 0 < α h) ∧ ∑ᶠ h,
     α h = 1
+
 /-- Unfolding equation for `MetricGraph.IsPosSkewTransmissionWeight`. -/
 lemma isPosSkewTransmissionWeight_def {v : V} (α : G.IncidHalfEdge v → ℝ) :
     G.IsPosSkewTransmissionWeight α = ((∀ h, 0 < α h) ∧ ∑ᶠ h, α h = 1) := rfl
+
 /-- Characterization of `G.IsPosSkewTransmissionWeight α` as positivity and unit `finsum`. -/
 @[simp, grind =] lemma isPosSkewTransmissionWeight_iff {v : V} {α : G.IncidHalfEdge v → ℝ} :
     G.IsPosSkewTransmissionWeight α ↔ (∀ h, 0 < α h) ∧ ∑ᶠ h, α h = 1 := Iff.rfl
+
 /-- Weighted Kirchhoff boundary condition at $v$: right-differentiability and zero flux. -/
 def SatisfiesKirchhoffAt {v : V} (α : G.IncidHalfEdge v → ℝ) (u : G.Point → ℝ) : Prop := (∀ h :
     G.IncidHalfEdge v, DifferentiableWithinAt ℝ (G.halfEdgeProfile u h) (Ici 0) 0) ∧ G.kirchhoffFlux
     α u = 0
+
 /-- Unfolding equation for `MetricGraph.SatisfiesKirchhoffAt`. -/
 lemma satisfiesKirchhoffAt_def {v : V} (α : G.IncidHalfEdge v → ℝ) (u : G.Point → ℝ) :
     G.SatisfiesKirchhoffAt α u = ((∀ h : G.IncidHalfEdge v, DifferentiableWithinAt ℝ
     (G.halfEdgeProfile u h) (Ici 0) 0) ∧ G.kirchhoffFlux α u = 0) := rfl
+
 /-- Characterization of `G.SatisfiesKirchhoffAt α u` via half-edge differentiability and zero
 weighted Kirchhoff flux. -/
 @[simp, grind =] lemma satisfiesKirchhoffAt_iff {v : V} {α : G.IncidHalfEdge v → ℝ} {u : G.Point →
     ℝ} : G.SatisfiesKirchhoffAt α u ↔ (∀ h : G.IncidHalfEdge v, DifferentiableWithinAt ℝ
     (G.halfEdgeProfile u h) (Ici 0) 0) ∧ G.kirchhoffFlux α u = 0 := Iff.rfl
+
 /-- Every constant observable satisfies the $\alpha$-Kirchhoff condition at any vertex. -/
 lemma satisfiesKirchhoffAt_const {v : V} (α : G.IncidHalfEdge v → ℝ) (c : ℝ) :
     G.SatisfiesKirchhoffAt α (fun _ ↦ c) := ⟨fun _ ↦ differentiableWithinAt_const c,
     G.kirchhoffFlux_const α c⟩
+
 /-- Classical $C^2$ Kirchhoff domain $\mathcal{D}_{\mathrm{K}}(\mathcal{G}; b, a, \alpha)$. -/
 def InKirchhoffDomain (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → ℝ) (α : (v : V) → G.IncidHalfEdge v
     → ℝ) (u : G.Point → ℝ) : Prop := (∃ UE : BEdge → ℝ → ℝ, ∃ UR : Ray → ℝ → ℝ, ∃ Λ : V → ℝ, (∀ e,
@@ -257,6 +303,7 @@ def InKirchhoffDomain (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → �
     = Λ (G.src e) ∧ diffusionGenerator (bE e) (aE e) (UE e) (G.edgeLen e) = Λ (G.tgt e)) ∧ (∀ r,
     diffusionGenerator (bR r) (aR r) (UR r) 0 = Λ (G.rayOrigin r))) ∧ ∀ v : V, G.kirchhoffFlux (α v)
     u = 0
+
 /-- Unfolding equation for `MetricGraph.InKirchhoffDomain`. -/
 lemma inKirchhoffDomain_def (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → ℝ) (α : (v : V) →
     G.IncidHalfEdge v → ℝ) (u : G.Point → ℝ) : G.InKirchhoffDomain bE aE bR aR α u = ((∃ UE : BEdge
@@ -265,6 +312,7 @@ lemma inKirchhoffDomain_def (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ
     (∀ e, diffusionGenerator (bE e) (aE e) (UE e) 0 = Λ (G.src e) ∧ diffusionGenerator (bE e) (aE e)
     (UE e) (G.edgeLen e) = Λ (G.tgt e)) ∧ (∀ r, diffusionGenerator (bR r) (aR r) (UR r) 0 = Λ
     (G.rayOrigin r))) ∧ ∀ v : V, G.kirchhoffFlux (α v) u = 0) := rfl
+
 /-- Characterization of membership in `G.InKirchhoffDomain bE aE bR aR α` via $C^2$ edge/ray
 profiles, compatible vertex generator limits, and zero Kirchhoff flux at every vertex. -/
 @[simp, grind =] lemma inKirchhoffDomain_iff {bE aE : BEdge → ℝ → ℝ} {bR aR : Ray → ℝ → ℝ} {α : (v :
@@ -274,12 +322,14 @@ profiles, compatible vertex generator limits, and zero Kirchhoff flux at every v
     t) = UR r t) ∧ (∀ e, diffusionGenerator (bE e) (aE e) (UE e) 0 = Λ (G.src e) ∧
     diffusionGenerator (bE e) (aE e) (UE e) (G.edgeLen e) = Λ (G.tgt e)) ∧ (∀ r, diffusionGenerator
     (bR r) (aR r) (UR r) 0 = Λ (G.rayOrigin r))) ∧ ∀ v : V, G.kirchhoffFlux (α v) u = 0 := Iff.rfl
+
 /-- Every constant observable belongs to `G.InKirchhoffDomain bE aE bR aR α`. -/
 lemma inKirchhoffDomain_const (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → ℝ)
     (α : (v : V) → G.IncidHalfEdge v → ℝ) (c : ℝ) : G.InKirchhoffDomain bE aE bR aR α (fun _ ↦ c) :=
   ⟨⟨fun _ _ ↦ c, fun _ _ ↦ c, fun _ ↦ 0, fun _ ↦ ⟨contDiff_const, fun _ _ ↦ rfl⟩,
     fun _ ↦ ⟨contDiff_const, fun _ _ ↦ rfl⟩, fun _ ↦ by simp, fun _ ↦ by simp⟩,
    fun v ↦ G.kirchhoffFlux_const (α v) c⟩
+
 /-- Piecewise second-order diffusion operator $\mathcal{L}_{\mathcal{G},b,a} u$. -/
 noncomputable def graphDiffusionOp (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → ℝ)
     (u : G.Point → ℝ) : G.Point → ℝ := fun
@@ -294,6 +344,7 @@ noncomputable def graphDiffusionOp (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray 
       ∧ Nonempty (G.IncidHalfEdge v) then Classical.choose h else 0
   | .edge e t => diffusionGenerator (bE e) (aE e) (fun s ↦ u (G.edgeMap e s)) t.1
   | .ray r t => diffusionGenerator (bR r) (aR r) (fun s ↦ u (G.rayMap r s)) t.1
+
 /-- Pointwise case-split unfolding equation for `MetricGraph.graphDiffusionOp`. -/
 lemma graphDiffusionOp_def (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → ℝ) (u : G.Point → ℝ)
     (x : G.Point) : G.graphDiffusionOp bE aE bR aR u x = match x with
@@ -301,22 +352,27 @@ lemma graphDiffusionOp_def (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ 
       | .edge e t => diffusionGenerator (bE e) (aE e) (fun s ↦ u (G.edgeMap e s)) t.1
       | .ray r t => diffusionGenerator (bR r) (aR r) (fun s ↦ u (G.rayMap r s)) t.1 := by
   cases x <;> rfl
+
 /-- On an open bounded edge, `G.graphDiffusionOp` evaluates the edge diffusion generator on the
 edge profile `fun s ↦ u (G.edgeMap e s)`. -/
 @[simp, grind =] lemma graphDiffusionOp_edge (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → ℝ) (u :
     G.Point → ℝ) (e : BEdge) (t : Ioo (0 : ℝ) (G.edgeLen e)) : G.graphDiffusionOp bE aE bR aR u
     (.edge e t) = diffusionGenerator (bE e) (aE e) (fun s ↦ u (G.edgeMap e s)) t.1 := rfl
+
 /-- On an open ray, `G.graphDiffusionOp` evaluates the ray diffusion generator on the ray profile
 `fun s ↦ u (G.rayMap r s)`. -/
 @[simp, grind =] lemma graphDiffusionOp_ray (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → ℝ) (u :
     G.Point → ℝ) (r : Ray) (t : Ioi (0 : ℝ)) : G.graphDiffusionOp bE aE bR aR u (.ray r t) =
     diffusionGenerator (bR r) (aR r) (fun s ↦ u (G.rayMap r s)) t.1 := rfl
+
 private lemma deriv_eqOn_Ioo {U₁ U₂ : ℝ → ℝ} {l r : ℝ} (heq : EqOn U₁ U₂ (Ioo l r)) : EqOn (deriv
     U₁) (deriv U₂) (Ioo l r) := fun _ ht ↦ (heq.eventuallyEq_of_mem (Ioo_mem_nhds ht.1
     ht.2)).deriv_eq
+
 private lemma contDiff_two_continuous_second_deriv {U : ℝ → ℝ} (hU : ContDiff ℝ 2 U) : Continuous
     (deriv (deriv U)) := (contDiff_succ_iff_deriv.mp (hU : ContDiff ℝ ((1 : WithTop ℕ∞) + 1)
     _)).2.2.continuous_deriv le_rfl
+
 private lemma diffusionGenerator_eq_at_closure_Ioo {b a U₁ U₂ : ℝ → ℝ} {L z : ℝ} (hL : 0 < L) (hz :
     z ∈ Icc 0 L) (hU₁ : ContDiff ℝ 2 U₁) (hU₂ : ContDiff ℝ 2 U₂) (heq : EqOn U₁ U₂ (Icc 0 L)) :
     diffusionGenerator b a U₁ z = diffusionGenerator b a U₂ z := by
@@ -325,6 +381,7 @@ private lemma diffusionGenerator_eq_at_closure_Ioo {b a U₁ U₂ : ℝ → ℝ}
   rw [diffusionGenerator_apply, diffusionGenerator_apply, hd1.closure (hU₁.continuous_deriv
     one_le_two) (hU₂.continuous_deriv one_le_two) hmem, (deriv_eqOn_Ioo hd1).closure
     (contDiff_two_continuous_second_deriv hU₁) (contDiff_two_continuous_second_deriv hU₂) hmem]
+
 /-- Evaluation of `G.graphDiffusionOp` on an open bounded edge when `u ∘ G.edgeMap e` agrees with
 a profile `U` on `(0, G.edgeLen e)`. -/
 lemma graphDiffusionOp_edge_of_eqOn (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → ℝ) {u : G.Point → ℝ}
@@ -334,6 +391,7 @@ lemma graphDiffusionOp_edge_of_eqOn (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray
   have hd1 := deriv_eqOn_Ioo (l := 0) (r := G.edgeLen e) (fun s hs ↦ hu s hs)
   rw [graphDiffusionOp_edge, diffusionGenerator_apply, diffusionGenerator_apply, hd1 t.2,
     deriv_eqOn_Ioo hd1 t.2]
+
 /-- At any non-isolated vertex `v`, `G.graphDiffusionOp` recovers the unique common boundary value
 `Λ v` of compatible $C^2$ edge and ray profiles. -/
 lemma graphDiffusionOp_vertex_of_compatible (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → ℝ) {u :
@@ -358,6 +416,7 @@ lemma graphDiffusionOp_vertex_of_compatible (bE aE : BEdge → ℝ → ℝ) (bR 
       ⟨G.edgeLen_nonneg e, le_rfl⟩ hU2 (hUE e).1 fun t ht ↦ (hUh.1 t ht).symm.trans ((hUE e).2 t ht)
   · exact hUh.2 ▸ hΛR r ▸ diffusionGenerator_eq_at_closure_Ioo zero_lt_one ⟨le_rfl, zero_le_one⟩
       hU2 (hUR r).1 fun t ht ↦ (hUh.1 t ht.1).symm.trans ((hUR r).2 t ht.1)
+
 /-- The piecewise diffusion operator `G.graphDiffusionOp` annihilates every constant observable. -/
 @[simp] lemma graphDiffusionOp_const (bE aE : BEdge → ℝ → ℝ) (bR aR : Ray → ℝ → ℝ) (c : ℝ) :
     G.graphDiffusionOp bE aE bR aR (fun _ ↦ c) = 0 := by
@@ -377,12 +436,14 @@ end HalfEdgeAndKirchhoff
 lemma IsPosSkewTransmissionWeight.isSkewTransmissionWeight {G : MetricGraph V BEdge Ray} {v : V} {α
     : G.IncidHalfEdge v → ℝ} (hα : G.IsPosSkewTransmissionWeight α) : G.IsSkewTransmissionWeight α
     := ⟨fun h ↦ (hα.1 h).le, hα.2⟩
+
 /-- A vertex carrying a skew transmission weight has nonempty incident half-edge fiber. -/
 lemma IsSkewTransmissionWeight.nonempty {G : MetricGraph V BEdge Ray} {v : V} {α : G.IncidHalfEdge v
     → ℝ} (hα : G.IsSkewTransmissionWeight α) : Nonempty (G.IncidHalfEdge v) := by
   by_contra hne; rw [not_nonempty_iff] at hne
   have : Fintype (G.IncidHalfEdge v) := Fintype.ofIsEmpty
   have h0 := hα.2; rw [finsum_eq_sum_of_fintype, Fintype.sum_empty] at h0; norm_num at h0
+
 /-- Any observable in `G.InKirchhoffDomain` satisfies the Kirchhoff boundary condition at every
 vertex `v`. -/
 lemma InKirchhoffDomain.satisfiesKirchhoffAt {G : MetricGraph V BEdge Ray} {bE aE : BEdge → ℝ → ℝ}
@@ -396,11 +457,13 @@ lemma InKirchhoffDomain.satisfiesKirchhoffAt {G : MetricGraph V BEdge Ray} {bE a
       (hUE e).2).differentiableWithinAt
   | ray r hr => exact (G.hasDerivWithinAt_halfEdgeProfile_ray hr
       (((hUR r).1.differentiable two_ne_zero 0).hasDerivAt) (hUR r).2).differentiableWithinAt
+
 private lemma sum_pair_support {H : Type*} [Fintype H] {h₁ h₂ : H} (hne : h₁ ≠ h₂) (f : H → ℝ)
     (hzero : ∀ x, x ≠ h₁ → x ≠ h₂ → f x = 0) : ∑ x : H, f x = f h₁ + f h₂ := by
   classical
   rw [← Finset.sum_subset (s₁ := {h₁, h₂}) (Finset.subset_univ _), Finset.sum_pair hne]
   intro x _ hx; rw [Finset.mem_insert, Finset.mem_singleton, not_or] at hx; exact hzero x hx.1 hx.2
+
 /-- Flux-balance kernel inclusion $\ker K_\alpha \subseteq \ker K_c$ iff $c = \kappa\,\alpha$. -/
 theorem ker_kirchhoff_subset_iff_exists_pos_smul {H : Type*} [Fintype H] [Nonempty H] {α c : H → ℝ}
     (hα : ∀ h, 0 < α h) (hc : ∀ h, 0 < c h) : (∀ ξ : H → ℝ, ∑ h, α h * ξ h = 0 → ∑ h, c h * ξ h = 0)
@@ -424,50 +487,64 @@ variable (G : MetricGraph V BEdge Ray)
 /-- Half-edge conductance weight $\tilde{c}_v : \mathcal{H}(v) \to \mathbb{R}$. -/
 def halfEdgeWeight (c : BEdge → ℝ) (cR : Ray → ℝ) {v : V} : G.IncidHalfEdge v → ℝ
   | .outEdge e _ | .inEdge e _ => c e | .ray r _ => cR r
+
 /-- Unfolding equation for `MetricGraph.halfEdgeWeight`. -/
 lemma halfEdgeWeight_def (c : BEdge → ℝ) (cR : Ray → ℝ) {v : V} (h : G.IncidHalfEdge v) :
     G.halfEdgeWeight c cR h = match h with
       | .outEdge e _ | .inEdge e _ => c e | .ray r _ => cR r := by cases h <;> rfl
+
 /-- Along an outgoing bounded half-edge `e`, `G.halfEdgeWeight c cR` equals `c e`. -/
 @[simp, grind =] lemma halfEdgeWeight_outEdge (c : BEdge → ℝ) (cR : Ray → ℝ) {v : V} (e : BEdge) (he
     : G.src e = v) : G.halfEdgeWeight c cR (.outEdge e he) = c e := rfl
+
 /-- Along an incoming bounded half-edge `e`, `G.halfEdgeWeight c cR` equals `c e`. -/
 @[simp, grind =] lemma halfEdgeWeight_inEdge (c : BEdge → ℝ) (cR : Ray → ℝ) {v : V} (e : BEdge) (he
     : G.tgt e = v) : G.halfEdgeWeight c cR (.inEdge e he) = c e := rfl
+
 /-- Along an attached ray `r`, `G.halfEdgeWeight c cR` equals `cR r`. -/
 @[simp, grind =] lemma halfEdgeWeight_ray (c : BEdge → ℝ) (cR : Ray → ℝ) {v : V} (r : Ray) (hr :
     G.rayOrigin r = v) : G.halfEdgeWeight c cR (.ray r hr) = cR r := rfl
+
 /-- Bounded-edge half-edge conductance weight $\tilde{c}_v(h)$ setting ray weights to `0`. -/
 def compactHalfEdgeWeight (c : BEdge → ℝ) {v : V} : G.IncidHalfEdge v → ℝ := G.halfEdgeWeight c 0
+
 /-- Unfolding equation for `MetricGraph.compactHalfEdgeWeight`. -/
 lemma compactHalfEdgeWeight_def (c : BEdge → ℝ) {v : V} : G.compactHalfEdgeWeight (v := v) c =
     G.halfEdgeWeight c 0 := rfl
+
 /-- Along an outgoing bounded half-edge `e`, `G.compactHalfEdgeWeight c` equals `c e`. -/
 @[simp, grind =] lemma compactHalfEdgeWeight_outEdge (c : BEdge → ℝ) {v : V} (e : BEdge) (he : G.src
     e = v) : G.compactHalfEdgeWeight c (.outEdge e he) = c e := rfl
+
 /-- Along an incoming bounded half-edge `e`, `G.compactHalfEdgeWeight c` equals `c e`. -/
 @[simp, grind =] lemma compactHalfEdgeWeight_inEdge (c : BEdge → ℝ) {v : V} (e : BEdge) (he : G.tgt
     e = v) : G.compactHalfEdgeWeight c (.inEdge e he) = c e := rfl
+
 /-- Along any attached ray `r`, `G.compactHalfEdgeWeight c` vanishes. -/
 @[simp, grind =] lemma compactHalfEdgeWeight_ray (c : BEdge → ℝ) {v : V} (r : Ray) (hr : G.rayOrigin
     r = v) : G.compactHalfEdgeWeight c (.ray r hr) = 0 := rfl
+
 /-- Weighted bounded-edge Dirichlet bilinear form $\mathcal{E}_c(u, w)$. -/
 noncomputable def edgeDirichletBilinear [Fintype BEdge] (c : BEdge → ℝ) (u w : G.Point → ℝ) : ℝ := ∑
     e : BEdge, c e * ∫ t in (0 : ℝ)..G.edgeLen e, deriv (fun s ↦ u (G.edgeMap e s)) t * deriv (fun s
     ↦ w (G.edgeMap e s)) t
+
 /-- Unfolding equation for `MetricGraph.edgeDirichletBilinear`. -/
 lemma edgeDirichletBilinear_def [Fintype BEdge] (c : BEdge → ℝ) (u w : G.Point → ℝ) :
     G.edgeDirichletBilinear c u w = ∑ e : BEdge, c e * ∫ t in (0 : ℝ)..G.edgeLen e, deriv (fun s ↦ u
     (G.edgeMap e s)) t * deriv (fun s ↦ w (G.edgeMap e s)) t := rfl
+
 /-- Symmetry $\mathcal{E}_c(u, w) = \mathcal{E}_c(w, u)$ of `G.edgeDirichletBilinear`. -/
 lemma edgeDirichletBilinear_symm [Fintype BEdge] (c : BEdge → ℝ) (u w : G.Point → ℝ) :
     G.edgeDirichletBilinear c u w = G.edgeDirichletBilinear c w u := by
   simp_rw [edgeDirichletBilinear_def, mul_comm (deriv (fun s ↦ u _) _)]
+
 /-- Nonnegativity $\mathcal{E}_c(u, u) \ge 0$ of `G.edgeDirichletBilinear` when `c ≥ 0`. -/
 lemma edgeDirichletBilinear_self_nonneg [Fintype BEdge] {c : BEdge → ℝ} (hc : ∀ e, 0 ≤ c e)
     (u : G.Point → ℝ) : 0 ≤ G.edgeDirichletBilinear c u u :=
   Finset.sum_nonneg fun e _ ↦ mul_nonneg (hc e) <|
     intervalIntegral.integral_nonneg (G.edgeLen_nonneg e) fun _ _ ↦ mul_self_nonneg _
+
 /-- Profile evaluation of `G.edgeDirichletBilinear c u w` when $u, w$ agree with $U_e, W_e$. -/
 theorem edgeDirichletBilinear_eq_of_eqOn [Fintype BEdge] (c : BEdge → ℝ) {u w : G.Point → ℝ} {U W :
     BEdge → ℝ → ℝ} (hU : ∀ e, ∀ t ∈ Icc 0 (G.edgeLen e), u (G.edgeMap e t) = U e t) (hW : ∀ e, ∀ t ∈
@@ -479,18 +556,22 @@ theorem edgeDirichletBilinear_eq_of_eqOn [Fintype BEdge] (c : BEdge → ℝ) {u 
   exact setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ by
     rw [deriv_eqOn_Ioo (l := 0) (r := G.edgeLen e) (fun s hs ↦ hU e s ⟨hs.1.le, hs.2.le⟩) ht,
       deriv_eqOn_Ioo (l := 0) (r := G.edgeLen e) (fun s hs ↦ hW e s ⟨hs.1.le, hs.2.le⟩) ht]
+
 /-- Weighted $L^2(\mu_{c,\sigma})$ generator pairing on bounded-edge profiles. -/
 noncomputable def edgeGeneratorPairing [Fintype BEdge] (c σsq : BEdge → ℝ) (U W : BEdge → ℝ → ℝ) : ℝ
     := ∑ e : BEdge, (2 * c e / σsq e) * ∫ t in (0 : ℝ)..G.edgeLen e, diffusionGenerator 0 (fun _ ↦
     σsq e) (U e) t * W e t
+
 /-- Unfolding equation for `MetricGraph.edgeGeneratorPairing`. -/
 lemma edgeGeneratorPairing_def [Fintype BEdge] (c σsq : BEdge → ℝ) :
     G.edgeGeneratorPairing c σsq = fun U W ↦ ∑ e : BEdge, (2 * c e / σsq e) *
       ∫ t in (0 : ℝ)..G.edgeLen e, diffusionGenerator 0 (fun _ ↦ σsq e) (U e) t * W e t := rfl
+
 /-- Pointwise evaluation of `G.edgeGeneratorPairing c σsq` on edge profiles `U, W`. -/
 @[simp, grind =] lemma edgeGeneratorPairing_apply [Fintype BEdge] (c σsq : BEdge → ℝ) (U W : BEdge →
     ℝ → ℝ) : G.edgeGeneratorPairing c σsq U W = ∑ e : BEdge, (2 * c e / σsq e) * ∫ t in (0 :
     ℝ)..G.edgeLen e, diffusionGenerator 0 (fun _ ↦ σsq e) (U e) t * W e t := rfl
+
 private lemma sum_generator_antisym_eq_pairing_sub [Fintype BEdge] (c σsq : BEdge → ℝ) {U W : BEdge
     → ℝ → ℝ} (hU2 : ∀ e, ContDiff ℝ 2 (U e)) (hW2 : ∀ e, ContDiff ℝ 2 (W e)) : (∑ e : BEdge, (2 * c
     e / σsq e) * ∫ t in (0 : ℝ)..G.edgeLen e, (diffusionGenerator 0 (fun _ ↦ σsq e) (U e) t * W e t
@@ -505,6 +586,7 @@ private lemma sum_generator_antisym_eq_pairing_sub [Fintype BEdge] (c σsq : BEd
   refine Finset.sum_congr rfl fun e _ ↦ ?_
   simp_rw [mul_comm (U e _) (diffusionGenerator 0 (fun _ ↦ σsq e) (W e) _)]
   rw [intervalIntegral.integral_sub (hc e (hU2 e) (hW2 e)) (hc e (hW2 e) (hU2 e)), mul_sub]
+
 /-- Normalized conductance formula $\alpha(h) = c(h) / \sum_{h'} c(h')$ from kernel inclusion. -/
 theorem skewWeight_eq_div_sum_of_ker_subset {v : V} [Fintype (G.IncidHalfEdge v)] {α c :
     G.IncidHalfEdge v → ℝ} (hα : G.IsPosSkewTransmissionWeight α) (hc : ∀ h, 0 < c h) (hker : ∀ ξ :
@@ -553,6 +635,7 @@ theorem integral_secondDeriv_mul_eq_neg_edgeDirichletBilinear_sub [Fintype V] (c
       (fun v h ↦ w (.vertex v) * (G.compactHalfEdgeWeight c h * G.outwardDeriv u h))
   rw [edgeGeneratorPairing_apply, G.edgeDirichletBilinear_eq_of_eqOn c hU hW, hflux_reidx]
   simp_rw [hedge]; rw [Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+
 /-- Antisymmetric Green–Lagrange boundary identity on a compact metric multigraph. -/
 theorem green_lagrange_identity [Fintype V] (c σsq : BEdge → ℝ) (hσ : ∀ e, σsq e ≠ 0) {u w : G.Point
     → ℝ} {U W : BEdge → ℝ → ℝ} (hU2 : ∀ e, ContDiff ℝ 2 (U e)) (hW2 : ∀ e, ContDiff ℝ 2 (W e)) (hU :
@@ -565,6 +648,7 @@ theorem green_lagrange_identity [Fintype V] (c σsq : BEdge → ℝ) (hσ : ∀ 
     G.integral_secondDeriv_mul_eq_neg_edgeDirichletBilinear_sub c σsq hσ hU2 hW2 hU hW,
     G.integral_secondDeriv_mul_eq_neg_edgeDirichletBilinear_sub c σsq hσ hW2 hU2 hW hU,
     G.edgeDirichletBilinear_symm c w u, Finset.sum_sub_distrib]; ring
+
 /-- Global $L^2(\mu_{c,\sigma})$-symmetry under vertexwise conductance-weight proportionality. -/
 theorem symmetric_of_proportional_weights [Finite V] (c σsq : BEdge → ℝ) (hσ : ∀ e, σsq e ≠ 0) (α :
     (v : V) → G.IncidHalfEdge v → ℝ) (κ : V → ℝ) (hprop : ∀ v (h : G.IncidHalfEdge v),
@@ -583,6 +667,7 @@ theorem symmetric_of_proportional_weights [Finite V] (c σsq : BEdge → ℝ) (h
   have h2 := G.integral_secondDeriv_mul_eq_neg_edgeDirichletBilinear_sub c σsq hσ hW2 hU2 hW hU
   simp_rw [hcK u huK, hcK w hwK, mul_zero, Finset.sum_const_zero, sub_zero] at h1 h2
   exact ⟨h1, by rw [h1, h2, G.edgeDirichletBilinear_symm]⟩
+
 /-- Dissipativity $-\mathcal{E}_c(u, u) \le 0$ under vertexwise proportionality and $c \ge 0$. -/
 theorem dissipative_of_proportional_weights [Finite V] {c : BEdge → ℝ} (hc : ∀ e, 0 ≤ c e) (σsq :
     BEdge → ℝ) (hσ : ∀ e, σsq e ≠ 0) (α : (v : V) → G.IncidHalfEdge v → ℝ) (κ : V → ℝ) (hprop : ∀ v
@@ -593,17 +678,21 @@ theorem dissipative_of_proportional_weights [Finite V] {c : BEdge → ℝ} (hc :
   exact neg_nonpos.mpr (G.edgeDirichletBilinear_self_nonneg hc u)
 end CompactGraphGreen
 private noncomputable def bumpCutoff (r t : ℝ) : ℝ := smoothTransition (2 - 3 * t / r)
+
 private lemma contDiff_bumpCutoff (r : ℝ) {n : ℕ∞} : ContDiff ℝ n (bumpCutoff r) :=
     smoothTransition.contDiff.comp (contDiff_const.sub ((contDiff_const.mul contDiff_id).div_const
     r))
+
 private lemma jets_of_eventuallyEq {f g : ℝ → ℝ} {z : ℝ} (hev : f =ᶠ[𝓝 z] g) : f z = g z ∧ deriv f z
     = deriv g z ∧ deriv (deriv f) z = deriv (deriv g) z := by
   obtain ⟨s, hs, hopen, hz⟩ := eventually_nhds_iff.mp hev
   have hevd : deriv f =ᶠ[𝓝 z] deriv g := eventually_nhds_iff.mpr ⟨s,
     fun t ht ↦ (EqOn.eventuallyEq_of_mem hs (hopen.mem_nhds ht)).deriv_eq, hopen, hz⟩
   exact ⟨hs z hz, hev.deriv_eq, hevd.deriv_eq⟩
+
 private noncomputable def twoPointBump (L a b c d t : ℝ) : ℝ := (a + b * t) * bumpCutoff (L / 2) t +
     (c + d * (L - t)) * bumpCutoff (L / 2) (L - t)
+
 private lemma twoPoint_linear_bump_jets {L a b c d : ℝ} (hL : 0 < L) :
     let f := twoPointBump L a b c d
     ContDiff ℝ 2 f ∧ f 0 = a ∧ f L = c ∧ deriv f 0 = b ∧ deriv f L = -d ∧
@@ -635,6 +724,7 @@ private lemma twoPoint_linear_bump_jets {L a b c d : ℝ} (hL : 0 < L) :
       d)).congr_deriv (by ring)).deriv
   exact ⟨hcd, by simpa using hf0, by simpa using hfL, by rw [hdf0, hd1], by rw [hdfL, hd2],
     by rw [hddf0, hd1, deriv_const], by rw [hddfL, hd2, deriv_const]⟩
+
 private lemma realize_kirchhoff_observable [IsEmpty Ray] (σsq : BEdge → ℝ) (α : (w : V) →
     G.IncidHalfEdge w → ℝ) (φ : V → ℝ) (ξ : (w : V) → G.IncidHalfEdge w → ℝ) (hflux : ∀ v, ∑ᶠ h, α v
     h * ξ v h = 0) : ∃ (u : G.Point → ℝ) (U : BEdge → ℝ → ℝ), G.InKirchhoffDomain (fun _ ↦ 0) (fun e
@@ -662,6 +752,7 @@ private lemma realize_kirchhoff_observable [IsEmpty Ray] (σsq : BEdge → ℝ) 
     dsimp only [U]; rw [diffusionGenerator_zero_drift, diffusionGenerator_zero_drift, h0, hL]
     exact ⟨mul_zero _, mul_zero _⟩
   · rw [kirchhoffFlux_def]; simp_rw [hu_out v]; exact hflux v
+
 /-- Smooth bump test functions in `G.InKirchhoffDomain` breaking $L^2$-symmetry. -/
 theorem exists_kirchhoffDomain_asymmetric_of_not_proportional [Finite V] [Fintype BEdge] [IsEmpty
     Ray] (c σsq : BEdge → ℝ) (hσ : ∀ e, σsq e ≠ 0) (α : (v : V) → G.IncidHalfEdge v → ℝ) {v₀ : V}
@@ -709,42 +800,52 @@ variable {G : MetricGraph V BEdge Ray}
 def Walk.fwdWeightProd (α : (v : V) → G.IncidHalfEdge v → ℝ) : ∀ {u v : V}, G.Walk u v → ℝ
   | _, _, .nil _ => 1 | _, _, .consFwd e hs _ p => α _ (.outEdge e hs) * p.fwdWeightProd α
   | _, _, .consBwd e ht _ p => α _ (.inEdge e ht) * p.fwdWeightProd α
+
 /-- Unfolding equation for `MetricGraph.Walk.fwdWeightProd`. -/
 lemma Walk.fwdWeightProd_def (α : (v : V) → G.IncidHalfEdge v → ℝ) {u v : V} (p : G.Walk u v) :
     p.fwdWeightProd α = match p with
       | .nil _ => 1 | .consFwd e hs _ q => α _ (.outEdge e hs) * q.fwdWeightProd α
       | .consBwd e ht _ q => α _ (.inEdge e ht) * q.fwdWeightProd α := by cases p <;> rfl
+
 /-- The forward weight product of an empty walk is `1`. -/
 @[simp, grind =] lemma Walk.fwdWeightProd_nil (α : (v : V) → G.IncidHalfEdge v → ℝ) (u : V) :
     (Walk.nil (G := G) u).fwdWeightProd α = 1 := rfl
+
 /-- Forward weight product along a forward edge step multiplies by the outgoing weight at `u`. -/
 @[simp, grind =] lemma Walk.fwdWeightProd_consFwd (α : (v : V) → G.IncidHalfEdge v → ℝ) {u v w : V}
     (e : BEdge) (hs : G.src e = u) (ht : G.tgt e = v) (p : G.Walk v w) : (Walk.consFwd e hs ht
     p).fwdWeightProd α = α u (.outEdge e hs) * p.fwdWeightProd α := rfl
+
 /-- Forward weight product along a backward edge step multiplies by the incoming weight at `u`. -/
 @[simp, grind =] lemma Walk.fwdWeightProd_consBwd (α : (v : V) → G.IncidHalfEdge v → ℝ) {u v w : V}
     (e : BEdge) (ht : G.tgt e = u) (hs : G.src e = v) (p : G.Walk v w) : (Walk.consBwd e ht hs
     p).fwdWeightProd α = α u (.inEdge e ht) * p.fwdWeightProd α := rfl
+
 /-- Product of backward transmission weights $\prod_{k=1}^n \alpha_{v_k}(h_k^+)$ along `p`. -/
 def Walk.bwdWeightProd (α : (v : V) → G.IncidHalfEdge v → ℝ) : ∀ {u v : V}, G.Walk u v → ℝ
   | _, _, .nil _ => 1 | _, _, .consFwd e _ ht p => α _ (.inEdge e ht) * p.bwdWeightProd α
   | _, _, .consBwd e _ hs p => α _ (.outEdge e hs) * p.bwdWeightProd α
+
 /-- Unfolding equation for `MetricGraph.Walk.bwdWeightProd`. -/
 lemma Walk.bwdWeightProd_def (α : (v : V) → G.IncidHalfEdge v → ℝ) {u v : V} (p : G.Walk u v) :
     p.bwdWeightProd α = match p with
       | .nil _ => 1 | .consFwd e _ ht q => α _ (.inEdge e ht) * q.bwdWeightProd α
       | .consBwd e _ hs q => α _ (.outEdge e hs) * q.bwdWeightProd α := by cases p <;> rfl
+
 /-- The backward weight product of an empty walk is `1`. -/
 @[simp, grind =] lemma Walk.bwdWeightProd_nil (α : (v : V) → G.IncidHalfEdge v → ℝ) (u : V) :
     (Walk.nil (G := G) u).bwdWeightProd α = 1 := rfl
+
 /-- Backward weight product along a forward edge step multiplies by the incoming weight at `v`. -/
 @[simp, grind =] lemma Walk.bwdWeightProd_consFwd (α : (v : V) → G.IncidHalfEdge v → ℝ) {u v w : V}
     (e : BEdge) (hs : G.src e = u) (ht : G.tgt e = v) (p : G.Walk v w) : (Walk.consFwd e hs ht
     p).bwdWeightProd α = α v (.inEdge e ht) * p.bwdWeightProd α := rfl
+
 /-- Backward weight product along a backward edge step multiplies by the outgoing weight at `v`. -/
 @[simp, grind =] lemma Walk.bwdWeightProd_consBwd (α : (v : V) → G.IncidHalfEdge v → ℝ) {u v w : V}
     (e : BEdge) (ht : G.tgt e = u) (hs : G.src e = v) (p : G.Walk v w) : (Walk.consBwd e ht hs
     p).bwdWeightProd α = α v (.outEdge e hs) * p.bwdWeightProd α := rfl
+
 private lemma walk_potential_fwdWeightProd_eq {c : BEdge → ℝ} {α : (v : V) → G.IncidHalfEdge v → ℝ}
     {κ : V → ℝ} (hprop : ∀ v (h : G.IncidHalfEdge v), G.compactHalfEdgeWeight c h = κ v * α v h) {u
     v : V} (p : G.Walk u v) : κ u * p.fwdWeightProd α = κ v * p.bwdWeightProd α := by
@@ -767,6 +868,7 @@ theorem kolmogorov_cycle_weight_prod_eq (G : MetricGraph V BEdge Ray) {c :
     v), G.compactHalfEdgeWeight c h = κ v * α v h) {v₀ : V} (hκ : 0 < κ v₀) (p : G.Walk v₀ v₀) :
     p.fwdWeightProd α = p.bwdWeightProd α := mul_left_cancel₀ hκ.ne'
     (walk_potential_fwdWeightProd_eq hprop p)
+
 /-- Converse Kolmogorov potential criterion constructing positive edge conductances from `κ`. -/
 theorem exists_conductance_of_vertex_potential (G : MetricGraph V BEdge Ray) [IsEmpty Ray] {α : (v :
     V) → G.IncidHalfEdge v → ℝ} (hα_pos : ∀ v h, 0 < α v h) {κ : V → ℝ} (hκ_pos : ∀ v, 0 < κ v)
@@ -777,37 +879,48 @@ theorem exists_conductance_of_vertex_potential (G : MetricGraph V BEdge Ray) [Is
     _), fun v h ↦ ?_⟩
   rcases h with ⟨e, rfl⟩ | ⟨e, rfl⟩ | ⟨r, _⟩ <;>
     first | rfl | exact hbal e | exact False.elim (IsEmpty.false r)
+
 /-- Unit $2$-bridge metric graph $\mathcal{G}_{\mathrm{b}}(2; 1)$ on `Bool` vertices and edges. -/
 def unitTwoBridgeGraph : MetricGraph Bool Bool Empty := ofEdgeLen (fun _ ↦ false) (fun _ ↦ true)
     (fun _ ↦ 1) (fun _ ↦ zero_lt_one) Empty.elim
+
 /-- Unfolding equation for `MetricGraph.unitTwoBridgeGraph`. -/
 lemma unitTwoBridgeGraph_def : unitTwoBridgeGraph = ofEdgeLen (fun _ ↦ false) (fun _ ↦ true) (fun _
     ↦ 1) (fun _ ↦ zero_lt_one) Empty.elim := rfl
+
 /-- Every edge of `unitTwoBridgeGraph` has source vertex `false`. -/
 @[simp] lemma unitTwoBridgeGraph_src (e : Bool) : unitTwoBridgeGraph.src e = false := rfl
+
 /-- Every edge of `unitTwoBridgeGraph` has target vertex `true`. -/
 @[simp] lemma unitTwoBridgeGraph_tgt (e : Bool) : unitTwoBridgeGraph.tgt e = true := rfl
+
 /-- Every edge of `unitTwoBridgeGraph` has unit length `1`. -/
 @[simp] lemma unitTwoBridgeGraph_edgeLen (e : Bool) : unitTwoBridgeGraph.edgeLen e = 1 := rfl
+
 /-- Asymmetric skew transmission weights $(3/4, 1/4)$ at `false` and $(1/2, 1/2)$ at `true`. -/
 noncomputable def unitTwoBridgeAsymWeight : ∀ {v : Bool}, unitTwoBridgeGraph.IncidHalfEdge v → ℝ
   | _, .outEdge false _ => 3 / 4 | _, .outEdge true _ => 1 / 4
   | _, .inEdge _ _ => 1 / 2 | _, .ray r _ => Empty.elim r
+
 /-- Unfolding equation for `MetricGraph.unitTwoBridgeAsymWeight`. -/
 lemma unitTwoBridgeAsymWeight_def {v : Bool} (h : unitTwoBridgeGraph.IncidHalfEdge v) :
     unitTwoBridgeAsymWeight h = match h with
       | .outEdge false _ => 3 / 4 | .outEdge true _ => 1 / 4
       | .inEdge _ _ => 1 / 2 | .ray r _ => Empty.elim r :=
   match h with | .outEdge false _ | .outEdge true _ | .inEdge _ _ => rfl | .ray r _ => Empty.elim r
+
 /-- The asymmetric weight on the outgoing half-edge of edge `false` equals `3 / 4`. -/
 @[simp, grind =] lemma unitTwoBridgeAsymWeight_outEdge_false {v : Bool} (h : unitTwoBridgeGraph.src
     false = v) : unitTwoBridgeAsymWeight (.outEdge false h) = 3 / 4 := rfl
+
 /-- The asymmetric weight on the outgoing half-edge of edge `true` equals `1 / 4`. -/
 @[simp, grind =] lemma unitTwoBridgeAsymWeight_outEdge_true {v : Bool} (h : unitTwoBridgeGraph.src
     true = v) : unitTwoBridgeAsymWeight (.outEdge true h) = 1 / 4 := rfl
+
 /-- The asymmetric weight on either incoming half-edge at vertex `true` equals `1 / 2`. -/
 @[simp, grind =] lemma unitTwoBridgeAsymWeight_inEdge {v : Bool} (e : Bool) (h :
     unitTwoBridgeGraph.tgt e = v) : unitTwoBridgeAsymWeight (.inEdge e h) = 1 / 2 := rfl
+
 /-- `unitTwoBridgeAsymWeight` is a strictly positive skew transmission weight at every vertex. -/
 theorem isPosSkewTransmissionWeight_unitTwoBridgeAsymWeight (v : Bool) :
     unitTwoBridgeGraph.IsPosSkewTransmissionWeight (unitTwoBridgeAsymWeight (v := v)) := by
@@ -824,6 +937,7 @@ theorem isPosSkewTransmissionWeight_unitTwoBridgeAsymWeight (v : Bool) :
     · simp only [Bool.false_eq_true, ↓reduceIte, unitTwoBridgeGraph_src, unitTwoBridgeGraph_tgt,
         finsum_zero, zero_add, add_zero] at hsum
       change _ = (1 / 2 : ℝ) + 1 / 2 at hsum; linarith
+
 /-- Irreversible cyclic flux obstruction on `unitTwoBridgeGraph` for $c > 0$, $\sigma^2 \ne 0$. -/
 theorem not_exists_symmetric_weights_unitTwoBridgeGraph (c σsq : Bool → ℝ) (hc : ∀ e, 0 < c e) (hσ :
     ∀ e, σsq e ≠ 0) : (¬ ∃ κ : Bool → ℝ, ∀ v h, unitTwoBridgeGraph.compactHalfEdgeWeight c h = κ v *
@@ -896,6 +1010,7 @@ private lemma derivWithin_Ici_nonpos_of_max {f : ℝ → ℝ} (hf : Differentiab
   refine le_of_tendsto hd ?_; filter_upwards [self_mem_nhdsWithin] with x hx; rw [slope_def_field]
   exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hmax x hx.out.le)) (sub_nonneg.mpr
     hx.out.le)
+
 private lemma deriv_nonneg_right_of_subharmonic {b a U : ℝ → ℝ} {a₀ L t₀ : ℝ}
     (hb : Continuous b) (ha₀ : 0 < a₀) (ha_lb : ∀ t ∈ Ioo 0 L, a₀ ≤ a t)
     (hU : ContDiff ℝ 2 U) (hsub : ∀ t ∈ Ioo 0 L, 0 ≤ diffusionGenerator b a U t)
@@ -948,6 +1063,7 @@ private lemma deriv_nonneg_right_of_subharmonic {b a U : ℝ → ℝ} {a₀ L t�
   have hle_gs := hg_mono ⟨le_rfl, hs₀_lt.le⟩ ⟨hs₀_lt.le, le_rfl⟩ hs₀_lt.le
   linarith [mul_nonneg (Real.exp_pos (-K * s₀)).le hs₀_mem.2,
     mul_neg_of_pos_of_neg (Real.exp_pos (-K * s)) hlt]
+
 private lemma const_on_Icc_of_endpoint_or_interior_max {b a U : ℝ → ℝ} {a₀ L M t₀ : ℝ}
     (hb : Continuous b) (ha₀ : 0 < a₀) (ha_lb : ∀ t ∈ Ioo 0 L, a₀ ≤ a t) (hU : ContDiff ℝ 2 U)
     (hsub : ∀ t ∈ Ioo 0 L, 0 ≤ diffusionGenerator b a U t) (hle : ∀ t ∈ Icc 0 L, U t ≤ M)
@@ -1064,6 +1180,7 @@ theorem kirchhoff_maximum_principle (hconn : G.IsConnected) {bE aE : BEdge → �
   · rw [← G.edgeMap_coe_Ioo e t, hU e t.1 ⟨t.2.1.le, t.2.2.le⟩]
     exact hedge_src e (hall_v (G.src e)) t.1 ⟨t.2.1.le, t.2.2.le⟩
   · exact False.elim (IsEmpty.false r)
+
 /-- Classical $\alpha$-Kirchhoff harmonic functions on compact connected graphs are constant. -/
 theorem kirchhoff_harmonic_eq_const (hconn : G.IsConnected) {bE aE : BEdge → ℝ → ℝ}
     (hb : ∀ e, Continuous (bE e)) (ha_lb : ∀ e, ∃ a₀ > 0, ∀ t ∈ Ioo 0 (G.edgeLen e), a₀ ≤ aE e t)

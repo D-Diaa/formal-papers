@@ -60,29 +60,40 @@ variable {d : ℕ} {ι ι₁ ι₂ ι₃ α : Type*}
 
 /-- Contravariant diagonal vertex reindexing of `x : (Fin d → ι₂) → α` along `σ : ι₁ → ι₂`. -/
 def tensorReindex (σ : ι₁ → ι₂) (x : (Fin d → ι₂) → α) (i : Fin d → ι₁) : α := x (σ ∘ i)
+
 /-- Explicit function-level formula for `ProbabilityTheory.tensorReindex`. -/
 theorem tensorReindex_def (σ : ι₁ → ι₂) :
     tensorReindex (d := d) (α := α) σ = fun x i ↦ x (σ ∘ i) := rfl
+
 @[simp, grind =] lemma tensorReindex_apply (σ : ι₁ → ι₂) (x : (Fin d → ι₂) → α) (i : Fin d → ι₁) :
     tensorReindex σ x i = x (σ ∘ i) := rfl
+
 @[simp] lemma tensorReindex_id : tensorReindex (d := d) (α := α) (id : ι → ι) = id := rfl
+
 @[simp] lemma tensorReindex_comp (σ : ι₁ → ι₂) (τ : ι₂ → ι₃) :
     tensorReindex (d := d) (α := α) σ ∘ tensorReindex τ = tensorReindex (τ ∘ σ) := rfl
+
 /-- Restriction of an infinite `d`-ary tensor `x : (Fin d → ℕ) → α` to `Fin d → Fin N`. -/
 def tensorFinRestrict (N : ℕ) (x : (Fin d → ℕ) → α) (i : Fin d → Fin N) : α := x (fun r ↦ (i r : ℕ))
+
 /-- Explicit function-level formula for `ProbabilityTheory.tensorFinRestrict`. -/
 theorem tensorFinRestrict_def (N : ℕ) :
     tensorFinRestrict (d := d) (α := α) N = fun x i ↦ x (fun r ↦ (i r : ℕ)) := rfl
+
 @[simp, grind =] lemma tensorFinRestrict_apply (N : ℕ) (x : (Fin d → ℕ) → α) (i : Fin d → Fin N) :
     tensorFinRestrict N x i = x (fun r ↦ (i r : ℕ)) := rfl
+
 /-- `ProbabilityTheory.tensorFinRestrict` agrees with `tensorReindex` along `Fin.val`. -/
 theorem tensorFinRestrict_eq_tensorReindex (N : ℕ) :
     tensorFinRestrict (d := d) (α := α) N = tensorReindex (Fin.val : Fin N → ℕ) := rfl
+
 /-- Reindexing of `x : (Fin d → ι) → α` by permuting its `d` axes via `τ : Equiv.Perm (Fin d)`. -/
 def tensorAxisPerm (τ : Equiv.Perm (Fin d)) (x : (Fin d → ι) → α) (i : Fin d → ι) : α := x (i ∘ τ)
+
 /-- Explicit function-level formula for `ProbabilityTheory.tensorAxisPerm`. -/
 theorem tensorAxisPerm_def (τ : Equiv.Perm (Fin d)) :
     tensorAxisPerm (ι := ι) (α := α) τ = fun x i ↦ x (i ∘ τ) := rfl
+
 @[simp, grind =] lemma tensorAxisPerm_apply (τ : Equiv.Perm (Fin d)) (x : (Fin d → ι) → α)
     (i : Fin d → ι) : tensorAxisPerm τ x i = x (i ∘ τ) := rfl
 
@@ -90,15 +101,19 @@ theorem tensorAxisPerm_def (τ : Equiv.Perm (Fin d)) :
 `τ : Equiv.Perm (Fin d)`. -/
 def IsSymmetricTensor (x : (Fin d → ι) → α) : Prop :=
   ∀ (i : Fin d → ι) (τ : Equiv.Perm (Fin d)), x (i ∘ τ) = x i
+
 /-- Explicit unfolding of `ProbabilityTheory.IsSymmetricTensor`. -/
 theorem isSymmetricTensor_def (x : (Fin d → ι) → α) :
     IsSymmetricTensor x = ∀ (i : Fin d → ι) (τ : Equiv.Perm (Fin d)), x (i ∘ τ) = x i := rfl
+
 @[simp, grind =] lemma isSymmetricTensor_iff {x : (Fin d → ι) → α} :
     IsSymmetricTensor x ↔ ∀ (i : Fin d → ι) (τ : Equiv.Perm (Fin d)), x (i ∘ τ) = x i := Iff.rfl
+
 /-- Vertex reindexing preserves axis symmetry of `d`-ary tensors. -/
 theorem IsSymmetricTensor.tensorReindex {x : (Fin d → ι₂) → α} (hx : IsSymmetricTensor x)
     (σ : ι₁ → ι₂) : IsSymmetricTensor (ProbabilityTheory.tensorReindex σ x) :=
   fun i τ ↦ hx (σ ∘ i) τ
+
 /-- Finite-window restriction preserves axis symmetry of `d`-ary tensors. -/
 theorem IsSymmetricTensor.tensorFinRestrict {x : (Fin d → ℕ) → α} (hx : IsSymmetricTensor x)
     (N : ℕ) : IsSymmetricTensor (ProbabilityTheory.tensorFinRestrict N x) :=
@@ -108,16 +123,20 @@ theorem IsSymmetricTensor.tensorFinRestrict {x : (Fin d → ℕ) → α} (hx : I
 non-injective multi-index `i : Fin d → ι`. -/
 def IsVanishingDiagTensor [Zero α] (x : (Fin d → ι) → α) : Prop :=
   ∀ i : Fin d → ι, ¬Function.Injective i → x i = 0
+
 /-- Explicit unfolding of `ProbabilityTheory.IsVanishingDiagTensor`. -/
 theorem isVanishingDiagTensor_def [Zero α] (x : (Fin d → ι) → α) :
     IsVanishingDiagTensor x = ∀ i : Fin d → ι, ¬Function.Injective i → x i = 0 := rfl
+
 @[simp, grind =] lemma isVanishingDiagTensor_iff [Zero α] {x : (Fin d → ι) → α} :
     IsVanishingDiagTensor x ↔ ∀ i : Fin d → ι, ¬Function.Injective i → x i = 0 := Iff.rfl
+
 /-- Vertex reindexing preserves the vanishing-diagonal property of `d`-ary tensors. -/
 theorem IsVanishingDiagTensor.tensorReindex [Zero α] {x : (Fin d → ι₂) → α}
     (hx : IsVanishingDiagTensor x) (σ : ι₁ → ι₂) :
     IsVanishingDiagTensor (ProbabilityTheory.tensorReindex σ x) :=
   fun i hi ↦ hx (σ ∘ i) (fun hcomp ↦ hi (Function.Injective.of_comp hcomp))
+
 /-- Finite-window restriction preserves the vanishing-diagonal property of `d`-ary tensors. -/
 theorem IsVanishingDiagTensor.tensorFinRestrict [Zero α] {x : (Fin d → ℕ) → α}
     (hx : IsVanishingDiagTensor x) (N : ℕ) :
@@ -128,13 +147,16 @@ variable [MeasurableSpace α]
 @[fun_prop] theorem measurable_tensorReindex (σ : ι₁ → ι₂) :
     Measurable (tensorReindex (d := d) (α := α) σ) :=
   Measurable.of_eval fun _ ↦ measurable_pi_apply _
+
 /-- Finite-window restriction of `d`-ary tensors is product-measurable. -/
 @[fun_prop] theorem measurable_tensorFinRestrict (N : ℕ) :
     Measurable (tensorFinRestrict (d := d) (α := α) N) := measurable_tensorReindex Fin.val
+
 /-- Axis permutation of `d`-ary tensors is product-measurable. -/
 @[fun_prop] theorem measurable_tensorAxisPerm (τ : Equiv.Perm (Fin d)) :
     Measurable (tensorAxisPerm (ι := ι) (α := α) τ) :=
   Measurable.of_eval fun _ ↦ measurable_pi_apply _
+
 /-- Over countable `ι` and `MeasurableEq α`, the set of axis-symmetric `d`-ary tensors is
 measurable. -/
 @[measurability] theorem measurableSet_setOf_isSymmetricTensor [Countable ι] [MeasurableEq α] :
@@ -145,6 +167,7 @@ measurable. -/
   rw [hEq]
   exact MeasurableSet.iInter fun i ↦ MeasurableSet.iInter fun τ ↦
     measurableSet_eq_fun (measurable_pi_apply (i ∘ τ)) (measurable_pi_apply i)
+
 /-- Over countable `ι` and `MeasurableSingletonClass α`, the set of vanishing-diagonal `d`-ary
 tensors is measurable. -/
 @[measurability] theorem measurableSet_setOf_isVanishingDiagTensor [Countable ι] [Zero α]
@@ -167,22 +190,27 @@ vertex relabeling by any `σ : Equiv.Perm ℕ` preserves its law on `(Fin d → 
 def JointlyExchangeableTensor (μ : Measure Ω) (X : (Fin d → ℕ) → Ω → α) : Prop :=
   ∀ σ : Equiv.Perm ℕ,
     μ.map (fun ω (i : Fin d → ℕ) ↦ X (σ ∘ i) ω) = μ.map (fun ω (i : Fin d → ℕ) ↦ X i ω)
+
 /-- Explicit unfolding of `ProbabilityTheory.JointlyExchangeableTensor`. -/
 theorem jointlyExchangeableTensor_def (μ : Measure Ω) (X : (Fin d → ℕ) → Ω → α) :
     JointlyExchangeableTensor μ X = ∀ σ : Equiv.Perm ℕ,
       μ.map (fun ω (i : Fin d → ℕ) ↦ X (σ ∘ i) ω) = μ.map (fun ω (i : Fin d → ℕ) ↦ X i ω) := rfl
+
 @[simp, grind =] lemma jointlyExchangeableTensor_iff {μ : Measure Ω} {X : (Fin d → ℕ) → Ω → α} :
     JointlyExchangeableTensor μ X ↔ ∀ σ : Equiv.Perm ℕ,
       μ.map (fun ω (i : Fin d → ℕ) ↦ X (σ ∘ i) ω) = μ.map (fun ω (i : Fin d → ℕ) ↦ X i ω) :=
   Iff.rfl
+
 /-- A jointly exchangeable law `ρ` on `(Fin d → ℕ) → α` is invariant under `tensorReindex σ`. -/
 theorem JointlyExchangeableTensor.map_tensorReindex {ρ : Measure ((Fin d → ℕ) → α)}
     (hρ : JointlyExchangeableTensor ρ (fun i x ↦ x i)) (σ : Equiv.Perm ℕ) :
     ρ.map (tensorReindex σ) = ρ := by simpa only [← tensorReindex_def, Measure.map_id'] using hρ σ
+
 /-- Every `σ : Equiv.Perm ℕ` is measure-preserving for a jointly exchangeable tensor path law. -/
 theorem JointlyExchangeableTensor.measurePreserving_tensorReindex {ρ : Measure ((Fin d → ℕ) → α)}
     (hρ : JointlyExchangeableTensor ρ (fun i x ↦ x i)) (σ : Equiv.Perm ℕ) :
     MeasurePreserving (tensorReindex σ) ρ ρ := ⟨measurable_tensorReindex σ, hρ.map_tensorReindex σ⟩
+
 /-- Joint exchangeability of an a.e.-measurable tensor `X` is equivalent to joint exchangeability
 of its pushforward law on `(Fin d → ℕ) → α`. -/
 theorem jointlyExchangeableTensor_map_iff {μ : Measure Ω} {X : (Fin d → ℕ) → Ω → α}
@@ -193,6 +221,7 @@ theorem jointlyExchangeableTensor_map_iff {μ : Measure Ω} {X : (Fin d → ℕ)
     rw [← tensorReindex_def, AEMeasurable.map_map_of_aemeasurable
       (measurable_tensorReindex σ).aemeasurable (AEMeasurable.of_eval hX), Measure.map_id']
     rfl
+
 /-- Finitary permutation invariance of a finite law on `(Fin d → ℕ) → α` implies full joint
 exchangeability. -/
 theorem jointlyExchangeableTensor_of_map_tensorReindex_finitary
@@ -218,6 +247,7 @@ theorem jointlyExchangeableTensor_of_map_tensorReindex_finitary
     exact congrArg x (funext fun r ↦ hπ (i r)
       (Finset.mem_biUnion.2 ⟨i, hi, Finset.mem_image_of_mem i (Finset.mem_univ r)⟩))
   rwa [heq] at hres
+
 /-- Joint exchangeability of a finite law on `(Fin d → ℕ) → α` is equivalent to invariance under
 all finitely supported permutations of `ℕ`. -/
 theorem jointlyExchangeableTensor_iff_map_tensorReindex_finitary
@@ -225,6 +255,7 @@ theorem jointlyExchangeableTensor_iff_map_tensorReindex_finitary
     JointlyExchangeableTensor ρ (fun i x ↦ x i) ↔
       ∀ σ : Equiv.Perm ℕ, (MulAction.fixedBy ℕ σ)ᶜ.Finite → ρ.map (tensorReindex σ) = ρ :=
   ⟨fun h σ _ ↦ h.map_tensorReindex σ, jointlyExchangeableTensor_of_map_tensorReindex_finitary⟩
+
 /-- Joint exchangeability of a finite law on `(Fin d → ℕ) → α` is equivalent to invariance under
 the countable finitary symmetric group `TauCeti.FinitaryPerm`. -/
 theorem jointlyExchangeableTensor_iff_forall_finitaryPerm
@@ -235,6 +266,7 @@ theorem jointlyExchangeableTensor_iff_forall_finitaryPerm
   rw [jointlyExchangeableTensor_iff_map_tensorReindex_finitary]
   refine ⟨fun h g ↦ h _ (TauCeti.FinitaryPerm.finite_compl_fixedBy_toPerm g), fun h σ hσ ↦ ?_⟩
   simpa only [TauCeti.FinitaryPerm.toPerm_ofPerm] using h (TauCeti.FinitaryPerm.ofPerm σ hσ)
+
 /-- An infinite `d`-ary tensor `X : (Fin d → ℕ) → Ω → α` is **jointly dissociated** under `μ` if
 for all disjoint `I, J : Set ℕ`, the sub-tensors on `I^d` and `J^d` generate independent block
 $\sigma$-algebras under `μ`. -/
@@ -242,18 +274,22 @@ def JointlyDissociatedTensor (μ : Measure Ω) (X : (Fin d → ℕ) → Ω → �
   ∀ ⦃I J : Set ℕ⦄, Disjoint I J →
     Indep (TauCeti.Probability.blockSigma X {i : Fin d → ℕ | ∀ r, i r ∈ I})
       (TauCeti.Probability.blockSigma X {i : Fin d → ℕ | ∀ r, i r ∈ J}) μ
+
 /-- Explicit unfolding of `ProbabilityTheory.JointlyDissociatedTensor`. -/
 theorem jointlyDissociatedTensor_def (μ : Measure Ω) (X : (Fin d → ℕ) → Ω → α) :
     JointlyDissociatedTensor μ X = ∀ ⦃I J : Set ℕ⦄, Disjoint I J →
       Indep (TauCeti.Probability.blockSigma X {i : Fin d → ℕ | ∀ r, i r ∈ I})
         (TauCeti.Probability.blockSigma X {i : Fin d → ℕ | ∀ r, i r ∈ J}) μ := rfl
+
 @[simp, grind =] lemma jointlyDissociatedTensor_iff {μ : Measure Ω} {X : (Fin d → ℕ) → Ω → α} :
     JointlyDissociatedTensor μ X ↔ ∀ ⦃I J : Set ℕ⦄, Disjoint I J →
       Indep (TauCeti.Probability.blockSigma X {i : Fin d → ℕ | ∀ r, i r ∈ I})
         (TauCeti.Probability.blockSigma X {i : Fin d → ℕ | ∀ r, i r ∈ J}) μ := Iff.rfl
+
 private lemma coe_piFinset_const (I : Finset ℕ) :
     (↑(Fintype.piFinset fun _ : Fin d ↦ I) : Set (Fin d → ℕ)) =
       {i : Fin d → ℕ | ∀ r, i r ∈ (I : Set ℕ)} := by ext i; simp
+
 /-- Finitary characterization of `ProbabilityTheory.JointlyDissociatedTensor`: for coordinatewise
 measurable `X` under a zero-or-probability measure `μ`, joint dissociation is equivalent to
 independence of the finite cube restrictions across all disjoint `I, J : Finset ℕ`. -/
@@ -298,6 +334,7 @@ theorem jointlyDissociatedTensor_iff_indepFun_restrict {μ : Measure Ω}
       exact hd.mono Set.inter_subset_left Set.inter_subset_left)
     rw [hIn, hJm] at hIJnm; exact hIJnm.symm
   exact indep_of_indep_of_le hindep_sup (hexhaust I) (hexhaust J)
+
 private lemma map_tensorReindex_perm_finRestrict_eq
     {ν : Measure ((Fin d → ℕ) → α)} (hν : JointlyExchangeableTensor ν (fun i y ↦ y i))
     {N : ℕ} (π : Equiv.Perm (Fin N)) :
@@ -310,6 +347,7 @@ private lemma map_tensorReindex_perm_finRestrict_eq
   rw [Measure.map_map (measurable_tensorReindex π) (measurable_tensorFinRestrict N), hcomm,
     ← Measure.map_map (measurable_tensorFinRestrict N) (measurable_tensorReindex σ),
     hν.map_tensorReindex σ]
+
 private lemma indepFun_restrict_map_tensorFinRestrict
     {ν : Measure ((Fin d → ℕ) → α)} [IsZeroOrProbabilityMeasure ν]
     (hν : JointlyDissociatedTensor ν (fun i y ↦ y i))
@@ -338,43 +376,55 @@ variable {d : ℕ} {Ω α : Type*} [MeasurableSpace α]
 entries `X i` with `n ≤ i r` for every `r : Fin d`. -/
 @[implicit_reducible] def tensorTailFamily (X : (Fin d → ℕ) → Ω → α) (n : ℕ) : MeasurableSpace Ω :=
   TauCeti.Probability.blockSigma X {i : Fin d → ℕ | ∀ r : Fin d, n ≤ i r}
+
 /-- The **corner-tail $\sigma$-algebra** `⨅ n, tensorTailFamily X n` of `X`. -/
 @[implicit_reducible] def tensorTail (X : (Fin d → ℕ) → Ω → α) : MeasurableSpace Ω :=
   ⨅ n : ℕ, tensorTailFamily X n
+
 /-- Explicit unfolding of `ProbabilityTheory.tensorTailFamily`. -/
 theorem tensorTailFamily_def (X : (Fin d → ℕ) → Ω → α) (n : ℕ) :
     tensorTailFamily X n =
       TauCeti.Probability.blockSigma X {i : Fin d → ℕ | ∀ r : Fin d, n ≤ i r} := rfl
+
 @[simp, grind =] lemma tensorTailFamily_eq_blockSigma (X : (Fin d → ℕ) → Ω → α) (n : ℕ) :
     tensorTailFamily X n =
       TauCeti.Probability.blockSigma X {i : Fin d → ℕ | ∀ r : Fin d, n ≤ i r} := rfl
+
 /-- Explicit unfolding of `ProbabilityTheory.tensorTail`. -/
 theorem tensorTail_def (X : (Fin d → ℕ) → Ω → α) :
     tensorTail X = ⨅ n : ℕ, tensorTailFamily X n := rfl
+
 @[simp, grind =] lemma tensorTail_eq_iInf_tensorTailFamily (X : (Fin d → ℕ) → Ω → α) :
     tensorTail X = ⨅ n : ℕ, tensorTailFamily X n := rfl
+
 /-- Any coordinate `X i` with `n ≤ i r` for all `r : Fin d` is `tensorTailFamily X n` measurable. -/
 theorem measurable_tensorTailFamily_of_le {X : (Fin d → ℕ) → Ω → α} {n : ℕ} {i : Fin d → ℕ}
     (hi : ∀ r : Fin d, n ≤ i r) : Measurable[tensorTailFamily X n] (X i) :=
   TauCeti.Probability.measurable_blockSigma_of_mem hi
+
 /-- Universal property of `ProbabilityTheory.tensorTailFamily`. -/
 theorem tensorTailFamily_le_iff {X : (Fin d → ℕ) → Ω → α} {n : ℕ} {m : MeasurableSpace Ω} :
     tensorTailFamily X n ≤ m ↔ ∀ i : Fin d → ℕ, (∀ r : Fin d, n ≤ i r) → Measurable[m] (X i) :=
   TauCeti.Probability.blockSigma_le_iff
+
 /-- The corner-tail filtration `n ↦ tensorTailFamily X n` is antitone. -/
 theorem tensorTailFamily_antitone (X : (Fin d → ℕ) → Ω → α) : Antitone (tensorTailFamily X) :=
   fun _ _ hnm ↦ TauCeti.Probability.blockSigma_mono fun _ hi r ↦ le_trans hnm (hi r)
+
 /-- The corner-tail $\sigma$-algebra sits inside every level `tensorTailFamily X n`. -/
 theorem tensorTail_le_tensorTailFamily (X : (Fin d → ℕ) → Ω → α) (n : ℕ) :
     tensorTail X ≤ tensorTailFamily X n := iInf_le (tensorTailFamily X) n
+
 @[simp] lemma measurableSet_tensorTail_iff {X : (Fin d → ℕ) → Ω → α} {s : Set Ω} :
     MeasurableSet[tensorTail X] s ↔ ∀ n : ℕ, MeasurableSet[tensorTailFamily X n] s :=
   MeasurableSpace.measurableSet_iInf
+
 /-- `tensorTailFamily X n` lies below the ambient $\sigma$-algebra when corner entries are
 measurable. -/
 theorem tensorTailFamily_le_ambient [MeasurableSpace Ω] {X : (Fin d → ℕ) → Ω → α} (n : ℕ)
     (hX : ∀ i : Fin d → ℕ, (∀ r : Fin d, n ≤ i r) → Measurable (X i)) :
     tensorTailFamily X n ≤ (inferInstance : MeasurableSpace Ω) := tensorTailFamily_le_iff.2 hX
+
 /-- `tensorTail X` lies below the ambient $\sigma$-algebra when entries past `n` are measurable. -/
 theorem tensorTail_le_ambient [MeasurableSpace Ω] {X : (Fin d → ℕ) → Ω → α} (n : ℕ)
     (hX : ∀ i : Fin d → ℕ, (∀ r : Fin d, n ≤ i r) → Measurable (X i)) :
@@ -539,6 +589,7 @@ theorem comp_condExpKernel_tensorTail (ρ : Measure ((Fin d → ℕ) → α)) [I
   rw [Measure.bind_apply hs (K.measurable.mono hm le_rfl).aemeasurable,
     ← lintegral_trim hm (measurable_condExpKernel hs),
     ← Measure.bind_apply hs K.aemeasurable, condExpKernel_comp_trim hm]
+
 /-- **Conull support inheritance for corner-tail conditional laws.** For any measurable set `S`
 with `ρ Sᶜ = 0`, almost every corner-tail conditional law assigns zero mass to `Sᶜ`. -/
 theorem ae_condExpKernel_tensorTail_compl_eq_zero {ρ : Measure ((Fin d → ℕ) → α)}
@@ -552,6 +603,7 @@ theorem ae_condExpKernel_tensorTail_compl_eq_zero {ρ : Measure ((Fin d → ℕ)
       comp_condExpKernel_tensorTail ρ, hρS]
   exact (lintegral_eq_zero_iff' ((measurable_condExpKernel hS.compl).mono hm le_rfl).aemeasurable).1
     hbind
+
 /-- Pushing `condExpKernel` for `tensorTail` forward along `tensorFinRestrict N` and composing with
 `ρ` recovers the finite-window marginal `ρ.map (tensorFinRestrict N)`. -/
 theorem comp_map_tensorFinRestrict_condExpKernel_tensorTail
@@ -573,6 +625,7 @@ theorem comp_map_tensorFinRestrict_condExpKernel_tensorTail
         (Measure.bind_apply ((measurable_tensorFinRestrict N) hs) hK.aemeasurable).symm
     _ = (ρ.map (tensorFinRestrict N)) s := by
         rw [comp_condExpKernel_tensorTail ρ, Measure.map_apply (measurable_tensorFinRestrict N) hs]
+
 private lemma ae_map_finRestrict_condExpKernel_compl_eq_zero
     {ρ : Measure ((Fin d → ℕ) → α)} [IsFiniteMeasure ρ] {N : ℕ}
     {S : Set ((Fin d → ℕ) → α)} {T : Set ((Fin d → Fin N) → α)}
@@ -586,6 +639,7 @@ private lemma ae_map_finRestrict_condExpKernel_compl_eq_zero
     rw [Kernel.map_apply' _ (measurable_tensorFinRestrict N) x hT.compl]
     exact measure_mono_null (t := Sᶜ) (fun y hy hys ↦ hy (hsub y hys)) hx
   · exact Eventually.of_forall fun _ h ↦ (h0 h).elim
+
 /-- **Finite-window corner-tail disintegration** (general value space `α`). Almost every fiber of
 `(condExpKernel ρ (tensorTail ...)).map (tensorFinRestrict N)` on `(Fin d → Fin N) → α` is a
 probability measure, is `Equiv.Perm (Fin N)`-invariant, makes sub-cubes on disjoint subsets of
@@ -614,6 +668,7 @@ theorem JointlyExchangeableTensor.ae_map_tensorFinRestrict_condExpKernel_tensorT
     ⟨by simp [Measure.map_apply (measurable_tensorFinRestrict N) .univ]⟩
   exact ⟨hmap_eq ▸ hprob, fun π ↦ hmap_eq ▸ map_tensorReindex_perm_finRestrict_eq hexch π,
     fun K' L' hKL ↦ hmap_eq ▸ indepFun_restrict_map_tensorFinRestrict hdiss hKL, hsymm⟩
+
 /-- **Finite-window corner-tail disintegration with vanishing-diagonal inheritance.** When `α`
 carries a zero element, almost every fiber of `(condExpKernel ρ (tensorTail ...)).map
 (tensorFinRestrict N)` also inherits `IsVanishingDiagTensor` support from `ρ`. -/
@@ -644,16 +699,20 @@ diagonal where two coordinates coincide. -/
 noncomputable def offDiagConstTensor {d : ℕ} {ι α : Type*} [Zero α] (c : α)
     (i : Fin d → ι) : α :=
   Set.indicator {j : Fin d → ι | Function.Injective j} (fun _ ↦ c) i
+
 /-- Explicit unfolding of `ProbabilityTheory.offDiagConstTensor`. -/
 theorem offDiagConstTensor_def {d : ℕ} {ι α : Type*} [Zero α] (c : α) (i : Fin d → ι) :
     offDiagConstTensor c i =
       Set.indicator {j : Fin d → ι | Function.Injective j} (fun _ ↦ c) i := rfl
+
 @[simp, grind =] lemma offDiagConstTensor_apply_of_injective {d : ℕ} {ι α : Type*} [Zero α] (c : α)
     {i : Fin d → ι} (hi : Function.Injective i) : offDiagConstTensor c i = c :=
   Set.indicator_of_mem hi _
+
 @[simp, grind =] lemma offDiagConstTensor_apply_of_not_injective {d : ℕ} {ι α : Type*} [Zero α]
     (c : α) {i : Fin d → ι} (hi : ¬Function.Injective i) : offDiagConstTensor c i = 0 :=
   Set.indicator_of_notMem hi _
+
 /-- Every `offDiagConstTensor` is axis-symmetric. -/
 theorem isSymmetricTensor_offDiagConstTensor {d : ℕ} {ι α : Type*} [Zero α] (c : α) :
     IsSymmetricTensor (offDiagConstTensor (d := d) (ι := ι) c) := by
@@ -662,10 +721,12 @@ theorem isSymmetricTensor_offDiagConstTensor {d : ℕ} {ι α : Type*} [Zero α]
     ⟨fun h a b hab ↦ τ.symm.injective (h (by simp [Function.comp_apply, hab])),
       fun h ↦ h.comp τ.injective⟩
   by_cases hi : Function.Injective i <;> simp [hinj.2, hinj.1.mt, hi]
+
 /-- Every `offDiagConstTensor` has vanishing generalized diagonal. -/
 theorem isVanishingDiagTensor_offDiagConstTensor {d : ℕ} {ι α : Type*} [Zero α] (c : α) :
     IsVanishingDiagTensor (offDiagConstTensor (d := d) (ι := ι) c) :=
   fun _ hi ↦ offDiagConstTensor_apply_of_not_injective c hi
+
 /-- Reindexing `offDiagConstTensor c` by any bijection `σ : Equiv.Perm ι` fixes it pointwise. -/
 @[simp] theorem tensorReindex_perm_offDiagConstTensor {d : ℕ} {ι α : Type*} [Zero α] (c : α)
     (σ : Equiv.Perm ι) :
@@ -673,10 +734,12 @@ theorem isVanishingDiagTensor_offDiagConstTensor {d : ℕ} {ι α : Type*} [Zero
   funext i; by_cases hi : Function.Injective i
   · simp [σ.injective.comp hi, hi]
   · simp [show ¬Function.Injective (σ ∘ i) from fun h ↦ hi ((σ.injective.of_comp_iff i).1 h), hi]
+
 @[simp] private lemma injective_vecTwo_iff {α : Type*} {a b : α} :
     Function.Injective (![a, b] : Fin 2 → α) ↔ a ≠ b :=
   ⟨fun h hab ↦ Fin.zero_ne_one (h (by simpa using hab)), fun hab r s hrs ↦ by
     fin_cases r <;> fin_cases s <;> simp [hab, hab.symm] at hrs ⊢⟩
+
 /-- Non-vacuity witness for `IsSymmetricTensor` and `IsVanishingDiagTensor` on `(Fin 2 → ℕ) → ℝ`. -/
 theorem exists_isSymmetricTensor_and_isVanishingDiagTensor :
     ∃ x : (Fin 2 → ℕ) → ℝ, x ≠ 0 ∧ IsSymmetricTensor x ∧ IsVanishingDiagTensor x := by
@@ -684,6 +747,7 @@ theorem exists_isSymmetricTensor_and_isVanishingDiagTensor :
     isVanishingDiagTensor_offDiagConstTensor 1⟩
   have h1 : offDiagConstTensor (1 : ℝ) (![0, 1] : Fin 2 → ℕ) = 0 := congrFun h0 ![0, 1]
   simp at h1
+
 /-- Non-tautology witness for `IsSymmetricTensor` and `IsVanishingDiagTensor`. -/
 theorem exists_not_isSymmetricTensor_and_exists_not_isVanishingDiagTensor :
     (∃ x : (Fin 2 → ℕ) → ℝ, ¬IsSymmetricTensor x) ∧
@@ -691,6 +755,7 @@ theorem exists_not_isSymmetricTensor_and_exists_not_isVanishingDiagTensor :
   refine ⟨⟨fun i ↦ (i 0 : ℝ), fun hsymm ↦ ?_⟩, ⟨fun _ ↦ (1 : ℝ), fun hdiag ↦ ?_⟩⟩
   · have h := hsymm ![0, 1] (Equiv.swap 0 1); norm_num at h
   · exact one_ne_zero (hdiag ![0, 0] (by simp))
+
 /-- Positive witness for `JointlyExchangeableTensor` and `JointlyDissociatedTensor`: the i.i.d.
 standard Gaussian law on `(Fin 2 → ℕ) → ℝ` is both jointly exchangeable and jointly dissociated. -/
 theorem exists_jointlyExchangeableTensor_and_jointlyDissociatedTensor :
@@ -708,6 +773,7 @@ theorem exists_jointlyExchangeableTensor_and_jointlyDissociatedTensor :
       (iIndepFun_infinitePi (P := μ) (X := fun _ (u : ℝ) ↦ u) (fun _ ↦ measurable_id))
       (fun i ↦ measurable_pi_apply i)
       (Set.disjoint_left.2 fun i hiI hiJ ↦ Set.disjoint_left.1 hIJ (hiI 0) (hiJ 0))
+
 /-- Non-tautology witness for `JointlyExchangeableTensor` on `(Fin 2 → ℕ) → ℝ`. -/
 theorem exists_not_jointlyExchangeableTensor :
     ∃ (ρ : Measure ((Fin 2 → ℕ) → ℝ)) (_ : IsProbabilityMeasure ρ),

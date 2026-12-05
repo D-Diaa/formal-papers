@@ -369,30 +369,45 @@ variable {Q : QuadraticMap R M N}
   cases x; cases y; congr
 
 private instance instZeroQuadAlg : Zero (QuadAlg Q) := ⟨⟨0⟩⟩
+
 private instance instOneQuadAlg : One (QuadAlg Q) := ⟨⟨(1, 0, 0)⟩⟩
+
 private instance instAddQuadAlg : Add (QuadAlg Q) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance instNegQuadAlg : Neg (QuadAlg Q) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance instSubQuadAlg : Sub (QuadAlg Q) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance instSMulQuadAlg {A : Type*} [SMul A R] [SMul A M] [SMul A N] :
     SMul A (QuadAlg Q) :=
   ⟨fun a x ↦ ⟨a • x.val⟩⟩
+
 private instance instMulQuadAlg : Mul (QuadAlg Q) :=
   ⟨fun x y ↦ ⟨(x.val.1 * y.val.1, x.val.1 • y.val.2.1 + y.val.1 • x.val.2.1,
     x.val.1 • y.val.2.2 + y.val.1 • x.val.2.2 + polar Q x.val.2.1 y.val.2.1)⟩⟩
+
 private instance instNatCastQuadAlg : NatCast (QuadAlg Q) := ⟨fun n ↦ ⟨((n : R), (0 : M), (0 : N))⟩⟩
+
 private instance instIntCastQuadAlg : IntCast (QuadAlg Q) := ⟨fun n ↦ ⟨((n : R), (0 : M), (0 : N))⟩⟩
 
 @[simp] private theorem val_zero : (0 : QuadAlg Q).val = 0 := rfl
+
 @[simp] private theorem val_one : (1 : QuadAlg Q).val = (1, 0, 0) := rfl
+
 @[simp] private theorem val_add (x y : QuadAlg Q) : (x + y).val = x.val + y.val := rfl
+
 @[simp] private theorem val_neg (x : QuadAlg Q) : (-x).val = -x.val := rfl
+
 @[simp] private theorem val_smul {A : Type*} [SMul A R] [SMul A M] [SMul A N]
     (a : A) (x : QuadAlg Q) : (a • x).val = a • x.val := rfl
+
 @[simp] private theorem val_mul (x y : QuadAlg Q) :
     (x * y).val = (x.val.1 * y.val.1, x.val.1 • y.val.2.1 + y.val.1 • x.val.2.1,
       x.val.1 • y.val.2.2 + y.val.1 • x.val.2.2 + polar Q x.val.2.1 y.val.2.1) := rfl
+
 @[simp] private theorem val_natCast (n : ℕ) :
     (n : QuadAlg Q).val = ((n : R), (0 : M), (0 : N)) := rfl
+
 @[simp] private theorem val_intCast (n : ℤ) :
     (n : QuadAlg Q).val = ((n : R), (0 : M), (0 : N)) := rfl
 

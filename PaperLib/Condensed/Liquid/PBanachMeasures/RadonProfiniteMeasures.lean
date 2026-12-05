@@ -62,8 +62,10 @@ instance instFunLike : FunLike (FinitePMassMeasure I p) I ℝ where
 
 @[simp] theorem toFinsupp_apply (μ : FinitePMassMeasure I p) (i : I) : μ.toFinsupp i = μ i := by
   rfl
+
 @[ext] theorem ext {μ ν : FinitePMassMeasure I p} (h : ∀ i, μ i = ν i) : μ = ν :=
   DFunLike.ext μ ν h
+
 theorem toFinsupp_injective : Function.Injective (@toFinsupp I p) := by
   intro μ ν h; cases μ; cases ν; congr
 
@@ -99,14 +101,19 @@ noncomputable instance instModule : Module ℝ (FinitePMassMeasure I p) where
 
 @[simp] theorem coe_zero (i : I) : (0 : FinitePMassMeasure I p) i = 0 := by
   change (0 : I →₀ ℝ) i = 0; simp
+
 @[simp] theorem coe_add (μ ν : FinitePMassMeasure I p) (i : I) : (μ + ν) i = μ i + ν i := by
   change (μ.toFinsupp + ν.toFinsupp) i = μ i + ν i; simp
+
 @[simp] theorem coe_neg (μ : FinitePMassMeasure I p) (i : I) : (-μ) i = -μ i := by
   change (-μ.toFinsupp) i = -μ i; simp
+
 @[simp] theorem coe_sub (μ ν : FinitePMassMeasure I p) (i : I) : (μ - ν) i = μ i - ν i := by
   change (μ.toFinsupp - ν.toFinsupp) i = μ i - ν i; simp
+
 @[simp] theorem coe_smul (c : ℝ) (μ : FinitePMassMeasure I p) (i : I) : (c • μ) i = c * μ i := by
   change (c • μ.toFinsupp) i = c * μ i; simp
+
 @[simp] theorem coe_sum {ι : Type*} (s : Finset ι) (f : ι → FinitePMassMeasure I p) (i : I) :
     (∑ k ∈ s, f k) i = ∑ k ∈ s, f k i := by
   classical
@@ -120,8 +127,10 @@ noncomputable def dirac (i : I) : FinitePMassMeasure I p := ⟨Finsupp.single i 
 @[simp] theorem dirac_apply [DecidableEq I] (i j : I) :
     (dirac i : FinitePMassMeasure I p) j = if i = j then 1 else 0 := by
   change Finsupp.single i (1 : ℝ) j = _; exact Finsupp.single_apply
+
 theorem dirac_apply_self (i : I) : (dirac i : FinitePMassMeasure I p) i = 1 := by
   change Finsupp.single i (1 : ℝ) i = 1; exact Finsupp.single_eq_same
+
 theorem dirac_apply_of_ne {i j : I} (h : i ≠ j) : (dirac i : FinitePMassMeasure I p) j = 0 := by
   change Finsupp.single i (1 : ℝ) j = 0; exact Finsupp.single_eq_of_ne h.symm
 
@@ -140,6 +149,7 @@ theorem eq_sum_dirac (μ : FinitePMassMeasure I p) :
 /-- The `p`-variation `∑ i ∈ μ.toFinsupp.support, |μ i| ^ p`. -/
 noncomputable def pVariation (μ : FinitePMassMeasure I p) : ℝ :=
   μ.toFinsupp.sum (fun _ c ↦ |c| ^ p)
+
 theorem pVariation_def (μ : FinitePMassMeasure I p) :
     μ.pVariation = μ.toFinsupp.sum (fun _ c ↦ |c| ^ p) := by rfl
 
@@ -156,16 +166,20 @@ theorem pVariation_eq_sum_fintype [Fintype I] {p : ℝ} (hp₀ : 0 < p)
 
 @[simp] theorem pVariation_zero : (0 : FinitePMassMeasure I p).pVariation = 0 := by
   change (0 : I →₀ ℝ).sum (fun _ c ↦ |c| ^ p) = 0; exact Finsupp.sum_zero_index
+
 @[simp] theorem pVariation_dirac (i : I) : (dirac i : FinitePMassMeasure I p).pVariation = 1 := by
   change ∑ a ∈ (Finsupp.single i (1 : ℝ)).support, |(Finsupp.single i (1 : ℝ)) a| ^ p = 1
   rw [Finsupp.support_single i one_ne_zero, Finset.sum_singleton, Finsupp.single_eq_same,
     abs_one, Real.one_rpow]
+
 theorem pVariation_nonneg (μ : FinitePMassMeasure I p) : 0 ≤ μ.pVariation :=
   Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) p
+
 @[simp] theorem pVariation_neg (μ : FinitePMassMeasure I p) : (-μ).pVariation = μ.pVariation := by
   change ∑ i ∈ (-μ.toFinsupp).support, |(-μ.toFinsupp) i| ^ p = _
   rw [Finsupp.support_neg]
   exact Finset.sum_congr rfl fun _ _ ↦ by rw [Finsupp.coe_neg, Pi.neg_apply, abs_neg]
+
 @[simp] theorem pVariation_smul {p : ℝ} (hp₀ : 0 < p) (c : ℝ) (μ : FinitePMassMeasure I p) :
     (c • μ).pVariation = |c| ^ p * μ.pVariation := by
   by_cases hc : c = 0
@@ -174,6 +188,7 @@ theorem pVariation_nonneg (μ : FinitePMassMeasure I p) : 0 ≤ μ.pVariation :=
       pVariation_def, Finsupp.sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ ↦ by
       rw [coe_smul, abs_mul, Real.mul_rpow (abs_nonneg c) (abs_nonneg (μ i))]; rfl
+
 @[simp] theorem pVariation_eq_zero {μ : FinitePMassMeasure I p} : μ.pVariation = 0 ↔ μ = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ pVariation_zero⟩
   rw [pVariation_def, Finsupp.sum,
@@ -294,6 +309,7 @@ theorem completeSpace {I : Type u} [Finite I] {p : ℝ} (hp₀ : 0 < p) (hp₁ :
     (hp₀ : 0 < p) (hp₁ : p ≤ 1) : PBanachSpace.{0, u} ℝ p :=
   { Carrier := FinitePMassMeasure I p, pNorm := FinitePMassMeasure.pNorm I hp₀ hp₁,
     hp_pos := hp₀, hp_le := hp₁, complete := FinitePMassMeasure.completeSpace hp₀ hp₁ }
+
 @[simp] theorem pBanachSpace_pNorm_apply (I : Type u) [Fintype I] {p : ℝ}
     (hp₀ : 0 < p) (hp₁ : p ≤ 1) (μ : FinitePMassMeasure I p) :
     (FinitePMassMeasure.pBanachSpace I hp₀ hp₁).pNorm μ = μ.pVariation := rfl
@@ -307,15 +323,19 @@ noncomputable def map (f : I → J) : FinitePMassMeasure I p →ₗ[ℝ] FiniteP
   toFun μ := ⟨Finsupp.mapDomain f μ.toFinsupp⟩
   map_add' _ _ := toFinsupp_injective Finsupp.mapDomain_add
   map_smul' c μ := toFinsupp_injective (Finsupp.mapDomain_smul c μ.toFinsupp)
+
 @[simp] theorem map_dirac (f : I → J) (i : I) :
     map f (dirac i : FinitePMassMeasure I p) = dirac (f i) :=
   toFinsupp_injective Finsupp.mapDomain_single
+
 @[simp] theorem map_id :
     map (id : I → I) = (LinearMap.id : FinitePMassMeasure I p →ₗ[ℝ] FinitePMassMeasure I p) :=
   LinearMap.ext fun _ ↦ toFinsupp_injective Finsupp.mapDomain_id
+
 theorem map_comp (g : J → K) (f : I → J) :
     (map g : FinitePMassMeasure J p →ₗ[ℝ] FinitePMassMeasure K p).comp (map f) = map (g ∘ f) :=
   LinearMap.ext fun _ ↦ toFinsupp_injective Finsupp.mapDomain_comp.symm
+
 theorem map_map (g : J → K) (f : I → J) (μ : FinitePMassMeasure I p) :
     map g (map f μ) = map (g ∘ f) μ := LinearMap.congr_fun (map_comp g f) μ
 
@@ -333,15 +353,20 @@ theorem pVariation_map_le {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1)
   toFun μ := ⟨μ.toFinsupp⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp] theorem castExponent_apply (I : Type u) (p p' : ℝ) (μ : FinitePMassMeasure I p') (i : I) :
     castExponent I p p' μ i = μ i := rfl
+
 @[simp] theorem castExponent_self (I : Type u) (p : ℝ) (μ : FinitePMassMeasure I p) :
     castExponent I p p μ = μ := rfl
+
 @[simp] theorem castExponent_castExponent (I : Type u) (p₁ p₂ p₃ : ℝ)
     (μ : FinitePMassMeasure I p₃) :
     castExponent I p₁ p₂ (castExponent I p₂ p₃ μ) = castExponent I p₁ p₃ μ := rfl
+
 @[simp] theorem castExponent_dirac (I : Type u) (p p' : ℝ) (i : I) :
     castExponent I p p' (dirac i) = dirac i := by rfl
+
 theorem map_castExponent (f : I → J) (p p' : ℝ) (μ : FinitePMassMeasure I p') :
     map f (castExponent I p p' μ) = castExponent J p p' (map f μ) := by rfl
 
@@ -408,17 +433,21 @@ noncomputable def integrate (φ : I → V) : FinitePMassMeasure I p →ₗ[ℝ] 
     rw [Finsupp.sum_smul_index' (g := μ.toFinsupp) (h := fun i a ↦ a • φ i)
       (fun _ ↦ zero_smul ℝ _), Finsupp.sum, Finsupp.sum, Finset.smul_sum]
     exact Finset.sum_congr rfl fun i _ ↦ mul_smul c (μ i) (φ i)
+
 theorem integrate_def (φ : I → V) (μ : FinitePMassMeasure I p) :
     integrate φ μ = μ.toFinsupp.sum (fun i c ↦ c • φ i) := by rfl
+
 @[simp] theorem integrate_dirac (φ : I → V) (i : I) :
     integrate φ (dirac i : FinitePMassMeasure I p) = φ i := by
   change (Finsupp.single i (1 : ℝ)).sum (fun j c ↦ c • φ j) = φ i
   rw [Finsupp.sum_single_index (h := fun j c ↦ c • φ j) (zero_smul ℝ _), one_smul]
+
 theorem integrate_map (f : I → J) (φ : J → V) (μ : FinitePMassMeasure I p) :
     integrate φ (map f μ) = integrate (φ ∘ f) μ := by
   conv_lhs => rw [eq_sum_dirac μ]
   conv_rhs => rw [eq_sum_dirac μ]
   simp [map_sum]
+
 theorem integrate_sub_fun (φ₁ φ₂ : I → V) (μ : FinitePMassMeasure I p) :
     integrate (φ₁ - φ₂) μ = integrate φ₁ μ - integrate φ₂ μ := by
   conv_lhs => rw [eq_sum_dirac μ]
@@ -486,13 +515,16 @@ variable {S : Type u} [TopologicalSpace S] {p : ℝ}
       FinitePMassMeasure.map (DiscreteQuotient.ofLE h) (ν A) = ν B)
     {C : ℝ} (hC : ∀ Q : DiscreteQuotient S, (ν Q).pVariation ≤ C) (Q : DiscreteQuotient S) :
     (ofCompat ν hcompat hC).projMeasure Q = ν Q := rfl
+
 theorem pVariation_projMeasure_le_totalPVariation (μ : ProfinitePLiquidMeasure S p)
     (Q : DiscreteQuotient S) : (μ.projMeasure Q).pVariation ≤ μ.totalPVariation :=
   le_ciSup μ.bdd Q
+
 theorem totalPVariation_le_iff (μ : ProfinitePLiquidMeasure S p) {C : ℝ} :
     μ.totalPVariation ≤ C ↔ ∀ Q : DiscreteQuotient S, (μ.projMeasure Q).pVariation ≤ C := by
   have _ : Nonempty (DiscreteQuotient S) := ⟨⊤⟩
   exact ciSup_le_iff μ.bdd
+
 theorem totalPVariation_nonneg (μ : ProfinitePLiquidMeasure S p) : 0 ≤ μ.totalPVariation :=
   ((μ.projMeasure ⊤).pVariation_nonneg).trans (μ.pVariation_projMeasure_le_totalPVariation ⊤)
 
@@ -512,6 +544,7 @@ noncomputable def dirac (x : S) : ProfinitePLiquidMeasure S p :=
 @[simp] theorem dirac_projMeasure (x : S) (Q : DiscreteQuotient S) :
     (dirac x : ProfinitePLiquidMeasure S p).projMeasure Q =
       FinitePMassMeasure.dirac (Q.proj x) := by rfl
+
 @[simp] theorem totalPVariation_dirac (x : S) :
     (dirac x : ProfinitePLiquidMeasure S p).totalPVariation = 1 :=
   le_antisymm ((totalPVariation_le_iff (dirac x : ProfinitePLiquidMeasure S p)).mpr fun _ ↦ by simp)
@@ -584,20 +617,27 @@ noncomputable instance instModule [Fact (0 < p)] : Module ℝ (ProfinitePLiquidM
 
 @[simp] theorem projMeasure_zero [Fact (0 < p)] (Q : DiscreteQuotient S) :
     (0 : ProfinitePLiquidMeasure S p).projMeasure Q = 0 := by rfl
+
 @[simp] theorem projMeasure_neg [Fact (0 < p)] (μ : ProfinitePLiquidMeasure S p)
     (Q : DiscreteQuotient S) : (-μ).projMeasure Q = -(μ.projMeasure Q) := by rfl
+
 @[simp] theorem projMeasure_add [Fact (0 < p)] (μ ν : ProfinitePLiquidMeasure S p)
     (Q : DiscreteQuotient S) : (μ + ν).projMeasure Q = μ.projMeasure Q + ν.projMeasure Q := by rfl
+
 @[simp] theorem projMeasure_sub [Fact (0 < p)] (μ ν : ProfinitePLiquidMeasure S p)
     (Q : DiscreteQuotient S) : (μ - ν).projMeasure Q = μ.projMeasure Q - ν.projMeasure Q := by rfl
+
 @[simp] theorem projMeasure_smul [Fact (0 < p)] (c : ℝ) (μ : ProfinitePLiquidMeasure S p)
     (Q : DiscreteQuotient S) : (c • μ).projMeasure Q = c • μ.projMeasure Q := by rfl
+
 @[simp] theorem totalPVariation_zero [Fact (0 < p)] :
     (0 : ProfinitePLiquidMeasure S p).totalPVariation = 0 :=
   le_antisymm ((totalPVariation_le_iff 0).mpr fun _ ↦ by simp) (totalPVariation_nonneg 0)
+
 @[simp] theorem totalPVariation_neg [Fact (0 < p)] (μ : ProfinitePLiquidMeasure S p) :
     (-μ).totalPVariation = μ.totalPVariation := by
   simp only [totalPVariation, projMeasure_neg, FinitePMassMeasure.pVariation_neg]
+
 @[simp] theorem totalPVariation_eq_zero [Fact (0 < p)] {μ : ProfinitePLiquidMeasure S p} :
     μ.totalPVariation = 0 ↔ μ = 0 := by
   refine ⟨fun h ↦ ext fun Q ↦ ?_, fun h ↦ h ▸ totalPVariation_zero⟩
@@ -605,6 +645,7 @@ noncomputable instance instModule [Fact (0 < p)] : Module ℝ (ProfinitePLiquidM
   exact FinitePMassMeasure.pVariation_eq_zero.mp (le_antisymm
     ((μ.pVariation_projMeasure_le_totalPVariation Q).trans_eq h)
       (μ.projMeasure Q).pVariation_nonneg)
+
 @[simp] theorem totalPVariation_smul [Fact (0 < p)] (c : ℝ) (μ : ProfinitePLiquidMeasure S p) :
     (c • μ).totalPVariation = |c| ^ p * μ.totalPVariation := by
   have hp₀ : 0 < p := Fact.out
@@ -830,6 +871,7 @@ noncomputable def castExponent {p' p : ℝ} [Fact (0 < p')] [Fact (0 < p)] (hp'p
     (hp'p : p' ≤ p) (μ : ProfinitePLiquidMeasure S p') (Q : DiscreteQuotient S) :
     (castExponent hp'p μ).projMeasure Q =
       FinitePMassMeasure.castExponent Q p p' (μ.projMeasure Q) := by rfl
+
 @[simp] theorem castExponent_dirac {p' p : ℝ} [Fact (0 < p')] [Fact (0 < p)]
     (hp'p : p' ≤ p) (x : S) :
     castExponent hp'p (dirac x : ProfinitePLiquidMeasure S p') = dirac x :=
@@ -898,6 +940,7 @@ variable {S : Type u} {T : Type v} [TopologicalSpace S] [TopologicalSpace T] {q 
 @[ext] theorem ext {μ ν : ProfiniteLtLiquidMeasure S q}
     (h : ∀ Q : DiscreteQuotient S, μ.toPLiquid.projMeasure Q = ν.toPLiquid.projMeasure Q) :
     μ = ν := by cases μ; cases ν; congr; exact ProfinitePLiquidMeasure.ext h
+
 theorem toPLiquid_injective : Function.Injective (@toPLiquid S _ q) := by
   intro μ ν h; cases μ; cases ν; congr
 
@@ -1044,6 +1087,7 @@ variable {S : Type u} [TopologicalSpace S] {V : Type v} [AddCommGroup V] [Module
 noncomputable def integrateLocallyConstant (g : LocallyConstant S V)
     (μ : ProfinitePLiquidMeasure S p) : V :=
   FinitePMassMeasure.integrate g.lift (μ.projMeasure g.discreteQuotient)
+
 theorem integrateLocallyConstant_def (g : LocallyConstant S V) (μ : ProfinitePLiquidMeasure S p) :
     integrateLocallyConstant g μ =
       FinitePMassMeasure.integrate g.lift (μ.projMeasure g.discreteQuotient) := by rfl
@@ -1067,18 +1111,22 @@ theorem integrate_projMeasure_eq_integrateLocallyConstant (g : LocallyConstant S
     integrateLocallyConstant g (dirac x : ProfinitePLiquidMeasure S p) = g x := by
   rw [integrateLocallyConstant_def, dirac_projMeasure, FinitePMassMeasure.integrate_dirac]
   exact congrFun g.lift_comp_proj x
+
 @[simp] theorem integrateLocallyConstant_zero [Fact (0 < p)] (g : LocallyConstant S V) :
     integrateLocallyConstant g (0 : ProfinitePLiquidMeasure S p) = 0 := by
   rw [integrateLocallyConstant_def, projMeasure_zero, map_zero]
+
 theorem integrateLocallyConstant_add [Fact (0 < p)] (g : LocallyConstant S V)
     (μ ν : ProfinitePLiquidMeasure S p) :
     integrateLocallyConstant g (μ + ν) =
       integrateLocallyConstant g μ + integrateLocallyConstant g ν := by
   rw [integrateLocallyConstant_def, projMeasure_add, map_add]; rfl
+
 theorem integrateLocallyConstant_smul [Fact (0 < p)] (g : LocallyConstant S V)
     (c : ℝ) (μ : ProfinitePLiquidMeasure S p) :
     integrateLocallyConstant g (c • μ) = c • integrateLocallyConstant g μ := by
   rw [integrateLocallyConstant_def, projMeasure_smul, LinearMap.map_smul]; rfl
+
 theorem integrateLocallyConstant_sub_fun (g₁ g₂ : LocallyConstant S V)
     (μ : ProfinitePLiquidMeasure S p) :
     integrateLocallyConstant
@@ -1137,11 +1185,13 @@ private noncomputable def approxSeq (V : PBanachSpace.{0, v} ℝ p)
     (φ : @ContinuousMap S V _ V.uniformSpace.toTopologicalSpace) (n : ℕ) :
     LocallyConstant S V :=
   Classical.choose (exists_locallyConstant_approx V φ (ε := 1 / ((n : ℝ) + 1)) (by positivity))
+
 private lemma approxSeq_spec (V : PBanachSpace.{0, v} ℝ p)
     (φ : @ContinuousMap S V _ V.uniformSpace.toTopologicalSpace) (n : ℕ) (x : S) :
     V.pNorm (φ x - approxSeq V φ n x) < 1 / ((n : ℝ) + 1) :=
   Classical.choose_spec
     (exists_locallyConstant_approx V φ (ε := 1 / ((n : ℝ) + 1)) (by positivity)) x
+
 private lemma approxSeq_uniform (V : PBanachSpace.{0, v} ℝ p)
     (φ : @ContinuousMap S V _ V.uniformSpace.toTopologicalSpace) {ε : ℝ} (hε : 0 < ε) :
     ∃ N : ℕ, ∀ n ≥ N, ∀ x : S, V.pNorm (φ x - approxSeq V φ n x) < ε := by

@@ -53,25 +53,33 @@ namespace MeasureTheory
 
 public theorem discretePowerWeight_def (β : ℝ) (k : ℤ) :
     discretePowerWeight β k = if k = 0 then 1 else (|k| : ℝ) ^ β := rfl
+
 @[simp] public theorem discretePowerWeight_zero (β : ℝ) : discretePowerWeight β 0 = 1 := by
   simp [discretePowerWeight]
+
 @[simp] public theorem discretePowerWeight_of_ne_zero (β : ℝ) {k : ℤ} (hk : k ≠ 0) :
     discretePowerWeight β k = (|k| : ℝ) ^ β := by simp [discretePowerWeight, hk]
+
 @[simp] public theorem discretePowerWeight_neg (β : ℝ) (k : ℤ) :
     discretePowerWeight β (-k) = discretePowerWeight β k := by
   by_cases hk : k = 0 <;> simp [discretePowerWeight, hk]
 
 public theorem natDiscretePowerWeight_def (β : ℝ) (n : ℕ) :
     natDiscretePowerWeight β n = if n = 0 then 1 else (n : ℝ) ^ β := rfl
+
 @[simp] public theorem natDiscretePowerWeight_zero (β : ℝ) : natDiscretePowerWeight β 0 = 1 := by
   simp [natDiscretePowerWeight]
+
 @[simp] public theorem natDiscretePowerWeight_of_ne_zero (β : ℝ) {n : ℕ} (hn : n ≠ 0) :
     natDiscretePowerWeight β n = (n : ℝ) ^ β := by simp [natDiscretePowerWeight, hn]
+
 public theorem natDiscretePowerWeight_one (β : ℝ) : natDiscretePowerWeight β 1 = 1 := by
   simp
+
 @[simp] public theorem discretePowerWeight_natCast (β : ℝ) (n : ℕ) :
     discretePowerWeight β (n : ℤ) = natDiscretePowerWeight β n := by
   by_cases hn : n = 0 <;> simp [discretePowerWeight, natDiscretePowerWeight, hn]
+
 public theorem discretePowerWeight_eq_natAbs (β : ℝ) (k : ℤ) :
     discretePowerWeight β k = natDiscretePowerWeight β k.natAbs := by
   by_cases hk : k = 0 <;> simp [discretePowerWeight, natDiscretePowerWeight, hk]
@@ -81,14 +89,19 @@ public theorem natDiscretePowerWeight_pos (β : ℝ) (n : ℕ) : 0 < natDiscrete
   · simp [hn]
   · rw [natDiscretePowerWeight_of_ne_zero β hn]
     exact Real.rpow_pos_of_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) β
+
 public theorem natDiscretePowerWeight_nonneg (β : ℝ) (n : ℕ) : 0 ≤ natDiscretePowerWeight β n :=
   (natDiscretePowerWeight_pos β n).le
+
 public theorem isNatDiscreteWeight_natDiscretePowerWeight (β : ℝ) :
     IsNatDiscreteWeight (natDiscretePowerWeight β) := natDiscretePowerWeight_pos β
+
 public theorem discretePowerWeight_pos (β : ℝ) (k : ℤ) : 0 < discretePowerWeight β k := by
   rw [discretePowerWeight_eq_natAbs]; exact natDiscretePowerWeight_pos β k.natAbs
+
 public theorem discretePowerWeight_nonneg (β : ℝ) (k : ℤ) : 0 ≤ discretePowerWeight β k :=
   (discretePowerWeight_pos β k).le
+
 public theorem isDiscreteWeight_discretePowerWeight (β : ℝ) :
     IsDiscreteWeight (discretePowerWeight β) := discretePowerWeight_pos β
 
@@ -98,13 +111,16 @@ public theorem natDiscretePowerWeight_rpow (β s : ℝ) (n : ℕ) :
   · simp [hn]
   · rw [natDiscretePowerWeight_of_ne_zero β hn, natDiscretePowerWeight_of_ne_zero (β * s) hn,
       ← Real.rpow_mul (Nat.cast_nonneg n)]
+
 public theorem discretePowerWeight_rpow (β s : ℝ) (k : ℤ) :
     (discretePowerWeight β k) ^ s = discretePowerWeight (β * s) k := by
   rw [discretePowerWeight_eq_natAbs, discretePowerWeight_eq_natAbs]
   exact natDiscretePowerWeight_rpow β s k.natAbs
+
 @[simp] public theorem natDiscretePowerWeight_zero_exp :
     natDiscretePowerWeight 0 = fun _ ↦ (1 : ℝ) := by
   ext n; by_cases hn : n = 0 <;> simp [hn]
+
 @[simp] public theorem discretePowerWeight_zero_exp :
     discretePowerWeight 0 = fun _ ↦ (1 : ℝ) := by
   ext k; rw [discretePowerWeight_eq_natAbs, natDiscretePowerWeight_zero_exp]

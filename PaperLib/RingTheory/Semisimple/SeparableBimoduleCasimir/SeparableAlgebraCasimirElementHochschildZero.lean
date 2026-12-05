@@ -94,8 +94,10 @@ variable (R : Type u) (A : Type v) [CommSemiring R] [Semiring A] [Algebra R A]
 @[expose] def of : A ≃ₗ[R] EnvelopingRegularBimodule R A where
   toFun := mk; invFun := val; left_inv _ := rfl; right_inv _ := rfl
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Unwrapping `EnvelopingRegularBimodule.of R A a` recovers `a`. -/
 @[simp, grind =] theorem val_of (a : A) : (of R A a).val = a := rfl
+
 /-- Wrapping `x.val` recovers `x`. -/
 @[simp, grind =] theorem of_val (x : EnvelopingRegularBimodule R A) : of R A x.val = x := rfl
 
@@ -123,6 +125,7 @@ variable {R A}
 /-- Explicit action of `z : A ⊗[R] Aᵐᵒᵖ` on `x : EnvelopingRegularBimodule R A`. -/
 @[grind =] theorem smul_def (z : A ⊗[R] Aᵐᵒᵖ) (x : EnvelopingRegularBimodule R A) :
     z • x = of R A (AlgHom.mulLeftRight R A z x.val) := rfl
+
 /-- Pure tensor action `(a ⊗ₜ b) • of R A x = of R A (a * x * b.unop)`. -/
 @[simp, grind =] theorem smul_tmul_of (a : A) (b : Aᵐᵒᵖ) (x : A) :
     (a ⊗ₜ[R] b) • of R A x = of R A (a * x * b.unop) := by
@@ -139,9 +142,11 @@ variable (R : Type u) (A : Type v) [CommSemiring R] [Semiring A] [Algebra R A]
 /-- The `R`-linear enveloping multiplication map `A ⊗[R] Aᵐᵒᵖ →ₗ[R] A`, `a ⊗ₜ b ↦ a * b.unop`. -/
 noncomputable def mulOpLinear : A ⊗[R] Aᵐᵒᵖ →ₗ[R] A :=
   _root_.TensorProduct.lift ((LinearMap.mul R A).compl₂ (opLinearEquiv R).symm.toLinearMap)
+
 /-- Evaluation of `mulOpLinear R A` on `a ⊗ₜ b` gives `a * b.unop`. -/
 @[simp, grind =] theorem mulOpLinear_tmul (a : A) (b : Aᵐᵒᵖ) :
     mulOpLinear R A (a ⊗ₜ[R] b) = a * b.unop := by simp [mulOpLinear]
+
 /-- `mulOpLinear R A 1 = 1`. -/
 @[simp, grind =] theorem mulOpLinear_one : mulOpLinear R A 1 = 1 := by
   rw [Algebra.TensorProduct.one_def, mulOpLinear_tmul, unop_one, mul_one]
@@ -163,15 +168,18 @@ noncomputable def envelopingMulMap :
     (A ⊗[R] Aᵐᵒᵖ) →ₗ[A ⊗[R] Aᵐᵒᵖ] EnvelopingRegularBimodule R A where
   toFun z := z • EnvelopingRegularBimodule.of R A 1
   map_add' x y := add_smul x y _; map_smul' z x := mul_smul z x _
+
 /-- Evaluation of `envelopingMulMap R A` on a pure tensor `u ⊗ₜ v`. -/
 @[simp, grind =] theorem envelopingMulMap_tmul (u : A) (v : Aᵐᵒᵖ) :
     envelopingMulMap R A (u ⊗ₜ[R] v) = EnvelopingRegularBimodule.of R A (u * v.unop) := by
   simp [envelopingMulMap]
+
 /-- `envelopingMulMap R A z` agrees with wrapping `mulOpLinear R A z`. -/
 theorem envelopingMulMap_eq_of_mulOpLinear (z : A ⊗[R] Aᵐᵒᵖ) :
     envelopingMulMap R A z = EnvelopingRegularBimodule.of R A (mulOpLinear R A z) := by
   induction z using TensorProduct.inductionOn with
   | tmul _ _ => simp | add _ _ hx hy => rw [map_add, map_add, map_add, hx, hy]
+
 /-- `envelopingMulMap R A` is surjective. -/
 theorem envelopingMulMap_surjective : Function.Surjective (envelopingMulMap R A) := fun x ↦
   ⟨x.val ⊗ₜ[R] (1 : Aᵐᵒᵖ), by simp [envelopingMulMap_tmul]⟩
@@ -181,6 +189,7 @@ variable {A}
 /-- `e : A ⊗[R] Aᵐᵒᵖ` is an enveloping separability idempotent of `A` over `R`. -/
 def IsSeparabilityIdempotent (e : A ⊗[R] Aᵐᵒᵖ) : Prop :=
   mulOpLinear R A e = 1 ∧ ∀ a : A, (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * e = ((1 : A) ⊗ₜ[R] op a) * e
+
 /-- Characterization of `IsSeparabilityIdempotent R e`. -/
 @[simp, grind =] theorem isSeparabilityIdempotent_iff (e : A ⊗[R] Aᵐᵒᵖ) :
     IsSeparabilityIdempotent R e ↔
@@ -220,6 +229,7 @@ attribute [instance] IsSeparableAlgebra.projective_envelopingBimodule
 def HasFiniteSeparabilityCasimir : Prop :=
   ∃ (k : ℕ) (u v : Fin k → A), (∑ i : Fin k, u i * v i = 1) ∧
     ∀ a : A, (∑ i : Fin k, (a * u i) ⊗ₜ[R] op (v i)) = ∑ i : Fin k, u i ⊗ₜ[R] op (v i * a)
+
 /-- Characterization of `HasFiniteSeparabilityCasimir R A`. -/
 @[simp, grind =] theorem hasFiniteSeparabilityCasimir_iff :
     HasFiniteSeparabilityCasimir R A ↔
@@ -230,10 +240,12 @@ def HasFiniteSeparabilityCasimir : Prop :=
 /-- The enveloping tensor `∑ i, u i ⊗ₜ[R] op (v i)` associated to `u v : Fin k → A`. -/
 noncomputable def finiteCasimirTensor {k : ℕ} (u v : Fin k → A) : A ⊗[R] Aᵐᵒᵖ :=
   ∑ i : Fin k, u i ⊗ₜ[R] op (v i)
+
 /-- `mulOpLinear R A` evaluates `finiteCasimirTensor R A u v` to `∑ i, u i * v i`. -/
 @[simp, grind =] theorem mulOpLinear_finiteCasimirTensor {k : ℕ} (u v : Fin k → A) :
     mulOpLinear R A (finiteCasimirTensor R A u v) = ∑ i : Fin k, u i * v i := by
   simp [finiteCasimirTensor]
+
 /-- `finiteCasimirTensor R A u v` is a separability idempotent iff `(u, v)` is Casimir. -/
 @[grind =] theorem isSeparabilityIdempotent_finiteCasimirTensor_iff {k : ℕ} (u v : Fin k → A) :
     IsSeparabilityIdempotent R (finiteCasimirTensor R A u v) ↔
@@ -267,6 +279,7 @@ noncomputable def IsSeparabilityIdempotent.envelopingMulSection {e : A ⊗[R] A�
     | add _ _ h₁ h₂ =>
       rw [add_smul, EnvelopingRegularBimodule.val_add, op_add, TensorProduct.tmul_add,
         add_mul, h₁, h₂, add_mul]
+
 /-- `he.envelopingMulSection` is a right inverse to `envelopingMulMap R A`. -/
 @[simp] theorem IsSeparabilityIdempotent.envelopingMulMap_comp_section {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsSeparabilityIdempotent R e) :
@@ -313,6 +326,7 @@ theorem exists_isSeparabilityIdempotent_iff_hasFiniteSeparabilityCasimir :
 /-- Chosen enveloping separability idempotent of a separable `R`-algebra `A`. -/
 noncomputable def envelopingSeparabilityIdempotent [IsSeparableAlgebra R A] : A ⊗[R] Aᵐᵒᵖ :=
   ((isSeparableAlgebra_iff_exists_isSeparabilityIdempotent R A).mp inferInstance).choose
+
 /-- `envelopingSeparabilityIdempotent R A` satisfies `IsSeparabilityIdempotent R`. -/
 theorem isSeparabilityIdempotent_envelopingSeparabilityIdempotent [IsSeparableAlgebra R A] :
     IsSeparabilityIdempotent R (envelopingSeparabilityIdempotent R A) :=
@@ -377,10 +391,12 @@ private noncomputable def casimirBimoduleOpBilin : A →ₗ[R] Aᵐᵒᵖ →ₗ
 /-- The Casimir bimodule operator `M →ₗ[R] M` induced by `e : A ⊗[R] Aᵐᵒᵖ`. -/
 noncomputable def casimirBimoduleOp (e : A ⊗[R] Aᵐᵒᵖ) : M →ₗ[R] M :=
   _root_.TensorProduct.lift (casimirBimoduleOpBilin R A M) e
+
 /-- Evaluation of `casimirBimoduleOp R A M` on `u ⊗ₜ v`. -/
 @[simp, grind =] theorem casimirBimoduleOp_tmul (u : A) (v : Aᵐᵒᵖ) (m : M) :
     casimirBimoduleOp R A M (u ⊗ₜ[R] v) m = u • (v • m) := by
   simp [casimirBimoduleOp, casimirBimoduleOpBilin]
+
 private theorem casimirBimoduleOp_add (z₁ z₂ : A ⊗[R] Aᵐᵒᵖ) (m : M) :
     casimirBimoduleOp R A M (z₁ + z₂) m =
       casimirBimoduleOp R A M z₁ m + casimirBimoduleOp R A M z₂ m := by simp [casimirBimoduleOp]
@@ -434,6 +450,7 @@ noncomputable def casimirCenterProjection {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsSeparabilityIdempotent R e) : M →ₗ[R] hochschildBimoduleCenter R A M :=
   (casimirBimoduleOp R A M e).codRestrict
     (hochschildBimoduleCenter R A M) (casimirBimoduleOp_mem_center he)
+
 /-- `casimirCenterProjection R A M he` splits the inclusion of `hochschildBimoduleCenter`. -/
 @[simp] theorem casimirCenterProjection_comp_subtype {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsSeparabilityIdempotent R e) :
@@ -463,10 +480,12 @@ private noncomputable def casimirHomAvgBilin (f : M →ₗ[R] N) :
 /-- Casimir Hom-averaging operator sending `e` and `f : M →ₗ[R] N` to `u • f (v • ·)`. -/
 noncomputable def casimirHomAvg (e : A ⊗[R] Aᵐᵒᵖ) (f : M →ₗ[R] N) : M →ₗ[R] N :=
   _root_.TensorProduct.lift (casimirHomAvgBilin R A M N f) e
+
 /-- Evaluation of `casimirHomAvg R A M N` on `u ⊗ₜ v`. -/
 @[simp, grind =] theorem casimirHomAvg_tmul (u : A) (v : Aᵐᵒᵖ) (f : M →ₗ[R] N) (m : M) :
     casimirHomAvg R A M N (u ⊗ₜ[R] v) f m = u • f (v.unop • m) := by
   simp [casimirHomAvg, casimirHomAvgBilin]
+
 private theorem casimirHomAvg_add (z₁ z₂ : A ⊗[R] Aᵐᵒᵖ) (f : M →ₗ[R] N) (m : M) :
     casimirHomAvg R A M N (z₁ + z₂) f m =
       casimirHomAvg R A M N z₁ f m + casimirHomAvg R A M N z₂ f m := by simp [casimirHomAvg]
@@ -497,6 +516,7 @@ noncomputable def casimirHomAvgLinear {e : A ⊗[R] Aᵐᵒᵖ}
   toFun m := casimirHomAvg R A M N e f m
   map_add' m₁ m₂ := (casimirHomAvg R A M N e f).map_add m₁ m₂
   map_smul' a m := by rw [RingHom.id_apply, casimirHomAvg_map_smul he f a m]
+
 /-- Pointwise evaluation of `casimirHomAvgLinear R A M N he f`. -/
 @[simp, grind =] theorem coe_casimirHomAvgLinear_apply {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsSeparabilityIdempotent R e) (f : M →ₗ[R] N) (m : M) :
@@ -690,6 +710,7 @@ variable (R : Type u) (A : Type v) (M : Type w)
 /-- The `R`-submodule of degree-`n` Hochschild cocycles `ker(δⁿ)` on `A` with values in `M`. -/
 def hochschildBimoduleCocycles (n : ℕ) : Submodule R ((Fin n → A) →ₘₗ[R] M) :=
   LinearMap.ker (TauCeti.hochschildBimoduleCoboundary R A M n)
+
 /-- The `R`-submodule of degree-`n` Hochschild coboundaries. -/
 def hochschildBimoduleCoboundaries : (n : ℕ) → Submodule R ((Fin n → A) →ₘₗ[R] M)
   | 0 => ⊥ | m + 1 => LinearMap.range (TauCeti.hochschildBimoduleCoboundary R A M m)
@@ -704,16 +725,20 @@ theorem hochschildBimoduleCoboundaries_le_cocycles [SMulCommClass A Aᵐᵒᵖ M
 def hochschildBimoduleCoboundariesInCocycles (n : ℕ) :
     Submodule R (hochschildBimoduleCocycles R A M n) :=
   (hochschildBimoduleCoboundaries R A M n).comap (hochschildBimoduleCocycles R A M n).subtype
+
 /-- The `n`-th Hochschild cohomology `Hⁿ(A, M) = Zⁿ(A, M) ⧸ Bⁿ(A, M)`. -/
 abbrev hochschildBimoduleCohomology (n : ℕ) : Type (max v w) :=
   hochschildBimoduleCocycles R A M n ⧸ hochschildBimoduleCoboundariesInCocycles R A M n
+
 /-- Quotient class of a Hochschild cocycle `z` in `hochschildBimoduleCohomology R A M n`. -/
 def hochschildBimoduleCohomology.mk (n : ℕ) (z : hochschildBimoduleCocycles R A M n) :
     hochschildBimoduleCohomology R A M n := Submodule.Quotient.mk z
+
 /-- Surjectivity of `hochschildBimoduleCohomology.mk`. -/
 theorem hochschildBimoduleCohomology.mk_surjective (n : ℕ) :
     Function.Surjective (hochschildBimoduleCohomology.mk R A M n) :=
   Submodule.Quotient.mk_surjective _
+
 /-- A cocycle class vanishes in `Hⁿ(A, M)` iff its underlying cochain is a coboundary. -/
 @[simp] theorem hochschildBimoduleCohomology.mk_eq_zero_iff (n : ℕ)
     (z : hochschildBimoduleCocycles R A M n) : hochschildBimoduleCohomology.mk R A M n z = 0 ↔
@@ -762,6 +787,7 @@ variable {R A M}
     (ω : (Fin (n + 1) → A) →ₘₗ[R] M) (a : Fin n → A) :
     separableHomotopy R A M (x ⊗ₜ[R] y) n ω a = x • ω (Fin.cons y.unop a) := by
   simp [separableHomotopy, separableHomotopyAux]
+
 /-- `separableHomotopy` is additive in the enveloping tensor. -/
 @[simp] theorem separableHomotopy_add (z₁ z₂ : A ⊗[R] Aᵐᵒᵖ) (n : ℕ) :
     separableHomotopy R A M (z₁ + z₂) n =
@@ -846,11 +872,13 @@ private noncomputable def casimirDerivationBilin (D : TauCeti.BimoduleDerivation
 noncomputable def casimirDerivationElement (e : A ⊗[R] Aᵐᵒᵖ)
     (D : TauCeti.BimoduleDerivation R A M) : M :=
   _root_.TensorProduct.lift (casimirDerivationBilin R A M D) e
+
 /-- Evaluation of `casimirDerivationElement` on `u ⊗ₜ v`. -/
 @[simp, grind =] theorem casimirDerivationElement_tmul (u : A) (v : Aᵐᵒᵖ)
     (D : TauCeti.BimoduleDerivation R A M) :
     casimirDerivationElement R A M (u ⊗ₜ[R] v) D = u • D v.unop := by
   simp [casimirDerivationElement, casimirDerivationBilin]
+
 private theorem casimirDerivationElement_add (z₁ z₂ : A ⊗[R] Aᵐᵒᵖ)
     (D : TauCeti.BimoduleDerivation R A M) : casimirDerivationElement R A M (z₁ + z₂) D =
       casimirDerivationElement R A M z₁ D + casimirDerivationElement R A M z₂ D := by
@@ -968,12 +996,15 @@ private instance instAddCommGroupUForm : AddCommGroup (UForm R A) where
   add_assoc _ _ _ := uext (add_assoc _ _ _); zero_add _ := uext (zero_add _)
   add_zero _ := uext (add_zero _); add_comm _ _ := uext (add_comm _ _)
   neg_add_cancel _ := uext (neg_add_cancel _); sub_eq_add_neg _ _ := uext (sub_eq_add_neg _ _)
+
 private instance instModuleRUForm : Module R (UForm R A) where
   smul r x := ⟨r • x.val, by rw [map_smul, x.mem_ker, smul_zero]⟩
   one_smul _ := uext (one_smul R _); mul_smul r s _ := uext (mul_smul r s _)
   smul_zero r := uext (smul_zero r); smul_add r _ _ := uext (smul_add r _ _)
   add_smul r s _ := uext (add_smul r s _); zero_smul _ := uext (zero_smul R _)
+
 private lemma u_smulR (r : R) (x : UForm R A) : (r • x).val = r • x.val := rfl
+
 private instance instModuleAUForm : Module A (UForm R A) where
   smul a x := ⟨(a ⊗ₜ[R] 1) * x.val, by rw [mulOpLinear_tmul_one_mul, x.mem_ker, mul_zero]⟩
   one_smul x := uext (one_mul x.val); smul_zero _ := uext (mul_zero _)
@@ -985,7 +1016,9 @@ private instance instModuleAUForm : Module A (UForm R A) where
     change ((a + b) ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * x.val = (a ⊗ₜ[R] 1) * x.val + (b ⊗ₜ[R] 1) * x.val
     rw [TensorProduct.add_tmul, add_mul])
   zero_smul x := uext (by change ((0 : A) ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * x.val = 0; simp)
+
 private lemma u_smulA (a : A) (x : UForm R A) : (a • x).val = (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * x.val := rfl
+
 private instance instModuleAOpUForm : Module Aᵐᵒᵖ (UForm R A) where
   smul b x := ⟨((1 : A) ⊗ₜ[R] b) * x.val, by
     rw [← op_unop b, mulOpLinear_one_tmul_op_mul, x.mem_ker, zero_mul]⟩
@@ -998,12 +1031,16 @@ private instance instModuleAOpUForm : Module Aᵐᵒᵖ (UForm R A) where
     change ((1 : A) ⊗ₜ[R] (b₁ + b₂)) * x.val = (1 ⊗ₜ[R] b₁) * x.val + (1 ⊗ₜ[R] b₂) * x.val
     rw [TensorProduct.tmul_add, add_mul])
   zero_smul x := uext (by change ((1 : A) ⊗ₜ[R] (0 : Aᵐᵒᵖ)) * x.val = 0; simp)
+
 private lemma u_smulOp (b : Aᵐᵒᵖ) (x : UForm R A) : (b • x).val = ((1 : A) ⊗ₜ[R] b) * x.val := rfl
+
 private instance instTowerLeftUForm : IsScalarTower R A (UForm R A) where
   smul_assoc r a x := uext (by
     simp [u_smulR, u_smulA, TensorProduct.smul_tmul, TensorProduct.tmul_smul])
+
 private instance instTowerRightUForm : IsScalarTower R Aᵐᵒᵖ (UForm R A) where
   smul_assoc r b x := uext (by simp [u_smulR, u_smulOp, TensorProduct.tmul_smul])
+
 private instance instSMulCommUForm : SMulCommClass A Aᵐᵒᵖ (UForm R A) where
   smul_comm a b x := uext (by
     simp [u_smulA, u_smulOp, ← mul_assoc, Algebra.TensorProduct.tmul_mul_tmul])
@@ -1075,14 +1112,17 @@ noncomputable def baseChangeEnvelopingAlgEquiv :
   (TauCeti.Algebra.TensorProduct.baseChangeTensorAlgEquiv R S A Aᵐᵒᵖ).trans
     (Algebra.TensorProduct.congr (AlgEquiv.refl : S ⊗[R] A ≃ₐ[S] S ⊗[R] A)
       (TauCeti.Algebra.TensorProduct.baseChangeOpAlgEquiv R S A))
+
 /-- Pure-tensor action of `baseChangeEnvelopingAlgEquiv`. -/
 @[simp, grind =] theorem baseChangeEnvelopingAlgEquiv_tmul (s : S) (a : A) (b : Aᵐᵒᵖ) :
     baseChangeEnvelopingAlgEquiv R S A (s ⊗ₜ[R] (a ⊗ₜ[R] b)) =
       (s ⊗ₜ[R] a) ⊗ₜ[S] op ((1 : S) ⊗ₜ[R] b.unop) := by simp [baseChangeEnvelopingAlgEquiv]
+
 /-- Canonical ring homomorphism `A ⊗[R] Aᵐᵒᵖ →+* (S ⊗[R] A) ⊗[S] (S ⊗[R] A)ᵐᵒᵖ`. -/
 noncomputable def baseChangeEnvelopingHom : A ⊗[R] Aᵐᵒᵖ →+* (S ⊗[R] A) ⊗[S] (S ⊗[R] A)ᵐᵒᵖ :=
   (baseChangeEnvelopingAlgEquiv R S A).toAlgHom.toRingHom.comp
     Algebra.TensorProduct.includeRight.toRingHom
+
 /-- Evaluation of `baseChangeEnvelopingHom` on `a ⊗ₜ b`. -/
 @[simp, grind =] theorem baseChangeEnvelopingHom_tmul (a : A) (b : Aᵐᵒᵖ) :
     baseChangeEnvelopingHom R S A (a ⊗ₜ[R] b) =
@@ -1130,6 +1170,7 @@ noncomputable def tensorEnvelopingAlgEquiv :
     (A ⊗[R] Aᵐᵒᵖ) ⊗[R] (B ⊗[R] Bᵐᵒᵖ) ≃ₐ[R] (A ⊗[R] B) ⊗[R] (A ⊗[R] B)ᵐᵒᵖ :=
   (Algebra.TensorProduct.tensorTensorTensorComm R R R R A Aᵐᵒᵖ B Bᵐᵒᵖ).trans
     (Algebra.TensorProduct.congr AlgEquiv.refl (Algebra.TensorProduct.opAlgEquiv R R A B))
+
 /-- Pure-tensor action of `tensorEnvelopingAlgEquiv R A B`. -/
 @[simp, grind =] theorem tensorEnvelopingAlgEquiv_tmul (a₁ : A) (a₂ : Aᵐᵒᵖ) (b₁ : B) (b₂ : Bᵐᵒᵖ) :
     tensorEnvelopingAlgEquiv R A B ((a₁ ⊗ₜ[R] a₂) ⊗ₜ[R] (b₁ ⊗ₜ[R] b₂)) =

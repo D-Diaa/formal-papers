@@ -32,41 +32,52 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma papp {f g : α → List Bool} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea id g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma petok {f : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ encodeUnaryToken (f x)) :=
   hf.comp computableInPolyTime_encodeUnaryToken
+
 private lemma pof_encode_eq {f : α → β} {g : α → List βΓ}
     (hg : ComputableInPolyTime ea (id : List βΓ → List βΓ) g)
     (heq : ∀ x, eb (f x) = g x) : ComputableInPolyTime ea eb f := by
@@ -142,6 +153,7 @@ def oneInThreeSATToThreeDM (Ψ : OneInThreeSATInstance) : ThreeDMHypergraph :=
       let x := e.symm t.1; let y := e.symm t.2.1; let z := e.symm t.2.2
       is3DMEdgePred Ψ x.1.val x.2.1.val x.2.2 y.1.val y.2.1.val y.2.2
         z.1.val z.2.1.val z.2.2 = true⟩
+
 lemma oneInThreeSATToThreeDM_def (Ψ : OneInThreeSATInstance) :
     oneInThreeSATToThreeDM Ψ =
       if _ : Ψ.numVars = 0 then ⟨1, {(⟨0, by omega⟩, ⟨0, by omega⟩, ⟨0, by omega⟩)}⟩
@@ -917,6 +929,7 @@ theorem computableInPolyTime_oneInThreeSATToThreeDM :
 /-- Composed parsimonious reduction from `#CircuitSAT` to covering `#3DM`. -/
 def circuitSATToThreeDM (C : CircuitSATInstance) : ThreeDMHypergraph :=
   oneInThreeSATToThreeDM (circuitSATToOneInThreeSAT C)
+
 lemma circuitSATToThreeDM_def (C : CircuitSATInstance) :
     circuitSATToThreeDM C = oneInThreeSATToThreeDM (circuitSATToOneInThreeSAT C) := rfl
 

@@ -98,33 +98,43 @@ def metricPairContract (A B : BilinForm K V) : K :=
 theorem metricPairContract_def (A B : BilinForm K V) :
     g.metricPairContract hnd A B =
       LinearMap.trace K V ((g.metricOp hnd A).comp (g.metricOp hnd B)) := rfl
+
 @[simp] theorem metricPairContract_zero_left (B : BilinForm K V) :
     g.metricPairContract hnd 0 B = 0 := by simp [metricPairContract_def]
+
 @[simp] theorem metricPairContract_zero_right (A : BilinForm K V) :
     g.metricPairContract hnd A 0 = 0 := by simp [metricPairContract_def]
+
 @[simp] theorem metricPairContract_add_left (A₁ A₂ B : BilinForm K V) :
     g.metricPairContract hnd (A₁ + A₂) B =
       g.metricPairContract hnd A₁ B + g.metricPairContract hnd A₂ B := by
   simp [metricPairContract_def, LinearMap.add_comp]
+
 @[simp] theorem metricPairContract_add_right (A B₁ B₂ : BilinForm K V) :
     g.metricPairContract hnd A (B₁ + B₂) =
       g.metricPairContract hnd A B₁ + g.metricPairContract hnd A B₂ := by
   simp [metricPairContract_def, LinearMap.comp_add]
+
 @[simp] theorem metricPairContract_smul_left (c : K) (A B : BilinForm K V) :
     g.metricPairContract hnd (c • A) B = c * g.metricPairContract hnd A B := by
   simp [metricPairContract_def, LinearMap.smul_comp]
+
 @[simp] theorem metricPairContract_smul_right (c : K) (A B : BilinForm K V) :
     g.metricPairContract hnd A (c • B) = c * g.metricPairContract hnd A B := by
   simp [metricPairContract_def, LinearMap.comp_smul]
+
 @[simp] theorem metricPairContract_neg_left (A B : BilinForm K V) :
     g.metricPairContract hnd (-A) B = -g.metricPairContract hnd A B := by
   simp [metricPairContract_def, LinearMap.neg_comp]
+
 @[simp] theorem metricPairContract_neg_right (A B : BilinForm K V) :
     g.metricPairContract hnd A (-B) = -g.metricPairContract hnd A B := by
   simp [metricPairContract_def, LinearMap.comp_neg]
+
 @[simp] theorem metricPairContract_sub_left (A₁ A₂ B : BilinForm K V) :
     g.metricPairContract hnd (A₁ - A₂) B =
       g.metricPairContract hnd A₁ B - g.metricPairContract hnd A₂ B := by simp [sub_eq_add_neg]
+
 @[simp] theorem metricPairContract_sub_right (A B₁ B₂ : BilinForm K V) :
     g.metricPairContract hnd A (B₁ - B₂) =
       g.metricPairContract hnd A B₁ - g.metricPairContract hnd A B₂ := by simp [sub_eq_add_neg]
@@ -138,9 +148,11 @@ theorem metricPairContract_comm (A B : BilinForm K V) :
 @[simp] theorem metricPairContract_self_left (B : BilinForm K V) :
     g.metricPairContract hnd g B = g.metricTrace hnd B := by
   simp [metricPairContract_def, metricTrace_def]
+
 @[simp] theorem metricPairContract_self_right (A : BilinForm K V) :
     g.metricPairContract hnd A g = g.metricTrace hnd A := by
   simp [metricPairContract_def, metricTrace_def]
+
 /-- Contracting the metric `g` with itself yields `Module.finrank K V`. -/
 theorem metricPairContract_self_metric :
     g.metricPairContract hnd g g = (Module.finrank K V : K) := by
@@ -240,13 +252,17 @@ theorem metricPairContract_neg_metric (hnd_neg : (-g).Nondegenerate) (A B : Bili
 /-- The **metric product** `(A ·_g B)(u, v) = A(B♯_g u, v)` of two bilinear forms `A` and `B`
 with respect to `g`, representing `A_{μα} g^{αβ} B_{βν}` when `g`, `A`, and `B` are symmetric. -/
 def metricMul (A B : BilinForm K V) : BilinForm K V := A.compLeft (g.metricOp hnd B)
+
 theorem metricMul_def (A B : BilinForm K V) :
     g.metricMul hnd A B = A.compLeft (g.metricOp hnd B) := rfl
+
 @[simp] theorem metricMul_apply (A B : BilinForm K V) (u v : V) :
     g.metricMul hnd A B u v = A (g.metricOp hnd B u) v := rfl
+
 @[simp] theorem metricOp_metricMul (A B : BilinForm K V) :
     g.metricOp hnd (g.metricMul hnd A B) = (g.metricOp hnd A).comp (g.metricOp hnd B) :=
   ((eq_metricOp_iff hnd (g.metricMul hnd A B) _).2 fun u v ↦ by simp).symm
+
 @[simp] theorem metricTrace_metricMul (A B : BilinForm K V) :
     g.metricTrace hnd (g.metricMul hnd A B) = g.metricPairContract hnd A B := by
   rw [metricTrace_def, metricOp_metricMul, metricPairContract_def]
@@ -261,18 +277,24 @@ theorem metricMul_self_isSymm {g : BilinForm K V} (hg : g.IsSymm) (hnd : g.Nonde
 a nondegenerate bilinear form `g`. -/
 def tracelessPart (T : BilinForm K V) : BilinForm K V :=
   T - ((g.metricTrace hnd T) / (Module.finrank K V : K)) • g
+
 theorem tracelessPart_def (T : BilinForm K V) :
     g.tracelessPart hnd T = T - ((g.metricTrace hnd T) / (Module.finrank K V : K)) • g := rfl
+
 @[simp] theorem tracelessPart_zero : g.tracelessPart hnd 0 = 0 := by simp [tracelessPart_def]
+
 @[simp] theorem tracelessPart_add (A B : BilinForm K V) :
     g.tracelessPart hnd (A + B) = g.tracelessPart hnd A + g.tracelessPart hnd B := by
   simp only [tracelessPart_def, metricTrace_add, add_div, add_smul]; abel
+
 @[simp] theorem tracelessPart_smul (c : K) (T : BilinForm K V) :
     g.tracelessPart hnd (c • T) = c • g.tracelessPart hnd T := by
   simp only [tracelessPart_def, metricTrace_smul, mul_div_assoc, smul_sub, smul_smul]
+
 @[simp] theorem tracelessPart_neg (T : BilinForm K V) :
     g.tracelessPart hnd (-T) = -g.tracelessPart hnd T := by
   simpa using g.tracelessPart_smul hnd (-1) T
+
 @[simp] theorem tracelessPart_sub (A B : BilinForm K V) :
     g.tracelessPart hnd (A - B) = g.tracelessPart hnd A - g.tracelessPart hnd B := by
   simp [sub_eq_add_neg]
@@ -854,12 +876,14 @@ private theorem trace_contractionOp_dualRankOne (B : BilinForm ℝ V) (u v : V) 
 /-- Linear contraction trace `tr(γ X) = tr(contractionOp γ X)` for a contravariant form `γ`. -/
 def contractionTrace (γ : (V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] ℝ) →L[ℝ] ℝ) (X : BilinForm ℝ V) : ℝ :=
   LinearMap.trace ℝ V (contractionOp γ X : V →ₗ[ℝ] V)
+
 theorem contractionTrace_def (γ : (V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] ℝ) →L[ℝ] ℝ) (X : BilinForm ℝ V) :
     contractionTrace γ X = LinearMap.trace ℝ V (contractionOp γ X : V →ₗ[ℝ] V) := rfl
 
 /-- Quadratic contraction trace `tr((γ X)²)` for a contravariant form `γ`. -/
 def contractionTraceSq (γ : (V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] ℝ) →L[ℝ] ℝ) (X : BilinForm ℝ V) : ℝ :=
   LinearMap.trace ℝ V ((contractionOp γ X).comp (contractionOp γ X) : V →ₗ[ℝ] V)
+
 theorem contractionTraceSq_def (γ : (V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] ℝ) →L[ℝ] ℝ) (X : BilinForm ℝ V) :
     contractionTraceSq γ X =
       LinearMap.trace ℝ V ((contractionOp γ X).comp (contractionOp γ X) : V →ₗ[ℝ] V) := rfl
@@ -1038,6 +1062,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 def ttbarDensity (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) (x : M) : ℝ :=
   (1 / 2 : ℝ) * ((g x).toBilinForm.metricTrace (g.nondegenerate x) (T x) ^ 2 -
     (g x).toBilinForm.metricPairContract (g.nondegenerate x) (T x) (T x))
+
 theorem ttbarDensity_def (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) (x : M) :
     g.ttbarDensity T x =
       (1 / 2 : ℝ) * ((g x).toBilinForm.metricTrace (g.nondegenerate x) (T x) ^ 2 -
@@ -1058,11 +1083,13 @@ variable [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 /-- The **integrated `T\bar{T}` functional** `∫_M ttbarDensity g T ∂g.volume`. -/
 def integratedTTbarOp (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) : ℝ :=
   ∫ x, g.ttbarDensity T x ∂g.volume
+
 theorem integratedTTbarOp_def (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) :
     g.integratedTTbarOp T = ∫ x, g.ttbarDensity T x ∂g.volume := rfl
 
 /-- A **deformed action functional** `S(λ) = ∫_M L(λ, x) ∂g.volume` over `g.volume`. -/
 def deformedAction (L : ℝ → M → ℝ) (lam : ℝ) : ℝ := ∫ x, L lam x ∂g.volume
+
 theorem deformedAction_def (L : ℝ → M → ℝ) (lam : ℝ) :
     g.deformedAction L lam = ∫ x, L lam x ∂g.volume := rfl
 

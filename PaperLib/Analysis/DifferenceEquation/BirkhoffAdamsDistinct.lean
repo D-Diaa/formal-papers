@@ -170,13 +170,17 @@ section SharedHelpers
 
 private lemma nat_cast_pos {n : ℕ} (hn : 1 ≤ n) : (0 : ℝ) < (n : ℝ) := by
   exact_mod_cast Nat.succ_le_iff.mp hn
+
 private lemma nat_cast_ne_zero_C {n : ℕ} (hn : 1 ≤ n) : (n : ℂ) ≠ 0 := by
   exact_mod_cast (Nat.pos_of_ne_zero (by omega)).ne'
+
 private lemma cpow_nat_ne_zero_C {n : ℕ} (hn : 1 ≤ n) (α : ℂ) : (n : ℂ) ^ α ≠ 0 := by
   rw [Complex.cpow_def_of_ne_zero (nat_cast_ne_zero_C hn)]; exact Complex.exp_ne_zero _
+
 private lemma norm_cpow_nat_eq_rpow {n : ℕ} (hn : 1 ≤ n) (α : ℂ) :
     ‖(n : ℂ) ^ α‖ = (n : ℝ) ^ α.re := by
   simpa only [Complex.ofReal_natCast] using Complex.norm_natCast_cpow_of_pos (by omega : 0 < n) α
+
 private lemma cpow_nat_succ_eq_mul {n : ℕ} (hn : 1 ≤ n) (α : ℂ) :
     ((n + 1 : ℕ) : ℂ) ^ α = (n : ℂ) ^ α * (1 + (n : ℂ)⁻¹) ^ α := by
   have hnC : (n : ℂ) ≠ 0 := nat_cast_ne_zero_C hn
@@ -184,6 +188,7 @@ private lemma cpow_nat_succ_eq_mul {n : ℕ} (hn : 1 ≤ n) (α : ℂ) :
     push_cast; field_simp [hnC]
   rw [hmul, Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg (Nat.cast_nonneg n) (by positivity)]
   simp only [Complex.ofReal_natCast, Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_inv]
+
 private lemma tendsto_of_hasAllOrders_invNat {f c : ℕ → ℂ}
     (hf : HasAllOrdersPoincareExpansion atTop invNatScale f c) : Tendsto f atTop (𝓝 (c 0)) := by
   have h1 := hf 1; rw [hasPoincareExpansion_iff] at h1
@@ -197,6 +202,7 @@ private lemma tendsto_of_hasAllOrders_invNat {f c : ℕ → ℂ}
     simp only [invNatScale_apply, pow_one, Complex.ofReal_inv, Complex.ofReal_natCast]
   simpa only [add_sub_cancel, add_zero] using
     (tendsto_const_nhds (x := c 0)).add (h1.trans_tendsto hinv)
+
 private lemma tendsto_of_hasAllOrders_invSqrtNat {f c : ℕ → ℂ}
     (hf : HasAllOrdersPoincareExpansion atTop invSqrtNatScale f c) :
     Tendsto f atTop (𝓝 (c 0)) := by
@@ -210,6 +216,7 @@ private lemma tendsto_of_hasAllOrders_invSqrtNat {f c : ℕ → ℂ}
     simpa only [invSqrtNatScale_apply, pow_one] using ht
   simpa only [add_sub_cancel, add_zero] using
     (tendsto_const_nhds (x := c 0)).add (h1.trans_tendsto hinv)
+
 private lemma cross_weight_tendsto {w y₁ y₂ s₁ s₂ : ℕ → ℂ} {L r₂ : ℂ}
     (hL : L ≠ 0) (hr₂ : r₂ ≠ 0)
     (hcas : Tendsto (fun k : ℕ ↦ w k * casoratian y₁ y₂ (k + 1) / (y₁ (k + 1) * y₂ (k + 1)))
@@ -918,9 +925,11 @@ section SubexponentialRegime
 
 private noncomputable def baSubScale (b : ℕ → ℂ) (r γ : ℂ) (n : ℕ) : ℂ :=
   r ^ n * Complex.exp (γ * (Real.sqrt (n : ℝ) : ℂ)) * (n : ℂ) ^ baSubExp b
+
 private lemma baSubScale_ne_zero {b : ℕ → ℂ} {r γ : ℂ} (hr : r ≠ 0) {n : ℕ} (hn : 1 ≤ n) :
     baSubScale b r γ n ≠ 0 :=
   mul_ne_zero (mul_ne_zero (pow_ne_zero n hr) (Complex.exp_ne_zero _)) (cpow_nat_ne_zero_C hn _)
+
 private lemma baSubAnsatz_div_scale (a b : ℕ → ℂ) {r : ℂ} (hr : r ≠ 0) (γ : ℂ) {n : ℕ}
     (hn : 1 ≤ n) :
     baSubAnsatz a b r γ n / baSubScale b r γ n = borelRittSqrtNat (baSubCoeff a b r γ) n := by
@@ -928,6 +937,7 @@ private lemma baSubAnsatz_div_scale (a b : ℕ → ℂ) {r : ℂ} (hr : r ≠ 0)
   have hexp : Complex.exp (γ * (Real.sqrt (n : ℝ) : ℂ)) ≠ 0 := Complex.exp_ne_zero _
   have hna : (n : ℂ) ^ baSubExp b ≠ 0 := cpow_nat_ne_zero_C hn _
   dsimp only [baSubScale]; rw [baSubAnsatz_apply]; field_simp [hrn, hexp, hna]
+
 private lemma baSubScale_div_neg_pos {b : ℕ → ℂ} {r γ : ℂ} (hr : r ≠ 0) {m : ℕ} (hm : 1 ≤ m) :
     baSubScale b r (-γ) m / baSubScale b r γ m =
       Complex.exp (-2 * γ * (Real.sqrt (m : ℝ) : ℂ)) := by
@@ -942,6 +952,7 @@ private lemma baSubScale_div_neg_pos {b : ℕ → ℂ} {r γ : ℂ} (hr : r ≠ 
       = Complex.exp (-γ * (Real.sqrt (m : ℝ) : ℂ)) /
           Complex.exp (γ * (Real.sqrt (m : ℝ) : ℂ)) := by field_simp [hrm, hma]
     _ = Complex.exp (-2 * γ * (Real.sqrt (m : ℝ) : ℂ)) := hexp
+
 private lemma norm_subexp_scale_ratio_prod (b : ℕ → ℂ) {r γ : ℂ} (hr : r ≠ 0) {i j : ℕ}
     (hi : 1 ≤ i) (hj : 1 ≤ j) :
     ‖(baSubScale b r (-γ) i / baSubScale b r γ i) *
@@ -953,6 +964,7 @@ private lemma norm_subexp_scale_ratio_prod (b : ℕ → ℂ) {r γ : ℂ} (hr : 
   rw [norm_mul, show ‖baSubScale b r γ j / baSubScale b r (-γ) j‖ =
     (‖baSubScale b r (-γ) j / baSubScale b r γ j‖)⁻¹ by rw [← norm_inv, inv_div],
     hs i hi, hs j hj, ← Real.exp_neg, ← Real.exp_add]; ring_nf
+
 private lemma subexp_scale_step_tendsto (b : ℕ → ℂ) (r γ : ℂ) (hr : r ≠ 0) :
     Tendsto (fun n : ℕ ↦ baSubScale b r γ (n + 1) / baSubScale b r γ n) atTop (𝓝 r) := by
   have hsqrt_diff : Tendsto (fun n : ℕ ↦

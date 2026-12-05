@@ -464,18 +464,24 @@ end FiducialBvMConditions
 section NonVacuityWitness
 
 private abbrev E1 := EuclideanSpace ℝ (Fin 1)
+
 private lemma posDef_smul_one1D {c : ℝ} (hc : 0 < c) :
     (c • (1 : Matrix (Fin 1) (Fin 1) ℝ)).PosDef := Matrix.PosDef.one.smul hc
+
 private lemma det_smul_one1D (c : ℝ) : (c • (1 : Matrix (Fin 1) (Fin 1) ℝ)).det = c := by
   rw [Matrix.det_smul, Fintype.card_fin, pow_one, Matrix.det_one, mul_one]
+
 private lemma inv_smul_one1D {c : ℝ} (hc : c ≠ 0) :
     (c • (1 : Matrix (Fin 1) (Fin 1) ℝ))⁻¹ = c⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
   apply Matrix.inv_eq_right_inv
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hc, one_smul, Matrix.one_mul]
+
 private lemma norm_sq_e1 (x : E1) : ‖x‖ ^ 2 = (x 0) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_one, Real.norm_eq_abs, sq_abs]
+
 private lemma one_toEuclideanLin_e1 (u : E1) :
     (1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin u = u := by ext i; simp
+
 private lemma smul_one_toEuclideanLin_e1 (c : ℝ) (u : E1) :
     (c • (1 : Matrix (Fin 1) (Fin 1) ℝ)).toEuclideanLin u = c • u := by
   rw [map_smul, LinearMap.smul_apply, one_toEuclideanLin_e1]

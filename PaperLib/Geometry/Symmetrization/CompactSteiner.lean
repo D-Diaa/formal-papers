@@ -789,36 +789,44 @@ section Circumradius
 variable {E : Type*} [SeminormedAddCommGroup E]
 /-- Circumradius `R(A) = sSup (norm '' A)` of a set `A ⊆ E` about the origin. -/
 noncomputable def circumradius (A : Set E) : ℝ := sSup (norm '' A)
+
 /-- Definitional unfolding of `Set.circumradius`. -/
 theorem circumradius_def (A : Set E) : circumradius A = sSup (norm '' A) := rfl
+
 @[simp, grind =]
 theorem circumradius_empty : circumradius (∅ : Set E) = 0 := by simp [circumradius_def]
+
 /-- The circumradius of any subset `A ⊆ E` is nonnegative. -/
 theorem circumradius_nonneg (A : Set E) : 0 ≤ circumradius A := by
   rcases A.eq_empty_or_nonempty with rfl | ⟨x₀, hx₀⟩; · simp
   by_cases hbdd : BddAbove (norm '' A)
   · exact (norm_nonneg x₀).trans (le_csSup hbdd ⟨x₀, hx₀, rfl⟩)
   · simp [circumradius_def, Real.sSup_of_not_bddAbove hbdd]
+
 /-- Every element of a bounded set `A ⊆ E` has norm at most `A.circumradius`. -/
 theorem norm_le_circumradius {A : Set E} (hA : Bornology.IsBounded A) {x : E} (hx : x ∈ A) :
     ‖x‖ ≤ circumradius A := by
   obtain ⟨R, hR⟩ := hA.subset_closedBall (0 : E)
   exact le_csSup ⟨R, by rintro _ ⟨y, hy, rfl⟩; exact mem_closedBall_zero_iff.mp (hR hy)⟩
     ⟨x, hx, rfl⟩
+
 /-- Every bounded set `A ⊆ E` is contained in `Metric.closedBall 0 (circumradius A)`. -/
 theorem subset_closedBall_circumradius {A : Set E} (hA : Bornology.IsBounded A) :
     A ⊆ Metric.closedBall (0 : E) (circumradius A) :=
   fun _ hx ↦ mem_closedBall_zero_iff.mpr (norm_le_circumradius hA hx)
+
 /-- Characterization `circumradius A ≤ R ↔ ∀ x ∈ A, ‖x‖ ≤ R` for nonempty bounded sets. -/
 theorem circumradius_le_iff {A : Set E} (hA_ne : A.Nonempty) (hA_bdd : Bornology.IsBounded A)
     {R : ℝ} : circumradius A ≤ R ↔ ∀ x ∈ A, ‖x‖ ≤ R :=
   ⟨fun hR _ hx ↦ (norm_le_circumradius hA_bdd hx).trans hR,
     fun hR ↦ csSup_le (hA_ne.image norm) fun _ ⟨x, hx, h⟩ ↦ h ▸ hR x hx⟩
+
 /-- Monotonicity of `Set.circumradius` under inclusion into a bounded set. -/
 theorem circumradius_mono {A B : Set E} (hAB : A ⊆ B) (hB : Bornology.IsBounded B) :
     circumradius A ≤ circumradius B := by
   rcases A.eq_empty_or_nonempty with rfl | hA_ne; · simpa using circumradius_nonneg B
   exact (circumradius_le_iff hA_ne (hB.subset hAB)).mpr fun _ hx ↦ norm_le_circumradius hB (hAB hx)
+
 @[simp, grind =]
 theorem circumradius_closedBall {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [Nontrivial F]
     {r : ℝ} (hr : 0 ≤ r) : circumradius (Metric.closedBall (0 : F) r) = r := by

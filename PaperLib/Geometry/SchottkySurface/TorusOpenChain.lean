@@ -33,18 +33,27 @@ open FreeGroup.SignedGen (bar bar_bar bar_fst bar_snd bar_mk bar_ne_self)
 
 /-- Number of $a^{\pm 1}$ letters strictly preceding index `i` in `w`. -/
 @[expose] def idRankA (w : List (Fin 2 × Bool)) (i : ℕ) : ℕ := (w.take i).countP (fun x ↦ x.1 == 0)
+
 /-- Number of $b^{\pm 1}$ letters strictly preceding index `i` in `w`. -/
 @[expose] def idRankB (w : List (Fin 2 × Bool)) (i : ℕ) : ℕ := (w.take i).countP (fun x ↦ x.1 == 1)
+
 lemma idRankA_def (w : List (Fin 2 × Bool)) (i : ℕ) :
     idRankA w i = (w.take i).countP (fun x ↦ x.1 == 0) := rfl
+
 lemma idRankB_def (w : List (Fin 2 × Bool)) (i : ℕ) :
     idRankB w i = (w.take i).countP (fun x ↦ x.1 == 1) := rfl
+
 @[simp, grind =] lemma idRankA_zero (w : List (Fin 2 × Bool)) : idRankA w 0 = 0 := rfl
+
 @[simp, grind =] lemma idRankB_zero (w : List (Fin 2 × Bool)) : idRankB w 0 = 0 := rfl
+
 @[simp, grind =] lemma idRankA_nil (i : ℕ) : idRankA [] i = 0 := by simp [idRankA]
+
 @[simp, grind =] lemma idRankB_nil (i : ℕ) : idRankB [] i = 0 := by simp [idRankB]
+
 @[simp] lemma idRankA_length (w : List (Fin 2 × Bool)) : idRankA w w.length = letterCountA w := by
   rw [idRankA_def, List.take_length, letterCountA_def]
+
 @[simp] lemma idRankB_length (w : List (Fin 2 × Bool)) : idRankB w w.length = letterCountB w := by
   rw [idRankB_def, List.take_length, letterCountB_def]
 
@@ -74,6 +83,7 @@ lemma idRankA_lt_letterCountA {w : List (Fin 2 × Bool)} {i : ℕ} (hi : i < w.l
   rw [idRankA_def, letterCountA_def]
   simpa [List.take_of_length_le le_rfl] using
     take_countP_lt_of_lt (fun x : Fin 2 × Bool ↦ x.1 == 0) hi hi (by simp [h0])
+
 /-- The $b$-occurrence rank of a $b^{\pm 1}$ letter in `w` is strictly less than
 `letterCountB w`. -/
 lemma idRankB_lt_letterCountB {w : List (Fin 2 × Bool)} {i : ℕ} (hi : i < w.length)
@@ -81,11 +91,13 @@ lemma idRankB_lt_letterCountB {w : List (Fin 2 × Bool)} {i : ℕ} (hi : i < w.l
   rw [idRankB_def, letterCountB_def]
   simpa [List.take_of_length_le le_rfl] using
     take_countP_lt_of_lt (fun x : Fin 2 × Bool ↦ x.1 == 1) hi hi (by simp [h1])
+
 /-- `idRankA w` is injective on indices of $a^{\pm 1}$ letters of `w`. -/
 lemma idRankA_injOn {w : List (Fin 2 × Bool)} {i j : ℕ} (hi : i < w.length)
     (hj : j < w.length) (h0i : w[i].1 = 0) (h0j : w[j].1 = 0)
     (heq : idRankA w i = idRankA w j) : i = j :=
   take_countP_injOn _ hi hj (by simp [h0i]) (by simp [h0j]) heq
+
 /-- `idRankB w` is injective on indices of $b^{\pm 1}$ letters of `w`. -/
 lemma idRankB_injOn {w : List (Fin 2 × Bool)} {i j : ℕ} (hi : i < w.length)
     (hj : j < w.length) (h1i : w[i].1 = 1) (h1j : w[j].1 = 1)
@@ -97,26 +109,33 @@ in `torusOrder` (`a < b̄ < ā < b`), reversing rank on opposite glued sides. -/
 private def torusBoundaryPos (ka kb : ℕ) (rA rB : ℕ → ℕ) (side : Fin 2 × Bool) (idx : ℕ) : ℕ :=
   if side.1 = 0 then if side.2 then rA idx else ka + kb + (ka - 1 - rA idx)
   else if side.2 then 2 * ka + kb + (kb - 1 - rB idx) else ka + rB idx
+
 /-- Strict alternation of two chords `{a, b}` and `{c, d}` on `ℕ`. -/
 private def natChordCross (a b c d : ℕ) : Prop :=
   (min a b < min c d ∧ min c d < max a b ∧ max a b < max c d) ∨
     (min c d < min a b ∧ min a b < max c d ∧ max c d < max a b)
+
 private instance (a b c d : ℕ) : Decidable (natChordCross a b c d) :=
   inferInstanceAs (Decidable ((_ ∧ _ ∧ _) ∨ (_ ∧ _ ∧ _)))
+
 private lemma natChordCross_symm (a b c d : ℕ) :
     natChordCross c d a b ↔ natChordCross a b c d := by simp only [natChordCross]; omega
+
 private lemma natChordCross_swap_both (a b c d : ℕ) :
     natChordCross b a d c ↔ natChordCross a b c d := by simp only [natChordCross]; omega
+
 /-- Whether `p` lies in the `side`-interval of `[0, 2 * ka + 2 * kb)`. -/
 private def inSideRange (ka kb : ℕ) (side : Fin 2 × Bool) (p : ℕ) : Prop :=
   if side.1 = 0 then if side.2 then p < ka else ka + kb ≤ p ∧ p < 2 * ka + kb
   else if side.2 then 2 * ka + kb ≤ p ∧ p < 2 * ka + 2 * kb else ka ≤ p ∧ p < ka + kb
+
 private lemma torusBoundaryPos_inSideRange {ka kb : ℕ} {rA rB : ℕ → ℕ} {side : Fin 2 × Bool}
     {idx : ℕ} (h : if side.1 = 0 then rA idx < ka else rB idx < kb) :
     inSideRange ka kb side (torusBoundaryPos ka kb rA rB side idx) := by
   by_cases h0 : side.1 = 0 <;> cases hb : side.2 <;>
     simp only [inSideRange, torusBoundaryPos, h0, hb, ↓reduceIte, Bool.false_eq_true] at h ⊢ <;>
     omega
+
 private lemma torusBoundaryPos_bar_lt_iff {ka kb : ℕ} {rA rB : ℕ → ℕ} {side : Fin 2 × Bool}
     {i₁ i₂ : ℕ}
     (hne : (if side.1 = 0 then rA i₁ else rB i₁) ≠ (if side.1 = 0 then rA i₂ else rB i₂))
@@ -127,6 +146,7 @@ private lemma torusBoundaryPos_bar_lt_iff {ka kb : ℕ} {rA rB : ℕ → ℕ} {s
   by_cases h0 : side.1 = 0 <;> cases hb : side.2 <;>
     simp only [torusBoundaryPos, bar_fst, bar_snd, h0, hb, ↓reduceIte,
       Bool.false_eq_true, Bool.not_true, Bool.not_false] at hne h₁ h₂ ⊢ <;> omega
+
 private lemma torusBoundaryPos_ne_of_rank_ne {ka kb : ℕ} {rA rB : ℕ → ℕ} {side : Fin 2 × Bool}
     {i₁ i₂ : ℕ}
     (hne : (if side.1 = 0 then rA i₁ else rB i₁) ≠ (if side.1 = 0 then rA i₂ else rB i₂))
@@ -135,6 +155,7 @@ private lemma torusBoundaryPos_ne_of_rank_ne {ka kb : ℕ} {rA rB : ℕ → ℕ}
     torusBoundaryPos ka kb rA rB side i₁ ≠ torusBoundaryPos ka kb rA rB side i₂ := by
   by_cases h0 : side.1 = 0 <;> cases hb : side.2 <;>
     simp only [torusBoundaryPos, h0, hb, ↓reduceIte, Bool.false_eq_true] at hne h₁ h₂ ⊢ <;> omega
+
 private lemma birmanSeriesLt_of_zero_ne' (base : Fin 2 × Bool)
     {u v : InfiniteReducedWord (Fin 2)} (h0 : u 0 ≠ v 0) :
     birmanSeriesLt torusOrder base u v ↔
@@ -177,6 +198,7 @@ private lemma cross_of_four_distinct {ka kb : ℕ} {α₁ β₁ α₂ β₂ : Fi
     | (simp only [inSideRange, Fin.zero_eta, Fin.mk_one, h10, ↓reduceIte, Bool.false_eq_true,
         natChordCross] at ha₁ hb₁ ha₂ hb₂ ⊢
        first | exact absurd hlink (by decide) | omega)
+
 private lemma no_cross_same_exit {ka kb : ℕ} {e α₁ α₂ : Fin 2 × Bool}
     {in₁ out₁ in₂ out₂ : ℕ} (hα₁ : α₁ ≠ e) (hα₂ : α₂ ≠ e) (hα₁₂ : α₁ ≠ α₂)
     (hin₁ : inSideRange ka kb α₁ in₁) (hin₂ : inSideRange ka kb α₂ in₂)
@@ -191,6 +213,7 @@ private lemma no_cross_same_exit {ka kb : ℕ} {e α₁ α₂ : Fin 2 × Bool}
     | (simp only [inSideRange, Fin.zero_eta, Fin.mk_one, h10, ↓reduceIte, Bool.false_eq_true,
         natChordCross] at hin₁ hin₂ hout₁ hout₂ hnc ⊢
        first | (rw [iff_true_right (by decide)]; omega) | (rw [iff_false_right (by decide)]; omega))
+
 private lemma no_cross_interior {ka kb : ℕ} {α β : Fin 2 × Bool} {in₁ out₁ in₂ out₂ : ℕ}
     (hαβ : α ≠ β) (hin₁ : inSideRange ka kb α in₁) (hin₂ : inSideRange ka kb α in₂)
     (hout₁ : inSideRange ka kb β out₁) (hout₂ : inSideRange ka kb β out₂)
@@ -204,10 +227,13 @@ private lemma no_cross_interior {ka kb : ℕ} {α β : Fin 2 × Bool} {in₁ out
     simp only [inSideRange, Fin.zero_eta, Fin.mk_one, h10, ↓reduceIte, Bool.false_eq_true,
       natChordCross] at hin₁ hin₂ hout₁ hout₂ hnc ⊢
     omega
+
 private def inPos (ka kb : ℕ) (rA rB : ℕ → ℕ) (w : List (Fin 2 × Bool)) (i : Fin w.length) : ℕ :=
   torusBoundaryPos ka kb rA rB (bar w[(finPrev i).val]) (finPrev i).val
+
 private def outPos (ka kb : ℕ) (rA rB : ℕ → ℕ) (w : List (Fin 2 × Bool)) (i : Fin w.length) : ℕ :=
   torusBoundaryPos ka kb rA rB w[i.val] i.val
+
 private def isCrossingPair (ka kb : ℕ) (rA rB : ℕ → ℕ) (w : List (Fin 2 × Bool))
     (p : DistinctPair w.length) : Prop :=
   Sym2.lift ⟨fun i j ↦ natChordCross (inPos ka kb rA rB w i) (outPos ka kb rA rB w i)
@@ -225,28 +251,39 @@ section OrientedTelescoping
 private lemma liftWord_eq_shiftInt (w : List (Fin 2 × Bool)) (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) (i : Fin w.length) :
     liftWord w hne hcr i = shiftInt (i.val : ℤ) (periodicBiWord w hne hcr) := rfl
+
 private def liftOf (w : List (Fin 2 × Bool)) (hne : w ≠ []) (hcr : IsCyclicallyReduced w)
     (s : Fin w.length × Bool) : BiInfiniteReducedWord (Fin 2) :=
   if s.2 then liftWord w hne hcr s.1 else revBi (liftWord w hne hcr s.1)
+
 private def nextOf {L : ℕ} (s : Fin L × Bool) : Fin L × Bool :=
   if s.2 then (finNext s.1, true) else (finPrev s.1, false)
+
 private def prevOf {L : ℕ} (s : Fin L × Bool) : Fin L × Bool :=
   if s.2 then (finPrev s.1, true) else (finNext s.1, false)
+
 private def revStep {L : ℕ} (s : Fin L × Bool) : Fin L × Bool := (s.1, !s.2)
+
 private def idxOf {L : ℕ} (s : Fin L × Bool) : Fin L := if s.2 then s.1 else finPrev s.1
+
 private def inEnd (ka kb : ℕ) (rA rB : ℕ → ℕ) (w : List (Fin 2 × Bool))
     (s : Fin w.length × Bool) : ℕ :=
   if s.2 then inPos ka kb rA rB w s.1 else outPos ka kb rA rB w s.1
+
 private def outEnd (ka kb : ℕ) (rA rB : ℕ → ℕ) (w : List (Fin 2 × Bool))
     (s : Fin w.length × Bool) : ℕ :=
   if s.2 then outPos ka kb rA rB w s.1 else inPos ka kb rA rB w s.1
+
 private lemma nextOf_prevOf {L : ℕ} (s : Fin L × Bool) : nextOf (prevOf s) = s := by
   rcases s with ⟨i, _ | _⟩ <;> simp [nextOf, prevOf]
+
 private lemma prevOf_nextOf {L : ℕ} (s : Fin L × Bool) : prevOf (nextOf s) = s := by
   rcases s with ⟨i, _ | _⟩ <;> simp [nextOf, prevOf]
+
 private lemma liftOf_revStep (w : List (Fin 2 × Bool)) (hne : w ≠ []) (hcr : IsCyclicallyReduced w)
     (s : Fin w.length × Bool) : liftOf w hne hcr (revStep s) = revBi (liftOf w hne hcr s) := by
   rcases s with ⟨i, _ | _⟩ <;> simp [liftOf, revStep]
+
 private lemma nextOf_iterate_revStep {L : ℕ} (t : ℕ) (s : Fin L × Bool) :
     nextOf^[t] (revStep s) = revStep (prevOf^[t] s) := by
   induction t generalizing s with
@@ -255,12 +292,14 @@ private lemma nextOf_iterate_revStep {L : ℕ} (t : ℕ) (s : Fin L × Bool) :
     have h1 : nextOf (revStep s) = revStep (prevOf s) := by
       rcases s with ⟨i, _ | _⟩ <;> simp [nextOf, prevOf, revStep]
     rw [Function.iterate_succ_apply, h1, ih, Function.iterate_succ_apply]
+
 private lemma shift_liftOf (w : List (Fin 2 × Bool)) (hne : w ≠ []) (hcr : IsCyclicallyReduced w)
     (s : Fin w.length × Bool) : shift (liftOf w hne hcr s) = liftOf w hne hcr (nextOf s) := by
   rcases s with ⟨i, _ | _⟩
   · simp only [liftOf, nextOf, Bool.false_eq_true, ↓reduceIte, shift_def, shiftInt_revBi,
       shiftInt_neg_one_liftWord]
   · simp only [liftOf, nextOf, ↓reduceIte, shift_liftWord]
+
 private lemma shiftInt_nat_liftOf (w : List (Fin 2 × Bool)) (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) (t : ℕ) (s : Fin w.length × Bool) :
     shiftInt (t : ℤ) (liftOf w hne hcr s) = liftOf w hne hcr (nextOf^[t] s) := by
@@ -269,6 +308,7 @@ private lemma shiftInt_nat_liftOf (w : List (Fin 2 × Bool)) (hne : w ≠ [])
   | succ k ih =>
     rw [Function.iterate_succ_apply', ← shift_liftOf, ← ih, shift_def, shiftInt_add]
     exact congrArg (fun z ↦ shiftInt z _) (by omega)
+
 private lemma shiftInt_length_liftOf (w : List (Fin 2 × Bool)) (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) (s : Fin w.length × Bool) :
     shiftInt (w.length : ℤ) (liftOf w hne hcr s) = liftOf w hne hcr s := by
@@ -294,6 +334,7 @@ private lemma posRay_liftOf_zero (w : List (Fin 2 × Bool)) (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) (s : Fin w.length × Bool) :
     posRay (liftOf w hne hcr s) 0 = if s.2 then w[(idxOf s).val] else bar w[(idxOf s).val] := by
   rcases s with ⟨i, _ | _⟩ <;> simp [liftOf, idxOf, liftWord_neg_one, liftWord_zero]
+
 private lemma negRay_liftOf_zero (w : List (Fin 2 × Bool)) (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) (s : Fin w.length × Bool) :
     negRay (liftOf w hne hcr s) 0 = bar (posRay (liftOf w hne hcr (prevOf s)) 0) := by
@@ -301,28 +342,34 @@ private lemma negRay_liftOf_zero (w : List (Fin 2 × Bool)) (hne : w ≠ [])
     (shift_liftOf w hne hcr (prevOf s))
   rw [nextOf_prevOf, shift_apply, show (-1 : ℤ) + 1 = 0 by omega] at h
   simpa [negRay_apply, posRay_apply] using congrArg bar h.symm
+
 private lemma outEnd_eq (ka kb : ℕ) (rA rB : ℕ → ℕ) (w : List (Fin 2 × Bool)) (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) (s : Fin w.length × Bool) :
     outEnd ka kb rA rB w s =
       torusBoundaryPos ka kb rA rB (posRay (liftOf w hne hcr s) 0) (idxOf s).val := by
   rw [posRay_liftOf_zero]; rcases s with ⟨i, _ | _⟩ <;> rfl
+
 private lemma getElem_finNext_ne_bar {w : List (Fin 2 × Bool)} (hcr : IsCyclicallyReduced w)
     (k : Fin w.length) : w[(finNext k).val] ≠ bar w[k.val] :=
   (isCyclicallyReduced_iff_forall_fin w).mp hcr k
+
 private lemma getElem_fin_congr {α : Type*} (w : List α) {i j : Fin w.length} (h : i = j) :
     w[i.val] = w[j.val] := by subst h; rfl
+
 private lemma inEnd_nextOf_eq (ka kb : ℕ) (rA rB : ℕ → ℕ) (w : List (Fin 2 × Bool))
     (hne : w ≠ []) (hcr : IsCyclicallyReduced w) (s : Fin w.length × Bool) :
     inEnd ka kb rA rB w (nextOf s) =
       torusBoundaryPos ka kb rA rB (bar (posRay (liftOf w hne hcr s) 0)) (idxOf s).val := by
   rw [posRay_liftOf_zero]
   rcases s with ⟨i, _ | _⟩ <;> simp [inEnd, nextOf, outPos, inPos, idxOf, bar_bar]
+
 private lemma inEnd_eq_outEnd_prev (ka kb : ℕ) (rA rB : ℕ → ℕ) (w : List (Fin 2 × Bool))
     (hne : w ≠ []) (hcr : IsCyclicallyReduced w) (s : Fin w.length × Bool) :
     inEnd ka kb rA rB w s =
       torusBoundaryPos ka kb rA rB (negRay (liftOf w hne hcr s) 0) (idxOf (prevOf s)).val := by
   have h := inEnd_nextOf_eq ka kb rA rB w hne hcr (prevOf s)
   rwa [nextOf_prevOf, ← negRay_liftOf_zero] at h
+
 private lemma isCrossingPair_of_endCross {ka kb : ℕ} {rA rB : ℕ → ℕ} {w : List (Fin 2 × Bool)}
     {s₁ s₂ : Fin w.length × Bool} (h : s₁.1 ≠ s₂.1)
     (hc : natChordCross (inEnd ka kb rA rB w s₁) (outEnd ka kb rA rB w s₁)
@@ -332,6 +379,7 @@ private lemma isCrossingPair_of_endCross {ka kb : ℕ} {rA rB : ℕ → ℕ} {w 
     (inPos ka kb rA rB w s₂.1) (outPos ka kb rA rB w s₂.1)
   rcases s₁ with ⟨i, _ | _⟩ <;> rcases s₂ with ⟨j, _ | _⟩ <;>
     (simp only [inEnd, outEnd, Bool.false_eq_true, ↓reduceIte, natChordCross] at hc ⊢; omega)
+
 private lemma liftOf_ne {w : List (Fin 2 × Bool)} (hne : w ≠ []) (hcr : IsCyclicallyReduced w)
     (hprim : ¬ Group.IsProperPower (mk w)) {s₁ s₂ : Fin w.length × Bool} (h : s₁.1 ≠ s₂.1) :
     liftOf w hne hcr s₁ ≠ liftOf w hne hcr s₂ := by
@@ -355,6 +403,7 @@ private lemma liftOf_ne {w : List (Fin 2 × Bool)} (hne : w ≠ []) (hcr : IsCyc
   · exact opp
   · exact Ne.symm opp
   · exact same h
+
 private lemma exists_posRay_step_ne {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) (hprim : ¬ Group.IsProperPower (mk w))
     {s₁ s₂ : Fin w.length × Bool} (h : s₁.1 ≠ s₂.1) :
@@ -385,6 +434,7 @@ private lemma exists_posRay_step_ne {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     conv_lhs => rw [hdecomp]
     rw [hper s r _, ← shiftInt_nat_liftOf]; simp
   rw [heval s₁, heval s₂, hall r hr_lt]
+
 private lemma nextOf_step_equiv {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) {s₁ s₂ : Fin w.length × Bool} (h : s₁.1 ≠ s₂.1)
     (heq : posRay (liftOf w hne hcr s₁) 0 = posRay (liftOf w hne hcr s₂) 0) :
@@ -404,6 +454,7 @@ private lemma nextOf_step_equiv {w : List (Fin 2 × Bool)} (hne : w ≠ [])
       getElem_finNext_ne_bar hcr i (by rw [getElem_fin_congr w hp, heq, bar_bar])
     exact ⟨h', .rel _ _ (Or.inr ⟨i, finPrev j, hi_ne, heq, by simp, rfl⟩)⟩
   · exact ⟨fun hp ↦ h (finNext_injective hp), .rel _ _ (Or.inl ⟨i, j, h, heq, rfl, rfl⟩)⟩
+
 private lemma isChordLinking_iff_base_same {base : Fin 2 × Bool}
     {u v : BiInfiniteReducedWord (Fin 2)} (hu0 : posRay u 0 = base) (hv0 : posRay v 0 = base) :
     IsChordLinking torusOrder u v ↔
@@ -421,6 +472,7 @@ private lemma isChordLinking_iff_base_same {base : Fin 2 × Bool}
   have := mk hv0 (hv0 ▸ negRay_zero_ne_posRay_zero v)
   have {x y} := @birmanSeriesLt_asymm torusOrder base x y
   simp only [isChordLinking_def, isCyclicThreeLt_indep_base torusOrder base]; grind
+
 private lemma idxOf_ne_of_posRay_eq {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) {s₁ s₂ : Fin w.length × Bool} (h : s₁.1 ≠ s₂.1)
     (heq : posRay (liftOf w hne hcr s₁) 0 = posRay (liftOf w hne hcr s₂) 0) :
@@ -432,12 +484,15 @@ private lemma idxOf_ne_of_posRay_eq {w : List (Fin 2 × Bool)} (hne : w ≠ [])
   · exact bar_ne_self _ heq
   · exact bar_ne_self _ heq.symm
   · exact h hidx
+
 private lemma fst_posRay_liftOf_zero (w : List (Fin 2 × Bool)) (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) (s : Fin w.length × Bool) :
     (posRay (liftOf w hne hcr s) 0).1 = w[(idxOf s).val].1 := by
   rw [posRay_liftOf_zero]; split_ifs <;> simp [bar_fst]
+
 private lemma fin2_eq_one_of_ne_zero {x : Fin 2} (h : x ≠ 0) : x = 1 := by
   fin_cases x <;> first | exact absurd rfl h | rfl
+
 private lemma birmanSeriesLt_iff_at_step (e : Fin 2 × Bool) {u v : InfiniteReducedWord (Fin 2)}
     {m : ℕ} (hm_pos : 0 < m) (heq : ∀ i < m, u i = v i) (hne : u m ≠ v m) :
     birmanSeriesLt torusOrder e u v ↔
@@ -448,6 +503,7 @@ private lemma birmanSeriesLt_iff_at_step (e : Fin 2 × Bool) {u v : InfiniteRedu
   · exact absurd (heq k hkm ▸ hlt) (lt_irrefl _)
   · simpa [Nat.ne_of_gt hm_pos] using hlt
   · exact absurd (hk_eq m hkm) hne
+
 private lemma prevOf_fst_ne_of_posRay_eq {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : IsCyclicallyReduced w) {s₁ s₂ : Fin w.length × Bool} (hs_ne : s₁.1 ≠ s₂.1)
     (hp_pos : posRay (liftOf w hne hcr (prevOf s₁)) 0 = posRay (liftOf w hne hcr (prevOf s₂)) 0) :
@@ -466,6 +522,7 @@ private lemma prevOf_fst_ne_of_posRay_eq {w : List (Fin 2 × Bool)} (hne : w ≠
       (by rw [getElem_fin_congr w (finNext_finPrev b₁), hp_pos])
   · have hx : nextOf (prevOf s₁) = nextOf (prevOf s₂) := by rw [x₁, x₂]
     rw [nextOf_prevOf, nextOf_prevOf] at hx; exact hs_ne (congrArg Prod.fst hx)
+
 private lemma rank_bound_of_fst {ka kb : ℕ} {rA rB : ℕ → ℕ} {w : List (Fin 2 × Bool)}
     (hrA_lt : ∀ i : Fin w.length, w[i.val].1 = 0 → rA i.val < ka)
     (hrB_lt : ∀ i : Fin w.length, w[i.val].1 = 1 → rB i.val < kb)
@@ -474,6 +531,7 @@ private lemma rank_bound_of_fst {ka kb : ℕ} {rA rB : ℕ → ℕ} {w : List (F
   by_cases h0 : w[k.val].1 = 0
   · simp [hsf, h0, hrA_lt k h0]
   · simp [hsf, h0, hrB_lt k (fin2_eq_one_of_ne_zero h0)]
+
 private lemma cyclicRank_lt_symm_iff_not (e a b : Fin 2 × Bool) (hne : a ≠ b) :
     cyclicRank torusOrder e b < cyclicRank torusOrder e a ↔
       ¬ (cyclicRank torusOrder e a < cyclicRank torusOrder e b) :=
@@ -782,18 +840,24 @@ section OpenChainInduction
 
 private lemma getD_eq {α : Type*} (w : List α) (d : α) {i : ℕ} (hi : i < w.length) :
     w.getD i d = w[i] := by simp [List.getD_eq_getElem?_getD, hi]
+
 private def openIn (w : List (Fin 2 × Bool)) (k : ℕ) : ℕ :=
   torusBoundaryPos (letterCountA w) (letterCountB w) (idRankA w) (idRankB w)
     (bar (w.getD (k - 1) genA)) (k - 1)
+
 private def openOut (w : List (Fin 2 × Bool)) (k : ℕ) : ℕ :=
   torusBoundaryPos (letterCountA w) (letterCountB w) (idRankA w) (idRankB w) (w.getD k genA) k
+
 private def openCross (w : List (Fin 2 × Bool)) (i j : ℕ) : Prop :=
   natChordCross (openIn w i) (openOut w i) (openIn w j) (openOut w j)
+
 private instance (w : List (Fin 2 × Bool)) (i j : ℕ) : Decidable (openCross w i j) :=
   inferInstanceAs (Decidable (natChordCross _ _ _ _))
+
 private def openCrossingsAB (w : List (Fin 2 × Bool)) : ℕ :=
   (((Finset.range w.length ×ˢ Finset.range w.length).filter fun ij ↦
     1 ≤ ij.1 ∧ ij.1 < ij.2 ∧ openCross w ij.1 ij.2)).card
+
 private lemma inSideRange_disjoint {ka kb : ℕ} {s₁ s₂ : Fin 2 × Bool} {p : ℕ}
     (h₁ : inSideRange ka kb s₁ p) (h₂ : inSideRange ka kb s₂ p) : s₁ = s₂ := by
   have h10 : (1 : Fin 2) ≠ 0 := by decide
@@ -802,6 +866,7 @@ private lemma inSideRange_disjoint {ka kb : ℕ} {s₁ s₂ : Fin 2 × Bool} {p 
   all_goals
     simp only [inSideRange, Fin.zero_eta, Fin.mk_one, h10, ↓reduceIte, Bool.false_eq_true] at h₁ h₂
     first | rfl | omega
+
 private lemma torusBoundaryPos_idRank_inj {w : List (Fin 2 × Bool)} {s₁ s₂ : Fin 2 × Bool}
     {i₁ i₂ : ℕ} (hi₁ : i₁ < w.length) (hi₂ : i₂ < w.length)
     (hs₁ : s₁.1 = w[i₁].1) (hs₂ : s₂.1 = w[i₂].1)
@@ -823,6 +888,7 @@ private lemma torusBoundaryPos_idRank_inj {w : List (Fin 2 × Bool)} {s₁ s₂ 
     · have h1 := fin2_eq_one_of_ne_zero h0
       simpa [h0] using fun hr ↦ hne (idRankB_injOn hi₁ hi₂ (hs₁ ▸ h1) (hs₂ ▸ h1) hr)
   exact torusBoundaryPos_ne_of_rank_ne hrk_ne (hrb i₁ hi₁ s₁ hs₁) (hrb i₂ hi₂ s₁ hs₂) heq
+
 private lemma openEndpoints_inj {w : List (Fin 2 × Bool)} {i j : ℕ}
     (hi1 : 1 ≤ i) (hi : i < w.length) (hj1 : 1 ≤ j) (hj : j < w.length) :
     openIn w i ≠ openOut w j ∧ (openIn w i = openIn w j → i = j) ∧
@@ -837,6 +903,7 @@ private lemma openEndpoints_inj {w : List (Fin 2 × Bool)} {i j : ℕ}
   · simp only [openIn, hdi, hdj] at h
     have := (torusBoundaryPos_idRank_inj (by omega) (by omega) (bar_fst _) (bar_fst _) h).2; omega
   · simp only [openOut, hdoi, hdoj] at h; exact (torusBoundaryPos_idRank_inj hi hj rfl rfl h).2
+
 private lemma card_filter_endpoint_in_ico {w : List (Fin 2 × Bool)} {M lo width : ℕ}
     (hM : M < w.length) {P : ℕ → Prop} [DecidablePred P]
     (hP : ∀ k, 1 ≤ k → k ≤ M → P k →
@@ -859,6 +926,7 @@ private lemma card_filter_endpoint_in_ico {w : List (Fin 2 × Bool)} {M lo width
     · have := hor₂.resolve_left hc₂; exact absurd (by omega) h12.1
     · have := hor₁.resolve_left hc₁; exact absurd (by omega) h21.1
     · have := hor₁.resolve_left hc₁; have := hor₂.resolve_left hc₂; exact h12.2.2 (by omega)
+
 private lemma card_pair_range_succ (P : ℕ → ℕ → Prop) [∀ i j, Decidable (P i j)] (M : ℕ) :
     (((Finset.range (M + 1) ×ˢ Finset.range (M + 1)).filter fun ij ↦
       1 ≤ ij.1 ∧ ij.1 < ij.2 ∧ P ij.1 ij.2)).card =
@@ -887,21 +955,26 @@ private lemma card_pair_range_succ (P : ℕ → ℕ → Prop) [∀ i j, Decidabl
       Finset.mem_map] at h₁ h₂
     obtain ⟨_, _, heq⟩ := h₂; obtain ⟨_, rfl⟩ := Prod.mk.inj heq; omega
   rw [hunion, Finset.card_union_of_disjoint hdisj, Finset.card_map]
+
 private lemma natChordCross_congr_mono {f : ℕ → ℕ} (hmono : ∀ x y, f x < f y ↔ x < y)
     (a b c d : ℕ) : natChordCross (f a) (f b) (f c) (f d) ↔ natChordCross a b c d := by
   have hle (x y : ℕ) : f x ≤ f y ↔ x ≤ y := by rw [← not_lt, ← not_lt, hmono]
   have hmin (x y) : min (f x) (f y) = f (min x y) := by simp only [min_def, hle]; split_ifs <;> rfl
   have hmax (x y) : max (f x) (f y) = f (max x y) := by simp only [max_def, hle]; split_ifs <;> rfl
   simp only [natChordCross, hmin, hmax, hmono]
+
 private lemma natChordCross_adjacent_false (n c d : ℕ) :
     ¬ natChordCross n (n + 1) c d ∧ ¬ natChordCross (n + 1) n c d := by
   simp only [natChordCross]; omega
+
 private lemma natChordCross_shift_outside {p a b c d : ℕ} (hab : a ≤ b)
     (hc : ¬ (a ≤ c ∧ c ≤ b)) (hd : ¬ (a ≤ d ∧ d ≤ b)) :
     natChordCross p a c d ↔ natChordCross p b c d := by simp only [natChordCross]; omega
+
 private lemma natChordCross_endpoint_between {a b c d : ℕ} (hab : a < b)
     (hcross : natChordCross a b c d ∨ natChordCross b a c d) :
     (a < c ∧ c < b) ∨ (a < d ∧ d < b) := by simp only [natChordCross] at hcross; omega
+
 private lemma natChordCross_shift_B_aux {d lo hi p c : ℕ} (hlo : lo + 3 ≤ hi)
     (hp : p ≠ lo ∧ p ≠ hi ∧ p ≠ hi - 2 ∧ p ≠ hi - 1)
     (hc : c ≠ lo ∧ c ≠ hi ∧ c ≠ hi - 2 ∧ c ≠ hi - 1)
@@ -909,6 +982,7 @@ private lemma natChordCross_shift_B_aux {d lo hi p c : ℕ} (hlo : lo + 3 ≤ hi
     (lo + 1 ≤ p ∧ p < hi - 2) ∨ (lo + 1 ≤ c ∧ c < hi - 2) := by
   by_contra h
   exact hnc ((natChordCross_shift_outside (by omega : lo ≤ hi) (by omega) (by omega)).mpr hcr)
+
 private lemma openCrossingsAB_insert_step {u : List (Fin 2 × Bool)}
     {x : Fin 2 × Bool} {φ : ℕ → ℕ} (hφ_mono : ∀ p q, φ p < φ q ↔ p < q)
     (hin_eq : ∀ k, 1 ≤ k → k ≤ u.length →
@@ -940,6 +1014,7 @@ private lemma openCrossingsAB_insert_step {u : List (Fin 2 × Bool)}
       hin_eq j (by omega) (by omega), hout_eq j hj]
     exact natChordCross_congr_mono hφ_mono _ _ _ _
   rw [hS]; omega
+
 private lemma openCrossingsAB_sdiff_bound {w w' : List (Fin 2 × Bool)} {m lo width : ℕ}
     (hm_pos : 1 ≤ m) (hw' : m < w'.length)
     (himp : ∀ k, 1 ≤ k → k < m → openCross w' k m → ¬ openCross w k m →
@@ -960,10 +1035,12 @@ private lemma openCrossingsAB_sdiff_bound {w w' : List (Fin 2 × Bool)} {m lo wi
   have h1 := Finset.card_sdiff_add_card_inter T_m T_old
   have h2 := Finset.card_le_card (Finset.inter_subset_right (s₁ := T_m) (s₂ := T_old))
   omega
+
 /-- Shift map on `[0, 2 * ka + 2 * kb)` from inserting a letter of type `c` before `genBBar`. -/
 private def insertShift (c : Fin 2) (ka kb p : ℕ) : ℕ :=
   if c = 0 then (if p < ka then p else if p < ka + kb then p + 1 else p + 2)
   else (if p < ka + kb - 1 then p else if p < 2 * ka + kb then p + 1 else p + 2)
+
 private lemma insertShift_mono (c : Fin 2) (ka kb p q : ℕ) :
     insertShift c ka kb p < insertShift c ka kb q ↔ p < q := by
   dsimp only [insertShift]; split_ifs <;> omega
@@ -1051,6 +1128,7 @@ private lemma openCrossingsAB_not_side (v : List (Fin 2 × Bool)) {k j : ℕ} (h
     exact hji h2 h1
   · rw [openOut, getD_eq v genA hkv] at heq
     exact hjo (torusBoundaryPos_idRank_inj (w := v) hkv hj rfl hs heq).2
+
 private lemma openCrossingsAB_not_old_Q {u : List (Fin 2 × Bool)} (hu : u ≠ [])
     (hu0 : u[0]'(List.length_pos_iff.mpr hu) = genABar) (k : ℕ) (hk1 : 1 ≤ k) (hkm : k < u.length) :
     let w := u ++ [genBBar]
@@ -1065,12 +1143,14 @@ private lemma openCrossingsAB_not_old_Q {u : List (Fin 2 × Bool)} (hu : u ≠ [
       have := (openEndpoints_inj (w := u ++ [genBBar]) hk1 (by omega) hm_pos (by omega)).2.2
         (by rw [hq, hQ])
       omega⟩
+
 private lemma filter_openCross_eq {w w' : List (Fin 2 × Bool)} {m : ℕ}
     (h : ∀ i, 1 ≤ i → i < m → (openCross w' i m ↔ openCross w i m)) :
     ((Finset.range m).filter fun i ↦ 1 ≤ i ∧ openCross w' i m) =
       ((Finset.range m).filter fun i ↦ 1 ≤ i ∧ openCross w i m) := by
   ext i; simp only [Finset.mem_filter, Finset.mem_range]
   exact and_congr_right fun hi ↦ and_congr_right fun hi1 ↦ h i hi1 hi
+
 private lemma openCrossingsAB_insert_B {u : List (Fin 2 × Bool)} (hu : u ≠ [])
     (hu0 : u[0]'(List.length_pos_iff.mpr hu) = genABar) (x : Fin 2 × Bool) (hx0 : x.1 ≠ 0) :
     (((Finset.range u.length).filter fun i ↦ 1 ≤ i ∧ openCross (u ++ [x, genBBar]) i u.length).card

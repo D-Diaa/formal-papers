@@ -151,26 +151,36 @@ instance instMul : Mul (BoundedVariationFun α A) where
 
 /-- Multiplicative identity `const 1` on `BoundedVariationFun α A`. -/
 instance instOne : One (BoundedVariationFun α A) := ⟨const 1⟩
+
 /-- Natural-number cast on `BoundedVariationFun α A`. -/
 instance instNatCast : NatCast (BoundedVariationFun α A) := ⟨fun n ↦ const (n : A)⟩
+
 /-- Integer cast on `BoundedVariationFun α A`. -/
 instance instIntCast : IntCast (BoundedVariationFun α A) := ⟨fun n ↦ const (n : A)⟩
+
 /-- Natural-number power on `BoundedVariationFun α A`. -/
 instance instNatPow : Pow (BoundedVariationFun α A) ℕ := ⟨fun f n ↦ npowRec n f⟩
 
 @[simp, grind =] theorem mul_apply (f g : BoundedVariationFun α A) (x : α) :
     (f * g) x = f x * g x := (rfl)
+
 @[simp, grind =] theorem one_apply (x : α) : (1 : BoundedVariationFun α A) x = 1 := (rfl)
+
 @[simp, grind =] theorem natCast_apply (n : ℕ) (x : α) :
     (n : BoundedVariationFun α A) x = n := (rfl)
+
 @[simp, grind =] theorem intCast_apply (n : ℤ) (x : α) :
     (n : BoundedVariationFun α A) x = n := (rfl)
+
 /-- Function coercion distributes over multiplication on `BoundedVariationFun α A`. -/
 theorem coe_mul (f g : BoundedVariationFun α A) : ⇑(f * g) = ⇑f * ⇑g := (rfl)
+
 /-- Function coercion of `1 : BoundedVariationFun α A` is `1`. -/
 theorem coe_one : ((1 : BoundedVariationFun α A) : α → A) = 1 := (rfl)
+
 /-- Function coercion commutes with natural-number casts into `BoundedVariationFun α A`. -/
 theorem coe_natCast (n : ℕ) : ((n : BoundedVariationFun α A) : α → A) = n := (rfl)
+
 /-- Function coercion commutes with integer casts into `BoundedVariationFun α A`. -/
 theorem coe_intCast (n : ℤ) : ((n : BoundedVariationFun α A) : α → A) = n := (rfl)
 
@@ -182,7 +192,9 @@ theorem coe_intCast (n : ℤ) : ((n : BoundedVariationFun α A) : α → A) = n 
 
 /-- Function coercion commutes with natural-number powers on `BoundedVariationFun α A`. -/
 theorem coe_pow (f : BoundedVariationFun α A) (n : ℕ) : ⇑(f ^ n) = ⇑f ^ n := funext (pow_apply f n)
+
 @[simp, grind =] theorem const_one : const (α := α) (1 : A) = 1 := (rfl)
+
 @[simp, grind =] theorem const_mul (a b : A) : const (α := α) (a * b) = const a * const b :=
   ext fun _ ↦ rfl
 
@@ -270,6 +282,7 @@ def unitOfPointwise (f : BoundedVariationFun α A) (u : α → Aˣ) {M : ℝ}
 @[simp, grind =] theorem val_unitOfPointwise (f : BoundedVariationFun α A) (u : α → Aˣ) {M : ℝ}
     (hu : ∀ x, (u x : A) = f x) (hM : ∀ x, ‖(↑(u x)⁻¹ : A)‖ ≤ M) :
     (unitOfPointwise f u hu hM : BoundedVariationFun α A) = f := (rfl)
+
 /-- Pointwise evaluation of `(unitOfPointwise f u hu hM)⁻¹` at `x` equals `(u x)⁻¹`. -/
 theorem val_inv_unitOfPointwise_apply (f : BoundedVariationFun α A) (u : α → Aˣ)
     {M : ℝ} (hu : ∀ x, (u x : A) = f x) (hM : ∀ x, ‖(↑(u x)⁻¹ : A)‖ ≤ M) (x : α) :

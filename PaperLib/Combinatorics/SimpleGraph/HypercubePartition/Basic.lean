@@ -655,6 +655,7 @@ section BlockScale
 
 local instance instHypercubePartitionBasicBoolXorComm : Std.Commutative Bool.xor :=
   ⟨Bool.xor_comm⟩
+
 local instance instHypercubePartitionBasicBoolXorAssoc : Std.Associative Bool.xor :=
   ⟨Bool.xor_assoc⟩
 

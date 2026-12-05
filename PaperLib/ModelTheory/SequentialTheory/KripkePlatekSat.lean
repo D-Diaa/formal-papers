@@ -52,14 +52,19 @@ private lemma fin_snoc_eq_ite {n : ℕ} {α : Type*} (xs : Fin n → α) (a : α
 
 private lemma vec_mk_zero {α : Type*} {n : ℕ} (a : α) (v : Fin n → α) (h : 0 < n + 1) :
     Matrix.vecCons a v ⟨0, h⟩ = a := rfl
+
 private lemma vec_mk_succ {α : Type*} {n : ℕ} (a : α) (v : Fin n → α) {i : ℕ}
     (h : i + 1 < n + 1) : Matrix.vecCons a v ⟨i + 1, h⟩ = v ⟨i, Nat.lt_of_succ_lt_succ h⟩ := rfl
+
 private lemma fin_snoc_single {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_pair {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_triple {α : Type*} (a b c d : α) :
     Fin.snoc ![a, b, c] d = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_quad {α : Type*} (a b c d e : α) :
     Fin.snoc ![a, b, c, d] e = ![a, b, c, d, e] := by ext i; fin_cases i <;> rfl
 
@@ -1216,7 +1221,7 @@ private lemma satSet_exists {M : Type*} [Language.setTheory.Structure M]
       dsimp only [b]; exact ite_eq_left hc
 
 /-- Internal $\Delta_0^{\mathrm{Levy}}$-satisfaction predicate `satSetFormula(m, c, k, e)` over
-transitive set `m`, `IsLevySigma 1`. -/
+a transitive set `m`; proved `IsLevySigma 1` by `isLevySigma_satSetFormula`. -/
 def satSetFormula : Language.setTheory.BoundedFormula Empty 4 :=
   ∃' ∃' ∃' ∃' ((isNatConst 1).substBound ![&7] ⊓ isSatTableFormula.substBound ![&0, &4, &5, &6] ⊓
     hasQuadPairFormula.substBound ![&6, &1, &2, &3, &7])

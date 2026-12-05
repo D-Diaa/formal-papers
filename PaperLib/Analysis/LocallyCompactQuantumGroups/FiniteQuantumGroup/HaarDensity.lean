@@ -243,10 +243,12 @@ theorem rieszDensity_def (φ : WeakDual ℂ A) :
 @[simp, grind =]
 theorem _root_.CStarHopfAlgebra.rieszDensityEquiv_apply (φ : WeakDual ℂ A) :
     CStarHopfAlgebra.rieszDensityEquiv A φ = φ.rieszDensity := rfl
+
 @[simp, grind =]
 theorem rieszDensityEquiv_symm_rieszDensity (φ : WeakDual ℂ A) :
     (CStarHopfAlgebra.rieszDensityEquiv A).symm φ.rieszDensity = φ :=
   (CStarHopfAlgebra.rieszDensityEquiv A).symm_apply_apply φ
+
 @[simp, grind =]
 theorem rieszDensity_rieszDensityEquiv_symm (f : A) :
     ((CStarHopfAlgebra.rieszDensityEquiv A).symm f).rieszDensity = f :=
@@ -293,9 +295,11 @@ theorem rieszDensity_injective : Function.Injective (rieszDensity (A := A)) :=
 @[simp, grind =]
 theorem rieszDensity_zero : (0 : WeakDual ℂ A).rieszDensity = 0 :=
   map_zero (CStarHopfAlgebra.rieszDensityEquiv A)
+
 @[simp, grind =]
 theorem rieszDensity_eq_zero_iff {φ : WeakDual ℂ A} : φ.rieszDensity = 0 ↔ φ = 0 :=
   map_eq_zero_iff (CStarHopfAlgebra.rieszDensityEquiv A) rieszDensity_injective
+
 @[simp, grind =]
 theorem rieszDensity_neg (φ : WeakDual ℂ A) : (-φ).rieszDensity = -φ.rieszDensity :=
   map_neg (CStarHopfAlgebra.rieszDensityEquiv A) φ
@@ -525,6 +529,7 @@ theorem densityConv_apply_repr (f : A) {g : A} {ι : Type*} (r : Coalgebra.Repr 
       TensorProduct.lid_tmul]; rfl
 
 @[simp, grind =] theorem zero_densityConv (g : A) : densityConv 0 g = 0 := by simp [densityConv_def]
+
 @[simp, grind =] theorem densityConv_zero (f : A) : densityConv f 0 = 0 := by simp [densityConv_def]
 
 /-- Left additivity of `CStarHopfAlgebra.densityConv`. -/
@@ -552,6 +557,7 @@ theorem densityConv_smul (c : ℂ) (f g : A) : densityConv f (c • g) = c • d
 @[simp, grind =]
 theorem neg_densityConv (f g : A) : densityConv (-f) g = -densityConv f g := by
   simpa only [neg_one_smul] using smul_densityConv (-1 : ℂ) f g
+
 @[simp, grind =]
 theorem densityConv_neg (f g : A) : densityConv f (-g) = -densityConv f g := by
   simpa only [neg_one_smul] using densityConv_smul (-1 : ℂ) f g
@@ -700,10 +706,14 @@ theorem star_absElem (f : A) : star (absElem f) = absElem f := (isSelfAdjoint_ab
 theorem absElem_mul_self (f : A) : absElem f * absElem f = star f * f := CFC.abs_mul_abs f
 
 @[simp, grind =] theorem absElem_zero : absElem (0 : A) = 0 := CFC.abs_zero
+
 @[simp, grind =] theorem absElem_one : absElem (1 : A) = 1 := CFC.abs_one
+
 @[simp, grind =] theorem absElem_neg (f : A) : absElem (-f) = absElem f := CFC.abs_neg f
+
 @[simp, grind =]
 theorem absElem_smul (c : ℂ) (f : A) : absElem (c • f) = ‖c‖ • absElem f := CFC.abs_smul c f
+
 @[simp, grind =]
 theorem absElem_eq_zero_iff {f : A} : absElem f = 0 ↔ f = 0 := CFC.abs_eq_zero_iff
 
@@ -736,7 +746,9 @@ theorem l1Norm_nonneg (f : A) : 0 ≤ l1Norm f :=
   (Complex.nonneg_iff.mp (isPositive_haarState.apply_nonneg (absElem_nonneg f))).1
 
 @[simp, grind =] theorem l1Norm_zero : l1Norm (0 : A) = 0 := by simp [l1Norm_def]
+
 @[simp, grind =] theorem l1Norm_one : l1Norm (1 : A) = 1 := by simp [l1Norm_def]
+
 @[simp, grind =] theorem l1Norm_neg (f : A) : l1Norm (-f) = l1Norm f := by simp [l1Norm_def]
 
 /-- Faithfulness of the noncommutative $L^1(\pi)$-norm: $\|f\|_1 = 0 \iff f = 0$. -/
@@ -812,11 +824,13 @@ theorem tvNorm_nonneg (φ : WeakDual ℂ A) : 0 ≤ φ.tvNorm := by
 
 @[simp, grind =]
 theorem tvNorm_zero : (0 : WeakDual ℂ A).tvNorm = 0 := by simp [tvNorm_eq_half_norm_toStrongDual]
+
 @[simp, grind =]
 theorem tvNorm_eq_zero_iff {φ : WeakDual ℂ A} : φ.tvNorm = 0 ↔ φ = 0 := by
   rw [tvNorm_eq_half_norm_toStrongDual, mul_eq_zero]
   refine ⟨fun h ↦ toStrongDual.injective (norm_eq_zero.mp (h.resolve_left (by norm_num))),
     fun h ↦ by simp [h]⟩
+
 @[simp, grind =]
 theorem tvNorm_neg (φ : WeakDual ℂ A) : (-φ).tvNorm = φ.tvNorm := by
   simp [tvNorm_eq_half_norm_toStrongDual]

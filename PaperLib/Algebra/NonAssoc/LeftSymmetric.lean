@@ -56,12 +56,14 @@ def cyclicSum [AddCommMonoid M] (f : U → U → U → M) (u v w : U) : M :=
 /-- Definitional unfolding of `LinearMap.cyclicSum`. -/
 theorem cyclicSum_def [AddCommMonoid M] (f : U → U → U → M) (u v w : U) :
     cyclicSum f u v w = f u v w + f v w u + f w u v := rfl
+
 @[simp, grind =] theorem cyclicSum_apply [AddCommMonoid M] (f : U → U → U → M) (u v w : U) :
     cyclicSum f u v w = f u v w + f v w u + f w u v := rfl
 
 /-- Cyclic invariance `cyclicSum f u v w = cyclicSum f v w u`. -/
 theorem cyclicSum_cycle [AddCommMonoid M] (f : U → U → U → M) (u v w : U) :
     cyclicSum f u v w = cyclicSum f v w u := by simp only [cyclicSum_apply]; ac_rfl
+
 /-- The cyclic sum of the identically zero ternary function is `0`. -/
 @[grind =] theorem cyclicSum_zero [AddCommMonoid M] (u v w : U) :
     cyclicSum (fun (_ _ _ : U) ↦ (0 : M)) u v w = 0 := by simp
@@ -95,24 +97,34 @@ variable (mul : U →ₗ[R] U →ₗ[R] U)
 /-- Left multiplication endomorphism `L_u : v ↦ mul u v` associated to an `R`-bilinear
 multiplication `mul`. -/
 def leftMul (u : U) : Module.End R U := mul u
+
 /-- Definitional unfolding of `LinearMap.leftMul`. -/
 theorem leftMul_def (u : U) : leftMul mul u = mul u := rfl
+
 @[simp, grind =] theorem leftMul_apply (u v : U) : leftMul mul u v = mul u v := rfl
+
 @[simp, grind =] theorem leftMul_zero : leftMul mul 0 = 0 := by ext v; simp
+
 @[simp, grind =] theorem leftMul_add (u₁ u₂ : U) :
     leftMul mul (u₁ + u₂) = leftMul mul u₁ + leftMul mul u₂ := by ext v; simp
+
 @[simp, grind =] theorem leftMul_smul (r : R) (u : U) :
     leftMul mul (r • u) = r • leftMul mul u := by ext v; simp
 
 /-- Right multiplication endomorphism `R_u : v ↦ mul v u` associated to an `R`-bilinear
 multiplication `mul`. -/
 def rightMul (u : U) : Module.End R U := mul.flip u
+
 /-- Definitional unfolding of `LinearMap.rightMul`. -/
 theorem rightMul_def (u : U) : rightMul mul u = mul.flip u := rfl
+
 @[simp, grind =] theorem rightMul_apply (u v : U) : rightMul mul u v = mul v u := rfl
+
 @[simp, grind =] theorem rightMul_zero : rightMul mul 0 = 0 := by ext v; simp
+
 @[simp, grind =] theorem rightMul_add (u₁ u₂ : U) :
     rightMul mul (u₁ + u₂) = rightMul mul u₁ + rightMul mul u₂ := by ext v; simp
+
 @[simp, grind =] theorem rightMul_smul (r : R) (u : U) :
     rightMul mul (r • u) = r • rightMul mul u := by ext v; simp
 end SemiringMul
@@ -123,11 +135,15 @@ variable (mul : U →ₗ[R] U →ₗ[R] U)
 
 /-- Commutator bracket `[u, v] = mul u v - mul v u` as an `R`-bilinear map on `U`. -/
 def commBracket : U →ₗ[R] U →ₗ[R] U := mul - mul.flip
+
 /-- Definitional unfolding of `LinearMap.commBracket`. -/
 theorem commBracket_def : commBracket mul = mul - mul.flip := rfl
+
 /-- Evaluation formula `commBracket mul u v = mul u v - mul v u`. -/
 theorem commBracket_apply (u v : U) : commBracket mul u v = mul u v - mul v u := rfl
+
 @[simp, grind =] theorem commBracket_self (u : U) : commBracket mul u u = 0 := sub_self _
+
 /-- Skew-symmetry `commBracket mul u v = -commBracket mul v u`. -/
 theorem commBracket_swap (u v : U) : commBracket mul u v = -commBracket mul v u := by
   simp only [commBracket_apply, neg_sub]
@@ -142,9 +158,11 @@ theorem commBracket_eq_leftMul_sub_rightMul (u : U) :
 
 /-- Associator `(u · v) · w - u · (v · w)` of an `R`-bilinear multiplication `mul`. -/
 def mulAssociator (u v w : U) : U := mul (mul u v) w - mul u (mul v w)
+
 /-- Definitional unfolding of `LinearMap.mulAssociator`. -/
 theorem mulAssociator_def (u v w : U) :
     mulAssociator mul u v w = mul (mul u v) w - mul u (mul v w) := rfl
+
 @[simp, grind =] theorem mulAssociator_apply (u v w : U) :
     mulAssociator mul u v w = mul (mul u v) w - mul u (mul v w) := rfl
 
@@ -158,6 +176,7 @@ def algCurvature (u v : U) : Module.End R U :=
 theorem algCurvature_def (u v : U) :
     algCurvature mul u v = ⁅leftMul mul u, leftMul mul v⁆ - leftMul mul (commBracket mul u v) :=
   rfl
+
 @[simp, grind =] theorem algCurvature_apply (u v w : U) :
     algCurvature mul u v w = mul u (mul v w) - mul v (mul u w) - mul (mul u v - mul v u) w := by
   simp only [algCurvature_def, LinearMap.sub_apply, LieRing.of_associative_ring_bracket,
@@ -175,6 +194,7 @@ theorem algCurvature_eq_sub_mulAssociator (u v w : U) :
   simp only [algCurvature_apply, mulAssociator_apply, map_sub, LinearMap.sub_apply]; abel
 
 @[simp, grind =] theorem algCurvature_self (u : U) : algCurvature mul u u = 0 := by ext w; simp
+
 /-- Skew-symmetry `K(u, v) = -K(v, u)` of algebraic curvature. -/
 theorem algCurvature_swap (u v : U) : algCurvature mul u v = -algCurvature mul v u := by
   ext w; simp only [LinearMap.neg_apply, algCurvature_apply, map_sub, LinearMap.sub_apply]; abel
@@ -196,6 +216,7 @@ theorem isLieAdmissible_def :
     IsLieAdmissible mul ↔
       ∀ u v w : U, cyclicSum (fun x y z ↦ commBracket mul x (commBracket mul y z)) u v w = 0 :=
   Iff.rfl
+
 @[simp, grind =] theorem isLieAdmissible_iff :
     IsLieAdmissible mul ↔
       ∀ u v w : U,
@@ -210,6 +231,7 @@ def IsAssociative : Prop :=
 /-- Definitional unfolding of `LinearMap.IsAssociative`. -/
 theorem isAssociative_def :
     IsAssociative mul ↔ ∀ u v w : U, mul (mul u v) w = mul u (mul v w) := Iff.rfl
+
 @[simp, grind =] theorem isAssociative_iff :
     IsAssociative mul ↔ ∀ u v w : U, mul (mul u v) w = mul u (mul v w) := Iff.rfl
 
@@ -227,6 +249,7 @@ def IsLeftSymmetric : Prop :=
 theorem isLeftSymmetric_def :
     IsLeftSymmetric mul ↔ ∀ u v w : U, mulAssociator mul u v w = mulAssociator mul v u w :=
   Iff.rfl
+
 @[simp, grind =] theorem isLeftSymmetric_iff :
     IsLeftSymmetric mul ↔
       ∀ u v w : U, mul (mul u v) w - mul u (mul v w) = mul (mul v u) w - mul v (mul u w) :=
@@ -333,10 +356,13 @@ namespace LinearMap
 variable {R A : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
 variable [SMulCommClass R A A] [IsScalarTower R A A]
 @[simp] theorem leftMul_mul (a : A) : leftMul (LinearMap.mul R A) a = LinearMap.mulLeft R a := rfl
+
 @[simp] theorem rightMul_mul_eq_mulRight (a : A) :
     rightMul (LinearMap.mul R A) a = LinearMap.mulRight R a := rfl
+
 @[simp]
 theorem commBracket_mul_apply (a b : A) : commBracket (LinearMap.mul R A) a b = ⁅a, b⁆ := rfl
+
 /-- `mulAssociator` of `LinearMap.mul R A` coincides with Mathlib's `associator`. -/
 theorem mulAssociator_mul_apply (a b c : A) :
     mulAssociator (LinearMap.mul R A) a b c = associator a b c := rfl
@@ -377,9 +403,12 @@ variable (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
 
 /-- The Lie bracket of a Mathlib `LieAlgebra R L` as an `R`-bilinear map `L →ₗ[R] L →ₗ[R] L`. -/
 def lieBracket : L →ₗ[R] L →ₗ[R] L := (LieAlgebra.ad R L).toLinearMap
+
 @[simp, grind =] theorem lieBracket_apply (x y : L) : lieBracket R L x y = ⁅x, y⁆ := rfl
+
 /-- Alternating vanishing of `LieAlgebra.lieBracket` on equal arguments. -/
 theorem lieBracket_self (x : L) : lieBracket R L x x = 0 := lie_self x
+
 /-- Skew-symmetry of `LieAlgebra.lieBracket`. -/
 theorem lieBracket_swap (x y : L) : lieBracket R L x y = -lieBracket R L y x :=
   (lie_skew x y).symm
@@ -415,24 +444,41 @@ variable {mul : U →ₗ[R] U →ₗ[R] U}
   val : U
 
 instance : Zero (BilinAlg mul) := ⟨⟨0⟩⟩
+
 instance : Inhabited (BilinAlg mul) := ⟨0⟩
+
 instance : Add (BilinAlg mul) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (BilinAlg mul) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (BilinAlg mul) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : SMul ℕ (BilinAlg mul) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (BilinAlg mul) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
+
 instance : SMul R (BilinAlg mul) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 instance : Mul (BilinAlg mul) := ⟨fun x y ↦ ⟨mul x.val y.val⟩⟩
+
 @[simp, grind =] theorem BilinAlg.zero_val : (0 : BilinAlg mul).val = 0 := rfl
+
 @[simp, grind =] theorem BilinAlg.add_val (x y : BilinAlg mul) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem BilinAlg.neg_val (x : BilinAlg mul) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem BilinAlg.sub_val (x y : BilinAlg mul) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem BilinAlg.nsmul_val (n : ℕ) (x : BilinAlg mul) : (n • x).val = n • x.val := rfl
+
 @[simp] theorem BilinAlg.zsmul_val (z : ℤ) (x : BilinAlg mul) : (z • x).val = z • x.val := rfl
+
 @[simp, grind =] theorem BilinAlg.smul_val (r : R) (x : BilinAlg mul) :
     (r • x).val = r • x.val := rfl
+
 @[simp, grind =] theorem BilinAlg.mul_val (x y : BilinAlg mul) :
     (x * y).val = mul x.val y.val := rfl
+
 instance BilinAlg.instAddCommGroup : AddCommGroup (BilinAlg mul) where
   add_assoc x y z := by ext; simp [add_assoc]
   zero_add x := by ext; simp
@@ -455,11 +501,13 @@ instance BilinAlg.instModule : Module R (BilinAlg mul) where
   smul_add r x y := by ext; simp
   add_smul r s x := by ext; simp [add_smul]
   zero_smul x := by ext; simp
+
 instance BilinAlg.instNonUnitalNonAssocRing : NonUnitalNonAssocRing (BilinAlg mul) where
   left_distrib x y z := by ext; simp
   right_distrib x y z := by ext; simp
   zero_mul x := by ext; simp
   mul_zero x := by ext; simp
+
 instance BilinAlg.instIsScalarTower : IsScalarTower R (BilinAlg mul) (BilinAlg mul) :=
   ⟨fun r x y ↦ by ext; simp⟩
 
@@ -479,22 +527,29 @@ def toBilinAlg : U ≃ₗ[R] BilinAlg mul where
 variable (mul) in
 /-- Canonical `R`-linear equivalence `BilinAlg mul ≃ₗ[R] U`. -/
 def ofBilinAlg : BilinAlg mul ≃ₗ[R] U := (toBilinAlg mul).symm
+
 @[simp, grind =] theorem toBilinAlg_val (u : U) : (toBilinAlg mul u).val = u := rfl
+
 @[simp, grind =] theorem ofBilinAlg_apply (x : BilinAlg mul) : ofBilinAlg mul x = x.val := rfl
+
 /-- Right-inverse roundtrip `toBilinAlg mul (ofBilinAlg mul x) = x`. -/
 theorem toBilinAlg_ofBilinAlg (x : BilinAlg mul) :
     toBilinAlg mul (ofBilinAlg mul x) = x := rfl
 
 /-- Left-inverse roundtrip `ofBilinAlg mul (toBilinAlg mul u) = u`. -/
 theorem ofBilinAlg_toBilinAlg (u : U) : ofBilinAlg mul (toBilinAlg mul u) = u := rfl
+
 /-- Unwrapping a product via `ofBilinAlg` yields `mul`. -/
 theorem ofBilinAlg_mul (x y : BilinAlg mul) :
     ofBilinAlg mul (x * y) = mul (ofBilinAlg mul x) (ofBilinAlg mul y) := rfl
+
 @[simp] theorem toBilinAlg_mul (u v : U) :
     toBilinAlg mul (mul u v) = toBilinAlg mul u * toBilinAlg mul v := rfl
+
 /-- Unwrapping a commutator bracket via `ofBilinAlg` yields `commBracket mul`. -/
 theorem ofBilinAlg_lie (x y : BilinAlg mul) :
     ofBilinAlg mul ⁅x, y⁆ = commBracket mul (ofBilinAlg mul x) (ofBilinAlg mul y) := rfl
+
 @[simp] theorem toBilinAlg_commBracket (u v : U) :
     toBilinAlg mul (commBracket mul u v) = ⁅toBilinAlg mul u, toBilinAlg mul v⁆ := rfl
 
@@ -543,26 +598,43 @@ diamond. -/
 
 variable {bracket : L →ₗ[R] L →ₗ[R] L}
 instance : Zero (BilinLie bracket) := ⟨⟨0⟩⟩
+
 instance : Inhabited (BilinLie bracket) := ⟨0⟩
+
 instance : Add (BilinLie bracket) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (BilinLie bracket) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (BilinLie bracket) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : SMul ℕ (BilinLie bracket) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (BilinLie bracket) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
+
 instance : SMul R (BilinLie bracket) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 instance : Bracket (BilinLie bracket) (BilinLie bracket) := ⟨fun x y ↦ ⟨bracket x.val y.val⟩⟩
+
 @[simp, grind =] theorem BilinLie.zero_val : (0 : BilinLie bracket).val = 0 := rfl
+
 @[simp, grind =] theorem BilinLie.add_val (x y : BilinLie bracket) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem BilinLie.neg_val (x : BilinLie bracket) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem BilinLie.sub_val (x y : BilinLie bracket) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem BilinLie.nsmul_val (n : ℕ) (x : BilinLie bracket) : (n • x).val = n • x.val := rfl
+
 @[simp] theorem BilinLie.zsmul_val (z : ℤ) (x : BilinLie bracket) : (z • x).val = z • x.val := rfl
+
 @[simp, grind =] theorem BilinLie.smul_val (r : R) (x : BilinLie bracket) :
     (r • x).val = r • x.val := rfl
+
 @[simp, grind =] theorem BilinLie.lie_val (x y : BilinLie bracket) :
     ⁅x, y⁆.val = bracket x.val y.val := rfl
+
 instance BilinLie.instAddCommGroup : AddCommGroup (BilinLie bracket) where
   add_assoc x y z := by ext; simp [add_assoc]
   zero_add x := by ext; simp
@@ -599,18 +671,23 @@ def toBilinLie : L ≃ₗ[R] BilinLie bracket where
 variable (bracket) in
 /-- Canonical `R`-linear equivalence `BilinLie bracket ≃ₗ[R] L`. -/
 def ofBilinLie : BilinLie bracket ≃ₗ[R] L := (toBilinLie bracket).symm
+
 @[simp, grind =] theorem toBilinLie_val (u : L) : (toBilinLie bracket u).val = u := rfl
+
 @[simp, grind =] theorem ofBilinLie_apply (x : BilinLie bracket) : ofBilinLie bracket x = x.val :=
   rfl
+
 /-- Right-inverse roundtrip `toBilinLie bracket (ofBilinLie bracket x) = x`. -/
 theorem toBilinLie_ofBilinLie (x : BilinLie bracket) :
     toBilinLie bracket (ofBilinLie bracket x) = x := rfl
 
 /-- Left-inverse roundtrip `ofBilinLie bracket (toBilinLie bracket u) = u`. -/
 theorem ofBilinLie_toBilinLie (u : L) : ofBilinLie bracket (toBilinLie bracket u) = u := rfl
+
 /-- Unwrapping a bracket via `ofBilinLie` yields `bracket`. -/
 theorem ofBilinLie_lie (x y : BilinLie bracket) :
     ofBilinLie bracket ⁅x, y⁆ = bracket (ofBilinLie bracket x) (ofBilinLie bracket y) := rfl
+
 @[simp] theorem toBilinLie_bracket (u v : L) :
     toBilinLie bracket (bracket u v) = ⁅toBilinLie bracket u, toBilinLie bracket v⁆ := rfl
 
@@ -687,27 +764,37 @@ variable (mul : U →ₗ[R] U →ₗ[R] U)
 
 /-- Transpose `L_u^t` of the left multiplication endomorphism `leftMul mul u`. -/
 def leftMulTranspose (u : U) : Module.End R (Module.Dual R U) := (leftMul mul u).dualMap
+
 /-- Definitional unfolding of `LinearMap.leftMulTranspose`. -/
 theorem leftMulTranspose_def (u : U) : leftMulTranspose mul u = (leftMul mul u).dualMap := rfl
+
 @[simp, grind =] theorem leftMulTranspose_apply_apply (u : U) (α : Module.Dual R U) (v : U) :
     leftMulTranspose mul u α v = α (mul u v) := rfl
+
 @[simp, grind =] theorem leftMulTranspose_zero : leftMulTranspose mul 0 = 0 := by ext α v; simp
+
 @[simp, grind =] theorem leftMulTranspose_add (u₁ u₂ : U) :
     leftMulTranspose mul (u₁ + u₂) = leftMulTranspose mul u₁ + leftMulTranspose mul u₂ := by
   ext α v; simp
+
 @[simp, grind =] theorem leftMulTranspose_smul (r : R) (u : U) :
     leftMulTranspose mul (r • u) = r • leftMulTranspose mul u := by ext α v; simp
 
 /-- Transpose `R_u^t` of the right multiplication endomorphism `rightMul mul u`. -/
 def rightMulTranspose (u : U) : Module.End R (Module.Dual R U) := (rightMul mul u).dualMap
+
 /-- Definitional unfolding of `LinearMap.rightMulTranspose`. -/
 theorem rightMulTranspose_def (u : U) : rightMulTranspose mul u = (rightMul mul u).dualMap := rfl
+
 @[simp, grind =] theorem rightMulTranspose_apply_apply (u : U) (α : Module.Dual R U) (v : U) :
     rightMulTranspose mul u α v = α (mul v u) := rfl
+
 @[simp, grind =] theorem rightMulTranspose_zero : rightMulTranspose mul 0 = 0 := by ext α v; simp
+
 @[simp, grind =] theorem rightMulTranspose_add (u₁ u₂ : U) :
     rightMulTranspose mul (u₁ + u₂) = rightMulTranspose mul u₁ + rightMulTranspose mul u₂ := by
   ext α v; simp
+
 @[simp, grind =] theorem rightMulTranspose_smul (r : R) (u : U) :
     rightMulTranspose mul (r • u) = r • rightMulTranspose mul u := by ext α v; simp
 end SemiringDual
@@ -720,13 +807,18 @@ variable (mul : U →ₗ[R] U →ₗ[R] U)
 
 /-- Transpose `ad_u^t` of the commutator adjoint endomorphism `commBracket mul u`. -/
 def adTranspose (u : U) : Module.End R (Module.Dual R U) := (commBracket mul u).dualMap
+
 /-- Definitional unfolding of `LinearMap.adTranspose`. -/
 theorem adTranspose_def (u : U) : adTranspose mul u = (commBracket mul u).dualMap := rfl
+
 @[simp, grind =] theorem adTranspose_apply_apply (u : U) (α : Module.Dual R U) (v : U) :
     adTranspose mul u α v = α (commBracket mul u v) := rfl
+
 @[simp, grind =] theorem adTranspose_zero : adTranspose mul 0 = 0 := by ext α v; simp
+
 @[simp, grind =] theorem adTranspose_add (u₁ u₂ : U) :
     adTranspose mul (u₁ + u₂) = adTranspose mul u₁ + adTranspose mul u₂ := by ext α v; simp
+
 @[simp, grind =] theorem adTranspose_smul (r : R) (u : U) :
     adTranspose mul (r • u) = r • adTranspose mul u := by ext α v; simp
 
@@ -740,14 +832,19 @@ theorem adTranspose_eq_leftMulTranspose_sub_rightMulTranspose (u : U) :
 /-- Dual representation `L_u^* = -(L_u)^t` associated to the left multiplication of an
 `R`-bilinear algebra `mul`. -/
 def dualLieRepr (u : U) : Module.End R (Module.Dual R U) := -(leftMul mul u).dualMap
+
 /-- Definitional unfolding of `LinearMap.dualLieRepr`. -/
 theorem dualLieRepr_def (u : U) : dualLieRepr mul u = -(leftMul mul u).dualMap := rfl
+
 @[simp, grind =] theorem dualLieRepr_apply_apply (u : U) (α : Module.Dual R U) (v : U) :
     dualLieRepr mul u α v = -α (mul u v) := rfl
+
 @[simp, grind =] theorem dualLieRepr_zero : dualLieRepr mul 0 = 0 := by ext α v; simp
+
 @[simp, grind =] theorem dualLieRepr_add (u₁ u₂ : U) :
     dualLieRepr mul (u₁ + u₂) = dualLieRepr mul u₁ + dualLieRepr mul u₂ := by
   ext α v; simp only [dualLieRepr_apply_apply, map_add, LinearMap.add_apply]; abel
+
 @[simp, grind =] theorem dualLieRepr_smul (r : R) (u : U) :
     dualLieRepr mul (r • u) = r • dualLieRepr mul u := by ext α v; simp
 

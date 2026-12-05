@@ -81,8 +81,10 @@ theorem placeHilbertSymbol_eq_neg_one_iff (P : Place k F) (a b : Fˣ) :
 
 @[simp] theorem placeHilbertSymbol_one_right (P : Place k F) (a : Fˣ) :
     placeHilbertSymbol P a 1 = 1 := by simp [placeHilbertSymbol_def]
+
 @[simp] theorem placeHilbertSymbol_neg_self (P : Place k F) (a : Fˣ) :
     placeHilbertSymbol P a (-a) = 1 := by simp [placeHilbertSymbol_def]
+
 /-- Self-evaluation identity `(a, a)_P = (a, -1)_P` for `placeHilbertSymbol`. -/
 theorem placeHilbertSymbol_self (P : Place k F) (a : Fˣ) :
     placeHilbertSymbol P a a = placeHilbertSymbol P a (-1) := by
@@ -91,12 +93,14 @@ theorem placeHilbertSymbol_self (P : Place k F) (a : Fˣ) :
 @[simp] theorem placeHilbertSymbol_mul_sq_left (P : Place k F) (a b c : Fˣ) :
     placeHilbertSymbol P (a * c ^ 2) b = placeHilbertSymbol P a b := by
   simp [placeHilbertSymbol_def, map_mul, map_pow]
+
 @[simp] theorem placeHilbertSymbol_mul_sq_right (P : Place k F) (a b c : Fˣ) :
     placeHilbertSymbol P a (b * c ^ 2) = placeHilbertSymbol P a b := by
   simp [placeHilbertSymbol_def, map_mul, map_pow]
 
 @[simp] theorem placeHilbertSymbol_inv_left (P : Place k F) (a b : Fˣ) :
     placeHilbertSymbol P a⁻¹ b = placeHilbertSymbol P a b := by simp [placeHilbertSymbol_def]
+
 @[simp] theorem placeHilbertSymbol_inv_right (P : Place k F) (a b : Fˣ) :
     placeHilbertSymbol P a b⁻¹ = placeHilbertSymbol P a b := by simp [placeHilbertSymbol_def]
 
@@ -104,6 +108,7 @@ theorem placeHilbertSymbol_self (P : Place k F) (a : Fˣ) :
 theorem placeHilbertSymbol_eq_one_of_isSquare_right (P : Place k F) (a : Fˣ) {b : Fˣ}
     (hb : IsSquare b) : placeHilbertSymbol P a b = 1 :=
   TauCeti.hilbertSymbol_eq_one_of_isSquare_right _ (hb.map (Units.map _))
+
 @[simp] theorem placeHilbertSymbol_sq_right (P : Place k F) (a c : Fˣ) :
     placeHilbertSymbol P a (c ^ 2) = 1 := placeHilbertSymbol_eq_one_of_isSquare_right P a ⟨c, sq c⟩
 
@@ -121,8 +126,10 @@ theorem placeHilbertSymbol_eq_one_of_isSquare_left (h2 : (2 : F) ≠ 0) (P : Pla
     (ha : IsSquare a) (b : Fˣ) : placeHilbertSymbol P a b = 1 := by
   let _ := invertibleOfNonzero (two_ne_zero_completion P h2)
   exact TauCeti.hilbertSymbol_eq_one_of_isSquare_left (ha.map (Units.map _)) _
+
 @[simp] theorem placeHilbertSymbol_one_left (h2 : (2 : F) ≠ 0) (P : Place k F) (b : Fˣ) :
     placeHilbertSymbol P 1 b = 1 := placeHilbertSymbol_eq_one_of_isSquare_left h2 P IsSquare.one b
+
 @[simp] theorem placeHilbertSymbol_sq_left (h2 : (2 : F) ≠ 0) (P : Place k F) (c b : Fˣ) :
     placeHilbertSymbol P (c ^ 2) b = 1 :=
   placeHilbertSymbol_eq_one_of_isSquare_left h2 P ⟨c, sq c⟩ b
@@ -242,6 +249,7 @@ theorem placeLocalHasse_def (P : Place k F) (c : RegularFormClass F) :
   let _ := isNonarchimedeanLocalField_completion hF P
   let _ := invertibleOfNonzero (two_ne_zero_completion P (Invertible.ne_zero (2 : F)))
   rw [placeLocalHasse_def, RegularFormClass.baseChange_zero, RegularFormClass.localHasse_zero]
+
 @[simp] theorem placeLocalHasse_one (P : Place k F) : placeLocalHasse hF P 1 = 1 := by
   let _ := isNonarchimedeanLocalField_completion hF P
   let _ := invertibleOfNonzero (two_ne_zero_completion P (Invertible.ne_zero (2 : F)))
@@ -314,6 +322,7 @@ variable {k F L : Type} [Field k] [Field F] [Field L]
 private def ffIdeleMulDistribMulAction :
     MulDistribMulAction (L ≃ₐ[F] L) (FunctionFieldIdeleGroup k L) :=
   MulDistribMulAction.compHom (FunctionFieldIdeleGroup k L) (ffIdeleGaloisAction k F L)
+
 private abbrev ffIdelesRep : Rep ℤ (L ≃ₐ[F] L) :=
   let _ := ffIdeleMulDistribMulAction (k := k) (F := F) (L := L)
   Rep.ofMulDistribMulAction (L ≃ₐ[F] L) (FunctionFieldIdeleGroup k L)

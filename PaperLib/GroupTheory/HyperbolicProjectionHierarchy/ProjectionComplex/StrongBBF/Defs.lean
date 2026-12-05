@@ -707,27 +707,34 @@ variable {ξ : ℝ} {D : ι → ι → ι → ℝ}
 
 /-- Positivity `0 < ξ` for `Metric.IsStrongBBFDist`. -/
 theorem IsStrongBBFDist.xi_pos (h : IsStrongBBFDist ξ D) : 0 < ξ := h.1
+
 /-- Nonnegativity `0 ≤ D x y z` for `Metric.IsStrongBBFDist`. -/
 theorem IsStrongBBFDist.nonneg (h : IsStrongBBFDist ξ D) (x y z : ι) : 0 ≤ D x y z := h.2.1 x y z
+
 /-- Symmetry `D x y z = D x z y` for `Metric.IsStrongBBFDist`. -/
 theorem IsStrongBBFDist.comm (h : IsStrongBBFDist ξ D) (x y z : ι) : D x y z = D x z y :=
   h.2.2.1 x y z
+
 /-- Diagonal vanishing `D x y y = 0` for `Metric.IsStrongBBFDist`. -/
 theorem IsStrongBBFDist.self (h : IsStrongBBFDist ξ D) (x y : ι) : D x y y = 0 := h.2.2.2.1 x y
+
 /-- Coarse triangle inequality `D x y z ≤ D x y w + D x w z + ξ` for `y, w, z ≠ x`. -/
 theorem IsStrongBBFDist.triangle (h : IsStrongBBFDist ξ D) {x y w z : ι}
     (hy : y ≠ x) (hw : w ≠ x) (hz : z ≠ x) : D x y z ≤ D x y w + D x w z + ξ :=
   h.2.2.2.2.1 x y w z hy hw hz
+
 /-- Strong Behrstock identity: if `ξ < D y x z` on distinct `x, y, z`, then `D x y w = D x z w`
 for every `w ≠ x`. -/
 theorem IsStrongBBFDist.strong_behrstock (h : IsStrongBBFDist ξ D) {x y z : ι}
     (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z) (hgt : ξ < D y x z) {w : ι} (hwx : w ≠ x) :
     D x y w = D x z w :=
   h.2.2.2.2.2.1 x y z hxy hyz hxz hgt w hwx
+
 /-- Special case `w = z` of Strong Behrstock: `ξ < D y x z` forces `D x y z = 0`. -/
 theorem IsStrongBBFDist.eq_zero_of_gt (h : IsStrongBBFDist ξ D) {x y z : ι}
     (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z) (hgt : ξ < D y x z) : D x y z = 0 := by
   rw [h.strong_behrstock hxy hyz hxz hgt hxz.symm, h.self]
+
 /-- Finiteness of `{y | y ≠ x ∧ y ≠ z ∧ ξ < D y x z}` for `x ≠ z`. -/
 theorem IsStrongBBFDist.finite_large (h : IsStrongBBFDist ξ D) {x z : ι} (hxz : x ≠ z) :
     {y : ι | y ≠ x ∧ y ≠ z ∧ ξ < D y x z}.Finite :=

@@ -245,12 +245,16 @@ def reindex (eV : V ≃ V') (eE : E ≃ E') (N : ImpedanceNetwork V E K) :
 
 @[simp, grind =] theorem reindex_src (eV : V ≃ V') (eE : E ≃ E') (N : ImpedanceNetwork V E K)
     (e' : E') : (N.reindex eV eE).src e' = eV (N.src (eE.symm e')) := by rfl
+
 @[simp, grind =] theorem reindex_dst (eV : V ≃ V') (eE : E ≃ E') (N : ImpedanceNetwork V E K)
     (e' : E') : (N.reindex eV eE).dst e' = eV (N.dst (eE.symm e')) := by rfl
+
 @[simp, grind =] theorem reindex_imp (eV : V ≃ V') (eE : E ≃ E') (N : ImpedanceNetwork V E K)
     (e' : E') : (N.reindex eV eE).imp e' = N.imp (eE.symm e') := by rfl
+
 @[simp, grind =] theorem reindex_source (eV : V ≃ V') (eE : E ≃ E') (N : ImpedanceNetwork V E K) :
     (N.reindex eV eE).source = eV N.source := by rfl
+
 @[simp, grind =] theorem reindex_sink (eV : V ≃ V') (eE : E ≃ E') (N : ImpedanceNetwork V E K) :
     (N.reindex eV eE).sink = eV N.sink := by rfl
 
@@ -307,9 +311,13 @@ def singleEdge (z : K) : ImpedanceNetwork Bool Unit K where
   source := false; sink := true; source_ne_sink := Bool.false_ne_true
 
 @[simp, grind =] theorem singleEdge_src (z : K) (e : Unit) : (singleEdge z).src e = false := by rfl
+
 @[simp, grind =] theorem singleEdge_dst (z : K) (e : Unit) : (singleEdge z).dst e = true := by rfl
+
 @[simp, grind =] theorem singleEdge_imp (z : K) (e : Unit) : (singleEdge z).imp e = z := by rfl
+
 @[simp, grind =] theorem singleEdge_source (z : K) : (singleEdge z).source = false := by rfl
+
 @[simp, grind =] theorem singleEdge_sink (z : K) : (singleEdge z).sink = true := by rfl
 
 /-- A single edge of impedance `z` has linear impedance `z`. -/
@@ -332,12 +340,16 @@ def negImp [Neg K] (N : ImpedanceNetwork V E K) : ImpedanceNetwork V E K where
 
 @[simp, grind =] theorem negImp_src [Neg K] (N : ImpedanceNetwork V E K) (e : E) :
     N.negImp.src e = N.src e := by rfl
+
 @[simp, grind =] theorem negImp_dst [Neg K] (N : ImpedanceNetwork V E K) (e : E) :
     N.negImp.dst e = N.dst e := by rfl
+
 @[simp, grind =] theorem negImp_imp [Neg K] (N : ImpedanceNetwork V E K) (e : E) :
     N.negImp.imp e = -N.imp e := by rfl
+
 @[simp, grind =] theorem negImp_source [Neg K] (N : ImpedanceNetwork V E K) :
     N.negImp.source = N.source := by rfl
+
 @[simp, grind =] theorem negImp_sink [Neg K] (N : ImpedanceNetwork V E K) :
     N.negImp.sink = N.sink := by rfl
 
@@ -363,12 +375,16 @@ def scaleImp [Mul K] (a : K) (N : ImpedanceNetwork V E K) : ImpedanceNetwork V E
 
 @[simp, grind =] theorem scaleImp_src [Mul K] (a : K) (N : ImpedanceNetwork V E K) (e : E) :
     (N.scaleImp a).src e = N.src e := by rfl
+
 @[simp, grind =] theorem scaleImp_dst [Mul K] (a : K) (N : ImpedanceNetwork V E K) (e : E) :
     (N.scaleImp a).dst e = N.dst e := by rfl
+
 @[simp, grind =] theorem scaleImp_imp [Mul K] (a : K) (N : ImpedanceNetwork V E K) (e : E) :
     (N.scaleImp a).imp e = a * N.imp e := by rfl
+
 @[simp, grind =] theorem scaleImp_source [Mul K] (a : K) (N : ImpedanceNetwork V E K) :
     (N.scaleImp a).source = N.source := by rfl
+
 @[simp, grind =] theorem scaleImp_sink [Mul K] (a : K) (N : ImpedanceNetwork V E K) :
     (N.scaleImp a).sink = N.sink := by rfl
 

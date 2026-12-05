@@ -55,17 +55,21 @@ def multiOpenGraph (ends : E → Sym2 V) (ω : E → Bool) : SimpleGraph V where
   Adj u v := u ≠ v ∧ ∃ e : E, ends e = s(u, v) ∧ ω e = true
   symm := ⟨fun _ _ ⟨hne, e, he, hω⟩ ↦ ⟨hne.symm, e, by rwa [Sym2.eq_swap], hω⟩⟩
   loopless := ⟨fun _ ⟨h, _⟩ ↦ h rfl⟩
+
 /-- Definitional unfolding of `multiOpenGraph`. -/
 theorem multiOpenGraph_def (ends : E → Sym2 V) (ω : E → Bool) :
     multiOpenGraph ends ω =
       { Adj := fun u v ↦ u ≠ v ∧ ∃ e : E, ends e = s(u, v) ∧ ω e = true
         symm := ⟨fun _ _ ⟨hne, e, he, hω⟩ ↦ ⟨hne.symm, e, by rwa [Sym2.eq_swap], hω⟩⟩
         loopless := ⟨fun _ ⟨h, _⟩ ↦ h rfl⟩ } := rfl
+
 @[simp, grind =] theorem multiOpenGraph_adj (ends : E → Sym2 V) (ω : E → Bool) (u v : V) :
     (multiOpenGraph ends ω).Adj u v ↔ u ≠ v ∧ ∃ e : E, ends e = s(u, v) ∧ ω e = true := Iff.rfl
+
 /-- Opening more edges can only add adjacencies in `multiOpenGraph`. -/
 theorem multiOpenGraph_mono (ends : E → Sym2 V) : Monotone (multiOpenGraph ends) :=
   fun _ _ hle _ _ ⟨hne, e, he, hω⟩ ↦ ⟨hne, e, he, Bool.le_iff_imp.mp (hle e) hω⟩
+
 @[simp, grind =] theorem multiOpenGraph_false (ends : E → Sym2 V) :
     multiOpenGraph ends (fun _ ↦ false) = ⊥ := by ext u v; simp
 
@@ -87,9 +91,11 @@ theorem multiOpenGraph_inf_le (ends : E → Sym2 V) (ω ω' : E → Bool) :
 /-- Number of connected components $k(\omega)$ of `multiOpenGraph ends ω`. -/
 noncomputable def multiComponentCount (ends : E → Sym2 V) (ω : E → Bool) : ℕ :=
   Nat.card (multiOpenGraph ends ω).ConnectedComponent
+
 /-- Definitional unfolding of `multiComponentCount`. -/
 theorem multiComponentCount_def (ends : E → Sym2 V) (ω : E → Bool) :
     multiComponentCount ends ω = Nat.card (multiOpenGraph ends ω).ConnectedComponent := rfl
+
 @[simp, grind =] theorem multiComponentCount_false [Fintype V] (ends : E → Sym2 V) :
     multiComponentCount ends (fun _ ↦ false) = Fintype.card V := by
   rw [multiComponentCount_def, multiOpenGraph_false]
@@ -97,9 +103,11 @@ theorem multiComponentCount_def (ends : E → Sym2 V) (ω : E → Bool) :
     Equiv.ofBijective (⊥ : SimpleGraph V).connectedComponentMk
       ⟨fun _ _ h ↦ by simpa [ConnectedComponent.eq, reachable_bot] using h, fun c ↦ c.exists_rep⟩
   rw [← Nat.card_congr e, Nat.card_eq_fintype_card]
+
 /-- On any nonempty finite vertex set, every bond configuration has at least one component. -/
 theorem multiComponentCount_pos [Finite V] [Nonempty V] (ends : E → Sym2 V) (ω : E → Bool) :
     0 < multiComponentCount ends ω := Nat.card_pos
+
 /-- On any finite vertex set, `multiComponentCount` is at most `Fintype.card V`. -/
 theorem multiComponentCount_le_card [Fintype V] (ends : E → Sym2 V) (ω : E → Bool) :
     multiComponentCount ends ω ≤ Fintype.card V :=
@@ -211,15 +219,18 @@ $W_{G, q, p}(\omega) = \bigl(\prod_{e \in E} p_e^{\omega_e} (1 - p_e)^{1 - \omeg
 q^{k(\omega)}$. -/
 noncomputable def weightedFKWeight (ends : E → Sym2 V) (q : ℝ) (p : E → ℝ) (ω : E → Bool) : ℝ :=
   (∏ e : E, if ω e then p e else 1 - p e) * q ^ multiComponentCount ends ω
+
 /-- Definitional unfolding of `weightedFKWeight`. -/
 theorem weightedFKWeight_def (ends : E → Sym2 V) (q : ℝ) (p : E → ℝ) (ω : E → Bool) :
     weightedFKWeight ends q p ω =
       (∏ e : E, if ω e then p e else 1 - p e) * q ^ multiComponentCount ends ω := rfl
+
 /-- When $q \ge 0$ and $p_e \in [0, 1]$ for all $e$, every `weightedFKWeight` is nonnegative. -/
 theorem weightedFKWeight_nonneg (ends : E → Sym2 V) {q : ℝ} {p : E → ℝ} (hq : 0 ≤ q)
     (hp : ∀ e, p e ∈ Set.Icc 0 1) (ω : E → Bool) : 0 ≤ weightedFKWeight ends q p ω :=
   mul_nonneg (Finset.prod_nonneg fun e _ ↦ by
     cases ω e <;> [exact sub_nonneg.mpr (hp e).2; exact (hp e).1]) (pow_nonneg hq _)
+
 /-- When $q > 0$ and $p_e \in (0, 1)$ for all $e$, every `weightedFKWeight` is strictly positive. -/
 theorem weightedFKWeight_pos (ends : E → Sym2 V) {q : ℝ} {p : E → ℝ} (hq : 0 < q)
     (hp : ∀ e, p e ∈ Set.Ioo 0 1) (ω : E → Bool) : 0 < weightedFKWeight ends q p ω :=
@@ -284,9 +295,11 @@ variable {V E : Type*} [Fintype E] [DecidableEq E]
 $Z_{G, q, p} = \sum_{\omega \in \{0, 1\}^E} W_{G, q, p}(\omega)$. -/
 noncomputable def weightedFKPartition (ends : E → Sym2 V) (q : ℝ) (p : E → ℝ) : ℝ :=
   ∑ ω : E → Bool, weightedFKWeight ends q p ω
+
 /-- Definitional unfolding of `weightedFKPartition`. -/
 theorem weightedFKPartition_def (ends : E → Sym2 V) (q : ℝ) (p : E → ℝ) :
     weightedFKPartition ends q p = ∑ ω : E → Bool, weightedFKWeight ends q p ω := rfl
+
 /-- When $q > 0$ and $p_e \in [0, 1]$ for all $e$, `weightedFKPartition` is strictly positive. -/
 theorem weightedFKPartition_pos (ends : E → Sym2 V) {q : ℝ} {p : E → ℝ} (hq : 0 < q)
     (hp : ∀ e, p e ∈ Set.Icc 0 1) : 0 < weightedFKPartition ends q p := by
@@ -302,15 +315,18 @@ theorem weightedFKPartition_pos (ends : E → Sym2 V) {q : ℝ} {p : E → ℝ} 
 via `latticeGibbsMeasure` of `weightedFKWeight`. -/
 noncomputable def weightedFKMeasure (ends : E → Sym2 V) (q : ℝ) (p : E → ℝ) : Measure (E → Bool) :=
   latticeGibbsMeasure (weightedFKWeight ends q p)
+
 /-- Definitional unfolding of `weightedFKMeasure`. -/
 theorem weightedFKMeasure_def (ends : E → Sym2 V) (q : ℝ) (p : E → ℝ) :
     weightedFKMeasure ends q p = latticeGibbsMeasure (weightedFKWeight ends q p) := rfl
+
 /-- When $q > 0$ and $p_e \in [0, 1]$ for all $e$, `weightedFKMeasure` is a probability measure. -/
 theorem isProbabilityMeasure_weightedFKMeasure (ends : E → Sym2 V) {q : ℝ} {p : E → ℝ}
     (hq : 0 < q) (hp : ∀ e, p e ∈ Set.Icc 0 1) :
     IsProbabilityMeasure (weightedFKMeasure ends q p) :=
   isProbabilityMeasure_latticeGibbsMeasure (weightedFKWeight_nonneg ends hq.le hp)
     (weightedFKPartition_pos ends hq hp)
+
 /-- Real-valued probability of an event under `weightedFKMeasure`. -/
 theorem weightedFKMeasure_real_apply (ends : E → Sym2 V) {q : ℝ} {p : E → ℝ} (hq : 0 ≤ q)
     (hp : ∀ e, p e ∈ Set.Icc 0 1) (s : Set (E → Bool)) :
@@ -318,6 +334,7 @@ theorem weightedFKMeasure_real_apply (ends : E → Sym2 V) {q : ℝ} {p : E → 
       (∑ ω, s.indicator (weightedFKWeight ends q p) ω) / weightedFKPartition ends q p := by
   rw [weightedFKMeasure_def, latticeGibbsMeasure_real_apply (weightedFKWeight_nonneg ends hq hp),
     weightedFKPartition_def]
+
 /-- Bochner expectation under `weightedFKMeasure`. -/
 theorem integral_weightedFKMeasure (ends : E → Sym2 V) {q : ℝ} {p : E → ℝ} (hq : 0 ≤ q)
     (hp : ∀ e, p e ∈ Set.Icc 0 1) (f : (E → Bool) → ℝ) :
@@ -606,13 +623,16 @@ variable {V E : Type*}
 
 /-- FK–Ising edge probability $p_e = 1 - e^{-2 J_e}$ associated with $J : E \to \mathbb{R}$. -/
 noncomputable def fkIsingEdgeProb (J : E → ℝ) (e : E) : ℝ := 1 - Real.exp (-2 * J e)
+
 /-- Definitional unfolding of `fkIsingEdgeProb`. -/
 theorem fkIsingEdgeProb_def (J : E → ℝ) (e : E) :
     fkIsingEdgeProb J e = 1 - Real.exp (-2 * J e) := rfl
+
 /-- For ferromagnetic coupling $J_e \ge 0$, $p_e = 1 - e^{-2 J_e} \in [0, 1]$. -/
 theorem fkIsingEdgeProb_mem_Icc {J : E → ℝ} {e : E} (hJ : 0 ≤ J e) :
     fkIsingEdgeProb J e ∈ Set.Icc 0 1 :=
   ⟨sub_nonneg.mpr (Real.exp_le_one_iff.mpr (by linarith)), sub_le_self _ (Real.exp_pos _).le⟩
+
 /-- For strictly ferromagnetic coupling $J_e > 0$, $p_e = 1 - e^{-2 J_e} \in (0, 1)$. -/
 theorem fkIsingEdgeProb_mem_Ioo {J : E → ℝ} {e : E} (hJ : 0 < J e) :
     fkIsingEdgeProb J e ∈ Set.Ioo 0 1 :=
@@ -622,18 +642,22 @@ theorem fkIsingEdgeProb_mem_Ioo {J : E → ℝ} {e : E} (hJ : 0 < J e) :
 such that every connected component of `multiOpenGraph ends ω` intersects $A$ evenly. -/
 def fkEvenComponentEvent (ends : E → Sym2 V) (A : Finset V) : Set (E → Bool) :=
   {ω | ∀ c : (multiOpenGraph ends ω).ConnectedComponent, Even ((A : Set V) ∩ c.supp).ncard}
+
 /-- Definitional unfolding of `fkEvenComponentEvent`. -/
 theorem fkEvenComponentEvent_def (ends : E → Sym2 V) (A : Finset V) :
     fkEvenComponentEvent ends A =
       {ω | ∀ c : (multiOpenGraph ends ω).ConnectedComponent,
         Even ((A : Set V) ∩ c.supp).ncard} := rfl
+
 @[simp, grind =] theorem mem_fkEvenComponentEvent (ends : E → Sym2 V) (A : Finset V)
     (ω : E → Bool) :
     ω ∈ fkEvenComponentEvent ends A ↔
       ∀ c : (multiOpenGraph ends ω).ConnectedComponent, Even ((A : Set V) ∩ c.supp).ncard :=
   Iff.rfl
+
 @[simp, grind =] theorem fkEvenComponentEvent_empty (ends : E → Sym2 V) :
     fkEvenComponentEvent ends (∅ : Finset V) = Set.univ := by ext ω; simp
+
 @[simp, grind =] theorem fkEvenComponentEvent_singleton (ends : E → Sym2 V) (x : V) :
     fkEvenComponentEvent ends ({x} : Finset V) = ∅ := by
   ext ω; simp only [mem_fkEvenComponentEvent, Set.mem_empty_iff_false, iff_false, not_forall]
@@ -671,10 +695,12 @@ theorem fkEvenComponentEvent_pair_eq [DecidableEq V] (ends : E → Sym2 V) {x y 
 /-- Pairwise Ising spin product $\sigma_u \sigma_v \in \{-1, +1\}$ on $s(u, v)$. -/
 def fkEdgeSpinProd (σ : V → Bool) (e : Sym2 V) : ℝ :=
   Sym2.lift ⟨fun u v ↦ isingSpin (σ u) * isingSpin (σ v), fun _ _ ↦ mul_comm _ _⟩ e
+
 /-- Definitional unfolding of `fkEdgeSpinProd`. -/
 theorem fkEdgeSpinProd_def (σ : V → Bool) (e : Sym2 V) :
     fkEdgeSpinProd σ e =
       Sym2.lift ⟨fun u v ↦ isingSpin (σ u) * isingSpin (σ v), fun _ _ ↦ mul_comm _ _⟩ e := rfl
+
 @[simp, grind =] theorem fkEdgeSpinProd_mk (σ : V → Bool) (u v : V) :
     fkEdgeSpinProd σ s(u, v) = isingSpin (σ u) * isingSpin (σ v) := rfl
 
@@ -682,9 +708,11 @@ theorem fkEdgeSpinProd_def (σ : V → Bool) (e : Sym2 V) :
 $w_{G, J}(\sigma) = \exp\bigl(\sum_{e \in E} J_e \sigma_{u_e} \sigma_{v_e}\bigr)$. -/
 noncomputable def fkMultiBoltzmannWeight [Fintype E] (ends : E → Sym2 V) (J : E → ℝ)
     (σ : V → Bool) : ℝ := Real.exp (∑ e : E, J e * fkEdgeSpinProd σ (ends e))
+
 /-- Definitional unfolding of `fkMultiBoltzmannWeight`. -/
 theorem fkMultiBoltzmannWeight_def [Fintype E] (ends : E → Sym2 V) (J : E → ℝ) (σ : V → Bool) :
     fkMultiBoltzmannWeight ends J σ = Real.exp (∑ e : E, J e * fkEdgeSpinProd σ (ends e)) := rfl
+
 /-- Every multigraph Ising Boltzmann weight is strictly positive. -/
 theorem fkMultiBoltzmannWeight_pos [Fintype E] (ends : E → Sym2 V) (J : E → ℝ) (σ : V → Bool) :
     0 < fkMultiBoltzmannWeight ends J σ := Real.exp_pos _
@@ -696,6 +724,7 @@ noncomputable def fkMultiIsingExpect [Fintype V] [DecidableEq V] [Fintype E] (en
     (J : E → ℝ) (f : (V → Bool) → ℝ) : ℝ :=
   (∑ σ : V → Bool, fkMultiBoltzmannWeight ends J σ * f σ) /
     ∑ σ : V → Bool, fkMultiBoltzmannWeight ends J σ
+
 /-- Definitional unfolding of `fkMultiIsingExpect`. -/
 theorem fkMultiIsingExpect_def [Fintype V] [DecidableEq V] [Fintype E] (ends : E → Sym2 V)
     (J : E → ℝ) (f : (V → Bool) → ℝ) :

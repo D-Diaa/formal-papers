@@ -450,8 +450,11 @@ scoped instance instAddCommGroup : AddCommGroup (TrivialInt G) :=
   Equiv.addCommGroup ⟨val, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[scoped simp] theorem val_zero : (0 : TrivialInt G).val = 0 := rfl
+
 @[scoped simp] theorem val_add (x y : TrivialInt G) : (x + y).val = x.val + y.val := rfl
+
 @[scoped simp] theorem val_neg (x : TrivialInt G) : (-x).val = -x.val := rfl
+
 @[scoped simp] theorem val_sub (x y : TrivialInt G) : (x - y).val = x.val - y.val := rfl
 
 @[scoped simp]
@@ -466,7 +469,9 @@ scoped instance instIsAddTorsionFree : IsAddTorsionFree (TrivialInt G) where
 
 /-- Discrete topology on `TrivialInt G`. -/
 scoped instance instTopologicalSpace : TopologicalSpace (TrivialInt G) := ⊥
+
 scoped instance instDiscreteTopology : DiscreteTopology (TrivialInt G) := ⟨rfl⟩
+
 scoped instance instIsTopologicalAddGroup : IsTopologicalAddGroup (TrivialInt G) := ⟨⟩
 
 end Carrier
@@ -520,9 +525,11 @@ scoped instance instAddCommGroup : AddCommGroup (outsideDivisorModule F S) :=
   Equiv.addCommGroup ⟨toDFinsupp, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[scoped simp] theorem toDFinsupp_zero : (0 : outsideDivisorModule F S).toDFinsupp = 0 := rfl
+
 @[scoped simp]
 theorem toDFinsupp_add (x y : outsideDivisorModule F S) :
     (x + y).toDFinsupp = x.toDFinsupp + y.toDFinsupp := rfl
+
 @[scoped simp]
 theorem toDFinsupp_sub (x y : outsideDivisorModule F S) :
     (x - y).toDFinsupp = x.toDFinsupp - y.toDFinsupp := rfl
@@ -534,7 +541,9 @@ theorem toDFinsupp_nsmul (k : ℕ) (x : outsideDivisorModule F S) :
 
 /-- Discrete topology on `outsideDivisorModule F S`. -/
 scoped instance instTopologicalSpace : TopologicalSpace (outsideDivisorModule F S) := ⊥
+
 scoped instance instDiscreteTopology : DiscreteTopology (outsideDivisorModule F S) := ⟨rfl⟩
+
 scoped instance instIsTopologicalAddGroup : IsTopologicalAddGroup (outsideDivisorModule F S) := ⟨⟩
 
 /-- Coordinatewise right-translation action of $G_{F, S}$ on `outsideDivisorModule F S`. -/

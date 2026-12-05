@@ -76,11 +76,13 @@ variable (A : FAIDAlphabet)
 
 /-- Bit-width constraint `s ≤ 2^(b - 1) - 1` for a `b`-bit FAID alphabet. -/
 def bBitBound (b : ℕ) : Prop := A.s ≤ 2 ^ (b - 1) - 1
+
 @[simp] theorem bBitBound_iff (b : ℕ) : A.bBitBound b ↔ A.s ≤ 2 ^ (b - 1) - 1 := Iff.rfl
 
 /-- Upper threshold `T_{j+1}` in `WithTop ℝ`, taking value `⊤` when `j = s - 1`. -/
 def upperThreshold (j : Fin A.s) : WithTop ℝ :=
   if h : j.1 + 1 < A.s then ↑(A.thresholds ⟨j.1 + 1, h⟩) else ⊤
+
 /-- Definitional unfolding of `FAIDAlphabet.upperThreshold`. -/
 theorem upperThreshold_def (j : Fin A.s) :
     A.upperThreshold j = if h : j.1 + 1 < A.s then ↑(A.thresholds ⟨j.1 + 1, h⟩) else ⊤ := by rfl
@@ -102,8 +104,10 @@ theorem mem_messageSet_iff (m : ℝ) :
 
 @[simp] theorem zero_mem_messageSet : (0 : ℝ) ∈ A.messageSet :=
   (A.mem_messageSet_iff 0).mpr (Or.inl rfl)
+
 @[simp] theorem level_mem_messageSet (j : Fin A.s) : A.levels j ∈ A.messageSet :=
   (A.mem_messageSet_iff _).mpr (Or.inr ⟨j, Or.inl rfl⟩)
+
 @[simp] theorem neg_level_mem_messageSet (j : Fin A.s) : -A.levels j ∈ A.messageSet :=
   (A.mem_messageSet_iff _).mpr (Or.inr ⟨j, Or.inr rfl⟩)
 
@@ -135,12 +139,17 @@ theorem messageSet_card_lt_two_pow {b : ℕ} (hb : 1 ≤ b) (hbound : A.bBitBoun
 
 /-- Subtype `{m : ℝ // m ∈ A.messageSet}` representing the finite message alphabet `ℳ`. -/
 abbrev Message : Type := {m : ℝ // m ∈ A.messageSet}
+
 /-- Sign inversion on `A.Message`. -/
 instance instNegMessage : Neg A.Message where neg m := ⟨-m.1, A.neg_mem_messageSet m.2⟩
+
 /-- Zero message in `A.Message`. -/
 instance instZeroMessage : Zero A.Message where zero := ⟨0, A.zero_mem_messageSet⟩
+
 @[simp] theorem coe_neg_message (m : A.Message) : ((-m : A.Message) : ℝ) = -m.1 := by rfl
+
 @[simp] theorem coe_zero_message : ((0 : A.Message) : ℝ) = 0 := by rfl
+
 /-- Cardinality of `A.Message` equals `2 * A.s + 1`. -/
 theorem card_message : Fintype.card A.Message = 2 * A.s + 1 := by
   rw [Fintype.card_coe, A.messageSet_card]
@@ -149,6 +158,7 @@ theorem card_message : Fintype.card A.Message = 2 * A.s + 1 := by
 def sortedLevel (k : Fin (2 * A.s + 1)) : ℝ :=
   if hk : k.1 < A.s then -A.levels ⟨A.s - 1 - k.1, by omega⟩
   else if hk' : k.1 = A.s then 0 else A.levels ⟨k.1 - A.s - 1, by omega⟩
+
 /-- Definitional unfolding of `FAIDAlphabet.sortedLevel`. -/
 theorem sortedLevel_def (k : Fin (2 * A.s + 1)) :
     A.sortedLevel k = if hk : k.1 < A.s then -A.levels ⟨A.s - 1 - k.1, by omega⟩
@@ -202,11 +212,15 @@ theorem sortedMessage_rev (k : Fin (2 * A.s + 1)) :
 
 /-- Subtype `{z : ℝ // z = A.channelVal ∨ z = -A.channelVal}` representing `{±C}`. -/
 abbrev ChannelVal : Type := {z : ℝ // z = A.channelVal ∨ z = -A.channelVal}
+
 /-- Positive channel value `+C` corresponding to received bit `0`. -/
 def posChannel : A.ChannelVal := ⟨A.channelVal, Or.inl rfl⟩
+
 /-- Negative channel value `-C` corresponding to received bit `1`. -/
 def negChannel : A.ChannelVal := ⟨-A.channelVal, Or.inr rfl⟩
+
 @[simp] theorem coe_posChannel : (A.posChannel : ℝ) = A.channelVal := by rfl
+
 @[simp] theorem coe_negChannel : (A.negChannel : ℝ) = -A.channelVal := by rfl
 
 /-- Distinctness of `-C` and `+C`. -/
@@ -216,7 +230,9 @@ theorem negChannel_ne_posChannel : A.negChannel ≠ A.posChannel := fun h ↦ by
 
 /-- Bipolar BSC mapping `y ↦ (-1)^y * C`: `0 ↦ +C`, `1 ↦ -C`. -/
 def bipolarMap (y : ZMod 2) : A.ChannelVal := if y = 0 then A.posChannel else A.negChannel
+
 @[simp] theorem bipolarMap_zero : A.bipolarMap 0 = A.posChannel := by simp [bipolarMap]
+
 @[simp] theorem bipolarMap_one : A.bipolarMap 1 = A.negChannel := by simp [bipolarMap]
 
 @[simp] theorem bipolarMap_add_one (y : ZMod 2) :
@@ -332,6 +348,7 @@ section Rules
 /-- Check-node min-sum update rule `Ψ(m) = (∏ i, sgn(m i)) * min_i |m i|`. -/
 noncomputable def cnUpdate {k : ℕ} [NeZero k] (m : Fin k → ℝ) : ℝ :=
   (∏ i : Fin k, Real.sign (m i)) * Finset.univ.inf' Finset.univ_nonempty (fun i ↦ |m i|)
+
 /-- Definitional unfolding of `cnUpdate`. -/
 theorem cnUpdate_def {k : ℕ} [NeZero k] (m : Fin k → ℝ) : cnUpdate m =
     (∏ i : Fin k, Real.sign (m i)) * Finset.univ.inf' Finset.univ_nonempty (fun i ↦ |m i|) := by
@@ -404,6 +421,7 @@ theorem bpMinSumCheckToVar_eq_cnUpdate {V C F : Type*} [Zero F] [DecidableEq F] 
 /-- Bit-likelihood estimate `Υ` at a variable node: sum of `dv` incoming messages plus channel
 value `z`. -/
 def bitLikelihood (z : ℝ) {dv : ℕ} (m : Fin dv → ℝ) : ℝ := (∑ i, m i) + z
+
 @[simp] theorem bitLikelihood_def (z : ℝ) {dv : ℕ} (m : Fin dv → ℝ) :
     bitLikelihood z m = (∑ i, m i) + z := by rfl
 
@@ -422,13 +440,17 @@ theorem bpOutput_eq_bitLikelihood {V C F : Type*} [Zero F] [DecidableEq F] [Fint
 /-- Tie-preserving hard bit decision rule: `0` if `u > 0`, `1` if `u < 0`, and `y` if `u = 0`. -/
 noncomputable def faidHardDecision (y : ZMod 2) (u : ℝ) : ZMod 2 :=
   if 0 < u then 0 else if u < 0 then 1 else y
+
 /-- Definitional unfolding of `faidHardDecision`. -/
 theorem faidHardDecision_def (y : ZMod 2) (u : ℝ) :
     faidHardDecision y u = if 0 < u then 0 else if u < 0 then 1 else y := by rfl
+
 @[simp] theorem faidHardDecision_pos (y : ZMod 2) {u : ℝ} (hu : 0 < u) :
     faidHardDecision y u = 0 := by simp [faidHardDecision_def, hu]
+
 @[simp] theorem faidHardDecision_neg_lt (y : ZMod 2) {u : ℝ} (hu : u < 0) :
     faidHardDecision y u = 1 := by simp [faidHardDecision_def, not_lt_of_gt hu, hu]
+
 @[simp] theorem faidHardDecision_zero (y : ZMod 2) : faidHardDecision y 0 = y := by
   simp [faidHardDecision_def]
 
@@ -459,6 +481,7 @@ variable {A : FAIDAlphabet} {dv : ℕ}
 /-- Permutation symmetry of the variable-node update map `Φ`. -/
 def IsPermutationSymmetric (D : FAID A dv) : Prop :=
   ∀ z (n : Fin (dv - 1) → A.Message) (σ : Equiv.Perm (Fin (dv - 1))), D.phi z (n ∘ σ) = D.phi z n
+
 @[simp] theorem isPermutationSymmetric_iff (D : FAID A dv) : D.IsPermutationSymmetric ↔
     ∀ z (n : Fin (dv - 1) → A.Message) (σ : Equiv.Perm (Fin (dv - 1))),
       D.phi z (n ∘ σ) = D.phi z n := Iff.rfl
@@ -466,12 +489,14 @@ def IsPermutationSymmetric (D : FAID A dv) : Prop :=
 /-- Channel/sign symmetry `Φ(+C, n) = -Φ(-C, -n)`. -/
 def IsChannelSymmetric (D : FAID A dv) : Prop :=
   ∀ n : Fin (dv - 1) → A.Message, D.phi A.posChannel n = -D.phi A.negChannel (fun i ↦ -n i)
+
 @[simp] theorem isChannelSymmetric_iff (D : FAID A dv) : D.IsChannelSymmetric ↔
     ∀ n : Fin (dv - 1) → A.Message, D.phi A.posChannel n = -D.phi A.negChannel (fun i ↦ -n i) :=
   Iff.rfl
 
 /-- A symmetric FAID satisfies both permutation symmetry and channel/sign symmetry. -/
 def IsSymmetric (D : FAID A dv) : Prop := D.IsPermutationSymmetric ∧ D.IsChannelSymmetric
+
 @[simp] theorem isSymmetric_iff (D : FAID A dv) :
     D.IsSymmetric ↔ D.IsPermutationSymmetric ∧ D.IsChannelSymmetric := Iff.rfl
 
@@ -479,12 +504,14 @@ def IsSymmetric (D : FAID A dv) : Prop := D.IsPermutationSymmetric ∧ D.IsChann
 noncomputable def ofWeights (A : FAIDAlphabet) (dv : ℕ)
     (ω : A.ChannelVal → (Fin (dv - 1) → A.Message) → ℝ) : FAID A dv where
   phi z n := ⟨A.quantize ((∑ i, (n i).1) + ω z n * z.1), A.quantize_mem_messageSet _⟩
+
 @[simp] theorem ofWeights_phi_coe (ω : A.ChannelVal → (Fin (dv - 1) → A.Message) → ℝ)
     (z : A.ChannelVal) (n : Fin (dv - 1) → A.Message) :
     ((ofWeights A dv ω).phi z n).1 = A.quantize ((∑ i, (n i).1) + ω z n * z.1) := by rfl
 
 /-- Linear FAID predicate: realized by a constant channel weight `ω₀`. -/
 def IsLinear (D : FAID A dv) : Prop := ∃ ω₀ : ℝ, D = ofWeights A dv (fun _ _ ↦ ω₀)
+
 @[simp] theorem isLinear_iff (D : FAID A dv) :
     D.IsLinear ↔ ∃ ω₀ : ℝ, D = ofWeights A dv (fun _ _ ↦ ω₀) := Iff.rfl
 
@@ -519,8 +546,10 @@ variable {A : FAIDAlphabet} {dv n : ℕ}
 /-- Drop the first decoder from a non-empty `FAIDDiversity`. -/
 def tail (div : FAIDDiversity A dv (n + 1)) : FAIDDiversity A dv n where
   decoders := div.decoders ∘ Fin.succ; maxIters := div.maxIters ∘ Fin.succ
+
 @[simp] theorem tail_decoders (div : FAIDDiversity A dv (n + 1)) (j : Fin n) :
     div.tail.decoders j = div.decoders j.succ := by rfl
+
 @[simp] theorem tail_maxIters (div : FAIDDiversity A dv (n + 1)) (j : Fin n) :
     div.tail.maxIters j = div.maxIters j.succ := by rfl
 
@@ -530,11 +559,15 @@ def cons (D₁ : FAID A dv) (I₁ : ℕ) (div : FAIDDiversity A dv n) : FAIDDive
 
 variable (D₁ : FAID A dv) (I₁ : ℕ) (div : FAIDDiversity A dv n)
 @[simp] theorem cons_decoders_zero : (div.cons D₁ I₁).decoders 0 = D₁ := by rfl
+
 @[simp] theorem cons_decoders_succ (j : Fin n) :
     (div.cons D₁ I₁).decoders j.succ = div.decoders j := by rfl
+
 @[simp] theorem cons_maxIters_zero : (div.cons D₁ I₁).maxIters 0 = I₁ := by rfl
+
 @[simp] theorem cons_maxIters_succ (j : Fin n) :
     (div.cons D₁ I₁).maxIters j.succ = div.maxIters j := by rfl
+
 @[simp] theorem cons_tail : (div.cons D₁ I₁).tail = div := by ext j <;> rfl
 
 end FAIDDiversity
@@ -547,13 +580,16 @@ section ErrorBalls
 `e` with `hammingNorm e ≤ t`. -/
 noncomputable def errorBall {V : Type*} [Fintype V] (t : ℕ) : Finset (V → ZMod 2) := by
   classical exact Finset.univ.filter fun e : V → ZMod 2 ↦ hammingNorm e ≤ t
+
 /-- Definitional unfolding of `errorBall`. -/
 theorem errorBall_def {V : Type*} [Fintype V] [DecidableEq V] (t : ℕ) : errorBall t =
     Finset.univ.filter fun e : V → ZMod 2 ↦ hammingNorm e ≤ t := by
       classical ext e; simp [errorBall]
+
 /-- Membership characterization for `errorBall`. -/
 @[simp, grind =] theorem mem_errorBall_iff {V : Type*} [Fintype V] (t : ℕ) (e : V → ZMod 2) :
     e ∈ errorBall t ↔ hammingNorm e ≤ t := by classical simp [errorBall]
+
 /-- The all-zero error pattern belongs to `errorBall t` for every `t : ℕ`. -/
 theorem zero_mem_errorBall {V : Type*} [Fintype V] (t : ℕ) :
     (0 : V → ZMod 2) ∈ errorBall t := by

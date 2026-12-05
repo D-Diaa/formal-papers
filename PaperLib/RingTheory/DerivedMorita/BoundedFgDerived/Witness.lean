@@ -91,6 +91,7 @@ theorem not_isUnboundedDerivedEquivalent_of_nontrivial_of_subsingleton :
       ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} A) 0).app
         (ModuleCat.of A A)).symm)
   exact false_of_nontrivial_of_subsingleton A
+
 /-- No nontrivial ring is bounded derived equivalent to a zero ring. -/
 theorem not_isBoundedDerivedEquivalent_of_nontrivial_of_subsingleton :
     ¬ IsBoundedDerivedEquivalent R A B := by
@@ -109,6 +110,7 @@ theorem not_isBoundedDerivedEquivalent_of_nontrivial_of_subsingleton :
       ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} A) 0).app
         (ModuleCat.of A A)).symm)
   exact false_of_nontrivial_of_subsingleton A
+
 /-- No nontrivial left Noetherian ring is bounded finitely generated derived equivalent to a zero
 ring. -/
 theorem not_isBoundedFgDerivedEquivalent_of_nontrivial_of_subsingleton
@@ -135,6 +137,7 @@ theorem rickard_baseCase_self (R : Type w) [CommSemiring R] (A : Type u) [Ring A
     IsBoundedDerivedEquivalent.refl A, fun {_} ↦ IsBoundedFgDerivedEquivalent.refl A,
     ⟨boundedProjectiveRegularGenerator A, isTilting_boundedProjectiveRegularGenerator A,
       ⟨boundedProjectiveRegularEndOpAlgEquiv A R⟩⟩⟩
+
 /-- **standard Lean axioms Rickard Base Case (`ℤ` vs `M₂(ℤ)`)**: `ℤ` and `Matrix (Fin 2) (Fin
 2) ℤ` satisfy all
 four derived equivalence levels and tilting existence over `ℤ`, despite being non-isomorphic rings.
@@ -174,6 +177,7 @@ private lemma exists_linearMap_apply_eq_of_divisionRing_local {E : Type u'} [Div
   refine ⟨(LinearMap.toSpanSingleton E W w₀).comp r, ?_⟩
   have hrv : r (g 1) = 1 := LinearMap.congr_fun hr 1
   rw [show g 1 = v₀ from one_smul E v₀] at hrv; simp [hrv]
+
 private lemma single_degree_of_isPretilting_zero_diff_local {E : Type u'} [DivisionRing E]
     (L : CochainComplex (ModuleCat.{u'} E) ℤ) (hd : ∀ i j : ℤ, L.d i j = 0)
     (hPre : IsPretilting ((HomotopyCategory.quotient (ModuleCat.{u'} E) (.up ℤ)).obj L))
@@ -208,6 +212,7 @@ private lemma single_degree_of_isPretilting_zero_diff_local {E : Type u'} [Divis
   have hαm0 : α.f m₀ = ModuleCat.ofHom φ_lin ≫ eShift.inv := by simp [α]
   rw [hαm0, ← zero_comp (f := eShift.inv), cancel_mono] at hc
   exact hw₀ (hφv.symm.trans (DFunLike.congr_fun (ModuleCat.hom_ext_iff.mp hc) v₀))
+
 private lemma span_singleton_eq_top_of_domain_end_local {E : Type u'} [DivisionRing E]
     {W : Type u'} [AddCommGroup W] [Module E W] [IsDomain (End (ModuleCat.of E W))]
     {w₀ : W} (hw₀ : w₀ ≠ 0) : Submodule.span E {w₀} = ⊤ := by
@@ -226,6 +231,7 @@ private lemma span_singleton_eq_top_of_domain_end_local {E : Type u'} [DivisionR
   exact mul_ne_zero heC_ne heP_ne (by
     ext x; exact Submodule.projection_apply_of_mem_right hPC.symm
       (Submodule.projection_apply_mem hPC x))
+
 /-- **Division-Ring Pretilting Rigidity**: over a division ring `E`, if `T ∈ K^b(proj-E)` is
 pretilting and `(End T)ᵐᵒᵖ ≃ₐ[R] D` for a division ring `D`, then `Nonempty (D ≃ₐ[R] E)` without
 assuming `T` generates `K^b(proj-E)`. -/
@@ -291,6 +297,7 @@ theorem nonempty_algEquiv_of_isPretilting_divisionRing {R : Type w} [CommSemirin
       hv₀), fun v ↦ Submodule.mem_span_singleton.mp (hspan ▸ Submodule.mem_top)⟩).toModuleIso
   exact ⟨AlgEquiv.unop (Φ.trans ((ModuleCat.regularEndAlgEquiv R E).trans
     (ModuleCat.endCongrAlgEquiv R isoV)).symm)⟩
+
 /-- **standard Lean axioms Rickard Base Case (Division Rings)**: for division rings `D` and `E`
 over `R`,
 derived Morita equivalence is unconditionally equivalent to existence of a tilting complex `T ∈
@@ -343,7 +350,9 @@ theorem centerToBoundedProjectiveEndCenterAlgHom_aprTilting_bijective (K : Type 
     apply AlgHom.ext; intro z
     simpa using congrArg (fun f : K →ₐ[K] Subalgebra.center K (End T) ↦ f (eZ.symm z)) hcomp
   change Function.Bijective φ; rw [heq]; exact eEndZ.bijective
+
 /-! #### Hypothesis (under standard Lean axioms)-Sharpness Counterexamples for Rickard's Theorem -/
+
 /-- **Sharpness Counterexample 1 (Silting ≠ Tilting)**: `strictlySiltingComplex K` is silting with
 endomorphism algebra `K × K`, fails pretilting, and `K × K ≄_{der} T₂(K)`. -/
 theorem rickard_sharpness_silting_not_tilting (K : Type u) [Field K] :
@@ -353,6 +362,7 @@ theorem rickard_sharpness_silting_not_tilting (K : Type u) [Field K] :
   ⟨strictlySiltingComplex K, isSilting_strictlySiltingComplex K,
     not_isPretilting_strictlySiltingComplex K, ⟨strictlySiltingEndOpAlgEquiv K⟩,
     not_isDerivedMoritaEquivalent_prod_upperTriangularTwo K⟩
+
 /-- **Hypothesis-Sharpness Counterexample 2 (Pretilting Without Generation)**: over any field `K`,
 the simple projective summand `P₁[0] ∈ K^b(proj-T₂(K))` is a pretilting complex with `(End
 P₁[0])ᵐᵒᵖ ≃ₐ[K] K`, yet `P₁[0]` does **not** generate `K^b(proj-T₂(K))` and `K` is **not** derived

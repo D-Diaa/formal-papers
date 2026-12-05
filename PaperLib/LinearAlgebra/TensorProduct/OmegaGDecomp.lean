@@ -733,31 +733,37 @@ theorem eOmegaTensorRank_le_iff [Nonempty V] (Ω : WeightedSimplicialComplex V) 
     {R : Type*} [CommSemiring R] (T : (∀ i, α i) → R) (r : ℕ) :
     eOmegaTensorRank Ω T ≤ (r : ℕ∞) ↔ HasOmegaTensorDecomp Ω T r :=
   sInf_natPred_le_iff fun _ _ hle h ↦ h.mono hle
+
 /-- Upper-bound equivalence for `eOmegaGRank` when `V` is nonempty. -/
 theorem eOmegaGRank_le_iff [Nonempty V] (A : WSCAction G Ω) {ι R : Type*} [CommSemiring R]
     (T : (V → ι) → R) (r : ℕ) :
     eOmegaGRank A T ≤ (r : ℕ∞) ↔ HasOmegaGDecomp A T r :=
   sInf_natPred_le_iff fun _ _ hle h ↦ h.mono hle
+
 /-- Upper-bound equivalence for `eNonnegOmegaGRank` when `V` is nonempty. -/
 theorem eNonnegOmegaGRank_le_iff [Nonempty V] (A : WSCAction G Ω) {ι R : Type*} [CommSemiring R]
     [PartialOrder R] (T : (V → ι) → R) (r : ℕ) :
     eNonnegOmegaGRank A T ≤ (r : ℕ∞) ↔ HasNonnegOmegaGDecomp A T r :=
   sInf_natPred_le_iff fun _ _ hle h ↦ h.mono hle
+
 /-- Upper-bound equivalence for `ePSDOmegaGRank` when `V` is nonempty. -/
 theorem ePSDOmegaGRank_le_iff [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜]
     (T : (V → ι) → 𝕜) (r : ℕ) :
     ePSDOmegaGRank A T ≤ (r : ℕ∞) ↔ HasPSDOmegaGDecomp A T r :=
   sInf_natPred_le_iff fun _ _ hle h ↦ h.mono hle
+
 /-- Upper-bound equivalence for `eMatOmegaGRank` when `V` is nonempty. -/
 theorem eMatOmegaGRank_le_iff [Nonempty V] (A : WSCAction G Ω) {ι R : Type*} [CommSemiring R]
     (ρ : Matrix (V → ι) (V → ι) R) (r : ℕ) :
     eMatOmegaGRank A ρ ≤ (r : ℕ∞) ↔ HasMatOmegaGDecomp A ρ r :=
   sInf_natPred_le_iff fun _ _ hle h ↦ h.mono hle
+
 /-- Upper-bound equivalence for `eSepOmegaGRank` when `V` is nonempty. -/
 theorem eSepOmegaGRank_le_iff [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜]
     (ρ : Matrix (V → ι) (V → ι) 𝕜) (r : ℕ) :
     eSepOmegaGRank A ρ ≤ (r : ℕ∞) ↔ HasSepOmegaGDecomp A ρ r :=
   sInf_natPred_le_iff fun _ _ hle h ↦ h.mono hle
+
 /-- Upper-bound equivalence for `ePuriOmegaGRank` when `V` is nonempty. -/
 theorem ePuriOmegaGRank_le_iff [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜]
     (ρ : Matrix (V → ι) (V → ι) 𝕜) (r : ℕ) :
@@ -771,12 +777,14 @@ theorem hasOmegaTensorDecomp_zero_iff [Nonempty V] (Ω : WeightedSimplicialCompl
   have := isEmpty_facetCopy_to_fin_zero Ω
   exact ⟨fun h ↦ by rcases (hasOmegaTensorDecomp_iff _ _ _).mp h with ⟨_, rfl⟩; ext j; simp,
     fun h ↦ h ▸ (hasOmegaTensorDecomp_iff _ _ _).mpr ⟨fun _ _ _ ↦ 0, by ext j; simp⟩⟩
+
 /-- When `V` is nonempty, `eOmegaTensorRank Ω T = 0 ↔ T = 0`. -/
 @[simp, grind =]
 theorem eOmegaTensorRank_eq_zero_iff [Nonempty V] (Ω : WeightedSimplicialComplex V)
     {α : V → Type*} {R : Type*} [CommSemiring R] (T : (∀ i, α i) → R) :
     eOmegaTensorRank Ω T = 0 ↔ T = 0 :=
   (sInf_natPred_zero_iff fun _ _ hle h ↦ h.mono hle).trans (hasOmegaTensorDecomp_zero_iff Ω T)
+
 /-- When `V` is nonempty, `eOmegaTensorRank Ω 0 = 0`. -/
 @[simp, grind =]
 theorem eOmegaTensorRank_zero [Nonempty V] (Ω : WeightedSimplicialComplex V)
@@ -790,11 +798,13 @@ theorem hasOmegaGDecomp_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι R : Type*
   have := isEmpty_facetCopy_to_fin_zero Ω
   exact ⟨fun h ↦ by rcases (hasOmegaGDecomp_iff _ _ _).mp h with ⟨_, _, rfl⟩; ext j; simp,
     fun h ↦ h ▸ (hasOmegaGDecomp_iff _ _ _).mpr ⟨fun _ _ _ ↦ 0, fun _ _ _ ↦ rfl, by ext j; simp⟩⟩
+
 /-- When `V` is nonempty, `eOmegaGRank A T = 0 ↔ T = 0`. -/
 @[simp, grind =]
 theorem eOmegaGRank_eq_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι R : Type*} [CommSemiring R]
     (T : (V → ι) → R) : eOmegaGRank A T = 0 ↔ T = 0 :=
   (sInf_natPred_zero_iff fun _ _ hle h ↦ h.mono hle).trans (hasOmegaGDecomp_zero_iff A T)
+
 /-- When `V` is nonempty, `eOmegaGRank A 0 = 0`. -/
 @[simp, grind =]
 theorem eOmegaGRank_zero [Nonempty V] (A : WSCAction G Ω) {ι R : Type*} [CommSemiring R] :
@@ -809,12 +819,14 @@ theorem hasNonnegOmegaGDecomp_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι R :
   exact ⟨fun h ↦ by rcases (hasNonnegOmegaGDecomp_iff _ _ _).mp h with ⟨_, _, _, rfl⟩; ext j; simp,
     fun h ↦ h ▸ (hasNonnegOmegaGDecomp_iff _ _ _).mpr
       ⟨fun _ _ _ ↦ 0, fun _ _ _ ↦ rfl, fun _ _ _ ↦ le_rfl, by ext j; simp⟩⟩
+
 /-- When `V` is nonempty, `eNonnegOmegaGRank A T = 0 ↔ T = 0`. -/
 @[simp, grind =]
 theorem eNonnegOmegaGRank_eq_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι R : Type*}
     [CommSemiring R] [PartialOrder R] (T : (V → ι) → R) :
     eNonnegOmegaGRank A T = 0 ↔ T = 0 :=
   (sInf_natPred_zero_iff fun _ _ hle h ↦ h.mono hle).trans (hasNonnegOmegaGDecomp_zero_iff A T)
+
 /-- When `V` is nonempty, `eNonnegOmegaGRank A 0 = 0`. -/
 @[simp, grind =]
 theorem eNonnegOmegaGRank_zero [Nonempty V] (A : WSCAction G Ω) {ι R : Type*} [CommSemiring R]
@@ -828,11 +840,13 @@ theorem hasPSDOmegaGDecomp_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 :
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ (hasPSDOmegaGDecomp_iff _ _ _).mpr
       ⟨fun _ _ ↦ 0, fun _ _ ↦ PosSemidef.zero, fun _ _ _ _ _ ↦ rfl, fun j ↦ by simp⟩⟩
   rcases (hasPSDOmegaGDecomp_iff _ _ _).mp h with ⟨_, _, _, hT⟩; ext j; simp [hT j]
+
 /-- When `V` is nonempty, `ePSDOmegaGRank A T = 0 ↔ T = 0`. -/
 @[simp, grind =]
 theorem ePSDOmegaGRank_eq_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜]
     (T : (V → ι) → 𝕜) : ePSDOmegaGRank A T = 0 ↔ T = 0 :=
   (sInf_natPred_zero_iff fun _ _ hle h ↦ h.mono hle).trans (hasPSDOmegaGDecomp_zero_iff A T)
+
 /-- When `V` is nonempty, `ePSDOmegaGRank A 0 = 0`. -/
 @[simp, grind =]
 theorem ePSDOmegaGRank_zero [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜] :
@@ -845,11 +859,13 @@ theorem hasMatOmegaGDecomp_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι R : Ty
   have := isEmpty_facetCopy_to_fin_zero Ω
   exact ⟨fun h ↦ by rcases (hasMatOmegaGDecomp_iff _ _ _).mp h with ⟨_, _, rfl⟩; simp,
     fun h ↦ h ▸ (hasMatOmegaGDecomp_iff _ _ _).mpr ⟨fun _ _ ↦ 0, fun _ _ _ ↦ rfl, by simp⟩⟩
+
 /-- When `V` is nonempty, `eMatOmegaGRank A ρ = 0 ↔ ρ = 0`. -/
 @[simp, grind =]
 theorem eMatOmegaGRank_eq_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι R : Type*} [CommSemiring R]
     (ρ : Matrix (V → ι) (V → ι) R) : eMatOmegaGRank A ρ = 0 ↔ ρ = 0 :=
   (sInf_natPred_zero_iff fun _ _ hle h ↦ h.mono hle).trans (hasMatOmegaGDecomp_zero_iff A ρ)
+
 /-- When `V` is nonempty, `eMatOmegaGRank A 0 = 0`. -/
 @[simp, grind =]
 theorem eMatOmegaGRank_zero [Nonempty V] (A : WSCAction G Ω) {ι R : Type*} [CommSemiring R] :
@@ -863,11 +879,13 @@ theorem hasSepOmegaGDecomp_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 :
   exact ⟨fun h ↦ by rcases (hasSepOmegaGDecomp_iff _ _ _).mp h with ⟨_, _, _, rfl⟩; simp,
     fun h ↦ h ▸ (hasSepOmegaGDecomp_iff _ _ _).mpr
       ⟨fun _ _ ↦ 0, fun _ _ _ ↦ rfl, fun _ _ ↦ PosSemidef.zero, by simp⟩⟩
+
 /-- When `V` is nonempty, `eSepOmegaGRank A ρ = 0 ↔ ρ = 0`. -/
 @[simp, grind =]
 theorem eSepOmegaGRank_eq_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜]
     (ρ : Matrix (V → ι) (V → ι) 𝕜) : eSepOmegaGRank A ρ = 0 ↔ ρ = 0 :=
   (sInf_natPred_zero_iff fun _ _ hle h ↦ h.mono hle).trans (hasSepOmegaGDecomp_zero_iff A ρ)
+
 /-- When `V` is nonempty, `eSepOmegaGRank A 0 = 0`. -/
 @[simp, grind =]
 theorem eSepOmegaGRank_zero [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜] :
@@ -880,11 +898,13 @@ theorem hasPuriOmegaGDecomp_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 
   have := isEmpty_facetCopy_to_fin_zero Ω
   exact ⟨fun h ↦ by rcases (hasPuriOmegaGDecomp_iff _ _ _).mp h with ⟨_, _, _, rfl⟩; simp,
     fun h ↦ h ▸ (hasPuriOmegaGDecomp_iff _ _ _).mpr ⟨0, fun _ _ ↦ 0, fun _ _ _ ↦ rfl, by simp⟩⟩
+
 /-- When `V` is nonempty, `ePuriOmegaGRank A ρ = 0 ↔ ρ = 0`. -/
 @[simp, grind =]
 theorem ePuriOmegaGRank_eq_zero_iff [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜]
     (ρ : Matrix (V → ι) (V → ι) 𝕜) : ePuriOmegaGRank A ρ = 0 ↔ ρ = 0 :=
   (sInf_natPred_zero_iff fun _ _ hle h ↦ h.mono hle).trans (hasPuriOmegaGDecomp_zero_iff A ρ)
+
 /-- When `V` is nonempty, `ePuriOmegaGRank A 0 = 0`. -/
 @[simp, grind =]
 theorem ePuriOmegaGRank_zero [Nonempty V] (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜] :
@@ -906,6 +926,7 @@ theorem HasNonnegOmegaGDecomp.hasOmegaGDecomp {A : WSCAction G Ω} {ι R : Type*
     (h : HasNonnegOmegaGDecomp A T r) : HasOmegaGDecomp A T r := by
   rcases (hasNonnegOmegaGDecomp_iff _ _ _).mp h with ⟨v, heq, _, hT⟩
   exact (hasOmegaGDecomp_iff _ _ _).mpr ⟨v, heq, hT⟩
+
 /-- Ordering between unconstrained and nonnegative `(Ω, G)` ranks. -/
 theorem eOmegaGRank_le_eNonnegOmegaGRank (A : WSCAction G Ω) {ι R : Type*} [CommSemiring R]
     [PartialOrder R] (T : (V → ι) → R) : eOmegaGRank A T ≤ eNonnegOmegaGRank A T :=
@@ -920,6 +941,7 @@ theorem HasPSDOmegaGDecomp.nonneg {A : WSCAction G Ω} {ι 𝕜 : Type*} [RCLike
   simpa only [dotProduct, mulVec, Pi.one_apply, star_one, one_mul, mul_one,
     submatrix_apply, piKronecker_apply, ← hT j] using
     hsub.dotProduct_mulVec_nonneg (1 : (Ω.FacetCopy → Fin r) → 𝕜)
+
 /-- Any tensor with finite `ePSDOmegaGRank` is entrywise nonnegative. -/
 theorem nonneg_of_ePSDOmegaGRank_ne_top {A : WSCAction G Ω} {ι 𝕜 : Type*} [RCLike 𝕜]
     {T : (V → ι) → 𝕜} (hne : ePSDOmegaGRank A T ≠ ⊤) (j : V → ι) : 0 ≤ T j :=
@@ -931,6 +953,7 @@ theorem HasSepOmegaGDecomp.hasMatOmegaGDecomp {A : WSCAction G Ω} {ι 𝕜 : Ty
     HasMatOmegaGDecomp A ρ r := by
   rcases (hasSepOmegaGDecomp_iff _ _ _).mp h with ⟨M, heq, _, hρ⟩
   exact (hasMatOmegaGDecomp_iff _ _ _).mpr ⟨M, heq, hρ⟩
+
 /-- Ordering between matrix and separable `(Ω, G)` ranks. -/
 theorem eMatOmegaGRank_le_eSepOmegaGRank (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜]
     (ρ : Matrix (V → ι) (V → ι) 𝕜) : eMatOmegaGRank A ρ ≤ eSepOmegaGRank A ρ :=
@@ -942,6 +965,7 @@ theorem HasSepOmegaGDecomp.posSemidef {A : WSCAction G Ω} {ι 𝕜 : Type*} [Fi
   rcases (hasSepOmegaGDecomp_iff _ _ _).mp h with ⟨M, _, hpsd, rfl⟩
   exact Matrix.posSemidef_sum Finset.univ fun α _ ↦
     PosSemidef.piKronecker fun i ↦ hpsd i (Ω.restrict i α)
+
 /-- Any matrix with finite `eSepOmegaGRank` is positive semidefinite. -/
 theorem posSemidef_of_eSepOmegaGRank_ne_top {A : WSCAction G Ω} {ι 𝕜 : Type*} [Finite ι]
     [RCLike 𝕜] {ρ : Matrix (V → ι) (V → ι) 𝕜} (hne : eSepOmegaGRank A ρ ≠ ⊤) :
@@ -953,6 +977,7 @@ theorem HasPuriOmegaGDecomp.posSemidef {A : WSCAction G Ω} {ι 𝕜 : Type*} [F
     {ρ : Matrix (V → ι) (V → ι) 𝕜} {r : ℕ} (h : HasPuriOmegaGDecomp A ρ r) : ρ.PosSemidef := by
   rcases (hasPuriOmegaGDecomp_iff _ _ _).mp h with ⟨_, Lfac, _, rfl⟩
   exact Matrix.posSemidef_self_mul_conjTranspose _
+
 /-- Any matrix with finite `ePuriOmegaGRank` is positive semidefinite. -/
 theorem posSemidef_of_ePuriOmegaGRank_ne_top {A : WSCAction G Ω} {ι 𝕜 : Type*} [Finite ι]
     [RCLike 𝕜] {ρ : Matrix (V → ι) (V → ι) 𝕜} (hne : ePuriOmegaGRank A ρ ≠ ⊤) :
@@ -978,21 +1003,25 @@ theorem HasOmegaTensorDecomp.smul_of_pos {Ω : WeightedSimplicialComplex V} {α 
   simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun α_idx _ ↦ by
     rw [Finset.prod_mul_distrib, prod_rpow_inv_card_rclike hc]
+
 /-- Equivalence of `HasOmegaTensorDecomp` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem hasOmegaTensorDecomp_smul_iff_of_pos {Ω : WeightedSimplicialComplex V} {α : V → Type*}
     {𝕜 : Type*} [RCLike 𝕜] {T : (∀ i, α i) → 𝕜} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasOmegaTensorDecomp Ω (((c : ℝ) : 𝕜) • T) r ↔ HasOmegaTensorDecomp Ω T r :=
   iff_of_pos_rclike (fun X ↦ HasOmegaTensorDecomp Ω X r) (fun hc h ↦ h.smul_of_pos hc) hc
+
 /-- Invariance of `eOmegaTensorRank` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem eOmegaTensorRank_smul_of_pos (Ω : WeightedSimplicialComplex V) {α : V → Type*}
     {𝕜 : Type*} [RCLike 𝕜] {c : ℝ} (hc : 0 < c) (T : (∀ i, α i) → 𝕜) :
     eOmegaTensorRank Ω (((c : ℝ) : 𝕜) • T) = eOmegaTensorRank Ω T := by
   simp only [eOmegaTensorRank_def, hasOmegaTensorDecomp_smul_iff_of_pos hc]
+
 /-- Equivalence of `HasOmegaTensorDecomp` under positive scaling over `ℝ`. -/
 theorem hasOmegaTensorDecomp_smul_iff_of_pos_real {Ω : WeightedSimplicialComplex V} {α : V → Type*}
     {T : (∀ i, α i) → ℝ} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasOmegaTensorDecomp Ω (c • T) r ↔ HasOmegaTensorDecomp Ω T r :=
   hasOmegaTensorDecomp_smul_iff_of_pos hc
+
 /-- Invariance of `eOmegaTensorRank` under positive scaling over `ℝ`. -/
 theorem eOmegaTensorRank_smul_of_pos_real (Ω : WeightedSimplicialComplex V) {α : V → Type*}
     {c : ℝ} (hc : 0 < c) (T : (∀ i, α i) → ℝ) :
@@ -1010,20 +1039,24 @@ theorem HasOmegaGDecomp.smul_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [RCLi
   simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun α_idx _ ↦ by
     rw [Finset.prod_mul_distrib, prod_rpow_inv_card_rclike hc]
+
 /-- Equivalence of `HasOmegaGDecomp` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem hasOmegaGDecomp_smul_iff_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [RCLike 𝕜]
     {T : (V → ι) → 𝕜} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasOmegaGDecomp A (((c : ℝ) : 𝕜) • T) r ↔ HasOmegaGDecomp A T r :=
   iff_of_pos_rclike (fun X ↦ HasOmegaGDecomp A X r) (fun hc h ↦ h.smul_of_pos hc) hc
+
 /-- Invariance of `eOmegaGRank` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem eOmegaGRank_smul_of_pos (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜] {c : ℝ}
     (hc : 0 < c) (T : (V → ι) → 𝕜) :
     eOmegaGRank A (((c : ℝ) : 𝕜) • T) = eOmegaGRank A T := by
   simp only [eOmegaGRank_def, hasOmegaGDecomp_smul_iff_of_pos hc]
+
 /-- Equivalence of `HasOmegaGDecomp` under positive scaling over `ℝ`. -/
 theorem hasOmegaGDecomp_smul_iff_of_pos_real {A : WSCAction G Ω} {ι : Type*} {T : (V → ι) → ℝ}
     {r : ℕ} {c : ℝ} (hc : 0 < c) : HasOmegaGDecomp A (c • T) r ↔ HasOmegaGDecomp A T r :=
   hasOmegaGDecomp_smul_iff_of_pos hc
+
 /-- Invariance of `eOmegaGRank` under positive scaling over `ℝ`. -/
 theorem eOmegaGRank_smul_of_pos_real (A : WSCAction G Ω) {ι : Type*} {c : ℝ} (hc : 0 < c)
     (T : (V → ι) → ℝ) : eOmegaGRank A (c • T) = eOmegaGRank A T :=
@@ -1042,21 +1075,25 @@ theorem HasNonnegOmegaGDecomp.smul_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*}
   simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun α_idx _ ↦ by
     rw [Finset.prod_mul_distrib, prod_rpow_inv_card_rclike hc]
+
 /-- Equivalence of `HasNonnegOmegaGDecomp` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem hasNonnegOmegaGDecomp_smul_iff_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [RCLike 𝕜]
     {T : (V → ι) → 𝕜} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasNonnegOmegaGDecomp A (((c : ℝ) : 𝕜) • T) r ↔ HasNonnegOmegaGDecomp A T r :=
   iff_of_pos_rclike (fun X ↦ HasNonnegOmegaGDecomp A X r) (fun hc h ↦ h.smul_of_pos hc) hc
+
 /-- Invariance of `eNonnegOmegaGRank` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem eNonnegOmegaGRank_smul_of_pos (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜] {c : ℝ}
     (hc : 0 < c) (T : (V → ι) → 𝕜) :
     eNonnegOmegaGRank A (((c : ℝ) : 𝕜) • T) = eNonnegOmegaGRank A T := by
   simp only [eNonnegOmegaGRank_def, hasNonnegOmegaGDecomp_smul_iff_of_pos hc]
+
 /-- Equivalence of `HasNonnegOmegaGDecomp` under positive scaling over `ℝ`. -/
 theorem hasNonnegOmegaGDecomp_smul_iff_of_pos_real {A : WSCAction G Ω} {ι : Type*}
     {T : (V → ι) → ℝ} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasNonnegOmegaGDecomp A (c • T) r ↔ HasNonnegOmegaGDecomp A T r :=
   hasNonnegOmegaGDecomp_smul_iff_of_pos hc
+
 /-- Invariance of `eNonnegOmegaGRank` under positive scaling over `ℝ`. -/
 theorem eNonnegOmegaGRank_smul_of_pos_real (A : WSCAction G Ω) {ι : Type*} {c : ℝ}
     (hc : 0 < c) (T : (V → ι) → ℝ) : eNonnegOmegaGRank A (c • T) = eNonnegOmegaGRank A T :=
@@ -1076,21 +1113,25 @@ theorem HasPSDOmegaGDecomp.smul_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [R
     refine Finset.sum_congr rfl fun α₁ _ ↦ Finset.sum_congr rfl fun α₂ _ ↦ ?_
     simp_rw [Matrix.smul_apply, smul_eq_mul]
     rw [Finset.prod_mul_distrib, prod_rpow_inv_card_rclike hc]
+
 /-- Equivalence of `HasPSDOmegaGDecomp` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem hasPSDOmegaGDecomp_smul_iff_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [RCLike 𝕜]
     {T : (V → ι) → 𝕜} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasPSDOmegaGDecomp A (((c : ℝ) : 𝕜) • T) r ↔ HasPSDOmegaGDecomp A T r :=
   iff_of_pos_rclike (fun X ↦ HasPSDOmegaGDecomp A X r) (fun hc h ↦ h.smul_of_pos hc) hc
+
 /-- Invariance of `ePSDOmegaGRank` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem ePSDOmegaGRank_smul_of_pos (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜] {c : ℝ}
     (hc : 0 < c) (T : (V → ι) → 𝕜) :
     ePSDOmegaGRank A (((c : ℝ) : 𝕜) • T) = ePSDOmegaGRank A T := by
   simp only [ePSDOmegaGRank_def, hasPSDOmegaGDecomp_smul_iff_of_pos hc]
+
 /-- Equivalence of `HasPSDOmegaGDecomp` under positive scaling over `ℝ`. -/
 theorem hasPSDOmegaGDecomp_smul_iff_of_pos_real {A : WSCAction G Ω} {ι : Type*}
     {T : (V → ι) → ℝ} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasPSDOmegaGDecomp A (c • T) r ↔ HasPSDOmegaGDecomp A T r :=
   hasPSDOmegaGDecomp_smul_iff_of_pos hc
+
 /-- Invariance of `ePSDOmegaGRank` under positive scaling over `ℝ`. -/
 theorem ePSDOmegaGRank_smul_of_pos_real (A : WSCAction G Ω) {ι : Type*} {c : ℝ} (hc : 0 < c)
     (T : (V → ι) → ℝ) : ePSDOmegaGRank A (c • T) = ePSDOmegaGRank A T :=
@@ -1108,21 +1149,25 @@ theorem HasMatOmegaGDecomp.smul_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [R
   simp only [Matrix.smul_apply, Matrix.sum_apply, piKronecker_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun α_idx _ ↦ by
     rw [Finset.prod_mul_distrib, prod_rpow_inv_card_rclike hc]
+
 /-- Equivalence of `HasMatOmegaGDecomp` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem hasMatOmegaGDecomp_smul_iff_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [RCLike 𝕜]
     {ρ : Matrix (V → ι) (V → ι) 𝕜} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasMatOmegaGDecomp A (((c : ℝ) : 𝕜) • ρ) r ↔ HasMatOmegaGDecomp A ρ r :=
   iff_of_pos_rclike (fun X ↦ HasMatOmegaGDecomp A X r) (fun hc h ↦ h.smul_of_pos hc) hc
+
 /-- Invariance of `eMatOmegaGRank` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem eMatOmegaGRank_smul_of_pos (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜] {c : ℝ}
     (hc : 0 < c) (ρ : Matrix (V → ι) (V → ι) 𝕜) :
     eMatOmegaGRank A (((c : ℝ) : 𝕜) • ρ) = eMatOmegaGRank A ρ := by
   simp only [eMatOmegaGRank_def, hasMatOmegaGDecomp_smul_iff_of_pos hc]
+
 /-- Equivalence of `HasMatOmegaGDecomp` under positive scaling over `ℝ`. -/
 theorem hasMatOmegaGDecomp_smul_iff_of_pos_real {A : WSCAction G Ω} {ι : Type*}
     {ρ : Matrix (V → ι) (V → ι) ℝ} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasMatOmegaGDecomp A (c • ρ) r ↔ HasMatOmegaGDecomp A ρ r :=
   hasMatOmegaGDecomp_smul_iff_of_pos hc
+
 /-- Invariance of `eMatOmegaGRank` under positive scaling over `ℝ`. -/
 theorem eMatOmegaGRank_smul_of_pos_real (A : WSCAction G Ω) {ι : Type*} {c : ℝ} (hc : 0 < c)
     (ρ : Matrix (V → ι) (V → ι) ℝ) : eMatOmegaGRank A (c • ρ) = eMatOmegaGRank A ρ :=
@@ -1141,21 +1186,25 @@ theorem HasSepOmegaGDecomp.smul_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [R
   simp only [Matrix.smul_apply, Matrix.sum_apply, piKronecker_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun α_idx _ ↦ by
     rw [Finset.prod_mul_distrib, prod_rpow_inv_card_rclike hc]
+
 /-- Equivalence of `HasSepOmegaGDecomp` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem hasSepOmegaGDecomp_smul_iff_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [RCLike 𝕜]
     {ρ : Matrix (V → ι) (V → ι) 𝕜} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasSepOmegaGDecomp A (((c : ℝ) : 𝕜) • ρ) r ↔ HasSepOmegaGDecomp A ρ r :=
   iff_of_pos_rclike (fun X ↦ HasSepOmegaGDecomp A X r) (fun hc h ↦ h.smul_of_pos hc) hc
+
 /-- Invariance of `eSepOmegaGRank` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem eSepOmegaGRank_smul_of_pos (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜] {c : ℝ}
     (hc : 0 < c) (ρ : Matrix (V → ι) (V → ι) 𝕜) :
     eSepOmegaGRank A (((c : ℝ) : 𝕜) • ρ) = eSepOmegaGRank A ρ := by
   simp only [eSepOmegaGRank_def, hasSepOmegaGDecomp_smul_iff_of_pos hc]
+
 /-- Equivalence of `HasSepOmegaGDecomp` under positive scaling over `ℝ`. -/
 theorem hasSepOmegaGDecomp_smul_iff_of_pos_real {A : WSCAction G Ω} {ι : Type*}
     {ρ : Matrix (V → ι) (V → ι) ℝ} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasSepOmegaGDecomp A (c • ρ) r ↔ HasSepOmegaGDecomp A ρ r :=
   hasSepOmegaGDecomp_smul_iff_of_pos hc
+
 /-- Invariance of `eSepOmegaGRank` under positive scaling over `ℝ`. -/
 theorem eSepOmegaGRank_smul_of_pos_real (A : WSCAction G Ω) {ι : Type*} {c : ℝ} (hc : 0 < c)
     (ρ : Matrix (V → ι) (V → ι) ℝ) : eSepOmegaGRank A (c • ρ) = eSepOmegaGRank A ρ :=
@@ -1182,21 +1231,25 @@ theorem HasPuriOmegaGDecomp.smul_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [
   change ((c : ℝ) : 𝕜) • (L * Lᴴ) = _
   rw [hL', Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     RCLike.star_def, RCLike.conj_ofReal, ← RCLike.ofReal_mul, Real.mul_self_sqrt hc.le]
+
 /-- Equivalence of `HasPuriOmegaGDecomp` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem hasPuriOmegaGDecomp_smul_iff_of_pos {A : WSCAction G Ω} {ι 𝕜 : Type*} [RCLike 𝕜]
     {ρ : Matrix (V → ι) (V → ι) 𝕜} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasPuriOmegaGDecomp A (((c : ℝ) : 𝕜) • ρ) r ↔ HasPuriOmegaGDecomp A ρ r :=
   iff_of_pos_rclike (fun X ↦ HasPuriOmegaGDecomp A X r) (fun hc h ↦ h.smul_of_pos hc) hc
+
 /-- Invariance of `ePuriOmegaGRank` under positive real scaling over `[RCLike 𝕜]`. -/
 theorem ePuriOmegaGRank_smul_of_pos (A : WSCAction G Ω) {ι 𝕜 : Type*} [RCLike 𝕜] {c : ℝ}
     (hc : 0 < c) (ρ : Matrix (V → ι) (V → ι) 𝕜) :
     ePuriOmegaGRank A (((c : ℝ) : 𝕜) • ρ) = ePuriOmegaGRank A ρ := by
   simp only [ePuriOmegaGRank_def, hasPuriOmegaGDecomp_smul_iff_of_pos hc]
+
 /-- Equivalence of `HasPuriOmegaGDecomp` under positive scaling over `ℝ`. -/
 theorem hasPuriOmegaGDecomp_smul_iff_of_pos_real {A : WSCAction G Ω} {ι : Type*}
     {ρ : Matrix (V → ι) (V → ι) ℝ} {r : ℕ} {c : ℝ} (hc : 0 < c) :
     HasPuriOmegaGDecomp A (c • ρ) r ↔ HasPuriOmegaGDecomp A ρ r :=
   hasPuriOmegaGDecomp_smul_iff_of_pos hc
+
 /-- Invariance of `ePuriOmegaGRank` under positive scaling over `ℝ`. -/
 theorem ePuriOmegaGRank_smul_of_pos_real (A : WSCAction G Ω) {ι : Type*} {c : ℝ} (hc : 0 < c)
     (ρ : Matrix (V → ι) (V → ι) ℝ) : ePuriOmegaGRank A (c • ρ) = ePuriOmegaGRank A ρ :=
@@ -1229,6 +1282,7 @@ theorem hasOmegaTensorDecomp_fullSimplexWSC_iff_isCPDecomp {n : ℕ} (hn : 0 < n
     rw [← Equiv.sum_comp eF.symm]
     refine Finset.sum_congr rfl fun t _ ↦ Finset.prod_congr rfl fun k _ ↦ ?_
     simp [eF, WeightedSimplicialComplex.restrict_apply]
+
 /-- On `fullSimplexWSC (Fin n)` with `0 < n`, `eOmegaTensorRank` equals `Matrix.eCPRank`. -/
 theorem eOmegaTensorRank_fullSimplexWSC_eq_eCPRank {n : ℕ} (hn : 0 < n) {d : Fin n → ℕ}
     {R : Type*} [CommSemiring R] (T : ((k : Fin n) → Fin (d k)) → R) :
@@ -1244,6 +1298,7 @@ theorem hasOmegaGDecomp_trivial_fullSimplexWSC_iff_isCPDecomp (G : Type*) [Group
       IsCPDecomp (n := fun _ ↦ d) T r :=
   (hasOmegaTensorDecomp_iff_hasOmegaGDecomp_trivial (fullSimplexWSC (Fin n)) G T r).symm.trans
     (hasOmegaTensorDecomp_fullSimplexWSC_iff_isCPDecomp hn T r)
+
 /-- For any group `G` acting trivially on `fullSimplexWSC (Fin n)` (`0 < n`), `eOmegaGRank` equals
 `Matrix.eCPRank`. -/
 theorem eOmegaGRank_trivial_fullSimplexWSC_eq_eCPRank (G : Type*) [Group G] {n d : ℕ}
@@ -1260,6 +1315,7 @@ theorem hasOmegaGDecomp_fullSimplexWSC_iff_isCPDecomp {n d : ℕ} (hn : 0 < n) {
     HasOmegaGDecomp (trivialWSCAction PUnit (fullSimplexWSC (Fin n))) T r ↔
       IsCPDecomp (n := fun _ ↦ d) T r :=
   hasOmegaGDecomp_trivial_fullSimplexWSC_iff_isCPDecomp PUnit hn T r
+
 /-- For `trivialWSCAction PUnit (fullSimplexWSC (Fin n))` (`0 < n`), `eOmegaGRank` equals
 `Matrix.eCPRank`. -/
 theorem eOmegaGRank_fullSimplexWSC_eq_eCPRank {n d : ℕ} (hn : 0 < n) {R : Type*} [CommSemiring R]

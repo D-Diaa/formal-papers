@@ -1018,6 +1018,7 @@ def gaussianEllipticCurveInt : WeierstrassCurve ℤ := ⟨0, 0, 0, 1, 0⟩
 def gaussianEllipticCurve : WeierstrassCurve ℚ := gaussianEllipticCurveInt.baseChange ℚ
 
 private theorem gaussianEllipticCurveInt_Δ : gaussianEllipticCurveInt.Δ = -64 := by decide
+
 private theorem gaussianEllipticCurveInt_c₄ : gaussianEllipticCurveInt.c₄ = -48 := by decide
 
 instance instIsEllipticGaussianEllipticCurve : gaussianEllipticCurve.IsElliptic := by
@@ -1055,6 +1056,7 @@ def eisensteinEllipticCurveInt : WeierstrassCurve ℤ := ⟨0, 0, 0, 0, 1⟩
 def eisensteinEllipticCurve : WeierstrassCurve ℚ := eisensteinEllipticCurveInt.baseChange ℚ
 
 private theorem eisensteinEllipticCurveInt_Δ : eisensteinEllipticCurveInt.Δ = -432 := by decide
+
 private theorem eisensteinEllipticCurveInt_c₄ : eisensteinEllipticCurveInt.c₄ = 0 := by decide
 
 instance instIsEllipticEisensteinEllipticCurve : eisensteinEllipticCurve.IsElliptic := by
@@ -1092,6 +1094,7 @@ private def primeIdealOfPrime {p : ℕ} (hp : p.Prime) : HeightOneSpectrum ℤ w
   ne_bot := by simp [hp.ne_zero]
 
 private def primeIdealTwo : HeightOneSpectrum ℤ := primeIdealOfPrime Nat.prime_two
+
 private def primeIdealThree : HeightOneSpectrum ℤ := primeIdealOfPrime Nat.prime_three
 
 private theorem irreducible_algebraMap_loc (v : HeightOneSpectrum ℤ) {p : ℕ} (hp : p.Prime)
@@ -1195,6 +1198,7 @@ def multiplicativeCurveInt : WeierstrassCurve ℤ := ⟨1, 0, 0, 0, 2⟩
 def multiplicativeCurve : WeierstrassCurve ℚ := multiplicativeCurveInt.baseChange ℚ
 
 private theorem multiplicativeCurveInt_Δ : multiplicativeCurveInt.Δ = -1730 := by decide
+
 private theorem multiplicativeCurveInt_c₄ : multiplicativeCurveInt.c₄ = 1 := by decide
 
 instance instIsEllipticMultiplicativeCurve : multiplicativeCurve.IsElliptic := by
@@ -1248,6 +1252,7 @@ def quadraticTwistThreeInt : WeierstrassCurve ℤ := ⟨0, 0, 0, -9, 0⟩
 def quadraticTwistThree : WeierstrassCurve ℚ := quadraticTwistThreeInt.baseChange ℚ
 
 private theorem quadraticTwistThreeInt_Δ : quadraticTwistThreeInt.Δ = 46656 := by decide
+
 private theorem quadraticTwistThreeInt_c₄ : quadraticTwistThreeInt.c₄ = 432 := by decide
 
 instance instIsEllipticQuadraticTwistThree : quadraticTwistThree.IsElliptic := by

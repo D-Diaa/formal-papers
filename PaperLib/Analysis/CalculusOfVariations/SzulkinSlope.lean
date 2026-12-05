@@ -62,9 +62,11 @@ variable {X : Type*}
 
 /-- The total Szulkin action functional `φ + ψ : X → EReal`. -/
 def szulkinAction (φ : X → ℝ) (ψ : X → EReal) (u : X) : EReal := (φ u : EReal) + ψ u
+
 /-- Definitional equality for `TauCeti.szulkinAction`. -/
 theorem szulkinAction_def (φ : X → ℝ) (ψ : X → EReal) :
     szulkinAction φ ψ = fun u ↦ (φ u : EReal) + ψ u := rfl
+
 /-- Pointwise evaluation of `TauCeti.szulkinAction`. -/
 @[simp, grind =]
 theorem szulkinAction_apply (φ : X → ℝ) (ψ : X → EReal) (u : X) :
@@ -110,6 +112,7 @@ using the convention `𝒟(u; v) = ⊥` when `ψ u = ⊤` and `ψ v ≠ ⊤`, an
 def szulkinVariation (φ : X → ℝ) (ψ : X → EReal) (u v : X) : EReal :=
   if ψ u = ⊤ then (if ψ v = ⊤ then ⊤ else ⊥)
   else ((fderiv ℝ φ u (v - u) : ℝ) : EReal) + ψ v - ψ u
+
 /-- Definitional equality for `TauCeti.szulkinVariation`. -/
 theorem szulkinVariation_def (φ : X → ℝ) (ψ : X → EReal) (u v : X) :
     szulkinVariation φ ψ u v =
@@ -163,10 +166,12 @@ theorem coe_le_szulkinVariation_iff {φ : X → ℝ} {ψ : X → EReal} {u v : X
 `0 ≤ szulkinVariation φ ψ u v` for every `v : X`. -/
 def IsSzulkinCriticalPt (φ : X → ℝ) (ψ : X → EReal) (u : X) : Prop :=
   ψ u ≠ ⊥ ∧ ψ u ≠ ⊤ ∧ ∀ v : X, (0 : EReal) ≤ szulkinVariation φ ψ u v
+
 /-- Definitional equality for `TauCeti.IsSzulkinCriticalPt`. -/
 theorem isSzulkinCriticalPt_def (φ : X → ℝ) (ψ : X → EReal) (u : X) :
     IsSzulkinCriticalPt φ ψ u =
       (ψ u ≠ ⊥ ∧ ψ u ≠ ⊤ ∧ ∀ v : X, (0 : EReal) ≤ szulkinVariation φ ψ u v) := rfl
+
 /-- Unfolding equivalence for `TauCeti.IsSzulkinCriticalPt`. -/
 @[simp, grind =]
 theorem isSzulkinCriticalPt_iff {φ : X → ℝ} {ψ : X → EReal} {u : X} :
@@ -177,10 +182,12 @@ theorem isSzulkinCriticalPt_iff {φ : X → ℝ} {ψ : X → EReal} {u : X} :
 point of `(φ, ψ)` with `szulkinAction φ ψ u = c`. -/
 def IsSzulkinCriticalPointAt (φ : X → ℝ) (ψ : X → EReal) (c : ℝ) (u : X) : Prop :=
   IsSzulkinCriticalPt φ ψ u ∧ szulkinAction φ ψ u = (c : EReal)
+
 /-- Definitional equality for `TauCeti.IsSzulkinCriticalPointAt`. -/
 theorem isSzulkinCriticalPointAt_def (φ : X → ℝ) (ψ : X → EReal) (c : ℝ) (u : X) :
     IsSzulkinCriticalPointAt φ ψ c u =
       (IsSzulkinCriticalPt φ ψ u ∧ szulkinAction φ ψ u = (c : EReal)) := rfl
+
 /-- Unfolding equivalence for `TauCeti.IsSzulkinCriticalPointAt`. -/
 @[simp, grind =]
 theorem isSzulkinCriticalPointAt_iff {φ : X → ℝ} {ψ : X → EReal} {c : ℝ} {u : X} :
@@ -248,6 +255,7 @@ theorem subdifferential_topDualPairing_mul_norm_sub_self {s : ℝ} (hs : 0 ≤ s
 taking `⊤` when `∂ψ(u) = ∅`. -/
 def szulkinSlope (φ : X → ℝ) (ψ : X → EReal) (u : X) : ENNReal :=
   ⨅ ξ ∈ subdifferential (topDualPairing ℝ X).flip ψ u, ENNReal.ofReal ‖fderiv ℝ φ u + ξ‖
+
 /-- Definitional equality for `TauCeti.szulkinSlope`. -/
 theorem szulkinSlope_def (φ : X → ℝ) (ψ : X → EReal) (u : X) :
     szulkinSlope φ ψ u =
@@ -515,6 +523,7 @@ def IsSzulkinPalaisSmaleSeqAt (φ : X → ℝ) (ψ : X → EReal) (c : ℝ) (u :
     Tendsto (fun n ↦ (szulkinAction φ ψ (u n)).toReal) atTop (nhds c) ∧
     ∃ ε : ℕ → ℝ, (∀ n, 0 < ε n) ∧ Antitone ε ∧ Tendsto ε atTop (nhds 0) ∧
       ∀ n (v : X), ((-(ε n * ‖v - u n‖) : ℝ) : EReal) ≤ szulkinVariation φ ψ (u n) v
+
 /-- Definitional equality for `TauCeti.IsSzulkinPalaisSmaleSeqAt`. -/
 theorem isSzulkinPalaisSmaleSeqAt_def (φ : X → ℝ) (ψ : X → EReal) (c : ℝ) (u : ℕ → X) :
     IsSzulkinPalaisSmaleSeqAt φ ψ c u =
@@ -522,6 +531,7 @@ theorem isSzulkinPalaisSmaleSeqAt_def (φ : X → ℝ) (ψ : X → EReal) (c : �
         Tendsto (fun n ↦ (szulkinAction φ ψ (u n)).toReal) atTop (nhds c) ∧
         ∃ ε : ℕ → ℝ, (∀ n, 0 < ε n) ∧ Antitone ε ∧ Tendsto ε atTop (nhds 0) ∧
           ∀ n (v : X), ((-(ε n * ‖v - u n‖) : ℝ) : EReal) ≤ szulkinVariation φ ψ (u n) v) := rfl
+
 /-- Unfolding equivalence for `TauCeti.IsSzulkinPalaisSmaleSeqAt`. -/
 @[simp, grind =]
 theorem isSzulkinPalaisSmaleSeqAt_iff {φ : X → ℝ} {ψ : X → EReal} {c : ℝ} {u : ℕ → X} :

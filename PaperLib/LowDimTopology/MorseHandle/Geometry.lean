@@ -183,14 +183,18 @@ def radialScaleBallHomeomorph {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < 
 @[simp] theorem coe_radialScaleBallHomeomorph_apply {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
     (x : closedBall (0 : E) r₁) : (radialScaleBallHomeomorph hr₁ hr₂ x : E) = (r₂ / r₁) • x := by
   rfl
+
 theorem coe_radialScaleBallHomeomorph_symm_apply {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
     (y : closedBall (0 : E) r₂) :
     ((radialScaleBallHomeomorph hr₁ hr₂).symm y : E) = (r₁ / r₂) • (y : E) := by rfl
+
 @[simp] theorem radialScaleBallHomeomorph_self {r : ℝ} (hr : 0 < r) :
     radialScaleBallHomeomorph (E := E) hr hr = Homeomorph.refl _ := by ext x; simp [div_self hr.ne']
+
 @[simp] theorem radialScaleBallHomeomorph_symm {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) :
     (radialScaleBallHomeomorph (E := E) hr₁ hr₂).symm = radialScaleBallHomeomorph hr₂ hr₁ := by
   ext y; rfl
+
 @[simp] theorem radialScaleBallHomeomorph_trans {r₁ r₂ r₃ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
     (hr₃ : 0 < r₃) :
     (radialScaleBallHomeomorph (E := E) hr₁ hr₂).trans (radialScaleBallHomeomorph hr₂ hr₃) =
@@ -223,6 +227,7 @@ def radialScaleShellHomeomorph {r₁ r₂ c : ℝ} (hc : 0 < c) :
 
 @[simp] theorem coe_radialScaleShellHomeomorph_apply {r₁ r₂ c : ℝ} (hc : 0 < c)
     (x : closedShell E r₁ r₂) : (radialScaleShellHomeomorph hc x : E) = c • (x : E) := by rfl
+
 @[simp] theorem coe_radialScaleShellHomeomorph_symm_apply {r₁ r₂ c : ℝ} (hc : 0 < c)
     (y : closedShell E (c * r₁) (c * r₂)) :
     ((radialScaleShellHomeomorph hc).symm y : E) = c⁻¹ • (y : E) := by rfl
@@ -440,26 +445,33 @@ def coreDiskXZ (ρ : ℝ) :
 @[simp, grind =] theorem mem_attachingSphereXZ_iff {ρ : ℝ}
     {p : EuclideanSpace ℝ (Fin i) × EuclideanSpace ℝ (Fin j) × EuclideanSpace ℝ (Fin m)} :
     p ∈ attachingSphereXZ i j m ρ ↔ p.2.1 = 0 ∧ ‖p.1‖ ^ 2 + ‖p.2.2‖ ^ 2 = ρ := by rfl
+
 @[simp, grind =] theorem mem_coreDiskXZ_iff {ρ : ℝ}
     {p : EuclideanSpace ℝ (Fin i) × EuclideanSpace ℝ (Fin j) × EuclideanSpace ℝ (Fin m)} :
     p ∈ coreDiskXZ i j m ρ ↔ p.2.1 = 0 ∧ ‖p.1‖ ^ 2 + ‖p.2.2‖ ^ 2 ≤ ρ := by rfl
+
 theorem attachingSphereXZ_subset_coreDiskXZ (ρ : ℝ) :
     attachingSphereXZ i j m ρ ⊆ coreDiskXZ i j m ρ := fun _ hp ↦ ⟨hp.1, hp.2.le⟩
+
 theorem coreDiskXZ_subset_morseHandleBall {ρ R : ℝ} (hρR : ρ ≤ R ^ 2) :
     coreDiskXZ i j m ρ ⊆ morseHandleBall i j m R := fun p hp ↦ by
   rw [mem_morseHandleBall_iff, hp.1, norm_zero]; linarith [hp.2]
+
 theorem isClosed_attachingSphereXZ (ρ : ℝ) : IsClosed (attachingSphereXZ i j m ρ) :=
   (isClosed_eq (continuous_fst.comp continuous_snd) continuous_const).inter <|
     isClosed_eq (((continuous_norm.comp continuous_fst).pow 2).add
       ((continuous_norm.comp (continuous_snd.comp continuous_snd)).pow 2)) continuous_const
+
 theorem isClosed_coreDiskXZ (ρ : ℝ) : IsClosed (coreDiskXZ i j m ρ) :=
   (isClosed_eq (continuous_fst.comp continuous_snd) continuous_const).inter <|
     isClosed_le (((continuous_norm.comp continuous_fst).pow 2).add
       ((continuous_norm.comp (continuous_snd.comp continuous_snd)).pow 2)) continuous_const
+
 theorem isCompact_coreDiskXZ {ρ : ℝ} (hρ : 0 ≤ ρ) : IsCompact (coreDiskXZ i j m ρ) :=
   (isCompact_morseHandleBall i j m (Real.sqrt_nonneg ρ)).of_isClosed_subset
     (isClosed_coreDiskXZ i j m ρ)
     (coreDiskXZ_subset_morseHandleBall i j m (by rw [Real.sq_sqrt hρ]))
+
 theorem isCompact_attachingSphereXZ {ρ : ℝ} (hρ : 0 ≤ ρ) : IsCompact (attachingSphereXZ i j m ρ) :=
   (isCompact_coreDiskXZ i j m hρ).of_isClosed_subset
     (isClosed_attachingSphereXZ i j m ρ) (attachingSphereXZ_subset_coreDiskXZ i j m ρ)
@@ -479,6 +491,7 @@ def handleCocore (δ : ℝ) :
     q ∈ handleCore i j m ρ ε δ ↔
       (q.1 ∈ attachingSphereXZ i j m ρ ∧ q.2 ∈ Ico (-1 + ε) (2 * δ)) ∨
         (q.1 ∈ coreDiskXZ i j m ρ ∧ q.2 = 2 * δ) := by simp [handleCore]
+
 @[grind =] theorem mem_handleCocore_iff {δ : ℝ}
     {q : (EuclideanSpace ℝ (Fin i) × EuclideanSpace ℝ (Fin j) × EuclideanSpace ℝ (Fin m)) × ℝ} :
     q ∈ handleCocore i j m δ ↔ q.1.1 = 0 ∧ ‖q.1.2.1‖ ≤ 1 - δ ∧ q.1.2.2 = 0 ∧ q.2 ∈ Icc δ 1 := by
@@ -496,15 +509,19 @@ theorem handleCore_eq_closed_union (ρ ε δ : ℝ) :
     · exact Or.inr ⟨attachingSphereXZ_subset_coreDiskXZ i j m ρ hp, rfl⟩
     · exact Or.inl ⟨hp, h1, hlt⟩
   · exact Or.inr ⟨hp, rfl⟩
+
 theorem isClosed_handleCore (ρ ε δ : ℝ) : IsClosed (handleCore i j m ρ ε δ) := by
   rw [handleCore_eq_closed_union]; exact ((isClosed_attachingSphereXZ i j m ρ).prod
     isClosed_Icc).union ((isClosed_coreDiskXZ i j m ρ).prod isClosed_singleton)
+
 theorem isCompact_handleCore {ρ : ℝ} (hρ : 0 ≤ ρ) (ε δ : ℝ) :
     IsCompact (handleCore i j m ρ ε δ) := by
   rw [handleCore_eq_closed_union]; exact ((isCompact_attachingSphereXZ i j m hρ).prod
     isCompact_Icc).union ((isCompact_coreDiskXZ i j m hρ).prod isCompact_singleton)
+
 theorem isClosed_handleCocore (δ : ℝ) : IsClosed (handleCocore i j m δ) :=
   (isClosed_singleton.prod (isClosed_closedBall.prod isClosed_singleton)).prod isClosed_Icc
+
 theorem isCompact_handleCocore (δ : ℝ) : IsCompact (handleCocore i j m δ) :=
   (isCompact_singleton.prod ((isCompact_closedBall 0 (1 - δ)).prod isCompact_singleton)).prod
     isCompact_Icc

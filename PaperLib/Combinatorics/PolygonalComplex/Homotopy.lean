@@ -73,11 +73,13 @@ variable (C : PolygonalComplex.{u, v, w})
 def dartPath (e : C.graph.E) {a b : C.graph.V}
     (hs : C.graph.src e = a) (ht : C.graph.tgt e = b) : C.graph.Path a b :=
   Quiver.Hom.toPath (⟨e, hs, ht⟩ : @Quiver.Hom C.graph.V C.graph.toQuiver a b)
+
 /-- The dart list of a single-dart path `C.dartPath e hs ht` is `[e]`. -/
 @[simp, grind =] theorem darts_dartPath (e : C.graph.E) {a b : C.graph.V}
     (hs : C.graph.src e = a) (ht : C.graph.tgt e = b) :
     SerreGraph.Path.darts C.graph (C.dartPath e hs ht) = [e] :=
   SerreGraph.Path.darts_toPath C.graph ⟨e, hs, ht⟩
+
 /-- Reversing a single-dart path coincides with the single-dart path of the reversed dart. -/
 theorem dartPath_rev (e : C.graph.E) :
     (C.dartPath (C.graph.rev e) rfl rfl).cast (C.graph.src_rev e) (C.graph.tgt_rev e) =
@@ -85,11 +87,14 @@ theorem dartPath_rev (e : C.graph.E) :
   serrePath_eq_of_darts_eq <| by
     rw [SerreGraph.Path.darts_cast, darts_dartPath, SerreGraph.Path.darts_reverse, darts_dartPath]
     rfl
+
 /-- The base vertex of a face `f`, namely the source of its `0`-th attaching side. -/
 def faceBase (f : C.Face) : C.graph.V := C.graph.src (C.side f ⟨0, C.sides_pos f⟩)
+
 /-- Definitional unfolding of `faceBase`. -/
 theorem faceBase_def (f : C.Face) :
     C.faceBase f = C.graph.src (C.side f ⟨0, C.sides_pos f⟩) := rfl
+
 /-- Vertex at step `k` along the boundary of face `f`, closing at `faceBase f`. -/
 def faceVertex (f : C.Face) (k : ℕ) : C.graph.V :=
   if h : k < C.sides f then C.graph.src (C.side f ⟨k, h⟩) else C.faceBase f
@@ -132,10 +137,12 @@ private theorem darts_facePrefix (f : C.Face) : ∀ (k : ℕ) (hk : k ≤ C.side
 def faceBoundary (f : C.Face) : C.graph.Path (C.faceBase f) (C.faceBase f) :=
   (C.facePrefix f (C.sides f) le_rfl).cast
     (by simp [faceVertex, C.sides_pos f, faceBase]) (by simp [faceVertex])
+
 /-- The darts traversed by `faceBoundary f` are exactly `List.ofFn (C.side f)`. -/
 @[simp, grind =] theorem darts_faceBoundary (f : C.Face) :
     SerreGraph.Path.darts C.graph (C.faceBoundary f) = List.ofFn (C.side f) := by
   simp only [faceBoundary, SerreGraph.Path.darts_cast, C.darts_facePrefix f (C.sides f) le_rfl]
+
 /-- The length of the boundary path of a face `f` equals `C.sides f`. -/
 @[simp] theorem length_faceBoundary (f : C.Face) : (C.faceBoundary f).length = C.sides f := by
   rw [← SerreGraph.Path.length_darts, darts_faceBoundary, List.length_ofFn]
@@ -167,6 +174,7 @@ theorem PathHomotopic.comp_left {s u v : C.graph.V} (r : C.graph.Path s u)
   | cancel_backtrack p e q =>
       simp only [← Quiver.Path.comp_assoc]; exact .cancel_backtrack (r.comp p) e q
   | cancel_face f p q => simp only [← Quiver.Path.comp_assoc]; exact .cancel_face f (r.comp p) q
+
 /-- Appending a fixed path preserves `PathHomotopic`. -/
 theorem PathHomotopic.comp_right {u v t : C.graph.V} {p q : C.graph.Path u v}
     (h : C.PathHomotopic p q) (r : C.graph.Path v t) : C.PathHomotopic (p.comp r) (q.comp r) := by
@@ -178,10 +186,12 @@ theorem PathHomotopic.comp_right {u v t : C.graph.V} {p q : C.graph.Path u v}
   | cancel_face f p q =>
       rw [Quiver.Path.comp_assoc (p.comp _) q r, Quiver.Path.comp_assoc p q r]
       exact .cancel_face f p (q.comp r)
+
 /-- Concatenation respects `PathHomotopic` in both arguments. -/
 theorem PathHomotopic.comp {u v t : C.graph.V} {p₁ p₂ : C.graph.Path u v}
     {q₁ q₂ : C.graph.Path v t} (hp : C.PathHomotopic p₁ p₂) (hq : C.PathHomotopic q₁ q₂) :
     C.PathHomotopic (p₁.comp q₁) (p₂.comp q₂) := (hp.comp_right q₁).trans (hq.comp_left p₂)
+
 /-- Every path concatenated with its reverse is null-homotopic via backtrack cancellation. -/
 theorem PathHomotopic.comp_reverse_self {u v : C.graph.V} (p : C.graph.Path u v) :
     C.PathHomotopic (p.comp p.reverse) .nil := by
@@ -190,10 +200,12 @@ theorem PathHomotopic.comp_reverse_self {u v : C.graph.V} (p : C.graph.Path u v)
   | cons p e ih =>
       rw [Quiver.Path.reverse, ← Quiver.Path.comp_assoc, Quiver.Path.comp_toPath_eq_cons]
       exact (PathHomotopic.cancel_backtrack p e p.reverse).trans ih
+
 /-- Every path's reverse concatenated with itself is null-homotopic via backtrack cancellation. -/
 theorem PathHomotopic.reverse_comp_self {u v : C.graph.V} (p : C.graph.Path u v) :
     C.PathHomotopic (p.reverse.comp p) .nil := by
   simpa only [Quiver.Path.reverse_reverse] using PathHomotopic.comp_reverse_self (C := C) p.reverse
+
 /-- Reversing paths preserves `PathHomotopic`. -/
 theorem PathHomotopic.reverse {u v : C.graph.V} {p q : C.graph.Path u v}
     (h : C.PathHomotopic p q) : C.PathHomotopic p.reverse q.reverse := by
@@ -203,10 +215,12 @@ theorem PathHomotopic.reverse {u v : C.graph.V} {p q : C.graph.Path u v}
     (((h.symm.comp_right q.reverse).comp_left p.reverse).trans ?_)
   rw [← Quiver.Path.comp_assoc]
   simpa only [Quiver.Path.nil_comp] using (PathHomotopic.reverse_comp_self (C := C) p).comp_right _
+
 /-- Every face boundary path is null-homotopic. -/
 theorem PathHomotopic.face_boundary (f : C.Face) : C.PathHomotopic (C.faceBoundary f) .nil := by
   simpa only [Quiver.Path.nil_comp, Quiver.Path.comp_nil] using
     PathHomotopic.cancel_face (C := C) f .nil .nil
+
 /-- Cyclic-shift invariance of null-homotopy: `p.comp q ~ .nil` implies `q.comp p ~ .nil`. -/
 theorem PathHomotopic.nil_of_comp_swap {u v : C.graph.V} {p : C.graph.Path u v}
     {q : C.graph.Path v u} (h : C.PathHomotopic (p.comp q) .nil) :
@@ -217,10 +231,12 @@ theorem PathHomotopic.nil_of_comp_swap {u v : C.graph.V} {p : C.graph.Path u v}
     (PathHomotopic.trans ?_ (PathHomotopic.reverse_comp_self p))
   rw [Quiver.Path.comp_assoc, ← Quiver.Path.comp_assoc p q p]
   simpa only [Quiver.Path.nil_comp] using (h.comp_right p).comp_left p.reverse
+
 /-- Endpoint casts preserve `PathHomotopic`. -/
 theorem PathHomotopic.cast {u v u' v' : C.graph.V} (hu : u = u') (hv : v = v')
     {p q : C.graph.Path u v} (h : C.PathHomotopic p q) :
     C.PathHomotopic (p.cast hu hv) (q.cast hu hv) := by subst hu hv; exact h
+
 /-- Setoid of paths from `u` to `v` modulo combinatorial path homotopy in `C`. -/
 def pathSetoid (C : PolygonalComplex.{u, v, w}) (u v : C.graph.V) : Setoid (C.graph.Path u v) :=
   ⟨C.PathHomotopic, .refl, .symm, .trans⟩
@@ -348,38 +364,53 @@ variable {C}
 /-- Canonical projection sending a path to its homotopy class. -/
 def mk {u v : C.graph.V} (p : C.graph.Path u v) : C.PathClass u v :=
   Quotient.mk (C.pathSetoid u v) p
+
 /-- Definitional unfolding of `PathClass.mk`. -/
 theorem mk_def {u v : C.graph.V} (p : C.graph.Path u v) :
     mk (C := C) p = Quotient.mk (C.pathSetoid u v) p := rfl
+
 @[simp, grind =] theorem mk_eq_mk_iff {u v : C.graph.V} {p q : C.graph.Path u v} :
     mk (C := C) p = mk (C := C) q ↔ C.PathHomotopic p q := Quotient.eq (r := C.pathSetoid u v)
+
 /-- The identity path homotopy class at a vertex `v`. -/
 def id (v : C.graph.V) : C.PathClass v v := mk .nil
+
 /-- Definitional unfolding of `PathClass.id`. -/
 theorem id_def (v : C.graph.V) : id (C := C) v = mk .nil := rfl
+
 /-- Composition of path homotopy classes induced by path concatenation. -/
 def comp {u v t : C.graph.V} (a : C.PathClass u v) (b : C.PathClass v t) : C.PathClass u t :=
   Quotient.liftOn₂ a b (fun p q ↦ mk (p.comp q)) fun _ _ _ _ hp hq ↦ Quotient.sound (hp.comp hq)
+
 @[simp, grind =] theorem comp_mk {u v t : C.graph.V} (p : C.graph.Path u v) (q : C.graph.Path v t) :
     (mk (C := C) p).comp (mk (C := C) q) = mk (p.comp q) := rfl
+
 /-- Inversion of path homotopy classes induced by path reversal. -/
 def inv {u v : C.graph.V} (a : C.PathClass u v) : C.PathClass v u :=
   Quotient.liftOn a (fun p ↦ mk p.reverse) fun _ _ h ↦ Quotient.sound h.reverse
+
 @[simp, grind =] theorem inv_mk {u v : C.graph.V} (p : C.graph.Path u v) :
     (mk (C := C) p).inv = mk p.reverse := rfl
+
 @[simp, grind =] theorem id_comp {u v : C.graph.V} (a : C.PathClass u v) : (id u).comp a = a :=
   Quotient.inductionOn a fun p ↦ congrArg mk (Quiver.Path.nil_comp p)
+
 @[simp, grind =] theorem comp_id {u v : C.graph.V} (a : C.PathClass u v) : a.comp (id v) = a :=
   Quotient.inductionOn a fun p ↦ congrArg mk (Quiver.Path.comp_nil p)
+
 theorem comp_assoc {s u v t : C.graph.V} (a : C.PathClass s u) (b : C.PathClass u v)
     (c : C.PathClass v t) : (a.comp b).comp c = a.comp (b.comp c) :=
   Quotient.inductionOn₃ a b c fun p q r ↦ congrArg mk (Quiver.Path.comp_assoc p q r)
+
 @[simp, grind =] theorem inv_comp {u v : C.graph.V} (a : C.PathClass u v) : a.inv.comp a = id v :=
   Quotient.inductionOn a fun p ↦ Quotient.sound (PathHomotopic.reverse_comp_self p)
+
 @[simp, grind =] theorem comp_inv {u v : C.graph.V} (a : C.PathClass u v) : a.comp a.inv = id u :=
   Quotient.inductionOn a fun p ↦ Quotient.sound (PathHomotopic.comp_reverse_self p)
+
 @[simp, grind =] theorem inv_inv {u v : C.graph.V} (a : C.PathClass u v) : a.inv.inv = a :=
   Quotient.inductionOn a fun p ↦ congrArg mk (Quiver.Path.reverse_reverse p)
+
 @[simp] theorem inv_comp_eq {u v t : C.graph.V} (a : C.PathClass u v) (b : C.PathClass v t) :
     (a.comp b).inv = b.inv.comp a.inv :=
   Quotient.inductionOn₂ a b fun p q ↦ congrArg mk (Quiver.Path.reverse_comp p q)
@@ -389,44 +420,55 @@ end PathClass
 @[ext] structure PathGroupoid where
   /-- The underlying vertex of the $1$-skeleton. -/
   as : C.graph.V
+
 /-- Canonical `CategoryTheory.Groupoid` instance on `PathGroupoid C`. -/
 instance instGroupoidPathGroupoid : CategoryTheory.Groupoid.{max u v, u} (PathGroupoid C) where
   Hom x y := C.PathClass x.as y.as; id x := PathClass.id x.as; comp f g := f.comp g
   id_comp := PathClass.id_comp; comp_id := PathClass.comp_id; assoc := PathClass.comp_assoc
   inv f := f.inv; inv_comp := PathClass.inv_comp; comp_inv := PathClass.comp_inv
+
 /-- Combinatorial fundamental group $\pi_1(C, v)$ of closed path homotopy classes based at `v`. -/
 abbrev FundamentalGroup (v : C.graph.V) : Type (max u v) := C.PathClass v v
+
 /-- Canonical `Group` instance on `C.FundamentalGroup v`. -/
 instance instGroupFundamentalGroup (v : C.graph.V) : Group (C.FundamentalGroup v) where
   one := PathClass.id v; mul := PathClass.comp; inv := PathClass.inv
   mul_assoc := PathClass.comp_assoc; one_mul := PathClass.id_comp
   mul_one := PathClass.comp_id; inv_mul_cancel := PathClass.inv_comp
+
 @[simp] theorem fundamentalGroup_one (v : C.graph.V) :
     (1 : C.FundamentalGroup v) = PathClass.mk .nil := rfl
+
 @[simp, grind =] theorem fundamentalGroup_mul_mk {v : C.graph.V} (p q : C.graph.Path v v) :
     (PathClass.mk (C := C) p : C.FundamentalGroup v) * PathClass.mk (C := C) q =
       PathClass.mk (p.comp q) := rfl
+
 @[simp, grind =] theorem fundamentalGroup_inv_mk {v : C.graph.V} (p : C.graph.Path v v) :
     (PathClass.mk (C := C) p : C.FundamentalGroup v)⁻¹ = PathClass.mk p.reverse := rfl
 
 /-- `C` is *path-connected* when `C.graph.V` is nonempty and all vertex pairs are path-joined. -/
 def IsPathConnected : Prop :=
   Nonempty C.graph.V ∧ ∀ u v : C.graph.V, Nonempty (C.graph.Path u v)
+
 /-- Definitional characterization of `IsPathConnected`. -/
 theorem isPathConnected_iff :
     C.IsPathConnected ↔ Nonempty C.graph.V ∧ ∀ u v : C.graph.V, Nonempty (C.graph.Path u v) :=
   Iff.rfl
+
 /-- Path-connectedness of a polygonal complex coincides with connectedness of its $1$-skeleton. -/
 theorem isPathConnected_iff_connected : C.IsPathConnected ↔ C.graph.Connected := by
   rw [isPathConnected_iff, C.graph.connected_iff, C.graph.preconnected_iff]
+
 /-- `C` is *simply connected* if it is path-connected and every closed path is null-homotopic. -/
 def IsSimplyConnected : Prop :=
   C.IsPathConnected ∧ ∀ (v : C.graph.V) (p : C.graph.Path v v), C.PathHomotopic p .nil
+
 /-- Definitional characterization of `IsSimplyConnected`. -/
 theorem isSimplyConnected_iff :
     C.IsSimplyConnected ↔
       C.IsPathConnected ∧ ∀ (v : C.graph.V) (p : C.graph.Path v v), C.PathHomotopic p .nil :=
   Iff.rfl
+
 /-- In a simply connected polygonal complex, any two paths with the same endpoints are homotopic. -/
 theorem IsSimplyConnected.pathHomotopic_of_same_endpoints {C : PolygonalComplex.{u, v, w}}
     (h : C.IsSimplyConnected) {u v : C.graph.V} (p q : C.graph.Path u v) : C.PathHomotopic p q :=
@@ -435,6 +477,7 @@ theorem IsSimplyConnected.pathHomotopic_of_same_endpoints {C : PolygonalComplex.
       (PathClass.mk_eq_mk_iff (C := C)).mpr (h.2 u _)
     rw [← PathClass.comp_id (PathClass.mk p), ← PathClass.inv_comp (PathClass.mk q),
       ← PathClass.comp_assoc, PathClass.inv_mk, PathClass.comp_mk, hl, PathClass.id_comp]
+
 /-- Simple connectivity of `C` is equivalent to `C.graph.V` being nonempty and `PathGroupoid C`
 having a unique morphism between every pair of objects. -/
 theorem isSimplyConnected_iff_nonempty_and_unique_hom :
@@ -446,6 +489,7 @@ theorem isSimplyConnected_iff_nonempty_and_unique_hom :
     ⟨⟨hne, fun u v ↦ Quotient.inductionOn (huniq ⟨u⟩ ⟨v⟩).1.some fun p ↦ ⟨p⟩⟩, fun v p ↦ by
       have _ := (huniq ⟨v⟩ ⟨v⟩).2
       exact (PathClass.mk_eq_mk_iff (C := C)).mp (Subsingleton.elim _ _)⟩⟩
+
 /-- Basepoint reduction: path-connectedness plus null-homotopy of all loops at one basepoint `v₀`
 implies `C.IsSimplyConnected`. -/
 theorem isSimplyConnected_of_connected_basepoint (hconn : C.IsPathConnected) (v₀ : C.graph.V)
@@ -460,10 +504,12 @@ theorem isSimplyConnected_of_connected_basepoint (hconn : C.IsPathConnected) (v�
             PathClass.comp_assoc, PathClass.inv_comp, PathClass.comp_id, ← PathClass.comp_assoc,
             PathClass.inv_comp, PathClass.id_comp]
       _ = PathClass.id v := by rw [hl, PathClass.id_comp, PathClass.inv_comp]
+
 /-- Every fundamental group of a simply connected polygonal complex is trivial. -/
 theorem subsingleton_fundamentalGroup_of_isSimplyConnected {C : PolygonalComplex.{u, v, w}}
     (h : C.IsSimplyConnected) (v : C.graph.V) : Subsingleton (C.FundamentalGroup v) :=
   ((C.isSimplyConnected_iff_nonempty_and_unique_hom.mp h).2 ⟨v⟩ ⟨v⟩).2
+
 /-- Simple connectivity is equivalent to path-connectedness plus triviality of every fundamental
 group `C.FundamentalGroup v`. -/
 theorem isSimplyConnected_iff_connected_and_forall_subsingleton_fundamentalGroup :
@@ -481,14 +527,18 @@ variable {V : Type u} (G : SimpleGraph V)
 /-- A quiver arrow in `G.toSerreGraph` from `a` to `b` induced by `G.Adj a b`. -/
 def simpleArrow {a b : V} (h : G.Adj a b) :
     @Quiver.Hom G.toSerreGraph.V G.toSerreGraph.toQuiver a b := ⟨⟨(a, b), h⟩, rfl, rfl⟩
+
 /-- Convert a `SimpleGraph.Walk` into a path in `G.toSerreGraph`. -/
 def walkToSerrePath : ∀ {a b : V}, G.Walk a b → G.toSerreGraph.Path a b
   | _, _, .nil => .nil
   | _, _, .cons h w => (simpleArrow G h).toPath.comp (walkToSerrePath w)
+
 @[simp, grind =] theorem walkToSerrePath_nil (a : V) :
     walkToSerrePath G (SimpleGraph.Walk.nil : G.Walk a a) = .nil := rfl
+
 @[simp, grind =] theorem walkToSerrePath_cons {a b c : V} (h : G.Adj a b) (w : G.Walk b c) :
     walkToSerrePath G (.cons h w) = (simpleArrow G h).toPath.comp (walkToSerrePath G w) := rfl
+
 @[simp, grind =] theorem walkToSerrePath_append {a b c : V} (w₁ : G.Walk a b) (w₂ : G.Walk b c) :
     walkToSerrePath G (w₁.append w₂) = (walkToSerrePath G w₁).comp (walkToSerrePath G w₂) := by
   induction w₁ with
@@ -496,6 +546,7 @@ def walkToSerrePath : ∀ {a b : V}, G.Walk a b → G.toSerreGraph.Path a b
   | cons h w ih =>
       rw [SimpleGraph.Walk.cons_append, walkToSerrePath_cons, walkToSerrePath_cons, ih]
       exact (Quiver.Path.comp_assoc (V := G.toSerreGraph.V) _ _ _).symm
+
 @[simp, grind =] theorem darts_walkToSerrePath {a b : V} (w : G.Walk a b) :
     SerreGraph.Path.darts G.toSerreGraph (walkToSerrePath G w) = w.darts := by
   induction w with
@@ -503,14 +554,17 @@ def walkToSerrePath : ∀ {a b : V}, G.Walk a b → G.toSerreGraph.Path a b
   | cons h w ih =>
       exact (SerreGraph.Path.darts_comp G.toSerreGraph (simpleArrow G h).toPath _).trans
         (by rw [SerreGraph.Path.darts_toPath G.toSerreGraph (simpleArrow G h), ih]; rfl)
+
 /-- Convert a path in `G.toSerreGraph` back to a `SimpleGraph.Walk`. -/
 def serrePathToWalk {a : G.toSerreGraph.V} :
     ∀ {b : G.toSerreGraph.V}, G.toSerreGraph.Path a b → G.Walk a b
   | _, .nil => .nil
   | _, .cons p e =>
       (serrePathToWalk p).append (.cons (by rcases e with ⟨d, rfl, rfl⟩; exact d.adj) .nil)
+
 @[simp, grind =] theorem serrePathToWalk_nil (a : G.toSerreGraph.V) :
     serrePathToWalk G (Quiver.Path.nil : G.toSerreGraph.Path a a) = .nil := rfl
+
 @[simp, grind =] theorem serrePathToWalk_comp {a b c : G.toSerreGraph.V}
     (p : G.toSerreGraph.Path a b) (q : G.toSerreGraph.Path b c) :
     serrePathToWalk G (p.comp q) = (serrePathToWalk G p).append (serrePathToWalk G q) := by
@@ -519,11 +573,13 @@ def serrePathToWalk {a : G.toSerreGraph.V} :
   | @cons b' c' q e ih =>
       exact (congrArg (fun w : G.Walk a b' ↦ w.append _) ih).trans
         (SimpleGraph.Walk.append_assoc _ _ _).symm
+
 @[simp, grind =] theorem serrePathToWalk_walkToSerrePath {a b : V} (w : G.Walk a b) :
     serrePathToWalk G (walkToSerrePath G w) = w := by
   induction w with
   | nil => rfl
   | cons h w ih => exact (serrePathToWalk_comp G (simpleArrow G h).toPath _).trans (by rw [ih]; rfl)
+
 @[simp, grind =] theorem walkToSerrePath_serrePathToWalk {a b : G.toSerreGraph.V}
     (p : G.toSerreGraph.Path a b) : walkToSerrePath G (serrePathToWalk G p) = p := by
   induction p with
@@ -686,6 +742,7 @@ theorem mapV_eq_of_arrow_none (π : OneSkeletonMap M B) {v w : M.graph.V}
     π.mapV v = π.mapV w :=
   (congrArg π.mapV e.2.1.symm).trans
     ((π.src_eq_tgt_of_mapE_eq_none h).trans (congrArg π.mapV e.2.2))
+
 /-- Push a path in `M` forward along a $1$-skeleton map `π`, dropping vertical darts. -/
 def mapPath (π : OneSkeletonMap M B) {u : M.graph.V} :
     ∀ {v : M.graph.V}, M.graph.Path u v → B.graph.Path (π.mapV u) (π.mapV v)
@@ -698,10 +755,12 @@ def mapPath (π : OneSkeletonMap M B) {u : M.graph.V} :
 variable (π : OneSkeletonMap M B)
 @[simp, grind =] theorem mapPath_nil (u : M.graph.V) :
     π.mapPath (Quiver.Path.nil : M.graph.Path u u) = .nil := rfl
+
 @[simp] theorem mapPath_cons_none {u v w : M.graph.V} (p : M.graph.Path u v)
     (e : @Quiver.Hom M.graph.V M.graph.toQuiver v w) (h : π.mapE e.1 = none) :
     π.mapPath (p.cons e) = (π.mapPath p).cast rfl (π.mapV_eq_of_arrow_none e h) := by
   dsimp only [mapPath]; split <;> [rfl; (rename_i _ hb; cases h.symm.trans hb)]
+
 @[simp] theorem mapPath_cons_some {u v w : M.graph.V} (p : M.graph.Path u v)
     (e : @Quiver.Hom M.graph.V M.graph.toQuiver v w) {b : B.graph.E} (h : π.mapE e.1 = some b) :
     π.mapPath (p.cons e) = (π.mapPath p).cons
@@ -710,6 +769,7 @@ variable (π : OneSkeletonMap M B)
   dsimp only [mapPath]; split
   · rename_i h'; cases h.symm.trans h'
   · rename_i _ hb; cases Option.some.inj (h.symm.trans hb); rfl
+
 @[simp, grind =] theorem mapPath_comp {u v w : M.graph.V} (p : M.graph.Path u v)
     (q : M.graph.Path v w) : π.mapPath (p.comp q) = (π.mapPath p).comp (π.mapPath q) := by
   induction q with
@@ -721,6 +781,7 @@ variable (π : OneSkeletonMap M B)
           rintro x y z _ p' q' rfl; rfl
         rw [Quiver.Path.comp_cons, π.mapPath_cons_none _ e h, π.mapPath_cons_none q e h, ih, hc]
       · rw [Quiver.Path.comp_cons, π.mapPath_cons_some _ e h, π.mapPath_cons_some q e h, ih]; rfl
+
 @[simp, grind =] theorem mapPath_reverse {u v : M.graph.V} (p : M.graph.Path u v) :
     π.mapPath p.reverse = (π.mapPath p).reverse := by
   induction p with
@@ -740,12 +801,15 @@ variable (π : OneSkeletonMap M B)
           Quiver.Path.reverse, mapPath_nil]
         congr 1; simp only [Quiver.Hom.toPath]; congr 1
         exact Subtype.ext (by simp [SerreGraph.reverse_val])
+
 /-- A path in `M` is *vertical* for `π` when every dart it traverses is collapsed to `none`. -/
 def IsVerticalPath {u v : M.graph.V} (p : M.graph.Path u v) : Prop :=
   ∀ e ∈ SerreGraph.Path.darts M.graph p, π.mapE e = none
+
 /-- Characterization of vertical paths. -/
 theorem isVerticalPath_iff {u v : M.graph.V} (p : M.graph.Path u v) :
     π.IsVerticalPath p ↔ ∀ e ∈ SerreGraph.Path.darts M.graph p, π.mapE e = none := Iff.rfl
+
 /-- A vertical path starts and ends in the same vertex fiber of `π`. -/
 theorem mapV_eq_of_isVerticalPath {u v : M.graph.V} {p : M.graph.Path u v}
     (hp : π.IsVerticalPath p) : π.mapV u = π.mapV v := by
@@ -753,6 +817,7 @@ theorem mapV_eq_of_isVerticalPath {u v : M.graph.V} {p : M.graph.Path u v}
   | nil => rfl
   | cons p e ih =>
       exact (ih fun d hd ↦ hp d (by simp [hd])).trans (π.mapV_eq_of_arrow_none e (hp e.1 (by simp)))
+
 /-- The image of a vertical path under `π.mapPath` is trivial (up to endpoint equality). -/
 theorem mapPath_eq_nil_of_isVerticalPath {u v : M.graph.V} {p : M.graph.Path u v}
     (hp : π.IsVerticalPath p) :
@@ -769,20 +834,25 @@ section CellsAndActions
 variable (C : PolygonalComplex.{u, v, w})
 /-- Cells of `C`: $0$-cells (vertices), $1$-cells (geometric edges), and $2$-cells (faces). -/
 abbrev Cell : Type (max u v w) := C.graph.V ⊕ C.graph.GeomEdge ⊕ C.Face
+
 /-- The finite set of $0$-cells (vertices) incident to a cell `c` of `C`. -/
 def cellVertices [DecidableEq C.graph.V] : C.Cell → Finset C.graph.V
   | .inl v => {v}
   | .inr (.inl e) => SerreGraph.GeomEdge.lift C.graph (fun d ↦ {C.graph.src d, C.graph.tgt d})
       (fun d ↦ by simp [Finset.pair_comm]) e
   | .inr (.inr f) => Finset.univ.image fun i : Fin (C.sides f) ↦ C.graph.src (C.side f i)
+
 @[simp, grind =] theorem cellVertices_vertex [DecidableEq C.graph.V] (v : C.graph.V) :
     C.cellVertices (.inl v) = {v} := rfl
+
 @[simp, grind =] theorem cellVertices_geomEdge [DecidableEq C.graph.V] (e : C.graph.E) :
     C.cellVertices (.inr (.inl (C.graph.toGeomEdge e))) = {C.graph.src e, C.graph.tgt e} := by
   simp [cellVertices]
+
 @[simp, grind =] theorem cellVertices_face [DecidableEq C.graph.V] (f : C.Face) :
     C.cellVertices (.inr (.inr f)) =
       Finset.univ.image (fun i : Fin (C.sides f) ↦ C.graph.src (C.side f i)) := rfl
+
 /-- Every cell of a polygonal complex has at least one incident vertex. -/
 theorem cellVertices_nonempty [DecidableEq C.graph.V] (c : C.Cell) :
     (C.cellVertices c).Nonempty := by
@@ -790,6 +860,7 @@ theorem cellVertices_nonempty [DecidableEq C.graph.V] (c : C.Cell) :
   · exact ⟨v, by simp⟩
   · obtain ⟨d, rfl⟩ := C.graph.toGeomEdge_surjective e; exact ⟨C.graph.src d, by simp⟩
   · exact ⟨C.faceBase f, Finset.mem_image.mpr ⟨⟨0, C.sides_pos f⟩, Finset.mem_univ _, rfl⟩⟩
+
 /-- The set of vertices incident to any cell of `C` is finite. -/
 theorem finite_cellVertices [DecidableEq C.graph.V] (c : C.Cell) :
     (C.cellVertices c : Set C.graph.V).Finite := (C.cellVertices c).finite_toSet
@@ -809,20 +880,26 @@ variable {G : Type*} [Group G] {C : PolygonalComplex.{u, v, w}} (A : CellularAct
 /-- Induced `MulAction` of `G` on the vertices of `C`. -/
 @[instance_reducible] def vertexAction : MulAction G C.graph.V :=
   MulAction.compHom C.graph.V A.autHom
+
 /-- Induced `MulAction` of `G` on the geometric edges of `C`. -/
 @[instance_reducible] def geomEdgeAction : MulAction G C.graph.GeomEdge :=
   MulAction.compHom C.graph.GeomEdge A.autHom
+
 /-- Action of `g : G` on a cell of `C`. -/
 def smulCell (g : G) : C.Cell → C.Cell
   | .inl v => .inl (A.autHom g • v)
   | .inr (.inl e) => .inr (.inl (A.autHom g • e))
   | .inr (.inr f) => .inr (.inr (A.faceAction.smul g f))
+
 @[simp, grind =] theorem smulCell_vertex (g : G) (v : C.graph.V) :
     A.smulCell g (.inl v) = .inl (A.autHom g • v) := rfl
+
 @[simp, grind =] theorem smulCell_geomEdge (g : G) (e : C.graph.GeomEdge) :
     A.smulCell g (.inr (.inl e)) = .inr (.inl (A.autHom g • e)) := rfl
+
 @[simp, grind =] theorem smulCell_face (g : G) (f : C.Face) :
     A.smulCell g (.inr (.inr f)) = .inr (.inr (A.faceAction.smul g f)) := rfl
+
 /-- Induced `MulAction` of `G` on `C.Cell`. -/
 @[instance_reducible] def cellAction : MulAction G C.Cell where
   smul := A.smulCell
@@ -835,6 +912,7 @@ def smulCell (g : G) : C.Cell → C.Cell
       [exact congrArg Sum.inl (by simp [mul_smul]);
        exact congrArg (Sum.inr ∘ Sum.inl) (by simp [mul_smul]);
        exact congrArg (Sum.inr ∘ Sum.inr) (A.faceAction.mul_smul g₁ g₂ f)]
+
 /-- A cellular action preserves incident vertex sets of cells. -/
 theorem mem_cellVertices_smulCell_iff [DecidableEq C.graph.V] (g : G) (c : C.Cell)
     (v : C.graph.V) :
@@ -845,20 +923,26 @@ theorem mem_cellVertices_smulCell_iff [DecidableEq C.graph.V] (g : G) (c : C.Cel
     simp [smulCell_geomEdge, SerreGraph.Aut.src_smul, SerreGraph.Aut.tgt_smul, smul_left_cancel_iff]
   · simp only [smulCell_face, cellVertices_face, Finset.mem_image, Finset.mem_univ, true_and]
     rw [A.face_vertices_smul]; simp only [smul_left_cancel_iff]
+
 /-- The stabilizer in `G` of a $0$-cell `v : C.graph.V` under `A.vertexAction`. -/
 def vertexStabilizer (v : C.graph.V) : Subgroup G :=
   @MulAction.stabilizer G C.graph.V _ A.vertexAction v
+
 @[simp, grind =] theorem mem_vertexStabilizer_iff (v : C.graph.V) (g : G) :
     g ∈ A.vertexStabilizer v ↔ A.autHom g • v = v := Iff.rfl
+
 /-- The `MulAction.stabilizer G x`-orbit of a vertex `p` under `A.vertexAction`. -/
 def stabVertexOrbit {X : Type*} [MulAction G X] (x : X) (p : C.graph.V) : Set C.graph.V :=
   @MulAction.orbit (MulAction.stabilizer G x) C.graph.V
     (MulAction.compHom C.graph.V (A.autHom.comp (MulAction.stabilizer G x).subtype)).toSMul p
+
 @[simp, grind =] theorem mem_stabVertexOrbit_iff {X : Type*} [MulAction G X] (x : X)
     (p q : C.graph.V) :
     q ∈ A.stabVertexOrbit x p ↔ ∃ g : MulAction.stabilizer G x, A.autHom g.1 • p = q := Iff.rfl
+
 theorem self_mem_stabVertexOrbit {X : Type*} [MulAction G X] (x : X) (p : C.graph.V) :
     p ∈ A.stabVertexOrbit x p := ⟨1, by simp⟩
+
 /-- If `cellOf : X → C.Cell` is `G`-equivariant and `p ∈ C.cellVertices (cellOf x)`, then
 `A.stabVertexOrbit x p` stays inside `C.cellVertices (cellOf x)` and is finite. -/
 theorem finite_stabVertexOrbit [DecidableEq C.graph.V] {X : Type*} [MulAction G X]
@@ -869,6 +953,7 @@ theorem finite_stabVertexOrbit [DecidableEq C.graph.V] {X : Type*} [MulAction G 
     have hfix : A.smulCell g (cellOf x) = cellOf x := by rw [← hcell g x, hg]
     rw [← hq]; change A.autHom g • p ∈ C.cellVertices (cellOf x)
     simpa only [hfix] using (A.mem_cellVertices_smulCell_iff g (cellOf x) p).mpr hp
+
 /-- Permutation representation of `MulAction.stabilizer G x` on `A.stabVertexOrbit x p`. -/
 def orbitPermHom {X : Type*} [MulAction G X] (x : X) (p : C.graph.V) :
     MulAction.stabilizer G x →* Equiv.Perm (A.stabVertexOrbit x p) :=
@@ -881,9 +966,11 @@ def orbitPermHom {X : Type*} [MulAction G X] (x : X) (p : C.graph.V) :
       fun q ↦ Subtype.ext (by simp [act])⟩
     map_one' := by ext q; simp [act]
     map_mul' := fun g₁ g₂ ↦ by ext q; simp [act, mul_smul] }
+
 @[simp, grind =] theorem orbitPermHom_apply {X : Type*} [MulAction G X] (x : X) (p : C.graph.V)
     (g : MulAction.stabilizer G x) (q : A.stabVertexOrbit x p) :
     ((A.orbitPermHom x p g) q).1 = A.autHom g.1 • q.1 := rfl
+
 /-- Exact sequence for a point stabilizer: `K := stabilizer G x ⊓ ⨅ q ∈ O, vertexStabilizer q`
 embeds injectively into `stabilizer G x` with range equal to `(A.orbitPermHom x p).ker`. -/
 theorem exact_cellPointStabilizer_orbitPerm {X : Type*} [MulAction G X] (x : X) (p : C.graph.V) :
@@ -898,6 +985,7 @@ theorem exact_cellPointStabilizer_orbitPerm {X : Type*} [MulAction G X] (x : X) 
   refine ⟨fun ⟨⟨k, _, hk₂⟩, hkg⟩ q ↦ ?_, fun hfix ↦
     ⟨⟨g.1, g.2, Subgroup.mem_iInf.mpr fun q ↦ Subgroup.mem_iInf.mpr fun hq ↦ hfix ⟨q, hq⟩⟩, rfl⟩⟩
   change k = g.1 at hkg; subst hkg; exact Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hk₂ q.1) q.2
+
 /-- If every $0$-cell stabilizer is finite, then for any `G`-space `X` admitting a `G`-equivariant
 cell projection `cellOf : X → C.Cell`, every stabilizer `MulAction.stabilizer G x` is finite. -/
 theorem finite_stabilizer_of_finite_vert_stabilizers {X : Type*} [MulAction G X]
@@ -922,6 +1010,7 @@ theorem finite_stabilizer_of_finite_vert_stabilizers {X : Type*} [MulAction G X]
     (fun s : (Set.univ ∩ f ⁻¹' {f g₀} : Set (MulAction.stabilizer G x)) ↦
       (⟨g₀⁻¹ * s.1, by simp [MonoidHom.mem_ker, show f s.1 = f g₀ from s.2.2]⟩ : f.ker))
     fun _ _ hab ↦ Subtype.ext (mul_left_cancel (congrArg Subtype.val hab)))
+
 /-- If all $0$-cell stabilizers are finite, every torsion-free subgroup `H : Subgroup G` acts
 freely (`IsCancelSMul H X`) on any `G`-space `X` with a `G`-equivariant `cellOf : X → C.Cell`. -/
 theorem isCancelSMul_of_finite_vert_stabilizers {X : Type*} [MulAction G X]
@@ -938,16 +1027,19 @@ theorem isCancelSMul_of_finite_vert_stabilizers {X : Type*} [MulAction G X]
       simpa only [SubmonoidClass.coe_pow, OneMemClass.coe_one] using congrArg Subtype.val hpow
     exact (inv_mul_eq_one.mp (IsMulTorsionFree.eq_of_pow_eq_pow_of_commute (Nat.ne_of_gt hn)
       (Commute.one_right _) (by simpa only [one_pow] using hHpow))).symm
+
 /-- Every torsion-free subgroup acts freely on `C.Cell` when all $0$-cell stabilizers are finite. -/
 theorem isCancelSMul_cell_of_finite_vert_stabilizers
     (hfin : ∀ v : C.graph.V, Finite (A.vertexStabilizer v)) (H : Subgroup G) [IsMulTorsionFree H] :
     let _ := A.cellAction; IsCancelSMul H C.Cell :=
   let _ := A.cellAction; A.isCancelSMul_of_finite_vert_stabilizers id (fun _ _ ↦ rfl) hfin H
+
 /-- Every torsion-free subgroup acts freely on `C.graph.V` when $0$-cell stabilizers are finite. -/
 theorem isCancelSMul_vertex_of_finite_vert_stabilizers
     (hfin : ∀ v : C.graph.V, Finite (A.vertexStabilizer v)) (H : Subgroup G) [IsMulTorsionFree H] :
     let _ := A.vertexAction; IsCancelSMul H C.graph.V :=
   let _ := A.vertexAction; A.isCancelSMul_of_finite_vert_stabilizers Sum.inl (fun _ _ ↦ rfl) hfin H
+
 /-- Every torsion-free subgroup acts freely on `C.graph.GeomEdge` when $0$-cell stabilizers are
 finite. -/
 theorem isCancelSMul_geomEdge_of_finite_vert_stabilizers
@@ -955,6 +1047,7 @@ theorem isCancelSMul_geomEdge_of_finite_vert_stabilizers
     let _ := A.geomEdgeAction; IsCancelSMul H C.graph.GeomEdge :=
   let _ := A.geomEdgeAction
   A.isCancelSMul_of_finite_vert_stabilizers (Sum.inr ∘ Sum.inl) (fun _ _ ↦ rfl) hfin H
+
 /-- Every torsion-free subgroup acts freely on `C.Face` when $0$-cell stabilizers are finite. -/
 theorem isCancelSMul_face_of_finite_vert_stabilizers
     (hfin : ∀ v : C.graph.V, Finite (A.vertexStabilizer v)) (H : Subgroup G) [IsMulTorsionFree H] :
@@ -970,12 +1063,15 @@ section CommutingGenerators
 /-- Net signed exponent of generator `i` in a signed word `w : List (ι × Bool)`. -/
 def wordExponent {ι : Type*} [DecidableEq ι] (w : List (ι × Bool)) (i : ι) : ℤ :=
   (w.count (i, true) : ℤ) - (w.count (i, false) : ℤ)
+
 @[simp, grind =] theorem wordExponent_nil {ι : Type*} [DecidableEq ι] (i : ι) :
     wordExponent ([] : List (ι × Bool)) i = 0 := rfl
+
 @[simp, grind =] theorem wordExponent_append {ι : Type*} [DecidableEq ι]
     (w₁ w₂ : List (ι × Bool)) (i : ι) :
     wordExponent (w₁ ++ w₂) i = wordExponent w₁ i + wordExponent w₂ i := by
   simp only [wordExponent, List.count_append, Nat.cast_add]; ring
+
 @[simp, grind =] theorem wordExponent_cons {ι : Type*} [DecidableEq ι]
     (j : ι) (b : Bool) (w : List (ι × Bool)) (i : ι) :
     wordExponent ((j, b) :: w) i =
@@ -983,12 +1079,14 @@ def wordExponent {ι : Type*} [DecidableEq ι] (w : List (ι × Bool)) (i : ι) 
   by_cases h : j = i
   · subst h; cases b <;> simp [wordExponent] <;> omega
   · cases b <;> simp [wordExponent, h]
+
 private theorem exists_mem_flip_of_wordExponent_eq_zero {ι : Type*} [DecidableEq ι]
     (i : ι) (b : Bool) (w : List (ι × Bool)) (hw : wordExponent ((i, b) :: w) i = 0) :
     (i, !b) ∈ w := by
   rw [wordExponent_cons, ite_eq_left rfl] at hw
   cases b <;> simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hw ⊢ <;>
     exact List.count_pos_iff.mp (by unfold wordExponent at hw; omega)
+
 private theorem wordExponent_delete_pair {ι : Type*} [DecidableEq ι]
     (i : ι) (b : Bool) (u v : List (ι × Bool)) (j : ι) :
     wordExponent ((i, b) :: (u ++ (i, !b) :: v)) j = wordExponent (u ++ v) j := by
@@ -1021,10 +1119,12 @@ variable {C : PolygonalComplex.{u, v, w}} {ι α : Type*}
 def signedStep (L : CommutingLatticeAction C ι α) : ι × Bool → α → α
   | (i, true), x => L.act i x
   | (i, false), x => (L.act i).symm x
+
 /-- Evaluate a signed word `w` starting at `x : α`. -/
 def evalWord (L : CommutingLatticeAction C ι α) : List (ι × Bool) → α → α
   | [], x => x
   | a :: w, x => evalWord L w (L.signedStep a x)
+
 /-- Quiver arrow in `C` realizing a single signed generator step `a` from `x`. -/
 def signedArrow (L : CommutingLatticeAction C ι α) : (a : ι × Bool) → (x : α) →
     @Quiver.Hom C.graph.V C.graph.toQuiver (L.embed x) (L.embed (L.signedStep a x))
@@ -1032,6 +1132,7 @@ def signedArrow (L : CommutingLatticeAction C ι α) : (a : ι × Bool) → (x :
   | (i, false), x => ⟨C.graph.rev (L.genDart i ((L.act i).symm x)),
       by rw [SerreGraph.src_rev, L.tgt_genDart, Equiv.apply_symm_apply],
       by rw [SerreGraph.tgt_rev, L.src_genDart]; rfl⟩
+
 /-- Path in `C` realizing a signed word `w` starting at `x : α`. -/
 def wordPath (L : CommutingLatticeAction C ι α) : (w : List (ι × Bool)) → (x : α) →
     C.graph.Path (L.embed x) (L.embed (L.evalWord w x))
@@ -1041,10 +1142,13 @@ def wordPath (L : CommutingLatticeAction C ι α) : (w : List (ι × Bool)) → 
 variable (L : CommutingLatticeAction C ι α)
 @[simp, grind =] theorem signedStep_true (i : ι) (x : α) :
     L.signedStep (i, true) x = L.act i x := rfl
+
 @[simp, grind =] theorem signedStep_false (i : ι) (x : α) :
     L.signedStep (i, false) x = (L.act i).symm x := rfl
+
 theorem signedStep_cancel (i : ι) (b : Bool) (x : α) :
     L.signedStep (i, !b) (L.signedStep (i, b) x) = x := by cases b <;> simp
+
 theorem signedStep_comm (a c : ι × Bool) (x : α) :
     L.signedStep a (L.signedStep c x) = L.signedStep c (L.signedStep a x) := by
   rcases a with ⟨i, bi⟩; rcases c with ⟨j, bj⟩; cases bi <;> cases bj
@@ -1053,18 +1157,24 @@ theorem signedStep_comm (a c : ι × Bool) (x : α) :
   · apply (L.act i).injective; simp [L.comm i j]
   · apply (L.act j).injective; simp [L.comm j i]
   · exact L.comm i j x
+
 @[simp, grind =] theorem evalWord_nil (x : α) : L.evalWord [] x = x := rfl
+
 @[simp, grind =] theorem evalWord_cons (a : ι × Bool) (w : List (ι × Bool)) (x : α) :
     L.evalWord (a :: w) x = L.evalWord w (L.signedStep a x) := rfl
+
 @[simp, grind =] theorem evalWord_append (w₁ w₂ : List (ι × Bool)) (x : α) :
     L.evalWord (w₁ ++ w₂) x = L.evalWord w₂ (L.evalWord w₁ x) := by
   induction w₁ generalizing x with | nil => rfl | cons a w₁ ih => exact ih (L.signedStep a x)
+
 theorem evalWord_cons_eq_signedStep (a : ι × Bool) (w : List (ι × Bool)) (x : α) :
     L.evalWord (a :: w) x = L.signedStep a (L.evalWord w x) := by
   induction w generalizing x with
   | nil => rfl
   | cons c w ih => simp only [evalWord_cons, L.signedStep_comm c a x]; exact ih (L.signedStep c x)
+
 @[simp, grind =] theorem wordPath_nil (x : α) : L.wordPath [] x = .nil := rfl
+
 @[simp, grind =] theorem wordPath_cons (a : ι × Bool) (w : List (ι × Bool)) (x : α) :
     L.wordPath (a :: w) x = (L.signedArrow a x).toPath.comp (L.wordPath w (L.signedStep a x)) := rfl
 
@@ -1072,10 +1182,12 @@ private theorem cast_iff_heq {u₁ v₁ u₂ v₂ : C.graph.V} (hu : u₁ = u₂
     (p : C.graph.Path u₁ v₁) (q : C.graph.Path u₂ v₂) :
     C.PathHomotopic (p.cast hu hv) q ↔ HEq (PathClass.mk (C := C) p) (PathClass.mk (C := C) q) := by
   subst hu hv; simp [PathClass.mk_eq_mk_iff]
+
 private theorem comp_heq {u₁ v₁ t₁ u₂ v₂ t₂ : C.graph.V} {a₁ : C.PathClass u₁ v₁}
     {a₂ : C.PathClass u₂ v₂} {b₁ : C.PathClass v₁ t₁} {b₂ : C.PathClass v₂ t₂}
     (hu : u₁ = u₂) (hv : v₁ = v₂) (ht : t₁ = t₂) (ha : HEq a₁ a₂) (hb : HEq b₁ b₂) :
     HEq (a₁.comp b₁) (a₂.comp b₂) := by subst hu hv ht; cases ha; cases hb; rfl
+
 private theorem sq_inv_left {u u' v v' w w₁ w₂ z₁ z₂ : C.graph.V} (hu : u' = u) (hv : v' = v)
     (hw₁ : w₁ = w) (hw₂ : w₂ = w) (hz : z₁ = z₂) {a : C.PathClass u v} {b : C.PathClass v z₁}
     {c : C.PathClass u w} {d : C.PathClass w z₂} {a' : C.PathClass v' u'} {c' : C.PathClass u' w₁}
@@ -1087,6 +1199,7 @@ private theorem sq_inv_left {u u' v v' w w₁ w₂ z₁ z₂ : C.graph.V} (hu : 
     calc a.inv.comp c = (a.inv.comp (c.comp d)).comp d.inv := by simp [PathClass.comp_assoc]
       _ = b.comp d.inv := by
         rw [← eq_of_heq h, ← PathClass.comp_assoc, PathClass.inv_comp, PathClass.id_comp]
+
 private theorem sq_inv_both {u u₁ u₂ v v' w w' z₁ z₂ : C.graph.V} (hu₁ : u₁ = u) (hu₂ : u₂ = u)
     (hv : v' = v) (hw : w' = w) (hz : z₁ = z₂) {a : C.PathClass u v} {b : C.PathClass v z₁}
     {c : C.PathClass u w} {d : C.PathClass w z₂} {a' : C.PathClass v' u₁} {b' : C.PathClass z₁ v'}
@@ -1098,12 +1211,16 @@ private theorem sq_inv_both {u u₁ u₂ v v' w w' z₁ z₂ : C.graph.V} (hu₁
 
 private def signedClass (a : ι × Bool) (x : α) :
     C.PathClass (L.embed x) (L.embed (L.signedStep a x)) := PathClass.mk (L.signedArrow a x).toPath
+
 private def wordClass (w : List (ι × Bool)) (x : α) :
     C.PathClass (L.embed x) (L.embed (L.evalWord w x)) := PathClass.mk (L.wordPath w x)
+
 private theorem wordClass_cons (a : ι × Bool) (w : List (ι × Bool)) (x : α) :
     L.wordClass (a :: w) x = (L.signedClass a x).comp (L.wordClass w (L.signedStep a x)) := rfl
+
 private theorem signedClass_true_heq (i : ι) {x y : α} (h : x = y) :
     HEq (L.signedClass (i, true) x) (L.signedClass (i, true) y) := by subst h; rfl
+
 private theorem signedClass_false_heq (i : ι) {x y : α} (h : x = L.act i y) :
     HEq (L.signedClass (i, false) x) (L.signedClass (i, true) y).inv := by
   subst h; rw [signedClass, signedClass, PathClass.inv_mk, Quiver.Path.reverse_toPath]
@@ -1115,6 +1232,7 @@ private theorem signedClass_false_heq (i : ι) {x y : α} (h : x = L.act i y) :
     exact heq_of_eq (congrArg (PathClass.mk ∘ Quiver.Hom.toPath) (Subtype.ext h))
   exact heq (congrArg L.embed (Equiv.symm_apply_apply (L.act i) y)) _ _
     (by simp [signedArrow, SerreGraph.reverse_val])
+
 private theorem wordClass_pair_cancel (i : ι) (b : Bool) (x : α) :
     HEq ((L.signedClass (i, b) x).comp (L.signedClass (i, !b) (L.signedStep (i, b) x)))
       (PathClass.id (L.embed x)) := by
@@ -1125,11 +1243,13 @@ private theorem wordClass_pair_cancel (i : ι) (b : Bool) (x : α) :
       (heq_of_eq (PathClass.inv_comp _))
   · exact (comp_heq rfl rfl (congrArg L.embed (Equiv.symm_apply_apply (L.act i) x))
       HEq.rfl (L.signedClass_false_heq i rfl)).trans (heq_of_eq (PathClass.comp_inv _))
+
 private theorem signedClass_comm_sq (i j : ι) (y : α) :
     HEq ((L.signedClass (i, true) y).comp (L.signedClass (j, true) (L.act i y)))
       ((L.signedClass (j, true) y).comp (L.signedClass (i, true) (L.act j y))) :=
   ((cast_iff_heq (C := C) rfl (congrArg L.embed (L.comm i j y)) _ _).mp
     (L.comm_square i j y).symm).symm
+
 private theorem wordClass_swap_ft (i j : ι) (x : α) :
     HEq ((L.signedClass (i, false) x).comp (L.signedClass (j, true) (L.signedStep (i, false) x)))
       ((L.signedClass (j, true) x).comp (L.signedClass (i, false) (L.signedStep (j, true) x))) := by
@@ -1138,6 +1258,7 @@ private theorem wordClass_swap_ft (i j : ι) (x : α) :
     (congrArg L.embed (by simp [L.comm j i y])) (congrArg L.embed (L.comm j i y))
     (L.signedClass_false_heq i rfl) (L.signedClass_true_heq j h) HEq.rfl
     (L.signedClass_false_heq i (L.comm j i y)) (L.signedClass_comm_sq i j y)
+
 private theorem signedClass_swap (a c : ι × Bool) (x : α) :
     HEq ((L.signedClass a x).comp (L.signedClass c (L.signedStep a x)))
       ((L.signedClass c x).comp (L.signedClass a (L.signedStep c x))) := by
@@ -1237,31 +1358,39 @@ inductive DigonVertex : Type
   /-- First vertex. -/ | left
   /-- Second vertex. -/ | right
   deriving DecidableEq
+
 /-- Swap the two vertices of `DigonVertex`. -/
 def DigonVertex.swap : DigonVertex → DigonVertex | .left => .right | .right => .left
+
 /-- The $1$-skeleton with two vertices (`DigonVertex`) and two parallel edges. -/
 def digonGraph : SerreGraph.{0, 0} where
   V := DigonVertex; E := Bool × DigonVertex; src e := e.2; rev e := (e.1, e.2.swap)
   rev_rev e := by rcases e with ⟨k, s⟩; cases s <;> rfl
   rev_ne e h := by rcases e with ⟨k, s⟩; cases s <;> simp [DigonVertex.swap] at h
+
 /-- The digon polygonal complex: two vertices, two parallel edges, and one $2$-gon face. -/
 def digonComplex : PolygonalComplex.{0, 0, 0} where
   graph := digonGraph; Face := Unit; sides _ := 2; sides_pos _ := by decide
   side _ i := if i.1 = 0 then (false, .left) else (true, .right)
   tgt_side _ i := by fin_cases i <;> rfl
+
 /-- The faceless $2$-edge circle polygonal complex on `digonGraph` with no $2$-cells. -/
 def circleComplex : PolygonalComplex.{0, 0, 0} where
   graph := digonGraph; Face := PEmpty
   sides f := f.elim; sides_pos f := f.elim; side f := f.elim; tgt_side f := f.elim
 
 private def digonV₀ : digonComplex.graph.V := DigonVertex.left
+
 private def digonV₁ : digonComplex.graph.V := DigonVertex.right
+
 private def digonArrowL (k : Bool) :
     @Quiver.Hom digonComplex.graph.V digonComplex.graph.toQuiver digonV₀ digonV₁ :=
   ⟨(k, .left), rfl, rfl⟩
+
 private def digonArrowR (k : Bool) :
     @Quiver.Hom digonComplex.graph.V digonComplex.graph.toQuiver digonV₁ digonV₀ :=
   ⟨(k, .right), rfl, rfl⟩
+
 private theorem digonGraph_connected : digonGraph.Connected := by
   rw [digonGraph.connected_iff, digonGraph.preconnected_iff]; refine ⟨⟨digonV₀⟩, fun u v ↦ ?_⟩
   cases u <;> cases v <;> first | exact ⟨.nil⟩ | exact ⟨(digonArrowL false).toPath⟩ |
@@ -1310,10 +1439,13 @@ theorem isSimplyConnected_digonComplex : digonComplex.IsSimplyConnected := by
 /-- `circleComplex` is path-connected. -/
 theorem isPathConnected_circleComplex : circleComplex.IsPathConnected :=
   circleComplex.isPathConnected_iff_connected.mpr digonGraph_connected
+
 private def circleWeight (e : circleComplex.graph.E) : ℤ :=
   if e.1 = false then (match e.2 with | .left => 1 | .right => -1) else 0
+
 private def circlePathWeight {u v : circleComplex.graph.V} (p : circleComplex.graph.Path u v) : ℤ :=
   ((SerreGraph.Path.darts circleComplex.graph p).map circleWeight).sum
+
 private theorem circlePathWeight_eq_of_pathHomotopic {u v : circleComplex.graph.V}
     {p q : circleComplex.graph.Path u v} (h : circleComplex.PathHomotopic p q) :
     circlePathWeight p = circlePathWeight q := by

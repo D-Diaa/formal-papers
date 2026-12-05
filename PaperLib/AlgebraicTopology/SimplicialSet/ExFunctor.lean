@@ -756,6 +756,7 @@ noncomputable instance instFintypeExStdSimplexObj (m n : ℕ) :
     (exStdSimplexEquiv m n).symm
 
 private lemma card_fin2_orderHom : Fintype.card (Fin 2 →o Fin 2) = 3 := by decide
+
 private lemma card_chains_fin2_orderHom :
     Fintype.card (NonemptyFiniteChains (Fin 2) →o Fin 2) = 5 := by decide
 

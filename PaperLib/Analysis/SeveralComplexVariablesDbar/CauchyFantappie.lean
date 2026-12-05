@@ -962,21 +962,27 @@ variable {D : Set (EuclideanSpace ℂ (Fin n))} {σ : Measure (EuclideanSpace �
 
 /-- A domain with a piecewise-`C¹` boundary is open. -/
 theorem HasPiecewiseC1Boundary.isOpen (hB : HasPiecewiseC1Boundary D σ ν) : IsOpen D := hB.1
+
 /-- A domain with a piecewise-`C¹` boundary is bounded. -/
 theorem HasPiecewiseC1Boundary.isBounded (hB : HasPiecewiseC1Boundary D σ ν) :
     Bornology.IsBounded D := hB.2.1
+
 /-- The boundary measure `σ` of `HasPiecewiseC1Boundary D σ ν` is finite. -/
 theorem HasPiecewiseC1Boundary.isFiniteMeasure (hB : HasPiecewiseC1Boundary D σ ν) :
     IsFiniteMeasure σ := hB.2.2.1
+
 /-- The boundary measure `σ` is concentrated `σ`-a.e. on `frontier D`. -/
 theorem HasPiecewiseC1Boundary.ae_mem_frontier (hB : HasPiecewiseC1Boundary D σ ν) :
     ∀ᵐ ζ ∂σ, ζ ∈ frontier D := hB.2.2.2.1
+
 /-- The unit outer normal `ν` is `σ`-a.e. strongly measurable. -/
 theorem HasPiecewiseC1Boundary.aestronglyMeasurable_normal (hB : HasPiecewiseC1Boundary D σ ν) :
     AEStronglyMeasurable ν σ := hB.2.2.2.2.1
+
 /-- The normal vector `ν` has norm `1` `σ`-almost everywhere. -/
 theorem HasPiecewiseC1Boundary.ae_norm_normal_eq_one (hB : HasPiecewiseC1Boundary D σ ν) :
     ∀ᵐ ζ ∂σ, ‖ν ζ‖ = 1 := hB.2.2.2.2.2
+
 /-- Restricting `σ` to `frontier D` recovers `σ`. -/
 theorem HasPiecewiseC1Boundary.restrict_frontier_eq (hB : HasPiecewiseC1Boundary D σ ν) :
     σ.restrict (frontier D) = σ := Measure.restrict_eq_self_of_ae_mem hB.ae_mem_frontier

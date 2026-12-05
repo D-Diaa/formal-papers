@@ -52,6 +52,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 /-- Every left Hom-orthogonal `Q.leftOrthogonal` contains all zero objects. -/
 theorem ObjectProperty.leftOrthogonal_of_isZero (Q : ObjectProperty C) {X : C} (hX : IsZero X) :
     Q.leftOrthogonal X := (Q.leftOrthogonal_iff X).mpr fun _ φ _ ↦ hX.eq_of_src φ 0
+
 /-- Every right Hom-orthogonal `P.rightOrthogonal` contains all zero objects. -/
 theorem ObjectProperty.rightOrthogonal_of_isZero (P : ObjectProperty C) {Y : C} (hY : IsZero Y) :
     P.rightOrthogonal Y := (P.rightOrthogonal_iff Y).mpr fun _ φ _ ↦ hY.eq_of_tgt φ 0
@@ -63,6 +64,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [Balanced C]
 theorem ShortComplex.ShortExact.isIso_g_of_f_eq_zero {S : ShortComplex C} (hS : S.ShortExact)
     (hf : S.f = 0) : IsIso S.g := by
   have := hS.mono_f; exact hS.isIso_g_iff.mpr (.of_mono_eq_zero S.f hf)
+
 /-- In a short exact sequence `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0`, if `g = 0`, then `f` is an isomorphism. -/
 theorem ShortComplex.ShortExact.isIso_f_of_g_eq_zero {S : ShortComplex C} (hS : S.ShortExact)
     (hg : S.g = 0) : IsIso S.f := by
@@ -76,19 +78,25 @@ variable {C : Type u} [Category.{v} C]
 namespace Preradical
 /-- Torsion class `{X : C | IsIso (Φ.ι.app X)}` associated to a preradical `Φ`. -/
 def torsionClass (Φ : Preradical C) : ObjectProperty C := fun X ↦ IsIso (Φ.ι.app X)
+
 /-- Definitional formula for `Φ.torsionClass X`. -/
 lemma torsionClass_def (Φ : Preradical C) (X : C) : Φ.torsionClass X = IsIso (Φ.ι.app X) := rfl
+
 /-- Membership in `Φ.torsionClass` is equivalent to `IsIso (Φ.ι.app X)`. -/
 @[simp, grind =] theorem mem_torsionClass_iff (Φ : Preradical C) (X : C) :
     Φ.torsionClass X ↔ IsIso (Φ.ι.app X) := Iff.rfl
+
 /-- Torsion-free class `{Y : C | IsZero (Φ.r.obj Y)}` associated to a preradical `Φ`. -/
 def torsionFreeClass (Φ : Preradical C) : ObjectProperty C := fun Y ↦ IsZero (Φ.r.obj Y)
+
 /-- Definitional formula for `Φ.torsionFreeClass Y`. -/
 lemma torsionFreeClass_def (Φ : Preradical C) (Y : C) :
     Φ.torsionFreeClass Y = IsZero (Φ.r.obj Y) := rfl
+
 /-- Membership in `Φ.torsionFreeClass` is equivalent to `IsZero (Φ.r.obj Y)`. -/
 @[simp, grind =] theorem mem_torsionFreeClass_iff (Φ : Preradical C) (Y : C) :
     Φ.torsionFreeClass Y ↔ IsZero (Φ.r.obj Y) := Iff.rfl
+
 /-- `Φ.torsionClass` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsTorsionClass (Φ : Preradical C) :
     Φ.torsionClass.IsClosedUnderIsomorphisms where
@@ -96,6 +104,7 @@ instance instIsClosedUnderIsomorphismsTorsionClass (Φ : Preradical C) :
     rw [mem_torsionClass_iff] at hX ⊢
     have : IsIso (Φ.r.map e.hom) := inferInstanceAs (IsIso (Φ.r.mapIso e).hom)
     exact IsIso.of_isIso_fac_left ((Φ.ι.naturality e.hom).trans (by dsimp))
+
 /-- `Φ.torsionFreeClass` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsTorsionFreeClass (Φ : Preradical C) :
     Φ.torsionFreeClass.IsClosedUnderIsomorphisms where
@@ -114,11 +123,13 @@ def IsDicksonTorsionPair (T F : ObjectProperty C) : Prop :=
   T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
     (∀ ⦃X Y : C⦄ (φ : X ⟶ Y), T X → F Y → φ = 0) ∧
     ∀ X : C, ∃ S : ShortComplex C, S.X₂ = X ∧ S.ShortExact ∧ T S.X₁ ∧ F S.X₃
+
 /-- Definitional formula for `IsDicksonTorsionPair T F`. -/
 lemma isDicksonTorsionPair_def (T F : ObjectProperty C) :
     IsDicksonTorsionPair T F = (T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
       (∀ ⦃X Y : C⦄ (φ : X ⟶ Y), T X → F Y → φ = 0) ∧
       ∀ X : C, ∃ S : ShortComplex C, S.X₂ = X ∧ S.ShortExact ∧ T S.X₁ ∧ F S.X₃) := rfl
+
 /-- Characterization of `IsDicksonTorsionPair T F` as iso-closure, Hom-orthogonality, and
 existence of short exact `(T, F)`-decompositions. -/
 @[grind =] theorem isDicksonTorsionPair_iff {T F : ObjectProperty C} :
@@ -128,33 +139,43 @@ existence of short exact `(T, F)`-decompositions. -/
 
 /-- `T` is a **Dickson torsion class** if `(T, F)` is a Dickson torsion pair for some `F`. -/
 def IsDicksonTorsionClass (T : ObjectProperty C) : Prop := ∃ F, IsDicksonTorsionPair T F
+
 /-- Definitional formula for `IsDicksonTorsionClass T`. -/
 lemma isDicksonTorsionClass_def (T : ObjectProperty C) :
     IsDicksonTorsionClass T = ∃ F, IsDicksonTorsionPair T F := rfl
+
 /-- `T` is a Dickson torsion class iff `(T, F)` is a Dickson torsion pair for some `F`. -/
 @[grind =] theorem isDicksonTorsionClass_iff {T : ObjectProperty C} :
     IsDicksonTorsionClass T ↔ ∃ F, IsDicksonTorsionPair T F := Iff.rfl
+
 /-- `F` is a **Dickson torsion-free class** if `(T, F)` is a Dickson torsion pair for some `T`. -/
 def IsDicksonTorsionFreeClass (F : ObjectProperty C) : Prop := ∃ T, IsDicksonTorsionPair T F
+
 /-- Definitional formula for `IsDicksonTorsionFreeClass F`. -/
 lemma isDicksonTorsionFreeClass_def (F : ObjectProperty C) :
     IsDicksonTorsionFreeClass F = ∃ T, IsDicksonTorsionPair T F := rfl
+
 /-- `F` is a Dickson torsion-free class iff `(T, F)` is a Dickson torsion pair for some `T`. -/
 @[grind =] theorem isDicksonTorsionFreeClass_iff {F : ObjectProperty C} :
     IsDicksonTorsionFreeClass F ↔ ∃ T, IsDicksonTorsionPair T F := Iff.rfl
+
 /-- A Dickson torsion pair `(T, F)` is **hereditary** if `T` is closed under subobjects. -/
 def IsHereditaryTorsionPair (T F : ObjectProperty C) : Prop :=
   IsDicksonTorsionPair T F ∧ T.IsClosedUnderSubobjects
+
 /-- Definitional formula for `IsHereditaryTorsionPair T F`. -/
 lemma isHereditaryTorsionPair_def (T F : ObjectProperty C) :
     IsHereditaryTorsionPair T F = (IsDicksonTorsionPair T F ∧ T.IsClosedUnderSubobjects) := rfl
+
 /-- `(T, F)` is a hereditary Dickson torsion pair iff it is a Dickson torsion pair and `T` is
 closed under subobjects. -/
 @[grind =] theorem isHereditaryTorsionPair_iff {T F : ObjectProperty C} :
     IsHereditaryTorsionPair T F ↔ IsDicksonTorsionPair T F ∧ T.IsClosedUnderSubobjects := Iff.rfl
+
 /-- A torsion class `T` is **hereditary** if `IsTorsionClass T` and `T.IsClosedUnderSubobjects`. -/
 class IsHereditaryTorsionClass (T : ObjectProperty C) : Prop extends
   IsTorsionClass T, T.IsClosedUnderSubobjects
+
 /-- `T` is a hereditary torsion class iff `IsTorsionClass T` and `T.IsClosedUnderSubobjects`. -/
 @[grind =] theorem isHereditaryTorsionClass_iff {T : ObjectProperty C} :
     IsHereditaryTorsionClass T ↔ IsTorsionClass T ∧ T.IsClosedUnderSubobjects :=
@@ -167,15 +188,19 @@ namespace IsDicksonTorsionPair
 /-- `T` is closed under isomorphisms for `(T, F)` a Dickson torsion pair. -/
 theorem closedUnderIsomorphisms_left {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) :
     T.IsClosedUnderIsomorphisms := hTF.1
+
 /-- `F` is closed under isomorphisms for `(T, F)` a Dickson torsion pair. -/
 theorem closedUnderIsomorphisms_right {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) :
     F.IsClosedUnderIsomorphisms := hTF.2.1
+
 /-- Every morphism from `X ∈ T` to `Y ∈ F` in a Dickson torsion pair `(T, F)` is zero. -/
 theorem hom_eq_zero {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) {X Y : C}
     (φ : X ⟶ Y) (hX : T X) (hY : F Y) : φ = 0 := hTF.2.2.1 φ hX hY
+
 /-- Every `X : C` admits a short exact `(T, F)`-decomposition in `IsDicksonTorsionPair`. -/
 theorem exists_shortExact {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (X : C) :
     ∃ S : ShortComplex C, S.X₂ = X ∧ S.ShortExact ∧ T S.X₁ ∧ F S.X₃ := hTF.2.2.2 X
+
 /-- Construct `IsDicksonTorsionPair T F` from explicit short exact `(T, F)`-decompositions. -/
 theorem of_exists_shortExact {T F : ObjectProperty C}
     [T.IsClosedUnderIsomorphisms] [F.IsClosedUnderIsomorphisms]
@@ -188,13 +213,16 @@ theorem of_exists_shortExact {T F : ObjectProperty C}
 /-- Chosen torsion object `t(X) ∈ T` of `X : C` for a Dickson torsion pair. -/
 noncomputable def torsionObj {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (X : C) :
     C := (hTF.exists_shortExact X).choose.X₁
+
 /-- Chosen torsion-free quotient object `f(X) ∈ F` of `X : C` for a Dickson torsion pair. -/
 noncomputable def torsionFreeObj {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F)
     (X : C) : C := (hTF.exists_shortExact X).choose.X₃
+
 /-- Chosen monomorphism `σ_X : t(X) ⟶ X` of a Dickson torsion pair. -/
 noncomputable def σ {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (X : C) :
     hTF.torsionObj X ⟶ X :=
   (hTF.exists_shortExact X).choose.f ≫ eqToHom (hTF.exists_shortExact X).choose_spec.1
+
 /-- Chosen epimorphism `τ_X : X ⟶ f(X)` of a Dickson torsion pair. -/
 noncomputable def τ {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (X : C) :
     X ⟶ hTF.torsionFreeObj X :=
@@ -211,6 +239,7 @@ noncomputable def τ {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (
 @[simps!] noncomputable def decompShortComplex {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) (X : C) : ShortComplex C :=
   ShortComplex.mk (hTF.σ X) (hTF.τ X) (hTF.σ_comp_τ X)
+
 /-- The canonical decomposition `0 ⟶ t(X) ⟶ X ⟶ f(X) ⟶ 0` of `X : C` is short exact. -/
 theorem shortExact_decompShortComplex {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F)
     (X : C) : (hTF.decompShortComplex X).ShortExact := by
@@ -224,10 +253,13 @@ section DecompProps
 variable {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (X : C)
 /-- `σ_X : t(X) ⟶ X` is a monomorphism. -/
 theorem mono_σ : Mono (hTF.σ X) := (hTF.shortExact_decompShortComplex X).mono_f
+
 /-- `τ_X : X ⟶ f(X)` is an epimorphism. -/
 theorem epi_τ : Epi (hTF.τ X) := (hTF.shortExact_decompShortComplex X).epi_g
+
 /-- The chosen torsion object `t(X)` belongs to `T`. -/
 theorem prop_torsionObj : T (hTF.torsionObj X) := (hTF.exists_shortExact X).choose_spec.2.2.1
+
 /-- The chosen torsion-free quotient `f(X)` belongs to `F`. -/
 theorem prop_torsionFreeObj : F (hTF.torsionFreeObj X) :=
   (hTF.exists_shortExact X).choose_spec.2.2.2
@@ -241,6 +273,7 @@ theorem rightOrthogonal_eq {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair 
   have : IsIso (hTF.τ Y) := (hTF.shortExact_decompShortComplex Y).isIso_g_of_f_eq_zero
     (hY (hTF.σ Y) (hTF.prop_torsionObj Y))
   exact F.prop_of_iso (asIso (hTF.τ Y)).symm (hTF.prop_torsionFreeObj Y)
+
 /-- For every Dickson torsion pair `(T, F)`, `F.leftOrthogonal = T`. -/
 theorem leftOrthogonal_eq {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) :
     F.leftOrthogonal = T := by
@@ -255,14 +288,18 @@ variable {T F : ObjectProperty C}
 /-- Every Dickson torsion pair `(T, F)` is a torsion theory (`F = T^⊥` and `T = ^⊥ F`). -/
 theorem torsionTheory (hTF : IsDicksonTorsionPair T F) : TorsionTheory T F :=
   ⟨hTF.leftOrthogonal_eq, hTF.rightOrthogonal_eq⟩
+
 /-- `T` is a torsion class for `(T, F)` a Dickson torsion pair. -/
 theorem isTorsionClass (hTF : IsDicksonTorsionPair T F) : IsTorsionClass T :=
   hTF.torsionTheory.isTorsionClass
+
 /-- `F` is a torsion-free class for `(T, F)` a Dickson torsion pair. -/
 theorem isTorsionFreeClass (hTF : IsDicksonTorsionPair T F) : IsTorsionFreeClass F :=
   hTF.torsionTheory.isTorsionFreeClass
+
 /-- `T` is a Dickson torsion class for `(T, F)` a Dickson torsion pair. -/
 theorem isDicksonTorsionClass (hTF : IsDicksonTorsionPair T F) : IsDicksonTorsionClass T := ⟨F, hTF⟩
+
 /-- `F` is a Dickson torsion-free class for `(T, F)` a Dickson torsion pair. -/
 theorem isDicksonTorsionFreeClass (hTF : IsDicksonTorsionPair T F) : IsDicksonTorsionFreeClass F :=
   ⟨T, hTF⟩
@@ -278,6 +315,7 @@ theorem op {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) :
       (hTF.σ X.unop).op, by rw [← op_comp, hTF.σ_comp_τ, op_zero],
       (hTF.shortExact_decompShortComplex X.unop).op,
       hTF.prop_torsionFreeObj X.unop, hTF.prop_torsionObj X.unop⟩
+
 /-- Un-opposite duality: `(F.unop, T.unop)` is a Dickson torsion pair in `C`. -/
 theorem unop {T F : ObjectProperty Cᵒᵖ} (hTF : IsDicksonTorsionPair T F) :
     IsDicksonTorsionPair F.unop T.unop := by
@@ -296,6 +334,7 @@ theorem iff_isIso_σ {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (
   refine ⟨fun hTX ↦ (hTF.shortExact_decompShortComplex X).isIso_f_of_g_eq_zero
     (hTF.hom_eq_zero (hTF.τ X) hTX (hTF.prop_torsionFreeObj X)), fun h ↦ ?_⟩
   exact let _ := h; T.prop_of_iso (asIso (hTF.σ X)) (hTF.prop_torsionObj X)
+
 /-- An object `Y : C` belongs to `F` iff `τ_Y : Y ⟶ f(Y)` is an isomorphism. -/
 theorem iff_isIso_τ {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (Y : C) :
     F Y ↔ IsIso (hTF.τ Y) := by
@@ -303,10 +342,12 @@ theorem iff_isIso_τ {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (
   refine ⟨fun hFY ↦ (hTF.shortExact_decompShortComplex Y).isIso_g_of_f_eq_zero
     (hTF.hom_eq_zero (hTF.σ Y) (hTF.prop_torsionObj Y) hFY), fun h ↦ ?_⟩
   exact let _ := h; F.prop_of_iso (asIso (hTF.τ Y)).symm (hTF.prop_torsionFreeObj Y)
+
 /-- An object `Y : C` belongs to `F` iff its torsion subobject `t(Y)` is a zero object. -/
 theorem iff_isZero_torsionObj {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (Y : C) :
     F Y ↔ IsZero (hTF.torsionObj Y) :=
   (hTF.iff_isIso_τ Y).trans (hTF.shortExact_decompShortComplex Y).isIso_g_iff
+
 /-- An object `X : C` belongs to `T` iff its torsion-free quotient `f(X)` is a zero object. -/
 theorem iff_isZero_torsionFreeObj {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F)
     (X : C) : T X ↔ IsZero (hTF.torsionFreeObj X) :=
@@ -317,17 +358,21 @@ end IsDicksonTorsionPair
 theorem isDicksonTorsionClass_iff_rightOrthogonal (T : ObjectProperty C) :
     IsDicksonTorsionClass T ↔ IsDicksonTorsionPair T T.rightOrthogonal :=
   ⟨fun ⟨_, hTF⟩ ↦ hTF.rightOrthogonal_eq ▸ hTF, fun h ↦ ⟨T.rightOrthogonal, h⟩⟩
+
 /-- `F` is a Dickson torsion-free class iff `(F.leftOrthogonal, F)` is a Dickson torsion pair. -/
 theorem isDicksonTorsionFreeClass_iff_leftOrthogonal (F : ObjectProperty C) :
     IsDicksonTorsionFreeClass F ↔ IsDicksonTorsionPair F.leftOrthogonal F :=
   ⟨fun ⟨_, hTF⟩ ↦ hTF.leftOrthogonal_eq ▸ hTF, fun h ↦ ⟨F.leftOrthogonal, h⟩⟩
+
 /-- Every Dickson torsion class is a torsion class. -/
 theorem IsDicksonTorsionClass.isTorsionClass {T : ObjectProperty C} (hT : IsDicksonTorsionClass T) :
     IsTorsionClass T := let ⟨_, hTF⟩ := hT; hTF.isTorsionClass
+
 /-- Every Dickson torsion-free class is a torsion-free class. -/
 theorem IsDicksonTorsionFreeClass.isTorsionFreeClass {F : ObjectProperty C}
     (hF : IsDicksonTorsionFreeClass F) : IsTorsionFreeClass F :=
   let ⟨_, hTF⟩ := hF; hTF.isTorsionFreeClass
+
 /-- The torsion class `T` of a hereditary Dickson torsion pair `(T, F)` is hereditary. -/
 theorem IsHereditaryTorsionPair.isHereditaryTorsionClass {T F : ObjectProperty C}
     (h : IsHereditaryTorsionPair T F) : IsHereditaryTorsionClass T :=
@@ -340,10 +385,12 @@ theorem isDicksonTorsionPair_top_isZero :
     ⟨X, 0, 𝟙 X, 0, comp_zero, ShortComplex.ShortExact.mk'
       ((ShortComplex.exact_iff_epi (ShortComplex.mk (𝟙 X) (0 : X ⟶ (0 : C)) comp_zero) rfl).mpr
         inferInstance) inferInstance ((isZero_zero C).epi _), trivial, isZero_zero C⟩
+
 /-- The extremal pair `(⊤, IsZero)` is a hereditary Dickson torsion pair on `C`. -/
 theorem isHereditaryTorsionPair_top_isZero :
     IsHereditaryTorsionPair (⊤ : ObjectProperty C) (IsZero (C := C)) :=
   ⟨isDicksonTorsionPair_top_isZero, inferInstance⟩
+
 /-- The extremal pair `(IsZero, ⊤)` is a Dickson torsion pair on `C`. -/
 theorem isDicksonTorsionPair_isZero_top :
     IsDicksonTorsionPair (IsZero (C := C)) (⊤ : ObjectProperty C) :=
@@ -351,6 +398,7 @@ theorem isDicksonTorsionPair_isZero_top :
     ⟨0, X, 0, 𝟙 X, zero_comp, ShortComplex.ShortExact.mk'
       ((ShortComplex.exact_iff_mono (ShortComplex.mk (0 : (0 : C) ⟶ X) (𝟙 X) zero_comp) rfl).mpr
         inferInstance) ((isZero_zero C).mono _) inferInstance, isZero_zero C, trivial⟩
+
 /-- The extremal pair `(IsZero, ⊤)` is a hereditary Dickson torsion pair on `C`. -/
 theorem isHereditaryTorsionPair_isZero_top :
     IsHereditaryTorsionPair (IsZero (C := C)) (⊤ : ObjectProperty C) :=
@@ -359,6 +407,7 @@ theorem isHereditaryTorsionPair_isZero_top :
 private lemma not_isTorsionFreeClass_of_not_zero {P : ObjectProperty C} (h0 : ¬ P 0) :
     ¬ IsTorsionFreeClass P :=
   fun h ↦ h0 (h.rightOrthogonal_leftOrthogonal_eq ▸ P.leftOrthogonal.rightOrthogonal.prop_zero)
+
 private lemma not_isoClosure_singleton_zero_of_not_isZero {X : C} (hX : ¬ IsZero X) :
     ¬ (ObjectProperty.singleton X).isoClosure (0 : C) := by
   rintro ⟨Y, hY, ⟨e⟩⟩
@@ -367,55 +416,68 @@ private lemma not_isoClosure_singleton_zero_of_not_isZero {X : C} (hX : ¬ IsZer
 /-- The empty class `⊥` is not a torsion class. -/
 theorem not_isTorsionClass_bot : ¬ IsTorsionClass (⊥ : ObjectProperty C) :=
   fun _ ↦ (⊥ : ObjectProperty C).prop_zero
+
 /-- The empty class `⊥` is not a Dickson torsion class. -/
 theorem not_isDicksonTorsionClass_bot : ¬ IsDicksonTorsionClass (⊥ : ObjectProperty C) :=
   fun h ↦ not_isTorsionClass_bot h.isTorsionClass
+
 /-- The empty class `⊥` is not a torsion-free class. -/
 theorem not_isTorsionFreeClass_bot : ¬ IsTorsionFreeClass (⊥ : ObjectProperty C) :=
   not_isTorsionFreeClass_of_not_zero id
+
 /-- The empty class `⊥` is not a Dickson torsion-free class. -/
 theorem not_isDicksonTorsionFreeClass_bot : ¬ IsDicksonTorsionFreeClass (⊥ : ObjectProperty C) :=
   fun h ↦ not_isTorsionFreeClass_bot h.isTorsionFreeClass
+
 /-- For a nonzero object `X`, `(singleton X).isoClosure` is not a torsion class. -/
 theorem not_isTorsionClass_isoClosure_singleton {X : C} (hX : ¬ IsZero X) :
     ¬ IsTorsionClass (ObjectProperty.singleton X).isoClosure :=
   fun _ ↦ not_isoClosure_singleton_zero_of_not_isZero hX
     (ObjectProperty.singleton X).isoClosure.prop_zero
+
 /-- For a nonzero object `X`, `(singleton X).isoClosure` is not a Dickson torsion class. -/
 theorem not_isDicksonTorsionClass_isoClosure_singleton {X : C} (hX : ¬ IsZero X) :
     ¬ IsDicksonTorsionClass (ObjectProperty.singleton X).isoClosure :=
   fun h ↦ not_isTorsionClass_isoClosure_singleton hX h.isTorsionClass
+
 /-- For a nonzero object `X`, `{X}` (`singleton X`) is not a torsion class. -/
 theorem not_isTorsionClass_singleton {X : C} (hX : ¬ IsZero X) :
     ¬ IsTorsionClass (ObjectProperty.singleton X) :=
   fun _ ↦ not_isoClosure_singleton_zero_of_not_isZero hX
     ((ObjectProperty.singleton X).le_isoClosure 0 (ObjectProperty.singleton X).prop_zero)
+
 /-- For a nonzero object `X`, `{X}` (`singleton X`) is not a Dickson torsion class. -/
 theorem not_isDicksonTorsionClass_singleton {X : C} (hX : ¬ IsZero X) :
     ¬ IsDicksonTorsionClass (ObjectProperty.singleton X) :=
   fun h ↦ not_isTorsionClass_singleton hX h.isTorsionClass
+
 /-- For a nonzero object `X`, `(singleton X).isoClosure` is not a torsion-free class. -/
 theorem not_isTorsionFreeClass_isoClosure_singleton {X : C} (hX : ¬ IsZero X) :
     ¬ IsTorsionFreeClass (ObjectProperty.singleton X).isoClosure :=
   not_isTorsionFreeClass_of_not_zero (not_isoClosure_singleton_zero_of_not_isZero hX)
+
 /-- For a nonzero object `X`, `(singleton X).isoClosure` is not a Dickson torsion-free class. -/
 theorem not_isDicksonTorsionFreeClass_isoClosure_singleton {X : C} (hX : ¬ IsZero X) :
     ¬ IsDicksonTorsionFreeClass (ObjectProperty.singleton X).isoClosure :=
   fun h ↦ not_isTorsionFreeClass_isoClosure_singleton hX h.isTorsionFreeClass
+
 /-- For a nonzero object `X`, `{X}` (`singleton X`) is not a torsion-free class. -/
 theorem not_isTorsionFreeClass_singleton {X : C} (hX : ¬ IsZero X) :
     ¬ IsTorsionFreeClass (ObjectProperty.singleton X) :=
   not_isTorsionFreeClass_of_not_zero fun h ↦
     not_isoClosure_singleton_zero_of_not_isZero hX ((ObjectProperty.singleton X).le_isoClosure 0 h)
+
 /-- For a nonzero object `X`, `{X}` (`singleton X`) is not a Dickson torsion-free class. -/
 theorem not_isDicksonTorsionFreeClass_singleton {X : C} (hX : ¬ IsZero X) :
     ¬ IsDicksonTorsionFreeClass (ObjectProperty.singleton X) :=
   fun h ↦ not_isTorsionFreeClass_singleton hX h.isTorsionFreeClass
+
 /-- Whenever some `X : C` has `Nontrivial (X ⟶ X)`, `(⊤, ⊤)` is not a Dickson torsion pair. -/
 theorem not_isDicksonTorsionPair_top_top (h : ∃ X : C, Nontrivial (X ⟶ X)) :
     ¬ IsDicksonTorsionPair (⊤ : ObjectProperty C) ⊤ :=
   fun hTF ↦ let ⟨X, hX⟩ := h; let ⟨φ, hφ⟩ := @exists_ne (X ⟶ X) hX 0
   hφ (hTF.hom_eq_zero φ trivial trivial)
+
 /-- Whenever some `X : C` has `Nontrivial (X ⟶ X)`, `(⊤, ⊤)` is not a torsion theory. -/
 theorem not_torsionTheory_top_top (h : ∃ X : C, Nontrivial (X ⟶ X)) :
     ¬ TorsionTheory (⊤ : ObjectProperty C) ⊤ :=
@@ -428,6 +490,7 @@ theorem not_torsionTheory_top_top (h : ∃ X : C, Nontrivial (X ⟶ X)) :
 satisfies `S₁.f ≫ φ ≫ S₂.g = 0` (`g₂ ∘ φ ∘ f₁ = 0`). -/
 theorem ShortExact.comp_eq_zero_of_homOrthogonal {S₁ S₂ : ShortComplex C}
     (horth : ∀ ψ : S₁.X₁ ⟶ S₂.X₃, ψ = 0) (φ : S₁.X₂ ⟶ S₂.X₂) : S₁.f ≫ φ ≫ S₂.g = 0 := horth _
+
 /-- Given short exact `S₂` and `Hom(S₁.X₁, S₂.X₃) = 0`, any `φ : S₁.X₂ ⟶ S₂.X₂` induces a unique
 morphism `φ₁ : S₁.X₁ ⟶ S₂.X₁` with `φ₁ ≫ S₂.f = S₁.f ≫ φ`. -/
 theorem ShortExact.existsUnique_hom_left_of_homOrthogonal {S₁ S₂ : ShortComplex C}
@@ -437,6 +500,7 @@ theorem ShortExact.existsUnique_hom_left_of_homOrthogonal {S₁ S₂ : ShortComp
   obtain ⟨φ₁, hφ₁⟩ := KernelFork.IsLimit.lift' hS₂.fIsKernel (S₁.f ≫ φ)
     (by rw [Category.assoc]; exact horth _)
   exact ⟨φ₁, hφ₁, fun _ hψ ↦ (cancel_mono S₂.f).mp (hψ.trans hφ₁.symm)⟩
+
 /-- Given short exact `S₁` and `Hom(S₁.X₁, S₂.X₃) = 0`, any `φ : S₁.X₂ ⟶ S₂.X₂` induces a unique
 morphism `φ₃ : S₁.X₃ ⟶ S₂.X₃` with `S₁.g ≫ φ₃ = φ ≫ S₂.g`. -/
 theorem ShortExact.existsUnique_hom_right_of_homOrthogonal {S₁ S₂ : ShortComplex C}
@@ -503,6 +567,7 @@ noncomputable def torsionMap {T F : ObjectProperty C} (hTF : IsDicksonTorsionPai
   (ShortExact.existsUnique_hom_left_of_homOrthogonal (S₁ := hTF.decompShortComplex X)
     (hTF.shortExact_decompShortComplex Y)
     (fun ψ ↦ hTF.hom_eq_zero ψ (hTF.prop_torsionObj X) (hTF.prop_torsionFreeObj Y)) φ).exists.choose
+
 /-- Compatibility `hTF.torsionMap φ ≫ hTF.σ Y = hTF.σ X ≫ φ`. -/
 @[reassoc (attr := simp)] lemma torsionMap_comp_σ {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) {X Y : C} (φ : X ⟶ Y) :
@@ -511,12 +576,14 @@ noncomputable def torsionMap {T F : ObjectProperty C} (hTF : IsDicksonTorsionPai
     (hTF.shortExact_decompShortComplex Y)
     (fun ψ ↦ hTF.hom_eq_zero ψ (hTF.prop_torsionObj X)
       (hTF.prop_torsionFreeObj Y)) φ).exists.choose_spec
+
 /-- Induced morphism `f(φ) : f(X) ⟶ f(Y)` on torsion-free quotients for `φ : X ⟶ Y`. -/
 noncomputable def torsionFreeMap {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) {X Y : C}
     (φ : X ⟶ Y) : hTF.torsionFreeObj X ⟶ hTF.torsionFreeObj Y :=
   (ShortExact.existsUnique_hom_right_of_homOrthogonal (S₂ := hTF.decompShortComplex Y)
     (hTF.shortExact_decompShortComplex X)
     (fun ψ ↦ hTF.hom_eq_zero ψ (hTF.prop_torsionObj X) (hTF.prop_torsionFreeObj Y)) φ).exists.choose
+
 /-- Compatibility `hTF.τ X ≫ hTF.torsionFreeMap φ = φ ≫ hTF.τ Y`. -/
 @[reassoc (attr := simp)] lemma τ_comp_torsionFreeMap {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) {X Y : C} (φ : X ⟶ Y) :
@@ -525,6 +592,7 @@ noncomputable def torsionFreeMap {T F : ObjectProperty C} (hTF : IsDicksonTorsio
     (hTF.shortExact_decompShortComplex X)
     (fun ψ ↦ hTF.hom_eq_zero ψ (hTF.prop_torsionObj X)
       (hTF.prop_torsionFreeObj Y)) φ).exists.choose_spec
+
 /-- The copointed endofunctor `(t, σ)` of a Dickson torsion pair. -/
 noncomputable def torsionSubfunctor {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) : CopointedEndofunctor C :=
@@ -562,9 +630,11 @@ variable {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F)
 /-- Object action of `hTF.torsionPreradical.r` is `hTF.torsionObj`. -/
 @[simp, grind =] lemma torsionPreradical_r_obj (X : C) :
     hTF.torsionPreradical.r.obj X = hTF.torsionObj X := rfl
+
 /-- Inclusion component of `hTF.torsionPreradical` at `X` is `hTF.σ X`. -/
 @[simp, grind =] lemma torsionPreradical_ι_app (X : C) :
     hTF.torsionPreradical.ι.app X = hTF.σ X := rfl
+
 /-- Morphism action of `hTF.torsionPreradical.r` is `hTF.torsionMap`. -/
 @[simp, grind =] lemma torsionPreradical_r_map {X Y : C} (φ : X ⟶ Y) :
     hTF.torsionPreradical.r.map φ = hTF.torsionMap φ := rfl
@@ -572,9 +642,11 @@ end TorsionPreradicalSimp
 /-- The torsion subobject `t_sub(X) := Subobject.mk σ_X : Subobject X` of `X : C`. -/
 noncomputable abbrev torsionSubobject {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F)
     (X : C) : Subobject X := hTF.torsionPreradical.subobject X
+
 /-- Definitional formula for `hTF.torsionSubobject X`. -/
 lemma torsionSubobject_def {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) (X : C) :
     hTF.torsionSubobject X = @Subobject.mk _ _ _ _ (hTF.σ X) (hTF.mono_σ X) := rfl
+
 /-- The pointed endofunctor `(f, τ)` of a Dickson torsion pair. -/
 noncomputable def torsionFreeQuotientFunctor {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) : PointedEndofunctor C :=
@@ -603,6 +675,7 @@ noncomputable def torsionFreeQuotientFunctor {T F : ObjectProperty C}
 instance instIsQuotientFunctorOfIdTorsionFreeQuotientFunctor {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) : hTF.torsionFreeQuotientFunctor.IsQuotientFunctorOfId :=
   ⟨fun X ↦ hTF.epi_τ X⟩
+
 /-- Natural isomorphism identifying `(t, σ).cokernelQuotient` with `(f, τ)`. -/
 noncomputable def cokernelQuotientIsoTorsionFree {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) :
@@ -617,6 +690,7 @@ noncomputable def cokernelQuotientIsoTorsionFree {T F : ObjectProperty C}
   exact PointedEndofunctor.isoMk (NatIso.ofComponents isoObj
     (PointedEndofunctor.naturality_of_unit_comp (fun X ↦ (isoObj X).hom) hcomp))
     (by ext X; exact hcomp X)
+
 /-- `(t, σ)` is idempotent as a copointed endofunctor. -/
 instance instIsIdempotentTorsionSubfunctor {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) : hTF.torsionSubfunctor.IsIdempotent := by
@@ -624,11 +698,13 @@ instance instIsIdempotentTorsionSubfunctor {T F : ObjectProperty C}
     CopointedEndofunctor.isIdempotentSubfunctor_iff]
   intro X; rw [hTF.torsionSubfunctor.map_counit_app]
   exact (hTF.iff_isIso_σ (hTF.torsionObj X)).mp (hTF.prop_torsionObj X)
+
 /-- The preradical `hTF.torsionPreradical` of a Dickson torsion pair is idempotent. -/
 instance instIsIdempotentTorsionPreradical {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) : hTF.torsionPreradical.IsIdempotent :=
   hTF.torsionPreradical.isIdempotent_iff_toCopointedEndofunctor.mpr
     hTF.instIsIdempotentTorsionSubfunctor
+
 /-- `(t, σ)` is a radical (`CopointedEndofunctor.IsRadical`). -/
 instance instIsRadicalTorsionSubfunctor {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) : hTF.torsionSubfunctor.IsRadical where
@@ -637,16 +713,20 @@ instance instIsRadicalTorsionSubfunctor {T F : ObjectProperty C}
     exact (hTF.iff_isZero_torsionObj _).mp (F.prop_of_iso
       ((PointedEndofunctor.toFunctorIso hTF.cokernelQuotientIsoTorsionFree).app X).symm
       (hTF.prop_torsionFreeObj X))
+
 /-- The preradical `hTF.torsionPreradical` of a Dickson torsion pair is a radical. -/
 theorem isRadical_torsionPreradical {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) :
     Preradical.isRadical C hTF.torsionPreradical :=
   hTF.torsionPreradical.isRadical_iff_toCopointedEndofunctor.mpr hTF.instIsRadicalTorsionSubfunctor
+
 /-- Bundled `Radical C` associated to a Dickson torsion pair. -/
 noncomputable def toRadical {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) :
     Radical C := ⟨hTF.torsionPreradical, hTF.isRadical_torsionPreradical⟩
+
 /-- The underlying preradical of `hTF.toRadical` is `hTF.torsionPreradical`. -/
 @[simp, grind =] lemma toRadical_obj {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) :
     hTF.toRadical.obj = hTF.torsionPreradical := rfl
+
 /-- The cokernel quotient functor `(f, τ)` of a Dickson torsion pair is idempotent. -/
 instance instIsIdempotentTorsionFreeQuotientFunctor {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) : hTF.torsionFreeQuotientFunctor.IsIdempotent := by
@@ -656,6 +736,7 @@ instance instIsIdempotentTorsionFreeQuotientFunctor {T F : ObjectProperty C}
   exact (PointedEndofunctor.isIdempotent_iff_of_iso_of_isQuotientFunctorOfId
     hTF.cokernelQuotientIsoTorsionFree).mp
     (hTF.torsionSubfunctor.isRadical_iff_isIdempotent_cokernelQuotient.mp inferInstance)
+
 /-- The torsion endofunctor `t : C ⥤ C` of any Dickson torsion pair is additive. -/
 instance instAdditiveTorsionFunctor {T F : ObjectProperty C} (hTF : IsDicksonTorsionPair T F) :
     hTF.torsionPreradical.r.Additive where
@@ -693,12 +774,14 @@ theorem _root_.CategoryTheory.CopointedEndofunctor.isDicksonTorsionPair
     P.toPreradical.isIdempotent_iff_toCopointedEndofunctor.mpr (by rw [heq]; infer_instance)
   exact P.toPreradical.isDicksonTorsionPair
     (P.toPreradical.isRadical_iff_toCopointedEndofunctor.mpr (by rw [heq]; infer_instance))
+
 /-- Recovering `(T, F)` from its associated idempotent radical `hTF.torsionPreradical`. -/
 theorem IsDicksonTorsionPair.torsionPreradical_classes_eq {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) :
     hTF.torsionPreradical.torsionClass = T ∧ hTF.torsionPreradical.torsionFreeClass = F :=
   ⟨funext fun X ↦ propext (hTF.iff_isIso_σ X).symm,
     funext fun Y ↦ propext (hTF.iff_isZero_torsionObj Y).symm⟩
+
 /-- Round-trip isomorphism `(Φ.isDicksonTorsionPair hRad).torsionSubfunctor ≅ Φ`. -/
 noncomputable def Preradical.torsionSubfunctorIso (Φ : Preradical C) [Φ.IsIdempotent]
     (hRad : Preradical.isRadical C Φ) :
@@ -745,6 +828,7 @@ theorem isDicksonTorsionPair_iff_torsionTheory_of_wellPowered (T : ObjectPropert
     [T.IsClosedUnderIsomorphisms] [LocallySmall.{w} C] [WellPowered.{w} C] [HasCoproducts.{w} C] :
     IsDicksonTorsionPair T T.rightOrthogonal ↔ TorsionTheory T T.rightOrthogonal :=
   (isDicksonTorsionPair_tfae_of_wellPowered.{w} T).out 1 2
+
 /-- In a `w`-locally small, `w`-well-powered abelian category with `w`-small coproducts, the
 torsion subobject `t_sub(X)` equals `Subobject.sSup {A : Subobject X | T (A : C)}`. -/
 theorem IsDicksonTorsionPair.torsionSubobject_eq_sSup {T F : ObjectProperty C}
@@ -874,6 +958,7 @@ theorem isHereditary_iff_map_torsionSubobject_eq_inf {T F : ObjectProperty C}
     IsHereditaryTorsionPair T F ↔ ∀ (X : C) (Y : Subobject X),
       (Subobject.map Y.arrow).obj (hTF.torsionSubobject (Y : C)) = Y ⊓ hTF.torsionSubobject X :=
   hTF.isHereditary_tfae.out 1 2
+
 /-- `(T, F)` is hereditary iff the torsion endofunctor `t` preserves finite limits. -/
 theorem isHereditary_iff_preservesFiniteLimits {T F : ObjectProperty C}
     (hTF : IsDicksonTorsionPair T F) :
@@ -912,18 +997,23 @@ section ClassicalAbTorsion
 /-- Classical torsion class `T_ℤ = {X ∈ Ab | ∀ x ∈ X, ∃ n ≠ 0, n • x = 0}` on `ModuleCat.{u} ℤ`. -/
 def intTorsionClass : ObjectProperty (ModuleCat.{u} ℤ) :=
   fun X ↦ ∀ x : X, ∃ n : ℤ, n ≠ 0 ∧ n • x = 0
+
 /-- Definitional formula for `intTorsionClass X`. -/
 lemma intTorsionClass_def (X : ModuleCat.{u} ℤ) :
     intTorsionClass X = (∀ x : X, ∃ n : ℤ, n ≠ 0 ∧ n • x = 0) := rfl
+
 /-- Membership in `intTorsionClass` means every element is annihilated by a nonzero integer. -/
 @[grind =] theorem mem_intTorsionClass_iff (X : ModuleCat.{u} ℤ) :
     intTorsionClass X ↔ ∀ x : X, ∃ n : ℤ, n ≠ 0 ∧ n • x = 0 := Iff.rfl
+
 /-- Classical torsion-free class `F_ℤ = {Y ∈ Ab | ∀ y, ∀ n ≠ 0, n • y = 0 → y = 0}`. -/
 def intTorsionFreeClass : ObjectProperty (ModuleCat.{u} ℤ) :=
   fun Y ↦ ∀ (y : Y) (n : ℤ), n ≠ 0 → n • y = 0 → y = 0
+
 /-- Definitional formula for `intTorsionFreeClass Y`. -/
 lemma intTorsionFreeClass_def (Y : ModuleCat.{u} ℤ) :
     intTorsionFreeClass Y = (∀ (y : Y) (n : ℤ), n ≠ 0 → n • y = 0 → y = 0) := rfl
+
 /-- Membership in `intTorsionFreeClass` means only `0` is annihilated by a nonzero integer. -/
 @[grind =] theorem mem_intTorsionFreeClass_iff (Y : ModuleCat.{u} ℤ) :
     intTorsionFreeClass Y ↔ ∀ (y : Y) (n : ℤ), n ≠ 0 → n • y = 0 → y = 0 := Iff.rfl
@@ -934,6 +1024,7 @@ scoped instance instIsClosedUnderSubobjectsIntTorsionClass :
   prop_of_mono {X Y} i hi hY x := by
     obtain ⟨n, hn, hnx⟩ := hY (i.hom x)
     exact ⟨n, hn, (ModuleCat.mono_iff_injective i).mp hi (by rw [map_zsmul, hnx, map_zero])⟩
+
 /-- `intTorsionFreeClass` is closed under monomorphic subobjects. -/
 scoped instance instIsClosedUnderSubobjectsIntTorsionFreeClass :
     intTorsionFreeClass.{u}.IsClosedUnderSubobjects where
@@ -959,6 +1050,7 @@ def intTorsionSubmodule (X : ModuleCat.{u} ℤ) : Submodule ℤ X where
     have hrx : @HSMul.hSMul ℤ X X (@instHSMul ℤ X X.isModule.toSMul) r x = r • x :=
       int_smul_eq_zsmul X.isModule r x
     rw [hrx, ← mul_zsmul, mul_comm n r, mul_zsmul, hnx, zsmul_zero]
+
 /-- An element `x : X` belongs to `intTorsionSubmodule X` iff `∃ n ≠ 0, n • x = 0`. -/
 @[grind =] theorem mem_intTorsionSubmodule_iff {X : ModuleCat.{u} ℤ} {x : X} :
     x ∈ intTorsionSubmodule X ↔ ∃ n : ℤ, n ≠ 0 ∧ n • x = 0 := Iff.rfl
@@ -967,6 +1059,7 @@ def intTorsionSubmodule (X : ModuleCat.{u} ℤ) : Submodule ℤ X where
 theorem intTorsionClass_torsionSubmodule (X : ModuleCat.{u} ℤ) :
     intTorsionClass (ModuleCat.of ℤ (intTorsionSubmodule X)) := fun x ↦
   let ⟨n, hn, hnx⟩ := mem_intTorsionSubmodule_iff.mp x.2; ⟨n, hn, Subtype.ext hnx⟩
+
 /-- For every `X : ModuleCat.{u} ℤ`, `X ⧸ intTorsionSubmodule X` is in `intTorsionFreeClass`. -/
 theorem intTorsionFreeClass_quotient_torsionSubmodule (X : ModuleCat.{u} ℤ) :
     intTorsionFreeClass (ModuleCat.of ℤ (X ⧸ intTorsionSubmodule X)) := by
@@ -985,18 +1078,22 @@ theorem isDicksonTorsionPair_int :
     (fun _ _ φ hX hY ↦ hom_eq_zero_of_intTorsion_of_intTorsionFree φ hX hY)
     fun M ↦ ⟨intTorsionSubmodule M, intTorsionClass_torsionSubmodule M,
       intTorsionFreeClass_quotient_torsionSubmodule M⟩
+
 /-- `intTorsionFreeClass` equals `(intTorsionClass).rightOrthogonal`. -/
 theorem intTorsionFreeClass_eq_rightOrthogonal :
     intTorsionFreeClass.{u} = intTorsionClass.{u}.rightOrthogonal :=
   isDicksonTorsionPair_int.rightOrthogonal_eq.symm
+
 /-- `intTorsionClass` equals `(intTorsionFreeClass).leftOrthogonal`. -/
 theorem intTorsionClass_eq_leftOrthogonal :
     intTorsionClass.{u} = intTorsionFreeClass.{u}.leftOrthogonal :=
   isDicksonTorsionPair_int.leftOrthogonal_eq.symm
+
 /-- `(intTorsionClass, intTorsionFreeClass)` is a hereditary Dickson torsion pair. -/
 theorem isHereditaryTorsionPair_int :
     IsHereditaryTorsionPair intTorsionClass.{u} intTorsionFreeClass.{u} :=
   ⟨isDicksonTorsionPair_int, inferInstance⟩
+
 /-- `intTorsionClass` is a hereditary torsion class on `ModuleCat.{u} ℤ`. -/
 scoped instance instIsHereditaryTorsionClassInt : IsHereditaryTorsionClass intTorsionClass.{u} :=
   isHereditaryTorsionPair_int.isHereditaryTorsionClass
@@ -1006,21 +1103,26 @@ scoped instance instIsHereditaryTorsionClassInt : IsHereditaryTorsionClass intTo
 /-- `ZMod 2` belongs to `intTorsionClass` in `ModuleCat.{0} ℤ`. -/
 theorem intTorsionClass_zmodTwo : intTorsionClass (ModuleCat.of ℤ (ZMod 2)) :=
   fun x ↦ ⟨2, by decide, by revert x; decide⟩
+
 /-- `ZMod 2` does not belong to `intTorsionFreeClass` in `ModuleCat.{0} ℤ`. -/
 theorem not_intTorsionFreeClass_zmodTwo : ¬ intTorsionFreeClass (ModuleCat.of ℤ (ZMod 2)) :=
   fun h ↦ absurd (h (1 : ZMod 2) 2 (by decide) (by decide)) (by decide)
+
 /-- `ℤ` belongs to `intTorsionFreeClass` in `ModuleCat.{0} ℤ`. -/
 theorem intTorsionFreeClass_int : intTorsionFreeClass (ModuleCat.of ℤ ℤ) :=
   fun _ _ hn hny ↦ (mul_eq_zero.mp hny).resolve_left hn
+
 /-- `ℤ` does not belong to `intTorsionClass` in `ModuleCat.{0} ℤ`. -/
 theorem not_intTorsionClass_int : ¬ intTorsionClass (ModuleCat.of ℤ ℤ) := fun h ↦ by
   obtain ⟨n, hn, h1⟩ := h (1 : ℤ); exact hn (by simpa using h1)
+
 /-- In `ModuleCat.{0} ℤ`, `ℤ ∈ (ZMod 2)^⊥`. -/
 theorem rightOrthogonalObj_zmodTwo_int :
     PaperLib.CategoryTheory.ObjectProperty.rightOrthogonalObj
       (ModuleCat.of ℤ (ZMod 2)) (ModuleCat.of ℤ ℤ) :=
   (PaperLib.CategoryTheory.ObjectProperty.rightOrthogonalObj_iff _ _).mpr fun φ ↦
     hom_eq_zero_of_intTorsion_of_intTorsionFree φ intTorsionClass_zmodTwo intTorsionFreeClass_int
+
 /-- In `ModuleCat.{0} ℤ`, `ZMod 2 ∈ ^⊥ ℤ`. -/
 theorem leftOrthogonalObj_int_zmodTwo :
     PaperLib.CategoryTheory.ObjectProperty.leftOrthogonalObj
@@ -1035,42 +1137,51 @@ theorem not_rightOrthogonalObj_intMod_self :
   not_subsingleton ℤ <| ModuleCat.isZero_iff_subsingleton.mp <|
     (IsZero.iff_id_eq_zero _).mpr
       ((PaperLib.CategoryTheory.ObjectProperty.rightOrthogonalObj_iff _ _).mp h (𝟙 _))
+
 /-- In `ModuleCat.{0} ℤ`, `ℤ ∉ ^⊥ ℤ`. -/
 theorem not_leftOrthogonalObj_intMod_self :
     ¬ PaperLib.CategoryTheory.ObjectProperty.leftOrthogonalObj
       (ModuleCat.of ℤ ℤ) (ModuleCat.of ℤ ℤ) :=
   mt (PaperLib.CategoryTheory.ObjectProperty.leftOrthogonalObj_iff_rightOrthogonalObj _ _).mp
     not_rightOrthogonalObj_intMod_self
+
 /-- The biproduct `ZMod 2 ⊞ ℤ` in `ModuleCat.{0} ℤ` does not belong to `intTorsionClass`. -/
 theorem not_intTorsionClass_biprod_zmodTwo_int :
     ¬ intTorsionClass (ModuleCat.of ℤ (ZMod 2) ⊞ ModuleCat.of ℤ ℤ) := by
   have := isDicksonTorsionPair_int.{0}.isTorsionClass
   exact fun h ↦ not_intTorsionClass_int (ObjectProperty.IsStableUnderRetracts.of_biprod_right _ h)
+
 /-- The biproduct `ZMod 2 ⊞ ℤ` in `ModuleCat.{0} ℤ` does not belong to `intTorsionFreeClass`. -/
 theorem not_intTorsionFreeClass_biprod_zmodTwo_int :
     ¬ intTorsionFreeClass (ModuleCat.of ℤ (ZMod 2) ⊞ ModuleCat.of ℤ ℤ) := by
   have := isDicksonTorsionPair_int.{0}.isTorsionFreeClass
   exact fun h ↦
     not_intTorsionFreeClass_zmodTwo (ObjectProperty.IsStableUnderRetracts.of_biprod_left _ h)
+
 /-- `intTorsionClass` is distinct from `⊤` on `ModuleCat.{0} ℤ`. -/
 theorem intTorsionClass_ne_top : intTorsionClass.{0} ≠ (⊤ : ObjectProperty (ModuleCat.{0} ℤ)) :=
   fun h ↦ not_intTorsionClass_int (h ▸ trivial)
+
 /-- `intTorsionClass` is distinct from `IsZero` on `ModuleCat.{0} ℤ`. -/
 theorem intTorsionClass_ne_isZero :
     intTorsionClass.{0} ≠ (IsZero (C := ModuleCat.{0} ℤ)) := fun h ↦
   not_subsingleton (ZMod 2) (ModuleCat.isZero_iff_subsingleton.mp (h ▸ intTorsionClass_zmodTwo))
+
 /-- `intTorsionFreeClass` is distinct from `IsZero` on `ModuleCat.{0} ℤ`. -/
 theorem intTorsionFreeClass_ne_isZero :
     intTorsionFreeClass.{0} ≠ (IsZero (C := ModuleCat.{0} ℤ)) := fun h ↦
   not_subsingleton ℤ (ModuleCat.isZero_iff_subsingleton.mp (h ▸ intTorsionFreeClass_int))
+
 /-- `intTorsionFreeClass` is distinct from `⊤` on `ModuleCat.{0} ℤ`. -/
 theorem intTorsionFreeClass_ne_top :
     intTorsionFreeClass.{0} ≠ (⊤ : ObjectProperty (ModuleCat.{0} ℤ)) :=
   fun h ↦ not_intTorsionFreeClass_zmodTwo (h ▸ trivial)
+
 /-- `(intTorsionClass, intTorsionFreeClass)` is distinct from `(⊤, IsZero)` on `ModuleCat.{0} ℤ`. -/
 theorem intTorsionPair_ne_top_isZero : (intTorsionClass.{0}, intTorsionFreeClass.{0}) ≠
     ((⊤ : ObjectProperty (ModuleCat.{0} ℤ)), IsZero (C := ModuleCat.{0} ℤ)) :=
   fun h ↦ intTorsionClass_ne_top (Prod.mk.inj h).1
+
 /-- `(intTorsionClass, intTorsionFreeClass)` is distinct from `(IsZero, ⊤)` on `ModuleCat.{0} ℤ`. -/
 theorem intTorsionPair_ne_isZero_top : (intTorsionClass.{0}, intTorsionFreeClass.{0}) ≠
     (IsZero (C := ModuleCat.{0} ℤ), (⊤ : ObjectProperty (ModuleCat.{0} ℤ))) :=
@@ -1083,18 +1194,23 @@ section DivisibleAbTorsion
 `D_ℤ = {X ∈ Ab | ∀ x ∈ X, ∀ n ≠ 0, ∃ y ∈ X, n • y = x}` on `ModuleCat.{u} ℤ`. -/
 def intDivisibleClass : ObjectProperty (ModuleCat.{u} ℤ) :=
   fun X ↦ ∀ (x : X) (n : ℤ), n ≠ 0 → ∃ y : X, n • y = x
+
 /-- Definitional formula for `intDivisibleClass X`. -/
 lemma intDivisibleClass_def (X : ModuleCat.{u} ℤ) :
     intDivisibleClass X = (∀ (x : X) (n : ℤ), n ≠ 0 → ∃ y : X, n • y = x) := rfl
+
 /-- Membership in `intDivisibleClass` means every element is divisible by every nonzero integer. -/
 @[grind =] theorem mem_intDivisibleClass_iff (X : ModuleCat.{u} ℤ) :
     intDivisibleClass X ↔ ∀ (x : X) (n : ℤ), n ≠ 0 → ∃ y : X, n • y = x := Iff.rfl
+
 /-- Class of reduced abelian groups `R_ℤ = D_ℤ^⊥` on `ModuleCat.{u} ℤ`. -/
 def intReducedClass : ObjectProperty (ModuleCat.{u} ℤ) :=
   intDivisibleClass.rightOrthogonal
+
 /-- Definitional formula for `intReducedClass Y`. -/
 lemma intReducedClass_def (Y : ModuleCat.{u} ℤ) :
     intReducedClass Y = intDivisibleClass.rightOrthogonal Y := rfl
+
 /-- Membership in `intReducedClass` means every morphism from a divisible `ℤ`-module vanishes. -/
 @[grind =] theorem mem_intReducedClass_iff (Y : ModuleCat.{u} ℤ) :
     intReducedClass Y ↔ ∀ ⦃X : ModuleCat.{u} ℤ⦄ (φ : X ⟶ Y), intDivisibleClass X → φ = 0 :=
@@ -1108,6 +1224,7 @@ scoped instance instIsClosedUnderIsomorphismsIntDivisibleClass :
     refine ⟨e.hom.hom x, ?_⟩
     rw [← map_zsmul, hx]
     exact ConcreteCategory.congr_hom e.inv_hom_id y
+
 /-- `intReducedClass` is closed under isomorphisms. -/
 scoped instance instIsClosedUnderIsomorphismsIntReducedClass :
     intReducedClass.{u}.IsClosedUnderIsomorphisms :=
@@ -1116,6 +1233,7 @@ scoped instance instIsClosedUnderIsomorphismsIntReducedClass :
 /-- Largest divisible submodule of `X : ModuleCat.{u} ℤ`. -/
 def intDivisibleSubmodule (X : ModuleCat.{u} ℤ) : Submodule ℤ X :=
   sSup {N : Submodule ℤ X | ∀ (x : N) (n : ℤ), n ≠ 0 → ∃ y : N, n • y = x}
+
 /-- Definitional formula for `intDivisibleSubmodule X`. -/
 lemma intDivisibleSubmodule_def (X : ModuleCat.{u} ℤ) :
     intDivisibleSubmodule X =
@@ -1207,10 +1325,12 @@ theorem isDicksonTorsionPair_intDivisible :
         (AddCommGroup.toIntModule (M ⧸ intDivisibleSubmodule M))
         (Submodule.Quotient.module (intDivisibleSubmodule M))) ▸
         intReducedClass_quotient_divisibleSubmodule M⟩
+
 /-- `intDivisibleClass` equals `(intReducedClass).leftOrthogonal`. -/
 theorem intDivisibleClass_eq_leftOrthogonal :
     intDivisibleClass.{u} = intReducedClass.{u}.leftOrthogonal :=
   isDicksonTorsionPair_intDivisible.leftOrthogonal_eq.symm
+
 /-- `intDivisibleClass` is a torsion class on `ModuleCat.{u} ℤ`. -/
 scoped instance instIsTorsionClassIntDivisibleClass : IsTorsionClass intDivisibleClass.{u} :=
   isDicksonTorsionPair_intDivisible.isTorsionClass
@@ -1220,12 +1340,14 @@ theorem intDivisibleClass_rat : intDivisibleClass (ModuleCat.of ℤ ℚ) := fun 
   ⟨q / (n : ℚ), by
     change n • (q / (n : ℚ)) = q
     rw [zsmul_eq_mul, mul_div_cancel₀ q (Int.cast_ne_zero.mpr hn)]⟩
+
 /-- `ℤ` does not belong to `intDivisibleClass` in `ModuleCat.{0} ℤ`. -/
 theorem not_intDivisibleClass_int : ¬ intDivisibleClass (ModuleCat.of ℤ ℤ) := fun h ↦ by
   obtain ⟨y, hy⟩ := h (1 : ℤ) 2 (by decide)
   let y' : ℤ := y
   have hy' : 2 * y' = 1 := by simpa [y', zsmul_eq_mul] using hy
   omega
+
 /-- `ℤ` belongs to `intReducedClass` in `ModuleCat.{0} ℤ`. -/
 theorem intReducedClass_int : intReducedClass (ModuleCat.of ℤ ℤ) := by
   rw [mem_intReducedClass_iff]
@@ -1245,10 +1367,12 @@ theorem intReducedClass_int : intReducedClass (ModuleCat.of ℤ ℤ) := by
     exact hmul
   have h2 : 2 * b = 1 := mul_left_cancel₀ ha h1
   omega
+
 /-- `ℚ` does not belong to `intReducedClass` in `ModuleCat.{0} ℤ`. -/
 theorem not_intReducedClass_rat : ¬ intReducedClass (ModuleCat.of ℤ ℚ) := fun h ↦
   not_subsingleton ℚ <| ModuleCat.isZero_iff_subsingleton.mp <|
     (IsZero.iff_id_eq_zero _).mpr ((mem_intReducedClass_iff _).mp h (𝟙 _) intDivisibleClass_rat)
+
 /-- `intDivisibleClass` is not closed under subobjects in `ModuleCat.{0} ℤ`: `ℤ ↪ ℚ`. -/
 theorem not_isClosedUnderSubobjects_intDivisibleClass :
     ¬ intDivisibleClass.{0}.IsClosedUnderSubobjects := fun h ↦ by
@@ -1259,11 +1383,13 @@ theorem not_isClosedUnderSubobjects_intDivisibleClass :
   let i : ModuleCat.of ℤ ℤ ⟶ ModuleCat.of ℤ ℚ := ModuleCat.ofHom f
   have hi : Mono i := (ModuleCat.mono_iff_injective i).mpr Int.cast_injective
   exact not_intDivisibleClass_int (h.prop_of_mono i intDivisibleClass_rat)
+
 /-- `intDivisibleClass` is a torsion class that is not a hereditary torsion class on
 `ModuleCat.{0} ℤ`. -/
 theorem not_isHereditaryTorsionClass_intDivisibleClass :
     ¬ IsHereditaryTorsionClass intDivisibleClass.{0} :=
   fun h ↦ not_isClosedUnderSubobjects_intDivisibleClass h.toIsClosedUnderSubobjects
+
 /-- `(intDivisibleClass, intReducedClass)` is a Dickson torsion pair that is not hereditary on
 `ModuleCat.{0} ℤ`. -/
 theorem not_isHereditaryTorsionPair_intDivisible :

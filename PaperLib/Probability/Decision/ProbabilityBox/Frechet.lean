@@ -23,11 +23,9 @@ together with multi-step confidence union bounds:
    `PaperLib.ProbabilityTheory.PBox`.
 3. **Worst-case enclosure under arbitrary dependence**:
    `PaperLib.ProbabilityTheory.DempsterShafer.frechetBounds_of_joint_selection` (with binary
-   specialization `PaperLib.ProbabilityTheory.DempsterShafer.mem_toPBox_of_joint_selection` and
-   `PBox`-level corollary
-   `PaperLib.ProbabilityTheory.DempsterShafer.mem_frechetPBox_of_joint_selection`) proves that for
-   any joint random-set selectors `(idxX, idxY)` on a common probability space without independence
-   assumptions, the empirical cell distribution belongs to
+   specialization `PaperLib.ProbabilityTheory.DempsterShafer.mem_toPBox_of_joint_selection`)
+   proves that for any joint random-set selectors `(idxX, idxY)` on a common probability space
+   without independence assumptions, the empirical cell distribution belongs to
    `PaperLib.ProbabilityTheory.JointTable ds₁ ds₂ allowed` and the CDF of any enclosed observable
    is sandwiched pointwise between `PaperLib.ProbabilityTheory.DempsterShafer.frechetLowerBound`
    and `PaperLib.ProbabilityTheory.DempsterShafer.frechetUpperBound`.
@@ -44,8 +42,7 @@ together with multi-step confidence union bounds:
   `PaperLib.ProbabilityTheory.DempsterShafer.frechetUpperBound`,
   `PaperLib.ProbabilityTheory.DempsterShafer.frechetPBox`: Fréchet–Hoeffding p-box bounds.
 * `PaperLib.ProbabilityTheory.DempsterShafer.frechetBounds_of_joint_selection`,
-  `PaperLib.ProbabilityTheory.DempsterShafer.mem_toPBox_of_joint_selection`,
-  `PaperLib.ProbabilityTheory.DempsterShafer.mem_frechetPBox_of_joint_selection`: soundness under
+  `PaperLib.ProbabilityTheory.DempsterShafer.mem_toPBox_of_joint_selection`: soundness under
   arbitrary dependence.
 * `PaperLib.ProbabilityTheory.DempsterShafer.union_bound_confidence`: multi-step confidence union
   bound.

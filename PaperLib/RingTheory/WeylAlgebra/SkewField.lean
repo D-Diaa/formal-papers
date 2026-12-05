@@ -172,6 +172,7 @@ theorem castSuccAlgHom_def (k : Type*) [CommSemiring k] (n : ℕ) :
 
 @[simp, grind =] theorem castSuccAlgHom_X (k : Type*) [CommSemiring k] (n : ℕ) (i : Fin n) :
     castSuccAlgHom k n (X k i) = X k i.castSucc := lift_X _ i
+
 @[simp, grind =] theorem castSuccAlgHom_D (k : Type*) [CommSemiring k] (n : ℕ) (i : Fin n) :
     castSuccAlgHom k n (D k i) = D k i.castSucc := lift_D _ i
 
@@ -360,12 +361,16 @@ noncomputable instance instModuleBasePolyTwistModule {k : Type*} [CommRing k] (f
 
 @[simp, grind =] theorem toPoly_zero {k : Type*} [CommRing k] (f : k[X]) :
     (0 : PolyTwistModule f).toPoly = 0 := rfl
+
 @[simp, grind =] theorem toPoly_add {k : Type*} [CommRing k] (f : k[X])
     (a b : PolyTwistModule f) : (a + b).toPoly = a.toPoly + b.toPoly := rfl
+
 @[simp, grind =] theorem toPoly_sub {k : Type*} [CommRing k] (f : k[X])
     (a b : PolyTwistModule f) : (a - b).toPoly = a.toPoly - b.toPoly := rfl
+
 @[simp, grind =] theorem toPoly_neg {k : Type*} [CommRing k] (f : k[X]) (a : PolyTwistModule f) :
     (-a).toPoly = -a.toPoly := rfl
+
 @[simp, grind =] theorem toPoly_smul_base {k : Type*} [CommRing k] (f : k[X]) (r : k)
     (a : PolyTwistModule f) : (r • a).toPoly = r • a.toPoly := rfl
 
@@ -414,9 +419,11 @@ instance instIsScalarTowerOpPolyTwistModule {k : Type*} [CommRing k] (f : k[X]) 
 
 @[grind =] theorem toPoly_smul_X {k : Type*} [CommRing k] (f : k[X])
     (m : PolyTwistModule f) : (X k () • m).toPoly = Polynomial.X * m.toPoly := by simp
+
 @[grind =] theorem toPoly_smul_D {k : Type*} [CommRing k] (f : k[X])
     (m : PolyTwistModule f) :
     (D k () • m).toPoly = Polynomial.derivative m.toPoly + f * m.toPoly := by simp
+
 @[grind =] theorem toPoly_smul_ofPolynomialX {k : Type*} [CommRing k] (f q : k[X])
     (m : PolyTwistModule f) : (ofPolynomialX k q • m).toPoly = q * m.toPoly := by simp
 

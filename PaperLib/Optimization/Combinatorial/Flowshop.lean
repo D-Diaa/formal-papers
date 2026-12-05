@@ -81,19 +81,23 @@ theorem flowshopCompletionNat_def {m n : ℕ} (t : Fin m → Fin n → R) (i j :
 @[simp] theorem flowshopCompletionNat_zero_zero {m n : ℕ} (t : Fin m → Fin n → R)
     (hm : 0 < m) (hn : 0 < n) : flowshopCompletionNat t 0 0 = t ⟨0, hm⟩ ⟨0, hn⟩ := by
   rw [flowshopCompletionNat]; split_ifs with h; exacts [rfl, absurd ⟨hm, hn⟩ h]
+
 @[simp] theorem flowshopCompletionNat_succ_zero {m n : ℕ} (t : Fin m → Fin n → R)
     {i : ℕ} (hi : i + 1 < m) (hn : 0 < n) :
     flowshopCompletionNat t (i + 1) 0 = t ⟨i + 1, hi⟩ ⟨0, hn⟩ + flowshopCompletionNat t i 0 := by
   rw [flowshopCompletionNat]; split_ifs with h; exacts [rfl, absurd ⟨hi, hn⟩ h]
+
 @[simp] theorem flowshopCompletionNat_zero_succ {m n : ℕ} (t : Fin m → Fin n → R)
     (hm : 0 < m) {j : ℕ} (hj : j + 1 < n) :
     flowshopCompletionNat t 0 (j + 1) = t ⟨0, hm⟩ ⟨j + 1, hj⟩ + flowshopCompletionNat t 0 j := by
   rw [flowshopCompletionNat]; split_ifs with h; exacts [rfl, absurd ⟨hm, hj⟩ h]
+
 @[simp] theorem flowshopCompletionNat_succ_succ {m n : ℕ} (t : Fin m → Fin n → R)
     {i j : ℕ} (hi : i + 1 < m) (hj : j + 1 < n) :
     flowshopCompletionNat t (i + 1) (j + 1) = t ⟨i + 1, hi⟩ ⟨j + 1, hj⟩ +
       max (flowshopCompletionNat t i (j + 1)) (flowshopCompletionNat t (i + 1) j) := by
   rw [flowshopCompletionNat]; split_ifs with h; exacts [rfl, absurd ⟨hi, hj⟩ h]
+
 @[simp] theorem flowshopCompletionNat_of_not_lt {m n : ℕ} (t : Fin m → Fin n → R)
     {i j : ℕ} (h : ¬ (i < m ∧ j < n)) : flowshopCompletionNat t i j = 0 := by
   cases i <;> cases j <;> rw [flowshopCompletionNat] <;> split_ifs <;> rfl
@@ -166,32 +170,40 @@ theorem flowshopCompletionNat_nonneg {m n : ℕ} [IsOrderedAddMonoid R]
 /-- Completion time `C_{i, j}` of job `j` on machine `i` in the identity order. -/
 def flowshopCompletion {m n : ℕ} (t : Fin m → Fin n → R) (i : Fin m) (j : Fin n) : R :=
   flowshopCompletionNat t i.1 j.1
+
 theorem flowshopCompletion_def {m n : ℕ} (t : Fin m → Fin n → R) (i : Fin m) (j : Fin n) :
     flowshopCompletion t i j = flowshopCompletionNat t i.1 j.1 := by rw [flowshopCompletion]
+
 @[simp] theorem flowshopCompletion_zero_zero {m n : ℕ} (t : Fin m → Fin n → R)
     (hm : 0 < m) (hn : 0 < n) : flowshopCompletion t ⟨0, hm⟩ ⟨0, hn⟩ = t ⟨0, hm⟩ ⟨0, hn⟩ := by
   rw [flowshopCompletion_def, flowshopCompletionNat_zero_zero t hm hn]
+
 @[simp] theorem flowshopCompletion_succ_zero {m n : ℕ} (t : Fin m → Fin n → R)
     {i : ℕ} (hi : i + 1 < m) (hn : 0 < n) : flowshopCompletion t ⟨i + 1, hi⟩ ⟨0, hn⟩ =
       t ⟨i + 1, hi⟩ ⟨0, hn⟩ + flowshopCompletion t ⟨i, Nat.lt_of_succ_lt hi⟩ ⟨0, hn⟩ := by
   simp only [flowshopCompletion_def, flowshopCompletionNat_succ_zero t hi hn]
+
 @[simp] theorem flowshopCompletion_zero_succ {m n : ℕ} (t : Fin m → Fin n → R)
     (hm : 0 < m) {j : ℕ} (hj : j + 1 < n) : flowshopCompletion t ⟨0, hm⟩ ⟨j + 1, hj⟩ =
       t ⟨0, hm⟩ ⟨j + 1, hj⟩ + flowshopCompletion t ⟨0, hm⟩ ⟨j, Nat.lt_of_succ_lt hj⟩ := by
   simp only [flowshopCompletion_def, flowshopCompletionNat_zero_succ t hm hj]
+
 @[simp] theorem flowshopCompletion_succ_succ {m n : ℕ} (t : Fin m → Fin n → R)
     {i j : ℕ} (hi : i + 1 < m) (hj : j + 1 < n) :
     flowshopCompletion t ⟨i + 1, hi⟩ ⟨j + 1, hj⟩ = t ⟨i + 1, hi⟩ ⟨j + 1, hj⟩ +
       max (flowshopCompletion t ⟨i, Nat.lt_of_succ_lt hi⟩ ⟨j + 1, hj⟩)
         (flowshopCompletion t ⟨i + 1, hi⟩ ⟨j, Nat.lt_of_succ_lt hj⟩) := by
   simp only [flowshopCompletion_def, flowshopCompletionNat_succ_succ t hi hj]
+
 theorem flowshopCompletion_mono {m n : ℕ} [IsOrderedAddMonoid R] {t₁ t₂ : Fin m → Fin n → R}
     (ht : ∀ i j, t₁ i j ≤ t₂ i j) (i : Fin m) (j : Fin n) :
     flowshopCompletion t₁ i j ≤ flowshopCompletion t₂ i j := by
   rw [flowshopCompletion_def, flowshopCompletion_def]; exact flowshopCompletionNat_mono ht i.1 j.1
+
 theorem flowshopCompletion_nonneg {m n : ℕ} [IsOrderedAddMonoid R] {t : Fin m → Fin n → R}
     (ht : ∀ i j, 0 ≤ t i j) (i : Fin m) (j : Fin n) : 0 ≤ flowshopCompletion t i j := by
   rw [flowshopCompletion_def]; exact flowshopCompletionNat_nonneg ht i.1 j.1
+
 theorem flowshopCompletion_map {S : Type*} [AddCommMonoid S] [LinearOrder S]
     (φ : R →+ S) (hφ : Monotone φ) {m n : ℕ} (t : Fin m → Fin n → R) (i : Fin m) (j : Fin n) :
     flowshopCompletion (fun a b ↦ φ (t a b)) i j = φ (flowshopCompletion t i j) := by
@@ -201,17 +213,21 @@ theorem flowshopCompletion_map {S : Type*} [AddCommMonoid S] [LinearOrder S]
 def flowshopMakespan {m n : ℕ} (t : Fin m → Fin n → R) (π : Equiv.Perm (Fin n)) : R :=
   if h : 0 < m ∧ 0 < n then flowshopCompletion (fun i j ↦ t i (π j))
     ⟨m - 1, Nat.sub_lt h.1 one_pos⟩ ⟨n - 1, Nat.sub_lt h.2 one_pos⟩ else 0
+
 theorem flowshopMakespan_def {m n : ℕ} (t : Fin m → Fin n → R) (π : Equiv.Perm (Fin n)) :
     flowshopMakespan t π = if h : 0 < m ∧ 0 < n then flowshopCompletion (fun i j ↦ t i (π j))
       ⟨m - 1, Nat.sub_lt h.1 one_pos⟩ ⟨n - 1, Nat.sub_lt h.2 one_pos⟩ else 0 := by
   rw [flowshopMakespan]
+
 @[simp] theorem flowshopMakespan_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R)
     (π : Equiv.Perm (Fin n)) : flowshopMakespan t π = flowshopCompletion (fun i j ↦ t i (π j))
       ⟨m - 1, Nat.sub_lt hm one_pos⟩ ⟨n - 1, Nat.sub_lt hn one_pos⟩ := by
   rw [flowshopMakespan]; split_ifs with h; exacts [rfl, absurd ⟨hm, hn⟩ h]
+
 @[simp] theorem flowshopMakespan_of_not_pos {m n : ℕ} (h : ¬ (0 < m ∧ 0 < n))
     (t : Fin m → Fin n → R) (π : Equiv.Perm (Fin n)) : flowshopMakespan t π = 0 := by
   rw [flowshopMakespan]; split_ifs; rfl
+
 theorem flowshopMakespan_mono {m n : ℕ} [IsOrderedAddMonoid R] {t₁ t₂ : Fin m → Fin n → R}
     (ht : ∀ i j, t₁ i j ≤ t₂ i j) (π : Equiv.Perm (Fin n)) :
     flowshopMakespan t₁ π ≤ flowshopMakespan t₂ π := by
@@ -219,11 +235,13 @@ theorem flowshopMakespan_mono {m n : ℕ} [IsOrderedAddMonoid R] {t₁ t₂ : Fi
   · rw [flowshopMakespan_eq h.1 h.2, flowshopMakespan_eq h.1 h.2]
     exact flowshopCompletion_mono (fun i j ↦ ht i (π j)) _ _
   · simp [h]
+
 theorem flowshopMakespan_nonneg {m n : ℕ} [IsOrderedAddMonoid R] {t : Fin m → Fin n → R}
     (ht : ∀ i j, 0 ≤ t i j) (π : Equiv.Perm (Fin n)) : 0 ≤ flowshopMakespan t π := by
   by_cases h : 0 < m ∧ 0 < n
   · rw [flowshopMakespan_eq h.1 h.2]; exact flowshopCompletion_nonneg (fun i j ↦ ht i (π j)) _ _
   · simp [h]
+
 theorem flowshopMakespan_map {S : Type*} [AddCommMonoid S] [LinearOrder S] (φ : R →+ S)
     (hφ : Monotone φ) {m n : ℕ} (t : Fin m → Fin n → R) (π : Equiv.Perm (Fin n)) :
     flowshopMakespan (fun i j ↦ φ (t i j)) π = φ (flowshopMakespan t π) := by
@@ -234,26 +252,33 @@ theorem flowshopMakespan_map {S : Type*} [AddCommMonoid S] [LinearOrder S] (φ :
 /-- Optimal permutation flow shop makespan `C^*_{\max}(t) = \min_{\pi \in S_n} C_{\max}(t)`. -/
 def flowshopOptMakespan {m n : ℕ} (t : Fin m → Fin n → R) : R :=
   Finset.univ.inf' Finset.univ_nonempty (flowshopMakespan t)
+
 theorem flowshopOptMakespan_def {m n : ℕ} (t : Fin m → Fin n → R) :
     flowshopOptMakespan t = Finset.univ.inf' Finset.univ_nonempty (flowshopMakespan t) := by
   rw [flowshopOptMakespan]
+
 theorem flowshopOptMakespan_le {m n : ℕ} (t : Fin m → Fin n → R) (π : Equiv.Perm (Fin n)) :
     flowshopOptMakespan t ≤ flowshopMakespan t π := by
   rw [flowshopOptMakespan_def]; exact Finset.inf'_le (flowshopMakespan t) (Finset.mem_univ π)
+
 theorem le_flowshopOptMakespan_iff {m n : ℕ} {t : Fin m → Fin n → R} {r : R} :
     r ≤ flowshopOptMakespan t ↔ ∀ π : Equiv.Perm (Fin n), r ≤ flowshopMakespan t π := by
   rw [flowshopOptMakespan_def, Finset.le_inf'_iff]; simp only [Finset.mem_univ, forall_const]
+
 theorem exists_flowshopMakespan_eq_opt {m n : ℕ} (t : Fin m → Fin n → R) :
     ∃ π : Equiv.Perm (Fin n), flowshopMakespan t π = flowshopOptMakespan t := by
   obtain ⟨π, _, hπ⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty (flowshopMakespan t)
   exact ⟨π, hπ.symm.trans (flowshopOptMakespan_def t).symm⟩
+
 theorem flowshopOptMakespan_mono {m n : ℕ} [IsOrderedAddMonoid R] {t₁ t₂ : Fin m → Fin n → R}
     (ht : ∀ i j, t₁ i j ≤ t₂ i j) : flowshopOptMakespan t₁ ≤ flowshopOptMakespan t₂ :=
   le_flowshopOptMakespan_iff.mpr fun π ↦
     le_trans (flowshopOptMakespan_le t₁ π) (flowshopMakespan_mono ht π)
+
 theorem flowshopOptMakespan_nonneg {m n : ℕ} [IsOrderedAddMonoid R] {t : Fin m → Fin n → R}
     (ht : ∀ i j, 0 ≤ t i j) : 0 ≤ flowshopOptMakespan t :=
   le_flowshopOptMakespan_iff.mpr fun π ↦ flowshopMakespan_nonneg ht π
+
 theorem flowshopOptMakespan_map {S : Type*} [AddCommMonoid S] [LinearOrder S] (φ : R →+ S)
     (hφ : Monotone φ) {m n : ℕ} (t : Fin m → Fin n → R) :
     flowshopOptMakespan (fun i j ↦ φ (t i j)) = φ (flowshopOptMakespan t) := by
@@ -278,15 +303,19 @@ def cornerRDPath {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
     LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1) :=
   ⟨List.replicate (m - 1) false ++ List.replicate (n - 1) true, by
     ext <;> simp [endPoint_def, List.count_replicate] <;> omega⟩
+
 theorem cornerRDPath_steps {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
     (cornerRDPath hm hn).steps =
       List.replicate (m - 1) false ++ List.replicate (n - 1) true := by rw [cornerRDPath]
+
 /-- Scoped `Nonempty` instance for right--down lattice paths from `(0, 0)` to `(m - 1, n - 1)`. -/
 scoped instance instNonemptyRDPath {m n : ℕ} [NeZero m] [NeZero n] :
     Nonempty (LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) :=
   ⟨cornerRDPath (NeZero.pos m) (NeZero.pos n)⟩
+
 theorem rdPath_nonempty {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
     Nonempty (LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) := ⟨cornerRDPath hm hn⟩
+
 private theorem rdPathTo_univ_nonempty (a b : ℕ) :
     (Finset.univ : Finset (LatticePath (0, 0) ((a : ℤ), (b : ℤ)))).Nonempty :=
   ⟨cornerRDPathTo a b, Finset.mem_univ _⟩
@@ -298,6 +327,7 @@ def rdPathCells {m n : ℕ} (_hm : 0 < m) (_hn : 0 < n)
       have _ := P.vertex_le_fst k.1; have _ := P.vertex_fst_le_end k.1; omega⟩,
    ⟨(P.vertex k.1).2.toNat, by
       have _ := P.vertex_le_snd k.1; have _ := P.vertex_snd_le_end k.1; omega⟩)
+
 theorem rdPathCells_def {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) (k : Fin (m + n - 1)) :
     rdPathCells hm hn P k =
@@ -306,14 +336,17 @@ theorem rdPathCells_def {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
        ⟨(P.vertex k.1).2.toNat, by
           have _ := P.vertex_le_snd k.1; have _ := P.vertex_snd_le_end k.1; omega⟩) := by
   rw [rdPathCells]
+
 theorem rdPathCells_fst_coe {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) (k : Fin (m + n - 1)) :
     ((rdPathCells hm hn P k).1.1 : ℤ) = (P.vertex k.1).1 := by
   have _ := P.vertex_le_fst k.1; rw [rdPathCells_def]; dsimp only; omega
+
 theorem rdPathCells_snd_coe {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) (k : Fin (m + n - 1)) :
     ((rdPathCells hm hn P k).2.1 : ℤ) = (P.vertex k.1).2 := by
   have _ := P.vertex_le_snd k.1; rw [rdPathCells_def]; dsimp only; omega
+
 theorem rdPathCells_injective {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) :
     Function.Injective (rdPathCells hm hn P) := by
@@ -333,34 +366,41 @@ variable {R : Type*} [AddCommMonoid R]
 def rdPathWeight {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) : R :=
   ∑ k : Fin (m + n - 1), t (rdPathCells hm hn P k).1 (rdPathCells hm hn P k).2
+
 theorem rdPathWeight_def {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) : rdPathWeight hm hn t P =
       ∑ k : Fin (m + n - 1), t (rdPathCells hm hn P k).1 (rdPathCells hm hn P k).2 := by
   rw [rdPathWeight]
+
 theorem rdPathWeight_mono {m n : ℕ} [PartialOrder R] [IsOrderedAddMonoid R] (hm : 0 < m)
     (hn : 0 < n) {t₁ t₂ : Fin m → Fin n → R} (ht : ∀ i j, t₁ i j ≤ t₂ i j)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) :
     rdPathWeight hm hn t₁ P ≤ rdPathWeight hm hn t₂ P := by
   rw [rdPathWeight_def, rdPathWeight_def]; exact Finset.sum_le_sum fun _ _ ↦ ht _ _
+
 theorem rdPathWeight_map {S : Type*} [AddCommMonoid S] (φ : R →+ S) {m n : ℕ} (hm : 0 < m)
     (hn : 0 < n) (t : Fin m → Fin n → R) (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) :
     rdPathWeight hm hn (fun i j ↦ φ (t i j)) P = φ (rdPathWeight hm hn t P) := by
   simp [rdPathWeight_def, map_sum]
+
 theorem rdPathWeight_le_of_le {m n : ℕ} [PartialOrder R] [IsOrderedAddMonoid R] (hm : 0 < m)
     (hn : 0 < n) {t : Fin m → Fin n → R} {c : R} (hc : ∀ i j, t i j ≤ c)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) :
     rdPathWeight hm hn t P ≤ (m + n - 1) • c := by
   rw [rdPathWeight_def]; exact le_trans (Finset.sum_le_sum fun _ _ ↦ hc _ _) (by simp)
+
 theorem le_rdPathWeight_of_le {m n : ℕ} [PartialOrder R] [IsOrderedAddMonoid R] (hm : 0 < m)
     (hn : 0 < n) {t : Fin m → Fin n → R} {c : R} (hc : ∀ i j, c ≤ t i j)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) :
     (m + n - 1) • c ≤ rdPathWeight hm hn t P := by
   rw [rdPathWeight_def]; exact le_trans (by simp) (Finset.sum_le_sum fun _ _ ↦ hc _ _)
+
 theorem rdPathWeight_eq_sum_image {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) :
     rdPathWeight hm hn t P = ∑ c ∈ Finset.univ.image (rdPathCells hm hn P), t c.1 c.2 := by
   rw [rdPathWeight_def, Finset.sum_image]
   intro k₁ _ k₂ _ h; exact rdPathCells_injective hm hn P h
+
 theorem rdPathWeight_eq_sum_vertices {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) :
     rdPathWeight hm hn t P = ∑ p ∈ P.vertices,
@@ -384,6 +424,7 @@ theorem rdPathWeight_eq_sum_vertices {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : 
           (rdPathCells_snd_coe hm hn P k).symm)))
     · exact absurd (by omega) hcond
   · intro k₁ _ k₂ _ hk; exact Fin.ext (P.vertex_injective_on_le (by omega) (by omega) hk)
+
 theorem rdPathWeight_le_sum {m n : ℕ} [PartialOrder R] [IsOrderedAddMonoid R] (hm : 0 < m)
     (hn : 0 < n) {t : Fin m → Fin n → R} (ht : ∀ i j, 0 ≤ t i j)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) :
@@ -452,24 +493,29 @@ variable {R : Type*} [AddCommMonoid R] [LinearOrder R]
 noncomputable def criticalPathWeight {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (t : Fin m → Fin n → R) : R :=
   Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨cornerRDPath hm hn⟩) (rdPathWeight hm hn t)
+
 theorem criticalPathWeight_def {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R) :
     criticalPathWeight hm hn t =
       Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨cornerRDPath hm hn⟩)
         (rdPathWeight hm hn t) := by rw [criticalPathWeight]
+
 theorem le_criticalPathWeight {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R)
     (P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1)) :
     rdPathWeight hm hn t P ≤ criticalPathWeight hm hn t := by
   rw [criticalPathWeight_def]; exact Finset.le_sup' (rdPathWeight hm hn t) (Finset.mem_univ P)
+
 theorem criticalPathWeight_le_iff {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {t : Fin m → Fin n → R}
     {r : R} : criticalPathWeight hm hn t ≤ r ↔
       ∀ P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1), rdPathWeight hm hn t P ≤ r := by
   rw [criticalPathWeight_def, Finset.sup'_le_iff]; simp only [Finset.mem_univ, forall_const]
+
 theorem exists_rdPathWeight_eq_criticalPathWeight {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (t : Fin m → Fin n → R) : ∃ P : LatticePath (0, 0) ((m : ℤ) - 1, (n : ℤ) - 1),
       rdPathWeight hm hn t P = criticalPathWeight hm hn t := by
   obtain ⟨P, _, hP⟩ := Finset.exists_mem_eq_sup'
     (Finset.univ_nonempty_iff.mpr ⟨cornerRDPath hm hn⟩) (rdPathWeight hm hn t)
   exact ⟨P, hP.symm.trans (criticalPathWeight_def hm hn t).symm⟩
+
 theorem criticalPathWeight_map {S : Type*} [AddCommMonoid S] [LinearOrder S] (φ : R →+ S)
     (hφ : Monotone φ) {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R) :
     criticalPathWeight hm hn (fun i j ↦ φ (t i j)) = φ (criticalPathWeight hm hn t) := by
@@ -477,6 +523,7 @@ theorem criticalPathWeight_map {S : Type*} [AddCommMonoid S] [LinearOrder S] (φ
     (Finset.univ_nonempty_iff.mpr ⟨cornerRDPath hm hn⟩) (⇑φ) fun _ _ ↦ hφ.map_max]
   exact Finset.sup'_congr (Finset.univ_nonempty_iff.mpr ⟨cornerRDPath hm hn⟩) rfl
     fun P _ ↦ rdPathWeight_map φ hm hn t P
+
 theorem criticalPathWeight_mono {m n : ℕ} [IsOrderedAddMonoid R] (hm : 0 < m) (hn : 0 < n)
     {t₁ t₂ : Fin m → Fin n → R} (ht : ∀ i j, t₁ i j ≤ t₂ i j) :
     criticalPathWeight hm hn t₁ ≤ criticalPathWeight hm hn t₂ :=
@@ -486,6 +533,7 @@ theorem criticalPathWeight_mono {m n : ℕ} [IsOrderedAddMonoid R] (hm : 0 < m) 
 private def snocFalse {a b : ℕ} (Q : LatticePath (0, 0) ((a : ℤ), (b : ℤ))) :
     LatticePath (0, 0) (((a + 1 : ℕ) : ℤ), (b : ℤ)) :=
   ⟨Q.steps ++ [false], by rw [endPoint_append, Q.endPoint_eq]; ext <;> simp [endPoint_def]⟩
+
 private def snocTrue {a b : ℕ} (Q : LatticePath (0, 0) ((a : ℤ), (b : ℤ))) :
     LatticePath (0, 0) ((a : ℤ), ((b + 1 : ℕ) : ℤ)) :=
   ⟨Q.steps ++ [true], by rw [endPoint_append, Q.endPoint_eq]; ext <;> simp [endPoint_def]⟩
@@ -638,14 +686,17 @@ variable {R : Type*} [AddCommMonoid R] [LinearOrder R]
 def hellerMachineLB {m n : ℕ} (t : Fin m → Fin n → R) : R :=
   if h : 0 < m ∧ 0 < n then Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, h.1⟩⟩)
     fun i : Fin m ↦ ∑ j : Fin n, t i j else 0
+
 theorem hellerMachineLB_def {m n : ℕ} (t : Fin m → Fin n → R) :
     hellerMachineLB t = if h : 0 < m ∧ 0 < n then
       Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, h.1⟩⟩)
         fun i : Fin m ↦ ∑ j : Fin n, t i j else 0 := by rw [hellerMachineLB]
+
 @[simp] theorem hellerMachineLB_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R) :
     hellerMachineLB t = Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hm⟩⟩)
       fun i : Fin m ↦ ∑ j : Fin n, t i j := by
   rw [hellerMachineLB]; split_ifs with h; exacts [rfl, absurd ⟨hm, hn⟩ h]
+
 @[simp] theorem hellerMachineLB_of_not_pos {m n : ℕ} (h : ¬ (0 < m ∧ 0 < n))
     (t : Fin m → Fin n → R) : hellerMachineLB t = 0 := by rw [hellerMachineLB]; split_ifs; rfl
 
@@ -656,12 +707,14 @@ def ignallSchrageLB {m n : ℕ} (t : Fin m → Fin n → R) : R :=
         fun j : Fin n ↦ ∑ k ∈ Finset.Iio i, t k j) + (∑ j : Fin n, t i j) +
       (Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, h.2⟩⟩)
         fun j : Fin n ↦ ∑ k ∈ Finset.Ioi i, t k j) else 0
+
 theorem ignallSchrageLB_def {m n : ℕ} (t : Fin m → Fin n → R) : ignallSchrageLB t =
     if h : 0 < m ∧ 0 < n then Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, h.1⟩⟩) fun i ↦
       (Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, h.2⟩⟩)
           fun j : Fin n ↦ ∑ k ∈ Finset.Iio i, t k j) + (∑ j : Fin n, t i j) +
         (Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, h.2⟩⟩)
           fun j : Fin n ↦ ∑ k ∈ Finset.Ioi i, t k j) else 0 := by rw [ignallSchrageLB]
+
 @[simp] theorem ignallSchrageLB_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R) :
     ignallSchrageLB t = Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hm⟩⟩) fun i : Fin m ↦
       (Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩)
@@ -669,6 +722,7 @@ theorem ignallSchrageLB_def {m n : ℕ} (t : Fin m → Fin n → R) : ignallSchr
         (Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩)
           fun j : Fin n ↦ ∑ k ∈ Finset.Ioi i, t k j) := by
   rw [ignallSchrageLB]; split_ifs with h; exacts [rfl, absurd ⟨hm, hn⟩ h]
+
 @[simp] theorem ignallSchrageLB_of_not_pos {m n : ℕ} (h : ¬ (0 < m ∧ 0 < n))
     (t : Fin m → Fin n → R) : ignallSchrageLB t = 0 := by rw [ignallSchrageLB]; split_ifs; rfl
 
@@ -676,13 +730,16 @@ theorem ignallSchrageLB_def {m n : ℕ} (t : Fin m → Fin n → R) : ignallSchr
 def jobLengthLB {m n : ℕ} (t : Fin m → Fin n → R) : R :=
   if h : 0 < m ∧ 0 < n then Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, h.2⟩⟩)
     fun j : Fin n ↦ ∑ i : Fin m, t i j else 0
+
 theorem jobLengthLB_def {m n : ℕ} (t : Fin m → Fin n → R) : jobLengthLB t =
     if h : 0 < m ∧ 0 < n then Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, h.2⟩⟩)
       fun j : Fin n ↦ ∑ i : Fin m, t i j else 0 := by rw [jobLengthLB]
+
 @[simp] theorem jobLengthLB_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R) :
     jobLengthLB t = Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩)
       fun j : Fin n ↦ ∑ i : Fin m, t i j := by
   rw [jobLengthLB]; split_ifs with h; exacts [rfl, absurd ⟨hm, hn⟩ h]
+
 @[simp] theorem jobLengthLB_of_not_pos {m n : ℕ} (h : ¬ (0 < m ∧ 0 < n))
     (t : Fin m → Fin n → R) : jobLengthLB t = 0 := by rw [jobLengthLB]; split_ifs; rfl
 
@@ -691,29 +748,35 @@ def mcmahonBurtonLB {m n : ℕ} (t : Fin m → Fin n → R) : R :=
   if h : 0 < m ∧ 0 < n then Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, h.2⟩⟩) fun j ↦
     (∑ i : Fin m, t i j) +
       ∑ k ∈ Finset.univ.erase j, min (t ⟨0, h.1⟩ k) (t ⟨m - 1, Nat.sub_lt h.1 one_pos⟩ k) else 0
+
 theorem mcmahonBurtonLB_def {m n : ℕ} (t : Fin m → Fin n → R) : mcmahonBurtonLB t =
     if h : 0 < m ∧ 0 < n then Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, h.2⟩⟩) fun j ↦
       (∑ i : Fin m, t i j) + ∑ k ∈ Finset.univ.erase j,
         min (t ⟨0, h.1⟩ k) (t ⟨m - 1, Nat.sub_lt h.1 one_pos⟩ k) else 0 := by rw [mcmahonBurtonLB]
+
 @[simp] theorem mcmahonBurtonLB_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R) :
     mcmahonBurtonLB t = Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) fun j ↦
       (∑ i : Fin m, t i j) + ∑ k ∈ Finset.univ.erase j,
         min (t ⟨0, hm⟩ k) (t ⟨m - 1, Nat.sub_lt hm one_pos⟩ k) := by
   rw [mcmahonBurtonLB]; split_ifs with h; exacts [rfl, absurd ⟨hm, hn⟩ h]
+
 @[simp] theorem mcmahonBurtonLB_of_not_pos {m n : ℕ} (h : ¬ (0 < m ∧ 0 < n))
     (t : Fin m → Fin n → R) : mcmahonBurtonLB t = 0 := by rw [mcmahonBurtonLB]; split_ifs; rfl
 
 /-- Heller's serial upper bound `\sum_i \sum_j t_{i, j}` (`0` when `m = 0 ∨ n = 0`). -/
 def hellerUB {m n : ℕ} (t : Fin m → Fin n → R) : R :=
   if _h : 0 < m ∧ 0 < n then ∑ i : Fin m, ∑ j : Fin n, t i j else 0
+
 omit [LinearOrder R] in
 theorem hellerUB_def {m n : ℕ} (t : Fin m → Fin n → R) :
     hellerUB t = if _h : 0 < m ∧ 0 < n then ∑ i : Fin m, ∑ j : Fin n, t i j else 0 := by
   rw [hellerUB]
+
 omit [LinearOrder R] in
 @[simp] theorem hellerUB_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (t : Fin m → Fin n → R) :
     hellerUB t = ∑ i : Fin m, ∑ j : Fin n, t i j := by
   rw [hellerUB]; split_ifs with h; exacts [rfl, absurd ⟨hm, hn⟩ h]
+
 omit [LinearOrder R] in
 @[simp] theorem hellerUB_of_not_pos {m n : ℕ} (h : ¬ (0 < m ∧ 0 < n))
     (t : Fin m → Fin n → R) : hellerUB t = 0 := by rw [hellerUB]; split_ifs; rfl
@@ -721,10 +784,13 @@ omit [LinearOrder R] in
 /-- Taillard's combined lower bound `max (ignallSchrageLB t) (jobLengthLB t)`. -/
 def taillardLB {m n : ℕ} (t : Fin m → Fin n → R) : R :=
   max (ignallSchrageLB t) (jobLengthLB t)
+
 theorem taillardLB_def {m n : ℕ} (t : Fin m → Fin n → R) :
     taillardLB t = max (ignallSchrageLB t) (jobLengthLB t) := by rw [taillardLB]
+
 @[simp] theorem taillardLB_eq {m n : ℕ} (_hm : 0 < m) (_hn : 0 < n) (t : Fin m → Fin n → R) :
     taillardLB t = max (ignallSchrageLB t) (jobLengthLB t) := taillardLB_def t
+
 @[simp] theorem taillardLB_of_not_pos {m n : ℕ} (h : ¬ (0 < m ∧ 0 < n))
     (t : Fin m → Fin n → R) : taillardLB t = 0 := by
   rw [taillardLB_def, ignallSchrageLB_of_not_pos h, jobLengthLB_of_not_pos h, max_self]
@@ -1090,12 +1156,15 @@ theorem mcmahonBurtonLB_le_flowshopMakespan {m n : ℕ} (t : Fin m → Fin n →
 theorem mcmahonBurtonLB_le_flowshopOptMakespan {m n : ℕ} (t : Fin m → Fin n → R) :
     mcmahonBurtonLB t ≤ flowshopOptMakespan t :=
   le_flowshopOptMakespan_iff.mpr fun π ↦ mcmahonBurtonLB_le_flowshopMakespan t π
+
 theorem jobLengthLB_le_flowshopOptMakespan {m n : ℕ} {t : Fin m → Fin n → R}
     (ht : ∀ i j, 0 ≤ t i j) : jobLengthLB t ≤ flowshopOptMakespan t :=
   le_trans (jobLengthLB_le_mcmahonBurtonLB ht) (mcmahonBurtonLB_le_flowshopOptMakespan t)
+
 theorem taillardLB_le_flowshopOptMakespan {m n : ℕ} {t : Fin m → Fin n → R}
     (ht : ∀ i j, 0 ≤ t i j) : taillardLB t ≤ flowshopOptMakespan t :=
   max_le (ignallSchrageLB_le_flowshopOptMakespan t) (jobLengthLB_le_flowshopOptMakespan ht)
+
 theorem flowshopMakespan_le_hellerUB {m n : ℕ} {t : Fin m → Fin n → R} (ht : ∀ i j, 0 ≤ t i j)
     (π : Equiv.Perm (Fin n)) : flowshopMakespan t π ≤ hellerUB t := by
   by_cases h : 0 < m ∧ 0 < n
@@ -1106,6 +1175,7 @@ theorem flowshopMakespan_le_hellerUB {m n : ℕ} {t : Fin m → Fin n → R} (ht
       _ = ∑ i : Fin m, ∑ j : Fin n, t i j :=
           Finset.sum_congr rfl fun i _ ↦ Equiv.sum_comp π (t i)
   · simp [h]
+
 theorem flowshopOptMakespan_le_hellerUB {m n : ℕ} {t : Fin m → Fin n → R}
     (ht : ∀ i j, 0 ≤ t i j) : flowshopOptMakespan t ≤ hellerUB t :=
   le_trans (flowshopOptMakespan_le t 1) (flowshopMakespan_le_hellerUB ht 1)
@@ -1124,6 +1194,7 @@ open scoped Topology ENNReal
 /-- Top-left `m × n` submatrix from an infinite processing-time array `ω : ℕ × ℕ → R`. -/
 def flowshopSubmatrix {R : Type*} (ω : ℕ × ℕ → R) (m n : ℕ) : Fin m → Fin n → R :=
   fun i j ↦ ω (i.1, j.1)
+
 @[simp, grind =] theorem flowshopSubmatrix_apply {R : Type*} (ω : ℕ × ℕ → R) (m n : ℕ)
     (i : Fin m) (j : Fin n) : flowshopSubmatrix ω m n i j = ω (i.1, j.1) := by
   rw [flowshopSubmatrix]
@@ -1135,10 +1206,12 @@ def TaillardConjecture (m : ℕ) (μ : Measure ℝ) : Prop :=
   Tendsto (fun n : ℕ ↦ (Measure.infinitePi fun _ : ℕ × ℕ ↦ μ)
     {ω | flowshopOptMakespan (flowshopSubmatrix ω m n) = taillardLB (flowshopSubmatrix ω m n)})
     atTop (𝓝 1)
+
 theorem taillardConjecture_def (m : ℕ) (μ : Measure ℝ) : TaillardConjecture m μ =
     Tendsto (fun n : ℕ ↦ (Measure.infinitePi fun _ : ℕ × ℕ ↦ μ)
       {ω | flowshopOptMakespan (flowshopSubmatrix ω m n) = taillardLB (flowshopSubmatrix ω m n)})
       atTop (𝓝 1) := by rw [TaillardConjecture]
+
 @[simp, grind =] theorem taillardConjecture_iff (m : ℕ) (μ : Measure ℝ) :
     TaillardConjecture m μ ↔ Tendsto (fun n : ℕ ↦ (Measure.infinitePi fun _ : ℕ × ℕ ↦ μ)
       {ω | flowshopOptMakespan (flowshopSubmatrix ω m n) = taillardLB (flowshopSubmatrix ω m n)})

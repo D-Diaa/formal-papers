@@ -99,6 +99,7 @@ variable {G 𝒳 : Type*} [MeasurableSpace 𝒳] [SMul G 𝒳]
 /-- Definitional equation for `IsGroupInvariantLaw`. -/
 theorem isGroupInvariantLaw_def (P : Measure 𝒳) :
     IsGroupInvariantLaw G P = ∀ g : G, P.map (fun x ↦ g • x) = P := rfl
+
 /-- Characterization of `IsGroupInvariantLaw G P` by pushforward invariance under every `g : G`. -/
 @[simp, grind =] theorem isGroupInvariantLaw_iff {P : Measure 𝒳} :
     IsGroupInvariantLaw G P ↔ ∀ g : G, P.map (fun x ↦ g • x) = P := Iff.rfl
@@ -190,15 +191,19 @@ noncomputable def randomizedPValue (T : 𝒳 → ℝ) (x : 𝒳) (u : ℝ) : ℝ
 /-- Definitional equation for `orbitGeCount`. -/
 theorem orbitGeCount_def (T : 𝒳 → ℝ) (x : 𝒳) : orbitGeCount G T x =
     (by classical exact (Finset.univ.filter fun g : G ↦ T x ≤ T (g • x)).card) := rfl
+
 /-- Definitional equation for `orbitGtCount`. -/
 theorem orbitGtCount_def (T : 𝒳 → ℝ) (x : 𝒳) : orbitGtCount G T x =
     (by classical exact (Finset.univ.filter fun g : G ↦ T x < T (g • x)).card) := rfl
+
 /-- Definitional equation for `orbitEqCount`. -/
 theorem orbitEqCount_def (T : 𝒳 → ℝ) (x : 𝒳) : orbitEqCount G T x =
     (by classical exact (Finset.univ.filter fun g : G ↦ T (g • x) = T x).card) := rfl
+
 /-- Definitional equation for `randomizationPValue`. -/
 theorem randomizationPValue_def (T : 𝒳 → ℝ) (x : 𝒳) :
     randomizationPValue G T x = (orbitGeCount G T x : ℝ) / (Fintype.card G : ℝ) := rfl
+
 /-- Definitional equation for `randomizedPValue`. -/
 theorem randomizedPValue_def (T : 𝒳 → ℝ) (x : 𝒳) (u : ℝ) : randomizedPValue G T x u =
     ((orbitGtCount G T x : ℝ) + u * (orbitEqCount G T x : ℝ)) / (Fintype.card G : ℝ) := rfl
@@ -206,18 +211,22 @@ theorem randomizedPValue_def (T : 𝒳 → ℝ) (x : 𝒳) (u : ℝ) : randomize
 /-- For a constant test statistic, the upper-tail orbit count equals `Fintype.card G`. -/
 @[simp] theorem orbitGeCount_const (c : ℝ) (x : 𝒳) :
     orbitGeCount G (fun _ ↦ c) x = Fintype.card G := by classical simp [orbitGeCount_def]
+
 /-- For a constant test statistic, the strict upper-tail orbit count equals `0`. -/
 @[simp] theorem orbitGtCount_const (c : ℝ) (x : 𝒳) :
     orbitGtCount G (fun _ ↦ c) x = 0 := by classical simp [orbitGtCount_def]
+
 /-- For a constant test statistic, the tie orbit count equals `Fintype.card G`. -/
 @[simp] theorem orbitEqCount_const (c : ℝ) (x : 𝒳) :
     orbitEqCount G (fun _ ↦ c) x = Fintype.card G := by classical simp [orbitEqCount_def]
+
 /-- For a constant test statistic on a nonempty finite group, the discrete randomization $p$-value
 equals `1`. -/
 @[simp] theorem randomizationPValue_const [Nonempty G] (c : ℝ) (x : 𝒳) :
     randomizationPValue G (fun _ ↦ c) x = 1 := by
   rw [randomizationPValue_def, orbitGeCount_const,
     div_self (Nat.cast_ne_zero.2 Fintype.card_ne_zero)]
+
 /-- For a constant test statistic on a nonempty finite group, the randomized $p$-value equals the
 tie-breaking variable `u`. -/
 @[simp] theorem randomizedPValue_const [Nonempty G] (c : ℝ) (x : 𝒳) (u : ℝ) :
@@ -237,9 +246,11 @@ theorem orbitGeCount_eq_add (T : 𝒳 → ℝ) (x : 𝒳) :
 /-- The upper-tail orbit count $M_{\ge}(T; x)$ is bounded above by `Fintype.card G`. -/
 theorem orbitGeCount_le_card (T : 𝒳 → ℝ) (x : 𝒳) : orbitGeCount G T x ≤ Fintype.card G := by
   classical rw [orbitGeCount_def]; exact Finset.card_filter_le Finset.univ _
+
 /-- The strict upper-tail orbit count $M_{>}(T; x)$ is at most $M_{\ge}(T; x)$. -/
 theorem orbitGtCount_le_orbitGeCount (T : 𝒳 → ℝ) (x : 𝒳) :
     orbitGtCount G T x ≤ orbitGeCount G T x := orbitGeCount_eq_add G T x ▸ Nat.le_add_right _ _
+
 /-- The tie orbit count $M_{=}(T; x)$ is at most $M_{\ge}(T; x)$. -/
 theorem orbitEqCount_le_orbitGeCount (T : 𝒳 → ℝ) (x : 𝒳) :
     orbitEqCount G T x ≤ orbitGeCount G T x := orbitGeCount_eq_add G T x ▸ Nat.le_add_left _ _
@@ -248,6 +259,7 @@ theorem orbitEqCount_le_orbitGeCount (T : 𝒳 → ℝ) (x : 𝒳) :
 @[simp, grind =] theorem randomizedPValue_one (T : 𝒳 → ℝ) (x : 𝒳) :
     randomizedPValue G T x 1 = randomizationPValue G T x := by
   rw [randomizedPValue_def, randomizationPValue_def, one_mul, ← Nat.cast_add, ← orbitGeCount_eq_add]
+
 /-- Setting the tie-breaking variable to `0` yields the strict upper-tail orbit fraction. -/
 @[simp, grind =] theorem randomizedPValue_zero (T : 𝒳 → ℝ) (x : 𝒳) :
     randomizedPValue G T x 0 = (orbitGtCount G T x : ℝ) / (Fintype.card G : ℝ) := by
@@ -326,16 +338,20 @@ variable (G : Type*) [Fintype G] {𝒳 : Type*} [MeasurableSpace 𝒳] [SMul G �
 /-- Measurability of `orbitGeCount G T` for a measurable test statistic `T`. -/
 theorem measurable_orbitGeCount {T : 𝒳 → ℝ} (hT : Measurable T) : Measurable (orbitGeCount G T) :=
   measurable_card_filter_univ fun g ↦ measurableSet_le hT (hT.comp (measurable_const_smul g))
+
 /-- Measurability of `orbitGtCount G T` for a measurable test statistic `T`. -/
 theorem measurable_orbitGtCount {T : 𝒳 → ℝ} (hT : Measurable T) : Measurable (orbitGtCount G T) :=
   measurable_card_filter_univ fun g ↦ measurableSet_lt hT (hT.comp (measurable_const_smul g))
+
 /-- Measurability of `orbitEqCount G T` for a measurable test statistic `T`. -/
 theorem measurable_orbitEqCount {T : 𝒳 → ℝ} (hT : Measurable T) : Measurable (orbitEqCount G T) :=
   measurable_card_filter_univ fun g ↦ measurableSet_eq_fun (hT.comp (measurable_const_smul g)) hT
+
 /-- Measurability of `randomizationPValue G T` for a measurable test statistic `T`. -/
 theorem measurable_randomizationPValue {T : 𝒳 → ℝ} (hT : Measurable T) :
     Measurable (randomizationPValue G T) :=
   ((measurable_from_top (f := (Nat.cast : ℕ → ℝ))).comp (measurable_orbitGeCount G hT)).div_const _
+
 /-- Joint measurability of `(x, u) ↦ randomizedPValue G T x u` for measurable `T`. -/
 theorem measurable_randomizedPValue_uncurry {T : 𝒳 → ℝ} (hT : Measurable T) :
     Measurable fun p : 𝒳 × ℝ ↦ randomizedPValue G T p.1 p.2 :=
@@ -726,11 +742,13 @@ theorem monteCarloPValue_def {G 𝒳 : Type*} {B : ℕ} [SMul G 𝒳]
     (by classical
         exact ((1 + (Finset.univ.filter fun b : Fin B ↦ T x ≤ T (g b • x)).card : ℕ) : ℝ) /
           ((B + 1 : ℕ) : ℝ)) := rfl
+
 /-- The $+1$-adjusted Monte Carlo $p$-value is always at least $(B + 1)^{-1}$. -/
 theorem inv_succ_le_monteCarloPValue {G 𝒳 : Type*} {B : ℕ} [SMul G 𝒳]
     (T : 𝒳 → ℝ) (x : 𝒳) (g : Fin B → G) : (((B + 1 : ℕ) : ℝ))⁻¹ ≤ monteCarloPValue T x g := by
   classical rw [monteCarloPValue_def, ← one_div]
   exact div_le_div_of_nonneg_right (by exact_mod_cast Nat.le_add_right 1 _) (by positivity)
+
 /-- The $+1$-adjusted Monte Carlo $p$-value is always at most $1$. -/
 theorem monteCarloPValue_le_one {G 𝒳 : Type*} {B : ℕ} [SMul G 𝒳]
     (T : 𝒳 → ℝ) (x : 𝒳) (g : Fin B → G) : monteCarloPValue T x g ≤ 1 := by
@@ -739,10 +757,12 @@ theorem monteCarloPValue_le_one {G 𝒳 : Type*} {B : ℕ} [SMul G 𝒳]
     simpa using Finset.card_filter_le (Finset.univ : Finset (Fin B)) _
   exact_mod_cast
     (by omega : 1 + (Finset.univ.filter fun b : Fin B ↦ T x ≤ T (g b • x)).card ≤ B + 1)
+
 /-- With zero Monte Carlo draws (`B = 0`), the $+1$-adjusted Monte Carlo $p$-value equals `1`. -/
 @[simp, grind =] theorem monteCarloPValue_zero_draws {G 𝒳 : Type*} [SMul G 𝒳]
     (T : 𝒳 → ℝ) (x : 𝒳) (g : Fin 0 → G) : monteCarloPValue T x g = 1 := by
   classical simp [monteCarloPValue_def]
+
 /-- For a constant test statistic, the $+1$-adjusted Monte Carlo $p$-value equals `1`. -/
 @[simp] theorem monteCarloPValue_const {G 𝒳 : Type*} {B : ℕ} [SMul G 𝒳]
     (c : ℝ) (x : 𝒳) (g : Fin B → G) : monteCarloPValue (fun _ ↦ c) x g = 1 := by

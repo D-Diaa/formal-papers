@@ -140,8 +140,10 @@ def intEquivTranspose {n₁ n₂ : ℕ} (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin
 @[simp, grind =] theorem intEquivTranspose_apply {n₁ n₂ : ℕ}
     (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) (w : Fin n₂ → ℤ) (i : Fin n₁) :
     intEquivTranspose M w i = ∑ j : Fin n₂, w j * M (Pi.single i 1) j := (rfl)
+
 @[simp] theorem intEquivTranspose_symm {n₁ n₂ : ℕ} (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) :
     (intEquivTranspose M).symm = intEquivTranspose M.symm := (rfl)
+
 @[simp] theorem intEquivTranspose_intEquivTranspose {n₁ n₂ : ℕ}
     (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) :
     intEquivTranspose (intEquivTranspose M) = M := by
@@ -173,11 +175,14 @@ def realEquivOfIntEquiv {n₁ n₂ : ℕ} (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (F
 @[simp, grind =] theorem realEquivOfIntEquiv_apply {n₁ n₂ : ℕ}
     (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) (x : Fin n₁ → ℝ) (j : Fin n₂) :
     realEquivOfIntEquiv M x j = ∑ i : Fin n₁, (M (Pi.single i 1) j : ℝ) * x i := (rfl)
+
 @[simp] theorem realEquivOfIntEquiv_symm {n₁ n₂ : ℕ} (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) :
     (realEquivOfIntEquiv M).symm = realEquivOfIntEquiv M.symm := (rfl)
+
 @[simp] theorem realEquivOfIntEquiv_refl (n : ℕ) :
     realEquivOfIntEquiv (LinearEquiv.refl ℤ (Fin n → ℤ)) = ContinuousLinearEquiv.refl ℝ _ := by
   ext x j; simp [realEquivOfIntEquiv_apply, Pi.single_apply]
+
 @[simp] theorem realEquivOfIntEquiv_trans {n₁ n₂ n₃ : ℕ}
     (M₁ : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) (M₂ : (Fin n₂ → ℤ) ≃ₗ[ℤ] (Fin n₃ → ℤ)) :
     realEquivOfIntEquiv (M₁.trans M₂) =
@@ -204,11 +209,14 @@ def torusEquivOfIntEquiv {n₁ n₂ : ℕ} (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (
 @[simp, grind =] theorem torusEquivOfIntEquiv_apply {n₁ n₂ : ℕ}
     (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) (θ : UnitAddTorus (Fin n₁)) (j : Fin n₂) :
     torusEquivOfIntEquiv M θ j = ∑ i : Fin n₁, M (Pi.single i 1) j • θ i := (rfl)
+
 @[simp] theorem torusEquivOfIntEquiv_symm {n₁ n₂ : ℕ} (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) :
     (torusEquivOfIntEquiv M).symm = torusEquivOfIntEquiv M.symm := (rfl)
+
 @[simp] theorem torusEquivOfIntEquiv_refl (n : ℕ) :
     torusEquivOfIntEquiv (LinearEquiv.refl ℤ (Fin n → ℤ)) = ContinuousAddEquiv.refl _ := by
   ext θ j; simp [torusEquivOfIntEquiv_apply, Pi.single_apply]
+
 @[simp] theorem torusEquivOfIntEquiv_trans {n₁ n₂ n₃ : ℕ}
     (M₁ : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) (M₂ : (Fin n₂ → ℤ) ≃ₗ[ℤ] (Fin n₃ → ℤ)) :
     torusEquivOfIntEquiv (M₁.trans M₂) =
@@ -264,6 +272,7 @@ def modelEquivOfIntEquiv (m r : ℕ) {n₁ n₂ : ℕ} (F : Type*) [Add F] [Topo
     [TopologicalSpace F] (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) (x : Fin m → ℝ)
     (θ : UnitAddTorus (Fin n₁)) (ν : Fin r → ℤ) (a : F) :
     modelEquivOfIntEquiv m r F M (x, θ, ν, a) = (x, torusEquivOfIntEquiv M θ, ν, a) := (rfl)
+
 @[simp] theorem modelEquivOfIntEquiv_symm (m r : ℕ) {n₁ n₂ : ℕ} {F : Type*} [Add F]
     [TopologicalSpace F] (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) :
     (modelEquivOfIntEquiv m r F M).symm = modelEquivOfIntEquiv m r F M.symm := (rfl)
@@ -373,6 +382,7 @@ noncomputable def elemSchwartzEquivOfIntEquiv {m n₁ n₂ r : ℕ} {F : Type*} 
     (p : ElemAbelianModel m n₁ r F) :
     elemSchwartzEquivOfIntEquiv M f p =
       f (p.1, torusEquivOfIntEquiv M p.2.1, p.2.2.1, p.2.2.2) := (rfl)
+
 @[simp] theorem elemSchwartzEquivOfIntEquiv_symm {m n₁ n₂ r : ℕ} {F : Type*} [Fintype F]
     (M : (Fin n₁ → ℤ) ≃ₗ[ℤ] (Fin n₂ → ℤ)) :
     (elemSchwartzEquivOfIntEquiv (m := m) (r := r) (F := F) M).symm =
@@ -750,6 +760,7 @@ def torusSubgroupEquivOfSplitting {n a b : ℕ} {K : AddSubgroup (UnitAddTorus (
     (e : UnitAddTorus (Fin a) × UnitAddTorus (Fin b) ≃ₜ+ UnitAddTorus (Fin n))
     (hK : ∀ θ : UnitAddTorus (Fin n), θ ∈ K ↔ (e.symm θ).1 = 0) (k : K) :
     torusSubgroupEquivOfSplitting e hK k = (e.symm k.1).2 := (rfl)
+
 @[simp, grind =] theorem torusSubgroupEquivOfSplitting_symm_apply {n a b : ℕ}
     {K : AddSubgroup (UnitAddTorus (Fin n))}
     (e : UnitAddTorus (Fin a) × UnitAddTorus (Fin b) ≃ₜ+ UnitAddTorus (Fin n))

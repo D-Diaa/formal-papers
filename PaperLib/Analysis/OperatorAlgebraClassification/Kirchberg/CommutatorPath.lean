@@ -413,15 +413,24 @@ private lemma commute_star_of_unitary (z : unitary E) {y : E} (hy : Commute (z :
     _ = y * star (z : E) := by rw [Unitary.coe_star_mul_self, one_mul]
 
 private def o2W1 (t₁ : E) : E := t₁ * t₁
+
 private def o2W2 (t₁ t₂ : E) : E := t₁ * t₂
+
 private def o2W3 (t₁ t₂ : E) : E := t₂ * t₁
+
 private def o2W4 (t₂ : E) : E := t₂ * t₂
+
 private def o2E1 (t₁ : E) : E := o2W1 t₁ * star (o2W1 t₁)
+
 private def o2E2 (t₁ t₂ : E) : E := o2W2 t₁ t₂ * star (o2W2 t₁ t₂)
+
 private def o2E3 (t₁ t₂ : E) : E := o2W3 t₁ t₂ * star (o2W3 t₁ t₂)
+
 private def o2E4 (t₂ : E) : E := o2W4 t₂ * star (o2W4 t₂)
+
 private def o2U (t₁ t₂ : E) : E :=
   o2W2 t₁ t₂ * star t₁ * star (o2W1 t₁) + o2W3 t₁ t₂ * star t₂ * star (o2W1 t₁)
+
 private def o2S (t₁ t₂ : E) : E := o2U t₁ t₂ + star (o2U t₁ t₂) + o2E4 t₂
 
 /-- Algebraic `Prop` package of the four length-2 Cuntz words `w₁..w₄`, range projections `e₁..e₄`,
@@ -485,26 +494,44 @@ private structure O2Quad (p t₁ t₂ : E) : Prop where
   hS_e1_S : o2S t₁ t₂ * o2E1 t₁ * o2S t₁ t₂ = o2E2 t₁ t₂ + o2E3 t₁ t₂
 
 private abbrev O2Quad.w₁ {p t₁ t₂ : E} (_ : O2Quad p t₁ t₂) : E := o2W1 t₁
+
 private abbrev O2Quad.w₂ {p t₁ t₂ : E} (_ : O2Quad p t₁ t₂) : E := o2W2 t₁ t₂
+
 private abbrev O2Quad.w₃ {p t₁ t₂ : E} (_ : O2Quad p t₁ t₂) : E := o2W3 t₁ t₂
+
 private abbrev O2Quad.w₄ {p t₁ t₂ : E} (_ : O2Quad p t₁ t₂) : E := o2W4 t₂
+
 private abbrev O2Quad.e₁ {p t₁ t₂ : E} (_ : O2Quad p t₁ t₂) : E := o2E1 t₁
+
 private abbrev O2Quad.e₂ {p t₁ t₂ : E} (_ : O2Quad p t₁ t₂) : E := o2E2 t₁ t₂
+
 private abbrev O2Quad.e₃ {p t₁ t₂ : E} (_ : O2Quad p t₁ t₂) : E := o2E3 t₁ t₂
+
 private abbrev O2Quad.e₄ {p t₁ t₂ : E} (_ : O2Quad p t₁ t₂) : E := o2E4 t₂
+
 private abbrev O2Quad.u {p t₁ t₂ : E} (_ : O2Quad p t₁ t₂) : E := o2U t₁ t₂
+
 private abbrev O2Quad.S {p t₁ t₂ : E} (_ : O2Quad p t₁ t₂) : E := o2S t₁ t₂
 
 private lemma O2Quad.hw₁_def {p t₁ t₂ : E} (q : O2Quad p t₁ t₂) : q.w₁ = t₁ * t₁ := rfl
+
 private lemma O2Quad.hw₂_def {p t₁ t₂ : E} (q : O2Quad p t₁ t₂) : q.w₂ = t₁ * t₂ := rfl
+
 private lemma O2Quad.hw₃_def {p t₁ t₂ : E} (q : O2Quad p t₁ t₂) : q.w₃ = t₂ * t₁ := rfl
+
 private lemma O2Quad.hw₄_def {p t₁ t₂ : E} (q : O2Quad p t₁ t₂) : q.w₄ = t₂ * t₂ := rfl
+
 private lemma O2Quad.he₁_def {p t₁ t₂ : E} (q : O2Quad p t₁ t₂) : q.e₁ = q.w₁ * star q.w₁ := rfl
+
 private lemma O2Quad.he₂_def {p t₁ t₂ : E} (q : O2Quad p t₁ t₂) : q.e₂ = q.w₂ * star q.w₂ := rfl
+
 private lemma O2Quad.he₃_def {p t₁ t₂ : E} (q : O2Quad p t₁ t₂) : q.e₃ = q.w₃ * star q.w₃ := rfl
+
 private lemma O2Quad.he₄_def {p t₁ t₂ : E} (q : O2Quad p t₁ t₂) : q.e₄ = q.w₄ * star q.w₄ := rfl
+
 private lemma O2Quad.hu_def {p t₁ t₂ : E} (q : O2Quad p t₁ t₂) :
     q.u = q.w₂ * star t₁ * star q.w₁ + q.w₃ * star t₂ * star q.w₁ := rfl
+
 private lemma O2Quad.hS_def {p t₁ t₂ : E} (q : O2Quad p t₁ t₂) :
     q.S = q.u + star q.u + q.e₄ := rfl
 

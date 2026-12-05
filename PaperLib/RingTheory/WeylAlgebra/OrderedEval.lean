@@ -101,23 +101,28 @@ variable {R σ : Type*} [CommRing R] [StarRing R]
 /-- The $*$-involution on `WeylAlgebra R σ` sends `X R i` to `D R i`. -/
 @[simp, grind =] theorem star_X (i : σ) : star (X R i) = D R i := by
   change (starOpHom R σ (X R i)).unop = D R i; rw [starOpHom_X, MulOpposite.unop_op]
+
 /-- The $*$-involution on `WeylAlgebra R σ` sends `D R i` to `X R i`. -/
 @[simp, grind =] theorem star_D (i : σ) : star (D R i) = X R i := by
   change (starOpHom R σ (D R i)).unop = X R i; rw [starOpHom_D, MulOpposite.unop_op]
+
 /-- The $*$-involution on `WeylAlgebra R σ` acts on base scalars via `star`. -/
 theorem star_algebraMap (r : R) :
     star (algebraMap R (WeylAlgebra R σ) r) = algebraMap R (WeylAlgebra R σ) (star r) := by
   change (starOpHom R σ (algebraMap R (WeylAlgebra R σ) r)).unop = _
   rw [starOpHom_algebraMap, MulOpposite.unop_op]
+
 /-- The $*$-involution on `WeylAlgebra R σ` is conjugate-linear with respect to scalar
 multiplication by `R`. -/
 @[simp, grind =]
 theorem star_smul (r : R) (w : WeylAlgebra R σ) : star (r • w) = star r • star w := by
   rw [Algebra.smul_def, star_mul, star_algebraMap, ← Algebra.commutes, ← Algebra.smul_def]
+
 /-- For every index `i : σ`, the mode-number product `X R i * D R i` is self-adjoint in
 `WeylAlgebra R σ`. -/
 @[simp] theorem isSelfAdjoint_X_mul_D (i : σ) : IsSelfAdjoint (X R i * D R i) := by
   rw [isSelfAdjoint_iff, star_mul, star_D, star_X]
+
 /-- The $*$-involution on `WeylAlgebra R σ` exchanges `XMonomial R α` and `DMonomial R α`. -/
 @[simp, grind =] theorem star_XMonomial (α : σ →₀ ℕ) : star (XMonomial R α) = DMonomial R α := by
   classical
@@ -126,9 +131,11 @@ theorem star_smul (r : R) (w : WeylAlgebra R σ) : star (r • w) = star r • s
   | single_add i d α _ _ ih =>
     rw [XMonomial_add, star_mul, XMonomial_single, star_pow, star_X, ih, ← DMonomial_single,
       ← DMonomial_add, add_comm]
+
 /-- The $*$-involution on `WeylAlgebra R σ` exchanges `DMonomial R β` and `XMonomial R β`. -/
 @[simp, grind =] theorem star_DMonomial (β : σ →₀ ℕ) : star (DMonomial R β) = XMonomial R β := by
   rw [← star_XMonomial, star_star]
+
 /-- The $*$-involution on `WeylAlgebra R σ` sends `XMonomial R p.1 * DMonomial R p.2` to
 `XMonomial R p.2 * DMonomial R p.1`. -/
 theorem star_universalPbwBasis (p : (σ →₀ ℕ) × (σ →₀ ℕ)) :
@@ -149,10 +156,12 @@ def supportedIn (R σ : Type*) [CommSemiring R] (S : Set (σ ⊕ σ)) :
 /-- Definitional equality for `WeylAlgebra.supportedIn`. -/
 theorem supportedIn_def (R σ : Type*) [CommSemiring R] (S : Set (σ ⊕ σ)) :
     supportedIn R σ S = Algebra.adjoin R (gen R (σ := σ) '' S) := by rfl
+
 /-- If `Sum.inl i ∈ S`, then `X R i ∈ supportedIn R σ S`. -/
 theorem X_mem_supportedIn {R σ : Type*} [CommSemiring R] {S : Set (σ ⊕ σ)} {i : σ}
     (hi : Sum.inl i ∈ S) : X R i ∈ supportedIn R σ S :=
   Algebra.subset_adjoin ⟨Sum.inl i, hi, rfl⟩
+
 /-- If `Sum.inr i ∈ S`, then `D R i ∈ supportedIn R σ S`. -/
 theorem D_mem_supportedIn {R σ : Type*} [CommSemiring R] {S : Set (σ ⊕ σ)} {i : σ}
     (hi : Sum.inr i ∈ S) : D R i ∈ supportedIn R σ S :=
@@ -369,13 +378,16 @@ noncomputable def mvEvalOrderedLinearMap {R A : Type*} [CommSemiring R] [Ring A]
 @[simp] theorem mvEvalOrderedLinearMap_apply {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A]
     {q : ℕ} (w : Fin q → A) (f : MvPolynomial (Fin q) R) :
     mvEvalOrderedLinearMap (R := R) w f = mvEvalOrdered w f := by rfl
+
 @[simp] theorem mvEvalOrdered_zero {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A] {q : ℕ}
     (w : Fin q → A) : mvEvalOrdered w (0 : MvPolynomial (Fin q) R) = 0 :=
   (mvEvalOrderedLinearMap (R := R) w).map_zero
+
 @[simp] theorem mvEvalOrdered_add {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A] {q : ℕ}
     (w : Fin q → A) (f g : MvPolynomial (Fin q) R) :
     mvEvalOrdered w (f + g) = mvEvalOrdered w f + mvEvalOrdered w g :=
   (mvEvalOrderedLinearMap (R := R) w).map_add f g
+
 @[simp] theorem mvEvalOrdered_smul {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A] {q : ℕ}
     (w : Fin q → A) (r : R) (f : MvPolynomial (Fin q) R) :
     mvEvalOrdered w (r • f) = r • mvEvalOrdered w f :=
@@ -465,9 +477,11 @@ noncomputable def mvEvalCommAlgHom {R A : Type*} [CommSemiring R] [Ring A] [Alge
 @[simp] theorem coe_mvEvalCommAlgHom {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A] {q : ℕ}
     (w : Fin q → A) (hw : ∀ i j, Commute (w i) (w j)) :
     ⇑(mvEvalCommAlgHom (R := R) w hw) = mvEvalOrdered w := by rfl
+
 @[simp] theorem mvEvalCommAlgHom_apply {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A]
     {q : ℕ} (w : Fin q → A) (hw : ∀ i j, Commute (w i) (w j)) (f : MvPolynomial (Fin q) R) :
     mvEvalCommAlgHom w hw f = mvEvalOrdered w f := by rfl
+
 theorem mvEvalCommAlgHom_X {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A] {q : ℕ}
     (w : Fin q → A) (hw : ∀ i j, Commute (w i) (w j)) (i : Fin q) :
     mvEvalCommAlgHom w hw (MvPolynomial.X (R := R) i) = w i :=
@@ -483,18 +497,23 @@ noncomputable def sliceMvPolyEquiv (R σ : Type*) [CommSemiring R] :
 @[simp, grind =] theorem sliceMvPolyEquiv_X (R σ : Type*) [CommSemiring R] (i : σ) :
     sliceMvPolyEquiv R σ (MvPolynomial.X i) = MvPolynomial.X (Sum.inr i) := by
   simp [sliceMvPolyEquiv]
+
 @[simp, grind =] theorem sliceMvPolyEquiv_C_X (R σ : Type*) [CommSemiring R] (i : σ) :
     sliceMvPolyEquiv R σ (MvPolynomial.C (MvPolynomial.X i)) = MvPolynomial.X (Sum.inl i) := by
   simp [sliceMvPolyEquiv]
+
 @[simp, grind =] theorem sliceMvPolyEquiv_C_C (R σ : Type*) [CommSemiring R] (r : R) :
     sliceMvPolyEquiv R σ (MvPolynomial.C (MvPolynomial.C r)) = MvPolynomial.C r := by
   simp [sliceMvPolyEquiv]
+
 @[simp, grind =] theorem sliceMvPolyEquiv_symm_X_inl (R σ : Type*) [CommSemiring R] (i : σ) :
     (sliceMvPolyEquiv R σ).symm (MvPolynomial.X (Sum.inl i)) =
       MvPolynomial.C (MvPolynomial.X i) := by simp [sliceMvPolyEquiv]
+
 @[simp, grind =] theorem sliceMvPolyEquiv_symm_X_inr (R σ : Type*) [CommSemiring R] (i : σ) :
     (sliceMvPolyEquiv R σ).symm (MvPolynomial.X (Sum.inr i)) = MvPolynomial.X i := by
   simp [sliceMvPolyEquiv]
+
 @[simp, grind =] theorem sliceMvPolyEquiv_symm_C (R σ : Type*) [CommSemiring R] (r : R) :
     (sliceMvPolyEquiv R σ).symm (MvPolynomial.C r) = MvPolynomial.C (MvPolynomial.C r) := by
   simp [sliceMvPolyEquiv]
@@ -503,11 +522,13 @@ private lemma homogeneousSlice_zero_one (R σ : Type*) [CommRing R] :
     homogeneousSlice R σ 0 (1 : WeylAlgebra R σ) = 1 := by
   have h1 : (1 : WeylAlgebra R σ) = universalPbwBasis R σ (0, 0) := by simp
   rw [h1, homogeneousSlice_universalPbwBasis]; simp
+
 private lemma pow_mem_pbwDegreeLE {R σ : Type*} [CommRing R] {u : WeylAlgebra R σ} {d : ℕ}
     (hu : u ∈ pbwDegreeLE R σ d) (k : ℕ) : u ^ k ∈ pbwDegreeLE R σ (k * d) := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, Nat.succ_mul]; exact mul_mem_pbwDegreeLE ih hu
+
 private lemma homogeneousSlice_pow {R σ : Type*} [CommRing R] {u : WeylAlgebra R σ} {d : ℕ}
     (hu : u ∈ pbwDegreeLE R σ d) (k : ℕ) :
     homogeneousSlice R σ (k * d) (u ^ k) = (homogeneousSlice R σ d u) ^ k := by
@@ -515,6 +536,7 @@ private lemma homogeneousSlice_pow {R σ : Type*} [CommRing R] {u : WeylAlgebra 
   | zero => simp [homogeneousSlice_zero_one]
   | succ k ih =>
     rw [pow_succ, pow_succ, Nat.succ_mul, homogeneousSlice_mul (pow_mem_pbwDegreeLE hu k) hu, ih]
+
 private lemma list_ofFn_prod_mem_pbwDegreeLE {R σ : Type*} [CommRing R] {q : ℕ}
     {w : Fin q → WeylAlgebra R σ} {d : ℕ} (hw : ∀ i, w i ∈ pbwDegreeLE R σ d) (m : Fin q → ℕ) :
     (List.ofFn fun i : Fin q ↦ w i ^ m i).prod ∈ pbwDegreeLE R σ ((∑ i : Fin q, m i) * d) := by
@@ -524,6 +546,7 @@ private lemma list_ofFn_prod_mem_pbwDegreeLE {R σ : Type*} [CommRing R] {q : �
     rw [List.ofFn_succ, List.prod_cons, Fin.sum_univ_succ, Nat.add_mul]
     exact mul_mem_pbwDegreeLE (pow_mem_pbwDegreeLE (hw 0) (m 0))
       (ih (fun i ↦ hw i.succ) (fun i ↦ m i.succ))
+
 private lemma homogeneousSlice_list_ofFn_prod {R σ : Type*} [CommRing R] {q : ℕ}
     {w : Fin q → WeylAlgebra R σ} {d : ℕ} (hw : ∀ i, w i ∈ pbwDegreeLE R σ d) (m : Fin q → ℕ) :
     homogeneousSlice R σ ((∑ i : Fin q, m i) * d)

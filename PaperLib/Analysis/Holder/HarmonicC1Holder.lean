@@ -130,32 +130,46 @@ theorem ext {u v : HarmonicClosureC1Holder α U} (h : ∀ z : closure U, u z = v
     u.toClosureC1Holder z = u z := rfl
 
 instance : Zero (HarmonicClosureC1Holder α U) := ⟨⟨0⟩⟩
+
 instance : Add (HarmonicClosureC1Holder α U) := ⟨fun u v ↦ ⟨u.toSubmodule + v.toSubmodule⟩⟩
+
 instance : Neg (HarmonicClosureC1Holder α U) := ⟨fun u ↦ ⟨-u.toSubmodule⟩⟩
+
 instance : Sub (HarmonicClosureC1Holder α U) := ⟨fun u v ↦ ⟨u.toSubmodule - v.toSubmodule⟩⟩
+
 instance : SMul ℝ (HarmonicClosureC1Holder α U) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℕ (HarmonicClosureC1Holder α U) := ⟨fun n u ↦ ⟨n • u.toSubmodule⟩⟩
+
 instance : SMul ℤ (HarmonicClosureC1Holder α U) := ⟨fun n u ↦ ⟨n • u.toSubmodule⟩⟩
 
 @[simp] theorem toClosureC1Holder_zero :
     (0 : HarmonicClosureC1Holder α U).toClosureC1Holder = 0 := by rfl
+
 @[simp] theorem toClosureC1Holder_add (u v : HarmonicClosureC1Holder α U) :
     (u + v).toClosureC1Holder = u.toClosureC1Holder + v.toClosureC1Holder := by rfl
+
 @[simp] theorem toClosureC1Holder_sub (u v : HarmonicClosureC1Holder α U) :
     (u - v).toClosureC1Holder = u.toClosureC1Holder - v.toClosureC1Holder := by rfl
+
 @[simp] theorem toClosureC1Holder_neg (u : HarmonicClosureC1Holder α U) :
     (-u).toClosureC1Holder = -u.toClosureC1Holder := by rfl
+
 @[simp] theorem toClosureC1Holder_smul (c : ℝ) (u : HarmonicClosureC1Holder α U) :
     (c • u).toClosureC1Holder = c • u.toClosureC1Holder := by rfl
 
 @[simp] theorem zero_apply (z : closure U) : (0 : HarmonicClosureC1Holder α U) z = 0 :=
   ClosureC1Holder.zero_apply z
+
 @[simp] theorem add_apply (u v : HarmonicClosureC1Holder α U) (z : closure U) :
     (u + v) z = u z + v z := ClosureC1Holder.add_apply u.toClosureC1Holder v.toClosureC1Holder z
+
 @[simp] theorem sub_apply (u v : HarmonicClosureC1Holder α U) (z : closure U) :
     (u - v) z = u z - v z := ClosureC1Holder.sub_apply u.toClosureC1Holder v.toClosureC1Holder z
+
 @[simp] theorem neg_apply (u : HarmonicClosureC1Holder α U) (z : closure U) :
     (-u) z = -u z := ClosureC1Holder.neg_apply u.toClosureC1Holder z
+
 @[simp] theorem smul_apply (c : ℝ) (u : HarmonicClosureC1Holder α U) (z : closure U) :
     (c • u) z = c • u z := ClosureC1Holder.smul_apply c u.toClosureC1Holder z
 

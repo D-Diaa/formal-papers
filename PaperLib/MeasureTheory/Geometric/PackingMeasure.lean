@@ -81,6 +81,7 @@ theorem packingOuterMeasure_le_packingPreMeasure (s : ℝ) (E : Set X) :
 above by `MeasureTheory.packingPreMeasure`. -/
 theorem le_packingOuterMeasure_iff {μ : OuterMeasure X} {s : ℝ} :
     μ ≤ packingOuterMeasure s ↔ ∀ E, μ E ≤ packingPreMeasure s E := OuterMeasure.le_ofFunction
+
 /-- Exponent antitonicity: for $s_1 \le s_2$, $\mathcal{P}^{s_2}(E) \le \mathcal{P}^{s_1}(E)$. -/
 theorem packingOuterMeasure_anti_exp {s₁ s₂ : ℝ} (hs : s₁ ≤ s₂) (E : Set X) :
     packingOuterMeasure s₂ E ≤ packingOuterMeasure s₁ E := by
@@ -191,6 +192,7 @@ theorem borel_le_caratheodory_packingOuterMeasure (s : ℝ) :
     borel X ≤ (packingOuterMeasure s : OuterMeasure X).caratheodory :=
   borel_le_caratheodory_of_areSeparated (packingOuterMeasure s)
     fun _ _ ↦ packingOuterMeasure_union_of_areSeparated s
+
 /-- Every measurable subset of a Borel pseudometric space is $\mathcal{P}^s$-measurable. -/
 theorem le_caratheodory_packingOuterMeasure [MeasurableSpace X] [BorelSpace X] (s : ℝ) :
     ‹MeasurableSpace X› ≤ (packingOuterMeasure s : OuterMeasure X).caratheodory :=
@@ -199,6 +201,7 @@ theorem le_caratheodory_packingOuterMeasure [MeasurableSpace X] [BorelSpace X] (
 /-- The $s$-dimensional Borel Tricot–Sullivan packing measure on a Borel pseudometric space $X$. -/
 noncomputable def packingMeasure [MeasurableSpace X] [BorelSpace X] (s : ℝ) : Measure X :=
   (packingOuterMeasure s).toMeasure (le_caratheodory_packingOuterMeasure s)
+
 /-- Definitional unfolding of `MeasureTheory.packingMeasure`. -/
 theorem packingMeasure_def [MeasurableSpace X] [BorelSpace X] (s : ℝ) :
     (packingMeasure s : Measure X) =
@@ -233,14 +236,17 @@ leaves `MeasureTheory.packingOuterMeasure` unchanged. -/
 theorem packingMeasure_apply [MeasurableSpace X] [BorelSpace X] (s : ℝ) (E : Set X) :
     packingMeasure s E = packingOuterMeasure s E := by
   rw [← Measure.coe_toOuterMeasure, packingMeasure_toOuterMeasure]
+
 /-- On a Borel pseudometric space, `packingMeasure s E` is bounded above by $P^s_0(E)$. -/
 theorem packingMeasure_le_packingPreMeasure [MeasurableSpace X] [BorelSpace X] (s : ℝ)
     (E : Set X) : packingMeasure s E ≤ packingPreMeasure s E :=
   (packingMeasure_apply s E).trans_le (packingOuterMeasure_le_packingPreMeasure s E)
+
 private lemma packingOuterMeasure_eq_zero_of_forall_dist_eq_zero {s : ℝ} (hs : 0 < s) {E : Set X}
     (h0 : ∀ u ∈ E, ∀ v ∈ E, dist u v = 0) : packingOuterMeasure s E = 0 :=
   le_antisymm ((packingOuterMeasure_le_packingPreMeasure s E).trans_eq
     (packingPreMeasure_eq_zero_of_forall_dist_eq_zero hs h0)) zero_le
+
 /-- At $s = 0$, every nonempty subset $E \subseteq X$ satisfies $1 \le \mathcal{P}^0(E)$. -/
 theorem one_le_packingOuterMeasure_zero_of_nonempty {E : Set X} (hE : E.Nonempty) :
     1 ≤ packingOuterMeasure 0 E := by
@@ -256,15 +262,18 @@ theorem one_le_packingOuterMeasure_zero_of_nonempty {E : Set X} (hE : E.Nonempty
   le_antisymm
     ((packingOuterMeasure_le_packingPreMeasure 0 {x}).trans_eq (packingPreMeasure_zero_singleton x))
     (one_le_packingOuterMeasure_zero_of_nonempty (singleton_nonempty x))
+
 /-- For $s > 0$ and $x \in X$, $\mathcal{P}^s(\{x\}) = 0$. -/
 theorem packingOuterMeasure_singleton {s : ℝ} (hs : 0 < s) (x : X) :
     packingOuterMeasure s ({x} : Set X) = 0 :=
   le_antisymm ((packingOuterMeasure_le_packingPreMeasure s {x}).trans_eq
     (packingPreMeasure_singleton hs x)) zero_le
+
 /-- On a Borel pseudometric space, singletons have Borel packing measure $0$ for $s > 0$. -/
 theorem packingMeasure_singleton [MeasurableSpace X] [BorelSpace X] {s : ℝ} (hs : 0 < s) (x : X) :
     packingMeasure s ({x} : Set X) = 0 := by
   rw [packingMeasure_apply, packingOuterMeasure_singleton hs x]
+
 /-- For $s > 0$ on a Borel pseudometric space, `packingMeasure s` has null singletons. -/
 theorem nullSingletonClass_packingMeasure [MeasurableSpace X] [BorelSpace X] {s : ℝ} (hs : 0 < s) :
     NullSingletonClass (packingMeasure s : Measure X) := ⟨packingMeasure_singleton hs⟩
@@ -307,35 +316,42 @@ noncomputable def packingDim (E : Set X) : ℝ≥0∞ :=
 theorem packingDim_def (E : Set X) :
     packingDim E =
       ⨅ (s : ℝ≥0) (_ : MeasureTheory.packingOuterMeasure (s : ℝ) E = 0), (s : ℝ≥0∞) := rfl
+
 /-- For $s \in \mathbb{R}_{\ge 0}$, $\mathcal{P}^s(E) = 0$ implies $\dim_{\mathrm{P}}(E) \le s$. -/
 theorem packingDim_le_of_packingOuterMeasure_eq_zero {s : ℝ≥0} {E : Set X}
     (h : MeasureTheory.packingOuterMeasure (s : ℝ) E = 0) : packingDim E ≤ s := iInf₂_le s h
+
 /-- For $\dim_{\mathrm{P}}(E) < t$, there exists $s \in [0, t)$ with $\mathcal{P}^s(E) = 0$. -/
 theorem exists_packingOuterMeasure_eq_zero_of_packingDim_lt {t : ℝ≥0∞} {E : Set X}
     (ht : packingDim E < t) :
     ∃ s : ℝ≥0, (s : ℝ≥0∞) < t ∧ MeasureTheory.packingOuterMeasure (s : ℝ) E = 0 := by
   simp only [packingDim_def, iInf_lt_iff, exists_prop] at ht
   rcases ht with ⟨s, hs0, hst⟩; exact ⟨s, hst, hs0⟩
+
 /-- For $s \in \mathbb{R}_{\ge 0}$ with $\dim_{\mathrm{P}}(E) < s$, $\mathcal{P}^s(E) = 0$. -/
 theorem packingOuterMeasure_of_packingDim_lt {s : ℝ≥0} {E : Set X} (h : packingDim E < s) :
     MeasureTheory.packingOuterMeasure (s : ℝ) E = 0 := by
   obtain ⟨s', hs's, hs'0⟩ := exists_packingOuterMeasure_eq_zero_of_packingDim_lt h
   exact le_antisymm ((MeasureTheory.packingOuterMeasure_anti_exp
     (by exact_mod_cast hs's.le) E).trans_eq hs'0) zero_le
+
 /-- If $\mathcal{P}^s(E) \ne 0$ for $s \in [0, \infty)$, then $s \le \dim_{\mathrm{P}}(E)$. -/
 theorem le_packingDim_of_packingOuterMeasure_ne_zero {s : ℝ≥0} {E : Set X}
     (h : MeasureTheory.packingOuterMeasure (s : ℝ) E ≠ 0) : (s : ℝ≥0∞) ≤ packingDim E :=
   le_of_not_gt (mt packingOuterMeasure_of_packingDim_lt h)
+
 /-- If $\mathcal{P}^s(E) < \infty$ for $s \in [0, \infty)$, then $\dim_{\mathrm{P}}(E) \le s$. -/
 theorem packingDim_le_of_packingOuterMeasure_ne_top {s : ℝ≥0} {E : Set X}
     (h : MeasureTheory.packingOuterMeasure (s : ℝ) E ≠ ⊤) : packingDim E ≤ s := by
   by_contra! hgt; obtain ⟨t, hst, ht_lt⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp hgt
   exact ht_lt.not_ge (packingDim_le_of_packingOuterMeasure_eq_zero
     ((MeasureTheory.packingOuterMeasure_zero_or_top (by exact_mod_cast hst) E).resolve_right h))
+
 /-- If $s < \dim_{\mathrm{P}}(E)$ for $s \in [0, \infty)$, then $\mathcal{P}^s(E) = \infty$. -/
 theorem packingOuterMeasure_of_lt_packingDim {s : ℝ≥0} {E : Set X}
     (h : (s : ℝ≥0∞) < packingDim E) : MeasureTheory.packingOuterMeasure (s : ℝ) E = ⊤ :=
   by_contra fun hne ↦ h.not_ge (packingDim_le_of_packingOuterMeasure_ne_top hne)
+
 /-- If $0 < \mathcal{P}^s(E) < \infty$ for $s \in [0, \infty)$, then $\dim_{\mathrm{P}}(E) = s$. -/
 theorem packingDim_of_packingOuterMeasure_ne_zero_ne_top {s : ℝ≥0} {E : Set X}
     (h0 : MeasureTheory.packingOuterMeasure (s : ℝ) E ≠ 0)
@@ -367,6 +383,7 @@ theorem _root_.Set.Countable.packingDim_eq_zero {C : Set X} (hC : C.Countable) :
 /-- Every finite subset $C \subseteq X$ has packing dimension $0$. -/
 theorem _root_.Set.Finite.packingDim_eq_zero {C : Set X} (hC : C.Finite) : packingDim C = 0 :=
   hC.countable.packingDim_eq_zero
+
 /-- Every subsingleton subset $C \subseteq X$ has packing dimension $0$. -/
 theorem _root_.Set.Subsingleton.packingDim_eq_zero {C : Set X} (hC : C.Subsingleton) :
     packingDim C = 0 := hC.countable.packingDim_eq_zero
@@ -411,6 +428,7 @@ private lemma nnreal_rpow_ne_zero_and_ne_top {L : ℝ≥0} (hL : L ≠ 0) {s : �
     (L : ℝ≥0∞) ^ s ≠ 0 ∧ (L : ℝ≥0∞) ^ s ≠ ⊤ :=
   ⟨(ENNReal.rpow_pos (ENNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hL)) ENNReal.coe_ne_top).ne',
     ENNReal.rpow_ne_top_of_nonneg hs ENNReal.coe_ne_top⟩
+
 private lemma sum_scale_rpow_eq {n : ℕ} (r : Fin n → ℝ) {L : ℝ≥0} (hL : 0 < (L : ℝ)) {s : ℝ}
     (hs : 0 ≤ s) :
     (∑ i : Fin n, ENNReal.ofReal (2 * r i) ^ s) =
@@ -419,6 +437,7 @@ private lemma sum_scale_rpow_eq {n : ℕ} (r : Fin n → ℝ) {L : ℝ≥0} (hL 
   have h2r : 2 * r i = (L : ℝ) * (2 * (r i / L)) := by field_simp
   rw [h2r, ENNReal.ofReal_mul L.coe_nonneg, ENNReal.ofReal_coe_nnreal,
     ENNReal.mul_rpow_of_nonneg _ _ hs]
+
 private lemma packingPreMeasure_image_le_of_zero_dist {f : X → Y} {E : Set X} {s : ℝ} (hs : 0 ≤ s)
     {c : ℝ≥0} (hc0 : c = 0) (hf0 : ∀ u ∈ f '' E, ∀ v ∈ f '' E, dist u v = 0) :
     MeasureTheory.packingPreMeasure s (f '' E) ≤
@@ -430,6 +449,7 @@ private lemma packingPreMeasure_image_le_of_zero_dist {f : X → Y} {E : Set X} 
     · rw [MeasureTheory.packingPreMeasure_zero_eq_one_of_forall_dist_eq_zero (hE.image f) hf0]
       exact MeasureTheory.one_le_packingPreMeasure_zero_of_nonempty hE
   · rw [MeasureTheory.packingPreMeasure_eq_zero_of_forall_dist_eq_zero hs_pos hf0]; exact zero_le
+
 private lemma packingOuterMeasure_image_le_of_zero_dist {f : X → Y} {E : Set X} {s : ℝ}
     (hs : 0 ≤ s) {c : ℝ≥0} (hc0 : c = 0) (hf0 : ∀ u ∈ f '' E, ∀ v ∈ f '' E, dist u v = 0) :
     MeasureTheory.packingOuterMeasure s (f '' E) ≤
@@ -443,6 +463,7 @@ private lemma packingOuterMeasure_image_le_of_zero_dist {f : X → Y} {E : Set X
           (hE.image f) hf0)).trans
         (MeasureTheory.one_le_packingOuterMeasure_zero_of_nonempty hE)
   · rw [MeasureTheory.packingOuterMeasure_eq_zero_of_forall_dist_eq_zero hs_pos hf0]; exact zero_le
+
 private lemma packingPreMeasure_le_mul_of_scale {X₁ X₂ : Type*}
     [PseudoMetricSpace X₁] [PseudoMetricSpace X₂] {A : Set X₁} {B : Set X₂}
     {L : ℝ≥0} (hL0 : L ≠ 0) {α : ℝ} (hα : 0 < α) {s : ℝ} (hs : 0 ≤ s)
@@ -461,6 +482,7 @@ private lemma packingPreMeasure_le_mul_of_scale {X₁ X₂ : Type*}
   obtain ⟨y, hp'⟩ := hpack hδ hp
   rw [sum_scale_rpow_eq r hL_pos hs]
   exact mul_right_mono (MeasureTheory.le_packingPreMeasureAux_of_isClosedBallPacking hp')
+
 private lemma packingOuterMeasure_image_le_of_preMeasure_le {f : X → Y} {E : Set X} {s : ℝ}
     {c : ℝ≥0∞} (hc0 : c ≠ 0) (hctop : c ≠ ⊤)
     (hpre : ∀ S ⊆ E, MeasureTheory.packingPreMeasure s (f '' S) ≤
@@ -519,6 +541,7 @@ theorem packingOuterMeasure_image_le {K : ℝ≥0} {f : X → Y} (hf : Lipschitz
   · obtain ⟨hc0, hctop⟩ := nnreal_rpow_ne_zero_and_ne_top hK0 hs
     exact packingOuterMeasure_image_le_of_preMeasure_le hc0 hctop
       fun S _ ↦ hf.packingPreMeasure_image_le hs S
+
 /-- Global $K$-Lipschitz bound for `packingMeasure` ($s \ge 0$) on Borel pseudometric spaces. -/
 theorem packingMeasure_image_le [MeasurableSpace X] [BorelSpace X] [MeasurableSpace Y]
     [BorelSpace Y] {K : ℝ≥0} {f : X → Y} (hf : LipschitzWith K f) {s : ℝ} (hs : 0 ≤ s)
@@ -575,6 +598,7 @@ theorem packingOuterMeasure_image_le {K : ℝ≥0} {f : X → Y} {E : Set X}
   · obtain ⟨hc0, hctop⟩ := nnreal_rpow_ne_zero_and_ne_top (mul_ne_zero two_ne_zero hK0) hs
     exact packingOuterMeasure_image_le_of_preMeasure_le hc0 hctop fun S hSE ↦ by
       rw [← hcoe]; exact (hf.mono hSE).packingPreMeasure_image_le hs
+
 /-- Subset $K$-Lipschitz bound for `packingMeasure` ($s \ge 0$) on Borel pseudometric spaces. -/
 theorem packingMeasure_image_le [MeasurableSpace X] [BorelSpace X] [MeasurableSpace Y]
     [BorelSpace Y] {K : ℝ≥0} {f : X → Y} {E : Set X} (hf : LipschitzOnWith K f E) {s : ℝ}
@@ -660,6 +684,7 @@ theorem BiLipschitzOnWith.packingDim_image {K₁ K₂ : ℝ≥0} {f : X → Y} {
 theorem BiLipschitzWith.packingDim_image {K₁ K₂ : ℝ≥0} {f : X → Y} (hf : BiLipschitzWith K₁ K₂ f)
     (E : Set X) : Metric.packingDim (f '' E) = Metric.packingDim E :=
   hf.biLipschitzOnWith.packingDim_image
+
 /-- Isometries preserve packing dimension: $\dim_{\mathrm{P}}(f(E)) = \dim_{\mathrm{P}}(E)$. -/
 theorem Isometry.packingDim_image {f : X → Y} (hf : Isometry f) (E : Set X) :
     Metric.packingDim (f '' E) = Metric.packingDim E := hf.biLipschitzOnWith.packingDim_image

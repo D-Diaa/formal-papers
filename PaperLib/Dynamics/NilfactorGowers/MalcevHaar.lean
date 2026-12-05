@@ -29,6 +29,7 @@ def bchDegBound (d : ℕ) : ℕ → ℕ
   | m + 1 => d * bchDegBound d m + 1
 
 @[simp] theorem bchDegBound_zero (d : ℕ) : bchDegBound d 0 = 0 := rfl
+
 @[simp] theorem bchDegBound_succ (d m : ℕ) :
     bchDegBound d (m + 1) = d * bchDegBound d m + 1 := rfl
 

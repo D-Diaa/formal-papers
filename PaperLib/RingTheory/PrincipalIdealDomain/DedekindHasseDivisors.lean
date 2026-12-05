@@ -1020,12 +1020,15 @@ private noncomputable def liftBlockGL {m : ℕ} (P : GL (Fin m) R) : GL (Fin (m 
 
 private lemma liftBlockGL_00 {m : ℕ} (P : GL (Fin m) R) : (liftBlockGL P).val 0 0 = 1 := by
   simp [liftBlockGL, reindexBlockGL, _root_.Matrix.reindex_apply, finOneSumEquiv]
+
 private lemma liftBlockGL_0s {m : ℕ} (P : GL (Fin m) R) (j : Fin m) :
     (liftBlockGL P).val 0 j.succ = 0 := by
   simp [liftBlockGL, reindexBlockGL, _root_.Matrix.reindex_apply, finOneSumEquiv]
+
 private lemma liftBlockGL_s0 {m : ℕ} (P : GL (Fin m) R) (i : Fin m) :
     (liftBlockGL P).val i.succ 0 = 0 := by
   simp [liftBlockGL, reindexBlockGL, _root_.Matrix.reindex_apply, finOneSumEquiv]
+
 private lemma liftBlockGL_ss {m : ℕ} (P : GL (Fin m) R) (i j : Fin m) :
     (liftBlockGL P).val i.succ j.succ = P.val i j := by
   simp [liftBlockGL, reindexBlockGL, _root_.Matrix.reindex_apply, finOneSumEquiv]

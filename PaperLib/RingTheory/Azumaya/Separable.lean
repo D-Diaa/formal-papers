@@ -48,22 +48,27 @@ variable (R A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
 /-- The `R`-linear enveloping multiplication map `A ⊗[R] Aᵐᵒᵖ →ₗ[R] A` (`a ⊗ₜ b ↦ a * b.unop`). -/
 noncomputable def mulOpLinear : A ⊗[R] Aᵐᵒᵖ →ₗ[R] A :=
   _root_.TensorProduct.lift ((LinearMap.mul R A).compl₂ (opLinearEquiv R).symm.toLinearMap)
+
 /-- Definitional unfolding of `Algebra.mulOpLinear R A` as a tensor product lift. -/
 theorem mulOpLinear_def : mulOpLinear R A =
     _root_.TensorProduct.lift ((LinearMap.mul R A).compl₂ (opLinearEquiv R).symm.toLinearMap) :=
   (rfl)
+
 /-- Evaluation of `Algebra.mulOpLinear R A` on a pure tensor `a ⊗ₜ b` gives `a * b.unop`. -/
 @[simp, grind =] theorem mulOpLinear_tmul (a : A) (b : Aᵐᵒᵖ) :
     mulOpLinear R A (a ⊗ₜ[R] b) = a * b.unop := (rfl)
+
 /-- `Algebra.mulOpLinear R A` maps `1` to `1`. -/
 @[simp, grind =] theorem mulOpLinear_one : mulOpLinear R A 1 = 1 := by
   rw [Algebra.TensorProduct.one_def, mulOpLinear_tmul, unop_one, mul_one]
+
 /-- `mulOpLinear R A z` agrees with evaluating `AlgHom.mulLeftRight R A z` at `1`. -/
 theorem mulOpLinear_eq_mulLeftRight_one (z : A ⊗[R] Aᵐᵒᵖ) :
     mulOpLinear R A z = AlgHom.mulLeftRight R A z 1 := by
   induction z using TensorProduct.inductionOn with
   | tmul a b => simp
   | add x y hx hy => simp [hx, hy]
+
 /-- `TauCeti.envelopingMul R A` transports `mulOpLinear R A` along `TauCeti.Bimodule.of`. -/
 @[grind =] theorem symm_envelopingMul_eq_mulOpLinear (z : A ⊗[R] Aᵐᵒᵖ) :
     (TauCeti.Bimodule.of (AlgHom.id R A)).symm (TauCeti.envelopingMul R A z) =
@@ -71,6 +76,7 @@ theorem mulOpLinear_eq_mulLeftRight_one (z : A ⊗[R] Aᵐᵒᵖ) :
   induction z using TensorProduct.inductionOn with
   | tmul a b => rw [← op_unop b, TauCeti.symm_envelopingMul_tmul, mulOpLinear_tmul, unop_op]
   | add x y hx hy => simp [hx, hy]
+
 /-- `TauCeti.envelopingMul R A z = TauCeti.Bimodule.of (AlgHom.id R A) (mulOpLinear R A z)`. -/
 theorem envelopingMul_eq_of_mulOpLinear (z : A ⊗[R] Aᵐᵒᵖ) :
     TauCeti.envelopingMul R A z = TauCeti.Bimodule.of (AlgHom.id R A) (mulOpLinear R A z) :=
@@ -81,6 +87,7 @@ variable {R A}
 private theorem mulLeftRight_tmul_one_mul (a : A) (z : A ⊗[R] Aᵐᵒᵖ) (x : A) :
     AlgHom.mulLeftRight R A ((a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * z) x = a * AlgHom.mulLeftRight R A z x := by
   rw [map_mul, mul_apply_eq_comp, AlgHom.mulLeftRight_apply, unop_one, mul_one]
+
 private theorem mulLeftRight_one_tmul_op_mul (a : A) (z : A ⊗[R] Aᵐᵒᵖ) (x : A) :
     AlgHom.mulLeftRight R A (((1 : A) ⊗ₜ[R] op a) * z) x = AlgHom.mulLeftRight R A z x * a := by
   rw [map_mul, mul_apply_eq_comp, AlgHom.mulLeftRight_apply, unop_op, one_mul]
@@ -89,6 +96,7 @@ end
 theorem mulOpLinear_tmul_one_mul (a : A) (z : A ⊗[R] Aᵐᵒᵖ) :
     mulOpLinear R A ((a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * z) = a * mulOpLinear R A z := by
   simp only [mulOpLinear_eq_mulLeftRight_one, mulLeftRight_tmul_one_mul]
+
 /-- Left outer multiplication by `1 ⊗ₜ op a` inside `mulOpLinear R A` pulls `a` out on the right. -/
 theorem mulOpLinear_one_tmul_op_mul (a : A) (z : A ⊗[R] Aᵐᵒᵖ) :
     mulOpLinear R A (((1 : A) ⊗ₜ[R] op a) * z) = mulOpLinear R A z * a := by
@@ -98,12 +106,14 @@ variable {A}
 `mulOpLinear R A e = 1` and `(a ⊗ₜ 1) * e = (1 ⊗ₜ op a) * e` for every `a : A`. -/
 def IsEnvelopingSeparabilityIdempotent (e : A ⊗[R] Aᵐᵒᵖ) : Prop :=
   mulOpLinear R A e = 1 ∧ ∀ a : A, (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * e = ((1 : A) ⊗ₜ[R] op a) * e
+
 /-- Characterization of `Algebra.IsEnvelopingSeparabilityIdempotent R e` by its defining
 multiplication and intertwining equations. -/
 @[simp, grind =] theorem isEnvelopingSeparabilityIdempotent_iff (e : A ⊗[R] Aᵐᵒᵖ) :
     IsEnvelopingSeparabilityIdempotent R e ↔
       mulOpLinear R A e = 1 ∧ ∀ a : A, (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * e = ((1 : A) ⊗ₜ[R] op a) * e :=
   Iff.rfl
+
 variable (A) in
 /-- An associative `R`-algebra `A` is *separable* over `R` if `A ⊗[R] Aᵐᵒᵖ` admits an enveloping
 separability idempotent. -/
@@ -111,6 +121,7 @@ class IsAssociativeSeparable : Prop where
   /-- Existence of an enveloping separability idempotent in `A ⊗[R] Aᵐᵒᵖ`. -/
   exists_isEnvelopingSeparabilityIdempotent :
     ∃ e : A ⊗[R] Aᵐᵒᵖ, IsEnvelopingSeparabilityIdempotent R e
+
 variable (A) in
 /-- An `R`-algebra `A` is associative separable iff `A ⊗[R] Aᵐᵒᵖ` contains an enveloping
 separability idempotent. -/
@@ -130,39 +141,47 @@ theorem IsEnvelopingSeparabilityIdempotent.mul_eq_mulOpLinear_tmul_one_mul {e : 
           rw [← he.2 b.unop, ← mul_assoc, Algebra.TensorProduct.tmul_mul_tmul, mul_one,
             mulOpLinear_tmul]
   | add x y hx hy => rw [add_mul, hx, hy, map_add, TensorProduct.add_tmul, add_mul]
+
 /-- Right absorption: `z * e = (1 ⊗ₜ op (mulOpLinear R A z)) * e` for every `z : A ⊗[R] Aᵐᵒᵖ`. -/
 theorem IsEnvelopingSeparabilityIdempotent.mul_eq_one_tmul_op_mulOpLinear_mul {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsEnvelopingSeparabilityIdempotent R e) (z : A ⊗[R] Aᵐᵒᵖ) :
     z * e = ((1 : A) ⊗ₜ[R] op (mulOpLinear R A z)) * e := by
   rw [he.mul_eq_mulOpLinear_tmul_one_mul, he.2]
+
 /-- Every enveloping separability idempotent is an idempotent element of `A ⊗[R] Aᵐᵒᵖ`. -/
 theorem IsEnvelopingSeparabilityIdempotent.isIdempotentElem {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsEnvelopingSeparabilityIdempotent R e) : IsIdempotentElem e := by
   simpa [IsIdempotentElem, he.1, ← Algebra.TensorProduct.one_def] using
     he.mul_eq_mulOpLinear_tmul_one_mul e
+
 /-- Scalar-action intertwining of an enveloping separability idempotent along `AlgHom.id R A`. -/
 theorem IsEnvelopingSeparabilityIdempotent.smul_intertwine {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsEnvelopingSeparabilityIdempotent R e) (b : A) :
     (b ⊗ₜ[R] (1 : Aᵐᵒᵖ)) • e = ((1 : A) ⊗ₜ[R] op (AlgHom.id R A b)) • e := he.2 b
+
 /-- `(A ⊗[R] Aᵐᵒᵖ)`-linear section `x ↦ (1 ⊗ₜ op x) * e` of `TauCeti.envelopingMul R A`. -/
 noncomputable def IsEnvelopingSeparabilityIdempotent.envelopingMulSection {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsEnvelopingSeparabilityIdempotent R e) :
     TauCeti.Bimodule (AlgHom.id R A) →ₗ[A ⊗[R] Aᵐᵒᵖ] A ⊗[R] Aᵐᵒᵖ :=
   TauCeti.Bimodule.lift (AlgHom.id R A) e he.smul_intertwine
+
 /-- Definitional characterization of `IsEnvelopingSeparabilityIdempotent.envelopingMulSection`. -/
 theorem IsEnvelopingSeparabilityIdempotent.envelopingMulSection_def {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsEnvelopingSeparabilityIdempotent R e) :
     he.envelopingMulSection = TauCeti.Bimodule.lift (AlgHom.id R A) e he.smul_intertwine := (rfl)
+
 /-- Evaluation of `he.envelopingMulSection` on `TauCeti.Bimodule.of (AlgHom.id R A) a`. -/
 @[simp, grind =] theorem IsEnvelopingSeparabilityIdempotent.envelopingMulSection_of
     {e : A ⊗[R] Aᵐᵒᵖ} (he : IsEnvelopingSeparabilityIdempotent R e) (a : A) :
     he.envelopingMulSection (TauCeti.Bimodule.of (AlgHom.id R A) a) = ((1 : A) ⊗ₜ[R] op a) * e := by
   rw [envelopingMulSection_def, TauCeti.Bimodule.lift_of, smul_eq_mul]
+
 /-- `he.envelopingMulSection` sends `1` in the diagonal bimodule to the idempotent `e`. -/
 @[grind =] theorem IsEnvelopingSeparabilityIdempotent.envelopingMulSection_of_one
     {e : A ⊗[R] Aᵐᵒᵖ} (he : IsEnvelopingSeparabilityIdempotent R e) :
     he.envelopingMulSection (TauCeti.Bimodule.of (AlgHom.id R A) 1) = e := by
   rw [envelopingMulSection_def, TauCeti.Bimodule.lift_of_one]
+
 /-- `he.envelopingMulSection` is a right inverse to `TauCeti.envelopingMul R A`. -/
 @[simp] theorem IsEnvelopingSeparabilityIdempotent.envelopingMul_comp_envelopingMulSection
     {e : A ⊗[R] Aᵐᵒᵖ} (he : IsEnvelopingSeparabilityIdempotent R e) :
@@ -170,6 +189,7 @@ theorem IsEnvelopingSeparabilityIdempotent.envelopingMulSection_def {e : A ⊗[R
   TauCeti.Bimodule.eq_of_apply_one_eq <| by
     rw [LinearMap.comp_apply, he.envelopingMulSection_of_one, LinearMap.id_apply,
       envelopingMul_eq_of_mulOpLinear, he.1]
+
 /-- Evaluating any `(A ⊗[R] Aᵐᵒᵖ)`-linear section of `TauCeti.envelopingMul R A` at `1` produces
 an enveloping separability idempotent. -/
 theorem isEnvelopingSeparabilityIdempotent_of_envelopingMul_section
@@ -185,43 +205,52 @@ variable (R A) [IsAssociativeSeparable R A]
 /-- Chosen enveloping separability idempotent of an associative separable `R`-algebra `A`. -/
 noncomputable def envelopingSeparabilityIdempotent : A ⊗[R] Aᵐᵒᵖ :=
   (IsAssociativeSeparable.exists_isEnvelopingSeparabilityIdempotent (R := R) (A := A)).choose
+
 /-- `envelopingSeparabilityIdempotent R A` satisfies `IsEnvelopingSeparabilityIdempotent`. -/
 theorem isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent :
     IsEnvelopingSeparabilityIdempotent R (envelopingSeparabilityIdempotent R A) :=
   (IsAssociativeSeparable.exists_isEnvelopingSeparabilityIdempotent (R := R) (A := A)).choose_spec
+
 /-- Applying `mulOpLinear R A` to `envelopingSeparabilityIdempotent R A` yields `1`. -/
 @[simp, grind =] theorem mulOpLinear_envelopingSeparabilityIdempotent :
     mulOpLinear R A (envelopingSeparabilityIdempotent R A) = 1 :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent R A).1
+
 /-- Applying `TauCeti.envelopingMul R A` to `envelopingSeparabilityIdempotent R A` yields the
 diagonal image of `1`. -/
 @[simp, grind =] theorem envelopingMul_envelopingSeparabilityIdempotent :
     TauCeti.envelopingMul R A (envelopingSeparabilityIdempotent R A) =
       TauCeti.Bimodule.of (AlgHom.id R A) 1 := by
   rw [envelopingMul_eq_of_mulOpLinear, mulOpLinear_envelopingSeparabilityIdempotent]
+
 /-- Bimodule intertwining of `Algebra.envelopingSeparabilityIdempotent R A`. -/
 theorem tmul_one_mul_envelopingSeparabilityIdempotent (a : A) :
     (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * envelopingSeparabilityIdempotent R A =
       ((1 : A) ⊗ₜ[R] op a) * envelopingSeparabilityIdempotent R A :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent R A).2 a
+
 /-- `Algebra.envelopingSeparabilityIdempotent R A` is idempotent in `A ⊗[R] Aᵐᵒᵖ`. -/
 theorem isIdempotentElem_envelopingSeparabilityIdempotent :
     IsIdempotentElem (envelopingSeparabilityIdempotent R A) :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent R A).isIdempotentElem
+
 /-- Chosen `(A ⊗[R] Aᵐᵒᵖ)`-linear section of `TauCeti.envelopingMul R A`. -/
 noncomputable def envelopingMulSection :
     TauCeti.Bimodule (AlgHom.id R A) →ₗ[A ⊗[R] Aᵐᵒᵖ] A ⊗[R] Aᵐᵒᵖ :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent R A).envelopingMulSection
+
 /-- Definitional unfolding of `Algebra.envelopingMulSection R A`. -/
 theorem envelopingMulSection_def : envelopingMulSection R A =
     (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent
       R A).envelopingMulSection := (rfl)
+
 /-- Evaluation of `Algebra.envelopingMulSection R A` on `TauCeti.Bimodule.of (AlgHom.id R A) a`. -/
 @[simp, grind =] theorem envelopingMulSection_of (a : A) :
     envelopingMulSection R A (TauCeti.Bimodule.of (AlgHom.id R A) a) =
       ((1 : A) ⊗ₜ[R] op a) * envelopingSeparabilityIdempotent R A :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent R A).envelopingMulSection_of
     a
+
 /-- `Algebra.envelopingMulSection R A` maps `1` in the diagonal bimodule to
 `envelopingSeparabilityIdempotent R A`. -/
 @[grind =] theorem envelopingMulSection_of_one :
@@ -229,11 +258,13 @@ theorem envelopingMulSection_def : envelopingMulSection R A =
       envelopingSeparabilityIdempotent R A :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent
     R A).envelopingMulSection_of_one
+
 /-- `Algebra.envelopingMulSection R A` is a right inverse to `TauCeti.envelopingMul R A`. -/
 @[simp] theorem envelopingMul_comp_envelopingMulSection :
     (TauCeti.envelopingMul R A).comp (envelopingMulSection R A) = LinearMap.id :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent
     R A).envelopingMul_comp_envelopingMulSection
+
 /-- `TauCeti.Bimodule (AlgHom.id R A)` is projective over `A ⊗[R] Aᵐᵒᵖ` when `A` is separable. -/
 instance instProjectiveBimodule :
     Module.Projective (A ⊗[R] Aᵐᵒᵖ) (TauCeti.Bimodule (AlgHom.id R A)) :=
@@ -249,6 +280,7 @@ theorem IsEnvelopingSeparabilityIdempotent.one_sub_mem_relativeOneForms {e : A �
     (he : IsEnvelopingSeparabilityIdempotent R e) : 1 - e ∈ TauCeti.RelativeOneForms R A := by
   rw [TauCeti.mem_relativeOneForms_iff, map_sub, TauCeti.envelopingMul_one,
     envelopingMul_eq_of_mulOpLinear, he.1, sub_self]
+
 /-- Left `(A ⊗[R] Aᵐᵒᵖ)`-linear retraction `z ↦ z * (1 - e)` onto `RelativeOneForms R A`. -/
 noncomputable def IsEnvelopingSeparabilityIdempotent.relativeOneFormsRetraction {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsEnvelopingSeparabilityIdempotent R e) :
@@ -257,10 +289,12 @@ noncomputable def IsEnvelopingSeparabilityIdempotent.relativeOneFormsRetraction 
     ⟨z * (1 - e), (TauCeti.RelativeOneForms R A).smul_mem z he.one_sub_mem_relativeOneForms⟩
   map_add' x y := Subtype.ext (add_mul x y (1 - e))
   map_smul' z x := Subtype.ext (mul_assoc z x (1 - e))
+
 /-- Underlying enveloping-algebra value of `he.relativeOneFormsRetraction z` is `z * (1 - e)`. -/
 @[simp, grind =] theorem IsEnvelopingSeparabilityIdempotent.coe_relativeOneFormsRetraction_apply
     {e : A ⊗[R] Aᵐᵒᵖ} (he : IsEnvelopingSeparabilityIdempotent R e) (z : A ⊗[R] Aᵐᵒᵖ) :
     (he.relativeOneFormsRetraction z : A ⊗[R] Aᵐᵒᵖ) = z * (1 - e) := (rfl)
+
 /-- `he.relativeOneFormsRetraction` is a left inverse to the inclusion of
 `TauCeti.RelativeOneForms R A`. -/
 @[simp] theorem IsEnvelopingSeparabilityIdempotent.relativeOneFormsRetraction_comp_subtype
@@ -273,15 +307,18 @@ noncomputable def IsEnvelopingSeparabilityIdempotent.relativeOneFormsRetraction 
   rw [LinearMap.comp_apply, Submodule.coe_subtype, he.coe_relativeOneFormsRetraction_apply,
     mul_sub, mul_one, he.mul_eq_mulOpLinear_tmul_one_mul ω.1, hω, TensorProduct.zero_tmul,
     zero_mul, sub_zero, LinearMap.id_apply]
+
 /-- Universal inner generator `e - 1 ∈ Ω¹_{A/R}` associated to an enveloping separability
 idempotent `e`. -/
 noncomputable def IsEnvelopingSeparabilityIdempotent.universalInnerForm {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsEnvelopingSeparabilityIdempotent R e) : TauCeti.RelativeOneForms R A :=
   ⟨e - 1, neg_sub (1 : A ⊗[R] Aᵐᵒᵖ) e ▸ neg_mem he.one_sub_mem_relativeOneForms⟩
+
 /-- The underlying enveloping-algebra element of `he.universalInnerForm` is `e - 1`. -/
 @[simp, grind =] theorem IsEnvelopingSeparabilityIdempotent.coe_universalInnerForm {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsEnvelopingSeparabilityIdempotent R e) :
     (he.universalInnerForm : A ⊗[R] Aᵐᵒᵖ) = e - 1 := (rfl)
+
 /-- The inner derivation of `e - 1 ∈ Ω¹_{A/R}` equals the universal derivation `d_{A/R}`. -/
 theorem IsEnvelopingSeparabilityIdempotent.smul_sub_op_smul_universalInnerForm {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsEnvelopingSeparabilityIdempotent R e) (a : A) :
@@ -292,6 +329,7 @@ theorem IsEnvelopingSeparabilityIdempotent.smul_sub_op_smul_universalInnerForm {
       TauCeti.RelativeOneForms.coe_smul_right, he.coe_universalInnerForm,
       TauCeti.RelativeOneForms.coe_derivation_apply, mul_sub, mul_sub, mul_one, mul_one, he.2 a]
     abel
+
 /-- **Universe-polymorphic innerness of bimodule derivations**: over an associative separable
 `R`-algebra `A`, every `D : BimoduleDerivation R A M` into an `R`-central `A`-bimodule `M : Type w`
 is inner (`D a = a • m - op a • m`). -/
@@ -316,6 +354,7 @@ theorem IsAssociativeSeparable.exists_inner_bimoduleDerivation [IsAssociativeSep
     TauCeti.BimoduleEnveloping.symm_smul_tmul, TauCeti.BimoduleEnveloping.symm_smul_tmul,
     one_smul, one_smul] at hf
   exact hf
+
 /-- **Degree-one Hochschild cohomology vanishing**: on an associative separable `R`-algebra `A`,
 `f : A →ₗ[R] M` into an `R`-central `A`-bimodule `M` is a Hochschild `1`-cocycle iff it is inner. -/
 theorem IsAssociativeSeparable.hochschildBimoduleCoboundary_ofSubsingleton_eq_zero_iff
@@ -333,6 +372,7 @@ theorem IsAssociativeSeparable.hochschildBimoduleCoboundary_ofSubsingleton_eq_ze
   · rw [TauCeti.hochschildBimoduleCoboundary_ofSubsingleton_eq_zero_iff]; intro x y
     rw [hm (x * y), hm x, hm y, smul_sub, smul_sub, mul_smul, op_mul, mul_smul,
       smul_comm x (op y) m]; abel
+
 /-- Cochain-level degree-one Hochschild exactness: `δ¹ φ = 0` iff `φ = δ⁰(m)`. -/
 theorem IsAssociativeSeparable.hochschildBimoduleCoboundary_one_eq_zero_iff
     [IsAssociativeSeparable R A] {M : Type w} [AddCommGroup M] [Module R M] [Module A M]
@@ -349,6 +389,7 @@ theorem IsAssociativeSeparable.hochschildBimoduleCoboundary_one_eq_zero_iff
     rw [TauCeti.hochschildBimoduleCoboundary_constOfIsEmpty, ← hm (v 0), hv]; simp [e]
   · have hv := DFunLike.congr_fun hm (fun _ ↦ a)
     rw [TauCeti.hochschildBimoduleCoboundary_constOfIsEmpty] at hv; simpa [e] using hv.symm
+
 variable (R A) in
 /-- **Five-way characterization of associative separable algebras**: separability of `A` over `R`,
 `(A ⊗[R] Aᵐᵒᵖ)`-linear splitting of `TauCeti.envelopingMul R A`, `(A ⊗[R] Aᵐᵒᵖ)`-projectivity of
@@ -426,6 +467,7 @@ theorem IsEnvelopingSeparabilityIdempotent.mulLeftRight_mem_center {e : A ⊗[R]
     AlgHom.mulLeftRight R A e x ∈ Subalgebra.center R A :=
   Subalgebra.mem_center_iff.mpr fun a ↦ by
     rw [← mulLeftRight_tmul_one_mul, he.2 a, mulLeftRight_one_tmul_op_mul]
+
 /-- `AlgHom.mulLeftRight R A w` commutes with left multiplication by central elements of `A`. -/
 theorem mulLeftRight_center_mul (w : A ⊗[R] Aᵐᵒᵖ) {z : A} (hz : z ∈ Subalgebra.center R A)
     (x : A) : AlgHom.mulLeftRight R A w (z * x) = z * AlgHom.mulLeftRight R A w x := by
@@ -434,11 +476,13 @@ theorem mulLeftRight_center_mul (w : A ⊗[R] Aᵐᵒᵖ) {z : A} (hz : z ∈ Su
     simp only [AlgHom.mulLeftRight_apply]
     rw [← mul_assoc u z x, Subalgebra.mem_center_iff.mp hz u, mul_assoc z u x, mul_assoc z (u * x)]
   | add w₁ w₂ hw₁ hw₂ => simp [mul_add, hw₁, hw₂]
+
 /-- Every central element `z ∈ Subalgebra.center R A` is fixed by `AlgHom.mulLeftRight R A e`. -/
 theorem IsEnvelopingSeparabilityIdempotent.mulLeftRight_eq_self_of_mem_center {e : A ⊗[R] Aᵐᵒᵖ}
     (he : IsEnvelopingSeparabilityIdempotent R e) {z : A} (hz : z ∈ Subalgebra.center R A) :
     AlgHom.mulLeftRight R A e z = z := by
   simpa [← mulOpLinear_eq_mulLeftRight_one, he.1] using mulLeftRight_center_mul e hz 1
+
 /-- **Center direct-summand retraction**: an enveloping separability idempotent `e` induces an
 explicit `Subalgebra.center R A`-linear retraction onto `Subalgebra.center R A` of
 `Algebra.linearMap (Subalgebra.center R A) A`, exhibiting `Z(A)` as a `Z(A)`-linear direct summand
@@ -449,20 +493,24 @@ noncomputable def IsEnvelopingSeparabilityIdempotent.centerRetraction {e : A ⊗
   toFun x := ⟨AlgHom.mulLeftRight R A e x, he.mulLeftRight_mem_center x⟩
   map_add' x y := Subtype.ext (map_add (AlgHom.mulLeftRight R A e) x y)
   map_smul' z x := Subtype.ext (mulLeftRight_center_mul e z.2 x)
+
 /-- Underlying element of `he.centerRetraction x` in `A` is `AlgHom.mulLeftRight R A e x`. -/
 @[simp, grind =] theorem IsEnvelopingSeparabilityIdempotent.coe_centerRetraction_apply
     {e : A ⊗[R] Aᵐᵒᵖ} (he : IsEnvelopingSeparabilityIdempotent R e) (x : A) :
     (he.centerRetraction x : A) = AlgHom.mulLeftRight R A e x := (rfl)
+
 /-- `he.centerRetraction` fixes every central element of `A`. -/
 @[simp, grind =] theorem IsEnvelopingSeparabilityIdempotent.centerRetraction_coe
     {e : A ⊗[R] Aᵐᵒᵖ} (he : IsEnvelopingSeparabilityIdempotent R e) (z : Subalgebra.center R A) :
     he.centerRetraction (z : A) = z :=
   Subtype.ext (he.mulLeftRight_eq_self_of_mem_center z.2)
+
 /-- `he.centerRetraction` splits `Algebra.linearMap (Subalgebra.center R A) A`. -/
 @[simp] theorem IsEnvelopingSeparabilityIdempotent.centerRetraction_comp_linearMap
     {e : A ⊗[R] Aᵐᵒᵖ} (he : IsEnvelopingSeparabilityIdempotent R e) :
     he.centerRetraction.comp (Algebra.linearMap (Subalgebra.center R A) A) = LinearMap.id :=
   LinearMap.ext he.centerRetraction_coe
+
 /-- Restricted to `R`-scalars, `he.centerRetraction` splits the center inclusion
 `(Subalgebra.center R A).val.toLinearMap`. -/
 @[simp] theorem IsEnvelopingSeparabilityIdempotent.centerRetraction_comp_val {e : A ⊗[R] Aᵐᵒᵖ}
@@ -470,22 +518,26 @@ noncomputable def IsEnvelopingSeparabilityIdempotent.centerRetraction {e : A ⊗
     (he.centerRetraction.restrictScalars R).comp (Subalgebra.center R A).val.toLinearMap =
       LinearMap.id :=
   LinearMap.ext he.centerRetraction_coe
+
 variable (R A) in
 /-- Chosen `Subalgebra.center R A`-linear retraction onto `Subalgebra.center R A` on an associative
 separable `R`-algebra `A`. -/
 noncomputable def centerRetraction [IsAssociativeSeparable R A] :
     A →ₗ[Subalgebra.center R A] Subalgebra.center R A :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent R A).centerRetraction
+
 /-- Underlying element of `Algebra.centerRetraction R A x` in `A` is
 `AlgHom.mulLeftRight R A (envelopingSeparabilityIdempotent R A) x`. -/
 @[simp, grind =] theorem coe_centerRetraction_apply [IsAssociativeSeparable R A] (x : A) :
     (centerRetraction R A x : A) =
       AlgHom.mulLeftRight R A (envelopingSeparabilityIdempotent R A) x := (rfl)
+
 /-- `Algebra.centerRetraction R A` splits `Algebra.linearMap (Subalgebra.center R A) A`. -/
 @[simp] theorem centerRetraction_comp_linearMap [IsAssociativeSeparable R A] :
     (centerRetraction R A).comp (Algebra.linearMap (Subalgebra.center R A) A) = LinearMap.id :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent
     R A).centerRetraction_comp_linearMap
+
 /-- Restricted to `R`-scalars, `Algebra.centerRetraction R A` splits the center inclusion
 `(Subalgebra.center R A).val.toLinearMap`. -/
 @[simp] theorem centerRetraction_comp_val [IsAssociativeSeparable R A] :
@@ -504,6 +556,7 @@ noncomputable def tensorSMul : A ⊗[R] M →ₗ[A] M :=
           map_smul' := fun r m ↦ by rw [RingHom.id_apply, smul_comm] }
       map_add' := fun a b ↦ by ext m; exact add_smul a b m
       map_smul' := fun a b ↦ by ext m; exact mul_smul a b m }
+
 /-- Definitional unfolding of `Algebra.tensorSMul R A M` as a tensor product lift. -/
 theorem tensorSMul_def : tensorSMul R A M =
     _root_.TensorProduct.AlgebraTensorModule.lift
@@ -512,6 +565,7 @@ theorem tensorSMul_def : tensorSMul R A M =
             map_smul' := fun r m ↦ by rw [RingHom.id_apply, smul_comm] }
         map_add' := fun a b ↦ by ext m; exact add_smul a b m
         map_smul' := fun a b ↦ by ext m; exact mul_smul a b m } := (rfl)
+
 /-- Evaluation of `Algebra.tensorSMul R A M` on a pure tensor `a ⊗ₜ m` gives `a • m`. -/
 @[simp, grind =] theorem tensorSMul_tmul (a : A) (m : M) :
     tensorSMul R A M (a ⊗ₜ[R] m) = a • m := (rfl)
@@ -525,30 +579,36 @@ private noncomputable def envelopingActTensor (m : M) : A ⊗[R] Aᵐᵒᵖ →�
             rw [RingHom.id_apply, unop_smul, smul_assoc, TensorProduct.tmul_smul] }
       map_add' := fun u₁ u₂ ↦ by ext v; exact TensorProduct.add_tmul u₁ u₂ (v.unop • m)
       map_smul' := fun r u ↦ by ext v; exact TensorProduct.smul_tmul' r u (v.unop • m) }
+
 private theorem envelopingActTensor_tmul (m : M) (u : A) (v : Aᵐᵒᵖ) :
     envelopingActTensor M m (u ⊗ₜ[R] v) = u ⊗ₜ[R] (v.unop • m) := rfl
+
 private theorem envelopingActTensor_add_left (m₁ m₂ : M) (z : A ⊗[R] Aᵐᵒᵖ) :
     envelopingActTensor M (m₁ + m₂) z =
       envelopingActTensor M m₁ z + envelopingActTensor M m₂ z := by
   induction z using TensorProduct.inductionOn with
   | tmul u v => simp [envelopingActTensor_tmul, smul_add, TensorProduct.tmul_add]
   | add x y hx hy => rw [map_add, map_add, map_add, hx, hy, add_add_add_comm]
+
 private theorem envelopingActTensor_tmul_one_mul (m : M) (a : A) (z : A ⊗[R] Aᵐᵒᵖ) :
     envelopingActTensor M m ((a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * z) = a • envelopingActTensor M m z := by
   induction z using TensorProduct.inductionOn with
   | tmul u v =>
     simp [Algebra.TensorProduct.tmul_mul_tmul, envelopingActTensor_tmul, TensorProduct.smul_tmul']
   | add x y hx hy => rw [mul_add, map_add, map_add, smul_add, hx, hy]
+
 private theorem envelopingActTensor_one_tmul_op_mul (m : M) (a : A) (z : A ⊗[R] Aᵐᵒᵖ) :
     envelopingActTensor M m (((1 : A) ⊗ₜ[R] op a) * z) = envelopingActTensor M (a • m) z := by
   induction z using TensorProduct.inductionOn with
   | tmul u v => simp [Algebra.TensorProduct.tmul_mul_tmul, envelopingActTensor_tmul, mul_smul]
   | add x y hx hy => rw [mul_add, map_add, map_add, hx, hy]
+
 private theorem tensorSMul_envelopingActTensor (m : M) (z : A ⊗[R] Aᵐᵒᵖ) :
     tensorSMul R A M (envelopingActTensor M m z) = mulOpLinear R A z • m := by
   induction z using TensorProduct.inductionOn with
   | tmul u v => simp [envelopingActTensor_tmul, mul_smul]
   | add x y hx hy => rw [map_add, map_add, map_add, add_smul, hx, hy]
+
 /-- **Maschke splitting**: an enveloping separability idempotent `e : A ⊗[R] Aᵐᵒᵖ` induces an
 explicit left `A`-linear section `M →ₗ[A] A ⊗[R] M` of `tensorSMul R A M`. -/
 noncomputable def IsEnvelopingSeparabilityIdempotent.tensorSMulSection {e : A ⊗[R] Aᵐᵒᵖ}
@@ -558,22 +618,26 @@ noncomputable def IsEnvelopingSeparabilityIdempotent.tensorSMulSection {e : A �
   map_smul' a m := by
     rw [RingHom.id_apply, ← envelopingActTensor_one_tmul_op_mul, ← he.2 a,
       envelopingActTensor_tmul_one_mul]
+
 /-- `he.tensorSMulSection M` is a right inverse to `Algebra.tensorSMul R A M`. -/
 @[simp] theorem IsEnvelopingSeparabilityIdempotent.tensorSMul_comp_tensorSMulSection
     {e : A ⊗[R] Aᵐᵒᵖ} (he : IsEnvelopingSeparabilityIdempotent R e) :
     (tensorSMul R A M).comp (he.tensorSMulSection M) = LinearMap.id := by
   ext m; change tensorSMul R A M (envelopingActTensor M m e) = m
   rw [tensorSMul_envelopingActTensor, he.1, one_smul]
+
 variable (R A) in
 /-- Chosen left `A`-linear section `M →ₗ[A] A ⊗[R] M` on an associative separable algebra `A`. -/
 noncomputable def tensorSMulSection [IsAssociativeSeparable R A] : M →ₗ[A] A ⊗[R] M :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent R A).tensorSMulSection M
+
 variable (R A) in
 /-- `Algebra.tensorSMulSection R A M` is a right inverse to `Algebra.tensorSMul R A M`. -/
 @[simp] theorem tensorSMul_comp_tensorSMulSection [IsAssociativeSeparable R A] :
     (tensorSMul R A M).comp (tensorSMulSection R A M) = LinearMap.id :=
   (isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent
     R A).tensorSMul_comp_tensorSMulSection M
+
 variable {M} in
 /-- **Relative projectivity**: if `A` is associative separable over `R` and `M` is a left
 `A`-module whose underlying `R`-module is `R`-projective, then `M` is `A`-projective. -/
@@ -600,6 +664,7 @@ theorem isEnvelopingSeparabilityIdempotent_congr_toOpposite (e : S ⊗[R] S) :
   rw [isEnvelopingSeparabilityIdempotent_iff, isSeparabilityIdempotent_iff]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨hmule ▸ h1, fun s ↦ φ.injective (by simpa [φ, map_mul] using h2 s)⟩,
     fun ⟨h1, h2⟩ ↦ ⟨hmule.trans h1, fun s ↦ by simpa [φ, map_mul] using congrArg φ (h2 s)⟩⟩
+
 /-- A commutative `R`-algebra `S` is associative separable over `R` iff `IsSeparableAlgebra R S`. -/
 @[simp] theorem isAssociativeSeparable_iff_isSeparableAlgebra :
     IsAssociativeSeparable R S ↔ IsSeparableAlgebra R S := by
@@ -617,6 +682,7 @@ variable (R : Type*) [CommSemiring R]
 /-- Every commutative semiring `R` is associative separable over itself. -/
 instance instIsAssociativeSeparableSelf : IsAssociativeSeparable R R :=
   (isAssociativeSeparable_iff_isSeparableAlgebra R R).mpr inferInstance
+
 /-- `1 : R ⊗[R] Rᵐᵒᵖ` is an enveloping separability idempotent of `R` over itself. -/
 theorem isEnvelopingSeparabilityIdempotent_one_self :
     IsEnvelopingSeparabilityIdempotent R (1 : R ⊗[R] Rᵐᵒᵖ) :=
@@ -634,9 +700,11 @@ variable (R : Type*) [CommSemiring R] {n : Type*} [Fintype n] [DecidableEq n]
 noncomputable def envelopingSeparabilityIdempotent (k : n) :
     Matrix n n R ⊗[R] (Matrix n n R)ᵐᵒᵖ :=
   ∑ i : n, single i k (1 : R) ⊗ₜ[R] op (single k i (1 : R))
+
 /-- Definitional unfolding of `Matrix.envelopingSeparabilityIdempotent R k` as a matrix-unit sum. -/
 theorem envelopingSeparabilityIdempotent_def (k : n) : envelopingSeparabilityIdempotent R k =
     ∑ i : n, single i k (1 : R) ⊗ₜ[R] op (single k i (1 : R)) := (rfl)
+
 /-- For every `k : n`, `Matrix.envelopingSeparabilityIdempotent R k` is an enveloping separability
 idempotent for `Matrix n n R` over `R`. -/
 theorem isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent (k : n) :
@@ -672,6 +740,7 @@ theorem isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent (k :
     exact DFunLike.congr_fun ((Matrix.stdBasis R n n).ext fun ⟨p, q⟩ ↦ by
       change fL (stdBasis R n n (p, q)) = fR (stdBasis R n n (p, q))
       simpa [fL, fR, stdBasis_eq_single] using hsingle p q) M
+
 /-- **Non-uniqueness of enveloping separability idempotents**: over any nontrivial commutative
 semiring `R`, the `0`-th and `1`-st matrix enveloping separability idempotents in
 `Matrix (Fin 2) (Fin 2) R ⊗[R] (Matrix (Fin 2) (Fin 2) R)ᵐᵒᵖ` are distinct. -/
@@ -701,6 +770,7 @@ instance IsAssociativeSeparable.matrix (n : Type*) [Fintype n] [DecidableEq n] [
   let ⟨k⟩ := ‹Nonempty n›
   ⟨⟨Matrix.envelopingSeparabilityIdempotent R k,
     Matrix.isEnvelopingSeparabilityIdempotent_envelopingSeparabilityIdempotent R k⟩⟩
+
 /-- Associative separability transfers along any surjective `R`-algebra homomorphism. -/
 theorem IsAssociativeSeparable.of_surjective {A B : Type*} [Semiring A] [Semiring B]
     [Algebra R A] [Algebra R B] [IsAssociativeSeparable R A] (f : A →ₐ[R] B)
@@ -716,10 +786,12 @@ theorem IsAssociativeSeparable.of_surjective {A B : Type*} [Semiring A] [Semirin
   rw [show (f a ⊗ₜ[R] (1 : Bᵐᵒᵖ)) = F (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) by simp [F],
     show ((1 : B) ⊗ₜ[R] op (f a)) = F ((1 : A) ⊗ₜ[R] op a) by simp [F],
     ← map_mul, ← map_mul, he.2 a]
+
 /-- Associative separability transfers along `R`-algebra equivalences. -/
 theorem IsAssociativeSeparable.of_algEquiv {A B : Type*} [Semiring A] [Semiring B]
     [Algebra R A] [Algebra R B] [IsAssociativeSeparable R A] (e : A ≃ₐ[R] B) :
     IsAssociativeSeparable R B := IsAssociativeSeparable.of_surjective e.toAlgHom e.surjective
+
 /-- If `A` is associative separable over `R`, then `Aᵐᵒᵖ` is associative separable over `R`. -/
 instance instIsAssociativeSeparableMulOpposite {A : Type*} [Semiring A] [Algebra R A]
     [IsAssociativeSeparable R A] : IsAssociativeSeparable R Aᵐᵒᵖ := by
@@ -735,11 +807,13 @@ instance instIsAssociativeSeparableMulOpposite {A : Type*} [Semiring A] [Algebra
   rw [show (b ⊗ₜ[R] (1 : Aᵐᵒᵖᵐᵒᵖ)) = ψ ((1 : A) ⊗ₜ[R] op b.unop) by simp [ψ],
     show ((1 : Aᵐᵒᵖ) ⊗ₜ[R] op b) = ψ (b.unop ⊗ₜ[R] (1 : Aᵐᵒᵖ)) by simp [ψ],
     ← map_mul, ← map_mul, he.2 b.unop]
+
 variable (R) in
 /-- `Aᵐᵒᵖ` is associative separable over `R` iff `A` is associative separable over `R`. -/
 @[simp] theorem isAssociativeSeparable_mulOpposite_iff (A : Type*) [Semiring A] [Algebra R A] :
     IsAssociativeSeparable R Aᵐᵒᵖ ↔ IsAssociativeSeparable R A :=
   ⟨fun _ ↦ IsAssociativeSeparable.of_algEquiv (AlgEquiv.opOp R A).symm, fun _ ↦ inferInstance⟩
+
 /-- Tensor products of associative separable `R`-algebras are associative separable over `R`. -/
 instance instIsAssociativeSeparableTensorProduct {A B : Type*} [Semiring A] [Semiring B]
     [Algebra R A] [Algebra R B] [IsAssociativeSeparable R A] [IsAssociativeSeparable R B] :
@@ -772,6 +846,7 @@ instance instIsAssociativeSeparableTensorProduct {A B : Type*} [Semiring A] [Sem
         Algebra.TensorProduct.tmul_mul_tmul, heA.2 a, heB.2 b]
     | add x y hx hy =>
       rw [TensorProduct.add_tmul, add_mul, op_add, TensorProduct.tmul_add, add_mul, hx, hy]
+
 /-- **Base change**: if `A` is associative separable over `R` and `S` is any commutative
 `R`-algebra, then `S ⊗[R] A` is associative separable over `S`. -/
 instance instIsAssociativeSeparableBaseChange (S : Type*) {A : Type*} [CommSemiring S]
@@ -802,9 +877,11 @@ instance instIsAssociativeSeparableBaseChange (S : Type*) {A : Type*} [CommSemir
         smul_mul_assoc, smul_mul_assoc, ← map_mul, ← map_mul, he.2 a]
     | add x y hx hy =>
       rw [TensorProduct.add_tmul, add_mul, op_add, TensorProduct.tmul_add, add_mul, hx, hy]
+
 private noncomputable def opConj {A B : Type*} [Semiring A] [Semiring B] [Algebra R A] [Algebra R B]
     (ι : A →ₗ[R] B) : Aᵐᵒᵖ →ₗ[R] Bᵐᵒᵖ :=
   (opLinearEquiv R).toLinearMap.comp (ι.comp (opLinearEquiv R).symm.toLinearMap)
+
 private theorem map_envelopingSeparabilityIdempotent_parts {A B : Type*} [Semiring A] [Semiring B]
     [Algebra R A] [Algebra R B] (ι : A →ₗ[R] B) (π : B →ₐ[R] A) (hm : ∀ x y, ι x * ι y = ι (x * y))
     (hl : ∀ b x, b * ι x = ι (π b * x)) (hr : ∀ x b, ι x * b = ι (x * π b)) {e : A ⊗[R] Aᵐᵒᵖ}
@@ -828,6 +905,7 @@ private theorem map_envelopingSeparabilityIdempotent_parts {A B : Type*} [Semiri
   exact ⟨by rw [hlmul, he.1], fun b ↦ by
     rw [hact, hact, show π.op (1 : Bᵐᵒᵖ) = 1 from map_one _, map_one,
       show π.op (op b) = op (π b) from rfl, he.2 (π b)]⟩
+
 /-- Binary products of associative separable `R`-algebras are associative separable over `R`. -/
 instance instIsAssociativeSeparableProd {A B : Type*} [Semiring A] [Semiring B]
     [Algebra R A] [Algebra R B] [IsAssociativeSeparable R A] [IsAssociativeSeparable R B] :
@@ -843,6 +921,7 @@ instance instIsAssociativeSeparableProd {A B : Type*} [Semiring A] [Semiring B]
     _root_.TensorProduct.map (LinearMap.inr R A B) (opConj (LinearMap.inr R A B))
       (envelopingSeparabilityIdempotent R B),
     by rw [map_add, hA.1, hB.1]; ext <;> simp, fun x ↦ by rw [mul_add, mul_add, hA.2 x, hB.2 x]⟩⟩
+
 variable (R) in
 /-- **Transitivity**: if `S` is a commutative associative separable `R`-algebra and `A` is an
 associative separable `S`-algebra in a scalar tower `R → S → A`, then `A` is associative separable
@@ -927,6 +1006,7 @@ theorem not_isEnvelopingSeparabilityIdempotent_zero (R : Type*) {A : Type*} [Com
     [Semiring A] [Algebra R A] [Nontrivial A] :
     ¬ IsEnvelopingSeparabilityIdempotent R (0 : A ⊗[R] Aᵐᵒᵖ) := fun h ↦
   zero_ne_one ((map_zero (mulOpLinear R A)).symm.trans h.1)
+
 /-- Over any nontrivial commutative semiring `R`, the polynomial algebra `R[X]` is NOT associative
 separable over `R`. -/
 theorem not_isAssociativeSeparable_polynomial (R : Type*) [CommSemiring R] [Nontrivial R] :
@@ -942,6 +1022,7 @@ theorem not_isAssociativeSeparable_polynomial (R : Type*) [CommSemiring R] [Nont
   have hφe : φ e = 0 := by
     ext n; simpa [coeff_X_mul] using congrArg (fun p : R[X] ↦ p.coeff (n + 1)) hX
   rw [hφe, map_zero] at he1; exact zero_ne_one he1
+
 /-- Over any nontrivial commutative ring `R`, the trivial square-zero extension
 `TrivSqZeroExt R R` is NOT associative separable over `R`. -/
 theorem not_isAssociativeSeparable_trivSqZeroExt (R : Type*) [CommRing R] [Nontrivial R] :

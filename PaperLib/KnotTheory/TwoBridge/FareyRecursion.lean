@@ -49,10 +49,12 @@ private lemma gcd_of_det_one {a b c d : ℤ} (h : (a * d - b * c).natAbs = 1) : 
     simpa [h] using Int.natAbs_dvd_natAbs.mpr (dvd_sub
       (dvd_mul_of_dvd_left (Int.gcd_dvd_left a b) d)
       (dvd_mul_of_dvd_left (Int.gcd_dvd_right a b) c))
+
 private lemma slopeNum_slopeDen_of_coprime {p q : ℤ} (h : Int.gcd p q = 1) :
     (slopeNum (homogeneousSlope p q) = p ∧ (slopeDen (homogeneousSlope p q) : ℤ) = q) ∨
       (slopeNum (homogeneousSlope p q) = -p ∧ (slopeDen (homogeneousSlope p q) : ℤ) = -q) :=
   (homogeneousSlope_eq_iff (gcd_slopeNum_slopeDen _) h).mp (homogeneousSlope_slopeNum_slopeDen _)
+
 private lemma gcd_triple_of_det {u v : ℤ × ℤ} (h : (u.1 * v.2 - u.2 * v.1).natAbs = 1) :
     Int.gcd u.1 u.2 = 1 ∧ Int.gcd v.1 v.2 = 1 ∧
       Int.gcd (v.1 + u.1) (v.2 + u.2) = 1 ∧ Int.gcd (v.1 + 2 * u.1) (v.2 + 2 * u.2) = 1 :=
@@ -68,41 +70,58 @@ section FareyPairs
 $\mathbb{P}^1(\mathbb{Q})$. -/
 def fareyDet (α β : WithTop ℚ) : ℤ :=
   slopeNum α * (slopeDen β : ℤ) - slopeNum β * (slopeDen α : ℤ)
+
 lemma fareyDet_def (α β : WithTop ℚ) :
     fareyDet α β = slopeNum α * (slopeDen β : ℤ) - slopeNum β * (slopeDen α : ℤ) := rfl
+
 @[simp, grind =] lemma fareyDet_self (α : WithTop ℚ) : fareyDet α α = 0 := by
   rw [fareyDet_def]; ring
+
 lemma fareyDet_comm (α β : WithTop ℚ) : fareyDet α β = -fareyDet β α := by
   rw [fareyDet_def, fareyDet_def]; ring
+
 lemma slopeDist_eq_natAbs_fareyDet (α β : WithTop ℚ) :
     slopeDist α β = (fareyDet α β).natAbs := rfl
+
 /-- Two projective rational slopes form a Farey pair when their slope distance is $1$. -/
 def IsFareyPair (α β : WithTop ℚ) : Prop := slopeDist α β = 1
+
 lemma isFareyPair_def (α β : WithTop ℚ) : IsFareyPair α β = (slopeDist α β = 1) := rfl
+
 @[simp, grind =] lemma isFareyPair_iff (α β : WithTop ℚ) :
     IsFareyPair α β ↔ slopeDist α β = 1 := Iff.rfl
+
 /-- A pair of slopes is a Farey pair iff its signed Farey determinant has absolute value $1$. -/
 theorem isFareyPair_iff_abs_fareyDet (α β : WithTop ℚ) : IsFareyPair α β ↔ |fareyDet α β| = 1 := by
   rw [isFareyPair_iff, slopeDist_eq_natAbs_fareyDet, abs_eq zero_le_one, Int.natAbs_eq_iff]; rfl
+
 /-- Symmetry of the Farey pair relation. -/
 theorem IsFareyPair.symm {α β : WithTop ℚ} (h : IsFareyPair α β) : IsFareyPair β α := by
   rwa [isFareyPair_iff, slopeDist_comm]
+
 theorem isFareyPair_comm (α β : WithTop ℚ) : IsFareyPair α β ↔ IsFareyPair β α := ⟨.symm, .symm⟩
+
 /-- Concrete positive witness: $(\infty, 0)$ is a Farey pair. -/
 theorem isFareyPair_top_zero : IsFareyPair ⊤ 0 := by simp [isFareyPair_iff]
+
 /-- Concrete negative witness: no slope forms a Farey pair with itself. -/
 theorem not_isFareyPair_self (α : WithTop ℚ) : ¬ IsFareyPair α α := by simp
+
 /-- Concrete negative witness: $0$ and $2$ do not form a Farey pair. -/
 theorem not_isFareyPair_zero_two : ¬ IsFareyPair 0 ((2 : ℚ) : WithTop ℚ) := by
   rw [isFareyPair_iff, slopeDist_def, slopeNum_zero, slopeDen_zero, slopeNum_coe, slopeDen_coe]
   norm_num
+
 /-- Integer-weighted Farey sum $\mathfrak{h}(N(\alpha) + k N(\beta), D(\alpha) + k D(\beta))$. -/
 def fareySumZ (k : ℤ) (α β : WithTop ℚ) : WithTop ℚ :=
   homogeneousSlope (slopeNum α + k * slopeNum β) ((slopeDen α : ℤ) + k * (slopeDen β : ℤ))
+
 lemma fareySumZ_def (k : ℤ) (α β : WithTop ℚ) : fareySumZ k α β =
     homogeneousSlope (slopeNum α + k * slopeNum β) ((slopeDen α : ℤ) + k * (slopeDen β : ℤ)) := rfl
+
 @[simp, grind =] theorem fareySumZ_zero (α β : WithTop ℚ) : fareySumZ 0 α β = α := by
   simp [fareySumZ_def]
+
 /-- Adding any integer multiple of $\beta$ to $\alpha$ preserves `IsFareyPair _ β`. -/
 theorem isFareyPair_fareySumZ_right {α β : WithTop ℚ} (h : IsFareyPair α β) (k : ℤ) :
     IsFareyPair (fareySumZ k α β) β := by
@@ -119,49 +138,69 @@ section ContinuedFractions
 
 /-- Elementary continued-fraction step matrix $\begin{pmatrix} 0 & 1 \\ 1 & a \end{pmatrix}$. -/
 def cfMat (a : ℤ) : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of ![![0, 1], ![1, a]]
+
 lemma cfMat_def (a : ℤ) : cfMat a = Matrix.of ![![0, 1], ![1, a]] := rfl
+
 /-- Product of elementary continued-fraction step matrices along a list of integer quotients. -/
 def cfProd : List ℤ → Matrix (Fin 2) (Fin 2) ℤ
   | [] => 1
   | a :: L => cfMat a * cfProd L
+
 @[simp, grind =] lemma cfProd_nil : cfProd [] = 1 := rfl
+
 @[simp, grind =] lemma cfProd_cons (a : ℤ) (L : List ℤ) :
     cfProd (a :: L) = cfMat a * cfProd L := rfl
+
 @[simp, grind =] theorem cfProd_append (L₁ L₂ : List ℤ) :
     cfProd (L₁ ++ L₂) = cfProd L₁ * cfProd L₂ := by
   induction L₁ with | nil => simp | cons a L ih => simp [ih, Matrix.mul_assoc]
+
 /-- Determinant of a continued-fraction matrix product. -/
 theorem det_cfProd (L : List ℤ) : (cfProd L).det = (-1 : ℤ) ^ L.length := by
   induction L with | nil => simp | cons a L ih =>
     rw [cfProd_cons, Matrix.det_mul, show (cfMat a).det = -1 by simp [cfMat, Matrix.det_fin_two],
       ih, List.length_cons, pow_succ']
+
 /-- Raw homogeneous coordinate vector obtained by applying `cfProd L` to $(0, 1)^{\mathsf{T}}$. -/
 def cfRawVec (L : List ℤ) : Fin 2 → ℤ := (cfProd L).mulVec ![0, 1]
+
 lemma cfRawVec_def (L : List ℤ) : cfRawVec L = (cfProd L).mulVec ![0, 1] := rfl
+
 /-- Raw continued-fraction numerator (top entry of `cfRawVec L`). -/
 def cfRawNum (L : List ℤ) : ℤ := cfRawVec L 0
+
 lemma cfRawNum_def (L : List ℤ) : cfRawNum L = cfRawVec L 0 := rfl
+
 /-- Raw continued-fraction denominator (bottom entry of `cfRawVec L`). -/
 def cfRawDen (L : List ℤ) : ℤ := cfRawVec L 1
+
 lemma cfRawDen_def (L : List ℤ) : cfRawDen L = cfRawVec L 1 := rfl
+
 private lemma cfRawNum_eq_entry (L : List ℤ) : cfRawNum L = cfProd L 0 1 := by
   simp [cfRawNum_def, cfRawVec_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 private lemma cfRawDen_eq_entry (L : List ℤ) : cfRawDen L = cfProd L 1 1 := by
   simp [cfRawDen_def, cfRawVec_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 /-- Raw numerator and denominator of any matrix continued fraction are coprime. -/
 theorem gcd_cfRawNum_cfRawDen (L : List ℤ) : Int.gcd (cfRawNum L) (cfRawDen L) = 1 := by
   rw [cfRawNum_eq_entry, cfRawDen_eq_entry]
   refine gcd_of_det_one (c := cfProd L 0 0) (d := cfProd L 1 0) ?_
   rw [show cfProd L 0 1 * cfProd L 1 0 - cfProd L 1 1 * cfProd L 0 0 = -(cfProd L).det by
     rw [Matrix.det_fin_two]; ring, Int.natAbs_neg, det_cfProd, Int.natAbs_pow]; simp
+
 /-- Projective rational slope defined by a list of integer continued-fraction quotients. -/
 def cfSlope (L : List ℤ) : WithTop ℚ := homogeneousSlope (cfRawNum L) (cfRawDen L)
+
 lemma cfSlope_def (L : List ℤ) : cfSlope L = homogeneousSlope (cfRawNum L) (cfRawDen L) := rfl
+
 /-- Sign normalizing `(cfRawNum L, cfRawDen L)` to canonical slope coordinates. -/
 def cfSign (L : List ℤ) : ℤ :=
   if cfRawDen L < 0 ∨ (cfRawDen L = 0 ∧ cfRawNum L < 0) then -1 else 1
+
 lemma cfSign_def (L : List ℤ) :
     cfSign L = if cfRawDen L < 0 ∨ (cfRawDen L = 0 ∧ cfRawNum L < 0) then -1 else 1 := rfl
+
 theorem cfSign_eq_one_or_neg_one (L : List ℤ) : cfSign L = 1 ∨ cfSign L = -1 := by
   rw [cfSign_def]; split_ifs <;> simp
 
@@ -184,21 +223,27 @@ private lemma cfSign_mul_pair (L : List ℤ) :
     · simp [cfSign_def, hneg]
     · push Not at hneg; have hd0 : cfRawDen L = 0 := (by omega)
       have := htop hd0; have := hneg.2 hd0; omega
+
 /-- Multiplying the raw numerator by `cfSign L` yields the canonical numerator of `cfSlope L`. -/
 theorem cfSign_mul_cfRawNum (L : List ℤ) : cfSign L * cfRawNum L = slopeNum (cfSlope L) :=
   (cfSign_mul_pair L).1
+
 /-- Multiplying the raw denominator by `cfSign L` yields the canonical denominator. -/
 theorem cfSign_mul_cfRawDen (L : List ℤ) : cfSign L * cfRawDen L = (slopeDen (cfSlope L) : ℤ) :=
   (cfSign_mul_pair L).2
+
 @[simp, grind =] theorem cfSlope_nil : cfSlope [] = 0 := by
   rw [cfSlope_def, cfRawNum_eq_entry, cfRawDen_eq_entry, cfProd_nil]; simp
+
 theorem cfSlope_singleton (a : ℤ) : cfSlope [a] = homogeneousSlope 1 a := by
   rw [cfSlope_def, cfRawNum_eq_entry, cfRawDen_eq_entry, cfProd_cons, cfProd_nil, Matrix.mul_one]
   simp [cfMat]
+
 private lemma cfProd_append_singleton_col0 (L : List ℤ) (a : ℤ) :
     cfProd (L ++ [a]) 0 0 = cfRawNum L ∧ cfProd (L ++ [a]) 1 0 = cfRawDen L := by
   rw [cfProd_append, cfProd_cons, cfProd_nil, Matrix.mul_one, cfRawNum_eq_entry, cfRawDen_eq_entry]
   simp [Matrix.mul_apply, Fin.sum_univ_two, cfMat]
+
 /-- Consecutive continued-fraction truncations `cfSlope L` and `cfSlope (L ++ [a])` form a
 Farey pair. -/
 theorem isFareyPair_cfSlope_append_singleton (L : List ℤ) (a : ℤ) :
@@ -208,6 +253,7 @@ theorem isFareyPair_cfSlope_append_singleton (L : List ℤ) (a : ℤ) :
   have hcol := cfProd_append_singleton_col0 L a
   rw [← hcol.1, ← hcol.2, cfRawNum_eq_entry, cfRawDen_eq_entry, ← Matrix.det_fin_two,
     det_cfProd, Int.natAbs_pow]; simp
+
 /-- Two-step continued-fraction truncation equals a signed integer Farey sum of the previous two
 truncations. -/
 theorem cfSlope_append_two (L : List ℤ) (a b : ℤ) :
@@ -233,6 +279,7 @@ theorem cfSlope_append_two (L : List ℤ) (a b : ℤ) :
         (cfSign (L ++ [a]) * cfRawDen (L ++ [a])) = cfSign L * cfRawDen (L ++ [a, b]) by
       rw [hraw.2]; linear_combination b * cfSign L * cfRawDen (L ++ [a]) * hsq]
   rcases cfSign_eq_one_or_neg_one L with h | h <;> simp [h]
+
 /-- A singleton continued fraction equals the integer Farey sum of $\infty$ and $0$. -/
 theorem cfSlope_singleton_eq_fareySumZ (a : ℤ) : cfSlope [a] = fareySumZ a ⊤ 0 := by
   rw [cfSlope_singleton, fareySumZ_def]; simp
@@ -248,17 +295,22 @@ def euclidMat (U V : SL(2, S)) (q p : ℕ) : SL(2, S) :=
   if q = 0 then V else if p = 0 then U
   else if p ≤ q then euclidMat U (U * V) (q - p) p else euclidMat (U * V) V q (p - q)
 termination_by q + p
+
 @[simp, grind =] theorem euclidMat_zero_left (U V : SL(2, S)) (p : ℕ) :
     euclidMat U V 0 p = V := by rw [euclidMat]; simp
+
 theorem euclidMat_zero_right (U V : SL(2, S)) {q : ℕ} (hq : q ≠ 0) :
     euclidMat U V q 0 = U := by rw [euclidMat]; simp [hq]
+
 @[simp, grind =] theorem euclidMat_one_one (U V : SL(2, S)) :
     euclidMat U V 1 1 = U * V := by rw [euclidMat]; simp
+
 private lemma euclidMat_step_le (U V : SL(2, S)) {q p : ℕ} (hq : q ≠ 0) (hle : p ≤ q) :
     euclidMat U V q p = euclidMat U (U * V) (q - p) p := by
   by_cases hp : p = 0
   · subst hp; rw [euclidMat_zero_right U V hq, Nat.sub_zero, euclidMat_zero_right U (U * V) hq]
   · conv_lhs => rw [euclidMat]; simp [hq, hp, hle]
+
 private lemma euclidMat_step_lt (U V : SL(2, S)) {q p : ℕ} (hlt : q < p) :
     euclidMat U V q p = euclidMat (U * V) V q (p - q) := by
   by_cases hq : q = 0; · subst hq; simp
@@ -317,6 +369,7 @@ private lemma euclidMat_add_of_det_one_aux :
           euclidMat_step_lt U V hq₁_lt, hfac2]
         refine ih (q₁ + q₂ + (p₁ - q₁ + (p₂ - q₂))) (by omega) (U * V) V rfl ?_
         rw [Nat.cast_sub hq₁_le, Nat.cast_sub hq₂_le]; linear_combination hdet
+
 /-- Christoffel multiplicativity of `euclidMat` on unimodular Farey pairs in the first quadrant. -/
 theorem euclidMat_add_of_det_one (U V : SL(2, S)) {q₁ p₁ q₂ p₂ : ℕ}
     (hdet : (q₂ : ℤ) * p₁ - (q₁ : ℤ) * p₂ = 1) :
@@ -330,6 +383,7 @@ theorem euclidMat_one_right (U V : SL(2, S)) (q : ℕ) : euclidMat U V q 1 = U ^
   | succ q ih =>
     have h := euclidMat_add_of_det_one U V (q₁ := q) (p₁ := 1) (q₂ := 1) (p₂ := 0) (by simp)
     rw [add_zero, euclidMat_zero_right U V one_ne_zero, ih] at h; rw [h, pow_succ', mul_assoc]
+
 /-- Evaluation of `euclidMat` along the vertical line $q = 1$. -/
 theorem euclidMat_one_left (U V : SL(2, S)) (p : ℕ) : euclidMat U V 1 p = U * V ^ p := by
   induction p with
@@ -337,6 +391,7 @@ theorem euclidMat_one_left (U V : SL(2, S)) (p : ℕ) : euclidMat U V 1 p = U * 
   | succ p ih =>
     have h := euclidMat_add_of_det_one U V (q₁ := 0) (p₁ := 1) (q₂ := 1) (p₂ := p) (by simp)
     rw [zero_add, add_comm 1 p, euclidMat_zero_left, ih] at h; rw [h, pow_succ, mul_assoc]
+
 /-- Cayley–Hamilton trace identity for $\mathrm{SL}_2(S)$:
 $\mathrm{tr}(Y X^2) = -\mathrm{tr}(Y) + \mathrm{tr}(X)\,\mathrm{tr}(Y X)$. -/
 theorem trace_mul_sq (X Y : SL(2, S)) :
@@ -357,6 +412,7 @@ theorem trace_mul_sq (X Y : SL(2, S)) :
   simp only [Matrix.mul_add, Matrix.mul_one, Matrix.mul_smul, Matrix.trace_add,
     Matrix.trace_smul, smul_eq_mul] at h
   linear_combination h
+
 private lemma trace_inv_sl2 (X : SL(2, S)) :
     ((X⁻¹ : SL(2, S)) : Matrix (Fin 2) (Fin 2) S).trace = (X : Matrix (Fin 2) (Fin 2) S).trace := by
   simp [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Matrix.adjugate_fin_two, add_comm]
@@ -368,17 +424,21 @@ def sl2FareyTrace (U V : SL(2, S)) (α : WithTop ℚ) : S :=
   | (r : ℚ) =>
     if 0 ≤ r.num then (euclidMat U V r.num.toNat r.den : Matrix (Fin 2) (Fin 2) S).trace
     else (euclidMat U⁻¹ V (-r.num).toNat r.den : Matrix (Fin 2) (Fin 2) S).trace
+
 lemma sl2FareyTrace_def (U V : SL(2, S)) (α : WithTop ℚ) :
     sl2FareyTrace U V α = match α with
       | ⊤ => (U : Matrix (Fin 2) (Fin 2) S).trace
       | (r : ℚ) =>
         if 0 ≤ r.num then (euclidMat U V r.num.toNat r.den : Matrix (Fin 2) (Fin 2) S).trace
         else (euclidMat U⁻¹ V (-r.num).toNat r.den : Matrix (Fin 2) (Fin 2) S).trace := rfl
+
 @[simp, grind =] theorem sl2FareyTrace_top (U V : SL(2, S)) :
     sl2FareyTrace U V ⊤ = (U : Matrix (Fin 2) (Fin 2) S).trace := rfl
+
 @[simp, grind =] theorem sl2FareyTrace_zero (U V : SL(2, S)) :
     sl2FareyTrace U V 0 = (V : Matrix (Fin 2) (Fin 2) S).trace := by
   change sl2FareyTrace U V ((0 : ℚ) : WithTop ℚ) = _; simp [sl2FareyTrace_def]
+
 @[simp, grind =] theorem sl2FareyTrace_one (U V : SL(2, S)) :
     sl2FareyTrace U V 1 = ((U * V : SL(2, S)) : Matrix (Fin 2) (Fin 2) S).trace := by
   change sl2FareyTrace U V ((1 : ℚ) : WithTop ℚ) = _; simp [sl2FareyTrace_def]
@@ -397,6 +457,7 @@ private lemma sl2FareyTrace_neg_num (U V : SL(2, S)) (a b : ℤ) :
   by_cases hb : b = 0; · simp [hb]
   · rw [homogeneousSlope_of_ne_zero hb, homogeneousSlope_of_ne_zero hb, slopeNeg_coe]
     congr 1; simp [neg_div]
+
 private lemma sl2FareyTrace_homogeneousSlope_nat (U V : SL(2, S)) {q p : ℕ}
     (hcop : Int.gcd (q : ℤ) (p : ℤ) = 1) :
     sl2FareyTrace U V (homogeneousSlope q p) =
@@ -412,6 +473,7 @@ private lemma sl2FareyTrace_homogeneousSlope_nat (U V : SL(2, S)) {q p : ℕ}
       rcases hnd with ⟨hn, hd⟩ | ⟨hn, hd⟩; · exact ⟨hn, by omega⟩
       · have := Int.natCast_pos.mpr r.den_pos; omega
     rw [hq, sl2FareyTrace_def]; simp [hr.1, hr.2]
+
 private lemma sl2FareyTrace_int (U V : SL(2, S)) (m : ℤ) :
     sl2FareyTrace U V (homogeneousSlope m 1) =
       ((U ^ m * V : SL(2, S)) : Matrix (Fin 2) (Fin 2) S).trace := by
@@ -424,6 +486,7 @@ private lemma sl2FareyTrace_int (U V : SL(2, S)) (m : ℤ) :
     rw [Int.toNat_of_nonneg (by omega), Nat.cast_one] at h; rw [h, euclidMat_one_right,
       show U ^ m = U⁻¹ ^ (-m).toNat by
         conv_lhs => rw [show m = -((-m).toNat : ℤ) by omega, zpow_neg, zpow_natCast, ← inv_pow]]
+
 private lemma sl2FareyTrace_int_step (U V : SL(2, S)) (m : ℤ) :
     sl2FareyTrace U V (homogeneousSlope (m + 1) 1) =
       -sl2FareyTrace U V (homogeneousSlope (m - 1) 1) +
@@ -440,6 +503,7 @@ private lemma sl2FareyTrace_int_step (U V : SL(2, S)) (m : ℤ) :
     Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_pow,
     Matrix.SpecialLinearGroup.coe_mul]
   exact trace_mul_sq U (V * U ^ (m - 1))
+
 private lemma sl2FareyTrace_first_quadrant (U V : SL(2, S)) {q₁ p₁ q₂ p₂ : ℕ}
     (hdet : ((q₂ : ℤ) * p₁ - (p₂ : ℤ) * q₁).natAbs = 1) :
     sl2FareyTrace U V (homogeneousSlope (q₁ + 2 * q₂ : ℕ) (p₁ + 2 * p₂ : ℕ)) =
@@ -467,6 +531,7 @@ private lemma sl2FareyTrace_first_quadrant (U V : SL(2, S)) {q₁ p₁ q₂ p₂
       Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_pow,
       Matrix.SpecialLinearGroup.coe_mul]
     exact trace_mul_sq (euclidMat U V q₂ p₂) (euclidMat U V q₁ p₁)
+
 private lemma sl2FareyTrace_cross_step (U V : SL(2, S)) {k : ℕ} (hk : 1 ≤ k) :
     sl2FareyTrace U V (homogeneousSlope (2 * (k : ℤ) - 1) 2) = -sl2FareyTrace U V ⊤ +
       sl2FareyTrace U V (homogeneousSlope (k : ℤ) 1) *
@@ -497,18 +562,21 @@ def IsFareyRecursive (F : WithTop ℚ → R) : Prop :=
     F (homogeneousSlope (v.1 + 2 * u.1) (v.2 + 2 * u.2)) =
       -F (homogeneousSlope v.1 v.2) +
         F (homogeneousSlope u.1 u.2) * F (homogeneousSlope (v.1 + u.1) (v.2 + u.2))
+
 lemma isFareyRecursive_def (F : WithTop ℚ → R) :
     IsFareyRecursive F =
       (∀ (u v : ℤ × ℤ), (u.1 * v.2 - u.2 * v.1).natAbs = 1 →
         F (homogeneousSlope (v.1 + 2 * u.1) (v.2 + 2 * u.2)) =
           -F (homogeneousSlope v.1 v.2) +
             F (homogeneousSlope u.1 u.2) * F (homogeneousSlope (v.1 + u.1) (v.2 + u.2))) := rfl
+
 @[simp, grind =] lemma isFareyRecursive_iff (F : WithTop ℚ → R) :
     IsFareyRecursive F ↔
       ∀ (u v : ℤ × ℤ), (u.1 * v.2 - u.2 * v.1).natAbs = 1 →
         F (homogeneousSlope (v.1 + 2 * u.1) (v.2 + 2 * u.2)) =
           -F (homogeneousSlope v.1 v.2) +
             F (homogeneousSlope u.1 u.2) * F (homogeneousSlope (v.1 + u.1) (v.2 + u.2)) := Iff.rfl
+
 /-- Concrete negative witness: the constant function $1$ on $\mathbb{Z}$ is not Farey-recursive. -/
 theorem not_isFareyRecursive_const_one : ¬ IsFareyRecursive (fun _ : WithTop ℚ ↦ (1 : ℤ)) := by
   intro h; have h1 := h (1, 0) (0, 1) (by decide); norm_num at h1
@@ -528,6 +596,7 @@ private lemma opp_sign_det_cases {a b c d : ℤ} (hb : 0 ≤ b) (hd : 0 ≤ d) (
     have hd0 : d = 0 := by nlinarith
     have hb1 : b = 1 := by have : b ≤ 1 := Int.le_of_dvd zero_lt_one ⟨-c, by nlinarith⟩; omega
     exact ⟨hd0, hb1, by nlinarith⟩
+
 private lemma sl2FareyTrace_step_of_nonneg_den {S : Type*} [CommRing S] (U V : SL(2, S))
     {u v : ℤ × ℤ} (hu2 : 0 ≤ u.2) (hv2 : 0 ≤ v.2) (hdet : (u.1 * v.2 - u.2 * v.1).natAbs = 1) :
     sl2FareyTrace U V (homogeneousSlope (v.1 + 2 * u.1) (v.2 + 2 * u.2)) =
@@ -609,6 +678,7 @@ theorem isFareyRecursive_sl2FareyTrace {S : Type*} [CommRing S] (U V : SL(2, S))
     simpa only [show -v.1 + 2 * -u.1 = -(v.1 + 2 * u.1) by ring,
       show -v.2 + 2 * -u.2 = -(v.2 + 2 * u.2) by ring, show -v.1 + -u.1 = -(v.1 + u.1) by ring,
       show -v.2 + -u.2 = -(v.2 + u.2) by ring, homogeneousSlope_neg_neg] using hs
+
 /-- Forward Farey-sum recurrence along any Farey pair. -/
 theorem IsFareyRecursive.fareySumZ_add_two {F : WithTop ℚ → R} (hF : IsFareyRecursive F)
     {α β : WithTop ℚ} (h : IsFareyPair α β) (k : ℤ) :
@@ -621,22 +691,26 @@ theorem IsFareyRecursive.fareySumZ_add_two {F : WithTop ℚ → R} (hF : IsFarey
     show nb + k * na + na = nb + (k + 1) * na by ring,
     show db + k * da + da = db + (k + 1) * da by ring] using
     hF (na, da) (nb + k * na, db + k * da) (by convert h' using 2; rw [fareyDet_def]; ring)
+
 /-- Backward Farey-sum recurrence along any Farey pair. -/
 theorem IsFareyRecursive.fareySumZ_sub_two {F : WithTop ℚ → R} (hF : IsFareyRecursive F)
     {α β : WithTop ℚ} (h : IsFareyPair α β) (k : ℤ) :
     F (fareySumZ (k - 2) β α) = -F (fareySumZ k β α) + F α * F (fareySumZ (k - 1) β α) := by
   have hrec := hF.fareySumZ_add_two h (k - 2)
   rw [show k - 2 + 2 = k by ring, show k - 2 + 1 = k - 1 by ring] at hrec; linear_combination hrec
+
 /-- Specialization of `fareySumZ_add_two` at $k = 0$. -/
 theorem IsFareyRecursive.fareySumZ_two {F : WithTop ℚ → R} (hF : IsFareyRecursive F)
     {α β : WithTop ℚ} (h : IsFareyPair α β) :
     F (fareySumZ 2 β α) = -F β + F α * F (fareySumZ 1 β α) := by
   simpa using hF.fareySumZ_add_two h 0
+
 /-- Specialization of `fareySumZ_sub_two` at $k = 0$. -/
 theorem IsFareyRecursive.fareySumZ_neg_two {F : WithTop ℚ → R} (hF : IsFareyRecursive F)
     {α β : WithTop ℚ} (h : IsFareyPair α β) :
     F (fareySumZ (-2) β α) = -F β + F α * F (fareySumZ (-1) β α) := by
   simpa using hF.fareySumZ_sub_two h 0
+
 private lemma farey_induction {P : WithTop ℚ → Prop}
     (htop : P ⊤) (hzero : P 0) (hone : P 1)
     (hstep : ∀ u v : ℤ × ℤ, (u.1 * v.2 - u.2 * v.1).natAbs = 1 →
@@ -714,6 +788,7 @@ private lemma farey_induction {P : WithTop ℚ → Prop}
             (by rw [show (p - a) * q - ((q : ℤ) - b) * p = 1 by linear_combination hdet_ab]; rfl)
             (by omega) (by omega)
   exact fun α ↦ hden (slopeDen α) α rfl
+
 /-- Uniqueness theorem: a Farey-recursive function on $\mathbb{Q} \cup \{\infty\}$ is uniquely
 determined by its values at $\infty$, $0$, and $1$. -/
 theorem IsFareyRecursive.eq_of_values {F G : WithTop ℚ → R}
@@ -727,8 +802,10 @@ end
 
 private def quadU {R : Type*} [CommRing R] (a c : R) : SL(2, QuadraticAlgebra R (-1) c) :=
   ⟨Matrix.of ![![⟨a, 0⟩, ⟨0, 1⟩], ![⟨-c, 1⟩, ⟨0, 0⟩]], by rw [Matrix.det_fin_two]; ext <;> simp⟩
+
 private def quadV {R : Type*} [CommRing R] (b c : R) : SL(2, QuadraticAlgebra R (-1) c) :=
   ⟨Matrix.of ![![⟨0, 0⟩, ⟨-1, 0⟩], ![⟨1, 0⟩, ⟨b, 0⟩]], by rw [Matrix.det_fin_two]; ext <;> simp⟩
+
 private lemma sl2FareyTrace_quad_vals {R : Type*} [CommRing R] (a b c : R) :
     sl2FareyTrace (quadU a c) (quadV b c) ⊤ = ⟨a, 0⟩ ∧
     sl2FareyTrace (quadU a c) (quadV b c) 0 = ⟨b, 0⟩ ∧
@@ -737,6 +814,7 @@ private lemma sl2FareyTrace_quad_vals {R : Type*} [CommRing R] (a b c : R) :
    by rw [sl2FareyTrace_zero, Matrix.trace, Fin.sum_univ_two]; ext <;> simp [quadV],
    by rw [sl2FareyTrace_one, Matrix.trace, Fin.sum_univ_two, Matrix.SpecialLinearGroup.coe_mul]
       ext <;> simp [quadU, quadV]⟩
+
 private lemma sl2FareyTrace_quad_im_eq_zero {R : Type*} [CommRing R] (a b c : R)
     (α : WithTop ℚ) : (sl2FareyTrace (quadU a c) (quadV b c) α).im = 0 :=
   farey_induction (P := fun β ↦ (sl2FareyTrace (quadU a c) (quadV b c) β).im = 0)
@@ -751,17 +829,22 @@ variable {R : Type*} [CommRing R]
 /-- Unique Farey-recursive function on $\mathbb{Q} \cup \{\infty\}$ with values $(a, b, c)$ at
 $(\infty, 0, 1)$ over an arbitrary commutative ring $R$. -/
 def fareyEval (a b c : R) (α : WithTop ℚ) : R := (sl2FareyTrace (quadU a c) (quadV b c) α).re
+
 /-- `fareyEval a b c` is Farey-recursive for any $a, b, c \in R$. -/
 theorem isFareyRecursive_fareyEval (a b c : R) : IsFareyRecursive (fareyEval a b c) := by
   intro u v h; dsimp only [fareyEval]
   rw [isFareyRecursive_sl2FareyTrace (quadU a c) (quadV b c) u v h]
   simp [sl2FareyTrace_quad_im_eq_zero]
+
 @[simp, grind =] theorem fareyEval_top (a b c : R) : fareyEval a b c ⊤ = a := by
   dsimp only [fareyEval]; rw [(sl2FareyTrace_quad_vals a b c).1]
+
 @[simp, grind =] theorem fareyEval_zero (a b c : R) : fareyEval a b c 0 = b := by
   dsimp only [fareyEval]; rw [(sl2FareyTrace_quad_vals a b c).2.1]
+
 @[simp, grind =] theorem fareyEval_one (a b c : R) : fareyEval a b c 1 = c := by
   dsimp only [fareyEval]; rw [(sl2FareyTrace_quad_vals a b c).2.2]
+
 /-- Naturality of `fareyEval` under ring homomorphisms. -/
 theorem map_fareyEval {S : Type*} [CommRing S] (f : R →+* S) (a b c : R) (α : WithTop ℚ) :
     f (fareyEval a b c α) = fareyEval (f a) (f b) (f c) α := by
@@ -779,14 +862,20 @@ section UniversalPolynomials
 /-- Universal Farey trace polynomial $T_\alpha(w, z) \in \mathbb{Z}[w, z]$ ($w = X_0, z = X_1$). -/
 noncomputable def fareyT (α : WithTop ℚ) : MvPolynomial (Fin 2) ℤ :=
   fareyEval 0 (MvPolynomial.X 0) (MvPolynomial.X 1) α
+
 lemma fareyT_def (α : WithTop ℚ) :
     fareyT α = fareyEval 0 (MvPolynomial.X 0) (MvPolynomial.X 1) α := rfl
+
 /-- The universal trace polynomial family `fareyT` is Farey-recursive. -/
 theorem isFareyRecursive_fareyT : IsFareyRecursive fareyT :=
   isFareyRecursive_fareyEval 0 (MvPolynomial.X 0) (MvPolynomial.X 1)
+
 @[simp, grind =] theorem fareyT_top : fareyT ⊤ = 0 := fareyEval_top _ _ _
+
 @[simp, grind =] theorem fareyT_zero : fareyT 0 = MvPolynomial.X 0 := fareyEval_zero _ _ _
+
 @[simp, grind =] theorem fareyT_one : fareyT 1 = MvPolynomial.X 1 := fareyEval_one _ _ _
+
 /-- Specialization of `fareyT` at $(a, b) \in R^2$ recovers `fareyEval 0 a b`. -/
 theorem aeval_fareyT_eq_fareyEval {R : Type*} [CommRing R] (a b : R) (α : WithTop ℚ) :
     MvPolynomial.aeval ![a, b] (fareyT α) = fareyEval 0 a b α := by
@@ -799,12 +888,15 @@ $N(\alpha)$ and $D(\alpha)$. -/
 noncomputable def fareyFactor (α : WithTop ℚ) : MvPolynomial (Fin 2) ℤ :=
   if Even (slopeNum α) then MvPolynomial.X 0
   else if Even (slopeDen α) then MvPolynomial.X 0 * MvPolynomial.X 1 else MvPolynomial.X 1
+
 lemma fareyFactor_def (α : WithTop ℚ) : fareyFactor α = if Even (slopeNum α) then MvPolynomial.X 0
     else if Even (slopeDen α) then MvPolynomial.X 0 * MvPolynomial.X 1 else MvPolynomial.X 1 := rfl
 
 private def sgnW (α : WithTop ℚ) : ℤ :=
   if Even (slopeNum α) ∨ Even (slopeDen α) then -1 else 1
+
 private def sgnZ (α : WithTop ℚ) : ℤ := if ¬ Even (slopeNum α) then -1 else 1
+
 private lemma sgn_homogeneousSlope {p q : ℤ} (h : Int.gcd p q = 1) :
     sgnW (homogeneousSlope p q) = (if Even p ∨ Even q then -1 else 1) ∧
     sgnZ (homogeneousSlope p q) = (if ¬ Even p then -1 else 1) := by
@@ -812,6 +904,7 @@ private lemma sgn_homogeneousSlope {p q : ℤ} (h : Int.gcd p q = 1) :
   · simp [hn, show Even (slopeDen (homogeneousSlope p q)) ↔ Even q by rw [← Int.even_natCast, hd]]
   · simp [hn, show Even (slopeDen (homogeneousSlope p q)) ↔ Even q by
       rw [← Int.even_natCast, hd, even_neg]]
+
 private lemma sgn_triple {u v : ℤ × ℤ} (hdet : (u.1 * v.2 - u.2 * v.1).natAbs = 1) :
     (sgnW (homogeneousSlope (v.1 + 2 * u.1) (v.2 + 2 * u.2)) = sgnW (homogeneousSlope v.1 v.2) ∧
      sgnW (homogeneousSlope u.1 u.2) * sgnW (homogeneousSlope (v.1 + u.1) (v.2 + u.2)) =
@@ -834,6 +927,7 @@ private lemma sgn_triple {u v : ℤ × ℤ} (hdet : (u.1 * v.2 - u.2 * v.1).natA
     rcases Int.emod_two_eq_zero_or_one v.1 with h3 | h3 <;>
     rcases Int.emod_two_eq_zero_or_one v.2 with h4 | h4 <;>
     simp [h1, h2, h3, h4] at hmod <;> (refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> split_ifs <;> omega)
+
 private lemma flip_fareyT_of_sgn (σ : MvPolynomial (Fin 2) ℤ →ₐ[ℤ] MvPolynomial (Fin 2) ℤ)
     (sgn : WithTop ℚ → ℤ) (hsq : ∀ α, sgn α * sgn α = 1)
     (htr : ∀ u v : ℤ × ℤ, (u.1 * v.2 - u.2 * v.1).natAbs = 1 →
@@ -850,6 +944,7 @@ private lemma flip_fareyT_of_sgn (σ : MvPolynomial (Fin 2) ℤ →ₐ[ℤ] MvPo
   have hα := congrFun (hG.eq_of_values isFareyRecursive_fareyT
     (by simp) (by simpa using h0) (by simpa using h1)) α
   rw [← one_smul ℤ (σ (fareyT α)), ← hsq α, mul_smul, hα]
+
 private lemma coeff_flip (k : Fin 2) (P : MvPolynomial (Fin 2) ℤ) (d : Fin 2 →₀ ℕ) :
     (MvPolynomial.aeval (fun i : Fin 2 ↦ if i = k then -MvPolynomial.X i else MvPolynomial.X i)
       P).coeff d = (-1 : ℤ) ^ (d k) * P.coeff d := by
@@ -871,6 +966,7 @@ private lemma coeff_flip (k : Fin 2) (P : MvPolynomial (Fin 2) ℤ) (d : Fin 2 �
     · ring
   | add p q hp hq =>
     simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq]; ring
+
 private lemma fareyFactor_eq_monomial (α : WithTop ℚ) :
     fareyFactor α = MvPolynomial.monomial
       (Finsupp.single 0 (if Even (slopeNum α) ∨ Even (slopeDen α) then 1 else 0) +
@@ -884,6 +980,7 @@ private lemma fareyFactor_eq_monomial (α : WithTop ℚ) :
   by_cases hN : Even (slopeNum α)
   · simp [hN, show ¬ Even (slopeDen α) from fun hD ↦ hnotboth ⟨hN, hD⟩, MvPolynomial.X]
   · by_cases hD : Even (slopeDen α) <;> simp [hN, hD, MvPolynomial.X]
+
 private lemma aeval_sq_eq_expand (Q : MvPolynomial (Fin 2) ℤ) :
     MvPolynomial.aeval ![MvPolynomial.X 0 ^ 2, MvPolynomial.X 1 ^ 2] Q =
       MvPolynomial.expand 2 Q :=
@@ -896,19 +993,24 @@ noncomputable def fareyT0Poly (α : WithTop ℚ) : MvPolynomial (Fin 2) ℤ :=
   ∑ d ∈ (fareyT α).support, MvPolynomial.monomial
     (Finsupp.single 0 ((d 0 - (if Even (slopeNum α) ∨ Even (slopeDen α) then 1 else 0)) / 2) +
       Finsupp.single 1 ((d 1 - (if Even (slopeNum α) then 0 else 1)) / 2)) ((fareyT α).coeff d)
+
 lemma fareyT0Poly_def (α : WithTop ℚ) : fareyT0Poly α = ∑ d ∈ (fareyT α).support,
     MvPolynomial.monomial
       (Finsupp.single 0 ((d 0 - (if Even (slopeNum α) ∨ Even (slopeDen α) then 1 else 0)) / 2) +
         Finsupp.single 1 ((d 1 - (if Even (slopeNum α) then 0 else 1)) / 2))
       ((fareyT α).coeff d) := rfl
+
 /-- Squared-variable polynomial $T^0_\alpha(w^2, z^2) \in \mathbb{Z}[w^2, z^2]$. -/
 noncomputable def fareyT0 (α : WithTop ℚ) : MvPolynomial (Fin 2) ℤ :=
   MvPolynomial.aeval ![MvPolynomial.X 0 ^ 2, MvPolynomial.X 1 ^ 2] (fareyT0Poly α)
+
 lemma fareyT0_def (α : WithTop ℚ) : fareyT0 α =
     MvPolynomial.aeval ![MvPolynomial.X 0 ^ 2, MvPolynomial.X 1 ^ 2] (fareyT0Poly α) := rfl
+
 /-- Evaluation formula for `fareyT0` in terms of `fareyT0Poly`. -/
 theorem fareyT0_eq_aeval_sq (α : WithTop ℚ) : fareyT0 α =
     MvPolynomial.aeval ![MvPolynomial.X 0 ^ 2, MvPolynomial.X 1 ^ 2] (fareyT0Poly α) := rfl
+
 /-- Parity factorization $T_\alpha(w, z) = \mathrm{factor}(\alpha) \cdot T^0_\alpha(w^2, z^2)$. -/
 theorem fareyT_eq_fareyFactor_mul_fareyT0 (α : WithTop ℚ) :
     fareyT α = fareyFactor α * fareyT0 α := by
@@ -941,6 +1043,7 @@ theorem fareyT_eq_fareyFactor_mul_fareyT0 (α : WithTop ℚ) :
   · simpa using hpar (d 0) (Even (slopeNum α) ∨ Even (slopeDen α)) hW
   · have hp := hpar (d 1) (¬ Even (slopeNum α)) hZ
     by_cases h : Even (slopeNum α) <;> simpa [h] using hp
+
 /-- Existence and uniqueness of the reduced polynomial $Q \in \mathbb{Z}[u, v]$ such that
 $T_\alpha(w, z) = \mathrm{factor}(\alpha) \cdot Q(w^2, z^2)$. -/
 theorem exists_fareyT0Poly (α : WithTop ℚ) :
@@ -951,6 +1054,7 @@ theorem exists_fareyT0Poly (α : WithTop ℚ) :
   refine MvPolynomial.expand_injective (by norm_num : 0 < 2) (mul_left_cancel₀ hfac_ne ?_)
   rw [← aeval_sq_eq_expand, ← aeval_sq_eq_expand, ← hQ, ← fareyT0_def,
     fareyT_eq_fareyFactor_mul_fareyT0]
+
 /-- `fareyT0 α` lies in the $\mathbb{Z}$-subalgebra generated by $w^2$ and $z^2$. -/
 theorem fareyT0_mem_adjoin_sq (α : WithTop ℚ) :
     fareyT0 α ∈ Algebra.adjoin ℤ ({MvPolynomial.X 0 ^ 2, MvPolynomial.X 1 ^ 2} :
@@ -962,6 +1066,7 @@ theorem fareyT0_mem_adjoin_sq (α : WithTop ℚ) :
   | mul_X p i hp =>
     rw [map_mul, MvPolynomial.aeval_X]
     refine mul_mem hp (Algebra.subset_adjoin ?_); fin_cases i <;> simp
+
 /-- Explicit value $T_{1/3}(w, z) = z (w^2 - 1)$ on the trefoil slope $1/3$. -/
 theorem fareyT_one_third :
     fareyT ((1 / 3 : ℚ) : WithTop ℚ) = MvPolynomial.X 1 * (MvPolynomial.X 0 ^ 2 - 1) := by
@@ -977,6 +1082,7 @@ theorem fareyT_one_third :
       rw [homogeneousSlope_of_ne_zero (by decide)]; norm_num,
     show homogeneousSlope 1 1 = 1 by simp, show homogeneousSlope 0 1 = 0 by simp,
     fareyT_one, fareyT_zero, h12] at h; rw [h]; ring
+
 /-- Explicit reduced polynomial $T^0_{1/3}(u, v) = u - 1$ on the trefoil slope $1/3$. -/
 theorem fareyT0Poly_one_third : fareyT0Poly ((1 / 3 : ℚ) : WithTop ℚ) = MvPolynomial.X 0 - 1 := by
   have hfac : fareyFactor ((1 / 3 : ℚ) : WithTop ℚ) = MvPolynomial.X 1 := by
@@ -986,6 +1092,7 @@ theorem fareyT0Poly_one_third : fareyT0Poly ((1 / 3 : ℚ) : WithTop ℚ) = MvPo
   exact (exists_fareyT0Poly ((1 / 3 : ℚ) : WithTop ℚ)).unique
     (fareyT_eq_fareyFactor_mul_fareyT0 _)
     (by rw [fareyT_one_third, hfac, map_sub, MvPolynomial.aeval_X, map_one]; simp)
+
 /-- Explicit squared-variable polynomial $T^0_{1/3}(w^2, z^2) = w^2 - 1$ on $1/3$. -/
 theorem fareyT0_one_third : fareyT0 ((1 / 3 : ℚ) : WithTop ℚ) = MvPolynomial.X 0 ^ 2 - 1 := by
   rw [fareyT0_def, fareyT0Poly_one_third]; simp

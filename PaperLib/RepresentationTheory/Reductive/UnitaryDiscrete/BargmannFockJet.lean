@@ -55,16 +55,20 @@ namespace PaperLib.BargmannFockJet
 /-- The unnormalized Bargmann–Fock Gaussian weight `exp (-∑ j, ‖z j‖ ^ 2)` on `Fin d → ℂ`. -/
 @[expose] noncomputable def bargmannFockWeight (d : ℕ) (z : Fin d → ℂ) : ℝ :=
   Real.exp (-∑ j : Fin d, ‖z j‖ ^ 2)
+
 /-- The Gaussian weight is strictly positive everywhere. -/
 theorem bargmannFockWeight_pos (d : ℕ) (z : Fin d → ℂ) : 0 < bargmannFockWeight d z :=
   Real.exp_pos _
+
 /-- The Gaussian weight is bounded above by `1`. -/
 theorem bargmannFockWeight_le_one (d : ℕ) (z : Fin d → ℂ) : bargmannFockWeight d z ≤ 1 :=
   Real.exp_le_one_iff.mpr (neg_nonpos.mpr (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+
 /-- The Gaussian weight factors coordinatewise as `∏ j, exp (-‖z j‖ ^ 2)`. -/
 theorem bargmannFockWeight_eq_prod (d : ℕ) (z : Fin d → ℂ) :
     bargmannFockWeight d z = ∏ j : Fin d, Real.exp (-‖z j‖ ^ 2) := by
   rw [bargmannFockWeight, ← Finset.sum_neg_distrib, Real.exp_sum]
+
 @[fun_prop]
 private theorem continuous_bargmannFockWeight (d : ℕ) : Continuous (bargmannFockWeight d) := by
   unfold bargmannFockWeight; fun_prop
@@ -75,6 +79,7 @@ private theorem continuous_bargmannFockWeight (d : ℕ) : Continuous (bargmannFo
 
 private noncomputable def bargmannFockMeasure1D : Measure ℂ :=
   (volume : Measure ℂ).withDensity fun z ↦ ENNReal.ofReal (Real.exp (-‖z‖ ^ 2))
+
 private theorem bargmannFockMeasure1D_univ :
     bargmannFockMeasure1D Set.univ = ENNReal.ofReal Real.pi := by
   have hint_eq : ∫ z : ℂ, Real.exp (-‖z‖ ^ 2) = Real.pi := by
@@ -83,8 +88,10 @@ private theorem bargmannFockMeasure1D_univ :
   rw [bargmannFockMeasure1D, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     ← ofReal_integral_eq_lintegral_ofReal (Integrable.of_integral_ne_zero
       (by rw [hint_eq]; exact Real.pi_pos.ne')) (ae_of_all _ fun _ ↦ (Real.exp_pos _).le), hint_eq]
+
 private theorem isFiniteMeasure_bargmannFockMeasure1D : IsFiniteMeasure bargmannFockMeasure1D :=
   ⟨by rw [bargmannFockMeasure1D_univ]; exact ENNReal.ofReal_lt_top⟩
+
 private theorem bargmannFockMeasure_eq_pi (d : ℕ) :
     bargmannFockMeasure d = Measure.pi fun _ : Fin d ↦ bargmannFockMeasure1D := by
   have : IsFiniteMeasure bargmannFockMeasure1D := isFiniteMeasure_bargmannFockMeasure1D
@@ -132,25 +139,32 @@ theorem integrable_bargmannFockMeasure_iff {E : Type*} [NormedAddCommGroup E] [N
 
 /-- The multi-index factorial `α! = ∏ j, (α j)!`. -/
 @[expose] def multiFactorial {d : ℕ} (α : Fin d → ℕ) : ℕ := ∏ j : Fin d, (α j).factorial
+
 /-- Every multi-index factorial is strictly positive. -/
 theorem multiFactorial_pos {d : ℕ} (α : Fin d → ℕ) : 0 < multiFactorial α :=
   Finset.prod_pos fun _ _ ↦ Nat.factorial_pos _
+
 /-- Multi-index factorial expressed as a product of Gamma values `∏ j, Γ(α j + 1)`. -/
 theorem multiFactorial_eq_gamma {d : ℕ} (α : Fin d → ℕ) :
     (multiFactorial α : ℝ) = ∏ j : Fin d, Real.Gamma ((α j : ℝ) + 1) := by
   unfold multiFactorial; push_cast
   exact Finset.prod_congr rfl fun j _ ↦ (Real.Gamma_nat_eq_factorial (α j)).symm
+
 /-- The multivariate complex monomial `z^α = ∏ j, z j ^ α j` on `Fin d → ℂ`. -/
 @[expose] def complexMonomial {d : ℕ} (α : Fin d → ℕ) (z : Fin d → ℂ) : ℂ := ∏ j, z j ^ α j
+
 /-- Every complex monomial `z^α` is entire on `Fin d → ℂ`. -/
 @[fun_prop] theorem differentiable_complexMonomial {d : ℕ} (α : Fin d → ℕ) :
     Differentiable ℂ (complexMonomial α) := by unfold complexMonomial; fun_prop
+
 /-- The weighted Bargmann–Fock sesquilinear inner product `∫ conj (f z) * g z e^{-|z|^2} dV(z)`. -/
 @[expose] noncomputable def bargmannFockInner {d : ℕ} (f g : (Fin d → ℂ) → ℂ) : ℂ :=
   ∫ z : Fin d → ℂ, star (f z) * g z ∂bargmannFockMeasure d
+
 /-- The weighted Bargmann–Fock squared norm `∫ ‖f z‖ ^ 2 e^{-|z|^2} dV(z)`. -/
 @[expose] noncomputable def bargmannFockNormSq {d : ℕ} (f : (Fin d → ℂ) → ℂ) : ℝ :=
   ∫ z : Fin d → ℂ, ‖f z‖ ^ 2 ∂bargmannFockMeasure d
+
 /-- The Bargmann–Fock squared norm is always nonnegative. -/
 theorem bargmannFockNormSq_nonneg {d : ℕ} (f : (Fin d → ℂ) → ℂ) : 0 ≤ bargmannFockNormSq f :=
   integral_nonneg fun _ ↦ sq_nonneg _
@@ -166,17 +180,20 @@ private theorem integrable_norm_pow_mul_exp_neg_sq_complex (k : ℕ) :
   rw [show (fun z : ℂ ↦ ‖z‖ ^ k * Real.exp (-‖z‖ ^ 2)) =
       fun z : ℂ ↦ ‖z‖ ^ (k : ℝ) * Real.exp (-‖z‖ ^ (2 : ℝ)) from
     funext fun z ↦ by rw [Real.rpow_natCast, Real.rpow_two], h]; positivity
+
 private theorem integrable_norm_pow_bargmannFock1D (k : ℕ) :
     Integrable (fun w : ℂ ↦ ‖w‖ ^ k) bargmannFockMeasure1D := by
   rw [bargmannFockMeasure1D, integrable_withDensity_iff_integrable_smul'
     (by fun_prop) (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   simp_rw [ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul, mul_comm (Real.exp _)]
   exact integrable_norm_pow_mul_exp_neg_sq_complex k
+
 private theorem integrable_conj_pow_mul_pow_bargmannFock1D (m n : ℕ) :
     Integrable (fun z : ℂ ↦ star (z ^ m) * z ^ n) bargmannFockMeasure1D :=
   (integrable_norm_pow_bargmannFock1D (m + n)).mono'
     ((continuous_pow m).star.mul (continuous_pow n)).aestronglyMeasurable
     (ae_of_all _ fun z ↦ by rw [norm_mul, norm_star, norm_pow, norm_pow, ← pow_add])
+
 private theorem integral_Ioo_neg_pi_pi_exp_int_mul_I (k : ℤ) :
     ∫ θ in Set.Ioo (-Real.pi) Real.pi, Complex.exp ((k : ℂ) * θ * Complex.I) =
       if k = 0 then (2 * Real.pi : ℂ) else 0 := by
@@ -193,6 +210,7 @@ private theorem integral_Ioo_neg_pi_pi_exp_int_mul_I (k : ℤ) :
         rw [show ((k : ℂ) * Complex.I) * (Real.pi : ℂ) =
           ((k : ℂ) * Complex.I) * (-Real.pi : ℂ) + k * (2 * Real.pi * Complex.I) by ring,
           Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one], sub_self, zero_div]
+
 private theorem integral_Ioi_pow_mul_exp_neg_sq (m : ℕ) :
     ∫ r in Set.Ioi (0 : ℝ), r ^ (2 * m + 1) * Real.exp (-r ^ 2) = (m.factorial : ℝ) / 2 := by
   have hg := _root_.integral_rpow_mul_exp_neg_rpow (p := 2) (q := (2 * m + 1 : ℝ))
@@ -201,6 +219,7 @@ private theorem integral_Ioi_pow_mul_exp_neg_sq (m : ℕ) :
       fun r : ℝ ↦ r ^ (2 * m + 1 : ℝ) * Real.exp (-r ^ (2 : ℝ)) from
     funext fun r ↦ by rw [Real.rpow_two, ← Real.rpow_natCast]; push_cast; rfl, hg,
     show ((2 * (m : ℝ) + 1 + 1) / 2) = (m : ℝ) + 1 by ring, Real.Gamma_nat_eq_factorial]; ring
+
 private theorem integral_conj_pow_mul_pow_bargmannFock1D (m n : ℕ) :
     ∫ z : ℂ, star (z ^ m) * z ^ n ∂bargmannFockMeasure1D =
       if m = n then (Real.pi * (m.factorial : ℝ) : ℂ) else 0 := by
@@ -277,6 +296,7 @@ theorem bargmannFockNormSq_complexMonomial {d : ℕ} (α : Fin d → ℕ) :
     exact integral_congr_ae (ae_of_all _ fun z ↦ by
       dsimp only; rw [Complex.star_def, Complex.conj_mul']; push_cast; rfl)
   exact Complex.ofReal_injective (by simpa [hcast] using hinner)
+
 /-- Gamma-function form of the Bargmann–Fock monomial squared norm:
 `‖z^α‖² = π^d ∏ j, Γ(α j + 1)`. -/
 theorem bargmannFockNormSq_complexMonomial_eq_gamma {d : ℕ} (α : Fin d → ℕ) :
@@ -293,6 +313,7 @@ private theorem integrable_conj_monomial_mul_monomial {d : ℕ} (α β : Fin d �
       fun z ↦ ∏ j : Fin d, (star (z j ^ α j) * z j ^ β j) from
       funext fun z ↦ by simp only [complexMonomial, star_prod, Finset.prod_mul_distrib]]
   exact Integrable.fintype_prod fun j ↦ integrable_conj_pow_mul_pow_bargmannFock1D (α j) (β j)
+
 private theorem norm_sum_monomial_sq_eq {d : ℕ} (S : Finset (Fin d → ℕ)) (c : (Fin d → ℕ) → ℂ)
     (z : Fin d → ℂ) :
     ((‖∑ α ∈ S, c α * complexMonomial α z‖ ^ 2 : ℝ) : ℂ) =
@@ -368,6 +389,7 @@ theorem holomorphicJet_complexMonomial_zero {d : ℕ} (α β : Fin d → ℕ) :
 private theorem two_pi_I_ne_zero' : (2 * Real.pi * Complex.I : ℂ) ≠ 0 :=
   mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'))
     Complex.I_ne_zero
+
 private noncomputable def cauchyJetKernel {d : ℕ} (f : (Fin d → ℂ) → ℂ)
     (c : Fin d → ℂ) (R : Fin d → ℝ) (β : Fin d → ℕ) (w : Fin d → ℂ) : ℂ :=
   (multiFactorial β : ℂ) * ((2 * Real.pi * Complex.I : ℂ)⁻¹ ^ d •
@@ -484,6 +506,7 @@ private theorem iterate_partialDeriv_congr_open {d : ℕ} {U : Set (Fin d → �
     have hev : (TauCeti.partialDeriv k)^[m] F =ᶠ[𝓝 w] (TauCeti.partialDeriv k)^[m] G :=
       Filter.eventually_of_mem (hU.mem_nhds hw) ih
     simp only [TauCeti.partialDeriv_apply, hev.fderiv_eq]
+
 private theorem iterate_partialDeriv_cauchyJetKernel {d : ℕ} {f : (Fin d → ℂ) → ℂ}
     {c : Fin d → ℂ} {R : Fin d → ℝ}
     (hc : ContinuousOn f (Set.univ.pi fun j ↦ Metric.closedBall (c j) (R j)))
@@ -584,6 +607,7 @@ private theorem iteratedDeriv_eq_circleIntegral_zero {g : ℂ → ℂ} (hg : Dif
   simp only [K, sub_zero, zpow_neg, smul_eq_mul] at hk
   rw [show ((k : ℤ) + 1) = ((k + 1 : ℕ) : ℤ) by omega, mul_assoc] at hk
   simpa only [zpow_natCast] using hk
+
 private theorem bargmannFockInner_pow_1D {g : ℂ → ℂ} (hg : Differentiable ℂ g)
     (hL2 : Integrable (fun w : ℂ ↦ ‖g w‖ ^ 2) bargmannFockMeasure1D) (k : ℕ) :
     ∫ w : ℂ, star (w ^ k) * g w ∂bargmannFockMeasure1D = Real.pi * iteratedDeriv k g 0 := by
@@ -664,6 +688,7 @@ private theorem bargmannFockInner_pow_1D {g : ℂ → ℂ} (hg : Differentiable 
     field_simp [Complex.I_ne_zero]
   rw [setIntegral_congr_fun measurableSet_Ioi hinner, integral_mul_const,
     integral_complex_ofReal, integral_Ioi_pow_mul_exp_neg_sq]; push_cast; field_simp [hfac]
+
 private theorem holomorphicJet_fin_succ {d : ℕ} {f : (Fin (d + 1) → ℂ) → ℂ}
     (hf : Differentiable ℂ f) (α : Fin (d + 1) → ℕ) :
     let g : ℂ → ℂ := fun w ↦ holomorphicJet (α ∘ Fin.succ) (fun y ↦ f (Fin.cons w y)) 0
@@ -727,6 +752,7 @@ private theorem holomorphicJet_fin_succ {d : ℕ} {f : (Fin (d + 1) → ℂ) →
     show (Fin.cons (0 : ℂ) (0 : Fin d → ℂ) : Fin (d + 1) → ℂ) = 0 from
       funext fun i ↦ Fin.cases rfl (fun _ ↦ rfl) i,
     holomorphicJet, List.finRange_succ, List.foldr_cons]
+
 private theorem integrable_conj_monomial_mul_of_norm_sq {d : ℕ} {f : (Fin d → ℂ) → ℂ}
     (hf : Differentiable ℂ f)
     (hL2 : Integrable (fun z : Fin d → ℂ ↦ ‖f z‖ ^ 2) (bargmannFockMeasure d))
@@ -737,6 +763,7 @@ private theorem integrable_conj_monomial_mul_of_norm_sq {d : ℕ} {f : (Fin d �
     (ae_of_all _ fun z ↦ by
       dsimp only [Pi.add_apply]; rw [norm_mul, norm_star]
       nlinarith [sq_nonneg (‖complexMonomial α z‖ - ‖f z‖)])
+
 private theorem bessel_of_reproducing {d : ℕ} {f : (Fin d → ℂ) → ℂ}
     (hf : Differentiable ℂ f)
     (hL2 : Integrable (fun z : Fin d → ℂ ↦ ‖f z‖ ^ 2) (bargmannFockMeasure d))
@@ -797,6 +824,7 @@ private theorem bessel_of_reproducing {d : ℕ} {f : (Fin d → ℂ) → ℂ}
       rw [div_mul_eq_mul_div, ← mul_assoc, mul_comm (conj _), mul_assoc, Complex.conj_mul']; ring,
       Complex.ofReal_re]
   linarith [bargmannFockNormSq_nonneg (fun z ↦ f z - p z), hexpand, hp_norm, hcross_val]
+
 private theorem jet_sq_le_of_bessel {d : ℕ} {f : (Fin d → ℂ) → ℂ} {α : Fin d → ℕ}
     (hb : Real.pi ^ d * (‖holomorphicJet α f 0‖ ^ 2 / (multiFactorial α : ℝ)) ≤
       bargmannFockNormSq f) :
@@ -877,6 +905,7 @@ theorem bargmannFockInner_complexMonomial_eq_jet {d : ℕ} {f : (Fin d → ℂ) 
           (fun y ↦ f (Fin.cons w y)) = (Real.pi ^ d : ℂ) * (star (w ^ α 0) * g w)
         rw [ih (hslice_diff w) hw (α ∘ Fin.succ)]; ring),
       integral_const_mul, bargmannFockInner_pow_1D hg_diff hg_L2 (α 0), hg_jet, pow_succ]; ring
+
 private theorem bargmannFock_translation_norm_sq {d : ℕ} {f : (Fin d → ℂ) → ℂ} (w : Fin d → ℂ) :
     (fun z : Fin d → ℂ ↦
       bargmannFockWeight d z * ‖Complex.exp (-∑ j, z j * star (w j)) * f (z + w)‖ ^ 2) =
@@ -891,6 +920,7 @@ private theorem bargmannFock_translation_norm_sq {d : ℕ} {f : (Fin d → ℂ) 
       Complex.normSq (z j) + 2 * (z j * star (w j)).re + Complex.normSq (w j) by
         simp [Complex.normSq_apply, Complex.mul_re]; ring)
   simp only [Pi.add_apply, hcoord, Finset.sum_add_distrib, ← Finset.mul_sum]; ring
+
 private theorem bargmannFock_translate_L2 {d : ℕ} {f : (Fin d → ℂ) → ℂ}
     (hf : Differentiable ℂ f)
     (hL2 : Integrable (fun z : Fin d → ℂ ↦ ‖f z‖ ^ 2) (bargmannFockMeasure d)) (w : Fin d → ℂ) :
@@ -944,6 +974,7 @@ theorem sum_holomorphicJet_norm_sq_le_bargmannFockNormSq {d : ℕ} {f : (Fin d �
     Real.pi ^ d * ∑ α ∈ S, ‖holomorphicJet α f 0‖ ^ 2 / (multiFactorial α : ℝ) ≤
       bargmannFockNormSq f :=
   bessel_of_reproducing hf hL2 S fun α _ ↦ bargmannFockInner_complexMonomial_eq_jet hf hL2 α
+
 /-- **Reproducing-kernel squared bound for multi-index partial derivatives at the origin**:
 `‖∂^α f(0)‖² ≤ (α! / π^d) ‖f‖²`. -/
 theorem norm_holomorphicJet_zero_sq_le_bargmannFockNormSq {d : ℕ} {f : (Fin d → ℂ) → ℂ}
@@ -954,6 +985,7 @@ theorem norm_holomorphicJet_zero_sq_le_bargmannFockNormSq {d : ℕ} {f : (Fin d 
   jet_sq_le_of_bessel (by
     simpa only [Finset.sum_singleton] using
       sum_holomorphicJet_norm_sq_le_bargmannFockNormSq hf hL2 {α})
+
 /-- **Reproducing-kernel norm bound for multi-index partial derivatives at the origin**:
 `‖∂^α f(0)‖ ≤ √(α! / π^d) * √(‖f‖²)`. -/
 theorem norm_holomorphicJet_zero_le_bargmannFockNorm {d : ℕ} {f : (Fin d → ℂ) → ℂ}
@@ -964,6 +996,7 @@ theorem norm_holomorphicJet_zero_le_bargmannFockNorm {d : ℕ} {f : (Fin d → �
   rw [← Real.sqrt_mul (by positivity)]
   exact (Real.sqrt_sq (norm_nonneg _)).symm.trans_le
     (Real.sqrt_le_sqrt (norm_holomorphicJet_zero_sq_le_bargmannFockNormSq hf hL2 α))
+
 /-- **Pointwise Bargmann–Fock reproducing-kernel bound**:
 `‖f(w)‖² ≤ π^{-d} exp (∑ j, ‖w j‖²) ‖f‖²`. -/
 theorem norm_apply_sq_le_bargmannFockNormSq {d : ℕ} {f : (Fin d → ℂ) → ℂ}
@@ -982,9 +1015,11 @@ theorem norm_apply_sq_le_bargmannFockNormSq {d : ℕ} {f : (Fin d → ℂ) → �
 /-- Zero-safe Stirling leading factor: `1` for `n = 0`, and `√(2 π n) (n / e)^n` for `n ≥ 1`. -/
 @[expose] noncomputable def stirlingFactor (n : ℕ) : ℝ :=
   if n = 0 then 1 else Real.sqrt (2 * Real.pi * n) * (n / Real.exp 1) ^ n
+
 /-- Zero-safe Robbins remainder exponent: `0` for `n = 0`, and `1 / (12 n)` for `n ≥ 1`. -/
 @[expose] noncomputable def robbinsRem (n : ℕ) : ℝ :=
   if n = 0 then 0 else 1 / (12 * (n : ℝ))
+
 private theorem stirlingFactor_pos (n : ℕ) : 0 < stirlingFactor n := by
   unfold stirlingFactor; split_ifs with hn
   · exact one_pos
@@ -1040,6 +1075,7 @@ theorem gamma_nat_add_one_stirling_bounds (n : ℕ) :
   · subst hn; simp [stirlingFactor, robbinsRem]
   · simp only [stirlingFactor, robbinsRem, hn, ↓reduceIte]
     exact ⟨Stirling.le_factorial_stirling n, factorial_le_stirling_robbins hn⟩
+
 private theorem multiFactorial_le_stirling {d : ℕ} (α : Fin d → ℕ) :
     (multiFactorial α : ℝ) ≤
       (∏ j : Fin d, stirlingFactor (α j)) * Real.exp (∑ j : Fin d, robbinsRem (α j)) := by
@@ -1047,6 +1083,7 @@ private theorem multiFactorial_le_stirling {d : ℕ} (α : Fin d → ℕ) :
   exact Finset.prod_le_prod₀
     (fun j _ ↦ (Real.Gamma_pos_of_pos (show (0 : ℝ) < (α j : ℝ) + 1 by positivity)).le)
     fun j _ ↦ (gamma_nat_add_one_stirling_bounds (α j)).2
+
 /-- **Two-sided Stirling/Gamma sandwich for Bargmann–Fock monomial squared norms**. -/
 theorem bargmannFockNormSq_complexMonomial_stirling {d : ℕ} (α : Fin d → ℕ) :
     Real.pi ^ d * (∏ j : Fin d, stirlingFactor (α j)) ≤
@@ -1060,6 +1097,7 @@ theorem bargmannFockNormSq_complexMonomial_stirling {d : ℕ} (α : Fin d → �
           fun j _ ↦ (gamma_nat_add_one_stirling_bounds (α j)).1) (pow_nonneg Real.pi_pos.le d),
    by rw [bargmannFockNormSq_complexMonomial, mul_assoc]
       exact mul_le_mul_of_nonneg_left (multiFactorial_le_stirling α) (pow_nonneg Real.pi_pos.le d)⟩
+
 /-- **Asymptotic Stirling equivalence for diagonal Bargmann–Fock monomial norms**. -/
 theorem bargmannFockNormSq_diagMonomial_isEquivalent_stirling (d : ℕ) :
     (fun k : ℕ ↦ bargmannFockNormSq (complexMonomial (fun _ : Fin d ↦ k))) ~[atTop]
@@ -1070,6 +1108,7 @@ theorem bargmannFockNormSq_diagMonomial_isEquivalent_stirling (d : ℕ) :
           Finset.card_univ, Fintype.card_fin]; push_cast; rfl]
   exact Asymptotics.IsEquivalent.mul Asymptotics.IsEquivalent.refl
     (Stirling.factorial_isEquivalent_stirling.pow d)
+
 /-- **Polydisc Cauchy–Stirling jet bound for local holomorphic functions**. -/
 theorem norm_holomorphicJet_polydisc_stirling {d : ℕ} {f : (Fin d → ℂ) → ℂ}
     {c : Fin d → ℂ} {R : Fin d → ℝ} {M : ℝ} (hM : 0 ≤ M) (hR : ∀ j : Fin d, 0 < R j)
@@ -1173,16 +1212,19 @@ theorem bargmannFockNormSq_monomial_dimOne_two :
     bargmannFockNormSq (complexMonomial (![2] : Fin 1 → ℕ)) = 2 * Real.pi := by
   rw [bargmannFockNormSq_complexMonomial, multiFactorial]
   norm_num [Fin.prod_univ_one, Nat.factorial]; ring
+
 /-- Closed ground evaluation in dimension `2`: `‖z₀ z₁²‖² = 2 π²`. -/
 theorem bargmannFockNormSq_monomial_dimTwo_one_two :
     bargmannFockNormSq (complexMonomial (![1, 2] : Fin 2 → ℕ)) = 2 * Real.pi ^ 2 := by
   rw [bargmannFockNormSq_complexMonomial, multiFactorial]
   norm_num [Fin.prod_univ_two, Nat.factorial]; ring
+
 /-- Closed ground evaluation of monomial orthogonality in dimension `2`: `⟪z₀, z₁⟫ = 0`. -/
 theorem bargmannFockInner_monomial_dimTwo_ortho :
     bargmannFockInner (complexMonomial (![1, 0] : Fin 2 → ℕ))
       (complexMonomial (![0, 1] : Fin 2 → ℕ)) = 0 := by
   rw [bargmannFockInner_complexMonomial]; simp [show (![1, 0] : Fin 2 → ℕ) ≠ ![0, 1] by decide]
+
 /-- Closed ground attainment of the reproducing-kernel jet bound in dimension `1` for `z₀²`. -/
 theorem bargmannFock_jet_attainment_dimOne_two :
     ‖holomorphicJet (![2] : Fin 1 → ℕ) (complexMonomial (![2] : Fin 1 → ℕ)) 0‖ ^ 2 =
@@ -1194,6 +1236,7 @@ theorem bargmannFock_jet_attainment_dimOne_two :
     Nat.factorial] at hj ⊢
   rw [hj, bargmannFockNormSq_monomial_dimOne_two]
   exact ⟨by field_simp [Real.pi_pos.ne']; norm_num, by norm_num⟩
+
 /-- Closed numerical evaluation of the two-sided Robbins–Stirling sandwich at `n = 3`. -/
 theorem robbins_stirling_bounds_three :
     Real.sqrt (6 * Real.pi) * (3 / Real.exp 1) ^ 3 ≤ 6 ∧

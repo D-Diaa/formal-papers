@@ -9,12 +9,13 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Uniform Basic Energy and Bresch–Desjardins Entropy Bounds
+# Unified Flux-Dissipation Closure and Uniform Basic Energy Bound
 
-This module proves the unified flux-dissipation Grönwall closure and deduces time-horizon-uniform
-basic energy and Bresch–Desjardins (BD) entropy bounds for smooth admissible unit-viscosity
-solutions `(v, u)` of the 1D Lagrangian compressible Navier–Stokes equations on `[0, T₁] × ℝ`
-(`0 < T₁ ≤ T`), with constants independent of `T₁`, `v`, and `u`.
+This module proves the unified flux-dissipation Grönwall closure (`slab_energy_gronwall_of_flux`)
+and deduces a time-horizon-uniform basic relative energy and viscous dissipation bound
+(`slab_basic_energy_bound`) for smooth admissible solutions `(v, u)` of the 1D Lagrangian
+compressible Navier–Stokes equations on `[0, T₁] × ℝ` (`0 < T₁ ≤ T`), with constants independent
+of `T₁`, `v`, and `u`.
 -/
 
 public section

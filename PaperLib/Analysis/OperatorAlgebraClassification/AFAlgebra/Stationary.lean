@@ -47,15 +47,18 @@ theorem simplicialTransMatrix_const {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) {
   induction j, hij using Nat.le_induction with
   | base => simp
   | succ k hik ih => rw [simplicialTransMatrix_succ_of_le _ _ hik, ih, Nat.succ_sub hik, pow_succ']
+
 private lemma simplicialTransMap_const {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) {i j : ℕ}
     (hij : i ≤ j) (x : Fin n → ℤ) :
     simplicialTransMap (fun _ ↦ n) (fun _ ↦ M) i j hij x = (M ^ (j - i)).mulVec x := by
   rw [simplicialTransMap_apply, simplicialTransMatrix_const]
+
 private lemma natMatrix_map_pow {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) (m : ℕ) :
     (A ^ m).map (Nat.cast : ℕ → ℤ) = (A.map (Nat.cast : ℕ → ℤ)) ^ m := by
   induction m with
   | zero => ext i j; by_cases h : i = j <;> simp [h]
   | succ m ih => rw [pow_succ, pow_succ, ← ih]; exact Matrix.map_mul (f := Nat.castRingHom ℤ)
+
 private lemma intMap_nonneg {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) (i j : Fin n) :
     0 ≤ (A.map (Nat.cast : ℕ → ℤ)) i j := Nat.cast_nonneg _
 
@@ -70,11 +73,16 @@ namespace BratteliDiagram
 section StationaryAPI
 variable {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) (d : Fin n → ℕ)
 theorem stationary_def : stationary A d = ⟨fun _ ↦ n, fun _ ↦ A, d⟩ := rfl
+
 @[simp, grind =] theorem stationary_rank (k : ℕ) : (stationary A d).rank k = n := rfl
+
 @[simp, grind =] theorem stationary_mult (k : ℕ) : (stationary A d).mult k = A := rfl
+
 @[simp, grind =] theorem stationary_initDim : (stationary A d).initDim = d := rfl
+
 @[simp, grind =] theorem stationary_intMult (k : ℕ) :
     (stationary A d).intMult k = A.map (Nat.cast : ℕ → ℤ) := rfl
+
 @[simp, grind =] theorem stationary_intInitDim (j : Fin n) :
     (stationary A d).intInitDim j = (d j : ℤ) := rfl
 
@@ -157,8 +165,10 @@ theorem isUnital_stationary_of_isPrimitive {n : ℕ} {A : Matrix (Fin n) (Fin n)
     rw [pow_succ', Matrix.mul_apply]
     exact Finset.sum_eq_zero fun j _ ↦ by rw [hrow j, zero_mul]
   have hp := hpos i i; rw [show k.succ = k + 1 from rfl, h0] at hp; omega
+
 theorem stationary_allOnes_eq :
     stationary (Matrix.of fun _ _ : Fin 2 ↦ (1 : ℕ)) (fun _ ↦ 1) = stationaryAllOnesBratteli := rfl
+
 theorem stationary_decoupledDyadic_eq :
     stationary (Matrix.of fun i j : Fin 2 ↦ if i.1 = j.1 then 2 else 0) (fun _ ↦ 1) =
       decoupledDyadicBratteli := rfl
@@ -209,6 +219,7 @@ private noncomputable def liftConstOrderIso :
     rw [hg_eq, hB]; exact hc₂ k w hw, fun hg ↦ by
     obtain ⟨k, v, hv, rfl⟩ := mem_simplicialLimitCone_iff.mp hg
     change F (simplicialOf (fun _ ↦ n) (fun _ ↦ M₁) k v) ∈ _; rw [hF]; exact hc₁ k v hv⟩
+
 private lemma liftConstOrderIso_stage (k : ℕ) (v : Fin n → ℤ) :
     WithCone.ofCone (simplicialLimitCone (fun _ ↦ n) (fun _ ↦ M₂) (fun _ ↦ h₂))
         (liftConstOrderIso h₁ h₂ fwd hfwd bwd hbwd hleft hright hc₁ hc₂
@@ -217,6 +228,7 @@ private lemma liftConstOrderIso_stage (k : ℕ) (v : Fin n → ℤ) :
     ofCone_simplicialOrderHom_apply, simplicialOf_def]
   exact DirectLimit.Module.lift_of (G := fun _ : ℕ ↦ Fin n → ℤ)
     (f := simplicialTransMap (fun _ ↦ n) (fun _ ↦ M₁)) fwd hfwd (i := k) v
+
 private lemma liftConstOrderIso_symm_stage (k : ℕ) (w : Fin n → ℤ) :
     WithCone.ofCone (simplicialLimitCone (fun _ ↦ n) (fun _ ↦ M₁) (fun _ ↦ h₁))
         ((liftConstOrderIso h₁ h₂ fwd hfwd bwd hbwd hleft hright hc₁ hc₂).symm
@@ -266,12 +278,14 @@ private noncomputable def shiftConstIso {n : ℕ} (A : Matrix (Fin n) (Fin n) �
     (fun k w hw ↦ mem_simplicialLimitCone_iff.mpr
       ⟨k, (A.map (Nat.cast : ℕ → ℤ)).mulVec w,
         mulVec_mem_stdSimplicialCone (intMap_nonneg A) hw, rfl⟩)
+
 private lemma shiftConstIso_stage {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) (k : ℕ)
     (x : Fin n → ℤ) :
     WithCone.ofCone _ (shiftConstIso A (simplicialOrderHom (fun _ ↦ n)
       (fun _ ↦ A.map (Nat.cast : ℕ → ℤ)) (fun _ ↦ intMap_nonneg A) k x)) =
       simplicialOf (fun _ ↦ n) (fun _ ↦ A.map (Nat.cast : ℕ → ℤ)) (k + 1) x := by
   rw [shiftConstIso, liftConstOrderIso_stage]
+
 private lemma shiftConstIso_symm_stage {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) (k : ℕ)
     (x : Fin n → ℤ) :
     WithCone.ofCone _ ((shiftConstIso A).symm (simplicialOrderHom (fun _ ↦ n)
@@ -285,11 +299,13 @@ stage `k + 1` (inverse to multiplication by `A.map Nat.cast` at every stage). -/
 noncomputable def stationaryShiftOrderIso {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
     (d : Fin n → ℕ) : (stationary A d).DimensionGroup ≃+o (stationary A d).DimensionGroup :=
   shiftConstIso A
+
 theorem stationaryShiftOrderIso_stageOrderHom {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
     (d : Fin n → ℕ) (k : ℕ) (x : Fin n → ℤ) :
     stationaryShiftOrderIso A d ((stationary A d).stageOrderHom k x) =
       (stationary A d).stageOrderHom (k + 1) x := by
   exact (WithCone.ofCone _).injective (shiftConstIso_stage A k x)
+
 theorem stationaryShiftOrderIso_symm_stageOrderHom {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
     (d : Fin n → ℕ) (k : ℕ) (x : Fin n → ℤ) :
     (stationaryShiftOrderIso A d).symm ((stationary A d).stageOrderHom k x) =
@@ -304,8 +320,10 @@ end BratteliDiagram
 (Exact recovery holds under `∀ i j, 0 ≤ U.1 i j`.) -/
 @[expose] def natMatOfGL {n : ℕ} (U : Matrix.GeneralLinearGroup (Fin n) ℤ) :
     Matrix (Fin n) (Fin n) ℕ := U.1.map Int.toNat
+
 theorem natMatOfGL_def {n : ℕ} (U : Matrix.GeneralLinearGroup (Fin n) ℤ) :
     natMatOfGL U = U.1.map Int.toNat := rfl
+
 @[simp, grind =] theorem natMatOfGL_apply {n : ℕ} (U : Matrix.GeneralLinearGroup (Fin n) ℤ)
     (i j : Fin n) : natMatOfGL U i j = (U.1 i j).toNat := rfl
 
@@ -328,13 +346,16 @@ private noncomputable def congrConstIso {n : ℕ} {M₁ M₂ : Matrix (Fin n) (F
     WithCone (simplicialLimitCone (fun _ ↦ n) (fun _ ↦ M₁) (fun _ ↦ h₁)) ≃+o
       WithCone (simplicialLimitCone (fun _ ↦ n) (fun _ ↦ M₂) (fun _ ↦ h₂)) := by
   subst h; exact OrderAddMonoidIso.refl _
+
 private lemma congrConstIso_stage {n : ℕ} {M₁ M₂ : Matrix (Fin n) (Fin n) ℤ}
     (h₁ : ∀ i j, 0 ≤ M₁ i j) (h₂ : ∀ i j, 0 ≤ M₂ i j) (h : M₁ = M₂) (k : ℕ) (x : Fin n → ℤ) :
     congrConstIso h₁ h₂ h (simplicialOrderHom (fun _ ↦ n) (fun _ ↦ M₁) (fun _ ↦ h₁) k x) =
       simplicialOrderHom (fun _ ↦ n) (fun _ ↦ M₂) (fun _ ↦ h₂) k x := by subst h; rfl
+
 theorem stationary_intMult_natMatOfGL {n : ℕ} (U : Matrix.GeneralLinearGroup (Fin n) ℤ)
     (hU : ∀ i j : Fin n, 0 ≤ U.1 i j) (d : Fin n → ℕ) (k : ℕ) :
     (stationary (natMatOfGL U) d).intMult k = U.1 := map_natCast_natMatOfGL U hU
+
 @[grind =] theorem isUnital_stationary_natMatOfGL_iff {n : ℕ}
     (U : Matrix.GeneralLinearGroup (Fin n) ℤ) (hU : ∀ i j : Fin n, 0 ≤ U.1 i j) (d : Fin n → ℕ) :
     (stationary (natMatOfGL U) d).IsUnital ↔ ∀ j : Fin n, 1 ≤ d j := by
@@ -352,6 +373,7 @@ noncomputable def stationaryUnimodularOrderIso :
       WithCone (unimodularUnionCone (fun _ ↦ U) (fun _ ↦ hU)) :=
   (congrConstIso (intMap_nonneg (natMatOfGL U)) hU (map_natCast_natMatOfGL U hU)).trans
     (unimodularSimplicialOrderAddMonoidIso (fun _ ↦ U) (fun _ ↦ hU))
+
 theorem ofCone_stationary_unimodularIso_apply (k : ℕ) (x : Fin n → ℤ) :
     WithCone.ofCone (unimodularUnionCone (fun _ ↦ U) (fun _ ↦ hU))
       (stationaryUnimodularOrderIso U hU d
@@ -362,6 +384,7 @@ theorem ofCone_stationary_unimodularIso_apply (k : ℕ) (x : Fin n → ℤ) :
     (simplicialOrderHom (fun _ ↦ n) _ (fun _ ↦ intMap_nonneg (natMatOfGL U)) k x)) = _
   rw [OrderAddMonoidIso.trans_apply, congrConstIso_stage,
     ofCone_unimodularSimplicialOrderAddMonoidIso_apply, unimodularCumul_const]
+
 @[simp] theorem stationary_unimodularIso_orderUnit :
     stationaryUnimodularOrderIso U hU d
         (stationary (natMatOfGL U) d).orderUnit =
@@ -369,6 +392,7 @@ theorem ofCone_stationary_unimodularIso_apply (k : ℕ) (x : Fin n → ℤ) :
   (WithCone.ofCone _).injective <|
     (ofCone_stationary_unimodularIso_apply U hU d 0 (fun j ↦ (d j : ℤ))).trans <| by
       rw [pow_zero, inv_one, WithCone.ofCone_toCone]; simp
+
 @[simp] theorem stationary_unimodularIso_symm_toCone (x : Fin n → ℤ) :
     (stationaryUnimodularOrderIso U hU d).symm
         (WithCone.toCone (unimodularUnionCone (fun _ ↦ U) (fun _ ↦ hU)) x) =
@@ -418,19 +442,24 @@ theorem nonempty_dimensionState_stationary_natMatOfGL {n : ℕ} (hn : 0 < n)
     (A : Matrix (Fin n) (Fin n) ℕ) (d₁ d₂ : Fin n → ℕ) :
     (stationary A d₁).DimensionGroup ≃+o (stationary A d₂).DimensionGroup :=
   OrderAddMonoidIso.refl _
+
 theorem stationaryDimensionGroupInitDimIso_stageOrderHom {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℕ) (d₁ d₂ : Fin n → ℕ) (k : ℕ) (x : Fin n → ℤ) :
     stationaryDimensionGroupInitDimIso A d₁ d₂ ((stationary A d₁).stageOrderHom k x) =
       (stationary A d₂).stageOrderHom k x := rfl
+
 private def permLin {n : ℕ} (τ : Equiv.Perm (Fin n)) : (Fin n → ℤ) →ₗ[ℤ] (Fin n → ℤ) where
   toFun v := v ∘ τ; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 private lemma permLin_apply {n : ℕ} (τ : Equiv.Perm (Fin n)) (v : Fin n → ℤ) :
     permLin τ v = v ∘ τ := rfl
+
 private lemma submatrix_mulVec_comp {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
     (σ : Equiv.Perm (Fin n)) (v : Fin n → ℤ) :
     (M.submatrix σ σ).mulVec (v ∘ σ) = M.mulVec v ∘ σ := by
   ext i; simp only [Matrix.mulVec, dotProduct, Matrix.submatrix_apply, Function.comp_apply]
   exact Fintype.sum_equiv σ _ _ fun _ ↦ rfl
+
 private lemma submatrix_pow {R : Type*} [Semiring R] {n : ℕ} (A : Matrix (Fin n) (Fin n) R)
     (σ : Equiv.Perm (Fin n)) (m : ℕ) : (A.submatrix σ σ) ^ m = (A ^ m).submatrix σ σ := by
   induction m with
@@ -441,6 +470,7 @@ private lemma submatrix_pow {R : Type*} [Semiring R] {n : ℕ} (A : Matrix (Fin 
     rw [pow_succ, pow_succ, ih]; ext i j
     simp only [Matrix.mul_apply, Matrix.submatrix_apply]
     exact Fintype.sum_equiv σ _ _ fun _ ↦ rfl
+
 private noncomputable def submatrixConstIso {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
     (σ : Equiv.Perm (Fin n)) :
     WithCone (simplicialLimitCone (fun _ ↦ n) (fun _ ↦ A.map (Nat.cast : ℕ → ℤ))
@@ -486,12 +516,14 @@ private noncomputable def submatrixConstIso {n : ℕ} (A : Matrix (Fin n) (Fin n
       exact congrArg (simplicialOf (fun _ ↦ n) _ k) (by ext i; simp))
     (fun k v hv ↦ mem_simplicialLimitCone_iff.mpr ⟨k, v ∘ σ, fun i ↦ hv (σ i), rfl⟩)
     (fun k w hw ↦ mem_simplicialLimitCone_iff.mpr ⟨k, w ∘ σ.symm, fun i ↦ hw (σ.symm i), rfl⟩)
+
 private lemma submatrixConstIso_stage {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
     (σ : Equiv.Perm (Fin n)) (k : ℕ) (v : Fin n → ℤ) :
     WithCone.ofCone _ (submatrixConstIso A σ (simplicialOrderHom (fun _ ↦ n)
       (fun _ ↦ A.map (Nat.cast : ℕ → ℤ)) (fun _ ↦ intMap_nonneg A) k v)) =
       simplicialOf (fun _ ↦ n) (fun _ ↦ (A.submatrix σ σ).map (Nat.cast : ℕ → ℤ)) k (v ∘ σ) := by
   rw [submatrixConstIso, liftConstOrderIso_stage]; rfl
+
 private lemma submatrixConstIso_symm_stage {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
     (σ : Equiv.Perm (Fin n)) (k : ℕ) (w : Fin n → ℤ) :
     WithCone.ofCone _ ((submatrixConstIso A σ).symm (simplicialOrderHom (fun _ ↦ n)
@@ -509,6 +541,7 @@ theorem isUnital_stationary_submatrix_iff :
     fun ⟨hd, hA⟩ ↦ ⟨fun j ↦ hd (σ j), fun i ↦ ?_⟩⟩
   · obtain ⟨j, hj⟩ := hA (σ.symm i); exact ⟨σ j, by simpa using hj⟩
   · obtain ⟨j, hj⟩ := hA (σ i); exact ⟨σ.symm j, by simpa using hj⟩
+
 theorem isPrimitive_stationary_submatrix_iff :
     (stationary (A.submatrix σ σ) (d ∘ σ)).IsPrimitive ↔ (stationary A d).IsPrimitive := by
   simp only [isPrimitive_stationary_iff, submatrix_pow, Matrix.submatrix_apply]
@@ -521,15 +554,18 @@ noncomputable def stationarySubmatrixOrderIso :
     (stationary A d).DimensionGroup ≃+o
       (stationary (A.submatrix σ σ) (d ∘ σ)).DimensionGroup :=
   submatrixConstIso A σ
+
 theorem stationarySubmatrixOrderIso_stageOrderHom (k : ℕ) (v : Fin n → ℤ) :
     stationarySubmatrixOrderIso A d σ ((stationary A d).stageOrderHom k v) =
       (stationary (A.submatrix σ σ) (d ∘ σ)).stageOrderHom k (v ∘ σ) := by
   exact (WithCone.ofCone _).injective (submatrixConstIso_stage A σ k v)
+
 theorem stationarySubmatrixOrderIso_symm_stageOrderHom (k : ℕ) (w : Fin n → ℤ) :
     (stationarySubmatrixOrderIso A d σ).symm
         ((stationary (A.submatrix σ σ) (d ∘ σ)).stageOrderHom k w) =
       (stationary A d).stageOrderHom k (w ∘ σ.symm) := by
   exact (WithCone.ofCone _).injective (submatrixConstIso_symm_stage A σ k w)
+
 @[simp] theorem stationarySubmatrixOrderIso_orderUnit :
     stationarySubmatrixOrderIso A d σ (stationary A d).orderUnit =
       (stationary (A.submatrix σ σ) (d ∘ σ)).orderUnit :=
@@ -599,6 +635,7 @@ theorem isUnit_charpoly_coeff_zero_iff {A : Matrix m m R} :
     IsUnit (A.charpoly.coeff 0) ↔ IsUnit A.det := by
   rw [det_eq_sign_charpoly_coeff, IsUnit.mul_iff]
   exact ⟨fun h ↦ ⟨(isUnit_one.neg).pow _, h⟩, fun ⟨_, h⟩ ↦ h⟩
+
 theorem isUnit_charpoly_coeff_zero_of_isUnit_det {A : Matrix m m R} (h : IsUnit A.det) :
     IsUnit (A.charpoly.coeff 0) := isUnit_charpoly_coeff_zero_iff.mpr h
 
@@ -652,9 +689,11 @@ variable {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℤ}
 theorem areCompanion_def (A B : Matrix (Fin n) (Fin n) ℤ) :
     AreCompanion A B = (A.charpoly = B.charpoly ∧
       ¬ ∃ U : Matrix.GeneralLinearGroup (Fin n) ℤ, U.1 * A * (U⁻¹).1 = B) := rfl
+
 @[grind =] theorem areCompanion_iff :
     AreCompanion A B ↔ A.charpoly = B.charpoly ∧
       ¬ ∃ U : Matrix.GeneralLinearGroup (Fin n) ℤ, U.1 * A * (U⁻¹).1 = B := Iff.rfl
+
 private lemma charpoly_gl_conj (U : Matrix.GeneralLinearGroup (Fin n) ℤ)
     (A : Matrix (Fin n) (Fin n) ℤ) : (U.1 * A * (U⁻¹).1).charpoly = A.charpoly := by
   rw [Matrix.charpoly_mul_comm, ← Matrix.mul_assoc, Units.inv_mul, Matrix.one_mul]
@@ -664,20 +703,27 @@ theorem gl_conj_eq_iff_mul_eq_mul (U : Matrix.GeneralLinearGroup (Fin n) ℤ)
     (A B : Matrix (Fin n) (Fin n) ℤ) : U.1 * A * (U⁻¹).1 = B ↔ U.1 * A = B * U.1 :=
   ⟨fun h ↦ by rw [← h, Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one],
    fun h ↦ by rw [h, Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]⟩
+
 theorem areCompanion_symm (h : AreCompanion A B) : AreCompanion B A := by
   refine ⟨h.1.symm, fun ⟨U, hU⟩ ↦ h.2 ⟨U⁻¹, ?_⟩⟩
   rw [inv_inv, ← hU]; simp only [Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one]
   rw [← Matrix.mul_assoc, Units.inv_mul, Matrix.one_mul]
+
 theorem areCompanion_comm : AreCompanion A B ↔ AreCompanion B A :=
   ⟨areCompanion_symm, areCompanion_symm⟩
+
 theorem not_areCompanion_self (A : Matrix (Fin n) (Fin n) ℤ) : ¬ AreCompanion A A :=
   fun h ↦ h.2 ⟨1, by simp⟩
+
 theorem not_areCompanion_of_gl_conj (U : Matrix.GeneralLinearGroup (Fin n) ℤ)
     (h : U.1 * A * (U⁻¹).1 = B) : ¬ AreCompanion A B := fun hC ↦ hC.2 ⟨U, h⟩
+
 theorem det_eq_of_areCompanion (h : AreCompanion A B) : A.det = B.det := by
   rw [det_eq_sign_charpoly_coeff, det_eq_sign_charpoly_coeff, h.1]
+
 theorem trace_eq_of_areCompanion (h : AreCompanion A B) : A.trace = B.trace := by
   rw [trace_eq_neg_charpoly_nextCoeff, trace_eq_neg_charpoly_nextCoeff, h.1]
+
 theorem isUnit_det_iff_of_areCompanion (h : AreCompanion A B) : IsUnit A.det ↔ IsUnit B.det := by
   rw [det_eq_of_areCompanion h]
 
@@ -707,10 +753,13 @@ end CompanionAPI
   inv_val := by
     ext i k; simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.one_apply, ite_mul, one_mul,
       zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Equiv.apply_symm_apply]
+
 @[simp, grind =] theorem permGL_apply {n : ℕ} (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
     (permGL σ).1 i j = if σ i = j then 1 else 0 := rfl
+
 @[simp, grind =] theorem permGL_inv_apply {n : ℕ} (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
     ((permGL σ)⁻¹).1 i j = if σ.symm i = j then 1 else 0 := rfl
+
 theorem permGL_conj_eq_submatrix {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ)
     (σ : Equiv.Perm (Fin n)) : (permGL σ).1 * A * ((permGL σ)⁻¹).1 = A.submatrix σ σ := by
   ext i k; rw [Matrix.mul_apply]
@@ -721,6 +770,7 @@ theorem permGL_conj_eq_submatrix {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ)
   · intro j _ hjk
     have : σ.symm j ≠ k := fun h ↦ hjk (by rw [← h, Equiv.apply_symm_apply]); simp [this]
   · intro h; exact (h (Finset.mem_univ _)).elim
+
 theorem not_areCompanion_submatrix_perm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ)
     (σ : Equiv.Perm (Fin n)) : ¬ AreCompanion A (A.submatrix σ σ) :=
   not_areCompanion_of_gl_conj (permGL σ) (permGL_conj_eq_submatrix A σ)
@@ -755,18 +805,24 @@ theorem companionMatrix15B_def :
 
 @[simp] theorem det_companionMatrix15A : companionMatrix15A.det = 1 := by
   norm_num [companionMatrix15A, Matrix.det_fin_two]
+
 @[simp] theorem det_companionMatrix15B : companionMatrix15B.det = 1 := by
   norm_num [companionMatrix15B, Matrix.det_fin_two]
+
 @[simp] theorem trace_companionMatrix15A : companionMatrix15A.trace = 8 := by
   norm_num [companionMatrix15A, Matrix.trace, Fin.sum_univ_two]
+
 @[simp] theorem trace_companionMatrix15B : companionMatrix15B.trace = 8 := by
   norm_num [companionMatrix15B, Matrix.trace, Fin.sum_univ_two]
+
 @[simp] theorem charpoly_companionMatrix15A :
     companionMatrix15A.charpoly = Polynomial.X ^ 2 - 8 * Polynomial.X + 1 := by
   rw [Matrix.charpoly_fin_two, trace_companionMatrix15A, det_companionMatrix15A]; simp
+
 @[simp] theorem charpoly_companionMatrix15B :
     companionMatrix15B.charpoly = Polynomial.X ^ 2 - 8 * Polynomial.X + 1 := by
   rw [Matrix.charpoly_fin_two, trace_companionMatrix15B, det_companionMatrix15B]; simp
+
 private lemma aeval_charpoly_15_sign (s : ℝ) (hs : s ^ 2 = 15) :
     Polynomial.aeval (4 + s) companionMatrix15A.charpoly = 0 := by
   rw [charpoly_companionMatrix15A]
@@ -777,6 +833,7 @@ private lemma aeval_charpoly_15_sign (s : ℝ) (hs : s ^ 2 = 15) :
 theorem aeval_charpoly_companionMatrix15A_add_sqrt :
     Polynomial.aeval (4 + Real.sqrt 15) companionMatrix15A.charpoly = 0 :=
   aeval_charpoly_15_sign (Real.sqrt 15) (Real.sq_sqrt (by norm_num))
+
 theorem aeval_charpoly_companionMatrix15A_sub_sqrt :
     Polynomial.aeval (4 - Real.sqrt 15) companionMatrix15A.charpoly = 0 := by
   rw [sub_eq_add_neg]
@@ -799,29 +856,41 @@ theorem aeval_charpoly_companionMatrix15A_sub_sqrt :
     norm_num [companionMatrix15B, Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;>
     norm_num [companionMatrix15B, Matrix.mul_apply, Fin.sum_univ_two]
+
 @[simp] theorem companionGL15A_val : companionGL15A.1 = companionMatrix15A := rfl
+
 @[simp] theorem companionGL15B_val : companionGL15B.1 = companionMatrix15B := rfl
+
 theorem companionMatrix15A_pos (i j : Fin 2) : 1 ≤ companionMatrix15A i j := by
   fin_cases i <;> fin_cases j <;> norm_num [companionMatrix15A]
+
 theorem companionMatrix15B_pos (i j : Fin 2) : 1 ≤ companionMatrix15B i j := by
   fin_cases i <;> fin_cases j <;> norm_num [companionMatrix15B]
+
 theorem companionGL15A_nonneg (i j : Fin 2) : 0 ≤ companionGL15A.1 i j :=
   zero_le_one.trans (companionMatrix15A_pos i j)
+
 theorem companionGL15B_nonneg (i j : Fin 2) : 0 ≤ companionGL15B.1 i j :=
   zero_le_one.trans (companionMatrix15B_pos i j)
+
 theorem natMatOfGL_companionGL15A_pos (i j : Fin 2) : 1 ≤ Order.natMatOfGL companionGL15A i j := by
   have h := companionMatrix15A_pos i j; rw [Order.natMatOfGL_apply, companionGL15A_val]; omega
+
 theorem natMatOfGL_companionGL15B_pos (i j : Fin 2) : 1 ≤ Order.natMatOfGL companionGL15B i j := by
   have h := companionMatrix15B_pos i j; rw [Order.natMatOfGL_apply, companionGL15B_val]; omega
+
 theorem isPrimitive_stationary_companion15A (d : Fin 2 → ℕ) :
     (Order.BratteliDiagram.stationary (Order.natMatOfGL companionGL15A) d).IsPrimitive :=
   Order.BratteliDiagram.isPrimitive_stationary_of_pos natMatOfGL_companionGL15A_pos d
+
 theorem isPrimitive_stationary_companion15B (d : Fin 2 → ℕ) :
     (Order.BratteliDiagram.stationary (Order.natMatOfGL companionGL15B) d).IsPrimitive :=
   Order.BratteliDiagram.isPrimitive_stationary_of_pos natMatOfGL_companionGL15B_pos d
+
 theorem isUnital_stationary_companion15A {d : Fin 2 → ℕ} (hd : ∀ j : Fin 2, 1 ≤ d j) :
     (Order.BratteliDiagram.stationary (Order.natMatOfGL companionGL15A) d).IsUnital :=
   Order.BratteliDiagram.isUnital_stationary_of_pos natMatOfGL_companionGL15A_pos hd
+
 theorem isUnital_stationary_companion15B {d : Fin 2 → ℕ} (hd : ∀ j : Fin 2, 1 ≤ d j) :
     (Order.BratteliDiagram.stationary (Order.natMatOfGL companionGL15B) d).IsUnital :=
   Order.BratteliDiagram.isUnital_stationary_of_pos natMatOfGL_companionGL15B_pos hd
@@ -866,6 +935,7 @@ theorem not_areCompanion_companionMatrix15A_self :
     ext i j; fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by
     ext i j; fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+
 @[simp] theorem det_swapGL2 : swapGL2.1.det = -1 := by norm_num [swapGL2, Matrix.det_fin_two]
 
 /-- Negative witness (distinct conjugate matrices): `companionMatrix15A` and its transpose

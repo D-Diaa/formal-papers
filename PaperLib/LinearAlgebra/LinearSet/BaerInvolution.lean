@@ -1301,6 +1301,7 @@ namespace BaerInvolution
 scoped instance (priority := low) instBaerInvRingHomInvPair
     {R₁ R₂ : Type*} [Field R₁] [Field R₂] (e : R₁ ≃+* R₂) :
     RingHomInvPair e.toRingHom e.symm.toRingHom := RingHomInvPair.of_ringEquiv e
+
 scoped instance (priority := low) instBaerInvRingHomInvPairSymm
     {R₁ R₂ : Type*} [Field R₁] [Field R₂] (e : R₁ ≃+* R₂) :
     RingHomInvPair e.symm.toRingHom e.toRingHom := RingHomInvPair.of_ringEquiv_symm e

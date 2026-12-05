@@ -53,6 +53,7 @@ variable {numMats n : ℕ}
   /-- Number of initial scalars. -/ numInitScalars : ℕ
   /-- Number of initial vectors. -/ numInitVecs : ℕ
   /-- Number of initial square matrices. -/ numInitMats : ℕ
+
 /-- Statically bounds-checked tensor program body transforming `(nv, ns)` to `(nv', ns')`. -/
 inductive NexorTBody (numMats : ℕ) : ℕ → ℕ → ℕ → ℕ → Type where
   | nil {nv ns : ℕ} : NexorTBody numMats nv ns nv ns
@@ -63,20 +64,25 @@ inductive NexorTBody (numMats : ℕ) : ℕ → ℕ → ℕ → ℕ → Type wher
   | outerNonlin {nv ns nv' ns' : ℕ} (order : ℕ)
       (ψ : (Fin (order + 1) → Fin nv → ℝ) → (Fin ns → ℝ) → ℝ)
       (rest : NexorTBody numMats (nv + 1) ns nv' ns') : NexorTBody numMats nv ns nv' ns'
+
 /-- Initial finite-width scalars, vectors, and square matrices at width `n`. -/
 @[ext] structure NexorTInit (hdr : NexorTHeader) (n : ℕ) where
   /-- Initial scalar values. -/ initScalars : Fin hdr.numInitScalars → ℝ
   /-- Initial vector values in `ℝ^n`. -/ initVecs : Fin hdr.numInitVecs → Fin n → ℝ
   /-- Initial `n × n` matrices. -/ initMats : Fin hdr.numInitMats → Matrix (Fin n) (Fin n) ℝ
+
 /-- Execution state storing `nv` vectors of length `n` and `ns` scalars. -/
 @[ext] structure NexorTExecState (nv ns n : ℕ) where
   /-- Current vector registers. -/ vecs : Fin nv → Fin n → ℝ
   /-- Current scalar registers. -/ scalars : Fin ns → ℝ
+
 /-- Convert initial inputs into an initial execution state. -/
 @[expose] def NexorTInit.toExecState {hdr : NexorTHeader} (init : NexorTInit hdr n) :
     NexorTExecState hdr.numInitVecs hdr.numInitScalars n := ⟨init.initVecs, init.initScalars⟩
+
 @[simp] theorem NexorTInit.toExecState_vecs {hdr : NexorTHeader} (init : NexorTInit hdr n) :
     init.toExecState.vecs = init.initVecs := by rfl
+
 @[simp] theorem NexorTInit.toExecState_scalars {hdr : NexorTHeader} (init : NexorTInit hdr n) :
     init.toExecState.scalars = init.initScalars := by rfl
 
@@ -91,25 +97,32 @@ section
 variable {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ : ℕ}
 @[simp] theorem nil_append (b₂ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂) :
     (nil : NexorTBody numMats nv₁ ns₁ nv₁ ns₁).append b₂ = b₂ := by rfl
+
 @[simp] theorem avg_append (v : Fin nv₁) (r : NexorTBody numMats nv₁ (ns₁ + 1) nv₂ ns₂)
     (b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃) : (avg v r).append b₂ = avg v (r.append b₂) := by rfl
+
 @[simp] theorem matMul_append (tr : Bool) (m : Fin numMats) (v : Fin nv₁)
     (r : NexorTBody numMats (nv₁ + 1) ns₁ nv₂ ns₂) (b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃) :
     (matMul tr m v r).append b₂ = matMul tr m v (r.append b₂) := by rfl
+
 @[simp] theorem outerNonlin_append (ord : ℕ) (ψ : (Fin (ord + 1) → Fin nv₁ → ℝ) → (Fin ns₁ → ℝ) → ℝ)
     (r : NexorTBody numMats (nv₁ + 1) ns₁ nv₂ ns₂) (b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃) :
     (outerNonlin ord ψ r).append b₂ = outerNonlin ord ψ (r.append b₂) := by rfl
+
 @[simp] theorem append_nil (b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂) :
     b₁.append nil = b₁ := by induction b₁ <;> simp [*]
 end
 /-- Vector and scalar counts are non-decreasing across a tensor program body. -/
 theorem nv_le {nv ns nv' ns' : ℕ} (b : NexorTBody numMats nv ns nv' ns') : nv ≤ nv' := by
   induction b <;> first | exact le_rfl | exact ‹_› | exact (Nat.le_succ _).trans ‹_›
+
 theorem ns_le {nv ns nv' ns' : ℕ} (b : NexorTBody numMats nv ns nv' ns') : ns ≤ ns' := by
   induction b <;> first | exact le_rfl | exact (Nat.le_succ _).trans ‹_› | exact ‹_›
+
 /-- Number of `matMul` instructions in a tensor program body. -/
 def numMatMuls {nv ns nv' ns' : ℕ} : NexorTBody numMats nv ns nv' ns' → ℕ
   | .nil => 0 | .avg _ r | .outerNonlin _ _ r => r.numMatMuls | .matMul _ _ _ r => r.numMatMuls + 1
+
 /-- Finite-width evaluation of a tensor program body at width `n`. -/
 def eval {nv ns nv' ns' : ℕ} (mats : Fin numMats → Matrix (Fin n) (Fin n) ℝ) :
     NexorTBody numMats nv ns nv' ns' → NexorTExecState nv ns n → NexorTExecState nv' ns' n
@@ -124,24 +137,31 @@ def eval {nv ns nv' ns' : ℕ} (mats : Fin numMats → Matrix (Fin n) (Fin n) �
 section
 variable {nv ns nv' ns' : ℕ} (mats : Fin numMats → Matrix (Fin n) (Fin n) ℝ)
 @[simp] theorem numMatMuls_nil : (nil : NexorTBody numMats nv ns nv ns).numMatMuls = 0 := by rfl
+
 @[simp] theorem numMatMuls_avg (v : Fin nv) (r : NexorTBody numMats nv (ns + 1) nv' ns') :
     (avg v r).numMatMuls = r.numMatMuls := by rfl
+
 @[simp] theorem numMatMuls_matMul (tr : Bool) (m : Fin numMats) (v : Fin nv)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') :
     (matMul tr m v r).numMatMuls = r.numMatMuls + 1 := by rfl
+
 @[simp] theorem numMatMuls_outerNonlin (ord : ℕ)
     (ψ : (Fin (ord + 1) → Fin nv → ℝ) → (Fin ns → ℝ) → ℝ)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') :
     (outerNonlin ord ψ r).numMatMuls = r.numMatMuls := by rfl
+
 @[simp] theorem eval_nil (st : NexorTExecState nv ns n) :
     (nil : NexorTBody numMats nv ns nv ns).eval mats st = st := by rfl
+
 @[simp] theorem eval_avg (v : Fin nv) (r : NexorTBody numMats nv (ns + 1) nv' ns')
     (st : NexorTExecState nv ns n) : (avg v r).eval mats st =
       r.eval mats ⟨st.vecs, Fin.snoc st.scalars ((1 / (n : ℝ)) * ∑ α, st.vecs v α)⟩ := by rfl
+
 @[simp] theorem eval_matMul (tr : Bool) (m : Fin numMats) (v : Fin nv)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') (st : NexorTExecState nv ns n) :
     (matMul tr m v r).eval mats st = r.eval mats
       ⟨Fin.snoc st.vecs ((if tr then (mats m)ᵀ else mats m) *ᵥ st.vecs v), st.scalars⟩ := by rfl
+
 @[simp] theorem eval_outerNonlin (ord : ℕ) (ψ : (Fin (ord + 1) → Fin nv → ℝ) → (Fin ns → ℝ) → ℝ)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') (st : NexorTExecState nv ns n) :
     (outerNonlin ord ψ r).eval mats st = r.eval mats ⟨Fin.snoc st.vecs fun α ↦
@@ -154,15 +174,18 @@ theorem append_assoc {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ nv₄ ns₄ : ℕ}
     (b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂) (b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃)
     (b₃ : NexorTBody numMats nv₃ ns₃ nv₄ ns₄) :
     (b₁.append b₂).append b₃ = b₁.append (b₂.append b₃) := by induction b₁ <;> simp [*]
+
 @[simp] theorem numMatMuls_append {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ : ℕ}
     (b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂) (b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃) :
     (b₁.append b₂).numMatMuls = b₁.numMatMuls + b₂.numMatMuls := by
   induction b₁ <;> simp [*, Nat.add_right_comm]
+
 /-- Evaluation of concatenated bodies factors as sequential state composition. -/
 @[simp] theorem eval_append {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ : ℕ}
     (mats : Fin numMats → Matrix (Fin n) (Fin n) ℝ) (b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂)
     (b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃) (st : NexorTExecState nv₁ ns₁ n) :
     (b₁.append b₂).eval mats st = b₂.eval mats (b₁.eval mats st) := by induction b₁ <;> simp [*]
+
 /-- Appending a program body preserves all previously computed vector and scalar registers. -/
 theorem eval_prefix {nv₁ ns₁ nv₂ ns₂ : ℕ} (mats : Fin numMats → Matrix (Fin n) (Fin n) ℝ)
     (b : NexorTBody numMats nv₁ ns₁ nv₂ ns₂) (st : NexorTExecState nv₁ ns₁ n) :
@@ -194,29 +217,40 @@ section
 variable {nv' ns' : ℕ} (P : NexorTProgram)
   (b : NexorTBody P.header.numInitMats P.outVecs P.outScalars nv' ns')
 @[simp] theorem extend_header : (P.extend b).header = P.header := rfl
+
 @[simp] theorem extend_outVecs : (P.extend b).outVecs = nv' := rfl
+
 @[simp] theorem extend_outScalars : (P.extend b).outScalars = ns' := rfl
+
 @[simp] theorem extend_body : (P.extend b).body = P.body.append b := rfl
 end
 section
 variable (P : NexorTProgram) (init : NexorTInit P.header n)
 /-- Full execution state of `P` on `init`. -/
 def eval : NexorTExecState P.outVecs P.outScalars n := P.body.eval init.initMats init.toExecState
+
 @[simp] theorem eval_apply : P.eval init = P.body.eval init.initMats init.toExecState := by rfl
+
 /-- Output vectors produced by `P` on `init`. -/
 def evalVecs : Fin P.outVecs → Fin n → ℝ := (P.eval init).vecs
+
 @[simp] theorem evalVecs_apply : P.evalVecs init = (P.eval init).vecs := by rfl
+
 /-- Output scalars produced by `P` on `init`. -/
 def evalScalars : Fin P.outScalars → ℝ := (P.eval init).scalars
+
 @[simp] theorem evalScalars_apply : P.evalScalars init = (P.eval init).scalars := by rfl
+
 theorem eval_extend {nv' ns' : ℕ}
     (b : NexorTBody P.header.numInitMats P.outVecs P.outScalars nv' ns') :
     (P.extend b).eval init = b.eval init.initMats (P.eval init) := by simp [extend]
+
 theorem evalVecs_extend_castLE {nv' ns' : ℕ}
     (b : NexorTBody P.header.numInitMats P.outVecs P.outScalars nv' ns') (v : Fin P.outVecs) :
     (P.extend b).evalVecs init (v.castLE b.nv_le) = P.evalVecs init v := by
   change ((P.extend b).eval init).vecs (v.castLE b.nv_le) = (P.eval init).vecs v
   rw [eval_extend]; exact (b.eval_prefix init.initMats (P.eval init)).1 v
+
 theorem evalScalars_extend_castLE {nv' ns' : ℕ}
     (b : NexorTBody P.header.numInitMats P.outVecs P.outScalars nv' ns') (c : Fin P.outScalars) :
     (P.extend b).evalScalars init (c.castLE b.ns_le) = P.evalScalars init c := by
@@ -226,21 +260,26 @@ end
 /-- Random vector tensor sequence produced by output vector `v` of `P`. -/
 def outVecSeq {Ω : Type*} (P : NexorTProgram) (init : (n : ℕ) → Ω → NexorTInit P.header n)
     (v : Fin P.outVecs) : RandomTensorSeq Ω ℝ 1 := vecSeqOf fun n x ↦ P.evalVecs (init n x) v
+
 @[simp] theorem outVecSeq_apply {Ω : Type*} (P : NexorTProgram)
     (init : (n : ℕ) → Ω → NexorTInit P.header n) (v : Fin P.outVecs) (n : ℕ) (x : Ω)
     (α : Fin 1 → Fin n) : P.outVecSeq init v n x α = P.evalVecs (init n x) v (α 0) := by
   simp [outVecSeq]
+
 /-- Random matrix tensor sequence for initial matrix `m`. -/
 def initMatSeq {Ω : Type*} (hdr : NexorTHeader) (init : (n : ℕ) → Ω → NexorTInit hdr n)
     (m : Fin hdr.numInitMats) : RandomTensorSeq Ω ℝ 2 := matSeqOf fun n x ↦ (init n x).initMats m
+
 @[simp] theorem initMatSeq_apply {Ω : Type*} (hdr : NexorTHeader)
     (init : (n : ℕ) → Ω → NexorTInit hdr n) (m : Fin hdr.numInitMats) (n : ℕ) (x : Ω)
     (α : Fin 2 → Fin n) : initMatSeq hdr init m n x α = (init n x).initMats m (α 0) (α 1) :=
   matSeqOf_apply _ n x α
+
 /-- Random scalar tensor sequence produced by output scalar `c` of `P`. -/
 def outScalarSeq {Ω : Type*} (P : NexorTProgram) (init : (n : ℕ) → Ω → NexorTInit P.header n)
     (c : Fin P.outScalars) : RandomTensorSeq Ω ℝ 0 :=
   scalarSeqOf fun n x ↦ P.evalScalars (init n x) c
+
 @[simp] theorem outScalarSeq_apply {Ω : Type*} (P : NexorTProgram)
     (init : (n : ℕ) → Ω → NexorTInit P.header n) (c : Fin P.outScalars) (n : ℕ) (x : Ω)
     (α : Fin 0 → Fin n) : P.outScalarSeq init c n x α = P.evalScalars (init n x) c := by
@@ -255,11 +294,14 @@ section
 variable {nv ns nv' ns' : ℕ}
 @[simp] theorem isNetsorTBody_nil :
     IsNetsorTBody (NexorTBody.nil : NexorTBody numMats nv ns nv ns) := trivial
+
 @[simp] theorem isNetsorTBody_avg (v : Fin nv) (r : NexorTBody numMats nv (ns + 1) nv' ns') :
     IsNetsorTBody (NexorTBody.avg v r) ↔ IsNetsorTBody r := Iff.rfl
+
 @[simp] theorem isNetsorTBody_matMul (tr : Bool) (m : Fin numMats) (v : Fin nv)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') :
     IsNetsorTBody (NexorTBody.matMul tr m v r) ↔ IsNetsorTBody r := Iff.rfl
+
 @[simp] theorem isNetsorTBody_outerNonlin (ord : ℕ)
     (ψ : (Fin (ord + 1) → Fin nv → ℝ) → (Fin ns → ℝ) → ℝ)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') :
@@ -269,35 +311,46 @@ end
     {b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂} {b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃} :
     IsNetsorTBody (b₁.append b₂) ↔ IsNetsorTBody b₁ ∧ IsNetsorTBody b₂ := by
   induction b₁ <;> simp [*, and_assoc]
+
 theorem IsNetsorTBody.append {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ : ℕ}
     {b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂} {b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃}
     (h₁ : IsNetsorTBody b₁) (h₂ : IsNetsorTBody b₂) : IsNetsorTBody (b₁.append b₂) :=
   IsNetsorTBody.append_iff.mpr ⟨h₁, h₂⟩
+
 /-- Predicate characterizing `NetsorT` programs (all nonlinearities have order `0`). -/
 def IsNetsorT (P : NexorTProgram) : Prop := IsNetsorTBody P.body
+
 theorem isNetsorT_def (P : NexorTProgram) : IsNetsorT P = IsNetsorTBody P.body := by rfl
+
 theorem IsNetsorT.of_append {P : NexorTProgram} {nv' ns' : ℕ}
     {b : NexorTBody P.header.numInitMats P.outVecs P.outScalars nv' ns'}
     (hP : IsNetsorT P) (hb : IsNetsorTBody b) : IsNetsorT (P.extend b) := by
   rw [isNetsorT_def, NexorTProgram.extend_body]; exact IsNetsorTBody.append hP hb
+
 /-- Two-instruction gadget introducing `ψ(scalars)` as a new scalar via `outerNonlin 0` + `avg`. -/
 def transformScalarsBody {nv ns : ℕ} (ψ : (Fin ns → ℝ) → ℝ) :
     NexorTBody numMats nv ns (nv + 1) (ns + 1) :=
   .outerNonlin 0 (fun _ c ↦ ψ c) (.avg (Fin.last nv) .nil)
+
 theorem transformScalarsBody_def {nv ns : ℕ} (ψ : (Fin ns → ℝ) → ℝ) :
     (transformScalarsBody (numMats := numMats) (nv := nv) ψ) =
       .outerNonlin 0 (fun _ c ↦ ψ c) (.avg (Fin.last nv) .nil) := by rfl
+
 theorem isNetsorTBody_transformScalarsBody {nv ns : ℕ} (ψ : (Fin ns → ℝ) → ℝ) :
     IsNetsorTBody (transformScalarsBody (numMats := numMats) (nv := nv) ψ) := by
   rw [transformScalarsBody_def]; simp
+
 /-- Program obtained by appending `transformScalarsBody ψ` to `P`. -/
 @[expose] def transformScalarsProgram (P : NexorTProgram) (ψ : (Fin P.outScalars → ℝ) → ℝ) :
     NexorTProgram := P.extend (transformScalarsBody ψ)
+
 theorem transformScalarsProgram_def (P : NexorTProgram) (ψ : (Fin P.outScalars → ℝ) → ℝ) :
     transformScalarsProgram P ψ = P.extend (transformScalarsBody ψ) := rfl
+
 theorem IsNetsorT.transformScalarsProgram {P : NexorTProgram} (hP : IsNetsorT P)
     (ψ : (Fin P.outScalars → ℝ) → ℝ) : IsNetsorT (NeuralNetwork.transformScalarsProgram P ψ) :=
   hP.of_append (isNetsorTBody_transformScalarsBody ψ)
+
 /-- Exact finite-width scalar evaluation of `transformScalarsProgram` for `n ≥ 1`. -/
 theorem transformScalarsProgram_eval (P : NexorTProgram) (ψ : (Fin P.outScalars → ℝ) → ℝ)
     (hn : 1 ≤ n) (init : NexorTInit P.header n) : (transformScalarsProgram P ψ).evalScalars init =
@@ -307,6 +360,7 @@ theorem transformScalarsProgram_eval (P : NexorTProgram) (ψ : (Fin P.outScalars
     NexorTProgram.eval_apply, NexorTBody.eval_append, transformScalarsBody_def,
     NexorTBody.eval_outerNonlin, NexorTBody.eval_avg, NexorTBody.eval_nil]
   congr 1; simp [Finset.sum_const, hn0]
+
 /-- Uniformized `NetsorT` program alternating order-`0` nonlinearities with
 matrix multiplications. -/
 structure UniformizedNetsorTProgram where
@@ -318,6 +372,7 @@ structure UniformizedNetsorTProgram where
   /-- Matrix index at each step. -/ matIdx : Fin numSteps → Fin numMats
   /-- Nonlinearity at step `t`. -/
   nonlin : (t : Fin numSteps) → (Fin (numInitVecs + t.1) → ℝ) → (Fin numInitScalars → ℝ) → ℝ
+
 /-- Uniformized `NexorT` program alternating outer nonlinearities, averages, and matrix products. -/
 structure UniformizedNexorTProgram where
   /-- Number of initial matrices. -/ numMats : ℕ
@@ -329,18 +384,22 @@ structure UniformizedNexorTProgram where
   /-- Matrix index at each step. -/ matIdx : Fin numSteps → Fin numMats
   /-- Outer nonlinearity at step `t`. -/ nonlin : (t : Fin numSteps) →
     (Fin (order t + 1) → Fin (numInitVecs + t.1) → ℝ) → (Fin (numInitScalars + t.1) → ℝ) → ℝ
+
 /-- Map step-indexed vector registers `(initVecs, G₁, ..., Gₜ)` into compiled register indices. -/
 @[expose] def uniformizedGIndex (numInitVecs : ℕ) {t : ℕ} (j : Fin (numInitVecs + t)) :
     Fin (numInitVecs + 2 * t) :=
   if _ : j.1 < numInitVecs then ⟨j.1, by omega⟩
   else ⟨numInitVecs + 2 * (j.1 - numInitVecs) + 1, by omega⟩
+
 @[simp] theorem uniformizedGIndex_lt (numInitVecs : ℕ) {t : ℕ} (j : Fin (numInitVecs + t))
     (hj : j.1 < numInitVecs) : uniformizedGIndex numInitVecs j = ⟨j.1, by omega⟩ := by
   simp [uniformizedGIndex, hj]
+
 @[simp] theorem uniformizedGIndex_ge (numInitVecs : ℕ) {t : ℕ} (j : Fin (numInitVecs + t))
     (hj : numInitVecs ≤ j.1) :
     uniformizedGIndex numInitVecs j = ⟨numInitVecs + 2 * (j.1 - numInitVecs) + 1, by omega⟩ := by
   simp [uniformizedGIndex, not_lt.mpr hj]
+
 /-- Compiled suffix body of a `UniformizedNetsorTProgram` starting at step `t`. -/
 def uniformizedNetsorTBody (U : UniformizedNetsorTProgram) : (t : ℕ) → t ≤ U.numSteps →
     NexorTBody U.numMats (U.numInitVecs + 2 * t) U.numInitScalars
@@ -352,15 +411,18 @@ def uniformizedNetsorTBody (U : UniformizedNetsorTProgram) : (t : ℕ) → t ≤
           (uniformizedNetsorTBody U (t + 1) hlt))
     else (show t = U.numSteps by omega) ▸ .nil
 termination_by t => U.numSteps - t
+
 theorem uniformizedNetsorTBody_lt (U : UniformizedNetsorTProgram) {t : ℕ} (hlt : t < U.numSteps) :
     uniformizedNetsorTBody U t hlt.le = .outerNonlin 0
       (fun r sc ↦ U.nonlin ⟨t, hlt⟩ (fun j ↦ r 0 (uniformizedGIndex U.numInitVecs j)) sc)
       (.matMul (U.matTr ⟨t, hlt⟩) (U.matIdx ⟨t, hlt⟩) ⟨U.numInitVecs + 2 * t, Nat.lt_succ_self _⟩
         (uniformizedNetsorTBody U (t + 1) hlt)) := by
   conv_lhs => unfold uniformizedNetsorTBody; simp only [hlt, ↓reduceDIte]
+
 @[simp] theorem uniformizedNetsorTBody_eq (U : UniformizedNetsorTProgram) :
     uniformizedNetsorTBody U U.numSteps le_rfl = .nil := by
   conv_lhs => unfold uniformizedNetsorTBody; simp
+
 theorem isNetsorTBody_uniformizedNetsorTBody (U : UniformizedNetsorTProgram)
     (t : ℕ) (ht : t ≤ U.numSteps) : IsNetsorTBody (uniformizedNetsorTBody U t ht) := by
   unfold uniformizedNetsorTBody; split_ifs with hlt
@@ -374,17 +436,22 @@ namespace UniformizedNetsorTProgram
 @[expose] def toNexorTProgram (U : UniformizedNetsorTProgram) : NexorTProgram :=
   ⟨⟨U.numInitScalars, U.numInitVecs, U.numMats⟩, U.numInitVecs + 2 * U.numSteps,
     U.numInitScalars, uniformizedNetsorTBody U 0 (Nat.zero_le _)⟩
+
 @[simp] theorem toNexorTProgram_header (U : UniformizedNetsorTProgram) :
     U.toNexorTProgram.header = ⟨U.numInitScalars, U.numInitVecs, U.numMats⟩ := rfl
+
 @[simp] theorem toNexorTProgram_outVecs (U : UniformizedNetsorTProgram) :
     U.toNexorTProgram.outVecs = U.numInitVecs + 2 * U.numSteps := rfl
+
 @[simp] theorem toNexorTProgram_outScalars (U : UniformizedNetsorTProgram) :
     U.toNexorTProgram.outScalars = U.numInitScalars := rfl
+
 @[simp] theorem toNexorTProgram_body (U : UniformizedNetsorTProgram) :
     U.toNexorTProgram.body = uniformizedNetsorTBody U 0 (Nat.zero_le _) := rfl
 end UniformizedNetsorTProgram
 theorem isNetsorT_uniformizedNetsorTProgram (U : UniformizedNetsorTProgram) :
     IsNetsorT U.toNexorTProgram := isNetsorTBody_uniformizedNetsorTBody U 0 (Nat.zero_le _)
+
 /-- Compiled suffix body of a `UniformizedNexorTProgram` starting at step `t`. -/
 def uniformizedNexorTBody (U : UniformizedNexorTProgram) : (t : ℕ) → t ≤ U.numSteps →
     NexorTBody U.numMats (U.numInitVecs + 2 * t) (U.numInitScalars + t)
@@ -397,6 +464,7 @@ def uniformizedNexorTBody (U : UniformizedNexorTProgram) : (t : ℕ) → t ≤ U
         (.avg xIdx (.matMul (U.matTr s) (U.matIdx s) xIdx (uniformizedNexorTBody U (t + 1) hlt)))
     else (show t = U.numSteps by omega) ▸ .nil
 termination_by t => U.numSteps - t
+
 theorem uniformizedNexorTBody_lt (U : UniformizedNexorTProgram) {t : ℕ} (hlt : t < U.numSteps) :
     uniformizedNexorTBody U t hlt.le = let s : Fin U.numSteps := ⟨t, hlt⟩
       let xIdx : Fin (U.numInitVecs + 2 * t + 1) := ⟨U.numInitVecs + 2 * t, Nat.lt_succ_self _⟩
@@ -404,6 +472,7 @@ theorem uniformizedNexorTBody_lt (U : UniformizedNexorTProgram) {t : ℕ} (hlt :
         (fun r sc ↦ U.nonlin s (fun p j ↦ r p (uniformizedGIndex U.numInitVecs j)) sc)
         (.avg xIdx (.matMul (U.matTr s) (U.matIdx s) xIdx (uniformizedNexorTBody U (t + 1) hlt))) :=
   by conv_lhs => unfold uniformizedNexorTBody; simp only [hlt, ↓reduceDIte]
+
 @[simp] theorem uniformizedNexorTBody_eq (U : UniformizedNexorTProgram) :
     uniformizedNexorTBody U U.numSteps le_rfl = .nil := by
   conv_lhs => unfold uniformizedNexorTBody; simp
@@ -412,12 +481,16 @@ namespace UniformizedNexorTProgram
 @[expose] def toNexorTProgram (U : UniformizedNexorTProgram) : NexorTProgram :=
   ⟨⟨U.numInitScalars, U.numInitVecs, U.numMats⟩, U.numInitVecs + 2 * U.numSteps,
     U.numInitScalars + U.numSteps, uniformizedNexorTBody U 0 (Nat.zero_le _)⟩
+
 @[simp] theorem toNexorTProgram_header (U : UniformizedNexorTProgram) :
     U.toNexorTProgram.header = ⟨U.numInitScalars, U.numInitVecs, U.numMats⟩ := rfl
+
 @[simp] theorem toNexorTProgram_outVecs (U : UniformizedNexorTProgram) :
     U.toNexorTProgram.outVecs = U.numInitVecs + 2 * U.numSteps := rfl
+
 @[simp] theorem toNexorTProgram_outScalars (U : UniformizedNexorTProgram) :
     U.toNexorTProgram.outScalars = U.numInitScalars + U.numSteps := rfl
+
 @[simp] theorem toNexorTProgram_body (U : UniformizedNexorTProgram) :
     U.toNexorTProgram.body = uniformizedNexorTBody U 0 (Nat.zero_le _) := rfl
 end UniformizedNexorTProgram
@@ -438,21 +511,26 @@ section
 variable {nv ns nv' ns' : ℕ}
 @[simp] theorem hasPseudoLipschitzNonlins_nil :
     (nil : NexorTBody numMats nv ns nv ns).HasPseudoLipschitzNonlins := trivial
+
 @[simp] theorem hasPseudoLipschitzNonlins_avg (v : Fin nv)
     (r : NexorTBody numMats nv (ns + 1) nv' ns') :
     (avg v r).HasPseudoLipschitzNonlins ↔ r.HasPseudoLipschitzNonlins := Iff.rfl
+
 @[simp] theorem hasPseudoLipschitzNonlins_matMul (tr : Bool) (m : Fin numMats) (v : Fin nv)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') :
     (matMul tr m v r).HasPseudoLipschitzNonlins ↔ r.HasPseudoLipschitzNonlins := Iff.rfl
+
 @[simp] theorem hasPseudoLipschitzNonlins_outerNonlin (ord : ℕ)
     (ψ : (Fin (ord + 1) → Fin nv → ℝ) → (Fin ns → ℝ) → ℝ)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') : (outerNonlin ord ψ r).HasPseudoLipschitzNonlins ↔
       IsPseudoLipschitzFiniteOrder (Function.uncurry ψ) ∧ r.HasPseudoLipschitzNonlins := Iff.rfl
+
 @[simp] theorem hasPseudoLipschitzNonlins_append {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ : ℕ}
     {b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂} {b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃} :
     (b₁.append b₂).HasPseudoLipschitzNonlins ↔
       b₁.HasPseudoLipschitzNonlins ∧ b₂.HasPseudoLipschitzNonlins := by
   induction b₁ <;> simp [*, and_assoc]
+
 theorem HasPseudoLipschitzNonlins.append {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ : ℕ}
     {b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂} {b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃}
     (h₁ : b₁.HasPseudoLipschitzNonlins) (h₂ : b₂.HasPseudoLipschitzNonlins) :
@@ -479,16 +557,21 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- A map `f : E → F` is polynomially smooth if `C^∞` with polynomial-growth derivatives. -/
 def IsPolySmooth (f : E → F) : Prop :=
   ContDiff ℝ ∞ f ∧ ∀ k : ℕ, HasPolynomialGrowth (iteratedFDeriv ℝ k f)
+
 theorem isPolySmooth_def (f : E → F) : IsPolySmooth f =
     (ContDiff ℝ ∞ f ∧ ∀ k, HasPolynomialGrowth (iteratedFDeriv ℝ k f)) := by rfl
+
 theorem IsPolySmooth.contDiff {f : E → F} (hf : IsPolySmooth f) : ContDiff ℝ ∞ f := hf.1
+
 theorem IsPolySmooth.differentiable {f : E → F} (hf : IsPolySmooth f) : Differentiable ℝ f :=
   hf.1.differentiable (by simp)
+
 theorem IsPolySmooth.fderiv {f : E → F} (hf : IsPolySmooth f) : IsPolySmooth (fderiv ℝ f) := by
   refine ⟨hf.1.fderiv_right (by simp), fun k ↦ ?_⟩
   obtain ⟨C, m, hC, hm⟩ := (hasPolynomialGrowth_iff _).mp (hf.2 (k + 1))
   exact (hasPolynomialGrowth_iff _).mpr
     ⟨C, m, hC, fun x ↦ by simpa only [norm_iteratedFDeriv_fderiv] using hm x⟩
+
 theorem IsPolySmooth.const (c : F) : IsPolySmooth (fun _ : E ↦ c) := by
   refine ⟨contDiff_const, fun k ↦ ?_⟩
   cases k with
@@ -497,6 +580,7 @@ theorem IsPolySmooth.const (c : F) : IsPolySmooth (fun _ : E ↦ c) := by
         le_mul_of_one_le_right (norm_nonneg c) (by norm_num)⟩
   | succ k =>
       rw [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k) c]; exact hasPolynomialGrowth_const 0
+
 theorem IsPolySmooth.clm {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] (T : E →L[ℝ] G) :
     IsPolySmooth T := by
   refine ⟨T.contDiff, fun k ↦ ?_⟩
@@ -514,6 +598,7 @@ theorem IsPolySmooth.clm {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] 
       rw [← norm_iteratedFDeriv_fderiv, hf, iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k) T]
       simp
     simp [h0]
+
 theorem IsPolySmooth.comp_clm {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {f : G → F}
     (hf : IsPolySmooth f) (T : E →L[ℝ] G) : IsPolySmooth (fun x ↦ f (T x)) := by
   refine ⟨hf.1.comp T.contDiff, fun k ↦ ?_⟩
@@ -524,6 +609,7 @@ theorem IsPolySmooth.comp_clm {G : Type*} [NormedAddCommGroup G] [NormedSpace �
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   simp only [Finset.prod_const, Finset.card_fin, mul_comm _ (‖T‖ ^ k), mul_assoc]
   exact mul_le_mul_of_nonneg_left (hm x) (by positivity)
+
 theorem IsPolySmooth.clm_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] (T : F →L[ℝ] G)
     {f : E → F} (hf : IsPolySmooth f) : IsPolySmooth (fun x ↦ T (f x)) := by
   refine ⟨T.contDiff.comp hf.1, fun k ↦ ?_⟩
@@ -531,12 +617,14 @@ theorem IsPolySmooth.clm_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace �
   refine (hasPolynomialGrowth_iff _).mpr ⟨‖T‖ * C, m, by positivity, fun x ↦ ?_⟩
   exact (T.norm_iteratedFDeriv_comp_left hf.1.contDiffAt (by simp)).trans
     (by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (hm x) (norm_nonneg T))
+
 theorem IsPolySmooth.add {f g : E → F} (hf : IsPolySmooth f) (hg : IsPolySmooth g) :
     IsPolySmooth (fun x ↦ f x + g x) := by
   refine ⟨hf.1.add hg.1, fun k ↦ ?_⟩
   change HasPolynomialGrowth (iteratedFDeriv ℝ k (f + g))
   rw [iteratedFDeriv_add (hf.1.of_le (by simp)) (hg.1.of_le (by simp))]
   exact (hf.2 k).add (hg.2 k)
+
 theorem IsPolySmooth.finsetSum {ι : Type*} (s : Finset ι) {f : ι → E → F}
     (hf : ∀ i ∈ s, IsPolySmooth (f i)) : IsPolySmooth (fun x ↦ ∑ i ∈ s, f i x) := by
   refine ⟨ContDiff.sum fun i hi ↦ (hf i hi).1, fun k ↦ ?_⟩
@@ -544,6 +632,7 @@ theorem IsPolySmooth.finsetSum {ι : Type*} (s : Finset ι) {f : ι → E → F}
       fun x ↦ ∑ i ∈ s, iteratedFDeriv ℝ k (f i) x :=
     funext fun x ↦ iteratedFDeriv_fun_sum_apply fun i hi ↦ ((hf i hi).1.of_le (by simp)).contDiffAt
   exact heq ▸ HasPolynomialGrowth.finsetSum s fun i hi ↦ (hf i hi).2 k
+
 theorem IsPolySmooth.mul {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] {f g : E → A}
     (hf : IsPolySmooth f) (hg : IsPolySmooth g) : IsPolySmooth (fun x ↦ f x * g x) := by
   refine ⟨hf.1.mul hg.1, fun k ↦ (hasPolynomialGrowth_norm_iff _).mp ?_⟩
@@ -551,12 +640,14 @@ theorem IsPolySmooth.mul {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] {f g :
     (((hasPolynomialGrowth_norm_iff _).mpr (hf.2 i)).const_mul _).mul
       ((hasPolynomialGrowth_norm_iff _).mpr (hg.2 (k - i)))).of_le fun x ↦ by
     rw [abs_of_nonneg (norm_nonneg _)]; exact norm_iteratedFDeriv_mul_le hf.1 hg.1 x (by simp)
+
 theorem IsPolySmooth.comp_add_right (a : E) {f : E → F} (hf : IsPolySmooth f) :
     IsPolySmooth (fun x ↦ f (x + a)) := by
   refine ⟨hf.1.comp (contDiff_id.add contDiff_const), fun k ↦ ?_⟩
   have heq : iteratedFDeriv ℝ k (fun x ↦ f (x + a)) = fun x ↦ iteratedFDeriv ℝ k f (x + a) :=
     funext fun x ↦ iteratedFDeriv_comp_add_right k a x
   exact heq ▸ (hf.2 k).comp_add_right a
+
 theorem IsPolySmooth.isPseudoLipschitzFiniteOrder {f : E → F} (hf : IsPolySmooth f) :
     IsPseudoLipschitzFiniteOrder f := by
   obtain ⟨C, k, hC, hk⟩ := (hasPolynomialGrowth_iff _).mp (hf.2 1)
@@ -575,23 +666,29 @@ section
 variable {nv ns nv' ns' : ℕ}
 @[simp] theorem hasPolySmoothNonlins_nil :
     (nil : NexorTBody numMats nv ns nv ns).HasPolySmoothNonlins := trivial
+
 @[simp] theorem hasPolySmoothNonlins_avg (v : Fin nv) (r : NexorTBody numMats nv (ns + 1) nv' ns') :
     (avg v r).HasPolySmoothNonlins ↔ r.HasPolySmoothNonlins := Iff.rfl
+
 @[simp] theorem hasPolySmoothNonlins_matMul (tr : Bool) (m : Fin numMats) (v : Fin nv)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') :
     (matMul tr m v r).HasPolySmoothNonlins ↔ r.HasPolySmoothNonlins := Iff.rfl
+
 @[simp] theorem hasPolySmoothNonlins_outerNonlin (ord : ℕ)
     (ψ : (Fin (ord + 1) → Fin nv → ℝ) → (Fin ns → ℝ) → ℝ)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') : (outerNonlin ord ψ r).HasPolySmoothNonlins ↔
       IsPolySmooth (Function.uncurry ψ) ∧ r.HasPolySmoothNonlins := Iff.rfl
+
 @[simp] theorem hasPolySmoothNonlins_append {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ : ℕ}
     {b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂} {b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃} :
     (b₁.append b₂).HasPolySmoothNonlins ↔ b₁.HasPolySmoothNonlins ∧ b₂.HasPolySmoothNonlins := by
   induction b₁ <;> simp [*, and_assoc]
+
 theorem HasPolySmoothNonlins.append {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ : ℕ}
     {b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂} {b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃}
     (h₁ : b₁.HasPolySmoothNonlins) (h₂ : b₂.HasPolySmoothNonlins) :
     (b₁.append b₂).HasPolySmoothNonlins := hasPolySmoothNonlins_append.mpr ⟨h₁, h₂⟩
+
 theorem HasPolySmoothNonlins.hasPseudoLipschitzNonlins
     {b : NexorTBody numMats nv ns nv' ns'} (hb : b.HasPolySmoothNonlins) :
     b.HasPseudoLipschitzNonlins := by
@@ -611,28 +708,34 @@ section
 variable {nv ns nv' ns' : ℕ}
 @[simp] theorem hasPseudoLipschitzDerivNonlins_nil :
     (nil : NexorTBody numMats nv ns nv ns).HasPseudoLipschitzDerivNonlins := trivial
+
 @[simp] theorem hasPseudoLipschitzDerivNonlins_avg (v : Fin nv)
     (r : NexorTBody numMats nv (ns + 1) nv' ns') :
     (avg v r).HasPseudoLipschitzDerivNonlins ↔ r.HasPseudoLipschitzDerivNonlins := Iff.rfl
+
 @[simp] theorem hasPseudoLipschitzDerivNonlins_matMul (tr : Bool) (m : Fin numMats) (v : Fin nv)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') :
     (matMul tr m v r).HasPseudoLipschitzDerivNonlins ↔ r.HasPseudoLipschitzDerivNonlins := Iff.rfl
+
 @[simp] theorem hasPseudoLipschitzDerivNonlins_outerNonlin (ord : ℕ)
     (ψ : (Fin (ord + 1) → Fin nv → ℝ) → (Fin ns → ℝ) → ℝ)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') :
     (outerNonlin ord ψ r).HasPseudoLipschitzDerivNonlins ↔ Differentiable ℝ (Function.uncurry ψ) ∧
       IsPseudoLipschitzFiniteOrder (fderiv ℝ (Function.uncurry ψ)) ∧
       r.HasPseudoLipschitzDerivNonlins := Iff.rfl
+
 @[simp] theorem hasPseudoLipschitzDerivNonlins_append {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ : ℕ}
     {b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂} {b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃} :
     (b₁.append b₂).HasPseudoLipschitzDerivNonlins ↔
       b₁.HasPseudoLipschitzDerivNonlins ∧ b₂.HasPseudoLipschitzDerivNonlins := by
   induction b₁ <;> simp [*, and_assoc]
+
 theorem HasPseudoLipschitzDerivNonlins.append {nv₁ ns₁ nv₂ ns₂ nv₃ ns₃ : ℕ}
     {b₁ : NexorTBody numMats nv₁ ns₁ nv₂ ns₂} {b₂ : NexorTBody numMats nv₂ ns₂ nv₃ ns₃}
     (h₁ : b₁.HasPseudoLipschitzDerivNonlins) (h₂ : b₂.HasPseudoLipschitzDerivNonlins) :
     (b₁.append b₂).HasPseudoLipschitzDerivNonlins :=
   hasPseudoLipschitzDerivNonlins_append.mpr ⟨h₁, h₂⟩
+
 theorem HasPseudoLipschitzDerivNonlins.hasPseudoLipschitzNonlins
     {b : NexorTBody numMats nv ns nv' ns'} (hb : b.HasPseudoLipschitzDerivNonlins) :
     b.HasPseudoLipschitzNonlins := by
@@ -642,6 +745,7 @@ theorem HasPseudoLipschitzDerivNonlins.hasPseudoLipschitzNonlins
   | outerNonlin _ _ _ ih =>
       exact ⟨hasFDerivAt_isPseudoLipschitzFiniteOrder_of_hasPolynomialGrowth
         (fun z ↦ (hb.1 z).hasFDerivAt) hb.2.1.hasPolynomialGrowth, ih hb.2.2⟩
+
 theorem HasPolySmoothNonlins.hasPseudoLipschitzDerivNonlins
     {b : NexorTBody numMats nv ns nv' ns'} (hb : b.HasPolySmoothNonlins) :
     b.HasPseudoLipschitzDerivNonlins := by
@@ -655,6 +759,7 @@ end NexorTBody
 /-- Combined index type for all initial matrix and vector entries at width `n`. -/
 abbrev InitEntryIndex (hdr : NexorTHeader) (n : ℕ) : Type :=
   (Fin hdr.numInitMats × Fin n × Fin n) ⊕ (Fin hdr.numInitVecs × Fin n)
+
 /-- Real-valued entry extractor indexed by `InitEntryIndex`. -/
 def nexorTInitEntry {Ω : Type*} {hdr : NexorTHeader}
     (init : (n : ℕ) → Ω → NexorTInit hdr n) (n : ℕ) : InitEntryIndex hdr n → Ω → ℝ
@@ -665,8 +770,10 @@ variable {Ω : Type*} {hdr : NexorTHeader} (init : (n : ℕ) → Ω → NexorTIn
 theorem nexorTInitEntry_def : nexorTInitEntry init n = fun
     | .inl (m, i, j) => fun x ↦ (init n x).initMats m i j
     | .inr (v, i) => fun x ↦ (init n x).initVecs v i := by rfl
+
 @[simp] theorem nexorTInitEntry_inl (m : Fin hdr.numInitMats) (i j : Fin n) (x : Ω) :
     nexorTInitEntry init n (.inl (m, i, j)) x = (init n x).initMats m i j := by rfl
+
 @[simp] theorem nexorTInitEntry_inr (v : Fin hdr.numInitVecs) (i : Fin n) (x : Ω) :
     nexorTInitEntry init n (.inr (v, i)) x = (init n x).initVecs v i := by rfl
 end
@@ -677,24 +784,30 @@ variable (μ : Measure Ω) (hdr : NexorTHeader) (init : (n : ℕ) → Ω → Nex
 def HasStandardInitVecs : Prop := (∀ n, iIndepFun (nexorTInitEntry init n) μ) ∧
   (∀ n v i, HasLaw (fun x ↦ (init n x).initVecs v i) (gaussianReal 0 1) μ) ∧
   ∀ n c, AEMeasurable (fun x ↦ (init n x).initScalars c) μ
+
 theorem hasStandardInitVecs_def : HasStandardInitVecs μ hdr init = ((∀ n, iIndepFun
     (nexorTInitEntry init n) μ) ∧ (∀ n v i, HasLaw (fun x ↦ (init n x).initVecs v i)
     (gaussianReal 0 1) μ) ∧ ∀ n c, AEMeasurable (fun x ↦ (init n x).initScalars c) μ) := by rfl
+
 /-- Initial matrix entries are centered Gaussians with variance `1 / n`. -/
 def HasGaussianInitMats : Prop := ∀ n, 1 ≤ n → ∀ m i j,
   HasLaw (fun x ↦ (init n x).initMats m i j) (gaussianReal 0 ⟨(n : ℝ)⁻¹, by positivity⟩) μ
+
 theorem hasGaussianInitMats_def : HasGaussianInitMats μ hdr init = (∀ n, 1 ≤ n → ∀ m i j,
     HasLaw (fun x ↦ (init n x).initMats m i j)
       (gaussianReal 0 ⟨(n : ℝ)⁻¹, by positivity⟩) μ) := by rfl
+
 /-- Initial scalars vanish almost surely and have uniformly bounded `L^p` moments. -/
 def HasInitScalarMoments : Prop :=
   (∀ c, ∀ᵐ x ∂μ, Tendsto (fun n ↦ (init n x).initScalars c) atTop (nhds 0)) ∧
   ∀ c p, 1 ≤ p → ∃ C : ℝ, ∀ n, 1 ≤ n → Integrable (fun x ↦ |(init n x).initScalars c| ^ p) μ ∧
     ∫ x, |(init n x).initScalars c| ^ p ∂μ ≤ C
+
 theorem hasInitScalarMoments_def : HasInitScalarMoments μ hdr init = ((∀ c, ∀ᵐ x ∂μ,
     Tendsto (fun n ↦ (init n x).initScalars c) atTop (nhds 0)) ∧ ∀ c p, 1 ≤ p → ∃ C : ℝ, ∀ n,
     1 ≤ n → Integrable (fun x ↦ |(init n x).initScalars c| ^ p) μ ∧
     ∫ x, |(init n x).initScalars c| ^ p ∂μ ≤ C) := by rfl
+
 /-- Non-Gaussian matrix-entry moment regularity parameterized by exact vs bounded variance. -/
 def HasNonGaussianMatMoments (exactVar : Bool) : Prop :=
   ∃ ν : ℕ → ℝ, (∀ k, 0 < ν k) ∧ ∀ n, 1 ≤ n → ∀ m i j,
@@ -704,6 +817,7 @@ def HasNonGaussianMatMoments (exactVar : Bool) : Prop :=
      else variance (fun x ↦ (init n x).initMats m i j) μ ≤ ν 2 * (n : ℝ)⁻¹) ∧
     ∀ k, 3 ≤ k → Integrable (fun x ↦ |(init n x).initMats m i j| ^ k) μ ∧
       ∫ x, |(init n x).initMats m i j| ^ k ∂μ ≤ ν k * (n : ℝ) ^ (-(k : ℝ) / 2)
+
 theorem hasNonGaussianMatMoments_def (exactVar : Bool) :
     HasNonGaussianMatMoments μ hdr init exactVar = (∃ ν : ℕ → ℝ, (∀ k, 0 < ν k) ∧ ∀ n, 1 ≤ n →
     ∀ m i j, AEMeasurable (fun x ↦ (init n x).initMats m i j) μ ∧
@@ -720,35 +834,44 @@ def HasGaussianInitials : Prop := HasStandardInitVecs μ P.header init ∧
   HasGaussianInitMats μ P.header init ∧
   (∀ c, ∀ᵐ x ∂μ, Tendsto (fun n ↦ (init n x).initScalars c) atTop (nhds 0)) ∧
   P.body.HasPseudoLipschitzNonlins
+
 theorem hasGaussianInitials_def : HasGaussianInitials μ P init =
     (HasStandardInitVecs μ P.header init
     ∧ HasGaussianInitMats μ P.header init ∧ (∀ c, ∀ᵐ x ∂μ, Tendsto (fun n ↦
     (init n x).initScalars c) atTop (nhds 0)) ∧ P.body.HasPseudoLipschitzNonlins) := by rfl
+
 /-- Gaussian initial setup with `õ(n^{-1/2})` initial scalars. -/
 def HasUniformizedInitials : Prop := HasStandardInitVecs μ P.header init ∧
   HasGaussianInitMats μ P.header init ∧
   (∀ c, IsRandomScalarLittleOTilde μ (-1 / 2) (fun n x ↦ (init n x).initScalars c)) ∧
   P.body.HasPseudoLipschitzNonlins
+
 theorem hasUniformizedInitials_def : HasUniformizedInitials μ P init = (HasStandardInitVecs μ
     P.header init ∧ HasGaussianInitMats μ P.header init ∧ (∀ c, IsRandomScalarLittleOTilde μ
     (-1 / 2) (fun n x ↦ (init n x).initScalars c)) ∧ P.body.HasPseudoLipschitzNonlins) := by rfl
+
 /-- Non-Gaussian initial setup with exact `1 / n` matrix entry variance and smooth maps. -/
 def HasNonGaussianInitials : Prop :=
   HasStandardInitVecs μ P.header init ∧ HasNonGaussianMatMoments μ P.header init true ∧
   HasInitScalarMoments μ P.header init ∧ P.body.HasPolySmoothNonlins
+
 theorem hasNonGaussianInitials_def : HasNonGaussianInitials μ P init = (HasStandardInitVecs μ
     P.header init ∧ HasNonGaussianMatMoments μ P.header init true ∧
     HasInitScalarMoments μ P.header init ∧ P.body.HasPolySmoothNonlins) := by rfl
+
 /-- Lax non-Gaussian setup with upper-bounded `O(1 / n)` matrix entry variance. -/
 def HasLaxNonGaussianInitials : Prop :=
   HasStandardInitVecs μ P.header init ∧ HasNonGaussianMatMoments μ P.header init false ∧
   HasInitScalarMoments μ P.header init ∧ P.body.HasPolySmoothNonlins
+
 theorem hasLaxNonGaussianInitials_def : HasLaxNonGaussianInitials μ P init = (HasStandardInitVecs μ
     P.header init ∧ HasNonGaussianMatMoments μ P.header init false ∧
     HasInitScalarMoments μ P.header init ∧ P.body.HasPolySmoothNonlins) := by rfl
+
 /-- Every output vector of `P` has entrywise bounded moments of all orders. -/
 def NexorTProgram.HasMomentBoundedVecs : Prop :=
   ∀ v : Fin P.outVecs, HasEntrywiseBoundedMoments μ (P.outVecSeq init v)
+
 theorem NexorTProgram.hasMomentBoundedVecs_def : P.HasMomentBoundedVecs μ init =
     (∀ v : Fin P.outVecs, HasEntrywiseBoundedMoments μ (P.outVecSeq init v)) := by rfl
 end
@@ -760,6 +883,7 @@ theorem HasUniformizedInitials.hasGaussianInitials {μ : Measure Ω} {P : NexorT
     with x hx
   exact tendsto_zero_iff_norm_tendsto_zero.mpr <| hx.congr' <| (eventually_ge_atTop 1).mono
     fun n _ ↦ by rw [show (-(-1 / 2 : ℝ) - 1 / 2) = 0 by norm_num, Real.rpow_zero, one_mul]
+
 theorem HasNonGaussianInitials.hasLaxNonGaussianInitials {μ : Measure Ω} {P : NexorTProgram}
     {init : (n : ℕ) → Ω → NexorTInit P.header n} (h : HasNonGaussianInitials μ P init) :
     HasLaxNonGaussianInitials μ P init := by
@@ -779,6 +903,7 @@ structure MatMulRecord (numMats nv₀ K : ℕ) where
   /-- Whether matrix is transposed. -/ tr : Bool
   /-- Matrix index. -/ mIdx : Fin numMats
   /-- Functional expression of the multiplier argument. -/ argFn : (Fin nv₀ → ℝ) → (Fin K → ℝ) → ℝ
+
 /-- Output of structural ket evaluation: vector functionals, limit scalars, and hat/dot data. -/
 structure KetEvalResult (numMats nv₀ nv ns K : ℕ) where
   /-- Vector ket representations. -/ vecFns : Fin nv → (Fin nv₀ → ℝ) → (Fin K → ℝ) → ℝ
@@ -798,6 +923,7 @@ def dotKetOfFn {numMats nv₀ K : ℕ} (initKets : Fin nv₀ → Ω → ℝ) (ha
     | some rj => if j.1 < offset ∧ rj.tr = !tr ∧ rj.mIdx = mIdx then rj.argFn z h *
         ∫ x, coordPartial j (fun h' ↦ argFn (fun i ↦ initKets i x) h') (fun k ↦ hatKets k x) ∂μ
       else 0
+
 theorem dotKetOfFn_apply {numMats nv₀ K : ℕ} (zK : Fin nv₀ → Ω → ℝ) (hK : Fin K → Ω → ℝ)
     (mm : Fin K → Option (MatMulRecord numMats nv₀ K)) (off : ℕ) (tr : Bool) (m : Fin numMats)
     (af : (Fin nv₀ → ℝ) → (Fin K → ℝ) → ℝ) (z h) : dotKetOfFn μ zK hK mm off tr m af z h =
@@ -806,6 +932,7 @@ theorem dotKetOfFn_apply {numMats nv₀ K : ℕ} (zK : Fin nv₀ → Ω → ℝ)
         | some rj => if j.1 < off ∧ rj.tr = !tr ∧ rj.mIdx = m then rj.argFn z h *
             ∫ x, coordPartial j (fun h' ↦ af (fun i ↦ zK i x) h') (fun k ↦ hK k x) ∂μ
           else 0 := by rfl
+
 /-- Structural construction of ket functions, hat/dot decompositions, and scalar limits. -/
 def evalKetBody {numMats nv₀ nv ns nv' ns' K : ℕ} (initKets : Fin nv₀ → Ω → ℝ)
     (hatKets : Fin K → Ω → ℝ) : (b : NexorTBody numMats nv ns nv' ns') → (offset : ℕ) →
@@ -838,11 +965,13 @@ variable {numMats nv₀ nv ns nv' ns' K : ℕ} (zK : Fin nv₀ → Ω → ℝ) (
 @[simp] theorem evalKetBody_nil (off : ℕ)
     (hK : off + (NexorTBody.nil : NexorTBody numMats nv ns nv ns).numMatMuls ≤ K) (vf sc mm hf df) :
     evalKetBody μ zK hK' .nil off hK vf sc mm hf df = ⟨vf, sc, mm, hf, df⟩ := by rfl
+
 @[simp] theorem evalKetBody_avg (v : Fin nv) (r : NexorTBody numMats nv (ns + 1) nv' ns')
     (off : ℕ) (hK : off + (NexorTBody.avg v r).numMatMuls ≤ K) (vf sc mm hf df) :
     evalKetBody μ zK hK' (.avg v r) off hK vf sc mm hf df = evalKetBody μ zK hK' r off
       (by simpa using hK) vf (Fin.snoc sc (∫ x, vf v (fun i ↦ zK i x) (fun k ↦ hK' k x) ∂μ))
       mm hf df := by rfl
+
 @[simp] theorem evalKetBody_matMul (tr : Bool) (m : Fin numMats) (v : Fin nv)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') (off : ℕ)
     (hK : off + (NexorTBody.matMul tr m v r).numMatMuls ≤ K) (vf sc mm hf df) :
@@ -854,6 +983,7 @@ variable {numMats nv₀ nv ns nv' ns' K : ℕ} (zK : Fin nv₀ → Ω → ℝ) (
         (Fin.snoc vf fun z h ↦ hf' z h + df' z h) sc
         (Function.update mm idx (some ⟨tr, m, vf v⟩))
         (Function.update hf idx hf') (Function.update df idx df') := by rfl
+
 @[simp] theorem evalKetBody_outerNonlin (ord : ℕ)
     (ψ : (Fin (ord + 1) → Fin nv → ℝ) → (Fin ns → ℝ) → ℝ)
     (r : NexorTBody numMats (nv + 1) ns nv' ns') (off : ℕ)
@@ -870,18 +1000,24 @@ def evalKetProgram (P : NexorTProgram) (initKets : Fin P.header.numInitVecs → 
       P.header.numInitMats P.header.numInitVecs P.outVecs P.outScalars P.body.numMatMuls :=
   evalKetBody μ initKets hatKets P.body 0 (Nat.zero_add _).le
     (fun i z _ ↦ z i) (fun _ ↦ 0) (fun _ ↦ none) (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0)
+
 theorem evalKetProgram_def (P : NexorTProgram) (zK : Fin P.header.numInitVecs → Ω → ℝ)
     (hK : Fin P.body.numMatMuls → Ω → ℝ) : evalKetProgram μ P zK hK =
     evalKetBody μ zK hK P.body 0 (Nat.zero_add _).le (fun i z _ ↦ z i) (fun _ ↦ 0)
       (fun _ ↦ none) (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) := by rfl
+
 /-- Inner product `⟨x|y⟩ = E[ket_x ket_y]` on `(Ω, μ)`. -/
 def ketInner (x y : Ω → ℝ) : ℝ := ∫ t, x t * y t ∂μ
+
 theorem ketInner_def (x y : Ω → ℝ) : ketInner μ x y = ∫ t, x t * y t ∂μ := by rfl
+
 /-- Gram matrix `⟨x|y⟩` for finite tuples of kets on `(Ω, μ)`. -/
 def multiKetInner {k l : ℕ} (x : Fin k → Ω → ℝ) (y : Fin l → Ω → ℝ) : Matrix (Fin k) (Fin l) ℝ :=
   Matrix.of fun i j ↦ ketInner μ (x i) (y j)
+
 theorem multiKetInner_def {k l : ℕ} (x : Fin k → Ω → ℝ) (y : Fin l → Ω → ℝ) :
     multiKetInner μ x y = Matrix.of fun i j ↦ ketInner μ (x i) (y j) := by rfl
+
 /-- Hat-ket covariance `𝟙(W = U) ⟨x|y⟩` across matrix-multiplication steps. -/
 def hatCov {numMats nv₀ nv ns K : ℕ} (initKets : Fin nv₀ → Ω → ℝ) (hatKets : Fin K → Ω → ℝ)
     (res : KetEvalResult numMats nv₀ nv ns K) (j k : Fin K) : ℝ :=
@@ -890,6 +1026,7 @@ def hatCov {numMats nv₀ nv ns K : ℕ} (initKets : Fin nv₀ → Ω → ℝ) (
       ketInner μ (fun x ↦ rj.argFn (fun i ↦ initKets i x) (fun r ↦ hatKets r x))
         (fun x ↦ rk.argFn (fun i ↦ initKets i x) (fun r ↦ hatKets r x)) else 0
   | _, _ => 0
+
 theorem hatCov_def {numMats nv₀ nv ns K : ℕ} (zK : Fin nv₀ → Ω → ℝ) (hK : Fin K → Ω → ℝ)
     (res : KetEvalResult numMats nv₀ nv ns K) (j k : Fin K) : hatCov μ zK hK res j k =
       match res.matMuls j, res.matMuls k with
@@ -897,13 +1034,16 @@ theorem hatCov_def {numMats nv₀ nv ns K : ℕ} (zK : Fin nv₀ → Ω → ℝ)
           ketInner μ (fun x ↦ rj.argFn (fun i ↦ zK i x) (fun r ↦ hK r x))
             (fun x ↦ rk.argFn (fun i ↦ zK i x) (fun r ↦ hK r x)) else 0
       | _, _ => 0 := by rfl
+
 /-- Jointly centered Gaussian family of random variables. -/
 def IsJointCenteredGaussian {ι : Type*} (X : ι → Ω → ℝ) : Prop :=
   ∀ (s : Finset ι) (c : ι → ℝ),
     ∃ v : ℝ≥0, HasLaw (fun x ↦ ∑ i ∈ s, c i * X i x) (gaussianReal 0 v) μ
+
 theorem isJointCenteredGaussian_def {ι : Type*} (X : ι → Ω → ℝ) : IsJointCenteredGaussian μ X =
     (∀ (s : Finset ι) (c : ι → ℝ),
       ∃ v : ℝ≥0, HasLaw (fun x ↦ ∑ i ∈ s, c i * X i x) (gaussianReal 0 v) μ) := by rfl
+
 /-- Consistency predicate for a ket probability realization `(μ, initKets, hatKets)` of `P`. -/
 def IsKetRealization (P : NexorTProgram) (initKets : Fin P.header.numInitVecs → Ω → ℝ)
     (hatKets : Fin P.body.numMatMuls → Ω → ℝ) : Prop :=
@@ -911,39 +1051,49 @@ def IsKetRealization (P : NexorTProgram) (initKets : Fin P.header.numInitVecs �
   IndepFun (fun x i ↦ initKets i x) (fun x k ↦ hatKets k x) μ ∧ IsJointCenteredGaussian μ hatKets ∧
   (∀ j k, ketInner μ (hatKets j) (hatKets k) =
     hatCov μ initKets hatKets (evalKetProgram μ P initKets hatKets) j k)
+
 theorem isKetRealization_def (P : NexorTProgram) (zK : Fin P.header.numInitVecs → Ω → ℝ)
     (hK : Fin P.body.numMatMuls → Ω → ℝ) : IsKetRealization μ P zK hK = (IsProbabilityMeasure μ ∧
       iIndepFun zK μ ∧ (∀ i, HasLaw (zK i) (gaussianReal 0 1) μ) ∧
       IndepFun (fun x i ↦ zK i x) (fun x k ↦ hK k x) μ ∧ IsJointCenteredGaussian μ hK ∧
       ∀ j k, ketInner μ (hK j) (hK k) = hatCov μ zK hK (evalKetProgram μ P zK hK) j k) := by rfl
+
 /-- Initial matrix operator `opLim W` acting on `argFn` via `newHat + dotKet`. -/
 def opLim {numMats nv₀ K : ℕ} (initKets : Fin nv₀ → Ω → ℝ) (hatKets : Fin K → Ω → ℝ)
     (matMuls : Fin K → Option (MatMulRecord numMats nv₀ K)) (offset : ℕ) (tr : Bool)
     (mIdx : Fin numMats) (argFn : (Fin nv₀ → ℝ) → (Fin K → ℝ) → ℝ) (newHat : Ω → ℝ) : Ω → ℝ :=
   fun x ↦ newHat x + dotKetOfFn μ initKets hatKets matMuls offset tr mIdx argFn
     (fun i ↦ initKets i x) (fun k ↦ hatKets k x)
+
 theorem opLim_def {numMats nv₀ K : ℕ} (zK : Fin nv₀ → Ω → ℝ) (hK : Fin K → Ω → ℝ)
     (mm : Fin K → Option (MatMulRecord numMats nv₀ K)) (off : ℕ) (tr : Bool) (m : Fin numMats)
     (af : (Fin nv₀ → ℝ) → (Fin K → ℝ) → ℝ) (nh : Ω → ℝ) : opLim μ zK hK mm off tr m af nh =
       fun x ↦ nh x + dotKetOfFn μ zK hK mm off tr m af (fun i ↦ zK i x) (fun k ↦ hK k x) := by rfl
+
 /-- Ket outer product operator `(|x⟩⟨y|_χ)|z⟩`. -/
 def ketOuterProd {k : ℕ} (x y : Fin k → Ω → ℝ) (χ : Fin k → ℝ) (z : Ω → ℝ) : Ω → ℝ :=
   fun t ↦ ∑ i : Fin k, χ i * ketInner μ (y i) z * x i t
+
 theorem ketOuterProd_def {k : ℕ} (x y : Fin k → Ω → ℝ) (χ : Fin k → ℝ) (z : Ω → ℝ) :
     ketOuterProd μ x y χ z = fun t ↦ ∑ i : Fin k, χ i * ketInner μ (y i) z * x i t := by rfl
+
 @[simp] theorem ketOuterProd_apply {k : ℕ} (x y : Fin k → Ω → ℝ) (χ : Fin k → ℝ) (z : Ω → ℝ)
     (t : Ω) : ketOuterProd μ x y χ z t = ∑ i : Fin k, χ i * ketInner μ (y i) z * x i t := by rfl
+
 /-- Nonlinear outer product integral operator `ϕ(|x⟩⟨y|_χ)|z⟩`. -/
 def nonlinearOuterOp {k t : ℕ} (ϕ : (Fin t → ℝ) → ℝ) (x y : Fin t → Fin k → Ω → ℝ)
     (χ : Fin t → Fin k → ℝ) (z : Ω → ℝ) : Ω → ℝ :=
   fun s ↦ ∫ s' : Ω, ϕ (fun a ↦ ∑ i : Fin k, χ a i * x a i s * y a i s') * z s' ∂μ
+
 theorem nonlinearOuterOp_def {k t : ℕ} (ϕ : (Fin t → ℝ) → ℝ) (x y : Fin t → Fin k → Ω → ℝ)
     (χ : Fin t → Fin k → ℝ) (z : Ω → ℝ) : nonlinearOuterOp μ ϕ x y χ z = fun s ↦
       ∫ s' : Ω, ϕ (fun a ↦ ∑ i : Fin k, χ a i * x a i s * y a i s') * z s' ∂μ := by rfl
+
 @[simp] theorem nonlinearOuterOp_apply {k t : ℕ} (ϕ : (Fin t → ℝ) → ℝ)
     (x y : Fin t → Fin k → Ω → ℝ) (χ : Fin t → Fin k → ℝ) (z : Ω → ℝ) (s : Ω) :
     nonlinearOuterOp μ ϕ x y χ z s =
       ∫ s' : Ω, ϕ (fun a ↦ ∑ i : Fin k, χ a i * x a i s * y a i s') * z s' ∂μ := by rfl
+
 theorem nonlinearOuterOp_id_eq_ketOuterProd {k : ℕ} (x y : Fin k → Ω → ℝ) (χ : Fin k → ℝ)
     (z : Ω → ℝ) (hint : ∀ i : Fin k, Integrable (fun s' ↦ y i s' * z s') μ) :
     nonlinearOuterOp μ (fun v : Fin 1 → ℝ ↦ v 0) (fun _ ↦ x) (fun _ ↦ y) (fun _ ↦ χ) z =
@@ -975,11 +1125,14 @@ section
 variable (μ : Measure Ω) {hdr : NexorTHeader} (Θ : KetAssignment Ω hdr) {nv ns nv' ns' : ℕ}
   (vs : Fin nv → Ω → ℝ) (sc : Fin ns → ℝ)
 @[simp] theorem evalBody_nil : Θ.evalBody μ .nil vs sc = (vs, sc) := by rfl
+
 @[simp] theorem evalBody_avg (v : Fin nv) (r : NexorTBody hdr.numInitMats nv (ns + 1) nv' ns') :
     Θ.evalBody μ (.avg v r) vs sc = Θ.evalBody μ r vs (Fin.snoc sc (∫ t, vs v t ∂μ)) := by rfl
+
 @[simp] theorem evalBody_matMul (tr : Bool) (m : Fin hdr.numInitMats) (v : Fin nv)
     (r : NexorTBody hdr.numInitMats (nv + 1) ns nv' ns') : Θ.evalBody μ (.matMul tr m v r) vs sc =
       Θ.evalBody μ r (Fin.snoc vs (Θ.assignMat tr m (vs v))) sc := by rfl
+
 @[simp] theorem evalBody_outerNonlin (ord : ℕ)
     (ψ : (Fin (ord + 1) → Fin nv → ℝ) → (Fin ns → ℝ) → ℝ)
     (r : NexorTBody hdr.numInitMats (nv + 1) ns nv' ns') :
@@ -991,6 +1144,7 @@ end
 def eval (μ : Measure Ω) (P : NexorTProgram) (Θ : KetAssignment Ω P.header) :
     (Fin P.outVecs → Ω → ℝ) × (Fin P.outScalars → ℝ) :=
   evalBody μ Θ P.body Θ.assignVec Θ.assignScalar
+
 theorem eval_def (μ : Measure Ω) (P : NexorTProgram) (Θ : KetAssignment Ω P.header) :
     Θ.eval μ P = evalBody μ Θ P.body Θ.assignVec Θ.assignScalar := by rfl
 end KetAssignment
@@ -1014,14 +1168,20 @@ section
 variable (μ : Measure Ω) (U : UniformizedNexorTProgram) (zK : Fin U.numInitVecs → Ω → ℝ)
   (hK : Fin U.toNexorTProgram.body.numMatMuls → Ω → ℝ)
 @[simp] theorem integratedProgram_numMats : (U.integratedProgram μ zK hK).numMats = U.numMats := rfl
+
 @[simp] theorem integratedProgram_numInitVecs :
     (U.integratedProgram μ zK hK).numInitVecs = U.numInitVecs := rfl
+
 @[simp] theorem integratedProgram_numInitScalars :
     (U.integratedProgram μ zK hK).numInitScalars = U.numInitScalars := rfl
+
 @[simp] theorem integratedProgram_numSteps :
     (U.integratedProgram μ zK hK).numSteps = U.numSteps := rfl
+
 @[simp] theorem integratedProgram_matTr : (U.integratedProgram μ zK hK).matTr = U.matTr := rfl
+
 @[simp] theorem integratedProgram_matIdx : (U.integratedProgram μ zK hK).matIdx = U.matIdx := rfl
+
 @[simp] theorem integratedProgram_nonlin (t : Fin U.numSteps)
     (x : Fin (U.numInitVecs + t.1) → ℝ) (sc : Fin U.numInitScalars → ℝ) :
     (U.integratedProgram μ zK hK).nonlin t x sc = let P := U.toNexorTProgram
@@ -1050,9 +1210,11 @@ variable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (P : NexorTProgram)
 /-- Almost-sure convergence of output scalars of `P` to `mathringScalars`. -/
 abbrev OutputScalarsASTendsto : Prop :=
   ∀ c, ∀ᵐ x ∂μ, Tendsto (fun n ↦ P.evalScalars (init n x) c) atTop (nhds (mathringScalars c))
+
 /-- Almost-sure `õ(n^{-1/2})` error rate for output scalars of `P`. -/
 abbrev OutputScalarsLittleOTilde : Prop := ∀ c,
   IsRandomScalarLittleOTilde μ (-1 / 2) (fun n x ↦ P.evalScalars (init n x) c - mathringScalars c)
+
 /-- `L^p` convergence of output scalars of `P` to `mathringScalars` for all `p ≥ 1`. -/
 abbrev OutputScalarsLpTendsto : Prop := ∀ (c : Fin P.outScalars) (p : ℝ), 1 ≤ p →
   Tendsto (fun n ↦ ∫ x, |P.evalScalars (init n x) c - mathringScalars c| ^ p ∂μ) atTop (nhds 0)
@@ -1073,6 +1235,7 @@ def NexorTMasterLimit.{v, w} : Prop := ∀ {Ω : Type v} [MeasurableSpace Ω] (�
       OutputScalarsLpTendsto μ P init res.mathringScalars ∧ ((∀ c₀, IsRandomScalarLittleOTilde μ
         (-1 / 2) (fun n x ↦ (init n x).initScalars c₀)) →
         OutputScalarsLittleOTilde μ P init res.mathringScalars))
+
 @[simp] theorem nexorTMasterLimit_def.{v, w} : NexorTMasterLimit.{v, w} =
     (∀ {Ω : Type v} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (P : NexorTProgram)
     (init : (n : ℕ) → Ω → NexorTInit P.header n) {Ω_ket : Type w} [MeasurableSpace Ω_ket]
@@ -1093,14 +1256,18 @@ def NexorTMasterLimit.{v, w} : Prop := ∀ {Ω : Type v} [MeasurableSpace Ω] (�
   /-- Initialization std-dev exponent `b_l`. -/ b : Fin (L + 1) → ℝ
   /-- Learning-rate exponent `c_l`. -/ c : Fin (L + 1) → ℝ
   /-- Output-scaling exponent `d_l`. -/ d : Fin (L + 1) → ℝ
+
 /-- Layer update exponent `r_l`. -/
 def abcdLayerScale {L : ℕ} (p : ABCDParam L) (l : Fin (L + 1)) : ℝ :=
   if l.1 = 0 then p.c l + p.a l else p.c l + p.a l - 1
+
 theorem abcdLayerScale_def {L : ℕ} (p : ABCDParam L) (l : Fin (L + 1)) :
     abcdLayerScale p l = if l.1 = 0 then p.c l + p.a l else p.c l + p.a l - 1 := by rfl
+
 /-- Minimal feature-update exponent `r = min_{l < L} r_l`. -/
 def abcdFeatureScale {L : ℕ} (p : ABCDParam L) : ℝ := if h : 0 < L then
   Finset.univ.inf' ⟨⟨0, h⟩, Finset.mem_univ _⟩ (fun l : Fin L ↦ abcdLayerScale p l.castSucc) else 0
+
 theorem abcdFeatureScale_def {L : ℕ} (p : ABCDParam L) : abcdFeatureScale p = if h : 0 < L then
     Finset.univ.inf' ⟨⟨0, h⟩, Finset.mem_univ _⟩ (fun l : Fin L ↦ abcdLayerScale p l.castSucc)
   else 0 := by rfl
@@ -1132,8 +1299,10 @@ section Witnesses
 /-- Concrete `2`-instruction `NetsorT` program averaging squares. -/
 @[expose] def twoStepNetsorT : NexorTProgram :=
   ⟨⟨0, 1, 0⟩, 2, 1, .outerNonlin 0 (fun r _ ↦ (r 0 0) ^ 2) (.avg ⟨1, Nat.lt_succ_self 1⟩ .nil)⟩
+
 theorem isNetsorT_twoStepNetsorT : IsNetsorT twoStepNetsorT := by
   rw [isNetsorT_def]; dsimp only [twoStepNetsorT]; simp
+
 theorem twoStepNetsorT_eval_two (x : Fin 2 → ℝ) :
     twoStepNetsorT.evalScalars ⟨Fin.elim0, fun _ ↦ x, Fin.elim0⟩ ⟨0, Nat.one_pos⟩ =
       ((x 0) ^ 2 + (x 1) ^ 2) / 2 := by
@@ -1143,11 +1312,14 @@ theorem twoStepNetsorT_eval_two (x : Fin 2 → ℝ) :
     Fintype.sum_unique, Fin.cons_zero, Fin.sum_univ_two, Fin.isValue]
   rw [show (⟨0, Nat.one_pos⟩ : Fin 1) = Fin.last 0 from rfl, Fin.snoc_last,
     show (⟨1, Nat.lt_succ_self 1⟩ : Fin 2) = Fin.last 1 from rfl, Fin.snoc_last]; ring
+
 /-- Concrete `2`-instruction strict `NexorT` (`order = 1`) program computing `(avg x)^2`. -/
 @[expose] def twoStepNexorT : NexorTProgram :=
   ⟨⟨0, 1, 0⟩, 2, 1, .outerNonlin 1 (fun r _ ↦ r 0 0 * r 1 0) (.avg ⟨1, Nat.lt_succ_self 1⟩ .nil)⟩
+
 theorem not_isNetsorT_twoStepNexorT : ¬ IsNetsorT twoStepNexorT := by
   rw [isNetsorT_def]; dsimp only [twoStepNexorT]; simp
+
 theorem twoStepNexorT_eval_two (x : Fin 2 → ℝ) :
     twoStepNexorT.evalScalars ⟨Fin.elim0, fun _ ↦ x, Fin.elim0⟩ ⟨0, Nat.one_pos⟩ =
       ((x 0 + x 1) / 2) ^ 2 := by
@@ -1160,22 +1332,29 @@ theorem twoStepNexorT_eval_two (x : Fin 2 → ℝ) :
   have hs (a : Fin 2) : ∑ β : Fin 1 → Fin 2, x a * x (β 0) = x a * (x 0 + x 1) := by
     rw [← (Equiv.funUnique (Fin 1) (Fin 2)).symm.sum_comp]; simp [Fin.sum_univ_two]; ring
   simp only [hs]; ring
+
 /-- Infinite i.i.d. standard Gaussian product probability measure on `ℕ → ℝ`. -/
 def stdGaussianInfinitePi : Measure (ℕ → ℝ) := Measure.infinitePi fun _ : ℕ ↦ gaussianReal 0 1
+
 theorem stdGaussianInfinitePi_def :
     stdGaussianInfinitePi = Measure.infinitePi fun _ : ℕ ↦ gaussianReal 0 1 := by rfl
+
 instance instIsProbabilityMeasureStdGaussianInfinitePi :
     IsProbabilityMeasure stdGaussianInfinitePi :=
   inferInstanceAs (IsProbabilityMeasure (Measure.infinitePi _))
+
 private def rademacherMeasure : Measure ℝ := (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 1 + Measure.dirac (-1))
+
 private lemma isProbabilityMeasure_rademacherMeasure : IsProbabilityMeasure rademacherMeasure :=
   ⟨by simp only [rademacherMeasure, smul_apply, add_apply, measure_univ, smul_eq_mul]
       rw [one_add_one_eq_two, ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]⟩
+
 private lemma integral_rademacherMeasure (f : ℝ → ℝ) :
     ∫ u, f u ∂rademacherMeasure = (2 : ℝ)⁻¹ * (f 1 + f (-1)) := by
   rw [rademacherMeasure, integral_smul_measure,
     integral_add_measure (integrable_dirac (by norm_num)) (integrable_dirac (by norm_num)),
     integral_dirac, integral_dirac, ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
+
 private lemma rademacher_hasLaw_moments {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {g : Ω → ℝ} (hg : HasLaw g rademacherMeasure μ) {n : ℕ} (hn : 1 ≤ n) :
     let f := fun x ↦ (Real.sqrt n)⁻¹ * g x
@@ -1203,6 +1382,7 @@ private lemma rademacher_hasLaw_moments {Ω : Type*} [MeasurableSpace Ω] {μ : 
       congr 1; ring
   exact ⟨(integrable_const _).congr (hae.mono fun _ h ↦ h.symm),
     by rw [integral_congr_ae hae, integral_const, smul_eq_mul, measureReal_def, measure_univ]; simp⟩
+
 private lemma infinitePi_proj_law_and_indep {ι : Type*} [Fintype ι] {X : ℕ → Type*}
     [∀ k, MeasurableSpace (X k)] {ν : ∀ k, Measure (X k)} [∀ k, IsProbabilityMeasure (ν k)]
     {n : ℕ} {π : ι → Measure ℝ} [∀ i, IsProbabilityMeasure (π i)] (proj : X n → ι → ℝ)
@@ -1221,6 +1401,7 @@ private lemma infinitePi_proj_law_and_indep {ι : Type*} [Fintype ι] {X : ℕ �
   exact ⟨hL, fun e he ↦ ((iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hL i).aemeasurable).mpr <| by
     change (Measure.infinitePi ν).map (proj ∘ Function.eval n) = _
     rw [hJ]; congr 1; funext i; exact (hL i).map_eq.symm).comp e he⟩
+
 /-- Non-vacuity witness: nontrivial `NexorTProgram` supporting Gaussian & non-Gaussian setups. -/
 theorem exists_gaussian_nongaussian_init_witness :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
@@ -1269,6 +1450,7 @@ theorem exists_gaussian_nongaussian_init_witness :
         ⟨by simp [initNG, mkI], by simp [initNG, mkI, show p ≠ 0 by omega]⟩⟩⟩, by simp [P]⟩
   exact ⟨Ω, inferInstance, μ, inferInstance, P, initG, initNG, by decide, by decide, by decide,
     hU, hU.hasGaussianInitials, hNG, hNG.hasLaxNonGaussianInitials⟩
+
 /-- Non-vacuity witness: there exists an `IsKetRealization` with `0 < numMatMuls`. -/
 theorem exists_ketRealization_witness :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (P : NexorTProgram)

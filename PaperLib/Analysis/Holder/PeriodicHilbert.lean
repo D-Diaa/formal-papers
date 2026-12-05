@@ -81,6 +81,7 @@ private theorem abs_sin_ge_of_le {x : ℝ} (hx : |x| ≤ 3 * Real.pi / 4) :
   · rw [abs_of_nonneg hx0] at hx ⊢; exact hnn x hx0 hx
   · rw [abs_of_nonpos hx0] at hx ⊢
     simpa [Real.sin_neg, abs_neg] using hnn (-x) (neg_nonneg.mpr hx0) hx
+
 private theorem abs_sin_half_ge {t : ℝ} (ht : |t| ≤ Real.pi) :
     |t| / Real.pi ≤ |Real.sin (t / 2)| := by
   have hnn (y : ℝ) (hy0 : 0 ≤ y) (hy1 : y ≤ Real.pi) : y / Real.pi ≤ |Real.sin (y / 2)| := by
@@ -91,6 +92,7 @@ private theorem abs_sin_half_ge {t : ℝ} (ht : |t| ≤ Real.pi) :
   · rw [abs_of_nonneg ht0] at ht ⊢; exact hnn t ht0 ht
   · rw [abs_of_nonpos ht0] at ht ⊢
     simpa [neg_div, Real.sin_neg, abs_neg] using hnn (-t) (neg_nonneg.mpr ht0) ht
+
 private theorem abs_cot_half_le {t : ℝ} (ht : |t| ≤ Real.pi) :
     |Real.cot (t / 2)| ≤ Real.pi * |t|⁻¹ := by
   by_cases ht0 : t = 0
@@ -99,14 +101,17 @@ private theorem abs_cot_half_le {t : ℝ} (ht : |t| ≤ Real.pi) :
     exact (div_le_div₀ zero_le_one (Real.abs_cos_le_one _)
       (div_pos htabs Real.pi_pos) (abs_sin_half_ge ht)).trans_eq
       (by field_simp [Real.pi_pos.ne', htabs.ne'])
+
 private theorem cot_half_neg (t : ℝ) : Real.cot ((-t) / 2) = -Real.cot (t / 2) := by
   rw [Real.cot_eq_cos_div_sin, Real.cot_eq_cos_div_sin, neg_div, Real.cos_neg, Real.sin_neg,
     div_neg]
+
 private theorem cot_half_add_two_pi (t : ℝ) :
     Real.cot ((t + 2 * Real.pi) / 2) = Real.cot (t / 2) := by
   rw [Real.cot_eq_cos_div_sin, Real.cot_eq_cos_div_sin,
     show (t + 2 * Real.pi) / 2 = t / 2 + Real.pi by ring,
     Real.cos_add_pi, Real.sin_add_pi, neg_div_neg_eq]
+
 private theorem abs_cot_half_add_sub_le {t h : ℝ} (hh : |h| ≤ Real.pi / 4)
     (ht1 : 2 * |h| ≤ |t|) (ht2 : |t| ≤ Real.pi) :
     |Real.cot ((t + h) / 2) - Real.cot (t / 2)| ≤ 4 * Real.pi ^ 2 * |h| / t ^ 2 := by
@@ -136,6 +141,7 @@ private theorem abs_cot_half_add_sub_le {t h : ℝ} (hh : |h| ≤ Real.pi / 4)
     refine (div_le_div₀ (by positivity) hnum (by positivity)
       (mul_le_mul hsin1 hsin2 (by positivity) (abs_nonneg _))).trans_eq ?_
     have htne : t ≠ 0 := abs_pos.mp htpos; field_simp [Real.pi_pos.ne', htne]; rw [sq_abs]; ring
+
 private theorem intervalIntegrable_abs_rpow_sub_one {β : ℝ≥0} (hβ0 : 0 < β) (a b : ℝ) :
     IntervalIntegrable (fun t : ℝ ↦ |t| ^ ((β : ℝ) - 1)) volume a b := by
   have hr : -1 < (β : ℝ) - 1 := by have : (0 : ℝ) < β := hβ0; linarith
@@ -154,6 +160,7 @@ private theorem intervalIntegrable_abs_rpow_sub_one {β : ℝ≥0} (hβ0 : 0 < �
   · rw [Set.uIcc_of_le (by linarith)]
     exact ⟨by linarith [neg_abs_le b, le_max_right |a| |b|],
       (le_abs_self b).trans (le_max_right _ _)⟩
+
 private theorem integral_abs_rpow_sub_one {β : ℝ≥0} (hβ0 : 0 < β) {r : ℝ} (hr : 0 ≤ r) :
     ∫ t in (-r)..r, |t| ^ ((β : ℝ) - 1) = 2 * r ^ (β : ℝ) / (β : ℝ) := by
   have hβpos : (0 : ℝ) < (β : ℝ) := hβ0
@@ -168,6 +175,7 @@ private theorem integral_abs_rpow_sub_one {β : ℝ≥0} (hβ0 : 0 < β) {r : �
   rw [← intervalIntegral.integral_add_adjacent_intervals
     (intervalIntegrable_abs_rpow_sub_one hβ0 (-r) 0)
     (intervalIntegrable_abs_rpow_sub_one hβ0 0 r), hneg, h0r]; ring
+
 private theorem integral_rpow_sub_two_le {β : ℝ≥0} (hβ1 : β < 1) {δ : ℝ}
     (hδ0 : 0 < δ) (hδ1 : δ ≤ Real.pi) :
     ∫ t in δ..Real.pi, t ^ ((β : ℝ) - 2) ≤ δ ^ ((β : ℝ) - 1) / (1 - (β : ℝ)) := by
@@ -179,9 +187,11 @@ private theorem integral_rpow_sub_two_le {β : ℝ≥0} (hβ1 : β < 1) {δ : �
       rw [show (β : ℝ) - 1 = -(1 - (β : ℝ)) by ring, div_neg]; ring]
   exact div_le_div_of_nonneg_right (by linarith [Real.rpow_nonneg Real.pi_pos.le ((β : ℝ) - 1)])
     h1β.le
+
 private theorem measurable_cot_half : Measurable (fun t : ℝ ↦ Real.cot (t / 2)) := by
   rw [show (fun t : ℝ ↦ Real.cot (t / 2)) = fun t : ℝ ↦ Real.cos (t / 2) / Real.sin (t / 2) from
     funext fun t ↦ Real.cot_eq_cos_div_sin (t / 2)]; fun_prop
+
 private theorem continuousOn_cot_half_add {h a b : ℝ}
     (h1 : ∀ s ∈ Set.uIcc a b, 0 < |s + h| ∧ |s + h| < 2 * Real.pi) :
     ContinuousOn (fun s : ℝ ↦ Real.cot ((s + h) / 2)) (Set.uIcc a b) := by
@@ -196,6 +206,7 @@ private theorem continuousOn_cot_half_add {h a b : ℝ}
     rw [Real.sin_neg] at this; linarith
   · rw [abs_of_pos hpos'] at hlt
     exact (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)).ne'
+
 private theorem mem_uIcc_add {s a b : ℝ} (h : ℝ) (hs : s ∈ Set.uIcc a b) :
     s + h ∈ Set.uIcc (a + h) (b + h) := by
   rcases le_total a b with hle | hle
@@ -203,6 +214,7 @@ private theorem mem_uIcc_add {s a b : ℝ} (h : ℝ) (hs : s ∈ Set.uIcc a b) :
     exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
   · rw [Set.uIcc_of_ge hle] at hs; rw [Set.uIcc_of_ge (by linarith)]
     exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
+
 private theorem uIcc_bounds {x a b : ℝ} (lo hi : ℝ) (hx : x ∈ Set.uIcc a b)
     (ha1 : lo ≤ a) (ha2 : a ≤ hi) (hb1 : lo ≤ b) (hb2 : b ≤ hi) : lo ≤ x ∧ x ≤ hi :=
   Set.uIcc_subset_Icc ⟨ha1, ha2⟩ ⟨hb1, hb2⟩ hx
@@ -217,6 +229,7 @@ namespace PeriodicHolderSpace
 `(periodicHilbertFun u) θ = (2π)⁻¹ ∫_{-π}^π (u(θ - t) - u(θ)) cot(t/2) dt`. -/
 def periodicHilbertFun {β : ℝ≥0} (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (θ : ℝ) : ℝ :=
   (2 * Real.pi)⁻¹ * ∫ t in (-Real.pi)..Real.pi, (u (θ - t) - u θ) * Real.cot (t / 2)
+
 private theorem hilbertKernel_norm_le {β : ℝ≥0} (u : PeriodicHolderSpace (2 * Real.pi) β ℝ)
     (θ : ℝ) {t : ℝ} (ht : |t| ≤ Real.pi) :
     ‖(u (θ - t) - u θ) * Real.cot (t / 2)‖ ≤
@@ -233,6 +246,7 @@ private theorem hilbertKernel_norm_le {β : ℝ≥0} (u : PeriodicHolderSpace (2
       _ = Real.pi * (nnHolderNorm β (u : ℝ → ℝ) : ℝ) * (|t| ^ (β : ℝ) * |t| ^ (-1 : ℝ)) := by
           rw [Real.rpow_neg_one]; ring
       _ = _ := by rw [← Real.rpow_add htabs, sub_eq_add_neg]
+
 private theorem intervalIntegrable_hilbertKernel {β : ℝ≥0} (hβ0 : 0 < β)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (θ : ℝ) {a b : ℝ}
     (ha : -Real.pi ≤ a) (hb : b ≤ Real.pi) (hab : a ≤ b) :
@@ -245,6 +259,7 @@ private theorem intervalIntegrable_hilbertKernel {β : ℝ≥0} (hβ0 : 0 < β)
       measurable_cot_half).aestronglyMeasurable) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
   exact hilbertKernel_norm_le u θ (abs_le.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩)
+
 private theorem abs_integral_hilbertKernel_le {β : ℝ≥0} (hβ0 : 0 < β)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (θ : ℝ) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ Real.pi) :
     |∫ t in (-r)..r, (u (θ - t) - u θ) * Real.cot (t / 2)| ≤
@@ -258,6 +273,7 @@ private theorem abs_integral_hilbertKernel_le {β : ℝ≥0} (hβ0 : 0 < β)
   rw [Real.norm_eq_abs, intervalIntegral.integral_const_mul,
     integral_abs_rpow_sub_one hβ0 hr0] at h1
   exact h1.trans_eq (by ring)
+
 private theorem abs_periodicHilbertFun_le {β : ℝ≥0} (hβ0 : 0 < β)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (θ : ℝ) :
     |periodicHilbertFun u θ| ≤
@@ -265,6 +281,7 @@ private theorem abs_periodicHilbertFun_le {β : ℝ≥0} (hβ0 : 0 < β)
   unfold periodicHilbertFun; rw [abs_mul, abs_of_pos (inv_pos.mpr Real.two_pi_pos)]
   exact (mul_le_mul_of_nonneg_left (abs_integral_hilbertKernel_le hβ0 u θ Real.pi_pos.le le_rfl)
     (by positivity)).trans_eq (by field_simp [Real.pi_pos.ne'])
+
 private theorem periodic_periodicHilbertFun {β : ℝ≥0}
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     Function.Periodic (periodicHilbertFun u) (2 * Real.pi) := fun θ ↦ by
@@ -272,17 +289,21 @@ private theorem periodic_periodicHilbertFun {β : ℝ≥0}
   exact intervalIntegral.integral_congr fun t _ ↦ by
     rw [show θ + 2 * Real.pi - t = (θ - t) + 2 * Real.pi by ring, u.apply_add_period,
       u.apply_add_period]
+
 private def privalovConst (β : ℝ≥0) : ℝ := 8 / (β : ℝ) + 3 + 4 * Real.pi / (1 - (β : ℝ))
+
 private theorem privalovConst_nonneg {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1) :
     0 ≤ privalovConst β := by
   have h0 : (0 : ℝ) < β := hβ0; have h1 : 0 < 1 - (β : ℝ) := sub_pos.mpr (by exact_mod_cast hβ1)
   unfold privalovConst; positivity
+
 private theorem privalov_shifted_integrable {β : ℝ≥0}
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (θ₁ h a b : ℝ)
     (hab : ∀ s ∈ Set.uIcc a b, 0 < |s + h| ∧ |s + h| < 2 * Real.pi) :
     IntervalIntegrable (fun s : ℝ ↦ (u (θ₁ - s) - u θ₁) * Real.cot ((s + h) / 2)) volume a b :=
   (((u.continuous.comp (continuous_const.sub continuous_id)).sub
     continuous_const).continuousOn.mul (continuousOn_cot_half_add hab)).intervalIntegrable
+
 private theorem privalov_far_decomp {β : ℝ≥0} (hβ0 : 0 < β)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) {θ₁ θ₂ : ℝ}
     (hhpos : 0 < |θ₂ - θ₁|) (hh_lt : |θ₂ - θ₁| < Real.pi / 4) :
@@ -368,6 +389,7 @@ private theorem privalov_far_decomp {β : ℝ≥0} (hβ0 : 0 < β)
     ← intervalIntegral.integral_add_adjacent_intervals hI4 (hI5.trans hI6),
     ← intervalIntegral.integral_add_adjacent_intervals hI5 hI6]
   linear_combination (u θ₁ - u θ₂) * hcot_odd + hcancel
+
 private theorem privalov_bdry_bound {β : ℝ≥0} (hβ0 : 0 < β)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (θ₁ h : ℝ)
     (hhpos : 0 < |h|) (hh_lt : |h| < Real.pi / 4) :
@@ -413,6 +435,7 @@ private theorem privalov_bdry_bound {β : ℝ≥0} (hβ0 : 0 < β)
         (by linarith) (by linarith) (by linarith [neg_abs_le h]) (by linarith [le_abs_self h])
       rw [abs_of_pos (a := s + h) (by linarith)]; exact ⟨by linarith, by linarith⟩)
   exact (abs_add_le _ _).trans (by linarith [hB1, hB2])
+
 private theorem privalov_far_diff_bound {β : ℝ≥0} (hβ1 : β < 1)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (θ₁ h : ℝ)
     (hhpos : 0 < |h|) (hh_lt : |h| < Real.pi / 4) :
@@ -483,6 +506,7 @@ private theorem privalov_far_diff_bound {β : ℝ≥0} (hβ1 : β < 1)
   exact (abs_add_le _ _).trans ((add_le_add hD_neg hD_pos).trans_eq (by
     calc _ = 8 * Real.pi ^ 2 * K * (|h| * δ ^ ((β : ℝ) - 1)) / (1 - (β : ℝ)) := by ring
       _ = _ := by rw [hδp']; ring))
+
 private theorem privalov_bound {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (θ₁ θ₂ : ℝ) :
     |periodicHilbertFun u θ₂ - periodicHilbertFun u θ₁| ≤
@@ -600,6 +624,7 @@ private theorem privalov_bound {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
               div_le_div_of_nonneg_right
                 (by nlinarith [Real.pi_pos] :
                   2 * Real.pi * (2 : ℝ) ^ (β : ℝ) ≤ 4 * Real.pi) h1β.le]
+
 private theorem holderWith_periodicHilbertFun {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     HolderWith (⟨privalovConst β * (nnHolderNorm β (u : ℝ → ℝ) : ℝ),
@@ -608,6 +633,7 @@ private theorem holderWith_periodicHilbertFun {β : ℝ≥0} (hβ0 : 0 < β) (h�
   holderOnWith_univ.mp (HolderOnWith.of_dist_le fun x _ y _ ↦ by
     rw [Real.dist_eq, Real.dist_eq]
     exact privalov_bound hβ0 hβ1 u y x)
+
 private def periodicHilbertHolder {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) : PeriodicHolderSpace (2 * Real.pi) β ℝ :=
   let hH := holderWith_periodicHilbertFun hβ0 hβ1 u
@@ -729,6 +755,7 @@ private theorem intervalIntegrable_cos_sub_one_cot (n : ℕ) :
   simpa [cosMode_apply, mul_neg, Real.cos_neg, Real.cos_zero] using
     intervalIntegrable_hilbertKernel (by norm_num : (0 : ℝ≥0) < 1 / 2)
       (cosMode (by norm_num : (1 / 2 : ℝ≥0) ≤ 1) n) 0 le_rfl le_rfl (by linarith [Real.pi_pos])
+
 private theorem intervalIntegrable_sin_cot (n : ℕ) :
     IntervalIntegrable (fun t : ℝ ↦ Real.sin ((n : ℝ) * t) * Real.cot (t / 2))
       volume (-Real.pi) Real.pi := by
@@ -738,10 +765,12 @@ private theorem intervalIntegrable_sin_cot (n : ℕ) :
       sinMode (by norm_num : (1 / 2 : ℝ≥0) ≤ 1) n 0) * Real.cot (t / 2)) =
       fun t : ℝ ↦ Real.sin ((n : ℝ) * t) * Real.cot (t / 2) from funext fun t ↦ by
     simp [Pi.neg_apply, sinMode_apply, mul_neg, Real.sin_neg, Real.sin_zero]] at h
+
 private theorem integral_cos_nat_neg_pi_pi {m : ℕ} (hm : 1 ≤ m) :
     ∫ t in (-Real.pi)..Real.pi, Real.cos ((m : ℝ) * t) = 0 := by
   rw [intervalIntegral.integral_comp_mul_left Real.cos (Nat.cast_ne_zero.mpr (by omega)),
     integral_cos]; simp [mul_neg, Real.sin_neg, Real.sin_nat_mul_pi]
+
 private theorem integral_sin_mul_cot_half {n : ℕ} (hn : 1 ≤ n) :
     ∫ t in (-Real.pi)..Real.pi, Real.sin ((n : ℝ) * t) * Real.cot (t / 2) = 2 * Real.pi := by
   have hne : ∀ᵐ t ∂volume.restrict (Set.uIoc (-Real.pi) Real.pi), t ≠ 0 := by
@@ -791,12 +820,14 @@ private theorem integral_sin_mul_cot_half {n : ℕ} (hn : 1 ≤ n) :
       rw [← intervalIntegral.integral_sub (intervalIntegrable_sin_cot (k + 1))
         (intervalIntegrable_sin_cot k)]; simpa [sub_mul] using h0
     linarith
+
 private theorem integral_cos_sub_one_mul_cot_half (n : ℕ) :
     ∫ t in (-Real.pi)..Real.pi, (Real.cos ((n : ℝ) * t) - 1) * Real.cot (t / 2) = 0 := by
   have hcomp := intervalIntegral.integral_comp_neg
     (fun t : ℝ ↦ (Real.cos ((n : ℝ) * t) - 1) * Real.cot (t / 2)) (a := -Real.pi) (b := Real.pi)
   simp only [neg_neg, mul_neg, Real.cos_neg, cot_half_neg, intervalIntegral.integral_neg] at hcomp
   linarith
+
 private theorem integral_trig_hilbert_comb (A B : ℝ) {n : ℕ} (hn : 1 ≤ n) :
     (2 * Real.pi)⁻¹ * ∫ t in (-Real.pi)..Real.pi,
       (A * ((Real.cos ((n : ℝ) * t) - 1) * Real.cot (t / 2)) +
@@ -834,6 +865,7 @@ theorem periodicHilbertL_sinModeL {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
           (-(Real.cos ((n : ℝ) * θ) * a)) * (Real.sin ((n : ℝ) * t) * Real.cot (t / 2))) from
     intervalIntegral.integral_congr fun t _ ↦ by rw [mul_sub, Real.sin_sub]; ring]
   exact integral_trig_hilbert_comb _ _ hn
+
 private theorem fubini_hilbert_weight {β : ℝ≥0} (hβ0 : 0 < β)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (φ : ℝ → ℝ) (hφc : Continuous φ)
     (hφb : ∀ θ, |φ θ| ≤ 1) :
@@ -893,6 +925,7 @@ theorem integral_periodicHilbertL {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     rw [show (0 : ℝ) - t = -t by ring, show 2 * Real.pi - t = -t + 2 * Real.pi by ring] at hsub
     rw [hsub, u.periodic.intervalIntegral_add_eq (-t) 0, zero_add, sub_self]
   simp_rw [hzero, mul_zero, intervalIntegral.integral_zero, mul_zero]
+
 private theorem integral_hilbert_trig_aux {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     {n : ℕ} (hn : 1 ≤ n) (u : PeriodicHolderSpace (2 * Real.pi) β ℝ)
     (φ ψ : ℝ → ℝ) (hφc : Continuous φ) (hψc : Continuous ψ)
@@ -954,6 +987,7 @@ theorem integral_periodicHilbertL_mul_sin {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 :
     (fun θ ↦ Real.abs_sin_le_one _)
     (fun θ ↦ by dsimp only; rw [mul_add]; exact Real.sin_add_nat_mul_two_pi _ n)
     (fun s t ↦ by rw [mul_add, Real.sin_add]; ring)
+
 private theorem fourierCoeffL_ofReal_eq {β : ℝ≥0} (k : ℤ)
     (v : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     fourierCoeffL k (compLeftL Complex.ofRealCLM v) =
@@ -1111,20 +1145,24 @@ def periodicHilbertC1L {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1) :
     (u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ) (θ : ℝ) :
     periodicHilbertC1L hβ0 hβ1 u θ = PeriodicHolderSpace.periodicHilbertL hβ0 hβ1 u.toHolder θ := by
   rfl
+
 @[simp] theorem toHolder_periodicHilbertC1L {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     (u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ) :
     (periodicHilbertC1L hβ0 hβ1 u).toHolder =
       PeriodicHolderSpace.periodicHilbertL hβ0 hβ1 u.toHolder := by rfl
+
 /-- Differentiation commutes with the periodic Hilbert transform on `C_{2π}^{1,β}`. -/
 theorem derivL_periodicHilbertC1L {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     (u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ) :
     derivL (periodicHilbertC1L hβ0 hβ1 u) =
       PeriodicHolderSpace.periodicHilbertL hβ0 hβ1 (derivL u) := by
   rw [derivL_apply, derivL_apply]; rfl
+
 /-- `periodicHilbertC1L` annihilates constants. -/
 @[simp] theorem periodicHilbertC1L_const {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1) (c : ℝ) :
     periodicHilbertC1L hβ0 hβ1 (const c) = 0 :=
   toHolder_injective (by simp)
+
 /-- Action of `periodicHilbertC1L` on `cosModeC1L` (`n ≥ 1`). -/
 theorem periodicHilbertC1L_cosModeC1L {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1) {n : ℕ}
     (hn : 1 ≤ n) (a : ℝ) :
@@ -1136,6 +1174,7 @@ theorem periodicHilbertC1L_cosModeC1L {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β 
       PeriodicHolderSpace.ext fun t ↦ by simp
     rw [toHolder_periodicHilbertC1L, hcos, hsin]
     exact PeriodicHolderSpace.periodicHilbertL_cosModeL hβ0 hβ1 hn a)
+
 /-- Action of `periodicHilbertC1L` on `sinModeC1L` (`n ≥ 1`). -/
 theorem periodicHilbertC1L_sinModeC1L {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1) {n : ℕ}
     (hn : 1 ≤ n) (a : ℝ) :
@@ -1147,26 +1186,31 @@ theorem periodicHilbertC1L_sinModeC1L {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β 
       PeriodicHolderSpace.ext fun t ↦ by simp
     rw [toHolder_periodicHilbertC1L, toHolder_neg, hcos, hsin]
     exact PeriodicHolderSpace.periodicHilbertL_sinModeL hβ0 hβ1 hn a)
+
 /-- Translation equivariance of `periodicHilbertC1L`. -/
 @[simp] theorem periodicHilbertC1L_phaseShiftL {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1) (φ : ℝ)
     (u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ) :
     periodicHilbertC1L hβ0 hβ1 (phaseShiftL φ u) =
       phaseShiftL φ (periodicHilbertC1L hβ0 hβ1 u) := toHolder_injective (by simp)
+
 /-- `periodicHilbertC1L` preserves any finer period `P : ℝ`. -/
 theorem periodic_periodicHilbertC1L_of_periodic {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     {u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ} {P : ℝ} (hu : Function.Periodic u P) :
     Function.Periodic (periodicHilbertC1L hβ0 hβ1 u) P :=
   PeriodicHolderSpace.periodic_periodicHilbertL_of_periodic hβ0 hβ1 (u := u.toHolder) hu
+
 /-- `periodicHilbertC1L` maps even functions to odd functions. -/
 theorem periodicHilbertC1L_odd_of_even {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     {u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ} (hu : Function.Even (u : ℝ → ℝ)) :
     Function.Odd (periodicHilbertC1L hβ0 hβ1 u : ℝ → ℝ) :=
   PeriodicHolderSpace.periodicHilbertL_odd_of_even hβ0 hβ1 (u := u.toHolder) hu
+
 /-- `periodicHilbertC1L` maps odd functions to even functions. -/
 theorem periodicHilbertC1L_even_of_odd {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     {u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ} (hu : Function.Odd (u : ℝ → ℝ)) :
     Function.Even (periodicHilbertC1L hβ0 hβ1 u : ℝ → ℝ) :=
   PeriodicHolderSpace.periodicHilbertL_even_of_odd hβ0 hβ1 (u := u.toHolder) hu
+
 /-- General inversion identity for `periodicHilbertC1L`. -/
 theorem periodicHilbertC1L_periodicHilbertC1L {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1)
     (u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ) :

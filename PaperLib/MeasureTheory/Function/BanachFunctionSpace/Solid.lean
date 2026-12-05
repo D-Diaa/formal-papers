@@ -711,22 +711,31 @@ variable {𝕜 α : Type*} [RCLike 𝕜] [MeasurableSpace α] {μ : Measure α} 
 
 /-- Zero element of `WeightedLpOne 𝕜 μ w`. -/
 instance instZeroWeightedLpOne : Zero (WeightedLpOne 𝕜 μ w) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition on `WeightedLpOne 𝕜 μ w`. -/
 instance instAddWeightedLpOne : Add (WeightedLpOne 𝕜 μ w) := ⟨fun f g ↦ ⟨f.toLp + g.toLp⟩⟩
+
 /-- Negation on `WeightedLpOne 𝕜 μ w`. -/
 instance instNegWeightedLpOne : Neg (WeightedLpOne 𝕜 μ w) := ⟨fun f ↦ ⟨-f.toLp⟩⟩
+
 /-- Subtraction on `WeightedLpOne 𝕜 μ w`. -/
 instance instSubWeightedLpOne : Sub (WeightedLpOne 𝕜 μ w) := ⟨fun f g ↦ ⟨f.toLp - g.toLp⟩⟩
+
 /-- Natural-number scalar multiplication on `WeightedLpOne 𝕜 μ w`. -/
 instance instSMulNatWeightedLpOne : SMul ℕ (WeightedLpOne 𝕜 μ w) := ⟨fun n f ↦ ⟨n • f.toLp⟩⟩
+
 /-- Integer scalar multiplication on `WeightedLpOne 𝕜 μ w`. -/
 instance instSMulIntWeightedLpOne : SMul ℤ (WeightedLpOne 𝕜 μ w) := ⟨fun n f ↦ ⟨n • f.toLp⟩⟩
+
 /-- `𝕜`-scalar multiplication on `WeightedLpOne 𝕜 μ w`. -/
 instance instSMulWeightedLpOne : SMul 𝕜 (WeightedLpOne 𝕜 μ w) := ⟨fun c f ↦ ⟨c • f.toLp⟩⟩
+
 /-- Norm on `WeightedLpOne 𝕜 μ w` induced by `L¹(w · μ)`. -/
 instance instNormWeightedLpOne : Norm (WeightedLpOne 𝕜 μ w) := ⟨fun f ↦ ‖f.toLp‖⟩
+
 /-- Metric distance on `WeightedLpOne 𝕜 μ w`. -/
 instance instDistWeightedLpOne : Dist (WeightedLpOne 𝕜 μ w) := ⟨fun f g ↦ dist f.toLp g.toLp⟩
+
 /-- Extended metric distance on `WeightedLpOne 𝕜 μ w`. -/
 instance instEDistWeightedLpOne : EDist (WeightedLpOne 𝕜 μ w) := ⟨fun f g ↦ edist f.toLp g.toLp⟩
 

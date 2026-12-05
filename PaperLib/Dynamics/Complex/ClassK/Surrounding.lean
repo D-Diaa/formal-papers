@@ -812,8 +812,11 @@ theorem IsClassK.exists_isPeriodicFatouComponent_of_tendsto_periodicPt
 section WanderingCounterexample
 
 private noncomputable def wanderCenter (k : ℕ) : ℂ := (((4 : ℝ)⁻¹ ^ k : ℝ) : ℂ)
+
 private noncomputable def wanderRadius (k : ℕ) : ℝ := (4 : ℝ)⁻¹ ^ (k + 2)
+
 private noncomputable def wanderInner (z : ℂ) : ℂ := (4 : ℂ)⁻¹ * z
+
 private noncomputable def wanderOuter (z : ℂ) : ℂ := ((2 * ‖z‖ : ℝ) : ℂ) * Complex.I
 
 private noncomputable def wanderPiece (k : ℕ) (z : ℂ) : ℂ :=
@@ -833,6 +836,7 @@ private noncomputable def wanderSphere : OnePoint ℂ → OnePoint ℂ := onePoi
 @[simp] private lemma wanderSphere_infty : wanderSphere ∞ = ∞ := rfl
 
 private lemma wanderRadius_pos (k : ℕ) : 0 < wanderRadius k := by dsimp [wanderRadius]; positivity
+
 private lemma wanderRadius_eq (k : ℕ) : wanderRadius k = (1 / 16 : ℝ) * (4 : ℝ)⁻¹ ^ k := by
   dsimp [wanderRadius]; ring
 

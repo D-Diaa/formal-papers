@@ -120,6 +120,7 @@ noncomputable instance instSesquicategoryTwoCat : Sesquicategory.{u, u} TwoCat.{
 
 @[simp] lemma whiskerLeft_twoCat_app {C D E : TwoCat.{u}} (F : C ⟶ D) {G G' : D ⟶ E}
     (β : G ⟶ G') (A : C) : (F ◁₂ β).app A = β.app (F.obj A) := rfl
+
 @[simp] lemma whiskerRight_twoCat_app {C D E : TwoCat.{u}} {F F' : C ⟶ D}
     (α : F ⟶ F') (H : D ⟶ E) (A : C) : (α ▷₂ H).app A = H.map (α.app A) := rfl
 
@@ -263,8 +264,10 @@ noncomputable instance instBoxCategoryTwoCat : BoxCategory.{u, u, u} TwoCat.{u} 
 @[simp] lemma hComp₃_twoCat_app {C D : TwoCat.{u}} {F G H : C ⟶ D}
     {α α' : F ⟶ G} {β β' : G ⟶ H} (Γ : α ⟶ α') (Δ : β ⟶ β') (A : C) :
     (Γ ·₃ Δ).app A = Γ.app A ·₂ Δ.app A := rfl
+
 @[simp] lemma whiskerLeft₃_twoCat_app {C D E : TwoCat.{u}} (F : C ⟶ D) {G G' : D ⟶ E}
     {β β' : G ⟶ G'} (Φ : β ⟶ β') (A : C) : (F ◁₃ Φ).app A = Φ.app (F.obj A) := rfl
+
 @[simp] lemma whiskerRight₃_twoCat_app {C D E : TwoCat.{u}} {F F' : C ⟶ D}
     {α α' : F ⟶ F'} (Γ : α ⟶ α') (H : D ⟶ E) (A : C) :
     (Γ ▷₃ H).app A = H.map₂ (Γ.app A) := rfl

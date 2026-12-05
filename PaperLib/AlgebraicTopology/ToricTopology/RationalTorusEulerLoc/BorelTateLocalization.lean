@@ -171,7 +171,9 @@ abbrev RationalBorelRing {r : ℕ} (H : ClosedTorusSubgroup r) : Type :=
 def borelCohomologicalDegree (d : ℕ) : ℤ := -2 * (d : ℤ)
 
 @[simp] theorem borelCohomologicalDegree_zero : borelCohomologicalDegree 0 = 0 := by rfl
+
 @[simp] theorem borelCohomologicalDegree_one : borelCohomologicalDegree 1 = -2 := by rfl
+
 @[simp] theorem borelCohomologicalDegree_add (d₁ d₂ : ℕ) :
     borelCohomologicalDegree (d₁ + d₂) =
       borelCohomologicalDegree d₁ + borelCohomologicalDegree d₂ := by

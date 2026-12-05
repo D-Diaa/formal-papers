@@ -41,9 +41,11 @@ def ofTriangles {ι : Type*} (F : Finset (Finset ι))
     ⟨hσ, fun _ hτσ hτ ↦ ⟨hτ, t, ht, hτσ.trans hσt⟩⟩
   singleton_mem v := ⟨Finset.singleton_nonempty v, by
     obtain ⟨t, ht, hvt⟩ := hcover v; exact ⟨t, ht, Finset.singleton_subset_iff.mpr hvt⟩⟩
+
 theorem ofTriangles_def {ι : Type*} (F : Finset (Finset ι))
     (hcover : ∀ v : ι, ∃ t ∈ F, v ∈ t) :
     (ofTriangles F hcover).faces = {σ | σ.Nonempty ∧ ∃ t ∈ F, σ ⊆ t} := by rfl
+
 @[simp, grind =]
 theorem mem_ofTriangles_iff {ι : Type*} {F : Finset (Finset ι)}
     {hcover : ∀ v : ι, ∃ t ∈ F, v ∈ t} {σ : Finset ι} :
@@ -72,18 +74,25 @@ private lemma invParity_swap23 {ι : Type*} [LinearOrder ι] {a b c : ι} (hbc :
   cases decide (b < a) <;> cases decide (c < a) <;> cases decide (c < b) <;> decide
 
 private def triFin {n : ℕ} (t : Fin n × Fin n × Fin n) : Finset (Fin n) := {t.1, t.2.1, t.2.2}
+
 private def listTris {n : ℕ} (L : List (Fin n × Fin n × Fin n)) : Finset (Finset (Fin n)) :=
   (L.map triFin).toFinset
+
 private def triHas {n : ℕ} (t : Fin n × Fin n × Fin n) (v : Fin n) : Bool :=
   v == t.1 || v == t.2.1 || v == t.2.2
+
 private def hasEdge {n : ℕ} (L : List (Fin n × Fin n × Fin n)) (u w : Fin n) : Bool :=
   u != w && L.any fun t ↦ triHas t u && triHas t w
+
 private def hasTri {n : ℕ} (L : List (Fin n × Fin n × Fin n)) (v u w : Fin n) : Bool :=
   u != w && v != u && v != w && L.any fun t ↦ triHas t v && triHas t u && triHas t w
+
 private def isBdryE {n : ℕ} (L : List (Fin n × Fin n × Fin n)) (u w : Fin n) : Bool :=
   u != w && ((L.filter fun t ↦ triHas t u && triHas t w).length == 1)
+
 private def degB {n : ℕ} (adj : Fin n → Fin n → Bool) (u : Fin n) : ℕ :=
   ((List.finRange n).filter (adj u)).length
+
 private def chainP {α : Type*} : List α → List (α × α)
   | [] | [_] => []
   | a :: b :: r => (a, b) :: chainP (b :: r)
@@ -488,9 +497,11 @@ private def diskList : List (Fin 3 × Fin 3 × Fin 3) := [(0, 1, 2)]
 /-- The single-triangle disk triangulation $D^2_3$ on `Fin 3`. -/
 def diskSingleTriangle : AbstractSimplicialComplex (Fin 3) :=
   ofTriangles {{0, 1, 2}} (fun v ↦ by fin_cases v <;> simp)
+
 theorem diskSingleTriangle_def :
     diskSingleTriangle.faces = {σ : Finset (Fin 3) | σ.Nonempty ∧ σ ⊆ {0, 1, 2}} := by
   rw [diskSingleTriangle, ofTriangles_def]; ext σ; simp
+
 private lemma diskSingleTriangle_eq_ofList :
     diskSingleTriangle = ofTriangles (listTris diskList) (cover_ofList diskList (by decide)) :=
   ofTriangles_eq_ofList (by ext s; simp [listTris, triFin, diskList])
@@ -518,7 +529,9 @@ private def sphereList : List (Fin 4 × Fin 4 × Fin 4) :=
 
 /-- The minimal tetrahedral triangulation $S^2_4 = \partial \Delta^3$ on `Fin 4`. -/
 def sphereTetrahedron : AbstractSimplicialComplex (Fin 4) := standardSuccSimplexBoundary 2
+
 theorem sphereTetrahedron_def : sphereTetrahedron = standardSuccSimplexBoundary 2 := by rfl
+
 private lemma sphereTetrahedron_eq_ofList :
     sphereTetrahedron = ofTriangles (listTris sphereList) (cover_ofList sphereList (by decide)) :=
   SetLike.ext fun σ ↦ by
@@ -551,11 +564,13 @@ def projectivePlaneP1 : AbstractSimplicialComplex (Fin 6) :=
   ofTriangles {{0, 1, 3}, {0, 1, 4}, {0, 2, 3}, {0, 2, 5}, {0, 4, 5},
                {1, 2, 4}, {1, 2, 5}, {1, 3, 5}, {2, 3, 4}, {3, 4, 5}}
     (fun v ↦ by fin_cases v <;> simp)
+
 theorem projectivePlaneP1_def :
     projectivePlaneP1.faces = {σ : Finset (Fin 6) | σ.Nonempty ∧
       ∃ t ∈ ({{0, 1, 3}, {0, 1, 4}, {0, 2, 3}, {0, 2, 5}, {0, 4, 5},
               {1, 2, 4}, {1, 2, 5}, {1, 3, 5}, {2, 3, 4}, {3, 4, 5}} :
         Finset (Finset (Fin 6))), σ ⊆ t} := by rfl
+
 private lemma projectivePlaneP1_eq_ofList :
     projectivePlaneP1 = ofTriangles (listTris p1List) (cover_ofList p1List (by decide)) :=
   ofTriangles_eq_ofList (by ext s; simp [listTris, triFin, p1List])
@@ -632,11 +647,13 @@ def projectivePlaneP2 : AbstractSimplicialComplex (Fin 7) :=
   ofTriangles {{0, 1, 3}, {0, 1, 5}, {0, 2, 3}, {0, 2, 6}, {0, 4, 5}, {0, 4, 6},
                {1, 2, 5}, {1, 2, 6}, {1, 3, 4}, {1, 4, 6}, {2, 3, 4}, {2, 4, 5}}
     (fun v ↦ by fin_cases v <;> simp)
+
 theorem projectivePlaneP2_def :
     projectivePlaneP2.faces = {σ : Finset (Fin 7) | σ.Nonempty ∧
       ∃ t ∈ ({{0, 1, 3}, {0, 1, 5}, {0, 2, 3}, {0, 2, 6}, {0, 4, 5}, {0, 4, 6},
               {1, 2, 5}, {1, 2, 6}, {1, 3, 4}, {1, 4, 6}, {2, 3, 4}, {2, 4, 5}} :
         Finset (Finset (Fin 7))), σ ⊆ t} := by rfl
+
 private lemma projectivePlaneP2_eq_ofList :
     projectivePlaneP2 = ofTriangles (listTris p2List) (cover_ofList p2List (by decide)) :=
   ofTriangles_eq_ofList (by ext s; simp [listTris, triFin, p2List])
@@ -687,11 +704,13 @@ def torusK7 : AbstractSimplicialComplex (Fin 7) :=
   ofTriangles {{0, 1, 3}, {0, 1, 5}, {0, 2, 3}, {0, 2, 6}, {0, 4, 5}, {0, 4, 6}, {1, 2, 4},
                {1, 2, 6}, {1, 3, 4}, {1, 5, 6}, {2, 3, 5}, {2, 4, 5}, {3, 4, 6}, {3, 5, 6}}
     (fun v ↦ by fin_cases v <;> simp)
+
 theorem torusK7_def :
     torusK7.faces = {σ : Finset (Fin 7) | σ.Nonempty ∧
       ∃ t ∈ ({{0, 1, 3}, {0, 1, 5}, {0, 2, 3}, {0, 2, 6}, {0, 4, 5}, {0, 4, 6}, {1, 2, 4},
               {1, 2, 6}, {1, 3, 4}, {1, 5, 6}, {2, 3, 5}, {2, 4, 5}, {3, 4, 6}, {3, 5, 6}} :
         Finset (Finset (Fin 7))), σ ⊆ t} := by rfl
+
 private lemma torusK7_eq_ofList :
     torusK7 = ofTriangles (listTris torusList) (cover_ofList torusList (by decide)) :=
   ofTriangles_eq_ofList (by ext s; simp [listTris, triFin, torusList])
@@ -762,10 +781,12 @@ private def mobiusList : List (Fin 5 × Fin 5 × Fin 5) :=
 def mobiusFive : AbstractSimplicialComplex (Fin 5) :=
   ofTriangles {{0, 1, 3}, {1, 2, 3}, {2, 3, 4}, {0, 2, 4}, {0, 1, 4}}
     (fun v ↦ by fin_cases v <;> simp)
+
 theorem mobiusFive_def :
     mobiusFive.faces = {σ : Finset (Fin 5) | σ.Nonempty ∧
       ∃ t ∈ ({{0, 1, 3}, {1, 2, 3}, {2, 3, 4}, {0, 2, 4}, {0, 1, 4}} :
         Finset (Finset (Fin 5))), σ ⊆ t} := by rfl
+
 private lemma mobiusFive_eq_ofList :
     mobiusFive = ofTriangles (listTris mobiusList) (cover_ofList mobiusList (by decide)) :=
   ofTriangles_eq_ofList (by ext s; simp [listTris, triFin, mobiusList])

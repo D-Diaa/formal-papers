@@ -30,19 +30,26 @@ namespace TauCeti
 /-! ### Private circle and radial helpers -/
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 private lemma haar_vol : (volume : Measure UnitAddCircle) = μT := by
   simp [μT, AddCircle.volume_eq_smul_haarAddCircle]
+
 private lemma cont_toC : Continuous toC := continuous_subtype_val.comp AddCircle.continuous_toCircle
 
 private def radialSeq (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
+
 private lemma radialSeq_pos (n : ℕ) : 0 < radialSeq n := by
   have : (1 : ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) (by linarith)
   dsimp [radialSeq]; linarith
+
 private lemma radialSeq_lt_one (n : ℕ) : radialSeq n < 1 := sub_lt_self 1 (by positivity)
+
 private lemma tendsto_radialSeq : Tendsto radialSeq atTop (𝓝 1) := by
   have h1 : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 2)) atTop (𝓝 0) :=
     ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 1)).congr
@@ -53,12 +60,14 @@ private lemma tendsto_radialSeq : Tendsto radialSeq atTop (𝓝 1) := by
 private lemma mul_circle_mem_ball {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (z : Circle) :
     (r : ℂ) * (z : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
   rwa [mem_ball_zero_iff, norm_mul, Circle.norm_coe, mul_one, Complex.norm_of_nonneg hr0.le]
+
 private lemma coe_toeplitz_hardyBasis_zero_ae {a : LinfT} (ha : a ∈ hardyMultiplierAlgebra) :
     ((toeplitz a (hardyBasis 0) : HardySpace) : L2T) =ᵐ[μT] (a : UnitAddCircle → ℂ) := by
   rw [coe_toeplitz_apply_of_mem_hardyMultiplierAlgebra ha]
   filter_upwards [Lp.multiplicationOperator_ae a ((hardyBasis 0 : HardySpace) : L2T),
     coeFn_fourierLp (T := 1) 2 0] with t ht h0
   rw [ht, coe_hardyBasis, coe_fourierBasis, Nat.cast_zero, h0, fourier_zero, smul_eq_mul, mul_one]
+
 private lemma toeplitz_mul_analytic {a b : LinfT} (hb : b ∈ hardyMultiplierAlgebra)
     (f : HardySpace) : toeplitz (a * b) f = toeplitz a (toeplitz b f) := by
   rw [← ContinuousLinearMap.comp_apply,
@@ -402,6 +411,7 @@ theorem mem_hardyMultiplierAlgebra_and_diskFunction_eq_of_tendsto_ae
 
 private def atomicSingularInnerFn (c : ℝ) (t : UnitAddCircle) : ℂ :=
   if t = 0 then 1 else Complex.exp (-(c : ℂ) * (1 + toC t) / (1 - toC t))
+
 private lemma re_one_add_div_one_sub (z : ℂ) :
     ((1 + z) / (1 - z)).re = (1 - ‖z‖ ^ 2) / Complex.normSq (1 - z) := by
   rw [div_eq_mul_inv, Complex.inv_def, ← mul_assoc, Complex.mul_re, div_eq_mul_inv,
@@ -409,6 +419,7 @@ private lemma re_one_add_div_one_sub (z : ℂ) :
       rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
       simp [Complex.mul_re, Complex.add_re, Complex.sub_re, Complex.add_im, Complex.sub_im]; ring]
   simp
+
 private lemma norm_atomicSingularInnerFn (c : ℝ) (t : UnitAddCircle) :
     ‖atomicSingularInnerFn c t‖ = 1 := by
   unfold atomicSingularInnerFn; split_ifs with ht
@@ -416,6 +427,7 @@ private lemma norm_atomicSingularInnerFn (c : ℝ) (t : UnitAddCircle) :
   · rw [Complex.norm_exp, mul_div_assoc, Complex.mul_re, Complex.neg_re, Complex.ofReal_re,
       Complex.neg_im, Complex.ofReal_im, neg_zero, zero_mul, sub_zero, re_one_add_div_one_sub,
       Circle.norm_coe, one_pow, sub_self, zero_div, mul_zero, Real.exp_zero]
+
 private lemma memLp_atomicSingularInnerFn (c : ℝ) : MemLp (atomicSingularInnerFn c) ∞ μT :=
   memLp_top_of_bound (Measurable.ite (measurableSet_singleton 0) measurable_const <|
     Complex.continuous_exp.measurable.comp ((measurable_const.mul

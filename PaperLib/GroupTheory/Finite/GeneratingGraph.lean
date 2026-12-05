@@ -54,8 +54,10 @@ def generatingGraph : SimpleGraph {g : G // g ≠ 1} where
   Adj x y := x ≠ y ∧ Subgroup.closure ({x.1, y.1} : Set G) = ⊤
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by rw [Set.pair_comm]; exact h.2⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 @[simp, grind =] theorem generatingGraph_adj {x y : {g : G // g ≠ 1}} :
     (generatingGraph G).Adj x y ↔ x ≠ y ∧ Subgroup.closure ({x.1, y.1} : Set G) = ⊤ := Iff.rfl
+
 /-- If `{a, b}` generates `G`, then `G` is `2`-generated (`Group.IsDGenerated G 2`). -/
 theorem isDGenerated_two_of_closure_pair {a b : G}
     (h : Subgroup.closure ({a, b} : Set G) = ⊤) : IsDGenerated G 2 := by
@@ -65,19 +67,24 @@ theorem isDGenerated_two_of_closure_pair {a b : G}
 `Subgroup.closure {g, h} = ⊤`. -/
 def IsNonIsolatedInGeneratingGraph (g : G) : Prop :=
   g ≠ 1 ∧ ∃ h : G, h ≠ 1 ∧ g ≠ h ∧ Subgroup.closure ({g, h} : Set G) = ⊤
+
 theorem isNonIsolatedInGeneratingGraph_def {g : G} :
     IsNonIsolatedInGeneratingGraph g ↔
       g ≠ 1 ∧ ∃ h : G, h ≠ 1 ∧ g ≠ h ∧ Subgroup.closure ({g, h} : Set G) = ⊤ := Iff.rfl
+
 /-- A non-identity element is non-isolated in $\Gamma(G)$ iff its neighborhood is nonempty. -/
 theorem isNonIsolatedInGeneratingGraph_iff_neighborSet_nonempty (x : {g : G // g ≠ 1}) :
     IsNonIsolatedInGeneratingGraph x.1 ↔ ((generatingGraph G).neighborSet x).Nonempty :=
   ⟨fun ⟨_, h, hh1, hne, hcl⟩ ↦ ⟨⟨h, hh1⟩, mt (congr_arg Subtype.val) hne, hcl⟩,
    fun ⟨⟨h, hh1⟩, hne, hcl⟩ ↦ ⟨x.2, h, hh1, fun heq ↦ hne (Subtype.ext heq), hcl⟩⟩
+
 theorem IsNonIsolatedInGeneratingGraph.ne_one {g : G}
     (hg : IsNonIsolatedInGeneratingGraph g) : g ≠ 1 := hg.1
+
 theorem IsNonIsolatedInGeneratingGraph.exists_closure_eq_top {g : G}
     (hg : IsNonIsolatedInGeneratingGraph g) : ∃ h : G, Subgroup.closure ({g, h} : Set G) = ⊤ :=
   let ⟨_, h, _, _, hcl⟩ := hg; ⟨h, hcl⟩
+
 theorem IsNonIsolatedInGeneratingGraph.isDGenerated_two {g : G}
     (hg : IsNonIsolatedInGeneratingGraph g) : IsDGenerated G 2 :=
   let ⟨_, hcl⟩ := hg.exists_closure_eq_top; isDGenerated_two_of_closure_pair hcl
@@ -88,6 +95,7 @@ def nonIsolatedGeneratingGraph : SimpleGraph {g : G // IsNonIsolatedInGenerating
   Adj x y := x.1 ≠ y.1 ∧ Subgroup.closure ({x.1, y.1} : Set G) = ⊤
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by rw [Set.pair_comm]; exact h.2⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 @[simp, grind =] theorem nonIsolatedGeneratingGraph_adj
     {x y : {g : G // IsNonIsolatedInGeneratingGraph g}} :
     (nonIsolatedGeneratingGraph G).Adj x y ↔
@@ -104,9 +112,11 @@ def nonIsolatedGeneratingGraphInduceIso :
   left_inv _ := rfl
   right_inv _ := rfl
   map_rel_iff' := by intro x y; simp [Subtype.ext_iff]
+
 @[simp, grind =] theorem nonIsolatedGeneratingGraphInduceIso_apply_val
     (x : {g : G // IsNonIsolatedInGeneratingGraph g}) :
     ((nonIsolatedGeneratingGraphInduceIso G x : {g : G // g ≠ 1}) : G) = x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedGeneratingGraphInduceIso_symm_apply_val
     (y : {x : {g : G // g ≠ 1} | IsNonIsolatedInGeneratingGraph x.1}) :
     ((nonIsolatedGeneratingGraphInduceIso G).symm y : G) = y.1.1 := rfl
@@ -146,8 +156,10 @@ def generatingGraphIso (e : G ≃* H) : Group.generatingGraph G ≃g Group.gener
   map_rel_iff' := by
     intro x y; simp only [Group.generatingGraph_adj, ne_eq, Subtype.ext_iff, Equiv.coe_fn_mk,
       e.injective.eq_iff, closure_pair_map_mulEquiv]
+
 @[simp, grind =] theorem generatingGraphIso_apply_val (e : G ≃* H) (x : {g : G // g ≠ 1}) :
     (e.generatingGraphIso x : H) = e x.1 := rfl
+
 @[simp, grind =] theorem generatingGraphIso_symm_apply_val (e : G ≃* H) (y : {h : H // h ≠ 1}) :
     (e.generatingGraphIso.symm y : G) = e.symm y.1 := rfl
 
@@ -162,9 +174,11 @@ def nonIsolatedGeneratingGraphIso (e : G ≃* H) :
   map_rel_iff' := by
     intro x y; simp only [Group.nonIsolatedGeneratingGraph_adj, ne_eq, Equiv.coe_fn_mk,
       e.injective.eq_iff, closure_pair_map_mulEquiv]
+
 @[simp, grind =] theorem nonIsolatedGeneratingGraphIso_apply_val (e : G ≃* H)
     (x : {g : G // Group.IsNonIsolatedInGeneratingGraph g}) :
     (e.nonIsolatedGeneratingGraphIso x : H) = e x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedGeneratingGraphIso_symm_apply_val (e : G ≃* H)
     (y : {h : H // Group.IsNonIsolatedInGeneratingGraph h}) :
     (e.nonIsolatedGeneratingGraphIso.symm y : G) = e.symm y.1 := rfl
@@ -177,10 +191,12 @@ theorem ediam_nonIsolatedGeneratingGraph (e : G ≃* H) :
     ← iso.surjective.iSup_comp]
   exact iSup_congr fun u ↦ by
     rw [← iso.surjective.iSup_comp]; exact iSup_congr fun v ↦ (iso.edist_eq u v).symm
+
 /-- Isomorphic groups have equal diameter on $\Delta(G)$. -/
 theorem diam_nonIsolatedGeneratingGraph (e : G ≃* H) :
     (Group.nonIsolatedGeneratingGraph G).diam = (Group.nonIsolatedGeneratingGraph H).diam :=
   congr_arg ENat.toNat e.ediam_nonIsolatedGeneratingGraph
+
 /-- Isomorphic groups have equivalent preconnectedness of $\Delta(G)$. -/
 theorem preconnected_nonIsolatedGeneratingGraph_iff (e : G ≃* H) :
     (Group.nonIsolatedGeneratingGraph G).Preconnected ↔
@@ -188,6 +204,7 @@ theorem preconnected_nonIsolatedGeneratingGraph_iff (e : G ≃* H) :
   let iso := e.nonIsolatedGeneratingGraphIso
   ⟨fun h u v ↦ by simpa using (h (iso.symm u) (iso.symm v)).map iso.toHom,
    fun h u v ↦ by simpa using (h (iso u) (iso v)).map iso.symm.toHom⟩
+
 /-- Isomorphic groups have equivalent connectedness of $\Delta(G)$. -/
 theorem connected_nonIsolatedGeneratingGraph_iff (e : G ≃* H) :
     (Group.nonIsolatedGeneratingGraph G).Connected ↔
@@ -213,10 +230,12 @@ private lemma closure_image_mk'_eq_top_iff {N : Subgroup G} [N.Normal] (S : Set 
   · have hm := congr_arg (Subgroup.map (QuotientGroup.mk' N)) h
     rwa [Subgroup.map_sup, QuotientGroup.map_mk'_self, sup_bot_eq,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)] at hm
+
 private lemma closure_pair_quotient_eq_top_iff {N : Subgroup G} [N.Normal] (a b : G) :
     Subgroup.closure ({QuotientGroup.mk' N a, QuotientGroup.mk' N b} : Set (G ⧸ N)) = ⊤ ↔
       Subgroup.closure ({a, b} : Set G) ⊔ N = ⊤ := by
   simpa only [Set.image_pair] using closure_image_mk'_eq_top_iff (N := N) ({a, b} : Set G)
+
 private lemma pair_ne_one_and_ne_of_closure_eq_top {a b : G} (hnc : ¬ IsCyclic G)
     (hcl : Subgroup.closure ({a, b} : Set G) = ⊤) : a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b :=
   ⟨by rintro rfl; exact hnc (isCyclic_iff_exists_zpowers_eq_top.mpr ⟨b, eq_top_iff.mpr <|
@@ -231,10 +250,12 @@ theorem isNonIsolatedInGeneratingGraph_of_closure_pair_of_not_isCyclic {a b : G}
     (hnc : ¬ IsCyclic G) (hcl : Subgroup.closure ({a, b} : Set G) = ⊤) :
     IsNonIsolatedInGeneratingGraph a :=
   let ⟨ha, hb, hab⟩ := pair_ne_one_and_ne_of_closure_eq_top hnc hcl; ⟨ha, b, hb, hab, hcl⟩
+
 private lemma adj_nonIsolated_of_closure (u v : Subtype (IsNonIsolatedInGeneratingGraph (G := G)))
     (hnc : ¬ IsCyclic G) (hcl : Subgroup.closure ({u.1, v.1} : Set G) = ⊤) :
     (nonIsolatedGeneratingGraph G).Adj u v :=
   ⟨(pair_ne_one_and_ne_of_closure_eq_top hnc hcl).2.2, hcl⟩
+
 private def nonIsoMk (hnc : ¬ IsCyclic G) {a b : G}
     (hcl : Subgroup.closure ({a, b} : Set G) = ⊤) :
     Subtype (IsNonIsolatedInGeneratingGraph (G := G)) :=
@@ -244,6 +265,7 @@ private def nonIsoMk (hnc : ¬ IsCyclic G) {a b : G}
 theorem generatingGraph_eq_bot_of_not_isDGenerated (h : ¬ IsDGenerated G 2) :
     generatingGraph G = ⊥ := by
   ext x y; exact ⟨fun hadj ↦ (h (isDGenerated_two_of_closure_pair hadj.2)).elim, False.elim⟩
+
 /-- If `G` is not `2`-generated, then the vertex type of $\Delta(G)$ is empty. -/
 theorem isEmpty_nonIsolatedGeneratingGraph_of_not_isDGenerated (h : ¬ IsDGenerated G 2) :
     IsEmpty {g : G // IsNonIsolatedInGeneratingGraph g} := ⟨fun x ↦ h x.2.isDGenerated_two⟩
@@ -287,6 +309,7 @@ theorem not_isNonIsolatedInGeneratingGraph_of_mem_frattini [Group.FG G] (hnc : �
   exact hnc (isCyclic_iff_exists_zpowers_eq_top.mpr ⟨h, frattini_nongenerating <| eq_top_iff.mpr <|
     hcl ▸ (Subgroup.closure_le _).mpr (Set.pair_subset (Subgroup.mem_sup_right hg)
       (Subgroup.mem_sup_left (Subgroup.mem_zpowers h)))⟩)
+
 /-- In FG `G` with normal `N ≤ frattini G`, any pair generating `G ⧸ N` generates `G`. -/
 theorem closure_pair_eq_top_of_quotient_of_le_frattini [Group.FG G] {N : Subgroup G} [N.Normal]
     (hN : N ≤ frattini G) {a b : G}
@@ -295,6 +318,7 @@ theorem closure_pair_eq_top_of_quotient_of_le_frattini [Group.FG G] {N : Subgrou
   have : IsCoatomic (Subgroup G) := PaperLib.Group.FG.isCoatomic_subgroup G
   exact frattini_nongenerating
     (eq_top_iff.mpr ((closure_pair_quotient_eq_top_iff a b).mp hq ▸ sup_le_sup_left hN _))
+
 private lemma not_isCyclic_quotient_of_le_frattini [Group.FG G] {N : Subgroup G} [N.Normal]
     (hN : N ≤ frattini G) (hnc : ¬ IsCyclic G) : ¬ IsCyclic (G ⧸ N) := fun hcyc ↦ by
   obtain ⟨q, hq⟩ := isCyclic_iff_exists_zpowers_eq_top.mp hcyc
@@ -303,6 +327,7 @@ private lemma not_isCyclic_quotient_of_le_frattini [Group.FG G] {N : Subgroup G}
     (by rwa [Set.pair_eq_singleton, ← Subgroup.zpowers_eq_closure])
   rw [Set.pair_eq_singleton, ← Subgroup.zpowers_eq_closure] at ha
   exact hnc (isCyclic_iff_exists_zpowers_eq_top.mpr ⟨a, ha⟩)
+
 /-- In non-cyclic FG `G` with normal `N ≤ frattini G`, projecting a non-isolated vertex of
 $\Gamma(G)$ gives a non-isolated vertex of $\Gamma(G / N)$. -/
 theorem isNonIsolatedInGeneratingGraph_quotient_of_le_frattini [Group.FG G] {N : Subgroup G}
@@ -479,10 +504,12 @@ include hcommon
 theorem ediam_nonIsolatedGeneratingGraph_le_two_of_forall_exists_common :
     (nonIsolatedGeneratingGraph G).ediam ≤ 2 :=
   ediam_nonIsolatedGeneratingGraph_le_two_iff_forall_exists_common.mpr hcommon
+
 theorem preconnected_nonIsolatedGeneratingGraph_of_forall_exists_common :
     (nonIsolatedGeneratingGraph G).Preconnected :=
   SimpleGraph.preconnected_of_ediam_ne_top <| ne_top_of_le_ne_top (by decide)
     (ediam_nonIsolatedGeneratingGraph_le_two_of_forall_exists_common hcommon)
+
 theorem diam_nonIsolatedGeneratingGraph_le_two_of_forall_exists_common :
     (nonIsolatedGeneratingGraph G).diam ≤ 2 := by
   simpa [SimpleGraph.diam] using ENat.toNat_le_toNat
@@ -515,10 +542,12 @@ theorem ediam_nonIsolatedGeneratingGraph_le_three_of_forall_exists_chain :
   exact (SimpleGraph.Walk.cons (adj_nonIsolated_of_closure u w₁ hcyc h₁)
     (.cons (adj_nonIsolated_of_closure w₁ w₂ hcyc h₂)
       (.cons (adj_nonIsolated_of_closure w₂ v hcyc h₃) .nil))).edist_le
+
 theorem preconnected_nonIsolatedGeneratingGraph_of_forall_exists_chain :
     (nonIsolatedGeneratingGraph G).Preconnected :=
   SimpleGraph.preconnected_of_ediam_ne_top <| ne_top_of_le_ne_top (by decide)
     (ediam_nonIsolatedGeneratingGraph_le_three_of_forall_exists_chain hchain)
+
 theorem diam_nonIsolatedGeneratingGraph_le_three_of_forall_exists_chain :
     (nonIsolatedGeneratingGraph G).diam ≤ 3 := by
   simpa [SimpleGraph.diam] using ENat.toNat_le_toNat
@@ -541,32 +570,41 @@ variable (G)
 `g : Fin k → G`. -/
 def IsRelativelyDGenerated (X : Set G) (k : ℕ) : Prop :=
   ∃ g : Fin k → G, Subgroup.closure (X ∪ Set.range g) = ⊤
+
 theorem isRelativelyDGenerated_def (X : Set G) (k : ℕ) :
     IsRelativelyDGenerated G X k ↔
       ∃ g : Fin k → G, Subgroup.closure (X ∪ Set.range g) = ⊤ := Iff.rfl
+
 /-- Relative `k`-generation over `∅` coincides with `Group.IsDGenerated G k`. -/
 theorem isRelativelyDGenerated_empty_iff_isDGenerated (k : ℕ) :
     IsRelativelyDGenerated G ∅ k ↔ IsDGenerated G k := by
   rw [isRelativelyDGenerated_def, isDGenerated_iff_exists_fin_range]; simp
+
 /-- The **minimal relative generator count** $d_X(G)$ of `G` over `X : Set G`. -/
 noncomputable def minRelGenerators (X : Set G) : ℕ := sInf {k : ℕ | IsRelativelyDGenerated G X k}
+
 theorem minRelGenerators_def (X : Set G) :
     minRelGenerators G X = sInf {k : ℕ | IsRelativelyDGenerated G X k} := rfl
+
 /-- The **coset generating fiber count** for `g : Fin k → G`. -/
 noncomputable def normalCosetGenFiberCount (N : Subgroup G) (X : Set G) {k : ℕ}
     (g : Fin k → G) : ℕ :=
   Nat.card {n : Fin k → N // Subgroup.closure (X ∪ Set.range (fun i ↦ g i * (n i : G))) = ⊤}
+
 theorem normalCosetGenFiberCount_def (N : Subgroup G) (X : Set G) {k : ℕ} (g : Fin k → G) :
     normalCosetGenFiberCount G N X g = Nat.card {n : Fin k → N //
       Subgroup.closure (X ∪ Set.range (fun i ↦ g i * (n i : G))) = ⊤} := rfl
+
 /-- The **conditional generating probability** $P_{G, N}(X, k)$. -/
 noncomputable def conditionalGenProb (N : Subgroup G) (X : Set G) (k : ℕ) : ℚ :=
   (Nat.card {g : Fin k → G // Subgroup.closure (X ∪ Set.range g) = ⊤} : ℚ) /
     (Nat.card {g : Fin k → G // Subgroup.closure (X ∪ Set.range g) ⊔ N = ⊤} : ℚ)
+
 theorem conditionalGenProb_def (N : Subgroup G) (X : Set G) (k : ℕ) :
     conditionalGenProb G N X k =
       (Nat.card {g : Fin k → G // Subgroup.closure (X ∪ Set.range g) = ⊤} : ℚ) /
         (Nat.card {g : Fin k → G // Subgroup.closure (X ∪ Set.range g) ⊔ N = ⊤} : ℚ) := rfl
+
 /-- The **invariant coset generating count** $\phi_{G, N}(X, k)$. -/
 noncomputable def invariantCosetGenCount (N : Subgroup G) (X : Set G) (k : ℕ) : ℕ := by
   classical
@@ -580,16 +618,19 @@ theorem IsRelativelyDGenerated.mono {X : Set G} {k₁ k₂ : ℕ}
   refine ⟨fun i ↦ if hi : i.1 < k₁ then g ⟨i.1, hi⟩ else 1, eq_top_iff.mpr <| hg ▸
     Subgroup.closure_mono (Set.union_subset_union_right X ?_)⟩
   rintro _ ⟨j, rfl⟩; exact ⟨⟨j.1, j.2.trans_le hle⟩, by simp [j.2]⟩
+
 theorem IsRelativelyDGenerated.mono_set {X Y : Set G} {k : ℕ}
     (h : IsRelativelyDGenerated G X k) (hXY : X ⊆ Y) : IsRelativelyDGenerated G Y k :=
   let ⟨g, hg⟩ := h
   ⟨g, eq_top_iff.mpr (hg ▸ Subgroup.closure_mono (Set.union_subset_union_left _ hXY))⟩
+
 theorem IsRelativelyDGenerated.of_surjective {H : Type*} [Group H] {X : Set G} {k : ℕ}
     (h : IsRelativelyDGenerated G X k) (f : G →* H) (hf : Function.Surjective f) :
     IsRelativelyDGenerated H (f '' X) k :=
   let ⟨g, hg⟩ := h
   ⟨f ∘ g, by rw [Set.range_comp, ← Set.image_union, ← MonoidHom.map_closure, hg,
     Subgroup.map_top_of_surjective f hf]⟩
+
 /-- A generating pair `{a, b}` shows `G` is relatively `1`-generated over `{a}`. -/
 theorem isRelativelyDGenerated_of_closure_pair {a b : G}
     (h : Subgroup.closure ({a, b} : Set G) = ⊤) : IsRelativelyDGenerated G {a} 1 :=
@@ -617,6 +658,7 @@ theorem minRelGenerators_le_iff [Group.FG G] (X : Set G) (k : ℕ) :
     ⟨Group.rank G, ((isRelativelyDGenerated_empty_iff_isDGenerated G _).mpr
       (isDGenerated_rank G)).mono_set (Set.empty_subset X)⟩
   ⟨fun hle ↦ (Nat.sInf_mem hne).mono hle, fun hk ↦ Nat.sInf_le hk⟩
+
 variable (G) in
 /-- For finitely generated `G`, `minRelGenerators G ∅ = Group.rank G`. -/
 @[simp] theorem minRelGenerators_empty_eq_rank [Group.FG G] :
@@ -630,6 +672,7 @@ variable (G) in
 theorem invariantCosetGenCount_eq_zero_of_not_exists {N : Subgroup G} {X : Set G} {k : ℕ}
     (h : ¬ ∃ g : Fin k → G, Subgroup.closure (X ∪ Set.range g) ⊔ N = ⊤) :
     invariantCosetGenCount G N X k = 0 := by classical simp [invariantCosetGenCount, h]
+
 /-- When no `k`-tuple generates `G` modulo `N` relative to `X`, `conditionalGenProb` is `0`. -/
 theorem conditionalGenProb_eq_zero_of_not_exists {N : Subgroup G} {X : Set G} {k : ℕ}
     (h : ¬ ∃ g : Fin k → G, Subgroup.closure (X ∪ Set.range g) ⊔ N = ⊤) :
@@ -732,6 +775,7 @@ theorem normalCosetGenFiberCount_eq_of_sup_eq_top [Finite G]
   let _ : LocallyFiniteOrder (Subgroup G) := Fintype.toLocallyFiniteOrder
   exact_mod_cast (normalCosetGenFiberCount_eq_sum_mu N X hg₁).trans
     (normalCosetGenFiberCount_eq_sum_mu N X hg₂).symm
+
 /-- Every `k`-tuple `g` with `closure (X ∪ range g) ⊔ N = ⊤` attains `invariantCosetGenCount`. -/
 theorem normalCosetGenFiberCount_eq_invariantCosetGenCount [Finite G]
     (N : Subgroup G) [N.Normal] (X : Set G) {k : ℕ} {g : Fin k → G}
@@ -795,6 +839,7 @@ theorem invariantCosetGenCount_eq_card_pow_mul_conditionalGenProb [Finite G]
     rw [conditionalGenProb_def, ← mul_div_assoc, eq_div_iff hBne, mul_comm, hnat, mul_comm]
   · rw [invariantCosetGenCount_eq_zero_of_not_exists hex,
       conditionalGenProb_eq_zero_of_not_exists hex, mul_zero, Nat.cast_zero]
+
 /-- Positivity of `invariantCosetGenCount G N X k` when `minRelGenerators G X ≤ k`. -/
 theorem invariantCosetGenCount_pos_of_minRelGenerators_le [Finite G]
     (N : Subgroup G) [N.Normal] (X : Set G) {k : ℕ} (hk : minRelGenerators G X ≤ k) :
@@ -805,6 +850,7 @@ theorem invariantCosetGenCount_pos_of_minRelGenerators_le [Finite G]
     {g : Fin k → G // Subgroup.closure (X ∪ Set.range g) ⊔ N = ⊤}) ?_
   rw [card_sup_mul_invariantCosetGenCount N X k]
   exact Nat.mul_pos (Nat.card_pos_iff.mpr ⟨⟨⟨g₀, hg₀⟩⟩, inferInstance⟩) (pow_pos Nat.card_pos k)
+
 /-- Positivity of `conditionalGenProb G N X k` when `minRelGenerators G X ≤ k`. -/
 theorem conditionalGenProb_pos_of_minRelGenerators_le [Finite G]
     (N : Subgroup G) [N.Normal] (X : Set G) {k : ℕ} (hk : minRelGenerators G X ≤ k) :
@@ -813,6 +859,7 @@ theorem conditionalGenProb_pos_of_minRelGenerators_le [Finite G]
     exact_mod_cast invariantCosetGenCount_pos_of_minRelGenerators_le N X hk
   rw [invariantCosetGenCount_eq_card_pow_mul_conditionalGenProb N X k] at hphi
   exact pos_of_mul_pos_right hphi (pow_pos (Nat.cast_pos.mpr Nat.card_pos) k).le
+
 /-- **Gaschütz's relative generator-lifting theorem.** -/
 theorem exists_lift_generators_of_minRelGenerators_le [Finite G]
     (N : Subgroup G) [N.Normal] (X : Set G) {k : ℕ} (hk : minRelGenerators G X ≤ k)
@@ -837,6 +884,7 @@ private lemma card_inf_mul_index_eq_card_of_sup_eq_top [Finite G] {H N : Subgrou
       = (Nat.card (H ⊓ N : Subgroup G) * N.relIndex H) * H.index := by rw [hrel]; ring
     _ = Nat.card H * H.index := by rw [hsub]
     _ = Nat.card N * N.index := H.card_mul_index.trans N.card_mul_index.symm
+
 /-- **Subgroup-lattice Möbius formula for `conditionalGenProb`.** -/
 theorem conditionalGenProb_eq_sum_mu [Finite G]
     [LocallyFiniteOrder (Subgroup G)] [DecidableEq (Subgroup G)]
@@ -865,6 +913,7 @@ theorem conditionalGenProb_eq_sum_mu [Finite G]
     by rw [← mul_pow]; exact_mod_cast congr_arg (· ^ k)
         (card_inf_mul_index_eq_card_of_sup_eq_top ((Set.Finite.mem_toFinset _).mp hH).2)
   field_simp [hidx_ne]; rw [← hpow]; ring
+
 /-- When `N ≤ frattini G` in finite `G` and some `k`-tuple generates `G` modulo `N` relative to
 `X`, `conditionalGenProb G N X k = 1`. -/
 theorem conditionalGenProb_eq_one_of_le_frattini [Finite G] {N : Subgroup G}
@@ -883,10 +932,12 @@ theorem conditionalGenProb_eq_one_of_le_frattini [Finite G] {N : Subgroup G}
 
 private lemma eq_one_or_ofAdd_one_zmod_two (x : Multiplicative (ZMod 2)) :
     x = 1 ∨ x = Multiplicative.ofAdd 1 := by revert x; decide
+
 /-- In `Multiplicative (ZMod 4)`, `Multiplicative.ofAdd 2` lies in `frattini`. -/
 theorem mem_frattini_two_multiplicative_zmod_four :
     Multiplicative.ofAdd (2 : ZMod 4) ∈ frattini (Multiplicative (ZMod 4)) := by
   rw [frattini_multiplicative_zmod_four]; exact Subgroup.mem_zpowers _
+
 /-- In `Multiplicative (ZMod 4)`, `Multiplicative.ofAdd 2` is non-isolated in $\Gamma(C_4)$
 despite belonging to `frattini`, witnessing sharpness of non-cyclicity. -/
 theorem isNonIsolatedInGeneratingGraph_two_multiplicative_zmod_four :
@@ -895,10 +946,12 @@ theorem isNonIsolatedInGeneratingGraph_two_multiplicative_zmod_four :
   have hgen : Subgroup.zpowers (Multiplicative.ofAdd (1 : ZMod 4)) = ⊤ := eq_top_iff.mpr
     fun y _ ↦ ⟨(Multiplicative.toAdd y).val, Multiplicative.toAdd.injective (by simp)⟩
   exact Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)) (hgen.symm ▸ Subgroup.mem_top x)
+
 /-- Negative witness on `Multiplicative (ZMod 2)`: `Multiplicative.ofAdd 1 ≠ 1` is isolated. -/
 theorem not_isNonIsolatedInGeneratingGraph_one_multiplicative_zmod_two :
     ¬ IsNonIsolatedInGeneratingGraph (Multiplicative.ofAdd (1 : ZMod 2)) := by
   rintro ⟨_, h, hh1, hne, _⟩; rcases eq_one_or_ofAdd_one_zmod_two h with rfl | rfl <;> contradiction
+
 private theorem isKleinFour_multiplicative_zmod_two_prod :
     IsKleinFour (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) where
   card_four := by rw [Nat.card_eq_fintype_card]; decide
@@ -910,12 +963,14 @@ private theorem isKleinFour_multiplicative_zmod_two_prod :
         (Multiplicative.ofAdd (1 : ZMod 2), (1 : Multiplicative (ZMod 2)))
       rw [h1, pow_one] at h; exact absurd h (by decide)
     · exact h2
+
 /-- Negative witness for `Group.IsRelativelyDGenerated`: `C₂ × C₂` is not `1`-generated over `∅`. -/
 theorem not_isRelativelyDGenerated_klein_four_empty_one :
     ¬ IsRelativelyDGenerated (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) ∅ 1 := by
   have := isKleinFour_multiplicative_zmod_two_prod; rintro ⟨g, hg⟩
   refine IsKleinFour.not_isCyclic (isCyclic_iff_exists_zpowers_eq_top.mpr ⟨g 0, ?_⟩)
   rw [Subgroup.zpowers_eq_closure]; simpa [Set.range_unique] using hg
+
 /-- Positive witness: `Multiplicative (ZMod 2) × Multiplicative (ZMod 2)` is `2`-generated. -/
 theorem isDGenerated_two_klein_four :
     IsDGenerated (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) 2 := by
@@ -929,6 +984,7 @@ theorem isDGenerated_two_klein_four :
   · exact (show (Multiplicative.ofAdd (1 : ZMod 2), (1 : Multiplicative (ZMod 2))) *
         (1, Multiplicative.ofAdd 1) = (Multiplicative.ofAdd 1, Multiplicative.ofAdd 1) by simp) ▸
       Subgroup.mul_mem _ (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
+
 /-- On `Multiplicative (ZMod 2) × Multiplicative (ZMod 2)`, `ediam Δ(G) ≤ 2`. -/
 theorem ediam_nonIsolatedGeneratingGraph_klein_four_le_two :
     (nonIsolatedGeneratingGraph (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))).ediam ≤ 2 :=

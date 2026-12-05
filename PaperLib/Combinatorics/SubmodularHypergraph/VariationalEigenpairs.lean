@@ -910,6 +910,7 @@ theorem isEigenpair_iff_isSphereCriticalPoint {p lam : ℝ} (hp : 1 ≤ p) {x : 
           · simp only [hv, ↓reduceIte, hy_nz v hv]
     · exact G.mem_smul_muPowerSignSet_of_one_lt_of_cone_ortho
         (lt_of_le_of_ne hp (Ne.symm hp1)) hx hx_pow hσy hy_pair hcone
+
 private theorem isLocallyLipschitzAt_pRayleigh {p : ℝ} (hp : 1 ≤ p) {x : EuclideanSpace ℝ V}
     (hx : x ≠ 0) :
     VariationalAnalysis.IsLocallyLipschitzAt

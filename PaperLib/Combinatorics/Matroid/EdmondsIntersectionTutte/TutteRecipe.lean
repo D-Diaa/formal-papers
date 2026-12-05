@@ -20,19 +20,16 @@ import Mathlib.Tactic.Ring
 # Division-Free Four-Parameter Tutte–Grothendieck Recipe
 
 Develops the division-free four-parameter Tutte–Grothendieck recipe `tutteRecipe` on finite
-matroids `Matroid α` under standard Lean axioms, together with supporting finite powerset,
-inclusion–exclusion, and rank–nullity identities.
-
-Note: `PaperLib.Combinatorics.Matroid.TutteUniversality` is unimportable on `HEAD` due to its
-transitive dependency (`Matroid.TutteSlice` → `StructuralDecomposition.TutteExcludedMinor`) on
-failing upstream modules `PaperLib.Combinatorics.Graph.Bipartite` and
-`PaperLib.Combinatorics.Graph.Degree`.
+matroids `Matroid α`, together with supporting finite powerset, inclusion–exclusion, and
+rank–nullity identities in `Combinatorics.ZaslavskyWhitneyEdmonds`.
 
 ## Main declarations
+- `inclusion_exclusion_finsum`, `rk_add_nullity_of_subset`, `corank_le_ncard_sdiff`:
+  supporting powerset inclusion–exclusion and rank–nullity lemmas.
 - `tutteRecipe`, `tutteRecipe_def`, `tutteRecipe_eq_finsum_powerset`: the division-free
   four-parameter recipe `R_M(a, b, x, y)`.
-- `map_tutteRecipe`, `tutteRecipe_eq_mul_aeval`, `tutteRecipe_one_one`: ring-homomorphism invariance
-  and factorization through `Matroid.tuttePoly`.
+- `map_tutteRecipe`, `tutteRecipe_eq_mul_aeval`, `tutteRecipe_one_one`: ring-homomorphism
+  invariance and factorization through `Matroid.tuttePoly`.
 - `tutteRecipe_of_ground_empty`, `IsLoop.tutteRecipe_eq`, `IsColoop.tutteRecipe_eq`,
   `IsColoop.tutteRecipe_eq_deleteElem`, `tutteRecipe_eq_add_of_not_isLoop_of_not_isColoop`:
   Tutte–Grothendieck normalization and deletion–contraction recurrences.

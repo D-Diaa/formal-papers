@@ -63,16 +63,19 @@ $i + 1 < |V|$. -/
 def IsHamiltonianChain {V : Type*} (D : Digraph V) [Fintype V]
     (f : Fin (Fintype.card V) ≃ V) : Prop :=
   ∀ (i : Fin (Fintype.card V)) (hi : i.1 + 1 < Fintype.card V), D.Adj (f i) (f ⟨i.1 + 1, hi⟩)
+
 /-- Definitional unfolding of `Digraph.IsHamiltonianChain`. -/
 theorem isHamiltonianChain_def {V : Type*} (D : Digraph V) [Fintype V]
     (f : Fin (Fintype.card V) ≃ V) : D.IsHamiltonianChain f =
       ∀ (i : Fin (Fintype.card V)) (hi : i.1 + 1 < Fintype.card V),
         D.Adj (f i) (f ⟨i.1 + 1, hi⟩) := rfl
+
 /-- Characterization of `Digraph.IsHamiltonianChain` by consecutive directed arcs along `f`. -/
 @[simp, grind =] theorem isHamiltonianChain_iff {V : Type*} {D : Digraph V} [Fintype V]
     {f : Fin (Fintype.card V) ≃ V} : D.IsHamiltonianChain f ↔
       ∀ (i : Fin (Fintype.card V)) (hi : i.1 + 1 < Fintype.card V),
         D.Adj (f i) (f ⟨i.1 + 1, hi⟩) := .rfl
+
 /-- Decidable instance for `Digraph.IsHamiltonianChain` when `D.Adj` is decidable. -/
 instance instDecidablePredIsHamiltonianChain {V : Type*} (D : Digraph V) [Fintype V]
     [DecidableRel D.Adj] : DecidablePred D.IsHamiltonianChain :=
@@ -84,10 +87,12 @@ instance instDecidablePredIsHamiltonianChain {V : Type*} (D : Digraph V) [Fintyp
 vertex type $V$. -/
 noncomputable def hamiltonianChainCount {V : Type*} (D : Digraph V) [Fintype V] : ℕ :=
   Nat.card {f : Fin (Fintype.card V) ≃ V // D.IsHamiltonianChain f}
+
 /-- Definitional unfolding of `Digraph.hamiltonianChainCount`. -/
 theorem hamiltonianChainCount_def {V : Type*} (D : Digraph V) [Fintype V] :
     D.hamiltonianChainCount =
       Nat.card {f : Fin (Fintype.card V) ≃ V // D.IsHamiltonianChain f} := rfl
+
 /-- On a subsingleton vertex type ($|V| \le 1$), every digraph has `hamiltonianChainCount = 1`. -/
 @[simp] theorem hamiltonianChainCount_of_subsingleton {V : Type*} [Fintype V] [Subsingleton V]
     (D : Digraph V) : D.hamiltonianChainCount = 1 := by
@@ -96,6 +101,7 @@ theorem hamiltonianChainCount_def {V : Type*} (D : Digraph V) [Fintype V] :
     { default := ⟨(Fintype.equivFin V).symm, fun _ hi ↦ absurd hi (by omega)⟩
       uniq := fun _ ↦ Subtype.ext (Equiv.ext fun _ ↦ Subsingleton.elim _ _) }
   rw [hamiltonianChainCount_def]; exact Nat.card_unique
+
 /-- On an empty vertex type, every digraph has `hamiltonianChainCount = 1` (vacuous empty chain). -/
 theorem hamiltonianChainCount_of_isEmpty {V : Type*} [Fintype V] [IsEmpty V] (D : Digraph V) :
     D.hamiltonianChainCount = 1 := D.hamiltonianChainCount_of_subsingleton
@@ -156,12 +162,15 @@ theorem IsTournament.hamiltonianChainCount_eq_one_of_isTrans {V : Type*} [Fintyp
 beaten by some external vertex $w \notin S$ ($\forall u \in S,\; D.\mathrm{Adj}\;w\;u$). -/
 def IsParadoxical {V : Type*} (D : Digraph V) (k : ℕ) : Prop :=
   ∀ S : Finset V, #S = k → ∃ w ∉ S, ∀ u ∈ S, D.Adj w u
+
 /-- Definitional unfolding of `Digraph.IsParadoxical`. -/
 theorem isParadoxical_def {V : Type*} (D : Digraph V) (k : ℕ) :
     D.IsParadoxical k = ∀ S : Finset V, #S = k → ∃ w ∉ S, ∀ u ∈ S, D.Adj w u := rfl
+
 /-- Characterization of `Digraph.IsParadoxical` by dominating external vertices for $k$-subsets. -/
 @[simp, grind =] theorem isParadoxical_iff {V : Type*} {D : Digraph V} {k : ℕ} :
     D.IsParadoxical k ↔ ∀ S : Finset V, #S = k → ∃ w ∉ S, ∀ u ∈ S, D.Adj w u := .rfl
+
 /-- Decidable instance for `Digraph.IsParadoxical` on finite decidable vertex types. -/
 instance instDecidableIsParadoxical {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V)
     [DecidableRel D.Adj] (k : ℕ) : Decidable (D.IsParadoxical k) :=
@@ -171,6 +180,7 @@ instance instDecidableIsParadoxical {V : Type*} [Fintype V] [DecidableEq V] (D :
       ⟨w, Finset.mem_compl.mp hw, hall⟩,
      fun h S hS ↦ let ⟨w, hw, hall⟩ := h S (Finset.mem_powersetCard_univ.mp hS)
       ⟨w, Finset.mem_compl.mpr hw, hall⟩⟩
+
 /-- A digraph $D$ on $V$ is $0$-paradoxical if and only if $V$ is nonempty. -/
 theorem isParadoxical_zero_iff {V : Type*} {D : Digraph V} :
     D.IsParadoxical 0 ↔ Nonempty V := by
@@ -178,6 +188,7 @@ theorem isParadoxical_zero_iff {V : Type*} {D : Digraph V} :
   refine ⟨fun h ↦ let ⟨w, _, _⟩ := h ∅ Finset.card_empty; ⟨w⟩, fun ⟨w⟩ S hS ↦ ?_⟩
   rw [Finset.card_eq_zero.mp hS]
   exact ⟨w, Finset.notMem_empty w, fun _ hu ↦ (Finset.notMem_empty _ hu).elim⟩
+
 /-- Downward monotonicity of `IsParadoxical` in $k$ when $l \le k \le |V|$. -/
 theorem IsParadoxical.mono_le {V : Type*} [Fintype V] {D : Digraph V} {l k : ℕ}
     (hlk : l ≤ k) (hk : k ≤ Fintype.card V) (hD : D.IsParadoxical k) :
@@ -187,6 +198,7 @@ theorem IsParadoxical.mono_le {V : Type*} [Fintype V] {D : Digraph V} {l k : ℕ
   obtain ⟨S, hsub, hcard⟩ := Finset.exists_superset_card_eq (s := S₀) (hS₀ ▸ hlk) hk
   obtain ⟨w, hwS, hall⟩ := hD S hcard
   exact ⟨w, fun hw0 ↦ hwS (hsub hw0), fun u hu0 ↦ hall u (hsub hu0)⟩
+
 /-- Any $k$-paradoxical digraph on a finite vertex type $V$ with $k \le |V|$ satisfies
 $k + 1 \le |V|$. -/
 theorem IsParadoxical.succ_le_card {V : Type*} [Fintype V] {D : Digraph V} {k : ℕ}
@@ -198,6 +210,7 @@ theorem IsParadoxical.succ_le_card {V : Type*} [Fintype V] {D : Digraph V} {k : 
   obtain ⟨w, hwS, -⟩ := hpar S hS
   have hle : #(insert w S) ≤ Fintype.card V := Finset.card_le_univ _
   rwa [Finset.card_insert_of_notMem hwS, hS] at hle
+
 /-- No nonempty finite transitive tournament can be $k$-paradoxical for any $1 \le k \le |V|$. -/
 theorem IsParadoxical.not_isTrans {V : Type*} [Fintype V] [Nonempty V] {D : Digraph V} {k : ℕ}
     (hk1 : 1 ≤ k) (hkV : k ≤ Fintype.card V) (hD : D.IsTournament) (hpar : D.IsParadoxical k) :
@@ -217,9 +230,11 @@ section UniformTournamentMeasure
 `Digraph.Adj`. -/
 instance instMeasurableSpace {V : Type*} : MeasurableSpace (Digraph V) :=
   .comap Digraph.Adj inferInstance
+
 private lemma measurable_adj_apply {V : Type*} (u v : V) :
     Measurable (fun D : Digraph V ↦ D.Adj u v) :=
   (measurable_pi_apply v).comp ((measurable_pi_apply u).comp (comap_measurable _))
+
 /-- On any countable vertex type $V$, singletons in `Digraph V` are measurable. -/
 instance instMeasurableSingletonClass {V : Type*} [Countable V] :
     MeasurableSingletonClass (Digraph V) where
@@ -307,6 +322,7 @@ private lemma natCard_sym2_not_isDiag (V : Type*) [Fintype V] :
       invFun := fun e : (⊤ : SimpleGraph V).edgeSet ↦
         ⟨e.1, (⊤ : SimpleGraph V).not_isDiag_of_mem_edgeSet e.2⟩
       left_inv := fun _ ↦ Subtype.ext rfl, right_inv := fun _ ↦ Subtype.ext rfl }
+
 /-- The number of tournaments on a finite vertex type $V$ equals $2^{\binom{|V|}{2}}$. -/
 theorem natCard_isTournament (V : Type*) [Fintype V] :
     Nat.card {D : Digraph V // D.IsTournament} = 2 ^ ((Fintype.card V).choose 2) := by
@@ -322,13 +338,16 @@ private noncomputable def fintypeDigraph (V : Type*) [Fintype V] : Fintype (Digr
       invFun := fun D u v ↦ decide (D.Adj u v)
       left_inv := fun f ↦ by ext u v; cases h : f u v <;> simp [h]
       right_inv := fun D ↦ by ext u v; simp }
+
 /-- The uniform random tournament measure $\mathbb{T}(V)$ on `Digraph V` (`uniformOn {D |
 D.IsTournament}`, a probability measure whenever $V$ is finite). -/
 noncomputable def uniformTournamentMeasure (V : Type*) : Measure (Digraph V) :=
   ProbabilityTheory.uniformOn {D : Digraph V | D.IsTournament}
+
 /-- Definitional unfolding of `Digraph.uniformTournamentMeasure`. -/
 theorem uniformTournamentMeasure_def (V : Type*) :
     uniformTournamentMeasure V = ProbabilityTheory.uniformOn {D : Digraph V | D.IsTournament} := rfl
+
 /-- For every finite vertex type $V$ (including empty $V$), `uniformTournamentMeasure V` is a
 probability measure. -/
 instance instIsProbabilityMeasureUniformTournamentMeasure (V : Type*) [Finite V] :
@@ -338,6 +357,7 @@ instance instIsProbabilityMeasureUniformTournamentMeasure (V : Type*) [Finite V]
   let l : LinearOrder V := LinearOrder.lift' β β.injective; rw [uniformTournamentMeasure_def]
   exact ProbabilityTheory.isProbabilityMeasure_uniformOn (Set.toFinite _)
     ⟨ofLinearOrder l, isTournament_ofLinearOrder l⟩
+
 private lemma card_filter_isTournament {V : Type*} [Fintype V]
     (instD : Fintype (Digraph V)) (decT : DecidablePred (IsTournament (V := V))) :
     #(@Finset.filter (Digraph V) IsTournament decT (@Finset.univ (Digraph V) instD)) =
@@ -351,6 +371,7 @@ private lemma card_filter_isTournament {V : Type*} [Fintype V]
       invFun := fun x : {D : Digraph V // D.IsTournament} ↦
         ⟨x.1, Finset.mem_filter.mpr ⟨Finset.mem_univ _, x.2⟩⟩
       left_inv := fun _ ↦ Subtype.ext rfl, right_inv := fun _ ↦ Subtype.ext rfl }
+
 /-- Under `uniformTournamentMeasure V`, each tournament $D$ on $V$ has point mass
 $2^{-\binom{|V|}{2}}$. -/
 theorem uniformTournamentMeasure_real_singleton_of_isTournament {V : Type*} [Fintype V]
@@ -365,6 +386,7 @@ theorem uniformTournamentMeasure_real_singleton_of_isTournament {V : Type*} [Fin
     ite_eq_left (Finset.mem_filter.mpr ⟨Finset.mem_univ D, hD⟩),
     card_filter_isTournament inferInstance inferInstance, ENNReal.toReal_inv]
   norm_cast
+
 /-- On a finite vertex type $V$, any non-tournament digraph $D$ has point mass $0$ under
 `uniformTournamentMeasure V`. -/
 theorem uniformTournamentMeasure_real_singleton_of_not_isTournament {V : Type*} [Finite V]
@@ -656,6 +678,7 @@ theorem uniformTournamentMeasure_real_not_isParadoxical_le {V : Type*} [Fintype 
     _ = ((Fintype.card V).choose k : ℝ) *
           (1 - (2 : ℝ) ^ (-(k : ℤ))) ^ (Fintype.card V - k) := by
         rw [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ, nsmul_eq_mul]
+
 /-- **Erdős's paradoxical tournament bad-event exponential bound**: for every $k \in \mathbb{N}$ on
 a finite vertex type $V$,
 $\mathbb{T}(V)(\neg S_k) \le \binom{|V|}{k} \exp(-2^{-k} (|V| - k))$. -/
@@ -671,6 +694,7 @@ theorem uniformTournamentMeasure_real_not_isParadoxical_le_mul_exp {V : Type*} [
     linarith [Real.add_one_le_exp (-(2 : ℝ) ^ (-(k : ℤ)))]
   exact (pow_le_pow_left₀ (by linarith) h1sub_exp _).trans_eq
     (by rw [← Real.exp_nat_mul, mul_comm])
+
 private lemma uniformTournamentMeasure_real_isParadoxical_pos_of_bad_lt_one {V : Type*} [Finite V]
     {k : ℕ} (hlt : (uniformTournamentMeasure V).real {D : Digraph V | ¬ D.IsParadoxical k} < 1) :
     0 < (uniformTournamentMeasure V).real
@@ -690,6 +714,7 @@ private lemma uniformTournamentMeasure_real_isParadoxical_pos_of_bad_lt_one {V :
       ProbabilityTheory.uniformOn_inter_self (Set.toFinite _)]
   change 0 < P.real {D : Digraph V | D.IsTournament ∧ D.IsParadoxical k}
   change P.real {D : Digraph V | ¬ D.IsParadoxical k} < 1 at hlt; linarith
+
 /-- **Erdős's paradoxical tournament positive-probability criterion** (polynomial form): if
 $\binom{|V|}{k} (1 - 2^{-k})^{|V| - k} < 1$, then $\mathbb{T}(V)(S_k) > 0$. -/
 theorem uniformTournamentMeasure_real_isParadoxical_pos_of_lt_one {V : Type*} [Fintype V] {k : ℕ}
@@ -698,6 +723,7 @@ theorem uniformTournamentMeasure_real_isParadoxical_pos_of_lt_one {V : Type*} [F
     0 < (uniformTournamentMeasure V).real {D : Digraph V | D.IsTournament ∧ D.IsParadoxical k} :=
   uniformTournamentMeasure_real_isParadoxical_pos_of_bad_lt_one
     ((uniformTournamentMeasure_real_not_isParadoxical_le k).trans_lt hlt)
+
 /-- **Erdős's paradoxical tournament positive-probability criterion** (exponential form): if
 $\binom{|V|}{k} \exp(-2^{-k} (|V| - k)) < 1$, then $\mathbb{T}(V)(S_k) > 0$. -/
 theorem uniformTournamentMeasure_real_isParadoxical_pos_of_exp_lt_one {V : Type*} [Fintype V]
@@ -706,11 +732,13 @@ theorem uniformTournamentMeasure_real_isParadoxical_pos_of_exp_lt_one {V : Type*
     0 < (uniformTournamentMeasure V).real {D : Digraph V | D.IsTournament ∧ D.IsParadoxical k} :=
   uniformTournamentMeasure_real_isParadoxical_pos_of_bad_lt_one
     ((uniformTournamentMeasure_real_not_isParadoxical_le_mul_exp k).trans_lt hlt)
+
 private lemma exists_of_measureReal_pos {V : Type*} {P : Set (Digraph V)}
     (hpos : 0 < (uniformTournamentMeasure V).real P) : ∃ D, D ∈ P := by
   by_contra hno
   rw [Set.eq_empty_of_forall_notMem fun D hD ↦ hno ⟨D, hD⟩, measureReal_empty] at hpos
   exact lt_irrefl 0 hpos
+
 /-- **Erdős's paradoxical tournament existence criterion** (polynomial form): if
 $\binom{|V|}{k} (1 - 2^{-k})^{|V| - k} < 1$, there exists a $k$-paradoxical tournament on $V$. -/
 theorem exists_isTournament_and_isParadoxical_of_lt_one {V : Type*} [Fintype V] {k : ℕ}
@@ -718,6 +746,7 @@ theorem exists_isTournament_and_isParadoxical_of_lt_one {V : Type*} [Fintype V] 
       (1 - (2 : ℝ) ^ (-(k : ℤ))) ^ (Fintype.card V - k) < 1) :
     ∃ D : Digraph V, D.IsTournament ∧ D.IsParadoxical k :=
   exists_of_measureReal_pos (uniformTournamentMeasure_real_isParadoxical_pos_of_lt_one hlt)
+
 /-- **Erdős's paradoxical tournament existence criterion** (exponential form): if
 $\binom{|V|}{k} \exp(-2^{-k} (|V| - k)) < 1$, there exists a $k$-paradoxical tournament on $V$. -/
 theorem exists_isTournament_and_isParadoxical_of_exp_lt_one {V : Type*} [Fintype V] {k : ℕ}
@@ -780,18 +809,22 @@ end SzeleAndParadoxical
 section FinThreeWitnesses
 /-- The cyclic $3$-tournament `cycTournamentFinThree` on `Fin 3` is $1$-paradoxical. -/
 theorem isParadoxical_one_cycTournamentFinThree : cycTournamentFinThree.IsParadoxical 1 := by decide
+
 /-- `cycTournamentFinThree` has $3$ spanning directed Hamiltonian chains on `Fin 3`. -/
 theorem hamiltonianChainCount_cycTournamentFinThree :
     cycTournamentFinThree.hamiltonianChainCount = 3 := by
   rw [hamiltonianChainCount_def, Nat.card_eq_fintype_card, Fintype.card_subtype]; decide
+
 /-- The transitive tournament `ofLinearOrder inferInstance` on `Fin 3` is not $1$-paradoxical. -/
 theorem not_isParadoxical_one_ofLinearOrder_fin_three :
     ¬ (ofLinearOrder (inferInstance : LinearOrder (Fin 3))).IsParadoxical 1 := fun hpar ↦
   hpar.not_isTrans le_rfl (by decide) (isTournament_ofLinearOrder _) (isTrans_ofLinearOrder _)
+
 /-- `ofLinearOrder inferInstance` on `Fin 3` has `hamiltonianChainCount = 1`. -/
 theorem hamiltonianChainCount_ofLinearOrder_fin_three :
     (ofLinearOrder (inferInstance : LinearOrder (Fin 3))).hamiltonianChainCount = 1 :=
   (isTournament_ofLinearOrder _).hamiltonianChainCount_eq_one_of_isTrans (isTrans_ofLinearOrder _)
+
 /-- `[Nontrivial]` witness on `Fin 3`: for the transitive tournament `ofLinearOrder inferInstance`,
 the canonical order bijection is a spanning directed Hamiltonian chain while swapping `0` and `2`
 is not. -/
@@ -807,6 +840,7 @@ theorem exists_fin_three_isHamiltonianChain_and_not :
     have h0 : (Equiv.swap (0 : Fin 3) 2) 0 < (Equiv.swap (0 : Fin 3) 2) 1 :=
       h ⟨0, by decide⟩ (by decide)
     exact absurd h0 (by decide)
+
 /-- `[Nontrivial]` witness on `Fin 3`: `cycTournamentFinThree` is $1$-paradoxical with $3$
 Hamiltonian chains, while `ofLinearOrder inferInstance` is non-paradoxical with $1$ chain. -/
 theorem exists_fin_three_paradoxical_and_non_paradoxical_tournaments :

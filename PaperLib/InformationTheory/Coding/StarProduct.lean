@@ -545,10 +545,14 @@ end PowerErrorLocatingKernelField
 section Witnesses
 
 private def ternaryLocA1 : Fin 4 → ZMod 3 := ![1, 2, 0, 0]
+
 private def ternaryLocA2 : Fin 4 → ZMod 3 := ![0, 1, 2, 1]
+
 private def ternaryCodeB0 : Fin 4 → ZMod 3 := ![1, 1, 1, 0]
+
 private def ternaryWitnessA : Submodule (ZMod 3) (Fin 4 → ZMod 3) :=
   Submodule.span (ZMod 3) {ternaryLocA1, ternaryLocA2}
+
 private def ternaryWitnessC : Submodule (ZMod 3) (Fin 4 → ZMod 3) :=
   Submodule.span (ZMod 3) {ternaryCodeB0}
 

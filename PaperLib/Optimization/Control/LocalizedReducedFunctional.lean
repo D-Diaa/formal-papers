@@ -1311,7 +1311,9 @@ private theorem witnessDiagBilin_apply (d₀ d₁ : ℝ) (u v : EuclideanSpace �
   ring
 
 private def witnessVH : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) := ℝ ∙ !₂[(1 : ℝ), 0]
+
 private def witnessVf : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) := ℝ ∙ !₂[(0 : ℝ), 1]
+
 private def witnessWloc (_ : Unit) : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) := witnessVf
 
 /-- Non-degenerate two-dimensional joint non-vacuity check for the main two-scale dual and

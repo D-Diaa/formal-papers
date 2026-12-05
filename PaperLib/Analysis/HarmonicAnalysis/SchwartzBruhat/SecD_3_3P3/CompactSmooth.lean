@@ -260,9 +260,13 @@ instance instSMulInt : SMul ℤ (CompactSmoothSub K Γ) where
     rw [hsm, fourierSynth_smul, fourierSynth_coeff, zsmul_eq_mul]⟩⟩
 
 @[simp] theorem zero_apply (x : K) : (0 : CompactSmoothSub K Γ) x = 0 := rfl
+
 @[simp] theorem add_apply (f g : CompactSmoothSub K Γ) (x : K) : (f + g) x = f x + g x := rfl
+
 @[simp] theorem neg_apply (f : CompactSmoothSub K Γ) (x : K) : (-f) x = -(f x) := rfl
+
 @[simp] theorem sub_apply (f g : CompactSmoothSub K Γ) (x : K) : (f - g) x = f x - g x := rfl
+
 @[simp] theorem smul_apply {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ]
     (r : R) (f : CompactSmoothSub K Γ) (x : K) : (r • f) x = r • f x := rfl
 

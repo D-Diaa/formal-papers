@@ -358,7 +358,9 @@ theorem card_offDiag_geodesicDiagram_eq_bettiNumber [Fintype V] (v : G.Point) :
 /-- The persistence distortion map $\Phi_G : G.\mathrm{Point} \to \mathcal{D}_1$ sending each
 basepoint $v$ to $\mathrm{Dg}_1(f_v)$. -/
 noncomputable def persistenceDistortionMap : G.Point → PlanarDiagramSpace := G.geodesicDiagram
+
 lemma persistenceDistortionMap_def : G.persistenceDistortionMap = G.geodesicDiagram := rfl
+
 @[simp, grind =] lemma persistenceDistortionMap_apply (v : G.Point) :
     G.persistenceDistortionMap v = G.geodesicDiagram v := rfl
 
@@ -366,8 +368,10 @@ lemma persistenceDistortionMap_def : G.persistenceDistortionMap = G.geodesicDiag
 \mathcal{D}_1$. -/
 noncomputable def persistenceDistortionSet : Set PlanarDiagramSpace :=
   Set.range G.persistenceDistortionMap
+
 lemma persistenceDistortionSet_def :
     G.persistenceDistortionSet = Set.range G.persistenceDistortionMap := rfl
+
 @[simp, grind =] lemma mem_persistenceDistortionSet_iff {D : PlanarDiagramSpace} :
     D ∈ G.persistenceDistortionSet ↔ ∃ v : G.Point, G.geodesicDiagram v = D := Iff.rfl
 
@@ -382,6 +386,7 @@ variable {V₁ BEdge₁ V₂ BEdge₂ : Type*} [Fintype BEdge₁] [Fintype BEdge
 $d_{\mathrm{PD}}(G_1, G_2) := d_H(\Phi_{G_1}(G_1), \Phi_{G_2}(G_2))$ in `PlanarDiagramSpace`. -/
 noncomputable def persistenceDistortionDist : ℝ :=
   Metric.hausdorffDist G₁.persistenceDistortionSet G₂.persistenceDistortionSet
+
 lemma persistenceDistortionDist_def :
     persistenceDistortionDist G₁ G₂ =
       Metric.hausdorffDist G₁.persistenceDistortionSet G₂.persistenceDistortionSet := rfl

@@ -83,15 +83,20 @@ variable {P : Type w} [AddCommGroup P] [Module R P] [LieRingModule L P]
 def absCochainMap (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     (L [⋀^Fin n]→ₗ[R] M) →ₗ[R] (L [⋀^Fin n]→ₗ[R] N) :=
   LinearMap.compAlternatingMapₗ R f.toLinearMap
+
 theorem absCochainMap_def (f : M →ₗ⁅R,L⁆ N) (n : ℕ) (ω : L [⋀^Fin n]→ₗ[R] M) :
     absCochainMap f n ω = f.toLinearMap.compAlternatingMap ω := by rfl
+
 @[simp] theorem absCochainMap_apply (f : M →ₗ⁅R,L⁆ N) (n : ℕ) (ω : L [⋀^Fin n]→ₗ[R] M)
     (v : Fin n → L) : absCochainMap f n ω v = f (ω v) := by rfl
+
 @[simp] theorem absCochainMap_id (n : ℕ) :
     absCochainMap (LieModuleHom.id : M →ₗ⁅R,L⁆ M) n = LinearMap.id := by ext ω v; rfl
+
 @[simp] theorem absCochainMap_comp (g : N →ₗ⁅R,L⁆ P) (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     absCochainMap (g.comp f) n = (absCochainMap g n).comp (absCochainMap f n) := by
   ext ω v; rfl
+
 /-- `absCochainMap` commutes with left interior product `curryLeft`. -/
 theorem absCochainMap_curryLeft (f : M →ₗ⁅R,L⁆ N) {n : ℕ} (ω : L [⋀^Fin (n + 1)]→ₗ[R] M)
     (x : L) : (absCochainMap f (n + 1) ω).curryLeft x = absCochainMap f n (ω.curryLeft x) := by
@@ -129,13 +134,16 @@ noncomputable def absCochainComplexMap (f : M →ₗ⁅R,L⁆ N) :
     rw [TauCeti.LieModule.Cohomology.cochainComplex_d_succ,
       TauCeti.LieModule.Cohomology.cochainComplex_d_succ]
     exact ModuleCat.hom_ext <| LinearMap.ext fun ω ↦ (absCochainMap_d f n ω).symm
+
 @[simp] theorem absCochainComplexMap_f (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     (absCochainComplexMap f).f n = ModuleCat.ofHom (absCochainMap f n) := by rfl
+
 @[simp] theorem absCochainComplexMap_id :
     absCochainComplexMap (LieModuleHom.id : M →ₗ⁅R,L⁆ M) =
       𝟙 (TauCeti.LieModule.Cohomology.cochainComplex R L M) :=
   HomologicalComplex.hom_ext _ _ fun _ ↦ ModuleCat.hom_ext <| LinearMap.ext fun _ ↦
     AlternatingMap.ext fun _ ↦ rfl
+
 @[simp] theorem absCochainComplexMap_comp (g : N →ₗ⁅R,L⁆ P) (f : M →ₗ⁅R,L⁆ N) :
     absCochainComplexMap (g.comp f) = absCochainComplexMap f ≫ absCochainComplexMap g :=
   HomologicalComplex.hom_ext _ _ fun _ ↦ ModuleCat.hom_ext <| LinearMap.ext fun _ ↦
@@ -146,12 +154,15 @@ noncomputable def absCohomologyMap (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     TauCeti.LieModule.Cohomology.cohomology R L M n ⟶
       TauCeti.LieModule.Cohomology.cohomology R L N n :=
   HomologicalComplex.homologyMap (absCochainComplexMap f) n
+
 theorem absCohomologyMap_def (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     absCohomologyMap f n = HomologicalComplex.homologyMap (absCochainComplexMap f) n := by rfl
+
 @[simp] theorem absCohomologyMap_id (n : ℕ) :
     absCohomologyMap (LieModuleHom.id : M →ₗ⁅R,L⁆ M) n =
       𝟙 (TauCeti.LieModule.Cohomology.cohomology R L M n) := by
   rw [absCohomologyMap_def, absCochainComplexMap_id, HomologicalComplex.homologyMap_id]
+
 @[simp] theorem absCohomologyMap_comp (g : N →ₗ⁅R,L⁆ P) (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     absCohomologyMap (g.comp f) n = absCohomologyMap f n ≫ absCohomologyMap g n := by
   rw [absCohomologyMap_def, absCochainComplexMap_comp, HomologicalComplex.homologyMap_comp]; rfl
@@ -172,8 +183,10 @@ noncomputable def absCohomologyIsoOfEquiv (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ) :
     have h : e.toLieModuleHom.comp e.symm.toLieModuleHom = LieModuleHom.id := by
       ext y; exact e.apply_symm_apply y
     rw [h, absCohomologyMap_id]
+
 @[simp] theorem absCohomologyIsoOfEquiv_hom (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ) :
     (absCohomologyIsoOfEquiv e n).hom = absCohomologyMap e.toLieModuleHom n := by rfl
+
 @[simp] theorem absCohomologyIsoOfEquiv_inv (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ) :
     (absCohomologyIsoOfEquiv e n).inv = absCohomologyMap e.symm.toLieModuleHom n := by rfl
 
@@ -193,8 +206,10 @@ variable (M : Type w) [AddCommGroup M] [Module R M] [LieRingModule L M] [LieModu
 def IsBasic : (n : ℕ) → (L [⋀^Fin n]→ₗ[R] M) → Prop
   | 0, ω => ∀ x ∈ K, ⁅x, ω⁆ = 0
   | _ + 1, ω => (∀ x ∈ K, ω.curryLeft x = 0) ∧ (∀ x ∈ K, ⁅x, ω⁆ = 0)
+
 @[simp] theorem isBasic_zero_iff (ω : L [⋀^Fin 0]→ₗ[R] M) :
     IsBasic R L K M 0 ω ↔ ∀ x ∈ K, ⁅x, ω⁆ = 0 := by rfl
+
 @[simp] theorem isBasic_succ_iff {n : ℕ} (ω : L [⋀^Fin (n + 1)]→ₗ[R] M) :
     IsBasic R L K M (n + 1) ω ↔
       (∀ x ∈ K, ω.curryLeft x = 0) ∧ (∀ x ∈ K, ⁅x, ω⁆ = 0) := by rfl
@@ -229,10 +244,13 @@ def cochain (n : ℕ) : Submodule R (L [⋀^Fin n]→ₗ[R] M) where
       refine ⟨fun x hx ↦ ?_, fun x hx ↦ by rw [lie_smul, hω.2 x hx, smul_zero]⟩
       ext v; change c • ω.curryLeft x v = 0
       rw [hω.1 x hx, zero_apply, smul_zero]
+
 theorem mem_cochain_iff {n : ℕ} (ω : L [⋀^Fin n]→ₗ[R] M) :
     ω ∈ cochain R L K M n ↔ IsBasic R L K M n ω := by rfl
+
 @[simp] theorem mem_cochain_zero_iff (ω : L [⋀^Fin 0]→ₗ[R] M) :
     ω ∈ cochain R L K M 0 ↔ ∀ x ∈ K, ⁅x, ω⁆ = 0 := by rfl
+
 @[simp] theorem mem_cochain_succ_iff {n : ℕ} (ω : L [⋀^Fin (n + 1)]→ₗ[R] M) :
     ω ∈ cochain R L K M (n + 1) ↔
       (∀ x ∈ K, ω.curryLeft x = 0) ∧ (∀ x ∈ K, ⁅x, ω⁆ = 0) := by rfl
@@ -261,13 +279,17 @@ end Differential
 def d (n : ℕ) : cochain R L K M n →ₗ[R] cochain R L K M (n + 1) :=
   ((TauCeti.LieModule.Cohomology.d R L M n).comp (cochain R L K M n).subtype).codRestrict
     (cochain R L K M (n + 1)) fun ω ↦ d_mem_cochain ω.2
+
 theorem d_def (n : ℕ) (ω : cochain R L K M n) :
     d R L K M n ω = ⟨TauCeti.LieModule.Cohomology.d R L M n ω.1, d_mem_cochain ω.2⟩ := by rfl
+
 @[simp] theorem coe_d (n : ℕ) (ω : cochain R L K M n) :
     (d R L K M n ω : L [⋀^Fin (n + 1)]→ₗ[R] M) =
       TauCeti.LieModule.Cohomology.d R L M n ω.1 := by rfl
+
 @[simp] theorem d_d (n : ℕ) (ω : cochain R L K M n) : d R L K M (n + 1) (d R L K M n ω) = 0 :=
   Subtype.ext (TauCeti.LieModule.Cohomology.d_d n ω.1)
+
 theorem d_comp_d (n : ℕ) : (d R L K M (n + 1)).comp (d R L K M n) = 0 :=
   LinearMap.ext (d_d R L K M n)
 
@@ -276,8 +298,10 @@ theorem d_comp_d (n : ℕ) : (d R L K M (n + 1)).comp (d R L K M n) = 0 :=
   CochainComplex.of (fun n ↦ ModuleCat.of R (cochain R L K M n))
     (fun n ↦ ModuleCat.ofHom (d R L K M n)) fun n ↦ by
       rw [← ModuleCat.ofHom_comp, d_comp_d, ModuleCat.ofHom_zero]
+
 @[simp] theorem cochainComplex_X (n : ℕ) :
     (cochainComplex R L K M).X n = ModuleCat.of R (cochain R L K M n) := by rfl
+
 @[simp] theorem cochainComplex_d_succ (n : ℕ) :
     (cochainComplex R L K M).d n (n + 1) = ModuleCat.ofHom (d R L K M n) := by
   simp [cochainComplex]
@@ -285,6 +309,7 @@ theorem d_comp_d (n : ℕ) : (d R L K M (n + 1)).comp (d R L K M n) = 0 :=
 /-- The `n`-th relative Lie algebra cohomology `H^n(L, K; M)`. -/
 @[expose] noncomputable def cohomology (n : ℕ) : ModuleCat R :=
   (cochainComplex R L K M).homology n
+
 theorem cohomology_def (n : ℕ) :
     cohomology R L K M n = (cochainComplex R L K M).homology n := by rfl
 
@@ -294,6 +319,7 @@ noncomputable def toAbsoluteComplex :
   CochainComplex.ofHom (fun n ↦ ModuleCat.ofHom (cochain R L K M n).subtype) fun n ↦ by
     rw [cochainComplex_d_succ, TauCeti.LieModule.Cohomology.cochainComplex_d_succ]
     exact ModuleCat.hom_ext <| LinearMap.ext fun _ ↦ rfl
+
 @[simp] theorem toAbsoluteComplex_f (n : ℕ) :
     (toAbsoluteComplex R L K M).f n = ModuleCat.ofHom (cochain R L K M n).subtype := by rfl
 
@@ -301,6 +327,7 @@ noncomputable def toAbsoluteComplex :
 noncomputable def toAbsoluteCohomology (n : ℕ) :
     cohomology R L K M n ⟶ TauCeti.LieModule.Cohomology.cohomology R L M n :=
   HomologicalComplex.homologyMap (toAbsoluteComplex R L K M) n
+
 theorem toAbsoluteCohomology_def (n : ℕ) :
     toAbsoluteCohomology R L K M n =
       HomologicalComplex.homologyMap (toAbsoluteComplex R L K M) n := by rfl
@@ -325,8 +352,10 @@ def kerDZeroEquiv : LinearMap.ker (d R L K M 0) ≃ₗ[R] LieModule.maxTrivSubmo
   left_inv ω := Subtype.ext <| Subtype.ext <| AlternatingMap.ext fun v ↦
     congrArg ω.1.1 (Subsingleton.elim ![] v)
   right_inv _ := rfl
+
 @[simp] theorem kerDZeroEquiv_apply (ω : LinearMap.ker (d R L K M 0)) :
     (kerDZeroEquiv R L K M ω : M) = ω.1.1 ![] := by rfl
+
 @[simp] theorem kerDZeroEquiv_symm_apply (m : LieModule.maxTrivSubmodule R L M)
     (v : Fin 0 → L) : ((kerDZeroEquiv R L K M).symm m : cochain R L K M 0).1 v = m.1 := by rfl
 
@@ -358,6 +387,7 @@ noncomputable def cochainComplexBotIso :
   HomologicalComplex.Hom.isoOfComponents
     (fun n ↦ (LinearEquiv.ofTop (cochain R L ⊥ M n) (cochain_bot R L M n)).toModuleIso)
     fun i j hij ↦ by obtain rfl : i + 1 = j := hij; exact (toAbsoluteComplex R L ⊥ M).comm i _
+
 @[simp] theorem cochainComplexBotIso_hom :
     (cochainComplexBotIso R L M).hom = toAbsoluteComplex R L ⊥ M := by ext n ω; rfl
 
@@ -366,6 +396,7 @@ absolute Chevalley--Eilenberg cohomology in every degree `n`. -/
 noncomputable def cohomologyBotIso (n : ℕ) :
     cohomology R L ⊥ M n ≅ TauCeti.LieModule.Cohomology.cohomology R L M n :=
   HomologicalComplex.homologyMapIso (cochainComplexBotIso R L M) n
+
 @[simp] theorem cohomologyBotIso_hom (n : ℕ) :
     (cohomologyBotIso R L M n).hom = toAbsoluteCohomology R L ⊥ M n := by
   change HomologicalComplex.homologyMap (cochainComplexBotIso R L M).hom n =
@@ -400,14 +431,19 @@ theorem absCochainMap_mem_cochain (f : M →ₗ⁅R,L⁆ N) {n : ℕ} {ω : L [�
 def mapCochain (f : M →ₗ⁅R,L⁆ N) (n : ℕ) : cochain R L K M n →ₗ[R] cochain R L K N n :=
   ((absCochainMap f n).comp (cochain R L K M n).subtype).codRestrict
     (cochain R L K N n) fun ω ↦ absCochainMap_mem_cochain K f ω.2
+
 theorem mapCochain_def (f : M →ₗ⁅R,L⁆ N) (n : ℕ) (ω : cochain R L K M n) :
     mapCochain K f n ω = ⟨absCochainMap f n ω.1, absCochainMap_mem_cochain K f ω.2⟩ := by rfl
+
 @[simp] theorem coe_mapCochain (f : M →ₗ⁅R,L⁆ N) (n : ℕ) (ω : cochain R L K M n) :
     (mapCochain K f n ω : L [⋀^Fin n]→ₗ[R] N) = absCochainMap f n ω.1 := by rfl
+
 @[simp] theorem mapCochain_id (n : ℕ) :
     mapCochain K (LieModuleHom.id : M →ₗ⁅R,L⁆ M) n = LinearMap.id := by ext ω v; rfl
+
 @[simp] theorem mapCochain_comp (g : N →ₗ⁅R,L⁆ P) (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     mapCochain K (g.comp f) n = (mapCochain K g n).comp (mapCochain K f n) := by ext ω v; rfl
+
 /-- `mapCochain` commutes with the relative differential `d`. -/
 theorem mapCochain_d (f : M →ₗ⁅R,L⁆ N) (n : ℕ) (ω : cochain R L K M n) :
     mapCochain K f (n + 1) (d R L K M n ω) = d R L K N n (mapCochain K f n ω) :=
@@ -419,12 +455,15 @@ noncomputable def mapCochainComplex (f : M →ₗ⁅R,L⁆ N) :
   CochainComplex.ofHom (fun n ↦ ModuleCat.ofHom (mapCochain K f n)) fun n ↦ by
     rw [cochainComplex_d_succ, cochainComplex_d_succ]
     exact ModuleCat.hom_ext <| LinearMap.ext fun ω ↦ (mapCochain_d K f n ω).symm
+
 @[simp] theorem mapCochainComplex_f (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     (mapCochainComplex K f).f n = ModuleCat.ofHom (mapCochain K f n) := by rfl
+
 @[simp] theorem mapCochainComplex_id :
     mapCochainComplex K (LieModuleHom.id : M →ₗ⁅R,L⁆ M) = 𝟙 (cochainComplex R L K M) :=
   HomologicalComplex.hom_ext _ _ fun _ ↦ ModuleCat.hom_ext <| LinearMap.ext fun _ ↦
     Subtype.ext <| AlternatingMap.ext fun _ ↦ rfl
+
 @[simp] theorem mapCochainComplex_comp (g : N →ₗ⁅R,L⁆ P) (f : M →ₗ⁅R,L⁆ N) :
     mapCochainComplex K (g.comp f) = mapCochainComplex K f ≫ mapCochainComplex K g :=
   HomologicalComplex.hom_ext _ _ fun _ ↦ ModuleCat.hom_ext <| LinearMap.ext fun _ ↦
@@ -434,11 +473,14 @@ noncomputable def mapCochainComplex (f : M →ₗ⁅R,L⁆ N) :
 noncomputable def mapCohomology (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     cohomology R L K M n ⟶ cohomology R L K N n :=
   HomologicalComplex.homologyMap (mapCochainComplex K f) n
+
 theorem mapCohomology_def (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     mapCohomology K f n = HomologicalComplex.homologyMap (mapCochainComplex K f) n := by rfl
+
 @[simp] theorem mapCohomology_id (n : ℕ) :
     mapCohomology K (LieModuleHom.id : M →ₗ⁅R,L⁆ M) n = 𝟙 (cohomology R L K M n) := by
   rw [mapCohomology_def, mapCochainComplex_id, HomologicalComplex.homologyMap_id]; rfl
+
 @[simp] theorem mapCohomology_comp (g : N →ₗ⁅R,L⁆ P) (f : M →ₗ⁅R,L⁆ N) (n : ℕ) :
     mapCohomology K (g.comp f) n = mapCohomology K f n ≫ mapCohomology K g n := by
   rw [mapCohomology_def, mapCochainComplex_comp, HomologicalComplex.homologyMap_comp]; rfl
@@ -459,8 +501,10 @@ noncomputable def isoOfEquiv (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ) :
     have h : e.toLieModuleHom.comp e.symm.toLieModuleHom = LieModuleHom.id := by
       ext y; exact e.apply_symm_apply y
     rw [h, mapCohomology_id]
+
 @[simp] theorem isoOfEquiv_hom (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ) :
     (isoOfEquiv K e n).hom = mapCohomology K e.toLieModuleHom n := by rfl
+
 @[simp] theorem isoOfEquiv_inv (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ) :
     (isoOfEquiv K e n).inv = mapCohomology K e.symm.toLieModuleHom n := by rfl
 
@@ -468,10 +512,13 @@ noncomputable def isoOfEquiv (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ) :
 noncomputable def linearEquivOfEquiv (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ) :
     cohomology R L K M n ≃ₗ[R] cohomology R L K N n :=
   (isoOfEquiv K e n).toLinearEquiv
+
 theorem linearEquivOfEquiv_def (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ) :
     linearEquivOfEquiv K e n = (isoOfEquiv K e n).toLinearEquiv := by rfl
+
 @[simp] theorem linearEquivOfEquiv_apply (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ) (c : cohomology R L K M n) :
     linearEquivOfEquiv K e n c = mapCohomology K e.toLieModuleHom n c := by rfl
+
 @[simp] theorem linearEquivOfEquiv_symm_apply (e : M ≃ₗ⁅R,L⁆ N) (n : ℕ)
     (c : cohomology R L K N n) :
     (linearEquivOfEquiv K e n).symm c = mapCohomology K e.symm.toLieModuleHom n c := by rfl
@@ -500,12 +547,15 @@ def cochainAction {n : ℕ} (ρL : Representation R G L) (ρM : Representation R
     change ρM (g₁ * g₂) (ω (fun i ↦ ρL (g₁ * g₂)⁻¹ (v i))) =
       ρM g₁ (ρM g₂ (ω (fun i ↦ ρL g₂⁻¹ (ρL g₁⁻¹ (v i)))))
     rw [mul_inv_rev, map_mul, map_mul]; rfl
+
 theorem cochainAction_def {n : ℕ} (ρL : Representation R G L) (ρM : Representation R G M)
     (g : G) (ω : L [⋀^Fin n]→ₗ[R] M) :
     cochainAction ρL ρM g ω = (ρM g).compAlternatingMap (ω.compLinearMap (ρL g⁻¹)) := by rfl
+
 @[simp] theorem cochainAction_apply {n : ℕ} (ρL : Representation R G L)
     (ρM : Representation R G M) (g : G) (ω : L [⋀^Fin n]→ₗ[R] M) (v : Fin n → L) :
     cochainAction ρL ρM g ω v = ρM g (ω (fun i ↦ ρL g⁻¹ (v i))) := by rfl
+
 /-- Equivariance of left interior product `curryLeft` under `cochainAction`. -/
 theorem cochainAction_curryLeft {n : ℕ} (ρL : Representation R G L)
     (ρM : Representation R G M) (g : G) (ω : L [⋀^Fin (n + 1)]→ₗ[R] M) (x : L) :
@@ -585,10 +635,12 @@ def groupCochain (K : LieSubalgebra R L) (n : ℕ) : Submodule R (L [⋀^Fin n]�
     ⟨Submodule.add_mem _ h₁.1 h₂.1, fun g ↦ by rw [map_add, h₁.2 g, h₂.2 g]⟩
   smul_mem' c {ω} hω :=
     ⟨Submodule.smul_mem _ c hω.1, fun g ↦ by rw [map_smul, hω.2 g]⟩
+
 @[simp] theorem mem_groupCochain_iff (K : LieSubalgebra R L) {n : ℕ}
     (ω : L [⋀^Fin n]→ₗ[R] M) :
     ω ∈ groupCochain R L M ρL ρM K n ↔
       ω ∈ cochain R L K M n ∧ ∀ g : G, cochainAction ρL ρM g ω = ω := by rfl
+
 theorem groupCochain_eq_inf (K : LieSubalgebra R L) (n : ℕ) :
     groupCochain R L M ρL ρM K n =
       cochain R L K M n ⊓ (cochainAction (n := n) ρL ρM).invariants := by ext ω; rfl
@@ -615,16 +667,20 @@ def groupD (n : ℕ) :
   ((TauCeti.LieModule.Cohomology.d R L M n).comp
       (groupCochain R L M ρL ρM K n).subtype).codRestrict
     (groupCochain R L M ρL ρM K (n + 1)) fun ω ↦ d_mem_groupCochain ρL ρM K hL hM ω.2
+
 theorem groupD_def (n : ℕ) (ω : groupCochain R L M ρL ρM K n) :
     groupD R L M ρL ρM K hL hM n ω =
       ⟨TauCeti.LieModule.Cohomology.d R L M n ω.1,
         d_mem_groupCochain ρL ρM K hL hM ω.2⟩ := by rfl
+
 @[simp] theorem coe_groupD (n : ℕ) (ω : groupCochain R L M ρL ρM K n) :
     (groupD R L M ρL ρM K hL hM n ω : L [⋀^Fin (n + 1)]→ₗ[R] M) =
       TauCeti.LieModule.Cohomology.d R L M n ω.1 := by rfl
+
 @[simp] theorem groupD_groupD (n : ℕ) (ω : groupCochain R L M ρL ρM K n) :
     groupD R L M ρL ρM K hL hM (n + 1) (groupD R L M ρL ρM K hL hM n ω) = 0 :=
   Subtype.ext (TauCeti.LieModule.Cohomology.d_d n ω.1)
+
 theorem groupD_comp_groupD (n : ℕ) :
     (groupD R L M ρL ρM K hL hM (n + 1)).comp (groupD R L M ρL ρM K hL hM n) = 0 :=
   LinearMap.ext (groupD_groupD R L M ρL ρM K hL hM n)
@@ -634,9 +690,11 @@ theorem groupD_comp_groupD (n : ℕ) :
   CochainComplex.of (fun n ↦ ModuleCat.of R (groupCochain R L M ρL ρM K n))
     (fun n ↦ ModuleCat.ofHom (groupD R L M ρL ρM K hL hM n)) fun n ↦ by
       rw [← ModuleCat.ofHom_comp, groupD_comp_groupD, ModuleCat.ofHom_zero]
+
 @[simp] theorem groupCochainComplex_X (n : ℕ) :
     (groupCochainComplex R L M ρL ρM K hL hM).X n =
       ModuleCat.of R (groupCochain R L M ρL ρM K n) := by rfl
+
 @[simp] theorem groupCochainComplex_d_succ (n : ℕ) :
     (groupCochainComplex R L M ρL ρM K hL hM).d n (n + 1) =
       ModuleCat.ofHom (groupD R L M ρL ρM K hL hM n) := by simp [groupCochainComplex]
@@ -644,6 +702,7 @@ theorem groupD_comp_groupD (n : ℕ) :
 /-- The `n`-th `G`-invariant relative cohomology `H^n(L, (K, G); M)`. -/
 @[expose] noncomputable def groupCohomology (n : ℕ) : ModuleCat R :=
   (groupCochainComplex R L M ρL ρM K hL hM).homology n
+
 theorem groupCohomology_def (n : ℕ) :
     groupCohomology R L M ρL ρM K hL hM n =
       (groupCochainComplex R L M ρL ρM K hL hM).homology n := by rfl
@@ -656,6 +715,7 @@ noncomputable def groupToRelativeComplex :
       (fun ω hω ↦ ((mem_groupCochain_iff R L M ρL ρM K ω).mp hω).1))) fun n ↦ by
     rw [groupCochainComplex_d_succ, cochainComplex_d_succ]
     exact ModuleCat.hom_ext <| LinearMap.ext fun _ ↦ rfl
+
 @[simp] theorem groupToRelativeComplex_f (n : ℕ) :
     (groupToRelativeComplex R L M ρL ρM K hL hM).f n =
       ModuleCat.ofHom (Submodule.inclusion
@@ -665,6 +725,7 @@ noncomputable def groupToRelativeComplex :
 noncomputable def groupToRelativeCohomology (n : ℕ) :
     groupCohomology R L M ρL ρM K hL hM n ⟶ cohomology R L K M n :=
   HomologicalComplex.homologyMap (groupToRelativeComplex R L M ρL ρM K hL hM) n
+
 theorem groupToRelativeCohomology_def (n : ℕ) :
     groupToRelativeCohomology R L M ρL ρM K hL hM n =
       HomologicalComplex.homologyMap (groupToRelativeComplex R L M ρL ρM K hL hM) n := by rfl
@@ -698,8 +759,10 @@ noncomputable def kerGroupDZeroEquiv :
   left_inv ω := Subtype.ext <| Subtype.ext <| AlternatingMap.ext fun v ↦
     congrArg ω.1.1 (Subsingleton.elim ![] v)
   right_inv _ := rfl
+
 @[simp] theorem kerGroupDZeroEquiv_apply (ω : LinearMap.ker (groupD R L M ρL ρM K hL hM 0)) :
     (kerGroupDZeroEquiv R L M ρL ρM K hL hM ω : M) = ω.1.1 ![] := by rfl
+
 @[simp] theorem kerGroupDZeroEquiv_symm_apply
     (m : ↥((LieModule.maxTrivSubmodule R L M : Submodule R M) ⊓ ρM.invariants))
     (v : Fin 0 → L) :
@@ -755,10 +818,12 @@ def mapGroupCochain (f : M →ₗ⁅R,L⁆ N) (hf : ∀ g m, f (ρM g m) = ρN g
   ((absCochainMap f n).comp (groupCochain R L M ρL ρM K n).subtype).codRestrict
     (groupCochain R L N ρL ρN K n) fun ω ↦
       absCochainMap_mem_groupCochain K ρL ρM ρN f hf ω.2
+
 theorem mapGroupCochain_def (f : M →ₗ⁅R,L⁆ N) (hf : ∀ g m, f (ρM g m) = ρN g (f m)) (n : ℕ)
     (ω : groupCochain R L M ρL ρM K n) :
     mapGroupCochain K ρL ρM ρN f hf n ω =
       ⟨absCochainMap f n ω.1, absCochainMap_mem_groupCochain K ρL ρM ρN f hf ω.2⟩ := by rfl
+
 @[simp] theorem coe_mapGroupCochain (f : M →ₗ⁅R,L⁆ N) (hf : ∀ g m, f (ρM g m) = ρN g (f m))
     (n : ℕ) (ω : groupCochain R L M ρL ρM K n) :
     (mapGroupCochain K ρL ρM ρN f hf n ω : L [⋀^Fin n]→ₗ[R] N) =
@@ -786,15 +851,18 @@ noncomputable def mapGroupCochainComplex (f : M →ₗ⁅R,L⁆ N)
       rw [groupCochainComplex_d_succ, groupCochainComplex_d_succ]
       exact ModuleCat.hom_ext <| LinearMap.ext fun ω ↦
         (mapGroupCochain_groupD K ρL ρM ρN hL hM hN f hf n ω).symm
+
 @[simp] theorem mapGroupCochainComplex_f (f : M →ₗ⁅R,L⁆ N)
     (hf : ∀ g m, f (ρM g m) = ρN g (f m)) (n : ℕ) :
     (mapGroupCochainComplex K ρL ρM ρN hL hM hN f hf).f n =
       ModuleCat.ofHom (mapGroupCochain K ρL ρM ρN f hf n) := by rfl
+
 @[simp] theorem mapGroupCochainComplex_id :
     mapGroupCochainComplex K ρL ρM ρM hL hM hM (LieModuleHom.id : M →ₗ⁅R,L⁆ M)
       (by intro _ _; rfl) = 𝟙 (groupCochainComplex R L M ρL ρM K hL hM) :=
   HomologicalComplex.hom_ext _ _ fun _ ↦ ModuleCat.hom_ext <| LinearMap.ext fun _ ↦
     Subtype.ext <| AlternatingMap.ext fun _ ↦ rfl
+
 theorem mapGroupCochainComplex_comp
     (g : N →ₗ⁅R,L⁆ P) (hg : ∀ γ y, g (ρN γ y) = ρP γ (g y))
     (f : M →ₗ⁅R,L⁆ N) (hf : ∀ γ m, f (ρM γ m) = ρN γ (f m)) :
@@ -812,17 +880,20 @@ noncomputable def mapGroupCohomology (f : M →ₗ⁅R,L⁆ N)
       groupCohomology R L N ρL ρN K hL hN n :=
   HomologicalComplex.homologyMap
     (mapGroupCochainComplex K ρL ρM ρN hL hM hN f hf) n
+
 theorem mapGroupCohomology_def (f : M →ₗ⁅R,L⁆ N) (hf : ∀ g m, f (ρM g m) = ρN g (f m))
     (n : ℕ) :
     mapGroupCohomology K ρL ρM ρN hL hM hN f hf n =
       HomologicalComplex.homologyMap
         (mapGroupCochainComplex K ρL ρM ρN hL hM hN f hf) n := by rfl
+
 @[simp] theorem mapGroupCohomology_id (n : ℕ) :
     mapGroupCohomology K ρL ρM ρM hL hM hM (LieModuleHom.id : M →ₗ⁅R,L⁆ M)
       (by intro _ _; rfl) n = 𝟙 (groupCohomology R L M ρL ρM K hL hM n) := by
   change HomologicalComplex.homologyMap
     (mapGroupCochainComplex K ρL ρM ρM hL hM hM LieModuleHom.id (by intro _ _; rfl)) n = _
   rw [mapGroupCochainComplex_id, HomologicalComplex.homologyMap_id]; rfl
+
 theorem mapGroupCohomology_comp
     (g : N →ₗ⁅R,L⁆ P) (hg : ∀ γ y, g (ρN γ y) = ρP γ (g y))
     (f : M →ₗ⁅R,L⁆ N) (hf : ∀ γ m, f (ρM γ m) = ρN γ (f m)) (n : ℕ) :
@@ -853,10 +924,12 @@ noncomputable def groupIsoOfEquiv (e : M ≃ₗ⁅R,L⁆ N) (he : ∀ g m, e (ρ
       have hcomp : e.toLieModuleHom.comp e.symm.toLieModuleHom = LieModuleHom.id := by
         ext y; exact e.apply_symm_apply y
       refine Eq.trans ?_ (mapGroupCohomology_id K ρL ρN hL hN n); congr 1 }
+
 @[simp] theorem groupIsoOfEquiv_hom (e : M ≃ₗ⁅R,L⁆ N)
     (he : ∀ g m, e (ρM g m) = ρN g (e m)) (n : ℕ) :
     (groupIsoOfEquiv K ρL ρM ρN hL hM hN e he n).hom =
       mapGroupCohomology K ρL ρM ρN hL hM hN e.toLieModuleHom he n := by rfl
+
 @[simp] theorem groupIsoOfEquiv_inv (e : M ≃ₗ⁅R,L⁆ N)
     (he : ∀ g m, e (ρM g m) = ρN g (e m)) (n : ℕ) :
     (groupIsoOfEquiv K ρL ρM ρN hL hM hN e he n).inv =
@@ -872,10 +945,12 @@ noncomputable def groupLinearEquivOfEquiv (e : M ≃ₗ⁅R,L⁆ N)
     groupCohomology R L M ρL ρM K hL hM n ≃ₗ[R]
       groupCohomology R L N ρL ρN K hL hN n :=
   (groupIsoOfEquiv K ρL ρM ρN hL hM hN e he n).toLinearEquiv
+
 theorem groupLinearEquivOfEquiv_def (e : M ≃ₗ⁅R,L⁆ N)
     (he : ∀ g m, e (ρM g m) = ρN g (e m)) (n : ℕ) :
     groupLinearEquivOfEquiv K ρL ρM ρN hL hM hN e he n =
       (groupIsoOfEquiv K ρL ρM ρN hL hM hN e he n).toLinearEquiv := by rfl
+
 @[simp] theorem groupLinearEquivOfEquiv_apply (e : M ≃ₗ⁅R,L⁆ N)
     (he : ∀ g m, e (ρM g m) = ρN g (e m)) (n : ℕ)
     (c : groupCohomology R L M ρL ρM K hL hM n) :
@@ -899,6 +974,7 @@ def fstSubalgebra : LieSubalgebra R (R × R) where
   zero_mem' := rfl
   smul_mem' c {a} ha := by change c * a.2 = 0; rw [ha, mul_zero]
   lie_mem' {a b} _ _ := by change a.2 * b.2 - b.2 * a.2 = 0; ring
+
 @[simp] theorem mem_fstSubalgebra_iff (p : R × R) : p ∈ fstSubalgebra R ↔ p.2 = 0 := by rfl
 
 /-- The `1`-cochain `(x, y) ↦ y` on `R × R` valued in the trivial module `R`. -/
@@ -906,6 +982,7 @@ def sndOneCochain : (R × R) [⋀^Fin 1]→ₗ[R] TrivialLieModule R (R × R) R 
   (TauCeti.LieModule.Cohomology.oneCochainEquiv R (R × R)
     (TrivialLieModule R (R × R) R)).symm
     ((TrivialLieModule.equiv R (R × R) R).symm.toLinearMap.comp (LinearMap.snd R R R))
+
 @[simp] theorem sndOneCochain_apply (v : Fin 1 → R × R) :
     sndOneCochain R v = (TrivialLieModule.equiv R (R × R) R).symm (v 0).2 := by
   simp [sndOneCochain]

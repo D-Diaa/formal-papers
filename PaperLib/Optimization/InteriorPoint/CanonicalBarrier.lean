@@ -157,17 +157,21 @@ lemma isCanonicalBarrier_iff {K : ProperCone ℝ E} {ν : ℝ} {f : E → ℝ} :
 /-- Strict positivity `0 < ν` of the barrier parameter. -/
 theorem IsCanonicalBarrier.nu_pos {K : ProperCone ℝ E} {ν : ℝ} {f : E → ℝ}
     (hf : K.IsCanonicalBarrier ν f) : 0 < ν := hf.1
+
 /-- Solidity (`(interior K).Nonempty`) of a cone admitting a canonical barrier. -/
 theorem IsCanonicalBarrier.isSolid {K : ProperCone ℝ E} {ν : ℝ} {f : E → ℝ}
     (hf : K.IsCanonicalBarrier ν f) : K.IsSolid := hf.2.1
+
 /-- Closed self-concordance of a canonical barrier on `interior (K : Set E)`. -/
 theorem IsCanonicalBarrier.isClosedSelfConcordantOn {K : ProperCone ℝ E} {ν : ℝ} {f : E → ℝ}
     (hf : K.IsCanonicalBarrier ν f) : IsClosedSelfConcordantOn f (interior (K : Set E)) :=
   hf.2.2.1
+
 /-- Standard self-concordance of a canonical barrier on `interior (K : Set E)`. -/
 theorem IsCanonicalBarrier.isSelfConcordantOn {K : ProperCone ℝ E} {ν : ℝ} {f : E → ℝ}
     (hf : K.IsCanonicalBarrier ν f) : IsSelfConcordantOn f (interior (K : Set E)) :=
   hf.isClosedSelfConcordantOn.isSelfConcordantOn
+
 /-- Logarithmic homogeneity `f (t • x) = f x - ν * Real.log t` on `interior (K : Set E)`. -/
 protected theorem IsCanonicalBarrier.map_smul {K : ProperCone ℝ E} {ν : ℝ} {f : E → ℝ}
     (hf : K.IsCanonicalBarrier ν f) {x : E} (hx : x ∈ interior (K : Set E)) {t : ℝ}
@@ -635,6 +639,7 @@ cone `ProperCone.psdCone n` on `Matrix.SymmFrobenius n`. -/
 /-- Definitional formula for `ProperCone.psdLogBarrier`. -/
 lemma psdLogBarrier_def (X : Matrix.SymmFrobenius n) :
     psdLogBarrier X = -Real.log X.toMatrix.det := rfl
+
 @[simp, grind =] lemma psdLogBarrier_apply (X : Matrix.SymmFrobenius n) :
     psdLogBarrier X = -Real.log X.toMatrix.det := rfl
 

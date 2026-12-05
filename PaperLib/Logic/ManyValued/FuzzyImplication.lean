@@ -282,8 +282,10 @@ variable {N : I → I} {J : I → I → I}
 
 /-- Left neutrality property for $I : [0, 1]^2 \to [0, 1]$: $I(1, y) = y$ for all $y \in [0, 1]$. -/
 def HasLeftNeutrality (J : I → I → I) : Prop := ∀ y, J 1 y = y
+
 /-- Definitional unfolding of `HasLeftNeutrality`. -/
 @[simp, grind =] lemma hasLeftNeutrality_iff : HasLeftNeutrality J ↔ ∀ y, J 1 y = y := Iff.rfl
+
 /-- Equivalence between `HasLeftNeutrality` and `IsLeftNeutral` at $1$. -/
 lemma hasLeftNeutrality_iff_isLeftNeutral : HasLeftNeutrality J ↔ IsLeftNeutral J 1 := Iff.rfl
 
@@ -301,29 +303,34 @@ theorem IsFuzzyImplication.lt_one_of_strictMono_one (hJ : IsFuzzyImplication J)
 
 /-- Identity principle for $I : [0, 1]^2 \to [0, 1]$: $I(x, x) = 1$ for all $x \in [0, 1]$. -/
 def HasIdentityPrinciple (J : I → I → I) : Prop := ∀ x, J x x = 1
+
 /-- Definitional unfolding of `HasIdentityPrinciple`. -/
 @[simp, grind =] lemma hasIdentityPrinciple_iff : HasIdentityPrinciple J ↔ ∀ x, J x x = 1 := Iff.rfl
 
 /-- Exchange principle for $I : [0, 1]^2 \to [0, 1]$: $I(x, I(y, z)) = I(y, I(x, z))$. -/
 def HasExchangePrinciple (J : I → I → I) : Prop := ∀ x y z, J x (J y z) = J y (J x z)
+
 /-- Definitional unfolding of `HasExchangePrinciple`. -/
 @[simp, grind =] lemma hasExchangePrinciple_iff :
     HasExchangePrinciple J ↔ ∀ x y z, J x (J y z) = J y (J x z) := Iff.rfl
 
 /-- Contraposition with respect to $N$: $I(x, y) = I(N(y), N(x))$ for all $x, y \in [0, 1]$. -/
 def HasContraposition (N : I → I) (J : I → I → I) : Prop := ∀ x y, J x y = J (N y) (N x)
+
 /-- Definitional unfolding of `HasContraposition`. -/
 @[simp, grind =] lemma hasContraposition_iff :
     HasContraposition N J ↔ ∀ x y, J x y = J (N y) (N x) := Iff.rfl
 
 /-- Left contraposition with respect to $N$: $I(N(x), y) = I(N(y), x)$ for all $x, y \in [0, 1]$. -/
 def HasLeftContraposition (N : I → I) (J : I → I → I) : Prop := ∀ x y, J (N x) y = J (N y) x
+
 /-- Definitional unfolding of `HasLeftContraposition`. -/
 @[simp, grind =] lemma hasLeftContraposition_iff :
     HasLeftContraposition N J ↔ ∀ x y, J (N x) y = J (N y) x := Iff.rfl
 
 /-- Right contraposition with respect to $N$: $I(x, N(y)) = I(y, N(x))$ for $x, y \in [0, 1]$. -/
 def HasRightContraposition (N : I → I) (J : I → I → I) : Prop := ∀ x y, J x (N y) = J y (N x)
+
 /-- Definitional unfolding of `HasRightContraposition`. -/
 @[simp, grind =] lemma hasRightContraposition_iff :
     HasRightContraposition N J ↔ ∀ x y, J x (N y) = J y (N x) := Iff.rfl
@@ -350,6 +357,7 @@ theorem hasContraposition_tfae (hN : Function.Involutive N) :
 
 /-- Ordering property for $I : [0, 1]^2 \to [0, 1]$: $I(x, y) = 1 \iff x \le y$. -/
 def HasOrderingProperty (J : I → I → I) : Prop := ∀ x y, J x y = 1 ↔ x ≤ y
+
 /-- Definitional unfolding of `HasOrderingProperty`. -/
 @[simp, grind =] lemma hasOrderingProperty_iff : HasOrderingProperty J ↔ ∀ x y, J x y = 1 ↔ x ≤ y :=
   Iff.rfl

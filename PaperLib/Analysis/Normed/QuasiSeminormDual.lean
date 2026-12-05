@@ -127,11 +127,16 @@ section Module
 variable [NormedRing 𝕜] {X : Type*} [AddCommGroup X] [Module 𝕜 X] {u : ℝ} {ρ : X → ℝ}
 
 theorem IsUSeminorm.pos (h : IsUSeminorm 𝕜 u ρ) : 0 < u := h.1
+
 theorem IsUSeminorm.le_one (h : IsUSeminorm 𝕜 u ρ) : u ≤ 1 := h.2.1
+
 theorem IsUSeminorm.nonneg (h : IsUSeminorm 𝕜 u ρ) (x : X) : 0 ≤ ρ x := h.2.2.1 x
+
 theorem IsUSeminorm.map_zero (h : IsUSeminorm 𝕜 u ρ) : ρ 0 = 0 := h.2.2.2.1
+
 theorem IsUSeminorm.map_smul (h : IsUSeminorm 𝕜 u ρ) (c : 𝕜) (x : X) : ρ (c • x) = ‖c‖ * ρ x :=
   h.2.2.2.2.1 c x
+
 theorem IsUSeminorm.rpow_add_le (h : IsUSeminorm 𝕜 u ρ) (x z : X) :
     ρ (x + z) ^ u ≤ ρ x ^ u + ρ z ^ u :=
   h.2.2.2.2.2 x z

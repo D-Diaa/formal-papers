@@ -91,8 +91,10 @@ theorem lexMul_def (o₁ o₂ : Ordering) : lexMul o₁ o₂ = o₁.then o₂ :=
 
 /-- Left identity law for `lexMul`. -/
 @[simp] theorem lexMul_eq_left (o : Ordering) : lexMul .eq o = o := rfl
+
 /-- Left-zero absorption of `.lt` under `lexMul`. -/
 @[simp] theorem lexMul_lt_left (o : Ordering) : lexMul .lt o = .lt := rfl
+
 /-- Left-zero absorption of `.gt` under `lexMul`. -/
 @[simp] theorem lexMul_gt_left (o : Ordering) : lexMul .gt o = .gt := rfl
 
@@ -177,9 +179,11 @@ theorem lexCompareMonoid_assoc_id :
 
 /-- `lexFold` of the empty list is `.eq`. -/
 @[simp] theorem lexFold_nil : lexFold [] = .eq := rfl
+
 /-- Recursive step of `lexFold` on a nonempty list. -/
 @[simp] theorem lexFold_cons (o : Ordering) (os : List Ordering) :
     lexFold (o :: os) = lexMul o (lexFold os) := rfl
+
 /-- `lexFold` of a singleton list returns its sole element. -/
 theorem lexFold_singleton (o : Ordering) : lexFold [o] = o := by simp [lexFold]
 
@@ -437,12 +441,15 @@ theorem prodCompare_apply {α : Type u} {β : Type v}
 /-- Comparing two empty lists under `listLexCompare` yields `.eq`. -/
 @[simp] theorem listLexCompare_nil_nil {α : Type u} (c : α → α → Ordering) :
     listLexCompare c [] [] = .eq := rfl
+
 /-- Comparing `[]` to a nonempty list under `listLexCompare` yields `.lt`. -/
 @[simp] theorem listLexCompare_nil_cons {α : Type u} (c : α → α → Ordering) (b : α)
     (t : List α) : listLexCompare c [] (b :: t) = .lt := rfl
+
 /-- Comparing a nonempty list to `[]` under `listLexCompare` yields `.gt`. -/
 @[simp] theorem listLexCompare_cons_nil {α : Type u} (c : α → α → Ordering) (a : α)
     (s : List α) : listLexCompare c (a :: s) [] = .gt := rfl
+
 /-- Recursive step of `listLexCompare` on two nonempty lists. -/
 @[simp] theorem listLexCompare_cons_cons {α : Type u} (c : α → α → Ordering) (a b : α)
     (s t : List α) :

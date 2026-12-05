@@ -149,8 +149,11 @@ section NonUnitalNonAssocSemiring
 variable {m n p A : Type*} [Fintype p] [NonUnitalNonAssocSemiring A]
 
 @[simp] theorem zero_rcMul (b : Matrix p n A) : (0 : Matrix m p A).rcMul b = 0 := by ext i j; simp
+
 @[simp] theorem rcMul_zero (a : Matrix m p A) : a.rcMul (0 : Matrix p n A) = 0 := by ext i j; simp
+
 @[simp] theorem zero_crMul (b : Matrix n p A) : (0 : Matrix p m A).crMul b = 0 := by ext j i; simp
+
 @[simp] theorem crMul_zero (a : Matrix p m A) : a.crMul (0 : Matrix n p A) = 0 := by ext j i; simp
 
 /-- Right distributivity of `Matrix.rcMul` over matrix addition. -/
@@ -180,6 +183,7 @@ section NonAssocSemiring
 variable {m n p A : Type*} [Fintype p] [DecidableEq p] [NonAssocSemiring A]
 
 @[simp] theorem one_rcMul (b : Matrix p n A) : (1 : Matrix p p A).rcMul b = b := Matrix.one_mul b
+
 @[simp] theorem rcMul_one (a : Matrix m p A) : a.rcMul (1 : Matrix p p A) = a := Matrix.mul_one a
 
 @[simp]

@@ -55,6 +55,7 @@ theorem fwdDiff_iter_eq_sum_shift_real (k : ℕ) (f : ℝ → ℝ) (h x : ℝ) :
       (-1 : ℝ) ^ (k - j) * (k.choose j : ℝ) * f (x + (j : ℝ) * h) := by
   rw [fwdDiff_iter_eq_sum_shift]
   exact Finset.sum_congr rfl fun j _ ↦ by simp [zsmul_eq_mul, nsmul_eq_mul, mul_assoc]
+
 /-- Uniform `2 ^ k * B` bound on `(fwdDiff h)^[k] f x` when `[x, x + k h] ⊆ [0, 1]`. -/
 theorem abs_fwdDiff_iter_le {k : ℕ} {f : ℝ → ℝ} {h x B : ℝ}
     (hh : 0 ≤ h) (hx0 : 0 ≤ x) (hxk : x + (k : ℝ) * h ≤ 1)
@@ -75,6 +76,7 @@ theorem abs_fwdDiff_iter_le {k : ℕ} {f : ℝ → ℝ} {h x B : ℝ}
 private lemma continuous_comp_projIcc_zero_one {g : ℝ → ℝ} (hg : ContinuousOn g unitInterval) :
     Continuous (fun y : ℝ ↦ g (Set.projIcc 0 1 zero_le_one y)) :=
   hg.domRestrict.comp continuous_projIcc
+
 private lemma integrable_continuousMap_projIcc {α : Type*} [MeasurableSpace α]
     (μ : Measure α) [IsFiniteMeasure μ] (f : C(unitInterval, ℝ))
     (φ : α → ℝ) (hφ : Measurable φ) :
@@ -82,11 +84,13 @@ private lemma integrable_continuousMap_projIcc {α : Type*} [MeasurableSpace α]
   Integrable.of_bound
     ((f.continuous.comp continuous_projIcc).measurable.comp hφ).aestronglyMeasurable ‖f‖
     (Eventually.of_forall fun _ ↦ f.norm_coe_le_norm _)
+
 private lemma integrable_comp_projIcc_zero_one {α : Type*} [MeasurableSpace α]
     (μ : Measure α) [IsFiniteMeasure μ] {g : ℝ → ℝ} (hg : ContinuousOn g unitInterval)
     (φ : α → ℝ) (hφ : Measurable φ) :
     Integrable (fun a ↦ g (Set.projIcc 0 1 zero_le_one (φ a))) μ :=
   integrable_continuousMap_projIcc μ ⟨_, hg.domRestrict⟩ φ hφ
+
 private lemma fwdDiff_zero_iter_succ (k : ℕ) (f : ℝ → ℝ) (x : ℝ) :
     (fwdDiff (0 : ℝ))^[k + 1] f x = 0 := by
   have h0 : fwdDiff (0 : ℝ) f = 0 := by ext y; simp [fwdDiff]
@@ -189,6 +193,7 @@ theorem fwdDiff_iter_eq_integral_irwinHall {k : ℕ} {f : ℝ → ℝ}
         (integrable_comp_projIcc_zero_one
           ((TauCeti.Probability.irwinHallMeasure k).prod (TauCeti.Probability.uniformMeasure 0 1))
           hdg_cont (fun p : ℝ × ℝ ↦ x + h * (p.1 + p.2)) (by fun_prop))).symm
+
 /-- Mean-value / B-spline bound `|(fwdDiff h)^[k] f x| ≤ h ^ k * M` from a `C^k` bound `M`. -/
 theorem abs_fwdDiff_iter_le_pow_mul {k : ℕ} {f : ℝ → ℝ}
     (hf : ContDiffOn ℝ k f unitInterval) {h x M : ℝ} (hh : 0 ≤ h) (hx0 : 0 ≤ x)
@@ -216,16 +221,20 @@ theorem abs_fwdDiff_iter_le_pow_mul {k : ℕ} {f : ℝ → ℝ}
 
 private noncomputable def bernsteinSumPoly (r : ℕ) (c : ℕ → ℝ) : ℝ[X] :=
   ∑ j ∈ Finset.range (r + 1), Polynomial.C (c j) * bernsteinPolynomial ℝ r j
+
 private noncomputable def bernsteinSum (r : ℕ) (c : ℕ → ℝ) (x : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (r + 1), c j * (r.choose j : ℝ) * x ^ j * (1 - x) ^ (r - j)
+
 private lemma bernsteinSum_eq_eval (r : ℕ) (c : ℕ → ℝ) (x : ℝ) :
     bernsteinSum r c x = (bernsteinSumPoly r c).eval x := by
   simp only [bernsteinSum, bernsteinSumPoly, Polynomial.eval_finsetSum, Polynomial.eval_mul,
     Polynomial.eval_C, bernsteinPolynomial, Polynomial.eval_natCast, Polynomial.eval_pow,
     Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_one]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma derivative_bernsteinSumPoly_zero (c : ℕ → ℝ) :
     (bernsteinSumPoly 0 c).derivative = 0 := by simp [bernsteinSumPoly, bernsteinPolynomial]
+
 private lemma derivative_bernsteinSumPoly_succ (r : ℕ) (c : ℕ → ℝ) :
     (bernsteinSumPoly (r + 1) c).derivative =
       ((r + 1 : ℕ) : ℝ[X]) * bernsteinSumPoly r (fun j ↦ c (j + 1) - c j) := by
@@ -257,11 +266,13 @@ private lemma derivative_bernsteinSumPoly_succ (r : ℕ) (c : ℕ → ℝ) :
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by rw [← sub_mul, Polynomial.C_sub]
   rw [h1, bernsteinSumPoly, h3]; linear_combination h2
+
 private lemma deriv_bernsteinSum_zero (c : ℕ → ℝ) : deriv (bernsteinSum 0 c) = 0 := by
   ext x; have h := (bernsteinSumPoly 0 c).hasDerivAt x
   rw [← funext (bernsteinSum_eq_eval 0 c), derivative_bernsteinSumPoly_zero,
     Polynomial.eval_zero] at h
   exact h.deriv
+
 private lemma deriv_bernsteinSum_succ (r : ℕ) (c : ℕ → ℝ) :
     deriv (bernsteinSum (r + 1) c) =
       fun x ↦ ((r + 1 : ℕ) : ℝ) * bernsteinSum r (fun j ↦ c (j + 1) - c j) x := by
@@ -269,7 +280,9 @@ private lemma deriv_bernsteinSum_succ (r : ℕ) (c : ℕ → ℝ) :
   rw [← funext (bernsteinSum_eq_eval (r + 1) c), derivative_bernsteinSumPoly_succ,
     Polynomial.eval_mul, Polynomial.eval_natCast, ← bernsteinSum_eq_eval] at h
   exact h.deriv
+
 private def seqDiff (c : ℕ → ℝ) : ℕ → ℝ := fun j ↦ c (j + 1) - c j
+
 private lemma iteratedDeriv_bernsteinSum (m k : ℕ) (c : ℕ → ℝ) (x : ℝ) :
     iteratedDeriv k (bernsteinSum m c) x =
       (m.descFactorial k : ℝ) * bernsteinSum (m - k) (seqDiff^[k] c) x := by
@@ -297,6 +310,7 @@ private lemma iteratedDeriv_bernsteinSum (m k : ℕ) (c : ℕ → ℝ) (x : ℝ)
         rw [funext (bernsteinSum_eq_eval 0 (seqDiff^[k] c))]
         exact (bernsteinSumPoly 0 (seqDiff^[k] c)).differentiableAt
       rw [hsub0, deriv_const_mul _ hdiff0, deriv_bernsteinSum_zero, hdesc0]; simp
+
 private lemma seqDiff_iter_sample (k : ℕ) (h : ℝ) (g : ℝ → ℝ) (j : ℕ) :
     (seqDiff^[k] (fun i : ℕ ↦ g ((i : ℝ) * h))) j = (fwdDiff h)^[k] g ((j : ℝ) * h) := by
   induction k generalizing g j with
@@ -306,23 +320,29 @@ private lemma seqDiff_iter_sample (k : ℕ) (h : ℝ) (g : ℝ → ℝ) (j : ℕ
         fun i : ℕ ↦ fwdDiff h g ((i : ℝ) * h) := by
       ext i; simp only [seqDiff, fwdDiff, Nat.cast_add, Nat.cast_one, add_one_mul]
     rw [Function.iterate_succ_apply, hstep, ih, Function.iterate_succ_apply]
+
 /-- Real-extended degree-`m` Bernstein polynomial `B_m g(x)` evaluated on all of `ℝ`. -/
 noncomputable def bernsteinPoly (m : ℕ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (m + 1), g ((j : ℝ) / m) * (m.choose j : ℝ) * x ^ j * (1 - x) ^ (m - j)
+
 /-- Explicit unfolding of `unitInterval.bernsteinPoly`. -/
 lemma bernsteinPoly_def (m : ℕ) (g : ℝ → ℝ) (x : ℝ) :
     bernsteinPoly m g x = ∑ j ∈ Finset.range (m + 1),
       g ((j : ℝ) / m) * (m.choose j : ℝ) * x ^ j * (1 - x) ^ (m - j) := by rfl
+
 private lemma bernsteinPoly_eq_bernsteinSum (m : ℕ) (g : ℝ → ℝ) :
     bernsteinPoly m g = bernsteinSum m (fun j ↦ g ((j : ℝ) * (1 / (m : ℝ)))) := by
   ext x; rw [bernsteinPoly_def, bernsteinSum]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [show (j : ℝ) * (1 / (m : ℝ)) = (j : ℝ) / m by ring]
+
 /-- Degree-zero Bernstein polynomial evaluates `g` at `0`. -/
 @[simp, grind =] theorem bernsteinPoly_zero_deg (g : ℝ → ℝ) (x : ℝ) :
     bernsteinPoly 0 g x = g 0 := by simp [bernsteinPoly_def]
+
 /-- The Bernstein polynomial of the zero function vanishes identically. -/
 @[simp, grind =] theorem bernsteinPoly_zero_fun (m : ℕ) (x : ℝ) :
     bernsteinPoly m 0 x = 0 := by simp [bernsteinPoly_def]
+
 /-- Partition-of-unity reproduction of constant functions on all of `ℝ`. -/
 @[simp] theorem bernsteinPoly_const (m : ℕ) (c : ℝ) (x : ℝ) :
     bernsteinPoly m (fun _ ↦ c) x = c := by
@@ -334,24 +354,29 @@ private lemma bernsteinPoly_eq_bernsteinSum (m : ℕ) (g : ℝ → ℝ) :
     show (∑ j ∈ Finset.range (m + 1), c * (m.choose j : ℝ) * x ^ j * (1 - x) ^ (m - j)) =
       c * ∑ j ∈ Finset.range (m + 1), (m.choose j : ℝ) * x ^ j * (1 - x) ^ (m - j) by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring, hsum, mul_one]
+
 /-- Additivity of `bernsteinPoly m` in the target function `g`. -/
 @[simp, grind =] theorem bernsteinPoly_add (m : ℕ) (g₁ g₂ : ℝ → ℝ) (x : ℝ) :
     bernsteinPoly m (g₁ + g₂) x = bernsteinPoly m g₁ x + bernsteinPoly m g₂ x := by
   rw [bernsteinPoly_def, bernsteinPoly_def, bernsteinPoly_def, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp only [Pi.add_apply]; ring
+
 /-- Scalar homogeneity of `bernsteinPoly m` in the target function `g`. -/
 @[simp, grind =] theorem bernsteinPoly_smul (m : ℕ) (c : ℝ) (g : ℝ → ℝ) (x : ℝ) :
     bernsteinPoly m (c • g) x = c * bernsteinPoly m g x := by
   rw [bernsteinPoly_def, bernsteinPoly_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp only [Pi.smul_apply, smul_eq_mul]; ring
+
 /-- Negation covariance of `bernsteinPoly m`. -/
 @[simp, grind =] theorem bernsteinPoly_neg (m : ℕ) (g : ℝ → ℝ) (x : ℝ) :
     bernsteinPoly m (-g) x = -bernsteinPoly m g x := by
   simpa [neg_one_smul] using bernsteinPoly_smul m (-1) g x
+
 /-- Subtraction linearity of `bernsteinPoly m`. -/
 @[simp, grind =] theorem bernsteinPoly_sub (m : ℕ) (g₁ g₂ : ℝ → ℝ) (x : ℝ) :
     bernsteinPoly m (g₁ - g₂) x = bernsteinPoly m g₁ x - bernsteinPoly m g₂ x := by
   rw [sub_eq_add_neg, bernsteinPoly_add, bernsteinPoly_neg, sub_eq_add_neg]
+
 /-- `bernsteinPoly m g` depends only on the restriction of `g` to `unitInterval`. -/
 theorem bernsteinPoly_congr_unitInterval (m : ℕ) {g₁ g₂ : ℝ → ℝ}
     (h : ∀ t ∈ unitInterval, g₁ t = g₂ t) : bernsteinPoly m g₁ = bernsteinPoly m g₂ := by
@@ -363,6 +388,7 @@ theorem bernsteinPoly_congr_unitInterval (m : ℕ) {g₁ g₂ : ℝ → ℝ}
       exact ⟨div_nonneg (Nat.cast_nonneg j) hm'.le,
         (div_le_one hm').mpr (by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))⟩
   rw [h _ hmem]
+
 /-- Agreement on `unitInterval` between `bernsteinPoly m g` and `bernsteinPosLinearMap m f`. -/
 theorem bernsteinPoly_eq_bernsteinPosLinearMap (m : ℕ) (f : C(unitInterval, ℝ))
     {g : ℝ → ℝ} (hg : ∀ t : unitInterval, g t = f t) (x : unitInterval) :
@@ -372,14 +398,17 @@ theorem bernsteinPoly_eq_bernsteinPosLinearMap (m : ℕ) (f : C(unitInterval, �
   rw [bernsteinPoly_def, bernsteinPosLinearMap_apply, ← Fin.sum_univ_eq_sum_range term]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   dsimp [term]; rw [bernstein_apply, ← hg (bernstein.z j)]; simp only [bernstein.z]; ring
+
 /-- `Set.projIcc` extension compatibility between `bernsteinPoly` and `bernsteinPosLinearMap`. -/
 @[simp] theorem bernsteinPoly_projIcc (m : ℕ) (f : C(unitInterval, ℝ)) (x : unitInterval) :
     bernsteinPoly m (fun t ↦ f (Set.projIcc 0 1 zero_le_one t)) x =
       bernsteinPosLinearMap m f x :=
   bernsteinPoly_eq_bernsteinPosLinearMap m f (fun t ↦ by simp) x
+
 /-- Every real-extended Bernstein polynomial `bernsteinPoly m g` is smooth (analytic) on `ℝ`. -/
 @[fun_prop] theorem contDiff_bernsteinPoly {n : ℕ∞ω} (m : ℕ) (g : ℝ → ℝ) :
     ContDiff ℝ n (bernsteinPoly m g) := by rw [funext (bernsteinPoly_def m g)]; fun_prop
+
 /-- Exact `k`-th iterated derivative of `bernsteinPoly m g` on `ℝ` via forward differences. -/
 theorem iteratedDeriv_bernsteinPoly (m k : ℕ) (g : ℝ → ℝ) (x : ℝ) :
     iteratedDeriv k (bernsteinPoly m g) x = (m.descFactorial k : ℝ) *
@@ -388,43 +417,52 @@ theorem iteratedDeriv_bernsteinPoly (m k : ℕ) (g : ℝ → ℝ) (x : ℝ) :
   rw [bernsteinPoly_eq_bernsteinSum, iteratedDeriv_bernsteinSum, bernsteinSum]; congr 1
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [seqDiff_iter_sample, show (j : ℝ) * (1 / (m : ℝ)) = (j : ℝ) / m by ring]
+
 /-- First derivative of `bernsteinPoly m g` on `ℝ` via first forward differences. -/
 theorem deriv_bernsteinPoly (m : ℕ) (g : ℝ → ℝ) (x : ℝ) :
     deriv (bernsteinPoly m g) x = (m : ℝ) * ∑ j ∈ Finset.range (m - 1 + 1),
       fwdDiff (1 / (m : ℝ)) g ((j : ℝ) / m) *
         ((m - 1).choose j : ℝ) * x ^ j * (1 - x) ^ (m - 1 - j) := by
   simpa [iteratedDeriv_one] using iteratedDeriv_bernsteinPoly m 1 g x
+
 /-- The `k`-th derivative of `bernsteinPoly m g` restricted to `unitInterval`. -/
 noncomputable def bernsteinDerivMap (m k : ℕ) (g : ℝ → ℝ) : C(unitInterval, ℝ) :=
   ⟨fun x : unitInterval ↦ iteratedDeriv k (bernsteinPoly m g) x,
     ((contDiff_bernsteinPoly m g).continuous_iteratedDeriv k le_top).comp continuous_subtype_val⟩
+
 /-- Explicit unfolding of `unitInterval.bernsteinDerivMap`. -/
 lemma bernsteinDerivMap_def (m k : ℕ) (g : ℝ → ℝ) :
     bernsteinDerivMap m k g = ⟨fun x : unitInterval ↦ iteratedDeriv k (bernsteinPoly m g) x,
       ((contDiff_bernsteinPoly m g).continuous_iteratedDeriv k le_top).comp
         continuous_subtype_val⟩ := by rfl
+
 /-- Pointwise evaluation of `bernsteinDerivMap m k g` on `unitInterval`. -/
 @[simp, grind =] theorem bernsteinDerivMap_apply (m k : ℕ) (g : ℝ → ℝ) (x : unitInterval) :
     bernsteinDerivMap m k g x = iteratedDeriv k (bernsteinPoly m g) x := by rfl
+
 /-- Agreement between `iteratedDerivWithin` on `unitInterval` and `bernsteinDerivMap`. -/
 theorem iteratedDerivWithin_bernsteinPoly (m k : ℕ) (g : ℝ → ℝ) (x : unitInterval) :
     iteratedDerivWithin k (bernsteinPoly m g) unitInterval x = bernsteinDerivMap m k g x :=
   iteratedDerivWithin_eq_iteratedDeriv uniqueDiffOn_Icc_zero_one
     (contDiff_bernsteinPoly m g).contDiffAt x.2
+
 /-- For differentiation order `k > m`, `bernsteinDerivMap m k g` vanishes identically. -/
 @[simp, grind =] theorem bernsteinDerivMap_of_lt {m k : ℕ} (hmk : m < k) (g : ℝ → ℝ) :
     bernsteinDerivMap m k g = 0 := by
   ext x; simp [iteratedDeriv_bernsteinPoly, Nat.descFactorial_eq_zero_iff_lt.mpr hmk]
+
 /-- `bernsteinDerivMap m k` maps the zero function to `0`. -/
 @[simp, grind =] theorem bernsteinDerivMap_zero (m k : ℕ) : bernsteinDerivMap m k 0 = 0 := by
   ext x
   simp [bernsteinDerivMap_apply, iteratedDeriv_bernsteinPoly, fwdDiff_iter_eq_sum_shift_real]
+
 /-- Additivity of `bernsteinDerivMap m k` in `g`. -/
 @[simp, grind =] theorem bernsteinDerivMap_add (m k : ℕ) (g₁ g₂ : ℝ → ℝ) :
     bernsteinDerivMap m k (g₁ + g₂) = bernsteinDerivMap m k g₁ + bernsteinDerivMap m k g₂ := by
   ext x
   simp only [ContinuousMap.add_apply, bernsteinDerivMap_apply, iteratedDeriv_bernsteinPoly,
     fwdDiff_iter_add, Pi.add_apply, add_mul, Finset.sum_add_distrib, mul_add]
+
 /-- Scalar homogeneity of `bernsteinDerivMap m k` in `g`. -/
 @[simp, grind =] theorem bernsteinDerivMap_smul (m k : ℕ) (c : ℝ) (g : ℝ → ℝ) :
     bernsteinDerivMap m k (c • g) = c • bernsteinDerivMap m k g := by
@@ -433,19 +471,23 @@ theorem iteratedDerivWithin_bernsteinPoly (m k : ℕ) (g : ℝ → ℝ) (x : uni
     iteratedDeriv_bernsteinPoly, fwdDiff_iter_const_smul, Pi.smul_apply]
   rw [← mul_assoc, mul_comm c (m.descFactorial k : ℝ), mul_assoc]; congr 1
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Negation covariance of `bernsteinDerivMap m k`. -/
 @[simp, grind =] theorem bernsteinDerivMap_neg (m k : ℕ) (g : ℝ → ℝ) :
     bernsteinDerivMap m k (-g) = -bernsteinDerivMap m k g := by
   simpa [neg_one_smul] using bernsteinDerivMap_smul m k (-1) g
+
 /-- Subtraction linearity of `bernsteinDerivMap m k`. -/
 @[simp, grind =] theorem bernsteinDerivMap_sub (m k : ℕ) (g₁ g₂ : ℝ → ℝ) :
     bernsteinDerivMap m k (g₁ - g₂) = bernsteinDerivMap m k g₁ - bernsteinDerivMap m k g₂ := by
   rw [sub_eq_add_neg, bernsteinDerivMap_add, bernsteinDerivMap_neg, sub_eq_add_neg]
+
 /-- `bernsteinDerivMap m k g` depends only on the values of `g` on `unitInterval`. -/
 theorem bernsteinDerivMap_congr_unitInterval (m k : ℕ) {g₁ g₂ : ℝ → ℝ}
     (h : ∀ t ∈ unitInterval, g₁ t = g₂ t) :
     bernsteinDerivMap m k g₁ = bernsteinDerivMap m k g₂ := by
   ext x; simp [bernsteinPoly_congr_unitInterval m h]
+
 /-- Uniform `2 ^ k * m.descFactorial k * B` bound on `‖bernsteinDerivMap m k g‖`. -/
 theorem norm_bernsteinDerivMap_le (m k : ℕ) {g : ℝ → ℝ} {B : ℝ}
     (hg : ∀ t ∈ unitInterval, |g t| ≤ B) :
@@ -489,6 +531,7 @@ theorem norm_bernsteinDerivMap_le (m k : ℕ) {g : ℝ → ℝ} {B : ℝ}
 private lemma ae_mem_of_measure_eq_one {ν : Measure ℝ} [IsProbabilityMeasure ν] {s : Set ℝ}
     (hs : MeasurableSet s) (hν : ν s = 1) : ∀ᵐ t ∂ν, t ∈ s :=
   ae_iff.mpr ((prob_compl_eq_zero_iff hs).mpr hν)
+
 /-- For `k < m`, `j ≤ m - k`, and `t ∈ [0, k]`, the shifted node `(j + t) / m` lies in `[0, 1]`. -/
 theorem shiftedNode_mem_unitInterval {m k : ℕ} (hm : k < m) {j : ℕ} (hj : j ≤ m - k)
     {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) k) : ((j : ℝ) + t) / m ∈ unitInterval := by
@@ -496,6 +539,7 @@ theorem shiftedNode_mem_unitInterval {m k : ℕ} (hm : k < m) {j : ℕ} (hj : j 
   have hjk : (j : ℝ) + (k : ℝ) ≤ m := by exact_mod_cast (by omega : j + k ≤ m)
   exact ⟨div_nonneg (add_nonneg (Nat.cast_nonneg j) ht.1) hm_pos.le,
     (div_le_one hm_pos).mpr (by linarith [ht.2])⟩
+
 private lemma monotoneOn_bernsteinSum (r : ℕ) {c : ℕ → ℝ} (hc : Monotone c) :
     MonotoneOn (bernsteinSum r c) unitInterval := by
   rcases r with _ | r
@@ -513,6 +557,7 @@ private lemma monotoneOn_bernsteinSum (r : ℕ) {c : ℕ → ℝ} (hc : Monotone
     have hx1 : 0 ≤ 1 - x := sub_nonneg.mpr hx_mem.2
     have hdiff_nn : 0 ≤ c (j + 1) - c j := sub_nonneg.mpr (hc (Nat.le_succ j))
     positivity
+
 private lemma isProbabilityMeasure_comap_Icc {k : ℕ} (ν : Measure ℝ)
     (hν : ν (Set.Icc 0 (k : ℝ)) = 1) :
     IsProbabilityMeasure (Measure.comap (Subtype.val : Set.Icc (0 : ℝ) k → ℝ) ν) :=
@@ -559,6 +604,7 @@ noncomputable def shiftedBinomialMap (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
         ContinuousMap.coe_sum, ContinuousMap.coe_smul, Finset.sum_apply, Pi.smul_apply,
         smul_eq_mul]
       exact Finset.sum_nonneg fun _ _ ↦ mul_nonneg (integral_nonneg fun _ ↦ hf _) bernstein_nonneg
+
 /-- Explicit unfolding of `unitInterval.shiftedBinomialMap`. -/
 lemma shiftedBinomialMap_def (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
     (hν : ν (Set.Icc 0 (k : ℝ)) = 1) (f : C(unitInterval, ℝ)) :
@@ -566,6 +612,7 @@ lemma shiftedBinomialMap_def (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
       (∫ t : Set.Icc (0 : ℝ) k,
         f ⟨((j : ℝ) + t.1) / m, shiftedNode_mem_unitInterval hm (Nat.lt_succ_iff.mp j.2) t.2⟩
         ∂Measure.comap Subtype.val ν) • bernstein (m - k) j := by rfl
+
 /-- Pointwise evaluation of `shiftedBinomialMap` as a full-space `ν`-integral. -/
 @[simp, grind =] theorem shiftedBinomialMap_apply (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hν : ν (Set.Icc 0 (k : ℝ)) = 1)
@@ -584,6 +631,7 @@ lemma shiftedBinomialMap_def (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
     integral_subtype_comap measurableSet_Icc
       (fun y : ℝ ↦ f (Set.projIcc 0 1 zero_le_one (((j : ℝ) + y) / m))),
     Measure.restrict_eq_self_of_ae_mem (ae_mem_of_measure_eq_one measurableSet_Icc hν), mul_comm]
+
 /-- Set-integral evaluation of `shiftedBinomialMap` over `Set.Icc 0 (k : ℝ)`. -/
 theorem shiftedBinomialMap_apply_setIntegral (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hν : ν (Set.Icc 0 (k : ℝ)) = 1)
@@ -592,16 +640,19 @@ theorem shiftedBinomialMap_apply_setIntegral (m k : ℕ) (hm : k < m) (ν : Meas
       ∫ t in Set.Icc 0 (k : ℝ), f (Set.projIcc 0 1 zero_le_one (((j : ℝ) + t) / m)) ∂ν := by
   simp [shiftedBinomialMap_apply,
     Measure.restrict_eq_self_of_ae_mem (ae_mem_of_measure_eq_one measurableSet_Icc hν)]
+
 /-- Markov normalization `shiftedBinomialMap m k hm ν hν 1 = 1`. -/
 @[simp, grind =] theorem shiftedBinomialMap_one (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hν : ν (Set.Icc 0 (k : ℝ)) = 1) :
     shiftedBinomialMap m k hm ν hν 1 = 1 := by ext x; simp [bernstein.probability]
+
 /-- Reproduction of constant functions by `shiftedBinomialMap`. -/
 @[simp, grind =] theorem shiftedBinomialMap_const (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hν : ν (Set.Icc 0 (k : ℝ)) = 1) (c : ℝ) :
     shiftedBinomialMap m k hm ν hν (ContinuousMap.const unitInterval c) =
       ContinuousMap.const unitInterval c := by
   ext x; simp [shiftedBinomialMap_apply, ← Finset.sum_mul, bernstein.probability]
+
 /-- Supremum-norm contractivity `‖shiftedBinomialMap m k hm ν hν f‖ ≤ ‖f‖`. -/
 theorem norm_shiftedBinomialMap_le (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hν : ν (Set.Icc 0 (k : ℝ)) = 1) (f : C(unitInterval, ℝ)) :
@@ -618,6 +669,7 @@ theorem norm_shiftedBinomialMap_le (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
       fun _ ↦ f.norm_coe_le_norm _).trans_eq (by simp)
   exact (Finset.abs_sum_le_sum_abs _ _).trans <| (Finset.sum_le_sum fun j _ ↦ hterm j).trans_eq
     (by rw [← Finset.sum_mul, bernstein.probability, one_mul])
+
 /-- Shape preservation: `shiftedBinomialMap` maps monotone functions to monotone functions. -/
 theorem monotone_shiftedBinomialMap (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hν : ν (Set.Icc 0 (k : ℝ)) = 1)
@@ -634,32 +686,39 @@ theorem monotone_shiftedBinomialMap (m k : ℕ) (hm : k < m) (ν : Measure ℝ)
       Fin.sum_univ_eq_sum_range (fun j ↦ bernstein (m - k) j x * c j)]
     exact Finset.sum_congr rfl fun j _ ↦ by rw [bernstein_apply]; ring
   intro x y hxy; rw [heq x, heq y]; exact monotoneOn_bernsteinSum (m - k) hc x.2 y.2 hxy
+
 /-- The order-`k` Irwin–Hall probability measure assigns full mass `1` to `[0, k]`. -/
 theorem irwinHallMeasure_Icc (k : ℕ) :
     TauCeti.Probability.irwinHallMeasure k (Set.Icc 0 (k : ℝ)) = 1 :=
   (prob_compl_eq_zero_iff measurableSet_Icc).mp
     (ae_iff.mp (TauCeti.Probability.ae_mem_Icc_irwinHallMeasure k))
+
 /-- Higher-order Bernstein–Kantorovich operator `K_{m, k}` (`k < m`) on `C(unitInterval, ℝ)`. -/
 noncomputable def bernsteinKantorovichMap (m k : ℕ) (hm : k < m) :
     C(unitInterval, ℝ) →ₚ[ℝ] C(unitInterval, ℝ) :=
   shiftedBinomialMap m k hm (TauCeti.Probability.irwinHallMeasure k) (irwinHallMeasure_Icc k)
+
 /-- Explicit unfolding of `unitInterval.bernsteinKantorovichMap`. -/
 lemma bernsteinKantorovichMap_def (m k : ℕ) (hm : k < m) :
     bernsteinKantorovichMap m k hm = shiftedBinomialMap m k hm
       (TauCeti.Probability.irwinHallMeasure k) (irwinHallMeasure_Icc k) := by rfl
+
 /-- Pointwise evaluation of `bernsteinKantorovichMap m k hm f x`. -/
 @[simp, grind =] theorem bernsteinKantorovichMap_apply (m k : ℕ) (hm : k < m)
     (f : C(unitInterval, ℝ)) (x : unitInterval) :
     bernsteinKantorovichMap m k hm f x = ∑ j : Fin (m - k + 1), bernstein (m - k) j x *
       ∫ t, f (Set.projIcc 0 1 zero_le_one (((j : ℝ) + t) / m))
         ∂(TauCeti.Probability.irwinHallMeasure k) := by simp [bernsteinKantorovichMap_def]
+
 /-- Markov normalization `bernsteinKantorovichMap m k hm 1 = 1`. -/
 @[simp, grind =] theorem bernsteinKantorovichMap_one (m k : ℕ) (hm : k < m) :
     bernsteinKantorovichMap m k hm 1 = 1 := by simp [bernsteinKantorovichMap_def]
+
 /-- Reproduction of constant functions by `bernsteinKantorovichMap`. -/
 @[simp, grind =] theorem bernsteinKantorovichMap_const (m k : ℕ) (hm : k < m) (c : ℝ) :
     bernsteinKantorovichMap m k hm (ContinuousMap.const unitInterval c) =
       ContinuousMap.const unitInterval c := by simp [bernsteinKantorovichMap_def]
+
 /-- Order zero of `bernsteinKantorovichMap` recovers `bernsteinPosLinearMap m` (`0 < m`). -/
 @[simp, grind =] theorem bernsteinKantorovichMap_zero_order (m : ℕ) (hm : 0 < m) :
     bernsteinKantorovichMap m 0 hm = bernsteinPosLinearMap m := by
@@ -670,14 +729,17 @@ lemma bernsteinKantorovichMap_def (m k : ℕ) (hm : k < m) :
   have hz : Set.projIcc 0 1 zero_le_one ((j : ℝ) / m) = bernstein.z j := by
     ext; exact congrArg Subtype.val (Set.projIcc_of_mem zero_le_one (bernstein.z j).2)
   rw [hz]
+
 /-- Supremum-norm contractivity `‖bernsteinKantorovichMap m k hm f‖ ≤ ‖f‖`. -/
 theorem norm_bernsteinKantorovichMap_le (m k : ℕ) (hm : k < m) (f : C(unitInterval, ℝ)) :
     ‖bernsteinKantorovichMap m k hm f‖ ≤ ‖f‖ :=
   norm_shiftedBinomialMap_le m k hm _ (irwinHallMeasure_Icc k) f
+
 /-- Monotonicity preservation for `bernsteinKantorovichMap`. -/
 theorem monotone_bernsteinKantorovichMap (m k : ℕ) (hm : k < m)
     {f : C(unitInterval, ℝ)} (hf : Monotone f) : Monotone (bernsteinKantorovichMap m k hm f) :=
   monotone_shiftedBinomialMap m k hm _ (irwinHallMeasure_Icc k) hf
+
 /-- Operator-level derivative-to-Kantorovich intertwining identity. -/
 theorem bernsteinDerivMap_eq_smul_bernsteinKantorovichMap_of_eq {m k : ℕ} (hm : k < m)
     {f : ℝ → ℝ} (hf : ContDiffOn ℝ k f unitInterval) {fk : C(unitInterval, ℝ)}
@@ -707,6 +769,7 @@ theorem bernsteinDerivMap_eq_smul_bernsteinKantorovichMap_of_eq {m k : ℕ} (hm 
     rw [Set.projIcc_of_mem zero_le_one hmem, hfk ⟨((j : ℝ) + t) / m, hmem⟩,
       show (j : ℝ) / m + 1 / (m : ℝ) * t = ((j : ℝ) + t) / m by ring]
   rw [hint_eq, one_div, inv_pow]; ring
+
 /-- Derivative-to-Kantorovich identity (`D^k B_m f = ((m)_k / m^k) K_{m, k} (D^k f)`). -/
 theorem bernsteinDerivMap_eq_bernsteinKantorovichMap {m k : ℕ} (hm : k < m) {f : ℝ → ℝ}
     (hf : ContDiffOn ℝ k f unitInterval) (x : unitInterval) :
@@ -720,6 +783,7 @@ theorem bernsteinDerivMap_eq_bernsteinKantorovichMap {m k : ℕ} (hm : k < m) {f
       (fk := ⟨_,
         (hf.continuousOn_iteratedDerivWithin le_rfl uniqueDiffOn_Icc_zero_one).domRestrict⟩)
       (fun _ ↦ rfl))
+
 /-- Contractive `C^k` derivative bound from `|iteratedDerivWithin k f unitInterval t| ≤ M`. -/
 theorem norm_bernsteinDerivMap_le_iteratedDerivWithin {m k : ℕ} (hm : k < m) {f : ℝ → ℝ}
     (hf : ContDiffOn ℝ k f unitInterval) {M : ℝ}
@@ -740,9 +804,11 @@ theorem norm_bernsteinDerivMap_le_iteratedDerivWithin {m k : ℕ} (hm : k < m) {
 `D(θ ‖ x) = θ log(θ / x) + (1 - θ) log((1 - θ) / (1 - x))`. -/
 noncomputable def bernoulliKL (x θ : ℝ) : ℝ :=
   θ * Real.log (θ / x) + (1 - θ) * Real.log ((1 - θ) / (1 - x))
+
 /-- Explicit unfolding of `unitInterval.bernoulliKL`. -/
 lemma bernoulliKL_def (x θ : ℝ) :
     bernoulliKL x θ = θ * Real.log (θ / x) + (1 - θ) * Real.log ((1 - θ) / (1 - x)) := by rfl
+
 /-- Vanishing on the diagonal `bernoulliKL x x = 0` for all `x : ℝ`. -/
 @[simp, grind =] theorem bernoulliKL_self (x : ℝ) : bernoulliKL x x = 0 := by
   rw [bernoulliKL_def]; by_cases hx0 : x = 0
@@ -750,15 +816,19 @@ lemma bernoulliKL_def (x θ : ℝ) :
   · by_cases hx1 : x = 1
     · subst hx1; simp
     · simp [div_self hx0, div_self (sub_ne_zero.mpr (Ne.symm hx1))]
+
 /-- Boundary evaluation `bernoulliKL x 0 = -Real.log (1 - x)`. -/
 @[simp, grind =] theorem bernoulliKL_zero_right (x : ℝ) :
     bernoulliKL x 0 = -Real.log (1 - x) := by simp [bernoulliKL_def, Real.log_inv]
+
 /-- Boundary evaluation `bernoulliKL x 1 = -Real.log x`. -/
 @[simp, grind =] theorem bernoulliKL_one_right (x : ℝ) : bernoulliKL x 1 = -Real.log x := by
   simp [bernoulliKL_def, Real.log_inv]
+
 /-- Reflection symmetry `bernoulliKL (1 - x) (1 - θ) = bernoulliKL x θ`. -/
 theorem bernoulliKL_one_sub (x θ : ℝ) : bernoulliKL (1 - x) (1 - θ) = bernoulliKL x θ := by
   rw [bernoulliKL_def, bernoulliKL_def]; ring_nf
+
 /-- Strict positivity of `bernoulliKL x θ` for `x ∈ (0, 1)`, `θ ∈ [0, 1]`, and `θ ≠ x`. -/
 theorem bernoulliKL_pos_of_ne {x θ : ℝ} (hx0 : 0 < x) (hx1 : x < 1)
     (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hne : θ ≠ x) : 0 < bernoulliKL x θ := by
@@ -782,17 +852,20 @@ theorem bernoulliKL_pos_of_ne {x θ : ℝ} (hx0 : 0 < x) (hx1 : x < 1)
         show Real.log ((1 - θ) / (1 - x)) = -Real.log ((1 - x) / (1 - θ)) by
           rw [← Real.log_inv, inv_div]]
       linarith
+
 /-- Gibbs' inequality `0 ≤ bernoulliKL x θ` for `x ∈ (0, 1)` and `θ ∈ [0, 1]`. -/
 theorem bernoulliKL_nonneg {x θ : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
     0 ≤ bernoulliKL x θ := by
   by_cases hne : θ = x
   · subst hne; simp
   · exact (bernoulliKL_pos_of_ne hx0 hx1 hθ0 hθ1 hne).le
+
 /-- For `x ∈ (0, 1)` and `θ ∈ [0, 1]`, `bernoulliKL x θ = 0` if and only if `θ = x`. -/
 theorem bernoulliKL_eq_zero_iff {x θ : ℝ} (hx0 : 0 < x) (hx1 : x < 1)
     (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) : bernoulliKL x θ = 0 ↔ θ = x :=
   ⟨fun h0 ↦ by_contra fun hne ↦ (bernoulliKL_pos_of_ne hx0 hx1 hθ0 hθ1 hne).ne' h0,
     fun h ↦ h ▸ bernoulliKL_self x⟩
+
 /-- Upper-tail binomial Chernoff–Hoeffding bound in terms of `bernoulliKL` (`x ≤ θ ≤ 1`). -/
 theorem sum_binomial_upper_tail_le_exp_bernoulliKL (n : ℕ) {x θ : ℝ}
     (hx0 : 0 < x) (hx1 : x < 1) (hxθ : x ≤ θ) (hθ1 : θ ≤ 1) :
@@ -842,6 +915,7 @@ theorem sum_binomial_upper_tail_le_exp_bernoulliKL (n : ℕ) {x θ : ℝ}
         rw [show (θ * (1 - x)) / (x * (1 - θ)) = (θ / x) / ((1 - θ) / (1 - x)) by field_simp,
           Real.log_div (div_pos hθ0 hx0).ne' (div_pos h1θ h1x).ne']
       rw [hmgf, hpow, ← Real.exp_add]; congr 1; rw [hlog_u, bernoulliKL_def]; ring
+
 /-- Lower-tail binomial Chernoff–Hoeffding bound in terms of `bernoulliKL` (`0 ≤ θ ≤ x`). -/
 theorem sum_binomial_lower_tail_le_exp_bernoulliKL (n : ℕ) {x θ : ℝ}
     (hx0 : 0 < x) (hx1 : x < 1) (hθ0 : 0 ≤ θ) (hθx : θ ≤ x) :
@@ -869,6 +943,7 @@ theorem sum_binomial_lower_tail_le_exp_bernoulliKL (n : ℕ) {x θ : ℝ}
   rw [hbij, ← bernoulliKL_one_sub x θ]
   exact sum_binomial_upper_tail_le_exp_bernoulliKL n (sub_pos.mpr hx1) (by linarith)
     (by linarith) (by linarith)
+
 /-- Exponential localization for `shiftedBinomialMap` on locally constant functions (`a < b`
 follows automatically from `a ≤ θ₁ < x < θ₂ ≤ b`). -/
 theorem abs_shiftedBinomialMap_sub_le_exp_bernoulliKL {m k : ℕ} (hm : k < m)
@@ -953,6 +1028,7 @@ theorem abs_shiftedBinomialMap_sub_le_exp_bernoulliKL {m k : ℕ} (hm : k < m)
           (add_le_add (sum_binomial_lower_tail_le_exp_bernoulliKL n hx0 hx1 hθ₁_pos.le hxa.le)
             (sum_binomial_upper_tail_le_exp_bernoulliKL n hx0 hx1 hxb.le hθ₂_lt_one.le))
           (norm_nonneg g)
+
 /-- Exponential localization specialized to `bernsteinKantorovichMap m k hm`. -/
 theorem abs_bernsteinKantorovichMap_sub_le_exp_bernoulliKL {m k : ℕ} (hm : k < m)
     {a b : ℝ} (ha : 0 < a) (hb : b < 1) (c : ℝ)

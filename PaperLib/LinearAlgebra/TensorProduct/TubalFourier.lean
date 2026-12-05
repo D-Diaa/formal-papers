@@ -160,14 +160,18 @@ theorem horizSlice_toComplex (A : ThirdOrderTensor ℝ N₁ N₂ N₃) (i : Fin 
 
 @[simp] theorem toComplex_zero : toComplex (0 : ThirdOrderTensor ℝ N₁ N₂ N₃) = 0 := by
   apply ThirdOrderTensor.ext; intro i j k; simp
+
 @[simp] theorem toComplex_add (A B : ThirdOrderTensor ℝ N₁ N₂ N₃) :
     toComplex (A + B) = toComplex A + toComplex B := by
   apply ThirdOrderTensor.ext; intro i j k; simp
+
 @[simp] theorem toComplex_sub (A B : ThirdOrderTensor ℝ N₁ N₂ N₃) :
     toComplex (A - B) = toComplex A - toComplex B := by
   apply ThirdOrderTensor.ext; intro i j k; simp
+
 @[simp] theorem toComplex_neg (A : ThirdOrderTensor ℝ N₁ N₂ N₃) :
     toComplex (-A) = -toComplex A := by apply ThirdOrderTensor.ext; intro i j k; simp
+
 @[simp] theorem toComplex_smul (c : ℝ) (A : ThirdOrderTensor ℝ N₁ N₂ N₃) :
     toComplex (c • A) = c • toComplex A := by apply ThirdOrderTensor.ext; intro i j k; simp
 
@@ -225,14 +229,19 @@ theorem frontalSlice_rePart (W : ThirdOrderTensor ℂ N₁ N₂ N₃) (k : Fin N
 
 @[simp] theorem rePart_zero : rePart (0 : ThirdOrderTensor ℂ N₁ N₂ N₃) = 0 := by
   apply ThirdOrderTensor.ext; intro i j k; simp
+
 @[simp] theorem rePart_add (V W : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     rePart (V + W) = rePart V + rePart W := by apply ThirdOrderTensor.ext; intro i j k; simp
+
 @[simp] theorem rePart_sub (V W : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     rePart (V - W) = rePart V - rePart W := by apply ThirdOrderTensor.ext; intro i j k; simp
+
 @[simp] theorem rePart_neg (W : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     rePart (-W) = -rePart W := by apply ThirdOrderTensor.ext; intro i j k; simp
+
 @[simp] theorem rePart_smul (c : ℝ) (W : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     rePart (c • W) = c • rePart W := by apply ThirdOrderTensor.ext; intro i j k; simp
+
 @[simp] theorem rePart_toComplex (A : ThirdOrderTensor ℝ N₁ N₂ N₃) :
     rePart (toComplex A) = A := by apply ThirdOrderTensor.ext; intro i j k; simp
 
@@ -278,29 +287,38 @@ theorem entry_tubeIDFT (W : ThirdOrderTensor ℂ N₁ N₂ N₃)
 
 @[simp] theorem tubeDFT_zero : tubeDFT (0 : ThirdOrderTensor ℂ N₁ N₂ N₃) = 0 := by
   apply ThirdOrderTensor.ext; intro i j k; simp
+
 @[simp] theorem tubeDFT_add (A B : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     tubeDFT (A + B) = tubeDFT A + tubeDFT B := by
   apply ThirdOrderTensor.ext; intro i j k; simp [mul_add, Finset.sum_add_distrib]
+
 @[simp] theorem tubeDFT_sub (A B : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     tubeDFT (A - B) = tubeDFT A - tubeDFT B := by
   apply ThirdOrderTensor.ext; intro i j k; simp [mul_sub, Finset.sum_sub_distrib]
+
 @[simp] theorem tubeDFT_neg (A : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     tubeDFT (-A) = -tubeDFT A := by
   apply ThirdOrderTensor.ext; intro i j k; simp [Finset.sum_neg_distrib]
+
 @[simp] theorem tubeDFT_smul (c : ℂ) (A : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     tubeDFT (c • A) = c • tubeDFT A := by
   apply ThirdOrderTensor.ext; intro i j k; simp [Finset.mul_sum, mul_left_comm]
+
 @[simp] theorem tubeIDFT_zero : tubeIDFT (0 : ThirdOrderTensor ℂ N₁ N₂ N₃) = 0 := by
   apply ThirdOrderTensor.ext; intro i j d; simp
+
 @[simp] theorem tubeIDFT_add (V W : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     tubeIDFT (V + W) = tubeIDFT V + tubeIDFT W := by
   apply ThirdOrderTensor.ext; intro i j d; simp [mul_add, Finset.sum_add_distrib]
+
 @[simp] theorem tubeIDFT_sub (V W : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     tubeIDFT (V - W) = tubeIDFT V - tubeIDFT W := by
   apply ThirdOrderTensor.ext; intro i j d; simp [mul_sub, Finset.sum_sub_distrib]
+
 @[simp] theorem tubeIDFT_neg (W : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     tubeIDFT (-W) = -tubeIDFT W := by
   apply ThirdOrderTensor.ext; intro i j d; simp [Finset.sum_neg_distrib]
+
 @[simp] theorem tubeIDFT_smul (c : ℂ) (W : ThirdOrderTensor ℂ N₁ N₂ N₃) :
     tubeIDFT (c • W) = c • tubeIDFT W := by
   apply ThirdOrderTensor.ext; intro i j d

@@ -95,9 +95,11 @@ theorem charMod_zero_eq_one (χ : CyclotomicTowerCharacter G p) (g : G) :
     χ.charMod 0 g = 1 := by
   have : Subsingleton (ZMod (p ^ 0)) := pow_zero p ▸ inferInstance
   exact Units.ext (Subsingleton.elim _ _)
+
 /-- Mod-`p` specialization `G →* (ZMod p)ˣ` transported from `charMod 1` across `p ∣ p ^ 1`. -/
 def charModOne (χ : CyclotomicTowerCharacter G p) : G →* (ZMod p)ˣ :=
   (ZMod.unitsMap (dvd_pow_self p (by omega : (1 : ℕ) ≠ 0))).comp (χ.charMod 1)
+
 /-- Coercing `(χ.charModOne g) ^ i` to `ZMod p` matches reducing `(χ.charMod m g) ^ i` (`m ≥ 1`). -/
 theorem castHom_prime_coe_charMod_pow (χ : CyclotomicTowerCharacter G p) {m : ℕ} (hm : 1 ≤ m)
     (i : ℕ) (g : G) :
@@ -110,34 +112,42 @@ theorem castHom_prime_coe_charMod_pow (χ : CyclotomicTowerCharacter G p) {m : �
     rw [ZMod.castHom_comp hdvd1 (pow_dvd_pow p hm)]
   rw [map_pow, ← hval, RingHom.comp_apply, χ.castHom_coe_charMod hm g]
   rfl
+
 /-- The trivial cyclotomic tower character `g ↦ 1` on any group `M` and modulus base `p`. -/
 def trivial (M : Type*) [Group M] (p : ℕ) : CyclotomicTowerCharacter M p where
   charMod _ := 1
   compat _ := MonoidHom.ext fun _ => by simp
+
 /-- Evaluating the trivial cyclotomic tower character always returns `1`. -/
 @[scoped simp] theorem trivial_charMod_apply (m : ℕ) (g : G) : (trivial G p).charMod m g = 1 := rfl
+
 /-- Contravariant pullback of a cyclotomic tower character along `φ : H →* G`. -/
 def comap (χ : CyclotomicTowerCharacter G p) (φ : H →* G) : CyclotomicTowerCharacter H p where
   charMod m := (χ.charMod m).comp φ
   compat hle := by rw [← MonoidHom.comp_assoc, χ.compat hle]
+
 /-- Levelwise evaluation of `χ.comap φ`. -/
 @[scoped simp] theorem comap_charMod_apply (χ : CyclotomicTowerCharacter G p) (φ : H →* G) (m : ℕ)
     (h : H) : (χ.comap φ).charMod m h = χ.charMod m (φ h) := rfl
+
 /-- Pullback along the identity homomorphism is the identity. -/
 @[scoped simp]
 theorem comap_id (χ : CyclotomicTowerCharacter G p) : χ.comap (MonoidHom.id G) = χ := by
   ext m g
   rfl
+
 /-- Contravariant composition law for `CyclotomicTowerCharacter.comap`. -/
 theorem comap_comp (χ : CyclotomicTowerCharacter G p) (φ : H →* G) (ψ : K →* H) :
     χ.comap (φ.comp ψ) = (χ.comap φ).comap ψ := by
   ext m k
   rfl
+
 /-- The `k`-th tensor power `g ↦ (χ_m g) ^ k` of a cyclotomic tower character. -/
 def pow (χ : CyclotomicTowerCharacter G p) (k : ℕ) : CyclotomicTowerCharacter G p where
   charMod m := (powMonoidHom k).comp (χ.charMod m)
   compat hle := MonoidHom.ext fun g => by
     simp only [MonoidHom.comp_apply, powMonoidHom_apply, map_pow, χ.compat_apply hle g]
+
 /-- Levelwise evaluation of `χ.pow k`. -/
 @[scoped simp] theorem pow_charMod_apply (χ : CyclotomicTowerCharacter G p) (k m : ℕ) (g : G) :
     (χ.pow k).charMod m g = (χ.charMod m g) ^ k := rfl
@@ -159,30 +169,38 @@ def tateAct (χ : CyclotomicTowerCharacter G p) (m i : ℕ) (g : G) (x : ZMod (p
 /-- Identity element of `G` acts trivially in every Tate twist. -/
 @[scoped simp] theorem tateAct_one (χ : CyclotomicTowerCharacter G p) (m i : ℕ) (x : ZMod (p ^ m)) :
     tateAct χ m i 1 x = x := by simp [tateAct]
+
 /-- Associative group-action law for `tateAct`. -/
 theorem tateAct_mul (χ : CyclotomicTowerCharacter G p) (m i : ℕ) (g h : G) (x : ZMod (p ^ m)) :
     tateAct χ m i (g * h) x = tateAct χ m i g (tateAct χ m i h x) := by
   simp only [tateAct, map_mul, Units.val_mul, mul_pow, mul_assoc]
+
 /-- `tateAct` preserves zero. -/
 @[scoped simp] theorem tateAct_zero (χ : CyclotomicTowerCharacter G p) (m i : ℕ) (g : G) :
     tateAct χ m i g 0 = 0 := by simp [tateAct]
+
 /-- `tateAct` distributes over addition. -/
 theorem tateAct_add (χ : CyclotomicTowerCharacter G p) (m i : ℕ) (g : G) (x y : ZMod (p ^ m)) :
     tateAct χ m i g (x + y) = tateAct χ m i g x + tateAct χ m i g y := by simp [tateAct, mul_add]
+
 /-- `tateAct` commutes with negation. -/
 theorem tateAct_neg (χ : CyclotomicTowerCharacter G p) (m i : ℕ) (g : G) (x : ZMod (p ^ m)) :
     tateAct χ m i g (-x) = -tateAct χ m i g x := by simp [tateAct]
+
 /-- `tateAct` distributes over subtraction. -/
 theorem tateAct_sub (χ : CyclotomicTowerCharacter G p) (m i : ℕ) (g : G) (x y : ZMod (p ^ m)) :
     tateAct χ m i g (x - y) = tateAct χ m i g x - tateAct χ m i g y := by simp [tateAct, mul_sub]
+
 /-- `tateAct` is `ZMod (p ^ m)`-linear. -/
 theorem tateAct_smul (χ : CyclotomicTowerCharacter G p) (m i : ℕ) (g : G) (r x : ZMod (p ^ m)) :
     tateAct χ m i g (r • x) = r • tateAct χ m i g x := by
   simp only [tateAct, smul_eq_mul]
   ring
+
 /-- Trivial character acts trivially in every weight. -/
 @[scoped simp] theorem tateAct_trivial_char (m i : ℕ) (g : G) (x : ZMod (p ^ m)) :
     tateAct (CyclotomicTowerCharacter.trivial G p) m i g x = x := by simp [tateAct]
+
 /-- Pullback compatibility of `tateAct` along `φ : H →* G`. -/
 @[scoped simp]
 theorem tateAct_comap (χ : CyclotomicTowerCharacter G p) (φ : H →* G) (m i : ℕ) (h : H)
@@ -254,36 +272,45 @@ variable {χ : CyclotomicTowerCharacter G p} {m i : ℕ}
 /-- Convert a bundled `TwistedOneCocycle` to an element of `TwistedCocycleSubmodule`. -/
 def toCocycleSubmodule (c : TwistedOneCocycle χ m i) : TwistedCocycleSubmodule χ m i :=
   ⟨c.toFun, c.map_mul'⟩
+
 /-- Scoped zero instance on `TwistedOneCocycle χ m i`. -/
 scoped instance instZeroTwistedOneCocycle : Zero (TwistedOneCocycle χ m i) :=
   ⟨⟨0, (TwistedCocycleSubmodule χ m i).zero_mem⟩⟩
+
 /-- Scoped addition instance on `TwistedOneCocycle χ m i`. -/
 scoped instance instAddTwistedOneCocycle : Add (TwistedOneCocycle χ m i) :=
   ⟨fun c₁ c₂ => ⟨c₁.toFun + c₂.toFun, (TwistedCocycleSubmodule χ m i).add_mem c₁.2 c₂.2⟩⟩
+
 /-- Scoped negation instance on `TwistedOneCocycle χ m i`. -/
 scoped instance instNegTwistedOneCocycle : Neg (TwistedOneCocycle χ m i) :=
   ⟨fun c => ⟨-c.toFun, (TwistedCocycleSubmodule χ m i).neg_mem c.2⟩⟩
+
 /-- Scoped subtraction instance on `TwistedOneCocycle χ m i`. -/
 scoped instance instSubTwistedOneCocycle : Sub (TwistedOneCocycle χ m i) :=
   ⟨fun c₁ c₂ => ⟨c₁.toFun - c₂.toFun, (TwistedCocycleSubmodule χ m i).sub_mem c₁.2 c₂.2⟩⟩
+
 /-- Scoped `ℕ`-action on `TwistedOneCocycle χ m i`. -/
 scoped instance instNSMulTwistedOneCocycle : SMul ℕ (TwistedOneCocycle χ m i) :=
   ⟨fun n c => ⟨n • c.toFun, fun g h => by
     simp only [Pi.smul_apply, c.2 g h, nsmul_eq_mul, tateAct]
     ring⟩⟩
+
 /-- Scoped `ℤ`-action on `TwistedOneCocycle χ m i`. -/
 scoped instance instZSMulTwistedOneCocycle : SMul ℤ (TwistedOneCocycle χ m i) :=
   ⟨fun n c => ⟨n • c.toFun, fun g h => by
     simp only [Pi.smul_apply, c.2 g h, zsmul_eq_mul, tateAct]
     ring⟩⟩
+
 /-- Scoped `ZMod (p ^ m)`-scalar multiplication on `TwistedOneCocycle χ m i`. -/
 scoped instance instSMulTwistedOneCocycle : SMul (ZMod (p ^ m)) (TwistedOneCocycle χ m i) :=
   ⟨fun r c => ⟨r • c.toFun, (TwistedCocycleSubmodule χ m i).smul_mem r c.2⟩⟩
+
 /-- Scoped additive commutative group structure on `TwistedOneCocycle χ m i`. -/
 scoped instance instAddCommGroupTwistedOneCocycle : AddCommGroup (TwistedOneCocycle χ m i) :=
   (show Function.Injective (toFun (χ := χ) (m := m) (i := i)) from
     fun _ _ h => ext (congrFun h)).addCommGroup
     toFun rfl (fun _ _ => rfl) (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+
 /-- Scoped `ZMod (p ^ m)`-module structure on `TwistedOneCocycle χ m i`. -/
 scoped instance instModuleTwistedOneCocycle : Module (ZMod (p ^ m)) (TwistedOneCocycle χ m i) :=
   (show Function.Injective (toFun (χ := χ) (m := m) (i := i)) from
@@ -295,12 +322,14 @@ scoped instance instModuleTwistedOneCocycle : Module (ZMod (p ^ m)) (TwistedOneC
   have h := c.map_mul' 1 1
   rw [mul_one, tateAct_one] at h
   exact left_eq_add.mp h
+
 /-- Value of a twisted `1`-cocycle at `g⁻¹`. -/
 theorem map_inv (c : TwistedOneCocycle χ m i) (g : G) :
     c.toFun g⁻¹ = -tateAct χ m i g⁻¹ (c.toFun g) := by
   have h := c.map_mul' g⁻¹ g
   rw [inv_mul_cancel, c.map_one] at h
   exact eq_neg_of_add_eq_zero_left h.symm
+
 /-- Principal `1`-coboundary `g ↦ tateAct χ m i g a - a` as a bundled `TwistedOneCocycle`. -/
 def coboundary (χ : CyclotomicTowerCharacter G p) (m i : ℕ) (a : ZMod (p ^ m)) :
     TwistedOneCocycle χ m i where
@@ -474,20 +503,24 @@ def reduceH0 (χ : CyclotomicTowerCharacter G p) (i : ℕ) {m m' : ℕ} (hle : m
     rw [← reduceCoeff_tateAct χ i hle g x.1, x.2 g]⟩
   map_add' x y := Subtype.ext (map_add (reduceCoeff p hle) x.1 y.1)
   map_smul' r x := Subtype.ext (map_mul (reduceCoeff p hle) r x.1)
+
 /-- Reflexivity of `reduceH0`. -/
 @[scoped simp] theorem reduceH0_refl (χ : CyclotomicTowerCharacter G p) (i m : ℕ)
     (x : TateH0Submodule χ m i) : reduceH0 χ i (le_refl m) x = x :=
   Subtype.ext (reduceCoeff_refl p m x.1)
+
 /-- Transitivity of `reduceH0` across `m₁ ≤ m₂ ≤ m₃`. -/
 theorem reduceH0_trans (χ : CyclotomicTowerCharacter G p) (i : ℕ) {m₁ m₂ m₃ : ℕ}
     (h₁₂ : m₁ ≤ m₂) (h₂₃ : m₂ ≤ m₃) (x : TateH0Submodule χ m₃ i) :
     reduceH0 χ i h₁₂ (reduceH0 χ i h₂₃ x) = reduceH0 χ i (le_trans h₁₂ h₂₃) x :=
   Subtype.ext (reduceCoeff_trans p h₁₂ h₂₃ x.1)
+
 /-- Level reduction of a bundled `TwistedOneCocycle` for `m ≤ m'`. -/
 def TwistedOneCocycle.reduce {χ : CyclotomicTowerCharacter G p} {m m' i : ℕ}
     (hle : m ≤ m') (c : TwistedOneCocycle χ m' i) : TwistedOneCocycle χ m i where
   toFun g := reduceCoeff p hle (c.toFun g)
   map_mul' g h := by rw [c.map_mul' g h, map_add, reduceCoeff_tateAct]
+
 /-- Semilinear reduction homomorphism on `TwistedCocycleSubmodule` for `m ≤ m'`. -/
 def reduceCocycle (χ : CyclotomicTowerCharacter G p) (i : ℕ) {m m' : ℕ} (hle : m ≤ m') :
     TwistedCocycleSubmodule χ m' i →ₛₗ[reduceCoeff p hle] TwistedCocycleSubmodule χ m i where
@@ -497,20 +530,24 @@ def reduceCocycle (χ : CyclotomicTowerCharacter G p) (i : ℕ) {m m' : ℕ} (hl
     rw [f.2 g h, map_add, reduceCoeff_tateAct]⟩
   map_add' f₁ f₂ := Subtype.ext (funext fun g => map_add (reduceCoeff p hle) (f₁.1 g) (f₂.1 g))
   map_smul' r f := Subtype.ext (funext fun g => map_mul (reduceCoeff p hle) r (f.1 g))
+
 /-- Pointwise evaluation of `reduceCocycle`. -/
 theorem reduceCocycle_apply (χ : CyclotomicTowerCharacter G p) (i : ℕ) {m m' : ℕ}
     (hle : m ≤ m') (f : TwistedCocycleSubmodule χ m' i) (g : G) :
     (reduceCocycle χ i hle f).1 g = reduceCoeff p hle (f.1 g) := rfl
+
 /-- Reflexivity of `reduceCocycle`. -/
 @[scoped simp] theorem reduceCocycle_refl (χ : CyclotomicTowerCharacter G p) (i m : ℕ)
     (f : TwistedCocycleSubmodule χ m i) : reduceCocycle χ i (le_refl m) f = f :=
   Subtype.ext (funext fun g => reduceCoeff_refl p m (f.1 g))
+
 /-- Transitivity of `reduceCocycle` across `m₁ ≤ m₂ ≤ m₃`. -/
 theorem reduceCocycle_trans (χ : CyclotomicTowerCharacter G p) (i : ℕ) {m₁ m₂ m₃ : ℕ}
     (h₁₂ : m₁ ≤ m₂) (h₂₃ : m₂ ≤ m₃) (f : TwistedCocycleSubmodule χ m₃ i) :
     reduceCocycle χ i h₁₂ (reduceCocycle χ i h₂₃ f) =
       reduceCocycle χ i (le_trans h₁₂ h₂₃) f :=
   Subtype.ext (funext fun g => reduceCoeff_trans p h₁₂ h₂₃ (f.1 g))
+
 /-- Semilinear level-reduction homomorphism on `ModPrimeTateH1` for `m ≤ m'`. -/
 def reduceH1 (χ : CyclotomicTowerCharacter G p) (i : ℕ) {m m' : ℕ} (hle : m ≤ m') :
     ModPrimeTateH1 χ m' i →ₛₗ[reduceCoeff p hle] ModPrimeTateH1 χ m i :=
@@ -520,12 +557,14 @@ def reduceH1 (χ : CyclotomicTowerCharacter G p) (i : ℕ) {m m' : ℕ} (hle : m
       rcases mem_twistedCoboundaryInCocycle.mp hf with ⟨a, ha⟩
       exact ⟨reduceCoeff p hle a, fun g => by
         rw [reduceCocycle_apply, ha g, map_sub, reduceCoeff_tateAct]⟩)
+
 /-- Reflexivity of `reduceH1`. -/
 @[scoped simp] theorem reduceH1_refl (χ : CyclotomicTowerCharacter G p) (i m : ℕ)
     (z : ModPrimeTateH1 χ m i) : reduceH1 χ i (le_refl m) z = z := by
   obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective _ z
   change Submodule.Quotient.mk (reduceCocycle χ i (le_refl m) f) = Submodule.Quotient.mk f
   rw [reduceCocycle_refl]
+
 /-- Transitivity of `reduceH1` across `m₁ ≤ m₂ ≤ m₃`. -/
 theorem reduceH1_trans (χ : CyclotomicTowerCharacter G p) (i : ℕ) {m₁ m₂ m₃ : ℕ}
     (h₁₂ : m₁ ≤ m₂) (h₂₃ : m₂ ≤ m₃) (z : ModPrimeTateH1 χ m₃ i) :
@@ -708,13 +747,16 @@ variable {G : Type*} [Group G] {p : ℕ}
 /-- Multiplication by `p ^ b` as `ZMod (p ^ a) →+ ZMod (p ^ (a + b))`. -/
 def iotaCoeff (p a b : ℕ) : ZMod (p ^ a) →+ ZMod (p ^ (a + b)) :=
   ZMod.mulCastHom (p ^ b) (by rw [← pow_add])
+
 /-- Canonical reduction `ZMod (p ^ (a + b)) →+* ZMod (p ^ b)` along `p ^ b ∣ p ^ (a + b)`. -/
 def piCoeff (p a b : ℕ) : ZMod (p ^ (a + b)) →+* ZMod (p ^ b) :=
   reduceCoeff p (Nat.le_add_left b a)
+
 /-- Injectivity of `iotaCoeff p a b` whenever `p ≠ 0`. -/
 theorem iotaCoeff_injective {p : ℕ} (hp : p ≠ 0) (a b : ℕ) :
     Function.Injective (iotaCoeff p a b) :=
   ZMod.mulCastHom_injective (p ^ b) (by rw [← pow_add]) (pow_ne_zero b hp)
+
 /-- Surjectivity of `piCoeff p a b`. -/
 theorem piCoeff_surjective (p a b : ℕ) : Function.Surjective (piCoeff p a b) :=
   ZMod.castHom_surjective (pow_dvd_pow p (Nat.le_add_left b a))
@@ -1073,23 +1115,27 @@ private lemma two_mul_inv_three_pow (m : ℕ) :
       = (((2 * ((3 ^ m + 1) / 2)) : ℕ) : ZMod (3 ^ m)) := by norm_cast
     _ = ((3 ^ m : ℕ) : ZMod (3 ^ m)) + 1 := by rw [hmul, Nat.cast_add, Nat.cast_one]
     _ = 1 := by rw [ZMod.natCast_self, zero_add]
+
 /-- Explicit `3`-adic generator unit `2 ∈ (ZMod (3 ^ m))ˣ` with inverse `(3 ^ m + 1) / 2`. -/
 def twoUnitModThreePow (m : ℕ) : (ZMod (3 ^ m))ˣ where
   val := 2
   inv := (((3 ^ m + 1) / 2 : ℕ) : ZMod (3 ^ m))
   val_inv := by exact two_mul_inv_three_pow m
   inv_val := by rw [mul_comm, two_mul_inv_three_pow]
+
 private lemma units_map_twoUnitModThreePow {m m' : ℕ} (hle : m ≤ m') :
     Units.map (ZMod.castHom (pow_dvd_pow 3 hle) (ZMod (3 ^ m))).toMonoidHom
       (twoUnitModThreePow m') = twoUnitModThreePow m := by
   apply Units.ext
   change ZMod.castHom (pow_dvd_pow 3 hle) (ZMod (3 ^ m)) (2 : ZMod (3 ^ m')) = 2
   exact map_ofNat (ZMod.castHom (pow_dvd_pow 3 hle) (ZMod (3 ^ m))) 2
+
 /-- Additive reduction `1`-cocycle `n ↦ (n : ZMod (p ^ m))` on `Multiplicative ℤ` in weight `0`. -/
 def intAdditiveCocycle (p m : ℕ) :
     TwistedOneCocycle (CyclotomicTowerCharacter.trivial (Multiplicative ℤ) p) m 0 where
   toFun g := ((Multiplicative.toAdd (α := ℤ) g : ℤ) : ZMod (p ^ m))
   map_mul' _ _ := by simp
+
 private lemma intAdditiveCocycle_class_ne_zero {p m : ℕ} (hp : 1 < p) (hm : 1 ≤ m) :
     (intAdditiveCocycle p m).cohomologyClass ≠ 0 := by
   intro hzero
@@ -1105,19 +1151,24 @@ private lemma intAdditiveCocycle_class_ne_zero {p m : ℕ} (hp : 1 < p) (hm : 1 
 /-- Concrete Producer 1a: Trivial cyclotomic tower character on `Multiplicative ℤ` at `p = 3`. -/
 def trivialCharModThree : CyclotomicTowerCharacter (Multiplicative ℤ) 3 :=
   CyclotomicTowerCharacter.trivial (Multiplicative ℤ) 3
+
 /-- Concrete Producer 1b: Trivial cyclotomic tower character on `Multiplicative ℤ` at `p = 5`. -/
 def trivialCharModFive : CyclotomicTowerCharacter (Multiplicative ℤ) 5 :=
   CyclotomicTowerCharacter.trivial (Multiplicative ℤ) 5
+
 /-- Concrete `1`-Cocycle Producer 1a: Additive reduction on `Multiplicative ℤ` (`p = 3`). -/
 def intAdditiveCocycleThree (m : ℕ) : TwistedOneCocycle trivialCharModThree m 0 :=
   intAdditiveCocycle 3 m
+
 /-- Concrete `1`-Cocycle Producer 1b: Additive reduction on `Multiplicative ℤ` (`p = 5`). -/
 def intAdditiveCocycleFive (m : ℕ) : TwistedOneCocycle trivialCharModFive m 0 :=
   intAdditiveCocycle 5 m
+
 /-- For every `m ≥ 1`, `intAdditiveCocycleThree m` has non-zero cohomology class in `H^1`. -/
 theorem intAdditiveCocycleThree_class_ne_zero {m : ℕ} (hm : 1 ≤ m) :
     (intAdditiveCocycleThree m).cohomologyClass ≠ 0 :=
   intAdditiveCocycle_class_ne_zero (by omega) hm
+
 /-- For every `m ≥ 1`, `intAdditiveCocycleFive m` has non-zero cohomology class in `H^1`. -/
 theorem intAdditiveCocycleFive_class_ne_zero {m : ℕ} (hm : 1 ≤ m) :
     (intAdditiveCocycleFive m).cohomologyClass ≠ 0 :=

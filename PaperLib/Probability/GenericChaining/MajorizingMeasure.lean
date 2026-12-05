@@ -115,6 +115,7 @@ private lemma mem_mmBall {d : ℕ} {A : Finset (Fin d → ℝ)} {c : Fin d → �
   classical simp [mmBall]
 
 private abbrev mmScale : ℝ := 3200
+
 private abbrev mmSt (d : ℕ) := (Fin d → ℝ) × Finset (Fin d → ℝ) × Finset (Fin d → ℝ)
 
 private noncomputable def mmLoop (d : ℕ) (j : ℤ) :

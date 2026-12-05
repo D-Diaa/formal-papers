@@ -128,9 +128,12 @@ def mk (U : Subgroup Bˣ) : B →*₀ QuotientBand B U where
   map_mul' _ _ := rfl
 
 @[grind =] lemma mk_zero (U : Subgroup Bˣ) : mk U 0 = 0 := map_zero (mk U)
+
 @[grind =] lemma mk_one (U : Subgroup Bˣ) : mk U 1 = 1 := map_one (mk U)
+
 @[simp, grind =] lemma mk_mul (U : Subgroup Bˣ) (a b : B) :
     mk U (a * b) = mk U a * mk U b := map_mul (mk U) a b
+
 @[simp, grind =] lemma mk_pow (U : Subgroup Bˣ) (a : B) (n : ℕ) :
     mk U (a ^ n) = mk U a ^ n := map_pow (mk U) a n
 
@@ -405,8 +408,10 @@ noncomputable def mkBandHom (U : Subgroup Bˣ) : B →ᵇ QuotientBand B U where
   map_nullSet' m hm := mem_nullSet_iff_exists_map.mpr ⟨m, hm, rfl⟩
 
 lemma mkBandHom_def (U : Subgroup Bˣ) : (mkBandHom U).toMonoidWithZeroHom = mk U := by rfl
+
 @[simp, grind =] lemma mkBandHom_apply (U : Subgroup Bˣ) (a : B) :
     mkBandHom U a = mk U a := by rfl
+
 lemma coe_mkBandHom (U : Subgroup Bˣ) : ⇑(mkBandHom U) = mk U := by rfl
 
 /-- The canonical band projection `QuotientBand.mkBandHom U` is surjective. -/
@@ -610,7 +615,9 @@ noncomputable def botEquiv : B ≃ᵇ QuotientBand B ⊥ :=
     (BandHom.ext fun _ ↦ by rfl) (hom_ext fun _ ↦ by rfl)
 
 @[simp, grind =] lemma botEquiv_apply (a : B) : botEquiv B a = mk ⊥ a := by rfl
+
 @[simp, grind =] lemma botEquiv_symm_mk (a : B) : (botEquiv B).symm (mk ⊥ a) = a := by rfl
+
 @[simp] lemma toBandHom_botEquiv :
     (botEquiv B).toBandHom = mkBandHom (⊥ : Subgroup Bˣ) := BandHom.ext fun _ ↦ by rfl
 

@@ -102,6 +102,7 @@ theorem isUnitDistFree_empty : IsUnitDistFree (∅ : Set (EuclideanSpace ℝ (Fi
 /-- Every singleton planar set is unit-distance-free. -/
 theorem isUnitDistFree_singleton (x : EuclideanSpace ℝ (Fin 2)) :
     IsUnitDistFree ({x} : Set (EuclideanSpace ℝ (Fin 2))) := by simp
+
 /-- Downward monotonicity of `IsUnitDistFree` under set inclusion. -/
 theorem IsUnitDistFree.mono {A B : Set (EuclideanSpace ℝ (Fin 2))} (h : A ⊆ B)
     (hB : IsUnitDistFree B) : IsUnitDistFree A := fun x hx y hy ↦ hB x (h hx) y (h hy)
@@ -168,6 +169,7 @@ section FiniteRatio
 /-- The minimum unit-distance independence number `f(n)` over `n`-element planar sets. -/
 noncomputable def minUnitDistIndepNum (n : ℕ) : ℕ := sInf {k : ℕ | ∃ P :
   Finset (EuclideanSpace ℝ (Fin 2)), P.card = n ∧ (unitDistSubgraph P).indepNum = k}
+
 theorem minUnitDistIndepNum_def (n : ℕ) : minUnitDistIndepNum n = sInf {k : ℕ | ∃ P :
     Finset (EuclideanSpace ℝ (Fin 2)), P.card = n ∧ (unitDistSubgraph P).indepNum = k} := rfl
 
@@ -238,6 +240,7 @@ theorem minUnitDistIndepNum_two : minUnitDistIndepNum 2 = 1 := by
 `α* = inf {α(P) / |P| | P ⊆ ℝ² finite, nonempty}`. -/
 noncomputable def worstFiniteIndepRatio : ℝ := sInf {r : ℝ | ∃ P : Finset
   (EuclideanSpace ℝ (Fin 2)), P.Nonempty ∧ r = ((unitDistSubgraph P).indepNum : ℝ) / (P.card : ℝ)}
+
 theorem worstFiniteIndepRatio_def : worstFiniteIndepRatio = sInf {r : ℝ | ∃ P : Finset
     (EuclideanSpace ℝ (Fin 2)), P.Nonempty ∧
       r = ((unitDistSubgraph P).indepNum : ℝ) / (P.card : ℝ)} := rfl
@@ -246,6 +249,7 @@ private lemma worstFiniteIndepRatio_set_nonempty : {r : ℝ | ∃ P : Finset
     (EuclideanSpace ℝ (Fin 2)), P.Nonempty ∧
       r = ((unitDistSubgraph P).indepNum : ℝ) / (P.card : ℝ)}.Nonempty :=
   ⟨_, {0}, Finset.singleton_nonempty 0, rfl⟩
+
 private lemma worstFiniteIndepRatio_set_bddBelow : BddBelow {r : ℝ | ∃ P : Finset
     (EuclideanSpace ℝ (Fin 2)), P.Nonempty ∧
       r = ((unitDistSubgraph P).indepNum : ℝ) / (P.card : ℝ)} :=
@@ -568,6 +572,7 @@ variable (A : Set (EuclideanSpace ℝ (Fin 2)))
 /-- Upper density of `A ⊆ ℝ²` with respect to open balls `B(0, r)` as `r → ∞` along `ℝ`. -/
 noncomputable def upperDensityBallReal : ℝ := Filter.limsup
   (fun r : ℝ ↦ (volume (A ∩ planarBall r)).toReal / (volume (planarBall r)).toReal) Filter.atTop
+
 theorem upperDensityBallReal_def : upperDensityBallReal A = Filter.limsup
     (fun r : ℝ ↦ (volume (A ∩ planarBall r)).toReal / (volume (planarBall r)).toReal)
     Filter.atTop := rfl
@@ -576,6 +581,7 @@ theorem upperDensityBallReal_def : upperDensityBallReal A = Filter.limsup
 noncomputable def upperDensityBallNat : ℝ := Filter.limsup
   (fun n : ℕ ↦ (volume (A ∩ planarBall (n : ℝ))).toReal / (volume (planarBall (n : ℝ))).toReal)
   Filter.atTop
+
 theorem upperDensityBallNat_def : upperDensityBallNat A = Filter.limsup (fun n : ℕ ↦
     (volume (A ∩ planarBall (n : ℝ))).toReal / (volume (planarBall (n : ℝ))).toReal)
     Filter.atTop := rfl
@@ -583,6 +589,7 @@ theorem upperDensityBallNat_def : upperDensityBallNat A = Filter.limsup (fun n :
 /-- Upper density of `A ⊆ ℝ²` with respect to closed squares `[-r, r]²` as `r → ∞` along `ℝ`. -/
 noncomputable def upperDensitySquareReal : ℝ := Filter.limsup
   (fun r : ℝ ↦ (volume (A ∩ planarSquare r)).toReal / (volume (planarSquare r)).toReal) Filter.atTop
+
 theorem upperDensitySquareReal_def : upperDensitySquareReal A = Filter.limsup
     (fun r : ℝ ↦ (volume (A ∩ planarSquare r)).toReal / (volume (planarSquare r)).toReal)
     Filter.atTop := rfl
@@ -591,6 +598,7 @@ theorem upperDensitySquareReal_def : upperDensitySquareReal A = Filter.limsup
 noncomputable def upperDensitySquareNat : ℝ := Filter.limsup
   (fun n : ℕ ↦ (volume (A ∩ planarSquare (n : ℝ))).toReal / (volume (planarSquare (n : ℝ))).toReal)
   Filter.atTop
+
 theorem upperDensitySquareNat_def : upperDensitySquareNat A = Filter.limsup (fun n : ℕ ↦
     (volume (A ∩ planarSquare (n : ℝ))).toReal / (volume (planarSquare (n : ℝ))).toReal)
     Filter.atTop := rfl
@@ -599,31 +607,38 @@ theorem upperDensitySquareNat_def : upperDensitySquareNat A = Filter.limsup (fun
 theorem isBoundedUnder_upperDensityBallReal : Filter.IsBoundedUnder (· ≤ ·) Filter.atTop
     (fun r : ℝ ↦ (volume (A ∩ planarBall r)).toReal / (volume (planarBall r)).toReal) :=
   isBoundedUnder_windowRatio Filter.atTop id planarBall volume_planarBall_ne_top A
+
 /-- The real-radius open-ball density ratios are cobounded above along `Filter.atTop`. -/
 theorem isCoboundedUnder_upperDensityBallReal : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop
     (fun r : ℝ ↦ (volume (A ∩ planarBall r)).toReal / (volume (planarBall r)).toReal) :=
   isCoboundedUnder_windowRatio Filter.atTop id planarBall A
+
 /-- The integer-radius open-ball density ratios are bounded above along `Filter.atTop`. -/
 theorem isBoundedUnder_upperDensityBallNat : Filter.IsBoundedUnder (· ≤ ·) Filter.atTop (fun n : ℕ ↦
     (volume (A ∩ planarBall (n : ℝ))).toReal / (volume (planarBall (n : ℝ))).toReal) :=
   isBoundedUnder_windowRatio Filter.atTop Nat.cast planarBall volume_planarBall_ne_top A
+
 /-- The integer-radius open-ball density ratios are cobounded above along `Filter.atTop`. -/
 theorem isCoboundedUnder_upperDensityBallNat : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop
     (fun n : ℕ ↦ (volume (A ∩ planarBall (n : ℝ))).toReal / (volume (planarBall (n : ℝ))).toReal) :=
   isCoboundedUnder_windowRatio Filter.atTop Nat.cast planarBall A
+
 /-- The real-side closed-square density ratios are bounded above along `Filter.atTop`. -/
 theorem isBoundedUnder_upperDensitySquareReal : Filter.IsBoundedUnder (· ≤ ·) Filter.atTop
     (fun r : ℝ ↦ (volume (A ∩ planarSquare r)).toReal / (volume (planarSquare r)).toReal) :=
   isBoundedUnder_windowRatio Filter.atTop id planarSquare volume_planarSquare_ne_top A
+
 /-- The real-side closed-square density ratios are cobounded above along `Filter.atTop`. -/
 theorem isCoboundedUnder_upperDensitySquareReal : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop
     (fun r : ℝ ↦ (volume (A ∩ planarSquare r)).toReal / (volume (planarSquare r)).toReal) :=
   isCoboundedUnder_windowRatio Filter.atTop id planarSquare A
+
 /-- The integer-side closed-square density ratios are bounded above along `Filter.atTop`. -/
 theorem isBoundedUnder_upperDensitySquareNat : Filter.IsBoundedUnder (· ≤ ·) Filter.atTop
     (fun n : ℕ ↦
       (volume (A ∩ planarSquare (n : ℝ))).toReal / (volume (planarSquare (n : ℝ))).toReal) :=
   isBoundedUnder_windowRatio Filter.atTop Nat.cast planarSquare volume_planarSquare_ne_top A
+
 /-- The integer-side closed-square density ratios are cobounded above along `Filter.atTop`. -/
 theorem isCoboundedUnder_upperDensitySquareNat : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop
     (fun n : ℕ ↦
@@ -634,27 +649,34 @@ theorem isCoboundedUnder_upperDensitySquareNat : Filter.IsCoboundedUnder (· ≤
 theorem upperDensityBallReal_nonneg : 0 ≤ upperDensityBallReal A :=
   Filter.le_limsup_of_frequently_le (Filter.Frequently.of_forall fun _ ↦ by positivity)
     (isBoundedUnder_upperDensityBallReal A)
+
 /-- Unit upper bound `upperDensityBallReal A ≤ 1`. -/
 theorem upperDensityBallReal_le_one : upperDensityBallReal A ≤ 1 :=
   limsup_windowRatio_le_one Filter.atTop id planarBall volume_planarBall_ne_top A
+
 /-- Nonnegativity of `upperDensityBallNat A`. -/
 theorem upperDensityBallNat_nonneg : 0 ≤ upperDensityBallNat A :=
   Filter.le_limsup_of_frequently_le (Filter.Frequently.of_forall fun _ ↦ by positivity)
     (isBoundedUnder_upperDensityBallNat A)
+
 /-- Unit upper bound `upperDensityBallNat A ≤ 1`. -/
 theorem upperDensityBallNat_le_one : upperDensityBallNat A ≤ 1 :=
   limsup_windowRatio_le_one Filter.atTop Nat.cast planarBall volume_planarBall_ne_top A
+
 /-- Nonnegativity of `upperDensitySquareReal A`. -/
 theorem upperDensitySquareReal_nonneg : 0 ≤ upperDensitySquareReal A :=
   Filter.le_limsup_of_frequently_le (Filter.Frequently.of_forall fun _ ↦ by positivity)
     (isBoundedUnder_upperDensitySquareReal A)
+
 /-- Unit upper bound `upperDensitySquareReal A ≤ 1`. -/
 theorem upperDensitySquareReal_le_one : upperDensitySquareReal A ≤ 1 :=
   limsup_windowRatio_le_one Filter.atTop id planarSquare volume_planarSquare_ne_top A
+
 /-- Nonnegativity of `upperDensitySquareNat A`. -/
 theorem upperDensitySquareNat_nonneg : 0 ≤ upperDensitySquareNat A :=
   Filter.le_limsup_of_frequently_le (Filter.Frequently.of_forall fun _ ↦ by positivity)
     (isBoundedUnder_upperDensitySquareNat A)
+
 /-- Unit upper bound `upperDensitySquareNat A ≤ 1`. -/
 theorem upperDensitySquareNat_le_one : upperDensitySquareNat A ≤ 1 :=
   limsup_windowRatio_le_one Filter.atTop Nat.cast planarSquare volume_planarSquare_ne_top A
@@ -682,32 +704,42 @@ end WindowDensities
 
 @[simp] theorem upperDensityBallReal_empty : upperDensityBallReal ∅ = 0 :=
   limsup_windowRatio_empty Filter.atTop id planarBall
+
 @[simp] theorem upperDensityBallNat_empty : upperDensityBallNat ∅ = 0 :=
   limsup_windowRatio_empty Filter.atTop Nat.cast planarBall
+
 @[simp] theorem upperDensitySquareReal_empty : upperDensitySquareReal ∅ = 0 :=
   limsup_windowRatio_empty Filter.atTop id planarSquare
+
 @[simp] theorem upperDensitySquareNat_empty : upperDensitySquareNat ∅ = 0 :=
   limsup_windowRatio_empty Filter.atTop Nat.cast planarSquare
 
 /-- Supremal upper density over Lebesgue null-measurable unit-distance-free sets (real balls). -/
 noncomputable def m1BallReal : ℝ := sSup {d : ℝ | ∃ A : Set (EuclideanSpace ℝ (Fin 2)),
   NullMeasurableSet A volume ∧ IsUnitDistFree A ∧ upperDensityBallReal A = d}
+
 theorem m1BallReal_def : m1BallReal = sSup {d : ℝ | ∃ A : Set (EuclideanSpace ℝ (Fin 2)),
     NullMeasurableSet A volume ∧ IsUnitDistFree A ∧ upperDensityBallReal A = d} := rfl
+
 /-- Supremal upper density over Lebesgue null-measurable unit-distance-free sets (integer balls). -/
 noncomputable def m1BallNat : ℝ := sSup {d : ℝ | ∃ A : Set (EuclideanSpace ℝ (Fin 2)),
   NullMeasurableSet A volume ∧ IsUnitDistFree A ∧ upperDensityBallNat A = d}
+
 theorem m1BallNat_def : m1BallNat = sSup {d : ℝ | ∃ A : Set (EuclideanSpace ℝ (Fin 2)),
     NullMeasurableSet A volume ∧ IsUnitDistFree A ∧ upperDensityBallNat A = d} := rfl
+
 /-- Supremal upper density over Lebesgue null-measurable unit-distance-free sets (real squares). -/
 noncomputable def m1SquareReal : ℝ := sSup {d : ℝ | ∃ A : Set (EuclideanSpace ℝ (Fin 2)),
   NullMeasurableSet A volume ∧ IsUnitDistFree A ∧ upperDensitySquareReal A = d}
+
 theorem m1SquareReal_def : m1SquareReal = sSup {d : ℝ | ∃ A : Set (EuclideanSpace ℝ (Fin 2)),
     NullMeasurableSet A volume ∧ IsUnitDistFree A ∧ upperDensitySquareReal A = d} := rfl
+
 /-- Supremal upper density over Lebesgue null-measurable unit-distance-free sets
 (integer squares). -/
 noncomputable def m1SquareNat : ℝ := sSup {d : ℝ | ∃ A : Set (EuclideanSpace ℝ (Fin 2)),
   NullMeasurableSet A volume ∧ IsUnitDistFree A ∧ upperDensitySquareNat A = d}
+
 theorem m1SquareNat_def : m1SquareNat = sSup {d : ℝ | ∃ A : Set (EuclideanSpace ℝ (Fin 2)),
     NullMeasurableSet A volume ∧ IsUnitDistFree A ∧ upperDensitySquareNat A = d} := rfl
 
@@ -749,16 +781,19 @@ theorem m1BallReal_eq_sSup_measurableSet : m1BallReal = sSup {d : ℝ | ∃ A :
     Set (EuclideanSpace ℝ (Fin 2)), MeasurableSet A ∧ IsUnitDistFree A ∧
       upperDensityBallReal A = d} :=
   m1_eq_sSup_measurableSet_aux Filter.atTop id planarBall volume_planarBall_ne_top
+
 /-- `m1BallNat` equals the supremum over Borel `MeasurableSet` unit-distance-free sets. -/
 theorem m1BallNat_eq_sSup_measurableSet : m1BallNat = sSup {d : ℝ | ∃ A :
     Set (EuclideanSpace ℝ (Fin 2)), MeasurableSet A ∧ IsUnitDistFree A ∧
       upperDensityBallNat A = d} :=
   m1_eq_sSup_measurableSet_aux Filter.atTop Nat.cast planarBall volume_planarBall_ne_top
+
 /-- `m1SquareReal` equals the supremum over Borel `MeasurableSet` unit-distance-free sets. -/
 theorem m1SquareReal_eq_sSup_measurableSet : m1SquareReal = sSup {d : ℝ | ∃ A :
     Set (EuclideanSpace ℝ (Fin 2)), MeasurableSet A ∧ IsUnitDistFree A ∧
       upperDensitySquareReal A = d} :=
   m1_eq_sSup_measurableSet_aux Filter.atTop id planarSquare volume_planarSquare_ne_top
+
 /-- `m1SquareNat` equals the supremum over Borel `MeasurableSet` unit-distance-free sets. -/
 theorem m1SquareNat_eq_sSup_measurableSet : m1SquareNat = sSup {d : ℝ | ∃ A :
     Set (EuclideanSpace ℝ (Fin 2)), MeasurableSet A ∧ IsUnitDistFree A ∧
@@ -769,14 +804,17 @@ theorem m1SquareNat_eq_sSup_measurableSet : m1SquareNat = sSup {d : ℝ | ∃ A 
 theorem m1BallReal_nonneg : 0 ≤ m1BallReal :=
   le_csSup (m1_set_bddAbove Filter.atTop id planarBall volume_planarBall_ne_top)
     ⟨∅, nullMeasurableSet_empty, isUnitDistFree_empty, upperDensityBallReal_empty⟩
+
 /-- Nonnegativity of `m1BallNat`. -/
 theorem m1BallNat_nonneg : 0 ≤ m1BallNat :=
   le_csSup (m1_set_bddAbove Filter.atTop Nat.cast planarBall volume_planarBall_ne_top)
     ⟨∅, nullMeasurableSet_empty, isUnitDistFree_empty, upperDensityBallNat_empty⟩
+
 /-- Nonnegativity of `m1SquareReal`. -/
 theorem m1SquareReal_nonneg : 0 ≤ m1SquareReal :=
   le_csSup (m1_set_bddAbove Filter.atTop id planarSquare volume_planarSquare_ne_top)
     ⟨∅, nullMeasurableSet_empty, isUnitDistFree_empty, upperDensitySquareReal_empty⟩
+
 /-- Nonnegativity of `m1SquareNat`. -/
 theorem m1SquareNat_nonneg : 0 ≤ m1SquareNat :=
   le_csSup (m1_set_bddAbove Filter.atTop Nat.cast planarSquare volume_planarSquare_ne_top)
@@ -788,6 +826,7 @@ theorem m1BallNat_le_m1BallReal : m1BallNat ≤ m1BallReal :=
     rintro _ ⟨A, hA, hAfree, rfl⟩
     exact (upperDensityBallNat_le_upperDensityBallReal A).trans (le_csSup
       (m1_set_bddAbove Filter.atTop id planarBall volume_planarBall_ne_top) ⟨A, hA, hAfree, rfl⟩))
+
 /-- Comparison `m1SquareNat ≤ m1SquareReal`. -/
 theorem m1SquareNat_le_m1SquareReal : m1SquareNat ≤ m1SquareReal :=
   csSup_le (m1_set_nonempty Filter.atTop Nat.cast planarSquare) (by
@@ -1080,12 +1119,15 @@ theorem m1SquareNat_le_worstFiniteIndepRatio : m1SquareNat ≤ worstFiniteIndepR
 /-- Moser-spindle upper bound `m1BallReal ≤ 2 / 7`. -/
 theorem m1BallReal_le_two_sevenths : m1BallReal ≤ 2 / 7 :=
   m1BallReal_le_worstFiniteIndepRatio.trans worstFiniteIndepRatio_le_two_sevenths
+
 /-- Moser-spindle upper bound `m1BallNat ≤ 2 / 7`. -/
 theorem m1BallNat_le_two_sevenths : m1BallNat ≤ 2 / 7 :=
   m1BallNat_le_worstFiniteIndepRatio.trans worstFiniteIndepRatio_le_two_sevenths
+
 /-- Moser-spindle upper bound `m1SquareReal ≤ 2 / 7`. -/
 theorem m1SquareReal_le_two_sevenths : m1SquareReal ≤ 2 / 7 :=
   m1SquareReal_le_worstFiniteIndepRatio.trans worstFiniteIndepRatio_le_two_sevenths
+
 /-- Moser-spindle upper bound `m1SquareNat ≤ 2 / 7`. -/
 theorem m1SquareNat_le_two_sevenths : m1SquareNat ≤ 2 / 7 :=
   m1SquareNat_le_worstFiniteIndepRatio.trans worstFiniteIndepRatio_le_two_sevenths

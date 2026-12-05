@@ -59,8 +59,10 @@ an ensemble $u : \iota \to \mathbb{R}$ over a finite sample set $s$, returning $
 $s = \emptyset$ by totalized division. -/
 noncomputable def empiricalCdf (s : Finset ι) (u : ι → ℝ) (t : ℝ) : ℝ :=
   ((s.filter fun i ↦ u i ≤ t).card : ℝ) / (s.card : ℝ)
+
 lemma empiricalCdf_def (s : Finset ι) (u : ι → ℝ) (t : ℝ) :
     empiricalCdf s u t = ((s.filter fun i ↦ u i ≤ t).card : ℝ) / (s.card : ℝ) := rfl
+
 @[simp, grind =]
 lemma empiricalCdf_empty (u : ι → ℝ) (t : ℝ) : empiricalCdf (∅ : Finset ι) u t = 0 := by
   simp [empiricalCdf_def]
@@ -110,10 +112,12 @@ returning $0$ when $s = \emptyset$ by totalized division. -/
 noncomputable def ensembleCrps (s : Finset ι) (u : ι → ℝ) (y : ℝ) : ℝ :=
   (∑ i ∈ s, |u i - y|) / (s.card : ℝ) -
     (∑ i ∈ s, ∑ j ∈ s, |u i - u j|) / (2 * (s.card : ℝ) ^ 2)
+
 lemma ensembleCrps_def (s : Finset ι) (u : ι → ℝ) (y : ℝ) :
     ensembleCrps s u y =
       (∑ i ∈ s, |u i - y|) / (s.card : ℝ) -
         (∑ i ∈ s, ∑ j ∈ s, |u i - u j|) / (2 * (s.card : ℝ) ^ 2) := rfl
+
 @[simp, grind =]
 lemma ensembleCrps_empty (u : ι → ℝ) (y : ℝ) : ensembleCrps (∅ : Finset ι) u y = 0 := by
   simp [ensembleCrps_def]
@@ -130,13 +134,16 @@ a finite evaluation grid `grid`, returning $0$ when `grid` or `s` is empty. -/
 noncomputable def meanEnsembleCrps (grid : Finset κ) (s : Finset ι)
     (u : ι → κ → ℝ) (y : κ → ℝ) : ℝ :=
   (∑ x ∈ grid, ensembleCrps s (fun i ↦ u i x) (y x)) / (grid.card : ℝ)
+
 lemma meanEnsembleCrps_def (grid : Finset κ) (s : Finset ι) (u : ι → κ → ℝ) (y : κ → ℝ) :
     meanEnsembleCrps grid s u y =
       (∑ x ∈ grid, ensembleCrps s (fun i ↦ u i x) (y x)) / (grid.card : ℝ) := rfl
+
 @[simp, grind =]
 lemma meanEnsembleCrps_empty_grid (s : Finset ι) (u : ι → κ → ℝ) (y : κ → ℝ) :
     meanEnsembleCrps (∅ : Finset κ) s u y = 0 := by
   simp [meanEnsembleCrps_def]
+
 @[simp, grind =]
 lemma meanEnsembleCrps_empty_ensemble (grid : Finset κ) (u : ι → κ → ℝ) (y : κ → ℝ) :
     meanEnsembleCrps grid (∅ : Finset ι) u y = 0 := by
@@ -485,9 +492,11 @@ variable {κ α : Type*}
 over a finite evaluation grid `grid`, returning $0$ when `grid = ∅` by totalized division. -/
 noncomputable def intervalCoverage (grid : Finset κ) (lo hi : κ → ℝ) (y : κ → ℝ) : ℝ :=
   ((grid.filter fun x ↦ y x ∈ Set.Icc (lo x) (hi x)).card : ℝ) / (grid.card : ℝ)
+
 lemma intervalCoverage_def (grid : Finset κ) (lo hi : κ → ℝ) (y : κ → ℝ) :
     intervalCoverage grid lo hi y =
       ((grid.filter fun x ↦ y x ∈ Set.Icc (lo x) (hi x)).card : ℝ) / (grid.card : ℝ) := rfl
+
 @[simp, grind =]
 lemma intervalCoverage_empty (lo hi : κ → ℝ) (y : κ → ℝ) :
     intervalCoverage (∅ : Finset κ) lo hi y = 0 := by
@@ -542,9 +551,11 @@ theorem intervalCoverage_eq_zero_iff (grid : Finset κ) (lo hi y : κ → ℝ) :
 across a finite level set `levels`, returning $0$ when `levels = ∅` by totalized division. -/
 noncomputable def coverageCalibrationMse (levels : Finset α) (cov nom : α → ℝ) : ℝ :=
   (∑ l ∈ levels, (cov l - nom l) ^ 2) / (levels.card : ℝ)
+
 lemma coverageCalibrationMse_def (levels : Finset α) (cov nom : α → ℝ) :
     coverageCalibrationMse levels cov nom =
       (∑ l ∈ levels, (cov l - nom l) ^ 2) / (levels.card : ℝ) := rfl
+
 @[simp, grind =]
 lemma coverageCalibrationMse_empty (cov nom : α → ℝ) :
     coverageCalibrationMse (∅ : Finset α) cov nom = 0 := by

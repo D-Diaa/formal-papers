@@ -44,9 +44,11 @@ local notation "MDiffH1" => MDifferentiableAt 𝓘(ℝ, Euclid3) 𝓘(ℝ, ℂ)
 
 private noncomputable def vecXEuclid (v : Euclid3) : Euclid3 :=
   EuclideanSpace.single (0 : Fin 3) (1 : ℝ) + (2 * v 1) • EuclideanSpace.single (2 : Fin 3) (1 : ℝ)
+
 private noncomputable def vecYEuclid (v : Euclid3) : Euclid3 :=
   EuclideanSpace.single (1 : Fin 3) (1 : ℝ) +
     (-2 * v 0) • EuclideanSpace.single (2 : Fin 3) (1 : ℝ)
+
 private noncomputable def vecTEuclid (_ : Euclid3) : Euclid3 :=
   EuclideanSpace.single (2 : Fin 3) (1 : ℝ)
 
@@ -126,6 +128,7 @@ private lemma leftXC_zero_zCoord (p : CRHeisenberg 1) : leftXC 0 zCoord p = 1 :=
     fun s : ℝ ↦ p.zCoord + (s : ℂ) by funext s; simp [mul_horizBasisRe, zCoord_def]]
   simpa using ((Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt 0
     (hasDerivAt_id (0 : ℝ))).const_add p.zCoord).deriv
+
 private lemma leftYC_zero_zCoord (p : CRHeisenberg 1) : leftYC 0 zCoord p = Complex.I := by
   rw [leftYC_def, show (fun s : ℝ ↦ (p * horizBasisIm (0 : Fin 1) s).zCoord) =
     fun s : ℝ ↦ p.zCoord + (s : ℂ) * Complex.I by funext s; simp [mul_horizBasisIm, zCoord_def]]
@@ -136,33 +139,44 @@ private lemma leftYC_zero_zCoord (p : CRHeisenberg 1) : leftYC 0 zCoord p = Comp
 @[simp, grind =] theorem crZ1_zCoord (p : CRHeisenberg 1) : crZ1 zCoord p = 1 := by
   rw [crZ1_def, crZ_def, leftXC_zero_zCoord, leftYC_zero_zCoord]
   linear_combination -(2 : ℂ)⁻¹ * Complex.I_sq
+
 /-- Evaluation `(Z̄ z)(p) = 0` on `CRHeisenberg 1`. -/
 @[simp, grind =] theorem crZBar1_zCoord (p : CRHeisenberg 1) : crZBar1 zCoord p = 0 := by
   rw [crZBar1_def, crZBar_def, leftXC_zero_zCoord, leftYC_zero_zCoord]
   linear_combination (2 : ℂ)⁻¹ * Complex.I_sq
+
 /-- Evaluation `(T z)(p) = 0` on `CRHeisenberg 1`. -/
 @[simp, grind =] theorem vertTC_zCoord (p : CRHeisenberg 1) : vertTC zCoord p = 0 := by
   rw [vertTC_def, show (fun s : ℝ ↦ (p * vertBasis (n := 1) s).zCoord) = fun _ : ℝ ↦ p.zCoord by
     funext s; simp [mul_vertBasis, zCoord_def], deriv_const]
+
 /-- Evaluation `(Z z̄)(p) = 0` on `CRHeisenberg 1`. -/
 @[grind =] theorem crZ1_star_zCoord (p : CRHeisenberg 1) :
     crZ1 (fun q ↦ star q.zCoord) p = 0 := by rw [← star_crZBar1, crZBar1_zCoord, star_zero]
+
 /-- Evaluation `(Z̄ z̄)(p) = 1` on `CRHeisenberg 1`. -/
 @[grind =] theorem crZBar1_star_zCoord (p : CRHeisenberg 1) :
     crZBar1 (fun q ↦ star q.zCoord) p = 1 := by rw [← star_crZ1, crZ1_zCoord, star_one]
+
 /-- Evaluation `(T z̄)(p) = 0` on `CRHeisenberg 1`. -/
 @[grind =] theorem vertTC_star_zCoord (p : CRHeisenberg 1) :
     vertTC (fun q ↦ star q.zCoord) p = 0 := by rw [← star_vertTC, vertTC_zCoord, star_zero]
+
 @[simp, grind =] theorem crZ1_conj_zCoord (p : CRHeisenberg 1) :
     crZ1 (fun q ↦ (starRingEnd ℂ) q.zCoord) p = 0 := crZ1_star_zCoord p
+
 @[simp, grind =] theorem crZBar1_conj_zCoord (p : CRHeisenberg 1) :
     crZBar1 (fun q ↦ (starRingEnd ℂ) q.zCoord) p = 1 := crZBar1_star_zCoord p
+
 @[simp, grind =] theorem vertTC_conj_zCoord (p : CRHeisenberg 1) :
     vertTC (fun q ↦ (starRingEnd ℂ) q.zCoord) p = 0 := vertTC_star_zCoord p
+
 @[simp, grind =] theorem crZ1_comp_conj_zCoord (p : CRHeisenberg 1) :
     crZ1 ((starRingEnd ℂ) ∘ zCoord) p = 0 := crZ1_star_zCoord p
+
 @[simp, grind =] theorem crZBar1_comp_conj_zCoord (p : CRHeisenberg 1) :
     crZBar1 ((starRingEnd ℂ) ∘ zCoord) p = 1 := crZBar1_star_zCoord p
+
 @[simp, grind =] theorem vertTC_comp_conj_zCoord (p : CRHeisenberg 1) :
     vertTC ((starRingEnd ℂ) ∘ zCoord) p = 0 := vertTC_star_zCoord p
 
@@ -171,12 +185,14 @@ private lemma leftX_zero_vert (p : CRHeisenberg 1) :
   rw [leftX_def, show (fun s : ℝ ↦ (p * horizBasisRe (0 : Fin 1) s).vert) =
     fun s : ℝ ↦ p.vert + 2 * p.zCoord.im * s by funext s; rw [mul_horizBasisRe, zCoord_def]; ring]
   simp
+
 private lemma leftY_zero_vert (p : CRHeisenberg 1) :
     leftY 0 CRHeisenberg.vert p = -2 * p.zCoord.re := by
   rw [leftY_def, show (fun s : ℝ ↦ (p * horizBasisIm (0 : Fin 1) s).vert) =
     fun s : ℝ ↦ p.vert + (-2 * p.zCoord.re) * s by
     funext s; rw [mul_horizBasisIm, zCoord_def]; ring]
   simp
+
 @[simp, grind =] theorem vertT_vert {n : ℕ} (p : CRHeisenberg n) :
     vertT CRHeisenberg.vert p = 1 := by
   rw [vertT_def, show (fun s : ℝ ↦ (p * vertBasis (n := n) s).vert) = fun s : ℝ ↦ p.vert + s by
@@ -186,17 +202,22 @@ private lemma leftY_zero_vert (p : CRHeisenberg 1) :
 @[simp, grind =] theorem crZ1_vert (p : CRHeisenberg 1) :
     crZ1 (fun q ↦ (q.vert : ℂ)) p = Complex.I * star p.zCoord := by
   rw [crZ1_def, crZ_ofReal, leftX_zero_vert, leftY_zero_vert]; apply Complex.ext <;> simp
+
 /-- Evaluation `(Z̄ t)(p) = -i z(p)` on `CRHeisenberg 1`. -/
 @[simp, grind =] theorem crZBar1_vert (p : CRHeisenberg 1) :
     crZBar1 (fun q ↦ (q.vert : ℂ)) p = -Complex.I * p.zCoord := by
   rw [crZBar1_def, crZBar_ofReal, leftX_zero_vert, leftY_zero_vert]; apply Complex.ext <;> simp
+
 /-- Evaluation `(T t)(p) = 1` on `CRHeisenberg n`. -/
 @[grind =] theorem vertTC_vert {n : ℕ} (p : CRHeisenberg n) :
     vertTC (fun q ↦ (q.vert : ℂ)) p = 1 := by rw [vertTC_ofReal, vertT_vert, Complex.ofReal_one]
+
 @[simp, grind =] theorem crZ1_comp_ofReal_vert (p : CRHeisenberg 1) :
     crZ1 (Complex.ofReal ∘ CRHeisenberg.vert) p = Complex.I * star p.zCoord := crZ1_vert p
+
 @[simp, grind =] theorem crZBar1_comp_ofReal_vert (p : CRHeisenberg 1) :
     crZBar1 (Complex.ofReal ∘ CRHeisenberg.vert) p = -Complex.I * p.zCoord := crZBar1_vert p
+
 @[simp, grind =] theorem vertTC_comp_ofReal_vert {n : ℕ} (p : CRHeisenberg n) :
     vertTC (Complex.ofReal ∘ CRHeisenberg.vert) p = 1 := vertTC_vert p
 
@@ -220,43 +241,54 @@ private lemma mdifferentiableAt_coord_pieces (p : CRHeisenberg 1) :
   obtain ⟨hdz, hdsz, hdv, hdmul⟩ := mdifferentiableAt_coord_pieces p
   rw [funext complexPotential_eq_vert_add_mul_conj, crZ1_add hdv hdmul, crZ1_vert, crZ1_const_mul,
     crZ1_mul hdz hdsz, crZ1_zCoord, crZ1_star_zCoord]; ring
+
 /-- Evaluation `(Z̄ u)(p) = 0`: `complexPotential` is annihilated by `crZBar1`. -/
 @[simp, grind =] theorem crZBar1_complexPotential (p : CRHeisenberg 1) :
     crZBar1 complexPotential p = 0 := by
   obtain ⟨hdz, hdsz, hdv, hdmul⟩ := mdifferentiableAt_coord_pieces p
   rw [funext complexPotential_eq_vert_add_mul_conj, crZBar1_add hdv hdmul, crZBar1_vert,
     crZBar1_const_mul, crZBar1_mul hdz hdsz, crZBar1_zCoord, crZBar1_star_zCoord]; ring
+
 /-- Evaluation `(T u)(p) = 1` for the complex potential `u = t + i |z|^2`. -/
 @[simp, grind =] theorem vertTC_complexPotential (p : CRHeisenberg 1) :
     vertTC complexPotential p = 1 := by
   obtain ⟨hdz, hdsz, hdv, hdmul⟩ := mdifferentiableAt_coord_pieces p
   rw [funext complexPotential_eq_vert_add_mul_conj, vertTC_add (n := 1) hdv hdmul, vertTC_vert,
     vertTC_const_mul, vertTC_mul (n := 1) hdz hdsz, vertTC_zCoord, vertTC_star_zCoord]; ring
+
 /-- Evaluation `(Z ū)(p) = 0` for the conjugate complex potential. -/
 @[grind =] theorem crZ1_star_complexPotential (p : CRHeisenberg 1) :
     crZ1 (fun q ↦ star q.complexPotential) p = 0 := by
   rw [← star_crZBar1, crZBar1_complexPotential, star_zero]
+
 /-- Evaluation `(Z̄ ū)(p) = -2 i z(p)` for the conjugate complex potential. -/
 @[grind =] theorem crZBar1_star_complexPotential (p : CRHeisenberg 1) :
     crZBar1 (fun q ↦ star q.complexPotential) p = -2 * Complex.I * p.zCoord := by
   rw [← star_crZ1, crZ1_complexPotential]
   simp only [star_mul', star_ofNat, Complex.star_def, Complex.conj_I, Complex.conj_conj]; ring
+
 /-- Evaluation `(T ū)(p) = 1` for the conjugate complex potential. -/
 @[grind =] theorem vertTC_star_complexPotential (p : CRHeisenberg 1) :
     vertTC (fun q ↦ star q.complexPotential) p = 1 := by
   rw [← star_vertTC, vertTC_complexPotential, star_one]
+
 @[simp, grind =] theorem crZ1_conj_complexPotential (p : CRHeisenberg 1) :
     crZ1 (fun q ↦ (starRingEnd ℂ) q.complexPotential) p = 0 := crZ1_star_complexPotential p
+
 @[simp, grind =] theorem crZBar1_conj_complexPotential (p : CRHeisenberg 1) :
     crZBar1 (fun q ↦ (starRingEnd ℂ) q.complexPotential) p = -2 * Complex.I * p.zCoord :=
   crZBar1_star_complexPotential p
+
 @[simp, grind =] theorem vertTC_conj_complexPotential (p : CRHeisenberg 1) :
     vertTC (fun q ↦ (starRingEnd ℂ) q.complexPotential) p = 1 := vertTC_star_complexPotential p
+
 @[simp, grind =] theorem crZ1_comp_conj_complexPotential (p : CRHeisenberg 1) :
     crZ1 ((starRingEnd ℂ) ∘ complexPotential) p = 0 := crZ1_star_complexPotential p
+
 @[simp, grind =] theorem crZBar1_comp_conj_complexPotential (p : CRHeisenberg 1) :
     crZBar1 ((starRingEnd ℂ) ∘ complexPotential) p = -2 * Complex.I * p.zCoord :=
   crZBar1_star_complexPotential p
+
 @[simp, grind =] theorem vertTC_comp_conj_complexPotential (p : CRHeisenberg 1) :
     vertTC ((starRingEnd ℂ) ∘ complexPotential) p = 1 := vertTC_star_complexPotential p
 
@@ -273,9 +305,11 @@ local notation "CMDiff2H1" => ContMDiffAt 𝓘(ℝ, Euclid3) 𝓘(ℝ, ℂ) 2
 private lemma contDiff_vecXEuclid : ContDiff ℝ ω vecXEuclid :=
   contDiff_const.add
     ((contDiff_const.mul (EuclideanSpace.proj 1 : Euclid3 →L[ℝ] ℝ).contDiff).smul contDiff_const)
+
 private lemma contDiff_vecYEuclid : ContDiff ℝ ω vecYEuclid :=
   contDiff_const.add
     ((contDiff_const.mul (EuclideanSpace.proj 0 : Euclid3 →L[ℝ] ℝ).contDiff).smul contDiff_const)
+
 private lemma contDiff_vecTEuclid : ContDiff ℝ ω vecTEuclid := contDiff_const
 
 private lemma hasFDerivAt_shear (i j : Fin 3) (c : ℝ) (v : Euclid3) :

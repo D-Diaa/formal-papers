@@ -58,45 +58,60 @@ def IsEntireWeight (v : ℝ → ℝ) : Prop :=
 variable {v v₁ v₂ v₃ : ℝ → ℝ}
 
 lemma IsEntireWeight.pos (hv : IsEntireWeight v) {t : ℝ} (ht : 0 ≤ t) : 0 < v t := hv.1 t ht
+
 lemma IsEntireWeight.nonneg (hv : IsEntireWeight v) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ v t := (hv.pos ht).le
+
 lemma IsEntireWeight.ne_zero (hv : IsEntireWeight v) {t : ℝ} (ht : 0 ≤ t) : v t ≠ 0 :=
   (hv.pos ht).ne'
+
 lemma IsEntireWeight.continuousOn (hv : IsEntireWeight v) : ContinuousOn v (Set.Ici 0) := hv.2.1
+
 lemma IsEntireWeight.antitoneOn (hv : IsEntireWeight v) : AntitoneOn v (Set.Ici 0) := hv.2.2.1
+
 lemma IsEntireWeight.rapidlyDecreasing (hv : IsEntireWeight v) (k : ℕ) :
     Tendsto (fun t : ℝ ↦ t ^ k * v t) atTop (𝓝 0) := hv.2.2.2 k
+
 lemma IsEntireWeight.tendsto_zero (hv : IsEntireWeight v) : Tendsto v atTop (𝓝 0) := by
   simpa using hv.rapidlyDecreasing 0
+
 lemma IsEntireWeight.le_zero (hv : IsEntireWeight v) {t : ℝ} (ht : 0 ≤ t) : v t ≤ v 0 :=
   hv.antitoneOn (le_refl 0) ht ht
 
 /-- A normalized entire weight satisfies `v(t) = 1` on `[0, 1]`. -/
 def IsNormalizedEntireWeight (v : ℝ → ℝ) : Prop :=
   IsEntireWeight v ∧ ∀ t ∈ Set.Icc (0 : ℝ) 1, v t = 1
+
 lemma isNormalizedEntireWeight_iff (v : ℝ → ℝ) :
     IsNormalizedEntireWeight v ↔ IsEntireWeight v ∧ ∀ t ∈ Set.Icc (0 : ℝ) 1, v t = 1 := Iff.rfl
+
 lemma IsNormalizedEntireWeight.isEntireWeight (hv : IsNormalizedEntireWeight v) :
     IsEntireWeight v := hv.1
+
 lemma IsNormalizedEntireWeight.eq_one (hv : IsNormalizedEntireWeight v) {t : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) : v t = 1 := hv.2 t ht
 
 /-- The logarithmic weight transform `ω_v(t) = -log(v(t))`. -/
 noncomputable def omegaOfWeight (v : ℝ → ℝ) (t : ℝ) : ℝ := -Real.log (v t)
+
 @[simp, grind =] lemma omegaOfWeight_apply (v : ℝ → ℝ) (t : ℝ) :
     omegaOfWeight v t = -Real.log (v t) := rfl
 
 /-- The exponential-logarithmic transform `φ_v(t) = -log(v(exp t))`. -/
 noncomputable def phiOfWeight (v : ℝ → ℝ) (t : ℝ) : ℝ := -Real.log (v (Real.exp t))
+
 @[simp, grind =] lemma phiOfWeight_apply (v : ℝ → ℝ) (t : ℝ) :
     phiOfWeight v t = -Real.log (v (Real.exp t)) := rfl
 
 /-- An entire weight `v` is log-convex if `t ↦ -log(v(exp t))` is convex on `ℝ`. -/
 def IsLogConvexEntireWeight (v : ℝ → ℝ) : Prop :=
   IsEntireWeight v ∧ ConvexOn ℝ Set.univ (phiOfWeight v)
+
 lemma isLogConvexEntireWeight_iff (v : ℝ → ℝ) :
     IsLogConvexEntireWeight v ↔ IsEntireWeight v ∧ ConvexOn ℝ Set.univ (phiOfWeight v) := Iff.rfl
+
 lemma IsLogConvexEntireWeight.isEntireWeight (hv : IsLogConvexEntireWeight v) :
     IsEntireWeight v := hv.1
+
 lemma IsLogConvexEntireWeight.convexOn_phi (hv : IsLogConvexEntireWeight v) :
     ConvexOn ℝ Set.univ (phiOfWeight v) := hv.2
 
@@ -115,9 +130,12 @@ theorem monotone_phiOfWeight (hv : IsEntireWeight v) : Monotone (phiOfWeight v) 
 
 /-- Weight domination `v₁ ⪯ v₂`: there exists `C ≥ 1` with `v₂(t) ≤ C * v₁(t)` for all `t ≥ 0`. -/
 def WeightPreceq (v₁ v₂ : ℝ → ℝ) : Prop := ∃ C, 1 ≤ C ∧ ∀ t, 0 ≤ t → v₂ t ≤ C * v₁ t
+
 lemma weightPreceq_iff (v₁ v₂ : ℝ → ℝ) :
     WeightPreceq v₁ v₂ ↔ ∃ C, 1 ≤ C ∧ ∀ t, 0 ≤ t → v₂ t ≤ C * v₁ t := Iff.rfl
+
 lemma WeightPreceq.refl (v : ℝ → ℝ) : WeightPreceq v v := ⟨1, le_rfl, fun _ _ ↦ by rw [one_mul]⟩
+
 lemma WeightPreceq.trans (h₁₂ : WeightPreceq v₁ v₂) (h₂₃ : WeightPreceq v₂ v₃) :
     WeightPreceq v₁ v₃ := by
   obtain ⟨C₁, _, hv₁₂⟩ := h₁₂; obtain ⟨C₂, hC₂, hv₂₃⟩ := h₂₃
@@ -127,10 +145,14 @@ lemma WeightPreceq.trans (h₁₂ : WeightPreceq v₁ v₂) (h₂₃ : WeightPre
 
 /-- Equivalence of weights: mutual domination `v₁ ⪯ v₂` and `v₂ ⪯ v₁`. -/
 def WeightEquiv (v₁ v₂ : ℝ → ℝ) : Prop := WeightPreceq v₁ v₂ ∧ WeightPreceq v₂ v₁
+
 lemma weightEquiv_iff (v₁ v₂ : ℝ → ℝ) :
     WeightEquiv v₁ v₂ ↔ WeightPreceq v₁ v₂ ∧ WeightPreceq v₂ v₁ := Iff.rfl
+
 lemma WeightEquiv.refl (v : ℝ → ℝ) : WeightEquiv v v := ⟨WeightPreceq.refl v, WeightPreceq.refl v⟩
+
 lemma WeightEquiv.symm (h : WeightEquiv v₁ v₂) : WeightEquiv v₂ v₁ := ⟨h.2, h.1⟩
+
 lemma WeightEquiv.trans (h₁₂ : WeightEquiv v₁ v₂) (h₂₃ : WeightEquiv v₂ v₃) :
     WeightEquiv v₁ v₃ := ⟨h₁₂.1.trans h₂₃.1, h₂₃.2.trans h₁₂.2⟩
 
@@ -171,11 +193,15 @@ instance instFunLike : FunLike (WeightedEntireInfty v hv) ℂ ℂ where
 
 @[ext] lemma ext {f g : WeightedEntireInfty v hv} (h : ∀ z : ℂ, f z = g z) : f = g :=
   DFunLike.ext f g h
+
 @[simp] lemma mk_apply (f : ℂ → ℂ) (hd : Differentiable ℂ f)
     (hb : BddAbove (Set.range fun z : ℂ ↦ ‖f z‖ * v ‖z‖)) (z : ℂ) :
     WeightedEntireInfty.mk (v := v) (hv := hv) f hd hb z = f z := rfl
+
 lemma differentiable (f : WeightedEntireInfty v hv) : Differentiable ℂ f := f.differentiable'
+
 lemma continuous (f : WeightedEntireInfty v hv) : Continuous f := f.differentiable.continuous
+
 lemma bddAbove (f : WeightedEntireInfty v hv) :
     BddAbove (Set.range fun z : ℂ ↦ ‖f z‖ * v ‖z‖) := f.bddAbove'
 
@@ -191,14 +217,18 @@ private lemma bddAbove_add_or_sub {f g : WeightedEntireInfty v hv} {op : ℂ →
 
 instance instZero : Zero (WeightedEntireInfty v hv) where
   zero := ⟨0, differentiable_const 0, ⟨0, by rintro _ ⟨z, rfl⟩; simp⟩⟩
+
 instance instAdd : Add (WeightedEntireInfty v hv) where
   add f g := ⟨fun z ↦ f z + g z, f.differentiable.add g.differentiable,
     by exact bddAbove_add_or_sub norm_add_le⟩
+
 instance instNeg : Neg (WeightedEntireInfty v hv) where
   neg f := ⟨fun z ↦ -f z, f.differentiable.neg, by simpa only [norm_neg] using f.bddAbove⟩
+
 instance instSub : Sub (WeightedEntireInfty v hv) where
   sub f g := ⟨fun z ↦ f z - g z, f.differentiable.sub g.differentiable,
     by exact bddAbove_add_or_sub norm_sub_le⟩
+
 instance instSMulComplex : SMul ℂ (WeightedEntireInfty v hv) where
   smul c f := ⟨fun z ↦ c * f z, f.differentiable.const_smul c, by
     obtain ⟨Mf, hMf⟩ := f.bddAbove; refine ⟨‖c‖ * Mf, ?_⟩; rintro _ ⟨z, rfl⟩
@@ -206,9 +236,13 @@ instance instSMulComplex : SMul ℂ (WeightedEntireInfty v hv) where
     exact mul_le_mul_of_nonneg_left (hMf ⟨z, rfl⟩) (norm_nonneg c)⟩
 
 @[simp] lemma zero_apply (z : ℂ) : (0 : WeightedEntireInfty v hv) z = 0 := rfl
+
 @[simp] lemma add_apply (f g : WeightedEntireInfty v hv) (z : ℂ) : (f + g) z = f z + g z := rfl
+
 @[simp] lemma neg_apply (f : WeightedEntireInfty v hv) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp] lemma sub_apply (f g : WeightedEntireInfty v hv) (z : ℂ) : (f - g) z = f z - g z := rfl
+
 @[simp] lemma smul_apply (c : ℂ) (f : WeightedEntireInfty v hv) (z : ℂ) :
     (c • f) z = c * f z := rfl
 
@@ -225,11 +259,15 @@ instance instModuleComplex : Module ℂ (WeightedEntireInfty v hv) where
 
 noncomputable instance instNorm : Norm (WeightedEntireInfty v hv) where
   norm f := ⨆ z : ℂ, ‖f z‖ * v ‖z‖
+
 lemma norm_eq_iSup (f : WeightedEntireInfty v hv) : ‖f‖ = ⨆ z : ℂ, ‖f z‖ * v ‖z‖ := rfl
+
 lemma norm_apply_mul_le (f : WeightedEntireInfty v hv) (z : ℂ) : ‖f z‖ * v ‖z‖ ≤ ‖f‖ :=
   le_ciSup f.bddAbove z
+
 lemma norm_apply_le (f : WeightedEntireInfty v hv) (z : ℂ) : ‖f z‖ ≤ ‖f‖ / v ‖z‖ :=
   (le_div_iff₀ (hv.pos (norm_nonneg z))).mpr (f.norm_apply_mul_le z)
+
 lemma norm_le_of_forall_mul_le (f : WeightedEntireInfty v hv) {C : ℝ}
     (h : ∀ z : ℂ, ‖f z‖ * v ‖z‖ ≤ C) : ‖f‖ ≤ C := ciSup_le h
 
@@ -258,6 +296,7 @@ theorem normedCore : NormedSpace.Core ℂ (WeightedEntireInfty v hv) where
 
 noncomputable instance instNormedAddCommGroup :
     NormedAddCommGroup (WeightedEntireInfty v hv) := NormedAddCommGroup.ofCore normedCore
+
 noncomputable instance instNormedSpace : NormedSpace ℂ (WeightedEntireInfty v hv) :=
   NormedSpace.ofCore normedCore
 
@@ -327,6 +366,7 @@ noncomputable def evalCLM (v : ℝ → ℝ) (hv : IsEntireWeight v) (z : ℂ) :
 
 @[simp] lemma evalCLM_apply (v : ℝ → ℝ) (hv : IsEntireWeight v) (z : ℂ)
     (f : WeightedEntireInfty v hv) : evalCLM v hv z f = f z := rfl
+
 theorem norm_evalCLM_le (v : ℝ → ℝ) (hv : IsEntireWeight v) (z : ℂ) :
     ‖evalCLM v hv z‖ ≤ (v ‖z‖)⁻¹ :=
   LinearMap.mkContinuous_norm_le _ (inv_nonneg.mpr (hv.nonneg (norm_nonneg z))) _
@@ -340,6 +380,7 @@ def monomial (v : ℝ → ℝ) (hv : IsEntireWeight v) (p : ℕ) : WeightedEntir
 
 @[simp] lemma monomial_apply (v : ℝ → ℝ) (hv : IsEntireWeight v) (p : ℕ) (z : ℂ) :
     monomial v hv p z = z ^ p := rfl
+
 theorem norm_monomial (v : ℝ → ℝ) (hv : IsEntireWeight v) (p : ℕ) :
     ‖monomial v hv p‖ = ⨆ t : Set.Ici (0 : ℝ), (t : ℝ) ^ p * v t :=
   le_antisymm
@@ -373,6 +414,7 @@ noncomputable def inclusionInfty {v₁ v₂ : ℝ → ℝ} (hv₁ : IsEntireWeig
 @[simp] lemma inclusionInfty_apply {v₁ v₂ : ℝ → ℝ} (hv₁ : IsEntireWeight v₁)
     (hv₂ : IsEntireWeight v₂) (h : WeightPreceq v₁ v₂) (f : WeightedEntireInfty v₁ hv₁) (z : ℂ) :
     inclusionInfty hv₁ hv₂ h f z = f z := rfl
+
 theorem norm_inclusionInfty_apply_le {v₁ v₂ : ℝ → ℝ} (hv₁ : IsEntireWeight v₁)
     (hv₂ : IsEntireWeight v₂) (h : WeightPreceq v₁ v₂) {C : ℝ} (hC : 0 ≤ C)
     (hle : ∀ t, 0 ≤ t → v₂ t ≤ C * v₁ t) (f : WeightedEntireInfty v₁ hv₁) :
@@ -405,9 +447,13 @@ instance instFunLike : FunLike (WeightedEntireZero v hv) ℂ ℂ where
 
 @[ext] lemma ext {f g : WeightedEntireZero v hv} (h : ∀ z : ℂ, f z = g z) : f = g :=
   toInfty_injective (WeightedEntireInfty.ext h)
+
 @[simp] lemma toInfty_apply (f : WeightedEntireZero v hv) (z : ℂ) : f.toInfty z = f z := rfl
+
 lemma differentiable (f : WeightedEntireZero v hv) : Differentiable ℂ f := f.toInfty.differentiable
+
 lemma continuous (f : WeightedEntireZero v hv) : Continuous f := f.toInfty.continuous
+
 lemma tendsto_zero (f : WeightedEntireZero v hv) :
     Tendsto (fun z : ℂ ↦ ‖f z‖ * v ‖z‖) (cocompact ℂ) (𝓝 0) := f.tendsto_zero'
 
@@ -420,24 +466,33 @@ private lemma tendsto_zero_add_or_sub {f g : WeightedEntireZero v hv} {op : ℂ 
     (by simpa using f.tendsto_zero.add g.tendsto_zero)
 
 instance instZero : Zero (WeightedEntireZero v hv) where zero := ⟨0, by simp⟩
+
 instance instAdd : Add (WeightedEntireZero v hv) where
   add f g := ⟨f.toInfty + g.toInfty, by exact tendsto_zero_add_or_sub norm_add_le⟩
+
 instance instNeg : Neg (WeightedEntireZero v hv) where
   neg f := ⟨-f.toInfty, by
     simpa only [WeightedEntireInfty.neg_apply, norm_neg] using f.tendsto_zero'⟩
+
 instance instSub : Sub (WeightedEntireZero v hv) where
   sub f g := ⟨f.toInfty - g.toInfty, by exact tendsto_zero_add_or_sub norm_sub_le⟩
+
 instance instSMulComplex : SMul ℂ (WeightedEntireZero v hv) where
   smul c f := ⟨c • f.toInfty, by
     simpa only [WeightedEntireInfty.smul_apply, norm_mul, mul_assoc, mul_zero] using
       f.tendsto_zero'.const_mul ‖c‖⟩
 
 @[simp] lemma zero_apply (z : ℂ) : (0 : WeightedEntireZero v hv) z = 0 := rfl
+
 @[simp] lemma add_apply (f g : WeightedEntireZero v hv) (z : ℂ) : (f + g) z = f z + g z := rfl
+
 @[simp] lemma neg_apply (f : WeightedEntireZero v hv) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp] lemma sub_apply (f g : WeightedEntireZero v hv) (z : ℂ) : (f - g) z = f z - g z := rfl
+
 @[simp] lemma smul_apply (c : ℂ) (f : WeightedEntireZero v hv) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp] lemma toInfty_sub (f g : WeightedEntireZero v hv) :
     (f - g).toInfty = f.toInfty - g.toInfty := rfl
 
@@ -462,14 +517,18 @@ noncomputable instance instNormedAddCommGroup :
     NormedAddCommGroup (WeightedEntireZero v hv) :=
   NormedAddCommGroup.induced (WeightedEntireZero v hv) (WeightedEntireInfty v hv)
     toInftyLinMap.toAddMonoidHom toInfty_injective
+
 noncomputable instance instNormedSpace : NormedSpace ℂ (WeightedEntireZero v hv) :=
   NormedSpace.induced ℂ (WeightedEntireZero v hv) (WeightedEntireInfty v hv) toInftyLinMap
 
 lemma norm_eq_toInfty (f : WeightedEntireZero v hv) : ‖f‖ = ‖f.toInfty‖ := rfl
+
 lemma norm_apply_mul_le (f : WeightedEntireZero v hv) (z : ℂ) : ‖f z‖ * v ‖z‖ ≤ ‖f‖ :=
   f.toInfty.norm_apply_mul_le z
+
 lemma norm_apply_le (f : WeightedEntireZero v hv) (z : ℂ) : ‖f z‖ ≤ ‖f‖ / v ‖z‖ :=
   f.toInfty.norm_apply_le z
+
 lemma norm_le_of_forall_mul_le (f : WeightedEntireZero v hv) {C : ℝ}
     (h : ∀ z : ℂ, ‖f z‖ * v ‖z‖ ≤ C) : ‖f‖ ≤ C := f.toInfty.norm_le_of_forall_mul_le h
 
@@ -510,8 +569,10 @@ noncomputable def toInftyCLM (v : ℝ → ℝ) (hv : IsEntireWeight v) :
 
 @[simp] lemma toInftyCLM_apply (v : ℝ → ℝ) (hv : IsEntireWeight v) (f : WeightedEntireZero v hv) :
     toInftyCLM v hv f = f.toInfty := rfl
+
 lemma norm_toInftyCLM_apply (v : ℝ → ℝ) (hv : IsEntireWeight v) (f : WeightedEntireZero v hv) :
     ‖toInftyCLM v hv f‖ = ‖f‖ := rfl
+
 theorem isometry_toInftyCLM (v : ℝ → ℝ) (hv : IsEntireWeight v) :
     Isometry (toInftyCLM v hv) := WeightedEntireZero.isometry_toInfty
 
@@ -524,6 +585,7 @@ def monomialZero (v : ℝ → ℝ) (hv : IsEntireWeight v) (p : ℕ) : WeightedE
 
 @[simp] lemma monomialZero_apply (v : ℝ → ℝ) (hv : IsEntireWeight v) (p : ℕ) (z : ℂ) :
     monomialZero v hv p z = z ^ p := rfl
+
 lemma norm_monomialZero (v : ℝ → ℝ) (hv : IsEntireWeight v) (p : ℕ) :
     ‖monomialZero v hv p‖ = ‖monomial v hv p‖ := rfl
 

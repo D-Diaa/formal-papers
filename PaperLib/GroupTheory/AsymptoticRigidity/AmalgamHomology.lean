@@ -87,12 +87,15 @@ lemma isGroupAmalgam_def (ι₁ : G₀ →* G₁) (ι₂ : G₀ →* G₂) (j₁
 /-- The left span homomorphism of a `Group.IsGroupAmalgam` is injective. -/
 lemma IsGroupAmalgam.injective_left {ι₁ : G₀ →* G₁} {ι₂ : G₀ →* G₂} {j₁ : G₁ →* Γ}
     {j₂ : G₂ →* Γ} (h : IsGroupAmalgam.{w} ι₁ ι₂ j₁ j₂) : Function.Injective ι₁ := h.1
+
 /-- The right span homomorphism of a `Group.IsGroupAmalgam` is injective. -/
 lemma IsGroupAmalgam.injective_right {ι₁ : G₀ →* G₁} {ι₂ : G₀ →* G₂} {j₁ : G₁ →* Γ}
     {j₂ : G₂ →* Γ} (h : IsGroupAmalgam.{w} ι₁ ι₂ j₁ j₂) : Function.Injective ι₂ := h.2.1
+
 /-- The underlying square of a `Group.IsGroupAmalgam` is a `Group.IsPushoutSquare`. -/
 lemma IsGroupAmalgam.isPushoutSquare {ι₁ : G₀ →* G₁} {ι₂ : G₀ →* G₂} {j₁ : G₁ →* Γ}
     {j₂ : G₂ →* Γ} (h : IsGroupAmalgam.{w} ι₁ ι₂ j₁ j₂) : IsPushoutSquare.{w} ι₁ ι₂ j₁ j₂ := h.2.2
+
 /-- The underlying square of a `Group.IsGroupAmalgam` commutes. -/
 lemma IsGroupAmalgam.isCommutingSquare {ι₁ : G₀ →* G₁} {ι₂ : G₀ →* G₂} {j₁ : G₁ →* Γ}
     {j₂ : G₂ →* Γ} (h : IsGroupAmalgam.{w} ι₁ ι₂ j₁ j₂) : ι₁.IsCommutingSquare ι₂ j₁ j₂ :=
@@ -173,8 +176,10 @@ def AmalgamFactor (F₁ F₂ : Type w) : Bool → Type w
 /-- Unfolding identity for `Subgroup.AmalgamFactor`. -/
 lemma amalgamFactor_def (F₁ F₂ : Type w) (b : Bool) :
     AmalgamFactor F₁ F₂ b = Bool.casesOn b F₁ F₂ := by cases b <;> rfl
+
 /-- The `false` branch of `Subgroup.AmalgamFactor F₁ F₂` is `F₁`. -/
 @[simp, grind =] lemma amalgamFactor_false (F₁ F₂ : Type w) : AmalgamFactor F₁ F₂ false = F₁ := rfl
+
 /-- The `true` branch of `Subgroup.AmalgamFactor F₁ F₂` is `F₂`. -/
 @[simp, grind =] lemma amalgamFactor_true (F₁ F₂ : Type w) : AmalgamFactor F₁ F₂ true = F₂ := rfl
 
@@ -197,8 +202,10 @@ def amalgamSpan (ϕ : G₁ ≃* G₂) : ∀ b : Bool, G₁ →* AmalgamFactor F�
 lemma amalgamSpan_def (ϕ : G₁ ≃* G₂) (b : Bool) :
     amalgamSpan (F₁ := F₁) (F₂ := F₂) ϕ b = Bool.rec (motive := fun c ↦ G₁ →* AmalgamFactor F₁ F₂ c)
       G₁.subtype (G₂.subtype.comp ϕ.toMonoidHom) b := by cases b <;> rfl
+
 /-- The `false` branch of `Subgroup.amalgamSpan` is `G₁.subtype`. -/
 @[simp, grind =] lemma amalgamSpan_false (ϕ : G₁ ≃* G₂) : amalgamSpan ϕ false = G₁.subtype := rfl
+
 /-- The `true` branch of `Subgroup.amalgamSpan` is `G₂.subtype.comp ϕ.toMonoidHom`. -/
 @[simp, grind =] lemma amalgamSpan_true (ϕ : G₁ ≃* G₂) :
     amalgamSpan ϕ true = G₂.subtype.comp ϕ.toMonoidHom := rfl
@@ -248,15 +255,19 @@ theorem amalgamInr_injective (ϕ : G₁ ≃* G₂) : Function.Injective (amalgam
 /-- Equality cancellation for the injective left factor inclusion `Subgroup.amalgamInl`. -/
 @[simp] lemma amalgamInl_inj (ϕ : G₁ ≃* G₂) {x y : F₁} :
     amalgamInl ϕ x = amalgamInl ϕ y ↔ x = y := (amalgamInl_injective ϕ).eq_iff
+
 /-- Equality cancellation for the injective right factor inclusion `Subgroup.amalgamInr`. -/
 @[simp] lemma amalgamInr_inj (ϕ : G₁ ≃* G₂) {x y : F₂} :
     amalgamInr ϕ x = amalgamInr ϕ y ↔ x = y := (amalgamInr_injective ϕ).eq_iff
+
 /-- `Subgroup.amalgamInl` maps an element to `1` iff it is `1`. -/
 @[simp] lemma amalgamInl_eq_one (ϕ : G₁ ≃* G₂) {x : F₁} :
     amalgamInl ϕ x = 1 ↔ x = 1 := map_eq_one_iff (amalgamInl ϕ) (amalgamInl_injective ϕ)
+
 /-- `Subgroup.amalgamInr` maps an element to `1` iff it is `1`. -/
 @[simp] lemma amalgamInr_eq_one (ϕ : G₁ ≃* G₂) {x : F₂} :
     amalgamInr ϕ x = 1 ↔ x = 1 := map_eq_one_iff (amalgamInr ϕ) (amalgamInr_injective ϕ)
+
 /-- Amalgamation relation identifying `x : G₁` in the left factor with `ϕ x : G₂` in the right. -/
 @[simp, grind =] lemma amalgamInl_subtype_eq_amalgamInr (ϕ : G₁ ≃* G₂) (x : G₁) :
     amalgamInl ϕ (x : F₁) = amalgamInr ϕ (ϕ x : F₂) :=
@@ -359,9 +370,11 @@ def f2ModThreeHom : FreeGroup (Fin 2) →* Multiplicative (ZMod 3) :=
 /-- Unfolding identity for `Group.f2ModThreeHom`. -/
 lemma f2ModThreeHom_def : f2ModThreeHom =
     FreeGroup.lift fun i : Fin 2 ↦ if i = 0 then Multiplicative.ofAdd (1 : ZMod 3) else 1 := rfl
+
 /-- `Group.f2ModThreeHom` sends generator `0` to `Multiplicative.ofAdd (1 : ZMod 3)`. -/
 @[simp, grind =] lemma f2ModThreeHom_of_zero :
     f2ModThreeHom (FreeGroup.of 0) = Multiplicative.ofAdd (1 : ZMod 3) := by simp [f2ModThreeHom]
+
 /-- `Group.f2ModThreeHom` sends generator `1` to `1`. -/
 @[simp, grind =] lemma f2ModThreeHom_of_one : f2ModThreeHom (FreeGroup.of 1) = 1 := by
   simp [f2ModThreeHom]
@@ -377,6 +390,7 @@ def f2ModThreeKer : Subgroup (FreeGroup (Fin 2)) := f2ModThreeHom.ker
 
 /-- Unfolding identity for `Group.f2ModThreeKer`. -/
 lemma f2ModThreeKer_def : f2ModThreeKer = f2ModThreeHom.ker := rfl
+
 /-- Membership characterization for `Group.f2ModThreeKer`. -/
 @[simp, grind =] lemma mem_f2ModThreeKer_iff (w : FreeGroup (Fin 2)) :
     w ∈ f2ModThreeKer ↔ f2ModThreeHom w = 1 := Iff.rfl
@@ -467,21 +481,26 @@ def ratAbelianizationElem {G : Type*} [Group G] (q : ℚ) (g : G) : RatAbelianiz
 /-- Unfolding identity for `Group.ratAbelianizationElem`. -/
 lemma ratAbelianizationElem_def {G : Type*} [Group G] (q : ℚ) (g : G) :
     ratAbelianizationElem q g = q ⊗ₜ[ℤ] Additive.ofMul (Group.Abelianization.of g) := rfl
+
 /-- The identity element maps to `0` under `Group.ratAbelianizationElem`. -/
 @[simp, grind =] lemma ratAbelianizationElem_one {G : Type*} [Group G] (q : ℚ) :
     ratAbelianizationElem q (1 : G) = 0 := by simp [ratAbelianizationElem]
+
 /-- Scaling by `0 : ℚ` gives `0` in `Group.ratAbelianizationElem`. -/
 @[simp, grind =] lemma ratAbelianizationElem_zero_left {G : Type*} [Group G] (g : G) :
     ratAbelianizationElem 0 g = 0 := by simp [ratAbelianizationElem]
+
 /-- `Group.ratAbelianizationElem q` sends group products to sums in $H_1(G; \mathbb{Q})$. -/
 @[simp, grind =] lemma ratAbelianizationElem_mul {G : Type*} [Group G] (q : ℚ) (g₁ g₂ : G) :
     ratAbelianizationElem q (g₁ * g₂) =
       ratAbelianizationElem q g₁ + ratAbelianizationElem q g₂ := by
   rw [ratAbelianizationElem_def, map_mul, ofMul_mul, TensorProduct.tmul_add]; rfl
+
 /-- `Group.ratAbelianizationElem q` sends group inverses to negations in $H_1(G; \mathbb{Q})$. -/
 @[simp, grind =] lemma ratAbelianizationElem_inv {G : Type*} [Group G] (q : ℚ) (g : G) :
     ratAbelianizationElem q g⁻¹ = -ratAbelianizationElem q g := by
   rw [ratAbelianizationElem_def, map_inv, ofMul_inv, TensorProduct.tmul_neg]; rfl
+
 /-- Rational scalar multiplication on `Group.ratAbelianizationElem` multiplies the coefficient. -/
 @[simp, grind =] lemma smul_ratAbelianizationElem {G : Type*} [Group G] (c q : ℚ) (g : G) :
     c • ratAbelianizationElem q g = ratAbelianizationElem (c * q) g := by
@@ -530,16 +549,20 @@ def ratAbelianizationMap {G H : Type*} [Group G] [Group H] (f : G →* H) :
 lemma ratAbelianizationMap_def {G H : Type*} [Group G] [Group H] (f : G →* H) :
     ratAbelianizationMap f =
       LinearMap.baseChange ℚ (Group.Abelianization.map f).toAdditive.toIntLinearMap := rfl
+
 /-- Action of `Group.ratAbelianizationMap f` on pure elements `Group.ratAbelianizationElem`. -/
 @[simp, grind =] lemma ratAbelianizationMap_elem {G H : Type*} [Group G] [Group H]
     (f : G →* H) (q : ℚ) (g : G) :
     ratAbelianizationMap f (ratAbelianizationElem q g) = ratAbelianizationElem q (f g) := rfl
+
 /-- `Group.ratAbelianizationMap` sends the identity homomorphism to `LinearMap.id`. -/
 @[simp, grind =] lemma ratAbelianizationMap_id (G : Type*) [Group G] :
     ratAbelianizationMap (MonoidHom.id G) = LinearMap.id := ratAbelianization_hom_ext fun _ ↦ rfl
+
 /-- `Group.ratAbelianizationMap` sends the trivial homomorphism to `0`. -/
 @[simp, grind =] lemma ratAbelianizationMap_one (G H : Type*) [Group G] [Group H] :
     ratAbelianizationMap (1 : G →* H) = 0 := ratAbelianization_hom_ext fun _ ↦ by simp
+
 /-- Functoriality of `Group.ratAbelianizationMap` with respect to homomorphism composition. -/
 @[simp, grind =] lemma ratAbelianizationMap_comp {G H K : Type*} [Group G] [Group H] [Group K]
     (g : H →* K) (f : G →* H) :
@@ -572,19 +595,23 @@ def ratAbelianizationLinearEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H
 `Group.ratAbelianizationMap e.toMonoidHom`. -/
 lemma ratAbelianizationLinearEquiv_def {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     (ratAbelianizationLinearEquiv e).toLinearMap = ratAbelianizationMap e.toMonoidHom := rfl
+
 /-- Evaluation of `Group.ratAbelianizationLinearEquiv e` via `Group.ratAbelianizationMap`. -/
 @[simp, grind =] lemma ratAbelianizationLinearEquiv_apply {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) (z : RatAbelianization G) :
     ratAbelianizationLinearEquiv e z = ratAbelianizationMap e.toMonoidHom z := rfl
+
 /-- Evaluation of `(Group.ratAbelianizationLinearEquiv e).symm` via
 `Group.ratAbelianizationMap e.symm.toMonoidHom`. -/
 @[simp, grind =] lemma ratAbelianizationLinearEquiv_symm_apply {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) (w : RatAbelianization H) :
     (ratAbelianizationLinearEquiv e).symm w = ratAbelianizationMap e.symm.toMonoidHom w := rfl
+
 /-- `Group.ratAbelianizationLinearEquiv` sends `MulEquiv.refl` to `LinearEquiv.refl`. -/
 @[simp] lemma ratAbelianizationLinearEquiv_refl (G : Type*) [Group G] :
     ratAbelianizationLinearEquiv (MulEquiv.refl G) =
       LinearEquiv.refl ℚ (RatAbelianization G) := by ext z; simp
+
 /-- `Group.ratAbelianizationLinearEquiv` preserves transitivity of group isomorphisms. -/
 @[simp] lemma ratAbelianizationLinearEquiv_trans {G H K : Type*} [Group G] [Group H] [Group K]
     (e₁ : G ≃* H) (e₂ : H ≃* K) :
@@ -614,10 +641,12 @@ lemma ratAbelianizationDualEquiv_def (G : Type*) [Group G]
     (φ : Module.Dual ℚ (RatAbelianization G)) : ratAbelianizationDualEquiv G φ =
       AddMonoidHom.mk' (fun x ↦ φ (ratAbelianizationElem 1 x.toMul))
         (fun x y ↦ by rw [toMul_add, ratAbelianizationElem_mul, map_add]) := rfl
+
 /-- Evaluation of `Group.ratAbelianizationDualEquiv` on `Additive.ofMul g`. -/
 @[simp, grind =] lemma ratAbelianizationDualEquiv_apply (G : Type*) [Group G]
     (φ : Module.Dual ℚ (RatAbelianization G)) (g : G) :
     ratAbelianizationDualEquiv G φ (Additive.ofMul g) = φ (ratAbelianizationElem 1 g) := rfl
+
 /-- Evaluation of `(Group.ratAbelianizationDualEquiv G).symm` on pure elements
 `Group.ratAbelianizationElem`. -/
 @[simp, grind =] lemma ratAbelianizationDualEquiv_symm_elem (G : Type*) [Group G]
@@ -683,6 +712,7 @@ def amalgamHomPullbackSubmodule (ι₁ : G →* F₁) (ι₂ : G →* F₂) :
 lemma amalgamHomPullbackSubmodule_def (ι₁ : G →* F₁) (ι₂ : G →* F₂) :
     (amalgamHomPullbackSubmodule ι₁ ι₂ : Set ((Additive F₁ →+ ℚ) × (Additive F₂ →+ ℚ))) =
       {p | p.1.comp ι₁.toAdditive = p.2.comp ι₂.toAdditive} := rfl
+
 /-- Membership characterization for `Group.amalgamHomPullbackSubmodule`. -/
 @[simp, grind =] lemma mem_amalgamHomPullbackSubmodule_iff {ι₁ : G →* F₁} {ι₂ : G →* F₂}
     {p : (Additive F₁ →+ ℚ) × (Additive F₂ →+ ℚ)} : p ∈ amalgamHomPullbackSubmodule ι₁ ι₂ ↔
@@ -727,6 +757,7 @@ noncomputable def amalgamHomPullbackLinearEquiv {ι₁ : G →* F₁} {ι₂ : G
     {j₁ : F₁ →* Γ} {j₂ : F₂ →* Γ} (hpush : IsPushoutSquare.{0} ι₁ ι₂ j₁ j₂)
     (u : Additive Γ →+ ℚ) : (amalgamHomPullbackLinearEquiv hpush u).val =
       (u.comp j₁.toAdditive, u.comp j₂.toAdditive) := rfl
+
 /-- Composing `(Group.amalgamHomPullbackLinearEquiv hpush).symm p` with `j₁` recovers `p.1.1`. -/
 @[simp, grind =] lemma comp_left_amalgamHomPullbackLinearEquiv_symm {ι₁ : G →* F₁} {ι₂ : G →* F₂}
     {j₁ : F₁ →* Γ} {j₂ : F₂ →* Γ} (hpush : IsPushoutSquare.{0} ι₁ ι₂ j₁ j₂)
@@ -734,6 +765,7 @@ noncomputable def amalgamHomPullbackLinearEquiv {ι₁ : G →* F₁} {ι₂ : G
     ((amalgamHomPullbackLinearEquiv hpush).symm p).comp j₁.toAdditive = p.1.1 :=
   congrArg (fun q : amalgamHomPullbackSubmodule ι₁ ι₂ ↦ q.val.1)
     ((amalgamHomPullbackLinearEquiv hpush).apply_symm_apply p)
+
 /-- Composing `(Group.amalgamHomPullbackLinearEquiv hpush).symm p` with `j₂` recovers `p.1.2`. -/
 @[simp, grind =] lemma comp_right_amalgamHomPullbackLinearEquiv_symm {ι₁ : G →* F₁} {ι₂ : G →* F₂}
     {j₁ : F₁ →* Γ} {j₂ : F₂ →* Γ} (hpush : IsPushoutSquare.{0} ι₁ ι₂ j₁ j₂)
@@ -752,6 +784,7 @@ def mayerVietorisMap (ι₁ : G →* F₁) (ι₂ : G →* F₂) :
 lemma mayerVietorisMap_def (ι₁ : G →* F₁) (ι₂ : G →* F₂) :
     mayerVietorisMap ι₁ ι₂ =
       LinearMap.prod (ratAbelianizationMap ι₁) (-ratAbelianizationMap ι₂) := rfl
+
 /-- Evaluation of `Group.mayerVietorisMap` on an element of $H_1(G; \mathbb{Q})$. -/
 @[simp, grind =] lemma mayerVietorisMap_apply (ι₁ : G →* F₁) (ι₂ : G →* F₂)
     (z : RatAbelianization G) :
@@ -764,6 +797,7 @@ def AmalgamSecondRatHomology (ι₁ : G →* F₁) (ι₂ : G →* F₂) :
 /-- Unfolding identity for `Group.AmalgamSecondRatHomology`. -/
 lemma amalgamSecondRatHomology_def (ι₁ : G →* F₁) (ι₂ : G →* F₂) :
     AmalgamSecondRatHomology ι₁ ι₂ = LinearMap.ker (mayerVietorisMap ι₁ ι₂) := rfl
+
 /-- Membership characterization for `Group.AmalgamSecondRatHomology`. -/
 @[simp, grind =] lemma mem_amalgamSecondRatHomology_iff {ι₁ : G →* F₁} {ι₂ : G →* F₂}
     {z : RatAbelianization G} : z ∈ AmalgamSecondRatHomology ι₁ ι₂ ↔
@@ -779,6 +813,7 @@ def mayerVietorisSumMap (j₁ : F₁ →* Γ) (j₂ : F₂ →* Γ) :
 /-- Unfolding identity for `Group.mayerVietorisSumMap`. -/
 lemma mayerVietorisSumMap_def (j₁ : F₁ →* Γ) (j₂ : F₂ →* Γ) :
     mayerVietorisSumMap j₁ j₂ = (ratAbelianizationMap j₁).coprod (ratAbelianizationMap j₂) := rfl
+
 /-- Evaluation of `Group.mayerVietorisSumMap` on a pair in
 $H_1(F_1; \mathbb{Q}) \times H_1(F_2; \mathbb{Q})$. -/
 @[simp, grind =] lemma mayerVietorisSumMap_apply (j₁ : F₁ →* Γ) (j₂ : F₂ →* Γ)

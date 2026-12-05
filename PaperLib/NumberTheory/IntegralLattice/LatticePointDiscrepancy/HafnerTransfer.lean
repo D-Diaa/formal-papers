@@ -145,11 +145,14 @@ theorem tripleLogThreshold_gt : Real.exp (Real.exp (Real.exp 1)) < tripleLogThre
   rw [tripleLogThreshold_def]; linarith
 
 private theorem two_lt_exp_one : (2 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+
 private theorem four_lt_exp_two : (4 : ℝ) < Real.exp 2 := by
   rw [show Real.exp 2 = (Real.exp 1) ^ 2 by rw [← Real.exp_nat_mul]; norm_num]
   nlinarith [two_lt_exp_one]
+
 private theorem four_lt_exp_exp_one : (4 : ℝ) < Real.exp (Real.exp 1) :=
   four_lt_exp_two.trans (Real.exp_lt_exp.mpr two_lt_exp_one)
+
 private theorem sixteen_lt_exp_exp_exp_one : (16 : ℝ) < Real.exp (Real.exp (Real.exp 1)) := by
   have h4 : (16 : ℝ) < Real.exp 4 := by
     rw [show Real.exp 4 = (Real.exp 2) ^ 2 by rw [sq, ← Real.exp_add]; norm_num]

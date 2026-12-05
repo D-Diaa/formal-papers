@@ -373,7 +373,9 @@ def id (n : ℕ) : RahmanOperator n where
   norm_le_of_eval_charPoly_eq_zero z hz := by simp at hz
 
 @[simp, grind =] theorem id_c₀ (n : ℕ) : (RahmanOperator.id n).c₀ = 1 := rfl
+
 @[simp, grind =] theorem id_c₁ (n : ℕ) : (RahmanOperator.id n).c₁ = 0 := rfl
+
 @[simp, grind =] theorem id_c₂ (n : ℕ) : (RahmanOperator.id n).c₂ = 0 := rfl
 
 @[simp, grind =]
@@ -393,7 +395,9 @@ def scaledDeriv (n : ℕ) (hn : 1 ≤ n) : RahmanOperator n where
     exact norm_zero.trans_le (norm_nonneg _)
 
 @[simp, grind =] theorem scaledDeriv_c₀ (n : ℕ) (hn : 1 ≤ n) : (scaledDeriv n hn).c₀ = 0 := rfl
+
 @[simp, grind =] theorem scaledDeriv_c₁ (n : ℕ) (hn : 1 ≤ n) : (scaledDeriv n hn).c₁ = 1 := rfl
+
 @[simp, grind =] theorem scaledDeriv_c₂ (n : ℕ) (hn : 1 ≤ n) : (scaledDeriv n hn).c₂ = 0 := rfl
 
 @[simp, grind =]
@@ -416,8 +420,10 @@ def scaledSecondDeriv (n : ℕ) (hn : 2 ≤ n) : RahmanOperator n where
 
 @[simp, grind =]
 theorem scaledSecondDeriv_c₀ (n : ℕ) (hn : 2 ≤ n) : (scaledSecondDeriv n hn).c₀ = 0 := rfl
+
 @[simp, grind =]
 theorem scaledSecondDeriv_c₁ (n : ℕ) (hn : 2 ≤ n) : (scaledSecondDeriv n hn).c₁ = 0 := rfl
+
 @[simp, grind =]
 theorem scaledSecondDeriv_c₂ (n : ℕ) (hn : 2 ≤ n) : (scaledSecondDeriv n hn).c₂ = 1 := rfl
 

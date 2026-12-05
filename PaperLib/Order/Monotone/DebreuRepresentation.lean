@@ -50,7 +50,9 @@ section UnitOpenScale
 /-- Canonical strictly increasing continuous rescaling from $\mathbb{R}$ into $(0, 1)$, defined by
 $t \mapsto (t / (1 + |t|) + 1) / 2$. -/
 noncomputable def unitOpenScale (t : ℝ) : ℝ := (t / (1 + |t|) + 1) / 2
+
 lemma unitOpenScale_def (t : ℝ) : unitOpenScale t = (t / (1 + |t|) + 1) / 2 := by rfl
+
 @[simp, grind =] lemma unitOpenScale_zero : unitOpenScale 0 = 1 / 2 := by
   rw [unitOpenScale_def]; norm_num
 
@@ -62,6 +64,7 @@ theorem unitOpenScale_mem_Ioo (t : ℝ) : unitOpenScale t ∈ Set.Ioo (0 : ℝ) 
   exact ⟨by rw [unitOpenScale_def]; linarith, by rw [unitOpenScale_def]; linarith⟩
 
 @[simp] lemma unitOpenScale_pos (t : ℝ) : 0 < unitOpenScale t := (unitOpenScale_mem_Ioo t).1
+
 @[simp] lemma unitOpenScale_lt_one (t : ℝ) : unitOpenScale t < 1 := (unitOpenScale_mem_Ioo t).2
 
 /-- `Order.unitOpenScale` is strictly increasing on $\mathbb{R}$. -/
@@ -80,6 +83,7 @@ theorem strictMono_unitOpenScale : StrictMono unitOpenScale := by
 
 @[simp, grind =] lemma unitOpenScale_le_unitOpenScale_iff {a b : ℝ} :
     unitOpenScale a ≤ unitOpenScale b ↔ a ≤ b := strictMono_unitOpenScale.le_iff_le
+
 @[simp, grind =] lemma unitOpenScale_lt_unitOpenScale_iff {a b : ℝ} :
     unitOpenScale a < unitOpenScale b ↔ a < b := strictMono_unitOpenScale.lt_iff_lt
 
@@ -102,18 +106,25 @@ variable {X : Type*}
 /-- A real-valued map $u : X \to \mathbb{R}$ is isotonic for a binary relation $R$ on $X$ if
 $R(x, y)$ implies $u(x) \le u(y)$ for all $x, y \in X$. -/
 def IsIsotonic (R : X → X → Prop) (u : X → ℝ) : Prop := ∀ ⦃x y : X⦄, R x y → u x ≤ u y
+
 lemma isIsotonic_def (R : X → X → Prop) (u : X → ℝ) :
     IsIsotonic R u = ∀ ⦃x y : X⦄, R x y → u x ≤ u y := by rfl
+
 @[simp, grind =] lemma isIsotonic_iff {R : X → X → Prop} {u : X → ℝ} :
     IsIsotonic R u ↔ ∀ ⦃x y : X⦄, R x y → u x ≤ u y := Iff.rfl
+
 lemma IsIsotonic.le_of_rel {R : X → X → Prop} {u : X → ℝ}
     (hu : IsIsotonic R u) {x y : X} (hxy : R x y) : u x ≤ u y := hu hxy
+
 lemma IsIsotonic.const (R : X → X → Prop) (c : ℝ) : IsIsotonic R fun _ ↦ c := fun _ _ _ ↦ le_rfl
+
 lemma IsIsotonic.add {R : X → X → Prop} {u v : X → ℝ}
     (hu : IsIsotonic R u) (hv : IsIsotonic R v) : IsIsotonic R (fun x ↦ u x + v x) :=
   fun _ _ hxy ↦ add_le_add (hu hxy) (hv hxy)
+
 lemma IsIsotonic.comp_monotone {R : X → X → Prop} {u : X → ℝ} {φ : ℝ → ℝ}
     (hu : IsIsotonic R u) (hφ : Monotone φ) : IsIsotonic R (φ ∘ u) := fun _ _ hxy ↦ hφ (hu hxy)
+
 @[simp high, grind =] lemma isIsotonic_le_iff_monotone [Preorder X] {u : X → ℝ} :
     IsIsotonic (· ≤ · : X → X → Prop) u ↔ Monotone u := Iff.rfl
 
@@ -122,27 +133,36 @@ on $X$ if it is isotonic for $R$ and strictly increases across strict preference
 ($R(x, y) \wedge \neg R(y, x) \implies u(x) < u(y)$). -/
 def IsRichterPelegUtility (R : X → X → Prop) (u : X → ℝ) : Prop :=
   IsIsotonic R u ∧ ∀ ⦃x y : X⦄, R x y ∧ ¬ R y x → u x < u y
+
 lemma isRichterPelegUtility_def (R : X → X → Prop) (u : X → ℝ) :
     IsRichterPelegUtility R u = (IsIsotonic R u ∧ ∀ ⦃x y : X⦄, R x y ∧ ¬ R y x → u x < u y) := by
   rfl
+
 @[simp, grind =] lemma isRichterPelegUtility_iff {R : X → X → Prop} {u : X → ℝ} :
     IsRichterPelegUtility R u ↔ IsIsotonic R u ∧ ∀ ⦃x y : X⦄, R x y ∧ ¬ R y x → u x < u y :=
   Iff.rfl
+
 lemma IsRichterPelegUtility.isIsotonic {R : X → X → Prop} {u : X → ℝ}
     (hu : IsRichterPelegUtility R u) : IsIsotonic R u := hu.1
+
 lemma IsRichterPelegUtility.le_of_rel {R : X → X → Prop} {u : X → ℝ}
     (hu : IsRichterPelegUtility R u) {x y : X} (hxy : R x y) : u x ≤ u y := hu.1 hxy
+
 lemma IsRichterPelegUtility.lt_of_strict {R : X → X → Prop} {u : X → ℝ}
     (hu : IsRichterPelegUtility R u) {x y : X} (hxy : R x y ∧ ¬ R y x) : u x < u y := hu.2 hxy
+
 lemma IsRichterPelegUtility.eq_of_rel_of_rel {R : X → X → Prop} {u : X → ℝ}
     (hu : IsRichterPelegUtility R u) {x y : X} (hxy : R x y) (hyx : R y x) : u x = u y :=
   le_antisymm (hu.1 hxy) (hu.1 hyx)
+
 lemma IsRichterPelegUtility.comp_strictMono {R : X → X → Prop} {u : X → ℝ} {φ : ℝ → ℝ}
     (hu : IsRichterPelegUtility R u) (hφ : StrictMono φ) : IsRichterPelegUtility R (φ ∘ u) :=
   ⟨hu.1.comp_monotone hφ.monotone, fun _ _ hxy ↦ hφ (hu.2 hxy)⟩
+
 lemma IsRichterPelegUtility.unitOpenScale_comp {R : X → X → Prop} {u : X → ℝ}
     (hu : IsRichterPelegUtility R u) : IsRichterPelegUtility R (unitOpenScale ∘ u) :=
   hu.comp_strictMono strictMono_unitOpenScale
+
 lemma IsRichterPelegUtility.add_isIsotonic {R : X → X → Prop} {u v : X → ℝ}
     (hu : IsRichterPelegUtility R u) (hv : IsIsotonic R v) :
     IsRichterPelegUtility R (fun x ↦ u x + v x) :=
@@ -162,12 +182,16 @@ theorem isRichterPelegUtility_le_iff_strictMono [PartialOrder X] {u : X → ℝ}
 /-- A real-valued function $u : X \to \mathbb{R}$ represents a binary relation $R$ as a total
 preorder if $R(x, y) \iff u(x) \le u(y)$ for all $x, y \in X$. -/
 def RepresentsTotalPreorder (R : X → X → Prop) (u : X → ℝ) : Prop := ∀ x y : X, R x y ↔ u x ≤ u y
+
 lemma representsTotalPreorder_def (R : X → X → Prop) (u : X → ℝ) :
     RepresentsTotalPreorder R u = ∀ x y : X, R x y ↔ u x ≤ u y := by rfl
+
 @[simp, grind =] lemma representsTotalPreorder_iff {R : X → X → Prop} {u : X → ℝ} :
     RepresentsTotalPreorder R u ↔ ∀ x y : X, R x y ↔ u x ≤ u y := Iff.rfl
+
 lemma RepresentsTotalPreorder.rel_iff_le {R : X → X → Prop} {u : X → ℝ}
     (hu : RepresentsTotalPreorder R u) {x y : X} : R x y ↔ u x ≤ u y := hu x y
+
 lemma RepresentsTotalPreorder.isIsotonic {R : X → X → Prop} {u : X → ℝ}
     (hu : RepresentsTotalPreorder R u) : IsIsotonic R u := fun x y ↦ (hu x y).mp
 
@@ -241,9 +265,11 @@ $D \subseteq X$ such that every strict pair $R(x, y) \wedge \neg R(y, x)$ admits
 $R(x, d)$ and $R(d, y)$. -/
 def IsPerfectlySeparable (R : X → X → Prop) : Prop :=
   ∃ D : Set X, D.Countable ∧ ∀ ⦃x y : X⦄, R x y ∧ ¬ R y x → ∃ d ∈ D, R x d ∧ R d y
+
 lemma isPerfectlySeparable_def (R : X → X → Prop) :
     IsPerfectlySeparable R =
       ∃ D : Set X, D.Countable ∧ ∀ ⦃x y : X⦄, R x y ∧ ¬ R y x → ∃ d ∈ D, R x d ∧ R d y := by rfl
+
 @[simp, grind =] lemma isPerfectlySeparable_iff {R : X → X → Prop} :
     IsPerfectlySeparable R ↔
       ∃ D : Set X, D.Countable ∧ ∀ ⦃x y : X⦄, R x y ∧ ¬ R y x → ∃ d ∈ D, R x d ∧ R d y := Iff.rfl
@@ -389,8 +415,10 @@ section ContourContinuity
 lower contour set $\{y \in X \mid r(y, x)\}$ is open in $X$. -/
 def IsUpperSemicontinuousRel {X : Type*} [TopologicalSpace X] (r : X → X → Prop) : Prop :=
   ∀ x : X, IsOpen {y : X | r y x}
+
 lemma isUpperSemicontinuousRel_def {X : Type*} [TopologicalSpace X] (r : X → X → Prop) :
     IsUpperSemicontinuousRel r = ∀ x : X, IsOpen {y : X | r y x} := by rfl
+
 @[simp, grind =] lemma isUpperSemicontinuousRel_iff {X : Type*} [TopologicalSpace X]
     {r : X → X → Prop} : IsUpperSemicontinuousRel r ↔ ∀ x : X, IsOpen {y : X | r y x} := Iff.rfl
 
@@ -398,8 +426,10 @@ lemma isUpperSemicontinuousRel_def {X : Type*} [TopologicalSpace X] (r : X → X
 upper contour set $\{y \in X \mid r(x, y)\}$ is open in $X$. -/
 def IsLowerSemicontinuousRel {X : Type*} [TopologicalSpace X] (r : X → X → Prop) : Prop :=
   ∀ x : X, IsOpen {y : X | r x y}
+
 lemma isLowerSemicontinuousRel_def {X : Type*} [TopologicalSpace X] (r : X → X → Prop) :
     IsLowerSemicontinuousRel r = ∀ x : X, IsOpen {y : X | r x y} := by rfl
+
 @[simp, grind =] lemma isLowerSemicontinuousRel_iff {X : Type*} [TopologicalSpace X]
     {r : X → X → Prop} : IsLowerSemicontinuousRel r ↔ ∀ x : X, IsOpen {y : X | r x y} := Iff.rfl
 
@@ -407,8 +437,10 @@ lemma isLowerSemicontinuousRel_def {X : Type*} [TopologicalSpace X] (r : X → X
 and lower semicontinuous. -/
 def IsContinuousStrictRel {X : Type*} [TopologicalSpace X] (r : X → X → Prop) : Prop :=
   IsUpperSemicontinuousRel r ∧ IsLowerSemicontinuousRel r
+
 lemma isContinuousStrictRel_def {X : Type*} [TopologicalSpace X] (r : X → X → Prop) :
     IsContinuousStrictRel r = (IsUpperSemicontinuousRel r ∧ IsLowerSemicontinuousRel r) := by rfl
+
 @[simp, grind =] lemma isContinuousStrictRel_iff {X : Type*} [TopologicalSpace X]
     {r : X → X → Prop} :
     IsContinuousStrictRel r ↔ IsUpperSemicontinuousRel r ∧ IsLowerSemicontinuousRel r := Iff.rfl
@@ -417,8 +449,10 @@ lemma isContinuousStrictRel_def {X : Type*} [TopologicalSpace X] (r : X → X �
 ($\tau_A$-continuous) if $\{a \in A \mid r(a, x)\}$ is open in $A$ for every $x \in X$. -/
 def IsLeftContinuousRel {A X : Type*} [TopologicalSpace A] (r : A → X → Prop) : Prop :=
   ∀ x : X, IsOpen {a : A | r a x}
+
 lemma isLeftContinuousRel_def {A X : Type*} [TopologicalSpace A] (r : A → X → Prop) :
     IsLeftContinuousRel r = ∀ x : X, IsOpen {a : A | r a x} := by rfl
+
 @[simp, grind =] lemma isLeftContinuousRel_iff {A X : Type*} [TopologicalSpace A]
     {r : A → X → Prop} : IsLeftContinuousRel r ↔ ∀ x : X, IsOpen {a : A | r a x} := Iff.rfl
 
@@ -426,8 +460,10 @@ lemma isLeftContinuousRel_def {A X : Type*} [TopologicalSpace A] (r : A → X �
 ($\tau_X$-continuous) if $\{x \in X \mid r(a, x)\}$ is open in $X$ for every $a \in A$. -/
 def IsRightContinuousRel {A X : Type*} [TopologicalSpace X] (r : A → X → Prop) : Prop :=
   ∀ a : A, IsOpen {x : X | r a x}
+
 lemma isRightContinuousRel_def {A X : Type*} [TopologicalSpace X] (r : A → X → Prop) :
     IsRightContinuousRel r = ∀ a : A, IsOpen {x : X | r a x} := by rfl
+
 @[simp, grind =] lemma isRightContinuousRel_iff {A X : Type*} [TopologicalSpace X]
     {r : A → X → Prop} : IsRightContinuousRel r ↔ ∀ a : A, IsOpen {x : X | r a x} := Iff.rfl
 
@@ -436,12 +472,15 @@ bicontinuous if it is both left-continuous on $A$ and right-continuous on $X$. -
 def IsBicontinuousRel {A X : Type*} [TopologicalSpace A] [TopologicalSpace X]
     (r : A → X → Prop) : Prop :=
   IsLeftContinuousRel r ∧ IsRightContinuousRel r
+
 lemma isBicontinuousRel_def {A X : Type*} [TopologicalSpace A] [TopologicalSpace X]
     (r : A → X → Prop) :
     IsBicontinuousRel r = (IsLeftContinuousRel r ∧ IsRightContinuousRel r) := by rfl
+
 @[simp, grind =] lemma isBicontinuousRel_iff {A X : Type*} [TopologicalSpace A]
     [TopologicalSpace X] {r : A → X → Prop} :
     IsBicontinuousRel r ↔ IsLeftContinuousRel r ∧ IsRightContinuousRel r := Iff.rfl
+
 lemma isBicontinuousRel_iff_isContinuousStrictRel {X : Type*} [TopologicalSpace X]
     {r : X → X → Prop} : IsBicontinuousRel r ↔ IsContinuousStrictRel r := Iff.rfl
 

@@ -46,11 +46,13 @@ theorem isExpandingOnBalls_circleMulMap_of_le {m : ℕ} (hm : 2 ≤ m) {ξ lam :
     (mul_le_mul_of_nonneg_right hlam dist_nonneg).trans
       (dist_circleMulMap_eq_of_le (by omega) (hxy.trans hξ)).symm.le,
     fun x ↦ (isOpenEmbedding_domRestrict_ball_circleMulMap (by omega) hξ x).isEmbedding⟩
+
 /-- Sharpness: for $m \ge 2$ and $\xi > 1 / (2 m)$, `IsExpandingOnBalls` fails at every rate. -/
 theorem not_isExpandingOnBalls_circleMulMap_of_gt {m : ℕ} (hm : 2 ≤ m) {ξ lam : ℝ}
     (hξ : 1 / (2 * (m : ℝ)) < ξ) : ¬ IsExpandingOnBalls (circleMulMap m) ξ lam := fun h ↦
   not_injOn_circleMulMap_ball_of_gt hm hξ 0
     (Set.injOn_iff_injective.mpr ((isExpandingOnBalls_iff.mp h).2.2.2 0).injective)
+
 /-- Every valid ball-expansion rate $\lambda$ for `circleMulMap m` satisfies $\lambda \le m$. -/
 theorem rate_le_of_isExpandingOnBalls_circleMulMap {m : ℕ} {ξ lam : ℝ}
     (h : IsExpandingOnBalls (circleMulMap m) ξ lam) : lam ≤ m := by
@@ -63,6 +65,7 @@ theorem rate_le_of_isExpandingOnBalls_circleMulMap {m : ℕ} {ξ lam : ℝ}
   have h1 := hexp 0 (r : UnitAddCircle) (hdist.trans_le (min_le_left _ _))
   have h2 := dist_circleMulMap_le m 0 (r : UnitAddCircle); rw [hdist] at h1 h2
   exact le_of_mul_le_mul_right (h1.trans h2) hr₀
+
 /-- Exact scale and rate characterization for `circleMulMap m` ($m \ge 2$). -/
 theorem isExpandingOnBalls_circleMulMap_iff_bounds {m : ℕ} (hm : 2 ≤ m) {ξ lam : ℝ} :
     IsExpandingOnBalls (circleMulMap m) ξ lam ↔
@@ -71,18 +74,22 @@ theorem isExpandingOnBalls_circleMulMap_iff_bounds {m : ℕ} (hm : 2 ≤ m) {ξ 
       not_lt.mp fun hgt ↦ not_isExpandingOnBalls_circleMulMap_of_gt hm hgt h,
       (isExpandingOnBalls_iff.mp h).2.1, rate_le_of_isExpandingOnBalls_circleMulMap h⟩,
     fun ⟨hξ₀, hξ, hlam₁, hlam⟩ ↦ isExpandingOnBalls_circleMulMap_of_le hm hξ₀ hξ hlam₁ hlam⟩
+
 /-- Circle doubling expands balls for every $\xi \in (0, 1 / 4]$ with rate $2$. -/
 theorem isExpandingOnBalls_circleMulMap_two_of_mem_Ioc {ξ : ℝ}
     (hξ : ξ ∈ Set.Ioc (0 : ℝ) (1 / 4)) : IsExpandingOnBalls (circleMulMap 2) ξ 2 :=
   isExpandingOnBalls_circleMulMap (m := 2) (by omega) hξ.1 (by norm_num; exact hξ.2)
+
 /-- Circle doubling expands balls at the sharp radius $1 / 4$ with rate $2$. -/
 theorem isExpandingOnBalls_circleMulMap_two_quarter :
     IsExpandingOnBalls (circleMulMap 2) (1 / 4) 2 :=
   isExpandingOnBalls_circleMulMap_two_of_mem_Ioc ⟨by norm_num, le_rfl⟩
+
 /-- For $\xi > 1 / 4$ and any rate $\lambda$, `circleMulMap 2` fails `IsExpandingOnBalls`. -/
 theorem not_isExpandingOnBalls_circleMulMap_two_of_gt {ξ lam : ℝ} (hξ : 1 / 4 < ξ) :
     ¬ IsExpandingOnBalls (circleMulMap 2) ξ lam :=
   not_isExpandingOnBalls_circleMulMap_of_gt (m := 2) (by omega) (by norm_num; exact hξ)
+
 /-- Exact scale and rate characterization for circle doubling `circleMulMap 2`. -/
 theorem isExpandingOnBalls_circleMulMap_two_iff {ξ lam : ℝ} :
     IsExpandingOnBalls (circleMulMap 2) ξ lam ↔ 0 < ξ ∧ ξ ≤ 1 / 4 ∧ 1 < lam ∧ lam ≤ 2 := by
@@ -95,8 +102,10 @@ section EqualArcMarkovPartition
 private lemma circleIoo_mono {a₁ b₁ a₂ b₂ : ℝ} (ha : a₂ ≤ a₁) (hb : b₁ ≤ b₂) :
     circleIoo a₁ b₁ ⊆ circleIoo a₂ b₂ := by
   rw [circleIoo_def, circleIoo_def]; exact image_mono (Ioo_subset_Ioo ha hb)
+
 private lemma equalArcPartition_one_eq_univ (i : Fin 1) : equalArcPartition 1 i = Set.univ := by
   fin_cases i; rw [equalArcPartition_apply]; exact circleIcc_eq_univ_of_one_le (by norm_num)
+
 /-- Interior-to-interior Markov property for `equalArcPartition N` ($m \ge 1$). -/
 theorem interior_equalArcPartition_subset_image_interior_of_inter {m : ℕ} (hm : 1 ≤ m)
     {N : ℕ} {i j : Fin N}
@@ -125,6 +134,7 @@ theorem interior_equalArcPartition_subset_image_interior_of_inter {m : ℕ} (hm 
     rw [interior_equalArcPartition hN2 j, image_circleMulMap_interior_equalArcPartition hm hN2 i,
       ← circleIoo_add_int ((j.1 : ℝ) / N) (((j.1 : ℝ) + 1) / N) (k : ℤ)]
     exact circleIoo_mono hlo hhi
+
 /-- `equalArcPartition N` is an expanding Markov partition for `circleMulMap m` ($m, N \ge 1$). -/
 theorem isExpandingMarkovPartition_equalArcPartition {m N : ℕ} (hm : 1 ≤ m) (hN : 1 ≤ N) :
     IsExpandingMarkovPartition (circleMulMap m) (equalArcPartition N) :=
@@ -132,10 +142,12 @@ theorem isExpandingMarkovPartition_equalArcPartition {m N : ℕ} (hm : 1 ≤ m) 
     ⟨fun i ↦ nonempty_equalArcPartition N i, fun i ↦ closure_interior_equalArcPartition N i,
      fun _ _ hij ↦ disjoint_interior_equalArcPartition hij, iUnion_equalArcPartition_eq_univ hN,
      fun _ _ h ↦ interior_equalArcPartition_subset_image_interior_of_inter hm h⟩
+
 /-- Sharpness for $1 \le N$: `equalArcPartition 0` does not cover `UnitAddCircle`. -/
 theorem not_isExpandingMarkovPartition_equalArcPartition_zero (m : ℕ) :
     ¬ IsExpandingMarkovPartition (circleMulMap m) (equalArcPartition 0) := fun h ↦ by
   have hu := h.iUnion_eq_univ; simp only [iUnion_of_empty] at hu; exact Set.empty_ne_univ hu
+
 /-- Sharpness for $1 \le m$: `circleMulMap 0` fails the Markov axiom on `equalArcPartition 1`. -/
 theorem not_isExpandingMarkovPartition_circleMulMap_zero_one :
     ¬ IsExpandingMarkovPartition (circleMulMap 0) (equalArcPartition 1) := fun h ↦ by
@@ -148,6 +160,7 @@ theorem not_isExpandingMarkovPartition_circleMulMap_zero_one :
   have hhalf : ‖((1 / 2 : ℝ) : UnitAddCircle)‖ = 1 / 2 := by
     simpa using AddCircle.norm_half_period_eq (1 : ℝ)
   linarith [congr_arg norm hx, norm_zero (E := UnitAddCircle)]
+
 /-- For `m = 0` and $N \ge 2$, `circleMulMap 0` has zero Markov transitions. -/
 theorem not_isMarkovTransition_circleMulMap_zero {N : ℕ} (hN : 2 ≤ N) (i j : Fin N) :
     ¬ IsMarkovTransition (circleMulMap 0) (equalArcPartition N) i j := by
@@ -157,17 +170,20 @@ theorem not_isMarkovTransition_circleMulMap_zero {N : ℕ} (hN : 2 ≤ N) (i j :
   have hx_pos : 0 < x := lt_of_le_of_lt (div_nonneg (Nat.cast_nonneg _) hN_pos.le) hx1
   have hx_lt1 : x < 1 := hx2.trans_le ((div_le_one hN_pos).mpr (by exact_mod_cast j.isLt))
   exact hx_pos.ne' ((AddCircle.coe_eq_zero_iff_of_mem_Ico ⟨hx_pos.le, hx_lt1⟩).mp hx0)
+
 /-- Modular-arithmetic characterization of Markov transitions ($m \ge 1$). -/
 theorem isMarkovTransition_equalArcPartition_iff {m : ℕ} (hm : 1 ≤ m) {N : ℕ} (i j : Fin N) :
     IsMarkovTransition (circleMulMap m) (equalArcPartition N) i j ↔
       ∃ r : ℕ, r < m ∧ j.1 = (m * i.1 + r) % N :=
   isMarkovTransition_iff.trans (nonempty_image_interior_equalArcPartition_iff hm i j)
+
 /-- A Markov transition holds iff atom `j` is covered by the image of atom `i` ($m \ge 1$). -/
 theorem isMarkovTransition_equalArcPartition_iff_subset_image {m : ℕ} (hm : 1 ≤ m)
     {N : ℕ} (i j : Fin N) :
     IsMarkovTransition (circleMulMap m) (equalArcPartition N) i j ↔
       equalArcPartition N j ⊆ circleMulMap m '' equalArcPartition N i :=
   isMarkovTransition_iff.trans (inter_interior_nonempty_iff_subset_image_equalArcPartition hm i j)
+
 /-- A Markov transition holds iff `interior (A j) ⊆ circleMulMap m '' interior (A i)`. -/
 theorem isMarkovTransition_equalArcPartition_iff_interior_subset {m : ℕ} (hm : 1 ≤ m)
     {N : ℕ} (i j : Fin N) :
@@ -177,12 +193,14 @@ theorem isMarkovTransition_equalArcPartition_iff_interior_subset {m : ℕ} (hm :
       (isMarkovTransition_iff.mp h),
    fun hsub ↦ isMarkovTransition_iff.mpr <|
       let ⟨z, hz⟩ := nonempty_interior_equalArcPartition N j; ⟨z, hsub hz, hz⟩⟩
+
 /-- Doubling transition criterion: $i \to j$ iff $j \equiv 2 i$ or $2 i + 1 \pmod N$. -/
 theorem isMarkovTransition_circleMulMap_two_equalArcPartition_iff {N : ℕ} (i j : Fin N) :
     IsMarkovTransition (circleMulMap 2) (equalArcPartition N) i j ↔
       j.1 = (2 * i.1) % N ∨ j.1 = (2 * i.1 + 1) % N :=
   (isMarkovTransition_equalArcPartition_iff_subset_image (by omega : 1 ≤ 2) i j).trans
     (equalArcPartition_subset_image_circleMulMap_two_iff i j)
+
 /-- Full-shift transitions: when $1 \le N \le m$, every pair `(i, j)` is a Markov transition. -/
 theorem isMarkovTransition_equalArcPartition_of_le {m N : ℕ} (hN : 1 ≤ N) (hNm : N ≤ m)
     (i j : Fin N) : IsMarkovTransition (circleMulMap m) (equalArcPartition N) i j := by
@@ -196,6 +214,7 @@ theorem isMarkovTransition_equalArcPartition_of_le {m N : ℕ} (hN : 1 ≤ N) (h
     _ = (m * i.1 % N + (j.1 + (N - m * i.1 % N))) % N := Nat.add_mod_mod _ _ _
     _ = (j.1 + N) % N := by congr 1; omega
     _ = j.1 := by rw [Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt]
+
 /-- Entrywise `markovTransitionMatrix` characterization for `circleMulMap m` ($m \ge 1$). -/
 theorem markovTransitionMatrix_equalArcPartition_eq_one_iff {m : ℕ} (hm : 1 ≤ m) {N : ℕ}
     (i j : Fin N) :
@@ -210,6 +229,7 @@ section EqualArcPartitionMesh
 /-- The empty equal-arc partition has default mesh `0`. -/
 @[simp] theorem partitionMesh_equalArcPartition_zero : partitionMesh (equalArcPartition 0) = 0 := by
   rw [partitionMesh_def, Set.range_eq_empty, Real.sSup_empty]
+
 /-- The single-arc partition `equalArcPartition 1` has exact mesh `1 / 2`. -/
 @[simp] theorem partitionMesh_equalArcPartition_one :
     partitionMesh (equalArcPartition 1) = 1 / 2 :=
@@ -217,6 +237,7 @@ section EqualArcPartitionMesh
     ((partitionMesh_le_iff (equalArcPartition 1)).mpr fun i ↦ by
       rw [Fin.eq_zero i, diam_equalArcPartition_one])
     (diam_equalArcPartition_one.symm.le.trans (diam_le_partitionMesh (equalArcPartition 1) 0))
+
 /-- For $N \ge 2$, the mesh of `equalArcPartition N` is exactly $1 / N$. -/
 theorem partitionMesh_equalArcPartition {N : ℕ} (hN : 2 ≤ N) :
     partitionMesh (equalArcPartition N) = 1 / (N : ℝ) := by
@@ -225,26 +246,31 @@ theorem partitionMesh_equalArcPartition {N : ℕ} (hN : 2 ≤ N) :
     ((partitionMesh_le_iff (equalArcPartition N)).mpr fun i ↦ (diam_equalArcPartition hN i).le)
     ((diam_equalArcPartition hN ⟨0, by omega⟩).symm.le.trans
       (diam_le_partitionMesh (equalArcPartition N) ⟨0, by omega⟩))
+
 /-- For $N \ge 2$, `partitionMesh (equalArcPartition N) ≤ ε` iff $1 / N \le \varepsilon$. -/
 theorem partitionMesh_equalArcPartition_le_iff {N : ℕ} (hN : 2 ≤ N) {ε : ℝ} :
     partitionMesh (equalArcPartition N) ≤ ε ↔ 1 / (N : ℝ) ≤ ε :=
   partitionMesh_equalArcPartition hN ▸ Iff.rfl
+
 /-- For $N \ge 2$, `partitionMesh (equalArcPartition N) < ε` iff $1 / N < \varepsilon$. -/
 theorem partitionMesh_equalArcPartition_lt_iff {N : ℕ} (hN : 2 ≤ N) {ε : ℝ} :
     partitionMesh (equalArcPartition N) < ε ↔ 1 / (N : ℝ) < ε :=
   partitionMesh_equalArcPartition hN ▸ Iff.rfl
+
 /-- Closed mesh threshold: for $m \ge 1, N \ge 2$, mesh $\le 1 / (2 m)$ iff $2 m \le N$. -/
 theorem partitionMesh_equalArcPartition_le_inv_two_mul_iff {m N : ℕ} (hm : 1 ≤ m) (hN : 2 ≤ N) :
     partitionMesh (equalArcPartition N) ≤ 1 / (2 * (m : ℝ)) ↔ 2 * m ≤ N := by
   rw [partitionMesh_equalArcPartition_le_iff hN,
     one_div_le_one_div (Nat.cast_pos.mpr (by omega)) (by positivity)]
   exact_mod_cast Iff.rfl
+
 /-- Strict mesh threshold: for $m \ge 1, N \ge 2$, mesh $< 1 / (2 m)$ iff $2 m < N$. -/
 theorem partitionMesh_equalArcPartition_lt_inv_two_mul_iff {m N : ℕ} (hm : 1 ≤ m) (hN : 2 ≤ N) :
     partitionMesh (equalArcPartition N) < 1 / (2 * (m : ℝ)) ↔ 2 * m < N := by
   rw [partitionMesh_equalArcPartition_lt_iff hN,
     one_div_lt_one_div (Nat.cast_pos.mpr (by omega)) (by positivity)]
   exact_mod_cast Iff.rfl
+
 /-- Explicit small-mesh Markov partition on `UnitAddCircle` for any $m \ge 1, \varepsilon > 0$. -/
 theorem exists_equalArcPartition_partitionMesh_lt {m : ℕ} (hm : 1 ≤ m) {ε : ℝ} (hε : 0 < ε) :
     ∃ N ≥ 2, IsExpandingMarkovPartition (circleMulMap m) (equalArcPartition N) ∧
@@ -255,11 +281,13 @@ theorem exists_equalArcPartition_partitionMesh_lt {m : ℕ} (hm : 1 ≤ m) {ε :
   refine ⟨N, hN2, isExpandingMarkovPartition_equalArcPartition hm (by omega), ?_⟩
   rw [partitionMesh_equalArcPartition_lt_iff hN2, div_lt_iff₀ (Nat.cast_pos.mpr (by omega))]
   rwa [div_lt_iff₀ hε, mul_comm] at hN_gt
+
 /-- When $m \ge 1$ and $2 m \le N$, every atom has diameter $\le 1 / (2 m)$. -/
 theorem diam_equalArcPartition_le_inv_two_mul {m N : ℕ} (hm : 1 ≤ m) (hNm : 2 * m ≤ N)
     (i : Fin N) : Metric.diam (equalArcPartition N i) ≤ 1 / (2 * (m : ℝ)) :=
   (diam_le_partitionMesh (equalArcPartition N) i).trans
     ((partitionMesh_equalArcPartition_le_inv_two_mul_iff hm (by omega)).mpr hNm)
+
 /-- Unique symbolic coding for `circleMulMap m` and `equalArcPartition N` ($m \ge 2, 2 m \le N$). -/
 theorem existsUnique_mem_iInter_equalArcPartition {m N : ℕ} (hm : 2 ≤ m) (hNm : 2 * m ≤ N)
     {u : ℕ → Fin N} (hu : IsMarkovAdmissibleSeq (circleMulMap m) (equalArcPartition N) u) :
@@ -268,6 +296,7 @@ theorem existsUnique_mem_iInter_equalArcPartition {m N : ℕ} (hm : 2 ≤ m) (hN
     |>.existsUnique_mem_iInter_of_isMarkovAdmissibleSeq (continuous_circleMulMap m)
       (isExpandingOnBalls_circleMulMap_inv_two_mul hm)
       (diam_equalArcPartition_le_inv_two_mul (by omega) hNm) hu
+
 /-- Semiconjugacy between `oneSidedShift` and `circleMulMap m` ($m \ge 2, 2 m \le N$). -/
 theorem codingMap_oneSidedShift_equalArcPartition {m N : ℕ} (hm : 2 ≤ m) (hNm : 2 * m ≤ N)
     {u : ℕ → Fin N} (hu : IsMarkovAdmissibleSeq (circleMulMap m) (equalArcPartition N) u) :
@@ -277,6 +306,7 @@ theorem codingMap_oneSidedShift_equalArcPartition {m N : ℕ} (hm : 2 ≤ m) (hN
     (isExpandingOnBalls_circleMulMap_inv_two_mul hm)
     (isExpandingMarkovPartition_equalArcPartition (by omega) (by omega))
     (diam_equalArcPartition_le_inv_two_mul (by omega) hNm) hu
+
 /-- Continuity of `codingMap` on Markov-admissible sequences ($m \ge 2, 2 m \le N$). -/
 theorem continuousOn_codingMap_equalArcPartition {m N : ℕ} (hm : 2 ≤ m) (hNm : 2 * m ≤ N) :
     ContinuousOn (codingMap (circleMulMap m) (equalArcPartition N))
@@ -285,6 +315,7 @@ theorem continuousOn_codingMap_equalArcPartition {m N : ℕ} (hm : 2 ≤ m) (hNm
     (isExpandingOnBalls_circleMulMap_inv_two_mul hm)
     (isExpandingMarkovPartition_equalArcPartition (by omega) (by omega))
     (diam_equalArcPartition_le_inv_two_mul (by omega) hNm)
+
 /-- Surjectivity of `codingMap` onto `UnitAddCircle` ($m \ge 2, 2 m \le N$). -/
 theorem surjective_codingMap_equalArcPartition {m N : ℕ} (hm : 2 ≤ m) (hNm : 2 * m ≤ N)
     (x : UnitAddCircle) :
@@ -307,6 +338,7 @@ theorem isMarkovAdmissibleWord_equalArcPartition_iff {m : ℕ} (hm : 1 ≤ m) {N
         ∃ r : ℕ, r < m ∧ (w[t + 1]).1 = (m * (w[t]).1 + r) % N :=
   isMarkovAdmissibleWord_iff_forall_getElem.trans <|
     forall₂_congr fun t _ ↦ isMarkovTransition_equalArcPartition_iff hm w[t] w[t + 1]
+
 /-- Chain-of-inclusions characterization of `IsMarkovAdmissibleWord` ($m \ge 1$). -/
 theorem isMarkovAdmissibleWord_equalArcPartition_iff_isChain {m : ℕ} (hm : 1 ≤ m) {N : ℕ}
     (w : List (Fin N)) :
@@ -316,6 +348,7 @@ theorem isMarkovAdmissibleWord_equalArcPartition_iff_isChain {m : ℕ} (hm : 1 �
   rw [isMarkovAdmissibleWord_iff, List.isChain_iff_getElem, List.isChain_iff_getElem]
   exact forall₂_congr fun t _ ↦
     isMarkovTransition_equalArcPartition_iff_subset_image hm w[t] w[t + 1]
+
 /-- Exact characterization of `IsMarkovAdmissibleWord` for `circleMulMap 2`. -/
 theorem isMarkovAdmissibleWord_circleMulMap_two_iff {N : ℕ} (w : List (Fin N)) :
     IsMarkovAdmissibleWord (circleMulMap 2) (equalArcPartition N) w ↔
@@ -323,6 +356,7 @@ theorem isMarkovAdmissibleWord_circleMulMap_two_iff {N : ℕ} (w : List (Fin N))
         (w[t + 1]).1 = (2 * (w[t]).1) % N ∨ (w[t + 1]).1 = (2 * (w[t]).1 + 1) % N :=
   isMarkovAdmissibleWord_iff_forall_getElem.trans <|
     forall₂_congr fun t _ ↦ isMarkovTransition_circleMulMap_two_equalArcPartition_iff w[t] w[t + 1]
+
 /-- For `w : Fin n → Fin N`, `List.ofFn w` is Markov-admissible iff consecutive atoms cover. -/
 theorem isMarkovAdmissibleWord_ofFn_equalArcPartition_iff_subset {m : ℕ} (hm : 1 ≤ m)
     {N n : ℕ} (w : Fin n → Fin N) :
@@ -337,6 +371,7 @@ theorem isMarkovAdmissibleWord_ofFn_equalArcPartition_iff_subset {m : ℕ} (hm :
   · rw [List.length_ofFn] at hk
     simpa [List.getElem_ofFn] using (isMarkovTransition_equalArcPartition_iff_subset_image hm _ _)
       |>.mpr (h ⟨k, by omega⟩ ⟨k + 1, hk⟩ rfl)
+
 /-- Exact `Fin`-to-`List` bridge: `List.ofFn w` is Markov-admissible iff `w` is dyadic. -/
 theorem isMarkovAdmissibleWord_ofFn_equalArcPartition_iff (k : ℕ) {n : ℕ}
     (w : Fin n → Fin (2 ^ k)) :
@@ -344,6 +379,7 @@ theorem isMarkovAdmissibleWord_ofFn_equalArcPartition_iff (k : ℕ) {n : ℕ}
       IsDyadicAdmissibleWord k w :=
   (isMarkovAdmissibleWord_ofFn_equalArcPartition_iff_subset (by omega : 1 ≤ 2) w).trans
     (isDyadicAdmissibleWord_iff_subset_image k w).symm
+
 /-- Exact `List`-to-`Fin` bridge between `IsMarkovAdmissibleWord` and `IsDyadicAdmissibleWord`. -/
 theorem isMarkovAdmissibleWord_equalArcPartition_iff_dyadic (k : ℕ) (w : List (Fin (2 ^ k))) :
     IsMarkovAdmissibleWord (circleMulMap 2) (equalArcPartition (2 ^ k)) w ↔
@@ -352,6 +388,7 @@ theorem isMarkovAdmissibleWord_equalArcPartition_iff_dyadic (k : ℕ) (w : List 
     List.ext_getElem (by simp) fun i _ _ ↦ by simp
   simpa [hof] using
     isMarkovAdmissibleWord_ofFn_equalArcPartition_iff k (fun t : Fin w.length ↦ w[t.1])
+
 /-- Cylinder identification for nonempty `List`-based Markov-admissible words ($k \ge 2$). -/
 theorem iInter_preimage_equalArcPartition_pow_of_isMarkovAdmissibleWord {k : ℕ} (hk : 2 ≤ k)
     {w : List (Fin (2 ^ k))} (hw_ne : w ≠ [])
@@ -361,6 +398,7 @@ theorem iInter_preimage_equalArcPartition_pow_of_isMarkovAdmissibleWord {k : ℕ
         (fun t : Fin w.length ↦ w[t.1])).1 : ℤ) (k + w.length - 1) :=
   iInter_preimage_equalArcPartition_pow_eq_dyadicArc hk (List.length_pos_of_ne_nil hw_ne)
     ((isMarkovAdmissibleWord_equalArcPartition_iff_dyadic k w).mp hw)
+
 /-- Connectedness of finite cylinders for nonempty Markov-admissible `List` words ($k \ge 2$). -/
 theorem isConnected_iInter_preimage_of_isMarkovAdmissibleWord {k : ℕ} (hk : 2 ≤ k)
     {w : List (Fin (2 ^ k))} (hw_ne : w ≠ [])
@@ -369,6 +407,7 @@ theorem isConnected_iInter_preimage_of_isMarkovAdmissibleWord {k : ℕ} (hk : 2 
       (⋂ t : Fin w.length, (circleMulMap 2)^[t.1] ⁻¹' equalArcPartition (2 ^ k) w[t.1]) :=
   (iInter_preimage_equalArcPartition_pow_of_isMarkovAdmissibleWord hk hw_ne hw).symm ▸
     isConnected_dyadicArc _ _
+
 /-- Modular-arithmetic characterization of infinite Markov-admissible sequences ($m \ge 1$). -/
 theorem isMarkovAdmissibleSeq_equalArcPartition_iff {m : ℕ} (hm : 1 ≤ m) {N : ℕ}
     (u : ℕ → Fin N) :
@@ -376,12 +415,14 @@ theorem isMarkovAdmissibleSeq_equalArcPartition_iff {m : ℕ} (hm : 1 ≤ m) {N 
       ∀ n : ℕ, ∃ r : ℕ, r < m ∧ (u (n + 1)).1 = (m * (u n).1 + r) % N :=
   isMarkovAdmissibleSeq_iff.trans <|
     forall_congr' fun n ↦ isMarkovTransition_equalArcPartition_iff hm (u n) (u (n + 1))
+
 /-- Exact characterization of infinite Markov-admissible sequences for `circleMulMap 2`. -/
 theorem isMarkovAdmissibleSeq_circleMulMap_two_iff {N : ℕ} (u : ℕ → Fin N) :
     IsMarkovAdmissibleSeq (circleMulMap 2) (equalArcPartition N) u ↔
       ∀ n : ℕ, (u (n + 1)).1 = (2 * (u n).1) % N ∨ (u (n + 1)).1 = (2 * (u n).1 + 1) % N :=
   isMarkovAdmissibleSeq_iff.trans <| forall_congr' fun n ↦
     isMarkovTransition_circleMulMap_two_equalArcPartition_iff (u n) (u (n + 1))
+
 /-- A sequence over `Fin (2 ^ k)` is Markov-admissible iff every prefix is dyadic-admissible. -/
 theorem isMarkovAdmissibleSeq_pow_iff_forall_dyadic {k : ℕ} (u : ℕ → Fin (2 ^ k)) :
     IsMarkovAdmissibleSeq (circleMulMap 2) (equalArcPartition (2 ^ k)) u ↔
@@ -389,6 +430,7 @@ theorem isMarkovAdmissibleSeq_pow_iff_forall_dyadic {k : ℕ} (u : ℕ → Fin (
   ⟨fun hu _ t s hst ↦ by simpa [hst] using (isMarkovAdmissibleSeq_circleMulMap_two_iff u).mp hu t.1,
    fun h ↦ (isMarkovAdmissibleSeq_circleMulMap_two_iff u).mpr fun n ↦
       h (n + 2) ⟨n, by omega⟩ ⟨n + 1, by omega⟩ rfl⟩
+
 /-- Bijection between length-$n$ Markov-admissible words over `Fin (2 ^ k)` and `Fin (2 ^ (k+n-1))`
 ($k, n \ge 1$). -/
 def markovWordDyadicEquiv {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
@@ -414,6 +456,7 @@ def markovWordDyadicEquiv {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
         (List.ofFn (dyadicWordOfIndex k n idx))[t.1]'(by rw [List.length_ofFn]; exact t.isLt)) =
         dyadicWordOfIndex k n idx := funext fun t ↦ by simp
     simp only [hfun, leftInverse_dyadicWordOfIndex hk hn idx]
+
 lemma markovWordDyadicEquiv_def {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
     markovWordDyadicEquiv hk hn =
       ⟨fun w ↦ dyadicWordIndex k hn (fun t : Fin n ↦ w.1[t.1]'(t.isLt.trans_eq w.2.1.symm)),
@@ -421,11 +464,13 @@ lemma markovWordDyadicEquiv_def {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
          (isMarkovAdmissibleWord_ofFn_equalArcPartition_iff k _).mpr
            (isDyadicAdmissibleWord_dyadicWordOfIndex idx)⟩,
        (markovWordDyadicEquiv hk hn).left_inv, (markovWordDyadicEquiv hk hn).right_inv⟩ := rfl
+
 @[simp, grind =] lemma markovWordDyadicEquiv_apply {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
     (w : { w : List (Fin (2 ^ k)) // w.length = n ∧
       IsMarkovAdmissibleWord (circleMulMap 2) (equalArcPartition (2 ^ k)) w }) :
     markovWordDyadicEquiv hk hn w =
       dyadicWordIndex k hn (fun t : Fin n ↦ w.1[t.1]'(t.isLt.trans_eq w.2.1.symm)) := rfl
+
 @[simp, grind =] lemma markovWordDyadicEquiv_symm_apply {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
     (idx : Fin (2 ^ (k + n - 1))) :
     ((markovWordDyadicEquiv hk hn).symm idx).1 = List.ofFn (dyadicWordOfIndex k n idx) := rfl
@@ -437,32 +482,39 @@ section SharpWitnesses
 /-- The $2$-arc partition `equalArcPartition 2` has exact mesh `1 / 2`. -/
 theorem partitionMesh_equalArcPartition_two : partitionMesh (equalArcPartition 2) = 1 / 2 := by
   simpa using partitionMesh_equalArcPartition (N := 2) le_rfl
+
 /-- Sharpness for `equalArcPartition 2`: mesh exceeds every expansion scale $\xi$ of $E_2$. -/
 theorem not_partitionMesh_equalArcPartition_two_le_of_isExpandingOnBalls {ξ lam : ℝ}
     (h : IsExpandingOnBalls (circleMulMap 2) ξ lam) :
     ¬ partitionMesh (equalArcPartition 2) ≤ ξ := by
   rw [partitionMesh_equalArcPartition_two]
   linarith [(isExpandingOnBalls_circleMulMap_two_iff.mp h).2.1]
+
 /-- Sharpness for `equalArcPartition 2`: mesh is never below any expansion scale $\xi$. -/
 theorem not_partitionMesh_equalArcPartition_two_lt_of_isExpandingOnBalls {ξ lam : ℝ}
     (h : IsExpandingOnBalls (circleMulMap 2) ξ lam) : ¬ partitionMesh (equalArcPartition 2) < ξ :=
   fun hlt ↦ not_partitionMesh_equalArcPartition_two_le_of_isExpandingOnBalls h hlt.le
+
 /-- The $4$-arc partition `equalArcPartition 4` hits the closed threshold `1 / 4`. -/
 theorem partitionMesh_equalArcPartition_four : partitionMesh (equalArcPartition 4) = 1 / 4 := by
   simpa using partitionMesh_equalArcPartition (N := 4) (by omega)
+
 /-- The $8$-arc partition `equalArcPartition 8` has exact mesh `1 / 8`. -/
 theorem partitionMesh_equalArcPartition_eight : partitionMesh (equalArcPartition 8) = 1 / 8 := by
   simpa using partitionMesh_equalArcPartition (N := 8) (by omega)
+
 /-- `equalArcPartition 8` is a Markov partition for `circleMulMap 2` with mesh `< 1 / 4`. -/
 theorem isExpandingMarkovPartition_equalArcPartition_eight_and_mesh_lt :
     IsExpandingMarkovPartition (circleMulMap 2) (equalArcPartition 8) ∧
       partitionMesh (equalArcPartition 8) < 1 / 4 :=
   ⟨isExpandingMarkovPartition_equalArcPartition (by omega) (by omega),
     by rw [partitionMesh_equalArcPartition_eight]; norm_num⟩
+
 /-- Sharpness for `circleMulMap 32`: `equalArcPartition 64` hits `1 / 64`, failing `< 1 / 64`. -/
 theorem not_partitionMesh_equalArcPartition_64_lt :
     ¬ partitionMesh (equalArcPartition 64) < 1 / (2 * (32 : ℝ)) := by
   rw [partitionMesh_equalArcPartition (N := 64) (by omega)]; norm_num
+
 /-- `equalArcPartition 159` is a Markov partition for `circleMulMap 32` with mesh `< 1 / 64`. -/
 theorem isExpandingMarkovPartition_equalArcPartition_159_and_mesh_lt :
     IsExpandingMarkovPartition (circleMulMap 32) (equalArcPartition 159) ∧
@@ -470,11 +522,13 @@ theorem isExpandingMarkovPartition_equalArcPartition_159_and_mesh_lt :
   ⟨isExpandingMarkovPartition_equalArcPartition (by omega) (by omega),
     (partitionMesh_equalArcPartition_lt_inv_two_mul_iff (m := 32) (by omega) (by omega)).mpr
       (by omega)⟩
+
 /-- Positive `List`-word witness: `[0, 1]` is Markov-admissible over `Fin (2 ^ 3)`. -/
 theorem isMarkovAdmissibleWord_eight_zero_one :
     IsMarkovAdmissibleWord (circleMulMap 2) (equalArcPartition (2 ^ 3)) [(0 : Fin (2 ^ 3)), 1] := by
   rw [isMarkovAdmissibleWord_equalArcPartition_iff_dyadic]
   intro t s hst; fin_cases t <;> fin_cases s <;> simp_all
+
 /-- Negative `List`-word witness: `[0, 2]` is not Markov-admissible over `Fin (2 ^ 3)`. -/
 theorem not_isMarkovAdmissibleWord_eight_zero_two :
     ¬ IsMarkovAdmissibleWord (circleMulMap 2) (equalArcPartition (2 ^ 3))

@@ -233,18 +233,25 @@ def twoK2GraphIsoComplCycleFour : twoK2Graph ≃g (cycleGraph 4)ᶜ where
 
 @[simp]
 theorem twoK2GraphIsoComplCycleFour_inl_zero : twoK2GraphIsoComplCycleFour (.inl 0) = 0 := rfl
+
 @[simp]
 theorem twoK2GraphIsoComplCycleFour_inl_one : twoK2GraphIsoComplCycleFour (.inl 1) = 2 := rfl
+
 @[simp]
 theorem twoK2GraphIsoComplCycleFour_inr_zero : twoK2GraphIsoComplCycleFour (.inr 0) = 1 := rfl
+
 @[simp]
 theorem twoK2GraphIsoComplCycleFour_inr_one : twoK2GraphIsoComplCycleFour (.inr 1) = 3 := rfl
+
 @[simp]
 theorem twoK2GraphIsoComplCycleFour_symm_zero : twoK2GraphIsoComplCycleFour.symm 0 = .inl 0 := rfl
+
 @[simp]
 theorem twoK2GraphIsoComplCycleFour_symm_one : twoK2GraphIsoComplCycleFour.symm 1 = .inr 0 := rfl
+
 @[simp]
 theorem twoK2GraphIsoComplCycleFour_symm_two : twoK2GraphIsoComplCycleFour.symm 2 = .inl 1 := rfl
+
 @[simp]
 theorem twoK2GraphIsoComplCycleFour_symm_three : twoK2GraphIsoComplCycleFour.symm 3 = .inr 1 := rfl
 
@@ -807,6 +814,7 @@ def cycleGraphFiveIsoCompl : cycleGraph 5 ≃g (cycleGraph 5)ᶜ where
   map_rel_iff' {i j} := by fin_cases i <;> fin_cases j <;> decide
 
 @[simp] theorem cycleGraphFiveIsoCompl_apply (i : Fin 5) : cycleGraphFiveIsoCompl i = 2 * i := rfl
+
 @[simp] theorem cycleGraphFiveIsoCompl_symm_apply (j : Fin 5) :
     cycleGraphFiveIsoCompl.symm j = 3 * j := rfl
 

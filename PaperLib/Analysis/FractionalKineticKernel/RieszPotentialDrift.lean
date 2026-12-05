@@ -57,9 +57,11 @@ section FractionalDriftDefs
 /-- Classical normalization constant $\gamma_{d,\beta}$ of the Euclidean Riesz potential. -/
 def rieszPotentialConst (d : ℕ) (β : ℝ) : ℝ :=
   Real.Gamma (((d : ℝ) - β) / 2) / ((2 : ℝ) ^ β * Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (β / 2))
+
 theorem rieszPotentialConst_def (d : ℕ) (β : ℝ) :
     rieszPotentialConst d β = Real.Gamma (((d : ℝ) - β) / 2) /
       ((2 : ℝ) ^ β * Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (β / 2)) := by rfl
+
 theorem rieszPotentialConst_pos {d : ℕ} {β : ℝ} (hβ₀ : 0 < β) (hβd : β < d) :
     0 < rieszPotentialConst d β :=
   div_pos (Real.Gamma_pos_of_pos (by linarith))
@@ -71,9 +73,11 @@ singular-integral fractional drift operator $\nabla \Lambda^{-\beta}$. -/
 def fracDriftConst (d : ℕ) (β : ℝ) : ℝ :=
   ((d : ℝ) - β) * Real.Gamma (((d : ℝ) - β) / 2) /
     ((2 : ℝ) ^ β * Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (β / 2))
+
 theorem fracDriftConst_def (d : ℕ) (β : ℝ) :
     fracDriftConst d β = ((d : ℝ) - β) * Real.Gamma (((d : ℝ) - β) / 2) /
       ((2 : ℝ) ^ β * Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (β / 2)) := by rfl
+
 theorem fracDriftConst_eq_mul_rieszPotentialConst (d : ℕ) (β : ℝ) :
     fracDriftConst d β = ((d : ℝ) - β) * rieszPotentialConst d β := by
   rw [fracDriftConst_def, rieszPotentialConst_def, mul_div_assoc]
@@ -113,6 +117,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 /-- Pointwise integrand of `singularFracDrift β u v` (without the outer constant). -/
 def fracDriftIntegrand (β : ℝ) (u : V → ℝ) (v a : V) : V :=
   ((u v - u (v - a)) / ‖a‖ ^ ((finrank ℝ V : ℝ) + 2 - β)) • a
+
 theorem fracDriftIntegrand_def (β : ℝ) (u : V → ℝ) (v a : V) :
     fracDriftIntegrand β u v a =
       ((u v - u (v - a)) / ‖a‖ ^ ((finrank ℝ V : ℝ) + 2 - β)) • a := by rfl
@@ -128,9 +133,11 @@ variable {X V E : Type*}
 \|z\|^{\beta - d}\, dz$ on $V$. -/
 def rieszPotentialReal (β : ℝ) (u : V → ℝ) (v : V) : ℝ :=
   rieszPotentialConst (finrank ℝ V) β * ∫ z : V, u (v - z) * ‖z‖ ^ (β - (finrank ℝ V : ℝ))
+
 theorem rieszPotentialReal_def (β : ℝ) (u : V → ℝ) :
     rieszPotentialReal β u = fun v ↦ rieszPotentialConst (finrank ℝ V) β *
       ∫ z : V, u (v - z) * ‖z‖ ^ (β - (finrank ℝ V : ℝ)) := by rfl
+
 @[simp, grind =] theorem rieszPotentialReal_apply (β : ℝ) (u : V → ℝ) (v : V) :
     rieszPotentialReal β u v = rieszPotentialConst (finrank ℝ V) β *
       ∫ z : V, u (v - z) * ‖z‖ ^ (β - (finrank ℝ V : ℝ)) := by rfl
@@ -140,10 +147,12 @@ def directionalFracDrift [NormedAddCommGroup E] [NormedSpace ℝ E]
     (β : ℝ) (e : V) (u : V → E) (v : V) : E :=
   fracDriftConst (finrank ℝ V) β •
     ∫ a : V, (⟪a, e⟫ / ‖a‖ ^ ((finrank ℝ V : ℝ) + 2 - β)) • (u v - u (v - a))
+
 theorem directionalFracDrift_def [NormedAddCommGroup E] [NormedSpace ℝ E]
     (β : ℝ) (e : V) (u : V → E) :
     directionalFracDrift β e u = fun v ↦ fracDriftConst (finrank ℝ V) β •
       ∫ a : V, (⟪a, e⟫ / ‖a‖ ^ ((finrank ℝ V : ℝ) + 2 - β)) • (u v - u (v - a)) := by rfl
+
 @[simp, grind =] theorem directionalFracDrift_apply [NormedAddCommGroup E] [NormedSpace ℝ E]
     (β : ℝ) (e : V) (u : V → E) (v : V) :
     directionalFracDrift β e u v = fracDriftConst (finrank ℝ V) β •
@@ -154,15 +163,18 @@ $\beta \in (0, 1)$. -/
 def singularFracDrift (β : ℝ) (u : V → ℝ) (v : V) : V :=
   fracDriftConst (finrank ℝ V) β •
     ∫ a : V, ((u v - u (v - a)) / ‖a‖ ^ ((finrank ℝ V : ℝ) + 2 - β)) • a
+
 theorem singularFracDrift_def (β : ℝ) (u : V → ℝ) :
     singularFracDrift β u = fun v ↦ fracDriftConst (finrank ℝ V) β •
       ∫ a : V, ((u v - u (v - a)) / ‖a‖ ^ ((finrank ℝ V : ℝ) + 2 - β)) • a := by rfl
+
 @[simp, grind =] theorem singularFracDrift_apply (β : ℝ) (u : V → ℝ) (v : V) :
     singularFracDrift β u v = fracDriftConst (finrank ℝ V) β •
       ∫ a : V, ((u v - u (v - a)) / ‖a‖ ^ ((finrank ℝ V : ℝ) + 2 - β)) • a := by rfl
 
 theorem singularFracDrift_const (β c : ℝ) (v : V) :
     singularFracDrift β (fun _ : V ↦ c) v = 0 := by simp [singularFracDrift]
+
 @[grind =] theorem singularFracDrift_zero (β : ℝ) (v : V) :
     singularFracDrift β (0 : V → ℝ) v = 0 := by simp [singularFracDrift]
 
@@ -181,8 +193,10 @@ theorem singularFracDrift_translate (β : ℝ) (h : V) (u : V → ℝ) (v : V) :
 /-- Velocity-slice singular-integral fractional drift operator on phase space $X \times V$. -/
 def singularFracDriftSnd (β : ℝ) (f : X × V → ℝ) (p : X × V) : V :=
   singularFracDrift β (fun w ↦ f (p.1, w)) p.2
+
 theorem singularFracDriftSnd_def (β : ℝ) (f : X × V → ℝ) :
     singularFracDriftSnd β f = fun p ↦ singularFracDrift β (fun w ↦ f (p.1, w)) p.2 := by rfl
+
 @[simp, grind =] theorem singularFracDriftSnd_apply (β : ℝ) (f : X × V → ℝ) (p : X × V) :
     singularFracDriftSnd β f p = singularFracDrift β (fun w ↦ f (p.1, w)) p.2 := by rfl
 

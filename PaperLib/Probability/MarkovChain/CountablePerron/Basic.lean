@@ -45,13 +45,17 @@ noncomputable def nonnegMatPowENNReal (F : V → V → ℝ) : ℕ → V → V �
 theorem nonnegMatPowENNReal_zero (F : V → V → ℝ) (i j : V) [Decidable (i = j)] :
     nonnegMatPowENNReal F 0 i j = if i = j then 1 else 0 := by
   classical change @ite _ (i = j) (Classical.propDecidable _) 1 0 = _; split_ifs <;> rfl
+
 @[simp, grind =] theorem nonnegMatPowENNReal_zero_self (F : V → V → ℝ) (i : V) :
     nonnegMatPowENNReal F 0 i i = 1 := by classical simp [nonnegMatPowENNReal_zero]
+
 @[simp, grind =] theorem nonnegMatPowENNReal_zero_of_ne (F : V → V → ℝ) {i j : V} (hij : i ≠ j) :
     nonnegMatPowENNReal F 0 i j = 0 := by classical simp [nonnegMatPowENNReal_zero, hij]
+
 @[simp, grind =] theorem nonnegMatPowENNReal_succ (F : V → V → ℝ) (n : ℕ) (i j : V) :
     nonnegMatPowENNReal F (n + 1) i j =
       ∑' k : V, nonnegMatPowENNReal F n i k * ENNReal.ofReal (F k j) := rfl
+
 theorem nonnegMatPowENNReal_one (F : V → V → ℝ) (i j : V) :
     nonnegMatPowENNReal F 1 i j = ENNReal.ofReal (F i j) := by
   classical rw [nonnegMatPowENNReal_succ, tsum_eq_single i]
@@ -104,20 +108,26 @@ noncomputable def nonnegMatPow (F : V → V → ℝ) (n : ℕ) (i j : V) : ℝ :
 
 theorem nonnegMatPow_def (F : V → V → ℝ) (n : ℕ) (i j : V) :
     nonnegMatPow F n i j = (nonnegMatPowENNReal F n i j).toReal := rfl
+
 theorem nonnegMatPow_nonneg (F : V → V → ℝ) (n : ℕ) (i j : V) :
     0 ≤ nonnegMatPow F n i j := ENNReal.toReal_nonneg
+
 @[simp, grind =] theorem nonnegMatPow_zero_self (F : V → V → ℝ) (i : V) :
     nonnegMatPow F 0 i i = 1 := by simp [nonnegMatPow_def]
+
 @[simp, grind =] theorem nonnegMatPow_zero_of_ne (F : V → V → ℝ) {i j : V} (hij : i ≠ j) :
     nonnegMatPow F 0 i j = 0 := by simp [nonnegMatPow_def, hij]
+
 theorem nonnegMatPow_zero_eq_ite (F : V → V → ℝ) (i j : V) [Decidable (i = j)] :
     nonnegMatPow F 0 i j = if i = j then 1 else 0 := by
   split_ifs with h
   · subst h; exact nonnegMatPow_zero_self F i
   · exact nonnegMatPow_zero_of_ne F h
+
 theorem nonnegMatPow_one {F : V → V → ℝ} (hF : ∀ i j, 0 ≤ F i j) (i j : V) :
     nonnegMatPow F 1 i j = F i j := by
   rw [nonnegMatPow_def, nonnegMatPowENNReal_one, ENNReal.toReal_ofReal (hF i j)]
+
 @[simp] theorem nonnegMatPow_transpose (F : V → V → ℝ) (n : ℕ) (i j : V) :
     nonnegMatPow (fun a b ↦ F b a) n i j = nonnegMatPow F n j i := by
   rw [nonnegMatPow_def, nonnegMatPowENNReal_transpose, ← nonnegMatPow_def]
@@ -128,8 +138,10 @@ def HasFiniteMatPowers (F : V → V → ℝ) : Prop :=
 
 theorem hasFiniteMatPowers_def (F : V → V → ℝ) :
     HasFiniteMatPowers F = (∀ n : ℕ, ∀ i j : V, nonnegMatPowENNReal F n i j < ⊤) := rfl
+
 @[simp, grind =] theorem hasFiniteMatPowers_iff {F : V → V → ℝ} :
     HasFiniteMatPowers F ↔ ∀ n : ℕ, ∀ i j : V, nonnegMatPowENNReal F n i j < ⊤ := Iff.rfl
+
 theorem hasFiniteMatPowers_transpose_iff {F : V → V → ℝ} :
     HasFiniteMatPowers (fun a b ↦ F b a) ↔ HasFiniteMatPowers F := by
   simp only [hasFiniteMatPowers_iff, nonnegMatPowENNReal_transpose]
@@ -138,6 +150,7 @@ theorem hasFiniteMatPowers_transpose_iff {F : V → V → ℝ} :
 theorem ofReal_nonnegMatPow {F : V → V → ℝ} (hfin : HasFiniteMatPowers F) (n : ℕ) (i j : V) :
     ENNReal.ofReal (nonnegMatPow F n i j) = nonnegMatPowENNReal F n i j :=
   ENNReal.ofReal_toReal (hfin n i j).ne
+
 theorem nonnegMatPow_pos_iff_ennreal {F : V → V → ℝ} (hfin : HasFiniteMatPowers F)
     (n : ℕ) (i j : V) : 0 < nonnegMatPow F n i j ↔ 0 < nonnegMatPowENNReal F n i j := by
   rw [nonnegMatPow_def, ENNReal.toReal_pos_iff, and_iff_left (hfin n i j)]
@@ -181,12 +194,16 @@ def IsIrreducibleMat (F : V → V → ℝ) : Prop :=
 
 theorem isIrreducibleMat_def (F : V → V → ℝ) : IsIrreducibleMat F =
     ((∀ i j : V, 0 ≤ F i j) ∧ ∀ i j : V, ∃ n : ℕ, 0 < n ∧ 0 < nonnegMatPow F n i j) := rfl
+
 @[simp, grind =] theorem isIrreducibleMat_iff {F : V → V → ℝ} : IsIrreducibleMat F ↔
     (∀ i j : V, 0 ≤ F i j) ∧ ∀ i j : V, ∃ n : ℕ, 0 < n ∧ 0 < nonnegMatPow F n i j := Iff.rfl
+
 theorem IsIrreducibleMat.nonneg {F : V → V → ℝ} (hF : IsIrreducibleMat F) (i j : V) :
     0 ≤ F i j := hF.1 i j
+
 theorem IsIrreducibleMat.exists_pos_pow {F : V → V → ℝ} (hF : IsIrreducibleMat F) (i j : V) :
     ∃ n : ℕ, 0 < n ∧ 0 < nonnegMatPow F n i j := hF.2 i j
+
 theorem isIrreducibleMat_transpose_iff {F : V → V → ℝ} :
     IsIrreducibleMat (fun a b ↦ F b a) ↔ IsIrreducibleMat F := by
   simp only [isIrreducibleMat_iff, nonnegMatPow_transpose]
@@ -199,6 +216,7 @@ def matReturnLengths (F : V → V → ℝ) (i : V) : Set ℕ :=
 
 theorem matReturnLengths_def (F : V → V → ℝ) (i : V) :
     matReturnLengths F i = {n : ℕ | 0 < n ∧ 0 < nonnegMatPow F n i i} := rfl
+
 @[simp, grind =] theorem mem_matReturnLengths {F : V → V → ℝ} {i : V} {n : ℕ} :
     n ∈ matReturnLengths F i ↔ 0 < n ∧ 0 < nonnegMatPow F n i i := Iff.rfl
 
@@ -208,6 +226,7 @@ noncomputable def matStatePeriod (F : V → V → ℝ) (i : V) : ℕ :=
 
 theorem matStatePeriod_def (F : V → V → ℝ) (i : V) :
     matStatePeriod F i = Nat.setGcd (matReturnLengths F i) := rfl
+
 @[simp] theorem matStatePeriod_transpose (F : V → V → ℝ) (i : V) :
     matStatePeriod (fun a b ↦ F b a) i = matStatePeriod F i := by
   simp [matStatePeriod_def, matReturnLengths_def]
@@ -218,6 +237,7 @@ noncomputable def matPeriod (F : V → V → ℝ) : ℕ :=
 
 theorem matPeriod_def (F : V → V → ℝ) :
     matPeriod F = Nat.setGcd (⋃ i : V, matReturnLengths F i) := rfl
+
 @[simp] theorem matPeriod_transpose (F : V → V → ℝ) :
     matPeriod (fun a b ↦ F b a) = matPeriod F := by simp [matPeriod_def, matReturnLengths_def]
 
@@ -268,6 +288,7 @@ def IsAperiodicMat (F : V → V → ℝ) : Prop := ∀ i : V, matStatePeriod F i
 
 theorem isAperiodicMat_def (F : V → V → ℝ) :
     IsAperiodicMat F = (∀ i : V, matStatePeriod F i = 1) := rfl
+
 @[simp, grind =] theorem isAperiodicMat_iff {F : V → V → ℝ} :
     IsAperiodicMat F ↔ ∀ i : V, matStatePeriod F i = 1 := Iff.rfl
 
@@ -320,15 +341,19 @@ theorem hasPerronValue_def (F : V → V → ℝ) (lam : ℝ) : HasPerronValue F 
     (0 < lam ∧ (Nonempty V → 0 < matPeriod F) ∧ ∀ i : V, Tendsto (fun k : ℕ ↦
       nonnegMatPow F (k * matPeriod F) i i ^ (1 / ((k * matPeriod F : ℕ) : ℝ)))
       atTop (𝓝 lam)) := rfl
+
 @[simp, grind =] theorem hasPerronValue_iff {F : V → V → ℝ} {lam : ℝ} : HasPerronValue F lam ↔
     0 < lam ∧ (Nonempty V → 0 < matPeriod F) ∧ ∀ i : V, Tendsto (fun k : ℕ ↦
       nonnegMatPow F (k * matPeriod F) i i ^ (1 / ((k * matPeriod F : ℕ) : ℝ)))
       atTop (𝓝 lam) := Iff.rfl
+
 theorem HasPerronValue.pos {F : V → V → ℝ} {lam : ℝ} (hlam : HasPerronValue F lam) :
     0 < lam := hlam.1
+
 theorem HasPerronValue.unique [Nonempty V] {F : V → V → ℝ} {lam₁ lam₂ : ℝ}
     (h₁ : HasPerronValue F lam₁) (h₂ : HasPerronValue F lam₂) : lam₁ = lam₂ := by
   obtain ⟨i⟩ := ‹Nonempty V›; exact tendsto_nhds_unique (h₁.2.2 i) (h₂.2.2 i)
+
 theorem hasPerronValue_transpose_iff {F : V → V → ℝ} {lam : ℝ} :
     HasPerronValue (fun a b ↦ F b a) lam ↔ HasPerronValue F lam := by simp [hasPerronValue_iff]
 
@@ -578,6 +603,7 @@ def IsTransientMat (F : V → V → ℝ) (lam : ℝ) : Prop :=
 
 theorem isTransientMat_def (F : V → V → ℝ) (lam : ℝ) : IsTransientMat F lam = (0 < lam ∧ ∀ i j : V,
     (∑' n : ℕ, nonnegMatPowENNReal F (n + 1) i j * (ENNReal.ofReal lam)⁻¹ ^ (n + 1)) < ⊤) := rfl
+
 @[simp, grind =] theorem isTransientMat_iff {F : V → V → ℝ} {lam : ℝ} :
     IsTransientMat F lam ↔ 0 < lam ∧ ∀ i j : V,
     (∑' n : ℕ, nonnegMatPowENNReal F (n + 1) i j * (ENNReal.ofReal lam)⁻¹ ^ (n + 1)) < ⊤ := Iff.rfl
@@ -589,9 +615,11 @@ def IsRecurrentMat (F : V → V → ℝ) (lam : ℝ) : Prop :=
 
 theorem isRecurrentMat_def (F : V → V → ℝ) (lam : ℝ) : IsRecurrentMat F lam = (0 < lam ∧ ∀ i j : V,
     (∑' n : ℕ, nonnegMatPowENNReal F (n + 1) i j * (ENNReal.ofReal lam)⁻¹ ^ (n + 1)) = ⊤) := rfl
+
 @[simp, grind =] theorem isRecurrentMat_iff {F : V → V → ℝ} {lam : ℝ} :
     IsRecurrentMat F lam ↔ 0 < lam ∧ ∀ i j : V,
     (∑' n : ℕ, nonnegMatPowENNReal F (n + 1) i j * (ENNReal.ofReal lam)⁻¹ ^ (n + 1)) = ⊤ := Iff.rfl
+
 theorem isRecurrentMat_transpose_iff {F : V → V → ℝ} {lam : ℝ} :
     IsRecurrentMat (fun a b ↦ F b a) lam ↔ IsRecurrentMat F lam := by
   simp only [isRecurrentMat_iff, nonnegMatPowENNReal_transpose]
@@ -673,8 +701,10 @@ noncomputable def firstReturnWeightENNReal (F : V → V → ℝ) (i j : V) : ℕ
 
 @[simp, grind =] theorem firstReturnWeightENNReal_zero (F : V → V → ℝ) (i j : V) :
     firstReturnWeightENNReal F i j 0 = 0 := rfl
+
 @[simp, grind =] theorem firstReturnWeightENNReal_one (F : V → V → ℝ) (i j : V) :
     firstReturnWeightENNReal F i j 1 = ENNReal.ofReal (F i j) := rfl
+
 theorem firstReturnWeightENNReal_succ_succ (F : V → V → ℝ) (i j : V) (n : ℕ) [DecidableEq V] :
     firstReturnWeightENNReal F i j (n + 2) =
       ∑' k : V, if k = i then 0 else
@@ -699,10 +729,13 @@ noncomputable def firstReturnWeight (F : V → V → ℝ) (i j : V) (n : ℕ) : 
 
 theorem firstReturnWeight_def (F : V → V → ℝ) (i j : V) (n : ℕ) :
     firstReturnWeight F i j n = (firstReturnWeightENNReal F i j n).toReal := rfl
+
 theorem firstReturnWeight_nonneg (F : V → V → ℝ) (i j : V) (n : ℕ) :
     0 ≤ firstReturnWeight F i j n := ENNReal.toReal_nonneg
+
 @[simp, grind =] theorem firstReturnWeight_zero (F : V → V → ℝ) (i j : V) :
     firstReturnWeight F i j 0 = 0 := by simp [firstReturnWeight_def]
+
 theorem firstReturnWeight_one {F : V → V → ℝ} (hF : ∀ a b, 0 ≤ F a b) (i j : V) :
     firstReturnWeight F i j 1 = F i j := by
   rw [firstReturnWeight_def, firstReturnWeightENNReal_one, ENNReal.toReal_ofReal (hF i j)]
@@ -717,6 +750,7 @@ def IsPositiveRecurrentMat (F : V → V → ℝ) (lam : ℝ) : Prop :=
 theorem isPositiveRecurrentMat_def (F : V → V → ℝ) (lam : ℝ) : IsPositiveRecurrentMat F lam =
     (IsRecurrentMat F lam ∧ ∀ i : V, (∑' n : ℕ, ((n + 1 : ℕ) : ℝ≥0∞) *
       firstReturnWeightENNReal F i i (n + 1) * (ENNReal.ofReal lam)⁻¹ ^ (n + 1)) < ⊤) := rfl
+
 @[simp, grind =] theorem isPositiveRecurrentMat_iff {F : V → V → ℝ} {lam : ℝ} :
     IsPositiveRecurrentMat F lam ↔ IsRecurrentMat F lam ∧ ∀ i : V,
       (∑' n : ℕ, ((n + 1 : ℕ) : ℝ≥0∞) *
@@ -732,6 +766,7 @@ def IsNullRecurrentMat (F : V → V → ℝ) (lam : ℝ) : Prop :=
 theorem isNullRecurrentMat_def (F : V → V → ℝ) (lam : ℝ) : IsNullRecurrentMat F lam =
     (IsRecurrentMat F lam ∧ ∀ i : V, (∑' n : ℕ, ((n + 1 : ℕ) : ℝ≥0∞) *
       firstReturnWeightENNReal F i i (n + 1) * (ENNReal.ofReal lam)⁻¹ ^ (n + 1)) = ⊤) := rfl
+
 @[simp, grind =] theorem isNullRecurrentMat_iff {F : V → V → ℝ} {lam : ℝ} :
     IsNullRecurrentMat F lam ↔ IsRecurrentMat F lam ∧ ∀ i : V,
       (∑' n : ℕ, ((n + 1 : ℕ) : ℝ≥0∞) *
@@ -739,11 +774,14 @@ theorem isNullRecurrentMat_def (F : V → V → ℝ) (lam : ℝ) : IsNullRecurre
 
 theorem IsPositiveRecurrentMat.isRecurrentMat {F : V → V → ℝ} {lam : ℝ}
     (h : IsPositiveRecurrentMat F lam) : IsRecurrentMat F lam := h.1
+
 theorem IsNullRecurrentMat.isRecurrentMat {F : V → V → ℝ} {lam : ℝ}
     (h : IsNullRecurrentMat F lam) : IsRecurrentMat F lam := h.1
+
 theorem IsPositiveRecurrentMat.not_isNullRecurrentMat [Nonempty V] {F : V → V → ℝ} {lam : ℝ}
     (h : IsPositiveRecurrentMat F lam) : ¬ IsNullRecurrentMat F lam := by
   obtain ⟨i⟩ := ‹Nonempty V›; exact fun hnull ↦ (h.2 i).ne (hnull.2 i)
+
 theorem IsNullRecurrentMat.not_isPositiveRecurrentMat [Nonempty V] {F : V → V → ℝ} {lam : ℝ}
     (h : IsNullRecurrentMat F lam) : ¬ IsPositiveRecurrentMat F lam :=
   fun hpos ↦ hpos.not_isNullRecurrentMat h

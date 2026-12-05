@@ -73,8 +73,11 @@ scoped instance instAddCommGroup : AddCommGroup (ModPadicTateTwist χ n i) :=
   Equiv.addCommGroup ⟨val, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[scoped simp] theorem val_zero : (0 : ModPadicTateTwist χ n i).val = 0 := rfl
+
 @[scoped simp] theorem val_add (x y : ModPadicTateTwist χ n i) : (x + y).val = x.val + y.val := rfl
+
 @[scoped simp] theorem val_neg (x : ModPadicTateTwist χ n i) : (-x).val = -x.val := rfl
+
 @[scoped simp] theorem val_sub (x y : ModPadicTateTwist χ n i) : (x - y).val = x.val - y.val := rfl
 
 @[scoped simp]

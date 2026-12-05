@@ -597,9 +597,11 @@ noncomputable def mercedesBenzCubeFrame : Fin 3 → EuclideanSpace ℝ (Fin 2)
 
 @[simp, grind =]
 lemma mercedesBenzCubeFrame_zero : mercedesBenzCubeFrame 0 = WithLp.toLp 2 ![√(2 / 3), 0] := rfl
+
 @[simp, grind =]
 lemma mercedesBenzCubeFrame_one :
     mercedesBenzCubeFrame 1 = WithLp.toLp 2 ![-√(2 / 3) / 2, √2 / 2] := rfl
+
 @[simp, grind =]
 lemma mercedesBenzCubeFrame_two :
     mercedesBenzCubeFrame 2 = WithLp.toLp 2 ![-√(2 / 3) / 2, -(√2 / 2)] := rfl

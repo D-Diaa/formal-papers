@@ -58,9 +58,12 @@ private lemma isMetzler_fin_two_iff {R : Type*} [Zero R] [LE R] {M : Matrix (Fin
   rw [Matrix.isMetzler_iff]
   refine ⟨fun h ↦ ⟨h 0 1 (by decide), h 1 0 (by decide)⟩, fun h i j hij ↦ ?_⟩
   fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | exact h.1 | exact h.2
+
 private lemma fin2_eq (i : Fin 2) : i = 0 ∨ i = 1 :=
   match i with | ⟨0, _⟩ => Or.inl rfl | ⟨1, _⟩ => Or.inr rfl
+
 private lemma ici_sdiff_eq_Ioi (t : ℝ) : Ici t \ {t} = Ioi t := by ext s; simp [lt_iff_le_and_ne]
+
 private lemma hasDerivWithinAt_max_zero_Ici {g : ℝ → ℝ} {g' t : ℝ}
     (hg : HasDerivWithinAt g g' (Ici t) t) : HasDerivWithinAt (fun s ↦ max (g s) 0)
       (if 0 < g t then g' else if g t < 0 then 0 else max g' 0) (Ici t) t := by
@@ -89,37 +92,50 @@ topological interior. -/
 def IsSolidOrderCone (C : Set E) : Prop :=
   IsClosed C ∧ (0 : E) ∈ C ∧ (∀ x ∈ C, ∀ y ∈ C, x + y ∈ C) ∧
     (∀ c : ℝ, 0 ≤ c → ∀ x ∈ C, c • x ∈ C) ∧ (∀ x ∈ C, -x ∈ C → x = 0) ∧ (interior C).Nonempty
+
 theorem isSolidOrderCone_def (C : Set E) : IsSolidOrderCone C = (IsClosed C ∧ (0 : E) ∈ C ∧
     (∀ x ∈ C, ∀ y ∈ C, x + y ∈ C) ∧ (∀ c : ℝ, 0 ≤ c → ∀ x ∈ C, c • x ∈ C) ∧
     (∀ x ∈ C, -x ∈ C → x = 0) ∧ (interior C).Nonempty) := by rfl
+
 @[simp, grind =] theorem isSolidOrderCone_iff {C : Set E} : IsSolidOrderCone C ↔ IsClosed C ∧
     (0 : E) ∈ C ∧ (∀ x ∈ C, ∀ y ∈ C, x + y ∈ C) ∧ (∀ c : ℝ, 0 ≤ c → ∀ x ∈ C, c • x ∈ C) ∧
     (∀ x ∈ C, -x ∈ C → x = 0) ∧ (interior C).Nonempty := by rfl
+
 theorem IsSolidOrderCone.isClosed {C : Set E} (h : IsSolidOrderCone C) : IsClosed C := h.1
+
 theorem IsSolidOrderCone.zero_mem {C : Set E} (h : IsSolidOrderCone C) : (0 : E) ∈ C := h.2.1
+
 theorem IsSolidOrderCone.add_mem {C : Set E} (h : IsSolidOrderCone C) {x y : E}
     (hx : x ∈ C) (hy : y ∈ C) : x + y ∈ C := h.2.2.1 x hx y hy
+
 theorem IsSolidOrderCone.smul_mem {C : Set E} (h : IsSolidOrderCone C) {c : ℝ}
     (hc : 0 ≤ c) {x : E} (hx : x ∈ C) : c • x ∈ C := h.2.2.2.1 c hc x hx
+
 theorem IsSolidOrderCone.pointed {C : Set E} (h : IsSolidOrderCone C) {x : E}
     (hx : x ∈ C) (hnx : -x ∈ C) : x = 0 := h.2.2.2.2.1 x hx hnx
+
 theorem IsSolidOrderCone.interior_nonempty {C : Set E} (h : IsSolidOrderCone C) :
     (interior C).Nonempty := h.2.2.2.2.2
+
 theorem IsSolidOrderCone.convex {C : Set E} (hC : IsSolidOrderCone C) : Convex ℝ C :=
   fun _ hx _ hy _ _ ha hb _ ↦ hC.add_mem (hC.smul_mem ha hx) (hC.smul_mem hb hy)
+
 theorem IsSolidOrderCone.add_mem_interior_of_mem {C : Set E} (hC : IsSolidOrderCone C)
     {x y : E} (hx : x ∈ C) (hy : y ∈ interior C) : x + y ∈ interior C :=
   interior_maximal (t := (fun z : E ↦ z - x) ⁻¹' interior C)
     (fun z hz ↦ (show x + (z - x) = z by abel) ▸ hC.add_mem hx (interior_subset hz))
     (isOpen_interior.preimage (continuous_id.sub continuous_const)) (by simpa using hy)
+
 theorem IsSolidOrderCone.mem_interior_add_of_mem {C : Set E} (hC : IsSolidOrderCone C)
     {x y : E} (hx : x ∈ interior C) (hy : y ∈ C) : x + y ∈ interior C :=
   add_comm x y ▸ hC.add_mem_interior_of_mem hy hx
+
 theorem IsSolidOrderCone.smul_mem_interior {C : Set E} (hC : IsSolidOrderCone C)
     {c : ℝ} (hc : 0 < c) {x : E} (hx : x ∈ interior C) : c • x ∈ interior C :=
   interior_mono (s := (Homeomorph.smulOfNeZero c hc.ne') '' C)
     (by rintro _ ⟨y, hy, rfl⟩; exact hC.smul_mem hc.le hy)
     (by rw [← (Homeomorph.smulOfNeZero c hc.ne').image_interior]; exact ⟨x, hx, rfl⟩)
+
 theorem IsSolidOrderCone.zero_notMem_interior [Nontrivial E] {C : Set E}
     (hC : IsSolidOrderCone C) : (0 : E) ∉ interior C := fun h0 ↦ by
   obtain ⟨r, hr, hb⟩ := Metric.isOpen_iff.mp isOpen_interior 0 h0
@@ -129,6 +145,7 @@ theorem IsSolidOrderCone.zero_notMem_interior [Nontrivial E] {C : Set E}
     rw [norm_smul, Real.norm_of_nonneg ht.le, div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
     nlinarith [norm_pos_iff.mpr hv]
   exact (smul_eq_zero.mp (hC.pointed (hm hn) (hm (by simpa using hn)))).elim ht.ne' hv
+
 theorem exists_Ioo_sub_smul_mem_of_mem_interior {C : Set E} {q : E} (hq : q ∈ interior C)
     (p : E) : ∃ lam ∈ Ioo (0 : ℝ) 1, q - lam • p ∈ C := by
   obtain ⟨r, hr, hb⟩ := Metric.isOpen_iff.mp isOpen_interior q hq
@@ -145,10 +162,13 @@ variable {E : Type*} [NormedAddCommGroup E]
 `x ∈ C` and `y - x ∈ C` imply `‖x‖ ≤ K * ‖y‖`. -/
 def IsNormalOrderCone (C : Set E) : Prop :=
   ∃ K : ℝ, 0 < K ∧ ∀ x y : E, x ∈ C → y - x ∈ C → ‖x‖ ≤ K * ‖y‖
+
 theorem isNormalOrderCone_def (C : Set E) :
     IsNormalOrderCone C = ∃ K : ℝ, 0 < K ∧ ∀ x y : E, x ∈ C → y - x ∈ C → ‖x‖ ≤ K * ‖y‖ := by rfl
+
 @[simp, grind =] theorem isNormalOrderCone_iff {C : Set E} :
     IsNormalOrderCone C ↔ ∃ K : ℝ, 0 < K ∧ ∀ x y : E, x ∈ C → y - x ∈ C → ‖x‖ ≤ K * ‖y‖ := by rfl
+
 theorem IsNormalOrderCone.pointed {C : Set E} (hN : IsNormalOrderCone C) {x : E}
     (hx : x ∈ C) (hnx : -x ∈ C) : x = 0 :=
   let ⟨_, _, hK⟩ := hN; norm_le_zero_iff.mp <| (hK x 0 hx (by simpa using hnx)).trans_eq (by simp)
@@ -159,27 +179,40 @@ section ConeOrders
 variable {E : Type*}
 /-- Weak cone order `ConeLe C x y := y - x ∈ C`. -/
 def ConeLe [Sub E] (C : Set E) (x y : E) : Prop := y - x ∈ C
+
 theorem coneLe_def [Sub E] (C : Set E) (x y : E) : ConeLe C x y = (y - x ∈ C) := by rfl
+
 @[simp, grind =] theorem coneLe_iff [Sub E] {C : Set E} {x y : E} :
     ConeLe C x y ↔ y - x ∈ C := by rfl
+
 /-- Strict cone order `ConeLt C x y := y - x ∈ C ∧ x ≠ y`. -/
 def ConeLt [Sub E] (C : Set E) (x y : E) : Prop := y - x ∈ C ∧ x ≠ y
+
 theorem coneLt_def [Sub E] (C : Set E) (x y : E) : ConeLt C x y = (y - x ∈ C ∧ x ≠ y) := by rfl
+
 @[simp, grind =] theorem coneLt_iff [Sub E] {C : Set E} {x y : E} :
     ConeLt C x y ↔ y - x ∈ C ∧ x ≠ y := by rfl
+
 /-- Strong cone order `ConeStronglyLt C x y := y - x ∈ interior C`. -/
 def ConeStronglyLt [TopologicalSpace E] [Sub E] (C : Set E) (x y : E) : Prop := y - x ∈ interior C
+
 theorem coneStronglyLt_def [TopologicalSpace E] [Sub E] (C : Set E) (x y : E) :
     ConeStronglyLt C x y = (y - x ∈ interior C) := by rfl
+
 @[simp, grind =] theorem coneStronglyLt_iff [TopologicalSpace E] [Sub E] {C : Set E} {x y : E} :
     ConeStronglyLt C x y ↔ y - x ∈ interior C := by rfl
+
 /-- Order interval `[u, v]_C = {x | ConeLe C u x ∧ ConeLe C x v}`. -/
 def coneOrderInterval [Sub E] (C : Set E) (u v : E) : Set E := {x | ConeLe C u x ∧ ConeLe C x v}
+
 theorem coneOrderInterval_def [Sub E] (C : Set E) (u v : E) :
     coneOrderInterval C u v = {x | ConeLe C u x ∧ ConeLe C x v} := by rfl
+
 @[simp, grind =] theorem mem_coneOrderInterval_iff [Sub E] {C : Set E} {u v x : E} :
     x ∈ coneOrderInterval C u v ↔ x - u ∈ C ∧ v - x ∈ C := by rfl
+
 theorem ConeLt.coneLe [Sub E] {C : Set E} {x y : E} (h : ConeLt C x y) : ConeLe C x y := h.1
+
 theorem ConeStronglyLt.coneLe [TopologicalSpace E] [Sub E] {C : Set E} {x y : E}
     (h : ConeStronglyLt C x y) : ConeLe C x y := interior_subset h
 
@@ -187,28 +220,35 @@ section ConeOrderProps
 variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 theorem coneLe_refl {C : Set E} (hC : IsSolidOrderCone C) (x : E) : ConeLe C x x := by
   simpa [coneLe_iff] using hC.zero_mem
+
 theorem ConeLe.trans {C : Set E} (hC : IsSolidOrderCone C) {x y z : E}
     (hxy : ConeLe C x y) (hyz : ConeLe C y z) : ConeLe C x z :=
   coneLe_iff.mpr <| (show z - x = (z - y) + (y - x) by abel) ▸ hC.add_mem hyz hxy
+
 theorem ConeLe.antisymm {C : Set E} (hC : IsSolidOrderCone C) {x y : E}
     (hxy : ConeLe C x y) (hyx : ConeLe C y x) : x = y :=
   (sub_eq_zero.mp (hC.pointed hxy ((show -(y - x) = x - y by abel) ▸ hyx))).symm
+
 theorem ConeStronglyLt.coneLt [Nontrivial E] {C : Set E} (hC : IsSolidOrderCone C)
     {x y : E} (h : ConeStronglyLt C x y) : ConeLt C x y :=
   ⟨h.coneLe, fun heq ↦ by subst heq; exact hC.zero_notMem_interior (by simpa using h)⟩
+
 theorem ConeStronglyLt.of_coneLe_of_coneStronglyLt {C : Set E} (hC : IsSolidOrderCone C)
     {x y z : E} (hxy : ConeLe C x y) (hyz : ConeStronglyLt C y z) : ConeStronglyLt C x z :=
   coneStronglyLt_iff.mpr <| (show z - x = (z - y) + (y - x) by abel) ▸
     hC.mem_interior_add_of_mem hyz hxy
+
 theorem ConeStronglyLt.of_coneStronglyLt_of_coneLe {C : Set E} (hC : IsSolidOrderCone C)
     {x y z : E} (hxy : ConeStronglyLt C x y) (hyz : ConeLe C y z) : ConeStronglyLt C x z :=
   coneStronglyLt_iff.mpr <| (show z - x = (z - y) + (y - x) by abel) ▸
     hC.add_mem_interior_of_mem hyz hxy
+
 theorem isClosed_coneOrderInterval {C : Set E} (hC : IsSolidOrderCone C) (u v : E) :
     IsClosed (coneOrderInterval C u v) :=
   (show coneOrderInterval C u v = (fun x ↦ x - u) ⁻¹' C ∩ (fun x ↦ v - x) ⁻¹' C by ext x; simp) ▸
     (hC.isClosed.preimage (continuous_id.sub continuous_const)).inter
       (hC.isClosed.preimage (continuous_const.sub continuous_id))
+
 theorem convex_coneOrderInterval {C : Set E} (hC : IsSolidOrderCone C) (u v : E) :
     Convex ℝ (coneOrderInterval C u v) := fun x hx y hy a b ha hb hab ↦
   ⟨coneLe_iff.mpr <| (show a • x + b • y - u = a • (x - u) + b • (y - u) by
@@ -224,6 +264,7 @@ theorem isBounded_coneOrderInterval {E : Type*} [NormedAddCommGroup E] {C : Set 
   let ⟨K, _, hK⟩ := hN; isBounded_iff_forall_norm_le.mpr ⟨‖u‖ + K * ‖v - u‖, fun x hx ↦
     (show ‖x‖ = ‖u + (x - u)‖ by rw [add_sub_cancel]) ▸ (norm_add_le u (x - u)).trans
       (add_le_add_right (hK _ _ hx.1 (by rw [sub_sub_sub_cancel_right]; exact hx.2)) _)⟩
+
 theorem tendsto_of_coneLe_sandwich {E : Type*} [NormedAddCommGroup E] {α : Type*} {l : Filter α}
     {C : Set E} (hN : IsNormalOrderCone C) {a b c : α → E} {L : E}
     (hab : ∀ᶠ t in l, ConeLe C (a t) (b t)) (hbc : ∀ᶠ t in l, ConeLe C (b t) (c t))
@@ -239,13 +280,17 @@ end ConeOrders
 section NonnegOrthant
 /-- The nonnegative orthant `{x : ι → ℝ | ∀ i, 0 ≤ x i}`. -/
 def nonnegOrthant (ι : Type*) : Set (ι → ℝ) := {x | ∀ i, 0 ≤ x i}
+
 theorem nonnegOrthant_def (ι : Type*) : nonnegOrthant ι = {x | ∀ i, 0 ≤ x i} := by rfl
+
 @[simp, grind =] theorem mem_nonnegOrthant_iff {ι : Type*} {x : ι → ℝ} :
     x ∈ nonnegOrthant ι ↔ ∀ i, 0 ≤ x i := by rfl
+
 theorem interior_nonnegOrthant_eq (ι : Type*) [Finite ι] :
     interior (nonnegOrthant ι) = {x | ∀ i, 0 < x i} := by
   rw [show nonnegOrthant ι = Set.univ.pi (fun _ : ι ↦ Ici (0 : ℝ)) by ext x; simp [Pi.le_def],
     interior_pi_set Set.finite_univ]; ext x; simp
+
 theorem isSolidOrderCone_nonnegOrthant (ι : Type*) [Fintype ι] :
     IsSolidOrderCone (nonnegOrthant ι) :=
   ⟨(show nonnegOrthant ι = Set.univ.pi (fun _ : ι ↦ Ici (0 : ℝ)) by ext x; simp [Pi.le_def]) ▸
@@ -253,16 +298,20 @@ theorem isSolidOrderCone_nonnegOrthant (ι : Type*) [Fintype ι] :
     fun _ hx _ hy i ↦ add_nonneg (hx i) (hy i), fun _ hc _ hx i ↦ mul_nonneg hc (hx i),
     fun _ hx hnx ↦ funext fun i ↦ le_antisymm (neg_nonneg.mp (hnx i)) (hx i),
     ⟨fun _ ↦ 1, by rw [interior_nonnegOrthant_eq]; intro _; exact zero_lt_one⟩⟩
+
 theorem isNormalOrderCone_nonnegOrthant (ι : Type*) [Fintype ι] :
     IsNormalOrderCone (nonnegOrthant ι) := ⟨1, zero_lt_one, fun x y hx hyx ↦ by
   rw [one_mul, pi_norm_le_iff_of_nonneg (norm_nonneg y)]; intro i; rw [Real.norm_eq_abs,
     abs_of_nonneg (hx i)]; exact (sub_nonneg.mp (hyx i)).trans ((le_abs_self _).trans
       (norm_le_pi_norm y i))⟩
+
 theorem coneLe_nonnegOrthant_iff {ι : Type*} {x y : ι → ℝ} :
     ConeLe (nonnegOrthant ι) x y ↔ x ≤ y := by simp [ConeLe, Pi.le_def, sub_nonneg]
+
 theorem coneStronglyLt_nonnegOrthant_iff {ι : Type*} [Finite ι] {x y : ι → ℝ} :
     ConeStronglyLt (nonnegOrthant ι) x y ↔ ∀ i, x i < y i := by
   simp [ConeStronglyLt, interior_nonnegOrthant_eq, sub_pos]
+
 theorem coneOrderInterval_nonnegOrthant_eq_Icc {ι : Type*} (u v : ι → ℝ) :
     coneOrderInterval (nonnegOrthant ι) u v = Icc u v := by
   ext x; simp [mem_Icc, Pi.le_def, sub_nonneg]
@@ -276,32 +325,40 @@ variable {E : Type*} [TopologicalSpace E] [Sub E]
 continuous semigroup preserving `ConeLe C` for all `t ≥ 0`. -/
 def IsConeMonotoneSemiflow (C : Set E) (Φ : ℝ → E → E) : Prop := IsContinuousSemigroup Φ ∧
   ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ ⦃x y : E⦄, ConeLe C x y → ConeLe C (Φ t x) (Φ t y)
+
 theorem isConeMonotoneSemiflow_def (C : Set E) (Φ : ℝ → E → E) : IsConeMonotoneSemiflow C Φ =
     (IsContinuousSemigroup Φ ∧
       ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ ⦃x y : E⦄, ConeLe C x y → ConeLe C (Φ t x) (Φ t y)) := by rfl
+
 @[grind =] theorem isConeMonotoneSemiflow_iff {C : Set E} {Φ : ℝ → E → E} :
     IsConeMonotoneSemiflow C Φ ↔ IsContinuousSemigroup Φ ∧
       ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ ⦃x y : E⦄, ConeLe C x y → ConeLe C (Φ t x) (Φ t y) := by rfl
+
 /-- A continuous semiflow `Φ : ℝ → E → E` is **strongly cone-monotone** with respect to `C` if
 `ConeLt C x y` implies `ConeStronglyLt C (Φ t x) (Φ t y)` for all `t > 0`. -/
 def IsStronglyConeMonotoneSemiflow (C : Set E) (Φ : ℝ → E → E) : Prop :=
   IsContinuousSemigroup Φ ∧
     ∀ ⦃t : ℝ⦄, 0 < t → ∀ ⦃x y : E⦄, ConeLt C x y → ConeStronglyLt C (Φ t x) (Φ t y)
+
 theorem isStronglyConeMonotoneSemiflow_def (C : Set E) (Φ : ℝ → E → E) :
     IsStronglyConeMonotoneSemiflow C Φ = (IsContinuousSemigroup Φ ∧
       ∀ ⦃t : ℝ⦄, 0 < t → ∀ ⦃x y : E⦄, ConeLt C x y → ConeStronglyLt C (Φ t x) (Φ t y)) := by rfl
+
 @[grind =] theorem isStronglyConeMonotoneSemiflow_iff {C : Set E} {Φ : ℝ → E → E} :
     IsStronglyConeMonotoneSemiflow C Φ ↔ IsContinuousSemigroup Φ ∧
       ∀ ⦃t : ℝ⦄, 0 < t → ∀ ⦃x y : E⦄, ConeLt C x y → ConeStronglyLt C (Φ t x) (Φ t y) := by rfl
+
 /-- A continuous semiflow `Φ : ℝ → E → E` is **strongly order-preserving** with respect to `C` if
 it is cone-monotone and any `ConeLt C x y` has neighborhoods `U, V` ordered after `t₀ ≥ 0`. -/
 def IsStronglyOrderPreserving (C : Set E) (Φ : ℝ → E → E) : Prop :=
   IsConeMonotoneSemiflow C Φ ∧ ∀ ⦃x y : E⦄, ConeLt C x y → ∃ U ∈ 𝓝 x, ∃ V ∈ 𝓝 y, ∃ t₀ ≥ (0 : ℝ),
     ∀ ⦃t : ℝ⦄, t₀ ≤ t → ∀ u ∈ U, ∀ v ∈ V, ConeLe C (Φ t u) (Φ t v)
+
 theorem isStronglyOrderPreserving_def (C : Set E) (Φ : ℝ → E → E) :
     IsStronglyOrderPreserving C Φ = (IsConeMonotoneSemiflow C Φ ∧
       ∀ ⦃x y : E⦄, ConeLt C x y → ∃ U ∈ 𝓝 x, ∃ V ∈ 𝓝 y, ∃ t₀ ≥ (0 : ℝ),
         ∀ ⦃t : ℝ⦄, t₀ ≤ t → ∀ u ∈ U, ∀ v ∈ V, ConeLe C (Φ t u) (Φ t v)) := by rfl
+
 @[grind =] theorem isStronglyOrderPreserving_iff {C : Set E} {Φ : ℝ → E → E} :
     IsStronglyOrderPreserving C Φ ↔ IsConeMonotoneSemiflow C Φ ∧
       ∀ ⦃x y : E⦄, ConeLt C x y → ∃ U ∈ 𝓝 x, ∃ V ∈ 𝓝 y, ∃ t₀ ≥ (0 : ℝ),
@@ -313,6 +370,7 @@ theorem IsStronglyConeMonotoneSemiflow.isConeMonotoneSemiflow {E : Type*}
   ⟨hΦ.1, fun t ht x y hxy ↦ (eq_or_lt_of_le ht).elim
     (fun h ↦ h ▸ by simpa [hΦ.1.map_zero] using hxy) fun hpos ↦ (eq_or_ne x y).elim
     (fun h ↦ h ▸ by simp [coneLe_iff, h0]) fun hne ↦ interior_subset (hΦ.2 hpos ⟨hxy, hne⟩)⟩
+
 theorem IsStronglyConeMonotoneSemiflow.isStronglyOrderPreserving {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {C : Set E} (hC : IsSolidOrderCone C)
     {Φ : ℝ → E → E} (hΦ : IsStronglyConeMonotoneSemiflow C Φ) : IsStronglyOrderPreserving C Φ := by
@@ -326,6 +384,7 @@ theorem IsStronglyConeMonotoneSemiflow.isStronglyOrderPreserving {E : Type*}
   rw [show t = (t - 1) + 1 from (sub_add_cancel t 1).symm, hΦ.1.map_add (sub_nonneg.mpr ht)
     zero_le_one u, hΦ.1.map_add (sub_nonneg.mpr ht) zero_le_one v]
   exact hmono.2 (sub_nonneg.mpr ht) (interior_subset (hsub (Set.mk_mem_prod hu hv)))
+
 theorem IsConeMonotoneSemiflow.isForwardInvariant_coneOrderInterval {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {C : Set E} (hC : IsSolidOrderCone C)
     {Φ : ℝ → E → E} (hΦ : IsConeMonotoneSemiflow C Φ) {uLow uHigh : E}
@@ -341,12 +400,15 @@ section KamkeQuasimonotone
 on `D` if `x, y ∈ D`, `x ≤ y`, and `x i = y i` imply `f x i ≤ f y i`. -/
 def SatisfiesKamkeQuasimonotone {ι : Type*} (D : Set (ι → ℝ)) (f : (ι → ℝ) → (ι → ℝ)) : Prop :=
   ∀ x ∈ D, ∀ y ∈ D, ∀ i, x i = y i → (∀ j, x j ≤ y j) → f x i ≤ f y i
+
 theorem satisfiesKamkeQuasimonotone_def {ι : Type*} (D : Set (ι → ℝ)) (f : (ι → ℝ) → (ι → ℝ)) :
     SatisfiesKamkeQuasimonotone D f =
       (∀ x ∈ D, ∀ y ∈ D, ∀ i, x i = y i → (∀ j, x j ≤ y j) → f x i ≤ f y i) := by rfl
+
 @[simp, grind =] theorem satisfiesKamkeQuasimonotone_iff
     {ι : Type*} {D : Set (ι → ℝ)} {f : (ι → ℝ) → (ι → ℝ)} : SatisfiesKamkeQuasimonotone D f ↔
       ∀ x ∈ D, ∀ y ∈ D, ∀ i, x i = y i → (∀ j, x j ≤ y j) → f x i ≤ f y i := by rfl
+
 theorem satisfiesKamkeQuasimonotone_iff_isEuclideanQuasimonotoneOn {ι : Type*}
     {D : Set (EuclideanSpace ℝ ι)} {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} :
     ODE.IsEuclideanQuasimonotoneOn f D ↔
@@ -355,6 +417,7 @@ theorem satisfiesKamkeQuasimonotone_iff_isEuclideanQuasimonotoneOn {ι : Type*}
   ODE.isEuclideanQuasimonotoneOn_iff.trans
     ⟨by rintro hf _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ i hxi hle; exact hf x hx y hy i hxi hle,
      fun hf x hx y hy i hxi hle ↦ hf x ⟨x, hx, rfl⟩ y ⟨y, hy, rfl⟩ i hxi hle⟩
+
 theorem SatisfiesKamkeQuasimonotone.deriv_update_nonneg {ι : Type*} [DecidableEq ι]
     {D : Set (ι → ℝ)} (hD : IsOpen D) {f : (ι → ℝ) → (ι → ℝ)}
     (hf : SatisfiesKamkeQuasimonotone D f) {x : ι → ℝ} (hx : x ∈ D) {i j : ι} (hij : i ≠ j) :
@@ -375,6 +438,7 @@ theorem SatisfiesKamkeQuasimonotone.deriv_update_nonneg {ι : Type*} [DecidableE
     simpa [Function.update_self] using hf x hx (Function.update x j s) hsD i (by simp [hij])
       fun k ↦ by by_cases hkj : k = j <;> simp [hkj, (mem_Ioi.mp hs).le]
   · exact (deriv_zero_of_not_differentiableAt hdiff).ge
+
 private lemma deriv_update_eq_fderiv_single {ι : Type*} [Finite ι] [DecidableEq ι]
     {f : (ι → ℝ) → (ι → ℝ)} {x : ι → ℝ} (hfx : DifferentiableAt ℝ f x) (i j : ι) :
     deriv (fun s ↦ f (Function.update x j s) i) (x j) = fderiv ℝ f x (Pi.single j 1) i := by
@@ -385,6 +449,7 @@ private lemma deriv_update_eq_fderiv_single {ι : Type*} [Finite ι] [DecidableE
        simpa [hkj, Pi.single_eq_of_ne hkj] using hasDerivAt_const (x j) (x k)]
   exact (hasDerivAt_pi.mp ((by simpa using hfx.hasFDerivAt :
     HasFDerivAt f _ _).comp_hasDerivAt (x j) hline) i).deriv
+
 theorem satisfiesKamkeQuasimonotone_iff_deriv_update_nonneg {ι : Type*} [Finite ι] [DecidableEq ι]
     {D : Set (ι → ℝ)} (hD_open : IsOpen D) (hD_conv : Convex ℝ D)
     {f : (ι → ℝ) → (ι → ℝ)} (hf_diff : DifferentiableOn ℝ f D) :
@@ -410,6 +475,7 @@ theorem satisfiesKamkeQuasimonotone_iff_deriv_update_nonneg {ι : Type*} [Finite
       · exact mul_nonneg (sub_nonneg.mpr (hle j)) (deriv_update_eq_fderiv_single hdt i j ▸
           hd _ (hγ (interior_subset ht)) i j hij)
   simpa [γ] using hm (left_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one) zero_le_one
+
 theorem satisfiesKamkeQuasimonotone_iff_deriv_update_nonneg_of_contDiffOn {ι : Type*}
     [Fintype ι] [DecidableEq ι] {D : Set (ι → ℝ)} (hD_open : IsOpen D) (hD_conv : Convex ℝ D)
     {f : (ι → ℝ) → (ι → ℝ)} (hf_c1 : ContDiffOn ℝ 1 f D) :
@@ -417,6 +483,7 @@ theorem satisfiesKamkeQuasimonotone_iff_deriv_update_nonneg_of_contDiffOn {ι : 
       0 ≤ deriv (fun s ↦ f (Function.update x j s) i) (x j) :=
   satisfiesKamkeQuasimonotone_iff_deriv_update_nonneg hD_open hD_conv
     (hf_c1.differentiableOn one_ne_zero)
+
 theorem satisfiesKamkeQuasimonotone_mulVec_add_iff {ι : Type*} [Fintype ι] {M : Matrix ι ι ℝ}
     {b : ι → ℝ} : SatisfiesKamkeQuasimonotone Set.univ (fun w ↦ M *ᵥ w + b) ↔ M.IsMetzler := by
   classical
@@ -427,9 +494,11 @@ theorem satisfiesKamkeQuasimonotone_mulVec_add_iff {ι : Type*} [Fintype ι] {M 
     rw [← sub_nonneg, ← Finset.sum_sub_distrib]; refine Finset.sum_nonneg fun j _ ↦ ?_
     rw [← mul_sub]; rcases eq_or_ne i j with rfl | hij; · simp [hxi]
     · exact mul_nonneg (hM.offDiag hij) (sub_nonneg.mpr (hle j))
+
 theorem satisfiesKamkeQuasimonotone_mulVec_iff {ι : Type*} [Fintype ι] {M : Matrix ι ι ℝ} :
     SatisfiesKamkeQuasimonotone Set.univ (fun w ↦ M *ᵥ w) ↔ M.IsMetzler := by
   simpa using satisfiesKamkeQuasimonotone_mulVec_add_iff (M := M) (b := 0)
+
 private lemma pi_quasimonotone_comparison_le {ι : Type*} [Fintype ι] {a b L : ℝ}
     {S : ℝ → Set (ι → ℝ)} {G : ℝ → (ι → ℝ) → (ι → ℝ)} {v ρ v' ρ' : ℝ → (ι → ℝ)}
     (hL : 0 ≤ L) (hv_cont : ∀ i, ContinuousOn (fun t ↦ v t i) (Icc a b))
@@ -530,6 +599,7 @@ theorem kamke_flow_orderPreserving_iff {ι : Type*} [Fintype ι] {D : Set (ι �
     rw [slope_def_field, slope_def_field, hΦ_zero x hx, hΦ_zero y hy, sub_zero, hxi]
     exact div_le_div_of_nonneg_right
       (sub_le_sub_right (hmono s hs.le x hx y hy hle i) (y i)) hs.le
+
 theorem kamke_flow_orderPreserving_iff_of_hasDerivWithinAt_Ici_zero {ι : Type*} [Fintype ι]
     {D : Set (ι → ℝ)} {f : (ι → ℝ) → (ι → ℝ)} {L : ℝ≥0} {Φ : ℝ → (ι → ℝ) → (ι → ℝ)}
     (hD_sup : ∀ x ∈ D, ∀ y ∈ D, (fun i ↦ max (x i) (y i)) ∈ D)
@@ -541,6 +611,7 @@ theorem kamke_flow_orderPreserving_iff_of_hasDerivWithinAt_Ici_zero {ι : Type*}
   kamke_flow_orderPreserving_iff hD_sup hf_lip hΦ_zero hΦ_mem
     (fun x hx ↦ continuousOn_pi.mpr fun i t ht ↦ (hΦ_deriv x hx t ht i).continuousWithinAt)
     (fun x hx t ht i ↦ (hΦ_deriv x hx t ht i).mono (Ici_subset_Ici.mpr ht))
+
 theorem euclideanKamke_flow_orderPreserving {ι : Type*} [Fintype ι]
     {D : Set (EuclideanSpace ℝ ι)} {v : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} {L : ℝ≥0}
     {Φ : ℝ → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι}
@@ -568,12 +639,14 @@ private lemma orbit_monotone_of_subequil {E : Type*} [TopologicalSpace E] [Sub E
     (hsub : ∀ t ≥ (0 : ℝ), ConeLe C u (Φ t u)) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
     ConeLe C (Φ s u) (Φ t u) := (add_sub_cancel s t).symm ▸
   (hΦ.1.map_add hs (sub_nonneg.mpr hst) u).symm ▸ hΦ.2 hs (hsub (t - s) (sub_nonneg.mpr hst))
+
 private lemma equil_of_tendsto_semigroup {E : Type*} [TopologicalSpace E] [T2Space E]
     {Φ : ℝ → E → E} (hΦ : IsContinuousSemigroup Φ) {u e : E}
     (htend : Tendsto (fun t ↦ Φ t u) atTop (𝓝 e)) : ∀ t ≥ (0 : ℝ), Φ t e = e := fun t ht ↦
   tendsto_nhds_unique ((hΦ.continuous_map ht).continuousAt.tendsto.comp htend)
     ((htend.comp (tendsto_atTop_add_const_left atTop t tendsto_id)).congr'
       (by filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs; exact hΦ.map_add ht hs u))
+
 private lemma isCompact_closure_orbit_orthant_Icc {ι : Type*} [Finite ι]
     {Φ : ℝ → (ι → ℝ) → (ι → ℝ)} (hΦ : IsConeMonotoneSemiflow (nonnegOrthant ι) Φ)
     {uLow uHigh : ι → ℝ} (hu : uLow ≤ uHigh)
@@ -616,6 +689,7 @@ theorem tendsto_equil_of_subequilibrium {C : Set E} (hC : IsSolidOrderCone C)
     exact hn.trans_lt ((mul_lt_mul_of_pos_left hdk hK_pos).trans_eq (mul_div_cancel₀ ε hK_pos.ne'))
   exact ⟨e, by simpa [hΦ.1.map_zero] using hle_e 0 le_rfl,
     equil_of_tendsto_semigroup hΦ.1 htend, htend⟩
+
 theorem tendsto_equil_of_superequilibrium {C : Set E} (hC : IsSolidOrderCone C)
     (hN : IsNormalOrderCone C) {Φ : ℝ → E → E} (hΦ : IsConeMonotoneSemiflow C Φ) {u : E}
     (hsup : ∀ t ≥ (0 : ℝ), ConeLe C (Φ t u) u)
@@ -633,6 +707,7 @@ theorem tendsto_equil_of_superequilibrium {C : Set E} (hC : IsSolidOrderCone C)
       (hcomp.image continuous_neg).isClosed))
   exact ⟨-e, by simpa [coneLe_iff, sub_neg_eq_add, add_comm] using he_u,
     fun t ht ↦ by simpa [Ψ] using congrArg Neg.neg (he_eq t ht), by simpa [Ψ] using htend.neg⟩
+
 theorem exists_extremal_equilibria_coneOrderInterval {C : Set E} (hC : IsSolidOrderCone C)
     (hN : IsNormalOrderCone C) {Φ : ℝ → E → E} (hΦ : IsConeMonotoneSemiflow C Φ)
     {uLow uHigh : E} (hu : ConeLe C uLow uHigh) (hsub : ∀ t ≥ (0 : ℝ), ConeLe C uLow (Φ t uLow))
@@ -680,6 +755,7 @@ theorem stronglyMonotone_orderInterval_dichotomy {C : Set E} (hC : IsSolidOrderC
       filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht <;>
       [exact hmono.2 ht hx.1; exact hmono.2 ht hx.2]
   · right; simpa [h4 1 zero_le_one, h5 1 zero_le_one] using hΦ.2 zero_lt_one ⟨he_le, hne⟩
+
 theorem stronglyMonotone_orderInterval_dichotomy_orthant {ι : Type*} [Finite ι]
     {Φ : ℝ → (ι → ℝ) → (ι → ℝ)} (hΦ : IsStronglyConeMonotoneSemiflow (nonnegOrthant ι) Φ)
     {uLow uHigh : ι → ℝ} (hu : uLow ≤ uHigh) (hsub : ∀ t ≥ (0 : ℝ), uLow ≤ Φ t uLow)
@@ -710,10 +786,12 @@ def IsStrictlySubhomogeneous {E : Type*} [TopologicalSpace E] [Sub E] [SMul ℝ 
     (C : Set E) (Φ : ℝ → E → E) : Prop :=
   ∀ ⦃t : ℝ⦄, 0 < t → ∀ ⦃lam : ℝ⦄, lam ∈ Ioo (0 : ℝ) 1 → ∀ ⦃x : E⦄, x ∈ interior C →
     ConeStronglyLt C (lam • Φ t x) (Φ t (lam • x))
+
 theorem isStrictlySubhomogeneous_def {E : Type*} [TopologicalSpace E] [Sub E] [SMul ℝ E]
     (C : Set E) (Φ : ℝ → E → E) : IsStrictlySubhomogeneous C Φ =
       (∀ ⦃t : ℝ⦄, 0 < t → ∀ ⦃lam : ℝ⦄, lam ∈ Ioo (0 : ℝ) 1 → ∀ ⦃x : E⦄, x ∈ interior C →
         ConeStronglyLt C (lam • Φ t x) (Φ t (lam • x))) := by rfl
+
 @[simp, grind =] theorem isStrictlySubhomogeneous_iff {E : Type*} [TopologicalSpace E]
     [Sub E] [SMul ℝ E] {C : Set E} {Φ : ℝ → E → E} : IsStrictlySubhomogeneous C Φ ↔
       ∀ ⦃t : ℝ⦄, 0 < t → ∀ ⦃lam : ℝ⦄, lam ∈ Ioo (0 : ℝ) 1 → ∀ ⦃x : E⦄, x ∈ interior C →
@@ -754,6 +832,7 @@ private lemma coneLe_equil_of_isStrictlySubhomogeneous {C : Set E} (hC : IsSolid
       (hC.smul_mem (sub_nonneg.mpr hl_ge) (interior_subset hp))
   · let _ := not_nontrivial_iff_subsingleton.mp hE
     rw [Subsingleton.elim p q]; exact coneLe_refl hC q
+
 private lemma subhomogeneous_tendsto_of_endpoints {C : Set E} (hC : IsSolidOrderCone C)
     (hN : IsNormalOrderCone C) {Φ : ℝ → E → E} (hΦ : IsConeMonotoneSemiflow C Φ)
     (hsub : IsStrictlySubhomogeneous C Φ) {p x : E} (hp : p ∈ interior C) (hx : x ∈ interior C)
@@ -798,6 +877,7 @@ private lemma subhomogeneous_tendsto_of_endpoints {C : Set E} (hC : IsSolidOrder
       [exact hΦ.2 ht hle_x; exact hΦ.2 ht (coneLe_iff.mpr <| hinv x ▸ hC.smul_mem hl₂.le hr_mem)]
   · let _ := not_nontrivial_iff_subsingleton.mp hE
     exact (tendsto_congr fun _ ↦ Subsingleton.elim _ _).mpr tendsto_const_nhds
+
 /-- **Uniqueness and global interior attraction for strictly subhomogeneous monotone semiflows**:
 (a) at most one equilibrium exists in `interior C`; and (b) if every orbit in `interior C` has
 compact closure and `p ∈ interior C` is an equilibrium, every `x ∈ interior C` converges to `p`. -/
@@ -815,6 +895,7 @@ theorem subhomogeneous_monotone_uniquePositiveEquil {C : Set E} (hC : IsSolidOrd
   ⟨huniq, fun hpre p hp hp_eq _ hx ↦ subhomogeneous_tendsto_of_endpoints hC hN hΦ hsub
     hp hx hp_eq (fun q hq hq_eq ↦ huniq q hq p hp hq_eq hp_eq)
     (fun uL uH huL huH _ _ _ ↦ ⟨hpre uL huL, hpre uH huH⟩)⟩
+
 theorem subhomogeneous_monotone_uniquePositiveEquil_orthant {ι : Type*} [Finite ι]
     {Φ : ℝ → (ι → ℝ) → (ι → ℝ)} (hΦ : IsConeMonotoneSemiflow (nonnegOrthant ι) Φ)
     (hsub : IsStrictlySubhomogeneous (nonnegOrthant ι) Φ) {p : ι → ℝ}
@@ -838,31 +919,44 @@ section PlanarCompetitive
 off-diagonal antitone. -/
 def IsPlanarCompetitive (D : Set (Fin 2 → ℝ)) (f : (Fin 2 → ℝ) → (Fin 2 → ℝ)) : Prop :=
   ∀ x ∈ D, ∀ y ∈ D, ∀ i : Fin 2, x i = y i → (∀ j, x j ≤ y j) → f y i ≤ f x i
+
 theorem isPlanarCompetitive_def (D : Set (Fin 2 → ℝ)) (f : (Fin 2 → ℝ) → (Fin 2 → ℝ)) :
     IsPlanarCompetitive D f =
       (∀ x ∈ D, ∀ y ∈ D, ∀ i : Fin 2, x i = y i → (∀ j, x j ≤ y j) → f y i ≤ f x i) := by rfl
+
 @[simp, grind =] theorem isPlanarCompetitive_iff
     {D : Set (Fin 2 → ℝ)} {f : (Fin 2 → ℝ) → (Fin 2 → ℝ)} : IsPlanarCompetitive D f ↔
       ∀ x ∈ D, ∀ y ∈ D, ∀ i : Fin 2, x i = y i → (∀ j, x j ≤ y j) → f y i ≤ f x i := by rfl
+
 /-- The Southeast cone `{(w₀, w₁) | 0 ≤ w₀ ∧ w₁ ≤ 0}` in `Fin 2 → ℝ`. -/
 def seCone : Set (Fin 2 → ℝ) := {w | 0 ≤ w 0 ∧ w 1 ≤ 0}
+
 theorem seCone_def : seCone = {w : Fin 2 → ℝ | 0 ≤ w 0 ∧ w 1 ≤ 0} := by rfl
+
 @[simp, grind =] theorem mem_seCone_iff {w : Fin 2 → ℝ} : w ∈ seCone ↔ 0 ≤ w 0 ∧ w 1 ≤ 0 := by rfl
+
 /-- Reflection `(x₀, x₁) ↦ (x₀, -x₁)` conjugating `nonnegOrthant (Fin 2)` to `seCone`. -/
 def seReflect (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![x 0, -x 1]
+
 theorem seReflect_def : seReflect = fun x : Fin 2 → ℝ ↦ ![x 0, -x 1] := by rfl
+
 @[simp, grind =] theorem seReflect_apply (x : Fin 2 → ℝ) : seReflect x = ![x 0, -x 1] := by rfl
+
 theorem seReflect_involutive (x : Fin 2 → ℝ) : seReflect (seReflect x) = x := by
   ext i; fin_cases i <;> simp
+
 private lemma seReflect_sub (x y : Fin 2 → ℝ) : seReflect x - seReflect y = seReflect (x - y) := by
   ext i; fin_cases i <;> simp [sub_eq_add_neg]; ring
+
 private lemma continuous_seReflect : Continuous seReflect := continuous_pi fun i ↦ by
   rcases fin2_eq i with rfl | rfl
   exacts [continuous_apply 0, continuous_neg.comp (continuous_apply 1)]
+
 theorem norm_seReflect (x : Fin 2 → ℝ) : ‖seReflect x‖ = ‖x‖ := by
   have hle (y : Fin 2 → ℝ) : ‖seReflect y‖ ≤ ‖y‖ := (pi_norm_le_iff_of_nonneg (norm_nonneg y)).mpr
     fun i ↦ by fin_cases i <;> simpa [seReflect_apply] using norm_le_pi_norm y _
   exact le_antisymm (hle x) ((congrArg norm (seReflect_involutive x)).symm ▸ hle (seReflect x))
+
 theorem isSolidOrderCone_seCone : IsSolidOrderCone seCone :=
   ⟨(show seCone = ((fun w : Fin 2 → ℝ ↦ w 0) ⁻¹' Ici 0) ∩ ((fun w : Fin 2 → ℝ ↦ w 1) ⁻¹' Iic 0)
       by ext w; simp) ▸ (isClosed_Ici.preimage (continuous_apply 0)).inter
@@ -874,17 +968,20 @@ theorem isSolidOrderCone_seCone : IsSolidOrderCone seCone :=
     ⟨![1, -1], interior_maximal (s := seCone) (t := {w : Fin 2 → ℝ | 0 < w 0} ∩ {w | w 1 < 0})
       (fun _ hw ↦ ⟨hw.1.le, hw.2.le⟩) ((isOpen_lt continuous_const (continuous_apply 0)).inter
         (isOpen_lt (continuous_apply 1) continuous_const)) (by norm_num)⟩⟩
+
 theorem isNormalOrderCone_seCone : IsNormalOrderCone seCone := ⟨1, zero_lt_one, fun x y hx hyx ↦ by
   rw [one_mul, pi_norm_le_iff_of_nonneg (norm_nonneg y)]; intro i; fin_cases i
   · change |x 0| ≤ ‖y‖; rw [abs_of_nonneg hx.1]
     exact (sub_nonneg.mp hyx.1).trans ((le_abs_self _).trans (norm_le_pi_norm y 0))
   · change |x 1| ≤ ‖y‖; rw [abs_of_nonpos hx.2]
     exact (neg_le_neg (sub_nonpos.mp hyx.2)).trans ((neg_le_abs _).trans (norm_le_pi_norm y 1))⟩
+
 theorem isPlanarCompetitive_iff_satisfiesKamke_neg {D : Set (Fin 2 → ℝ)}
     {f : (Fin 2 → ℝ) → (Fin 2 → ℝ)} :
     IsPlanarCompetitive D f ↔ SatisfiesKamkeQuasimonotone D (-f) :=
   ⟨fun hf x hx y hy i hxi hle ↦ neg_le_neg (hf x hx y hy i hxi hle),
    fun hf x hx y hy i hxi hle ↦ neg_le_neg_iff.mp (hf x hx y hy i hxi hle)⟩
+
 theorem isPlanarCompetitive_iff_satisfiesKamke_seReflect {D : Set (Fin 2 → ℝ)}
     {f : (Fin 2 → ℝ) → (Fin 2 → ℝ)} : IsPlanarCompetitive D f ↔
       SatisfiesKamkeQuasimonotone (seReflect '' D) (seReflect ∘ f ∘ seReflect) := by
@@ -905,6 +1002,7 @@ theorem isPlanarCompetitive_iff_satisfiesKamke_seReflect {D : Set (Fin 2 → ℝ
       simp only [Function.comp_apply, seReflect_involutive] at h
       simp only [seReflect_apply, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
       exact neg_le_neg_iff.mp h
+
 theorem IsPlanarCompetitive.deriv_update_nonpos {D : Set (Fin 2 → ℝ)} (hD : IsOpen D)
     {f : (Fin 2 → ℝ) → (Fin 2 → ℝ)} (hf : IsPlanarCompetitive D f) {x : Fin 2 → ℝ} (hx : x ∈ D) :
     deriv (fun s ↦ f (Function.update x 1 s) 0) (x 1) ≤ 0 ∧
@@ -914,6 +1012,7 @@ theorem IsPlanarCompetitive.deriv_update_nonpos {D : Set (Fin 2 → ℝ)} (hD : 
       have h := (isPlanarCompetitive_iff_satisfiesKamke_neg.mp hf).deriv_update_nonneg hD hx hij
       change 0 ≤ deriv (-(fun s ↦ f (Function.update x j s) i)) (x j) at h; rwa [deriv.neg] at h
   ⟨hd (by decide), hd (by decide)⟩
+
 theorem isPlanarCompetitive_iff_deriv_nonpos {D : Set (Fin 2 → ℝ)}
     (hD_open : IsOpen D) (hD_conv : Convex ℝ D) {f : (Fin 2 → ℝ) → (Fin 2 → ℝ)}
     (hf_diff : DifferentiableOn ℝ f D) : IsPlanarCompetitive D f ↔ ∀ x ∈ D,
@@ -928,6 +1027,7 @@ theorem isPlanarCompetitive_iff_deriv_nonpos {D : Set (Fin 2 → ℝ)}
     neg_nonneg.mp (hneg x 1 0 ▸ h x hx 1 0 (by decide))⟩, fun h x hx i j hij ↦ ?_⟩
   fin_cases i <;> fin_cases j <;> simp only [ne_eq, not_true_eq_false] at hij ⊢ <;>
     rw [hneg] <;> [exact neg_nonneg.mpr (h x hx).1; exact neg_nonneg.mpr (h x hx).2]
+
 theorem isPlanarCompetitive_flow_seCone_orderPreserving_iff {D : Set (Fin 2 → ℝ)}
     {f : (Fin 2 → ℝ) → (Fin 2 → ℝ)} {L : ℝ≥0} {Φ : ℝ → (Fin 2 → ℝ) → (Fin 2 → ℝ)}
     (hD_se : ∀ x ∈ D, ∀ y ∈ D, ![max (x 0) (y 0), min (x 1) (y 1)] ∈ D)
@@ -979,6 +1079,7 @@ theorem isPlanarCompetitive_flow_seCone_orderPreserving_iff {D : Set (Fin 2 → 
     rcases fin2_eq i with rfl | rfl <;> simp only [seReflect_apply, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_fin_one]
     exacts [sub_nonneg.mp hr.1, neg_le_neg (sub_nonpos.mp hr.2)]
+
 private lemma tendsto_of_monotoneOn_Ici_bddAbove {g : ℝ → ℝ} {t₀ : ℝ}
     (hg : MonotoneOn g (Ici t₀)) (hbdd : BddAbove (g '' Ici t₀)) :
     ∃ L : ℝ, Tendsto g atTop (𝓝 L) := by
@@ -989,6 +1090,7 @@ private lemma tendsto_of_monotoneOn_Ici_bddAbove {g : ℝ → ℝ} {t₀ : ℝ}
   have := hg ht₁ ((le_max_left _ _).trans ht) ((le_max_right _ _).trans ht)
   have := le_csSup hbdd ⟨t, (le_max_left _ _).trans ht, rfl⟩
   rw [Real.dist_eq, abs_lt]; exact ⟨by linarith, by linarith⟩
+
 private lemma tendsto_of_antitoneOn_Ici_bddBelow {g : ℝ → ℝ} {t₀ : ℝ}
     (hg : AntitoneOn g (Ici t₀)) (hbdd : BddBelow (g '' Ici t₀)) :
     ∃ L : ℝ, Tendsto g atTop (𝓝 L) :=
@@ -997,6 +1099,7 @@ private lemma tendsto_of_antitoneOn_Ici_bddBelow {g : ℝ → ℝ} {t₀ : ℝ}
     (fun _ ha _ hb hab ↦ neg_le_neg (hg ha hb hab))
     ⟨-m, fun _ ⟨t, ht, e⟩ ↦ e ▸ neg_le_neg (hm ⟨t, ht, rfl⟩)⟩
   ⟨-L, by simpa using hL.neg⟩
+
 private lemma planar_metzler_nonneg_prop {M : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {w : ℝ → Fin 2 → ℝ}
     (hw_cont : ContinuousOn w (Ici 0)) (hM_metz : ∀ t ≥ (0 : ℝ), (M t).IsMetzler)
     (hw_deriv : ∀ t ≥ (0 : ℝ), ∀ i : Fin 2,
@@ -1019,6 +1122,7 @@ private lemma planar_metzler_nonneg_prop {M : ℝ → Matrix (Fin 2) (Fin 2) ℝ
       exact Finset.sum_le_sum fun j _ ↦ mul_sub (M s i j) (u' j) (u j) ▸
         mul_le_mul_of_nonneg_right (hKbdd s hs i j) (sub_nonneg.mpr (hle j)))
     (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ le_rfl) hw₀ t ⟨ht, le_rfl⟩
+
 /-- **Monotone convergence of bounded planar `C¹` competitive orbits**: every bounded forward
 trajectory `x` of a `C¹` planar competitive vector field `f` in an open set `U` (with orbit
 closure inside `U`) is eventually coordinatewise monotone and converges as `t → +∞` to an
@@ -1146,6 +1250,7 @@ theorem tendsto_equil_eventually_monotone_of_planarCompetitiveOn {U : Set (Fin 2
       (hd.congr fun n ↦ by have h1 := hce n; rw [show ((n.succ : ℕ) : ℝ) - (n : ℝ) = 1 by
         push_cast; ring, div_one] at h1; exact h1.symm)
   exact ⟨⟨t₀, ht₀, hmono_i⟩, e, he_mem, hfe, he_tend⟩
+
 theorem tendsto_equil_eventually_monotone_of_planarCompetitive {f : (Fin 2 → ℝ) → (Fin 2 → ℝ)}
     (hf_c1 : ContDiff ℝ 1 f) (hf_comp : IsPlanarCompetitive Set.univ f) {x : ℝ → (Fin 2 → ℝ)}
     (hx_deriv : ∀ t ≥ (0 : ℝ), HasDerivWithinAt x (f (x t)) (Ici 0) t)
@@ -1177,19 +1282,24 @@ theorem orderCone_witnesses :
           simp [Pi.sub_apply, (half_pos hr).le, (interior_subset hv).2, abs_of_pos hr]).trans_lt
         (half_lt_self hr)
       exact absurd (interior_subset <| hb <| mem_ball_iff_norm.mpr hn).2 (by simp [hr.ne'])⟩
+
 /-- Coupled `2 × 2` linear Metzler flow `Φ t x = exp(t M) x` for `M = [[-2, 1], [1, -2]]`. -/
 noncomputable def coupledMetzlerFlow (t : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![((x 0 + x 1) / 2) * Real.exp (-t) + ((x 0 - x 1) / 2) * Real.exp (-3 * t),
     ((x 0 + x 1) / 2) * Real.exp (-t) - ((x 0 - x 1) / 2) * Real.exp (-3 * t)]
+
 theorem coupledMetzlerFlow_def (t : ℝ) (x : Fin 2 → ℝ) : coupledMetzlerFlow t x =
     ![((x 0 + x 1) / 2) * Real.exp (-t) + ((x 0 - x 1) / 2) * Real.exp (-3 * t),
       ((x 0 + x 1) / 2) * Real.exp (-t) - ((x 0 - x 1) / 2) * Real.exp (-3 * t)] := by rfl
+
 @[simp, grind =] theorem coupledMetzlerFlow_zero_apply (t : ℝ) (x : Fin 2 → ℝ) :
     coupledMetzlerFlow t x 0 =
       ((x 0 + x 1) / 2) * Real.exp (-t) + ((x 0 - x 1) / 2) * Real.exp (-3 * t) := by rfl
+
 @[simp, grind =] theorem coupledMetzlerFlow_one_apply (t : ℝ) (x : Fin 2 → ℝ) :
     coupledMetzlerFlow t x 1 =
       ((x 0 + x 1) / 2) * Real.exp (-t) - ((x 0 - x 1) / 2) * Real.exp (-3 * t) := by rfl
+
 theorem coupledMetzlerFlow_stronglyMonotone_witness :
     IsStronglyConeMonotoneSemiflow (nonnegOrthant (Fin 2)) coupledMetzlerFlow ∧
     IsStronglyOrderPreserving (nonnegOrthant (Fin 2)) coupledMetzlerFlow ∧
@@ -1209,6 +1319,7 @@ theorem coupledMetzlerFlow_stronglyMonotone_witness :
       intro i; rcases fin2_eq i with rfl | rfl <;> rcases hne with h0 | h1 <;>
         (rw [← sub_pos]; simp; nlinarith [hxy 0, hxy 1, hexp, Real.exp_pos (-(3 * t))])⟩
   exact ⟨hs, hs.isStronglyOrderPreserving hC, hs.isConeMonotoneSemiflow hC.zero_mem⟩
+
 theorem monotoneSemiflow_negative_witnesses :
     let shear : ℝ → (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun t x ↦ ![x 0 - t * x 1, x 1]
     IsContinuousSemigroup shear ∧ ¬ IsConeMonotoneSemiflow (nonnegOrthant (Fin 2)) shear ∧
@@ -1249,18 +1360,23 @@ theorem monotoneSemiflow_negative_witnesses :
         (x := ![1, 1]) ⟨by norm_num, by norm_num⟩ (by
           rw [interior_nonnegOrthant_eq]; intro i; fin_cases i <;> norm_num))) 0
       simp [expContractionFlow_apply] at hst; linarith⟩
+
 /-- Nonlinear strictly subhomogeneous logistic-type flow on `Fin 2 → ℝ`. -/
 noncomputable def logisticPiecewiseFlow (t : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   fun i ↦ if 0 ≤ x i then x i / (x i * (1 - Real.exp (-t)) + Real.exp (-t)) else Real.exp t * x i
+
 theorem logisticPiecewiseFlow_def (t : ℝ) (x : Fin 2 → ℝ) : logisticPiecewiseFlow t x =
     fun i ↦ if 0 ≤ x i then x i / (x i * (1 - Real.exp (-t)) + Real.exp (-t))
       else Real.exp t * x i := by rfl
+
 @[simp, grind =] theorem logisticPiecewiseFlow_apply (t : ℝ) (x : Fin 2 → ℝ) (i : Fin 2) :
     logisticPiecewiseFlow t x i = if 0 ≤ x i then
       x i / (x i * (1 - Real.exp (-t)) + Real.exp (-t)) else Real.exp t * x i := by rfl
+
 private lemma logisticScalar_denom_pos {t u : ℝ} (ht : 0 ≤ t) (hu : 0 ≤ u) :
     0 < u * (1 - Real.exp (-t)) + Real.exp (-t) := by
   have := Real.exp_le_one_iff.mpr (by linarith : -t ≤ 0); nlinarith [Real.exp_pos (-t)]
+
 theorem logisticPiecewiseFlow_subhomogeneous_witness :
     IsConeMonotoneSemiflow (nonnegOrthant (Fin 2)) logisticPiecewiseFlow ∧
     IsStrictlySubhomogeneous (nonnegOrthant (Fin 2)) logisticPiecewiseFlow ∧
@@ -1305,6 +1421,7 @@ theorem logisticPiecewiseFlow_subhomogeneous_witness :
     ext i; fin_cases i <;> simp [logisticPiecewiseFlow_apply]
   exact ⟨hmono, hsub, hp_eq, (subhomogeneous_monotone_uniquePositiveEquil_orthant hmono hsub
     (by rw [interior_nonnegOrthant_eq]; intro i; fin_cases i <;> norm_num) hp_eq).2⟩
+
 theorem kamke_and_competitive_witnesses :
     SatisfiesKamkeQuasimonotone Set.univ (fun x : Fin 2 → ℝ ↦ !![-2, 1; 1, -2] *ᵥ x) ∧
     ¬ SatisfiesKamkeQuasimonotone Set.univ (fun x : Fin 2 → ℝ ↦ ![-x 1, 0]) ∧

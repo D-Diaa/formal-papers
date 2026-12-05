@@ -68,16 +68,22 @@ section ResidualAlgebraic
 variable {m n R : Type*} [Fintype n] [Ring R]
 /-- Algebraic linear-system residual `b - A *ᵥ x` of `x : n → R` for `A *ᵥ x = b`. -/
 def iterRefineResidual (A : Matrix m n R) (b : m → R) (x : n → R) : m → R := b - A *ᵥ x
+
 theorem iterRefineResidual_def (A : Matrix m n R) (b : m → R) (x : n → R) :
     A.iterRefineResidual b x = b - A *ᵥ x := by rfl
+
 @[simp, grind =] theorem iterRefineResidual_apply (A : Matrix m n R) (b : m → R) (x : n → R)
     (i : m) : A.iterRefineResidual b x i = b i - (A *ᵥ x) i := by rfl
+
 @[simp, grind =] theorem iterRefineResidual_zero_right (A : Matrix m n R) (b : m → R) :
     A.iterRefineResidual b 0 = b := by simp [iterRefineResidual_def]
+
 @[simp, grind =] theorem iterRefineResidual_zero_matrix (b : m → R) (x : n → R) :
     (0 : Matrix m n R).iterRefineResidual b x = b := by simp [iterRefineResidual_def]
+
 @[simp, grind =] theorem iterRefineResidual_self (A : Matrix m n R) (x : n → R) :
     A.iterRefineResidual (A *ᵥ x) x = 0 := by rw [iterRefineResidual_def, sub_self]
+
 @[simp, grind =] theorem iterRefineResidual_eq_zero_iff {A : Matrix m n R} {b : m → R}
     {x : n → R} : A.iterRefineResidual b x = 0 ↔ A *ᵥ x = b := by
   rw [iterRefineResidual_def, sub_eq_zero, eq_comm]
@@ -90,6 +96,7 @@ theorem ofLp_linearResidual_eq_iterRefineResidual (A : Matrix m n 𝕜) (b : Euc
     (x : EuclideanSpace 𝕜 n) :
     (A.linearResidual b x).ofLp = A.iterRefineResidual b.ofLp x.ofLp := by
   rw [ofLp_linearResidual, iterRefineResidual_def]
+
 /-- Embedding `Matrix.iterRefineResidual` into `EuclideanSpace` yields `Matrix.linearResidual`. -/
 theorem toLp_iterRefineResidual (A : Matrix m n 𝕜) (b : m → 𝕜) (x : n → 𝕜) :
     WithLp.toLp 2 (A.iterRefineResidual b x) =
@@ -102,34 +109,48 @@ variable {I R : Type*} [Fintype I] [DecidableEq I] [CommRing R]
 /-- One step `x ↦ x + M⁻¹ *ᵥ (b - A *ᵥ x)` of stationary iterative refinement for `A *ᵥ x = b`. -/
 noncomputable def iterRefineStep (A M : Matrix I I R) (b x : I → R) : I → R :=
   x + M⁻¹ *ᵥ (b - A *ᵥ x)
+
 theorem iterRefineStep_def (A M : Matrix I I R) (b x : I → R) :
     iterRefineStep A M b x = x + M⁻¹ *ᵥ (b - A *ᵥ x) := by rfl
+
 @[simp, grind =] theorem iterRefineStep_apply (A M : Matrix I I R) (b x : I → R) (i : I) :
     iterRefineStep A M b x i = x i + (M⁻¹ *ᵥ (b - A *ᵥ x)) i := by rfl
+
 @[simp, grind =] theorem iterRefineStep_zero_right (A M : Matrix I I R) (b : I → R) :
     iterRefineStep A M b 0 = M⁻¹ *ᵥ b := by simp [iterRefineStep_def]
+
 @[simp, grind =] theorem iterRefineStep_self (A M : Matrix I I R) (x : I → R) :
     iterRefineStep A M (A *ᵥ x) x = x := by simp [iterRefineStep_def]
+
 /-- The `k`-th stationary iterative refinement iterate `(iterRefineStep A M b)^[k] x₀`. -/
 noncomputable def iterRefineIter (A M : Matrix I I R) (b x₀ : I → R) (k : ℕ) : I → R :=
   (iterRefineStep A M b)^[k] x₀
+
 theorem iterRefineIter_def (A M : Matrix I I R) (b x₀ : I → R) (k : ℕ) :
     iterRefineIter A M b x₀ k = (iterRefineStep A M b)^[k] x₀ := by rfl
+
 @[simp, grind =] theorem iterRefineIter_zero (A M : Matrix I I R) (b x₀ : I → R) :
     iterRefineIter A M b x₀ 0 = x₀ := by rfl
+
 @[simp, grind =] theorem iterRefineIter_succ_apply (A M : Matrix I I R) (b x₀ : I → R) (k : ℕ) :
     iterRefineIter A M b x₀ (k + 1) = iterRefineStep A M b (iterRefineIter A M b x₀ k) := by
   rw [iterRefineIter_def, Function.iterate_succ_apply', ← iterRefineIter_def]
+
 @[simp, grind =] theorem iterRefineIter_self (A M : Matrix I I R) (x : I → R) (k : ℕ) :
     iterRefineIter A M (A *ᵥ x) x k = x :=
   Function.iterate_fixed (iterRefineStep_self A M x) k
+
 /-- The error propagation matrix `1 - M⁻¹ * A` of stationary iterative refinement. -/
 noncomputable def iterRefineErrorMat (A M : Matrix I I R) : Matrix I I R := 1 - M⁻¹ * A
+
 theorem iterRefineErrorMat_def (A M : Matrix I I R) : iterRefineErrorMat A M = 1 - M⁻¹ * A := by rfl
+
 @[simp, grind =] theorem iterRefineErrorMat_apply (A M : Matrix I I R) (i j : I) :
     iterRefineErrorMat A M i j = (1 : Matrix I I R) i j - (M⁻¹ * A) i j := by rfl
+
 @[simp, grind =] theorem iterRefineErrorMat_zero_left (M : Matrix I I R) :
     iterRefineErrorMat 0 M = 1 := by simp [iterRefineErrorMat_def]
+
 @[simp, grind =] theorem iterRefineErrorMat_one_right (A : Matrix I I R) :
     iterRefineErrorMat A 1 = 1 - A := by simp [iterRefineErrorMat_def]
 
@@ -137,15 +158,18 @@ theorem iterRefineErrorMat_def (A M : Matrix I I R) : iterRefineErrorMat A M = 1
 theorem isMatrixSplitting_sub_self (A : Matrix I I R) {M : Matrix I I R} (hM : IsUnit M) :
     A.IsMatrixSplitting M (M - A) := by
   rw [isMatrixSplitting_iff]; exact ⟨hM, (sub_sub_cancel M A).symm⟩
+
 /-- Every nonsingular matrix splitting `(M, N)` of `A` has iteration matrix
 `iterRefineErrorMat A M`. -/
 theorem IsMatrixSplitting.splittingIterMatrix_eq_iterRefineErrorMat {A M N : Matrix I I R}
     (h : A.IsMatrixSplitting M N) : splittingIterMatrix M N = iterRefineErrorMat A M := by
   rw [iterRefineErrorMat_def, ← one_sub_splittingIterMatrix h, sub_sub_cancel]
+
 /-- When `M` is a unit, `splittingIterMatrix M (M - A)` equals `iterRefineErrorMat A M`. -/
 theorem splittingIterMatrix_sub_self (A : Matrix I I R) {M : Matrix I I R} (hM : IsUnit M) :
     splittingIterMatrix M (M - A) = iterRefineErrorMat A M :=
   (isMatrixSplitting_sub_self A hM).splittingIterMatrix_eq_iterRefineErrorMat
+
 /-- **Exact bridge from `iterRefineStep` to `splittingStep`** under `IsUnit M`. -/
 theorem iterRefineStep_eq_splittingStep (A : Matrix I I R) {M : Matrix I I R} (hM : IsUnit M)
     (b x : I → R) : iterRefineStep A M b x = splittingStep M (M - A) b x := by
@@ -153,27 +177,32 @@ theorem iterRefineStep_eq_splittingStep (A : Matrix I I R) {M : Matrix I I R} (h
     rw [mulVec_mulVec, nonsing_inv_mul M (M.isUnit_iff_isUnit_det.mp hM), one_mulVec]
   rw [iterRefineStep_def, splittingStep_def, sub_mulVec, mulVec_add, mulVec_sub, mulVec_sub, hMx]
   abel
+
 /-- **Exact bridge from `iterRefineIter` to `splittingStep` iterates** under `IsUnit M`. -/
 theorem iterRefineIter_eq_splittingStep_iterate (A : Matrix I I R) {M : Matrix I I R}
     (hM : IsUnit M) (b x₀ : I → R) (k : ℕ) :
     iterRefineIter A M b x₀ k = (splittingStep M (M - A) b)^[k] x₀ := by
   rw [iterRefineIter_def, show iterRefineStep A M b = splittingStep M (M - A) b from
     funext fun x ↦ iterRefineStep_eq_splittingStep A hM b x]
+
 /-- When `M` is a unit, fixed points of `iterRefineStep A M b` coincide with `A *ᵥ x = b`. -/
 theorem iterRefineStep_fixed_iff {A M : Matrix I I R} (hM : IsUnit M) (b x : I → R) :
     iterRefineStep A M b x = x ↔ A *ᵥ x = b := by
   rw [iterRefineStep_eq_splittingStep A hM,
     splittingStep_fixed_iff (isMatrixSplitting_sub_self A hM)]
+
 /-- Unconditional affine form `iterRefineStep A M b x = iterRefineErrorMat A M *ᵥ x + M⁻¹ *ᵥ b`. -/
 theorem iterRefineStep_eq_iterRefineErrorMat_mulVec_add (A M : Matrix I I R) (b x : I → R) :
     iterRefineStep A M b x = iterRefineErrorMat A M *ᵥ x + M⁻¹ *ᵥ b := by
   rw [iterRefineStep_def, iterRefineErrorMat_def, sub_mulVec, one_mulVec, mulVec_sub,
     mulVec_mulVec]; abel
+
 /-- **One-step intertwining** between `iterRefineErrorMat A M` and `1 - A * M⁻¹`. -/
 theorem mul_iterRefineErrorMat (A M : Matrix I I R) :
     A * iterRefineErrorMat A M = (1 - A * M⁻¹) * A := by
   rw [iterRefineErrorMat_def, Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, Matrix.one_mul,
     Matrix.mul_assoc]
+
 /-- **Power intertwining** `A * (iterRefineErrorMat A M) ^ k = (1 - A * M⁻¹) ^ k * A`. -/
 theorem mul_iterRefineErrorMat_pow (A M : Matrix I I R) (k : ℕ) :
     A * (iterRefineErrorMat A M) ^ k = (1 - A * M⁻¹) ^ k * A := by
@@ -182,6 +211,7 @@ theorem mul_iterRefineErrorMat_pow (A M : Matrix I I R) (k : ℕ) :
   | succ k ih =>
     rw [pow_succ, ← Matrix.mul_assoc, ih, Matrix.mul_assoc, mul_iterRefineErrorMat,
       ← Matrix.mul_assoc, ← pow_succ]
+
 /-- Dual power intertwining `M⁻¹ * (1 - A * M⁻¹) ^ k = (iterRefineErrorMat A M) ^ k * M⁻¹`. -/
 theorem inv_mul_one_sub_mul_inv_pow (A M : Matrix I I R) (k : ℕ) :
     M⁻¹ * (1 - A * M⁻¹) ^ k = (iterRefineErrorMat A M) ^ k * M⁻¹ := by
@@ -192,11 +222,13 @@ theorem inv_mul_one_sub_mul_inv_pow (A M : Matrix I I R) (k : ℕ) :
   | zero => simp
   | succ k ih =>
     rw [pow_succ, ← Matrix.mul_assoc, ih, Matrix.mul_assoc, h1, ← Matrix.mul_assoc, ← pow_succ]
+
 /-- When `A` is a unit, `A` conjugates `iterRefineErrorMat A M` to `1 - A * M⁻¹`. -/
 theorem conj_iterRefineErrorMat_of_isUnit_left {A : Matrix I I R} (hA : IsUnit A)
     (M : Matrix I I R) : A * iterRefineErrorMat A M * A⁻¹ = 1 - A * M⁻¹ := by
   rw [mul_iterRefineErrorMat, Matrix.mul_assoc, mul_nonsing_inv A (A.isUnit_iff_isUnit_det.mp hA),
     Matrix.mul_one]
+
 /-- When `M` is a unit, `M` conjugates `iterRefineErrorMat A M` to `1 - A * M⁻¹`. -/
 theorem conj_iterRefineErrorMat_of_isUnit_right (A : Matrix I I R) {M : Matrix I I R}
     (hM : IsUnit M) : M * iterRefineErrorMat A M * M⁻¹ = 1 - A * M⁻¹ := by
@@ -209,6 +241,7 @@ private lemma iterRefineStep_sub_of_mulVec_eq {A : Matrix I I R} (M : Matrix I I
     iterRefineStep A M b x - xstar = iterRefineErrorMat A M *ᵥ (x - xstar) := by
   rw [iterRefineStep_def, ← hx, ← mulVec_sub, mulVec_mulVec (xstar - x) M⁻¹ A,
     iterRefineErrorMat_def, sub_mulVec, one_mulVec, mulVec_sub, mulVec_sub]; abel
+
 /-- **$k$-step exact error recurrence** against any solution `A *ᵥ xstar = b`. -/
 theorem iterRefineIter_sub_of_mulVec_eq {A : Matrix I I R} (M : Matrix I I R) {b xstar : I → R}
     (hx : A *ᵥ xstar = b) (x₀ : I → R) (k : ℕ) :
@@ -218,6 +251,7 @@ theorem iterRefineIter_sub_of_mulVec_eq {A : Matrix I I R} (M : Matrix I I R) {b
   | succ k ih =>
     rw [iterRefineIter_succ_apply, iterRefineStep_sub_of_mulVec_eq M hx, ih, mulVec_mulVec,
       ← pow_succ']
+
 /-- **Exact $k$-step error recurrence**: when `A` is a unit,
 `iterRefineIter A M b x₀ k - A⁻¹ *ᵥ b = (iterRefineErrorMat A M) ^ k *ᵥ (x₀ - A⁻¹ *ᵥ b)`. -/
 theorem iterRefineIter_sub_inv_mulVec {A : Matrix I I R} (hA : IsUnit A) (M : Matrix I I R)
@@ -225,6 +259,7 @@ theorem iterRefineIter_sub_inv_mulVec {A : Matrix I I R} (hA : IsUnit A) (M : Ma
     iterRefineIter A M b x₀ k - A⁻¹ *ᵥ b = (iterRefineErrorMat A M) ^ k *ᵥ (x₀ - A⁻¹ *ᵥ b) :=
   iterRefineIter_sub_of_mulVec_eq M
     (by rw [mulVec_mulVec, mul_nonsing_inv A (A.isUnit_iff_isUnit_det.mp hA), one_mulVec]) x₀ k
+
 /-- **Exact $k$-step residual recurrence**: unconditionally for all `A`, `M`, `b`, `x₀`, and `k`,
 `b - A *ᵥ iterRefineIter A M b x₀ k = (1 - A * M⁻¹) ^ k *ᵥ (b - A *ᵥ x₀)`. -/
 theorem sub_mulVec_iterRefineIter (A M : Matrix I I R) (b x₀ : I → R) (k : ℕ) :
@@ -237,18 +272,21 @@ theorem sub_mulVec_iterRefineIter (A M : Matrix I I R) (b x₀ : I → R) (k : �
       show b - (A *ᵥ y + (A * M⁻¹) *ᵥ (b - A *ᵥ y)) = (1 - A * M⁻¹) *ᵥ (b - A *ᵥ y) by
         rw [sub_mulVec, one_mulVec]; abel,
       ih, mulVec_mulVec, ← pow_succ']
+
 /-- **One-step exact termination (`M = A`)**: when `A` is a unit, `iterRefineStep A A b x =
 A⁻¹ *ᵥ b` for every starting vector `x`. -/
 theorem iterRefineStep_self_matrix {A : Matrix I I R} (hA : IsUnit A) (b x : I → R) :
     iterRefineStep A A b x = A⁻¹ *ᵥ b := by
   rw [iterRefineStep_eq_iterRefineErrorMat_mulVec_add, iterRefineErrorMat_def,
     nonsing_inv_mul A (A.isUnit_iff_isUnit_det.mp hA), sub_self, zero_mulVec, zero_add]
+
 /-- **Exact termination for `1 ≤ k` (`M = A`)**: when `A` is a unit and `1 ≤ k`,
 `iterRefineIter A A b x₀ k = A⁻¹ *ᵥ b`. -/
 theorem iterRefineIter_self_matrix {A : Matrix I I R} (hA : IsUnit A) (b x₀ : I → R) {k : ℕ}
     (hk : 1 ≤ k) : iterRefineIter A A b x₀ k = A⁻¹ *ᵥ b := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
   rw [iterRefineIter_succ_apply, iterRefineStep_self_matrix hA]
+
 /-- Unrolled affine expansion of `iterRefineIter` from an arbitrary initial guess `x₀`. -/
 theorem iterRefineIter_eq_pow_mulVec_add_sum (A M : Matrix I I R) (b x₀ : I → R) (k : ℕ) :
     iterRefineIter A M b x₀ k = (iterRefineErrorMat A M) ^ k *ᵥ x₀ +
@@ -264,17 +302,20 @@ theorem iterRefineIter_eq_pow_mulVec_add_sum (A M : Matrix I I R) (b x₀ : I �
         ∑ i ∈ Finset.range k, (iterRefineErrorMat A M) ^ (i + 1) *ᵥ (M⁻¹ *ᵥ b) :=
       Finset.sum_congr rfl fun i _ ↦ by rw [pow_succ', ← mulVec_mulVec (M⁻¹ *ᵥ b)]
     rw [hsum]; abel
+
 /-- **Zero-initial-guess telescope expansion (vector form)**. -/
 theorem iterRefineIter_zero_init_eq_sum_mulVec (A M : Matrix I I R) (b : I → R) (k : ℕ) :
     iterRefineIter A M b 0 k =
       ∑ i ∈ Finset.range k, (iterRefineErrorMat A M) ^ i *ᵥ (M⁻¹ *ᵥ b) := by
   rw [iterRefineIter_eq_pow_mulVec_add_sum, mulVec_zero, zero_add]
+
 /-- **Zero-initial-guess telescope expansion (operator form)**. -/
 theorem iterRefineIter_zero_init_eq_sum_mul_inv (A M : Matrix I I R) (b : I → R) (k : ℕ) :
     iterRefineIter A M b 0 k =
       ∑ i ∈ Finset.range k, ((iterRefineErrorMat A M) ^ i * M⁻¹) *ᵥ b := by
   rw [iterRefineIter_zero_init_eq_sum_mulVec]
   exact Finset.sum_congr rfl fun i _ ↦ mulVec_mulVec b ((iterRefineErrorMat A M) ^ i) M⁻¹
+
 /-- **Schulz–Neumann matrix telescope identity**. -/
 theorem sum_iterRefineErrorMat_pow_mul_inv_mul (A M : Matrix I I R) (k : ℕ) :
     (∑ i ∈ Finset.range k, (iterRefineErrorMat A M) ^ i * M⁻¹) * A =
@@ -309,6 +350,7 @@ theorem norm_toLp_iterRefineIter_sub_inv_mulVec_le {A : Matrix I I 𝕜} (hA : I
       ‖iterRefineErrorMat A M‖ ^ k * ‖WithLp.toLp 2 (x₀ - A⁻¹ *ᵥ b)‖ := by
   rw [iterRefineIter_sub_inv_mulVec hA]
   exact norm_toLp_pow_mulVec_le (iterRefineErrorMat A M) (x₀ - A⁻¹ *ᵥ b) k
+
 /-- **Euclidean residual contraction bound** for `Matrix.linearResidual`. -/
 theorem norm_linearResidual_iterRefineIter_le (A M : Matrix I I 𝕜) (b x₀ : I → 𝕜) (k : ℕ) :
     ‖A.linearResidual (WithLp.toLp 2 b) (WithLp.toLp 2 (iterRefineIter A M b x₀ k))‖ ≤
@@ -338,6 +380,7 @@ theorem isUnit_of_isUnit_of_norm_iterRefineErrorMat_lt_one {A M : Matrix I I �
   have hA_eq : A = M * (M⁻¹ * A) := by
     rw [← Matrix.mul_assoc, mul_nonsing_inv M (M.isUnit_iff_isUnit_det.mp hM), Matrix.one_mul]
   exact hA_eq ▸ hM.mul hMA_unit
+
 /-- **Inverse operator-norm bound under strict contraction** (`IsUnit M`, `‖E‖ < 1`). -/
 theorem norm_inv_le_of_isUnit_of_norm_iterRefineErrorMat_lt_one {A M : Matrix I I 𝕜}
     (hM : IsUnit M) (hρ : ‖iterRefineErrorMat A M‖ < 1) :
@@ -375,6 +418,7 @@ theorem tendsto_iterRefineIter_of_isUnit_left_of_norm_lt_one {A M : Matrix I I �
     PiLp.continuous_ofLp 2 fun _ : I ↦ 𝕜
   simpa only [Function.comp_def, WithLp.ofLp_toLp] using
     (hcont.tendsto (WithLp.toLp 2 (A⁻¹ *ᵥ b))).comp htoLp
+
 /-- **Geometric convergence of iterative refinement (`IsUnit M` form)**. -/
 theorem tendsto_iterRefineIter_of_isUnit_right_of_norm_lt_one {A M : Matrix I I 𝕜} (hM : IsUnit M)
     (hρ : ‖iterRefineErrorMat A M‖ < 1) (b x₀ : I → 𝕜) :
@@ -408,6 +452,7 @@ private lemma mem_spectrum_one_sub_iff {R : Type*} [CommRing R] (X : Matrix I I 
   have hneg : μ • (1 : Matrix I I R) - (1 - X) = -((1 - μ) • (1 : Matrix I I R) - X) := by
     ext i j; simp [sub_mul]; ring
   rw [hneg, IsUnit.neg_iff]
+
 /-- Over any commutative ring `R`, `iterRefineErrorMat A M` and `1 - A * M⁻¹` share the same
 spectrum. -/
 theorem spectrum_iterRefineErrorMat_eq_one_sub_mul_inv {R : Type*} [CommRing R]
@@ -419,11 +464,13 @@ theorem spectrum_iterRefineErrorMat_eq_one_sub_mul_inv {R : Type*} [CommRing R]
       B.charpoly.eval (1 - μ) := by
     rw [eval_charpoly]; congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
   rw [hscalar, hscalar, charpoly_mul_comm M⁻¹ A]
+
 /-- Over `ℂ`, `iterRefineErrorMat A M` and `1 - A * M⁻¹` share the same spectral radius. -/
 theorem spectralRadius_iterRefineErrorMat_eq_one_sub_mul_inv (A M : Matrix I I ℂ) :
     spectralRadius ℂ (iterRefineErrorMat A M) = spectralRadius ℂ (1 - A * M⁻¹) := by
   rw [spectralRadius_eq_of_unital, spectralRadius_eq_of_unital,
     spectrum_iterRefineErrorMat_eq_one_sub_mul_inv]
+
 /-- **Spectral-radius characterization of iterative refinement convergence over `ℂ`**. -/
 theorem forall_tendsto_iterRefineIter_iff_spectralRadius_lt_one {A M : Matrix I I ℂ}
     (hA : IsUnit A) (hM : IsUnit M) :
@@ -443,11 +490,14 @@ variable {I R : Type*} [Fintype I] [DecidableEq I] [CommRing R]
 /-- One perturbed three-stage step `x + (M⁻¹ *ᵥ (b - A *ᵥ x + Δr) + Δh) + Δx`. -/
 noncomputable def perturbedIterRefineStep (A M : Matrix I I R) (b x Δr Δh Δx : I → R) : I → R :=
   x + (M⁻¹ *ᵥ (b - A *ᵥ x + Δr) + Δh) + Δx
+
 theorem perturbedIterRefineStep_def (A M : Matrix I I R) (b x Δr Δh Δx : I → R) :
     perturbedIterRefineStep A M b x Δr Δh Δx = x + (M⁻¹ *ᵥ (b - A *ᵥ x + Δr) + Δh) + Δx := by rfl
+
 @[simp, grind =] theorem perturbedIterRefineStep_apply (A M : Matrix I I R)
     (b x Δr Δh Δx : I → R) (i : I) : perturbedIterRefineStep A M b x Δr Δh Δx i =
       x i + ((M⁻¹ *ᵥ (b - A *ᵥ x + Δr)) i + Δh i) + Δx i := by rfl
+
 @[simp, grind =] theorem perturbedIterRefineStep_zero_pert (A M : Matrix I I R) (b x : I → R) :
     perturbedIterRefineStep A M b x 0 0 0 = iterRefineStep A M b x := by
   simp [perturbedIterRefineStep_def, iterRefineStep_def]
@@ -458,12 +508,15 @@ noncomputable def perturbedIterRefineIter (A M : Matrix I I R) (b x₀ : I → R
   | 0 => x₀
   | k + 1 => perturbedIterRefineStep A M b
       (perturbedIterRefineIter A M b x₀ Δr Δh Δx k) (Δr k) (Δh k) (Δx k)
+
 @[simp, grind =] theorem perturbedIterRefineIter_zero (A M : Matrix I I R) (b x₀ : I → R)
     (Δr Δh Δx : ℕ → I → R) : perturbedIterRefineIter A M b x₀ Δr Δh Δx 0 = x₀ := by rfl
+
 @[simp, grind =] theorem perturbedIterRefineIter_succ (A M : Matrix I I R) (b x₀ : I → R)
     (Δr Δh Δx : ℕ → I → R) (k : ℕ) : perturbedIterRefineIter A M b x₀ Δr Δh Δx (k + 1) =
       perturbedIterRefineStep A M b
         (perturbedIterRefineIter A M b x₀ Δr Δh Δx k) (Δr k) (Δh k) (Δx k) := by rfl
+
 @[simp, grind =] theorem perturbedIterRefineIter_zero_pert (A M : Matrix I I R) (b x₀ : I → R)
     (k : ℕ) : perturbedIterRefineIter A M b x₀ 0 0 0 k = iterRefineIter A M b x₀ k := by
   induction k with
@@ -475,12 +528,15 @@ noncomputable def perturbedIterRefineIter (A M : Matrix I I R) (b x₀ : I → R
 /-- Sequence predicate for three-precision perturbed iterative refinement. -/
 def IsPerturbedIterRefineSeq (A M : Matrix I I R) (b : I → R) (x Δr Δh Δx : ℕ → I → R) : Prop :=
   ∀ k : ℕ, x (k + 1) = perturbedIterRefineStep A M b (x k) (Δr k) (Δh k) (Δx k)
+
 theorem isPerturbedIterRefineSeq_def (A M : Matrix I I R) (b : I → R) (x Δr Δh Δx : ℕ → I → R) :
     IsPerturbedIterRefineSeq A M b x Δr Δh Δx ↔
       ∀ k : ℕ, x (k + 1) = perturbedIterRefineStep A M b (x k) (Δr k) (Δh k) (Δx k) := by rfl
+
 @[simp, grind =] theorem isPerturbedIterRefineSeq_iff {A M : Matrix I I R} {b : I → R}
     {x Δr Δh Δx : ℕ → I → R} : IsPerturbedIterRefineSeq A M b x Δr Δh Δx ↔
       ∀ k : ℕ, x (k + 1) = perturbedIterRefineStep A M b (x k) (Δr k) (Δh k) (Δx k) := by rfl
+
 /-- Equivalence between `IsPerturbedIterRefineSeq` and equality with `perturbedIterRefineIter`. -/
 theorem isPerturbedIterRefineSeq_iff_eq_perturbedIterRefineIter (A M : Matrix I I R) (b : I → R)
     (x Δr Δh Δx : ℕ → I → R) :
@@ -499,6 +555,7 @@ private lemma perturbedIterRefineStep_sub_of_mulVec_eq {A : Matrix I I R} (M : M
       (iterRefineStep A M b x - xstar) + M⁻¹ *ᵥ Δr + Δh + Δx by
     rw [perturbedIterRefineStep_def, iterRefineStep_def, mulVec_add]; abel,
     iterRefineStep_sub_of_mulVec_eq M hx]
+
 /-- **Exact perturbed error recurrence** for `perturbedIterRefineIter` when `IsUnit A`. -/
 theorem perturbedIterRefineIter_succ_sub_inv_mulVec {A : Matrix I I R} (hA : IsUnit A)
     (M : Matrix I I R) (b x₀ : I → R) (Δr Δh Δx : ℕ → I → R) (k : ℕ) :
@@ -508,6 +565,7 @@ theorem perturbedIterRefineIter_succ_sub_inv_mulVec {A : Matrix I I R} (hA : IsU
   rw [perturbedIterRefineIter_succ]; exact perturbedIterRefineStep_sub_of_mulVec_eq M
     (by rw [mulVec_mulVec, mul_nonsing_inv A (A.isUnit_iff_isUnit_det.mp hA), one_mulVec])
     _ (Δr k) (Δh k) (Δx k)
+
 /-- **Exact perturbed error recurrence** for any sequence satisfying `IsPerturbedIterRefineSeq`. -/
 theorem IsPerturbedIterRefineSeq.sub_inv_mulVec_succ {A M : Matrix I I R} {b : I → R}
     {x Δr Δh Δx : ℕ → I → R} (hseq : IsPerturbedIterRefineSeq A M b x Δr Δh Δx) (hA : IsUnit A)
@@ -536,6 +594,7 @@ private lemma perturbedIterRefineIter_sub_of_mulVec_eq_add_sum {A : Matrix I I R
       have hj_lt : j < k := Finset.mem_range.mp hj
       rw [mulVec_mulVec, ← pow_succ', show k - 1 - j + 1 = k - j by omega]
     rw [hsum]; abel
+
 /-- **Unrolled $k$-step Duhamel discrete convolution error formula** when `A` is a unit. -/
 theorem perturbedIterRefineIter_sub_inv_mulVec_eq_add_sum {A : Matrix I I R} (hA : IsUnit A)
     (M : Matrix I I R) (b x₀ : I → R) (Δr Δh Δx : ℕ → I → R) (k : ℕ) :
@@ -545,6 +604,7 @@ theorem perturbedIterRefineIter_sub_inv_mulVec_eq_add_sum {A : Matrix I I R} (hA
   perturbedIterRefineIter_sub_of_mulVec_eq_add_sum M
     (by rw [mulVec_mulVec, mul_nonsing_inv A (A.isUnit_iff_isUnit_det.mp hA), one_mulVec])
     x₀ Δr Δh Δx k
+
 /-- Unrolled $k$-step Duhamel error formula for any `IsPerturbedIterRefineSeq`. -/
 theorem IsPerturbedIterRefineSeq.sub_inv_mulVec_eq_add_sum {A M : Matrix I I R} {b : I → R}
     {x Δr Δh Δx : ℕ → I → R} (hseq : IsPerturbedIterRefineSeq A M b x Δr Δh Δx) (hA : IsUnit A)
@@ -613,6 +673,7 @@ theorem norm_toLp_perturbedIterRefineIter_sub_inv_mulVec_le_div {A M : Matrix I 
       1 / (1 - ‖iterRefineErrorMat A M‖) * ε :=
     mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hnum hden.le) hε
   rw [one_div_mul_eq_div] at hmul; linarith
+
 /-- Sequence-predicate form of `norm_toLp_perturbedIterRefineIter_sub_inv_mulVec_le_div`. -/
 theorem IsPerturbedIterRefineSeq.norm_toLp_sub_inv_mulVec_le {A M : Matrix I I 𝕜} {b : I → 𝕜}
     {x Δr Δh Δx : ℕ → I → 𝕜} (hseq : IsPerturbedIterRefineSeq A M b x Δr Δh Δx) (hA : IsUnit A)
@@ -649,6 +710,7 @@ theorem norm_toLp_perturbedIterRefineIter_sub_inv_mulVec_le_three_prec {A M : Ma
   have hbnd := norm_toLp_perturbedIterRefineIter_sub_inv_mulVec_le_div hA hρ b x₀ Δr Δh Δx k
     (by positivity) hcomb
   exact hbnd.1.trans hbnd.2
+
 /-- **Asymptotic limiting-accuracy entry**: eventually `‖x_k - A⁻¹ *ᵥ b‖₂ < ε / (1 - ρ) + δ`. -/
 theorem eventually_norm_toLp_perturbedIterRefineIter_sub_inv_mulVec_lt {A M : Matrix I I 𝕜}
     (hA : IsUnit A) (hρ : ‖iterRefineErrorMat A M‖ < 1) (b x₀ : I → 𝕜) (Δr Δh Δx : ℕ → I → 𝕜)
@@ -677,11 +739,13 @@ private lemma isUnit_and_inv_diagonal_two {a b : ℝ} (ha : a ≠ 0) (hb : b ≠
   have hmul : (diagonal ![a, b] : Matrix (Fin 2) (Fin 2) ℝ) * diagonal ![a⁻¹, b⁻¹] = 1 := by
     rw [diagonal_mul_diagonal]; ext i j; fin_cases i <;> fin_cases j <;> simp [ha, hb]
   exact ⟨isUnit_iff_exists_inv.mpr ⟨diagonal ![a⁻¹, b⁻¹], hmul⟩, Matrix.inv_eq_right_inv hmul⟩
+
 private lemma iterRefineErrorMat_diagonal_two {a₁ a₂ m₁ m₂ : ℝ} (hm₁ : m₁ ≠ 0) (hm₂ : m₂ ≠ 0) :
     iterRefineErrorMat (diagonal ![a₁, a₂] : Matrix (Fin 2) (Fin 2) ℝ) (diagonal ![m₁, m₂]) =
       diagonal ![1 - m₁⁻¹ * a₁, 1 - m₂⁻¹ * a₂] := by
   rw [iterRefineErrorMat_def, (isUnit_and_inv_diagonal_two hm₁ hm₂).2, diagonal_mul_diagonal]
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 private lemma l2_opNorm_diagonal_two (a b : ℝ) :
     ‖(diagonal ![a, b] : Matrix (Fin 2) (Fin 2) ℝ)‖ = max |a| |b| := by
   rw [l2_opNorm_diagonal]
@@ -747,6 +811,7 @@ theorem exists_isPerturbedIterRefineSeq_fin_two {R : Type*} [CommRing R] [Nontri
   let Δx : ℕ → Fin 2 → R := fun _ ↦ ![1, 0]
   have hΔx_ne : Δx ≠ 0 := fun h0 ↦ by simpa [Δx] using congr_fun (congr_fun h0 0) 0
   exact ⟨1, 1, 0, perturbedIterRefineIter 1 1 0 0 0 0 Δx, 0, 0, Δx, hΔx_ne, fun _ ↦ rfl⟩
+
 /-- **Non-tautology negative witness on `Fin 2`** for `Matrix.IsPerturbedIterRefineSeq`. -/
 theorem exists_not_isPerturbedIterRefineSeq_fin_two {R : Type*} [CommRing R] [Nontrivial R] :
     ∃ (A M : Matrix (Fin 2) (Fin 2) R) (b : Fin 2 → R) (x Δr Δh Δx : ℕ → Fin 2 → R),

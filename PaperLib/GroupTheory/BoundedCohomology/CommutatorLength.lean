@@ -47,6 +47,7 @@ private lemma list_commutator_prod_inv (L : List (G × G)) :
   | cons p L ih =>
     simp only [List.reverse_cons, List.map_append, List.map_cons, List.map_nil, List.prod_append,
       List.prod_cons, List.prod_nil, mul_one, mul_inv_rev, ih]; simp
+
 private lemma list_commutator_prod_mem (L : List (G × G)) :
     (L.map fun p ↦ ⁅p.1, p.2⁆).prod ∈ commutator G := by
   rw [commutator_eq_closure]
@@ -113,6 +114,7 @@ theorem commutatorLength_le_of_list {g : commutator G} (L : List (G × G))
 theorem commutatorLength_commutatorElementSubgroup_le (x y : G) :
     commutatorLength (commutatorElementSubgroup x y) ≤ 1 :=
   commutatorLength_le_of_list [(x, y)] (by simp)
+
 /-- If `¬Commute x y`, then `commutatorLength (commutatorElementSubgroup x y) = 1`. -/
 theorem commutatorLength_commutatorElementSubgroup_of_not_commute {x y : G} (hxy : ¬Commute x y) :
     commutatorLength (commutatorElementSubgroup x y) = 1 := by
@@ -120,10 +122,12 @@ theorem commutatorLength_commutatorElementSubgroup_of_not_commute {x y : G} (hxy
   have hne : commutatorElementSubgroup x y ≠ 1 := fun h1 ↦
     hxy (commutatorElement_eq_one_iff_commute.mp (congrArg Subtype.val h1))
   have h0 := mt commutatorLength_eq_zero_iff.mp hne; omega
+
 /-- If `x * y ≠ y * x`, then `commutatorLength (commutatorElementSubgroup x y) = 1`. -/
 theorem commutatorLength_commutatorElementSubgroup_of_mul_ne {x y : G} (hxy : x * y ≠ y * x) :
     commutatorLength (commutatorElementSubgroup x y) = 1 :=
   commutatorLength_commutatorElementSubgroup_of_not_commute hxy
+
 /-- Functorial monotonicity of commutator length under `α : G →* H`. -/
 theorem commutatorLength_mapCommutator_le (α : G →* H) (g : commutator G) :
     commutatorLength (mapCommutator α g) ≤ commutatorLength g := by
@@ -132,6 +136,7 @@ theorem commutatorLength_mapCommutator_le (α : G →* H) (g : commutator G) :
   have hprod' : (L'.map fun p ↦ ⁅p.1, p.2⁆).prod = (mapCommutator α g : H) := by
     rw [coe_mapCommutator, ← hprod, map_list_prod]; simp [L', Function.comp_def]
   exact (commutatorLength_le_of_list L' hprod').trans_eq (by simp [L', hlen])
+
 /-- Commutator length is preserved when `α : G →* H` admits a left inverse `β : H →* G`. -/
 theorem commutatorLength_mapCommutator_of_leftInverse {α : G →* H} {β : H →* G}
     (hβα : β.comp α = MonoidHom.id G) (g : commutator G) :
@@ -140,6 +145,7 @@ theorem commutatorLength_mapCommutator_of_leftInverse {α : G →* H} {β : H �
     rw [← mapCommutator_comp, hβα, mapCommutator_id]
   exact le_antisymm (commutatorLength_mapCommutator_le α g)
     (by simpa [hcomp] using commutatorLength_mapCommutator_le β (mapCommutator α g))
+
 /-- Isomorphism invariance of commutator length. -/
 @[simp] theorem commutatorLength_mapCommutator_mulEquiv (e : G ≃* H) (g : commutator G) :
     commutatorLength (mapCommutator (e : G →* H) g) = commutatorLength g :=
@@ -154,12 +160,14 @@ variable {G H : Type*} [Group G] [Group H]
 theorem subadditive_commutatorLength_pow (g : commutator G) :
     Subadditive (fun n : ℕ ↦ (commutatorLength (g ^ n) : ℝ)) := fun m n ↦ by
   dsimp only; rw [pow_add]; exact_mod_cast commutatorLength_mul_le (g ^ m) (g ^ n)
+
 /-- By Fekete's lemma, `commutatorLength (g ^ n) / n → stableCommutatorLength g` as
 `n → ∞`. -/
 theorem tendsto_stableCommutatorLength (g : commutator G) :
     Tendsto (fun n : ℕ ↦ (commutatorLength (g ^ n) : ℝ) / (n : ℝ)) atTop
       (𝓝 (stableCommutatorLength g)) :=
   tendsto_commutatorLength_div_atTop g
+
 /-- Subadditivity of stable commutator length on commuting elements of `commutator G`. -/
 theorem stableCommutatorLength_mul_le_of_commute {g h : commutator G} (hgh : Commute g h) :
     stableCommutatorLength (g * h) ≤ stableCommutatorLength g + stableCommutatorLength h := by
@@ -168,11 +176,13 @@ theorem stableCommutatorLength_mul_le_of_commute {g h : commutator G} (hgh : Com
     ((eventually_ge_atTop 1).mono fun n hn ↦ ?_)
   dsimp only; rw [← add_div, div_le_div_iff_of_pos_right (by positivity), hgh.mul_pow]
   exact_mod_cast commutatorLength_mul_le (g ^ n) (h ^ n)
+
 /-- Subadditivity of stable commutator length when `(g : G) * (h : G) = (h : G) * (g : G)`. -/
 theorem stableCommutatorLength_mul_le_of_coe_mul_comm {g h : commutator G}
     (hgh : (g : G) * (h : G) = (h : G) * (g : G)) :
     stableCommutatorLength (g * h) ≤ stableCommutatorLength g + stableCommutatorLength h :=
   stableCommutatorLength_mul_le_of_commute (Subtype.ext hgh)
+
 /-- Functorial monotonicity of stable commutator length under `α : G →* H`. -/
 theorem stableCommutatorLength_mapCommutator_le (α : G →* H) (g : commutator G) :
     stableCommutatorLength (mapCommutator α g) ≤ stableCommutatorLength g := by
@@ -180,6 +190,7 @@ theorem stableCommutatorLength_mapCommutator_le (α : G →* H) (g : commutator 
     (tendsto_stableCommutatorLength g) ((eventually_ge_atTop 1).mono fun n hn ↦ ?_)
   dsimp only; rw [← mapCommutator_pow, div_le_div_iff_of_pos_right (by positivity)]
   exact_mod_cast commutatorLength_mapCommutator_le α (g ^ n)
+
 /-- Stable commutator length is preserved when `α : G →* H` admits a left inverse
 `β : H →* G`. -/
 theorem stableCommutatorLength_mapCommutator_of_leftInverse {α : G →* H} {β : H →* G}
@@ -189,6 +200,7 @@ theorem stableCommutatorLength_mapCommutator_of_leftInverse {α : G →* H} {β 
     rw [← mapCommutator_comp, hβα, mapCommutator_id]
   exact le_antisymm (stableCommutatorLength_mapCommutator_le α g)
     (by simpa [hcomp] using stableCommutatorLength_mapCommutator_le β (mapCommutator α g))
+
 /-- Isomorphism invariance of stable commutator length. -/
 @[simp] theorem stableCommutatorLength_mapCommutator_mulEquiv (e : G ≃* H) (g : commutator G) :
     stableCommutatorLength (mapCommutator (e : G →* H) g) = stableCommutatorLength g :=
@@ -235,6 +247,7 @@ def oddPowCollect (a b : G) : ℕ → commutator G
     conjCommutator ((a * b) ^ (2 * m + 1) * (a ^ m)⁻¹)
       (commutatorElementSubgroup (a ^ (m + 1) * b ^ (2 * m + 2))
         ((b ^ (2 * m + 1))⁻¹ * a * b * (a ^ (m + 1))⁻¹)) * oddPowCollect a b m
+
 /-- Definitional equations characterizing `oddPowCollect` at `0` and `m + 1`. -/
 theorem oddPowCollect_def (a b : G) : oddPowCollect a b 0 = 1 ∧ ∀ m : ℕ,
     oddPowCollect a b (m + 1) = conjCommutator ((a * b) ^ (2 * m + 1) * (a ^ m)⁻¹)
@@ -272,13 +285,16 @@ theorem oddPowCollect_spec (a b : G) (m : ℕ) :
   obtain ⟨hlen, hcoe⟩ := hQ m; refine ⟨hlen, ?_⟩
   rw [hcoe, zpow_neg, zpow_natCast, show a ^ (2 * m + 1) = a ^ (m + 1) * a ^ m by
     rw [← pow_add]; congr 1; omega]; group
+
 /-- `commutatorLength (oddPowCollect a b m) ≤ m` for all `a, b : G` and `m : ℕ`. -/
 theorem commutatorLength_oddPowCollect_le (a b : G) (m : ℕ) :
     commutatorLength (oddPowCollect a b m) ≤ m := (oddPowCollect_spec a b m).1
+
 /-- Odd-power product decomposition via `oddPowCollect`. -/
 theorem mul_odd_pow_eq_oddPowCollect (a b : G) (m : ℕ) :
     (a * b) ^ (2 * m + 1) = (oddPowCollect a b m : G) * a ^ (2 * m + 1) *
       (a ^ (-(m : ℤ)) * b ^ (2 * m + 1) * a ^ m) := (oddPowCollect_spec a b m).2
+
 /-- Odd powers `[x, y] ^ (2 * m + 1)` of a single commutator have commutator length `≤ m + 1`. -/
 theorem commutatorLength_commutatorElementSubgroup_odd_pow_le (x y : G) (m : ℕ) :
     commutatorLength (commutatorElementSubgroup x y ^ (2 * m + 1)) ≤ m + 1 := by
@@ -293,11 +309,13 @@ theorem commutatorLength_commutatorElementSubgroup_odd_pow_le (x y : G) (m : ℕ
   rw [hfac]
   exact (commutatorLength_mul_le _ _).trans (Nat.add_le_add
     (commutatorLength_oddPowCollect_le _ _ m) (commutatorLength_commutatorElementSubgroup_le _ _))
+
 /-- Every single commutator has stable commutator length at most `1 / 2`. -/
 theorem stableCommutatorLength_commutatorElementSubgroup_le (x y : G) :
     stableCommutatorLength (commutatorElementSubgroup x y) ≤ 1 / 2 := by
   simpa using stableCommutatorLength_le_of_odd_pow_bound (N := 1) (A := 1) (B := 1) one_pos
     (fun m ↦ by simpa using commutatorLength_commutatorElementSubgroup_odd_pow_le x y m)
+
 /-- For `φ ∈ HQM(G)` and `g : commutator G` with `g ≠ 1`,
 `|φ g| ≤ (2 * commutatorLength g - 1) * quasimorphismDefect φ`. -/
 theorem IsHomogeneousQuasimorphism.abs_map_le_two_mul_commutatorLength_sub_one {φ : G → ℝ}
@@ -324,6 +342,7 @@ theorem IsHomogeneousQuasimorphism.abs_map_le_two_mul_commutatorLength_sub_one {
   exact (show |φ cs.prod| ≤ |φ cs.prod - (cs.map φ).sum| + |(cs.map φ).sum| by
     simpa using abs_add_le (φ cs.prod - (cs.map φ).sum) (cs.map φ).sum).trans
       ((add_le_add h1 (hsum L)).trans_eq (by ring))
+
 private lemma abs_map_le_two_mul_commutatorLength {φ : G → ℝ}
     (hφ : IsHomogeneousQuasimorphism φ) (g : commutator G) :
     |φ g| ≤ 2 * quasimorphismDefect φ * commutatorLength g := by
@@ -332,6 +351,7 @@ private lemma abs_map_le_two_mul_commutatorLength {φ : G → ℝ}
   · exact (hφ.abs_map_le_two_mul_commutatorLength_sub_one hg).trans
       ((mul_le_mul_of_nonneg_right (sub_le_self _ zero_le_one)
         (quasimorphismDefect_nonneg φ)).trans_eq (by ring))
+
 /-- Bavard bound: `|φ g| ≤ 2 * quasimorphismDefect φ * stableCommutatorLength g`. -/
 theorem IsHomogeneousQuasimorphism.abs_map_le_two_mul_stableCommutatorLength {φ : G → ℝ}
     (hφ : IsHomogeneousQuasimorphism φ) (g : commutator G) :

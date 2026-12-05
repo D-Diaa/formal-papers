@@ -44,6 +44,7 @@ open Set
 open scoped InnerProductSpace
 
 private abbrev Vec2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev mkV2 (a b : ℝ) : Vec2 := WithLp.toLp 2 ![a, b]
 
 section UnitSquareCrossWitnesses

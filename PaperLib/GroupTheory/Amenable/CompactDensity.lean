@@ -62,11 +62,13 @@ variable {G : Type*} [AddGroup G] [TopologicalSpace G] [DiscreteTopology G]
 def ofAddUnit (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) : UCB (Multiplicative G) :=
   ofBounded (f ∘ Multiplicative.toAdd) 1 fun x ↦ by
     rw [Function.comp_apply, Real.norm_eq_abs, abs_of_nonneg (hf x.toAdd).1]; exact (hf x.toAdd).2
+
 /-- Definitional expansion of `TauCeti.UCB.ofAddUnit`. -/
 theorem ofAddUnit_def (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) :
     ofAddUnit f hf = ofBounded (f ∘ Multiplicative.toAdd) 1 fun x ↦ by
       rw [Function.comp_apply, Real.norm_eq_abs, abs_of_nonneg (hf x.toAdd).1]
       exact (hf x.toAdd).2 := (rfl)
+
 @[simp, grind =] theorem ofAddUnit_apply (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1)
     (x : Multiplicative G) : (ofAddUnit f hf : Multiplicative G →ᵇ ℝ) x = f x.toAdd := by
   simp [ofAddUnit_def]
@@ -82,14 +84,18 @@ variable {G : Type*} [AddGroup G] [TopologicalSpace G] [DiscreteTopology G]
 def setIndicatorUCB (A : Set G) : UCB (Multiplicative G) :=
   UCB.ofAddUnit (A.indicator 1) fun g ↦ by
     classical by_cases hg : g ∈ A <;> simp [Set.indicator, hg]
+
 /-- Definitional expansion of `TopologicalAddGroup.setIndicatorUCB`. -/
 theorem setIndicatorUCB_def (A : Set G) :
     setIndicatorUCB A = UCB.ofAddUnit (A.indicator 1)
       fun g ↦ by classical by_cases hg : g ∈ A <;> simp [Set.indicator, hg] := (rfl)
+
 @[simp, grind =] theorem setIndicatorUCB_apply (A : Set G) (x : Multiplicative G) :
     (setIndicatorUCB A : Multiplicative G →ᵇ ℝ) x = A.indicator (1 : G → ℝ) x.toAdd := by
   simp [setIndicatorUCB_def]
+
 @[simp] theorem setIndicatorUCB_empty : setIndicatorUCB (∅ : Set G) = 0 := UCB.ext fun _ ↦ by simp
+
 @[simp] theorem setIndicatorUCB_univ : setIndicatorUCB (Set.univ : Set G) = 1 :=
   UCB.ext fun _ ↦ by simp
 end DiscreteAdditiveIndicator
@@ -105,6 +111,7 @@ def compAddDenseHom (τ : G →ₜ+ K) (h : C(K, ℂ)) : ComplexUCB (Multiplicat
   ofReal (UCB.compAddDenseHom τ ⟨fun x ↦ (h x).re, Complex.continuous_re.comp h.continuous⟩) +
     Complex.I •
       ofReal (UCB.compAddDenseHom τ ⟨fun x ↦ (h x).im, Complex.continuous_im.comp h.continuous⟩)
+
 /-- Definitional expansion of `TauCeti.ComplexUCB.compAddDenseHom`. -/
 theorem compAddDenseHom_def (τ : G →ₜ+ K) (h : C(K, ℂ)) :
     compAddDenseHom τ h =
@@ -112,6 +119,7 @@ theorem compAddDenseHom_def (τ : G →ₜ+ K) (h : C(K, ℂ)) :
         Complex.I • ofReal
           (UCB.compAddDenseHom τ ⟨fun x ↦ (h x).im, Complex.continuous_im.comp h.continuous⟩) :=
   (rfl)
+
 @[simp, grind =] theorem compAddDenseHom_apply (τ : G →ₜ+ K) (h : C(K, ℂ))
     (x : Multiplicative G) :
     (compAddDenseHom τ h : Multiplicative G →ᵇ ℂ) x = h (τ x.toAdd) := by
@@ -133,6 +141,7 @@ omit [IsTopologicalAddGroup K] [CompactSpace K] [MeasurableSpace K] [BorelSpace 
 def conjCharCMap (χ : PontryaginDual (Multiplicative K)) : C(K, ℂ) :=
   ⟨fun x ↦ star (χ (Multiplicative.ofAdd x) : ℂ),
     continuous_star.comp (continuous_subtype_val.comp (χ.continuous.comp continuous_ofAdd))⟩
+
 omit [IsTopologicalAddGroup K] [CompactSpace K] [MeasurableSpace K] [BorelSpace K] in
 @[simp, grind =] theorem conjCharCMap_apply (χ : PontryaginDual (Multiplicative K)) (x : K) :
     conjCharCMap χ x = star (χ (Multiplicative.ofAdd x) : ℂ) := (rfl)
@@ -246,15 +255,18 @@ def rnMeasure (τ : G →ₜ+ K) (ν : Mean (Multiplicative G))
     (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) : Measure K :=
   (LinearMap.exists_regular_integral_eq (rnFunctional τ ν f hf)
     (rnFunctional_nonneg τ ν f hf)).choose
+
 /-- `rnMeasure τ ν f hf` is regular. -/
 instance rnMeasure_regular (τ : G →ₜ+ K) (ν : Mean (Multiplicative G))
     (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) : (rnMeasure τ ν f hf).Regular :=
   (LinearMap.exists_regular_integral_eq (rnFunctional τ ν f hf)
     (rnFunctional_nonneg τ ν f hf)).choose_spec.1
+
 /-- `rnMeasure τ ν f hf` is finite on compact `K`. -/
 instance isFiniteMeasure_rnMeasure (τ : G →ₜ+ K) (ν : Mean (Multiplicative G))
     (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) : IsFiniteMeasure (rnMeasure τ ν f hf) :=
   ⟨isCompact_univ.measure_lt_top⟩
+
 /-- Riesz–Markov–Kakutani integral identity for `TopologicalAddGroup.rnMeasure`. -/
 theorem integral_rnMeasure (τ : G →ₜ+ K) (ν : Mean (Multiplicative G))
     (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) (h : C(K, ℝ)) :
@@ -313,20 +325,24 @@ theorem rnMeasure_absolutelyContinuous {τ : G →ₜ+ K} (hτ : DenseRange τ)
 def rnDensity (τ : G →ₜ+ K) (ν : Mean (Multiplicative G))
     (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) (x : K) : ℝ :=
   min 1 (((rnMeasure τ ν f hf).rnDeriv (TopologicalAddGroup.addHaarProb K) x).toReal)
+
 /-- Definitional expansion of `TopologicalAddGroup.rnDensity`. -/
 theorem rnDensity_def (τ : G →ₜ+ K) (ν : Mean (Multiplicative G))
     (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) (x : K) :
     rnDensity τ ν f hf x =
       min 1 (((rnMeasure τ ν f hf).rnDeriv (TopologicalAddGroup.addHaarProb K) x).toReal) := (rfl)
+
 /-- `rnDensity τ ν f hf` is Borel measurable. -/
 theorem measurable_rnDensity (τ : G →ₜ+ K) (ν : Mean (Multiplicative G))
     (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) : Measurable (rnDensity τ ν f hf) :=
   measurable_const.min (Measure.measurable_rnDeriv _ _).ennreal_toReal
+
 /-- Pointwise bounds `rnDensity τ ν f hf x ∈ [0, 1]`. -/
 theorem rnDensity_mem_Icc (τ : G →ₜ+ K) (ν : Mean (Multiplicative G))
     (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) (x : K) :
     rnDensity τ ν f hf x ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨le_min zero_le_one ENNReal.toReal_nonneg, min_le_left 1 _⟩
+
 /-- `rnDensity τ ν f hf` lies in `L^p(addHaarProb K)`. -/
 theorem memLp_rnDensity (τ : G →ₜ+ K) (ν : Mean (Multiplicative G))
     (f : G → ℝ) (hf : ∀ g : G, f g ∈ Set.Icc (0 : ℝ) 1) (p : ℝ≥0∞) :
@@ -498,14 +514,18 @@ theorem rnDensity_neg_invConj_ae {τ : G →ₜ+ K} (hτ : DenseRange τ)
 def setRnDensity (τ : G →ₜ+ K) (ν : Mean (Multiplicative G)) (A : Set G) (x : K) : ℝ :=
   rnDensity τ ν (A.indicator 1)
     (fun g ↦ by classical by_cases hg : g ∈ A <;> simp [Set.indicator, hg]) x
+
 /-- Definitional expansion of `TopologicalAddGroup.setRnDensity`. -/
 theorem setRnDensity_def (τ : G →ₜ+ K) (ν : Mean (Multiplicative G)) (A : Set G) (x : K) :
     setRnDensity τ ν A x = rnDensity τ ν (A.indicator 1)
       (fun g ↦ by classical by_cases hg : g ∈ A <;> simp [Set.indicator, hg]) x := (rfl)
+
 theorem measurable_setRnDensity (τ : G →ₜ+ K) (ν : Mean (Multiplicative G)) (A : Set G) :
     Measurable (setRnDensity τ ν A) := measurable_rnDensity τ ν _ _
+
 theorem setRnDensity_mem_Icc (τ : G →ₜ+ K) (ν : Mean (Multiplicative G)) (A : Set G) (x : K) :
     setRnDensity τ ν A x ∈ Set.Icc (0 : ℝ) 1 := rnDensity_mem_Icc τ ν _ _ x
+
 theorem memLp_setRnDensity (τ : G →ₜ+ K) (ν : Mean (Multiplicative G)) (A : Set G) (p : ℝ≥0∞) :
     MemLp (setRnDensity τ ν A) p (TopologicalAddGroup.addHaarProb K) := memLp_rnDensity τ ν _ _ p
 
@@ -661,10 +681,12 @@ variable {G H : Type*} [AddCommGroup G] [TopologicalSpace G] [DiscreteTopology G
 /-- Pushforward of a mean `ν` on `Multiplicative G` along `φ : G →+ H`. -/
 def pushforwardAddMean (φ : G →+ H) (ν : Mean (Multiplicative G)) : Mean (Multiplicative H) :=
   ν.mapOfDiscrete fun x : Multiplicative G ↦ Multiplicative.ofAdd (φ x.toAdd)
+
 /-- Definitional expansion of `TopologicalAddGroup.pushforwardAddMean`. -/
 theorem pushforwardAddMean_def (φ : G →+ H) (ν : Mean (Multiplicative G)) :
     pushforwardAddMean φ ν =
       ν.mapOfDiscrete fun x : Multiplicative G ↦ Multiplicative.ofAdd (φ x.toAdd) := (rfl)
+
 @[simp] theorem pushforwardAddMean_apply (φ : G →+ H) (ν : Mean (Multiplicative G))
     (f : UCB (Multiplicative H)) :
     pushforwardAddMean φ ν f = ν (UCB.compRightAlgHomOfDiscrete
@@ -939,6 +961,7 @@ def rangeClosedAddSubgroup {K K' : Type*}
     [AddCommGroup K'] [TopologicalSpace K'] [T2Space K']
     (φT : K →ₜ+ K') : ClosedAddSubgroup K' :=
   ⟨φT.toAddMonoidHom.range, (isCompact_range φT.continuous).isClosed⟩
+
 @[simp] theorem mem_rangeClosedAddSubgroup_iff {K K' : Type*}
     [AddCommGroup K] [TopologicalSpace K] [CompactSpace K]
     [AddCommGroup K'] [TopologicalSpace K'] [T2Space K']
@@ -954,6 +977,7 @@ def restrictRangeDenseHom {K : Type*}
   map_zero' := Subtype.ext (map_zero τ)
   map_add' _ _ := Subtype.ext (map_add τ _ _)
   continuous_toFun := continuous_of_discreteTopology
+
 @[simp] theorem restrictRangeDenseHom_apply {K : Type*}
     [AddCommGroup K] [TopologicalSpace K] [CompactSpace K] [T2Space K]
     (τ : G →ₜ+ K) (φ : G →+ G) (φT : K →ₜ+ K) (hcomm : ∀ g : G, φT (τ g) = τ (φ g))

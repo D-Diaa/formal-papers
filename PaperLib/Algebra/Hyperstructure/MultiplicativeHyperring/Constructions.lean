@@ -94,6 +94,7 @@ variable {R : Type*} [AddCommGroup R] [HyperMul R] {I : Hyperideal R}
   ⟨QuotHyperring.mk, QuotHyperring.toQuotient, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 lemma equivQuotient_apply (q : R ⧸ I.toAddSubgroup) : equivQuotient I q = ⟨q⟩ := rfl
+
 lemma equivQuotient_symm_apply (q : QuotHyperring I) : (equivQuotient I).symm q = q.toQuotient :=
   rfl
 
@@ -110,8 +111,11 @@ lemma induction_on {motive : QuotHyperring I → Prop} (q : QuotHyperring I)
   exact QuotientAddGroup.induction_on q h
 
 instance instZero : Zero (QuotHyperring I) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (QuotHyperring I) := ⟨fun x y ↦ ⟨x.toQuotient + y.toQuotient⟩⟩
+
 instance instNeg : Neg (QuotHyperring I) := ⟨fun x ↦ ⟨-x.toQuotient⟩⟩
+
 instance instSub : Sub (QuotHyperring I) := ⟨fun x y ↦ ⟨x.toQuotient - y.toQuotient⟩⟩
 
 instance instAddCommGroup : AddCommGroup (QuotHyperring I) where
@@ -130,8 +134,11 @@ instance instAddCommGroup : AddCommGroup (QuotHyperring I) where
   add_comm a b := QuotHyperring.ext (add_comm a.toQuotient b.toQuotient)
 
 @[simp, grind =] lemma of_zero : of I 0 = (0 : QuotHyperring I) := rfl
+
 @[simp, grind =] lemma of_add (x y : R) : of I (x + y) = of I x + of I y := rfl
+
 @[simp, grind =] lemma of_neg (x : R) : of I (-x) = -of I x := rfl
+
 @[simp, grind =] lemma of_sub (x y : R) : of I (x - y) = of I x - of I y := rfl
 
 /-- Equality of cosets `of I x = of I y` iff `x - y ∈ I`. -/
@@ -551,13 +558,19 @@ section AddGroup
 variable {n R : Type*} [AddCommGroup R]
 
 instance instZero : Zero (HyperringMatrix n R) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (HyperringMatrix n R) := ⟨fun A B ↦ ⟨A.val + B.val⟩⟩
+
 instance instNeg : Neg (HyperringMatrix n R) := ⟨fun A ↦ ⟨-A.val⟩⟩
+
 instance instSub : Sub (HyperringMatrix n R) := ⟨fun A B ↦ ⟨A.val - B.val⟩⟩
 
 @[simp, grind =] lemma val_zero : (0 : HyperringMatrix n R).val = 0 := rfl
+
 @[simp, grind =] lemma val_add (A B : HyperringMatrix n R) : (A + B).val = A.val + B.val := rfl
+
 @[simp, grind =] lemma val_neg (A : HyperringMatrix n R) : (-A).val = -A.val := rfl
+
 @[simp, grind =] lemma val_sub (A B : HyperringMatrix n R) : (A - B).val = A.val - B.val := rfl
 
 /-- Additive abelian group structure on `HyperringMatrix n R`. -/

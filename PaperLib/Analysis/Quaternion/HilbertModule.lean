@@ -574,23 +574,35 @@ instance : SMul ℤ (Extension X) :=
   ⟨fun n u ↦ ⟨n • u.re, n • u.imI, n • u.imJ, n • u.imK⟩⟩
 
 @[simp] theorem zero_re : (0 : Extension X).re = 0 := rfl
+
 @[simp] theorem zero_imI : (0 : Extension X).imI = 0 := rfl
+
 @[simp] theorem zero_imJ : (0 : Extension X).imJ = 0 := rfl
+
 @[simp] theorem zero_imK : (0 : Extension X).imK = 0 := rfl
 
 @[simp] theorem add_re (u v : Extension X) : (u + v).re = u.re + v.re := rfl
+
 @[simp] theorem add_imI (u v : Extension X) : (u + v).imI = u.imI + v.imI := rfl
+
 @[simp] theorem add_imJ (u v : Extension X) : (u + v).imJ = u.imJ + v.imJ := rfl
+
 @[simp] theorem add_imK (u v : Extension X) : (u + v).imK = u.imK + v.imK := rfl
 
 @[simp] theorem neg_re (u : Extension X) : (-u).re = -u.re := rfl
+
 @[simp] theorem neg_imI (u : Extension X) : (-u).imI = -u.imI := rfl
+
 @[simp] theorem neg_imJ (u : Extension X) : (-u).imJ = -u.imJ := rfl
+
 @[simp] theorem neg_imK (u : Extension X) : (-u).imK = -u.imK := rfl
 
 @[simp] theorem sub_re (u v : Extension X) : (u - v).re = u.re - v.re := rfl
+
 @[simp] theorem sub_imI (u v : Extension X) : (u - v).imI = u.imI - v.imI := rfl
+
 @[simp] theorem sub_imJ (u v : Extension X) : (u - v).imJ = u.imJ - v.imJ := rfl
+
 @[simp] theorem sub_imK (u v : Extension X) : (u - v).imK = u.imK - v.imK := rfl
 
 /-- Componentwise additive commutative group structure on `Quaternion.Extension X`. -/
@@ -620,8 +632,11 @@ instance : SMul ℝ (Extension X) :=
   ⟨fun r u ↦ ⟨r • u.re, r • u.imI, r • u.imJ, r • u.imK⟩⟩
 
 @[simp] theorem real_smul_re (r : ℝ) (u : Extension X) : (r • u).re = r • u.re := rfl
+
 @[simp] theorem real_smul_imI (r : ℝ) (u : Extension X) : (r • u).imI = r • u.imI := rfl
+
 @[simp] theorem real_smul_imJ (r : ℝ) (u : Extension X) : (r • u).imJ = r • u.imJ := rfl
+
 @[simp] theorem real_smul_imK (r : ℝ) (u : Extension X) : (r • u).imK = r • u.imK := rfl
 
 /-- Real vector space structure on `Quaternion.Extension X`. -/

@@ -674,12 +674,18 @@ theorem card_eq : Fintype.card QuadFieldF4 = 4 := by
   decide
 
 instance instZero : Zero QuadFieldF4 := ⟨⟨0, 0⟩⟩
+
 instance instOne : One QuadFieldF4 := ⟨⟨1, 0⟩⟩
+
 instance instAdd : Add QuadFieldF4 := ⟨fun x y => ⟨x.re + y.re, x.im + y.im⟩⟩
+
 instance instNeg : Neg QuadFieldF4 := ⟨fun x => ⟨-x.re, -x.im⟩⟩
+
 instance instSub : Sub QuadFieldF4 := ⟨fun x y => ⟨x.re - y.re, x.im - y.im⟩⟩
+
 instance instMul : Mul QuadFieldF4 :=
   ⟨fun x y => ⟨x.re * y.re + x.im * y.im, x.re * y.im + x.im * y.re + x.im * y.im⟩⟩
+
 instance instInv : Inv QuadFieldF4 := ⟨fun x => ⟨x.re + x.im, x.im⟩⟩
 
 instance instCommRing : CommRing QuadFieldF4 where
@@ -755,12 +761,18 @@ theorem card_eq : Fintype.card QuadFieldF9 = 9 := by
   decide
 
 instance instZero : Zero QuadFieldF9 := ⟨⟨0, 0⟩⟩
+
 instance instOne : One QuadFieldF9 := ⟨⟨1, 0⟩⟩
+
 instance instAdd : Add QuadFieldF9 := ⟨fun x y => ⟨x.re + y.re, x.im + y.im⟩⟩
+
 instance instNeg : Neg QuadFieldF9 := ⟨fun x => ⟨-x.re, -x.im⟩⟩
+
 instance instSub : Sub QuadFieldF9 := ⟨fun x y => ⟨x.re - y.re, x.im - y.im⟩⟩
+
 instance instMul : Mul QuadFieldF9 :=
   ⟨fun x y => ⟨x.re * y.re - x.im * y.im, x.re * y.im + x.im * y.re⟩⟩
+
 instance instInv : Inv QuadFieldF9 :=
   ⟨fun x => ⟨(x.re ^ 2 + x.im ^ 2) * x.re, -(x.re ^ 2 + x.im ^ 2) * x.im⟩⟩
 

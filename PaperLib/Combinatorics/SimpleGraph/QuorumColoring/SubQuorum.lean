@@ -815,10 +815,13 @@ section InduceSumIsoLemmas
 variable (G : SimpleGraph V) (H : SimpleGraph W) (S : Set (V ⊕ W))
 @[simp] lemma induceSumIso_inl {v : V} (hv : .inl v ∈ S) :
     induceSumIso G H S ⟨.inl v, hv⟩ = .inl ⟨v, hv⟩ := by rfl
+
 @[simp] lemma induceSumIso_inr {w : W} (hw : .inr w ∈ S) :
     induceSumIso G H S ⟨.inr w, hw⟩ = .inr ⟨w, hw⟩ := by rfl
+
 @[simp] lemma induceSumIso_symm_inl (u : (Sum.inl ⁻¹' S : Set V)) :
     (induceSumIso G H S).symm (.inl u) = ⟨.inl u.1, u.2⟩ := by rfl
+
 @[simp] lemma induceSumIso_symm_inr (w : (Sum.inr ⁻¹' S : Set W)) :
     (induceSumIso G H S).symm (.inr w) = ⟨.inr w.1, w.2⟩ := by rfl
 end InduceSumIsoLemmas
@@ -1137,11 +1140,14 @@ variable (G : SimpleGraph V) {U : Set V} {v : V} (hv : v ∈ U)
 @[simp] lemma isoSumInduceComplSingleton_apply_of_notMem {x : ({v}ᶜ : Set V)} (hx : x.1 ∉ U) :
     isoSumInduceComplSingleton G hv hsep x = .inl ⟨x.1, hx⟩ := by
   classical simp [isoSumInduceComplSingleton, hx]
+
 @[simp] lemma isoSumInduceComplSingleton_apply_of_mem {x : ({v}ᶜ : Set V)} (hx : x.1 ∈ U) :
     isoSumInduceComplSingleton G hv hsep x = .inr ⟨x.1, hx, x.2⟩ := by
   classical simp [isoSumInduceComplSingleton, hx]
+
 @[simp] lemma isoSumInduceComplSingleton_symm_inl (x : (Uᶜ : Set V)) :
     ((isoSumInduceComplSingleton G hv hsep).symm (.inl x) : ({v}ᶜ : Set V)).1 = x.1 := by rfl
+
 @[simp] lemma isoSumInduceComplSingleton_symm_inr (y : (U \ {v} : Set V)) :
     ((isoSumInduceComplSingleton G hv hsep).symm (.inr y) : ({v}ᶜ : Set V)).1 = y.1 := by rfl
 end IsoSumInduceComplSingletonLemmas

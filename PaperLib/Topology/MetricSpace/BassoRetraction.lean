@@ -89,32 +89,42 @@ variable {X Y : Type*}
 /-- A mapping `r : X → X` is a *retraction onto `S : Set X`* if `r` maps every point of `X` into
 `S` and fixes `S` pointwise. -/
 def IsSetRetraction (S : Set X) (r : X → X) : Prop := (∀ x, r x ∈ S) ∧ ∀ x ∈ S, r x = x
+
 /-- Definitional equality for `Metric.IsSetRetraction`. -/
 theorem isSetRetraction_def (S : Set X) (r : X → X) :
     IsSetRetraction S r = ((∀ x, r x ∈ S) ∧ ∀ x ∈ S, r x = x) := by rfl
+
 @[grind =] theorem isSetRetraction_iff {S : Set X} {r : X → X} :
     IsSetRetraction S r ↔ (∀ x, r x ∈ S) ∧ ∀ x ∈ S, r x = x := by rfl
+
 /-- Every point of `X` is mapped into `S` by a retraction onto `S`. -/
 theorem IsSetRetraction.apply_mem {S : Set X} {r : X → X} (hr : IsSetRetraction S r) (x : X) :
     r x ∈ S := hr.1 x
+
 /-- Every point of `S` is fixed by a retraction onto `S`. -/
 theorem IsSetRetraction.eq_of_mem {S : Set X} {r : X → X} (hr : IsSetRetraction S r) {x : X}
     (hx : x ∈ S) : r x = x := hr.2 x hx
+
 /-- Every set retraction is idempotent (`r (r x) = r x`). -/
 theorem IsSetRetraction.idem {S : Set X} {r : X → X} (hr : IsSetRetraction S r) (x : X) :
     r (r x) = r x := hr.eq_of_mem (hr.apply_mem x)
+
 /-- The range of a retraction onto `S` equals `S`. -/
 theorem IsSetRetraction.range_eq {S : Set X} {r : X → X} (hr : IsSetRetraction S r) :
     range r = S := Subset.antisymm (range_subset_iff.2 hr.1) fun x hx ↦ ⟨x, hr.2 x hx⟩
+
 /-- The identity map on `X` is a retraction onto `univ`. -/
 @[simp] theorem isSetRetraction_id : IsSetRetraction (univ : Set X) id :=
   ⟨fun _ ↦ mem_univ _, fun _ _ ↦ rfl⟩
+
 /-- A nonempty type admits no retraction onto the empty set. -/
 theorem not_exists_isSetRetraction_empty [Nonempty X] :
     ¬ ∃ r : X → X, IsSetRetraction (∅ : Set X) r := fun ⟨_, hr, _⟩ ↦ hr (Classical.arbitrary X)
+
 /-- A constant map `fun _ ↦ x₀` with `x₀ ∉ S` is not a retraction onto `S`. -/
 theorem not_isSetRetraction_const_of_notMem {S : Set X} {x₀ : X} (hx₀ : x₀ ∉ S) :
     ¬ IsSetRetraction S (fun _ : X ↦ x₀) := fun hr ↦ hx₀ (hr.1 x₀)
+
 /-- When `S` contains two distinct points, no constant map on `X` is a retraction onto `S`. -/
 theorem not_isSetRetraction_const_of_nontrivial {S : Set X} (hS : S.Nontrivial) (c : X) :
     ¬ IsSetRetraction S (fun _ : X ↦ c) := fun hr ↦
@@ -420,28 +430,35 @@ theorem exists_lipschitz_retraction (hS : S.Nonempty) :
 mapping `M` into `S`, fixing `S` pointwise, and satisfying the `(|Sᶜ| + 1)`-Lipschitz bound. -/
 noncomputable def bassoRetraction (hS : S.Nonempty) : M → M :=
   (exists_lipschitz_retraction hS).choose
+
 /-- `Metric.bassoRetraction` is a set retraction onto `S`. -/
 theorem isSetRetraction_bassoRetraction (hS : S.Nonempty) :
     IsSetRetraction S (bassoRetraction hS) :=
   ⟨(exists_lipschitz_retraction hS).choose_spec.1,
     (exists_lipschitz_retraction hS).choose_spec.2.1⟩
+
 @[simp] theorem bassoRetraction_mem (hS : S.Nonempty) (x : M) : bassoRetraction hS x ∈ S :=
   (isSetRetraction_bassoRetraction hS).apply_mem x
+
 @[simp] theorem bassoRetraction_of_mem (hS : S.Nonempty) {x : M} (hx : x ∈ S) :
     bassoRetraction hS x = x := (isSetRetraction_bassoRetraction hS).eq_of_mem hx
+
 theorem bassoRetraction_idem (hS : S.Nonempty) (x : M) :
     bassoRetraction hS (bassoRetraction hS x) = bassoRetraction hS x :=
   (isSetRetraction_bassoRetraction hS).idem x
+
 /-- Distance bound for `Metric.bassoRetraction` in terms of `Nat.card ↥Sᶜ`. -/
 theorem dist_bassoRetraction_le (hS : S.Nonempty) (x y : M) :
     dist (bassoRetraction hS x) (bassoRetraction hS y) ≤ ((Nat.card ↥Sᶜ : ℝ) + 1) * dist x y :=
   (exists_lipschitz_retraction hS).choose_spec.2.2 x y
+
 /-- `Metric.bassoRetraction` is `(Nat.card ↥Sᶜ + 1)`-Lipschitz. -/
 theorem lipschitzWith_bassoRetraction (hS : S.Nonempty) :
     LipschitzWith ((Nat.card ↥Sᶜ : ℝ≥0) + 1) (bassoRetraction hS) :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     simpa only [NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one] using
       dist_bassoRetraction_le hS x y
+
 /-- `Metric.bassoRetraction` is `(Sᶜ.ncard + 1)`-Lipschitz. -/
 theorem lipschitzWith_bassoRetraction_ncard (hS : S.Nonempty) :
     LipschitzWith ((Sᶜ.ncard : ℝ≥0) + 1) (bassoRetraction hS) := lipschitzWith_bassoRetraction hS
@@ -454,6 +471,7 @@ theorem exists_lipschitzWith_retraction (hS : S.Nonempty) :
       LipschitzWith ((Nat.card ↥Sᶜ : ℝ≥0) + 1) r :=
   ⟨bassoRetraction hS, bassoRetraction_mem hS, fun _ hx ↦ bassoRetraction_of_mem hS hx,
     lipschitzWith_bassoRetraction hS⟩
+
 /-- **Basso's Finite Metric Retraction Theorem** (`Sᶜ.ncard` form on `[Finite M]`). -/
 theorem exists_lipschitzWith_retraction_ncard (hS : S.Nonempty) :
     ∃ r : M → M, (∀ x, r x ∈ S) ∧ (∀ x ∈ S, r x = x) ∧ LipschitzWith ((Sᶜ.ncard : ℝ≥0) + 1) r :=
@@ -468,12 +486,14 @@ theorem exists_lipschitzWith_two_retraction_of_ncard_compl_le_one (hS : S.Nonemp
   refine ⟨r, hr_mem, hr_id, hr_lip.weaken ?_⟩
   have hle : (Sᶜ.ncard : ℝ≥0) ≤ 1 := by exact_mod_cast hSc
   exact (add_le_add_left hle 1).trans_eq one_add_one_eq_two
+
 /-- Single-point complement specialization (`Sᶜ.ncard = 1`): adjoining a single point to a nonempty
 finite pseudometric space admits a `2`-Lipschitz retraction. -/
 theorem exists_lipschitzWith_two_retraction_of_ncard_compl_eq_one (hS : S.Nonempty)
     (hSc : Sᶜ.ncard = 1) :
     ∃ r : M → M, (∀ x, r x ∈ S) ∧ (∀ x ∈ S, r x = x) ∧ LipschitzWith 2 r :=
   exists_lipschitzWith_two_retraction_of_ncard_compl_le_one hS hSc.le
+
 /-- Single-point complement specialization (`Nat.card ↥Sᶜ = 1`): adjoining a single point to a
 nonempty finite pseudometric space admits a `2`-Lipschitz retraction. -/
 theorem exists_lipschitzWith_two_retraction_of_natCard_compl_eq_one (hS : S.Nonempty)
@@ -764,20 +784,25 @@ section Witnesses
 
 /-- The three-point Euclidean metric subspace `{0, 1, 2} ⊆ ℝ`. -/
 abbrev ThreePointReal : Type := ↥({0, 1, 2} : Set ℝ)
+
 /-- Nontriviality of the three-point Euclidean subspace `{0, 1, 2} ⊆ ℝ`. -/
 theorem nontrivial_threePointReal : Nontrivial ThreePointReal :=
   ⟨⟨0, by simp⟩, ⟨2, by simp⟩, fun h ↦ by norm_num [Subtype.ext_iff] at h⟩
+
 /-- Finiteness of the three-point Euclidean subspace `{0, 1, 2} ⊆ ℝ`. -/
 theorem finite_threePointReal : Finite ThreePointReal :=
   (Set.Finite.insert 0 (Set.Finite.insert 1 (Set.finite_singleton 2))).to_subtype
 
 /-- The two-endpoint subset `{(0 : ℝ), 2}` inside `ThreePointReal = {0, 1, 2}`. -/
 def threePointEndpoints : Set ThreePointReal := {x | (x : ℝ) = 0 ∨ (x : ℝ) = 2}
+
 /-- Definitional unfolding of `Metric.threePointEndpoints`. -/
 theorem threePointEndpoints_def :
     threePointEndpoints = {x : ThreePointReal | (x : ℝ) = 0 ∨ (x : ℝ) = 2} := by rfl
+
 @[simp, grind =] theorem mem_threePointEndpoints {x : ThreePointReal} :
     x ∈ threePointEndpoints ↔ (x : ℝ) = 0 ∨ (x : ℝ) = 2 := by rfl
+
 /-- `threePointEndpoints` is nonempty (it contains `0`). -/
 theorem threePointEndpoints_nonempty : threePointEndpoints.Nonempty := ⟨⟨0, by simp⟩, Or.inl rfl⟩
 
@@ -835,12 +860,15 @@ theorem not_exists_lipschitzWith_lt_two_retraction_threePointEndpoints {K : ℝ�
 interval `Fin (k + 2)`. -/
 noncomputable def finPowDist (k : ℕ) (q : ℝ) (i j : Fin (k + 2)) : ℝ :=
   |((i : ℕ) : ℝ) - ((j : ℕ) : ℝ)| ^ (1 / q)
+
 /-- Definitional unfolding of `Metric.finPowDist`. -/
 theorem finPowDist_def (k : ℕ) (q : ℝ) (i j : Fin (k + 2)) :
     finPowDist k q i j = |((i : ℕ) : ℝ) - ((j : ℕ) : ℝ)| ^ (1 / q) := by rfl
+
 @[simp] theorem finPowDist_self (k : ℕ) {q : ℝ} (hq : q ≠ 0) (i : Fin (k + 2)) :
     finPowDist k q i i = 0 := by
   rw [finPowDist_def, sub_self, abs_zero, Real.zero_rpow (one_div_ne_zero hq)]
+
 /-- For every `k : ℕ` and `0 < q ≤ 1`, `finPowDist k q` is a `q`-metric (`Metric.IsPMetric`) on
 `Fin (k + 2)`. -/
 theorem isPMetric_finPowDist (k : ℕ) {q : ℝ} (hq₀ : 0 < q) (hq₁ : q ≤ 1) :
@@ -856,13 +884,17 @@ theorem isPMetric_finPowDist (k : ℕ) {q : ℝ} (hq₀ : 0 < q) (hq₁ : q ≤ 
 
 /-- The two-endpoint subset `{0, Fin.last (k + 1)}` of `Fin (k + 2)`. -/
 def finEndpoints (k : ℕ) : Set (Fin (k + 2)) := {0, Fin.last (k + 1)}
+
 /-- Definitional unfolding of `Metric.finEndpoints`. -/
 theorem finEndpoints_def (k : ℕ) : finEndpoints k = ({0, Fin.last (k + 1)} : Set (Fin (k + 2))) :=
   by rfl
+
 @[simp, grind =] theorem mem_finEndpoints {k : ℕ} {i : Fin (k + 2)} :
     i ∈ finEndpoints k ↔ i = 0 ∨ i = Fin.last (k + 1) := by rfl
+
 /-- `finEndpoints k` is nonempty. -/
 theorem finEndpoints_nonempty (k : ℕ) : (finEndpoints k).Nonempty := ⟨0, Or.inl rfl⟩
+
 /-- The complement of `{0, Fin.last (k + 1)}` in `Fin (k + 2)` has cardinality `k`. -/
 theorem natCard_compl_finEndpoints (k : ℕ) : Nat.card ↥(finEndpoints k)ᶜ = k := by
   rw [Nat.card_coe_set_eq, Set.ncard_compl, Nat.card_eq_fintype_card, Fintype.card_fin,

@@ -64,29 +64,48 @@ def signMatrixReal : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1, 0], ![0, -1]
 def signMatrix : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![1, 0], ![0, -1]]
 
 theorem symplecticJReal_def : symplecticJReal = Matrix.of ![![0, -1], ![1, 0]] := by rfl
+
 theorem symplecticJ_def : symplecticJ = Matrix.of ![![0, -1], ![1, 0]] := by rfl
+
 theorem signMatrixReal_def : signMatrixReal = Matrix.of ![![1, 0], ![0, -1]] := by rfl
+
 theorem signMatrix_def : signMatrix = Matrix.of ![![1, 0], ![0, -1]] := by rfl
 
 @[simp, grind =] theorem symplecticJReal_zero_zero : symplecticJReal 0 0 = 0 := by rfl
+
 @[simp, grind =] theorem symplecticJReal_zero_one : symplecticJReal 0 1 = -1 := by rfl
+
 @[simp, grind =] theorem symplecticJReal_one_zero : symplecticJReal 1 0 = 1 := by rfl
+
 @[simp, grind =] theorem symplecticJReal_one_one : symplecticJReal 1 1 = 0 := by rfl
+
 @[simp, grind =] theorem symplecticJ_zero_zero : symplecticJ 0 0 = 0 := by rfl
+
 @[simp, grind =] theorem symplecticJ_zero_one : symplecticJ 0 1 = -1 := by rfl
+
 @[simp, grind =] theorem symplecticJ_one_zero : symplecticJ 1 0 = 1 := by rfl
+
 @[simp, grind =] theorem symplecticJ_one_one : symplecticJ 1 1 = 0 := by rfl
+
 @[simp, grind =] theorem signMatrixReal_zero_zero : signMatrixReal 0 0 = 1 := by rfl
+
 @[simp, grind =] theorem signMatrixReal_zero_one : signMatrixReal 0 1 = 0 := by rfl
+
 @[simp, grind =] theorem signMatrixReal_one_zero : signMatrixReal 1 0 = 0 := by rfl
+
 @[simp, grind =] theorem signMatrixReal_one_one : signMatrixReal 1 1 = -1 := by rfl
+
 @[simp, grind =] theorem signMatrix_zero_zero : signMatrix 0 0 = 1 := by rfl
+
 @[simp, grind =] theorem signMatrix_zero_one : signMatrix 0 1 = 0 := by rfl
+
 @[simp, grind =] theorem signMatrix_one_zero : signMatrix 1 0 = 0 := by rfl
+
 @[simp, grind =] theorem signMatrix_one_one : signMatrix 1 1 = -1 := by rfl
 
 @[simp, grind =] theorem coe_symplecticJReal_apply (i j : Fin 2) :
     (symplecticJReal i j : ℂ) = symplecticJ i j := by fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] theorem coe_signMatrixReal_apply (i j : Fin 2) :
     (signMatrixReal i j : ℂ) = signMatrix i j := by fin_cases i <;> fin_cases j <;> simp
 
@@ -96,35 +115,50 @@ def liftRealMatrix (M : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℂ
 
 theorem liftRealMatrix_def (M : Matrix (Fin 2) (Fin 2) ℝ) :
     liftRealMatrix M = M.map Complex.ofReal := by rfl
+
 @[simp, grind =] theorem liftRealMatrix_apply (M : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2) :
     liftRealMatrix M i j = (M i j : ℂ) := by rfl
+
 /-- Real-to-complex matrix lifting is injective. -/
 theorem liftRealMatrix_injective : Function.Injective liftRealMatrix := fun _ _ h ↦
   Matrix.ext fun i j ↦ Complex.ofReal_injective (congrFun₂ h i j)
+
 @[simp, grind =] theorem liftRealMatrix_inj {A B : Matrix (Fin 2) (Fin 2) ℝ} :
     liftRealMatrix A = liftRealMatrix B ↔ A = B := liftRealMatrix_injective.eq_iff
+
 @[simp, grind =] theorem liftRealMatrix_zero : liftRealMatrix 0 = 0 := by ext i j; simp
+
 @[simp, grind =] theorem liftRealMatrix_one : liftRealMatrix 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] theorem liftRealMatrix_add (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     liftRealMatrix (A + B) = liftRealMatrix A + liftRealMatrix B := by ext i j; simp
+
 @[simp, grind =] theorem liftRealMatrix_neg (A : Matrix (Fin 2) (Fin 2) ℝ) :
     liftRealMatrix (-A) = -liftRealMatrix A := by ext i j; simp
+
 @[simp, grind =] theorem liftRealMatrix_sub (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     liftRealMatrix (A - B) = liftRealMatrix A - liftRealMatrix B := by ext i j; simp
+
 @[simp, grind =] theorem liftRealMatrix_smul (r : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
     liftRealMatrix (r • A) = (r : ℂ) • liftRealMatrix A := by ext i j; simp
+
 @[simp, grind =] theorem liftRealMatrix_mul (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     liftRealMatrix (A * B) = liftRealMatrix A * liftRealMatrix B := by
   ext i j; simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 @[simp, grind =] theorem liftRealMatrix_transpose (A : Matrix (Fin 2) (Fin 2) ℝ) :
     (liftRealMatrix A)ᵀ = liftRealMatrix Aᵀ := by ext i j; simp
+
 @[simp, grind =] theorem liftRealMatrix_conjTranspose (A : Matrix (Fin 2) (Fin 2) ℝ) :
     (liftRealMatrix A)ᴴ = liftRealMatrix Aᵀ := by ext i j; simp
+
 @[simp, grind =] theorem liftRealMatrix_det (A : Matrix (Fin 2) (Fin 2) ℝ) :
     (liftRealMatrix A).det = (A.det : ℂ) := by simp [Matrix.det_fin_two]
+
 @[simp, grind =] theorem liftRealMatrix_trace (A : Matrix (Fin 2) (Fin 2) ℝ) :
     (liftRealMatrix A).trace = (A.trace : ℂ) := by simp [Matrix.trace_fin_two]
+
 @[simp, grind =] theorem liftRealMatrix_map_conj (A : Matrix (Fin 2) (Fin 2) ℝ) :
     (liftRealMatrix A).map (starRingEnd ℂ) = liftRealMatrix A := by ext i j; simp
 
@@ -141,53 +175,76 @@ theorem liftRealMatrix_inv (A : Matrix (Fin 2) (Fin 2) ℝ) :
 
 @[simp, grind =] theorem liftRealMatrix_symplecticJReal :
     liftRealMatrix symplecticJReal = symplecticJ := by ext i j; simp
+
 @[simp, grind =] theorem liftRealMatrix_signMatrixReal :
     liftRealMatrix signMatrixReal = signMatrix := by ext i j; simp
+
 @[simp, grind =] theorem symplecticJReal_sq : symplecticJReal * symplecticJReal = -1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 @[simp, grind =] theorem symplecticJ_sq : symplecticJ * symplecticJ = -1 := by
   rw [← liftRealMatrix_symplecticJReal, ← liftRealMatrix_mul, symplecticJReal_sq,
     liftRealMatrix_neg, liftRealMatrix_one]
+
 @[simp, grind =] theorem symplecticJReal_transpose : symplecticJRealᵀ = -symplecticJReal := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] theorem symplecticJ_transpose : symplecticJᵀ = -symplecticJ := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] theorem symplecticJ_conjTranspose : symplecticJᴴ = -symplecticJ := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] theorem symplecticJReal_det : symplecticJReal.det = 1 := by
   simp [Matrix.det_fin_two]
+
 @[simp, grind =] theorem symplecticJ_det : symplecticJ.det = 1 := by simp [Matrix.det_fin_two]
+
 @[simp, grind =] theorem symplecticJReal_inv : symplecticJReal⁻¹ = -symplecticJReal :=
   Matrix.inv_eq_right_inv (by simp)
+
 @[simp, grind =] theorem symplecticJ_inv : symplecticJ⁻¹ = -symplecticJ :=
   Matrix.inv_eq_right_inv (by simp)
+
 @[simp, grind =] theorem signMatrixReal_sq : signMatrixReal * signMatrixReal = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 @[simp, grind =] theorem signMatrix_sq : signMatrix * signMatrix = 1 := by
   rw [← liftRealMatrix_signMatrixReal, ← liftRealMatrix_mul, signMatrixReal_sq,
     liftRealMatrix_one]
+
 @[simp, grind =] theorem signMatrixReal_transpose : signMatrixRealᵀ = signMatrixReal := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] theorem signMatrix_transpose : signMatrixᵀ = signMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] theorem signMatrix_conjTranspose : signMatrixᴴ = signMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] theorem signMatrixReal_det : signMatrixReal.det = -1 := by
   simp [Matrix.det_fin_two]
+
 @[simp, grind =] theorem signMatrix_det : signMatrix.det = -1 := by simp [Matrix.det_fin_two]
+
 @[simp, grind =] theorem signMatrixReal_inv : signMatrixReal⁻¹ = signMatrixReal :=
   Matrix.inv_eq_right_inv (by simp)
+
 @[simp, grind =] theorem signMatrix_inv : signMatrix⁻¹ = signMatrix :=
   Matrix.inv_eq_right_inv (by simp)
+
 @[simp, grind =] theorem signMatrixReal_mul_symplecticJReal_mul_signMatrixReal :
     signMatrixReal * symplecticJReal * signMatrixReal = -symplecticJReal := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 @[simp, grind =] theorem signMatrix_mul_symplecticJ_mul_signMatrix :
     signMatrix * symplecticJ * signMatrix = -symplecticJ := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 @[simp, grind =] theorem symplecticJReal_mulVec_zero (v : Fin 2 → ℝ) :
     (symplecticJReal *ᵥ v) 0 = -v 1 := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 @[simp, grind =] theorem symplecticJReal_mulVec_one (v : Fin 2 → ℝ) :
     (symplecticJReal *ᵥ v) 1 = v 0 := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
@@ -269,10 +326,13 @@ theorem angleProj_def (α : ℝ) :
 
 @[simp, grind =] theorem angleProj_zero_zero (α : ℝ) :
     angleProj α 0 0 = Real.cos α ^ 2 := by rfl
+
 @[simp, grind =] theorem angleProj_zero_one (α : ℝ) :
     angleProj α 0 1 = Real.sin α * Real.cos α := by rfl
+
 @[simp, grind =] theorem angleProj_one_zero (α : ℝ) :
     angleProj α 1 0 = Real.sin α * Real.cos α := by rfl
+
 @[simp, grind =] theorem angleProj_one_one (α : ℝ) :
     angleProj α 1 1 = Real.sin α ^ 2 := by rfl
 

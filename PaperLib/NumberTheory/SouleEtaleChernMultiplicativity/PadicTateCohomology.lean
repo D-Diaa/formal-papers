@@ -304,20 +304,25 @@ variable {F}
 noncomputable instance instZero (p : ℕ) [NeZero p] (n k : ℕ) :
     Zero (PadicTateCohomologyClass F p n k) :=
   ⟨⟨fun _ ↦ 0, fun _ _ _ ↦ map_zero _⟩⟩
+
 noncomputable instance instAdd (p : ℕ) [NeZero p] (n k : ℕ) :
     Add (PadicTateCohomologyClass F p n k) :=
   ⟨fun x y ↦ ⟨fun r ↦ x.proj r + y.proj r,
     fun _ _ hrs ↦ by rw [map_add, x.compat hrs, y.compat hrs]⟩⟩
+
 noncomputable instance instNeg (p : ℕ) [NeZero p] (n k : ℕ) :
     Neg (PadicTateCohomologyClass F p n k) :=
   ⟨fun x ↦ ⟨fun r ↦ -x.proj r, fun _ _ hrs ↦ by rw [map_neg, x.compat hrs]⟩⟩
+
 noncomputable instance instSub (p : ℕ) [NeZero p] (n k : ℕ) :
     Sub (PadicTateCohomologyClass F p n k) :=
   ⟨fun x y ↦ ⟨fun r ↦ x.proj r - y.proj r,
     fun _ _ hrs ↦ by rw [map_sub, x.compat hrs, y.compat hrs]⟩⟩
+
 noncomputable instance instSMulNat (p : ℕ) [NeZero p] (n k : ℕ) :
     SMul ℕ (PadicTateCohomologyClass F p n k) :=
   ⟨fun c x ↦ ⟨fun r ↦ c • x.proj r, fun _ _ hrs ↦ by rw [map_nsmul, x.compat hrs]⟩⟩
+
 noncomputable instance instSMulInt (p : ℕ) [NeZero p] (n k : ℕ) :
     SMul ℤ (PadicTateCohomologyClass F p n k) :=
   ⟨fun c x ↦ ⟨fun r ↦ c • x.proj r, fun _ _ hrs ↦ by rw [map_zsmul, x.compat hrs]⟩⟩
@@ -351,16 +356,22 @@ noncomputable instance instAddCommGroup (p : ℕ) [NeZero p] (n k : ℕ) :
 
 @[simp, grind =] theorem projHom_apply (p : ℕ) [NeZero p] (n k r : ℕ)
     (x : PadicTateCohomologyClass F p n k) : projHom p n k r x = x.proj r := rfl
+
 @[simp, grind =] theorem proj_zero (p : ℕ) [NeZero p] (n k r : ℕ) :
     (0 : PadicTateCohomologyClass F p n k).proj r = 0 := rfl
+
 @[simp, grind =] theorem proj_add (p : ℕ) [NeZero p] (n k r : ℕ)
     (x y : PadicTateCohomologyClass F p n k) : (x + y).proj r = x.proj r + y.proj r := rfl
+
 @[simp, grind =] theorem proj_neg (p : ℕ) [NeZero p] (n k r : ℕ)
     (x : PadicTateCohomologyClass F p n k) : (-x).proj r = -x.proj r := rfl
+
 @[simp, grind =] theorem proj_sub (p : ℕ) [NeZero p] (n k r : ℕ)
     (x y : PadicTateCohomologyClass F p n k) : (x - y).proj r = x.proj r - y.proj r := rfl
+
 @[simp, grind =] theorem proj_nsmul (p : ℕ) [NeZero p] (n k r c : ℕ)
     (x : PadicTateCohomologyClass F p n k) : (c • x).proj r = c • x.proj r := rfl
+
 @[simp, grind =] theorem proj_zsmul (p : ℕ) [NeZero p] (n k r : ℕ) (c : ℤ)
     (x : PadicTateCohomologyClass F p n k) : (c • x).proj r = c • x.proj r := rfl
 

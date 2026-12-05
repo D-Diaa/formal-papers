@@ -102,21 +102,29 @@ theorem petRe_apply (Z : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) : petRe Z i j
 
 @[simp]
 theorem petIm_apply (Z : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) : petIm Z i j = (Z i j).im := rfl
+
 @[simp] theorem matRe_transpose (Z : Matrix (Fin 2) (Fin 2) ℂ) : petRe Zᵀ = (petRe Z)ᵀ := rfl
+
 @[simp] theorem matIm_transpose (Z : Matrix (Fin 2) (Fin 2) ℂ) : petIm Zᵀ = (petIm Z)ᵀ := rfl
+
 private lemma map_ofReal_mul {l m n : Type*} [Fintype m]
     (A : Matrix l m ℝ) (B : Matrix m n ℝ) :
     (A * B).map Complex.ofReal = A.map Complex.ofReal * B.map Complex.ofReal := by
   ext i j; simp [Matrix.mul_apply]
+
 private lemma map_ofReal_add {m n : Type*} (A B : Matrix m n ℝ) :
     (A + B).map Complex.ofReal = A.map Complex.ofReal + B.map Complex.ofReal := by ext i j; simp
+
 private lemma map_ofReal_sub {m n : Type*} (A B : Matrix m n ℝ) :
     (A - B).map Complex.ofReal = A.map Complex.ofReal - B.map Complex.ofReal := by ext i j; simp
+
 private lemma map_ofReal_smul {m n : Type*} (c : ℝ) (A : Matrix m n ℝ) :
     (c • A).map Complex.ofReal = (c : ℂ) • A.map Complex.ofReal := by ext i j; simp
+
 private lemma map_ofReal_one {n : Type*} [DecidableEq n] :
     (1 : Matrix n n ℝ).map Complex.ofReal = 1 := by
   ext i j; by_cases h : i = j <;> simp [Matrix.one_apply, h]
+
 private lemma map_ofReal_det {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) :
     (A.map Complex.ofReal).det = (A.det : ℂ) := by
   change (A.map Complex.ofRealHom).det = _; exact (RingHom.map_det Complex.ofRealHom A).symm
@@ -221,11 +229,16 @@ namespace SiegelUpperHalf
 
 /-- Real part $X = \mathrm{Re}(Z) \in M_2(\mathbb{R})$. -/
 @[expose] def reMat (Z : SiegelUpperHalf) : Matrix (Fin 2) (Fin 2) ℝ := petRe Z.1
+
 /-- Imaginary part $Y = \mathrm{Im}(Z) \in M_2(\mathbb{R})$. -/
 @[expose] def imMat (Z : SiegelUpperHalf) : Matrix (Fin 2) (Fin 2) ℝ := petIm Z.1
+
 theorem imMat_apply (Z : SiegelUpperHalf) (i j : Fin 2) : Z.imMat i j = (Z.1 i j).im := rfl
+
 theorem isSymm (Z : SiegelUpperHalf) : Z.1.IsSymm := Z.2.1
+
 theorem imMat_posDef (Z : SiegelUpperHalf) : Z.imMat.PosDef := Z.2.2
+
 theorem det_imMat_pos (Z : SiegelUpperHalf) : 0 < Z.imMat.det := Z.imMat_posDef.det_pos
 
 /-- Canonical base point $i I_2 \in \mathbb{H}_2$. -/
@@ -238,17 +251,23 @@ def basePoint : SiegelUpperHalf :=
     rw [h1]; exact Matrix.PosDef.one⟩
 
 @[simp] theorem basePoint_val : basePoint.1 = Complex.I • (1 : Matrix (Fin 2) (Fin 2) ℂ) := rfl
+
 @[simp] theorem basePoint_imMat : basePoint.imMat = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [imMat, petIm, basePoint]
+
 theorem basePoint_det_imMat : basePoint.imMat.det = 1 := by simp [basePoint_imMat]
 
 end SiegelUpperHalf
 
 /-- Symmetric $2 \times 2$ complex matrix from coordinates $(z_0, z_1, z_2) \in \mathbb{C}^3$. -/
 @[expose] def sym2OfVec (z : Fin 3 → ℂ) : Matrix (Fin 2) (Fin 2) ℂ := !![z 0, z 1; z 1, z 2]
+
 theorem sym2OfVec_zero_zero (z : Fin 3 → ℂ) : sym2OfVec z 0 0 = z 0 := rfl
+
 theorem sym2OfVec_zero_one (z : Fin 3 → ℂ) : sym2OfVec z 0 1 = z 1 := rfl
+
 theorem sym2OfVec_one_zero (z : Fin 3 → ℂ) : sym2OfVec z 1 0 = z 1 := rfl
+
 theorem sym2OfVec_one_one (z : Fin 3 → ℂ) : sym2OfVec z 1 1 = z 2 := rfl
 
 /-- Coordinate projection $(Z_{00}, Z_{01}, Z_{11}) \in \mathbb{C}^3$ of a $2 \times 2$ matrix. -/
@@ -304,6 +323,7 @@ theorem siegelCoords_mem_siegelDomain (Z : SiegelUpperHalf) :
 @[simp] theorem ofSiegelDomain_siegelCoords (Z : SiegelUpperHalf) :
     ofSiegelDomain (siegelCoords Z) (siegelCoords_mem_siegelDomain Z) = Z :=
   Subtype.ext (sym2OfVec_vecOfSym2 Z.isSymm)
+
 theorem sym2OfVec_siegelCoords (Z : SiegelUpperHalf) : sym2OfVec (siegelCoords Z) = Z.1 :=
   sym2OfVec_vecOfSym2 Z.isSymm
 
@@ -411,12 +431,15 @@ theorem sympInvMat_fromBlocks {R : Type*} [CommRing R] (A B C D : Matrix (Fin 2)
     sympInvMat (Matrix.fromBlocks A B C D) = Matrix.fromBlocks Dᵀ (-Bᵀ) (-Cᵀ) Aᵀ := by
   simp [sympInvMat, Matrix.J, Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply,
     Matrix.fromBlocks_neg]
+
 theorem sympInvMat_smul {R : Type*} [CommRing R] (c : R)
     (g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) R) :
     sympInvMat (c • g) = c • sympInvMat g := by simp [sympInvMat, Matrix.transpose_smul]
+
 theorem sympInvMat_one {R : Type*} [CommRing R] :
     sympInvMat (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) R) = 1 := by
   simp [sympInvMat, Matrix.J_squared]
+
 theorem sympInvMat_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) R) :
     (sympInvMat g).map f = sympInvMat (g.map f) := by
@@ -556,11 +579,14 @@ instance instMonoidGSp4Pos {R : Type*} [CommRing R] [PartialOrder R] [IsStrictOr
 
 @[simp] theorem gsp4Pos_one_val {R : Type*} [CommRing R] [PartialOrder R] [IsStrictOrderedRing R] :
     ((1 : GSp4Pos R) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) R) = 1 := rfl
+
 @[simp] theorem gsp4Pos_mul_val {R : Type*} [CommRing R] [PartialOrder R] [IsStrictOrderedRing R]
     (g₁ g₂ : GSp4Pos R) : (g₁ * g₂).1 = g₁.1 * g₂.1 := rfl
+
 theorem gspSimilitude_one {R : Type*} [CommRing R] [PartialOrder R]
     [IsStrictOrderedRing R] : gspSimilitude ((1 : GSp4Pos R).1) = 1 :=
   gspSimilitude_eq_of_eq (by simp)
+
 theorem gspSimilitude_mul {R : Type*} [CommRing R] [PartialOrder R]
     [IsStrictOrderedRing R] (g₁ g₂ : GSp4Pos R) :
     gspSimilitude (g₁ * g₂).1 = gspSimilitude g₁.1 * gspSimilitude g₂.1 := by
@@ -581,13 +607,17 @@ def sympInv {F : Type*} [Field F] [LinearOrder F]
 
 @[simp] theorem sympInv_val {F : Type*} [Field F] [LinearOrder F]
     (g : GSp4Pos F) : (sympInv g).1 = sympInvMat g.1 := rfl
+
 @[simp] theorem sympInv_sympInv {F : Type*} [Field F] [LinearOrder F]
     (g : GSp4Pos F) : sympInv (sympInv g) = g := Subtype.ext (sympInvMat_sympInvMat g.1)
+
 @[simp] theorem sympInv_mul {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
     (g₁ g₂ : GSp4Pos F) : sympInv (g₁ * g₂) = sympInv g₂ * sympInv g₁ :=
   Subtype.ext (sympInvMat_mul g₁.1 g₂.1)
+
 @[simp] theorem sympInv_one {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F] :
     sympInv (1 : GSp4Pos F) = 1 := Subtype.ext (by simp [sympInv, sympInvMat, Matrix.J_squared])
+
 theorem gspSimilitude_sympInv {F : Type*} [Field F] [LinearOrder F] (g : GSp4Pos F) :
     gspSimilitude (sympInv g).1 = gspSimilitude g.1 := by
   have hJ : (Matrix.J (Fin 2) F)ᵀ = -Matrix.J (Fin 2) F := Matrix.J_transpose _ _
@@ -716,12 +746,15 @@ theorem gsp4Pos_block_identities {F : Type*} [Field F] [LinearOrder F]
 /-- Complexified top-left $2 \times 2$ block $A(g)$ of $g \in \mathrm{GSp}_4^+(\mathbb{R})$. -/
 @[expose] def gspBlockA (g : GSp4Pos ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   g.1.toBlocks₁₁.map Complex.ofReal
+
 /-- Complexified top-right $2 \times 2$ block $B(g)$ of $g \in \mathrm{GSp}_4^+(\mathbb{R})$. -/
 @[expose] def gspBlockB (g : GSp4Pos ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   g.1.toBlocks₁₂.map Complex.ofReal
+
 /-- Complexified bottom-left $2 \times 2$ block $C(g)$ of $g \in \mathrm{GSp}_4^+(\mathbb{R})$. -/
 @[expose] def gspBlockC (g : GSp4Pos ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   g.1.toBlocks₂₁.map Complex.ofReal
+
 /-- Complexified bottom-right $2 \times 2$ block $D(g)$ of $g \in \mathrm{GSp}_4^+(\mathbb{R})$. -/
 @[expose] def gspBlockD (g : GSp4Pos ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   g.1.toBlocks₂₂.map Complex.ofReal

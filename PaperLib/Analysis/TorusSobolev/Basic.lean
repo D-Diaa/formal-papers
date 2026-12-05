@@ -390,22 +390,32 @@ section Instances
 variable {d : ℕ} {L : ℝ} [hL : Fact (0 < L)] {m : ℕ}
 
 instance instZero : Zero (TorusSobolev d L m) := ⟨⟨0, memTorusSobolev_zero hL.out m⟩⟩
+
 instance instAdd : Add (TorusSobolev d L m) := ⟨fun u v ↦ ⟨u.val + v.val, u.mem.add hL.out v.mem⟩⟩
+
 instance instNeg : Neg (TorusSobolev d L m) := ⟨fun u ↦ ⟨-u.val, u.mem.neg hL.out⟩⟩
+
 instance instSub : Sub (TorusSobolev d L m) := ⟨fun u v ↦ ⟨u.val - v.val, u.mem.sub hL.out v.mem⟩⟩
+
 instance instSMulComplex : SMul ℂ (TorusSobolev d L m) :=
   ⟨fun c u ↦ ⟨c • u.val, u.mem.smul hL.out c⟩⟩
+
 instance instSMulNat : SMul ℕ (TorusSobolev d L m) := ⟨fun n u ↦ (n : ℂ) • u⟩
+
 instance instSMulInt : SMul ℤ (TorusSobolev d L m) := ⟨fun n u ↦ (n : ℂ) • u⟩
 
 /-- Underlying `L²` value of `0`. -/
 @[simp] theorem val_zero : (0 : TorusSobolev d L m).val = 0 := by rfl
+
 /-- Underlying `L²` value of `u + v`. -/
 @[simp] theorem val_add (u v : TorusSobolev d L m) : (u + v).val = u.val + v.val := by rfl
+
 /-- Underlying `L²` value of `-u`. -/
 @[simp] theorem val_neg (u : TorusSobolev d L m) : (-u).val = -u.val := by rfl
+
 /-- Underlying `L²` value of `u - v`. -/
 @[simp] theorem val_sub (u v : TorusSobolev d L m) : (u - v).val = u.val - v.val := by rfl
+
 /-- Underlying `L²` value of `c • u`. -/
 @[simp] theorem val_smul (c : ℂ) (u : TorusSobolev d L m) : (c • u).val = c • u.val := by rfl
 
@@ -532,10 +542,13 @@ def toL2 : TorusSobolev d L m →L[ℂ] Lp ℂ 2 (periodicBoxMeasure d L) :=
 
 /-- Evaluation of `toL2` returns `u.val`. -/
 @[simp] theorem toL2_apply (u : TorusSobolev d L m) : toL2 u = u.val := by rfl
+
 /-- `toL2` is injective. -/
 theorem toL2_injective : Function.Injective (toL2 (d := d) (L := L) (m := m)) := val_injective
+
 /-- Norm bound `‖toL2 u‖ ≤ ‖u‖`. -/
 theorem norm_toL2_le (u : TorusSobolev d L m) : ‖toL2 u‖ ≤ ‖u‖ := norm_val_le u
+
 /-- At order `0`, `‖u‖ = ‖toL2 u‖`. -/
 @[simp] theorem norm_zero_order (u : TorusSobolev d L 0) : ‖u‖ = ‖toL2 u‖ := by
   have heq : ‖u‖ ^ 2 = ‖u.val‖ ^ 2 := (hasSum_norm_sq u).unique
@@ -625,18 +638,23 @@ def toLower {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) : TorusSobolev d L m₂ →L[�
 /-- `toLower` preserves the underlying `L²` function on `.val`. -/
 @[simp] theorem val_toLower {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (u : TorusSobolev d L m₂) :
     (toLower h u).val = u.val := by rfl
+
 /-- `toLower` preserves the underlying `L²` function under `toL2`. -/
 theorem toL2_toLower {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (u : TorusSobolev d L m₂) :
     toL2 (toLower h u) = toL2 u := by rfl
+
 /-- `toLower` is injective. -/
 theorem toLower_injective {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) :
     Function.Injective (toLower (d := d) (L := L) h) := fun u v huv ↦
   toL2_injective (by rw [← toL2_toLower h u, ← toL2_toLower h v, huv])
+
 /-- `toLower` is contractive: `‖toLower h u‖ ≤ ‖u‖`. -/
 theorem norm_toLower_le {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (u : TorusSobolev d L m₂) :
     ‖toLower h u‖ ≤ ‖u‖ := norm_le_of_le_order h u
+
 /-- `toLower` at `le_rfl` is the identity. -/
 @[simp] theorem toLower_refl (u : TorusSobolev d L m) : toLower le_rfl u = u := by rfl
+
 /-- Composition of `toLower` inclusions is transitive. -/
 @[simp] theorem toLower_toLower {m₁ m₂ m₃ : ℕ} (h₁ : m₁ ≤ m₂) (h₂ : m₂ ≤ m₃)
     (u : TorusSobolev d L m₃) : toLower h₁ (toLower h₂ u) = toLower (h₁.trans h₂) u := by rfl
@@ -664,6 +682,7 @@ def coeffCLM (k : Fin d → ℤ) : TorusSobolev d L m →L[ℂ] ℂ :=
 /-- Evaluation of `coeffCLM`. -/
 @[simp] theorem coeffCLM_apply (k : Fin d → ℤ) (u : TorusSobolev d L m) :
     coeffCLM k u = mFourierCoeff u.val k := by rfl
+
 /-- Norm bound for `coeffCLM`. -/
 theorem norm_coeffCLM_le (k : Fin d → ℤ) :
     ‖coeffCLM (d := d) (L := L) (m := m) k‖ ≤ (PeriodicSobolev.modeScale d L m k)⁻¹ :=
@@ -718,16 +737,19 @@ def monomial (d : ℕ) (L : ℝ) [hL : Fact (0 < L)] (m : ℕ) (k : Fin d → �
 theorem val_monomial (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (k : Fin d → ℤ) :
     (monomial d L m k).val =
       ContinuousMap.toLp (E := ℂ) 2 (periodicBoxMeasure d L) ℂ (mFourier k) := by rfl
+
 /-- `monomial d L m k` agrees almost everywhere with `mFourier k`. -/
 theorem coeFn_monomial (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (k : Fin d → ℤ) :
     ((monomial d L m k).val : UnitAddTorus (Fin d) → ℂ) =ᵐ[periodicBoxMeasure d L] mFourier k :=
   ContinuousMap.coeFn_toLp (periodicBoxMeasure d L) (mFourier k)
+
 /-- Fourier coefficients of `monomial d L m k` equal `Pi.single k 1`. -/
 @[simp] theorem mFourierCoeff_monomial (d : ℕ) (L : ℝ) [hL : Fact (0 < L)] (m : ℕ)
     (k n : Fin d → ℤ) :
     mFourierCoeff (monomial d L m k).val n = (Pi.single k 1 : (Fin d → ℤ) → ℂ) n := by
   rw [mFourierCoeff_congr_ae ((ae_periodicBoxMeasure_iff hL.out).1 (coeFn_monomial d L m k)) n,
     mFourierCoeff_mFourier_eq]
+
 /-- Squared Sobolev norm of `monomial d L m k`. -/
 theorem norm_sq_monomial (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (k : Fin d → ℤ) :
     ‖monomial d L m k‖ ^ 2 = L ^ d * (1 + periodicFreqSq L k) ^ m := by

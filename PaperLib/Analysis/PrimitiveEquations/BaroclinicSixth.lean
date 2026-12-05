@@ -5,19 +5,24 @@ public import PaperLib.Analysis.PrimitiveEquations.HydroPeriodicSobolev
 public import PaperLib.Analysis.PrimitiveEquations.IntegralGronwall
 
 /-!
-# Cao–Titi Stage 2: Baroclinic `L⁶` A Priori Estimate for Periodic Primitive Equations
+# Cao–Titi Stage 2: Baroclinic `L⁶` Spectral Identity and Component Bounds
 
-This module proves the uniform-in-`T` baroclinic `L⁶` a priori bound for any spectral local strong
-solution `IsSpectralPELocalSol` of the 3D periodic primitive equations:
-1. Exact mode-by-mode spectral decomposition of the baroclinic projection `modeBaroclinic (a i)`
-   showing that the barotropic pressure drops out and the horizontal convection splits into
-   3D divergence-free transport, barotropic stretching, and the vertical Reynolds average.
-2. Pointwise-in-`x` time-integral identity and Fubini-justified `L⁶` energy balance via
-   `sum_sq_pow_sub_eq_integral`.
-3. Instantaneous `L⁶` differential inequality using integration by parts, vertical Chebyshev
+This module establishes the spectral decomposition and instantaneous spatial integral bounds
+needed for the Cao–Titi Stage 2 baroclinic `L⁶` estimate on the 3D periodic box:
+1. Baroclinic (`modeBaroclinic`), zero-mean barotropic (`barotropicZeroMean`), and vertical
+   Reynolds-average (`reynoldsCoeff`) Fourier projections, together with their Hermitian symmetry
+   and spatial evaluation identities.
+2. Exact mode-by-mode spectral decomposition `peBaroclinic_mode_eq` of the baroclinic projection
+   of `peModalRHS`, showing that the barotropic pressure drops out and horizontal convection
+   splits into 3D divergence-free advection, barotropic stretching, and the vertical Reynolds
+   average.
+3. Componentwise instantaneous `L⁶` integral estimates on `periodicBox L₁ L₂ h`: viscosity
+   dissipation (`l6_visc_term_le`), vanishing of 3D divergence-free advection
+   (`l6_advect_term_eq_zero`), barotropic stretching (`l6_stretching_term_le`), and
+   Reynolds-average bounds (`l6_reynolds_term_le`) via integration by parts, vertical Chebyshev
    `integral_Ioo_sq_mul_pow_four_le`, anisotropic `L² × L⁶` trace
-   `integral_periodicRect_vertSq_mul_vertSix_le`, and `young_three_nine`.
-4. Uniform-in-`T` bound `peLocalSol_baroclinic_l6_bound` via `gronwall_integral_with_dissipation`.
+   `integral_periodicRect_vertSq_mul_vertSix_le`, and `young_three_nine`, together with the
+   explicit Grönwall growth-rate constant `l6GrowthRate`.
 -/
 
 open MeasureTheory Set Filter Topology

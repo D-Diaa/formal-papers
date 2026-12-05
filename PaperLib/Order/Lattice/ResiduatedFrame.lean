@@ -104,20 +104,25 @@ noncomputable def ofExists {W : Type u} {W' : Type v} (rel : W → W' → Prop)
 /-- Right polar $X^\triangleright = \{z \in W' \mid \forall x \in X,\, x \mathrel{N} z\}$. -/
 def rightPolar (W : ResiduatedFrame.{u, v}) (X : Set W.Carrier) : Set W.CoCarrier :=
   {z : W.CoCarrier | ∀ x ∈ X, W.rel x z}
+
 /-- Membership criterion for `ResiduatedFrame.rightPolar`. -/
 @[simp, grind =] lemma mem_rightPolar_iff {W : ResiduatedFrame.{u, v}} {X : Set W.Carrier}
     {z : W.CoCarrier} : z ∈ W.rightPolar X ↔ ∀ x ∈ X, W.rel x z := Iff.rfl
+
 /-- Left polar $Y^\triangleleft = \{x \in W \mid \forall z \in Y,\, x \mathrel{N} z\}$. -/
 def leftPolar (W : ResiduatedFrame.{u, v}) (Y : Set W.CoCarrier) : Set W.Carrier :=
   {x : W.Carrier | ∀ z ∈ Y, W.rel x z}
+
 /-- Membership criterion for `ResiduatedFrame.leftPolar`. -/
 @[simp, grind =] lemma mem_leftPolar_iff {W : ResiduatedFrame.{u, v}} {Y : Set W.CoCarrier}
     {x : W.Carrier} : x ∈ W.leftPolar Y ↔ ∀ z ∈ Y, W.rel x z := Iff.rfl
+
 /-- Polarity Galois equivalence:
 $Y \subseteq X^\triangleright \iff X \subseteq Y^\triangleleft$. -/
 theorem subset_rightPolar_iff_subset_leftPolar (W : ResiduatedFrame.{u, v})
     (X : Set W.Carrier) (Y : Set W.CoCarrier) : Y ⊆ W.rightPolar X ↔ X ⊆ W.leftPolar Y :=
   ⟨fun h _ hx _ hz ↦ h hz _ hx, fun h _ hz _ hx ↦ h hx _ hz⟩
+
 /-- Galois connection $(({-}^\triangleright)^\partial, ({-}^\triangleleft)^\partial)$ between
 $\mathcal{P}(W)$ and $\mathcal{P}(W')^\partial$. -/
 theorem galoisConnection_polar (W : ResiduatedFrame.{u, v}) :
@@ -127,30 +132,37 @@ theorem galoisConnection_polar (W : ResiduatedFrame.{u, v}) :
 /-- Polar closure operator $\gamma(X) = (X^\triangleright)^\triangleleft$ on subsets of `W`. -/
 def closure (W : ResiduatedFrame.{u, v}) (X : Set W.Carrier) : Set W.Carrier :=
   W.leftPolar (W.rightPolar X)
+
 /-- Membership criterion for `ResiduatedFrame.closure`. -/
 @[simp, grind =] lemma mem_closure_iff {W : ResiduatedFrame.{u, v}} {X : Set W.Carrier}
     {x : W.Carrier} :
     x ∈ W.closure X ↔ ∀ z : W.CoCarrier, (∀ y ∈ X, W.rel y z) → W.rel x z := Iff.rfl
+
 /-- Extensiveness of `W.closure`: $X \subseteq \gamma(X)$. -/
 lemma subset_closure (W : ResiduatedFrame.{u, v}) (X : Set W.Carrier) : X ⊆ W.closure X :=
   W.galoisConnection_polar.le_u_l X
+
 /-- Monotonicity of `W.closure`: $X \subseteq Y \implies \gamma(X) \subseteq \gamma(Y)$. -/
 lemma closure_mono (W : ResiduatedFrame.{u, v}) {X Y : Set W.Carrier} (h : X ⊆ Y) :
     W.closure X ⊆ W.closure Y :=
   W.galoisConnection_polar.monotone_u (W.galoisConnection_polar.monotone_l h)
+
 /-- Idempotence of `W.closure`: $\gamma(\gamma(X)) = \gamma(X)$. -/
 @[simp] lemma closure_closure (W : ResiduatedFrame.{u, v}) (X : Set W.Carrier) :
     W.closure (W.closure X) = W.closure X :=
   Set.Subset.antisymm (W.galoisConnection_polar.monotone_u fun _ hz _ hx ↦ hx _ hz)
     (W.subset_closure (W.closure X))
+
 /-- Every left polar $Y^\triangleleft$ is fixed by `W.closure`. -/
 @[simp] lemma closure_leftPolar (W : ResiduatedFrame.{u, v}) (Y : Set W.CoCarrier) :
     W.closure (W.leftPolar Y) = W.leftPolar Y :=
   Set.Subset.antisymm (W.galoisConnection_polar.monotone_u fun _ hz _ hx ↦ hx _ hz)
     (W.subset_closure (W.leftPolar Y))
+
 /-- Right polar invariance under closure: $\gamma(X)^\triangleright = X^\triangleright$. -/
 @[simp] lemma rightPolar_closure (W : ResiduatedFrame.{u, v}) (X : Set W.Carrier) :
     W.rightPolar (W.closure X) = W.rightPolar X := W.galoisConnection_polar.l_u_l_eq_l X
+
 /-- Minimality of closure into a closed set: $\gamma(Y) = Y \implies (\gamma(X) \subseteq Y \iff
 X \subseteq Y)$. -/
 lemma closure_subset_iff {W : ResiduatedFrame.{u, v}} {X Y : Set W.Carrier}
@@ -161,12 +173,15 @@ lemma closure_subset_iff {W : ResiduatedFrame.{u, v}} {X Y : Set W.Carrier}
 def closureOperator (W : ResiduatedFrame.{u, v}) : ClosureOperator (Set W.Carrier) where
   toFun := W.closure; monotone' _ _ h := W.closure_mono h
   le_closure' := W.subset_closure; idempotent' := W.closure_closure
+
 /-- Pointwise evaluation of `ResiduatedFrame.closureOperator`. -/
 @[simp, grind =] lemma closureOperator_apply (W : ResiduatedFrame.{u, v}) (X : Set W.Carrier) :
     W.closureOperator X = W.closure X := rfl
+
 /-- Closedness predicate characterization for `ResiduatedFrame.closureOperator`. -/
 @[simp, grind =] lemma isClosed_closureOperator_iff (W : ResiduatedFrame.{u, v})
     (X : Set W.Carrier) : W.closureOperator.IsClosed X ↔ W.closure X = X := Iff.rfl
+
 /-- `ResiduatedFrame.closure` satisfies `ResiduatedLattice.IsClosureOperator`. -/
 lemma isClosureOperator_closure (W : ResiduatedFrame.{u, v}) :
     ResiduatedLattice.IsClosureOperator W.closure := W.closureOperator.isClosureOperator
@@ -174,6 +189,7 @@ lemma isClosureOperator_closure (W : ResiduatedFrame.{u, v}) :
 /-- Complex multiplication $X \cdot Y = \{x \cdot y \mid x \in X,\, y \in Y\}$. -/
 def setMul (W : ResiduatedFrame.{u, v}) (X Y : Set W.Carrier) : Set W.Carrier :=
   {w : W.Carrier | ∃ x ∈ X, ∃ y ∈ Y, W.mul x y = w}
+
 /-- Membership criterion for `ResiduatedFrame.setMul`. -/
 @[simp, grind =] lemma mem_setMul_iff {W : ResiduatedFrame.{u, v}} {X Y : Set W.Carrier}
     {w : W.Carrier} : w ∈ W.setMul X Y ↔ ∃ x ∈ X, ∃ y ∈ Y, W.mul x y = w := Iff.rfl
@@ -253,9 +269,11 @@ instance instSetLike (W : ResiduatedFrame.{u, v}) : SetLike (DualAlgebra W) W.Ca
 /-- Coercion of `DualAlgebra.mk s hs` to `Set W.Carrier` is `s`. -/
 @[simp, grind =] lemma coe_mk {W : ResiduatedFrame.{u, v}} (s : Set W.Carrier)
     (hs : W.closure s = s) : ((⟨s, hs⟩ : DualAlgebra W) : Set W.Carrier) = s := rfl
+
 /-- Membership in `DualAlgebra.mk s hs` coincides with membership in `s`. -/
 @[simp, grind =] lemma mem_mk {W : ResiduatedFrame.{u, v}} {s : Set W.Carrier}
     {hs : W.closure s = s} {x : W.Carrier} : x ∈ (⟨s, hs⟩ : DualAlgebra W) ↔ x ∈ s := Iff.rfl
+
 /-- Every element of `DualAlgebra W` is fixed under `W.closure`. -/
 @[simp] lemma closure_coe {W : ResiduatedFrame.{u, v}} (X : DualAlgebra W) :
     W.closure (X : Set W.Carrier) = X := X.closed
@@ -334,43 +352,55 @@ instance instResiduatedLattice (W : ResiduatedFrame.{u, v}) :
 /-- Underlying set of an arbitrary supremum `sSup S` in `DualAlgebra W`. -/
 @[simp, grind =] lemma coe_sSup {W : ResiduatedFrame.{u, v}} (S : Set (DualAlgebra W)) :
     ((sSup S : DualAlgebra W) : Set W.Carrier) = W.closure (⋃ X ∈ S, (X : Set W.Carrier)) := rfl
+
 /-- Underlying set of an indexed supremum `⨆ i, f i` in `DualAlgebra W`. -/
 @[simp, grind =] lemma coe_iSup {W : ResiduatedFrame.{u, v}} {ι : Sort*}
     (f : ι → DualAlgebra W) :
     ((⨆ i, f i : DualAlgebra W) : Set W.Carrier) = W.closure (⋃ i, (f i : Set W.Carrier)) := by
   rw [iSup, coe_sSup]; congr 1; ext x; simp
+
 /-- Underlying set of an arbitrary infimum `sInf S` in `DualAlgebra W`. -/
 @[simp, grind =] lemma coe_sInf {W : ResiduatedFrame.{u, v}} (S : Set (DualAlgebra W)) :
     ((sInf S : DualAlgebra W) : Set W.Carrier) = ⋂ X ∈ S, (X : Set W.Carrier) := rfl
+
 /-- Underlying set of an indexed infimum `⨅ i, f i` in `DualAlgebra W`. -/
 @[simp, grind =] lemma coe_iInf {W : ResiduatedFrame.{u, v}} {ι : Sort*}
     (f : ι → DualAlgebra W) :
     ((⨅ i, f i : DualAlgebra W) : Set W.Carrier) = ⋂ i, (f i : Set W.Carrier) := by
   rw [iInf, coe_sInf]; ext x; simp
+
 /-- Underlying set of a binary join `X ⊔ Y` in `DualAlgebra W`. -/
 @[simp, grind =] lemma coe_sup {W : ResiduatedFrame.{u, v}} (X Y : DualAlgebra W) :
     ((X ⊔ Y : DualAlgebra W) : Set W.Carrier) = W.closure ((X : Set W.Carrier) ∪ Y) := rfl
+
 /-- Underlying set of a binary meet `X ⊓ Y` in `DualAlgebra W`. -/
 @[simp, grind =] lemma coe_inf {W : ResiduatedFrame.{u, v}} (X Y : DualAlgebra W) :
     ((X ⊓ Y : DualAlgebra W) : Set W.Carrier) = (X : Set W.Carrier) ∩ Y := rfl
+
 /-- Underlying set of the top element `⊤` in `DualAlgebra W`. -/
 @[simp, grind =] lemma coe_top (W : ResiduatedFrame.{u, v}) :
     ((⊤ : DualAlgebra W) : Set W.Carrier) = Set.univ := rfl
+
 /-- Underlying set of the bottom element `⊥` in `DualAlgebra W`. -/
 @[simp, grind =] lemma coe_bot (W : ResiduatedFrame.{u, v}) :
     ((⊥ : DualAlgebra W) : Set W.Carrier) = W.closure ∅ := rfl
+
 /-- Underlying set of a product `X * Y` in `DualAlgebra W`. -/
 @[simp, grind =] lemma coe_mul {W : ResiduatedFrame.{u, v}} (X Y : DualAlgebra W) :
     ((X * Y : DualAlgebra W) : Set W.Carrier) = W.closure (W.setMul X Y) := rfl
+
 /-- Underlying set of the monoidal identity `1` in `DualAlgebra W`. -/
 @[simp, grind =] lemma coe_one (W : ResiduatedFrame.{u, v}) :
     ((1 : DualAlgebra W) : Set W.Carrier) = W.closure {W.one} := rfl
+
 /-- Membership criterion for left division `ldiv X Z` in `DualAlgebra W`. -/
 @[simp, grind =] lemma mem_ldiv_iff {W : ResiduatedFrame.{u, v}} {X Z : DualAlgebra W}
     {y : W.Carrier} : y ∈ ldiv X Z ↔ ∀ x ∈ X, W.mul x y ∈ Z := Iff.rfl
+
 /-- Membership criterion for right division `rdiv Z Y` in `DualAlgebra W`. -/
 @[simp, grind =] lemma mem_rdiv_iff {W : ResiduatedFrame.{u, v}} {Z Y : DualAlgebra W}
     {x : W.Carrier} : x ∈ rdiv Z Y ↔ ∀ y ∈ Y, W.mul x y ∈ Z := Iff.rfl
+
 /-- Order comparison in `DualAlgebra W` coincides with subset inclusion. -/
 lemma le_iff_subset {W : ResiduatedFrame.{u, v}} {X Y : DualAlgebra W} :
     X ≤ Y ↔ (X : Set W.Carrier) ⊆ Y := Iff.rfl
@@ -378,11 +408,14 @@ lemma le_iff_subset {W : ResiduatedFrame.{u, v}} {X Y : DualAlgebra W} :
 /-- Principal closed element $\gamma(\{x\}) \in \mathbf{W}^+$ generated by $x \in W$. -/
 def principal (W : ResiduatedFrame.{u, v}) (x : W.Carrier) : DualAlgebra W :=
   ⟨W.closure {x}, W.closure_closure {x}⟩
+
 /-- Underlying set of `DualAlgebra.principal W x`. -/
 @[simp, grind =] lemma coe_principal (W : ResiduatedFrame.{u, v}) (x : W.Carrier) :
     ((principal W x : DualAlgebra W) : Set W.Carrier) = W.closure {x} := rfl
+
 /-- `DualAlgebra.principal W` sends `W.one` to `1 : DualAlgebra W`. -/
 lemma principal_one (W : ResiduatedFrame.{u, v}) : principal W W.one = 1 := rfl
+
 /-- `DualAlgebra.principal W` preserves multiplication. -/
 lemma principal_mul (W : ResiduatedFrame.{u, v}) (x y : W.Carrier) :
     principal W (W.mul x y) = principal W x * principal W y := by
@@ -414,12 +447,15 @@ $\rho : \mathrm{Fin}\;n \to M$. -/
 def evalWord {M : Type*} [Monoid M] {n : ℕ} (ρ : Fin n → M) : List (Fin n) → M
   | [] => 1
   | i :: rest => ρ i * evalWord ρ rest
+
 /-- Evaluation of the empty word in a monoid is `1`. -/
 @[simp, grind =] lemma evalWord_nil {M : Type*} [Monoid M] {n : ℕ} (ρ : Fin n → M) :
     evalWord ρ [] = 1 := rfl
+
 /-- Evaluation of `i :: rest` in a monoid is `ρ i * evalWord ρ rest`. -/
 @[simp, grind =] lemma evalWord_cons {M : Type*} [Monoid M] {n : ℕ} (ρ : Fin n → M) (i : Fin n)
     (rest : List (Fin n)) : evalWord ρ (i :: rest) = ρ i * evalWord ρ rest := rfl
+
 /-- Evaluation of a concatenated word `w₁ ++ w₂` in a monoid. -/
 @[simp, grind =] lemma evalWord_append {M : Type*} [Monoid M] {n : ℕ} (ρ : Fin n → M)
     (w₁ w₂ : List (Fin n)) : evalWord ρ (w₁ ++ w₂) = evalWord ρ w₁ * evalWord ρ w₂ := by
@@ -436,18 +472,22 @@ def frameEvalWord (W : ResiduatedFrame.{u, v}) {n : ℕ} (v : Fin n → W.Carrie
     List (Fin n) → W.Carrier
   | [] => W.one
   | i :: rest => W.mul (v i) (W.frameEvalWord v rest)
+
 /-- Evaluation of the empty word in a residuated frame is `W.one`. -/
 @[simp, grind =] lemma frameEvalWord_nil (W : ResiduatedFrame.{u, v}) {n : ℕ}
     (v : Fin n → W.Carrier) : W.frameEvalWord v [] = W.one := rfl
+
 /-- Evaluation of `i :: rest` in a residuated frame. -/
 @[simp, grind =] lemma frameEvalWord_cons (W : ResiduatedFrame.{u, v}) {n : ℕ}
     (v : Fin n → W.Carrier) (i : Fin n) (rest : List (Fin n)) :
     W.frameEvalWord v (i :: rest) = W.mul (v i) (W.frameEvalWord v rest) := rfl
+
 /-- Evaluation of a concatenated word `w₁ ++ w₂` in a residuated frame. -/
 @[simp, grind =] lemma frameEvalWord_append (W : ResiduatedFrame.{u, v}) {n : ℕ}
     (v : Fin n → W.Carrier) (w₁ w₂ : List (Fin n)) :
     W.frameEvalWord v (w₁ ++ w₂) = W.mul (W.frameEvalWord v w₁) (W.frameEvalWord v w₂) := by
   induction w₁ with | nil => simp [W.one_mul] | cons _ _ ih => simp [ih, W.mul_assoc]
+
 /-- Reindexing a word via `List.map f` commutes with `frameEvalWord`. -/
 lemma frameEvalWord_map (W : ResiduatedFrame.{u, v}) {m n : ℕ} (f : Fin m → Fin n)
     (v : Fin n → W.Carrier) (w : List (Fin m)) :
@@ -459,6 +499,7 @@ def SatisfiesAnalyticQE (W : ResiduatedFrame.{u, v}) (q : AnalyticQuasiequation)
   ∀ (v : Fin q.arity → W.Carrier) (z : W.CoCarrier),
     (∀ i : Fin q.numPremises, W.rel (W.frameEvalWord v (q.premises i)) z) →
     W.rel (W.frameEvalWord v (List.finRange q.arity)) z
+
 /-- Definitional unfolding of `ResiduatedFrame.SatisfiesAnalyticQE`. -/
 @[simp, grind =] lemma satisfiesAnalyticQE_iff (W : ResiduatedFrame.{u, v})
     (q : AnalyticQuasiequation) :
@@ -477,6 +518,7 @@ def ResiduatedLattice.SatisfiesAnalyticQE (A : Type*) [ResiduatedLattice A]
   ∀ (ρ : Fin q.arity → A) (y : A),
     (∀ i : Fin q.numPremises, Order.evalWord ρ (q.premises i) ≤ y) →
     Order.evalWord ρ (List.finRange q.arity) ≤ y
+
 /-- Definitional unfolding of `ResiduatedLattice.SatisfiesAnalyticQE`. -/
 @[simp, grind =] lemma ResiduatedLattice.satisfiesAnalyticQE_iff (A : Type*) [ResiduatedLattice A]
     (q : Order.AnalyticQuasiequation) :
@@ -595,9 +637,11 @@ def macNeilleDualOrderIso (A : Type u) [ResiduatedLattice A] :
 /-- The left set of `macNeilleDualOrderIso A X` coincides with `X.carrier`. -/
 @[simp, grind =] lemma left_macNeilleDualOrderIso_apply {A : Type u} [ResiduatedLattice A]
     (X : DualAlgebra (macNeilleFrame A)) : (macNeilleDualOrderIso A X).left = X.carrier := rfl
+
 /-- The underlying set of `(macNeilleDualOrderIso A).symm C` is `C.left`. -/
 @[simp, grind =] lemma coe_macNeilleDualOrderIso_symm_apply {A : Type u} [ResiduatedLattice A]
     (C : DedekindCut A) : ((macNeilleDualOrderIso A).symm C).carrier = C.left := rfl
+
 /-- `macNeilleDualOrderIso A` sends principal closed elements to `DedekindCut.principal`. -/
 lemma macNeilleDualOrderIso_principal (A : Type u) [ResiduatedLattice A] (a : A) :
     macNeilleDualOrderIso A (DualAlgebra.principal (macNeilleFrame A) a) =

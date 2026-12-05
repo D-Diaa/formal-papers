@@ -822,20 +822,25 @@ variable {G : Type u} [Group G]
 
 private noncomputable def cosetRep (H : Subgroup G) [DecidableEq (G ⧸ H)] (q : G ⧸ H) : G :=
   if q = QuotientGroup.mk (s := H) 1 then 1 else Quotient.out q
+
 private theorem cosetRep_one (H : Subgroup G) [DecidableEq (G ⧸ H)] :
     cosetRep H (QuotientGroup.mk (s := H) 1) = 1 := by simp [cosetRep]
+
 private theorem mk_cosetRep (H : Subgroup G) [DecidableEq (G ⧸ H)] (q : G ⧸ H) :
     QuotientGroup.mk (s := H) (cosetRep H q) = q := by
   dsimp only [cosetRep]; split_ifs with hq
   · exact hq.symm
   · exact QuotientGroup.out_eq' q
+
 private noncomputable def cosetCocycle (H : Subgroup G) [DecidableEq (G ⧸ H)] (g : G)
     (q : G ⧸ H) : H :=
   ⟨(cosetRep H (g • q))⁻¹ * (g * cosetRep H q), QuotientGroup.eq.mp <| by
     have hsmul (x : G) : g • QuotientGroup.mk (s := H) x = QuotientGroup.mk (s := H) (g * x) := rfl
     rw [mk_cosetRep H (g • q), ← hsmul, mk_cosetRep H q]⟩
+
 private theorem cosetCocycle_one (H : Subgroup G) [DecidableEq (G ⧸ H)] (q : G ⧸ H) :
     cosetCocycle H 1 q = 1 := by ext; simp [cosetCocycle]
+
 private theorem cosetCocycle_mul (H : Subgroup G) [DecidableEq (G ⧸ H)] (g₁ g₂ : G) (q : G ⧸ H) :
     cosetCocycle H (g₁ * g₂) q = cosetCocycle H g₁ (g₂ • q) * cosetCocycle H g₂ q := by
   ext; simp only [cosetCocycle, Subgroup.coe_mul, mul_smul]; group
@@ -1129,13 +1134,16 @@ private theorem sanovA_zpow_coe (k : ℤ) :
     ((sanovA ^ k : Matrix.SpecialLinearGroup (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ) =
       _root_.Matrix.transvection (0 : Fin 2) 1 (2 * k) := by
   rw [sanovA_def, Matrix.SpecialLinearGroup.transvection_zpow, zsmul_eq_mul, mul_comm]; rfl
+
 private theorem sanovB_zpow_coe (k : ℤ) :
     ((sanovB ^ k : Matrix.SpecialLinearGroup (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ) =
       _root_.Matrix.transvection (1 : Fin 2) 0 (2 * k) := by
   rw [sanovB_def, Matrix.SpecialLinearGroup.transvection_zpow, zsmul_eq_mul, mul_comm]; rfl
+
 private theorem sanovA_mem_gammaTwo : sanovA ∈ principalCongruenceSubgroupZMod (Fin 2) 2 := by
   rw [mem_principalCongruenceSubgroupZMod_iff_dvd]
   intro i j; fin_cases i <;> fin_cases j <;> decide
+
 private theorem sanovB_mem_gammaTwo : sanovB ∈ principalCongruenceSubgroupZMod (Fin 2) 2 := by
   rw [mem_principalCongruenceSubgroupZMod_iff_dvd]
   intro i j; fin_cases i <;> fin_cases j <;> decide

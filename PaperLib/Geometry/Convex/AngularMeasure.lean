@@ -1466,6 +1466,7 @@ theorem not_isBMeasure_unitSquareEuclideanFinTwo_radialEuclidean :
   have hre := congrArg Complex.re (Polygon.norm_mul_exp_ccwAngle_mul_I (toC x) (toC y))
   rw [hang, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
     Complex.exp_ofReal_mul_I_re, Real.cos_pi_div_two, mul_zero, hdiv] at hre; norm_num at hre
+
 /-- Negative witness: the non-origin-symmetric rectangle $[0, 1] \times [0, 2]$ is not a
 $B$-domain. -/
 theorem not_isBDomain_rectOneTwoEuclideanFinTwo : ¬ rectOneTwoEuclideanFinTwo.IsBDomain :=

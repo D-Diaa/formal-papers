@@ -23,8 +23,10 @@ namespace Complex
 /-! ### Weak upper half-plane and weak Bridgeland phase -/
 /-- The weak upper half-plane `ℍ_w = {z ∈ ℂ | 0 < z.im ∨ (z.im = 0 ∧ z.re ≤ 0)} = ℍ ∪ {0}`. -/
 def MemWeakUpperHalfPlane (z : ℂ) : Prop := 0 < z.im ∨ (z.im = 0 ∧ z.re ≤ 0)
+
 theorem memWeakUpperHalfPlane_def (z : ℂ) :
     z.MemWeakUpperHalfPlane = (0 < z.im ∨ (z.im = 0 ∧ z.re ≤ 0)) := (rfl)
+
 @[simp, grind =] theorem memWeakUpperHalfPlane_iff {z : ℂ} :
     z.MemWeakUpperHalfPlane ↔ 0 < z.im ∨ (z.im = 0 ∧ z.re ≤ 0) := Iff.rfl
 section WeakUpperHalfPlane
@@ -35,39 +37,54 @@ theorem memWeakUpperHalfPlane_iff_eq_zero_or_memSemiClosedUpperHalfPlane :
   refine ⟨fun h ↦ h.elim (Or.inr ∘ Or.inl) fun ⟨hi, hr⟩ ↦ (eq_or_lt_of_le hr).elim
       (fun h0 ↦ Or.inl (Complex.ext h0 hi)) (Or.inr ∘ Or.inr ∘ And.intro hi),
     fun h ↦ by rcases h with rfl | hi | ⟨hi, hr⟩ <;> [simp; exact .inl hi; exact .inr ⟨hi, hr.le⟩]⟩
+
 theorem MemSemiClosedUpperHalfPlane.memWeakUpperHalfPlane (hz : z.MemSemiClosedUpperHalfPlane) :
     z.MemWeakUpperHalfPlane :=
   memWeakUpperHalfPlane_iff_eq_zero_or_memSemiClosedUpperHalfPlane.mpr (Or.inr hz)
+
 theorem MemWeakUpperHalfPlane.add (hz : z.MemWeakUpperHalfPlane) (hw : w.MemWeakUpperHalfPlane) :
     (z + w).MemWeakUpperHalfPlane := by
   rw [memWeakUpperHalfPlane_iff, add_im, add_re]
   rcases hz with _ | ⟨_, _⟩ <;> rcases hw with _ | ⟨_, _⟩ <;>
     first | exact Or.inl (by linarith) | exact Or.inr ⟨by linarith, by linarith⟩
+
 theorem MemWeakUpperHalfPlane.ofReal_mul {c : ℝ} (hc : 0 ≤ c) (hz : z.MemWeakUpperHalfPlane) :
     ((c : ℂ) * z).MemWeakUpperHalfPlane := by
   rcases eq_or_lt_of_le hc with rfl | hcpos; · simp
   rw [memWeakUpperHalfPlane_iff, re_ofReal_mul, im_ofReal_mul]
   exact hz.elim (Or.inl ∘ mul_pos hcpos)
     fun ⟨h0, hr⟩ ↦ Or.inr ⟨by simp [h0], mul_nonpos_of_nonneg_of_nonpos hc hr⟩
+
 theorem memWeakUpperHalfPlane_zero : (0 : ℂ).MemWeakUpperHalfPlane := by simp
+
 theorem memWeakUpperHalfPlane_I : Complex.I.MemWeakUpperHalfPlane := by simp
+
 theorem memWeakUpperHalfPlane_neg_one : (-1 : ℂ).MemWeakUpperHalfPlane := by simp
+
 theorem not_memWeakUpperHalfPlane_one : ¬ (1 : ℂ).MemWeakUpperHalfPlane := by simp
+
 theorem not_memWeakUpperHalfPlane_neg_I : ¬ (-Complex.I).MemWeakUpperHalfPlane := by simp
+
 /-- Normalized weak phase `φ_w(z) ∈ (0, 1]` on `ℍ_w` (`1` at `0`, `z.bridgelandPhase` otherwise). -/
 noncomputable def weakPhase (z : ℂ) : ℝ :=
   @ite ℝ (z = 0) (Classical.propDecidable _) 1 z.bridgelandPhase
+
 theorem weakPhase_def (z : ℂ) :
     z.weakPhase = @ite ℝ (z = 0) (Classical.propDecidable _) 1 z.bridgelandPhase := (rfl)
+
 @[simp, grind =] theorem weakPhase_zero : (0 : ℂ).weakPhase = 1 := by rw [weakPhase_def]; simp
+
 @[simp, grind =] theorem weakPhase_of_ne_zero (hz : z ≠ 0) :
     z.weakPhase = z.bridgelandPhase := by rw [weakPhase_def]; simp [hz]
+
 theorem weakPhase_of_memSemiClosedUpperHalfPlane (hz : z.MemSemiClosedUpperHalfPlane) :
     z.weakPhase = z.bridgelandPhase := weakPhase_of_ne_zero hz.ne_zero
+
 theorem weakPhase_mem_Ioc (hz : z.MemWeakUpperHalfPlane) : z.weakPhase ∈ Set.Ioc 0 1 := by
   rcases memWeakUpperHalfPlane_iff_eq_zero_or_memSemiClosedUpperHalfPlane.mp hz with rfl | hH
   exacts [by simp, by rwa [weakPhase_of_memSemiClosedUpperHalfPlane hH,
     ← memSemiClosedUpperHalfPlane_iff_bridgelandPhase_mem_Ioc]]
+
 theorem weakPhase_eq_one_iff (hz : z.MemWeakUpperHalfPlane) : z.weakPhase = 1 ↔ z.im = 0 := by
   rcases memWeakUpperHalfPlane_iff_eq_zero_or_memSemiClosedUpperHalfPlane.mp hz with rfl | hH
   · simp
@@ -75,11 +92,13 @@ theorem weakPhase_eq_one_iff (hz : z.MemWeakUpperHalfPlane) : z.weakPhase = 1 �
     div_eq_one_iff_eq Real.pi_ne_zero, arg_eq_pi_iff]
   rcases memSemiClosedUpperHalfPlane_iff.mp hH with him | ⟨him, hre⟩
   exacts [⟨And.right, fun h ↦ (him.ne' h).elim⟩, ⟨And.right, fun _ ↦ ⟨hre, him⟩⟩]
+
 theorem weakPhase_ofReal_mul {c : ℝ} (hc : 0 < c) (z : ℂ) :
     ((c : ℂ) * z).weakPhase = z.weakPhase := by
   by_cases hz : z = 0; · simp [hz]
   rw [weakPhase_of_ne_zero (mul_ne_zero (Complex.ofReal_ne_zero.mpr hc.ne') hz),
     weakPhase_of_ne_zero hz, bridgelandPhase_ofReal_mul hc]
+
 theorem weakPhase_le_iff (hz : z.MemWeakUpperHalfPlane) (hw : w.MemWeakUpperHalfPlane) :
     z.weakPhase ≤ w.weakPhase ↔ (z = 0 → w.im = 0) ∧ z.im * w.re ≤ w.im * z.re := by
   rcases memWeakUpperHalfPlane_iff_eq_zero_or_memSemiClosedUpperHalfPlane.mp hz with rfl | hzH <;>
@@ -88,6 +107,7 @@ theorem weakPhase_le_iff (hz : z.MemWeakUpperHalfPlane) (hw : w.MemWeakUpperHalf
   · simp [← weakPhase_eq_one_iff hw, le_antisymm_iff, (weakPhase_mem_Ioc hw).2]
   · simp [hzH.ne_zero, (memSemiClosedUpperHalfPlane_iff_bridgelandPhase_mem_Ioc.mp hzH).2]
   · simp [weakPhase_of_memSemiClosedUpperHalfPlane hwH, hzH.ne_zero, bridgelandPhase_le_iff hzH hwH]
+
 theorem weakPhase_lt_iff (hz : z.MemWeakUpperHalfPlane) (hw : w.MemWeakUpperHalfPlane) :
     z.weakPhase < w.weakPhase ↔ (w = 0 ∧ 0 < z.im) ∨ z.im * w.re < w.im * z.re := by
   rw [← not_le, weakPhase_le_iff hw hz, not_and_or, not_le]
@@ -96,6 +116,7 @@ theorem weakPhase_lt_iff (hz : z.MemWeakUpperHalfPlane) (hw : w.MemWeakUpperHalf
     try simp [hwH.ne_zero]
   exacts [by simp, by
     rcases memSemiClosedUpperHalfPlane_iff.mp hzH with h | ⟨h, _⟩ <;> [simp [h, h.ne']; simp [h]]]
+
 theorem weakPhase_le_add_iff (hz₁ : z₁.MemWeakUpperHalfPlane) (hz₃ : z₃.MemWeakUpperHalfPlane) :
     z₁.weakPhase ≤ (z₁ + z₃).weakPhase ↔ z₁.weakPhase ≤ z₃.weakPhase := by
   rcases memWeakUpperHalfPlane_iff_eq_zero_or_memSemiClosedUpperHalfPlane.mp hz₁ with rfl | h₁ <;>
@@ -103,6 +124,7 @@ theorem weakPhase_le_add_iff (hz₁ : z₁.MemWeakUpperHalfPlane) (hz₃ : z₃.
     try simp [(weakPhase_mem_Ioc hz₁).2]
   rw [weakPhase_of_memSemiClosedUpperHalfPlane h₁, weakPhase_of_memSemiClosedUpperHalfPlane h₃,
     weakPhase_of_memSemiClosedUpperHalfPlane (h₁.add h₃), bridgelandPhase_le_add_iff h₁ h₃]
+
 theorem weakPhase_add_le_of_le (hz₁ : z₁.MemWeakUpperHalfPlane) (hz₃ : z₃.MemWeakUpperHalfPlane)
     (h : z₁.weakPhase ≤ z₃.weakPhase) : (z₁ + z₃).weakPhase ≤ z₃.weakPhase := by
   rcases memWeakUpperHalfPlane_iff_eq_zero_or_memSemiClosedUpperHalfPlane.mp hz₁ with rfl | h₁ <;>
@@ -111,6 +133,7 @@ theorem weakPhase_add_le_of_le (hz₁ : z₁.MemWeakUpperHalfPlane) (hz₃ : z�
   rw [weakPhase_of_memSemiClosedUpperHalfPlane h₁, weakPhase_of_memSemiClosedUpperHalfPlane h₃] at h
   rw [weakPhase_of_memSemiClosedUpperHalfPlane (h₁.add h₃), weakPhase_of_memSemiClosedUpperHalfPlane
     h₃, bridgelandPhase_add_le_iff h₁ h₃]; exact h
+
 theorem weakPhase_add_le_iff (hz₁ : z₁.MemSemiClosedUpperHalfPlane)
     (hz₃ : z₃.MemWeakUpperHalfPlane) :
     (z₁ + z₃).weakPhase ≤ z₃.weakPhase ↔ z₁.weakPhase ≤ z₃.weakPhase := by
@@ -118,9 +141,11 @@ theorem weakPhase_add_le_iff (hz₁ : z₁.MemSemiClosedUpperHalfPlane)
   · simp [(weakPhase_mem_Ioc hz₁.memWeakUpperHalfPlane).2]
   · rw [weakPhase_of_memSemiClosedUpperHalfPlane hz₁, weakPhase_of_memSemiClosedUpperHalfPlane h₃,
       weakPhase_of_memSemiClosedUpperHalfPlane (hz₁.add h₃), bridgelandPhase_add_le_iff hz₁ h₃]
+
 theorem weakPhase_add_lt_iff (hz₁ : z₁.MemWeakUpperHalfPlane) (hz₃ : z₃.MemWeakUpperHalfPlane) :
     (z₁ + z₃).weakPhase < z₃.weakPhase ↔ z₁.weakPhase < z₃.weakPhase := by
   rw [← not_le, add_comm z₁ z₃, weakPhase_le_add_iff hz₃ hz₁, not_le]
+
 theorem weakPhase_lt_add_iff (hz₁ : z₁.MemWeakUpperHalfPlane)
     (hz₃ : z₃.MemSemiClosedUpperHalfPlane) :
     z₁.weakPhase < (z₁ + z₃).weakPhase ↔ z₁.weakPhase < z₃.weakPhase := by
@@ -150,6 +175,7 @@ namespace WeakAbelianStabilityFunction
 theorem ext_of {Z₁ Z₂ : WeakAbelianStabilityFunction A}
     (h : ∀ X : A, Z₁.charge (AbelianK0.of X) = Z₂.charge (AbelianK0.of X)) : Z₁ = Z₂ :=
   WeakAbelianStabilityFunction.ext (AbelianK0.hom_ext h)
+
 /-- View any Bridgeland `AbelianStabilityFunction A` as a `WeakAbelianStabilityFunction A`. -/
 def ofAbelianStabilityFunction (Z : AbelianStabilityFunction A) :
     WeakAbelianStabilityFunction A where
@@ -158,23 +184,31 @@ def ofAbelianStabilityFunction (Z : AbelianStabilityFunction A) :
     by_cases hE : IsZero E
     · rw [AbelianK0.of_eq_zero_of_isZero hE, map_zero]; exact Complex.memWeakUpperHalfPlane_zero
     · exact (Z.charge_mem_upperHalfPlane hE).memWeakUpperHalfPlane
+
 @[simp, grind =] theorem ofAbelianStabilityFunction_charge (Z : AbelianStabilityFunction A) :
     (ofAbelianStabilityFunction Z).charge = Z.charge := (rfl)
+
 /-- The weak phase `φ_Z(E) ∈ (0, 1]` of `E : A` (equal to `1` when `Z([E]) = 0`). -/
 noncomputable def phase (Z : WeakAbelianStabilityFunction A) (E : A) : ℝ :=
   (Z.charge (AbelianK0.of E)).weakPhase
+
 theorem phase_def (Z : WeakAbelianStabilityFunction A) (E : A) :
     Z.phase E = (Z.charge (AbelianK0.of E)).weakPhase := (rfl)
+
 theorem phase_mem_Ioc (Z : WeakAbelianStabilityFunction A) (E : A) : Z.phase E ∈ Set.Ioc 0 1 :=
   Complex.weakPhase_mem_Ioc (Z.charge_mem_weakUpperHalfPlane E)
+
 theorem phase_congr (Z : WeakAbelianStabilityFunction A) {E E' : A} (e : E ≅ E') :
     Z.phase E = Z.phase E' := by rw [phase_def, phase_def, AbelianK0.of_congr e]
+
 theorem phase_eq_one_of_charge_eq_zero (Z : WeakAbelianStabilityFunction A) {E : A}
     (h0 : Z.charge (AbelianK0.of E) = 0) : Z.phase E = 1 := by
   rw [phase_def, h0, Complex.weakPhase_zero]
+
 theorem phase_eq_one_iff (Z : WeakAbelianStabilityFunction A) (E : A) :
     Z.phase E = 1 ↔ (Z.charge (AbelianK0.of E)).im = 0 :=
   Complex.weakPhase_eq_one_iff (Z.charge_mem_weakUpperHalfPlane E)
+
 theorem phase_ofAbelianStabilityFunction {Z : AbelianStabilityFunction A} {E : A}
     (hE : ¬ IsZero E) :
     (ofAbelianStabilityFunction Z).phase E = (Z.charge (AbelianK0.of E)).bridgelandPhase :=
@@ -183,6 +217,7 @@ end WeakAbelianStabilityFunction
 /-- `E : A` is weak `Z`-semistable if `¬ IsZero E` and `Z.phase F ≤ Z.phase E` on subobjects. -/
 def IsWeakZSemistable (Z : WeakAbelianStabilityFunction A) (E : A) : Prop :=
   ¬ IsZero E ∧ ∀ ⦃F : A⦄ (i : F ⟶ E) [Mono i], ¬ IsZero F → Z.phase F ≤ Z.phase E
+
 theorem isWeakZSemistable_def (Z : WeakAbelianStabilityFunction A) (E : A) :
     IsWeakZSemistable Z E =
       (¬ IsZero E ∧ ∀ ⦃F : A⦄ (i : F ⟶ E) [Mono i], ¬ IsZero F → Z.phase F ≤ Z.phase E) := (rfl)
@@ -190,14 +225,18 @@ section WeakSemistableAPI
 variable {Z : WeakAbelianStabilityFunction A} {E E' Q X Y : A}
 @[simp, grind =] theorem isWeakZSemistable_iff : IsWeakZSemistable Z E ↔
     ¬ IsZero E ∧ ∀ ⦃F : A⦄ (i : F ⟶ E) [Mono i], ¬ IsZero F → Z.phase F ≤ Z.phase E := Iff.rfl
+
 theorem IsWeakZSemistable.of_iso (hE : IsWeakZSemistable Z E) (e : E ≅ E') :
     IsWeakZSemistable Z E' :=
   ⟨fun h0 ↦ hE.1 (h0.of_iso e), fun _ i _ hF ↦ by rw [← Z.phase_congr e]; exact hE.2 (i ≫ e.inv) hF⟩
+
 theorem isWeakZSemistable_congr (e : E ≅ E') : IsWeakZSemistable Z E ↔ IsWeakZSemistable Z E' :=
   ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 theorem IsWeakZSemistable.of_charge_eq_zero (hE : ¬ IsZero E)
     (h0 : Z.charge (AbelianK0.of E) = 0) : IsWeakZSemistable Z E :=
   ⟨hE, fun F _ _ _ ↦ (Z.phase_mem_Ioc F).2.trans_eq (Z.phase_eq_one_of_charge_eq_zero h0).symm⟩
+
 theorem IsWeakZSemistable.phase_le_of_epi (hE : IsWeakZSemistable Z E) (p : E ⟶ Q) [Epi p] :
     Z.phase E ≤ Z.phase Q := by
   by_cases hK : IsZero (kernel p)
@@ -209,6 +248,7 @@ theorem IsWeakZSemistable.phase_le_of_epi (hE : IsWeakZSemistable Z E) (p : E �
     exact Complex.weakPhase_add_le_of_le (Z.charge_mem_weakUpperHalfPlane _)
       (Z.charge_mem_weakUpperHalfPlane _) ((Complex.weakPhase_le_add_iff
         (Z.charge_mem_weakUpperHalfPlane _) (Z.charge_mem_weakUpperHalfPlane _)).mp hle)
+
 theorem isWeakZSemistable_iff_epi : IsWeakZSemistable Z E ↔ ¬ IsZero E ∧ ∀ ⦃Q : A⦄ (p : E ⟶ Q)
     [Epi p], ¬ IsZero Q → ¬ IsZero (kernel p) → Z.phase (kernel p) ≤ Z.phase Q := by
   refine and_congr_right fun _ ↦ ⟨fun hsub Q p _ _ hK ↦ ?_, fun hquot F i _ hF ↦ ?_⟩
@@ -229,6 +269,7 @@ theorem isWeakZSemistable_iff_epi : IsWeakZSemistable Z E ↔ ¬ IsZero E ∧ �
       simp only [WeakAbelianStabilityFunction.phase_def, AbelianK0.of_eq_add_of_cokernel i, map_add]
       exact (Complex.weakPhase_le_add_iff (Z.charge_mem_weakUpperHalfPlane _)
         (Z.charge_mem_weakUpperHalfPlane _)).mpr hle
+
 theorem IsWeakZSemistable.hom_eq_zero (hX : IsWeakZSemistable Z X) (hY : IsWeakZSemistable Z Y)
     (hφ : Z.phase Y < Z.phase X) (f : X ⟶ Y) : f = 0 := by
   by_contra hf
@@ -243,6 +284,7 @@ theorem isWeakZSemistable_ofAbelianStabilityFunction_iff {Z : AbelianStabilityFu
   exact and_congr_right fun hE ↦ forall₄_congr fun _ _ _ hF ↦ by
     rw [WeakAbelianStabilityFunction.phase_ofAbelianStabilityFunction hF,
       WeakAbelianStabilityFunction.phase_ofAbelianStabilityFunction hE]
+
 /-- A weak abelian Harder–Narasimhan chain of `E : A` with respect to `Z`. -/
 structure WeakAbelianHarderNarasimhanChain (Z : WeakAbelianStabilityFunction A) (E : A) where
   /-- Number of weak semistable graded factors. -/
@@ -269,12 +311,14 @@ noncomputable def ofIsZero (Z : WeakAbelianStabilityFunction A) {E : A} (hE : Is
   ⟨0, fun _ ↦ 0, Fin.elim0, Limits.isZero_zero A, (Limits.isZero_zero A).iso hE,
     fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i,
     fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i⟩
+
 /-- Length-`1` weak Harder–Narasimhan chain of a weak `Z`-semistable object `E : A`. -/
 noncomputable def single {Z : WeakAbelianStabilityFunction A} {E : A} (hE : IsWeakZSemistable Z E) :
     WeakAbelianHarderNarasimhanChain Z E :=
   ⟨1, ![0, E], ![E], Limits.isZero_zero A, Iso.refl E, fun ⟨0, _⟩ ↦ 0, fun ⟨0, _⟩ ↦ 𝟙 E,
     fun ⟨0, _⟩ ↦ zero_comp, fun ⟨0, _⟩ ↦ zero_step_shortExact E, fun ⟨0, _⟩ ↦ hE,
     fun _ _ hij ↦ by omega⟩
+
 /-- Length-`2` weak Harder–Narasimhan chain from `0 → X₁ → E → X₃ → 0` with `φ(X₃) < φ(X₁)`. -/
 noncomputable def twoStep {Z : WeakAbelianStabilityFunction A} {X₁ E X₃ : A} {f : X₁ ⟶ E}
     {g : E ⟶ X₃} {h0 : f ≫ g = 0} (hSES : (ShortComplex.mk f g h0).ShortExact)
@@ -286,6 +330,7 @@ noncomputable def twoStep {Z : WeakAbelianStabilityFunction A} {X₁ E X₃ : A}
     fun | ⟨0, _⟩ => zero_step_shortExact X₁ | ⟨1, _⟩ => hSES,
     fun | ⟨0, _⟩ => h₁ | ⟨1, _⟩ => h₃,
     fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp [hφ] at hij ⊢⟩
+
 theorem not_isZero_grade {Z : WeakAbelianStabilityFunction A} {E : A}
     (C : WeakAbelianHarderNarasimhanChain Z E) (i : Fin C.length) : ¬ IsZero (C.grade i) :=
   (isWeakZSemistable_iff.mp (C.grade_semistable i)).1
@@ -294,10 +339,13 @@ namespace WeakAbelianStabilityFunction
 /-- `Z` has the Harder–Narasimhan property if every object admits a weak Harder–Narasimhan chain. -/
 def HasHarderNarasimhan (Z : WeakAbelianStabilityFunction A) : Prop :=
   ∀ E : A, Nonempty (WeakAbelianHarderNarasimhanChain Z E)
+
 theorem hasHarderNarasimhan_def (Z : WeakAbelianStabilityFunction A) :
     Z.HasHarderNarasimhan = ∀ E : A, Nonempty (WeakAbelianHarderNarasimhanChain Z E) := (rfl)
+
 @[simp, grind =] theorem hasHarderNarasimhan_iff {Z : WeakAbelianStabilityFunction A} :
     Z.HasHarderNarasimhan ↔ ∀ E : A, Nonempty (WeakAbelianHarderNarasimhanChain Z E) := Iff.rfl
+
 theorem hasHarderNarasimhan_ofAbelianStabilityFunction_iff {Z : AbelianStabilityFunction A} :
     (ofAbelianStabilityFunction Z).HasHarderNarasimhan ↔ Z.HasHarderNarasimhan := by
   rw [hasHarderNarasimhan_iff, AbelianStabilityFunction.hasHarderNarasimhan_iff]
@@ -345,10 +393,13 @@ def ofBridgelandPreStability (σ : BridgelandPreStability D) : WeakBridgelandPre
   exists_int_of_charge_eq_zero φ _ hslice hE h0 := by
     obtain ⟨m, hm, hZ⟩ := σ.exists_pos_charge_eq φ hslice hE; rw [h0] at hZ
     exact ((mul_ne_zero (Complex.ofReal_ne_zero.mpr hm.ne') (Complex.exp_ne_zero _)) hZ.symm).elim
+
 @[simp, grind =] theorem ofBridgelandPreStability_charge (σ : BridgelandPreStability D) :
     (ofBridgelandPreStability σ).charge = σ.charge := (rfl)
+
 @[simp, grind =] theorem ofBridgelandPreStability_slicing (σ : BridgelandPreStability D) :
     (ofBridgelandPreStability σ).slicing = σ.slicing := (rfl)
+
 theorem charge_mem_weakUpperHalfPlane_of_slice (σ : WeakBridgelandPreStability D) {φ : ℝ}
     (hφ : φ ∈ Set.Ioc 0 1) {E : D} (hslice : σ.slicing.slice φ E) (hE : ¬ IsZero E) :
     (σ.charge (TriangulatedK0.of E)).MemWeakUpperHalfPlane := by
@@ -357,6 +408,7 @@ theorem charge_mem_weakUpperHalfPlane_of_slice (σ : WeakBridgelandPreStability 
   rw [hZ, show (Real.pi * φ : ℂ) * Complex.I = ((φ * Real.pi : ℝ) : ℂ) * Complex.I by
     push_cast; ring]
   exact (Complex.memSemiClosedUpperHalfPlane_mul_exp_pi_mul_I hmpos hφ).memWeakUpperHalfPlane
+
 theorem weakPhase_charge_of_slice (σ : WeakBridgelandPreStability D) {φ : ℝ}
     (hφ : φ ∈ Set.Ioc 0 1) {E : D} (hslice : σ.slicing.slice φ E) (hE : ¬ IsZero E) :
     (σ.charge (TriangulatedK0.of E)).weakPhase = φ := by
@@ -370,6 +422,7 @@ theorem weakPhase_charge_of_slice (σ : WeakBridgelandPreStability D) {φ : ℝ}
     rw [Complex.weakPhase_of_ne_zero h0, hZ,
       show (Real.pi * φ : ℂ) * Complex.I = ((φ * Real.pi : ℝ) : ℂ) * Complex.I by push_cast; ring]
     exact Complex.bridgelandPhase_mul_exp_pi_mul_I hmpos hφ
+
 private lemma exists_tower_phase_mem_Ioc (σ : WeakBridgelandPreStability D) {E : D}
     (hIoc : σ.slicing.sliceIoc 0 1 E) (hE : ¬ IsZero E) :
     ∃ T : HarderNarasimhanTower σ.slicing.slice E,
@@ -379,6 +432,7 @@ private lemma exists_tower_phase_mem_Ioc (σ : WeakBridgelandPreStability D) {E 
     (T₁.phase_strictAnti.antitone (Fin.mk_le_mk.mpr (Nat.zero_le i.1))).trans
       ((σ.slicing.topPhase_eq T₁ T₂ hE).le.trans
         (hT₂ ⟨0, (σ.slicing.tower_length_pos_iff T₂).mpr hE⟩))⟩⟩
+
 private lemma sum_mem_weakUpperHalfPlane_and_phase_le :
     ∀ (m : ℕ) (z : Fin m → ℂ), (∀ i, (z i).MemWeakUpperHalfPlane) →
       (StrictAnti fun i ↦ (z i).weakPhase) → ∀ (hm : 0 < m),
@@ -395,6 +449,7 @@ private lemma sum_mem_weakUpperHalfPlane_and_phase_le :
         rw [add_comm]; exact (Complex.weakPhase_add_lt_iff hsum' (hz 0)).mpr
           (hle'.trans_lt (hanti (Fin.mk_lt_mk.mpr zero_lt_one)))
       rw [Fin.sum_univ_succ]; exact ⟨(hz 0).add hsum', hlt.le, fun _ ↦ hlt⟩
+
 private lemma tower_charge_sum_spec (σ : WeakBridgelandPreStability D) {E : D}
     (T : HarderNarasimhanTower σ.slicing.slice E) (hm : 0 < T.length)
     (hT : ∀ i : Fin T.length, T.phase i ∈ Set.Ioc 0 1) :
@@ -411,6 +466,7 @@ private lemma tower_charge_sum_spec (σ : WeakBridgelandPreStability D) {E : D}
   rwa [← map_sum, ← BridgelandPreStability.triangulatedK0_of_tower T,
     σ.weakPhase_charge_of_slice (hT ⟨0, hm⟩) (T.grade_mem ⟨0, hm⟩) (T.not_isZero_grade ⟨0, hm⟩)]
     at hspec
+
 theorem charge_mem_weakUpperHalfPlane_of_sliceIoc (σ : WeakBridgelandPreStability D) {E : D}
     (hIoc : σ.slicing.sliceIoc 0 1 E) :
     (σ.charge (TriangulatedK0.of E)).MemWeakUpperHalfPlane := by
@@ -434,6 +490,7 @@ theorem tower_prop_of_ext {slice : ℝ → ObjectProperty D} {Q : ObjectProperty
   intro k; induction k with
   | zero => intro _; exact Q.prop_of_isZero T.isZero_zero
   | succ k ih => intro hk; exact hext (T.distinguished ⟨k, hk⟩) (ih (Nat.le_of_succ_le hk)) (hg _)
+
 private noncomputable def shiftTowerBy {slice : ℝ → ObjectProperty D}
     (hshift : ∀ (n : ℤ) (φ : ℝ) (X : D), slice (φ + n) (X⟦n⟧) ↔ slice φ X)
     {E : D} (T : HarderNarasimhanTower slice E) (n : ℤ) : HarderNarasimhanTower slice (E⟦n⟧) :=
@@ -445,6 +502,7 @@ private noncomputable def shiftTowerBy {slice : ℝ → ObjectProperty D}
     fun i ↦ n.negOnePow • (T.mor₁ i)⟦n⟧', fun i ↦ n.negOnePow • (T.mor₂ i)⟦n⟧',
     fun i ↦ n.negOnePow • (T.mor₃ i)⟦n⟧' ≫ (shiftFunctorComm D 1 n).hom.app _,
     fun i ↦ Triangle.shift_distinguished _ (T.distinguished i) n⟩
+
 private noncomputable def snocTower {slice : ℝ → ObjectProperty D} {E E' A : D}
     (T : HarderNarasimhanTower slice E) {ψ : ℝ} (hψ : ∀ i : Fin T.length, ψ < T.phase i)
     (hA : slice ψ A) (hA0 : ¬ IsZero A) {u : E ⟶ E'} {v : E' ⟶ A} {w : A ⟶ E⟦(1 : ℤ)⟧}
@@ -528,6 +586,7 @@ private lemma exists_concat_tower {slice : ℝ → ObjectProperty D}
       fun ⟨jQ, hjQ⟩ ↦ Or.inr ⟨⟨1 + jQ.1, by omega⟩, hjQ.trans (hphQ jQ)⟩⟩
     by_cases hr : rM.1 < TX.length
     exacts [Or.inl ⟨⟨rM.1, hr⟩, hrM.trans (hTM_lt hr)⟩, Or.inr ⟨⟨0, hm⟩, hrM.trans (hTM_ge hr)⟩]
+
 /-- Split off the initial nonzero semistable subobject `T.obj 1` from a positive-length
 Harder–Narasimhan tower of a Bridgeland slicing `P`. -/
 theorem slicing_tower_first_step (P : Slicing D) {A : D}
@@ -559,6 +618,7 @@ namespace WeakBridgelandPreStability
 private lemma mem_tStructure_zero_heart_iff (σ : WeakBridgelandPreStability D) (X : D) :
     (σ.slicing.tStructure 0).heart X ↔ σ.slicing.sliceIoc 0 1 X := by
   have h := congr_fun (σ.slicing.tStructure_heart 0) X; rw [zero_add] at h; exact h.to_iff
+
 theorem slice_iff_of_sliceIoc (σ : WeakBridgelandPreStability D) {φ : ℝ} (hφ : φ ∈ Set.Ioc 0 1)
     {E : D} (hEIoc : σ.slicing.sliceIoc 0 1 E) :
     σ.slicing.slice φ E ↔ IsZero E ∨
@@ -599,6 +659,7 @@ theorem slice_iff_of_sliceIoc (σ : WeakBridgelandPreStability D) {φ : ℝ} (h�
     exact (σ.slicing.slice φ).prop_of_iso
       (eqToIso (congr_arg T.obj (Fin.ext hlen1.symm : ⟨1, _⟩ = Fin.last T.length)) ≪≫ T.isoLast)
       ((le_antisymm hle (hphE ▸ hsum.2.1)) ▸ hX₁)
+
 /-- Restrict `σ : WeakBridgelandPreStability D` to `Z ∘ ι_*` on `(σ.slicing.tStructure 0).heart`. -/
 noncomputable def heartWeakStabilityFunction (σ : WeakBridgelandPreStability D) :
     WeakAbelianStabilityFunction (σ.slicing.tStructure 0).heart.FullSubcategory where
@@ -607,14 +668,17 @@ noncomputable def heartWeakStabilityFunction (σ : WeakBridgelandPreStability D)
     change (σ.charge ((σ.slicing.tStructure 0).heartToTriangulatedK0 _)).MemWeakUpperHalfPlane
     rw [(σ.slicing.tStructure 0).heartToTriangulatedK0_of]
     exact σ.charge_mem_weakUpperHalfPlane_of_sliceIoc ((σ.mem_tStructure_zero_heart_iff _).mp E.2)
+
 @[simp, grind =] theorem heartWeakStabilityFunction_charge_of (σ : WeakBridgelandPreStability D)
     (E : (σ.slicing.tStructure 0).heart.FullSubcategory) :
     σ.heartWeakStabilityFunction.charge (AbelianK0.of E) = σ.charge (TriangulatedK0.of E.obj) :=
   congrArg σ.charge ((σ.slicing.tStructure 0).heartToTriangulatedK0_of E)
+
 @[simp, grind =] theorem heartWeakStabilityFunction_phase (σ : WeakBridgelandPreStability D)
     (E : (σ.slicing.tStructure 0).heart.FullSubcategory) :
     σ.heartWeakStabilityFunction.phase E = (σ.charge (TriangulatedK0.of E.obj)).weakPhase :=
   congrArg Complex.weakPhase (σ.heartWeakStabilityFunction_charge_of E)
+
 theorem slice_iff_isWeakZSemistable_of_mem_heart (σ : WeakBridgelandPreStability D) {φ : ℝ}
     (hφ : φ ∈ Set.Ioc 0 1) (E : (σ.slicing.tStructure 0).heart.FullSubcategory) :
     σ.slicing.slice φ E.obj ↔ IsZero E ∨
@@ -645,6 +709,7 @@ theorem slice_iff_isWeakZSemistable_of_mem_heart (σ : WeakBridgelandPreStabilit
       (ObjectProperty.hom_ext _ (comp_distTriang_mor_zero₁₂ _ hΔ)))).mpr ⟨h, hΔ⟩).mono_f
     simpa only [heartWeakStabilityFunction_phase] using
       hss.2 f' fun hZ ↦ hF0 (t₀.heart.ι.map_isZero hZ)
+
 theorem hasHarderNarasimhan_heartWeakStabilityFunction (σ : WeakBridgelandPreStability D) :
     σ.heartWeakStabilityFunction.HasHarderNarasimhan := fun E ↦ by
   let t₀ := σ.slicing.tStructure 0
@@ -682,9 +747,11 @@ variable (t : TStructure D) (Z₀ : WeakAbelianStabilityFunction t.heart.FullSub
 def heartWeakStabilitySlice (φ : ℝ) : ObjectProperty D :=
   fun X ↦ IsZero X ∨ ∃ (n : ℤ) (hX : t.heart (X⟦n⟧)), φ + n ∈ Set.Ioc 0 1 ∧
     IsWeakZSemistable Z₀ ⟨X⟦n⟧, hX⟩ ∧ Z₀.phase ⟨X⟦n⟧, hX⟩ = φ + n
+
 theorem heartWeakStabilitySlice_def (φ : ℝ) (X : D) :
     t.heartWeakStabilitySlice Z₀ φ X = (IsZero X ∨ ∃ (n : ℤ) (hX : t.heart (X⟦n⟧)),
       φ + n ∈ Set.Ioc 0 1 ∧ IsWeakZSemistable Z₀ ⟨X⟦n⟧, hX⟩ ∧ Z₀.phase ⟨X⟦n⟧, hX⟩ = φ + n) := (rfl)
+
 theorem heartWeakStabilitySlice_of_mem_heart {A : t.heart.FullSubcategory}
     (hss : IsWeakZSemistable Z₀ A) {φ : ℝ} (hph : Z₀.phase A = φ) :
     t.heartWeakStabilitySlice Z₀ φ A.obj :=
@@ -693,6 +760,7 @@ theorem heartWeakStabilitySlice_of_mem_heart {A : t.heart.FullSubcategory}
   let eH : A ≅ ⟨(A.obj)⟦(0 : ℤ)⟧, hH0⟩ := t.heart.isoMk e0.symm
   Or.inr ⟨0, hH0, by simpa using (hph ▸ Z₀.phase_mem_Ioc A), hss.of_iso eH, by
     rw [← Z₀.phase_congr eH, hph, Int.cast_zero, add_zero]⟩
+
 instance instIsClosedUnderIsomorphismsHeartWeakStabilitySlice (φ : ℝ) :
     (t.heartWeakStabilitySlice Z₀ φ).IsClosedUnderIsomorphisms where
   of_iso {X Y} e hX := hX.elim (fun h0 ↦ Or.inl (h0.of_iso e.symm)) fun ⟨n, hXn, hIoc, hss, hph⟩ ↦
@@ -700,8 +768,10 @@ instance instIsClosedUnderIsomorphismsHeartWeakStabilitySlice (φ : ℝ) :
     let eH : (⟨X⟦n⟧, hXn⟩ : t.heart.FullSubcategory) ≅ ⟨Y⟦n⟧, hYn⟩ :=
       t.heart.isoMk ((shiftFunctor D n).mapIso e)
     Or.inr ⟨n, hYn, hIoc, hss.of_iso eH, by rwa [← Z₀.phase_congr eH]⟩
+
 instance instContainsZeroHeartWeakStabilitySlice (φ : ℝ) :
     (t.heartWeakStabilitySlice Z₀ φ).ContainsZero := ⟨⟨0, isZero_zero D, Or.inl (isZero_zero D)⟩⟩
+
 private lemma heartWeakStabilitySlice_shift (m : ℤ) (φ : ℝ) (X : D) :
     t.heartWeakStabilitySlice Z₀ (φ + m) (X⟦m⟧) ↔ t.heartWeakStabilitySlice Z₀ φ X := by
   refine ⟨?_, ?_⟩
@@ -720,6 +790,7 @@ private lemma heartWeakStabilitySlice_shift (m : ℤ) (φ : ℝ) (X : D) :
       have hadd : φ + (m : ℝ) + ((k - m : ℤ) : ℝ) = φ + (k : ℝ) := by push_cast; ring
       exact Or.inr ⟨k - m, _, hadd.symm ▸ hIoc, hss.of_iso eH, by
         rw [← Z₀.phase_congr eH, hph, hadd]⟩
+
 private lemma heartWeakStabilitySlice_hom_eq_zero ⦃φ₁ φ₂ : ℝ⦄ (hφ : φ₂ < φ₁)
     ⦃X Y : D⦄ (hX : t.heartWeakStabilitySlice Z₀ φ₁ X) (hY : t.heartWeakStabilitySlice Z₀ φ₂ Y)
     (f : X ⟶ Y) : f = 0 := by
@@ -739,6 +810,7 @@ private lemma heartWeakStabilitySlice_hom_eq_zero ⦃φ₁ φ₂ : ℝ⦄ (hφ :
       exact congr_arg (·.hom) (hss₁.hom_eq_zero hss₂ (by rw [hph₁, hph₂]; linarith)
         (ObjectProperty.homMk (f⟦n₁⟧') :
           (⟨X⟦n₁⟧, hXn₁⟩ : t.heart.FullSubcategory) ⟶ ⟨Y⟦n₁⟧, hYn₂⟩)))
+
 private noncomputable def towerOfWeakAbelianChain {A : t.heart.FullSubcategory}
     (C : WeakAbelianHarderNarasimhanChain Z₀ A) :
     HarderNarasimhanTower (t.heartWeakStabilitySlice Z₀) (t.heart.ι.obj A) :=
@@ -750,6 +822,7 @@ private noncomputable def towerOfWeakAbelianChain {A : t.heart.FullSubcategory}
     fun i hZ ↦ C.not_isZero_grade i (IsZero.of_full_of_faithful_of_isZero t.heart.ι _ hZ),
     fun i ↦ t.heart.ι.map (C.mor₁ i), fun i ↦ t.heart.ι.map (C.mor₂ i),
     fun i ↦ (stepTri i).choose, fun i ↦ (stepTri i).choose_spec⟩
+
 private lemma exists_tower_heartWeakStabilitySlice (hHN : Z₀.HasHarderNarasimhan) :
     ∀ (k : ℕ) (X : D) (a b : ℤ) (_ : t.IsGE X a) (_ : t.IsLE X b), (b + 1 - a).toNat ≤ k →
       ∃ T : HarderNarasimhanTower (t.heartWeakStabilitySlice Z₀) X,
@@ -778,6 +851,7 @@ private lemma exists_tower_heartWeakStabilitySlice (hHN : Z₀.HasHarderNarasimh
       · rw [hi]; have h1 := hT₁ i; push_cast at h1; exact ⟨by linarith [h1.1], h1.2⟩
       · rw [hj]; have h2 := hT₂ j; have habR : (a : ℝ) ≤ (b : ℝ) := mod_cast (not_lt.mp hba)
         exact ⟨h2.1, by linarith [h2.2]⟩
+
 /-- Construct a Bridgeland slicing on `D` from `(t, Z₀)` with `[t.IsBounded]`. -/
 noncomputable def slicingOfHeartWeakStability [t.IsBounded] (hHN : Z₀.HasHarderNarasimhan) :
     Slicing D where
@@ -785,9 +859,11 @@ noncomputable def slicingOfHeartWeakStability [t.IsBounded] (hHN : Z₀.HasHarde
   hom_eq_zero := heartWeakStabilitySlice_hom_eq_zero t Z₀
   exists_harderNarasimhan E := let ⟨a, b, ha, hb⟩ := t.exists_isGE_and_isLE E
     ⟨(exists_tower_heartWeakStabilitySlice t Z₀ hHN (b + 1 - a).toNat E a b ha hb le_rfl).choose⟩
+
 @[simp, grind =] theorem slicingOfHeartWeakStability_slice [t.IsBounded]
     (hHN : Z₀.HasHarderNarasimhan) (φ : ℝ) :
     (t.slicingOfHeartWeakStability Z₀ hHN).slice φ = t.heartWeakStabilitySlice Z₀ φ := (rfl)
+
 @[simp, grind =] theorem slicingOfHeartWeakStability_tStructure_zero [t.IsBounded]
     (hHN : Z₀.HasHarderNarasimhan) : (t.slicingOfHeartWeakStability Z₀ hHN).tStructure 0 = t := by
   let P := t.slicingOfHeartWeakStability Z₀ hHN
@@ -840,6 +916,7 @@ private lemma heart_shift_charge_eq {E : D} {n : ℤ} (hEn : t.heart (E⟦n⟧))
       TriangulatedK0.of_shift, smul_smul, ← Units.val_mul, Int.units_mul_self, Units.val_one,
       one_smul]
   rw [hclass, map_zsmul, t.triangulatedToHeartK0_of_ι, map_zsmul, zsmul_eq_mul]
+
 /-- **Weak Bridgeland Reconstruction**: construct `WeakBridgelandPreStability D` from `(t, Z₀)`. -/
 noncomputable def ofHeartWeakStability (hHN : Z₀.HasHarderNarasimhan) :
     WeakBridgelandPreStability D where
@@ -875,14 +952,18 @@ noncomputable def ofHeartWeakStability (hHN : Z₀.HasHarderNarasimhan) :
       (mul_eq_zero.mp h0).resolve_left (zpow_ne_zero n (by norm_num))
     rw [WeakAbelianStabilityFunction.phase_def, hz0, Complex.weakPhase_zero] at hph
     exact ⟨1 - n, by push_cast; linarith⟩
+
 @[simp, grind =] theorem ofHeartWeakStability_charge_apply (hHN : Z₀.HasHarderNarasimhan)
     (x : TriangulatedK0 D) :
     (ofHeartWeakStability t Z₀ hHN).charge x = Z₀.charge (t.triangulatedToHeartK0 x) := (rfl)
+
 @[simp, grind =] theorem ofHeartWeakStability_slicing (hHN : Z₀.HasHarderNarasimhan) :
     (ofHeartWeakStability t Z₀ hHN).slicing = t.slicingOfHeartWeakStability Z₀ hHN := (rfl)
+
 theorem ofHeartWeakStability_slicing_tStructure_zero (hHN : Z₀.HasHarderNarasimhan) :
     (ofHeartWeakStability t Z₀ hHN).slicing.tStructure 0 = t :=
   t.slicingOfHeartWeakStability_tStructure_zero Z₀ hHN
+
 theorem ofHeartWeakStability_heartWeakStabilityFunction (hHN : Z₀.HasHarderNarasimhan)
     (E : ((ofHeartWeakStability t Z₀ hHN).slicing.tStructure 0).heart.FullSubcategory) :
     (ofHeartWeakStability t Z₀ hHN).heartWeakStabilityFunction.charge (AbelianK0.of E) =

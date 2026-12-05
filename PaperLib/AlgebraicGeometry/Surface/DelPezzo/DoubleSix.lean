@@ -113,6 +113,7 @@ def delPezzoRootReflectionEquiv (hα : IsDelPezzoRoot r α) :
 @[simp, grind =] theorem delPezzoRootReflectionEquiv_apply (hα : IsDelPezzoRoot r α)
     (v : ℤ × (Fin r → ℤ)) :
     delPezzoRootReflectionEquiv hα v = delPezzoRootReflection r α v := rfl
+
 @[simp, grind =] theorem delPezzoRootReflectionEquiv_symm (hα : IsDelPezzoRoot r α) :
     (delPezzoRootReflectionEquiv hα).symm = delPezzoRootReflectionEquiv hα :=
   LinearEquiv.ext fun _ ↦ rfl
@@ -234,26 +235,35 @@ theorem isSchlafliDoubleSix_comp_equiv (σ : Equiv.Perm (Fin 6)) :
 
 /-- First standard six-tuple $a_i = E_{6, i}$ in $\mathbb{I}_{1, 6}$. -/
 def standardSixTupleA (i : Fin 6) : ℤ × (Fin 6 → ℤ) := delPezzoExceptional 6 i
+
 theorem standardSixTupleA_def (i : Fin 6) : standardSixTupleA i = delPezzoExceptional 6 i := rfl
+
 @[simp, grind =] theorem standardSixTupleA_fst (i : Fin 6) : (standardSixTupleA i).1 = 0 := rfl
+
 @[simp, grind =] theorem standardSixTupleA_snd (i : Fin 6) :
     (standardSixTupleA i).2 = Pi.single i 1 := rfl
 
 /-- Second standard six-tuple $b_i = 2 H_6 - \sum_{j \ne i} E_{6, j}$ in $\mathbb{I}_{1, 6}$. -/
 def standardSixTupleB (i : Fin 6) : ℤ × (Fin 6 → ℤ) := (2, fun j ↦ if j = i then 0 else -1)
+
 theorem standardSixTupleB_def (i : Fin 6) :
     standardSixTupleB i = (2, fun j ↦ if j = i then 0 else -1) := rfl
+
 @[simp, grind =] theorem standardSixTupleB_fst (i : Fin 6) : (standardSixTupleB i).1 = 2 := rfl
+
 @[simp, grind =] theorem standardSixTupleB_snd_apply (i j : Fin 6) :
     (standardSixTupleB i).2 j = if j = i then 0 else -1 := rfl
 
 /-- Standard residual line class $H_6 - E_{6, i} - E_{6, j}$ in $\mathbb{I}_{1, 6}$. -/
 def standardResidualLine (i j : Fin 6) : ℤ × (Fin 6 → ℤ) :=
   (1, fun k ↦ if k = i ∨ k = j then -1 else 0)
+
 theorem standardResidualLine_def (i j : Fin 6) :
     standardResidualLine i j = (1, fun k ↦ if k = i ∨ k = j then -1 else 0) := rfl
+
 @[simp, grind =] theorem standardResidualLine_fst (i j : Fin 6) :
     (standardResidualLine i j).1 = 1 := rfl
+
 @[simp, grind =] theorem standardResidualLine_snd_apply (i j k : Fin 6) :
     (standardResidualLine i j).2 k = if k = i ∨ k = j then -1 else 0 := rfl
 
@@ -289,12 +299,15 @@ coordinatewise division of $-K_6 + \sum_i a_i$ by $3$. -/
 def doubleSixHyperplane (a : Fin 6 → ℤ × (Fin 6 → ℤ)) : ℤ × (Fin 6 → ℤ) :=
   let w := delPezzoAnticanonical 6 + ∑ i : Fin 6, a i
   (w.1 / 3, fun k ↦ w.2 k / 3)
+
 theorem doubleSixHyperplane_def (a : Fin 6 → ℤ × (Fin 6 → ℤ)) :
     doubleSixHyperplane a =
       ((delPezzoAnticanonical 6 + ∑ i : Fin 6, a i).1 / 3,
         fun k ↦ (delPezzoAnticanonical 6 + ∑ i : Fin 6, a i).2 k / 3) := rfl
+
 @[simp, grind =] theorem doubleSixHyperplane_fst (a : Fin 6 → ℤ × (Fin 6 → ℤ)) :
     (doubleSixHyperplane a).1 = (delPezzoAnticanonical 6 + ∑ i : Fin 6, a i).1 / 3 := rfl
+
 @[simp, grind =] theorem doubleSixHyperplane_snd_apply (a : Fin 6 → ℤ × (Fin 6 → ℤ)) (k : Fin 6) :
     (doubleSixHyperplane a).2 k = (delPezzoAnticanonical 6 + ∑ i : Fin 6, a i).2 k / 3 := rfl
 
@@ -518,6 +531,7 @@ def doubleSixMarkingEquiv (ha : IsDelPezzoSkewSixTuple a) :
 @[simp, grind =] theorem doubleSixMarkingEquiv_apply (ha : IsDelPezzoSkewSixTuple a)
     (v : ℤ × (Fin 6 → ℤ)) :
     doubleSixMarkingEquiv ha v = v.1 • doubleSixHyperplane a + ∑ i : Fin 6, v.2 i • a i := rfl
+
 @[simp, grind =] theorem doubleSixMarkingEquiv_symm_apply (ha : IsDelPezzoSkewSixTuple a)
     (v : ℤ × (Fin 6 → ℤ)) :
     (doubleSixMarkingEquiv ha).symm v =
@@ -573,6 +587,7 @@ theorem delPezzoForm_doubleSixMarkingEquiv (ha : IsDelPezzoSkewSixTuple a)
 /-- Double-six $E_6$ root $r_a := 2 H_a - \sum_{i} a_i$ associated to a six-tuple $a$. -/
 def doubleSixRoot (a : Fin 6 → ℤ × (Fin 6 → ℤ)) : ℤ × (Fin 6 → ℤ) :=
   (2 : ℤ) • doubleSixHyperplane a - ∑ i : Fin 6, a i
+
 theorem doubleSixRoot_def (a : Fin 6 → ℤ × (Fin 6 → ℤ)) :
     doubleSixRoot a = (2 : ℤ) • doubleSixHyperplane a - ∑ i : Fin 6, a i := rfl
 
@@ -606,6 +621,7 @@ theorem isDelPezzoRoot_doubleSixRoot (ha : IsDelPezzoSkewSixTuple a) :
 /-- Complementary six-tuple $b_i := a_i + r_a = 2 H_a - \sum_{j \ne i} a_j$. -/
 def schlafliComplement (a : Fin 6 → ℤ × (Fin 6 → ℤ)) (i : Fin 6) : ℤ × (Fin 6 → ℤ) :=
   a i + doubleSixRoot a
+
 theorem schlafliComplement_def (a : Fin 6 → ℤ × (Fin 6 → ℤ)) (i : Fin 6) :
     schlafliComplement a i = a i + doubleSixRoot a := rfl
 
@@ -790,10 +806,12 @@ $\mathcal{E}(6)$. -/
 def IsDelPezzoHalfDoubleSix (A : Finset (ℤ × (Fin 6 → ℤ))) : Prop :=
   A.card = 6 ∧ (∀ v ∈ A, IsDelPezzoMinusOne 6 v) ∧
     ∀ u ∈ A, ∀ v ∈ A, u ≠ v → delPezzoForm 6 u v = 0
+
 theorem isDelPezzoHalfDoubleSix_def (A : Finset (ℤ × (Fin 6 → ℤ))) :
     IsDelPezzoHalfDoubleSix A =
       (A.card = 6 ∧ (∀ v ∈ A, IsDelPezzoMinusOne 6 v) ∧
         ∀ u ∈ A, ∀ v ∈ A, u ≠ v → delPezzoForm 6 u v = 0) := rfl
+
 @[grind =] theorem isDelPezzoHalfDoubleSix_iff {A : Finset (ℤ × (Fin 6 → ℤ))} :
     IsDelPezzoHalfDoubleSix A ↔
       A.card = 6 ∧ (∀ v ∈ A, IsDelPezzoMinusOne 6 v) ∧
@@ -803,6 +821,7 @@ theorem isDelPezzoHalfDoubleSix_def (A : Finset (ℤ × (Fin 6 → ℤ))) :
 def halfDoubleSixRoot (A : Finset (ℤ × (Fin 6 → ℤ))) : ℤ × (Fin 6 → ℤ) :=
   let w := delPezzoAnticanonical 6 + ∑ v ∈ A, v
   (2 : ℤ) • (w.1 / 3, fun k ↦ w.2 k / 3) - ∑ v ∈ A, v
+
 theorem halfDoubleSixRoot_def (A : Finset (ℤ × (Fin 6 → ℤ))) :
     halfDoubleSixRoot A =
       (2 : ℤ) • ((delPezzoAnticanonical 6 + ∑ v ∈ A, v).1 / 3,
@@ -812,9 +831,11 @@ theorem halfDoubleSixRoot_def (A : Finset (ℤ × (Fin 6 → ℤ))) :
 $\{v \in \mathcal{E}(6) : B_6(v, \alpha) = 1\}$. -/
 def rootHalfDoubleSix (α : ℤ × (Fin 6 → ℤ)) : Finset (ℤ × (Fin 6 → ℤ)) :=
   (delPezzoMinusOneFinset 6).filter fun v ↦ delPezzoForm 6 v α = 1
+
 theorem rootHalfDoubleSix_def (α : ℤ × (Fin 6 → ℤ)) :
     rootHalfDoubleSix α =
       (delPezzoMinusOneFinset 6).filter fun v ↦ delPezzoForm 6 v α = 1 := rfl
+
 @[simp, grind =] theorem mem_rootHalfDoubleSix_iff {α v : ℤ × (Fin 6 → ℤ)} :
     v ∈ rootHalfDoubleSix α ↔ IsDelPezzoMinusOne 6 v ∧ delPezzoForm 6 v α = 1 := by
   rw [rootHalfDoubleSix_def, Finset.mem_filter, mem_delPezzoMinusOneFinset_iff (by decide)]
@@ -997,6 +1018,7 @@ theorem rootHalfDoubleSix_halfDoubleSixRoot {A : Finset (ℤ × (Fin 6 → ℤ))
 /-- The finite set of unordered opposite-root pairs $\{\alpha, -\alpha\}$ in $\Phi(6)$. -/
 def delPezzoRootPairFinset : Finset (Finset (ℤ × (Fin 6 → ℤ))) :=
   (delPezzoRootFinset 6).image fun α ↦ ({α, -α} : Finset (ℤ × (Fin 6 → ℤ)))
+
 theorem delPezzoRootPairFinset_def :
     delPezzoRootPairFinset =
       (delPezzoRootFinset 6).image fun α ↦ ({α, -α} : Finset (ℤ × (Fin 6 → ℤ))) := rfl
@@ -1005,6 +1027,7 @@ theorem delPezzoRootPairFinset_def :
 def delPezzoDoubleSixFinset : Finset (Finset (Finset (ℤ × (Fin 6 → ℤ)))) :=
   (delPezzoRootFinset 6).image fun α ↦
     ({rootHalfDoubleSix α, rootHalfDoubleSix (-α)} : Finset (Finset (ℤ × (Fin 6 → ℤ))))
+
 theorem delPezzoDoubleSixFinset_def :
     delPezzoDoubleSixFinset =
       (delPezzoRootFinset 6).image fun α ↦
@@ -1093,6 +1116,7 @@ def delPezzoDoubleSixEquivRootPair :
 @[simp, grind =] theorem delPezzoDoubleSixEquivRootPair_apply
     (D : {D // D ∈ delPezzoDoubleSixFinset}) :
     (delPezzoDoubleSixEquivRootPair D).1 = D.1.image halfDoubleSixRoot := rfl
+
 @[simp, grind =] theorem delPezzoDoubleSixEquivRootPair_symm_apply
     (P : {P // P ∈ delPezzoRootPairFinset}) :
     (delPezzoDoubleSixEquivRootPair.symm P).1 = P.1.image rootHalfDoubleSix := rfl
@@ -1110,12 +1134,16 @@ section CremonaGaleDuality
 /-- Standard quadratic Cremona map $(X, Y, Z) \mapsto (Y Z, X Z, X Y)$ on $K^3$. -/
 def cremonaQuadMap {K : Type*} [CommSemiring K] (p : Fin 3 → K) : Fin 3 → K :=
   ![p 1 * p 2, p 0 * p 2, p 0 * p 1]
+
 theorem cremonaQuadMap_def {K : Type*} [CommSemiring K] (p : Fin 3 → K) :
     cremonaQuadMap p = ![p 1 * p 2, p 0 * p 2, p 0 * p 1] := rfl
+
 @[simp, grind =] theorem cremonaQuadMap_zero {K : Type*} [CommSemiring K] (p : Fin 3 → K) :
     cremonaQuadMap p 0 = p 1 * p 2 := rfl
+
 @[simp, grind =] theorem cremonaQuadMap_one {K : Type*} [CommSemiring K] (p : Fin 3 → K) :
     cremonaQuadMap p 1 = p 0 * p 2 := rfl
+
 @[simp, grind =] theorem cremonaQuadMap_two {K : Type*} [CommSemiring K] (p : Fin 3 → K) :
     cremonaQuadMap p 2 = p 0 * p 1 := rfl
 
@@ -1132,10 +1160,15 @@ def cremonaSixPerm : Equiv.Perm (Fin 6) where
   right_inv i := by fin_cases i <;> rfl
 
 @[simp, grind =] theorem cremonaSixPerm_zero : cremonaSixPerm 0 = 1 := rfl
+
 @[simp, grind =] theorem cremonaSixPerm_one : cremonaSixPerm 1 = 0 := rfl
+
 @[simp, grind =] theorem cremonaSixPerm_two : cremonaSixPerm 2 = 3 := rfl
+
 @[simp, grind =] theorem cremonaSixPerm_three : cremonaSixPerm 3 = 2 := rfl
+
 @[simp, grind =] theorem cremonaSixPerm_four : cremonaSixPerm 4 = 5 := rfl
+
 @[simp, grind =] theorem cremonaSixPerm_five : cremonaSixPerm 5 = 4 := rfl
 
 /-- `cremonaSixPerm` is involutive. -/
@@ -1149,20 +1182,27 @@ $y/x = a, b$, $x/z = c, d$, $y/z = e, f$ passing in pairs through the coordinate
 def cremonaSixPoints (a b c d e f : Kˣ) : Fin 6 → Fin 3 → K :=
   ![![-(a : K), 1, 0], ![-(b : K), 1, 0], ![1, 0, -(c : K)],
     ![1, 0, -(d : K)], ![0, 1, -(e : K)], ![0, 1, -(f : K)]]
+
 theorem cremonaSixPoints_def (a b c d e f : Kˣ) :
     cremonaSixPoints a b c d e f =
       ![![-(a : K), 1, 0], ![-(b : K), 1, 0], ![1, 0, -(c : K)],
         ![1, 0, -(d : K)], ![0, 1, -(e : K)], ![0, 1, -(f : K)]] := rfl
+
 @[simp, grind =] theorem cremonaSixPoints_zero (a b c d e f : Kˣ) :
     cremonaSixPoints a b c d e f 0 = ![-(a : K), 1, 0] := rfl
+
 @[simp, grind =] theorem cremonaSixPoints_one (a b c d e f : Kˣ) :
     cremonaSixPoints a b c d e f 1 = ![-(b : K), 1, 0] := rfl
+
 @[simp, grind =] theorem cremonaSixPoints_two (a b c d e f : Kˣ) :
     cremonaSixPoints a b c d e f 2 = ![1, 0, -(c : K)] := rfl
+
 @[simp, grind =] theorem cremonaSixPoints_three (a b c d e f : Kˣ) :
     cremonaSixPoints a b c d e f 3 = ![1, 0, -(d : K)] := rfl
+
 @[simp, grind =] theorem cremonaSixPoints_four (a b c d e f : Kˣ) :
     cremonaSixPoints a b c d e f 4 = ![0, 1, -(e : K)] := rfl
+
 @[simp, grind =] theorem cremonaSixPoints_five (a b c d e f : Kˣ) :
     cremonaSixPoints a b c d e f 5 = ![0, 1, -(f : K)] := rfl
 
@@ -1199,10 +1239,12 @@ $\sum_{i=0}^5 w_i P_{i, r} Q_{i, s} = 0$ for all $r, s \in \mathrm{Fin}\,3$. -/
 def AreGaleDual (P Q : Fin 6 → Fin 3 → K) : Prop :=
   Matrix.rank (Matrix.of P) = 3 ∧ Matrix.rank (Matrix.of Q) = 3 ∧
     ∃ w : Fin 6 → Kˣ, ∀ r s : Fin 3, ∑ i : Fin 6, (w i : K) * P i r * Q i s = 0
+
 theorem areGaleDual_def (P Q : Fin 6 → Fin 3 → K) :
     AreGaleDual P Q =
       (Matrix.rank (Matrix.of P) = 3 ∧ Matrix.rank (Matrix.of Q) = 3 ∧
         ∃ w : Fin 6 → Kˣ, ∀ r s : Fin 3, ∑ i : Fin 6, (w i : K) * P i r * Q i s = 0) := rfl
+
 @[grind =] theorem areGaleDual_iff {P Q : Fin 6 → Fin 3 → K} :
     AreGaleDual P Q ↔
       Matrix.rank (Matrix.of P) = 3 ∧ Matrix.rank (Matrix.of Q) = 3 ∧

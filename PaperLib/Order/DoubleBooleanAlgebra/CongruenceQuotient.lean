@@ -57,23 +57,28 @@ instance instFunLike : FunLike (DoubleBooleanCon D) D (D → Prop) where
 
 /-- Relation-inclusion ordering on congruences of `D`. -/
 instance instLE : LE (DoubleBooleanCon D) := ⟨fun c d ↦ ∀ ⦃x y : D⦄, c x y → d x y⟩
+
 /-- Partial order structure on congruences of `D` by inclusion of relations. -/
 instance instPartialOrder : PartialOrder (DoubleBooleanCon D) where
   le_refl _ _ _ h := h; le_trans _ _ _ h₁ h₂ _ _ h := h₂ (h₁ h)
   le_antisymm _ _ h₁ h₂ := ext fun _ _ ↦ ⟨fun h ↦ h₁ h, fun h ↦ h₂ h⟩
+
 /-- Least congruence (equality) on `D`. -/
 instance instBot : Bot (DoubleBooleanCon D) where
   bot :=
     { toSetoid := ⟨(· = ·), eq_equivalence⟩
       inf' := fun h₁ h₂ ↦ congrArg₂ (· ⊓ ·) h₁ h₂, sup' := fun h₁ h₂ ↦ congrArg₂ (· ⊔ ·) h₁ h₂
       neg' := congrArg DoubleBooleanAlgebra.neg, opp' := congrArg DoubleBooleanAlgebra.opp }
+
 @[simp, grind =] theorem bot_rel {x y : D} : (⊥ : DoubleBooleanCon D) x y ↔ x = y := Iff.rfl
+
 /-- Greatest congruence (total relation) on `D`. -/
 instance instTop : Top (DoubleBooleanCon D) where
   top :=
     { toSetoid := ⟨fun _ _ ↦ True, ⟨fun _ ↦ trivial, fun _ ↦ trivial, fun _ _ ↦ trivial⟩⟩
       inf' := fun _ _ ↦ trivial, sup' := fun _ _ ↦ trivial
       neg' := fun _ ↦ trivial, opp' := fun _ ↦ trivial }
+
 @[simp] theorem top_rel (x y : D) : (⊤ : DoubleBooleanCon D) x y := trivial
 
 /-- Bounded-order structure on congruences of `D` with least `⊥` and greatest `⊤`. -/
@@ -83,16 +88,19 @@ instance instBoundedOrder : BoundedOrder (DoubleBooleanCon D) where
 
 /-- Quotient carrier `D / c` of a double Boolean algebra by a congruence `c`. -/
 @[expose] def Quotient (c : DoubleBooleanCon D) : Type _ := _root_.Quotient c.toSetoid
+
 /-- Canonical projection `D → c.Quotient`. -/
 @[expose] def mk (c : DoubleBooleanCon D) (x : D) : c.Quotient := _root_.Quotient.mk c.toSetoid x
 
 /-- Induction principle for elements of `c.Quotient`. -/
 protected theorem ind {c : DoubleBooleanCon D} {motive : c.Quotient → Prop}
     (h : ∀ x : D, motive (c.mk x)) (q : c.Quotient) : motive q := _root_.Quotient.ind h q
+
 /-- Binary induction principle for elements of `c.Quotient`. -/
 protected theorem ind₂ (c : DoubleBooleanCon D) {motive : c.Quotient → c.Quotient → Prop}
     (h : ∀ x y : D, motive (c.mk x) (c.mk y)) (q₁ q₂ : c.Quotient) : motive q₁ q₂ :=
   _root_.Quotient.inductionOn₂ q₁ q₂ h
+
 /-- Ternary induction principle for elements of `c.Quotient`. -/
 protected theorem ind₃ (c : DoubleBooleanCon D)
     {motive : c.Quotient → c.Quotient → c.Quotient → Prop}
@@ -102,14 +110,18 @@ protected theorem ind₃ (c : DoubleBooleanCon D)
 /-- Soundness of the quotient projection `c.mk`. -/
 protected theorem sound {c : DoubleBooleanCon D} {x y : D} (h : c x y) : c.mk x = c.mk y :=
   _root_.Quotient.sound h
+
 /-- Exactness of the quotient projection `c.mk`. -/
 protected theorem exact {c : DoubleBooleanCon D} {x y : D} (h : c.mk x = c.mk y) : c x y :=
   _root_.Quotient.exact h
+
 @[simp, grind =] theorem mk_eq_iff (c : DoubleBooleanCon D) {x y : D} :
     c.mk x = c.mk y ↔ c x y := ⟨DoubleBooleanCon.exact, DoubleBooleanCon.sound⟩
+
 /-- Surjectivity of the quotient projection `c.mk`. -/
 theorem mk_surjective (c : DoubleBooleanCon D) : Function.Surjective c.mk :=
   fun q ↦ _root_.Quotient.inductionOn q fun x ↦ ⟨x, rfl⟩
+
 /-- `c.Quotient` is inhabited by the class of `⊥`. -/
 instance Quotient.instInhabited (c : DoubleBooleanCon D) : Inhabited c.Quotient := ⟨c.mk ⊥⟩
 
@@ -162,14 +174,20 @@ theorem quotient_dba_unique (c : DoubleBooleanCon D) (inst : DoubleBooleanAlgebr
 
 @[simp, grind =] theorem mk_inf (c : DoubleBooleanCon D) (x y : D) :
     c.mk x ⊓ c.mk y = c.mk (x ⊓ y) := rfl
+
 @[simp, grind =] theorem mk_sup (c : DoubleBooleanCon D) (x y : D) :
     c.mk x ⊔ c.mk y = c.mk (x ⊔ y) := rfl
+
 @[simp, grind =] theorem mk_neg (c : DoubleBooleanCon D) (x : D) :
     DoubleBooleanAlgebra.neg (c.mk x) = c.mk (DoubleBooleanAlgebra.neg x) := rfl
+
 @[simp, grind =] theorem mk_opp (c : DoubleBooleanCon D) (x : D) :
     DoubleBooleanAlgebra.opp (c.mk x) = c.mk (DoubleBooleanAlgebra.opp x) := rfl
+
 @[simp, grind =] theorem mk_top (c : DoubleBooleanCon D) : c.mk ⊤ = (⊤ : c.Quotient) := rfl
+
 @[simp, grind =] theorem mk_bot (c : DoubleBooleanCon D) : c.mk ⊥ = (⊥ : c.Quotient) := rfl
+
 @[simp, grind =] theorem mk_dbaLE_iff (c : DoubleBooleanCon D) (x y : D) :
     c.mk x ⊑ c.mk y ↔ c (x ⊓ y) (x ⊓ x) ∧ c (x ⊔ y) (y ⊔ y) := by
   simp only [dbaLE_def, mk_inf, mk_sup, mk_eq_iff]
@@ -181,8 +199,10 @@ theorem quotient_dba_unique (c : DoubleBooleanCon D) (inst : DoubleBooleanAlgebr
   map_top' := rfl; map_bot' := rfl
 
 @[simp, grind =] theorem mkHom_apply (c : DoubleBooleanCon D) (x : D) : c.mkHom x = c.mk x := rfl
+
 /-- Surjectivity of the canonical quotient homomorphism `c.mkHom`. -/
 theorem mkHom_surjective (c : DoubleBooleanCon D) : Function.Surjective c.mkHom := c.mk_surjective
+
 /-- Kernel characterization of the canonical quotient homomorphism `c.mkHom`. -/
 theorem mkHom_eq_iff (c : DoubleBooleanCon D) {x y : D} :
     c.mkHom x = c.mkHom y ↔ c x y := c.mk_eq_iff
@@ -301,17 +321,22 @@ instance instFunLike : FunLike (DoubleBooleanOpCon D) D (D → Prop) where
 
 /-- Relation-inclusion ordering on operator congruences of `D`. -/
 instance instLE : LE (DoubleBooleanOpCon D) := ⟨fun c d ↦ ∀ ⦃x y : D⦄, c x y → d x y⟩
+
 /-- Partial order structure on operator congruences of `D` by inclusion of relations. -/
 instance instPartialOrder : PartialOrder (DoubleBooleanOpCon D) where
   le_refl _ _ _ h := h; le_trans _ _ _ h₁ h₂ _ _ h := h₂ (h₁ h)
   le_antisymm _ _ h₁ h₂ := ext fun _ _ ↦ ⟨fun h ↦ h₁ h, fun h ↦ h₂ h⟩
+
 /-- Least operator congruence (equality) on `D`. -/
 instance instBot : Bot (DoubleBooleanOpCon D) where
   bot := { __ := (⊥ : DoubleBooleanCon D), opI' := congrArg _, opC' := congrArg _ }
+
 @[simp, grind =] theorem bot_rel {x y : D} : (⊥ : DoubleBooleanOpCon D) x y ↔ x = y := Iff.rfl
+
 /-- Greatest operator congruence (total relation) on `D`. -/
 instance instTop : Top (DoubleBooleanOpCon D) where
   top := { __ := (⊤ : DoubleBooleanCon D), opI' := fun _ ↦ trivial, opC' := fun _ ↦ trivial }
+
 @[simp] theorem top_rel (x y : D) : (⊤ : DoubleBooleanOpCon D) x y := trivial
 
 /-- Bounded-order structure on operator congruences of `D` with least `⊥` and greatest `⊤`. -/
@@ -321,17 +346,21 @@ instance instBoundedOrder : BoundedOrder (DoubleBooleanOpCon D) where
 
 /-- Quotient carrier `D / c` for an operator congruence `c : DoubleBooleanOpCon D`. -/
 @[expose] def Quotient (c : DoubleBooleanOpCon D) : Type _ := c.toDoubleBooleanCon.Quotient
+
 /-- Canonical projection `D → c.Quotient`. -/
 @[expose] def mk (c : DoubleBooleanOpCon D) (x : D) : c.Quotient := c.toDoubleBooleanCon.mk x
 
 /-- Induction principle for elements of `c.Quotient`. -/
 protected theorem ind {c : DoubleBooleanOpCon D} {motive : c.Quotient → Prop}
     (h : ∀ x : D, motive (c.mk x)) (q : c.Quotient) : motive q := c.toDoubleBooleanCon.ind h q
+
 @[simp, grind =] theorem mk_eq_iff (c : DoubleBooleanOpCon D) {x y : D} :
     c.mk x = c.mk y ↔ c x y := c.toDoubleBooleanCon.mk_eq_iff
+
 /-- Surjectivity of the quotient projection `c.mk`. -/
 theorem mk_surjective (c : DoubleBooleanOpCon D) : Function.Surjective c.mk :=
   c.toDoubleBooleanCon.mk_surjective
+
 /-- `c.Quotient` is inhabited by the class of `⊥`. -/
 instance Quotient.instInhabited (c : DoubleBooleanOpCon D) : Inhabited c.Quotient := ⟨c.mk ⊥⟩
 
@@ -339,6 +368,7 @@ instance Quotient.instInhabited (c : DoubleBooleanOpCon D) : Inhabited c.Quotien
 instance Quotient.instDoubleBooleanAlgebra (c : DoubleBooleanOpCon D) :
     DoubleBooleanAlgebra c.Quotient :=
   DoubleBooleanCon.Quotient.instDoubleBooleanAlgebra c.toDoubleBooleanCon
+
 /-- Any operator quotient of a pure double Boolean algebra is pure. -/
 instance Quotient.instIsPure (c : DoubleBooleanOpCon D) [IsPure D] : IsPure c.Quotient :=
   DoubleBooleanCon.Quotient.instIsPure c.toDoubleBooleanCon
@@ -372,6 +402,7 @@ instance Quotient.instDoubleBooleanOperators (c : DoubleBooleanOpCon D) :
 
 @[simp, grind =] theorem mk_opI (c : DoubleBooleanOpCon D) (x : D) :
     DoubleBooleanAlgebra.opI (c.mk x) = c.mk (DoubleBooleanAlgebra.opI x) := rfl
+
 @[simp, grind =] theorem mk_opC (c : DoubleBooleanOpCon D) (x : D) :
     DoubleBooleanAlgebra.opC (c.mk x) = c.mk (DoubleBooleanAlgebra.opC x) := rfl
 
@@ -382,6 +413,7 @@ instance Quotient.instDoubleBooleanOperators (c : DoubleBooleanOpCon D) :
 
 @[simp, grind =] theorem mkOpHom_apply (c : DoubleBooleanOpCon D) (x : D) :
     c.mkOpHom x = c.mk x := rfl
+
 /-- Surjectivity of the canonical operator quotient homomorphism `c.mkOpHom`. -/
 theorem mkOpHom_surjective (c : DoubleBooleanOpCon D) : Function.Surjective c.mkOpHom :=
   c.mk_surjective
@@ -522,7 +554,9 @@ variable {α : Type*} (P : DoubleBooleanPreorder α)
 
 /-- Mutual comparability `P.le a b ∧ P.le b a` on a `DoubleBooleanPreorder`. -/
 @[expose] def equiv (a b : α) : Prop := P.le a b ∧ P.le b a
+
 theorem equiv_def (a b : α) : P.equiv a b = (P.le a b ∧ P.le b a) := rfl
+
 @[simp] theorem equiv_iff (a b : α) : P.equiv a b ↔ P.le a b ∧ P.le b a := Iff.rfl
 
 /-- Antisymmetrization `Setoid` of `P`. -/
@@ -533,16 +567,19 @@ theorem equiv_def (a b : α) : P.equiv a b = (P.le a b ∧ P.le b a) := rfl
 
 /-- Antisymmetrization quotient carrier of a `DoubleBooleanPreorder`. -/
 @[expose] def Quotient : Type _ := _root_.Quotient P.setoid
+
 /-- Canonical projection `α → P.Quotient`. -/
 @[expose] def mk (a : α) : P.Quotient := _root_.Quotient.mk P.setoid a
 
 /-- Induction principle for elements of `P.Quotient`. -/
 protected theorem ind {motive : P.Quotient → Prop}
     (h : ∀ a : α, motive (P.mk a)) (q : P.Quotient) : motive q := _root_.Quotient.ind h q
+
 /-- Binary induction principle for elements of `P.Quotient`. -/
 protected theorem ind₂ {motive : P.Quotient → P.Quotient → Prop}
     (h : ∀ a b : α, motive (P.mk a) (P.mk b)) (q₁ q₂ : P.Quotient) : motive q₁ q₂ :=
   _root_.Quotient.inductionOn₂ q₁ q₂ h
+
 /-- Ternary induction principle for elements of `P.Quotient`. -/
 protected theorem ind₃ {motive : P.Quotient → P.Quotient → P.Quotient → Prop}
     (h : ∀ a b c : α, motive (P.mk a) (P.mk b) (P.mk c)) (q₁ q₂ q₃ : P.Quotient) :
@@ -551,9 +588,11 @@ protected theorem ind₃ {motive : P.Quotient → P.Quotient → P.Quotient → 
 /-- Equality of equivalence classes in `P.Quotient` via mutual comparability in `P`. -/
 @[simp, grind =] theorem mk_eq_mk_iff (a b : α) : P.mk a = P.mk b ↔ P.le a b ∧ P.le b a :=
   ⟨fun h ↦ _root_.Quotient.exact h, fun h ↦ _root_.Quotient.sound h⟩
+
 /-- Surjectivity of the canonical antisymmetrization projection `P.mk`. -/
 theorem mk_surjective : Function.Surjective P.mk :=
   fun q ↦ _root_.Quotient.inductionOn q fun a ↦ ⟨a, rfl⟩
+
 /-- `P.Quotient` is inhabited by the class of `P.bot`. -/
 instance Quotient.instInhabited : Inhabited P.Quotient := ⟨P.mk P.bot⟩
 
@@ -561,6 +600,7 @@ protected theorem inf_equiv {a₁ b₁ a₂ b₂ : α} (h₁ : P.equiv a₁ b₁
     P.equiv (P.inf a₁ a₂) (P.inf b₁ b₂) :=
   ⟨P.le_trans _ _ _ (P.inf_le_inf_right h₁.1) (P.inf_le_inf_left h₂.1),
    P.le_trans _ _ _ (P.inf_le_inf_right h₁.2) (P.inf_le_inf_left h₂.2)⟩
+
 protected theorem sup_equiv {a₁ b₁ a₂ b₂ : α} (h₁ : P.equiv a₁ b₁) (h₂ : P.equiv a₂ b₂) :
     P.equiv (P.sup a₁ a₂) (P.sup b₁ b₂) :=
   ⟨P.le_trans _ _ _ (P.sup_le_sup_right h₁.1) (P.sup_le_sup_left h₂.1),
@@ -600,10 +640,15 @@ instance Quotient.instDoubleBooleanAlgebra : DoubleBooleanAlgebra P.Quotient whe
   inf_self_sup_self := P.ind fun a ↦ _root_.Quotient.sound (P.compat a)
 
 @[simp, grind =] theorem mk_inf (a b : α) : P.mk a ⊓ P.mk b = P.mk (P.inf a b) := rfl
+
 @[simp, grind =] theorem mk_sup (a b : α) : P.mk a ⊔ P.mk b = P.mk (P.sup a b) := rfl
+
 @[simp, grind =] theorem mk_neg (a : α) : DoubleBooleanAlgebra.neg (P.mk a) = P.mk (P.neg a) := rfl
+
 @[simp, grind =] theorem mk_opp (a : α) : DoubleBooleanAlgebra.opp (P.mk a) = P.mk (P.opp a) := rfl
+
 @[simp, grind =] theorem mk_top : P.mk P.top = (⊤ : P.Quotient) := rfl
+
 @[simp, grind =] theorem mk_bot : P.mk P.bot = (⊥ : P.Quotient) := rfl
 
 /-- The antisymmetrization quotient `P.Quotient` is always contextual. -/
@@ -718,12 +763,15 @@ instance Quotient.instDoubleBooleanOperators :
 @[simp, grind =] theorem mk_opI (a : α) :
     DoubleBooleanAlgebra.opI (P.toDoubleBooleanPreorder.mk a) =
       P.toDoubleBooleanPreorder.mk (P.opI a) := rfl
+
 @[simp, grind =] theorem mk_opC (a : α) :
     DoubleBooleanAlgebra.opC (P.toDoubleBooleanPreorder.mk a) =
       P.toDoubleBooleanPreorder.mk (P.opC a) := rfl
+
 @[simp, grind =] theorem mk_dualI (a : α) :
     DoubleBooleanAlgebra.dualI (P.toDoubleBooleanPreorder.mk a) =
       P.toDoubleBooleanPreorder.mk (P.neg (P.opI (P.neg a))) := rfl
+
 @[simp, grind =] theorem mk_dualC (a : α) :
     DoubleBooleanAlgebra.dualC (P.toDoubleBooleanPreorder.mk a) =
       P.toDoubleBooleanPreorder.mk (P.opp (P.opC (P.opp a))) := rfl

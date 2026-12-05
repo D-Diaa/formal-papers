@@ -100,10 +100,13 @@ variable {Ω : Set E}
 
 instance instNormedAddCommGroup : NormedAddCommGroup (DirichletC0Space Ω) := by
   unfold DirichletC0Space; infer_instance
+
 instance instNormedSpace : NormedSpace ℝ (DirichletC0Space Ω) := by
   unfold DirichletC0Space; infer_instance
+
 instance instCompleteSpace : CompleteSpace (DirichletC0Space Ω) :=
   (isClosed_dirichletC0Submodule Ω).completeSpace_coe
+
 instance instFunLike : FunLike (DirichletC0Space Ω) (closure Ω) ℝ where
   coe f := (f.1 : closure Ω → ℝ)
   coe_injective _ _ h := Subtype.ext (BoundedContinuousFunction.ext (congrFun h))
@@ -113,21 +116,30 @@ def toBoundedContinuousFunction (f : DirichletC0Space Ω) : closure Ω →ᵇ �
 
 @[ext] theorem ext {f g : DirichletC0Space Ω} (h : ∀ x : closure Ω, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 @[simp, grind =] theorem zero_apply (x : closure Ω) : (0 : DirichletC0Space Ω) x = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (f g : DirichletC0Space Ω) (x : closure Ω) :
     (f + g) x = f x + g x := by rfl
+
 @[simp, grind =] theorem sub_apply (f g : DirichletC0Space Ω) (x : closure Ω) :
     (f - g) x = f x - g x := by rfl
+
 @[simp, grind =] theorem neg_apply (f : DirichletC0Space Ω) (x : closure Ω) :
     (-f) x = -f x := by rfl
+
 @[simp, grind =] theorem smul_apply (c : ℝ) (f : DirichletC0Space Ω) (x : closure Ω) :
     (c • f) x = c * f x := by rfl
+
 @[simp] theorem eq_zero_of_mem_frontier (f : DirichletC0Space Ω) {x : E} (hx : x ∈ frontier Ω) :
     f ⟨x, frontier_subset_closure hx⟩ = 0 := f.2 x hx
+
 /-- The norm on `DirichletC0Space Ω` is the supremum norm on `closure Ω →ᵇ ℝ`. -/
 theorem norm_def (f : DirichletC0Space Ω) : ‖f‖ = ‖f.toBoundedContinuousFunction‖ := by rfl
+
 theorem abs_apply_le (f : DirichletC0Space Ω) (x : closure Ω) : |f x| ≤ ‖f‖ := by
   rw [← Real.norm_eq_abs, norm_def]; exact f.toBoundedContinuousFunction.norm_coe_le_norm x
+
 theorem norm_le_iff (f : DirichletC0Space Ω) {C : ℝ} (hC : 0 ≤ C) :
     ‖f‖ ≤ C ↔ ∀ x : closure Ω, |f x| ≤ C := by
   rw [norm_def, BoundedContinuousFunction.norm_le hC]; simp only [Real.norm_eq_abs]; rfl
@@ -149,8 +161,10 @@ def extendZero (f : DirichletC0Space Ω) : E → ℝ := TauCeti.PDE.extendZero (
 
 theorem extendZero_of_mem_closure (f : DirichletC0Space Ω) {x : E} (hx : x ∈ closure Ω) :
     f.extendZero x = f ⟨x, hx⟩ := TauCeti.PDE.extendZero_of_mem f hx
+
 theorem extendZero_of_notMem_closure (f : DirichletC0Space Ω) {x : E} (hx : x ∉ closure Ω) :
     f.extendZero x = 0 := TauCeti.PDE.extendZero_of_notMem f hx
+
 theorem extendZero_of_notMem_interior (f : DirichletC0Space Ω) {x : E} (hx : x ∉ interior Ω) :
     f.extendZero x = 0 := by
   by_cases hcl : x ∈ closure Ω
@@ -345,6 +359,7 @@ def dirichletC0ToL1 {Ω : Set E} (hΩ : Bornology.IsBounded Ω) :
 theorem coeFn_dirichletC0ToL2 {Ω : Set E} (hΩ : Bornology.IsBounded Ω) (f : DirichletC0Space Ω) :
     (dirichletC0ToL2 hΩ f : E → ℝ) =ᵐ[volume.restrict Ω] f.extendZero :=
   coeFn_dirichletC0ToLp hΩ 2 f
+
 theorem coeFn_dirichletC0ToL1 {Ω : Set E} (hΩ : Bornology.IsBounded Ω) (f : DirichletC0Space Ω) :
     (dirichletC0ToL1 hΩ f : E → ℝ) =ᵐ[volume.restrict Ω] f.extendZero :=
   coeFn_dirichletC0ToLp hΩ 1 f
@@ -361,6 +376,7 @@ theorem dirichletC0ToLp_injective {Ω : Set E} (hΩo : IsOpen Ω) (hΩb : Bornol
 
 theorem dirichletC0ToL2_injective {Ω : Set E} (hΩo : IsOpen Ω) (hΩb : Bornology.IsBounded Ω) :
     Function.Injective (dirichletC0ToL2 hΩb) := dirichletC0ToLp_injective hΩo hΩb 2
+
 theorem dirichletC0ToL1_injective {Ω : Set E} (hΩo : IsOpen Ω) (hΩb : Bornology.IsBounded Ω) :
     Function.Injective (dirichletC0ToL1 hΩb) := dirichletC0ToLp_injective hΩo hΩb 1
 

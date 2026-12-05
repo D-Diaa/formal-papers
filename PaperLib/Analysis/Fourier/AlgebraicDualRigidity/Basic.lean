@@ -70,8 +70,10 @@ def euclideanPlaneEquivComplex : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] ℂ w
 /-- Definitional characterization of `euclideanPlaneEquivComplex`. -/
 theorem euclideanPlaneEquivComplex_def (x : EuclideanSpace ℝ (Fin 2)) :
     euclideanPlaneEquivComplex x = ⟨x 0, x 1⟩ := rfl
+
 @[simp, grind =] theorem euclideanPlaneEquivComplex_apply (x : EuclideanSpace ℝ (Fin 2)) :
     euclideanPlaneEquivComplex x = ⟨x 0, x 1⟩ := rfl
+
 @[simp, grind =] theorem euclideanPlaneEquivComplex_symm_apply (z : ℂ) :
     euclideanPlaneEquivComplex.symm z = !₂[z.re, z.im] := rfl
 
@@ -122,42 +124,55 @@ theorem coe_inj {z w : AlgebraicPlane} : (z : ℂ) = (w : ℂ) ↔ z = w :=
 
 /-- Additive identity on `AlgebraicPlane`. -/
 instance instZero : Zero AlgebraicPlane := ⟨⟨0, isAlgebraic_zero⟩⟩
+
 /-- Multiplicative identity on `AlgebraicPlane`. -/
 instance instOne : One AlgebraicPlane := ⟨⟨1, isAlgebraic_one⟩⟩
+
 /-- Addition on `AlgebraicPlane`. -/
 instance instAdd : Add AlgebraicPlane :=
   ⟨fun z w ↦ ⟨z.val + w.val, IsAlgebraic.add z.isAlgebraic_val w.isAlgebraic_val⟩⟩
+
 /-- Negation on `AlgebraicPlane`. -/
 instance instNeg : Neg AlgebraicPlane := ⟨fun z ↦ ⟨-z.val, IsAlgebraic.neg z.isAlgebraic_val⟩⟩
+
 /-- Subtraction on `AlgebraicPlane`. -/
 instance instSub : Sub AlgebraicPlane :=
   ⟨fun z w ↦ ⟨z.val - w.val, IsAlgebraic.sub z.isAlgebraic_val w.isAlgebraic_val⟩⟩
+
 /-- Multiplication on `AlgebraicPlane`. -/
 instance instMul : Mul AlgebraicPlane :=
   ⟨fun z w ↦ ⟨z.val * w.val, IsAlgebraic.mul z.isAlgebraic_val w.isAlgebraic_val⟩⟩
+
 /-- Inversion on `AlgebraicPlane`. -/
 instance instInv : Inv AlgebraicPlane := ⟨fun z ↦ ⟨z.val⁻¹, IsAlgebraic.inv z.isAlgebraic_val⟩⟩
+
 /-- Division on `AlgebraicPlane`. -/
 instance instDiv : Div AlgebraicPlane :=
   ⟨fun z w ↦ ⟨z.val / w.val, div_eq_mul_inv z.val w.val ▸
     IsAlgebraic.mul z.isAlgebraic_val (IsAlgebraic.inv w.isAlgebraic_val)⟩⟩
+
 /-- Natural scalar multiplication on `AlgebraicPlane`. -/
 instance instSMulNat : SMul ℕ AlgebraicPlane :=
   ⟨fun n z ↦ ⟨n • z.val, IsAlgebraic.nsmul z.isAlgebraic_val n⟩⟩
+
 /-- Integer scalar multiplication on `AlgebraicPlane`. -/
 instance instSMulInt : SMul ℤ AlgebraicPlane :=
   ⟨fun n z ↦ ⟨n • z.val, IsAlgebraic.zsmul z.isAlgebraic_val n⟩⟩
+
 /-- Nonnegative rational scalar multiplication on `AlgebraicPlane`. -/
 instance instSMulNNRat : SMul ℚ≥0 AlgebraicPlane :=
   ⟨fun q z ↦ ⟨q • z.val, NNRat.smul_def q z.val ▸ IsAlgebraic.mul
     (by simpa using isAlgebraic_ratCast ℚ (A := ℂ) (q : ℚ)) z.isAlgebraic_val⟩⟩
+
 /-- Rational scalar multiplication on `AlgebraicPlane`. -/
 instance instSMulRat : SMul ℚ AlgebraicPlane :=
   ⟨fun q z ↦ ⟨q • z.val, Rat.smul_def q z.val ▸
     IsAlgebraic.mul (isAlgebraic_ratCast ℚ (A := ℂ) q) z.isAlgebraic_val⟩⟩
+
 /-- Natural power on `AlgebraicPlane`. -/
 instance instPowNat : Pow AlgebraicPlane ℕ :=
   ⟨fun z n ↦ ⟨z.val ^ n, IsAlgebraic.pow z.isAlgebraic_val n⟩⟩
+
 /-- Integer power on `AlgebraicPlane`. -/
 instance instPowInt : Pow AlgebraicPlane ℤ :=
   ⟨fun z n ↦ ⟨z.val ^ n, by
@@ -166,13 +181,17 @@ instance instPowInt : Pow AlgebraicPlane ℤ :=
       simpa only [Int.ofNat_eq_natCast, zpow_natCast] using IsAlgebraic.pow z.isAlgebraic_val k
     | negSucc k =>
       simpa only [zpow_negSucc] using IsAlgebraic.inv (IsAlgebraic.pow z.isAlgebraic_val (k + 1))⟩⟩
+
 /-- Canonical coercion `ℕ → AlgebraicPlane`. -/
 instance instNatCast : NatCast AlgebraicPlane := ⟨fun n ↦ ⟨n, isAlgebraic_natCast n⟩⟩
+
 /-- Canonical coercion `ℤ → AlgebraicPlane`. -/
 instance instIntCast : IntCast AlgebraicPlane := ⟨fun n ↦ ⟨n, isAlgebraic_intCast n⟩⟩
+
 /-- Canonical coercion `ℚ≥0 → AlgebraicPlane`. -/
 instance instNNRatCast : NNRatCast AlgebraicPlane :=
   ⟨fun q ↦ ⟨q, by simpa using isAlgebraic_ratCast ℚ (A := ℂ) (q : ℚ)⟩⟩
+
 /-- Canonical coercion `ℚ → AlgebraicPlane`. -/
 instance instRatCast : RatCast AlgebraicPlane := ⟨fun q ↦ ⟨q, isAlgebraic_ratCast ℚ q⟩⟩
 
@@ -240,24 +259,36 @@ instance instMeasurableSpace : MeasurableSpace AlgebraicPlane := ⊤
 instance instBorelSpace : BorelSpace AlgebraicPlane := ⟨borel_eq_top_of_discrete.symm⟩
 
 @[simp, norm_cast] theorem coe_zero : ((0 : AlgebraicPlane) : ℂ) = 0 := rfl
+
 @[simp, norm_cast] theorem coe_one : ((1 : AlgebraicPlane) : ℂ) = 1 := rfl
+
 @[simp, norm_cast] theorem coe_add (z w : AlgebraicPlane) :
     ((z + w : AlgebraicPlane) : ℂ) = z + w := rfl
+
 @[simp, norm_cast] theorem coe_neg (z : AlgebraicPlane) : ((-z : AlgebraicPlane) : ℂ) = -z := rfl
+
 @[simp, norm_cast] theorem coe_sub (z w : AlgebraicPlane) :
     ((z - w : AlgebraicPlane) : ℂ) = z - w := rfl
+
 @[simp, norm_cast] theorem coe_mul (z w : AlgebraicPlane) :
     ((z * w : AlgebraicPlane) : ℂ) = z * w := rfl
+
 @[simp, norm_cast] theorem coe_inv (z : AlgebraicPlane) :
     ((z⁻¹ : AlgebraicPlane) : ℂ) = (z : ℂ)⁻¹ := rfl
+
 @[simp, norm_cast] theorem coe_div (z w : AlgebraicPlane) :
     ((z / w : AlgebraicPlane) : ℂ) = z / w := rfl
+
 @[simp, norm_cast] theorem coe_pow (z : AlgebraicPlane) (n : ℕ) :
     ((z ^ n : AlgebraicPlane) : ℂ) = (z : ℂ) ^ n := rfl
+
 @[simp, norm_cast] theorem coe_zpow (z : AlgebraicPlane) (n : ℤ) :
     ((z ^ n : AlgebraicPlane) : ℂ) = (z : ℂ) ^ n := rfl
+
 @[simp, norm_cast] theorem coe_natCast (n : ℕ) : ((n : AlgebraicPlane) : ℂ) = n := rfl
+
 @[simp, norm_cast] theorem coe_intCast (n : ℤ) : ((n : AlgebraicPlane) : ℂ) = n := rfl
+
 @[simp, norm_cast] theorem coe_ratCast (q : ℚ) : ((q : AlgebraicPlane) : ℂ) = q := rfl
 
 /-- Canonical injective ring homomorphism from `AlgebraicPlane` into `ℂ`. -/
@@ -355,24 +386,30 @@ theorem coe_ne_zero (u : AlgUnitCircle) : (u : AlgebraicPlane) ≠ 0 := by
 
 /-- Multiplicative identity on `AlgUnitCircle`. -/
 instance instOne : One AlgUnitCircle := { one := ⟨1, by rw [AlgebraicPlane.coe_one, norm_one]⟩ }
+
 /-- Multiplication on `AlgUnitCircle`. -/
 instance instMul : Mul AlgUnitCircle :=
   ⟨fun u v ↦ ⟨(u : AlgebraicPlane) * (v : AlgebraicPlane), by simp [u.2, v.2]⟩⟩
+
 /-- Inversion on `AlgUnitCircle`. -/
 instance instInv : Inv AlgUnitCircle :=
   ⟨fun u ↦ ⟨(u : AlgebraicPlane)⁻¹, by rw [AlgebraicPlane.coe_inv, norm_inv, u.2, inv_one]⟩⟩
+
 /-- Division on `AlgUnitCircle`. -/
 instance instDiv : Div AlgUnitCircle :=
   ⟨fun u v ↦ ⟨(u : AlgebraicPlane) / (v : AlgebraicPlane), by
     rw [AlgebraicPlane.coe_div, norm_div, u.2, v.2, div_one]⟩⟩
+
 /-- Natural power on `AlgUnitCircle`. -/
 instance instPowNat : Pow AlgUnitCircle ℕ :=
   ⟨fun u n ↦ ⟨(u : AlgebraicPlane) ^ n, by
     rw [AlgebraicPlane.coe_pow, norm_pow, u.2, one_pow]⟩⟩
+
 /-- Integer power on `AlgUnitCircle`. -/
 instance instPowInt : Pow AlgUnitCircle ℤ :=
   ⟨fun u n ↦ ⟨(u : AlgebraicPlane) ^ n, by
     rw [AlgebraicPlane.coe_zpow, norm_zpow, u.2, one_zpow]⟩⟩
+
 /-- Negation on `AlgUnitCircle`. -/
 instance instNeg : Neg AlgUnitCircle := ⟨fun u ↦ ⟨-(u : AlgebraicPlane), by simp [u.2]⟩⟩
 
@@ -390,16 +427,22 @@ instance instIsTopologicalGroup : IsTopologicalGroup AlgUnitCircle where
   continuous_inv := continuous_of_discreteTopology
 
 @[simp, norm_cast] theorem coe_one : ((1 : AlgUnitCircle) : AlgebraicPlane) = 1 := rfl
+
 @[simp, norm_cast] theorem coe_neg (u : AlgUnitCircle) :
     ((-u : AlgUnitCircle) : AlgebraicPlane) = -(u : AlgebraicPlane) := rfl
+
 @[simp, norm_cast] theorem coe_mul (u v : AlgUnitCircle) :
     ((u * v : AlgUnitCircle) : AlgebraicPlane) = u * v := rfl
+
 @[simp, norm_cast] theorem coe_inv (u : AlgUnitCircle) :
     ((u⁻¹ : AlgUnitCircle) : AlgebraicPlane) = (u : AlgebraicPlane)⁻¹ := rfl
+
 @[simp, norm_cast] theorem coe_div (u v : AlgUnitCircle) :
     ((u / v : AlgUnitCircle) : AlgebraicPlane) = u / v := rfl
+
 @[simp, norm_cast] theorem coe_pow (u : AlgUnitCircle) (n : ℕ) :
     ((u ^ n : AlgUnitCircle) : AlgebraicPlane) = (u : AlgebraicPlane) ^ n := rfl
+
 @[simp, norm_cast] theorem coe_zpow (u : AlgUnitCircle) (n : ℤ) :
     ((u ^ n : AlgUnitCircle) : AlgebraicPlane) = (u : AlgebraicPlane) ^ n := rfl
 
@@ -411,6 +454,7 @@ def toCircle : AlgUnitCircle →* Circle where
 
 /-- Definitional characterization of `AlgUnitCircle.toCircle` in `ℂ`. -/
 theorem toCircle_def (u : AlgUnitCircle) : (toCircle u : ℂ) = ((u : AlgebraicPlane) : ℂ) := rfl
+
 @[simp, grind =] theorem coe_toCircle (u : AlgUnitCircle) :
     (toCircle u : ℂ) = ((u : AlgebraicPlane) : ℂ) := rfl
 
@@ -539,25 +583,32 @@ def evalChar (z : AlgebraicPlane) : AlgPlaneDual →* Circle where
 /-- Definitional unfolding of `AlgebraicPlane.evalChar`. -/
 theorem evalChar_def (z : AlgebraicPlane) (d : AlgPlaneDual) :
     evalChar z d = d (Multiplicative.ofAdd z) := rfl
+
 @[simp, grind =] theorem evalChar_apply (z : AlgebraicPlane) (d : AlgPlaneDual) :
     evalChar z d = d (Multiplicative.ofAdd z) := rfl
+
 /-- The evaluation character at `0 : AlgebraicPlane` is `1`. -/
 @[grind =] theorem evalChar_zero : evalChar 0 = 1 := MonoidHom.ext fun d ↦ map_one d
+
 /-- Multiplicative additivity of `evalChar` in the frequency parameter. -/
 @[grind =] theorem evalChar_add (z w : AlgebraicPlane) :
     evalChar (z + w) = evalChar z * evalChar w := MonoidHom.ext fun d ↦ by simp [ofAdd_add]
+
 /-- Inversion property of `evalChar` under negation. -/
 @[grind =] theorem evalChar_neg (z : AlgebraicPlane) : evalChar (-z) = (evalChar z)⁻¹ :=
   MonoidHom.ext fun d ↦ by simp [ofAdd_neg]
+
 /-- Evaluation at a fixed `z : AlgebraicPlane` is continuous on `AlgPlaneDual`. -/
 @[continuity, fun_prop]
 theorem continuous_evalChar (z : AlgebraicPlane) : Continuous (evalChar z) :=
   continuous_eval_const (F := Multiplicative AlgebraicPlane →ₜ* Circle) (Multiplicative.ofAdd z)
+
 /-- Complex-valued evaluation at a fixed `z : AlgebraicPlane` is continuous on `AlgPlaneDual`. -/
 @[continuity, fun_prop]
 theorem continuous_coe_evalChar (z : AlgebraicPlane) :
     Continuous (fun d : AlgPlaneDual ↦ (evalChar z d : ℂ)) :=
   continuous_subtype_val.comp (continuous_evalChar z)
+
 /-- Complex-valued evaluation at `z` is integrable against every finite measure on
 `AlgPlaneDual`. -/
 theorem integrable_coe_evalChar (z : AlgebraicPlane) (μ : Measure AlgPlaneDual)
@@ -602,32 +653,40 @@ def dualAct (u : AlgUnitCircle) : AlgPlaneDual ≃ₜ* AlgPlaneDual :=
 theorem dualAct_def (u : AlgUnitCircle) (d : AlgPlaneDual) (z : AlgebraicPlane) :
     dualAct u d (Multiplicative.ofAdd z) = d (Multiplicative.ofAdd ((u : AlgebraicPlane) * z)) :=
   rfl
+
 @[simp, grind =] theorem dualAct_apply_apply (u : AlgUnitCircle) (d : AlgPlaneDual)
     (z : AlgebraicPlane) :
     dualAct u d (Multiplicative.ofAdd z) = d (Multiplicative.ofAdd ((u : AlgebraicPlane) * z)) :=
   rfl
+
 /-- `dualAct 1` is the identity automorphism of `AlgPlaneDual`. -/
 @[grind =] theorem dualAct_one : dualAct 1 = ContinuousMulEquiv.refl AlgPlaneDual := by
   ext d z
   have hz : z = Multiplicative.ofAdd z.toAdd := (ofAdd_toAdd z).symm
   rw [hz, ContinuousMulEquiv.coe_refl, id_eq, dualAct_apply_apply, coe_one, one_mul]
+
 @[simp, grind =] theorem dualAct_one_apply (d : AlgPlaneDual) : dualAct 1 d = d :=
   DFunLike.congr_fun dualAct_one d
+
 @[simp, grind =] theorem dualAct_mul (u v : AlgUnitCircle) (d : AlgPlaneDual) :
     dualAct (u * v) d = dualAct u (dualAct v d) := by
   refine PontryaginDual.ext fun z ↦ ?_
   have hz : z = Multiplicative.ofAdd z.toAdd := (ofAdd_toAdd z).symm
   rw [hz, dualAct_apply_apply, dualAct_apply_apply, dualAct_apply_apply]
   congr 2; rw [coe_mul]; ring
+
 @[simp, grind =] theorem dualAct_symm (u : AlgUnitCircle) : (dualAct u).symm = dualAct u⁻¹ := by
   ext d z; rfl
+
 @[simp, grind =] theorem evalChar_dualAct (z : AlgebraicPlane) (u : AlgUnitCircle)
     (d : AlgPlaneDual) :
     AlgebraicPlane.evalChar z (dualAct u d) =
       AlgebraicPlane.evalChar ((u : AlgebraicPlane) * z) d := rfl
+
 /-- Continuity of `AlgUnitCircle.dualAct u` on `AlgPlaneDual`. -/
 @[continuity, fun_prop] theorem continuous_dualAct (u : AlgUnitCircle) : Continuous (dualAct u) :=
   (dualAct u).continuous
+
 /-- Borel measurability of `AlgUnitCircle.dualAct u` on `AlgPlaneDual`. -/
 @[fun_prop] theorem measurable_dualAct (u : AlgUnitCircle) : Measurable (dualAct u) :=
   (continuous_dualAct u).measurable
@@ -669,24 +728,29 @@ def contChar (ξ : ℂ) : AlgPlaneDual where
 /-- Definitional unfolding of `AlgebraicPlane.contChar`. -/
 theorem contChar_def (ξ : ℂ) (z : AlgebraicPlane) :
     contChar ξ (Multiplicative.ofAdd z) = Circle.exp (inner ℝ ξ (z : ℂ)) := rfl
+
 @[simp, grind =] theorem contChar_apply (ξ : ℂ) (z : AlgebraicPlane) :
     contChar ξ (Multiplicative.ofAdd z) = Circle.exp (inner ℝ ξ (z : ℂ)) := rfl
+
 /-- The continuous character at frequency `0 : ℂ` is the trivial character `1`. -/
 @[grind =] theorem contChar_zero : contChar 0 = 1 := PontryaginDual.ext fun z ↦ by
   have hz : z = Multiplicative.ofAdd z.toAdd := (ofAdd_toAdd z).symm
   rw [hz, contChar_apply, inner_zero_left, Circle.exp_zero, PontryaginDual.one_apply]
+
 /-- Additivity of `contChar` in frequency: `contChar (ξ + η) = contChar ξ * contChar η`. -/
 @[grind =] theorem contChar_add (ξ η : ℂ) :
     contChar (ξ + η) = contChar ξ * contChar η := PontryaginDual.ext fun z ↦ by
   have hz : z = Multiplicative.ofAdd z.toAdd := (ofAdd_toAdd z).symm
   rw [hz, contChar_apply, PontryaginDual.mul_apply, contChar_apply, contChar_apply,
     inner_add_left, Circle.exp_add]
+
 /-- Negation of frequency corresponds to group inversion: `contChar (-ξ) = (contChar ξ)⁻¹`. -/
 @[grind =] theorem contChar_neg (ξ : ℂ) : contChar (-ξ) = (contChar ξ)⁻¹ :=
   PontryaginDual.ext fun z ↦ by
     have hz : z = Multiplicative.ofAdd z.toAdd := (ofAdd_toAdd z).symm
     rw [hz, contChar_apply, PontryaginDual.inv_apply, contChar_apply, inner_neg_left,
       Circle.exp_neg]
+
 /-- Difference of frequencies gives quotient: `contChar (ξ - η) = contChar ξ / contChar η`. -/
 @[grind =] theorem contChar_sub (ξ η : ℂ) : contChar (ξ - η) = contChar ξ / contChar η := by
   rw [sub_eq_add_neg, contChar_add, contChar_neg, div_eq_mul_inv]
@@ -701,14 +765,17 @@ def contCharHom : Multiplicative ℂ →* AlgPlaneDual where
 /-- Definitional unfolding of `AlgebraicPlane.contCharHom`. -/
 theorem contCharHom_def (ξ : Multiplicative ℂ) :
     contCharHom ξ = contChar (Multiplicative.toAdd ξ) := rfl
+
 @[simp, grind =] theorem contCharHom_apply (ξ : Multiplicative ℂ) :
     contCharHom ξ = contChar (Multiplicative.toAdd ξ) := rfl
+
 /-- `AlgebraicPlane.contChar` is continuous from `ℂ` to `AlgPlaneDual`. -/
 @[continuity, fun_prop] theorem continuous_contChar : Continuous contChar := by
   refine ContinuousMonoidHom.continuous_of_continuous_uncurry _ ?_
   refine continuous_prod_of_discrete_right.mpr fun z ↦ ?_
   change Continuous fun ξ : ℂ ↦ Circle.exp (inner ℝ ξ (z.toAdd : ℂ))
   exact Circle.exp.continuous.comp (continuous_id.inner continuous_const)
+
 /-- `AlgebraicPlane.contCharHom` is continuous from `Multiplicative ℂ` to `AlgPlaneDual`. -/
 @[continuity, fun_prop] theorem continuous_contCharHom : Continuous contCharHom :=
   continuous_contChar.comp continuous_toAdd

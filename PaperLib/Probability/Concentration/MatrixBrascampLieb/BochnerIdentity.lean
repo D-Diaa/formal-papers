@@ -43,6 +43,7 @@ open scoped ContDiff Distributions ENNReal Gradient InnerProductSpace
 namespace PaperLib.ProbabilityTheory
 
 private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev eVec {n : ℕ} (i : Fin n) : E n := EuclideanSpace.single i (1 : ℝ)
 
 /-! ### 1. Matrix Quadratic-Form Symmetry and Smooth Matrix Derivative Helpers -/
@@ -137,7 +138,9 @@ private lemma continuous_matrix_inv_of_posDef {n d : ℕ} {M : E n → Matrix (F
 /-! ### 2. Sobolev `W1p0` Integration by Parts, Bounded Cutoffs, and `L²` Helpers -/
 
 private abbrev ballSet (n : ℕ) (R : ℝ) : Set (E n) := Metric.ball (0 : E n) (3 * R)
+
 private abbrev ballMeas (n : ℕ) (R : ℝ) : Measure (E n) := volume.restrict (ballSet n R)
+
 private abbrev ballOpens (n : ℕ) (R : ℝ) : TopologicalSpace.Opens (E n) :=
   ⟨ballSet n R, Metric.isOpen_ball⟩
 

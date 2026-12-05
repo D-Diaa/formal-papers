@@ -26,7 +26,7 @@ parameterized by convex continuous generators `ψ` on the standard simplex
   `TauCeti.simplexNormSeminorm`: simplex bounds, coordinatewise monotonicity, barycenter minimum
   under permutation symmetry, norm axioms, and Lipschitz/continuity regularity.
 * `TauCeti.dualSimplexGenerator` and `TauCeti.dualSimplexNorm`: simplex attainment, Hölder duality,
-  unit-ball variational formula, bidual generator theorem, and subdifferential characterizations on
+  unit-ball variational formula, dual generator theorem, and subdifferential characterizations on
   `ι → ℝ` and restricted to `Set.Ici (0 : ι → ℝ)`.
 * `TauCeti.lpSimplexGenerator`, `TauCeti.linfSimplexGenerator`, primal/dual identities, and `Fin 2`
   non-vacuity and symmetry-sharpness witnesses.

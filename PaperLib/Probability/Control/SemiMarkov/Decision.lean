@@ -736,6 +736,7 @@ variable {S α : Type u} {adm : S → Set α}
 
 @[simp, grind =] theorem smdpHistLastState_zero (i₀ : SMDPHist adm 0) :
     smdpHistLastState (adm := adm) (n := 0) i₀ = i₀ := by rfl
+
 @[simp, grind =] theorem smdpHistLastState_succ (n : ℕ) (h : SMDPHist adm (n + 1)) :
     smdpHistLastState h = h.2.2 := by rfl
 
@@ -746,6 +747,7 @@ variable {S α : Type u} {adm : S → Set α}
 
 @[simp, grind =] theorem smdpState_zero (ω : SMDPPath adm) :
     smdpState 0 ω = (ω 0).state := by rfl
+
 @[simp, grind =] theorem smdpState_succ (n : ℕ) (ω : SMDPPath adm) :
     smdpState (n + 1) ω = (ω (n + 1)).2.state := by rfl
 
@@ -756,6 +758,7 @@ variable {S α : Type u} {adm : S → Set α}
 
 @[simp, grind =] theorem smdpAction_zero (ω : SMDPPath adm) :
     smdpAction 0 ω = (ω 0).action := by rfl
+
 @[simp, grind =] theorem smdpAction_succ (n : ℕ) (ω : SMDPPath adm) :
     smdpAction (n + 1) ω = (ω (n + 1)).2.action := by rfl
 
@@ -772,6 +775,7 @@ theorem smdpAction_mem_adm (n : ℕ) (ω : SMDPPath adm) :
   | n + 1, ω => (ω (n + 1)).1
 
 @[simp, grind =] theorem smdpSojourn_zero (ω : SMDPPath adm) : smdpSojourn 0 ω = 0 := by rfl
+
 @[simp, grind =] theorem smdpSojourn_succ (n : ℕ) (ω : SMDPPath adm) :
     smdpSojourn (n + 1) ω = (ω (n + 1)).1 := by rfl
 
@@ -781,11 +785,14 @@ def smdpJumpEpoch (n : ℕ) (ω : SMDPPath adm) : ℝ≥0 :=
 
 theorem smdpJumpEpoch_def (n : ℕ) (ω : SMDPPath adm) :
     smdpJumpEpoch n ω = ∑ k ∈ Finset.range (n + 1), smdpSojourn k ω := by rfl
+
 @[simp, grind =] theorem smdpJumpEpoch_zero (ω : SMDPPath adm) :
     smdpJumpEpoch 0 ω = 0 := by simp [smdpJumpEpoch_def]
+
 theorem smdpJumpEpoch_succ (n : ℕ) (ω : SMDPPath adm) :
     smdpJumpEpoch (n + 1) ω = smdpJumpEpoch n ω + smdpSojourn (n + 1) ω := by
   rw [smdpJumpEpoch_def, Finset.sum_range_succ, ← smdpJumpEpoch_def]
+
 @[simp, grind =] theorem smdpJumpEpoch_one (ω : SMDPPath adm) :
     smdpJumpEpoch 1 ω = smdpSojourn 1 ω := by
   rw [smdpJumpEpoch_succ, smdpJumpEpoch_zero, zero_add]
@@ -812,9 +819,11 @@ theorem eq_of_mem_Ico_smdpJumpEpoch {ω : SMDPPath adm} {t : ℝ≥0} {m n : ℕ
 
 @[simp, grind =] theorem smdpHistory_zero (ω : SMDPPath adm) :
     smdpHistory 0 ω = (ω 0).state := by rfl
+
 @[simp, grind =] theorem smdpHistory_succ (n : ℕ) (ω : SMDPPath adm) :
     smdpHistory (n + 1) ω =
       (Preorder.frestrictLe n ω, ((ω (n + 1)).1, (ω (n + 1)).2.state)) := by rfl
+
 @[simp, grind =] theorem smdpHistLastState_history (n : ℕ) (ω : SMDPPath adm) :
     smdpHistLastState (smdpHistory n ω) = smdpState n ω := by cases n <;> rfl
 
@@ -899,12 +908,16 @@ on `SMDPPath adm`. -/
   | n + 1 => ω (n + 2)
 
 @[simp, grind =] theorem smdpShift_zero (ω : SMDPPath adm) : smdpShift ω 0 = (ω 1).2 := by rfl
+
 @[simp, grind =] theorem smdpShift_succ (n : ℕ) (ω : SMDPPath adm) :
     smdpShift ω (n + 1) = ω (n + 2) := by rfl
+
 @[simp, grind =] theorem smdpState_shift (n : ℕ) (ω : SMDPPath adm) :
     smdpState n (smdpShift ω) = smdpState (n + 1) ω := by cases n <;> rfl
+
 @[simp, grind =] theorem smdpAction_shift (n : ℕ) (ω : SMDPPath adm) :
     smdpAction n (smdpShift ω) = smdpAction (n + 1) ω := by cases n <;> rfl
+
 @[grind =] theorem smdpSojourn_succ_shift (n : ℕ) (ω : SMDPPath adm) :
     smdpSojourn (n + 1) (smdpShift ω) = smdpSojourn (n + 2) ω := by rfl
 

@@ -101,17 +101,21 @@ theorem dualQuasiNorm_def {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Modul
 
 /-- Strict ordering `A < B` on finite subsets of `ℕ`: `∀ a ∈ A, ∀ b ∈ B, a < b`. -/
 def FinsetLt (A B : Finset ℕ) : Prop := ∀ a ∈ A, ∀ b ∈ B, a < b
+
 theorem finsetLt_def (A B : Finset ℕ) : FinsetLt A B ↔ ∀ a ∈ A, ∀ b ∈ B, a < b := Iff.rfl
+
 @[simp, grind =] theorem finsetLt_iff (A B : Finset ℕ) :
     FinsetLt A B ↔ ∀ a ∈ A, ∀ b ∈ B, a < b := Iff.rfl
 
 /-- Predicate asserting that `ε : ℕ → 𝕜` has unit modulus on all indices in `A`. -/
 def IsUnitSignOn {𝕜 : Type*} [Norm 𝕜] (ε : ℕ → 𝕜) (A : Finset ℕ) : Prop := ∀ n ∈ A, ‖ε n‖ = 1
+
 @[simp, grind =] theorem isUnitSignOn_iff {𝕜 : Type*} [Norm 𝕜] (ε : ℕ → 𝕜) (A : Finset ℕ) :
     IsUnitSignOn ε A ↔ ∀ n ∈ A, ‖ε n‖ = 1 := Iff.rfl
 
 /-- Predicate asserting that `ε : ℕ → 𝕜` has unit modulus at every `n : ℕ`. -/
 def IsUnitSign {𝕜 : Type*} [Norm 𝕜] (ε : ℕ → 𝕜) : Prop := ∀ n : ℕ, ‖ε n‖ = 1
+
 @[simp, grind =] theorem isUnitSign_iff {𝕜 : Type*} [Norm 𝕜] (ε : ℕ → 𝕜) :
     IsUnitSign ε ↔ ∀ n : ℕ, ‖ε n‖ = 1 := Iff.rfl
 
@@ -130,6 +134,7 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X] [Norm X
 
 @[simp, grind =] theorem biorthogonal_self (n : ℕ) : b.coord n (b n) = 1 := by
   simpa using b.biorthogonal n n
+
 @[simp] theorem biorthogonal_ne {i j : ℕ} (h : i ≠ j) : b.coord i (b j) = 0 := by
   simpa [h] using b.biorthogonal i j
 
@@ -197,36 +202,47 @@ theorem dualQuasiNorm_coord_bounds {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpac
 
 /-- Coordinate projection `P_A(x) = ∑ n ∈ A, coord n x • b n`. -/
 def proj (A : Finset ℕ) (x : X) : X := ∑ n ∈ A, b.coord n x • b n
+
 theorem proj_def (A : Finset ℕ) (x : X) : b.proj A x = ∑ n ∈ A, b.coord n x • b n := (rfl)
+
 @[simp, grind =] theorem proj_empty (x : X) : b.proj ∅ x = 0 := by simp [proj_def]
+
 @[simp, grind =] theorem proj_add (A : Finset ℕ) (x y : X) :
     b.proj A (x + y) = b.proj A x + b.proj A y := by
   simp [proj_def, add_smul, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem proj_sub (A : Finset ℕ) (x y : X) :
     b.proj A (x - y) = b.proj A x - b.proj A y := by
   simp [proj_def, sub_smul, Finset.sum_sub_distrib]
+
 @[simp, grind =] theorem proj_smul (A : Finset ℕ) (c : 𝕜) (x : X) :
     b.proj A (c • x) = c • b.proj A x := by simp [proj_def, Finset.smul_sum, smul_smul]
 
 /-- Coordinate projection `P_A` bundled as a continuous linear map `X →L[𝕜] X`. -/
 def projCLM [ContinuousAdd X] [ContinuousSMul 𝕜 X] (A : Finset ℕ) : X →L[𝕜] X :=
   ∑ n ∈ A, (b.coord n).smulRight (b n)
+
 @[simp, grind =] theorem projCLM_apply [ContinuousAdd X] [ContinuousSMul 𝕜 X] (A : Finset ℕ)
     (x : X) : b.projCLM A x = b.proj A x := by
   simp [projCLM, proj_def, ContinuousLinearMap.smulRight_apply]
 
 /-- The `m`-th partial sum `S_m(x) = P_{range m}(x)`. -/
 def partialSum (m : ℕ) (x : X) : X := b.proj (Finset.range m) x
+
 theorem partialSum_def (m : ℕ) (x : X) :
     b.partialSum m x = ∑ n ∈ Finset.range m, b.coord n x • b n := (rfl)
+
 @[simp, grind =] theorem partialSum_zero (x : X) : b.partialSum 0 x = 0 := by simp [partialSum_def]
 
 /-- Signed indicator sum `1_{ε A} = ∑ n ∈ A, ε n • b n`. -/
 def indicatorSum (ε : ℕ → 𝕜) (A : Finset ℕ) : X := ∑ n ∈ A, ε n • b n
+
 theorem indicatorSum_def (ε : ℕ → 𝕜) (A : Finset ℕ) :
     b.indicatorSum ε A = ∑ n ∈ A, ε n • b n := (rfl)
+
 @[simp, grind =] theorem indicatorSum_empty (ε : ℕ → 𝕜) : b.indicatorSum ε ∅ = 0 := by
   simp [indicatorSum_def]
+
 @[simp, grind =] theorem proj_indicatorSum (A B : Finset ℕ) (ε : ℕ → 𝕜) :
     b.proj A (b.indicatorSum ε B) = b.indicatorSum ε (A ∩ B) := by
   classical
@@ -234,15 +250,19 @@ theorem indicatorSum_def (ε : ℕ → 𝕜) (A : Finset ℕ) :
 
 /-- Unsigned indicator sum `1_A = ∑ n ∈ A, b n`. -/
 def unsignedIndicatorSum (A : Finset ℕ) : X := ∑ n ∈ A, b n
+
 theorem unsignedIndicatorSum_def (A : Finset ℕ) : b.unsignedIndicatorSum A = ∑ n ∈ A, b n := (rfl)
+
 @[simp, grind =] theorem unsignedIndicatorSum_empty : b.unsignedIndicatorSum ∅ = 0 := by
   simp [unsignedIndicatorSum_def]
+
 theorem indicatorSum_const_one (A : Finset ℕ) :
     b.indicatorSum (fun _ ↦ 1) A = b.unsignedIndicatorSum A := by
   simp [indicatorSum_def, unsignedIndicatorSum_def]
 
 /-- Coordinate support `supp(x) = {n : ℕ | coord n x ≠ 0}`. -/
 def support (x : X) : Set ℕ := {n : ℕ | b.coord n x ≠ 0}
+
 @[simp, grind =] theorem mem_support {x : X} {n : ℕ} : n ∈ b.support x ↔ b.coord n x ≠ 0 := Iff.rfl
 
 /-- Block-difference identity: `S_{m₂}(x) - S_{m₁}(x) = P_{[m₁, m₂)}(x)` for `m₁ ≤ m₂`. -/
@@ -258,20 +278,26 @@ theorem partialSum_sub_partialSum {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (x : X) 
 
 /-- `b` is a Schauder basis with basis constant at most `K_b`. -/
 def IsSchauderWith (K_b : ℝ) : Prop := 0 < K_b ∧ ∀ (m : ℕ) (x : X), ‖b.partialSum m x‖ ≤ K_b * ‖x‖
+
 @[simp, grind =] theorem isSchauderWith_iff (K_b : ℝ) :
     b.IsSchauderWith K_b ↔ 0 < K_b ∧ ∀ (m : ℕ) (x : X), ‖b.partialSum m x‖ ≤ K_b * ‖x‖ := Iff.rfl
+
 /-- `b` is a Schauder basis. -/
 def IsSchauder : Prop := ∃ K_b : ℝ, b.IsSchauderWith K_b
+
 @[simp, grind =] theorem isSchauder_iff : b.IsSchauder ↔ ∃ K_b : ℝ, b.IsSchauderWith K_b := Iff.rfl
 
 /-- `b` is an unconditional basis with suppression constant at most `K_u`. -/
 def IsUnconditionalWith (K_u : ℝ) : Prop :=
   0 < K_u ∧ ∀ (A : Finset ℕ) (x : X), ‖b.proj A x‖ ≤ K_u * ‖x‖
+
 @[simp, grind =] theorem isUnconditionalWith_iff (K_u : ℝ) :
     b.IsUnconditionalWith K_u ↔ 0 < K_u ∧ ∀ (A : Finset ℕ) (x : X), ‖b.proj A x‖ ≤ K_u * ‖x‖ :=
   Iff.rfl
+
 /-- `b` is an unconditional basis. -/
 def IsUnconditional : Prop := ∃ K_u : ℝ, b.IsUnconditionalWith K_u
+
 @[simp, grind =] theorem isUnconditional_iff :
     b.IsUnconditional ↔ ∃ K_u : ℝ, b.IsUnconditionalWith K_u := Iff.rfl
 
@@ -346,14 +372,17 @@ theorem IsSchauderWith.norm_sub_partialSum_le_of_isPSubadditiveNorm
 
 /-- `A ⊆ ℕ` is a greedy set for `x` if `‖coord k x‖ ≤ ‖coord n x‖` for `n ∈ A`, `k ∉ A`. -/
 def IsGreedySet (x : X) (A : Finset ℕ) : Prop := ∀ n ∈ A, ∀ k ∉ A, ‖b.coord k x‖ ≤ ‖b.coord n x‖
+
 @[simp, grind =] theorem isGreedySet_iff (x : X) (A : Finset ℕ) :
     b.IsGreedySet x A ↔ ∀ n ∈ A, ∀ k ∉ A, ‖b.coord k x‖ ≤ ‖b.coord n x‖ := Iff.rfl
+
 theorem isGreedySet_empty (x : X) : b.IsGreedySet x ∅ := fun _ h ↦ by simp at h
 
 /-- `π : ℕ → ℕ` is a greedy ordering of `x` if `π` is injective, `supp(x) ⊆ range π`, and
 `i ↦ ‖coord (π i) x‖` is antitone. -/
 def IsGreedyOrdering (x : X) (π : ℕ → ℕ) : Prop :=
   Injective π ∧ b.support x ⊆ Set.range π ∧ ∀ i j : ℕ, i ≤ j → ‖b.coord (π j) x‖ ≤ ‖b.coord (π i) x‖
+
 @[simp, grind =] theorem isGreedyOrdering_iff (x : X) (π : ℕ → ℕ) :
     b.IsGreedyOrdering x π ↔ Injective π ∧ b.support x ⊆ Set.range π ∧
       ∀ i j : ℕ, i ≤ j → ‖b.coord (π j) x‖ ≤ ‖b.coord (π i) x‖ := Iff.rfl
@@ -504,29 +533,34 @@ theorem isGreedySet_iff_exists_isGreedyOrdering {K : ℝ}
 /-- Distance from `x` to the finite span of `{b n : n ∈ A}`. -/
 noncomputable def distToSpan (A : Finset ℕ) (x : X) : ℝ :=
   sInf {r : ℝ | ∃ c : ℕ → 𝕜, r = ‖x - ∑ n ∈ A, c n • b n‖}
+
 theorem distToSpan_def (A : Finset ℕ) (x : X) :
     b.distToSpan A x = sInf {r : ℝ | ∃ c : ℕ → 𝕜, r = ‖x - ∑ n ∈ A, c n • b n‖} := (rfl)
 
 /-- Best `m`-term approximation error `σ_m(x)`. -/
 noncomputable def sigmaError (m : ℕ) (x : X) : ℝ :=
   sInf {r : ℝ | ∃ (A : Finset ℕ) (c : ℕ → 𝕜), A.card = m ∧ r = ‖x - ∑ n ∈ A, c n • b n‖}
+
 theorem sigmaError_def (m : ℕ) (x : X) : b.sigmaError m x =
     sInf {r : ℝ | ∃ (A : Finset ℕ) (c : ℕ → 𝕜), A.card = m ∧ r = ‖x - ∑ n ∈ A, c n • b n‖} := (rfl)
 
 /-- The `m`-th greedy error `γ_m(x) = sup_{A greedy, |A|=m} ‖x - P_A x‖`. -/
 noncomputable def gammaError (m : ℕ) (x : X) : ℝ :=
   sSup {r : ℝ | ∃ A : Finset ℕ, A.card = m ∧ b.IsGreedySet x A ∧ r = ‖x - b.proj A x‖}
+
 theorem gammaError_def (m : ℕ) (x : X) : b.gammaError m x =
     sSup {r : ℝ | ∃ A : Finset ℕ, A.card = m ∧ b.IsGreedySet x A ∧ r = ‖x - b.proj A x‖} := (rfl)
 
 /-- The `m`-th Chebyshev-greedy error `ϑ_m(x) = sup_{A greedy, |A|=m} dist(x, span A)`. -/
 noncomputable def thetaError (m : ℕ) (x : X) : ℝ :=
   sSup {r : ℝ | ∃ A : Finset ℕ, A.card = m ∧ b.IsGreedySet x A ∧ r = b.distToSpan A x}
+
 theorem thetaError_def (m : ℕ) (x : X) : b.thetaError m x =
     sSup {r : ℝ | ∃ A : Finset ℕ, A.card = m ∧ b.IsGreedySet x A ∧ r = b.distToSpan A x} := (rfl)
 
 /-- The `m`-th partial-sum error `β_m(x) = ‖x - S_m(x)‖`. -/
 def betaError (m : ℕ) (x : X) : ℝ := ‖x - b.partialSum m x‖
+
 theorem betaError_def (m : ℕ) (x : X) : b.betaError m x = ‖x - b.partialSum m x‖ := (rfl)
 
 private lemma norm_finset_sum_le_pow {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
@@ -569,26 +603,33 @@ theorem bddAbove_gammaError_set {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace �
 theorem distToSpan_nonneg {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (A : Finset ℕ) (x : X) : 0 ≤ b.distToSpan A x :=
   Real.sInf_nonneg fun _ ⟨_, hr⟩ ↦ hr ▸ hX.norm_nonneg _
+
 theorem distToSpan_le_norm {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (A : Finset ℕ) (x : X) : b.distToSpan A x ≤ ‖x‖ :=
   csInf_le ⟨0, fun _ ⟨_, hr⟩ ↦ hr ▸ hX.norm_nonneg _⟩ ⟨fun _ ↦ 0, by simp⟩
+
 theorem distToSpan_le_norm_sub_proj {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (A : Finset ℕ) (x : X) : b.distToSpan A x ≤ ‖x - b.proj A x‖ :=
   csInf_le ⟨0, fun _ ⟨_, hr⟩ ↦ hr ▸ hX.norm_nonneg _⟩ ⟨fun n ↦ b.coord n x, rfl⟩
+
 theorem bddAbove_thetaError_set {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (m : ℕ) (x : X) :
     BddAbove {r : ℝ | ∃ A : Finset ℕ, A.card = m ∧ b.IsGreedySet x A ∧ r = b.distToSpan A x} :=
   ⟨‖x‖, fun _ ⟨A, _, _, hr⟩ ↦ hr ▸ b.distToSpan_le_norm hX A x⟩
+
 theorem sigmaError_nonneg {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (m : ℕ) (x : X) : 0 ≤ b.sigmaError m x :=
   Real.sInf_nonneg fun _ ⟨_, _, _, hr⟩ ↦ hr ▸ hX.norm_nonneg _
+
 theorem sigmaError_le_distToSpan {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     {A : Finset ℕ} {m : ℕ} (hcard : A.card = m) (x : X) : b.sigmaError m x ≤ b.distToSpan A x :=
   le_csInf ⟨‖x‖, fun _ ↦ 0, by simp⟩ fun _ ⟨c, hr⟩ ↦
     hr ▸ csInf_le ⟨0, fun _ ⟨_, _, _, h⟩ ↦ h ▸ hX.norm_nonneg _⟩ ⟨A, c, hcard, rfl⟩
+
 theorem sigmaError_le_norm {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (m : ℕ) (x : X) : b.sigmaError m x ≤ ‖x‖ :=
   (b.sigmaError_le_distToSpan hX (Finset.card_range m) x).trans (b.distToSpan_le_norm hX _ x)
+
 theorem thetaError_le_norm {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (m : ℕ) (x : X) : b.thetaError m x ≤ ‖x‖ := by
   obtain ⟨A, hcard, hA⟩ := b.exists_isGreedySet_card hX m x
@@ -678,40 +719,52 @@ theorem thetaError_eq_sSup_greedyOrdering {K : ℝ} (hX : NormedSpace.IsQuasiNor
 /-- `b` is `C`-greedy (`γ_m(x) ≤ C * σ_m(x)`). -/
 def IsGreedyWith (C : ℝ) : Prop :=
   0 < C ∧ ∀ (m : ℕ) (x : X), b.gammaError m x ≤ C * b.sigmaError m x
+
 @[simp, grind =] theorem isGreedyWith_iff (C : ℝ) :
     b.IsGreedyWith C ↔ 0 < C ∧ ∀ (m : ℕ) (x : X), b.gammaError m x ≤ C * b.sigmaError m x := Iff.rfl
+
 /-- `b` is greedy. -/
 def IsGreedy : Prop := ∃ C : ℝ, b.IsGreedyWith C
+
 @[simp, grind =] theorem isGreedy_iff : b.IsGreedy ↔ ∃ C : ℝ, b.IsGreedyWith C := Iff.rfl
 
 /-- `b` is `C`-semi-greedy (`ϑ_m(x) ≤ C * σ_m(x)`). -/
 def IsSemiGreedyWith (C : ℝ) : Prop :=
   0 < C ∧ ∀ (m : ℕ) (x : X), b.thetaError m x ≤ C * b.sigmaError m x
+
 @[simp, grind =] theorem isSemiGreedyWith_iff (C : ℝ) :
     b.IsSemiGreedyWith C ↔
       0 < C ∧ ∀ (m : ℕ) (x : X), b.thetaError m x ≤ C * b.sigmaError m x := Iff.rfl
+
 /-- `b` is semi-greedy. -/
 def IsSemiGreedy : Prop := ∃ C : ℝ, b.IsSemiGreedyWith C
+
 @[simp, grind =] theorem isSemiGreedy_iff :
     b.IsSemiGreedy ↔ ∃ C : ℝ, b.IsSemiGreedyWith C := Iff.rfl
 
 /-- `b` is `C`-quasi-greedy (`γ_m(x) ≤ C * ‖x‖`). -/
 def IsQuasiGreedyWith (C : ℝ) : Prop := 0 < C ∧ ∀ (m : ℕ) (x : X), b.gammaError m x ≤ C * ‖x‖
+
 @[simp, grind =] theorem isQuasiGreedyWith_iff (C : ℝ) :
     b.IsQuasiGreedyWith C ↔ 0 < C ∧ ∀ (m : ℕ) (x : X), b.gammaError m x ≤ C * ‖x‖ := Iff.rfl
+
 /-- `b` is quasi-greedy. -/
 def IsQuasiGreedy : Prop := ∃ C : ℝ, b.IsQuasiGreedyWith C
+
 @[simp, grind =] theorem isQuasiGreedy_iff :
     b.IsQuasiGreedy ↔ ∃ C : ℝ, b.IsQuasiGreedyWith C := Iff.rfl
 
 /-- `b` is `C`-partially greedy (`γ_m(x) ≤ C * β_m(x)`). -/
 def IsPartiallyGreedyWith (C : ℝ) : Prop :=
   0 < C ∧ ∀ (m : ℕ) (x : X), b.gammaError m x ≤ C * b.betaError m x
+
 @[simp, grind =] theorem isPartiallyGreedyWith_iff (C : ℝ) :
     b.IsPartiallyGreedyWith C ↔
       0 < C ∧ ∀ (m : ℕ) (x : X), b.gammaError m x ≤ C * b.betaError m x := Iff.rfl
+
 /-- `b` is partially greedy. -/
 def IsPartiallyGreedy : Prop := ∃ C : ℝ, b.IsPartiallyGreedyWith C
+
 @[simp, grind =] theorem isPartiallyGreedy_iff :
     b.IsPartiallyGreedy ↔ ∃ C : ℝ, b.IsPartiallyGreedyWith C := Iff.rfl
 
@@ -719,13 +772,16 @@ def IsPartiallyGreedy : Prop := ∃ C : ℝ, b.IsPartiallyGreedyWith C
 def IsSuperDemocraticWith (C : ℝ) : Prop :=
   0 < C ∧ ∀ (A B : Finset ℕ) (ε δ : ℕ → 𝕜), A.card ≤ B.card →
     IsUnitSignOn ε A → IsUnitSignOn δ B → ‖b.indicatorSum ε A‖ ≤ C * ‖b.indicatorSum δ B‖
+
 @[simp, grind =] theorem isSuperDemocraticWith_iff (C : ℝ) :
     b.IsSuperDemocraticWith C ↔
       0 < C ∧ ∀ (A B : Finset ℕ) (ε δ : ℕ → 𝕜), A.card ≤ B.card →
         IsUnitSignOn ε A → IsUnitSignOn δ B → ‖b.indicatorSum ε A‖ ≤ C * ‖b.indicatorSum δ B‖ :=
   Iff.rfl
+
 /-- `b` is super-democratic. -/
 def IsSuperDemocratic : Prop := ∃ C : ℝ, b.IsSuperDemocraticWith C
+
 @[simp, grind =] theorem isSuperDemocratic_iff :
     b.IsSuperDemocratic ↔ ∃ C : ℝ, b.IsSuperDemocraticWith C := Iff.rfl
 
@@ -733,11 +789,14 @@ def IsSuperDemocratic : Prop := ∃ C : ℝ, b.IsSuperDemocraticWith C
 def IsDemocraticWith (C : ℝ) : Prop :=
   0 < C ∧ ∀ (A B : Finset ℕ), A.card ≤ B.card →
     ‖b.unsignedIndicatorSum A‖ ≤ C * ‖b.unsignedIndicatorSum B‖
+
 @[simp, grind =] theorem isDemocraticWith_iff (C : ℝ) :
     b.IsDemocraticWith C ↔ 0 < C ∧ ∀ (A B : Finset ℕ), A.card ≤ B.card →
       ‖b.unsignedIndicatorSum A‖ ≤ C * ‖b.unsignedIndicatorSum B‖ := Iff.rfl
+
 /-- `b` is democratic. -/
 def IsDemocratic : Prop := ∃ C : ℝ, b.IsDemocraticWith C
+
 @[simp, grind =] theorem isDemocratic_iff :
     b.IsDemocratic ↔ ∃ C : ℝ, b.IsDemocraticWith C := Iff.rfl
 
@@ -745,13 +804,16 @@ def IsDemocratic : Prop := ∃ C : ℝ, b.IsDemocraticWith C
 def IsSuperConservativeWith (C : ℝ) : Prop :=
   0 < C ∧ ∀ (A B : Finset ℕ) (ε δ : ℕ → 𝕜), A.card ≤ B.card → FinsetLt A B →
     IsUnitSignOn ε A → IsUnitSignOn δ B → ‖b.indicatorSum ε A‖ ≤ C * ‖b.indicatorSum δ B‖
+
 @[simp, grind =] theorem isSuperConservativeWith_iff (C : ℝ) :
     b.IsSuperConservativeWith C ↔
       0 < C ∧ ∀ (A B : Finset ℕ) (ε δ : ℕ → 𝕜), A.card ≤ B.card → FinsetLt A B →
         IsUnitSignOn ε A → IsUnitSignOn δ B → ‖b.indicatorSum ε A‖ ≤ C * ‖b.indicatorSum δ B‖ :=
   Iff.rfl
+
 /-- `b` is super-conservative. -/
 def IsSuperConservative : Prop := ∃ C : ℝ, b.IsSuperConservativeWith C
+
 @[simp, grind =] theorem isSuperConservative_iff :
     b.IsSuperConservative ↔ ∃ C : ℝ, b.IsSuperConservativeWith C := Iff.rfl
 
@@ -759,40 +821,49 @@ def IsSuperConservative : Prop := ∃ C : ℝ, b.IsSuperConservativeWith C
 def IsConservativeWith (C : ℝ) : Prop :=
   0 < C ∧ ∀ (A B : Finset ℕ), A.card ≤ B.card → FinsetLt A B →
     ‖b.unsignedIndicatorSum A‖ ≤ C * ‖b.unsignedIndicatorSum B‖
+
 @[simp, grind =] theorem isConservativeWith_iff (C : ℝ) :
     b.IsConservativeWith C ↔ 0 < C ∧ ∀ (A B : Finset ℕ), A.card ≤ B.card → FinsetLt A B →
       ‖b.unsignedIndicatorSum A‖ ≤ C * ‖b.unsignedIndicatorSum B‖ := Iff.rfl
+
 /-- `b` is conservative. -/
 def IsConservative : Prop := ∃ C : ℝ, b.IsConservativeWith C
+
 @[simp, grind =] theorem isConservative_iff :
     b.IsConservative ↔ ∃ C : ℝ, b.IsConservativeWith C := Iff.rfl
 
 theorem IsGreedyWith.isSemiGreedyWith {b : MarkushevichBasis 𝕜 X} {K C : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (h : b.IsGreedyWith C) : b.IsSemiGreedyWith C :=
   ⟨h.1, fun m x ↦ (b.thetaError_le_gammaError hX m x).trans (h.2 m x)⟩
+
 theorem IsGreedyWith.isQuasiGreedyWith {b : MarkushevichBasis 𝕜 X} {K C : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (h : b.IsGreedyWith C) : b.IsQuasiGreedyWith C :=
   ⟨h.1, fun m x ↦ (h.2 m x).trans
     (mul_le_mul_of_nonneg_left (b.sigmaError_le_norm hX m x) h.1.le)⟩
+
 theorem IsGreedyWith.isPartiallyGreedyWith {b : MarkushevichBasis 𝕜 X} {K C : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (h : b.IsGreedyWith C) :
     b.IsPartiallyGreedyWith C :=
   ⟨h.1, fun m x ↦ (h.2 m x).trans <| mul_le_mul_of_nonneg_left
     ((b.sigmaError_le_distToSpan hX (Finset.card_range m) x).trans
       (b.distToSpan_le_norm_sub_proj hX (Finset.range m) x)) h.1.le⟩
+
 theorem IsSuperDemocraticWith.isDemocraticWith {b : MarkushevichBasis 𝕜 X} {C : ℝ}
     (h : b.IsSuperDemocraticWith C) : b.IsDemocraticWith C :=
   ⟨h.1, fun A B hAB ↦ by
     simpa only [indicatorSum_const_one] using h.2 A B (fun _ ↦ 1) (fun _ ↦ 1) hAB
       (isUnitSign_const_one.isUnitSignOn A) (isUnitSign_const_one.isUnitSignOn B)⟩
+
 theorem IsSuperDemocraticWith.isSuperConservativeWith {b : MarkushevichBasis 𝕜 X} {C : ℝ}
     (h : b.IsSuperDemocraticWith C) : b.IsSuperConservativeWith C :=
   ⟨h.1, fun A B ε δ hAB _ hε hδ ↦ h.2 A B ε δ hAB hε hδ⟩
+
 theorem IsSuperConservativeWith.isConservativeWith {b : MarkushevichBasis 𝕜 X} {C : ℝ}
     (h : b.IsSuperConservativeWith C) : b.IsConservativeWith C :=
   ⟨h.1, fun A B hAB hlt ↦ by
     simpa only [indicatorSum_const_one] using h.2 A B (fun _ ↦ 1) (fun _ ↦ 1) hAB hlt
       (isUnitSign_const_one.isUnitSignOn A) (isUnitSign_const_one.isUnitSignOn B)⟩
+
 theorem IsDemocraticWith.isConservativeWith {b : MarkushevichBasis 𝕜 X} {C : ℝ}
     (h : b.IsDemocraticWith C) : b.IsConservativeWith C :=
   ⟨h.1, fun A B hAB _ ↦ h.2 A B hAB⟩
@@ -803,6 +874,7 @@ theorem IsDemocraticWith.isConservativeWith {b : MarkushevichBasis 𝕜 X} {C : 
 noncomputable def rightDemocracy (m : ℕ) : ℝ :=
   sSup {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
     A.card ≤ m ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖}
+
 theorem rightDemocracy_def (m : ℕ) : b.rightDemocracy m =
     sSup {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       A.card ≤ m ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} := (rfl)
@@ -811,6 +883,7 @@ theorem rightDemocracy_def (m : ℕ) : b.rightDemocracy m =
 noncomputable def exactRightDemocracy (m : ℕ) : ℝ :=
   sSup {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
     A.card = m ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖}
+
 theorem exactRightDemocracy_def (m : ℕ) : b.exactRightDemocracy m =
     sSup {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       A.card = m ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} := (rfl)
@@ -819,6 +892,7 @@ theorem exactRightDemocracy_def (m : ℕ) : b.exactRightDemocracy m =
 noncomputable def leftDemocracy (m : ℕ) : ℝ :=
   sInf {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
     m ≤ A.card ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖}
+
 theorem leftDemocracy_def (m : ℕ) : b.leftDemocracy m =
     sInf {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       m ≤ A.card ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} := (rfl)
@@ -827,6 +901,7 @@ theorem leftDemocracy_def (m : ℕ) : b.leftDemocracy m =
 noncomputable def exactLeftDemocracy (m : ℕ) : ℝ :=
   sInf {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
     A.card = m ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖}
+
 theorem exactLeftDemocracy_def (m : ℕ) : b.exactLeftDemocracy m =
     sInf {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       A.card = m ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} := (rfl)
@@ -835,6 +910,7 @@ theorem exactLeftDemocracy_def (m : ℕ) : b.exactLeftDemocracy m =
 noncomputable def leftRestrictedDemocracy (m u : ℕ) : ℝ :=
   sSup {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
     A.card = m ∧ (∀ a ∈ A, a < u) ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖}
+
 theorem leftRestrictedDemocracy_def (m u : ℕ) : b.leftRestrictedDemocracy m u =
     sSup {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       A.card = m ∧ (∀ a ∈ A, a < u) ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} := (rfl)
@@ -843,6 +919,7 @@ theorem leftRestrictedDemocracy_def (m u : ℕ) : b.leftRestrictedDemocracy m u 
 noncomputable def rightRestrictedDemocracy (m u : ℕ) : ℝ :=
   sInf {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
     A.card = m ∧ (∀ a ∈ A, u ≤ a) ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖}
+
 theorem rightRestrictedDemocracy_def (m u : ℕ) : b.rightRestrictedDemocracy m u =
     sInf {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       A.card = m ∧ (∀ a ∈ A, u ≤ a) ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} := (rfl)
@@ -850,6 +927,7 @@ theorem rightRestrictedDemocracy_def (m u : ℕ) : b.rightRestrictedDemocracy m 
 /-- Unsigned left restricted democracy function `h_{R,l}^+(m, u)`. -/
 noncomputable def unsignedLeftRestrictedDemocracy (m u : ℕ) : ℝ :=
   sSup {r : ℝ | ∃ A : Finset ℕ, A.card = m ∧ (∀ a ∈ A, a < u) ∧ r = ‖b.unsignedIndicatorSum A‖}
+
 theorem unsignedLeftRestrictedDemocracy_def (m u : ℕ) : b.unsignedLeftRestrictedDemocracy m u =
     sSup {r : ℝ | ∃ A : Finset ℕ, A.card = m ∧ (∀ a ∈ A, a < u) ∧
       r = ‖b.unsignedIndicatorSum A‖} := (rfl)
@@ -876,18 +954,21 @@ theorem bddAbove_rightDemocracy_set {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpa
   obtain ⟨c₁, c₂, hc₁, hbn, _⟩ := b.seminormalized
   exact ⟨K ^ m * (m * c₂), fun _ ⟨_, _, hAm, hε, hr⟩ ↦
     hr ▸ b.norm_indicatorSum_le hX hc₁ hbn hAm hε⟩
+
 theorem bddAbove_exactRightDemocracy_set {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (m : ℕ) : BddAbove {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       A.card = m ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} := by
   obtain ⟨c₁, c₂, hc₁, hbn, _⟩ := b.seminormalized
   exact ⟨K ^ m * (m * c₂), fun _ ⟨_, _, hAm, hε, hr⟩ ↦
     hr ▸ b.norm_indicatorSum_le hX hc₁ hbn hAm.le hε⟩
+
 theorem bddAbove_leftRestrictedDemocracy_set {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (m u : ℕ) : BddAbove {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       A.card = m ∧ (∀ a ∈ A, a < u) ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} := by
   obtain ⟨c₁, c₂, hc₁, hbn, _⟩ := b.seminormalized
   exact ⟨K ^ m * (m * c₂), fun _ ⟨_, _, hAm, _, hε, hr⟩ ↦
     hr ▸ b.norm_indicatorSum_le hX hc₁ hbn hAm.le hε⟩
+
 theorem bddAbove_unsignedLeftRestrictedDemocracy_set {K : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (m u : ℕ) :
     BddAbove {r : ℝ | ∃ A : Finset ℕ,
@@ -896,14 +977,17 @@ theorem bddAbove_unsignedLeftRestrictedDemocracy_set {K : ℝ}
   refine ⟨K ^ m * (m * c₂), fun _ ⟨A, hAm, _, hr⟩ ↦ ?_⟩
   rw [hr, ← b.indicatorSum_const_one A]
   exact b.norm_indicatorSum_le hX hc₁ hbn hAm.le (isUnitSign_const_one.isUnitSignOn A)
+
 theorem bddBelow_leftDemocracy_set {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (m : ℕ) :
     BddBelow {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       m ≤ A.card ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} :=
   ⟨0, fun _ ⟨_, _, _, _, hr⟩ ↦ hr ▸ hX.norm_nonneg _⟩
+
 theorem bddBelow_exactLeftDemocracy_set {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (m : ℕ) : BddBelow {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       A.card = m ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} :=
   ⟨0, fun _ ⟨_, _, _, _, hr⟩ ↦ hr ▸ hX.norm_nonneg _⟩
+
 theorem bddBelow_rightRestrictedDemocracy_set {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (m u : ℕ) : BddBelow {r : ℝ | ∃ (A : Finset ℕ) (ε : ℕ → 𝕜),
       A.card = m ∧ (∀ a ∈ A, u ≤ a) ∧ IsUnitSignOn ε A ∧ r = ‖b.indicatorSum ε A‖} :=
@@ -1210,6 +1294,7 @@ def SchauderBasis.toMarkushevichBasis (b : SchauderBasis 𝕜 X)
 
 @[simp, grind =] theorem SchauderBasis.coe_toMarkushevichBasis (b : SchauderBasis 𝕜 X) (hsemi) :
     ⇑(b.toMarkushevichBasis hsemi) = ⇑b := (rfl)
+
 @[simp, grind =] theorem SchauderBasis.toMarkushevichBasis_coord (b : SchauderBasis 𝕜 X) (hsemi) :
     (b.toMarkushevichBasis hsemi).coord = b.coord := (rfl)
 
@@ -1226,6 +1311,7 @@ def UnconditionalSchauderBasis.toMarkushevichBasis (b : UnconditionalSchauderBas
 @[simp, grind =] theorem UnconditionalSchauderBasis.coe_toMarkushevichBasis
     (b : UnconditionalSchauderBasis ℕ 𝕜 X) (hsemi) : ⇑(b.toMarkushevichBasis hsemi) = ⇑b :=
   UnconditionalSchauderBasis.coe_toSchauderBasis b
+
 @[simp, grind =] theorem UnconditionalSchauderBasis.toMarkushevichBasis_coord
     (b : UnconditionalSchauderBasis ℕ 𝕜 X) (hsemi) :
     (b.toMarkushevichBasis hsemi).coord = b.coord :=
@@ -1245,6 +1331,7 @@ noncomputable def markushevichBasis : GreedyBasis.MarkushevichBasis ℝ C₀(ℕ
 
 @[simp, grind =] theorem markushevichBasis_apply (n : ℕ) :
     markushevichBasis n = single n (1 : ℝ) := by simp [markushevichBasis, unconditionalBasis_apply]
+
 @[simp, grind =] theorem markushevichBasis_coord (n : ℕ) :
     markushevichBasis.coord n = evalCLM ℝ n := by simp [markushevichBasis, unconditionalBasis_coord]
 

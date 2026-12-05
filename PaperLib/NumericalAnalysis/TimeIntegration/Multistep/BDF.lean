@@ -57,48 +57,63 @@ lemma bdfUnnormRho_def (k : ℕ) :
 
 /-- Normalized $1$-step Backward Differentiation Formula ($\mathrm{BDF}1$ / Backward Euler). -/
 def bdf1 : LinearMultistep 1 := ⟨![-1, 1], ![0, 1]⟩
+
 /-- Normalized $2$-step Backward Differentiation Formula ($\mathrm{BDF}2$). -/
 noncomputable def bdf2 : LinearMultistep 2 := ⟨![1 / 3, -4 / 3, 1], ![0, 0, 2 / 3]⟩
+
 /-- Normalized $3$-step Backward Differentiation Formula ($\mathrm{BDF}3$). -/
 noncomputable def bdf3 : LinearMultistep 3 :=
   ⟨![-2 / 11, 9 / 11, -18 / 11, 1], ![0, 0, 0, 6 / 11]⟩
+
 /-- Normalized $7$-step Backward Differentiation Formula ($\mathrm{BDF}7$). -/
 noncomputable def bdf7 : LinearMultistep 7 :=
   ⟨![-20 / 363, 490 / 1089, -196 / 121, 1225 / 363, -4900 / 1089, 490 / 121, -980 / 363, 1],
    ![0, 0, 0, 0, 0, 0, 0, 140 / 363]⟩
+
 /-- Normalized $1$-step Forward Euler method ($\rho(\zeta) = \zeta - 1$, $\sigma(\zeta) = 1$). -/
 def forwardEuler : LinearMultistep 1 := ⟨![-1, 1], ![1, 0]⟩
 
 /-- The $1$-step Forward Euler method is normalized ($\alpha_1 = 1$). -/
 lemma isNormalized_forwardEuler : forwardEuler.IsNormalized := rfl
+
 /-- The $1$-step Forward Euler method is explicit ($\beta_1 = 0$). -/
 lemma isExplicit_forwardEuler : forwardEuler.IsExplicit := rfl
+
 /-- Normalized $\mathrm{BDF}1$ is implicit ($\beta_1 = 1 \ne 0$). -/
 lemma not_isExplicit_bdf1 : ¬ bdf1.IsExplicit := by simp [bdf1]
+
 /-- Normalized $\mathrm{BDF}1$ satisfies $\alpha_1 = 1$. -/
 lemma isNormalized_bdf1 : bdf1.IsNormalized := rfl
+
 /-- Normalized $\mathrm{BDF}2$ satisfies $\alpha_2 = 1$. -/
 lemma isNormalized_bdf2 : bdf2.IsNormalized := rfl
+
 /-- Normalized $\mathrm{BDF}3$ satisfies $\alpha_3 = 1$. -/
 lemma isNormalized_bdf3 : bdf3.IsNormalized := rfl
+
 /-- Normalized $\mathrm{BDF}7$ satisfies $\alpha_7 = 1$. -/
 lemma isNormalized_bdf7 : bdf7.IsNormalized := rfl
 
 /-- Normalized $\mathrm{BDF}1$ is consistent of order $1$. -/
 theorem isConsistentOfOrder_bdf1 : bdf1.IsConsistentOfOrder 1 := fun q hq ↦ by
   interval_cases q <;> simp [bdf1, Fin.sum_univ_two, Nat.factorial]
+
 /-- Normalized $\mathrm{BDF}1$ has second error constant $C_2(\mathrm{BDF}1) = -\frac{1}{2}$. -/
 theorem errorConstant_two_bdf1 : bdf1.errorConstant 2 = -1 / 2 := by
   simp [bdf1, Fin.sum_univ_two, Nat.factorial]; norm_num
+
 /-- Normalized $\mathrm{BDF}2$ is consistent of order $2$. -/
 theorem isConsistentOfOrder_bdf2 : bdf2.IsConsistentOfOrder 2 := fun q hq ↦ by
   interval_cases q <;> (simp [bdf2, Fin.sum_univ_three, Nat.factorial]; norm_num)
+
 /-- Normalized $\mathrm{BDF}2$ has third error constant $C_3(\mathrm{BDF}2) = -\frac{2}{9}$. -/
 theorem errorConstant_three_bdf2 : bdf2.errorConstant 3 = -2 / 9 := by
   simp [bdf2, Fin.sum_univ_three, Nat.factorial]; norm_num
+
 /-- Normalized $\mathrm{BDF}3$ is consistent of order $3$. -/
 theorem isConsistentOfOrder_bdf3 : bdf3.IsConsistentOfOrder 3 := fun q hq ↦ by
   interval_cases q <;> (simp [bdf3, Fin.sum_univ_four, Nat.factorial]; norm_num)
+
 /-- Normalized $\mathrm{BDF}3$ has fourth error constant $C_4(\mathrm{BDF}3) = -\frac{3}{22}$. -/
 theorem errorConstant_four_bdf3 : bdf3.errorConstant 4 = -3 / 22 := by
   simp [bdf3, Fin.sum_univ_four, Nat.factorial]; norm_num
@@ -175,21 +190,27 @@ theorem bdf2_dissipative_g_stable {H : Type*} [NormedAddCommGroup H] [InnerProdu
       inner_smul_left, RCLike.conj_to_real] at hid
   linarith [mul_nonpos_of_nonneg_of_nonpos hh (hdiss y2 z2),
     sq_nonneg ‖d2 - (2 : ℝ) • d1 + d0‖]
+
 private lemma aeval_rhoPoly_bdf1 (ζ : ℂ) : aeval ζ bdf1.rhoPoly = ζ - 1 := by
   simp [rhoPoly_def, bdf1, Fin.sum_univ_two]; ring
+
 private lemma aeval_sigmaPoly_bdf1 (ζ : ℂ) : aeval ζ bdf1.sigmaPoly = ζ := by
   simp [sigmaPoly_def, bdf1, Fin.sum_univ_two]
+
 private lemma aeval_rhoPoly_bdf2 (ζ : ℂ) : aeval ζ bdf2.rhoPoly = (ζ - 1) * (ζ - 1 / 3) := by
   simp [rhoPoly_def, bdf2, Fin.sum_univ_three, Complex.real_smul,
     Algebra.algebraMap_eq_smul_one]; ring
+
 private lemma aeval_sigmaPoly_bdf2 (ζ : ℂ) :
     aeval ζ bdf2.sigmaPoly = (2 / 3 : ℂ) * ζ ^ 2 := by
   simp [sigmaPoly_def, bdf2, Fin.sum_univ_three, Complex.real_smul,
     Algebra.algebraMap_eq_smul_one]
+
 private lemma aeval_rhoPoly_bdf3 (ζ : ℂ) :
     aeval ζ bdf3.rhoPoly = (1 / 11 : ℂ) * (ζ - 1) * (11 * ζ ^ 2 - 7 * ζ + 2) := by
   simp [rhoPoly_def, bdf3, Fin.sum_univ_four, Complex.real_smul,
     Algebra.algebraMap_eq_smul_one]; ring
+
 private lemma aeval_sigmaPoly_bdf3 (ζ : ℂ) :
     aeval ζ bdf3.sigmaPoly = (6 / 11 : ℂ) * ζ ^ 3 := by
   simp [sigmaPoly_def, bdf3, Fin.sum_univ_four, Complex.real_smul,
@@ -248,10 +269,12 @@ theorem isMultistepAStable_bdf2 : bdf2.IsMultistepAStable := by
       mul_nonneg (by nlinarith) (bdf2GNorm_nonneg _ _)
     have hpos4 : 0 < ‖ζ‖ ^ 4 := by positivity
     nlinarith [sq_nonneg ‖ζ ^ 2 - (2 : ℝ) • ζ + 1‖]
+
 private lemma complex_norm_le_of_sq_le {z : ℂ} {B : ℝ} (hB : 0 ≤ B)
     (hsq : z.re ^ 2 + z.im ^ 2 ≤ B ^ 2) : ‖z‖ ≤ B := by
   rw [← Real.sqrt_sq hB, Complex.norm_def]
   exact Real.sqrt_le_sqrt (by simpa [Complex.normSq_apply, sq] using hsq)
+
 private lemma complex_le_norm_of_le_sq {z : ℂ} {B : ℝ} (hB : 0 ≤ B)
     (hsq : B ^ 2 ≤ z.re ^ 2 + z.im ^ 2) : B ≤ ‖z‖ := by
   rw [← Real.sqrt_sq hB, Complex.norm_def]
@@ -303,8 +326,10 @@ theorem not_isMultistepAStable_bdf3 : ¬ bdf3.IsMultistepAStable := by
     · linear_combination (-9 / 176 * Real.sqrt 3 ^ 2 + 3 / 176) * hsq3
     · linear_combination (2 / 88 * Real.sqrt 3) * hsq3
   linarith [(hast q hq_re).2 ζ hpi0]
+
 private noncomputable def bdfAuxPoly7 (w : ℂ) : ℂ :=
   w + w ^ 2 / 2 + w ^ 3 / 3 + w ^ 4 / 4 + w ^ 5 / 5 + w ^ 6 / 6 + w ^ 7 / 7
+
 private lemma bdfUnnormRho7_relation {w : ℂ} (hw : w ≠ 1) :
     aeval ((1 - w)⁻¹ : ℂ) (bdfUnnormRho 7) = ((1 - w)⁻¹ : ℂ) ^ 7 * bdfAuxPoly7 w := by
   let ζ : ℂ := (1 - w)⁻¹
@@ -405,6 +430,7 @@ theorem not_satisfiesDahlquistRootCondition_bdfUnnormRho_seven :
     ¬ SatisfiesDahlquistRootCondition (bdfUnnormRho 7) := fun hcond ↦ by
   obtain ⟨ζ, hgt, h0⟩ := exists_root_norm_gt_one_bdfUnnormRho_seven
   exact not_le_of_gt hgt (hcond ζ h0).1
+
 private lemma aeval_bdf7_rhoPoly_eq (ζ : ℂ) :
     aeval ζ bdf7.rhoPoly = (140 / 363 : ℂ) * aeval ζ (bdfUnnormRho 7) := by
   have hset :

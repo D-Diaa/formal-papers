@@ -115,10 +115,12 @@ theorem gaussCollocation_matrix_add_rev (M : ℕ) (m r : Fin (M + 1)) :
   (∀ m : Fin s, T.nodes (Fin.rev m) = 1 - T.nodes m) ∧
     (∀ m : Fin s, T.weights (Fin.rev m) = T.weights m) ∧
     (∀ m j : Fin s, T.matrix m j + T.matrix (Fin.rev m) (Fin.rev j) = T.weights j)
+
 lemma isReflectionSymmetric_def {s : ℕ} (T : ButcherTableau s) : T.IsReflectionSymmetric =
     ((∀ m : Fin s, T.nodes (Fin.rev m) = 1 - T.nodes m) ∧
       (∀ m : Fin s, T.weights (Fin.rev m) = T.weights m) ∧
       (∀ m j : Fin s, T.matrix m j + T.matrix (Fin.rev m) (Fin.rev j) = T.weights j)) := rfl
+
 @[simp, grind =] lemma isReflectionSymmetric_iff {s : ℕ} {T : ButcherTableau s} :
     T.IsReflectionSymmetric ↔
       (∀ m : Fin s, T.nodes (Fin.rev m) = 1 - T.nodes m) ∧
@@ -212,13 +214,17 @@ theorem half_le_rowSumNorm_gaussCollocation (M : ℕ) :
   matrix m j := -T.matrix (Fin.rev m) (Fin.rev j)
   weights j := -T.weights j
   nodes := T.nodes
+
 lemma backwardCollocation_def {s : ℕ} (T : ButcherTableau s) : T.backwardCollocation =
     ⟨Matrix.of fun m j ↦ -T.matrix (Fin.rev m) (Fin.rev j),
       fun j ↦ -T.weights j, T.nodes⟩ := rfl
+
 @[simp, grind =] lemma backwardCollocation_matrix_apply {s : ℕ} (T : ButcherTableau s)
     (m j : Fin s) : T.backwardCollocation.matrix m j = -T.matrix (Fin.rev m) (Fin.rev j) := rfl
+
 @[simp, grind =] lemma backwardCollocation_weights_apply {s : ℕ} (T : ButcherTableau s)
     (j : Fin s) : T.backwardCollocation.weights j = -T.weights j := rfl
+
 @[simp, grind =] lemma backwardCollocation_nodes_apply {s : ℕ} (T : ButcherTableau s)
     (m : Fin s) : T.backwardCollocation.nodes m = T.nodes m := rfl
 
@@ -249,8 +255,10 @@ section CellNodes
 /-- Physical quadrature abscissa `xL + c_m * dx` inside cell `[xL, xL + dx]`. -/
 @[expose] def cellQuadNode {s : ℕ} (T : ButcherTableau s) (xL dx : ℝ) (m : Fin s) : ℝ :=
   xL + T.nodes m * dx
+
 lemma cellQuadNode_def {s : ℕ} (T : ButcherTableau s) (xL dx : ℝ) (m : Fin s) :
     cellQuadNode T xL dx m = xL + T.nodes m * dx := rfl
+
 @[simp, grind =] lemma cellQuadNode_apply {s : ℕ} (T : ButcherTableau s) (xL dx : ℝ)
     (m : Fin s) : cellQuadNode T xL dx m = xL + T.nodes m * dx := rfl
 
@@ -272,6 +280,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (∀ m : Fin s, aStage m =
       aLeft + dx • ∑ j : Fin s, T.matrix m j • G (cellQuadNode T xL dx j) (aStage j)) ∧
     aRight = aLeft + dx • ∑ m : Fin s, T.weights m • G (cellQuadNode T xL dx m) (aStage m)
+
 lemma isForwardCollocationStep_def {s : ℕ} (T : ButcherTableau s) (G : ℝ → E → E) (xL dx : ℝ)
     (aLeft : E) (aStage : Fin s → E) (aRight : E) :
     IsForwardCollocationStep T G xL dx aLeft aStage aRight =
@@ -279,6 +288,7 @@ lemma isForwardCollocationStep_def {s : ℕ} (T : ButcherTableau s) (G : ℝ →
           T.matrix m j • G (cellQuadNode T xL dx j) (aStage j)) ∧
         aRight = aLeft + dx • ∑ m : Fin s, T.weights m • G (cellQuadNode T xL dx m) (aStage m)) :=
   rfl
+
 @[simp, grind =] lemma isForwardCollocationStep_iff {s : ℕ} {T : ButcherTableau s}
     {G : ℝ → E → E} {xL dx : ℝ} {aLeft : E} {aStage : Fin s → E} {aRight : E} :
     IsForwardCollocationStep T G xL dx aLeft aStage aRight ↔
@@ -293,6 +303,7 @@ lemma isForwardCollocationStep_def {s : ℕ} (T : ButcherTableau s) (G : ℝ →
   (∀ m : Fin s, aStage m = aRight - dx • ∑ j : Fin s,
       T.matrix (Fin.rev m) (Fin.rev j) • G (cellQuadNode T xL dx j) (aStage j)) ∧
     aLeft = aRight - dx • ∑ m : Fin s, T.weights m • G (cellQuadNode T xL dx m) (aStage m)
+
 lemma isBackwardCollocationStep_def {s : ℕ} (T : ButcherTableau s) (G : ℝ → E → E) (xL dx : ℝ)
     (aLeft : E) (aStage : Fin s → E) (aRight : E) :
     IsBackwardCollocationStep T G xL dx aLeft aStage aRight =
@@ -300,6 +311,7 @@ lemma isBackwardCollocationStep_def {s : ℕ} (T : ButcherTableau s) (G : ℝ �
           T.matrix (Fin.rev m) (Fin.rev j) • G (cellQuadNode T xL dx j) (aStage j)) ∧
         aLeft = aRight - dx • ∑ m : Fin s, T.weights m • G (cellQuadNode T xL dx m) (aStage m)) :=
   rfl
+
 @[simp, grind =] lemma isBackwardCollocationStep_iff {s : ℕ} {T : ButcherTableau s}
     {G : ℝ → E → E} {xL dx : ℝ} {aLeft : E} {aStage : Fin s → E} {aRight : E} :
     IsBackwardCollocationStep T G xL dx aLeft aStage aRight ↔

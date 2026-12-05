@@ -47,9 +47,11 @@ local notation "Circle2π" => AddCircle (2 * Real.pi)
 private lemma vec2_eq_smul (a b : ℝ) :
     (!₂[a, b] : E2) = a • EuclideanSpace.single 0 1 + b • EuclideanSpace.single 1 1 := by
   ext i; fin_cases i <;> simp
+
 private lemma contDiff_vec2 {n : WithTop ℕ∞} {a b : ℝ → ℝ} (ha : ContDiff ℝ n a)
     (hb : ContDiff ℝ n b) : ContDiff ℝ n (fun t ↦ (!₂[a t, b t] : E2)) := by
   simp_rw [vec2_eq_smul]; exact (ha.smul contDiff_const).add (hb.smul contDiff_const)
+
 private lemma hasDerivAt_vec2 {a b : ℝ → ℝ} {a' b' t : ℝ} (ha : HasDerivAt a a' t)
     (hb : HasDerivAt b b' t) : HasDerivAt (fun s ↦ (!₂[a s, b s] : E2)) (!₂[a', b'] : E2) t := by
   simp_rw [vec2_eq_smul]; exact (ha.smul_const _).add (hb.smul_const _)
@@ -58,77 +60,113 @@ private lemma hasDerivAt_vec2 {a b : ℝ → ℝ} {a' b' t : ℝ} (ha : HasDeriv
 
 /-- Counterclockwise quarter-turn $z^\perp = (-z_1, z_0)$ on $\mathbb{R}^2$. -/
 def perpVec (z : E2) : E2 := !₂[-z 1, z 0]
+
 theorem perpVec_def (z : E2) : perpVec z = !₂[-z 1, z 0] := by rfl
+
 @[simp, grind =] theorem perpVec_apply_zero (z : E2) : perpVec z 0 = -z 1 := by rfl
+
 @[simp, grind =] theorem perpVec_apply_one (z : E2) : perpVec z 1 = z 0 := by rfl
+
 @[simp] theorem perpVec_zero : perpVec 0 = 0 := by ext i; fin_cases i <;> simp
+
 theorem perpVec_add (z w : E2) : perpVec (z + w) = perpVec z + perpVec w := by
   ext i; fin_cases i <;> simp; ring
+
 theorem perpVec_neg (z : E2) : perpVec (-z) = -perpVec z := by ext i; fin_cases i <;> simp
+
 theorem perpVec_sub (z w : E2) : perpVec (z - w) = perpVec z - perpVec w := by
   ext i; fin_cases i <;> simp; ring
+
 theorem perpVec_smul (c : ℝ) (z : E2) : perpVec (c • z) = c • perpVec z := by
   ext i; fin_cases i <;> simp [mul_neg]
+
 @[simp] theorem perpVec_perpVec (z : E2) : perpVec (perpVec z) = -z := by
   ext i; fin_cases i <;> simp
+
 @[simp] theorem inner_perpVec_self (z : E2) : ⟪perpVec z, z⟫_ℝ = 0 := by
   simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]; ring
+
 @[simp] theorem inner_self_perpVec (z : E2) : ⟪z, perpVec z⟫_ℝ = 0 := by
   rw [real_inner_comm, inner_perpVec_self]
+
 @[simp] theorem norm_perpVec (z : E2) : ‖perpVec z‖ = ‖z‖ := (sq_eq_sq₀ (norm_nonneg _)
   (norm_nonneg _)).mp <| by simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; ring
+
 theorem planarWedge_eq_inner_perpVec (u v : E2) : planarWedge u v = ⟪perpVec u, v⟫_ℝ :=
   planarWedge_eq_inner_perp u v
+
 private def perpVecCLM : E2 →L[ℝ] E2 := LinearMap.toContinuousLinearMap
   { toFun := perpVec, map_add' := perpVec_add, map_smul' := fun c z ↦ by simp [perpVec_smul] }
 
 /-- Unit-circle parametrization $t \mapsto (\cos t, \sin t)$ in $\mathbb{R}^2$. -/
 def unitAngleVec (t : ℝ) : E2 := !₂[Real.cos t, Real.sin t]
+
 theorem unitAngleVec_def (t : ℝ) : unitAngleVec t = !₂[Real.cos t, Real.sin t] := by rfl
+
 @[simp, grind =] theorem unitAngleVec_apply_zero (t : ℝ) : unitAngleVec t 0 = Real.cos t := by rfl
+
 @[simp, grind =] theorem unitAngleVec_apply_one (t : ℝ) : unitAngleVec t 1 = Real.sin t := by rfl
+
 @[simp] theorem norm_unitAngleVec (t : ℝ) : ‖unitAngleVec t‖ = 1 := (sq_eq_sq₀ (norm_nonneg _)
   zero_le_one).mp (by simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.cos_sq_add_sin_sq])
+
 theorem unitAngleVec_periodic : Periodic unitAngleVec (2 * Real.pi) := fun t ↦ by
   ext i; fin_cases i <;> simp [Real.cos_add_two_pi, Real.sin_add_two_pi]
+
 theorem unitAngleVec_add_two_pi (t : ℝ) : unitAngleVec (t + 2 * Real.pi) = unitAngleVec t :=
   unitAngleVec_periodic t
+
 theorem contDiff_unitAngleVec {n : WithTop ℕ∞} : ContDiff ℝ n unitAngleVec :=
   contDiff_vec2 Real.contDiff_cos Real.contDiff_sin
+
 theorem hasDerivAt_unitAngleVec (t : ℝ) : HasDerivAt unitAngleVec (perpVec (unitAngleVec t)) t :=
   hasDerivAt_vec2 (Real.hasDerivAt_cos t) (Real.hasDerivAt_sin t)
+
 @[simp] theorem deriv_unitAngleVec (t : ℝ) : deriv unitAngleVec t = perpVec (unitAngleVec t) :=
   (hasDerivAt_unitAngleVec t).deriv
+
 /-- Quotient lift of `unitAngleVec` to $\mathbb{R} / 2\pi\mathbb{Z}$. -/
 def circleVec : Circle2π → E2 := unitAngleVec_periodic.lift
+
 @[simp, grind =] theorem circleVec_coe (t : ℝ) : circleVec (t : Circle2π) = unitAngleVec t :=
   unitAngleVec_periodic.lift_coe t
+
 theorem continuous_circleVec : Continuous circleVec :=
   continuous_coinduced_dom.mpr (contDiff_unitAngleVec (n := ∞)).continuous
+
 @[simp] theorem norm_circleVec (θ : Circle2π) : ‖circleVec θ‖ = 1 := by
   induction θ using QuotientAddGroup.induction_on with | H t => exact norm_unitAngleVec t
+
 /-- Double-angle quadratic map $(z_0, z_1) \mapsto (z_0^2 - z_1^2, 2 z_0 z_1)$ on $\mathbb{R}^2$. -/
 def doubleAngleVec (z : E2) : E2 := !₂[z 0 ^ 2 - z 1 ^ 2, 2 * z 0 * z 1]
+
 @[simp, grind =] theorem doubleAngleVec_apply_zero (z : E2) : doubleAngleVec z 0 = z 0 ^ 2 - z 1 ^ 2
   := by rfl
+
 @[simp, grind =] theorem doubleAngleVec_apply_one (z : E2) : doubleAngleVec z 1 = 2 * z 0 * z 1 :=
   by rfl
+
 theorem doubleAngleVec_unitAngleVec (t : ℝ) : doubleAngleVec (unitAngleVec t) = unitAngleVec (2 * t)
     := by ext i; fin_cases i; · simp [Real.cos_two_mul']
           · simp [Real.sin_two_mul]; ring
+
 theorem perpVec_doubleAngleVec (z : E2) :
     perpVec (doubleAngleVec z) = !₂[-2 * z 0 * z 1, z 0 ^ 2 - z 1 ^ 2] := by
   ext i; fin_cases i <;> simp
+
 /-- Borel measurable planar angle in $[0, 2\pi)$ obtained from `Complex.arg`. -/
 def planarAngle (z : E2) : ℝ :=
   let α := Complex.arg ⟨z 0, z 1⟩; if 0 ≤ α then α else α + 2 * Real.pi
+
 theorem planarAngle_def (z : E2) :
     planarAngle z = (let α := Complex.arg ⟨z 0, z 1⟩; if 0 ≤ α then α else α + 2 * Real.pi) := by
   rfl
+
 theorem planarAngle_mem_Ico (z : E2) : planarAngle z ∈ Ico (0 : ℝ) (2 * Real.pi) := by
   dsimp only [planarAngle]; have h := Complex.arg_mem_Ioc ⟨z 0, z 1⟩; split_ifs with hα
   · exact ⟨hα, by linarith [h.2, Real.pi_pos]⟩
   · exact ⟨by linarith [h.1, Real.pi_pos], by linarith⟩
+
 theorem measurable_planarAngle : Measurable planarAngle := by
   have hc : Continuous fun z : E2 ↦ (⟨z 0, z 1⟩ : ℂ) := by
     rw [show (fun z : E2 ↦ (⟨z 0, z 1⟩ : ℂ)) = fun z ↦ (z 0 : ℂ) + (z 1 : ℂ) * Complex.I from
@@ -137,6 +175,7 @@ theorem measurable_planarAngle : Measurable planarAngle := by
       ((Complex.continuous_ofReal.comp (PiLp.continuous_apply 2 _ 1)).mul continuous_const)
   have harg := Complex.measurable_arg.comp hc.measurable
   exact Measurable.ite (measurableSet_Ici.preimage harg) harg (harg.add_const _)
+
 theorem unitAngleVec_planarAngle {z : E2} (hz : ‖z‖ = 1) : unitAngleVec (planarAngle z) = z := by
   let w : ℂ := ⟨z 0, z 1⟩; have hw : ‖w‖ = 1 := (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (by
     rw [Complex.sq_norm, Complex.normSq_apply, ← hz, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
@@ -146,17 +185,23 @@ theorem unitAngleVec_planarAngle {z : E2} (hz : ‖z‖ = 1) : unitAngleVec (pla
     · simpa [hw] using Complex.norm_mul_sin_arg w
   dsimp only [planarAngle]; split_ifs; · exact hu
   · rwa [unitAngleVec_add_two_pi]
+
 /-- Projection of `planarAngle` into $\mathbb{R} / 2\pi\mathbb{Z}$. -/
 def toAddCircle (z : E2) : Circle2π := (planarAngle z : Circle2π)
+
 theorem toAddCircle_def (z : E2) : toAddCircle z = (planarAngle z : Circle2π) := by rfl
+
 private theorem toAddCircle_eq_coe_arg (z : E2) :
     toAddCircle z = (Complex.arg ⟨z 0, z 1⟩ : Circle2π) := by
   rw [toAddCircle_def, planarAngle_def]; dsimp only; split_ifs; · rfl
   · exact AddCircle.coe_add_period (p := 2 * Real.pi) _
+
 theorem circleVec_toAddCircle {z : E2} (hz : ‖z‖ = 1) : circleVec (toAddCircle z) = z := by
   rw [toAddCircle_def, circleVec_coe, unitAngleVec_planarAngle hz]
+
 theorem measurable_toAddCircle : Measurable toAddCircle :=
   measurable_quotient_mk''.comp measurable_planarAngle
+
 @[simp] theorem toAddCircle_unitAngleVec (t : ℝ) : toAddCircle (unitAngleVec t) = (t : Circle2π) :=
   by rw [toAddCircle_eq_coe_arg]
      have hw : (⟨Real.cos t, Real.sin t⟩ : ℂ) = Complex.cos t + Complex.sin t * Complex.I := by
@@ -167,6 +212,7 @@ theorem measurable_toAddCircle : Measurable toAddCircle :=
          t + ⌊(Real.pi - t) / (2 * Real.pi)⌋ • (2 * Real.pi) := by
        rw [hw, zsmul_eq_mul]; linarith [Complex.arg_cos_add_sin_mul_I_sub t]
      simp [heq]
+
 theorem toAddCircle_smul_pos {r : ℝ} (hr : 0 < r) (z : E2) :
     toAddCircle (r • z) = toAddCircle z := by
   rw [toAddCircle_eq_coe_arg, toAddCircle_eq_coe_arg, show (⟨(r • z) 0, (r • z) 1⟩ : ℂ) =
@@ -178,19 +224,24 @@ theorem toAddCircle_smul_pos {r : ℝ} (hr : 0 < r) (z : E2) :
 /-- Weak solution of the planar Eikonal equation: $\|m\| = 1$ a.e. and $\mathrm{div}\,m = 0$. -/
 def IsPlanarEikonalSol (Ω : Opens E2) (m : E2 → E2) : Prop :=
   (∀ᵐ x ∂volume.restrict (Ω : Set E2), ‖m x‖ = 1) ∧ TauCeti.PDE.IsWeakDivergenceFreeOn volume Ω m
+
 theorem isPlanarEikonalSol_def (Ω : Opens E2) (m : E2 → E2) : IsPlanarEikonalSol Ω m =
     ((∀ᵐ x ∂volume.restrict (Ω : Set E2), ‖m x‖ = 1) ∧
       TauCeti.PDE.IsWeakDivergenceFreeOn volume Ω m) := by rfl
+
 @[simp, grind =] theorem isPlanarEikonalSol_iff {Ω : Opens E2} {m : E2 → E2} :
     IsPlanarEikonalSol Ω m ↔ (∀ᵐ x ∂volume.restrict (Ω : Set E2), ‖m x‖ = 1) ∧
       TauCeti.PDE.IsWeakDivergenceFreeOn volume Ω m := by exact Iff.rfl
+
 theorem IsPlanarEikonalSol.mono {Ω₁ Ω₂ : Opens E2} {m : E2 → E2} (hm : IsPlanarEikonalSol Ω₂ m)
     (hsub : Ω₁ ≤ Ω₂) : IsPlanarEikonalSol Ω₁ m :=
   ⟨ae_mono (Measure.restrict_mono hsub le_rfl) hm.1, hm.2.mono hsub⟩
+
 theorem isPlanarEikonalSol_const (Ω : Opens E2) {v : E2} (hv : ‖v‖ = 1) :
     IsPlanarEikonalSol Ω (fun _ ↦ v) :=
   ⟨Eventually.of_forall fun _ ↦ hv, (TauCeti.PDE.isClassicalDivergenceFreeOn_const (Ω : Set E2)
     v).isWeakDivergenceFreeOn contDiffOn_const⟩
+
 theorem isPlanarEikonalSol_perpGrad {Ω : Opens E2} {u : E2 → ℝ}
     (hu : ContDiffOn ℝ 2 u (Ω : Set E2)) (hnorm : ∀ x ∈ (Ω : Set E2), ‖∇ u x‖ = 1) :
     IsPlanarEikonalSol Ω (fun x ↦ perpVec (∇ u x)) := by
@@ -232,14 +283,17 @@ theorem isPlanarEikonalSol_perpGrad {Ω : Opens E2} {u : E2 → ℝ}
 def periodicCkNorm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ)
     (g : Circle2π → F) : ℝ := ∑ j ∈ Finset.range (k + 1),
   sSup ((fun t : ℝ ↦ ‖iteratedDeriv j (fun s : ℝ ↦ g ↑s) t‖) '' Icc 0 (2 * Real.pi))
+
 theorem periodicCkNorm_def {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ)
     (g : Circle2π → F) : periodicCkNorm k g = ∑ j ∈ Finset.range (k + 1),
       sSup ((fun t : ℝ ↦ ‖iteratedDeriv j (fun s : ℝ ↦ g ↑s) t‖) '' Icc 0 (2 * Real.pi)) := by rfl
+
 private theorem periodic_iteratedDeriv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {h : ℝ → F} {T : ℝ} (hh : Periodic h T) : ∀ j : ℕ, Periodic (iteratedDeriv j h) T
   | 0 => by simpa using hh
   | j + 1 => fun t ↦ by rw [iteratedDeriv_succ, ← deriv_comp_add_const,
       funext (periodic_iteratedDeriv hh j), ← iteratedDeriv_succ]
+
 private lemma sSup_norm_iteratedDeriv_nonneg {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (j : ℕ) (g : Circle2π → F) :
     0 ≤ sSup ((fun t : ℝ ↦ ‖iteratedDeriv j (fun s : ℝ ↦ g ↑s) t‖) '' Icc 0 (2 * Real.pi)) := by
@@ -247,9 +301,11 @@ private lemma sSup_norm_iteratedDeriv_nonneg {F : Type*} [NormedAddCommGroup F] 
       Icc 0 (2 * Real.pi))
   · exact (norm_nonneg _).trans (le_csSup hbdd ⟨0, left_mem_Icc.mpr Real.two_pi_pos.le, rfl⟩)
   · rw [Real.sSup_of_not_bddAbove hbdd]
+
 theorem periodicCkNorm_nonneg {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ)
     (g : Circle2π → F) : 0 ≤ periodicCkNorm k g := by
   rw [periodicCkNorm_def]; exact Finset.sum_nonneg fun j _ ↦ sSup_norm_iteratedDeriv_nonneg j g
+
 @[simp] theorem periodicCkNorm_zero {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ) :
     periodicCkNorm k (0 : Circle2π → F) = 0 := by
   rw [periodicCkNorm_def]; refine Finset.sum_eq_zero fun j _ ↦ ?_
@@ -259,6 +315,7 @@ theorem periodicCkNorm_nonneg {F : Type*} [NormedAddCommGroup F] [NormedSpace �
     ext y; simp only [Pi.zero_apply, hz, norm_zero, mem_image, mem_singleton_iff]
     exact ⟨fun ⟨_, _, hy⟩ ↦ hy.symm, fun hy ↦ ⟨0, left_mem_Icc.mpr Real.two_pi_pos.le, hy.symm⟩⟩
   rw [himg, csSup_singleton]
+
 theorem periodicCkNorm_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ) (c : ℝ)
     (g : Circle2π → F) : periodicCkNorm k (c • g) = |c| * periodicCkNorm k g := by
   rw [periodicCkNorm_def, periodicCkNorm_def, Finset.mul_sum]
@@ -267,6 +324,7 @@ theorem periodicCkNorm_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ 
       |c| • ((fun t : ℝ ↦ ‖iteratedDeriv j (fun s : ℝ ↦ g ↑s) t‖) '' Icc 0 (2 * Real.pi)) := by
     ext y; simp [Set.mem_smul_set, norm_smul, Real.norm_eq_abs]
   rw [himg, Real.sSup_smul_of_nonneg (abs_nonneg c), smul_eq_mul]
+
 theorem periodicCkNorm_add_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
     {g₁ g₂ : Circle2π → F} (hg₁ : ContDiff ℝ k (fun s : ℝ ↦ g₁ ↑s))
     (hg₂ : ContDiff ℝ k (fun s : ℝ ↦ g₂ ↑s)) :
@@ -283,6 +341,7 @@ theorem periodicCkNorm_add_le {F : Type*} [NormedAddCommGroup F] [NormedSpace �
   rw [show (fun s : ℝ ↦ g₁ ↑s + g₂ ↑s) = (fun s : ℝ ↦ g₁ ↑s) + fun s : ℝ ↦ g₂ ↑s from rfl,
     iteratedDeriv_add ((hg₁.of_le hjk).contDiffAt) ((hg₂.of_le hjk).contDiffAt)]
   exact (norm_add_le _ _).trans (add_le_add (le_csSup hb₁ ⟨t, ht, rfl⟩) (le_csSup hb₂ ⟨t, ht, rfl⟩))
+
 theorem norm_iteratedDeriv_le_periodicCkNorm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {k j : ℕ} {g : Circle2π → F} (hg : ContDiff ℝ k (fun s : ℝ ↦ g ↑s)) (hj : j ≤ k) (t : ℝ) :
     ‖iteratedDeriv j (fun s : ℝ ↦ g ↑s) t‖ ≤ periodicCkNorm k g := by
@@ -305,59 +364,82 @@ theorem norm_iteratedDeriv_le_periodicCkNorm {F : Type*} [NormedAddCommGroup F] 
 /-- Circle entropies $\Phi \in \mathrm{ENT}$: $C^2$ regularity and tangential derivative. -/
 def IsCircleEntropy (Φ : Circle2π → E2) : Prop :=
   ContDiff ℝ 2 (fun t : ℝ ↦ Φ ↑t) ∧ ∀ t : ℝ, ⟪unitAngleVec t, deriv (fun s : ℝ ↦ Φ ↑s) t⟫_ℝ = 0
+
 @[simp, grind =] theorem isCircleEntropy_iff {Φ : Circle2π → E2} : IsCircleEntropy Φ ↔ ContDiff ℝ 2
     (fun t : ℝ ↦ Φ ↑t) ∧ ∀ t : ℝ, ⟪unitAngleVec t, deriv (fun s : ℝ ↦ Φ ↑s) t⟫_ℝ = 0 := by
   exact Iff.rfl
+
 /-- Restriction of $\Psi : \mathbb{R}^2 \to F$ to the unit circle via `circleVec`. -/
 def restrictToCircle {F : Type*} (Ψ : E2 → F) : Circle2π → F := fun θ ↦ Ψ (circleVec θ)
+
 @[simp, grind =] theorem restrictToCircle_apply {F : Type*} (Ψ : E2 → F) (θ : Circle2π) :
     restrictToCircle Ψ θ = Ψ (circleVec θ) := by rfl
+
 /-- Composite entropy vector field $x \mapsto \Phi(\mathrm{toAddCircle}(m(x)))$. -/
 def entropyField (Φ : Circle2π → E2) (m : E2 → E2) : E2 → E2 := fun x ↦ Φ (toAddCircle (m x))
+
 @[simp, grind =] theorem entropyField_apply (Φ : Circle2π → E2) (m : E2 → E2) (x : E2) :
     entropyField Φ m x = Φ (toAddCircle (m x)) := by rfl
+
 theorem entropyField_restrictToCircle_eq_of_norm_eq_one (Ψ : E2 → E2) {m : E2 → E2} {x : E2}
     (hx : ‖m x‖ = 1) : entropyField (restrictToCircle Ψ) m x = Ψ (m x) := by
   rw [entropyField_apply, restrictToCircle_apply, circleVec_toAddCircle hx]
+
 @[simp] theorem entropyField_zero (m : E2 → E2) : entropyField 0 m = 0 := by rfl
+
 theorem entropyField_smul (c : ℝ) (Φ : Circle2π → E2) (m : E2 → E2) :
     entropyField (c • Φ) m = c • entropyField Φ m := by rfl
+
 theorem isCircleEntropy_zero : IsCircleEntropy 0 := ⟨contDiff_const, fun _ ↦ by simp⟩
+
 theorem IsCircleEntropy.add {Φ₁ Φ₂ : Circle2π → E2} (h₁ : IsCircleEntropy Φ₁)
     (h₂ : IsCircleEntropy Φ₂) : IsCircleEntropy (Φ₁ + Φ₂) := ⟨h₁.1.add h₂.1, fun t ↦ by
   change ⟪unitAngleVec t, deriv ((fun s : ℝ ↦ Φ₁ ↑s) + fun s : ℝ ↦ Φ₂ ↑s) t⟫_ℝ = 0
   rw [deriv_add ((h₁.1.differentiable (by norm_num)).differentiableAt)
     ((h₂.1.differentiable (by norm_num)).differentiableAt), inner_add_right, h₁.2 t, h₂.2 t,
     add_zero]⟩
+
 theorem IsCircleEntropy.smul (c : ℝ) {Φ : Circle2π → E2} (h : IsCircleEntropy Φ) :
     IsCircleEntropy (c • Φ) := ⟨h.1.const_smul c, fun t ↦ by
   change ⟪unitAngleVec t, deriv (c • fun s : ℝ ↦ Φ ↑s) t⟫_ℝ = 0
   rw [deriv_const_smul c ((h.1.differentiable (by norm_num)).differentiableAt),
     real_inner_smul_right, h.2 t, mul_zero]⟩
+
 theorem IsCircleEntropy.neg {Φ : Circle2π → E2} (h : IsCircleEntropy Φ) : IsCircleEntropy (-Φ) := by
   simpa using h.smul (-1 : ℝ)
+
 theorem IsCircleEntropy.sub {Φ₁ Φ₂ : Circle2π → E2} (h₁ : IsCircleEntropy Φ₁)
     (h₂ : IsCircleEntropy Φ₂) : IsCircleEntropy (Φ₁ - Φ₂) := sub_eq_add_neg Φ₁ Φ₂ ▸ h₁.add h₂.neg
+
 theorem isCircleEntropy_circleVec : IsCircleEntropy circleVec :=
   ⟨by simpa [circleVec_coe] using (contDiff_unitAngleVec (n := 2)),
     fun t ↦ by simp [circleVec_coe, deriv_unitAngleVec]⟩
+
 /-- First Jin–Kohn cubic entropy $\Sigma_1$. -/
 def jinKohnSigma1 (m : E2) : E2 :=
   !₂[m 1 * (1 - m 0 ^ 2 - m 1 ^ 2 / 3), m 0 * (1 - m 1 ^ 2 - m 0 ^ 2 / 3)]
+
 @[simp, grind =] theorem jinKohnSigma1_apply_zero (m : E2) :
     jinKohnSigma1 m 0 = m 1 * (1 - m 0 ^ 2 - m 1 ^ 2 / 3) := by rfl
+
 @[simp, grind =] theorem jinKohnSigma1_apply_one (m : E2) :
     jinKohnSigma1 m 1 = m 0 * (1 - m 1 ^ 2 - m 0 ^ 2 / 3) := by rfl
+
 /-- Second Jin–Kohn cubic entropy $\Sigma_2$. -/
 def jinKohnSigma2 (m : E2) : E2 := !₂[-m 0 * (1 - 2 * m 0 ^ 2 / 3), m 1 * (1 - 2 * m 1 ^ 2 / 3)]
+
 @[simp, grind =] theorem jinKohnSigma2_apply_zero (m : E2) :
     jinKohnSigma2 m 0 = -m 0 * (1 - 2 * m 0 ^ 2 / 3) := by rfl
+
 @[simp, grind =] theorem jinKohnSigma2_apply_one (m : E2) :
     jinKohnSigma2 m 1 = m 1 * (1 - 2 * m 1 ^ 2 / 3) := by rfl
+
 /-- Combined Jin–Kohn entropy-production vector $x \mapsto (g_1(x), g_2(x))$. -/
 def jinKohnSigmaVec (g₁ g₂ : E2 → ℝ) (x : E2) : E2 := !₂[g₁ x, g₂ x]
+
 @[simp, grind =] theorem jinKohnSigmaVec_apply_zero (g₁ g₂ : E2 → ℝ) (x : E2) :
     jinKohnSigmaVec g₁ g₂ x 0 = g₁ x := by rfl
+
 @[simp, grind =] theorem jinKohnSigmaVec_apply_one (g₁ g₂ : E2 → ℝ) (x : E2) :
     jinKohnSigmaVec g₁ g₂ x 1 = g₂ x := by rfl
 
@@ -395,6 +477,7 @@ theorem isCircleEntropy_jinKohnSigma2 : IsCircleEntropy (restrictToCircle jinKoh
 private lemma unit_coord_sq_sum {z : E2} (hz : ‖z‖ = 1) : z 0 ^ 2 + z 1 ^ 2 = 1 := by
   have h := congrArg (· ^ 2) hz
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two] at h; simpa using h
+
 /-- Exact unit-circle Jin–Kohn wedge identity. -/
 theorem planarWedge_jinKohnSigma_sub_eq {m n : E2} (hm : ‖m‖ = 1) (hn : ‖n‖ = 1) :
     planarWedge (jinKohnSigma1 n - jinKohnSigma1 m) (jinKohnSigma2 n - jinKohnSigma2 m) =
@@ -417,6 +500,7 @@ theorem planarWedge_jinKohnSigma_sub_eq {m n : E2} (hm : ‖m‖ = 1) (hn : ‖n
     (1/3 : ℝ) * m 1^2 * n 1^2 - (1/3 : ℝ) * m 1^2 * n 0^2 + (1/2 : ℝ) * m 0 * n 0 -
     (1/6 : ℝ) * m 0 * n 0 * n 1^2 - (1/6 : ℝ) * m 0 * n 0^3 +
     (2/3 : ℝ) * m 0 * m 1 * n 0 * n 1) * hn_sq
+
 /-- Quantitative unit-circle Jin–Kohn wedge coercivity. -/
 theorem planarWedge_jinKohnSigma_sub_ge {m n : E2} (hm : ‖m‖ = 1) (hn : ‖n‖ = 1) :
     (1 / 18 : ℝ) * ‖n - m‖ ^ 4 ≤
@@ -425,10 +509,12 @@ theorem planarWedge_jinKohnSigma_sub_ge {m n : E2} (hm : ‖m‖ = 1) (hn : ‖n
   have hle2 : ‖n - m‖ ≤ 2 := (norm_sub_le n m).trans_eq (by rw [hm, hn]; norm_num)
   have hsq : ‖n - m‖ ^ 2 ≤ 4 := by nlinarith [norm_nonneg (n - m)]
   nlinarith [pow_nonneg (norm_nonneg (n - m)) 4]
+
 private lemma coord_sq_le_one {z : E2} (hz : z ∈ closedBall (0 : E2) 1) (i : Fin 2) :
     z i ^ 2 ≤ 1 := by
   nlinarith [abs_le.mp ((Real.norm_eq_abs (z i) ▸ PiLp.norm_apply_le z i).trans
     (mem_closedBall_zero_iff.mp hz))]
+
 theorem norm_jinKohnSigma1_sub_le {m n : E2} (hm : m ∈ closedBall (0 : E2) 1)
     (hn : n ∈ closedBall (0 : E2) 1) : ‖jinKohnSigma1 n - jinKohnSigma1 m‖ ≤ 6 * ‖n - m‖ := by
   have hcomp (a₀ a₁ b₀ b₁ : ℝ) (ha₀ : a₀ ^ 2 ≤ 1) (ha₁ : a₁ ^ 2 ≤ 1) (hb₀ : b₀ ^ 2 ≤ 1)
@@ -451,6 +537,7 @@ theorem norm_jinKohnSigma1_sub_le {m n : E2} (hm : m ∈ closedBall (0 : E2) 1)
     (coord_sq_le_one hn 0) (coord_sq_le_one hn 1), hcomp (m 1) (m 0) (n 1) (n 0)
     (coord_sq_le_one hm 1) (coord_sq_le_one hm 0) (coord_sq_le_one hn 1) (coord_sq_le_one hn 0),
     sq_nonneg (n 0 - m 0), sq_nonneg (n 1 - m 1)]
+
 theorem norm_jinKohnSigma2_sub_le {m n : E2} (hm : m ∈ closedBall (0 : E2) 1)
     (hn : n ∈ closedBall (0 : E2) 1) : ‖jinKohnSigma2 n - jinKohnSigma2 m‖ ≤ ‖n - m‖ := by
   have h1d (a b : ℝ) (ha : a ^ 2 ≤ 1) (hb : b ^ 2 ≤ 1) :
@@ -473,13 +560,17 @@ theorem norm_jinKohnSigma2_sub_le {m n : E2} (hm : m ∈ closedBall (0 : E2) 1)
 /-- Relative compactness $U \Subset \Omega$ for open subsets of a topological space $X$. -/
 def IsRelCompactIn {X : Type*} [TopologicalSpace X] (U Ω : Opens X) : Prop :=
   IsCompact (closure (U : Set X)) ∧ closure (U : Set X) ⊆ (Ω : Set X)
+
 @[simp, grind =] theorem isRelCompactIn_iff {X : Type*} [TopologicalSpace X] {U Ω : Opens X} :
     IsRelCompactIn U Ω ↔ IsCompact (closure (U : Set X)) ∧ closure (U : Set X) ⊆ (Ω : Set X) := by
   exact Iff.rfl
+
 theorem IsRelCompactIn.isCompact_closure {X : Type*} [TopologicalSpace X] {U Ω : Opens X}
     (h : IsRelCompactIn U Ω) : IsCompact (closure (U : Set X)) := h.1
+
 theorem IsRelCompactIn.closure_subset {X : Type*} [TopologicalSpace X] {U Ω : Opens X}
     (h : IsRelCompactIn U Ω) : closure (U : Set X) ⊆ (Ω : Set X) := h.2
+
 theorem IsRelCompactIn.le {X : Type*} [TopologicalSpace X] {U Ω : Opens X}
     (h : IsRelCompactIn U Ω) : U ≤ Ω := subset_closure.trans h.2
 
@@ -487,13 +578,16 @@ theorem IsRelCompactIn.le {X : Type*} [TopologicalSpace X] {U Ω : Opens X}
 def MemLpLoc {X F : Type*} [TopologicalSpace X] [MeasurableSpace X] [NormedAddCommGroup F]
     (μ : Measure X) (Ω : Opens X) (p : ℝ≥0∞) (g : X → F) : Prop :=
   ∀ K : Set X, K ⊆ (Ω : Set X) → IsCompact K → MemLp g p (μ.restrict K)
+
 @[simp, grind =] theorem memLpLoc_iff {X F : Type*} [TopologicalSpace X] [MeasurableSpace X]
     [NormedAddCommGroup F] {μ : Measure X} {Ω : Opens X} {p : ℝ≥0∞} {g : X → F} :
     MemLpLoc μ Ω p g ↔ ∀ K : Set X, K ⊆ (Ω : Set X) → IsCompact K → MemLp g p (μ.restrict K) := by
   exact Iff.rfl
+
 theorem MemLpLoc.mono {X F : Type*} [TopologicalSpace X] [MeasurableSpace X] [NormedAddCommGroup F]
     {μ : Measure X} {Ω₁ Ω₂ : Opens X} {p : ℝ≥0∞} {g : X → F} (hg : MemLpLoc μ Ω₂ p g)
     (hsub : Ω₁ ≤ Ω₂) : MemLpLoc μ Ω₁ p g := fun K hK ↦ hg K (hK.trans hsub)
+
 theorem memLpLoc_iff_forall_isRelCompactIn {F : Type*} [NormedAddCommGroup F] {Ω : Opens E2}
     {p : ℝ≥0∞} {g : E2 → F} : MemLpLoc volume Ω p g ↔
       ∀ U : Opens E2, IsRelCompactIn U Ω → MemLp g p (volume.restrict (U : Set E2)) := by
@@ -514,6 +608,7 @@ theorem memLpLoc_iff_forall_isRelCompactIn {F : Type*} [NormedAddCommGroup F] {�
   exact (hg U ⟨hC.of_isClosed_subset isClosed_closure hcl,
     hcl.trans (iUnion₂_subset fun x hx ↦ hr_sub x (hsK x hx))⟩).mono_measure
     (Measure.restrict_mono hcov le_rfl)
+
 theorem MemLpLoc.locallyIntegrableOn {F : Type*} [NormedAddCommGroup F]
     {Ω : Opens E2} {p : ℝ≥0∞} {g : E2 → F} (hp : 1 ≤ p) (hg : MemLpLoc volume Ω p g) :
     LocallyIntegrableOn g (Ω : Set E2) volume :=
@@ -527,11 +622,13 @@ def HasWeakDivFun (Ω : Opens E2) (F : E2 → E2) (g : E2 → ℝ) : Prop :=
   LocallyIntegrableOn F (Ω : Set E2) volume ∧ LocallyIntegrableOn g (Ω : Set E2) volume ∧
     ∀ ζ : 𝓓(Ω, ℝ),
       -∫ x in (Ω : Set E2), ⟪F x, ∇ (ζ : E2 → ℝ) x⟫_ℝ = ∫ x in (Ω : Set E2), g x * (ζ : E2 → ℝ) x
+
 @[simp, grind =] theorem hasWeakDivFun_iff {Ω : Opens E2} {F : E2 → E2} {g : E2 → ℝ} :
     HasWeakDivFun Ω F g ↔ LocallyIntegrableOn F (Ω : Set E2) volume ∧
       LocallyIntegrableOn g (Ω : Set E2) volume ∧ ∀ ζ : 𝓓(Ω, ℝ),
         -∫ x in (Ω : Set E2), ⟪F x, ∇ (ζ : E2 → ℝ) x⟫_ℝ =
           ∫ x in (Ω : Set E2), g x * (ζ : E2 → ℝ) x := by exact Iff.rfl
+
 theorem hasWeakDivFun_zero_iff {Ω : Opens E2} {F : E2 → E2} :
     HasWeakDivFun Ω F 0 ↔ TauCeti.PDE.IsWeakDivergenceFreeOn volume Ω F := by
   refine ⟨fun ⟨hF, _, hζ⟩ ↦ ⟨hF, fun ζ ↦ ?_⟩, fun h ↦ ⟨h.1, locallyIntegrableOn_zero, fun ζ ↦ ?_⟩⟩
@@ -541,6 +638,7 @@ theorem hasWeakDivFun_zero_iff {Ω : Opens E2} {F : E2 → E2} :
     rwa [show (fun x ↦ ⟪∇ (ζ : E2 → ℝ) x, F x⟫_ℝ) = fun x ↦ ⟪F x, ∇ (ζ : E2 → ℝ) x⟫_ℝ from
       funext fun x ↦ real_inner_comm _ _]
   · rw [h.setIntegral_inner_gradient_eq_zero ζ, neg_zero]; symm; simp
+
 theorem HasWeakDivFun.mono {Ω₁ Ω₂ : Opens E2} {F : E2 → E2} {g : E2 → ℝ}
     (h : HasWeakDivFun Ω₂ F g) (hsub : Ω₁ ≤ Ω₂) : HasWeakDivFun Ω₁ F g := by
   refine ⟨h.1.mono_set hsub, h.2.1.mono_set hsub, fun ζ ↦ ?_⟩
@@ -556,12 +654,15 @@ theorem HasWeakDivFun.mono {Ω₁ Ω₂ : Opens E2} {F : E2 → E2} {g : E2 → 
       setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx ↦ by
         simp [image_eq_zero_of_notMem_tsupport fun hm ↦ hx (ζ₂.tsupport_subset hm)])]; rfl
   rw [h1, h2]; exact h.2.2 ζ₂
+
 theorem HasWeakDivFun.smul {Ω : Opens E2} {F : E2 → E2} {g : E2 → ℝ} (c : ℝ)
     (h : HasWeakDivFun Ω F g) : HasWeakDivFun Ω (c • F) (c • g) := by
   refine ⟨h.1.smul c, h.2.1.smul c, fun ζ ↦ ?_⟩; simp_rw [Pi.smul_apply, real_inner_smul_left,
     smul_eq_mul, mul_assoc]; rw [integral_const_mul, integral_const_mul, ← h.2.2 ζ]; ring
+
 theorem HasWeakDivFun.neg {Ω : Opens E2} {F : E2 → E2} {g : E2 → ℝ} (h : HasWeakDivFun Ω F g) :
     HasWeakDivFun Ω (-F) (-g) := by simpa using h.smul (-1 : ℝ)
+
 theorem HasWeakDivFun.add {Ω : Opens E2} {F₁ F₂ : E2 → E2} {g₁ g₂ : E2 → ℝ}
     (h₁ : HasWeakDivFun Ω F₁ g₁) (h₂ : HasWeakDivFun Ω F₂ g₂) :
     HasWeakDivFun Ω (F₁ + F₂) (g₁ + g₂) := by
@@ -588,9 +689,11 @@ theorem HasWeakDivFun.add {Ω : Opens E2} {F₁ F₂ : E2 → E2} {g₁ g₂ : E
   simp only [Pi.add_apply, inner_add_left, add_mul]
   rw [integral_add (hiF F₁ h₁.1) (hiF F₂ h₂.1), integral_add (hig g₁ h₁.2.1) (hig g₂ h₂.2.1)]
   linarith [h₁.2.2 ζ, h₂.2.2 ζ]
+
 theorem HasWeakDivFun.sub {Ω : Opens E2} {F₁ F₂ : E2 → E2} {g₁ g₂ : E2 → ℝ}
     (h₁ : HasWeakDivFun Ω F₁ g₁) (h₂ : HasWeakDivFun Ω F₂ g₂) : HasWeakDivFun Ω (F₁ - F₂) (g₁ - g₂)
   := by simpa [sub_eq_add_neg] using h₁.add h₂.neg
+
 theorem HasWeakDivFun.ae_eq {Ω : Opens E2} {F : E2 → E2} {g₁ g₂ : E2 → ℝ}
     (h₁ : HasWeakDivFun Ω F g₁) (h₂ : HasWeakDivFun Ω F g₂) :
     g₁ =ᵐ[volume.restrict (Ω : Set E2)] g₂ := by
@@ -613,9 +716,11 @@ theorem HasWeakDivFun.ae_eq {Ω : Opens E2} {F : E2 → E2} {g₁ g₂ : E2 → 
 /-- Distributional divergence $\mathrm{div}\,F \in L^p_{\mathrm{loc}}(\Omega)$. -/
 def HasWeakDivLpLoc (Ω : Opens E2) (p : ℝ≥0∞) (F : E2 → E2) : Prop :=
   ∃ g : E2 → ℝ, MemLpLoc volume Ω p g ∧ HasWeakDivFun Ω F g
+
 @[simp, grind =] theorem hasWeakDivLpLoc_iff {Ω : Opens E2} {p : ℝ≥0∞} {F : E2 → E2} :
     HasWeakDivLpLoc Ω p F ↔ ∃ g : E2 → ℝ, MemLpLoc volume Ω p g ∧ HasWeakDivFun Ω F g := by
   exact Iff.rfl
+
 /-- Locally finite Radon distributional divergence $\mathrm{div}\,F \in
 \mathcal{M}_{\mathrm{loc}}(\Omega)$. -/
 def HasWeakDivRadonLoc (Ω : Opens E2) (F : E2 → E2) : Prop :=
@@ -625,6 +730,7 @@ def HasWeakDivRadonLoc (Ω : Opens E2) (F : E2 → E2) : Prop :=
     ∃ μ : RadonSignedMeasure ↥(closure (U : Set E2)), ∀ ζ : 𝓓(U, ℝ),
       -∫ x in (U : Set E2), ⟪F x, ∇ (ζ : E2 → ℝ) x⟫_ℝ = RadonSignedMeasure.toContinuousMapDual μ
         ⟨fun y ↦ (ζ : E2 → ℝ) y.1, ζ.contDiff.continuous.comp continuous_subtype_val⟩
+
 @[simp, grind =] theorem hasWeakDivRadonLoc_iff {Ω : Opens E2} {F : E2 → E2} :
     HasWeakDivRadonLoc Ω F ↔ LocallyIntegrableOn F (Ω : Set E2) volume ∧
       ∀ U : Opens E2, (hU : IsRelCompactIn U Ω) →
@@ -634,23 +740,28 @@ def HasWeakDivRadonLoc (Ω : Opens E2) (F : E2 → E2) : Prop :=
           -∫ x in (U : Set E2), ⟪F x, ∇ (ζ : E2 → ℝ) x⟫_ℝ = RadonSignedMeasure.toContinuousMapDual μ
             ⟨fun y ↦ (ζ : E2 → ℝ) y.1, ζ.contDiff.continuous.comp continuous_subtype_val⟩ := by
   exact Iff.rfl
+
 theorem hasWeakDivRadonLoc_of_isWeakDivergenceFreeOn {Ω : Opens E2} {F : E2 → E2}
     (hF : TauCeti.PDE.IsWeakDivergenceFreeOn volume Ω F) : HasWeakDivRadonLoc Ω F := by
   refine ⟨hF.1, fun U hU ↦ ?_⟩; have := isCompact_iff_compactSpace.mp hU.isCompact_closure
   exact ⟨0, fun ζ ↦ by
     rw [(hF.mono hU.le).setIntegral_inner_gradient_eq_zero ζ, neg_zero, map_zero]; rfl⟩
+
 /-- Entropy solution $m \in \mathcal{A}(\Omega)$ of the planar Eikonal equation. -/
 def IsEntropySolution (Ω : Opens E2) (m : E2 → E2) : Prop :=
   IsPlanarEikonalSol Ω m ∧ ∀ Φ, IsCircleEntropy Φ → HasWeakDivRadonLoc Ω (entropyField Φ m)
+
 @[simp, grind =] theorem isEntropySolution_iff {Ω : Opens E2} {m : E2 → E2} : IsEntropySolution Ω m
     ↔ IsPlanarEikonalSol Ω m ∧ ∀ Φ, IsCircleEntropy Φ → HasWeakDivRadonLoc Ω (entropyField Φ m) :=
   by exact Iff.rfl
+
 /-- Vortex rigidity on $\Omega$: local Lipschitz regularity outside a locally finite vortex set. -/
 def IsVortexRigidOn (Ω : Opens E2) (m : E2 → E2) : Prop :=
   ∃ S ⊆ (Ω : Set E2), (∀ y ∈ (Ω : Set E2), ∃ V ∈ 𝓝 y, (V ∩ S).Finite) ∧
     LocallyLipschitzOn ((Ω : Set E2) \ S) m ∧ ∀ x₀ ∈ S, ∀ r > 0, ball x₀ r ⊆ (Ω : Set E2) →
       ball x₀ r ∩ S = {x₀} → ∃ sgn : ℝ, (sgn = 1 ∨ sgn = -1) ∧
         ∀ᵐ x ∂volume.restrict (ball x₀ r \ {x₀}), m x = sgn • (‖x - x₀‖⁻¹ • perpVec (x - x₀))
+
 @[simp, grind =] theorem isVortexRigidOn_iff {Ω : Opens E2} {m : E2 → E2} : IsVortexRigidOn Ω m ↔
     ∃ S ⊆ (Ω : Set E2), (∀ y ∈ (Ω : Set E2), ∃ V ∈ 𝓝 y, (V ∩ S).Finite) ∧
       LocallyLipschitzOn ((Ω : Set E2) \ S) m ∧ ∀ x₀ ∈ S, ∀ r > 0, ball x₀ r ⊆ (Ω : Set E2) →
@@ -670,6 +781,7 @@ def DeLellisOttoConjecture : Prop := ∀ (Ω : Opens E2) (m : E2 → E2), IsEntr
         ⟪η x, Φ (toAddCircle (mPlus x)) - Φ (toAddCircle (mMinus x))⟫_ℝ * (ζ : E2 → ℝ) x) J μHE[1] ∧
         -∫ x in (Ω : Set E2), ⟪entropyField Φ m x, ∇ (ζ : E2 → ℝ) x⟫_ℝ = ∫ x in J,
           ⟪η x, Φ (toAddCircle (mPlus x)) - Φ (toAddCircle (mMinus x))⟫_ℝ * (ζ : E2 → ℝ) x ∂μHE[1]
+
 theorem deLellisOttoConjecture_def : DeLellisOttoConjecture =
     ∀ (Ω : Opens E2) (m : E2 → E2), IsEntropySolution Ω m → ∃ J ⊆ (Ω : Set E2),
       MeasurableSet J ∧ TauCeti.CountablyRectifiable 1 J ∧ SigmaFinite (μHE[1].restrict J) ∧
@@ -682,6 +794,7 @@ theorem deLellisOttoConjecture_def : DeLellisOttoConjecture =
           J μHE[1] ∧ -∫ x in (Ω : Set E2), ⟪entropyField Φ m x, ∇ (ζ : E2 → ℝ) x⟫_ℝ = ∫ x in J,
             ⟪η x, Φ (toAddCircle (mPlus x)) - Φ (toAddCircle (mMinus x))⟫_ℝ *
               (ζ : E2 → ℝ) x ∂μHE[1] := by rfl
+
 @[simp, grind =] theorem deLellisOttoConjecture_iff : DeLellisOttoConjecture ↔
     ∀ (Ω : Opens E2) (m : E2 → E2), IsEntropySolution Ω m → ∃ J ⊆ (Ω : Set E2),
       MeasurableSet J ∧ TauCeti.CountablyRectifiable 1 J ∧ SigmaFinite (μHE[1].restrict J) ∧
@@ -701,11 +814,13 @@ def AvilesGigaLpRigidityConjecture : Prop :=
     (∀ Φ, IsCircleEntropy Φ → HasWeakDivLpLoc Ω p (entropyField Φ m)) →
     (∀ Φ, IsCircleEntropy Φ → TauCeti.PDE.IsWeakDivergenceFreeOn volume Ω (entropyField Φ m)) ∧
       IsVortexRigidOn Ω m
+
 theorem avilesGigaLpRigidityConjecture_def : AvilesGigaLpRigidityConjecture =
     ∀ (Ω : Opens E2) (m : E2 → E2) (p : ℝ≥0∞), IsPlanarEikonalSol Ω m → 1 < p → p ≠ ⊤ →
       (∀ Φ, IsCircleEntropy Φ → HasWeakDivLpLoc Ω p (entropyField Φ m)) →
       (∀ Φ, IsCircleEntropy Φ → TauCeti.PDE.IsWeakDivergenceFreeOn volume Ω (entropyField Φ m)) ∧
         IsVortexRigidOn Ω m := by rfl
+
 @[simp, grind =] theorem avilesGigaLpRigidityConjecture_iff : AvilesGigaLpRigidityConjecture ↔
     ∀ (Ω : Opens E2) (m : E2 → E2) (p : ℝ≥0∞), IsPlanarEikonalSol Ω m → 1 < p → p ≠ ⊤ →
       (∀ Φ, IsCircleEntropy Φ → HasWeakDivLpLoc Ω p (entropyField Φ m)) →
@@ -717,13 +832,17 @@ theorem isEntropySolution_const (Ω : Opens E2) {v : E2} (hv : ‖v‖ = 1) :
   ⟨isPlanarEikonalSol_const Ω hv, fun Φ _ ↦ hasWeakDivRadonLoc_of_isWeakDivergenceFreeOn
     ((TauCeti.PDE.isClassicalDivergenceFreeOn_const (Ω : Set E2)
       (Φ (toAddCircle v))).isWeakDivergenceFreeOn contDiffOn_const)⟩
+
 theorem isVortexRigidOn_const (Ω : Opens E2) (v : E2) : IsVortexRigidOn Ω (fun _ ↦ v) := by
   refine ⟨∅, empty_subset _, fun _ _ ↦ ⟨univ, univ_mem, by simp⟩, ?_, fun _ hx ↦ False.elim hx⟩
   rw [sdiff_empty]; exact (LipschitzWith.const v).locallyLipschitz.locallyLipschitzOn
+
 /-- Canonical unit planar vortex $x \mapsto \|x - x_0\|^{-1} (x - x_0)^\perp$. -/
 def canonicalVortex (x₀ x : E2) : E2 := ‖x - x₀‖⁻¹ • perpVec (x - x₀)
+
 @[simp, grind =] theorem canonicalVortex_apply (x₀ x : E2) :
     canonicalVortex x₀ x = ‖x - x₀‖⁻¹ • perpVec (x - x₀) := by rfl
+
 theorem isVortexRigidOn_canonicalVortex (Ω : Opens E2) (x₀ : E2) :
     IsVortexRigidOn Ω (canonicalVortex x₀) := by
   have hlip (s : Set E2) (_ : IsOpen s) (hx₀ : x₀ ∉ s) :

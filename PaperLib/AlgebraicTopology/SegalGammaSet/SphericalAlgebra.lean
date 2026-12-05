@@ -248,13 +248,17 @@ noncomputable def sphericalSAlgebra (M : Type u) [MonoidWithZero M] : SAlgebra.{
 
 @[simp, grind =] lemma sphericalSAlgebra_obj (M : Type u) [MonoidWithZero M] (k : ℕ) :
     (sphericalSAlgebra M).obj k = SphericalElem M k := rfl
+
 @[simp, grind =] lemma sphericalSAlgebra_zero (M : Type u) [MonoidWithZero M] (k : ℕ) :
     (sphericalSAlgebra M).zero k = SphericalElem.zero M k := rfl
+
 @[simp, grind =] lemma sphericalSAlgebra_one (M : Type u) [MonoidWithZero M] :
     (sphericalSAlgebra M).one = SphericalElem.mk (1 : M) (0 : Fin 1).succ := rfl
+
 @[simp, grind =] lemma sphericalSAlgebra_map (M : Type u) [MonoidWithZero M] {k ℓ : ℕ}
     (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (x : SphericalElem M k) :
     (sphericalSAlgebra M).map f x = SphericalElem.map f x := rfl
+
 @[simp, grind =] lemma sphericalSAlgebra_mul (M : Type u) [MonoidWithZero M] {k ℓ : ℕ}
     (x : SphericalElem M k) (y : SphericalElem M ℓ) :
     (sphericalSAlgebra M).mul x y = SphericalElem.mul x y := rfl

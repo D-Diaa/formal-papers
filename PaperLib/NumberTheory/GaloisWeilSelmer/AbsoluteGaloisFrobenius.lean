@@ -165,26 +165,31 @@ variable (F : Type*) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchi
 /-- The inertia subgroup inside `AbsoluteGaloisGroup F = Gal(SeparableClosure F / F)`. -/
 def sepClosureInertiaSubgroup : Subgroup (AbsoluteGaloisGroup F) :=
   (inertiaSubgroup F).map (absoluteGaloisGroupRestrictEquiv F).toMonoidHom
+
 /-- Definitional expansion of `sepClosureInertiaSubgroup`. -/
 theorem sepClosureInertiaSubgroup_def :
     sepClosureInertiaSubgroup F =
       (inertiaSubgroup F).map (absoluteGaloisGroupRestrictEquiv F).toMonoidHom := (rfl)
+
 /-- Membership in `sepClosureInertiaSubgroup F` via `absoluteGaloisGroupRestrictEquiv F`. -/
 @[simp, grind =] theorem mem_sepClosureInertiaSubgroup_iff {g : AbsoluteGaloisGroup F} :
     g ∈ sepClosureInertiaSubgroup F ↔
       (absoluteGaloisGroupRestrictEquiv F).symm g ∈ inertiaSubgroup F :=
   ⟨by rintro ⟨σ, hσ, rfl⟩; simpa using hσ,
     fun h ↦ ⟨_, h, (absoluteGaloisGroupRestrictEquiv F).apply_symm_apply g⟩⟩
+
 /-- `sepClosureInertiaSubgroup F` is the fixing subgroup of `maximalUnramifiedExtension`. -/
 theorem sepClosureInertiaSubgroup_eq_fixingSubgroup :
     sepClosureInertiaSubgroup F =
       (maximalUnramifiedExtension F (SeparableClosure F)).fixingSubgroup :=
   map_inertiaSubgroup_absoluteGaloisGroupRestrictEquiv F
+
 /-- `sepClosureInertiaSubgroup F` is closed in `AbsoluteGaloisGroup F`. -/
 instance isClosed_sepClosureInertiaSubgroup :
     IsClosed (sepClosureInertiaSubgroup F : Set (AbsoluteGaloisGroup F)) := by
   rw [sepClosureInertiaSubgroup_def, Subgroup.coe_map]
   exact (absoluteGaloisGroupRestrictEquiv F).toHomeomorph.isClosedMap _ (isClosed_inertiaSubgroup F)
+
 /-- `sepClosureInertiaSubgroup F` is a normal subgroup of `AbsoluteGaloisGroup F`. -/
 instance instNormalSepClosureInertiaSubgroup : (sepClosureInertiaSubgroup F).Normal := by
   rw [sepClosureInertiaSubgroup_eq_fixingSubgroup]; infer_instance
@@ -192,11 +197,13 @@ instance instNormalSepClosureInertiaSubgroup : (sepClosureInertiaSubgroup F).Nor
 /-- The wild inertia subgroup inside `AbsoluteGaloisGroup F = Gal(SeparableClosure F / F)`. -/
 def sepClosureWildInertiaSubgroup : Subgroup (AbsoluteGaloisGroup F) :=
   (wildInertiaSubgroup F).map (absoluteGaloisGroupRestrictEquiv F).toMonoidHom
+
 omit [TopologicalSpace F] [IsNonarchimedeanLocalField F] in
 /-- Definitional expansion of `sepClosureWildInertiaSubgroup`. -/
 theorem sepClosureWildInertiaSubgroup_def :
     sepClosureWildInertiaSubgroup F =
       (wildInertiaSubgroup F).map (absoluteGaloisGroupRestrictEquiv F).toMonoidHom := (rfl)
+
 omit [TopologicalSpace F] [IsNonarchimedeanLocalField F] in
 /-- Membership in `sepClosureWildInertiaSubgroup F` via `absoluteGaloisGroupRestrictEquiv F`. -/
 @[simp, grind =] theorem mem_sepClosureWildInertiaSubgroup_iff {g : AbsoluteGaloisGroup F} :
@@ -204,15 +211,18 @@ omit [TopologicalSpace F] [IsNonarchimedeanLocalField F] in
       (absoluteGaloisGroupRestrictEquiv F).symm g ∈ wildInertiaSubgroup F :=
   ⟨by rintro ⟨σ, hσ, rfl⟩; simpa using hσ,
     fun h ↦ ⟨_, h, (absoluteGaloisGroupRestrictEquiv F).apply_symm_apply g⟩⟩
+
 /-- `sepClosureWildInertiaSubgroup F` is closed in `AbsoluteGaloisGroup F`. -/
 instance isClosed_sepClosureWildInertiaSubgroup :
     IsClosed (sepClosureWildInertiaSubgroup F : Set (AbsoluteGaloisGroup F)) := by
   rw [sepClosureWildInertiaSubgroup_def, Subgroup.coe_map]
   exact (absoluteGaloisGroupRestrictEquiv F).toHomeomorph.isClosedMap _
     (isClosed_wildInertiaSubgroup F)
+
 /-- `sepClosureWildInertiaSubgroup F` is a normal subgroup of `AbsoluteGaloisGroup F`. -/
 instance instNormalSepClosureWildInertiaSubgroup : (sepClosureWildInertiaSubgroup F).Normal :=
   Subgroup.Normal.map inferInstance _ (absoluteGaloisGroupRestrictEquiv F).surjective
+
 /-- Wild inertia is contained in inertia inside `AbsoluteGaloisGroup F`. -/
 theorem sepClosureWildInertiaSubgroup_le_sepClosureInertiaSubgroup :
     sepClosureWildInertiaSubgroup F ≤ sepClosureInertiaSubgroup F :=
@@ -232,25 +242,30 @@ theorem exists_localSeparableClosureEmbedding :
 def localDecompositionSubgroup : Subgroup (AbsoluteGaloisGroup K) :=
   (absoluteGaloisGroupMap τ :
     AbsoluteGaloisGroup (v.adicCompletion K) →* AbsoluteGaloisGroup K).range
+
 /-- Definitional expansion of `localDecompositionSubgroup`. -/
 theorem localDecompositionSubgroup_def :
     localDecompositionSubgroup v τ =
       (absoluteGaloisGroupMap τ :
         AbsoluteGaloisGroup (v.adicCompletion K) →* AbsoluteGaloisGroup K).range := (rfl)
+
 /-- The embedded local inertia subgroup `I_τ(v) ≤ AbsoluteGaloisGroup K` at `v`. -/
 def localInertiaSubgroup : Subgroup (AbsoluteGaloisGroup K) :=
   (sepClosureInertiaSubgroup (v.adicCompletion K)).map
     (absoluteGaloisGroupMap τ : AbsoluteGaloisGroup (v.adicCompletion K) →* AbsoluteGaloisGroup K)
+
 /-- Definitional expansion of `localInertiaSubgroup`. -/
 theorem localInertiaSubgroup_def :
     localInertiaSubgroup v τ =
       (sepClosureInertiaSubgroup (v.adicCompletion K)).map
         (absoluteGaloisGroupMap τ :
           AbsoluteGaloisGroup (v.adicCompletion K) →* AbsoluteGaloisGroup K) := (rfl)
+
 /-- The embedded local wild inertia subgroup `P_τ(v) ≤ AbsoluteGaloisGroup K` at `v`. -/
 def localWildInertiaSubgroup : Subgroup (AbsoluteGaloisGroup K) :=
   (sepClosureWildInertiaSubgroup (v.adicCompletion K)).map
     (absoluteGaloisGroupMap τ : AbsoluteGaloisGroup (v.adicCompletion K) →* AbsoluteGaloisGroup K)
+
 /-- Definitional expansion of `localWildInertiaSubgroup`. -/
 theorem localWildInertiaSubgroup_def :
     localWildInertiaSubgroup v τ =
@@ -263,12 +278,14 @@ variable {v τ} in
 @[simp, grind =] theorem mem_localDecompositionSubgroup_iff {g : AbsoluteGaloisGroup K} :
     g ∈ localDecompositionSubgroup v τ ↔
       ∃ h : AbsoluteGaloisGroup (v.adicCompletion K), absoluteGaloisGroupMap τ h = g := Iff.rfl
+
 variable {v τ} in
 /-- Membership in `localInertiaSubgroup v τ`. -/
 @[simp, grind =] theorem mem_localInertiaSubgroup_iff {g : AbsoluteGaloisGroup K} :
     g ∈ localInertiaSubgroup v τ ↔
       ∃ h ∈ sepClosureInertiaSubgroup (v.adicCompletion K),
         absoluteGaloisGroupMap τ h = g := Iff.rfl
+
 variable {v τ} in
 /-- Membership in `localWildInertiaSubgroup v τ`. -/
 @[simp, grind =] theorem mem_localWildInertiaSubgroup_iff {g : AbsoluteGaloisGroup K} :
@@ -281,12 +298,14 @@ instance isClosed_localDecompositionSubgroup :
     IsClosed (localDecompositionSubgroup v τ : Set (AbsoluteGaloisGroup K)) := by
   have := t2Space_absoluteGaloisGroup K
   exact MonoidHom.isClosed_range_of_continuous (absoluteGaloisGroupMap τ).continuous
+
 /-- `localInertiaSubgroup v τ` is closed in `AbsoluteGaloisGroup K`. -/
 instance isClosed_localInertiaSubgroup :
     IsClosed (localInertiaSubgroup v τ : Set (AbsoluteGaloisGroup K)) := by
   have := t2Space_absoluteGaloisGroup K
   exact Subgroup.isClosed_map (isClosed_sepClosureInertiaSubgroup (v.adicCompletion K)).isCompact _
     (absoluteGaloisGroupMap τ).continuous
+
 /-- `localWildInertiaSubgroup v τ` is closed in `AbsoluteGaloisGroup K`. -/
 instance isClosed_localWildInertiaSubgroup :
     IsClosed (localWildInertiaSubgroup v τ : Set (AbsoluteGaloisGroup K)) := by
@@ -299,10 +318,12 @@ instance isClosed_localWildInertiaSubgroup :
 theorem localWildInertiaSubgroup_le_localInertiaSubgroup :
     localWildInertiaSubgroup v τ ≤ localInertiaSubgroup v τ :=
   Subgroup.map_mono (sepClosureWildInertiaSubgroup_le_sepClosureInertiaSubgroup _)
+
 /-- `localInertiaSubgroup v τ ≤ localDecompositionSubgroup v τ`. -/
 theorem localInertiaSubgroup_le_localDecompositionSubgroup :
     localInertiaSubgroup v τ ≤ localDecompositionSubgroup v τ := by
   rintro _ ⟨g, _, rfl⟩; exact ⟨g, rfl⟩
+
 /-- `localWildInertiaSubgroup v τ ≤ localDecompositionSubgroup v τ`. -/
 theorem localWildInertiaSubgroup_le_localDecompositionSubgroup :
     localWildInertiaSubgroup v τ ≤ localDecompositionSubgroup v τ :=
@@ -313,10 +334,12 @@ theorem localWildInertiaSubgroup_le_localDecompositionSubgroup :
 instance instNormalLocalInertiaSubgroupOfDecomposition :
     ((localInertiaSubgroup v τ).subgroupOf (localDecompositionSubgroup v τ)).Normal :=
   normal_subgroupOf_range_of_normal _ _
+
 /-- `localWildInertiaSubgroup v τ` is normal inside `localInertiaSubgroup v τ`. -/
 instance instNormalLocalWildInertiaSubgroupOfInertia :
     ((localWildInertiaSubgroup v τ).subgroupOf (localInertiaSubgroup v τ)).Normal :=
   normal_subgroupOf_map_of_normal _ _ _
+
 /-- `localWildInertiaSubgroup v τ` is normal inside `localDecompositionSubgroup v τ`. -/
 instance instNormalLocalWildInertiaSubgroupOfDecomposition :
     ((localWildInertiaSubgroup v τ).subgroupOf (localDecompositionSubgroup v τ)).Normal :=
@@ -331,6 +354,7 @@ theorem localDecompositionSubgroup_conj_of_comp
       (localDecompositionSubgroup v τ).map (MulAut.conj σ⁻¹).toMonoidHom := by
   subst hσ; simp only [localDecompositionSubgroup_def, MonoidHom.range_eq_map]
   exact map_absoluteGaloisGroupMap_comp τ σ ⊤
+
 /-- Changing `τ' = τ ∘ σ` conjugates `localInertiaSubgroup` by `σ⁻¹`. -/
 theorem localInertiaSubgroup_conj_of_comp
     (τ' : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K))
@@ -339,6 +363,7 @@ theorem localInertiaSubgroup_conj_of_comp
     localInertiaSubgroup v τ' =
       (localInertiaSubgroup v τ).map (MulAut.conj σ⁻¹).toMonoidHom := by
   subst hσ; exact map_absoluteGaloisGroupMap_comp τ σ _
+
 /-- Changing `τ' = τ ∘ σ` conjugates `localWildInertiaSubgroup` by `σ⁻¹`. -/
 theorem localWildInertiaSubgroup_conj_of_comp
     (τ' : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K))
@@ -355,18 +380,21 @@ theorem localDecompositionSubgroup_le_normal_iff
     localDecompositionSubgroup v τ ≤ N ↔ localDecompositionSubgroup v τ' ≤ N := by
   simp only [localDecompositionSubgroup_def, MonoidHom.range_eq_map]
   exact map_absoluteGaloisGroupMap_le_normal_iff τ τ' ⊤ N
+
 /-- Containment of `localInertiaSubgroup v τ` in `N ◁ G_K` is independent of `τ`. -/
 theorem localInertiaSubgroup_le_normal_iff
     (τ' : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K))
     (N : Subgroup (AbsoluteGaloisGroup K)) [N.Normal] :
     localInertiaSubgroup v τ ≤ N ↔ localInertiaSubgroup v τ' ≤ N :=
   map_absoluteGaloisGroupMap_le_normal_iff τ τ' _ N
+
 /-- Containment of `localWildInertiaSubgroup v τ` in `N ◁ G_K` is independent of `τ`. -/
 theorem localWildInertiaSubgroup_le_normal_iff
     (τ' : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K))
     (N : Subgroup (AbsoluteGaloisGroup K)) [N.Normal] :
     localWildInertiaSubgroup v τ ≤ N ↔ localWildInertiaSubgroup v τ' ≤ N :=
   map_absoluteGaloisGroupMap_le_normal_iff τ τ' _ N
+
 /-- Existential vs universal equivalence for `localInertiaSubgroup v τ ≤ N` when `N ◁ G_K`. -/
 theorem exists_localInertiaSubgroup_le_normal_iff_forall
     (N : Subgroup (AbsoluteGaloisGroup K)) [N.Normal] :
@@ -383,15 +411,18 @@ variable {K : Type*} [Field K] (w : InfinitePlace K)
 theorem exists_archimedeanSeparableClosureEmbedding :
     Nonempty (SeparableClosure K →ₐ[K] SeparableClosure w.Completion) :=
   nonempty_separableClosure_algHom
+
 /-- The embedded archimedean decomposition subgroup `D_{τ_w}(w) ≤ AbsoluteGaloisGroup K`. -/
 def archimedeanDecompositionSubgroup : Subgroup (AbsoluteGaloisGroup K) :=
   (absoluteGaloisGroupMap τ_w :
     AbsoluteGaloisGroup w.Completion →* AbsoluteGaloisGroup K).range
+
 /-- Definitional expansion of `archimedeanDecompositionSubgroup`. -/
 theorem archimedeanDecompositionSubgroup_def :
     archimedeanDecompositionSubgroup w τ_w =
       (absoluteGaloisGroupMap τ_w :
         AbsoluteGaloisGroup w.Completion →* AbsoluteGaloisGroup K).range := (rfl)
+
 variable {w τ_w} in
 /-- Membership in `archimedeanDecompositionSubgroup w τ_w`. -/
 @[simp, grind =] theorem mem_archimedeanDecompositionSubgroup_iff {g : AbsoluteGaloisGroup K} :
@@ -524,12 +555,14 @@ def absoluteUpperRamificationGroup (u : RamificationIndexDomain) :
   ⨅ E : FiniteGaloisIntermediateField F (AlgebraicClosure F),
     (finiteGaloisUpperRamificationGroup F E u).comap
       (restrictNormalAbsHom F E.toIntermediateField)
+
 /-- Definitional expansion of `absoluteUpperRamificationGroup`. -/
 theorem absoluteUpperRamificationGroup_def (u : RamificationIndexDomain) :
     absoluteUpperRamificationGroup F u =
       ⨅ E : FiniteGaloisIntermediateField F (AlgebraicClosure F),
         (finiteGaloisUpperRamificationGroup F E u).comap
           (restrictNormalAbsHom F E.toIntermediateField) := (rfl)
+
 /-- Membership in `absoluteUpperRamificationGroup F u` across `FiniteGaloisIntermediateField`. -/
 @[simp, grind =] theorem mem_absoluteUpperRamificationGroup_iff {u : RamificationIndexDomain}
     {σ : Field.absoluteGaloisGroup F} :
@@ -754,16 +787,19 @@ theorem absoluteUpperRamificationGroup_le_wildInertiaSubgroup {u : RamificationI
 def sepClosureUpperRamificationGroup (u : RamificationIndexDomain) :
     Subgroup (AbsoluteGaloisGroup F) :=
   (absoluteUpperRamificationGroup F u).map (absoluteGaloisGroupRestrictEquiv F).toMonoidHom
+
 /-- Definitional expansion of `sepClosureUpperRamificationGroup`. -/
 theorem sepClosureUpperRamificationGroup_def (u : RamificationIndexDomain) :
     sepClosureUpperRamificationGroup F u =
       (absoluteUpperRamificationGroup F u).map
         (absoluteGaloisGroupRestrictEquiv F).toMonoidHom := (rfl)
+
 /-- Boundary identification `sepClosureUpperRamificationGroup F 0 = sepClosureInertiaSubgroup F`. -/
 @[simp] theorem sepClosureUpperRamificationGroup_zero :
     sepClosureUpperRamificationGroup F ⟨0, by norm_num⟩ = sepClosureInertiaSubgroup F := by
   rw [sepClosureUpperRamificationGroup_def, absoluteUpperRamificationGroup_zero,
     sepClosureInertiaSubgroup_def]
+
 /-- For `u > 0`, `sepClosureUpperRamificationGroup F u ≤ sepClosureWildInertiaSubgroup F`. -/
 theorem sepClosureUpperRamificationGroup_le_sepClosureWildInertiaSubgroup
     {u : RamificationIndexDomain} (hu : 0 < (u : ℝ)) :
@@ -783,6 +819,7 @@ def unramifiedOutsideNormalKernel : Subgroup (AbsoluteGaloisGroup K) :=
     (⋃ (v : HeightOneSpectrum (𝓞 K)) (_ : v ∉ S_f)
        (τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K)),
       (localInertiaSubgroup v τ : Set (AbsoluteGaloisGroup K)))).topologicalClosure
+
 /-- Definitional expansion of `unramifiedOutsideNormalKernel`. -/
 theorem unramifiedOutsideNormalKernel_def :
     unramifiedOutsideNormalKernel K S_f =
@@ -794,6 +831,7 @@ theorem unramifiedOutsideNormalKernel_def :
 /-- `unramifiedOutsideNormalKernel K S_f` is a normal subgroup of `AbsoluteGaloisGroup K`. -/
 instance instNormalUnramifiedOutsideNormalKernel :
     (unramifiedOutsideNormalKernel K S_f).Normal := Subgroup.is_normal_topologicalClosure _
+
 /-- `unramifiedOutsideNormalKernel K S_f` is closed in `AbsoluteGaloisGroup K`. -/
 instance isClosed_unramifiedOutsideNormalKernel :
     IsClosed (unramifiedOutsideNormalKernel K S_f : Set (AbsoluteGaloisGroup K)) :=
@@ -831,14 +869,17 @@ abbrev GaloisGroupUnramifiedOutside : Type _ :=
 `π_{K, S_f} : AbsoluteGaloisGroup K →ₜ* GaloisGroupUnramifiedOutside K S_f`. -/
 def mkUnramifiedOutside : AbsoluteGaloisGroup K →ₜ* GaloisGroupUnramifiedOutside K S_f :=
   Subgroup.quotientMkContinuousMonoidHom (unramifiedOutsideNormalKernel K S_f)
+
 /-- Evaluating `mkUnramifiedOutside K S_f` gives the quotient coset. -/
 @[simp, grind =] theorem mkUnramifiedOutside_apply (g : AbsoluteGaloisGroup K) :
     mkUnramifiedOutside K S_f g = (g : GaloisGroupUnramifiedOutside K S_f) :=
   Subgroup.quotientMkContinuousMonoidHom_apply _ g
+
 /-- `mkUnramifiedOutside K S_f` is surjective. -/
 theorem mkUnramifiedOutside_surjective : Function.Surjective (mkUnramifiedOutside K S_f) :=
   fun q ↦ let ⟨g, hg⟩ := QuotientGroup.mk'_surjective _ q
     ⟨g, (mkUnramifiedOutside_apply K S_f g).trans hg⟩
+
 /-- The kernel of `mkUnramifiedOutside K S_f` is `unramifiedOutsideNormalKernel K S_f`. -/
 @[simp] theorem ker_mkUnramifiedOutside :
     (mkUnramifiedOutside K S_f :
@@ -846,6 +887,7 @@ theorem mkUnramifiedOutside_surjective : Function.Surjective (mkUnramifiedOutsid
       unramifiedOutsideNormalKernel K S_f := by
   ext g; change mkUnramifiedOutside K S_f g = 1 ↔ _
   rw [mkUnramifiedOutside_apply, QuotientGroup.eq_one_iff]
+
 /-- `mkUnramifiedOutside K S_f` annihilates `localInertiaSubgroup v τ` for `v ∉ S_f`. -/
 theorem localInertiaSubgroup_le_ker_mkUnramifiedOutside {v : HeightOneSpectrum (𝓞 K)}
     (hv : v ∉ S_f) (τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K)) :
@@ -863,12 +905,14 @@ def liftUnramifiedOutside (f : AbsoluteGaloisGroup K →ₜ* H)
     GaloisGroupUnramifiedOutside K S_f →ₜ* H :=
   f.quotientLift (unramifiedOutsideNormalKernel K S_f)
     ((unramifiedOutsideNormalKernel_le_iff K S_f f.isClosed_ker).mpr hf)
+
 /-- Evaluation of `liftUnramifiedOutside` on `mkUnramifiedOutside K S_f g`. -/
 @[grind =] theorem liftUnramifiedOutside_mk (f : AbsoluteGaloisGroup K →ₜ* H)
     (hf : ∀ v ∉ S_f, ∀ τ, localInertiaSubgroup v τ ≤ f.toMonoidHom.ker)
     (g : AbsoluteGaloisGroup K) :
     liftUnramifiedOutside f hf (mkUnramifiedOutside K S_f g) = f g := by
   rw [liftUnramifiedOutside, mkUnramifiedOutside_apply]; exact f.quotientLift_mk _ _ g
+
 /-- Evaluation of `liftUnramifiedOutside` on a quotient coset
 `(g : GaloisGroupUnramifiedOutside K S_f)`. -/
 @[simp, grind =] theorem liftUnramifiedOutside_coe (f : AbsoluteGaloisGroup K →ₜ* H)
@@ -876,6 +920,7 @@ def liftUnramifiedOutside (f : AbsoluteGaloisGroup K →ₜ* H)
     (g : AbsoluteGaloisGroup K) :
     liftUnramifiedOutside f hf (g : GaloisGroupUnramifiedOutside K S_f) = f g := by
   rw [← mkUnramifiedOutside_apply K S_f g, liftUnramifiedOutside_mk]
+
 /-- Composition of `liftUnramifiedOutside` with `mkUnramifiedOutside` recovers `f`. -/
 @[simp] theorem liftUnramifiedOutside_comp_mkUnramifiedOutside (f : AbsoluteGaloisGroup K →ₜ* H)
     (hf : ∀ v ∉ S_f, ∀ τ, localInertiaSubgroup v τ ≤ f.toMonoidHom.ker) :
@@ -917,16 +962,20 @@ variable (F : Type*) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchi
 /-- A **geometric Frobenius lift** `Φ ∈ Field.absoluteGaloisGroup F` of a nonarchimedean local
 field `F` is an element whose inverse `Φ⁻¹` is an arithmetic Frobenius lift. -/
 def IsGeomFrobeniusLift (Φ : Field.absoluteGaloisGroup F) : Prop := IsArithFrobeniusLift F Φ⁻¹
+
 /-- Definitional expansion of `IsGeomFrobeniusLift`. -/
 theorem isGeomFrobeniusLift_def {Φ : Field.absoluteGaloisGroup F} :
     IsGeomFrobeniusLift F Φ ↔ IsArithFrobeniusLift F Φ⁻¹ := Iff.rfl
+
 /-- `IsGeomFrobeniusLift F Φ` holds iff `IsArithFrobeniusLift F Φ⁻¹`. -/
 @[simp, grind =] theorem isGeomFrobeniusLift_iff {Φ : Field.absoluteGaloisGroup F} :
     IsGeomFrobeniusLift F Φ ↔ IsArithFrobeniusLift F Φ⁻¹ := Iff.rfl
+
 /-- Inversion swaps arithmetic and geometric Frobenius lifts on `Field.absoluteGaloisGroup F`. -/
 @[grind =] theorem isGeomFrobeniusLift_inv_iff {σ : Field.absoluteGaloisGroup F} :
     IsGeomFrobeniusLift F σ⁻¹ ↔ IsArithFrobeniusLift F σ := by
   rw [isGeomFrobeniusLift_iff, inv_inv]
+
 /-- Geometric Frobenius lifts exist in `Field.absoluteGaloisGroup F`. -/
 theorem exists_isGeomFrobeniusLift :
     ∃ Φ : Field.absoluteGaloisGroup F, IsGeomFrobeniusLift F Φ :=
@@ -945,10 +994,12 @@ theorem IsGeomFrobeniusLift.inv_mul_mem_inertiaSubgroup {Φ₁ Φ₂ : Field.abs
 /-- An **arithmetic Frobenius lift** in `AbsoluteGaloisGroup F = Gal(SeparableClosure F / F)`. -/
 def IsSepArithFrobeniusLift (σ : AbsoluteGaloisGroup F) : Prop :=
   IsArithFrobeniusLift F ((absoluteGaloisGroupRestrictEquiv F).symm σ)
+
 /-- Definitional expansion of `IsSepArithFrobeniusLift`. -/
 theorem isSepArithFrobeniusLift_def {σ : AbsoluteGaloisGroup F} :
     IsSepArithFrobeniusLift F σ ↔
       IsArithFrobeniusLift F ((absoluteGaloisGroupRestrictEquiv F).symm σ) := Iff.rfl
+
 /-- `absoluteGaloisGroupRestrictEquiv F` intertwines `IsArithFrobeniusLift`. -/
 @[simp, grind =] theorem isSepArithFrobeniusLift_restrictEquiv_iff
     {σ : Field.absoluteGaloisGroup F} :
@@ -958,18 +1009,22 @@ theorem isSepArithFrobeniusLift_def {σ : AbsoluteGaloisGroup F} :
 
 /-- A **geometric Frobenius lift** in `AbsoluteGaloisGroup F = Gal(SeparableClosure F / F)`. -/
 def IsSepGeomFrobeniusLift (Φ : AbsoluteGaloisGroup F) : Prop := IsSepArithFrobeniusLift F Φ⁻¹
+
 /-- Definitional expansion of `IsSepGeomFrobeniusLift`. -/
 theorem isSepGeomFrobeniusLift_def {Φ : AbsoluteGaloisGroup F} :
     IsSepGeomFrobeniusLift F Φ ↔ IsSepArithFrobeniusLift F Φ⁻¹ := Iff.rfl
+
 /-- Inversion swaps `IsSepArithFrobeniusLift` and `IsSepGeomFrobeniusLift`. -/
 @[grind =] theorem isSepGeomFrobeniusLift_inv_iff {σ : AbsoluteGaloisGroup F} :
     IsSepGeomFrobeniusLift F σ⁻¹ ↔ IsSepArithFrobeniusLift F σ := by
   rw [isSepGeomFrobeniusLift_def, inv_inv]
+
 /-- `IsSepGeomFrobeniusLift` agrees with `IsGeomFrobeniusLift` via `.symm`. -/
 @[simp, grind =] theorem isSepGeomFrobeniusLift_iff_symm {Φ : AbsoluteGaloisGroup F} :
     IsSepGeomFrobeniusLift F Φ ↔
       IsGeomFrobeniusLift F ((absoluteGaloisGroupRestrictEquiv F).symm Φ) := by
   rw [isSepGeomFrobeniusLift_def, isSepArithFrobeniusLift_def, map_inv, isGeomFrobeniusLift_iff]
+
 /-- `absoluteGaloisGroupRestrictEquiv F` intertwines `IsGeomFrobeniusLift`. -/
 @[grind =] theorem isSepGeomFrobeniusLift_restrictEquiv_iff
     {Φ : Field.absoluteGaloisGroup F} :
@@ -982,6 +1037,7 @@ theorem exists_isSepArithFrobeniusLift :
     ∃ σ : AbsoluteGaloisGroup F, IsSepArithFrobeniusLift F σ :=
   let ⟨σ, hσ⟩ := exists_isArithFrobeniusLift F
   ⟨absoluteGaloisGroupRestrictEquiv F σ, (isSepArithFrobeniusLift_restrictEquiv_iff F).mpr hσ⟩
+
 /-- Geometric Frobenius lifts exist in `AbsoluteGaloisGroup F`. -/
 theorem exists_isSepGeomFrobeniusLift :
     ∃ Φ : AbsoluteGaloisGroup F, IsSepGeomFrobeniusLift F Φ :=
@@ -1053,6 +1109,7 @@ def geomArtinSymbol {L : Type*} [Field L] [NumberField L] [Algebra K L] [IsGaloi
     (𝔭 : Ideal (𝓞 K)) [𝔭.IsMaximal]
     (hur : ∀ (Q : Ideal (𝓞 L)) [Q.IsPrime] [Q.LiesOver 𝔭],
       Algebra.IsUnramifiedAt (𝓞 K) Q) : ConjClasses (L ≃ₐ[K] L) := (artinSymbol 𝔭 hur)⁻¹
+
 /-- Definitional expansion of `geomArtinSymbol`. -/
 theorem geomArtinSymbol_def {L : Type*} [Field L] [NumberField L] [Algebra K L] [IsGalois K L]
     (𝔭 : Ideal (𝓞 K)) [𝔭.IsMaximal]
@@ -1098,6 +1155,7 @@ def arithFrobeniusElementSet (T : Finset (HeightOneSpectrum (𝓞 K))) :
   {g | ∃ v ∉ T, ∃ (τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K))
     (σ : AbsoluteGaloisGroup (v.adicCompletion K)),
     IsSepArithFrobeniusLift (v.adicCompletion K) σ ∧ absoluteGaloisGroupMap τ σ = g}
+
 /-- Membership in `arithFrobeniusElementSet K T`. -/
 @[simp, grind =] theorem mem_arithFrobeniusElementSet_iff {T : Finset (HeightOneSpectrum (𝓞 K))}
     {g : AbsoluteGaloisGroup K} :
@@ -1114,6 +1172,7 @@ def geomFrobeniusElementSet (T : Finset (HeightOneSpectrum (𝓞 K))) :
   {g | ∃ v ∉ T, ∃ (τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K))
     (Φ : AbsoluteGaloisGroup (v.adicCompletion K)),
     IsSepGeomFrobeniusLift (v.adicCompletion K) Φ ∧ absoluteGaloisGroupMap τ Φ = g}
+
 /-- Membership in `geomFrobeniusElementSet K T`. -/
 @[simp, grind =] theorem mem_geomFrobeniusElementSet_iff {T : Finset (HeightOneSpectrum (𝓞 K))}
     {g : AbsoluteGaloisGroup K} :
@@ -1282,14 +1341,17 @@ namespace NumberField
 section CyclotomicFiveWitness
 
 local instance instNeZeroFiveRat : NeZero ((5 : ℕ) : ℚ) := ⟨by norm_num⟩
+
 local instance instCyclotomicFiveRat : IsCyclotomicExtension {5} ℚ (CyclotomicField 5 ℚ) :=
   CyclotomicField.isCyclotomicExtension 5 ℚ
+
 local instance instIsGaloisRatCyclotomicFive : IsGalois ℚ (CyclotomicField 5 ℚ) :=
   IsCyclotomicExtension.isGalois {5} ℚ (CyclotomicField 5 ℚ)
 
 /-- The height-one prime `(2)` of `𝓞 ℚ` corresponding to the rational prime `2`. -/
 def ratPrimeTwo : HeightOneSpectrum (𝓞 ℚ) :=
   Rat.HeightOneSpectrum.primesEquiv.symm ⟨2, Nat.prime_two⟩
+
 /-- The underlying ideal of `ratPrimeTwo` is `Ideal.span {(2 : 𝓞 ℚ)}`. -/
 @[simp] theorem ratPrimeTwo_asIdeal : ratPrimeTwo.asIdeal = Ideal.span {(2 : 𝓞 ℚ)} := by
   rw [ratPrimeTwo, Rat.HeightOneSpectrum.asIdeal_eq_span_natGenerator]
@@ -1298,6 +1360,7 @@ def ratPrimeTwo : HeightOneSpectrum (𝓞 ℚ) :=
     congrArg Subtype.val
       ((Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).apply_symm_apply ⟨2, Nat.prime_two⟩)
   rw [hgen]; norm_num
+
 /-- `Ideal.absNorm ratPrimeTwo.asIdeal = 2`. -/
 theorem absNorm_ratPrimeTwo : Ideal.absNorm ratPrimeTwo.asIdeal = 2 := by
   rw [Rat.HeightOneSpectrum.absNorm_asIdeal, ratPrimeTwo]

@@ -66,13 +66,19 @@ namespace Fragment
   | .ipa => true
 
 @[simp] lemma hasInterference_pcf : hasInterference .pcf = false := rfl
+
 @[simp] lemma hasInterference_pcfPar : hasInterference .pcfPar = false := rfl
+
 @[simp] lemma hasInterference_ia : hasInterference .ia = true := rfl
+
 @[simp] lemma hasInterference_ipa : hasInterference .ipa = true := rfl
 
 @[simp] lemma hasParallelism_pcf : hasParallelism .pcf = false := rfl
+
 @[simp] lemma hasParallelism_pcfPar : hasParallelism .pcfPar = true := rfl
+
 @[simp] lemma hasParallelism_ia : hasParallelism .ia = false := rfl
+
 @[simp] lemma hasParallelism_ipa : hasParallelism .ipa = true := rfl
 
 /-- Fragment inclusion order: `L₁ ≤ L₂` iff every feature of `L₁` is present in `L₂`. -/
@@ -93,6 +99,7 @@ lemma le_iff (L₁ L₂ : Fragment) :
       (L₁.hasParallelism = true → L₂.hasParallelism = true) := Iff.rfl
 
 @[simp] lemma pcf_le (L : Fragment) : Fragment.pcf ≤ L := ⟨by simp, by simp⟩
+
 @[simp] lemma le_ipa (L : Fragment) : L ≤ Fragment.ipa := ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 end Fragment
@@ -130,7 +137,9 @@ inductive Ty : Type
   | .nat => .nat
 
 @[simp] lemma GroundTy.toTy_unit : GroundTy.unit.toTy = .unit := rfl
+
 @[simp] lemma GroundTy.toTy_bool : GroundTy.bool.toTy = .bool := rfl
+
 @[simp] lemma GroundTy.toTy_nat : GroundTy.nat.toTy = .nat := rfl
 
 lemma GroundTy.toTy_injective : Function.Injective GroundTy.toTy := by
@@ -143,6 +152,7 @@ lemma GroundTy.toTy_injective : Function.Injective GroundTy.toTy := by
   | .sem => .sem
 
 @[simp] lemma LocTy.toTy_ref : LocTy.ref.toTy = .ref := rfl
+
 @[simp] lemma LocTy.toTy_sem : LocTy.sem.toTy = .sem := rfl
 
 lemma LocTy.toTy_injective : Function.Injective LocTy.toTy := by
@@ -165,10 +175,15 @@ instance instDecidablePredIsGround : DecidablePred IsGround := fun A ↦ by
   cases A <;> simp only [IsGround] <;> infer_instance
 
 @[simp] lemma isGround_unit : IsGround .unit := trivial
+
 @[simp] lemma isGround_bool : IsGround .bool := trivial
+
 @[simp] lemma isGround_nat : IsGround .nat := trivial
+
 @[simp] lemma not_isGround_arrow (A B : Ty) : ¬ IsGround (.arrow A B) := id
+
 @[simp] lemma not_isGround_ref : ¬ IsGround .ref := id
+
 @[simp] lemma not_isGround_sem : ¬ IsGround .sem := id
 
 @[simp] lemma isGround_ofGroundTy (X : GroundTy) : X.toTy.IsGround := by
@@ -194,12 +209,17 @@ lemma isGround_iff_exists_groundTy {A : Ty} :
   | .sem => L.hasInterference = true
 
 @[simp] lemma inFragment_unit (L : Fragment) : InFragment L .unit := trivial
+
 @[simp] lemma inFragment_bool (L : Fragment) : InFragment L .bool := trivial
+
 @[simp] lemma inFragment_nat (L : Fragment) : InFragment L .nat := trivial
+
 @[simp] lemma inFragment_arrow (L : Fragment) (A B : Ty) :
     InFragment L (.arrow A B) ↔ InFragment L A ∧ InFragment L B := Iff.rfl
+
 @[simp] lemma inFragment_ref (L : Fragment) :
     InFragment L .ref ↔ L.hasInterference = true := Iff.rfl
+
 @[simp] lemma inFragment_sem (L : Fragment) :
     InFragment L .sem ↔ L.hasInterference = true := Iff.rfl
 
@@ -268,8 +288,11 @@ inductive Value : GroundTy → Type
   | .nat, .nat n => .natLit n
 
 @[simp] lemma Value.toTerm_unit : Value.unit.toTerm = .skip := rfl
+
 @[simp] lemma Value.toTerm_bool_true : (Value.bool true).toTerm = .tt := rfl
+
 @[simp] lemma Value.toTerm_bool_false : (Value.bool false).toTerm = .ff := rfl
+
 @[simp] lemma Value.toTerm_nat (n : ℕ) : (Value.nat n).toTerm = .natLit n := rfl
 
 namespace Term
@@ -287,8 +310,11 @@ instance instDecidablePredIsValue : DecidablePred IsValue := fun M ↦ by
   cases M <;> simp only [IsValue] <;> infer_instance
 
 @[simp] lemma isValue_skip : IsValue .skip := trivial
+
 @[simp] lemma isValue_tt : IsValue .tt := trivial
+
 @[simp] lemma isValue_ff : IsValue .ff := trivial
+
 @[simp] lemma isValue_natLit (n : ℕ) : IsValue (.natLit n) := trivial
 
 @[simp] lemma isValue_ofValue {X : GroundTy} (v : Value X) : v.toTerm.IsValue := by
@@ -322,29 +348,52 @@ lemma isValue_iff_exists_value {M : Term} :
   | .ite M N₁ N₂ | .plet M N₁ N₂ => M.locs ∪ N₁.locs ∪ N₂.locs
 
 @[simp] lemma locs_skip : locs .skip = ∅ := rfl
+
 @[simp] lemma locs_tt : locs .tt = ∅ := rfl
+
 @[simp] lemma locs_ff : locs .ff = ∅ := rfl
+
 @[simp] lemma locs_natLit (n : ℕ) : locs (.natLit n) = ∅ := rfl
+
 @[simp] lemma locs_var (i : ℕ) : locs (.var i) = ∅ := rfl
+
 @[simp] lemma locs_loc (ℓ : ℕ) : locs (.loc ℓ) = {ℓ} := rfl
+
 @[simp] lemma locs_lam (A : Ty) (M : Term) : locs (.lam A M) = M.locs := rfl
+
 @[simp] lemma locs_app (M N : Term) : locs (.app M N) = M.locs ∪ N.locs := rfl
+
 @[simp] lemma locs_seq (M N : Term) : locs (.seq M N) = M.locs ∪ N.locs := rfl
+
 @[simp] lemma locs_ite (M N₁ N₂ : Term) :
     locs (.ite M N₁ N₂) = M.locs ∪ N₁.locs ∪ N₂.locs := rfl
+
 @[simp] lemma locs_succ (M : Term) : locs (.succ M) = M.locs := rfl
+
 @[simp] lemma locs_pred (M : Term) : locs (.pred M) = M.locs := rfl
+
 @[simp] lemma locs_iszero (M : Term) : locs (.iszero M) = M.locs := rfl
+
 @[simp] lemma locs_letIn (N M : Term) : locs (.letIn N M) = N.locs ∪ M.locs := rfl
+
 @[simp] lemma locs_fix (M : Term) : locs (.fix M) = M.locs := rfl
+
 @[simp] lemma locs_newref (n : ℕ) (M : Term) : locs (.newref n M) = M.locs := rfl
+
 @[simp] lemma locs_assign (M N : Term) : locs (.assign M N) = M.locs ∪ N.locs := rfl
+
 @[simp] lemma locs_deref (M : Term) : locs (.deref M) = M.locs := rfl
+
 @[simp] lemma locs_newsem (n : ℕ) (M : Term) : locs (.newsem n M) = M.locs := rfl
+
 @[simp] lemma locs_grab (M : Term) : locs (.grab M) = M.locs := rfl
+
 @[simp] lemma locs_release (M : Term) : locs (.release M) = M.locs := rfl
+
 @[simp] lemma locs_mkvar (M N : Term) : locs (.mkvar M N) = M.locs ∪ N.locs := rfl
+
 @[simp] lemma locs_mksem (M N : Term) : locs (.mksem M N) = M.locs ∪ N.locs := rfl
+
 @[simp] lemma locs_plet (N₁ N₂ M : Term) :
     locs (.plet N₁ N₂ M) = N₁.locs ∪ N₂.locs ∪ M.locs := rfl
 
@@ -359,6 +408,7 @@ lemma locs_eq_empty_of_isValue {v : Term} (hv : v.IsValue) : v.locs = ∅ := by
   | i + 1 => ρ i + 1
 
 @[simp] lemma liftRen_zero (ρ : ℕ → ℕ) : liftRen ρ 0 = 0 := rfl
+
 @[simp] lemma liftRen_succ (ρ : ℕ → ℕ) (i : ℕ) : liftRen ρ (i + 1) = ρ i + 1 := rfl
 
 @[simp] lemma liftRen_id : liftRen id = id := by
@@ -395,41 +445,64 @@ lemma liftRen_comp (ρ₁ ρ₂ : ℕ → ℕ) : liftRen (ρ₂ ∘ ρ₁) = lif
   | .plet N₁ N₂ M => .plet (N₁.rename ρ) (N₂.rename ρ) (M.rename (liftRen (liftRen ρ)))
 
 @[simp] lemma rename_skip (ρ : ℕ → ℕ) : rename ρ .skip = .skip := rfl
+
 @[simp] lemma rename_tt (ρ : ℕ → ℕ) : rename ρ .tt = .tt := rfl
+
 @[simp] lemma rename_ff (ρ : ℕ → ℕ) : rename ρ .ff = .ff := rfl
+
 @[simp] lemma rename_natLit (ρ : ℕ → ℕ) (n : ℕ) : rename ρ (.natLit n) = .natLit n := rfl
+
 @[simp] lemma rename_var (ρ : ℕ → ℕ) (i : ℕ) : rename ρ (.var i) = .var (ρ i) := rfl
+
 @[simp] lemma rename_loc (ρ : ℕ → ℕ) (ℓ : ℕ) : rename ρ (.loc ℓ) = .loc ℓ := rfl
+
 @[simp] lemma rename_lam (ρ : ℕ → ℕ) (A : Ty) (M : Term) :
     rename ρ (.lam A M) = .lam A (M.rename (liftRen ρ)) := rfl
+
 @[simp] lemma rename_app (ρ : ℕ → ℕ) (M N : Term) :
     rename ρ (.app M N) = .app (M.rename ρ) (N.rename ρ) := rfl
+
 @[simp] lemma rename_seq (ρ : ℕ → ℕ) (M N : Term) :
     rename ρ (.seq M N) = .seq (M.rename ρ) (N.rename ρ) := rfl
+
 @[simp] lemma rename_ite (ρ : ℕ → ℕ) (M N₁ N₂ : Term) :
     rename ρ (.ite M N₁ N₂) = .ite (M.rename ρ) (N₁.rename ρ) (N₂.rename ρ) := rfl
+
 @[simp] lemma rename_succ (ρ : ℕ → ℕ) (M : Term) : rename ρ (.succ M) = .succ (M.rename ρ) := rfl
+
 @[simp] lemma rename_pred (ρ : ℕ → ℕ) (M : Term) : rename ρ (.pred M) = .pred (M.rename ρ) := rfl
+
 @[simp] lemma rename_iszero (ρ : ℕ → ℕ) (M : Term) :
     rename ρ (.iszero M) = .iszero (M.rename ρ) := rfl
+
 @[simp] lemma rename_letIn (ρ : ℕ → ℕ) (N M : Term) :
     rename ρ (.letIn N M) = .letIn (N.rename ρ) (M.rename (liftRen ρ)) := rfl
+
 @[simp] lemma rename_fix (ρ : ℕ → ℕ) (M : Term) : rename ρ (.fix M) = .fix (M.rename ρ) := rfl
+
 @[simp] lemma rename_newref (ρ : ℕ → ℕ) (n : ℕ) (M : Term) :
     rename ρ (.newref n M) = .newref n (M.rename (liftRen ρ)) := rfl
+
 @[simp] lemma rename_assign (ρ : ℕ → ℕ) (M N : Term) :
     rename ρ (.assign M N) = .assign (M.rename ρ) (N.rename ρ) := rfl
+
 @[simp] lemma rename_deref (ρ : ℕ → ℕ) (M : Term) :
     rename ρ (.deref M) = .deref (M.rename ρ) := rfl
+
 @[simp] lemma rename_newsem (ρ : ℕ → ℕ) (n : ℕ) (M : Term) :
     rename ρ (.newsem n M) = .newsem n (M.rename (liftRen ρ)) := rfl
+
 @[simp] lemma rename_grab (ρ : ℕ → ℕ) (M : Term) : rename ρ (.grab M) = .grab (M.rename ρ) := rfl
+
 @[simp] lemma rename_release (ρ : ℕ → ℕ) (M : Term) :
     rename ρ (.release M) = .release (M.rename ρ) := rfl
+
 @[simp] lemma rename_mkvar (ρ : ℕ → ℕ) (M N : Term) :
     rename ρ (.mkvar M N) = .mkvar (M.rename ρ) (N.rename ρ) := rfl
+
 @[simp] lemma rename_mksem (ρ : ℕ → ℕ) (M N : Term) :
     rename ρ (.mksem M N) = .mksem (M.rename ρ) (N.rename ρ) := rfl
+
 @[simp] lemma rename_plet (ρ : ℕ → ℕ) (N₁ N₂ M : Term) :
     rename ρ (.plet N₁ N₂ M) =
       .plet (N₁.rename ρ) (N₂.rename ρ) (M.rename (liftRen (liftRen ρ))) := rfl
@@ -453,6 +526,7 @@ lemma rename_of_isValue {v : Term} (hv : v.IsValue) (ρ : ℕ → ℕ) : v.renam
   | i + 1 => (σ i).rename (· + 1)
 
 @[simp] lemma liftSubst_zero (σ : ℕ → Term) : liftSubst σ 0 = .var 0 := rfl
+
 @[simp] lemma liftSubst_succ (σ : ℕ → Term) (i : ℕ) :
     liftSubst σ (i + 1) = (σ i).rename (· + 1) := rfl
 
@@ -487,41 +561,64 @@ lemma rename_of_isValue {v : Term} (hv : v.IsValue) (ρ : ℕ → ℕ) : v.renam
   | .plet N₁ N₂ M => .plet (N₁.subst σ) (N₂.subst σ) (M.subst (liftSubst (liftSubst σ)))
 
 @[simp] lemma subst_skip (σ : ℕ → Term) : subst σ .skip = .skip := rfl
+
 @[simp] lemma subst_tt (σ : ℕ → Term) : subst σ .tt = .tt := rfl
+
 @[simp] lemma subst_ff (σ : ℕ → Term) : subst σ .ff = .ff := rfl
+
 @[simp] lemma subst_natLit (σ : ℕ → Term) (n : ℕ) : subst σ (.natLit n) = .natLit n := rfl
+
 @[simp] lemma subst_var (σ : ℕ → Term) (i : ℕ) : subst σ (.var i) = σ i := rfl
+
 @[simp] lemma subst_loc (σ : ℕ → Term) (ℓ : ℕ) : subst σ (.loc ℓ) = .loc ℓ := rfl
+
 @[simp] lemma subst_lam (σ : ℕ → Term) (A : Ty) (M : Term) :
     subst σ (.lam A M) = .lam A (M.subst (liftSubst σ)) := rfl
+
 @[simp] lemma subst_app (σ : ℕ → Term) (M N : Term) :
     subst σ (.app M N) = .app (M.subst σ) (N.subst σ) := rfl
+
 @[simp] lemma subst_seq (σ : ℕ → Term) (M N : Term) :
     subst σ (.seq M N) = .seq (M.subst σ) (N.subst σ) := rfl
+
 @[simp] lemma subst_ite (σ : ℕ → Term) (M N₁ N₂ : Term) :
     subst σ (.ite M N₁ N₂) = .ite (M.subst σ) (N₁.subst σ) (N₂.subst σ) := rfl
+
 @[simp] lemma subst_succ (σ : ℕ → Term) (M : Term) : subst σ (.succ M) = .succ (M.subst σ) := rfl
+
 @[simp] lemma subst_pred (σ : ℕ → Term) (M : Term) : subst σ (.pred M) = .pred (M.subst σ) := rfl
+
 @[simp] lemma subst_iszero (σ : ℕ → Term) (M : Term) :
     subst σ (.iszero M) = .iszero (M.subst σ) := rfl
+
 @[simp] lemma subst_letIn (σ : ℕ → Term) (N M : Term) :
     subst σ (.letIn N M) = .letIn (N.subst σ) (M.subst (liftSubst σ)) := rfl
+
 @[simp] lemma subst_fix (σ : ℕ → Term) (M : Term) : subst σ (.fix M) = .fix (M.subst σ) := rfl
+
 @[simp] lemma subst_newref (σ : ℕ → Term) (n : ℕ) (M : Term) :
     subst σ (.newref n M) = .newref n (M.subst (liftSubst σ)) := rfl
+
 @[simp] lemma subst_assign (σ : ℕ → Term) (M N : Term) :
     subst σ (.assign M N) = .assign (M.subst σ) (N.subst σ) := rfl
+
 @[simp] lemma subst_deref (σ : ℕ → Term) (M : Term) :
     subst σ (.deref M) = .deref (M.subst σ) := rfl
+
 @[simp] lemma subst_newsem (σ : ℕ → Term) (n : ℕ) (M : Term) :
     subst σ (.newsem n M) = .newsem n (M.subst (liftSubst σ)) := rfl
+
 @[simp] lemma subst_grab (σ : ℕ → Term) (M : Term) : subst σ (.grab M) = .grab (M.subst σ) := rfl
+
 @[simp] lemma subst_release (σ : ℕ → Term) (M : Term) :
     subst σ (.release M) = .release (M.subst σ) := rfl
+
 @[simp] lemma subst_mkvar (σ : ℕ → Term) (M N : Term) :
     subst σ (.mkvar M N) = .mkvar (M.subst σ) (N.subst σ) := rfl
+
 @[simp] lemma subst_mksem (σ : ℕ → Term) (M N : Term) :
     subst σ (.mksem M N) = .mksem (M.subst σ) (N.subst σ) := rfl
+
 @[simp] lemma subst_plet (σ : ℕ → Term) (N₁ N₂ M : Term) :
     subst σ (.plet N₁ N₂ M) =
       .plet (N₁.subst σ) (N₂.subst σ) (M.subst (liftSubst (liftSubst σ))) := rfl
@@ -582,6 +679,7 @@ lemma subst_subst (M : Term) (σ₁ σ₂ : ℕ → Term) :
 @[expose] def subst01 (M N₁ N₂ : Term) : Term := M.subst (subst01Env N₁ N₂)
 
 lemma subst0_def (M N : Term) : M.subst0 N = M.subst (subst0Env N) := rfl
+
 lemma subst01_def (M N₁ N₂ : Term) : M.subst01 N₁ N₂ = M.subst (subst01Env N₁ N₂) := rfl
 
 lemma subst0_rename_succ (M N : Term) : (M.rename (· + 1)).subst0 N = M := by
@@ -915,7 +1013,9 @@ lemma eqNat_def (M N : Term) : eqNat M N = .app (.app eqNatComb M) N := rfl
   | .nat, M, N => eqNat M N
 
 @[simp] lemma eqGround_unit (M N : Term) : eqGround .unit M N = eqUnit M N := rfl
+
 @[simp] lemma eqGround_bool (M N : Term) : eqGround .bool M N = eqBool M N := rfl
+
 @[simp] lemma eqGround_nat (M N : Term) : eqGround .nat M N = eqNat M N := rfl
 
 /-- Finite `n`-ary case construct branching on ground values of type `X` into result type `Y`,

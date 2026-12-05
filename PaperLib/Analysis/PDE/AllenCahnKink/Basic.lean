@@ -304,15 +304,20 @@ variable {φ : ℝ → ℝ}
 
 /-- A standing profile is `C²(ℝ)`. -/
 theorem contDiff (hφ : IsAllenCahnStandingProfile φ) : ContDiff ℝ 2 φ := hφ.1
+
 /-- A standing profile tends to `-1` at `-∞`. -/
 theorem tendsto_atBot (hφ : IsAllenCahnStandingProfile φ) : Tendsto φ atBot (𝓝 (-1)) := hφ.2.1
+
 /-- A standing profile tends to `1` at `+∞`. -/
 theorem tendsto_atTop (hφ : IsAllenCahnStandingProfile φ) : Tendsto φ atTop (𝓝 1) := hφ.2.2.1
+
 /-- A standing profile is centered at `φ 0 = 0`. -/
 theorem eval_zero (hφ : IsAllenCahnStandingProfile φ) : φ 0 = 0 := hφ.2.2.2.1
+
 /-- A standing profile solves `-φ'' + φ^3 - φ = 0` everywhere on `ℝ`. -/
 theorem ode (hφ : IsAllenCahnStandingProfile φ) (ξ : ℝ) :
     -deriv (deriv φ) ξ + φ ξ ^ 3 - φ ξ = 0 := hφ.2.2.2.2 ξ
+
 /-- Second-derivative form `φ'' = φ^3 - φ` for a standing profile. -/
 theorem secondDeriv (hφ : IsAllenCahnStandingProfile φ) (ξ : ℝ) :
     deriv (deriv φ) ξ = φ ξ ^ 3 - φ ξ := by linarith [hφ.ode ξ]

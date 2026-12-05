@@ -117,8 +117,10 @@ theorem ext {P Q : RotaBaxterOperator w A} (h : ∀ x : A, P x = Q x) : P = Q :=
   DFunLike.ext P Q h
 
 @[simp, grind =] lemma coe_toLinearMap (P : RotaBaxterOperator w A) : ⇑P.toLinearMap = ⇑P := rfl
+
 @[simp, grind =]
 lemma toLinearMap_apply (P : RotaBaxterOperator w A) (x : A) : P.toLinearMap x = P x := rfl
+
 @[simp, grind =]
 lemma mk_apply (f : A →ₗ[R] A) (hf : IsRotaBaxterOperator w f) (x : A) :
     (⟨f, hf⟩ : RotaBaxterOperator w A) x = f x := rfl
@@ -138,9 +140,11 @@ def ofIsRotaBaxterOperator (P : A →ₗ[R] A) (hP : IsRotaBaxterOperator w P) :
 
 lemma ofIsRotaBaxterOperator_def (P : A →ₗ[R] A) (hP : IsRotaBaxterOperator w P) :
     ofIsRotaBaxterOperator P hP = ⟨P, hP⟩ := rfl
+
 @[simp, grind =]
 lemma ofIsRotaBaxterOperator_apply (P : A →ₗ[R] A) (hP : IsRotaBaxterOperator w P) (x : A) :
     ofIsRotaBaxterOperator P hP x = P x := rfl
+
 @[simp, grind =]
 lemma toLinearMap_ofIsRotaBaxterOperator (P : A →ₗ[R] A) (hP : IsRotaBaxterOperator w P) :
     (ofIsRotaBaxterOperator P hP).toLinearMap = P := rfl
@@ -150,6 +154,7 @@ instance instZero : Zero (RotaBaxterOperator w A) where
   zero := ⟨0, isRotaBaxterOperator_zero w⟩
 
 @[simp, grind =] lemma zero_apply (x : A) : (0 : RotaBaxterOperator w A) x = 0 := rfl
+
 @[simp, grind =] lemma toLinearMap_zero : (0 : RotaBaxterOperator w A).toLinearMap = 0 := rfl
 
 /-- Scaling a bundled Rota–Baxter operator $P$ of weight $w$ by $c \in R$ yields a Rota–Baxter
@@ -160,9 +165,11 @@ def smul [IsScalarTower R A A] [SMulCommClass R A A] (c : R) (P : RotaBaxterOper
 
 lemma smul_def [IsScalarTower R A A] [SMulCommClass R A A] (c : R) (P : RotaBaxterOperator w A) :
     P.smul c = ⟨c • P.toLinearMap, P.isRotaBaxterOperator.smul c⟩ := rfl
+
 @[simp, grind =]
 lemma smul_apply [IsScalarTower R A A] [SMulCommClass R A A] (c : R)
     (P : RotaBaxterOperator w A) (x : A) : P.smul c x = c • P x := rfl
+
 @[simp, grind =]
 lemma toLinearMap_smul [IsScalarTower R A A] [SMulCommClass R A A] (c : R)
     (P : RotaBaxterOperator w A) : (P.smul c).toLinearMap = c • P.toLinearMap := rfl
@@ -178,6 +185,7 @@ instance instMulActionZeroWeight [IsScalarTower R A A] [SMulCommClass R A A] :
 @[simp, grind =]
 lemma smul_zero_weight_apply [IsScalarTower R A A] [SMulCommClass R A A]
     (c : R) (P : RotaBaxterOperator (0 : R) A) (x : A) : (c • P) x = c • P x := rfl
+
 @[simp, grind =]
 lemma toLinearMap_smul_zero_weight [IsScalarTower R A A] [SMulCommClass R A A]
     (c : R) (P : RotaBaxterOperator (0 : R) A) : (c • P).toLinearMap = c • P.toLinearMap := rfl
@@ -284,12 +292,15 @@ instance instCoeOutLinearMap : CoeOut (RotaBaxterHom P₁ P₂) (A →ₗ[R] B) 
   coe := toLinearMap
 
 @[simp, grind =] lemma coe_toLinearMap (f : RotaBaxterHom P₁ P₂) : ⇑f.toLinearMap = ⇑f := rfl
+
 @[simp, grind =]
 lemma toLinearMap_apply (f : RotaBaxterHom P₁ P₂) (x : A) : f.toLinearMap x = f x := rfl
+
 @[simp, grind =]
 lemma mk_apply (f : A →ₗ[R] B) (hmul : ∀ x y : A, f (x * y) = f x * f y)
     (hop : ∀ x : A, f (P₁ x) = P₂ (f x)) (x : A) :
     (⟨f, hmul, hop⟩ : RotaBaxterHom P₁ P₂) x = f x := rfl
+
 @[simp, grind =] lemma map_op (f : RotaBaxterHom P₁ P₂) (x : A) : f (P₁ x) = P₂ (f x) :=
   f.map_op' x
 
@@ -303,9 +314,11 @@ def ofIsRotaBaxterHom (f : A →ₗ[R] B) (hf : IsRotaBaxterHom P₁ P₂ f) : R
 
 lemma ofIsRotaBaxterHom_def (f : A →ₗ[R] B) (hf : IsRotaBaxterHom P₁ P₂ f) :
     ofIsRotaBaxterHom f hf = ⟨f, hf.1, hf.2⟩ := rfl
+
 @[simp, grind =]
 lemma ofIsRotaBaxterHom_apply (f : A →ₗ[R] B) (hf : IsRotaBaxterHom P₁ P₂ f) (x : A) :
     ofIsRotaBaxterHom f hf x = f x := rfl
+
 @[simp, grind =]
 lemma toLinearMap_ofIsRotaBaxterHom (f : A →ₗ[R] B) (hf : IsRotaBaxterHom P₁ P₂ f) :
     (ofIsRotaBaxterHom f hf).toLinearMap = f := rfl
@@ -315,6 +328,7 @@ instance instZero : Zero (RotaBaxterHom P₁ P₂) where
   zero := ofIsRotaBaxterHom 0 (isRotaBaxterHom_zero P₁ P₂)
 
 @[simp, grind =] lemma zero_apply (x : A) : (0 : RotaBaxterHom P₁ P₂) x = 0 := rfl
+
 @[simp, grind =] lemma toLinearMap_zero : (0 : RotaBaxterHom P₁ P₂).toLinearMap = 0 := rfl
 
 /-- The identity morphism of a Rota–Baxter algebra $(A, P)$. -/
@@ -322,7 +336,9 @@ def id (P : A →ₗ[R] A) : RotaBaxterHom P P :=
   ofIsRotaBaxterHom LinearMap.id (isRotaBaxterHom_id P)
 
 lemma id_def (P : A →ₗ[R] A) : id P = ofIsRotaBaxterHom LinearMap.id (isRotaBaxterHom_id P) := rfl
+
 @[simp, grind =] lemma id_apply (P : A →ₗ[R] A) (x : A) : id P x = x := rfl
+
 @[simp, grind =] lemma toLinearMap_id (P : A →ₗ[R] A) : (id P).toLinearMap = LinearMap.id := rfl
 
 /-- Composition of bundled Rota–Baxter morphisms. -/
@@ -332,9 +348,11 @@ def comp (g : RotaBaxterHom P₂ P₃) (f : RotaBaxterHom P₁ P₂) : RotaBaxte
 lemma comp_def (g : RotaBaxterHom P₂ P₃) (f : RotaBaxterHom P₁ P₂) :
     g.comp f = ofIsRotaBaxterHom (g.toLinearMap.comp f.toLinearMap)
       (g.isRotaBaxterHom.comp f.isRotaBaxterHom) := rfl
+
 @[simp, grind =]
 lemma comp_apply (g : RotaBaxterHom P₂ P₃) (f : RotaBaxterHom P₁ P₂) (x : A) :
     (g.comp f) x = g (f x) := rfl
+
 @[simp, grind =]
 lemma toLinearMap_comp (g : RotaBaxterHom P₂ P₃) (f : RotaBaxterHom P₁ P₂) :
     (g.comp f).toLinearMap = g.toLinearMap.comp f.toLinearMap := rfl
@@ -418,8 +436,10 @@ variable {R A M : Type*} [CommSemiring R] [NonUnitalSemiring A] [Module R A]
 
 lemma lsmul_mul (B : Bimodule R A M) (a a' : A) (m : M) :
     B.lsmul (a * a') m = B.lsmul a (B.lsmul a' m) := B.lsmul_mul' a a' m
+
 lemma rsmul_lsmul (B : Bimodule R A M) (a : A) (m : M) (a' : A) :
     B.rsmul (B.lsmul a m) a' = B.lsmul a (B.rsmul m a') := B.rsmul_lsmul' a m a'
+
 lemma rsmul_mul (B : Bimodule R A M) (m : M) (a a' : A) :
     B.rsmul (B.rsmul m a) a' = B.rsmul m (a * a') := B.rsmul_mul' m a a'
 
@@ -435,9 +455,11 @@ def ofIsBimodulePair (l : A →ₗ[R] M →ₗ[R] M) (r : M →ₗ[R] A →ₗ[R
 
 lemma ofIsBimodulePair_def (l : A →ₗ[R] M →ₗ[R] M) (r : M →ₗ[R] A →ₗ[R] M)
     (h : IsBimodulePair l r) : ofIsBimodulePair l r h = ⟨l, r, h.1, h.2.1, h.2.2⟩ := rfl
+
 @[simp, grind =]
 lemma ofIsBimodulePair_lsmul (l : A →ₗ[R] M →ₗ[R] M) (r : M →ₗ[R] A →ₗ[R] M)
     (h : IsBimodulePair l r) : (ofIsBimodulePair l r h).lsmul = l := rfl
+
 @[simp, grind =]
 lemma ofIsBimodulePair_rsmul (l : A →ₗ[R] M →ₗ[R] M) (r : M →ₗ[R] A →ₗ[R] M)
     (h : IsBimodulePair l r) : (ofIsBimodulePair l r h).rsmul = r := rfl
@@ -447,6 +469,7 @@ instance instZero : Zero (Bimodule R A M) where
   zero := ofIsBimodulePair 0 0 (isBimodulePair_zero R A M)
 
 @[simp, grind =] lemma zero_lsmul : (0 : Bimodule R A M).lsmul = 0 := rfl
+
 @[simp, grind =] lemma zero_rsmul : (0 : Bimodule R A M).rsmul = 0 := rfl
 
 variable (R A) in
@@ -459,9 +482,11 @@ variable (R A) in
 lemma adjoint_def [IsScalarTower R A A] [SMulCommClass R A A] :
     adjoint R A =
       ofIsBimodulePair (LinearMap.mul R A) (LinearMap.mul R A) (isBimodulePair_adjoint R A) := rfl
+
 @[simp, grind =]
 lemma adjoint_lsmul_apply [IsScalarTower R A A] [SMulCommClass R A A] (a b : A) :
     (adjoint R A).lsmul a b = a * b := rfl
+
 @[simp, grind =]
 lemma adjoint_rsmul_apply [IsScalarTower R A A] [SMulCommClass R A A] (a b : A) :
     (adjoint R A).rsmul a b = a * b := rfl
@@ -574,8 +599,10 @@ instance instCoeOutLinearMap : CoeOut (RelRotaBaxterOperator B) (M →ₗ[R] A) 
   coe := toLinearMap
 
 @[simp, grind =] lemma coe_toLinearMap (T : RelRotaBaxterOperator B) : ⇑T.toLinearMap = ⇑T := rfl
+
 @[simp, grind =]
 lemma toLinearMap_apply (T : RelRotaBaxterOperator B) (m : M) : T.toLinearMap m = T m := rfl
+
 @[simp, grind =]
 lemma mk_apply (T : M →ₗ[R] A) (hT : IsRelRotaBaxterOperator B T) (m : M) :
     (⟨T, hT⟩ : RelRotaBaxterOperator B) m = T m := rfl
@@ -594,9 +621,11 @@ def ofIsRelRotaBaxterOperator (T : M →ₗ[R] A) (hT : IsRelRotaBaxterOperator 
 
 lemma ofIsRelRotaBaxterOperator_def (T : M →ₗ[R] A) (hT : IsRelRotaBaxterOperator B T) :
     ofIsRelRotaBaxterOperator T hT = ⟨T, hT⟩ := rfl
+
 @[simp, grind =]
 lemma ofIsRelRotaBaxterOperator_apply (T : M →ₗ[R] A) (hT : IsRelRotaBaxterOperator B T)
     (m : M) : ofIsRelRotaBaxterOperator T hT m = T m := rfl
+
 @[simp, grind =]
 lemma toLinearMap_ofIsRelRotaBaxterOperator (T : M →ₗ[R] A) (hT : IsRelRotaBaxterOperator B T) :
     (ofIsRelRotaBaxterOperator T hT).toLinearMap = T := rfl
@@ -606,6 +635,7 @@ instance instZero : Zero (RelRotaBaxterOperator B) where
   zero := ⟨0, isRelRotaBaxterOperator_zero B⟩
 
 @[simp, grind =] lemma zero_apply (m : M) : (0 : RelRotaBaxterOperator B) m = 0 := rfl
+
 @[simp, grind =] lemma toLinearMap_zero : (0 : RelRotaBaxterOperator B).toLinearMap = 0 := rfl
 
 /-- Scalar multiplication of $R$ on bundled relative Rota–Baxter operators. -/
@@ -618,6 +648,7 @@ instance instMulAction [IsScalarTower R A A] [SMulCommClass R A A] :
 @[simp, grind =]
 lemma smul_apply [IsScalarTower R A A] [SMulCommClass R A A]
     (c : R) (T : RelRotaBaxterOperator B) (m : M) : (c • T) m = c • T m := rfl
+
 @[simp, grind =]
 lemma toLinearMap_smul [IsScalarTower R A A] [SMulCommClass R A A]
     (c : R) (T : RelRotaBaxterOperator B) : (c • T).toLinearMap = c • T.toLinearMap := rfl
@@ -638,17 +669,21 @@ lemma adjointEquiv_def [IsScalarTower R A A] [SMulCommClass R A A] :
       ⟨fun T ↦ ⟨T.toLinearMap, (isRelRotaBaxterOperator_adjoint_iff T.toLinearMap).mp T.2⟩,
        fun P ↦ ⟨P.toLinearMap, (isRelRotaBaxterOperator_adjoint_iff P.toLinearMap).mpr P.2⟩,
        fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =]
 lemma adjointEquiv_apply [IsScalarTower R A A] [SMulCommClass R A A]
     (T : RelRotaBaxterOperator (RotaBaxter.Bimodule.adjoint R A)) (x : A) :
     adjointEquiv R A T x = T x := rfl
+
 @[simp, grind =]
 lemma adjointEquiv_toLinearMap [IsScalarTower R A A] [SMulCommClass R A A]
     (T : RelRotaBaxterOperator (RotaBaxter.Bimodule.adjoint R A)) :
     (adjointEquiv R A T).toLinearMap = T.toLinearMap := rfl
+
 @[simp, grind =]
 lemma adjointEquiv_symm_apply [IsScalarTower R A A] [SMulCommClass R A A]
     (P : RotaBaxterOperator (0 : R) A) (x : A) : (adjointEquiv R A).symm P x = P x := rfl
+
 @[simp, grind =]
 lemma adjointEquiv_symm_toLinearMap [IsScalarTower R A A] [SMulCommClass R A A]
     (P : RotaBaxterOperator (0 : R) A) :
@@ -725,6 +760,7 @@ lemma ofModule_def :
 
 @[simp, grind =]
 lemma ofModule_lsmul_apply (a : A) (m : M) : (ofModule R A M).lsmul a m = a • m := rfl
+
 @[simp, grind =]
 lemma ofModule_rsmul_apply (m : M) (a : A) :
     (ofModule R A M).rsmul m a = MulOpposite.op a • m := rfl
@@ -861,6 +897,7 @@ def RotaBaxterHom.conj {B : Type*} [NonUnitalRing B] [Module R B]
 lemma RotaBaxterHom.conj_def {B : Type*} [NonUnitalRing B] [Module R B]
     {P₁ : A →ₗ[R] A} {P₂ : B →ₗ[R] B} (w : R) (f : RotaBaxterHom P₁ P₂) :
     f.conj w = RotaBaxterHom.ofIsRotaBaxterHom f.toLinearMap (f.isRotaBaxterHom.conj w) := rfl
+
 @[simp, grind =]
 lemma RotaBaxterHom.conj_apply {B : Type*} [NonUnitalRing B] [Module R B]
     {P₁ : A →ₗ[R] A} {P₂ : B →ₗ[R] B} (w : R) (f : RotaBaxterHom P₁ P₂) (x : A) :
@@ -875,9 +912,11 @@ def conj [IsScalarTower R A A] [SMulCommClass R A A] (P : RotaBaxterOperator w A
 
 lemma conj_def [IsScalarTower R A A] [SMulCommClass R A A] (P : RotaBaxterOperator w A) :
     P.conj = ⟨RotaBaxter.conj w P.toLinearMap, P.isRotaBaxterOperator.conj⟩ := rfl
+
 @[simp, grind =]
 lemma conj_apply [IsScalarTower R A A] [SMulCommClass R A A]
     (P : RotaBaxterOperator w A) (x : A) : P.conj x = -(w • x) - P x := rfl
+
 @[simp, grind =]
 lemma toLinearMap_conj [IsScalarTower R A A] [SMulCommClass R A A]
     (P : RotaBaxterOperator w A) : P.conj.toLinearMap = RotaBaxter.conj w P.toLinearMap := rfl
@@ -900,9 +939,11 @@ def conjEquiv [IsScalarTower R A A] [SMulCommClass R A A] :
 variable (w A) in
 lemma conjEquiv_def [IsScalarTower R A A] [SMulCommClass R A A] :
     conjEquiv w A = ⟨conj, conj, conj_conj, conj_conj⟩ := rfl
+
 @[simp, grind =]
 lemma conjEquiv_apply [IsScalarTower R A A] [SMulCommClass R A A]
     (P : RotaBaxterOperator w A) : conjEquiv w A P = P.conj := rfl
+
 @[simp, grind =]
 lemma conjEquiv_symm_apply [IsScalarTower R A A] [SMulCommClass R A A]
     (P : RotaBaxterOperator w A) : (conjEquiv w A).symm P = P.conj := rfl
@@ -915,9 +956,11 @@ def negSmulId [IsScalarTower R A A] [SMulCommClass R A A] : RotaBaxterOperator w
 variable (w A) in
 lemma negSmulId_def [IsScalarTower R A A] [SMulCommClass R A A] :
     negSmulId w A = ⟨-w • LinearMap.id, isRotaBaxterOperator_neg_smul_id w⟩ := rfl
+
 @[simp, grind =]
 lemma negSmulId_apply [IsScalarTower R A A] [SMulCommClass R A A] (x : A) :
     negSmulId w A x = -(w • x) := neg_smul w x
+
 @[simp, grind =]
 lemma toLinearMap_negSmulId [IsScalarTower R A A] [SMulCommClass R A A] :
     (negSmulId w A).toLinearMap = -w • LinearMap.id := rfl
@@ -933,10 +976,12 @@ lemma ofIdempotentMul_def (P : A →ₗ[R] A)
     (hmul : ∀ x y : A, P (x * y) = P x * P y) (hidem : ∀ x : A, P (P x) = P x) :
     ofIdempotentMul P hmul hidem =
       ⟨P, isRotaBaxterOperator_neg_one_of_idempotent_mul P hmul hidem⟩ := rfl
+
 @[simp, grind =]
 lemma ofIdempotentMul_apply (P : A →ₗ[R] A)
     (hmul : ∀ x y : A, P (x * y) = P x * P y) (hidem : ∀ x : A, P (P x) = P x) (x : A) :
     ofIdempotentMul P hmul hidem x = P x := rfl
+
 @[simp, grind =]
 lemma toLinearMap_ofIdempotentMul (P : A →ₗ[R] A)
     (hmul : ∀ x y : A, P (x * y) = P x * P y) (hidem : ∀ x : A, P (P x) = P x) :
@@ -959,7 +1004,9 @@ def dualEpsOp : DualNumber R →ₗ[R] DualNumber R :=
 
 lemma dualEpsOp_def :
     dualEpsOp R = (TrivSqZeroExt.inrHom R R).comp (TrivSqZeroExt.fstHom R R R).toLinearMap := rfl
+
 @[simp, grind =] lemma dualEpsOp_fst (x : DualNumber R) : (dualEpsOp R x).fst = 0 := rfl
+
 @[simp, grind =] lemma dualEpsOp_snd (x : DualNumber R) : (dualEpsOp R x).snd = x.fst := rfl
 
 /-- Over any commutative semiring $R$, the operator $P(a + b\varepsilon) = a\varepsilon$ on
@@ -976,8 +1023,10 @@ def dualEpsOperator : RotaBaxterOperator (0 : R) (DualNumber R) :=
 
 lemma dualEpsOperator_def :
     dualEpsOperator R = ⟨dualEpsOp R, isRotaBaxterOperator_dualEpsOp R⟩ := rfl
+
 @[simp, grind =]
 lemma dualEpsOperator_apply (x : DualNumber R) : dualEpsOperator R x = dualEpsOp R x := rfl
+
 @[simp, grind =]
 lemma toLinearMap_dualEpsOperator : (dualEpsOperator R).toLinearMap = dualEpsOp R := rfl
 
@@ -1007,6 +1056,7 @@ def dualEpsRelOperator : RelRotaBaxterOperator (Bimodule.adjoint R (DualNumber R
 lemma dualEpsRelOperator_def :
     dualEpsRelOperator R =
       (RelRotaBaxterOperator.adjointEquiv R (DualNumber R)).symm (dualEpsOperator R) := rfl
+
 @[simp, grind =]
 lemma dualEpsRelOperator_apply (x : DualNumber R) : dualEpsRelOperator R x = dualEpsOp R x := rfl
 
@@ -1025,6 +1075,7 @@ def fstProjProd : (R × R) →ₗ[R] (R × R) :=
   (LinearMap.inl R R R).comp (LinearMap.fst R R R)
 
 lemma fstProjProd_def : fstProjProd R = (LinearMap.inl R R R).comp (LinearMap.fst R R R) := rfl
+
 @[simp, grind =] lemma fstProjProd_apply (x : R × R) : fstProjProd R x = (x.1, 0) := rfl
 
 /-- Over any commutative ring $R$, the first-coordinate projection $(a, b) \mapsto (a, 0)$ on
@@ -1040,7 +1091,9 @@ def fstProjOperator : RotaBaxterOperator (-1 : R) (R × R) :=
 
 lemma fstProjOperator_def :
     fstProjOperator R = ⟨fstProjProd R, isRotaBaxterOperator_fstProjProd R⟩ := rfl
+
 @[simp, grind =] lemma fstProjOperator_apply (x : R × R) : fstProjOperator R x = (x.1, 0) := rfl
+
 @[simp, grind =]
 lemma toLinearMap_fstProjOperator : (fstProjOperator R).toLinearMap = fstProjProd R := rfl
 
@@ -1072,7 +1125,9 @@ def fstProjHom : RotaBaxterHom (fstProjProd R) (fstProjProd R) :=
 lemma fstProjHom_def :
     fstProjHom R =
       RotaBaxterHom.ofIsRotaBaxterHom (fstProjProd R) (isRotaBaxterHom_fstProjProd R) := rfl
+
 @[simp, grind =] lemma fstProjHom_apply (x : R × R) : fstProjHom R x = (x.1, 0) := rfl
+
 @[simp, grind =] lemma toLinearMap_fstProjHom : (fstProjHom R).toLinearMap = fstProjProd R := rfl
 
 /-- Over a nontrivial commutative ring $R$, `RotaBaxter.fstProjHom` is nonzero at $(1, 0)$. -/

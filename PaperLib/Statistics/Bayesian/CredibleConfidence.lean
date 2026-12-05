@@ -60,12 +60,14 @@ private lemma integrable_kernel_measureReal {α β : Type*} [MeasurableSpace α]
   Integrable.of_bound (ζ.measurable_coe hT).ennreal_toReal.aestronglyMeasurable 1
     (Eventually.of_forall fun _ ↦ by
       rw [Real.norm_of_nonneg measureReal_nonneg]; exact measureReal_le_one)
+
 private lemma setIntegral_kernel_measureReal_eq_toReal {α β : Type*} [MeasurableSpace α]
     [MeasurableSpace β] {μ : Measure α} (ζ : Kernel α β) [IsMarkovKernel ζ]
     (S : Set α) {T : Set β} (hT : MeasurableSet T) :
     ∫ a in S, (ζ a).real T ∂μ = (∫⁻ a in S, ζ a T ∂μ).toReal := by
   rw [← integral_toReal (ζ.measurable_coe hT).aemeasurable
     (Eventually.of_forall fun a ↦ measure_lt_top (ζ a) T)]; rfl
+
 private lemma measurable_kernel_section_measure {α β : Type*} [MeasurableSpace α]
     [MeasurableSpace β] (ζ : Kernel α β) [IsSFiniteKernel ζ] {E : Set (α × β)}
     (hE : MeasurableSet E) : Measurable fun a ↦ ζ a {b | (a, b) ∈ E} := by
@@ -75,12 +77,14 @@ private lemma measurable_kernel_section_measure {α β : Type*} [MeasurableSpace
     change ζ a (Prod.mk a ⁻¹' E) = ∫⁻ b, (Prod.mk a ⁻¹' E).indicator 1 b ∂(ζ a)
     exact (lintegral_indicator_one (measurable_prodMk_left hE)).symm
   simp_rw [h_ind]; exact hf.lintegral_kernel_prod_right
+
 private lemma setLIntegral_singleton_eq {α : Type*} [MeasurableSpace α]
     [MeasurableSingletonClass α] (μ : Measure α) (f : α → ℝ≥0∞) (a₀ : α) :
     ∫⁻ a in {a₀}, f a ∂μ = μ {a₀} * f a₀ := by
   rw [setLIntegral_congr_fun (measurableSet_singleton a₀)
     (g := fun _ ↦ f a₀) (fun a ha ↦ by rw [Set.mem_singleton_iff.mp ha]),
     setLIntegral_const, mul_comm]
+
 private lemma two_point_dirac_univ {α : Type*} [MeasurableSpace α] (x y : α) {p q : ℝ}
     (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : p + q = 1) :
     IsProbabilityMeasure (ENNReal.ofReal p • Measure.dirac x +
@@ -88,6 +92,7 @@ private lemma two_point_dirac_univ {α : Type*} [MeasurableSpace α] (x y : α) 
   rw [add_apply, smul_apply, smul_apply, Measure.dirac_apply_of_mem (mem_univ x),
     Measure.dirac_apply_of_mem (mem_univ y), smul_eq_mul, smul_eq_mul, mul_one, mul_one,
     ← ENNReal.ofReal_add hp hq, hpq, ENNReal.ofReal_one]⟩
+
 private lemma two_point_dirac_left {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
     {x y : α} (hne : x ≠ y) (p q : ℝ) :
     (ENNReal.ofReal p • Measure.dirac x + ENNReal.ofReal q • Measure.dirac y) {x} =
@@ -96,6 +101,7 @@ private lemma two_point_dirac_left {α : Type*} [MeasurableSpace α] [Measurable
   rw [add_apply, smul_apply, smul_apply, Measure.dirac_apply' x (measurableSet_singleton x),
     Measure.dirac_apply' y (measurableSet_singleton x),
     Set.indicator_of_mem (Set.mem_singleton x), Set.indicator_of_notMem hnot]; simp
+
 private lemma two_point_dirac_right {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
     {x y : α} (hne : x ≠ y) (p q : ℝ) :
     (ENNReal.ofReal p • Measure.dirac x + ENNReal.ofReal q • Measure.dirac y) {y} =
@@ -110,30 +116,37 @@ variable {Θ 𝒳 : Type*} [MeasurableSpace Θ] [MeasurableSpace 𝒳]
 /-- Prior predictive distribution $P^\pi = \pi.\mathrm{bind}\,\kappa$ on $\mathcal{X}$ induced by
 prior $\pi$ on $\Theta$ and likelihood kernel $\kappa \colon \Theta \leadsto \mathcal{X}$. -/
 noncomputable def priorPredictive (π : Measure Θ) (κ : Kernel Θ 𝒳) : Measure 𝒳 := π.bind κ
+
 /-- Unfolding equation for `ProbabilityTheory.priorPredictive`. -/
 theorem priorPredictive_def (π : Measure Θ) (κ : Kernel Θ 𝒳) :
     priorPredictive π κ = π.bind κ := rfl
+
 /-- `ProbabilityTheory.priorPredictive` equals kernel-measure composition $\kappa \circ_m \pi$. -/
 theorem priorPredictive_eq_comp (π : Measure Θ) (κ : Kernel Θ 𝒳) :
     priorPredictive π κ = κ ∘ₘ π := rfl
+
 /-- Evaluation of `ProbabilityTheory.priorPredictive` on measurable $A \subseteq \mathcal{X}$. -/
 @[simp, grind =]
 theorem priorPredictive_apply (π : Measure Θ) (κ : Kernel Θ 𝒳) {A : Set 𝒳}
     (hA : MeasurableSet A) : priorPredictive π κ A = ∫⁻ θ, κ θ A ∂π :=
   Measure.bind_apply hA κ.aemeasurable
+
 /-- `priorPredictive π κ` is s-finite whenever $\pi$ is s-finite and $\kappa$ is s-finite. -/
 instance instSFinitePriorPredictive (π : Measure Θ) [SFinite π] (κ : Kernel Θ 𝒳)
     [IsSFiniteKernel κ] : SFinite (priorPredictive π κ) := by
   rw [priorPredictive_eq_comp]; infer_instance
+
 /-- `priorPredictive π κ` is finite whenever $\pi$ is finite and $\kappa$ is a finite kernel. -/
 instance instIsFiniteMeasurePriorPredictive (π : Measure Θ) [IsFiniteMeasure π] (κ : Kernel Θ 𝒳)
     [IsFiniteKernel κ] : IsFiniteMeasure (priorPredictive π κ) := by
   rw [priorPredictive_eq_comp]; infer_instance
+
 /-- `priorPredictive π κ` is a probability measure whenever $\pi$ is a probability measure and
 $\kappa$ is a Markov kernel. -/
 instance instIsProbabilityMeasurePriorPredictive (π : Measure Θ) [IsProbabilityMeasure π]
     (κ : Kernel Θ 𝒳) [IsMarkovKernel κ] : IsProbabilityMeasure (priorPredictive π κ) := by
   rw [priorPredictive_eq_comp]; infer_instance
+
 /-- Real-valued evaluation of `ProbabilityTheory.priorPredictive` on measurable
 $A \subseteq \mathcal{X}$ when $\kappa$ is a Markov kernel. -/
 theorem priorPredictive_real_apply (π : Measure Θ) (κ : Kernel Θ 𝒳)
@@ -146,12 +159,15 @@ theorem priorPredictive_real_apply (π : Measure Θ) (κ : Kernel Θ 𝒳)
 obtained by conditioning the prior $\pi$ on $B \subseteq \Theta$ before pushing through $\kappa$. -/
 noncomputable def localPriorPredictive (π : Measure Θ) (κ : Kernel Θ 𝒳) (B : Set Θ) :
     Measure 𝒳 := (π[|B]).bind κ
+
 /-- Unfolding equation for `ProbabilityTheory.localPriorPredictive`. -/
 theorem localPriorPredictive_def (π : Measure Θ) (κ : Kernel Θ 𝒳) (B : Set Θ) :
     localPriorPredictive π κ B = (π[|B]).bind κ := rfl
+
 /-- `ProbabilityTheory.localPriorPredictive` equals `priorPredictive` under $\pi[\cdot \mid B]$. -/
 theorem localPriorPredictive_eq_priorPredictive_cond (π : Measure Θ) (κ : Kernel Θ 𝒳)
     (B : Set Θ) : localPriorPredictive π κ B = priorPredictive (π[|B]) κ := rfl
+
 /-- Evaluation of `ProbabilityTheory.localPriorPredictive` on a measurable event
 $A \subseteq \mathcal{X}$. -/
 @[simp, grind =]
@@ -159,6 +175,7 @@ theorem localPriorPredictive_apply (π : Measure Θ) (κ : Kernel Θ 𝒳) (B : 
     (hA : MeasurableSet A) : localPriorPredictive π κ B A = (π B)⁻¹ * ∫⁻ θ in B, κ θ A ∂π := by
   rw [localPriorPredictive_def, Measure.bind_apply hA κ.aemeasurable, cond,
     lintegral_smul_measure, smul_eq_mul]
+
 /-- Real-valued evaluation of `ProbabilityTheory.localPriorPredictive` on measurable events when
 $\pi(B) < \infty$ and $\kappa$ is Markov. -/
 theorem localPriorPredictive_real_apply (π : Measure Θ) (κ : Kernel Θ 𝒳) [IsMarkovKernel κ]
@@ -170,6 +187,7 @@ theorem localPriorPredictive_real_apply (π : Measure Θ) (κ : Kernel Θ 𝒳) 
   rw [Measure.real, localPriorPredictive_apply π κ B hA, ENNReal.toReal_mul, ENNReal.toReal_inv,
     Measure.real, ← integral_toReal (κ.measurable_coe hA).aemeasurable
       (Eventually.of_forall fun θ ↦ measure_lt_top (κ θ) A)]; rfl
+
 /-- Whenever $0 < \pi(B) < \infty$ and $\kappa$ is a Markov kernel,
 `localPriorPredictive π κ B` is a probability measure. -/
 theorem isProbabilityMeasure_localPriorPredictive {π : Measure Θ} (κ : Kernel Θ 𝒳)
@@ -177,6 +195,7 @@ theorem isProbabilityMeasure_localPriorPredictive {π : Measure Θ} (κ : Kernel
     IsProbabilityMeasure (localPriorPredictive π κ B) := by
   have _ : IsProbabilityMeasure (π[|B]) := cond_isProbabilityMeasure_of_finite hB₀ hB_top
   rw [localPriorPredictive_eq_priorPredictive_cond]; infer_instance
+
 /-- Conditioning a prior on a singleton $\{\theta_0\}$ of positive finite prior mass recovers the
 pointwise sampling law $\kappa(\theta_0)$. -/
 theorem localPriorPredictive_singleton [MeasurableSingletonClass Θ] {π : Measure Θ}
@@ -190,6 +209,7 @@ theorem localPriorPredictive_singleton [MeasurableSingletonClass Θ] {π : Measu
     · rw [Set.singleton_inter_of_notMem hmem, measure_empty, mul_zero,
         Set.indicator_of_notMem hmem]
   rw [localPriorPredictive_def, hcond, Measure.dirac_bind κ.measurable]
+
 /-- At any parameter $\theta_0$ of nonzero singleton prior mass $\pi(\{\theta_0\}) \ne 0$, the
 sampling law $\kappa(\theta_0)$ is absolutely continuous with respect to `priorPredictive π κ`. -/
 theorem ac_priorPredictive_of_singleton_ne_zero [MeasurableSingletonClass Θ] {π : Measure Θ}
@@ -208,17 +228,20 @@ measurable $A \subseteq \mathcal{X}$ and $V \subseteq \Theta$. -/
 def IsBayesPosterior (π : Measure Θ) (κ : Kernel Θ 𝒳) (η : Kernel 𝒳 Θ) : Prop :=
   ∀ ⦃A : Set 𝒳⦄, MeasurableSet A → ∀ ⦃V : Set Θ⦄, MeasurableSet V →
     ∫⁻ x in A, η x V ∂(priorPredictive π κ) = ∫⁻ θ in V, κ θ A ∂π
+
 /-- Unfolding equation for `ProbabilityTheory.IsBayesPosterior`. -/
 theorem isBayesPosterior_def (π : Measure Θ) (κ : Kernel Θ 𝒳) (η : Kernel 𝒳 Θ) :
     IsBayesPosterior π κ η =
       (∀ ⦃A : Set 𝒳⦄, MeasurableSet A → ∀ ⦃V : Set Θ⦄, MeasurableSet V →
         ∫⁻ x in A, η x V ∂(priorPredictive π κ) = ∫⁻ θ in V, κ θ A ∂π) := rfl
+
 /-- Characterization of `ProbabilityTheory.IsBayesPosterior`. -/
 @[simp, grind =]
 theorem isBayesPosterior_iff {π : Measure Θ} {κ : Kernel Θ 𝒳} {η : Kernel 𝒳 Θ} :
     IsBayesPosterior π κ η ↔
       ∀ ⦃A : Set 𝒳⦄, MeasurableSet A → ∀ ⦃V : Set Θ⦄, MeasurableSet V →
         ∫⁻ x in A, η x V ∂(priorPredictive π κ) = ∫⁻ θ in V, κ θ A ∂π := Iff.rfl
+
 /-- Real-valued rectangle disintegration identity for Markov kernels. -/
 theorem IsBayesPosterior.setIntegral_real {π : Measure Θ}
     {κ : Kernel Θ 𝒳} [IsMarkovKernel κ] {η : Kernel 𝒳 Θ} [IsMarkovKernel η]
@@ -227,6 +250,7 @@ theorem IsBayesPosterior.setIntegral_real {π : Measure Θ}
     ∫ x in A, (η x).real V ∂(priorPredictive π κ) = ∫ θ in V, (κ θ).real A ∂π := by
   rw [setIntegral_kernel_measureReal_eq_toReal η A hV,
     setIntegral_kernel_measureReal_eq_toReal κ V hA, hη hA hV]
+
 /-- Joint composition-product reversal for a Bayes posterior under finite $\pi$ and $\kappa$. -/
 theorem IsBayesPosterior.compProd_eq {π : Measure Θ} [IsFiniteMeasure π]
     {κ : Kernel Θ 𝒳} [IsFiniteKernel κ] {η : Kernel 𝒳 Θ} [IsSFiniteKernel η]
@@ -234,6 +258,7 @@ theorem IsBayesPosterior.compProd_eq {π : Measure Θ} [IsFiniteMeasure π]
   symm; refine Measure.ext_prod fun {A} {V} hA hV ↦ ?_
   rw [Measure.map_apply measurable_swap (hA.prod hV), Set.preimage_swap_prod,
     Measure.compProd_apply_prod hV hA, Measure.compProd_apply_prod hA hV, hη hA hV]
+
 /-- Any s-finite kernel $\eta$ satisfying joint composition-product reversal is a Bayes
 posterior. -/
 theorem isBayesPosterior_of_compProd_eq {π : Measure Θ} [SFinite π]
@@ -244,12 +269,14 @@ theorem isBayesPosterior_of_compProd_eq {π : Measure Θ} [SFinite π]
   rwa [Measure.compProd_apply_prod hA hV,
     Measure.map_apply measurable_swap (hA.prod hV), Set.preimage_swap_prod,
     Measure.compProd_apply_prod hV hA] at hrect
+
 /-- Equivalence between `IsBayesPosterior` and joint composition-product reversal for finite $\pi$
 and $\kappa$. -/
 theorem isBayesPosterior_iff_compProd_eq {π : Measure Θ} [IsFiniteMeasure π]
     {κ : Kernel Θ 𝒳} [IsFiniteKernel κ] {η : Kernel 𝒳 Θ} [IsSFiniteKernel η] :
     IsBayesPosterior π κ η ↔ priorPredictive π κ ⊗ₘ η = (π ⊗ₘ κ).map Prod.swap :=
   ⟨IsBayesPosterior.compProd_eq, isBayesPosterior_of_compProd_eq⟩
+
 /-- Joint-event Fubini identity in $\mathbb{R}_{\ge 0}^\infty$ for a measurable subset
 $E \subseteq \mathcal{X} \times \Theta$ under `IsBayesPosterior`. -/
 theorem IsBayesPosterior.lintegral_joint {π : Measure Θ} [IsFiniteMeasure π]
@@ -259,6 +286,7 @@ theorem IsBayesPosterior.lintegral_joint {π : Measure Θ} [IsFiniteMeasure π]
   have hEq := congrArg (fun M : Measure (𝒳 × Θ) ↦ M E) hη.compProd_eq
   rwa [Measure.compProd_apply hE, Measure.map_apply measurable_swap hE,
     Measure.compProd_apply (measurable_swap hE)] at hEq
+
 /-- Real-valued joint-event Fubini identity for a measurable subset
 $E \subseteq \mathcal{X} \times \Theta$ under a finite prior and Markov kernels. -/
 theorem IsBayesPosterior.integral_real_joint {π : Measure Θ} [IsFiniteMeasure π]
@@ -277,12 +305,14 @@ theorem IsBayesPosterior.integral_real_joint {π : Measure Θ} [IsFiniteMeasure 
     rw [← integral_toReal hmeas_r.aemeasurable
       (Eventually.of_forall fun θ ↦ measure_lt_top (κ θ) _)]; rfl
   rw [hL, hR, hη.lintegral_joint hE]
+
 /-- On a nonempty standard Borel parameter space $\Theta$, Mathlib's regular posterior kernel
 $\kappa^\dagger \pi$ satisfies `IsBayesPosterior π κ (κ†π)`. -/
 theorem isBayesPosterior_posterior [StandardBorelSpace Θ] [Nonempty Θ]
     (π : Measure Θ) [IsFiniteMeasure π] (κ : Kernel Θ 𝒳) [IsFiniteKernel κ] :
     IsBayesPosterior π κ (κ†π) :=
   isBayesPosterior_of_compProd_eq compProd_posterior_eq_map_swap
+
 /-- On a countable sample space $\mathcal{X}$ with measurable singletons,
 `countableBayesPosteriorKernel π κ π₀` satisfies `IsBayesPosterior` for every finite prior $\pi$,
 Markov kernel $\kappa$, and fallback probability measure $\pi_0$. -/
@@ -457,47 +487,59 @@ variable {Θ : Type*}
 assignment $B \colon \Theta \to \mathcal{P}(\Theta)$ if $B(\theta)$ is disjoint from $D$ for every
 $\theta \notin C$. -/
 def IsAssociatedUnder (B : Θ → Set Θ) (D C : Set Θ) : Prop := ∀ θ ∉ C, Disjoint (B θ) D
+
 /-- Unfolding equation for `ProbabilityTheory.IsAssociatedUnder`. -/
 theorem isAssociatedUnder_def (B : Θ → Set Θ) (D C : Set Θ) :
     IsAssociatedUnder B D C = (∀ θ ∉ C, Disjoint (B θ) D) := rfl
+
 /-- Characterization of `ProbabilityTheory.IsAssociatedUnder`. -/
 @[simp, grind =]
 theorem isAssociatedUnder_iff {B : Θ → Set Θ} {D C : Set Θ} :
     IsAssociatedUnder B D C ↔ ∀ θ ∉ C, Disjoint (B θ) D := Iff.rfl
+
 /-- Minimal $B$-enlargement $\{\theta \in \Theta \mid B(\theta) \cap D \ne \emptyset\}$ of a subset
 $D \subseteq \Theta$ under $B \colon \Theta \to \mathcal{P}(\Theta)$. -/
 def enlargeUnder (B : Θ → Set Θ) (D : Set Θ) : Set Θ := {θ | ¬ Disjoint (B θ) D}
+
 /-- Unfolding equation for `ProbabilityTheory.enlargeUnder`. -/
 theorem enlargeUnder_def (B : Θ → Set Θ) (D : Set Θ) :
     enlargeUnder B D = {θ | ¬ Disjoint (B θ) D} := rfl
+
 /-- Membership characterization for `ProbabilityTheory.enlargeUnder`. -/
 @[simp, grind =]
 theorem mem_enlargeUnder_iff {B : Θ → Set Θ} {D : Set Θ} {θ : Θ} :
     θ ∈ enlargeUnder B D ↔ ¬ Disjoint (B θ) D := Iff.rfl
+
 /-- Explicit intersection witness characterization for `ProbabilityTheory.enlargeUnder`. -/
 theorem mem_enlargeUnder_iff_exists {B : Θ → Set Θ} {D : Set Θ} {θ : Θ} :
     θ ∈ enlargeUnder B D ↔ ∃ η ∈ B θ, η ∈ D := Set.not_disjoint_iff
+
 /-- `enlargeUnder B D` is associated with $D$ under $B$. -/
 theorem isAssociatedUnder_enlargeUnder (B : Θ → Set Θ) (D : Set Θ) :
     IsAssociatedUnder B D (enlargeUnder B D) := by
   intro θ hθ; simpa [mem_enlargeUnder_iff] using hθ
+
 /-- Minimality of `enlargeUnder B D`: every subset $C$ associated with $D$ under $B$ contains
 `enlargeUnder B D`. -/
 theorem enlargeUnder_subset_of_isAssociatedUnder {B : Θ → Set Θ} {D C : Set Θ}
     (h : IsAssociatedUnder B D C) : enlargeUnder B D ⊆ C := by
   intro θ hθ; by_contra hnot; exact hθ (h θ hnot)
+
 /-- Equivalence between `IsAssociatedUnder B D C` and containment `enlargeUnder B D ⊆ C`. -/
 theorem isAssociatedUnder_iff_enlargeUnder_subset {B : Θ → Set Θ} {D C : Set Θ} :
     IsAssociatedUnder B D C ↔ enlargeUnder B D ⊆ C :=
   ⟨enlargeUnder_subset_of_isAssociatedUnder,
     fun hsub θ hθ ↦ isAssociatedUnder_enlargeUnder B D θ fun hmem ↦ hθ (hsub hmem)⟩
+
 /-- When $\theta \in B(\theta)$ for every $\theta \in \Theta$, `enlargeUnder B D` contains $D$. -/
 theorem subset_enlargeUnder_of_mem_self {B : Θ → Set Θ} (hrefl : ∀ θ, θ ∈ B θ) (D : Set Θ) :
     D ⊆ enlargeUnder B D := fun θ hθ ↦ mem_enlargeUnder_iff_exists.mpr ⟨θ, hrefl θ, hθ⟩
+
 /-- Under singleton neighborhoods $B(\theta) = \{\theta\}$, `enlargeUnder` leaves $D$ unchanged. -/
 @[simp]
 theorem enlargeUnder_singleton (D : Set Θ) : enlargeUnder (fun θ ↦ {θ}) D = D := by
   ext θ; simp [mem_enlargeUnder_iff]
+
 /-- Every set $D \subseteq \Theta$ is associated with itself under singleton neighborhoods
 $B(\theta) = \{\theta\}$. -/
 theorem isAssociatedUnder_singleton_self (D : Set Θ) : IsAssociatedUnder (fun θ ↦ {θ}) D D := by
@@ -516,15 +558,18 @@ each $D(x)$ is measurable and $\eta_{\mathbb{R}}(x, D(x)) \ge \mathrm{level}$ fo
 every $x \in \mathcal{X}$. -/
 def IsCredibleSet (μ : Measure 𝒳) (η : Kernel 𝒳 Θ) (level : ℝ) (D : 𝒳 → Set Θ) : Prop :=
   (∀ x, MeasurableSet (D x)) ∧ ∀ᵐ x ∂μ, level ≤ (η x).real (D x)
+
 /-- Unfolding equation for `ProbabilityTheory.IsCredibleSet`. -/
 theorem isCredibleSet_def (μ : Measure 𝒳) (η : Kernel 𝒳 Θ) (level : ℝ) (D : 𝒳 → Set Θ) :
     IsCredibleSet μ η level D =
       ((∀ x, MeasurableSet (D x)) ∧ ∀ᵐ x ∂μ, level ≤ (η x).real (D x)) := rfl
+
 /-- Characterization of `ProbabilityTheory.IsCredibleSet`. -/
 @[simp, grind =]
 theorem isCredibleSet_iff {μ : Measure 𝒳} {η : Kernel 𝒳 Θ} {level : ℝ} {D : 𝒳 → Set Θ} :
     IsCredibleSet μ η level D ↔
       (∀ x, MeasurableSet (D x)) ∧ ∀ᵐ x ∂μ, level ≤ (η x).real (D x) := Iff.rfl
+
 /-- Under a Markov posterior kernel $\eta$, credibility at level $\mathrm{level}$ is equivalent to
 $\eta_{\mathbb{R}}(x, D(x)^c) \le 1 - \mathrm{level}$ holding $\mu$-almost everywhere. -/
 theorem isCredibleSet_iff_compl_le {μ : Measure 𝒳} {η : Kernel 𝒳 Θ} [IsMarkovKernel η]
@@ -534,6 +579,7 @@ theorem isCredibleSet_iff_compl_le {μ : Measure 𝒳} {η : Kernel 𝒳 Θ} [Is
   refine ⟨fun ⟨hm, hae⟩ ↦ ⟨hm, hae.mono fun x hx ↦ ?_⟩,
     fun ⟨hm, hae⟩ ↦ ⟨hm, hae.mono fun x hx ↦ ?_⟩⟩ <;>
     linarith [probReal_add_probReal_compl (μ := η x) (hm x)]
+
 /-- Under a Markov posterior kernel $\eta$, credibility at level $1 - a$ is equivalent to
 $\eta_{\mathbb{R}}(x, D(x)^c) \le a$ holding $\mu$-almost everywhere. -/
 theorem isCredibleSet_one_sub_iff {μ : Measure 𝒳} {η : Kernel 𝒳 Θ} [IsMarkovKernel η]
@@ -541,10 +587,12 @@ theorem isCredibleSet_one_sub_iff {μ : Measure 𝒳} {η : Kernel 𝒳 Θ} [IsM
     IsCredibleSet μ η (1 - a) D ↔
       (∀ x, MeasurableSet (D x)) ∧ ∀ᵐ x ∂μ, (η x).real (D x)ᶜ ≤ a := by
   rw [isCredibleSet_iff_compl_le, sub_sub_cancel]
+
 /-- Credibility transfers from $\mu$ to any measure $\nu \ll \mu$. -/
 theorem IsCredibleSet.mono_ac {μ ν : Measure 𝒳} {η : Kernel 𝒳 Θ} {level : ℝ} {D : 𝒳 → Set Θ}
     (h : IsCredibleSet μ η level D) (hac : ν ≪ μ) : IsCredibleSet ν η level D :=
   ⟨h.1, hac.ae_le h.2⟩
+
 /-- Monotonicity of `IsCredibleSet` under lowering the credibility level. -/
 theorem IsCredibleSet.mono_level {μ : Measure 𝒳} {η : Kernel 𝒳 Θ} {level level' : ℝ}
     {D : 𝒳 → Set Θ} (h : IsCredibleSet μ η level D) (hle : level' ≤ level) :
@@ -555,13 +603,16 @@ non-coverage level $a$ (confidence level $1 - a$) under sampling kernel $\kappa$
 $\kappa_{\mathbb{R}}(\theta, \{x \mid \theta \notin C(x)\}) \le a$ for every $\theta \in \Theta$. -/
 def IsConfidenceSet (κ : Kernel Θ 𝒳) (a : ℝ) (C : 𝒳 → Set Θ) : Prop :=
   ∀ θ : Θ, (κ θ).real {x | θ ∉ C x} ≤ a
+
 /-- Unfolding equation for `ProbabilityTheory.IsConfidenceSet`. -/
 theorem isConfidenceSet_def (κ : Kernel Θ 𝒳) (a : ℝ) (C : 𝒳 → Set Θ) :
     IsConfidenceSet κ a C = (∀ θ : Θ, (κ θ).real {x | θ ∉ C x} ≤ a) := rfl
+
 /-- Characterization of `ProbabilityTheory.IsConfidenceSet`. -/
 @[simp, grind =]
 theorem isConfidenceSet_iff {κ : Kernel Θ 𝒳} {a : ℝ} {C : 𝒳 → Set Θ} :
     IsConfidenceSet κ a C ↔ ∀ θ : Θ, (κ θ).real {x | θ ∉ C x} ≤ a := Iff.rfl
+
 /-- Under a Markov likelihood kernel $\kappa$, a confidence set $C$ with non-coverage bound $a$ and
 measurable coverage event $\{x \mid \theta \in C(x)\}$ covers $\theta$ with probability at least
 $1 - a$. -/

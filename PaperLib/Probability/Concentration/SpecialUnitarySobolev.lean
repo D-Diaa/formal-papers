@@ -915,11 +915,15 @@ private theorem PolySU.ext {m k : ℕ} {x y : PolySU m k} (h : x.val = y.val) : 
   cases x; cases y; congr
 
 private noncomputable instance instZeroPolySU (m k : ℕ) : Zero (PolySU m k) := ⟨⟨0⟩⟩
+
 private noncomputable instance instAddPolySU (m k : ℕ) : Add (PolySU m k) :=
   ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private noncomputable instance instNegPolySU (m k : ℕ) : Neg (PolySU m k) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private noncomputable instance instSubPolySU (m k : ℕ) : Sub (PolySU m k) :=
   ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private noncomputable instance instSMulPolySU (m k : ℕ) : SMul ℝ (PolySU m k) :=
   ⟨fun c x ↦ ⟨c • x.val⟩⟩
 

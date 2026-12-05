@@ -435,40 +435,58 @@ section ParamsInnerProduct
 namespace Params
 
 instance instZeroParams (d N : ℕ) : Zero (Params d N) := ⟨Params.zero d N⟩
+
 instance instAddParams (d N : ℕ) : Add (Params d N) :=
   ⟨fun P Q ↦ ⟨P.weights + Q.weights, P.dirs + Q.dirs, P.biases + Q.biases⟩⟩
+
 instance instNegParams (d N : ℕ) : Neg (Params d N) :=
   ⟨fun P ↦ ⟨-P.weights, -P.dirs, -P.biases⟩⟩
+
 instance instSubParams (d N : ℕ) : Sub (Params d N) :=
   ⟨fun P Q ↦ ⟨P.weights - Q.weights, P.dirs - Q.dirs, P.biases - Q.biases⟩⟩
+
 instance instSMulRealParams (d N : ℕ) : SMul ℝ (Params d N) :=
   ⟨fun c P ↦ ⟨c • P.weights, c • P.dirs, c • P.biases⟩⟩
 
 @[simp, grind =] theorem zero_eq_weights (d N : ℕ) : (0 : Params d N).weights = 0 :=
   Params.zero_weights d N
+
 @[simp, grind =] theorem zero_eq_dirs (d N : ℕ) : (0 : Params d N).dirs = 0 :=
   Params.zero_dirs d N
+
 @[simp, grind =] theorem zero_eq_biases (d N : ℕ) : (0 : Params d N).biases = 0 :=
   Params.zero_biases d N
+
 @[simp, grind =] theorem add_weights {d N : ℕ} (P Q : Params d N) :
     (P + Q).weights = P.weights + Q.weights := rfl
+
 @[simp, grind =] theorem add_dirs {d N : ℕ} (P Q : Params d N) :
     (P + Q).dirs = P.dirs + Q.dirs := rfl
+
 @[simp, grind =] theorem add_biases {d N : ℕ} (P Q : Params d N) :
     (P + Q).biases = P.biases + Q.biases := rfl
+
 @[simp, grind =] theorem neg_weights {d N : ℕ} (P : Params d N) : (-P).weights = -P.weights := rfl
+
 @[simp, grind =] theorem neg_dirs {d N : ℕ} (P : Params d N) : (-P).dirs = -P.dirs := rfl
+
 @[simp, grind =] theorem neg_biases {d N : ℕ} (P : Params d N) : (-P).biases = -P.biases := rfl
+
 @[simp, grind =] theorem sub_weights {d N : ℕ} (P Q : Params d N) :
     (P - Q).weights = P.weights - Q.weights := rfl
+
 @[simp, grind =] theorem sub_dirs {d N : ℕ} (P Q : Params d N) :
     (P - Q).dirs = P.dirs - Q.dirs := rfl
+
 @[simp, grind =] theorem sub_biases {d N : ℕ} (P Q : Params d N) :
     (P - Q).biases = P.biases - Q.biases := rfl
+
 @[simp, grind =] theorem smul_weights {d N : ℕ} (c : ℝ) (P : Params d N) :
     (c • P).weights = c • P.weights := rfl
+
 @[simp, grind =] theorem smul_dirs {d N : ℕ} (c : ℝ) (P : Params d N) :
     (c • P).dirs = c • P.dirs := rfl
+
 @[simp, grind =] theorem smul_biases {d N : ℕ} (c : ℝ) (P : Params d N) :
     (c • P).biases = c • P.biases := rfl
 
@@ -641,20 +659,28 @@ def basisBias (d N : ℕ) (s : Fin N) : Params d N where
 
 @[simp, grind =] theorem basisWeight_weights (d N : ℕ) (s : Fin N) :
     (basisWeight d N s).weights = Pi.single s 1 := rfl
+
 @[simp, grind =] theorem basisWeight_dirs (d N : ℕ) (s : Fin N) :
     (basisWeight d N s).dirs = 0 := rfl
+
 @[simp, grind =] theorem basisWeight_biases (d N : ℕ) (s : Fin N) :
     (basisWeight d N s).biases = 0 := rfl
+
 @[simp, grind =] theorem basisDir_weights (d N : ℕ) (s : Fin N) (t : Fin d) :
     (basisDir d N s t).weights = 0 := rfl
+
 @[simp, grind =] theorem basisDir_dirs (d N : ℕ) (s : Fin N) (t : Fin d) :
     (basisDir d N s t).dirs = Pi.single s (EuclideanSpace.single t 1) := rfl
+
 @[simp, grind =] theorem basisDir_biases (d N : ℕ) (s : Fin N) (t : Fin d) :
     (basisDir d N s t).biases = 0 := rfl
+
 @[simp, grind =] theorem basisBias_weights (d N : ℕ) (s : Fin N) :
     (basisBias d N s).weights = 0 := rfl
+
 @[simp, grind =] theorem basisBias_dirs (d N : ℕ) (s : Fin N) :
     (basisBias d N s).dirs = 0 := rfl
+
 @[simp, grind =] theorem basisBias_biases (d N : ℕ) (s : Fin N) :
     (basisBias d N s).biases = Pi.single s 1 := rfl
 

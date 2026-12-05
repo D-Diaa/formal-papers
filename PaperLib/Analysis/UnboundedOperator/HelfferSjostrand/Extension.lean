@@ -77,13 +77,18 @@ lemma isHelfferSjostrandCutoff_def (χ : ℝ → ℝ) :
 namespace IsHelfferSjostrandCutoff
 
 lemma contDiff {χ : ℝ → ℝ} (hχ : IsHelfferSjostrandCutoff χ) : ContDiff ℝ 1 χ := hχ.1
+
 lemma continuous {χ : ℝ → ℝ} (hχ : IsHelfferSjostrandCutoff χ) : Continuous χ := hχ.1.continuous
+
 lemma continuous_deriv {χ : ℝ → ℝ} (hχ : IsHelfferSjostrandCutoff χ) : Continuous (deriv χ) :=
   hχ.1.continuous_deriv le_rfl
+
 lemma differentiable {χ : ℝ → ℝ} (hχ : IsHelfferSjostrandCutoff χ) : Differentiable ℝ χ :=
   hχ.1.differentiable one_ne_zero
+
 lemma hasCompactSupport {χ : ℝ → ℝ} (hχ : IsHelfferSjostrandCutoff χ) : HasCompactSupport χ :=
   hχ.2.1
+
 lemma eventuallyEq_one_zero {χ : ℝ → ℝ} (hχ : IsHelfferSjostrandCutoff χ) : χ =ᶠ[𝓝 0] 1 := hχ.2.2
 
 /-- Extract inner plateau radius `δ > 0`, outer support radius `R ≥ 1`, and uniform bound `M ≥ 0`

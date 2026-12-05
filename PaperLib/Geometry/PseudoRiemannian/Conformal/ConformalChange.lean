@@ -77,6 +77,7 @@ def conformalTransitionTensor (η : (x : M) → TangentSpace I x →L[ℝ] ℝ) 
       (fun _ _ _ ↦ by simp only [map_smul, _root_.smul_apply, smul_eq_mul]; module)
       (fun _ _ _ ↦ by simp only [map_add]; module)
       (fun _ _ _ ↦ by simp only [map_smul, smul_eq_mul]; module)))
+
 theorem conformalTransitionTensor_def (η : (x : M) → TangentSpace I x →L[ℝ] ℝ) (x : M) :
     g.conformalTransitionTensor η x =
       let _ := VectorBundle.finiteDimensional ℝ E (TangentSpace I) x
@@ -86,16 +87,19 @@ theorem conformalTransitionTensor_def (η : (x : M) → TangentSpace I x →L[�
           (fun _ _ _ ↦ by simp only [map_smul, _root_.smul_apply, smul_eq_mul]; module)
           (fun _ _ _ ↦ by simp only [map_add]; module)
           (fun _ _ _ ↦ by simp only [map_smul, smul_eq_mul]; module))) := by rfl
+
 @[simp, grind =] theorem conformalTransitionTensor_apply (η : (x : M) → TangentSpace I x →L[ℝ] ℝ)
     (x : M) (y v : TangentSpace I x) :
     g.conformalTransitionTensor η x y v = η x v • y + η x y • v - g x y v • g.sharp x (η x) := by
   rfl
+
 /-- Symmetry of `g.conformalTransitionTensor η x` in its two tangent arguments. -/
 theorem conformalTransitionTensor_comm (η : (x : M) → TangentSpace I x →L[ℝ] ℝ) (x : M)
     (y v : TangentSpace I x) :
     g.conformalTransitionTensor η x y v = g.conformalTransitionTensor η x v y := by
   rw [conformalTransitionTensor_apply, conformalTransitionTensor_apply, g.apply_comm x y v,
     add_comm (η x v • y)]
+
 /-- Metric pairing of `g.conformalTransitionTensor η x y v` against a third tangent vector `z`. -/
 theorem apply_conformalTransitionTensor (η : (x : M) → TangentSpace I x →L[ℝ] ℝ) (x : M)
     (y v z : TangentSpace I x) :
@@ -104,12 +108,14 @@ theorem apply_conformalTransitionTensor (η : (x : M) → TangentSpace I x →L[
   simp only [conformalTransitionTensor_apply, map_sub, map_add, map_smul, _root_.sub_apply,
     _root_.add_apply, _root_.smul_apply, smul_eq_mul, g.apply_sharp_apply,
     ContinuousLinearMap.coe_coe]
+
 /-- Right-slot metric pairing of `g.conformalTransitionTensor η x y v`. -/
 theorem apply_conformalTransitionTensor_right (η : (x : M) → TangentSpace I x →L[ℝ] ℝ) (x : M)
     (z y v : TangentSpace I x) :
     g x z (g.conformalTransitionTensor η x y v) =
       η x v * g x y z + η x y * g x v z - g x y v * η x z := by
   rw [g.apply_comm x z, g.apply_conformalTransitionTensor]
+
 /-- Evaluating `g.conformalTransitionTensor η` on smooth vector fields produces a smooth vector
 field whenever `η` is smooth. -/
 theorem contMDiff_conformalTransitionTensor_apply {η : (x : M) → TangentSpace I x →L[ℝ] ℝ}
@@ -129,14 +135,17 @@ and a 1-form field `η`. -/
 def weylConnection (η : (x : M) → TangentSpace I x →L[ℝ] ℝ) :
     CovariantDerivative I E (fun x : M ↦ TangentSpace I x) :=
   g.leviCivitaConnection.addOneForm (fun x ↦ -g.conformalTransitionTensor η x)
+
 theorem weylConnection_def (η : (x : M) → TangentSpace I x →L[ℝ] ℝ) :
     g.weylConnection η =
       g.leviCivitaConnection.addOneForm (fun x ↦ -g.conformalTransitionTensor η x) := by rfl
+
 @[simp, grind =] theorem weylConnection_apply (η : (x : M) → TangentSpace I x →L[ℝ] ℝ)
     (Y : Π x : M, TangentSpace I x) (x : M) (v : TangentSpace I x) :
     g.weylConnection η Y x v =
       g.leviCivitaConnection Y x v - g.conformalTransitionTensor η x (Y x) v :=
   (sub_eq_add_neg _ _).symm
+
 /-- Every Weyl connection `g.weylConnection η` is torsion-free (`torsion = 0`). -/
 theorem torsion_weylConnection_eq_zero (η : (x : M) → TangentSpace I x →L[ℝ] ℝ) :
     (g.weylConnection η).torsion = 0 := by
@@ -637,8 +646,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The **logarithmic derivative 1-form** `Υ_x = Θ(x)⁻¹ dΘ_x` of a real-valued function `Θ` on `M`.
 -/
 def logDerivForm (Θ : M → ℝ) (x : M) : TangentSpace I x →L[ℝ] ℝ := (Θ x)⁻¹ • mvfderiv I Θ x
+
 theorem logDerivForm_def (Θ : M → ℝ) (x : M) :
     logDerivForm (I := I) Θ x = (Θ x)⁻¹ • mvfderiv I Θ x := by rfl
+
 @[simp, grind =] theorem logDerivForm_apply (Θ : M → ℝ) (x : M) (v : TangentSpace I x) :
     logDerivForm (I := I) Θ x v = (Θ x)⁻¹ * mvfderiv I Θ x v := by rfl
 
@@ -720,14 +731,17 @@ def conformalScale (g₀ : ContMDiffNondegenerateMetric (I := I) (M := M))
       (mul_eq_zero.mp (hu v)).resolve_left (pow_ne_zero 2 (hΘ_pos x).ne'),
      fun v hv ↦ (g₀.nondegenerate x).2 v fun u ↦
       (mul_eq_zero.mp (hv u)).resolve_left (pow_ne_zero 2 (hΘ_pos x).ne')⟩
+
 theorem conformalScale_def (g₀ : ContMDiffNondegenerateMetric (I := I) (M := M))
     (Θ : M → ℝ) (hΘ : ContMDiff I 𝓘(ℝ) ∞ Θ) (hΘ_pos : ∀ x, 0 < Θ x)
     (x : M) (u v : TangentSpace I x) :
     g₀.conformalScale Θ hΘ hΘ_pos x u v = Θ x ^ 2 * g₀ x u v := by rfl
+
 @[simp, grind =] theorem conformalScale_apply (g₀ : ContMDiffNondegenerateMetric (I := I) (M := M))
     (Θ : M → ℝ) (hΘ : ContMDiff I 𝓘(ℝ) ∞ Θ) (hΘ_pos : ∀ x, 0 < Θ x)
     (x : M) (u v : TangentSpace I x) :
     g₀.conformalScale Θ hΘ hΘ_pos x u v = Θ x ^ 2 * g₀ x u v := by rfl
+
 /-- Rescaling by `1` acts as the identity. -/
 @[simp] theorem conformalScale_one (g₀ : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     g₀.conformalScale (fun _ ↦ 1) contMDiff_const (fun _ ↦ one_pos) = g₀ := by ext x u v; simp
@@ -754,25 +768,30 @@ for some smooth positive function `Θ : M → (0, ∞)`. -/
 def AreConformallyRelated (g g₀ : ContMDiffNondegenerateMetric (I := I) (M := M)) : Prop :=
   ∃ (Θ : M → ℝ) (hΘ : ContMDiff I 𝓘(ℝ) ∞ Θ) (hΘ_pos : ∀ x, 0 < Θ x),
     g = g₀.conformalScale Θ hΘ hΘ_pos
+
 theorem areConformallyRelated_def (g g₀ : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     AreConformallyRelated g g₀ ↔
       ∃ (Θ : M → ℝ) (hΘ : ContMDiff I 𝓘(ℝ) ∞ Θ) (hΘ_pos : ∀ x, 0 < Θ x),
         g = g₀.conformalScale Θ hΘ hΘ_pos := Iff.rfl
+
 @[simp, grind =] theorem areConformallyRelated_iff
     (g g₀ : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     AreConformallyRelated g g₀ ↔
       ∃ (Θ : M → ℝ) (hΘ : ContMDiff I 𝓘(ℝ) ∞ Θ) (hΘ_pos : ∀ x, 0 < Θ x),
         g = g₀.conformalScale Θ hΘ hΘ_pos := Iff.rfl
+
 /-- Reflexivity of `AreConformallyRelated`. -/
 theorem areConformallyRelated_refl (g : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     AreConformallyRelated g g :=
   ⟨fun _ ↦ 1, contMDiff_const, fun _ ↦ one_pos, g.conformalScale_one.symm⟩
+
 /-- Symmetry of `AreConformallyRelated`. -/
 theorem AreConformallyRelated.symm {g g₀ : ContMDiffNondegenerateMetric (I := I) (M := M)}
     (h : AreConformallyRelated g g₀) : AreConformallyRelated g₀ g := by
   rcases h with ⟨Θ, hΘ, hΘ_pos, rfl⟩
   exact ⟨fun x ↦ (Θ x)⁻¹, hΘ.inv₀ fun x ↦ (hΘ_pos x).ne', fun x ↦ inv_pos.mpr (hΘ_pos x),
     (g₀.conformalScale_inv Θ hΘ hΘ_pos).symm⟩
+
 /-- Transitivity of `AreConformallyRelated`. -/
 theorem AreConformallyRelated.trans {g₁ g₂ g₃ : ContMDiffNondegenerateMetric (I := I) (M := M)}
     (h₁₂ : AreConformallyRelated g₁ g₂) (h₂₃ : AreConformallyRelated g₂ g₃) :
@@ -780,20 +799,25 @@ theorem AreConformallyRelated.trans {g₁ g₂ g₃ : ContMDiffNondegenerateMetr
   rcases h₁₂ with ⟨Θ₁, hΘ₁, hΘ₁_pos, rfl⟩; rcases h₂₃ with ⟨Θ₂, hΘ₂, hΘ₂_pos, rfl⟩
   exact ⟨fun x ↦ Θ₁ x * Θ₂ x, hΘ₁.mul hΘ₂, fun x ↦ mul_pos (hΘ₁_pos x) (hΘ₂_pos x),
     g₃.conformalScale_conformalScale Θ₂ hΘ₂ hΘ₂_pos Θ₁ hΘ₁ hΘ₁_pos⟩
+
 /-- `AreConformallyRelated` is reflexive (`Std.Refl`). -/
 instance instReflAreConformallyRelated :
     Std.Refl (AreConformallyRelated (I := I) (M := M)) := ⟨areConformallyRelated_refl⟩
+
 /-- `AreConformallyRelated` is symmetric (`Std.Symm`). -/
 instance instSymmAreConformallyRelated :
     Std.Symm (AreConformallyRelated (I := I) (M := M)) := ⟨fun _ _ h ↦ h.symm⟩
+
 /-- `AreConformallyRelated` is transitive (`IsTrans`). -/
 instance instIsTransAreConformallyRelated :
     IsTrans (ContMDiffNondegenerateMetric (I := I) (M := M))
       (AreConformallyRelated (I := I) (M := M)) := ⟨fun _ _ _ h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- `AreConformallyRelated` is an equivalence relation on smooth nondegenerate metrics on `M`. -/
 theorem equivalence_areConformallyRelated :
     Equivalence (AreConformallyRelated (I := I) (M := M)) :=
   ⟨areConformallyRelated_refl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- The **conformal equivalence setoid** on `ContMDiffNondegenerateMetric`. -/
 def conformalSetoid : Setoid (ContMDiffNondegenerateMetric (I := I) (M := M)) :=
   ⟨AreConformallyRelated, equivalence_areConformallyRelated⟩

@@ -79,15 +79,19 @@ theorem noncrossingPartitionLattice_catalanCard_eq (n : ℕ) :
 /-- Cardinality of `NC(0)` is `1`. -/
 theorem ncp_card_zero : Fintype.card (TauCeti.NoncrossingPartition (univ : Finset (Fin 0))) = 1 :=
   by rw [noncrossingPartitionLattice_catalanCard_eq, catalan_zero]
+
 /-- Cardinality of `NC(1)` is `1`. -/
 theorem ncp_card_one : Fintype.card (TauCeti.NoncrossingPartition (univ : Finset (Fin 1))) = 1 := by
   rw [noncrossingPartitionLattice_catalanCard_eq, catalan_one]
+
 /-- Cardinality of `NC(2)` is `2`. -/
 theorem ncp_card_two : Fintype.card (TauCeti.NoncrossingPartition (univ : Finset (Fin 2))) = 2 := by
   rw [noncrossingPartitionLattice_catalanCard_eq, catalan_two]
+
 /-- Cardinality of `NC(3)` is `5`. -/
 theorem ncp_card_three : Fintype.card (TauCeti.NoncrossingPartition (univ : Finset (Fin 3))) = 5 :=
   by rw [noncrossingPartitionLattice_catalanCard_eq, catalan_three]
+
 /-- Cardinality of `NC(4)` is `14`. -/
 theorem ncp_card_four : Fintype.card (TauCeti.NoncrossingPartition (univ : Finset (Fin 4))) = 14 :=
   by rw [noncrossingPartitionLattice_catalanCard_eq, catalan_eq_centralBinom_div]; decide
@@ -103,37 +107,45 @@ private theorem ncp_catalan_small_witnesses :
 /-- Every `π : NC(n)` satisfies `⊥ ≤ π ∧ π ≤ ⊤`. -/
 theorem ncp_bounded_order (n : ℕ) (π : TauCeti.NoncrossingPartition (univ : Finset (Fin n))) :
     ⊥ ≤ π ∧ π ≤ ⊤ := ⟨bot_le, le_top⟩
+
 /-- For `n ≥ 2`, `⊥ ≠ ⊤` in `NC(n)`. -/
 theorem ncp_bot_ne_top_of_two_le {n : ℕ} (hn : 2 ≤ n) :
     (⊥ : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) ≠ ⊤ :=
   bot_ne_top_of_one_lt_card (by simpa [Fintype.card_fin] using Nat.lt_of_lt_of_le Nat.one_lt_two hn)
+
 /-- `⊥ = ⊤` in `NC(n)` iff `n ≤ 1`. -/
 theorem ncp_bot_eq_top_iff_le_one {n : ℕ} :
     (⊥ : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) = ⊤ ↔ n ≤ 1 := by
   simpa [Fintype.card_fin] using (bot_eq_top_iff_card_le_one (s := (Finset.univ : Finset (Fin n))))
+
 /-- The discrete partition `⊥ : NC(n)` has `n` parts. -/
 theorem ncp_card_parts_bot (n : ℕ) :
     #(⊥ : TauCeti.NoncrossingPartition (univ : Finset (Fin n))).1.parts = n := by simp [coe_bot]
+
 /-- For `0 < n`, the indiscrete partition `⊤ : NC(n)` has `1` part. -/
 theorem ncp_card_parts_top {n : ℕ} (hn : 0 < n) :
     #(⊤ : TauCeti.NoncrossingPartition (univ : Finset (Fin n))).1.parts = 1 := by
   classical
   have hne : (univ : Finset (Fin n)) ≠ ⊥ := (univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).ne_empty
   rw [coe_top]; convert (congrArg card (Finpartition.parts_top hne)).trans (card_singleton _)
+
 /-- For every `π : NC(n)`, `(n - #π.1.parts) + #π.1.parts = n`. -/
 theorem ncp_rank_add_card_parts {n : ℕ} (π : TauCeti.NoncrossingPartition (univ : Finset (Fin n))) :
     (n - #π.1.parts) + #π.1.parts = n := by
   simpa [rank_def, Fintype.card_fin] using rank_add_card_parts π
+
 /-- For `0 < n`, the ranks of `π` and `kreweras π` sum to `n - 1`. -/
 theorem ncp_rank_add_kreweras {n : ℕ} (hn : 0 < n)
     (π : TauCeti.NoncrossingPartition (univ : Finset (Fin n))) :
     (n - #π.1.parts) + (n - #(kreweras π).1.parts) = n - 1 := by
   simpa [rank_def, Fintype.card_fin] using rank_add_rank_kreweras π (univ_nonempty_iff.mpr ⟨⟨0,
     hn⟩⟩)
+
 /-- Strict coarsening in `NC(n)` strictly increases lattice rank `n - #π.1.parts`. -/
 theorem ncp_rank_strictMono {n : ℕ} {σ π : TauCeti.NoncrossingPartition (univ : Finset (Fin n))}
     (h : σ < π) : n - #σ.1.parts < n - #π.1.parts := by
   simpa [rank_def, Fintype.card_fin] using rank_strictMono h
+
 /-- Covering in `NC(n)`: `σ ⋖ π` iff `σ ≤ π` and `#σ.1.parts = #π.1.parts + 1`. -/
 theorem ncp_covBy_iff_card_parts_eq {n : ℕ}
     {σ π : TauCeti.NoncrossingPartition (univ : Finset (Fin n))} :
@@ -149,10 +161,12 @@ section KrewerasDuality
 theorem kreweras_antiAut_iff {n : ℕ}
     (π σ : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
     kreweras π ≤ kreweras σ ↔ σ ≤ π := kreweras_le_kreweras_iff
+
 /-- Applying `kreweras` twice equals inverse cyclic rotation `(rotate n).symm`. -/
 theorem kreweras_sq_eq_rotate_symm {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
     kreweras^[2] π = (rotate n).symm π := kreweras_kreweras π
+
 /-- Conjugation by `finRotate n` on parts realizes `kreweras^[2]`. -/
 theorem parts_kreweras_sq_eq_image_finRotate_symm {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
@@ -180,14 +194,17 @@ noncomputable def krewerasEquiv (n : ℕ) :
   invFun π := rotate n (kreweras π)
   left_inv π := by simp
   right_inv π := by simp [kreweras_rotate]
+
 /-- Application rule for `krewerasEquiv n`. -/
 @[simp] theorem krewerasEquiv_apply {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
     krewerasEquiv n π = kreweras π := by rw [krewerasEquiv]; rfl
+
 /-- Inverse application rule for `krewerasEquiv n`. -/
 @[simp] theorem krewerasEquiv_symm_apply {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
     (krewerasEquiv n).symm π = rotate n (kreweras π) := by rw [krewerasEquiv]; rfl
+
 /-- Natural-number powers of `krewerasEquiv n` act as iterates of `kreweras`. -/
 @[simp] theorem krewerasEquiv_pow_apply {n k : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
@@ -200,13 +217,16 @@ noncomputable def ncpPair {n : ℕ} (a b : Fin n) :
     TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n)) :=
   ⟨Finpartition.pairPartition Finset.univ a b (Finset.subset_univ _),
     Finpartition.isNoncrossing_pairPartition (Finset.subset_univ _)⟩
+
 private theorem part_ncpPair_fst {n : ℕ} (a b : Fin n) : (ncpPair a b).1.part a = {a, b} :=
   Finpartition.part_pairPartition (Finset.subset_univ _)
+
 private theorem part_ncpPair_singleton {n : ℕ} {a b x : Fin n} (hxa : x ≠ a) (hxb : x ≠ b) :
     (ncpPair a b).1.part x = {x} :=
   Finpartition.part_eq_of_mem _ (Finpartition.mem_parts_pairPartition.mpr (Or.inr
     ⟨x, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, by simp [hxa, hxb]⟩, rfl⟩))
     (Finset.mem_singleton_self x)
+
 private theorem card_parts_ncpPair {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
     #(ncpPair a b).1.parts = n - 1 := by
   classical
@@ -224,9 +244,11 @@ private theorem card_parts_ncpPair {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
 def ncpCyclePerm {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) : Equiv.Perm (Fin n) :=
   (π.1.formPerm)⁻¹
+
 private theorem ncpCyclePerm_eq_inv {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
     ncpCyclePerm π = (π.1.formPerm)⁻¹ := rfl
+
 /-- Decreasing-cycle characterization of `ncpCyclePerm π x = z`. -/
 theorem ncpCyclePerm_apply_eq_iff {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) {x z : Fin n} :
@@ -234,6 +256,7 @@ theorem ncpCyclePerm_apply_eq_iff {n : ℕ}
       z ∈ π.1.part x ∧ (z < x → ∀ w ∈ π.1.part x, w < x → w ≤ z) ∧
         (x ≤ z → ∀ w ∈ π.1.part x, x ≤ w ∧ w ≤ z) := by
   rw [ncpCyclePerm_eq_inv]; exact π.1.formPerm_symm_apply_eq_iff (Finset.mem_univ x)
+
 /-- Increasing-cycle characterization of `(ncpCyclePerm π)⁻¹ x = z`. -/
 theorem ncpCyclePerm_inv_apply_eq_iff {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) {x z : Fin n} :
@@ -241,47 +264,57 @@ theorem ncpCyclePerm_inv_apply_eq_iff {n : ℕ}
       z ∈ π.1.part x ∧ (x < z → ∀ w ∈ π.1.part x, x < w → z ≤ w) ∧
         (z ≤ x → ∀ w ∈ π.1.part x, z ≤ w ∧ w ≤ x) := by
   rw [ncpCyclePerm_eq_inv, inv_inv]; exact π.1.formPerm_apply_eq_iff (Finset.mem_univ x)
+
 /-- Two indices share a cycle of `ncpCyclePerm π` iff they lie in the same block of `π`. -/
 theorem ncpCyclePerm_sameCycle_iff {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) {x y : Fin n} :
     (ncpCyclePerm π).SameCycle x y ↔ y ∈ π.1.part x := by
   rw [ncpCyclePerm_eq_inv, Equiv.Perm.sameCycle_inv]; exact π.1.sameCycle_formPerm_iff (mem_univ x)
+
 /-- `ncpCyclePerm` is injective on `NC(n)`. -/
 theorem ncpCyclePerm_injective (n : ℕ) : Function.Injective (ncpCyclePerm (n := n)) := by
   intro π σ h; rw [ncpCyclePerm_eq_inv, ncpCyclePerm_eq_inv, inv_inj] at h
   exact Subtype.ext (Finpartition.formPerm_injective h)
+
 /-- Two noncrossing partitions have equal cycle permutations iff they are equal. -/
 @[simp] theorem ncpCyclePerm_inj {n : ℕ}
     {π σ : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))} :
     ncpCyclePerm π = ncpCyclePerm σ ↔ π = σ := (ncpCyclePerm_injective n).eq_iff
+
 /-- `⊥ : NC(n)` maps to `1 : Equiv.Perm (Fin n)`. -/
 @[simp] theorem ncpCyclePerm_bot (n : ℕ) :
     ncpCyclePerm (⊥ : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) = 1 := by
   rw [ncpCyclePerm_eq_inv, coe_bot, Finpartition.formPerm_bot, inv_one]
+
 /-- `⊤ : NC(n)` maps to `(finRotate n)⁻¹`. -/
 @[simp] theorem ncpCyclePerm_top (n : ℕ) :
     ncpCyclePerm (⊤ : TauCeti.NoncrossingPartition (univ : Finset (Fin n))) = (finRotate n)⁻¹ := by
   rw [ncpCyclePerm_eq_inv, coe_top, Finpartition.formPerm_top_eq_finRotate]
+
 /-- Cycle-composition Kreweras identity: `ncpCyclePerm (kreweras π) = c * (ncpCyclePerm π)⁻¹`. -/
 @[simp] theorem ncpCyclePerm_kreweras {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
     ncpCyclePerm (kreweras π) = (finRotate n)⁻¹ * (ncpCyclePerm π)⁻¹ := by
   rw [ncpCyclePerm_eq_inv, ncpCyclePerm_eq_inv, inv_inv, formPerm_kreweras, mul_inv_rev, inv_inv]
+
 /-- Intrinsic `c * π⁻¹` identity with `c = ncpCyclePerm ⊤`. -/
 theorem ncpCyclePerm_kreweras_eq_top_mul_inv {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
     ncpCyclePerm (kreweras π) = ncpCyclePerm ⊤ * (ncpCyclePerm π)⁻¹ := by
   rw [ncpCyclePerm_kreweras, ncpCyclePerm_top]
+
 /-- Increasing-cycle identity: `(ncpCyclePerm (kreweras π))⁻¹ = ncpCyclePerm π * finRotate n`. -/
 theorem ncpCyclePerm_inv_kreweras {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
     (ncpCyclePerm (kreweras π))⁻¹ = ncpCyclePerm π * finRotate n := by
   rw [ncpCyclePerm_kreweras, mul_inv_rev, inv_inv, inv_inv]
+
 /-- Conjugation by `(finRotate n)⁻¹` realizes `(rotate n).symm π`. -/
 theorem ncpCyclePerm_rotate_symm {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
     ncpCyclePerm ((rotate n).symm π) = (finRotate n)⁻¹ * ncpCyclePerm π * finRotate n := by
   rw [← kreweras_kreweras, ncpCyclePerm_kreweras, ncpCyclePerm_inv_kreweras, mul_assoc]
+
 /-- Conjugation by `finRotate n` realizes `rotate n π`. -/
 theorem ncpCyclePerm_rotate {n : ℕ}
     (π : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) :
@@ -454,24 +487,31 @@ instance instFintypeBKLBandIndex (n : ℕ) : Fintype (BKLBandIndex n) :=
 
 /-- Construct a `BKLBandIndex n` from `t`, `s`, and a proof `s < t`. -/
 @[expose] def bklBand {n : ℕ} (t s : Fin n) (hst : s < t) : BKLBandIndex n := ⟨t, s, hst⟩
+
 /-- Upper index of `bklBand t s hst`. -/
 @[simp] theorem bklBand_upper {n : ℕ} (t s : Fin n) (hst : s < t) :
     (bklBand t s hst).upper = t := rfl
+
 /-- Lower index of `bklBand t s hst`. -/
 @[simp] theorem bklBand_lower {n : ℕ} (t s : Fin n) (hst : s < t) :
     (bklBand t s hst).lower = s := rfl
+
 /-- Extensionality for `BKLBandIndex n`. -/
 theorem bklBandIndex_ext {n : ℕ} {p q : BKLBandIndex n}
     (h₁ : p.upper = q.upper) (h₂ : p.lower = q.lower) : p = q := BKLBandIndex.ext h₁ h₂
+
 /-- Adjacent band generator `a_{i + 1, i}` for `i : Fin (n - 1)`. -/
 @[expose] def bklAdjBand {n : ℕ} (i : Fin (n - 1)) : BKLBandIndex n :=
   ⟨⟨i.1 + 1, by have := i.isLt; omega⟩, ⟨i.1, by have := i.isLt; omega⟩, by simp⟩
+
 /-- Upper strand index of `bklAdjBand i`. -/
 @[simp] theorem val_bklAdjBand_upper {n : ℕ} (i : Fin (n - 1)) :
     ((bklAdjBand i).upper : ℕ) = i.1 + 1 := rfl
+
 /-- Lower strand index of `bklAdjBand i`. -/
 @[simp] theorem val_bklAdjBand_lower {n : ℕ} (i : Fin (n - 1)) :
     ((bklAdjBand i).lower : ℕ) = i.1 := rfl
+
 /-- For `n ≤ 1`, there are no band generators. -/
 theorem bklBandIndex_isEmpty_of_le_one {n : ℕ} (hn : n ≤ 1) : IsEmpty (BKLBandIndex n) :=
   ⟨fun p ↦ by have := p.lt; have := p.upper.isLt; omega⟩
@@ -490,6 +530,7 @@ def BKLBandDisjoint {n : ℕ} (p q : BKLBandIndex n) : Prop :=
   (0 : ℤ) <
     (((p.upper : ℕ) : ℤ) - (q.upper : ℕ)) * (((p.upper : ℕ) : ℤ) - (q.lower : ℕ)) *
       (((p.lower : ℕ) : ℤ) - (q.upper : ℕ)) * (((p.lower : ℕ) : ℤ) - (q.lower : ℕ))
+
 /-- Definitional formula for `BKLBandDisjoint`. -/
 theorem bklBandDisjoint_def {n : ℕ} (p q : BKLBandIndex n) :
     BKLBandDisjoint p q =
@@ -536,9 +577,11 @@ theorem bklBandDisjoint_iff {n : ℕ} (p q : BKLBandIndex n) :
 /-- Decidability of `BKLBandDisjoint`. -/
 instance instDecidableRelBKLBandDisjoint {n : ℕ} : DecidableRel (BKLBandDisjoint (n := n)) :=
   fun p q ↦ decidable_of_iff' _ (iff_of_eq (bklBandDisjoint_def p q))
+
 /-- `BKLBandDisjoint` is symmetric. -/
 theorem bklBandDisjoint_symm {n : ℕ} {p q : BKLBandIndex n} (h : BKLBandDisjoint p q) :
     BKLBandDisjoint q p := by rw [bklBandDisjoint_iff] at h ⊢; tauto
+
 /-- No band is disjoint from itself. -/
 theorem not_bklBandDisjoint_self {n : ℕ} (p : BKLBandIndex n) : ¬ BKLBandDisjoint p p := by
   rw [bklBandDisjoint_def]; simp
@@ -549,6 +592,7 @@ def bklRotateBand {n : ℕ} (p : BKLBandIndex n) : BKLBandIndex n :=
     ⟨finRotate n p.upper, finRotate n p.lower, h⟩
   else ⟨finRotate n p.lower, finRotate n p.upper,
     lt_of_le_of_ne (not_lt.mp h) fun heq ↦ p.lt.ne ((finRotate n).injective heq.symm)⟩
+
 /-- Cyclic backward rotation on `BKLBandIndex n`. -/
 def bklRotateSymmBand {n : ℕ} (p : BKLBandIndex n) : BKLBandIndex n :=
   if h : (finRotate n).symm p.lower < (finRotate n).symm p.upper then
@@ -592,6 +636,7 @@ theorem bklRotateSymmBand_of_zero {n : ℕ} (p : BKLBandIndex n) (hp : (p.lower 
   · exact absurd (by simpa only [Equiv.symm_apply_apply] using p.lt) h2
   · exact absurd (by simpa only [Equiv.symm_apply_apply] using h2) (lt_asymm p.lt)
   · exact bklBandIndex_ext (Equiv.symm_apply_apply _ _) (Equiv.symm_apply_apply _ _)
+
 /-- `bklRotateBand (bklRotateSymmBand p) = p`. -/
 @[simp] theorem bklRotateBand_bklRotateSymmBand {n : ℕ} (p : BKLBandIndex n) :
     bklRotateBand (bklRotateSymmBand p) = p := by
@@ -612,6 +657,7 @@ def BKLRelators (n : ℕ) : Set (FreeGroup (BKLBandIndex n)) :=
       let u : BKLBandIndex n := ⟨t, r, hrs.trans hst⟩
       x = FreeGroup.of p * FreeGroup.of q * (FreeGroup.of q * FreeGroup.of u)⁻¹ ∨
       x = FreeGroup.of p * FreeGroup.of q * (FreeGroup.of u * FreeGroup.of p)⁻¹) }
+
 /-- Membership characterization for `BKLRelators n`. -/
 theorem mem_bklRelators {n : ℕ} {x : FreeGroup (BKLBandIndex n)} :
     x ∈ BKLRelators n ↔
@@ -625,34 +671,42 @@ theorem mem_bklRelators {n : ℕ} {x : FreeGroup (BKLBandIndex n)} :
 
 /-- The Birman–Ko–Lee (BKL) dual presented braid group on `n` strands. -/
 def BKLBraidGroup (n : ℕ) : Type := PresentedGroup (BKLRelators n)
+
 /-- Group instance on `BKLBraidGroup n`. -/
 instance instGroupBKLBraidGroup (n : ℕ) : Group (BKLBraidGroup n) :=
   inferInstanceAs (Group (PresentedGroup (BKLRelators n)))
+
 /-- Inhabited instance on `BKLBraidGroup n`. -/
 instance instInhabitedBKLBraidGroup (n : ℕ) : Inhabited (BKLBraidGroup n) :=
   inferInstanceAs (Inhabited (PresentedGroup (BKLRelators n)))
+
 /-- The BKL band generator `a_{t, s}` in `BKLBraidGroup n`. -/
 def bklGen {n : ℕ} (p : BKLBandIndex n) : BKLBraidGroup n := PresentedGroup.of p
+
 /-- Noncrossing disjoint BKL band generators commute in `BKLBraidGroup n`. -/
 theorem bklGen_disjoint_comm {n : ℕ} {p q : BKLBandIndex n} (h : BKLBandDisjoint p q) :
     bklGen p * bklGen q = bklGen q * bklGen p :=
   PresentedGroup.mk_eq_mk_of_mul_inv_mem (rels := BKLRelators n) (Or.inl ⟨p, q, h, rfl⟩)
+
 /-- Left triangle absorption in `BKLBraidGroup n`. -/
 theorem bklGen_triangle_left {n : ℕ} {r s t : Fin n} (hrs : r < s) (hst : s < t) :
     bklGen ⟨t, s, hst⟩ * bklGen ⟨s, r, hrs⟩ =
       bklGen ⟨s, r, hrs⟩ * bklGen ⟨t, r, hrs.trans hst⟩ :=
   PresentedGroup.mk_eq_mk_of_mul_inv_mem (rels := BKLRelators n)
     (Or.inr ⟨r, s, t, hrs, hst, Or.inl rfl⟩)
+
 /-- Right triangle absorption in `BKLBraidGroup n`. -/
 theorem bklGen_triangle_right {n : ℕ} {r s t : Fin n} (hrs : r < s) (hst : s < t) :
     bklGen ⟨t, s, hst⟩ * bklGen ⟨s, r, hrs⟩ =
       bklGen ⟨t, r, hrs.trans hst⟩ * bklGen ⟨t, s, hst⟩ :=
   PresentedGroup.mk_eq_mk_of_mul_inv_mem (rels := BKLRelators n)
     (Or.inr ⟨r, s, t, hrs, hst, Or.inr rfl⟩)
+
 /-- The band generators generate `BKLBraidGroup n`. -/
 @[simp] theorem closure_range_bklGen (n : ℕ) :
     Subgroup.closure (Set.range (bklGen (n := n))) = ⊤ :=
   PresentedGroup.closure_range_of (BKLRelators n)
+
 /-- Induction principle on `BKLBraidGroup n`. -/
 theorem bkl_induction_on {n : ℕ} {p : BKLBraidGroup n → Prop} (b : BKLBraidGroup n)
     (gen : ∀ a : BKLBandIndex n, p (bklGen a)) (one : p 1)
@@ -678,10 +732,12 @@ def bklLift {n : ℕ} {G : Type*} [Group G] (f : BKLBandIndex n → G)
     · exact hdisj hpq
     · exact htri₁ a b c hab hbc
     · exact htri₂ a b c hab hbc
+
 /-- Evaluation of `bklLift` on `bklGen`. -/
 @[simp] theorem bklLift_bklGen {n : ℕ} {G : Type*} [Group G] (f : BKLBandIndex n → G)
     (hdisj) (htri₁) (htri₂) (p : BKLBandIndex n) :
     bklLift f hdisj htri₁ htri₂ (bklGen p) = f p := PresentedGroup.toGroup.of _
+
 /-- Extensionality for homomorphisms out of `BKLBraidGroup n`. -/
 @[ext] theorem bklHom_ext {n : ℕ} {G : Type*} [Group G] {φ ψ : BKLBraidGroup n →* G}
     (h : ∀ p : BKLBandIndex n, φ (bklGen p) = ψ (bklGen p)) : φ = ψ := PresentedGroup.ext h
@@ -689,13 +745,17 @@ def bklLift {n : ℕ} {G : Type*} [Group G] (f : BKLBandIndex n → G)
 /-- The dual Garside element `δ = a_{n-1, n-2} * ⋯ * a_{1, 0}` inside `BKLBraidGroup n`. -/
 def bklDeltaBKL (n : ℕ) : BKLBraidGroup n :=
   (List.ofFn fun i : Fin (n - 1) ↦ bklGen (bklAdjBand i.rev)).prod
+
 /-- `bklDeltaBKL 0 = 1`. -/
 @[simp] theorem bklDeltaBKL_zero : bklDeltaBKL 0 = 1 := by simp [bklDeltaBKL]
+
 /-- `bklDeltaBKL 1 = 1`. -/
 @[simp] theorem bklDeltaBKL_one : bklDeltaBKL 1 = 1 := by simp [bklDeltaBKL]
+
 /-- `bklDeltaBKL 2 = a_{1, 0}`. -/
 @[simp] theorem bklDeltaBKL_two : bklDeltaBKL 2 = bklGen (bklAdjBand (0 : Fin 1)) := by
   simp [bklDeltaBKL, List.ofFn_succ]
+
 /-- `bklDeltaBKL 3 = a_{2, 1} * a_{1, 0}`. -/
 theorem bklDeltaBKL_three :
     bklDeltaBKL 3 = bklGen (bklAdjBand (1 : Fin 2)) * bklGen (bklAdjBand (0 : Fin 2)) := by
@@ -709,51 +769,64 @@ section ArtinRealization
 
 private def sigmaNat (n k : ℕ) : TauCeti.BraidGroup n :=
   if hk : k < n - 1 then TauCeti.BraidGroup.sigma ⟨k, hk⟩ else 1
+
 @[simp] private theorem sigmaNat_eq_sigma {n k : ℕ} (hk : k < n - 1) :
     sigmaNat n k = TauCeti.BraidGroup.sigma ⟨k, hk⟩ := by rw [sigmaNat]; split_ifs; rfl
+
 private theorem sigmaNat_mul_sigmaNat_comm {n i j : ℕ} (h : i + 2 ≤ j ∨ j + 2 ≤ i) :
     sigmaNat n i * sigmaNat n j = sigmaNat n j * sigmaNat n i := by
   by_cases hi : i < n - 1 <;> by_cases hj : j < n - 1
   · simp only [sigmaNat_eq_sigma hi, sigmaNat_eq_sigma hj]
     exact TauCeti.BraidGroup.sigma_mul_sigma_comm h
   all_goals simp [sigmaNat, hi, hj]
+
 private theorem sigmaNat_braid {n k : ℕ} (hk : k + 1 < n - 1) :
     sigmaNat n k * sigmaNat n (k + 1) * sigmaNat n k =
       sigmaNat n (k + 1) * sigmaNat n k * sigmaNat n (k + 1) := by
   rw [sigmaNat_eq_sigma (by omega), sigmaNat_eq_sigma hk]
   exact TauCeti.BraidGroup.sigma_braid (Or.inl rfl)
+
 private def descSweep (n i : ℕ) : ℕ → TauCeti.BraidGroup n
   | 0 => 1
   | len + 1 => sigmaNat n (i + len) * descSweep n i len
+
 @[simp] private theorem descSweep_zero (n i : ℕ) : descSweep n i 0 = 1 := rfl
+
 private theorem descSweep_succ (n i len : ℕ) :
     descSweep n i (len + 1) = sigmaNat n (i + len) * descSweep n i len := rfl
+
 @[simp] private theorem descSweep_one (n i : ℕ) : descSweep n i 1 = sigmaNat n i := by
   rw [descSweep_succ, descSweep_zero, mul_one, add_zero]
+
 private theorem descSweep_add (n i l₁ l₂ : ℕ) :
     descSweep n i (l₁ + l₂) = descSweep n (i + l₁) l₂ * descSweep n i l₁ := by
   induction l₂ with | zero => simp | succ l₂ ih =>
     rw [← add_assoc, descSweep_succ, ih, descSweep_succ, add_assoc, mul_assoc]
+
 private theorem exponentSum_descSweep {n i len : ℕ} (h : i + len ≤ n - 1) :
     TauCeti.ArtinGroup.exponentSum (CoxeterMatrix.A (n - 1)) (descSweep n i len) =
       Multiplicative.ofAdd (len : ℤ) := by
   induction len with | zero => simp | succ len ih =>
     rw [descSweep_succ, map_mul, sigmaNat_eq_sigma (by omega), TauCeti.BraidGroup.exponentSum_sigma,
       ih (by omega), ← ofAdd_add]; congr 1; omega
+
 private theorem sigmaNat_comm_descSweep_of_gt {n i len j : ℕ} (h : i + len < j) :
     Commute (sigmaNat n j) (descSweep n i len) := by
   induction len with | zero => simp | succ len ih =>
     rw [descSweep_succ]; exact ((commute_iff_eq _ _).mpr
       (sigmaNat_mul_sigmaNat_comm (Or.inr (by omega)))).mul_right (ih (by omega))
+
 private theorem sigmaNat_comm_descSweep_of_lt {n i len j : ℕ} (h : j + 1 < i) :
     Commute (sigmaNat n j) (descSweep n i len) := by
   induction len with | zero => simp | succ len ih =>
     rw [descSweep_succ]; exact ((commute_iff_eq _ _).mpr
       (sigmaNat_mul_sigmaNat_comm (Or.inl (by omega)))).mul_right ih
+
 private theorem descSweep_comm_descSweep {n i₁ l₁ i₂ l₂ : ℕ} (h : i₁ + l₁ < i₂) :
     Commute (descSweep n i₁ l₁) (descSweep n i₂ l₂) := by
   induction l₁ with | zero => simp | succ l₁ ih =>
     rw [descSweep_succ]; exact (sigmaNat_comm_descSweep_of_lt (by omega)).mul_left (ih (by omega))
+
 private theorem sigmaNat_mul_descSweep_step {n i k len : ℕ} (hk : k + 1 < len)
     (hlen : i + len < n) :
     sigmaNat n (i + k) * descSweep n i len = descSweep n i len * sigmaNat n (i + k + 1) := by
@@ -770,6 +843,7 @@ private theorem sigmaNat_mul_descSweep_step {n i k len : ℕ} (hk : k + 1 < len)
 
 private def bandArtinAux (n s t : ℕ) : TauCeti.BraidGroup n :=
   descSweep n (s + 1) (t - s - 1) * sigmaNat n s * (descSweep n (s + 1) (t - s - 1))⁻¹
+
 private theorem bandArtinAux_step {n s t : ℕ} (hst : s + 1 < t) :
     bandArtinAux n s t =
       sigmaNat n (t - 1) * bandArtinAux n s (t - 1) * (sigmaNat n (t - 1))⁻¹ := by
@@ -898,10 +972,12 @@ private theorem bandArtinAux_triangle {n r s t : ℕ} (hrs : r < s) (hst : s < t
 /-- **Artin realization of BKL band generators**. -/
 def bklBandInArtin {n : ℕ} (p : BKLBandIndex n) : TauCeti.BraidGroup n :=
   bandArtinAux n p.lower.1 p.upper.1
+
 /-- On an adjacent band `a_{i + 1, i}`, `bklBandInArtin` equals `TauCeti.BraidGroup.sigma i`. -/
 @[simp] theorem bklBandInArtin_adj {n : ℕ} (i : Fin (n - 1)) :
     bklBandInArtin (bklAdjBand i) = TauCeti.BraidGroup.sigma i := by
   simp [bklBandInArtin, bandArtinAux]
+
 /-- Inductive step formula for `bklBandInArtin`. -/
 theorem bklBandInArtin_step {n : ℕ} {s t : Fin n} (hst : (s : ℕ) + 1 < t) :
     let hst' : s < t := Fin.lt_def.mpr (by omega)
@@ -950,11 +1026,13 @@ theorem bklBandInArtin_step {n : ℕ} {s t : Fin n} (hst : (s : ℕ) + 1 < t) :
   simp only [bklBandInArtin, bandArtinAux, map_mul, map_inv, mul_inv_cancel_comm]
   rw [sigmaNat_eq_sigma (by have := Fin.lt_def.mp p.lt; have := p.upper.isLt; omega),
     TauCeti.BraidGroup.exponentSum_sigma]
+
 /-- Every `bklBandInArtin p` is nontrivial. -/
 theorem bklBandInArtin_ne_one {n : ℕ} (p : BKLBandIndex n) : bklBandInArtin p ≠ 1 := by
   intro h; have hs := congrArg (TauCeti.ArtinGroup.exponentSum (CoxeterMatrix.A (n - 1))) h
   rw [exponentSum_bklBandInArtin, MonoidHom.map_one] at hs
   exact one_ne_zero (congrArg (Multiplicative.toAdd (α := ℤ)) hs)
+
 /-- Noncrossing disjoint BKL band generators commute in `TauCeti.BraidGroup n`. -/
 theorem bklBandInArtin_disjoint_comm {n : ℕ} {p q : BKLBandIndex n} (h : BKLBandDisjoint p q) :
     bklBandInArtin p * bklBandInArtin q = bklBandInArtin q * bklBandInArtin p := by
@@ -964,11 +1042,13 @@ theorem bklBandInArtin_disjoint_comm {n : ℕ} {p q : BKLBandIndex n} (h : BKLBa
   · exact (bandArtinAux_comm_disjoint q.lt h2).symm.eq
   · exact (bandArtinAux_comm_nested h3 q.lt h4 p.upper.isLt).eq
   · exact (bandArtinAux_comm_nested h3 p.lt h4 q.upper.isLt).symm.eq
+
 /-- Left triangle absorption in `TauCeti.BraidGroup n`. -/
 theorem bklBandInArtin_triangle_left {n : ℕ} {r s t : Fin n} (hrs : r < s) (hst : s < t) :
     bklBandInArtin ⟨t, s, hst⟩ * bklBandInArtin ⟨s, r, hrs⟩ =
       bklBandInArtin ⟨s, r, hrs⟩ * bklBandInArtin ⟨t, r, hrs.trans hst⟩ :=
   (bandArtinAux_triangle hrs hst t.isLt).1
+
 /-- Right triangle absorption in `TauCeti.BraidGroup n`. -/
 theorem bklBandInArtin_triangle_right {n : ℕ} {r s t : Fin n} (hrs : r < s) (hst : s < t) :
     bklBandInArtin ⟨t, s, hst⟩ * bklBandInArtin ⟨s, r, hrs⟩ =
@@ -977,6 +1057,7 @@ theorem bklBandInArtin_triangle_right {n : ℕ} {r s t : Fin n} (hrs : r < s) (h
 
 /-- **Dual Coxeter Garside element `δ = σ_{n-2} * ⋯ * σ_1 * σ_0` in `TauCeti.BraidGroup n`**. -/
 def bklDelta (n : ℕ) : TauCeti.BraidGroup n := descSweep n 0 (n - 1)
+
 /-- Expansion of `bklDelta n` as the list product of descending elementary generators. -/
 theorem bklDelta_eq_prod_fin (n : ℕ) :
     bklDelta n = (List.ofFn fun i : Fin (n - 1) ↦ TauCeti.BraidGroup.sigma i.rev).prod := by
@@ -991,16 +1072,21 @@ theorem bklDelta_eq_prod_fin (n : ℕ) :
       List.ofFn_succ, List.prod_cons]
     congr 1; exact congrArg List.prod (congrArg List.ofFn (funext fun i ↦
       congrArg TauCeti.BraidGroup.sigma (Fin.ext (by have := i.isLt; simp; omega))))
+
 /-- `bklDelta 0 = 1`. -/
 @[simp] theorem bklDelta_zero : bklDelta 0 = 1 := by simp [bklDelta]
+
 /-- `bklDelta 1 = 1`. -/
 @[simp] theorem bklDelta_one : bklDelta 1 = 1 := by simp [bklDelta]
+
 /-- `bklDelta 2 = σ_0`. -/
 @[simp] theorem bklDelta_two : bklDelta 2 = TauCeti.BraidGroup.sigma 0 := by simp [bklDelta]
+
 /-- `bklDelta 3 = σ_1 * σ_0`. -/
 theorem bklDelta_three :
     bklDelta 3 = TauCeti.BraidGroup.sigma 1 * TauCeti.BraidGroup.sigma 0 := by
   simp [bklDelta, descSweep_succ]
+
 /-- `bklDelta 4 = σ_2 * σ_1 * σ_0`. -/
 theorem bklDelta_four :
     bklDelta 4 =
@@ -1026,16 +1112,19 @@ theorem bklDelta_four :
     by_cases hx0 : x = 0; · subst hx0; simp
     · rw [coe_finRotate_symm_of_ne_zero hx0]
       have : (x : ℕ) ≤ m := Nat.lt_succ_iff.mp x.isLt; simp [hx0, this]
+
 /-- `permHom n (bklDelta n) = ncpCyclePerm ⊤`. -/
 theorem permHom_bklDelta_eq_ncpCyclePerm_top (n : ℕ) :
     TauCeti.BraidGroup.permHom n (bklDelta n) =
       ncpCyclePerm (⊤ : TauCeti.NoncrossingPartition (Finset.univ : Finset (Fin n))) := by
   rw [permHom_bklDelta, ncpCyclePerm_top]
+
 /-- `bklDelta n` has Artin exponent sum `(n - 1 : ℕ)`. -/
 @[simp] theorem exponentSum_bklDelta (n : ℕ) :
     TauCeti.ArtinGroup.exponentSum (CoxeterMatrix.A (n - 1)) (bklDelta n) =
       Multiplicative.ofAdd ((n - 1 : ℕ) : ℤ) :=
   exponentSum_descSweep (i := 0) (len := n - 1) (by omega)
+
 /-- For `n ≥ 1`, `bklDelta n` has Artin exponent sum `(n : ℤ) - 1`. -/
 theorem exponentSum_bklDelta_of_one_le {n : ℕ} (hn : 1 ≤ n) :
     TauCeti.ArtinGroup.exponentSum (CoxeterMatrix.A (n - 1)) (bklDelta n) =
@@ -1173,6 +1262,7 @@ theorem bklDelta_pow_comm (n : ℕ) (b : TauCeti.BraidGroup n) :
         bklDelta n ^ n by group, hpow1, one_mul]
   exact TauCeti.BraidGroup.sigma_induction_on b hsig (Commute.one_right _)
     (fun _ _ hx hy ↦ hx.mul_right hy) (fun _ hx ↦ hx.inv_right)
+
 /-- `bklDelta n ^ n` lies in `Subgroup.center (TauCeti.BraidGroup n)`. -/
 theorem bklDelta_pow_mem_center (n : ℕ) :
     bklDelta n ^ n ∈ Subgroup.center (TauCeti.BraidGroup n) :=
@@ -1183,6 +1273,7 @@ def bklToArtinHom (n : ℕ) : BKLBraidGroup n →* TauCeti.BraidGroup n :=
   bklLift bklBandInArtin bklBandInArtin_disjoint_comm
     (fun _ _ _ hrs hst ↦ bklBandInArtin_triangle_left hrs hst)
     (fun _ _ _ hrs hst ↦ bklBandInArtin_triangle_right hrs hst)
+
 /-- Evaluation of `bklToArtinHom` on `bklGen p`. -/
 @[simp] theorem bklToArtinHom_bklGen {n : ℕ} (p : BKLBandIndex n) :
     bklToArtinHom n (bklGen p) = bklBandInArtin p := bklLift_bklGen _ _ _ _ p
@@ -1207,6 +1298,7 @@ def artinToBKLHom (n : ℕ) : TauCeti.BraidGroup n →* BKLBraidGroup n :=
       h.elim (fun _ ↦ Or.inl (Fin.lt_def.mpr (by simp; omega)))
         (fun _ ↦ Or.inr (Or.inl (Fin.lt_def.mpr (by simp; omega)))))
     (fun h ↦ h.elim bklGen_adj_braid fun h2 ↦ (bklGen_adj_braid h2).symm)
+
 /-- Evaluation of `artinToBKLHom` on `TauCeti.BraidGroup.sigma i`. -/
 @[simp] theorem artinToBKLHom_sigma {n : ℕ} (i : Fin (n - 1)) :
     artinToBKLHom n (TauCeti.BraidGroup.sigma i) = bklGen (bklAdjBand i) :=
@@ -1243,24 +1335,29 @@ def bklEquivArtin (n : ℕ) :
   right_inv b := DFunLike.congr_fun (TauCeti.BraidGroup.hom_ext fun i ↦ by simp :
     (bklToArtinHom n).comp (artinToBKLHom n) = MonoidHom.id (TauCeti.BraidGroup n)) b
   map_mul' := (bklToArtinHom n).map_mul
+
 /-- Forward evaluation of `bklEquivArtin n` on `bklGen p`. -/
 @[simp] theorem bklEquiv_apply_bklGen (n : ℕ) (p : BKLBandIndex n) :
     bklEquivArtin n (bklGen p) = bklBandInArtin p :=
   bklToArtinHom_bklGen p
+
 /-- Inverse evaluation of `bklEquivArtin n` on `sigma i`. -/
 @[simp] theorem bklEquiv_symm_apply_sigma (n : ℕ) (i : Fin (n - 1)) :
     (bklEquivArtin n).symm (TauCeti.BraidGroup.sigma i) =
       bklGen (bklAdjBand i) := artinToBKLHom_sigma i
+
 /-- Compatibility of the BKL–Artin isomorphism with `bklDeltaBKL` and `bklDelta`. -/
 @[simp] theorem bklEquiv_apply_bklDeltaBKL (n : ℕ) :
     bklEquivArtin n (bklDeltaBKL n) = bklDelta n := by
   rw [bklDelta_eq_prod_fin, bklDeltaBKL, map_list_prod]
   simp only [List.map_ofFn, Function.comp_def, bklEquiv_apply_bklGen, bklBandInArtin_adj]
+
 /-- Inverse compatibility on `bklDelta n`. -/
 @[simp] theorem bklEquiv_symm_apply_bklDelta (n : ℕ) :
     (bklEquivArtin n).symm (bklDelta n) = bklDeltaBKL n :=
   (bklEquivArtin n).symm_apply_eq.mpr
     (bklEquiv_apply_bklDeltaBKL n).symm
+
 /-- **Birman–Ko–Lee Presentation Isomorphism**: existence of
 `BKLBraidGroup n ≃* TauCeti.BraidGroup n` respecting band generators, Artin generators, and
 `bklDeltaBKL ↔ bklDelta`. -/
@@ -1271,16 +1368,19 @@ theorem bklBandRelation_artinPresentation_groupEquiv (n : ℕ) :
       e (bklDeltaBKL n) = bklDelta n :=
   ⟨bklEquivArtin n, bklEquiv_apply_bklGen n, bklEquiv_symm_apply_sigma n,
     bklEquiv_apply_bklDeltaBKL n⟩
+
 /-- Cyclic conjugation of `bklDeltaBKL n` on `bklGen p`. -/
 theorem bklDeltaBKL_mul_gen_mul_bklDeltaBKL_inv {n : ℕ} (p : BKLBandIndex n) :
     bklDeltaBKL n * bklGen p * (bklDeltaBKL n)⁻¹ = bklGen (bklRotateSymmBand p) := by
   apply (bklEquivArtin n).injective
   simpa [map_mul, map_inv] using bklDelta_mul_band_mul_bklDelta_inv p
+
 /-- Forward cyclic conjugation of `(bklDeltaBKL n)⁻¹` on `bklGen p`. -/
 theorem bklDeltaBKL_inv_mul_gen_mul_bklDeltaBKL {n : ℕ} (p : BKLBandIndex n) :
     (bklDeltaBKL n)⁻¹ * bklGen p * bklDeltaBKL n = bklGen (bklRotateBand p) := by
   apply (bklEquivArtin n).injective
   simpa [map_mul, map_inv] using bklDelta_inv_mul_band_mul_bklDelta p
+
 /-- `bklDeltaBKL n ^ n` lies in `Subgroup.center (BKLBraidGroup n)`. -/
 theorem bklDeltaBKL_pow_mem_center (n : ℕ) :
     bklDeltaBKL n ^ n ∈ Subgroup.center (BKLBraidGroup n) := by

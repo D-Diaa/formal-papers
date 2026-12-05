@@ -249,6 +249,7 @@ noncomputable def freeBeamFreq : ℕ → ℝ
   | n + 2 => Classical.choose (freeBeamCharFn_existsUnique (by omega : 2 ≤ n + 2)).exists
 
 @[simp, grind =] theorem freeBeamFreq_zero : freeBeamFreq 0 = 0 := rfl
+
 @[simp, grind =] theorem freeBeamFreq_one : freeBeamFreq 1 = 0 := rfl
 
 /-- For `n ≥ 2`, `ODE.freeBeamFreq n` lies in
@@ -772,6 +773,7 @@ noncomputable def freeBeamPhi : ℕ → ℝ → ℝ
   | n + 2 => fun x ↦ freeBeamPsi (freeBeamFreq (n + 2)) x / freeBeamSigma (freeBeamFreq (n + 2))
 
 @[simp, grind =] theorem freeBeamPhi_zero (x : ℝ) : freeBeamPhi 0 x = 1 := rfl
+
 @[simp, grind =] theorem freeBeamPhi_one (x : ℝ) :
     freeBeamPhi 1 x = Real.sqrt 3 * (2 * x - 1) := rfl
 

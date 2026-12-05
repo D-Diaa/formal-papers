@@ -68,15 +68,18 @@ private lemma deriv_shift {u : ℝ → ℝ} (hu : Differentiable ℝ u) (τ : �
   funext fun s ↦ by
     simpa [Function.comp_def] using
       ((hu (s + τ)).hasDerivAt.comp s ((hasDerivAt_id s).add_const τ)).deriv
+
 /-- A global solution `u` of `-u'' - c u' = f(u)` is a **positive unstable saddle branch** at
 `(0, 0)` if `(u(s), u'(s)) → (0, 0)` as `s → -∞` and `0 < u s ∧ 0 < deriv u s` on `(-∞, s₀]`. -/
 def IsUnstableSaddleBranch (f : ℝ → ℝ) (c : ℝ) (u : ℝ → ℝ) : Prop :=
   IsDampedSecondOrderSolution f c u ∧ Tendsto u atBot (𝓝 0) ∧
     Tendsto (deriv u) atBot (𝓝 0) ∧ ∃ s₀ : ℝ, ∀ s ≤ s₀, 0 < u s ∧ 0 < deriv u s
+
 theorem isUnstableSaddleBranch_def (f : ℝ → ℝ) (c : ℝ) (u : ℝ → ℝ) :
     IsUnstableSaddleBranch f c u =
       (IsDampedSecondOrderSolution f c u ∧ Tendsto u atBot (𝓝 0) ∧
         Tendsto (deriv u) atBot (𝓝 0) ∧ ∃ s₀ : ℝ, ∀ s ≤ s₀, 0 < u s ∧ 0 < deriv u s) := rfl
+
 @[simp, grind =] theorem isUnstableSaddleBranch_iff {f : ℝ → ℝ} {c : ℝ} {u : ℝ → ℝ} :
     IsUnstableSaddleBranch f c u ↔
       IsDampedSecondOrderSolution f c u ∧ Tendsto u atBot (𝓝 0) ∧
@@ -84,11 +87,15 @@ theorem isUnstableSaddleBranch_def (f : ℝ → ℝ) (c : ℝ) (u : ℝ → ℝ)
 namespace IsUnstableSaddleBranch
 variable {f g : ℝ → ℝ} {c : ℝ} {u : ℝ → ℝ}
 theorem sol (hu : IsUnstableSaddleBranch f c u) : IsDampedSecondOrderSolution f c u := hu.1
+
 theorem tendsto_atBot (hu : IsUnstableSaddleBranch f c u) : Tendsto u atBot (𝓝 0) := hu.2.1
+
 theorem tendsto_deriv_atBot (hu : IsUnstableSaddleBranch f c u) :
     Tendsto (deriv u) atBot (𝓝 0) := hu.2.2.1
+
 theorem exists_pos_tail (hu : IsUnstableSaddleBranch f c u) :
     ∃ s₀ : ℝ, ∀ s ≤ s₀, 0 < u s ∧ 0 < deriv u s := hu.2.2.2
+
 /-- Horizontal translation preserves `IsUnstableSaddleBranch`. -/
 theorem translate (hu : IsUnstableSaddleBranch f c u) (τ : ℝ) :
     IsUnstableSaddleBranch f c (fun s ↦ u (s + τ)) := by
@@ -96,10 +103,12 @@ theorem translate (hu : IsUnstableSaddleBranch f c u) (τ : ℝ) :
   refine ⟨hu.sol.translate τ, hu.tendsto_atBot.comp (tendsto_id.atBot_add tendsto_const_nhds),
     by rw [hdeq]; exact hu.tendsto_deriv_atBot.comp (tendsto_id.atBot_add tendsto_const_nhds),
     s₀ - τ, fun s hs ↦ by rw [hdeq]; exact hs₀ (s + τ) (by linarith)⟩
+
 /-- Congruence of `IsUnstableSaddleBranch` when `f` and `g` agree on a set containing `range u`. -/
 theorem congr_of_mem (hu : IsUnstableSaddleBranch f c u) {S : Set ℝ}
     (hS : ∀ s, u s ∈ S) (hfg : EqOn f g S) : IsUnstableSaddleBranch g c u :=
   ⟨hu.sol.congr_of_mem hS hfg, hu.tendsto_atBot, hu.tendsto_deriv_atBot, hu.exists_pos_tail⟩
+
 /-- An unstable saddle branch is strictly increasing on any left half-line where `deriv u > 0`. -/
 theorem strictMonoOn_tail (hu : IsUnstableSaddleBranch f c u) {s₀ : ℝ}
     (hpos : ∀ s ≤ s₀, 0 < deriv u s) : StrictMonoOn u (Iic s₀) :=
@@ -111,10 +120,12 @@ end IsUnstableSaddleBranch
 def IsStableSaddleBranch (f : ℝ → ℝ) (c : ℝ) (u : ℝ → ℝ) : Prop :=
   IsDampedSecondOrderSolution f c u ∧ Tendsto u atTop (𝓝 1) ∧
     Tendsto (deriv u) atTop (𝓝 0) ∧ ∃ s₀ : ℝ, ∀ s ≥ s₀, u s < 1 ∧ 0 < deriv u s
+
 theorem isStableSaddleBranch_def (f : ℝ → ℝ) (c : ℝ) (u : ℝ → ℝ) :
     IsStableSaddleBranch f c u =
       (IsDampedSecondOrderSolution f c u ∧ Tendsto u atTop (𝓝 1) ∧
         Tendsto (deriv u) atTop (𝓝 0) ∧ ∃ s₀ : ℝ, ∀ s ≥ s₀, u s < 1 ∧ 0 < deriv u s) := rfl
+
 @[simp, grind =] theorem isStableSaddleBranch_iff {f : ℝ → ℝ} {c : ℝ} {u : ℝ → ℝ} :
     IsStableSaddleBranch f c u ↔
       IsDampedSecondOrderSolution f c u ∧ Tendsto u atTop (𝓝 1) ∧
@@ -122,11 +133,15 @@ theorem isStableSaddleBranch_def (f : ℝ → ℝ) (c : ℝ) (u : ℝ → ℝ) :
 namespace IsStableSaddleBranch
 variable {f g : ℝ → ℝ} {c : ℝ} {u : ℝ → ℝ}
 theorem sol (hu : IsStableSaddleBranch f c u) : IsDampedSecondOrderSolution f c u := hu.1
+
 theorem tendsto_atTop (hu : IsStableSaddleBranch f c u) : Tendsto u atTop (𝓝 1) := hu.2.1
+
 theorem tendsto_deriv_atTop (hu : IsStableSaddleBranch f c u) :
     Tendsto (deriv u) atTop (𝓝 0) := hu.2.2.1
+
 theorem exists_lt_one_tail (hu : IsStableSaddleBranch f c u) :
     ∃ s₀ : ℝ, ∀ s ≥ s₀, u s < 1 ∧ 0 < deriv u s := hu.2.2.2
+
 /-- Horizontal translation preserves `IsStableSaddleBranch`. -/
 theorem translate (hu : IsStableSaddleBranch f c u) (τ : ℝ) :
     IsStableSaddleBranch f c (fun s ↦ u (s + τ)) := by
@@ -134,6 +149,7 @@ theorem translate (hu : IsStableSaddleBranch f c u) (τ : ℝ) :
   refine ⟨hu.sol.translate τ, hu.tendsto_atTop.comp (tendsto_id.atTop_add tendsto_const_nhds),
     by rw [hdeq]; exact hu.tendsto_deriv_atTop.comp (tendsto_id.atTop_add tendsto_const_nhds),
     s₀ - τ, fun s hs ↦ by rw [hdeq]; exact hs₀ (s + τ) (by linarith)⟩
+
 /-- Congruence of `IsStableSaddleBranch` when `f` and `g` agree on a set containing `range u`. -/
 theorem congr_of_mem (hu : IsStableSaddleBranch f c u) {S : Set ℝ}
     (hS : ∀ s, u s ∈ S) (hfg : EqOn f g S) : IsStableSaddleBranch g c u :=
@@ -141,35 +157,48 @@ theorem congr_of_mem (hu : IsStableSaddleBranch f c u) {S : Set ℝ}
 end IsStableSaddleBranch
 /-- Dual bistable nonlinearity `u ↦ -f (1 - u)` exchanging the saddles `(0, 0)` and `(1, 0)`. -/
 def reflectBistable (f : ℝ → ℝ) (u : ℝ) : ℝ := -f (1 - u)
+
 theorem reflectBistable_def (f : ℝ → ℝ) : reflectBistable f = fun u ↦ -f (1 - u) := rfl
+
 @[simp, grind =] theorem reflectBistable_apply (f : ℝ → ℝ) (u : ℝ) :
     reflectBistable f u = -f (1 - u) := rfl
+
 @[simp] theorem reflectBistable_reflectBistable (f : ℝ → ℝ) :
     reflectBistable (reflectBistable f) = f := funext fun u ↦ by simp [reflectBistable_apply]
+
 /-- Dual wave profile `s ↦ 1 - u (-s)` reversing state and spatial direction. -/
 def reflectWave (u : ℝ → ℝ) (s : ℝ) : ℝ := 1 - u (-s)
+
 theorem reflectWave_def (u : ℝ → ℝ) : reflectWave u = fun s ↦ 1 - u (-s) := rfl
+
 @[simp, grind =] theorem reflectWave_apply (u : ℝ → ℝ) (s : ℝ) :
     reflectWave u s = 1 - u (-s) := rfl
+
 @[simp] theorem reflectWave_reflectWave (u : ℝ → ℝ) :
     reflectWave (reflectWave u) = u := funext fun s ↦ by simp [reflectWave_apply]
+
 /-- Derivative of `reflectBistable f`: `(reflectBistable f)' u = f' (1 - u)`. -/
 theorem hasDerivAt_reflectBistable {f : ℝ → ℝ} {u d : ℝ} (h : HasDerivAt f d (1 - u)) :
     HasDerivAt (reflectBistable f) d u := by
   simpa [reflectBistable_def, Function.comp_def] using
     (h.comp u ((hasDerivAt_id u).const_sub 1)).fun_neg
+
 theorem deriv_reflectBistable {f : ℝ → ℝ} {u : ℝ} (hf : DifferentiableAt ℝ f (1 - u)) :
     deriv (reflectBistable f) u = deriv f (1 - u) :=
   (hasDerivAt_reflectBistable hf.hasDerivAt).deriv
+
 /-- Derivative of `reflectWave u`: `(reflectWave u)' s = u' (-s)`. -/
 theorem hasDerivAt_reflectWave {u : ℝ → ℝ} {s d : ℝ} (h : HasDerivAt u d (-s)) :
     HasDerivAt (reflectWave u) d s := by
   simpa [reflectWave_def, Function.comp_def] using (h.comp s (hasDerivAt_id s).neg).const_sub 1
+
 theorem deriv_reflectWave {u : ℝ → ℝ} {s : ℝ} (hu : DifferentiableAt ℝ u (-s)) :
     deriv (reflectWave u) s = deriv u (-s) := (hasDerivAt_reflectWave hu.hasDerivAt).deriv
+
 theorem contDiff_reflectBistable {f : ℝ → ℝ} {n : WithTop ℕ∞} (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (reflectBistable f) :=
   reflectBistable_def f ▸ (hf.comp (contDiff_const.sub contDiff_id)).neg
+
 theorem lipschitzWith_reflectBistable_iff {f : ℝ → ℝ} {K : ℝ≥0} :
     LipschitzWith K (reflectBistable f) ↔ LipschitzWith K f := by
   have mp : ∀ {g : ℝ → ℝ}, LipschitzWith K g → LipschitzWith K (reflectBistable g) := fun hg ↦
@@ -234,12 +263,14 @@ theorem isUnstableSaddleBranch_reflectWave_iff {f : ℝ → ℝ} {c : ℝ} {u : 
         (tendsto_const_nhds (x := (1 : ℝ))).sub (hlim.comp tendsto_neg_atBot_atTop),
       by rw [hdeq]; exact hdlim.comp tendsto_neg_atBot_atTop, -s₀, fun s hs ↦ ?_⟩
     have h := hs₀ (-s) (by linarith); rw [hdeq, reflectWave_apply]; exact ⟨by linarith [h.1], h.2⟩
+
 /-- Dual reflection equivalence exchanging `IsStableSaddleBranch` and `IsUnstableSaddleBranch`. -/
 theorem isStableSaddleBranch_reflectWave_iff {f : ℝ → ℝ} {c : ℝ} {u : ℝ → ℝ} :
     IsStableSaddleBranch (reflectBistable f) (-c) (reflectWave u) ↔
       IsUnstableSaddleBranch f c u := by
   simpa using (isUnstableSaddleBranch_reflectWave_iff
     (f := reflectBistable f) (c := -c) (u := reflectWave u)).symm
+
 /-- Negating the damping parameter exchanges `dampedRoot1` and `-dampedRoot2`. -/
 theorem dampedRoot1_neg_eq_neg_dampedRoot2 (c α : ℝ) :
     dampedRoot1 (-c) α = -dampedRoot2 c α := by
@@ -270,6 +301,7 @@ private def saddleLin (c α₀ : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
       map_add' := fun _ _ ↦ Prod.ext rfl (by simp only [Prod.snd_add, Prod.fst_add]; ring)
       map_smul' := fun _ _ ↦ Prod.ext rfl
         (by simp only [Prod.smul_snd, Prod.smul_fst, smul_eq_mul, RingHom.id_apply]; ring) }
+
 private def saddleStableProj (c α₀ : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   let r₁ := dampedRoot1 c α₀; let r₂ := dampedRoot2 c α₀; let d := r₁ - r₂
   LinearMap.toContinuousLinearMap
@@ -278,14 +310,18 @@ private def saddleStableProj (c α₀ : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × �
       map_smul' := fun _ _ ↦ by
         apply Prod.ext <;> simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
           RingHom.id_apply] <;> ring }
+
 private abbrev saddleUnstableProj (c α₀ : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   ContinuousLinearMap.id ℝ (ℝ × ℝ) - saddleStableProj c α₀
+
 private lemma saddleLin_apply (c α₀ : ℝ) (z : ℝ × ℝ) :
     saddleLin c α₀ z = (z.2, -c * z.2 - α₀ * z.1) := rfl
+
 private lemma saddleStableProj_apply (c α₀ : ℝ) (z : ℝ × ℝ) :
     saddleStableProj c α₀ z = ((dampedRoot1 c α₀ * z.1 - z.2) /
       (dampedRoot1 c α₀ - dampedRoot2 c α₀), dampedRoot2 c α₀ *
         ((dampedRoot1 c α₀ * z.1 - z.2) / (dampedRoot1 c α₀ - dampedRoot2 c α₀))) := rfl
+
 private lemma saddleSubProj_apply {c α₀ : ℝ} (hα : α₀ < 0) (z : ℝ × ℝ) :
     z - saddleStableProj c α₀ z = ((z.2 - dampedRoot2 c α₀ * z.1) /
       (dampedRoot1 c α₀ - dampedRoot2 c α₀), dampedRoot1 c α₀ *
@@ -294,6 +330,7 @@ private lemma saddleSubProj_apply {c α₀ : ℝ} (hα : α₀ < 0) (z : ℝ × 
     sub_ne_zero.mpr (dampedRoot2_lt_dampedRoot1_of_gt (by nlinarith)).ne'
   rw [saddleStableProj_apply]
   apply Prod.ext <;> simp only [Prod.fst_sub, Prod.snd_sub] <;> field_simp [hd] <;> ring
+
 private lemma saddleStableProj_idempotent {c α₀ : ℝ} (hα : α₀ < 0) :
     IsIdempotentElem (saddleStableProj c α₀) := by
   have hd : dampedRoot1 c α₀ - dampedRoot2 c α₀ ≠ 0 :=
@@ -302,6 +339,7 @@ private lemma saddleStableProj_idempotent {c α₀ : ℝ} (hα : α₀ < 0) :
   change saddleStableProj c α₀ (saddleStableProj c α₀ z) = saddleStableProj c α₀ z
   rw [saddleStableProj_apply, saddleStableProj_apply]
   apply Prod.ext <;> dsimp only <;> field_simp [hd]
+
 private lemma saddleUnstableProj_idempotent {c α₀ : ℝ} (hα : α₀ < 0) (z : ℝ × ℝ) :
     saddleUnstableProj c α₀ (saddleUnstableProj c α₀ z) = saddleUnstableProj c α₀ z := by
   have hP2 : saddleStableProj c α₀ (saddleStableProj c α₀ z) = saddleStableProj c α₀ z :=
@@ -309,6 +347,7 @@ private lemma saddleUnstableProj_idempotent {c α₀ : ℝ} (hα : α₀ < 0) (z
   change (z - saddleStableProj c α₀ z) -
     saddleStableProj c α₀ (z - saddleStableProj c α₀ z) = z - saddleStableProj c α₀ z
   rw [map_sub, hP2]; abel
+
 private lemma saddleLin_apply_stableProj {c α₀ : ℝ} (hα : α₀ < 0) (z : ℝ × ℝ) :
     saddleLin c α₀ (saddleStableProj c α₀ z) = dampedRoot2 c α₀ • saddleStableProj c α₀ z := by
   have hp := dampedRoot2_char_poly (c := c) (α := α₀) (by nlinarith)
@@ -316,6 +355,7 @@ private lemma saddleLin_apply_stableProj {c α₀ : ℝ} (hα : α₀ < 0) (z : 
   refine Prod.ext (by simp [smul_eq_mul]) ?_
   simp only [Prod.smul_snd, smul_eq_mul]
   linear_combination -((dampedRoot1 c α₀ * z.1 - z.2) / (dampedRoot1 c α₀ - dampedRoot2 c α₀)) * hp
+
 private lemma saddleLin_apply_unstableProj {c α₀ : ℝ} (hα : α₀ < 0) (z : ℝ × ℝ) :
     saddleLin c α₀ (z - saddleStableProj c α₀ z) =
       dampedRoot1 c α₀ • (z - saddleStableProj c α₀ z) := by
@@ -324,6 +364,7 @@ private lemma saddleLin_apply_unstableProj {c α₀ : ℝ} (hα : α₀ < 0) (z 
   refine Prod.ext (by simp [smul_eq_mul]) ?_
   simp only [Prod.smul_snd, smul_eq_mul]
   linear_combination -((z.2 - dampedRoot2 c α₀ * z.1) / (dampedRoot1 c α₀ - dampedRoot2 c α₀)) * hp
+
 private lemma saddleLin_commute_stableProj {c α₀ : ℝ} (hα : α₀ < 0) :
     Commute (saddleLin c α₀) (saddleStableProj c α₀) := by
   apply ContinuousLinearMap.ext; intro z
@@ -335,6 +376,7 @@ private lemma saddleLin_commute_stableProj {c α₀ : ℝ} (hα : α₀ < 0) :
       linear_combination z.2 * dampedRoot1_add_dampedRoot2 c α₀ -
         z.1 * dampedRoot1_mul_dampedRoot2 (c := c) (α := α₀) (by nlinarith), mul_div_assoc]
   apply Prod.ext <;> simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+
 private lemma hasFDerivAt_dampedPlanarField_zero {f : ℝ → ℝ} (hf : DifferentiableAt ℝ f 0)
     (c : ℝ) : HasFDerivAt (dampedPlanarField f c) (saddleLin c (deriv f 0)) (0, 0) := by
   have h1 := (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt (x := (0, 0))
@@ -350,6 +392,7 @@ private lemma hasFDerivAt_dampedPlanarField_zero {f : ℝ → ℝ} (hf : Differe
       saddleLin c (deriv f 0) from ContinuousLinearMap.ext fun z ↦ by
         rw [saddleLin_apply]; apply Prod.ext <;> simp [smul_eq_mul]]
   exact h1.prodMk ((h1.const_smul (-c)).sub h2b)
+
 private lemma exp_eigen_bound {A L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)} {K : ℝ≥0} {t r μ : ℝ} {z : ℝ × ℝ}
     (heig : A (L z) = r • L z) (hK : ‖L‖ ≤ (K : ℝ)) (hμ : t * r ≤ μ) :
     ‖NormedSpace.exp (t • A) (L z)‖ ≤ K * Real.exp μ * ‖z‖ := by
@@ -362,6 +405,7 @@ private lemma exp_eigen_bound {A L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)} {K : �
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hK (norm_nonneg _))
           (Real.exp_pos _).le
     _ = (K : ℝ) * Real.exp μ * ‖z‖ := by ring
+
 private structure SaddleUnstableChart (f : ℝ → ℝ) (c : ℝ) where
   (r : ℝ) (hr : 0 < r) (ρ : ℝ) (hρ : 0 < ρ) (g : (ℝ × ℝ) → (ℝ × ℝ)) (hg0 : g 0 = 0)
   hg' : HasFDerivAt g (0 : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) 0
@@ -373,6 +417,7 @@ private structure SaddleUnstableChart (f : ℝ → ℝ) (c : ℝ) where
     (fun z ↦ z + g z) '' (Set.range (saddleUnstableProj c (deriv f 0)) ∩ closedBall 0 ρ)
   htend : ∀ y : ℝ → ℝ × ℝ, IsIntegralCurveOn y (fun _ w ↦ dampedPlanarField f c w) (Iic 0) →
     MapsTo y (Iic 0) (closedBall 0 r) → Tendsto y atBot (𝓝 0)
+
 private lemma exists_saddleUnstableChart {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hf0 : f 0 = 0) (hd0 : deriv f 0 < 0) (c : ℝ) : Nonempty (SaddleUnstableChart f c) := by
   set α₀ := deriv f 0; set A := saddleLin c α₀; set P := saddleStableProj c α₀
@@ -400,6 +445,7 @@ private lemma exists_saddleUnstableChart {f : ℝ → ℝ} (hf : ContDiff ℝ 1 
   have hshift : (fun (_ : ℝ) (w : ℝ × ℝ) ↦ dampedPlanarField f c ((0, 0) + w)) =
       fun (_ : ℝ) w ↦ dampedPlanarField f c w := by ext _ w <;> simp
   rw [hshift] at hset htend; exact ⟨⟨r, hr, ρ, hρ, g, hg0, hg', hQg, hset, htend⟩⟩
+
 private lemma SaddleUnstableChart.graph_eq_of_mem {f : ℝ → ℝ} {c : ℝ}
     (ch : SaddleUnstableChart f c) (hd0 : deriv f 0 < 0) {z : ℝ × ℝ} {y : ℝ → ℝ × ℝ}
     (hy : IsIntegralCurveOn y (fun _ w ↦ dampedPlanarField f c w) (Iic 0))
@@ -414,6 +460,7 @@ private lemma SaddleUnstableChart.graph_eq_of_mem {f : ℝ → ℝ} {c : ℝ}
     rw [← hw, map_add, ch.hQg, add_zero]; exact saddleUnstableProj_idempotent hd0 v
   calc z = Q v + ch.g (Q v) := hw.symm
     _ = Q z + ch.g (Q z) := by rw [← hQv]
+
 private lemma SaddleUnstableChart.unstable_tail_on_graph {f : ℝ → ℝ} {c : ℝ}
     (ch : SaddleUnstableChart f c) (hd0 : deriv f 0 < 0) {u : ℝ → ℝ}
     (hu : IsUnstableSaddleBranch f c u) :
@@ -506,6 +553,7 @@ theorem tendsto_deriv_div_one_sub_of_isStableSaddleBranch {f : ℝ → ℝ} {c :
   rw [hderiv0, dampedRoot1_neg_eq_neg_dampedRoot2, show deriv (reflectWave u) =
     fun x ↦ deriv u (-x) from funext fun x ↦ deriv_reflectWave (hu.sol.differentiable (-x))] at hlim
   exact (hlim.comp tendsto_neg_atTop_atBot).congr fun s ↦ by simp [reflectWave_apply]
+
 private lemma eqOn_dampedGlobalFlow_of_isIntegralCurveOn_Iic {f : ℝ → ℝ} {K : ℝ≥0}
     (hf : LipschitzWith K f) (c : ℝ) {y : ℝ → ℝ × ℝ}
     (hy : IsIntegralCurveOn y (fun _ w ↦ dampedPlanarField f c w) (Iic 0)) :
@@ -718,10 +766,13 @@ section PhaseVelocity
 
 /-- The maximal initial rising domain `{s | ∀ t ≤ s, 0 < u t ∧ 0 < deriv u t}` of `u : ℝ → ℝ`. -/
 def saddleRisingDomain (u : ℝ → ℝ) : Set ℝ := {s : ℝ | ∀ t ≤ s, 0 < u t ∧ 0 < deriv u t}
+
 theorem saddleRisingDomain_def (u : ℝ → ℝ) :
     saddleRisingDomain u = {s : ℝ | ∀ t ≤ s, 0 < u t ∧ 0 < deriv u t} := rfl
+
 @[simp, grind =] theorem mem_saddleRisingDomain_iff {u : ℝ → ℝ} {s : ℝ} :
     s ∈ saddleRisingDomain u ↔ ∀ t ≤ s, 0 < u t ∧ 0 < deriv u t := Iff.rfl
+
 theorem saddleRisingDomain_lower {u : ℝ → ℝ} {s t : ℝ} (hs : s ∈ saddleRisingDomain u)
     (hts : t ≤ s) : t ∈ saddleRisingDomain u := fun r hr ↦ hs r (hr.trans hts)
 
@@ -770,6 +821,7 @@ theorem Ioc_subset_image_saddleRisingDomain {f : ℝ → ℝ} {c : ℝ} {u : ℝ
 def phaseVelocityProfile (u : ℝ → ℝ) (x : ℝ) : ℝ :=
   @dite ℝ (∃ s ∈ saddleRisingDomain u, u s = x) (Classical.propDecidable _)
     (fun h ↦ deriv u (Classical.choose h)) (fun _ ↦ 0)
+
 theorem phaseVelocityProfile_def (u : ℝ → ℝ) (x : ℝ) :
     phaseVelocityProfile u x = @dite ℝ (∃ s ∈ saddleRisingDomain u, u s = x)
       (Classical.propDecidable _) (fun h ↦ deriv u (Classical.choose h)) (fun _ ↦ 0) := rfl

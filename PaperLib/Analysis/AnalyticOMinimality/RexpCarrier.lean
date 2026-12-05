@@ -344,25 +344,35 @@ section RexpCarrierAxioms
 variable {K : Type*} [(realExpansion rexpFunctionFamily).Structure K]
 
 private noncomputable abbrev Lr := realExpansion rexpFunctionFamily
+
 private noncomputable abbrev rcT {α : Type*} (r : ℝ) : Lr.Term α :=
   reConstTerm rexpFunctionFamily r
+
 private noncomputable abbrev raT {α : Type*} (t₁ t₂ : Lr.Term α) : Lr.Term α :=
   reAddTerm rexpFunctionFamily t₁ t₂
+
 private noncomputable abbrev rmT {α : Type*} (t₁ t₂ : Lr.Term α) : Lr.Term α :=
   reMulTerm rexpFunctionFamily t₁ t₂
+
 private noncomputable abbrev rlF {α : Type*} {n : ℕ}
     (t₁ t₂ : Lr.Term (α ⊕ Fin n)) : Lr.BoundedFormula α n :=
   reLeForm rexpFunctionFamily t₁ t₂
 
 private def rcZero : RexpCarrier K := RexpCarrier.ofReal 0
+
 private def rcOne : RexpCarrier K := RexpCarrier.ofReal 1
+
 private def rcAdd (x y : RexpCarrier K) : RexpCarrier K :=
   ⟨Structure.funMap (L := Lr) (RealExpansionFunc.addSym : Lr.Functions 2) ![x.val, y.val]⟩
+
 private def rcMul (x y : RexpCarrier K) : RexpCarrier K :=
   ⟨Structure.funMap (L := Lr) (RealExpansionFunc.mulSym : Lr.Functions 2) ![x.val, y.val]⟩
+
 private def rcNeg (x : RexpCarrier K) : RexpCarrier K := rcMul (RexpCarrier.ofReal (-1)) x
+
 private def rcLe (x y : RexpCarrier K) : Prop :=
   Structure.RelMap (L := Lr) (RealExpansionRel.leSym : Lr.Relations 2) ![x.val, y.val]
+
 private def rcLt (x y : RexpCarrier K) : Prop := rcLe x y ∧ ¬ rcLe y x
 
 private lemma rc_funMap_add_raw (x y : RexpCarrier K) :

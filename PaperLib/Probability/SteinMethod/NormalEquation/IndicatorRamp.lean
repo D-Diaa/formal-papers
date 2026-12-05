@@ -82,6 +82,7 @@ section IndicatorSolution
 theorem integrable_indicator_Iic_gaussianReal (z : ℝ) :
     Integrable ((Iic z).indicator (1 : ℝ → ℝ)) (gaussianReal 0 1) :=
   (integrable_indicator_iff measurableSet_Iic).mpr (integrable_const (1 : ℝ)).integrableOn
+
 /-- Expectation of the half-line indicator `(Set.Iic z).indicator 1` under `gaussianReal 0 1`
 equals the cumulative distribution function `cdf (gaussianReal 0 1) z`. -/
 theorem integral_indicator_Iic_gaussianReal (z : ℝ) :
@@ -155,6 +156,7 @@ theorem normalSteinSol_indicator_Iic_eq_piecewise (z x : ℝ) :
   split_ifs with hx
   · exact normalSteinSol_indicator_Iic_of_le hx
   · exact normalSteinSol_indicator_Iic_of_lt (not_le.mp hx)
+
 /-- Closed-form expression for `normalSteinSol ((Iic z).indicator 1) x` on `z ≤ x` (including `x =
 z`). -/
 theorem normalSteinSol_indicator_Iic_of_ge {z x : ℝ} (hx : z ≤ x) :
@@ -164,12 +166,14 @@ theorem normalSteinSol_indicator_Iic_of_ge {z x : ℝ} (hx : z ≤ x) :
   rcases eq_or_lt_of_le hx with rfl | hlt
   · rw [normalSteinSol_indicator_Iic_of_le le_rfl]; ring
   · exact normalSteinSol_indicator_Iic_of_lt hlt
+
 /-- Value of `normalSteinSol ((Iic (0 : ℝ)).indicator 1) 0` at the origin: `√(2π) / 4`. -/
 theorem normalSteinSol_indicator_Iic_zero_zero :
     normalSteinSol ((Iic (0 : ℝ)).indicator 1) 0 = sqrt (2 * π) / 4 := by
   rw [normalSteinSol_indicator_Iic_of_le le_rfl,
     TauCeti.Probability.cdf_gaussianReal_self 0 one_ne_zero]
   simp only [zero_pow two_ne_zero, zero_div, exp_zero, mul_one]; ring
+
 /-- Simultaneous reflection symmetry `f_{-z}(-x) = f_z(x)` of the indicator Stein solution for all
 `z, x : ℝ`. -/
 theorem normalSteinSol_indicator_Iic_neg_neg (z x : ℝ) :
@@ -185,6 +189,7 @@ theorem normalSteinSol_indicator_Iic_neg_neg (z x : ℝ) :
       TauCeti.Probability.cdf_gaussianReal_zero_one_neg,
       TauCeti.Probability.cdf_gaussianReal_zero_one_neg]
     ring
+
 /-- The indicator Stein solution `normalSteinSol ((Iic z).indicator 1) x` is strictly positive for
 all `z, x : ℝ`. -/
 theorem normalSteinSol_indicator_Iic_pos (z x : ℝ)
@@ -204,15 +209,19 @@ theorem normalSteinSol_indicator_Iic_pos (z x : ℝ)
     have h2 : 0 < cdf (gaussianReal 0 1) z :=
       TauCeti.Probability.cdf_gaussianReal_pos 0 one_ne_zero z
     positivity
+
 /-- The indicator Stein solution `normalSteinSol ((Iic z).indicator 1) x` is nonnegative for all
 `z, x : ℝ`. -/
 theorem normalSteinSol_indicator_Iic_nonneg (z x : ℝ) : 0 ≤
     normalSteinSol ((Iic z).indicator 1) x :=
   (normalSteinSol_indicator_Iic_pos z x).le
+
 private def steinIndicatorLeftBranch (z x : ℝ) : ℝ :=
   sqrt (2 * π) * exp (x ^ 2 / 2) * cdf (gaussianReal 0 1) x * (1 - cdf (gaussianReal 0 1) z)
+
 private def steinIndicatorRightBranch (z x : ℝ) : ℝ :=
   sqrt (2 * π) * exp (x ^ 2 / 2) * (1 - cdf (gaussianReal 0 1) x) * cdf (gaussianReal 0 1) z
+
 private lemma sqrt_two_pi_mul_exp_mul_gaussianPDFReal (x : ℝ) :
     sqrt (2 * π) * exp (x ^ 2 / 2) * gaussianPDFReal 0 1 x = 1 := by
   have hs : sqrt (2 * π) ≠ 0 := (sqrt_pos.mpr (by positivity)).ne'
@@ -223,6 +232,7 @@ private lemma sqrt_two_pi_mul_exp_mul_gaussianPDFReal (x : ℝ) :
       = (sqrt (2 * π) * (sqrt (2 * π))⁻¹) * (exp (x ^ 2 / 2) * exp (-(x ^ 2 / 2))) := by ring
     _ = 1 * 1 := by rw [mul_inv_cancel₀ hs, hexp]
     _ = 1 := mul_one 1
+
 private lemma hasDerivAt_steinIndicatorLeftBranch (z x : ℝ) :
     HasDerivAt (steinIndicatorLeftBranch z)
       (x * steinIndicatorLeftBranch z x + (1 - cdf (gaussianReal 0 1) z)) x := by
@@ -234,6 +244,7 @@ private lemma hasDerivAt_steinIndicatorLeftBranch (z x : ℝ) :
   refine (((hd_exp.const_mul (sqrt (2 * π))).mul hd_cdf).mul_const
     (1 - cdf (gaussianReal 0 1) z)).congr_deriv ?_
   linear_combination (1 - cdf (gaussianReal 0 1) z) * sqrt_two_pi_mul_exp_mul_gaussianPDFReal x
+
 private lemma hasDerivAt_steinIndicatorRightBranch (z x : ℝ) :
     HasDerivAt (steinIndicatorRightBranch z)
       (x * steinIndicatorRightBranch z x - cdf (gaussianReal 0 1) z) x := by
@@ -245,6 +256,7 @@ private lemma hasDerivAt_steinIndicatorRightBranch (z x : ℝ) :
   refine (((hd_exp.const_mul (sqrt (2 * π))).mul hd_cdf).mul_const
     (cdf (gaussianReal 0 1) z)).congr_deriv ?_
   linear_combination -(cdf (gaussianReal 0 1) z) * sqrt_two_pi_mul_exp_mul_gaussianPDFReal x
+
 /-- For every threshold `z : ℝ`, `normalSteinSol ((Iic z).indicator 1)` is continuous on `ℝ`. -/
 theorem continuous_normalSteinSol_indicator_Iic (z : ℝ)
     : Continuous (normalSteinSol ((Iic z).indicator 1)) := by
@@ -265,6 +277,7 @@ theorem hasDerivWithinAt_normalSteinSol_indicator_Iic_Iic {z x : ℝ} (hx : x �
     fun y hy ↦ normalSteinSol_indicator_Iic_of_le hy
   rw [heq hx]
   exact ((hasDerivAt_steinIndicatorLeftBranch z x).hasDerivWithinAt).congr heq (heq hx)
+
 /-- Right-hand derivative of `normalSteinSol ((Iic z).indicator 1)` within `Set.Ici z` at any `z ≤
 x`. -/
 theorem hasDerivWithinAt_normalSteinSol_indicator_Iic_Ici {z x : ℝ} (hx : z ≤ x) :
@@ -274,21 +287,25 @@ theorem hasDerivWithinAt_normalSteinSol_indicator_Iic_Ici {z x : ℝ} (hx : z �
     fun y hy ↦ normalSteinSol_indicator_Iic_of_ge hy
   rw [heq hx]
   exact ((hasDerivAt_steinIndicatorRightBranch z x).hasDerivWithinAt).congr heq (heq hx)
+
 /-- Derivative of `normalSteinSol ((Iic z).indicator 1)` within `Set.Ioi z` at any `z < x`. -/
 theorem hasDerivWithinAt_normalSteinSol_indicator_Iic_Ioi {z x : ℝ} (hx : z < x) :
     HasDerivWithinAt (normalSteinSol ((Iic z).indicator 1))
       (x * normalSteinSol ((Iic z).indicator 1) x - cdf (gaussianReal 0 1) z) (Ioi z) x :=
   (hasDerivWithinAt_normalSteinSol_indicator_Iic_Ici hx.le).mono Ioi_subset_Ici_self
+
 /-- Exact derivative of `normalSteinSol ((Iic z).indicator 1)` on `x < z`. -/
 theorem hasDerivAt_normalSteinSol_indicator_Iic_of_lt {z x : ℝ} (hx : x < z) :
     HasDerivAt (normalSteinSol ((Iic z).indicator 1))
       (x * normalSteinSol ((Iic z).indicator 1) x + (1 - cdf (gaussianReal 0 1) z)) x :=
   (hasDerivWithinAt_normalSteinSol_indicator_Iic_Iic hx.le).hasDerivAt (Iic_mem_nhds hx)
+
 /-- Exact derivative of `normalSteinSol ((Iic z).indicator 1)` on `z < x`. -/
 theorem hasDerivAt_normalSteinSol_indicator_Iic_of_gt {z x : ℝ} (hx : z < x) :
     HasDerivAt (normalSteinSol ((Iic z).indicator 1))
       (x * normalSteinSol ((Iic z).indicator 1) x - cdf (gaussianReal 0 1) z) x :=
   (hasDerivWithinAt_normalSteinSol_indicator_Iic_Ioi hx).hasDerivAt (Ioi_mem_nhds hx)
+
 /-- Exact piecewise derivative of `normalSteinSol ((Iic z).indicator 1)` at every point `x ≠ z`. -/
 theorem hasDerivAt_normalSteinSol_indicator_Iic_of_ne {z x : ℝ} (hx : x ≠ z) :
     HasDerivAt (normalSteinSol ((Iic z).indicator 1))
@@ -298,12 +315,14 @@ theorem hasDerivAt_normalSteinSol_indicator_Iic_of_ne {z x : ℝ} (hx : x ≠ z)
   · simpa only [hlt.le, ↓reduceIte] using hasDerivAt_normalSteinSol_indicator_Iic_of_lt hlt
   · simpa only [not_le.mpr hgt, ↓reduceIte, ← sub_eq_add_neg] using
       hasDerivAt_normalSteinSol_indicator_Iic_of_gt hgt
+
 /-- Explicit `deriv` formula for `normalSteinSol ((Iic z).indicator 1)` at every `x ≠ z`. -/
 theorem deriv_normalSteinSol_indicator_Iic_of_ne {z x : ℝ} (hx : x ≠ z) :
     deriv (normalSteinSol ((Iic z).indicator 1)) x =
       x * normalSteinSol ((Iic z).indicator 1) x +
         (if x ≤ z then 1 - cdf (gaussianReal 0 1) z else -cdf (gaussianReal 0 1) z) :=
   (hasDerivAt_normalSteinSol_indicator_Iic_of_ne hx).deriv
+
 /-- Indicator-form `deriv` formula for `normalSteinSol ((Iic z).indicator 1)` at every `x ≠ z`. -/
 theorem deriv_normalSteinSol_indicator_Iic_eq_indicator_of_ne {z x : ℝ} (hx : x ≠ z) :
     deriv (normalSteinSol ((Iic z).indicator 1)) x =
@@ -311,6 +330,7 @@ theorem deriv_normalSteinSol_indicator_Iic_eq_indicator_of_ne {z x : ℝ} (hx : 
         ((Iic z).indicator 1 x - cdf (gaussianReal 0 1) z) := by
   rw [deriv_normalSteinSol_indicator_Iic_of_ne hx]
   by_cases hle : x ≤ z <;> simp [hle]
+
 /-- At every point `x ≠ z`, `normalSteinSol ((Iic z).indicator 1)` satisfies the exact normal
 Stein ODE for
 `(Set.Iic z).indicator 1`. -/
@@ -339,11 +359,13 @@ theorem not_differentiableAt_normalSteinSol_indicator_Iic_self (z : ℝ) :
       z * normalSteinSol ((Iic z).indicator 1) z - cdf (gaussianReal 0 1) z := by
     simpa using DFunLike.congr_fun h2 1
   linarith
+
 /-- At `x = z`, Lean's totalized derivative `deriv (normalSteinSol ((Iic z).indicator 1)) z`
 vanishes. -/
 theorem deriv_normalSteinSol_indicator_Iic_self (z : ℝ) :
     deriv (normalSteinSol ((Iic z).indicator 1)) z = 0 :=
   deriv_zero_of_not_differentiableAt (not_differentiableAt_normalSteinSol_indicator_Iic_self z)
+
 /-- Odd reflection identity for `deriv (normalSteinSol ((Iic z).indicator 1))` across all `z, x :
 ℝ`. -/
 theorem deriv_normalSteinSol_indicator_Iic_neg_neg (z x : ℝ) :
@@ -502,6 +524,7 @@ private lemma sqrt_two_pi_mul_exp_mul_cdf_eq_millsRatio_neg (x : ℝ) :
     sqrt (2 * π) * exp (x ^ 2 / 2) * cdf (gaussianReal 0 1) x = millsRatio (-x) := by
   have h := sqrt_two_pi_mul_exp_mul_one_sub_cdf_eq_millsRatio (-x)
   rwa [neg_sq, TauCeti.Probability.cdf_gaussianReal_zero_one_neg, sub_sub_cancel] at h
+
 /-- The function `x ↦ exp (x ^ 2 / 2) * (1 - cdf (gaussianReal 0 1) x)` is strictly decreasing on
 `ℝ`. -/
 theorem strictAnti_exp_mul_one_sub_cdf :
@@ -512,10 +535,12 @@ theorem strictAnti_exp_mul_one_sub_cdf :
   rw [← sqrt_two_pi_mul_exp_mul_one_sub_cdf_eq_millsRatio,
     ← sqrt_two_pi_mul_exp_mul_one_sub_cdf_eq_millsRatio] at hlt
   nlinarith
+
 /-- The function `x ↦ exp (x ^ 2 / 2) * (1 - cdf (gaussianReal 0 1) x)` is antitone on `ℝ`. -/
 theorem antitone_exp_mul_one_sub_cdf :
     Antitone (fun x ↦ exp (x ^ 2 / 2) * (1 - cdf (gaussianReal 0 1) x)) :=
   strictAnti_exp_mul_one_sub_cdf.antitone
+
 /-- The function `x ↦ exp (x ^ 2 / 2) * cdf (gaussianReal 0 1) x` is strictly increasing on `ℝ`. -/
 theorem strictMono_exp_mul_cdf :
     StrictMono (fun x ↦ exp (x ^ 2 / 2) * cdf (gaussianReal 0 1) x) := by
@@ -525,6 +550,7 @@ theorem strictMono_exp_mul_cdf :
   rw [← sqrt_two_pi_mul_exp_mul_cdf_eq_millsRatio_neg,
     ← sqrt_two_pi_mul_exp_mul_cdf_eq_millsRatio_neg] at hlt
   nlinarith
+
 /-- The function `x ↦ exp (x ^ 2 / 2) * cdf (gaussianReal 0 1) x` is monotone on `ℝ`. -/
 theorem monotone_exp_mul_cdf :
     Monotone (fun x ↦ exp (x ^ 2 / 2) * cdf (gaussianReal 0 1) x) :=
@@ -630,18 +656,21 @@ theorem abs_mul_normalSteinSol_indicator_Iic_add_ite_lt_one (z x : ℝ) :
     rw [normalSteinSol_indicator_Iic_neg_neg,
       TauCeti.Probability.cdf_gaussianReal_zero_one_neg] at hpos hlt
     exact abs_lt.mpr ⟨by linarith, by linarith⟩
+
 /-- Non-strict global bound `|x * f_z(x) + (if x ≤ z then 1 - Φ(z) else -Φ(z))| ≤ 1` for all
 `z, x : ℝ`. -/
 theorem abs_mul_normalSteinSol_indicator_Iic_add_ite_le_one (z x : ℝ) :
     |x * normalSteinSol ((Iic z).indicator 1) x +
       (if x ≤ z then 1 - cdf (gaussianReal 0 1) z else -cdf (gaussianReal 0 1) z)| ≤ 1 :=
   (abs_mul_normalSteinSol_indicator_Iic_add_ite_lt_one z x).le
+
 /-- Indicator-form global bound `|x * f_z(x) + (1_{(-∞, z]}(x) - Φ(z))| ≤ 1` for all `z, x : ℝ`. -/
 theorem abs_mul_normalSteinSol_indicator_Iic_add_indicator_sub_cdf_le_one (z x : ℝ) :
     |x * normalSteinSol ((Iic z).indicator 1) x +
       ((Iic z).indicator 1 x - cdf (gaussianReal 0 1) z)| ≤ 1 := by
   convert abs_mul_normalSteinSol_indicator_Iic_add_ite_le_one z x using 2
   by_cases hx : x ≤ z <;> simp [hx]
+
 /-- Global derivative bound `|deriv (normalSteinSol ((Iic z).indicator 1)) x| ≤ 1` for all `z, x :
 ℝ` (including
 `x = z`, where `deriv (normalSteinSol ((Iic z).indicator 1)) z = 0`). -/
@@ -651,15 +680,18 @@ theorem abs_deriv_normalSteinSol_indicator_Iic_le_one (z x : ℝ) :
   · subst hx; simp [deriv_normalSteinSol_indicator_Iic_self]
   · rw [deriv_normalSteinSol_indicator_Iic_of_ne hx]
     exact abs_mul_normalSteinSol_indicator_Iic_add_ite_le_one z x
+
 /-- Numeric bound `√(2π) < 4`. -/
 theorem sqrt_two_mul_pi_lt_four : sqrt (2 * π) < 4 := by
   rw [sqrt_lt' (by norm_num : (0 : ℝ) < 4)]
   have hpi : π < 4 := pi_lt_four
   linarith
+
 /-- Numeric bound `√(2π) / 2 < 2`. -/
 theorem sqrt_two_mul_pi_div_two_lt_two : sqrt (2 * π) / 2 < 2 := by
   have h := sqrt_two_mul_pi_lt_four
   linarith
+
 /-- Numeric bound `√(2π) / 4 < 1`. -/
 theorem sqrt_two_mul_pi_div_four_lt_one : sqrt (2 * π) / 4 < 1 := by
   have h := sqrt_two_mul_pi_lt_four
@@ -760,6 +792,7 @@ private lemma abs_mul_normalSteinSol_indicator_Iic_add_one_sub_cdf_le_of_abs_le_
     _ ≤ (1 / 2) * exp (-(z ^ 2 / 4)) * 4 :=
         mul_le_mul_of_nonneg_left hbracket (by positivity)
     _ = 2 * exp (-(z ^ 2 / 4)) := by ring
+
 /-- Small-`|x|` exponential derivative bound `|deriv (normalSteinSol ((Iic z).indicator 1)) x| ≤ 2
 * exp (-(z² / 4))`
 for all `z ≥ 0` and `|x| ≤ z / 2`. -/
@@ -772,6 +805,7 @@ theorem abs_deriv_normalSteinSol_indicator_Iic_le_of_abs_le_half {z x : ℝ} (hz
   · have hlt : x < z := (le_abs_self x).trans_lt (hx.trans_lt (half_lt_self hz_pos))
     rw [(hasDerivAt_normalSteinSol_indicator_Iic_of_lt hlt).deriv]
     exact abs_mul_normalSteinSol_indicator_Iic_add_one_sub_cdf_le_of_abs_le_half hz hx
+
 /-- Two-sided small-`|x|` exponential decay bound
 `normalSteinSol ((Iic z).indicator 1) x ≤ (√(2π) / 2) * exp (-(z ^ 2 / 4))` for all `z, x : ℝ` with
 `|x| ≤ |z| / 2`. -/
@@ -783,6 +817,7 @@ theorem normalSteinSol_indicator_Iic_le_of_abs_le_abs_div_two {z x : ℝ} (hx : 
   · rw [← normalSteinSol_indicator_Iic_neg_neg, ← neg_sq z]
     refine normalSteinSol_indicator_Iic_le_of_abs_le_half (neg_nonneg.mpr hz.le) ?_
     rwa [abs_neg, ← abs_of_neg hz]
+
 /-- Two-sided small-`|x|` exponential derivative bound
 `|deriv (normalSteinSol ((Iic z).indicator 1)) x| ≤ 2 * exp (-(z ^ 2 / 4))` for all `z, x : ℝ` with
 `|x| ≤ |z| / 2`. -/
@@ -808,40 +843,49 @@ section SmoothRampApproximation
 equal to `1` on `(-∞, z]` and `0` on `[z + (n + 1)⁻¹, +∞)`. -/
 def steinIndicatorRamp (z : ℝ) (n : ℕ) (u : ℝ) : ℝ :=
   1 - smoothTransition ((u - z) * ((n + 1 : ℕ) : ℝ))
+
 /-- Definitional equation for `ProbabilityTheory.steinIndicatorRamp`. -/
 lemma steinIndicatorRamp_def (z : ℝ) (n : ℕ) :
     steinIndicatorRamp z n = fun u ↦ 1 - smoothTransition ((u - z) * ((n + 1 : ℕ) : ℝ)) := rfl
+
 /-- Pointwise evaluation of `steinIndicatorRamp z n` at `u : ℝ`. -/
 @[simp, grind =] theorem steinIndicatorRamp_apply (z : ℝ) (n : ℕ) (u : ℝ) :
     steinIndicatorRamp z n u = 1 - smoothTransition ((u - z) * ((n : ℝ) + 1)) := by
   simp [steinIndicatorRamp]
+
 /-- Every ramp approximation `steinIndicatorRamp z n` is infinitely smooth (`C^∞`) on `ℝ`. -/
 @[fun_prop] theorem contDiff_steinIndicatorRamp (z : ℝ) (n : ℕ) :
     ContDiff ℝ ∞ (steinIndicatorRamp z n) := by
   rw [steinIndicatorRamp_def]
   exact contDiff_const.sub (smoothTransition.contDiff.comp
     ((contDiff_id.sub contDiff_const).mul contDiff_const))
+
 /-- Every ramp approximation `steinIndicatorRamp z n` is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_steinIndicatorRamp (z : ℝ) (n : ℕ) :
     Continuous (steinIndicatorRamp z n) :=
   (contDiff_steinIndicatorRamp z n).continuous
+
 /-- `steinIndicatorRamp z n u` is nonnegative for all `z : ℝ`, `n : ℕ`, and `u : ℝ`. -/
 theorem steinIndicatorRamp_nonneg (z : ℝ) (n : ℕ) (u : ℝ) :
     0 ≤ steinIndicatorRamp z n u :=
   sub_nonneg.mpr (smoothTransition.le_one _)
+
 /-- `steinIndicatorRamp z n u ≤ 1` for all `z : ℝ`, `n : ℕ`, and `u : ℝ`. -/
 theorem steinIndicatorRamp_le_one (z : ℝ) (n : ℕ) (u : ℝ) :
     steinIndicatorRamp z n u ≤ 1 :=
   sub_le_self 1 (smoothTransition.nonneg _)
+
 /-- Every ramp approximation `steinIndicatorRamp z n` takes values in `[0, 1]`. -/
 theorem steinIndicatorRamp_mem_Icc (z : ℝ) (n : ℕ) (u : ℝ) :
     steinIndicatorRamp z n u ∈ Icc 0 1 :=
   ⟨steinIndicatorRamp_nonneg z n u, steinIndicatorRamp_le_one z n u⟩
+
 /-- On `(-∞, z]`, `steinIndicatorRamp z n` takes the exact value `1`. -/
 theorem steinIndicatorRamp_eq_one_of_le {z : ℝ} {n : ℕ} {u : ℝ} (hu : u ≤ z) :
     steinIndicatorRamp z n u = 1 := by
   rw [steinIndicatorRamp_apply, smoothTransition.zero_of_nonpos
     (mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hu) (by positivity)), sub_zero]
+
 /-- On `[z + (n + 1)⁻¹, +∞)`, `steinIndicatorRamp z n` vanishes identically. -/
 theorem steinIndicatorRamp_eq_zero_of_ge {z : ℝ} {n : ℕ} {u : ℝ}
     (hu : z + ((n + 1 : ℕ) : ℝ)⁻¹ ≤ u) :
@@ -853,6 +897,7 @@ theorem steinIndicatorRamp_eq_zero_of_ge {z : ℝ} {n : ℕ} {u : ℝ}
       _ ≤ (u - z) * ((n + 1 : ℕ) : ℝ) := mul_le_mul_of_nonneg_right hsub hn_pos.le
   rw [steinIndicatorRamp_def]; dsimp only
   rw [smoothTransition.one_of_one_le hge1, sub_self]
+
 /-- Every ramp approximation `steinIndicatorRamp z n` has bounded derivative and is globally
 Lipschitz on `ℝ`. -/
 theorem lipschitzWith_steinIndicatorRamp (z : ℝ) (n : ℕ) :
@@ -877,6 +922,7 @@ theorem lipschitzWith_steinIndicatorRamp (z : ℝ) (n : ℕ) :
         filter_upwards [Ioi_mem_nhds hu_gt] with w (hw : z + 1 < w)
         exact steinIndicatorRamp_eq_zero_of_ge (by linarith)
     simp [hzero]
+
 /-- For every fixed `z, u : ℝ`, `steinIndicatorRamp z n u` is eventually equal to
 `(Set.Iic z).indicator 1 u` for sufficiently large `n`. -/
 theorem eventuallyEq_steinIndicatorRamp (z u : ℝ) :
@@ -895,16 +941,19 @@ theorem eventuallyEq_steinIndicatorRamp (z u : ℝ) :
       hN.trans_le (by exact_mod_cast Nat.le_succ_of_le hn)
     have hinv : ((n + 1 : ℕ) : ℝ)⁻¹ ≤ u - z := (inv_le_comm₀ hpos hN_pos).mp hgt.le
     linarith
+
 /-- Pointwise convergence `steinIndicatorRamp z n u → (Set.Iic z).indicator 1 u` as `n → ∞` for
 every `z, u : ℝ`. -/
 theorem tendsto_steinIndicatorRamp (z u : ℝ) :
     Tendsto (fun n ↦ steinIndicatorRamp z n u) atTop (𝓝 ((Iic z).indicator 1 u)) :=
   tendsto_const_nhds.congr' (eventuallyEq_steinIndicatorRamp z u).symm
+
 /-- Every ramp approximation `steinIndicatorRamp z n` is integrable under `gaussianReal 0 1`. -/
 theorem integrable_steinIndicatorRamp_gaussianReal (z : ℝ) (n : ℕ) :
     Integrable (steinIndicatorRamp z n) (gaussianReal 0 1) := by
   obtain ⟨L, hL⟩ := lipschitzWith_steinIndicatorRamp z n
   exact integrable_gaussianReal_of_lipschitzWith hL 0 1
+
 /-- Convergence of the Gaussian expectations
 `∫ u, steinIndicatorRamp z n u ∂gaussianReal 0 1 → cdf (gaussianReal 0 1) z` as `n → ∞`. -/
 theorem tendsto_integral_steinIndicatorRamp_gaussianReal (z : ℝ) :
@@ -917,6 +966,7 @@ theorem tendsto_integral_steinIndicatorRamp_gaussianReal (z : ℝ) :
     (ae_of_all _ fun u ↦ tendsto_steinIndicatorRamp z u)
   rw [Real.norm_of_nonneg (steinIndicatorRamp_nonneg z n u)]
   exact steinIndicatorRamp_le_one z n u
+
 /-- Pointwise convergence of the smoothed Stein solutions
 `normalSteinSol (steinIndicatorRamp z n) x → normalSteinSol ((Iic z).indicator 1) x` as `n → ∞`
 for all
@@ -946,6 +996,7 @@ theorem tendsto_normalSteinSol_steinIndicatorRamp (z x : ℝ) :
     exact (mul_le_mul_of_nonneg_right habs (exp_pos _).le).trans_eq (one_mul _)
   · exact ((tendsto_steinIndicatorRamp z u).sub
       (tendsto_integral_steinIndicatorRamp_gaussianReal z)).mul_const _
+
 /-- For every `x ≠ z`, the derivatives `deriv (normalSteinSol (steinIndicatorRamp z n)) x` converge
 to `deriv (normalSteinSol ((Iic z).indicator 1)) x` as `n → ∞`. -/
 theorem tendsto_deriv_normalSteinSol_steinIndicatorRamp {z x : ℝ} (hx : x ≠ z) :
@@ -959,11 +1010,13 @@ theorem tendsto_deriv_normalSteinSol_steinIndicatorRamp {z x : ℝ} (hx : x ≠ 
   simp_rw [hderiv_n, deriv_normalSteinSol_indicator_Iic_eq_indicator_of_ne hx]
   exact ((tendsto_normalSteinSol_steinIndicatorRamp z x).const_mul x).add
     ((tendsto_steinIndicatorRamp z x).sub (tendsto_integral_steinIndicatorRamp_gaussianReal z))
+
 /-- For each `z : ℝ` and `n : ℕ`, `normalSteinSol (steinIndicatorRamp z n)` belongs to `C¹(ℝ)`. -/
 theorem contDiff_one_normalSteinSol_steinIndicatorRamp (z : ℝ) (n : ℕ) :
     ContDiff ℝ 1 (normalSteinSol (steinIndicatorRamp z n)) :=
   contDiff_one_normalSteinSol (continuous_steinIndicatorRamp z n)
     (integrable_steinIndicatorRamp_gaussianReal z n)
+
 /-- For each `z : ℝ` and `n : ℕ`, `normalSteinSol (steinIndicatorRamp z n)` solves the exact normal
 Stein ODE everywhere on `ℝ`. -/
 theorem normalSteinOp_normalSteinSol_steinIndicatorRamp (z : ℝ) (n : ℕ) (x : ℝ) :
@@ -971,29 +1024,34 @@ theorem normalSteinOp_normalSteinSol_steinIndicatorRamp (z : ℝ) (n : ℕ) (x :
       steinIndicatorRamp z n x - ∫ u, steinIndicatorRamp z n u ∂gaussianReal 0 1 :=
   normalSteinOp_normalSteinSol (continuous_steinIndicatorRamp z n)
     (integrable_steinIndicatorRamp_gaussianReal z n) x
+
 /-- Uniform bound `|normalSteinSol (steinIndicatorRamp z n) x| ≤ √(π / 2)` across all
 `z : ℝ`, `n : ℕ`, and `x : ℝ`. -/
 theorem abs_normalSteinSol_steinIndicatorRamp_le (z : ℝ) (n : ℕ) (x : ℝ) :
     |normalSteinSol (steinIndicatorRamp z n) x| ≤ sqrt (π / 2) := by
   simpa using abs_normalSteinSol_le_of_mem_Icc (continuous_steinIndicatorRamp z n)
     (fun u ↦ steinIndicatorRamp_mem_Icc z n u) x
+
 /-- Uniform bound `|x * normalSteinSol (steinIndicatorRamp z n) x| ≤ 1` across all
 `z : ℝ`, `n : ℕ`, and `x : ℝ`. -/
 theorem abs_mul_normalSteinSol_steinIndicatorRamp_le_one (z : ℝ) (n : ℕ) (x : ℝ) :
     |x * normalSteinSol (steinIndicatorRamp z n) x| ≤ 1 := by
   simpa using abs_mul_normalSteinSol_le_of_mem_Icc (continuous_steinIndicatorRamp z n)
     (fun u ↦ steinIndicatorRamp_mem_Icc z n u) x
+
 /-- Uniform derivative bound `|deriv (normalSteinSol (steinIndicatorRamp z n)) x| ≤ 2` across all
 `z : ℝ`, `n : ℕ`, and `x : ℝ`. -/
 theorem abs_deriv_normalSteinSol_steinIndicatorRamp_le_two (z : ℝ) (n : ℕ) (x : ℝ) :
     |deriv (normalSteinSol (steinIndicatorRamp z n)) x| ≤ 2 := by
   simpa using abs_deriv_normalSteinSol_le_of_mem_Icc (continuous_steinIndicatorRamp z n)
     (fun u ↦ steinIndicatorRamp_mem_Icc z n u) x
+
 /-- Boundedness witness for `normalSteinSol (steinIndicatorRamp z n)` for `C¹_b` Stein
 identities. -/
 theorem exists_abs_normalSteinSol_steinIndicatorRamp_le (z : ℝ) (n : ℕ) :
     ∃ B : ℝ, ∀ x, |normalSteinSol (steinIndicatorRamp z n) x| ≤ B :=
   ⟨sqrt (π / 2), abs_normalSteinSol_steinIndicatorRamp_le z n⟩
+
 /-- Bounded-derivative witness for `normalSteinSol (steinIndicatorRamp z n)` for `C¹_b` Stein
 identities. -/
 theorem exists_abs_deriv_normalSteinSol_steinIndicatorRamp_le (z : ℝ) (n : ℕ) :

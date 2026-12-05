@@ -523,32 +523,46 @@ lemma rk4Tableau_def :
 /-- Strictly upper/diagonal entries `(i ≤ j)` of `rk4Tableau.matrix` vanish. -/
 @[simp, grind =] lemma rk4Tableau_matrix_of_le {i j : Fin 4} (hij : i ≤ j) :
     rk4Tableau.matrix i j = 0 := by fin_cases i <;> fin_cases j <;> simp_all [rk4Tableau]
+
 /-- Entry `(1, 0)` of `rk4Tableau.matrix` equals `1 / 2`. -/
 @[simp, grind =] lemma rk4Tableau_matrix_one_zero : rk4Tableau.matrix 1 0 = 1 / 2 := by rfl
+
 /-- Entry `(2, 0)` of `rk4Tableau.matrix` equals `0`. -/
 @[simp, grind =] lemma rk4Tableau_matrix_two_zero : rk4Tableau.matrix 2 0 = 0 := by rfl
+
 /-- Entry `(2, 1)` of `rk4Tableau.matrix` equals `1 / 2`. -/
 @[simp, grind =] lemma rk4Tableau_matrix_two_one : rk4Tableau.matrix 2 1 = 1 / 2 := by rfl
+
 /-- Entry `(3, 0)` of `rk4Tableau.matrix` equals `0`. -/
 @[simp, grind =] lemma rk4Tableau_matrix_three_zero : rk4Tableau.matrix 3 0 = 0 := by rfl
+
 /-- Entry `(3, 1)` of `rk4Tableau.matrix` equals `0`. -/
 @[simp, grind =] lemma rk4Tableau_matrix_three_one : rk4Tableau.matrix 3 1 = 0 := by rfl
+
 /-- Entry `(3, 2)` of `rk4Tableau.matrix` equals `1`. -/
 @[simp, grind =] lemma rk4Tableau_matrix_three_two : rk4Tableau.matrix 3 2 = 1 := by rfl
+
 /-- Weight `0` of `rk4Tableau` equals `1 / 6`. -/
 @[simp, grind =] lemma rk4Tableau_weights_zero : rk4Tableau.weights 0 = 1 / 6 := by rfl
+
 /-- Weight `1` of `rk4Tableau` equals `1 / 3`. -/
 @[simp, grind =] lemma rk4Tableau_weights_one : rk4Tableau.weights 1 = 1 / 3 := by rfl
+
 /-- Weight `2` of `rk4Tableau` equals `1 / 3`. -/
 @[simp, grind =] lemma rk4Tableau_weights_two : rk4Tableau.weights 2 = 1 / 3 := by rfl
+
 /-- Weight `3` of `rk4Tableau` equals `1 / 6`. -/
 @[simp, grind =] lemma rk4Tableau_weights_three : rk4Tableau.weights 3 = 1 / 6 := by rfl
+
 /-- Node `0` of `rk4Tableau` equals `0`. -/
 @[simp, grind =] lemma rk4Tableau_nodes_zero : rk4Tableau.nodes 0 = 0 := by rfl
+
 /-- Node `1` of `rk4Tableau` equals `1 / 2`. -/
 @[simp, grind =] lemma rk4Tableau_nodes_one : rk4Tableau.nodes 1 = 1 / 2 := by rfl
+
 /-- Node `2` of `rk4Tableau` equals `1 / 2`. -/
 @[simp, grind =] lemma rk4Tableau_nodes_two : rk4Tableau.nodes 2 = 1 / 2 := by rfl
+
 /-- Node `3` of `rk4Tableau` equals `1`. -/
 @[simp, grind =] lemma rk4Tableau_nodes_three : rk4Tableau.nodes 3 = 1 := by rfl
 

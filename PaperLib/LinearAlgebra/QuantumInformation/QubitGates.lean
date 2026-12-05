@@ -242,19 +242,31 @@ lemma pauliSingleMat_def (a : Fin 4) :
       | 3 => Matrix.of fun | false, false => 1 | true, true => -1 | _, _ => 0 := by rfl
 
 @[simp, grind =] lemma pauliSingleMat_zero : pauliSingleMat 0 = 1 := by rfl
+
 @[simp, grind =] lemma pauliSingleMat_one_false_false : pauliSingleMat 1 false false = 0 := by rfl
+
 @[simp, grind =] lemma pauliSingleMat_one_false_true : pauliSingleMat 1 false true = 1 := by rfl
+
 @[simp, grind =] lemma pauliSingleMat_one_true_false : pauliSingleMat 1 true false = 1 := by rfl
+
 @[simp, grind =] lemma pauliSingleMat_one_true_true : pauliSingleMat 1 true true = 0 := by rfl
+
 @[simp, grind =] lemma pauliSingleMat_two_false_false : pauliSingleMat 2 false false = 0 := by rfl
+
 @[simp, grind =]
 lemma pauliSingleMat_two_false_true : pauliSingleMat 2 false true = -Complex.I := by rfl
+
 @[simp, grind =]
 lemma pauliSingleMat_two_true_false : pauliSingleMat 2 true false = Complex.I := by rfl
+
 @[simp, grind =] lemma pauliSingleMat_two_true_true : pauliSingleMat 2 true true = 0 := by rfl
+
 @[simp, grind =] lemma pauliSingleMat_three_false_false : pauliSingleMat 3 false false = 1 := by rfl
+
 @[simp, grind =] lemma pauliSingleMat_three_false_true : pauliSingleMat 3 false true = 0 := by rfl
+
 @[simp, grind =] lemma pauliSingleMat_three_true_false : pauliSingleMat 3 true false = 0 := by rfl
+
 @[simp, grind =] lemma pauliSingleMat_three_true_true : pauliSingleMat 3 true true = -1 := by rfl
 
 /-- Bridge identifying `pauliSingleMat 1` with `Cslib.Quantum.pauliX`. -/

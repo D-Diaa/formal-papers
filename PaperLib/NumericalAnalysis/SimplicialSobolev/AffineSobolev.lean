@@ -66,16 +66,20 @@ section AffineChangeOfVariables
 private lemma affineEquiv_apply_eq_linear_add (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (x : Vec2) :
     Φ x = Φ.linear.toContinuousLinearEquiv x + Φ 0 := by
   simpa [vadd_eq_add] using Φ.map_vadd (0 : Vec2) x
+
 private lemma affineEquiv_eq_linear_add (Φ : Vec2 ≃ᵃ[ℝ] Vec2) :
     (Φ : Vec2 → Vec2) = fun x ↦ Φ.linear.toContinuousLinearMap x + Φ 0 :=
   funext (affineEquiv_apply_eq_linear_add Φ)
+
 /-- Every invertible affine equivalence `Φ : Vec2 ≃ᵃ[ℝ] Vec2` is smooth (`C^∞`). -/
 theorem contDiff_affineEquiv (Φ : Vec2 ≃ᵃ[ℝ] Vec2) : ContDiff ℝ (⊤ : ℕ∞) (Φ : Vec2 → Vec2) := by
   rw [affineEquiv_eq_linear_add Φ]; exact Φ.linear.toContinuousLinearMap.contDiff.add contDiff_const
+
 private lemma fderiv_affineEquiv (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (x : Vec2) :
     fderiv ℝ (Φ : Vec2 → Vec2) x = Φ.linear.toContinuousLinearMap := by
   rw [affineEquiv_eq_linear_add Φ, fderiv_add_const,
     ContinuousLinearMap.fderiv Φ.linear.toContinuousLinearMap]
+
 private lemma qmp_affineEquiv_restrict {U V : Opens Vec2} (Φ : Vec2 ≃ᵃ[ℝ] Vec2)
     (hUV : (U : Set Vec2) = Φ ⁻¹' (V : Set Vec2)) :
     QuasiMeasurePreserving Φ (volume.restrict (U : Set Vec2)) (volume.restrict (V : Set Vec2)) := by
@@ -114,13 +118,16 @@ def compAffineEquivPolyEquiv (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (k : ℕ) :
   right_inv _ := Subtype.ext (funext fun _ ↦ by simp)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 theorem compAffineEquivPolyEquiv_def (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (k : ℕ)
     (q : Module.polyFunSubmodule Vec2 k) :
     compAffineEquivPolyEquiv Φ k q = ⟨q.1 ∘ Φ, comp_affineEquiv_mem_polyFunSubmodule q.2 Φ⟩ := by
   rfl
+
 @[simp, grind =] theorem coe_compAffineEquivPolyEquiv_apply (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (k : ℕ)
     (q : Module.polyFunSubmodule Vec2 k) : (compAffineEquivPolyEquiv Φ k q : Vec2 → ℝ) = q.1 ∘ Φ :=
   by rfl
+
 @[simp, grind =] theorem coe_compAffineEquivPolyEquiv_symm_apply (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (k : ℕ)
     (q : Module.polyFunSubmodule Vec2 k) :
     ((compAffineEquivPolyEquiv Φ k).symm q : Vec2 → ℝ) = q.1 ∘ Φ.symm := by rfl
@@ -159,6 +166,7 @@ satisfying `(U : Set Vec2) = Φ ⁻¹' (V : Set Vec2)`. -/
 def compAffineEquivWkpL (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (hUV : (U : Set Vec2) = Φ ⁻¹' (V : Set Vec2))
     (m : ℕ) : TauCeti.Wkp volume V 2 m →L[ℝ] TauCeti.Wkp volume U 2 m :=
   TauCeti.Wkp.compL (isChangeOfVariables_affineEquiv Φ hUV m) (by simp)
+
 theorem compAffineEquivWkpL_def (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (hUV : (U : Set Vec2) = Φ ⁻¹' (V : Set Vec2))
     (m : ℕ) : compAffineEquivWkpL Φ hUV m =
       TauCeti.Wkp.compL (isChangeOfVariables_affineEquiv Φ hUV m) (by simp) := by rfl
@@ -285,9 +293,11 @@ def compAffineEquivWkpCLE (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (hUV : (U : Set Vec2) = �
     (compAffineEquivWkpL Φ.symm (preimage_symm_of_eq_preimage Φ hUV) m)
     (compAffineEquivWkpL_symm_apply Φ hUV (preimage_symm_of_eq_preimage Φ hUV) m)
     (compAffineEquivWkpL_apply_symm Φ hUV (preimage_symm_of_eq_preimage Φ hUV) m)
+
 @[simp, grind =] theorem compAffineEquivWkpCLE_apply (Φ : Vec2 ≃ᵃ[ℝ] Vec2)
     (hUV : (U : Set Vec2) = Φ ⁻¹' (V : Set Vec2)) (m : ℕ) (u : TauCeti.Wkp volume V 2 m) :
     compAffineEquivWkpCLE Φ hUV m u = compAffineEquivWkpL Φ hUV m u := by rfl
+
 @[simp, grind =] theorem compAffineEquivWkpCLE_symm_apply (Φ : Vec2 ≃ᵃ[ℝ] Vec2)
     (hUV : (U : Set Vec2) = Φ ⁻¹' (V : Set Vec2)) (m : ℕ) (w : TauCeti.Wkp volume U 2 m) :
     (compAffineEquivWkpCLE Φ hUV m).symm w =
@@ -450,6 +460,7 @@ variable {U V : Opens Vec2}
 order-`r` planar simplicial seminorm transfer (`\label{thm:ss-triangle-polyhedron}` (iv)). -/
 def triangleScaleConst (σ : ℝ) (r : ℕ) : ℝ :=
   max ((2 : ℝ) ^ (((r : ℝ) - 1) / 2) * Real.sqrt σ) (σ ^ r)
+
 theorem triangleScaleConst_def (σ : ℝ) (r : ℕ) :
     triangleScaleConst σ r = max ((2 : ℝ) ^ (((r : ℝ) - 1) / 2) * Real.sqrt σ) (σ ^ r) := by rfl
 

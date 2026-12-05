@@ -53,6 +53,7 @@ private lemma klDiv_map_measurableEquiv {X Y : Type*} [MeasurableSpace X] [Measu
   refine le_antisymm (klDiv_map_le μ ν e.measurable) ?_
   have h := klDiv_map_le (μ.map e) (ν.map e) e.symm.measurable
   rwa [MeasurableEquiv.map_symm_map, MeasurableEquiv.map_symm_map] at h
+
 private lemma multiInfo_ne_top_and_toReal_fin :
     ∀ (r : ℕ) {β : Fin r → Type*} [∀ i, Fintype (β i)] [∀ i, MeasurableSpace (β i)]
       [∀ i, MeasurableSingletonClass (β i)]
@@ -178,10 +179,12 @@ private lemma measureReal_finset_eq_sum {γ : Type*} [MeasurableSpace γ]
   have hbi : (s : Set γ) = ⋃ x ∈ s, ({x} : Set γ) := by ext x; simp
   rw [hbi, measureReal_biUnion_finset (fun x _ y _ hxy ↦ Set.disjoint_singleton.mpr hxy)
     (fun x _ ↦ measurableSet_singleton x)]
+
 private lemma sum_measureReal_singleton_univ {γ : Type*} [Fintype γ] [MeasurableSpace γ]
     [MeasurableSingletonClass γ] (μ : Measure γ) [IsProbabilityMeasure μ] :
     ∑ x : γ, μ.real {x} = 1 := by
   rw [← measureReal_finset_eq_sum μ Finset.univ, Finset.coe_univ, probReal_univ]
+
 private lemma sum_abs_measureReal_sub_le_sqrt_two_klDiv {γ : Type*} [Fintype γ]
     [MeasurableSpace γ] [MeasurableSingletonClass γ]
     (ρ σ : Measure γ) [IsProbabilityMeasure ρ] [IsProbabilityMeasure σ]
@@ -273,10 +276,12 @@ process $X : \mathbb{N} \to \Omega \to A$ at block length $H$. -/
 noncomputable def entropyRate {Ω A : Type*} [MeasurableSpace Ω] [Fintype A]
     [MeasurableSpace A] (P : Measure Ω) (X : ℕ → Ω → A) (H : ℕ) : ℝ :=
   shannonEntropyRVReal (fun ω (j : Fin H) ↦ X j.1 ω) P / (H : ℝ)
+
 /-- Definitional unfolding of `Pretentious.entropyRate`. -/
 theorem entropyRate_def {Ω A : Type*} [MeasurableSpace Ω] [Fintype A]
     [MeasurableSpace A] (P : Measure Ω) (X : ℕ → Ω → A) (H : ℕ) :
     entropyRate P X H = shannonEntropyRVReal (fun ω (j : Fin H) ↦ X j.1 ω) P / (H : ℝ) := (rfl)
+
 /-- `Pretentious.entropyRate` is always nonnegative on a probability space. -/
 theorem entropyRate_nonneg {Ω A : Type*} [MeasurableSpace Ω] [Fintype A]
     [MeasurableSpace A] {P : Measure Ω} [IsProbabilityMeasure P] (X : ℕ → Ω → A)
@@ -286,6 +291,7 @@ theorem entropyRate_nonneg {Ω A : Type*} [MeasurableSpace Ω] [Fintype A]
     (Measure.isProbabilityMeasure_map_iff
       (Measurable.of_eval fun j : Fin H ↦ hX j.1).aemeasurable).mpr inferInstance
   exact div_nonneg (shannonEntropyReal_nonneg _) (Nat.cast_nonneg H)
+
 /-- On a probability space, the normalized entropy rate at scale $H \ge 1$ is bounded above by
 $\log |A|$. -/
 theorem entropyRate_le_log_card {Ω A : Type*} [MeasurableSpace Ω] [Fintype A]
@@ -437,19 +443,24 @@ section LogProbMeasure
 /-- The logarithmic harmonic normalizing weight $\sum_{1 \le n \le x} \frac{1}{n}$. -/
 noncomputable def logHarmonicSum (x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (1 : ℝ) / (n : ℝ)
+
 /-- Definitional unfolding of `Pretentious.logHarmonicSum`. -/
 theorem logHarmonicSum_def (x : ℝ) :
     logHarmonicSum x = ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (1 : ℝ) / (n : ℝ) := (rfl)
+
 /-- `Pretentious.logHarmonicSum x` equals the `⌊x⌋₊`-th harmonic number cast to `ℝ`. -/
 theorem logHarmonicSum_eq_harmonic (x : ℝ) : logHarmonicSum x = (harmonic ⌊x⌋₊ : ℝ) := by
   rw [logHarmonicSum_def, harmonic_eq_sum_Icc]; push_cast
   exact Finset.sum_congr rfl fun n _ ↦ one_div (n : ℝ)
+
 /-- `Pretentious.logHarmonicSum x` vanishes for `x < 1`. -/
 @[simp] theorem logHarmonicSum_of_lt_one {x : ℝ} (hx : x < 1) : logHarmonicSum x = 0 := by
   simp [logHarmonicSum_def, Nat.floor_eq_zero.mpr hx]
+
 /-- `Pretentious.logHarmonicSum x` is always nonnegative. -/
 theorem logHarmonicSum_nonneg (x : ℝ) : 0 ≤ logHarmonicSum x :=
   Finset.sum_nonneg fun n _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg n)
+
 /-- For `1 ≤ x`, `Pretentious.logHarmonicSum x` is at least `1`. -/
 theorem one_le_logHarmonicSum {x : ℝ} (hx : 1 ≤ x) : 1 ≤ logHarmonicSum x := by
   rw [logHarmonicSum_def]
@@ -457,12 +468,15 @@ theorem one_le_logHarmonicSum {x : ℝ} (hx : 1 ≤ x) : 1 ≤ logHarmonicSum x 
     Finset.mem_Icc.mpr ⟨le_rfl, (Nat.le_floor_iff (by linarith)).mpr (by simpa using hx)⟩
   simpa using Finset.single_le_sum (f := fun n : ℕ ↦ (1 : ℝ) / (n : ℝ))
     (fun n _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg n)) h1
+
 /-- For `1 ≤ x`, `Pretentious.logHarmonicSum x` is strictly positive. -/
 theorem logHarmonicSum_pos {x : ℝ} (hx : 1 ≤ x) : 0 < logHarmonicSum x :=
   lt_of_lt_of_le zero_lt_one (one_le_logHarmonicSum hx)
+
 /-- Harmonic lower bound: $\log x \le \sum_{1 \le n \le x} 1/n$ for $x \ge 0$. -/
 theorem log_le_logHarmonicSum {x : ℝ} (hx : 0 ≤ x) : Real.log x ≤ logHarmonicSum x := by
   rw [logHarmonicSum_eq_harmonic]; exact log_le_harmonic_floor x hx
+
 /-- Harmonic upper bound: $\sum_{1 \le n \le x} 1/n \le 1 + \log x$ for $x \ge 1$. -/
 theorem logHarmonicSum_le_one_add_log {x : ℝ} (hx : 1 ≤ x) :
     logHarmonicSum x ≤ 1 + Real.log x := by
@@ -473,11 +487,13 @@ $\{1, \dots, \lfloor x \rfloor\}$ with mass $1 / (\mathrm{logHarmonicSum}(x) \cd
 noncomputable def logProbMeasure (x : ℝ) : Measure ℕ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊,
     ENNReal.ofReal (1 / (logHarmonicSum x * (n : ℝ))) • Measure.dirac n
+
 /-- Definitional unfolding of `Pretentious.logProbMeasure`. -/
 theorem logProbMeasure_def (x : ℝ) :
     logProbMeasure x =
       ∑ n ∈ Finset.Icc 1 ⌊x⌋₊,
         ENNReal.ofReal (1 / (logHarmonicSum x * (n : ℝ))) • Measure.dirac n := (rfl)
+
 private lemma finset_sum_measure_apply {ι α : Type*} [MeasurableSpace α]
     (s : Finset ι) (μ : ι → Measure α) (A : Set α) :
     (∑ i ∈ s, μ i) A = ∑ i ∈ s, μ i A := by
@@ -485,6 +501,7 @@ private lemma finset_sum_measure_apply {ι α : Type*} [MeasurableSpace α]
   induction s using Finset.induction with
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+
 private lemma integrable_finset_sum_dirac {E : Type*} [NormedAddCommGroup E]
     (s : Finset ℕ) (w : ℕ → ℝ≥0∞) (hw : ∀ n ∈ s, w n ≠ ∞) (g : ℕ → E) :
     Integrable g (∑ n ∈ s, w n • Measure.dirac n) := by
@@ -511,6 +528,7 @@ private lemma integral_finset_sum_measure_dirac {E : Type*} [NormedAddCommGroup 
         (hw a (Finset.mem_insert_self a s))
     rw [Finset.sum_insert ha, integral_add_measure hint_a (integrable_finset_sum_dirac s w hws g),
       integral_smul_measure, integral_dirac, ih hws, Finset.sum_insert ha]
+
 /-- For `1 ≤ x`, `Pretentious.logProbMeasure x` is a probability measure on `ℕ`. -/
 theorem isProbabilityMeasure_logProbMeasure {x : ℝ} (hx : 1 ≤ x) :
     IsProbabilityMeasure (logProbMeasure x) := by
@@ -526,6 +544,7 @@ theorem isProbabilityMeasure_logProbMeasure {x : ℝ} (hx : 1 ≤ x) :
       ← Finset.mul_sum, ← logHarmonicSum_def]
     exact inv_mul_cancel₀ hL.ne'
   rw [hsum, ENNReal.ofReal_one]
+
 /-- Integration against `Pretentious.logProbMeasure x` is the harmonic-normalized finite sum over
 $1 \le n \le \lfloor x \rfloor$. -/
 theorem integral_logProbMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -537,6 +556,7 @@ theorem integral_logProbMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace 
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   have hL : 0 ≤ logHarmonicSum x := logHarmonicSum_nonneg x
   rw [ENNReal.toReal_ofReal (by positivity), smul_smul]; congr 1; ring
+
 private lemma integral_logProbMeasure_complex (x : ℝ) (g : ℕ → ℂ) :
     ∫ n, g n ∂(logProbMeasure x) =
       ((logHarmonicSum x : ℂ)⁻¹) * ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, g n / (n : ℂ) := by
@@ -545,6 +565,7 @@ private lemma integral_logProbMeasure_complex (x : ℝ) (g : ℕ → ℂ) :
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   rw [Complex.real_smul, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_natCast,
     one_div, mul_comm ((n : ℂ)⁻¹) (g n), div_eq_mul_inv]
+
 private lemma norm_integral_sub_logProbMeasure_le {x : ℝ} (hx : 1 ≤ x) {f g : ℕ → ℂ} {C : ℝ}
     (hfg : ∀ n, ‖f n - g n‖ ≤ C) :
     ‖(∫ n, f n ∂(logProbMeasure x)) - (∫ n, g n ∂(logProbMeasure x))‖ ≤ C := by
@@ -561,15 +582,18 @@ private lemma norm_integral_sub_logProbMeasure_le {x : ℝ} (hx : 1 ≤ x) {f g 
           rw [norm_div, Complex.norm_natCast, mul_one_div]
           exact div_le_div_of_nonneg_right (hfg n) (Nat.cast_nonneg n)
     _ = C * logHarmonicSum x := by rw [← Finset.mul_sum, ← logHarmonicSum_def]
+
 private lemma sum_Icc_inv_eq_harmonic (N : ℕ) :
     ∑ n ∈ Finset.Icc 1 N, (1 : ℝ) / (n : ℝ) = (harmonic N : ℝ) := by
   rw [harmonic_eq_sum_Icc]; push_cast
   exact Finset.sum_congr rfl fun n _ ↦ one_div (n : ℝ)
+
 private lemma harmonic_real_mono {a b : ℕ} (hab : a ≤ b) :
     (harmonic a : ℝ) ≤ (harmonic b : ℝ) := by
   rw [← sum_Icc_inv_eq_harmonic, ← sum_Icc_inv_eq_harmonic]
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right hab)
     fun _ _ _ ↦ by positivity
+
 private lemma harmonic_real_le_nat (a : ℕ) : (harmonic a : ℝ) ≤ (a : ℝ) := by
   rw [← sum_Icc_inv_eq_harmonic]
   calc
@@ -577,6 +601,7 @@ private lemma harmonic_real_le_nat (a : ℕ) : (harmonic a : ℝ) ≤ (a : ℝ) 
       Finset.sum_le_sum fun n hn ↦
         div_le_one_of_le₀ (by exact_mod_cast (Finset.mem_Icc.mp hn).1) (by positivity)
     _ = (a : ℝ) := by simp
+
 private lemma norm_sum_shift_sub_le_two_mul_harmonic {N a : ℕ} {g : ℕ → ℂ} {M : ℝ}
     (hM : 0 ≤ M) (hg : ∀ n, ‖g n‖ ≤ M) :
     ‖(∑ n ∈ Finset.Icc 1 N, g (n + a) / (n : ℂ)) -
@@ -722,24 +747,29 @@ section PrimeDilation
 $\sum_{1 \le n \le x} \frac{f_1(n) \overline{f_2(n + h)}}{n}$. -/
 noncomputable def logCorrelationSumTwo (f₁ f₂ : ℕ → ℂ) (h : ℕ) (x : ℝ) : ℂ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f₁ n * starRingEnd ℂ (f₂ (n + h)) / (n : ℂ)
+
 /-- Definitional unfolding of `Pretentious.logCorrelationSumTwo`. -/
 theorem logCorrelationSumTwo_def (f₁ f₂ : ℕ → ℂ) (h : ℕ) (x : ℝ) :
     logCorrelationSumTwo f₁ f₂ h x =
       ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f₁ n * starRingEnd ℂ (f₂ (n + h)) / (n : ℂ) := (rfl)
+
 /-- When $f_1 = f_2 = f$, `Pretentious.logCorrelationSumTwo` recovers
 `Pretentious.logCorrelationSum`. -/
 @[simp] theorem logCorrelationSumTwo_self (f : ℕ → ℂ) (h : ℕ) (x : ℝ) :
     logCorrelationSumTwo f f h x = logCorrelationSum f h x := (rfl)
+
 /-- `Pretentious.logCorrelationSumTwo` vanishes whenever `x < 1`. -/
 @[simp] theorem logCorrelationSumTwo_of_lt_one (f₁ f₂ : ℕ → ℂ) (h : ℕ) {x : ℝ} (hx : x < 1) :
     logCorrelationSumTwo f₁ f₂ h x = 0 := by
   simp [logCorrelationSumTwo_def, Nat.floor_eq_zero.mpr hx]
+
 /-- Normalized two-function logarithmic correlation equals an integral against
 `Pretentious.logProbMeasure`. -/
 theorem logCorrelationSumTwo_div_eq_integral (f₁ f₂ : ℕ → ℂ) (h : ℕ) (x : ℝ) :
     logCorrelationSumTwo f₁ f₂ h x / (logHarmonicSum x : ℂ) =
       ∫ n, f₁ n * starRingEnd ℂ (f₂ (n + h)) ∂(logProbMeasure x) := by
   rw [integral_logProbMeasure_complex, logCorrelationSumTwo_def, div_eq_inv_mul]
+
 private lemma Icc_one_eq_union_Ioc (q N : ℕ) (hq : q ≤ N) :
     Finset.Icc 1 N = Finset.Icc 1 q ∪ Finset.Ioc q N := by
   ext m; simp only [Finset.mem_Icc, Finset.mem_Ioc, Finset.mem_union]; omega
@@ -849,29 +879,37 @@ $j \mapsto (q_1(n + j), q_2(n + j))$. -/
 def jointBlock {A₁ A₂ : Type*} (q₁ : ℕ → A₁) (q₂ : ℕ → A₂) (L : ℕ) (n : ℕ) :
     Fin L → A₁ × A₂ :=
   fun j ↦ (q₁ (n + j.1), q₂ (n + j.1))
+
 /-- Definitional unfolding of `Pretentious.jointBlock`. -/
 theorem jointBlock_def {A₁ A₂ : Type*} (q₁ : ℕ → A₁) (q₂ : ℕ → A₂) (L : ℕ) :
     jointBlock q₁ q₂ L = fun n j ↦ (q₁ (n + j.1), q₂ (n + j.1)) := (rfl)
+
 /-- Pointwise evaluation of `Pretentious.jointBlock`. -/
 @[simp] theorem jointBlock_apply {A₁ A₂ : Type*} (q₁ : ℕ → A₁) (q₂ : ℕ → A₂) (L n : ℕ)
     (j : Fin L) : jointBlock q₁ q₂ L n j = (q₁ (n + j.1), q₂ (n + j.1)) := (rfl)
+
 /-- The residue class of $n$ modulo $\max(p, 1)$ valued in `Fin (max p 1)`. For $p \ge 1$ this is
 canonically $n \bmod p \in \mathrm{Fin}\,p$. -/
 def modResidue (p n : ℕ) : Fin (max p 1) :=
   ⟨n % max p 1, Nat.mod_lt n (lt_max_of_lt_right Nat.zero_lt_one)⟩
+
 /-- Definitional unfolding of `Pretentious.modResidue`. -/
 theorem modResidue_def (p : ℕ) :
     modResidue p = fun n ↦ ⟨n % max p 1, Nat.mod_lt n (lt_max_of_lt_right Nat.zero_lt_one)⟩ :=
   (rfl)
+
 /-- For `1 ≤ p`, the underlying natural number of `Pretentious.modResidue p n` is `n % p`. -/
 @[simp] theorem modResidue_val {p : ℕ} (hp : 1 ≤ p) (n : ℕ) : (modResidue p n).1 = n % p := by
   simp [modResidue, max_eq_left hp]
+
 private def residueShift (p : ℕ) (b : Fin (max p 1)) : ℕ :=
   if b.1 = 0 then 0 else max p 1 - b.1
+
 private lemma residueShift_lt {p : ℕ} (hp : 1 ≤ p) (b : Fin (max p 1)) :
     residueShift p b < p := by
   have hmax : max p 1 = p := max_eq_left hp
   unfold residueShift; split_ifs <;> have := b.2 <;> omega
+
 private lemma dvd_add_residueShift {p : ℕ} (hp : 1 ≤ p) (n : ℕ) :
     p ∣ n + residueShift p (modResidue p n) := by
   have hmax : max p 1 = p := max_eq_left hp
@@ -1265,11 +1303,13 @@ $1 + 1/2 + 1/3 + 1/4 = 25/12$. -/
 theorem logHarmonicSum_four : logHarmonicSum 4 = 25 / 12 := by
   rw [logHarmonicSum_def, show ⌊(4 : ℝ)⌋₊ = 4 by norm_num,
     show Finset.Icc 1 4 = {1, 2, 3, 4} by decide]; norm_num
+
 private lemma shannonEntropyReal_uniformBoolMeasure :
     shannonEntropyReal uniformBoolMeasure = Real.log 2 := by
   rw [shannonEntropyReal_def, Fintype.sum_bool]
   simp only [Measure.real, uniformBoolMeasure_singleton, ENNReal.toReal_inv, ENNReal.toReal_ofNat,
     Real.negMulLog, Real.log_inv]; ring
+
 private lemma toReal_mutualInfoRV_bool_diag :
     (mutualInfoRV (id : Bool → Bool) (fun (ω : Bool) (_ : Fin 2) ↦ ω)
       uniformBoolMeasure).toReal = Real.log 2 := by
@@ -1281,6 +1321,7 @@ private lemma toReal_mutualInfoRV_bool_diag :
     rw [← hcomp]; exact condEntropyRVReal_comp_self (measurable_pi_apply 0) hW.aemeasurable
   rw [toReal_mutualInfoRV_eq_sub_condEntropyRVReal measurable_id.aemeasurable hW.aemeasurable,
     hc, sub_zero, shannonEntropyRVReal_def, Measure.map_id, shannonEntropyReal_uniformBoolMeasure]
+
 private lemma toReal_multiInfo_bool_diag :
     (multiInfo (uniformBoolMeasure.map fun (ω : Bool) (_ : Fin 2) ↦ ω)).toReal = Real.log 2 := by
   have hW : Measurable (fun (ω : Bool) (_ : Fin 2) ↦ ω) :=
@@ -1311,6 +1352,7 @@ private lemma toReal_multiInfo_bool_diag :
     rw [Measure.map_map (measurable_pi_apply i) hW]; exact Measure.map_id
   simp_rw [hmarg, shannonEntropyReal_uniformBoolMeasure, hdiag] at h
   rw [Fin.sum_univ_two] at h; linarith
+
 /-- Sharpness and non-vacuity witness for `sum_toReal_mutualInfoRV_le_add_multiInfo` on `Bool`:
 taking $Z = W_0 = W_1 = \mathrm{id}$ under `uniformBoolMeasure` gives strictly positive
 mutual information and multi-information attaining exact equality $2 \log 2 = \log 2 + \log 2$. -/
@@ -1335,6 +1377,7 @@ theorem exists_bool_sum_toReal_mutualInfoRV_witness :
   · rw [hfn2, toReal_mutualInfoRV_bool_diag]; exact Real.log_pos one_lt_two
   · rw [hfn2, toReal_multiInfo_bool_diag]; exact Real.log_pos one_lt_two
   · rw [hfn2, Fin.sum_univ_two, hpair, toReal_mutualInfoRV_bool_diag, toReal_multiInfo_bool_diag]
+
 /-- Concrete non-vacuity witness for `norm_integral_sub_prod_le_sqrt_mutualInfoRV` on `Bool`:
 for `U = V = id` under `uniformBoolMeasure` and `Φ(a, b) = if a = b then 1 else -1`, the
 decoupling gap equals `1 > 0` and is bounded by $\sqrt{2 \log 2}$. -/

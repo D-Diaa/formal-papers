@@ -84,30 +84,37 @@ private noncomputable def candAdmissible (C : Finset ℝ) (q : ℝ) (w : ι → 
   @Finset.filter ℝ
     (fun t ↦ (1 + (knockoffNegCount w t : ℝ)) / max (knockoffPosCount w t : ℝ) 1 ≤ q)
     (Classical.decPred _) C
+
 private noncomputable def candThreshold (C : Finset ℝ) (q : ℝ) (w : ι → ℝ) : EReal :=
   @dite EReal ((candAdmissible C q w).Nonempty) (Classical.propDecidable _)
     (fun h ↦ (((candAdmissible C q w).min' h : ℝ) : EReal)) (fun _ ↦ ⊤)
+
 private noncomputable def candSet (C : Finset ℝ) (q : ℝ) (w : ι → ℝ) : Finset ι :=
   @Finset.filter ι (fun i ↦ candThreshold C q w ≤ (w i : EReal))
     (Classical.decPred _) Finset.univ
+
 private lemma mem_candAdmissible_iff (C : Finset ℝ) (q : ℝ) (w : ι → ℝ) (t : ℝ) :
     t ∈ candAdmissible C q w ↔
       t ∈ C ∧ (1 + (knockoffNegCount w t : ℝ)) / max (knockoffPosCount w t : ℝ) 1 ≤ q := by
   rw [candAdmissible]; exact @Finset.mem_filter ℝ _ (Classical.decPred _) C t
+
 private lemma mem_candSet_iff (C : Finset ℝ) (q : ℝ) (w : ι → ℝ) (i : ι) :
     i ∈ candSet C q w ↔ candThreshold C q w ≤ (w i : EReal) := by
   rw [candSet]
   exact (@Finset.mem_filter ι _ (Classical.decPred _) Finset.univ i).trans
     (and_iff_right (Finset.mem_univ i))
+
 private lemma candThreshold_eq_coe_min' {C : Finset ℝ} {q : ℝ} {w : ι → ℝ}
     (h : (candAdmissible C q w).Nonempty) :
     candThreshold C q w = (((candAdmissible C q w).min' h : ℝ) : EReal) := by
   rw [candThreshold]; split_ifs; rfl
+
 private lemma candThreshold_eq_top_of_empty {C : Finset ℝ} {q : ℝ} {w : ι → ℝ}
     (h : candAdmissible C q w = ∅) : candThreshold C q w = ⊤ := by
   rw [candThreshold]; split_ifs with hne
   · exact absurd hne (Finset.not_nonempty_iff_eq_empty.mpr h)
   · rfl
+
 private lemma candSet_knockoffCandidateSet (q : ℝ) (w : ι → ℝ) (S : Finset ι) :
     candSet (knockoffCandidateSet w) q (flipSigns S w) = knockoffPlusSet q (flipSigns S w) := by
   have hadm : candAdmissible (knockoffCandidateSet w) q (flipSigns S w) =
@@ -122,6 +129,7 @@ private lemma candSet_knockoffCandidateSet (q : ℝ) (w : ι → ℝ) (S : Finse
 
 private def IsPosNullProfile (H₀ A : Finset ι) (w : ι → ℝ) : Prop :=
   A ⊆ H₀ ∧ (∀ i ∈ A, 0 < w i) ∧ (∀ i ∈ H₀, i ∉ A → w i = 0)
+
 private lemma choose_mul_div_eq (k r : ℕ) (hr : r < k) :
     (Nat.choose k (r + 1) : ℝ) * (((r + 1 : ℕ) : ℝ) / (1 + (k - (r + 1) : ℕ) : ℝ)) =
       (Nat.choose k r : ℝ) := by
@@ -131,6 +139,7 @@ private lemma choose_mul_div_eq (k r : ℕ) (hr : r < k) :
   rw [show (1 + (k - (r + 1) : ℕ) : ℝ) = ((k - r : ℕ) : ℝ) by
       exact_mod_cast (by omega : 1 + (k - (r + 1)) = k - r),
     ← mul_div_assoc, hch, mul_div_cancel_right₀ _ hden.ne']
+
 private lemma choose_weighted_pascal (k r : ℕ) :
     (Nat.choose k r : ℝ) * ((r : ℝ) / (1 + (k - r : ℕ) : ℝ)) +
       (Nat.choose k (r + 1) : ℝ) * (((r + 1 : ℕ) : ℝ) / (1 + (k - (r + 1) : ℕ) : ℝ)) ≤
@@ -149,6 +158,7 @@ private lemma choose_weighted_pascal (k r : ℕ) :
   · simp [Nat.choose_self]
   · rw [Nat.choose_eq_zero_of_lt hrk, Nat.choose_eq_zero_of_lt (by omega : k < r + 1),
       Nat.choose_eq_zero_of_lt (by omega : k + 1 < r + 1)]; simp
+
 private lemma filter_flipSigns_inter_H0 [DecidableEq ι] {H₀ A P : Finset ι} {w : ι → ℝ}
     (hProf : IsPosNullProfile H₀ A w) (hPA : P ⊆ A) {t : ℝ} (ht_pos : 0 < t)
     (ht_le : ∀ i ∈ A, t ≤ w i) :
@@ -167,6 +177,7 @@ private lemma filter_flipSigns_inter_H0 [DecidableEq ι] {H₀ A P : Finset ι} 
     by_cases hiA : i ∈ A
     · exact ⟨hiA, fun hiP ↦ by simp [flipSigns_apply, hiP] at hle; linarith [hProf.2.1 i hiA]⟩
     · simp [flipSigns_apply, hiA, hProf.2.2 i hiH₀ hiA] at hle; linarith
+
 private lemma knockoffCounts_flipSigns_nonnull [DecidableEq ι] {H₀ A P : Finset ι} {w : ι → ℝ}
     (hProf : IsPosNullProfile H₀ A w) (hPA : P ⊆ A) {t : ℝ} (ht_pos : 0 < t)
     (ht_le : ∀ i ∈ A, t ≤ w i) :
@@ -185,6 +196,7 @@ private lemma knockoffCounts_flipSigns_nonnull [DecidableEq ι] {H₀ A P : Fins
   · rw [knockoffNegCount_eq_card_filter, ← Finset.card_inter_add_card_sdiff _ H₀, hf.2,
       Finset.card_sdiff_of_subset hPA, hsub]
     congr 2; exact Finset.filter_congr fun i hi ↦ by rw [hnc hi]
+
 private lemma candSet_inter_H0_empty_of_nonpos [DecidableEq ι] {H₀ Q : Finset ι} {w : ι → ℝ}
     {C : Finset ℝ} (hC : ∀ t ∈ C, 0 < t) (hq : ∀ i ∈ H₀, flipSigns Q w i ≤ 0) (q : ℝ) :
     fdpSet H₀ (candSet C q (flipSigns Q w)) = 0 := by
@@ -200,6 +212,7 @@ private lemma candSet_inter_H0_empty_of_nonpos [DecidableEq ι] {H₀ Q : Finset
     · rw [candThreshold_eq_top_of_empty (Finset.not_nonempty_iff_eq_empty.mp hadm)] at hiS
       exact absurd (hiS.trans hle0) (not_le_of_gt (EReal.coe_lt_top 0))
   rw [fdpSet_def, h_empty, Finset.card_empty, Nat.cast_zero, zero_div]
+
 private lemma candSet_succ_stop_le [DecidableEq ι] (H₀ A P : Finset ι) {w : ι → ℝ} {C : Finset ℝ}
     {q t₀ : ℝ} {k s : ℕ} (hAk : #A = k + 1) (hProf : IsPosNullProfile H₀ A w)
     (hPA : P ∈ A.powersetCard s) (hC : ∀ t ∈ C, 0 < t) (ht_min : ∀ i ∈ A, t₀ ≤ w i)
@@ -240,6 +253,7 @@ private lemma candSet_succ_stop_le [DecidableEq ι] (H₀ A P : Finset ι) {w : 
             (by positivity)).trans ?_) (by positivity)
           have hadm := htmin_mem.2
           rwa [(hcnt htmin_mem.1 htmin_le).1, (hcnt htmin_mem.1 htmin_le).2, hP_card, hAk] at hadm
+
 private lemma candSet_succ_step_eq [DecidableEq ι] {A P : Finset ι} {w : ι → ℝ} {C : Finset ℝ}
     {q : ℝ} {i₀ : ι} (hw₀_pos : 0 < w i₀)
     (h_no_le : ∀ {t : ℝ}, t ∈ C → t ≤ w i₀ → t ∉ candAdmissible C q (flipSigns (A \ P) w)) :
@@ -283,6 +297,7 @@ private lemma candSet_succ_step_eq [DecidableEq ι] {A P : Finset ι} {w : ι �
     simp only [hadm_eq, EReal.coe_le_coe_iff]; exact (h_agree htstar i).1
   · rw [Finset.not_nonempty_iff_eq_empty] at hne
     rw [candThreshold_eq_top_of_empty (hadm_eq ▸ hne), candThreshold_eq_top_of_empty hne]; simp
+
 private lemma sum_powersetCard_fdp_candSet_le [DecidableEq ι] (H₀ : Finset ι) {q : ℝ}
     (hq : 0 ≤ q) : ∀ k : ℕ, ∀ (A : Finset ι) (w : ι → ℝ) (C : Finset ℝ),
       #A = k → IsPosNullProfile H₀ A w → (∀ t ∈ C, 0 < t) → ∀ s : ℕ,
@@ -561,13 +576,16 @@ section WitnessesAndCounterexamples
 /-- Product i.i.d. Rademacher probability measure on `Fin 2 → ℝ`. -/
 noncomputable def knockoffIndepRademacherMeasure : Measure (Fin 2 → ℝ) :=
   Measure.pi fun _ : Fin 2 ↦ TauCeti.Probability.rademacherMeasure
+
 /-- Definitional equality for `knockoffIndepRademacherMeasure`. -/
 theorem knockoffIndepRademacherMeasure_def : knockoffIndepRademacherMeasure =
     Measure.pi fun _ : Fin 2 ↦ TauCeti.Probability.rademacherMeasure := by rfl
+
 /-- Probability measure instance for `knockoffIndepRademacherMeasure`. -/
 instance instIsProbabilityMeasureKnockoffIndepRademacher :
     IsProbabilityMeasure knockoffIndepRademacherMeasure := by
   rw [knockoffIndepRademacherMeasure_def]; infer_instance
+
 @[simp] theorem knockoffIndepRademacherMeasure_apply_pi (s : Fin 2 → Set ℝ) :
     knockoffIndepRademacherMeasure (Set.univ.pi s) =
       ∏ i : Fin 2, TauCeti.Probability.rademacherMeasure (s i) := by
@@ -693,14 +711,17 @@ theorem knockoffWitness_indepRademacher :
 noncomputable def knockoffSharpSignalMeasure : Measure (Fin 2 → ℝ) :=
   (2⁻¹ : ℝ≥0∞) • Measure.dirac (fun i : Fin 2 ↦ if i = 0 then (1 : ℝ) else 2) +
     (2⁻¹ : ℝ≥0∞) • Measure.dirac (fun i : Fin 2 ↦ if i = 0 then (-1 : ℝ) else 2)
+
 /-- Definitional equality for `knockoffSharpSignalMeasure`. -/
 theorem knockoffSharpSignalMeasure_def : knockoffSharpSignalMeasure =
     (2⁻¹ : ℝ≥0∞) • Measure.dirac (fun i : Fin 2 ↦ if i = 0 then (1 : ℝ) else 2) +
       (2⁻¹ : ℝ≥0∞) • Measure.dirac (fun i : Fin 2 ↦ if i = 0 then (-1 : ℝ) else 2) := by rfl
+
 /-- Probability measure instance for `knockoffSharpSignalMeasure`. -/
 instance instIsProbabilityMeasureKnockoffSharpSignal :
     IsProbabilityMeasure knockoffSharpSignalMeasure :=
   ⟨by simp [knockoffSharpSignalMeasure_def, ENNReal.inv_two_add_inv_two]⟩
+
 @[simp] theorem knockoffSharpSignalMeasure_apply (s : Set (Fin 2 → ℝ)) :
     knockoffSharpSignalMeasure s =
       (2⁻¹ : ℝ≥0∞) * s.indicator 1 (fun i ↦ if i = 0 then (1 : ℝ) else 2) +
@@ -755,14 +776,17 @@ theorem knockoffWitness_sharpSignal :
 noncomputable def knockoffComonotonicMeasure : Measure (Fin 3 → ℝ) :=
   (2⁻¹ : ℝ≥0∞) • Measure.dirac (fun _ : Fin 3 ↦ (1 : ℝ)) +
     (2⁻¹ : ℝ≥0∞) • Measure.dirac (fun _ : Fin 3 ↦ (-1 : ℝ))
+
 /-- Definitional equality for `knockoffComonotonicMeasure`. -/
 theorem knockoffComonotonicMeasure_def : knockoffComonotonicMeasure =
     (2⁻¹ : ℝ≥0∞) • Measure.dirac (fun _ : Fin 3 ↦ (1 : ℝ)) +
       (2⁻¹ : ℝ≥0∞) • Measure.dirac (fun _ : Fin 3 ↦ (-1 : ℝ)) := by rfl
+
 /-- Probability measure instance for `knockoffComonotonicMeasure`. -/
 instance instIsProbabilityMeasureKnockoffComonotonic :
     IsProbabilityMeasure knockoffComonotonicMeasure :=
   ⟨by simp [knockoffComonotonicMeasure_def, ENNReal.inv_two_add_inv_two]⟩
+
 @[simp] theorem knockoffComonotonicMeasure_apply (s : Set (Fin 3 → ℝ)) :
     knockoffComonotonicMeasure s =
       (2⁻¹ : ℝ≥0∞) * s.indicator 1 (fun _ : Fin 3 ↦ (1 : ℝ)) +

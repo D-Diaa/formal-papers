@@ -153,10 +153,12 @@ def HasSemistableChargeFloor (σ : BridgelandPreStability D) : Prop :=
 theorem hasSemistableChargeFloor_def (σ : BridgelandPreStability D) :
     σ.HasSemistableChargeFloor = (∃ c : ℝ, 0 < c ∧ ∀ (φ : ℝ) ⦃A : D⦄, σ.slicing.slice φ A →
       ¬ IsZero A → c ≤ ‖σ.charge (TauCeti.TriangulatedK0.of A)‖) := rfl
+
 /-- Characterization of `BridgelandPreStability.HasSemistableChargeFloor`. -/
 @[grind =] theorem hasSemistableChargeFloor_iff {σ : BridgelandPreStability D} :
     σ.HasSemistableChargeFloor ↔ ∃ c : ℝ, 0 < c ∧ ∀ (φ : ℝ) ⦃A : D⦄, σ.slicing.slice φ A →
       ¬ IsZero A → c ≤ ‖σ.charge (TauCeti.TriangulatedK0.of A)‖ := Iff.rfl
+
 /-- If `σ` has the support property with respect to `v : K₀(D) →+ V` and nonzero semistable classes
 have norm bounded below by `δ > 0`, then `σ` has a semistable charge floor `δ / C`. -/
 theorem HasSupportProperty.hasSemistableChargeFloor_of_norm_lowerBound
@@ -167,6 +169,7 @@ theorem HasSupportProperty.hasSemistableChargeFloor_of_norm_lowerBound
   obtain ⟨C, hC, hbound⟩ := BridgelandPreStability.hasSupportProperty_iff.mp hsupp
   exact ⟨δ / C, div_pos hδ hC, fun φ A hslice hA ↦
     (div_le_iff₀' hC).mpr ((hlow φ hslice hA).trans (hbound φ hslice hA))⟩
+
 /-- Discrete lattice bridge: if `σ` satisfies `HasSupportProperty v`, `σ.charge` factors through
 `v` on its kernel (`v x = 0 → σ.charge x = 0`), and `v` maps into a discrete additive subgroup
 `Γ : AddSubgroup V` of a normed group `V`, then `σ` automatically has a semistable charge floor. -/
@@ -183,6 +186,7 @@ theorem HasSupportProperty.hasSemistableChargeFloor_of_discreteSubgroup
     simpa [Metric.mem_ball, Subtype.dist_eq, dist_zero_right] using hlt
   exact (σ.norm_charge_pos_of_slice' hslice hA).ne'
     (by rw [hker _ (congrArg Subtype.val (hball hmem)), norm_zero])
+
 /-- Upper bound for `0 ≤ t`: `σ.weightedMass E t ≤ σ.mass E * Real.exp (φ⁺(E) * t)`. -/
 theorem weightedMass_le_mass_mul_exp_topPhase (σ : BridgelandPreStability D) {E : D}
     (hE : ¬ IsZero E) {t : ℝ} (ht : 0 ≤ t) :
@@ -191,6 +195,7 @@ theorem weightedMass_le_mass_mul_exp_topPhase (σ : BridgelandPreStability D) {E
   exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr <|
     mul_le_mul_of_nonneg_right ((σ.slicing.exists_harderNarasimhan E).some.phase_strictAnti.antitone
       (Fin.mk_le_mk.mpr (Nat.zero_le i.1))) ht) (norm_nonneg _)
+
 /-- Upper bound for `t ≤ 0`: `σ.weightedMass E t ≤ σ.mass E * Real.exp (φ⁻(E) * t)`. -/
 theorem weightedMass_le_mass_mul_exp_botPhase (σ : BridgelandPreStability D) {E : D}
     (hE : ¬ IsZero E) {t : ℝ} (ht : t ≤ 0) :
@@ -199,6 +204,7 @@ theorem weightedMass_le_mass_mul_exp_botPhase (σ : BridgelandPreStability D) {E
   exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr <|
     mul_le_mul_of_nonpos_right ((σ.slicing.exists_harderNarasimhan E).some.phase_strictAnti.antitone
       (Fin.mk_le_mk.mpr (Nat.le_sub_one_of_lt i.2))) ht) (norm_nonneg _)
+
 /-- Lower bound from the top Harder–Narasimhan factor for every `t : ℝ`. -/
 theorem mul_exp_topPhase_le_weightedMass (σ : BridgelandPreStability D) {c : ℝ}
     (hc : ∀ (φ : ℝ) ⦃A : D⦄, σ.slicing.slice φ A → ¬ IsZero A →
@@ -211,6 +217,7 @@ theorem mul_exp_topPhase_le_weightedMass (σ : BridgelandPreStability D) {c : �
   exact Finset.single_le_sum (f := fun i : Fin T.length ↦
     ‖σ.charge (TauCeti.TriangulatedK0.of (T.grade i))‖ * Real.exp (T.phase i * t))
     (fun _ _ ↦ mul_nonneg (norm_nonneg _) (Real.exp_pos _).le) (Finset.mem_univ i₀)
+
 /-- Lower bound from the bottom Harder–Narasimhan factor for every `t : ℝ`. -/
 theorem mul_exp_botPhase_le_weightedMass (σ : BridgelandPreStability D) {c : ℝ}
     (hc : ∀ (φ : ℝ) ⦃A : D⦄, σ.slicing.slice φ A → ¬ IsZero A →
@@ -241,12 +248,14 @@ theorem weightedMass_eq_sum_tower (σ : BridgelandPreStability D) {E : D}
     (fun j _ ↦ ⟨j.cast hlen.symm, Finset.mem_univ _, by simp⟩) fun i _ ↦ ?_
   obtain ⟨e⟩ := σ.slicing.tower_grade_nonempty_iso T₀ T i
   rw [TauCeti.TriangulatedK0.of_congr e, σ.slicing.tower_phase_eq T₀ T i]
+
 /-- Isomorphic objects have equal $t$-weighted Bridgeland mass. -/
 theorem weightedMass_congr (σ : BridgelandPreStability D) {E E' : D} (e : E ≅ E') (t : ℝ) :
     σ.weightedMass E t = σ.weightedMass E' t := by
   let T := (σ.slicing.exists_harderNarasimhan E).some
   exact (σ.weightedMass_eq_sum_tower T t).trans
     (σ.weightedMass_eq_sum_tower { T with isoLast := T.isoLast ≪≫ e } t).symm
+
 /-- Shift equivariance: `σ.weightedMass (E⟦k⟧) t = Real.exp (k * t) * σ.weightedMass E t`. -/
 @[simp, grind =] theorem weightedMass_shift (σ : BridgelandPreStability D) (k : ℤ) (E : D) (t : ℝ) :
     σ.weightedMass (E⟦k⟧) t = Real.exp ((k : ℝ) * t) * σ.weightedMass E t := by
@@ -257,6 +266,7 @@ theorem weightedMass_congr (σ : BridgelandPreStability D) {E E' : D} (e : E ≅
   dsimp [shiftTowerMG]
   rw [TauCeti.TriangulatedK0.of_shift k (T.grade i), map_zsmul, zsmul_eq_mul, Int.cast_negOnePow,
     norm_mul, norm_zpow, norm_neg, norm_one, one_zpow, one_mul, add_mul, Real.exp_add]; ring
+
 /-- Semistable evaluation: for `E ∈ σ.slicing.slice φ`,
 `σ.weightedMass E t = ‖σ.charge [E]‖ * Real.exp (φ * t)`. -/
 theorem weightedMass_of_slice (σ : BridgelandPreStability D) {φ : ℝ} {E : D}
@@ -288,13 +298,17 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D] [HasShi
 private lemma sliceIic_of_shift_neg_one (P : Slicing D) {c : ℝ} {X : D} (hX : P.sliceIic c X) :
     P.sliceIic (c - 1) (X⟦(-1 : ℤ)⟧) := by
   simpa [sub_eq_add_neg] using (P.sliceIic_shift_iff (-1 : ℤ) c X).mpr hX
+
 private lemma sliceIoi_of_shift_neg_one (P : Slicing D) {c : ℝ} {X : D} (hX : P.sliceIoi c X) :
     P.sliceIoi (c - 1) (X⟦(-1 : ℤ)⟧) := by
   simpa [sub_eq_add_neg] using (P.sliceIoi_shift_iff (-1 : ℤ) c X).mpr hX
+
 private lemma sliceIoi_of_shift_one (P : Slicing D) {c : ℝ} {X : D} (hX : P.sliceIoi c X) :
     P.sliceIoi (c + 1) (X⟦(1 : ℤ)⟧) := by simpa using (P.sliceIoi_shift_iff (1 : ℤ) c X).mpr hX
+
 private lemma sliceIic_of_shift_one (P : Slicing D) {c : ℝ} {X : D} (hX : P.sliceIic c X) :
     P.sliceIic (c + 1) (X⟦(1 : ℤ)⟧) := by simpa using (P.sliceIic_shift_iff (1 : ℤ) c X).mpr hX
+
 private lemma slice_of_forall_sliceIoi_and_sliceIic (P : Slicing D) {φ : ℝ} {X : D}
     (hgt : ∀ α < φ, P.sliceIoi α X) (hle : P.sliceIic φ X) : P.slice φ X := by
   by_cases h0 : IsZero X
@@ -308,17 +322,20 @@ private lemma slice_of_forall_sliceIoi_and_sliceIic (P : Slicing D) {φ : ℝ} {
         hT₂ ⟨T₂.length - 1, Nat.sub_lt ((P.tower_length_pos_iff T₂).mpr h0) zero_lt_one⟩]
     have heq := le_antisymm (P.botPhase_le_topPhase X h0) (hbot_ge.trans' htop_le)
     exact (le_antisymm htop_le (heq ▸ hbot_ge)) ▸ (P.botPhase_eq_topPhase_iff X h0).mp heq
+
 private lemma exists_distTriang_of_iso₃ {T : Triangle D} (hT : T ∈ distTriang D) {W : D}
     (e : T.obj₃ ≅ W) : ∃ (v : T.obj₂ ⟶ W) (w : W ⟶ T.obj₁⟦(1 : ℤ)⟧),
       Triangle.mk T.mor₁ v w ∈ distTriang D :=
   ⟨T.mor₂ ≫ e.hom, e.inv ≫ T.mor₃, isomorphic_distinguished _ hT _
     (Triangle.isoMk _ _ (Iso.refl _) (Iso.refl _) e.symm (by simp) (by simp) (by simp))⟩
+
 private lemma exists_distTriang_of_iso₁ {T : Triangle D} (hT : T ∈ distTriang D) {W : D}
     (e : T.obj₁ ≅ W) : ∃ (u : W ⟶ T.obj₂) (w : T.obj₃ ⟶ W⟦(1 : ℤ)⟧),
       Triangle.mk u T.mor₂ w ∈ distTriang D :=
   ⟨e.inv ≫ T.mor₁, T.mor₃ ≫ e.hom⟦(1 : ℤ)⟧', isomorphic_distinguished _ hT _
     (Triangle.isoMk _ _ e.symm (Iso.refl _) (Iso.refl _) (by simp) (by simp)
       (by simp [← Functor.map_comp]))⟩
+
 private lemma exists_distTriang_biprod {X₁ X₂ X₃ Y₁ Y₂ Y₃ : D}
     {u : X₁ ⟶ X₂} {v : X₂ ⟶ X₃} {w : X₃ ⟶ X₁⟦(1 : ℤ)⟧}
     {u' : Y₁ ⟶ Y₂} {v' : Y₂ ⟶ Y₃} {w' : Y₃ ⟶ Y₁⟦(1 : ℤ)⟧}
@@ -342,6 +359,7 @@ private lemma exists_distTriang_biprod {X₁ X₂ X₃ Y₁ Y₂ Y₃ : D}
         (by dsimp [productTriangle]; rw [assoc, assoc, e₃.inv_hom_id, comp_id])
         (by dsimp [productTriangle]; rw [assoc, assoc, ← Functor.map_comp, e₁.inv_hom_id,
           Functor.map_id, comp_id]))⟩
+
 private lemma exists_terminal_tower_triangle {slice : ℝ → ObjectProperty D} {Z : D}
     (TZ : HarderNarasimhanTower slice Z) (m : ℕ) (hm : TZ.length = m + 1) :
     ∃ (u : TZ.obj ⟨m, by omega⟩ ⟶ Z) (p : Z ⟶ TZ.grade ⟨m, by omega⟩),
@@ -359,29 +377,35 @@ variable [IsTriangulated D]
 private lemma tStructure_isLE_zero_iff (P : Slicing D) (c : ℝ) (X : D) :
     (P.tStructure c).IsLE X 0 ↔ P.sliceIoi c X := by
   rw [← (P.tStructure c).le_iff_isLE, Slicing.tStructure_le]; simp
+
 private lemma tStructure_isGE_one_iff (P : Slicing D) (c : ℝ) (X : D) :
     (P.tStructure c).IsGE X 1 ↔ P.sliceIic c X := by
   rw [← (P.tStructure c).ge_iff_isGE, Slicing.tStructure_ge]; simp
+
 private lemma sliceIoi_of_distTriang (P : Slicing D) (c : ℝ) {X Y Z : D}
     {u : X ⟶ Y} {v : Y ⟶ Z} {w : Z ⟶ X⟦(1 : ℤ)⟧} (hT : Triangle.mk u v w ∈ distTriang D)
     (hX : P.sliceIoi c X) (hZ : P.sliceIoi c Z) : P.sliceIoi c Y :=
   (tStructure_isLE_zero_iff P c Y).mp <| (P.tStructure c).isLE₂ _ hT 0
     ((tStructure_isLE_zero_iff P c X).mpr hX) ((tStructure_isLE_zero_iff P c Z).mpr hZ)
+
 private lemma sliceIic_of_distTriang (P : Slicing D) (c : ℝ) {X Y Z : D}
     {u : X ⟶ Y} {v : Y ⟶ Z} {w : Z ⟶ X⟦(1 : ℤ)⟧} (hT : Triangle.mk u v w ∈ distTriang D)
     (hX : P.sliceIic c X) (hZ : P.sliceIic c Z) : P.sliceIic c Y :=
   (tStructure_isGE_one_iff P c Y).mp <| (P.tStructure c).isGE₂ _ hT 1
     ((tStructure_isGE_one_iff P c X).mpr hX) ((tStructure_isGE_one_iff P c Z).mpr hZ)
+
 private lemma sliceIoc_of_distTriang (P : Slicing D) (a b : ℝ) {X Y Z : D}
     {u : X ⟶ Y} {v : Y ⟶ Z} {w : Z ⟶ X⟦(1 : ℤ)⟧} (hT : Triangle.mk u v w ∈ distTriang D)
     (hX : P.sliceIoc a b X) (hZ : P.sliceIoc a b Z) : P.sliceIoc a b Y :=
   ⟨sliceIoi_of_distTriang P a hT hX.1 hZ.1, sliceIic_of_distTriang P b hT hX.2 hZ.2⟩
+
 private lemma exists_cutoff_triangle (P : Slicing D) (c : ℝ) (E : D) :
     ∃ (X Z : D) (u : X ⟶ E) (v : E ⟶ Z) (w : Z ⟶ X⟦(1 : ℤ)⟧),
       Triangle.mk u v w ∈ distTriang D ∧ P.sliceIoi c X ∧ P.sliceIic c Z := by
   obtain ⟨X, Z, hX, hZ, u, v, w, hT⟩ := (P.tStructure c).exists_triangle_zero_one E
   exact ⟨X, Z, u, v, w, hT, (tStructure_isLE_zero_iff P c X).mp ⟨hX⟩,
     (tStructure_isGE_one_iff P c Z).mp ⟨hZ⟩⟩
+
 private lemma sliceIic_of_triangle_and_hom_zero (P : Slicing D) (θ : ℝ) {K I Y : D}
     {u : K ⟶ I} {v : I ⟶ Y} {w : Y ⟶ K⟦(1 : ℤ)⟧} (hΔ : Triangle.mk u v w ∈ distTriang D)
     (hK : P.sliceIic 0 K) (hY : P.sliceIic θ Y) (hθ : 0 ≤ θ) : P.sliceIic θ I := by
@@ -396,6 +420,7 @@ private lemma sliceIic_of_triangle_and_hom_zero (P : Slicing D) (θ : ℝ) {K I 
     (sliceIic_of_shift_neg_one P hIle) r
   have hIgt0 : IsZero Igt := (IsZero.iff_id_eq_zero Igt).mpr (by rw [hr, hr0, zero_comp]; rfl)
   exact (P.sliceIic θ).prop_of_iso (Triangle.obj₂IsoObj₃OfIsZero₁ hIΔ hIgt0).symm hIle
+
 private lemma sliceIoi_of_triangle_and_hom_zero (P : Slicing D) (θ : ℝ) {K J Y : D}
     {u : Y ⟶ J} {v : J ⟶ K⟦(1 : ℤ)⟧} {w : K⟦(1 : ℤ)⟧ ⟶ Y⟦(1 : ℤ)⟧}
     (hΔ : Triangle.mk u v w ∈ distTriang D) (hY : P.sliceIoi θ Y) (hK : P.sliceIoi 0 K)
@@ -414,6 +439,7 @@ private lemma sliceIoi_of_triangle_and_hom_zero (P : Slicing D) (θ : ℝ) {K J 
     (sliceIoi_of_shift_one P hJgt) hJle r
   have hJle0 : IsZero Jle := (IsZero.iff_id_eq_zero Jle).mpr (by rw [hr, hr0, comp_zero]; rfl)
   exact (P.sliceIoi θ).prop_of_iso (Triangle.obj₁IsoObj₂OfIsZero₃ hJΔ hJle0) hJgt
+
 private lemma exists_strictAnti_cutoff {m : ℕ} (p : Fin m → ℝ) (hp : StrictAnti p) (c : ℝ)
     (strictLeft : Bool) : ∃ k ≤ m,
       (∀ i : Fin m, i.1 < k → if strictLeft then c < p i else c ≤ p i) ∧
@@ -560,6 +586,7 @@ private lemma tower_phase_mem_Ioc_of_sliceIoc (σ : BridgelandPreStability D) {a
     rw [σ.slicing.botPhase_eq T T₁ h0]; exact hT₁ _
   exact ⟨hbot.trans_le (T.phase_strictAnti.antitone (Fin.mk_le_mk.mpr (Nat.le_sub_one_of_lt i.2))),
     (T.phase_strictAnti.antitone (Fin.mk_le_mk.mpr (Nat.zero_le i.1))).trans htop⟩
+
 omit [IsTriangulated D] in
 private lemma charge_polar_of_slice (σ : BridgelandPreStability D) {φ : ℝ} {A : D}
     (hslice : σ.slicing.slice φ A) :
@@ -575,13 +602,17 @@ private lemma charge_polar_of_slice (σ : BridgelandPreStability D) {φ : ℝ} {
     rw [hZ]
     simp [harg, Complex.mul_re, Complex.mul_im, Complex.exp_ofReal_mul_I_re,
       Complex.exp_ofReal_mul_I_im, abs_of_pos hm]
+
 private noncomputable def phaseProj (θ : ℝ) (z : ℂ) : ℝ :=
   (z * Complex.exp (-((Real.pi * θ : ℝ) : ℂ) * Complex.I)).im
+
 private lemma phaseProj_add (θ : ℝ) (z w : ℂ) :
     phaseProj θ (z + w) = phaseProj θ z + phaseProj θ w := by simp [phaseProj, add_mul]
+
 private lemma phaseProj_sum {ι : Type*} (s : Finset ι) (θ : ℝ) (f : ι → ℂ) :
     phaseProj θ (∑ i ∈ s, f i) = ∑ i ∈ s, phaseProj θ (f i) := by
   simp [phaseProj, Finset.sum_mul, Complex.im_sum]
+
 omit [IsTriangulated D] in
 private lemma phaseProj_charge_of_slice (σ : BridgelandPreStability D) {φ : ℝ} {A : D}
     (hslice : σ.slicing.slice φ A) (θ : ℝ) :
@@ -592,6 +623,7 @@ private lemma phaseProj_charge_of_slice (σ : BridgelandPreStability D) {φ : �
     show -((Real.pi * θ : ℝ) : ℂ) * Complex.I = ((-(Real.pi * θ) : ℝ) : ℂ) * Complex.I by
       push_cast; ring, hre, him, Real.sin_neg, Real.cos_neg, mul_sub, Real.sin_sub]
   ring
+
 omit [IsTriangulated D] in
 private lemma phaseProj_nonneg_of_sliceIoc (σ : BridgelandPreStability D) {θ : ℝ}
     (hθ : θ ∈ Set.Icc (0 : ℝ) 1) {E : D} (hE : σ.slicing.sliceIoc θ 1 E) :
@@ -603,6 +635,7 @@ private lemma phaseProj_nonneg_of_sliceIoc (σ : BridgelandPreStability D) {θ :
   rw [σ.phaseProj_charge_of_slice (T.grade_mem i) θ]
   exact mul_nonneg (norm_nonneg _) (Real.sin_nonneg_of_nonneg_of_le_pi
     (by nlinarith [Real.pi_pos, hi.1]) (by nlinarith [Real.pi_pos, hθ.1, hi.2]))
+
 omit [IsTriangulated D] in
 private lemma phaseProj_nonpos_of_sliceIoc (σ : BridgelandPreStability D) {θ : ℝ}
     (hθ : θ ∈ Set.Icc (0 : ℝ) 1) {E : D} (hE : σ.slicing.sliceIoc 0 θ E) :
@@ -617,6 +650,7 @@ private lemma phaseProj_nonpos_of_sliceIoc (σ : BridgelandPreStability D) {θ :
     neg_nonpos]
   exact Real.sin_nonneg_of_nonneg_of_le_pi
     (by nlinarith [Real.pi_pos, hi.2]) (by nlinarith [Real.pi_pos, hθ.2, hi.1])
+
 private lemma phaseProj_le_cutoff_of_heart_subobj (σ : BridgelandPreStability D) {θ : ℝ}
     (hθ : θ ∈ Set.Icc (0 : ℝ) 1) {X Y Q Ygt Yle : D}
     {u : X ⟶ Y} {v : Y ⟶ Q} {w : Q ⟶ X⟦(1 : ℤ)⟧} (hΔ : Triangle.mk u v w ∈ distTriang D)
@@ -653,6 +687,7 @@ private lemma phaseProj_le_cutoff_of_heart_subobj (σ : BridgelandPreStability D
     have h0 := TauCeti.TriangulatedK0.of_distTriang hJΔ; dsimp at h0; rw [h0, map_add]
   rw [hKI, hKJ, phaseProj_add, phaseProj_add]
   linarith [σ.phaseProj_nonpos_of_sliceIoc hθ hI, σ.phaseProj_nonneg_of_sliceIoc hθ hJ]
+
 private lemma phaseProj_cutoff_triangle_le (σ : BridgelandPreStability D) {θ : ℝ}
     (hθ : θ ∈ Set.Icc (0 : ℝ) 1) {A C B Agt Ale Cgt Cle Bgt Ble : D}
     {u : A ⟶ C} {v : C ⟶ B} {w : B ⟶ A⟦(1 : ℤ)⟧} (hΔ : Triangle.mk u v w ∈ distTriang D)
@@ -710,10 +745,12 @@ private lemma phaseProj_cutoff_triangle_le (σ : BridgelandPreStability D) {θ :
       σ.charge (TauCeti.TriangulatedK0.of Mgt) + σ.charge (TauCeti.TriangulatedK0.of I') := by
     have h0 := TauCeti.TriangulatedK0.of_distTriang hI'Δ; dsimp at h0; rw [h0, map_add]
   rw [hCeq, phaseProj_add]; linarith
+
 private noncomputable def heartProfile (σ : BridgelandPreStability D) (E : D) (θ : ℝ) : ℝ :=
   let T := (σ.slicing.exists_harderNarasimhan E).some
   ∑ i : Fin T.length, if θ < T.phase i then
     ‖σ.charge (TauCeti.TriangulatedK0.of (T.grade i))‖ * Real.sin (Real.pi * (T.phase i - θ)) else 0
+
 private lemma heartProfile_eq_phaseProj_cutoff (σ : BridgelandPreStability D) {E Egt Ele : D}
     {θ : ℝ} {a : Egt ⟶ E} {b : E ⟶ Ele} {c : Ele ⟶ Egt⟦(1 : ℤ)⟧}
     (hΔ : Triangle.mk a b c ∈ distTriang D)
@@ -741,6 +778,7 @@ private lemma heartProfile_eq_phaseProj_cutoff (σ : BridgelandPreStability D) {
     (fun _ _ ↦ Finset.mem_univ _) (fun _ _ _ _ heq ↦ Fin.ext (Fin.mk.inj heq))
     (fun j _ ↦ ⟨Fin.castLE hk j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt _ j.2⟩, Fin.ext rfl⟩)
     (fun _ _ ↦ rfl)
+
 private lemma intervalIntegral_sum_finset {ι : Type*} (s : Finset ι)
     (f : ι → ℝ → ℝ) (a b : ℝ) (hf : ∀ i ∈ s, IntervalIntegrable (f i) MeasureTheory.volume a b) :
     IntervalIntegrable (fun x ↦ ∑ i ∈ s, f i x) MeasureTheory.volume a b ∧
@@ -753,6 +791,7 @@ private lemma intervalIntegral_sum_finset {ι : Type*} (s : Finset ι)
     have hIntI := hf i (Finset.mem_insert_self i s)
     refine ⟨by simpa [Finset.sum_insert hi] using hIntI.add hIntS, ?_⟩
     simp_rw [Finset.sum_insert hi]; rw [intervalIntegral.integral_add hIntI hIntS, hEqS]
+
 private lemma integral_exp_sin_single (φ t : ℝ) (hφ : 0 ≤ φ) (hφ1 : φ ≤ 1) :
     IntervalIntegrable
         (fun θ ↦ (if θ < φ then Real.sin (Real.pi * (φ - θ)) else 0) * Real.exp (θ * t))
@@ -800,6 +839,7 @@ private lemma integral_exp_sin_single (φ t : ℝ) (hφ : 0 ≤ φ) (hφ1 : φ �
   dsimp [F]
   simp only [sub_self, mul_zero, Real.sin_zero, Real.cos_zero, zero_mul, Real.exp_zero, sub_zero]
   ring
+
 omit [IsTriangulated D] in
 private lemma heart_weightedMass_integral_identity (σ : BridgelandPreStability D) {E : D}
     (hE : σ.slicing.sliceIoc 0 1 E) (t : ℝ) :
@@ -833,6 +873,7 @@ private lemma heart_weightedMass_integral_identity (σ : BridgelandPreStability 
       (σ.tower_phase_mem_Ioc_of_sliceIoc hE T i).2).2,
     (σ.charge_polar_of_slice (T.grade_mem i)).1, (σ.charge_polar_of_slice (T.grade_mem i)).2]
   ring
+
 private lemma weightedMass_triangle_le_of_sliceIoc (σ : BridgelandPreStability D) {A C B : D}
     {u : A ⟶ C} {v : C ⟶ B} {w : B ⟶ A⟦(1 : ℤ)⟧} (hΔ : Triangle.mk u v w ∈ distTriang D)
     (hA : σ.slicing.sliceIoc 0 1 A) (hB : σ.slicing.sliceIoc 0 1 B) (t : ℝ) :
@@ -861,12 +902,14 @@ private lemma weightedMass_triangle_le_of_sliceIoc (σ : BridgelandPreStability 
   have hmul := mul_le_mul_of_nonneg_left hint_le (by positivity : 0 ≤ t ^ 2 + Real.pi ^ 2)
   rw [hZ, Complex.add_im, Complex.add_re] at hEqC
   exact le_of_mul_le_mul_left (by linarith) Real.pi_pos
+
 omit [IsTriangulated D] in
 private lemma re_charge_eq_neg_norm_of_slice_one (σ : BridgelandPreStability D) {X : D}
     (hX : σ.slicing.slice 1 X) :
     (σ.charge (TauCeti.TriangulatedK0.of X)).re = -‖σ.charge (TauCeti.TriangulatedK0.of X)‖ ∧
       (σ.charge (TauCeti.TriangulatedK0.of X)).im = 0 := by
   simpa [Real.cos_pi, Real.sin_pi] using σ.charge_polar_of_slice hX
+
 omit [IsTriangulated D] in
 private lemma slice_one_of_sliceIoc_im_eq_zero (σ : BridgelandPreStability D) {K : D}
     (hK : σ.slicing.sliceIoc 0 1 K) (him : (σ.charge (TauCeti.TriangulatedK0.of K)).im = 0) :

@@ -694,22 +694,28 @@ private lemma E₂_dlo : DenselyOrdered E₂Carrier ∧ NoMaxOrder E₂Carrier �
       show min (-1) (a.1 - 1) < a.1 from lt_of_le_of_lt (min_le_right _ _) (sub_one_lt a.1)⟩⟩⟩
 
 private def E₀C : ℕ → ℚ := fun n ↦ (n : ℚ)
+
 private def E₁C : ℕ → ℚ := fun n ↦ -(1 / ((n : ℚ) + 1))
+
 private def E₂C : ℕ → E₂Carrier := fun n ↦
   ⟨-(1 / ((n : ℚ) + 1)), neg_ne_zero.mpr (one_div_ne_zero (by positivity))⟩
 
 private lemma E₀C_strictMono : StrictMono E₀C := Nat.strictMono_cast
+
 private lemma E₁C_strictMono : StrictMono E₁C := strictMono_nat_of_lt_succ fun n ↦ by
   simp only [E₁C, neg_lt_neg_iff]
   exact one_div_lt_one_div_of_lt (by positivity) (by push_cast; linarith)
+
 private lemma E₂C_strictMono : StrictMono E₂C := fun _ _ h ↦ E₁C_strictMono h
 
 private lemma E₀_models :
     @Theory.Model ehrenfeuchtLanguage ℚ (ehrenfeuchtStructure E₀C) ehrenfeuchtTheory :=
   model_ehrenfeuchtTheory_of_strictMono E₀C_strictMono
+
 private lemma E₁_models :
     @Theory.Model ehrenfeuchtLanguage ℚ (ehrenfeuchtStructure E₁C) ehrenfeuchtTheory :=
   model_ehrenfeuchtTheory_of_strictMono E₁C_strictMono
+
 private lemma E₂_models :
     @Theory.Model ehrenfeuchtLanguage E₂Carrier (ehrenfeuchtStructure E₂C) ehrenfeuchtTheory :=
   have ⟨_, _, _⟩ := E₂_dlo; model_ehrenfeuchtTheory_of_strictMono E₂C_strictMono

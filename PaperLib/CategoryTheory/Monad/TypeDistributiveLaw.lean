@@ -46,15 +46,19 @@ def writerTypeMonad (W : Type u) [Monoid W] : Monad (Type u) where
   assoc _ := by ext ⟨w₁, w₂, w₃, _⟩ <;> [exact (mul_assoc w₁ w₂ w₃).symm; rfl]
   left_unit _ := by ext ⟨w, _⟩ <;> [exact one_mul w; rfl]
   right_unit _ := by ext ⟨w, _⟩ <;> [exact mul_one w; rfl]
+
 /-- Object action of `writerTypeMonad W` at `X`. -/
 @[simp, grind =] lemma writerTypeMonad_obj (W X : Type u) [Monoid W] :
     (writerTypeMonad W).obj X = (W × X) := rfl
+
 /-- Morphism action of `writerTypeMonad W` on `f : X ⟶ Y` evaluated at `p : W × X`. -/
 @[simp, grind =] lemma writerTypeMonad_map_apply (W : Type u) [Monoid W] {X Y : Type u}
     (f : X ⟶ Y) (p : W × X) : (dsimp% (writerTypeMonad W).map f p) = (p.1, f p.2) := rfl
+
 /-- Unit evaluation of `writerTypeMonad W` at `x : X`. -/
 @[simp, grind =] lemma writerTypeMonad_η_app_apply (W X : Type u) [Monoid W] (x : X) :
     (dsimp% (writerTypeMonad W).η.app X x) = ((1 : W), x) := rfl
+
 /-- Multiplication evaluation of `writerTypeMonad W` at `p : W × (W × X)`. -/
 @[simp, grind =] lemma writerTypeMonad_μ_app_apply (W X : Type u) [Monoid W] (p : W × (W × X)) :
     (dsimp% (writerTypeMonad W).μ.app X p) = (p.1 * p.2.1, p.2.2) := rfl
@@ -70,15 +74,19 @@ def exceptTypeMonad (E : Type u) : Monad (Type u) where
   assoc _ := by ext x; rcases x with e | (e | (e | x)) <;> rfl
   left_unit _ := by ext x; cases x <;> rfl
   right_unit _ := by ext x; cases x <;> rfl
+
 /-- Object action of `exceptTypeMonad E` at `X`. -/
 @[simp, grind =] lemma exceptTypeMonad_obj (E X : Type u) :
     (exceptTypeMonad E).obj X = (E ⊕ X) := rfl
+
 /-- Morphism action of `exceptTypeMonad E` on `f : X ⟶ Y` evaluated at `s : E ⊕ X`. -/
 @[simp, grind =] lemma exceptTypeMonad_map_apply (E : Type u) {X Y : Type u} (f : X ⟶ Y)
     (s : E ⊕ X) : (dsimp% (exceptTypeMonad E).map f s) = Sum.map _root_.id f s := rfl
+
 /-- Unit evaluation of `exceptTypeMonad E` at `x : X`. -/
 @[simp, grind =] lemma exceptTypeMonad_η_app_apply (E X : Type u) (x : X) :
     (dsimp% (exceptTypeMonad E).η.app X x) = (Sum.inr x : E ⊕ X) := rfl
+
 /-- Multiplication evaluation of `exceptTypeMonad E` at `s : E ⊕ (E ⊕ X)`. -/
 @[simp, grind =] lemma exceptTypeMonad_μ_app_apply (E X : Type u) (s : E ⊕ (E ⊕ X)) :
     (dsimp% (exceptTypeMonad E).μ.app X s) = Sum.elim Sum.inl _root_.id s := rfl
@@ -92,10 +100,12 @@ def writerExceptDistributiveLaw (W E : Type u) [Monoid W] :
   unit_right _ := rfl
   mul_left _ := by ext ⟨_, _, s⟩; cases s <;> rfl
   mul_right _ := by ext ⟨_, s⟩; rcases s with e | (e | x) <;> rfl
+
 /-- Evaluation of `writerExceptDistributiveLaw W E` on an exception `Sum.inl e`. -/
 @[simp, grind =] lemma writerExceptDistributiveLaw_app_inl (W E X : Type u) [Monoid W]
     (w : W) (e : E) : (dsimp% (writerExceptDistributiveLaw W E).app X (w, Sum.inl e)) = Sum.inl e :=
   rfl
+
 /-- Evaluation of `writerExceptDistributiveLaw W E` on a value `Sum.inr x`. -/
 @[simp, grind =] lemma writerExceptDistributiveLaw_app_inr (W E X : Type u) [Monoid W]
     (w : W) (x : X) :
@@ -144,14 +154,18 @@ def setTypeMonad : Monad (Type u) where
   right_unit _ := TypeCat.Hom.ext <| TypeCat.Fun.ext <| funext fun _ ↦ Set.ext fun _ ↦
     ⟨fun ⟨_, ⟨x', hx', rfl⟩, hxx'⟩ ↦ Set.mem_singleton_iff.mp hxx' ▸ hx',
      fun hx ↦ ⟨{_}, ⟨_, hx, rfl⟩, rfl⟩⟩
+
 /-- Object action of `setTypeMonad` at `X`. -/
 @[simp, grind =] lemma setTypeMonad_obj (X : Type u) : setTypeMonad.obj X = Set X := rfl
+
 /-- Morphism action of `setTypeMonad` on `f : X ⟶ Y` evaluated at `A : Set X`. -/
 @[simp, grind =] lemma setTypeMonad_map_apply {X Y : Type u} (f : X ⟶ Y) (A : Set X) :
     (dsimp% setTypeMonad.map f A) = f '' A := rfl
+
 /-- Unit evaluation of `setTypeMonad` at `x : X`. -/
 @[simp, grind =] lemma setTypeMonad_η_app_apply (X : Type u) (x : X) :
     (dsimp% setTypeMonad.η.app X x) = ({x} : Set X) := rfl
+
 /-- Multiplication evaluation of `setTypeMonad` at `𝒜 : Set (Set X)`. -/
 @[simp, grind =] lemma setTypeMonad_μ_app_apply (X : Type u) (𝒜 : Set (Set X)) :
     (dsimp% setTypeMonad.μ.app X 𝒜) = ⋃₀ 𝒜 := rfl

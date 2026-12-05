@@ -700,6 +700,7 @@ end TypeDHomotopyEquivBoxTensor
 section DualNumberMasseyWitness
 
 private abbrev D2 := DualNumber (ZMod 2)
+
 private abbrev M2 := ZMod 2 × ZMod 2
 
 namespace DualNumberMassey

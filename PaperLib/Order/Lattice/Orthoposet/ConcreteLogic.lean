@@ -111,30 +111,40 @@ instance instSetLike : SetLike (ConcreteLogic P) (Set P) where
 
 /-- Partial order on `ConcreteLogic P` given by inclusion of subset families. -/
 instance instPartialOrder : PartialOrder (ConcreteLogic P) := .ofSetLike (ConcreteLogic P)
+
 /-- Normalization of `carrier` membership to `SetLike` membership. -/
 @[simp] theorem mem_carrier {A : Set P} : A ∈ L.carrier ↔ A ∈ L := Iff.rfl
+
 /-- Two concrete logics on `P` are equal if they contain the same subsets of `P`. -/
 @[ext] theorem ext {L₁ L₂ : ConcreteLogic P} (h : ∀ A : Set P, A ∈ L₁ ↔ A ∈ L₂) : L₁ = L₂ :=
   SetLike.ext h
+
 /-- The ambient set `Set.univ` belongs to every concrete logic. -/
 @[simp] theorem univ_mem (L : ConcreteLogic P) : Set.univ ∈ L := L.univ_mem'
+
 /-- Every concrete logic is closed under set complementation `Aᶜ`. -/
 theorem compl_mem {A : Set P} (hA : A ∈ L) : Aᶜ ∈ L := L.compl_mem' hA
+
 /-- Set complementation preserves and reflects membership in a concrete logic. -/
 @[simp, grind =] theorem compl_mem_iff {A : Set P} : Aᶜ ∈ L ↔ A ∈ L :=
   ⟨fun h ↦ _root_.compl_compl A ▸ L.compl_mem h, L.compl_mem⟩
+
 /-- The empty set `∅` belongs to every concrete logic. -/
 @[simp] theorem empty_mem (L : ConcreteLogic P) : (∅ : Set P) ∈ L :=
   Set.compl_univ ▸ L.compl_mem L.univ_mem
+
 /-- Relative complement in `Set.univ` preserves membership in a concrete logic. -/
 theorem sdiff_univ_mem {A : Set P} (hA : A ∈ L) : Set.univ \ A ∈ L :=
   Set.compl_eq_univ_sdiff A ▸ L.compl_mem hA
+
 /-- Every concrete logic is closed under binary unions of disjoint subsets. -/
 theorem union_mem_of_disjoint {A B : Set P} (hA : A ∈ L) (hB : B ∈ L) (h : Disjoint A B) :
     A ∪ B ∈ L := L.union_mem_of_disjoint' hA hB h
+
 /-- Closure of a concrete logic under binary unions of subsets with empty intersection. -/
 theorem union_mem_of_inter_eq_empty {A B : Set P} (hA : A ∈ L) (hB : B ∈ L) (h : A ∩ B = ∅) :
     A ∪ B ∈ L := L.union_mem_of_disjoint hA hB (Set.disjoint_iff_inter_eq_empty.mpr h)
+
 /-- Closure of a concrete logic under binary unions when `A ⊆ Bᶜ`. -/
 theorem union_mem_of_subset_compl {A B : Set P} (hA : A ∈ L) (hB : B ∈ L) (h : A ⊆ Bᶜ) :
     A ∪ B ∈ L := L.union_mem_of_disjoint hA hB (Set.disjoint_left.mpr fun _ ha hb ↦ h ha hb)
@@ -165,29 +175,36 @@ theorem biUnion_finset_mem_of_pairwise_disjoint {ι : Type*} {s : Finset ι} {f 
 /-- Greatest concrete logic `⊤` on `P`, consisting of the full power set `Set.univ`. -/
 instance instTop : Top (ConcreteLogic P) where
   top := ⟨Set.univ, Set.mem_univ _, fun _ ↦ Set.mem_univ _, fun _ _ _ ↦ Set.mem_univ _⟩
+
 /-- Every subset of `P` belongs to the top concrete logic `⊤`. -/
 @[simp] theorem mem_top (A : Set P) : A ∈ (⊤ : ConcreteLogic P) := Set.mem_univ A
+
 /-- Least concrete logic `⊥` on `P`, consisting only of `∅` and `Set.univ`. -/
 instance instBot : Bot (ConcreteLogic P) where
   bot := ⟨{∅, Set.univ}, Or.inr rfl, by rintro A (rfl | rfl) <;> simp,
     by rintro A B (rfl | rfl) (rfl | rfl) _ <;> simp⟩
+
 /-- Membership in the least concrete logic `⊥` holds iff the subset is `∅` or `Set.univ`. -/
 @[simp, grind =] theorem mem_bot {A : Set P} :
     A ∈ (⊥ : ConcreteLogic P) ↔ A = ∅ ∨ A = Set.univ := Iff.rfl
+
 /-- Binary intersection of concrete logics on `P`. -/
 instance instMin : Min (ConcreteLogic P) where
   min L₁ L₂ := ⟨(L₁ : Set (Set P)) ∩ L₂, ⟨L₁.univ_mem, L₂.univ_mem⟩,
     fun h ↦ ⟨L₁.compl_mem h.1, L₂.compl_mem h.2⟩,
     fun hA hB h ↦ ⟨L₁.union_mem_of_disjoint hA.1 hB.1 h, L₂.union_mem_of_disjoint hA.2 hB.2 h⟩⟩
+
 /-- Membership in the binary intersection `L₁ ⊓ L₂` of concrete logics. -/
 @[simp, grind =] theorem mem_inf {L₁ L₂ : ConcreteLogic P} {A : Set P} :
     A ∈ L₁ ⊓ L₂ ↔ A ∈ L₁ ∧ A ∈ L₂ := Iff.rfl
+
 /-- Arbitrary intersection of a family of concrete logics on `P`. -/
 instance instInfSet : InfSet (ConcreteLogic P) where
   sInf S := ⟨⋂ L ∈ S, (L : Set (Set P)), Set.mem_iInter₂.mpr fun L _ ↦ L.univ_mem,
     fun hA ↦ Set.mem_iInter₂.mpr fun L hL ↦ L.compl_mem (Set.mem_iInter₂.mp hA L hL),
     fun hA hB h ↦ Set.mem_iInter₂.mpr fun L hL ↦
       L.union_mem_of_disjoint (Set.mem_iInter₂.mp hA L hL) (Set.mem_iInter₂.mp hB L hL) h⟩
+
 /-- Membership in the infimum `sInf S` of a set of concrete logics. -/
 @[simp, grind =] theorem mem_sInf {S : Set (ConcreteLogic P)} {A : Set P} :
     A ∈ sInf S ↔ ∀ L ∈ S, A ∈ L := by rw [← SetLike.mem_coe]; exact Set.mem_iInter₂
@@ -201,13 +218,17 @@ variable {P : Type*} {L : ConcreteLogic P}
 /-- Set-inclusion partial order on elements of a concrete logic `L`. -/
 instance instPartialOrderCoe (L : ConcreteLogic P) : PartialOrder L :=
   PartialOrder.lift Subtype.val Subtype.coe_injective
+
 /-- Least element `⊥ = ∅` of a concrete logic `L`. -/
 instance instBotCoe (L : ConcreteLogic P) : Bot L where bot := ⟨∅, L.empty_mem⟩
+
 /-- Greatest element `⊤ = Set.univ` of a concrete logic `L`. -/
 instance instTopCoe (L : ConcreteLogic P) : Top L where top := ⟨Set.univ, L.univ_mem⟩
+
 /-- Set complementation `Aᶜ = Set.univ \ A` as an operation on a concrete logic `L`. -/
 instance instComplCoe (L : ConcreteLogic P) : Compl L where
   compl A := ⟨(A : Set P)ᶜ, L.compl_mem A.2⟩
+
 /-- Bounded-order structure `(∅, Set.univ)` on a concrete logic `L`. -/
 instance instBoundedOrderCoe (L : ConcreteLogic P) : BoundedOrder L where
   top := ⊤
@@ -217,18 +238,24 @@ instance instBoundedOrderCoe (L : ConcreteLogic P) : BoundedOrder L where
 
 /-- Coercion of `⊥ : L` to `Set P` is `∅`. -/
 @[simp, norm_cast] theorem coe_bot (L : ConcreteLogic P) : ((⊥ : L) : Set P) = ∅ := rfl
+
 /-- Coercion of `⊤ : L` to `Set P` is `Set.univ`. -/
 @[simp, norm_cast] theorem coe_top (L : ConcreteLogic P) : ((⊤ : L) : Set P) = Set.univ := rfl
+
 /-- Coercion of `Aᶜ : L` to `Set P` is `(A : Set P)ᶜ`. -/
 @[simp, norm_cast, grind =] theorem coe_compl (A : L) : ((Aᶜ : L) : Set P) = (A : Set P)ᶜ := rfl
+
 /-- Set inclusion on coerced elements is equivalent to `≤` in `L`. -/
 @[norm_cast, grind =] theorem coe_le_coe {A B : L} : (A : Set P) ⊆ B ↔ A ≤ B := Iff.rfl
+
 /-- Comparison of subtype constructors in `L` reduces to set inclusion. -/
 @[grind =] theorem mk_le_mk {A B : Set P} {hA : A ∈ L} {hB : B ∈ L} :
     (⟨A, hA⟩ : L) ≤ ⟨B, hB⟩ ↔ A ⊆ B := Iff.rfl
+
 /-- Disjoint binary union `A ∪ B` of two disjoint elements `A, B` in a concrete logic `L`. -/
 def disjointUnion (L : ConcreteLogic P) (A B : L) (h : Disjoint (A : Set P) B) : L :=
   ⟨(A : Set P) ∪ B, L.union_mem_of_disjoint A.2 B.2 h⟩
+
 /-- Coercion of `L.disjointUnion A B h` to `Set P` is `(A : Set P) ∪ B`. -/
 @[simp, norm_cast, grind =] theorem coe_disjointUnion (L : ConcreteLogic P) (A B : L)
     (h : Disjoint (A : Set P) B) :
@@ -247,14 +274,17 @@ instance instOrthoposetCoe (L : ConcreteLogic P) : Orthoposet L where
 /-- Orthogonality in a concrete logic coincides with inclusion in the set complement `A ⊆ Bᶜ`. -/
 theorem orthogonal_iff_subset_compl {A B : L} :
     Orthogonal A B ↔ (A : Set P) ⊆ (B : Set P)ᶜ := orthogonal_iff A B
+
 /-- Orthogonality in a concrete logic coincides with set-theoretic disjointness `Disjoint A B`. -/
 @[grind =] theorem orthogonal_iff_disjoint {A B : L} :
     Orthogonal A B ↔ Disjoint (A : Set P) B :=
   orthogonal_iff_subset_compl.trans Set.subset_compl_iff_disjoint_right
+
 /-- Orthogonality in a concrete logic coincides with empty intersection `A ∩ B = ∅`. -/
 theorem orthogonal_iff_inter_eq_empty {A B : L} :
     Orthogonal A B ↔ (A : Set P) ∩ B = ∅ :=
   orthogonal_iff_disjoint.trans Set.disjoint_iff_inter_eq_empty
+
 /-- Disjoint union `L.disjointUnion A B h` is the least upper bound of `{A, B}` in `L`. -/
 theorem isLUB_disjointUnion (L : ConcreteLogic P) {A B : L} (h : Disjoint (A : Set P) B) :
     IsLUB {A, B} (L.disjointUnion A B h) :=
@@ -277,10 +307,12 @@ instance instOrthomodularPosetCoe (L : ConcreteLogic P) : OrthomodularPoset L :=
 theorem disjointUnion_eq_orthJoin (L : ConcreteLogic P) (A B : L) (h : Disjoint (A : Set P) B) :
     L.disjointUnion A B h = OrthomodularPoset.orthJoin (orthogonal_iff_disjoint.mpr h) :=
   OrthomodularPoset.eq_orthJoin_of_isLUB (orthogonal_iff_disjoint.mpr h) (L.isLUB_disjointUnion h)
+
 /-- Underlying set of the orthogonal join `orthJoin h` in a concrete logic is `A ∪ B`. -/
 @[simp, norm_cast, grind =] theorem coe_orthJoin {A B : L} (h : Orthoposet.Orthogonal A B) :
     ((OrthomodularPoset.orthJoin h : L) : Set P) = (A : Set P) ∪ B := by
   rw [← L.disjointUnion_eq_orthJoin A B (orthogonal_iff_disjoint.mp h), coe_disjointUnion]
+
 /-- Underlying set of the relative orthogonal difference `orthDiff h` (`h : A ≤ B`) is `B \ A`. -/
 @[simp, norm_cast, grind =] theorem coe_orthDiff {A B : L} (h : A ≤ B) :
     ((OrthomodularPoset.orthDiff h : L) : Set P) = (B : Set P) \ A := by
@@ -300,10 +332,12 @@ namespace Orthoposet
 concrete logic `(P, L)` in the same universe. -/
 def IsSetRepresentable.{u} (α : Type u) [Orthoposet α] : Prop :=
   ∃ (P : Type u) (L : ConcreteLogic P), Nonempty (OrthoposetIso α L)
+
 /-- Definitional equality unfolding `Orthoposet.IsSetRepresentable`. -/
 lemma isSetRepresentable_def.{u} (α : Type u) [Orthoposet α] :
     IsSetRepresentable α = ∃ (P : Type u) (L : ConcreteLogic P), Nonempty (OrthoposetIso α L) :=
   by rfl
+
 /-- Characterization of set-representability by orthoposet isomorphism to a concrete logic. -/
 theorem isSetRepresentable_iff.{u} {α : Type u} [Orthoposet α] :
     IsSetRepresentable α ↔ ∃ (P : Type u) (L : ConcreteLogic P), Nonempty (OrthoposetIso α L) :=
@@ -342,21 +376,28 @@ instance instFunLike : FunLike (ConcreteLogicHom L₁ L₂) L₁ L₂ where
 /-- Extensionality for concrete morphisms. -/
 @[ext] theorem ext {f g : ConcreteLogicHom L₁ L₂} (h : ∀ A : L₁, f A = g A) : f = g :=
   DFunLike.ext f g h
+
 /-- Every concrete morphism maps `⊤` to `⊤`. -/
 @[simp, grind =] theorem map_top (f : ConcreteLogicHom L₁ L₂) : f ⊤ = ⊤ := f.map_top'
+
 /-- Every concrete morphism commutes with complementation `ᶜ`. -/
 @[simp, grind =] theorem map_compl (f : ConcreteLogicHom L₁ L₂) (A : L₁) : f Aᶜ = (f A)ᶜ :=
   f.map_compl' A
+
 /-- Every concrete morphism maps `⊥` (`∅`) to `⊥` (`∅`). -/
 @[simp, grind =] theorem map_bot (f : ConcreteLogicHom L₁ L₂) : f ⊥ = ⊥ := by
   rw [← Orthoposet.compl_top, f.map_compl, f.map_top, Orthoposet.compl_top]
+
 /-- Set-level evaluation of a concrete morphism on `⊤`. -/
 theorem coe_map_top (f : ConcreteLogicHom L₁ L₂) : (f ⊤ : Set P₂) = Set.univ := by simp
+
 /-- Set-level evaluation of a concrete morphism on `⊥`. -/
 theorem coe_map_bot (f : ConcreteLogicHom L₁ L₂) : (f ⊥ : Set P₂) = ∅ := by simp
+
 /-- Set-level evaluation of a concrete morphism on a complement `Aᶜ`. -/
 theorem coe_map_compl (f : ConcreteLogicHom L₁ L₂) (A : L₁) :
     (f Aᶜ : Set P₂) = (f A : Set P₂)ᶜ := by simp
+
 /-- Every concrete morphism maps disjoint binary unions to set-theoretic unions. -/
 @[simp, grind =] theorem coe_map_disjointUnion (f : ConcreteLogicHom L₁ L₂) {A B : L₁}
     (h : Disjoint (A : Set P₁) B) :
@@ -398,6 +439,7 @@ private lemma map_disjointUnion (f : ConcreteLogicHom L₁ L₂) {A B : L₁}
 /-- Pointwise evaluation of `ConcreteLogicHom.toOrthoposetHom`. -/
 @[simp, grind =] theorem toOrthoposetHom_apply (f : ConcreteLogicHom L₁ L₂) (A : L₁) :
     f.toOrthoposetHom A = f A := by rfl
+
 /-- Every abstract `OrthoposetHom` between concrete logics is a concrete morphism. -/
 def ofOrthoposetHom (g : OrthoposetHom L₁ L₂) : ConcreteLogicHom L₁ L₂ where
   toFun := g
@@ -406,18 +448,23 @@ def ofOrthoposetHom (g : OrthoposetHom L₁ L₂) : ConcreteLogicHom L₁ L₂ w
   map_disjoint_union' {A B} h := by
     rw [L₁.disjointUnion_eq_orthJoin A B h, g.map_orthJoin (L₁.orthogonal_iff_disjoint.mpr h),
       ConcreteLogic.coe_orthJoin]
+
 /-- Pointwise evaluation of `ConcreteLogicHom.ofOrthoposetHom`. -/
 @[simp, grind =] theorem ofOrthoposetHom_apply (g : OrthoposetHom L₁ L₂) (A : L₁) :
     ofOrthoposetHom g A = g A := by rfl
+
 /-- Bijection between concrete morphisms and abstract orthoposet morphisms on concrete logics. -/
 def equivOrthoposetHom : ConcreteLogicHom L₁ L₂ ≃ OrthoposetHom L₁ L₂ :=
   ⟨toOrthoposetHom, ofOrthoposetHom, fun _ ↦ by ext; rfl, fun _ ↦ by ext; rfl⟩
+
 /-- Forward evaluation of `ConcreteLogicHom.equivOrthoposetHom`. -/
 @[simp, grind =] theorem equivOrthoposetHom_apply (f : ConcreteLogicHom L₁ L₂) :
     equivOrthoposetHom f = f.toOrthoposetHom := by rfl
+
 /-- Inverse evaluation of `ConcreteLogicHom.equivOrthoposetHom`. -/
 @[simp, grind =] theorem equivOrthoposetHom_symm_apply (g : OrthoposetHom L₁ L₂) :
     equivOrthoposetHom.symm g = ofOrthoposetHom g := by rfl
+
 /-- Every concrete morphism preserves set inclusion (`Monotone`). -/
 theorem mono (f : ConcreteLogicHom L₁ L₂) : Monotone f := f.toOrthoposetHom.mono
 
@@ -435,6 +482,7 @@ theorem coe_map_diff_of_le (f : ConcreteLogicHom L₁ L₂) {A B : L₁} (h : A 
 def comap (φ : P₂ → P₁) (hφ : ∀ ⦃A : Set P₁⦄, A ∈ L₁ → φ ⁻¹' A ∈ L₂) : ConcreteLogicHom L₁ L₂ :=
   ⟨fun A ↦ ⟨φ ⁻¹' (A : Set P₁), hφ A.2⟩, Subtype.ext Set.preimage_univ,
     fun A ↦ Subtype.ext (Set.preimage_compl (s := (A : Set P₁))), fun _ ↦ Set.preimage_union⟩
+
 /-- Set-level evaluation of the preimage concrete morphism `ConcreteLogicHom.comap`. -/
 @[simp, norm_cast, grind =] theorem coe_comap_apply (φ : P₂ → P₁)
     (hφ : ∀ ⦃A : Set P₁⦄, A ∈ L₁ → φ ⁻¹' A ∈ L₂) (A : L₁) :
@@ -450,21 +498,27 @@ variable {P₁ P₂ P₃ P₄ : Type*} {L₁ : ConcreteLogic P₁} {L₂ : Concr
 variable (L₁) in
 /-- Identity concrete morphism on a concrete logic `L₁`. -/
 protected def id : ConcreteLogicHom L₁ L₁ := ⟨fun A ↦ A, rfl, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Pointwise evaluation of the identity concrete morphism. -/
 @[simp, grind =] theorem id_apply (A : L₁) : ConcreteLogicHom.id L₁ A = A := by rfl
+
 /-- Composition of concrete morphisms. -/
 def comp (f : ConcreteLogicHom L₂ L₃) (g : ConcreteLogicHom L₁ L₂) : ConcreteLogicHom L₁ L₃ :=
   ⟨fun A ↦ f (g A), by rw [g.map_top, f.map_top], fun A ↦ by rw [g.map_compl, f.map_compl],
     fun h ↦ by rw [map_disjointUnion g h, f.coe_map_disjointUnion]⟩
+
 /-- Pointwise evaluation of composed concrete morphisms. -/
 @[simp, grind =] theorem comp_apply (f : ConcreteLogicHom L₂ L₃) (g : ConcreteLogicHom L₁ L₂)
     (A : L₁) : (f.comp g) A = f (g A) := by rfl
+
 /-- Right-identity law for composition of concrete morphisms. -/
 @[simp, grind =] theorem comp_id (f : ConcreteLogicHom L₁ L₂) :
     f.comp (ConcreteLogicHom.id L₁) = f := by ext; rfl
+
 /-- Left-identity law for composition of concrete morphisms. -/
 @[simp, grind =] theorem id_comp (f : ConcreteLogicHom L₁ L₂) :
     (ConcreteLogicHom.id L₂).comp f = f := by ext; rfl
+
 /-- Associativity of composition of concrete morphisms. -/
 theorem comp_assoc (f : ConcreteLogicHom L₃ L₄) (g : ConcreteLogicHom L₂ L₃)
     (h : ConcreteLogicHom L₁ L₂) : (f.comp g).comp h = f.comp (g.comp h) := by rfl
@@ -504,91 +558,121 @@ instance instEquivLike : EquivLike (ConcreteLogicIso L₁ L₂) L₁ L₂ where
 /-- Extensionality for concrete isomorphisms. -/
 @[ext] theorem ext {e₁ e₂ : ConcreteLogicIso L₁ L₂} (h : ∀ A : L₁, e₁ A = e₂ A) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 /-- Applying `e.toHom` agrees with applying `e`. -/
 @[simp, grind =] theorem toHom_apply (e : ConcreteLogicIso L₁ L₂) (A : L₁) :
     e.toHom A = e A := by rfl
+
 variable (L₁) in
 /-- Identity concrete isomorphism on a concrete logic `L₁`. -/
 def refl : ConcreteLogicIso L₁ L₁ := ⟨.id L₁, .id L₁, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Pointwise evaluation of `ConcreteLogicIso.refl`. -/
 @[simp, grind =] theorem refl_apply (A : L₁) : refl L₁ A = A := by rfl
+
 /-- Inverse of a concrete isomorphism. -/
 def symm (e : ConcreteLogicIso L₁ L₂) : ConcreteLogicIso L₂ L₁ :=
   ⟨e.invHom, e.toHom, e.right_inv, e.left_inv⟩
+
 /-- Applying `e.invHom` agrees with applying `e.symm`. -/
 @[simp, grind =] theorem invHom_apply (e : ConcreteLogicIso L₁ L₂) (B : L₂) :
     e.invHom B = e.symm B := by rfl
+
 /-- Left-inverse cancellation `e.symm (e A) = A`. -/
 @[simp, grind =] theorem symm_apply_apply (e : ConcreteLogicIso L₁ L₂) (A : L₁) :
     e.symm (e A) = A := e.left_inv A
+
 /-- Right-inverse cancellation `e (e.symm B) = B`. -/
 @[simp, grind =] theorem apply_symm_apply (e : ConcreteLogicIso L₁ L₂) (B : L₂) :
     e (e.symm B) = B := e.right_inv B
+
 /-- Double symmetry `e.symm.symm = e` for concrete isomorphisms. -/
 @[simp, grind =] theorem symm_symm (e : ConcreteLogicIso L₁ L₂) : e.symm.symm = e := by rfl
+
 /-- Transitive composition of concrete isomorphisms. -/
 def trans (e₁ : ConcreteLogicIso L₁ L₂) (e₂ : ConcreteLogicIso L₂ L₃) : ConcreteLogicIso L₁ L₃ :=
   ⟨e₂.toHom.comp e₁.toHom, e₁.invHom.comp e₂.invHom,
     fun _ ↦ by simp [ConcreteLogicHom.comp_apply], fun _ ↦ by simp [ConcreteLogicHom.comp_apply]⟩
+
 /-- Pointwise evaluation of `ConcreteLogicIso.trans`. -/
 @[simp, grind =] theorem trans_apply (e₁ : ConcreteLogicIso L₁ L₂) (e₂ : ConcreteLogicIso L₂ L₃)
     (A : L₁) : (e₁.trans e₂) A = e₂ (e₁ A) := by rfl
+
 /-- Underlying bijection `L₁ ≃ L₂` of a concrete isomorphism. -/
 def toEquiv (e : ConcreteLogicIso L₁ L₂) : L₁ ≃ L₂ := ⟨e, e.symm, e.left_inv, e.right_inv⟩
+
 /-- Pointwise evaluation of `ConcreteLogicIso.toEquiv`. -/
 @[simp, grind =] theorem toEquiv_apply (e : ConcreteLogicIso L₁ L₂) (A : L₁) :
     e.toEquiv A = e A := by rfl
+
 /-- Every concrete isomorphism maps `⊤` to `⊤`. -/
 @[simp, grind =] theorem map_top (e : ConcreteLogicIso L₁ L₂) : e ⊤ = ⊤ := e.toHom.map_top
+
 /-- Every concrete isomorphism maps `⊥` to `⊥`. -/
 @[simp, grind =] theorem map_bot (e : ConcreteLogicIso L₁ L₂) : e ⊥ = ⊥ := e.toHom.map_bot
+
 /-- Every concrete isomorphism commutes with complementation `ᶜ`. -/
 @[simp, grind =] theorem map_compl (e : ConcreteLogicIso L₁ L₂) (A : L₁) : e Aᶜ = (e A)ᶜ :=
   e.toHom.map_compl A
+
 /-- Every concrete isomorphism induces an `OrthoposetIso` between the underlying posets. -/
 @[expose] def toOrthoposetIso (e : ConcreteLogicIso L₁ L₂) : OrthoposetIso L₁ L₂ :=
   ⟨e.toHom.toOrthoposetHom, e.invHom.toOrthoposetHom, e.left_inv, e.right_inv⟩
+
 /-- Pointwise evaluation of `ConcreteLogicIso.toOrthoposetIso`. -/
 @[simp, grind =] theorem toOrthoposetIso_apply (e : ConcreteLogicIso L₁ L₂) (A : L₁) :
     e.toOrthoposetIso A = e A := by rfl
+
 /-- Every abstract `OrthoposetIso` between concrete logics is a concrete isomorphism. -/
 def ofOrthoposetIso (e : OrthoposetIso L₁ L₂) : ConcreteLogicIso L₁ L₂ :=
   ⟨.ofOrthoposetHom e.toHom, .ofOrthoposetHom e.invHom, e.left_inv, e.right_inv⟩
+
 /-- Pointwise evaluation of `ConcreteLogicIso.ofOrthoposetIso`. -/
 @[simp, grind =] theorem ofOrthoposetIso_apply (e : OrthoposetIso L₁ L₂) (A : L₁) :
     ofOrthoposetIso e A = e A := by rfl
+
 /-- Bijection between concrete isomorphisms and abstract orthoposet isomorphisms. -/
 def equivOrthoposetIso : ConcreteLogicIso L₁ L₂ ≃ OrthoposetIso L₁ L₂ :=
   ⟨toOrthoposetIso, ofOrthoposetIso, fun _ ↦ by ext; rfl, fun _ ↦ by ext; rfl⟩
+
 /-- Forward evaluation of `ConcreteLogicIso.equivOrthoposetIso`. -/
 @[simp, grind =] theorem equivOrthoposetIso_apply (e : ConcreteLogicIso L₁ L₂) :
     equivOrthoposetIso e = e.toOrthoposetIso := by rfl
+
 /-- Inverse evaluation of `ConcreteLogicIso.equivOrthoposetIso`. -/
 @[simp, grind =] theorem equivOrthoposetIso_symm_apply (e : OrthoposetIso L₁ L₂) :
     equivOrthoposetIso.symm e = ofOrthoposetIso e := by rfl
+
 /-- Every concrete isomorphism reflects and preserves set inclusion. -/
 @[simp, grind =] theorem map_le_map_iff (e : ConcreteLogicIso L₁ L₂) {A B : L₁} :
     e A ≤ e B ↔ A ≤ B := e.toOrthoposetIso.map_le_map_iff
+
 /-- Underlying order isomorphism `L₁ ≃o L₂` of a concrete isomorphism. -/
 @[expose] def toOrderIso (e : ConcreteLogicIso L₁ L₂) : L₁ ≃o L₂ := e.toOrthoposetIso.toOrderIso
+
 /-- Pointwise evaluation of `ConcreteLogicIso.toOrderIso`. -/
 @[simp, grind =] theorem toOrderIso_apply (e : ConcreteLogicIso L₁ L₂) (A : L₁) :
     e.toOrderIso A = e A := by rfl
+
 /-- Any complement-preserving order isomorphism `L₁ ≃o L₂` is a concrete isomorphism. -/
 def ofOrderIsoCompl (e : L₁ ≃o L₂) (hc : ∀ A : L₁, e Aᶜ = (e A)ᶜ) : ConcreteLogicIso L₁ L₂ :=
   ofOrthoposetIso (OrthoposetIso.ofOrderIsoCompl e hc)
+
 /-- Pointwise evaluation of `ConcreteLogicIso.ofOrderIsoCompl`. -/
 @[simp, grind =] theorem ofOrderIsoCompl_apply (e : L₁ ≃o L₂) (hc : ∀ A : L₁, e Aᶜ = (e A)ᶜ)
     (A : L₁) : ofOrderIsoCompl e hc A = e A := by
   simp [ofOrderIsoCompl]
+
 /-- Inverse evaluation of `ConcreteLogicIso.ofOrderIsoCompl`. -/
 @[simp, grind =] theorem ofOrderIsoCompl_symm_apply (e : L₁ ≃o L₂) (hc : ∀ A : L₁, e Aᶜ = (e A)ᶜ)
     (B : L₂) : (ofOrderIsoCompl e hc).symm B = e.symm B := by
   rw [← invHom_apply]
   simp [ofOrderIsoCompl, ofOrthoposetIso]
+
 /-- Converting `ofOrderIsoCompl e hc` to an `OrderIso` recovers `e`. -/
 @[simp, grind =] theorem toOrderIso_ofOrderIsoCompl (e : L₁ ≃o L₂) (hc : ∀ A : L₁, e Aᶜ = (e A)ᶜ) :
     (ofOrderIsoCompl e hc).toOrderIso = e := by ext A; simp
+
 /-- Rebuilding a `ConcreteLogicIso` from `e.toOrderIso` recovers `e`. -/
 @[simp, grind =] theorem ofOrderIsoCompl_toOrderIso (e : ConcreteLogicIso L₁ L₂) :
     ofOrderIsoCompl e.toOrderIso e.map_compl = e :=
@@ -648,17 +732,21 @@ noncomputable def diracState (L : ConcreteLogic P) (p : P) : Orthoposet.TwoValue
 /-- Pointwise evaluation formula for `ConcreteLogic.diracState`. -/
 theorem diracState_apply (L : ConcreteLogic P) (p : P) (A : L) :
     L.diracState p A = @ite _ (p ∈ (A : Set P)) (Classical.propDecidable _) 1 0 := by rfl
+
 /-- The Dirac point state `δ_p` assigns `1` to `A` if and only if `p ∈ A`. -/
 @[simp, grind =] theorem diracState_eq_one_iff {p : P} {A : L} :
     L.diracState p A = 1 ↔ p ∈ (A : Set P) := by
   rw [diracState_apply]; classical by_cases hp : p ∈ (A : Set P) <;> simp [hp]
+
 /-- The Dirac point state `δ_p` assigns `0` to `A` if and only if `p ∉ A`. -/
 @[simp, grind =] theorem diracState_eq_zero_iff {p : P} {A : L} :
     L.diracState p A = 0 ↔ p ∉ (A : Set P) := by
   rw [diracState_apply]; classical by_cases hp : p ∈ (A : Set P) <;> simp [hp]
+
 /-- Evaluation of `diracState p A` when `p ∈ A`. -/
 theorem diracState_apply_of_mem {p : P} {A : L} (hp : p ∈ (A : Set P)) : L.diracState p A = 1 :=
   diracState_eq_one_iff.mpr hp
+
 /-- Evaluation of `diracState p A` when `p ∉ A`. -/
 theorem diracState_apply_of_notMem {p : P} {A : L} (hp : p ∉ (A : Set P)) : L.diracState p A = 0 :=
   diracState_eq_zero_iff.mpr hp
@@ -666,15 +754,19 @@ theorem diracState_apply_of_notMem {p : P} {A : L} (hp : p ∉ (A : Set P)) : L.
 /-- A two-valued state `s` on `(P, L)` is a Dirac state if `s = L.diracState p` for some `p : P`. -/
 def IsDiracState (L : ConcreteLogic P) (s : Orthoposet.TwoValuedState L) : Prop :=
   ∃ p : P, s = L.diracState p
+
 /-- Definitional equality unfolding `ConcreteLogic.IsDiracState`. -/
 lemma isDiracState_def (L : ConcreteLogic P) (s : Orthoposet.TwoValuedState L) :
     L.IsDiracState s = (∃ p : P, s = L.diracState p) := by rfl
+
 /-- Characterization of `ConcreteLogic.IsDiracState` by existence of a representing point. -/
 @[grind =] theorem isDiracState_iff {s : Orthoposet.TwoValuedState L} :
     L.IsDiracState s ↔ ∃ p : P, s = L.diracState p := Iff.rfl
+
 /-- Every Dirac point state `L.diracState p` satisfies `L.IsDiracState`. -/
 theorem isDiracState_diracState (L : ConcreteLogic P) (p : P) : L.IsDiracState (L.diracState p) :=
   ⟨p, rfl⟩
+
 /-- A two-valued state `s` on `L` is a Dirac state iff its `{A | s A = 1}` support is `{A | p ∈ A}`
 for some point `p : P`. -/
 theorem isDiracState_iff_exists_eq_one_iff {s : Orthoposet.TwoValuedState L} :
@@ -682,6 +774,7 @@ theorem isDiracState_iff_exists_eq_one_iff {s : Orthoposet.TwoValuedState L} :
   rw [isDiracState_iff]
   refine exists_congr fun p ↦ ⟨fun h A ↦ by rw [h, diracState_eq_one_iff], fun h ↦ ?_⟩
   apply Orthoposet.TwoValuedState.ext_eq_one; intro A; rw [h A, diracState_eq_one_iff]
+
 /-- Whenever `A, B : L` satisfy `¬ ((A : Set P) ⊆ B)`, some Dirac point state separates `A` and
 `B`. -/
 theorem exists_diracState_eq_one_eq_zero_of_not_subset {A B : L} (h : ¬ ((A : Set P) ⊆ B)) :
@@ -699,10 +792,12 @@ variable {P : Type*} {L : ConcreteLogic P}
 least upper bound and a greatest lower bound in `(L, ⊆)`. -/
 @[expose] def IsLatticeOrdered (L : ConcreteLogic P) : Prop :=
   ∀ A B : L, (∃ C : L, IsLUB {A, B} C) ∧ (∃ D : L, IsGLB {A, B} D)
+
 /-- Definitional equality unfolding `ConcreteLogic.IsLatticeOrdered`. -/
 lemma isLatticeOrdered_def (L : ConcreteLogic P) :
     L.IsLatticeOrdered = ∀ A B : L, (∃ C : L, IsLUB {A, B} C) ∧ (∃ D : L, IsGLB {A, B} D) :=
   by rfl
+
 /-- Characterization of `ConcreteLogic.IsLatticeOrdered`. -/
 @[grind =] lemma isLatticeOrdered_iff :
     L.IsLatticeOrdered ↔ ∀ A B : L, (∃ C : L, IsLUB {A, B} C) ∧ (∃ D : L, IsGLB {A, B} D) :=
@@ -722,9 +817,11 @@ theorem isLatticeOrdered_iff_exists_isLUB :
 noncomputable def toComplOrthomodularLattice (h : L.IsLatticeOrdered) :
     ComplOrthomodularLattice L :=
   OrthomodularPoset.toComplOrthomodularLatticeOfExistsIsLUB fun A B ↦ (h A B).1
+
 /-- Any least upper bound `C` of `{A, B}` in `(L, ⊆)` contains the set-theoretic union `A ∪ B`. -/
 theorem union_subset_of_isLUB {A B C : L} (hC : IsLUB {A, B} C) : (A : Set P) ∪ B ⊆ C :=
   Set.union_subset (hC.1 (Set.mem_insert A {B})) (hC.1 (Set.mem_insert_of_mem A rfl))
+
 /-- Any greatest lower bound `D` of `{A, B}` in `(L, ⊆)` lies in the intersection `A ∩ B`. -/
 theorem subset_inter_of_isGLB {A B D : L} (hD : IsGLB {A, B} D) : (D : Set P) ⊆ (A : Set P) ∩ B :=
   Set.subset_inter (hD.1 (Set.mem_insert A {B})) (hD.1 (Set.mem_insert_of_mem A rfl))
@@ -733,14 +830,18 @@ theorem subset_inter_of_isGLB {A B D : L} (hD : IsGLB {A, B} D) : (D : Set P) �
 `A, B ∈ L`. -/
 def IsSymmDiffClosed (L : ConcreteLogic P) : Prop :=
   ∀ ⦃A B : Set P⦄, A ∈ L → B ∈ L → symmDiff A B ∈ L
+
 /-- Definitional equality unfolding `ConcreteLogic.IsSymmDiffClosed`. -/
 lemma isSymmDiffClosed_def (L : ConcreteLogic P) :
     L.IsSymmDiffClosed = ∀ ⦃A B : Set P⦄, A ∈ L → B ∈ L → symmDiff A B ∈ L := by rfl
+
 /-- Characterization of `ConcreteLogic.IsSymmDiffClosed`. -/
 @[grind =] lemma isSymmDiffClosed_iff :
     L.IsSymmDiffClosed ↔ ∀ ⦃A B : Set P⦄, A ∈ L → B ∈ L → symmDiff A B ∈ L := Iff.rfl
+
 /-- Bundled symmetric-difference operation on a symmetric-difference-closed concrete logic. -/
 def symmDiffElem (h : L.IsSymmDiffClosed) (A B : L) : L := ⟨symmDiff (A : Set P) B, h A.2 B.2⟩
+
 /-- Coercion of `L.symmDiffElem h A B` to `Set P` is `symmDiff (A : Set P) B`. -/
 @[simp, norm_cast, grind =] theorem coe_symmDiffElem (h : L.IsSymmDiffClosed) (A B : L) :
     ((L.symmDiffElem h A B : L) : Set P) = symmDiff (A : Set P) B := by rfl
@@ -749,18 +850,22 @@ def symmDiffElem (h : L.IsSymmDiffClosed) (A B : L) : L := ⟨symmDiff (A : Set 
 binary unions `∪` and intersections `∩`. -/
 @[expose] def IsBooleanSetAlgebra (L : ConcreteLogic P) : Prop :=
   ∀ ⦃A B : Set P⦄, A ∈ L → B ∈ L → A ∪ B ∈ L ∧ A ∩ B ∈ L
+
 /-- Definitional equality unfolding `ConcreteLogic.IsBooleanSetAlgebra`. -/
 lemma isBooleanSetAlgebra_def (L : ConcreteLogic P) :
     L.IsBooleanSetAlgebra = ∀ ⦃A B : Set P⦄, A ∈ L → B ∈ L → A ∪ B ∈ L ∧ A ∩ B ∈ L := by rfl
+
 /-- Characterization of `ConcreteLogic.IsBooleanSetAlgebra`. -/
 @[grind =] lemma isBooleanSetAlgebra_iff :
     L.IsBooleanSetAlgebra ↔ ∀ ⦃A B : Set P⦄, A ∈ L → B ∈ L → A ∪ B ∈ L ∧ A ∩ B ∈ L := Iff.rfl
+
 /-- De Morgan criterion: `L.IsBooleanSetAlgebra` holds iff `L` is closed under binary unions `∪`. -/
 theorem isBooleanSetAlgebra_iff_union_mem :
     L.IsBooleanSetAlgebra ↔ ∀ ⦃A B : Set P⦄, A ∈ L → B ∈ L → A ∪ B ∈ L := by
   refine ⟨fun h _ _ hA hB ↦ (h hA hB).1, fun hunion A B hA hB ↦ ⟨hunion hA hB, ?_⟩⟩
   simpa only [Set.compl_union, _root_.compl_compl] using
     L.compl_mem (hunion (L.compl_mem hA) (L.compl_mem hB))
+
 /-- De Morgan criterion: `L.IsBooleanSetAlgebra` holds iff `L` is closed under intersections `∩`. -/
 theorem isBooleanSetAlgebra_iff_inter_mem :
     L.IsBooleanSetAlgebra ↔ ∀ ⦃A B : Set P⦄, A ∈ L → B ∈ L → A ∩ B ∈ L := by
@@ -775,6 +880,7 @@ end ConcreteLogic
 /-- Every `BooleanSubalgebra (Set P)` is canonically a `ConcreteLogic P`. -/
 def BooleanSubalgebra.toConcreteLogic {P : Type*} (B : _root_.BooleanSubalgebra (Set P)) :
     ConcreteLogic P := ⟨B, B.top_mem, fun hA ↦ B.compl_mem hA, fun hA hB _ ↦ B.sup_mem hA hB⟩
+
 /-- Membership in `BooleanSubalgebra.toConcreteLogic`. -/
 @[simp, grind =] theorem BooleanSubalgebra.mem_toConcreteLogic {P : Type*}
     (B : _root_.BooleanSubalgebra (Set P)) {A : Set P} :
@@ -790,10 +896,12 @@ variable {P : Type*} {L : ConcreteLogic P}
 theorem isBooleanSetAlgebra_toConcreteLogic (B : _root_.BooleanSubalgebra (Set P)) :
     (BooleanSubalgebra.toConcreteLogic B).IsBooleanSetAlgebra :=
   fun _ _ hA hB ↦ ⟨B.sup_mem hA hB, B.inf_mem hA hB⟩
+
 /-- Upgrade a concrete Boolean set-algebra `(P, L)` to a Mathlib `BooleanSubalgebra (Set P)`. -/
 def toBooleanSubalgebra (h : L.IsBooleanSetAlgebra) : _root_.BooleanSubalgebra (Set P) :=
   ⟨⟨L, fun _ hA _ hB ↦ (h hA hB).1, fun _ hA _ hB ↦ (h hA hB).2⟩, fun hA ↦ L.compl_mem hA,
     L.empty_mem⟩
+
 /-- Membership in `ConcreteLogic.toBooleanSubalgebra`. -/
 @[simp, grind =] theorem mem_toBooleanSubalgebra (h : L.IsBooleanSetAlgebra) {A : Set P} :
     A ∈ L.toBooleanSubalgebra h ↔ A ∈ L := Iff.rfl
@@ -806,10 +914,12 @@ def booleanSetAlgebraOrderIso :
   left_inv _ := Subtype.ext <| by ext; rfl
   right_inv _ := _root_.BooleanSubalgebra.ext fun _ ↦ Iff.rfl
   map_rel_iff' := Iff.rfl
+
 /-- Forward evaluation of `ConcreteLogic.booleanSetAlgebraOrderIso`. -/
 @[simp, grind =] theorem booleanSetAlgebraOrderIso_apply
     (S : {L : ConcreteLogic P // L.IsBooleanSetAlgebra}) :
     booleanSetAlgebraOrderIso S = S.1.toBooleanSubalgebra S.2 := by rfl
+
 /-- Inverse evaluation of `ConcreteLogic.booleanSetAlgebraOrderIso`. -/
 @[simp, grind =] theorem booleanSetAlgebraOrderIso_symm_apply
     (B : _root_.BooleanSubalgebra (Set P)) :
@@ -856,6 +966,7 @@ def IsBooleanSetAlgebra.toBooleanAlgebra (h : L.IsBooleanSetAlgebra) : BooleanAl
 /-- Binary join in `IsBooleanSetAlgebra.toBooleanAlgebra` is set-theoretic union. -/
 @[simp, grind =] theorem IsBooleanSetAlgebra.toBooleanAlgebra_sup (h : L.IsBooleanSetAlgebra)
     (A B : L) : @Max.max L h.toBooleanAlgebra.toMax A B = ⟨(A : Set P) ∪ B, (h A.2 B.2).1⟩ := rfl
+
 /-- Binary meet in `IsBooleanSetAlgebra.toBooleanAlgebra` is set-theoretic intersection. -/
 @[simp, grind =] theorem IsBooleanSetAlgebra.toBooleanAlgebra_inf (h : L.IsBooleanSetAlgebra)
     (A B : L) : @Min.min L h.toBooleanAlgebra.toMin A B = ⟨(A : Set P) ∩ B, (h A.2 B.2).2⟩ := rfl

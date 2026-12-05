@@ -444,6 +444,7 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 
 private lemma norm_natCast_add_one (n : ℕ) : ‖(n : 𝕜) + 1‖ = (n : ℝ) + 1 := by
   simpa [Nat.cast_add] using RCLike.norm_natCast (K := 𝕜) (n + 1)
+
 private lemma norm_natCast_add_two (n : ℕ) : ‖(n : 𝕜) + 2‖ = (n : ℝ) + 2 := by
   simpa [Nat.cast_add] using RCLike.norm_natCast (K := 𝕜) (n + 2)
 

@@ -64,58 +64,73 @@ private abbrev idB : List Bool → List Bool := id
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea idB f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma pbinAdd {f g : α → List Bool} (hf : ComputableInPolyTime ea idB f)
     (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea idB (fun x ↦ binAdd (f x) (g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_binAdd
+
 private lemma pbinLe {f g : α → List Bool} (hf : ComputableInPolyTime ea idB f)
     (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ binLe (f x) (g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_binLe
+
 private lemma pcons {b : α → Bool} {f : α → List Bool} (hb : ComputableInPolyTime ea encodeBool b)
     (hf : ComputableInPolyTime ea idB f) :
     ComputableInPolyTime ea idB (fun x ↦ b x :: f x) :=
   (hb.prodMk hf).comp computableInPolyTime_list_cons
+
 private lemma pappend {f g : α → List Bool} (hf : ComputableInPolyTime ea idB f)
     (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea idB (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma ppad {w : α → ℕ} {f : α → List Bool} (hw : ComputableInPolyTime ea unaryUnit w)
     (hf : ComputableInPolyTime ea idB f) :
     ComputableInPolyTime ea idB (fun x ↦ padBitsRight (w x) (f x)) :=
   (hw.prodMk hf).comp computableInPolyTime_padBitsRight
+
 private lemma pread {f : α → List Bool} {s l : α → ℕ} (hf : ComputableInPolyTime ea idB f)
     (hs : ComputableInPolyTime ea unaryUnit s) (hl : ComputableInPolyTime ea unaryUnit l) :
     ComputableInPolyTime ea idB (fun x ↦ readSlice (f x) (s x) (l x)) :=
   ((hf.prodMk hs).prodMk hl).comp computableInPolyTime_readSlice
+
 private lemma prepF [Finite αΓ] {w : α → ℕ} (hw : ComputableInPolyTime ea unaryUnit w) :
     ComputableInPolyTime ea idB (fun x ↦ List.replicate (w x) false) :=
   (hw.prodMk (pconst false)).comp computableInPolyTime_list_replicate
@@ -611,6 +626,7 @@ end RankAndCandSum
 section InstanceDecoding
 
 private abbrev PackInst := ExtremalKnapsackInstance
+
 private abbrev encPack : PackInst → List Bool := encodeExtremalKnapsackTuple
 
 /-- Embeds a `Finset (Fin n)` into `Finset ℕ` via `Fin.valEmbedding`. -/

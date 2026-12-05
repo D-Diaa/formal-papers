@@ -59,15 +59,19 @@ variable {α : Type*}
 `a : ℕ → α` starting at index `n`. -/
 def seqHankelMatrix (a : ℕ → α) (n k : ℕ) : Matrix (Fin k) (Fin k) α :=
   Matrix.of fun i j ↦ a (n + (i : ℕ) + (j : ℕ))
+
 /-- Definitional formula for `Matrix.seqHankelMatrix`. -/
 theorem seqHankelMatrix_def (a : ℕ → α) (n k : ℕ) :
     seqHankelMatrix a n k = Matrix.of fun i j : Fin k ↦ a (n + (i : ℕ) + (j : ℕ)) := by rfl
+
 @[simp, grind =] theorem seqHankelMatrix_apply (a : ℕ → α) (n k : ℕ) (i j : Fin k) :
     seqHankelMatrix a n k i j = a (n + (i : ℕ) + (j : ℕ)) := by rfl
+
 /-- Every sequence Hankel matrix equals its transpose. -/
 @[simp] theorem transpose_seqHankelMatrix (a : ℕ → α) (n k : ℕ) :
     (seqHankelMatrix a n k)ᵀ = seqHankelMatrix a n k := by
   ext i j; simp only [transpose_apply, seqHankelMatrix_apply]; congr 1; omega
+
 /-- Every sequence Hankel matrix is symmetric (`Matrix.IsSymm`). -/
 theorem isSymm_seqHankelMatrix (a : ℕ → α) (n k : ℕ) : (seqHankelMatrix a n k).IsSymm :=
   transpose_seqHankelMatrix a n k
@@ -76,27 +80,34 @@ theorem isSymm_seqHankelMatrix (a : ℕ → α) (n k : ℕ) : (seqHankelMatrix a
 sequence `a : ℕ → α` starting at index `n`. -/
 def seqSymmToeplitzMatrix (a : ℕ → α) (n k : ℕ) : Matrix (Fin k) (Fin k) α :=
   Matrix.of fun i j ↦ a (n + Int.natAbs ((i : ℤ) - (j : ℤ)))
+
 /-- Definitional formula for `Matrix.seqSymmToeplitzMatrix`. -/
 theorem seqSymmToeplitzMatrix_def (a : ℕ → α) (n k : ℕ) :
     seqSymmToeplitzMatrix a n k =
       Matrix.of fun i j : Fin k ↦ a (n + Int.natAbs ((i : ℤ) - (j : ℤ))) := by rfl
+
 @[simp, grind =] theorem seqSymmToeplitzMatrix_apply (a : ℕ → α) (n k : ℕ) (i j : Fin k) :
     seqSymmToeplitzMatrix a n k i j = a (n + Int.natAbs ((i : ℤ) - (j : ℤ))) := by rfl
+
 /-- Every diagonal entry of `Matrix.seqSymmToeplitzMatrix a n k` equals `a n`. -/
 theorem seqSymmToeplitzMatrix_diag (a : ℕ → α) (n k : ℕ) (i : Fin k) :
     seqSymmToeplitzMatrix a n k i i = a n := by simp
+
 /-- Superdiagonal evaluation (`i ≤ j`) of `Matrix.seqSymmToeplitzMatrix`. -/
 theorem seqSymmToeplitzMatrix_of_le (a : ℕ → α) (n k : ℕ) {i j : Fin k} (h : i ≤ j) :
     seqSymmToeplitzMatrix a n k i j = a (n + ((j : ℕ) - (i : ℕ))) := by
   rw [seqSymmToeplitzMatrix_apply]; congr 1; have : (i : ℕ) ≤ (j : ℕ) := h; omega
+
 /-- Subdiagonal evaluation (`j ≤ i`) of `Matrix.seqSymmToeplitzMatrix`. -/
 theorem seqSymmToeplitzMatrix_of_ge (a : ℕ → α) (n k : ℕ) {i j : Fin k} (h : j ≤ i) :
     seqSymmToeplitzMatrix a n k i j = a (n + ((i : ℕ) - (j : ℕ))) := by
   rw [seqSymmToeplitzMatrix_apply]; congr 1; have : (j : ℕ) ≤ (i : ℕ) := h; omega
+
 /-- Every sequence symmetric Toeplitz matrix equals its transpose. -/
 @[simp] theorem transpose_seqSymmToeplitzMatrix (a : ℕ → α) (n k : ℕ) :
     (seqSymmToeplitzMatrix a n k)ᵀ = seqSymmToeplitzMatrix a n k := by
   ext i j; simp only [transpose_apply, seqSymmToeplitzMatrix_apply]; congr 1; omega
+
 /-- Every sequence symmetric Toeplitz matrix is symmetric (`Matrix.IsSymm`). -/
 theorem isSymm_seqSymmToeplitzMatrix (a : ℕ → α) (n k : ℕ) :
     (seqSymmToeplitzMatrix a n k).IsSymm :=
@@ -199,16 +210,20 @@ section TaylorDefsAndLowOrder
 at index `n`. -/
 noncomputable def taylorHankelMatrix (f : ℂ → ℂ) (n k : ℕ) : Matrix (Fin k) (Fin k) ℂ :=
   Matrix.seqHankelMatrix (taylorCoeffZero f) n k
+
 /-- Definitional formula for `Complex.taylorHankelMatrix`. -/
 theorem taylorHankelMatrix_def (f : ℂ → ℂ) (n k : ℕ) :
     taylorHankelMatrix f n k = Matrix.seqHankelMatrix (taylorCoeffZero f) n k := by rfl
+
 @[simp, grind =] theorem taylorHankelMatrix_apply (f : ℂ → ℂ) (n k : ℕ) (i j : Fin k) :
     taylorHankelMatrix f n k i j = taylorCoeffZero f (n + (i : ℕ) + (j : ℕ)) := by
   rw [taylorHankelMatrix_def, Matrix.seqHankelMatrix_apply]
+
 /-- Every Taylor Hankel matrix equals its transpose. -/
 @[simp] theorem transpose_taylorHankelMatrix (f : ℂ → ℂ) (n k : ℕ) :
     (taylorHankelMatrix f n k)ᵀ = taylorHankelMatrix f n k :=
   Matrix.transpose_seqHankelMatrix (taylorCoeffZero f) n k
+
 /-- Every Taylor Hankel matrix is symmetric (`Matrix.IsSymm`). -/
 theorem isSymm_taylorHankelMatrix (f : ℂ → ℂ) (n k : ℕ) : (taylorHankelMatrix f n k).IsSymm :=
   Matrix.isSymm_seqHankelMatrix (taylorCoeffZero f) n k
@@ -217,22 +232,27 @@ theorem isSymm_taylorHankelMatrix (f : ℂ → ℂ) (n k : ℕ) : (taylorHankelM
 starting at index `n`. -/
 noncomputable def taylorSeqHankelDet (f : ℂ → ℂ) (n k : ℕ) : ℂ :=
   Matrix.seqHankelDet (taylorCoeffZero f) n k
+
 /-- Definitional formula for `Complex.taylorSeqHankelDet`. -/
 theorem taylorSeqHankelDet_def (f : ℂ → ℂ) (n k : ℕ) :
     taylorSeqHankelDet f n k = Matrix.seqHankelDet (taylorCoeffZero f) n k := by rfl
+
 /-- Order-`0` Taylor Hankel determinant: `taylorSeqHankelDet f n 0 = 1`. -/
 @[simp, grind =] theorem taylorSeqHankelDet_zero (f : ℂ → ℂ) (n : ℕ) :
     taylorSeqHankelDet f n 0 = 1 :=
   Matrix.seqHankelDet_zero (taylorCoeffZero f) n
+
 /-- Order-`1` Taylor Hankel determinant: `taylorSeqHankelDet f n 1 = taylorCoeffZero f n`. -/
 @[simp, grind =] theorem taylorSeqHankelDet_one (f : ℂ → ℂ) (n : ℕ) :
     taylorSeqHankelDet f n 1 = taylorCoeffZero f n :=
   Matrix.seqHankelDet_one (taylorCoeffZero f) n
+
 /-- General `2 × 2` Taylor Hankel determinant formula. -/
 theorem taylorSeqHankelDet_two (f : ℂ → ℂ) (n : ℕ) :
     taylorSeqHankelDet f n 2 =
       taylorCoeffZero f n * taylorCoeffZero f (n + 2) - taylorCoeffZero f (n + 1) ^ 2 :=
   Matrix.seqHankelDet_two (taylorCoeffZero f) n
+
 /-- General `3 × 3` Taylor Hankel determinant formula. -/
 theorem taylorSeqHankelDet_three (f : ℂ → ℂ) (n : ℕ) :
     taylorSeqHankelDet f n 3 =
@@ -251,17 +271,21 @@ theorem taylorSeqHankelDet_three (f : ℂ → ℂ) (n : ℕ) :
 starting at index `n`. -/
 noncomputable def taylorSymmToeplitzMatrix (f : ℂ → ℂ) (n k : ℕ) : Matrix (Fin k) (Fin k) ℂ :=
   Matrix.seqSymmToeplitzMatrix (taylorCoeffZero f) n k
+
 /-- Definitional formula for `Complex.taylorSymmToeplitzMatrix`. -/
 theorem taylorSymmToeplitzMatrix_def (f : ℂ → ℂ) (n k : ℕ) :
     taylorSymmToeplitzMatrix f n k = Matrix.seqSymmToeplitzMatrix (taylorCoeffZero f) n k := by rfl
+
 @[simp, grind =] theorem taylorSymmToeplitzMatrix_apply (f : ℂ → ℂ) (n k : ℕ) (i j : Fin k) :
     taylorSymmToeplitzMatrix f n k i j =
       taylorCoeffZero f (n + Int.natAbs ((i : ℤ) - (j : ℤ))) := by
   rw [taylorSymmToeplitzMatrix_def, Matrix.seqSymmToeplitzMatrix_apply]
+
 /-- Every Taylor symmetric Toeplitz matrix equals its transpose. -/
 @[simp] theorem transpose_taylorSymmToeplitzMatrix (f : ℂ → ℂ) (n k : ℕ) :
     (taylorSymmToeplitzMatrix f n k)ᵀ = taylorSymmToeplitzMatrix f n k :=
   Matrix.transpose_seqSymmToeplitzMatrix (taylorCoeffZero f) n k
+
 /-- Every Taylor symmetric Toeplitz matrix is symmetric (`Matrix.IsSymm`). -/
 theorem isSymm_taylorSymmToeplitzMatrix (f : ℂ → ℂ) (n k : ℕ) :
     (taylorSymmToeplitzMatrix f n k).IsSymm :=
@@ -271,22 +295,27 @@ theorem isSymm_taylorSymmToeplitzMatrix (f : ℂ → ℂ) (n k : ℕ) :
 `f` starting at index `n`. -/
 noncomputable def taylorSeqSymmToeplitzDet (f : ℂ → ℂ) (n k : ℕ) : ℂ :=
   Matrix.seqSymmToeplitzDet (taylorCoeffZero f) n k
+
 /-- Definitional formula for `Complex.taylorSeqSymmToeplitzDet`. -/
 theorem taylorSeqSymmToeplitzDet_def (f : ℂ → ℂ) (n k : ℕ) :
     taylorSeqSymmToeplitzDet f n k = Matrix.seqSymmToeplitzDet (taylorCoeffZero f) n k := by rfl
+
 /-- Order-`0` Taylor symmetric Toeplitz determinant: `taylorSeqSymmToeplitzDet f n 0 = 1`. -/
 @[simp, grind =] theorem taylorSeqSymmToeplitzDet_zero (f : ℂ → ℂ) (n : ℕ) :
     taylorSeqSymmToeplitzDet f n 0 = 1 :=
   Matrix.seqSymmToeplitzDet_zero (taylorCoeffZero f) n
+
 /-- Order-`1` Taylor symmetric Toeplitz determinant:
 `taylorSeqSymmToeplitzDet f n 1 = taylorCoeffZero f n`. -/
 @[simp, grind =] theorem taylorSeqSymmToeplitzDet_one (f : ℂ → ℂ) (n : ℕ) :
     taylorSeqSymmToeplitzDet f n 1 = taylorCoeffZero f n :=
   Matrix.seqSymmToeplitzDet_one (taylorCoeffZero f) n
+
 /-- General `2 × 2` Taylor symmetric Toeplitz determinant formula. -/
 theorem taylorSeqSymmToeplitzDet_two (f : ℂ → ℂ) (n : ℕ) :
     taylorSeqSymmToeplitzDet f n 2 = taylorCoeffZero f n ^ 2 - taylorCoeffZero f (n + 1) ^ 2 :=
   Matrix.seqSymmToeplitzDet_two (taylorCoeffZero f) n
+
 /-- General `3 × 3` Taylor symmetric Toeplitz determinant formula. -/
 theorem taylorSeqSymmToeplitzDet_three (f : ℂ → ℂ) (n : ℕ) :
     taylorSeqSymmToeplitzDet f n 3 =
@@ -789,18 +818,23 @@ theorem IsStarlikeOfOrder.norm_taylorSeqSymmToeplitzDet_one_three_le {f : ℂ �
   refine taylorCoeffZero_eq_of_hasSum_on_ball (a := fun k ↦ if k = 1 then 1 else 0)
     (fun z _ ↦ ?_) n
   exact (hasSum_ite_eq (1 : ℕ) z).congr_fun fun k ↦ by split_ifs with hk <;> simp [hk]
+
 /-- Benchmark evaluation: `taylorSeqHankelDet id 1 2 = 0`. -/
 @[simp] theorem taylorSeqHankelDet_id_one_two : taylorSeqHankelDet id 1 2 = 0 := by
   rw [isNormalizedAnalytic_id.taylorSeqHankelDet_one_two]; simp
+
 /-- Benchmark evaluation: `taylorSeqHankelDet id 2 2 = 0`. -/
 @[simp] theorem taylorSeqHankelDet_id_two_two : taylorSeqHankelDet id 2 2 = 0 := by
   rw [taylorSeqHankelDet_two_two]; simp
+
 /-- Benchmark evaluation: `taylorSeqSymmToeplitzDet id 1 2 = 1`. -/
 @[simp] theorem taylorSeqSymmToeplitzDet_id_one_two : taylorSeqSymmToeplitzDet id 1 2 = 1 := by
   rw [isNormalizedAnalytic_id.taylorSeqSymmToeplitzDet_one_two]; simp
+
 /-- Benchmark evaluation: `taylorSeqSymmToeplitzDet id 2 2 = 0`. -/
 @[simp] theorem taylorSeqSymmToeplitzDet_id_two_two : taylorSeqSymmToeplitzDet id 2 2 = 0 := by
   rw [taylorSeqSymmToeplitzDet_two_two]; simp
+
 /-- Benchmark evaluation: `taylorSeqSymmToeplitzDet id 1 3 = 1`. -/
 @[simp] theorem taylorSeqSymmToeplitzDet_id_one_three : taylorSeqSymmToeplitzDet id 1 3 = 1 := by
   rw [isNormalizedAnalytic_id.taylorSeqSymmToeplitzDet_one_three]; simp
@@ -811,31 +845,38 @@ theorem IsStarlikeOfOrder.norm_taylorSeqSymmToeplitzDet_one_three_le {f : ℂ �
     (fun z hz ↦ by
       rw [koebeFun_apply]
       exact hasSum_coe_mul_geometric_of_norm_lt_one (mem_ball_zero_iff.mp hz)) n
+
 /-- Benchmark evaluation on `Complex.koebeFun`: `taylorSeqHankelDet koebeFun 1 2 = -1`. -/
 @[simp] theorem taylorSeqHankelDet_koebeFun_one_two : taylorSeqHankelDet koebeFun 1 2 = -1 := by
   rw [(isStarlikeOfOrder_zero_iff.mp isStarlikeOfOrder_zero_koebeFun).1.taylorSeqHankelDet_one_two]
   norm_num
+
 /-- Benchmark evaluation on `Complex.koebeFun`: `taylorSeqHankelDet koebeFun 2 2 = -1`. -/
 @[simp] theorem taylorSeqHankelDet_koebeFun_two_two : taylorSeqHankelDet koebeFun 2 2 = -1 := by
   rw [taylorSeqHankelDet_two_two]; norm_num
+
 /-- Benchmark evaluation on `Complex.koebeFun`: `taylorSeqSymmToeplitzDet koebeFun 1 2 = -3`. -/
 @[simp] theorem taylorSeqSymmToeplitzDet_koebeFun_one_two :
     taylorSeqSymmToeplitzDet koebeFun 1 2 = -3 := by
   rw [(isStarlikeOfOrder_zero_iff.mp
     isStarlikeOfOrder_zero_koebeFun).1.taylorSeqSymmToeplitzDet_one_two]; norm_num
+
 /-- Benchmark evaluation on `Complex.koebeFun`: `taylorSeqSymmToeplitzDet koebeFun 2 2 = -5`. -/
 @[simp] theorem taylorSeqSymmToeplitzDet_koebeFun_two_two :
     taylorSeqSymmToeplitzDet koebeFun 2 2 = -5 := by
   rw [taylorSeqSymmToeplitzDet_two_two]; norm_num
+
 /-- Benchmark evaluation on `Complex.koebeFun`: `taylorSeqSymmToeplitzDet koebeFun 3 2 = -7`. -/
 @[simp] theorem taylorSeqSymmToeplitzDet_koebeFun_three_two :
     taylorSeqSymmToeplitzDet koebeFun 3 2 = -7 := by
   rw [taylorSeqSymmToeplitzDet_three_two]; norm_num
+
 /-- Benchmark evaluation on `Complex.koebeFun`: `taylorSeqSymmToeplitzDet koebeFun 1 3 = 8`. -/
 @[simp] theorem taylorSeqSymmToeplitzDet_koebeFun_one_three :
     taylorSeqSymmToeplitzDet koebeFun 1 3 = 8 := by
   rw [(isStarlikeOfOrder_zero_iff.mp
     isStarlikeOfOrder_zero_koebeFun).1.taylorSeqSymmToeplitzDet_one_three]; norm_num
+
 /-- Benchmark evaluation on `Complex.koebeFun`: `taylorSeqSymmToeplitzDet koebeFun 2 3 = 12`. -/
 @[simp] theorem taylorSeqSymmToeplitzDet_koebeFun_two_three :
     taylorSeqSymmToeplitzDet koebeFun 2 3 = 12 := by

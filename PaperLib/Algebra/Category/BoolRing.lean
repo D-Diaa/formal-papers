@@ -63,11 +63,14 @@ section Booleanization
 variable (R : Type u) [CommRing R]
 /-- The Boolean ideal `I_Bool(R) = ⟨r^2 - r | r ∈ R⟩` of a commutative ring `R`. -/
 def booleanIdeal : Ideal R := Ideal.span {x : R | ∃ r : R, r ^ 2 - r = x}
+
 /-- Definitional unfolding of `booleanIdeal R`. -/
 theorem booleanIdeal_def : booleanIdeal R = Ideal.span {x : R | ∃ r : R, r ^ 2 - r = x} := rfl
+
 /-- Every generator `r ^ 2 - r` belongs to `booleanIdeal R`. -/
 theorem sq_sub_self_mem_booleanIdeal (r : R) : r ^ 2 - r ∈ booleanIdeal R :=
   Ideal.subset_span ⟨r, rfl⟩
+
 /-- An ideal `I` contains `booleanIdeal R` iff it contains every `r ^ 2 - r`. -/
 @[grind =]
 theorem booleanIdeal_le_iff (I : Ideal R) : booleanIdeal R ≤ I ↔ ∀ r : R, r ^ 2 - r ∈ I := by
@@ -75,6 +78,7 @@ theorem booleanIdeal_le_iff (I : Ideal R) : booleanIdeal R ≤ I ↔ ∀ r : R, 
   refine ⟨fun h r ↦ h (show r ^ 2 - r ∈ {x : R | ∃ s : R, s ^ 2 - s = x} from ⟨r, rfl⟩), ?_⟩
   rintro h x ⟨r, rfl⟩
   exact h r
+
 /-- The Booleanization quotient ring `R_Bool = R ⧸ booleanIdeal R` of a commutative ring `R`. -/
 abbrev Booleanization : Type u := R ⧸ booleanIdeal R
 namespace Booleanization
@@ -87,43 +91,55 @@ instance instBooleanRing : BooleanRing (Booleanization R) where
       Ideal.Quotient.mk (booleanIdeal R) r
     rw [← map_mul, ← sq, Ideal.Quotient.eq]
     exact sq_sub_self_mem_booleanIdeal R r
+
 /-- The canonical quotient ring homomorphism `η_R : R →+* Booleanization R`. -/
 def mk : R →+* Booleanization R := Ideal.Quotient.mk (booleanIdeal R)
+
 /-- Definitional unfolding of `Booleanization.mk R`. -/
 theorem mk_def : mk R = Ideal.Quotient.mk (booleanIdeal R) := rfl
+
 /-- The canonical quotient map `mk R : R →+* Booleanization R` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk R) := Ideal.Quotient.mk_surjective
 variable {R}
 /-- Ring homomorphisms out of `Booleanization R` are determined by precomposition with `mk R`. -/
 @[ext] theorem ringHom_ext {S : Type v} [Semiring S] {f g : Booleanization R →+* S}
     (h : f.comp (mk R) = g.comp (mk R)) : f = g := Ideal.Quotient.ringHom_ext h
+
 /-- Universal property of `Booleanization R`: any ring homomorphism `f : R →+* B` into a Boolean
 ring `B` descends uniquely to `Booleanization R →+* B`. -/
 def lift {B : Type v} [BooleanRing B] (f : R →+* B) : Booleanization R →+* B :=
   Ideal.Quotient.lift (booleanIdeal R) f fun _ hx ↦
     ((booleanIdeal_le_iff R (RingHom.ker f)).2 fun r ↦ by
       rw [RingHom.mem_ker, map_sub, map_pow, sq, BooleanRing.mul_self, sub_self]) hx
+
 /-- Evaluating `Booleanization.lift f` on a quotient class `mk R r` yields `f r`. -/
 @[simp, grind =] theorem lift_mk {B : Type v} [BooleanRing B] (f : R →+* B) (r : R) :
     lift f (mk R r) = f r := rfl
+
 /-- Precomposing `Booleanization.lift f` with `mk R` recovers `f`. -/
 @[simp, grind =] theorem lift_comp_mk {B : Type v} [BooleanRing B] (f : R →+* B) :
     (lift f).comp (mk R) = f := RingHom.ext (lift_mk f)
+
 /-- Uniqueness of the descended ring homomorphism `Booleanization.lift f`. -/
 theorem lift_unique {B : Type v} [BooleanRing B] {f : R →+* B} {g : Booleanization R →+* B}
     (hg : g.comp (mk R) = f) : g = lift f := ringHom_ext (hg.trans (lift_comp_mk f).symm)
+
 /-- Functorial action of `Booleanization` on a ring homomorphism `f : R →+* S`. -/
 def map {S : Type v} [CommRing S] (f : R →+* S) : Booleanization R →+* Booleanization S :=
   lift (B := Booleanization S) ((mk S).comp f)
+
 /-- Definitional unfolding of `Booleanization.map f`. -/
 theorem map_def {S : Type v} [CommRing S] (f : R →+* S) :
     map f = lift (B := Booleanization S) ((mk S).comp f) := rfl
+
 /-- Action of `Booleanization.map f` on a quotient class `mk R r`. -/
 @[simp, grind =] theorem map_mk {S : Type v} [CommRing S] (f : R →+* S) (r : R) :
     map f (mk R r) = mk S (f r) := rfl
+
 /-- `Booleanization.map` sends the identity ring homomorphism to the identity. -/
 @[simp, grind =] theorem map_id : map (RingHom.id R) = RingHom.id (Booleanization R) :=
   ringHom_ext (RingHom.ext fun _ ↦ rfl)
+
 /-- `Booleanization.map` preserves composition of ring homomorphisms. -/
 @[simp, grind =] theorem map_comp {S : Type v} {T : Type w} [CommRing S] [CommRing T]
     (f : R →+* S) (g : S →+* T) : map (g.comp f) = (map g).comp (map f) :=
@@ -136,6 +152,7 @@ section IdemCarrier
 /-- The set `{e : R // IsIdempotentElem e}` of idempotent elements of a commutative ring `R`,
 equipped below with its Boolean ring structure under symmetric difference `e + f - 2 * e * f`. -/
 def IdemCarrier (R : Type u) [CommRing R] : Type u := {e : R // IsIdempotentElem e}
+
 /-- Definitional unfolding of `IdemCarrier R`. -/
 theorem IdemCarrier_def (R : Type u) [CommRing R] :
     IdemCarrier R = {e : R // IsIdempotentElem e} := rfl
@@ -143,43 +160,59 @@ namespace IdemCarrier
 variable {R : Type u} [CommRing R]
 /-- Coercion from `IdemCarrier R` to the ambient commutative ring `R`. -/
 instance instCoeOut : CoeOut (IdemCarrier R) R := ⟨Subtype.val⟩
+
 /-- Two elements of `IdemCarrier R` are equal iff their underlying elements in `R` are equal. -/
 @[ext] theorem ext {e f : IdemCarrier R} (h : (e : R) = (f : R)) : e = f := Subtype.ext h
+
 /-- An element `e : IdemCarrier R` is idempotent in `R`. -/
 theorem prop (e : IdemCarrier R) : IsIdempotentElem (e : R) := e.2
+
 /-- Multiplying the coercion of `e : IdemCarrier R` by itself yields `(e : R)`. -/
 @[simp, grind =] theorem mul_self_coe (e : IdemCarrier R) : (e : R) * (e : R) = (e : R) := e.2
+
 /-- The zero idempotent `0` in `IdemCarrier R`. -/
 instance instZero : Zero (IdemCarrier R) := ⟨⟨0, IsIdempotentElem.zero⟩⟩
+
 /-- The unit idempotent `1` in `IdemCarrier R`. -/
 instance instOne : One (IdemCarrier R) := ⟨⟨1, IsIdempotentElem.one⟩⟩
+
 /-- Symmetric difference addition `e ⊕ f = e + f - 2 * e * f` of idempotents. -/
 instance instAdd : Add (IdemCarrier R) where
   add e f := ⟨(e : R) + f - 2 * e * f, by
     rw [IsIdempotentElem]
     linear_combination (1 - 4 * (f : R) + 4 * f * f) * e.2.eq + f.2.eq⟩
+
 /-- Negation on `IdemCarrier R` is the identity map, since `e ⊕ e = 0`. -/
 instance instNeg : Neg (IdemCarrier R) where neg e := e
+
 /-- Subtraction on `IdemCarrier R` coincides with symmetric difference addition. -/
 instance instSub : Sub (IdemCarrier R) where sub e f := e + f
+
 /-- Multiplication on `IdemCarrier R` inherited from ambient multiplication in `R`. -/
 instance instMul : Mul (IdemCarrier R) where
   mul e f := ⟨(e : R) * f, e.2.mul_of_commute (Commute.all (e : R) f) f.2⟩
+
 /-- Coercion of `0 : IdemCarrier R` to `R`. -/
 @[simp, grind =] theorem coe_zero : ((0 : IdemCarrier R) : R) = 0 := rfl
+
 /-- Coercion of `1 : IdemCarrier R` to `R`. -/
 @[simp, grind =] theorem coe_one : ((1 : IdemCarrier R) : R) = 1 := rfl
+
 /-- Coercion of symmetric difference addition in `IdemCarrier R` to `R`. -/
 @[simp, grind =] theorem coe_add (e f : IdemCarrier R) :
     ((e + f : IdemCarrier R) : R) = (e : R) + f - 2 * e * f := rfl
+
 /-- Coercion of negation in `IdemCarrier R` to `R`. -/
 @[simp, grind =] theorem coe_neg (e : IdemCarrier R) : ((-e : IdemCarrier R) : R) = (e : R) := rfl
+
 /-- Coercion of subtraction in `IdemCarrier R` to `R`. -/
 @[simp, grind =] theorem coe_sub (e f : IdemCarrier R) :
     ((e - f : IdemCarrier R) : R) = (e : R) + f - 2 * e * f := rfl
+
 /-- Coercion of multiplication in `IdemCarrier R` to `R`. -/
 @[simp, grind =] theorem coe_mul (e f : IdemCarrier R) :
     ((e * f : IdemCarrier R) : R) = (e : R) * f := rfl
+
 /-- The idempotents `IdemCarrier R` of any commutative ring `R` form a Boolean ring under
 symmetric difference addition `e + f - 2 * e * f` and ambient multiplication. -/
 instance instBooleanRing : BooleanRing (IdemCarrier R) where
@@ -209,6 +242,7 @@ instance instBooleanRing : BooleanRing (IdemCarrier R) where
     simp only [coe_mul, coe_add]
     linear_combination 2 * (a : R) * b * c.2.eq)
   isIdempotentElem a := ext a.2
+
 /-- Restriction of a ring homomorphism `φ : R →+* S` to Boolean rings of idempotents. -/
 def map {S : Type v} [CommRing S] (φ : R →+* S) : IdemCarrier R →+* IdemCarrier S where
   toFun e := ⟨φ (e : R), e.2.map φ⟩
@@ -218,15 +252,19 @@ def map {S : Type v} [CommRing S] (φ : R →+* S) : IdemCarrier R →+* IdemCar
   map_add' e f := Subtype.ext (by
     change φ ((e : R) + f - 2 * e * f) = φ e + φ f - 2 * φ e * φ f
     simp [map_sub, map_add, map_mul, map_ofNat])
+
 /-- Definitional unfolding of `IdemCarrier.map φ`. -/
 theorem map_def {S : Type v} [CommRing S] (φ : R →+* S) :
     (map φ : IdemCarrier R → IdemCarrier S) = fun e ↦ ⟨φ (e : R), e.2.map φ⟩ := rfl
+
 /-- Coercion of `IdemCarrier.map φ e` to `S`. -/
 @[simp, grind =] theorem coe_map_apply {S : Type v} [CommRing S] (φ : R →+* S)
     (e : IdemCarrier R) : (map φ e : S) = φ (e : R) := rfl
+
 /-- `IdemCarrier.map` sends the identity ring homomorphism to the identity. -/
 @[simp, grind =] theorem map_id : map (RingHom.id R) = RingHom.id (IdemCarrier R) :=
   RingHom.ext fun _ ↦ rfl
+
 /-- `IdemCarrier.map` preserves composition of ring homomorphisms. -/
 @[simp, grind =] theorem map_comp {S : Type v} {T : Type w} [CommRing S] [CommRing T]
     (φ : R →+* S) (ψ : S →+* T) : map (ψ.comp φ) = (map ψ).comp (map φ) := RingHom.ext fun _ ↦ rfl
@@ -238,9 +276,11 @@ def idemFunctor : CommRingCat.{u} ⥤ BoolRing.{u} where
   map φ := BoolRing.ofHom (IdemCarrier.map φ.hom)
   map_id _ := BoolRing.hom_ext IdemCarrier.map_id
   map_comp φ ψ := BoolRing.hom_ext (IdemCarrier.map_comp φ.hom ψ.hom)
+
 /-- Object action of `idemFunctor`. -/
 @[grind =] theorem idemFunctor_obj (R : CommRingCat.{u}) :
     idemFunctor.obj R = BoolRing.of (IdemCarrier R) := rfl
+
 /-- Morphism action of `idemFunctor`. -/
 @[simp, grind =] theorem idemFunctor_map {R S : CommRingCat.{u}} (φ : R ⟶ S) :
     (idemFunctor.map φ).hom = IdemCarrier.map φ.hom := rfl
@@ -252,23 +292,28 @@ namespace BooleanRing
 /-- Every element of a Boolean ring is `2`-torsion under natural scalar multiplication. -/
 @[grind =] theorem two_nsmul_eq_zero {B : Type u} [BooleanRing B] (b : B) : 2 • b = 0 := by
   rw [two_nsmul, BooleanRing.add_self]
+
 /-- Every Boolean ring `B` carries a canonical `ZMod 2`-module structure because `2 • b = 0`. -/
 @[instance_reducible] def toZModTwoModule (B : Type u) [BooleanRing B] : Module (ZMod 2) B :=
   AddCommGroup.zmodModule two_nsmul_eq_zero
+
 /-- Definitional unfolding of `BooleanRing.toZModTwoModule B`. -/
 theorem toZModTwoModule_def (B : Type u) [BooleanRing B] :
     toZModTwoModule B = AddCommGroup.zmodModule two_nsmul_eq_zero := rfl
+
 /-- Every Boolean ring `B` carries a unique `ZMod 2`-algebra structure. Kept as an explicit
 `@[instance_reducible] def` rather than a global `instance` to avoid an `Algebra (ZMod 2) (ZMod 2)`
 diamond with `Algebra.id (ZMod 2)`. -/
 @[instance_reducible] def toZModTwoAlgebra (B : Type u) [BooleanRing B] : Algebra (ZMod 2) B :=
   let _ : Module (ZMod 2) B := toZModTwoModule B
   ZMod.algebraOfModule 2 B
+
 /-- Definitional unfolding of `BooleanRing.toZModTwoAlgebra B`. -/
 theorem toZModTwoAlgebra_def (B : Type u) [BooleanRing B] :
     toZModTwoAlgebra B =
       (let _ : Module (ZMod 2) B := toZModTwoModule B
        ZMod.algebraOfModule 2 B) := rfl
+
 /-- Any ring homomorphism out of a `ZMod 2`-algebra commutes with the `ZMod 2`-algebra maps. -/
 @[grind =] theorem zmodTwo_commutes {B : Type u} {A : Type v} [CommRing B] [Algebra (ZMod 2) B]
     [CommRing A] [Algebra (ZMod 2) A] (φ : B →+* A) (r : ZMod 2) :
@@ -294,18 +339,22 @@ def idemSubalgebraF2 (A : Type u) [CommRing A] [Algebra (ZMod 2) A] : Subalgebra
   algebraMap_mem'
     | 0 => by simpa using IsIdempotentElem.zero
     | 1 => by simpa using IsIdempotentElem.one
+
 /-- Carrier set of `idemSubalgebraF2 A`. -/
 theorem idemSubalgebraF2_def (A : Type u) [CommRing A] [Algebra (ZMod 2) A] :
     (idemSubalgebraF2 A : Set A) = {e : A | IsIdempotentElem e} := rfl
+
 /-- Membership in `idemSubalgebraF2 A` is equivalent to idempotence in `A`. -/
 @[simp, grind =] theorem mem_idemSubalgebraF2 {A : Type u} [CommRing A] [Algebra (ZMod 2) A]
     {a : A} : a ∈ idemSubalgebraF2 A ↔ IsIdempotentElem a := Iff.rfl
+
 /-- The idempotent subalgebra `idemSubalgebraF2 A` of a commutative `𝔽₂`-algebra `A` is a Boolean
 ring under the ambient ring operations of `A`. -/
 instance instBooleanRingIdemSubalgebraF2 (A : Type u) [CommRing A] [Algebra (ZMod 2) A] :
     BooleanRing (idemSubalgebraF2 A) where
   toRing := (idemSubalgebraF2 A).toRing
   isIdempotentElem x := Subtype.ext x.2
+
 /-- The idempotent subalgebra functor `Idem_{𝔽₂} : CommAlgCat (ZMod 2) ⥤ BoolRing`. -/
 def idemF2Functor : CommAlgCat.{u} (ZMod 2) ⥤ BoolRing.{u} where
   obj A := BoolRing.of (idemSubalgebraF2 A)
@@ -317,9 +366,11 @@ def idemF2Functor : CommAlgCat.{u} (ZMod 2) ⥤ BoolRing.{u} where
       map_add' x y := Subtype.ext (map_add f.hom x.1 y.1) }
   map_id _ := BoolRing.hom_ext (RingHom.ext fun _ ↦ rfl)
   map_comp _ _ := BoolRing.hom_ext (RingHom.ext fun _ ↦ rfl)
+
 /-- Object action of `idemF2Functor`. -/
 @[grind =] theorem idemF2Functor_obj (A : CommAlgCat.{u} (ZMod 2)) :
     idemF2Functor.obj A = BoolRing.of (idemSubalgebraF2 A) := rfl
+
 /-- Pointwise coercion of `idemF2Functor.map f`. -/
 @[simp, grind =] theorem coe_idemF2Functor_map_apply {A B : CommAlgCat.{u} (ZMod 2)} (f : A ⟶ B)
     (x : idemSubalgebraF2 A) : Subtype.val ((idemF2Functor.map f).hom x) = f x.1 := rfl
@@ -330,21 +381,26 @@ namespace BoolRing
 /-- The forgetful functor `forget₂ BoolRing CommRingCat` is fully faithful. -/
 def fullyFaithfulForget₂CommRing : (forget₂ BoolRing.{u} CommRingCat.{u}).FullyFaithful where
   preimage {A B} f := ofHom (R := A) (S := B) f.hom
+
 /-- Explicit preimage formula for `fullyFaithfulForget₂CommRing`. -/
 @[simp, grind =] theorem fullyFaithfulForget₂CommRing_preimage {A B : BoolRing.{u}}
     (f : (forget₂ BoolRing.{u} CommRingCat.{u}).obj A ⟶
       (forget₂ BoolRing.{u} CommRingCat.{u}).obj B) :
     (fullyFaithfulForget₂CommRing.preimage f).hom = f.hom := rfl
+
 /-- `forget₂ BoolRing CommRingCat` is full. -/
 instance instFullForget₂CommRing : (forget₂ BoolRing.{u} CommRingCat.{u}).Full :=
   fullyFaithfulForget₂CommRing.full
+
 /-- `forget₂ BoolRing CommRingCat` is faithful. -/
 instance instFaithfulForget₂CommRing : (forget₂ BoolRing.{u} CommRingCat.{u}).Faithful :=
   fullyFaithfulForget₂CommRing.faithful
+
 /-- `forget₂ BoolRing CommRingCat` reflects isomorphisms. -/
 instance instReflectsIsomorphismsForget₂CommRing :
     (forget₂ BoolRing.{u} CommRingCat.{u}).ReflectsIsomorphisms :=
   fullyFaithfulForget₂CommRing.reflectsIsomorphisms
+
 /-- The forgetful functor `forget BoolRing : BoolRing ⥤ Type u` reflects isomorphisms. -/
 instance instReflectsIsomorphismsForget : (forget BoolRing.{u}).ReflectsIsomorphisms where
   reflects {A B} f hf := by
@@ -352,10 +408,12 @@ instance instReflectsIsomorphismsForget : (forget BoolRing.{u}).ReflectsIsomorph
     exact ⟨(Iso.mk (RingEquiv.ofBijective f.hom hf)).inv,
       hom_ext (RingHom.ext fun x ↦ (RingEquiv.ofBijective f.hom hf).symm_apply_apply x),
       hom_ext (RingHom.ext fun y ↦ (RingEquiv.ofBijective f.hom hf).apply_symm_apply y)⟩
+
 /-- A morphism `f : A ⟶ B` in `BoolRing` is an isomorphism iff its underlying map is bijective. -/
 theorem isIso_iff_bijective {A B : BoolRing.{u}} (f : A ⟶ B) :
     IsIso f ↔ Function.Bijective f.hom :=
   ConcreteCategory.isIso_iff_bijective f
+
 /-- A morphism `f : A ⟶ B` in `BoolRing` is a monomorphism iff its underlying map is injective. -/
 theorem mono_iff_injective {A B : BoolRing.{u}} (f : A ⟶ B) :
     Mono f ↔ Function.Injective f.hom := by
@@ -379,6 +437,7 @@ private theorem mem_span_singleton_iff {B : Type u} [BooleanRing B] (c y : B) :
   refine ⟨fun ⟨z, hz⟩ ↦ ?_, fun h ↦ ⟨y, by linear_combination h⟩⟩
   rw [hz]
   linear_combination -z * BooleanRing.mul_self c
+
 /-- Characterization of the extension `Ideal.map S.subtype 𝔪` from a Boolean subring `S ≤ B`. -/
 private theorem mem_map_subtype_iff_exists_mul {B : Type u} [BooleanRing B] (S : Subring B)
     (𝔪 : Ideal S) (y : B) : y ∈ Ideal.map S.subtype 𝔪 ↔ ∃ m ∈ 𝔪, y = (m : B) * y := by
@@ -403,6 +462,7 @@ private theorem mem_map_subtype_iff_exists_mul {B : Type u} [BooleanRing B] (S :
       (Ideal.map S.subtype 𝔪).mul_mem_right z (Ideal.mem_map_of_mem S.subtype hm))
   rw [hIJ]
   rfl
+
 private theorem sup_map_span_ne_top {B : Type u} [BooleanRing B] {S : Subring B} {𝔪 : Ideal S}
     (h𝔪 : 𝔪.IsMaximal) {c : B} (hc : (Ideal.span ({c} : Set B)).comap S.subtype ≤ 𝔪) :
     Ideal.map S.subtype 𝔪 ⊔ Ideal.span ({c} : Set B) ≠ ⊤ := by
@@ -416,6 +476,7 @@ private theorem sup_map_span_ne_top {B : Type u} [BooleanRing B] {S : Subring B}
   have h1m_mem : (1 - m : S) ∈ (Ideal.span ({c} : Set B)).comap S.subtype := by
     rwa [Ideal.mem_comap, mem_span_singleton_iff]
   exact h𝔪.ne_top ((Ideal.eq_top_iff_one 𝔪).2 (by simpa using 𝔪.add_mem hm (hc h1m_mem)))
+
 private noncomputable def maximalCharZModHom {B : Type u} [BooleanRing B] (𝔫 : Ideal B)
     [hmax : 𝔫.IsMaximal] : B →+* ULift.{u} (ZMod 2) := by
   classical
@@ -452,16 +513,19 @@ private noncomputable def maximalCharZModHom {B : Type u} [BooleanRing B] (𝔫 
                   BooleanRing.add_self y
               rwa [heq] at hm
             simp [hx, hy, hxy, BooleanRing.add_self] }
+
 private theorem maximalCharZModHom_eq_zero_of_mem {B : Type u} [BooleanRing B] (𝔫 : Ideal B)
     [𝔫.IsMaximal] {x : B} (hx : x ∈ 𝔫) : maximalCharZModHom 𝔫 x = 0 := by
   classical
   change (if x ∈ 𝔫 then (0 : ULift.{u} (ZMod 2)) else 1) = 0
   simp [hx]
+
 private theorem maximalCharZModHom_eq_one_of_notMem {B : Type u} [BooleanRing B] (𝔫 : Ideal B)
     [𝔫.IsMaximal] {x : B} (hx : x ∉ 𝔫) : maximalCharZModHom 𝔫 x = 1 := by
   classical
   change (if x ∈ 𝔫 then (0 : ULift.{u} (ZMod 2)) else 1) = 1
   simp [hx]
+
 /-- **Stone's epimorphism surjectivity theorem**: every epimorphism in `BoolRing` has surjective
 underlying function. -/
 theorem surjective_of_epi {A B : BoolRing.{u}} (f : A ⟶ B) [hf : Epi f] :
@@ -516,15 +580,18 @@ theorem surjective_of_epi {A B : BoolRing.{u}} (f : A ⟶ B) [hf : Epi f] :
   have h10_down : (1 : ZMod 2) = 0 := congrArg ULift.down h10
   revert h10_down
   decide
+
 /-- A morphism `f : A ⟶ B` in `BoolRing` is an epimorphism iff its underlying map is surjective. -/
 theorem epi_iff_surjective {A B : BoolRing.{u}} (f : A ⟶ B) :
     Epi f ↔ Function.Surjective f.hom :=
   ⟨fun hf ↦ @surjective_of_epi A B f hf, fun h ↦ ConcreteCategory.epi_of_surjective f h⟩
+
 /-- `f` is epic in `BoolRing` iff `forget₂.map f` is epic in `CommRingCat`. -/
 theorem epi_iff_epi_forget₂ {A B : BoolRing.{u}} (f : A ⟶ B) :
     Epi f ↔ Epi ((forget₂ BoolRing.{u} CommRingCat.{u}).map f) :=
   ⟨fun hf ↦ ConcreteCategory.epi_of_surjective _ ((epi_iff_surjective f).mp hf),
     fun hf ↦ (forget₂ BoolRing.{u} CommRingCat.{u}).epi_of_epi_map hf⟩
+
 /-- Equivalence of epimorphism in `BoolRing`, epimorphism in `CommRingCat`, and surjectivity. -/
 theorem epi_tfae {A B : BoolRing.{u}} (f : A ⟶ B) :
     [Epi f, Epi ((forget₂ BoolRing.{u} CommRingCat.{u}).map f),
@@ -532,10 +599,12 @@ theorem epi_tfae {A B : BoolRing.{u}} (f : A ⟶ B) :
   tfae_have 1 ↔ 2 := epi_iff_epi_forget₂ f
   tfae_have 1 ↔ 3 := epi_iff_surjective f
   tfae_finish
+
 /-- The category `BoolRing` is balanced: every monic epimorphism is an isomorphism. -/
 instance instBalanced : Balanced BoolRing.{u} where
   isIso_of_mono_of_epi f hmono hepi :=
     (isIso_iff_bijective f).2 ⟨(mono_iff_injective f).mp hmono, (epi_iff_surjective f).mp hepi⟩
+
 /-- Non-vacuity witness: the diagonal embedding `ZMod 2 ⟶ ZMod 2 × ZMod 2` in `BoolRing` is a
 nontrivial monomorphism that is not an epimorphism (and hence not an isomorphism). -/
 theorem exists_nontrivial_mono_not_epi :
@@ -613,13 +682,16 @@ def booleanize : CommRingCat.{u} ⥤ BoolRing.{u} where
     (CommRingCat.Booleanization.map f.hom)
   map_id R := hom_ext (CommRingCat.Booleanization.map_id (R := R))
   map_comp f g := hom_ext (CommRingCat.Booleanization.map_comp f.hom g.hom)
+
 /-- Object action of `booleanize`. -/
 @[grind =] theorem booleanize_obj (R : CommRingCat.{u}) :
     booleanize.obj R = of (CommRingCat.Booleanization R) := rfl
+
 /-- Action of `booleanize.map f` on a quotient class `Booleanization.mk R r`. -/
 @[simp, grind =] theorem booleanize_map_mk {R S : CommRingCat.{u}} (f : R ⟶ S) (r : R) :
     (booleanize.map f).hom (CommRingCat.Booleanization.mk R r) =
       CommRingCat.Booleanization.mk S (f r) := rfl
+
 /-- `booleanize` is left adjoint to the forgetful functor `forget₂ BoolRing CommRingCat`. -/
 def booleanizeAdj : booleanize.{u} ⊣ forget₂ BoolRing.{u} CommRingCat.{u} :=
   Adjunction.mkOfHomEquiv
@@ -632,68 +704,85 @@ def booleanizeAdj : booleanize.{u} ⊣ forget₂ BoolRing.{u} CommRingCat.{u} :=
       homEquiv_naturality_left_symm _ _ :=
         hom_ext (CommRingCat.Booleanization.ringHom_ext (RingHom.ext fun _ ↦ rfl))
       homEquiv_naturality_right _ _ := CommRingCat.hom_ext (RingHom.ext fun _ ↦ rfl) }
+
 /-- Forward hom-set bijection of `booleanizeAdj` evaluated on `r : R`. -/
 @[simp, grind =] theorem booleanizeAdj_homEquiv_apply {R : CommRingCat.{u}} {B : BoolRing.{u}}
     (g : booleanize.obj R ⟶ B) (r : R) :
     booleanizeAdj.homEquiv R B g r = g (CommRingCat.Booleanization.mk R r) := rfl
+
 /-- Inverse hom-set bijection of `booleanizeAdj` evaluated on `Booleanization.mk R r`. -/
 @[simp, grind =] theorem booleanizeAdj_homEquiv_symm_apply {R : CommRingCat.{u}}
     {B : BoolRing.{u}} (h : R ⟶ (forget₂ BoolRing.{u} CommRingCat.{u}).obj B) (r : R) :
     ((booleanizeAdj.homEquiv R B).symm h).hom (CommRingCat.Booleanization.mk R r) = h r := by
   change CommRingCat.Booleanization.lift (B := B) h.hom (CommRingCat.Booleanization.mk R r) = h r
   rfl
+
 /-- Unit component of `booleanizeAdj` at `R`, sending `r` to `Booleanization.mk R r`. -/
 @[simp, grind =] theorem booleanizeAdj_unit_app (R : CommRingCat.{u}) (r : R) :
     dsimp% booleanizeAdj.unit.app R r = CommRingCat.Booleanization.mk R r := by
   rw [← booleanizeAdj.homEquiv_id]
   rfl
+
 /-- Counit component of `booleanizeAdj` at `B`, evaluated on `Booleanization.mk B b`. -/
 @[simp, grind =] theorem booleanizeAdj_counit_app_mk (B : BoolRing.{u}) (b : B) :
     dsimp% (booleanizeAdj.counit.app B).hom (CommRingCat.Booleanization.mk B b) = b := by
   rw [← booleanizeAdj.homEquiv_symm_id]
   exact booleanizeAdj_homEquiv_symm_apply (𝟙 ((forget₂ BoolRing.{u} CommRingCat.{u}).obj B)) b
+
 /-- `BoolRing` is a reflective full subcategory of `CommRingCat`. -/
 instance instReflectiveForget₂CommRing : Reflective (forget₂ BoolRing.{u} CommRingCat.{u}) where
   L := booleanize.{u}
   adj := booleanizeAdj.{u}
+
 /-- The reflective inclusion `forget₂ BoolRing CommRingCat` creates all limits. -/
 noncomputable instance instCreatesLimitsOfSizeForget₂CommRing :
     CreatesLimitsOfSize.{w, v} (forget₂ BoolRing.{u} CommRingCat.{u}) :=
   monadicCreatesLimits _
+
 /-- `BoolRing` has limits of any size compatible with universe bounds. -/
 noncomputable instance instHasLimitsOfSize [UnivLE.{v, u}] : HasLimitsOfSize.{w, v} BoolRing.{u} :=
   hasLimits_of_reflective (forget₂ BoolRing.{u} CommRingCat.{u})
+
 /-- `BoolRing` has all small limits. -/
 noncomputable instance instHasLimits : HasLimits BoolRing.{u} := instHasLimitsOfSize.{u, u, u}
+
 /-- `forget₂ BoolRing CommRingCat` preserves all limits. -/
 noncomputable instance instPreservesLimitsOfSizeForget₂CommRing :
     PreservesLimitsOfSize.{w, v} (forget₂ BoolRing.{u} CommRingCat.{u}) :=
   booleanizeAdj.rightAdjoint_preservesLimits
+
 /-- `forget₂ BoolRing CommRingCat` preserves small limits. -/
 noncomputable instance instPreservesLimitsForget₂CommRing :
     PreservesLimits (forget₂ BoolRing.{u} CommRingCat.{u}) :=
   instPreservesLimitsOfSizeForget₂CommRing.{u, u, u}
+
 /-- `forget₂ BoolRing CommRingCat` reflects limits of any size compatible with `u`. -/
 noncomputable instance instReflectsLimitsOfSizeForget₂CommRing [UnivLE.{v, u}] :
     ReflectsLimitsOfSize.{w, v} (forget₂ BoolRing.{u} CommRingCat.{u}) :=
   reflectsLimits_of_reflectsIsomorphisms
+
 /-- `forget₂ BoolRing CommRingCat` reflects small limits. -/
 noncomputable instance instReflectsLimitsForget₂CommRing :
     ReflectsLimits (forget₂ BoolRing.{u} CommRingCat.{u}) :=
   instReflectsLimitsOfSizeForget₂CommRing.{u, u, u}
+
 /-- `forget BoolRing : BoolRing ⥤ Type u` preserves limits of any size compatible with `u`. -/
 noncomputable instance instPreservesLimitsOfSizeForget [UnivLE.{v, u}] :
     PreservesLimitsOfSize.{w, v} (forget BoolRing.{u}) :=
   Limits.comp_preservesLimits.{w, v} (forget₂ BoolRing.{u} CommRingCat.{u}) (forget CommRingCat.{u})
+
 /-- `forget BoolRing : BoolRing ⥤ Type u` preserves small limits. -/
 noncomputable instance instPreservesLimitsForget : PreservesLimits (forget BoolRing.{u}) :=
   instPreservesLimitsOfSizeForget.{u, u, u}
+
 /-- `forget BoolRing : BoolRing ⥤ Type u` reflects limits of any size compatible with `u`. -/
 noncomputable instance instReflectsLimitsOfSizeForget [UnivLE.{v, u}] :
     ReflectsLimitsOfSize.{w, v} (forget BoolRing.{u}) := reflectsLimits_of_reflectsIsomorphisms
+
 /-- `forget BoolRing : BoolRing ⥤ Type u` reflects small limits. -/
 noncomputable instance instReflectsLimitsForget : ReflectsLimits (forget BoolRing.{u}) :=
   instReflectsLimitsOfSizeForget.{u, u, u}
+
 /-- `BoolRing` has all small colimits, constructed via reflectivity in `CommRingCat`. -/
 noncomputable instance instHasColimits : HasColimits BoolRing.{u} :=
   hasColimits_of_reflective (forget₂ BoolRing.{u} CommRingCat.{u})
@@ -706,9 +795,11 @@ def isTerminalPUnit : IsTerminal (of PUnit.{u + 1}) :=
     { toFun _ := PUnit.unit, map_one' := rfl, map_mul' _ _ := rfl,
       map_zero' := rfl, map_add' _ _ := rfl })
     (fun _ _ ↦ hom_ext (RingHom.ext fun _ ↦ Subsingleton.elim _ _))
+
 /-- Pointwise evaluation of the unique morphism `isTerminalPUnit.from B`. -/
 theorem isTerminalPUnit_def (B : BoolRing.{u}) (b : B) :
     isTerminalPUnit.from B b = PUnit.unit := rfl
+
 /-- The two-element Boolean ring `ULift (ZMod 2)` is initial in `BoolRing`. -/
 def isInitialZModTwo : IsInitial (of (ULift.{u} (ZMod 2))) :=
   IsInitial.ofUniqueHom
@@ -723,10 +814,12 @@ def isInitialZModTwo : IsInitial (of (ULift.{u} (ZMod 2))) :=
       match y with
       | 0 => exact (map_zero m.hom).trans (map_zero g).symm
       | 1 => exact (map_one m.hom).trans (map_one g).symm))
+
 /-- Values of the unique morphism `isInitialZModTwo.to B` on `0` and `1`. -/
 theorem isInitialZModTwo_def (B : BoolRing.{u}) :
     (isInitialZModTwo.to B).hom 0 = 0 ∧ (isInitialZModTwo.to B).hom 1 = 1 :=
   ⟨map_zero (isInitialZModTwo.to B).hom, map_one (isInitialZModTwo.to B).hom⟩
+
 /-- The forgetful functor `forget₂ BoolRing CommRingCat` does not admit a right adjoint (it is not
 a left adjoint), because `ULift (ZMod 2)` is initial in `BoolRing` while there is no unital ring
 homomorphism `ULift (ZMod 2) →+* ULift ℤ`. -/
@@ -758,36 +851,45 @@ def idemCarrierEquiv (B : Type u) [BooleanRing B] : CommRingCat.IdemCarrier B �
   map_add' e f := by
     rw [CommRingCat.IdemCarrier.coe_add, ← one_add_one_eq_two, BooleanRing.add_self,
       zero_mul, zero_mul, sub_zero]
+
 /-- Underlying function of `idemCarrierEquiv B`. -/
 theorem idemCarrierEquiv_def (B : Type u) [BooleanRing B] :
     (idemCarrierEquiv B : CommRingCat.IdemCarrier B → B) = Subtype.val := rfl
+
 /-- Evaluating `idemCarrierEquiv B` on an idempotent returns its underlying element. -/
 @[simp, grind =] theorem idemCarrierEquiv_apply {B : Type u} [BooleanRing B]
     (e : CommRingCat.IdemCarrier B) : idemCarrierEquiv B e = (e : B) := rfl
+
 /-- Coercion of `(idemCarrierEquiv B).symm b` to `B`. -/
 @[simp, grind =] theorem coe_idemCarrierEquiv_symm_apply {B : Type u} [BooleanRing B] (b : B) :
     ((idemCarrierEquiv B).symm b : B) = b := rfl
+
 /-- The composite `forget₂ BoolRing CommRingCat ⋙ CommRingCat.idemFunctor` is naturally isomorphic
 to the identity functor `𝟭 BoolRing`. -/
 def forget₂CompIdemIso :
     forget₂ BoolRing.{u} CommRingCat.{u} ⋙ CommRingCat.idemFunctor.{u} ≅ 𝟭 BoolRing.{u} :=
   NatIso.ofComponents (fun B ↦ Iso.mk (idemCarrierEquiv B))
     (fun _ ↦ hom_ext (RingHom.ext fun _ ↦ rfl))
+
 /-- Component of `forget₂CompIdemIso` at a Boolean ring `B`. -/
 theorem forget₂CompIdemIso_def (B : BoolRing.{u}) :
     forget₂CompIdemIso.app B = Iso.mk (idemCarrierEquiv B) := rfl
+
 /-- Forward component of `forget₂CompIdemIso` evaluated on `e : CommRingCat.IdemCarrier B`. -/
 @[simp, grind =] theorem forget₂CompIdemIso_hom_app (B : BoolRing.{u})
     (e : CommRingCat.IdemCarrier B) :
     dsimp% (forget₂CompIdemIso.hom.app B).hom e = (e : B) := rfl
+
 /-- Inverse component of `forget₂CompIdemIso` coerced to `B`. -/
 @[simp, grind =] theorem coe_forget₂CompIdemIso_inv_app (B : BoolRing.{u}) (b : B) :
     dsimp% Subtype.val ((forget₂CompIdemIso.inv.app B).hom b) = b := rfl
+
 /-- Naturality of `forget₂CompIdemIso` on morphisms in `BoolRing`. -/
 theorem forget₂CompIdemIso_naturality {A B : BoolRing.{u}} (f : A ⟶ B) :
     (forget₂ BoolRing.{u} CommRingCat.{u} ⋙ CommRingCat.idemFunctor.{u}).map f ≫
       forget₂CompIdemIso.hom.app B = forget₂CompIdemIso.hom.app A ≫ f :=
   forget₂CompIdemIso.hom.naturality f
+
 /-- Full and faithful inclusion functor `J_{𝔽₂} : BoolRing ⥤ CommAlgCat (ZMod 2)` equipping every
 Boolean ring with its unique `𝔽₂`-algebra structure. -/
 def toCommAlgF2 : BoolRing.{u} ⥤ CommAlgCat.{u} (ZMod 2) where
@@ -809,25 +911,32 @@ def toCommAlgF2 : BoolRing.{u} ⥤ CommAlgCat.{u} (ZMod 2) where
     let algD : Algebra (ZMod 2) D := BooleanRing.toZModTwoAlgebra D
     @CommAlgCat.hom_ext (ZMod 2) _ (@CommAlgCat.of (ZMod 2) _ B _ algB)
       (@CommAlgCat.of (ZMod 2) _ D _ algD) _ _ (AlgHom.ext fun _ ↦ rfl)
+
 /-- Underlying carrier type of `toCommAlgF2.obj B`. -/
 @[grind =] theorem coe_toCommAlgF2_obj (B : BoolRing.{u}) :
     (toCommAlgF2.obj B : Type u) = B := rfl
+
 /-- Pointwise action of `toCommAlgF2.map f`. -/
 @[simp, grind =] theorem toCommAlgF2_map_apply {B C : BoolRing.{u}} (f : B ⟶ C) (b : B) :
     (toCommAlgF2.map f).hom b = f b := rfl
+
 /-- The inclusion `toCommAlgF2 : BoolRing ⥤ CommAlgCat (ZMod 2)` is fully faithful. -/
 def fullyFaithfulToCommAlgF2 : toCommAlgF2.{u}.FullyFaithful where
   preimage {B C} f := ofHom (R := B) (S := C) f.hom.toRingHom
   map_preimage _ := CommAlgCat.hom_ext (AlgHom.ext fun _ ↦ rfl)
   preimage_map _ := hom_ext (RingHom.ext fun _ ↦ rfl)
+
 /-- Underlying ring homomorphism of `fullyFaithfulToCommAlgF2.preimage f`. -/
 theorem fullyFaithfulToCommAlgF2_def {B C : BoolRing.{u}}
     (f : toCommAlgF2.obj B ⟶ toCommAlgF2.obj C) :
     (fullyFaithfulToCommAlgF2.preimage f).hom = f.hom.toRingHom := rfl
+
 /-- `toCommAlgF2` is full. -/
 instance instFullToCommAlgF2 : toCommAlgF2.{u}.Full := fullyFaithfulToCommAlgF2.full
+
 /-- `toCommAlgF2` is faithful. -/
 instance instFaithfulToCommAlgF2 : toCommAlgF2.{u}.Faithful := fullyFaithfulToCommAlgF2.faithful
+
 /-- Over commutative `𝔽₂`-algebras, the idempotent subalgebra functor
 `CommAlgCat.idemF2Functor : CommAlgCat (ZMod 2) ⥤ BoolRing` is right adjoint to the inclusion
 `toCommAlgF2 : BoolRing ⥤ CommAlgCat (ZMod 2)`. -/
@@ -848,19 +957,23 @@ def toCommAlgF2Adj : toCommAlgF2.{u} ⊣ CommAlgCat.idemF2Functor.{u} :=
           right_inv _ := hom_ext (RingHom.ext fun _ ↦ Subtype.ext rfl) }
       homEquiv_naturality_left_symm _ _ := CommAlgCat.hom_ext (AlgHom.ext fun _ ↦ rfl)
       homEquiv_naturality_right _ _ := hom_ext (RingHom.ext fun _ ↦ Subtype.ext rfl) }
+
 /-- Forward hom-set bijection of `toCommAlgF2Adj` coerced to `A`. -/
 @[simp, grind =] theorem coe_toCommAlgF2Adj_homEquiv_apply {B : BoolRing.{u}}
     {A : CommAlgCat.{u} (ZMod 2)} (f : toCommAlgF2.obj B ⟶ A) (b : B) :
     Subtype.val ((toCommAlgF2Adj.homEquiv B A f).hom b) = f.hom b := rfl
+
 /-- Inverse hom-set bijection of `toCommAlgF2Adj` evaluated at `b : B`. -/
 @[simp, grind =] theorem toCommAlgF2Adj_homEquiv_symm_apply {B : BoolRing.{u}}
     {A : CommAlgCat.{u} (ZMod 2)} (g : B ⟶ CommAlgCat.idemF2Functor.obj A) (b : B) :
     ((toCommAlgF2Adj.homEquiv B A).symm g).hom b = Subtype.val (g.hom b) := rfl
+
 /-- Unit component of `toCommAlgF2Adj` coerced to `B`. -/
 @[simp, grind =] theorem coe_toCommAlgF2Adj_unit_app (B : BoolRing.{u}) (b : B) :
     dsimp% Subtype.val ((toCommAlgF2Adj.unit.app B).hom b) = b := by
   rw [← toCommAlgF2Adj.homEquiv_id]
   rfl
+
 /-- Counit component of `toCommAlgF2Adj` evaluated on an idempotent `e`. -/
 @[simp, grind =] theorem toCommAlgF2Adj_counit_app (A : CommAlgCat.{u} (ZMod 2))
     (e : CommAlgCat.idemSubalgebraF2 A) :

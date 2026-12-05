@@ -84,8 +84,11 @@ theorem isIsotropicStableLevyProcess_iff :
 namespace IsIsotropicStableLevyProcess
 
 theorem isLevyProcess (h : IsIsotropicStableLevyProcess P X α C) : IsLevyProcess P X := h.1
+
 theorem alpha_pos (h : IsIsotropicStableLevyProcess P X α C) : 0 < α := h.2.1
+
 theorem alpha_le_two (h : IsIsotropicStableLevyProcess P X α C) : α ≤ 2 := h.2.2.1
+
 theorem scale_pos (h : IsIsotropicStableLevyProcess P X α C) : 0 < C := h.2.2.2.1
 
 theorem charFun_map (h : IsIsotropicStableLevyProcess P X α C) {t : ℝ} (ht : 0 ≤ t)

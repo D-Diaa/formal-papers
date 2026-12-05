@@ -1160,8 +1160,10 @@ end WeightedGCVFin
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private def modelA (y : R2) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![(1 : ℝ), 0], ![y 0 - 1, y 1 - 1]]
+
 private def targetR0 : R2 := WithLp.toLp 2 ![2, 0]
 
 /-- **Active positive witness on `EuclideanSpace ℝ (Fin 2)`**: global joint-and-reduced minimizer

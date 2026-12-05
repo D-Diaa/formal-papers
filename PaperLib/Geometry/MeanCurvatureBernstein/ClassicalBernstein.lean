@@ -63,6 +63,7 @@ variable (u : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2
 /-- First diagonal entry `a_u(x) = (1 + (∂₀ u(x))²) / v_u(x)` of Nitsche's unit-determinant
 minimal-graph metric field on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def nitscheMetricA : ℝ := (1 + (∇ u x 0) ^ 2) / graphAreaElement u x
+
 /-- Unfolding identity for `TauCeti.nitscheMetricA` as a function of `x : ℝ²`. -/
 theorem nitscheMetricA_def :
     nitscheMetricA u = fun x ↦ (1 + (∇ u x 0) ^ 2) / graphAreaElement u x := by rfl
@@ -126,6 +127,7 @@ private theorem contDiffAt_gradient_apply {n : ℕ} {u : EuclideanSpace ℝ (Fin
   rw [funext fun y ↦ gradient_euclidean_apply u y i]
   exact (ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single i 1)).contDiff.contDiffAt.comp x
     (hu.fderiv_right (m := 1) le_rfl)
+
 private theorem contDiffAt_graphAreaElement {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ}
     {x : EuclideanSpace ℝ (Fin n)} (hu : ContDiffAt ℝ 2 u x) :
     ContDiffAt ℝ 1 (graphAreaElement u) x := by
@@ -134,6 +136,7 @@ private theorem contDiffAt_graphAreaElement {n : ℕ} {u : EuclideanSpace ℝ (F
       funext fun y ↦ by rw [EuclideanSpace.real_norm_sq_eq]]
     exact contDiffAt_const.add (ContDiffAt.sum fun j _ ↦ (contDiffAt_gradient_apply hu j).pow 2)
   rw [graphAreaElement_def]; exact hnorm.sqrt (by positivity)
+
 private theorem contDiffAt_gradient_div_graphAreaElement {n : ℕ}
     {u : EuclideanSpace ℝ (Fin n) → ℝ} {x : EuclideanSpace ℝ (Fin n)}
     (hu : ContDiffAt ℝ 2 u x) (i : Fin n) :
@@ -189,6 +192,7 @@ private theorem hasFDerivAt_graphAreaElement_fin_two {u : EuclideanSpace ℝ (Fi
   refine ((Real.hasDerivAt_sqrt (by positivity)).comp_hasFDerivAt x hnorm).congr_fderiv ?_
   ext v; simp only [L, smul_apply, add_apply, smul_eq_mul, ← graphAreaElement_apply]
   field_simp [hW_ne]
+
 private theorem nitsche_curl_defect_aux {u : EuclideanSpace ℝ (Fin 2) → ℝ}
     {x : EuclideanSpace ℝ (Fin 2)} (hu : ContDiffAt ℝ 2 u x) {i j : Fin 2} (hij : i ≠ j) :
     fderiv ℝ (fun y ↦ (1 + (∇ u y i) ^ 2) / graphAreaElement u y) x (EuclideanSpace.single j 1) -
@@ -280,6 +284,7 @@ private theorem eq_origin_of_continuous_sq_eq {E : Type*} [TopologicalSpace E]
       IsClopen.eq_univ ⟨hclosed, hopen⟩ ⟨0, rfl⟩
     have hx : x ∈ ({y : E | f y = f 0} : Set E) := huniv ▸ Set.mem_univ x
     exact hx
+
 private theorem inner_graphUpwardNormal_origin_graphImmersion {n : ℕ}
     (u : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     ⟪graphUpwardNormal u 0, graphImmersion u x⟫_ℝ =
@@ -481,6 +486,7 @@ def cylindricalCoordProj : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace �
   map_smul' _ _ := by ext i; rfl
   cont := (PiLp.continuous_toLp 2 _).comp
     (continuous_pi fun i ↦ (EuclideanSpace.proj (Fin.castLE hmn i)).continuous)
+
 /-- Unfolding identity for `TauCeti.cylindricalCoordProj` applied to `x : ℝⁿ`. -/
 theorem cylindricalCoordProj_def (x : EuclideanSpace ℝ (Fin n)) :
     cylindricalCoordProj hmn x = WithLp.toLp 2 fun i : Fin m ↦ x (Fin.castLE hmn i) := by rfl
@@ -511,9 +517,11 @@ private theorem cylindricalCoordProj_single_of_lt {j : Fin n} (hj : j.val < m) :
   · have hi : i = ⟨j.val, hj⟩ := Fin.ext (by simpa using congrArg Fin.val h); simp [hi]
   · have hi : i ≠ ⟨j.val, hj⟩ := fun heq ↦ h (Fin.ext (by simpa using congrArg Fin.val heq))
     simp [h, hi]
+
 private theorem cylindricalCoordProj_single_of_not_lt {j : Fin n} (hj : ¬ j.val < m) :
     cylindricalCoordProj hmn (EuclideanSpace.single j (1 : ℝ)) = 0 := by
   ext i; have hne : Fin.castLE hmn i ≠ j := fun h ↦ hj (h ▸ i.isLt); simp [hne]
+
 private theorem sum_dite_lt_eq (hmn : m ≤ n) (f : Fin m → ℝ) :
     (∑ j : Fin n, if hj : j.val < m then f ⟨j.val, hj⟩ else 0) = ∑ i : Fin m, f i := by
   rw [(Finset.sum_subset (Finset.filter_subset (fun j : Fin n ↦ j.val < m) Finset.univ)
@@ -602,9 +610,11 @@ theorem graphMeanCurvature_cylindricalGraphLift {u : EuclideanSpace ℝ (Fin m) 
 
 private def cylindricalCoordEmbed (y : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun j : Fin n ↦ if hj : j.val < m then y ⟨j.val, hj⟩ else 0
+
 private theorem cylindricalCoordProj_embed (y : EuclideanSpace ℝ (Fin m)) :
     cylindricalCoordProj hmn (cylindricalCoordEmbed (n := n) y) = y := by
   ext i; simp [cylindricalCoordEmbed, i.isLt]
+
 private theorem inner_cylindricalCoordEmbed_right (c : EuclideanSpace ℝ (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) :
     ⟪c, cylindricalCoordEmbed (n := n) y⟫_ℝ = ⟪cylindricalCoordProj hmn c, y⟫_ℝ := by

@@ -61,22 +61,28 @@ variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W
 
 theorem neg_mem_centralComplement_iff {v : V} :
     -v ∈ centralComplement A ↔ v ∈ centralComplement A := by simp [mem_centralComplement_iff]
+
 theorem mapCentral_mono (e : V ≃ₗ[K] W) (hBA : B ⊆ A) : mapCentral e B ⊆ mapCentral e A :=
   fun _ hH ↦ (mem_mapCentral_iff e).mpr (hBA ((mem_mapCentral_iff e).mp hH))
+
 theorem map_mem_centralComplement_mapCentral_iff (e : V ≃ₗ[K] W) {v : V} :
     e v ∈ centralComplement (mapCentral e A) ↔ v ∈ centralComplement A := by
   rw [mem_centralComplement_mapCentral_iff, e.symm_apply_apply]
+
 private lemma finrank_map_mkQ {P Q : Submodule K V} (h : P ≤ Q) [Module.Finite K (V ⧸ P)] :
     finrank K (Q.map P.mkQ) + finrank K (V ⧸ Q) = finrank K (V ⧸ P) := by
   have := (Submodule.quotientQuotientEquivQuotient P Q h).finrank_eq
   have := Submodule.finrank_quotient_add_finrank (Q.map P.mkQ); omega
+
 private lemma le_of_map_mkQ_eq {P Q R : Submodule K V} (hPR : P ≤ R)
     (heq : Q.map P.mkQ = R.map P.mkQ) : Q ≤ R := fun v hv ↦ by
   obtain ⟨r, hr, hrv⟩ := Submodule.mem_map.mp (heq ▸ Submodule.mem_map_of_mem hv)
   simpa [add_sub_cancel] using R.add_mem hr (hPR ((Submodule.Quotient.eq P).mp hrv.symm))
+
 private lemma le_of_map_mkQ_eq_bot {P Q : Submodule K V} (h : Q.map P.mkQ = ⊥) : Q ≤ P :=
   fun v hv ↦ (Submodule.Quotient.mk_eq_zero P).mp (by
     have hm := Submodule.mem_map_of_mem (f := P.mkQ) hv; rwa [h, Submodule.mem_bot] at hm)
+
 private lemma hyperplane_eq_of_le {H₁ H₂ : ℙ K (Dual K V)} (h : hyperplane H₁ ≤ hyperplane H₂) :
     H₁ = H₂ := hyperplane_injective <| le_antisymm h <| le_of_map_mkQ_eq_bot <| by
   have := FiniteDimensional.of_finrank_eq_succ (finrank_quotient_hyperplane H₁)
@@ -91,15 +97,22 @@ variable {K V : Type*} [Field K] [LinearOrder K] [AddCommGroup V] [Module K V]
 
 /-- Two vectors `u, v : V` lie on the *same open side* of `H` when `0 < H.rep u * H.rep v`. -/
 noncomputable def sameSide (H : ℙ K (Dual K V)) (u v : V) : Prop := 0 < H.rep u * H.rep v
+
 lemma sameSide_def (H : ℙ K (Dual K V)) (u v : V) : sameSide H u v ↔ 0 < H.rep u * H.rep v := by rfl
+
 /-- Two vectors `u, v : V` lie on *opposite open sides* of `H` when `H.rep u * H.rep v < 0`. -/
 noncomputable def oppSide (H : ℙ K (Dual K V)) (u v : V) : Prop := H.rep u * H.rep v < 0
+
 lemma oppSide_def (H : ℙ K (Dual K V)) (u v : V) : oppSide H u v ↔ H.rep u * H.rep v < 0 := by rfl
+
 theorem sameSide_comm : sameSide H u v ↔ sameSide H v u := by
   rw [sameSide_def, sameSide_def, mul_comm]
+
 theorem oppSide_comm : oppSide H u v ↔ oppSide H v u := by rw [oppSide_def, oppSide_def, mul_comm]
+
 theorem not_mem_hyperplane_right_of_sameSide (h : sameSide H u v) : v ∉ hyperplane H :=
   fun hv ↦ by simp [sameSide_def, mem_hyperplane_iff_rep.mp hv] at h
+
 theorem sameSide_add_smul_of_mem (he : e ∈ hyperplane H) (t : K) :
     sameSide H u (v + t • e) ↔ sameSide H u v := by
   rw [sameSide_def, sameSide_def, map_add, map_smul, mem_hyperplane_iff_rep.mp he, smul_zero,
@@ -110,41 +123,57 @@ theorem sameSide_add_smul_of_mem (he : e ∈ hyperplane H) (t : K) :
 /-- The open chamber cell determined by `u : V`. -/
 noncomputable def chamberOfPoint (A : Finset (ℙ K (Dual K V))) (u : V) : Set V :=
   {v : V | ∀ H ∈ A, sameSide H u v}
+
 lemma chamberOfPoint_def (A : Finset (ℙ K (Dual K V))) (u : V) :
     chamberOfPoint A u = {v : V | ∀ H ∈ A, sameSide H u v} := by rfl
+
 @[simp, grind =] theorem mem_chamberOfPoint_iff :
     v ∈ chamberOfPoint A u ↔ ∀ H ∈ A, sameSide H u v := by rfl
+
 /-- A subset `C ⊆ V` is a *chamber* of `A` if `C = chamberOfPoint A u` for some
 `u ∈ centralComplement A`. -/
 def IsChamber (A : Finset (ℙ K (Dual K V))) (C : Set V) : Prop :=
   ∃ u ∈ centralComplement A, C = chamberOfPoint A u
+
 lemma isChamber_def (A : Finset (ℙ K (Dual K V))) (C : Set V) :
     IsChamber A C ↔ ∃ u ∈ centralComplement A, C = chamberOfPoint A u := by rfl
+
 /-- The type of open chambers of a finite central hyperplane arrangement `A`. -/
 @[expose] def Chamber (A : Finset (ℙ K (Dual K V))) : Type _ := {C : Set V // IsChamber A C}
+
 instance instSetLikeChamber (A : Finset (ℙ K (Dual K V))) : SetLike (Chamber A) V where
   coe := Subtype.val
   coe_injective := Subtype.val_injective
+
 @[ext] theorem Chamber.ext {C D : Chamber A} (h : (C : Set V) = (D : Set V)) : C = D :=
   Subtype.ext h
+
 private lemma Chamber.mem_of_val_eq {C : Chamber A} {s : Set V} (h : C.1 = s) (hv : v ∈ C) :
     v ∈ s := h ▸ (show v ∈ C.1 from hv)
+
 theorem Chamber.subset_centralComplement (C : Chamber A) : (C : Set V) ⊆ centralComplement A :=
   let ⟨_, _, hC⟩ := C.2
   fun _ hv H hH ↦ not_mem_hyperplane_right_of_sameSide (Chamber.mem_of_val_eq hC hv H hH)
+
 /-- The chamber of `A` containing a complement point `u ∈ centralComplement A`. -/
 noncomputable def chamberAt (A : Finset (ℙ K (Dual K V))) {u : V} (hu : u ∈ centralComplement A) :
     Chamber A := ⟨chamberOfPoint A u, ⟨u, hu, rfl⟩⟩
+
 lemma chamberAt_def (A : Finset (ℙ K (Dual K V))) {u : V} (hu : u ∈ centralComplement A) :
     (chamberAt A hu : Set V) = chamberOfPoint A u := by rfl
+
 @[simp, grind =] theorem mem_chamberAt_iff (hu : u ∈ centralComplement A) :
     v ∈ chamberAt A hu ↔ ∀ H ∈ A, sameSide H u v := by rfl
+
 /-- Edelman's poset of regions `P(A, B)` rooted at `B : Chamber A`. -/
 @[expose] def RegionPoset (_B : Chamber A) : Type _ := Chamber A
+
 /-- Underlying chamber of an element of `RegionPoset B`. -/
 def RegionPoset.toChamber {B : Chamber A} (C : RegionPoset B) : Chamber A := C
+
 /-- View a chamber as an element of `RegionPoset B`. -/
 def RegionPoset.ofChamber (B : Chamber A) (C : Chamber A) : RegionPoset B := C
+
 @[simp] theorem RegionPoset.toChamber_ofChamber (B C : Chamber A) :
     (RegionPoset.ofChamber B C).toChamber = C := by rfl
 end OrderedDef
@@ -165,30 +194,39 @@ variable {K V W : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
   simp only [LinearMap.smul_apply, smul_eq_mul]
   rw [show (c * α u) * (c * α v) = (c * c) * (α u * α v) by ring,
     mul_pos_iff_of_pos_left (mul_self_pos.mpr hc0)]
+
 @[simp] theorem sameSide_neg_right_iff : sameSide H u (-v) ↔ oppSide H u v := by
   simp [oppSide_def, sameSide_def]
+
 @[simp] theorem oppSide_neg_right_iff : oppSide H u (-v) ↔ sameSide H u v := by
   simp [oppSide_def, sameSide_def]
+
 /-- Projective invariance of `oppSide`: independent of the chosen nonzero functional `α`. -/
 @[simp, grind =] theorem oppSide_mk {α : Dual K V} (hα : α ≠ 0) (u v : V) :
     oppSide (Projectivization.mk K α hα) u v ↔ α u * α v < 0 := by
   rw [← sameSide_neg_right_iff, sameSide_mk, map_neg, mul_neg, neg_pos]
+
 theorem sameSide_self_iff : sameSide H u u ↔ u ∉ hyperplane H := by
   rw [sameSide_def, mem_hyperplane_iff_rep, mul_self_pos]
+
 theorem sameSide_trans (h₁ : sameSide H u v) (h₂ : sameSide H v w) : sameSide H u w :=
   (mul_pos_iff_of_pos_left (mul_self_pos.mpr (mem_hyperplane_iff_rep.not.mp
     (not_mem_hyperplane_right_of_sameSide h₁)))).mp (by
     rw [show (H.rep v * H.rep v) * (H.rep u * H.rep w) =
       (H.rep u * H.rep v) * (H.rep v * H.rep w) by ring]; exact mul_pos h₁ h₂)
+
 theorem oppSide_iff_not_sameSide (hu : u ∉ hyperplane H) (hv : v ∉ hyperplane H) :
     oppSide H u v ↔ ¬ sameSide H u v := by
   rw [oppSide_def, sameSide_def, not_lt]
   exact ⟨le_of_lt, fun h ↦ lt_of_le_of_ne h
     (mul_ne_zero (mem_hyperplane_iff_rep.not.mp hu) (mem_hyperplane_iff_rep.not.mp hv))⟩
+
 theorem oppSide_of_sameSide_left (h₁ : sameSide H u v) (h₂ : oppSide H v w) : oppSide H u w :=
   sameSide_neg_right_iff.mp (sameSide_trans h₁ (sameSide_neg_right_iff.mpr h₂))
+
 theorem sameSide_of_oppSide_oppSide (h₁ : oppSide H u v) (h₂ : oppSide H v w) : sameSide H u w :=
   sameSide_trans (sameSide_neg_right_iff.mpr h₁) (by simpa [sameSide_def, oppSide_def] using h₂)
+
 private lemma oppSide_iff_xor (hu : u ∉ hyperplane H) (hv : v ∉ hyperplane H)
     (hw : w ∉ hyperplane H) : oppSide H u w ↔ Xor (oppSide H u v) (oppSide H v w) := by
   have h1 := oppSide_iff_not_sameSide hu hv; have h2 := oppSide_iff_not_sameSide hv hw
@@ -201,10 +239,12 @@ private lemma oppSide_iff_xor (hu : u ∉ hyperplane H) (hv : v ∉ hyperplane H
       oppSide_of_sameSide_left (not_not.mp (h1.not.mp ho1)) ho2⟩
   · exact ⟨fun h ↦ absurd (sameSide_trans (not_not.mp (h1.not.mp ho1))
       (not_not.mp (h2.not.mp ho2))) (h3.mp h), fun _ ↦ by tauto⟩
+
 @[simp, grind =] theorem sameSide_mapDual (e : V ≃ₗ[K] W) (H : ℙ K (Dual K V)) (u v : V) :
     sameSide (mapDual e H) (e u) (e v) ↔ sameSide H u v := by
   induction H using Projectivization.ind with | h α hα =>
   simp [mapDual_mk, sameSide_mk, LinearEquiv.dualMap_apply]
+
 @[simp, grind =] theorem oppSide_mapDual (e : V ≃ₗ[K] W) (H : ℙ K (Dual K V)) (u v : V) :
     oppSide (mapDual e H) (e u) (e v) ↔ oppSide H u v := by
   rw [← sameSide_neg_right_iff, ← sameSide_neg_right_iff, ← map_neg, sameSide_mapDual]
@@ -219,44 +259,57 @@ theorem chamberOfPoint_eq_of_mem (hv : v ∈ chamberOfPoint A u) :
     chamberOfPoint A v = chamberOfPoint A u := by
   ext w; exact ⟨fun hw H hH ↦ sameSide_trans (hv H hH) (hw H hH),
     fun hw H hH ↦ sameSide_trans (sameSide_comm.mp (hv H hH)) (hw H hH)⟩
+
 theorem Chamber.nonempty (C : Chamber A) : (C : Set V).Nonempty :=
   let ⟨u, hu, hC⟩ := C.2
   ⟨u, by change u ∈ C.1; rw [hC]; exact fun H hH ↦ sameSide_self_iff.mpr (hu H hH)⟩
+
 /-- An arbitrarily chosen representative point `C.rep ∈ C`. -/
 noncomputable def Chamber.rep (C : Chamber A) : V := C.nonempty.choose
+
 theorem Chamber.rep_mem (C : Chamber A) : C.rep ∈ C := C.nonempty.choose_spec
+
 theorem Chamber.rep_mem_centralComplement (C : Chamber A) : C.rep ∈ centralComplement A :=
   C.subset_centralComplement C.rep_mem
+
 theorem Chamber.sameSide_of_mem {C : Chamber A} (hu : u ∈ C) (hv : v ∈ C) (hH : H ∈ A) :
     sameSide H u v := let ⟨_, _, hC⟩ := C.2
   sameSide_trans (sameSide_comm.mp (Chamber.mem_of_val_eq hC hu H hH))
     (Chamber.mem_of_val_eq hC hv H hH)
+
 theorem Chamber.eq_of_mem_mem {C D : Chamber A} (hvC : v ∈ C) (hvD : v ∈ D) : C = D :=
   let ⟨_, _, hC⟩ := C.2; let ⟨_, _, hD⟩ := D.2
   Chamber.ext (by change C.1 = D.1; rw [hC, hD,
     ← chamberOfPoint_eq_of_mem (Chamber.mem_of_val_eq hC hvC),
     chamberOfPoint_eq_of_mem (Chamber.mem_of_val_eq hD hvD)])
+
 theorem self_mem_chamberAt (hu : u ∈ centralComplement A) : u ∈ chamberAt A hu :=
   fun H hH ↦ sameSide_self_iff.mpr (hu H hH)
+
 theorem chamberAt_eq_of_mem {C : Chamber A} (hu : u ∈ C) :
     chamberAt A (C.subset_centralComplement hu) = C :=
   Chamber.eq_of_mem_mem (self_mem_chamberAt _) hu
+
 theorem chamberAt_eq_iff (hu : u ∈ centralComplement A) (hv : v ∈ centralComplement A) :
     chamberAt A hu = chamberAt A hv ↔ ∀ H ∈ A, sameSide H u v :=
   ⟨fun h ↦ (mem_chamberAt_iff hu).mp (h ▸ self_mem_chamberAt hv),
     fun h ↦ (chamberAt_eq_of_mem (C := chamberAt A hu) ((mem_chamberAt_iff hu).mpr h)).symm⟩
+
 /-- The antipodal chamber `-C` of a chamber `C : Chamber A`. -/
 noncomputable def Chamber.neg (C : Chamber A) : Chamber A :=
   chamberAt A (neg_mem_centralComplement_iff.mpr C.rep_mem_centralComplement)
+
 @[simp, grind =] theorem Chamber.mem_neg_iff (C : Chamber A) : v ∈ C.neg ↔ -v ∈ C := by
   conv_rhs => rw [← chamberAt_eq_of_mem C.rep_mem]
   rw [Chamber.neg, mem_chamberAt_iff, mem_chamberAt_iff]
   exact forall₂_congr fun _ _ ↦ by simp [sameSide_def]
+
 @[simp] theorem Chamber.neg_neg (C : Chamber A) : C.neg.neg = C := by ext v; simp
 
 /-- Every finite central arrangement over a linearly ordered field has at least one chamber. -/
 noncomputable instance instNonemptyChamber (A : Finset (ℙ K (Dual K V))) : Nonempty (Chamber A) :=
   let ⟨_, hu⟩ := nonempty_centralComplement A; ⟨chamberAt A hu⟩
+
 /-- Every finite central hyperplane arrangement has finitely many chambers. -/
 noncomputable instance instFintypeChamber (A : Finset (ℙ K (Dual K V))) : Fintype (Chamber A) := by
   classical
@@ -270,6 +323,7 @@ noncomputable instance instFintypeChamber (A : Finset (ℙ K (Dual K V))) : Fint
             (hb.mpr h2)) (mem_hyperplane_iff_rep.not.mp (D.rep_mem_centralComplement H hH)))
         · exact mul_pos h1 (hb.mp h1)) D.rep_mem
   exact Fintype.ofFinite (Chamber A)
+
 /-- The empty central arrangement has a unique chamber (`Set.univ`). -/
 @[simp] theorem card_chamber_empty : Fintype.card (Chamber (∅ : Finset (ℙ K (Dual K V)))) = 1 := by
   have : Subsingleton (Chamber (∅ : Finset (ℙ K (Dual K V)))) := ⟨fun C D ↦ by
@@ -283,11 +337,14 @@ noncomputable instance instFintypeChamber (A : Finset (ℙ K (Dual K V))) : Fint
 /-- The set `sepSet C D` of hyperplanes in `A` separating two chambers `C, D : Chamber A`. -/
 noncomputable def sepSet (C D : Chamber A) : Finset (ℙ K (Dual K V)) := by
   classical exact A.filter fun H ↦ oppSide H C.rep D.rep
+
 @[simp, grind =] theorem mem_sepSet_iff {C D : Chamber A} :
     H ∈ sepSet C D ↔ H ∈ A ∧ oppSide H C.rep D.rep := by classical simp [sepSet]
+
 theorem sepSet_def (C D : Chamber A)
     [DecidablePred fun H : ℙ K (Dual K V) ↦ oppSide H C.rep D.rep] :
     sepSet C D = A.filter fun H ↦ oppSide H C.rep D.rep := by ext H; simp [mem_sepSet_iff]
+
 theorem mem_sepSet_iff_of_mem {C D : Chamber A} (hu : u ∈ C) (hv : v ∈ D) :
     H ∈ sepSet C D ↔ H ∈ A ∧ oppSide H u v := by
   rw [mem_sepSet_iff]; refine and_congr_right fun hH ↦ ?_
@@ -296,19 +353,24 @@ theorem mem_sepSet_iff_of_mem {C D : Chamber A} (hu : u ∈ C) (hv : v ∈ D) :
       (oppSide_comm.mp (oppSide_of_sameSide_left (sameSide_comm.mp h1) ho))),
     fun ho ↦ oppSide_comm.mp (oppSide_of_sameSide_left h2
       (oppSide_comm.mp (oppSide_of_sameSide_left h1 ho)))⟩
+
 theorem sepSet_subset (C D : Chamber A) : sepSet C D ⊆ A := fun _ hH ↦ (mem_sepSet_iff.mp hH).1
+
 @[simp] theorem sepSet_self (C : Chamber A) : sepSet C C = ∅ := by
   ext H; simp only [mem_sepSet_iff, Finset.notMem_empty, iff_false, not_and]; intro hH ho
   have hc := C.rep_mem_centralComplement H hH
   exact (oppSide_iff_not_sameSide hc hc).mp ho (sameSide_self_iff.mpr hc)
+
 theorem sepSet_comm (C D : Chamber A) : sepSet C D = sepSet D C := by
   ext H; simp only [mem_sepSet_iff, oppSide_comm]
+
 @[simp] theorem sepSet_eq_empty_iff {C D : Chamber A} : sepSet C D = ∅ ↔ C = D :=
   ⟨fun h ↦ Chamber.eq_of_mem_mem (by
     rw [← chamberAt_eq_of_mem C.rep_mem, mem_chamberAt_iff]; intro H hH; by_contra hns
     exact Finset.notMem_empty H (h ▸ mem_sepSet_iff.mpr ⟨hH, (oppSide_iff_not_sameSide
       (C.rep_mem_centralComplement H hH) (D.rep_mem_centralComplement H hH)).mpr hns⟩)) D.rep_mem,
     fun h ↦ h ▸ sepSet_self C⟩
+
 theorem mem_sepSet_iff_xor (C D E : Chamber A) :
     H ∈ sepSet C E ↔ Xor (H ∈ sepSet C D) (H ∈ sepSet D E) := by
   by_cases hH : H ∈ A
@@ -316,10 +378,12 @@ theorem mem_sepSet_iff_xor (C D E : Chamber A) :
     exact oppSide_iff_xor (C.rep_mem_centralComplement H hH) (D.rep_mem_centralComplement H hH)
       (E.rep_mem_centralComplement H hH)
   · simp [mem_sepSet_iff, hH, Xor]
+
 /-- Symmetric-difference identity: `sepSet C E = symmDiff (sepSet C D) (sepSet D E)`. -/
 theorem sepSet_eq_symmDiff [DecidableEq (ℙ K (Dual K V))] (C D E : Chamber A) :
     sepSet C E = symmDiff (sepSet C D) (sepSet D E) := by
   ext H; rw [Finset.mem_symmDiff, mem_sepSet_iff_xor C D E]; rfl
+
 @[simp] theorem sepSet_neg_right (C : Chamber A) : sepSet C C.neg = A := by
   ext H; have hm : -C.rep ∈ C.neg := (Chamber.mem_neg_iff C).mpr (by simpa using C.rep_mem)
   rw [mem_sepSet_iff_of_mem C.rep_mem hm, oppSide_neg_right_iff]
@@ -327,18 +391,24 @@ theorem sepSet_eq_symmDiff [DecidableEq (ℙ K (Dual K V))] (C D E : Chamber A) 
 
 /-- Gallery (wall-crossing) distance between chambers, equal to `(sepSet C D).card`. -/
 noncomputable def chamberDist (C D : Chamber A) : ℕ := (sepSet C D).card
+
 lemma chamberDist_def (C D : Chamber A) : chamberDist C D = (sepSet C D).card := by rfl
+
 @[simp] theorem chamberDist_self (C : Chamber A) : chamberDist C C = 0 := by simp [chamberDist_def]
+
 theorem chamberDist_comm (C D : Chamber A) : chamberDist C D = chamberDist D C := by
   rw [chamberDist_def, chamberDist_def, sepSet_comm]
+
 @[simp] theorem chamberDist_eq_zero_iff {C D : Chamber A} : chamberDist C D = 0 ↔ C = D := by
   rw [chamberDist_def, Finset.card_eq_zero, sepSet_eq_empty_iff]
+
 /-- Triangle inequality for chamber distance. -/
 theorem chamberDist_triangle (C D E : Chamber A) :
     chamberDist C E ≤ chamberDist C D + chamberDist D E := by
   classical
   rw [chamberDist_def, chamberDist_def, chamberDist_def, sepSet_eq_symmDiff C D E]
   exact (Finset.card_le_card Finset.symmDiff_subset_union).trans (Finset.card_union_le _ _)
+
 /-- Exact additivity of chamber distance when `sepSet C D ⊆ sepSet C E`. -/
 theorem chamberDist_add_of_sepSet_subset {C D E : Chamber A} (h : sepSet C D ⊆ sepSet C E) :
     chamberDist C D + chamberDist D E = chamberDist C E := by
@@ -356,8 +426,10 @@ instance instPartialOrderRegionPoset (B : Chamber A) : PartialOrder (RegionPoset
       rw [sepSet_eq_symmDiff C.toChamber B D.toChamber, sepSet_comm C.toChamber B,
         Finset.Subset.antisymm h1 h2, symmDiff_self, Finset.bot_eq_empty]
     exact sepSet_eq_empty_iff.mp h
+
 @[simp, grind =] theorem RegionPoset.le_iff {B : Chamber A} {C D : RegionPoset B} :
     C ≤ D ↔ sepSet B C.toChamber ⊆ sepSet B D.toChamber := by rfl
+
 noncomputable instance instBoundedOrderRegionPoset (B : Chamber A) :
     BoundedOrder (RegionPoset B) where
   bot := RegionPoset.ofChamber B B
@@ -366,6 +438,7 @@ noncomputable instance instBoundedOrderRegionPoset (B : Chamber A) :
   le_top C := by
     rw [RegionPoset.le_iff, RegionPoset.toChamber_ofChamber, sepSet_neg_right]
     exact sepSet_subset B C.toChamber
+
 theorem RegionPoset.chamberDist_lt_of_lt {B : Chamber A} {C D : RegionPoset B} (h : C < D) :
     chamberDist B C.toChamber < chamberDist B D.toChamber := by
   classical
@@ -388,6 +461,7 @@ private lemma univ_chamber_singleton (H : ℙ K (Dual K V))
         (Finset.singleton_subset_iff.mpr hH), symmDiff_self, Finset.bot_eq_empty])
   · left; exact (sepSet_eq_empty_iff.mp (Finset.eq_empty_iff_forall_notMem.mpr fun H' hH' ↦
       hH ((Finset.mem_singleton.mp (sepSet_subset B₀ C hH')) ▸ hH'))).symm
+
 /-- A single central hyperplane divides `V` into exactly `2` chambers. -/
 @[simp] theorem card_chamber_singleton (H : ℙ K (Dual K V)) :
     Fintype.card (Chamber ({H} : Finset (ℙ K (Dual K V)))) = 2 := by
@@ -398,32 +472,40 @@ private lemma univ_chamber_singleton (H : ℙ K (Dual K V))
 /-- Restriction (projection) of a chamber `R : Chamber A` to a subarrangement `B ⊆ A`. -/
 noncomputable def chamberProj (hBA : B ⊆ A) (R : Chamber A) : Chamber B :=
   chamberAt B (centralComplement_mono hBA R.rep_mem_centralComplement)
+
 lemma chamberProj_def (hBA : B ⊆ A) (R : Chamber A) :
     chamberProj hBA R =
       chamberAt B (centralComplement_mono hBA R.rep_mem_centralComplement) := by rfl
+
 theorem subset_chamberProj (hBA : B ⊆ A) (R : Chamber A) :
     (R : Set V) ⊆ (chamberProj hBA R : Set V) :=
   fun _ hv _ hH ↦ R.sameSide_of_mem R.rep_mem hv (hBA hH)
+
 theorem chamberProj_eq_iff_subset (hBA : B ⊆ A) (R : Chamber A) (R₀ : Chamber B) :
     chamberProj hBA R = R₀ ↔ (R : Set V) ⊆ (R₀ : Set V) :=
   ⟨fun h ↦ h ▸ subset_chamberProj hBA R, fun hsub ↦
     Chamber.eq_of_mem_mem (subset_chamberProj hBA R R.rep_mem) (hsub R.rep_mem)⟩
+
 @[simp, grind =] theorem chamberProj_chamberAt (hBA : B ⊆ A) (hu : u ∈ centralComplement A) :
     chamberProj hBA (chamberAt A hu) = chamberAt B (centralComplement_mono hBA hu) :=
   (chamberProj_eq_iff_subset hBA _ _).mpr fun _ hv _ hH ↦ hv _ (hBA hH)
+
 @[simp] theorem chamberProj_rfl (R : Chamber A) : chamberProj Finset.Subset.rfl R = R :=
   (chamberProj_eq_iff_subset Finset.Subset.rfl R R).mpr Set.Subset.rfl
+
 theorem chamberProj_comp (hCB : C ⊆ B) (hBA : B ⊆ A) (R : Chamber A) :
     chamberProj hCB (chamberProj hBA R) = chamberProj (hCB.trans hBA) R :=
   (chamberProj_eq_iff_subset hCB _ _).mpr <| by
     rw [← chamberAt_eq_of_mem (subset_chamberProj hBA R R.rep_mem),
       ← chamberAt_eq_of_mem (subset_chamberProj (hCB.trans hBA) R R.rep_mem)]
     exact fun _ hv _ hH ↦ hv _ (hCB hH)
+
 theorem mem_sepSet_chamberProj_iff (hBA : B ⊆ A) (R₁ R₂ : Chamber A) :
     H ∈ sepSet (chamberProj hBA R₁) (chamberProj hBA R₂) ↔ H ∈ sepSet R₁ R₂ ∧ H ∈ B := by
   rw [mem_sepSet_iff_of_mem (subset_chamberProj hBA R₁ R₁.rep_mem)
       (subset_chamberProj hBA R₂ R₂.rep_mem), mem_sepSet_iff]
   exact ⟨fun ⟨hHB, ho⟩ ↦ ⟨⟨hBA hHB, ho⟩, hHB⟩, fun ⟨⟨_, ho⟩, hHB⟩ ↦ ⟨hHB, ho⟩⟩
+
 theorem sepSet_chamberProj [DecidableEq (ℙ K (Dual K V))] (hBA : B ⊆ A) (R₁ R₂ : Chamber A) :
     sepSet (chamberProj hBA R₁) (chamberProj hBA R₂) = sepSet R₁ R₂ ∩ B := by
   ext H; rw [Finset.mem_inter, mem_sepSet_chamberProj_iff]
@@ -461,6 +543,7 @@ private noncomputable def mapChamberFun (e : V ≃ₗ[K] W) (C : Chamber A) :
     Chamber (mapCentral e A) :=
   chamberAt (mapCentral e A)
     ((map_mem_centralComplement_mapCentral_iff e).mpr C.rep_mem_centralComplement)
+
 private lemma mem_mapChamberFun_iff (e : V ≃ₗ[K] W) (C : Chamber A) {w : W} :
     w ∈ mapChamberFun e C ↔ e.symm w ∈ C := by
   conv_rhs => rw [← chamberAt_eq_of_mem C.rep_mem]
@@ -470,6 +553,7 @@ private lemma mem_mapChamberFun_iff (e : V ≃ₗ[K] W) (C : Chamber A) {w : W} 
     rwa [← e.apply_symm_apply w, sameSide_mapDual] at hs
   · obtain ⟨H, hH, rfl⟩ := (mem_mapCentral_iff_exists e).mp hH'
     rw [← e.apply_symm_apply w, sameSide_mapDual]; exact h H hH
+
 /-- Bijection `Chamber A ≃ Chamber (mapCentral e A)` induced by `e : V ≃ₗ[K] W`. -/
 noncomputable def chamberEquivMapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V))) :
     Chamber A ≃ Chamber (mapCentral e A) where
@@ -479,9 +563,11 @@ noncomputable def chamberEquivMapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K 
   left_inv C := chamberAt_eq_of_mem ((mem_mapChamberFun_iff e C).mp (mapChamberFun e C).rep_mem)
   right_inv C' := Chamber.eq_of_mem_mem
     ((mem_mapChamberFun_iff e _).mpr (self_mem_chamberAt _)) C'.rep_mem
+
 @[simp, grind =] theorem mem_chamberEquivMapCentral_iff (e : V ≃ₗ[K] W)
     (A : Finset (ℙ K (Dual K V))) (C : Chamber A) {w : W} :
     w ∈ chamberEquivMapCentral e A C ↔ e.symm w ∈ C := mem_mapChamberFun_iff e C
+
 theorem sepSet_chamberEquivMapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V)))
     (C D : Chamber A) :
     sepSet (chamberEquivMapCentral e A C) (chamberEquivMapCentral e A D) =
@@ -495,16 +581,19 @@ theorem sepSet_chamberEquivMapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Du
     exact ⟨H, mem_sepSet_iff.mpr ⟨hH, (oppSide_mapDual e H _ _).mp ho⟩, rfl⟩
   · obtain ⟨hH, ho⟩ := mem_sepSet_iff.mp hHsep
     exact ⟨(mem_mapCentral_iff_exists e).mpr ⟨H, hH, hEq⟩, hEq ▸ (oppSide_mapDual e H _ _).mpr ho⟩
+
 @[simp] theorem chamberDist_chamberEquivMapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V)))
     (C D : Chamber A) :
     chamberDist (chamberEquivMapCentral e A C) (chamberEquivMapCentral e A D) =
       chamberDist C D := by
   rw [chamberDist_def, chamberDist_def, sepSet_chamberEquivMapCentral, card_mapCentral]
+
 theorem chamberProj_chamberEquivMapCentral (e : V ≃ₗ[K] W) (hBA : B ⊆ A) (C : Chamber A) :
     chamberProj (mapCentral_mono e hBA) (chamberEquivMapCentral e A C) =
       chamberEquivMapCentral e B (chamberProj hBA C) :=
   (chamberProj_eq_iff_subset _ _ _).mpr fun _ hw ↦ by
     rw [SetLike.mem_coe, mem_chamberEquivMapCentral_iff] at hw ⊢; exact subset_chamberProj hBA C hw
+
 /-- Wall-crossing generating polynomials are invariant under linear equivalences. -/
 theorem sum_X_pow_chamberDist_mapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V)))
     (R : Type*) [CommSemiring R] (B₀ : Chamber A) :
@@ -524,16 +613,20 @@ private def IsModularStep (B A : Finset (ℙ K (Dual K V))) : Prop :=
   B ⊆ A ∧ rank B + 1 = rank A ∧ B = localize A (center B) ∧
   ∀ H₁ ∈ A, ∀ H₂ ∈ A, H₁ ∉ B → H₂ ∉ B → H₁ ≠ H₂ →
     ∃ H₃ ∈ B, hyperplane H₁ ⊓ hyperplane H₂ ≤ hyperplane H₃
+
 private noncomputable def fiberRoot (e : V) (H : ℙ K (Dual K V)) (u : V) : K :=
   -(H.rep u) / (H.rep e)
+
 private lemma rep_add_smul_eq (e : V) {H : ℙ K (Dual K V)} (he : H.rep e ≠ 0) (u : V) (t : K) :
     H.rep (u + t • e) = H.rep e * (t - fiberRoot e H u) := by
   rw [fiberRoot, map_add, map_smul, smul_eq_mul, neg_div, sub_neg_eq_add, mul_add,
     mul_div_cancel₀ _ he]; ring
+
 private lemma fiberRoot_add_smul (e : V) {H : ℙ K (Dual K V)} (he : H.rep e ≠ 0) (u : V) (t : K) :
     fiberRoot e H (u + t • e) = fiberRoot e H u - t := by
   rw [fiberRoot, fiberRoot, map_add, map_smul, smul_eq_mul, neg_add, add_div, neg_div, neg_div,
     mul_div_cancel_right₀ _ he, sub_eq_add_neg]
+
 private lemma card_eq_one_of_rank_one (hA : rank A = 1) : ∃ H, A = {H} := by
   classical
   obtain ⟨H, hH⟩ : A.Nonempty := Finset.nonempty_iff_ne_empty.mpr fun h ↦ by
@@ -542,6 +635,7 @@ private lemma card_eq_one_of_rank_one (hA : rank A = 1) : ∃ H, A = {H} := by
     fun h ↦ (Finset.mem_singleton.mp h) ▸ hH⟩⟩
   have hle := rank_mono (Finset.insert_subset_iff.mpr ⟨hH', Finset.singleton_subset_iff.mpr hH⟩)
   rw [rank_def, center_insert, center_singleton, finrank_quotient_inf_hyperplane hne] at hle; omega
+
 private lemma isModularStep_of_filtration {r : ℕ} {F : Fin (r + 1) → Finset (ℙ K (Dual K V))}
     (hF : IsSupersolvableFiltration A F) (i : Fin r) : IsModularStep (F i.castSucc) (F i.succ) := by
   have hFd := (isSupersolvableFiltration_def A F).mp hF
@@ -551,6 +645,7 @@ private lemma isModularStep_of_filtration {r : ℕ} {F : Fin (r + 1) → Finset 
   · ext H; rw [mem_localize_iff]
     exact ⟨fun hH ↦ ⟨hFd.2.2.1 i hH, center_le_hyperplane hH⟩, fun ⟨hHs, hle⟩ ↦ by
       rw [hF.localize_center_eq i.castSucc, mem_localize_iff]; exact ⟨hF.subset i.succ hHs, hle⟩⟩
+
 private lemma isModularStep_singleton_rank_two (hA : rank A = 2) {H₀ : ℙ K (Dual K V)}
     (hH₀ : H₀ ∈ A) : IsModularStep {H₀} A := by
   refine ⟨Finset.singleton_subset_iff.mpr hH₀, by rw [rank_singleton, hA], ?_, ?_⟩
@@ -561,6 +656,7 @@ private lemma isModularStep_singleton_rank_two (hA : rank A = 2) {H₀ : ℙ K (
       have := finrank_map_mkQ (le_inf (center_le_hyperplane h₁) (center_le_hyperplane h₂))
       have := finrank_quotient_inf_hyperplane hne; rw [rank_def] at hA; omega))).trans
       (center_le_hyperplane hH₀)
+
 private lemma exists_fiber_dir (hM : IsModularStep B A) :
     ∃ e : V, e ∈ center B ∧ ∀ H ∈ A, H ∉ B → H.rep e ≠ 0 := by
   have hCB : center A ≤ center B := center_mono hM.1
@@ -582,6 +678,7 @@ private lemma exists_fiber_dir (hM : IsModularStep B A) :
     have hm := Submodule.mem_map_of_mem (f := (center A).mkQ)
       (show e ∈ S from ⟨heB, mem_hyperplane_iff_rep.mpr hzero⟩)
     rwa [hSbot, Submodule.mem_bot] at hm)
+
 private lemma fiberRoot_ne_of_ne (hM : IsModularStep B A) {e : V} (heB : e ∈ center B)
     (heA : ∀ H ∈ A, H ∉ B → H.rep e ≠ 0) {u : V} (hu : u ∈ centralComplement B)
     {H₁ H₂ : ℙ K (Dual K V)} (h₁ : H₁ ∈ A) (h₂ : H₂ ∈ A) (hn₁ : H₁ ∉ B) (hn₂ : H₂ ∉ B)
@@ -607,10 +704,12 @@ def HasLinearFiber (hBA : B ⊆ A) (B₀ : Chamber A) : Prop :=
   ∀ C₁ C₂ : Chamber A, chamberProj hBA C₁ = chamberProj hBA B₀ →
     chamberProj hBA C₂ = chamberProj hBA B₀ →
     sepSet B₀ C₁ ⊆ sepSet B₀ C₂ ∨ sepSet B₀ C₂ ⊆ sepSet B₀ C₁
+
 lemma hasLinearFiber_def (hBA : B ⊆ A) (B₀ : Chamber A) :
     HasLinearFiber hBA B₀ ↔ ∀ C₁ C₂ : Chamber A, chamberProj hBA C₁ = chamberProj hBA B₀ →
       chamberProj hBA C₂ = chamberProj hBA B₀ →
       sepSet B₀ C₁ ⊆ sepSet B₀ C₂ ∨ sepSet B₀ C₂ ⊆ sepSet B₀ C₁ := by rfl
+
 theorem hasLinearFiber_mapCentral_iff (e : V ≃ₗ[K] W) (hBA : B ⊆ A) (B₀ : Chamber A) :
     HasLinearFiber (mapCentral_mono e hBA) (chamberEquivMapCentral e A B₀) ↔
       HasLinearFiber hBA B₀ := by
@@ -637,21 +736,26 @@ supersolvable filtration of `A` and at every step `i : Fin r` with `2 ≤ i.1`, 
 def IsCanonicalChamber (F : Fin (r + 1) → Finset (ℙ K (Dual K V))) (B₀ : Chamber A) : Prop :=
   ∃ hF : IsSupersolvableFiltration A F, ∀ i : Fin r, 2 ≤ i.1 →
     HasLinearFiber (hF.monotone (Fin.castSucc_le_succ i)) (chamberProj (hF.subset i.succ) B₀)
+
 lemma isCanonicalChamber_def (F : Fin (r + 1) → Finset (ℙ K (Dual K V))) (B₀ : Chamber A) :
     IsCanonicalChamber F B₀ ↔ ∃ hF : IsSupersolvableFiltration A F, ∀ i : Fin r, 2 ≤ i.1 →
       HasLinearFiber (hF.monotone (Fin.castSucc_le_succ i))
         (chamberProj (hF.subset i.succ) B₀) := by rfl
+
 theorem IsCanonicalChamber.isSupersolvableFiltration {B₀ : Chamber A}
     (hB : IsCanonicalChamber F B₀) : IsSupersolvableFiltration A F :=
   let ⟨hF, _⟩ := (isCanonicalChamber_def F B₀).mp hB; hF
+
 theorem isCanonicalChamber_iff_of_filtration (hF : IsSupersolvableFiltration A F) (B₀ : Chamber A) :
     IsCanonicalChamber F B₀ ↔ ∀ i : Fin r, 2 ≤ i.1 →
       HasLinearFiber (hF.monotone (Fin.castSucc_le_succ i)) (chamberProj (hF.subset i.succ) B₀) :=
   ⟨fun hB ↦ let ⟨_, h⟩ := (isCanonicalChamber_def F B₀).mp hB; h,
     fun h ↦ (isCanonicalChamber_def F B₀).mpr ⟨hF, h⟩⟩
+
 theorem isCanonicalChamber_of_le_two (hr : r ≤ 2) (hF : IsSupersolvableFiltration A F)
     (B₀ : Chamber A) : IsCanonicalChamber F B₀ :=
   (isCanonicalChamber_iff_of_filtration hF B₀).mpr fun i hi ↦ absurd hi (by omega)
+
 theorem IsCanonicalChamber.pred {k : ℕ} {F : Fin (k + 1 + 1) → Finset (ℙ K (Dual K V))}
     {B₀ : Chamber A} (hB : IsCanonicalChamber F B₀) :
     IsCanonicalChamber (fun i : Fin (k + 1) ↦ F i.castSucc)
@@ -659,6 +763,7 @@ theorem IsCanonicalChamber.pred {k : ℕ} {F : Fin (k + 1 + 1) → Finset (ℙ K
   let ⟨hF, hlin⟩ := (isCanonicalChamber_def F B₀).mp hB
   (isCanonicalChamber_def _ _).mpr ⟨hF.pred, fun i hi ↦ by
     have h := hlin i.castSucc hi; rwa [chamberProj_comp]⟩
+
 theorem isCanonicalChamber_succ_iff {k : ℕ} (hk : 2 ≤ k)
     {F : Fin (k + 1 + 1) → Finset (ℙ K (Dual K V))} (hF : IsSupersolvableFiltration A F)
     (B₀ : Chamber A) :
@@ -671,6 +776,7 @@ theorem isCanonicalChamber_succ_iff {k : ℕ} (hk : 2 ≤ k)
     fun ⟨htop, hprev⟩ ↦ (isCanonicalChamber_iff_of_filtration hF B₀).mpr fun i hi ↦ ?_⟩
   revert hi; refine Fin.lastCases (fun _ ↦ htop) (fun j hj ↦ ?_) i
   simpa [chamberProj_comp] using ((isCanonicalChamber_iff_of_filtration hF.pred _).mp hprev) j hj
+
 theorem isCanonicalChamber_mapCentral_iff (e : V ≃ₗ[K] W)
     (F : Fin (r + 1) → Finset (ℙ K (Dual K V))) (B₀ : Chamber A) :
     IsCanonicalChamber (fun i ↦ mapCentral e (F i)) (chamberEquivMapCentral e A B₀) ↔
@@ -691,12 +797,14 @@ private lemma hasLinearFiber_cast {A' : Finset (ℙ K (Dual K V))} (hEq : A' = A
     (hsub : B ⊆ A') (hsubA : A' ⊆ A) (B₀ : Chamber A) :
     HasLinearFiber hsub (chamberProj hsubA B₀) ↔ HasLinearFiber (hEq ▸ hsub : B ⊆ A) B₀ := by
   subst hEq; simp [chamberProj_rfl]
+
 private lemma sameSide_iff_fiberRoot_neg {e : V} {H : ℙ K (Dual K V)} (he : H.rep e ≠ 0) (u : V) :
     sameSide H u e ↔ fiberRoot e H u < 0 := by
   rw [sameSide_def, fiberRoot, show H.rep u * H.rep e =
     (H.rep e * H.rep e) * (-(-(H.rep u) / (H.rep e))) by
       rw [neg_div, neg_neg, mul_assoc, mul_div_cancel₀ _ he, mul_comm],
     mul_pos_iff_of_pos_left (mul_self_pos.mpr he), neg_pos]
+
 private lemma exists_cut_ordered {n : ℕ} (L : Fin n ↪o K) (k : Fin (n + 1)) :
     ∃ t : K, ∀ j : Fin n, (j.1 < k.1 → L j < t) ∧ (k.1 ≤ j.1 → t < L j) := by
   rcases eq_or_ne k.1 0 with h0 | h0
@@ -759,8 +867,10 @@ private lemma fiberRoot_lt_iff_of_mem (hM : IsModularStep B A) {e : V} (heB : e 
 
 private noncomputable def posSet (B A : Finset (ℙ K (Dual K V))) (e : V) (C : Chamber A) :
     Finset (ℙ K (Dual K V)) := by classical exact (A \ B).filter fun H ↦ sameSide H C.rep e
+
 private lemma mem_posSet_iff {e : V} {C : Chamber A} {H : ℙ K (Dual K V)} :
     H ∈ posSet B A e C ↔ H ∈ A ∧ H ∉ B ∧ sameSide H C.rep e := by classical simp [posSet, and_assoc]
+
 private lemma posSet_subset_sdiff [DecidableEq (ℙ K (Dual K V))] (e : V) (C : Chamber A) :
     posSet B A e C ⊆ A \ B := fun _ hH ↦
   let ⟨hA, hB, _⟩ := mem_posSet_iff.mp hH; Finset.mem_sdiff.mpr ⟨hA, hB⟩
@@ -1153,9 +1263,11 @@ noncomputable def braidChamberThree : Chamber (braidCentral K 3) :=
     obtain ⟨i, j, hij, rfl⟩ := (mem_braidCentral_iff K).mp hH
     rw [hyperplane_mk, LinearMap.mem_ker, braidForm_apply, sub_eq_zero] at hm
     exact hij.ne (Fin.ext (Nat.cast_injective hm))
+
 theorem isCanonicalChamber_braidChamberThree :
     IsCanonicalChamber (braidFiltration K 2) (braidChamberThree K) :=
   isCanonicalChamber_of_le_two le_rfl (isSupersolvableFiltration_braidFiltration K 2) _
+
 /-- Explicit BEZ wall-crossing polynomial for `braidCentral K 3`: `(1 + X)(1 + X + X^2)`. -/
 theorem sum_X_pow_chamberDist_braidChamberThree :
     (∑ C : Chamber (braidCentral K 3),
@@ -1166,6 +1278,7 @@ theorem sum_X_pow_chamberDist_braidChamberThree :
     card_sdiff_braidFiltration K 2 0, card_sdiff_braidFiltration K 2 1]
   simp only [Fin.val_zero, Fin.val_one, zero_add, Nat.reduceAdd, Finset.sum_range_succ,
     Finset.sum_range_zero, pow_zero, pow_one]
+
 theorem card_chamber_braidCentral_three : Fintype.card (Chamber (braidCentral K 3)) = 6 := by
   classical
   rw [(isSupersolvableFiltration_braidFiltration K 2).card_chamber_eq_prod_filtrationExponents,
@@ -1175,28 +1288,35 @@ theorem card_chamber_braidCentral_three : Fintype.card (Chamber (braidCentral K 
   norm_num
 
 private def proj3 (j : Fin 3) : Dual K (Fin 3 → K) := LinearMap.proj j
+
 private def gridForm : Fin 5 → Dual K (Fin 3 → K)
   | 0 => proj3 K 2 | 1 => proj3 K 0 | 2 => proj3 K 0 - proj3 K 2
   | 3 => proj3 K 1 | 4 => proj3 K 1 - proj3 K 2
+
 private lemma gridForm_ne (i : Fin 5) : gridForm K i ≠ 0 := fun h ↦ by
   have h' := LinearMap.congr_fun h
     ((![![0, 0, 1], ![1, 0, 0], ![1, 0, 0], ![0, 1, 0], ![0, 1, 0]] : Fin 5 → Fin 3 → K) i)
   fin_cases i <;> simp [gridForm, proj3] at h'
+
 private def gridH (i : Fin 5) : ℙ K (Dual K (Fin 3 → K)) :=
   Projectivization.mk K (gridForm K i) (gridForm_ne K i)
+
 private lemma gridH_injective : Function.Injective (gridH K) := by
   intro i j heq; obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff' K _ _ _ _).mp heq
   have h0 := LinearMap.congr_fun hc ![1, 0, 0]; have h1 := LinearMap.congr_fun hc ![0, 1, 0]
   have h2 := LinearMap.congr_fun hc ![0, 0, 1]
   fin_cases i <;> fin_cases j <;> simp [gridForm, proj3] at h0 h1 h2 <;>
     first | rfl | exact absurd (by linarith : (0 : K) = 1) zero_ne_one
+
 /-- Supersolvable filtration `∅ ⊆ {z=0} ⊆ {z=0, x=0, x-z=0} ⊆ {z, x, x-z, y, y-z}` in `K³`. -/
 noncomputable def gridFiltrationThree (k : Fin 4) : Finset (ℙ K (Dual K (Fin 3 → K))) := by
   classical exact (Finset.univ.filter fun i : Fin 5 ↦ i.1 < ![0, 1, 3, 5] k).image (gridH K)
+
 /-- Supersolvable rank-3 arrangement `{z=0, x=0, x-z=0, y=0, y-z=0}` in `Fin 3 → K` (exponents
 `1, 2, 2`), used as a negative witness for non-canonical chambers. -/
 noncomputable def gridArrangementThree : Finset (ℙ K (Dual K (Fin 3 → K))) :=
   gridFiltrationThree K 3
+
 private lemma mem_gridFiltration_iff (k : Fin 4) (H : ℙ K (Dual K (Fin 3 → K))) :
     H ∈ gridFiltrationThree K k ↔ ∃ i : Fin 5, i.1 < ![0, 1, 3, 5] k ∧ gridH K i = H := by
   classical simp [gridFiltrationThree]
@@ -1261,15 +1381,19 @@ private lemma grid_pt_mem (v : Fin 3 → K)
     v ∈ centralComplement (gridArrangementThree K) := by
   intro H hH; obtain ⟨i, -, rfl⟩ := (mem_gridFiltration_iff K 3 H).mp hH
   rw [gridH, hyperplane_mk, LinearMap.mem_ker]; fin_cases i <;> simp [gridForm, proj3, h]
+
 /-- Negative witness: the middle chamber containing `(1, 1, 2)` in `gridArrangementThree K`. -/
 noncomputable def gridMidChamberThree : Chamber (gridArrangementThree K) :=
   chamberAt (gridArrangementThree K) (grid_pt_mem K ![1, 1, 2]
     ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩)
+
 private def gridNbPts : Fin 4 → Fin 3 → K
   | 0 => ![-1, 1, 2] | 1 => ![3, 1, 2] | 2 => ![1, -1, 2] | 3 => ![1, 3, 2]
+
 private lemma gridNbPts_mem (a : Fin 4) :
     gridNbPts K a ∈ centralComplement (gridArrangementThree K) :=
   grid_pt_mem K (gridNbPts K a) (by fin_cases a <;> simp [gridNbPts] <;> norm_num)
+
 private lemma sepSet_gridNb (a : Fin 4) :
     sepSet (gridMidChamberThree K) (chamberAt (gridArrangementThree K) (gridNbPts_mem K a)) =
       {gridH K a.succ} := by

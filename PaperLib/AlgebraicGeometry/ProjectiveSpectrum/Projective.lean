@@ -56,6 +56,7 @@ variable {A σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
 private structure PosElem {B τ : Type u} [CommRing B] [SetLike τ B] [AddSubgroupClass τ B]
     (ℬ : ℕ → τ) where
   (deg : ℕ) (pos : 0 < deg) (elem : B) (mem : elem ∈ ℬ deg)
+
 private noncomputable def posElemOpenCover {B τ : Type u} [CommRing B] [SetLike τ B]
     [AddSubgroupClass τ B] (ℬ : ℕ → τ) [GradedRing ℬ] : (Proj ℬ).OpenCover where
   I₀ := PosElem ℬ
@@ -66,6 +67,7 @@ private noncomputable def posElemOpenCover {B τ : Type u} [CommRing B] [SetLike
     obtain ⟨m, hm, f, hf, hfx⟩ := x.exists_le_mem_notMem 1
     refine ⟨⟨m, hm, f, hf⟩, ?_⟩
     change x ∈ (awayι ℬ f hf hm).opensRange; rwa [opensRange_awayι]
+
 private noncomputable def subVeroneseOpenCover : (Proj 𝒜).OpenCover where
   I₀ := PosElem (GradedRing.veroneseGrade 𝒜 d)
   X i := Spec ↧(Away 𝒜 (i.elem : A))
@@ -80,6 +82,7 @@ private noncomputable def subVeroneseOpenCover : (Proj 𝒜).OpenCover where
       (GradedRing.mem_veroneseGrade_iff 𝒜).mpr hfd⟩, ?_⟩
     change x ∈ (awayι 𝒜 (f ^ d) hfd (Nat.mul_pos hm (NeZero.pos d))).opensRange
     rw [opensRange_awayι, basicOpen_pow 𝒜 _ d (NeZero.pos d)]; exact hfx
+
 private lemma veroneseInv_ring_compat {m₁ m₂ : ℕ} {g₁ g₂ : GradedRing.veroneseSubring 𝒜 d}
     (hg₁ : g₁ ∈ GradedRing.veroneseGrade 𝒜 d m₁) (hg₂ : g₂ ∈ GradedRing.veroneseGrade 𝒜 d m₂)
     (x : GradedRing.veroneseSubring 𝒜 d) (hx : x = g₁ * g₂) :
@@ -97,6 +100,7 @@ private lemma veroneseInv_ring_compat {m₁ m₂ : ℕ} {g₁ g₂ : GradedRing.
   rw [veroneseAwayRingEquiv_mk, awayMap_mk, awayMap_mk, veroneseAwayRingEquiv_mk]
   apply HomogeneousLocalization.val_injective (Submonoid.powers (x : A))
   simp only [Away.val_mk, Subring.coe_mul, (GradedRing.veroneseSubring 𝒜 d).coe_pow]
+
 private lemma veroneseHom_chart_compat {m₁ m₂ : ℕ} (hm₁ : 0 < m₁)
     {g₁ g₂ : GradedRing.veroneseSubring 𝒜 d}
     (hg₁ : g₁ ∈ GradedRing.veroneseGrade 𝒜 d m₁) (hg₂ : g₂ ∈ GradedRing.veroneseGrade 𝒜 d m₂)
@@ -123,6 +127,7 @@ private lemma veroneseHom_chart_compat {m₁ m₂ : ℕ} (hm₁ : 0 < m₁)
   rw [← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, hring, CommRingCat.ofHom_comp,
     Spec.map_comp_assoc, SpecMap_awayMap_awayι]
   congr 2; exact (Nat.add_mul m₁ m₂ d).symm
+
 private lemma veroneseInv_chart_compat {m₁ m₂ : ℕ} (hm₁ : 0 < m₁)
     {g₁ g₂ : GradedRing.veroneseSubring 𝒜 d}
     (hg₁ : g₁ ∈ GradedRing.veroneseGrade 𝒜 d m₁) (hg₂ : g₂ ∈ GradedRing.veroneseGrade 𝒜 d m₂)
@@ -137,6 +142,7 @@ private lemma veroneseInv_chart_compat {m₁ m₂ : ℕ} (hm₁ : 0 < m₁)
         (Nat.add_pos_left hm₁ m₂) := by
   rw [← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, veroneseInv_ring_compat 𝒜 d hg₁ hg₂ x hx,
     CommRingCat.ofHom_comp, Spec.map_comp_assoc, SpecMap_awayMap_awayι]
+
 private noncomputable def veroneseHom : Proj (GradedRing.veroneseGrade 𝒜 d) ⟶ Proj 𝒜 := by
   refine (posElemOpenCover (GradedRing.veroneseGrade 𝒜 d)).glueMorphisms
     (fun i ↦ Spec.map (CommRingCat.ofHom (veroneseAwayRingEquiv 𝒜 d i.elem i.mem).symm.toRingHom) ≫
@@ -157,6 +163,7 @@ private noncomputable def veroneseHom : Proj (GradedRing.veroneseGrade 𝒜 d) �
   congr 2
   · rw [veroneseAwayRingEquiv_congr_deg 𝒜 d (g₁ * g₂)]
   · exact congrArg (· * d) (add_comm m₁ m₂)
+
 private noncomputable def veroneseInv : Proj 𝒜 ⟶ Proj (GradedRing.veroneseGrade 𝒜 d) := by
   refine (subVeroneseOpenCover 𝒜 d).glueMorphisms
     (fun i ↦ Spec.map (CommRingCat.ofHom (veroneseAwayRingEquiv 𝒜 d i.elem i.mem).toRingHom) ≫
@@ -178,6 +185,7 @@ private noncomputable def veroneseInv : Proj 𝒜 ⟶ Proj (GradedRing.veroneseG
   congr 2
   · rw [veroneseAwayRingEquiv_congr_deg 𝒜 d (g₁ * g₂)]
   · exact add_comm m₁ m₂
+
 private lemma awayι_comp_veroneseHom {m : ℕ} (hm : 0 < m)
     (g : GradedRing.veroneseSubring 𝒜 d) (hg : g ∈ GradedRing.veroneseGrade 𝒜 d m) :
     awayι (GradedRing.veroneseGrade 𝒜 d) g hg hm ≫ veroneseHom 𝒜 d =
@@ -185,6 +193,7 @@ private lemma awayι_comp_veroneseHom {m : ℕ} (hm : 0 < m)
         awayι 𝒜 (g : A) ((GradedRing.mem_veroneseGrade_iff 𝒜).mp hg)
           (Nat.mul_pos hm (NeZero.pos d)) :=
   (posElemOpenCover (GradedRing.veroneseGrade 𝒜 d)).ι_glueMorphisms _ _ ⟨m, hm, g, hg⟩
+
 private lemma awayι_comp_veroneseInv {m : ℕ} (hm : 0 < m)
     (g : GradedRing.veroneseSubring 𝒜 d) (hg : g ∈ GradedRing.veroneseGrade 𝒜 d m) :
     awayι 𝒜 (g : A) ((GradedRing.mem_veroneseGrade_iff 𝒜).mp hg)
@@ -192,6 +201,7 @@ private lemma awayι_comp_veroneseInv {m : ℕ} (hm : 0 < m)
       Spec.map (CommRingCat.ofHom (veroneseAwayRingEquiv 𝒜 d g hg).toRingHom) ≫
         awayι (GradedRing.veroneseGrade 𝒜 d) g hg hm :=
   (subVeroneseOpenCover 𝒜 d).ι_glueMorphisms _ _ ⟨m, hm, g, hg⟩
+
 /-- Canonical Veronese scheme isomorphism `Υ_d : Proj(A^{(d)}) ≅ Proj(A)` (`[NeZero d]`). -/
 noncomputable def veroneseIso : Proj (GradedRing.veroneseGrade 𝒜 d) ≅ Proj 𝒜 where
   hom := veroneseHom 𝒜 d
@@ -214,6 +224,7 @@ noncomputable def veroneseIso : Proj (GradedRing.veroneseGrade 𝒜 d) ≅ Proj 
         (veroneseAwayRingEquiv 𝒜 d g hg).symm.toRingHom = RingHom.id _ from
         RingHom.ext (veroneseAwayRingEquiv 𝒜 d g hg).apply_symm_apply,
       CommRingCat.ofHom_id, Spec.map_id, Category.id_comp]
+
 /-- Compatibility of `veroneseIso.hom` with standard Veronese chart immersions `awayι`. -/
 @[reassoc (attr := simp)] theorem awayι_veroneseIso_hom {m : ℕ} (hm : 0 < m)
     (g : GradedRing.veroneseSubring 𝒜 d) (hg : g ∈ GradedRing.veroneseGrade 𝒜 d m) :
@@ -221,6 +232,7 @@ noncomputable def veroneseIso : Proj (GradedRing.veroneseGrade 𝒜 d) ≅ Proj 
       Spec.map (CommRingCat.ofHom (veroneseAwayRingEquiv 𝒜 d g hg).symm.toRingHom) ≫
         awayι 𝒜 (g : A) ((GradedRing.mem_veroneseGrade_iff 𝒜).mp hg)
           (Nat.mul_pos hm (NeZero.pos d)) := awayι_comp_veroneseHom 𝒜 d hm g hg
+
 /-- Compatibility of `veroneseIso.inv` with standard Veronese chart immersions `awayι`. -/
 @[reassoc (attr := simp)] theorem awayι_veroneseIso_inv {m : ℕ} (hm : 0 < m)
     (g : GradedRing.veroneseSubring 𝒜 d) (hg : g ∈ GradedRing.veroneseGrade 𝒜 d m) :
@@ -228,6 +240,7 @@ noncomputable def veroneseIso : Proj (GradedRing.veroneseGrade 𝒜 d) ≅ Proj 
         (Nat.mul_pos hm (NeZero.pos d)) ≫ (veroneseIso 𝒜 d).inv =
       Spec.map (CommRingCat.ofHom (veroneseAwayRingEquiv 𝒜 d g hg).toRingHom) ≫
         awayι (GradedRing.veroneseGrade 𝒜 d) g hg hm := awayι_comp_veroneseInv 𝒜 d hm g hg
+
 /-- Underlying point action of `(veroneseIso 𝒜 d).hom` agrees with `veroneseHomeomorph 𝒜 d`. -/
 @[simp, grind =] theorem veroneseIso_hom_apply (q : Proj (GradedRing.veroneseGrade 𝒜 d)) :
     (veroneseIso 𝒜 d).hom q = ProjectiveSpectrum.veroneseHomeomorph 𝒜 d q := by
@@ -282,6 +295,7 @@ noncomputable def veroneseIso : Proj (GradedRing.veroneseGrade 𝒜 d) ≅ Proj 
       exact congrArg₂ Localization.mk rfl
         (Subtype.ext (by dsimp only [SubmonoidClass.coe_pow]; rw [← pow_mul, mul_comm n d]))
   rw [hmem₂, hmem₁, helem, PrimeSpectrum.basicOpen_pow _ d (NeZero.pos d)]
+
 /-- Point action of `(veroneseIso 𝒜 d).inv` agrees with `(veroneseHomeomorph 𝒜 d).symm`. -/
 @[simp, grind =] theorem veroneseIso_inv_apply (p : Proj 𝒜) :
     (veroneseIso 𝒜 d).inv p = (ProjectiveSpectrum.veroneseHomeomorph 𝒜 d).symm p := by
@@ -289,6 +303,7 @@ noncomputable def veroneseIso : Proj (GradedRing.veroneseGrade 𝒜 d) ≅ Proj 
   refine (veroneseIso_hom_apply 𝒜 d ((veroneseIso 𝒜 d).inv p)).symm.trans (Eq.trans ?_
     ((ProjectiveSpectrum.veroneseHomeomorph 𝒜 d).apply_symm_apply p).symm)
   change ((veroneseIso 𝒜 d).inv ≫ (veroneseIso 𝒜 d).hom) p = p; rw [Iso.inv_hom_id]; rfl
+
 @[simp] theorem veroneseIso_hom_preimage_basicOpen (m : ℕ) (f : 𝒜 m) :
     (veroneseIso 𝒜 d).hom ⁻¹ᵁ basicOpen 𝒜 (f : A) =
       basicOpen (GradedRing.veroneseGrade 𝒜 d)
@@ -299,6 +314,7 @@ noncomputable def veroneseIso : Proj (GradedRing.veroneseGrade 𝒜 d) ≅ Proj 
     (veroneseIso_hom_apply 𝒜 d q).trans (ProjectiveSpectrum.veroneseHomeomorph_apply 𝒜 d q)
   exact not_congr ((Eq.to_iff (congrArg ((f : A) ∈ ·.asHomogeneousIdeal) h)).trans
     (ProjectiveSpectrum.mem_veroneseLift_iff_of_mem 𝒜 d q f.2))
+
 @[simp] theorem veroneseIso_inv_preimage_basicOpen (g : GradedRing.veroneseSubring 𝒜 d) :
     (veroneseIso 𝒜 d).inv ⁻¹ᵁ basicOpen (GradedRing.veroneseGrade 𝒜 d) g =
       basicOpen 𝒜 (g : A) := by
@@ -308,6 +324,7 @@ noncomputable def veroneseIso : Proj (GradedRing.veroneseGrade 𝒜 d) ≅ Proj 
     (veroneseIso_inv_apply 𝒜 d p).trans (ProjectiveSpectrum.veroneseHomeomorph_symm_apply 𝒜 d p)
   exact not_congr ((Eq.to_iff (congrArg (g ∈ ·.asHomogeneousIdeal) h)).trans
     (ProjectiveSpectrum.mem_veroneseContract_iff 𝒜 d p g))
+
 /-- `(veroneseIso 𝒜 d).hom` commutes with `toSpecZero` along `veroneseZeroRingEquiv`. -/
 @[reassoc (attr := simp)] theorem veroneseIso_hom_toSpecZero :
     (veroneseIso 𝒜 d).hom ≫ toSpecZero 𝒜 =
@@ -333,6 +350,7 @@ private def veroneseGradeToSubmoduleHom :
     map_one' := rfl, map_mul' := fun _ _ ↦ rfl, map_zero' := rfl, map_add' := fun _ _ ↦ rfl
     map_mem := fun hx ↦ (GradedAlgebra.mem_veroneseSubmodule_iff 𝒜).mpr
       ((GradedRing.mem_veroneseGrade_iff 𝒜).mp hx) }
+
 private def veroneseSubmoduleToGradeHom :
     GradedAlgebra.veroneseSubmodule 𝒜 d →+*ᵍ GradedRing.veroneseGrade 𝒜 d :=
   { toFun := fun x ↦ ⟨(x : A), (GradedRing.mem_veroneseSubring_iff 𝒜).mpr
@@ -340,9 +358,11 @@ private def veroneseSubmoduleToGradeHom :
     map_one' := rfl, map_mul' := fun _ _ ↦ rfl, map_zero' := rfl, map_add' := fun _ _ ↦ rfl
     map_mem := fun hx ↦ (GradedRing.mem_veroneseGrade_iff 𝒜).mpr
       ((GradedAlgebra.mem_veroneseSubmodule_iff 𝒜).mp hx) }
+
 private lemma veroneseSubmodule_leftInv :
     Function.LeftInverse (veroneseSubmoduleToGradeHom 𝒜 d) (veroneseGradeToSubmoduleHom 𝒜 d) :=
   fun _ ↦ rfl
+
 private lemma veroneseSubmodule_rightInv :
     Function.RightInverse (veroneseSubmoduleToGradeHom 𝒜 d) (veroneseGradeToSubmoduleHom 𝒜 d) :=
   fun _ ↦ rfl
@@ -352,6 +372,7 @@ variable [NeZero d]
 noncomputable def veroneseSubmoduleIso : Proj (GradedAlgebra.veroneseSubmodule 𝒜 d) ≅ Proj 𝒜 :=
   mapIso (veroneseGradeToSubmoduleHom 𝒜 d) (veroneseSubmoduleToGradeHom 𝒜 d)
     (veroneseSubmodule_rightInv 𝒜 d) (veroneseSubmodule_leftInv 𝒜 d) ≪≫ veroneseIso 𝒜 d
+
 /-- `veroneseSubmoduleIso.hom` commutes with `Proj.toSpecZero` via `veroneseZeroAlgEquiv`. -/
 @[reassoc (attr := simp)] theorem veroneseSubmoduleIso_hom_toSpecZero :
     (veroneseSubmoduleIso 𝒜 d).hom ≫ toSpecZero 𝒜 =
@@ -366,6 +387,7 @@ noncomputable def veroneseSubmoduleIso : Proj (GradedAlgebra.veroneseSubmodule �
     ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   congr 3; apply RingHom.ext; intro r; apply Subtype.ext; apply Subtype.ext
   simp [veroneseGradeToSubmoduleHom]
+
 /-- `veroneseSubmoduleIso.hom` commutes with `toSpecCoeff`. -/
 @[reassoc (attr := simp)] theorem veroneseSubmoduleIso_hom_toSpecCoeff :
     (veroneseSubmoduleIso 𝒜 d).hom ≫ toSpecCoeff 𝒜 =
@@ -374,6 +396,7 @@ noncomputable def veroneseSubmoduleIso : Proj (GradedAlgebra.veroneseSubmodule �
     ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   congr 3; apply RingHom.ext; intro r; apply Subtype.ext; apply Subtype.ext
   simp [Algebra.algebraMap_eq_smul_one]
+
 /-- `veroneseSubmoduleIso.inv` commutes with `toSpecCoeff`. -/
 @[reassoc (attr := simp)] theorem veroneseSubmoduleIso_inv_toSpecCoeff :
     (veroneseSubmoduleIso 𝒜 d).inv ≫ toSpecCoeff (GradedAlgebra.veroneseSubmodule 𝒜 d) =
@@ -390,9 +413,11 @@ instance instGradeZeroModule {R A : Type*} [CommSemiring R] [CommSemiring A] [Al
   one_smul x := Subtype.ext (one_mul (x : A)); mul_smul _ _ _ := Subtype.ext (mul_assoc _ _ _)
   smul_zero _ := Subtype.ext (mul_zero _); smul_add _ _ _ := Subtype.ext (mul_add _ _ _)
   add_smul _ _ _ := Subtype.ext (add_mul _ _ _); zero_smul _ := Subtype.ext (zero_mul _)
+
 @[simp] theorem coe_gradeZero_smul {R A : Type*} [CommSemiring R] [CommSemiring A] [Algebra R A]
     {𝒜 : ℕ → Submodule R A} [SetLike.GradedMonoid 𝒜] {e : ℕ} (c : 𝒜 0) (x : 𝒜 e) :
     ((c • x : 𝒜 e) : A) = (c : A) * (x : A) := (rfl)
+
 /-- Scalar-tower compatibility `IsScalarTower R (𝒜 0) (𝒜 e)` for an `ℕ`-graded `R`-algebra. -/
 instance instGradeZeroIsScalarTower {R A : Type*} [CommSemiring R] [CommSemiring A] [Algebra R A]
     {𝒜 : ℕ → Submodule R A} [SetLike.GradedMonoid 𝒜] (e : ℕ) : IsScalarTower R (𝒜 0) (𝒜 e) :=
@@ -459,6 +484,7 @@ theorem finite_grade_of_finiteType {R A : Type*} [CommSemiring R] [CommSemiring 
       rw [Algebra.smul_def, SetLike.GradeZero.algebraMap_apply,
         coe_decompose_mul_of_left_mem_zero 𝒜 c.2]; rfl
     exact hsmul ▸ Submodule.smul_mem _ c hx
+
 private lemma pow_grade_subset_adjoin_veroneseOne {R A : Type u} [CommRing R] [CommRing A]
     [Algebra R A] (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] (e : ℕ) :
     ∀ {m : ℕ}, 0 < m → ∀ x : A, x ∈ 𝒜 e ^ m →
@@ -490,6 +516,7 @@ private lemma pow_grade_subset_adjoin_veroneseOne {R A : Type u} [CommRing R] [C
         simpa only [add_comm 1 m] using SetLike.mul_mem_graded (i := 1) (j := m) hb1 hbv_mem
       · rintro ⟨b₁, rfl, hb₁_mem, hb₁_adj⟩ ⟨b₂, rfl, hb₂_mem, hb₂_adj⟩
         exact ⟨b₁ + b₂, rfl, add_mem hb₁_mem hb₂_mem, add_mem hb₁_adj hb₂_adj⟩
+
 /-- Grothendieck's projectivity theorem over `R` for `[Algebra.FiniteType (𝒜 0) A]`. -/
 theorem isProjective_toSpecCoeff_of_finiteType_gradeZero {R A : Type u} [CommRing R] [CommRing A]
     [Algebra R A] (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] [Algebra.FiniteType (𝒜 0) A]
@@ -526,6 +553,7 @@ theorem isProjective_toSpecCoeff_of_finiteType_gradeZero {R A : Type u} [CommRin
     exact map_toSpecCoeff _ _ _ fun r ↦
       SymmetricAlgebra.gradedLift_gradedZeroRingHom_algebraMap R ℬ φ r
   rw [Category.assoc, hcomp, veroneseSubmoduleIso_inv_toSpecCoeff]
+
 /-- **Grothendieck's projectivity theorem over `R`** (`Scheme.IsProjectiveOver` form). -/
 theorem isProjectiveOver_of_finiteType_gradeZero {R A : Type u} [CommRing R] [CommRing A]
     [Algebra R A] (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] [Algebra.FiniteType (𝒜 0) A]
@@ -533,45 +561,55 @@ theorem isProjectiveOver_of_finiteType_gradeZero {R A : Type u} [CommRing R] [Co
     (hover : (Proj 𝒜 ↘ Spec (.of R)) = toSpecCoeff 𝒜) : (Proj 𝒜).IsProjectiveOver R := by
   rw [Scheme.isProjectiveOver_iff_isProjective, hover]
   exact isProjective_toSpecCoeff_of_finiteType_gradeZero 𝒜
+
 /-- `Proj.toSpecCoeff 𝒜` is projective for `R`-finite-type `A` with `R`-finite `𝒜 0`. -/
 instance isProjective_toSpecCoeff {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] [Algebra.FiniteType R A] [Module.Finite R (𝒜 0)] :
     IsProjective (toSpecCoeff 𝒜) := isProjective_toSpecCoeff_of_finiteType_gradeZero 𝒜
+
 /-- `Proj 𝒜` is projective over `R` for `R`-finite-type `A` with `R`-finite `𝒜 0`. -/
 theorem isProjectiveOver_coeff {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] [Algebra.FiniteType R A] [Module.Finite R (𝒜 0)]
     [(Proj 𝒜).Over (Spec (.of R))] (hover : (Proj 𝒜 ↘ Spec (.of R)) = toSpecCoeff 𝒜) :
     (Proj 𝒜).IsProjectiveOver R := isProjectiveOver_of_finiteType_gradeZero 𝒜 hover
+
 private def gradeOverZero {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] (n : ℕ) : Submodule (𝒜 0) A where
   __ := (𝒜 n).toAddSubmonoid
   smul_mem' c {x} hx := by
     change c • x ∈ 𝒜 n; rw [Algebra.smul_def, SetLike.GradeZero.algebraMap_apply]
     simpa only [zero_add] using SetLike.mul_mem_graded c.2 hx
+
 private instance instGradedMonoidGradeOverZero {R A : Type u} [CommRing R] [CommRing A]
     [Algebra R A] (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] :
     SetLike.GradedMonoid (gradeOverZero 𝒜) :=
   { one_mem := SetLike.GradedOne.one_mem (A := 𝒜)
     mul_mem := fun _ _ _ _ hx hy ↦ SetLike.GradedMul.mul_mem (A := 𝒜) hx hy }
+
 private noncomputable instance instDecompositionGradeOverZero {R A : Type u} [CommRing R]
     [CommRing A] [Algebra R A] (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] :
     DirectSum.Decomposition (gradeOverZero 𝒜) :=
   ⟨DirectSum.Decomposition.decompose' (ℳ := 𝒜), DirectSum.Decomposition.left_inv (ℳ := 𝒜),
     DirectSum.Decomposition.right_inv (ℳ := 𝒜)⟩
+
 private noncomputable instance instGradedAlgebraGradeOverZero {R A : Type u} [CommRing R]
     [CommRing A] [Algebra R A] (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] :
     GradedAlgebra (gradeOverZero 𝒜) where
+
 private def gradeToOverZeroHom {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] : 𝒜 →+*ᵍ gradeOverZero 𝒜 :=
   { toFun := id, map_one' := rfl, map_mul' := fun _ _ ↦ rfl
     map_zero' := rfl, map_add' := fun _ _ ↦ rfl, map_mem := fun hx ↦ hx }
+
 private def overZeroToGradeHom {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] : gradeOverZero 𝒜 →+*ᵍ 𝒜 :=
   { toFun := id, map_one' := rfl, map_mul' := fun _ _ ↦ rfl
     map_zero' := rfl, map_add' := fun _ _ ↦ rfl, map_mem := fun hx ↦ hx }
+
 private lemma overZero_leftInv {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] :
     Function.LeftInverse (overZeroToGradeHom 𝒜) (gradeToOverZeroHom 𝒜) := fun _ ↦ rfl
+
 /-- Grothendieck's projectivity theorem over `𝒜 0`: `Proj.toSpecZero 𝒜` is projective. -/
 instance isProjective_toSpecZero {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] [Algebra.FiniteType (𝒜 0) A] :
@@ -603,6 +641,7 @@ instance isProjective_toSpecZero {R A : Type u} [CommRing R] [CommRing A] [Algeb
         RingHom.id (𝒜 0) from RingHom.ext fun _ ↦ Subtype.ext rfl,
       CommRingCat.ofHom_id, Spec.map_id, Category.comp_id]
   exact hfac ▸ IsProjective.comp_closedImmersion j (toSpecCoeff (gradeOverZero 𝒜))
+
 /-- **Grothendieck's projectivity theorem over `𝒜 0`** (`Scheme.IsProjectiveOver` form). -/
 theorem isProjectiveOver_gradeZero {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] [Algebra.FiniteType (𝒜 0) A]
@@ -620,36 +659,46 @@ section SeparationWitness
 /-- The even-degree polynomial subalgebra `B = ℚ[X^2] = ℚ[X]^{(2)} ⊆ ℚ[X]`. -/
 noncomputable def ratEvenPolySubalgebra : Subalgebra ℚ ℚ[X] :=
   GradedAlgebra.veroneseSubalgebra (Polynomial.homogeneousSubmodule ℚ) 2
+
 /-- Definitional expansion of `ratEvenPolySubalgebra`. -/
 theorem ratEvenPolySubalgebra_def : ratEvenPolySubalgebra =
     GradedAlgebra.veroneseSubalgebra (Polynomial.homogeneousSubmodule ℚ) 2 := (rfl)
+
 /-- The un-reindexed subspace `ℕ`-grading on `B = ℚ[X^2]` inherited from `ℚ[X]`. -/
 noncomputable def ratEvenPolyGrading : ℕ → Submodule ℚ ratEvenPolySubalgebra :=
   ratEvenPolySubalgebra.grading (Polynomial.homogeneousSubmodule ℚ)
+
 /-- Definitional expansion of `ratEvenPolyGrading`. -/
 theorem ratEvenPolyGrading_def :
     ratEvenPolyGrading = ratEvenPolySubalgebra.grading (Polynomial.homogeneousSubmodule ℚ) := (rfl)
+
 @[simp, grind =] theorem mem_ratEvenPolyGrading_iff {n : ℕ} {b : ratEvenPolySubalgebra} :
     b ∈ ratEvenPolyGrading n ↔ (b : ℚ[X]) ∈ Polynomial.homogeneousSubmodule ℚ n := by
   rw [ratEvenPolyGrading_def, Subalgebra.mem_grading_iff]
+
 /-- Canonical `ℕ`-graded `ℚ`-algebra instance on `ratEvenPolyGrading`. -/
 noncomputable instance instGradedAlgebraRatEvenPolyGrading : GradedAlgebra ratEvenPolyGrading := by
   have hhom : SetLike.IsHomogeneous (Polynomial.homogeneousSubmodule ℚ) ratEvenPolySubalgebra :=
     ratEvenPolySubalgebra_def ▸
       GradedAlgebra.isHomogeneous_veroneseSubalgebra (Polynomial.homogeneousSubmodule ℚ) 2
   rw [ratEvenPolyGrading_def]; exact Subalgebra.gradedAlgebra hhom
+
 /-- Canonical `Spec ℚ`-scheme structure on `Proj ratEvenPolyGrading` via `toSpecCoeff`. -/
 noncomputable instance instOverRatEvenPolyGrading :
     (Proj ratEvenPolyGrading).Over (Spec (.of ℚ)) := ⟨toSpecCoeff ratEvenPolyGrading⟩
+
 /-- The generator `X^2` inside `ratEvenPolySubalgebra = ℚ[X^2]`. -/
 noncomputable def ratEvenPolyGen : ratEvenPolySubalgebra :=
   ⟨Polynomial.X ^ 2,
     GradedAlgebra.mem_veroneseSubalgebra_of_mem_mul (Polynomial.homogeneousSubmodule ℚ) (n := 1)
       ⟨1, by rw [one_mul, Polynomial.monomial_one_right_eq_X_pow]⟩⟩
+
 @[simp, grind =] theorem coe_ratEvenPolyGen : (ratEvenPolyGen : ℚ[X]) = Polynomial.X ^ 2 := (rfl)
+
 private lemma ratEvenPolyGen_mem_two : ratEvenPolyGen ∈ ratEvenPolyGrading 2 := by
   rw [mem_ratEvenPolyGrading_iff, coe_ratEvenPolyGen]
   exact ⟨1, Polynomial.monomial_one_right_eq_X_pow 2⟩
+
 private lemma mem_adjoin_ratEvenPolyGen (b : ratEvenPolySubalgebra) :
     b ∈ Algebra.adjoin ℚ ({ratEvenPolyGen} : Set ratEvenPolySubalgebra) := by
   let bV : GradedAlgebra.veroneseSubalgebra (Polynomial.homogeneousSubmodule ℚ) 2 := ⟨b.1, b.2⟩
@@ -671,10 +720,12 @@ private lemma mem_adjoin_ratEvenPolyGen (b : ratEvenPolySubalgebra) :
         coe_ratEvenPolyGen, ← pow_mul, mul_comm 2 k, Polynomial.C_mul_X_pow_eq_monomial]
     rw [hz]
     exact mul_mem (Subalgebra.algebraMap_mem _ r) (pow_mem (Algebra.subset_adjoin rfl) k)
+
 /-- `B = ℚ[X^2]` is a finitely generated `ℚ`-algebra. -/
 instance finiteType_ratEvenPolySubalgebra : Algebra.FiniteType ℚ ratEvenPolySubalgebra :=
   ⟨⟨{ratEvenPolyGen}, le_antisymm le_top fun b _ ↦ by
     simpa only [Finset.coe_singleton] using mem_adjoin_ratEvenPolyGen b⟩⟩
+
 /-- `ratEvenPolyGrading 0` is module-finite over `ℚ`. -/
 instance finite_ratEvenPolyGrading_zero : Module.Finite ℚ (ratEvenPolyGrading 0) := by
   refine ⟨⟨{(1 : ratEvenPolyGrading 0)}, le_antisymm le_top fun x _ ↦ ?_⟩⟩
@@ -683,6 +734,7 @@ instance finite_ratEvenPolyGrading_zero : Module.Finite ℚ (ratEvenPolyGrading 
     apply Subtype.ext; apply Subtype.ext; change (x.1 : ℚ[X]) = r • (1 : ℚ[X])
     rw [← hr, Polynomial.monomial_zero_left, Algebra.smul_def, mul_one]; rfl
   rw [hx]; exact Submodule.smul_mem _ r (Submodule.subset_span (Finset.mem_singleton_self _))
+
 /-- The un-reindexed degree-`1` piece `B_1` of `B = ℚ[X^2]` vanishes. -/
 @[simp] theorem ratEvenPolyGrading_one_eq_bot : ratEvenPolyGrading 1 = ⊥ := by
   rw [eq_bot_iff]; intro b hb
@@ -692,6 +744,7 @@ instance finite_ratEvenPolyGrading_zero : Module.Finite ℚ (ratEvenPolyGrading 
   have hdec := (GradedAlgebra.mem_veroneseSubalgebra_iff _).mp hbV 1 (by decide : ¬ 2 ∣ 1)
   rw [Polynomial.coe_decompose_homogeneousSubmodule, ← hr, Polynomial.coeff_monomial_same] at hdec
   exact Subtype.ext (hr.symm.trans hdec)
+
 /-- Because `B_1 = 0`, `B = ℚ[X^2]` is NOT generated over `B_0 = ℚ` by `B_1`. -/
 theorem adjoin_ratEvenPolyGrading_one_ne_top : Algebra.adjoin (ratEvenPolyGrading 0)
     ((ratEvenPolyGrading 1 : Submodule ℚ ratEvenPolySubalgebra) : Set ratEvenPolySubalgebra) ≠ ⊤ :=
@@ -711,6 +764,7 @@ theorem adjoin_ratEvenPolyGrading_one_ne_top : Algebra.adjoin (ratEvenPolyGradin
   rw [ratEvenPolyGrading_one_eq_bot] at hmem
   obtain ⟨r, hr⟩ := mem_ratEvenPolyGrading_iff.mp (hdeg0_all ratEvenPolyGen hmem)
   have hcoeff := congrArg (fun q : ℚ[X] ↦ q.coeff 2) hr; simp [coe_ratEvenPolyGen] at hcoeff
+
 /-- `Proj(B)` for the un-reindexed algebra `B = ℚ[X^2]` is nonempty (witnessed by `(0)`). -/
 instance nonempty_proj_ratEvenPolyGrading : Nonempty (Proj ratEvenPolyGrading) := by
   have hprime : (⊥ : Ideal ratEvenPolySubalgebra).IsPrime :=
@@ -722,12 +776,15 @@ instance nonempty_proj_ratEvenPolyGrading : Nonempty (Proj ratEvenPolyGrading) :
       ratEvenPolyGen_mem_two)
   have hcoeff := congrArg (fun q : ℚ[X] ↦ q.coeff 2) (congrArg Subtype.val hzero)
   simp [coe_ratEvenPolyGen] at hcoeff
+
 /-- Despite `B_1 = 0`, `Proj(B) ⟶ Spec ℚ` is projective by Grothendieck's theorem. -/
 instance isProjective_toSpecCoeff_ratEvenPolyGrading :
     IsProjective (toSpecCoeff ratEvenPolyGrading) := isProjective_toSpecCoeff ratEvenPolyGrading
+
 /-- `Proj(B)` is projective over `ℚ`. -/
 instance isProjectiveOver_ratEvenPolyGrading : (Proj ratEvenPolyGrading).IsProjectiveOver ℚ :=
   isProjectiveOver_coeff ratEvenPolyGrading rfl
+
 /-- The reindexed `2`-nd Veronese algebra `B^{(2)}` has nontrivial degree-one piece `B_2`. -/
 instance nontrivial_veroneseSubmodule_ratEvenPolyGrading_two_one :
     Nontrivial (GradedAlgebra.veroneseSubmodule ratEvenPolyGrading 2 1) := by
@@ -739,6 +796,7 @@ instance nontrivial_veroneseSubmodule_ratEvenPolyGrading_two_one :
   have hcoeff := congrArg (fun q : ℚ[X] ↦ q.coeff 2)
     (congrArg Subtype.val (congrArg Subtype.val (congrArg Subtype.val h)))
   simp [g2, coe_ratEvenPolyGen] at hcoeff
+
 /-- The reindexed `2`-nd Veronese algebra `B^{(2)}` is generated over `ℚ` by `(B^{(2)})_1`. -/
 theorem adjoin_rat_veroneseSubmodule_ratEvenPolyGrading_two_one_eq_top : Algebra.adjoin ℚ
     (GradedAlgebra.veroneseSubmodule ratEvenPolyGrading 2 1 :
@@ -765,6 +823,7 @@ theorem adjoin_rat_veroneseSubmodule_ratEvenPolyGrading_two_one_eq_top : Algebra
   | mul _ _ _ _ hu hv =>
     rcases hu with ⟨wu, hwu, rfl⟩; rcases hv with ⟨wv, hwv, rfl⟩
     exact ⟨wu * wv, mul_mem hwu hwv, rfl⟩
+
 /-- Reindexed `2`-nd Veronese algebra `B^{(2)}` is generated over `(B^{(2)})_0` by `(B^{(2)})_1`. -/
 theorem adjoin_veroneseSubmodule_ratEvenPolyGrading_two_one_eq_top :
     Algebra.adjoin (GradedAlgebra.veroneseSubmodule ratEvenPolyGrading 2 0)

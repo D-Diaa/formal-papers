@@ -23,25 +23,29 @@ import TauCeti.RingTheory.DedekindDomain.Ideal.Basic
 import TauCeti.RingTheory.Norm.Quadratic
 
 /-!
-# Quasi-Self-Dual Genus Invariance, Local Hensel Squares, and Bad-Modulus Quotients
+# Quasi-Self-Dual Genus Invariance, Bad-Modulus Quotients, and Split DVR Fibers
 
 Let $E / F$ be a quadratic extension ($[E : F] = 2$, $\sigma \ne 1$) of number fields, and let
 $(V, H)$ be a Hermitian space over $(E / F, \sigma)$ (`PaperLib.UnitaryShimura.CMHermitianSpace`).
 Building on `QuasiSelfDual`, following H. Braun (*Ann. of Math.* (2) **42** (1941), 831–868), G.
 Shimura (*Euler Products and Eisenstein Series*, CBMS **93**, AMS, 1997, §17), and W. T. Gan, J. P.
 Hanke, and J.-K. Yu (*Publ. Math. Inst. Hautes Études Sci.* **93** (2001), 149–196), this module
-proves under standard Lean axioms (`0` megatheorems):
+proves:
 
 1. **Local codifferent-dual bridge, genus invariance, and global dual index of
    `IsQuasiUnimodular`**: proves `mem_adicBaseLattice_cmHermitianDual_iff`,
    `isQuasiUnimodular_of_inSameCMHermitianGenus`, `adicQuotientEquiv`, and
    `natCard_cmHermitianDual_quotient_of_isQuasiUnimodular`.
-2. **Odd local square Hensel lifting**: proves `exists_local_square_of_one_sub_mem` at any odd prime
-   $\mathfrak{p}$ of $\mathcal{O}_F$.
-3. **Bad-modulus sublattice index and coset invariance**: proves `adicBaseLattice_map_smul_eq`,
-   `natCard_quotient_prime_smul_eq`, `natCard_quotient_badModulusIdeal_smul_eq`,
+2. **Bad-modulus sublattice index and coset invariance**: proves
+   `natCard_quotient_prod_primes_smul_eq`, `natCard_quotient_prime_smul_eq`,
+   `natCard_quotient_badModulusIdeal_smul_eq`, `quadFForm_mem_range_ringOfIntegers`,
    `exists_sub_mem_ideal_of_sub_mem_map_smul`, and
    `exists_one_sub_mem_badModulusIdeal_iff_of_sub_mem`.
+3. **Quotient cardinalities over discrete valuation rings**: proves `natCard_quotient_span_pow_eq`,
+   `natCard_quotient_smul_free`, and
+   `natCard_quotient_maximalIdeal_adicCompletionIntegers_eq_absNorm`.
+4. **Split DVR lattice fiber bijection and cardinality**: defines `splitDVRFiber` and proves
+   `ideal_eq_span_pow_of_pow_mul_unit_mem`, `span_pow_eq_imp_eq`, and `natCard_splitDVRFiber_eq`.
 
 -/
 
@@ -951,6 +955,7 @@ theorem mem_splitDVRFiber_iff {R₀ K₀ V₁ : Type*} [CommSemiring R₀] [Fiel
     {ℓ : V₁ →ₗ[K₀] K₀} {v₁ : V₁} {N₁ : Submodule R₀ (LinearMap.ker ℓ)} {A₁ : Submodule R₀ V₁} :
     A₁ ∈ splitDVRFiber R₀ ℓ v₁ N₁ ↔ v₁ ∈ A₁ ∧ (∀ x ∈ A₁, ℓ x ∈ Set.range (algebraMap R₀ K₀)) ∧
         A₁.comap ((LinearMap.ker ℓ).subtype.restrictScalars R₀) = N₁ := Iff.rfl
+
 private def mkSplitDVRLattice {R₀ K₀ V₁ : Type*} [CommSemiring R₀] [Field K₀] [Algebra R₀ K₀]
     [AddCommGroup V₁] [Module K₀ V₁] [Module R₀ V₁] [IsScalarTower R₀ K₀ V₁]
     (ℓ : V₁ →ₗ[K₀] K₀) (v₁ : V₁) (N₁ : Submodule R₀ (LinearMap.ker ℓ)) (π : R₀)

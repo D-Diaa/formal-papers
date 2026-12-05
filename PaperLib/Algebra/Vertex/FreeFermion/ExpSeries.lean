@@ -183,16 +183,21 @@ variable {E : Type*} [Ring E] [Algebra ℚ E]
 /-- Formal exponential `∑_{k ≥ 0} (1 / k!) H^k` in `PowerSeries E` for a `ℚ`-algebra `E`. -/
 def expSeries (H : PowerSeries E) : PowerSeries E :=
   mk fun d ↦ ∑ k ∈ Finset.range (d + 1), algebraMap ℚ E (1 / (k.factorial : ℚ)) * coeff d (H ^ k)
+
 theorem expSeries_def (H : PowerSeries E) : expSeries H =
     mk fun d ↦ ∑ k ∈ Finset.range (d + 1),
       algebraMap ℚ E (1 / (k.factorial : ℚ)) * coeff d (H ^ k) := by rfl
+
 @[simp] theorem coeff_expSeries (H : PowerSeries E) (d : ℕ) : coeff d (expSeries H) =
     ∑ k ∈ Finset.range (d + 1), algebraMap ℚ E (1 / (k.factorial : ℚ)) * coeff d (H ^ k) :=
   coeff_mk d _
+
 @[simp] theorem constantCoeff_expSeries (H : PowerSeries E) : constantCoeff (expSeries H) = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_expSeries]; simp
+
 @[simp] theorem expSeries_zero : expSeries (0 : PowerSeries E) = 1 := by
   ext d; rw [coeff_expSeries, coeff_one]; cases d <;> simp [Finset.sum_range_succ']
+
 /-- Truncation of `coeff d (expSeries H)` to `range K` when `constantCoeff H = 0` and `d < K`. -/
 theorem coeff_expSeries_eq_sum {H : PowerSeries E} (hH : constantCoeff H = 0) (d : ℕ) {K : ℕ}
     (hK : d < K) : coeff d (expSeries H) =
@@ -254,22 +259,29 @@ theorem commute_expSeries {H₁ H₂ : PowerSeries E}
 /-- Unit in `(PowerSeries E)ˣ` attached to `expSeries H` for any `H` with `constantCoeff H = 0`. -/
 def expSeriesUnit (H : PowerSeries E) (hH : constantCoeff H = 0) : (PowerSeries E)ˣ :=
   ⟨expSeries H, expSeries (-H), expSeries_mul_neg hH, expSeries_neg_mul hH⟩
+
 theorem expSeriesUnit_def (H : PowerSeries E) (hH : constantCoeff H = 0) : expSeriesUnit H hH =
     ⟨expSeries H, expSeries (-H), expSeries_mul_neg hH, expSeries_neg_mul hH⟩ := by rfl
+
 @[simp] theorem val_expSeriesUnit (H : PowerSeries E) (hH : constantCoeff H = 0) :
     ((expSeriesUnit H hH : (PowerSeries E)ˣ) : PowerSeries E) = expSeries H := by rfl
+
 /-- Underlying power series of `(expSeriesUnit H hH)⁻¹`, namely `expSeries (-H)`. -/
 theorem val_inv_expSeriesUnit (H : PowerSeries E) (hH : constantCoeff H = 0) :
     (((expSeriesUnit H hH)⁻¹ : (PowerSeries E)ˣ) : PowerSeries E) = expSeries (-H) := by rfl
+
 @[simp] theorem expSeriesUnit_inv (H : PowerSeries E) (hH : constantCoeff H = 0) :
     (expSeriesUnit H hH)⁻¹ = expSeriesUnit (-H) (by simp [hH]) := Units.ext rfl
+
 @[simp] theorem expSeriesUnit_zero : expSeriesUnit (0 : PowerSeries E) (by simp) = 1 :=
   Units.ext expSeries_zero
+
 /-- Multiplicative addition law for `expSeriesUnit` on commuting series. -/
 theorem expSeriesUnit_add_of_commute {H₁ H₂ : PowerSeries E}
     (h₁ : constantCoeff H₁ = 0) (h₂ : constantCoeff H₂ = 0) (hcomm : Commute H₁ H₂) :
     expSeriesUnit (H₁ + H₂) (by simp [h₁, h₂]) = expSeriesUnit H₁ h₁ * expSeriesUnit H₂ h₂ :=
   Units.ext (expSeries_add_of_commute h₁ h₂ hcomm)
+
 /-- Integer power law `(expSeriesUnit H hH) ^ m = expSeriesUnit (m • H) _` for `m : ℤ`. -/
 theorem expSeriesUnit_zpow (H : PowerSeries E) (hH : constantCoeff H = 0) (m : ℤ) :
     expSeriesUnit H hH ^ m = expSeriesUnit (m • H)
@@ -357,11 +369,14 @@ theorem expSeries_sum {A ι : Type*} [CommRing A] [Algebra ℚ A] (s : Finset ι
 /-- Formal logarithmic series `∑_{n ≥ 1} (1 / n) u^n` for a topologically nilpotent series `u`. -/
 def logSeries {A : Type*} [CommRing A] [Algebra ℚ A] (u : PowerSeries A) : PowerSeries A :=
   mk fun d ↦ ∑ n ∈ Finset.Icc 1 d, algebraMap ℚ A (1 / (n : ℚ)) * coeff d (u ^ n)
+
 theorem logSeries_def {A : Type*} [CommRing A] [Algebra ℚ A] (u : PowerSeries A) : logSeries u =
     mk fun d ↦ ∑ n ∈ Finset.Icc 1 d, algebraMap ℚ A (1 / (n : ℚ)) * coeff d (u ^ n) := by rfl
+
 @[simp] theorem coeff_logSeries {A : Type*} [CommRing A] [Algebra ℚ A] (u : PowerSeries A)
     (d : ℕ) : coeff d (logSeries u) =
     ∑ n ∈ Finset.Icc 1 d, algebraMap ℚ A (1 / (n : ℚ)) * coeff d (u ^ n) := coeff_mk d _
+
 @[simp] theorem constantCoeff_logSeries {A : Type*} [CommRing A] [Algebra ℚ A] (u : PowerSeries A) :
     constantCoeff (logSeries u) = 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_logSeries]; simp
@@ -427,19 +442,25 @@ theorem expSeries_logSeries {A : Type*} [CommRing A] [Algebra ℚ A]
 /-- Ring homomorphism embedding scalar series `PowerSeries R` into the center of `PowerSeries E`. -/
 def centralSeries {R E : Type*} [CommSemiring R] [Semiring E] [Algebra R E] :
     PowerSeries R →+* PowerSeries E := PowerSeries.map (algebraMap R E)
+
 theorem centralSeries_def {R E : Type*} [CommSemiring R] [Semiring E] [Algebra R E] :
     (centralSeries : PowerSeries R →+* PowerSeries E) = PowerSeries.map (algebraMap R E) := by rfl
+
 @[simp] theorem coeff_centralSeries {R E : Type*} [CommSemiring R] [Semiring E] [Algebra R E]
     (f : PowerSeries R) (d : ℕ) :
     coeff d (centralSeries (E := E) f) = algebraMap R E (coeff d f) := by rfl
+
 @[simp] theorem constantCoeff_centralSeries {R E : Type*} [CommSemiring R] [Semiring E]
     [Algebra R E] (f : PowerSeries R) :
     constantCoeff (centralSeries (E := E) f) = algebraMap R E (constantCoeff f) := by
   rw [← coeff_zero_eq_constantCoeff_apply, ← coeff_zero_eq_constantCoeff_apply, coeff_centralSeries]
+
 @[simp] theorem centralSeries_C {R E : Type*} [CommSemiring R] [Semiring E] [Algebra R E] (r : R) :
     centralSeries (E := E) (C r) = C (algebraMap R E r) := map_C (algebraMap R E) r
+
 @[simp] theorem centralSeries_X {R E : Type*} [CommSemiring R] [Semiring E] [Algebra R E] :
     centralSeries (E := E) (X : PowerSeries R) = X := map_X (algebraMap R E)
+
 /-- Any series in the image of `centralSeries` commutes with every `Φ : PowerSeries E`. -/
 theorem commute_centralSeries {R E : Type*} [CommSemiring R] [Semiring E] [Algebra R E]
     (f : PowerSeries R) (Φ : PowerSeries E) : Commute (centralSeries (E := E) f) Φ := by

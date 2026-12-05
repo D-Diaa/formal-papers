@@ -36,10 +36,6 @@ This module establishes the spectral and Hilbert-space structure of de Branges s
 3. **Orthogonal Expansion & Parseval Identity (`PaperLib.Complex.deBrangesKernel_self_eq_tsum`)**:
    `(deBrangesKernel E w w).re = ∑' t : {t : ℝ // deBrangesA E t = 0}, ‖deBrangesKernel E w t‖² /
    (deBrangesKernel E t t).re` whenever `deBrangesA E ∉ \mathcal{H}^2(E)`.
-4. **Concrete Witnesses**:
-   explicit Hermite--Biehler functions `z + i`, `exp (-i z)`, and `1 - i z` demonstrating phase
-   positivity, reproducing kernel formulas, non-membership of `deBrangesA`, and failure of
-   Parseval when `deBrangesA E ∈ \mathcal{H}^2(E)`.
 
 ## Main declarations
 
@@ -52,11 +48,6 @@ This module establishes the spectral and Hilbert-space structure of de Branges s
   `PaperLib.Complex.IsInDeBrangesSpace.eq_zero_of_forall_deBrangesA_eq_zero`: division invariance
   and completeness.
 * `PaperLib.Complex.deBrangesKernel_self_eq_tsum`: de Branges orthogonal-basis Parseval identity.
-* `PaperLib.Complex.isHermiteBiehler_add_I`, `PaperLib.Complex.deBrangesKernel_add_I`,
-  `PaperLib.Complex.isHermiteBiehler_cexp_neg_I_mul`,
-  `PaperLib.Complex.hasEntireExponentialType_cexp_neg_I_mul`,
-  `PaperLib.Complex.isDeBrangesPhase_cexp_neg_I_mul_id`,
-  `PaperLib.Complex.isHermiteBiehler_one_sub_I_mul`: concrete witnesses.
 -/
 
 public section

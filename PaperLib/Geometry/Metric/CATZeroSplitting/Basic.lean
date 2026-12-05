@@ -123,28 +123,36 @@ variable {X : Type*} [PseudoMetricSpace X]
 /-- The **translation length** $\tau(g) = \inf_{x \in X} d(x, g(x))$ of $g : X \simeq_i X$. -/
 noncomputable def translationLength (g : X ≃ᵢ X) : ℝ :=
   sInf (range fun x : X ↦ dist x (g x))
+
 theorem translationLength_def (g : X ≃ᵢ X) :
     translationLength g = sInf (range fun x : X ↦ dist x (g x)) := (rfl)
+
 private lemma bddBelow_range_dist_apply (g : X ≃ᵢ X) :
     BddBelow (range fun x : X ↦ dist x (g x)) := ⟨0, by rintro _ ⟨x, rfl⟩; exact dist_nonneg⟩
+
 theorem translationLength_nonneg (g : X ≃ᵢ X) : 0 ≤ translationLength g :=
   Real.sInf_nonneg <| by rintro _ ⟨x, rfl⟩; exact dist_nonneg
+
 theorem translationLength_le_dist (g : X ≃ᵢ X) (x : X) :
     translationLength g ≤ dist x (g x) := csInf_le (bddBelow_range_dist_apply g) ⟨x, rfl⟩
+
 theorem le_translationLength [Nonempty X] {g : X ≃ᵢ X} {r : ℝ}
     (hr : ∀ x : X, r ≤ dist x (g x)) : r ≤ translationLength g := by
   obtain ⟨x₀⟩ := ‹Nonempty X›
   exact le_csInf ⟨dist x₀ (g x₀), x₀, rfl⟩ (by rintro _ ⟨x, rfl⟩; exact hr x)
+
 @[simp, grind =] theorem translationLength_one : translationLength (1 : X ≃ᵢ X) = 0 := by
   by_cases hX : Nonempty X
   · obtain ⟨x₀⟩ := hX
     exact le_antisymm ((translationLength_le_dist 1 x₀).trans_eq (by simp))
       (translationLength_nonneg 1)
   · rw [translationLength_def, range_eq_empty_iff.2 (not_nonempty_iff.1 hX), Real.sInf_empty]
+
 @[simp, grind =] theorem translationLength_inv (g : X ≃ᵢ X) :
     translationLength g⁻¹ = translationLength g := by
   rw [translationLength_def, translationLength_def]; congr 1; ext r
   simp only [mem_range, dist_apply_inv]
+
 @[simp, grind =] theorem translationLength_conj (h g : X ≃ᵢ X) :
     translationLength (h * g * h⁻¹) = translationLength g := by
   rw [translationLength_def, translationLength_def]; congr 1; ext r; constructor
@@ -190,11 +198,15 @@ theorem translationLength_zpow_le (g : X ≃ᵢ X) (n : ℤ) :
 
 /-- The **minimal displacement set** $\mathrm{Min}(g) = \{ x \in X \mid d(x, g(x)) = \tau(g) \}$. -/
 def minSet (g : X ≃ᵢ X) : Set X := {x : X | dist x (g x) = translationLength g}
+
 theorem minSet_def (g : X ≃ᵢ X) : minSet g = {x : X | dist x (g x) = translationLength g} := (rfl)
+
 @[simp, grind =] theorem mem_minSet_iff {g : X ≃ᵢ X} {x : X} :
     x ∈ minSet g ↔ dist x (g x) = translationLength g := Iff.rfl
+
 @[simp, grind =] theorem minSet_inv (g : X ≃ᵢ X) : minSet g⁻¹ = minSet g := by
   ext x; simp only [mem_minSet_iff, translationLength_inv, dist_apply_inv]
+
 theorem minSet_conj (h g : X ≃ᵢ X) : minSet (h * g * h⁻¹) = h '' minSet g := by
   ext y; simp only [mem_minSet_iff, translationLength_conj, mem_image]; constructor
   · intro hy; refine ⟨h⁻¹ y, ?_, h.apply_symm_apply y⟩
@@ -204,30 +216,39 @@ theorem minSet_conj (h g : X ≃ᵢ X) : minSet (h * g * h⁻¹) = h '' minSet g
   · rintro ⟨x, hx, rfl⟩
     change dist (h x) (h (g (h.symm (h x)))) = translationLength g
     rw [h.symm_apply_apply, h.dist_eq]; exact hx
+
 theorem minSet_image_of_commute {h g : X ≃ᵢ X} (hcomm : h * g = g * h) :
     h '' minSet g = minSet g := by rw [← minSet_conj h g, hcomm, mul_inv_cancel_right]
 
 /-- An isometry $g : X \simeq_i X$ is **semisimple** if $\mathrm{Min}(g)$ is nonempty. -/
 def IsSemisimple (g : X ≃ᵢ X) : Prop := (minSet g).Nonempty
+
 theorem isSemisimple_def (g : X ≃ᵢ X) : IsSemisimple g = (minSet g).Nonempty := (rfl)
+
 @[grind =] theorem isSemisimple_iff {g : X ≃ᵢ X} : IsSemisimple g ↔ (minSet g).Nonempty := Iff.rfl
 
 /-- An isometry $g : X \simeq_i X$ is **elliptic** if it has a fixed point. -/
 def IsElliptic (g : X ≃ᵢ X) : Prop := ∃ x : X, g x = x
+
 theorem isElliptic_def (g : X ≃ᵢ X) : IsElliptic g = (∃ x : X, g x = x) := (rfl)
+
 @[grind =] theorem isElliptic_iff {g : X ≃ᵢ X} : IsElliptic g ↔ ∃ x : X, g x = x := Iff.rfl
 
 /-- An isometry $g$ is **hyperbolic** if it is semisimple with positive translation length. -/
 def IsHyperbolic (g : X ≃ᵢ X) : Prop := IsSemisimple g ∧ 0 < translationLength g
+
 theorem isHyperbolic_def (g : X ≃ᵢ X) :
     IsHyperbolic g = (IsSemisimple g ∧ 0 < translationLength g) := (rfl)
+
 @[grind =] theorem isHyperbolic_iff {g : X ≃ᵢ X} :
     IsHyperbolic g ↔ IsSemisimple g ∧ 0 < translationLength g := Iff.rfl
+
 theorem IsElliptic.translationLength_eq_zero {g : X ≃ᵢ X} (hg : IsElliptic g) :
     translationLength g = 0 := by
   obtain ⟨x, hx⟩ := hg
   exact le_antisymm ((translationLength_le_dist g x).trans_eq (by rw [hx, dist_self]))
     (translationLength_nonneg g)
+
 theorem IsElliptic.isSemisimple {g : X ≃ᵢ X} (hg : IsElliptic g) : IsSemisimple g := by
   have h0 : translationLength g = 0 := IsElliptic.translationLength_eq_zero hg
   obtain ⟨x, hx⟩ := hg; exact ⟨x, by rw [mem_minSet_iff, hx, dist_self, h0]⟩
@@ -235,8 +256,10 @@ theorem IsElliptic.isSemisimple {g : X ≃ᵢ X} (hg : IsElliptic g) : IsSemisim
 /-- The common fixed-point set $\mathrm{Fix}(\Gamma) = \{ x \in X \mid \forall g \in \Gamma,\,
 g(x) = x \}$ of a subgroup $\Gamma \le \mathrm{Isom}(X)$. -/
 def fixedPoints (Γ : Subgroup (X ≃ᵢ X)) : Set X := {x : X | ∀ g ∈ Γ, g x = x}
+
 theorem fixedPoints_def (Γ : Subgroup (X ≃ᵢ X)) :
     fixedPoints Γ = {x : X | ∀ g ∈ Γ, g x = x} := (rfl)
+
 @[simp, grind =] theorem mem_fixedPoints_iff {Γ : Subgroup (X ≃ᵢ X)} {x : X} :
     x ∈ fixedPoints Γ ↔ ∀ g ∈ Γ, g x = x := Iff.rfl
 
@@ -244,10 +267,13 @@ theorem fixedPoints_def (Γ : Subgroup (X ≃ᵢ X)) :
 $g(\gamma(t)) = \gamma(t + \tau(g))$ for all $t \in \mathbb{R}$. -/
 def IsAxis (g : X ≃ᵢ X) (γ : ℝ → X) : Prop :=
   IsIsometricLine γ ∧ ∀ t : ℝ, g (γ t) = γ (t + translationLength g)
+
 theorem isAxis_def (g : X ≃ᵢ X) (γ : ℝ → X) :
     IsAxis g γ = (IsIsometricLine γ ∧ ∀ t : ℝ, g (γ t) = γ (t + translationLength g)) := (rfl)
+
 @[grind =] theorem isAxis_iff {g : X ≃ᵢ X} {γ : ℝ → X} :
     IsAxis g γ ↔ IsIsometricLine γ ∧ ∀ t : ℝ, g (γ t) = γ (t + translationLength g) := Iff.rfl
+
 theorem IsAxis.mem_minSet {g : X ≃ᵢ X} {γ : ℝ → X} (hγ : IsAxis g γ) (t : ℝ) :
     γ t ∈ minSet g := by
   rw [mem_minSet_iff, hγ.2 t, isIsometricLine_iff.1 hγ.1]
@@ -598,9 +624,11 @@ theorem minSet_subset_minSet_zpow [TauCeti.IsCATZeroSpace X] {g : X ≃ᵢ X}
 sublevel set $\{ g \in \Gamma \mid d(x, g(x)) \le r \}$ is finite. -/
 def IsMetricProperAction (Γ : Subgroup (X ≃ᵢ X)) : Prop :=
   ∀ (x : X) (r : ℝ), {g : X ≃ᵢ X | g ∈ Γ ∧ dist x (g x) ≤ r}.Finite
+
 theorem isMetricProperAction_def (Γ : Subgroup (X ≃ᵢ X)) :
     IsMetricProperAction Γ =
       (∀ (x : X) (r : ℝ), {g : X ≃ᵢ X | g ∈ Γ ∧ dist x (g x) ≤ r}.Finite) := (rfl)
+
 @[grind =] theorem isMetricProperAction_iff {Γ : Subgroup (X ≃ᵢ X)} :
     IsMetricProperAction Γ ↔
       ∀ (x : X) (r : ℝ), {g : X ≃ᵢ X | g ∈ Γ ∧ dist x (g x) ≤ r}.Finite := Iff.rfl
@@ -609,8 +637,10 @@ theorem isMetricProperAction_def (Γ : Subgroup (X ≃ᵢ X)) :
 that every $\Gamma$-orbit is $D$-dense in $X$. -/
 def IsCocompactAction (Γ : Subgroup (X ≃ᵢ X)) : Prop :=
   ∃ D : ℝ, 0 ≤ D ∧ ∀ x y : X, ∃ g ∈ Γ, dist (g x) y ≤ D
+
 theorem isCocompactAction_def (Γ : Subgroup (X ≃ᵢ X)) :
     IsCocompactAction Γ = (∃ D : ℝ, 0 ≤ D ∧ ∀ x y : X, ∃ g ∈ Γ, dist (g x) y ≤ D) := (rfl)
+
 @[grind =] theorem isCocompactAction_iff {Γ : Subgroup (X ≃ᵢ X)} :
     IsCocompactAction Γ ↔ ∃ D : ℝ, 0 ≤ D ∧ ∀ x y : X, ∃ g ∈ Γ, dist (g x) y ≤ D := Iff.rfl
 
@@ -1046,22 +1076,28 @@ private lemma existsUnique_parallelLine {γ : ℝ → X} {x : X} (hx : x ∈ par
 
 private noncomputable def parallelLine (γ : ℝ → X) (x : X) (hx : x ∈ parallelSet γ) : ℝ → X :=
   (existsUnique_parallelLine hx).choose
+
 private lemma areParallelLines_parallelLine {γ : ℝ → X} {x : X} (hx : x ∈ parallelSet γ) :
     AreParallelLines γ (parallelLine γ x hx) := (existsUnique_parallelLine hx).choose_spec.1.1
+
 private lemma parallelLine_zero {γ : ℝ → X} {x : X} (hx : x ∈ parallelSet γ) :
     parallelLine γ x hx 0 = x := (existsUnique_parallelLine hx).choose_spec.1.2
+
 private lemma parallelLine_eq {γ γ' : ℝ → X} {x : X} (hx : x ∈ parallelSet γ)
     (hpar : AreParallelLines γ γ') (h0 : γ' 0 = x) : γ' = parallelLine γ x hx :=
   (existsUnique_parallelLine hx).choose_spec.2 γ' ⟨hpar, h0⟩
+
 private lemma parallelLine_mem_parallelSet {γ : ℝ → X} {x : X} (hx : x ∈ parallelSet γ) (t : ℝ) :
     parallelLine γ x hx t ∈ parallelSet γ :=
   ⟨parallelLine γ x hx, areParallelLines_parallelLine hx, t, rfl⟩
+
 private lemma parallelLine_add {γ : ℝ → X} {x : X} (hx : x ∈ parallelSet γ) (s t : ℝ) :
     parallelLine γ (parallelLine γ x hx s) (parallelLine_mem_parallelSet hx s) t =
       parallelLine γ x hx (s + t) := by
   have heq := parallelLine_eq (parallelLine_mem_parallelSet hx s)
     ((areParallelLines_parallelLine hx).shift_right s) (by simp)
   simpa [add_comm] using (congrFun heq t).symm
+
 private lemma busemannPos_parallelLine {γ : ℝ → X} {x : X} (hx : x ∈ parallelSet γ) (t : ℝ) :
     busemannPos γ (parallelLine γ x hx t) = busemannPos γ x - t := by
   have h := busemannPos_of_areParallelLines (areParallelLines_parallelLine hx) t

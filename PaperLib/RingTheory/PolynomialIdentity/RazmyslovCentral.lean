@@ -181,11 +181,13 @@ theorem razmyslovWordSwap_varDegree {Y : Type*} {w w' : FreeMonoid (Option Y)}
 private lemma razmyslovWordSwap_isSome_iff {Y : Type*} (w : FreeMonoid (Option Y)) :
     (razmyslovWordSwap w).isSome ↔ FreeMonoid.varDegree (none : Option Y) w = 1 := by
   simp [razmyslovWordSwap, splitAtNone_isSome_iff_varDegree_eq_one]
+
 private noncomputable def razmyslovTransformAux (R : Type*) [CommSemiring R] {Y : Type*}
     (f : FreeAlgebra R (Option Y)) : FreeAlgebra R (Option Y) :=
   ∑ w ∈ (FreeAlgebra.equivMonoidAlgebraFreeMonoid f).coeff.support,
     match razmyslovWordSwap w with
     | some w' => FreeAlgebra.wordCoeff f w • (w'.toList.map (FreeAlgebra.ι R)).prod | none => 0
+
 private lemma wordCoeff_razmyslovTransformAux {R Y : Type*} [CommSemiring R]
     (f : FreeAlgebra R (Option Y)) (w : FreeMonoid (Option Y)) :
     FreeAlgebra.wordCoeff (razmyslovTransformAux R f) w =
@@ -289,9 +291,11 @@ private lemma freeAlgebra_eq_sum_wordCoeff {R X : Type*} [CommSemiring R] (f : F
   · rw [show FreeAlgebra.wordCoeff f u = 0 by simpa [FreeAlgebra.wordCoeff_def] using hm]; symm
     exact Finset.sum_eq_zero fun w hw ↦ by
       simp [show u.toList ≠ w.toList from fun h ↦ hm ((FreeMonoid.ext h) ▸ hw)]
+
 private lemma list_map_option_elim_eq_of_notMem {Y A : Type*} (X Z : A) (v : Y → A)
     {l : List (Option Y)} (hl : none ∉ l) : l.map (Option.elim' X v) = l.map (Option.elim' Z v) :=
   List.map_congr_left fun a ha ↦ by cases a with | none => exact absurd ha hl | some _ => rfl
+
 private lemma lift_list_prod_map_ι {R X A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
     (v : X → A) (l : List X) :
     FreeAlgebra.lift R v ((l.map (FreeAlgebra.ι R)).prod) = (l.map v).prod := by
@@ -440,18 +444,22 @@ private lemma lift_razmyslovPrePoly {R A : Type*} [CommRing R] [Ring A] [Algebra
   rw [← AlgHom.comp_apply, hc, lift_capelliFreePoly]; congr 1
   · ext k; refine Fin.cases ?_ (fun _ ↦ ?_) k <;> simp [razmyslovSubst]
   · ext j; simp [razmyslovSubst]
+
 private def razmyslovBlock (n : ℕ) (ε : Fin (n ^ 2 - 1) → Bool) :
     Fin (n ^ 2 - 1 + 1) → List (RazmyslovVar n) :=
   Fin.cases [none] fun i ↦ if ε i then [some (Sum.inl (i, true)), some (Sum.inl (i, false))]
     else [some (Sum.inl (i, false)), some (Sum.inl (i, true))]
+
 private def razmyslovWordList (n : ℕ) (σ : Equiv.Perm (Fin (n ^ 2 - 1 + 1)))
     (ε : Fin (n ^ 2 - 1) → Bool) : List (RazmyslovVar n) :=
   (List.ofFn fun j : Fin (n ^ 2 - 1) ↦
     razmyslovBlock n ε (σ j.castSucc) ++ [some (Sum.inr j)]).flatten ++
       razmyslovBlock n ε (σ (Fin.last (n ^ 2 - 1)))
+
 private def razmyslovSign (n : ℕ) (σ : Equiv.Perm (Fin (n ^ 2 - 1 + 1)))
     (ε : Fin (n ^ 2 - 1) → Bool) : ℤ :=
   (Equiv.Perm.sign σ : ℤ) * ∏ i : Fin (n ^ 2 - 1), if ε i then (-1 : ℤ) else 1
+
 private lemma list_split_at_pred {α : Type*} (p : α → Bool) :
     ∀ {u₁ u₂ v₁ v₂ : List α} {y : α}, (∀ x ∈ u₁, p x = false) → (∀ x ∈ u₂, p x = false) →
       p y = true → u₁ ++ y :: v₁ = u₂ ++ y :: v₂ → u₁ = u₂ ∧ v₁ = v₂
@@ -467,6 +475,7 @@ private lemma list_split_at_pred {α : Type*} (p : α → Bool) :
     have ⟨hu, hv⟩ := list_split_at_pred p (fun x hx ↦ hu₁ x (List.mem_cons_of_mem _ hx))
       (fun x hx ↦ hu₂ x (List.mem_cons_of_mem _ hx)) hy ht
     exact ⟨congrArg (z₁ :: ·) hu, hv⟩
+
 private lemma ofFn_flatten_blocks_inj {α : Type*} (p : α → Bool) :
     ∀ (r : ℕ) (a b : Fin r → List α) (c : Fin r → α) (al bl : List α),
       (∀ i, ∀ x ∈ a i, p x = false) → (∀ i, ∀ x ∈ b i, p x = false) → (∀ i, p (c i) = true) →
@@ -515,6 +524,7 @@ private lemma razmyslovWordList_inj {n : ℕ} {σ₁ σ₂ : Equiv.Perm (Fin (n 
   have hσ : σ₁ = σ₂ := Equiv.ext fun k ↦ (hblk (hall k)).1
   subst hσ; refine ⟨rfl, funext fun i ↦ ?_⟩
   have hs := hall (σ₁.symm i.succ); rw [Equiv.apply_symm_apply] at hs; exact (hblk hs).2 i rfl
+
 private lemma razmyslovWordList_length (n : ℕ) (σ : Equiv.Perm (Fin (n ^ 2 - 1 + 1)))
     (ε : Fin (n ^ 2 - 1) → Bool) : (razmyslovWordList n σ ε).length = 3 * (n ^ 2 - 1) + 1 := by
   have hlen : ∀ k : Fin (n ^ 2 - 1 + 1),
@@ -529,6 +539,7 @@ private lemma razmyslovWordList_length (n : ℕ) (σ : Equiv.Perm (Fin (n ^ 2 - 
       Equiv.sum_comp σ fun k ↦ (razmyslovBlock n ε k).length]
     simp_rw [hlen]; rw [Fin.sum_univ_succ]; simp [Nat.mul_comm, Nat.add_comm]
   omega
+
 private lemma mem_razmyslovWordList (n : ℕ) (σ : Equiv.Perm (Fin (n ^ 2 - 1 + 1)))
     (ε : Fin (n ^ 2 - 1) → Bool) (x : RazmyslovVar n) : x ∈ razmyslovWordList n σ ε := by
   have hbm : ∀ k, ∀ z ∈ razmyslovBlock n ε (σ k), z ∈ razmyslovWordList n σ ε := fun k ↦
@@ -543,8 +554,10 @@ private lemma mem_razmyslovWordList (n : ℕ) (σ : Equiv.Perm (Fin (n ^ 2 - 1 +
       rw [Equiv.apply_symm_apply]; cases b <;> cases hε : ε i <;> simp [razmyslovBlock, hε]
     · exact List.mem_append_left _ (List.mem_flatten.mpr
         ⟨_, List.mem_ofFn.mpr ⟨j, rfl⟩, List.mem_append_right _ List.mem_cons_self⟩)
+
 private lemma card_razmyslovVar (n : ℕ) : Fintype.card (RazmyslovVar n) = 3 * (n ^ 2 - 1) + 1 := by
   simp [RazmyslovVar, Fintype.card_option, Fintype.card_sum, Fintype.card_prod]; omega
+
 private lemma razmyslovWordList_nodup (n : ℕ) (σ : Equiv.Perm (Fin (n ^ 2 - 1 + 1)))
     (ε : Fin (n ^ 2 - 1) → Bool) : (razmyslovWordList n σ ε).Nodup := by
   classical
@@ -556,6 +569,7 @@ private lemma razmyslovWordList_nodup (n : ℕ) (σ : Equiv.Perm (Fin (n ^ 2 - 1
       rw [← List.toFinset_dedup, List.toFinset_card_of_nodup (List.nodup_dedup _)]
     rw [hfs, Finset.card_univ, card_razmyslovVar, ← razmyslovWordList_length n σ ε] at h2; omega
   exact ((List.dedup_sublist _).eq_of_length hdedup) ▸ List.nodup_dedup _
+
 private lemma list_ofFn_prod_fin_sum {A : Type*} [Ring A] :
     ∀ (r : ℕ) (S : Fin r → Finset Bool) (f : Fin r → Bool → A),
       (List.ofFn fun j : Fin r ↦ ∑ b ∈ S j, f j b).prod =
@@ -576,6 +590,7 @@ private lemma list_ofFn_prod_fin_sum {A : Type*} [Ring A] :
         ⟨Fintype.mem_piFinset.mp hg 0, Fintype.mem_piFinset.mpr fun j ↦
           Fintype.mem_piFinset.mp hg j.succ⟩, Fin.cons_self_tail g⟩)
       (fun _ _ ↦ by simp [List.ofFn_succ])
+
 private lemma list_ofFn_prod_zsmul {A : Type*} [Ring A] :
     ∀ (r : ℕ) (c : Fin r → ℤ) (a : Fin r → A),
       (List.ofFn fun j : Fin r ↦ c j • a j).prod = (∏ j : Fin r, c j) • (List.ofFn a).prod
@@ -586,6 +601,7 @@ private lemma list_ofFn_prod_zsmul {A : Type*} [Ring A] :
         List.ofFn fun j : Fin r ↦ (c ∘ Fin.succ) j • (a ∘ Fin.succ) j from rfl,
       list_ofFn_prod_zsmul r (c ∘ Fin.succ) (a ∘ Fin.succ), Fin.prod_univ_succ,
       smul_mul_assoc, mul_smul_comm, smul_smul]; rfl
+
 private lemma razmyslovPrePoly_term_expand {R : Type*} [CommRing R] (n : ℕ)
     (σ : Equiv.Perm (Fin (n ^ 2 - 1 + 1))) :
     (List.ofFn fun j : Fin (n ^ 2 - 1) ↦
@@ -641,6 +657,7 @@ private lemma razmyslovPrePoly_term_expand {R : Type*} [CommRing R] (n : ℕ)
       simp only [sep, Fin.lastCases_last, Fin.lastCases_castSucc, mul_one, Function.comp_def,
         List.map_append, List.prod_append, List.map_cons, List.map_nil, List.prod_cons,
         List.prod_nil]; rfl
+
 private lemma razmyslovPrePoly_expand {R : Type*} [CommRing R] {n : ℕ} (hn : n ≠ 0) :
     razmyslovPrePoly R n =
       ∑ p : Equiv.Perm (Fin (n ^ 2 - 1 + 1)) × (Fin (n ^ 2 - 1) → Bool),
@@ -652,6 +669,7 @@ private lemma razmyslovPrePoly_expand {R : Type*} [CommRing R] {n : ℕ} (hn : n
   have hterm := razmyslovPrePoly_term_expand (R := R) n σ
   simp only [razmyslovSubst] at hterm ⊢; rw [hterm, Finset.smul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by rw [smul_smul, razmyslovSign]
+
 private lemma wordCoeff_razmyslovPrePoly_word {R : Type*} [CommRing R] {n : ℕ} (hn : n ≠ 0)
     (σ : Equiv.Perm (Fin (n ^ 2 - 1 + 1))) (ε : Fin (n ^ 2 - 1) → Bool) :
     FreeAlgebra.wordCoeff (razmyslovPrePoly R n) (FreeMonoid.ofList (razmyslovWordList n σ ε)) =
@@ -664,6 +682,7 @@ private lemma wordCoeff_razmyslovPrePoly_word {R : Type*} [CommRing R] {n : ℕ}
     simp [show razmyslovWordList n σ ε ≠ razmyslovWordList n σ' ε' from
       fun heq ↦ hne (by obtain ⟨rfl, rfl⟩ := razmyslovWordList_inj heq; rfl)]
   · intro h; exact absurd (Finset.mem_univ _) h
+
 private lemma exists_razmyslovWordList_of_wordCoeff_prePoly_ne_zero {R : Type*} [CommRing R]
     {n : ℕ} (hn : n ≠ 0) {w : FreeMonoid (RazmyslovVar n)}
     (hw : FreeAlgebra.wordCoeff (razmyslovPrePoly R n) w ≠ 0) :
@@ -674,6 +693,7 @@ private lemma exists_razmyslovWordList_of_wordCoeff_prePoly_ne_zero {R : Type*} 
   rw [← Int.cast_smul_eq_zsmul R, FreeAlgebra.wordCoeff_smul,
     FreeAlgebra.wordCoeff_list_prod_map_ι, smul_eq_mul] at hne
   exact ⟨σ, ε, by by_contra hneq; simp [hneq] at hne⟩
+
 private lemma isMultilinearOn_razmyslovPrePoly (R : Type*) [CommRing R] (n : ℕ) :
     FreeAlgebra.IsMultilinearOn Finset.univ (razmyslovPrePoly R n) := by
   by_cases hn : n = 0
@@ -682,6 +702,7 @@ private lemma isMultilinearOn_razmyslovPrePoly (R : Type*) [CommRing R] (n : ℕ
     rw [hwl]
     exact ⟨razmyslovWordList_nodup n σ ε,
       fun x ↦ ⟨fun _ ↦ Finset.mem_univ x, fun _ ↦ mem_razmyslovWordList n σ ε x⟩⟩
+
 private lemma isLinearIn_razmyslovPrePoly (R : Type*) [CommRing R] (n : ℕ) :
     (razmyslovPrePoly R n).IsLinearIn (none : RazmyslovVar n) := by
   classical intro w hw
@@ -697,6 +718,7 @@ theorem isMultilinearOn_razmyslovCentralPoly (R : Type*) [CommRing R] (n : ℕ) 
 @[simp] theorem wordCoeff_one_razmyslovCentralPoly (R : Type*) [CommRing R] (n : ℕ) :
     FreeAlgebra.wordCoeff (razmyslovCentralPoly R n) 1 = 0 :=
   wordCoeff_one_razmyslovTransform (razmyslovPrePoly R n)
+
 private lemma word_length_of_isMultilinearOn_univ {R X : Type*} [CommSemiring R] [Fintype X]
     {f : FreeAlgebra R X} (hf : FreeAlgebra.IsMultilinearOn Finset.univ f)
     {w : FreeMonoid X} (hw : FreeAlgebra.wordCoeff f w ≠ 0) : w.toList.length = Fintype.card X := by
@@ -769,20 +791,25 @@ theorem capelliEval_eq_zero_of_mem_span_fin {R A : Type*} [CommRing R] [Ring A] 
 private def matrixPairEquiv {n : ℕ} (hn : 1 ≤ n) : Fin (n ^ 2 - 1 + 1) ≃ Fin n × Fin n :=
   ((finCongr (Nat.sub_add_cancel (Nat.one_le_pow 2 n (by omega)))).trans
     (finCongr (sq n))).trans finProdFinEquiv.symm
+
 private lemma matrixPairEquiv_zero {n : ℕ} (hn : 1 ≤ n) :
     matrixPairEquiv hn 0 = (⟨0, hn⟩, ⟨0, hn⟩) :=
   finProdFinEquiv.injective (by simp [matrixPairEquiv, finProdFinEquiv])
+
 private lemma matrixPairEquiv_succ_ne_zero {n : ℕ} (hn : 1 ≤ n) (i : Fin (n ^ 2 - 1)) :
     matrixPairEquiv hn i.succ ≠ (⟨0, hn⟩, ⟨0, hn⟩) := fun h ↦
   Fin.succ_ne_zero i ((matrixPairEquiv hn).injective (h.trans (matrixPairEquiv_zero hn).symm))
+
 private lemma matrixPairEquiv_symm_ne_zero {n : ℕ} (hn : 1 ≤ n) {p q : Fin n}
     (h : (p, q) ≠ (⟨0, hn⟩, ⟨0, hn⟩)) : (matrixPairEquiv hn).symm (p, q) ≠ 0 := fun h0 ↦
   h (by simpa [matrixPairEquiv_zero] using congrArg (matrixPairEquiv hn) h0)
+
 private def tracelessBasis (R : Type*) [CommRing R] {n : ℕ} (hn : 1 ≤ n) :
     Fin (n ^ 2 - 1) → Matrix (Fin n) (Fin n) R := fun i ↦
   let pq := matrixPairEquiv hn i.succ
   if pq.1 = pq.2 then Matrix.single ⟨0, hn⟩ ⟨0, hn⟩ 1 - Matrix.single pq.1 pq.1 1
   else Matrix.single pq.1 pq.2 1
+
 private lemma mem_span_tracelessBasis_of_trace_eq_zero {R : Type*} [CommRing R] {n : ℕ}
     (hn : 1 ≤ n) {A : Matrix (Fin n) (Fin n) R} (hA : A.trace = 0) :
     A ∈ Submodule.span R (Set.range (tracelessBasis R hn)) := by
@@ -919,6 +946,7 @@ theorem satisfiesPoly_razmyslovCentralPoly_matrix_of_lt (R : Type*) [CommRing R]
     exact congrArg (fun q : Fin k × Fin k ↦ Matrix.single q.1 q.2 (1 : R))
       (Equiv.symm_apply_apply finProdFinEquiv p)
   rw [htop]; trivial
+
 private lemma capelliEval_replace_diag {R : Type*} [CommRing R] {n m : ℕ}
     (x₀ : Matrix (Fin n) (Fin n) R) (a : Fin (m + 1) → Matrix (Fin n) (Fin n) R)
     (y : Fin m → Matrix (Fin n) (Fin n) R) (ha0 : a 0 = x₀) :
@@ -941,6 +969,7 @@ private lemma capelliEval_replace_diag {R : Type*} [CommRing R] {n m : ℕ}
       show Function.update f k₀ (a k₀) = f from
         funext fun k ↦ by by_cases hkk : k = k₀ <;> simp [f, hkk, hk₀],
       ih h0S, smul_smul, Finset.card_insert_of_notMem hk₀, pow_succ']
+
 private lemma trace_single_mul_single {R : Type*} [CommRing R] {n : ℕ} (a b c d : Fin n) :
     (Matrix.single a b (1 : R) * Matrix.single c d (1 : R)).trace =
       if b = c ∧ d = a then 1 else 0 := by
@@ -950,6 +979,7 @@ private lemma trace_single_mul_single {R : Type*} [CommRing R] {n : ℕ} (a b c 
     · subst hda; simp
     · simp [Matrix.trace_single_eq_of_ne a d (1 : R) (Ne.symm hda), hda]
   · rw [Matrix.single_mul_single_of_ne _ _ _ _ hbc, Matrix.trace_zero]; simp [hbc]
+
 private lemma trace_capelli_matrix_units {R : Type*} [CommRing R] {n : ℕ} (hn : 1 ≤ n) :
     let m := n ^ 2 - 1; let e := matrixPairEquiv hn
     (Matrix.single (e (Fin.last m)).2 (e 0).1 (1 : R) *
@@ -1082,6 +1112,7 @@ private lemma lift_option_elim_center_mul_of_isLinearIn {R Y A : Type*} [CommRin
   calc U * (c * X * V) = (U * c) * (X * V) := by simp [mul_assoc]
     _ = (c * U) * (X * V) := by rw [Subring.mem_center_iff.mp hc U]
     _ = c * (U * (X * V)) := by simp [mul_assoc]
+
 private lemma lift_option_elim_smul_of_isLinearIn {R Y A : Type*} [CommRing R] [Ring A]
     [Algebra R A] {f : FreeAlgebra R (Option Y)} (hf : f.IsLinearIn (none : Option Y))
     (c : R) (X : A) (v : Y → A) :
@@ -1155,6 +1186,7 @@ private lemma rename_equivFin_eq_multilinearPoly {R X : Type*} [CommSemiring R] 
         (finCongr hlen.symm).injective ((List.nodup_iff_injective_get.mp hnd_w) hij))
     refine hσ σ (FreeMonoid.ext (List.ext_get (by simp [hlen]) fun i hi _ ↦ ?_))
     simp only [List.get_eq_getElem, List.getElem_ofFn, σ, g]; rfl
+
 private lemma lift_mapRingHom_algebraMap {R S A X : Type*} [CommSemiring R] [CommSemiring S]
     [Algebra R S] [Semiring A] [Algebra R A] [Algebra S A] [IsScalarTower R S A]
     (v : X → A) (f : FreeAlgebra R X) :
@@ -1165,12 +1197,14 @@ private lemma lift_mapRingHom_algebraMap {R S A X : Type*} [CommSemiring R] [Com
     exact (IsScalarTower.algebraMap_apply R S A r).symm
   | grade1 _ => simp | add _ _ iha ihb => simp [map_add, iha, ihb]
   | mul _ _ iha ihb => simp [map_mul, iha, ihb]
+
 private lemma ringHom_map_lift_int {A B X : Type*} [Ring A] [Ring B] [Algebra ℤ B] (φ : A →+* B)
     (v : X → A) (f : FreeAlgebra ℤ X) :
     φ (FreeAlgebra.lift ℤ v f) = FreeAlgebra.lift ℤ (φ ∘ v) f := by
   induction f using FreeAlgebra.induction with
   | grade0 r => simp [eq_intCast] | grade1 _ => simp
   | add _ _ iha ihb => simp [map_add, iha, ihb] | mul _ _ iha ihb => simp [map_mul, iha, ihb]
+
 private lemma satisfiesPoly_of_isMultilinearOn_transfer {R A B X : Type*} [CommSemiring R]
     [Semiring A] [Algebra R A] [Semiring B] [Algebra R B] [Fintype X] {f : FreeAlgebra R X}
     (hf : FreeAlgebra.IsMultilinearOn Finset.univ f)
@@ -1340,10 +1374,12 @@ theorem razmyslovCenterIdeal_ne_bot_of_isPrimeRing (A : Type*) [Ring A] [IsPrime
 
 example : Algebra.IsCentralPoly ℤ (Matrix (Fin 2) (Fin 2) ℤ) (razmyslovCentralPoly ℤ 2) :=
   isCentralPoly_razmyslovCentralPoly_matrix ℤ (by omega)
+
 example :
     Algebra.IsCentralPoly (ZMod 2) (Matrix (Fin 2) (Fin 2) (ZMod 2))
       (razmyslovCentralPoly (ZMod 2) 2) :=
   isCentralPoly_razmyslovCentralPoly_matrix (ZMod 2) (by omega)
+
 example : Algebra.SatisfiesPoly ℤ (Matrix (Fin 1) (Fin 1) ℤ) (razmyslovCentralPoly ℤ 2) :=
   satisfiesPoly_razmyslovCentralPoly_matrix_of_lt ℤ (by omega)
 

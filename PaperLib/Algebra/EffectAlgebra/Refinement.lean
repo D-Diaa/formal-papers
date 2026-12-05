@@ -397,9 +397,13 @@ instance instEffectAlgebra : EffectAlgebra ThreeChainEA where
   ortho_one_iff a := by cases a <;> decide
 
 @[grind =] theorem zero_eq_zero : (zero : ThreeChainEA) = 0 := by rfl
+
 @[grind =] theorem one_eq_one : (one : ThreeChainEA) = 1 := by rfl
+
 @[simp, grind =] theorem compl_half : compl half = half := by rfl
+
 @[simp] theorem ortho_half_half : Ortho half half := by rw [ortho_def]; rfl
+
 @[simp, grind =] theorem oadd_half_half : oadd half half = 1 := by rw [oadd_def]; rfl
 
 /-- `ThreeChainEA` has cardinality `3`. -/
@@ -859,6 +863,7 @@ noncomputable instance instEffectAlgebra : EffectAlgebra (HorizontalSumEA ι E) 
     | mid _ _ _ _ => exact ⟨(fun h ↦ by cases h), (fun h ↦ by cases h)⟩
 
 @[grind =] theorem zero_eq_zero : (zero : HorizontalSumEA ι E) = 0 := by rfl
+
 @[grind =] theorem one_eq_one : (one : HorizontalSumEA ι E) = 1 := by rfl
 
 /-- The embedding `HorizontalSumEA.of i` sends `0` to `0`. -/

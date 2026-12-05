@@ -60,9 +60,11 @@ private lemma iInf₂_coe_eq_coe_sInf {α β : Type*} {P : α → β → Prop} (
 /-- The sum-of-ratios objective `∑ ℓ : ι, eval x (p ℓ) / eval x (q ℓ)` evaluated at `x`. -/
 noncomputable def sumOfRatiosEval [Fintype ι] (p q : ι → MvPolynomial σ ℝ) (x : σ → ℝ) : ℝ :=
   ∑ ℓ : ι, eval x (p ℓ) / eval x (q ℓ)
+
 /-- Definitional formula for `Optimization.SumOfSquares.sumOfRatiosEval`. -/
 theorem sumOfRatiosEval_def [Fintype ι] (p q : ι → MvPolynomial σ ℝ) :
     sumOfRatiosEval p q = fun x ↦ ∑ ℓ : ι, eval x (p ℓ) / eval x (q ℓ) := by rfl
+
 /-- Evaluation formula for `Optimization.SumOfSquares.sumOfRatiosEval`. -/
 @[simp, grind =] theorem sumOfRatiosEval_apply [Fintype ι] (p q : ι → MvPolynomial σ ℝ)
     (x : σ → ℝ) : sumOfRatiosEval p q x = ∑ ℓ : ι, eval x (p ℓ) / eval x (q ℓ) := by rfl
@@ -70,9 +72,11 @@ theorem sumOfRatiosEval_def [Fintype ι] (p q : ι → MvPolynomial σ ℝ) :
 /-- The real-valued infimum `sInf (sumOfRatiosEval p q '' K)` over `K : Set (σ → ℝ)`. -/
 noncomputable def sumOfRatiosOpt [Fintype ι] (p q : ι → MvPolynomial σ ℝ) (K : Set (σ → ℝ)) :
     ℝ := sInf (sumOfRatiosEval p q '' K)
+
 /-- Definitional formula for `Optimization.SumOfSquares.sumOfRatiosOpt`. -/
 theorem sumOfRatiosOpt_def [Fintype ι] (p q : ι → MvPolynomial σ ℝ) (K : Set (σ → ℝ)) :
     sumOfRatiosOpt p q K = sInf (sumOfRatiosEval p q '' K) := by rfl
+
 /-- Any point `x ∈ K` gives an upper bound on `sumOfRatiosOpt p q K` when bounded below. -/
 theorem sumOfRatiosOpt_le_eval [Fintype ι] {p q : ι → MvPolynomial σ ℝ} {K : Set (σ → ℝ)}
     (hbdd : BddBelow (sumOfRatiosEval p q '' K)) {x : σ → ℝ} (hx : x ∈ K) :
@@ -82,16 +86,20 @@ theorem sumOfRatiosOpt_le_eval [Fintype ι] {p q : ι → MvPolynomial σ ℝ} {
 /-- The extended-real infimum `⨅ x ∈ K, (sumOfRatiosEval p q x : EReal)` (`⊤` when `K = ∅`). -/
 noncomputable def sumOfRatiosOptEReal [Fintype ι] (p q : ι → MvPolynomial σ ℝ) (K : Set (σ → ℝ)) :
     EReal := ⨅ x ∈ K, (sumOfRatiosEval p q x : EReal)
+
 /-- Definitional formula for `Optimization.SumOfSquares.sumOfRatiosOptEReal`. -/
 theorem sumOfRatiosOptEReal_def [Fintype ι] (p q : ι → MvPolynomial σ ℝ) (K : Set (σ → ℝ)) :
     sumOfRatiosOptEReal p q K = ⨅ x ∈ K, (sumOfRatiosEval p q x : EReal) := by rfl
+
 /-- On an empty feasible set, `sumOfRatiosOptEReal` equals `⊤`. -/
 @[simp] theorem sumOfRatiosOptEReal_empty [Fintype ι] (p q : ι → MvPolynomial σ ℝ) :
     sumOfRatiosOptEReal p q ∅ = ⊤ := by simp [sumOfRatiosOptEReal_def]
+
 /-- Unconditional upper bound `sumOfRatiosOptEReal p q K ≤ (sumOfRatiosEval p q x : EReal)`. -/
 theorem sumOfRatiosOptEReal_le_eval [Fintype ι] {p q : ι → MvPolynomial σ ℝ} {K : Set (σ → ℝ)}
     {x : σ → ℝ} (hx : x ∈ K) : sumOfRatiosOptEReal p q K ≤ (sumOfRatiosEval p q x : EReal) :=
   sumOfRatiosOptEReal_def p q K ▸ iInf₂_le x hx
+
 /-- When `K.Nonempty` and `sumOfRatiosEval p q '' K` is bounded below, `sumOfRatiosOptEReal`
 equals `(sumOfRatiosOpt p q K : EReal)`. -/
 theorem sumOfRatiosOptEReal_eq_coe_sumOfRatiosOpt [Fintype ι] {p q : ι → MvPolynomial σ ℝ}
@@ -111,12 +119,14 @@ def IsSumOfRatiosMeasFeasible (K : Set (σ → ℝ)) (q : ι → MvPolynomial σ
   IsFiniteMeasure μ ∧ μ Kᶜ = 0 ∧ μ Set.univ = 1 ∧ (∀ r, Integrable (fun x ↦ eval x r) μ) ∧
   (∀ ℓ, IsFiniteMeasure (ν ℓ) ∧ (ν ℓ) Kᶜ = 0 ∧ ∀ r, Integrable (fun x ↦ eval x r) (ν ℓ)) ∧
   ∀ α ℓ, (∫ x, eval x (monomial α 1 * q ℓ) ∂(ν ℓ)) = ∫ x, eval x (monomial α 1) ∂μ
+
 /-- Definitional formula for `Optimization.SumOfSquares.IsSumOfRatiosMeasFeasible`. -/
 theorem isSumOfRatiosMeasFeasible_def (K : Set (σ → ℝ)) (q : ι → MvPolynomial σ ℝ)
     (μ : Measure (σ → ℝ)) (ν : ι → Measure (σ → ℝ)) : IsSumOfRatiosMeasFeasible K q μ ν =
     (IsFiniteMeasure μ ∧ μ Kᶜ = 0 ∧ μ Set.univ = 1 ∧ (∀ r, Integrable (fun x ↦ eval x r) μ) ∧
       (∀ ℓ, IsFiniteMeasure (ν ℓ) ∧ (ν ℓ) Kᶜ = 0 ∧ ∀ r, Integrable (fun x ↦ eval x r) (ν ℓ)) ∧
       ∀ α ℓ, (∫ x, eval x (monomial α 1 * q ℓ) ∂(ν ℓ)) = ∫ x, eval x (monomial α 1) ∂μ) := by rfl
+
 /-- Characterization of `Optimization.SumOfSquares.IsSumOfRatiosMeasFeasible`. -/
 @[simp, grind =] theorem isSumOfRatiosMeasFeasible_iff {K q μ ν} :
     IsSumOfRatiosMeasFeasible (σ := σ) (ι := ι) K q μ ν ↔ IsFiniteMeasure μ ∧ μ Kᶜ = 0 ∧
@@ -144,9 +154,11 @@ theorem IsSumOfRatiosMeasFeasible.integral_mul {K : Set (σ → ℝ)} {q : ι �
 /-- The measure LP objective `∑ ℓ : ι, ∫ x, eval x (p ℓ) ∂(ν ℓ)`. -/
 noncomputable def sumOfRatiosMeasObj [Fintype ι] (p : ι → MvPolynomial σ ℝ)
     (ν : ι → Measure (σ → ℝ)) : ℝ := ∑ ℓ : ι, ∫ x, eval x (p ℓ) ∂(ν ℓ)
+
 /-- Definitional formula for `Optimization.SumOfSquares.sumOfRatiosMeasObj`. -/
 theorem sumOfRatiosMeasObj_def [Fintype ι] (p : ι → MvPolynomial σ ℝ) :
     sumOfRatiosMeasObj p = fun ν ↦ ∑ ℓ : ι, ∫ x, eval x (p ℓ) ∂(ν ℓ) := by rfl
+
 /-- Evaluation formula for `Optimization.SumOfSquares.sumOfRatiosMeasObj`. -/
 @[simp, grind =] theorem sumOfRatiosMeasObj_apply [Fintype ι] (p : ι → MvPolynomial σ ℝ)
     (ν : ι → Measure (σ → ℝ)) :
@@ -155,6 +167,7 @@ theorem sumOfRatiosMeasObj_def [Fintype ι] (p : ι → MvPolynomial σ ℝ) :
 /-- The real-valued optimal value `p^*` of the measure LP over `K`. -/
 noncomputable def sumOfRatiosMeasLP [Fintype ι] (p q : ι → MvPolynomial σ ℝ) (K : Set (σ → ℝ)) :
     ℝ := sInf {v | ∃ μ ν, IsSumOfRatiosMeasFeasible K q μ ν ∧ v = sumOfRatiosMeasObj p ν}
+
 /-- Definitional formula for `Optimization.SumOfSquares.sumOfRatiosMeasLP`. -/
 theorem sumOfRatiosMeasLP_def [Fintype ι] (p q : ι → MvPolynomial σ ℝ) (K : Set (σ → ℝ)) :
     sumOfRatiosMeasLP p q K =
@@ -164,21 +177,25 @@ theorem sumOfRatiosMeasLP_def [Fintype ι] (p q : ι → MvPolynomial σ ℝ) (K
 noncomputable def sumOfRatiosMeasLPEReal [Fintype ι] (p q : ι → MvPolynomial σ ℝ)
     (K : Set (σ → ℝ)) : EReal :=
   ⨅ (μ) (ν) (_ : IsSumOfRatiosMeasFeasible K q μ ν), (sumOfRatiosMeasObj p ν : EReal)
+
 /-- Definitional formula for `Optimization.SumOfSquares.sumOfRatiosMeasLPEReal`. -/
 theorem sumOfRatiosMeasLPEReal_def [Fintype ι] (p q : ι → MvPolynomial σ ℝ) (K : Set (σ → ℝ)) :
     sumOfRatiosMeasLPEReal p q K = ⨅ (μ) (ν) (_ : IsSumOfRatiosMeasFeasible K q μ ν),
       (sumOfRatiosMeasObj p ν : EReal) := by rfl
+
 /-- On `∅`, no measure LP tuple is feasible, so `sumOfRatiosMeasLPEReal` equals `⊤`. -/
 @[simp] theorem sumOfRatiosMeasLPEReal_empty [Fintype ι] (p q : ι → MvPolynomial σ ℝ) :
     sumOfRatiosMeasLPEReal p q ∅ = ⊤ := sumOfRatiosMeasLPEReal_def p q ∅ ▸ iInf_eq_top.mpr fun μ ↦
   iInf_eq_top.mpr fun _ ↦ iInf_eq_top.mpr fun hf ↦ let hf' := isSumOfRatiosMeasFeasible_iff.mp hf
     absurd ((by simpa using hf'.2.1 : μ Set.univ = 0).symm.trans hf'.2.2.1) zero_ne_one
+
 /-- Any measure-LP feasible `(μ, ν)` yields an upper bound on `sumOfRatiosMeasLPEReal`. -/
 theorem sumOfRatiosMeasLPEReal_le_measObj [Fintype ι] {p q : ι → MvPolynomial σ ℝ}
     {K : Set (σ → ℝ)} {μ : Measure (σ → ℝ)} {ν : ι → Measure (σ → ℝ)}
     (hfeas : IsSumOfRatiosMeasFeasible K q μ ν) :
     sumOfRatiosMeasLPEReal p q K ≤ (sumOfRatiosMeasObj p ν : EReal) :=
   sumOfRatiosMeasLPEReal_def p q K ▸ iInf_le_of_le μ (iInf₂_le ν hfeas)
+
 /-- When feasible and bounded below, `sumOfRatiosMeasLPEReal = (sumOfRatiosMeasLP : EReal)`. -/
 theorem sumOfRatiosMeasLPEReal_eq_coe_sumOfRatiosMeasLP [Fintype ι]
     {p q : ι → MvPolynomial σ ℝ} {K : Set (σ → ℝ)}
@@ -191,20 +208,25 @@ theorem sumOfRatiosMeasLPEReal_eq_coe_sumOfRatiosMeasLP [Fintype ι]
 /-- The maximum entry half-degree ceiling `max_{i, j} ⌈deg(Q i j) / 2⌉` of `Q`. -/
 noncomputable def pmiHalfDegree [Fintype τ] (Q : Matrix τ τ (MvPolynomial σ ℝ)) : ℕ :=
   Finset.univ.sup fun p : τ × τ ↦ polyHalfDegree (Q p.1 p.2)
+
 /-- Definitional formula for `Optimization.SumOfSquares.pmiHalfDegree`. -/
 theorem pmiHalfDegree_def [Fintype τ] (Q : Matrix τ τ (MvPolynomial σ ℝ)) :
     pmiHalfDegree Q = Finset.univ.sup fun p : τ × τ ↦ polyHalfDegree (Q p.1 p.2) := by rfl
+
 /-- The zero polynomial matrix has `pmiHalfDegree 0 = 0`. -/
 @[simp] theorem pmiHalfDegree_zero [Fintype τ] :
     pmiHalfDegree (0 : Matrix τ τ (MvPolynomial σ ℝ)) = 0 := by simp [pmiHalfDegree_def]
+
 /-- Over an empty index type `[IsEmpty τ]`, `pmiHalfDegree Q = 0`. -/
 @[simp] theorem pmiHalfDegree_empty [Fintype τ] [IsEmpty τ]
     (Q : Matrix τ τ (MvPolynomial σ ℝ)) : pmiHalfDegree Q = 0 := by simp [pmiHalfDegree_def]
+
 /-- Characterization of `pmiHalfDegree Q ≤ d` in terms of all matrix entries. -/
 theorem pmiHalfDegree_le_iff [Fintype τ] {Q : Matrix τ τ (MvPolynomial σ ℝ)} {d : ℕ} :
     pmiHalfDegree Q ≤ d ↔ ∀ i j : τ, polyHalfDegree (Q i j) ≤ d :=
   (pmiHalfDegree_def Q ▸ Finset.sup_le_iff).trans ⟨fun h i j ↦ h (i, j) (Finset.mem_univ _),
     fun h ⟨i, j⟩ _ ↦ h i j⟩
+
 /-- Every scalarization `pmiScalarPoly Q w` has half-degree at most `pmiHalfDegree Q`. -/
 theorem pmiScalarPoly_halfDegree_le_pmiHalfDegree [Fintype τ]
     (Q : Matrix τ τ (MvPolynomial σ ℝ)) (w : τ → ℝ) :
@@ -221,6 +243,7 @@ def IsSumOfRatiosSDPFeasible [Fintype τ] (d : ℕ) (s : ι → ℕ) (G : Set (M
     (localizingMatrix (d + s ℓ - polyHalfDegree g) g (L_ν ℓ)).PosSemidef) ∧ (pmiHalfDegree Q ≤
     d + s ℓ → (pmiLocalizingMatrix (d + s ℓ - pmiHalfDegree Q) Q (L_ν ℓ)).PosSemidef)) ∧
   ∀ ℓ (α : BoundedDegreeIndex σ (2 * d)), L_ν ℓ (monomial α.1 1 * q ℓ) = L_μ (monomial α.1 1)
+
 /-- Definitional formula for `Optimization.SumOfSquares.IsSumOfRatiosSDPFeasible`. -/
 theorem isSumOfRatiosSDPFeasible_def [Fintype τ] (d : ℕ) (s : ι → ℕ) (G : Set (MvPolynomial σ ℝ))
     (Q : Matrix τ τ (MvPolynomial σ ℝ)) (q : ι → MvPolynomial σ ℝ)
@@ -233,6 +256,7 @@ theorem isSumOfRatiosSDPFeasible_def [Fintype τ] (d : ℕ) (s : ι → ℕ) (G 
         d + s ℓ → (pmiLocalizingMatrix (d + s ℓ - pmiHalfDegree Q) Q (L_ν ℓ)).PosSemidef)) ∧
       ∀ ℓ (α : BoundedDegreeIndex σ (2 * d)),
         L_ν ℓ (monomial α.1 1 * q ℓ) = L_μ (monomial α.1 1)) := by rfl
+
 /-- Characterization of `Optimization.SumOfSquares.IsSumOfRatiosSDPFeasible`. -/
 @[simp, grind =] theorem isSumOfRatiosSDPFeasible_iff [Fintype τ] {d s G Q q L_μ L_ν} :
     IsSumOfRatiosSDPFeasible (σ := σ) (τ := τ) (ι := ι) d s G Q q L_μ L_ν ↔ L_μ 1 = 1 ∧
@@ -248,9 +272,11 @@ theorem isSumOfRatiosSDPFeasible_def [Fintype τ] (d : ℕ) (s : ι → ℕ) (G 
 /-- The SDP relaxation objective `∑ ℓ : ι, L_ν ℓ (p ℓ)`. -/
 noncomputable def sumOfRatiosSDPObj [Fintype ι] (p : ι → MvPolynomial σ ℝ)
     (L_ν : ι → MvPolynomial σ ℝ →ₗ[ℝ] ℝ) : ℝ := ∑ ℓ : ι, L_ν ℓ (p ℓ)
+
 /-- Definitional formula for `Optimization.SumOfSquares.sumOfRatiosSDPObj`. -/
 theorem sumOfRatiosSDPObj_def [Fintype ι] (p : ι → MvPolynomial σ ℝ) :
     sumOfRatiosSDPObj p = fun L_ν ↦ ∑ ℓ : ι, L_ν ℓ (p ℓ) := by rfl
+
 /-- Evaluation formula for `Optimization.SumOfSquares.sumOfRatiosSDPObj`. -/
 @[simp, grind =] theorem sumOfRatiosSDPObj_apply [Fintype ι] (p : ι → MvPolynomial σ ℝ)
     (L_ν : ι → MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :
@@ -260,6 +286,7 @@ theorem sumOfRatiosSDPObj_def [Fintype ι] (p : ι → MvPolynomial σ ℝ) :
 noncomputable def sumOfRatiosSDP [Fintype τ] [Fintype ι] (p q : ι → MvPolynomial σ ℝ)
     (G : Set (MvPolynomial σ ℝ)) (Q : Matrix τ τ (MvPolynomial σ ℝ)) (d : ℕ) (s : ι → ℕ) : ℝ :=
   sInf {v | ∃ L_μ L_ν, IsSumOfRatiosSDPFeasible d s G Q q L_μ L_ν ∧ v = sumOfRatiosSDPObj p L_ν}
+
 /-- Definitional formula for `Optimization.SumOfSquares.sumOfRatiosSDP`. -/
 theorem sumOfRatiosSDP_def [Fintype τ] [Fintype ι] (p q : ι → MvPolynomial σ ℝ)
     (G : Set (MvPolynomial σ ℝ)) (Q : Matrix τ τ (MvPolynomial σ ℝ)) (d : ℕ) (s : ι → ℕ) :
@@ -271,11 +298,13 @@ noncomputable def sumOfRatiosSDPEReal [Fintype τ] [Fintype ι] (p q : ι → Mv
     (G : Set (MvPolynomial σ ℝ)) (Q : Matrix τ τ (MvPolynomial σ ℝ)) (d : ℕ) (s : ι → ℕ) :
     EReal := ⨅ L_μ, ⨅ L_ν, ⨅ (_ : IsSumOfRatiosSDPFeasible d s G Q q L_μ L_ν),
   (sumOfRatiosSDPObj p L_ν : EReal)
+
 /-- Definitional formula for `Optimization.SumOfSquares.sumOfRatiosSDPEReal`. -/
 theorem sumOfRatiosSDPEReal_def [Fintype τ] [Fintype ι] (p q : ι → MvPolynomial σ ℝ)
     (G : Set (MvPolynomial σ ℝ)) (Q : Matrix τ τ (MvPolynomial σ ℝ)) (d : ℕ) (s : ι → ℕ) :
     sumOfRatiosSDPEReal p q G Q d s = ⨅ L_μ, ⨅ L_ν, ⨅ (_ : IsSumOfRatiosSDPFeasible d s G Q q
       L_μ L_ν), (sumOfRatiosSDPObj p L_ν : EReal) := by rfl
+
 /-- Any order-`d` SDP-feasible pair `(L_μ, L_ν)` gives an upper bound on `sumOfRatiosSDPEReal`. -/
 theorem sumOfRatiosSDPEReal_le_sdpObj [Fintype τ] [Fintype ι] {p q : ι → MvPolynomial σ ℝ}
     {G : Set (MvPolynomial σ ℝ)} {Q : Matrix τ τ (MvPolynomial σ ℝ)} {d : ℕ} {s : ι → ℕ}
@@ -283,6 +312,7 @@ theorem sumOfRatiosSDPEReal_le_sdpObj [Fintype τ] [Fintype ι] {p q : ι → Mv
     (hfeas : IsSumOfRatiosSDPFeasible d s G Q q L_μ L_ν) :
     sumOfRatiosSDPEReal p q G Q d s ≤ (sumOfRatiosSDPObj p L_ν : EReal) :=
   sumOfRatiosSDPEReal_def p q G Q d s ▸ iInf_le_of_le L_μ (iInf₂_le L_ν hfeas)
+
 /-- When SDP is feasible and bounded below, `sumOfRatiosSDPEReal = (sumOfRatiosSDP : EReal)`. -/
 theorem sumOfRatiosSDPEReal_eq_coe_sumOfRatiosSDP [Fintype τ] [Fintype ι]
     {p q : ι → MvPolynomial σ ℝ} {G : Set (MvPolynomial σ ℝ)} {Q : Matrix τ τ (MvPolynomial σ ℝ)}
@@ -298,11 +328,13 @@ def IsFlatSumOfRatios [Fintype σ] (d k : ℕ) (s : ι → ℕ)
     (L_μ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) (L_ν : ι → MvPolynomial σ ℝ →ₗ[ℝ] ℝ) : Prop :=
   IsFlatMomentMatrix d k L_μ ∧ ∀ ℓ, IsFlatMomentMatrix (d + s ℓ) k (L_ν ℓ) ∧
     (momentMatrix (d + s ℓ) (L_ν ℓ)).rank = (momentMatrix d L_μ).rank
+
 /-- Definitional formula for `Optimization.SumOfSquares.IsFlatSumOfRatios`. -/
 theorem isFlatSumOfRatios_def [Fintype σ] (d k : ℕ) (s : ι → ℕ) (L_μ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ)
     (L_ν : ι → MvPolynomial σ ℝ →ₗ[ℝ] ℝ) : IsFlatSumOfRatios d k s L_μ L_ν =
     (IsFlatMomentMatrix d k L_μ ∧ ∀ ℓ, IsFlatMomentMatrix (d + s ℓ) k (L_ν ℓ) ∧
       (momentMatrix (d + s ℓ) (L_ν ℓ)).rank = (momentMatrix d L_μ).rank) := by rfl
+
 /-- Characterization of `Optimization.SumOfSquares.IsFlatSumOfRatios`. -/
 @[simp, grind =] theorem isFlatSumOfRatios_iff [Fintype σ] {d k s L_μ L_ν} :
     IsFlatSumOfRatios (σ := σ) (ι := ι) d k s L_μ L_ν ↔ IsFlatMomentMatrix d k L_μ ∧ ∀ ℓ,

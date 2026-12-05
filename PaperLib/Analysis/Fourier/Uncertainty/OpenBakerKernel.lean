@@ -656,6 +656,7 @@ private lemma sum_inv_pow_Icc_le {p : ℕ} (hp : 2 ≤ p) (D U : ℕ) (hD : 2 �
           exact Finset.sum_le_sum fun d hd ↦ hstep d (hD.trans (Finset.mem_Icc.mp hd).1)
       _ = (((D - 1 : ℕ) : ℝ) ^ (p - 1))⁻¹ - (((D + (U + 1 - D) - 1 : ℕ) : ℝ) ^ (p - 1))⁻¹ := htel _
       _ ≤ (((D - 1 : ℕ) : ℝ) ^ (p - 1))⁻¹ := sub_le_self _ (by positivity)
+
 private lemma card_filter_cyclicModDist_eq_le (N c d : ℕ) (hc : c < N) :
     (Finset.univ.filter fun x : Fin N ↦ cyclicModDist N x.val c = d).card ≤ 2 := by
   have hN : 0 < N := by omega
@@ -679,6 +680,7 @@ private lemma card_filter_cyclicModDist_eq_le (N c d : ℕ) (hc : c < N) :
     · left; ext; simp [x1, show c + d = x.val by omega, Nat.mod_eq_of_lt x.isLt]
     · right; ext; have := x.isLt; simp [x2, Nat.mod_eq_of_lt (by omega : d < N),
         show c + N - d = x.val by omega, Nat.mod_eq_of_lt x.isLt]
+
 private lemma sum_inv_pow_cyclicModDist_inj_le {α : Type*} [Fintype α] {N : ℕ}
     (f : α → Fin N) (hf : Function.Injective f) (c D p : ℕ) (hc : c < N) (hD : 2 ≤ D) (hp : 2 ≤ p) :
     ∑ u : α, (if D ≤ cyclicModDist N (f u).val c then ((cyclicModDist N (f u).val c : ℝ) ^ p)⁻¹
@@ -708,6 +710,7 @@ private lemma sum_inv_pow_cyclicModDist_inj_le {α : Type*} [Fintype α] {N : �
     _ ≤ 2 * (((D - 1 : ℕ) : ℝ) ^ (p - 1))⁻¹ := by
         rw [← Finset.mul_sum]; exact mul_le_mul_of_nonneg_left (sum_inv_pow_Icc_le hp D (N / 2) hD)
           zero_le_two
+
 private lemma l2_opNorm_transpose_le {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) : ‖Aᵀ‖ ≤ ‖A‖ := by
   let T := Matrix.toEuclideanCLM (n := Fin N) (𝕜 := ℂ); rw [← Matrix.l2_opNorm_toEuclideanCLM]
   refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg A) fun x ↦ ?_
@@ -722,10 +725,12 @@ private lemma l2_opNorm_transpose_le {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) 
         Matrix.conjTranspose_apply, star_sum, star_mul', star_star, cx], norm_star]
   rw [hnorm, ← hcx]; simpa [T, Matrix.l2_opNorm_toEuclideanCLM, Matrix.l2_opNorm_conjTranspose]
     using (T Aᴴ).le_opNorm cx
+
 private lemma finsetIndicatorMatrix_compl {N : ℕ} (S : Finset (Fin N)) :
     (1 : Matrix (Fin N) (Fin N) ℂ) - finsetIndicatorMatrix S = finsetIndicatorMatrix Sᶜ := by
   ext i j; by_cases hij : i = j; · subst hij; by_cases hi : i ∈ S <;> simp [hi]
   · simp [hij]
+
 private lemma norm_schur_localized_step {M : ℕ} (hM : 3 ≤ M) (Ac : Finset (Fin M))
     {χ : ℝ → ℝ} (hχ : IsOpenQuantumCutoff χ) {η C₀ : ℝ} (hη0 : 0 < η)
     (hη : ∀ t : ℝ, t ∉ Set.Icc η (1 - η) → χ t = 0) (hC₀ : 0 ≤ C₀) {p : ℕ} (hp : 2 ≤ p)

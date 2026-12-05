@@ -78,19 +78,25 @@ theorem ofSignFun_def (X : α → SignType) :
 
 @[simp, grind =] theorem ofSignFun_pos (X : α → SignType) :
     (ofSignFun X).pos = {e | X e = 1} := by rw [ofSignFun]
+
 @[simp, grind =] theorem ofSignFun_neg (X : α → SignType) :
     (ofSignFun X).neg = {e | X e = -1} := by rw [ofSignFun]
+
 @[grind =] theorem mem_ofSignFun_pos_iff : e ∈ (ofSignFun X).pos ↔ X e = 1 := by
   rw [ofSignFun_pos]; rfl
+
 @[grind =] theorem mem_ofSignFun_neg_iff : e ∈ (ofSignFun X).neg ↔ X e = -1 := by
   rw [ofSignFun_neg]; rfl
+
 @[simp, grind =] theorem ofSignFun_support (X : α → SignType) :
     (ofSignFun X).support = CovectorComplex.support X := by
   ext x; simp only [support_def, ofSignFun_pos, ofSignFun_neg, Set.mem_union,
     Set.mem_ofPred_eq, CovectorComplex.mem_support, ne_eq]
   rcases SignType.trichotomy (X x) with h | h | h <;> simp [h]
+
 @[simp, grind =] theorem ofSignFun_zero :
     ofSignFun (0 : α → SignType) = SignedSet.empty := by ext x <;> simp
+
 @[simp, grind =] theorem ofSignFun_neg_fun (X : α → SignType) :
     ofSignFun (-X) = -ofSignFun X := by ext x <;> simp [neg_eq_iff_eq_neg]
 
@@ -116,11 +122,13 @@ theorem toSignFun_def (S : SignedSet α) : S.toSignFun = fun e ↦ by
 @[simp, grind =] theorem toSignFun_eq_one_iff : S.toSignFun e = 1 ↔ e ∈ S.pos := by
   classical
   rw [toSignFun_def]; by_cases hp : e ∈ S.pos <;> by_cases hn : e ∈ S.neg <;> simp [hp, hn]
+
 @[simp, grind =] theorem toSignFun_eq_neg_one_iff : S.toSignFun e = -1 ↔ e ∈ S.neg := by
   classical
   rw [toSignFun_def]; by_cases hp : e ∈ S.pos
   · simp [hp, S.notMem_neg_of_mem_pos hp]
   · by_cases hn : e ∈ S.neg <;> simp [hp, hn]
+
 @[simp, grind =] theorem toSignFun_eq_zero_iff : S.toSignFun e = 0 ↔ e ∉ S.support := by
   classical
   rw [toSignFun_def, mem_support_iff, not_or]
@@ -128,16 +136,20 @@ theorem toSignFun_def (S : SignedSet α) : S.toSignFun = fun e ↦ by
 
 theorem toSignFun_apply_of_mem_pos (he : e ∈ S.pos) : S.toSignFun e = 1 :=
   toSignFun_eq_one_iff.mpr he
+
 theorem toSignFun_apply_of_mem_neg (he : e ∈ S.neg) : S.toSignFun e = -1 :=
   toSignFun_eq_neg_one_iff.mpr he
+
 theorem toSignFun_apply_of_notMem_support (he : e ∉ S.support) : S.toSignFun e = 0 :=
   toSignFun_eq_zero_iff.mpr he
 
 @[simp, grind =] theorem support_toSignFun (S : SignedSet α) :
     CovectorComplex.support S.toSignFun = S.support := by
   ext e; rw [CovectorComplex.mem_support, ne_eq, toSignFun_eq_zero_iff, not_not]
+
 @[simp, grind =] theorem ofSignFun_toSignFun (S : SignedSet α) : ofSignFun S.toSignFun = S := by
   ext e <;> simp
+
 @[simp, grind =] theorem toSignFun_ofSignFun (X : α → SignType) :
     (ofSignFun X).toSignFun = X := ofSignFun_injective (ofSignFun_toSignFun _)
 
@@ -146,8 +158,10 @@ theorem toSignFun_injective : Function.Injective (toSignFun : SignedSet α → (
 
 @[simp, grind =] theorem toSignFun_neg (S : SignedSet α) : (-S).toSignFun = -S.toSignFun :=
   ofSignFun_injective (by simp)
+
 @[simp, grind =] theorem toSignFun_empty :
     (SignedSet.empty : SignedSet α).toSignFun = 0 := by ext e; simp
+
 @[simp, grind =] theorem toSignFun_eq_zero_iff_empty :
     S.toSignFun = 0 ↔ S = SignedSet.empty :=
   ⟨fun h ↦ support_eq_empty_iff.mp (by rw [← support_toSignFun, h, CovectorComplex.support_zero]),
@@ -166,11 +180,14 @@ theorem sdiff_def (S : SignedSet α) (F : Set α) :
 
 @[simp, grind =] theorem sdiff_pos (S : SignedSet α) (F : Set α) :
     (S.sdiff F).pos = S.pos \ F := by rw [sdiff]
+
 @[simp, grind =] theorem sdiff_neg_set (S : SignedSet α) (F : Set α) :
     (S.sdiff F).neg = S.neg \ F := by rw [sdiff]
+
 @[simp, grind =] theorem sdiff_support (S : SignedSet α) (F : Set α) :
     (S.sdiff F).support = S.support \ F := by
   ext e; simp only [mem_support_iff, sdiff_pos, sdiff_neg_set, Set.mem_sdiff]; tauto
+
 @[simp, grind =] theorem sdiff_neg (S : SignedSet α) (F : Set α) :
     (-S).sdiff F = -(S.sdiff F) := by ext e <;> simp
 
@@ -187,12 +204,16 @@ theorem map_def (f : α → β) (hf : Function.Injective f) (S : SignedSet α) :
 
 @[simp, grind =] theorem map_pos (f : α → β) (hf : Function.Injective f) (S : SignedSet α) :
     (S.map f hf).pos = f '' S.pos := by rw [map]
+
 @[simp, grind =] theorem map_neg_set (f : α → β) (hf : Function.Injective f) (S : SignedSet α) :
     (S.map f hf).neg = f '' S.neg := by rw [map]
+
 @[simp, grind =] theorem map_support (f : α → β) (hf : Function.Injective f) (S : SignedSet α) :
     (S.map f hf).support = f '' S.support := by simp [support_def, Set.image_union]
+
 @[simp, grind =] theorem map_neg (f : α → β) (hf : Function.Injective f) (S : SignedSet α) :
     (-S).map f hf = -(S.map f hf) := by ext y <;> simp
+
 @[simp, grind =] theorem map_empty (f : α → β) (hf : Function.Injective f) :
     (SignedSet.empty : SignedSet α).map f hf = SignedSet.empty := by ext y <;> simp
 
@@ -231,10 +252,13 @@ theorem isOrthogonal_comm : X.IsOrthogonal Y ↔ Y.IsOrthogonal X :=
 
 @[simp, grind =] theorem isOrthogonal_neg_right : X.IsOrthogonal (-Y) ↔ X.IsOrthogonal Y := by
   simp only [isOrthogonal_def, neg_pos, neg_neg_eq_pos]; exact iff_comm
+
 @[simp, grind =] theorem isOrthogonal_neg_left : (-X).IsOrthogonal Y ↔ X.IsOrthogonal Y := by
   rw [isOrthogonal_comm, isOrthogonal_neg_right, isOrthogonal_comm]
+
 @[simp] theorem isOrthogonal_empty_left (Y : SignedSet α) : SignedSet.empty.IsOrthogonal Y := by
   simp [isOrthogonal_def]
+
 @[simp] theorem isOrthogonal_empty_right (X : SignedSet α) : X.IsOrthogonal SignedSet.empty := by
   simp [isOrthogonal_def]
 
@@ -248,6 +272,7 @@ theorem isOrthogonal_of_disjoint (h : Disjoint X.support Y.support) : X.IsOrthog
 
 private lemma sign_mul_eq_one_iff (a b : SignType) :
     a * b = 1 ↔ (a = 1 ∧ b = 1) ∨ (a = -1 ∧ b = -1) := by revert a b; decide
+
 private lemma sign_mul_eq_neg_one_iff (a b : SignType) :
     a * b = -1 ↔ (a = 1 ∧ b = -1) ∨ (a = -1 ∧ b = 1) := by revert a b; decide
 
@@ -260,6 +285,7 @@ theorem isOrthogonalSign_iff_mul (X : α → SignType) (S : SignedSet α) :
 
 @[simp, grind =] theorem isOrthogonalSign_neg_left (X : α → SignType) (S : SignedSet α) :
     IsOrthogonalSign (-X) S ↔ IsOrthogonalSign X S := by simp [isOrthogonalSign_def]
+
 @[simp, grind =] theorem isOrthogonalSign_neg_right (X : α → SignType) (S : SignedSet α) :
     IsOrthogonalSign X (-S) ↔ IsOrthogonalSign X S := by simp [isOrthogonalSign_def]
 
@@ -294,24 +320,32 @@ end SignedSet
 
 private def toMatroidSignedSet {α : Type*} (S : SignedSet α) : Matroid.SignedSet α :=
   ⟨S.pos, S.neg, S.disjoint⟩
+
 private def ofMatroidSignedSet {α : Type*} (S : Matroid.SignedSet α) : SignedSet α :=
   ⟨S.pos, S.neg, S.disjoint⟩
 
 @[simp] private lemma ofMatroid_toMatroid {α : Type*} (S : SignedSet α) :
     ofMatroidSignedSet (toMatroidSignedSet S) = S := by cases S; rfl
+
 @[simp] private lemma toMatroid_ofMatroid {α : Type*} (S : Matroid.SignedSet α) :
     toMatroidSignedSet (ofMatroidSignedSet S) = S := by cases S; rfl
+
 @[simp] private lemma toMatroidSignedSet_supp {α : Type*} (S : SignedSet α) :
     (toMatroidSignedSet S).supp = S.support := rfl
+
 @[simp] private lemma ofMatroidSignedSet_support {α : Type*} (S : Matroid.SignedSet α) :
     (ofMatroidSignedSet S).support = S.supp := rfl
+
 @[simp] private lemma toMatroidSignedSet_neg {α : Type*} (S : SignedSet α) :
     toMatroidSignedSet (-S) = -toMatroidSignedSet S := rfl
+
 @[simp] private lemma ofMatroidSignedSet_neg {α : Type*} (S : Matroid.SignedSet α) :
     ofMatroidSignedSet (-S) = -ofMatroidSignedSet S := rfl
+
 @[simp] private lemma toMatroidSignedSet_sdiff {α : Type*} (S : SignedSet α) (F : Set α) :
     toMatroidSignedSet (S.sdiff F) = (toMatroidSignedSet S).sdiff F := by
   ext e <;> simp [toMatroidSignedSet, SignedSet.sdiff_def]
+
 @[simp] private lemma ofMatroidSignedSet_sdiff {α : Type*} (S : Matroid.SignedSet α)
     (F : Set α) : ofMatroidSignedSet (S.sdiff F) = (ofMatroidSignedSet S).sdiff F := by
   ext e <;> simp [ofMatroidSignedSet, SignedSet.sdiff_def]
@@ -436,8 +470,10 @@ private lemma isCocircuit_iff_mem_cocircuits (M : SignedMatroid α) (D : SignedS
 
 theorem isCocircuit_subset_ground (hD : M.IsCocircuit D) : D.support ⊆ M.E :=
   (isCocircuit_iff.mp hD).1.subset_ground
+
 theorem IsCocircuit.support_nonempty (hD : M.IsCocircuit D) : D.support.Nonempty :=
   (isCocircuit_iff.mp hD).1.nonempty
+
 theorem not_isCocircuit_empty (M : SignedMatroid α) : ¬ M.IsCocircuit SignedSet.empty :=
   fun h ↦ h.support_nonempty.ne_empty SignedSet.empty_support
 
@@ -646,7 +682,9 @@ def dual (M : SignedMatroid α) : SignedMatroid α where
 /-- Definitional unfolding of `OrientedMatroid.SignedMatroid.dual`. -/
 theorem dual_def (M : SignedMatroid α) :
     M.dual.E = M.E ∧ M.dual.IsCircuit = M.IsCocircuit := by rw [dual]; exact ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem dual_ground (M : SignedMatroid α) : M.dual.E = M.E := (dual_def M).1
+
 @[simp, grind =] theorem dual_isCircuit_iff (M : SignedMatroid α) (D : SignedSet α) :
     M.dual.IsCircuit D ↔ M.IsCocircuit D := by rw [(dual_def M).2]
 
@@ -705,8 +743,10 @@ def delete (M : SignedMatroid α) (F : Set α) : SignedMatroid α where
 theorem delete_def (M : SignedMatroid α) (F : Set α) : (M.delete F).E = M.E \ F ∧
     ∀ C, (M.delete F).IsCircuit C ↔ M.IsCircuit C ∧ Disjoint C.support F := by
   rw [delete]; exact ⟨rfl, fun _ ↦ Iff.rfl⟩
+
 @[simp, grind =] theorem delete_ground (M : SignedMatroid α) (F : Set α) :
     (M.delete F).E = M.E \ F := (delete_def M F).1
+
 @[simp, grind =] theorem delete_isCircuit_iff (M : SignedMatroid α) (F : Set α) (C : SignedSet α) :
     (M.delete F).IsCircuit C ↔ M.IsCircuit C ∧ Disjoint C.support F := (delete_def M F).2 C
 
@@ -757,8 +797,10 @@ theorem contract_def (M : SignedMatroid α) (F : Set α) : (M.contract F).E = M.
     ∀ C', (M.contract F).IsCircuit C' ↔
       (M.toMatroid ／ F).IsCircuit C'.support ∧ ∃ C, M.IsCircuit C ∧ C' = C.sdiff F := by
   rw [contract]; exact ⟨rfl, fun _ ↦ Iff.rfl⟩
+
 @[simp, grind =] theorem contract_ground (M : SignedMatroid α) (F : Set α) :
     (M.contract F).E = M.E \ F := (contract_def M F).1
+
 @[simp, grind =] theorem contract_isCircuit_iff (M : SignedMatroid α) (F : Set α)
     (C' : SignedSet α) : (M.contract F).IsCircuit C' ↔
       (M.toMatroid ／ F).IsCircuit C'.support ∧ ∃ C, M.IsCircuit C ∧ C' = C.sdiff F :=

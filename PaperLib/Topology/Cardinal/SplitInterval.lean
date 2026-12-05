@@ -203,7 +203,9 @@ def side (p : SplitInterval) : Bool := (ofLex p).2
 lemma side_def (p : SplitInterval) : p.side = (ofLex p).2 := rfl
 
 @[simp, grind =] lemma coord_mk (t : Set.Icc (0 : ℝ) 1) (b : Bool) : (mk t b).coord = t := rfl
+
 @[simp, grind =] lemma side_mk (t : Set.Icc (0 : ℝ) 1) (b : Bool) : (mk t b).side = b := rfl
+
 @[simp, grind =] lemma mk_coord_side (p : SplitInterval) : mk p.coord p.side = p := rfl
 
 /-- Coordinatewise extensionality on `SplitInterval`. -/
@@ -288,10 +290,15 @@ theorem lt_iff {p q : SplitInterval} :
     p < q ↔ p.coord < q.coord ∨ p.coord = q.coord ∧ p.side < q.side := Prod.Lex.lt_iff
 
 lemma bot_def : (⊥ : SplitInterval) = mk 0 false := rfl
+
 lemma top_def : (⊤ : SplitInterval) = mk 1 true := rfl
+
 @[simp, grind =] lemma coord_bot : (⊥ : SplitInterval).coord = 0 := rfl
+
 @[simp, grind =] lemma side_bot : (⊥ : SplitInterval).side = false := rfl
+
 @[simp, grind =] lemma coord_top : (⊤ : SplitInterval).coord = 1 := rfl
+
 @[simp, grind =] lemma side_top : (⊤ : SplitInterval).side = true := rfl
 
 private lemma flip_lt_flip_iff {p q : SplitInterval} :

@@ -99,20 +99,25 @@ def FwdBimodule (e : MoritaEquivalence R A B) : Type u := e.eqv.functor.obj (Mod
 /-- Additive commutative group structure on `e.FwdBimodule`. -/
 instance FwdBimodule.instAddCommGroup (e : MoritaEquivalence R A B) : AddCommGroup e.FwdBimodule :=
   inferInstanceAs (AddCommGroup (e.eqv.functor.obj (ModuleCat.of A A)))
+
 /-- Left `B`-module structure on `e.FwdBimodule`. -/
 instance FwdBimodule.instModuleLeft (e : MoritaEquivalence R A B) : Module B e.FwdBimodule :=
   inferInstanceAs (Module B (e.eqv.functor.obj (ModuleCat.of A A)))
+
 /-- Ground `R`-module structure on `e.FwdBimodule`. -/
 instance FwdBimodule.instModuleBase (e : MoritaEquivalence R A B) : Module R e.FwdBimodule :=
   inferInstanceAs (Module R (e.eqv.functor.obj (ModuleCat.of A A)))
+
 /-- Scalar tower compatibility `IsScalarTower R B e.FwdBimodule`. -/
 instance FwdBimodule.instIsScalarTowerLeft (e : MoritaEquivalence R A B) :
     IsScalarTower R B e.FwdBimodule :=
   inferInstanceAs (IsScalarTower R B (e.eqv.functor.obj (ModuleCat.of A A)))
+
 /-- Commutativity of left `B`- and `R`-actions on `e.FwdBimodule`. -/
 instance FwdBimodule.instSMulCommClassLeftBase (e : MoritaEquivalence R A B) :
     SMulCommClass B R e.FwdBimodule :=
   inferInstanceAs (SMulCommClass B R (e.eqv.functor.obj (ModuleCat.of A A)))
+
 /-- Commutativity of `R`- and left `B`-actions on `e.FwdBimodule`. -/
 instance FwdBimodule.instSMulCommClassBaseLeft (e : MoritaEquivalence R A B) :
     SMulCommClass R B e.FwdBimodule := SMulCommClass.symm B R e.FwdBimodule
@@ -133,9 +138,11 @@ noncomputable def FwdBimodule.endAlgEquiv (e : MoritaEquivalence R A B) :
 /-- Right multiplication on `A` transported through `e.eqv.functor` as an `R`-algebra map. -/
 noncomputable def FwdBimodule.rightActionHom (e : MoritaEquivalence R A B) :
     Aᵐᵒᵖ →ₐ[R] Module.End B e.FwdBimodule := (FwdBimodule.endAlgEquiv e).toAlgHom
+
 /-- Definitional equation for `FwdBimodule.rightActionHom`. -/
 theorem FwdBimodule.rightActionHom_def (e : MoritaEquivalence R A B) (a : Aᵐᵒᵖ) :
     FwdBimodule.rightActionHom e a = FwdBimodule.endAlgEquiv e a := (rfl)
+
 /-- Right `A`-module structure (`Module Aᵐᵒᵖ`) on `e.FwdBimodule` via `F(mulRight A a)`. -/
 noncomputable instance FwdBimodule.instModuleRight (e : MoritaEquivalence R A B) :
     Module Aᵐᵒᵖ e.FwdBimodule :=
@@ -179,19 +186,23 @@ theorem FwdBimodule.equiv_symm_op_smul (e : MoritaEquivalence R A B) (a : A) (q 
 instance FwdBimodule.instSMulCommClassLeftRight (e : MoritaEquivalence R A B) :
     SMulCommClass B Aᵐᵒᵖ e.FwdBimodule :=
   ⟨fun b a q ↦ ((FwdBimodule.rightActionHom e a).map_smul b q).symm⟩
+
 /-- Right `A`-action and left `B`-action commute on `e.FwdBimodule`. -/
 instance FwdBimodule.instSMulCommClassRightLeft (e : MoritaEquivalence R A B) :
     SMulCommClass Aᵐᵒᵖ B e.FwdBimodule := SMulCommClass.symm B Aᵐᵒᵖ e.FwdBimodule
+
 /-- `R`-centrality of the right `A`-action on `e.FwdBimodule` (`IsScalarTower R Aᵐᵒᵖ`). -/
 instance FwdBimodule.instIsScalarTowerRight (e : MoritaEquivalence R A B) :
     IsScalarTower R Aᵐᵒᵖ e.FwdBimodule :=
   IsScalarTower.of_algebraMap_smul fun r q ↦ by
     change FwdBimodule.rightActionHom e (algebraMap R Aᵐᵒᵖ r) q = r • q
     rw [(FwdBimodule.rightActionHom e).commutes r]; rfl
+
 /-- `R`-action and right `A`-action commute on `e.FwdBimodule`. -/
 instance FwdBimodule.instSMulCommClassBaseRight (e : MoritaEquivalence R A B) :
     SMulCommClass R Aᵐᵒᵖ e.FwdBimodule :=
   ⟨fun r a q ↦ ((FwdBimodule.rightActionHom e a).map_smul_of_tower r q).symm⟩
+
 /-- Right `A`-action and `R`-action commute on `e.FwdBimodule`. -/
 instance FwdBimodule.instSMulCommClassRightBase (e : MoritaEquivalence R A B) :
     SMulCommClass Aᵐᵒᵖ R e.FwdBimodule := SMulCommClass.symm R Aᵐᵒᵖ e.FwdBimodule
@@ -206,10 +217,12 @@ instance FwdBimodule.instIsProgenerator (e : MoritaEquivalence R A B) :
 
 /-- Canonical inverse `(A, B)`-bimodule `P_e = G(B)`, defined as `(e.symm R).FwdBimodule`. -/
 abbrev InvBimodule (e : MoritaEquivalence R A B) : Type u := (e.symm R).FwdBimodule
+
 /-- Canonical `A`-linear isomorphism `e.eqv.inverse.obj (ModuleCat.of B B) ≃ₗ[A] e.InvBimodule`. -/
 def InvBimodule.equiv (e : MoritaEquivalence R A B) :
     (e.eqv.inverse.obj (ModuleCat.of B B) : Type u) ≃ₗ[A] e.InvBimodule :=
   FwdBimodule.equiv (e.symm R)
+
 /-- Right `B`-multiplication identifies `Bᵐᵒᵖ` with `Module.End A e.InvBimodule` over `R`. -/
 noncomputable def InvBimodule.endAlgEquiv (e : MoritaEquivalence R A B) :
     Bᵐᵒᵖ ≃ₐ[R] Module.End A e.InvBimodule := FwdBimodule.endAlgEquiv (e.symm R)
@@ -261,6 +274,7 @@ isomorphic. -/
 @[elab_as_elim] theorem ind {motive : MoritaAut R A → Prop}
     (h : ∀ e : MoritaEquivalence R A A, motive (mk e)) (x : MoritaAut R A) : motive x :=
   Quotient.ind h x
+
 /-- Two-variable induction principle for `MoritaAut R A`. -/
 @[elab_as_elim] theorem ind₂ {motive : MoritaAut R A → MoritaAut R A → Prop}
     (h : ∀ e₁ e₂ : MoritaEquivalence R A A, motive (mk e₁) (mk e₂)) (x y : MoritaAut R A) :
@@ -289,11 +303,14 @@ instance instGroup : Group (MoritaAut R A) where
 
 /-- Definitional equation for the identity `1 : MoritaAut R A`. -/
 theorem one_def : (1 : MoritaAut R A) = mk (MoritaEquivalence.refl R A) := (rfl)
+
 /-- The class of the identity `R`-Morita equivalence `refl R A` is `1`. -/
 @[simp, grind =] theorem mk_refl : mk (MoritaEquivalence.refl R A) = 1 := (rfl)
+
 /-- Multiplication of classes in `MoritaAut R A` composes the underlying equivalences. -/
 @[simp, grind =] theorem mk_mul_mk (e₁ e₂ : MoritaEquivalence R A A) :
     mk e₁ * mk e₂ = mk (e₂.trans R e₁) := (rfl)
+
 /-- Inversion in `MoritaAut R A` reverses the underlying `R`-Morita equivalence. -/
 @[simp, grind =] theorem inv_mk (e : MoritaEquivalence R A A) : (mk e)⁻¹ = mk (e.symm R) := (rfl)
 
@@ -506,6 +523,7 @@ private noncomputable def balancedTensorMap (e : MoritaEquivalence R A B) (M : M
       rw [map_smul,
         ((e.eqv.functor.map (ModuleCat.ofHom (LinearMap.toSpanSingleton A M m))).hom).map_smul]
       rfl) b z
+
 private theorem balancedTensorMap_tmul (e : MoritaEquivalence R A B) (M : ModuleCat.{u} A)
     (q : e.FwdBimodule) (m : M) :
     e.balancedTensorMap M (TauCeti.BalancedTensorProduct.tmul R A q m) =
@@ -759,6 +777,7 @@ noncomputable def FwdBimodule.balancedTensorEquivTensor (e : MoritaEquivalence R
     {M : Type*} [AddCommGroup M] [Module R M] (q : e.FwdBimodule) (m : M) :
     FwdBimodule.balancedTensorEquivTensor e M (q ⊗ₜ[R] m) =
       TauCeti.BalancedTensorProduct.tmul R R q m := TauCeti.BalancedTensorProduct.mkQ_tmul R R q m
+
 /-- Evaluation of `(FwdBimodule.balancedTensorEquivTensor e M).symm` on a pure balanced tensor. -/
 @[simp, grind =] theorem FwdBimodule.balancedTensorEquivTensor_symm_tmul
     (e : MoritaEquivalence R R R) {M : Type*} [AddCommGroup M] [Module R M] (q : e.FwdBimodule)
@@ -798,6 +817,7 @@ def lTensorModuleFunctor (L : Type u) [AddCommGroup L] [Module R L] :
   map φ := ModuleCat.ofHom (φ.hom.lTensor L)
   map_id _ := ModuleCat.hom_ext <| TensorProduct.ext' fun _ _ ↦ rfl
   map_comp _ _ := ModuleCat.hom_ext <| TensorProduct.ext' fun _ _ ↦ rfl
+
 /-- `L ⊗[R] - : ModuleCat.{u} R ⥤ ModuleCat.{u} R` is an `R`-linear functor. -/
 instance instLinearLTensorModuleFunctor (L : Type u) [AddCommGroup L] [Module R L] :
     (lTensorModuleFunctor (R := R) L).Linear R where
@@ -868,6 +888,7 @@ private noncomputable def toPicFun : MoritaAut R R → CommRing.Pic R :=
     (fun e ↦ CommRing.Pic.mk R e.FwdBimodule) fun e₁ e₂ ⟨α⟩ ↦ CommRing.Pic.mk_eq_mk_iff.mpr
       ⟨(MoritaEquivalence.FwdBimodule.equiv e₁).symm.trans
         ((α.app (ModuleCat.of R R)).toLinearEquiv.trans (MoritaEquivalence.FwdBimodule.equiv e₂))⟩
+
 private theorem toPicFun_mk (e : MoritaEquivalence R R R) :
     toPicFun R (mk e) = CommRing.Pic.mk R e.FwdBimodule := (rfl)
 
@@ -897,6 +918,7 @@ noncomputable def equivPic : MoritaAut R R ≃* CommRing.Pic R where
 /-- Evaluation of `MoritaAut.equivPic R` on `mk e` is `CommRing.Pic.mk R e.FwdBimodule`. -/
 @[simp, grind =] theorem equivPic_mk (e : MoritaEquivalence R R R) :
     equivPic R (mk e) = CommRing.Pic.mk R e.FwdBimodule := (rfl)
+
 /-- Evaluation of `(MoritaAut.equivPic R).symm` on `c` is `mk (ofInvertibleModule c)`. -/
 @[simp, grind =] theorem equivPic_symm_apply (c : CommRing.Pic R) :
     (equivPic R).symm c = mk (MoritaEquivalence.ofInvertibleModule (R := R) c) := (rfl)
@@ -924,9 +946,11 @@ def Complex.conjIntAlgEquiv : ℂ ≃ₐ[ℤ] ℂ :=
 /-- Evaluation of `Complex.conjIntAlgEquiv` at `z : ℂ` is complex conjugation `conj z`. -/
 @[simp, grind =] theorem Complex.conjIntAlgEquiv_apply (z : ℂ) :
     Complex.conjIntAlgEquiv z = conj z := (rfl)
+
 /-- `Complex.conjIntAlgEquiv` is its own inverse. -/
 @[simp, grind =] theorem Complex.conjIntAlgEquiv_symm :
     Complex.conjIntAlgEquiv.symm = Complex.conjIntAlgEquiv := by ext; rfl
+
 /-- The square of `Complex.conjIntAlgEquiv` in `ℂ ≃ₐ[ℤ] ℂ` is `1`. -/
 @[simp, grind =] theorem Complex.conjIntAlgEquiv_sq :
     Complex.conjIntAlgEquiv * Complex.conjIntAlgEquiv = 1 := by ext z; exact Complex.conj_conj z
@@ -940,6 +964,7 @@ scoped instance instSubsingletonComplex : Subsingleton (MoritaAut ℂ ℂ) :=
 
 /-- `ℤ`-linear Morita autoequivalence of `ℂ` induced by complex conjugation. -/
 noncomputable def complexConjInt : MoritaAut ℤ ℂ := ofAlgEquivHom ℤ ℂ Complex.conjIntAlgEquiv
+
 /-- Definitional equation for `MoritaAut.complexConjInt`. -/
 theorem complexConjInt_def : complexConjInt = ofAlgEquivHom ℤ ℂ Complex.conjIntAlgEquiv := (rfl)
 

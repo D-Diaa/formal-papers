@@ -327,8 +327,11 @@ private lemma isSpecial_of_relativized_pred {L₀ L : Language.{0, 0}} (ι : L�
 /-! ### 2. Three-Sort Residue Amalgamation Language -/
 
 private inductive RAFun0 | zeroK | oneK | zeroR | oneR | zeroF | oneF deriving DecidableEq
+
 private inductive RAFun1 | neg | resMapA | embMapV deriving DecidableEq
+
 private inductive RAFun2 | add | mul deriving DecidableEq
+
 private inductive RARel1 | predK | predA | predR | predF | predV deriving DecidableEq
 
 private abbrev resAmalgLang : Language.{0, 0} where

@@ -86,6 +86,7 @@ instance instAlgebra : Algebra R (CatCenter C) :=
 /-- The `X`-component of `algebraMap R (CatCenter C) r` is `r • 𝟙 X`. -/
 @[simp, grind =] theorem algebraMap_app (r : R) (X : C) :
     (algebraMap R (CatCenter C) r).app X = r • 𝟙 X := (rfl)
+
 /-- The `X`-component of `r • z` in `CatCenter C` is `r • z.app X`. -/
 @[simp, grind =] theorem app_smul (r : R) (z : CatCenter C) (X : C) :
     (r • z).app X = r • z.app X := (rfl)
@@ -117,33 +118,39 @@ def catCenterAlgEquiv (E : C ≌ D) [E.functor.Additive] [E.functor.Linear R] :
 /-- Definitional equation for `Equivalence.catCenterAlgEquiv`. -/
 theorem catCenterAlgEquiv_def (E : C ≌ D) [E.functor.Additive] [E.functor.Linear R]
     (z : CatCenter C) : E.catCenterAlgEquiv (R := R) z = E.catCenterRingEquiv z := (rfl)
+
 /-- The underlying ring equivalence of `E.catCenterAlgEquiv` is `E.catCenterRingEquiv`. -/
 @[simp, grind =] theorem catCenterAlgEquiv_toRingEquiv (E : C ≌ D) [E.functor.Additive]
     [E.functor.Linear R] :
     (E.catCenterAlgEquiv (R := R) : CatCenter C ≃+* CatCenter D) = E.catCenterRingEquiv := (rfl)
+
 /-- Component formula for `E.catCenterAlgEquiv z` at `Y : D`. -/
 @[simp, grind =] theorem catCenterAlgEquiv_apply_app (E : C ≌ D) [E.functor.Additive]
     [E.functor.Linear R] (z : CatCenter C) (Y : D) :
     (E.catCenterAlgEquiv (R := R) z).app Y =
       E.counitIso.inv.app Y ≫ E.functor.map (z.app (E.inverse.obj Y)) ≫ E.counitIso.hom.app Y :=
   E.catCenterRingEquiv_apply_app z Y
+
 /-- Component formula for `(E.catCenterAlgEquiv).symm w` at `X : C`. -/
 @[simp, grind =] theorem catCenterAlgEquiv_symm_apply_app (E : C ≌ D) [E.functor.Additive]
     [E.functor.Linear R] (w : CatCenter D) (X : C) :
     ((E.catCenterAlgEquiv (R := R)).symm w).app X =
       E.unitIso.hom.app X ≫ E.inverse.map (w.app (E.functor.obj X)) ≫ E.unitIso.inv.app X :=
   E.catCenterRingEquiv_symm_apply_app w X
+
 /-- Component of `E.catCenterAlgEquiv z` at `E.functor.obj X` equals `E.functor.map (z.app X)`. -/
 @[simp high, grind =] theorem catCenterAlgEquiv_apply_app_functor (E : C ≌ D) [E.functor.Additive]
     [E.functor.Linear R] (z : CatCenter C) (X : C) :
     (E.catCenterAlgEquiv (R := R) z).app (E.functor.obj X) = E.functor.map (z.app X) :=
   E.catCenterRingEquiv_apply_app_functor z X
+
 /-- Component of `(E.catCenterAlgEquiv).symm w` at `E.inverse.obj Y` equals
 `E.inverse.map (w.app Y)`. -/
 @[simp high, grind =] theorem catCenterAlgEquiv_symm_apply_app_inverse (E : C ≌ D)
     [E.functor.Additive] [E.functor.Linear R] (w : CatCenter D) (Y : D) :
     ((E.catCenterAlgEquiv (R := R)).symm w).app (E.inverse.obj Y) = E.inverse.map (w.app Y) :=
   E.catCenterRingEquiv_symm_apply_app_inverse w Y
+
 /-- The center `R`-algebra equivalence induced by `Equivalence.refl` is `AlgEquiv.refl`. -/
 @[simp, grind =] theorem catCenterAlgEquiv_refl :
     (Equivalence.refl (C := C)).catCenterAlgEquiv (R := R) = AlgEquiv.refl := by
@@ -234,6 +241,7 @@ noncomputable def subringCenterRingEquiv (A : Type u) [Ring A] [Small.{v} A] :
 @[simp, grind =] theorem subringCenterRingEquiv_apply_app_hom_apply {A : Type u} [Ring A]
     [Small.{v} A] (c : Subring.center A) (M : ModuleCat.{v} A) (m : M) :
     ((subringCenterRingEquiv.{v} A c).app M).hom m = c.1 • m := (rfl)
+
 /-- Coercion of `(ModuleCat.subringCenterRingEquiv A).symm z` evaluates `z` at
 `equivShrink A 1`. -/
 @[simp, grind =] theorem subringCenterRingEquiv_symm_apply_coe {A : Type u} [Ring A] [Small.{v} A]
@@ -266,6 +274,7 @@ noncomputable def subalgebraCenterAlgEquiv (R : Type u₀) [CommSemiring R] (A :
     {A : Type u} [Ring A] [Algebra R A] [Small.{v} A]
     (c : Subalgebra.center R A) (M : ModuleCat.{v} A) (m : M) :
     ((subalgebraCenterAlgEquiv.{v} R A c).app M).hom m = c.1 • m := (rfl)
+
 /-- Coercion of `(ModuleCat.subalgebraCenterAlgEquiv R A).symm z` evaluates `z` at
 `equivShrink A 1`. -/
 @[simp, grind =] theorem subalgebraCenterAlgEquiv_symm_apply_coe {R : Type u₀} [CommSemiring R]
@@ -289,6 +298,7 @@ noncomputable def subringCenterRingEquiv {A : Type u₁} [Ring A] {B : Type u₂
   have : E.functor.Additive := E.functor.additive_of_preserves_binary_products
   (ModuleCat.subringCenterRingEquiv.{v} A).trans <|
     E.catCenterRingEquiv.trans (ModuleCat.subringCenterRingEquiv.{v'} B).symm
+
 /-- Definitional equation for `Equivalence.subringCenterRingEquiv`. -/
 theorem subringCenterRingEquiv_def {A : Type u₁} [Ring A] {B : Type u₂} [Ring B]
     [Small.{v} A] [Small.{v'} B] (E : ModuleCat.{v} A ≌ ModuleCat.{v'} B) :
@@ -303,6 +313,7 @@ theorem subringCenterRingEquiv_def {A : Type u₁} [Ring A] {B : Type u₂} [Rin
 noncomputable def commRingEquiv {A : Type u₁} [CommRing A] {B : Type u₂} [CommRing B]
     [Small.{v} A] [Small.{v'} B] (E : ModuleCat.{v} A ≌ ModuleCat.{v'} B) : A ≃+* B :=
   commSubringCenterRingEquiv.symm.trans (E.subringCenterRingEquiv.trans commSubringCenterRingEquiv)
+
 /-- Definitional equation for `Equivalence.commRingEquiv`. -/
 theorem commRingEquiv_def {A : Type u₁} [CommRing A] {B : Type u₂} [CommRing B]
     [Small.{v} A] [Small.{v'} B] (E : ModuleCat.{v} A ≌ ModuleCat.{v'} B) (a : A) :
@@ -326,6 +337,7 @@ noncomputable def subalgebraCenterAlgEquiv (e : MoritaEquivalence R A B) :
   (ModuleCat.subalgebraCenterAlgEquiv.{max u₁ u₂} R A).trans <|
     (e.eqv.catCenterAlgEquiv (R := R)).trans
       (ModuleCat.subalgebraCenterAlgEquiv.{max u₁ u₂} R B).symm
+
 /-- Definitional equation for `MoritaEquivalence.subalgebraCenterAlgEquiv`. -/
 theorem subalgebraCenterAlgEquiv_def (e : MoritaEquivalence R A B) :
     e.subalgebraCenterAlgEquiv =
@@ -337,6 +349,7 @@ theorem subalgebraCenterAlgEquiv_def (e : MoritaEquivalence R A B) :
 canonical ring isomorphism `Subring.center A ≃+* Subring.center B`. -/
 noncomputable def subringCenterRingEquiv (e : MoritaEquivalence R A B) :
     Subring.center A ≃+* Subring.center B := e.eqv.subringCenterRingEquiv
+
 /-- Coercion of `e.subalgebraCenterAlgEquiv c` agrees with `e.subringCenterRingEquiv`. -/
 @[simp, grind =] theorem coe_subalgebraCenterAlgEquiv (e : MoritaEquivalence R A B)
     (c : Subalgebra.center R A) :
@@ -356,6 +369,7 @@ noncomputable def commAlgEquiv {A : Type u₁} [CommRing A] [Algebra R A]
     {B : Type u₂} [CommRing B] [Algebra R B] (e : MoritaEquivalence R A B) : A ≃ₐ[R] B :=
   commSubalgebraCenterAlgEquiv.symm.trans
     (e.subalgebraCenterAlgEquiv.trans commSubalgebraCenterAlgEquiv)
+
 /-- Definitional equation for `MoritaEquivalence.commAlgEquiv`. -/
 theorem commAlgEquiv_def {A : Type u₁} [CommRing A] [Algebra R A]
     {B : Type u₂} [CommRing B] [Algebra R B] (e : MoritaEquivalence R A B) (a : A) :
@@ -475,6 +489,7 @@ noncomputable def moduleEndRingEquiv :
   have : E.functor.Additive := E.functor.additive_of_preserves_binary_products
   congrArg ModuleCat.Hom.hom <|
     E.fullyFaithfulFunctor.ringEquivEnd_apply_asHom M ((ModuleCat.endRingEquiv M).symm f)
+
 /-- Evaluation of `(E.moduleEndRingEquiv M).symm` takes the preimage of `g` under `E.functor`. -/
 @[simp, grind =] theorem moduleEndRingEquiv_symm_apply (g : Module.End B (E.functor.obj M)) :
     (E.moduleEndRingEquiv M).symm g =
@@ -504,6 +519,7 @@ def twoSidedIdealOrderIso : TwoSidedIdeal A ≃o TwoSidedIdeal B :=
   ModuleCat.twoSidedIdealBirkhoffOrderIso.{u₁, u₂}.trans <|
     (ModuleCat.birkhoffEquivalenceOrderIso E).dual.trans
       ModuleCat.twoSidedIdealBirkhoffOrderIso.{u₂, u₁}.symm
+
 /-- Definitional equation for `Equivalence.twoSidedIdealOrderIso`. -/
 theorem twoSidedIdealOrderIso_def (I : TwoSidedIdeal A) :
     E.twoSidedIdealOrderIso I =
@@ -644,9 +660,11 @@ private lemma mem_jacobson_iff_forall_isSimpleModule_smul_eq_zero.{u_ring, v_mod
 private lemma asIdeal_jacobson_bot (A : Type u) [Ring A] :
     (⊥ : TwoSidedIdeal A).jacobson.asIdeal = Ring.jacobson A := by
   rw [TwoSidedIdeal.asIdeal_jacobson, TwoSidedIdeal.bot_asIdeal, Ideal.jacobson_bot]
+
 private lemma mem_jacobson_bot_iff {A : Type u} [Ring A] {a : A} :
     a ∈ (⊥ : TwoSidedIdeal A).jacobson ↔ a ∈ Ring.jacobson A := by
   rw [← TwoSidedIdeal.mem_asIdeal, asIdeal_jacobson_bot]
+
 private lemma jacobson_bot_eq_bot_iff (A : Type u) [Ring A] :
     (⊥ : TwoSidedIdeal A).jacobson = ⊥ ↔ Ring.jacobson A = ⊥ :=
   ⟨fun h ↦ by rw [← asIdeal_jacobson_bot, h, TwoSidedIdeal.bot_asIdeal],
@@ -832,9 +850,11 @@ def upperTriangularTwoRat : Subalgebra ℚ (Matrix (Fin 2) (Fin 2) ℚ) where
   add_mem' {A B} hA hB := by change A 1 0 + B 1 0 = 0; rw [hA, hB, add_zero]
   zero_mem' := rfl
   algebraMap_mem' _ := rfl
+
 /-- Definitional carrier equation for `upperTriangularTwoRat`. -/
 theorem upperTriangularTwoRat_def :
     (upperTriangularTwoRat : Set (Matrix (Fin 2) (Fin 2) ℚ)) = {M | M 1 0 = 0} := (rfl)
+
 /-- Membership in `upperTriangularTwoRat` is equivalent to vanishing of the `(1, 0)` entry. -/
 @[simp, grind =] theorem mem_upperTriangularTwoRat_iff {M : Matrix (Fin 2) (Fin 2) ℚ} :
     M ∈ upperTriangularTwoRat ↔ M 1 0 = 0 := Iff.rfl
@@ -886,6 +906,7 @@ def centerUpperTriangularTwoRatAlgEquiv :
 @[simp, grind =] theorem centerUpperTriangularTwoRatAlgEquiv_apply
     (z : Subalgebra.center ℚ upperTriangularTwoRat) :
     centerUpperTriangularTwoRatAlgEquiv z = z.1.1 0 0 := (rfl)
+
 /-- Coercion of `centerUpperTriangularTwoRatAlgEquiv.symm q` is `algebraMap ℚ _ q`. -/
 @[simp, grind =] theorem centerUpperTriangularTwoRatAlgEquiv_symm_apply (q : ℚ) :
     (centerUpperTriangularTwoRatAlgEquiv.symm q : upperTriangularTwoRat) =

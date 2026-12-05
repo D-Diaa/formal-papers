@@ -74,19 +74,24 @@ private def comapOpenImmersion {Y X : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion
 private lemma comapOpenImmersion_congr {Y X : Scheme.{u}} {j₁ j₂ : Y ⟶ X} [IsOpenImmersion j₁]
     [IsOpenImmersion j₂] (h : j₁ = j₂) (D : SchemeRealWeilDivisor X) :
     comapOpenImmersion j₁ D = comapOpenImmersion j₂ D := by subst h; rfl
+
 private lemma comapOpenImmersion_zero {Y X : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j] :
     comapOpenImmersion j (0 : SchemeRealWeilDivisor X) = 0 := by ext y; rfl
+
 private lemma comapOpenImmersion_add {Y X : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
     (D₁ D₂ : SchemeRealWeilDivisor X) :
     comapOpenImmersion j (D₁ + D₂) = comapOpenImmersion j D₁ + comapOpenImmersion j D₂ := by
   ext y; rfl
+
 private lemma comapOpenImmersion_smul {Y X : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
     (r : ℝ) (D : SchemeRealWeilDivisor X) :
     comapOpenImmersion j (r • D) = r • comapOpenImmersion j D := by ext y; rfl
+
 private lemma comapOpenImmersion_comp {Z Y X : Scheme.{u}} (j₁ : Z ⟶ Y) (j₂ : Y ⟶ X)
     [IsOpenImmersion j₁] [IsOpenImmersion j₂] (D : SchemeRealWeilDivisor X) :
     comapOpenImmersion (j₁ ≫ j₂) D = comapOpenImmersion j₁ (comapOpenImmersion j₂ D) := by
   ext z; rfl
+
 private lemma comapOpenImmersion_sum {ι : Type*} {Y X : Scheme.{u}} (j : Y ⟶ X)
     [IsOpenImmersion j] (s : Finset ι) (f : ι → SchemeRealWeilDivisor X) :
     comapOpenImmersion j (∑ i ∈ s, f i) = ∑ i ∈ s, comapOpenImmersion j (f i) := by
@@ -94,11 +99,13 @@ private lemma comapOpenImmersion_sum {ι : Type*} {Y X : Scheme.{u}} (j : Y ⟶ 
   induction s using Finset.induction_on with
   | empty => simp [comapOpenImmersion_zero]
   | insert a s ha ih => simp [Finset.sum_insert ha, comapOpenImmersion_add, ih]
+
 private lemma comapOpenImmersion_iso_add_cancel {Y X : Scheme.{u}} (e : Y ≅ X)
     (D : SchemeRealWeilDivisor X) (A : SchemeRealWeilDivisor Y) :
     comapOpenImmersion e.hom (D + comapOpenImmersion e.inv A) = comapOpenImmersion e.hom D + A := by
   rw [comapOpenImmersion_add, ← comapOpenImmersion_comp, comapOpenImmersion_congr e.hom_inv_id]
   ext y; rfl
+
 private lemma cartierPullback_congr {Y X : Scheme.{u}} [IsIntegral Y] [IsIntegral X]
     {f₁ f₂ : Y ⟶ X} [IsDominant f₁] [IsDominant f₂] (h : f₁ = f₂) (C : Scheme.CartierDivisor X) :
     Scheme.CartierDivisor.pullback f₁ C = Scheme.CartierDivisor.pullback f₂ C := by subst h; rfl

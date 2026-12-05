@@ -88,13 +88,18 @@ instance instFunLike : FunLike SublinearFunction ℝ ℝ where
 
 @[ext] theorem ext {κ₁ κ₂ : SublinearFunction} (h : ∀ t, κ₁ t = κ₂ t) : κ₁ = κ₂ :=
   DFunLike.ext κ₁ κ₂ h
+
 @[simp] theorem coe_mk (f : ℝ → ℝ) (h1 : ∀ t ≥ 0, 1 ≤ f t)
     (hlim : Tendsto (fun t ↦ f t / t) atTop (𝓝 0)) :
     ((⟨f, h1, hlim⟩ : SublinearFunction) : ℝ → ℝ) = f := rfl
+
 @[simp] theorem one_le (κ : SublinearFunction) {t : ℝ} (ht : 0 ≤ t) : 1 ≤ κ t := κ.one_le' t ht
+
 @[simp] theorem pos (κ : SublinearFunction) {t : ℝ} (ht : 0 ≤ t) : 0 < κ t :=
   zero_lt_one.trans_le (κ.one_le ht)
+
 @[simp] theorem nonneg (κ : SublinearFunction) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ κ t := (κ.pos ht).le
+
 @[simp] theorem tendsto_div_atTop (κ : SublinearFunction) :
     Tendsto (fun t ↦ κ t / t) atTop (𝓝 0) := κ.tendsto_div_atTop'
 
@@ -105,6 +110,7 @@ def constOne : SublinearFunction where
   tendsto_div_atTop' := tendsto_const_nhds.div_atTop tendsto_id
 
 theorem constOne_def : (constOne : ℝ → ℝ) = fun _ ↦ 1 := by rfl
+
 @[simp, grind =] theorem constOne_apply (t : ℝ) : constOne t = 1 := by rfl
 
 /-- Rescaling a sublinear function by $C \in \mathbb{R}$ while clamping below at $1$:
@@ -125,6 +131,7 @@ def scaleMaxOne (C : ℝ) (κ : SublinearFunction) : SublinearFunction where
 
 theorem scaleMaxOne_def (C : ℝ) (κ : SublinearFunction) :
     (κ.scaleMaxOne C : ℝ → ℝ) = fun t ↦ max 1 (C * κ t) := by rfl
+
 @[simp, grind =] theorem scaleMaxOne_apply (C : ℝ) (κ : SublinearFunction) (t : ℝ) :
     κ.scaleMaxOne C t = max 1 (C * κ t) := by rfl
 
@@ -137,6 +144,7 @@ def scale (C : ℝ) (hC : 1 ≤ C) (κ : SublinearFunction) : SublinearFunction 
 
 theorem scale_def (C : ℝ) (hC : 1 ≤ C) (κ : SublinearFunction) :
     (κ.scale C hC : ℝ → ℝ) = fun t ↦ C * κ t := by rfl
+
 @[simp, grind =] theorem scale_apply (C : ℝ) (hC : 1 ≤ C) (κ : SublinearFunction) (t : ℝ) :
     κ.scale C hC t = C * κ t := by rfl
 
@@ -170,6 +178,7 @@ noncomputable def sqrt : SublinearFunction where
     rw [max_eq_right ht, add_div]
 
 theorem sqrt_def : (sqrt : ℝ → ℝ) = fun t ↦ 1 + Real.sqrt (max 0 t) := by rfl
+
 @[simp, grind =] theorem sqrt_apply (t : ℝ) : sqrt t = 1 + Real.sqrt (max 0 t) := by rfl
 
 /-- Evaluation of `Metric.SublinearFunction.sqrt` at $t \ge 0$. -/
@@ -183,6 +192,7 @@ def IsConcaveIncreasing (κ : SublinearFunction) : Prop :=
 
 theorem isConcaveIncreasing_def (κ : SublinearFunction) :
     κ.IsConcaveIncreasing = (ConcaveOn ℝ (Set.Ici 0) κ ∧ MonotoneOn κ (Set.Ici 0)) := by rfl
+
 @[simp, grind =] theorem isConcaveIncreasing_iff {κ : SublinearFunction} :
     κ.IsConcaveIncreasing ↔ ConcaveOn ℝ (Set.Ici 0) κ ∧ MonotoneOn κ (Set.Ici 0) := Iff.rfl
 
@@ -251,6 +261,7 @@ theorem hasKappaVariation_def (x₀ : X) (κ : SublinearFunction) {E : Type*} [P
     (f : X → E) : HasKappaVariation x₀ κ f = (∀ C > 0, ∀ ε > 0, ∃ B : Set X,
       Bornology.IsBounded B ∧ ∀ x ∉ B, ∀ y ∉ B, dist x y ≤ C * κ (dist x x₀) →
         dist (f x) (f y) ≤ ε) := by rfl
+
 @[grind =] theorem hasKappaVariation_iff {x₀ : X} {κ : SublinearFunction} {E : Type*}
     [PseudoMetricSpace E] {f : X → E} :
     HasKappaVariation x₀ κ f ↔ ∀ C > 0, ∀ ε > 0, ∃ B : Set X, Bornology.IsBounded B ∧
@@ -268,6 +279,7 @@ theorem hasSublinearVariation_def (x₀ : X) {E : Type*} [PseudoMetricSpace E] (
     HasSublinearVariation x₀ f = (∀ κ : SublinearFunction, ∀ ε > 0, ∃ B : Set X,
       Bornology.IsBounded B ∧ ∀ x ∉ B, ∀ y ∉ B, dist x y ≤ κ (dist x x₀) →
         dist (f x) (f y) ≤ ε) := by rfl
+
 @[simp, grind =] theorem hasSublinearVariation_iff {x₀ : X} {E : Type*} [PseudoMetricSpace E]
     {f : X → E} :
     HasSublinearVariation x₀ f ↔ ∀ κ : SublinearFunction, ∀ ε > 0, ∃ B : Set X,
@@ -337,8 +349,10 @@ variable {x₀ : X} {κ : SublinearFunction}
 @[simp] theorem hasKappaVariation_const {E : Type*} [PseudoMetricSpace E] (c : E) :
     HasKappaVariation x₀ κ (Function.const X c) :=
   fun _ _ ε hε ↦ ⟨∅, Bornology.isBounded_empty, fun _ _ _ _ _ ↦ by simpa using hε.le⟩
+
 @[simp] theorem hasKappaVariation_zero {E : Type*} [SeminormedAddCommGroup E] :
     HasKappaVariation x₀ κ (0 : X → E) := hasKappaVariation_const 0
+
 @[simp] theorem hasKappaVariation_one {R : Type*} [PseudoMetricSpace R] [One R] :
     HasKappaVariation x₀ κ (1 : X → R) := hasKappaVariation_const 1
 
@@ -422,6 +436,7 @@ def IsKappaSlowlyOscillating (x₀ : X) (κ : SublinearFunction) {E : Type*} [Ps
 theorem isKappaSlowlyOscillating_def (x₀ : X) (κ : SublinearFunction) {E : Type*}
     [PseudoMetricSpace E] (f : X →ᵇ E) :
     IsKappaSlowlyOscillating x₀ κ f = HasKappaVariation x₀ κ (f : X → E) := by rfl
+
 @[simp, grind =] theorem isKappaSlowlyOscillating_iff {x₀ : X} {κ : SublinearFunction}
     {E : Type*} [PseudoMetricSpace E] {f : X →ᵇ E} :
     IsKappaSlowlyOscillating x₀ κ f ↔ HasKappaVariation x₀ κ (f : X → E) := Iff.rfl
@@ -434,6 +449,7 @@ def IsSublinearlySlowlyOscillating (x₀ : X) {E : Type*} [PseudoMetricSpace E]
 theorem isSublinearlySlowlyOscillating_def (x₀ : X) {E : Type*} [PseudoMetricSpace E]
     (f : X →ᵇ E) :
     IsSublinearlySlowlyOscillating x₀ f = HasSublinearVariation x₀ (f : X → E) := by rfl
+
 @[simp, grind =] theorem isSublinearlySlowlyOscillating_iff {x₀ : X} {E : Type*}
     [PseudoMetricSpace E] {f : X →ᵇ E} :
     IsSublinearlySlowlyOscillating x₀ f ↔ HasSublinearVariation x₀ (f : X → E) := Iff.rfl
@@ -683,10 +699,12 @@ noncomputable def kappaQGStarSubalgebra (x₀ : X) (κ : SublinearFunction) :
 theorem kappaQGStarSubalgebra_def (x₀ : X) (κ : SublinearFunction) :
     (kappaQGStarSubalgebra x₀ κ : Set (X →ᵇ ℂ)) =
       {f | IsGeometricallySlowlyOscillating f ∧ IsKappaSlowlyOscillating x₀ κ f} := by rfl
+
 @[simp, grind =] theorem mem_kappaQGStarSubalgebra_iff {x₀ : X} {κ : SublinearFunction}
     {f : X →ᵇ ℂ} :
     f ∈ kappaQGStarSubalgebra x₀ κ ↔
       IsGeometricallySlowlyOscillating f ∧ IsKappaSlowlyOscillating x₀ κ f := Iff.rfl
+
 instance isClosed_kappaQGStarSubalgebra (x₀ : X) (κ : SublinearFunction) :
     IsClosed (kappaQGStarSubalgebra x₀ κ : Set (X →ᵇ ℂ)) :=
   IsGeometricallySlowlyOscillating.isClosed.inter IsKappaSlowlyOscillating.isClosed
@@ -725,9 +743,11 @@ noncomputable def sublinearQGStarSubalgebra (x₀ : X) : StarSubalgebra ℂ (X �
 theorem sublinearQGStarSubalgebra_def (x₀ : X) :
     (sublinearQGStarSubalgebra x₀ : Set (X →ᵇ ℂ)) =
       {f | IsGeometricallySlowlyOscillating f ∧ IsSublinearlySlowlyOscillating x₀ f} := by rfl
+
 @[simp, grind =] theorem mem_sublinearQGStarSubalgebra_iff {x₀ : X} {f : X →ᵇ ℂ} :
     f ∈ sublinearQGStarSubalgebra x₀ ↔
       IsGeometricallySlowlyOscillating f ∧ IsSublinearlySlowlyOscillating x₀ f := Iff.rfl
+
 instance isClosed_sublinearQGStarSubalgebra (x₀ : X) :
     IsClosed (sublinearQGStarSubalgebra x₀ : Set (X →ᵇ ℂ)) :=
   IsGeometricallySlowlyOscillating.isClosed.inter IsSublinearlySlowlyOscillating.isClosed
@@ -769,9 +789,11 @@ def KappaTracks (x₀ : X) (κ : SublinearFunction) (g h : ℕ → X) : Prop :=
 
 theorem kappaTracks_def (x₀ : X) (κ : SublinearFunction) (g h : ℕ → X) : KappaTracks x₀ κ g h =
     (∃ C : ℝ, 1 ≤ C ∧ ∃ N : ℕ, ∀ t ≥ N, dist (g t) (h t) ≤ C * κ (dist x₀ (g t))) := by rfl
+
 @[simp, grind =] theorem kappaTracks_iff {x₀ : X} {κ : SublinearFunction} {g h : ℕ → X} :
     KappaTracks x₀ κ g h ↔
       ∃ C : ℝ, 1 ≤ C ∧ ∃ N : ℕ, ∀ t ≥ N, dist (g t) (h t) ≤ C * κ (dist x₀ (g t)) := Iff.rfl
+
 /-- Radial $\kappa$-tracking is reflexive. -/
 theorem KappaTracks.refl (x₀ : X) (κ : SublinearFunction) (g : ℕ → X) : KappaTracks x₀ κ g g :=
   ⟨1, le_rfl, 0, fun t _ ↦ by rw [dist_self, one_mul]; exact κ.nonneg dist_nonneg⟩
@@ -783,6 +805,7 @@ def KappaTracksParam (κ : SublinearFunction) (g h : ℕ → X) : Prop :=
 
 theorem kappaTracksParam_def (κ : SublinearFunction) (g h : ℕ → X) : KappaTracksParam κ g h =
     (∃ M : ℝ, 0 < M ∧ ∃ N : ℕ, ∀ t ≥ N, dist (g t) (h t) ≤ M * κ (t : ℝ)) := by rfl
+
 @[simp, grind =] theorem kappaTracksParam_iff {κ : SublinearFunction} {g h : ℕ → X} :
     KappaTracksParam κ g h ↔
       ∃ M : ℝ, 0 < M ∧ ∃ N : ℕ, ∀ t ≥ N, dist (g t) (h t) ≤ M * κ (t : ℝ) := Iff.rfl
@@ -824,6 +847,7 @@ def SublinearlyTracks (g h : ℕ → X) : Prop :=
 
 theorem sublinearlyTracks_def (g h : ℕ → X) :
     SublinearlyTracks g h = Tendsto (fun t : ℕ ↦ dist (g t) (h t) / (t : ℝ)) atTop (𝓝 0) := by rfl
+
 @[simp, grind =] theorem sublinearlyTracks_iff {g h : ℕ → X} :
     SublinearlyTracks g h ↔ Tendsto (fun t : ℕ ↦ dist (g t) (h t) / (t : ℝ)) atTop (𝓝 0) := Iff.rfl
 

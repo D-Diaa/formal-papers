@@ -52,16 +52,22 @@ variable {X : Type u}
 /-- Canonical `Fintype` structure on the block quotient `Quotient a.toSetoid` for finite `X`. -/
 noncomputable instance instFintypeQuotient [Fintype X] (a : PartitionDiagram X) :
     Fintype (Quotient a.toSetoid) := Fintype.ofFinite _
+
 /-- A partition diagram `a` is *propagating* if `a.dom = Set.univ ∧ a.codom = Set.univ`. -/
 def IsPropagating (a : PartitionDiagram X) : Prop := a.dom = Set.univ ∧ a.codom = Set.univ
+
 lemma isPropagating_def (a : PartitionDiagram X) :
     a.IsPropagating = (a.dom = Set.univ ∧ a.codom = Set.univ) := rfl
+
 @[simp, grind =] theorem isPropagating_iff {a : PartitionDiagram X} :
     a.IsPropagating ↔ a.dom = Set.univ ∧ a.codom = Set.univ := Iff.rfl
+
 theorem IsPropagating.dom_eq_univ {a : PartitionDiagram X} (ha : a.IsPropagating) :
     a.dom = Set.univ := ha.1
+
 theorem IsPropagating.codom_eq_univ {a : PartitionDiagram X} (ha : a.IsPropagating) :
     a.codom = Set.univ := ha.2
+
 /-- A partition diagram `a` is propagating iff every equivalence class of `a.toSetoid` contains at
 least one upper vertex `Sum.inl x` and at least one lower vertex `Sum.inr y`. -/
 theorem isPropagating_iff_forall_quotient {a : PartitionDiagram X} :
@@ -80,9 +86,11 @@ theorem isPropagating_iff_forall_quotient {a : PartitionDiagram X} :
       exact mem_dom_iff.mpr ⟨y, a.rel_symm (Quotient.exact hy)⟩
     · obtain ⟨x, hx⟩ := (hq (Quotient.mk a.toSetoid (Sum.inr y))).1
       exact mem_codom_iff.mpr ⟨x, Quotient.exact hx⟩
+
 /-- The identity partition diagram `1` is propagating. -/
 theorem isPropagating_one : (1 : PartitionDiagram X).IsPropagating :=
   ⟨dom_one X, codom_one X⟩
+
 /-- Propagating partition diagrams are closed under diagram multiplication. -/
 theorem IsPropagating.mul {a b : PartitionDiagram X}
     (ha : a.IsPropagating) (hb : b.IsPropagating) : (a * b).IsPropagating := by
@@ -93,12 +101,15 @@ theorem IsPropagating.mul {a b : PartitionDiagram X}
   · obtain ⟨y, hyz⟩ := mem_codom_iff.mp (hb.2 ▸ Set.mem_univ z)
     obtain ⟨x, hxy⟩ := mem_codom_iff.mp (ha.2 ▸ Set.mem_univ y)
     exact mem_codom_iff.mpr ⟨x, mul_rel_inl_inr_iff.mpr ⟨y, y, hxy, hyz, (a.coker ⊔ b.ker).refl' y⟩⟩
+
 /-- Propagating partition diagrams are closed under `star`. -/
 theorem IsPropagating.star {a : PartitionDiagram X} (ha : a.IsPropagating) :
     (star a).IsPropagating := ⟨(dom_star a).trans ha.2, (codom_star a).trans ha.1⟩
+
 @[grind =] theorem isPropagating_star_iff {a : PartitionDiagram X} :
     (star a).IsPropagating ↔ a.IsPropagating :=
   ⟨fun h ↦ by simpa only [star_star] using h.star, IsPropagating.star⟩
+
 /-- Every full-domain symmetric projection `projOfSetoid σ` is propagating. -/
 theorem isPropagating_projOfSetoid (σ : Setoid X) : (projOfSetoid σ).IsPropagating :=
   ⟨projOfSetoid_dom σ, projOfSetoid_codom σ⟩
@@ -119,80 +130,108 @@ section AlgebraicStructure
 variable {X : Type u}
 theorem toDiagram_injective : Function.Injective (toDiagram (X := X)) :=
   fun _ _ h ↦ PropagatingPartition.ext h
+
 theorem ext_rel_iff {a b : PropagatingPartition X} :
     a = b ↔ ∀ u v, a.toDiagram.Rel u v ↔ b.toDiagram.Rel u v :=
   (PropagatingPartition.ext_iff).trans PartitionDiagram.ext_rel_iff
+
 /-- Finiteness of `PropagatingPartition X` for finite `X`. -/
 instance instFinite [Finite X] : Finite (PropagatingPartition X) :=
   Finite.of_injective toDiagram toDiagram_injective
+
 /-- `Fintype` structure on `PropagatingPartition X` for `Fintype X`. -/
 noncomputable instance instFintype [Fintype X] : Fintype (PropagatingPartition X) :=
   Fintype.ofFinite _
+
 /-- Classical decidable equality on `PropagatingPartition X`. -/
 noncomputable instance instDecidableEq : DecidableEq (PropagatingPartition X) := Classical.decEq _
+
 /-- Multiplicative identity `1 : PropagatingPartition X`. -/
 instance instOne : One (PropagatingPartition X) := ⟨⟨1, PartitionDiagram.isPropagating_one⟩⟩
+
 @[simp, grind =] theorem toDiagram_one : (1 : PropagatingPartition X).toDiagram = 1 := rfl
+
 /-- Diagram multiplication on `PropagatingPartition X`. -/
 instance instMul : Mul (PropagatingPartition X) :=
   ⟨fun a b ↦ ⟨a.toDiagram * b.toDiagram, a.isPropagating.mul b.isPropagating⟩⟩
+
 @[simp, grind =] theorem toDiagram_mul (a b : PropagatingPartition X) :
     (a * b).toDiagram = a.toDiagram * b.toDiagram := rfl
+
 /-- Diagram involution `star` on `PropagatingPartition X`. -/
 instance instStar : Star (PropagatingPartition X) :=
   ⟨fun a ↦ ⟨star a.toDiagram, a.isPropagating.star⟩⟩
+
 @[simp, grind =] theorem toDiagram_star (a : PropagatingPartition X) :
     (star a).toDiagram = star a.toDiagram := rfl
+
 /-- Monoid structure on `PropagatingPartition X` induced from `PartitionDiagram X`. -/
 instance instMonoid : Monoid (PropagatingPartition X) where
   mul_assoc a b c := PropagatingPartition.ext (mul_assoc a.toDiagram b.toDiagram c.toDiagram)
   one_mul a := PropagatingPartition.ext (one_mul a.toDiagram)
   mul_one a := PropagatingPartition.ext (mul_one a.toDiagram)
+
 @[simp, grind =] theorem toDiagram_pow (a : PropagatingPartition X) (n : ℕ) :
     (a ^ n).toDiagram = a.toDiagram ^ n := by
   induction n with
   | zero => rfl
   | succ k ih => rw [pow_succ, pow_succ, toDiagram_mul, ih]
+
 /-- Involutive anti-automorphism structure `StarMul` on `PropagatingPartition X`. -/
 instance instStarMul : StarMul (PropagatingPartition X) where
   star_involutive a := PropagatingPartition.ext (star_star a.toDiagram)
   star_mul a b := PropagatingPartition.ext (star_mul a.toDiagram b.toDiagram)
+
 /-- Regular $*$-semigroup structure on `PropagatingPartition X`. -/
 instance instRegularStarSemigroup : RegularStarSemigroup (PropagatingPartition X) where
   mul_star_mul_self a :=
     PropagatingPartition.ext (RegularStarSemigroup.mul_star_mul_self a.toDiagram)
+
 /-- Canonical injective monoid homomorphism `PropagatingPartition X →* PartitionDiagram X`. -/
 def toDiagramHom : PropagatingPartition X →* PartitionDiagram X where
   toFun := toDiagram; map_one' := rfl; map_mul' _ _ := rfl
+
 lemma toDiagramHom_def : (toDiagramHom (X := X)) = ⟨⟨toDiagram, rfl⟩, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem toDiagramHom_apply (a : PropagatingPartition X) :
     toDiagramHom a = a.toDiagram := rfl
+
 /-- Symmetric propagating idempotent $\mathrm{id}_\sigma \in \mathrm{PP}_X$ for `σ : Setoid X`. -/
 def ofSetoid (σ : Setoid X) : PropagatingPartition X :=
   ⟨PartitionDiagram.projOfSetoid σ, PartitionDiagram.isPropagating_projOfSetoid σ⟩
+
 lemma ofSetoid_def (σ : Setoid X) :
     ofSetoid σ = ⟨PartitionDiagram.projOfSetoid σ, PartitionDiagram.isPropagating_projOfSetoid σ⟩ :=
   rfl
+
 @[simp, grind =] theorem toDiagram_ofSetoid (σ : Setoid X) :
     (ofSetoid σ).toDiagram = PartitionDiagram.projOfSetoid σ := rfl
+
 @[grind =] theorem ofSetoid_rel_iff {σ : Setoid X} {u v : X ⊕ X} :
     (ofSetoid σ).toDiagram.Rel u v ↔ σ (Sum.elim id id u) (Sum.elim id id v) :=
   PartitionDiagram.projOfSetoid_rel_iff
+
 theorem ofSetoid_injective : Function.Injective (ofSetoid (X := X)) := fun _ _ h ↦ by
   have hk := congrArg (PartitionDiagram.ker ∘ toDiagram) h
   simpa only [Function.comp_apply, toDiagram_ofSetoid, PartitionDiagram.projOfSetoid_ker] using hk
+
 @[simp, grind =] theorem ofSetoid_inj {σ τ : Setoid X} : ofSetoid σ = ofSetoid τ ↔ σ = τ :=
   ofSetoid_injective.eq_iff
+
 @[simp, grind =] theorem ofSetoid_bot : ofSetoid (⊥ : Setoid X) = 1 :=
   PropagatingPartition.ext PartitionDiagram.projOfSetoid_bot
+
 @[simp, grind =] theorem ofSetoid_star (σ : Setoid X) : star (ofSetoid σ) = ofSetoid σ :=
   PropagatingPartition.ext (PartitionDiagram.projOfSetoid_star σ)
+
 @[simp, grind =] theorem ofSetoid_mul (σ τ : Setoid X) :
     ofSetoid σ * ofSetoid τ = ofSetoid (σ ⊔ τ) :=
   PropagatingPartition.ext (PartitionDiagram.projOfSetoid_mul σ τ)
+
 /-- Every `ofSetoid σ` is an idempotent element of `PropagatingPartition X`. -/
 theorem isIdempotentElem_ofSetoid (σ : Setoid X) : IsIdempotentElem (ofSetoid σ) :=
   PropagatingPartition.ext (PartitionDiagram.projOfSetoid_isIdempotentElem σ)
+
 /-- Every idempotent `e : PropagatingPartition X` equals `ofSetoid e.toDiagram.ker`. -/
 theorem eq_ofSetoid_ker_of_isIdempotentElem {e : PropagatingPartition X}
     (he : IsIdempotentElem e) : e = ofSetoid e.toDiagram.ker := by
@@ -217,6 +256,7 @@ theorem eq_ofSetoid_ker_of_isIdempotentElem {e : PropagatingPartition X}
         (e.toDiagram.rel_trans hxy (e.toDiagram.rel_symm (hdiag y))),
       fun hxy ↦ e.toDiagram.rel_trans (e.toDiagram.rel_symm (hdiag x))
         (e.toDiagram.rel_trans hxy (hdiag y))⟩
+
 /-- Characterization of idempotents in `PropagatingPartition X`: `e` is idempotent iff upper-lower
 connectivity coincides with upper-upper connectivity and `star e = e`. -/
 theorem mem_idempotents_iff {e : PropagatingPartition X} :
@@ -235,10 +275,12 @@ theorem mem_idempotents_iff {e : PropagatingPartition X} :
       PartitionDiagram.mem_projections_iff.mpr
         ⟨hkc, e.isPropagating.1.trans e.isPropagating.2.symm, fun x _ ↦ hdiag x⟩
     exact PropagatingPartition.ext (RegularStarSemigroup.mem_projections_iff.mp hproj).1
+
 theorem isIdempotentElem_iff {e : PropagatingPartition X} :
     IsIdempotentElem e ↔ (∀ x y : X, e.toDiagram.Rel (Sum.inl x) (Sum.inr y) ↔
       e.toDiagram.Rel (Sum.inl x) (Sum.inl y)) ∧ star e = e :=
   InverseSemigroup.mem_idempotents_iff_isIdempotentElem.symm.trans mem_idempotents_iff
+
 /-- `e : PropagatingPartition X` is idempotent iff `e = ofSetoid σ` for some `σ : Setoid X`. -/
 theorem mem_idempotents_iff_exists_setoid {e : PropagatingPartition X} :
     e ∈ InverseSemigroup.idempotents (PropagatingPartition X) ↔ ∃ σ : Setoid X, e = ofSetoid σ :=
@@ -246,19 +288,23 @@ theorem mem_idempotents_iff_exists_setoid {e : PropagatingPartition X} :
       (InverseSemigroup.mem_idempotents_iff_isIdempotentElem.mp he)⟩,
     fun ⟨σ, hσ⟩ ↦ hσ ▸ InverseSemigroup.mem_idempotents_iff_isIdempotentElem.mpr
       (isIdempotentElem_ofSetoid σ)⟩
+
 /-- Any two idempotents in `PropagatingPartition X` commute. -/
 theorem mul_comm_of_isIdempotentElem {e f : PropagatingPartition X}
     (he : IsIdempotentElem e) (hf : IsIdempotentElem f) : e * f = f * e := by
   rw [eq_ofSetoid_ker_of_isIdempotentElem he, eq_ofSetoid_ker_of_isIdempotentElem hf,
     ofSetoid_mul, ofSetoid_mul, sup_comm]
+
 /-- Canonical `InverseSemigroup` structure on `PropagatingPartition X`. -/
 instance instInverseSemigroup : InverseSemigroup (PropagatingPartition X) where
   mul_star_mul_self := RegularStarSemigroup.mul_star_mul_self
   comm_of_idempotent he hf := mul_comm_of_isIdempotentElem
     (InverseSemigroup.mem_idempotents_iff_isIdempotentElem.mp he)
     (InverseSemigroup.mem_idempotents_iff_isIdempotentElem.mp hf)
+
 /-- Canonical diamond-free `InverseMonoid` structure on `PropagatingPartition X`. -/
 instance instInverseMonoid : InverseMonoid (PropagatingPartition X) := {}
+
 @[simp, grind =] theorem mul_star_self_eq_ofSetoid_ker (a : PropagatingPartition X) :
     a * star a = ofSetoid a.toDiagram.ker := by
   have he : IsIdempotentElem (a * star a) :=
@@ -267,6 +313,7 @@ instance instInverseMonoid : InverseMonoid (PropagatingPartition X) := {}
   calc a * star a = ofSetoid (a * star a).toDiagram.ker := eq_ofSetoid_ker_of_isIdempotentElem he
     _ = ofSetoid a.toDiagram.ker := by
         rw [toDiagram_mul, toDiagram_star, PartitionDiagram.ker_mul_star]
+
 @[simp, grind =] theorem star_mul_self_eq_ofSetoid_coker (a : PropagatingPartition X) :
     star a * a = ofSetoid a.toDiagram.coker := by
   simpa only [star_star, toDiagram_star, PartitionDiagram.ker_star] using
@@ -278,8 +325,10 @@ section NumBlocksAndGreen
 variable {X : Type u}
 /-- Number of blocks $\ell(a) = \mathrm{rank}(a)$ of `a : PropagatingPartition X`. -/
 noncomputable def numBlocks (a : PropagatingPartition X) : ℕ := a.toDiagram.rank
+
 lemma numBlocks_def (a : PropagatingPartition X) :
     a.numBlocks = a.toDiagram.rank := rfl
+
 /-- `a.numBlocks` equals `Fintype.card (Quotient a.toDiagram.toSetoid)`. -/
 theorem numBlocks_eq_card_quotient [Fintype X] (a : PropagatingPartition X) :
     a.numBlocks = Fintype.card (Quotient a.toDiagram.toSetoid) := by
@@ -287,34 +336,43 @@ theorem numBlocks_eq_card_quotient [Fintype X] (a : PropagatingPartition X) :
   have hprop := PartitionDiagram.isPropagating_iff_forall_quotient.mp a.isPropagating
   exact Nat.card_congr { toFun := Subtype.val, invFun := fun q ↦ ⟨q, hprop q⟩
                          left_inv := fun ⟨_, _⟩ ↦ rfl, right_inv := fun _ ↦ rfl }
+
 /-- `a.numBlocks` equals `Nat.card (Quotient a.toDiagram.ker)`. -/
 theorem numBlocks_eq_natCard_quotient_ker [Finite X] (a : PropagatingPartition X) :
     a.numBlocks = Nat.card (Quotient a.toDiagram.ker) := by
   cases nonempty_fintype X
   have h := a.toDiagram.ntu_add_rank
   rwa [PartitionDiagram.ntu_eq_zero_iff_dom_eq_univ.mpr a.isPropagating.1, zero_add] at h
+
 /-- `a.numBlocks` equals `Nat.card (Quotient a.toDiagram.coker)`. -/
 theorem numBlocks_eq_natCard_quotient_coker [Finite X] (a : PropagatingPartition X) :
     a.numBlocks = Nat.card (Quotient a.toDiagram.coker) := by
   cases nonempty_fintype X
   have h := a.toDiagram.ntd_add_rank
   rwa [PartitionDiagram.ntd_eq_zero_iff_codom_eq_univ.mpr a.isPropagating.2, zero_add] at h
+
 @[simp, grind =] theorem numBlocks_one [Fintype X] :
     (1 : PropagatingPartition X).numBlocks = Fintype.card X := PartitionDiagram.rank_one_eq_card X
+
 @[simp, grind =] theorem numBlocks_star (a : PropagatingPartition X) :
     (star a).numBlocks = a.numBlocks := PartitionDiagram.rank_star a.toDiagram
+
 @[simp, grind =] theorem numBlocks_ofSetoid (σ : Setoid X) :
     (ofSetoid σ).numBlocks = Nat.card (Quotient σ) := PartitionDiagram.projOfSetoid_rank σ
+
 theorem numBlocks_mul_le_left [Finite X] (a b : PropagatingPartition X) :
     (a * b).numBlocks ≤ a.numBlocks := by
   cases nonempty_fintype X; exact PartitionDiagram.rank_mul_le_left a.toDiagram b.toDiagram
+
 theorem numBlocks_mul_le_right [Finite X] (a b : PropagatingPartition X) :
     (a * b).numBlocks ≤ b.numBlocks := by
   cases nonempty_fintype X; exact PartitionDiagram.rank_mul_le_right a.toDiagram b.toDiagram
+
 /-- Two-sided block-count monotonicity $\ell(a b) \le \min(\ell(a), \ell(b))$. -/
 theorem numBlocks_mul_le_min [Finite X] (a b : PropagatingPartition X) :
     (a * b).numBlocks ≤ min a.numBlocks b.numBlocks :=
   le_min (numBlocks_mul_le_left a b) (numBlocks_mul_le_right a b)
+
 /-- On any nonempty finite type `X`, every propagating partition has at least one block. -/
 theorem one_le_numBlocks [Finite X] [Nonempty X] (a : PropagatingPartition X) :
     1 ≤ a.numBlocks := by
@@ -323,34 +381,42 @@ theorem one_le_numBlocks [Finite X] [Nonempty X] (a : PropagatingPartition X) :
   have _ : Nonempty (Quotient a.toDiagram.toSetoid) :=
     ⟨Quotient.mk a.toDiagram.toSetoid (Sum.inl x₀)⟩
   exact Fintype.card_pos
+
 /-- Every propagating partition on `X` has at most `Fintype.card X` blocks. -/
 theorem numBlocks_le_card [Fintype X] (a : PropagatingPartition X) :
     a.numBlocks ≤ Fintype.card X := PartitionDiagram.rank_le_card a.toDiagram
+
 /-- Characterization of Green's $\mathcal{R}$-relation on `PropagatingPartition X`. -/
 theorem greenR_iff {a b : PropagatingPartition X} :
     GreenR a b ↔ a.toDiagram.ker = b.toDiagram.ker := by
   rw [InverseSemigroup.greenR_iff_mul_star_eq, mul_star_self_eq_ofSetoid_ker,
     mul_star_self_eq_ofSetoid_ker, ofSetoid_inj]
+
 /-- Characterization of Green's $\mathcal{L}$-relation on `PropagatingPartition X`. -/
 theorem greenL_iff {a b : PropagatingPartition X} :
     GreenL a b ↔ a.toDiagram.coker = b.toDiagram.coker := by
   rw [InverseSemigroup.greenL_iff_star_mul_eq, star_mul_self_eq_ofSetoid_coker,
     star_mul_self_eq_ofSetoid_coker, ofSetoid_inj]
+
 /-- Characterization of Green's $\mathcal{H}$-relation on `PropagatingPartition X`. -/
 theorem greenH_iff {a b : PropagatingPartition X} :
     GreenH a b ↔ a.toDiagram.ker = b.toDiagram.ker ∧ a.toDiagram.coker = b.toDiagram.coker := by
   rw [Semigroup.greenH_iff, greenL_iff, greenR_iff, and_comm]
+
 theorem greenR_toDiagram_iff {a b : PropagatingPartition X} :
     GreenR a.toDiagram b.toDiagram ↔ GreenR a b := by
   rw [PartitionDiagram.greenR_iff, greenR_iff, a.isPropagating.1, b.isPropagating.1]
   simp only [true_and]
+
 theorem greenL_toDiagram_iff {a b : PropagatingPartition X} :
     GreenL a.toDiagram b.toDiagram ↔ GreenL a b := by
   rw [PartitionDiagram.greenL_iff, greenL_iff, a.isPropagating.2, b.isPropagating.2]
   simp only [true_and]
+
 theorem greenH_toDiagram_iff {a b : PropagatingPartition X} :
     GreenH a.toDiagram b.toDiagram ↔ GreenH a b := by
   rw [Semigroup.greenH_iff, Semigroup.greenH_iff, greenL_toDiagram_iff, greenR_toDiagram_iff]
+
 /-- FitzGerald–Leech characterization of Green's $\mathcal{D}$-relation on finite
 `PropagatingPartition X`: `GreenD a b ↔ a.numBlocks = b.numBlocks`. -/
 theorem greenD_iff_numBlocks_eq [Finite X] {a b : PropagatingPartition X} :
@@ -370,6 +436,7 @@ theorem greenD_iff_numBlocks_eq [Finite X] {a b : PropagatingPartition X} :
   exact ⟨⟨PartitionDiagram.diagramOfTransversalEquiv a.toDiagram b.toDiagram e,
       ⟨hdom.trans b.isPropagating.1, hcodom.trans a.isPropagating.2⟩⟩,
     greenL_iff.mpr hcoker.symm, greenR_iff.mpr hker⟩
+
 /-- FitzGerald–Leech characterization of Green's $\mathcal{J}$-relation on finite
 `PropagatingPartition X`: `GreenJ a b ↔ a.numBlocks = b.numBlocks`. -/
 theorem greenJ_iff_numBlocks_eq [Finite X] {a b : PropagatingPartition X} :
@@ -381,23 +448,31 @@ end NumBlocksAndGreen
 section MaximalSubgroupsFin
 /-- Clamping map $\pi_{k, i} : \mathrm{Fin}\,k \to \mathrm{Fin}\,i$ ($x \mapsto \min(x, i - 1)$). -/
 def clampFin (k i : ℕ) (hi1 : 1 ≤ i) (x : Fin k) : Fin i := ⟨min x.1 (i - 1), by omega⟩
+
 lemma clampFin_def (k i : ℕ) (hi1 : 1 ≤ i) (x : Fin k) :
     clampFin k i hi1 x = ⟨min x.1 (i - 1), by omega⟩ := rfl
+
 @[simp, grind =] theorem val_clampFin (k i : ℕ) (hi1 : 1 ≤ i) (x : Fin k) :
     (clampFin k i hi1 x).1 = min x.1 (i - 1) := rfl
+
 private lemma clampFin_castLE {k i : ℕ} (hi1 : 1 ≤ i) (hik : i ≤ k) (r : Fin i) :
     clampFin k i hi1 ⟨r.1, Nat.lt_of_lt_of_le r.2 hik⟩ = r := by
   change (⟨min r.1 (i - 1), _⟩ : Fin i) = r; exact Fin.ext (Nat.min_eq_left (by have := r.2; omega))
+
 /-- Block-labeling map `Fin k ⊕ Fin k → Fin i` for $\sigma[k] \in \mathrm{PP}_k$. -/
 def embedPermLabel (k i : ℕ) (hi1 : 1 ≤ i) (σ : Equiv.Perm (Fin i)) : Fin k ⊕ Fin k → Fin i :=
   Sum.elim (fun x ↦ σ.symm (clampFin k i hi1 x)) (clampFin k i hi1)
+
 lemma embedPermLabel_def (k i : ℕ) (hi1 : 1 ≤ i) (σ : Equiv.Perm (Fin i)) :
     embedPermLabel k i hi1 σ =
       Sum.elim (fun x ↦ σ.symm (clampFin k i hi1 x)) (clampFin k i hi1) := rfl
+
 @[simp, grind =] theorem embedPermLabel_inl (k i : ℕ) (hi1 : 1 ≤ i) (σ : Equiv.Perm (Fin i))
     (x : Fin k) : embedPermLabel k i hi1 σ (Sum.inl x) = σ.symm (clampFin k i hi1 x) := rfl
+
 @[simp, grind =] theorem embedPermLabel_inr (k i : ℕ) (hi1 : 1 ≤ i) (σ : Equiv.Perm (Fin i))
     (y : Fin k) : embedPermLabel k i hi1 σ (Sum.inr y) = clampFin k i hi1 y := rfl
+
 /-- The underlying diagram of `embedPermLabel` is propagating whenever `1 ≤ i ≤ k`. -/
 theorem isPropagating_embedPermLabel (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k)
     (σ : Equiv.Perm (Fin i)) :
@@ -411,27 +486,33 @@ theorem isPropagating_embedPermLabel (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k)
     refine PartitionDiagram.mem_codom_iff.mpr ⟨⟨s.1, Nat.lt_of_lt_of_le s.2 hik⟩, ?_⟩
     change embedPermLabel k i hi1 σ (Sum.inl _) = embedPermLabel k i hi1 σ (Sum.inr y)
     rw [embedPermLabel_inl, embedPermLabel_inr, clampFin_castLE hi1 hik s, Equiv.symm_apply_apply]
+
 /-- The propagating lift $\sigma[k] \in \mathrm{PP}_k$ of `σ : Equiv.Perm (Fin i)` ($1 \le i \le
 k$), adjoining $\{i, \dots, k - 1\}$ to the block containing upper $i - 1$ and
 $\{\overline{i}, \dots, \overline{k - 1}\}$ to the block containing lower $\overline{i - 1}$. -/
 def embedPerm (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) (σ : Equiv.Perm (Fin i)) :
     PropagatingPartition (Fin k) :=
   ⟨⟨Setoid.ker (embedPermLabel k i hi1 σ)⟩, isPropagating_embedPermLabel k i hi1 hik σ⟩
+
 lemma embedPerm_def (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) (σ : Equiv.Perm (Fin i)) :
     embedPerm k i hi1 hik σ =
       ⟨⟨Setoid.ker (embedPermLabel k i hi1 σ)⟩, isPropagating_embedPermLabel k i hi1 hik σ⟩ := rfl
+
 @[simp, grind =] theorem embedPerm_rel_iff {k i : ℕ} {hi1 : 1 ≤ i} {hik : i ≤ k}
     {σ : Equiv.Perm (Fin i)} {u v : Fin k ⊕ Fin k} :
     (embedPerm k i hi1 hik σ).toDiagram.Rel u v ↔
       embedPermLabel k i hi1 σ u = embedPermLabel k i hi1 σ v := Iff.rfl
+
 @[simp, grind =] theorem embedPerm_ker (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k)
     (σ : Equiv.Perm (Fin i)) :
     (embedPerm k i hi1 hik σ).toDiagram.ker = Setoid.ker (clampFin k i hi1) :=
   Setoid.ext fun _ _ ↦ σ.symm.injective.eq_iff
+
 @[simp, grind =] theorem embedPerm_coker (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k)
     (σ : Equiv.Perm (Fin i)) :
     (embedPerm k i hi1 hik σ).toDiagram.coker = Setoid.ker (clampFin k i hi1) :=
   Setoid.ext fun _ _ ↦ Iff.rfl
+
 /-- Multiplicativity `(σ * τ)[k] = σ[k] * τ[k]` of `PropagatingPartition.embedPerm`. -/
 @[simp, grind =] theorem embedPerm_mul (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k)
     (σ τ : Equiv.Perm (Fin i)) :
@@ -470,6 +551,7 @@ lemma embedPerm_def (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) (σ : Equiv.Perm
         embedPermLabel k i hi1 (σ * τ) w := by rintro (x | z) <;> rfl
     change η (Sum.elim (0, ·) (2, ·) u) = η (Sum.elim (0, ·) (2, ·) v) at h'
     rwa [h02 u, h02 v] at h'
+
 /-- Involution compatibility `star (σ[k]) = (σ⁻¹)[k]` of `PropagatingPartition.embedPerm`. -/
 @[simp, grind =] theorem embedPerm_star (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k)
     (σ : Equiv.Perm (Fin i)) :
@@ -484,6 +566,7 @@ lemma embedPerm_def (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) (σ : Equiv.Perm
         embedPerm_rel_iff, embedPermLabel_inl, embedPermLabel_inr, Equiv.Perm.inv_def,
         Equiv.symm_symm]; exact Equiv.symm_apply_eq σ
     · exact σ.symm.injective.eq_iff
+
 /-- Every permutation lift `σ[k]` has `i` blocks. -/
 @[simp, grind =] theorem numBlocks_embedPerm (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k)
     (σ : Equiv.Perm (Fin i)) : (embedPerm k i hi1 hik σ).numBlocks = i := by
@@ -494,6 +577,7 @@ lemma embedPerm_def (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) (σ : Equiv.Perm
       induction q₂ using Quotient.inductionOn with | _ x₂ => exact Quotient.sound h,
     fun r ↦ ⟨Quotient.mk _ ⟨r.1, Nat.lt_of_lt_of_le r.2 hik⟩, clampFin_castLE hi1 hik r⟩⟩)).trans
       (by rw [Nat.card_eq_fintype_card, Fintype.card_fin])
+
 /-- `PropagatingPartition.embedPerm` is injective on `Equiv.Perm (Fin i)`. -/
 theorem embedPerm_injective (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) :
     Function.Injective (embedPerm k i hi1 hik) := fun σ τ h ↦ by
@@ -506,36 +590,45 @@ theorem embedPerm_injective (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) :
   rw [embedPerm_rel_iff, embedPermLabel_inl, embedPermLabel_inr,
     clampFin_castLE hi1 hik (σ r), clampFin_castLE hi1 hik r] at hτ
   exact congrArg Fin.val ((Equiv.symm_apply_eq τ).mp hτ)
+
 /-- Canonical idempotent $e_i \in J_i \subseteq \mathrm{PP}_k$ ($1 \le i \le k$). -/
 def canonicalIdem (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) : PropagatingPartition (Fin k) :=
   embedPerm k i hi1 hik 1
+
 lemma canonicalIdem_def (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) :
     canonicalIdem k i hi1 hik = embedPerm k i hi1 hik 1 := rfl
+
 /-- The identity permutation lifts to `canonicalIdem`: `1[k] = canonicalIdem`. -/
 @[simp, grind =] theorem embedPerm_one (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) :
     embedPerm k i hi1 hik 1 = canonicalIdem k i hi1 hik := rfl
+
 /-- `canonicalIdem k i hi1 hik` equals `ofSetoid (Setoid.ker (clampFin k i hi1))`. -/
 theorem canonicalIdem_eq_ofSetoid (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) :
     canonicalIdem k i hi1 hik = ofSetoid (Setoid.ker (clampFin k i hi1)) :=
   ext_rel_iff.mpr fun u v ↦ by
     rw [canonicalIdem_def, embedPerm_rel_iff, ofSetoid_rel_iff]
     rcases u with x | x <;> rcases v with y | y <;> rfl
+
 @[simp, grind =] theorem canonicalIdem_rel_iff {k i : ℕ} {hi1 : 1 ≤ i} {hik : i ≤ k}
     {u v : Fin k ⊕ Fin k} :
     (canonicalIdem k i hi1 hik).toDiagram.Rel u v ↔
       clampFin k i hi1 (Sum.elim id id u) = clampFin k i hi1 (Sum.elim id id v) := by
   rw [canonicalIdem_eq_ofSetoid, ofSetoid_rel_iff]; rfl
+
 /-- `canonicalIdem k i hi1 hik` is an idempotent element of `PropagatingPartition (Fin k)`. -/
 theorem isIdempotentElem_canonicalIdem (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) :
     IsIdempotentElem (canonicalIdem k i hi1 hik) := by
   rw [canonicalIdem_eq_ofSetoid]; exact isIdempotentElem_ofSetoid _
+
 /-- `canonicalIdem k i hi1 hik` has block count `i`. -/
 @[simp, grind =] theorem numBlocks_canonicalIdem (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) :
     (canonicalIdem k i hi1 hik).numBlocks = i := numBlocks_embedPerm k i hi1 hik 1
+
 theorem greenH_embedPerm_canonicalIdem (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k)
     (σ : Equiv.Perm (Fin i)) : GreenH (embedPerm k i hi1 hik σ) (canonicalIdem k i hi1 hik) := by
   rw [greenH_iff, canonicalIdem_def, embedPerm_ker, embedPerm_ker, embedPerm_coker, embedPerm_coker]
   exact ⟨rfl, rfl⟩
+
 /-- Group isomorphism $\mathfrak{S}_i \simeq^* G_{e_i}$ (`σ ↦ σ[k]`) between `Equiv.Perm (Fin i)`
 and the maximal subgroup of `PropagatingPartition (Fin k)` at `canonicalIdem k i hi1 hik`. -/
 noncomputable def embedPermMulEquiv (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) :
@@ -604,6 +697,7 @@ noncomputable def embedPermMulEquiv (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k) 
             clampFin k i hi1 (ι (clampFin k i hi1 y)) := (Setoid.ext_iff.mp hcoker _ _).mp
               (a.toDiagram.rel_trans (a.toDiagram.rel_symm (hg_rel (clampFin k i hi1 x))) hmid)
         rwa [hclamp_ι, hclamp_ι] at h'⟩
+
 @[simp, grind =] theorem coe_embedPermMulEquiv_apply (k i : ℕ) (hi1 : 1 ≤ i) (hik : i ≤ k)
     (σ : Equiv.Perm (Fin i)) :
     ((embedPermMulEquiv k i hi1 hik σ : InverseSemigroup.MaximalSubgroup
@@ -628,33 +722,43 @@ theorem existsUnique_idempotent_pow (x : M) :
         fun ⟨n, hn_pos, hn⟩ ↦ ⟨⟨n, hn_pos⟩, (Semigroup.ppow_eq_pow x ⟨n, hn_pos⟩).trans hn⟩⟩
   exact ⟨e, ⟨(hiff e).mp he_mem, he_idem⟩, fun y ⟨hy_pow, hy_idem⟩ ↦
     huniq y ⟨(hiff y).mpr hy_pow, hy_idem⟩⟩
+
 /-- The unique idempotent positive power $x^\omega$ of an element `x` in a finite monoid `M`. -/
 noncomputable def idempotentPow (x : M) : M :=
   Classical.choose (existsUnique_idempotent_pow x).exists
+
 lemma idempotentPow_def (x : M) :
     idempotentPow x = Classical.choose (existsUnique_idempotent_pow x).exists := rfl
+
 /-- `idempotentPow x` is a positive natural power `x ^ n` ($n > 0$). -/
 theorem exists_pos_pow_eq_idempotentPow (x : M) : ∃ n : ℕ, 0 < n ∧ x ^ n = idempotentPow x :=
   (Classical.choose_spec (existsUnique_idempotent_pow x).exists).1
+
 /-- `idempotentPow x` is idempotent. -/
 theorem isIdempotentElem_idempotentPow (x : M) : IsIdempotentElem (idempotentPow x) :=
   (Classical.choose_spec (existsUnique_idempotent_pow x).exists).2
+
 /-- Uniqueness characterization of `Monoid.idempotentPow`. -/
 theorem eq_idempotentPow_of_pow_eq {x e : M} {n : ℕ} (hn : 0 < n) (hpow : x ^ n = e)
     (he : IsIdempotentElem e) : e = idempotentPow x :=
   (existsUnique_idempotent_pow x).unique ⟨⟨n, hn, hpow⟩, he⟩
     (Classical.choose_spec (existsUnique_idempotent_pow x).exists)
+
 @[simp, grind =] theorem idempotentPow_of_isIdempotentElem {e : M} (he : IsIdempotentElem e) :
     idempotentPow e = e := (eq_idempotentPow_of_pow_eq Nat.one_pos (pow_one e) he).symm
+
 @[simp, grind =] theorem idempotentPow_one : idempotentPow (1 : M) = 1 :=
   idempotentPow_of_isIdempotentElem IsIdempotentElem.one
+
 /-- `x` commutes with its idempotent power `idempotentPow x`. -/
 theorem mul_idempotentPow_comm (x : M) : x * idempotentPow x = idempotentPow x * x := by
   obtain ⟨n, _, hn⟩ := exists_pos_pow_eq_idempotentPow x
   rw [← hn]; exact (Commute.refl x).pow_right n
+
 @[simp, grind =] theorem idempotentPow_idempotentPow (x : M) :
     idempotentPow (idempotentPow x) = idempotentPow x :=
   idempotentPow_of_isIdempotentElem (isIdempotentElem_idempotentPow x)
+
 /-- Monoid homomorphisms between finite monoids preserve `idempotentPow`. -/
 theorem map_idempotentPow {N : Type*} [Monoid N] [Finite N] (f : M →* N) (x : M) :
     f (idempotentPow x) = idempotentPow (f x) := by
@@ -662,21 +766,29 @@ theorem map_idempotentPow {N : Type*} [Monoid N] [Finite N] (f : M →* N) (x : 
   refine eq_idempotentPow_of_pow_eq hn_pos (by rw [← map_pow, hn]) ?_
   change f (idempotentPow x) * f (idempotentPow x) = _
   rw [← map_mul, (isIdempotentElem_idempotentPow x).eq]
+
 /-- The group part $x^{\omega + 1} = x x^\omega$ of an element `x` in a finite monoid `M`. -/
 noncomputable def groupPart (x : M) : M := x * idempotentPow x
+
 lemma groupPart_def (x : M) : groupPart x = x * idempotentPow x := rfl
+
 theorem groupPart_eq_idempotentPow_mul (x : M) : groupPart x = idempotentPow x * x :=
   mul_idempotentPow_comm x
+
 @[simp, grind =] theorem groupPart_mul_idempotentPow (x : M) :
     groupPart x * idempotentPow x = groupPart x := by
   rw [groupPart_def, mul_assoc, (isIdempotentElem_idempotentPow x).eq]
+
 @[simp, grind =] theorem idempotentPow_mul_groupPart (x : M) :
     idempotentPow x * groupPart x = groupPart x := by
   rw [groupPart_eq_idempotentPow_mul, ← mul_assoc, (isIdempotentElem_idempotentPow x).eq]
+
 @[simp, grind =] theorem groupPart_of_isIdempotentElem {e : M} (he : IsIdempotentElem e) :
     groupPart e = e := by rw [groupPart_def, idempotentPow_of_isIdempotentElem he, he.eq]
+
 @[simp, grind =] theorem groupPart_one : groupPart (1 : M) = 1 :=
   groupPart_of_isIdempotentElem IsIdempotentElem.one
+
 @[simp, grind =] theorem idempotentPow_groupPart (x : M) :
     idempotentPow (groupPart x) = idempotentPow x := by
   obtain ⟨n, hn_pos, hn⟩ := exists_pos_pow_eq_idempotentPow x
@@ -691,12 +803,15 @@ theorem groupPart_eq_idempotentPow_mul (x : M) : groupPart x = idempotentPow x *
   have hgn : (groupPart x) ^ n = idempotentPow x := by
     rw [groupPart_def, hcomm.mul_pow, hn, hpow_idem n hn_pos, (isIdempotentElem_idempotentPow x).eq]
   exact (eq_idempotentPow_of_pow_eq hn_pos hgn (isIdempotentElem_idempotentPow x)).symm
+
 @[simp, grind =] theorem groupPart_groupPart (x : M) : groupPart (groupPart x) = groupPart x := by
   rw [groupPart_def, idempotentPow_groupPart, groupPart_mul_idempotentPow]
+
 /-- Monoid homomorphisms between finite monoids preserve `groupPart`. -/
 theorem map_groupPart {N : Type*} [Monoid N] [Finite N] (f : M →* N) (x : M) :
     f (groupPart x) = groupPart (f x) := by
   rw [groupPart_def, groupPart_def, map_mul, map_idempotentPow]
+
 /-- For every `x : M`, `groupPart x` belongs to the maximal subgroup of `idempotentPow x`. -/
 theorem greenH_groupPart_idempotentPow (x : M) :
     Semigroup.GreenH (groupPart x) (idempotentPow x) := by
@@ -722,6 +837,7 @@ theorem greenH_groupPart_idempotentPow (x : M) :
       _ = idempotentPow x := by rw [hn, (isIdempotentElem_idempotentPow x).eq]
   refine ⟨Semigroup.greenL_monoid_iff.mpr ⟨⟨groupPart x, groupPart_mul_idempotentPow x⟩, ⟨w, hwg⟩⟩,
     Semigroup.greenR_monoid_iff.mpr ⟨⟨groupPart x, idempotentPow_mul_groupPart x⟩, ⟨w, hgw⟩⟩⟩
+
 /-- If `x` lies in the $\mathcal{H}$-class of an idempotent `f`, then `idempotentPow x = f`. -/
 theorem idempotentPow_eq_of_greenH_isIdempotentElem {x f : M}
     (hH : Semigroup.GreenH x f) (hf : IsIdempotentElem f) : idempotentPow x = f := by
@@ -737,21 +853,26 @@ theorem idempotentPow_eq_of_greenH_isIdempotentElem {x f : M}
       · rw [pow_succ]; exact hmul _ (ih hm) x hx_mem
   exact Semigroup.eq_of_mem_greenHClass_of_isIdempotentElem hf (hn ▸ hpow_mem n hn_pos)
     (isIdempotentElem_idempotentPow x)
+
 /-- If `x` lies in the $\mathcal{H}$-class of an idempotent `f`, then `groupPart x = x`. -/
 theorem groupPart_eq_self_of_greenH_isIdempotentElem {x f : M}
     (hH : Semigroup.GreenH x f) (hf : IsIdempotentElem f) : groupPart x = x := by
   rw [groupPart_def, idempotentPow_eq_of_greenH_isIdempotentElem hH hf]
   exact hf.mul_eq_left_of_greenLLE hH.greenL.1
+
 /-- **Steinberg's generalized conjugacy relation** $x \sim_M y$ on a finite monoid `M`. -/
 def IsGenConj (x y : M) : Prop :=
   ∃ u v : M, u * v = idempotentPow x ∧ v * u = idempotentPow y ∧ u * groupPart y * v = groupPart x
+
 lemma isGenConj_def (x y : M) :
     IsGenConj x y = ∃ u v : M,
       u * v = idempotentPow x ∧ v * u = idempotentPow y ∧ u * groupPart y * v = groupPart x := rfl
+
 @[simp, grind =] theorem isGenConj_iff {x y : M} :
     IsGenConj x y ↔ ∃ u v : M,
       u * v = idempotentPow x ∧ v * u = idempotentPow y ∧ u * groupPart y * v = groupPart x :=
   Iff.rfl
+
 /-- Normalized witness `(u', v')` for `IsGenConj x y` absorbed on both sides by `x^ω` and `y^ω`. -/
 theorem IsGenConj.exists_normalized {x y : M} (h : IsGenConj x y) :
     ∃ u' v' : M, u' * v' = idempotentPow x ∧ v' * u' = idempotentPow y ∧
@@ -803,13 +924,16 @@ theorem IsGenConj.exists_normalized {x y : M} (h : IsGenConj x y) :
         _ = v' := by rw [hey],
     by change (idempotentPow y * v * idempotentPow x) * idempotentPow x = _; rw [mul_assoc, hex],
     hugv, hvgu⟩
+
 @[refl] theorem IsGenConj.refl (x : M) : IsGenConj x x :=
   ⟨idempotentPow x, idempotentPow x, (isIdempotentElem_idempotentPow x).eq,
     (isIdempotentElem_idempotentPow x).eq,
     by rw [idempotentPow_mul_groupPart, groupPart_mul_idempotentPow]⟩
+
 @[symm] theorem IsGenConj.symm {x y : M} (h : IsGenConj x y) : IsGenConj y x :=
   let ⟨u', v', hu'v', hv'u', _, _, _, _, _, hvgu⟩ := h.exists_normalized
   ⟨v', u', hv'u', hu'v', hvgu⟩
+
 theorem IsGenConj.trans {x y z : M} (hxy : IsGenConj x y) (hyz : IsGenConj y z) :
     IsGenConj x z := by
   obtain ⟨u₁, v₁, hu₁v₁, hv₁u₁, _, hu₁y, _, _, hc₁, _⟩ := hxy.exists_normalized
@@ -822,21 +946,27 @@ theorem IsGenConj.trans {x y z : M} (hxy : IsGenConj x y) (hyz : IsGenConj y z) 
   · calc (u₁ * u₂) * groupPart z * (v₂ * v₁) = u₁ * (u₂ * groupPart z * v₂) * v₁ := by
           simp only [mul_assoc]
       _ = groupPart x := by rw [hc₂, hc₁]
+
 /-- `Monoid.IsGenConj` is an equivalence relation on any finite monoid `M`. -/
 theorem isGenConj_equivalence : Equivalence (IsGenConj (M := M)) :=
   ⟨IsGenConj.refl, IsGenConj.symm, IsGenConj.trans⟩
+
 variable (M) in
 /-- Setoid of Steinberg generalized conjugacy classes on a finite monoid `M`. -/
 def genConjSetoid : Setoid M := ⟨IsGenConj, isGenConj_equivalence⟩
+
 variable (M) in
 lemma genConjSetoid_def : genConjSetoid M = ⟨IsGenConj, isGenConj_equivalence⟩ := rfl
+
 @[simp, grind =] theorem genConjSetoid_rel_iff {x y : M} :
     (genConjSetoid M) x y ↔ IsGenConj x y := Iff.rfl
+
 /-- Every element `x : M` is generalized conjugate to its group part `groupPart x`. -/
 theorem isGenConj_groupPart (x : M) : IsGenConj x (groupPart x) :=
   ⟨idempotentPow x, idempotentPow x, (isIdempotentElem_idempotentPow x).eq,
     (idempotentPow_groupPart x).symm ▸ (isIdempotentElem_idempotentPow x).eq,
     by rw [groupPart_groupPart, idempotentPow_mul_groupPart, groupPart_mul_idempotentPow]⟩
+
 /-- On a finite group `G`, Steinberg generalized conjugacy coincides with `IsConj`. -/
 theorem isGenConj_iff_isConj_of_group {G : Type*} [Group G] [Finite G] {x y : G} :
     IsGenConj x y ↔ IsConj x y := by
@@ -888,6 +1018,7 @@ theorem trace_eq_trace_groupPart {M K V : Type*} [Finite M] [Monoid M] [Field K]
   have hdecomp : T = ρ (groupPart x) + T * Q := by
     change T = ρ (x * idempotentPow x) + T * (1 - P); rw [map_mul, mul_sub, mul_one, add_sub_cancel]
   rw [show ρ x = T from rfl, hdecomp, map_add, htr_zero, add_zero]
+
 /-- **Character trace invariance under generalized conjugacy**: if `Monoid.IsGenConj x y` in a
 finite monoid `M`, then `LinearMap.trace K V (ρ x) = LinearMap.trace K V (ρ y)`. -/
 theorem trace_eq_of_isGenConj {M K V : Type*} [Finite M] [Monoid M] [Field K]
@@ -918,6 +1049,7 @@ theorem isGenConj_of_isConj_maximalSubgroup {e : Semigroup.IdempotentPoset M}
   · rw [Monoid.groupPart_eq_self_of_greenH_isIdempotentElem g₁.2 e.isIdempotent,
       Monoid.groupPart_eq_self_of_greenH_isIdempotentElem g₂.2 e.isIdempotent]
     exact congrArg Subtype.val hc
+
 /-- **Steinberg's Proposition 7.4**: for any finite inverse monoid `M` and complete irredundant
 family `e : ι → M` of idempotent $\mathcal{J}$-class representatives, generalized conjugacy classes
 `Quotient (Monoid.genConjSetoid M)` correspond bijectively to
@@ -978,6 +1110,7 @@ noncomputable def genConjQuotientEquivSigmaConjClasses {ι : Type*} {e : ι → 
       calc c * (star c * (g : M) * c) * star c
           = (c * star c) * (g : M) * (c * star c) := by simp only [mul_assoc]
         _ = (g : M) := by rw [hcf, g.idempotent_mul_coe, g.coe_mul_idempotent]⟩).symm
+
 @[simp, grind =] theorem genConjQuotientEquivSigmaConjClasses_symm_mk {ι : Type*} {e : ι → M}
     (he : ∀ i : ι, IsIdempotentElem (e i))
     (hdisj : ∀ ⦃i j : ι⦄, Semigroup.GreenJ (e i) (e j) → i = j)
@@ -985,6 +1118,7 @@ noncomputable def genConjQuotientEquivSigmaConjClasses {ι : Type*} {e : ι → 
     (i : ι) (g : MaximalSubgroup ⟨e i, he i⟩) :
     (genConjQuotientEquivSigmaConjClasses he hdisj hcov).symm ⟨i, ConjClasses.mk g⟩ =
       Quotient.mk (Monoid.genConjSetoid M) (g : M) := rfl
+
 /-- Forward characterization of `InverseSemigroup.genConjQuotientEquivSigmaConjClasses`. -/
 theorem genConjQuotientEquivSigmaConjClasses_mk_eq_iff {ι : Type*} {e : ι → M}
     (he : ∀ i : ι, IsIdempotentElem (e i))
@@ -1013,6 +1147,7 @@ def conjClassesMulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H) :
   right_inv D := by
     obtain ⟨h, rfl⟩ := ConjClasses.exists_rep D
     change ConjClasses.mk (φ (φ.symm h)) = ConjClasses.mk h; rw [φ.apply_symm_apply]
+
 /-- For $k \ge 1$, the generalized conjugacy classes of `PropagatingPartition (Fin k)` are in
 canonical bijection with `(r : Fin k) × ConjClasses (Equiv.Perm (Fin (r.1 + 1)))`. -/
 noncomputable def genConjQuotientEquivSigmaPermConjClasses (k : ℕ) (hk : 1 ≤ k) :
@@ -1050,9 +1185,12 @@ end GenConjPPk
 
 section Fin3Witnesses
 private abbrev fin3E1 : PropagatingPartition (Fin 3) := canonicalIdem 3 1 (by omega) (by omega)
+
 private abbrev fin3E2 : PropagatingPartition (Fin 3) := canonicalIdem 3 2 (by omega) (by omega)
+
 private def fin3AsymLabel : Fin 3 ⊕ Fin 3 → Bool
   | Sum.inl 0 => false | Sum.inl _ => true | Sum.inr 2 => true | Sum.inr _ => false
+
 private def fin3Asym : PropagatingPartition (Fin 3) where
   toDiagram := ⟨Setoid.ker fin3AsymLabel⟩
   isPropagating := by
@@ -1063,17 +1201,20 @@ private def fin3Asym : PropagatingPartition (Fin 3) where
     · fin_cases y
       exacts [PartitionDiagram.mem_codom_iff.mpr ⟨0, rfl⟩,
         PartitionDiagram.mem_codom_iff.mpr ⟨0, rfl⟩, PartitionDiagram.mem_codom_iff.mpr ⟨1, rfl⟩]
+
 private lemma greenR_fin3E2_fin3Asym : GreenR fin3E2 fin3Asym :=
   greenR_iff.mpr (Setoid.ext fun x y ↦ by
     change clampFin 3 2 (by omega) x = clampFin 3 2 (by omega) y ↔
       fin3AsymLabel (Sum.inl x) = fin3AsymLabel (Sum.inl y)
     fin_cases x <;> fin_cases y <;> decide)
+
 /-- `PropagatingPartition (Fin 3)` is nontrivial. -/
 theorem nontrivial_fin3 : Nontrivial (PropagatingPartition (Fin 3)) :=
   ⟨⟨fin3E1, fin3E2, fun h ↦ by
     have hnum := congrArg numBlocks h
     dsimp only [fin3E1, fin3E2] at hnum
     rw [numBlocks_canonicalIdem, numBlocks_canonicalIdem] at hnum; omega⟩⟩
+
 /-- `PropagatingPartition (Fin 3)` is non-commutative (`a * b ≠ b * a`), even though its idempotents
 commute. -/
 theorem exists_not_comm_fin3 : ∃ a b : PropagatingPartition (Fin 3), a * b ≠ b * a := by
@@ -1083,6 +1224,7 @@ theorem exists_not_comm_fin3 : ∃ a b : PropagatingPartition (Fin 3), a * b ≠
     ((embedPerm_mul 3 3 (by omega) (by omega) σ τ).trans
       (h.trans (embedPerm_mul 3 3 (by omega) (by omega) τ σ).symm))
   exact absurd (congrArg (fun p : Equiv.Perm (Fin 3) ↦ p 0) hστ) (by decide)
+
 /-- Witness of $\mathcal{R}$-related elements in `PropagatingPartition (Fin 3)` that are not
 $\mathcal{L}$-related (hence `PropagatingPartition (Fin 3)` is not a Clifford semigroup). -/
 theorem exists_greenR_not_greenL_fin3 :
@@ -1092,6 +1234,7 @@ theorem exists_greenR_not_greenL_fin3 :
       fin3AsymLabel (Sum.inr 0) = fin3AsymLabel (Sum.inr 1) :=
     Setoid.ext_iff.mp (greenL_iff.mp hL) 0 1
   exact absurd (hc.mpr rfl) (by decide)
+
 /-- Separation witness on `PropagatingPartition (Fin 3)`: there exist generalized conjugate elements
 `a, b` that lie in distinct $\mathcal{J}$-classes (`¬ GreenJ a b`), together with non-conjugate
 idempotents (`¬ Monoid.IsGenConj e₁ e₂`). -/

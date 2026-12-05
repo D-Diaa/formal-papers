@@ -242,7 +242,9 @@ theorem strict_lt_threeVar_rpow_curve {k S Q x_a x_b : ℝ} (hk0 : k ≠ 0) (hk1
     hy_cont hz_cont hyz_pos hord hsum fun x hx ↦ by rw [← add_div, ← add_div, hrpow x hx]
 
 private def phiK (k t : ℝ) : ℝ := if k = 0 then log t else t ^ k / k
+
 private def tauK (k : ℝ) : ℝ := if 1 < k then 1 else -1
+
 private lemma tauK_ne_zero (k : ℝ) : tauK k ≠ 0 := by unfold tauK; split_ifs <;> norm_num
 
 private lemma hasDerivAt_phiK {k t : ℝ} (ht : 0 < t) : HasDerivAt (phiK k) (t ^ (k - 1)) t := by

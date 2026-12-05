@@ -63,10 +63,12 @@ private def evenSumSubgroup (m : ℕ) : AddSubgroup (Fin m → ℤ) where
     change Even (∑ a : Fin m, -x a); rw [Finset.sum_neg_distrib]; exact hx.neg
 
 private def halfSum {m : ℕ} (x : evenSumSubgroup m) : ℤ := (∑ a : Fin m, x.1 a) / 2
+
 private lemma two_mul_halfSum {m : ℕ} (x : evenSumSubgroup m) :
     2 * halfSum x = ∑ a : Fin m, x.1 a := by
   rcases x.2 with ⟨k, hk⟩; have hsum : ∑ a : Fin m, x.1 a = 2 * k := by omega
   simp only [halfSum, hsum]; omega
+
 private lemma halfSum_add {m : ℕ} (x y : evenSumSubgroup m) :
     halfSum (x + y) = halfSum x + halfSum y := by
   have h1 := two_mul_halfSum (x + y); have h2 := two_mul_halfSum x; have h3 := two_mul_halfSum y
@@ -76,24 +78,32 @@ private lemma halfSum_add {m : ℕ} (x y : evenSumSubgroup m) :
 
 private def evenBox (m : ℕ) : Set (evenSumSubgroup m) :=
   Subtype.val ⁻¹' Set.pi Set.univ fun _ ↦ ({-2, -1, 0, 1, 2} : Set ℤ)
+
 private lemma evenBox_finite (m : ℕ) : (evenBox m).Finite :=
   (Set.Finite.pi fun _ ↦ by simp).preimage Subtype.val_injective.injOn
+
 private lemma mem_evenBox_of_bounds {m : ℕ} {x : evenSumSubgroup m}
     (hx : ∀ a : Fin m, -2 ≤ x.1 a ∧ x.1 a ≤ 2) : x ∈ evenBox m := by
   intro a _; have ⟨h1, h2⟩ := hx a
   change x.1 a = -2 ∨ x.1 a = -1 ∨ x.1 a = 0 ∨ x.1 a = 1 ∨ x.1 a = 2; omega
 
 private def signInt (b : Bool) : ℤ := if b then -1 else 1
+
 @[simp] private lemma signInt_false : signInt false = 1 := rfl
+
 @[simp] private lemma signInt_true : signInt true = -1 := rfl
+
 private lemma signInt_not (b : Bool) : signInt (!b) = -signInt b := by cases b <;> rfl
+
 private lemma signInt_mul_self (b : Bool) : signInt b * signInt b = 1 := by cases b <;> rfl
 
 private def cdForm {m : ℕ} (s : Fin m → Bool) (x y : evenSumSubgroup m) : ℤ :=
   -(∑ a : Fin m, if s a then x.1 a * y.1 a else 0) + 2 * halfSum x * halfSum y -
     ∑ a : Fin m, ∑ b : Fin m, if a < b then x.1 a * y.1 b else 0
+
 private def cdSign {m : ℕ} (s : Fin m → Bool) (x y : evenSumSubgroup m) : ℤ :=
   (∑ a : Fin m, if s a then x.1 a else 0) * (∑ b : Fin m, if s b then y.1 b else 0)
+
 private def cdDot {m : ℕ} (s : Fin m → Bool) (x y : evenSumSubgroup m) : ℤ :=
   ∑ a : Fin m, signInt (s a) * (x.1 a * y.1 a)
 
@@ -129,6 +139,7 @@ private lemma cdForm_add_right {m : ℕ} (s : Fin m → Bool) (x y z : evenSumSu
 private lemma cdSign_add_left {m : ℕ} (s : Fin m → Bool) (x y z : evenSumSubgroup m) :
     cdSign s (x + y) z = cdSign s x z + cdSign s y z := by
   simp only [cdSign, AddSubgroup.coe_add, Pi.add_apply, sum_ite_add]; ring
+
 private lemma cdSign_add_right {m : ℕ} (s : Fin m → Bool) (x y z : evenSumSubgroup m) :
     cdSign s x (y + z) = cdSign s x y + cdSign s x z := by
   simp only [cdSign, AddSubgroup.coe_add, Pi.add_apply, sum_ite_add]; ring
@@ -193,10 +204,13 @@ private lemma cdBichar_symm {K : Type*} [CommRing K] {m : ℕ} (q : Kˣ) (s : Fi
 private lemma neg_one_ne_one_units {K : Type*} [Field K] [CharZero K] : (-1 : Kˣ) ≠ 1 := by
   intro h; have hval : (-1 : K) = 1 := by simpa using congrArg Units.val h
   exact two_ne_zero (by linear_combination -hval : (2 : K) = 0)
+
 private lemma ne_one_of_sq_ne_one {K : Type*} [Field K] {q : Kˣ} (hq2 : (q : K) ^ 2 ≠ 1) :
     q ≠ 1 := fun h ↦ hq2 (by simp [h])
+
 private lemma sq_ne_one_units {K : Type*} [Field K] {q : Kˣ} (hq2 : (q : K) ^ 2 ≠ 1) :
     q ^ 2 ≠ 1 := fun h ↦ hq2 (by simpa using congrArg Units.val h)
+
 private lemma ne_inv_of_sq_ne_one {K : Type*} [Field K] {q : Kˣ} (hq2 : (q : K) ^ 2 ≠ 1) :
     q ≠ q⁻¹ := fun h ↦ sq_ne_one_units hq2 (by simpa [sq] using (eq_inv_iff_mul_eq_one.mp h))
 
@@ -217,45 +231,57 @@ variable {m : ℕ}
 private lemma rootPair_apply (a b : Fin m) (sa sb : Bool) (k : Fin m) :
     (rootPair a b sa sb).1 k =
       (if k = a then signInt sa else 0) + (if k = b then signInt sb else 0) := rfl
+
 private lemma rootDouble_apply (a : Fin m) (sa : Bool) (k : Fin m) :
     (rootDouble a sa).1 k = if k = a then 2 * signInt sa else 0 := rfl
+
 private lemma rootPair_mem_evenBox (a b : Fin m) (sa sb : Bool) :
     rootPair a b sa sb ∈ evenBox m := mem_evenBox_of_bounds fun k ↦ by
   rw [rootPair_apply]; cases sa <;> cases sb <;> simp only [signInt] <;> split_ifs <;> omega
+
 private lemma rootDouble_mem_evenBox (a : Fin m) (sa : Bool) :
     rootDouble a sa ∈ evenBox m := mem_evenBox_of_bounds fun k ↦ by
   rw [rootDouble_apply]; cases sa <;> simp only [signInt] <;> split_ifs <;> omega
+
 private lemma rootPair_sub_two_smul (a b : Fin m) (sa sb : Bool) :
     rootPair a b sa sb - (2 : ℤ) • rootPair a b sa sb = rootPair b a (!sb) (!sa) := by
   ext k; simp only [AddSubgroup.coe_sub, AddSubgroup.coe_zsmul, Pi.sub_apply, Pi.smul_apply,
     smul_eq_mul, rootPair_apply, signInt_not]; split_ifs <;> ring
+
 private lemma rootPair_add_cancel (a b c : Fin m) (sa sb sc : Bool) :
     rootPair b c sb sc + rootPair a b sa (!sb) = rootPair a c sa sc := by
   ext k; simp only [AddSubgroup.coe_add, Pi.add_apply, rootPair_apply, signInt_not]
   split_ifs <;> ring
+
 private lemma rootPair_add_cancel_left (a b c : Fin m) (sa sb sc : Bool) :
     rootPair a b sa (!sb) + rootPair b c sb sc = rootPair a c sa sc := by
   rw [add_comm]; exact rootPair_add_cancel a b c sa sb sc
+
 private lemma rootPair_add_sym (a b : Fin m) (sa sb : Bool) :
     rootPair a b sa sb + rootPair a b sa (!sb) = rootDouble a sa := by
   ext k; simp only [AddSubgroup.coe_add, Pi.add_apply, rootPair_apply, rootDouble_apply,
     signInt_not]; split_ifs <;> ring
+
 private lemma rootPair_add_double (a b : Fin m) (sa sb : Bool) :
     rootPair a b sa (!sb) + rootDouble b sb = rootPair a b sa sb := by
   ext k; simp only [AddSubgroup.coe_add, Pi.add_apply, rootPair_apply, rootDouble_apply,
     signInt_not]; split_ifs <;> ring
+
 private lemma rootDouble_add_pair (a b : Fin m) (sa sb : Bool) :
     rootDouble b sb + rootPair a b sa (!sb) = rootPair b a sb sa := by
   ext k; simp only [AddSubgroup.coe_add, Pi.add_apply, rootPair_apply, rootDouble_apply,
     signInt_not]; split_ifs <;> ring
+
 private lemma rootDouble_add_two_pair (a b : Fin m) (sa sb : Bool) :
     rootDouble b sb + (2 : ℤ) • rootPair a b sa (!sb) = rootDouble a sa := by
   ext k; simp only [AddSubgroup.coe_add, AddSubgroup.coe_zsmul, Pi.add_apply, Pi.smul_apply,
     smul_eq_mul, rootPair_apply, rootDouble_apply, signInt_not]; split_ifs <;> ring
+
 private lemma rootDouble_sub_two_smul (a : Fin m) (sa : Bool) :
     rootDouble a sa - (2 : ℤ) • rootDouble a sa = rootDouble a (!sa) := by
   ext k; simp only [AddSubgroup.coe_sub, AddSubgroup.coe_zsmul, Pi.sub_apply, Pi.smul_apply,
     smul_eq_mul, rootDouble_apply, signInt_not]; split_ifs <;> ring
+
 private lemma rootPair_comm (a b : Fin m) (sa sb : Bool) :
     rootPair a b sa sb = rootPair b a sb sa := by ext k; simp only [rootPair_apply]; ring
 end RootAlgebra
@@ -303,17 +329,21 @@ private lemma cdDot_pair_disj {a b c d : Fin m} (hac : a ≠ c) (had : a ≠ d) 
     (hbd : b ≠ d) (sa sb sc sd : Bool) :
     cdDot s (rootPair a b sa sb) (rootPair c d sc sd) = 0 := by
   rw [cdDot_rootPair_rootPair]; simp [hac, had, hbc, hbd]
+
 private lemma cdDot_pair_adj {a b c : Fin m} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (sa sb sc : Bool) :
     cdDot s (rootPair a b sa (!sb)) (rootPair b c sb sc) = -signInt (s b) := by
   rw [cdDot_rootPair_rootPair]; simp [hab, hbc, hac, signInt_not, signInt_mul_self]
+
 private lemma cdDot_pair_same {a b : Fin m} (hab : a ≠ b) (sa sb : Bool) :
     cdDot s (rootPair a b sa (!sb)) (rootPair a b sa sb) = signInt (s a) - signInt (s b) := by
   rw [cdDot_rootPair_rootPair]
   simp [hab, Ne.symm hab, signInt_not, signInt_mul_self, sub_eq_add_neg]
+
 private lemma cdDot_pair_double_disj {a b c : Fin m} (hac : a ≠ c) (hbc : b ≠ c)
     (sa sb sc : Bool) : cdDot s (rootPair a b sa sb) (rootDouble c sc) = 0 := by
   rw [cdDot_rootPair_rootDouble]; simp [hac, hbc]
+
 private lemma cdDot_pair_double_hit {a b : Fin m} (hab : a ≠ b) (sa sb : Bool) :
     cdDot s (rootPair a b sa (!sb)) (rootDouble b sb) = -2 * signInt (s b) := by
   rw [cdDot_rootPair_rootDouble]; simp only [hab, ↓reduceIte, zero_add, signInt_not]
@@ -398,11 +428,17 @@ end EvenSumLattice
 section ChainAndForkChambers
 
 private def idxLast {m : ℕ} (hm : 3 ≤ m) : Fin m := ⟨m - 1, by omega⟩
+
 private def idxPen {m : ℕ} (hm : 3 ≤ m) : Fin m := ⟨m - 2, by omega⟩
+
 private def idxBr {m : ℕ} (hm : 3 ≤ m) : Fin m := ⟨m - 3, by omega⟩
+
 @[simp] private lemma idxLast_val {m : ℕ} (hm : 3 ≤ m) : (idxLast hm).1 = m - 1 := rfl
+
 @[simp] private lemma idxPen_val {m : ℕ} (hm : 3 ≤ m) : (idxPen hm).1 = m - 2 := rfl
+
 @[simp] private lemma idxBr_val {m : ℕ} (hm : 3 ≤ m) : (idxBr hm).1 = m - 3 := rfl
+
 private lemma idxPen_ne_idxLast {m : ℕ} (hm : 3 ≤ m) : idxPen hm ≠ idxLast hm := by
   simp [Fin.ext_iff]; omega
 
@@ -423,23 +459,29 @@ variable {m : ℕ} (hm : 3 ≤ m) (π : Equiv.Perm (Fin m)) (τ : Fin m → Bool
 private lemma cdChainBasis_lt {k : Fin m} (hk : k.1 < m - 1) : cdChainBasis hm π τ k =
     rootPair (π k) (π ⟨k.1 + 1, by omega⟩) (τ k) (!(τ ⟨k.1 + 1, by omega⟩)) := by
   simp [cdChainBasis, hk]
+
 private lemma cdChainBasis_last :
     cdChainBasis hm π τ (idxLast hm) = rootDouble (π (idxLast hm)) (τ (idxLast hm)) := by
   simp [cdChainBasis]
+
 private lemma cdChainBasis_pen : cdChainBasis hm π τ (idxPen hm) =
     rootPair (π (idxPen hm)) (π (idxLast hm)) (τ (idxPen hm)) (!(τ (idxLast hm))) := by
   rw [cdChainBasis_lt hm π τ (by simp; omega),
     show (⟨(idxPen hm).1 + 1, by simp; omega⟩ : Fin m) = idxLast hm from Fin.ext (by simp; omega)]
+
 private lemma cdForkBasis_lt {k : Fin m} (hk : k.1 < m - 1) : cdForkBasis hm π τ k =
     rootPair (π k) (π ⟨k.1 + 1, by omega⟩) (τ k) (!(τ ⟨k.1 + 1, by omega⟩)) := by
   simp [cdForkBasis, hk]
+
 private lemma cdForkBasis_last : cdForkBasis hm π τ (idxLast hm) =
     rootPair (π (idxPen hm)) (π (idxLast hm)) (τ (idxPen hm)) (τ (idxLast hm)) := by
   simp [cdForkBasis]
+
 private lemma cdForkBasis_pen : cdForkBasis hm π τ (idxPen hm) =
     rootPair (π (idxPen hm)) (π (idxLast hm)) (τ (idxPen hm)) (!(τ (idxLast hm))) := by
   rw [cdForkBasis_lt hm π τ (by simp; omega),
     show (⟨(idxPen hm).1 + 1, by simp; omega⟩ : Fin m) = idxLast hm from Fin.ext (by simp; omega)]
+
 private lemma cdForkBasis_br : cdForkBasis hm π τ (idxBr hm) =
     rootPair (π (idxBr hm)) (π (idxPen hm)) (τ (idxBr hm)) (!(τ (idxPen hm))) := by
   rw [cdForkBasis_lt hm π τ (by simp; omega),
@@ -600,6 +642,7 @@ private lemma cdChainBasis_mem_evenBox (π : Equiv.Perm (Fin m)) (τ : Fin m →
     cdChainBasis hm π τ i ∈ evenBox m := by
   unfold cdChainBasis; split_ifs
   exacts [rootPair_mem_evenBox _ _ _ _, rootDouble_mem_evenBox _ _]
+
 private lemma cdForkBasis_mem_evenBox (π : Equiv.Perm (Fin m)) (τ : Fin m → Bool) (i : Fin m) :
     cdForkBasis hm π τ i ∈ evenBox m := by
   unfold cdForkBasis; split_ifs <;> exact rootPair_mem_evenBox _ _ _ _

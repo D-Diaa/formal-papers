@@ -86,12 +86,16 @@ def label {k : ℕ} : (e : CwExpr k) → Vertex e → Fin k
 
 @[simp] theorem label_vertex {k : ℕ} (l : Fin k) (u : Unit) :
     label (.vertex l) u = l := rfl
+
 @[simp] theorem label_union_inl {k : ℕ} (e₁ e₂ : CwExpr k) (x : Vertex e₁) :
     label (.union e₁ e₂) (.inl x) = label e₁ x := rfl
+
 @[simp] theorem label_union_inr {k : ℕ} (e₁ e₂ : CwExpr k) (y : Vertex e₂) :
     label (.union e₁ e₂) (.inr y) = label e₂ y := rfl
+
 @[simp] theorem label_join {k : ℕ} (src dst : Fin k) (hne : src ≠ dst) (e : CwExpr k)
     (x : Vertex e) : label (.join src dst hne e) x = label e x := rfl
+
 @[simp] theorem label_relabel {k : ℕ} (src dst : Fin k) (hne : src ≠ dst) (e : CwExpr k)
     (x : Vertex e) :
     label (.relabel src dst hne e) x = if label e x = src then dst else label e x := rfl
@@ -395,7 +399,9 @@ def empty (k : ℕ) : LcwState k where
   label _ := none
 
 @[simp] theorem empty_size (k : ℕ) : (empty k).size = 0 := rfl
+
 @[simp] theorem empty_adj (k u v : ℕ) : (empty k).adj u v ↔ False := Iff.rfl
+
 @[simp] theorem empty_label (k u : ℕ) : (empty k).label u = none := rfl
 
 /-- Single-step state transition under an operation `op : LcwOp k`. -/
@@ -412,6 +418,7 @@ def step {k : ℕ} (s : LcwState k) : LcwOp k → LcwState k
 
 @[simp] theorem step_intro {k : ℕ} (s : LcwState k) (l : Fin k) :
     s.step (.intro l) = ⟨s.size + 1, s.adj, Function.update s.label s.size (some l)⟩ := rfl
+
 @[simp] theorem step_join {k : ℕ} (s : LcwState k) (src dst : Fin k) (hne : src ≠ dst) :
     s.step (.join src dst hne) =
       ⟨s.size,
@@ -419,6 +426,7 @@ def step {k : ℕ} (s : LcwState k) : LcwOp k → LcwState k
          (s.label u = some src ∧ s.label v = some dst) ∨
          (s.label u = some dst ∧ s.label v = some src),
        s.label⟩ := rfl
+
 @[simp] theorem step_relabel {k : ℕ} (s : LcwState k) (src dst : Fin k) (hne : src ≠ dst) :
     s.step (.relabel src dst hne) =
       ⟨s.size, s.adj, fun u ↦ if s.label u = some src then some dst else s.label u⟩ := rfl
@@ -428,6 +436,7 @@ def run {k : ℕ} (ops : List (LcwOp k)) : LcwState k :=
   ops.foldl step (empty k)
 
 @[simp] theorem run_nil (k : ℕ) : run ([] : List (LcwOp k)) = empty k := rfl
+
 @[simp] theorem run_cons {k : ℕ} (op : LcwOp k) (ops : List (LcwOp k)) :
     run (op :: ops) = ops.foldl step ((empty k).step op) := rfl
 

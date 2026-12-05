@@ -100,9 +100,11 @@ namespace BinarySyndromeDecodingInstance
 `hammingNorm e ≤ I.weightBound` and `I.parityCheck *ᵥ e = I.syndrome`. -/
 def HasSolution (I : BinarySyndromeDecodingInstance) : Prop :=
   ∃ e : Fin I.numCols → ZMod 2, hammingNorm e ≤ I.weightBound ∧ I.parityCheck *ᵥ e = I.syndrome
+
 lemma hasSolution_def (I : BinarySyndromeDecodingInstance) :
     I.HasSolution = (∃ e : Fin I.numCols → ZMod 2,
       hammingNorm e ≤ I.weightBound ∧ I.parityCheck *ᵥ e = I.syndrome) := by rfl
+
 @[simp, grind =] lemma hasSolution_iff {I : BinarySyndromeDecodingInstance} :
     I.HasSolution ↔ ∃ e : Fin I.numCols → ZMod 2,
       hammingNorm e ≤ I.weightBound ∧ I.parityCheck *ᵥ e = I.syndrome := by rfl
@@ -126,17 +128,21 @@ end BinarySyndromeDecodingInstance
 
 /-- Canonical binary syndrome decoding decision language. -/
 def binarySyndromeDecodingLanguage : Set BinarySyndromeDecodingInstance := {I | I.HasSolution}
+
 lemma binarySyndromeDecodingLanguage_def :
     binarySyndromeDecodingLanguage = {I : BinarySyndromeDecodingInstance | I.HasSolution} := by rfl
+
 @[simp, grind =] lemma mem_binarySyndromeDecodingLanguage_iff {I : BinarySyndromeDecodingInstance} :
     I ∈ binarySyndromeDecodingLanguage ↔ I.HasSolution := by rfl
 
 /-- Positive-weight binary syndrome decoding decision language (`0 < I.weightBound`). -/
 def positiveWeightBinarySyndromeDecodingLanguage : Set BinarySyndromeDecodingInstance :=
   {I | 0 < I.weightBound ∧ I.HasSolution}
+
 lemma positiveWeightBinarySyndromeDecodingLanguage_def :
     positiveWeightBinarySyndromeDecodingLanguage =
       {I : BinarySyndromeDecodingInstance | 0 < I.weightBound ∧ I.HasSolution} := by rfl
+
 @[simp, grind =] lemma mem_positiveWeightBinarySyndromeDecodingLanguage_iff
     {I : BinarySyndromeDecodingInstance} :
     I ∈ positiveWeightBinarySyndromeDecodingLanguage ↔ 0 < I.weightBound ∧ I.HasSolution := by rfl
@@ -148,9 +154,11 @@ theorem positiveWeightBinarySyndromeDecodingLanguage_subset :
 /-- Zero-weight slice of binary syndrome decoding (`I.weightBound = 0`). -/
 def zeroWeightBinarySyndromeDecodingLanguage : Set BinarySyndromeDecodingInstance :=
   {I | I.weightBound = 0 ∧ I.HasSolution}
+
 lemma zeroWeightBinarySyndromeDecodingLanguage_def :
     zeroWeightBinarySyndromeDecodingLanguage =
       {I : BinarySyndromeDecodingInstance | I.weightBound = 0 ∧ I.HasSolution} := by rfl
+
 @[simp, grind =] lemma mem_zeroWeightBinarySyndromeDecodingLanguage_iff
     {I : BinarySyndromeDecodingInstance} :
     I ∈ zeroWeightBinarySyndromeDecodingLanguage ↔ I.weightBound = 0 ∧ I.HasSolution := by rfl
@@ -165,6 +173,7 @@ theorem mem_zeroWeightBinarySyndromeDecodingLanguage_iff_syndrome_eq_zero
 
 /-- Concrete positive-weight solvable witness (`1 × 1` identity matrix, syndrome `1`, bound `1`). -/
 def yesWitnessBinarySyndromeDecoding : BinarySyndromeDecodingInstance := ⟨1, 1, 1, fun _ ↦ 1, 1⟩
+
 /-- Concrete positive-weight unsolvable witness (`1 × 1` zero matrix, syndrome `1`, bound `1`). -/
 def noWitnessBinarySyndromeDecoding : BinarySyndromeDecodingInstance := ⟨1, 1, 0, fun _ ↦ 1, 1⟩
 
@@ -233,6 +242,7 @@ def encodeBinarySyndromeDecoding (I : BinarySyndromeDecodingInstance) : List Boo
     ((List.finRange I.numRows).flatMap fun i ↦
       (List.finRange I.numCols).map fun j ↦ decide (I.parityCheck i j = 1)) ++
     ((List.finRange I.numRows).map fun i ↦ decide (I.syndrome i = 1))
+
 lemma encodeBinarySyndromeDecoding_def (I : BinarySyndromeDecodingInstance) :
     encodeBinarySyndromeDecoding I =
       encodeUnaryNat I.numRows ++ encodeUnaryNat I.numCols ++ encodeUnaryNat I.weightBound ++
@@ -267,10 +277,12 @@ private lemma nthUnaryToken_encodeBinarySyndromeDecoding_zero (I : BinarySyndrom
     nthUnaryToken (encodeBinarySyndromeDecoding I) 0 = I.numRows := by
   simp only [encodeBinarySyndromeDecoding, List.append_assoc]
   rw [nthUnaryToken_encodeUnaryNat_append]
+
 private lemma nthUnaryToken_encodeBinarySyndromeDecoding_one (I : BinarySyndromeDecodingInstance) :
     nthUnaryToken (encodeBinarySyndromeDecoding I) 1 = I.numCols := by
   simp only [encodeBinarySyndromeDecoding, List.append_assoc]
   rw [nthUnaryToken_encodeUnaryNat_append]; dsimp only; rw [nthUnaryToken_encodeUnaryNat_append]
+
 private lemma nthUnaryToken_encodeBinarySyndromeDecoding_two (I : BinarySyndromeDecodingInstance) :
     nthUnaryToken (encodeBinarySyndromeDecoding I) 2 = I.weightBound := by
   simp only [encodeBinarySyndromeDecoding, List.append_assoc]
@@ -388,10 +400,12 @@ def parityCheckBit (I : BinarySyndromeDecodingInstance) (i j : ℕ) : Bool :=
   if hi : i < I.numRows then
     if hj : j < I.numCols then decide (I.parityCheck ⟨i, hi⟩ ⟨j, hj⟩ = 1) else false
   else false
+
 lemma parityCheckBit_def (I : BinarySyndromeDecodingInstance) (i j : ℕ) :
     parityCheckBit I i j = if hi : i < I.numRows then
       if hj : j < I.numCols then decide (I.parityCheck ⟨i, hi⟩ ⟨j, hj⟩ = 1) else false
     else false := by rfl
+
 @[simp, grind =] lemma parityCheckBit_of_lt {I : BinarySyndromeDecodingInstance} {i j : ℕ}
     (hi : i < I.numRows) (hj : j < I.numCols) :
     parityCheckBit I i j = decide (I.parityCheck ⟨i, hi⟩ ⟨j, hj⟩ = 1) := by
@@ -400,9 +414,11 @@ lemma parityCheckBit_def (I : BinarySyndromeDecodingInstance) (i j : ℕ) :
 /-- Totalized Boolean entry `i` of `I.syndrome` (`false` out of bounds). -/
 def syndromeBit (I : BinarySyndromeDecodingInstance) (i : ℕ) : Bool :=
   if hi : i < I.numRows then decide (I.syndrome ⟨i, hi⟩ = 1) else false
+
 lemma syndromeBit_def (I : BinarySyndromeDecodingInstance) (i : ℕ) :
     syndromeBit I i =
       if hi : i < I.numRows then decide (I.syndrome ⟨i, hi⟩ = 1) else false := by rfl
+
 @[simp, grind =] lemma syndromeBit_of_lt {I : BinarySyndromeDecodingInstance} {i : ℕ}
     (hi : i < I.numRows) :
     syndromeBit I i = decide (I.syndrome ⟨i, hi⟩ = 1) := by simp [syndromeBit, hi]
@@ -411,42 +427,53 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma papp {f g : α → List Bool} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea id g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=
@@ -555,8 +582,10 @@ private lemma length_filter_range_eq_card_fin (n : ℕ) (P : ℕ → Bool) :
   rw [← hset, Finset.card_map]
 
 private lemma zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by revert x; decide
+
 private lemma zmod2_eq_ite_decide (x : ZMod 2) : x = if decide (x = 1) then 1 else 0 := by
   revert x; decide
+
 private lemma zmod2_natCast_eq_iff (c : ℕ) (x : ZMod 2) :
     ((c : ZMod 2) = x) ↔ c % 2 = if decide (x = 1) then 1 else 0 := by
   rw [← (ZMod.val_injective (n := 2)).eq_iff, ZMod.val_natCast]
@@ -655,9 +684,11 @@ def x3cParityCheck (I : ExactThreeCoverInstance) :
     Matrix (Fin I.numElts) (Fin I.triples.length) (ZMod 2) :=
   Matrix.of fun i j ↦
     if i.1 = tripleA1 I j.1 ∨ i.1 = tripleA2 I j.1 ∨ i.1 = tripleA3 I j.1 then 1 else 0
+
 lemma x3cParityCheck_def (I : ExactThreeCoverInstance) :
     x3cParityCheck I = Matrix.of fun i j ↦
       if i.1 = tripleA1 I j.1 ∨ i.1 = tripleA2 I j.1 ∨ i.1 = tripleA3 I j.1 then 1 else 0 := by rfl
+
 @[simp, grind =] lemma x3cParityCheck_apply (I : ExactThreeCoverInstance) (i : Fin I.numElts)
     (j : Fin I.triples.length) :
     x3cParityCheck I i j =
@@ -673,6 +704,7 @@ def x3cToBinarySyndromeDecoding (I : ExactThreeCoverInstance) : BinarySyndromeDe
     if I.numElts = 0 then yesWitnessBinarySyndromeDecoding
     else ⟨I.numElts, I.triples.length, x3cParityCheck I, fun _ ↦ 1, I.numElts / 3⟩
   else noWitnessBinarySyndromeDecoding
+
 lemma x3cToBinarySyndromeDecoding_def (I : ExactThreeCoverInstance) :
     x3cToBinarySyndromeDecoding I =
       if decide I.IsWellFormed then
@@ -812,9 +844,11 @@ theorem x3cToBinarySyndromeDecoding_mem_positive_iff (I : ExactThreeCoverInstanc
 private lemma finRange_map_val_eq_range_map {α : Type*} (n : ℕ) (f : ℕ → α) :
     ((List.finRange n).map fun i : Fin n ↦ f i.1) = (List.range n).map f :=
   List.ext_getElem (by simp) fun _ _ _ ↦ by simp
+
 private lemma finRange_flatMap_val_eq_range_flatMap {α : Type*} (n : ℕ) (f : ℕ → List α) :
     ((List.finRange n).flatMap fun i : Fin n ↦ f i.1) = (List.range n).flatMap f := by
   rw [List.flatMap_def, List.flatMap_def, finRange_map_val_eq_range_map]
+
 private lemma decide_ite_zmod2_one (P : Prop) [Decidable P] :
     decide ((if P then (1 : ZMod 2) else 0) = 1) = decide P := by
   by_cases h : P

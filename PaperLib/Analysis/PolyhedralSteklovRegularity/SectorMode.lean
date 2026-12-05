@@ -517,6 +517,7 @@ theorem closure_planarSector_diff_zero_subset_planarSlitSet {ω : ℝ}
 
 private noncomputable def toComplexCLM : (ℝ × ℝ) →L[ℝ] ℂ :=
   Complex.equivRealProdCLM.symm.toContinuousLinearMap
+
 private lemma toComplexCLM_apply (p : ℝ × ℝ) :
     toComplexCLM p = (p.1 : ℂ) + (p.2 : ℂ) * Complex.I := by
   simp [toComplexCLM, Complex.equivRealProdCLM_symm_apply]
@@ -595,6 +596,7 @@ private lemma holomorphic_re_jet {F F' F'' : ℂ → ℂ}
 
 private noncomputable def slitHolomorphicPow (μ α : ℝ) (z : ℂ) : ℂ :=
   Complex.exp ((α : ℂ) * Complex.I) * Complex.exp ((μ : ℂ) * Complex.log z)
+
 private noncomputable def slitHolomorphicLogPow (μ α β : ℝ) (z : ℂ) : ℂ :=
   Complex.exp ((α : ℂ) * Complex.I) * (Complex.log z + (β : ℂ) * Complex.I) *
     Complex.exp ((μ : ℂ) * Complex.log z)

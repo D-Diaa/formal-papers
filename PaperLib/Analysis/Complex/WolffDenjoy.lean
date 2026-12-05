@@ -701,14 +701,19 @@ theorem isAbsorbingDomain_iff {f : ℂ → ℂ} {U V : Set ℂ} :
 
 theorem IsAbsorbingDomain.isOpen {f : ℂ → ℂ} {U V : Set ℂ} (h : IsAbsorbingDomain f U V) :
     IsOpen V := h.1
+
 theorem IsAbsorbingDomain.isConnected {f : ℂ → ℂ} {U V : Set ℂ} (h : IsAbsorbingDomain f U V) :
     IsConnected V := h.2.1
+
 theorem IsAbsorbingDomain.nonempty {f : ℂ → ℂ} {U V : Set ℂ} (h : IsAbsorbingDomain f U V) :
     V.Nonempty := h.2.1.nonempty
+
 theorem IsAbsorbingDomain.subset {f : ℂ → ℂ} {U V : Set ℂ} (h : IsAbsorbingDomain f U V) :
     V ⊆ U := h.2.2.1
+
 theorem IsAbsorbingDomain.mapsTo {f : ℂ → ℂ} {U V : Set ℂ} (h : IsAbsorbingDomain f U V) :
     MapsTo f V V := h.2.2.2.1
+
 theorem IsAbsorbingDomain.exists_iterate_mapsTo {f : ℂ → ℂ} {U V : Set ℂ}
     (h : IsAbsorbingDomain f U V) {K : Set ℂ} (hKc : IsCompact K) (hKU : K ⊆ U) :
     ∃ n : ℕ, MapsTo (f^[n]) K V := h.2.2.2.2 K hKc hKU
@@ -737,8 +742,10 @@ theorem isFundamentalSet_iff {f : ℂ → ℂ} {U V : Set ℂ} :
 
 theorem IsFundamentalSet.isAbsorbingDomain {f : ℂ → ℂ} {U V : Set ℂ} (h : IsFundamentalSet f U V) :
     IsAbsorbingDomain f U V := h.1
+
 theorem IsFundamentalSet.isSimplyConnected {f : ℂ → ℂ} {U V : Set ℂ} (h : IsFundamentalSet f U V) :
     IsSimplyConnected V := h.2.1
+
 theorem IsFundamentalSet.injOn {f : ℂ → ℂ} {U V : Set ℂ} (h : IsFundamentalSet f U V) :
     InjOn f V := h.2.2
 
@@ -795,11 +802,14 @@ def HasCowenType (g : ℂ → ℂ) : CowenType → Prop
 @[simp, grind =] theorem hasCowenType_elliptic_iff {g : ℂ → ℂ} :
     HasCowenType g .elliptic ↔ DifferentiableOn ℂ g (ball 0 1) ∧
       MapsTo g (ball 0 1) (ball 0 1) ∧ ∃ z₀ ∈ ball (0 : ℂ) 1, g z₀ = z₀ := by rfl
+
 @[simp, grind =] theorem hasCowenType_doublyParabolic_iff {g : ℂ → ℂ} :
     HasCowenType g .doublyParabolic ↔ HasCowenModel g Set.univ (· + 1) := by rfl
+
 @[simp, grind =] theorem hasCowenType_hyperbolic_iff {g : ℂ → ℂ} :
     HasCowenType g .hyperbolic ↔
       ∃ l : ℝ, 1 < l ∧ HasCowenModel g {w : ℂ | 0 < w.im} (fun w ↦ (l : ℂ) * w) := by rfl
+
 @[simp, grind =] theorem hasCowenType_simplyParabolic_iff {g : ℂ → ℂ} :
     HasCowenType g .simplyParabolic ↔
       ∃ s : ℝ, (s = 1 ∨ s = -1) ∧

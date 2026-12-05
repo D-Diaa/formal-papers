@@ -100,18 +100,23 @@ theorem localAddHaar_def : localAddHaar K = addHaarMeasure (integerPositiveCompa
 /-- `localAddHaar K` is an additive Haar measure on $K$. -/
 instance instIsAddHaarMeasureLocalAddHaar : IsAddHaarMeasure (localAddHaar K) :=
   isAddHaarMeasure_addHaarMeasure (integerPositiveCompacts K)
+
 /-- `localAddHaar K` is a regular Borel measure on $K$. -/
 instance instRegularLocalAddHaar : Regular (localAddHaar K) := regular_addHaarMeasure
+
 /-- `localAddHaar K` is $\sigma$-finite on $K$. -/
 instance instSigmaFiniteLocalAddHaar : SigmaFinite (localAddHaar K) := sigmaFinite_addHaarMeasure
+
 /-- `localAddHaar K` gives mass $1$ to $\mathcal{O}_K$. -/
 @[simp, grind =]
 theorem localAddHaar_integer : localAddHaar K (𝒪[K] : Set K) = 1 := addHaarMeasure_self
+
 /-- A $\sigma$-finite left-invariant measure $\mu$ on $K$ equals `localAddHaar K` iff
 $\mu(\mathcal{O}_K) = 1$. -/
 theorem localAddHaar_eq_iff (μ : Measure K) [SigmaFinite μ] [IsAddLeftInvariant μ] :
     localAddHaar K = μ ↔ μ (𝒪[K] : Set K) = 1 :=
   addHaarMeasure_eq_iff (integerPositiveCompacts K) μ
+
 /-- Uniqueness of `localAddHaar K` among additive Haar measures with $\mu(\mathcal{O}_K) = 1$. -/
 theorem eq_localAddHaar_of_measure_integer_eq_one (μ : Measure K) [μ.IsAddHaarMeasure]
     (hμ : μ (𝒪[K] : Set K) = 1) : μ = localAddHaar K :=
@@ -133,22 +138,28 @@ theorem localMulHaar_def :
 /-- `localMulHaar K` is a multiplicative Haar measure on $K^\times$. -/
 instance instIsHaarMeasureLocalMulHaar : IsHaarMeasure (localMulHaar K) :=
   isHaarMeasure_haarMeasure (unitFiltrationZeroPositiveCompacts K)
+
 /-- `localMulHaar K` is a regular Borel measure on $K^\times$. -/
 instance instRegularLocalMulHaar : Regular (localMulHaar K) := regular_haarMeasure
+
 /-- `localMulHaar K` is $\sigma$-finite on $K^\times$. -/
 instance instSigmaFiniteLocalMulHaar : SigmaFinite (localMulHaar K) := sigmaFinite_haarMeasure
+
 /-- `localMulHaar K` gives mass $1$ to `unitFiltration K 0`. -/
 theorem localMulHaar_unitFiltration_zero_raw :
     localMulHaar K (unitFiltration K 0 : Set Kˣ) = 1 := haarMeasure_self
+
 /-- `localMulHaar K` gives mass $1$ to the valuation unit group $\mathcal{O}_K^\times$. -/
 @[simp, grind =] theorem localMulHaar_unitFiltration_zero :
     localMulHaar K ((valuation K).valuationSubring.unitGroup : Set Kˣ) = 1 := by
   rw [← unitFiltration_zero]; exact haarMeasure_self
+
 /-- A $\sigma$-finite left-invariant measure $\mu$ on $K^\times$ equals `localMulHaar K` iff
 $\mu(U_K^{(0)}) = 1$. -/
 theorem localMulHaar_eq_iff (μ : Measure Kˣ) [SigmaFinite μ] [IsMulLeftInvariant μ] :
     localMulHaar K = μ ↔ μ (unitFiltration K 0 : Set Kˣ) = 1 :=
   haarMeasure_eq_iff (unitFiltrationZeroPositiveCompacts K) μ
+
 /-- Uniqueness of `localMulHaar K` among Haar measures with $\mu(U_K^{(0)}) = 1$. -/
 theorem eq_localMulHaar_of_measure_unitFiltration_zero_eq_one (μ : Measure Kˣ) [μ.IsHaarMeasure]
     (hμ : μ (unitFiltration K 0 : Set Kˣ) = 1) : μ = localMulHaar K :=
@@ -166,10 +177,12 @@ theorem localEulerFactor_def (s : ℂ) :
 /-- At $s = 0$, the denominator $1 - q^{-0}$ vanishes, so the totalized inverse evaluates to $0$. -/
 @[simp, grind =]
 theorem localEulerFactor_zero : localEulerFactor K 0 = 0 := by simp [localEulerFactor]
+
 private lemma log_residueCard_ne_zero : Complex.log (Nat.card 𝓀[K]) ≠ 0 := by
   rw [← Complex.ofReal_natCast, ← Complex.ofReal_log (Nat.cast_nonneg _)]
   exact Complex.ofReal_ne_zero.mpr
     (Real.log_pos (by exact_mod_cast (Finite.one_lt_card : 1 < Nat.card 𝓀[K]))).ne'
+
 private lemma norm_residueCard_cpow_neg_lt_one {s : ℂ} (hs : 0 < s.re) :
     ‖(Nat.card 𝓀[K] : ℂ) ^ (-s)‖ < 1 := by
   rw [Complex.norm_natCast_cpow_of_pos Nat.card_pos, Complex.neg_re]
@@ -212,6 +225,7 @@ theorem tendsto_mul_localEulerFactor_nhdsNE_zero :
 theorem hasSum_geometric_localEulerFactor {s : ℂ} (hs : 0 < s.re) :
     HasSum (fun n : ℕ ↦ ((Nat.card 𝓀[K] : ℂ) ^ (-s)) ^ n) (localEulerFactor K s) :=
   hasSum_geometric_of_norm_lt_one (norm_residueCard_cpow_neg_lt_one K hs)
+
 /-- For $\mathrm{Re}(s) > 0$, $\sum_{n=0}^\infty (q^{-s})^n = \zeta_K(s)$. -/
 theorem tsum_geometric_localEulerFactor {s : ℂ} (hs : 0 < s.re) :
     (∑' n : ℕ, ((Nat.card 𝓀[K] : ℂ) ^ (-s)) ^ n) = localEulerFactor K s :=
@@ -353,6 +367,7 @@ private lemma normalizedValuationWithZero_eq_exp_of_ne_zero {x : K} (hx : x ≠ 
       WithZero.exp (normalizedValuation K (Units.mk0 x hx)).toAdd := by
   have h := normalizedValuationWithZero_coe (Units.mk0 x hx)
   rw [Units.val_mk0] at h; rw [h, WithZero.exp_eq_coe_ofAdd, ofAdd_toAdd]
+
 private lemma cast_nnrat_zpow_residueCard (n : ℤ) :
     (((Nat.card 𝓀[K] : ℚ≥0) ^ n : ℚ≥0) : ℝ≥0∞) = (Nat.card 𝓀[K] : ℝ≥0∞) ^ n := by
   change (((((Nat.card 𝓀[K] : ℚ≥0) ^ n) : ℚ≥0) : ℝ≥0) : ℝ≥0∞) = _
@@ -375,6 +390,7 @@ theorem valuationBall_def (n : ℤ) :
 
 /-- Zero belongs to every fractional valuation ball `valuationBall K n`. -/
 theorem zero_mem_valuationBall (n : ℤ) : (0 : K) ∈ valuationBall K n := Or.inl rfl
+
 /-- $x \in B_K(n) \iff \lvert x \rvert_K \le q^{-n}$. -/
 theorem mem_valuationBall_iff_normalizedAbsoluteValue_le {n : ℤ} {x : K} :
     x ∈ valuationBall K n ↔ normalizedAbsoluteValue K x ≤ (Nat.card 𝓀[K] : ℚ≥0) ^ (-n) := by
@@ -384,6 +400,7 @@ theorem mem_valuationBall_iff_normalizedAbsoluteValue_le {n : ℤ} {x : K} :
   · simp only [mem_valuationBall_iff, hx, false_or]
     rw [normalizedAbsoluteValue_apply_ne_zero x hx, zpow_le_zpow_iff_right₀ hq, neg_le_neg_iff,
       normalizedValuationWithZero_eq_exp_of_ne_zero hx, WithZero.exp_le_exp]
+
 /-- $x \in B_K(n) \iff (\mathrm{normalizedValuationWithZero}\ K\ x)^{-1} \le \exp(-n)$. -/
 theorem mem_valuationBall_iff_inv_normalizedValuationWithZero_le {n : ℤ} {x : K} :
     x ∈ valuationBall K n ↔ (normalizedValuationWithZero K x)⁻¹ ≤ WithZero.exp (-n) := by
@@ -392,10 +409,12 @@ theorem mem_valuationBall_iff_inv_normalizedValuationWithZero_le {n : ℤ} {x : 
   · simp only [mem_valuationBall_iff, hx, false_or]
     rw [normalizedValuationWithZero_eq_exp_of_ne_zero hx, ← WithZero.exp_neg,
       WithZero.exp_le_exp, WithZero.exp_le_exp, neg_le_neg_iff]
+
 /-- At depth $0$, $B_K(0) = \mathcal{O}_K$. -/
 @[simp, grind =] theorem valuationBall_zero : valuationBall K 0 = (𝒪[K] : Set K) := by
   ext x; rw [mem_valuationBall_iff_normalizedAbsoluteValue_le, neg_zero, zpow_zero,
     SetLike.mem_coe, mem_integer_iff_normalizedAbsoluteValue_le_one]
+
 /-- For any uniformizer $\varpi \in K^\times$ ($v_K(\varpi) = 1$) and $n \in \mathbb{Z}$,
 $B_K(n) = \varpi^n \cdot \mathcal{O}_K$. -/
 theorem valuationBall_eq_smul_integer {ϖ : Kˣ}
@@ -414,15 +433,19 @@ theorem valuationBall_eq_smul_integer {ϖ : Kˣ}
   · rw [smul_eq_mul, ← mul_assoc, ← Units.val_mul, ← zpow_add, add_neg_cancel, zpow_zero,
       Units.val_one, one_mul]
   · subst hxy; rw [smul_eq_mul, map_mul, hϖ_abs]; exact mul_le_of_le_one_right (by positivity) hy
+
 private lemma valuationBall_antitone : Antitone (valuationBall K) :=
   fun _ _ hmn _ hx ↦ hx.elim Or.inl fun h ↦ Or.inr ((WithZero.exp_le_exp.mpr hmn).trans h)
+
 private lemma isOpen_valuationBall (n : ℤ) : IsOpen (valuationBall K n) := by
   obtain ⟨ϖ, hϖ⟩ := normalizedValuation_surjective (K := K) (.ofAdd 1)
   exact valuationBall_eq_smul_integer hϖ n ▸ Valuation.isOpen_integer.smul₀ ((ϖ ^ n : Kˣ).ne_zero)
+
 private lemma isCompact_valuationBall (n : ℤ) : IsCompact (valuationBall K n) := by
   obtain ⟨ϖ, hϖ⟩ := normalizedValuation_surjective (K := K) (.ofAdd 1)
   rw [valuationBall_eq_smul_integer hϖ n]
   exact (IsNonarchimedeanLocalField.isCompact_closedBall K 1).image (continuous_const_smul _)
+
 private lemma measurableSet_valuationBall [MeasurableSpace K] [OpensMeasurableSpace K] (n : ℤ) :
     MeasurableSet (valuationBall K n) := (isOpen_valuationBall n).measurableSet
 
@@ -443,8 +466,10 @@ theorem valuationSphere_def (n : ℤ) :
 /-- Zero does not belong to any valuation sphere `valuationSphere K n`. -/
 theorem zero_notMem_valuationSphere (n : ℤ) : (0 : K) ∉ valuationSphere K n := by
   rw [mem_valuationSphere_iff, map_zero]; exact WithZero.exp_ne_zero.symm
+
 private lemma ne_zero_of_mem_valuationSphere {n : ℤ} {x : K} (hx : x ∈ valuationSphere K n) :
     x ≠ 0 := by rintro rfl; exact zero_notMem_valuationSphere n hx
+
 /-- $x \in S_K(n) \iff \lvert x \rvert_K = q^{-n}$. -/
 theorem mem_valuationSphere_iff_normalizedAbsoluteValue_eq {n : ℤ} {x : K} :
     x ∈ valuationSphere K n ↔ normalizedAbsoluteValue K x = (Nat.card 𝓀[K] : ℚ≥0) ^ (-n) := by
@@ -458,10 +483,12 @@ theorem mem_valuationSphere_iff_normalizedAbsoluteValue_eq {n : ℤ} {x : K} :
   · rw [mem_valuationSphere_iff, normalizedAbsoluteValue_apply_ne_zero x hx,
       zpow_right_inj₀ (Nat.cast_pos.mpr Nat.card_pos) hq1, neg_inj,
       normalizedValuationWithZero_eq_exp_of_ne_zero hx, WithZero.exp_inj]
+
 private lemma coe_units_mem_valuationSphere_iff {n : ℤ} {u : Kˣ} :
     (u : K) ∈ valuationSphere K n ↔ (normalizedValuation K u).toAdd = n := by
   rw [mem_valuationSphere_iff, normalizedValuationWithZero_eq_exp_of_ne_zero u.ne_zero,
     WithZero.exp_inj]; simp
+
 /-- $S_K(n) = B_K(n) \setminus B_K(n + 1)$. -/
 theorem valuationSphere_eq_sdiff (n : ℤ) :
     valuationSphere K n = valuationBall K n \ valuationBall K (n + 1) := by
@@ -471,11 +498,14 @@ theorem valuationSphere_eq_sdiff (n : ℤ) :
   · rw [mem_valuationSphere_iff, mem_valuationBall_iff, mem_valuationBall_iff,
       or_iff_right hx, or_iff_right hx, normalizedValuationWithZero_eq_exp_of_ne_zero hx,
       WithZero.exp_inj, WithZero.exp_le_exp, WithZero.exp_le_exp]; omega
+
 private lemma isOpen_valuationSphere (n : ℤ) : IsOpen (valuationSphere K n) := by
   rw [valuationSphere_eq_sdiff]
   exact (isOpen_valuationBall n).sdiff (isCompact_valuationBall (n + 1)).isClosed
+
 private lemma measurableSet_valuationSphere [MeasurableSpace K] [OpensMeasurableSpace K] (n : ℤ) :
     MeasurableSet (valuationSphere K n) := (isOpen_valuationSphere n).measurableSet
+
 private lemma pairwiseDisjoint_valuationSphere :
     Pairwise (Function.onFun Disjoint (valuationSphere K)) :=
   fun _ _ hmn ↦ disjoint_left.mpr fun _ hm hn ↦ hmn (WithZero.exp_injective (hm.symm.trans hn))
@@ -487,6 +517,7 @@ theorem image_maximalIdeal_pow_eq_valuationBall (k : ℕ) :
   rw [hϖ.image_maximalIdeal_pow_eq_smul k,
     valuationBall_eq_smul_integer (normalizedValuation_irreducible hϖ) k, zpow_natCast,
     Units.val_pow_eq_pow_val]; rfl
+
 /-- The image in $K$ of $U_K^{(0)} = \mathcal{O}_K^\times$ equals $S_K(0)$. -/
 theorem image_unitFiltration_zero_eq_valuationSphere_zero :
     Units.val '' (unitFiltration K 0 : Set Kˣ) = valuationSphere K 0 := by
@@ -535,6 +566,7 @@ theorem localAddHaar_image_maximalIdeal_pow (k : ℕ) :
     localAddHaar K (((↑) : 𝒪[K] → K) '' ↑(𝓂[K] ^ k)) = ((Nat.card 𝓀[K] : ℝ≥0∞) ^ k)⁻¹ := by
   rw [image_maximalIdeal_pow_eq_valuationBall, localAddHaar_valuationBall, ENNReal.zpow_neg,
     zpow_natCast]
+
 /-- **Additive volume of the unit group:** $\mu_K(\mathcal{O}_K^\times) = 1 - q^{-1}$. -/
 theorem localAddHaar_image_unitFiltration_zero :
     localAddHaar K (Units.val '' (unitFiltration K 0 : Set Kˣ)) =
@@ -642,6 +674,7 @@ theorem integralUnitsLocus_def :
 theorem mem_integralUnitsLocus_iff_coe_mem_integer {u : Kˣ} :
     u ∈ integralUnitsLocus K ↔ (u : K) ∈ 𝒪[K] :=
   (mem_integer_iff_toAdd_normalizedValuation_nonneg u).symm
+
 /-- `Units.val` maps $\mathcal{O}_K^\bullet$ onto $\mathcal{O}_K \setminus \{0\}$. -/
 theorem image_integralUnitsLocus_eq_integer_sdiff_zero :
     Units.val '' integralUnitsLocus K = (𝒪[K] : Set K) \ {0} := by
@@ -650,6 +683,7 @@ theorem image_integralUnitsLocus_eq_integer_sdiff_zero :
   · rintro ⟨hx, hx0⟩
     exact ⟨Units.mk0 x hx0,
       mem_integralUnitsLocus_iff_coe_mem_integer.mpr (by rwa [Units.val_mk0]), Units.val_mk0 hx0⟩
+
 private lemma isOpen_setOf_toAdd_eq (n : ℤ) :
     IsOpen {u : Kˣ | (normalizedValuation K u).toAdd = n} := by
   have hpre : {u : Kˣ | (normalizedValuation K u).toAdd = n} =
@@ -658,15 +692,18 @@ private lemma isOpen_setOf_toAdd_eq (n : ℤ) :
     exact ⟨fun h ↦ Multiplicative.toAdd.injective (h.trans (toAdd_ofAdd _).symm),
       fun h ↦ by rw [h, toAdd_ofAdd]⟩
   exact hpre ▸ (isOpen_discrete _).preimage (continuous_normalizedValuation K)
+
 private lemma integralUnitsLocus_eq_iUnion :
     integralUnitsLocus K = ⋃ n : ℕ, {u : Kˣ | (normalizedValuation K u).toAdd = (n : ℤ)} := by
   ext u; simp only [mem_integralUnitsLocus_iff, mem_iUnion, mem_ofPred_eq]
   exact ⟨fun h ↦ ⟨(normalizedValuation K u).toAdd.toNat, (Int.toNat_of_nonneg h).symm⟩,
     fun ⟨n, hn⟩ ↦ hn ▸ Int.natCast_nonneg n⟩
+
 private lemma pairwiseDisjoint_setOf_toAdd_eq_nat :
     Pairwise (Function.onFun Disjoint
       fun n : ℕ ↦ {u : Kˣ | (normalizedValuation K u).toAdd = (n : ℤ)}) :=
   fun _ _ hmn ↦ disjoint_left.mpr fun _ hm hn ↦ hmn (Int.ofNat.inj (hm.symm.trans hn))
+
 private lemma cpow_normalizedAbsoluteValue_eq_of_toAdd_eq {n : ℕ} {u : Kˣ}
     (hu : (normalizedValuation K u).toAdd = (n : ℤ)) (w : ℂ) :
     ((normalizedAbsoluteValue K u : ℝ) : ℂ) ^ w = ((Nat.card 𝓀[K] : ℂ) ^ (-w)) ^ n := by
@@ -677,6 +714,7 @@ private lemma cpow_normalizedAbsoluteValue_eq_of_toAdd_eq {n : ℕ} {u : Kˣ}
     Complex.inv_cpow_ofReal_nonneg (pow_nonneg (Nat.cast_nonneg _) n), Complex.ofReal_pow,
     Complex.ofReal_natCast, ← Complex.cpow_neg, ← Complex.natCast_cpow_natCast_mul,
     ← Complex.cpow_nat_mul]
+
 private lemma integer_sdiff_zero_eq_iUnion :
     (𝒪[K] : Set K) \ {0} = ⋃ n : ℕ, valuationSphere K n := by
   ext x; rw [Set.mem_sdiff, SetLike.mem_coe, mem_singleton_iff, mem_iUnion]; constructor
@@ -694,6 +732,7 @@ private lemma integer_sdiff_zero_eq_iUnion :
     have hx_mem := (mem_integer_iff_toAdd_normalizedValuation_nonneg (Units.mk0 x hx0)).mpr
       (hv ▸ Int.natCast_nonneg n)
     exact ⟨by rwa [Units.val_mk0] at hx_mem, hx0⟩
+
 private lemma continuous_cpow_normalizedAbsoluteValue_units (w : ℂ) :
     Continuous (fun u : Kˣ ↦ ((normalizedAbsoluteValue K u : ℝ) : ℂ) ^ w) := by
   have hfn : (fun u : Kˣ ↦ ((normalizedAbsoluteValue K u : ℝ) : ℂ) ^ w) =
@@ -701,6 +740,7 @@ private lemma continuous_cpow_normalizedAbsoluteValue_units (w : ℂ) :
         ((((Nat.card 𝓀[K] : ℚ≥0) ^ (-m.toAdd) : ℚ≥0) : ℝ) : ℂ) ^ w) ∘ normalizedValuation K := by
     ext u; simp
   exact hfn ▸ continuous_of_discreteTopology.comp (continuous_normalizedValuation K)
+
 private lemma continuousOn_cpow_normalizedAbsoluteValue (w : ℂ) :
     ContinuousOn (fun x : K ↦ ((normalizedAbsoluteValue K x : ℝ) : ℂ) ^ w) ({0}ᶜ) := by
   intro x (hx : x ≠ 0); apply ContinuousAt.continuousWithinAt
@@ -717,6 +757,7 @@ private lemma continuousOn_cpow_normalizedAbsoluteValue (w : ℂ) :
   change ((normalizedAbsoluteValue K (u : K) : ℝ) : ℂ) ^ w =
     ((normalizedAbsoluteValue K (v : K) : ℝ) : ℂ) ^ w
   rw [normalizedAbsoluteValue_coe, normalizedAbsoluteValue_coe, hv']
+
 private lemma cpow_normalizedAbsoluteValue_on_sphere {n : ℕ} {x : K}
     (hx : x ∈ valuationSphere K n) (w : ℂ) :
     ((normalizedAbsoluteValue K x : ℝ) : ℂ) ^ w = ((Nat.card 𝓀[K] : ℂ) ^ (-w)) ^ n := by
@@ -889,6 +930,7 @@ section ConcreteEvaluations
 variable (p : ℕ) [Fact p.Prime]
 private lemma one_sub_prime_inv_ne_zero : (1 : ℂ) - (p : ℂ)⁻¹ ≠ 0 :=
   sub_ne_zero.mpr (inv_ne_one.mpr (by exact_mod_cast (Fact.out : p.Prime).ne_one)).symm
+
 private lemma inv_one_sub_prime_inv_eq_div : (1 - (p : ℂ)⁻¹)⁻¹ = (p : ℂ) / ((p : ℂ) - 1) := by
   have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
   have hp1 : (p : ℂ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast (Fact.out : p.Prime).ne_one)
@@ -897,6 +939,7 @@ private lemma inv_one_sub_prime_inv_eq_div : (1 - (p : ℂ)⁻¹)⁻¹ = (p : �
 /-- Unramified local Euler factor of $\mathbb{Q}_p$: $(1 - p^{-s})^{-1}$. -/
 theorem localEulerFactor_padic (s : ℂ) : localEulerFactor ℚ_[p] s = (1 - (p : ℂ) ^ (-s))⁻¹ := by
   rw [localEulerFactor_def, _root_.Padic.natCard_residueField p]
+
 /-- Tate's multiplicative local zeta integral on $\mathbb{Q}_p$ for $\mathrm{Re}(s) > 0$. -/
 theorem setIntegral_cpow_normalizedAbsoluteValue_padic
     [MeasurableSpace ℚ_[p]ˣ] [BorelSpace ℚ_[p]ˣ] {s : ℂ} (hs : 0 < s.re) :
@@ -904,6 +947,7 @@ theorem setIntegral_cpow_normalizedAbsoluteValue_padic
       ((normalizedAbsoluteValue ℚ_[p] u : ℝ) : ℂ) ^ s ∂(localMulHaar ℚ_[p]) =
         (1 - (p : ℂ) ^ (-s))⁻¹ := by
   rw [setIntegral_cpow_normalizedAbsoluteValue hs, localEulerFactor_padic]
+
 /-- Tate's multiplicative local zeta integral on $\mathbb{Q}_p$ at $s = 1$: $p / (p - 1)$. -/
 theorem setIntegral_cpow_normalizedAbsoluteValue_padic_one
     [MeasurableSpace ℚ_[p]ˣ] [BorelSpace ℚ_[p]ˣ] :
@@ -912,6 +956,7 @@ theorem setIntegral_cpow_normalizedAbsoluteValue_padic_one
         (p : ℂ) / ((p : ℂ) - 1) := by
   rw [setIntegral_cpow_normalizedAbsoluteValue (by simp : (0 : ℝ) < (1 : ℂ).re),
     localEulerFactor_padic, Complex.cpow_neg_one, inv_one_sub_prime_inv_eq_div p]
+
 /-- Additive Igusa--Tate integral on $\mathbb{Q}_p$ at $s = 1$: equals $1$. -/
 theorem setIntegral_igusa_padic_one [MeasurableSpace ℚ_[p]] [BorelSpace ℚ_[p]] :
     ∫ x in (𝒪[ℚ_[p]] : Set ℚ_[p]) \ {0},
@@ -919,10 +964,12 @@ theorem setIntegral_igusa_padic_one [MeasurableSpace ℚ_[p]] [BorelSpace ℚ_[p
   rw [setIntegral_cpow_sub_one_normalizedAbsoluteValue (by simp : (0 : ℝ) < (1 : ℂ).re),
     _root_.Padic.natCard_residueField p, localEulerFactor_padic, Complex.cpow_neg_one,
     mul_inv_cancel₀ (one_sub_prime_inv_ne_zero p)]
+
 /-- Unramified local Euler factor of $(\mathbb{Z}/p\mathbb{Z})(\!(X)\!)$: $(1 - p^{-s})^{-1}$. -/
 theorem localEulerFactor_laurentSeries_zmod (s : ℂ) :
     localEulerFactor ((ZMod p)⸨X⸩) s = (1 - (p : ℂ) ^ (-s))⁻¹ := by
   rw [localEulerFactor_def, LaurentSeries.natCard_residueField, Nat.card_zmod]
+
 /-- Tate's multiplicative local zeta integral on $(\mathbb{Z}/p\mathbb{Z})(\!(X)\!)$ for
 $\mathrm{Re}(s) > 0$. -/
 theorem setIntegral_cpow_normalizedAbsoluteValue_laurentSeries_zmod
@@ -931,6 +978,7 @@ theorem setIntegral_cpow_normalizedAbsoluteValue_laurentSeries_zmod
       ((normalizedAbsoluteValue ((ZMod p)⸨X⸩) u : ℝ) : ℂ) ^ s ∂(localMulHaar ((ZMod p)⸨X⸩)) =
         (1 - (p : ℂ) ^ (-s))⁻¹ := by
   rw [setIntegral_cpow_normalizedAbsoluteValue hs, localEulerFactor_laurentSeries_zmod]
+
 /-- Tate's multiplicative local zeta integral on $(\mathbb{Z}/p\mathbb{Z})(\!(X)\!)$ at $s = 1$. -/
 theorem setIntegral_cpow_normalizedAbsoluteValue_laurentSeries_zmod_one
     [MeasurableSpace ((ZMod p)⸨X⸩)ˣ] [BorelSpace ((ZMod p)⸨X⸩)ˣ] :
@@ -939,6 +987,7 @@ theorem setIntegral_cpow_normalizedAbsoluteValue_laurentSeries_zmod_one
         ∂(localMulHaar ((ZMod p)⸨X⸩)) = (p : ℂ) / ((p : ℂ) - 1) := by
   rw [setIntegral_cpow_normalizedAbsoluteValue (by simp : (0 : ℝ) < (1 : ℂ).re),
     localEulerFactor_laurentSeries_zmod, Complex.cpow_neg_one, inv_one_sub_prime_inv_eq_div p]
+
 /-- Additive Igusa--Tate integral on $(\mathbb{Z}/p\mathbb{Z})(\!(X)\!)$ at $s = 1$: equals $1$. -/
 theorem setIntegral_igusa_laurentSeries_zmod_one
     [MeasurableSpace ((ZMod p)⸨X⸩)] [BorelSpace ((ZMod p)⸨X⸩)] :
@@ -948,6 +997,7 @@ theorem setIntegral_igusa_laurentSeries_zmod_one
   rw [setIntegral_cpow_sub_one_normalizedAbsoluteValue (by simp : (0 : ℝ) < (1 : ℂ).re),
     LaurentSeries.natCard_residueField, Nat.card_zmod, localEulerFactor_laurentSeries_zmod,
     Complex.cpow_neg_one, mul_inv_cancel₀ (one_sub_prime_inv_ne_zero p)]
+
 /-- Active non-vacuity and non-tautology witnesses on both $\mathbb{Q}_2$ and
 $(\mathbb{Z}/2\mathbb{Z})(\!(X)\!)$: exhibits `Nontrivial`, membership and non-membership in
 `integralUnitsLocus`, integrability at $s = 1$ (evaluating to $2$), and non-integrability at

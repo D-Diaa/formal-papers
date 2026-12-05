@@ -38,6 +38,7 @@ namespace PaperLib.Probability
 open Complex Metric Set Filter Topology MeasureTheory ProbabilityTheory
 
 private lemma sqrt3_pos_sb : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma sqrt3_sq_sb : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
 
 /-! ### Section 1: Equilateral Triangle Frontier, Mark Points, and Exterior Voronoi Geometry -/
@@ -429,10 +430,13 @@ theorem tendsto_cornerAt {u : ℂ} (hu : u ∈ sphere (0 : ℂ) 1) :
 
 /-- Boundary corner edge approximating `φ⁻¹(0)`. -/
 @[expose] def corner0 (δ : ℝ) : HexDirEdge := cornerAt S (spherePt S 0) δ
+
 /-- Boundary corner edge approximating `φ⁻¹(1)`. -/
 @[expose] def corner1 (δ : ℝ) : HexDirEdge := cornerAt S (spherePt S 1) δ
+
 /-- Boundary corner edge approximating `φ⁻¹(equilateralTopVertex)`. -/
 @[expose] def corner2 (δ : ℝ) : HexDirEdge := cornerAt S (spherePt S equilateralTopVertex) δ
+
 /-- Boundary edge approximating `φ⁻¹(markPt t)` for a left-side parameter `t : ℝ`. -/
 @[expose] def markEdge (t : ℝ) (δ : ℝ) : HexDirEdge := cornerAt S (spherePt S (markPt t)) δ
 
@@ -474,8 +478,10 @@ def cornerIdx (e₀ e : HexDirEdge) (δ : ℝ) : ℕ := by
 
 /-- Cycle index of `corner1 S δ` starting from `corner0 S δ`. -/
 @[expose] def idx1 (δ : ℝ) : ℕ := cornerIdx S (corner0 S δ) (corner1 S δ) δ
+
 /-- Cycle index of `corner2 S δ` starting from `corner0 S δ`. -/
 @[expose] def idx2 (δ : ℝ) : ℕ := cornerIdx S (corner0 S δ) (corner2 S δ) δ
+
 /-- Cycle index of `markEdge S t δ` starting from `corner0 S δ`. -/
 @[expose] def idxMark (t : ℝ) (δ : ℝ) : ℕ := cornerIdx S (corner0 S δ) (markEdge S t δ) δ
 

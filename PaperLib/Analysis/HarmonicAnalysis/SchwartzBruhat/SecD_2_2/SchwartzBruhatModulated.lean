@@ -215,11 +215,13 @@ theorem coe_apply_eq_sum_of_subset [MeasurableSpace G] [BorelSpace G]
     (hs : f.coeff.support ⊆ s) (g : G) :
     f g = ∑ ω ∈ s, (M.extendCharRange τ hτ ω g : ℂ) * f.coeff ω (M.moduleHomRange g) :=
   evalFun_eq_sum_of_subset f hs g
+
 /-- Evaluation of `f : SchwartzBruhatSpace M τ hτ` on `g₁ * τ γ`. -/
 theorem apply_mul_section [MeasurableSpace G] [BorelSpace G]
     (f : SchwartzBruhatSpace M τ hτ) (g₁ : M.unitSubgroup) (γ : M.moduleRange) :
     f ((g₁ : G) * τ γ) = ∑ ω ∈ f.coeff.support, (ω g₁ : ℂ) * f.coeff ω γ :=
   evalFun_apply_mul_section f g₁ γ
+
 /-- **Fourier extraction formula**: integrating `g₁ ↦ (ω₀ g₁)⁻¹ * f (g₁ * τ γ)` over the unit
 subgroup `M.unitSubgroup` against normalized Haar measure extracts `f.coeff ω₀ γ`. -/
 theorem integral_inv_mul_apply_eq_coeff [MeasurableSpace G] [BorelSpace G]
@@ -227,9 +229,11 @@ theorem integral_inv_mul_apply_eq_coeff [MeasurableSpace G] [BorelSpace G]
     ∫ g₁ : M.unitSubgroup, (((ω₀ g₁)⁻¹ : Circle) : ℂ) * f ((g₁ : G) * τ γ)
         ∂(TauCeti.haarProb M.unitSubgroup) = f.coeff ω₀ γ :=
   integral_inv_mul_evalFun_eq_coeff f ω₀ γ
+
 /-- Extensionality by pointwise equality on `G`. -/
 @[ext] theorem ext [MeasurableSpace G] [BorelSpace G] {f₁ f₂ : SchwartzBruhatSpace M τ hτ}
     (h : ∀ g : G, f₁ g = f₂ g) : f₁ = f₂ := DFunLike.ext f₁ f₂ h
+
 /-- Extensionality by equality of Fourier coefficients. -/
 theorem ext_coeff {f₁ f₂ : SchwartzBruhatSpace M τ hτ} (h : f₁.coeff = f₂.coeff) : f₁ = f₂ := by
   cases f₁; cases f₂; congr
@@ -246,35 +250,49 @@ instance instContinuousMapClass [MeasurableSpace G] [BorelSpace G] :
         (map_continuous M.moduleHomRange))
 
 noncomputable instance instZero : Zero (SchwartzBruhatSpace M τ hτ) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd : Add (SchwartzBruhatSpace M τ hτ) := ⟨fun a b ↦ ⟨a.coeff + b.coeff⟩⟩
+
 noncomputable instance instNeg : Neg (SchwartzBruhatSpace M τ hτ) := ⟨fun a ↦ ⟨-a.coeff⟩⟩
+
 noncomputable instance instSub : Sub (SchwartzBruhatSpace M τ hτ) := ⟨fun a b ↦ ⟨a.coeff - b.coeff⟩⟩
+
 noncomputable instance instNSMul : SMul ℕ (SchwartzBruhatSpace M τ hτ) := ⟨fun n a ↦ ⟨n • a.coeff⟩⟩
+
 noncomputable instance instZSMul : SMul ℤ (SchwartzBruhatSpace M τ hτ) := ⟨fun n a ↦ ⟨n • a.coeff⟩⟩
+
 noncomputable instance instSMulReal : SMul ℝ (SchwartzBruhatSpace M τ hτ) :=
   ⟨fun c a ↦ ⟨c • a.coeff⟩⟩
+
 noncomputable instance instSMulComplex : SMul ℂ (SchwartzBruhatSpace M τ hτ) :=
   ⟨fun c a ↦ ⟨c • a.coeff⟩⟩
 
 /-- Coefficient of `0`. -/
 @[simp] theorem zero_coeff : (0 : SchwartzBruhatSpace M τ hτ).coeff = 0 := rfl
+
 /-- Coefficient of `f₁ + f₂`. -/
 @[simp] theorem add_coeff (f₁ f₂ : SchwartzBruhatSpace M τ hτ) :
     (f₁ + f₂).coeff = f₁.coeff + f₂.coeff := rfl
+
 /-- Coefficient of `-f`. -/
 @[simp] theorem neg_coeff (f : SchwartzBruhatSpace M τ hτ) : (-f).coeff = -f.coeff := rfl
+
 /-- Coefficient of `f₁ - f₂`. -/
 @[simp] theorem sub_coeff (f₁ f₂ : SchwartzBruhatSpace M τ hτ) :
     (f₁ - f₂).coeff = f₁.coeff - f₂.coeff := rfl
+
 /-- Coefficient of `n • f` for `n : ℕ`. -/
 @[simp] theorem nsmul_coeff (n : ℕ) (f : SchwartzBruhatSpace M τ hτ) :
     (n • f).coeff = n • f.coeff := rfl
+
 /-- Coefficient of `n • f` for `n : ℤ`. -/
 @[simp] theorem zsmul_coeff (n : ℤ) (f : SchwartzBruhatSpace M τ hτ) :
     (n • f).coeff = n • f.coeff := rfl
+
 /-- Coefficient of `c • f` for `c : ℝ`. -/
 @[simp] theorem smul_real_coeff (c : ℝ) (f : SchwartzBruhatSpace M τ hτ) :
     (c • f).coeff = c • f.coeff := rfl
+
 /-- Coefficient of `c • f` for `c : ℂ`. -/
 @[simp] theorem smul_complex_coeff (c : ℂ) (f : SchwartzBruhatSpace M τ hτ) :
     (c • f).coeff = c • f.coeff := rfl
@@ -326,10 +344,13 @@ private lemma smul_apply_helper {α : Type*} [DistribSMul α ℂ]
 
 instance instIsSMulApplyNat : IsSMulApply ℕ (SchwartzBruhatSpace M τ hτ) where
   smul_apply f n g := smul_apply_helper n f g (nsmul_coeff n f)
+
 instance instIsSMulApplyInt : IsSMulApply ℤ (SchwartzBruhatSpace M τ hτ) where
   smul_apply f n g := smul_apply_helper n f g (zsmul_coeff n f)
+
 instance instIsSMulApplyReal : IsSMulApply ℝ (SchwartzBruhatSpace M τ hτ) where
   smul_apply f c g := smul_apply_helper c f g (smul_real_coeff c f)
+
 instance instIsSMulApplyComplex : IsSMulApply ℂ (SchwartzBruhatSpace M τ hτ) where
   smul_apply f c g := smul_apply_helper c f g (smul_complex_coeff c f)
 
@@ -377,9 +398,11 @@ variable {M τ hτ}
 @[simp] theorem singleLinearMap_coeff (ω : PontryaginDual M.unitSubgroup)
     (φ : SchwartzModuleRange M.moduleRange) :
     (singleLinearMap M τ hτ ω φ).coeff = Finsupp.single ω φ := rfl
+
 /-- Evaluation of `coeffLinearMap M τ hτ ω`. -/
 @[simp] theorem coeffLinearMap_apply (ω : PontryaginDual M.unitSubgroup)
     (f : SchwartzBruhatSpace M τ hτ) : coeffLinearMap M τ hτ ω f = f.coeff ω := rfl
+
 /-- Kronecker-delta identity for `coeffLinearMap` composed with `singleLinearMap`. -/
 theorem coeffLinearMap_singleLinearMap (ω ω' : PontryaginDual M.unitSubgroup)
     (φ : SchwartzModuleRange M.moduleRange) :
@@ -387,6 +410,7 @@ theorem coeffLinearMap_singleLinearMap (ω ω' : PontryaginDual M.unitSubgroup)
       let _ := Classical.decEq (PontryaginDual M.unitSubgroup); if ω' = ω then φ else 0 := by
   classical
   simp only [coeffLinearMap_apply, singleLinearMap_coeff, Finsupp.single_apply]
+
 /-- Pointwise evaluation of `singleLinearMap M τ hτ ω φ`. -/
 theorem singleLinearMap_apply [MeasurableSpace G] [BorelSpace G]
     (ω : PontryaginDual M.unitSubgroup) (φ : SchwartzModuleRange M.moduleRange) (g : G) :
@@ -395,6 +419,7 @@ theorem singleLinearMap_apply [MeasurableSpace G] [BorelSpace G]
     simpa only [singleLinearMap_coeff] using Finsupp.support_single_subset
   rw [coe_apply_eq_sum_of_subset _ hsub g]
   simp only [Finset.sum_singleton, singleLinearMap_coeff, Finsupp.single_eq_same]
+
 /-- Finite Fourier decomposition of `f : SchwartzBruhatSpace M τ hτ`. -/
 theorem sum_singleLinearMap_coeffLinearMap (f : SchwartzBruhatSpace M τ hτ) :
     ∑ ω ∈ f.coeff.support, singleLinearMap M τ hτ ω (coeffLinearMap M τ hτ ω f) = f := by
@@ -499,20 +524,24 @@ variable {M τ hτ}
 @[simp] theorem singleCLM_coeff (ω : PontryaginDual M.unitSubgroup)
     (φ : SchwartzModuleRange M.moduleRange) :
     (singleCLM M τ hτ ω φ).coeff = Finsupp.single ω φ := rfl
+
 /-- Pointwise evaluation of `singleCLM M τ hτ ω φ`. -/
 theorem singleCLM_apply [MeasurableSpace G] [BorelSpace G]
     (ω : PontryaginDual M.unitSubgroup) (φ : SchwartzModuleRange M.moduleRange) (g : G) :
     singleCLM M τ hτ ω φ g = (M.extendCharRange τ hτ ω g : ℂ) * φ (M.moduleHomRange g) :=
   singleLinearMap_apply ω φ g
+
 /-- Evaluation of `coeffCLM M τ hτ ω`. -/
 @[simp] theorem coeffCLM_apply (ω : PontryaginDual M.unitSubgroup)
     (f : SchwartzBruhatSpace M τ hτ) : coeffCLM M τ hτ ω f = f.coeff ω := rfl
+
 /-- Kronecker-delta identity for `coeffCLM` composed with `singleCLM`. -/
 theorem coeffCLM_singleCLM (ω ω' : PontryaginDual M.unitSubgroup)
     (φ : SchwartzModuleRange M.moduleRange) :
     coeffCLM M τ hτ ω (singleCLM M τ hτ ω' φ) =
       let _ := Classical.decEq (PontryaginDual M.unitSubgroup); if ω' = ω then φ else 0 :=
   coeffLinearMap_singleLinearMap ω ω' φ
+
 /-- Finite Fourier decomposition of `f : SchwartzBruhatSpace M τ hτ` via `singleCLM` and
 `coeffCLM`. -/
 theorem sum_singleCLM_coeffCLM (f : SchwartzBruhatSpace M τ hτ) :

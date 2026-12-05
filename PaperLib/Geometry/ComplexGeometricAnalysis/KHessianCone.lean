@@ -71,18 +71,23 @@ theorem esymm_def {n : ℕ} (j : ℕ) (lam : Fin n → ℝ) :
     esymm j lam = ∑ s ∈ (Finset.univ : Finset (Fin n)).powersetCard j, ∏ i ∈ s, lam i := rfl
 
 @[simp] theorem esymm_zero {n : ℕ} (lam : Fin n → ℝ) : esymm 0 lam = 1 := by simp [esymm_def]
+
 @[simp] theorem esymm_one {n : ℕ} (lam : Fin n → ℝ) : esymm 1 lam = ∑ i : Fin n, lam i := by
   rw [esymm_def, Finset.powersetCard_one, Finset.sum_map]; simp
+
 @[simp] theorem esymm_self {n : ℕ} (lam : Fin n → ℝ) : esymm n lam = ∏ i : Fin n, lam i := by
   have hpc : (Finset.univ : Finset (Fin n)).powersetCard n = {Finset.univ} := by
     simpa [Finset.card_fin] using Finset.powersetCard_self (Finset.univ : Finset (Fin n))
   rw [esymm_def, hpc, Finset.sum_singleton]
+
 @[simp] theorem esymm_const_one {n : ℕ} (j : ℕ) :
     esymm j (fun _ : Fin n ↦ (1 : ℝ)) = (Nat.choose n j : ℝ) := by
   simp [esymm_def, Finset.card_powersetCard]
+
 /-- Vanishing of `esymm j` when `j > n`. -/
 theorem esymm_of_gt {n j : ℕ} (hj : n < j) (lam : Fin n → ℝ) : esymm j lam = 0 := by
   rw [esymm_def, Finset.powersetCard_eq_empty.mpr (by simpa using hj), Finset.sum_empty]
+
 /-- Degree-`j` homogeneity of `esymm j` under uniform scalar multiplication. -/
 theorem esymm_smul {n : ℕ} (j : ℕ) (c : ℝ) (lam : Fin n → ℝ) :
     esymm j (fun i ↦ c * lam i) = c ^ j * esymm j lam := by
@@ -207,13 +212,16 @@ theorem convex_gardingCone {n k : ℕ} (hkn : k ≤ n) : Convex ℝ (GardingCone
 theorem witness_mem_gardingCone_two_one : ![(2 : ℝ), -1] ∈ GardingCone 2 1 := fun j hj ↦ by
   have hj1 : j = 1 := by rcases Finset.mem_Icc.mp hj with ⟨h1, h2⟩; omega
   subst hj1; rw [esymm_one, Fin.sum_univ_two]; norm_num
+
 /-- Negative witness: `(2, -1) ∉ Γ₂(ℝ²)` because `σ₂(2, -1) = -2 ≤ 0`. -/
 theorem witness_notMem_gardingCone_two_two : ![(2 : ℝ), -1] ∉ GardingCone 2 2 := fun h ↦ by
   have h2 := h 2 (Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩)
   rw [esymm_self, Fin.prod_univ_two] at h2; norm_num at h2
+
 /-- Positive witness: `(2, 3) ∈ Γ₂(ℝ²)`. -/
 theorem witness_mem_gardingCone_two_two : ![(2 : ℝ), 3] ∈ GardingCone 2 2 :=
   mem_gardingCone_self_iff.mpr fun i ↦ by fin_cases i <;> norm_num
+
 /-- Negative witness: `(-1, -1) ∉ Γ₁(ℝ²)`. -/
 theorem witness_notMem_gardingCone_two_one : ![(-1 : ℝ), -1] ∉ GardingCone 2 1 := fun h ↦ by
   have h1 := h 1 (Finset.mem_Icc.mpr ⟨le_rfl, le_rfl⟩)
@@ -565,10 +573,12 @@ theorem kahlerFormRatio_eq_div_of_basis (hσ : σ.IsKahler E) {n : ℕ}
     (x : M) : kahlerFormRatio hσ hn 0 x = 0 := by
   rw [kahlerFormRatio_eq_div_of_basis hσ hn _ x (SmoothTwoForm.IsKahler.stdTangentBasisAt hn x)]
   simp
+
 @[simp] theorem kahlerFormRatio_self (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (x : M) : kahlerFormRatio hσ hn (σ.wedgePow n) x = 1 := by
   rw [kahlerFormRatio_eq_div_of_basis hσ hn _ x (SmoothTwoForm.IsKahler.stdTangentBasisAt hn x),
     div_self (wedgePow_apply_basis_ne_zero hσ hn x _)]
+
 @[simp] theorem kahlerFormRatio_add (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (η₁ η₂ : SmoothForm 𝓘(ℝ, E) M ℝ (2 * n)) (x : M) :
     kahlerFormRatio hσ hn (η₁ + η₂) x =
@@ -576,25 +586,30 @@ theorem kahlerFormRatio_eq_div_of_basis (hσ : σ.IsKahler E) {n : ℕ}
   simp only [kahlerFormRatio_eq_div_of_basis hσ hn _ x
     (SmoothTwoForm.IsKahler.stdTangentBasisAt hn x), Submodule.coe_add, Pi.add_apply,
     ContinuousAlternatingMap.add_apply, add_div]
+
 @[simp] theorem kahlerFormRatio_smul (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (c : ℝ) (η : SmoothForm 𝓘(ℝ, E) M ℝ (2 * n)) (x : M) :
     kahlerFormRatio hσ hn (c • η) x = c * kahlerFormRatio hσ hn η x := by
   simp only [kahlerFormRatio_eq_div_of_basis hσ hn _ x
     (SmoothTwoForm.IsKahler.stdTangentBasisAt hn x), SmoothForm.smul_toRoughForm, Pi.smul_apply,
     ContinuousAlternatingMap.smul_apply, smul_eq_mul, mul_div_assoc]
+
 /-- The ratio `kahlerFormRatio hσ hn η` of any smooth `2n`-form `η` is smooth (`C^∞`). -/
 theorem contMDiff_kahlerFormRatio (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (η : SmoothForm 𝓘(ℝ, E) M ℝ (2 * n)) :
     ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ (kahlerFormRatio hσ hn η) :=
   contMDiff_const.mul (TauCeti.BandoMabuchi.contMDiff_topFormRatio hσ hn η)
+
 /-- Smooth bundled function `C^∞(M, ℝ)` for `kahlerFormRatio`. -/
 def kahlerFormRatioSmooth (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (η : SmoothForm 𝓘(ℝ, E) M ℝ (2 * n)) : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯ :=
   ⟨kahlerFormRatio hσ hn η, contMDiff_kahlerFormRatio hσ hn η⟩
+
 /-- Definitional unfolding of `kahlerFormRatioSmooth`. -/
 theorem kahlerFormRatioSmooth_def (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (η : SmoothForm 𝓘(ℝ, E) M ℝ (2 * n)) :
     (kahlerFormRatioSmooth hσ hn η : M → ℝ) = kahlerFormRatio hσ hn η := rfl
+
 @[simp, grind =] theorem kahlerFormRatioSmooth_apply (hσ : σ.IsKahler E) {n : ℕ}
     (hn : Module.finrank ℂ E = n) (η : SmoothForm 𝓘(ℝ, E) M ℝ (2 * n)) (x : M) :
     kahlerFormRatioSmooth hσ hn η x = kahlerFormRatio hσ hn η x := rfl
@@ -605,6 +620,7 @@ def wedgePowerTopForm (σ α : SmoothTwoForm 𝓘(ℝ, E) M) {n j : ℕ} (hjn : 
   LinearEquiv.cast (R := ℝ) (M := SmoothForm 𝓘(ℝ, E) M ℝ)
     (by omega : 2 * j + 2 * (n - j) = 2 * n)
     (SmoothForm.wedge (α.wedgePow j) (σ.wedgePow (n - j)))
+
 omit [FiniteDimensional ℂ E] in
 /-- Definitional unfolding of `wedgePowerTopForm`. -/
 theorem wedgePowerTopForm_def (σ α : SmoothTwoForm 𝓘(ℝ, E) M) {n j : ℕ} (hjn : j ≤ n) :
@@ -612,21 +628,25 @@ theorem wedgePowerTopForm_def (σ α : SmoothTwoForm 𝓘(ℝ, E) M) {n j : ℕ}
       LinearEquiv.cast (R := ℝ) (M := SmoothForm 𝓘(ℝ, E) M ℝ)
         (by omega : 2 * j + 2 * (n - j) = 2 * n)
         (SmoothForm.wedge (α.wedgePow j) (σ.wedgePow (n - j))) := rfl
+
 /-- Pointwise wedge-power ratio $F_j(\alpha) = (\alpha^j \wedge \sigma^{n - j}) / \sigma^n$
 (returning `0` when `j > n`). -/
 def wedgePowerRatio (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (α : SmoothTwoForm 𝓘(ℝ, E) M) (j : ℕ) (x : M) : ℝ :=
   if hjn : j ≤ n then kahlerFormRatio hσ hn (wedgePowerTopForm σ α hjn) x else 0
+
 /-- Definitional unfolding of `wedgePowerRatio`. -/
 theorem wedgePowerRatio_def (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (α : SmoothTwoForm 𝓘(ℝ, E) M) (j : ℕ) (x : M) :
     wedgePowerRatio hσ hn α j x =
       if hjn : j ≤ n then kahlerFormRatio hσ hn (wedgePowerTopForm σ α hjn) x else 0 := rfl
+
 /-- Evaluation of `wedgePowerRatio` when `j ≤ n`. -/
 theorem wedgePowerRatio_of_le (hσ : σ.IsKahler E) {n j : ℕ} (hn : Module.finrank ℂ E = n)
     (hjn : j ≤ n) (α : SmoothTwoForm 𝓘(ℝ, E) M) (x : M) :
     wedgePowerRatio hσ hn α j x = kahlerFormRatio hσ hn (wedgePowerTopForm σ α hjn) x := by
   simp [wedgePowerRatio_def, hjn]
+
 /-- `wedgePowerRatio hσ hn α j` is smooth (`C^∞`) on `M`. -/
 theorem contMDiff_wedgePowerRatio (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (α : SmoothTwoForm 𝓘(ℝ, E) M) (j : ℕ) :
@@ -676,6 +696,7 @@ theorem wedgePowerRatio_eq_esymm_div_choose (hσ : σ.IsKahler E) {n j : ℕ}
     simp only [ContinuousLinearMap.mul_apply', ContinuousAlternatingMap.wedgePow_zero_apply,
       one_mul, SmoothForm.wedgePow_apply]; rfl
   rw [htop, kahlerFormRatio_self]
+
 /-- For `α = σ` and `j ≤ n`, `wedgePowerRatio hσ hn σ j = fun _ ↦ 1` (`F_j(ω) = 1`). -/
 @[simp] theorem wedgePowerRatio_self (hσ : σ.IsKahler E) {n j : ℕ} (hn : Module.finrank ℂ E = n)
     (hjn : j ≤ n) : wedgePowerRatio hσ hn σ j = fun _ ↦ 1 := by
@@ -683,6 +704,7 @@ theorem wedgePowerRatio_eq_esymm_div_choose (hσ : σ.IsKahler E) {n j : ℕ}
   obtain ⟨b, _, _, hσdiag, _, _⟩ := exists_unitaryBasis_isDiag hσ hn hσ.invariant x
   rw [wedgePowerRatio_eq_esymm_div_choose hσ hn hjn σ x b.toBasis hσdiag hσdiag, esymm_const_one,
     div_self (Nat.cast_ne_zero.mpr (Nat.choose_pos hjn).ne')]
+
 /-- For `j = 1` and a `J_M`-invariant `α` with `0 < n`,
 `wedgePowerRatio hσ hn α 1 x = (n : ℝ)⁻¹ * kahlerTrace hσ α x`. -/
 theorem wedgePowerRatio_one (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
@@ -696,6 +718,7 @@ theorem wedgePowerRatio_one (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank
   have hsum : ∑ i : Fin n, α.eval₂ x (b (i, 0)) (b (i, 1)) = ∑ i : Fin n, lam i :=
     Finset.sum_congr rfl fun i _ ↦ by rw [SmoothBundleForm.eval₂_apply]; simpa using hαdiag.2.2 i i
   rw [hsum, div_eq_inv_mul]
+
 /-- For `j = n`, `wedgePowerRatio hσ hn α n x = hσ.maRatio α hn x`. -/
 theorem wedgePowerRatio_n_eq_maRatio (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (α : SmoothTwoForm 𝓘(ℝ, E) M) (x : M) :
@@ -725,6 +748,7 @@ def mixedWedgeTopForm (σ β α : SmoothTwoForm 𝓘(ℝ, E) M) {n k : ℕ}
   LinearEquiv.cast (R := ℝ) (M := SmoothForm 𝓘(ℝ, E) M ℝ)
     (by omega : 2 + (2 * (k - 1) + 2 * (n - k)) = 2 * n)
     (SmoothForm.wedge β (SmoothForm.wedge (α.wedgePow (k - 1)) (σ.wedgePow (n - k))))
+
 omit [FiniteDimensional ℂ E] in
 /-- Definitional unfolding of `mixedWedgeTopForm`. -/
 theorem mixedWedgeTopForm_def (σ β α : SmoothTwoForm 𝓘(ℝ, E) M) {n k : ℕ}
@@ -733,11 +757,13 @@ theorem mixedWedgeTopForm_def (σ β α : SmoothTwoForm 𝓘(ℝ, E) M) {n k : �
       LinearEquiv.cast (R := ℝ) (M := SmoothForm 𝓘(ℝ, E) M ℝ)
         (by omega : 2 + (2 * (k - 1) + 2 * (n - k)) = 2 * n)
         (SmoothForm.wedge β (SmoothForm.wedge (α.wedgePow (k - 1)) (σ.wedgePow (n - k)))) := rfl
+
 /-- Pointwise mixed wedge ratio `(β ∧ α^{k - 1} ∧ σ^{n - k}) / σ^n` (returning `0` outside
 `1 ≤ k ≤ n`). -/
 def mixedWedgeRatio (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (β α : SmoothTwoForm 𝓘(ℝ, E) M) (k : ℕ) (x : M) : ℝ :=
   if hk : 1 ≤ k ∧ k ≤ n then kahlerFormRatio hσ hn (mixedWedgeTopForm σ β α hk.1 hk.2) x else 0
+
 /-- Definitional unfolding of `mixedWedgeRatio`. -/
 theorem mixedWedgeRatio_def (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (β α : SmoothTwoForm 𝓘(ℝ, E) M) (k : ℕ) (x : M) :
@@ -745,12 +771,14 @@ theorem mixedWedgeRatio_def (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank
       if hk : 1 ≤ k ∧ k ≤ n then
         kahlerFormRatio hσ hn (mixedWedgeTopForm σ β α hk.1 hk.2) x
       else 0 := rfl
+
 /-- Evaluation of `mixedWedgeRatio` when `1 ≤ k` and `k ≤ n`. -/
 theorem mixedWedgeRatio_of_mem (hσ : σ.IsKahler E) {n k : ℕ} (hn : Module.finrank ℂ E = n)
     (hk1 : 1 ≤ k) (hkn : k ≤ n) (β α : SmoothTwoForm 𝓘(ℝ, E) M) (x : M) :
     mixedWedgeRatio hσ hn β α k x =
       kahlerFormRatio hσ hn (mixedWedgeTopForm σ β α hk1 hkn) x := by
   simp [mixedWedgeRatio_def, hk1, hkn]
+
 /-- `mixedWedgeRatio hσ hn β α k` is smooth (`C^∞`) on `M`. -/
 theorem contMDiff_mixedWedgeRatio (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (β α : SmoothTwoForm 𝓘(ℝ, E) M) (k : ℕ) :
@@ -993,17 +1021,20 @@ def IsKPositive (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n) 
     (α : SmoothTwoForm 𝓘(ℝ, E) M) : Prop :=
   α.Invariant (SmoothAlmostComplexStructure.ofComplexManifold E M) ∧
     ∀ x : M, ∀ j ∈ Finset.Icc 1 k, 0 < wedgePowerRatio hσ hn α j x
+
 /-- Definitional unfolding of `IsKPositive`. -/
 theorem isKPositive_def (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n) (k : ℕ)
     (α : SmoothTwoForm 𝓘(ℝ, E) M) :
     IsKPositive hσ hn k α =
       (α.Invariant (SmoothAlmostComplexStructure.ofComplexManifold E M) ∧
         ∀ x : M, ∀ j ∈ Finset.Icc 1 k, 0 < wedgePowerRatio hσ hn α j x) := rfl
+
 @[simp, grind =] theorem isKPositive_iff (hσ : σ.IsKahler E) {n : ℕ}
     (hn : Module.finrank ℂ E = n) (k : ℕ) (α : SmoothTwoForm 𝓘(ℝ, E) M) :
     IsKPositive hσ hn k α ↔
       α.Invariant (SmoothAlmostComplexStructure.ofComplexManifold E M) ∧
         ∀ x : M, ∀ j ∈ Finset.Icc 1 k, 0 < wedgePowerRatio hσ hn α j x := Iff.rfl
+
 /-- **Pointwise eigenvalue equivalence** (`eq:k-positive`): for `k ≤ n`, `α` is `k`-positive
 with respect to `σ` iff `α` is `J_M`-invariant and at every `x : M`, in any simultaneous
 diagonalizing basis, the eigenvalues `lam` lie in `GardingCone n k`. -/
@@ -1026,17 +1057,20 @@ theorem isKPositive_iff_eigenvalues_mem_gardingCone (hσ : σ.IsKahler E) {n k :
     have hjn : j ≤ n := (Finset.mem_Icc.mp hj).2.trans hkn
     rw [wedgePowerRatio_eq_esymm_div_choose hσ hn hjn α x b.toBasis hσd hαd]
     exact div_pos (heig x b.toBasis lam hσd hαd j hj) (Nat.cast_pos.mpr (Nat.choose_pos hjn))
+
 /-- The background Kähler form `σ` is `k`-positive for every `k ≤ n`. -/
 theorem isKPositive_kahler (hσ : σ.IsKahler E) {n k : ℕ} (hn : Module.finrank ℂ E = n)
     (hkn : k ≤ n) : IsKPositive hσ hn k σ :=
   ⟨hσ.invariant, fun x j hj ↦ by
     rw [wedgePowerRatio_self hσ hn ((Finset.mem_Icc.mp hj).2.trans hkn)]; exact zero_lt_one⟩
+
 /-- Monotonicity of `IsKPositive` in `k`: `k₁ ≤ k₂ → IsKPositive k₂ α → IsKPositive k₁ α`. -/
 theorem isKPositive_mono (hσ : σ.IsKahler E) {n k₁ k₂ : ℕ} (hn : Module.finrank ℂ E = n)
     (hk : k₁ ≤ k₂) {α : SmoothTwoForm 𝓘(ℝ, E) M} (hα : IsKPositive hσ hn k₂ α) :
     IsKPositive hσ hn k₁ α :=
   ⟨hα.1, fun x j hj ↦ hα.2 x j (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hj).1,
     (Finset.mem_Icc.mp hj).2.trans hk⟩)⟩
+
 /-- For `k = n`, `IsKPositive hσ hn n α` is equivalent to `α.Compatible J_M`. -/
 theorem isKPositive_n_iff_compatible (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     (α : SmoothTwoForm 𝓘(ℝ, E) M) :
@@ -1107,12 +1141,14 @@ theorem isKPositive_n_iff_compatible (hσ : σ.IsKahler E) {n : ℕ} (hn : Modul
         ((wedgePowerRatio_eq_esymm_div_choose hσ hn hjn α x b hσd hαd).symm.trans
           (wedgePowerRatio_eq_esymm_div_choose hσ hn hjn α x b'.toBasis hσd' hαd'))
     rw [heq]; exact mem_gardingCone_self_iff.mpr hlam'_pos j hj
+
 /-- For a `d`-closed `2`-form `α`, `IsKPositive hσ hn n α` is equivalent to `α.IsKahler E`. -/
 theorem isKPositive_n_iff_isKahler (hσ : σ.IsKahler E) {n : ℕ} (hn : Module.finrank ℂ E = n)
     {α : SmoothTwoForm 𝓘(ℝ, E) M} (hclosed : α.IsClosed) :
     IsKPositive hσ hn n α ↔ α.IsKahler E := by
   rw [isKPositive_n_iff_compatible hσ hn, SmoothTwoForm.isKahler_iff]
   exact ⟨fun h ↦ ⟨hclosed, h⟩, fun h ↦ h.2⟩
+
 /-- **Positivity of Newton coefficients**: if `IsKPositive hσ hn k α` and `1 ≤ k ≤ n`, then in any
 simultaneous diagonalizing basis, `esymmDel (k - 1) lam i > 0` for every `i : Fin n`. -/
 theorem esymmDel_pos_of_isKPositive (hσ : σ.IsKahler E) {n k : ℕ}

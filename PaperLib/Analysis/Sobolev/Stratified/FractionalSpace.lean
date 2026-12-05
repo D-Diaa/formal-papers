@@ -882,26 +882,35 @@ theorem FracSobolev.diffQuot_ae_eq {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞}
 
 @[simp] theorem FracSobolev.toLp_zero {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞} [Fact (1 ≤ p)] {s : ℝ} :
     (0 : FracSobolev G N Ω p s).toLp = 0 := map_zero FracSobolev.toLpL
+
 @[simp] theorem FracSobolev.toLp_neg {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞} [Fact (1 ≤ p)] {s : ℝ}
     (u : FracSobolev G N Ω p s) : (-u).toLp = -u.toLp := map_neg FracSobolev.toLpL u
+
 @[simp] theorem FracSobolev.toLp_add {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞} [Fact (1 ≤ p)] {s : ℝ}
     (u v : FracSobolev G N Ω p s) : (u + v).toLp = u.toLp + v.toLp := map_add FracSobolev.toLpL u v
+
 @[simp] theorem FracSobolev.toLp_sub {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞} [Fact (1 ≤ p)] {s : ℝ}
     (u v : FracSobolev G N Ω p s) : (u - v).toLp = u.toLp - v.toLp := map_sub FracSobolev.toLpL u v
+
 @[simp] theorem FracSobolev.toLp_smul {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞} [Fact (1 ≤ p)] {s : ℝ}
     (c : ℝ) (u : FracSobolev G N Ω p s) : (c • u).toLp = c • u.toLp :=
   map_smul FracSobolev.toLpL c u
+
 @[simp] theorem FracSobolev.diffQuot_zero {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {s : ℝ} : (0 : FracSobolev G N Ω p s).diffQuot = 0 := map_zero FracSobolev.diffQuotL
+
 @[simp] theorem FracSobolev.diffQuot_neg {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {s : ℝ} (u : FracSobolev G N Ω p s) : (-u).diffQuot = -u.diffQuot :=
   map_neg FracSobolev.diffQuotL u
+
 @[simp] theorem FracSobolev.diffQuot_add {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {s : ℝ} (u v : FracSobolev G N Ω p s) : (u + v).diffQuot = u.diffQuot + v.diffQuot :=
   map_add FracSobolev.diffQuotL u v
+
 @[simp] theorem FracSobolev.diffQuot_sub {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {s : ℝ} (u v : FracSobolev G N Ω p s) : (u - v).diffQuot = u.diffQuot - v.diffQuot :=
   map_sub FracSobolev.diffQuotL u v
+
 @[simp] theorem FracSobolev.diffQuot_smul {N : G → ℝ} {Ω : Set G} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {s : ℝ} (c : ℝ) (u : FracSobolev G N Ω p s) : (c • u).diffQuot = c • u.diffQuot :=
   map_smul FracSobolev.diffQuotL c u

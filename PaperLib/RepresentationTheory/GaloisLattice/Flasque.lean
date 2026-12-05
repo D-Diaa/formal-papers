@@ -47,40 +47,50 @@ variable {G : Type} [Group G]
 def IsFlasqueLattice (M : Rep ℤ G) : Prop :=
   M.IsIntegralLattice ∧
     ∀ (H : Subgroup G) [Fintype H], IsZero (tateCohomology (Rep.res H.subtype M) (-1))
+
 /-- Unfolded definitional equality for `Rep.IsFlasqueLattice`. -/
 theorem isFlasqueLattice_def (M : Rep ℤ G) : M.IsFlasqueLattice = (M.IsIntegralLattice ∧
     ∀ (H : Subgroup G) [Fintype H], IsZero (tateCohomology (Rep.res H.subtype M) (-1))) := by
   rw [IsFlasqueLattice]
+
 /-- Characterization of `Rep.IsFlasqueLattice`. -/
 @[simp, grind =] theorem isFlasqueLattice_iff (M : Rep ℤ G) : M.IsFlasqueLattice ↔
     M.IsIntegralLattice ∧
       ∀ (H : Subgroup G) [Fintype H], IsZero (tateCohomology (Rep.res H.subtype M) (-1)) := by
   rw [isFlasqueLattice_def]
+
 /-- Every flasque `G`-lattice is an integral `G`-lattice. -/
 theorem IsFlasqueLattice.isIntegralLattice {M : Rep ℤ G} (h : M.IsFlasqueLattice) :
     M.IsIntegralLattice := h.1
+
 /-- Degree-`-1` Tate cohomology of a flasque `G`-lattice vanishes on every finite subgroup `H ≤ G`.
 -/
 theorem IsFlasqueLattice.isZero_tateCohomology_negOne_res {M : Rep ℤ G} (h : M.IsFlasqueLattice)
     (H : Subgroup G) [Fintype H] : IsZero (tateCohomology (Rep.res H.subtype M) (-1)) := h.2 H
+
 /-- `M : Rep ℤ G` is a **coflasque `G`-lattice** if `M` is an integral `G`-lattice and `H¹(H, M)
 = 0` for every subgroup `H ≤ G`. -/
 def IsCoflasqueLattice (M : Rep ℤ G) : Prop :=
   M.IsIntegralLattice ∧ ∀ (H : Subgroup G), IsZero (groupCohomology (Rep.res H.subtype M) 1)
+
 /-- Unfolded definitional equality for `Rep.IsCoflasqueLattice`. -/
 theorem isCoflasqueLattice_def (M : Rep ℤ G) : M.IsCoflasqueLattice = (M.IsIntegralLattice ∧
     ∀ (H : Subgroup G), IsZero (groupCohomology (Rep.res H.subtype M) 1)) := by
   rw [IsCoflasqueLattice]
+
 /-- Characterization of `Rep.IsCoflasqueLattice`. -/
 @[simp, grind =] theorem isCoflasqueLattice_iff (M : Rep ℤ G) : M.IsCoflasqueLattice ↔
     M.IsIntegralLattice ∧ ∀ (H : Subgroup G), IsZero (groupCohomology (Rep.res H.subtype M) 1) := by
   rw [isCoflasqueLattice_def]
+
 /-- Every coflasque `G`-lattice is an integral `G`-lattice. -/
 theorem IsCoflasqueLattice.isIntegralLattice {M : Rep ℤ G} (h : M.IsCoflasqueLattice) :
     M.IsIntegralLattice := h.1
+
 /-- Degree-`1` group cohomology of a coflasque `G`-lattice vanishes on every subgroup `H ≤ G`. -/
 theorem IsCoflasqueLattice.isZero_groupCohomology_one_res {M : Rep ℤ G} (h : M.IsCoflasqueLattice)
     (H : Subgroup G) : IsZero (groupCohomology (Rep.res H.subtype M) 1) := h.2 H
+
 /-- Over a finite group `G`, `M` is coflasque iff `M` is an integral `G`-lattice and `Ĥ¹(H, M) =
 0` for every subgroup `H ≤ G`. -/
 theorem isCoflasqueLattice_iff_tateCohomology [Finite G] (M : Rep ℤ G) :
@@ -91,52 +101,63 @@ theorem isCoflasqueLattice_iff_tateCohomology [Finite G] (M : Rep ℤ G) :
     ((_root_.TateCohomology.isoGroupCohomology 1).app _).isZero_iff.mpr (h H), fun h H ↦ ?_⟩
   let _ : Fintype H := Fintype.ofFinite H
   exact ((_root_.TateCohomology.isoGroupCohomology 1).app _).isZero_iff.mp (h H)
+
 /-- `M : Rep ℤ G` is a **cohomologically trivial `G`-lattice** if `M` is an integral `G`-lattice
 and `Ĥⁿ(H, M) = 0` for every finite subgroup `H ≤ G` and every `n : ℤ`. -/
 def IsCohomologicallyTrivialLattice (M : Rep ℤ G) : Prop :=
   M.IsIntegralLattice ∧
     ∀ (H : Subgroup G) [Fintype H] (n : ℤ), IsZero (tateCohomology (Rep.res H.subtype M) n)
+
 /-- Unfolded definitional equality for `Rep.IsCohomologicallyTrivialLattice`. -/
 theorem isCohomologicallyTrivialLattice_def (M : Rep ℤ G) :
     M.IsCohomologicallyTrivialLattice = (M.IsIntegralLattice ∧
       ∀ (H : Subgroup G) [Fintype H] (n : ℤ), IsZero (tateCohomology (Rep.res H.subtype M) n)) := by
   rw [IsCohomologicallyTrivialLattice]
+
 /-- Characterization of `Rep.IsCohomologicallyTrivialLattice`. -/
 @[simp, grind =] theorem isCohomologicallyTrivialLattice_iff (M : Rep ℤ G) :
     M.IsCohomologicallyTrivialLattice ↔ M.IsIntegralLattice ∧
       ∀ (H : Subgroup G) [Fintype H] (n : ℤ), IsZero (tateCohomology (Rep.res H.subtype M) n) := by
   rw [isCohomologicallyTrivialLattice_def]
+
 /-- Every cohomologically trivial `G`-lattice is an integral `G`-lattice. -/
 theorem IsCohomologicallyTrivialLattice.isIntegralLattice {M : Rep ℤ G}
     (h : M.IsCohomologicallyTrivialLattice) : M.IsIntegralLattice := h.1
+
 /-- Tate cohomology of a cohomologically trivial `G`-lattice vanishes in all degrees on every
 finite subgroup `H ≤ G`. -/
 theorem IsCohomologicallyTrivialLattice.isZero_tateCohomology_res {M : Rep ℤ G}
     (h : M.IsCohomologicallyTrivialLattice) (H : Subgroup G) [Fintype H] (n : ℤ) :
     IsZero (tateCohomology (Rep.res H.subtype M) n) := h.2 H n
+
 /-- A short complex `S` in `Rep ℤ G` is a **flasque resolution** of `M` if `S` is short exact
 with `S.X₁ = M`, `S.X₂` a permutation `G`-lattice, and `S.X₃` a flasque `G`-lattice. -/
 def IsFlasqueResolution (M : Rep ℤ G) (S : ShortComplex (Rep ℤ G)) : Prop :=
   S.ShortExact ∧ S.X₁ = M ∧ S.X₂.IsPermutationLattice ∧ S.X₃.IsFlasqueLattice
+
 /-- Unfolded definitional equality for `Rep.IsFlasqueResolution`. -/
 theorem isFlasqueResolution_def (M : Rep ℤ G) (S : ShortComplex (Rep ℤ G)) :
     IsFlasqueResolution M S =
       (S.ShortExact ∧ S.X₁ = M ∧ S.X₂.IsPermutationLattice ∧ S.X₃.IsFlasqueLattice) := by
   rw [IsFlasqueResolution]
+
 /-- Characterization of `Rep.IsFlasqueResolution`. -/
 @[simp, grind =] theorem isFlasqueResolution_iff (M : Rep ℤ G) (S : ShortComplex (Rep ℤ G)) :
     IsFlasqueResolution M S ↔
       S.ShortExact ∧ S.X₁ = M ∧ S.X₂.IsPermutationLattice ∧ S.X₃.IsFlasqueLattice := by
   rw [isFlasqueResolution_def]
+
 /-- A short complex `S` in `Rep ℤ G` is a **coflasque resolution** of `M` if `S` is short exact
 with `S.X₃ = M`, `S.X₂` a permutation `G`-lattice, and `S.X₁` a coflasque `G`-lattice. -/
 def IsCoflasqueResolution (M : Rep ℤ G) (S : ShortComplex (Rep ℤ G)) : Prop :=
   S.ShortExact ∧ S.X₃ = M ∧ S.X₂.IsPermutationLattice ∧ S.X₁.IsCoflasqueLattice
+
 /-- Unfolded definitional equality for `Rep.IsCoflasqueResolution`. -/
 theorem isCoflasqueResolution_def (M : Rep ℤ G) (S : ShortComplex (Rep ℤ G)) :
     IsCoflasqueResolution M S =
       (S.ShortExact ∧ S.X₃ = M ∧ S.X₂.IsPermutationLattice ∧ S.X₁.IsCoflasqueLattice) := by
   rw [IsCoflasqueResolution]
+
 /-- Characterization of `Rep.IsCoflasqueResolution`. -/
 @[simp, grind =] theorem isCoflasqueResolution_iff (M : Rep ℤ G) (S : ShortComplex (Rep ℤ G)) :
     IsCoflasqueResolution M S ↔
@@ -152,16 +173,19 @@ if `(M₁ ⊞ P₁) ≅ (M₂ ⊞ P₂)` for some permutation `G`-lattices `P₁
 def IsPermutationSimilar (M₁ M₂ : Rep.{w} ℤ G) : Prop :=
   ∃ P₁ P₂ : Rep.{w} ℤ G, P₁.IsPermutationLattice ∧ P₂.IsPermutationLattice ∧
     Nonempty ((M₁ ⊞ P₁) ≅ (M₂ ⊞ P₂))
+
 /-- Unfolded definitional equality for `Rep.IsPermutationSimilar`. -/
 theorem isPermutationSimilar_def (M₁ M₂ : Rep.{w} ℤ G) :
     IsPermutationSimilar M₁ M₂ = (∃ P₁ P₂ : Rep.{w} ℤ G,
       P₁.IsPermutationLattice ∧ P₂.IsPermutationLattice ∧ Nonempty ((M₁ ⊞ P₁) ≅ (M₂ ⊞ P₂))) := by
   rw [IsPermutationSimilar]
+
 /-- Characterization of `Rep.IsPermutationSimilar`. -/
 @[simp, grind =] theorem isPermutationSimilar_iff (M₁ M₂ : Rep.{w} ℤ G) :
     IsPermutationSimilar M₁ M₂ ↔ ∃ P₁ P₂ : Rep.{w} ℤ G,
       P₁.IsPermutationLattice ∧ P₂.IsPermutationLattice ∧ Nonempty ((M₁ ⊞ P₁) ≅ (M₂ ⊞ P₂)) := by
   rw [isPermutationSimilar_def]
+
 /-- Permutation similarity expressed via concrete binary products `Rep.prodObj`. -/
 theorem isPermutationSimilar_iff_prodObj (M₁ M₂ : Rep.{w} ℤ G) :
     IsPermutationSimilar M₁ M₂ ↔ ∃ P₁ P₂ : Rep.{w} ℤ G,
@@ -173,29 +197,35 @@ theorem isPermutationSimilar_iff_prodObj (M₁ M₂ : Rep.{w} ℤ G) :
   let e₁ := Limits.biprod.uniqueUpToIso M₁ P₁ (Rep.binaryBiconeIsBilimit M₁ P₁)
   let e₂ := Limits.biprod.uniqueUpToIso M₂ P₂ (Rep.binaryBiconeIsBilimit M₂ P₂)
   exact ⟨fun ⟨e⟩ ↦ ⟨e₁ ≪≫ e ≪≫ e₂.symm⟩, fun ⟨e⟩ ↦ ⟨e₁.symm ≪≫ e ≪≫ e₂⟩⟩
+
 /-- `M : Rep.{w} ℤ G` is a **stably permutation `G`-lattice** if `M` is an integral `G`-lattice
 and `(M ⊞ P₁) ≅ P₂` for some permutation `G`-lattices `P₁, P₂`. -/
 def IsStablyPermutationLattice (M : Rep.{w} ℤ G) : Prop :=
   M.IsIntegralLattice ∧ ∃ P₁ P₂ : Rep.{w} ℤ G,
     P₁.IsPermutationLattice ∧ P₂.IsPermutationLattice ∧ Nonempty ((M ⊞ P₁) ≅ P₂)
+
 /-- Unfolded definitional equality for `Rep.IsStablyPermutationLattice`. -/
 theorem isStablyPermutationLattice_def (M : Rep.{w} ℤ G) :
     M.IsStablyPermutationLattice = (M.IsIntegralLattice ∧ ∃ P₁ P₂ : Rep.{w} ℤ G,
       P₁.IsPermutationLattice ∧ P₂.IsPermutationLattice ∧ Nonempty ((M ⊞ P₁) ≅ P₂)) := by
   rw [IsStablyPermutationLattice]
+
 /-- Characterization of `Rep.IsStablyPermutationLattice`. -/
 @[simp, grind =] theorem isStablyPermutationLattice_iff (M : Rep.{w} ℤ G) :
     M.IsStablyPermutationLattice ↔ M.IsIntegralLattice ∧ ∃ P₁ P₂ : Rep.{w} ℤ G,
       P₁.IsPermutationLattice ∧ P₂.IsPermutationLattice ∧ Nonempty ((M ⊞ P₁) ≅ P₂) := by
   rw [isStablyPermutationLattice_def]
+
 /-- Every stably permutation `G`-lattice is an integral `G`-lattice. -/
 theorem IsStablyPermutationLattice.isIntegralLattice {M : Rep.{w} ℤ G}
     (h : M.IsStablyPermutationLattice) : M.IsIntegralLattice := h.1
+
 private noncomputable def biprodTrivialPUnitRightIso (M : Rep.{w} ℤ G) :
     (M ⊞ Rep.trivial ℤ G PUnit.{w + 1}) ≅ M := by
   have hz : IsZero (Rep.trivial ℤ G PUnit.{w + 1}) := (Rep.isZero_iff _).2 inferInstance
   exact ⟨biprod.fst, biprod.inl,
     by apply biprod.hom_ext'; (· simp); (· exact hz.eq_of_src _ _), biprod.inl_fst⟩
+
 /-- Whenever `(M ⊞ P₁) ≅ P₂` with `P₂` a permutation `G`-lattice, `M` is an invertible
 `G`-lattice. -/
 theorem isInvertibleLattice_of_biprod_iso_isPermutationLattice {M P₁ P₂ : Rep.{w} ℤ G}
@@ -203,10 +233,12 @@ theorem isInvertibleLattice_of_biprod_iso_isPermutationLattice {M P₁ P₂ : Re
   hP₂.isInvertibleLattice.of_retract (biprod.inl ≫ e.hom) (e.inv ≫ biprod.fst) <| by
     rw [Category.assoc, ← Category.assoc e.hom e.inv, e.hom_inv_id, Category.id_comp,
       biprod.inl_fst]
+
 /-- Every stably permutation `G`-lattice is an invertible `G`-lattice. -/
 theorem IsStablyPermutationLattice.isInvertibleLattice {M : Rep.{w} ℤ G}
     (h : M.IsStablyPermutationLattice) : M.IsInvertibleLattice :=
   let ⟨_, _, _, _, hP₂, ⟨e⟩⟩ := h; isInvertibleLattice_of_biprod_iso_isPermutationLattice hP₂ e
+
 /-- `M` is stably permutation iff `M` is permutation-similar to the zero lattice `Rep.trivial ℤ G
 PUnit` (`M.IsIntegralLattice` holds automatically from the retract). -/
 theorem isStablyPermutationLattice_iff_isPermutationSimilar_zero (M : Rep.{w} ℤ G) :
@@ -218,14 +250,17 @@ theorem isStablyPermutationLattice_iff_isPermutationSimilar_zero (M : Rep.{w} �
   let e' := e ≪≫ biprod.braiding (Rep.trivial ℤ G PUnit.{w + 1}) P₂ ≪≫ biprodTrivialPUnitRightIso P₂
   exact ⟨(isInvertibleLattice_of_biprod_iso_isPermutationLattice hP₂ e').isIntegralLattice,
     P₁, P₂, hP₁, hP₂, ⟨e'⟩⟩
+
 /-- Permutation similarity is reflexive on every representation `M : Rep.{w} ℤ G`. -/
 theorem IsPermutationSimilar.refl (M : Rep.{w} ℤ G) : IsPermutationSimilar M M :=
   ⟨Rep.trivial ℤ G PUnit.{w + 1}, Rep.trivial ℤ G PUnit.{w + 1},
     isPermutationLattice_trivial_punit, isPermutationLattice_trivial_punit, ⟨Iso.refl _⟩⟩
+
 /-- Permutation similarity is symmetric. -/
 theorem IsPermutationSimilar.symm {M₁ M₂ : Rep.{w} ℤ G} (h : IsPermutationSimilar M₁ M₂) :
     IsPermutationSimilar M₂ M₁ :=
   let ⟨P₁, P₂, hP₁, hP₂, ⟨e⟩⟩ := h; ⟨P₂, P₁, hP₂, hP₁, ⟨e.symm⟩⟩
+
 /-- Permutation similarity is transitive. -/
 theorem IsPermutationSimilar.trans {M₁ M₂ M₃ : Rep.{w} ℤ G}
     (h₁₂ : IsPermutationSimilar M₁ M₂) (h₂₃ : IsPermutationSimilar M₂ M₃) :
@@ -236,16 +271,19 @@ theorem IsPermutationSimilar.trans {M₁ M₂ M₃ : Rep.{w} ℤ G}
     biprod.associator M₂ P₂ Q₂ ≪≫ biprod.mapIso (Iso.refl M₂) (biprod.braiding P₂ Q₂) ≪≫
     (biprod.associator M₂ Q₂ P₂).symm ≪≫ biprod.mapIso e₂₃ (Iso.refl P₂) ≪≫
     biprod.associator M₃ Q₃ P₂
+
 /-- `Rep.IsPermutationSimilar` is an equivalence relation on `Rep.{w} ℤ G`. -/
 theorem equivalence_isPermutationSimilar :
     Equivalence (IsPermutationSimilar : Rep.{w} ℤ G → Rep.{w} ℤ G → Prop) :=
   ⟨IsPermutationSimilar.refl, IsPermutationSimilar.symm, IsPermutationSimilar.trans⟩
+
 /-- Equivariantly isomorphic representations are permutation-similar. -/
 theorem IsPermutationSimilar.of_iso {M₁ M₂ : Rep.{w} ℤ G} (e : M₁ ≅ M₂) :
     IsPermutationSimilar M₁ M₂ :=
   ⟨Rep.trivial ℤ G PUnit.{w + 1}, Rep.trivial ℤ G PUnit.{w + 1},
     isPermutationLattice_trivial_punit, isPermutationLattice_trivial_punit,
     ⟨biprod.mapIso e (Iso.refl _)⟩⟩
+
 /-- Permutation similarity is compatible with binary biproducts `⊞`. -/
 theorem IsPermutationSimilar.biprod {M₁ M₂ N₁ N₂ : Rep.{w} ℤ G}
     (hM : IsPermutationSimilar M₁ M₂) (hN : IsPermutationSimilar N₁ N₂) :
@@ -257,6 +295,7 @@ theorem IsPermutationSimilar.biprod {M₁ M₂ N₁ N₂ : Rep.{w} ℤ G}
       (biprod.associator A C (B ⊞ D)).symm
   exact ⟨P₁ ⊞ Q₁, P₂ ⊞ Q₂, hP₁.biprod hQ₁, hP₂.biprod hQ₂,
     ⟨shuffle M₁ N₁ P₁ Q₁ ≪≫ biprod.mapIso eM eN ≪≫ (shuffle M₂ N₂ P₂ Q₂).symm⟩⟩
+
 private noncomputable def dualBiprodIso {R : Type*} [CommRing R] (A B : Rep.{w} R G) :
     (A ⊞ B).dual ≅ A.dual ⊞ B.dual where
   hom := biprod.lift (Rep.dualMap biprod.inl) (Rep.dualMap biprod.inr)
@@ -271,6 +310,7 @@ private noncomputable def dualBiprodIso {R : Type*} [CommRing R] (A B : Rep.{w} 
     change (Rep.dualMap f₁).hom φ v + (Rep.dualMap f₂).hom φ v = φ v
     rw [Rep.dualMap_hom_apply, Rep.dualMap_hom_apply, ← map_add, hv]
   inv_hom_id := by apply biprod.hom_ext' <;> apply biprod.hom_ext <;> simp [← Rep.dualMap_comp]
+
 /-- Permutation similarity is compatible with contragredient duality `Rep.dual`. -/
 theorem IsPermutationSimilar.dual {M₁ M₂ : Rep.{w} ℤ G} (h : IsPermutationSimilar M₁ M₂) :
     IsPermutationSimilar M₁.dual M₂.dual :=
@@ -292,6 +332,7 @@ theorem isCoflasqueLattice_dual_iff [Finite G] {M : Rep ℤ G}
     fun ⟨_, h⟩ ↦ ⟨hM.dual, fun H ↦ ?_⟩⟩
   let _ : Fintype H := Fintype.ofFinite H
   exact (_root_.TauCeti.TateCohomology.isZero_groupCohomology_one_res_dual_iff H M).mpr (h H)
+
 /-- **Contragredient exchange (coflasque to flasque)**: over a finite group `G`, for an integral
 `G`-lattice `M`, `M.dual` is flasque if and only if `M` is coflasque. -/
 theorem isFlasqueLattice_dual_iff [Finite G] {M : Rep ℤ G}
@@ -306,6 +347,7 @@ end IsIntegralLattice
 /-- The contragredient dual of a flasque `G`-lattice over a finite group is coflasque. -/
 theorem IsFlasqueLattice.dual [Finite G] {M : Rep ℤ G} (hM : M.IsFlasqueLattice) :
     M.dual.IsCoflasqueLattice := hM.isIntegralLattice.isCoflasqueLattice_dual_iff.mpr hM
+
 /-- The contragredient dual of a coflasque `G`-lattice over a finite group is flasque. -/
 theorem IsCoflasqueLattice.dual [Finite G] {M : Rep ℤ G} (hM : M.IsCoflasqueLattice) :
     M.dual.IsFlasqueLattice := hM.isIntegralLattice.isFlasqueLattice_dual_iff.mpr hM
@@ -313,6 +355,7 @@ namespace IsInvertibleLattice
 /-- Every invertible `G`-lattice is a flasque `G`-lattice. -/
 theorem isFlasqueLattice {M : Rep ℤ G} (hM : M.IsInvertibleLattice) :
     M.IsFlasqueLattice := ⟨hM.isIntegralLattice, fun H _ ↦ hM.isZero_tateCohomology_negOne_res H⟩
+
 /-- Every invertible `G`-lattice over a finite group is a coflasque `G`-lattice. -/
 theorem isCoflasqueLattice [Finite G] {M : Rep ℤ G}
     (hM : M.IsInvertibleLattice) : M.IsCoflasqueLattice :=
@@ -322,6 +365,7 @@ namespace IsPermutationLattice
 /-- Every permutation `G`-lattice is a flasque `G`-lattice. -/
 theorem isFlasqueLattice {M : Rep ℤ G} (hM : M.IsPermutationLattice) :
     M.IsFlasqueLattice := hM.isInvertibleLattice.isFlasqueLattice
+
 /-- Every permutation `G`-lattice over a finite group is a coflasque `G`-lattice. -/
 theorem isCoflasqueLattice [Finite G] {M : Rep ℤ G}
     (hM : M.IsPermutationLattice) : M.IsCoflasqueLattice :=
@@ -331,6 +375,7 @@ private lemma int_prime_isUnit_or_isMaximal (p : ℕ) (hp : p.Prime) :
     IsUnit (p : ℤ) ∨ (Ideal.span {(p : ℤ)}).IsMaximal :=
   Or.inr <| PrincipalIdealRing.isMaximal_of_irreducible
     (Int.prime_iff_natAbs_prime.mpr (by simpa using hp)).irreducible
+
 /-- **Nakayama–Rim theorem for integral `G`-lattices**: over a finite group `G`, `M` is a
 cohomologically trivial `G`-lattice iff `M` is an integral `G`-lattice and `M.ρ.asModule` is
 projective over `MonoidAlgebra ℤ G`. -/
@@ -343,6 +388,7 @@ theorem isCohomologicallyTrivialLattice_iff_projective [Finite G] (M : Rep ℤ G
   have hm : M.hV2 = AddCommGroup.toIntModule M := Subsingleton.elim _ _
   have : @Module.Projective ℤ _ M.V _ M.hV2 := hm ▸ hproj
   exact Rep.projective_of_isZero_res int_prime_isUnit_or_isMaximal M h
+
 /-- Every cohomologically trivial integral `G`-lattice over a finite group is invertible. -/
 theorem IsCohomologicallyTrivialLattice.isInvertibleLattice [Finite G] {M : Rep ℤ G}
     (hM : M.IsCohomologicallyTrivialLattice) : M.IsInvertibleLattice := by
@@ -355,43 +401,53 @@ theorem IsCohomologicallyTrivialLattice.isInvertibleLattice [Finite G] {M : Rep 
   have : Epi π := hS.epi_g
   exact (Rep.isPermutationLattice_ofMulAction X).isInvertibleLattice.of_retract
     (Projective.factorThru (𝟙 M) π) π (Projective.factorThru_comp (𝟙 M) π)
+
 /-- Every cohomologically trivial integral `G`-lattice is flasque. -/
 theorem IsCohomologicallyTrivialLattice.isFlasqueLattice {M : Rep ℤ G}
     (hM : M.IsCohomologicallyTrivialLattice) : M.IsFlasqueLattice :=
   ⟨hM.isIntegralLattice, fun H _ ↦ hM.isZero_tateCohomology_res H (-1)⟩
+
 /-- Every cohomologically trivial integral `G`-lattice over a finite group is coflasque. -/
 theorem IsCohomologicallyTrivialLattice.isCoflasqueLattice [Finite G] {M : Rep ℤ G}
     (hM : M.IsCohomologicallyTrivialLattice) : M.IsCoflasqueLattice :=
   (isCoflasqueLattice_iff_tateCohomology M).mpr
     ⟨hM.isIntegralLattice, fun H _ ↦ hM.isZero_tateCohomology_res H 1⟩
+
 private theorem isZero_of_retract_map {C D : Type*} [Category C] [Category D] [HasZeroMorphisms D]
     (F : C ⥤ D) {X Y : C} (hY : IsZero (F.obj Y)) (i : X ⟶ Y) (r : Y ⟶ X) (hir : i ≫ r = 𝟙 X) :
     IsZero (F.obj X) := by
   rw [IsZero.iff_id_eq_zero, ← F.map_id, ← hir, F.map_comp, hY.eq_zero_of_tgt (F.map i), zero_comp]
+
 /-- Flasque lattices are closed under retracts (integral direct summands). -/
 theorem IsFlasqueLattice.of_retract {M N : Rep ℤ G} (hN : N.IsFlasqueLattice)
     (i : M ⟶ N) (r : N ⟶ M) (hir : i ≫ r = 𝟙 M) : M.IsFlasqueLattice :=
   ⟨hN.isIntegralLattice.of_retract i r hir, fun H _ ↦
     isZero_of_retract_map (Rep.resFunctor H.subtype ⋙ tateCohomologyFunctor (-1))
       (hN.isZero_tateCohomology_negOne_res H) i r hir⟩
+
 /-- Flasque lattices are invariant under `G`-equivariant isomorphism. -/
 theorem IsFlasqueLattice.of_iso {M N : Rep ℤ G} (hM : M.IsFlasqueLattice) (e : M ≅ N) :
     N.IsFlasqueLattice := hM.of_retract e.inv e.hom e.inv_hom_id
+
 /-- Isomorphic representations are simultaneously flasque `G`-lattices. -/
 theorem isFlasqueLattice_congr {M N : Rep ℤ G} (e : M ≅ N) :
     M.IsFlasqueLattice ↔ N.IsFlasqueLattice := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Coflasque lattices are closed under retracts (integral direct summands). -/
 theorem IsCoflasqueLattice.of_retract {M N : Rep ℤ G} (hN : N.IsCoflasqueLattice)
     (i : M ⟶ N) (r : N ⟶ M) (hir : i ≫ r = 𝟙 M) : M.IsCoflasqueLattice :=
   ⟨hN.isIntegralLattice.of_retract i r hir, fun H ↦
     isZero_of_retract_map (Rep.resFunctor H.subtype ⋙ _root_.groupCohomology.functor ℤ H 1)
       (hN.isZero_groupCohomology_one_res H) i r hir⟩
+
 /-- Coflasque lattices are invariant under `G`-equivariant isomorphism. -/
 theorem IsCoflasqueLattice.of_iso {M N : Rep ℤ G} (hM : M.IsCoflasqueLattice) (e : M ≅ N) :
     N.IsCoflasqueLattice := hM.of_retract e.inv e.hom e.inv_hom_id
+
 /-- Isomorphic representations are simultaneously coflasque `G`-lattices. -/
 theorem isCoflasqueLattice_congr {M N : Rep ℤ G} (e : M ≅ N) :
     M.IsCoflasqueLattice ↔ N.IsCoflasqueLattice := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 private theorem isZero_map_biprod {C D : Type*} [Category C] [Preadditive C]
     [HasBinaryBiproducts C] [Category D] [Preadditive D] (F : C ⥤ D) [F.Additive]
     {X Y : C} (hX : IsZero (F.obj X)) (hY : IsZero (F.obj Y)) : IsZero (F.obj (X ⊞ Y)) := by
@@ -399,26 +455,31 @@ private theorem isZero_map_biprod {C D : Type*} [Category C] [Preadditive C]
   have h2 := hY.eq_zero_of_tgt (F.map (biprod.snd : X ⊞ Y ⟶ Y))
   rw [IsZero.iff_id_eq_zero, ← F.map_id, ← biprod.total, F.map_add, F.map_comp, F.map_comp,
     h1, h2, zero_comp, zero_comp, add_zero]
+
 /-- Flasque lattices are closed under binary biproducts `⊞`. -/
 theorem IsFlasqueLattice.biprod {M₁ M₂ : Rep ℤ G} (h₁ : M₁.IsFlasqueLattice)
     (h₂ : M₂.IsFlasqueLattice) : (M₁ ⊞ M₂).IsFlasqueLattice :=
   ⟨h₁.isIntegralLattice.biprod h₂.isIntegralLattice, fun H _ ↦
     isZero_map_biprod (Rep.resFunctor H.subtype ⋙ tateCohomologyFunctor (-1))
       (h₁.isZero_tateCohomology_negOne_res H) (h₂.isZero_tateCohomology_negOne_res H)⟩
+
 /-- Flasque lattices are closed under concrete binary products `Rep.prodObj`. -/
 theorem IsFlasqueLattice.prod {M₁ M₂ : Rep ℤ G} (h₁ : M₁.IsFlasqueLattice)
     (h₂ : M₂.IsFlasqueLattice) : (M₁.prodObj M₂).IsFlasqueLattice :=
   (h₁.biprod h₂).of_iso (Limits.biprod.uniqueUpToIso M₁ M₂ (Rep.binaryBiconeIsBilimit M₁ M₂)).symm
+
 /-- Coflasque lattices are closed under binary biproducts `⊞`. -/
 theorem IsCoflasqueLattice.biprod {M₁ M₂ : Rep ℤ G} (h₁ : M₁.IsCoflasqueLattice)
     (h₂ : M₂.IsCoflasqueLattice) : (M₁ ⊞ M₂).IsCoflasqueLattice :=
   ⟨h₁.isIntegralLattice.biprod h₂.isIntegralLattice, fun H ↦
     isZero_map_biprod (Rep.resFunctor H.subtype ⋙ _root_.groupCohomology.functor ℤ H 1)
       (h₁.isZero_groupCohomology_one_res H) (h₂.isZero_groupCohomology_one_res H)⟩
+
 /-- Coflasque lattices are closed under concrete binary products `Rep.prodObj`. -/
 theorem IsCoflasqueLattice.prod {M₁ M₂ : Rep ℤ G} (h₁ : M₁.IsCoflasqueLattice)
     (h₂ : M₂.IsCoflasqueLattice) : (M₁.prodObj M₂).IsCoflasqueLattice :=
   (h₁.biprod h₂).of_iso (Limits.biprod.uniqueUpToIso M₁ M₂ (Rep.binaryBiconeIsBilimit M₁ M₂)).symm
+
 /-- Restriction to any subgroup `H ≤ G` preserves flasque lattices. -/
 theorem IsFlasqueLattice.res (H : Subgroup G) {M : Rep ℤ G} (hM : M.IsFlasqueLattice) :
     (Rep.res H.subtype M).IsFlasqueLattice := by
@@ -432,6 +493,7 @@ theorem IsFlasqueLattice.res (H : Subgroup G) {M : Rep ℤ G} (hM : M.IsFlasqueL
   exact (_root_.TauCeti.TateCohomology.mapIso (M := Rep.res Q.subtype (Rep.res H.subtype M))
     (N := Rep.res Q'.subtype M) (e := eGrp) (e' := LinearEquiv.refl ℤ M.V) hφ (-1)).isZero_iff.mpr
     (hM.isZero_tateCohomology_negOne_res Q')
+
 /-- Restriction to any subgroup `H ≤ G` preserves coflasque lattices. -/
 theorem IsCoflasqueLattice.res (H : Subgroup G) {M : Rep ℤ G} (hM : M.IsCoflasqueLattice) :
     (Rep.res H.subtype M).IsCoflasqueLattice := by
@@ -446,6 +508,7 @@ theorem IsCoflasqueLattice.res (H : Subgroup G) {M : Rep ℤ G} (hM : M.IsCoflas
         change ((eGrp (eGrp.symm x) : Q') : G) = Q'.subtype x; rw [eGrp.apply_symm_apply]; rfl
       rw [hx]) 1
   exact iso.isZero_iff.mp (hM.isZero_groupCohomology_one_res Q')
+
 /-- Induction `Rep.ind H.subtype N` from `H ≤ G` of a finite group preserves flasque lattices. -/
 theorem IsFlasqueLattice.ind [Finite G] (H : Subgroup G) {N : Rep ℤ H}
     (hN : N.IsFlasqueLattice) : (Rep.ind H.subtype N).IsFlasqueLattice := by
@@ -454,6 +517,7 @@ theorem IsFlasqueLattice.ind [Finite G] (H : Subgroup G) {N : Rep ℤ H}
   exact ⟨hN.isIntegralLattice.ind H, fun K _ ↦
     _root_.TauCeti.TateCohomology.isZero_negOne_res_ind_of_forall_isZero_res N
       (fun L _ ↦ hN.isZero_tateCohomology_negOne_res L) K⟩
+
 /-- Coinduction `Rep.coind H.subtype N` from `H ≤ G` of a finite group preserves flasque
 lattices. -/
 theorem IsFlasqueLattice.coind [Finite G] (H : Subgroup G) {N : Rep ℤ H}
@@ -463,6 +527,7 @@ theorem IsFlasqueLattice.coind [Finite G] (H : Subgroup G) {N : Rep ℤ H}
   exact ⟨hN.isIntegralLattice.coind H, fun K _ ↦
     _root_.TauCeti.TateCohomology.isZero_negOne_res_coind_of_forall_isZero_res N
       (fun L _ ↦ hN.isZero_tateCohomology_negOne_res L) K⟩
+
 /-- Induction `Rep.ind H.subtype N` from `H ≤ G` of a finite group preserves coflasque lattices. -/
 theorem IsCoflasqueLattice.ind [Finite G] (H : Subgroup G) {N : Rep ℤ H}
     (hN : N.IsCoflasqueLattice) : (Rep.ind H.subtype N).IsCoflasqueLattice :=
@@ -470,6 +535,7 @@ theorem IsCoflasqueLattice.ind [Finite G] (H : Subgroup G) {N : Rep ℤ H}
   ⟨hN.isIntegralLattice.ind H, fun K ↦
     _root_.TauCeti.groupCohomology.isZero_res_ind_of_forall_isZero_res N 0
       (fun L ↦ hN.isZero_groupCohomology_one_res L) K⟩
+
 /-- Coinduction `Rep.coind H.subtype N` from `H ≤ G` of a finite group preserves coflasque
 lattices. -/
 theorem IsCoflasqueLattice.coind [Finite G] (H : Subgroup G) {N : Rep ℤ H}
@@ -478,6 +544,7 @@ theorem IsCoflasqueLattice.coind [Finite G] (H : Subgroup G) {N : Rep ℤ H}
   ⟨hN.isIntegralLattice.coind H, fun K ↦
     _root_.TauCeti.groupCohomology.isZero_res_coind_of_forall_isZero_res N 0
       (fun L ↦ hN.isZero_groupCohomology_one_res L) K⟩
+
 /-- **Sylow detection of flasque lattices**: over a finite group `G`, `M` is flasque iff `M` is
 an integral `G`-lattice and for each prime `p ∣ Nat.card G` some Sylow `p`-subgroup `S : Sylow p
 G` has flasque restriction `Rep.res (S : Subgroup G).subtype M`. -/
@@ -489,6 +556,7 @@ theorem isFlasqueLattice_iff_sylow [Finite G] (M : Rep ℤ G) :
   refine and_congr_right fun hM ↦ forall_congr' fun p ↦ forall_congr' fun _ ↦
     imp_congr_right fun _ ↦ exists_congr fun S ↦ ?_
   rw [isFlasqueLattice_iff]; exact ⟨fun h ↦ ⟨hM.res (S : Subgroup G).subtype, h⟩, fun ⟨_, h⟩ ↦ h⟩
+
 /-- **Sylow detection of coflasque lattices**: over a finite group `G`, `M` is coflasque iff `M`
 is an integral `G`-lattice and for each prime `p ∣ Nat.card G` some Sylow `p`-subgroup `S : Sylow
 p G` has coflasque restriction `Rep.res (S : Subgroup G).subtype M`. -/
@@ -549,6 +617,7 @@ private theorem exists_section_of_retract_ofMulAction {R : Type} [CommRing R]
   refine ⟨j ≫ s' ≫ pr₁, ?_⟩
   have hcomm : pr₁ ≫ S.g = π' ≫ q := by ext p; exact (hmem_pull p.1).mp p.2
   rw [Category.assoc, Category.assoc, hcomm, ← Category.assoc s' π' q, hs', Category.id_comp, hjq]
+
 /-- **Equivariant splitting against invertible quotients**: for any short exact sequence `0 → C →
 E → Q → 0` in `Rep ℤ G` with `C` coflasque and `Q` invertible, `S.g : S.X₂ ⟶ S.X₃` admits a
 `G`-equivariant section `s : S.X₃ ⟶ S.X₂` satisfying `s ≫ S.g = 𝟙 S.X₃`. -/
@@ -557,6 +626,7 @@ theorem exists_section_of_isCoflasque_of_isInvertible {S : ShortComplex (Rep ℤ
     ∃ s : S.X₃ ⟶ S.X₂, s ≫ S.g = 𝟙 S.X₃ := by
   obtain ⟨X, _, _, j, q, hjq⟩ := (isInvertibleLattice_iff S.X₃).mp hQ
   exact exists_section_of_retract_ofMulAction hS hC.isZero_groupCohomology_one_res j q hjq
+
 /-- Under the hypotheses of `exists_section_of_isCoflasque_of_isInvertible`, `S.X₂ ≅ S.X₁ ⊞
 S.X₃`. -/
 theorem nonempty_iso_biprod_of_isCoflasque_of_isInvertible {S : ShortComplex (Rep ℤ G)}
@@ -564,15 +634,18 @@ theorem nonempty_iso_biprod_of_isCoflasque_of_isInvertible {S : ShortComplex (Re
     Nonempty (S.X₂ ≅ S.X₁ ⊞ S.X₃) :=
   let ⟨s, hs⟩ := exists_section_of_isCoflasque_of_isInvertible hS hC hQ
   ⟨(ShortComplex.Splitting.ofExactOfSection S hS.exact s hs hS.mono_f).isoBinaryBiproduct⟩
+
 private def evalToDoubleDual {R : Type} [CommRing R] (V : Rep R G) : V ⟶ V.dual.dual :=
   Rep.ofHom ⟨LinearMap.flip LinearMap.id, fun _ ↦ by
     ext _ _; simp [Representation.dual_apply, Module.Dual.transpose_apply]⟩
+
 private theorem evalToDoubleDual_naturality {R : Type} [CommRing R] {V W : Rep R G} (f : V ⟶ W) :
     f ≫ evalToDoubleDual W = evalToDoubleDual V ≫ Rep.dualMap (Rep.dualMap f) :=
   Rep.hom_ext <| Representation.IntertwiningMap.ext <| LinearMap.ext fun v ↦ LinearMap.ext fun ψ ↦
     by
       change ψ (f.hom v) = (Rep.dualMap (Rep.dualMap f)).hom ((evalToDoubleDual V).hom v) ψ
       rw [Rep.dualMap_hom_apply]; exact (Rep.dualMap_hom_apply f ψ v).symm
+
 /-- **Dual equivariant splitting against invertible subobjects**: over a finite group `G`, for
 any short exact sequence `0 → P → E → F → 0` in `Rep ℤ G` with `P` invertible and `F` flasque,
 `S.f : S.X₁ ⟶ S.X₂` admits a `G`-equivariant retraction `r : S.X₂ ⟶ S.X₁` (`S.f ≫ r = 𝟙 S.X₁`). -/
@@ -591,6 +664,7 @@ theorem exists_retraction_of_isInvertible_of_isFlasque [Finite G] {S : ShortComp
   rw [← Category.assoc, evalToDoubleDual_naturality, Category.assoc,
     ← Category.assoc (Rep.dualMap (Rep.dualMap S.f)), hmid, Category.id_comp, hev]
   exact (Rep.doubleDualIso S.X₁).hom_inv_id
+
 /-- Under the hypotheses of `exists_retraction_of_isInvertible_of_isFlasque`, `S.X₂ ≅ S.X₁ ⊞
 S.X₃`. -/
 theorem nonempty_iso_biprod_of_isInvertible_of_isFlasque [Finite G] {S : ShortComplex (Rep ℤ G)}
@@ -609,6 +683,7 @@ theorem exists_coflasqueResolution [Finite G] {M : Rep ℤ G}
   exact ⟨ShortComplex.mk i π hzero, (isCoflasqueResolution_iff _ _).mpr
     ⟨hS, rfl, isPermutationLattice_ofMulAction X, ⟨(isIntegralLattice_iff C).mpr ⟨hFreeC, hFinC⟩,
       hC⟩⟩⟩
+
 /-- **Endo–Miyata flasque resolution**: over a finite group `G`, every integral `G`-lattice `M`
 admits a flasque resolution `0 → M → P' → F → 0`. -/
 theorem exists_flasqueResolution [Finite G] {M : Rep ℤ G}
@@ -672,6 +747,7 @@ private theorem pushout_exact_one {R : Type} [CommRing R]
     have hm2 : (0 : P₂) = a - b := by simpa [diag] using congrArg Prod.snd hm
     exact sub_eq_zero.mp hm2.symm
   · obtain ⟨x₁, rfl⟩ := hsurj₁ w₁; exact ⟨Submodule.Quotient.mk (p := N) (x₁, 0), rfl⟩
+
 private noncomputable def pushoutSwapIso {R : Type} [CommRing R] {M P₁ P₂ : Rep R G}
     (i₁ : M ⟶ P₁) (i₂ : M ⟶ P₂) :
     let N₁₂ : Submodule R (P₁.prodObj P₂) :=
@@ -694,6 +770,7 @@ private noncomputable def pushoutSwapIso {R : Type} [CommRing R] {M P₁ P₂ : 
     rw [← h]; change (-i₂.hom (-m), i₁.hom (-m)) = (i₂.hom m, -i₁.hom m); simp
   exact Rep.mkIso <| Representation.Equiv.mk (Submodule.Quotient.equiv N₁₂ N₂₁ swapL hmapN) fun _ ↦
     Submodule.linearMap_qext N₁₂ (LinearMap.ext fun _ ↦ rfl)
+
 /-- **Schanuel's lemma for flasque cosyzygies**: over a finite group `G`, if `S₁, S₂` are short
 exact sequences in `Rep ℤ G` with `S₁.X₁ ≅ S₂.X₁`, invertible middle terms `S₁.X₂, S₂.X₂`, and
 flasque quotients `S₁.X₃, S₂.X₃`, then `(S₁.X₃ ⊞ S₂.X₂) ≅ (S₂.X₃ ⊞ S₁.X₂)`. -/
@@ -713,6 +790,7 @@ theorem schanuel_flasque [Finite G] {S₁ S₂ : ShortComplex (Rep ℤ G)}
   obtain ⟨iso₁⟩ := nonempty_iso_biprod_of_isInvertible_of_isFlasque hE₁ hP₂ hF₁
   obtain ⟨iso₂⟩ := nonempty_iso_biprod_of_isInvertible_of_isFlasque hE₂ hP₁ hF₂
   exact ⟨biprod.braiding S₁.X₃ S₂.X₂ ≪≫ iso₁.symm ≪≫ ePush ≪≫ iso₂ ≪≫ biprod.braiding S₁.X₂ S₂.X₃⟩
+
 /-- Any two flasque resolutions of `M` over a finite group have permutation-similar flasque
 cosyzygies. -/
 theorem isPermutationSimilar_flasqueResolution [Finite G] {M : Rep ℤ G}
@@ -723,6 +801,7 @@ theorem isPermutationSimilar_flasqueResolution [Finite G] {M : Rep ℤ G}
   obtain ⟨e⟩ := schanuel_flasque hEx₁ hEx₂ (eqToIso (hX₁.trans hX₂.symm))
     hP₁.isInvertibleLattice hP₂.isInvertibleLattice hF₁ hF₂
   exact ⟨S₂.X₂, S₁.X₂, hP₂, hP₁, ⟨e⟩⟩
+
 /-- **Dual Schanuel's lemma for coflasque syzygies**: over a finite group `G`, if `S₁, S₂` are
 short exact sequences in `Rep ℤ G` with `S₁.X₃ ≅ S₂.X₃` an integral `G`-lattice, invertible
 middle terms `S₁.X₂, S₂.X₂`, and coflasque kernels `S₁.X₁, S₂.X₁`, then `(S₁.X₁ ⊞ S₂.X₂) ≅ (S₂.X₁
@@ -745,6 +824,7 @@ theorem schanuel_coflasque [Finite G] {S₁ S₂ : ShortComplex (Rep ℤ G)}
     (dualBiprodIso S₁.X₁.dual S₂.X₂.dual).symm ≪≫ (dualCongrIso eD).symm ≪≫
     dualBiprodIso S₂.X₁.dual S₁.X₂.dual ≪≫
     biprod.mapIso (Rep.doubleDualIso S₂.X₁).symm (Rep.doubleDualIso S₁.X₂).symm⟩
+
 /-- Any two coflasque resolutions of an integral `G`-lattice `M` over a finite group have
 permutation-similar coflasque syzygies. -/
 theorem isPermutationSimilar_coflasqueResolution [Finite G] {M : Rep ℤ G}
@@ -756,6 +836,7 @@ theorem isPermutationSimilar_coflasqueResolution [Finite G] {M : Rep ℤ G}
   obtain ⟨e⟩ := schanuel_coflasque hEx₁ hEx₂ (eqToIso (hX₁.trans hX₂.symm)) (hX₁.symm ▸ hM)
     hP₁.isInvertibleLattice hP₂.isInvertibleLattice hC₁ hC₂
   exact ⟨S₂.X₂, S₁.X₂, hP₂, hP₁, ⟨e⟩⟩
+
 private theorem shortExact_prodObj_add_id {R : Type} [CommRing R]
     (S : ShortComplex (Rep R G)) (hEx : S.ShortExact) (Q : Rep R G) :
     let f' : S.X₁.prodObj Q ⟶ S.X₂.prodObj Q :=
@@ -778,6 +859,7 @@ private theorem shortExact_prodObj_add_id {R : Type} [CommRing R]
         (Prod.mk.inj h').2)
     ((Rep.epi_iff_surjective _).mpr fun z ↦
       let ⟨x, hx⟩ := (Rep.epi_iff_surjective S.g).mp hEx.epi_g z; ⟨(x, 0), hx⟩)
+
 /-- **Voskresenskiĭ similarity invariance**: over a finite group `G`, if `M₁` and `M₂` are
 permutation-similar and `S₁`, `S₂` are flasque resolutions of `M₁`, `M₂`, then their flasque
 cosyzygies `S₁.X₃` and `S₂.X₃` are permutation-similar. -/
@@ -793,6 +875,7 @@ theorem isPermutationSimilar_flasqueResolution_of_isPermutationSimilar [Finite G
   obtain ⟨e⟩ := schanuel_flasque hEx₁' hEx₂' eMQ
     (hP₁.prod hQ₁).isInvertibleLattice (hP₂.prod hQ₂).isInvertibleLattice hF₁ hF₂
   exact ⟨S₂.X₂.prodObj Q₂, S₁.X₂.prodObj Q₁, hP₂.prod hQ₂, hP₁.prod hQ₁, ⟨e⟩⟩
+
 private theorem binaryBicone_inl_snd_shortExact (M N : Rep ℤ G) :
     (ShortComplex.mk (Rep.binaryBicone M N).inl (Rep.binaryBicone M N).snd
       (Rep.binaryBicone M N).inl_snd).ShortExact :=
@@ -801,6 +884,7 @@ private theorem binaryBicone_inl_snd_shortExact (M N : Rep ℤ G) :
       ⟨fun hn ↦ ⟨m, Prod.ext rfl hn.symm⟩, fun ⟨_, hm'⟩ ↦ congrArg Prod.snd hm'.symm⟩)
     ((Rep.mono_iff_injective _).mpr fun _ _ h ↦ congrArg Prod.fst h)
     ((Rep.epi_iff_surjective _).mpr fun n ↦ ⟨(0, n), rfl⟩)
+
 /-- **Characterization of invertible lattices via flasque resolutions**: over a finite group `G`,
 `M` is invertible iff `M` is coflasque and admits a flasque resolution `0 → M → P → F → 0` with
 `F` invertible. -/
@@ -820,6 +904,7 @@ theorem isInvertibleLattice_iff_isCoflasque_and_exists_flasqueResolution [Finite
       (biprod.inl ≫ eSplit.inv) (eSplit.hom ≫ biprod.fst)
       (by rw [Category.assoc, ← Category.assoc eSplit.inv, eSplit.inv_hom_id,
         Category.id_comp, biprod.inl_fst])
+
 /-- **Dual characterization of invertible lattices via coflasque resolutions**: over a finite
 group `G`, `M` is invertible iff `M` is flasque and admits a coflasque resolution `0 → C → P → M
 → 0` with `C` invertible. -/
@@ -851,12 +936,14 @@ private theorem isZero_negOne_of_isFlasqueLattice {G : Type} [Group G] [Fintype 
   have := Fintype.ofFinite (⊤ : Subgroup G)
   exact ((_root_.TauCeti.TateCohomology.resIso (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G)
     (-1)).app M).isZero_iff.mp (hM.isZero_tateCohomology_negOne_res ⊤)
+
 private theorem isZero_groupCohomology_one_of_isCoflasqueLattice {G : Type} [Group G]
     {M : Rep ℤ G} (hM : M.IsCoflasqueLattice) : IsZero (groupCohomology M 1) := by
   let iso : groupCohomology (Rep.res (⊤ : Subgroup G).subtype M) 1 ≅ groupCohomology M 1 :=
     groupCohomology.mapIso (A := M) (B := Rep.res (⊤ : Subgroup G).subtype M)
       (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G) (LinearEquiv.refl ℤ M.V) (fun _ ↦ rfl) 1
   exact iso.isZero_iff.mp (hM.isZero_groupCohomology_one_res ⊤)
+
 /-- **Reiner rigidity over cyclic groups of order two (lattice-class form)**: for any finite
 group `G` of cardinality `2` and any integral `G`-lattice `M : Rep ℤ G`,
 `M.IsPermutationLattice`, `M.IsInvertibleLattice`, `M.IsFlasqueLattice`, and
@@ -878,48 +965,59 @@ theorem isPermutationLattice_tfae_of_card_two {G : Type} [Group G] [Finite G]
       ((isZero_tateCohomology_negOne_iff_isZero_groupCohomology_one_of_card_two M hG).mpr
         (isZero_groupCohomology_one_of_isCoflasqueLattice hCof)))).isFlasqueLattice
   tfae_finish
+
 /-- `Rep.orderTwoSignLattice` over `Multiplicative (ZMod 2)` is an integral lattice. -/
 theorem orderTwoSignLattice_isIntegralLattice : orderTwoSignLattice.IsIntegralLattice :=
   (isIntegralLattice_iff _).mpr ⟨inferInstance, inferInstance⟩
+
 /-- `Rep.orderTwoSignLattice` is not flasque over `Multiplicative (ZMod 2)`. -/
 theorem not_isFlasqueLattice_orderTwoSignLattice : ¬ orderTwoSignLattice.IsFlasqueLattice :=
   fun h ↦ not_isZero_tateCohomology_negOne_orderTwoSign (isZero_negOne_of_isFlasqueLattice h)
+
 /-- `Rep.orderTwoSignLattice` is not coflasque over `Multiplicative (ZMod 2)`. -/
 theorem not_isCoflasqueLattice_orderTwoSignLattice : ¬ orderTwoSignLattice.IsCoflasqueLattice :=
   fun h ↦ not_isZero_groupCohomology_one_orderTwoSign
     (isZero_groupCohomology_one_of_isCoflasqueLattice h)
+
 /-- Lyndon's relation lattice `Rep.lyndonKleinFourLattice` is an integral lattice. -/
 theorem lyndonKleinFourLattice_isIntegralLattice : lyndonKleinFourLattice.IsIntegralLattice :=
   (isIntegralLattice_iff _).mpr ⟨inferInstance, inferInstance⟩
+
 /-- Lyndon's relation lattice `Rep.lyndonKleinFourLattice` is a coflasque lattice. -/
 theorem lyndonKleinFourLattice_isCoflasqueLattice : lyndonKleinFourLattice.IsCoflasqueLattice :=
   (isCoflasqueLattice_iff _).mpr
     ⟨lyndonKleinFourLattice_isIntegralLattice,
       isZero_groupCohomology_one_res_lyndonKleinFourLattice⟩
+
 /-- Lyndon's relation lattice `Rep.lyndonKleinFourLattice` is not flasque over
 `BiquadraticKleinFour`. -/
 theorem not_isFlasqueLattice_lyndonKleinFourLattice : ¬ lyndonKleinFourLattice.IsFlasqueLattice :=
   fun h ↦ not_isZero_tateCohomology_negOne_lyndonKleinFourLattice
     (isZero_negOne_of_isFlasqueLattice h)
+
 /-- Lyndon's relation lattice `Rep.lyndonKleinFourLattice` is not invertible over
 `BiquadraticKleinFour`. -/
 theorem not_isInvertibleLattice_lyndonKleinFourLattice :
     ¬ lyndonKleinFourLattice.IsInvertibleLattice :=
   fun hInv ↦ not_isFlasqueLattice_lyndonKleinFourLattice hInv.isFlasqueLattice
+
 /-- The contragredient dual `Rep.lyndonKleinFourLattice.dual` is a flasque lattice. -/
 theorem lyndonKleinFourLattice_dual_isFlasqueLattice :
     lyndonKleinFourLattice.dual.IsFlasqueLattice := lyndonKleinFourLattice_isCoflasqueLattice.dual
+
 /-- The contragredient dual `Rep.lyndonKleinFourLattice.dual` is not coflasque over
 `BiquadraticKleinFour`. -/
 theorem not_isCoflasqueLattice_lyndonKleinFourLattice_dual :
     ¬ lyndonKleinFourLattice.dual.IsCoflasqueLattice :=
   fun hCof ↦ not_isFlasqueLattice_lyndonKleinFourLattice
     (lyndonKleinFourLattice_isIntegralLattice.isCoflasqueLattice_dual_iff.mp hCof)
+
 /-- The contragredient dual `Rep.lyndonKleinFourLattice.dual` is not invertible over
 `BiquadraticKleinFour`. -/
 theorem not_isInvertibleLattice_lyndonKleinFourLattice_dual :
     ¬ lyndonKleinFourLattice.dual.IsInvertibleLattice :=
   fun hInv ↦ not_isCoflasqueLattice_lyndonKleinFourLattice_dual hInv.isCoflasqueLattice
+
 /-- Dualizing `Rep.lyndonKleinFourSES` (`0 → R → ℤ[V₄]² → I_{V₄} → 0`) via `Rep.shortExact_dual`
 and `Rep.chevalleyNormQuotientIsoAugmentationIdealDual` exhibits
 `Rep.lyndonKleinFourLattice.dual` as the flasque cosyzygy in a flasque resolution of
@@ -954,6 +1052,7 @@ theorem exists_flasqueResolution_chevalleyNormQuotient_kleinFour :
       exists_finite_mulAction_iso_lyndonKleinFourFreeTerm).dual
   exact ⟨S, (isFlasqueResolution_iff _ S).mpr
     ⟨hExS, rfl, hPerm₂, lyndonKleinFourLattice_dual_isFlasqueLattice⟩, rfl⟩
+
 /-- `[Nontrivial]` separation witness: over `BiquadraticKleinFour`, there exists a nontrivial
 rank-`5` integral lattice that is coflasque, not flasque, and not invertible. -/
 theorem exists_nontrivial_coflasque_not_flasque :
@@ -963,6 +1062,7 @@ theorem exists_nontrivial_coflasque_not_flasque :
   ⟨lyndonKleinFourLattice, inferInstance, finrank_lyndonKleinFourLattice,
     lyndonKleinFourLattice_isCoflasqueLattice, not_isFlasqueLattice_lyndonKleinFourLattice,
     not_isInvertibleLattice_lyndonKleinFourLattice⟩
+
 /-- `[Nontrivial]` dual separation witness: over `BiquadraticKleinFour`, there exists a
 nontrivial rank-`5` integral lattice that is flasque, not coflasque, and not invertible. -/
 theorem exists_nontrivial_flasque_not_coflasque :
@@ -977,6 +1077,7 @@ theorem exists_nontrivial_flasque_not_coflasque :
     lyndonKleinFourLattice_dual_isFlasqueLattice,
     not_isCoflasqueLattice_lyndonKleinFourLattice_dual,
     not_isInvertibleLattice_lyndonKleinFourLattice_dual⟩
+
 /-- `[Nontrivial]` positive and negative separation witnesses over `Multiplicative (ZMod 2)` for
 `IsCohomologicallyTrivialLattice`, `IsFlasqueResolution`, `IsCoflasqueResolution`,
 `IsPermutationSimilar`, and `IsStablyPermutationLattice`. -/

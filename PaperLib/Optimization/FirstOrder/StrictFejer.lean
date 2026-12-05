@@ -95,13 +95,16 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 `0 ∈ hilbertSubdiff φ y`, and `-(‖s‖⁻¹ • s)` otherwise. -/
 noncomputable def subgradSuperDir (φ : H → ℝ) (y s : H) : H :=
   @ite H ((0 : H) ∈ hilbertSubdiff φ y) (Classical.propDecidable _) 0 (-(‖s‖⁻¹ • s))
+
 /-- Definitional unfolding of `Optimization.subgradSuperDir`. -/
 theorem subgradSuperDir_def (φ : H → ℝ) (y s : H) :
     subgradSuperDir φ y s =
       @ite H ((0 : H) ∈ hilbertSubdiff φ y) (Classical.propDecidable _) 0 (-(‖s‖⁻¹ • s)) := rfl
+
 @[simp] theorem subgradSuperDir_of_zero_mem {φ : H → ℝ} {y : H}
     (h0 : (0 : H) ∈ hilbertSubdiff φ y) (s : H) : subgradSuperDir φ y s = 0 := by
   rw [subgradSuperDir_def, ite_eq_left h0]
+
 theorem subgradSuperDir_of_zero_notMem {φ : H → ℝ} {y : H}
     (h0 : (0 : H) ∉ hilbertSubdiff φ y) (s : H) : subgradSuperDir φ y s = -(‖s‖⁻¹ • s) := by
   rw [subgradSuperDir_def, ite_eq_right h0]
@@ -143,6 +146,7 @@ def IsSubgradSuperDSAPSeq {ι : Type*} (C : ι → Set H) (φ : H → ℝ)
         (Classical.propDecidable _) 0 (-(‖s k n‖⁻¹ • s k n)) ∧
       yInner k (n + 1) = yInner k n + β k n • v k n) ∧
     (∀ k, y (k + 1) = stringAvgProj C (Ω k) (w k) (yInner k (NSeq k)))
+
 /-- Definitional unfolding of `Optimization.IsSubgradSuperDSAPSeq`. -/
 theorem isSubgradSuperDSAPSeq_def {ι : Type*} (C : ι → Set H) (φ : H → ℝ)
     (Ω : ℕ → Finset (List ι)) (w : ℕ → List ι → ℝ)
@@ -159,6 +163,7 @@ theorem isSubgradSuperDSAPSeq_def {ι : Type*} (C : ι → Set H) (φ : H → �
             (Classical.propDecidable _) 0 (-(‖s k n‖⁻¹ • s k n)) ∧
           yInner k (n + 1) = yInner k n + β k n • v k n) ∧
         (∀ k, y (k + 1) = stringAvgProj C (Ω k) (w k) (yInner k (NSeq k)))) := rfl
+
 @[simp, grind =]
 theorem isSubgradSuperDSAPSeq_iff {ι : Type*} {C : ι → Set H} {φ : H → ℝ}
     {Ω : ℕ → Finset (List ι)} {w : ℕ → List ι → ℝ}
@@ -681,9 +686,11 @@ def strictFejerObjFin2 (u : EuclideanSpace ℝ (Fin 2)) : ℝ := u 0
 private lemma inner_fin2_sf (u v : EuclideanSpace ℝ (Fin 2)) :
     ⟪u, v⟫_ℝ = u 0 * v 0 + u 1 * v 1 := by
   simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, conj_trivial]; ring
+
 private lemma strictFejerConstraintFin2_nonempty (i : Fin 2) :
     (strictFejerConstraintFin2 i).Nonempty := by
   fin_cases i <;> exact ⟨0, by simp [strictFejerConstraintFin2]⟩
+
 private lemma strictFejerConstraintFin2_isClosed (i : Fin 2) :
     IsClosed (strictFejerConstraintFin2 i) := by
   fin_cases i
@@ -691,6 +698,7 @@ private lemma strictFejerConstraintFin2_isClosed (i : Fin 2) :
       (isClosed_le continuous_const (PiLp.continuous_apply 2 _ 1))
   · exact (isClosed_le continuous_const (PiLp.continuous_apply 2 _ 0)).inter
       (isClosed_le (PiLp.continuous_apply 2 _ 1) continuous_const)
+
 private lemma strictFejerConstraintFin2_convex (i : Fin 2) :
     Convex ℝ (strictFejerConstraintFin2 i) := by
   fin_cases i
@@ -701,6 +709,7 @@ private lemma strictFejerConstraintFin2_convex (i : Fin 2) :
     exact ⟨add_nonneg (mul_nonneg ha hx.1) (mul_nonneg hb hy.1),
       add_nonpos (mul_nonpos_of_nonneg_of_nonpos ha hx.2)
         (mul_nonpos_of_nonneg_of_nonpos hb hy.2)⟩
+
 private lemma metricProj_strictFejerConstraintFin2_zero (u : EuclideanSpace ℝ (Fin 2)) :
     Metric.nearestPointProj (strictFejerConstraintFin2 0) u =
       WithLp.toLp 2 ![max (u 0) 0, max (u 1) 0] := by
@@ -720,6 +729,7 @@ private lemma metricProj_strictFejerConstraintFin2_zero (u : EuclideanSpace ℝ 
     · rw [max_eq_left hu]; ring_nf; exact le_rfl
     · rw [max_eq_right hu]; nlinarith [hy.2]
   linarith
+
 private lemma metricProj_strictFejerConstraintFin2_one (u : EuclideanSpace ℝ (Fin 2)) :
     Metric.nearestPointProj (strictFejerConstraintFin2 1) u =
       WithLp.toLp 2 ![max (u 0) 0, min (u 1) 0] := by
@@ -739,6 +749,7 @@ private lemma metricProj_strictFejerConstraintFin2_one (u : EuclideanSpace ℝ (
     · rw [min_eq_left hu]; ring_nf; exact le_rfl
     · rw [min_eq_right hu]; nlinarith [hy.2]
   linarith
+
 private lemma dsapOp_strictFejerConstraintFin2_kaczmarz (u : EuclideanSpace ℝ (Fin 2)) :
     stringAvgProj strictFejerConstraintFin2
       ({List.finRange 2} : Finset (List (Fin 2))) (fun _ ↦ 1) u =
@@ -750,14 +761,17 @@ private lemma dsapOp_strictFejerConstraintFin2_kaczmarz (u : EuclideanSpace ℝ 
   ext i; fin_cases i
   · change max (max (u 0) 0) 0 = max (u 0) 0; exact max_eq_left (le_max_right (u 0) 0)
   · change min (max (u 1) 0) 0 = 0; exact min_eq_right (le_max_right (u 1) 0)
+
 private lemma e0_mem_subdiff_strictFejerObjFin2 (y : EuclideanSpace ℝ (Fin 2)) :
     WithLp.toLp 2 ![(1 : ℝ), 0] ∈ hilbertSubdiff strictFejerObjFin2 y := by
   rw [mem_hilbertSubdiff_iff]; intro z; rw [inner_fin2_sf]
   change y 0 + (1 * (z 0 - y 0) + 0 * (z 1 - y 1)) ≤ z 0; linarith
+
 private lemma zero_notMem_subdiff_strictFejerObjFin2 (y : EuclideanSpace ℝ (Fin 2)) :
     (0 : EuclideanSpace ℝ (Fin 2)) ∉ hilbertSubdiff strictFejerObjFin2 y := by
   rw [zero_mem_hilbertSubdiff_iff]; intro h
   have h1 := h (WithLp.toLp 2 ![y 0 - 1, 0]); change y 0 ≤ y 0 - 1 at h1; linarith
+
 private lemma norm_e0_fin2 : ‖(WithLp.toLp 2 ![(1 : ℝ), 0] : EuclideanSpace ℝ (Fin 2))‖ = 1 := by
   have hsq : ‖(WithLp.toLp 2 ![(1 : ℝ), 0] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 = 1 := by
     rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]

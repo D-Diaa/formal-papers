@@ -60,30 +60,35 @@ theorem zsmul_map_snoc_removeNth {m : ℕ} (ω : M [⋀^Fin (m + 1)]→ₗ[R] N)
   have hexp : m - i.val + m = 2 * (m - i.val) + i.val := by omega
   rw [← Fin.insertNth_last', ω.map_insertNth, Fin.val_last, smul_smul, ← pow_add, hexp,
     pow_add, pow_mul, neg_one_sq, one_pow, one_mul, ← ω.map_insertNth, Fin.insertNth_removeNth]
+
 /-- `R`-scalar version of `AlternatingMap.zsmul_map_snoc_removeNth`. -/
 theorem smul_map_snoc_removeNth {m : ℕ} (ω : M [⋀^Fin (m + 1)]→ₗ[R] N)
     (i : Fin (m + 1)) (u : Fin (m + 1) → M) (v : M) :
     (-1 : R) ^ (m - i.val) • ω (Fin.snoc (i.removeNth u) v) = ω (Function.update u i v) := by
   rw [← Int.cast_one, ← Int.cast_neg, ← Int.cast_pow, Int.cast_smul_eq_zsmul]
   exact ω.zsmul_map_snoc_removeNth i u v
+
 /-- Evaluating `ω` on `Fin.snoc (i.removeNth u) v` as a signed `Function.update`. -/
 theorem map_snoc_removeNth {m : ℕ} (ω : M [⋀^Fin (m + 1)]→ₗ[R] N)
     (i : Fin (m + 1)) (u : Fin (m + 1) → M) (v : M) :
     ω (Fin.snoc (i.removeNth u) v) = (-1 : R) ^ (m - i.val) • ω (Function.update u i v) := by
   rw [← ω.smul_map_snoc_removeNth i u v, smul_smul, ← pow_add, ← two_mul,
     Even.neg_one_pow (even_two_mul _), one_smul]
+
 /-- General-`n` integer-power omitted-slot move identity for `FilippovAlgebra.snocRemoveNth`. -/
 theorem zsmul_map_snocRemoveNth {n : ℕ} (ω : M [⋀^Fin n]→ₗ[R] N) (i : Fin n) (u : Fin n → M)
     (v : M) : (-1 : ℤ) ^ (n - 1 - i.val) • ω (Algebra.FilippovAlgebra.snocRemoveNth i u v) =
       ω (Function.update u i v) := by
   rcases n with _ | m; · exact i.elim0
   exact ω.zsmul_map_snoc_removeNth i u v
+
 /-- General-`n` `R`-scalar omitted-slot move identity for `FilippovAlgebra.snocRemoveNth`. -/
 theorem smul_map_snocRemoveNth {n : ℕ} (ω : M [⋀^Fin n]→ₗ[R] N) (i : Fin n) (u : Fin n → M)
     (v : M) : (-1 : R) ^ (n - 1 - i.val) • ω (Algebra.FilippovAlgebra.snocRemoveNth i u v) =
       ω (Function.update u i v) := by
   rcases n with _ | m; · exact i.elim0
   exact ω.smul_map_snoc_removeNth i u v
+
 /-- Evaluating `ω` on `FilippovAlgebra.snocRemoveNth i u v` as a signed `Function.update`. -/
 theorem map_snocRemoveNth {n : ℕ} (ω : M [⋀^Fin n]→ₗ[R] N) (i : Fin n) (u : Fin n → M) (v : M) :
     ω (Algebra.FilippovAlgebra.snocRemoveNth i u v) =
@@ -114,6 +119,7 @@ theorem snocRemoveNth_def {n : ℕ} {α : Type*} (i : Fin n) (u : Fin n → α) 
       Fin.snoc ((Fin.cast (Nat.sub_add_cancel i.pos).symm i).removeNth
         (u ∘ Fin.cast (Nat.sub_add_cancel i.pos))) v ∘
           Fin.cast (Nat.sub_add_cancel i.pos).symm := rfl
+
 @[simp, grind =] theorem snocRemoveNth_succ {m : ℕ} {α : Type*} (i : Fin (m + 1))
     (u : Fin (m + 1) → α) (v : α) : snocRemoveNth i u v = Fin.snoc (i.removeNth u) v := rfl
 
@@ -126,30 +132,38 @@ theorem filippov (x y : Fin n → L) (k : Fin n) :
     bracket R (Function.update x k (bracket R y)) =
       ∑ i : Fin n, bracket R (Function.update y i (bracket R (Function.update x k (y i)))) :=
   FilippovAlgebra.filippov_top x y k
+
 /-- The Filippov bracket vanishes whenever two distinct slots hold equal elements. -/
 theorem bracket_eq_zero_of_eq (x : Fin n → L) {i j : Fin n} (h : x i = x j) (hij : i ≠ j) :
     bracket R x = 0 := (bracket R).map_eq_zero_of_eq x h hij
+
 /-- Transposing two distinct slots negates the Filippov bracket. -/
 theorem bracket_swap (x : Fin n → L) {i j : Fin n} (hij : i ≠ j) :
     bracket R (x ∘ Equiv.swap i j) = -bracket R x := (bracket R).map_swap x hij
+
 /-- Permuting the arguments of the Filippov bracket acts by the sign of the permutation. -/
 theorem bracket_perm (x : Fin n → L) (σ : Equiv.Perm (Fin n)) :
     bracket R (x ∘ σ) = Equiv.Perm.sign σ • bracket R x := (bracket R).map_perm x σ
+
 @[simp] theorem bracket_subsingleton [Subsingleton L] : bracket R (n := n) (L := L) = 0 := by
   ext x; exact Subsingleton.elim _ _
+
 /-- General-`n` `ℤ`-action omitted-slot move identity for `bracket R` and `snocRemoveNth`. -/
 theorem zsmul_bracket_snocRemoveNth (i : Fin n) (u : Fin n → L) (v : L) :
     (-1 : ℤ) ^ (n - 1 - i.val) • bracket R (snocRemoveNth i u v) =
       bracket R (Function.update u i v) := (bracket R).zsmul_map_snocRemoveNth i u v
+
 /-- General-`n` `R`-action omitted-slot move identity for `bracket R` and `snocRemoveNth`. -/
 theorem smul_bracket_snocRemoveNth (i : Fin n) (u : Fin n → L) (v : L) :
     (-1 : R) ^ (n - 1 - i.val) • bracket R (snocRemoveNth i u v) =
       bracket R (Function.update u i v) := (bracket R).smul_map_snocRemoveNth i u v
+
 /-- Expressing `bracket R (snocRemoveNth i u v)` as a signed `Function.update` for arbitrary `n`. -/
 theorem bracket_snocRemoveNth (i : Fin n) (u : Fin n → L) (v : L) :
     bracket R (snocRemoveNth i u v) =
       (-1 : R) ^ (n - 1 - i.val) • bracket R (Function.update u i v) :=
   (bracket R).map_snocRemoveNth i u v
+
 /-- Fundamental Filippov identity for `snocRemoveNth k x` at arbitrary arity `n : ℕ`. -/
 theorem bracket_snocRemoveNth_bracket (k : Fin n) (x y : Fin n → L) :
     bracket R (snocRemoveNth k x (bracket R y)) =
@@ -157,18 +171,22 @@ theorem bracket_snocRemoveNth_bracket (k : Fin n) (x y : Fin n → L) :
   rw [bracket_snocRemoveNth, filippov, Finset.smul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← (bracket R).map_update_smul, ← bracket_snocRemoveNth]
+
 variable (n L) in
 /-- Universal lift of the `n`-ary Filippov bracket to an `R`-linear map `⋀[R]^n L →ₗ[R] L`. -/
 noncomputable def exteriorBracket : ⋀[R]^n L →ₗ[R] L :=
   exteriorPower.alternatingMapLinearEquiv (bracket R)
+
 variable (n L) in
 /-- Definitional unfolding of `FilippovAlgebra.exteriorBracket`. -/
 theorem exteriorBracket_def :
     exteriorBracket R n L = exteriorPower.alternatingMapLinearEquiv (bracket R) := rfl
+
 variable (n L) in
 @[simp, grind =] theorem exteriorBracket_ιMulti (x : Fin n → L) :
     exteriorBracket R n L (exteriorPower.ιMulti R n x) = bracket R x :=
   exteriorPower.alternatingMapLinearEquiv_apply_ιMulti (bracket R) x
+
 variable (n L) in
 @[simp] theorem compAlternatingMap_exteriorBracket :
     (exteriorBracket R n L).compAlternatingMap (exteriorPower.ιMulti R n) = bracket R :=
@@ -182,14 +200,17 @@ theorem bracket_snoc_bracket (x : Fin m → L) (y : Fin (m + 1) → L) :
     bracket R (Fin.snoc x (bracket R y)) =
       ∑ i : Fin (m + 1), bracket R (Function.update y i (bracket R (Fin.snoc x (y i)))) := by
   simpa only [Fin.update_snoc_last] using filippov R (Fin.snoc x 0) y (Fin.last m)
+
 /-- Moving the final slot of `Fin.snoc (i.removeNth u) v` into slot `i` in `bracket R` (`ℤ`). -/
 theorem zsmul_bracket_snoc_removeNth (i : Fin (m + 1)) (u : Fin (m + 1) → L) (v : L) :
     (-1 : ℤ) ^ (m - i.val) • bracket R (Fin.snoc (i.removeNth u) v) =
       bracket R (Function.update u i v) := (bracket R).zsmul_map_snoc_removeNth i u v
+
 /-- Moving the final slot of `Fin.snoc (i.removeNth u) v` into slot `i` in `bracket R` (`R`). -/
 theorem smul_bracket_snoc_removeNth (i : Fin (m + 1)) (u : Fin (m + 1) → L) (v : L) :
     (-1 : R) ^ (m - i.val) • bracket R (Fin.snoc (i.removeNth u) v) =
       bracket R (Function.update u i v) := (bracket R).smul_map_snoc_removeNth i u v
+
 /-- Expressing `bracket R (Fin.snoc (i.removeNth u) v)` as a signed `Function.update`. -/
 theorem bracket_snoc_removeNth (i : Fin (m + 1)) (u : Fin (m + 1) → L) (v : L) :
     bracket R (Fin.snoc (i.removeNth u) v) =
@@ -211,6 +232,7 @@ section Basic
 variable {R : Type*} {n : ℕ} {M : Type*}
 @[ext] theorem ext {a b : AbelianFilippov n M} (h : a.val = b.val) : a = b := by
   cases a; cases b; exact congrArg _ h
+
 /-- Additive commutative group structure on `AbelianFilippov n M`. -/
 instance [AddCommGroup M] : AddCommGroup (AbelianFilippov n M) :=
   { add := fun a b ↦ ⟨a.val + b.val⟩, zero := ⟨0⟩, neg := fun a ↦ ⟨-a.val⟩,
@@ -223,17 +245,20 @@ instance [AddCommGroup M] : AddCommGroup (AbelianFilippov n M) :=
     zsmul_neg' := fun _ _ ↦ ext (SubNegMonoid.zsmul_neg' _ _),
     neg_add_cancel := fun _ ↦ ext (neg_add_cancel _),
     sub_eq_add_neg := fun _ _ ↦ ext (sub_eq_add_neg _ _), add_comm := fun _ _ ↦ ext (add_comm _ _) }
+
 /-- `R`-module structure on `AbelianFilippov n M`. -/
 instance [Semiring R] [AddCommGroup M] [Module R M] : Module R (AbelianFilippov n M) :=
   { smul := fun c a ↦ ⟨c • a.val⟩, one_smul := fun _ ↦ ext (one_smul R _),
     mul_smul := fun _ _ _ ↦ ext (mul_smul _ _ _), smul_zero := fun _ ↦ ext (smul_zero _),
     smul_add := fun _ _ _ ↦ ext (smul_add _ _ _), add_smul := fun _ _ _ ↦ ext (add_smul _ _ _),
     zero_smul := fun _ ↦ ext (zero_smul R _) }
+
 variable (R n M) in
 /-- Canonical `R`-linear equivalence identifying `M` with `AbelianFilippov n M`. -/
 def linearEquiv [Semiring R] [AddCommGroup M] [Module R M] : M ≃ₗ[R] AbelianFilippov n M :=
   { toFun := ofModule, invFun := val, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 /-- Abelian `FilippovAlgebra` instance with identically zero `n`-ary bracket. -/
 instance instFilippovAlgebra [CommRing R] [AddCommGroup M] [Module R M] :
     FilippovAlgebra R n (AbelianFilippov n M) :=
@@ -244,10 +269,12 @@ namespace FilippovAlgebra
 @[simp] theorem bracket_abelianFilippov (R : Type*) (n : ℕ) (M : Type*)
     [CommRing R] [AddCommGroup M] [Module R M] :
     bracket R (n := n) (L := AbelianFilippov n M) = 0 := rfl
+
 /-- Pointwise evaluation of the zero bracket on `AbelianFilippov n M`. -/
 @[grind =] theorem bracket_abelianFilippov_apply (R : Type*) {n : ℕ} {M : Type*}
     [CommRing R] [AddCommGroup M] [Module R M] (x : Fin n → AbelianFilippov n M) :
     bracket R x = 0 := rfl
+
 private theorem comp_update {α β : Type*} {n : ℕ} (p : α → β) (u : Fin n → α) (j : Fin n)
     (a : α) : (fun m ↦ p (Function.update u j a m)) = Function.update (p ∘ u) j (p a) := by
   ext m; rcases eq_or_ne m j with rfl | hmj <;> simp [*]
@@ -269,10 +296,13 @@ instance instProd : FilippovAlgebra R n (L₁ × L₂) where
           AlternatingMap.compLinearMap_apply, LinearMap.coe_inl, LinearMap.coe_inr, Prod.snd_add,
           zero_add, Prod.snd_sum, LinearMap.snd_apply, comp_update Prod.snd]
         exact filippov R (Prod.snd ∘ x) (Prod.snd ∘ y) k)
+
 @[simp, grind =] theorem fst_bracket (x : Fin n → L₁ × L₂) :
     (bracket R x).1 = bracket R (Prod.fst ∘ x) := add_zero _
+
 @[simp, grind =] theorem snd_bracket (x : Fin n → L₁ × L₂) :
     (bracket R x).2 = bracket R (Prod.snd ∘ x) := zero_add _
+
 /-- Explicit pair formula for the componentwise Filippov bracket on `L₁ × L₂`. -/
 theorem prod_bracket_def (x : Fin n → L₁ × L₂) :
     bracket R x = (bracket R (Prod.fst ∘ x), bracket R (Prod.snd ∘ x)) :=
@@ -302,37 +332,54 @@ variable {R : Type*} {n : ℕ} {L₁ L₂ L₃ L₄ : Type*} [CommRing R]
 instance : FunLike (FilippovHom R n L₁ L₂) L₁ L₂ where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
+
 /-- `R`-linear map class instance for `FilippovHom`. -/
 instance : LinearMapClass (FilippovHom R n L₁ L₂) R L₁ L₂ :=
   { map_add := fun f ↦ f.map_add', map_smulₛₗ := fun f ↦ f.map_smul' }
+
 @[simp] theorem coe_toLinearMap (f : FilippovHom R n L₁ L₂) : ⇑f.toLinearMap = f := rfl
+
 @[simp] theorem toLinearMap_apply (f : FilippovHom R n L₁ L₂) (a : L₁) :
     f.toLinearMap a = f a := rfl
+
 @[simp] theorem coe_mk (f : L₁ →ₗ[R] L₂)
     (hf : ∀ x : Fin n → L₁, f (FilippovAlgebra.bracket R x) = FilippovAlgebra.bracket R (f ∘ x)) :
     ⇑(mk f hf) = f := rfl
+
 @[ext] theorem ext {f g : FilippovHom R n L₁ L₂} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] theorem map_bracket (f : FilippovHom R n L₁ L₂) (x : Fin n → L₁) :
     f (FilippovAlgebra.bracket R x) = FilippovAlgebra.bracket R (f ∘ x) := f.map_bracket' x
+
 variable (R n L₁) in
 /-- Identity morphism on an `n`-ary Filippov algebra. -/
 protected def id : FilippovHom R n L₁ L₁ :=
   { toLinearMap := LinearMap.id, map_bracket' := fun _ ↦ rfl }
+
 @[simp] theorem coe_id : ⇑(FilippovHom.id R n L₁) = _root_.id := rfl
+
 @[simp, grind =] theorem id_apply (x : L₁) : FilippovHom.id R n L₁ x = x := rfl
+
 @[simp] theorem toLinearMap_id : (FilippovHom.id R n L₁).toLinearMap = LinearMap.id := rfl
+
 /-- Composition of morphisms of `n`-ary Filippov algebras. -/
 def comp (g : FilippovHom R n L₂ L₃) (f : FilippovHom R n L₁ L₂) : FilippovHom R n L₁ L₃ :=
   { toLinearMap := g.toLinearMap.comp f.toLinearMap
     map_bracket' := fun x ↦ by simp [Function.comp_assoc] }
+
 @[simp] theorem coe_comp (g : FilippovHom R n L₂ L₃) (f : FilippovHom R n L₁ L₂) :
     ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp, grind =] theorem comp_apply (g : FilippovHom R n L₂ L₃) (f : FilippovHom R n L₁ L₂)
     (x : L₁) : g.comp f x = g (f x) := rfl
+
 @[simp] theorem toLinearMap_comp (g : FilippovHom R n L₂ L₃) (f : FilippovHom R n L₁ L₂) :
     (g.comp f).toLinearMap = g.toLinearMap.comp f.toLinearMap := rfl
+
 @[simp] theorem comp_id (f : FilippovHom R n L₁ L₂) : f.comp (FilippovHom.id R n L₁) = f := rfl
+
 @[simp] theorem id_comp (f : FilippovHom R n L₁ L₂) : (FilippovHom.id R n L₂).comp f = f := rfl
+
 /-- Associativity of composition of `FilippovHom`s. -/
 theorem comp_assoc (h : FilippovHom R n L₃ L₄) (g : FilippovHom R n L₂ L₃)
     (f : FilippovHom R n L₁ L₂) : (h.comp g).comp f = h.comp (g.comp f) := rfl
@@ -358,6 +405,7 @@ variable {R : Type*} {n : ℕ} {L₁ L₂ L₃ : Type*} [CommRing R]
 /-- Underlying `FilippovHom` of a `FilippovEquiv`. -/
 def toFilippovHom (e : FilippovEquiv R n L₁ L₂) : FilippovHom R n L₁ L₂ :=
   { e.toLinearEquiv.toLinearMap with map_bracket' := e.map_bracket' }
+
 /-- `EquivLike` instance on `FilippovEquiv`. -/
 instance : EquivLike (FilippovEquiv R n L₁ L₂) L₁ L₂ where
   coe e := e.toFun
@@ -365,25 +413,36 @@ instance : EquivLike (FilippovEquiv R n L₁ L₂) L₁ L₂ where
   left_inv e := e.left_inv
   right_inv e := e.right_inv
   coe_injective' e₁ e₂ h _ := by cases e₁; cases e₂; congr; exact DFunLike.coe_injective h
+
 /-- `LinearEquivClass` instance on `FilippovEquiv`. -/
 instance : LinearEquivClass (FilippovEquiv R n L₁ L₂) R L₁ L₂ :=
   { map_add := fun e ↦ e.map_add', map_smulₛₗ := fun e ↦ e.map_smul' }
+
 @[simp] theorem coe_toLinearEquiv (e : FilippovEquiv R n L₁ L₂) : ⇑e.toLinearEquiv = e := rfl
+
 @[simp] theorem coe_toFilippovHom (e : FilippovEquiv R n L₁ L₂) : ⇑e.toFilippovHom = e := rfl
+
 @[simp] theorem toLinearEquiv_apply (e : FilippovEquiv R n L₁ L₂) (x : L₁) :
     e.toLinearEquiv x = e x := rfl
+
 @[simp] theorem toFilippovHom_apply (e : FilippovEquiv R n L₁ L₂) (x : L₁) :
     e.toFilippovHom x = e x := rfl
+
 @[ext] theorem ext {e₁ e₂ : FilippovEquiv R n L₁ L₂} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem map_bracket (e : FilippovEquiv R n L₁ L₂) (x : Fin n → L₁) :
     e (FilippovAlgebra.bracket R x) = FilippovAlgebra.bracket R (e ∘ x) := e.map_bracket' x
+
 variable (R n L₁) in
 /-- Identity `FilippovEquiv` on an `n`-ary Filippov algebra. -/
 def refl : FilippovEquiv R n L₁ L₁ :=
   { LinearEquiv.refl R L₁ with map_bracket' := fun _ ↦ rfl }
+
 @[simp, grind =] theorem refl_apply (x : L₁) : refl R n L₁ x = x := rfl
+
 @[simp] theorem toLinearEquiv_refl : (refl R n L₁).toLinearEquiv = LinearEquiv.refl R L₁ := rfl
+
 /-- Inverse of a `FilippovEquiv`. -/
 def symm (e : FilippovEquiv R n L₁ L₂) : FilippovEquiv R n L₂ L₁ :=
   { e.toLinearEquiv.symm with
@@ -395,21 +454,29 @@ def symm (e : FilippovEquiv R n L₁ L₂) : FilippovEquiv R n L₂ L₁ :=
       change e (e.toLinearEquiv.symm (FilippovAlgebra.bracket R y)) =
         e (FilippovAlgebra.bracket R (e.toLinearEquiv.symm ∘ y))
       rw [h1, e.map_bracket, he] }
+
 @[simp, grind =] theorem symm_apply_apply (e : FilippovEquiv R n L₁ L₂) (x : L₁) :
     e.symm (e x) = x := e.toLinearEquiv.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply (e : FilippovEquiv R n L₁ L₂) (y : L₂) :
     e (e.symm y) = y := e.toLinearEquiv.apply_symm_apply y
+
 @[simp] theorem symm_symm (e : FilippovEquiv R n L₁ L₂) : e.symm.symm = e := rfl
+
 @[simp] theorem symm_refl : (refl R n L₁).symm = refl R n L₁ := rfl
+
 @[simp] theorem toLinearEquiv_symm (e : FilippovEquiv R n L₁ L₂) :
     e.symm.toLinearEquiv = e.toLinearEquiv.symm := rfl
+
 /-- Composition of `FilippovEquiv`s. -/
 def trans (e₁ : FilippovEquiv R n L₁ L₂) (e₂ : FilippovEquiv R n L₂ L₃) :
     FilippovEquiv R n L₁ L₃ :=
   { e₁.toLinearEquiv.trans e₂.toLinearEquiv with
     map_bracket' := (e₂.toFilippovHom.comp e₁.toFilippovHom).map_bracket' }
+
 @[simp, grind =] theorem trans_apply (e₁ : FilippovEquiv R n L₁ L₂) (e₂ : FilippovEquiv R n L₂ L₃)
     (x : L₁) : e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp] theorem toLinearEquiv_trans (e₁ : FilippovEquiv R n L₁ L₂) (e₂ : FilippovEquiv R n L₂ L₃) :
     (e₁.trans e₂).toLinearEquiv = e₁.toLinearEquiv.trans e₂.toLinearEquiv := rfl
 end Basic
@@ -427,6 +494,7 @@ def ofLinearEquiv {R : Type*} {n : ℕ} {L₁ L₂ : Type*} [CommRing R]
       LinearEquiv.coe_coe, comp_update ⇑e.symm, e.symm_apply_apply]
     have hy : (fun i ↦ e.symm (y i)) = e.symm ∘ y := rfl
     rw [hy, filippov R (e.symm ∘ x) (e.symm ∘ y) k, map_sum]; rfl
+
 /-- Evaluation formula for the bracket of `FilippovAlgebra.ofLinearEquiv e`. -/
 theorem ofLinearEquiv_bracket_apply {R : Type*} {n : ℕ} {L₁ L₂ : Type*} [CommRing R]
     [AddCommGroup L₁] [Module R L₁] [FilippovAlgebra R n L₁]
@@ -455,9 +523,11 @@ variable (R : Type*) (n : ℕ) {L : Type*} [CommRing R] [AddCommGroup L] [Module
 `D [x₁, …, xₙ] = ∑ i, [x₁, …, D xᵢ, …, xₙ]`. -/
 def IsDerivation (D : L →ₗ[R] L) : Prop :=
   ∀ x : Fin n → L, D (bracket R x) = ∑ i : Fin n, bracket R (Function.update x i (D (x i)))
+
 /-- Definitional unfolding of `FilippovAlgebra.IsDerivation`. -/
 theorem isDerivation_def (D : L →ₗ[R] L) : IsDerivation R n D =
     ∀ x : Fin n → L, D (bracket R x) = ∑ i : Fin n, bracket R (Function.update x i (D (x i))) := rfl
+
 @[simp, grind =] theorem isDerivation_iff {D : L →ₗ[R] L} : IsDerivation R n D ↔
     ∀ x : Fin n → L, D (bracket R x) = ∑ i : Fin n, bracket R (Function.update x i (D (x i))) :=
   Iff.rfl
@@ -475,22 +545,27 @@ theorem isDerivation_iff_compAlternatingMap_eq {D : L →ₗ[R] L} :
 
 /-- The zero endomorphism is a derivation of every `n`-ary Filippov algebra. -/
 theorem isDerivation_zero : IsDerivation R n (0 : L →ₗ[R] L) := fun _ ↦ by simp
+
 /-- Derivations of an `n`-ary Filippov algebra are closed under addition. -/
 theorem IsDerivation.add {D₁ D₂ : L →ₗ[R] L}
     (h₁ : IsDerivation R n D₁) (h₂ : IsDerivation R n D₂) : IsDerivation R n (D₁ + D₂) := by
   rw [isDerivation_iff_compAlternatingMap_eq] at h₁ h₂ ⊢
   rw [LinearMap.add_compAlternatingMap, h₁, h₂, LinearMap.alternatingDerivation_add,
     LinearMap.add_apply]
+
 /-- Derivations of an `n`-ary Filippov algebra are closed under negation. -/
 theorem IsDerivation.neg {D : L →ₗ[R] L} (hD : IsDerivation R n D) : IsDerivation R n (-D) :=
   fun x ↦ by simp [hD x, Finset.sum_neg_distrib]
+
 /-- Derivations of an `n`-ary Filippov algebra are closed under subtraction. -/
 theorem IsDerivation.sub {D₁ D₂ : L →ₗ[R] L}
     (h₁ : IsDerivation R n D₁) (h₂ : IsDerivation R n D₂) : IsDerivation R n (D₁ - D₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- Derivations of an `n`-ary Filippov algebra are closed under `R`-scalar multiplication. -/
 theorem IsDerivation.smul (c : R) {D : L →ₗ[R] L} (hD : IsDerivation R n D) :
     IsDerivation R n (c • D) := fun x ↦ by simp [hD x, Finset.smul_sum]
+
 /-- The commutator `D₁ ∘ₗ D₂ - D₂ ∘ₗ D₁` of two Filippov derivations is again a derivation. -/
 theorem IsDerivation.commutator {D₁ D₂ : L →ₗ[R] L}
     (h₁ : IsDerivation R n D₁) (h₂ : IsDerivation R n D₂) :
@@ -504,15 +579,18 @@ theorem IsDerivation.commutator {D₁ D₂ : L →ₗ[R] L}
     ← D₁.alternatingDerivation_compAlternatingMap D₂ ω, h₁, h₂,
     D₂.alternatingDerivation_alternatingDerivation_sub D₁ ω,
     LinearMap.alternatingDerivation_sub, LinearMap.sub_apply]
+
 /-- Lie bracket closure `⁅D₁, D₂⁆` of Filippov derivations inside `Module.End R L`. -/
 theorem IsDerivation.lie {D₁ D₂ : Module.End R L}
     (h₁ : IsDerivation R n D₁) (h₂ : IsDerivation R n D₂) : IsDerivation R n ⁅D₁, D₂⁆ := by
   rw [Ring.lie_def]; exact h₁.commutator h₂
+
 variable (R n L) in
 /-- Submodule of `Module.End R L` consisting of all `R`-linear derivations of `L`. -/
 def derivationSubmodule : Submodule R (Module.End R L) :=
   { carrier := {D | IsDerivation R n D}, zero_mem' := isDerivation_zero,
     add_mem' := fun h₁ h₂ ↦ h₁.add h₂, smul_mem' := fun c _ hD ↦ hD.smul c }
+
 @[simp, grind =] theorem mem_derivationSubmodule {D : Module.End R L} :
     D ∈ derivationSubmodule R n L ↔ IsDerivation R n D := Iff.rfl
 end Derivations
@@ -528,18 +606,22 @@ def adAlternating (R : Type*) :
       map_eq_zero_of_eq' := fun x i j hv hij ↦ LinearMap.ext fun y ↦
         (bracket R (n := m + 1)).map_eq_zero_of_eq (Fin.snoc x y)
           (by simpa only [Fin.snoc_castSucc] using hv) ((Fin.castSucc_injective m).ne hij) }
+
 @[simp, grind =] theorem adAlternating_zero (R L : Type*) [CommRing R] [AddCommGroup L]
     [Module R L] [FilippovAlgebra R 0 L] : adAlternating R 0 L = 0 := rfl
+
 /-- Evaluation of `adAlternating R (m + 1) L x y` as `bracket R (Fin.snoc x y)`. -/
 @[grind =] theorem adAlternating_apply (R : Type*) {m : ℕ} (L : Type*) [CommRing R]
     [AddCommGroup L] [Module R L] [FilippovAlgebra R (m + 1) L] (x : Fin m → L) (y : L) :
     adAlternating R (m + 1) L x y = bracket R (Fin.snoc x y) := rfl
+
 /-- Evaluation of `adAlternating R n L x y` for arbitrary `n` satisfying `1 ≤ n`. -/
 theorem adAlternating_apply_of_one_le (R : Type*) {n : ℕ} (hn : 1 ≤ n) (L : Type*) [CommRing R]
     [AddCommGroup L] [Module R L] [FilippovAlgebra R n L] (x : Fin (n - 1) → L) (y : L) :
     adAlternating R n L x y = bracket R (Fin.snoc x y ∘ Fin.cast (Nat.sub_add_cancel hn).symm) := by
   rcases n with _ | m; · omega
   rfl
+
 /-- Every inner endomorphism `adAlternating R n L x` is a derivation of `L`. -/
 theorem isDerivation_adAlternating (R : Type*) :
     ∀ (n : ℕ) (L : Type*) [CommRing R] [AddCommGroup L] [Module R L] [FilippovAlgebra R n L]
@@ -552,12 +634,15 @@ variable (R : Type*) (n : ℕ) (L : Type*) [CommRing R] [AddCommGroup L] [Module
 /-- Universal lift of `adAlternating R n L` to `⋀[R]^(n - 1) L →ₗ[R] Module.End R L`. -/
 noncomputable def adExterior : ⋀[R]^(n - 1) L →ₗ[R] Module.End R L :=
   exteriorPower.alternatingMapLinearEquiv (adAlternating R n L)
+
 /-- Definitional unfolding of `FilippovAlgebra.adExterior`. -/
 theorem adExterior_def :
     adExterior R n L = exteriorPower.alternatingMapLinearEquiv (adAlternating R n L) := rfl
+
 @[simp, grind =] theorem adExterior_ιMulti (x : Fin (n - 1) → L) :
     adExterior R n L (exteriorPower.ιMulti R (n - 1) x) = adAlternating R n L x :=
   exteriorPower.alternatingMapLinearEquiv_apply_ιMulti (adAlternating R n L) x
+
 /-- Every element `X : ⋀[R]^(n - 1) L` acts on `L` as a Filippov derivation via `adExterior`. -/
 theorem isDerivation_adExterior (X : ⋀[R]^(n - 1) L) :
     IsDerivation R n (adExterior R n L X) := by
@@ -568,6 +653,7 @@ theorem isDerivation_adExterior (X : ⋀[R]^(n - 1) L) :
     simpa only [SetLike.mem_coe, Submodule.mem_comap, mem_derivationSubmodule, adExterior_ιMulti]
       using isDerivation_adAlternating R n L x
   exact htop Submodule.mem_top
+
 variable {L} in
 /-- Any derivation `D` of `L` intertwines `adExterior R n L` via the commutator:
 `D ∘ₗ adExterior X - adExterior X ∘ₗ D = adExterior (exteriorPower.lieMap (n - 1) D X)`. -/
@@ -594,6 +680,7 @@ theorem commutator_adExterior_eq {D : Module.End R L} (hD : IsDerivation R n D)
           (fun k ↦ by rcases eq_or_ne k i with rfl | hki <;> simp [*]) j
       simp_rw [hcast] at hsnoc; exact sub_eq_of_eq_add hsnoc
     exact congr($hlin X)
+
 /-- Operator form of the fundamental adjoint commutator identity on `⋀[R]^(n - 1) L`. -/
 theorem adExterior_commutator_eq (X Y : ⋀[R]^(n - 1) L) :
     adExterior R n L X ∘ₗ adExterior R n L Y - adExterior R n L Y ∘ₗ adExterior R n L X =
@@ -681,22 +768,28 @@ noncomputable instance instTensorProduct [FilippovAlgebra R n L] :
       DFunLike.congr_fun (DFunLike.congr_fun hFG x') y
     simpa only [LinearMap.alternatingDerivation_apply, MultilinearMap.curryRight_apply,
       AlternatingMap.coe_multilinearMap] using hxy
+
 @[simp] theorem bracket_tmul [FilippovAlgebra R n L] (s : Fin n → S) (x : Fin n → L) :
     bracket S (fun i ↦ s i ⊗ₜ[R] x i) = (∏ i : Fin n, s i) ⊗ₜ[R] bracket R x := by
   change (exteriorPower.alternatingMapLinearEquiv.symm (((exteriorBracket R n L).baseChange S).comp
     (TauCeti.exteriorPower.equivBaseChange S n).toLinearMap)) (fun i ↦ s i ⊗ₜ[R] x i) = _
   simp
+
 /-- Evaluating the scalar-extended bracket on pure unit-scalar tensors `1 ⊗ₜ x i`. -/
 theorem bracket_one_tmul [FilippovAlgebra R n L] (x : Fin n → L) :
     bracket S (fun i ↦ (1 : S) ⊗ₜ[R] x i) = (1 : S) ⊗ₜ[R] bracket R x := by simp
+
 variable (R S L) in
 /-- Canonical `R`-linear base-change map `L →ₗ[R] S ⊗[R] L` sending `x ↦ 1 ⊗ₜ[R] x`. -/
 def baseChangeHom : L →ₗ[R] S ⊗[R] L := TensorProduct.mk R S L 1
+
 variable (R S L) in
 /-- Definitional unfolding of `FilippovAlgebra.baseChangeHom`. -/
 theorem baseChangeHom_def : baseChangeHom R S L = TensorProduct.mk R S L 1 := rfl
+
 @[simp, grind =] theorem baseChangeHom_apply (a : L) :
     baseChangeHom R S L a = (1 : S) ⊗ₜ[R] a := rfl
+
 /-- Compatibility of `baseChangeHom` with the `n`-ary Filippov bracket. -/
 @[grind =] theorem baseChangeHom_bracket [FilippovAlgebra R n L] (x : Fin n → L) :
     baseChangeHom R S L (bracket R x) = bracket S (baseChangeHom R S L ∘ x) := by
@@ -721,6 +814,7 @@ noncomputable def baseChange (f : FilippovHom R n L₁ L₂) :
         (f.toLinearMap.baseChange S)).toMultilinearMap :=
       FilippovAlgebra.multilinearMap_ext_one_tmul fun _ ↦ by simp [Function.comp_def]
     exact DFunLike.congr_fun heq x
+
 @[simp, grind =] theorem baseChange_tmul (f : FilippovHom R n L₁ L₂) (s : S) (x : L₁) :
     f.baseChange S (s ⊗ₜ[R] x) = s ⊗ₜ[R] f x := rfl
 end BaseChange
@@ -761,6 +855,7 @@ def ofLieAlgebra (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L] :
 /-- Evaluating `ofLieAlgebra R L` on `v : Fin 2 → L` gives `⁅v 0, v 1⁆`. -/
 theorem ofLieAlgebra_bracket_apply (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
     (v : Fin 2 → L) : @bracket R 2 L _ _ _ (ofLieAlgebra R L) v = ⁅v 0, v 1⁆ := rfl
+
 /-- Evaluating `ofLieAlgebra R L` on `![x, y]` gives `⁅x, y⁆`. -/
 theorem ofLieAlgebra_bracket_pair (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
     (x y : L) : @bracket R 2 L _ _ _ (ofLieAlgebra R L) ![x, y] = ⁅x, y⁆ := rfl
@@ -776,8 +871,10 @@ structure ToLieAlgebra (R : Type*) (L : Type*) where
 namespace ToLieAlgebra
 @[ext] theorem ext {R L : Type*} {a b : ToLieAlgebra R L} (h : a.val = b.val) : a = b := by
   cases a; cases b; exact congrArg _ h
+
 private theorem pair_upd0 {L : Type*} (b a w : L) : Function.update ![b, a] 0 w = ![w, a] := by
   ext i; fin_cases i <;> rfl
+
 private theorem pair_upd1 {L : Type*} (a b w : L) : Function.update ![a, b] 1 w = ![a, w] := by
   ext i; fin_cases i <;> rfl
 section AddGroup
@@ -794,6 +891,7 @@ instance : AddCommGroup (ToLieAlgebra R L) :=
     zsmul_neg' := fun _ _ ↦ ext (SubNegMonoid.zsmul_neg' _ _),
     neg_add_cancel := fun _ ↦ ext (neg_add_cancel _),
     sub_eq_add_neg := fun _ _ ↦ ext (sub_eq_add_neg _ _), add_comm := fun _ _ ↦ ext (add_comm _ _) }
+
 @[simp] theorem val_add (a b : ToLieAlgebra R L) : (a + b).val = a.val + b.val := rfl
 end AddGroup
 section LieStructure
@@ -804,6 +902,7 @@ instance : Module R (ToLieAlgebra R L) :=
     mul_smul := fun _ _ _ ↦ ext (mul_smul _ _ _), smul_zero := fun _ ↦ ext (smul_zero _),
     smul_add := fun _ _ _ ↦ ext (smul_add _ _ _), add_smul := fun _ _ _ ↦ ext (add_smul _ _ _),
     zero_smul := fun _ ↦ ext (zero_smul R _) }
+
 variable (R L) in
 /-- Canonical `R`-linear equivalence identifying `L` with `ToLieAlgebra R L`. -/
 def linearEquiv : L ≃ₗ[R] ToLieAlgebra R L :=
@@ -813,14 +912,18 @@ variable [FilippovAlgebra R 2 L]
 /-- Lie bracket `⁅x, y⁆ := ⟨FilippovAlgebra.bracket R ![x.val, y.val]⟩` on `ToLieAlgebra R L`. -/
 instance : Bracket (ToLieAlgebra R L) (ToLieAlgebra R L) :=
   ⟨fun x y ↦ ⟨FilippovAlgebra.bracket R ![x.val, y.val]⟩⟩
+
 /-- Unfolding of the Lie bracket on `ToLieAlgebra R L`. -/
 theorem lie_def (x y : ToLieAlgebra R L) :
     ⁅x, y⁆ = ⟨FilippovAlgebra.bracket R ![x.val, y.val]⟩ := rfl
+
 @[simp, grind =] theorem val_lie (x y : ToLieAlgebra R L) :
     ⁅x, y⁆.val = FilippovAlgebra.bracket R ![x.val, y.val] := rfl
+
 @[simp, grind =] theorem linearEquiv_bracket_pair (x y : L) :
     linearEquiv R L (FilippovAlgebra.bracket R ![x, y]) =
       ⁅linearEquiv R L x, linearEquiv R L y⁆ := rfl
+
 /-- `LieRing` instance on `ToLieAlgebra R L` induced by `FilippovAlgebra R 2 L`. -/
 instance instLieRing : LieRing (ToLieAlgebra R L) where
   add_lie x y z := ext <| by
@@ -840,6 +943,7 @@ instance instLieRing : LieRing (ToLieAlgebra R L) where
     rw [Fin.sum_univ_two] at h
     simpa only [val_add, val_lie, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one, pair_upd1, pair_upd0] using h
+
 /-- `LieAlgebra R` instance on `ToLieAlgebra R L` induced by `FilippovAlgebra R 2 L`. -/
 instance instLieAlgebra : LieAlgebra R (ToLieAlgebra R L) where
   lie_smul c x y := ext <| by
@@ -856,8 +960,10 @@ open scoped PaperLib.TernaryBracket
 
 private theorem triple_upd0 {L : Type*} (a b c w : L) :
     Function.update ![a, b, c] 0 w = ![w, b, c] := by ext i; fin_cases i <;> rfl
+
 private theorem triple_upd1 {L : Type*} (a b c w : L) :
     Function.update ![a, b, c] 1 w = ![a, w, c] := by ext i; fin_cases i <;> rfl
+
 private theorem triple_upd2 {L : Type*} (a b c w : L) :
     Function.update ![a, b, c] 2 w = ![a, b, w] := by ext i; fin_cases i <;> rfl
 
@@ -965,6 +1071,7 @@ instance : AddCommGroup (ToLie3Algebra R L) :=
     zsmul_neg' := fun _ _ ↦ ext (SubNegMonoid.zsmul_neg' _ _),
     neg_add_cancel := fun _ ↦ ext (neg_add_cancel _),
     sub_eq_add_neg := fun _ _ ↦ ext (sub_eq_add_neg _ _), add_comm := fun _ _ ↦ ext (add_comm _ _) }
+
 @[simp] theorem val_add (a b : ToLie3Algebra R L) : (a + b).val = a.val + b.val := rfl
 end AddGroup
 section Lie3Structure
@@ -975,6 +1082,7 @@ instance : Module R (ToLie3Algebra R L) :=
     mul_smul := fun _ _ _ ↦ ext (mul_smul _ _ _), smul_zero := fun _ ↦ ext (smul_zero _),
     smul_add := fun _ _ _ ↦ ext (smul_add _ _ _), add_smul := fun _ _ _ ↦ ext (add_smul _ _ _),
     zero_smul := fun _ ↦ ext (zero_smul R _) }
+
 variable (R L) in
 /-- Canonical `R`-linear equivalence identifying `L` with `ToLie3Algebra R L`. -/
 def linearEquiv : L ≃ₗ[R] ToLie3Algebra R L :=
@@ -985,22 +1093,29 @@ variable [FilippovAlgebra R 3 L]
 `ToLie3Algebra R L`. -/
 instance : TernaryBracket (ToLie3Algebra R L) :=
   ⟨fun x y z ↦ ⟨FilippovAlgebra.bracket R ![x.val, y.val, z.val]⟩⟩
+
 /-- Unfolding of the ternary bracket on `ToLie3Algebra R L`. -/
 theorem lie3_def (x y z : ToLie3Algebra R L) :
     ⁅x, y, z⁆ = ⟨FilippovAlgebra.bracket R ![x.val, y.val, z.val]⟩ := rfl
+
 @[simp, grind =] theorem val_lie3 (x y z : ToLie3Algebra R L) :
     ⁅x, y, z⁆.val = FilippovAlgebra.bracket R ![x.val, y.val, z.val] := rfl
+
 @[simp, grind =] theorem linearEquiv_bracket_triple (x y z : L) :
     linearEquiv R L (FilippovAlgebra.bracket R ![x, y, z]) =
       ⁅linearEquiv R L x, linearEquiv R L y, linearEquiv R L z⁆ := rfl
+
 private theorem instLie3Helper : IsLie3Algebra R (ToLie3Algebra R L) :=
   let _ : FilippovAlgebra R 3 (ToLie3Algebra R L) := ofLinearEquiv (linearEquiv R L)
   toIsLie3Algebra R (ToLie3Algebra R L) fun a b c ↦ ext <|
     congrArg (FilippovAlgebra.bracket R) (by ext i; fin_cases i <;> rfl)
+
 /-- `IsLie3Ring` instance on `ToLie3Algebra R L` induced by `FilippovAlgebra R 3 L`. -/
 instance instIsLie3Ring : IsLie3Ring (ToLie3Algebra R L) := instLie3Helper.toIsLie3Ring
+
 /-- `IsLie3Algebra R` instance on `ToLie3Algebra R L` induced by `FilippovAlgebra R 3 L`. -/
 instance instIsLie3Algebra : IsLie3Algebra R (ToLie3Algebra R L) := instLie3Helper
+
 /-- `Lie3Algebra.alternatingMap` on `ToLie3Algebra R L` matches `FilippovAlgebra.bracket R`. -/
 theorem alternatingMap_apply (x : Fin 3 → L) :
     Lie3Algebra.alternatingMap R (ToLie3Algebra R L) (linearEquiv R L ∘ x) =
@@ -1020,10 +1135,12 @@ def detBracket : (Fin (n + 1) → R) [⋀^Fin n]→ₗ[R] (Fin (n + 1) → R) :=
   ∑ k : Fin (n + 1),
     ((-1 : R) ^ k.val • LinearMap.single R (fun _ : Fin (n + 1) ↦ R) k).compAlternatingMap
       (Matrix.detRowAlternating.compLinearMap (LinearMap.funLeft R R k.succAbove))
+
 /-- Definitional unfolding of `FilippovAlgebra.detBracket`. -/
 theorem detBracket_def : detBracket R n = ∑ k : Fin (n + 1),
     ((-1 : R) ^ k.val • LinearMap.single R (fun _ : Fin (n + 1) ↦ R) k).compAlternatingMap
       (Matrix.detRowAlternating.compLinearMap (LinearMap.funLeft R R k.succAbove)) := rfl
+
 @[simp, grind =] theorem detBracket_apply (x : Fin n → Fin (n + 1) → R) (k : Fin (n + 1)) :
     detBracket R n x k =
       (-1 : R) ^ k.val * Matrix.det (Matrix.of fun i j ↦ x i (k.succAbove j)) := by
@@ -1104,32 +1221,45 @@ variable (R : Type*) (n : ℕ) [CommRing R]
 
 /-- Additive group structure on `DetFilippov R n`. -/
 instance : AddCommGroup (DetFilippov R n) := inferInstanceAs (AddCommGroup (Fin (n + 1) → R))
+
 /-- `R`-module structure on `DetFilippov R n`. -/
 instance : Module R (DetFilippov R n) := inferInstanceAs (Module R (Fin (n + 1) → R))
+
 /-- `DetFilippov R n` is a free `R`-module. -/
 instance : Module.Free R (DetFilippov R n) := inferInstanceAs (Module.Free R (Fin (n + 1) → R))
+
 /-- `DetFilippov R n` is a finitely generated `R`-module. -/
 instance : Module.Finite R (DetFilippov R n) := inferInstanceAs (Module.Finite R (Fin (n + 1) → R))
+
 /-- Nontriviality of `DetFilippov R n` over a nontrivial base ring `R`. -/
 instance [Nontrivial R] : Nontrivial (DetFilippov R n) :=
   inferInstanceAs (Nontrivial (Fin (n + 1) → R))
+
 /-- Canonical `R`-linear equivalence from `Fin (n + 1) → R` to `DetFilippov R n`. -/
 def ofPi : (Fin (n + 1) → R) ≃ₗ[R] DetFilippov R n := LinearEquiv.refl R (Fin (n + 1) → R)
+
 /-- Canonical `R`-linear coordinate equivalence from `DetFilippov R n` to `Fin (n + 1) → R`. -/
 def toPi : DetFilippov R n ≃ₗ[R] (Fin (n + 1) → R) := LinearEquiv.refl R (Fin (n + 1) → R)
+
 @[simp, grind =] theorem toPi_ofPi (v : Fin (n + 1) → R) : toPi R n (ofPi R n v) = v := rfl
+
 @[simp, grind =] theorem ofPi_toPi (v : DetFilippov R n) : ofPi R n (toPi R n v) = v := rfl
+
 /-- Standard coordinate basis of `DetFilippov R n` of rank `n + 1`. -/
 noncomputable def basis : Module.Basis (Fin (n + 1)) R (DetFilippov R n) :=
   (Pi.basisFun R (Fin (n + 1))).map (ofPi R n)
+
 @[simp] theorem finrank [StrongRankCondition R] : Module.finrank R (DetFilippov R n) = n + 1 := by
   rw [(toPi R n).finrank_eq, Module.finrank_fin_fun]
+
 /-- Canonical `FilippovAlgebra R n (DetFilippov R n)` instance given by `detBracket R n`. -/
 instance instFilippovAlgebra : FilippovAlgebra R n (DetFilippov R n) where
   bracket := FilippovAlgebra.detBracket R n
   filippov_top := FilippovAlgebra.detBracket_filippov R n
+
 @[simp, grind =] theorem toPi_bracket (x : Fin n → DetFilippov R n) :
     toPi R n (FilippovAlgebra.bracket R x) = FilippovAlgebra.detBracket R n (toPi R n ∘ x) := rfl
+
 @[simp, grind =] theorem bracket_ofPi (x : Fin n → Fin (n + 1) → R) :
     FilippovAlgebra.bracket R (ofPi R n ∘ x) = ofPi R n (FilippovAlgebra.detBracket R n x) := rfl
 

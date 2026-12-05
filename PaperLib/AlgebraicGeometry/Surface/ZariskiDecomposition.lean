@@ -86,39 +86,50 @@ variable {ι κ R : Type*}
 nonpositive (`i ≠ j → M i j ≤ 0`). -/
 def IsZMatrix [LE R] [Zero R] (M : Matrix ι ι R) : Prop :=
   ∀ ⦃i j : ι⦄, i ≠ j → M i j ≤ 0
+
 /-- Definitional unfolding of `Matrix.IsZMatrix`. -/
 theorem isZMatrix_def [LE R] [Zero R] (M : Matrix ι ι R) :
     M.IsZMatrix = ∀ ⦃i j : ι⦄, i ≠ j → M i j ≤ 0 := by rfl
+
 /-- Entrywise characterization of `Matrix.IsZMatrix`. -/
 @[grind =] theorem isZMatrix_iff [LE R] [Zero R] {M : Matrix ι ι R} :
     M.IsZMatrix ↔ ∀ ⦃i j : ι⦄, i ≠ j → M i j ≤ 0 := Iff.rfl
+
 /-- Off-diagonal entry bound for a Z-matrix. -/
 theorem IsZMatrix.offDiag_nonpos [LE R] [Zero R] {M : Matrix ι ι R} (hM : M.IsZMatrix)
     {i j : ι} (hij : i ≠ j) : M i j ≤ 0 := hM hij
+
 /-- The zero matrix is a Z-matrix. -/
 theorem isZMatrix_zero [Preorder R] [Zero R] : (0 : Matrix ι ι R).IsZMatrix :=
   fun _ _ _ ↦ le_rfl
+
 /-- Every diagonal matrix is a Z-matrix. -/
 theorem isZMatrix_diagonal [DecidableEq ι] [Preorder R] [Zero R] (d : ι → R) :
     (diagonal d).IsZMatrix := fun _ _ hij ↦ by rw [diagonal_apply_ne _ hij]
+
 /-- Transposing preserves the Z-matrix property. -/
 theorem IsZMatrix.transpose [LE R] [Zero R] {M : Matrix ι ι R} (hM : M.IsZMatrix) :
     Mᵀ.IsZMatrix := fun _ _ hij ↦ hM hij.symm
+
 /-- A matrix transpose is a Z-matrix iff the original matrix is a Z-matrix. -/
 theorem isZMatrix_transpose_iff [LE R] [Zero R] {M : Matrix ι ι R} :
     Mᵀ.IsZMatrix ↔ M.IsZMatrix := ⟨fun h ↦ h.transpose, fun h ↦ h.transpose⟩
+
 /-- Adding two Z-matrices produces a Z-matrix. -/
 theorem IsZMatrix.add [AddZeroClass R] [Preorder R] [AddLeftMono R]
     {M N : Matrix ι ι R} (hM : M.IsZMatrix) (hN : N.IsZMatrix) :
     (M + N).IsZMatrix := fun _ _ hij ↦ add_nonpos (hM hij) (hN hij)
+
 /-- Scaling a Z-matrix by a nonnegative scalar preserves the Z-matrix property. -/
 theorem IsZMatrix.smul_of_nonneg [Semiring R] [PartialOrder R] [IsOrderedRing R]
     {M : Matrix ι ι R} (hM : M.IsZMatrix) {c : R} (hc : 0 ≤ c) :
     (c • M).IsZMatrix := fun _ _ hij ↦ mul_nonpos_of_nonneg_of_nonpos hc (hM hij)
+
 /-- Principal submatrices along injective maps inherit the Z-matrix property. -/
 theorem IsZMatrix.submatrix_of_injective [LE R] [Zero R] {M : Matrix ι ι R}
     (hM : M.IsZMatrix) {f : κ → ι} (hf : Function.Injective f) :
     (M.submatrix f f).IsZMatrix := fun _ _ hij ↦ hM (hf.ne hij)
+
 /-- Principal reindexing along an equivalence preserves `Matrix.IsZMatrix`. -/
 theorem isZMatrix_submatrix_equiv [LE R] [Zero R] {M : Matrix ι ι R} (e : κ ≃ ι) :
     (M.submatrix e e).IsZMatrix ↔ M.IsZMatrix :=
@@ -133,59 +144,72 @@ Z-matrix (`i ≠ j → M i j ≤ 0`), and has strictly positive quadratic form
 (`0 < x ⬝ᵥ M *ᵥ x` for every `x ≠ 0`). -/
 def IsStieltjes [CommSemiring R] [PartialOrder R] (M : Matrix ι ι R) : Prop :=
   M.IsSymm ∧ M.IsZMatrix ∧ ∀ ⦃x : ι → R⦄, x ≠ 0 → 0 < x ⬝ᵥ M *ᵥ x
+
 /-- Definitional unfolding of `Matrix.IsStieltjes`. -/
 theorem isStieltjes_def [CommSemiring R] [PartialOrder R] (M : Matrix ι ι R) :
     M.IsStieltjes =
       (M.IsSymm ∧ M.IsZMatrix ∧
         ∀ ⦃x : ι → R⦄, x ≠ 0 → 0 < x ⬝ᵥ M *ᵥ x) := by rfl
+
 /-- Characterization of `Matrix.IsStieltjes` via symmetry, Z-matrix off-diagonal nonpositivity,
 and positive definiteness of the quadratic form. -/
 @[grind =] theorem isStieltjes_iff [CommSemiring R] [PartialOrder R] {M : Matrix ι ι R} :
     M.IsStieltjes ↔
       M.IsSymm ∧ M.IsZMatrix ∧
         ∀ ⦃x : ι → R⦄, x ≠ 0 → 0 < x ⬝ᵥ M *ᵥ x := Iff.rfl
+
 /-- Every Stieltjes matrix is symmetric. -/
 theorem IsStieltjes.isSymm [CommSemiring R] [PartialOrder R] {M : Matrix ι ι R}
     (hM : M.IsStieltjes) : M.IsSymm := hM.1
+
 /-- Every Stieltjes matrix is a Z-matrix. -/
 theorem IsStieltjes.isZMatrix [CommSemiring R] [PartialOrder R] {M : Matrix ι ι R}
     (hM : M.IsStieltjes) : M.IsZMatrix := hM.2.1
+
 /-- Every nonzero vector has strictly positive quadratic form under a Stieltjes matrix. -/
 theorem IsStieltjes.dotProduct_mulVec_pos [CommSemiring R] [PartialOrder R] {M : Matrix ι ι R}
     (hM : M.IsStieltjes) {x : ι → R} (hx : x ≠ 0) : 0 < x ⬝ᵥ M *ᵥ x := hM.2.2 hx
+
 /-- Over a commutative ring equipped with the trivial star operation, `M.IsStieltjes` holds if and
 only if `M` is a Z-matrix and `M.PosDef`. -/
 theorem isStieltjes_iff_posDef [CommRing R] [PartialOrder R] [StarRing R] [TrivialStar R]
     {M : Matrix ι ι R} : M.IsStieltjes ↔ M.IsZMatrix ∧ M.PosDef := by
   rw [isStieltjes_iff, posDef_iff_dotProduct_mulVec, isHermitian_iff_isSymm]
   simp only [star_trivial]; tauto
+
 /-- Every Stieltjes matrix over a commutative ring with trivial star is positive definite. -/
 theorem IsStieltjes.posDef [CommRing R] [PartialOrder R] [StarRing R] [TrivialStar R]
     {M : Matrix ι ι R} (hM : M.IsStieltjes) : M.PosDef := (isStieltjes_iff_posDef.mp hM).2
+
 /-- Every matrix on an empty index type is vacuously a Stieltjes matrix. -/
 theorem isStieltjes_of_isEmpty [IsEmpty ι] [CommSemiring R] [PartialOrder R]
     (M : Matrix ι ι R) : M.IsStieltjes :=
   ⟨Matrix.ext fun i _ ↦ isEmptyElim i, fun i _ _ ↦ isEmptyElim i,
     fun _ hx ↦ (hx (funext fun i ↦ isEmptyElim i)).elim⟩
+
 /-- Transposing preserves the Stieltjes property. -/
 theorem IsStieltjes.transpose [CommSemiring R] [PartialOrder R] {M : Matrix ι ι R}
     (hM : M.IsStieltjes) : Mᵀ.IsStieltjes := by rw [hM.isSymm.eq]; exact hM
+
 /-- A matrix transpose is a Stieltjes matrix iff the original matrix is Stieltjes. -/
 theorem isStieltjes_transpose_iff [CommSemiring R] [PartialOrder R]
     {M : Matrix ι ι R} : Mᵀ.IsStieltjes ↔ M.IsStieltjes :=
   ⟨fun h ↦ by simpa using h.transpose, fun h ↦ h.transpose⟩
+
 /-- Every diagonal entry of a Stieltjes matrix over a nontrivial ordered ring is positive. -/
 theorem IsStieltjes.diag_pos [CommSemiring R] [PartialOrder R] [Nontrivial R]
     {M : Matrix ι ι R} (hM : M.IsStieltjes) (i : ι) : 0 < M i i := by
   classical
   have hne : (Pi.single i (1 : R) : ι → R) ≠ 0 := Function.ne_iff.mpr ⟨i, by simp⟩
   simpa using hM.dotProduct_mulVec_pos hne
+
 /-- The quadratic form of a Stieltjes matrix is nonnegative on every vector. -/
 theorem IsStieltjes.dotProduct_mulVec_nonneg [CommSemiring R] [PartialOrder R]
     {M : Matrix ι ι R} (hM : M.IsStieltjes) (x : ι → R) : 0 ≤ x ⬝ᵥ M *ᵥ x := by
   rcases eq_or_ne x 0 with rfl | hx
   · simp
   · exact (hM.dotProduct_mulVec_pos hx).le
+
 /-- **Principal submatrix inheritance for Stieltjes matrices**: along any injection `f : κ → ι`
 between finite index types, `M.submatrix f f` is again a Stieltjes matrix. -/
 theorem IsStieltjes.submatrix_of_injective [CommSemiring R] [PartialOrder R]
@@ -214,6 +238,7 @@ theorem IsStieltjes.submatrix_of_injective [CommSemiring R] [PartialOrder R]
         exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_image (fun _ _ _ _ h ↦ hf h)
       _ = y ⬝ᵥ (M.submatrix f f) *ᵥ y := by simp [dotProduct, mulVec, Finset.mul_sum, hxf]
   exact hsum ▸ hM.dotProduct_mulVec_pos hx_ne
+
 /-- Principal reindexing along an equivalence preserves `Matrix.IsStieltjes`. -/
 theorem isStieltjes_submatrix_equiv [CommSemiring R] [PartialOrder R] {M : Matrix ι ι R}
     (e : κ ≃ ι) :
@@ -230,6 +255,7 @@ theorem IsStieltjes.mulVec_injective [PartialOrder R] {M : Matrix ι ι R}
   by_contra hne
   have hpos := hM.dotProduct_mulVec_pos (sub_ne_zero.mpr hne)
   rw [mulVec_sub, hxy, sub_self, dotProduct_zero] at hpos; exact lt_irrefl 0 hpos
+
 /-- **Inverse monotonicity of Stieltjes matrices**: over any linearly ordered commutative ring, if
 `M` is a Stieltjes matrix and `0 ≤ M *ᵥ x` entrywise, then `0 ≤ x` entrywise. -/
 theorem IsStieltjes.nonneg_of_mulVec_nonneg [LinearOrder R] [IsStrictOrderedRing R]
@@ -247,6 +273,7 @@ theorem IsStieltjes.nonneg_of_mulVec_nonneg [LinearOrder R] [IsStrictOrderedRing
   have hle : x⁻ ⬝ᵥ M *ᵥ x⁻ ≤ 0 := by linarith
   have hneg0 : x⁻ = 0 := by by_contra hne; exact (hM.dotProduct_mulVec_pos hne).not_ge hle
   exact negPart_eq_zero.mp hneg0
+
 /-- Comparison monotonicity for Stieltjes matrices: `M *ᵥ x ≤ M *ᵥ y` implies `x ≤ y`. -/
 theorem IsStieltjes.le_of_mulVec_le [LinearOrder R] [IsStrictOrderedRing R]
     {M : Matrix ι ι R} (hM : M.IsStieltjes) {x y : ι → R}
@@ -260,12 +287,15 @@ variable {ι K : Type*} [Fintype ι] [Field K]
 /-- Every Stieltjes matrix over a partially ordered field is invertible in `Matrix ι ι K`. -/
 theorem IsStieltjes.isUnit [DecidableEq ι] [PartialOrder K] {M : Matrix ι ι K}
     (hM : M.IsStieltjes) : IsUnit M := mulVec_injective_iff_isUnit.mp hM.mulVec_injective
+
 /-- Every Stieltjes matrix over a partially ordered field has nonzero determinant. -/
 theorem IsStieltjes.det_ne_zero [DecidableEq ι] [PartialOrder K] {M : Matrix ι ι K}
     (hM : M.IsStieltjes) : M.det ≠ 0 := ((isUnit_iff_isUnit_det M).mp hM.isUnit).ne_zero
+
 /-- The inverse of a Stieltjes matrix is symmetric. -/
 theorem IsStieltjes.isSymm_inv [DecidableEq ι] [PartialOrder K] {M : Matrix ι ι K}
     (hM : M.IsStieltjes) : M⁻¹.IsSymm := by rw [IsSymm, transpose_nonsing_inv, hM.isSymm.eq]
+
 /-- **Entrywise nonnegativity of the inverse of a Stieltjes matrix**: over a linearly ordered
 field, every entry `(M⁻¹) i j` of `M⁻¹` satisfies `0 ≤ (M⁻¹) i j`. -/
 theorem IsStieltjes.inv_apply_nonneg [DecidableEq ι] [LinearOrder K] [IsStrictOrderedRing K]
@@ -279,6 +309,7 @@ theorem IsStieltjes.inv_apply_nonneg [DecidableEq ι] [LinearOrder K] [IsStrictO
   have hv : 0 ≤ v := hM.nonneg_of_mulVec_nonneg hnn_Mv
   have hvi : v i = M⁻¹ i j := by simp [v]
   exact hvi ▸ hv i
+
 /-- **Strict diagonal positivity of the inverse of a Stieltjes matrix**: over a linearly ordered
 field, every diagonal entry `(M⁻¹) i i` is strictly positive. -/
 theorem IsStieltjes.inv_diag_pos [DecidableEq ι] [LinearOrder K] [IsStrictOrderedRing K]
@@ -305,43 +336,54 @@ variable {R V W Ω : Type*} [CommSemiring R] [PartialOrder R]
 pair nonnegatively (`ω₁ ≠ ω₂ → 0 ≤ B (C ω₁) (C ω₂)`). -/
 def IsPrimeCurveFamily (B : LinearMap.BilinForm R V) (C : Ω → V) : Prop :=
   ∀ ⦃ω₁ ω₂ : Ω⦄, ω₁ ≠ ω₂ → 0 ≤ B (C ω₁) (C ω₂)
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsPrimeCurveFamily`. -/
 theorem isPrimeCurveFamily_def (B : LinearMap.BilinForm R V) (C : Ω → V) :
     B.IsPrimeCurveFamily C =
       ∀ ⦃ω₁ ω₂ : Ω⦄, ω₁ ≠ ω₂ → 0 ≤ B (C ω₁) (C ω₂) := by rfl
+
 /-- Pairwise characterization of `LinearMap.BilinForm.IsPrimeCurveFamily`. -/
 @[grind =] theorem isPrimeCurveFamily_iff {B : LinearMap.BilinForm R V} {C : Ω → V} :
     B.IsPrimeCurveFamily C ↔
       ∀ ⦃ω₁ ω₂ : Ω⦄, ω₁ ≠ ω₂ → 0 ≤ B (C ω₁) (C ω₂) := Iff.rfl
+
 /-- Pulling back a prime curve family along an injection preserves it. -/
 theorem IsPrimeCurveFamily.comp_injective {B : LinearMap.BilinForm R V} {C : Ω → V}
     (hC : B.IsPrimeCurveFamily C) {Θ : Type*} {f : Θ → Ω} (hf : Function.Injective f) :
     B.IsPrimeCurveFamily (C ∘ f) := fun _ _ hne ↦ hC (hf.ne hne)
+
 /-- Transfer of `IsPrimeCurveFamily` across `LinearMap.BilinForm.congr` along a linear
 equivalence. -/
 theorem isPrimeCurveFamily_congr (e : V ≃ₗ[R] W) (B : LinearMap.BilinForm R V)
     (C : Ω → V) : (B.congr e).IsPrimeCurveFamily (e ∘ C) ↔ B.IsPrimeCurveFamily C := by
   simp [isPrimeCurveFamily_iff]
+
 /-- A vector `P : V` is **`C`-nef** (`IsRelNef`) for `B` if `0 ≤ B P (C ω)` for all `ω : Ω`. -/
 def IsRelNef (B : LinearMap.BilinForm R V) (C : Ω → V) (P : V) : Prop :=
   ∀ ω : Ω, 0 ≤ B P (C ω)
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsRelNef`. -/
 theorem isRelNef_def (B : LinearMap.BilinForm R V) (C : Ω → V) (P : V) :
     B.IsRelNef C P = ∀ ω : Ω, 0 ≤ B P (C ω) := by rfl
+
 /-- Pointwise characterization of `LinearMap.BilinForm.IsRelNef`. -/
 @[grind =] theorem isRelNef_iff {B : LinearMap.BilinForm R V} {C : Ω → V} {P : V} :
     B.IsRelNef C P ↔ ∀ ω : Ω, 0 ≤ B P (C ω) := Iff.rfl
+
 /-- The zero vector is `C`-nef. -/
 theorem isRelNef_zero (B : LinearMap.BilinForm R V) (C : Ω → V) :
     B.IsRelNef C 0 := fun _ ↦ by simp
+
 /-- The sum of two `C`-nef vectors is `C`-nef. -/
 theorem IsRelNef.add [AddLeftMono R] {B : LinearMap.BilinForm R V} {C : Ω → V} {P Q : V}
     (hP : B.IsRelNef C P) (hQ : B.IsRelNef C Q) : B.IsRelNef C (P + Q) := fun ω ↦ by
   rw [map_add, LinearMap.add_apply]; exact add_nonneg (hP ω) (hQ ω)
+
 /-- A nonnegative scalar multiple of a `C`-nef vector is `C`-nef. -/
 theorem IsRelNef.smul [IsOrderedRing R] {B : LinearMap.BilinForm R V} {C : Ω → V} {P : V}
     (hP : B.IsRelNef C P) {c : R} (hc : 0 ≤ c) : B.IsRelNef C (c • P) := fun ω ↦ by
   rw [map_smul, LinearMap.smul_apply, smul_eq_mul]; exact mul_nonneg hc (hP ω)
+
 /-- Transfer of `IsRelNef` across `LinearMap.BilinForm.congr` along a linear equivalence. -/
 theorem isRelNef_congr (e : V ≃ₗ[R] W) (B : LinearMap.BilinForm R V) (C : Ω → V)
     (P : V) : (B.congr e).IsRelNef (e ∘ C) (e P) ↔ B.IsRelNef C P := by simp [isRelNef_iff]
@@ -354,20 +396,25 @@ variable {R V W Ω : Type*} [CommRing R] [AddCommGroup V] [Module R V]
 `negGramMatrix B C S s₁ s₂ = -B (C s₁.1) (C s₂.1)`. -/
 def negGramMatrix (B : LinearMap.BilinForm R V) (C : Ω → V) (S : Finset Ω) : Matrix S S R :=
   Matrix.of fun s₁ s₂ ↦ -B (C s₁.1) (C s₂.1)
+
 /-- Definitional unfolding of `LinearMap.BilinForm.negGramMatrix`. -/
 theorem negGramMatrix_def (B : LinearMap.BilinForm R V) (C : Ω → V) (S : Finset Ω) :
     B.negGramMatrix C S = Matrix.of fun s₁ s₂ ↦ -B (C s₁.1) (C s₂.1) := by rfl
+
 /-- Entrywise evaluation `B.negGramMatrix C S s₁ s₂ = -B (C s₁.1) (C s₂.1)`. -/
 @[simp, grind =] theorem negGramMatrix_apply (B : LinearMap.BilinForm R V) (C : Ω → V)
     (S : Finset Ω) (s₁ s₂ : S) :
     B.negGramMatrix C S s₁ s₂ = -B (C s₁.1) (C s₂.1) := by simp [negGramMatrix]
+
 /-- If `B` is symmetric, every negated Gram matrix `B.negGramMatrix C S` is symmetric. -/
 theorem IsSymm.isSymm_negGramMatrix {B : LinearMap.BilinForm R V} (hB : B.IsSymm)
     (C : Ω → V) (S : Finset Ω) : (B.negGramMatrix C S).IsSymm :=
   Matrix.IsSymm.ext fun s₁ s₂ ↦ by simp [hB.eq (C s₂.1) (C s₁.1)]
+
 /-- Congruence invariance of `negGramMatrix` along a linear equivalence. -/
 @[simp] theorem negGramMatrix_congr (e : V ≃ₗ[R] W) (B : LinearMap.BilinForm R V) (C : Ω → V)
     (S : Finset Ω) : (B.congr e).negGramMatrix (e ∘ C) S = B.negGramMatrix C S := by ext; simp
+
 /-- Bilinear expansion of finite linear combinations over `S` via `B.negGramMatrix C S`. -/
 theorem apply_sum_eq_neg_dotProduct_negGramMatrix (B : LinearMap.BilinForm R V) (C : Ω → V)
     (S : Finset Ω) (u v : S → R) :
@@ -388,21 +435,26 @@ theorem IsPrimeCurveFamily.isZMatrix_negGramMatrix [IsOrderedAddMonoid R]
     {B : LinearMap.BilinForm R V} {C : Ω → V} (hC : B.IsPrimeCurveFamily C) (S : Finset Ω) :
     (B.negGramMatrix C S).IsZMatrix := fun _ _ hne ↦
   neg_nonpos.mpr (hC (Subtype.val_injective.ne hne))
+
 /-- A finite subset `S : Finset Ω` is **`B`-exceptional** (`IsExceptionalCurveFinset`) if its
 negated Gram matrix `B.negGramMatrix C S` is a Stieltjes matrix. -/
 def IsExceptionalCurveFinset (B : LinearMap.BilinForm R V) (C : Ω → V) (S : Finset Ω) : Prop :=
   (B.negGramMatrix C S).IsStieltjes
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsExceptionalCurveFinset`. -/
 theorem isExceptionalCurveFinset_def (B : LinearMap.BilinForm R V) (C : Ω → V) (S : Finset Ω) :
     B.IsExceptionalCurveFinset C S = (B.negGramMatrix C S).IsStieltjes := by rfl
+
 /-- Characterization of `IsExceptionalCurveFinset` via the Stieltjes property of
 `B.negGramMatrix C S`. -/
 @[grind =] theorem isExceptionalCurveFinset_iff {B : LinearMap.BilinForm R V} {C : Ω → V}
     {S : Finset Ω} :
     B.IsExceptionalCurveFinset C S ↔ (B.negGramMatrix C S).IsStieltjes := Iff.rfl
+
 /-- The empty curve finset is always `B`-exceptional. -/
 theorem isExceptionalCurveFinset_empty (B : LinearMap.BilinForm R V) (C : Ω → V) :
     B.IsExceptionalCurveFinset C ∅ := Matrix.isStieltjes_of_isEmpty _
+
 /-- Subsets of `B`-exceptional curve finsets remain `B`-exceptional. -/
 theorem IsExceptionalCurveFinset.subset {B : LinearMap.BilinForm R V} {C : Ω → V}
     {S T : Finset Ω} (hT : B.IsExceptionalCurveFinset C T) (hST : S ⊆ T) :
@@ -411,6 +463,7 @@ theorem IsExceptionalCurveFinset.subset {B : LinearMap.BilinForm R V} {C : Ω �
   have hsub : B.negGramMatrix C S = (B.negGramMatrix C T).submatrix f f := by ext; simp [f]
   rw [isExceptionalCurveFinset_iff, hsub]
   exact hT.submatrix_of_injective fun _ _ h ↦ Subtype.ext (congrArg (fun x : T ↦ x.1) h)
+
 /-- For symmetric `B` and a prime curve family `C`, `S` is `B`-exceptional iff `B.negGramMatrix C S`
 has strictly positive quadratic form on nonzero vectors. -/
 theorem isExceptionalCurveFinset_iff_dotProduct_pos [IsOrderedAddMonoid R]
@@ -420,12 +473,14 @@ theorem isExceptionalCurveFinset_iff_dotProduct_pos [IsOrderedAddMonoid R]
       ∀ ⦃x : S → R⦄, x ≠ 0 → 0 < x ⬝ᵥ (B.negGramMatrix C S) *ᵥ x :=
   ⟨fun h _ hx ↦ h.dotProduct_mulVec_pos hx,
     fun h ↦ ⟨hB.isSymm_negGramMatrix C S, hC.isZMatrix_negGramMatrix S, h⟩⟩
+
 /-- Transfer of `IsExceptionalCurveFinset` across `LinearMap.BilinForm.congr` along a linear
 equivalence. -/
 theorem isExceptionalCurveFinset_congr (e : V ≃ₗ[R] W) (B : LinearMap.BilinForm R V)
     (C : Ω → V) (S : Finset Ω) :
     (B.congr e).IsExceptionalCurveFinset (e ∘ C) S ↔ B.IsExceptionalCurveFinset C S := by
   simp [isExceptionalCurveFinset_iff]
+
 /-- A finitely supported function `w : Ω →₀ R` **witnesses a Zariski decomposition** `(P, N)`
 of `D : V` relative to `C : Ω → V` if `w` is nonnegative, `w.support` is `B`-exceptional,
 `D = P + N`, `N = ∑ ω ∈ w.support, w ω • C ω`, `P` is `C`-nef, and `B P (C ω) = 0` for all
@@ -434,6 +489,7 @@ def IsZariskiWitness (B : LinearMap.BilinForm R V) (C : Ω → V) (D P N : V)
     (w : Ω →₀ R) : Prop :=
   (∀ ω, 0 ≤ w ω) ∧ B.IsExceptionalCurveFinset C w.support ∧ D = P + N ∧
     N = w.sum (fun ω c ↦ c • C ω) ∧ B.IsRelNef C P ∧ ∀ ω ∈ w.support, B P (C ω) = 0
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsZariskiWitness`. -/
 theorem isZariskiWitness_def (B : LinearMap.BilinForm R V) (C : Ω → V) (D P N : V)
     (w : Ω →₀ R) :
@@ -441,6 +497,7 @@ theorem isZariskiWitness_def (B : LinearMap.BilinForm R V) (C : Ω → V) (D P N
       ((∀ ω, 0 ≤ w ω) ∧ B.IsExceptionalCurveFinset C w.support ∧ D = P + N ∧
         N = w.sum (fun ω c ↦ c • C ω) ∧ B.IsRelNef C P ∧
         ∀ ω ∈ w.support, B P (C ω) = 0) := by rfl
+
 /-- Conjunctive characterization of `LinearMap.BilinForm.IsZariskiWitness`. -/
 @[grind =] theorem isZariskiWitness_iff {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} :
@@ -448,59 +505,73 @@ theorem isZariskiWitness_def (B : LinearMap.BilinForm R V) (C : Ω → V) (D P N
       (∀ ω, 0 ≤ w ω) ∧ B.IsExceptionalCurveFinset C w.support ∧ D = P + N ∧
         N = w.sum (fun ω c ↦ c • C ω) ∧ B.IsRelNef C P ∧
         ∀ ω ∈ w.support, B P (C ω) = 0 := Iff.rfl
+
 /-- Every coefficient of a Zariski witness is nonnegative. -/
 theorem IsZariskiWitness.coeff_nonneg {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) (ω : Ω) :
     0 ≤ w ω := hw.1 ω
+
 /-- Every support curve of a Zariski witness has strictly positive multiplicity. -/
 theorem IsZariskiWitness.coeff_pos_of_mem_support {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) {ω : Ω}
     (hω : ω ∈ w.support) :
     0 < w ω := (hw.coeff_nonneg ω).lt_of_ne' (Finsupp.mem_support_iff.mp hω)
+
 /-- The support of a Zariski witness is `B`-exceptional. -/
 theorem IsZariskiWitness.isExceptionalCurveFinset_support {B : LinearMap.BilinForm R V}
     {C : Ω → V} {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) :
     B.IsExceptionalCurveFinset C w.support := hw.2.1
+
 /-- Additive splitting `D = P + N` of a Zariski witness. -/
 theorem IsZariskiWitness.eq_add {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) : D = P + N := hw.2.2.1
+
 /-- Support expansion of the negative part `N` of a Zariski witness. -/
 theorem IsZariskiWitness.neg_eq_sum {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) :
     N = w.sum (fun ω c ↦ c • C ω) := hw.2.2.2.1
+
 /-- Relative nefness of the positive part `P` of a Zariski witness. -/
 theorem IsZariskiWitness.isRelNef_pos {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) :
     B.IsRelNef C P := hw.2.2.2.2.1
+
 /-- Orthogonality of `P` to every curve in `w.support`. -/
 theorem IsZariskiWitness.ortho_support {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) {ω : Ω}
     (hω : ω ∈ w.support) : B P (C ω) = 0 := hw.2.2.2.2.2 ω hω
+
 /-- A pair `(P, N)` is a **Zariski decomposition** of `D` relative to `C` if there exists a
 finitely supported weight `w : Ω →₀ R` satisfying `B.IsZariskiWitness C D P N w`. -/
 def IsZariskiDecomposition (B : LinearMap.BilinForm R V) (C : Ω → V) (D P N : V) : Prop :=
   ∃ w : Ω →₀ R, B.IsZariskiWitness C D P N w
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsZariskiDecomposition`. -/
 theorem isZariskiDecomposition_def (B : LinearMap.BilinForm R V) (C : Ω → V) (D P N : V) :
     B.IsZariskiDecomposition C D P N = ∃ w : Ω →₀ R, B.IsZariskiWitness C D P N w := by rfl
+
 /-- Existential characterization of `LinearMap.BilinForm.IsZariskiDecomposition`. -/
 @[grind =] theorem isZariskiDecomposition_iff {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} :
     B.IsZariskiDecomposition C D P N ↔
       ∃ w : Ω →₀ R, B.IsZariskiWitness C D P N w := Iff.rfl
+
 /-- Packaging a `IsZariskiWitness` into an `IsZariskiDecomposition`. -/
 theorem IsZariskiWitness.isZariskiDecomposition {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) :
     B.IsZariskiDecomposition C D P N := ⟨w, hw⟩
+
 /-- Every `C`-nef element `D` admits the trivial Zariski witness `0` with `(D, 0)`. -/
 theorem IsRelNef.isZariskiWitness_zero {B : LinearMap.BilinForm R V} {C : Ω → V} {D : V}
     (hD : B.IsRelNef C D) : B.IsZariskiWitness C D D 0 0 :=
   ⟨fun _ ↦ le_rfl, by rw [Finsupp.support_zero]; exact isExceptionalCurveFinset_empty B C,
     (add_zero D).symm, by simp, hD, fun _ hω ↦ by simp at hω⟩
+
 /-- Every `C`-nef element `D` admits the trivial Zariski decomposition `(D, 0)`. -/
 theorem IsRelNef.isZariskiDecomposition_zero {B : LinearMap.BilinForm R V} {C : Ω → V} {D : V}
     (hD : B.IsRelNef C D) : B.IsZariskiDecomposition C D D 0 :=
   hD.isZariskiWitness_zero.isZariskiDecomposition
+
 /-- Transfer of `IsZariskiWitness` across `LinearMap.BilinForm.congr` along a linear
 equivalence. -/
 theorem isZariskiWitness_congr (e : V ≃ₗ[R] W) (B : LinearMap.BilinForm R V) (C : Ω → V)
@@ -517,6 +588,7 @@ theorem isZariskiWitness_congr (e : V ≃ₗ[R] W) (B : LinearMap.BilinForm R V)
     exact fun ω hω ↦ by simpa using ho ω hω
   · exact ⟨by simp [hD, map_add], by rw [hN, he]; rfl, hP,
       fun ω hω ↦ by simpa using ho ω hω⟩
+
 /-- Transfer of `IsZariskiDecomposition` across `LinearMap.BilinForm.congr` along a linear
 equivalence. -/
 theorem isZariskiDecomposition_congr (e : V ≃ₗ[R] W) (B : LinearMap.BilinForm R V)
@@ -535,6 +607,7 @@ theorem IsZariskiWitness.apply_pos_neg {B : LinearMap.BilinForm R V} {C : Ω →
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) : B P N = 0 := by
   rw [hw.neg_eq_sum, Finsupp.sum, map_sum]
   exact Finset.sum_eq_zero fun ω hω ↦ by rw [map_smul, hw.ortho_support hω, smul_zero]
+
 /-- Self-pairing of the negative part `N` expressed via `B.negGramMatrix C w.support`. -/
 theorem IsZariskiWitness.apply_neg_self_eq {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) :
@@ -542,12 +615,14 @@ theorem IsZariskiWitness.apply_neg_self_eq {B : LinearMap.BilinForm R V} {C : Ω
       (B.negGramMatrix C w.support) *ᵥ (fun s : w.support ↦ w s.1)) := by
   rw [hw.neg_eq_sum, Finsupp.sum, ← Finset.sum_coe_sort w.support (fun ω ↦ w ω • C ω)]
   exact B.apply_sum_eq_neg_dotProduct_negGramMatrix C w.support _ _
+
 /-- **Quadratic volume excess identity**: for symmetric `B`, every Zariski witness satisfies
 `B D D = B P P + B N N`. -/
 theorem IsZariskiWitness.apply_self_eq_add {B : LinearMap.BilinForm R V} (hB : B.IsSymm)
     {C : Ω → V} {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) :
     B D D = B P P + B N N := by
   rw [hw.eq_add]; simp only [map_add, LinearMap.add_apply, hB.eq N P, hw.apply_pos_neg]; ring
+
 /-- For a Zariski witness, `B N N = 0` holds if and only if the weight `w` vanishes. -/
 theorem IsZariskiWitness.apply_neg_self_eq_zero_iff {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) : B N N = 0 ↔ w = 0 := by
@@ -558,6 +633,7 @@ theorem IsZariskiWitness.apply_neg_self_eq_zero_iff {B : LinearMap.BilinForm R V
   ext ω; by_cases hω : ω ∈ w.support
   · exact congrFun hvec ⟨ω, hω⟩
   · exact Finsupp.notMem_support_iff.mp hω
+
 /-- For a Zariski witness, `w = 0` holds if and only if `N = 0`. -/
 theorem IsZariskiWitness.coeff_eq_zero_iff_neg_eq_zero {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) : w = 0 ↔ N = 0 :=
@@ -577,21 +653,25 @@ theorem IsExceptionalCurveFinset.linearIndependent {B : LinearMap.BilinForm R V}
   have hpos := hS.dotProduct_mulVec_pos (Function.ne_iff.mpr hne)
   have hquad := B.apply_sum_eq_neg_dotProduct_negGramMatrix C S g g
   rw [hg, map_zero] at hquad; linarith
+
 /-- The support curves `{C ω : ω ∈ w.support}` of a Zariski witness are linearly independent. -/
 theorem IsZariskiWitness.linearIndependent_support {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) :
     LinearIndependent R (fun s : w.support ↦ C s.1) :=
   hw.isExceptionalCurveFinset_support.linearIndependent
+
 /-- The negative part `N` of any Zariski witness satisfies `B N N ≤ 0`. -/
 theorem IsZariskiWitness.apply_neg_self_nonpos {B : LinearMap.BilinForm R V} {C : Ω → V}
     {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) : B N N ≤ 0 := by
   rw [hw.apply_neg_self_eq]
   exact neg_nonpos.mpr (hw.isExceptionalCurveFinset_support.dotProduct_mulVec_nonneg _)
+
 /-- **Quadratic volume excess inequality**: for symmetric `B`, every Zariski witness satisfies
 `B D D ≤ B P P`. -/
 theorem IsZariskiWitness.apply_self_le_pos {B : LinearMap.BilinForm R V} (hB : B.IsSymm)
     {C : Ω → V} {D P N : V} {w : Ω →₀ R} (hw : B.IsZariskiWitness C D P N w) :
     B D D ≤ B P P := by linarith [hw.apply_self_eq_add hB, hw.apply_neg_self_nonpos]
+
 /-- Equality `B D D = B P P` holds in a Zariski decomposition if and only if `N = 0`. -/
 theorem IsZariskiWitness.apply_self_eq_pos_iff_neg_eq_zero {B : LinearMap.BilinForm R V}
     (hB : B.IsSymm) {C : Ω → V} {D P N : V} {w : Ω →₀ R}
@@ -601,6 +681,7 @@ theorem IsZariskiWitness.apply_self_eq_pos_iff_neg_eq_zero {B : LinearMap.BilinF
   have hiff : B N N = 0 ↔ N = 0 :=
     hw.apply_neg_self_eq_zero_iff.trans hw.coeff_eq_zero_iff_neg_eq_zero
   exact ⟨fun heq ↦ hiff.mp (by linarith), fun hN0 ↦ by linarith [hiff.mpr hN0]⟩
+
 /-- Equality `B D D = B P P` holds in a Zariski decomposition if and only if `D` is `C`-nef. -/
 theorem IsZariskiWitness.apply_self_eq_pos_iff_isRelNef {B : LinearMap.BilinForm R V}
     (hB : B.IsSymm) {C : Ω → V} {D P N : V} {w : Ω →₀ R}
@@ -617,6 +698,7 @@ theorem IsZariskiWitness.apply_self_eq_pos_iff_isRelNef {B : LinearMap.BilinForm
       rw [hw.eq_add, map_add, LinearMap.add_apply, hw.apply_pos_neg, zero_add]
     have hNN0 : B N N = 0 := le_antisymm hw.apply_neg_self_nonpos (hDN_eq ▸ hDN)
     exact hw.coeff_eq_zero_iff_neg_eq_zero.mp (hw.apply_neg_self_eq_zero_iff.mp hNN0)
+
 /-- Orthogonality, negative semidefiniteness, and quadratic volume excess packaged for any
 `IsZariskiDecomposition`. -/
 theorem IsZariskiDecomposition.volume_excess {B : LinearMap.BilinForm R V} (hB : B.IsSymm)
@@ -627,6 +709,7 @@ theorem IsZariskiDecomposition.volume_excess {B : LinearMap.BilinForm R V} (hB :
   exact ⟨hw.apply_pos_neg, hw.apply_neg_self_nonpos, hw.apply_self_eq_add hB,
     hw.apply_self_le_pos hB, hw.apply_self_eq_pos_iff_neg_eq_zero hB,
     hw.apply_self_eq_pos_iff_isRelNef hB⟩
+
 /-- **Fujita's extremal coefficient dominance**: let `(P, N)` be a Zariski decomposition of `D`
 relative to a prime curve family `C`, witnessed by `w`. For *every* finitely supported nonnegative
 weight `u : Ω →₀ R` (`∀ ω, 0 ≤ u ω`) with `D - u.sum (fun ω c ↦ c • C ω)` `C`-nef, one has
@@ -672,6 +755,7 @@ theorem IsZariskiWitness.le_of_isRelNef_sub {B : LinearMap.BilinForm R V} (hB : 
     exact sub_nonneg.mp
       (hw.isExceptionalCurveFinset_support.nonneg_of_mulVec_nonneg hdiff ⟨ω, hω⟩)
   · rw [Finsupp.notMem_support_iff.mp hω]; exact hu ω
+
 /-- **Unconditional uniqueness of the Zariski multiplicity function**: any two Zariski witnesses
 for `D` relative to a prime curve family `C` have identical coefficient functions `w₁ = w₂`. -/
 theorem IsZariskiWitness.coeff_unique {B : LinearMap.BilinForm R V} (hB : B.IsSymm)
@@ -686,12 +770,14 @@ theorem IsZariskiWitness.coeff_unique {B : LinearMap.BilinForm R V} (hB : B.IsSy
   ext ω; exact le_antisymm
     (hw₁.le_of_isRelNef_sub hB hC hw₂.coeff_nonneg (hsub₂ ▸ hw₂.isRelNef_pos) ω)
     (hw₂.le_of_isRelNef_sub hB hC hw₁.coeff_nonneg (hsub₁ ▸ hw₁.isRelNef_pos) ω)
+
 /-- Any two Zariski witnesses for `D` relative to a prime curve family `C` have `N₁ = N₂`. -/
 theorem IsZariskiWitness.neg_unique {B : LinearMap.BilinForm R V} (hB : B.IsSymm)
     {C : Ω → V} (hC : B.IsPrimeCurveFamily C) {D P₁ N₁ P₂ N₂ : V}
     {w₁ w₂ : Ω →₀ R} (hw₁ : B.IsZariskiWitness C D P₁ N₁ w₁)
     (hw₂ : B.IsZariskiWitness C D P₂ N₂ w₂) :
     N₁ = N₂ := by rw [hw₁.neg_eq_sum, hw₂.neg_eq_sum, hw₁.coeff_unique hB hC hw₂]
+
 /-- Any two Zariski witnesses for `D` relative to a prime curve family `C` have `P₁ = P₂`. -/
 theorem IsZariskiWitness.pos_unique {B : LinearMap.BilinForm R V} (hB : B.IsSymm)
     {C : Ω → V} (hC : B.IsPrimeCurveFamily C) {D P₁ N₁ P₂ N₂ : V}
@@ -700,6 +786,7 @@ theorem IsZariskiWitness.pos_unique {B : LinearMap.BilinForm R V} (hB : B.IsSymm
     P₁ = P₂ := by
   have hN := hw₁.neg_unique hB hC hw₂
   have hD := hw₁.eq_add.symm.trans hw₂.eq_add; rw [hN] at hD; exact add_right_cancel hD
+
 /-- **Unconditional uniqueness of Zariski decompositions**: if `(P₁, N₁)` and `(P₂, N₂)` are
 both Zariski decompositions of `D` relative to a prime curve family `C`, then `P₁ = P₂` and
 `N₁ = N₂`. -/
@@ -722,49 +809,61 @@ noncomputable def zariskiCoeffVec (B : LinearMap.BilinForm K V) (C : Ω → V) (
     (D : V) : S → K :=
   let _ : DecidableEq S := Classical.typeDecidableEq S
   (B.negGramMatrix C S)⁻¹ *ᵥ fun s ↦ -B D (C s.1)
+
 /-- Definitional unfolding of `LinearMap.BilinForm.zariskiCoeffVec`. -/
 theorem zariskiCoeffVec_def (B : LinearMap.BilinForm K V) (C : Ω → V) (S : Finset Ω) (D : V) :
     B.zariskiCoeffVec C S D =
       (let _ : DecidableEq S := Classical.typeDecidableEq S
       (B.negGramMatrix C S)⁻¹ *ᵥ fun s ↦ -B D (C s.1)) := by rfl
+
 /-- Evaluation of `zariskiCoeffVec` under a `[DecidableEq Ω]` instance. -/
 theorem zariskiCoeffVec_eq_mulVec [DecidableEq Ω] (B : LinearMap.BilinForm K V) (C : Ω → V)
     (S : Finset Ω) (D : V) :
     B.zariskiCoeffVec C S D = (B.negGramMatrix C S)⁻¹ *ᵥ fun s ↦ -B D (C s.1) := by
   rw [zariskiCoeffVec_def]; congr!
+
 /-- The constructive Stieltjes projection coefficients of the zero divisor vanish. -/
 @[simp] theorem zariskiCoeffVec_zero (B : LinearMap.BilinForm K V) (C : Ω → V) (S : Finset Ω) :
     B.zariskiCoeffVec C S 0 = 0 := by
   classical
   rw [zariskiCoeffVec_eq_mulVec, show (fun s : S ↦ -B 0 (C s.1)) = 0 by ext; simp,
     Matrix.mulVec_zero]
+
 /-- The **constructive Zariski negative part**
 `N_S(D) := ∑ s : S, zariskiCoeffVec B C S D s • C s`
 supported on `S`. -/
 noncomputable def zariskiNegPart (B : LinearMap.BilinForm K V) (C : Ω → V) (S : Finset Ω)
     (D : V) : V := ∑ s : S, B.zariskiCoeffVec C S D s • C s.1
+
 /-- Definitional unfolding of `LinearMap.BilinForm.zariskiNegPart`. -/
 theorem zariskiNegPart_def (B : LinearMap.BilinForm K V) (C : Ω → V) (S : Finset Ω) (D : V) :
     B.zariskiNegPart C S D = ∑ s : S, B.zariskiCoeffVec C S D s • C s.1 := by rfl
+
 /-- The constructive Zariski negative part of the zero divisor is `0`. -/
 @[simp] theorem zariskiNegPart_zero (B : LinearMap.BilinForm K V) (C : Ω → V) (S : Finset Ω) :
     B.zariskiNegPart C S 0 = 0 := by simp [zariskiNegPart_def]
+
 /-- The constructive Zariski negative part supported on the empty finset is `0`. -/
 @[simp] theorem zariskiNegPart_empty (B : LinearMap.BilinForm K V) (C : Ω → V) (D : V) :
     B.zariskiNegPart C ∅ D = 0 := by simp [zariskiNegPart_def]
+
 /-- The **constructive Zariski positive part** `P_S(D) := D - N_S(D)` relative to `S`. -/
 noncomputable def zariskiPosPart (B : LinearMap.BilinForm K V) (C : Ω → V) (S : Finset Ω)
     (D : V) : V := D - B.zariskiNegPart C S D
+
 /-- Definitional unfolding of `LinearMap.BilinForm.zariskiPosPart`. -/
 theorem zariskiPosPart_def (B : LinearMap.BilinForm K V) (C : Ω → V) (S : Finset Ω) (D : V) :
     B.zariskiPosPart C S D = D - B.zariskiNegPart C S D := by rfl
+
 /-- Additive reconstruction `P_S(D) + N_S(D) = D` for the constructive Zariski parts. -/
 @[simp, grind =] theorem zariskiPosPart_add_zariskiNegPart (B : LinearMap.BilinForm K V)
     (C : Ω → V) (S : Finset Ω) (D : V) :
     B.zariskiPosPart C S D + B.zariskiNegPart C S D = D := sub_add_cancel D _
+
 /-- The constructive Zariski positive part of the zero divisor is `0`. -/
 @[simp] theorem zariskiPosPart_zero (B : LinearMap.BilinForm K V) (C : Ω → V) (S : Finset Ω) :
     B.zariskiPosPart C S 0 = 0 := by simp [zariskiPosPart_def]
+
 /-- The constructive Zariski positive part relative to the empty finset equals `D`. -/
 @[simp] theorem zariskiPosPart_empty (B : LinearMap.BilinForm K V) (C : Ω → V) (D : V) :
     B.zariskiPosPart C ∅ D = D := by simp [zariskiPosPart_def]
@@ -797,12 +896,14 @@ theorem apply_sub_sum_eq_zero_iff_eq_zariskiCoeffVec {B : LinearMap.BilinForm K 
   exact ⟨fun h ↦ by rw [← h, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hunit,
     Matrix.one_mulVec], fun h ↦ by rw [h, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hunit,
     Matrix.one_mulVec]⟩
+
 /-- `B.zariskiPosPart C S D` pairs to zero against every curve `C s` with `s ∈ S`. -/
 theorem apply_zariskiPosPart_curve_eq_zero {B : LinearMap.BilinForm K V} (hB : B.IsSymm)
     {C : Ω → V} {S : Finset Ω} (hS : B.IsExceptionalCurveFinset C S) (D : V) {s : Ω}
     (hs : s ∈ S) : B (B.zariskiPosPart C S D) (C s) = 0 :=
   (apply_sub_sum_eq_zero_iff_eq_zariskiCoeffVec hB hS D
     (B.zariskiCoeffVec C S D)).mpr rfl ⟨s, hs⟩
+
 /-- **Nonnegativity of Stieltjes projection coefficients**: if `S` is `B`-exceptional and
 `B D (C s) ≤ 0` for all `s ∈ S`, then `0 ≤ B.zariskiCoeffVec C S D`. -/
 theorem zariskiCoeffVec_nonneg {B : LinearMap.BilinForm K V} {C : Ω → V} {S : Finset Ω}
@@ -815,6 +916,7 @@ theorem zariskiCoeffVec_nonneg {B : LinearMap.BilinForm K V} {C : Ω → V} {S :
   refine hS.nonneg_of_mulVec_nonneg ?_
   rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hunit, Matrix.one_mulVec]
   exact fun s ↦ neg_nonneg.mpr (hD s.1 s.2)
+
 /-- **Constructive existence of Zariski decomposition via Stieltjes inversion**: if `B` is
 symmetric, `S` is `B`-exceptional, `B D (C s) ≤ 0` for all `s ∈ S`, and `B.zariskiPosPart C S D`
 is `C`-nef, then `(B.zariskiPosPart C S D, B.zariskiNegPart C S D)` is a Zariski decomposition of
@@ -844,6 +946,7 @@ theorem isZariskiDecomposition_zariskiPosPart_zariskiNegPart {B : LinearMap.Bili
     refine Finset.sum_congr rfl fun s _ ↦ ?_
     have hws : w s.1 = v s := by change wFun s.1 = v s; simp [wFun, s.2]
     rw [hws]
+
 /-- **Unique characterization of the constructive Stieltjes Zariski decomposition**: when `B` is
 symmetric, `C` is a prime curve family, `S` is `B`-exceptional with `∀ s ∈ S, B D (C s) ≤ 0`, and
 `P_S(D)` is `C`-nef, a pair `(P, N)` is a Zariski decomposition of `D` relative to `C` if and only
@@ -865,12 +968,15 @@ namespace Matrix
 /-- The $2 \times 2$ rational $A_2$ Cartan matrix $\begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$,
 arising as the negated Gram matrix of two transversely intersecting $(-2)$-curves. -/
 def cartanA2Rat : Matrix (Fin 2) (Fin 2) ℚ := Matrix.of fun i j ↦ if i = j then 2 else -1
+
 /-- Definitional unfolding of `Matrix.cartanA2Rat`. -/
 theorem cartanA2Rat_def :
     cartanA2Rat = Matrix.of fun i j ↦ if i = j then (2 : ℚ) else -1 := by rfl
+
 /-- Entrywise evaluation of `Matrix.cartanA2Rat`. -/
 @[simp, grind =] theorem cartanA2Rat_apply (i j : Fin 2) :
     cartanA2Rat i j = if i = j then 2 else -1 := by simp [cartanA2Rat]
+
 /-- `Matrix.cartanA2Rat` is a Stieltjes matrix over `ℚ`. -/
 theorem isStieltjes_cartanA2Rat : cartanA2Rat.IsStieltjes := by
   refine ⟨IsSymm.ext fun i j ↦ by simp [eq_comm],
@@ -886,6 +992,7 @@ theorem isStieltjes_cartanA2Rat : cartanA2Rat.IsStieltjes := by
   rcases hne with h0 | h1
   · nlinarith [sq_pos_of_ne_zero h0, sq_nonneg (x 0 - x 1), sq_nonneg (x 1)]
   · nlinarith [sq_pos_of_ne_zero h1, sq_nonneg (x 0), sq_nonneg (x 0 - x 1)]
+
 /-- Explicit strictly positive entries $\frac{1}{3}\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ of
 `cartanA2Rat⁻¹`. -/
 theorem inv_cartanA2Rat_apply (i j : Fin 2) :
@@ -900,13 +1007,16 @@ theorem inv_cartanA2Rat_apply (i j : Fin 2) :
     rw [← Matrix.mul_one cartanA2Rat⁻¹, ← hmul, ← Matrix.mul_assoc,
       nonsing_inv_mul _ hdet, Matrix.one_mul]
   rw [heq]; simp [invM]
+
 /-- The affine $\widetilde{A}_1$ Z-matrix $\begin{pmatrix} 2 & -2 \\ -2 & 2 \end{pmatrix}$ over
 `ℚ`, which is symmetric and a Z-matrix yet fails to be Stieltjes since $(1, 1)$ lies in its
 kernel. -/
 def affineA1Rat : Matrix (Fin 2) (Fin 2) ℚ := Matrix.of fun i j ↦ if i = j then 2 else -2
+
 /-- Entrywise evaluation of `Matrix.affineA1Rat`. -/
 @[simp, grind =] theorem affineA1Rat_apply (i j : Fin 2) :
     affineA1Rat i j = if i = j then 2 else -2 := by simp [affineA1Rat]
+
 /-- `Matrix.affineA1Rat` is a symmetric Z-matrix that is **not** a Stieltjes matrix. -/
 theorem isZMatrix_and_not_isStieltjes_affineA1Rat :
     affineA1Rat.IsSymm ∧ affineA1Rat.IsZMatrix ∧ ¬ affineA1Rat.IsStieltjes := by
@@ -918,6 +1028,7 @@ theorem isZMatrix_and_not_isStieltjes_affineA1Rat :
       (fun _ : Fin 2 ↦ (1 : ℚ)) ⬝ᵥ affineA1Rat *ᵥ (fun _ : Fin 2 ↦ (1 : ℚ)) = 0 := by
     simp [dotProduct, mulVec, Fin.sum_univ_two]
   linarith
+
 /-- Non-vacuity and non-tautology witness for `Matrix.IsZMatrix` on `Matrix (Fin 2) (Fin 2) ℚ`:
 `cartanA2Rat` is a Z-matrix whereas the all-ones matrix has positive off-diagonal entries. -/
 theorem exists_isZMatrix_and_not_fin_two_rat :
@@ -927,6 +1038,7 @@ theorem exists_isZMatrix_and_not_fin_two_rat :
     ⟨Matrix.of fun _ _ ↦ (1 : ℚ), fun hZ ↦ by
       have h := hZ (show (0 : Fin 2) ≠ 1 by decide)
       norm_num at h⟩⟩
+
 /-- Non-vacuity and non-tautology witness for `Matrix.IsStieltjes` on
 `Matrix (Fin 2) (Fin 2) ℚ`. -/
 theorem exists_isStieltjes_and_not_fin_two_rat :
@@ -945,32 +1057,41 @@ def a2SurfaceForm : LinearMap.BilinForm ℚ (ℚ × ℚ × ℚ) :=
     (fun x y ↦ x.1 * y.1 - 2 * x.2.1 * y.2.1 + x.2.1 * y.2.2 + x.2.2 * y.2.1 - 2 * x.2.2 * y.2.2)
     (fun _ _ _ ↦ by dsimp; ring) (fun _ _ _ ↦ by dsimp; ring)
     (fun _ _ _ ↦ by dsimp; ring) (fun _ _ _ ↦ by dsimp; ring)
+
 /-- Evaluation formula for `a2SurfaceForm`. -/
 @[simp, grind =] theorem a2SurfaceForm_apply (x y : ℚ × ℚ × ℚ) :
     a2SurfaceForm x y =
       x.1 * y.1 - 2 * x.2.1 * y.2.1 + x.2.1 * y.2.2 + x.2.2 * y.2.1 - 2 * x.2.2 * y.2.2 := by
   simp [a2SurfaceForm]
+
 /-- `a2SurfaceForm` is symmetric. -/
 theorem isSymm_a2SurfaceForm : a2SurfaceForm.IsSymm :=
   ⟨fun x y ↦ by simp only [a2SurfaceForm_apply]; ring⟩
+
 /-- Three-element prime curve family on `ℚ × ℚ × ℚ`: `C 0 = H = (1, 0, 0)`, `C 1 = E₁ = (0, 1, 0)`,
 and `C 2 = E₂ = (0, 0, 1)`. -/
 def a2CurveFamily : Fin 3 → ℚ × ℚ × ℚ
   | 0 => (1, 0, 0)
   | 1 => (0, 1, 0)
   | 2 => (0, 0, 1)
+
 /-- Definitional unfolding of `a2CurveFamily`. -/
 theorem a2CurveFamily_def (i : Fin 3) :
     a2CurveFamily i = match i with | 0 => (1, 0, 0) | 1 => (0, 1, 0) | 2 => (0, 0, 1) := by rfl
+
 /-- The index-`0` curve of `a2CurveFamily` is `H = (1, 0, 0)`. -/
 @[simp] theorem a2CurveFamily_zero : a2CurveFamily 0 = (1, 0, 0) := by rfl
+
 /-- The index-`1` curve of `a2CurveFamily` is `E₁ = (0, 1, 0)`. -/
 @[simp] theorem a2CurveFamily_one : a2CurveFamily 1 = (0, 1, 0) := by rfl
+
 /-- The index-`2` curve of `a2CurveFamily` is `E₂ = (0, 0, 1)`. -/
 @[simp] theorem a2CurveFamily_two : a2CurveFamily 2 = (0, 0, 1) := by rfl
+
 /-- `a2CurveFamily` is a prime curve family for `a2SurfaceForm` (`E₁ · E₂ = 1 ≥ 0`). -/
 theorem isPrimeCurveFamily_a2CurveFamily : a2SurfaceForm.IsPrimeCurveFamily a2CurveFamily := by
   intro i j hij; fin_cases i <;> fin_cases j <;> simp at hij ⊢
+
 /-- The two `(-2)`-curves `{1, 2}` form a `B`-exceptional configuration for `a2SurfaceForm`. -/
 theorem isExceptionalCurveFinset_a2Pair :
     a2SurfaceForm.IsExceptionalCurveFinset a2CurveFamily ({1, 2} : Finset (Fin 3)) := by
@@ -986,23 +1107,31 @@ theorem isExceptionalCurveFinset_a2Pair :
   have hmat : (a2SurfaceForm.negGramMatrix a2CurveFamily {1, 2}).submatrix e e =
       Matrix.cartanA2Rat := by ext i j; fin_cases i <;> fin_cases j <;> simp [e]
   rw [hmat]; exact Matrix.isStieltjes_cartanA2Rat
+
 /-- Explicit divisor `D = H + 2 E₁ + E₂ = (1, 2, 1)` on the $A_2$ surface model:
 `D · E₁ = -3 < 0` and `D · E₂ = 0`, yet contracting `E₁` lifts discrepancy on `E₂`, forcing
 strictly positive Zariski multiplicities `w(E₁) = 2` and `w(E₂) = 1`. -/
 def a2Divisor : ℚ × ℚ × ℚ := (1, 2, 1)
+
 /-- Definitional unfolding of `a2Divisor` as `(1, 2, 1)`. -/
 theorem a2Divisor_def : a2Divisor = ((1, 2, 1) : ℚ × ℚ × ℚ) := by rfl
+
 /-- Explicit finitely supported Zariski weight `2 [E₁] + 1 [E₂]` for `a2Divisor`. -/
 noncomputable def a2ZariskiWeight : Fin 3 →₀ ℚ := Finsupp.single 1 2 + Finsupp.single 2 1
+
 /-- The weight of `H` in `a2ZariskiWeight` is `0`. -/
 @[simp] theorem a2ZariskiWeight_zero : a2ZariskiWeight 0 = 0 := by simp [a2ZariskiWeight]
+
 /-- The weight of `E₁` in `a2ZariskiWeight` is `2`. -/
 @[simp] theorem a2ZariskiWeight_one : a2ZariskiWeight 1 = 2 := by simp [a2ZariskiWeight]
+
 /-- The weight of `E₂` in `a2ZariskiWeight` is `1`. -/
 @[simp] theorem a2ZariskiWeight_two : a2ZariskiWeight 2 = 1 := by simp [a2ZariskiWeight]
+
 /-- The support of `a2ZariskiWeight` is `{1, 2}`. -/
 theorem support_a2ZariskiWeight : a2ZariskiWeight.support = ({1, 2} : Finset (Fin 3)) := by
   ext i; fin_cases i <;> simp
+
 /-- `a2ZariskiWeight` witnesses the Zariski decomposition `a2Divisor = (1, 0, 0) + (0, 2, 1)`. -/
 theorem isZariskiWitness_a2Divisor :
     a2SurfaceForm.IsZariskiWitness a2CurveFamily a2Divisor (1, 0, 0) (0, 2, 1) a2ZariskiWeight := by
@@ -1014,6 +1143,7 @@ theorem isZariskiWitness_a2Divisor :
     rcases Finset.mem_insert.mp hi with rfl | hi2
     · simp
     · rw [Finset.mem_singleton.mp hi2]; simp
+
 /-- **Domain-authentic $A_2$ propagation witness**: `a2Divisor` satisfies `B D E₁ = -3 < 0` and
 `B D E₂ = 0`, yet its unique Zariski decomposition forces *both* exceptional multiplicities
 `w(E₁) = 2 > 0` and `w(E₂) = 1 > 0`. -/
@@ -1028,6 +1158,7 @@ theorem exists_a2_zariski_propagation_witness :
   have heq := hw.coeff_unique isSymm_a2SurfaceForm isPrimeCurveFamily_a2CurveFamily
     isZariskiWitness_a2Divisor
   rw [heq]; simp
+
 /-- Non-pseudoeffective negative witness: `-H = (-1, 0, 0)` admits **no** Zariski decomposition
 relative to `a2CurveFamily`, because every effective curve combination pairs nonpositively with `H`
 in first-coordinate projection. -/
@@ -1051,6 +1182,7 @@ theorem not_isZariskiDecomposition_neg_polarization_a2SurfaceForm (P N : ℚ × 
     · simp
   have hD1 : (-1 : ℚ) = P.1 + N.1 := congrArg Prod.fst hw.eq_add
   linarith
+
 /-- Non-vacuity and non-tautology witness for `IsPrimeCurveFamily` on `a2SurfaceForm`:
 `a2CurveFamily` pairs distinct curves nonnegatively, whereas the constant family repeating `E₁`
 pairs negatively (`E₁ · E₁ = -2 < 0`). -/
@@ -1061,6 +1193,7 @@ theorem exists_isPrimeCurveFamily_and_not_a2SurfaceForm :
     ⟨fun _ ↦ (0, 1, 0), fun hC ↦ by
       have h := hC (show (0 : Fin 3) ≠ 1 by decide)
       simp only [a2SurfaceForm_apply] at h; norm_num at h⟩⟩
+
 /-- Non-vacuity and non-tautology witness for `IsRelNef` on `a2SurfaceForm`: the polarization
 `H = (1, 0, 0)` is `a2CurveFamily`-nef, whereas `a2Divisor = (1, 2, 1)` pairs negatively with `E₁`
 (`-3 < 0`). -/
@@ -1072,6 +1205,7 @@ theorem exists_isRelNef_and_not_a2SurfaceForm :
       have h := hnef 1
       simp only [a2Divisor_def, a2CurveFamily_one, a2SurfaceForm_apply] at h
       norm_num at h⟩⟩
+
 /-- Non-vacuity and non-tautology witness for `IsExceptionalCurveFinset` on `a2SurfaceForm`:
 `{1, 2}` (`E₁, E₂`) is exceptional, whereas `{0}` (`H` with `H² = 1 > 0`) is not. -/
 theorem exists_isExceptionalCurveFinset_and_not_a2SurfaceForm :
@@ -1082,6 +1216,7 @@ theorem exists_isExceptionalCurveFinset_and_not_a2SurfaceForm :
       have hdiag := hS.diag_pos ⟨0, Finset.mem_singleton_self 0⟩
       simp only [negGramMatrix_apply, a2CurveFamily_zero, a2SurfaceForm_apply] at hdiag
       norm_num at hdiag⟩⟩
+
 /-- Non-vacuity and non-tautology witness for `IsZariskiWitness` on `a2SurfaceForm`:
 `a2ZariskiWeight` witnesses `(1, 0, 0) + (0, 2, 1)` for `a2Divisor`, whereas `0` fails to witness
 `(a2Divisor, 0)` since `a2Divisor` is not `a2CurveFamily`-nef. -/
@@ -1093,6 +1228,7 @@ theorem exists_isZariskiWitness_and_not_a2SurfaceForm :
       have h := hw.isRelNef_pos 1
       simp only [a2Divisor_def, a2CurveFamily_one, a2SurfaceForm_apply] at h
       norm_num at h⟩⟩
+
 /-- Non-vacuity and non-tautology witness for `IsZariskiDecomposition` on `ℚ × ℚ × ℚ`. -/
 theorem exists_isZariskiDecomposition_and_not_a2SurfaceForm :
     (∃ D P N : ℚ × ℚ × ℚ,

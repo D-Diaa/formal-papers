@@ -77,6 +77,7 @@ private theorem units_neg_zpow_val {A : Type*} [CommRing A] (u : Aˣ) (k : ℤ) 
   cases k with
   | ofNat _ => simp
   | negSucc _ => simp [zpow_negSucc]
+
 private theorem eval₂_rescale_neg_one {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (u : Sˣ) (p : R[T;T⁻¹]) :
     eval₂ f u (rescale R (-1 : Rˣ) p) = eval₂ f (-u) p := by
@@ -85,6 +86,7 @@ private theorem eval₂_rescale_neg_one {R S : Type*} [CommRing R] [CommRing S] 
   | C_mul_T k r =>
     simp only [map_mul, rescale_C, rescale_T, eval₂_C, eval₂_T, map_pow, map_neg, map_one,
       units_neg_zpow_val, one_zpow, Units.val_one, one_mul, mul_assoc]
+
 /-- Evaluating `homflyNegAEquiv R P` at `(a, u)` equals evaluating `P` at `(-a, u)`. -/
 theorem eval₂_homflyNegAEquiv {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (a u : Sˣ)
     (P : R[T;T⁻¹][T;T⁻¹]) :
@@ -94,6 +96,7 @@ theorem eval₂_homflyNegAEquiv {R S : Type*} [CommRing R] [CommRing S] (f : R �
   | C_mul_T j p =>
     simp only [map_mul, homflyNegAEquiv_C, homflyNegAEquiv_T, map_pow, map_neg, map_one,
       eval₂_C, eval₂_T, units_neg_zpow_val, mul_left_comm]
+
 /-- Evaluating `homflyNegZEquiv R P` at `(a, u)` equals evaluating `P` at `(a, -u)`. -/
 theorem eval₂_homflyNegZEquiv {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (a u : Sˣ)
     (P : R[T;T⁻¹][T;T⁻¹]) :
@@ -103,6 +106,7 @@ theorem eval₂_homflyNegZEquiv {R S : Type*} [CommRing R] [CommRing S] (f : R �
   | C_mul_T j p =>
     simp only [map_mul, homflyNegZEquiv_C, homflyNegZEquiv_T, eval₂_C, eval₂_T,
       eval₂_rescale_neg_one]
+
 /-- **Positive-diagonal trivialization of `ringHomflyUnknot`**: over any commutative ring `R`, if
 `(u : R) = x - x⁻¹`, then `ringHomflyUnknot R` evaluates at `(x, u)` to `1`. -/
 theorem eval₂_ringHomflyUnknot_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
@@ -110,6 +114,7 @@ theorem eval₂_ringHomflyUnknot_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
     eval₂ (eval₂ (RingHom.id R) u) x (ringHomflyUnknot R) = 1 := by
   rw [ringHomflyUnknot_def]
   simp only [map_mul, map_sub, eval₂_T, eval₂_C, zpow_one, zpow_neg_one, ← hu, Units.mul_inv]
+
 /-- **Signed-diagonal identity for `ringHomflyUnknot`**: over any commutative ring `R`, if
 `(u : R) = x⁻¹ - x`, then `ringHomflyUnknot R` evaluates at `(x, u)` to `-1`. -/
 theorem eval₂_ringHomflyUnknot_signed_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
@@ -134,6 +139,7 @@ private theorem eval₂_ringReducedHomfly_hom_eq {S R : Type*} [CommRing S] [Com
     eval₂ (eval₂ g u) a (β.ringReducedHomfly S) =
       eval₂ (eval₂ (RingHom.id R) u) a (β.ringReducedHomfly R) := by
   rw [← homflyMapRingHom_ringReducedHomfly g β, eval₂_homflyMapRingHom, RingHom.id_comp]
+
 /-- **Positive-diagonal trivialization of `ringReducedHomfly`**: over any commutative ring `R`, for
 units `x, u : Rˣ` with `(u : R) = x - x⁻¹`, evaluating `β.ringReducedHomfly R` at `(x, u)` gives
 `1`. -/
@@ -151,23 +157,27 @@ theorem eval₂_ringReducedHomfly_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
   have hsk := congrArg e (ringReducedHomfly_skein R 1 c i)
   simpa only [e, one_mul, map_sub, map_mul, eval₂_T, eval₂_C, zpow_one, zpow_neg_one,
     smul_eq_mul] using hsk
+
 /-- Scalar-homomorphism form of positive-diagonal trivialization for `ringReducedHomfly` along any
 ring homomorphism `g : S →+* R`. -/
 theorem eval₂_ringReducedHomfly_hom_diagonal {S R : Type*} [CommRing S] [CommRing R] (g : S →+* R)
     (x u : Rˣ) (hu : (u : R) = (x : R) - ((x⁻¹ : Rˣ) : R)) (β : MarkovBraid) :
     eval₂ (eval₂ g u) x (β.ringReducedHomfly S) = 1 := by
   rw [eval₂_ringReducedHomfly_hom_eq, eval₂_ringReducedHomfly_diagonal x u hu]
+
 /-- Integral form of positive-diagonal trivialization for `β.intReducedHomfly`. -/
 theorem eval₂_intReducedHomfly_diagonal {R : Type*} [CommRing R] (f : ℤ →+* R) (x u : Rˣ)
     (hu : (u : R) = (x : R) - ((x⁻¹ : Rˣ) : R)) (β : MarkovBraid) :
     eval₂ (eval₂ f u) x β.intReducedHomfly = 1 := by
   rw [← ringReducedHomfly_int, eval₂_ringReducedHomfly_hom_diagonal f x u hu]
+
 /-- **Positive-diagonal trivialization of `ringHomfly`** at `(u : R) = x - x⁻¹`. -/
 theorem eval₂_ringHomfly_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
     (hu : (u : R) = (x : R) - ((x⁻¹ : Rˣ) : R)) (β : MarkovBraid) :
     eval₂ (eval₂ (RingHom.id R) u) x (β.ringHomfly R) = 1 := by
   rw [← ringHomflyUnknot_mul_ringReducedHomfly, map_mul,
     eval₂_ringHomflyUnknot_diagonal x u hu, eval₂_ringReducedHomfly_diagonal x u hu, mul_one]
+
 /-- **Signed-diagonal identity for `ringReducedHomfly`**: at `(u : R) = x⁻¹ - x`, evaluating
 `β.ringReducedHomfly R` at `(x, u)` yields `(-1) ^ (β.componentCount - 1)`. -/
 theorem eval₂_ringReducedHomfly_signed_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
@@ -183,6 +193,7 @@ theorem eval₂_ringReducedHomfly_signed_diagonal {R : Type*} [CommRing R] (x u 
           rw [homflyNegZEquiv_ringReducedHomfly, map_mul, map_pow, map_neg, map_one]
     _ = (-1 : R) ^ (β.componentCount - 1) := by
           rw [eval₂_ringReducedHomfly_diagonal x (-u) (by rw [Units.val_neg, hu]; ring), mul_one]
+
 /-- **Signed-diagonal identity for `ringHomfly`**: at `(u : R) = x⁻¹ - x`, evaluating
 `β.ringHomfly R` at `(x, u)` yields `(-1) ^ β.componentCount`. -/
 theorem eval₂_ringHomfly_signed_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
@@ -195,6 +206,7 @@ theorem eval₂_ringHomfly_signed_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
     eval₂_ringReducedHomfly_signed_diagonal x u hu]
   conv_rhs => rw [hc, pow_succ]
   ring
+
 private theorem even_iff_even_of_neg_one_pow_eq {R : Type*} [CommRing R] (hchar : (2 : R) ≠ 0)
     {m n : ℕ} (hpow : (-1 : R) ^ m = (-1 : R) ^ n) : Even m ↔ Even n := by
   have h1 : (1 : R) ≠ -1 := fun h ↦ hchar (by linear_combination h)
@@ -203,10 +215,12 @@ private theorem even_iff_even_of_neg_one_pow_eq {R : Type*} [CommRing R] (hchar 
     rw [Even.neg_one_pow hm, (Nat.not_even_iff_odd.mp hn).neg_one_pow] at hpow; exact h1 hpow
   · intro hn; by_contra hm
     rw [(Nat.not_even_iff_odd.mp hm).neg_one_pow, Even.neg_one_pow hn] at hpow; exact h1 hpow.symm
+
 private theorem even_pred_iff_odd_of_pos {c : ℕ} (hc : 0 < c) : Even (c - 1) ↔ Odd c := by
   rcases Nat.even_or_odd c with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · constructor <;> (rintro ⟨r, hr⟩; omega)
   · simp
+
 /-- **Component-count parity recovery over commutative rings**: in any commutative ring `R` with
 `(2 : R) ≠ 0` admitting units `x, u : Rˣ` with `(u : R) = x⁻¹ - x`, equality of
 `ringReducedHomfly R` forces equal component-count parity. -/
@@ -221,6 +235,7 @@ theorem even_componentCount_iff_of_ringReducedHomfly_eq {R : Type*} [CommRing R]
   rwa [even_pred_iff_odd_of_pos β.componentCount_pos,
     even_pred_iff_odd_of_pos γ.componentCount_pos, ← Nat.not_even_iff_odd,
     ← Nat.not_even_iff_odd, not_iff_not] at hsub
+
 /-- Unreduced component-count parity recovery over commutative rings when `(2 : R) ≠ 0` and
 `(u : R) = x⁻¹ - x`. -/
 theorem even_componentCount_iff_of_ringHomfly_eq {R : Type*} [CommRing R] (hchar : (2 : R) ≠ 0)
@@ -230,6 +245,7 @@ theorem even_componentCount_iff_of_ringHomfly_eq {R : Type*} [CommRing R] (hchar
   have hev := congrArg (eval₂ (eval₂ (RingHom.id R) u) x) hP
   rw [eval₂_ringHomfly_signed_diagonal x u hu, eval₂_ringHomfly_signed_diagonal x u hu] at hev
   exact even_iff_even_of_neg_one_pow_eq hchar hev
+
 /-- **Unconditional integral component-count parity recovery**: equality of `intReducedHomfly`
 forces $c(\beta) \equiv c(\gamma) \pmod 2$. -/
 theorem even_componentCount_iff_of_intReducedHomfly_eq {β γ : MarkovBraid}
@@ -255,18 +271,21 @@ theorem even_componentCount_iff_of_intReducedHomfly_eq {β γ : MarkovBraid}
     exact congrArg (algebraMap (ℤ[T;T⁻¹]) S) (by simp [s])
   refine even_componentCount_iff_of_ringReducedHomfly_eq hchar x u hu ?_
   rw [ringReducedHomfly_def, ringReducedHomfly_def, hP]
+
 /-- Odd component-count parity recovery from `intReducedHomfly`. -/
 theorem odd_componentCount_iff_of_intReducedHomfly_eq {β γ : MarkovBraid}
     (hP : β.intReducedHomfly = γ.intReducedHomfly) :
     Odd β.componentCount ↔ Odd γ.componentCount := by
   rw [← Nat.not_even_iff_odd, ← Nat.not_even_iff_odd,
     even_componentCount_iff_of_intReducedHomfly_eq hP]
+
 /-- If `β` is a knot presentation and `β.intReducedHomfly = γ.intReducedHomfly`, then `γ` has an
 odd number of link components. -/
 theorem IsKnot.odd_componentCount_of_intReducedHomfly_eq {β γ : MarkovBraid} (hβ : β.IsKnot)
     (hP : β.intReducedHomfly = γ.intReducedHomfly) : Odd γ.componentCount :=
   (odd_componentCount_iff_of_intReducedHomfly_eq hP).mp
     (by rw [(isKnot_iff β).mp hβ]; exact odd_one)
+
 /-- Field-level component-count parity recovery over any field `K` with `(2 : K) ≠ 0`. -/
 theorem even_componentCount_iff_of_reducedHomfly_eq {K : Type*} [Field K] (hchar : (2 : K) ≠ 0)
     {β γ : MarkovBraid} (hP : β.reducedHomfly K = γ.reducedHomfly K) :
@@ -296,12 +315,14 @@ theorem eval₂_ringReducedHomfly_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
   obtain ⟨β, rfl⟩ := PaperLib.MarkovBraid.toMarkovQuotient_surjective q
   simpa only [ringReducedHomfly_toMarkovQuotient] using
     MarkovBraid.eval₂_ringReducedHomfly_diagonal x u hu β
+
 /-- Positive-diagonal trivialization of `MarkovQuotient.ringHomfly`. -/
 theorem eval₂_ringHomfly_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
     (hu : (u : R) = (x : R) - ((x⁻¹ : Rˣ) : R)) (q : MarkovQuotient) :
     eval₂ (eval₂ (RingHom.id R) u) x (ringHomfly R q) = 1 := by
   obtain ⟨β, rfl⟩ := PaperLib.MarkovBraid.toMarkovQuotient_surjective q
   simpa only [ringHomfly_toMarkovQuotient] using MarkovBraid.eval₂_ringHomfly_diagonal x u hu β
+
 /-- Signed-diagonal identity for `MarkovQuotient.ringReducedHomfly`. -/
 theorem eval₂_ringReducedHomfly_signed_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
     (hu : (u : R) = ((x⁻¹ : Rˣ) : R) - (x : R)) (q : MarkovQuotient) :
@@ -310,6 +331,7 @@ theorem eval₂_ringReducedHomfly_signed_diagonal {R : Type*} [CommRing R] (x u 
   obtain ⟨β, rfl⟩ := PaperLib.MarkovBraid.toMarkovQuotient_surjective q
   simpa only [ringReducedHomfly_toMarkovQuotient, componentCount_toMarkovQuotient] using
     MarkovBraid.eval₂_ringReducedHomfly_signed_diagonal x u hu β
+
 /-- Signed-diagonal identity for `MarkovQuotient.ringHomfly`. -/
 theorem eval₂_ringHomfly_signed_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
     (hu : (u : R) = ((x⁻¹ : Rˣ) : R) - (x : R)) (q : MarkovQuotient) :
@@ -317,6 +339,7 @@ theorem eval₂_ringHomfly_signed_diagonal {R : Type*} [CommRing R] (x u : Rˣ)
   obtain ⟨β, rfl⟩ := PaperLib.MarkovBraid.toMarkovQuotient_surjective q
   simpa only [ringHomfly_toMarkovQuotient, componentCount_toMarkovQuotient] using
     MarkovBraid.eval₂_ringHomfly_signed_diagonal x u hu β
+
 /-- Component-count parity recovery on `MarkovQuotient` from `intReducedHomfly`. -/
 theorem even_componentCount_iff_of_intReducedHomfly_eq {q₁ q₂ : MarkovQuotient}
     (hP : intReducedHomfly q₁ = intReducedHomfly q₂) :
@@ -341,6 +364,7 @@ private theorem homflyZSlice_zero_eq_zero_of_zero_notMem_image {R : Type*} [Comm
     {Q : R[T;T⁻¹][T;T⁻¹]} (h0 : 0 ∉ (homflyZSupport Q).image fun k ↦ (k / 2).toNat) :
     homflyZSlice R 0 Q = 0 := by
   by_contra hne; exact h0 (Finset.mem_image.mpr ⟨0, mem_homflyZSupport_iff.mpr hne, rfl⟩)
+
 /-- **Diagonal identity for `homflyEvenZCompress` on knots over `ℤ`**: for every knot presentation
 `β`, evaluating `homflyEvenZCompress ℤ β.intReducedHomfly` at $(a - a^{-1})^2$ gives `1`. -/
 theorem IsKnot.eval₂_sq_homflyEvenZCompress_intReducedHomfly {β : MarkovBraid} (hβ : β.IsKnot) :
@@ -377,6 +401,7 @@ theorem IsKnot.eval₂_sq_homflyEvenZCompress_intReducedHomfly {β : MarkovBraid
   rw [Polynomial.hom_eval₂, RingHom.comp_id, ← hevZ, ← hevA, ← Polynomial.hom_eval₂,
     hβ.eval₂_homflyIncludeA_C_T_two_homflyEvenZCompress_intReducedHomfly, map_one]
   exact eval₂_intReducedHomfly_diagonal (Int.castRingHom S) x v hv β
+
 /-- **Diagonal identity for `homflyEvenZCompress` on knots over any commutative ring `R`**. -/
 theorem IsKnot.eval₂_sq_homflyEvenZCompress_ringReducedHomfly {β : MarkovBraid} (hβ : β.IsKnot)
     (R : Type*) [CommRing R] :
@@ -389,6 +414,7 @@ theorem IsKnot.eval₂_sq_homflyEvenZCompress_ringReducedHomfly {β : MarkovBrai
   rwa [Polynomial.hom_eval₂, RingHom.comp_id, map_pow, hZ, map_one,
     Polynomial.eval₂_eq_eval_map, map_homflyEvenZCompress, ← ringReducedHomfly_def,
     ← Polynomial.eval₂_id] at h
+
 /-- Exact quotient formula for the Lickorish–Millett constant-$z$ knot congruence over any
 commutative ring `R`. -/
 theorem IsKnot.homflyZSlice_zero_ringReducedHomfly_sub_one_eq {β : MarkovBraid} (hβ : β.IsKnot)
@@ -423,6 +449,7 @@ theorem IsKnot.homflyZSlice_zero_ringReducedHomfly_sub_one_eq {β : MarkovBraid}
     ring
   rw [hsplit, htail] at hev
   linear_combination hev
+
 /-- **Exact quotient formula for the Lickorish–Millett constant-$z$ knot congruence over `ℤ`**:
 for every knot presentation `β`, `p_0(β)(a) - 1` factors in $\mathbb{Z}[a, a^{-1}]$ as
 $(a - a^{-1})^2$ times $-\sum_{m \ge 1} p_{2m}(\beta)(a) (a - a^{-1})^{2m - 2}$. -/
@@ -432,16 +459,19 @@ theorem IsKnot.homflyZSlice_zero_intReducedHomfly_sub_one_eq {β : MarkovBraid} 
         (- ∑ m ∈ ((homflyZSupport β.intReducedHomfly).image (fun k ↦ (k / 2).toNat)).erase (0 : ℕ),
           homflyZSlice ℤ (2 * (m : ℤ)) β.intReducedHomfly * (T 1 - T (-1)) ^ (2 * m - 2)) := by
   simpa only [ringReducedHomfly_int] using hβ.homflyZSlice_zero_ringReducedHomfly_sub_one_eq ℤ
+
 /-- **Lickorish–Millett constant-$z$ knot congruence over `ℤ`**. -/
 theorem IsKnot.T_one_sub_T_neg_one_sq_dvd_homflyZSlice_zero_intReducedHomfly_sub_one
     {β : MarkovBraid} (hβ : β.IsKnot) :
     ((T 1 - T (-1) : ℤ[T;T⁻¹]) ^ 2) ∣ (homflyZSlice ℤ 0 β.intReducedHomfly - 1) :=
   ⟨_, hβ.homflyZSlice_zero_intReducedHomfly_sub_one_eq⟩
+
 /-- **Lickorish–Millett constant-$z$ knot congruence over any commutative ring `R`**. -/
 theorem IsKnot.T_one_sub_T_neg_one_sq_dvd_homflyZSlice_zero_ringReducedHomfly_sub_one
     {β : MarkovBraid} (hβ : β.IsKnot) (R : Type*) [CommRing R] :
     ((T 1 - T (-1) : R[T;T⁻¹]) ^ 2) ∣ (homflyZSlice R 0 (β.ringReducedHomfly R) - 1) :=
   ⟨_, hβ.homflyZSlice_zero_ringReducedHomfly_sub_one_eq R⟩
+
 /-- For any knot `β`, evaluating `homflyZSlice R 0 (β.ringReducedHomfly R)` at `a = 1` gives `1`. -/
 theorem IsKnot.eval₂_one_homflyZSlice_zero_ringReducedHomfly {β : MarkovBraid} (hβ : β.IsKnot)
     (R : Type*) [CommRing R] :
@@ -451,6 +481,7 @@ theorem IsKnot.eval₂_one_homflyZSlice_zero_ringReducedHomfly {β : MarkovBraid
   rw [map_sub, map_one, map_mul, map_pow, map_sub, eval₂_T, eval₂_T, one_zpow, one_zpow, sub_self,
     zero_pow (by decide), zero_mul] at hev
   exact sub_eq_zero.mp hev
+
 /-- For any knot `β`, evaluating `homflyZSlice R 0 (β.ringReducedHomfly R)` at `a = -1` is `1`. -/
 theorem IsKnot.eval₂_neg_one_homflyZSlice_zero_ringReducedHomfly {β : MarkovBraid} (hβ : β.IsKnot)
     (R : Type*) [CommRing R] :
@@ -461,16 +492,19 @@ theorem IsKnot.eval₂_neg_one_homflyZSlice_zero_ringReducedHomfly {β : MarkovB
   rw [map_sub, map_one, map_mul, map_pow, map_sub, eval₂_T, eval₂_T, zpow_one, hinv, sub_self,
     zero_pow (by decide), zero_mul] at hev
   exact sub_eq_zero.mp hev
+
 /-- For every knot presentation `β`, `homflyZSlice ℤ 0 β.intReducedHomfly` at `a = 1` is `1`. -/
 theorem IsKnot.eval₂_one_homflyZSlice_zero_intReducedHomfly {β : MarkovBraid} (hβ : β.IsKnot) :
     eval₂ (Int.castRingHom ℤ) (1 : ℤˣ) (homflyZSlice ℤ 0 β.intReducedHomfly) = 1 := by
   rw [RingHom.ext_int (Int.castRingHom ℤ) (RingHom.id ℤ), ← ringReducedHomfly_int]
   exact hβ.eval₂_one_homflyZSlice_zero_ringReducedHomfly ℤ
+
 /-- For every knot presentation `β`, `homflyZSlice ℤ 0 β.intReducedHomfly` at `a = -1` is `1`. -/
 theorem IsKnot.eval₂_neg_one_homflyZSlice_zero_intReducedHomfly {β : MarkovBraid} (hβ : β.IsKnot) :
     eval₂ (Int.castRingHom ℤ) (-1 : ℤˣ) (homflyZSlice ℤ 0 β.intReducedHomfly) = 1 := by
   rw [RingHom.ext_int (Int.castRingHom ℤ) (RingHom.id ℤ), ← ringReducedHomfly_int]
   exact hβ.eval₂_neg_one_homflyZSlice_zero_ringReducedHomfly ℤ
+
 private theorem neg_T_neg_two_mul_T_one_sub_T_neg_one_sq :
     (-T (-2) * (T 1 - T (-1)) ^ 2 : ℤ[T;T⁻¹]) = 2 * T (-2) - T (-4) - 1 := by
   have hsq : (T 1 - T (-1) : ℤ[T;T⁻¹]) ^ 2 = T 2 - 2 * T 0 + T (-2) := by
@@ -484,6 +518,7 @@ private theorem neg_T_neg_two_mul_T_one_sub_T_neg_one_sq :
   linear_combination -(by rw [← T_add]; simp : (T (-2) : ℤ[T;T⁻¹]) * T 2 = 1) +
     2 * (by simp : (T (-2) : ℤ[T;T⁻¹]) * T 0 = T (-2)) -
     (by rw [← T_add]; norm_num : (T (-2) : ℤ[T;T⁻¹]) * T (-2) = T (-4))
+
 /-- **Explicit Lickorish–Millett quotient on the right-handed trefoil `twoStrand 3`**:
 $p_0(\beta_2(3))(a) - 1 = 2 a^{-2} - a^{-4} - 1 = -a^{-2} (a - a^{-1})^2$. -/
 theorem homflyZSlice_zero_intReducedHomfly_twoStrand_three_sub_one :
@@ -493,6 +528,7 @@ theorem homflyZSlice_zero_intReducedHomfly_twoStrand_three_sub_one :
     map_zsmul, homflyZSlice_T, homflyZSlice_T]
   simp only [show (2 : ℤ) ≠ 0 by decide, ↓reduceIte, mul_zero, zero_add, two_smul, ← two_mul]
   exact neg_T_neg_two_mul_T_one_sub_T_neg_one_sq.symm
+
 /-- **Non-vacuity witness for the Lickorish–Millett congruence**: on the knot `twoStrand 3`,
 `homflyZSlice ℤ 0 (twoStrand 3).intReducedHomfly - 1` is nonzero while divisible by
 `(T 1 - T (-1)) ^ 2`. -/
@@ -566,6 +602,7 @@ theorem eval₂_ringHomfly_jimbo {R : Type*} [CommRing R] (N : ℕ) (q u : Rˣ)
   have hsk := congrArg e (ringHomfly_skein R 1 c i)
   simpa only [e, one_mul, map_sub, map_mul, eval₂_T, eval₂_C, zpow_one, zpow_neg_one,
     smul_eq_mul] using hsk
+
 /-- **Division-free universal $\mathfrak{sl}_N$ specialization of `ringReducedHomfly`**. -/
 theorem sum_jimboWeight_mul_eval₂_ringReducedHomfly_jimbo {R : Type*} [CommRing R] (N : ℕ)
     (q u : Rˣ) (hu : (u : R) = (q : R) - ((q⁻¹ : Rˣ) : R)) (β : MarkovBraid) :
@@ -574,6 +611,7 @@ theorem sum_jimboWeight_mul_eval₂_ringReducedHomfly_jimbo {R : Type*} [CommRin
       β.jimboTrace (N := N) q := by
   rw [← eval₂_ringHomflyUnknot_jimbo N q u hu, ← map_mul, ringHomflyUnknot_mul_ringReducedHomfly,
     eval₂_ringHomfly_jimbo N q u hu]
+
 /-- Unit quantum-dimension specialization of `ringReducedHomfly` to `d⁻¹ * β.jimboTrace q`. -/
 theorem eval₂_ringReducedHomfly_jimbo_of_unit {R : Type*} [CommRing R] (N : ℕ) (q u d : Rˣ)
     (hu : (u : R) = (q : R) - ((q⁻¹ : Rˣ) : R)) (hd : (d : R) = ∑ j : Fin N, jimboWeight q j)
@@ -582,6 +620,7 @@ theorem eval₂_ringReducedHomfly_jimbo_of_unit {R : Type*} [CommRing R] (N : �
       ((d⁻¹ : Rˣ) : R) * β.jimboTrace (N := N) q := by
   rw [← sum_jimboWeight_mul_eval₂_ringReducedHomfly_jimbo N q u hu β, ← hd, ← mul_assoc,
     Units.inv_mul, one_mul]
+
 /-- Field-level specialization of `reducedHomfly` to `jimboReducedTrace` when `[N]_q ≠ 0`. -/
 theorem eval₂_reducedHomfly_jimbo {K : Type*} [Field K] (N : ℕ) (q u : Kˣ)
     (hu : (u : K) = (q : K) - ((q⁻¹ : Kˣ) : K)) (hδ : (∑ j : Fin N, jimboWeight q j) ≠ 0)
@@ -636,6 +675,7 @@ theorem eval₂_ringHomfly_jones {R : Type*} [CommRing R] (A u : Rˣ)
   have hsk := congrArg e (ringHomfly_skein R 1 c i)
   simpa only [e, one_mul, map_sub, map_mul, eval₂_T, eval₂_C, zpow_one, zpow_neg_one,
     smul_eq_mul] using hsk
+
 /-- **Loop-multiplied universal Jones specialization of `ringReducedHomfly`** over any commutative
 ring `R`. -/
 theorem jonesDelta_mul_eval₂_ringReducedHomfly_jones {R : Type*} [CommRing R] (A u : Rˣ)
@@ -644,6 +684,7 @@ theorem jonesDelta_mul_eval₂_ringReducedHomfly_jones {R : Type*} [CommRing R] 
       β.jonesTrace A := by
   rw [← eval₂_ringHomflyUnknot_jones A u hu, ← map_mul, ringHomflyUnknot_mul_ringReducedHomfly,
     eval₂_ringHomfly_jones A u hu]
+
 /-- **Universal reduced Jones specialization of `ringReducedHomfly`**: over **every** commutative
 ring `R` (with no invertibility hypothesis on `jonesDelta A`), for units `A, u : Rˣ` with
 `(u : R) = A⁻² - A²`, evaluating `β.ringReducedHomfly R` at `(A ^ 4, u)` equals `β.jonesPolynomial`
@@ -727,6 +768,7 @@ section BurauAndConway
 @[simp] theorem eval₂_one_ringHomfly {R : Type*} [CommRing R] (u : Rˣ) (β : MarkovBraid) :
     eval₂ (eval₂ (RingHom.id R) u) 1 (β.ringHomfly R) = 0 := by
   rw [← ringHomflyUnknot_mul_ringReducedHomfly, map_mul, eval₂_one_ringHomflyUnknot, zero_mul]
+
 /-- **Universal Conway specialization of `ringReducedHomfly`**: over any commutative ring `R` and
 unit `u : Rˣ`, evaluating `β.ringReducedHomfly R` at `(1, u)` recovers `β.conwayPolynomial` at
 `u`. -/
@@ -748,6 +790,7 @@ theorem eval₂_one_ringReducedHomfly_eq_eval₂_conwayPolynomial {R : Type*} [C
       (conwayPolynomial_skein 1 c i)
     simpa only [one_mul, inv_one, Units.val_one, smul_eq_mul, Polynomial.eval₂_sub,
       Polynomial.eval₂_mul, Polynomial.eval₂_X] using hsk
+
 /-- **Universal Burau–Alexander specialization of `ringReducedHomfly`**: over any commutative ring
 `R`, for units `s, u : Rˣ` with `(u : R) = s⁻¹ - s`, evaluating `β.ringReducedHomfly R` at `(1, u)`
 recovers `β.normalizedBurauAlexander s`. -/
@@ -756,17 +799,20 @@ theorem eval₂_ringReducedHomfly_eq_normalizedBurauAlexander {R : Type*} [CommR
     eval₂ (eval₂ (RingHom.id R) u) 1 (β.ringReducedHomfly R) = β.normalizedBurauAlexander s := by
   rw [eval₂_one_ringReducedHomfly_eq_eval₂_conwayPolynomial β u, hu,
     ← β.normalizedBurauAlexander_eq_eval₂_conwayPolynomial s]
+
 /-- **Vanishing of negative-$z$ slices at `a = 1` over `ℤ`** for all `k < 0`. -/
 theorem eval₂_one_homflyZSlice_intReducedHomfly_of_neg (β : MarkovBraid) {k : ℤ} (hk : k < 0) :
     eval₂ (Int.castRingHom ℤ) (1 : ℤˣ) (homflyZSlice ℤ k β.intReducedHomfly) = 0 := by
   obtain ⟨q, hq⟩ := β.T_one_sub_T_neg_one_dvd_homflyZSlice_intReducedHomfly_of_neg hk
   rw [hq, map_mul, map_sub, eval₂_T, eval₂_T, one_zpow, one_zpow, sub_self, zero_mul]
+
 /-- **Vanishing of negative-$z$ slices at `a = 1` over any commutative ring `R`** (`k < 0`). -/
 theorem eval₂_one_homflyZSlice_ringReducedHomfly_of_neg (R : Type*) [CommRing R] (β : MarkovBraid)
     {k : ℤ} (hk : k < 0) :
     eval₂ (RingHom.id R) (1 : Rˣ) (homflyZSlice R k (β.ringReducedHomfly R)) = 0 := by
   obtain ⟨q, hq⟩ := β.T_one_sub_T_neg_one_dvd_homflyZSlice_ringReducedHomfly_of_neg R hk
   rw [hq, map_mul, map_sub, eval₂_T, eval₂_T, one_zpow, one_zpow, sub_self, zero_mul]
+
 /-- Evaluating the outer variable $a \mapsto 1$ in `β.intReducedHomfly` embeds `β.conwayPolynomial`
 into $\mathbb{Z}[z, z^{-1}]$. -/
 theorem eval₂_one_intReducedHomfly_eq_eval₂_conwayPolynomial (β : MarkovBraid) :
@@ -782,6 +828,7 @@ theorem eval₂_one_intReducedHomfly_eq_eval₂_conwayPolynomial (β : MarkovBra
         eval₂_T, genericUnit_zpow_val, RingHom.id_apply]
   rwa [ringReducedHomfly_def, eval₂_homflyMapRingHom, RingHom.id_comp, hid,
     RingHom.ext_int (Int.castRingHom (ℤ[T;T⁻¹])) C, genericUnit_val] at h
+
 private theorem coeff_eval₂_C_T_one (P : ℤ[X]) (k : ℕ) :
     (Polynomial.eval₂ (C : ℤ →+* ℤ[T;T⁻¹]) (T 1) P).coeff (k : ℤ) = P.coeff k := by
   rw [Polynomial.eval₂_eq_sum, Polynomial.sum_def]
@@ -798,6 +845,7 @@ private theorem coeff_eval₂_C_T_one (P : ℤ[X]) (k : ℕ) :
   split_ifs with hk
   · rfl
   · exact (Polynomial.notMem_support_iff.mp hk).symm
+
 /-- **Conway coefficient extraction from `homflyZSlice`**: for every Markov braid `β` and `k : ℕ`,
 `β.conwayPolynomial.coeff k` equals `homflyZSlice ℤ k β.intReducedHomfly` evaluated at `a = 1`. -/
 theorem coeff_conwayPolynomial_eq_eval₂_one_homflyZSlice (β : MarkovBraid) (k : ℕ) :
@@ -836,6 +884,7 @@ theorem coeff_conwayPolynomial_eq_eval₂_one_homflyZSlice (β : MarkovBraid) (k
     have h0 : homflyZSlice ℤ (k : ℤ) β.intReducedHomfly = 0 := by
       by_contra hne; exact hk (mem_homflyZSupport_iff.mpr hne)
     rw [h0, map_zero]
+
 /-- **Exact integral Conway polynomial recovery from `intReducedHomfly`**: `β.conwayPolynomial` is
 the finite sum over non-negative $z$-exponents in `homflyZSupport β.intReducedHomfly` of
 `homflyZSlice ℤ k β.intReducedHomfly` evaluated at `a = 1` times `X ^ k.toNat`. -/
@@ -869,6 +918,7 @@ theorem conwayPolynomial_eq_sum_homflyZSupport (β : MarkovBraid) :
     have h0 : homflyZSlice ℤ (n : ℤ) β.intReducedHomfly = 0 := by
       by_contra hne; exact hnot (mem_homflyZSupport_iff.mpr hne)
     simp [h0]
+
 /-- **Constant term of `conwayPolynomial`**: `[z^0] ∇(β) = 1` when `β` has `1` component and `0`
 when `β` has `2` or more components. -/
 theorem coeff_conwayPolynomial_zero (β : MarkovBraid) :
@@ -886,6 +936,7 @@ theorem coeff_conwayPolynomial_zero (β : MarkovBraid) :
   · simp only [zero_smul, componentCount_strandIncl]
     have hpos := (MarkovBraid.mk n b).componentCount_pos
     exact ite_eq_right (by omega)
+
 /-- Evaluating `homflyZSlice ℤ 0 β.intReducedHomfly` at `a = 1` gives `1` if `β.componentCount = 1`
 and `0` otherwise. -/
 theorem eval₂_one_homflyZSlice_zero_intReducedHomfly (β : MarkovBraid) :
@@ -893,6 +944,7 @@ theorem eval₂_one_homflyZSlice_zero_intReducedHomfly (β : MarkovBraid) :
       if β.componentCount = 1 then 1 else 0 := by
   conv_lhs => rw [show (0 : ℤ) = ((0 : ℕ) : ℤ) from rfl]
   rw [← coeff_conwayPolynomial_eq_eval₂_one_homflyZSlice, coeff_conwayPolynomial_zero]
+
 /-- Over any commutative ring `R`, evaluating `homflyZSlice R 0 (β.ringReducedHomfly R)` at `a = 1`
 gives `1` if `β.componentCount = 1` and `0` otherwise. -/
 theorem eval₂_one_homflyZSlice_zero_ringReducedHomfly (R : Type*) [CommRing R] (β : MarkovBraid) :

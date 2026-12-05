@@ -744,6 +744,7 @@ theorem separableOrbitAngle_def (F F' F'' G G' G'' : ℝ → ℝ)
         (separableAngleTime F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E
           (Complex.arg ((chiconeCoord F x₀ xᵢ : ℂ) + (chiconeCoord G y₀ yᵢ : ℂ) * Complex.I)) +
           s * t) := rfl
+
 @[simp, grind =] theorem separableOrbitAngle_apply (F F' F'' G G' G'' : ℝ → ℝ)
     (x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ t : ℝ) :
     separableOrbitAngle F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ t =
@@ -760,6 +761,7 @@ noncomputable def separablePeriodicOrbit (F F' F'' G G' G'' : ℝ → ℝ)
       (separableOrbitAngle F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ t)),
     chiconeInv G y_lo y_hi y₀ (Real.sqrt E * Real.sin
       (separableOrbitAngle F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ t)))
+
 theorem separablePeriodicOrbit_def (F F' F'' G G' G'' : ℝ → ℝ)
     (x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ : ℝ) :
     separablePeriodicOrbit F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ = fun t ↦
@@ -767,6 +769,7 @@ theorem separablePeriodicOrbit_def (F F' F'' G G' G'' : ℝ → ℝ)
           (separableOrbitAngle F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ t)),
         chiconeInv G y_lo y_hi y₀ (Real.sqrt E * Real.sin
           (separableOrbitAngle F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ t))) := rfl
+
 @[simp, grind =] theorem separablePeriodicOrbit_apply (F F' F'' G G' G'' : ℝ → ℝ)
     (x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ t : ℝ) :
     separablePeriodicOrbit F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ t =
@@ -774,10 +777,12 @@ theorem separablePeriodicOrbit_def (F F' F'' G G' G'' : ℝ → ℝ)
           (separableOrbitAngle F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ t)),
         chiconeInv G y_lo y_hi y₀ (Real.sqrt E * Real.sin
           (separableOrbitAngle F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E s xᵢ yᵢ t))) := rfl
+
 theorem separableAngleTime_zero (F F' F'' G G' G'' : ℝ → ℝ)
     (x_lo x_hi x₀ y_lo y_hi y₀ E : ℝ) :
     separableAngleTime F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E 0 = 0 := by
   simp [separableAngleTime_apply]
+
 theorem separableAngleTime_two_pi (F F' F'' G G' G'' : ℝ → ℝ)
     (x_lo x_hi x₀ y_lo y_hi y₀ E : ℝ) :
     separableAngleTime F F' F'' G G' G'' x_lo x_hi x₀ y_lo y_hi y₀ E (2 * Real.pi) =

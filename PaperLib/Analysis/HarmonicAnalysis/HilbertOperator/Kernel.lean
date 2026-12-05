@@ -202,6 +202,7 @@ end BoundedLpToEllp
 section WeightedSchurHalfDiscrete
 
 private local instance instMeasurableSpacePNatLocal : MeasurableSpace ℕ+ := ⊤
+
 private local instance instMeasurableSingletonClassPNatLocal : MeasurableSingletonClass ℕ+ :=
   ⟨fun _ ↦ trivial⟩
 

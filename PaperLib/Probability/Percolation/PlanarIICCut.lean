@@ -7,27 +7,22 @@ public import Mathlib.MeasureTheory.Constructions.KolmogorovExtension
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Kesten's Planar Critical IIC and Polynomial Total-Variation Coupling
+# Doeblin Contraction, Canonical Innermost Open Cut, and RSW One-Arm Extension
 
-This module proves the existence of Kesten's planar critical incipient infinite cluster (IIC)
-measure on the triangular lattice together with the Garban–Pete–Schramm polynomial total-variation
-coupling (`TV ≤ (r / R)^c` for `10 < r` and `100 * r < R`) under standard Lean axioms, combining:
+This module establishes core percolation and Markov-chain ingredients on the triangular lattice:
 
-1. **Finite Markov Doeblin contraction**: a uniform sub-probability minorization of mass `δ`
-   contracts total variation distance by `1 - δ` per step.
-2. **Canonical innermost open cut**: for any critical configuration without a closed crossing of
-   the hexagonal annulus `hexAnnulus 0 (2 * m) (6 * m)`, the filled hull `D(σ)` of the inner
-   closed cluster is a hexagonal Jordan domain whose exterior boundary `∂_ext D(σ)` is an open,
-   primal-connected vertex cut depending only on `D(σ) ∪ ∂_ext D(σ)`.
-3. **RSW one-arm scale extension**: iterated RSW doubling (`64 : 1` rectangle crossings) and
-   six-strip circuits give a uniform lower bound on `P(0 ↔ hexSphere 0 (6 * m)) / P(0 ↔
-   hexSphere 0 (2 * m - 1))`.
-4. **Boundary-wiring Markov chain & Doeblin minorization**: conditioning inward across concentric
-   hexagonal balls `B_k = hexBall 0 (2 * 4^k * (r + 1) - 1)` yields a time-inhomogeneous Markov
-   chain on finite boundary wiring states with uniform Doeblin minorization mass `δ > 0`, giving a
-   polynomial Cauchy TV bound for the conditioned one-arm laws.
-5. **Kolmogorov projective limit**: taking the projective limit of the finite-box marginals yields
-   the Kesten planar critical IIC measure with the required polynomial TV coupling rate.
+1. **Finite Markov Doeblin contraction**: a uniform sub-probability minorization `φ` of a finite
+   Markov kernel contracts total variation distance `finTV` by `1 - ∑ b, φ b` per step
+   (`finTV_kernel_doeblin_le`).
+2. **Canonical innermost open cut**: on `hasInnerOpenCut m`, the filled hull `filledCutDomain m σ`
+   of the inner closed cluster `innerClosedCluster m σ` is a hexagonal Jordan domain
+   (`isHexJordanDomain_filledCutDomain`) whose exterior boundary `triExtBdry` is an open,
+   primal-connected vertex cut (`isPrimalConnected_triExtBdry_of_isHexJordanDomain`,
+   `triExtBdry_filledCutDomain_open`) depending only on
+   `(D ∪ triExtBdry D) \ hexBall 0 (2 * m - 1)` (`filledCutDomain_eq_of_eqOn`).
+3. **RSW one-arm scale extension**: iterated RSW doubling (`critProb_hexRect_64_ge`) and
+   annulus circuits yield a uniform lower bound extending `originHexArmEvent (2 * m - 1)` to
+   `originHexArmEvent (6 * m)` for `m ≥ 12` (`critProb_originHexArmEvent_extend`).
 -/
 
 public section

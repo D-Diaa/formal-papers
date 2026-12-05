@@ -60,9 +60,11 @@ variable {n : ℕ}
 /-- Closed coordinate box $[a, b] = \prod_{i=0}^{n-1} [a_i, b_i]$ in `EuclideanSpace ℝ (Fin n)`. -/
 def euclideanBox (a b : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i, x i ∈ Icc (a i) (b i)}
+
 /-- Definitional formula for `euclideanBox`. -/
 theorem euclideanBox_def (a b : EuclideanSpace ℝ (Fin n)) :
     euclideanBox a b = {x | ∀ i, x i ∈ Icc (a i) (b i)} := rfl
+
 /-- Membership characterization of `euclideanBox`. -/
 @[simp, grind =] theorem mem_euclideanBox_iff {a b x : EuclideanSpace ℝ (Fin n)} :
     x ∈ euclideanBox a b ↔ ∀ i, x i ∈ Icc (a i) (b i) := Iff.rfl
@@ -70,9 +72,11 @@ theorem euclideanBox_def (a b : EuclideanSpace ℝ (Fin n)) :
 /-- Open coordinate box $\prod_{i=0}^{n-1} (a_i, b_i)$ in `EuclideanSpace ℝ (Fin n)`. -/
 def euclideanOpenBox (a b : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i, x i ∈ Ioo (a i) (b i)}
+
 /-- Definitional formula for `euclideanOpenBox`. -/
 theorem euclideanOpenBox_def (a b : EuclideanSpace ℝ (Fin n)) :
     euclideanOpenBox a b = {x | ∀ i, x i ∈ Ioo (a i) (b i)} := rfl
+
 /-- Membership characterization of `euclideanOpenBox`. -/
 @[simp, grind =] theorem mem_euclideanOpenBox_iff {a b x : EuclideanSpace ℝ (Fin n)} :
     x ∈ euclideanOpenBox a b ↔ ∀ i, x i ∈ Ioo (a i) (b i) := Iff.rfl
@@ -80,9 +84,11 @@ theorem euclideanOpenBox_def (a b : EuclideanSpace ℝ (Fin n)) :
 /-- Coordinate box boundary $[a, b] \setminus \prod_i (a_i, b_i)$ in `EuclideanSpace ℝ (Fin n)`. -/
 def boxBoundary (a b : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   euclideanBox a b \ euclideanOpenBox a b
+
 /-- Definitional formula for `boxBoundary`. -/
 theorem boxBoundary_def (a b : EuclideanSpace ℝ (Fin n)) :
     boxBoundary a b = euclideanBox a b \ euclideanOpenBox a b := rfl
+
 /-- Membership characterization of `boxBoundary`. -/
 @[simp, grind =] theorem mem_boxBoundary_iff {a b x : EuclideanSpace ℝ (Fin n)} :
     x ∈ boxBoundary a b ↔ x ∈ euclideanBox a b ∧ x ∉ euclideanOpenBox a b := Iff.rfl
@@ -97,10 +103,12 @@ private lemma dist_le_of_mem_euclideanBox {a b x y : EuclideanSpace ℝ (Fin n)}
         rw [Real.dist_eq, abs_le]; exact ⟨by linarith [(hx i).1, (hy i).2, hab i],
           by linarith [(hx i).2, (hy i).1, hab i]⟩) 2).trans
     (by nlinarith [sq_nonneg δ, show (0 : ℝ) ≤ n by positivity])⟩
+
 /-- Every closed coordinate box `euclideanBox a b` is closed in `EuclideanSpace ℝ (Fin n)`. -/
 theorem isClosed_euclideanBox (a b : EuclideanSpace ℝ (Fin n)) : IsClosed (euclideanBox a b) :=
   (show euclideanBox a b = ⋂ i, (fun x : EuclideanSpace ℝ (Fin n) ↦ x i) ⁻¹' Icc (a i) (b i) by
     ext; simp) ▸ isClosed_iInter fun i ↦ isClosed_Icc.preimage (PiLp.continuous_apply 2 _ i)
+
 /-- Every closed coordinate box `euclideanBox a b` is compact in `EuclideanSpace ℝ (Fin n)`. -/
 theorem isCompact_euclideanBox (a b : EuclideanSpace ℝ (Fin n)) : IsCompact (euclideanBox a b) := by
   have heq : euclideanBox a b = (EuclideanSpace.equiv (Fin n) ℝ).symm ''
@@ -109,23 +117,29 @@ theorem isCompact_euclideanBox (a b : EuclideanSpace ℝ (Fin n)) : IsCompact (e
     exact ⟨fun hx ↦ ⟨x.ofLp, hx, rfl⟩, fun ⟨y, hy, hxy⟩ ↦ hxy ▸ hy⟩
   exact heq ▸ (isCompact_univ_pi fun _ ↦ isCompact_Icc).image
     (EuclideanSpace.equiv (Fin n) ℝ).symm.continuous
+
 /-- Every open coordinate box `euclideanOpenBox a b` is open in `EuclideanSpace ℝ (Fin n)`. -/
 theorem isOpen_euclideanOpenBox (a b : EuclideanSpace ℝ (Fin n)) :
     IsOpen (euclideanOpenBox a b) :=
   (show euclideanOpenBox a b = ⋂ i, (fun x : EuclideanSpace ℝ (Fin n) ↦ x i) ⁻¹' Ioo (a i) (b i) by
     ext; simp) ▸ isOpen_iInter_of_finite fun i ↦ isOpen_Ioo.preimage (PiLp.continuous_apply 2 _ i)
+
 /-- The open coordinate box is contained in the closed coordinate box. -/
 theorem euclideanOpenBox_subset_euclideanBox (a b : EuclideanSpace ℝ (Fin n)) :
     euclideanOpenBox a b ⊆ euclideanBox a b := fun _ hx i ↦ Ioo_subset_Icc_self (hx i)
+
 /-- Every coordinate box `euclideanBox a b` in `EuclideanSpace ℝ (Fin n)` has $\dim \le n$. -/
 theorem hasCoveringDimLE_euclideanBox (a b : EuclideanSpace ℝ (Fin n)) :
     HasCoveringDimLE (euclideanBox a b) n := hasCoveringDimLE_euclidean_box n a.ofLp b.ofLp
+
 /-- Every coordinate box boundary `boxBoundary a b` is closed in `EuclideanSpace ℝ (Fin n)`. -/
 theorem isClosed_boxBoundary (a b : EuclideanSpace ℝ (Fin n)) : IsClosed (boxBoundary a b) :=
   (isClosed_euclideanBox a b).sdiff (isOpen_euclideanOpenBox a b)
+
 /-- Every coordinate box boundary `boxBoundary a b` is compact in `EuclideanSpace ℝ (Fin n)`. -/
 theorem isCompact_boxBoundary (a b : EuclideanSpace ℝ (Fin n)) : IsCompact (boxBoundary a b) :=
   (isCompact_euclideanBox a b).diff (isOpen_euclideanOpenBox a b)
+
 /-- Every coordinate box boundary `boxBoundary a b` in `EuclideanSpace ℝ (Fin n)` satisfies
 `HasCoveringDimLT (boxBoundary a b) n` (in particular, $\dim_{< m + 1}$ on $\mathbb{R}^{m+1}$). -/
 theorem hasCoveringDimLT_boxBoundary (a b : EuclideanSpace ℝ (Fin n)) :
@@ -169,10 +183,12 @@ variable {m : ℕ}
 noncomputable def boxGauge (a b p x : EuclideanSpace ℝ (Fin (m + 1))) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun i ↦
     max ((x i - p i) / (b i - p i)) ((p i - x i) / (p i - a i))
+
 /-- Definitional formula for `boxGauge`. -/
 theorem boxGauge_def (a b p x : EuclideanSpace ℝ (Fin (m + 1))) :
     boxGauge a b p x = Finset.univ.sup' Finset.univ_nonempty fun i ↦
       max ((x i - p i) / (b i - p i)) ((p i - x i) / (p i - a i)) := rfl
+
 /-- At the center `p`, `boxGauge a b p p` vanishes. -/
 @[simp, grind =] theorem boxGauge_self (a b p : EuclideanSpace ℝ (Fin (m + 1))) :
     boxGauge a b p p = 0 := by simp [boxGauge]
@@ -182,17 +198,21 @@ noncomputable def boxHolePunch (a b p x : EuclideanSpace ℝ (Fin (m + 1))) :
     EuclideanSpace ℝ (Fin (m + 1)) :=
   @ite _ (x = p) (Classical.propDecidable _) p
     (WithLp.toLp 2 fun i ↦ p i + (min (boxGauge a b p x) 1)⁻¹ * (x i - p i))
+
 /-- Definitional formula for `boxHolePunch`. -/
 theorem boxHolePunch_def (a b p x : EuclideanSpace ℝ (Fin (m + 1))) : boxHolePunch a b p x =
     @ite _ (x = p) (Classical.propDecidable _) p
       (WithLp.toLp 2 fun i ↦ p i + (min (boxGauge a b p x) 1)⁻¹ * (x i - p i)) := rfl
+
 /-- At the center `p`, `boxHolePunch a b p` fixes `p`. -/
 @[simp, grind =] theorem boxHolePunch_self (a b p : EuclideanSpace ℝ (Fin (m + 1))) :
     boxHolePunch a b p p = p := by simp [boxHolePunch]
+
 /-- Formula for `boxHolePunch a b p x` when $x \neq p$. -/
 theorem boxHolePunch_of_ne {a b p x : EuclideanSpace ℝ (Fin (m + 1))} (hx : x ≠ p) :
     boxHolePunch a b p x = WithLp.toLp 2 fun i ↦ p i + (min (boxGauge a b p x) 1)⁻¹ * (x i - p i) :=
   by simp [boxHolePunch, hx]
+
 /-- Coordinate evaluation of `boxHolePunch a b p x` when $x \neq p$. -/
 theorem boxHolePunch_apply_of_ne {a b p x : EuclideanSpace ℝ (Fin (m + 1))} (hx : x ≠ p)
     (i : Fin (m + 1)) : boxHolePunch a b p x i = p i + (min (boxGauge a b p x) 1)⁻¹ * (x i - p i) :=
@@ -201,9 +221,11 @@ theorem boxHolePunch_apply_of_ne {a b p x : EuclideanSpace ℝ (Fin (m + 1))} (h
 /-- Lower corner $a^{(\alpha)}_i = -R + \alpha_i \delta$ of the uniform cubical grid cell. -/
 noncomputable def cubicalGridLower {N : ℕ} (R δ : ℝ) (α : Fin (m + 1) → Fin N) :
     EuclideanSpace ℝ (Fin (m + 1)) := WithLp.toLp 2 fun i ↦ -R + ((α i : ℕ) : ℝ) * δ
+
 /-- Definitional formula for `cubicalGridLower`. -/
 theorem cubicalGridLower_def {N : ℕ} (R δ : ℝ) (α : Fin (m + 1) → Fin N) :
     cubicalGridLower R δ α = WithLp.toLp 2 fun i ↦ -R + ((α i : ℕ) : ℝ) * δ := rfl
+
 /-- Coordinate evaluation of `cubicalGridLower`. -/
 @[simp, grind =] theorem cubicalGridLower_apply {N : ℕ} (R δ : ℝ) (α : Fin (m + 1) → Fin N)
     (i : Fin (m + 1)) : cubicalGridLower R δ α i = -R + ((α i : ℕ) : ℝ) * δ := rfl
@@ -211,12 +233,15 @@ theorem cubicalGridLower_def {N : ℕ} (R δ : ℝ) (α : Fin (m + 1) → Fin N)
 /-- Upper corner $b^{(\alpha)}_i = -R + (\alpha_i + 1)\delta$ of the uniform cubical grid cell. -/
 noncomputable def cubicalGridUpper {N : ℕ} (R δ : ℝ) (α : Fin (m + 1) → Fin N) :
     EuclideanSpace ℝ (Fin (m + 1)) := WithLp.toLp 2 fun i ↦ -R + (((α i : ℕ) : ℝ) + 1) * δ
+
 /-- Definitional formula for `cubicalGridUpper`. -/
 theorem cubicalGridUpper_def {N : ℕ} (R δ : ℝ) (α : Fin (m + 1) → Fin N) :
     cubicalGridUpper R δ α = WithLp.toLp 2 fun i ↦ -R + (((α i : ℕ) : ℝ) + 1) * δ := rfl
+
 /-- Coordinate evaluation of `cubicalGridUpper`. -/
 @[simp, grind =] theorem cubicalGridUpper_apply {N : ℕ} (R δ : ℝ) (α : Fin (m + 1) → Fin N)
     (i : Fin (m + 1)) : cubicalGridUpper R δ α i = -R + (((α i : ℕ) : ℝ) + 1) * δ := rfl
+
 /-- The asymmetric box gauge `boxGauge a b p` is continuous on `EuclideanSpace ℝ (Fin (m + 1))`. -/
 theorem continuous_boxGauge (a b p : EuclideanSpace ℝ (Fin (m + 1))) :
     Continuous (boxGauge a b p) := by
@@ -226,6 +251,7 @@ theorem continuous_boxGauge (a b p : EuclideanSpace ℝ (Fin (m + 1))) :
   exact heq ▸ Continuous.finset_sup' _ fun i _ ↦ Continuous.max
     (((PiLp.continuous_apply 2 _ i).sub continuous_const).div_const _)
     ((continuous_const.sub (PiLp.continuous_apply 2 _ i)).div_const _)
+
 /-- For $p \in \prod_i (a_i, b_i)$ and $x \neq p$, the box gauge $\mu_{a, b, p}(x)$ is positive. -/
 theorem boxGauge_pos_of_ne {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
     (hp : p ∈ euclideanOpenBox a b) (hx : x ≠ p) : 0 < boxGauge a b p x := by
@@ -235,6 +261,7 @@ theorem boxGauge_pos_of_ne {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
   exact (lt_or_gt_of_ne hne).elim
     (fun _ ↦ lt_max_of_lt_right (div_pos (by linarith) (by linarith [(hp i).1])))
     (fun _ ↦ lt_max_of_lt_left (div_pos (by linarith) (by linarith [(hp i).2])))
+
 /-- For $p \in \prod_i (a_i, b_i)$, $\mu_{a, b, p}(x) < 1$ iff $x \in \prod_i (a_i, b_i)$. -/
 theorem boxGauge_lt_one_iff {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
     (hp : p ∈ euclideanOpenBox a b) : boxGauge a b p x < 1 ↔ x ∈ euclideanOpenBox a b := by
@@ -245,6 +272,7 @@ theorem boxGauge_lt_one_iff {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
   obtain ⟨h1, h2⟩ := max_lt_iff.mp (h i (Finset.mem_univ i))
   rw [div_lt_one (sub_pos.mpr (hp i).2)] at h1; rw [div_lt_one (sub_pos.mpr (hp i).1)] at h2
   exact ⟨by linarith, by linarith⟩
+
 /-- For $p \in \prod_i (a_i, b_i)$, $\mu_{a, b, p}(x) \le 1$ iff $x \in [a, b]$. -/
 theorem boxGauge_le_one_iff {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
     (hp : p ∈ euclideanOpenBox a b) : boxGauge a b p x ≤ 1 ↔ x ∈ euclideanBox a b := by
@@ -255,6 +283,7 @@ theorem boxGauge_le_one_iff {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
   obtain ⟨h1, h2⟩ := max_le_iff.mp (h i (Finset.mem_univ i))
   rw [div_le_one (sub_pos.mpr (hp i).2)] at h1; rw [div_le_one (sub_pos.mpr (hp i).1)] at h2
   exact ⟨by linarith, by linarith⟩
+
 /-- For $p \in \prod_i (a_i, b_i)$, $\mu_{a, b, p}(x) = 1$ iff $x \in \partial_{\mathrm{box}}$. -/
 theorem boxGauge_eq_one_iff {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
     (hp : p ∈ euclideanOpenBox a b) : boxGauge a b p x = 1 ↔ x ∈ boxBoundary a b := by
@@ -275,6 +304,7 @@ private lemma boxGauge_ray_scale (a b p x : EuclideanSpace ℝ (Fin (m + 1))) {t
   · rw [hgy i]; exact mul_le_mul_of_nonneg_left (Finset.le_sup' (g x) (Finset.mem_univ i)) ht
   · obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (g x)
     rw [hi, ← hgy i]; exact Finset.le_sup' (g y) (Finset.mem_univ i)
+
 /-- For $p \in \prod_i (a_i, b_i)$, `boxHolePunch a b p` is continuous on $\{p\}^c$. -/
 theorem continuousOn_boxHolePunch {a b p : EuclideanSpace ℝ (Fin (m + 1))}
     (hp : p ∈ euclideanOpenBox a b) : ContinuousOn (boxHolePunch a b p) ({p}ᶜ) := by
@@ -284,6 +314,7 @@ theorem continuousOn_boxHolePunch {a b p : EuclideanSpace ℝ (Fin (m + 1))}
     ((PiLp.continuous_apply 2 _ i).sub continuous_const).continuousOn)
   exact ((continuous_boxGauge a b p).min continuous_const).continuousOn.inv₀ fun x hx ↦
     (lt_min (boxGauge_pos_of_ne hp hx) zero_lt_one).ne'
+
 /-- Outside $\prod_i (a_i, b_i)$, `boxHolePunch a b p` fixes $x$ when $p$ lies in the open box. -/
 theorem boxHolePunch_eq_self_of_notMem_openBox {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
     (hp : p ∈ euclideanOpenBox a b) (hx : x ∉ euclideanOpenBox a b) :
@@ -292,10 +323,12 @@ theorem boxHolePunch_eq_self_of_notMem_openBox {a b p x : EuclideanSpace ℝ (Fi
   rw [boxHolePunch_of_ne hne,
     min_eq_right (not_lt.mp ((boxGauge_lt_one_iff hp).not.mpr hx)), inv_one]
   exact PiLp.ext fun i ↦ by change p i + 1 * (x i - p i) = x i; ring
+
 /-- Every point of `boxBoundary a b` is fixed by `boxHolePunch a b p` for $p$ in the open box. -/
 theorem boxHolePunch_eq_self_of_mem_boxBoundary {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
     (hp : p ∈ euclideanOpenBox a b) (hx : x ∈ boxBoundary a b) :
     boxHolePunch a b p x = x := boxHolePunch_eq_self_of_notMem_openBox hp hx.2
+
 /-- For $p \in \prod_i (a_i, b_i)$, `boxHolePunch` maps $[a, b] \setminus \{p\}$ to the boundary. -/
 theorem boxHolePunch_mem_boxBoundary {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
     (hp : p ∈ euclideanOpenBox a b) (hx : x ∈ euclideanBox a b \ {p}) :
@@ -304,11 +337,13 @@ theorem boxHolePunch_mem_boxBoundary {a b p x : EuclideanSpace ℝ (Fin (m + 1))
   rw [← boxGauge_eq_one_iff hp, boxHolePunch_of_ne hx.2,
     min_eq_left ((boxGauge_le_one_iff hp).mpr hx.1),
     boxGauge_ray_scale a b p x (inv_nonneg.mpr hpos.le), inv_mul_cancel₀ hpos.ne']
+
 /-- `Set.MapsTo` formulation of the radial retraction onto `boxBoundary a b`. -/
 theorem mapsTo_boxHolePunch_boxBoundary {a b p : EuclideanSpace ℝ (Fin (m + 1))}
     (hp : p ∈ euclideanOpenBox a b) :
     MapsTo (boxHolePunch a b p) (euclideanBox a b \ {p}) (boxBoundary a b) :=
   fun _ hx ↦ boxHolePunch_mem_boxBoundary hp hx
+
 /-- For $p \in \prod_i (a_i, b_i)$, `boxHolePunch a b p` maps `euclideanBox a b` into itself. -/
 theorem boxHolePunch_mem_box {a b p x : EuclideanSpace ℝ (Fin (m + 1))}
     (hp : p ∈ euclideanOpenBox a b) (hx : x ∈ euclideanBox a b) :
@@ -339,6 +374,7 @@ theorem interior_eq_empty_of_hasCoveringDimLT {m : ℕ} {A : Set (EuclideanSpace
     (((continuous_const.add (continuous_subtype_val.const_smul δ)).subtype_mk
       hf_mem).isClosedEmbedding fun _ _ h ↦ Subtype.ext <| smul_right_injective _ hδ_pos.ne'
         (add_left_cancel (congr_arg Subtype.val h))).hasCoveringDimLT hA
+
 /-- Countable unions of closed subsets of $\mathbb{R}^m$ with $\dim_{< m}$ have empty interior. -/
 theorem interior_iUnion_eq_empty_of_isClosed_hasCoveringDimLT {m : ℕ} {ι : Sort*} [Countable ι]
     {K : ι → Set (EuclideanSpace ℝ (Fin m))} (hK_closed : ∀ i, IsClosed (K i))
@@ -480,6 +516,7 @@ private lemma hasCoveringDimLT_of_isCompact_of_interior_eq_empty_succ {m : ℕ}
     fun x ↦ ⟨gridCompose R δ p allIdx x.1, (h_end x.1 x.2).1⟩,
     ((hcont_all.mono fun x hx ↦ ⟨x, hx, Or.inl rfl⟩).comp_continuous
       continuous_subtype_val fun x ↦ x.2).subtype_mk _, fun x ↦ (h_end x.1 x.2).2⟩
+
 /-- **Hurewicz–Wallman Euclidean nowhere-dense theorem** (closed subset form): a closed subset
 $F \subseteq \mathbb{R}^m$ satisfies `HasCoveringDimLT F m` if and only if `interior F = ∅`. -/
 theorem IsClosed.hasCoveringDimLT_iff_interior_eq_empty {m : ℕ}
@@ -501,26 +538,31 @@ theorem IsClosed.hasCoveringDimLT_iff_interior_eq_empty {m : ℕ}
     exact ((Set.subtypeInterHomeomorph F G).hasCoveringDimLT (m + 1)).mpr
       (hasCoveringDimLT_of_isCompact_of_interior_eq_empty_succ hFG_comp
         (eq_empty_of_subset (interior_mono inter_subset_left) hint))
+
 /-- **Hurewicz–Wallman Euclidean nowhere-dense theorem** (compact subset form): a compact subset
 $K \subseteq \mathbb{R}^m$ satisfies `HasCoveringDimLT K m` if and only if `interior K = ∅`. -/
 theorem IsCompact.hasCoveringDimLT_iff_interior_eq_empty {m : ℕ}
     {K : Set (EuclideanSpace ℝ (Fin m))} (hK : IsCompact K) :
     HasCoveringDimLT K m ↔ interior K = ∅ := hK.isClosed.hasCoveringDimLT_iff_interior_eq_empty
+
 /-- Complement of an open dense subset $A \subseteq \mathbb{R}^m$ has `HasCoveringDimLT Aᶜ m`. -/
 theorem IsOpen.hasCoveringDimLT_compl_of_dense {m : ℕ} {A : Set (EuclideanSpace ℝ (Fin m))}
     (hA : IsOpen A) (hd : Dense A) : HasCoveringDimLT (Aᶜ : Set (EuclideanSpace ℝ (Fin m))) m :=
   hA.isClosed_compl.hasCoveringDimLT_iff_interior_eq_empty.mpr
     (by rw [interior_compl, hd.closure_eq, compl_univ])
+
 /-- The unit circle $S^1 \subseteq \mathbb{R}^2$ is a nontrivial topological space. -/
 theorem nontrivial_sphere_two : Nontrivial (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) := by
   refine ⟨⟨EuclideanSpace.single 0 1, by simp⟩, ⟨EuclideanSpace.single 1 1, by simp⟩, fun h ↦ ?_⟩
   have h0 := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) (congr_arg Subtype.val h)
   simp at h0
+
 /-- Nontrivial positive witness on $\mathbb{R}^2$: `HasCoveringDimLT (sphere 0 1) 2`. -/
 theorem hasCoveringDimLT_sphere_two :
     HasCoveringDimLT (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) 2 :=
   Metric.isClosed_sphere.hasCoveringDimLT_iff_interior_eq_empty.mpr
     (interior_sphere (0 : EuclideanSpace ℝ (Fin 2)) one_ne_zero)
+
 /-- Nontrivial negative witness on $\mathbb{R}^2$: `¬ HasCoveringDimLT (closedBall 0 1) 2`. -/
 theorem not_hasCoveringDimLT_closedBall_two :
     ¬ HasCoveringDimLT (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1) 2 := by
@@ -547,13 +589,16 @@ def restrictPreimageHomeomorph (hB : B ⊆ e.target) (K : Set M) :
     fun y ↦ y.2.2.1).subtype_mk _
   continuous_invFun := (e.continuousOn_symm.comp_continuous continuous_subtype_val
     fun z ↦ hB z.2.1).subtype_mk _
+
 /-- Forward evaluation of `OpenPartialHomeomorph.restrictPreimageHomeomorph`. -/
 @[simp, grind =] theorem restrictPreimageHomeomorph_apply (hB : B ⊆ e.target) (K : Set M)
     (y : ↥(K ∩ (e.source ∩ e ⁻¹' B))) : ((e.restrictPreimageHomeomorph hB K y) : H) = e y.1 := rfl
+
 /-- Inverse evaluation of `OpenPartialHomeomorph.restrictPreimageHomeomorph`. -/
 @[simp, grind =] theorem restrictPreimageHomeomorph_symm_apply (hB : B ⊆ e.target) (K : Set M)
     (z : ↥(B ∩ e.symm ⁻¹' K)) :
     (((e.restrictPreimageHomeomorph hB K).symm z) : M) = e.symm z.1 := rfl
+
 /-- When $B \subseteq \mathrm{target}(e)$ is compact and $K \subseteq M$ is closed,
 $B \cap (e^{-1})^{-1}(K)$ is compact in $H$. -/
 theorem isCompact_inter_symm_preimage (hB_comp : IsCompact B) (hB : B ⊆ e.target) {K : Set M}
@@ -565,6 +610,7 @@ theorem isCompact_inter_symm_preimage (hB_comp : IsCompact B) (hB : B ⊆ e.targ
     ext z; simp only [mem_image, mem_ofPred_eq, mem_inter_iff, mem_preimage]
     exact ⟨fun ⟨w, hw, heq⟩ ↦ heq ▸ ⟨w.2, hw⟩, fun ⟨hzB, hzK⟩ ↦ ⟨⟨z, hzB⟩, hzK, rfl⟩⟩
   exact himg ▸ hcl.isCompact.image continuous_subtype_val
+
 /-- When $B \subseteq \mathrm{target}(e)$ is compact and $K \subseteq M$ is closed,
 $K \cap (\mathrm{source}(e) \cap e^{-1}(B))$ is compact in $M$. -/
 theorem isCompact_inter_source_inter_preimage (hB_comp : IsCompact B) (hB : B ⊆ e.target)
@@ -610,6 +656,7 @@ theorem interior_eq_empty_of_hasCoveringDimLT {A : Set M} (hA : HasCoveringDimLT
   exact (_root_.interior_eq_empty_of_hasCoveringDimLT hB_dim ▸
     interior_maximal Metric.ball_subset_closedBall Metric.isOpen_ball
       (Metric.mem_ball_self hr_pos) : e x₀ ∈ (∅ : Set (EuclideanSpace ℝ (Fin m))))
+
 /-- On a Hausdorff $m$-manifold $M$, a countable union of compact $\dim_{< m}$ sets has empty
 interior. -/
 theorem interior_iUnion_eq_empty_of_isCompact_hasCoveringDimLT {ι : Sort*} [Countable ι]
@@ -659,11 +706,13 @@ private lemma hasCoveringDimLT_of_isCompact_of_chart_bound {K : Set M} (hK : IsC
       exact mem_iUnion.mpr ⟨⟨x, hxt⟩, hyK, hyU.1, Metric.ball_subset_closedBall hyU.2⟩)
     fun x ↦ ((e x.1).restrictPreimageHomeomorph (hr_sub x.1) K |>.hasCoveringDimLT k).mpr
       (hchart (e x.1) _ (isCompact_closedBall _ _) (hr_sub x.1))
+
 /-- Every compact subset $K$ of a Hausdorff $m$-manifold $M$ satisfies `HasCoveringDimLE K m`. -/
 theorem hasCoveringDimLE_of_isCompact {K : Set M} (hK : IsCompact K) : HasCoveringDimLE K m :=
   hasCoveringDimLT_of_isCompact_of_chart_bound hK fun e _ hB_comp hB ↦
     (e.isCompact_inter_symm_preimage hB_comp hB hK.isClosed).isClosed.hasCoveringDimLE
       (hasCoveringDimLE_euclideanSpace m)
+
 /-- Every compact $K \subseteq M$ on a Hausdorff $m$-manifold with `interior K = ∅` has $\dim_{<
 m}$. -/
 theorem hasCoveringDimLT_of_isCompact_of_interior_eq_empty {K : Set M} (hK : IsCompact K)
@@ -679,6 +728,7 @@ theorem hasCoveringDimLT_of_isCompact_of_interior_eq_empty {K : Set M} (hK : IsC
     exact (hint ▸ interior_maximal hV_sub (e.isOpen_inter_preimage isOpen_interior)
       ⟨e.map_target (hW_target hz₀), by rw [mem_preimage, e.right_inv (hW_target hz₀)]; exact hz₀⟩ :
       e.symm z₀ ∈ (∅ : Set M))
+
 /-- A compact subset $K$ of a Hausdorff $m$-manifold $M$ has $\dim_{< m}$ iff `interior K = ∅`. -/
 theorem hasCoveringDimLT_iff_interior_eq_empty_of_isCompact {K : Set M} (hK : IsCompact K) :
     HasCoveringDimLT K m ↔ interior K = ∅ :=
@@ -692,6 +742,7 @@ private lemma metrizableSpace_of_chartedSpace (m : ℕ) (M : Type*) [Topological
     LocallyCompactSpace M ∧ MetrizableSpace M :=
   have hlc : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace (EuclideanSpace ℝ (Fin m)) M
   ⟨hlc, metrizableSpace_of_t3_secondCountable M⟩
+
 /-- Every second-countable Hausdorff topological $m$-manifold $M$ is a normal space. -/
 theorem normalSpace (m : ℕ) (M : Type*) [TopologicalSpace M] [T2Space M]
     [SecondCountableTopology M] [ChartedSpace (EuclideanSpace ℝ (Fin m)) M] : NormalSpace M := by
@@ -712,6 +763,7 @@ private lemma exists_locallyFinite_compact_cover (m : ℕ) (M : Type*) [Topologi
       ((hW_sub x).trans interior_subset)), eq_univ_of_forall fun x ↦ ?_⟩
   obtain ⟨y, hxy⟩ := mem_iUnion.mp (hW_cov ▸ mem_univ x)
   exact mem_iUnion.mpr ⟨y, subset_closure hxy⟩
+
 /-- Every second-countable Hausdorff $m$-manifold $M$ satisfies `HasCoveringDimLE M m`. -/
 theorem hasCoveringDimLE (m : ℕ) (M : Type*) [TopologicalSpace M] [T2Space M]
     [SecondCountableTopology M] [ChartedSpace (EuclideanSpace ℝ (Fin m)) M] :
@@ -719,6 +771,7 @@ theorem hasCoveringDimLE (m : ℕ) (M : Type*) [TopologicalSpace M] [T2Space M]
   obtain ⟨K, hK_lf, hK_comp, hK_cov⟩ := exists_locallyFinite_compact_cover m M
   exact hK_lf.hasCoveringDimLE_of_isClosed_cover (fun x ↦ (hK_comp x).isClosed) hK_cov
     fun x ↦ hasCoveringDimLE_of_isCompact (hK_comp x)
+
 /-- Every nonempty second-countable Hausdorff topological $m$-manifold $M$ has $\dim M = m$. -/
 theorem coveringDim_eq (m : ℕ) (M : Type*) [TopologicalSpace M] [T2Space M]
     [SecondCountableTopology M] [ChartedSpace (EuclideanSpace ℝ (Fin m)) M] [Nonempty M] :
@@ -744,6 +797,7 @@ theorem hasCoveringDimLT_iff_interior_eq_empty_of_isClosed {F : Set M} (hF : IsC
   exact ((Set.subtypeInterHomeomorph F (K x)).hasCoveringDimLT m).mpr
     (hasCoveringDimLT_of_isCompact_of_interior_eq_empty ((hK_comp x).inter_left hF)
       (eq_empty_of_subset (interior_mono inter_subset_left) hint))
+
 /-- On a second-countable Hausdorff $m$-manifold $M$, open dense $A$ satisfies `HasCoveringDimLT
 Aᶜ m`. -/
 theorem hasCoveringDimLT_compl_of_isOpen_dense {A : Set M} (hA : IsOpen A) (hd : Dense A) :

@@ -57,13 +57,16 @@ variable {A : Type*} [Hoop A]
 with respect to `≤`, and closed under multiplication `*`. -/
 @[expose] def IsFilter (F : Set A) : Prop :=
   F.Nonempty ∧ (∀ ⦃x y : A⦄, x ∈ F → x ≤ y → y ∈ F) ∧ (∀ ⦃x y : A⦄, x ∈ F → y ∈ F → x * y ∈ F)
+
 /-- Definitional expansion of `Hoop.IsFilter`. -/
 theorem isFilter_def (F : Set A) :
     IsFilter F = (F.Nonempty ∧ (∀ ⦃x y : A⦄, x ∈ F → x ≤ y → y ∈ F) ∧
       (∀ ⦃x y : A⦄, x ∈ F → y ∈ F → x * y ∈ F)) := rfl
+
 @[grind =] theorem isFilter_iff {F : Set A} :
     IsFilter F ↔ F.Nonempty ∧ (∀ ⦃x y : A⦄, x ∈ F → x ≤ y → y ∈ F) ∧
       (∀ ⦃x y : A⦄, x ∈ F → y ∈ F → x * y ∈ F) := Iff.rfl
+
 /-- Characterization of `Hoop.IsFilter` replacing nonemptiness by `1 ∈ F`. -/
 theorem isFilter_iff_one_mem {F : Set A} :
     IsFilter F ↔ (1 : A) ∈ F ∧ (∀ ⦃x y : A⦄, x ∈ F → x ≤ y → y ∈ F) ∧
@@ -91,8 +94,10 @@ variable {A : Type*} [Hoop A]
 /-- `SetLike` coercion from `Filter A` to `Set A`. -/
 instance instSetLike : SetLike (Filter A) A where
   coe := carrier; coe_injective F G h := by cases F; cases G; congr
+
 /-- Partial order on `Filter A` given by set inclusion `⊆`. -/
 instance instPartialOrder : PartialOrder (Filter A) := .ofSetLike (Filter A)
+
 /-- Extensionality for hoop filters: two filters are equal iff they contain the same elements. -/
 @[ext] theorem ext {F G : Filter A} (h : ∀ x : A, x ∈ F ↔ x ∈ G) : F = G := SetLike.ext h
 
@@ -100,7 +105,9 @@ instance instPartialOrder : PartialOrder (Filter A) := .ofSetLike (Filter A)
 @[expose] def ofIsFilter (s : Set A) (hs : IsFilter s) : Filter A where
   carrier := s; one_mem' := (isFilter_iff_one_mem.mp hs).1
   mem_of_le' hx hxy := hs.2.1 hx hxy; mul_mem' hx hy := hs.2.2 hx hy
+
 @[simp] theorem coe_ofIsFilter (s : Set A) (hs : IsFilter s) : (ofIsFilter s hs : Set A) = s := rfl
+
 @[simp, grind =] theorem mem_ofIsFilter {s : Set A} (hs : IsFilter s) {x : A} :
     x ∈ ofIsFilter s hs ↔ x ∈ s := Iff.rfl
 
@@ -108,9 +115,11 @@ instance instPartialOrder : PartialOrder (Filter A) := .ofSetLike (Filter A)
 @[expose] def mkOfNonempty (s : Set A) (hne : s.Nonempty) (hup : ∀ {x y : A}, x ∈ s → x ≤ y → y ∈ s)
     (hmul : ∀ {x y : A}, x ∈ s → y ∈ s → x * y ∈ s) : Filter A :=
   ofIsFilter s ⟨hne, fun _ _ hx hxy ↦ hup hx hxy, fun _ _ hx hy ↦ hmul hx hy⟩
+
 @[simp] theorem coe_mkOfNonempty (s : Set A) (hne : s.Nonempty)
     (hup : ∀ {x y : A}, x ∈ s → x ≤ y → y ∈ s) (hmul : ∀ {x y : A}, x ∈ s → y ∈ s → x * y ∈ s) :
     (mkOfNonempty s hne hup hmul : Set A) = s := rfl
+
 @[simp, grind =] theorem mem_mkOfNonempty {s : Set A} (hne : s.Nonempty)
     (hup : ∀ {x y : A}, x ∈ s → x ≤ y → y ∈ s) (hmul : ∀ {x y : A}, x ∈ s → y ∈ s → x * y ∈ s)
     {x : A} : x ∈ mkOfNonempty s hne hup hmul ↔ x ∈ s := Iff.rfl
@@ -118,24 +127,33 @@ instance instPartialOrder : PartialOrder (Filter A) := .ofSetLike (Filter A)
 /-- The carrier set of every bundled `Filter A` satisfies `Hoop.IsFilter`. -/
 theorem isFilter_coe (F : Filter A) : IsFilter (F : Set A) :=
   ⟨⟨1, F.one_mem'⟩, fun _ _ hx hxy ↦ F.mem_of_le' hx hxy, fun _ _ hx hy ↦ F.mul_mem' hx hy⟩
+
 @[simp, grind ←] theorem one_mem (F : Filter A) : (1 : A) ∈ F := F.one_mem'
+
 @[simp, grind ←] theorem top_mem (F : Filter A) : (⊤ : A) ∈ F := top_eq_one (A := A) ▸ F.one_mem
+
 /-- Upward closure of a hoop filter: `x ∈ F` and `x ≤ y` imply `y ∈ F`. -/
 theorem mem_of_le {F : Filter A} {x y : A} (hx : x ∈ F) (hxy : x ≤ y) : y ∈ F := F.mem_of_le' hx hxy
+
 /-- Multiplicative closure of a hoop filter: `x ∈ F` and `y ∈ F` imply `x * y ∈ F`. -/
 theorem mul_mem {F : Filter A} {x y : A} (hx : x ∈ F) (hy : y ∈ F) : x * y ∈ F := F.mul_mem' hx hy
+
 /-- Every hoop filter is closed under binary meets `⊓`. -/
 theorem inf_mem {F : Filter A} {x y : A} (hx : x ∈ F) (hy : y ∈ F) : x ⊓ y ∈ F :=
   F.mem_of_le (F.mul_mem hx hy) (mul_le_inf x y)
+
 /-- Weakening into a hoop filter: `y ∈ F` implies `x ⇝ y ∈ F` for every `x : A`. -/
 theorem imp_mem {F : Filter A} {x y : A} (hy : y ∈ F) : x ⇝ y ∈ F := F.mem_of_le hy (le_imp x y)
+
 /-- Every hoop filter is closed under natural powers `x ^ n`. -/
 theorem pow_mem {F : Filter A} {x : A} (hx : x ∈ F) : ∀ n : ℕ, x ^ n ∈ F
   | 0 => pow_zero x ▸ F.one_mem
   | n + 1 => pow_succ x n ▸ F.mul_mem (pow_mem hx n) hx
+
 @[simp, grind =] theorem mul_mem_iff {F : Filter A} {x y : A} : x * y ∈ F ↔ x ∈ F ∧ y ∈ F :=
   ⟨fun h ↦ ⟨F.mem_of_le h (mul_le_left x y), F.mem_of_le h (mul_le_right x y)⟩,
    fun ⟨hx, hy⟩ ↦ F.mul_mem hx hy⟩
+
 @[simp, grind =] theorem inf_mem_iff {F : Filter A} {x y : A} : x ⊓ y ∈ F ↔ x ∈ F ∧ y ∈ F :=
   ⟨fun h ↦ ⟨F.mem_of_le h inf_le_left, F.mem_of_le h inf_le_right⟩,
    fun ⟨hx, hy⟩ ↦ F.inf_mem hx hy⟩
@@ -162,27 +180,37 @@ instance instHoop (F : Filter A) : Hoop F where
   inf_eq_mul_imp x y := Subtype.ext (Hoop.inf_eq_mul_imp x.1 y.1)
 
 @[simp] theorem coe_one (F : Filter A) : ((1 : F) : A) = 1 := rfl
+
 @[simp] theorem coe_top (F : Filter A) : ((⊤ : F) : A) = ⊤ := rfl
+
 @[simp, grind =] theorem coe_mul {F : Filter A} (x y : F) :
     ((x * y : F) : A) = (x : A) * (y : A) := rfl
+
 @[simp, grind =] theorem coe_imp {F : Filter A} (x y : F) :
     ((x ⇝ y : F) : A) = ((x : A) ⇝ (y : A)) := rfl
+
 @[simp, grind =] theorem coe_inf {F : Filter A} (x y : F) :
     ((x ⊓ y : F) : A) = (x : A) ⊓ (y : A) := rfl
+
 @[simp, grind =] theorem coe_pow {F : Filter A} (x : F) : ∀ n : ℕ, ((x ^ n : F) : A) = (x : A) ^ n
   | 0 => by rw [pow_zero, pow_zero, coe_one]
   | n + 1 => by rw [pow_succ, pow_succ, coe_mul, coe_pow x n]
+
 /-- Natural order comparison on constructor elements of `F : Filter A`. -/
 @[grind =] theorem mk_le_mk {F : Filter A} {x y : A} {hx : x ∈ F} {hy : y ∈ F} :
     (⟨x, hx⟩ : F) ≤ ⟨y, hy⟩ ↔ x ≤ y := Iff.rfl
+
 /-- Natural order comparison under coercion from `F : Filter A` to `A`. -/
 @[grind =] theorem coe_le_coe {F : Filter A} {x y : F} : (x : A) ≤ (y : A) ↔ x ≤ y := Iff.rfl
 
 /-- Canonical injective subhoop inclusion `F →ₕ A` of a hoop filter `F`. -/
 @[expose] def subtype (F : Filter A) : F →ₕ A := ⟨Subtype.val, fun _ _ ↦ rfl, fun _ _ ↦ rfl, rfl⟩
+
 /-- Definitional coercion of `Filter.subtype`. -/
 theorem subtype_def (F : Filter A) : ⇑F.subtype = Subtype.val := rfl
+
 @[simp, grind =] theorem subtype_apply (F : Filter A) (x : F) : F.subtype x = x := rfl
+
 /-- The canonical inclusion `F.subtype : F →ₕ A` is injective. -/
 theorem subtype_injective (F : Filter A) : Function.Injective F.subtype := Subtype.coe_injective
 
@@ -193,15 +221,18 @@ instance instBot : Bot (Filter A) where
   bot :=
     { carrier := {1}, one_mem' := rfl, mem_of_le' hx hxy := one_le_iff.mp (hx ▸ hxy)
       mul_mem' hx hy := by rw [Set.mem_singleton_iff] at hx hy ⊢; rw [hx, hy, one_mul] }
+
 /-- Greatest filter `⊤ = Set.univ` of a hoop `A`. -/
 instance instTop : Top (Filter A) where
   top := ⟨Set.univ, trivial, fun _ _ ↦ trivial, fun _ _ ↦ trivial⟩
+
 /-- Binary intersection of hoop filters. -/
 instance instInf : Min (Filter A) where
   min F G :=
     { carrier := (F : Set A) ∩ G, one_mem' := ⟨F.one_mem, G.one_mem⟩
       mem_of_le' hx hxy := ⟨F.mem_of_le hx.1 hxy, G.mem_of_le hx.2 hxy⟩
       mul_mem' hx hy := ⟨F.mul_mem hx.1 hy.1, G.mul_mem hx.2 hy.2⟩ }
+
 /-- Arbitrary intersection of a family of hoop filters. -/
 instance instInfSet : InfSet (Filter A) where
   sInf S :=
@@ -210,8 +241,10 @@ instance instInfSet : InfSet (Filter A) where
         Set.mem_iInter₂.mpr fun F hF ↦ F.mem_of_le (Set.mem_iInter₂.mp hx F hF) hxy
       mul_mem' hx hy := Set.mem_iInter₂.mpr fun F hF ↦
         F.mul_mem (Set.mem_iInter₂.mp hx F hF) (Set.mem_iInter₂.mp hy F hF) }
+
 /-- `Filter A` is inhabited by `⊥ = {1}`. -/
 instance instInhabited : Inhabited (Filter A) := ⟨⊥⟩
+
 /-- Complete lattice structure on `Filter A` ordered by inclusion, with `⊥ = {1}` and
 `⊤ = Set.univ`. -/
 instance instCompleteLattice : CompleteLattice (Filter A) where
@@ -222,33 +255,45 @@ instance instCompleteLattice : CompleteLattice (Filter A) where
       fun _ ↦ IsGLB.of_image SetLike.coe_subset_coe isGLB_biInf
 
 @[simp, grind =] theorem mem_bot_iff {x : A} : x ∈ (⊥ : Filter A) ↔ x = 1 := Iff.rfl
+
 @[simp] theorem coe_bot : ((⊥ : Filter A) : Set A) = {1} := rfl
+
 @[simp] theorem mem_top (x : A) : x ∈ (⊤ : Filter A) := trivial
+
 @[simp] theorem coe_top_set : ((⊤ : Filter A) : Set A) = Set.univ := rfl
+
 @[simp, grind =] theorem mem_inf_iff {F G : Filter A} {x : A} : x ∈ F ⊓ G ↔ x ∈ F ∧ x ∈ G := Iff.rfl
+
 @[simp] theorem coe_inf_set (F G : Filter A) : ((F ⊓ G : Filter A) : Set A) = (F : Set A) ∩ G := rfl
+
 @[grind =] theorem mem_sInf_iff {S : Set (Filter A)} {x : A} :
     x ∈ sInf S ↔ ∀ F ∈ S, x ∈ F := by
   change x ∈ (⋂ F ∈ S, (F : Set A)) ↔ _; simp only [Set.mem_iInter, SetLike.mem_coe]
+
 @[simp] theorem coe_sInf (S : Set (Filter A)) :
     ((sInf S : Filter A) : Set A) = ⋂ F ∈ S, (F : Set A) := rfl
 
 /-- A filter equals `⊥` iff `1` is its only element. -/
 theorem eq_bot_iff {F : Filter A} : F = ⊥ ↔ ∀ x ∈ F, x = 1 :=
   ⟨fun h _ hx ↦ mem_bot_iff.mp (h ▸ hx), fun h ↦ ext fun x ↦ ⟨h x, fun hx ↦ hx ▸ F.one_mem⟩⟩
+
 /-- A filter is nontrivial (`≠ ⊥`) iff it contains an element distinct from `1`. -/
 theorem ne_bot_iff {F : Filter A} : F ≠ ⊥ ↔ ∃ x ∈ F, x ≠ 1 := by
   rw [ne_eq, eq_bot_iff]; push Not; rfl
+
 /-- A filter equals `⊤` iff it contains every element of `A`. -/
 theorem eq_top_iff_forall {F : Filter A} : F = ⊤ ↔ ∀ x : A, x ∈ F :=
   ⟨fun h x ↦ h ▸ mem_top x, fun h ↦ ext fun x ↦ ⟨fun _ ↦ trivial, fun _ ↦ h x⟩⟩
+
 /-- In a bounded hoop (`OrderBot A`), any filter containing `⊥` is the improper filter `⊤`. -/
 theorem eq_top_of_bot_mem [OrderBot A] {F : Filter A} (h : (⊥ : A) ∈ F) : F = ⊤ :=
   eq_top_iff_forall.mpr fun _ ↦ F.mem_of_le h bot_le
+
 /-- As a subhoop carrier, `F` is a subsingleton iff `F = ⊥`. -/
 theorem subsingleton_iff_eq_bot {F : Filter A} : Subsingleton F ↔ F = ⊥ :=
   ⟨fun h ↦ eq_bot_iff.mpr fun x hx ↦ congrArg Subtype.val (@Subsingleton.elim F h ⟨x, hx⟩ 1),
    fun h ↦ h ▸ ⟨fun ⟨_, hx⟩ ⟨_, hy⟩ ↦ Subtype.ext (hx.trans hy.symm)⟩⟩
+
 /-- As a subhoop carrier, `F` is nontrivial iff `F ≠ ⊥`. -/
 theorem nontrivial_iff_ne_bot {F : Filter A} : Nontrivial F ↔ F ≠ ⊥ := by
   rw [← not_subsingleton_iff_nontrivial, subsingleton_iff_eq_bot]
@@ -258,15 +303,20 @@ theorem nontrivial_iff_ne_bot {F : Filter A} : Nontrivial F ↔ F ≠ ⊥ := by
   carrier := {z : A | ∃ n : ℕ, a ^ n ≤ z}; one_mem' := ⟨0, (pow_zero a).le⟩
   mem_of_le' := fun ⟨n, hn⟩ hxy ↦ ⟨n, hn.trans hxy⟩
   mul_mem' := fun ⟨m, hm⟩ ⟨n, hn⟩ ↦ ⟨m + n, (pow_add a m n).le.trans (mul_le_mul hm hn)⟩
+
 /-- Definitional expansion of `Filter.principal`. -/
 theorem principal_def (a : A) : (principal a : Set A) = {z : A | ∃ n : ℕ, a ^ n ≤ z} := rfl
+
 @[grind =] theorem mem_principal_iff {a z : A} : z ∈ principal a ↔ ∃ n : ℕ, a ^ n ≤ z :=
   Iff.rfl
+
 /-- Every element belongs to the principal filter it generates. -/
 theorem self_mem_principal (a : A) : a ∈ principal a := ⟨1, (pow_one a).le⟩
+
 /-- Universal property of principal filters: `principal a ≤ F ↔ a ∈ F`. -/
 @[simp, grind =] theorem principal_le_iff {a : A} {F : Filter A} : principal a ≤ F ↔ a ∈ F :=
   ⟨fun h ↦ h (self_mem_principal a), fun ha _ ⟨n, hn⟩ ↦ F.mem_of_le (F.pow_mem ha n) hn⟩
+
 @[simp] theorem principal_one : principal (1 : A) = ⊥ :=
   le_antisymm (principal_le_iff.mpr (one_mem ⊥)) bot_le
 end Basic
@@ -279,8 +329,10 @@ variable {A B : Type*} [Hoop A] [Hoop B]
   one_mem' := by change f 1 ∈ G; rw [f.map_one]; exact G.one_mem
   mem_of_le' hx hxy := G.mem_of_le hx (f.monotone hxy)
   mul_mem' hx hy := by change f (_ * _) ∈ G; rw [f.map_mul]; exact G.mul_mem hx hy
+
 /-- Definitional expansion of `Filter.comap`. -/
 theorem comap_def (f : A →ₕ B) (G : Filter B) : (comap f G : Set A) = f ⁻¹' G := rfl
+
 @[simp, grind =] theorem mem_comap_iff {f : A →ₕ B} {G : Filter B} {x : A} :
     x ∈ comap f G ↔ f x ∈ G := Iff.rfl
 end Comap
@@ -313,26 +365,35 @@ pairs. -/
   obtain ⟨s₂, _, _⟩ := θ₂
   congr 1
   exact Setoid.ext h
+
 @[simp] theorem refl (θ : Congruence A) (x : A) : θ.rel x x := θ.iseqv.refl x
+
 /-- Symmetry of a hoop congruence. -/
 theorem symm {θ : Congruence A} {x y : A} (h : θ.rel x y) : θ.rel y x := θ.iseqv.symm h
+
 /-- Transitivity of a hoop congruence. -/
 theorem trans {θ : Congruence A} {x y z : A} (h₁ : θ.rel x y) (h₂ : θ.rel y z) : θ.rel x z :=
   θ.iseqv.trans h₁ h₂
+
 /-- Compatibility of a hoop congruence with multiplication `*`. -/
 theorem mul {θ : Congruence A} {x₁ y₁ x₂ y₂ : A} (h₁ : θ.rel x₁ y₁) (h₂ : θ.rel x₂ y₂) :
     θ.rel (x₁ * x₂) (y₁ * y₂) := θ.mul' h₁ h₂
+
 /-- Compatibility of a hoop congruence with residuation `⇝`. -/
 theorem imp {θ : Congruence A} {x₁ y₁ x₂ y₂ : A} (h₁ : θ.rel x₁ y₁) (h₂ : θ.rel x₂ y₂) :
     θ.rel (x₁ ⇝ x₂) (y₁ ⇝ y₂) := θ.imp' h₁ h₂
+
 /-- Compatibility of a hoop congruence with binary meet `⊓`. -/
 theorem inf {θ : Congruence A} {x₁ y₁ x₂ y₂ : A} (h₁ : θ.rel x₁ y₁) (h₂ : θ.rel x₂ y₂) :
     θ.rel (x₁ ⊓ x₂) (y₁ ⊓ y₂) := by
   rw [inf_eq_mul_imp, inf_eq_mul_imp]; exact θ.mul h₁ (θ.imp h₁ h₂)
+
 /-- Underlying `Equivalence` proof for `θ.rel`. -/
 theorem equivalence (θ : Congruence A) : Equivalence θ.rel := ⟨θ.refl, θ.symm, θ.trans⟩
+
 /-- Definitional expansion of `Congruence.toSetoid`. -/
 theorem toSetoid_def (θ : Congruence A) : θ.toSetoid = ⟨θ.r, θ.iseqv⟩ := rfl
+
 @[simp] theorem toSetoid_rel_iff (θ : Congruence A) (x y : A) :
     θ.toSetoid.r x y ↔ θ.rel x y := Iff.rfl
 
@@ -341,18 +402,22 @@ instance instPartialOrder : PartialOrder (Congruence A) where
   le θ₁ θ₂ := ∀ ⦃x y : A⦄, θ₁.rel x y → θ₂.rel x y
   le_refl _ _ _ h := h; le_trans _ _ _ h₁ h₂ _ _ h := h₂ (h₁ h)
   le_antisymm _ _ h₁ h₂ := ext fun _ _ ↦ ⟨fun h ↦ h₁ h, fun h ↦ h₂ h⟩
+
 @[grind =] theorem le_iff {θ₁ θ₂ : Congruence A} :
     θ₁ ≤ θ₂ ↔ ∀ ⦃x y : A⦄, θ₁.rel x y → θ₂.rel x y := Iff.rfl
+
 /-- Equality congruence `⊥` on `A`. -/
 instance instBot : Bot (Congruence A) where
   bot :=
     { r := Eq, iseqv := ⟨Eq.refl, Eq.symm, Eq.trans⟩
       mul' := congrArg₂ (· * ·), imp' := congrArg₂ (· ⇝ ·) }
+
 /-- Universal congruence `⊤` on `A`. -/
 instance instTop : Top (Congruence A) where
   top :=
     { r := fun _ _ ↦ True, iseqv := ⟨fun _ ↦ trivial, fun _ ↦ trivial, fun _ _ ↦ trivial⟩
       mul' := fun _ _ ↦ trivial, imp' := fun _ _ ↦ trivial }
+
 /-- Binary intersection of hoop congruences. -/
 instance instInf : Min (Congruence A) where
   min θ₁ θ₂ :=
@@ -363,6 +428,7 @@ instance instInf : Min (Congruence A) where
           trans h₁ h₂ := ⟨θ₁.trans h₁.1 h₂.1, θ₂.trans h₁.2 h₂.2⟩ }
       mul' h₁ h₂ := ⟨θ₁.mul h₁.1 h₂.1, θ₂.mul h₁.2 h₂.2⟩
       imp' h₁ h₂ := ⟨θ₁.imp h₁.1 h₂.1, θ₂.imp h₁.2 h₂.2⟩ }
+
 /-- Arbitrary intersection of a family of hoop congruences. -/
 instance instInfSet : InfSet (Congruence A) where
   sInf S :=
@@ -373,8 +439,10 @@ instance instInfSet : InfSet (Congruence A) where
           trans h₁ h₂ θ hθ := θ.trans (h₁ θ hθ) (h₂ θ hθ) }
       mul' h₁ h₂ θ hθ := θ.mul (h₁ θ hθ) (h₂ θ hθ)
       imp' h₁ h₂ θ hθ := θ.imp (h₁ θ hθ) (h₂ θ hθ) }
+
 /-- `Congruence A` is inhabited by `⊥`. -/
 instance instInhabited : Inhabited (Congruence A) := ⟨⊥⟩
+
 /-- Complete lattice structure on `Congruence A` ordered by relation inclusion. -/
 instance instCompleteLattice : CompleteLattice (Congruence A) where
   bot := ⊥; bot_le θ _ _ h := h ▸ θ.refl _; top := ⊤; le_top _ _ _ _ := trivial
@@ -384,9 +452,12 @@ instance instCompleteLattice : CompleteLattice (Congruence A) where
       ⟨fun θ hθ _ _ h ↦ h θ hθ, fun _ hlb _ _ h _ hθ ↦ hlb hθ h⟩
 
 @[simp, grind =] theorem bot_rel_iff {x y : A} : (⊥ : Congruence A).rel x y ↔ x = y := Iff.rfl
+
 @[simp] theorem top_rel (x y : A) : (⊤ : Congruence A).rel x y := trivial
+
 @[simp, grind =] theorem inf_rel_iff {θ₁ θ₂ : Congruence A} {x y : A} :
     (θ₁ ⊓ θ₂).rel x y ↔ θ₁.rel x y ∧ θ₂.rel x y := Iff.rfl
+
 @[grind =] theorem sInf_rel_iff {S : Set (Congruence A)} {x y : A} :
     (sInf S).rel x y ↔ ∀ θ ∈ S, θ.rel x y := Iff.rfl
 
@@ -396,8 +467,10 @@ instance instCompleteLattice : CompleteLattice (Congruence A) where
   mem_of_le' {_ y} hx hxy := by
     have h := θ.imp hx (θ.refl y); rw [le_iff_imp_eq_one.mp hxy, one_imp] at h; exact θ.symm h
   mul_mem' hx hy := mul_one (1 : A) ▸ θ.mul hx hy
+
 /-- Definitional expansion of `Congruence.oneFilter`. -/
 theorem oneFilter_def (θ : Congruence A) : (θ.oneFilter : Set A) = {x : A | θ.rel x 1} := rfl
+
 @[simp, grind =] theorem mem_oneFilter_iff {θ : Congruence A} {x : A} :
     x ∈ θ.oneFilter ↔ θ.rel x 1 := Iff.rfl
 end Congruence
@@ -443,17 +516,22 @@ private theorem imp_imp_imp_le (x₁ y₁ x₂ y₂ : A) :
     obtain ⟨h₁l, h₁r⟩ := F.mul_mem_iff.mp h₁; obtain ⟨h₂l, h₂r⟩ := F.mul_mem_iff.mp h₂
     exact F.mul_mem (F.mem_of_le (F.mul_mem h₁r h₂l) (imp_imp_imp_le x₁ y₁ x₂ y₂))
       (F.mem_of_le (F.mul_mem h₁l h₂r) (imp_imp_imp_le y₁ x₁ y₂ x₂))
+
 /-- Definitional expansion of `Filter.congruence`. -/
 theorem congruence_def (F : Filter A) (x y : A) :
     F.congruence.rel x y = ((x ⇝ y) * (y ⇝ x) ∈ F) := rfl
+
 /-- Defining biconditional of `F.congruence.rel x y`. -/
 theorem congruence_rel_iff {F : Filter A} {x y : A} :
     F.congruence.rel x y ↔ (x ⇝ y) * (y ⇝ x) ∈ F := Iff.rfl
+
 /-- Equivalent conjunction characterization of `F.congruence.rel x y`. -/
 @[simp, grind =] theorem congruence_rel_iff_and {F : Filter A} {x y : A} :
     F.congruence.rel x y ↔ x ⇝ y ∈ F ∧ y ⇝ x ∈ F := F.mul_mem_iff
+
 @[simp] theorem oneFilter_congruence (F : Filter A) : F.congruence.oneFilter = F :=
   ext fun x ↦ by change (x ⇝ 1) * (1 ⇝ x) ∈ F ↔ x ∈ F; rw [imp_one, one_imp, one_mul]
+
 @[simp] theorem congruence_oneFilter (θ : Congruence A) : θ.oneFilter.congruence = θ :=
   Congruence.ext fun x y ↦ by
     rw [congruence_rel_iff_and, Congruence.mem_oneFilter_iff, Congruence.mem_oneFilter_iff]
@@ -473,8 +551,10 @@ variable (A) in
     ⟨fun h x hx ↦
       G.oneFilter_congruence ▸ h (F.oneFilter_congruence.symm ▸ hx : x ∈ F.congruence.oneFilter),
      fun h _ _ hxy ↦ h hxy⟩
+
 @[simp, grind =] theorem equivCongruence_apply (F : Filter A) :
     equivCongruence A F = F.congruence := rfl
+
 @[simp, grind =] theorem equivCongruence_symm_apply (θ : Congruence A) :
     (equivCongruence A).symm θ = θ.oneFilter := rfl
 end CongruenceIso
@@ -491,6 +571,7 @@ namespace Quotient
 /-- Finiteness is inherited by `F.Quotient` when `A` is finite. -/
 instance instFinite (F : Filter A) [Finite A] : Finite F.Quotient :=
   _root_.Quotient.finite F.congruence.toSetoid
+
 /-- Canonical hoop structure on the factor algebra `F.Quotient = A / F`. -/
 instance instHoop (F : Filter A) : Hoop F.Quotient :=
   let cm : CommMonoid F.Quotient :=
@@ -515,8 +596,10 @@ instance instHoop (F : Filter A) : Hoop F.Quotient :=
       congrArg (_root_.Quotient.mk F.congruence.toSetoid) (mul_imp x y z))
     (_root_.Quotient.ind₂ fun x y ↦
       congrArg (_root_.Quotient.mk F.congruence.toSetoid) (mul_imp_comm x y))
+
 /-- `F.Quotient` is inhabited by `1`. -/
 instance instInhabited (F : Filter A) : Inhabited F.Quotient := ⟨1⟩
+
 /-- The quotient modulo the improper filter `⊤` is a subsingleton. -/
 instance instSubsingletonTop : Subsingleton (⊤ : Filter A).Quotient :=
   ⟨_root_.Quotient.ind₂ fun _ _ ↦ _root_.Quotient.sound (mem_top _)⟩
@@ -525,19 +608,24 @@ end Quotient
 /-- Canonical surjective quotient hoop homomorphism `A →ₕ F.Quotient` (`x ↦ x / F`). -/
 @[expose] def mkQuot (F : Filter A) : A →ₕ F.Quotient :=
   ⟨_root_.Quotient.mk F.congruence.toSetoid, fun _ _ ↦ rfl, fun _ _ ↦ rfl, rfl⟩
+
 /-- The canonical quotient projection `F.mkQuot : A →ₕ F.Quotient` is surjective. -/
 theorem mkQuot_surjective (F : Filter A) : Function.Surjective F.mkQuot :=
   _root_.Quotient.mk_surjective
+
 /-- Two elements have the same image in `F.Quotient` iff `(x ⇝ y) * (y ⇝ x) ∈ F`. -/
 theorem mkQuot_eq_mkQuot_iff {F : Filter A} {x y : A} :
     F.mkQuot x = F.mkQuot y ↔ (x ⇝ y) * (y ⇝ x) ∈ F := _root_.Quotient.eq
+
 /-- Conjunction form of quotient equality: `F.mkQuot x = F.mkQuot y ↔ x ⇝ y ∈ F ∧ y ⇝ x ∈ F`. -/
 theorem mkQuot_eq_mkQuot_iff_and {F : Filter A} {x y : A} :
     F.mkQuot x = F.mkQuot y ↔ x ⇝ y ∈ F ∧ y ⇝ x ∈ F :=
   mkQuot_eq_mkQuot_iff.trans F.mul_mem_iff
+
 @[simp, grind =] theorem mkQuot_eq_one_iff {F : Filter A} {x : A} :
     F.mkQuot x = 1 ↔ x ∈ F := by
   change F.mkQuot x = F.mkQuot 1 ↔ x ∈ F; rw [mkQuot_eq_mkQuot_iff, imp_one, one_imp, one_mul]
+
 @[simp, grind =] theorem mkQuot_le_mkQuot_iff {F : Filter A} {x y : A} :
     F.mkQuot x ≤ F.mkQuot y ↔ x ⇝ y ∈ F := by
   rw [le_iff_imp_eq_one, ← F.mkQuot.map_imp, mkQuot_eq_one_iff]
@@ -563,8 +651,10 @@ theorem inductionOn {F : Filter A} {motive : F.Quotient → Prop} (X : F.Quotien
     induction X using inductionOn with | h x =>
     induction Y using inductionOn with | h y => exact f.map_imp x y
   map_one' := f.map_one
+
 @[simp, grind =] theorem lift_mkQuot (F : Filter A) (f : A →ₕ B) (hf : ∀ x ∈ F, f x = 1) (x : A) :
     lift F f hf (F.mkQuot x) = f x := rfl
+
 @[simp] theorem lift_comp_mkQuot (F : Filter A) (f : A →ₕ B) (hf : ∀ x ∈ F, f x = 1) :
     (lift F f hf).comp F.mkQuot = f := HoopHom.ext fun _ ↦ rfl
 end Quotient
@@ -573,6 +663,7 @@ end Quotient
 theorem subsingleton_quotient_iff {F : Filter A} : Subsingleton F.Quotient ↔ F = ⊤ :=
   ⟨fun h ↦ eq_top_iff_forall.mpr fun _ ↦ mkQuot_eq_one_iff.mp (@Subsingleton.elim _ h _ 1),
    fun h ↦ h ▸ inferInstance⟩
+
 /-- The quotient `F.Quotient` is nontrivial iff `F ≠ ⊤`. -/
 theorem nontrivial_quotient_iff {F : Filter A} : Nontrivial F.Quotient ↔ F ≠ ⊤ := by
   rw [← not_subsingleton_iff_nontrivial, subsingleton_quotient_iff]
@@ -585,8 +676,10 @@ variable (A) in
   { toFun := fwd, invFun := (⊥ : Filter A).mkQuot
     left_inv X := by induction X using Quotient.inductionOn with | h _ => rfl
     right_inv _ := rfl, map_mul' := fwd.map_mul, map_imp' := fwd.map_imp }
+
 @[simp, grind =] theorem quotientBotEquiv_mkQuot (x : A) :
     quotientBotEquiv A ((⊥ : Filter A).mkQuot x) = x := rfl
+
 @[simp, grind =] theorem quotientBotEquiv_symm_apply (x : A) :
     (quotientBotEquiv A).symm x = (⊥ : Filter A).mkQuot x := rfl
 
@@ -605,33 +698,43 @@ theorem isLUB_mkQuot (F : Filter A) {x y w : A} (hw : IsLUB {x, y} w) :
 namespace Quotient
 /-- Underlying coset / equivalence class `{a : A | F.mkQuot a = X}` of `X : F.Quotient`. -/
 @[expose] def classOf {F : Filter A} (X : F.Quotient) : Set A := {a : A | F.mkQuot a = X}
+
 /-- Definitional expansion of `Filter.Quotient.classOf`. -/
 theorem classOf_def {F : Filter A} (X : F.Quotient) : X.classOf = {a : A | F.mkQuot a = X} := rfl
+
 @[simp, grind =] theorem mem_classOf_iff {F : Filter A} {X : F.Quotient} {a : A} :
     a ∈ X.classOf ↔ F.mkQuot a = X := Iff.rfl
+
 /-- Every equivalence class `X.classOf` in `A` is nonempty. -/
 theorem classOf_nonempty {F : Filter A} (X : F.Quotient) : X.classOf.Nonempty := by
   induction X using inductionOn with | h a => exact ⟨a, rfl⟩
+
 /-- Distinct quotient elements have distinct cosets in `A`. -/
 theorem classOf_injective (F : Filter A) : Function.Injective (classOf (F := F)) := fun X _ h ↦ by
   obtain ⟨a, ha⟩ := X.classOf_nonempty
   exact (mem_classOf_iff.mp ha).symm.trans (mem_classOf_iff.mp (h ▸ ha))
+
 @[simp, grind =] theorem classOf_inj {F : Filter A} {X Y : F.Quotient} :
     X.classOf = Y.classOf ↔ X = Y := (classOf_injective F).eq_iff
+
 @[simp] theorem classOf_one (F : Filter A) : (1 : F.Quotient).classOf = (F : Set A) :=
   Set.ext fun _ ↦ mkQuot_eq_one_iff
+
 /-- Coset compatibility with multiplication: `a ∈ X` and `b ∈ Y` imply `a * b ∈ X * Y`. -/
 theorem mul_mem_classOf_mul {F : Filter A} {X Y : F.Quotient} {a b : A}
     (ha : a ∈ X.classOf) (hb : b ∈ Y.classOf) : a * b ∈ (X * Y).classOf := by
   rw [mem_classOf_iff] at ha hb ⊢; rw [F.mkQuot.map_mul, ha, hb]
+
 /-- Coset compatibility with residuation: `a ∈ X` and `b ∈ Y` imply `a ⇝ b ∈ X ⇝ Y`. -/
 theorem imp_mem_classOf_imp {F : Filter A} {X Y : F.Quotient} {a b : A}
     (ha : a ∈ X.classOf) (hb : b ∈ Y.classOf) : (a ⇝ b) ∈ (X ⇝ Y).classOf := by
   rw [mem_classOf_iff] at ha hb ⊢; rw [F.mkQuot.map_imp, ha, hb]
+
 /-- Coset compatibility with meet: `a ∈ X` and `b ∈ Y` imply `a ⊓ b ∈ X ⊓ Y`. -/
 theorem inf_mem_classOf_inf {F : Filter A} {X Y : F.Quotient} {a b : A}
     (ha : a ∈ X.classOf) (hb : b ∈ Y.classOf) : a ⊓ b ∈ (X ⊓ Y).classOf := by
   rw [mem_classOf_iff] at ha hb ⊢; rw [F.mkQuot.map_inf, ha, hb]
+
 /-- Coset compatibility with existing binary joins: if `a ∈ X`, `b ∈ Y`, `u` is the least upper
 bound of `{a, b}`, and `Z` is the least upper bound of `{X, Y}`, then `u ∈ Z`. -/
 theorem sup_mem_classOf_of_isLUB {F : Filter A} {X Y Z : F.Quotient} {a b u : A}
@@ -655,9 +758,12 @@ variable {A B : Type*} [Hoop A] [Hoop B]
 
 /-- Kernel filter `Ker(f) = {x : A | f x = 1}` of a hoop homomorphism `f : A →ₕ B`. -/
 @[expose] def ker (f : A →ₕ B) : Hoop.Filter A := Hoop.Filter.comap f ⊥
+
 /-- Definitional expansion of `HoopHom.ker`. -/
 theorem ker_def (f : A →ₕ B) : (f.ker : Set A) = {x : A | f x = 1} := rfl
+
 @[simp, grind =] theorem mem_ker_iff {f : A →ₕ B} {x : A} : x ∈ f.ker ↔ f x = 1 := Iff.rfl
+
 @[simp] theorem ker_mkQuot (F : Hoop.Filter A) : F.mkQuot.ker = F :=
   Hoop.Filter.ext fun _ ↦ F.mkQuot_eq_one_iff
 
@@ -702,13 +808,18 @@ instance instHoopRange (f : A →ₕ B) : Hoop (Set.range f) where
   inf_eq_mul_imp x y := Subtype.ext (Hoop.inf_eq_mul_imp x.1 y.1)
 
 @[simp] theorem coe_one (f : A →ₕ B) : ((1 : Set.range f) : B) = 1 := rfl
+
 @[simp] theorem coe_top (f : A →ₕ B) : ((⊤ : Set.range f) : B) = ⊤ := rfl
+
 @[simp, grind =] theorem coe_mul {f : A →ₕ B} (x y : Set.range f) :
     ((x * y : Set.range f) : B) = (x : B) * (y : B) := rfl
+
 @[simp, grind =] theorem coe_imp {f : A →ₕ B} (x y : Set.range f) :
     ((x ⇝ y : Set.range f) : B) = ((x : B) ⇝ (y : B)) := rfl
+
 @[simp, grind =] theorem coe_inf {f : A →ₕ B} (x y : Set.range f) :
     ((x ⊓ y : Set.range f) : B) = (x : B) ⊓ (y : B) := rfl
+
 /-- Natural order comparison under coercion from `Set.range f` to `B`. -/
 @[grind =] theorem coe_le_coe {f : A →ₕ B} {x y : Set.range f} :
     (x : B) ≤ (y : B) ↔ x ≤ y := Iff.rfl
@@ -717,6 +828,7 @@ instance instHoopRange (f : A →ₕ B) : Hoop (Set.range f) where
 @[expose] def rangeRestrict (f : A →ₕ B) : A →ₕ Set.range f :=
   ⟨Set.rangeFactorization f, fun x y ↦ Subtype.ext (f.map_mul x y),
     fun x y ↦ Subtype.ext (f.map_imp x y), Subtype.ext f.map_one⟩
+
 @[simp, grind =] theorem coe_rangeRestrict_apply (f : A →ₕ B) (x : A) :
     (f.rangeRestrict x : B) = f x := rfl
 
@@ -729,8 +841,10 @@ instance instHoopRange (f : A →ₕ B) : Hoop (Set.range f) where
       induction Y using Hoop.Filter.Quotient.inductionOn with | h y =>
       exact apply_eq_apply_iff_mkQuot_eq.mp (congrArg Subtype.val hXY),
      fun ⟨_, x, rfl⟩ ↦ ⟨f.ker.mkQuot x, rfl⟩⟩
+
 @[simp, grind =] theorem coe_quotientKerEquivRange_mkQuot (f : A →ₕ B) (x : A) :
     (f.quotientKerEquivRange (f.ker.mkQuot x) : B) = f x := rfl
+
 @[simp, grind =] theorem quotientKerEquivRange_symm_rangeRestrict (f : A →ₕ B) (x : A) :
     f.quotientKerEquivRange.symm (f.rangeRestrict x) = f.ker.mkQuot x :=
   f.quotientKerEquivRange.symm_apply_apply (f.ker.mkQuot x)
@@ -738,23 +852,29 @@ instance instHoopRange (f : A →ₕ B) : Hoop (Set.range f) where
 /-- A hoop homomorphism `f : A →ₕ B` is a *filter homomorphism* if its image `Set.range f` is a
 multiplicative filter of `B`. -/
 @[expose] def IsFilterHom (f : A →ₕ B) : Prop := Hoop.IsFilter (Set.range f)
+
 /-- Definitional expansion of `HoopHom.IsFilterHom`. -/
 theorem isFilterHom_def (f : A →ₕ B) : f.IsFilterHom = Hoop.IsFilter (Set.range f) := rfl
+
 @[grind =] theorem isFilterHom_iff {f : A →ₕ B} :
     f.IsFilterHom ↔ ∀ ⦃y z : B⦄, y ∈ Set.range f → y ≤ z → z ∈ Set.range f :=
   ⟨fun h ↦ h.2.1, fun hup ↦ ⟨⟨1, 1, f.map_one⟩, hup,
     fun _ _ ⟨a, ha⟩ ⟨b, hb⟩ ↦ ⟨a * b, by rw [f.map_mul, ha, hb]⟩⟩⟩
+
 /-- Bundled image filter `hf.filter : Hoop.Filter B` of a filter homomorphism `f : A →ₕ B`. -/
 @[expose] def IsFilterHom.filter {f : A →ₕ B} (hf : f.IsFilterHom) : Hoop.Filter B :=
   Hoop.Filter.ofIsFilter (Set.range f) hf
+
 @[simp, grind =] theorem IsFilterHom.coe_filter {f : A →ₕ B} (hf : f.IsFilterHom) :
     (hf.filter : Set B) = Set.range f := rfl
+
 @[simp, grind =] theorem IsFilterHom.mem_filter_iff {f : A →ₕ B} (hf : f.IsFilterHom) {y : B} :
     y ∈ hf.filter ↔ y ∈ Set.range f := Iff.rfl
 
 /-- Every surjective hoop homomorphism is a filter homomorphism (with image filter `⊤`). -/
 theorem isFilterHom_of_surjective {f : A →ₕ B} (hf : Function.Surjective f) : f.IsFilterHom :=
   isFilterHom_iff.mpr fun _ z _ _ ↦ hf z
+
 @[simp] theorem filter_isFilterHom_of_surjective {f : A →ₕ B} (hf : Function.Surjective f) :
     (isFilterHom_of_surjective hf).filter = ⊤ :=
   Hoop.Filter.eq_top_iff_forall.mpr fun y ↦ hf y
@@ -763,6 +883,7 @@ theorem isFilterHom_of_surjective {f : A →ₕ B} (hf : Function.Surjective f) 
 theorem isFilterHom_fromPUnit : (fromPUnit : PUnit →ₕ A).IsFilterHom :=
   isFilterHom_iff.mpr fun _ _ ⟨_, hy⟩ hyz ↦
     ⟨PUnit.unit, by rw [fromPUnit_apply] at hy ⊢; exact (Hoop.one_le_iff.mp (hy ▸ hyz)).symm⟩
+
 @[simp] theorem filter_isFilterHom_fromPUnit :
     (isFilterHom_fromPUnit (A := A)).filter = ⊥ :=
   Hoop.Filter.eq_bot_iff.mpr fun _ ⟨u, hu⟩ ↦ hu.symm.trans (fromPUnit_apply u)
@@ -770,6 +891,7 @@ theorem isFilterHom_fromPUnit : (fromPUnit : PUnit →ₕ A).IsFilterHom :=
 /-- The terminal hoop homomorphism `toPUnit : A →ₕ PUnit` is a filter homomorphism (onto `⊤`). -/
 theorem isFilterHom_toPUnit : (toPUnit : A →ₕ PUnit).IsFilterHom :=
   isFilterHom_of_surjective fun ⟨⟩ ↦ ⟨1, rfl⟩
+
 @[simp] theorem filter_isFilterHom_toPUnit :
     (isFilterHom_toPUnit (A := A)).filter = ⊤ :=
   Hoop.Filter.eq_top_iff_forall.mpr fun ⟨⟩ ↦ ⟨1, rfl⟩
@@ -779,6 +901,7 @@ bundled hoop isomorphism `f.ker.Quotient ≃ₕ hf.filter`. -/
 @[expose] noncomputable def quotientKerEquivFilter (f : A →ₕ B) (hf : f.IsFilterHom) :
     f.ker.Quotient ≃ₕ hf.filter :=
   f.quotientKerEquivRange.trans ⟨Equiv.refl _, fun _ _ ↦ Subtype.ext rfl, fun _ _ ↦ Subtype.ext rfl⟩
+
 @[simp, grind =] theorem coe_quotientKerEquivFilter_mkQuot (f : A →ₕ B) (hf : f.IsFilterHom)
     (x : A) : (f.quotientKerEquivFilter hf (f.ker.mkQuot x) : B) = f x := rfl
 end HoopHom
@@ -788,6 +911,7 @@ variable {A : Type*} [Hoop A]
 /-- The canonical inclusion `F.subtype : F →ₕ A` of any filter `F` is a filter homomorphism. -/
 theorem isFilterHom_subtype (F : Filter A) : F.subtype.IsFilterHom :=
   HoopHom.isFilterHom_iff.mpr fun _ z ⟨x, hx⟩ hyz ↦ ⟨⟨z, F.mem_of_le (hx ▸ x.2) hyz⟩, rfl⟩
+
 @[simp] theorem filter_isFilterHom_subtype (F : Filter A) :
     F.isFilterHom_subtype.filter = F :=
   ext fun x ↦ ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.2, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
@@ -819,28 +943,39 @@ variable {A : Type*} [Hoop A]
 /-- Function coercion for `Nucleus A`. -/
 instance instFunLike : FunLike (Nucleus A) A A where
   coe := toFun; coe_injective γ₁ γ₂ h := by cases γ₁; cases γ₂; congr
+
 /-- Extensionality for nuclei: two nuclei are equal iff they agree pointwise. -/
 @[ext] theorem ext {γ₁ γ₂ : Nucleus A} (h : ∀ x : A, γ₁ x = γ₂ x) : γ₁ = γ₂ :=
   DFunLike.ext γ₁ γ₂ h
+
 @[simp, grind =] theorem toFun_eq_coe (γ : Nucleus A) : γ.toFun = ⇑γ := rfl
+
 @[simp, grind =] theorem mk_apply (f : A → A) (h₁ : ∀ x, x ≤ f x) (h₂ : Monotone f)
     (h₃ : ∀ x, f (f x) = f x) (h₄ : ∀ x y, f x * f y ≤ f (x * y)) (x : A) :
     (mk f h₁ h₂ h₃ h₄) x = f x := rfl
+
 /-- Inflationarity `(N1)`: `x ≤ γ x`. -/
 theorem le_apply (γ : Nucleus A) (x : A) : x ≤ γ x := γ.le_apply' x
+
 /-- Monotonicity `(N2)` of a nucleus `γ`. -/
 theorem monotone (γ : Nucleus A) : Monotone γ := γ.monotone'
+
 @[simp, grind =] theorem apply_apply (γ : Nucleus A) (x : A) : γ (γ x) = γ x := γ.idempotent' x
+
 /-- Submultiplicativity `(N4)`: `γ x * γ y ≤ γ (x * y)`. -/
 theorem mul_le (γ : Nucleus A) (x y : A) : γ x * γ y ≤ γ (x * y) := γ.mul_le' x y
+
 @[simp, grind =] theorem map_one (γ : Nucleus A) : γ 1 = 1 :=
   le_antisymm (le_one _) (γ.le_apply 1)
+
 @[simp, grind =] theorem map_top (γ : Nucleus A) : γ ⊤ = ⊤ := by rw [top_eq_one, γ.map_one]
+
 @[simp, grind =] theorem apply_mul_left (γ : Nucleus A) (x y : A) : γ (γ x * y) = γ (x * y) :=
   le_antisymm
     ((γ.monotone ((mul_le_mul_left (γ.le_apply y) (γ x)).trans (γ.mul_le x y))).trans
       (γ.apply_apply _).le)
     (γ.monotone (mul_le_mul_right (γ.le_apply x) y))
+
 @[simp, grind =] theorem apply_mul_right (γ : Nucleus A) (x y : A) : γ (x * γ y) = γ (x * y) := by
   rw [mul_comm x (γ y), γ.apply_mul_left, mul_comm y x]
 
@@ -878,10 +1013,13 @@ theorem apply_inf_eq (γ : Nucleus A) {x y : A} (hx : γ x = x) (hy : γ y = y) 
 namespace Image
 /-- Coercion from the nucleus image `γ.Image` to the ambient hoop `A`. -/
 instance instCoeOut (γ : Nucleus A) : CoeOut γ.Image A := ⟨Subtype.val⟩
+
 /-- Extensionality on `γ.Image`. -/
 @[ext] theorem ext {γ : Nucleus A} {x y : γ.Image} (h : (x : A) = (y : A)) : x = y := Subtype.ext h
+
 /-- Finiteness is inherited by `γ.Image` when `A` is finite. -/
 instance instFinite (γ : Nucleus A) [Finite A] : Finite γ.Image := Subtype.finite
+
 /-- Decidable equality on `γ.Image` when `A` has decidable equality. -/
 instance instDecidableEq (γ : Nucleus A) [DecidableEq A] : DecidableEq γ.Image :=
   fun x y ↦ decidable_of_iff ((x : A) = (y : A)) ⟨ext, congrArg Subtype.val⟩
@@ -916,22 +1054,30 @@ instance instHoop (γ : Nucleus A) : Hoop γ.Image :=
     inf_eq_mul_imp x y := Subtype.ext <| by
       change x.1 ⊓ y.1 = γ (x.1 * (x.1 ⇝ y.1))
       rw [← Hoop.inf_eq_mul_imp, γ.apply_inf_eq x.2 y.2] }
+
 /-- `γ.Image` is inhabited by `1`. -/
 instance instInhabited (γ : Nucleus A) : Inhabited γ.Image := ⟨1⟩
 
 @[simp] theorem coe_mk {γ : Nucleus A} (x : A) (hx : γ x = x) :
     ((⟨x, hx⟩ : γ.Image) : A) = x := rfl
+
 @[simp] theorem coe_one (γ : Nucleus A) : ((1 : γ.Image) : A) = 1 := rfl
+
 @[simp] theorem coe_top (γ : Nucleus A) : ((⊤ : γ.Image) : A) = ⊤ := rfl
+
 @[simp, grind =] theorem coe_mul {γ : Nucleus A} (x y : γ.Image) :
     ((x * y : γ.Image) : A) = γ ((x : A) * y) := rfl
+
 @[simp, grind =] theorem coe_imp {γ : Nucleus A} (x y : γ.Image) :
     ((x ⇝ y : γ.Image) : A) = ((x : A) ⇝ y) := rfl
+
 @[simp, grind =] theorem coe_inf {γ : Nucleus A} (x y : γ.Image) :
     ((x ⊓ y : γ.Image) : A) = (x : A) ⊓ y := rfl
+
 /-- Natural order comparison on constructor elements of `γ.Image`. -/
 @[grind =] theorem mk_le_mk {γ : Nucleus A} {x y : A} {hx : γ x = x} {hy : γ y = y} :
     (⟨x, hx⟩ : γ.Image) ≤ ⟨y, hy⟩ ↔ x ≤ y := Iff.rfl
+
 @[simp, grind =] theorem coe_le_coe {γ : Nucleus A} {x y : γ.Image} :
     (x : A) ≤ (y : A) ↔ x ≤ y := Iff.rfl
 end Image
@@ -943,11 +1089,13 @@ end Nucleus
 `⊥ = {1}` (`(true, false)` belongs to the kernel and differs from `(true, true)`). -/
 theorem ker_fst_bool_ne_bot : (HoopHom.fst Bool Bool).ker ≠ ⊥ :=
   Filter.ne_bot_iff.mpr ⟨(true, false), rfl, by decide⟩
+
 /-- Non-vacuity witness: `(HoopHom.fst Bool Bool).ker` on `Bool × Bool` is a proper filter (`≠ ⊤`,
 since `(false, true)` does not belong to the kernel). -/
 theorem ker_fst_bool_ne_top : (HoopHom.fst Bool Bool).ker ≠ ⊤ := fun h ↦ by
   have hm : (false, true) ∈ (HoopHom.fst Bool Bool).ker := h ▸ Filter.mem_top _
   cases HoopHom.mem_ker_iff.mp hm
+
 /-- Joint non-vacuity witness: `(HoopHom.fst Bool Bool)` is a filter homomorphism on `Bool × Bool`
 whose kernel filter is both nontrivial (`≠ ⊥`) and proper (`≠ ⊤`). -/
 theorem isFilterHom_and_proper_nontrivial_ker_fst_bool :

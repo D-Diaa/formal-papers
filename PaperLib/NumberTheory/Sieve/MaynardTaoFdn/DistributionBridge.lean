@@ -44,6 +44,7 @@ private lemma primeCountingMod_one_zero (x : ℝ) :
   rw [Nat.primeCountingMod_def, ← Nat.primesLE_card_eq_primeCounting]; congr 1; ext p
   simp only [mem_filter, mem_Icc, Nat.mem_primesLE, Nat.cast_one, Int.modEq_one, and_true]
   exact ⟨fun ⟨⟨_, hle⟩, hp⟩ ↦ ⟨hle, hp⟩, fun ⟨hle, hp⟩ ↦ ⟨⟨hp.one_lt.le, hle⟩, hp⟩⟩
+
 private lemma maxPrimeCountingModError_le_li_add {x : ℝ} (hx : 2 ≤ x) {q : ℕ} (hq : 1 ≤ q) :
     Nat.maxPrimeCountingModError x q ≤
       Nat.maxPrimeCountingLiModError x q +
@@ -62,6 +63,7 @@ private lemma maxPrimeCountingModError_le_li_add {x : ℝ} (hx : 2 ≤ x) {q : �
       field_simp [hphi_pos.ne']; ring]
   exact (abs_sub _ _).trans (add_le_add h1 (by rw [abs_div, abs_of_pos hphi_pos, div_eq_inv_mul]
                                                exact mul_le_mul_of_nonneg_left h2 (by positivity)))
+
 private lemma exists_log_rpow_le_rpow (B : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ x₀ : ℝ, 3 ≤ x₀ ∧ ∀ x : ℝ, x₀ ≤ x → (Real.log x) ^ B ≤ x ^ δ := by
   obtain ⟨M, hM⟩ := Filter.eventually_atTop.mp <|
@@ -73,6 +75,7 @@ private lemma exists_log_rpow_le_rpow (B : ℝ) {δ : ℝ} (hδ : 0 < δ) :
   have hlt := hM x ((le_max_right 3 M).trans hx)
   rw [abs_of_pos (div_pos (Real.rpow_pos_of_pos (Real.log_pos (by linarith)) B) hxd_pos)] at hlt
   exact (div_le_one hxd_pos).mp hlt.le
+
 /-- **Unconditional level of distribution $\theta < 1 / 2$**: every exponent $\theta < 1 / 2$ is
 an unconditional prime distribution level under standard Lean axioms. -/
 theorem hasPrimeDistributionLevel_of_lt_half {θ : ℝ} (hθ : θ < 1 / 2) :
@@ -138,6 +141,7 @@ theorem hasPrimeDistributionLevel_of_lt_half {θ : ℝ} (hθ : θ < 1 / 2) :
           (Real.log_le_log hx_pos hx_hi.le) hA.le) hlogA_pos.le (by positivity)).trans_eq
         (by ring)))).trans (div_le_div_of_nonneg_right
           (mul_le_mul_of_nonneg_right (le_max_right _ _) hx_pos.le) hlogA_pos.le))
+
 private lemma logIntegral_two_mul_sub_ge {N : ℕ} (hN : 2 ≤ N) :
     (N : ℝ) / Real.log ((2 * N : ℕ) : ℝ) ≤
       TauCeti.Real.logIntegral ((2 * N : ℕ) : ℝ) - TauCeti.Real.logIntegral (N : ℝ) := by
@@ -159,6 +163,7 @@ private lemma logIntegral_two_mul_sub_ge {N : ℕ} (hN : 2 ≤ N) :
   rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
   exact (show (N : ℝ) / Real.log ((2 * N : ℕ) : ℝ) = (((2 * N : ℕ) : ℝ) - (N : ℝ)) *
     (Real.log ((2 * N : ℕ) : ℝ))⁻¹ by push_cast; rw [div_eq_mul_inv]; ring).trans_le hmono
+
 /-- **Dyadic prime-counting lower bound**: for every $\varepsilon > 0$, there exists $N_0 \ge 3$
 such that for all $N \ge N_0$, $(1 - \varepsilon) N / \log N \le \pi(2N) - \pi(N)$. -/
 theorem exists_primeCounting_dyadic_sub_ge {ε : ℝ} (hε : 0 < ε) :
@@ -214,16 +219,20 @@ theorem exists_primeCounting_dyadic_sub_ge {ε : ℝ} (hε : 0 < ε) :
       linarith [show (1 - (Real.log 2 + 3 * C) / lN) * ((N : ℝ) / lN) =
         (1 - Real.log 2 / lN) * ((N : ℝ) / lN) - 3 * C * (N : ℝ) / lN ^ 2 by
         field_simp [hlN_pos.ne']; ring])
+
 /-! ### 2. Arbitrary-Dimension Cross-Coprime Selberg Error Bound -/
+
 private noncomputable def crossSum (k W R : ℕ) (F : (Fin k → ℕ) → (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ v₁ ∈ Nat.selbergSupportFinset k W R, ∑ v₂ ∈ Nat.selbergSupportFinset k W R,
     if ∀ i₁ i₂ : Fin k, i₁ ≠ i₂ → (v₁ i₁).Coprime (v₂ i₂) then F v₁ v₂ else 0
+
 private lemma squarefree_lcm {a b : ℕ} (ha : Squarefree a) (hb : Squarefree b) :
     Squarefree (Nat.lcm a b) := by
   rw [Nat.squarefree_iff_factorization_le_one (Nat.lcm_ne_zero ha.ne_zero hb.ne_zero)]
   intro p; rw [Nat.factorization_lcm ha.ne_zero hb.ne_zero]
   exact max_le ((Nat.squarefree_iff_factorization_le_one ha.ne_zero).mp ha p)
     ((Nat.squarefree_iff_factorization_le_one hb.ne_zero).mp hb p)
+
 private lemma prod_lcm_mem_sqfreeCoprimeFinset {d W R : ℕ} {v₁' v₂' : Fin d → ℕ}
     (hv₁ : v₁' ∈ Nat.selbergSupportFinset d W R) (hv₂ : v₂' ∈ Nat.selbergSupportFinset d W R)
     (hcross : ∀ i₁ i₂ : Fin d, i₁ ≠ i₂ → (v₁' i₁).Coprime (v₂' i₂)) :
@@ -246,6 +255,7 @@ private lemma prod_lcm_mem_sqfreeCoprimeFinset {d W R : ℕ} {v₁' v₂' : Fin 
       (((hcopW₁.coprime_dvd_left (dvd_prod_of_mem v₁' (mem_univ i))).mul_left
         (hcopW₂.coprime_dvd_left (dvd_prod_of_mem v₂' (mem_univ i)))).coprime_dvd_left
           (Nat.lcm_dvd_mul _ _)).symm).symm⟩
+
 private lemma sum_selbergSupport_le_sum_sqfreeCoprimeFinset (d W R : ℕ) {f : ℕ → ℝ}
     (hf : ∀ M, 0 ≤ f M) :
     crossSum d W R (fun v₁' v₂' ↦ f (∏ i : Fin d, Nat.lcm (v₁' i) (v₂' i))) ≤
@@ -271,6 +281,7 @@ private lemma sum_selbergSupport_le_sum_sqfreeCoprimeFinset (d W R : ℕ) {f : �
           Fintype.mem_piFinset.mpr fun i ↦ Nat.mem_divisors.mpr
             ⟨(Nat.dvd_lcm_right _ _).trans (dvd_prod_of_mem _ (mem_univ i)), hM0⟩⟩).trans_eq (by
       simp [D_pi, card_product, Fintype.card_piFinset, ← _root_.pow_add, two_mul])) (hf M)
+
 /-- **Arbitrary-dimension cross-coprime progression error bound**: if
 `Nat.HasPrimeDistributionLevel θ` holds with $\theta \le 1$, then for every $d \ge 1$, $W \ge 1$,
 and $A > 0$, there exists $C > 0$ such that whenever $R \ge 2$, $x \ge 4$, and
@@ -369,20 +380,26 @@ theorem exists_sum_selbergSupport_maxPrimeCountingModError_le_dim
     ((mul_le_mul_of_nonneg_left hcs (Real.sqrt_nonneg _)).trans
       ((Real.sqrt_mul (by positivity) _).symm.trans_le
         ((Real.sqrt_le_sqrt hprod_le).trans_eq (Real.sqrt_sq (by dsimp [C]; positivity)))))
+
 /-! ### 3. Logarithmic Grid Selberg Weights and Diagonal Form Bounds -/
+
 private lemma finset_sum_union_le {α : Type*} [DecidableEq α] (s₁ s₂ : Finset α) {f : α → ℝ}
     (hf : ∀ x, 0 ≤ f x) : ∑ x ∈ s₁ ∪ s₂, f x ≤ (∑ x ∈ s₁, f x) + ∑ x ∈ s₂, f x := by
   have := sum_union_inter (s₁ := s₁) (s₂ := s₂) (f := f)
   have : 0 ≤ ∑ x ∈ s₁ ∩ s₂, f x := sum_nonneg fun x _ ↦ hf x; linarith
+
 private noncomputable def logGridIdx (A R u : ℕ) : ℕ :=
   ⌊(A : ℝ) * Real.log (u : ℝ) / Real.log (R : ℝ)⌋₊
+
 private noncomputable def gridSelbergWeight (d W R A : ℕ) (c : (Fin (d + 1) → ℕ) → ℝ)
     (u : Fin (d + 1) → ℕ) : ℝ :=
   if u ∈ Nat.selbergSupportFinset (d + 1) W R then c (fun i ↦ logGridIdx A R (u i)) else 0
+
 private noncomputable def gridUnsqWeight (d W R A : ℕ) (c : (Fin (d + 1) → ℕ) → ℝ)
     (u : Fin (d + 1) → ℕ) : ℝ :=
   if u ∈ Fintype.piFinset (fun _ : Fin (d + 1) ↦ Nat.sqfreeCoprimeFinset W R) then
     c (fun i ↦ logGridIdx A R (u i)) else 0
+
 private lemma prod_lt_of_grid_sum_le {k A R : ℕ} (hA : 1 ≤ A) (hR : 2 ≤ R) {u : Fin k → ℕ}
     (hu : ∀ i, 1 ≤ u i) (hsum : ∑ i : Fin k, (logGridIdx A R (u i) + 1) ≤ A) :
     (∏ i : Fin k, u i) < R := by
@@ -400,6 +417,7 @@ private lemma prod_lt_of_grid_sum_le {k A R : ℕ} (hA : 1 ≤ A) (hR : 2 ≤ R)
     have := (div_lt_iff₀ hlogR_pos).mp hsum_lt; nlinarith
   exact_mod_cast (Real.log_lt_log_iff (Nat.cast_pos.mpr (prod_pos fun i _ ↦ hu i))
     (by exact_mod_cast (by omega : 0 < R))).mp hlog_prod
+
 private lemma gridSelbergWeight_insertNth {d W R A : ℕ} {c : (Fin (d + 1) → ℕ) → ℝ}
     (hc_symm : ∀ σ : Equiv.Perm (Fin (d + 1)), ∀ a, c (a ∘ σ) = c a)
     (j : Fin (d + 1)) (r₀ : ℕ) (u' : Fin d → ℕ) :
@@ -421,6 +439,7 @@ private lemma gridSelbergWeight_insertNth {d W R A : ℕ} {c : (Fin (d + 1) → 
         (fun i ↦ logGridIdx A R ((Fin.snoc u' r₀ : Fin (d + 1) → ℕ) i)) ∘ σ by rw [hcomp]; rfl,
       hc_symm σ]
   · rw [ite_eq_right (mt hmem.mp hm), ite_eq_right hm]
+
 private lemma gridSelbergWeight_eq_unsq_of_sqfree {d W R A : ℕ} (hA : 1 ≤ A) (hR : 2 ≤ R)
     {c : (Fin (d + 1) → ℕ) → ℝ}
     (hc_supp : ∀ a, ¬ (∑ i : Fin (d + 1), (a i + 1) ≤ A) → c a = 0) {u : Fin (d + 1) → ℕ}
@@ -435,8 +454,10 @@ private lemma gridSelbergWeight_eq_unsq_of_sqfree {d W R A : ℕ} (hA : 1 ≤ A)
       ⟨prod_lt_of_grid_sum_le hA hR (fun i ↦ (hu_i i).1) hsum, hsq,
        (Nat.coprime_prod_right_iff.mpr fun i _ ↦ (hu_i i).2.symm).symm⟩)]
   · rw [hc_supp _ hsum, ite_self]
+
 private noncomputable def cellMass (W R A a : ℕ) : ℝ :=
   ∑ u ∈ (Nat.sqfreeCoprimeFinset W R).filter (fun u ↦ logGridIdx A R u = a), (u.totient : ℝ)⁻¹
+
 private lemma abs_cellMass_sub_le {W R A a : ℕ} (hA : 1 ≤ A) (hR : 2 ≤ R) (ha : a < A)
     {K_W : ℝ} (hKW : ∀ x : ℝ, 1 ≤ x →
       |Nat.sqfreeTotientSum W x - (W.totient : ℝ) / (W : ℝ) * Real.log x| ≤ K_W) :
@@ -521,6 +542,7 @@ private lemma abs_cellMass_sub_le {W R A a : ℕ} (hA : 1 ≤ A) (hR : 2 ≤ R) 
     ((Nat.sqfreeTotientSum W x₂ - Nat.sqfreeTotientSum W x₁) -
       ((W.totient : ℝ) / (W : ℝ) * Real.log (R : ℝ)) / (A : ℝ))| by ring_nf).trans_le
     ((abs_add_le _ _).trans (by linarith))
+
 private lemma sum_sqfreeCoprimeFinset_dvd_inv_totient_le {W R p : ℕ} (hp : p.Prime) :
     (∑ u ∈ (Nat.sqfreeCoprimeFinset W R).filter (p ∣ ·), (u.totient : ℝ)⁻¹) ≤
       (p.totient : ℝ)⁻¹ * Nat.sqfreeTotientSum W (R : ℝ) := by
@@ -545,6 +567,7 @@ private lemma sum_sqfreeCoprimeFinset_dvd_inv_totient_le {W R p : ℕ} (hp : p.P
       (Nat.div_le_self u p).trans huR, (Nat.squarefree_mul_iff.mp (hmul.symm ▸ hsq)).2.1,
       (Nat.coprime_mul_iff_left.mp (hmul.symm ▸ hcop)).1⟩) fun _ _ _ ↦ by positivity)
     (by positivity)
+
 private lemma sum_not_squarefree_prod_inv_totient_le_dim {k B₀ W R : ℕ} (hk : 2 ≤ k) (hB₀ : 3 ≤ B₀)
     (hW_primes : ∀ p : ℕ, p.Prime → p ≤ B₀ → p ∣ W) :
     (∑ u ∈ (Fintype.piFinset (fun _ : Fin k ↦ Nat.sqfreeCoprimeFinset W R)).filter
@@ -616,6 +639,7 @@ private lemma sum_not_squarefree_prod_inv_totient_le_dim {k B₀ W R : ℕ} (hk 
             (Nat.sum_sqfreeCoprimeFinset_erase_one_inv_totient_sq_le hB₀ hW_primes))
           (sum_nonneg fun _ _ ↦ sq_nonneg _) (by positivity))
           (pow_nonneg (Nat.sqfreeTotientSum_nonneg W _) k)).trans_eq (by ring)
+
 private lemma piFinset_filter_idx {k : ℕ} (S : Finset ℕ) (idx : ℕ → ℕ)
     (T : Finset (Fin k → ℕ)) {a : Fin k → ℕ} (ha : a ∈ T) :
     ((Fintype.piFinset (fun _ : Fin k ↦ S)).filter (fun u ↦ (fun i ↦ idx (u i)) ∈ T)).filter
@@ -624,6 +648,7 @@ private lemma piFinset_filter_idx {k : ℕ} (S : Finset ℕ) (idx : ℕ → ℕ)
   ext u; simp only [mem_filter, Fintype.mem_piFinset]
   exact ⟨fun ⟨⟨hu, _⟩, hgu⟩ i ↦ ⟨hu i, congr_fun hgu i⟩,
     fun h ↦ ⟨⟨fun i ↦ (h i).1, (funext fun i ↦ (h i).2).symm ▸ ha⟩, funext fun i ↦ (h i).2⟩⟩
+
 private lemma grid_D_le {d W R A : ℕ} {c : (Fin (d + 1) → ℕ) → ℝ}
     (hc_supp : ∀ a, ¬ (∑ i : Fin (d + 1), (a i + 1) ≤ A) → c a = 0)
     {M_hi : ℝ} (hM_hi : ∀ a ∈ range A, cellMass W R A a ≤ M_hi) :
@@ -659,6 +684,7 @@ private lemma grid_D_le {d W R A : ℕ} {c : (Fin (d + 1) → ℕ) → ℝ}
   exact mul_le_mul_of_nonneg_left ((prod_le_prod₀ (fun i _ ↦ sum_nonneg fun _ _ ↦ by positivity)
     (fun i _ ↦ hM_hi (a i) (Fintype.mem_piFinset.mp (mem_filter.mp ha).1 i))).trans_eq
     (by simp)) (sq_nonneg _)
+
 private lemma grid_N_diag_ge {d B₀ W R A : ℕ} (hd : 1 ≤ d) (hA : 1 ≤ A) (hR : 2 ≤ R)
     (hB₀ : 3 ≤ B₀) (hW_primes : ∀ p : ℕ, p.Prime → p ≤ B₀ → p ∣ W)
     {c : (Fin (d + 1) → ℕ) → ℝ} (hc_bounds : ∀ a, 0 ≤ c a ∧ c a ≤ 1)
@@ -792,13 +818,17 @@ private lemma grid_N_diag_ge {d B₀ W R A : ℕ} (hd : 1 ≤ d) (hA : 1 ≤ A) 
   linarith [show (∑ u' ∈ Ωd, invφ u' * (X u') ^ 2) - (∑ u' ∈ Ωd, invφ u' * (Z u') ^ 2) =
       ∑ u' ∈ Ωd, invφ u' * ((X u') ^ 2 - (Z u') ^ 2) by
     rw [← sum_sub_distrib]; exact sum_congr rfl fun _ _ ↦ by ring]
+
 /-! ### 4. Arbitrary-Dimension Progression Sieve Assembly -/
+
 private def apWindow (K₁ K₂ W ν₀ : ℕ) : Finset ℕ :=
   (Ico (K₁ + 1) (K₂ + 1)).filter (fun n ↦ n ≡ ν₀ [MOD W])
+
 private noncomputable def tupleSieveWeight (d W R : ℕ) (y : (Fin (d + 1) → ℕ) → ℝ)
     (h : Fin (d + 1) → ℕ) (n : ℕ) : ℝ :=
   (∑ v ∈ Nat.selbergSupportFinset (d + 1) W R,
     if ∀ i : Fin (d + 1), v i ∣ n + h i then Nat.selbergTupleLambda W R y v else 0) ^ 2
+
 private lemma prod_lcm_pos {k W R : ℕ} {v₁ v₂ : Fin k → ℕ}
     (hv₁ : v₁ ∈ Nat.selbergSupportFinset k W R) (hv₂ : v₂ ∈ Nat.selbergSupportFinset k W R) :
     0 < ∏ i : Fin k, Nat.lcm (v₁ i) (v₂ i) :=
@@ -807,6 +837,7 @@ private lemma prod_lcm_pos {k W R : ℕ} {v₁ v₂ : Fin k → ℕ}
       (dvd_prod_of_mem v₁ (mem_univ i))).ne_zero)
     (Nat.pos_of_ne_zero ((Nat.mem_selbergSupportFinset_iff.mp hv₂).2.1.squarefree_of_dvd
       (dvd_prod_of_mem v₂ (mem_univ i))).ne_zero)
+
 private lemma totient_mul_prod_lcm_of_crossCoprime {d W R : ℕ} {v₁' v₂' : Fin d → ℕ}
     (hv₁' : v₁' ∈ Nat.selbergSupportFinset d W R) (hv₂' : v₂' ∈ Nat.selbergSupportFinset d W R)
     (hcross : ∀ i₁ i₂ : Fin d, i₁ ≠ i₂ → (v₁' i₁).Coprime (v₂' i₂)) :
@@ -821,6 +852,7 @@ private lemma totient_mul_prod_lcm_of_crossCoprime {d W R : ℕ} {v₁' v₂' : 
   exact Finset.induction_on (s := (univ : Finset (Fin d))) (by simp) fun a s has ih ↦ by
     rw [prod_insert has, prod_insert has, Nat.totient_mul
       (Nat.coprime_prod_right_iff.mpr fun b hb ↦ hpair (fun h ↦ has (by rwa [h]))), ih]
+
 private lemma sum_sq_ite_eq {ι α : Type*} (T : Finset α) (S : Finset ι)
     (P : α → ι → Prop) [∀ a i, Decidable (P a i)] (f : ι → ℝ) :
     (∑ a ∈ T, (∑ v ∈ S, if P a v then f v else 0) ^ 2) =
@@ -831,6 +863,7 @@ private lemma sum_sq_ite_eq {ι α : Type*} (T : Finset α) (S : Finset ι)
     by_cases h1 : P a v₁ <;> by_cases h2 : P a v₂ <;> simp [h1, h2]]
   rw [sum_comm]; refine sum_congr rfl fun v₁ _ ↦ ?_; rw [sum_comm]
   refine sum_congr rfl fun v₂ _ ↦ by rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm]
+
 private lemma sum_tupleSieveWeight_le {d K₁ K₂ B₀ W R ν₀ : ℕ} (hW : 1 ≤ W)
     (hK : K₁ ≤ K₂) (hR1 : 1 ≤ R) {h : Fin (d + 1) → ℕ} (h_inj : Function.Injective h)
     (h_lt : ∀ i, h i < B₀) (hW_primes : ∀ p : ℕ, p.Prime → p ≤ B₀ → p ∣ W)
@@ -887,6 +920,7 @@ private lemma sum_tupleSieveWeight_le {d K₁ K₂ B₀ W R ν₀ : ℕ} (hW : 1
       exact Nat.not_exists_modEq_dvd_of_not_crossCoprime h_inj h_lt hW_primes hv₁ hv₂ hcross
         ⟨n, (mem_filter.mp hn_I).2, fun i ↦ ⟨h1 i, h2 i⟩⟩, ite_eq_right hcross]
     simp only [card_empty, Nat.cast_zero, mul_zero]; positivity
+
 private lemma card_Ico_succ_modEq_prime_eq_sub {K₁ K₂ : ℕ} (hK : K₁ ≤ K₂) (c q' h₀ : ℕ) :
     ((((Ico (K₁ + 1) (K₂ + 1)).filter
       (fun n ↦ n ≡ c [MOD q'] ∧ (n + h₀).Prime)).card : ℕ) : ℝ) =
@@ -917,6 +951,7 @@ private lemma card_Ico_succ_modEq_prime_eq_sub {K₁ K₂ : ℕ} (hK : K₁ ≤ 
   linarith [show ((((Ico (K₁ + 1) (K₂ + 1)).filter
       (fun n ↦ n ≡ c [MOD q'] ∧ (n + h₀).Prime)).card : ℕ) : ℝ) + ((S (K₁ + h₀)).card : ℝ) =
       ((S (K₂ + h₀)).card : ℝ) by exact_mod_cast hcard_add]
+
 private lemma primeCounting_add_sub_ge (K₁ K₂ h₀ : ℕ) :
     (Nat.primeCounting K₂ : ℝ) - (Nat.primeCounting K₁ : ℝ) - (h₀ : ℝ) ≤
       (Nat.primeCounting (K₂ + h₀) : ℝ) - (Nat.primeCounting (K₁ + h₀) : ℝ) := by
@@ -937,6 +972,7 @@ private lemma primeCounting_add_sub_ge (K₁ K₂ h₀ : ℕ) :
   have : (Nat.primeCounting (K₁ + h₀) : ℝ) ≤ (Nat.primeCounting K₁ : ℝ) + (h₀ : ℝ) := by
     exact_mod_cast hlip
   linarith
+
 private lemma sum_prime_tupleSieveWeight_coord_ge {d K₁ K₂ B₀ W R ν₀ : ℕ}
     (hW : 1 ≤ W) (hK : K₁ ≤ K₂) (hR1 : 1 ≤ R) (hRK : R ≤ K₁ + 1)
     {h : Fin (d + 1) → ℕ} (h_inj : Function.Injective h) (h_lt : ∀ i, h i < B₀)
@@ -1022,6 +1058,7 @@ private lemma sum_prime_tupleSieveWeight_coord_ge {d K₁ K₂ B₀ W R ν₀ : 
       exact Nat.not_exists_modEq_dvd_of_not_crossCoprime hh'_inj hh'_lt hW_primes hv₁' hv₂' hcross
         ⟨n, (mem_filter.mp (mem_filter.mp hn_P).1).2, fun i ↦ ⟨h1 i, h2 i⟩⟩,
       ite_eq_right hcross, ite_eq_right hcross, ite_eq_right hcross]; simp
+
 private lemma exists_nat_ge_all (a₁ a₂ a₃ a₄ : ℕ) (r₁ r₂ r₃ r₄ r₅ r₆ : ℝ) :
     ∃ N : ℕ, a₁ ≤ N ∧ a₂ ≤ N ∧ a₃ ≤ N ∧ a₄ ≤ N ∧
       r₁ ≤ N ∧ r₂ ≤ N ∧ r₃ ≤ N ∧ r₄ ≤ N ∧ r₅ ≤ N ∧ r₆ ≤ N := by
@@ -1030,6 +1067,7 @@ private lemma exists_nat_ge_all (a₁ a₂ a₃ a₄ : ℕ) (r₁ r₂ r₃ r₄
   have hc : ∀ r : ℝ, ⌈r⌉₊ ≤ N → r ≤ (N : ℝ) := fun r h ↦ (Nat.le_ceil r).trans (by exact_mod_cast h)
   exact ⟨N, by omega, by omega, by omega, by omega, hc _ (by omega), hc _ (by omega),
     hc _ (by omega), hc _ (by omega), hc _ (by omega), hc _ (by omega)⟩
+
 private lemma sieve_s1_rem_le {d m W R N : ℕ} {θ' gap L : ℝ} (hW : 1 ≤ W) (hR : 1 ≤ R)
     (hRN : R ≤ N) (hgap : 0 < gap) (hlogN1 : 1 ≤ Real.log (N : ℝ)) (hL1 : 1 ≤ L)
     (hWR2 : ((W * R ^ 2 : ℕ) : ℝ) ≤ (N : ℝ) ^ θ')
@@ -1072,6 +1110,7 @@ private lemma sieve_s1_rem_le {d m W R N : ℕ} {θ' gap L : ℝ} (hW : 1 ≤ W)
               show θ' + (1 - θ') / 2 + (1 - θ') / 2 = 1 by ring, Real.rpow_one]]; ring))
   exact (hgoal1.trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hL1))).trans_eq
     (mul_assoc _ _ _)
+
 /-- **Grid-weighted multidimensional Maynard–Tao sieve**: given any symmetric discrete grid table
 $c : (\mathrm{Fin}\,(d + 1) \to \mathbb{N}) \to \mathbb{R}$ with $0 \le c \le 1$ supported on
 $\sum_i (a_i + 1) \le A$ whose discrete variational ratio strictly exceeds $2 m / \theta'$, and

@@ -47,6 +47,7 @@ section RuskucAction
 variable {S : Type u} [Semigroup S]
 
 @[simp, grind =] lemma mulWithOneRight_one (x : S) : mulWithOneRight x 1 = x := rfl
+
 @[simp, grind =] lemma mulWithOneRight_coe (x s : S) : mulWithOneRight x ↑s = x * s := rfl
 
 @[simp, grind =]
@@ -886,12 +887,16 @@ private def c2ToZMod2 : PresentedSemigroup c2Rels →ₙ* Multiplicative (ZMod 2
 
 private lemma c2_true_eq : of c2Rels true = of c2Rels false * of c2Rels false :=
   mk_eq_mk_of_mem (Or.inr rfl)
+
 private lemma c2_fff_eq : of c2Rels false * of c2Rels false * of c2Rels false = of c2Rels false :=
   mk_eq_mk_of_mem (Or.inl rfl)
+
 private lemma c2_idem_true : IsIdempotentElem (of c2Rels true) := by
   rw [IsIdempotentElem, c2_true_eq]; simp only [← mul_assoc]; rw [c2_fff_eq, ← c2_true_eq]
+
 private lemma c2_mul_ft : of c2Rels false * of c2Rels true = of c2Rels false := by
   rw [c2_true_eq, ← mul_assoc, c2_fff_eq]
+
 private lemma c2_mul_tf : of c2Rels true * of c2Rels false = of c2Rels false := by
   rw [c2_true_eq, c2_fff_eq]
 

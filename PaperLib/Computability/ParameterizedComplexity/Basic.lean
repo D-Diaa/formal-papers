@@ -101,6 +101,7 @@ lemma TM2ComputableInParamTime.of_polyTime_def {α β αΓ βΓ : Type}
     (TM2ComputableInParamTime.of_polyTime h).toTM2ComputableAux = h.toTM2ComputableAux := by rfl
 
 private abbrev ParamCompK (K₁ K₂ : Type) := (K₁ ⊕ K₂) ⊕ Unit
+
 private abbrev ParamCompΛ (Λ₁ Λ₂ : Type) := (Λ₁ ⊕ Λ₂) ⊕ Bool
 
 private abbrev paramCompΓ {K₁ K₂ : Type} (Γ₁ : K₁ → Type) (Γ₂ : K₂ → Type) (βΓ : Type) :
@@ -286,6 +287,7 @@ lemma TM2ComputableInParamTime.comp_def {α β γ αΓ βΓ γΓ : Type}
   ⟨rfl, rfl, rfl, HEq.rfl, HEq.rfl⟩
 
 private abbrev ParamProdK (K₁ K₂ : Type) := (K₁ ⊕ K₂) ⊕ Fin 6
+
 private abbrev ParamProdΛ (Λ₁ Λ₂ : Type) := (Λ₁ ⊕ Λ₂) ⊕ Fin 7
 
 private abbrev paramProdΓ {K₁ K₂ : Type} (Γ₁ : K₁ → Type) (Γ₂ : K₂ → Type)

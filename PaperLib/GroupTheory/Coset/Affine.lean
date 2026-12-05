@@ -67,6 +67,7 @@ def IsMulCoset (S : Set G) : Prop := ∃ (g : G) (H : Subgroup G), S = g • (H 
 
 @[to_additive] lemma isMulCoset_def (S : Set G) :
     IsMulCoset S = ∃ (g : G) (H : Subgroup G), S = g • (H : Set G) := rfl
+
 @[to_additive (attr := simp, grind =)] lemma isMulCoset_iff :
     IsMulCoset S ↔ ∃ (g : G) (H : Subgroup G), S = g • (H : Set G) := Iff.rfl
 
@@ -77,9 +78,11 @@ def IsMulCoset (S : Set G) : Prop := ∃ (g : G) (H : Subgroup G), S = g • (H 
 /-- The empty subset of a group is not a coset. -/
 @[to_additive] theorem not_isMulCoset_empty : ¬ IsMulCoset (∅ : Set G) :=
   fun h ↦ Set.not_nonempty_empty h.nonempty
+
 /-- Every left coset `g • (H : Set G)` of a subgroup `H` is a coset. -/
 @[to_additive] theorem isMulCoset_leftCoset (g : G) (H : Subgroup G) :
     IsMulCoset (g • (H : Set G)) := ⟨g, H, rfl⟩
+
 /-- Every left coset `g • H` equals the right coset `(g H g⁻¹) g` of the conjugate subgroup. -/
 @[to_additive] theorem leftCoset_eq_rightCoset_map_conj (g : G) (H : Subgroup G) :
     g • (H : Set G) = op g • (H.map (MulAut.conj g).toMonoidHom : Set G) := by
@@ -100,11 +103,14 @@ def IsMulCoset (S : Set G) : Prop := ∃ (g : G) (H : Subgroup G), S = g • (H 
 @[to_additive] theorem isMulCoset_rightCoset (g : G) (H : Subgroup G) :
     IsMulCoset (op g • (H : Set G)) :=
   ⟨g, H.map (MulAut.conj g⁻¹).toMonoidHom, rightCoset_eq_leftCoset_map_conj g H⟩
+
 /-- The underlying set of any subgroup is a coset. -/
 @[to_additive] theorem isMulCoset_coe (H : Subgroup G) : IsMulCoset (H : Set G) :=
   ⟨1, H, (one_smul G (H : Set G)).symm⟩
+
 /-- Every singleton subset `{g}` of a group is a coset. -/
 @[to_additive] theorem isMulCoset_singleton (g : G) : IsMulCoset ({g} : Set G) := ⟨g, ⊥, by simp⟩
+
 /-- The ambient group `Set.univ` is a coset. -/
 @[to_additive] theorem isMulCoset_univ : IsMulCoset (Set.univ : Set G) := ⟨1, ⊤, by simp⟩
 
@@ -117,11 +123,14 @@ def IsMulTernaryClosed (S : Set G) : Prop :=
 
 @[to_additive] lemma isMulTernaryClosed_def (S : Set G) :
     IsMulTernaryClosed S = ∀ ⦃x⦄, x ∈ S → ∀ ⦃y⦄, y ∈ S → ∀ ⦃z⦄, z ∈ S → x * y⁻¹ * z ∈ S := rfl
+
 /-- Defining equivalence for ternary closure of a subset `S ⊆ G`. -/
 @[to_additive (attr := grind =)] lemma isMulTernaryClosed_iff :
     IsMulTernaryClosed S ↔ ∀ ⦃x⦄, x ∈ S → ∀ ⦃y⦄, y ∈ S → ∀ ⦃z⦄, z ∈ S → x * y⁻¹ * z ∈ S := Iff.rfl
+
 @[to_additive (attr := simp)] lemma isMulTernaryClosed_empty : IsMulTernaryClosed (∅ : Set G) :=
   fun _ hx ↦ False.elim hx
+
 @[to_additive (attr := simp)] lemma isMulTernaryClosed_univ :
     IsMulTernaryClosed (Set.univ : Set G) := fun _ _ _ _ _ _ ↦ trivial
 
@@ -136,6 +145,7 @@ def IsMulTernaryClosed (S : Set G) : Prop :=
 /-- Every singleton subset `{g}` of a group is ternary-closed. -/
 @[to_additive] theorem isMulTernaryClosed_singleton (g : G) : IsMulTernaryClosed ({g} : Set G) :=
   (isMulCoset_singleton g).isMulTernaryClosed
+
 /-- The underlying set of any subgroup is ternary-closed. -/
 @[to_additive] theorem isMulTernaryClosed_coe (H : Subgroup G) : IsMulTernaryClosed (H : Set G) :=
   (isMulCoset_coe H).isMulTernaryClosed
@@ -157,11 +167,13 @@ def IsMulTernaryClosed (S : Set G) : Prop :=
 /-- Pointwise inclusion `S * S⁻¹ * S ⊆ S` for a ternary-closed subset `S`. -/
 @[to_additive] theorem IsMulTernaryClosed.mul_inv_mul_subset (hS : IsMulTernaryClosed S) :
     S * S⁻¹ * S ⊆ S := isMulTernaryClosed_iff_mul_inv_mul_subset.mp hS
+
 /-- A subset `S` of a group is ternary-closed if and only if `S * S⁻¹ * S = S`. -/
 @[to_additive] theorem isMulTernaryClosed_iff_mul_inv_mul_eq_self :
     IsMulTernaryClosed S ↔ S * S⁻¹ * S = S :=
   ⟨fun hS ↦ Set.Subset.antisymm hS.mul_inv_mul_subset (subset_mul_inv_mul_self S),
    fun h ↦ isMulTernaryClosed_iff_mul_inv_mul_subset.mpr h.subset⟩
+
 /-- For any ternary-closed subset `S`, `S * S⁻¹ * S = S`. -/
 @[to_additive] theorem IsMulTernaryClosed.mul_inv_mul_eq_self (hS : IsMulTernaryClosed S) :
     S * S⁻¹ * S = S := isMulTernaryClosed_iff_mul_inv_mul_eq_self.mp hS
@@ -184,9 +196,11 @@ def IsMulTernaryClosed.rightDirectionSubgroup (hS : IsMulTernaryClosed S) (ha : 
 
 @[to_additive] lemma IsMulTernaryClosed.rightDirectionSubgroup_def (hS : IsMulTernaryClosed S)
     (ha : a ∈ S) : (hS.rightDirectionSubgroup ha).carrier = a⁻¹ • S := rfl
+
 @[to_additive (attr := simp, norm_cast)] lemma IsMulTernaryClosed.coe_rightDirectionSubgroup
     (hS : IsMulTernaryClosed S) (ha : a ∈ S) :
     ((hS.rightDirectionSubgroup ha : Subgroup G) : Set G) = a⁻¹ • S := rfl
+
 @[to_additive (attr := simp, grind =)] lemma IsMulTernaryClosed.mem_rightDirectionSubgroup_iff
     (hS : IsMulTernaryClosed S) (ha : a ∈ S) :
     x ∈ hS.rightDirectionSubgroup ha ↔ a * x ∈ S := by
@@ -229,9 +243,11 @@ def IsMulTernaryClosed.leftDirectionSubgroup (hS : IsMulTernaryClosed S) (ha : a
 
 @[to_additive] lemma IsMulTernaryClosed.leftDirectionSubgroup_def (hS : IsMulTernaryClosed S)
     (ha : a ∈ S) : (hS.leftDirectionSubgroup ha).carrier = op a⁻¹ • S := rfl
+
 @[to_additive (attr := simp, norm_cast)] lemma IsMulTernaryClosed.coe_leftDirectionSubgroup
     (hS : IsMulTernaryClosed S) (ha : a ∈ S) :
     ((hS.leftDirectionSubgroup ha : Subgroup G) : Set G) = op a⁻¹ • S := rfl
+
 @[to_additive (attr := simp, grind =)] lemma IsMulTernaryClosed.mem_leftDirectionSubgroup_iff
     (hS : IsMulTernaryClosed S) (ha : a ∈ S) :
     x ∈ hS.leftDirectionSubgroup ha ↔ x * a ∈ S := by
@@ -362,6 +378,7 @@ ternary-closed. -/
 @[to_additive] theorem inv_rightCoset_mul_rightCoset (g : G) (H : Subgroup G) :
     (op g • (H : Set G))⁻¹ * (op g • (H : Set G)) = (H.map (MulAut.conj g⁻¹).toMonoidHom : Set G) :=
   by rw [rightCoset_eq_leftCoset_map_conj, inv_leftCoset_mul_leftCoset]
+
 /-- Two left cosets `g₁ H₁` and `g₂ H₂` coincide iff `H₁ = H₂` and `g₁⁻¹ * g₂ ∈ H₁`. -/
 @[to_additive] theorem leftCoset_eq_leftCoset_iff :
     g₁ • (H₁ : Set G) = g₂ • (H₂ : Set G) ↔ H₁ = H₂ ∧ g₁⁻¹ * g₂ ∈ H₁ := by
@@ -383,12 +400,14 @@ ternary-closed. -/
     g • (H : Set G) = op g • (H : Set G) ↔ g ∈ normalizer (H : Set G) := by
   rw [leftCoset_eq_rightCoset_map_conj, rightCoset_eq_rightCoset_iff]
   simp [mem_normalizer_iff_map_conj_eq, eq_comm]
+
 /-- A coset `S = g H` satisfies `S⁻¹ * S = S * S⁻¹` if and only if `g ∈ normalizer H`. -/
 @[to_additive] theorem inv_leftCoset_mul_eq_mul_inv_iff_mem_normalizer :
     (g • (H : Set G))⁻¹ * (g • (H : Set G)) = (g • (H : Set G)) * (g • (H : Set G))⁻¹ ↔
       g ∈ normalizer (H : Set G) := by
   rw [inv_leftCoset_mul_leftCoset, leftCoset_mul_inv_leftCoset, SetLike.coe_set_eq, eq_comm]
   exact mem_normalizer_iff_map_conj_eq.symm
+
 /-- A coset `g H` is simultaneously `x K` and `K x` for some `x : G` and `K : Subgroup G` if and
 only if `g ∈ normalizer H`. -/
 @[to_additive] theorem exists_leftCoset_and_rightCoset_iff_mem_normalizer :
@@ -421,6 +440,7 @@ only if `g ∈ normalizer H`. -/
   intro u hu v hv w hw; rw [Set.mem_inv] at hu hv hw ⊢
   have hmem : w⁻¹ * (v⁻¹)⁻¹ * u⁻¹ ∈ S := hS hw hv hu
   rwa [show w⁻¹ * (v⁻¹)⁻¹ * u⁻¹ = (u * v⁻¹ * w)⁻¹ by simp [mul_assoc]] at hmem
+
 @[to_additive (attr := simp)] lemma isMulTernaryClosed_inv :
     IsMulTernaryClosed S⁻¹ ↔ IsMulTernaryClosed S := ⟨fun h ↦ inv_inv S ▸ h.inv, .inv⟩
 
@@ -429,6 +449,7 @@ only if `g ∈ normalizer H`. -/
     IsMulTernaryClosed (x • S) := by
   rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ _ ⟨c, hc, rfl⟩
   exact ⟨a * b⁻¹ * c, hS ha hb hc, by simp [smul_eq_mul, mul_assoc]⟩
+
 @[to_additive (attr := simp)] lemma isMulTernaryClosed_smul (x : G) :
     IsMulTernaryClosed (x • S) ↔ IsMulTernaryClosed S :=
   ⟨fun h ↦ inv_smul_smul x S ▸ h.smul x⁻¹, fun h ↦ h.smul x⟩
@@ -438,6 +459,7 @@ only if `g ∈ normalizer H`. -/
     IsMulTernaryClosed (op y • S) := by
   rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ _ ⟨c, hc, rfl⟩
   exact ⟨a * b⁻¹ * c, hS ha hb hc, by simp [mul_assoc]⟩
+
 @[to_additive (attr := simp)] lemma isMulTernaryClosed_op_smul (y : G) :
     IsMulTernaryClosed (op y • S) ↔ IsMulTernaryClosed S :=
   ⟨fun h ↦ by
@@ -447,6 +469,7 @@ only if `g ∈ normalizer H`. -/
 /-- Pointwise inversion preserves cosets. -/
 @[to_additive] theorem IsMulCoset.inv (hS : IsMulCoset S) : IsMulCoset S⁻¹ :=
   isMulCoset_iff_nonempty_and_isMulTernaryClosed.mpr ⟨hS.nonempty.inv, hS.isMulTernaryClosed.inv⟩
+
 /-- A subset `S⁻¹` is a coset if and only if `S` is a coset. -/
 @[to_additive] lemma isMulCoset_inv : IsMulCoset S⁻¹ ↔ IsMulCoset S :=
   ⟨fun h ↦ inv_inv S ▸ h.inv, IsMulCoset.inv⟩
@@ -454,6 +477,7 @@ only if `g ∈ normalizer H`. -/
 /-- Left translation `x • S` preserves cosets. -/
 @[to_additive] theorem IsMulCoset.smul (hS : IsMulCoset S) (x : G) : IsMulCoset (x • S) := by
   rcases hS with ⟨g, H, rfl⟩; exact ⟨x * g, H, smul_smul x g (H : Set G)⟩
+
 /-- A left translate `x • S` is a coset if and only if `S` is a coset. -/
 @[to_additive] lemma isMulCoset_smul (x : G) : IsMulCoset (x • S) ↔ IsMulCoset S :=
   ⟨fun h ↦ inv_smul_smul x S ▸ h.smul x⁻¹, fun h ↦ h.smul x⟩
@@ -462,6 +486,7 @@ only if `g ∈ normalizer H`. -/
 @[to_additive] theorem IsMulCoset.op_smul (hS : IsMulCoset S) (y : G) : IsMulCoset (op y • S) :=
   isMulCoset_iff_nonempty_and_isMulTernaryClosed.mpr
     ⟨hS.nonempty.smul_set, hS.isMulTernaryClosed.op_smul y⟩
+
 /-- A right translate `MulOpposite.op y • S` is a coset if and only if `S` is a coset. -/
 @[to_additive] lemma isMulCoset_op_smul (y : G) : IsMulCoset (op y • S) ↔ IsMulCoset S :=
   ⟨fun h ↦ by
@@ -473,6 +498,7 @@ only if `g ∈ normalizer H`. -/
     (∃ H : Subgroup G, S = (H : Set G)) ↔ (1 : G) ∈ S :=
   ⟨by rintro ⟨H, rfl⟩; exact H.one_mem, fun h1 ↦
     ⟨hS.rightDirectionSubgroup h1, (hS.eq_smul_rightDirectionSubgroup h1).trans (one_smul G _)⟩⟩
+
 /-- A coset `S ⊆ G` is the underlying set of a subgroup if and only if `1 ∈ S`. -/
 @[to_additive] theorem IsMulCoset.exists_eq_coe_subgroup_iff (hS : IsMulCoset S) :
     (∃ H : Subgroup G, S = (H : Set G)) ↔ (1 : G) ∈ S :=
@@ -500,11 +526,13 @@ only if `g ∈ normalizer H`. -/
 @[to_additive] theorem IsMulTernaryClosed.inter (hS : IsMulTernaryClosed S)
     (hT : IsMulTernaryClosed T) : IsMulTernaryClosed (S ∩ T) :=
   fun _ hx _ hy _ hz ↦ ⟨hS hx.1 hy.1 hz.1, hT hx.2 hy.2 hz.2⟩
+
 /-- Arbitrary indexed intersections of ternary-closed subsets are ternary-closed. -/
 @[to_additive] theorem isMulTernaryClosed_iInter {ι : Sort*} {f : ι → Set G}
     (hf : ∀ i, IsMulTernaryClosed (f i)) : IsMulTernaryClosed (⋂ i, f i) :=
   fun _ hx _ hy _ hz ↦ Set.mem_iInter.mpr fun i ↦
     hf i (Set.mem_iInter.mp hx i) (Set.mem_iInter.mp hy i) (Set.mem_iInter.mp hz i)
+
 /-- Set intersections `⋂₀ 𝒜` of families of ternary-closed subsets are ternary-closed. -/
 @[to_additive] theorem isMulTernaryClosed_sInter {𝒜 : Set (Set G)}
     (h𝒜 : ∀ S ∈ 𝒜, IsMulTernaryClosed S) : IsMulTernaryClosed (⋂₀ 𝒜) :=
@@ -532,9 +560,11 @@ def mulCosetClosure : ClosureOperator (Set G) where
 
 @[to_additive] lemma mulCosetClosure_def (s : Set G) :
     mulCosetClosure s = ⋂₀ {S : Set G | IsMulTernaryClosed S ∧ s ⊆ S} := rfl
+
 /-- Every subset `s ⊆ G` is contained in its coset closure `mulCosetClosure s`. -/
 @[to_additive] lemma subset_mulCosetClosure (s : Set G) : s ⊆ mulCosetClosure s :=
   mulCosetClosure.le_closure s
+
 @[to_additive (attr := simp)] lemma isMulTernaryClosed_mulCosetClosure (s : Set G) :
     IsMulTernaryClosed (mulCosetClosure s) := mulCosetClosure.isClosed_closure s
 
@@ -546,28 +576,38 @@ def mulCosetClosure : ClosureOperator (Set G) where
 @[to_additive] lemma mulCosetClosure_subset_iff (hS : IsMulTernaryClosed S) :
     mulCosetClosure s ⊆ S ↔ s ⊆ S :=
   ClosureOperator.IsClosed.closure_le_iff (c := mulCosetClosure) hS
+
 /-- The coset closure of a ternary-closed subset `S` equals `S`. -/
 @[to_additive] lemma IsMulTernaryClosed.mulCosetClosure_eq (hS : IsMulTernaryClosed S) :
     mulCosetClosure S = S := ClosureOperator.IsClosed.closure_eq (c := mulCosetClosure) hS
+
 @[to_additive (attr := simp)] lemma mulCosetClosure_eq_self_iff :
     mulCosetClosure S = S ↔ IsMulTernaryClosed S := mulCosetClosure.isClosed_iff.symm
+
 @[to_additive (attr := simp)] lemma mulCosetClosure_empty : mulCosetClosure (∅ : Set G) = ∅ :=
   isMulTernaryClosed_empty.mulCosetClosure_eq
+
 @[to_additive (attr := simp)] lemma mulCosetClosure_univ :
     mulCosetClosure (Set.univ : Set G) = Set.univ := isMulTernaryClosed_univ.mulCosetClosure_eq
+
 @[to_additive (attr := simp)] lemma mulCosetClosure_singleton (g : G) :
     mulCosetClosure ({g} : Set G) = {g} := (isMulTernaryClosed_singleton g).mulCosetClosure_eq
+
 @[to_additive (attr := simp)] lemma mulCosetClosure_coe (H : Subgroup G) :
     mulCosetClosure (H : Set G) = H := (isMulTernaryClosed_coe H).mulCosetClosure_eq
+
 @[to_additive (attr := simp)] lemma mulCosetClosure_leftCoset (g : G) (H : Subgroup G) :
     mulCosetClosure (g • (H : Set G)) = g • (H : Set G) :=
   (isMulCoset_leftCoset g H).isMulTernaryClosed.mulCosetClosure_eq
+
 @[to_additive (attr := simp)] lemma mulCosetClosure_rightCoset (g : G) (H : Subgroup G) :
     mulCosetClosure (op g • (H : Set G)) = op g • (H : Set G) :=
   (isMulCoset_rightCoset g H).isMulTernaryClosed.mulCosetClosure_eq
+
 @[to_additive (attr := simp)] lemma mulCosetClosure_eq_empty_iff : mulCosetClosure s = ∅ ↔ s = ∅ :=
   ⟨fun h ↦ Set.eq_empty_of_subset (subset_mulCosetClosure s) h,
    by rintro rfl; exact mulCosetClosure_empty⟩
+
 @[to_additive (attr := simp)] lemma mulCosetClosure_nonempty_iff :
     (mulCosetClosure s).Nonempty ↔ s.Nonempty := by
   rw [Set.nonempty_iff_ne_empty, Set.nonempty_iff_ne_empty, not_iff_not,
@@ -605,6 +645,7 @@ def mulCosetClosure : ClosureOperator (Set G) where
 @[to_additive] theorem mulCosetClosure_eq_smul_closure_inv_mul (ha : a ∈ s) :
     mulCosetClosure s = a • (closure {z : G | ∃ x ∈ s, ∃ y ∈ s, z = x⁻¹ * y} : Set G) := by
   rw [mulCosetClosure_eq_smul_closure ha, closure_inv_smul_eq_closure_inv_mul ha]
+
 /-- For any `a ∈ s`, `mulCosetClosure s = MulOpposite.op a • Subgroup.closure (op a⁻¹ • s)`. -/
 @[to_additive] theorem mulCosetClosure_eq_op_smul_closure (ha : a ∈ s) :
     mulCosetClosure s = op a • (closure (op a⁻¹ • s) : Set G) := by
@@ -693,6 +734,7 @@ variable {G G' F : Type*} [Group G] [Group G'] [FunLike F G G'] [MonoidHomClass 
 @[to_additive] theorem preimage_leftCoset_eq_empty_of_disjoint (f : G →* G') {g' : G'}
     {K : Subgroup G'} (h : Disjoint (g' • (K : Set G')) (f.range : Set G')) :
     f ⁻¹' (g' • (K : Set G')) = ∅ := (preimage_leftCoset_eq_empty_iff f g' K).mpr h
+
 /-- Whenever `f x ∈ g' • K`, the preimage `f ⁻¹' (g' • K)` equals `x • K.comap f`. -/
 @[to_additive] theorem preimage_leftCoset_of_mem (f : G →* G') {g' : G'} {K : Subgroup G'}
     {x : G} (hx : f x ∈ g' • (K : Set G')) :
@@ -762,14 +804,17 @@ instance instPartialOrder : PartialOrder (AffineMulCoset G) := .ofSetLike (Affin
 /-- Two affine cosets with the same elements are equal. -/
 @[to_additive (attr := ext)]
 lemma ext {A B : AffineMulCoset G} (h : ∀ x, x ∈ A ↔ x ∈ B) : A = B := SetLike.ext h
+
 @[to_additive (attr := simp)] lemma coe_mk (S : Set G) (hS : Subgroup.IsMulTernaryClosed S) :
     ((⟨S, hS⟩ : AffineMulCoset G) : Set G) = S := rfl
+
 @[to_additive (attr := simp)] lemma mem_mk {S : Set G} {hS : Subgroup.IsMulTernaryClosed S}
     {x : G} : x ∈ (⟨S, hS⟩ : AffineMulCoset G) ↔ x ∈ S := Iff.rfl
 
 /-- Ternary closure of membership in `AffineMulCoset G`. -/
 @[to_additive] theorem mul_inv_mul_mem (A : AffineMulCoset G) {x y z : G} (hx : x ∈ A)
     (hy : y ∈ A) (hz : z ∈ A) : x * y⁻¹ * z ∈ A := A.mul_inv_mul_mem' hx hy hz
+
 @[to_additive (attr := simp)] lemma isMulTernaryClosed_coe (A : AffineMulCoset G) :
     Subgroup.IsMulTernaryClosed (A : Set G) := A.mul_inv_mul_mem'
 
@@ -781,24 +826,30 @@ def ofLeftCoset (g : G) (H : Subgroup G) : AffineMulCoset G where
 
 @[to_additive] lemma ofLeftCoset_def (g : G) (H : Subgroup G) :
     (ofLeftCoset g H).carrier = g • (H : Set G) := rfl
+
 @[to_additive (attr := simp, norm_cast)] lemma coe_ofLeftCoset (g : G) (H : Subgroup G) :
     (ofLeftCoset g H : Set G) = g • (H : Set G) := rfl
+
 @[to_additive (attr := simp, grind =)] lemma mem_ofLeftCoset {g x : G} {H : Subgroup G} :
     x ∈ ofLeftCoset g H ↔ x ∈ g • (H : Set G) := Iff.rfl
 
 /-- The empty affine coset `⊥`. -/
 @[to_additive /-- The empty additive affine coset `⊥`. -/]
 instance instBot : Bot (AffineMulCoset G) where bot := ⟨∅, Subgroup.isMulTernaryClosed_empty⟩
+
 /-- The full group `Set.univ` as the top affine coset `⊤`. -/
 @[to_additive /-- The full additive group `Set.univ` as the top additive affine coset `⊤`. -/]
 instance instTop : Top (AffineMulCoset G) where top := ⟨Set.univ, Subgroup.isMulTernaryClosed_univ⟩
+
 /-- Default `Inhabited` instance on `AffineMulCoset G` given by `⊥`. -/
 @[to_additive /-- Default `Inhabited` instance on `AffineAddCoset G` given by `⊥`. -/]
 instance instInhabited : Inhabited (AffineMulCoset G) where default := ⊥
+
 /-- Binary infimum on `AffineMulCoset G` given by set intersection. -/
 @[to_additive /-- Binary infimum on `AffineAddCoset G` given by set intersection. -/]
 instance instMin : Min (AffineMulCoset G) where
   min A B := ⟨(A : Set G) ∩ B, A.isMulTernaryClosed_coe.inter B.isMulTernaryClosed_coe⟩
+
 /-- Arbitrary infimum on `AffineMulCoset G` given by set intersection. -/
 @[to_additive /-- Arbitrary infimum on `AffineAddCoset G` given by set intersection. -/]
 instance instInfSet : InfSet (AffineMulCoset G) where
@@ -806,16 +857,23 @@ instance instInfSet : InfSet (AffineMulCoset G) where
     Subgroup.isMulTernaryClosed_iInter fun _ ↦ A.isMulTernaryClosed_coe⟩
 
 @[to_additive (attr := simp, norm_cast)] lemma coe_bot : ((⊥ : AffineMulCoset G) : Set G) = ∅ := rfl
+
 @[to_additive (attr := simp)] lemma notMem_bot (x : G) : x ∉ (⊥ : AffineMulCoset G) := id
+
 @[to_additive (attr := simp, norm_cast)] lemma coe_top :
     ((⊤ : AffineMulCoset G) : Set G) = Set.univ := rfl
+
 @[to_additive (attr := simp)] lemma mem_top (x : G) : x ∈ (⊤ : AffineMulCoset G) := trivial
+
 @[to_additive (attr := simp, norm_cast)] lemma coe_inf (A B : AffineMulCoset G) :
     ((A ⊓ B : AffineMulCoset G) : Set G) = (A : Set G) ∩ B := rfl
+
 @[to_additive (attr := simp)] lemma mem_inf {A B : AffineMulCoset G} {x : G} :
     x ∈ A ⊓ B ↔ x ∈ A ∧ x ∈ B := Iff.rfl
+
 @[to_additive (attr := simp, norm_cast)] lemma coe_sInf (𝒜 : Set (AffineMulCoset G)) :
     ((sInf 𝒜 : AffineMulCoset G) : Set G) = ⋂ A ∈ 𝒜, (A : Set G) := rfl
+
 @[to_additive (attr := simp)] lemma mem_sInf {𝒜 : Set (AffineMulCoset G)} {x : G} :
     x ∈ sInf 𝒜 ↔ ∀ A ∈ 𝒜, x ∈ A := Set.mem_iInter₂
 
@@ -844,6 +902,7 @@ instance instNontrivial : Nontrivial (AffineMulCoset G) :=
 @[to_additive (attr := simp, norm_cast)] lemma coe_iInf {ι : Sort*} (f : ι → AffineMulCoset G) :
     ((⨅ i, f i : AffineMulCoset G) : Set G) = ⋂ i, (f i : Set G) := by
   simp only [iInf, coe_sInf, Set.biInter_range]
+
 @[to_additive (attr := simp)] lemma mem_iInf {ι : Sort*} {f : ι → AffineMulCoset G} {x : G} :
     x ∈ (⨅ i, f i) ↔ ∀ i, x ∈ f i := by simp only [iInf, mem_sInf, Set.forall_mem_range]
 
@@ -866,6 +925,7 @@ namespace AddSubgroup
 /-- The odd integers `1 +ᵥ 2ℤ` form an additive coset in `ℤ`. -/
 theorem isAddCoset_odd_int : IsAddCoset ((1 : ℤ) +ᵥ (zmultiples (2 : ℤ) : Set ℤ)) :=
   isAddCoset_leftCoset 1 (zmultiples 2)
+
 /-- The odd integers `1 +ᵥ 2ℤ` are ternary-closed under `(x, y, z) ↦ x - y + z`. -/
 theorem isAddTernaryClosed_odd_int :
     IsAddTernaryClosed ((1 : ℤ) +ᵥ (zmultiples (2 : ℤ) : Set ℤ)) :=
@@ -875,18 +935,22 @@ theorem isAddTernaryClosed_odd_int :
 theorem zero_notMem_odd_int : (0 : ℤ) ∉ (1 : ℤ) +ᵥ (zmultiples (2 : ℤ) : Set ℤ) := by
   rw [mem_leftAddCoset_iff, SetLike.mem_coe, mem_zmultiples_iff]
   rintro ⟨k, hk⟩; simp only [Int.zsmul_eq_mul] at hk; omega
+
 /-- The odd coset `1 +ᵥ 2ℤ` is not the underlying set of any `AddSubgroup ℤ`. -/
 theorem not_exists_coe_addSubgroup_odd_int :
     ¬ ∃ H : AddSubgroup ℤ, (1 : ℤ) +ᵥ (zmultiples (2 : ℤ) : Set ℤ) = (H : Set ℤ) :=
   isAddCoset_odd_int.exists_eq_coe_addSubgroup_iff.not.mpr zero_notMem_odd_int
+
 /-- The subset `{0, 1, 3} ⊆ ℤ` is not ternary-closed (`0 - 1 + 3 = 2 ∉ {0, 1, 3}`). -/
 theorem not_isAddTernaryClosed_zero_one_three_int : ¬ IsAddTernaryClosed ({0, 1, 3} : Set ℤ) := by
   intro h
   have hmem : (0 : ℤ) + -(1 : ℤ) + 3 ∈ ({0, 1, 3} : Set ℤ) := h (by simp) (by simp) (by simp)
   simp at hmem
+
 /-- The nonempty subset `{0, 1, 3} ⊆ ℤ` is not an additive coset. -/
 theorem not_isAddCoset_zero_one_three_int : ¬ IsAddCoset ({0, 1, 3} : Set ℤ) :=
   fun h ↦ not_isAddTernaryClosed_zero_one_three_int h.isAddTernaryClosed
+
 /-- The additive coset closure of `{0, 1, 3} ⊆ ℤ` is all of `ℤ`. -/
 theorem addCosetClosure_zero_one_three_int :
     addCosetClosure ({0, 1, 3} : Set ℤ) = Set.univ := by

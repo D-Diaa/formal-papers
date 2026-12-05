@@ -39,29 +39,35 @@ namespace NumberTheory.Cyclotomic.PolyaLogDerivat1
 /-- Davenport's archimedean logarithmic-derivative shift $\log(D/\pi) - \gamma - \log 2$. -/
 noncomputable def oddDigammaShift (D : ℕ) : ℝ :=
   Real.log ((D : ℝ) / Real.pi) - Real.eulerMascheroniConstant - Real.log 2
+
 /-- Predicate asserting that $\chi$ is a primitive odd quadratic character of conductor $D > 1$. -/
 def IsPrimitiveOddQuadratic {D : ℕ} (χ : DirichletCharacter ℂ D) : Prop :=
   1 < D ∧ χ.IsPrimitive ∧ χ.Odd ∧ χ.IsQuadratic
+
 private theorem ne_one_of_odd {D : ℕ} {χ : DirichletCharacter ℂ D} (hodd : χ.Odd) : χ ≠ 1 :=
   fun h1 ↦ by
     rw [DirichletCharacter.Odd, h1, MulChar.one_apply isUnit_one.neg] at hodd
     norm_num at hodd
+
 private theorem oddDigammaShift_eq_log_sub {D : ℕ} (hD : 0 < D) : oddDigammaShift D =
     Real.log (D : ℝ) - (Real.eulerMascheroniConstant + Real.log (2 * Real.pi)) := by
   rw [oddDigammaShift, Real.log_div (Nat.cast_pos.mpr hD).ne' Real.pi_pos.ne',
     Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) Real.pi_pos.ne']
   ring
+
 /-- For $D > 1$, $|\log(D/\pi) - \gamma - \log 2| \le \log D + |\gamma + \log(2\pi)|$. -/
 theorem abs_oddDigammaShift_le {D : ℕ} (hD : 1 < D) : |oddDigammaShift D| ≤
     Real.log (D : ℝ) + |Real.eulerMascheroniConstant + Real.log (2 * Real.pi)| := by
   rw [oddDigammaShift_eq_log_sub (by omega : 0 < D)]
   refine (abs_sub _ _).trans ?_
   rw [abs_of_nonneg (Real.log_nonneg (by exact_mod_cast hD.le))]
+
 private theorem pos_re_ne_neg_two_mul_nat {w : ℂ} (hw : 0 < w.re) (n : ℕ) :
     w ≠ -(2 * (n : ℂ)) := fun hn ↦ by
   have hre := congrArg Complex.re hn
   simp only [neg_re, mul_re, re_ofNat, natCast_re, im_ofNat, natCast_im, mul_zero, sub_zero] at hre
   linarith [Nat.cast_nonneg (α := ℝ) n]
+
 /-- Archimedean logarithmic derivative at $s = 0$ for an odd Dirichlet character. -/
 theorem logDeriv_gammaFactor_odd_zero {D : ℕ} {χ : DirichletCharacter ℂ D} (hodd : χ.Odd) :
     logDeriv χ.gammaFactor 0 =
@@ -73,6 +79,7 @@ theorem logDeriv_gammaFactor_odd_zero {D : ℕ} {χ : DirichletCharacter ℂ D} 
         ← Complex.ofReal_log (by norm_num : (0 : ℝ) ≤ 2)]]
   push_cast
   ring
+
 /-- Archimedean logarithmic derivative at $s = 1$ for an odd Dirichlet character. -/
 theorem logDeriv_gammaFactor_odd_one {D : ℕ} {χ : DirichletCharacter ℂ D} (hodd : χ.Odd) :
     logDeriv χ.gammaFactor 1 =
@@ -91,9 +98,11 @@ theorem logDeriv_gammaFactor_odd_zero_add_one {D : ℕ} {χ : DirichletCharacter
     Real.log_div one_ne_zero Real.pi_pos.ne', Real.log_one]
   push_cast
   ring
+
 private theorem gammaℝ_ne_zero_of_re_pos {w : ℂ} (hw : 0 < w.re) : Complex.Gammaℝ w ≠ 0 := by
   rw [← (DirichletCharacter.even_one : (1 : DirichletCharacter ℂ 1).Even).gammaFactor_def w]
   exact DirichletCharacter.gammaFactor_ne_zero_of_re_pos (1 : DirichletCharacter ℂ 1) hw
+
 private theorem completed_zero_and_one_of_odd {D : ℕ} [NeZero D] (hD : 1 < D)
     {χ : DirichletCharacter ℂ D} (hodd : χ.Odd) :
     χ.completedLFunction 0 = χ.LFunction 0 ∧
@@ -107,6 +116,7 @@ private theorem completed_zero_and_one_of_odd {D : ℕ} [NeZero D] (hD : 1 < D)
       show -(2 : ℂ) / 2 = (-1 : ℂ) by norm_num, Complex.Gamma_one, mul_one, Complex.cpow_neg_one]
   rw [hodd.gammaFactor_def, show (1 : ℂ) + 1 = 2 by norm_num, hΓ2] at h1
   exact ⟨h0.symm, by rw [h1, mul_div_cancel₀ _ (inv_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero))]⟩
+
 private theorem differentiableAt_gammaFactor_odd {D : ℕ} {χ : DirichletCharacter ℂ D}
     (hodd : χ.Odd) {s : ℂ} (hs : -1 < s.re) : DifferentiableAt ℂ χ.gammaFactor s := by
   have hev : (1 : DirichletCharacter ℂ 1).Even := DirichletCharacter.even_one
@@ -168,6 +178,7 @@ theorem neg_logDeriv_completedLFunction_one_sub {D : ℕ} [NeZero D] (hD : 1 < D
       Complex.ofReal_log hD_pos.le]
   rw [← hlhs, hfe, logDeriv_mul s hg_ne hΛ hgd.differentiableAt
     (DirichletCharacter.differentiable_completedLFunction hχ1 s), hlogg]
+
 /-- Davenport's exact functional-equation logarithmic derivative identity at $s = 0$ and $s = 1$. -/
 theorem neg_logDeriv_zero_sub_one_eq_oddDigammaShift {D : ℕ} [NeZero D] (hD : 1 < D)
     {χ : DirichletCharacter ℂ D} (hprim : χ.IsPrimitive) (hodd : χ.Odd) (hquad : χ.IsQuadratic)
@@ -185,6 +196,7 @@ theorem neg_logDeriv_zero_sub_one_eq_oddDigammaShift {D : ℕ} [NeZero D] (hD : 
     (one_div_pos.mpr Real.pi_pos).ne']
   simp only [Complex.ofReal_add, Complex.ofReal_sub] at harch ⊢
   linear_combination hfe + harch
+
 /-- Sum form $L'(0,\chi)/L(0,\chi) + L'(1,\chi)/L(1,\chi) = \gamma + \log(2\pi) - \log D$. -/
 theorem logDeriv_zero_add_one_eq_eulerMascheroni_sub_log {D : ℕ} [NeZero D] (hD : 1 < D)
     {χ : DirichletCharacter ℂ D} (hprim : χ.IsPrimitive) (hodd : χ.Odd) (hquad : χ.IsQuadratic)
@@ -195,6 +207,7 @@ theorem logDeriv_zero_add_one_eq_eulerMascheroni_sub_log {D : ℕ} [NeZero D] (h
   rw [oddDigammaShift_eq_log_sub (by omega : 0 < D)] at hid
   simp only [Complex.ofReal_add, Complex.ofReal_sub] at hid ⊢
   linear_combination -hid
+
 /-- Two-sided bounds between $|L'(0,\chi)/L(0,\chi)|$ and $|L'(1,\chi)/L(1,\chi)|$. -/
 theorem norm_logDeriv_zero_bounds_of_functionalEq {D : ℕ} [NeZero D] (hD : 1 < D)
     {χ : DirichletCharacter ℂ D} (hprim : χ.IsPrimitive) (hodd : χ.Odd) (hquad : χ.IsQuadratic)
@@ -217,6 +230,7 @@ theorem norm_logDeriv_zero_bounds_of_functionalEq {D : ℕ} [NeZero D] (hD : 1 <
     simpa [add_sub_cancel_right] using
       norm_sub_le (logDeriv χ.LFunction 0 + logDeriv χ.LFunction 1) (logDeriv χ.LFunction 1)
   exact ⟨by linarith, by linarith⟩
+
 /-- For every primitive odd character $\chi$ of conductor $D > 1$, $L(0, \chi) = -B_{1, \chi}$. -/
 theorem LFunction_zero_eq_neg_generalizedBernoulli_one {D : ℕ} [NeZero D] (hD : 1 < D)
     {χ : DirichletCharacter ℂ D} (hprim : χ.IsPrimitive) (hodd : χ.Odd) :
@@ -299,9 +313,11 @@ theorem LFunction_one_eq_pi_div_sqrt_mul_norm {D : ℕ} [NeZero D] {χ : Dirichl
 /-- Finite partial character sum $S_\chi(N) = \sum_{n=1}^N \chi(n)$. -/
 def partialCharSum {D : ℕ} (χ : DirichletCharacter ℂ D) (N : ℕ) : ℂ :=
   ∑ n ∈ Finset.Icc 1 N, χ n
+
 /-- At $N = 0$, the partial character sum vanishes. -/
 @[scoped simp] theorem partialCharSum_zero {D : ℕ} (χ : DirichletCharacter ℂ D) :
     partialCharSum χ 0 = 0 := by simp [partialCharSum]
+
 /-- At $N = 1$, the partial character sum equals $\chi(1)$. -/
 @[scoped simp] theorem partialCharSum_one {D : ℕ} (χ : DirichletCharacter ℂ D) :
     partialCharSum χ 1 = χ 1 := by simp [partialCharSum]
@@ -311,6 +327,7 @@ theorem partialCharSum_succ {D : ℕ} (χ : DirichletCharacter ℂ D) (N : ℕ) 
     partialCharSum χ (N + 1) = partialCharSum χ N + χ (N + 1) := by
   rw [partialCharSum, partialCharSum, Finset.sum_Icc_succ_top (Nat.le_add_left 1 N),
     Nat.cast_add, Nat.cast_one]
+
 private theorem three_le_of_ne_one {D : ℕ} [NeZero D] {χ : DirichletCharacter ℂ D} (hχ : χ ≠ 1) :
     3 ≤ D := by
   by_contra hlt
@@ -327,6 +344,7 @@ private theorem three_le_of_ne_one {D : ℕ} [NeZero D] {χ : DirichletCharacter
     · have hx1 : x = 1 := (ZMod.natCast_zmod_val x).symm.trans (by rw [hxv, Nat.cast_one])
       have hu1 : (⟨x, inv, hm, hv⟩ : (ZMod 2)ˣ) = 1 := Units.ext hx1
       rw [hu1, Units.val_one, map_one, map_one]
+
 /-- Complete-period orthogonality $S_\chi(D) = 0$ for every nonprincipal character $\chi \neq 1$. -/
 theorem partialCharSum_conductor_eq_zero {D : ℕ} [NeZero D] {χ : DirichletCharacter ℂ D}
     (hχ : χ ≠ 1) : partialCharSum χ D = 0 := by
@@ -348,6 +366,7 @@ theorem partialCharSum_add_mul_conductor {D : ℕ} [NeZero D] {χ : DirichletCha
       χ.map_zero' hD1, sub_zero, DirichletCharacter.sum_range_eq_sum_range_mod χ hχ]
   rw [hmod_sum, hmod_sum, show N + k * D + 1 = (N + 1) + k * D by ring,
     Nat.add_mul_mod_self_right]
+
 private theorem log_succ_sub_log_bounds {k : ℕ} (hk : 1 ≤ k) :
     (((k + 1 : ℕ) : ℝ))⁻¹ ≤ Real.log ((k + 1 : ℕ) : ℝ) - Real.log (k : ℝ) ∧
       Real.log ((k + 1 : ℕ) : ℝ) - Real.log (k : ℝ) ≤ (k : ℝ)⁻¹ := by
@@ -366,6 +385,7 @@ private theorem log_succ_sub_log_bounds {k : ℕ} (hk : 1 ≤ k) :
     field_simp
     ring
   exact ⟨by linarith, by linarith⟩
+
 private theorem norm_exp_two_mul_I_sub_one (θ : ℝ) :
     ‖Complex.exp (((2 * θ : ℝ) : ℂ) * Complex.I) - 1‖ = 2 * |Real.sin θ| := by
   have h2θ : (θ : ℂ) * Complex.I + (θ : ℂ) * Complex.I = ((2 * θ : ℝ) : ℂ) * Complex.I := by
@@ -385,6 +405,7 @@ private theorem norm_exp_two_mul_I_sub_one (θ : ℝ) :
   rw [hsplit, hsin, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, norm_mul,
     Complex.norm_ofNat, Complex.norm_I, mul_one, ← Complex.ofReal_sin, Complex.norm_real,
     Real.norm_eq_abs]
+
 private theorem sum_Icc_inv_le_one_add_log {M : ℕ} (hM : 1 ≤ M) :
     ∑ a ∈ Finset.Icc 1 M, (a : ℝ)⁻¹ ≤ 1 + Real.log (M : ℝ) := by
   induction M, hM using Nat.le_induction with
@@ -392,6 +413,7 @@ private theorem sum_Icc_inv_le_one_add_log {M : ℕ} (hM : 1 ≤ M) :
   | succ k hk ih =>
     rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ k + 1)]
     linarith [(log_succ_sub_log_bounds hk).1]
+
 private theorem sum_Icc_inv_sin_le {D : ℕ} (hD : 2 ≤ D) :
     ∑ a ∈ Finset.Icc 1 (D - 1), (Real.sin (Real.pi * (a : ℝ) / (D : ℝ)))⁻¹ ≤
       (D : ℝ) * (1 + Real.log (D : ℝ)) := by
@@ -458,6 +480,7 @@ private theorem sum_Icc_inv_sin_le {D : ℕ} (hD : 2 ≤ D) :
     exact Finset.sum_congr rfl fun a _ ↦ by ring
   linarith [mul_le_mul_of_nonneg_left (sum_Icc_inv_le_one_add_log hM1) hD_pos.le,
     mul_le_mul_of_nonneg_left (add_le_add_left hlog_le 1) hD_pos.le]
+
 private theorem sum_zmod_eq_sum_range {D : ℕ} [NeZero D] (g : ZMod D → ℂ) :
     ∑ x : ZMod D, g x = ∑ a ∈ Finset.range D, g a :=
   Finset.sum_nbij ZMod.val (fun x _ ↦ Finset.mem_range.mpr (ZMod.val_lt x))
@@ -550,17 +573,21 @@ theorem norm_partialCharSum_le_polyaVinogradov {D : ℕ} [NeZero D] (hD : 2 ≤ 
 /-- Finite logarithmically weighted character series $\sum_{n=1}^M \chi(n)\,\frac{\log n}{n}$. -/
 noncomputable def finiteLogDirichletSum {D : ℕ} (χ : DirichletCharacter ℂ D) (M : ℕ) : ℂ :=
   ∑ n ∈ Finset.Icc 1 M, χ n * ((Real.log (n : ℝ) / (n : ℝ) : ℝ) : ℂ)
+
 /-- At $M = 0$, the finite logarithmic Dirichlet sum vanishes. -/
 @[scoped simp] theorem finiteLogDirichletSum_zero {D : ℕ} (χ : DirichletCharacter ℂ D) :
     finiteLogDirichletSum χ 0 = 0 := by simp [finiteLogDirichletSum]
+
 /-- At $M = 1$, the finite logarithmic Dirichlet sum vanishes since $\log 1 = 0$. -/
 @[scoped simp] theorem finiteLogDirichletSum_one {D : ℕ} (χ : DirichletCharacter ℂ D) :
     finiteLogDirichletSum χ 1 = 0 := by simp [finiteLogDirichletSum]
 
 /-- Finite harmonic-logarithm partial sum $\sum_{n=1}^D \frac{\log n}{n}$. -/
 noncomputable def harmonicLogSum (D : ℕ) : ℝ := ∑ n ∈ Finset.Icc 1 D, Real.log (n : ℝ) / (n : ℝ)
+
 /-- At $D = 0$, the harmonic-logarithm partial sum vanishes. -/
 @[scoped simp] theorem harmonicLogSum_zero : harmonicLogSum 0 = 0 := by simp [harmonicLogSum]
+
 /-- At $D = 1$, the harmonic-logarithm partial sum vanishes. -/
 @[scoped simp] theorem harmonicLogSum_one : harmonicLogSum 1 = 0 := by simp [harmonicLogSum]
 
@@ -591,6 +618,7 @@ theorem finiteLogDirichletSum_eq_abel {D : ℕ} (χ : DirichletCharacter ℂ D) 
     dsimp only [w]
     push_cast
     ring
+
 private theorem finiteLogDirichletSum_sub_eq_abel {D : ℕ} (χ : DirichletCharacter ℂ D) {K M : ℕ}
     (hK : 1 ≤ K) (hKM : K ≤ M) :
     finiteLogDirichletSum χ M - finiteLogDirichletSum χ K =
@@ -609,6 +637,7 @@ private theorem finiteLogDirichletSum_sub_eq_abel {D : ℕ} (χ : DirichletChara
       omega
   rw [hunion, Finset.sum_union hdisj]
   ring
+
 private theorem exp_one_lt_three : Real.exp 1 < 3 := by
   have hpow : (5 / 6 : ℝ) ^ 6 ≤ Real.exp (-1 : ℝ) := by
     refine (pow_le_pow_left₀ (by norm_num)
@@ -833,6 +862,7 @@ theorem norm_logDeriv_LFunction_one_le_of_charSumBound {D : ℕ} [NeZero D]
   rw [logDeriv_apply, norm_div]
   exact div_le_div_of_nonneg_right (norm_deriv_LFunction_one_le_of_charSumBound hχ Mχ hMχ)
     (le_of_lt (norm_pos_iff.mpr hL1))
+
 private theorem sqrt_mul_one_add_log_div_le_two {D : ℕ} (hD : 2 ≤ D) :
     Real.sqrt (D : ℝ) * (1 + Real.log (D : ℝ)) / (D : ℝ) ≤ 2 := by
   have hD_pos : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr (by omega)
@@ -910,11 +940,13 @@ structure OddLogDerivRelation where
   valueOne : ℝ
   /-- Odd archimedean logarithmic-derivative shift $\Delta_{\mathrm{odd}}(D)$. -/
   archimedeanShift : ℝ
+
 /-- Predicate certifying a primitive odd quadratic character and its exact special values. -/
 def IsExactOddLogDeriv (R : OddLogDerivRelation) : Prop :=
   IsPrimitiveOddQuadratic R.character ∧ R.character.LFunction 0 = (R.valueZero : ℂ) ∧
     R.character.LFunction 1 = (R.valueOne : ℂ) ∧
     R.archimedeanShift = oddDigammaShift (R.conductorPred + 1)
+
 /-- Certified odd logarithmic-derivative records obey Davenport's identity and special-value law. -/
 theorem IsExactOddLogDeriv.identities {R : OddLogDerivRelation} (hR : IsExactOddLogDeriv R) :
     -logDeriv R.character.LFunction 0 - logDeriv R.character.LFunction 1 =
@@ -925,6 +957,7 @@ theorem IsExactOddLogDeriv.identities {R : OddLogDerivRelation} (hR : IsExactOdd
   have hone := LFunction_one_eq_pi_div_sqrt_mul_norm hχ
   rw [hL1, hL0, Complex.norm_real, Real.norm_eq_abs] at hone
   exact Complex.ofReal_injective hone
+
 /-- Numerical record of a partial-character-sum cap and linear-logarithmic coefficient. -/
 structure PolyaPartialSumBound where
   /-- Predecessor $m = D - 1$ of the positive modulus $D = m + 1$. -/
@@ -935,10 +968,12 @@ structure PolyaPartialSumBound where
   charSumCap : ℝ
   /-- Coefficient $1 + M_\chi / D$ of the linear $\log D$ remainder term. -/
   linearCoeff : ℝ
+
 /-- Predicate certifying uniform partial-character-sum bounds for a nonprincipal character. -/
 def IsCertifiedPolyaBound (P : PolyaPartialSumBound) : Prop :=
   0 < P.conductorPred ∧ P.character ≠ 1 ∧ (∀ n : ℕ, ‖partialCharSum P.character n‖ ≤ P.charSumCap) ∧
     P.linearCoeff = 1 + P.charSumCap / ((P.conductorPred + 1 : ℕ) : ℝ)
+
 /-- Certified partial-sum bounds yield explicit quadratic-logarithmic upper bounds. -/
 theorem IsCertifiedPolyaBound.deriv_and_logDeriv_bounds {P : PolyaPartialSumBound}
     (hP : IsCertifiedPolyaBound P) :
@@ -957,6 +992,7 @@ theorem IsCertifiedPolyaBound.deriv_and_logDeriv_bounds {P : PolyaPartialSumBoun
 /-- The Legendre–Kronecker quadratic Dirichlet character modulo a prime $p$. -/
 noncomputable def primeQuadChar (p : ℕ) [Fact p.Prime] : DirichletCharacter ℂ p :=
   (quadraticChar (ZMod p)).ringHomComp (Int.castRingHom ℂ)
+
 private theorem isPrimitiveOddQuadratic_primeQuadChar (p : ℕ) [Fact p.Prime] (hp4 : p % 4 = 3) :
     IsPrimitiveOddQuadratic (primeQuadChar p) := by
   have hp : p.Prime := Fact.out
@@ -972,10 +1008,12 @@ private theorem isPrimitiveOddQuadratic_primeQuadChar (p : ℕ) [Fact p.Prime] (
     exact ((Nat.dvd_prime hp).mp (DirichletCharacter.conductor_dvd_level _)).resolve_left
       fun h1 ↦ ne_one_of_odd hodd (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h1)
   exact ⟨hp.one_lt, hprim, hodd, (quadraticChar_isQuadratic (ZMod p)).comp (Int.castRingHom ℂ)⟩
+
 private theorem primeQuadChar_apply_sq (p : ℕ) [Fact p.Prime] (a : ZMod p) (ha : a ≠ 0) :
     primeQuadChar p (a ^ 2) = 1 := by
   rw [primeQuadChar, MulChar.ringHomComp_apply, quadraticChar_sq_one' ha]
   norm_num
+
 private theorem generalizedBernoulli_one_eq_sum_range {D : ℕ} [NeZero D]
     {χ : DirichletCharacter ℂ D} (hχ : χ ≠ 1) :
     χ.generalizedBernoulli 1 = ∑ k ∈ Finset.range D, χ k * ((k : ℂ) / (D : ℂ)) := by
@@ -986,9 +1024,11 @@ private theorem generalizedBernoulli_one_eq_sum_range {D : ℕ} [NeZero D]
 
 /-- The primitive odd quadratic Dirichlet character $\chi_{-3}$ modulo $3$. -/
 noncomputable def quadCharModThree : DirichletCharacter ℂ 3 := @primeQuadChar 3 ⟨by norm_num⟩
+
 /-- The primitive odd quadratic Dirichlet character $\chi_{-4}$ modulo $4$. -/
 noncomputable def quadCharModFour : DirichletCharacter ℂ 4 :=
   ZMod.χ₄.ringHomComp (Int.castRingHom ℂ)
+
 /-- The primitive odd quadratic Dirichlet character $\chi_{-7}$ modulo $7$. -/
 noncomputable def quadCharModSeven : DirichletCharacter ℂ 7 := @primeQuadChar 7 ⟨by norm_num⟩
 
@@ -1092,6 +1132,7 @@ theorem quadCharModSeven_specialValues :
     congr 1
     rw [norm_one, mul_one, Nat.cast_ofNat]
   exact ⟨hχ, hL0, hL1⟩
+
 private theorem mkExactOdd {m : ℕ} {χ : DirichletCharacter ℂ (m + 1)} {v0 v1 : ℝ}
     (hχ : IsPrimitiveOddQuadratic χ) (h0 : χ.LFunction 0 = (v0 : ℂ))
     (h1 : χ.LFunction 1 = (v1 : ℂ)) :
@@ -1106,6 +1147,7 @@ private theorem mkExactOdd {m : ℕ} {χ : DirichletCharacter ℂ (m + 1)} {v0 v
 /-- Concrete ground odd logarithmic-derivative relation at conductor $D = 3$. -/
 noncomputable def oddLogDerivModThree : OddLogDerivRelation :=
   ⟨2, quadCharModThree, 1 / 3, Real.pi / (3 * Real.sqrt 3), oddDigammaShift 3⟩
+
 /-- Certification and field-level functional-equation evaluation for $D = 3$. -/
 theorem isExactOddLogDeriv_modThree : IsExactOddLogDeriv oddLogDerivModThree ∧
     -logDeriv oddLogDerivModThree.character.LFunction 0 -
@@ -1119,6 +1161,7 @@ theorem isExactOddLogDeriv_modThree : IsExactOddLogDeriv oddLogDerivModThree ∧
 /-- Concrete ground odd logarithmic-derivative relation at conductor $D = 4$. -/
 noncomputable def oddLogDerivModFour : OddLogDerivRelation :=
   ⟨3, quadCharModFour, 1 / 2, Real.pi / 4, oddDigammaShift 4⟩
+
 /-- Certification and field-level functional-equation evaluation for $D = 4$. -/
 theorem isExactOddLogDeriv_modFour : IsExactOddLogDeriv oddLogDerivModFour ∧
     -logDeriv oddLogDerivModFour.character.LFunction 0 -
@@ -1128,9 +1171,11 @@ theorem isExactOddLogDeriv_modFour : IsExactOddLogDeriv oddLogDerivModFour ∧
         |oddLogDerivModFour.valueZero| := by
   obtain ⟨hχ, hL0, hL1⟩ := quadCharModFour_specialValues
   exact mkExactOdd hχ (hL0.trans (by norm_num)) hL1
+
 /-- Concrete ground odd logarithmic-derivative relation at conductor $D = 7$. -/
 noncomputable def oddLogDerivModSeven : OddLogDerivRelation :=
   ⟨6, quadCharModSeven, 1, Real.pi / Real.sqrt 7, oddDigammaShift 7⟩
+
 /-- Certification and field-level functional-equation evaluation for $D = 7$. -/
 theorem isExactOddLogDeriv_modSeven : IsExactOddLogDeriv oddLogDerivModSeven ∧
     -logDeriv oddLogDerivModSeven.character.LFunction 0 -
@@ -1140,6 +1185,7 @@ theorem isExactOddLogDeriv_modSeven : IsExactOddLogDeriv oddLogDerivModSeven ∧
         |oddLogDerivModSeven.valueZero| := by
   obtain ⟨hχ, hL0, hL1⟩ := quadCharModSeven_specialValues
   exact mkExactOdd hχ (hL0.trans (by norm_num)) hL1
+
 private theorem mkPolyaCert {P : PolyaPartialSumBound} (hm : 0 < P.conductorPred)
     (hχ : IsPrimitiveOddQuadratic P.character)
     (hcap : P.charSumCap = Real.sqrt ((P.conductorPred + 1 : ℕ) : ℝ) *
@@ -1151,9 +1197,11 @@ private theorem mkPolyaCert {P : PolyaPartialSumBound} (hm : 0 < P.conductorPred
   have hc : IsCertifiedPolyaBound P := ⟨hm, ne_one_of_odd hχ.2.2.1, fun n ↦ hcap ▸
     norm_partialCharSum_le_polyaVinogradov (by omega : 2 ≤ P.conductorPred + 1) hχ.2.1 n, hlin⟩
   exact ⟨hc, hc.deriv_and_logDeriv_bounds.1⟩
+
 /-- Concrete ground Pólya–Vinogradov partial-sum bound record at conductor $D = 3$. -/
 noncomputable def polyaBoundModThree : PolyaPartialSumBound :=
   ⟨2, quadCharModThree, Real.sqrt 3 * (1 + Real.log 3), 1 + Real.sqrt 3 * (1 + Real.log 3) / 3⟩
+
 /-- Certification and derivative bound evaluation for $\chi_{-3}$ modulo $3$. -/
 theorem isCertifiedPolyaBound_modThree : IsCertifiedPolyaBound polyaBoundModThree ∧
     ‖deriv polyaBoundModThree.character.LFunction 1‖ ≤ (1 / 2 : ℝ) *
@@ -1162,9 +1210,11 @@ theorem isCertifiedPolyaBound_modThree : IsCertifiedPolyaBound polyaBoundModThre
         Real.log ((polyaBoundModThree.conductorPred + 1 : ℕ) : ℝ) :=
   mkPolyaCert (by norm_num [polyaBoundModThree]) quadCharModThree_specialValues.1
     (by norm_num [polyaBoundModThree]) (by norm_num [polyaBoundModThree])
+
 /-- Concrete ground Pólya–Vinogradov partial-sum bound record at conductor $D = 4$. -/
 noncomputable def polyaBoundModFour : PolyaPartialSumBound :=
   ⟨3, quadCharModFour, Real.sqrt 4 * (1 + Real.log 4), 1 + Real.sqrt 4 * (1 + Real.log 4) / 4⟩
+
 /-- Certification and derivative bound evaluation for $\chi_{-4}$ modulo $4$. -/
 theorem isCertifiedPolyaBound_modFour : IsCertifiedPolyaBound polyaBoundModFour ∧
     ‖deriv polyaBoundModFour.character.LFunction 1‖ ≤ (1 / 2 : ℝ) *
@@ -1173,9 +1223,11 @@ theorem isCertifiedPolyaBound_modFour : IsCertifiedPolyaBound polyaBoundModFour 
         Real.log ((polyaBoundModFour.conductorPred + 1 : ℕ) : ℝ) :=
   mkPolyaCert (by norm_num [polyaBoundModFour]) quadCharModFour_specialValues.1
     (by norm_num [polyaBoundModFour]) (by norm_num [polyaBoundModFour])
+
 /-- Concrete ground Pólya–Vinogradov partial-sum bound record at conductor $D = 7$. -/
 noncomputable def polyaBoundModSeven : PolyaPartialSumBound :=
   ⟨6, quadCharModSeven, Real.sqrt 7 * (1 + Real.log 7), 1 + Real.sqrt 7 * (1 + Real.log 7) / 7⟩
+
 /-- Certification and derivative bound evaluation for $\chi_{-7}$ modulo $7$. -/
 theorem isCertifiedPolyaBound_modSeven : IsCertifiedPolyaBound polyaBoundModSeven ∧
     ‖deriv polyaBoundModSeven.character.LFunction 1‖ ≤ (1 / 2 : ℝ) *
@@ -1206,6 +1258,7 @@ theorem sharpness_even_character_digamma_shift_differs {D : ℕ} {χ : Dirichlet
   refine ⟨h0, hdiff, fun heq ↦ ?_⟩
   have hz : (-((Real.log 2 : ℝ) : ℂ)) = 0 := by rw [← hdiff, heq, sub_self]
   exact (Real.log_pos one_lt_two).ne' (Complex.ofReal_eq_zero.mp (neg_eq_zero.mp hz))
+
 /-- Sharpness of the quadratic $(\log D)^2$ main term on $[1, D]$. -/
 theorem sharpness_harmonic_log_sum_quadratic_lower_bound :
     (∀ D : ℕ, 1 ≤ D → (1 / 4 : ℝ) * (Real.log (D : ℝ)) ^ 2 ≤ harmonicLogSum D) ∧
@@ -1253,6 +1306,7 @@ theorem sharpness_harmonic_log_sum_quadratic_lower_bound :
 /-- Entire perturbation $(\varepsilon + s(1 - s))\,L(s, \chi_{-4})$ as $\varepsilon \to 0^+$. -/
 noncomputable def perturbationModFour (ε : ℝ) (s : ℂ) : ℂ :=
   ((ε : ℂ) + s * (1 - s)) * quadCharModFour.LFunction s
+
 private theorem logDeriv_perturbationModFour_props {ε : ℝ} (hε : 0 < ε) :
     logDeriv (perturbationModFour ε) 0 = 1 / (ε : ℂ) + logDeriv quadCharModFour.LFunction 0 ∧
       logDeriv (perturbationModFour ε) 1 = -1 / (ε : ℂ) + logDeriv quadCharModFour.LFunction 1 ∧
@@ -1378,6 +1432,7 @@ theorem sharpness_principal_char_linear_growth {D : ℕ} [NeZero D] (hD : 2 ≤ 
     push_cast [k]
     linarith [le_max_right 0 B, Nat.lt_floor_add_one (max 0 B)]
   nlinarith [show (1 : ℝ) ≤ (D.totient : ℝ) by exact_mod_cast htot_pos, Nat.cast_nonneg (α := ℝ) k]
+
 /-- Sharpness of the integer monotonicity cutoff $n \ge 3$ for $n \mapsto \frac{\log n}{n}$. -/
 theorem sharpness_log_div_self_not_antitone_below_three :
     Real.log 1 / 1 < Real.log 2 / 2 ∧ Real.log 2 / 2 < Real.log 3 / 3 := by

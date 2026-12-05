@@ -684,6 +684,7 @@ end ChainColimit
 section EmbeddingTheorem
 
 private abbrev ThetaIdx (κ : Cardinal.{u}) : Type u := Shrink.{u} (Set.Iio κ)
+
 private noncomputable def thetaVal {κ : Cardinal.{u}} (t : ThetaIdx κ) : Cardinal.{u} :=
   ((equivShrink.{u} (Set.Iio κ)).symm t).1
 
@@ -705,22 +706,28 @@ private abbrev KappaSysIdx (G : Type u) [Group G] (κ : Cardinal.{u}) : Type u :
 
 private noncomputable def kappaWitnessOver {G : Type u} [Group G] {κ : Cardinal.{u}}
     (idx : KappaSysIdx G κ) : Type u := Classical.choose idx.2.2
+
 private noncomputable instance instGroupKappaWitnessOver {G : Type u} [Group G]
     {κ : Cardinal.{u}} (idx : KappaSysIdx G κ) : Group (kappaWitnessOver idx) :=
   idx.2.2.choose_spec.choose
+
 private noncomputable def kappaWitnessOverHom {G : Type u} [Group G] {κ : Cardinal.{u}}
     (idx : KappaSysIdx G κ) : G →* kappaWitnessOver idx :=
   idx.2.2.choose_spec.choose_spec.choose
+
 private noncomputable def kappaWitnessOverSol {G : Type u} [Group G] {κ : Cardinal.{u}}
     (idx : KappaSysIdx G κ) : (thetaVal idx.1.1).ord.ToType → kappaWitnessOver idx :=
   idx.2.2.choose_spec.choose_spec.choose_spec.choose
+
 private noncomputable abbrev kappaWitnessSubgroup {G : Type u} [Group G] {κ : Cardinal.{u}}
     (idx : KappaSysIdx G κ) : Subgroup (kappaWitnessOver idx) :=
   Subgroup.closure (Set.range (kappaWitnessOverHom idx) ∪ Set.range (kappaWitnessOverSol idx))
+
 private noncomputable def kappaWitnessHom {G : Type u} [Group G] {κ : Cardinal.{u}}
     (idx : KappaSysIdx G κ) : G →* kappaWitnessSubgroup idx :=
   (kappaWitnessOverHom idx).codRestrict (kappaWitnessSubgroup idx) fun g ↦
     Subgroup.subset_closure (Or.inl ⟨g, rfl⟩)
+
 private noncomputable def kappaWitnessSol {G : Type u} [Group G] {κ : Cardinal.{u}}
     (idx : KappaSysIdx G κ) : (thetaVal idx.1.1).ord.ToType → kappaWitnessSubgroup idx :=
   fun x ↦ ⟨kappaWitnessOverSol idx x, Subgroup.subset_closure (Or.inr ⟨x, rfl⟩)⟩
@@ -735,6 +742,7 @@ private theorem kappaWitness_spec {G : Type u} [Group G] {κ : Cardinal.{u}}
 
 private noncomputable abbrev ecStepκ (G : Type u) [Group G] (κ : Cardinal.{u}) : Type u :=
   Monoid.PushoutI (kappaWitnessHom (G := G) (κ := κ))
+
 private noncomputable def ecStepκHom (G : Type u) [Group G] (κ : Cardinal.{u}) :
     G →* ecStepκ G κ := Monoid.PushoutI.base (kappaWitnessHom (G := G) (κ := κ))
 

@@ -621,21 +621,30 @@ instance : Module R (CompatibleCentralExtension R L V ω) where
   zero_smul a := by ext <;> exact zero_smul _ _
 
 @[simp] theorem zero_base : (0 : CompatibleCentralExtension R L V ω).base = 0 := rfl
+
 @[simp] theorem zero_fiber : (0 : CompatibleCentralExtension R L V ω).fiber = 0 := rfl
+
 @[simp] theorem add_base (p q : CompatibleCentralExtension R L V ω) :
     (p + q).base = p.base + q.base := rfl
+
 @[simp] theorem add_fiber (p q : CompatibleCentralExtension R L V ω) :
     (p + q).fiber = p.fiber + q.fiber := rfl
+
 @[simp] theorem neg_base (p : CompatibleCentralExtension R L V ω) :
     (-p).base = -p.base := rfl
+
 @[simp] theorem neg_fiber (p : CompatibleCentralExtension R L V ω) :
     (-p).fiber = -p.fiber := rfl
+
 @[simp] theorem sub_base (p q : CompatibleCentralExtension R L V ω) :
     (p - q).base = p.base - q.base := by simp [sub_eq_add_neg]
+
 @[simp] theorem sub_fiber (p q : CompatibleCentralExtension R L V ω) :
     (p - q).fiber = p.fiber - q.fiber := by simp [sub_eq_add_neg]
+
 @[simp] theorem smul_base (r : R) (p : CompatibleCentralExtension R L V ω) :
     (r • p).base = r • p.base := rfl
+
 @[simp] theorem smul_fiber (r : R) (p : CompatibleCentralExtension R L V ω) :
     (r • p).fiber = r • p.fiber := rfl
 

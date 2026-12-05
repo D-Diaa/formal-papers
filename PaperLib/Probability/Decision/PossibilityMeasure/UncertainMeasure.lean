@@ -660,17 +660,22 @@ namespace IsRegularUncertainDist
 
 /-- Continuity of a regular uncertainty distribution. -/
 lemma continuous {Φ : ℝ → ℝ} (hΦ : IsRegularUncertainDist Φ) : Continuous Φ := hΦ.1
+
 /-- Unit-interval range of a regular uncertainty distribution. -/
 lemma mem_Icc {Φ : ℝ → ℝ} (hΦ : IsRegularUncertainDist Φ) (x : ℝ) :
     Φ x ∈ Icc (0 : ℝ) 1 := hΦ.2.1 x
+
 /-- Monotonicity of a regular uncertainty distribution. -/
 lemma monotone {Φ : ℝ → ℝ} (hΦ : IsRegularUncertainDist Φ) : Monotone Φ := hΦ.2.2.1
+
 /-- Strict monotonicity on `{x | 0 < Φ x ∧ Φ x < 1}` of a regular uncertainty distribution. -/
 lemma strictMonoOn {Φ : ℝ → ℝ} (hΦ : IsRegularUncertainDist Φ) :
     StrictMonoOn Φ {x | 0 < Φ x ∧ Φ x < 1} := hΦ.2.2.2.1
+
 /-- Limit `0` at `-∞` of a regular uncertainty distribution. -/
 lemma tendsto_atBot {Φ : ℝ → ℝ} (hΦ : IsRegularUncertainDist Φ) :
     Tendsto Φ atBot (𝓝 0) := hΦ.2.2.2.2.1
+
 /-- Limit `1` at `+∞` of a regular uncertainty distribution. -/
 lemma tendsto_atTop {Φ : ℝ → ℝ} (hΦ : IsRegularUncertainDist Φ) :
     Tendsto Φ atTop (𝓝 1) := hΦ.2.2.2.2.2

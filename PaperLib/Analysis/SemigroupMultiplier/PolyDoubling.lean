@@ -81,6 +81,7 @@ theorem isPolyDoublingMeasure_iff :
   Iff.rfl
 
 theorem IsPolyDoublingMeasure.dim_pos (h : IsPolyDoublingMeasure μ d C) : 0 < d := h.1
+
 theorem IsPolyDoublingMeasure.const_pos (h : IsPolyDoublingMeasure μ d C) : 0 < C := h.2.1
 
 theorem IsPolyDoublingMeasure.measure_ball_mul_le (h : IsPolyDoublingMeasure μ d C)

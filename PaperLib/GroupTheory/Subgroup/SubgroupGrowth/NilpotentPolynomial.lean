@@ -369,8 +369,10 @@ def centralPolyBounds : ℕ → (ℕ → ℕ → ℕ) × (ℕ → ℕ) × (ℕ �
 /-- Universal polynomial degree bound for multiplication in a central cyclic series of length
 `r`. -/
 def centralMulDeg (r d₁ d₂ : ℕ) : ℕ := (centralPolyBounds r).1 d₁ d₂
+
 /-- Universal polynomial degree bound for signed discrete products in length `r`. -/
 def centralProdDeg (r d : ℕ) : ℕ := (centralPolyBounds r).2.1 d
+
 /-- Universal polynomial degree bound for iterated series-central automorphisms in length `r`. -/
 def centralAutDeg (r d q : ℕ) : ℕ := (centralPolyBounds r).2.2 d q
 

@@ -530,6 +530,7 @@ theorem AdmitsMackaySistoHierarchy.isUndistortedWRT.{u} {G : Type u} [Group G] {
     {S_H : ∀ k, Set (H k)} {hSH : ∀ k, Subgroup.closure (S_H k) = ⊤}
     (hadm : AdmitsMackaySistoHierarchy.{u} hS hSH) (k : κ) :
     (H k).IsUndistortedWRT (hSH k) hS := hadm.1 k
+
 /-- Generator-change invariance of `Group.AdmitsMackaySistoHierarchy`: when the peripheral index
 type `κ` is finite, admitting a Mackay–Sisto blowup hierarchy for one choice of finite generating
 sets `(S, S_H)` implies admitting one for every other choice of finite generating sets `(S', S_H')`

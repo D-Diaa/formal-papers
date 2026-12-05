@@ -421,20 +421,26 @@ noncomputable instance instModule : Module K (OmegaModule K lam α hlam) where
 
 /-- `toPoly` sends `0` to `0`. -/
 @[simp] theorem toPoly_zero : (0 : OmegaModule K lam α hlam).toPoly = 0 := rfl
+
 /-- `toPoly` preserves addition. -/
 @[simp] theorem toPoly_add (u v : OmegaModule K lam α hlam) :
     (u + v).toPoly = u.toPoly + v.toPoly := rfl
+
 /-- `toPoly` preserves negation. -/
 @[simp] theorem toPoly_neg (u : OmegaModule K lam α hlam) : (-u).toPoly = -u.toPoly := rfl
+
 /-- `toPoly` preserves subtraction. -/
 @[simp] theorem toPoly_sub (u v : OmegaModule K lam α hlam) :
     (u - v).toPoly = u.toPoly - v.toPoly := rfl
+
 /-- `toPoly` preserves `ℕ`-scalar multiplication. -/
 @[simp] theorem toPoly_nsmul (n : ℕ) (u : OmegaModule K lam α hlam) :
     (n • u).toPoly = n • u.toPoly := rfl
+
 /-- `toPoly` preserves `ℤ`-scalar multiplication. -/
 @[simp] theorem toPoly_zsmul (n : ℤ) (u : OmegaModule K lam α hlam) :
     (n • u).toPoly = n • u.toPoly := rfl
+
 /-- `toPoly` preserves `K`-scalar multiplication. -/
 @[simp] theorem toPoly_smul (c : K) (u : OmegaModule K lam α hlam) :
     (c • u).toPoly = c • u.toPoly := rfl

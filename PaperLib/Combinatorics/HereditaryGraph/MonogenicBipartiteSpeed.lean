@@ -125,38 +125,50 @@ theorem not_subdividedThreeStar_adj_none_none (i j k : ℕ) :
 
 @[simp, grind =] theorem subdividedThreeStar_adj_none_some_inl {i j k : ℕ} (a : Fin i) :
     (subdividedThreeStar i j k).Adj none (some (.inl a)) ↔ a.1 = 0 := Iff.rfl
+
 @[simp, grind =] theorem subdividedThreeStar_adj_some_inl_none {i j k : ℕ} (a : Fin i) :
     (subdividedThreeStar i j k).Adj (some (.inl a)) none ↔ a.1 = 0 := Iff.rfl
+
 @[simp, grind =] theorem subdividedThreeStar_adj_none_some_inr_inl {i j k : ℕ} (b : Fin j) :
     (subdividedThreeStar i j k).Adj none (some (.inr (.inl b))) ↔ b.1 = 0 := Iff.rfl
+
 @[simp, grind =] theorem subdividedThreeStar_adj_some_inr_inl_none {i j k : ℕ} (b : Fin j) :
     (subdividedThreeStar i j k).Adj (some (.inr (.inl b))) none ↔ b.1 = 0 := Iff.rfl
+
 @[simp, grind =] theorem subdividedThreeStar_adj_none_some_inr_inr {i j k : ℕ} (c : Fin k) :
     (subdividedThreeStar i j k).Adj none (some (.inr (.inr c))) ↔ c.1 = 0 := Iff.rfl
+
 @[simp, grind =] theorem subdividedThreeStar_adj_some_inr_inr_none {i j k : ℕ} (c : Fin k) :
     (subdividedThreeStar i j k).Adj (some (.inr (.inr c))) none ↔ c.1 = 0 := Iff.rfl
+
 @[simp, grind =] theorem subdividedThreeStar_adj_some_inl_some_inl {i j k : ℕ} (a₁ a₂ : Fin i) :
     (subdividedThreeStar i j k).Adj (some (.inl a₁)) (some (.inl a₂)) ↔
       (pathGraph i).Adj a₁ a₂ := Iff.rfl
+
 @[simp, grind =] theorem subdividedThreeStar_adj_some_inr_inl_some_inr_inl {i j k : ℕ}
     (b₁ b₂ : Fin j) :
     (subdividedThreeStar i j k).Adj (some (.inr (.inl b₁))) (some (.inr (.inl b₂))) ↔
       (pathGraph j).Adj b₁ b₂ := Iff.rfl
+
 @[simp, grind =] theorem subdividedThreeStar_adj_some_inr_inr_some_inr_inr {i j k : ℕ}
     (c₁ c₂ : Fin k) :
     (subdividedThreeStar i j k).Adj (some (.inr (.inr c₁))) (some (.inr (.inr c₂))) ↔
       (pathGraph k).Adj c₁ c₂ := Iff.rfl
+
 @[simp] theorem not_subdividedThreeStar_adj_some_inl_some_inr {i j k : ℕ} (a : Fin i)
     (x : Fin j ⊕ Fin k) :
     ¬ (subdividedThreeStar i j k).Adj (some (.inl a)) (some (.inr x)) := by
   rcases x with b | c <;> exact id
+
 @[simp] theorem not_subdividedThreeStar_adj_some_inr_some_inl {i j k : ℕ} (x : Fin j ⊕ Fin k)
     (a : Fin i) :
     ¬ (subdividedThreeStar i j k).Adj (some (.inr x)) (some (.inl a)) := by
   rcases x with b | c <;> exact id
+
 @[simp] theorem not_subdividedThreeStar_adj_some_inr_inl_some_inr_inr {i j k : ℕ} (b : Fin j)
     (c : Fin k) :
     ¬ (subdividedThreeStar i j k).Adj (some (.inr (.inl b))) (some (.inr (.inr c))) := id
+
 @[simp] theorem not_subdividedThreeStar_adj_some_inr_inr_some_inr_inl {i j k : ℕ} (c : Fin k)
     (b : Fin j) :
     ¬ (subdividedThreeStar i j k).Adj (some (.inr (.inr c))) (some (.inr (.inl b))) := id

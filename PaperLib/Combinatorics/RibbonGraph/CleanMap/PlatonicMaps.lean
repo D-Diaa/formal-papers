@@ -276,8 +276,11 @@ def tetraMap : PaperLib.RibbonGraph.{0} :=
   ofFaceEdgeRev (Fin 12) (polyFacePerm 4) tetraEdgeRev isPerfectMatching_tetraEdgeRev
 
 private def tetraVOf : Fin 12 → Fin 4 := ![0, 1, 2, 2, 3, 0, 1, 0, 3, 3, 2, 1]
+
 private def tetraRep : Fin 4 → Fin 12 := ![0, 1, 2, 4]
+
 private def tetraKStep : Fin 12 → ℕ := ![0, 0, 0, 2, 0, 1, 1, 2, 2, 1, 1, 2]
+
 private def tetraSteps : Fin 4 → List Bool :=
   ![[], [false, true, true], [true, false], [true, true, false]]
 

@@ -78,6 +78,7 @@ code `C : Set (ι → α)` if `i ∉ I`, `I.card ≤ r`, and any two codewords i
 also agree at `i`. -/
 def IsRecoveringSet {ι α : Type*} (C : Set (ι → α)) (r : ℕ) (i : ι) (I : Finset ι) : Prop :=
   i ∉ I ∧ I.card ≤ r ∧ ∀ c₁ ∈ C, ∀ c₂ ∈ C, (∀ j ∈ I, c₁ j = c₂ j) → c₁ i = c₂ i
+
 /-- Defining conjunction for `IsRecoveringSet`. -/
 theorem isRecoveringSet_def {ι α : Type*} (C : Set (ι → α)) (r : ℕ) (i : ι) (I : Finset ι) :
     IsRecoveringSet C r i I ↔
@@ -111,17 +112,21 @@ namespace IsRecoveringSet
 /-- The target coordinate `i` never belongs to an `r`-recovering set `I` for `i`. -/
 theorem notMem {ι α : Type*} {C : Set (ι → α)} {r : ℕ} {i : ι} {I : Finset ι}
     (h : IsRecoveringSet C r i I) : i ∉ I := h.1
+
 /-- An `r`-recovering set has cardinality at most `r`. -/
 theorem card_le {ι α : Type*} {C : Set (ι → α)} {r : ℕ} {i : ι} {I : Finset ι}
     (h : IsRecoveringSet C r i I) : I.card ≤ r := h.2.1
+
 /-- Codewords in `C` agreeing on an `r`-recovering set `I` for `i` agree at `i`. -/
 theorem eq_of_eq_on {ι α : Type*} {C : Set (ι → α)} {r : ℕ} {i : ι} {I : Finset ι}
     (h : IsRecoveringSet C r i I) {c₁ c₂ : ι → α} (hc₁ : c₁ ∈ C) (hc₂ : c₂ ∈ C)
     (heq : ∀ j ∈ I, c₁ j = c₂ j) : c₁ i = c₂ i := h.2.2 c₁ hc₁ c₂ hc₂ heq
+
 /-- Enlarging the locality bound `r ≤ r'` preserves `IsRecoveringSet`. -/
 theorem mono_right {ι α : Type*} {C : Set (ι → α)} {r r' : ℕ} {i : ι} {I : Finset ι}
     (h : IsRecoveringSet C r i I) (hr : r ≤ r') : IsRecoveringSet C r' i I :=
   ⟨h.1, h.2.1.trans hr, h.2.2⟩
+
 /-- Passing to a subcode `C' ⊆ C` preserves `IsRecoveringSet`. -/
 theorem anti_left {ι α : Type*} {C C' : Set (ι → α)} {r : ℕ} {i : ι} {I : Finset ι}
     (h : IsRecoveringSet C r i I) (hsub : C' ⊆ C) : IsRecoveringSet C' r i I :=
@@ -157,6 +162,7 @@ theorem isRecoveringSet_arrowCongr_iff {ι ι' α α' : Type*} {C : Set (ι → 
 least one finite `r`-recovering set `I : Finset ι` in `C`. -/
 def HasLocality {ι α : Type*} (C : Set (ι → α)) (r : ℕ) : Prop :=
   ∀ i : ι, ∃ I : Finset ι, IsRecoveringSet C r i I
+
 /-- Defining universal quantifier for `HasLocality`. -/
 theorem hasLocality_def {ι α : Type*} (C : Set (ι → α)) (r : ℕ) :
     HasLocality C r ↔ ∀ i : ι, ∃ I : Finset ι, IsRecoveringSet C r i I := Iff.rfl
@@ -166,9 +172,11 @@ namespace HasLocality
 /-- Monotonicity of `HasLocality` in the locality parameter `r ≤ r'`. -/
 theorem mono {ι α : Type*} {C : Set (ι → α)} {r r' : ℕ} (h : HasLocality C r) (hr : r ≤ r') :
     HasLocality C r' := fun i ↦ let ⟨I, hI⟩ := h i; ⟨I, hI.mono_right hr⟩
+
 /-- Passing to a subcode `C' ⊆ C` preserves `HasLocality`. -/
 theorem anti_set {ι α : Type*} {C C' : Set (ι → α)} {r : ℕ} (h : HasLocality C r)
     (hsub : C' ⊆ C) : HasLocality C' r := fun i ↦ let ⟨I, hI⟩ := h i; ⟨I, hI.anti_left hsub⟩
+
 /-- Transporting a code along coordinate and alphabet equivalences preserves `HasLocality`. -/
 theorem map_equiv {ι ι' α α' : Type*} {C : Set (ι → α)} {r : ℕ} (h : HasLocality C r)
     (eι : ι ≃ ι') (eα : α ≃ α') : HasLocality (Equiv.arrowCongr eι eα '' C) r := fun i' ↦
@@ -191,6 +199,7 @@ theorem hasLocality_arrowCongr_iff {ι ι' α α' : Type*} {C : Set (ι → α)}
 if `i ∈ R` and `R.erase i` is an `r`-recovering set for `i` in `C`. -/
 def IsExtendedRecoveringSet {ι α : Type*} [DecidableEq ι] (C : Set (ι → α)) (r : ℕ) (i : ι)
     (R : Finset ι) : Prop := i ∈ R ∧ IsRecoveringSet C r i (R.erase i)
+
 /-- Defining conjunction for `IsExtendedRecoveringSet`. -/
 theorem isExtendedRecoveringSet_def {ι α : Type*} [DecidableEq ι] (C : Set (ι → α)) (r : ℕ)
     (i : ι) (R : Finset ι) :
@@ -206,9 +215,11 @@ namespace IsExtendedRecoveringSet
 /-- The target coordinate `i` belongs to any extended `r`-recovering set `R` for `i`. -/
 theorem mem {ι α : Type*} [DecidableEq ι] {C : Set (ι → α)} {r : ℕ} {i : ι} {R : Finset ι}
     (h : IsExtendedRecoveringSet C r i R) : i ∈ R := h.1
+
 /-- Erasing `i` from an extended `r`-recovering set `R` yields an `r`-recovering set for `i`. -/
 theorem isRecoveringSet_erase {ι α : Type*} [DecidableEq ι] {C : Set (ι → α)} {r : ℕ} {i : ι}
     {R : Finset ι} (h : IsExtendedRecoveringSet C r i R) : IsRecoveringSet C r i (R.erase i) := h.2
+
 /-- Every extended `r`-recovering set has cardinality at most `r + 1`. -/
 theorem card_le_succ {ι α : Type*} [DecidableEq ι] {C : Set (ι → α)} {r : ℕ} {i : ι}
     {R : Finset ι} (h : IsExtendedRecoveringSet C r i R) : R.card ≤ r + 1 := by
@@ -226,6 +237,7 @@ section RecoverableClosure
 to `C : Set (ι → α)` is the set of coordinates uniquely determined on `C` by restriction to `S₀`. -/
 def recoverableClosure {ι α : Type*} (C : Set (ι → α)) (S₀ : Set ι) : Set ι :=
   {i : ι | ∀ c₁ ∈ C, ∀ c₂ ∈ C, (∀ j ∈ S₀, c₁ j = c₂ j) → c₁ i = c₂ i}
+
 /-- Explicit set-builder formula for `recoverableClosure`. -/
 theorem recoverableClosure_def {ι α : Type*} (C : Set (ι → α)) (S₀ : Set ι) :
     recoverableClosure C S₀ =
@@ -239,6 +251,7 @@ theorem mem_recoverableClosure {ι α : Type*} {C : Set (ι → α)} {S₀ : Set
 /-- Every coordinate in `S₀` belongs to `recoverableClosure C S₀`. -/
 theorem subset_recoverableClosure {ι α : Type*} (C : Set (ι → α)) (S₀ : Set ι) :
     S₀ ⊆ recoverableClosure C S₀ := fun i hi _ _ _ _ heq ↦ heq i hi
+
 /-- Monotonicity of `recoverableClosure` in the seed set `S₀`. -/
 theorem recoverableClosure_mono {ι α : Type*} {C : Set (ι → α)} {S₀ S₁ : Set ι} (h : S₀ ⊆ S₁) :
     recoverableClosure C S₀ ⊆ recoverableClosure C S₁ :=
@@ -364,6 +377,7 @@ private lemma nat_ceil_mul_div_cancel_right {M r : ℕ} (hr : 1 ≤ r) :
 `Nat.card C = (Fintype.card α) ^ k`, and `HasLocality C r`. -/
 def IsLRC {ι α : Type*} [Fintype ι] [Fintype α] (C : Set (ι → α)) (k r : ℕ) : Prop :=
   1 ≤ r ∧ r ≤ k ∧ k ≤ Fintype.card ι ∧ Nat.card C = (Fintype.card α) ^ k ∧ HasLocality C r
+
 /-- Defining conjunction for `IsLRC`. -/
 theorem isLRC_def {ι α : Type*} [Fintype ι] [Fintype α] (C : Set (ι → α)) (k r : ℕ) :
     IsLRC C k r ↔
@@ -381,6 +395,7 @@ theorem isLRC_iff {ι α : Type*} [Fintype ι] [Fintype α] {C : Set (ι → α)
 def IsOptimalLRC {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq α] (C : Set (ι → α))
     (k r : ℕ) : Prop :=
   IsLRC C k r ∧ C.hammingMinDist = Fintype.card ι - k - ⌈(k : ℚ) / r⌉₊ + 2
+
 /-- Defining conjunction for `IsOptimalLRC`. -/
 theorem isOptimalLRC_def {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq α]
     (C : Set (ι → α)) (k r : ℕ) :
@@ -398,6 +413,7 @@ theorem isOptimalLRC_iff {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq 
 `Module.finrank F C = k`, and `HasLocality (C : Set (ι → F)) r`. -/
 def IsLinearLRC {F ι : Type*} [Field F] [Fintype ι] (C : LinearCode F ι) (k r : ℕ) : Prop :=
   1 ≤ r ∧ r ≤ k ∧ k ≤ Fintype.card ι ∧ Module.finrank F C = k ∧ HasLocality (C : Set (ι → F)) r
+
 /-- Defining conjunction for `IsLinearLRC`. -/
 theorem isLinearLRC_def {F ι : Type*} [Field F] [Fintype ι] (C : LinearCode F ι) (k r : ℕ) :
     IsLinearLRC C k r ↔ 1 ≤ r ∧ r ≤ k ∧ k ≤ Fintype.card ι ∧ Module.finrank F C = k ∧
@@ -414,6 +430,7 @@ theorem isLinearLRC_iff {F ι : Type*} [Field F] [Fintype ι] {C : LinearCode F 
 def IsOptimalLinearLRC {F ι : Type*} [Field F] [DecidableEq F] [Fintype ι] (C : LinearCode F ι)
     (k r : ℕ) : Prop :=
   IsLinearLRC C k r ∧ (C : Set (ι → F)).hammingMinDist = Fintype.card ι - k - ⌈(k : ℚ) / r⌉₊ + 2
+
 /-- Defining conjunction for `IsOptimalLinearLRC`. -/
 theorem isOptimalLinearLRC_def {F ι : Type*} [Field F] [DecidableEq F] [Fintype ι]
     (C : LinearCode F ι) (k r : ℕ) :
@@ -785,11 +802,13 @@ nontrivial alphabet. -/
 theorem rate_le {ι α : Type*} [Fintype ι] [Fintype α] [Nontrivial α] {C : Set (ι → α)}
     {k r : ℕ} (h : IsLRC C k r) : (k : ℚ) / Fintype.card ι ≤ (r : ℚ) / (r + 1) :=
   h.2.2.2.2.rate_le (h.1.trans h.2.1) h.1 h.2.2.2.1
+
 /-- Non-truncation bound `k + ⌈(k : ℚ) / r⌉₊ ≤ Fintype.card ι` for an `(n, k, r)`-LRC over a
 nontrivial alphabet. -/
 theorem add_ceil_div_le_card {ι α : Type*} [Fintype ι] [Fintype α] [Nontrivial α]
     {C : Set (ι → α)} {k r : ℕ} (h : IsLRC C k r) : k + ⌈(k : ℚ) / r⌉₊ ≤ Fintype.card ι :=
   h.2.2.2.2.add_ceil_div_le_card h.1 h.2.2.2.1
+
 /-- Singleton-type minimum distance bound for an `(n, k, r)`-LRC over a nontrivial alphabet. -/
 theorem hammingMinDist_le {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq α] [Nontrivial α]
     {C : Set (ι → α)} {k r : ℕ} (h : IsLRC C k r) :
@@ -804,10 +823,12 @@ namespace IsLinearLRC
 theorem rate_le {F ι : Type*} [Field F] [Fintype ι] {C : LinearCode F ι} {k r : ℕ}
     (h : IsLinearLRC C k r) : (k : ℚ) / Fintype.card ι ≤ (r : ℚ) / (r + 1) :=
   h.2.2.2.2.rate_le_of_linearCode (h.1.trans h.2.1) h.1 h.2.2.2.1
+
 /-- Non-truncation bound `k + ⌈(k : ℚ) / r⌉₊ ≤ Fintype.card ι` for a linear `[n, k, r]`-LRC. -/
 theorem add_ceil_div_le_card {F ι : Type*} [Field F] [Fintype ι] {C : LinearCode F ι} {k r : ℕ}
     (h : IsLinearLRC C k r) : k + ⌈(k : ℚ) / r⌉₊ ≤ Fintype.card ι :=
   h.2.2.2.2.add_ceil_div_le_card_of_linearCode h.1 h.2.2.2.1
+
 /-- Singleton-type minimum distance bound for a linear `[n, k, r]`-LRC. -/
 theorem hammingMinDist_le {F ι : Type*} [Field F] [DecidableEq F] [Fintype ι]
     {C : LinearCode F ι} {k r : ℕ} (h : IsLinearLRC C k r) :

@@ -699,6 +699,7 @@ end Boundaries
 section Witnesses
 
 private instance : Fact (Nat.Prime 2) := ⟨by decide⟩
+
 private instance : Fact (Nat.Prime 3) := ⟨by decide⟩
 
 /-- The projective line `ℙ F (Fin 2 → F)` is properly `2`-colorable avoiding `2`-dimensional

@@ -6,21 +6,23 @@ import Mathlib.MeasureTheory.Function.Floor
 /-!
 # Dyadic Ball-Restricted Trotter Survival Proxy
 
-This file proves the uniform scale-invariant small-time ball survival lower bound
-(`ProbabilityTheory.exists_smallTime_ball_survival_ge_half`): there exists a constant $c_1 > 0$
-such that for all $r > 0$, all $t \in (0, c_1 \Phi_{\beta,\alpha}(r)]$, all $y_0 \in \mathbb{R}^d$,
-and all $x \in B(y_0, r/2)$,
-$$\frac{1}{2} \le \mathrm{survivalProb}\,(p_{B(y_0, r)})\,B(y_0, r)\,t\,x.$$
+This file constructs the dyadic ball-restricted Trotter survival proxy `ballSurvLim` for a jump
+Hunt heat kernel and establishes its core structural properties and lower bounds:
 
-The proof combines:
-1. A discrete-time Lévy reflection lower bound for the ball-restricted whole-space step operator
-   $Q_h f(x) = \mathbf{1}_B(x) \int_B p(h, x, y) f(y)\,dy$ using the uniform small-time exterior
-   transition tail bound (`exists_smallTime_exterior_transitionProb_le`).
-2. A monotone dyadic Trotter limit $v(t, x)$ satisfying $P_t^B \mathbf{1}_B \le v(t)$ and
-   $v(t + 2^{-m}) \le Q_{2^{-m}} v(t)$.
-3. Variational resolvent identification showing $\int_B v(t) = \int_B P_t^B \mathbf{1}_B$ for all
-   $t > 0$ via `tendsto_of_antitone_of_tendsto_laplace`, followed by continuity of
-   `survivalProb` on bounded open balls (`continuousOn_survivalProb_of_isBounded`).
+1. **Ball-restricted step operator (`ballStep`)**: for $h > 0$,
+   $(Q_h^B f)(x) = \mathbf{1}_B(x) \int_B p(h, x, y) f(y)\,dy$, together with monotonicity,
+   sub-semigroup comparison $Q_{h_1}^B Q_{h_2}^B \le Q_{h_1 + h_2}^B$, domination of the killed
+   semigroup $P_{m h}^B \le (Q_h^B)^m$, and a discrete-time Lévy reflection lower bound on
+   $(Q_h^B)^m \mathbf{1}_B$ from uniform exterior transition tail bounds at radius $r / 4$.
+2. **Dyadic Trotter limit (`dyadBallOp`, `ballSurvLim`)**: the monotone dyadic limit
+   $v_B(t, x) = \inf_{n \in \mathbb{N}} (S^B_{\lfloor 2^n t_+ \rfloor / 2^n} \mathbf{1}_B)(x)$,
+   satisfying measurability, $0 \le v_B \le 1$, antitonicity in $t \ge 0$ (`ballSurvLim_props`),
+   the dyadic shift inequality $v_B(t + 2^{-m}, x) \le Q_{2^{-m}}^B v_B(t)(x)$
+   (`ballSurvLim_shift_le_ballStep`), and domination of the killed survival probability
+   (`survivalProb_le_ballSurvLim`).
+3. **Uniform proxy lower bound (`ballSurvLim_ge_of_exterior_le`)**: if the exterior transition
+   probability out of radius $r / 4$ is at most $\eta$ on $(0, t]$, then
+   $1 - 2\eta \le v_{B(y_0, r)}(t, z)$ for all $z \in B(y_0, r / 2)$.
 -/
 
 open MeasureTheory Filter Topology Set PaperLib.ProbabilityTheory

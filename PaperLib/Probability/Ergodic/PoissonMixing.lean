@@ -45,11 +45,13 @@ private lemma measurableSet_eval {α : Type*} [MeasurableSpace α] {k : ℕ}
     {S : Fin k → Set α} (hS : ∀ i, MeasurableSet (S i)) {B : Set (Fin k → ℝ≥0∞)}
     (hB : MeasurableSet B) : MeasurableSet {μ : Measure α | (fun i ↦ μ (S i)) ∈ B} :=
   hB.preimage (measurable_pi_iff.mpr fun i ↦ Measure.measurable_coe (hS i))
+
 private def boundedEvalSets (E M : Type*) [NormedAddCommGroup E] [MeasurableSpace E]
     [MeasurableSpace M] : Set (Set (Measure (E × M))) :=
   {D | ∃ (k : ℕ) (R : ℝ) (S : Fin k → Set (E × M)) (B : Set (Fin k → ℝ≥0∞)),
     (∀ i, MeasurableSet (S i) ∧ S i ⊆ Metric.closedBall (0 : E) R ×ˢ univ) ∧
       MeasurableSet B ∧ D = {μ | (fun i ↦ μ (S i)) ∈ B}}
+
 private lemma isSetAlgebra_boundedEvalSets (E M : Type*) [NormedAddCommGroup E]
     [MeasurableSpace E] [MeasurableSpace M] : IsSetAlgebra (boundedEvalSets E M) where
   empty_mem := ⟨0, 0, finZeroElim, ∅, fun i ↦ i.elim0, MeasurableSet.empty, by ext; simp⟩
@@ -66,6 +68,7 @@ private lemma isSetAlgebra_boundedEvalSets (E M : Type*) [NormedAddCommGroup E]
         (prod_mono (Metric.closedBall_subset_closedBall (le_max_right _ _)) Subset.rfl)⟩),
       ((measurable_pi_iff.mpr fun _ ↦ measurable_pi_apply _) hB₁).union
         ((measurable_pi_iff.mpr fun _ ↦ measurable_pi_apply _) hB₂), by ext; simp [p₁, p₂]⟩
+
 private lemma measurableSpace_measure_eq_generateFrom_boundedEvalSets (E M : Type*)
     [NormedAddCommGroup E] [MeasurableSpace E] [OpensMeasurableSpace E] [MeasurableSpace M] :
     (Measure.instMeasurableSpace : MeasurableSpace (Measure (E × M))) =
@@ -85,6 +88,7 @@ private lemma measurableSpace_measure_eq_generateFrom_boundedEvalSets (E M : Typ
         fun _ ↦ ⟨hT.inter (measurableSet_closedBall.prod MeasurableSet.univ), inter_subset_right⟩,
         (measurable_pi_apply (0 : Fin 1)) hs, by ext; rfl⟩
   simpa only [MeasurableSpace.comap_id] using hid.comap_le
+
 private lemma boundedEvalSet_indep_markedShift {E M : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     [MeasurableSpace M] {Λ : Measure E} [IsFiniteMeasureOnCompacts Λ] [Λ.IsAddRightInvariant]
@@ -126,12 +130,14 @@ private lemma boundedEvalSet_indep_markedShift {E M : Type*} [NormedAddCommGroup
   rw [hind, ← Measure.map_apply (Measure.measurable_markedShift x)
     (measurableSet_eval (fun i ↦ (hS₂ i).1) hB₂), ← (isStationaryMarkedMeasureLaw_iff.mp
     (isStationaryMarkedMeasureLaw_poissonLaw_prod Λ ν) x).symm]
+
 private lemma abs_measureReal_sub_le {α : Type*} [MeasurableSpace α]
     {μ : Measure α} [IsFiniteMeasure μ] (A B : Set α) : |μ.real A - μ.real B| ≤ μ.real (B ∆ A) :=
   have h (X Y : Set α) : μ.real X - μ.real Y ≤ μ.real (X ∆ Y) := by
     linarith [(measureReal_mono (fun _ hx ↦ by simp only [mem_union, mem_symmDiff]; tauto)
       (measure_ne_top μ _) : μ.real X ≤ μ.real (Y ∪ (X ∆ Y))).trans (measureReal_union_le _ _)]
   abs_sub_le_iff.mpr ⟨symmDiff_comm A B ▸ h A B, h B A⟩
+
 /-- **Strong shift mixing of marked Poisson laws**: for any measurable events `A, B` on
 `Measure (E × M)`, `(Λ.prod ν).poissonLaw (A ∩ markedShift x ⁻¹' B)` converges to
 `Q A * Q B` along `cocompact E`. -/
@@ -185,6 +191,7 @@ theorem tendsto_poissonLaw_prod_inter_preimage_markedShift {E M : Type*} [Normed
       (by linarith [abs_sub_comm (Q.real D₁ * Q.real D₂) (Q.real A * Q.real B)])
   simpa only [Measure.real, ENNReal.ofReal_toReal (measure_ne_top Q _), ENNReal.ofReal_mul
     ENNReal.toReal_nonneg] using ENNReal.tendsto_ofReal hreal
+
 private lemma ergodic_zero_or_one_of_mixing {E α : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [Nontrivial E] [MeasurableSpace α] {Q : Measure α} [IsProbabilityMeasure Q]
     {T : E → α → α} (hT : ∀ x, Measurable (T x))
@@ -201,6 +208,7 @@ private lemma ergodic_zero_or_one_of_mixing {E α : Type*} [NormedAddCommGroup E
   rcases mul_eq_zero.mp (by linarith : Q.real A * (1 - Q.real A) = 0) with h0 | h1
   · exact Or.inl (((ENNReal.toReal_eq_zero_iff _).mp h0).resolve_right (measure_ne_top Q _))
   · exact Or.inr ((ENNReal.toReal_eq_one_iff (Q A)).mp (by rw [Measure.real_def] at h1; linarith))
+
 /-- **Ergodic 0–1 law for marked Poisson laws** on nontrivial finite-dimensional spaces. -/
 theorem poissonLaw_prod_eq_zero_or_one_of_markedShift_invariant {E M : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -211,6 +219,7 @@ theorem poissonLaw_prod_eq_zero_or_one_of_markedShift_invariant {E M : Type*} [N
     (Λ.prod ν).poissonLaw A = 0 ∨ (Λ.prod ν).poissonLaw A = 1 :=
   ergodic_zero_or_one_of_mixing Measure.measurable_markedShift
     (fun _ _ h1 h2 ↦ tendsto_poissonLaw_prod_inter_preimage_markedShift h1 h2) hA hinv
+
 /-- **Ergodicity of marked spatial shift** on `(Λ.prod ν).poissonLaw`. -/
 theorem isErgodicAddAction_markedShift_poissonLaw_prod {E M : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -220,6 +229,7 @@ theorem isErgodicAddAction_markedShift_poissonLaw_prod {E M : Type*} [NormedAddC
       (Λ.prod ν).poissonLaw :=
   isErgodicAddAction_iff_prob.mpr fun _ hs ↦
     poissonLaw_prod_eq_zero_or_one_of_markedShift_invariant hs.1 hs.2
+
 /-- **Strong shift mixing of unmarked Poisson laws**:
 `Λ.poissonLaw (A ∩ shift x ⁻¹' B) → Λ.poissonLaw A * Λ.poissonLaw B` along `cocompact E`. -/
 theorem tendsto_poissonLaw_inter_preimage_shift {E : Type*} [NormedAddCommGroup E]
@@ -261,6 +271,7 @@ theorem tendsto_poissonLaw_inter_preimage_shift {E : Type*} [NormedAddCommGroup 
   simpa only [hinter, hmeas_eval A hA, hmeas_eval B hB] using
     tendsto_poissonLaw_prod_inter_preimage_markedShift (Λ := Λ) (ν := Measure.dirac ())
       (hπ hA) (hπ hB)
+
 /-- **Ergodicity of unmarked spatial shift** on `Λ.poissonLaw`. -/
 theorem isErgodicAddAction_shift_poissonLaw {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -269,13 +280,16 @@ theorem isErgodicAddAction_shift_poissonLaw {E : Type*} [NormedAddCommGroup E]
   isErgodicAddAction_iff_prob.mpr fun _ hs ↦
     ergodic_zero_or_one_of_mixing Measure.measurable_shift
       (fun _ _ h1 h2 ↦ tendsto_poissonLaw_inter_preimage_shift h1 h2) hs.1 hs.2
+
 /-! ### Positive and non-ergodic sharpness witnesses on `ℝ` -/
+
 /-- Concrete ergodicity witness on `ℝ`: the unit-rate `ℝ`-marked Poisson law on `ℝ × ℝ` is
 ergodic under `Measure.markedShift`. -/
 theorem isErgodicAddAction_markedShift_poissonLaw_real :
     IsErgodicAddAction (fun (x : ℝ) (μ : Measure (ℝ × ℝ)) ↦ μ.markedShift x)
       ((volume : Measure ℝ).prod (Measure.dirac (1 : ℝ))).poissonLaw :=
   isErgodicAddAction_markedShift_poissonLaw_prod
+
 /-- Sharpness witness on `ℝ`: the equal mixture of `0` and `volume.prod (dirac 0)` is a stationary
 marked probability law that is **not** ergodic under `Measure.markedShift`. -/
 theorem not_isErgodicAddAction_markedShift_mixture_real :

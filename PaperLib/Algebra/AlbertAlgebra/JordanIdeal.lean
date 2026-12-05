@@ -195,20 +195,28 @@ instance instInfSet : InfSet (JordanIdeal R J) :=
 
 /-- Membership in the underlying `R`-submodule coincides with membership in `I`. -/
 @[simp, grind =] theorem mem_val {I : JordanIdeal R J} {x : J} : x ∈ I.1 ↔ x ∈ I := Iff.rfl
+
 /-- Underlying submodule of the zero Jordan ideal `⊥`. -/
 @[simp, grind =] theorem val_bot : (⊥ : JordanIdeal R J).1 = ⊥ := rfl
+
 /-- Underlying submodule of the improper Jordan ideal `⊤`. -/
 @[simp, grind =] theorem val_top : (⊤ : JordanIdeal R J).1 = ⊤ := rfl
+
 /-- Underlying submodule of the binary join `I ⊔ K` of two Jordan ideals. -/
 @[simp, grind =] theorem val_sup (I K : JordanIdeal R J) : (I ⊔ K).1 = I.1 ⊔ K.1 := rfl
+
 /-- Underlying submodule of the binary meet `I ⊓ K` of two Jordan ideals. -/
 @[simp, grind =] theorem val_inf (I K : JordanIdeal R J) : (I ⊓ K).1 = I.1 ⊓ K.1 := rfl
+
 /-- Underlying submodule of the supremum `sSup S` of a set of Jordan ideals. -/
 @[simp, grind =] theorem val_sSup (S : Set (JordanIdeal R J)) : (sSup S).1 = ⨆ I ∈ S, I.1 := rfl
+
 /-- Underlying submodule of the infimum `sInf S` of a set of Jordan ideals. -/
 @[simp, grind =] theorem val_sInf (S : Set (JordanIdeal R J)) : (sInf S).1 = ⨅ I ∈ S, I.1 := rfl
+
 /-- Order comparison on `JordanIdeal R J` agrees with inclusion of underlying submodules. -/
 @[simp, grind =] theorem val_le_val {I K : JordanIdeal R J} : I.1 ≤ K.1 ↔ I ≤ K := Iff.rfl
+
 /-- Two Jordan ideals are equal if and only if their underlying submodules are equal. -/
 @[simp, grind =] theorem val_inj {I K : JordanIdeal R J} : I.1 = K.1 ↔ I = K := Subtype.coe_inj
 
@@ -233,6 +241,7 @@ instance instCompleteLattice : CompleteLattice (JordanIdeal R J) :=
 
 /-- The zero Jordan ideal `⊥` contains only `0`. -/
 @[simp] theorem mem_bot {x : J} : x ∈ (⊥ : JordanIdeal R J) ↔ x = 0 := Submodule.mem_bot R
+
 /-- Every element belongs to the improper Jordan ideal `⊤`. -/
 @[simp] theorem mem_top (x : J) : x ∈ (⊤ : JordanIdeal R J) := Submodule.mem_top
 
@@ -602,6 +611,7 @@ def idealOrderIso : Ideal R ≃o CommJordan.JordanIdeal R (AlbertAlgebra R) wher
 
 /-- Scalar extension `idealMap` sends `⊥` to `⊥`. -/
 @[simp] theorem idealMap_bot : idealMap (⊥ : Ideal R) = ⊥ := idealOrderIso.map_bot
+
 /-- Scalar extension `idealMap` sends `⊤` to `⊤`. -/
 @[simp] theorem idealMap_top : idealMap (⊤ : Ideal R) = ⊤ := idealOrderIso.map_top
 

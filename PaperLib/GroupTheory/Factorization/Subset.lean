@@ -87,15 +87,19 @@ def tupleMulMap (A : Fin k → Set M) (x : (i : Fin k) → A i) : M :=
 /-- Explicit `List.ofFn` formula for `Set.tupleMulMap`. -/
 @[to_additive] theorem tupleMulMap_def (A : Fin k → Set M) (x : (i : Fin k) → A i) :
     tupleMulMap A x = (List.ofFn fun i ↦ (x i : M)).prod := by rw [tupleMulMap]
+
 @[to_additive (attr := simp, grind =)]
 theorem tupleMulMap_zero (A : Fin 0 → Set M) (x : (i : Fin 0) → A i) :
     tupleMulMap A x = 1 := by simp [tupleMulMap]
+
 @[to_additive (attr := simp, grind =) tupleAddMap_one]
 theorem tupleMulMap_one (A : Fin 1 → Set M) (x : (i : Fin 1) → A i) :
     tupleMulMap A x = x 0 := by simp [tupleMulMap]
+
 @[to_additive (attr := simp, grind =)]
 theorem tupleMulMap_two (A : Fin 2 → Set M) (x : (i : Fin 2) → A i) :
     tupleMulMap A x = (x 0 : M) * x 1 := by simp [tupleMulMap]
+
 @[to_additive (attr := simp, grind =)]
 theorem tupleMulMap_three (A : Fin 3 → Set M) (x : (i : Fin 3) → A i) :
     tupleMulMap A x = (x 0 : M) * x 1 * x 2 := by simp [tupleMulMap, mul_assoc]
@@ -104,6 +108,7 @@ theorem tupleMulMap_three (A : Fin 3 → Set M) (x : (i : Fin 3) → A i) :
     (y : (j : Fin k) → A j.succ) :
     tupleMulMap A (Fin.cons a y) = (a : M) * tupleMulMap (fun j ↦ A j.succ) y := by
   rw [tupleMulMap_def, List.ofFn_succ, List.prod_cons]; simp [tupleMulMap_def]
+
 @[to_additive] private theorem tupleMulMap_snoc (A : Fin (k + 1) → Set M)
     (y : (j : Fin k) → A j.castSucc) (b : A (Fin.last k)) :
     tupleMulMap A (Fin.snoc y b) = tupleMulMap (fun j ↦ A j.castSucc) y * (b : M) := by
@@ -137,6 +142,7 @@ def IsTupleFactorization (A : Fin k → Set M) : Prop := Function.Bijective (tup
 @[to_additive isAddTupleFactorization_def]
 theorem isTupleFactorization_def (A : Fin k → Set M) :
     IsTupleFactorization A ↔ Function.Bijective (tupleMulMap A) := by rw [IsTupleFactorization]
+
 @[to_additive isAddTupleFactorization_iff]
 theorem isTupleFactorization_iff (A : Fin k → Set M) :
     IsTupleFactorization A ↔ ∀ m : M, ∃! x : (i : Fin k) → A i, tupleMulMap A x = m := by
@@ -145,12 +151,15 @@ theorem isTupleFactorization_iff (A : Fin k → Set M) :
 /-- An exact tuple factorization has bijective ordered multiplication map. -/
 @[to_additive] theorem IsTupleFactorization.bijective {A : Fin k → Set M}
     (h : IsTupleFactorization A) : Function.Bijective (tupleMulMap A) := h
+
 /-- An exact tuple factorization has injective ordered multiplication map. -/
 @[to_additive] theorem IsTupleFactorization.injective {A : Fin k → Set M}
     (h : IsTupleFactorization A) : Function.Injective (tupleMulMap A) := h.1
+
 /-- An exact tuple factorization has surjective ordered multiplication map. -/
 @[to_additive] theorem IsTupleFactorization.surjective {A : Fin k → Set M}
     (h : IsTupleFactorization A) : Function.Surjective (tupleMulMap A) := h.2
+
 /-- Every element of `M` admits a unique tuple representation under `Set.IsTupleFactorization`. -/
 @[to_additive] theorem IsTupleFactorization.existsUnique {A : Fin k → Set M}
     (h : IsTupleFactorization A) (m : M) :
@@ -161,9 +170,11 @@ theorem isTupleFactorization_iff (A : Fin k → Set M) :
 noncomputable def IsTupleFactorization.equiv {A : Fin k → Set M}
     (h : IsTupleFactorization A) : ((i : Fin k) → A i) ≃ M :=
   Equiv.ofBijective (tupleMulMap A) h.bijective
+
 @[to_additive (attr := simp, grind =)]
 theorem IsTupleFactorization.equiv_apply {A : Fin k → Set M} (h : IsTupleFactorization A)
     (x : (i : Fin k) → A i) : h.equiv x = tupleMulMap A x := by rw [equiv, Equiv.ofBijective_apply]
+
 @[to_additive (attr := simp, grind =)]
 theorem IsTupleFactorization.tupleMulMap_equiv_symm {A : Fin k → Set M}
     (h : IsTupleFactorization A) (m : M) :
@@ -173,15 +184,18 @@ theorem IsTupleFactorization.tupleMulMap_equiv_symm {A : Fin k → Set M}
 @[to_additive] theorem IsTupleFactorization.prod_eq_univ {A : Fin k → Set M}
     (h : IsTupleFactorization A) : (List.ofFn A).prod = Set.univ :=
   (surjective_tupleMulMap_iff A).mp h.surjective
+
 /-- Every factor `A i` in an exact tuple factorization of a monoid is nonempty. -/
 @[to_additive] theorem IsTupleFactorization.nonempty {A : Fin k → Set M}
     (h : IsTupleFactorization A) (i : Fin k) : (A i).Nonempty := by
   obtain ⟨x, -⟩ := h.surjective 1; exact ⟨(x i).1, (x i).2⟩
+
 /-- In an exact tuple factorization, `∏ i, Nat.card (A i) = Nat.card M`. -/
 @[to_additive IsAddTupleFactorization.finset_prod_card_eq]
 theorem IsTupleFactorization.finset_prod_card_eq {A : Fin k → Set M}
     (h : IsTupleFactorization A) : (∏ i : Fin k, Nat.card (A i)) = Nat.card M := by
   rw [← Nat.card_pi]; exact Nat.card_congr h.equiv
+
 /-- In an exact tuple factorization, `(List.ofFn fun i ↦ Nat.card (A i)).prod = Nat.card M`. -/
 @[to_additive IsAddTupleFactorization.card_prod_eq]
 theorem IsTupleFactorization.card_prod_eq {A : Fin k → Set M} (h : IsTupleFactorization A) :
@@ -213,13 +227,16 @@ theorem isTupleFactorization_one_iff (A : Fin 1 → Set M) :
 @[to_additive /-- Ordered interior pointwise sum `A₁ + ⋯ + A_{k-2}` (`2 ≤ k`). -/]
 def tupleInteriorProd (hk : 2 ≤ k) (A : Fin k → Set M) : Set M :=
   (List.ofFn fun j : Fin (k - 2) ↦ A ⟨j.1 + 1, by omega⟩).prod
+
 /-- Explicit `List.ofFn` formula for `Set.tupleInteriorProd`. -/
 @[to_additive] theorem tupleInteriorProd_def (hk : 2 ≤ k) (A : Fin k → Set M) :
     tupleInteriorProd hk A = (List.ofFn fun j : Fin (k - 2) ↦ A ⟨j.1 + 1, by omega⟩).prod := by
   rw [tupleInteriorProd]
+
 @[to_additive (attr := simp, grind =)]
 theorem tupleInteriorProd_two (hk : 2 ≤ 2) (A : Fin 2 → Set M) :
     tupleInteriorProd hk A = 1 := by simp [tupleInteriorProd]
+
 @[to_additive (attr := simp, grind =)]
 theorem tupleInteriorProd_three (hk : 2 ≤ 3) (A : Fin 3 → Set M) :
     tupleInteriorProd hk A = A 1 := by simp [tupleInteriorProd]
@@ -359,11 +376,13 @@ variable {G : Type*} [Group G] {k : ℕ}
   /-- Left-translate the first factor (`i = 0`) of `A : Fin k → Set G` by `{g}` additively. -/]
 def tupleLeftTranslate (g : G) (A : Fin k → Set G) : Fin k → Set G :=
   fun i ↦ if (i : ℕ) = 0 then {g} * A i else A i
+
 /-- Right-translate the last factor (`i + 1 = k`) of `A : Fin k → Set G` by `{h}`. -/
 @[to_additive tupleRightAddTranslate
   /-- Right-translate the last factor (`i + 1 = k`) of `A : Fin k → Set G` by `{h}` additively. -/]
 def tupleRightTranslate (h : G) (A : Fin k → Set G) : Fin k → Set G :=
   fun i ↦ if (i : ℕ) + 1 = k then A i * {h} else A i
+
 /-- Simultaneously left-translate `A 0` by `{g}` and right-translate `A (k - 1)` by `{h}`. -/
 @[to_additive tupleOuterAddTranslate
   /-- Simultaneously left-translate `A 0` and right-translate `A (k - 1)` additively. -/]
@@ -375,11 +394,13 @@ def tupleOuterTranslate (g h : G) (A : Fin k → Set G) : Fin k → Set G :=
 theorem tupleLeftTranslate_def (g : G) (A : Fin k → Set G) :
     tupleLeftTranslate g A = fun i : Fin k ↦ if (i : ℕ) = 0 then {g} * A i else A i := by
   funext i; rw [tupleLeftTranslate]
+
 /-- Defining formula for `Set.tupleRightTranslate`. -/
 @[to_additive tupleRightAddTranslate_def]
 theorem tupleRightTranslate_def (h : G) (A : Fin k → Set G) :
     tupleRightTranslate h A = fun i : Fin k ↦ if (i : ℕ) + 1 = k then A i * {h} else A i := by
   funext i; rw [tupleRightTranslate]
+
 /-- Defining formula for `Set.tupleOuterTranslate`. -/
 @[to_additive tupleOuterAddTranslate_def]
 theorem tupleOuterTranslate_def (g h : G) (A : Fin k → Set G) :
@@ -389,23 +410,28 @@ theorem tupleOuterTranslate_def (g h : G) (A : Fin k → Set G) :
 @[to_additive tupleLeftAddTranslate_apply]
 theorem tupleLeftTranslate_apply (g : G) (A : Fin k → Set G) (i : Fin k) :
     tupleLeftTranslate g A i = if (i : ℕ) = 0 then {g} * A i else A i := by rw [tupleLeftTranslate]
+
 @[to_additive tupleRightAddTranslate_apply]
 theorem tupleRightTranslate_apply (h : G) (A : Fin k → Set G) (i : Fin k) :
     tupleRightTranslate h A i = if (i : ℕ) + 1 = k then A i * {h} else A i := by
   rw [tupleRightTranslate]
+
 @[to_additive (attr := simp, grind =) tupleLeftAddTranslate_first]
 theorem tupleLeftTranslate_first (hk : 0 < k) (g : G) (A : Fin k → Set G) :
     tupleLeftTranslate g A ⟨0, hk⟩ = {g} * A ⟨0, hk⟩ := by simp only [tupleLeftTranslate, ite_true]
+
 /-- At any nonzero index, `Set.tupleLeftTranslate` leaves `A i` unchanged. -/
 @[to_additive tupleLeftAddTranslate_of_ne_zero]
 theorem tupleLeftTranslate_of_ne_zero (g : G) (A : Fin k → Set G) {i : Fin k} (hi : (i : ℕ) ≠ 0) :
     tupleLeftTranslate g A i = A i := by simp only [tupleLeftTranslate, hi, ↓reduceIte]
+
 @[to_additive (attr := simp, grind =) tupleRightAddTranslate_last]
 theorem tupleRightTranslate_last (hk : 0 < k) (h : G) (A : Fin k → Set G) :
     tupleRightTranslate h A ⟨k - 1, Nat.sub_lt hk zero_lt_one⟩ =
       A ⟨k - 1, Nat.sub_lt hk zero_lt_one⟩ * {h} := by
   rw [tupleRightTranslate_apply]; dsimp only
   rw [Nat.sub_add_cancel (by omega : 1 ≤ k)]; simp only [↓reduceIte]
+
 /-- Below the last index, `Set.tupleRightTranslate` leaves `A i` unchanged. -/
 @[to_additive tupleRightAddTranslate_of_succ_ne]
 theorem tupleRightTranslate_of_succ_ne (h : G) (A : Fin k → Set G) {i : Fin k}
@@ -418,6 +444,7 @@ theorem tupleOuterTranslate_first (hk : 2 ≤ k) (g h : G) (A : Fin k → Set G)
     tupleOuterTranslate g h A ⟨0, by omega⟩ = {g} * A ⟨0, by omega⟩ := by
   rw [tupleOuterTranslate_def, tupleRightTranslate_of_succ_ne _ _ (by simp; omega),
     tupleLeftTranslate_first]
+
 /-- For `2 ≤ k`, `Set.tupleOuterTranslate g h A` at index `k - 1` equals `A (k - 1) * {h}`. -/
 @[to_additive tupleOuterAddTranslate_last]
 theorem tupleOuterTranslate_last (hk : 2 ≤ k) (g h : G) (A : Fin k → Set G) :
@@ -426,6 +453,7 @@ theorem tupleOuterTranslate_last (hk : 2 ≤ k) (g h : G) (A : Fin k → Set G) 
   have hlast : (⟨k - 1, by omega⟩ : Fin k) = ⟨k - 1, Nat.sub_lt hk0 zero_lt_one⟩ := rfl
   rw [tupleOuterTranslate_def, hlast, tupleRightTranslate_last hk0,
     tupleLeftTranslate_of_ne_zero _ _ (by simp; omega)]
+
 /-- At any interior index (`i ≠ 0` and `i + 1 ≠ k`), `Set.tupleOuterTranslate` fixes `A i`. -/
 @[to_additive tupleOuterAddTranslate_interior]
 theorem tupleOuterTranslate_interior (g h : G) (A : Fin k → Set G) {i : Fin k}
@@ -437,12 +465,14 @@ theorem tupleOuterTranslate_interior (g h : G) (A : Fin k → Set G) {i : Fin k}
 theorem tupleInteriorProd_tupleLeftTranslate (hk : 2 ≤ k) (g : G) (A : Fin k → Set G) :
     tupleInteriorProd hk (tupleLeftTranslate g A) = tupleInteriorProd hk A := by
   simp [tupleInteriorProd, tupleLeftTranslate]
+
 @[to_additive (attr := simp, grind =)]
 theorem tupleInteriorProd_tupleRightTranslate (hk : 2 ≤ k) (h : G) (A : Fin k → Set G) :
     tupleInteriorProd hk (tupleRightTranslate h A) = tupleInteriorProd hk A := by
   rw [tupleInteriorProd_def, tupleInteriorProd_def]
   exact congrArg List.prod (congrArg List.ofFn
     (funext fun j ↦ tupleRightTranslate_of_succ_ne h A (by simp; omega)))
+
 @[to_additive (attr := simp, grind =)]
 theorem tupleInteriorProd_tupleOuterTranslate (hk : 2 ≤ k) (g h : G) (A : Fin k → Set G) :
     tupleInteriorProd hk (tupleOuterTranslate g h A) = tupleInteriorProd hk A := by
@@ -487,37 +517,45 @@ private def tupleRightTranslateFactorEquiv (h : G) (A : Fin k → Set G) (i : Fi
 theorem cardinal_mk_tupleLeftTranslate (g : G) (A : Fin k → Set G) (i : Fin k) :
     Cardinal.mk ↥(tupleLeftTranslate g A i) = Cardinal.mk ↥(A i) :=
   Cardinal.mk_congr (tupleLeftTranslateFactorEquiv g A i).symm
+
 /-- Left outer translation preserves `Nat.card` at every index. -/
 @[to_additive (attr := grind =) card_tupleLeftAddTranslate]
 theorem card_tupleLeftTranslate (g : G) (A : Fin k → Set G) (i : Fin k) :
     Nat.card ↥(tupleLeftTranslate g A i) = Nat.card ↥(A i) :=
   Nat.card_congr (tupleLeftTranslateFactorEquiv g A i).symm
+
 @[to_additive (attr := simp, grind =) ncard_tupleLeftAddTranslate]
 theorem ncard_tupleLeftTranslate (g : G) (A : Fin k → Set G) (i : Fin k) :
     (tupleLeftTranslate g A i).ncard = (A i).ncard := by
   simp only [← Nat.card_coe_set_eq, card_tupleLeftTranslate]
+
 @[to_additive (attr := simp, grind =) cardinal_mk_tupleRightAddTranslate]
 theorem cardinal_mk_tupleRightTranslate (h : G) (A : Fin k → Set G) (i : Fin k) :
     Cardinal.mk ↥(tupleRightTranslate h A i) = Cardinal.mk ↥(A i) :=
   Cardinal.mk_congr (tupleRightTranslateFactorEquiv h A i).symm
+
 /-- Right outer translation preserves `Nat.card` at every index. -/
 @[to_additive (attr := grind =) card_tupleRightAddTranslate]
 theorem card_tupleRightTranslate (h : G) (A : Fin k → Set G) (i : Fin k) :
     Nat.card ↥(tupleRightTranslate h A i) = Nat.card ↥(A i) :=
   Nat.card_congr (tupleRightTranslateFactorEquiv h A i).symm
+
 @[to_additive (attr := simp, grind =) ncard_tupleRightAddTranslate]
 theorem ncard_tupleRightTranslate (h : G) (A : Fin k → Set G) (i : Fin k) :
     (tupleRightTranslate h A i).ncard = (A i).ncard := by
   simp only [← Nat.card_coe_set_eq, card_tupleRightTranslate]
+
 @[to_additive (attr := simp, grind =) cardinal_mk_tupleOuterAddTranslate]
 theorem cardinal_mk_tupleOuterTranslate (g h : G) (A : Fin k → Set G) (i : Fin k) :
     Cardinal.mk ↥(tupleOuterTranslate g h A i) = Cardinal.mk ↥(A i) := by
   rw [tupleOuterTranslate_def, cardinal_mk_tupleRightTranslate, cardinal_mk_tupleLeftTranslate]
+
 /-- Two-sided outer translation preserves `Nat.card` at every index. -/
 @[to_additive (attr := grind =) card_tupleOuterAddTranslate]
 theorem card_tupleOuterTranslate (g h : G) (A : Fin k → Set G) (i : Fin k) :
     Nat.card ↥(tupleOuterTranslate g h A i) = Nat.card ↥(A i) := by
   rw [tupleOuterTranslate_def, card_tupleRightTranslate, card_tupleLeftTranslate]
+
 @[to_additive (attr := simp, grind =) ncard_tupleOuterAddTranslate]
 theorem ncard_tupleOuterTranslate (g h : G) (A : Fin k → Set G) (i : Fin k) :
     (tupleOuterTranslate g h A i).ncard = (A i).ncard := by
@@ -705,6 +743,7 @@ noncomputable def closureInvMulEquivClosureMulInv (S : Set G) :
 @[to_additive] theorem cardinal_mk_closure_inv_mul_eq_cardinal_mk_closure_mul_inv (S : Set G) :
     Cardinal.mk ↥(closure (S⁻¹ * S)) = Cardinal.mk ↥(closure (S * S⁻¹)) :=
   Cardinal.mk_congr (closureInvMulEquivClosureMulInv S).toEquiv
+
 /-- Unconditional `Nat.card` equality between `Subgroup.closure (S⁻¹ * S)` and
 `Subgroup.closure (S * S⁻¹)`. -/
 @[to_additive] theorem card_closure_inv_mul_eq_card_closure_mul_inv (S : Set G) :
@@ -786,11 +825,13 @@ theorem IsComplement.coe_closureInvMulEquiv_apply {S T : Set G} (hST : IsComplem
   refine ⟨Fintype.card ↥{t ∈ T | g * t ∈ closure (S * S⁻¹)}, ?_⟩
   simpa only [Nat.card_eq_fintype_card, Fintype.card_prod] using
     Fintype.card_congr (hST.closureMulInvEquiv hg).symm
+
 /-- **Bergman's left divisibility lemma (`S⁻¹ * S` form)**: in a finite group `G`, if
 `Subgroup.IsComplement S T`, then `Nat.card S ∣ Nat.card ↥(Subgroup.closure (S⁻¹ * S))`. -/
 @[to_additive] theorem IsComplement.card_left_dvd_card_closure_inv_mul [Finite G] {S T : Set G}
     (hST : IsComplement S T) : Nat.card S ∣ Nat.card ↥(closure (S⁻¹ * S)) := by
   rw [card_closure_inv_mul_eq_card_closure_mul_inv]; exact hST.card_left_dvd_card_closure_mul_inv
+
 /-- **Bergman's right divisibility lemma (`T⁻¹ * T` form)**: in a finite group `G`, if
 `Subgroup.IsComplement S T`, then `Nat.card T ∣ Nat.card ↥(Subgroup.closure (T⁻¹ * T))`. -/
 @[to_additive] theorem IsComplement.card_right_dvd_card_closure_inv_mul [Finite G] {S T : Set G}
@@ -801,6 +842,7 @@ theorem IsComplement.coe_closureInvMulEquiv_apply {S T : Set G} (hST : IsComplem
   rw [mul_comm]
   simpa only [Nat.card_eq_fintype_card, Fintype.card_prod] using
     Fintype.card_congr (hST.closureInvMulEquiv hg).symm
+
 /-- **Bergman's right divisibility lemma (`T * T⁻¹` form)**: in a finite group `G`, if
 `Subgroup.IsComplement S T`, then `Nat.card T ∣ Nat.card ↥(Subgroup.closure (T * T⁻¹))`. -/
 @[to_additive] theorem IsComplement.card_right_dvd_card_closure_mul_inv [Finite G] {S T : Set G}
@@ -823,12 +865,14 @@ for any exact `k`-fold subset factorization `A` (`0 < k`). -/
     {A : Fin k → Set G} (hA : IsTupleFactorization A) :
     Nat.card ↥(A ⟨0, hk⟩) ∣ Nat.card ↥(Subgroup.closure ((A ⟨0, hk⟩)⁻¹ * A ⟨0, hk⟩)) :=
   (hA.isComplement_first hk).card_left_dvd_card_closure_inv_mul
+
 /-- In a finite group `G`, `Nat.card (A 0)` divides `Nat.card ↥(Subgroup.closure (A 0 * (A 0)⁻¹))`
 for any exact `k`-fold subset factorization `A` (`0 < k`). -/
 @[to_additive] theorem IsTupleFactorization.card_first_dvd_card_closure_mul_inv (hk : 0 < k)
     {A : Fin k → Set G} (hA : IsTupleFactorization A) :
     Nat.card ↥(A ⟨0, hk⟩) ∣ Nat.card ↥(Subgroup.closure (A ⟨0, hk⟩ * (A ⟨0, hk⟩)⁻¹)) :=
   (hA.isComplement_first hk).card_left_dvd_card_closure_mul_inv
+
 /-- In a finite group `G`, `Nat.card (A (k - 1))` divides
 `Nat.card ↥(Subgroup.closure ((A (k - 1))⁻¹ * A (k - 1)))` (`0 < k`). -/
 @[to_additive] theorem IsTupleFactorization.card_last_dvd_card_closure_inv_mul (hk : 0 < k)
@@ -837,6 +881,7 @@ for any exact `k`-fold subset factorization `A` (`0 < k`). -/
       Nat.card ↥(Subgroup.closure
         ((A ⟨k - 1, Nat.sub_lt hk zero_lt_one⟩)⁻¹ * A ⟨k - 1, Nat.sub_lt hk zero_lt_one⟩)) :=
   (hA.isComplement_last hk).card_right_dvd_card_closure_inv_mul
+
 /-- In a finite group `G`, `Nat.card (A (k - 1))` divides
 `Nat.card ↥(Subgroup.closure (A (k - 1) * (A (k - 1))⁻¹))` (`0 < k`). -/
 @[to_additive] theorem IsTupleFactorization.card_last_dvd_card_closure_mul_inv (hk : 0 < k)

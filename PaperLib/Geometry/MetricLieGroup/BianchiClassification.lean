@@ -236,12 +236,17 @@ def stdBianchiCoeffs : UnimodularBianchiType → (Fin 3 → ℝ)
   | .poincarePlane => ![1, 0, -1] | .sl2 => ![1, 1, -1] | .su2 => ![1, 1, 1]
 
 @[simp] theorem stdBianchiCoeffs_abelian : stdBianchiCoeffs .abelian = ![0, 0, 0] := rfl
+
 @[simp] theorem stdBianchiCoeffs_heisenberg : stdBianchiCoeffs .heisenberg = ![1, 0, 0] := rfl
+
 @[simp] theorem stdBianchiCoeffs_euclideanPlane :
     stdBianchiCoeffs .euclideanPlane = ![1, 1, 0] := rfl
+
 @[simp] theorem stdBianchiCoeffs_poincarePlane :
     stdBianchiCoeffs .poincarePlane = ![1, 0, -1] := rfl
+
 @[simp] theorem stdBianchiCoeffs_sl2 : stdBianchiCoeffs .sl2 = ![1, 1, -1] := rfl
+
 @[simp] theorem stdBianchiCoeffs_su2 : stdBianchiCoeffs .su2 = ![1, 1, 1] := rfl
 
 /-- Each canonical representative `stdBianchiCoeffs t` realizes Bianchi type `t`. -/

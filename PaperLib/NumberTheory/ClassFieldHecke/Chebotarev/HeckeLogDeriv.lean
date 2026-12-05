@@ -22,16 +22,17 @@ Hadamard factorization to `entireHeckeL ψ` and establishes:
 
 * `heckeZeroMult ψ ρ`: the zero multiplicity of `entireHeckeL ψ` at `ρ`, with its functional
   equation and conjugation symmetries `m_ψ(1 - ρ) = m_{ψ⁻¹}(ρ) = m_ψ(conj ρ)` and
-  `m_ψ(1 - conj ρ) = m_ψ(ρ)`.
+  `m_ψ(1 - conj ρ) = m_ψ(ρ)`, and finiteness of zeros in horizontal strips (`heckeZeroFinset`).
 * `re_logDeriv_entireHeckeL_eq_tsum`: the exact real-part partial-fraction identity
   `Re (ξ'/ξ(s, ψ)) = ∑' ρ, m_ψ(ρ) * Re ((s - ρ)⁻¹)` (with zero constant term).
 * `norm_logDeriv_heckeGammaFactor_le`: the uniform sectorial bound on `γ_ψ'/γ_ψ(s)` in
   `-1/2 ≤ Re s ≤ 3`.
-* `tsum_heckeZeroMult_div_one_add_sq_le` and `sum_heckeZeroMult_le`: the zero-density bound
-  `∑' ρ, m_ψ(ρ) / (1 + (T - ρ.im)^2) ≤ 150 * logConductorHeight ψ T` and local zero count.
-* `norm_logDeriv_heckeL_sub_local_zeros_le`, `norm_logDeriv_heckeL_neg_half`, and
-  `exists_im_mem_Icc_norm_logDeriv_heckeL_le`: the truncated partial fraction, the left vertical
-  line bound on `Re s = -1/2`, and zero-avoiding horizontal segments in `[T, T + 1]`.
+* `logDeriv_entireHeckeL_eq_logDeriv_heckeL` and `neg_re_logDeriv_heckeL_eq`: the exact relation
+  between `logDeriv (entireHeckeL ψ)` and `logDeriv (heckeL ψ)` and the resulting real-part
+  Hadamard identity for `-L'/L(s, ψ)` on `Re s > 1`.
+* `logDeriv_heckeL_eq_neg_tsum_vonMangoldt` and `norm_logDeriv_heckeL_of_three_le_re`: the von
+  Mangoldt Dirichlet series representation of `logDeriv (heckeL ψ)` on `Re s > 1` and the uniform
+  bound `‖L'/L(s, ψ)‖ ≤ 4 * [K : ℚ]` on `Re s ≥ 3`.
 -/
 
 public section

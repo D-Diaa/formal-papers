@@ -230,9 +230,11 @@ theorem commute_sl2Plus_sl2Minus_of_ne {j k : ι} (hjk : j ≠ k) :
 /-- Distinct sites $j \neq k$ satisfy $[S^+_j, S^z_k] = 0$. -/
 theorem commute_sl2Plus_sl2Z_of_ne {j k : ι} (hjk : j ≠ k) :
     Commute (sl2Plus (K := K) j) (sl2Z k) := (commute_sl2Z_sl2Plus_of_ne hjk.symm).symm
+
 /-- Distinct sites $j \neq k$ satisfy $[S^-_j, S^z_k] = 0$. -/
 theorem commute_sl2Minus_sl2Z_of_ne {j k : ι} (hjk : j ≠ k) :
     Commute (sl2Minus (K := K) j) (sl2Z k) := (commute_sl2Z_sl2Minus_of_ne hjk.symm).symm
+
 /-- Distinct sites $j \neq k$ satisfy $[S^-_j, S^+_k] = 0$. -/
 theorem commute_sl2Minus_sl2Plus_of_ne {j k : ι} (hjk : j ≠ k) :
     Commute (sl2Minus (K := K) j) (sl2Plus k) := (commute_sl2Plus_sl2Minus_of_ne hjk.symm).symm
@@ -361,11 +363,13 @@ omit [NeZero (2 : K)] in
     liftMultiSl2 sz sp sm hzp hzm hpm hzz hzp_ne hzm_ne hpp hpm_ne hmm
       (sl2Plus (K := K) j) = sp j := by
   rw [sl2Plus_def, liftMultiSl2_ι_single]; rfl
+
 omit [NeZero (2 : K)] in
 @[simp] theorem liftMultiSl2_sl2Minus (j : ι) :
     liftMultiSl2 sz sp sm hzp hzm hpm hzz hzp_ne hzm_ne hpp hpm_ne hmm
       (sl2Minus (K := K) j) = sm j := by
   rw [sl2Minus_def, liftMultiSl2_ι_single]; rfl
+
 @[simp] theorem liftMultiSl2_sl2Z (j : ι) :
     liftMultiSl2 sz sp sm hzp hzm hpm hzz hzp_ne hzm_ne hpp hpm_ne hmm
       (sl2Z (K := K) j) = sz j := by
@@ -381,16 +385,23 @@ section Casimir
 variable {R : Type*} [Ring R]
 
 private def rcomm (x y : R) : R := x * y - y * x
+
 private theorem rcomm_eq_zero_iff (x y : R) : rcomm x y = 0 ↔ Commute x y := sub_eq_zero
+
 private theorem rcomm_add_left (x y z : R) : rcomm (x + y) z = rcomm x z + rcomm y z := by
   dsimp [rcomm]; noncomm_ring
+
 private theorem rcomm_skew (x y : R) : rcomm x y = -rcomm y x := by dsimp [rcomm]; abel
+
 private theorem rcomm_mul_left_leibniz (a b c : R) :
     rcomm (a * b) c = a * rcomm b c + rcomm a c * b := by dsimp [rcomm]; noncomm_ring
+
 private theorem rcomm_of_commute {x y : R} (h : Commute x y) : rcomm x y = 0 := sub_eq_zero.mpr h.eq
+
 private theorem rcomm_factor_left {a b c : R} (ha : Commute a c) :
     rcomm (a * b) c = a * rcomm b c := by
   rw [rcomm_mul_left_leibniz, rcomm_of_commute ha, zero_mul, add_zero]
+
 private theorem rcomm_factor_right {a b c : R} (hb : Commute b c) :
     rcomm (a * b) c = rcomm a c * b := by
   rw [rcomm_mul_left_leibniz, rcomm_of_commute hb, mul_zero, zero_add]

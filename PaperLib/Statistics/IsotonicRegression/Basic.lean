@@ -48,15 +48,19 @@ variable {ι X : Type*} [LE X]
 
 /-- The antitonic (order-reversing) cone `{f : ι → ℝ | ∀ i j, x i ≤ x j → f j ≤ f i}`. -/
 def antitoneCone (x : ι → X) : Set (ι → ℝ) := {f | ∀ ⦃i j : ι⦄, x i ≤ x j → f j ≤ f i}
+
 theorem antitoneCone_def (x : ι → X) :
     antitoneCone x = {f | ∀ ⦃i j : ι⦄, x i ≤ x j → f j ≤ f i} := rfl
+
 @[simp, grind =] theorem mem_antitoneCone_iff {x : ι → X} {f : ι → ℝ} :
     f ∈ antitoneCone x ↔ ∀ ⦃i j : ι⦄, x i ≤ x j → f j ≤ f i := Iff.rfl
 
 /-- The isotonic (order-preserving) cone `{f : ι → ℝ | ∀ i j, x i ≤ x j → f i ≤ f j}`. -/
 def isotoneCone (x : ι → X) : Set (ι → ℝ) := {f | ∀ ⦃i j : ι⦄, x i ≤ x j → f i ≤ f j}
+
 theorem isotoneCone_def (x : ι → X) :
     isotoneCone x = {f | ∀ ⦃i j : ι⦄, x i ≤ x j → f i ≤ f j} := rfl
+
 @[simp, grind =] theorem mem_isotoneCone_iff {x : ι → X} {f : ι → ℝ} :
     f ∈ isotoneCone x ↔ ∀ ⦃i j : ι⦄, x i ≤ x j → f i ≤ f j := Iff.rfl
 
@@ -78,6 +82,7 @@ theorem antitoneCone_eq_isotoneCone_toDual (x : ι → X) :
 @[grind =] theorem neg_mem_isotoneCone_iff {x : ι → X} {f : ι → ℝ} :
     -f ∈ isotoneCone x ↔ f ∈ antitoneCone x := by
   simp only [mem_isotoneCone_iff, mem_antitoneCone_iff, Pi.neg_apply, neg_le_neg_iff]
+
 /-- Sign-reversal duality: `-f ∈ antitoneCone x ↔ f ∈ isotoneCone x`. -/
 @[grind =] theorem neg_mem_antitoneCone_iff {x : ι → X} {f : ι → ℝ} :
     -f ∈ antitoneCone x ↔ f ∈ isotoneCone x := by
@@ -86,28 +91,35 @@ theorem antitoneCone_eq_isotoneCone_toDual (x : ι → X) :
 /-- Every constant function belongs to `antitoneCone x`. -/
 theorem const_mem_antitoneCone (x : ι → X) (c : ℝ) : (fun _ ↦ c) ∈ antitoneCone x :=
   fun _ _ _ ↦ le_rfl
+
 /-- The zero function belongs to `antitoneCone x`. -/
 theorem zero_mem_antitoneCone (x : ι → X) : (0 : ι → ℝ) ∈ antitoneCone x :=
   const_mem_antitoneCone x 0
+
 /-- The antitonic cone `antitoneCone x` is nonempty. -/
 theorem antitoneCone_nonempty (x : ι → X) : (antitoneCone x).Nonempty :=
   ⟨0, zero_mem_antitoneCone x⟩
+
 /-- Pointwise addition preserves membership in `antitoneCone x`. -/
 theorem add_mem_antitoneCone {x : ι → X} {f g : ι → ℝ}
     (hf : f ∈ antitoneCone x) (hg : g ∈ antitoneCone x) : f + g ∈ antitoneCone x :=
   fun _ _ hij ↦ add_le_add (hf hij) (hg hij)
+
 /-- Nonnegative scalar multiplication preserves membership in `antitoneCone x`. -/
 theorem smul_mem_antitoneCone {x : ι → X} {c : ℝ} (hc : 0 ≤ c) {f : ι → ℝ}
     (hf : f ∈ antitoneCone x) : c • f ∈ antitoneCone x :=
   fun _ _ hij ↦ mul_le_mul_of_nonneg_left (hf hij) hc
+
 /-- Adding a constant shift preserves membership in `antitoneCone x`. -/
 theorem add_const_mem_antitoneCone {x : ι → X} {f : ι → ℝ}
     (hf : f ∈ antitoneCone x) (c : ℝ) : (fun i ↦ f i + c) ∈ antitoneCone x :=
   fun _ _ hij ↦ add_le_add_left (hf hij) c
+
 /-- Pointwise supremum preserves membership in `antitoneCone x`. -/
 theorem sup_mem_antitoneCone {x : ι → X} {f g : ι → ℝ}
     (hf : f ∈ antitoneCone x) (hg : g ∈ antitoneCone x) : f ⊔ g ∈ antitoneCone x :=
   fun _ _ hij ↦ max_le_max (hf hij) (hg hij)
+
 /-- Pointwise infimum preserves membership in `antitoneCone x`. -/
 theorem inf_mem_antitoneCone {x : ι → X} {f g : ι → ℝ}
     (hf : f ∈ antitoneCone x) (hg : g ∈ antitoneCone x) : f ⊓ g ∈ antitoneCone x :=
@@ -129,13 +141,17 @@ theorem isClosed_antitoneCone (x : ι → X) : IsClosed (antitoneCone x) := by
 /-- Every constant function belongs to `isotoneCone x`. -/
 theorem const_mem_isotoneCone (x : ι → X) (c : ℝ) : (fun _ ↦ c) ∈ isotoneCone x :=
   fun _ _ _ ↦ le_rfl
+
 /-- The zero function belongs to `isotoneCone x`. -/
 theorem zero_mem_isotoneCone (x : ι → X) : (0 : ι → ℝ) ∈ isotoneCone x := const_mem_isotoneCone x 0
+
 /-- The isotonic cone `isotoneCone x` is nonempty. -/
 theorem isotoneCone_nonempty (x : ι → X) : (isotoneCone x).Nonempty := ⟨0, zero_mem_isotoneCone x⟩
+
 /-- The isotonic cone `isotoneCone x` is convex over `ℝ`. -/
 theorem convex_isotoneCone (x : ι → X) : Convex ℝ (isotoneCone x) := by
   rw [isotoneCone_eq_antitoneCone_toDual]; exact convex_antitoneCone _
+
 /-- The isotonic cone `isotoneCone x` is closed in the product topology on `ι → ℝ`. -/
 theorem isClosed_isotoneCone (x : ι → X) : IsClosed (isotoneCone x) := by
   rw [isotoneCone_eq_antitoneCone_toDual]; exact isClosed_antitoneCone _
@@ -153,13 +169,16 @@ end Cones
 /-- On a preordered index type `ι`, membership in `antitoneCone id` coincides with `Antitone`. -/
 theorem mem_antitoneCone_iff_antitone {ι : Type*} [Preorder ι] {f : ι → ℝ} :
     f ∈ antitoneCone (id : ι → ι) ↔ Antitone f := Iff.rfl
+
 /-- On a preordered index type `ι`, membership in `isotoneCone id` coincides with `Monotone`. -/
 theorem mem_isotoneCone_iff_monotone {ι : Type*} [Preorder ι] {f : ι → ℝ} :
     f ∈ isotoneCone (id : ι → ι) ↔ Monotone f := Iff.rfl
+
 /-- Replacing `(· ≤ ·)` on `ι` by `Relation.ReflTransGen (· ≤ ·)` preserves `antitoneCone id`. -/
 theorem antitoneCone_id_reflTransGen_eq {ι : Type*} [LE ι] :
     @antitoneCone ι ι ⟨Relation.ReflTransGen (· ≤ ·)⟩ id = antitoneCone (id : ι → ι) := by
   ext f; exact mem_antitoneCone_iff_reflTransGen.symm
+
 /-- Replacing `(· ≤ ·)` on `ι` by `Relation.ReflTransGen (· ≤ ·)` preserves `isotoneCone id`. -/
 theorem isotoneCone_id_reflTransGen_eq {ι : Type*} [LE ι] :
     @isotoneCone ι ι ⟨Relation.ReflTransGen (· ≤ ·)⟩ id = isotoneCone (id : ι → ι) := by
@@ -177,15 +196,19 @@ variable {ι X : Type*} [LE X]
 
 /-- `U : Finset ι` is an induced upper set for `x : ι → X` (`i ∈ U → x i ≤ x j → j ∈ U`). -/
 def IsInducedUpperSet (x : ι → X) (U : Finset ι) : Prop := ∀ ⦃i j : ι⦄, i ∈ U → x i ≤ x j → j ∈ U
+
 theorem isInducedUpperSet_def (x : ι → X) (U : Finset ι) :
     IsInducedUpperSet x U ↔ ∀ ⦃i j : ι⦄, i ∈ U → x i ≤ x j → j ∈ U := Iff.rfl
+
 @[simp, grind =] theorem isInducedUpperSet_iff {x : ι → X} {U : Finset ι} :
     IsInducedUpperSet x U ↔ ∀ ⦃i j : ι⦄, i ∈ U → x i ≤ x j → j ∈ U := Iff.rfl
 
 /-- `L : Finset ι` is an induced lower set for `x : ι → X` (`j ∈ L → x i ≤ x j → i ∈ L`). -/
 def IsInducedLowerSet (x : ι → X) (L : Finset ι) : Prop := ∀ ⦃i j : ι⦄, j ∈ L → x i ≤ x j → i ∈ L
+
 theorem isInducedLowerSet_def (x : ι → X) (L : Finset ι) :
     IsInducedLowerSet x L ↔ ∀ ⦃i j : ι⦄, j ∈ L → x i ≤ x j → i ∈ L := Iff.rfl
+
 @[simp, grind =] theorem isInducedLowerSet_iff {x : ι → X} {L : Finset ι} :
     IsInducedLowerSet x L ↔ ∀ ⦃i j : ι⦄, j ∈ L → x i ≤ x j → i ∈ L := Iff.rfl
 
@@ -199,6 +222,7 @@ theorem isInducedLowerSet_iff_isInducedUpperSet_toDual {x : ι → X} {L : Finse
 /-- The empty finset is an induced upper set. -/
 theorem isInducedUpperSet_empty (x : ι → X) : IsInducedUpperSet x ∅ :=
   fun _ _ hi _ ↦ absurd hi (Finset.notMem_empty _)
+
 /-- The empty finset is an induced lower set. -/
 theorem isInducedLowerSet_empty (x : ι → X) : IsInducedLowerSet x ∅ :=
   fun _ _ hj _ ↦ absurd hj (Finset.notMem_empty _)
@@ -228,9 +252,11 @@ variable {ι X : Type*} [LE X] [Fintype ι]
 /-- The finite collection of all induced upper subsets of `ι` with respect to `x : ι → X`. -/
 noncomputable def inducedUpperSets (x : ι → X) : Finset (Finset ι) :=
   @Finset.filter _ (IsInducedUpperSet x) (Classical.decPred _) Finset.univ
+
 theorem inducedUpperSets_def (x : ι → X) :
     inducedUpperSets x =
       @Finset.filter _ (IsInducedUpperSet x) (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] theorem mem_inducedUpperSets_iff {x : ι → X} {U : Finset ι} :
     U ∈ inducedUpperSets x ↔ IsInducedUpperSet x U := by
   simp only [inducedUpperSets_def, Finset.mem_filter, Finset.mem_univ, true_and,
@@ -239,9 +265,11 @@ theorem inducedUpperSets_def (x : ι → X) :
 /-- The finite collection of all induced lower subsets of `ι` with respect to `x : ι → X`. -/
 noncomputable def inducedLowerSets (x : ι → X) : Finset (Finset ι) :=
   @Finset.filter _ (IsInducedLowerSet x) (Classical.decPred _) Finset.univ
+
 theorem inducedLowerSets_def (x : ι → X) :
     inducedLowerSets x =
       @Finset.filter _ (IsInducedLowerSet x) (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] theorem mem_inducedLowerSets_iff {x : ι → X} {L : Finset ι} :
     L ∈ inducedLowerSets x ↔ IsInducedLowerSet x L := by
   simp only [inducedLowerSets_def, Finset.mem_filter, Finset.mem_univ, true_and,
@@ -256,18 +284,23 @@ theorem inducedLowerSets_eq_inducedUpperSets_toDual (x : ι → X) :
 /-- The full finset `Finset.univ` is an induced upper set. -/
 theorem isInducedUpperSet_univ (x : ι → X) : IsInducedUpperSet x Finset.univ :=
   fun _ _ _ _ ↦ Finset.mem_univ _
+
 /-- The full finset `Finset.univ` is an induced lower set. -/
 theorem isInducedLowerSet_univ (x : ι → X) : IsInducedLowerSet x Finset.univ :=
   fun _ _ _ _ ↦ Finset.mem_univ _
+
 /-- The empty finset belongs to `inducedUpperSets x`. -/
 theorem empty_mem_inducedUpperSets (x : ι → X) : ∅ ∈ inducedUpperSets x :=
   mem_inducedUpperSets_iff.mpr (isInducedUpperSet_empty x)
+
 /-- The universal finset belongs to `inducedUpperSets x`. -/
 theorem univ_mem_inducedUpperSets (x : ι → X) : Finset.univ ∈ inducedUpperSets x :=
   mem_inducedUpperSets_iff.mpr (isInducedUpperSet_univ x)
+
 /-- The empty finset belongs to `inducedLowerSets x`. -/
 theorem empty_mem_inducedLowerSets (x : ι → X) : ∅ ∈ inducedLowerSets x :=
   mem_inducedLowerSets_iff.mpr (isInducedLowerSet_empty x)
+
 /-- The universal finset belongs to `inducedLowerSets x`. -/
 theorem univ_mem_inducedLowerSets (x : ι → X) : Finset.univ ∈ inducedLowerSets x :=
   mem_inducedLowerSets_iff.mpr (isInducedLowerSet_univ x)
@@ -283,22 +316,26 @@ theorem union_mem_inducedUpperSets {x : ι → X} {U V : Finset ι}
   exact (Finset.mem_union.mp hij).elim
     (fun hiU ↦ Finset.mem_union_left V (hU hiU hle))
     (fun hiV ↦ Finset.mem_union_right U (hV hiV hle))
+
 /-- Finite intersections preserve membership in `inducedUpperSets x`. -/
 theorem inter_mem_inducedUpperSets {x : ι → X} {U V : Finset ι}
     (hU : U ∈ inducedUpperSets x) (hV : V ∈ inducedUpperSets x) : U ∩ V ∈ inducedUpperSets x := by
   rw [mem_inducedUpperSets_iff] at hU hV ⊢; intro i j hij hle
   exact Finset.mem_inter.mpr
     ⟨hU (Finset.mem_inter.mp hij).1 hle, hV (Finset.mem_inter.mp hij).2 hle⟩
+
 /-- Finite unions preserve membership in `inducedLowerSets x`. -/
 theorem union_mem_inducedLowerSets {x : ι → X} {L M : Finset ι}
     (hL : L ∈ inducedLowerSets x) (hM : M ∈ inducedLowerSets x) : L ∪ M ∈ inducedLowerSets x := by
   rw [inducedLowerSets_eq_inducedUpperSets_toDual] at hL hM ⊢
   exact union_mem_inducedUpperSets hL hM
+
 /-- Finite intersections preserve membership in `inducedLowerSets x`. -/
 theorem inter_mem_inducedLowerSets {x : ι → X} {L M : Finset ι}
     (hL : L ∈ inducedLowerSets x) (hM : M ∈ inducedLowerSets x) : L ∩ M ∈ inducedLowerSets x := by
   rw [inducedLowerSets_eq_inducedUpperSets_toDual] at hL hM ⊢
   exact inter_mem_inducedUpperSets hL hM
+
 /-- Complementation duality: `U ∈ inducedUpperSets x ↔ Uᶜ ∈ inducedLowerSets x`. -/
 theorem mem_inducedUpperSets_iff_compl_mem_inducedLowerSets {x : ι → X} {U : Finset ι} :
     U ∈ inducedUpperSets x ↔ Uᶜ ∈ inducedLowerSets x := by
@@ -306,6 +343,7 @@ theorem mem_inducedUpperSets_iff_compl_mem_inducedLowerSets {x : ι → X} {U : 
     isInducedLowerSet_iff, Finset.mem_compl]
   refine ⟨fun h _ _ hjU hle hiU ↦ hjU (h hiU hle), fun h _ _ hiU hle ↦ ?_⟩
   by_contra hjU; exact h hjU hle hiU
+
 /-- Complementation duality: `L ∈ inducedLowerSets x ↔ Lᶜ ∈ inducedUpperSets x`. -/
 theorem mem_inducedLowerSets_iff_compl_mem_inducedUpperSets {x : ι → X} {L : Finset ι} :
     L ∈ inducedLowerSets x ↔ Lᶜ ∈ inducedUpperSets x := by
@@ -340,40 +378,54 @@ variable {ι : Type*} [Fintype ι]
 /-- The level finset `{j ∈ univ | f j = ξ}` of `f : ι → ℝ` at level `ξ : ℝ`. -/
 noncomputable def levelFinset (f : ι → ℝ) (ξ : ℝ) : Finset ι :=
   @Finset.filter _ (fun j ↦ f j = ξ) (Classical.decPred _) Finset.univ
+
 theorem levelFinset_def (f : ι → ℝ) (ξ : ℝ) :
     levelFinset f ξ = @Finset.filter _ (fun j ↦ f j = ξ) (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] theorem mem_levelFinset_iff {f : ι → ℝ} {ξ : ℝ} {j : ι} :
     j ∈ levelFinset f ξ ↔ f j = ξ := by
   simp only [levelFinset_def, Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- The closed sublevel finset `{j ∈ univ | f j ≤ ξ}` of `f : ι → ℝ` at threshold `ξ : ℝ`. -/
 noncomputable def leFinset (f : ι → ℝ) (ξ : ℝ) : Finset ι :=
   @Finset.filter _ (fun j ↦ f j ≤ ξ) (Classical.decPred _) Finset.univ
+
 theorem leFinset_def (f : ι → ℝ) (ξ : ℝ) :
     leFinset f ξ = @Finset.filter _ (fun j ↦ f j ≤ ξ) (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] theorem mem_leFinset_iff {f : ι → ℝ} {ξ : ℝ} {j : ι} :
     j ∈ leFinset f ξ ↔ f j ≤ ξ := by
   simp only [leFinset_def, Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- The strict sublevel finset `{j ∈ univ | f j < ξ}` of `f : ι → ℝ` at threshold `ξ : ℝ`. -/
 noncomputable def ltFinset (f : ι → ℝ) (ξ : ℝ) : Finset ι :=
   @Finset.filter _ (fun j ↦ f j < ξ) (Classical.decPred _) Finset.univ
+
 theorem ltFinset_def (f : ι → ℝ) (ξ : ℝ) :
     ltFinset f ξ = @Finset.filter _ (fun j ↦ f j < ξ) (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] theorem mem_ltFinset_iff {f : ι → ℝ} {ξ : ℝ} {j : ι} :
     j ∈ ltFinset f ξ ↔ f j < ξ := by
   simp only [ltFinset_def, Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- The closed superlevel finset `{j ∈ univ | ξ ≤ f j}` of `f : ι → ℝ` at threshold `ξ : ℝ`. -/
 noncomputable def geFinset (f : ι → ℝ) (ξ : ℝ) : Finset ι :=
   @Finset.filter _ (fun j ↦ ξ ≤ f j) (Classical.decPred _) Finset.univ
+
 theorem geFinset_def (f : ι → ℝ) (ξ : ℝ) :
     geFinset f ξ = @Finset.filter _ (fun j ↦ ξ ≤ f j) (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] theorem mem_geFinset_iff {f : ι → ℝ} {ξ : ℝ} {j : ι} :
     j ∈ geFinset f ξ ↔ ξ ≤ f j := by
   simp only [geFinset_def, Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- The strict superlevel finset `{j ∈ univ | ξ < f j}` of `f : ι → ℝ` at threshold `ξ : ℝ`. -/
 noncomputable def gtFinset (f : ι → ℝ) (ξ : ℝ) : Finset ι :=
   @Finset.filter _ (fun j ↦ ξ < f j) (Classical.decPred _) Finset.univ
+
 theorem gtFinset_def (f : ι → ℝ) (ξ : ℝ) :
     gtFinset f ξ = @Finset.filter _ (fun j ↦ ξ < f j) (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] theorem mem_gtFinset_iff {f : ι → ℝ} {ξ : ℝ} {j : ι} :
     j ∈ gtFinset f ξ ↔ ξ < f j := by
   simp only [gtFinset_def, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -411,16 +463,19 @@ theorem leFinset_mem_inducedUpperSets {x : ι → X} {f : ι → ℝ}
     (hf : f ∈ antitoneCone x) (ξ : ℝ) : leFinset f ξ ∈ inducedUpperSets x :=
   mem_inducedUpperSets_iff.mpr fun _ _ hi hij ↦
     mem_leFinset_iff.mpr (le_trans (hf hij) (mem_leFinset_iff.mp hi))
+
 /-- Every strict sublevel set `ltFinset f ξ` of `f ∈ antitoneCone x` is an induced upper set. -/
 theorem ltFinset_mem_inducedUpperSets {x : ι → X} {f : ι → ℝ}
     (hf : f ∈ antitoneCone x) (ξ : ℝ) : ltFinset f ξ ∈ inducedUpperSets x :=
   mem_inducedUpperSets_iff.mpr fun _ _ hi hij ↦
     mem_ltFinset_iff.mpr (lt_of_le_of_lt (hf hij) (mem_ltFinset_iff.mp hi))
+
 /-- Every closed superlevel set `geFinset f ξ` of `f ∈ antitoneCone x` is an induced lower set. -/
 theorem geFinset_mem_inducedLowerSets {x : ι → X} {f : ι → ℝ}
     (hf : f ∈ antitoneCone x) (ξ : ℝ) : geFinset f ξ ∈ inducedLowerSets x :=
   mem_inducedLowerSets_iff.mpr fun _ _ hj hij ↦
     mem_geFinset_iff.mpr (le_trans (mem_geFinset_iff.mp hj) (hf hij))
+
 /-- Every strict superlevel set `gtFinset f ξ` of `f ∈ antitoneCone x` is an induced lower set. -/
 theorem gtFinset_mem_inducedLowerSets {x : ι → X} {f : ι → ℝ}
     (hf : f ∈ antitoneCone x) (ξ : ℝ) : gtFinset f ξ ∈ inducedLowerSets x :=
@@ -432,6 +487,7 @@ theorem mem_antitoneCone_iff_forall_leFinset_mem_inducedUpperSets {x : ι → X}
     f ∈ antitoneCone x ↔ ∀ ξ : ℝ, leFinset f ξ ∈ inducedUpperSets x :=
   ⟨leFinset_mem_inducedUpperSets, fun h i _ hij ↦ mem_leFinset_iff.mp <|
     (mem_inducedUpperSets_iff.mp (h (f i))) (mem_leFinset_iff.mpr le_rfl) hij⟩
+
 /-- Characterization of `antitoneCone x` via induced lower superlevel sets `geFinset f ξ`. -/
 theorem mem_antitoneCone_iff_forall_geFinset_mem_inducedLowerSets {x : ι → X} {f : ι → ℝ} :
     f ∈ antitoneCone x ↔ ∀ ξ : ℝ, geFinset f ξ ∈ inducedLowerSets x :=
@@ -446,17 +502,22 @@ variable {ι : Type*}
 
 /-- Total weight `∑ j ∈ S, w j` of a finite subset `S : Finset ι` under weights `w : ι → ℝ`. -/
 def setWeight (w : ι → ℝ) (S : Finset ι) : ℝ := ∑ j ∈ S, w j
+
 theorem setWeight_def (w : ι → ℝ) (S : Finset ι) : setWeight w S = ∑ j ∈ S, w j := rfl
+
 @[simp, grind =] theorem setWeight_empty (w : ι → ℝ) : setWeight w ∅ = 0 := Finset.sum_empty
+
 @[simp, grind =] theorem setWeight_singleton (w : ι → ℝ) (j : ι) :
     setWeight w {j} = w j := Finset.sum_singleton w j
 
 /-- Additivity of `setWeight` across disjoint finite subsets. -/
 theorem setWeight_union_disjoint [DecidableEq ι] (w : ι → ℝ) {S T : Finset ι}
     (h : Disjoint S T) : setWeight w (S ∪ T) = setWeight w S + setWeight w T := Finset.sum_union h
+
 /-- Nonnegativity of `setWeight w S` when `w` is nonnegative on `S`. -/
 theorem setWeight_nonneg {w : ι → ℝ} {S : Finset ι} (hw : ∀ j ∈ S, 0 ≤ w j) :
     0 ≤ setWeight w S := Finset.sum_nonneg hw
+
 /-- Strict positivity of `setWeight w S` for strictly positive weights `w` and nonempty `S`. -/
 theorem setWeight_pos {w : ι → ℝ} (hw : ∀ j, 0 < w j) {S : Finset ι} (hS : S.Nonempty) :
     0 < setWeight w S := Finset.sum_pos (fun j _ ↦ hw j) hS
@@ -464,10 +525,13 @@ theorem setWeight_pos {w : ι → ℝ} (hw : ∀ j, 0 < w j) {S : Finset ι} (hS
 /-- Weighted sample mean `(∑ j ∈ S, w j * z j) / setWeight w S` of `z` on `S : Finset ι`. -/
 noncomputable def weightedMean (w z : ι → ℝ) (S : Finset ι) : ℝ :=
   (∑ j ∈ S, w j * z j) / setWeight w S
+
 theorem weightedMean_def (w z : ι → ℝ) (S : Finset ι) :
     weightedMean w z S = (∑ j ∈ S, w j * z j) / setWeight w S := rfl
+
 @[simp, grind =] theorem weightedMean_empty (w z : ι → ℝ) : weightedMean w z ∅ = 0 := by
   simp only [weightedMean_def, Finset.sum_empty, setWeight_empty, zero_div]
+
 @[simp, grind =] theorem weightedMean_singleton {w : ι → ℝ} (z : ι → ℝ) {j : ι} (hw : 0 < w j) :
     weightedMean w z {j} = z j := by
   rw [weightedMean_def, Finset.sum_singleton, setWeight_singleton,
@@ -494,6 +558,7 @@ theorem weightedMean_const {w : ι → ℝ} (hw : ∀ j, 0 < w j) {S : Finset ι
     (hS : S.Nonempty) (c : ℝ) : weightedMean w (fun _ ↦ c) S = c := by
   rw [weightedMean_def, ← Finset.sum_mul, ← setWeight_def,
     mul_div_cancel_left₀ c (setWeight_pos hw hS).ne']
+
 /-- Pointwise monotonicity of `weightedMean` on `S` under nonnegative weights on `S`. -/
 theorem weightedMean_mono {w z₁ z₂ : ι → ℝ} {S : Finset ι}
     (hw : ∀ j ∈ S, 0 ≤ w j) (hz : ∀ j ∈ S, z₁ j ≤ z₂ j) :
@@ -501,15 +566,18 @@ theorem weightedMean_mono {w z₁ z₂ : ι → ℝ} {S : Finset ι}
   div_le_div_of_nonneg_right
     (Finset.sum_le_sum fun j hj ↦ mul_le_mul_of_nonneg_left (hz j hj) (hw j hj))
     (setWeight_nonneg hw)
+
 /-- Pointwise congruence of `weightedMean` for functions agreeing on `S`. -/
 theorem weightedMean_congr {w z₁ z₂ : ι → ℝ} {S : Finset ι} (hz : ∀ j ∈ S, z₁ j = z₂ j) :
     weightedMean w z₁ S = weightedMean w z₂ S := by
   rw [weightedMean_def, weightedMean_def,
     Finset.sum_congr rfl fun j hj ↦ congrArg (w j * ·) (hz j hj)]
+
 /-- Upper bound on `weightedMean w z S` from a uniform upper bound on `z` over nonempty `S`. -/
 theorem weightedMean_le_of_forall_le {w z : ι → ℝ} {S : Finset ι} {b : ℝ}
     (hw : ∀ j, 0 < w j) (hS : S.Nonempty) (hb : ∀ j ∈ S, z j ≤ b) : weightedMean w z S ≤ b :=
   (weightedMean_mono (fun j _ ↦ (hw j).le) hb).trans_eq (weightedMean_const hw hS b)
+
 /-- Lower bound on `weightedMean w z S` from a uniform lower bound on `z` over nonempty `S`. -/
 theorem le_weightedMean_of_forall_le {w z : ι → ℝ} {S : Finset ι} {a : ℝ}
     (hw : ∀ j, 0 < w j) (hS : S.Nonempty) (ha : ∀ j ∈ S, a ≤ z j) : a ≤ weightedMean w z S :=
@@ -521,6 +589,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Weighted least-squares loss `∑ j, w j * (z j - f j) ^ 2` between response `z` and fit `f`. -/
 def weightedSqLoss (w z f : ι → ℝ) : ℝ := ∑ j, w j * (z j - f j) ^ 2
+
 theorem weightedSqLoss_def (w z f : ι → ℝ) :
     weightedSqLoss w z f = ∑ j, w j * (z j - f j) ^ 2 := rfl
 
@@ -649,6 +718,7 @@ theorem exists_isMinOn_weightedSqLoss (x : ι → X) {w : ι → ℝ} (hw : ∀ 
 noncomputable def antitoneLSE (x : ι → X) (w z : ι → ℝ) : ι → ℝ :=
   @dite _ (∀ j, 0 < w j) (Classical.propDecidable _)
     (fun hw ↦ (exists_isMinOn_weightedSqLoss x hw z).choose) (fun _ ↦ 0)
+
 theorem antitoneLSE_def (x : ι → X) (w z : ι → ℝ) :
     antitoneLSE x w z =
       @dite _ (∀ j, 0 < w j) (Classical.propDecidable _)
@@ -657,6 +727,7 @@ theorem antitoneLSE_def (x : ι → X) (w z : ι → ℝ) :
 /-- Fallback value `antitoneLSE x w z = 0` when weights are not everywhere strictly positive. -/
 theorem antitoneLSE_of_not_forall_pos {x : ι → X} {w : ι → ℝ} (hw : ¬ ∀ j, 0 < w j)
     (z : ι → ℝ) : antitoneLSE x w z = 0 := dite_eq_right hw
+
 /-- The antitonic least-squares estimator `antitoneLSE x w z` always belongs to `antitoneCone x`. -/
 theorem antitoneLSE_mem_antitoneCone (x : ι → X) (w z : ι → ℝ) :
     antitoneLSE x w z ∈ antitoneCone x := by
@@ -664,16 +735,19 @@ theorem antitoneLSE_mem_antitoneCone (x : ι → X) (w z : ι → ℝ) :
   · rw [antitoneLSE_def, dite_eq_left hw]
     exact (exists_isMinOn_weightedSqLoss x hw z).choose_spec.1
   · rw [antitoneLSE_of_not_forall_pos hw]; exact zero_mem_antitoneCone x
+
 /-- Under positive weights, `antitoneLSE x w z` minimizes `weightedSqLoss w z` on `antitoneCone x`.
 -/
 theorem isMinOn_weightedSqLoss_antitoneLSE {x : ι → X} {w : ι → ℝ} (hw : ∀ j, 0 < w j)
     (z : ι → ℝ) : IsMinOn (weightedSqLoss w z) (antitoneCone x) (antitoneLSE x w z) := by
   rw [antitoneLSE_def, dite_eq_left hw]; exact (exists_isMinOn_weightedSqLoss x hw z).choose_spec.2
+
 /-- Optimality inequality `weightedSqLoss w z (antitoneLSE x w z) ≤ weightedSqLoss w z g`. -/
 theorem weightedSqLoss_antitoneLSE_le {x : ι → X} {w z g : ι → ℝ} (hw : ∀ j, 0 < w j)
     (hg : g ∈ antitoneCone x) :
     weightedSqLoss w z (antitoneLSE x w z) ≤ weightedSqLoss w z g :=
   isMinOn_weightedSqLoss_antitoneLSE hw z hg
+
 /-- Variational inequality for `antitoneLSE x w z` on `antitoneCone x`. -/
 theorem variational_antitoneLSE {x : ι → X} {w z g : ι → ℝ} (hw : ∀ j, 0 < w j)
     (hg : g ∈ antitoneCone x) :
@@ -697,6 +771,7 @@ theorem eq_antitoneLSE_iff_isMinOn {x : ι → X} {w z f : ι → ℝ} (hw : ∀
     rw [weightedSqLoss_def]; refine Finset.sum_congr rfl fun _ _ ↦ ?_; ring
   exact (weightedSqLoss_eq_zero_iff hw).mp <|
     le_antisymm (h_eq.trans_le hsq_le) (weightedSqLoss_nonneg (fun j ↦ (hw j).le) _ _)
+
 /-- Variational uniqueness characterization of `antitoneLSE x w z` on `antitoneCone x`. -/
 theorem eq_antitoneLSE_iff_variational {x : ι → X} {w z f : ι → ℝ} (hw : ∀ j, 0 < w j) :
     f = antitoneLSE x w z ↔
@@ -719,6 +794,7 @@ theorem sum_mul_sub_antitoneLSE_mul_self {x : ι → X} {w : ι → ℝ} (hw : �
     convert h2 using 1
     refine Finset.sum_congr rfl fun _ _ ↦ ?_; simp only [Pi.smul_apply, smul_eq_mul]; ring
   linarith
+
 /-- Polar-cone inequality `∑ j, w j * (z j - antitoneLSE x w z j) * g j ≤ 0`. -/
 theorem sum_mul_sub_antitoneLSE_mul_le_zero {x : ι → X} {w z g : ι → ℝ}
     (hw : ∀ j, 0 < w j) (hg : g ∈ antitoneCone x) :
@@ -727,6 +803,7 @@ theorem sum_mul_sub_antitoneLSE_mul_le_zero {x : ι → X} {w z g : ι → ℝ}
     (add_mem_antitoneCone hg (antitoneLSE_mem_antitoneCone x w z))
   convert h using 1
   refine Finset.sum_congr rfl fun _ _ ↦ ?_; simp only [Pi.add_apply, add_sub_cancel_right]
+
 /-- Preservation of total weighted sum: `∑ j, w j * antitoneLSE x w z j = ∑ j, w j * z j`. -/
 theorem sum_mul_antitoneLSE_eq {x : ι → X} {w : ι → ℝ} (hw : ∀ j, 0 < w j) (z : ι → ℝ) :
     ∑ j, w j * antitoneLSE x w z j = ∑ j, w j * z j := by
@@ -745,20 +822,24 @@ theorem antitoneLSE_eq_self_of_mem {x : ι → X} {w z : ι → ℝ} (hw : ∀ j
     (hz : z ∈ antitoneCone x) : antitoneLSE x w z = z := by
   symm; rw [eq_antitoneLSE_iff_variational hw]
   exact ⟨hz, fun _ _ ↦ by simp only [sub_self, mul_zero, zero_mul, Finset.sum_const_zero, le_rfl]⟩
+
 /-- Idempotence of `antitoneLSE`. -/
 theorem antitoneLSE_antitoneLSE (x : ι → X) (w z : ι → ℝ) :
     antitoneLSE x w (antitoneLSE x w z) = antitoneLSE x w z := by
   by_cases hw : ∀ j, 0 < w j
   · exact antitoneLSE_eq_self_of_mem hw (antitoneLSE_mem_antitoneCone x w z)
   · simp only [antitoneLSE_of_not_forall_pos hw]
+
 @[simp, grind =] theorem antitoneLSE_zero (x : ι → X) (w : ι → ℝ) : antitoneLSE x w 0 = 0 := by
   by_cases hw : ∀ j, 0 < w j
   · exact antitoneLSE_eq_self_of_mem hw (zero_mem_antitoneCone x)
   · exact antitoneLSE_of_not_forall_pos hw 0
+
 /-- Constant-function preservation under `antitoneLSE` for strictly positive weights. -/
 theorem antitoneLSE_const {x : ι → X} {w : ι → ℝ} (hw : ∀ j, 0 < w j) (c : ℝ) :
     antitoneLSE x w (fun _ ↦ c) = fun _ ↦ c :=
   antitoneLSE_eq_self_of_mem hw (const_mem_antitoneCone x c)
+
 /-- Translation equivariance of `antitoneLSE` under adding a constant `c` to the response `z`. -/
 theorem antitoneLSE_add_const {x : ι → X} {w : ι → ℝ} (hw : ∀ j, 0 < w j) (z : ι → ℝ) (c : ℝ) :
     antitoneLSE x w (fun j ↦ z j + c) = fun j ↦ antitoneLSE x w z j + c := by
@@ -766,6 +847,7 @@ theorem antitoneLSE_add_const {x : ι → X} {w : ι → ℝ} (hw : ∀ j, 0 < w
   refine ⟨add_const_mem_antitoneCone (antitoneLSE_mem_antitoneCone x w z) c, fun g hg ↦ ?_⟩
   have h := variational_antitoneLSE (z := z) hw (add_const_mem_antitoneCone hg (-c))
   convert h using 1; refine Finset.sum_congr rfl fun _ _ ↦ ?_; ring
+
 /-- Positive-homogeneity of `antitoneLSE` with respect to nonnegative scalar multiples `c • z`. -/
 theorem antitoneLSE_smul_nonneg {c : ℝ} (hc : 0 ≤ c) (x : ι → X) (w z : ι → ℝ) :
     antitoneLSE x w (c • z) = c • antitoneLSE x w z := by
@@ -786,6 +868,7 @@ theorem antitoneLSE_smul_nonneg {c : ℝ} (hc : 0 ≤ c) (x : ι → X) (w z : �
         _ = c ^ 2 * (w j * (z j - antitoneLSE x w z j) *
             (c⁻¹ * g j - antitoneLSE x w z j)) := by ring
   · simp only [antitoneLSE_of_not_forall_pos hw, smul_zero]
+
 /-- Weight-scaling invariance `antitoneLSE x (c • w) z = antitoneLSE x w z` for `0 < c`. -/
 theorem antitoneLSE_scale_weights {c : ℝ} (hc : 0 < c) (x : ι → X) (w z : ι → ℝ) :
     antitoneLSE x (c • w) z = antitoneLSE x w z := by
@@ -878,14 +961,18 @@ theorem sum_mul_sub_antitoneLSE_sq_le {x : ι → X} {w : ι → ℝ}
 
 /-- The weighted isotonic least-squares estimator `isotoneLSE x w z := -antitoneLSE x w (-z)`. -/
 noncomputable def isotoneLSE (x : ι → X) (w z : ι → ℝ) : ι → ℝ := -antitoneLSE x w (-z)
+
 theorem isotoneLSE_def (x : ι → X) (w z : ι → ℝ) :
     isotoneLSE x w z = -antitoneLSE x w (-z) := rfl
+
 theorem isotoneLSE_apply (x : ι → X) (w z : ι → ℝ) (j : ι) :
     isotoneLSE x w z j = -antitoneLSE x w (-z) j := rfl
+
 /-- The isotonic least-squares estimator `isotoneLSE x w z` always belongs to `isotoneCone x`. -/
 theorem isotoneLSE_mem_isotoneCone (x : ι → X) (w z : ι → ℝ) :
     isotoneLSE x w z ∈ isotoneCone x := by
   rw [isotoneLSE_def, neg_mem_isotoneCone_iff]; exact antitoneLSE_mem_antitoneCone x w (-z)
+
 /-- Under strictly positive weights, `isotoneLSE x w z` minimizes `weightedSqLoss w z` on
 `isotoneCone x`. -/
 theorem isMinOn_weightedSqLoss_isotoneLSE {x : ι → X} {w : ι → ℝ} (hw : ∀ j, 0 < w j)
@@ -894,6 +981,7 @@ theorem isMinOn_weightedSqLoss_isotoneLSE {x : ι → X} {w : ι → ℝ} (hw : 
   rw [isotoneLSE_def, ← weightedSqLoss_neg w z (-antitoneLSE x w (-z)), neg_neg,
     ← weightedSqLoss_neg w z g]
   exact weightedSqLoss_antitoneLSE_le hw (neg_mem_antitoneCone_iff.mpr hg)
+
 /-- Order-duality identity `isotoneLSE x w z = antitoneLSE (OrderDual.toDual ∘ x) w z`. -/
 theorem isotoneLSE_eq_antitoneLSE_toDual (x : ι → X) (w z : ι → ℝ) :
     isotoneLSE x w z = antitoneLSE (OrderDual.toDual ∘ x) w z := by
@@ -902,12 +990,14 @@ theorem isotoneLSE_eq_antitoneLSE_toDual (x : ι → X) (w z : ι → ℝ) :
     exact ⟨isotoneLSE_mem_isotoneCone x w z, isMinOn_weightedSqLoss_isotoneLSE hw z⟩
   · rw [isotoneLSE_def, antitoneLSE_of_not_forall_pos hw, neg_zero,
       antitoneLSE_of_not_forall_pos hw]
+
 /-- Uniqueness and optimality characterization of `isotoneLSE x w z` on `isotoneCone x`. -/
 theorem eq_isotoneLSE_iff_isMinOn {x : ι → X} {w z f : ι → ℝ} (hw : ∀ j, 0 < w j) :
     f = isotoneLSE x w z ↔
       f ∈ isotoneCone x ∧ IsMinOn (weightedSqLoss w z) (isotoneCone x) f := by
   rw [isotoneLSE_eq_antitoneLSE_toDual, eq_antitoneLSE_iff_isMinOn hw,
     ← isotoneCone_eq_antitoneCone_toDual]
+
 /-- Variational uniqueness characterization of `isotoneLSE x w z` on `isotoneCone x`. -/
 theorem eq_isotoneLSE_iff_variational {x : ι → X} {w z f : ι → ℝ} (hw : ∀ j, 0 < w j) :
     f = isotoneLSE x w z ↔
@@ -915,6 +1005,7 @@ theorem eq_isotoneLSE_iff_variational {x : ι → X} {w z f : ι → ℝ} (hw : 
         ∀ g ∈ isotoneCone x, ∑ j, w j * (z j - f j) * (g j - f j) ≤ 0 := by
   rw [isotoneLSE_eq_antitoneLSE_toDual, eq_antitoneLSE_iff_variational hw,
     ← isotoneCone_eq_antitoneCone_toDual]
+
 @[simp, grind =] theorem isotoneLSE_zero (x : ι → X) (w : ι → ℝ) : isotoneLSE x w 0 = 0 := by
   rw [isotoneLSE_def, neg_zero, antitoneLSE_zero, neg_zero]
 end ProjectionAndLSE
@@ -961,6 +1052,7 @@ theorem antitoneLSE_fin_two_of_lt_of_le {X : Type*} [Preorder X] {x : Fin 2 → 
     (hx : x 0 < x 1) {w z : Fin 2 → ℝ} (hw : ∀ j, 0 < w j) (hz : z 0 ≤ z 1) :
     antitoneLSE x w z = fun _ ↦ (w 0 * z 0 + w 1 * z 1) / (w 0 + w 1) :=
   antitoneLSE_fin_two_of_le hx.le hw hz
+
 /-- Strict-preorder specialization on `Fin 2`: when `x 0 < x 1` and `z 1 ≤ z 0`, `antitoneLSE`
 acts as the identity `z`. -/
 theorem antitoneLSE_fin_two_of_lt_of_ge {X : Type*} [Preorder X] {x : Fin 2 → X}

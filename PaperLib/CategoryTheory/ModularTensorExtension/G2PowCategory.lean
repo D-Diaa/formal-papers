@@ -1051,7 +1051,7 @@ instance instG2MonLin : MonoidalLinear F (G2PowCat v hv hv2) where
         kronMap f.toFun LinearMap.id ∘ₗ permLin (g2SplitEquiv Y.len X.len))
     rw [kronMap_smul_left, LinearMap.smul_comp, LinearMap.comp_smul])
 
-/-! ### 4. Braiding, Self-Duality, Pivotal, and Spherical Structure -/
+/-! ### 4. Braided Monoidal Structure -/
 
 instance instG2Braided : BraidedCategory (G2PowCat v hv hv2) where
   braiding X Y :=

@@ -129,12 +129,15 @@ instance instCommGroupMulTwoCocycle : CommGroup (MulTwoCocycle G M) where
 
 /-- The identity multiplicative $2$-cocycle evaluates to `1` everywhere. -/
 @[simp, grind =] theorem MulTwoCocycle.one_apply (p : G × G) : (1 : MulTwoCocycle G M) p = 1 := rfl
+
 /-- Pointwise evaluation of the product of two multiplicative $2$-cocycles. -/
 @[simp, grind =] theorem MulTwoCocycle.mul_apply (c₁ c₂ : MulTwoCocycle G M) (p : G × G) :
     (c₁ * c₂) p = c₁ p * c₂ p := rfl
+
 /-- Pointwise evaluation of the inverse of a multiplicative $2$-cocycle. -/
 @[simp, grind =] theorem MulTwoCocycle.inv_apply (c : MulTwoCocycle G M) (p : G × G) :
     c⁻¹ p = (c p)⁻¹ := rfl
+
 /-- Pointwise evaluation of the quotient of two multiplicative $2$-cocycles. -/
 @[simp, grind =] theorem MulTwoCocycle.div_apply (c₁ c₂ : MulTwoCocycle G M) (p : G × G) :
     (c₁ / c₂) p = c₁ p / c₂ p := rfl
@@ -168,6 +171,7 @@ def mulTwoCoboundaryHom : (G → M) →* MulTwoCocycle G M where
 /-- Definitional unfolding of `mulTwoCoboundaryHom G M` as a function `G × G → M`. -/
 theorem mulTwoCoboundaryHom_def (x : G → M) :
     (mulTwoCoboundaryHom G M x : G × G → M) = fun p ↦ p.1 • x p.2 / x (p.1 * p.2) * x p.1 := by rfl
+
 /-- Pointwise formula for the principal $2$-coboundary `mulTwoCoboundaryHom G M x (g, h)`. -/
 @[simp, grind =] theorem mulTwoCoboundaryHom_apply (x : G → M) (g h : G) :
     mulTwoCoboundaryHom G M x (g, h) = g • x h / x (g * h) * x g := by rfl
@@ -175,6 +179,7 @@ theorem mulTwoCoboundaryHom_def (x : G → M) :
 variable (G M) in
 /-- Subgroup $B^2(G, M) \le Z^2(G, M)$ of multiplicative $2$-coboundaries. -/
 def mulTwoCoboundarySubgroup : Subgroup (MulTwoCocycle G M) := (mulTwoCoboundaryHom G M).range
+
 /-- Definitional equality identifying `mulTwoCoboundarySubgroup G M` with the range of $d^1$. -/
 theorem mulTwoCoboundarySubgroup_def :
     mulTwoCoboundarySubgroup G M = (mulTwoCoboundaryHom G M).range := by rfl
@@ -195,8 +200,10 @@ abbrev MulH2 : Type (max u v) := MulTwoCocycle G M ⧸ mulTwoCoboundarySubgroup 
 variable (G M) in
 /-- Quotient homomorphism $Z^2(G, M) \to H^2(G, M)$. -/
 def MulH2.mk : MulTwoCocycle G M →* MulH2 G M := QuotientGroup.mk' (mulTwoCoboundarySubgroup G M)
+
 /-- Definitional unfolding of `MulH2.mk G M` as `QuotientGroup.mk'`. -/
 theorem MulH2.mk_def : MulH2.mk G M = QuotientGroup.mk' (mulTwoCoboundarySubgroup G M) := by rfl
+
 /-- Surjectivity of `MulH2.mk G M`. -/
 theorem MulH2.mk_surjective : Function.Surjective (MulH2.mk G M) := QuotientGroup.mk'_surjective _
 
@@ -414,9 +421,11 @@ variable {X Y : Scheme.{u}} {G : Type v} [Group G]
 on global regular units induced by $f \colon Y \to X$. -/
 noncomputable def globalUnitsPullbackHom (f : Y ⟶ X) : Γ(X, ⊤)ˣ →* Γ(Y, ⊤)ˣ :=
   Units.map f.appTop.hom.toMonoidHom
+
 /-- Definitional unfolding of `globalUnitsPullbackHom f` via `Units.map`. -/
 theorem globalUnitsPullbackHom_def (f : Y ⟶ X) :
     globalUnitsPullbackHom f = Units.map f.appTop.hom.toMonoidHom := by rfl
+
 /-- Underlying global regular function of `globalUnitsPullbackHom f u`. -/
 @[simp, grind =] theorem globalUnitsPullbackHom_val (f : Y ⟶ X) (u : Γ(X, ⊤)ˣ) :
     ((globalUnitsPullbackHom f u : Γ(Y, ⊤)ˣ) : Γ(Y, ⊤)) = f.appTop u := by rfl

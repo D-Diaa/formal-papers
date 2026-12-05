@@ -66,6 +66,7 @@ noncomputable def mackeyConjIso (H K : Subgroup G) (s : G) (A : Rep.{u} k G) :
     fun y ↦ by
       ext a; simp only [LinearEquiv.toLinearMap_ofLinearMap, MonoidHom.comp_apply,
         Subgroup.coe_subtype, TauCeti.coe_mackeyToH_apply, ← Rep.ρ_mul]; congr 2; group
+
 /-- Defining expression for `Rep.mackeyConjIso`. -/
 theorem mackeyConjIso_def (H K : Subgroup G) (s : G) (A : Rep.{u} k G) :
     mackeyConjIso H K s A = Rep.mkIso (Representation.Equiv.mk
@@ -74,15 +75,19 @@ theorem mackeyConjIso_def (H K : Subgroup G) (s : G) (A : Rep.{u} k G) :
       fun y ↦ by
         ext a; simp only [LinearEquiv.toLinearMap_ofLinearMap, MonoidHom.comp_apply,
           Subgroup.coe_subtype, TauCeti.coe_mackeyToH_apply, ← Rep.ρ_mul]; congr 2; group) := (rfl)
+
 /-- Underlying `k`-linear map of `(Rep.mackeyConjIso H K s A).hom` is `A.ρ s`. -/
 @[simp] theorem mackeyConjIso_hom_hom_toLinearMap (H K : Subgroup G) (s : G) (A : Rep.{u} k G) :
     (dsimp% only (mackeyConjIso H K s A).hom.hom.toLinearMap) = A.ρ s := (rfl)
+
 /-- Underlying `k`-linear map of `(Rep.mackeyConjIso H K s A).inv` is `A.ρ s⁻¹`. -/
 @[simp] theorem mackeyConjIso_inv_hom_toLinearMap (H K : Subgroup G) (s : G) (A : Rep.{u} k G) :
     (dsimp% only (mackeyConjIso H K s A).inv.hom.toLinearMap) = A.ρ s⁻¹ := (rfl)
+
 /-- Forward action of `Rep.mackeyConjIso` on underlying vectors (`a ↦ A.ρ s a`). -/
 @[simp, grind =] theorem mackeyConjIso_hom_hom_apply (H K : Subgroup G) (s : G) (A : Rep.{u} k G)
     (a : A) : (dsimp% only ((mackeyConjIso H K s A).hom.hom a)) = A.ρ s a := (rfl)
+
 /-- Inverse action of `Rep.mackeyConjIso` on underlying vectors (`a ↦ A.ρ s⁻¹ a`). -/
 @[simp, grind =] theorem mackeyConjIso_inv_hom_apply (H K : Subgroup G) (s : G) (A : Rep.{u} k G)
     (a : A) : (dsimp% only ((mackeyConjIso H K s A).inv.hom a)) = A.ρ s⁻¹ a := (rfl)
@@ -101,10 +106,12 @@ noncomputable def mackeyConjRes (H K : Subgroup G) (s : G) (A : Rep.{u} k G) (n 
     groupCohomology (Rep.res H.subtype A) n ⟶ groupCohomology
       (Rep.res ((TauCeti.mackeySubgroup s H K).subgroupOf K).subtype (Rep.res K.subtype A)) n :=
   groupCohomology.map (TauCeti.mackeyToH s H K) (Rep.mackeyConjIso H K s A).hom n
+
 /-- Defining expression for `groupCohomology.mackeyConjRes`. -/
 theorem mackeyConjRes_def (H K : Subgroup G) (s : G) (A : Rep.{u} k G) (n : ℕ) :
     mackeyConjRes H K s A n =
       groupCohomology.map (TauCeti.mackeyToH s H K) (Rep.mackeyConjIso H K s A).hom n := (rfl)
+
 /-- At `s ∈ H` for `K = H`, `mackeyConjRes H H s A n` coincides with ordinary restriction. -/
 theorem mackeyConjRes_self_of_mem {H : Subgroup G} {s : G} (hs : s ∈ H) (A : Rep.{u} k G) (n : ℕ) :
     mackeyConjRes H H s A n =
@@ -112,16 +119,19 @@ theorem mackeyConjRes_self_of_mem {H : Subgroup G} {s : G} (hs : s ∈ H) (A : R
         (𝟙 (Rep.res ((TauCeti.mackeySubgroup s H H).subgroupOf H).subtype (Rep.res H.subtype A)))
         n :=
   map_eq_of_conj (⟨s, hs⟩ : H) (fun y ↦ by ext; simp) (fun _ ↦ rfl) n
+
 /-- The cohomological Mackey summand `cor_{K_s}^K ∘ c_s^* : Hⁿ(H, Res_H A) ⟶ Hⁿ(K, Res_K A)`
 attached to `s : G` for `[H.FiniteIndex]`. -/
 noncomputable def mackeySummandMap (H K : Subgroup G) [H.FiniteIndex] (s : G) (A : Rep.{u} k G)
     (n : ℕ) : groupCohomology (Rep.res H.subtype A) n ⟶ groupCohomology (Rep.res K.subtype A) n :=
   mackeyConjRes H K s A n ≫ TauCeti.groupCohomology.corestriction
     ((TauCeti.mackeySubgroup s H K).subgroupOf K) (Rep.res K.subtype A) n
+
 /-- Defining expression for `groupCohomology.mackeySummandMap`. -/
 theorem mackeySummandMap_def (H K : Subgroup G) [H.FiniteIndex] (s : G) (A : Rep.{u} k G) (n : ℕ) :
     mackeySummandMap H K s A n = mackeyConjRes H K s A n ≫ TauCeti.groupCohomology.corestriction
       ((TauCeti.mackeySubgroup s H K).subgroupOf K) (Rep.res K.subtype A) n := (rfl)
+
 /-- Pointwise evaluation of `groupCohomology.mackeySummandMap` as corestriction of
 `mackeyConjRes`. -/
 @[simp, grind =] theorem mackeySummandMap_apply (H K : Subgroup G) [H.FiniteIndex] (s : G)
@@ -129,6 +139,7 @@ theorem mackeySummandMap_def (H K : Subgroup G) [H.FiniteIndex] (s : G) (A : Rep
     mackeySummandMap H K s A n ξ =
       TauCeti.groupCohomology.corestriction ((TauCeti.mackeySubgroup s H K).subgroupOf K)
         (Rep.res K.subtype A) n (mackeyConjRes H K s A n ξ) := (rfl)
+
 /-- For `K = H` and `s = 1`, the cohomological Mackey summand `mackeySummandMap H H 1 A n` is the
 identity morphism. -/
 @[simp] theorem mackeySummandMap_self_one (H : Subgroup G) [H.FiniteIndex] (A : Rep.{u} k G)
@@ -263,14 +274,17 @@ noncomputable def innerConjToResHom (A : Rep.{u} k G) (g : G) :
   Rep.ofHom ⟨A.ρ g⁻¹, fun x ↦ by
     ext a; simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv,
       ← Rep.ρ_mul]; congr 2; group⟩
+
 /-- Defining expression for `groupHomology.innerConjToResHom`. -/
 theorem innerConjToResHom_def (A : Rep.{u} k G) (g : G) :
     innerConjToResHom A g = Rep.ofHom ⟨A.ρ g⁻¹, fun x ↦ by
       ext a; simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
         inv_inv, ← Rep.ρ_mul]; congr 2; group⟩ := (rfl)
+
 /-- Underlying `k`-linear map of `groupHomology.innerConjToResHom A g` is `A.ρ g⁻¹`. -/
 @[simp] theorem innerConjToResHom_hom_toLinearMap (A : Rep.{u} k G) (g : G) :
     (dsimp% only (innerConjToResHom A g).hom.toLinearMap) = A.ρ g⁻¹ := (rfl)
+
 /-- Action of `groupHomology.innerConjToResHom A g` on underlying vectors (`a ↦ A.ρ g⁻¹ a`). -/
 @[simp, grind =] theorem innerConjToResHom_hom_apply (A : Rep.{u} k G) (g : G) (a : A) :
     (dsimp% only ((innerConjToResHom A g).hom a)) = A.ρ g⁻¹ a := (rfl)
@@ -286,10 +300,12 @@ noncomputable def mackeyConjCores (H K : Subgroup G) (s : G) (A : Rep.{u} k G) (
       (Rep.res ((TauCeti.mackeySubgroup s H K).subgroupOf K).subtype (Rep.res K.subtype A)) n ⟶
       groupHomology (Rep.res H.subtype A) n :=
   groupHomology.map (TauCeti.mackeyToH s H K) (Rep.mackeyConjIso H K s A).inv n
+
 /-- Defining expression for `groupHomology.mackeyConjCores`. -/
 theorem mackeyConjCores_def (H K : Subgroup G) (s : G) (A : Rep.{u} k G) (n : ℕ) :
     mackeyConjCores H K s A n =
       groupHomology.map (TauCeti.mackeyToH s H K) (Rep.mackeyConjIso H K s A).inv n := (rfl)
+
 /-- At `s ∈ H` for `K = H`, `mackeyConjCores H H s A n` coincides with covariant corestriction. -/
 theorem mackeyConjCores_self_of_mem {H : Subgroup G} {s : G} (hs : s ∈ H) (A : Rep.{u} k G)
     (n : ℕ) : mackeyConjCores H H s A n =
@@ -297,16 +313,19 @@ theorem mackeyConjCores_self_of_mem {H : Subgroup G} {s : G} (hs : s ∈ H) (A :
         (𝟙 (Rep.res ((TauCeti.mackeySubgroup s H H).subgroupOf H).subtype (Rep.res H.subtype A)))
         n :=
   map_eq_of_conj (⟨s, hs⟩⁻¹ : H) (fun y ↦ by ext; simp) (fun _ ↦ rfl) n
+
 /-- The homological Mackey summand `(c_s)_* ∘ tr_{K_s}^K : H_n(K, Res_K A) ⟶ H_n(H, Res_H A)`
 attached to `s : G` for `[H.FiniteIndex]`. -/
 noncomputable def mackeySummandMap (H K : Subgroup G) [H.FiniteIndex] (s : G) (A : Rep.{u} k G)
     (n : ℕ) : groupHomology (Rep.res K.subtype A) n ⟶ groupHomology (Rep.res H.subtype A) n :=
   TauCeti.groupHomology.transfer (Rep.res K.subtype A)
     ((TauCeti.mackeySubgroup s H K).subgroupOf K) n ≫ mackeyConjCores H K s A n
+
 /-- Defining expression for `groupHomology.mackeySummandMap`. -/
 theorem mackeySummandMap_def (H K : Subgroup G) [H.FiniteIndex] (s : G) (A : Rep.{u} k G) (n : ℕ) :
     mackeySummandMap H K s A n = TauCeti.groupHomology.transfer (Rep.res K.subtype A)
       ((TauCeti.mackeySubgroup s H K).subgroupOf K) n ≫ mackeyConjCores H K s A n := (rfl)
+
 /-- Pointwise evaluation of `groupHomology.mackeySummandMap` as `mackeyConjCores` applied to
 `transfer`. -/
 @[simp, grind =] theorem mackeySummandMap_apply (H K : Subgroup G) [H.FiniteIndex] (s : G)
@@ -314,6 +333,7 @@ theorem mackeySummandMap_def (H K : Subgroup G) [H.FiniteIndex] (s : G) (A : Rep
     mackeySummandMap H K s A n z = mackeyConjCores H K s A n
       (TauCeti.groupHomology.transfer (Rep.res K.subtype A)
         ((TauCeti.mackeySubgroup s H K).subgroupOf K) n z) := (rfl)
+
 /-- For `K = H` and `s = 1`, the homological Mackey summand `mackeySummandMap H H 1 A n` is the
 identity morphism. -/
 @[simp] theorem mackeySummandMap_self_one (H : Subgroup G) [H.FiniteIndex] (A : Rep.{u} k G)
@@ -436,6 +456,7 @@ def IsStableElement (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ)
   ∀ s : G, groupCohomology.map ((TauCeti.mackeySubgroup s H H).subgroupOf H).subtype
     (𝟙 (Rep.res ((TauCeti.mackeySubgroup s H H).subgroupOf H).subtype (Rep.res H.subtype A))) n ξ =
     mackeyConjRes H H s A n ξ
+
 /-- Defining expression for `groupCohomology.IsStableElement`. -/
 theorem isStableElement_def (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ)
     (ξ : groupCohomology (Rep.res H.subtype A) n) :
@@ -443,6 +464,7 @@ theorem isStableElement_def (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ)
       groupCohomology.map ((TauCeti.mackeySubgroup s H H).subgroupOf H).subtype
         (𝟙 (Rep.res ((TauCeti.mackeySubgroup s H H).subgroupOf H).subtype (Rep.res H.subtype A)))
         n ξ = mackeyConjRes H H s A n ξ := (Iff.rfl)
+
 /-- Criterion for `groupCohomology.IsStableElement` in terms of Mackey subgroup restrictions. -/
 @[simp, grind =] theorem isStableElement_iff {H : Subgroup G} {A : Rep.{u} k G} {n : ℕ}
     {ξ : groupCohomology (Rep.res H.subtype A) n} :
@@ -450,6 +472,7 @@ theorem isStableElement_def (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ)
       groupCohomology.map ((TauCeti.mackeySubgroup s H H).subgroupOf H).subtype
         (𝟙 (Rep.res ((TauCeti.mackeySubgroup s H H).subgroupOf H).subtype (Rep.res H.subtype A)))
         n ξ = mackeyConjRes H H s A n ξ := (Iff.rfl)
+
 /-- The `k`-submodule `Hⁿ(H, Res_H A)^st ⊆ Hⁿ(H, Res_H A)` of $G$-stable cohomology classes. -/
 noncomputable def stableSubmodule (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ) :
     Submodule k (groupCohomology (Rep.res H.subtype A) n) where
@@ -460,10 +483,12 @@ noncomputable def stableSubmodule (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ) :
     change (groupCohomology.map ((TauCeti.mackeySubgroup s H H).subgroupOf H).subtype (𝟙 _) n).hom
       (c • ξ) = (mackeyConjRes H H s A n).hom (c • ξ)
     rw [map_smul, map_smul, hξ s]
+
 /-- Defining expression for `groupCohomology.stableSubmodule`. -/
 theorem stableSubmodule_def (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ) :
     (stableSubmodule H A n : Set (groupCohomology (Rep.res H.subtype A) n)) =
       {ξ | IsStableElement H A n ξ} := (rfl)
+
 /-- Membership in `stableSubmodule H A n` is equivalent to `IsStableElement H A n`. -/
 @[simp, grind =] theorem mem_stableSubmodule_iff {H : Subgroup G} {A : Rep.{u} k G} {n : ℕ}
     {ξ : groupCohomology (Rep.res H.subtype A) n} :
@@ -482,20 +507,24 @@ theorem isStableElement_res (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ) (x : gr
     rw [mackeyConjRes_def, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
     exact (map_eq_of_conj s (fun y ↦ by simp) (fun _ ↦ rfl) n).symm
   exact congrArg (fun f ↦ f x) heq
+
 /-- Every restricted cohomology class `res_H^G x` belongs to `stableSubmodule H A n`. -/
 theorem res_mem_stableSubmodule (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ)
     (x : groupCohomology A n) :
     groupCohomology.map H.subtype (𝟙 (Rep.res H.subtype A)) n x ∈ stableSubmodule H A n :=
   isStableElement_res H A n x
+
 /-- Restriction `Hⁿ(G, A) →ₗ[k] Hⁿ(H, Res_H A)^st` corestricted to `stableSubmodule H A n`. -/
 noncomputable def resToStable (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ) :
     groupCohomology A n →ₗ[k] stableSubmodule H A n :=
   (groupCohomology.map H.subtype (𝟙 (Rep.res H.subtype A)) n).hom.codRestrict
     (stableSubmodule H A n) (res_mem_stableSubmodule H A n)
+
 /-- Defining expression for `groupCohomology.resToStable`. -/
 theorem resToStable_def (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ) :
     resToStable H A n = (groupCohomology.map H.subtype (𝟙 (Rep.res H.subtype A)) n).hom.codRestrict
       (stableSubmodule H A n) (res_mem_stableSubmodule H A n) := (rfl)
+
 /-- Underlying cohomology class of `groupCohomology.resToStable H A n x` is `res_H^G x`. -/
 @[simp, grind =] theorem coe_resToStable_apply (H : Subgroup G) (A : Rep.{u} k G) (n : ℕ)
     (x : groupCohomology A n) :
@@ -523,6 +552,7 @@ theorem res_corestriction_of_isStableElement (H : Subgroup G) [H.FiniteIndex]
       Subgroup.relIndex]
   simp only [hterm, ← Finset.sum_smul] at hmackey
   exact hmackey.trans (congrArg (· • ξ) (TauCeti.index_eq_sum_relIndex_mackeySubgroup H H).symm)
+
 /-- `res_H^G (cor_H^G ξ) = H.index • ξ` for `ξ ∈ stableSubmodule H A n`. -/
 theorem res_corestriction_mem_stableSubmodule (H : Subgroup G) [H.FiniteIndex]
     {A : Rep.{u} k G} {n : ℕ} {ξ : groupCohomology (Rep.res H.subtype A) n}
@@ -547,6 +577,7 @@ private noncomputable def coprimePPrimaryLinearEquiv {p m : ℕ} (hcop : m.Copri
       obtain ⟨a, ha⟩ := exists_nsmul_eq_self_of_coprime
         ((hcop.pow_right j).of_dvd_right (addOrderOf_dvd_of_nsmul_eq_zero hj))
       exact ⟨a • y, Subtype.ext (by change m • (a • y.1) = y.1; rw [smul_comm m a, ha])⟩⟩
+
 private lemma nsmul_coprimePPrimaryLinearEquiv_symm {p m : ℕ} (hcop : m.Coprime p)
     {M : Type*} [AddCommGroup M] [Module k M] (x : TauCeti.pPowerTorsion p k M) :
     m • ((coprimePPrimaryLinearEquiv (k := k) hcop M).symm x : M) = x.1 :=
@@ -599,6 +630,7 @@ noncomputable def cartanEilenbergPPrimaryEquiv (P : Subgroup G) [P.FiniteIndex] 
         (map_nsmul corMap P.index _).symm
       exact hbwd.trans ((congrArg corMap (nsmul_coprimePPrimaryLinearEquiv_symm hcop _)).trans
         (TauCeti.groupCohomology.map_subtype_id_comp_corestriction_apply P A n x.1)))
+
 /-- Forward coercion of `cartanEilenbergPPrimaryEquiv` equals restriction `res_P^G`. -/
 @[simp, grind =] theorem coe_cartanEilenbergPPrimaryEquiv_apply (P : Subgroup G) [P.FiniteIndex]
     {p : ℕ} (hcop : Nat.Coprime P.index p) (A : Rep.{u} k G) (n : ℕ)
@@ -607,6 +639,7 @@ noncomputable def cartanEilenbergPPrimaryEquiv (P : Subgroup G) [P.FiniteIndex] 
         ↥(TauCeti.pPowerTorsion p k (groupCohomology (Rep.res P.subtype A) n) ⊓
           stableSubmodule P A n)) : groupCohomology (Rep.res P.subtype A) n) =
       groupCohomology.map P.subtype (𝟙 (Rep.res P.subtype A)) n x.1 := (rfl)
+
 /-- Multiplying the inverse of `cartanEilenbergPPrimaryEquiv` by `P.index` yields corestriction. -/
 @[simp] theorem index_nsmul_coe_cartanEilenbergPPrimaryEquiv_symm_apply (P : Subgroup G)
     [P.FiniteIndex] {p : ℕ} (hcop : Nat.Coprime P.index p) (A : Rep.{u} k G) (n : ℕ)
@@ -633,6 +666,7 @@ noncomputable def sylowPPrimaryEquivStable [Finite G] (p : ℕ) [Fact p.Prime] (
         rw [eq_top_iff]; intro x _; obtain ⟨m, hm⟩ := P.isPGroup.exists_card_eq
         exact TauCeti.mem_pPowerTorsion_iff.2 ⟨m, by rw [← hm]; exact natCard_nsmul_eq_zero x⟩
       rw [htop, top_inf_eq]
+
 /-- Forward coercion of `sylowPPrimaryEquivStable` equals restriction `res_P^G`. -/
 @[simp, grind =] theorem coe_sylowPPrimaryEquivStable_apply [Finite G] (p : ℕ) [Fact p.Prime]
     (P : Sylow p G) (A : Rep.{u} k G) (n : ℕ)
@@ -665,11 +699,13 @@ noncomputable def equivStableOfIsUnitIndex (P : Subgroup G) [P.FiniteIndex]
         (groupCohomology.map P.subtype (𝟙 (Rep.res P.subtype A)) n x) = x
       rw [TauCeti.groupCohomology.map_subtype_id_comp_corestriction_apply,
         ← Nat.cast_smul_eq_nsmul k, Units.smul_def, smul_smul, hval, one_smul])
+
 /-- Forward coercion of `equivStableOfIsUnitIndex` equals restriction `res_P^G`. -/
 @[simp, grind =] theorem coe_equivStableOfIsUnitIndex_apply (P : Subgroup G) [P.FiniteIndex]
     (hu : IsUnit (P.index : k)) (A : Rep.{u} k G) (n : ℕ) (x : groupCohomology A n) :
     (equivStableOfIsUnitIndex P hu A n x : groupCohomology (Rep.res P.subtype A) n) =
       groupCohomology.map P.subtype (𝟙 (Rep.res P.subtype A)) n x := (rfl)
+
 /-- Inverse evaluation of `equivStableOfIsUnitIndex` scales corestriction by `(P.index : k)⁻¹`. -/
 @[simp, grind =] theorem equivStableOfIsUnitIndex_symm_apply (P : Subgroup G) [P.FiniteIndex]
     (hu : IsUnit (P.index : k)) (A : Rep.{u} k G) (n : ℕ) (ξ : stableSubmodule P A n) :
@@ -719,6 +755,7 @@ noncomputable def sylowNormalPPrimaryEquivConjInvariants [Finite G] (p : ℕ) [F
       conjInvariants A (P : Subgroup G) (n + 1) :=
   (sylowPPrimaryEquivStable p P A n).trans
     (LinearEquiv.ofEq _ _ (stableSubmodule_eq_conjInvariants_of_normal (P : Subgroup G) A (n + 1)))
+
 /-- Forward coercion of `sylowNormalPPrimaryEquivConjInvariants` equals restriction `res_P^G`. -/
 @[simp, grind =] theorem coe_sylowNormalPPrimaryEquivConjInvariants_apply [Finite G] (p : ℕ)
     [Fact p.Prime] (P : Sylow p G) [(P : Subgroup G).Normal] (A : Rep.{u} k G) (n : ℕ)
@@ -746,14 +783,17 @@ private noncomputable def h1TrivEquivZMod {H : Subgroup DihedralThree} (n : ℕ)
         change e x * φ (e.symm 1) = φ x
         conv_rhs => rw [hx, map_nsmul, nsmul_eq_mul, ZMod.natCast_zmod_val]
       right_inv z := by change e (e.symm 1) * z = z; rw [e.apply_symm_apply, one_mul] }
+
 /-- `DihedralThree` is a finite group of order `6`. -/
 instance instFinite : Finite DihedralThree :=
   Finite.of_equiv (Multiplicative (ZMod 3) × Multiplicative (ZMod 2))
     ⟨fun p ↦ ⟨p.1, p.2⟩, fun x ↦ (x.left, x.right), fun p ↦ by cases p; rfl,
       fun x ↦ by cases x; rfl⟩
+
 /-- Trivial `ZMod 3`-linear representation of `DihedralThree` on `ZMod 3`. -/
 noncomputable abbrev trivialRepModThree : Rep (ZMod 3) DihedralThree :=
   Rep.trivial (ZMod 3) DihedralThree (ZMod 3)
+
 /-- `H¹(C₃, ZMod 3)` over `ZMod 3` is nontrivial. -/
 scoped instance instNontrivialNormalSubgroupH1ModThree :
     Nontrivial (groupCohomology (Rep.res normalSubgroup.subtype trivialRepModThree) 1) :=
@@ -797,6 +837,7 @@ theorem stableSubmodule_normal_zmodThree_eq_bot :
   rw [hneg] at h; rw [Submodule.mem_bot]; apply eqv.injective
   have h2 := congrArg eqv h; rw [map_neg] at h2; rw [map_zero]
   exact (by decide : ∀ v : ZMod 3, -v = v → v = 0) _ h2
+
 /-- Negative separation witness on `DihedralThree` at `p = 3`: there exists a nonzero cohomology
 class in `H¹(C₃, ZMod 3)` that is not `DihedralThree`-stable. -/
 theorem exists_ne_zero_not_isStableElement_zmodThree :
@@ -807,20 +848,25 @@ theorem exists_ne_zero_not_isStableElement_zmodThree :
   exact ⟨ξ, hξ, fun hst ↦ hξ <| by
     have hmem : ξ ∈ stableSubmodule normalSubgroup trivialRepModThree 1 := hst
     rwa [stableSubmodule_normal_zmodThree_eq_bot, Submodule.mem_bot] at hmem⟩
+
 /-- The reflection subgroup `C₂ ≤ C₃ ⋊ C₂` of index `3`, image of `SemidirectProduct.inr`. -/
 abbrev reflSubgroup : Subgroup DihedralThree :=
   (SemidirectProduct.inr : Multiplicative (ZMod 2) →* DihedralThree).range
+
 private lemma mem_reflSubgroup_iff {x : DihedralThree} : x ∈ reflSubgroup ↔ x.left = 1 :=
   ⟨fun ⟨_, h⟩ ↦ h ▸ rfl, fun hx ↦ ⟨x.right, by ext <;> simp [hx]⟩⟩
+
 private def reflSubgroupMulEquiv : reflSubgroup ≃* Multiplicative (ZMod 2) where
   toFun x := x.1.right
   invFun q := ⟨SemidirectProduct.inr q, q, rfl⟩
   left_inv x := Subtype.ext <| by have hx := mem_reflSubgroup_iff.1 x.2; ext <;> simp [hx]
   right_inv _ := rfl
   map_mul' _ _ := rfl
+
 private lemma card_reflSubgroup : Nat.card reflSubgroup = 2 := by
   rw [Nat.card_congr reflSubgroupMulEquiv.toEquiv, Nat.card_congr Multiplicative.toAdd,
     Nat.card_zmod]
+
 /-- `reflSubgroup` is not normal in `DihedralThree`. -/
 theorem not_normal_reflSubgroup : ¬ reflSubgroup.Normal := fun hN ↦ by
   let r : DihedralThree := SemidirectProduct.inr reflElem.right
@@ -854,9 +900,11 @@ theorem not_normal_reflSubgroup : ¬ reflSubgroup.Normal := fun hN ↦ by
     rw [map_nsmul, map_zero, nsmul_eq_mul, show ((3 : ℕ) : ZMod 3) = 0 from rfl, zero_mul]
   exact rotElem_ne_one (congrArg (fun u : normalSubgroup ↦ (u : DihedralThree))
     (Additive.ofMul.injective (by simpa [succ_nsmul] using congrArg₂ (· - ·) ho3 ho2)))
+
 /-- Trivial `ZMod 2`-linear representation of `DihedralThree` on `ZMod 2`. -/
 noncomputable abbrev trivialRepModTwo : Rep (ZMod 2) DihedralThree :=
   Rep.trivial (ZMod 2) DihedralThree (ZMod 2)
+
 /-- On `DihedralThree` at `p = 2` for the non-normal reflection subgroup `reflSubgroup`, every
 class in `H¹(reflSubgroup, ZMod 2)` is `DihedralThree`-stable (`stableSubmodule = ⊤`). -/
 theorem stableSubmodule_reflSubgroup_zmodTwo_eq_top :
@@ -895,12 +943,14 @@ theorem stableSubmodule_reflSubgroup_zmodTwo_eq_top :
       · rw [h3] at hmul
         exact (Subgroup.relIndex_eq_one.1 (by omega : reflSubgroup.relIndex N = 1)) hsN
     exact (mackeyConjRes_self_of_mem hs trivialRepModTwo 1) ▸ rfl
+
 /-- `stableSubmodule reflSubgroup trivialRepModTwo 1` is nontrivial. -/
 scoped instance instNontrivialStableSubmoduleReflSubgroupModTwo :
     Nontrivial (stableSubmodule reflSubgroup trivialRepModTwo 1) :=
   let eqv := h1TrivEquivZMod 2 reflSubgroupMulEquiv.toAdditive
   ⟨⟨eqv.symm 1, stableSubmodule_reflSubgroup_zmodTwo_eq_top.symm ▸ Submodule.mem_top⟩, 0,
     fun h ↦ by have h1 := congrArg eqv (congrArg Subtype.val h); simp at h1⟩
+
 /-- Positive separation witness on `DihedralThree` at `p = 2`: on the non-normal reflection
 subgroup `reflSubgroup ≤ DihedralThree`, there exists a nonzero `DihedralThree`-stable class in
 `H¹(reflSubgroup, ZMod 2)`. -/

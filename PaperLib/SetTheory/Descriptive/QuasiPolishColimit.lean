@@ -74,14 +74,18 @@ namespace TopologicalSpace
 /-- Subbasic open cylinder `{w : ℕ → ℕ → Prop | w m k}` in `ℕ → (ℕ → Prop)`. -/
 @[expose]
 def laxColimitTopAt (m k : ℕ) : Set (ℕ → ℕ → Prop) := {w | w m k}
+
 theorem laxColimitTopAt_def (m k : ℕ) : laxColimitTopAt m k = {w : ℕ → ℕ → Prop | w m k} := rfl
+
 @[simp, grind =] theorem mem_laxColimitTopAt_iff {m k : ℕ} {w : ℕ → ℕ → Prop} :
     w ∈ laxColimitTopAt m k ↔ w m k := Iff.rfl
 
 /-- Subbasic closed cylinder `{w : ℕ → ℕ → Prop | ¬ w m k}` in `ℕ → (ℕ → Prop)`. -/
 @[expose]
 def laxColimitBotAt (m k : ℕ) : Set (ℕ → ℕ → Prop) := {w | ¬ w m k}
+
 theorem laxColimitBotAt_def (m k : ℕ) : laxColimitBotAt m k = {w : ℕ → ℕ → Prop | ¬ w m k} := rfl
+
 @[simp, grind =] theorem mem_laxColimitBotAt_iff {m k : ℕ} {w : ℕ → ℕ → Prop} :
     w ∈ laxColimitBotAt m k ↔ ¬ w m k := Iff.rfl
 
@@ -254,8 +258,10 @@ theorem IsQuasiPolishSpace.laxColimitForest {Y : ℕ → Type*} [∀ n, Topologi
 @[expose]
 def laxColimitInr {Y : ℕ → Type*} (π : ∀ n, Y (n + 1) → Y n) (y : LaxColimitOmega π) :
     LaxColimitForest π := .inr y
+
 theorem laxColimitInr_def {Y : ℕ → Type*} (π : ∀ n, Y (n + 1) → Y n) :
     laxColimitInr π = LaxColimitForest.inr := rfl
+
 @[simp, grind =] theorem laxColimitInr_apply {Y : ℕ → Type*} (π : ∀ n, Y (n + 1) → Y n)
     (y : LaxColimitOmega π) : laxColimitInr π y = .inr y := rfl
 
@@ -464,8 +470,10 @@ theorem _root_.BaireMeasurableSet.not_isMeagre_diff_iff_exists_basis [BaireSpace
 @[expose]
 noncomputable def cantorVitaliSet : Set (ℕ → Bool) :=
   range (@Quotient.out (ℕ → Bool) TauCeti.eZero)
+
 theorem cantorVitaliSet_def :
     cantorVitaliSet = range (@Quotient.out (ℕ → Bool) TauCeti.eZero) := rfl
+
 @[simp, grind =] theorem mem_cantorVitaliSet_iff {x : ℕ → Bool} :
     x ∈ cantorVitaliSet ↔ ∃ q : Quotient TauCeti.eZero, q.out = x := mem_range
 
@@ -578,6 +586,7 @@ theorem isClopen_Iio_natCast_enat (n : ℕ) : IsClopen (Iio (n : ℕ∞)) :=
 /-- Unary indicator map `ℕ∞ → (ℕ → Bool)` sending `N` to `fun n ↦ decide ((n : ℕ∞) < N)`. -/
 @[expose]
 def enatToCantor (N : ℕ∞) (n : ℕ) : Bool := decide ((n : ℕ∞) < N)
+
 @[simp, grind =] theorem enatToCantor_apply (N : ℕ∞) (n : ℕ) :
     enatToCantor N n = decide ((n : ℕ∞) < N) := rfl
 
@@ -685,8 +694,10 @@ instance instIsQuasiPolishSpaceENat : IsQuasiPolishSpace ℕ∞ := inferInstance
 `fun n ↦ (n : ℕ∞) < WithScott.ofScott N`. -/
 @[expose]
 def withScottENatToCube (N : WithScott ℕ∞) (n : ℕ) : Prop := (n : ℕ∞) < WithScott.ofScott N
+
 theorem withScottENatToCube_def (N : WithScott ℕ∞) (n : ℕ) :
     withScottENatToCube N n = ((n : ℕ∞) < WithScott.ofScott N) := rfl
+
 @[simp, grind =] theorem withScottENatToCube_apply (N : WithScott ℕ∞) (n : ℕ) :
     withScottENatToCube N n ↔ (n : ℕ∞) < WithScott.ofScott N := Iff.rfl
 

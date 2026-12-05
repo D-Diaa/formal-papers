@@ -73,10 +73,15 @@ def genDeg : Gen → ℤ × ℤ
   | .CInv => (0, 0)
 
 @[simp] lemma genDeg_e (m : ℤ) : genDeg (.E m) = (1, m) := by rfl
+
 @[simp] lemma genDeg_f (n : ℤ) : genDeg (.F n) = (-1, n) := by rfl
+
 @[simp] lemma genDeg_kPos (r : ℕ) : genDeg (.KPos r) = (0, (r : ℤ)) := by rfl
+
 @[simp] lemma genDeg_kNeg (r : ℕ) : genDeg (.KNeg r) = (0, -(r : ℤ)) := by rfl
+
 @[simp] lemma genDeg_c : genDeg .C = (0, 0) := by rfl
+
 @[simp] lemma genDeg_cInv : genDeg .CInv = (0, 0) := by rfl
 
 /-- Homogeneous degree-`d` piece of `FreeAlgebra R Gen`. -/

@@ -79,14 +79,19 @@ structure QAb : Type (u + 1) where
 namespace QAb
 /-- Coercion from an object of `QAb` to its underlying carrier type. -/
 instance instCoeSort : CoeSort QAb.{u} (Type u) := ⟨QAb.carrier⟩
+
 /-- Additive commutative group structure carried by each object of `QAb`. -/
 instance instAddCommGroup (X : QAb.{u}) : AddCommGroup X := X.str
+
 /-- Construct a bundled object of `QAb` from an additive commutative group. -/
 abbrev of (A : Type u) [AddCommGroup A] : QAb.{u} := ⟨A⟩
+
 /-- Definitional equality between the carrier of `QAb.of A` and `A`. -/
 theorem coe_of (A : Type u) [AddCommGroup A] : (QAb.of A : Type u) = A := rfl
+
 /-- Default inhabited object of `QAb` given by `QAb.of PUnit`. -/
 instance instInhabited : Inhabited QAb.{u} := ⟨QAb.of PUnit⟩
+
 /-- Category structure on `QAb` with morphisms `QuasiHom X Y`. -/
 instance instCategory : Category.{u, u + 1} QAb.{u} where
   Hom X Y := QuasiHom X Y
@@ -95,29 +100,37 @@ instance instCategory : Category.{u, u + 1} QAb.{u} where
   id_comp f := QuasiHom.comp_id f
   comp_id f := QuasiHom.id_comp f
   assoc f g h := (QuasiHom.comp_assoc h g f).symm
+
 /-- Definitional characterization of identity morphisms in `QAb`. -/
 theorem id_def (X : QAb.{u}) : (𝟙 X : X ⟶ X) = QuasiHom.id X := rfl
+
 /-- Definitional characterization of composition in `QAb`. -/
 theorem comp_def {X Y Z : QAb.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) : f ≫ g = QuasiHom.comp g f := rfl
+
 /-- Preadditive structure on `QAb` from the quotient abelian group structure on `QuasiHom`. -/
 instance instPreadditive : Preadditive QAb.{u} where
   homGroup _ _ := QuasiHom.instAddCommGroup
   add_comp _ _ _ f₁ f₂ g := QuasiHom.comp_add g f₁ f₂
   comp_add _ _ _ f g₁ g₂ := QuasiHom.add_comp g₁ g₂ f
+
 /-- Every finite group is a zero object in `QAb`. -/
 theorem isZero_of_finite (X : QAb.{u}) [Finite X] : IsZero X :=
   (IsZero.iff_id_eq_zero X).mpr <| @Subsingleton.elim _ QuasiHom.subsingleton_of_finite_dom (𝟙 X) 0
+
 /-- Every zero object in `QAb` has a finite underlying group. -/
 theorem finite_of_isZero {X : QAb.{u}} (hX : IsZero X) : Finite X := by
   have hid : QuasiHom.mk (AlmostHom.id X) = 0 := by
     rw [← QuasiHom.id_def, ← id_def]; exact (IsZero.iff_id_eq_zero X).mp hX
   rw [QuasiHom.mk_eq_zero_iff, AlmostZero.mem_iff, AlmostHom.coe_id, Set.range_id] at hid
   exact Set.finite_univ_iff.mp hid
+
 /-- An object of `QAb` is a zero object if and only if its underlying group is finite. -/
 theorem isZero_iff_finite {X : QAb.{u}} : IsZero X ↔ Finite X :=
   ⟨finite_of_isZero, fun _ ↦ isZero_of_finite X⟩
+
 /-- `QAb` admits a zero object, realized by any finite group such as `PUnit`. -/
 instance instHasZeroObject : HasZeroObject QAb.{u} := ⟨⟨QAb.of PUnit, isZero_of_finite _⟩⟩
+
 /-- The explicit binary bicone on `QAb.of (X × Y)` in `QAb`. -/
 @[expose, simps]
 def binaryBicone (X Y : QAb.{u}) : BinaryBicone X Y where
@@ -134,6 +147,7 @@ def binaryBicone (X Y : QAb.{u}) : BinaryBicone X Y where
     rw [comp_def, ← AddMonoidHom.toQuasiHom_comp, _root_.AddMonoidHom.fst_comp_inr, map_zero]
   inr_snd := by
     rw [comp_def, ← AddMonoidHom.toQuasiHom_comp, _root_.AddMonoidHom.snd_comp_inr]; rfl
+
 /-- Total-identity relation `fst ≫ inl + snd ≫ inr = 𝟙 (X × Y)` for `QAb.binaryBicone`. -/
 theorem binaryBicone_total (X Y : QAb.{u}) :
     (binaryBicone X Y).fst ≫ (binaryBicone X Y).inl +
@@ -143,32 +157,41 @@ theorem binaryBicone_total (X Y : QAb.{u}) :
       (_root_.AddMonoidHom.snd X Y) =
     _root_.AddMonoidHom.id (X × Y) from by ext ⟨x, y⟩ <;> simp)
   simp only [map_add, AddMonoidHom.toQuasiHom_comp, AddMonoidHom.toQuasiHom_id] at hq; exact hq
+
 /-- Proof that `QAb.binaryBicone X Y` is a bilimit bicone in `QAb`. -/
 noncomputable def isBilimitBinaryBicone (X Y : QAb.{u}) : (binaryBicone X Y).IsBilimit :=
   isBinaryBilimitOfTotal (binaryBicone X Y) (binaryBicone_total X Y)
+
 /-- Binary biproducts exist in `QAb`, realized by direct products `QAb.of (X × Y)`. -/
 instance instHasBinaryBiproducts : HasBinaryBiproducts QAb.{u} where
   has_binary_biproduct X Y :=
     hasBinaryBiproduct_of_total (binaryBicone X Y) (binaryBicone_total X Y)
+
 /-- Canonical isomorphism `(X ⊞ Y : QAb) ≅ QAb.of (X × Y)` in `QAb`. -/
 noncomputable def biprodIsoProd (X Y : QAb.{u}) : (X ⊞ Y : QAb.{u}) ≅ QAb.of (X × Y) :=
   (biprod.uniqueUpToIso X Y (isBilimitBinaryBicone X Y)).symm
+
 @[reassoc (attr := simp)] theorem biprodIsoProd_inv_fst (X Y : QAb.{u}) :
     (biprodIsoProd X Y).inv ≫ biprod.fst =
       AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.fst X Y) := biprod.lift_fst _ _
+
 @[reassoc (attr := simp)] theorem biprodIsoProd_inv_snd (X Y : QAb.{u}) :
     (biprodIsoProd X Y).inv ≫ biprod.snd =
       AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.snd X Y) := biprod.lift_snd _ _
+
 @[reassoc (attr := simp)] theorem inl_biprodIsoProd_hom (X Y : QAb.{u}) :
     biprod.inl ≫ (biprodIsoProd X Y).hom =
       AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inl X Y) := biprod.inl_desc _ _
+
 @[reassoc (attr := simp)] theorem inr_biprodIsoProd_hom (X Y : QAb.{u}) :
     biprod.inr ≫ (biprodIsoProd X Y).hom =
       AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inr X Y) := biprod.inr_desc _ _
+
 @[reassoc (attr := simp)] theorem biprodIsoProd_hom_fst (X Y : QAb.{u}) :
     (biprodIsoProd X Y).hom ≫ AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.fst X Y) =
       biprod.fst := by
   rw [← biprodIsoProd_inv_fst, Iso.hom_inv_id_assoc]
+
 @[reassoc (attr := simp)] theorem biprodIsoProd_hom_snd (X Y : QAb.{u}) :
     (biprodIsoProd X Y).hom ≫ AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.snd X Y) =
       biprod.snd := by
@@ -183,12 +206,16 @@ def toQAb : _root_.AddCommGrpCat.{u} ⥤ QAb.{u} where
   map f := AddMonoidHom.toQuasiHom f.hom
   map_id X := by simp only [_root_.AddCommGrpCat.hom_id, AddMonoidHom.toQuasiHom_id]; rfl
   map_comp f g := by simp only [_root_.AddCommGrpCat.hom_comp, AddMonoidHom.toQuasiHom_comp]; rfl
+
 @[simp] theorem toQAb_obj (X : _root_.AddCommGrpCat.{u}) : toQAb.obj X = QAb.of X := rfl
+
 @[simp] theorem toQAb_map {X Y : _root_.AddCommGrpCat.{u}} (f : X ⟶ Y) :
     toQAb.map f = AddMonoidHom.toQuasiHom f.hom := rfl
+
 /-- `AddCommGrpCat.toQAb` preserves addition on morphisms and is therefore an additive functor. -/
 instance instAdditiveToQAb : (toQAb.{u}).Additive where
   map_add {_ _ _ _} := by simp only [toQAb_map, _root_.AddCommGrpCat.hom_add, map_add]; rfl
+
 /-- `AddCommGrpCat.toQAb` maps a group to a zero object in `QAb` iff it is finite. -/
 theorem isZero_toQAb_iff {X : _root_.AddCommGrpCat.{u}} : IsZero (toQAb.obj X) ↔ Finite X :=
   QAb.isZero_iff_finite
@@ -200,6 +227,7 @@ section SumAndPi
 theorem comp_sum {ι A B C : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
     (g : QuasiHom B C) (f : ι → QuasiHom A B) (s : Finset ι) :
     comp g (∑ i ∈ s, f i) = ∑ i ∈ s, comp g (f i) := map_sum (comp g) f s
+
 /-- Right composition in `QuasiHom` distributes over finite sums. -/
 theorem sum_comp {ι A B C : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
     (g : ι → QuasiHom B C) (s : Finset ι) (f : QuasiHom A B) :
@@ -211,27 +239,33 @@ variable {ι : Type*} (F : ι → Type*) [∀ i, AddCommGroup (F i)]
 @[expose]
 def piProj (i : ι) : QuasiHom (∀ j, F j) (F i) :=
   AddMonoidHom.toQuasiHom (Pi.evalAddMonoidHom F i)
+
 /-- Definitional unfolding of `QuasiHom.piProj`. -/
 theorem piProj_def (i : ι) :
     piProj F i = AddMonoidHom.toQuasiHom (Pi.evalAddMonoidHom F i) := rfl
+
 /-- The canonical coordinate inclusion `F i → ∀ j, F j` as a quasi-homomorphism. -/
 noncomputable def piSingle (i : ι) : QuasiHom (F i) (∀ j, F j) := by
   classical exact AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.single F i)
+
 /-- Characterization of `QuasiHom.piSingle` when `DecidableEq ι` is available. -/
 theorem piSingle_eq [DecidableEq ι] (i : ι) :
     piSingle F i = AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.single F i) := by
   classical dsimp [piSingle]; congr; exact Subsingleton.elim _ _
+
 @[simp] theorem piProj_comp_piSingle_self (i : ι) :
     comp (piProj F i) (piSingle F i) = id (F i) := by
   classical rw [piProj_def, piSingle_eq, ← AddMonoidHom.toQuasiHom_comp,
     show (Pi.evalAddMonoidHom F i).comp (_root_.AddMonoidHom.single F i) =
       _root_.AddMonoidHom.id (F i) from
       _root_.AddMonoidHom.ext fun _ ↦ by simp, AddMonoidHom.toQuasiHom_id]
+
 @[simp] theorem piProj_comp_piSingle_ne {i j : ι} (h : i ≠ j) :
     comp (piProj F i) (piSingle F j) = 0 := by
   classical rw [piProj_def, piSingle_eq, ← AddMonoidHom.toQuasiHom_comp,
     show (Pi.evalAddMonoidHom F i).comp (_root_.AddMonoidHom.single F j) = 0 from
       _root_.AddMonoidHom.ext fun _ ↦ by simp [Pi.single_eq_of_ne h], map_zero]
+
 /-- Partition of the identity on a finite product into projections followed by inclusions. -/
 theorem sum_piSingle_comp_piProj [Fintype ι] :
     (∑ i : ι, comp (piSingle F i) (piProj F i)) = id (∀ j, F j) := by
@@ -240,6 +274,7 @@ theorem sum_piSingle_comp_piProj [Fintype ι] :
       _root_.AddMonoidHom.id (∀ j, F j) := by ext _ _; simp [Finset.sum_apply]
   simpa only [map_sum, AddMonoidHom.toQuasiHom_comp, AddMonoidHom.toQuasiHom_id,
     ← piProj_def, ← piSingle_eq] using congrArg AddMonoidHom.toQuasiHom hsum
+
 /-- Projecting a sum of injected quasi-homomorphisms recovers the `i`-th term. -/
 theorem piProj_comp_sum_piSingle [Fintype ι] {A : Type*} [AddCommGroup A]
     (i : ι) (s : ∀ j, QuasiHom A (F j)) :
@@ -247,6 +282,7 @@ theorem piProj_comp_sum_piSingle [Fintype ι] {A : Type*} [AddCommGroup A]
   classical rw [comp_sum, Finset.sum_eq_single i (fun j _ hji ↦ by
     rw [← comp_assoc, piProj_comp_piSingle_ne F (Ne.symm hji), zero_comp])
     (fun hi ↦ absurd (Finset.mem_univ i) hi), ← comp_assoc, piProj_comp_piSingle_self, id_comp]
+
 /-- Precomposing a sum of projected quasi-homomorphisms with the `i`-th inclusion recovers `t i`. -/
 theorem sum_comp_piProj_comp_piSingle [Fintype ι] {B : Type*} [AddCommGroup B]
     (t : ∀ j, QuasiHom (F j) B) (i : ι) :
@@ -270,21 +306,27 @@ noncomputable def piBicone : Bicone F where
     rw [comp_def]; split_ifs with h
     · subst h; exact QuasiHom.piProj_comp_piSingle_self (fun k ↦ (F k : Type u)) j
     · exact QuasiHom.piProj_comp_piSingle_ne (fun k ↦ (F k : Type u)) (Ne.symm h)
+
 /-- Total-identity relation `∑ j, π j ≫ ι j = 𝟙 (∀ j, F j)` for `QAb.piBicone`. -/
 theorem piBicone_total : ∑ j : J, (piBicone F).π j ≫ (piBicone F).ι j = 𝟙 (piBicone F).pt :=
   QuasiHom.sum_piSingle_comp_piProj (fun k ↦ (F k : Type u))
+
 /-- Proof that `QAb.piBicone F` is a bilimit bicone in `QAb`. -/
 noncomputable def isBilimitPiBicone : (piBicone F).IsBilimit :=
   isBilimitOfTotal (piBicone F) (piBicone_total F)
+
 /-- Finite biproducts exist in `QAb`, realized by finite products `QAb.of (∀ j, F j)`. -/
 instance instHasFiniteBiproducts : HasFiniteBiproducts QAb.{u} where
   out _ := { has_biproduct := fun G ↦ hasBiproduct_of_total (piBicone G) (piBicone_total G) }
+
 /-- Canonical isomorphism `(⨁ F : QAb) ≅ QAb.of (∀ j, F j)` in `QAb`. -/
 noncomputable def biproductIsoPi : (⨁ F : QAb.{u}) ≅ QAb.of (∀ j, F j) :=
   (biproduct.uniqueUpToIso F (isBilimitPiBicone F)).symm
+
 @[reassoc (attr := simp)] theorem biproductIsoPi_inv_π (j : J) :
     (biproductIsoPi F).inv ≫ biproduct.π F j = QuasiHom.piProj (fun k ↦ (F k : Type u)) j :=
   biproduct.lift_π _ _
+
 @[reassoc (attr := simp)] theorem ι_biproductIsoPi_hom (j : J) :
     biproduct.ι F j ≫ (biproductIsoPi F).hom = QuasiHom.piSingle (fun k ↦ (F k : Type u)) j :=
   biproduct.ι_desc _ _
@@ -307,20 +349,26 @@ def congrIso {X Y : QAb.{u}} (e : X ≅ Y) : QuasiEnd X ≃+* QuasiEnd Y where
   map_add' f₁ f₂ := by
     rw [show (f₁ + f₂ : QuasiEnd X) = (f₁ + f₂ : X ⟶ X) from rfl,
       Preadditive.add_comp, Preadditive.comp_add]
+
 /-- Definitional unfolding of `QuasiEnd.congrIso`. -/
 theorem congrIso_def {X Y : QAb.{u}} (e : X ≅ Y) (f : QuasiEnd X) :
     congrIso e f = e.inv ≫ f ≫ e.hom := rfl
+
 @[simp] theorem congrIso_apply {X Y : QAb.{u}} (e : X ≅ Y) (f : QuasiEnd X) :
     congrIso e f = e.inv ≫ f ≫ e.hom := rfl
+
 @[simp] theorem congrIso_symm {X Y : QAb.{u}} (e : X ≅ Y) :
     (congrIso e).symm = congrIso e.symm := rfl
+
 /-- Inverse evaluation of `QuasiEnd.congrIso`. -/
 theorem congrIso_symm_apply {X Y : QAb.{u}} (e : X ≅ Y) (g : QuasiEnd Y) :
     (congrIso e).symm g = e.hom ≫ g ≫ e.inv := rfl
+
 @[simp] theorem congrIso_refl (X : QAb.{u}) :
     congrIso (Iso.refl X) = RingEquiv.refl (QuasiEnd X) := by
   ext f; simp only [congrIso_apply, Iso.refl_inv, Iso.refl_hom, Category.id_comp, Category.comp_id,
     RingEquiv.refl_apply]
+
 @[simp] theorem congrIso_trans {X Y Z : QAb.{u}} (e₁ : X ≅ Y) (e₂ : Y ≅ Z) :
     congrIso (e₁ ≪≫ e₂) = (congrIso e₁).trans (congrIso e₂) := by
   ext f; simp only [congrIso_apply, Iso.trans_inv, Iso.trans_hom, Category.assoc,
@@ -342,6 +390,7 @@ namespace BlockMatrixRing
 variable {A B : Type*} [AddCommGroup A] [AddCommGroup B]
 /-- Default zero `2 × 2` block matrix. -/
 instance instInhabited : Inhabited (BlockMatrixRing A B) := ⟨⟨0, 0, 0, 0⟩⟩
+
 /-- Entrywise additive commutative group structure on `BlockMatrixRing A B`. -/
 instance instAddCommGroup : AddCommGroup (BlockMatrixRing A B) where
   zero := ⟨0, 0, 0, 0⟩
@@ -361,20 +410,34 @@ instance instAddCommGroup : AddCommGroup (BlockMatrixRing A B) where
   zsmul_zero' _ := by ext <;> apply zero_zsmul
   zsmul_succ' _ _ := by ext <;> exact SubNegMonoid.zsmul_succ' _ _
   zsmul_neg' _ _ := by ext <;> exact SubNegMonoid.zsmul_neg' _ _
+
 @[simp] theorem zero_a₁₁ : (0 : BlockMatrixRing A B).a₁₁ = 0 := rfl
+
 @[simp] theorem zero_a₁₂ : (0 : BlockMatrixRing A B).a₁₂ = 0 := rfl
+
 @[simp] theorem zero_a₂₁ : (0 : BlockMatrixRing A B).a₂₁ = 0 := rfl
+
 @[simp] theorem zero_a₂₂ : (0 : BlockMatrixRing A B).a₂₂ = 0 := rfl
+
 @[simp] theorem add_a₁₁ (M N : BlockMatrixRing A B) : (M + N).a₁₁ = M.a₁₁ + N.a₁₁ := rfl
+
 @[simp] theorem add_a₁₂ (M N : BlockMatrixRing A B) : (M + N).a₁₂ = M.a₁₂ + N.a₁₂ := rfl
+
 @[simp] theorem add_a₂₁ (M N : BlockMatrixRing A B) : (M + N).a₂₁ = M.a₂₁ + N.a₂₁ := rfl
+
 @[simp] theorem add_a₂₂ (M N : BlockMatrixRing A B) : (M + N).a₂₂ = M.a₂₂ + N.a₂₂ := rfl
+
 @[simp] theorem neg_a₁₁ (M : BlockMatrixRing A B) : (-M).a₁₁ = -M.a₁₁ := rfl
+
 @[simp] theorem neg_a₁₂ (M : BlockMatrixRing A B) : (-M).a₁₂ = -M.a₁₂ := rfl
+
 @[simp] theorem neg_a₂₁ (M : BlockMatrixRing A B) : (-M).a₂₁ = -M.a₂₁ := rfl
+
 @[simp] theorem neg_a₂₂ (M : BlockMatrixRing A B) : (-M).a₂₂ = -M.a₂₂ := rfl
+
 /-- Identity block matrix with diagonal entries `1`. -/
 instance instOne : One (BlockMatrixRing A B) := ⟨⟨1, 0, 0, 1⟩⟩
+
 /-- Matrix multiplication on `BlockMatrixRing A B` via `QuasiHom.comp`. -/
 instance instMul : Mul (BlockMatrixRing A B) where
   mul M N :=
@@ -382,18 +445,27 @@ instance instMul : Mul (BlockMatrixRing A B) where
       a₁₂ := QuasiHom.comp M.a₁₁ N.a₁₂ + QuasiHom.comp M.a₁₂ N.a₂₂
       a₂₁ := QuasiHom.comp M.a₂₁ N.a₁₁ + QuasiHom.comp M.a₂₂ N.a₂₁
       a₂₂ := QuasiHom.comp M.a₂₁ N.a₁₂ + QuasiHom.comp M.a₂₂ N.a₂₂ }
+
 @[simp] theorem one_a₁₁ : (1 : BlockMatrixRing A B).a₁₁ = 1 := rfl
+
 @[simp] theorem one_a₁₂ : (1 : BlockMatrixRing A B).a₁₂ = 0 := rfl
+
 @[simp] theorem one_a₂₁ : (1 : BlockMatrixRing A B).a₂₁ = 0 := rfl
+
 @[simp] theorem one_a₂₂ : (1 : BlockMatrixRing A B).a₂₂ = 1 := rfl
+
 @[simp] theorem mul_a₁₁ (M N : BlockMatrixRing A B) :
     (M * N).a₁₁ = QuasiHom.comp M.a₁₁ N.a₁₁ + QuasiHom.comp M.a₁₂ N.a₂₁ := rfl
+
 @[simp] theorem mul_a₁₂ (M N : BlockMatrixRing A B) :
     (M * N).a₁₂ = QuasiHom.comp M.a₁₁ N.a₁₂ + QuasiHom.comp M.a₁₂ N.a₂₂ := rfl
+
 @[simp] theorem mul_a₂₁ (M N : BlockMatrixRing A B) :
     (M * N).a₂₁ = QuasiHom.comp M.a₂₁ N.a₁₁ + QuasiHom.comp M.a₂₂ N.a₂₁ := rfl
+
 @[simp] theorem mul_a₂₂ (M N : BlockMatrixRing A B) :
     (M * N).a₂₂ = QuasiHom.comp M.a₂₁ N.a₁₂ + QuasiHom.comp M.a₂₂ N.a₂₂ := rfl
+
 /-- Associative unital ring structure on `BlockMatrixRing A B`. -/
 instance instRing : Ring (BlockMatrixRing A B) where
   natCast n := ⟨n, 0, 0, n⟩
@@ -429,6 +501,7 @@ private lemma prod_id_decomp :
     ext ⟨a, b⟩ <;> simp
   simpa only [map_add, AddMonoidHom.toQuasiHom_comp, AddMonoidHom.toQuasiHom_id] using
     congrArg AddMonoidHom.toQuasiHom h
+
 /-- Canonical ring isomorphism `QuasiEnd (A × B) ≃+* BlockMatrixRing A B`. -/
 @[expose]
 def prodMatrixRingEquiv : QuasiEnd (A × B) ≃+* BlockMatrixRing A B where
@@ -477,22 +550,27 @@ def prodMatrixRingEquiv : QuasiEnd (A × B) ≃+* BlockMatrixRing A B where
   map_add' _ _ := by
     ext <;> simp only [BlockMatrixRing.add_a₁₁, BlockMatrixRing.add_a₁₂, BlockMatrixRing.add_a₂₁,
       BlockMatrixRing.add_a₂₂, QuasiHom.comp_add, QuasiHom.add_comp]
+
 @[simp] theorem prodMatrixRingEquiv_apply_a₁₁ (h : QuasiEnd (A × B)) :
     (prodMatrixRingEquiv h).a₁₁ =
       QuasiHom.comp (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.fst A B))
         (QuasiHom.comp h (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inl A B))) := rfl
+
 @[simp] theorem prodMatrixRingEquiv_apply_a₁₂ (h : QuasiEnd (A × B)) :
     (prodMatrixRingEquiv h).a₁₂ =
       QuasiHom.comp (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.fst A B))
         (QuasiHom.comp h (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inr A B))) := rfl
+
 @[simp] theorem prodMatrixRingEquiv_apply_a₂₁ (h : QuasiEnd (A × B)) :
     (prodMatrixRingEquiv h).a₂₁ =
       QuasiHom.comp (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.snd A B))
         (QuasiHom.comp h (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inl A B))) := rfl
+
 @[simp] theorem prodMatrixRingEquiv_apply_a₂₂ (h : QuasiEnd (A × B)) :
     (prodMatrixRingEquiv h).a₂₂ =
       QuasiHom.comp (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.snd A B))
         (QuasiHom.comp h (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inr A B))) := rfl
+
 @[simp] theorem prodMatrixRingEquiv_symm_apply (M : BlockMatrixRing A B) :
     prodMatrixRingEquiv.symm M =
       QuasiHom.comp (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inl A B))
@@ -503,6 +581,7 @@ def prodMatrixRingEquiv : QuasiEnd (A × B) ≃+* BlockMatrixRing A B where
         (QuasiHom.comp M.a₂₁ (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.fst A B))) +
       QuasiHom.comp (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inr A B))
         (QuasiHom.comp M.a₂₂ (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.snd A B))) := rfl
+
 /-- Explicit representative `(a, b) ↦ (u a + v b, w a + z b)` for `prodMatrixRingEquiv.symm`. -/
 theorem prodMatrixRingEquiv_symm_mk (u : AlmostHom A A) (v : AlmostHom B A)
     (w : AlmostHom A B) (z : AlmostHom B B) :
@@ -548,6 +627,7 @@ def prodRingEquivOfSubsingleton : QuasiEnd (A × B) ≃+* QuasiEnd A × QuasiEnd
   map_add' h₁ h₂ := Prod.ext
     (congrArg BlockMatrixRing.a₁₁ (map_add prodMatrixRingEquiv h₁ h₂))
     (congrArg BlockMatrixRing.a₂₂ (map_add prodMatrixRingEquiv h₁ h₂))
+
 /-- Definitional unfolding of `QuasiEnd.prodRingEquivOfSubsingleton`. -/
 theorem prodRingEquivOfSubsingleton_def (h : QuasiEnd (A × B)) :
     prodRingEquivOfSubsingleton hAB hBA h =
@@ -555,14 +635,17 @@ theorem prodRingEquivOfSubsingleton_def (h : QuasiEnd (A × B)) :
         (QuasiHom.comp h (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inl A B))),
        QuasiHom.comp (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.snd A B))
         (QuasiHom.comp h (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inr A B)))) := rfl
+
 @[simp] theorem prodRingEquivOfSubsingleton_apply_fst (h : QuasiEnd (A × B)) :
     (prodRingEquivOfSubsingleton hAB hBA h).1 =
       QuasiHom.comp (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.fst A B))
         (QuasiHom.comp h (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inl A B))) := rfl
+
 @[simp] theorem prodRingEquivOfSubsingleton_apply_snd (h : QuasiEnd (A × B)) :
     (prodRingEquivOfSubsingleton hAB hBA h).2 =
       QuasiHom.comp (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.snd A B))
         (QuasiHom.comp h (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inr A B))) := rfl
+
 @[simp] theorem prodRingEquivOfSubsingleton_symm_apply (p : QuasiEnd A × QuasiEnd B) :
     (prodRingEquivOfSubsingleton hAB hBA).symm p =
       QuasiHom.comp (AddMonoidHom.toQuasiHom (_root_.AddMonoidHom.inl A B))
@@ -583,6 +666,7 @@ theorem pi_comp_decomp (h : QuasiEnd (∀ k, F k)) :
   simp_rw [QuasiHom.comp_assoc, ← QuasiHom.comp_sum, QuasiHom.sum_piSingle_comp_piProj,
     QuasiHom.comp_id, ← QuasiHom.comp_assoc, ← QuasiHom.sum_comp,
     QuasiHom.sum_piSingle_comp_piProj, QuasiHom.id_comp]
+
 /-- Matrix multiplication formula for the entries of `h₁ * h₂` in `QuasiEnd (∀ k, F k)`. -/
 theorem pi_entry_mul (h₁ h₂ : QuasiEnd (∀ k, F k)) (i k : ι) :
     QuasiHom.comp (QuasiHom.piProj F i) (QuasiHom.comp (h₁ * h₂) (QuasiHom.piSingle F k)) =
@@ -618,13 +702,16 @@ noncomputable def piRingEquivOfSubsingleton : QuasiEnd (∀ i, F i) ≃+* ∀ i,
         (QuasiHom.comp f₁ (QuasiHom.piSingle F j)) = 0 := @Subsingleton.elim _ (h j i hji) _ 0
     simp only [hz, QuasiHom.zero_comp]
   map_add' _ _ := by ext i; simp only [Pi.add_apply, QuasiHom.comp_add, QuasiHom.add_comp]
+
 /-- Definitional unfolding of `QuasiEnd.piRingEquivOfSubsingleton`. -/
 theorem piRingEquivOfSubsingleton_def (f : QuasiEnd (∀ i, F i)) :
     piRingEquivOfSubsingleton h f =
       fun i ↦ QuasiHom.comp (QuasiHom.piProj F i) (QuasiHom.comp f (QuasiHom.piSingle F i)) := rfl
+
 @[simp] theorem piRingEquivOfSubsingleton_apply (f : QuasiEnd (∀ i, F i)) (i : ι) :
     piRingEquivOfSubsingleton h f i =
       QuasiHom.comp (QuasiHom.piProj F i) (QuasiHom.comp f (QuasiHom.piSingle F i)) := rfl
+
 @[simp] theorem piRingEquivOfSubsingleton_symm_apply (g : ∀ i, QuasiEnd (F i)) :
     (piRingEquivOfSubsingleton h).symm g = ∑ i : ι, QuasiHom.comp (QuasiHom.piSingle F i)
       (QuasiHom.comp (g i) (QuasiHom.piProj F i)) := rfl
@@ -652,13 +739,16 @@ noncomputable def matrixRingEquiv : QuasiEnd (ι → A) ≃+* Matrix ι ι (Quas
     exact (pi_entry_mul f₁ f₂ i k).trans (by simp only [Matrix.of_apply, QuasiEnd.mul_def])
   map_add' _ _ := by
     ext i j; simp only [Matrix.of_apply, Matrix.add_apply, QuasiHom.comp_add, QuasiHom.add_comp]
+
 /-- Definitional unfolding of `QuasiEnd.matrixRingEquiv`. -/
 theorem matrixRingEquiv_def (f : QuasiEnd (ι → A)) :
     matrixRingEquiv A f = Matrix.of fun i j ↦ QuasiHom.comp (QuasiHom.piProj (fun _ ↦ A) i)
       (QuasiHom.comp f (QuasiHom.piSingle (fun _ ↦ A) j)) := rfl
+
 @[simp] theorem matrixRingEquiv_apply (f : QuasiEnd (ι → A)) (i j : ι) :
     matrixRingEquiv A f i j = QuasiHom.comp (QuasiHom.piProj (fun _ ↦ A) i)
       (QuasiHom.comp f (QuasiHom.piSingle (fun _ ↦ A) j)) := rfl
+
 @[simp] theorem matrixRingEquiv_symm_apply (M : Matrix ι ι (QuasiEnd A)) :
     (matrixRingEquiv A).symm M = ∑ i : ι, ∑ j : ι, QuasiHom.comp (QuasiHom.piSingle (fun _ ↦ A) i)
       (QuasiHom.comp (M i j) (QuasiHom.piProj (fun _ ↦ A) j)) := rfl
@@ -672,20 +762,24 @@ theorem QAb.exists_nontrivial_non_isZero_and_isZero :
   ⟨QAb.of ℤ, QAb.of (ZMod 2), inferInstance,
     fun h ↦ Int.infinite.not_finite (QAb.isZero_iff_finite.mp h),
     ⟨⟨0, 1, by decide⟩⟩, QAb.isZero_of_finite _⟩
+
 /-- Concrete block-diagonal splitting witness: `QuasiEnd (ℤ × ZMod 2)` splits as
 `QuasiEnd ℤ × QuasiEnd (ZMod 2)`. -/
 def QuasiEnd.prodRingEquivIntZModTwo :
     QuasiEnd (ℤ × ZMod 2) ≃+* QuasiEnd ℤ × QuasiEnd (ZMod 2) :=
   QuasiEnd.prodRingEquivOfSubsingleton
     QuasiHom.subsingleton_of_finite_cod QuasiHom.subsingleton_of_finite_dom
+
 /-- Non-vacuity witness: `QuasiEnd (ℤ × ZMod 2)` is nontrivial. -/
 theorem QuasiEnd.nontrivial_prod_int_zmod_two : Nontrivial (QuasiEnd (ℤ × ZMod 2)) := by
   have hnt : Nontrivial (QuasiEnd ℤ × QuasiEnd (ZMod 2)) :=
     have h := QuasiEnd.nontrivial_int; ⟨⟨(1, 0), (0, 0), by simp⟩⟩
   exact QuasiEnd.prodRingEquivIntZModTwo.symm.injective.nontrivial
+
 /-- Sharpness witness: `QuasiHom ℤ ℤ` is not subsingleton. -/
 theorem QuasiHom.not_subsingleton_int_int : ¬ Subsingleton (QuasiHom ℤ ℤ) :=
   not_subsingleton_iff_nontrivial.mpr QuasiEnd.nontrivial_int
+
 /-- Sharpness witness: `QuasiEnd (ℤ × ℤ)` is noncommutative. -/
 theorem QuasiEnd.exists_noncomm_int_prod_int : ∃ f g : QuasiEnd (ℤ × ℤ), f * g ≠ g * f := by
   let q01 : QuasiEnd (ℤ × ℤ) :=

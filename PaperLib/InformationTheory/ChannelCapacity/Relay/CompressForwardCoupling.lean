@@ -43,6 +43,7 @@ private lemma pmf_map_equiv_apply {α β : Type*} (μ : PMF α) (e : α ≃ β) 
   rw [PMF.map_apply, tsum_eq_single (e.symm b)]
   · simp
   · intro a ha; simp [show b ≠ e a from fun h ↦ ha (e.symm_apply_eq.mpr h).symm]
+
 private lemma pmf_map_eval_pi {ι : Type*} [Fintype ι] {α : ι → Type*}
     (μ : ∀ i, PMF (α i)) (k : ι) : (PMF.pi μ).map (fun x ↦ x k) = μ k := by
   classical
@@ -78,6 +79,7 @@ private lemma pmf_map_eval_pi {ι : Type*} [Fintype ι] {α : ι → Type*}
     · intro u hu; split_ifs with ha
       · exact False.elim (hu (funext fun ⟨_, hi⟩ ↦ by subst hi; exact ha.symm))
       · rfl
+
 private lemma pmf_map_pi_dep {ι : Type*} [Fintype ι] {α β : ι → Type*}
     [∀ i, Finite (α i)] (μ : ∀ i, PMF (α i)) (f : ∀ i, α i → β i) :
     (PMF.pi μ).map (fun x i ↦ f i (x i)) = PMF.pi (fun i ↦ (μ i).map (f i)) := by
@@ -95,6 +97,7 @@ private lemma pmf_map_pi_dep {ι : Type*} [Fintype ι] {α β : ι → Type*}
     have ⟨i₀, hi₀⟩ : ∃ i : ι, z i ≠ f i (x i) := by
       by_contra hall; push Not at hall; exact hz (funext hall)
     exact (Finset.prod_eq_zero (Finset.mem_univ i₀) (by simp [hi₀])).symm
+
 private lemma sum_toReal_map {α β : Type*} [Fintype α] [Fintype β]
     (p : PMF α) (π : α → β) (g : β → ℝ) :
     ∑ x : α, (p x).toReal * g (π x) = ∑ z : β, (p.map π z).toReal * g z := by
@@ -110,6 +113,7 @@ private lemma sum_toReal_map {α β : Type*} [Fintype α] [Fintype β]
   · simp
   · intro z _ hz; simp [hz]
   · intro h; exact False.elim (h (Finset.mem_univ _))
+
 private lemma sum_toReal_bind_mul {α β : Type*} [Fintype α] [Fintype β]
     (p : PMF α) (f : α → PMF β) (g : β → ℝ) :
     ∑ b : β, ((p.bind f) b).toReal * g b =
@@ -121,6 +125,7 @@ private lemma sum_toReal_bind_mul {α β : Type*} [Fintype α] [Fintype β]
   simp_rw [hterm, Finset.sum_mul]; rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ mul_assoc _ _ _
+
 private lemma channelJointPMF_map_prod {α₁ α₂ β₁ β₂ : Type*}
     (p : PMF α₁) (q : PMF α₂) (f : α₁ → β₁) (g : α₂ → β₂) :
     (channelJointPMF p (fun _ ↦ q)).map (fun z ↦ (f z.1, g z.2)) =
@@ -128,6 +133,7 @@ private lemma channelJointPMF_map_prod {α₁ α₂ β₁ β₂ : Type*}
   rw [channelJointPMF_def, PMF.map_bind, channelJointPMF_def, PMF.bind_map]
   refine congrArg (PMF.bind p) (funext fun a ↦ ?_)
   dsimp only [Function.comp_apply]; rw [PMF.map_comp, PMF.map_comp]; rfl
+
 private lemma pmf_pi_sum_toReal_mul_prod {ι : Type*} [Fintype ι] [DecidableEq ι] {α : ι → Type*}
     [∀ i, Fintype (α i)] (μ : ∀ i, PMF (α i)) (g : ∀ i, α i → ℝ) :
     ∑ f : ∀ i, α i, (PMF.pi μ f).toReal * (∏ i : ι, g i (f i)) =
@@ -136,12 +142,14 @@ private lemma pmf_pi_sum_toReal_mul_prod {ι : Type*} [Fintype ι] [DecidableEq 
       (PMF.pi μ f).toReal * (∏ i : ι, g i (f i)) = ∏ i : ι, (μ i (f i)).toReal * g i (f i) :=
     fun f ↦ by rw [PMF.pi_apply, ENNReal.toReal_prod, ← Finset.prod_mul_distrib]
   simp_rw [hfactor]; exact (Fintype.prod_sum (fun i x ↦ (μ i x).toReal * g i x)).symm
+
 private lemma prod_univ_split_point {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : Type*} [CommMonoid M] (k₀ : ι) (f : ι → M) :
     (∏ k : ι, f k) = (∏ k : {k : ι // k ≠ k₀}, f k.1) * f k₀ := by
   rw [← Fintype.prod_subtype_mul_prod_subtype (p := fun k : ι ↦ k ≠ k₀)]; congr 1
   rw [Finset.prod_eq_single_of_mem ⟨k₀, by simp⟩ (Finset.mem_univ _)]
   intro ⟨_, hj⟩ _ hne; exact False.elim (hne (Subtype.ext (by simpa using hj)))
+
 private lemma prod_subtype_ite {ι : Type*} [Fintype ι] {p : ι → Prop} [DecidablePred p]
     {M : Type*} [CommMonoid M] (f : {i : ι // p i} → M) :
     (∏ i : ι, if h : p i then f ⟨i, h⟩ else 1) = ∏ i : {i : ι // p i}, f i := by
@@ -212,16 +220,19 @@ across all blocks and relays. -/
 def cfRealCompressRule {T n : ℕ} {L : relayNodes d → ℕ} (hL : ∀ i, 0 < L i) (δcov : ℝ) :
     CFCompressRule X Y Yhat T n L :=
   fun _b i x y c ↦ cfRelayCompressIdx hd pX1 pX pYhat W i (hL i) δcov x y c
+
 /-- Definitional unfolding of `cfRealCompressRule`. -/
 lemma cfRealCompressRule_def {T n : ℕ} {L : relayNodes d → ℕ} (hL : ∀ i, 0 < L i) (δcov : ℝ) :
     cfRealCompressRule hd pX1 pX pYhat W (T := T) (n := n) hL δcov =
       fun _b i x y c ↦ cfRelayCompressIdx hd pX1 pX pYhat W i (hL i) δcov x y c := by rfl
+
 /-- Pointwise evaluation of `cfRealCompressRule`. -/
 @[simp] theorem cfRealCompressRule_apply {T n : ℕ} {L : relayNodes d → ℕ} (hL : ∀ i, 0 < L i)
     (δcov : ℝ) (b : Fin T) (i : relayNodes d) (x : Fin n → X i.1) (y : Fin n → Y i.1)
     (c : Fin (L i) → Fin n → Yhat i.1) :
     cfRealCompressRule hd pX1 pX pYhat W hL δcov b i x y c =
       cfRelayCompressIdx hd pX1 pX pYhat W i (hL i) δcov x y c := by rfl
+
 /-- Leave-$k'_S$-out compress-forward compression rule at wave `w`: skips candidate index `k' i`
 at block `b` and relay `i` whenever `i.1 ∈ S` and `b.val + (stageOf P i).val = w`, and otherwise
 applies `cfRelayCompressIdx`. -/
@@ -232,6 +243,7 @@ def cfSkipCompressRule {T n : ℕ} {L : relayNodes d → ℕ} (P : OrderedRelayP
     if i.1 ∈ S ∧ b.val + (stageOf P i).val = w then
       cfRelayCompressIdxSkip hd pX1 pX pYhat W i (hL2 i) (k' i) δcov x y c
     else cfRelayCompressIdx hd pX1 pX pYhat W i (by have := hL2 i; omega) δcov x y c
+
 /-- Definitional unfolding of `cfSkipCompressRule`. -/
 lemma cfSkipCompressRule_def {T n : ℕ} {L : relayNodes d → ℕ} (P : OrderedRelayPartition d) (w : ℕ)
     (S : Finset (Fin d)) (k' : ∀ i : relayNodes d, Fin (L i)) (hL2 : ∀ i, 2 ≤ L i) (δcov : ℝ) :
@@ -240,6 +252,7 @@ lemma cfSkipCompressRule_def {T n : ℕ} {L : relayNodes d → ℕ} (P : Ordered
         if i.1 ∈ S ∧ b.val + (stageOf P i).val = w then
           cfRelayCompressIdxSkip hd pX1 pX pYhat W i (hL2 i) (k' i) δcov x y c
         else cfRelayCompressIdx hd pX1 pX pYhat W i (by have := hL2 i; omega) δcov x y c := by rfl
+
 /-- Pointwise evaluation of `cfSkipCompressRule`. -/
 @[simp] theorem cfSkipCompressRule_apply {T n : ℕ} {L : relayNodes d → ℕ}
     (P : OrderedRelayPartition d) (w : ℕ) (S : Finset (Fin d))

@@ -448,6 +448,7 @@ variable (D) in
         (by simp [contractibleTriangle]))
 
 @[simp] lemma topZero_left : (topZero D).left = ⊤ := rfl
+
 @[simp] lemma topZero_right : (topZero D).right = Limits.IsZero (C := D) := rfl
 
 variable (D) in
@@ -466,6 +467,7 @@ variable (D) in
       (Triangle.isoMk _ _ e0 (Iso.refl _) (Iso.refl _) (by simp) (by simp) (by simp))
 
 @[simp] lemma zeroTop_left : (zeroTop D).left = Limits.IsZero (C := D) := rfl
+
 @[simp] lemma zeroTop_right : (zeroTop D).right = ⊤ := rfl
 
 /-! ### Opposite-category duality -/
@@ -497,6 +499,7 @@ variable (D) in
     exact ⟨Opposite.op B, Opposite.op A, hB, hA, _, _, _, Pretriangulated.op_distinguished _ hT2⟩
 
 @[simp, grind =] lemma op_left (c : CoTStructure D) : c.op.left = c.right.op := rfl
+
 @[simp, grind =] lemma op_right (c : CoTStructure D) : c.op.right = c.left.op := rfl
 
 /-- Un-oppositing a co-`t`-structure `(c.right.unop, c.left.unop)` from `Dᵒᵖ` to `D`. -/
@@ -527,6 +530,7 @@ variable (D) in
     exact ⟨B.unop, A.unop, hB, hA, _, _, _, Pretriangulated.unop_distinguished _ hT2⟩
 
 @[simp, grind =] lemma unop_left (c : CoTStructure Dᵒᵖ) : c.unop.left = c.right.unop := rfl
+
 @[simp, grind =] lemma unop_right (c : CoTStructure Dᵒᵖ) : c.unop.right = c.left.unop := rfl
 
 /-- Un-oppositing `c.op` recovers `c`. -/
@@ -544,6 +548,7 @@ variable (D) in
   right_inv := op_unop
 
 @[simp, grind =] lemma opEquiv_apply (c : CoTStructure D) : opEquiv D c = c.op := rfl
+
 @[simp, grind =]
 lemma opEquiv_symm_apply (c : CoTStructure Dᵒᵖ) : (opEquiv D).symm c = c.unop := rfl
 

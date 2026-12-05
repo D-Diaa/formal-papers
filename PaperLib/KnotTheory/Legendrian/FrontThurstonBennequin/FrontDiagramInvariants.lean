@@ -41,7 +41,9 @@ inductive FrontStrandDir : Type
   | .right => .left | .left => .right
 
 @[simp] theorem FrontStrandDir.flip_right : FrontStrandDir.flip .right = .left := rfl
+
 @[simp] theorem FrontStrandDir.flip_left : FrontStrandDir.flip .left = .right := rfl
+
 @[simp] theorem FrontStrandDir.flip_flip (d : FrontStrandDir) : d.flip.flip = d := by
   cases d <;> rfl
 
@@ -58,7 +60,9 @@ inductive FrontEvent : Type
 
 theorem frontLeftPair_def (u : Bool) :
     frontLeftPair u = if u then [.left, .right] else [.right, .left] := rfl
+
 @[simp] theorem frontLeftPair_true : frontLeftPair true = [.left, .right] := rfl
+
 @[simp] theorem frontLeftPair_false : frontLeftPair false = [.right, .left] := rfl
 
 /-- The two adjacent strand orientations removed at a right cusp. -/
@@ -67,9 +71,13 @@ theorem frontLeftPair_def (u : Bool) :
 
 theorem frontRightPair_def (u : Bool) :
     frontRightPair u = if u then [.right, .left] else [.left, .right] := rfl
+
 @[simp] theorem frontRightPair_true : frontRightPair true = [.right, .left] := rfl
+
 @[simp] theorem frontRightPair_false : frontRightPair false = [.left, .right] := rfl
+
 @[simp] theorem frontLeftPair_length (u : Bool) : (frontLeftPair u).length = 2 := by cases u <;> rfl
+
 @[simp] theorem frontRightPair_length (u : Bool) : (frontRightPair u).length = 2 := by
   cases u <;> rfl
 
@@ -78,10 +86,14 @@ theorem frontRightPair_def (u : Bool) :
 
 theorem frontCrossingSign_def (a b : FrontStrandDir) :
     frontCrossingSign a b = if a = b then 1 else -1 := rfl
+
 @[simp] theorem frontCrossingSign_self (a : FrontStrandDir) : frontCrossingSign a a = 1 := by
   cases a <;> rfl
+
 @[simp] theorem frontCrossingSign_right_left : frontCrossingSign .right .left = -1 := rfl
+
 @[simp] theorem frontCrossingSign_left_right : frontCrossingSign .left .right = -1 := rfl
+
 theorem frontCrossingSign_flip (a : FrontStrandDir) : frontCrossingSign a a.flip = -1 := by
   cases a <;> rfl
 
@@ -103,12 +115,14 @@ theorem stepFrontSlice_leftCusp (s : List FrontStrandDir) (pos : ℕ) (upward : 
     stepFrontSlice s (.leftCusp pos upward) =
       if pos ≤ s.length then some (s.take pos ++ frontLeftPair upward ++ s.drop pos) else none :=
   rfl
+
 theorem stepFrontSlice_rightCusp (s : List FrontStrandDir) (pos : ℕ) (upward : Bool) :
     stepFrontSlice s (.rightCusp pos upward) =
       match s[pos]?, s[pos + 1]? with
       | some a, some b =>
           if [a, b] = frontRightPair upward then some (s.take pos ++ s.drop (pos + 2)) else none
       | _, _ => none := rfl
+
 theorem stepFrontSlice_crossing (s : List FrontStrandDir) (pos : ℕ) :
     stepFrontSlice s (.crossing pos) =
       match s[pos]?, s[pos + 1]? with
@@ -183,24 +197,28 @@ theorem LegendrianFrontDiagram.runFrontEvents_take (D : LegendrianFrontDiagram) 
       match stepFrontSlice s e with | some s' => w + frontWritheAux s' es | none => 0
 
 @[simp] theorem frontWritheAux_nil (s : List FrontStrandDir) : frontWritheAux s [] = 0 := rfl
+
 theorem frontWritheAux_cons (s : List FrontStrandDir) (e : FrontEvent) (es : List FrontEvent) :
     frontWritheAux s (e :: es) = (let w := match e with
       | .crossing p =>
           match s[p]?, s[p + 1]? with | some a, some b => frontCrossingSign a b | _, _ => 0
       | _ => 0
       match stepFrontSlice s e with | some s' => w + frontWritheAux s' es | none => 0) := rfl
+
 @[simp] theorem frontWritheAux_cons_leftCusp (s : List FrontStrandDir) (p : ℕ) (u : Bool)
     (es : List FrontEvent) :
     frontWritheAux s (.leftCusp p u :: es) =
       match stepFrontSlice s (.leftCusp p u) with
       | some s' => frontWritheAux s' es | none => 0 := by
   cases h : stepFrontSlice s (.leftCusp p u) <;> simp [frontWritheAux, h]
+
 @[simp] theorem frontWritheAux_cons_rightCusp (s : List FrontStrandDir) (p : ℕ) (u : Bool)
     (es : List FrontEvent) :
     frontWritheAux s (.rightCusp p u :: es) =
       match stepFrontSlice s (.rightCusp p u) with
       | some s' => frontWritheAux s' es | none => 0 := by
   cases h : stepFrontSlice s (.rightCusp p u) <;> simp [frontWritheAux, h]
+
 @[simp] theorem frontWritheAux_cons_crossing (s : List FrontStrandDir) (p : ℕ)
     (es : List FrontEvent) :
     frontWritheAux s (.crossing p :: es) = match stepFrontSlice s (.crossing p) with
@@ -223,40 +241,51 @@ theorem frontWritheAux_append {s s₁ : List FrontStrandDir} {es₁ es₂ : List
 
 /-- Writhe of an oriented Legendrian front diagram. -/
 @[expose] def frontWrithe (D : LegendrianFrontDiagram) : ℤ := frontWritheAux [] D.events
+
 /-- Number of left cusps in a front event list. -/
 @[expose] def frontLeftCuspCountList (es : List FrontEvent) : ℕ :=
   es.countP fun | .leftCusp _ _ => true | _ => false
+
 /-- Number of right cusps in a front event list. -/
 @[expose] def frontRightCuspCountList (es : List FrontEvent) : ℕ :=
   es.countP fun | .rightCusp _ _ => true | _ => false
+
 /-- Number of upward cusps in a front event list. -/
 @[expose] def frontUpCuspCountList (es : List FrontEvent) : ℕ :=
   es.countP fun | .leftCusp _ true | .rightCusp _ true => true | _ => false
+
 /-- Number of downward cusps in a front event list. -/
 @[expose] def frontDownCuspCountList (es : List FrontEvent) : ℕ :=
   es.countP fun | .leftCusp _ false | .rightCusp _ false => true | _ => false
+
 /-- Number of crossings in a front event list. -/
 @[expose] def frontCrossingCountList (es : List FrontEvent) : ℕ :=
   es.countP fun | .crossing _ => true | _ => false
 
 theorem frontLeftCuspCountList_def (es : List FrontEvent) :
     frontLeftCuspCountList es = es.countP fun | .leftCusp _ _ => true | _ => false := rfl
+
 @[simp] theorem frontLeftCuspCountList_nil : frontLeftCuspCountList [] = 0 := rfl
+
 @[simp] theorem frontLeftCuspCountList_cons (e : FrontEvent) (es : List FrontEvent) :
     frontLeftCuspCountList (e :: es) =
       frontLeftCuspCountList es + match e with | .leftCusp _ _ => 1 | _ => 0 := by
   cases e <;> simp [frontLeftCuspCountList]
+
 @[simp] theorem frontLeftCuspCountList_append (a b : List FrontEvent) :
     frontLeftCuspCountList (a ++ b) = frontLeftCuspCountList a + frontLeftCuspCountList b := by
   simp [frontLeftCuspCountList, List.countP_append]
 
 theorem frontRightCuspCountList_def (es : List FrontEvent) :
     frontRightCuspCountList es = es.countP fun | .rightCusp _ _ => true | _ => false := rfl
+
 @[simp] theorem frontRightCuspCountList_nil : frontRightCuspCountList [] = 0 := rfl
+
 @[simp] theorem frontRightCuspCountList_cons (e : FrontEvent) (es : List FrontEvent) :
     frontRightCuspCountList (e :: es) =
       frontRightCuspCountList es + match e with | .rightCusp _ _ => 1 | _ => 0 := by
   cases e <;> simp [frontRightCuspCountList]
+
 @[simp] theorem frontRightCuspCountList_append (a b : List FrontEvent) :
     frontRightCuspCountList (a ++ b) = frontRightCuspCountList a + frontRightCuspCountList b := by
   simp [frontRightCuspCountList, List.countP_append]
@@ -264,21 +293,27 @@ theorem frontRightCuspCountList_def (es : List FrontEvent) :
 theorem frontUpCuspCountList_def (es : List FrontEvent) :
     frontUpCuspCountList es =
       es.countP fun | .leftCusp _ true | .rightCusp _ true => true | _ => false := rfl
+
 @[simp] theorem frontUpCuspCountList_nil : frontUpCuspCountList [] = 0 := rfl
+
 @[simp] theorem frontUpCuspCountList_cons_leftCusp (p : ℕ) (u : Bool) (es : List FrontEvent) :
     frontUpCuspCountList (.leftCusp p u :: es) = frontUpCuspCountList es + if u then 1 else 0 := by
   cases u <;> simp [frontUpCuspCountList]
+
 @[simp] theorem frontUpCuspCountList_cons_rightCusp (p : ℕ) (u : Bool) (es : List FrontEvent) :
     frontUpCuspCountList (.rightCusp p u :: es) =
       frontUpCuspCountList es + if u then 1 else 0 := by
   cases u <;> simp [frontUpCuspCountList]
+
 @[simp] theorem frontUpCuspCountList_cons_crossing (p : ℕ) (es : List FrontEvent) :
     frontUpCuspCountList (.crossing p :: es) = frontUpCuspCountList es := by
   simp [frontUpCuspCountList]
+
 theorem frontUpCuspCountList_cons (e : FrontEvent) (es : List FrontEvent) :
     frontUpCuspCountList (e :: es) = frontUpCuspCountList es +
       match e with | .leftCusp _ true | .rightCusp _ true => 1 | _ => 0 := by
   cases e with | leftCusp _ u | rightCusp _ u => cases u <;> simp | crossing _ => simp
+
 @[simp] theorem frontUpCuspCountList_append (a b : List FrontEvent) :
     frontUpCuspCountList (a ++ b) = frontUpCuspCountList a + frontUpCuspCountList b := by
   simp [frontUpCuspCountList, List.countP_append]
@@ -286,42 +321,54 @@ theorem frontUpCuspCountList_cons (e : FrontEvent) (es : List FrontEvent) :
 theorem frontDownCuspCountList_def (es : List FrontEvent) :
     frontDownCuspCountList es =
       es.countP fun | .leftCusp _ false | .rightCusp _ false => true | _ => false := rfl
+
 @[simp] theorem frontDownCuspCountList_nil : frontDownCuspCountList [] = 0 := rfl
+
 @[simp] theorem frontDownCuspCountList_cons_leftCusp (p : ℕ) (u : Bool) (es : List FrontEvent) :
     frontDownCuspCountList (.leftCusp p u :: es) =
       frontDownCuspCountList es + if u then 0 else 1 := by
   cases u <;> simp [frontDownCuspCountList]
+
 @[simp] theorem frontDownCuspCountList_cons_rightCusp (p : ℕ) (u : Bool) (es : List FrontEvent) :
     frontDownCuspCountList (.rightCusp p u :: es) =
       frontDownCuspCountList es + if u then 0 else 1 := by
   cases u <;> simp [frontDownCuspCountList]
+
 @[simp] theorem frontDownCuspCountList_cons_crossing (p : ℕ) (es : List FrontEvent) :
     frontDownCuspCountList (.crossing p :: es) = frontDownCuspCountList es := by
   simp [frontDownCuspCountList]
+
 theorem frontDownCuspCountList_cons (e : FrontEvent) (es : List FrontEvent) :
     frontDownCuspCountList (e :: es) = frontDownCuspCountList es +
       match e with | .leftCusp _ false | .rightCusp _ false => 1 | _ => 0 := by
   cases e with | leftCusp _ u | rightCusp _ u => cases u <;> simp | crossing _ => simp
+
 @[simp] theorem frontDownCuspCountList_append (a b : List FrontEvent) :
     frontDownCuspCountList (a ++ b) = frontDownCuspCountList a + frontDownCuspCountList b := by
   simp [frontDownCuspCountList, List.countP_append]
 
 theorem frontCrossingCountList_def (es : List FrontEvent) :
     frontCrossingCountList es = es.countP fun | .crossing _ => true | _ => false := rfl
+
 @[simp] theorem frontCrossingCountList_nil : frontCrossingCountList [] = 0 := rfl
+
 @[simp] theorem frontCrossingCountList_cons_leftCusp (p : ℕ) (u : Bool) (es : List FrontEvent) :
     frontCrossingCountList (.leftCusp p u :: es) = frontCrossingCountList es := by
   simp [frontCrossingCountList]
+
 @[simp] theorem frontCrossingCountList_cons_rightCusp (p : ℕ) (u : Bool) (es : List FrontEvent) :
     frontCrossingCountList (.rightCusp p u :: es) = frontCrossingCountList es := by
   simp [frontCrossingCountList]
+
 @[simp] theorem frontCrossingCountList_cons_crossing (p : ℕ) (es : List FrontEvent) :
     frontCrossingCountList (.crossing p :: es) = frontCrossingCountList es + 1 := by
   simp [frontCrossingCountList]
+
 theorem frontCrossingCountList_cons (e : FrontEvent) (es : List FrontEvent) :
     frontCrossingCountList (e :: es) =
       frontCrossingCountList es + match e with | .crossing _ => 1 | _ => 0 := by
   cases e <;> simp
+
 @[simp] theorem frontCrossingCountList_append (a b : List FrontEvent) :
     frontCrossingCountList (a ++ b) = frontCrossingCountList a + frontCrossingCountList b := by
   simp [frontCrossingCountList, List.countP_append]
@@ -329,34 +376,45 @@ theorem frontCrossingCountList_cons (e : FrontEvent) (es : List FrontEvent) :
 /-- Number of left cusps of a front diagram. -/
 @[expose] def frontLeftCuspCount (D : LegendrianFrontDiagram) : ℕ :=
   frontLeftCuspCountList D.events
+
 /-- Number of right cusps of a front diagram. -/
 @[expose] def frontRightCuspCount (D : LegendrianFrontDiagram) : ℕ :=
   frontRightCuspCountList D.events
+
 /-- Total number of cusps (left plus right) of a front diagram. -/
 @[expose] def frontCuspCount (D : LegendrianFrontDiagram) : ℕ :=
   frontLeftCuspCount D + frontRightCuspCount D
+
 /-- Number of upward cusps of a front diagram. -/
 @[expose] def frontUpCuspCount (D : LegendrianFrontDiagram) : ℕ :=
   frontUpCuspCountList D.events
+
 /-- Number of downward cusps of a front diagram. -/
 @[expose] def frontDownCuspCount (D : LegendrianFrontDiagram) : ℕ :=
   frontDownCuspCountList D.events
+
 /-- Number of crossings of a front diagram. -/
 @[expose] def frontCrossingCount (D : LegendrianFrontDiagram) : ℕ :=
   frontCrossingCountList D.events
 
 theorem frontWrithe_def (D : LegendrianFrontDiagram) :
     frontWrithe D = frontWritheAux [] D.events := rfl
+
 theorem frontLeftCuspCount_def (D : LegendrianFrontDiagram) :
     frontLeftCuspCount D = frontLeftCuspCountList D.events := rfl
+
 theorem frontRightCuspCount_def (D : LegendrianFrontDiagram) :
     frontRightCuspCount D = frontRightCuspCountList D.events := rfl
+
 theorem frontCuspCount_def (D : LegendrianFrontDiagram) :
     frontCuspCount D = frontLeftCuspCount D + frontRightCuspCount D := rfl
+
 theorem frontUpCuspCount_def (D : LegendrianFrontDiagram) :
     frontUpCuspCount D = frontUpCuspCountList D.events := rfl
+
 theorem frontDownCuspCount_def (D : LegendrianFrontDiagram) :
     frontDownCuspCount D = frontDownCuspCountList D.events := rfl
+
 theorem frontCrossingCount_def (D : LegendrianFrontDiagram) :
     frontCrossingCount D = frontCrossingCountList D.events := rfl
 
@@ -500,6 +558,7 @@ theorem thurstonBennequinNumber_le_crossing_sub_rightCusp (D : LegendrianFrontDi
 theorem lr1Block_def (above : Bool) (i : ℕ) (u : Bool) :
     lr1Block above i u = if above then [.leftCusp (i + 1) u, .crossing i, .rightCusp (i + 1) (!u)]
       else [.leftCusp i u, .crossing (i + 1), .rightCusp i (!u)] := rfl
+
 theorem lr2Blocks_def (isLeft above : Bool) (i : ℕ) (u : Bool) :
     lr2Blocks isLeft above i u = match isLeft, above with
       | true, false => ([.leftCusp (i + 1) u], [.leftCusp i u, .crossing (i + 1), .crossing i])

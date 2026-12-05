@@ -157,13 +157,19 @@ end LipmanSurfaces
 private inductive megatheoremAx : Prop
   | mk
 
-/-! ### 2. Abhyankar–Cossart–Piltant Threefold Log Resolution over Perfect Fields (`dim ≤ 3`) -/
+/-! ### 2. Reserved Section: Threefold Log Resolution over Perfect Fields (`dim ≤ 3`)
+
+This section is currently empty; general threefold log resolution over perfect fields is not
+formalized in this module (see base-case witnesses in Section 4 below). -/
 
 section PerfectFieldThreefolds
 
 end PerfectFieldThreefolds
 
-/-! ### 3. Cossart–Piltant Arithmetic Threefold Log Resolution over Excellent Dedekind Domains -/
+/-! ### 3. Reserved Section: Arithmetic Threefold Log Resolution over Dedekind Domains
+
+This section is currently empty; general arithmetic threefold log resolution over excellent
+Dedekind domains is not formalized in this module (see base-case witnesses in Section 4 below). -/
 
 section ArithmeticDedekindThreefolds
 
@@ -509,12 +515,11 @@ theorem not_exists_lipman_principalization_bot_spec_rat :
   exact ⟨inferInstance, inferInstance, inferInstance, isExcellentScheme_spec_rat, hdim, hnd,
     fun ⟨_, g, hg⟩ ↦ not_isPrincipalization_bot g hg⟩
 
-/-! #### Witnesses for `abhyankar_cossartPiltant_threefold_logResolution_of_perfectField` -/
+/-! #### Base-Case Witnesses for Threefold Log Resolution over Perfect Fields (`dim ≤ 3`) -/
 
-/-- **Abhyankar–Cossart–Piltant base case 1 (under standard Lean axioms)**: `Spec (ZMod 2)` over
-`ZMod 2` (perfect
-field of characteristic `2 ≠ 0`, `dim 0 ≤ 3`) with `I = ⊤` satisfies all hypotheses and conclusions
-of `abhyankar_cossartPiltant_threefold_logResolution_of_perfectField`. -/
+/-- **Threefold base case 1 over a perfect field**: `Spec (ZMod 2)` over `ZMod 2` (perfect field of
+characteristic `2 ≠ 0`, `dim 0 ≤ 3`) with `I = ⊤` unconditionally admits a relative projective log
+resolution over `Spec (ZMod 2)`. -/
 theorem threefold_logResolution_spec_zmod_two :
     let X : Scheme.{0} := Spec (.of (ZMod 2))
     IsReduced X ∧ IsSeparated (X ↘ Spec (.of (ZMod 2))) ∧
@@ -549,10 +554,9 @@ theorem threefold_logResolution_spec_zmod_two :
     by rw [specOverSpec_over]; infer_instance, inferInstance, hdim, dense_support_compl_top X,
     ⟨Y, inferInstance, f, inferInstance, E, hf_p, hf_proj, hsmY, hI_nc, hE_nc, hcomb_nc, hE_supp⟩⟩
 
-/-- **Abhyankar–Cossart–Piltant base case 2 (under standard Lean axioms)**: the affine line
-`𝔸¹_{𝔽₂} = Spec (ZMod 2)[X]` over `ZMod 2` (nontrivial, smooth, `dim 1 ≤ 3`, characteristic
-`2 ≠ 0`) with `I = ⊤` satisfies all hypotheses and conclusions of
-`abhyankar_cossartPiltant_threefold_logResolution_of_perfectField`. -/
+/-- **Threefold base case 2 over a perfect field**: the affine line `𝔸¹_{𝔽₂} = Spec (ZMod 2)[X]`
+over `ZMod 2` (nontrivial, smooth, `dim 1 ≤ 3`, characteristic `2 ≠ 0`) with `I = ⊤`
+unconditionally admits a relative projective log resolution over `Spec (ZMod 2)`. -/
 theorem threefold_logResolution_affineLine_zmod_two :
     let X : Scheme.{0} := Spec (.of (ZMod 2)[X])
     Nontrivial X ∧ IsReduced X ∧ IsSeparated (X ↘ Spec (.of (ZMod 2))) ∧
@@ -641,12 +645,11 @@ theorem not_exists_principalization_bot_spec_zmod_two :
     by rw [specOverSpec_over]; infer_instance, inferInstance, hdim, hnd,
     fun ⟨_, f, hf⟩ ↦ not_isPrincipalization_bot f hf⟩
 
-/-! #### Witnesses for `cossartPiltant_threefold_logResolution_of_dedekind` (`dim ≤ 3`) -/
+/-! #### Base-Case Witnesses for Arithmetic Threefold Log Resolution over Dedekind Domains -/
 
-/-- **Cossart–Piltant Dedekind base case 1 (under standard Lean axioms)**: `Spec ℚ` over the
-excellent Dedekind
-domain `ℚ` (`dim 0 ≤ 3`, `I = ⊤`) satisfies all hypotheses and conclusions of
-`cossartPiltant_threefold_logResolution_of_dedekind`. -/
+/-- **Arithmetic threefold base case 1 over a Dedekind domain**: `Spec ℚ` over the excellent
+Dedekind domain `ℚ` (`dim 0 ≤ 3`, `I = ⊤`) unconditionally admits a relative projective log
+resolution over `Spec ℚ`. -/
 theorem threefold_logResolution_dedekind_spec_rat :
     let X : Scheme.{0} := Spec (.of ℚ)
     IsDedekindDomain ℚ ∧ TauCeti.Excellence.IsExcellentRing ℚ ∧ IsReduced X ∧
@@ -670,11 +673,9 @@ theorem threefold_logResolution_dedekind_spec_rat :
   exact ⟨inferInstance, inferInstance, inferInstance, hqp, hdim, dense_support_compl_top X,
     exists_projective_logResolution_over_of_isRegular_top (Spec (.of ℚ)) X⟩
 
-/-- **Cossart–Piltant Dedekind base case 2 (under standard Lean axioms)**: the nontrivial affine
-line
+/-- **Arithmetic threefold base case 2 over a Dedekind domain**: the nontrivial affine line
 `𝔸¹_ℚ = Spec ℚ[X]` over the excellent Dedekind domain `ℚ` (`dim 1 ≤ 3`, quasi-projective, `I = ⊤`)
-satisfies all hypotheses and conclusions of
-`cossartPiltant_threefold_logResolution_of_dedekind`. -/
+unconditionally admits a relative projective log resolution over `Spec ℚ`. -/
 theorem threefold_logResolution_dedekind_affineLine_rat :
     let X : Scheme.{0} := Spec (.of ℚ[X])
     Nontrivial X ∧ IsDedekindDomain ℚ ∧ TauCeti.Excellence.IsExcellentRing ℚ ∧ IsReduced X ∧

@@ -35,6 +35,7 @@ open scoped ContDiff Matrix.Norms.Elementwise RealInnerProductSpace
 variable {n : ℕ}
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
 
 /-! ### Section 2: Maximal continuation from short-time existence and positive witness -/

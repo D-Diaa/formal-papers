@@ -193,11 +193,17 @@ theorem continuous : Continuous (u : ℝ → E) := u.toBoundedContinuousFunction
 end SimpAPI
 
 instance : Zero (PeriodicC0Space T E) := ⟨⟨0⟩⟩
+
 instance : Add (PeriodicC0Space T E) := ⟨fun u v ↦ ⟨u.toSubmodule + v.toSubmodule⟩⟩
+
 instance : Neg (PeriodicC0Space T E) := ⟨fun u ↦ ⟨-u.toSubmodule⟩⟩
+
 instance : Sub (PeriodicC0Space T E) := ⟨fun u v ↦ ⟨u.toSubmodule - v.toSubmodule⟩⟩
+
 instance : SMul ℝ (PeriodicC0Space T E) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℕ (PeriodicC0Space T E) := ⟨fun n u ↦ ⟨n • u.toSubmodule⟩⟩
+
 instance : SMul ℤ (PeriodicC0Space T E) := ⟨fun n u ↦ ⟨n • u.toSubmodule⟩⟩
 
 section AlgSimp

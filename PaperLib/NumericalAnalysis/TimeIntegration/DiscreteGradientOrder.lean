@@ -63,6 +63,7 @@ noncomputable def cidgForwardStepOn (h : ℝ) (z : Fin m → ℝ) : Fin m → �
   classical
   exact if hex : ∃ w ∈ S, IsCoordIncStepForward K H h z w ∧
       ∀ u ∈ S, IsCoordIncStepForward K H h z u → u = w then hex.choose else z
+
 lemma cidgForwardStepOn_def (h : ℝ) (z : Fin m → ℝ) :
     cidgForwardStepOn S K H h z = by
       classical
@@ -75,6 +76,7 @@ noncomputable def cidgAdjointStepOn (h : ℝ) (z : Fin m → ℝ) : Fin m → �
   classical
   exact if hex : ∃ w ∈ S, IsCoordIncStepAdjoint K H h z w ∧
       ∀ u ∈ S, IsCoordIncStepAdjoint K H h z u → u = w then hex.choose else z
+
 lemma cidgAdjointStepOn_def (h : ℝ) (z : Fin m → ℝ) :
     cidgAdjointStepOn S K H h z = by
       classical
@@ -85,10 +87,12 @@ lemma cidgAdjointStepOn_def (h : ℝ) (z : Fin m → ℝ) :
 /-- Totalized symmetric composite CIDG-C step map on `S`: half-step adjoint then forward. -/
 noncomputable def cidgSymmStepOn (h : ℝ) (z : Fin m → ℝ) : Fin m → ℝ :=
   cidgForwardStepOn S K H (h / 2) (cidgAdjointStepOn S K H (h / 2) z)
+
 lemma cidgSymmStepOn_def :
     cidgSymmStepOn S K H = fun h z ↦
       cidgForwardStepOn S K H (h / 2) (cidgAdjointStepOn S K H (h / 2) z) := by
   unfold cidgSymmStepOn; rfl
+
 lemma cidgSymmStepOn_apply (h : ℝ) (z : Fin m → ℝ) :
     cidgSymmStepOn S K H h z =
       cidgForwardStepOn S K H (h / 2) (cidgAdjointStepOn S K H (h / 2) z) := by
@@ -272,10 +276,12 @@ variable {m : ℕ}
 /-- Forward coordinate increment directional weight at coordinate `i`. -/
 noncomputable def coordIncWeightForward (i : Fin m) (δ : Fin m → ℝ) : Fin m → ℝ :=
   fun j ↦ if j < i then δ j else if j = i then (1 / 2 : ℝ) * δ j else 0
+
 lemma coordIncWeightForward_def (i : Fin m) (δ : Fin m → ℝ) :
     coordIncWeightForward i δ =
       fun j ↦ if j < i then δ j else if j = i then (1 / 2 : ℝ) * δ j else 0 := by
   unfold coordIncWeightForward; rfl
+
 @[simp, grind =] lemma coordIncWeightForward_apply (i : Fin m) (δ : Fin m → ℝ) (j : Fin m) :
     coordIncWeightForward i δ j =
       if j < i then δ j else if j = i then (1 / 2 : ℝ) * δ j else 0 := by
@@ -284,10 +290,12 @@ lemma coordIncWeightForward_def (i : Fin m) (δ : Fin m → ℝ) :
 /-- Adjoint coordinate increment directional weight at coordinate `i`. -/
 noncomputable def coordIncWeightAdjoint (i : Fin m) (δ : Fin m → ℝ) : Fin m → ℝ :=
   fun j ↦ if i < j then δ j else if j = i then (1 / 2 : ℝ) * δ j else 0
+
 lemma coordIncWeightAdjoint_def (i : Fin m) (δ : Fin m → ℝ) :
     coordIncWeightAdjoint i δ =
       fun j ↦ if i < j then δ j else if j = i then (1 / 2 : ℝ) * δ j else 0 := by
   unfold coordIncWeightAdjoint; rfl
+
 @[simp, grind =] lemma coordIncWeightAdjoint_apply (i : Fin m) (δ : Fin m → ℝ) (j : Fin m) :
     coordIncWeightAdjoint i δ j =
       if i < j then δ j else if j = i then (1 / 2 : ℝ) * δ j else 0 := by
@@ -296,10 +304,12 @@ lemma coordIncWeightAdjoint_def (i : Fin m) (δ : Fin m → ℝ) :
 /-- Forward first-order directional correction `i ↦ D(∂_i H)(z)(coordIncWeightForward i δ)`. -/
 noncomputable def coordIncSecondTerm (H : (Fin m → ℝ) → ℝ) (z δ : Fin m → ℝ) : Fin m → ℝ :=
   fun i ↦ fderiv ℝ (Dynamics.partialDeriv i H) z (coordIncWeightForward i δ)
+
 lemma coordIncSecondTerm_def (H : (Fin m → ℝ) → ℝ) (z δ : Fin m → ℝ) :
     coordIncSecondTerm H z δ =
       fun i ↦ fderiv ℝ (Dynamics.partialDeriv i H) z (coordIncWeightForward i δ) := by
   unfold coordIncSecondTerm; rfl
+
 @[simp, grind =] lemma coordIncSecondTerm_apply (H : (Fin m → ℝ) → ℝ) (z δ : Fin m → ℝ)
     (i : Fin m) :
     coordIncSecondTerm H z δ i =
@@ -309,10 +319,12 @@ lemma coordIncSecondTerm_def (H : (Fin m → ℝ) → ℝ) (z δ : Fin m → ℝ
 /-- Adjoint first-order directional correction `i ↦ D(∂_i H)(z)(coordIncWeightAdjoint i δ)`. -/
 noncomputable def coordIncSecondTermAdjoint (H : (Fin m → ℝ) → ℝ) (z δ : Fin m → ℝ) : Fin m → ℝ :=
   fun i ↦ fderiv ℝ (Dynamics.partialDeriv i H) z (coordIncWeightAdjoint i δ)
+
 lemma coordIncSecondTermAdjoint_def (H : (Fin m → ℝ) → ℝ) (z δ : Fin m → ℝ) :
     coordIncSecondTermAdjoint H z δ =
       fun i ↦ fderiv ℝ (Dynamics.partialDeriv i H) z (coordIncWeightAdjoint i δ) := by
   unfold coordIncSecondTermAdjoint; rfl
+
 @[simp, grind =] lemma coordIncSecondTermAdjoint_apply (H : (Fin m → ℝ) → ℝ) (z δ : Fin m → ℝ)
     (i : Fin m) :
     coordIncSecondTermAdjoint H z δ i =

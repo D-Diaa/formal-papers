@@ -312,6 +312,7 @@ lemma ClassGroup.pullback_def (f : X ⟶ Y) [IsDominant f] :
     ClassGroup.pullback f =
       ClassGroup.lift ((divisorClass (X := X)).comp (CartierDivisor.pullback f))
         (fun g ↦ by simp [pullback_principalCartierDivisor]) := by rfl
+
 /-- Evaluation of `ClassGroup.pullback f` on the class of a Cartier divisor `D`. -/
 @[simp, grind =]
 lemma ClassGroup.pullback_divisorClass (f : X ⟶ Y) [IsDominant f] (D : CartierDivisor Y) :

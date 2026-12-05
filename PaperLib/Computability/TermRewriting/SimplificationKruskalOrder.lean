@@ -429,8 +429,10 @@ theorem IsSimplificationOrder.isStrongNormalizing_of_finiteSig [Finite (Σ n, L.
     (simplificationOrder_finiteSig_isWellFounded hord) horient
 
 private inductive UnaryWitnessFn : ℕ → Type | succ : UnaryWitnessFn 1
+
 private abbrev unaryWitnessLang : FirstOrder.Language.{0, 0} where
   Functions := UnaryWitnessFn; Relations _ := Empty
+
 private def unaryWitnessSigEquiv : (Σ n, UnaryWitnessFn n) ≃ Unit where
   toFun _ := (); invFun _ := ⟨1, .succ⟩
   left_inv := fun ⟨_, .succ⟩ ↦ rfl; right_inv _ := rfl
@@ -1268,8 +1270,10 @@ theorem ackermannPrec_isStrictTotalOrder :
     · exact absurd h h2
 
 private def ackZero : ackermannLang.Term (Fin 2) := .func AckermannFn.zero Fin.elim0
+
 private def ackSucc (t : ackermannLang.Term (Fin 2)) : ackermannLang.Term (Fin 2) :=
   .func AckermannFn.succ fun _ ↦ t
+
 private def ackApp (s t : ackermannLang.Term (Fin 2)) : ackermannLang.Term (Fin 2) :=
   .func AckermannFn.ack ![s, t]
 
@@ -1330,10 +1334,13 @@ private theorem ackermannRewrite_lpoTermination_witness :
    isStrongNormalizing_termRewriteStep_of_lpo wellFounded_ackermannPrec ackermannRules_lpo_oriented⟩
 
 private inductive KboWitnessFn : ℕ → Type | c : KboWitnessFn 0 | f : KboWitnessFn 1
+
 private abbrev kboWitnessLang : FirstOrder.Language.{0, 0} where
   Functions := KboWitnessFn; Relations _ := Empty
+
 private def kboWitnessPrec : (Σ n, KboWitnessFn n) → (Σ n, KboWitnessFn n) → Prop
   | ⟨0, .c⟩, ⟨1, .f⟩ => True | _, _ => False
+
 private def kboWitnessWeight : (Σ n, KboWitnessFn n) → ℕ | ⟨0, .c⟩ => 1 | ⟨1, .f⟩ => 0
 
 /-- Non-trivial KBO witness with a weight-0 unary symbol. -/
@@ -1363,6 +1370,7 @@ theorem exists_nontrivial_kbo_admissible :
     kbo_subterm hAdm KboWitnessFn.f (fun _ ↦ cT) 0⟩
 
 private inductive NonTotalFn : ℕ → Type | c₀ : NonTotalFn 0 | c₁ : NonTotalFn 0
+
 private abbrev nonTotalLang : FirstOrder.Language.{0, 0} where
   Functions := NonTotalFn; Relations _ := Empty
 

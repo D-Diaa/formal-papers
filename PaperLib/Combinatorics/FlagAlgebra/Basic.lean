@@ -104,8 +104,10 @@ variable {k : ℕ} {σ : SimpleGraph (Fin k)} {U V W : Type*}
     change ψ.toIso (φ.toIso (F₁.embed i)) = F₃.embed i; rw [φ.map_embed i, ψ.map_embed i]⟩
 
 @[simp] lemma Flag.Iso.refl_toIso (F : Flag σ U) : (Flag.Iso.refl F).toIso = .refl := rfl
+
 @[simp] lemma Flag.Iso.symm_toIso {F₁ : Flag σ U} {F₂ : Flag σ V} (φ : Flag.Iso F₁ F₂) :
     φ.symm.toIso = φ.toIso.symm := rfl
+
 @[simp] lemma Flag.Iso.trans_toIso {F₁ : Flag σ U} {F₂ : Flag σ V} {F₃ : Flag σ W}
     (φ : Flag.Iso F₁ F₂) (ψ : Flag.Iso F₂ F₃) : (φ.trans ψ).toIso = φ.toIso.trans ψ.toIso := rfl
 
@@ -113,11 +115,14 @@ variable {k : ℕ} {σ : SimpleGraph (Fin k)} {U V W : Type*}
 @[expose] def Flag.IsIso (F₁ : Flag σ U) (F₂ : Flag σ V) : Prop := Nonempty (Flag.Iso F₁ F₂)
 
 lemma Flag.IsIso.refl (F : Flag σ U) : F.IsIso F := ⟨Flag.Iso.refl F⟩
+
 lemma Flag.IsIso.symm {F₁ : Flag σ U} {F₂ : Flag σ V} (h : F₁.IsIso F₂) : F₂.IsIso F₁ :=
   h.map Flag.Iso.symm
+
 lemma Flag.IsIso.trans {F₁ : Flag σ U} {F₂ : Flag σ V} {F₃ : Flag σ W}
     (h₁ : F₁.IsIso F₂) (h₂ : F₂.IsIso F₃) : F₁.IsIso F₃ :=
   h₁.elim fun φ ↦ h₂.map fun ψ ↦ φ.trans ψ
+
 lemma Flag.IsIso.card_eq [Fintype U] [Fintype V] {F₁ : Flag σ U} {F₂ : Flag σ V}
     (h : F₁.IsIso F₂) : Fintype.card U = Fintype.card V :=
   h.elim fun φ ↦ Fintype.card_congr φ.toIso.toEquiv
@@ -177,7 +182,9 @@ def out (F : FlagClass σ n) : Flag σ (Fin (k + n)) := Quotient.out F
     motive x y z := Quotient.inductionOn₃ x y z h
 
 lemma sound {F₁ F₂ : Flag σ (Fin (k + n))} (h : F₁.IsIso F₂) : mk F₁ = mk F₂ := Quotient.sound h
+
 lemma exact {F₁ F₂ : Flag σ (Fin (k + n))} (h : mk F₁ = mk F₂) : F₁.IsIso F₂ := Quotient.exact h
+
 @[simp] lemma mk_eq_mk_iff {F₁ F₂ : Flag σ (Fin (k + n))} : mk F₁ = mk F₂ ↔ F₁.IsIso F₂ :=
   ⟨exact, sound⟩
 
@@ -259,8 +266,10 @@ lemma Flag.induce_adj_iff (G : Flag σ V) {W : Finset V}
 
 @[simp] lemma Flag.ofGraph_graph {V : Type*} (G : SimpleGraph V) :
     (Flag.ofGraph G).graph = G := rfl
+
 @[simp] lemma Flag.typeFlag_graph {k : ℕ} (σ : SimpleGraph (Fin k)) :
     (typeFlag σ).graph = σ := rfl
+
 @[simp] lemma Flag.typeFlag_embed {k : ℕ} (σ : SimpleGraph (Fin k)) :
     (typeFlag σ).embed = Function.Embedding.refl (Fin k) := rfl
 
@@ -481,9 +490,11 @@ lemma subflagDensity_self {V : Type*} [Fintype V] (F : Flag σ V) : subflagDensi
 @[expose] def FlagClass.densityIn {n : ℕ} {V : Type*} [Fintype V]
     (F : FlagClass σ n) (G : Flag σ V) : ℝ :=
   F.lift (fun f ↦ subflagDensity f G) (fun _ _ h ↦ subflagDensity_congr h (Flag.IsIso.refl G))
+
 @[simp] lemma FlagClass.densityIn_mk {n : ℕ} {V : Type*} [Fintype V]
     (F : Flag σ (Fin (k + n))) (G : Flag σ V) : (FlagClass.mk F).densityIn G = subflagDensity F G :=
   rfl
+
 lemma FlagClass.densityIn_congr {n : ℕ} {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]
     (F : FlagClass σ n) {G₁ : Flag σ V₁} {G₂ : Flag σ V₂} (hG : G₁.IsIso G₂) :
     F.densityIn G₁ = F.densityIn G₂ :=
@@ -496,18 +507,23 @@ lemma FlagClass.densityIn_congr {n : ℕ} {V₁ V₂ : Type*} [Fintype V₁] [Fi
 @[simp] lemma FlagClass.density_mk {n₁ n₂ : ℕ}
     (F : Flag σ (Fin (k + n₁))) (G : Flag σ (Fin (k + n₂))) :
     (FlagClass.mk F).density (FlagClass.mk G) = subflagDensity F G := rfl
+
 lemma FlagClass.density_nonneg {n₁ n₂ : ℕ} (F : FlagClass σ n₁) (G : FlagClass σ n₂) :
     0 ≤ F.density G := FlagClass.ind₂ (fun f g ↦ subflagDensity_nonneg f g) F G
+
 lemma FlagClass.density_le_one {n₁ n₂ : ℕ} (F : FlagClass σ n₁) (G : FlagClass σ n₂) :
     F.density G ≤ 1 := FlagClass.ind₂ (fun f g ↦ subflagDensity_le_one f g) F G
+
 @[simp] lemma FlagClass.density_self {n : ℕ} (F : FlagClass σ n) : F.density F = 1 :=
   FlagClass.ind (fun f ↦ subflagDensity_self f) F
+
 lemma FlagClass.density_eq_zero_of_ne {n : ℕ} {F₁ F₂ : FlagClass σ n} (h : F₁ ≠ F₂) :
     F₁.density F₂ = 0 := by
   classical
   refine FlagClass.ind₂ (fun f₁ f₂ hne ↦ ?_) F₁ F₂ h
   have hni : ¬ f₁.IsIso f₂ := fun hiso ↦ hne (FlagClass.sound hiso)
   simp [FlagClass.density_mk, subflagDensity_of_card_eq f₁ f₂ rfl, hni]
+
 lemma FlagClass.density_eq_zero_of_lt {n₁ n₂ : ℕ} (F : FlagClass σ n₁) (G : FlagClass σ n₂)
     (h : n₂ < n₁) : F.density G = 0 :=
   FlagClass.ind₂ (fun f g ↦ subflagDensity_eq_zero_of_lt f g (by simp; omega)) F G
@@ -953,16 +969,20 @@ lemma pairDensity_typeFlag_left {U V : Type*} [Fintype U] [Fintype V]
 lemma FlagClass.pairDensity_nonneg {n₁ n₂ m : ℕ}
     (F₁ : FlagClass σ n₁) (F₂ : FlagClass σ n₂) (G : FlagClass σ m) : 0 ≤ F₁.pairDensity F₂ G :=
   FlagClass.ind₃ (fun f₁ f₂ g ↦ _root_.FlagAlgebra.pairDensity_nonneg f₁ f₂ g) F₁ F₂ G
+
 lemma FlagClass.pairDensity_le_one {n₁ n₂ m : ℕ}
     (F₁ : FlagClass σ n₁) (F₂ : FlagClass σ n₂) (G : FlagClass σ m) : F₁.pairDensity F₂ G ≤ 1 :=
   FlagClass.ind₃ (fun f₁ f₂ g ↦ _root_.FlagAlgebra.pairDensity_le_one f₁ f₂ g) F₁ F₂ G
+
 lemma FlagClass.pairDensity_comm {n₁ n₂ m : ℕ}
     (F₁ : FlagClass σ n₁) (F₂ : FlagClass σ n₂) (G : FlagClass σ m) :
     F₁.pairDensity F₂ G = F₂.pairDensity F₁ G :=
   FlagClass.ind₃ (fun f₁ f₂ g ↦ _root_.FlagAlgebra.pairDensity_comm f₁ f₂ g) F₁ F₂ G
+
 @[simp] lemma FlagClass.pairDensity_typeFlag_left {n m : ℕ}
     (F : FlagClass σ n) (G : FlagClass σ m) : (typeFlagClass σ).pairDensity F G = F.density G :=
   FlagClass.ind₂ (fun f g ↦ _root_.FlagAlgebra.pairDensity_typeFlag_left f g) F G
+
 @[simp] lemma FlagClass.pairDensity_typeFlag_right {n m : ℕ}
     (F : FlagClass σ n) (G : FlagClass σ m) : F.pairDensity (typeFlagClass σ) G = F.density G := by
   rw [FlagClass.pairDensity_comm, FlagClass.pairDensity_typeFlag_left]
@@ -1266,24 +1286,29 @@ section Witnesses
 
 /-- The canonical 1-vertex type `Fin 1` with no edges. -/
 def singleVertexType : SimpleGraph (Fin 1) := ⊥
+
 /-- The `singleVertexType`-flag on `Fin (1 + 1)` whose two vertices are adjacent ($K_2$ rooted
 at `0`). -/
 def edgeFlagOne : Flag singleVertexType (Fin (1 + 1)) where
   graph := ⊤; embed := ⟨fun _ ↦ 0, fun i j _ ↦ Subsingleton.elim i j⟩
   map_adj_iff i j := by change (⊤ : SimpleGraph _).Adj 0 0 ↔ _; simp [singleVertexType]
+
 /-- The `singleVertexType`-flag on `Fin (1 + 1)` whose two vertices are non-adjacent
 ($\overline{K}_2$ rooted at `0`). -/
 def nonEdgeFlagOne : Flag singleVertexType (Fin (1 + 1)) where
   graph := ⊥; embed := ⟨fun _ ↦ 0, fun i j _ ↦ Subsingleton.elim i j⟩
   map_adj_iff i j := by change (⊥ : SimpleGraph _).Adj 0 0 ↔ _; simp [singleVertexType]
+
 /-- A `singleVertexType`-flag on `Fin (1 + 2)` whose root `0` is isolated and whose two
 unlabeled vertices `1` and `2` are adjacent. -/
 def isolatedRootFlag : Flag singleVertexType (Fin (1 + 2)) where
   graph := SimpleGraph.fromRel (fun a b : Fin (1 + 2) ↦ a = 1 ∧ b = 2)
   embed := ⟨fun _ ↦ 0, fun i j _ ↦ Subsingleton.elim i j⟩
   map_adj_iff i j := by change (SimpleGraph.fromRel _).Adj 0 0 ↔ _; simp [singleVertexType]
+
 /-- An edge $K_2$ viewed as an `emptyType`-flag on `Fin (0 + 2)`. -/
 def edgeFlagEmpty : Flag emptyType (Fin (0 + 2)) := Flag.ofGraph (⊤ : SimpleGraph (Fin (0 + 2)))
+
 /-- A non-edge $\overline{K}_2$ viewed as an `emptyType`-flag on `Fin (0 + 2)`. -/
 def nonEdgeFlagEmpty : Flag emptyType (Fin (0 + 2)) := Flag.ofGraph (⊥ : SimpleGraph (Fin (0 + 2)))
 
@@ -1291,25 +1316,31 @@ def nonEdgeFlagEmpty : Flag emptyType (Fin (0 + 2)) := Flag.ofGraph (⊥ : Simpl
 theorem edgeFlagOne_not_isIso_nonEdgeFlagOne : ¬ edgeFlagOne.IsIso nonEdgeFlagOne := by
   rintro ⟨φ⟩; simpa [nonEdgeFlagOne] using
     φ.toIso.map_adj_iff.mpr (by simp [edgeFlagOne] : edgeFlagOne.graph.Adj 0 1)
+
 /-- The `FlagClass` classes of `edgeFlagOne` and `nonEdgeFlagOne` are distinct. -/
 theorem mk_edgeFlagOne_ne_nonEdgeFlagOne : FlagClass.mk edgeFlagOne ≠ FlagClass.mk nonEdgeFlagOne :=
   FlagClass.mk_eq_mk_iff.not.mpr edgeFlagOne_not_isIso_nonEdgeFlagOne
+
 /-- Positive/negative $k = 0$ separation: `edgeFlagEmpty` and `nonEdgeFlagEmpty` are not
 isomorphic. -/
 theorem edgeFlagEmpty_not_isIso_nonEdgeFlagEmpty : ¬ edgeFlagEmpty.IsIso nonEdgeFlagEmpty := by
   rintro ⟨φ⟩; simpa [nonEdgeFlagEmpty] using
     φ.toIso.map_adj_iff.mpr (by simp [edgeFlagEmpty] : edgeFlagEmpty.graph.Adj 0 1)
+
 /-- The `FlagClass` classes of `edgeFlagEmpty` and `nonEdgeFlagEmpty` are distinct. -/
 theorem mk_edgeFlagEmpty_ne_nonEdgeFlagEmpty :
     FlagClass.mk edgeFlagEmpty ≠ FlagClass.mk nonEdgeFlagEmpty := by
   simp [edgeFlagEmpty_not_isIso_nonEdgeFlagEmpty]
+
 /-- The $k = 0$ edge flag has density `0` in `nonEdgeFlagEmpty` (and `1` in `edgeFlagEmpty`). -/
 theorem density_edgeFlagEmpty_nonEdgeFlagEmpty :
     (FlagClass.mk edgeFlagEmpty).density (FlagClass.mk nonEdgeFlagEmpty) = 0 :=
   FlagClass.density_eq_zero_of_ne mk_edgeFlagEmpty_ne_nonEdgeFlagEmpty
 
 @[simp] lemma edgeFlagOne_graph : edgeFlagOne.graph = ⊤ := by rfl
+
 @[simp] lemma nonEdgeFlagOne_graph : nonEdgeFlagOne.graph = ⊥ := by rfl
+
 @[simp] lemma isolatedRootFlag_embed : isolatedRootFlag.embed 0 = 0 := by rfl
 
 lemma isolatedRootFlag_adj_one_two : isolatedRootFlag.graph.Adj 1 2 := by

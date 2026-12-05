@@ -103,32 +103,40 @@ theorem isGeodesic_iff_edist {u v : V} (p : G.Walk u v) :
     p.IsGeodesic ↔ (p.length : ℕ∞) = G.edist u v := by
   have hr : G.Reachable u v := ⟨p⟩
   rw [isGeodesic_iff, ← hr.coe_dist_eq_edist, Nat.cast_inj]
+
 /-- The trivial walk `Walk.nil` is a geodesic. -/
 theorem isGeodesic_nil {u : V} : (nil : G.Walk u u).IsGeodesic := by simp
+
 /-- A single-edge walk `cons h nil` is a geodesic. -/
 theorem isGeodesic_cons_nil {u v : V} (h : G.Adj u v) :
     (cons h nil : G.Walk u v).IsGeodesic := by simp [dist_eq_one_iff_adj.mpr h]
+
 /-- A walk is a geodesic if and only if its reversal is a geodesic. -/
 theorem isGeodesic_reverse_iff {u v : V} (p : G.Walk u v) :
     p.reverse.IsGeodesic ↔ p.IsGeodesic :=
   ⟨fun h ↦ p.reverse_reverse ▸ h.reverse, IsGeodesic.reverse⟩
+
 /-- The left factor of a geodesic concatenation is a geodesic. -/
 theorem IsGeodesic.of_append_left {u v w : V} {p : G.Walk u v} {q : G.Walk v w}
     (hpq : (p.append q).IsGeodesic) : p.IsGeodesic :=
   length_eq_dist_of_subwalk hpq (isSubwalk_of_append_left rfl)
+
 /-- The right factor of a geodesic concatenation is a geodesic. -/
 theorem IsGeodesic.of_append_right {u v w : V} {p : G.Walk u v} {q : G.Walk v w}
     (hpq : (p.append q).IsGeodesic) : q.IsGeodesic :=
   length_eq_dist_of_subwalk hpq (isSubwalk_of_append_right rfl)
+
 /-- Graph isomorphisms preserve geodesics. -/
 theorem IsGeodesic.map_iso {u v : V} {p : G.Walk u v} (hp : p.IsGeodesic) (e : G ≃g H) :
     (p.map e.toHom).IsGeodesic := by
   rw [isGeodesic_iff, length_map]; exact hp.trans (e.dist_eq u v).symm
+
 /-- Reversal preserves and reflects subwalk containment. -/
 @[simp] theorem isSubwalk_reverse_iff {u v x y : V} (p : G.Walk u v) (q : G.Walk x y) :
     p.reverse.IsSubwalk q.reverse ↔ p.IsSubwalk q := by
   rw [isSubwalk_iff_support_isInfix, isSubwalk_iff_support_isInfix, support_reverse,
     support_reverse, List.reverse_infix]
+
 /-- Any contiguous subwalk of a geodesic walk is itself a geodesic. -/
 theorem IsGeodesic.of_isSubwalk {u v x y : V} {p : G.Walk u v} {q : G.Walk x y}
     (hq : q.IsGeodesic) (hpq : p.IsSubwalk q) : p.IsGeodesic :=
@@ -143,6 +151,7 @@ containing `p` as a subwalk is strictly longer than `p`. -/
 def IsMaximalGeodesic {u v : V} (p : G.Walk u v) : Prop :=
   p.IsGeodesic ∧
     ∀ ⦃x y : V⦄ (q : G.Walk x y), q.IsGeodesic → p.IsSubwalk q → q.length ≤ p.length
+
 /-- Definitional expansion of `SimpleGraph.Walk.IsMaximalGeodesic`. -/
 theorem isMaximalGeodesic_def {u v : V} (p : G.Walk u v) :
     p.IsMaximalGeodesic ↔
@@ -150,22 +159,27 @@ theorem isMaximalGeodesic_def {u v : V} (p : G.Walk u v) :
         ∀ ⦃x y : V⦄ (q : G.Walk x y),
           q.IsGeodesic → p.IsSubwalk q → q.length ≤ p.length :=
   Iff.rfl
+
 /-- Every maximal geodesic is a geodesic. -/
 theorem IsMaximalGeodesic.isGeodesic {u v : V} {p : G.Walk u v} (hp : p.IsMaximalGeodesic) :
     p.IsGeodesic := hp.1
+
 /-- Every maximal geodesic is a simple path. -/
 theorem IsMaximalGeodesic.isPath {u v : V} {p : G.Walk u v} (hp : p.IsMaximalGeodesic) :
     p.IsPath := hp.isGeodesic.isPath
+
 /-- The reversal of a maximal geodesic is a maximal geodesic. -/
 theorem IsMaximalGeodesic.reverse {u v : V} {p : G.Walk u v} (hp : p.IsMaximalGeodesic) :
     p.reverse.IsMaximalGeodesic := by
   refine ⟨hp.isGeodesic.reverse, fun x y q hq hsub ↦ ?_⟩
   rw [← isSubwalk_reverse_iff, p.reverse_reverse] at hsub
   simpa using hp.2 q.reverse hq.reverse hsub
+
 /-- A walk is a maximal geodesic if and only if its reversal is a maximal geodesic. -/
 @[simp] theorem isMaximalGeodesic_reverse_iff {u v : V} (p : G.Walk u v) :
     p.reverse.IsMaximalGeodesic ↔ p.IsMaximalGeodesic :=
   ⟨fun h ↦ p.reverse_reverse ▸ h.reverse, IsMaximalGeodesic.reverse⟩
+
 /-- Undirected characterization of maximal geodesics: a geodesic `p` is maximal if and only if no
 geodesic containing either `p` or `p.reverse` as a subwalk is strictly longer than `p`. -/
 theorem isMaximalGeodesic_iff_undirected {u v : V} (p : G.Walk u v) :
@@ -177,6 +191,7 @@ theorem isMaximalGeodesic_iff_undirected {u v : V} (p : G.Walk u v) :
   rcases hsub with hsub | hsub
   · exact hp.2 q hq hsub
   · exact (hp.reverse.2 q hq hsub).trans_eq p.length_reverse
+
 /-- Graph isomorphisms preserve maximal geodesics. -/
 theorem IsMaximalGeodesic.map_iso {u v : V} {p : G.Walk u v} (hp : p.IsMaximalGeodesic)
     (e : G ≃g H) : (p.map e.toHom).IsMaximalGeodesic := by
@@ -296,26 +311,32 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 intersects `S`. -/
 def IsGeodesicTransversal (G : SimpleGraph V) (S : Set V) : Prop :=
   ∀ ⦃u v : V⦄ (p : G.Walk u v), p.IsMaximalGeodesic → ∃ w ∈ p.support, w ∈ S
+
 /-- Definitional expansion of `SimpleGraph.IsGeodesicTransversal`. -/
 theorem isGeodesicTransversal_def (G : SimpleGraph V) (S : Set V) :
     G.IsGeodesicTransversal S ↔
       ∀ ⦃u v : V⦄ (p : G.Walk u v), p.IsMaximalGeodesic → ∃ w ∈ p.support, w ∈ S :=
   Iff.rfl
+
 /-- Superset monotonicity for geodesic transversals. -/
 theorem IsGeodesicTransversal.mono {S T : Set V} (hS : G.IsGeodesicTransversal S) (hST : S ⊆ T) :
     G.IsGeodesicTransversal T := fun _ _ p hp ↦
   let ⟨w, hwp, hwS⟩ := hS p hp; ⟨w, hwp, hST hwS⟩
+
 /-- The full vertex set `Set.univ` is always a geodesic transversal. -/
 theorem isGeodesicTransversal_univ (G : SimpleGraph V) :
     G.IsGeodesicTransversal Set.univ := fun u _ p _ ↦ ⟨u, p.start_mem_support, Set.mem_univ u⟩
+
 /-- The **geodesic transversal number** $\mathrm{gt}(G)$ of a simple graph `G`, defined as the
 minimum cardinality of a finite geodesic transversal of `G`. -/
 noncomputable def geodesicTransversalNum (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | ∃ S : Finset V, S.card = k ∧ G.IsGeodesicTransversal (S : Set V)}
+
 /-- Definitional expansion of `SimpleGraph.geodesicTransversalNum`. -/
 theorem geodesicTransversalNum_def (G : SimpleGraph V) :
     G.geodesicTransversalNum =
       sInf {k : ℕ | ∃ S : Finset V, S.card = k ∧ G.IsGeodesicTransversal (S : Set V)} := rfl
+
 /-- On a finite graph, there exists a finite geodesic transversal achieving cardinality
 `G.geodesicTransversalNum`. -/
 theorem exists_finset_card_eq_geodesicTransversalNum [Finite V] (G : SimpleGraph V) :
@@ -327,14 +348,17 @@ theorem exists_finset_card_eq_geodesicTransversalNum [Finite V] (G : SimpleGraph
       {k : ℕ | ∃ S : Finset V, S.card = k ∧ G.IsGeodesicTransversal (S : Set V)}.Nonempty :=
     ⟨Fintype.card V, Finset.univ, Finset.card_univ, by simpa using G.isGeodesicTransversal_univ⟩
   exact Nat.sInf_mem hne
+
 /-- The geodesic transversal number of a finite graph is at most the number of vertices. -/
 theorem geodesicTransversalNum_le_card [Fintype V] (G : SimpleGraph V) :
     G.geodesicTransversalNum ≤ Fintype.card V :=
   Nat.sInf_le ⟨Finset.univ, Finset.card_univ, by simpa using G.isGeodesicTransversal_univ⟩
+
 /-- Any finite geodesic transversal of `G` has cardinality at least `G.geodesicTransversalNum`. -/
 theorem geodesicTransversalNum_le_of_isGeodesicTransversal {S : Finset V}
     (hS : G.IsGeodesicTransversal (S : Set V)) : G.geodesicTransversalNum ≤ S.card :=
   Nat.sInf_le ⟨S, rfl, hS⟩
+
 /-- Every finite nonempty simple graph has geodesic transversal number at least `1`. -/
 theorem one_le_geodesicTransversalNum [Finite V] [Nonempty V] (G : SimpleGraph V) :
     1 ≤ G.geodesicTransversalNum := by
@@ -343,6 +367,7 @@ theorem one_le_geodesicTransversalNum [Finite V] [Nonempty V] (G : SimpleGraph V
   obtain ⟨w, -, hwS⟩ := hS p hp
   have hpos : 0 < S.card := Finset.card_pos.mpr ⟨w, hwS⟩
   omega
+
 /-- Graph isomorphisms preserve and reflect geodesic transversals. -/
 theorem Iso.isGeodesicTransversal_iff (e : G ≃g H) {S : Set V} :
     H.IsGeodesicTransversal (e '' S) ↔ G.IsGeodesicTransversal S := by
@@ -355,6 +380,7 @@ theorem Iso.isGeodesicTransversal_iff (e : G ≃g H) {S : Set V} :
     rw [Walk.support_map, List.mem_map] at hyq
     obtain ⟨w, hwq, rfl⟩ := hyq
     exact ⟨w, hwq, e.symm w, hyS, by simp⟩
+
 /-- Graph isomorphisms preserve the geodesic transversal number. -/
 theorem Iso.geodesicTransversalNum_eq (e : G ≃g H) :
     G.geodesicTransversalNum = H.geodesicTransversalNum := by
@@ -373,6 +399,7 @@ theorem Iso.geodesicTransversalNum_eq (e : G ≃g H) :
         ext v; simp
       rw [himg]; exact (e.symm.isGeodesicTransversal_iff).mpr hT
   simp only [geodesicTransversalNum, heq]
+
 /-- In any star graph `starGraph r`, the singleton `{r}` of the center vertex is a geodesic
 transversal. -/
 theorem isGeodesicTransversal_starGraph_singleton {V : Type*} (r : V) :
@@ -393,6 +420,7 @@ theorem isGeodesicTransversal_starGraph_singleton {V : Type*} (r : V) :
       | cons hadj p' =>
         rename_i x
         exact ⟨x, by simp, ((starGraph_adj.mp hadj).2).resolve_left hur⟩
+
 /-- Every finite star graph `starGraph r` has geodesic transversal number `1`. -/
 theorem geodesicTransversalNum_starGraph {V : Type*} [Finite V] (r : V) :
     (starGraph r).geodesicTransversalNum = 1 := by
@@ -413,29 +441,35 @@ supports. -/
 def IsGeodesicPacking (G : SimpleGraph V) (ℱ : Set (Σ u v : V, G.Walk u v)) : Prop :=
   (∀ p ∈ ℱ, p.2.2.IsMaximalGeodesic) ∧
     ℱ.Pairwise fun p q ↦ ∀ w, w ∈ p.2.2.support → w ∉ q.2.2.support
+
 /-- Definitional expansion of `SimpleGraph.IsGeodesicPacking`. -/
 theorem isGeodesicPacking_def (G : SimpleGraph V) (ℱ : Set (Σ u v : V, G.Walk u v)) :
     G.IsGeodesicPacking ℱ ↔
       (∀ p ∈ ℱ, p.2.2.IsMaximalGeodesic) ∧
         ℱ.Pairwise fun p q ↦ ∀ w, w ∈ p.2.2.support → w ∉ q.2.2.support := Iff.rfl
+
 /-- The empty family is a geodesic packing. -/
 @[simp] theorem isGeodesicPacking_empty (G : SimpleGraph V) : G.IsGeodesicPacking ∅ :=
   ⟨fun _ h ↦ (Set.notMem_empty _ h).elim, Set.pairwise_empty _⟩
+
 /-- Any maximal geodesic forms a singleton geodesic packing. -/
 theorem isGeodesicPacking_singleton {u v : V} {p : G.Walk u v} (hp : p.IsMaximalGeodesic) :
     G.IsGeodesicPacking {⟨u, v, p⟩} :=
   ⟨fun q hq ↦ by rcases Set.mem_singleton_iff.mp hq with rfl; exact hp,
     Set.pairwise_singleton _ _⟩
+
 /-- The **geodesic packing number** $\mathrm{gpack}(G)$ of a simple graph `G`, defined as the
 maximum cardinality of a finite geodesic packing of `G`. -/
 noncomputable def geodesicPackingNum (G : SimpleGraph V) : ℕ :=
   sSup {k : ℕ | ∃ ℱ : Finset (Σ u v : V, G.Walk u v),
     ℱ.card = k ∧ G.IsGeodesicPacking (ℱ : Set _)}
+
 /-- Definitional expansion of `SimpleGraph.geodesicPackingNum`. -/
 theorem geodesicPackingNum_def (G : SimpleGraph V) :
     G.geodesicPackingNum =
       sSup {k : ℕ | ∃ ℱ : Finset (Σ u v : V, G.Walk u v),
         ℱ.card = k ∧ G.IsGeodesicPacking (ℱ : Set _)} := rfl
+
 /-- **Finite weak duality inequality**: the cardinality of any finite geodesic packing is at most
 the cardinality of any finite geodesic transversal. -/
 theorem card_le_card_of_isGeodesicPacking_isGeodesicTransversal
@@ -473,6 +507,7 @@ theorem exists_finset_card_eq_geodesicPackingNum [Finite V] (G : SimpleGraph V) 
     ⟨0, ∅, Finset.card_empty, by simp⟩
   refine Nat.sSup_mem hne ⟨Fintype.card V, ?_⟩
   rintro k ⟨ℱ, rfl, hℱ⟩; exact card_le_card_of_isGeodesicPacking hℱ
+
 /-- Any finite geodesic packing of a finite graph has cardinality at most `G.geodesicPackingNum`. -/
 theorem card_le_geodesicPackingNum [Finite V] {ℱ : Finset (Σ u v : V, G.Walk u v)}
     (hℱ : G.IsGeodesicPacking (ℱ : Set _)) : ℱ.card ≤ G.geodesicPackingNum := by
@@ -480,6 +515,7 @@ theorem card_le_geodesicPackingNum [Finite V] {ℱ : Finset (Σ u v : V, G.Walk 
   let _ := Fintype.ofFinite V
   refine le_csSup ⟨Fintype.card V, ?_⟩ ⟨ℱ, rfl, hℱ⟩
   rintro k ⟨ℱ', rfl, hℱ'⟩; exact card_le_card_of_isGeodesicPacking hℱ'
+
 /-- **Weak duality**: for every finite graph `G`,
 `G.geodesicPackingNum ≤ G.geodesicTransversalNum`. -/
 theorem geodesicPackingNum_le_geodesicTransversalNum [Finite V] (G : SimpleGraph V) :
@@ -488,6 +524,7 @@ theorem geodesicPackingNum_le_geodesicTransversalNum [Finite V] (G : SimpleGraph
   obtain ⟨S, hScard, hS⟩ := G.exists_finset_card_eq_geodesicTransversalNum
   rw [← hℱcard, ← hScard]
   exact card_le_card_of_isGeodesicPacking_isGeodesicTransversal hℱ hS
+
 /-- Every finite nonempty simple graph has geodesic packing number at least `1`. -/
 theorem one_le_geodesicPackingNum [Finite V] [Nonempty V] (G : SimpleGraph V) :
     1 ≤ G.geodesicPackingNum := by
@@ -541,6 +578,7 @@ theorem Iso.geodesicPackingNum_eq (e : G ≃g H) :
       exact ⟨𝒢.map (sigmaWalkMap e.symm), Finset.card_map _,
         isGeodesicPacking_map_iso e.symm h𝒢⟩
   simp only [geodesicPackingNum, heq]
+
 /-- **Uniform-length geodesic packing upper bound**: on a finite graph `G` in which every maximal
 geodesic has length `k`, `(k + 1) * G.geodesicPackingNum ≤ Fintype.card V`. -/
 theorem mul_geodesicPackingNum_le_card_of_forall_length_eq [Fintype V] {k : ℕ}

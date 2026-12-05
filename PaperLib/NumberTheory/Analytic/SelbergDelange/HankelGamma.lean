@@ -17,17 +17,21 @@ of half-height `ρ`: bottom `σ - i ρ`, cap `b + i t`, and reversed top `σ + i
 noncomputable def stadiumKeyholeIntegral (f : ℂ → ℂ) (a b ρ : ℝ) : ℂ :=
   (2 * π * I)⁻¹ * ((∫ σ in a..b, f ((σ : ℂ) - ρ * I)) +
     I * (∫ t in (-ρ)..ρ, f ((b : ℂ) + t * I)) - (∫ σ in a..b, f ((σ : ℂ) + ρ * I)))
+
 /-- Defining equation of `stadiumKeyholeIntegral`. -/
 theorem stadiumKeyholeIntegral_def (f : ℂ → ℂ) (a b ρ : ℝ) :
     stadiumKeyholeIntegral f a b ρ = (2 * π * I)⁻¹ * ((∫ σ in a..b, f ((σ : ℂ) - ρ * I)) +
       I * (∫ t in (-ρ)..ρ, f ((b : ℂ) + t * I)) - (∫ σ in a..b, f ((σ : ℂ) + ρ * I))) := (rfl)
+
 /-- The stadium keyhole integral of the zero function vanishes. -/
 @[simp] theorem stadiumKeyholeIntegral_zero (a b ρ : ℝ) :
     stadiumKeyholeIntegral (fun _ ↦ 0) a b ρ = 0 := by simp [stadiumKeyholeIntegral_def]
+
 /-- Scalar homogeneity of `stadiumKeyholeIntegral`. -/
 theorem stadiumKeyholeIntegral_const_mul (c : ℂ) (f : ℂ → ℂ) (a b ρ : ℝ) :
     stadiumKeyholeIntegral (fun s ↦ c * f s) a b ρ = c * stadiumKeyholeIntegral f a b ρ := by
   simp only [stadiumKeyholeIntegral_def, intervalIntegral.integral_const_mul]; ring
+
 /-- Additivity of `stadiumKeyholeIntegral` for functions integrable along the keyhole edges. -/
 theorem stadiumKeyholeIntegral_add {f g : ℂ → ℂ} {a b ρ : ℝ}
     (hf_bot : IntervalIntegrable (fun σ : ℝ ↦ f ((σ : ℂ) - ρ * I)) volume a b)
@@ -40,8 +44,10 @@ theorem stadiumKeyholeIntegral_add {f g : ℂ → ℂ} {a b ρ : ℝ}
       stadiumKeyholeIntegral f a b ρ + stadiumKeyholeIntegral g a b ρ := by
   simp only [stadiumKeyholeIntegral_def, intervalIntegral.integral_add hf_bot hg_bot,
     intervalIntegral.integral_add hf_cap hg_cap, intervalIntegral.integral_add hf_top hg_top]; ring
+
 private lemma inv_two_pi_I_mul_I : (2 * (π : ℂ) * I)⁻¹ * I = ((2 * π : ℝ) : ℂ)⁻¹ := by
   push_cast; field_simp [ofReal_ne_zero.mpr Real.pi_ne_zero, I_ne_zero]
+
 private lemma norm_stadiumKeyholeIntegral_le {f : ℂ → ℂ} {a b ρ B₁ B₂ : ℝ}
     (hb : ‖∫ σ in a..b, f ((σ : ℂ) - ρ * I)‖ ≤ B₁) (hc : ‖∫ t in (-ρ)..ρ, f ((b : ℂ) + t * I)‖ ≤ B₂)
     (ht : ‖∫ σ in a..b, f ((σ : ℂ) + ρ * I)‖ ≤ B₁) :
@@ -52,6 +58,7 @@ private lemma norm_stadiumKeyholeIntegral_le {f : ℂ → ℂ} {a b ρ B₁ B₂
     (I * ∫ t in (-ρ)..ρ, f ((b : ℂ) + t * I))
   rw [norm_mul, norm_I, one_mul] at h1
   exact mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (by linarith)) (by positivity)
+
 /-- **Three-rectangle stadium keyhole Cauchy deformation**: deforms `(2 π)⁻¹ ∫_{-T}^T f(c + i t) dt`
 onto `stadiumKeyholeIntegral f a b ρ` plus top, bottom, and split left boundary integrals. -/
 theorem vertical_integral_eq_stadiumKeyhole_add_outer (f : ℂ → ℂ) {a b c ρ T : ℝ}
@@ -100,43 +107,56 @@ theorem vertical_integral_eq_stadiumKeyhole_add_outer (f : ℂ → ℂ) {a b c �
         (hV htop.continuousOn right_mem_uIcc)]
   rw [stadiumKeyholeIntegral_def, ← inv_two_pi_I_mul_I]
   linear_combination (2 * π * I)⁻¹ * (h1 + h2 + h3 - htop_m + hbot_m - I * hvc_m)
+
 /-! ### Normalized Hankel Integrand and Reciprocal Gamma Identity -/
+
 /-- The normalized Hankel integrand `u ↦ exp u * u ^ (-z)`. -/
 noncomputable def hankelIntegrand (z u : ℂ) : ℂ := exp u * u ^ (-z)
+
 /-- Defining equation of `hankelIntegrand`. -/
 theorem hankelIntegrand_def (z u : ℂ) : hankelIntegrand z u = exp u * u ^ (-z) := (rfl)
+
 /-- At `z = 0`, `hankelIntegrand 0 u` simplifies to `Complex.exp u`. -/
 @[simp] theorem hankelIntegrand_zero (u : ℂ) : hankelIntegrand 0 u = exp u := by
   simp [hankelIntegrand_def]
+
 /-- Finite-lip stadium keyhole integral of `exp u * u ^ (-z)` with left cutoff `-R`, width `ρ`. -/
 noncomputable def hankelPowerKeyhole (R ρ : ℝ) (z : ℂ) : ℂ :=
   stadiumKeyholeIntegral (hankelIntegrand z) (-R) ρ ρ
+
 /-- Defining equation of `hankelPowerKeyhole`. -/
 theorem hankelPowerKeyhole_def (R ρ : ℝ) (z : ℂ) :
     hankelPowerKeyhole R ρ z = stadiumKeyholeIntegral (hankelIntegrand z) (-R) ρ ρ := (rfl)
+
 /-- Infinite-lip stadium keyhole integral of `exp u * u ^ (-z)` of half-width `ρ > 0`. -/
 noncomputable def hankelStadiumIntegral (ρ : ℝ) (z : ℂ) : ℂ :=
   (2 * π * I)⁻¹ * ((∫ σ in Iic ρ, hankelIntegrand z ((σ : ℂ) - ρ * I)) +
     I * (∫ t in (-ρ)..ρ, hankelIntegrand z ((ρ : ℂ) + t * I)) -
     (∫ σ in Iic ρ, hankelIntegrand z ((σ : ℂ) + ρ * I)))
+
 /-- Defining equation of `hankelStadiumIntegral`. -/
 theorem hankelStadiumIntegral_def (ρ : ℝ) (z : ℂ) :
     hankelStadiumIntegral ρ z = (2 * π * I)⁻¹ *
       ((∫ σ in Iic ρ, hankelIntegrand z ((σ : ℂ) - ρ * I)) +
         I * (∫ t in (-ρ)..ρ, hankelIntegrand z ((ρ : ℂ) + t * I)) -
         (∫ σ in Iic ρ, hankelIntegrand z ((σ : ℂ) + ρ * I))) := (rfl)
+
 /-- Canonical unit-width (`ρ = 1`) Hankel stadium contour integral representing `(Γ(z))⁻¹`. -/
 noncomputable def hankelGammaIntegral (z : ℂ) : ℂ := hankelStadiumIntegral 1 z
+
 /-- Defining equation of `hankelGammaIntegral`. -/
 theorem hankelGammaIntegral_def (z : ℂ) : hankelGammaIntegral z = hankelStadiumIntegral 1 z := (rfl)
+
 private lemma norm_ofReal_add_mul_I_le (x y : ℝ) : ‖(x : ℂ) + y * I‖ ≤ |x| + |y| := by
   simpa using norm_add_le (x : ℂ) (y * I)
+
 private lemma setIntegral_Iic_eq_add_Ioc {a b : ℝ} {g : ℝ → ℂ} (hab : a ≤ b)
     (hg : IntegrableOn g (Iic b)) :
     ∫ σ in Iic b, g σ = (∫ σ in Iic a, g σ) + ∫ σ in Ioc a b, g σ := by
   rw [← Iic_union_Ioc_eq_Iic hab]
   exact setIntegral_union (disjoint_left.mpr fun _ h1 h2 ↦ by linarith [mem_Iic.mp h1, h2.1])
     measurableSet_Ioc (hg.mono_set (Iic_subset_Iic.mpr hab)) (hg.mono_set Ioc_subset_Iic_self)
+
 private lemma norm_cpow_neg_le {u : ℂ} (hu : u ≠ 0) (z : ℂ) :
     ‖u ^ (-z)‖ ≤ ‖u‖ ^ (-z.re) * Real.exp (π * |z.im|) := by
   rw [cpow_def_of_ne_zero hu, norm_exp,
@@ -144,10 +164,12 @@ private lemma norm_cpow_neg_le {u : ℂ} (hu : u ≠ 0) (z : ℂ) :
     Real.exp_add, Real.rpow_def_of_pos (norm_pos_iff.mpr hu), mul_comm (-z.re)]
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr <| (le_abs_self _).trans <| by
     rw [abs_mul, mul_comm]; gcongr; exact abs_arg_le_pi u) (Real.exp_pos _).le
+
 private lemma norm_hankelIntegrand_le {u : ℂ} (hu : u ≠ 0) (z : ℂ) :
     ‖hankelIntegrand z u‖ ≤ Real.exp u.re * ‖u‖ ^ (-z.re) * Real.exp (π * |z.im|) := by
   rw [hankelIntegrand_def, norm_mul, norm_exp, mul_assoc]
   exact mul_le_mul_of_nonneg_left (norm_cpow_neg_le hu z) (Real.exp_pos _).le
+
 private lemma exp_mul_pow_le_exp_half {ρ A σ : ℝ} (hρ : 0 ≤ ρ) (hA : 0 ≤ A) (hσ : σ ≤ ρ) (m : ℕ) :
     Real.exp σ * (|σ| + A) ^ m ≤
       Real.exp ((2 * ρ + A) / 2) * (2 ^ m * (m.factorial : ℝ)) * Real.exp ((1 / 2 : ℝ) * σ) := by
@@ -163,9 +185,11 @@ private lemma exp_mul_pow_le_exp_half {ρ A σ : ℝ} (hρ : 0 ≤ ρ) (hA : 0 �
   have he : Real.exp σ * Real.exp (v / 2) = Real.exp ((2 * ρ + A) / 2) * Real.exp ((1 / 2) * σ) :=
     by rw [← Real.exp_add, ← Real.exp_add]; congr 1; simp only [v]; ring
   linear_combination (2 ^ m * (m.factorial : ℝ)) * he
+
 private noncomputable def hankelBoundConst (A : ℝ) (z : ℂ) : ℝ :=
   Real.exp (A / 2) * (2 ^ ⌈max (-z.re) 0⌉₊ * ((⌈max (-z.re) 0⌉₊).factorial : ℝ)) *
     Real.exp (π * |z.im|)
+
 private lemma norm_hankelIntegrand_horiz_le {A σ y : ℝ} (hA : 0 ≤ A) (hy : |y| ≤ A) (hσ : σ ≤ 0)
     (h1 : 1 ≤ |σ| ∨ 1 ≤ |y|) (z : ℂ) :
     ‖hankelIntegrand z ((σ : ℂ) + y * I)‖ ≤ hankelBoundConst A z * Real.exp ((1 / 2 : ℝ) * σ) := by
@@ -182,10 +206,12 @@ private lemma norm_hankelIntegrand_horiz_le {A σ y : ℝ} (hA : 0 ≤ A) (hy : 
     z).trans <| (show Real.exp σ * ‖u‖ ^ (-z.re) * Real.exp (π * |z.im|) ≤
       Real.exp σ * (|σ| + A) ^ m * Real.exp (π * |z.im|) by gcongr).trans ?_
   simp only [hankelBoundConst]; linarith
+
 private lemma continuous_hankelIntegrand_comp {γ : ℝ → ℂ} (hγ : Continuous γ)
     (hslit : ∀ t, γ t ∈ slitPlane) (z : ℂ) : Continuous fun t : ℝ ↦ hankelIntegrand z (γ t) :=
   (continuous_exp.comp hγ).mul <| continuous_iff_continuousAt.mpr fun t ↦
     (continuousAt_cpow_const (hslit t)).comp hγ.continuousAt
+
 private lemma integrableOn_hankelIntegrand_Iic {ρ y : ℝ} (hy : y ≠ 0) (z : ℂ) :
     IntegrableOn (fun σ : ℝ ↦ hankelIntegrand z ((σ : ℂ) + y * I)) (Iic ρ) := by
   have hcont := continuous_hankelIntegrand_comp (γ := fun σ : ℝ ↦ (σ : ℂ) + y * I)
@@ -198,6 +224,7 @@ private lemma integrableOn_hankelIntegrand_Iic {ρ y : ℝ} (hy : y ≠ 0) (z : 
       (Or.inl (by rw [abs_of_nonpos (by linarith [mem_Iic.mp hσ])]; linarith [mem_Iic.mp hσ])) z
   exact (hleft.union hcont.integrableOn_Icc).mono_set
     fun σ hσ ↦ (le_total σ (-1)).imp id fun h ↦ ⟨h, hσ⟩
+
 private lemma hankelStadiumIntegral_eq_of_le {ρ₁ ρ₂ : ℝ} (hρ₁ : 0 < ρ₁) (hρ : ρ₁ ≤ ρ₂) (z : ℂ) :
     hankelStadiumIntegral ρ₁ z = hankelStadiumIntegral ρ₂ z := by
   have hρ₂ : 0 < ρ₂ := lt_of_lt_of_le hρ₁ hρ
@@ -240,11 +267,13 @@ private lemma hankelStadiumIntegral_eq_of_le {ρ₁ ρ₂ : ℝ} (hρ₁ : 0 < �
   simp_rw [hdiff_eq]; simpa using ((htend_seg (neg_le_neg hρ) fun t ht ↦
     abs_le.mpr ⟨ht.1.le, by linarith [ht.2]⟩).add
     (htend_seg hρ fun t ht ↦ abs_le.mpr ⟨by linarith [ht.1], ht.2⟩)).const_mul _
+
 /-- Radius independence of the infinite-lip Hankel stadium contour integral for all `ρ₁, ρ₂ > 0`. -/
 theorem hankelStadiumIntegral_eq_of_pos {ρ₁ ρ₂ : ℝ} (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (z : ℂ) :
     hankelStadiumIntegral ρ₁ z = hankelStadiumIntegral ρ₂ z :=
   (le_total ρ₁ ρ₂).elim (fun h ↦ hankelStadiumIntegral_eq_of_le hρ₁ h z)
     (fun h ↦ (hankelStadiumIntegral_eq_of_le hρ₂ h z).symm)
+
 private lemma tendsto_hankelIntegrand_horiz_zero {σ s : ℝ} (hσ : σ < 0) (hs : s = 1 ∨ s = -1)
     (z : ℂ) : Tendsto (fun ρ : ℝ ↦ hankelIntegrand z ((σ : ℂ) + (s * ρ : ℝ) * I)) (𝓝[>] 0)
       (𝓝 (exp (-(s : ℂ) * π * z * I) * (exp (σ : ℂ) * ((-σ : ℝ) : ℂ) ^ (-z)))) := by
@@ -277,6 +306,7 @@ private lemma tendsto_hankelIntegrand_horiz_zero {σ s : ℝ} (hσ : σ < 0) (hs
         ← exp_add, ← exp_add, ← exp_add]; congr 1; ring] at hlim)
   filter_upwards with ρ; rw [hankelIntegrand_def, cpow_def_of_ne_zero fun h ↦ by
     have hre := congrArg Complex.re h; simp at hre; linarith]
+
 private lemma hankelGammaIntegral_eq_inv_Gamma_of_Ioo {z : ℂ} (hz0 : -1 < z.re) (hz1 : z.re < 0) :
     hankelGammaIntegral z = (Gamma z)⁻¹ := by
   set p : ℝ := -z.re; set K : ℝ := Real.exp 1 * (2 : ℝ) ^ p * Real.exp (π * |z.im|)
@@ -390,6 +420,7 @@ private lemma hankelGammaIntegral_eq_inv_Gamma_of_Ioo {z : ℂ} (hz0 : -1 < z.re
     omega
   refine eq_inv_of_mul_eq_one_right ?_
   rw [mul_left_comm, Gamma_mul_Gamma_one_sub z]; field_simp [hpi, hsin0]
+
 private lemma differentiable_hankel_setIntegral {S : Set ℝ} {γ : ℝ → ℂ} (hS : MeasurableSet S)
     (hγ : Continuous γ) (hslit : ∀ t, γ t ∈ slitPlane) (h1 : ∀ t ∈ S, 1 ≤ ‖γ t‖)
     (hint : ∀ z, IntegrableOn (fun t ↦ hankelIntegrand z (γ t)) S)
@@ -428,6 +459,7 @@ private lemma differentiable_hankel_setIntegral {S : Set ℝ} {γ : ℝ → ℂ}
       ext w; rw [hankelIntegrand_def, cpow_def_of_ne_zero hne]]
     refine (((hasDerivAt_id z).neg.const_mul (log (γ t))).cexp.const_mul (exp (γ t))).congr_deriv ?_
     simp only [Pi.neg_apply, id_eq, hankelIntegrand_def, cpow_def_of_ne_zero hne]; ring
+
 /-- Entireness of `hankelGammaIntegral`. -/
 theorem differentiable_hankelGammaIntegral : Differentiable ℂ hankelGammaIntegral := by
   have hhoriz : ∀ y : ℝ, |y| = 1 → Differentiable ℂ fun z : ℂ ↦
@@ -460,6 +492,7 @@ theorem differentiable_hankelGammaIntegral : Differentiable ℂ hankelGammaInteg
           (by linarith [abs_le.mpr ⟨ht.1.le, ht.2⟩] : ‖((1 : ℝ) : ℂ) + t * I‖ + 1 ≤ 3) _)
           (Real.exp_pos _).le⟩
   exact fun z ↦ (((hbot z).add ((hcap z).const_mul I)).sub (hhoriz 1 (by norm_num) z)).const_mul _
+
 /-- **Hankel's reciprocal Gamma representation**: `hankelGammaIntegral z = (Complex.Gamma z)⁻¹`. -/
 theorem hankelGammaIntegral_eq_inv_Gamma (z : ℂ) : hankelGammaIntegral z = (Gamma z)⁻¹ :=
   (analyticOnNhd_univ_iff_differentiable.mpr differentiable_hankelGammaIntegral
@@ -470,10 +503,12 @@ theorem hankelGammaIntegral_eq_inv_Gamma (z : ℂ) : hankelGammaIntegral z = (Ga
         (isOpen_lt Complex.continuous_re continuous_const)).mem_nhds
         (by norm_num : -1 < (-1 / 2 : ℂ).re ∧ (-1 / 2 : ℂ).re < 0)] with w hw
       exact hankelGammaIntegral_eq_inv_Gamma_of_Ioo hw.1 hw.2) (mem_univ z)
+
 /-- **Hankel's reciprocal Gamma representation at arbitrary width `ρ > 0`**. -/
 theorem hankelStadiumIntegral_eq_inv_Gamma {ρ : ℝ} (hρ : 0 < ρ) (z : ℂ) :
     hankelStadiumIntegral ρ z = (Gamma z)⁻¹ :=
   (hankelStadiumIntegral_eq_of_pos hρ zero_lt_one z).trans (hankelGammaIntegral_eq_inv_Gamma z)
+
 /-- **Exponential tail bound for truncating `hankelPowerKeyhole R 1 z`**. -/
 theorem norm_hankelPowerKeyhole_sub_inv_Gamma_le {R : ℝ} (hR : 0 ≤ R) (z : ℂ) :
     ‖hankelPowerKeyhole R 1 z - (Gamma z)⁻¹‖ ≤
@@ -505,22 +540,28 @@ theorem norm_hankelPowerKeyhole_sub_inv_Gamma_le {R : ℝ} (hR : 0 ≤ R) (z : �
   exact (mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add (htail 1 (by norm_num))
     (by simpa [sub_eq_add_neg] using htail (-1) (by norm_num)))) (by positivity)).trans_eq
     (by simp only [hankelBoundConst]; field_simp [Real.pi_ne_zero]; ring)
+
 /-! ### Slit Keyhole Around `s = 1`: Scaling, Remainder Bounds, and Deformation -/
+
 /-- Stadium keyhole integral of `(s - 1) ^ (-w) * h s * x ^ (s + 1)` around `[1 - r, 1]`. -/
 noncomputable def slitKeyholeIntegral (r ρ : ℝ) (w : ℂ) (x : ℝ) (h : ℂ → ℂ) : ℂ :=
   stadiumKeyholeIntegral (fun s ↦ (s - 1) ^ (-w) * h s * (x : ℂ) ^ (s + 1)) (1 - r) (1 + ρ) ρ
+
 /-- Defining equation of `slitKeyholeIntegral`. -/
 theorem slitKeyholeIntegral_def (r ρ : ℝ) (w : ℂ) (x : ℝ) (h : ℂ → ℂ) :
     slitKeyholeIntegral r ρ w x h = stadiumKeyholeIntegral
       (fun s ↦ (s - 1) ^ (-w) * h s * (x : ℂ) ^ (s + 1)) (1 - r) (1 + ρ) ρ := (rfl)
+
 /-- The slit keyhole integral of the zero function vanishes. -/
 @[simp] theorem slitKeyholeIntegral_zero (r ρ : ℝ) (w : ℂ) (x : ℝ) :
     slitKeyholeIntegral r ρ w x (fun _ ↦ 0) = 0 := by simp [slitKeyholeIntegral_def]
+
 /-- Scalar homogeneity of `slitKeyholeIntegral` in `h`. -/
 theorem slitKeyholeIntegral_const_mul (r ρ : ℝ) (w c : ℂ) (x : ℝ) (h : ℂ → ℂ) :
     slitKeyholeIntegral r ρ w x (fun s ↦ c * h s) = c * slitKeyholeIntegral r ρ w x h := by
   simpa [slitKeyholeIntegral_def, mul_left_comm, mul_assoc] using stadiumKeyholeIntegral_const_mul c
     (fun s ↦ (s - 1) ^ (-w) * h s * (x : ℂ) ^ (s + 1)) (1 - r) (1 + ρ) ρ
+
 private lemma slit_edge_intervalIntegrable {r ρ x : ℝ} (hr : 0 ≤ r) (hρ : 0 < ρ) (hx : 0 < x)
     (w : ℂ) {h : ℂ → ℂ} (hh : ContinuousOn h (Icc (1 - r) (1 + ρ) ×ℂ Icc (-ρ) ρ)) :
     let f : ℂ → ℂ := fun s ↦ (s - 1) ^ (-w) * h s * (x : ℂ) ^ (s + 1)
@@ -543,6 +584,7 @@ private lemma slit_edge_intervalIntegrable {r ρ x : ℝ} (hr : 0 ≤ r) (hρ : 
       (fun _ _ ↦ Or.inl (by simp [hρ])),
     hmk (by fun_prop) (fun _ hσ ↦ ⟨by simpa [uIcc_of_le hle_x] using hσ, by simp [hle_y]⟩)
       (fun _ _ ↦ Or.inr (by simp [hρ.ne']))⟩
+
 /-- Additivity of `slitKeyholeIntegral` in `h` for functions continuous on the stadium box. -/
 theorem slitKeyholeIntegral_add {r ρ x : ℝ} (hr : 0 ≤ r) (hρ : 0 < ρ) (hx : 0 < x) (w : ℂ)
     {h₁ h₂ : ℂ → ℂ} (hh₁ : ContinuousOn h₁ (Icc (1 - r) (1 + ρ) ×ℂ Icc (-ρ) ρ))
@@ -553,6 +595,7 @@ theorem slitKeyholeIntegral_add {r ρ x : ℝ} (hr : 0 ≤ r) (hρ : 0 < ρ) (hx
   have ⟨hb2, hc2, ht2⟩ := slit_edge_intervalIntegrable hr hρ hx w hh₂
   simpa only [slitKeyholeIntegral_def, mul_add, add_mul] using
     stadiumKeyholeIntegral_add hb1 hb2 hc1 hc2 ht1 ht2
+
 /-- Finite-sum linearity of `slitKeyholeIntegral` in `h`. -/
 theorem slitKeyholeIntegral_finset_sum {ι : Type*} (s_fin : Finset ι) {r ρ x : ℝ}
     (hr : 0 ≤ r) (hρ : 0 < ρ) (hx : 0 < x) (w : ℂ) {H : ι → ℂ → ℂ}
@@ -570,6 +613,7 @@ theorem slitKeyholeIntegral_finset_sum {ι : Type*} (s_fin : Finset ι) {r ρ x 
       have hca := hH a (Finset.mem_insert_self a t); simp_rw [Finset.sum_insert ha]
       exact ⟨hca.add hct, by rw [slitKeyholeIntegral_add hr hρ hx w hca hct, heq]⟩
   exact hE.2
+
 /-- **Monomial scaling identity**: for `0 < ρ`, `1 < x`, `w : ℂ`, and `k : ℕ`, evaluating
 `slitKeyholeIntegral` on `(s - 1) ^ k` rescales cleanly to `hankelPowerKeyhole`. -/
 theorem slitKeyholeIntegral_sub_one_pow {r ρ x : ℝ} (hρ : 0 < ρ) (hx : 1 < x) (w : ℂ) (k : ℕ) :
@@ -626,6 +670,7 @@ theorem slitKeyholeIntegral_sub_one_pow {r ρ x : ℝ} (hρ : 0 < ρ) (hx : 1 < 
         hankelIntegrand (w - (k : ℂ)) ((u : ℂ) - (ρ * L : ℝ) * I) by
       simpa [sub_eq_add_neg, neg_mul] using hhoriz (neg_ne_zero.mpr hρ.ne'),
     hhoriz hρ.ne', hcap]; ring
+
 /-- The stadium box `[1 - r, 1 + ρ] × [-ρ, ρ]` lies inside `closedBall 1 R` if `max r ρ + ρ ≤ R`. -/
 theorem stadiumBox_subset_closedBall {r ρ R : ℝ} (hR : max r ρ + ρ ≤ R) :
     Icc (1 - r) (1 + ρ) ×ℂ Icc (-ρ) ρ ⊆ closedBall (1 : ℂ) R := fun s hs ↦ by
@@ -634,6 +679,7 @@ theorem stadiumBox_subset_closedBall {r ρ R : ℝ} (hR : max r ρ + ρ ≤ R) :
     ⟨by simp; linarith [hs.1.1, le_max_left r ρ], by simp; linarith [hs.1.2, le_max_right r ρ]⟩
   exact (norm_le_abs_re_add_abs_im (s - 1)).trans <| by
     linarith [abs_le.mpr (show -ρ ≤ (s - 1).im ∧ (s - 1).im ≤ ρ by simp [hs.2.1, hs.2.2])]
+
 /-- **Uniform remainder bound for `slitKeyholeIntegral`** at half-width `(Real.log x)⁻¹`. -/
 theorem norm_slitKeyholeIntegral_le {r B x : ℝ} {w : ℂ} {J : ℕ} {h : ℂ → ℂ}
     (hr : 0 ≤ r) (hx : 1 < x) (hw : ‖w‖ ≤ 1) (hB : 0 ≤ B)
@@ -748,6 +794,7 @@ theorem norm_slitKeyholeIntegral_le {r B x : ℝ} {w : ℂ} {J : ℕ} {h : ℂ �
   exact (norm_stadiumKeyholeIntegral_le hbot_bd hcap_bd
     (hhoriz_bd (y := ρ) (abs_of_pos hρ) ht_int)).trans_eq <| by
     simp only [M0]; field_simp [Real.pi_ne_zero]; ring
+
 /-- **Cauchy stadium keyhole deformation around `s = 1`** onto `slitKeyholeIntegral r ρ w x h`. -/
 theorem slitKeyhole_vertical_integral_eq {r ρ c T x : ℝ} {w : ℂ} {h : ℂ → ℂ}
     (hr : 0 < r) (hρ : 0 < ρ) (hc : 1 + ρ ≤ c) (hT : ρ ≤ T) (hx : 0 < x)

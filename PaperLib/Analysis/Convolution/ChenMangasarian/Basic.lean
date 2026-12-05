@@ -90,13 +90,17 @@ namespace IsFirstMomentDensity
 variable {ρ : ℝ → ℝ}
 /-- Lebesgue integrability of a first-moment probability density. -/
 theorem integrable (hρ : IsFirstMomentDensity ρ) : Integrable ρ volume := by exact hρ.1
+
 /-- Nonnegativity of a first-moment probability density. -/
 theorem nonneg (hρ : IsFirstMomentDensity ρ) (x : ℝ) : 0 ≤ ρ x := by exact hρ.2.1 x
+
 /-- Unit-mass normalization of a first-moment probability density. -/
 theorem integral_eq_one (hρ : IsFirstMomentDensity ρ) : ∫ x : ℝ, ρ x = 1 := by exact hρ.2.2.1
+
 /-- Integrability of the absolute first moment $x \mapsto |x|\,\rho(x)$. -/
 theorem integrable_abs_mul (hρ : IsFirstMomentDensity ρ) :
     Integrable (fun x : ℝ ↦ |x| * ρ x) volume := by exact hρ.2.2.2
+
 /-- Integrability of the signed first moment $x \mapsto x\,\rho(x)$. -/
 theorem integrable_id_mul (hρ : IsFirstMomentDensity ρ) :
     Integrable (fun x : ℝ ↦ x * ρ x) volume := by
@@ -108,24 +112,30 @@ end IsFirstMomentDensity
 
 /-- First absolute moment $\kappa(\rho) = \int_{\mathbb{R}} |x|\,\rho(x)\,\mathrm{d}x$. -/
 def cmFirstMoment (ρ : ℝ → ℝ) : ℝ := ∫ x : ℝ, |x| * ρ x
+
 /-- Definitional formula for `MeasureTheory.cmFirstMoment`. -/
 theorem cmFirstMoment_def : cmFirstMoment = fun ρ : ℝ → ℝ ↦ ∫ x : ℝ, |x| * ρ x := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.cmFirstMoment`. -/
 @[simp, grind =]
 theorem cmFirstMoment_apply (ρ : ℝ → ℝ) : cmFirstMoment ρ = ∫ x : ℝ, |x| * ρ x := by rfl
+
 /-- Nonnegativity of `cmFirstMoment ρ` when $\rho \ge 0$. -/
 theorem cmFirstMoment_nonneg {ρ : ℝ → ℝ} (hρ : ∀ x : ℝ, 0 ≤ ρ x) : 0 ≤ cmFirstMoment ρ := by
   exact integral_nonneg fun x ↦ mul_nonneg (abs_nonneg x) (hρ x)
 
 /-- Lower half-line absolute moment $D_1(\rho) = \int_{(-\infty, 0]} |x|\,\rho(x)\,\mathrm{d}x$. -/
 def cmLowerMoment (ρ : ℝ → ℝ) : ℝ := ∫ x in Iic (0 : ℝ), |x| * ρ x
+
 /-- Definitional formula for `MeasureTheory.cmLowerMoment`. -/
 theorem cmLowerMoment_def :
     cmLowerMoment = fun ρ : ℝ → ℝ ↦ ∫ x in Iic (0 : ℝ), |x| * ρ x := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.cmLowerMoment`. -/
 @[simp, grind =]
 theorem cmLowerMoment_apply (ρ : ℝ → ℝ) :
     cmLowerMoment ρ = ∫ x in Iic (0 : ℝ), |x| * ρ x := by rfl
+
 /-- Nonnegativity of `cmLowerMoment ρ` when $\rho \ge 0$. -/
 theorem cmLowerMoment_nonneg {ρ : ℝ → ℝ} (hρ : ∀ x : ℝ, 0 ≤ ρ x) : 0 ≤ cmLowerMoment ρ := by
   exact setIntegral_nonneg measurableSet_Iic fun x _ ↦ mul_nonneg (abs_nonneg x) (hρ x)
@@ -133,13 +143,16 @@ theorem cmLowerMoment_nonneg {ρ : ℝ → ℝ} (hρ : ∀ x : ℝ, 0 ≤ ρ x) 
 /-- Positive mean excess $D_2(\rho) = \max\!\left(\int_{\mathbb{R}} x\,\rho(x)\,\mathrm{d}x,\,
 0\right)$. -/
 def cmPosMeanExcess (ρ : ℝ → ℝ) : ℝ := max (∫ x : ℝ, x * ρ x) 0
+
 /-- Definitional formula for `MeasureTheory.cmPosMeanExcess`. -/
 theorem cmPosMeanExcess_def :
     cmPosMeanExcess = fun ρ : ℝ → ℝ ↦ max (∫ x : ℝ, x * ρ x) 0 := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.cmPosMeanExcess`. -/
 @[simp, grind =]
 theorem cmPosMeanExcess_apply (ρ : ℝ → ℝ) :
     cmPosMeanExcess ρ = max (∫ x : ℝ, x * ρ x) 0 := by rfl
+
 /-- Nonnegativity of `cmPosMeanExcess ρ`. -/
 theorem cmPosMeanExcess_nonneg (ρ : ℝ → ℝ) : 0 ≤ cmPosMeanExcess ρ := by exact le_max_right _ _
 
@@ -147,10 +160,12 @@ theorem cmPosMeanExcess_nonneg (ρ : ℝ → ℝ) : 0 ≤ cmPosMeanExcess ρ := 
 $\rho(-x) = \rho(x)$ for all $x \in \mathbb{R}$. -/
 def IsSymmetricSmoothingDensity (ρ : ℝ → ℝ) : Prop :=
   IsFirstMomentDensity ρ ∧ ∀ x : ℝ, ρ (-x) = ρ x
+
 /-- Definitional formula for `MeasureTheory.IsSymmetricSmoothingDensity`. -/
 theorem isSymmetricSmoothingDensity_def :
     IsSymmetricSmoothingDensity = fun ρ : ℝ → ℝ ↦
       IsFirstMomentDensity ρ ∧ ∀ x : ℝ, ρ (-x) = ρ x := by rfl
+
 /-- Characterization of `MeasureTheory.IsSymmetricSmoothingDensity`. -/
 @[simp, grind =]
 theorem isSymmetricSmoothingDensity_iff {ρ : ℝ → ℝ} :
@@ -161,17 +176,21 @@ variable {ρ : ℝ → ℝ}
 /-- Extraction of `IsFirstMomentDensity` from `IsSymmetricSmoothingDensity`. -/
 theorem isFirstMomentDensity (hρ : IsSymmetricSmoothingDensity ρ) :
     IsFirstMomentDensity ρ := by exact hρ.1
+
 /-- Pointwise evenness $\rho(-x) = \rho(x)$. -/
 theorem neg_eq (hρ : IsSymmetricSmoothingDensity ρ) (x : ℝ) : ρ (-x) = ρ x := by exact hρ.2 x
+
 /-- Functional evenness `Function.Even ρ`. -/
 theorem even (hρ : IsSymmetricSmoothingDensity ρ) : Function.Even ρ := by exact hρ.2
 end IsSymmetricSmoothingDensity
 
 /-- Rescaled Chen–Mangasarian kernel $\rho_\mu(x) = \mu^{-1}\,\rho(x / \mu)$. -/
 def cmRescaledKernel (ρ : ℝ → ℝ) (μ x : ℝ) : ℝ := μ⁻¹ * ρ (x / μ)
+
 /-- Definitional formula for `MeasureTheory.cmRescaledKernel`. -/
 theorem cmRescaledKernel_def :
     cmRescaledKernel = fun (ρ : ℝ → ℝ) (μ x : ℝ) ↦ μ⁻¹ * ρ (x / μ) := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.cmRescaledKernel`. -/
 @[simp, grind =]
 theorem cmRescaledKernel_apply (ρ : ℝ → ℝ) (μ x : ℝ) :
@@ -181,10 +200,12 @@ theorem cmRescaledKernel_apply (ρ : ℝ → ℝ) (μ x : ℝ) :
 $\widehat{\phi}_\rho(\mu, x) = \int_{-\infty}^x (x - t)\,\rho_\mu(t)\,\mathrm{d}t$. -/
 def cmPlusSmooth (ρ : ℝ → ℝ) (μ x : ℝ) : ℝ :=
   ∫ t in Iic x, (x - t) * cmRescaledKernel ρ μ t
+
 /-- Definitional formula for `MeasureTheory.cmPlusSmooth`. -/
 theorem cmPlusSmooth_def :
     cmPlusSmooth = fun (ρ : ℝ → ℝ) (μ x : ℝ) ↦
       ∫ t in Iic x, (x - t) * cmRescaledKernel ρ μ t := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.cmPlusSmooth`. -/
 @[simp, grind =]
 theorem cmPlusSmooth_apply (ρ : ℝ → ℝ) (μ x : ℝ) :
@@ -193,10 +214,12 @@ theorem cmPlusSmooth_apply (ρ : ℝ → ℝ) (μ x : ℝ) :
 /-- Chen–Mangasarian absolute-value smoothing
 $\phi_\rho(\mu, x) = \int_{\mathbb{R}} |x - t|\,\rho_\mu(t)\,\mathrm{d}t$. -/
 def cmAbsSmooth (ρ : ℝ → ℝ) (μ x : ℝ) : ℝ := ∫ t : ℝ, |x - t| * cmRescaledKernel ρ μ t
+
 /-- Definitional formula for `MeasureTheory.cmAbsSmooth`. -/
 theorem cmAbsSmooth_def :
     cmAbsSmooth =
       fun (ρ : ℝ → ℝ) (μ x : ℝ) ↦ ∫ t : ℝ, |x - t| * cmRescaledKernel ρ μ t := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.cmAbsSmooth`. -/
 @[simp, grind =]
 theorem cmAbsSmooth_apply (ρ : ℝ → ℝ) (μ x : ℝ) :
@@ -311,21 +334,25 @@ variable {ρ : ℝ → ℝ}
 /-- Nonnegativity of the rescaled kernel $\rho_\mu$ for $\mu > 0$. -/
 theorem cmRescaledKernel_nonneg (hρ : IsFirstMomentDensity ρ) {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     0 ≤ cmRescaledKernel ρ μ t := mul_nonneg (inv_nonneg.mpr hμ.le) (hρ.nonneg (t / μ))
+
 /-- Lebesgue integrability of the rescaled kernel $\rho_\mu$ for $\mu > 0$. -/
 theorem integrable_cmRescaledKernel (hρ : IsFirstMomentDensity ρ) {μ : ℝ} (hμ : 0 < μ) :
     Integrable (cmRescaledKernel ρ μ) volume := (hρ.integrable.comp_div hμ.ne').const_mul μ⁻¹
+
 /-- Unit-mass normalization of $\rho_\mu$ for $\mu > 0$. -/
 theorem integral_cmRescaledKernel (hρ : IsFirstMomentDensity ρ) {μ : ℝ} (hμ : 0 < μ) :
     ∫ t : ℝ, cmRescaledKernel ρ μ t = 1 := by
   simp_rw [cmRescaledKernel_apply]
   rw [integral_const_mul, Measure.integral_comp_div, smul_eq_mul, abs_of_pos hμ,
     hρ.integral_eq_one, mul_one, inv_mul_cancel₀ hμ.ne']
+
 /-- Integrability of $t \mapsto |t|\,\rho_\mu(t)$ for $\mu > 0$. -/
 theorem integrable_abs_mul_cmRescaledKernel (hρ : IsFirstMomentDensity ρ) {μ : ℝ} (hμ : 0 < μ) :
     Integrable (fun t : ℝ ↦ |t| * cmRescaledKernel ρ μ t) volume := by
   have hcongr : (fun t : ℝ ↦ |t| * cmRescaledKernel ρ μ t) = fun t ↦ |t / μ| * ρ (t / μ) := by
     ext t; rw [cmRescaledKernel_apply, abs_div, abs_of_pos hμ]; ring
   rw [hcongr]; exact hρ.integrable_abs_mul.comp_div hμ.ne'
+
 /-- Integrability of $t \mapsto t\,\rho_\mu(t)$ for $\mu > 0$. -/
 theorem integrable_id_mul_cmRescaledKernel (hρ : IsFirstMomentDensity ρ) {μ : ℝ} (hμ : 0 < μ) :
     Integrable (fun t : ℝ ↦ t * cmRescaledKernel ρ μ t) volume := by
@@ -334,6 +361,7 @@ theorem integrable_id_mul_cmRescaledKernel (hρ : IsFirstMomentDensity ρ) {μ :
       (hρ.integrable_cmRescaledKernel hμ).aestronglyMeasurable)
     (Eventually.of_forall fun t ↦ ?_)
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hρ.cmRescaledKernel_nonneg hμ t)]
+
 /-- Integrability of the absolute-value convolution integrand $t \mapsto |x - t|\,\rho_\mu(t)$
 for $\mu > 0$. -/
 theorem integrable_abs_sub_mul_cmRescaledKernel (hρ : IsFirstMomentDensity ρ) {μ : ℝ} (hμ : 0 < μ)
@@ -356,15 +384,18 @@ theorem hasDerivAt_cmPlusSmooth (hρ : IsFirstMomentDensity ρ) {μ : ℝ} (hμ 
   (hasDerivAt_lowerTruncLinearIntegral (hρ.integrable_cmRescaledKernel hμ)
     (hρ.integrable_id_mul_cmRescaledKernel hμ) x).congr_of_eventuallyEq
     (Eventually.of_forall fun z ↦ cmPlusSmooth_eq_lowerTruncLinearIntegral ρ μ z)
+
 /-- First derivative of $\widehat{\phi}_\rho(\mu, \cdot)$ in unscaled density coordinates:
 $\partial_x \widehat{\phi}_\rho(\mu, x) = \int_{(-\infty, x/\mu]} \rho(s)\,\mathrm{d}s$. -/
 theorem hasDerivAt_cmPlusSmooth_div (hρ : IsFirstMomentDensity ρ) {μ : ℝ} (hμ : 0 < μ) (x : ℝ) :
     HasDerivAt (cmPlusSmooth ρ μ) (∫ s in Iic (x / μ), ρ s) x := by
   rw [← setIntegral_Iic_cmRescaledKernel hμ x]; exact hρ.hasDerivAt_cmPlusSmooth hμ x
+
 /-- Closed-form `deriv` of $\widehat{\phi}_\rho(\mu, \cdot)$ via $\rho_\mu$. -/
 theorem deriv_cmPlusSmooth_eq (hρ : IsFirstMomentDensity ρ) {μ : ℝ} (hμ : 0 < μ) (x : ℝ) :
     deriv (cmPlusSmooth ρ μ) x = ∫ t in Iic x, cmRescaledKernel ρ μ t :=
   (hρ.hasDerivAt_cmPlusSmooth hμ x).deriv
+
 /-- Closed-form `deriv` of $\widehat{\phi}_\rho(\mu, \cdot)$ via $\rho$. -/
 theorem deriv_cmPlusSmooth_eq_div (hρ : IsFirstMomentDensity ρ) {μ : ℝ} (hμ : 0 < μ) (x : ℝ) :
     deriv (cmPlusSmooth ρ μ) x = ∫ s in Iic (x / μ), ρ s :=
@@ -683,9 +714,11 @@ theorem not_isSymmetricSmoothingDensity_causalExpDensity :
 /-- Heavy-tailed symmetric probability density $\rho_{\mathrm{tail}}(x) =
 \frac{1}{2 x^2}\mathbf{1}_{|x| \ge 1}$ of unit integral that lacks a finite first moment. -/
 def paretoTwoDensity (x : ℝ) : ℝ := if 1 ≤ |x| then (2 * x ^ 2)⁻¹ else 0
+
 /-- Definitional formula for `MeasureTheory.paretoTwoDensity`. -/
 theorem paretoTwoDensity_def :
     paretoTwoDensity = fun x : ℝ ↦ if 1 ≤ |x| then (2 * x ^ 2)⁻¹ else 0 := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.paretoTwoDensity`. -/
 @[simp, grind =]
 theorem paretoTwoDensity_apply (x : ℝ) :

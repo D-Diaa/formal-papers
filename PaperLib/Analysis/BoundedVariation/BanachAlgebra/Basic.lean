@@ -103,6 +103,7 @@ instance instFunLike : DFunLike (BoundedVariationFun α E) α (fun _ ↦ E) wher
 
 @[simp, grind =] theorem mk_apply (f : α → E) (hf : BoundedVariationOn f univ) (x : α) :
     (⟨f, hf⟩ : BoundedVariationFun α E) x = f x := (rfl)
+
 /-- Coercion to a function of `BoundedVariationFun.mk f hf` is `f`. -/
 theorem coe_mk (f : α → E) (hf : BoundedVariationOn f univ) :
     ((⟨f, hf⟩ : BoundedVariationFun α E) : α → E) = f := (rfl)
@@ -121,17 +122,20 @@ theorem bddAbove_range_norm (f : BoundedVariationFun α E) : BddAbove (range fun
 
 /-- Uniform supremum norm `⨆ x : α, ‖f x‖` (`0` when `IsEmpty α`). -/
 def supNorm (f : BoundedVariationFun α E) : ℝ := ⨆ x : α, ‖f x‖
+
 /-- Defining formula `f.supNorm = ⨆ x : α, ‖f x‖` for the uniform norm. -/
 theorem supNorm_def (f : BoundedVariationFun α E) : f.supNorm = ⨆ x : α, ‖f x‖ := (rfl)
 
 /-- Real-valued global total variation `(eVariationOn f Set.univ).toReal` of `f`. -/
 def variation (f : BoundedVariationFun α E) : ℝ := (eVariationOn f univ).toReal
+
 /-- Defining formula `f.variation = (eVariationOn f Set.univ).toReal` for the total variation. -/
 theorem variation_def (f : BoundedVariationFun α E) :
     f.variation = (eVariationOn f univ).toReal := (rfl)
 
 @[simp, grind =] theorem ofReal_variation (f : BoundedVariationFun α E) :
     ENNReal.ofReal f.variation = eVariationOn f univ := ENNReal.ofReal_toReal f.boundedVariationOn
+
 @[simp] theorem supNorm_of_isEmpty [IsEmpty α] (f : BoundedVariationFun α E) : f.supNorm = 0 :=
   Real.iSup_of_isEmpty _
 
@@ -173,9 +177,11 @@ def const (c : E) : BoundedVariationFun α E :=
 
 @[simp, grind =] theorem const_apply (c : E) (x : α) :
     (const c : BoundedVariationFun α E) x = c := (rfl)
+
 /-- Function coercion of `const c` is `Function.const α c`. -/
 theorem coe_const (c : E) :
     ((const c : BoundedVariationFun α E) : α → E) = Function.const α c := (rfl)
+
 @[simp, grind =] theorem variation_const (c : E) : (const (α := α) c).variation = 0 := by
   change (eVariationOn (fun _ : α ↦ c) univ).toReal = 0
   rw [eVariationOn.constant_on (subsingleton_of_forall_eq c (by rintro _ ⟨_, _, rfl⟩; rfl)),
@@ -184,6 +190,7 @@ theorem coe_const (c : E) :
 /-- The uniform norm of a constant function is at most `‖c‖`. -/
 theorem supNorm_const_le (c : E) : (const (α := α) c).supNorm ≤ ‖c‖ :=
   (supNorm_le_iff (norm_nonneg c)).mpr fun _ ↦ le_rfl
+
 @[simp, grind =] theorem supNorm_const [Nonempty α] (c : E) :
     (const (α := α) c).supNorm = ‖c‖ := by
   obtain ⟨x₀⟩ := ‹Nonempty α›
@@ -229,25 +236,36 @@ instance instZSMul : SMul ℤ (BoundedVariationFun α E) where
   smul n f := ⟨n • ⇑f, by exact boundedVariationOn_zsmul n f⟩
 
 @[simp, grind =] theorem zero_apply (x : α) : (0 : BoundedVariationFun α E) x = 0 := (rfl)
+
 @[simp, grind =] theorem add_apply (f g : BoundedVariationFun α E) (x : α) :
     (f + g) x = f x + g x := (rfl)
+
 @[simp, grind =] theorem neg_apply (f : BoundedVariationFun α E) (x : α) : (-f) x = -f x := (rfl)
+
 @[simp, grind =] theorem sub_apply (f g : BoundedVariationFun α E) (x : α) :
     (f - g) x = f x - g x := (rfl)
+
 @[simp, grind =] theorem nsmul_apply (n : ℕ) (f : BoundedVariationFun α E) (x : α) :
     (n • f) x = n • f x := (rfl)
+
 @[simp, grind =] theorem zsmul_apply (n : ℤ) (f : BoundedVariationFun α E) (x : α) :
     (n • f) x = n • f x := (rfl)
+
 /-- Function coercion of `0 : BoundedVariationFun α E` is `0`. -/
 theorem coe_zero : ((0 : BoundedVariationFun α E) : α → E) = 0 := (rfl)
+
 /-- Function coercion distributes over addition on `BoundedVariationFun α E`. -/
 theorem coe_add (f g : BoundedVariationFun α E) : ⇑(f + g) = ⇑f + ⇑g := (rfl)
+
 /-- Function coercion commutes with negation on `BoundedVariationFun α E`. -/
 theorem coe_neg (f : BoundedVariationFun α E) : ⇑(-f) = -⇑f := (rfl)
+
 /-- Function coercion distributes over subtraction on `BoundedVariationFun α E`. -/
 theorem coe_sub (f g : BoundedVariationFun α E) : ⇑(f - g) = ⇑f - ⇑g := (rfl)
+
 /-- Function coercion commutes with `ℕ`-scalar multiplication on `BoundedVariationFun α E`. -/
 theorem coe_nsmul (n : ℕ) (f : BoundedVariationFun α E) : ⇑(n • f) = n • ⇑f := (rfl)
+
 /-- Function coercion commutes with `ℤ`-scalar multiplication on `BoundedVariationFun α E`. -/
 theorem coe_zsmul (n : ℤ) (f : BoundedVariationFun α E) : ⇑(n • f) = n • ⇑f := (rfl)
 
@@ -257,17 +275,24 @@ instance instAddCommGroup : AddCommGroup (BoundedVariationFun α E) :=
     (fun f n ↦ coe_nsmul n f) (fun f n ↦ coe_zsmul n f)
 
 @[simp, grind =] theorem const_zero : const (α := α) (0 : E) = 0 := (rfl)
+
 @[simp, grind =] theorem const_add (c d : E) : const (α := α) (c + d) = const c + const d :=
   ext fun _ ↦ rfl
+
 @[simp, grind =] theorem const_neg (c : E) : const (α := α) (-c) = -const c := ext fun _ ↦ rfl
+
 @[simp, grind =] theorem const_sub (c d : E) : const (α := α) (c - d) = const c - const d :=
   ext fun _ ↦ rfl
+
 @[simp, grind =] theorem supNorm_zero : (0 : BoundedVariationFun α E).supNorm = 0 :=
   le_antisymm ((supNorm_const_le (α := α) (0 : E)).trans_eq norm_zero) (supNorm_nonneg 0)
+
 @[simp, grind =] theorem variation_zero : (0 : BoundedVariationFun α E).variation = 0 :=
   variation_const 0
+
 @[simp, grind =] theorem supNorm_neg (f : BoundedVariationFun α E) : (-f).supNorm = f.supNorm := by
   simp only [supNorm_def, neg_apply, norm_neg]
+
 @[simp, grind =] theorem variation_neg (f : BoundedVariationFun α E) :
     (-f).variation = f.variation := by rw [variation_def, variation_def, coe_neg, eVariationOn.neg]
 
@@ -288,8 +313,10 @@ theorem variation_add_le (f g : BoundedVariationFun α E) :
 
 /-- Supremum-plus-variation norm `‖f‖ = f.supNorm + f.variation` on `BoundedVariationFun α E`. -/
 instance instNorm : Norm (BoundedVariationFun α E) where norm f := f.supNorm + f.variation
+
 /-- Distance `dist f g = ‖f - g‖` on `BoundedVariationFun α E`. -/
 instance instDist : Dist (BoundedVariationFun α E) where dist f g := ‖f - g‖
+
 /-- Defining formula `‖f‖ = f.supNorm + f.variation` on `BoundedVariationFun α E`. -/
 theorem norm_def (f : BoundedVariationFun α E) : ‖f‖ = f.supNorm + f.variation := (rfl)
 
@@ -312,21 +339,27 @@ instance instNormedAddCommGroup : NormedAddCommGroup (BoundedVariationFun α E) 
 /-- The uniform supremum norm is bounded above by `‖f‖`. -/
 theorem supNorm_le_norm (f : BoundedVariationFun α E) : f.supNorm ≤ ‖f‖ :=
   le_add_of_nonneg_right f.variation_nonneg
+
 /-- The total variation is bounded above by `‖f‖`. -/
 theorem variation_le_norm (f : BoundedVariationFun α E) : f.variation ≤ ‖f‖ :=
   le_add_of_nonneg_left f.supNorm_nonneg
+
 /-- Pointwise norm evaluation `‖f x‖` is bounded above by `‖f‖`. -/
 theorem norm_apply_le_norm (f : BoundedVariationFun α E) (x : α) : ‖f x‖ ≤ ‖f‖ :=
   (f.norm_apply_le_supNorm x).trans f.supNorm_le_norm
+
 /-- Upper-bound characterization of `‖f‖ ≤ C` in terms of `f.supNorm + f.variation ≤ C`. -/
 theorem norm_le_iff {f : BoundedVariationFun α E} {C : ℝ} :
     ‖f‖ ≤ C ↔ f.supNorm + f.variation ≤ C := Iff.rfl
+
 /-- The norm of a constant function is at most the norm of its value. -/
 theorem norm_const_le (c : E) : ‖(const c : BoundedVariationFun α E)‖ ≤ ‖c‖ := by
   rw [norm_def, variation_const, add_zero]; exact supNorm_const_le c
+
 @[simp, grind =] theorem norm_const [Nonempty α] (c : E) :
     ‖(const c : BoundedVariationFun α E)‖ = ‖c‖ := by
   rw [norm_def, supNorm_const, variation_const, add_zero]
+
 @[simp] theorem norm_of_isEmpty [IsEmpty α] (f : BoundedVariationFun α E) : ‖f‖ = 0 := by
   have hf0 : f = 0 := ext fun x ↦ IsEmpty.elim ‹IsEmpty α› x; rw [hf0, norm_zero]
 
@@ -347,8 +380,10 @@ instance instSMul : SMul ℝ (BoundedVariationFun α E) where
 
 @[simp, grind =] theorem smul_apply (c : ℝ) (f : BoundedVariationFun α E) (x : α) :
     (c • f) x = c • f x := (rfl)
+
 /-- Function coercion commutes with real scalar multiplication on `BoundedVariationFun α E`. -/
 theorem coe_smul (c : ℝ) (f : BoundedVariationFun α E) : ⇑(c • f) = c • ⇑f := (rfl)
+
 @[simp, grind =] theorem const_smul (c : ℝ) (v : E) : const (α := α) (c • v) = c • const v :=
   ext fun _ ↦ rfl
 
@@ -390,6 +425,7 @@ def evalCLM (x : α) : BoundedVariationFun α E →L[ℝ] E :=
 
 @[simp, grind =] theorem evalCLM_apply (x : α) (f : BoundedVariationFun α E) :
     evalCLM x f = f x := (rfl)
+
 /-- Pointwise evaluation `evalCLM x` has operator norm at most `1`. -/
 theorem norm_evalCLM_le_one (x : α) : ‖evalCLM (E := E) x‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
@@ -400,6 +436,7 @@ def constCLM : E →L[ℝ] BoundedVariationFun α E :=
     1 fun c ↦ by rw [one_mul]; exact norm_const_le (α := α) c
 
 @[simp, grind =] theorem constCLM_apply (c : E) : constCLM (α := α) c = const c := (rfl)
+
 /-- Constant embedding `constCLM` has operator norm at most `1`. -/
 theorem norm_constCLM_le_one : ‖constCLM (α := α) (E := E)‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
@@ -489,12 +526,15 @@ def compMonotoneCLM (φ : β → α) (hφ : Monotone φ) :
 
 @[simp, grind =] theorem compMonotoneCLM_apply (φ : β → α) (hφ : Monotone φ)
     (f : BoundedVariationFun α E) (y : β) : compMonotoneCLM φ hφ f y = f (φ y) := (rfl)
+
 /-- `compMonotoneCLM φ hφ` has operator norm at most `1`. -/
 theorem norm_compMonotoneCLM_le (φ : β → α) (hφ : Monotone φ) :
     ‖compMonotoneCLM (E := E) φ hφ‖ ≤ 1 := LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 @[simp] theorem compMonotoneCLM_id (hφ : Monotone (id : α → α)) :
     compMonotoneCLM (E := E) (id : α → α) hφ =
       ContinuousLinearMap.id ℝ (BoundedVariationFun α E) := by ext f x; simp
+
 @[simp] theorem compMonotoneCLM_comp (φ : β → α) (hφ : Monotone φ) (ψ : γ → β) (hψ : Monotone ψ) :
     (compMonotoneCLM (E := E) ψ hψ).comp (compMonotoneCLM φ hφ) =
       compMonotoneCLM (φ ∘ ψ) (hφ.comp hψ) := by ext f z; simp
@@ -519,16 +559,20 @@ def compAntitoneCLM (φ : β → α) (hφ : Antitone φ) :
 
 @[simp, grind =] theorem compAntitoneCLM_apply (φ : β → α) (hφ : Antitone φ)
     (f : BoundedVariationFun α E) (y : β) : compAntitoneCLM φ hφ f y = f (φ y) := (rfl)
+
 /-- `compAntitoneCLM φ hφ` has operator norm at most `1`. -/
 theorem norm_compAntitoneCLM_le (φ : β → α) (hφ : Antitone φ) :
     ‖compAntitoneCLM (E := E) φ hφ‖ ≤ 1 := LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 @[simp] theorem compAntitoneCLM_comp (φ : β → α) (hφ : Antitone φ) (ψ : γ → β) (hψ : Antitone ψ) :
     (compAntitoneCLM (E := E) ψ hψ).comp (compAntitoneCLM φ hφ) =
       compMonotoneCLM (φ ∘ ψ) (hφ.comp hψ) := by ext f z; simp
+
 @[simp] theorem compMonotoneCLM_comp_compAntitoneCLM (φ : β → α) (hφ : Antitone φ) (ψ : γ → β)
     (hψ : Monotone ψ) :
     (compMonotoneCLM (E := E) ψ hψ).comp (compAntitoneCLM φ hφ) =
       compAntitoneCLM (φ ∘ ψ) (hφ.comp_monotone hψ) := by ext f z; simp
+
 @[simp] theorem compAntitoneCLM_comp_compMonotoneCLM (φ : β → α) (hφ : Monotone φ) (ψ : γ → β)
     (hψ : Antitone ψ) :
     (compAntitoneCLM (E := E) ψ hψ).comp (compMonotoneCLM φ hφ) =
@@ -560,18 +604,22 @@ def postcompCLM (T : E →L[ℝ] F) : BoundedVariationFun α E →L[ℝ] Bounded
 
 @[simp, grind =] theorem postcompCLM_apply (T : E →L[ℝ] F) (f : BoundedVariationFun α E) (x : α) :
     postcompCLM T f x = T (f x) := (rfl)
+
 /-- `postcompCLM T` has operator norm at most `‖T‖` (with equality when `α` is nonempty). -/
 theorem norm_postcompCLM_le (T : E →L[ℝ] F) : ‖postcompCLM (α := α) T‖ ≤ ‖T‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg T) _
+
 /-- On a nonempty domain, `postcompCLM T` has exact operator norm `‖T‖`. -/
 @[simp] theorem norm_postcompCLM [Nonempty α] (T : E →L[ℝ] F) : ‖postcompCLM (α := α) T‖ = ‖T‖ := by
   refine le_antisymm (norm_postcompCLM_le T) (ContinuousLinearMap.opNorm_le_bound T
     (norm_nonneg (postcompCLM (α := α) T)) fun v ↦ ?_)
   have hconst : postcompCLM (α := α) T (const v) = const (T v) := ext fun _ ↦ rfl
   simpa only [hconst, norm_const] using (postcompCLM (α := α) T).le_opNorm (const v)
+
 @[simp] theorem postcompCLM_id :
     postcompCLM (α := α) (ContinuousLinearMap.id ℝ E) =
       ContinuousLinearMap.id ℝ (BoundedVariationFun α E) := by ext f x; simp
+
 @[simp] theorem postcompCLM_comp (S : F →L[ℝ] G) (T : E →L[ℝ] F) :
     (postcompCLM (α := α) S).comp (postcompCLM T) = postcompCLM (S.comp T) := by ext f x; simp
 
@@ -585,16 +633,21 @@ def postcompCLE (T : E ≃L[ℝ] F) : BoundedVariationFun α E ≃L[ℝ] Bounded
 /-- Defining formula relating `postcompCLE T` to `postcompCLM (T : E →L[ℝ] F)`. -/
 theorem postcompCLE_def (T : E ≃L[ℝ] F) (f : BoundedVariationFun α E) :
     postcompCLE T f = postcompCLM (T : E →L[ℝ] F) f := (rfl)
+
 @[simp, grind =] theorem postcompCLE_apply (T : E ≃L[ℝ] F) (f : BoundedVariationFun α E) (x : α) :
     postcompCLE T f x = T (f x) := (rfl)
+
 @[simp, grind =] theorem postcompCLE_symm_apply (T : E ≃L[ℝ] F) (g : BoundedVariationFun α F)
     (x : α) : (postcompCLE T).symm g x = T.symm (g x) := (rfl)
+
 /-- The inverse of `postcompCLE T` is `postcompCLE T.symm`. -/
 theorem postcompCLE_symm (T : E ≃L[ℝ] F) :
     (postcompCLE (α := α) T).symm = postcompCLE T.symm := by ext g x; simp
+
 @[simp] theorem postcompCLE_refl :
     postcompCLE (α := α) (ContinuousLinearEquiv.refl ℝ E) =
       ContinuousLinearEquiv.refl ℝ (BoundedVariationFun α E) := by ext f x; simp
+
 @[simp] theorem postcompCLE_trans (T : E ≃L[ℝ] F) (S : F ≃L[ℝ] G) :
     postcompCLE (α := α) (T.trans S) = (postcompCLE T).trans (postcompCLE S) := by ext f x; simp
 
@@ -613,17 +666,22 @@ def postcompLIE (U : E ≃ₗᵢ[ℝ] F) : BoundedVariationFun α E ≃ₗᵢ[�
 /-- Defining formula relating `postcompLIE U` to `postcompCLE U.toContinuousLinearEquiv`. -/
 theorem postcompLIE_def (U : E ≃ₗᵢ[ℝ] F) (f : BoundedVariationFun α E) :
     postcompLIE U f = postcompCLE U.toContinuousLinearEquiv f := (rfl)
+
 @[simp, grind =] theorem postcompLIE_apply (U : E ≃ₗᵢ[ℝ] F) (f : BoundedVariationFun α E) (x : α) :
     postcompLIE U f x = U (f x) := (rfl)
+
 @[simp, grind =] theorem postcompLIE_symm_apply (U : E ≃ₗᵢ[ℝ] F) (g : BoundedVariationFun α F)
     (x : α) : (postcompLIE U).symm g x = U.symm (g x) := (rfl)
+
 /-- The inverse of `postcompLIE U` is `postcompLIE U.symm`. -/
 theorem postcompLIE_symm (U : E ≃ₗᵢ[ℝ] F) :
     (postcompLIE (α := α) U).symm = postcompLIE U.symm := by ext g x; simp
+
 @[simp] theorem postcompLIE_refl :
     postcompLIE (α := α) (LinearIsometryEquiv.refl ℝ E) =
       LinearIsometryEquiv.refl ℝ (BoundedVariationFun α E) := by
   ext f x; rw [postcompLIE_apply]; rfl
+
 @[simp] theorem postcompLIE_trans (U : E ≃ₗᵢ[ℝ] F) (V : F ≃ₗᵢ[ℝ] G) :
     postcompLIE (α := α) (U.trans V) = (postcompLIE U).trans (postcompLIE V) := by ext f x; simp
 

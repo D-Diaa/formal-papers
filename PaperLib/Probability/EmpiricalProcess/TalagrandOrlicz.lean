@@ -122,6 +122,7 @@ theorem psiOrliczNorm_le_mul_psiOrliczNorm_one {α : ℝ} (hα0 : 0 < α) (hα1 
   have hto := ENNReal.toReal_mono htop hle
   rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.rpow_nonneg
     (div_nonneg zero_le_two (Real.log_pos (by norm_num : (1 : ℝ) < 3 / 2)).le) _)] at hto
+
 private lemma eOrliczPsiNorm_le_of_monotone_tendsto {α B : ℝ} (hα0 : 0 < α) (hB : 0 ≤ B)
     {g : ℕ → Ω → ℝ} {g_lim : Ω → ℝ} {μ : Measure Ω}
     (hg : ∀ m, AEStronglyMeasurable (g m) μ) (hglim : AEStronglyMeasurable g_lim μ)
@@ -172,12 +173,14 @@ private lemma sum_fin_split_block {n : ℕ} {E : Type*} [AddCommGroup E] (g : Fi
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢; omega
   rw [← Finset.sum_sdiff hsub, add_comm]; congr 2; ext i
   simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and]; omega
+
 private lemma sum_fin_prefix_succ {n : ℕ} {E : Type*} [AddCommGroup E] (g : Fin n → E) (i : Fin n) :
     (∑ j : Fin n with j.1 < i.1 + 1, g j) = (∑ j : Fin n with j.1 < i.1, g j) + g i := by
   rw [sum_fin_split_block g (Nat.le_succ i.1),
     show Finset.univ.filter (fun j : Fin n ↦ i.1 ≤ j.1 ∧ j.1 < i.1 + 1) = {i} by
       ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
       exact ⟨fun ⟨h1, h2⟩ ↦ Fin.ext (by omega), fun h ↦ by subst h; omega⟩, Finset.sum_singleton]
+
 private lemma sum_fin_shift_block {n j j' m' : ℕ} {E : Type*} [AddCommGroup E] (g : Fin n → E) :
     (∑ i : Fin (n - j) with j' ≤ i.1 ∧ i.1 < m', g ⟨j + i.1, by omega⟩) =
       ∑ i : Fin n with j + j' ≤ i.1 ∧ i.1 < j + m', g i :=
@@ -187,12 +190,14 @@ private lemma sum_fin_shift_block {n j j' m' : ℕ} {E : Type*} [AddCommGroup E]
     (fun i hi ↦ by
       simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hi
       exact ⟨⟨i.1 - j, by omega⟩, by simp; omega, Fin.ext (by dsimp; omega)⟩) (fun _ _ ↦ rfl)
+
 private lemma continuous_filtered_blockSum {n : ℕ} {E : Type*} [SeminormedAddCommGroup E]
     (p : Fin n → Prop) [DecidablePred p] (q : Fin n → Prop) [DecidablePred q] :
     Continuous fun y : Finset.univ.filter p → E ↦
       ∑ i : Finset.univ.filter p, if q i.1 then y i else 0 :=
   continuous_finsetSum _ fun i _ ↦ by
     by_cases h : q i.1 <;> [simpa [h] using continuous_apply i; simpa [h] using continuous_const]
+
 private lemma sum_filter_ite_lt {n : ℕ} {E : Type*} [AddCommGroup E] (p : Fin n → Prop)
     [DecidablePred p] (m : ℕ) (g : Fin n → E) :
     (∑ i : Finset.univ.filter p, if i.1.1 < m then g i.1 else 0) =
@@ -200,6 +205,7 @@ private lemma sum_filter_ite_lt {n : ℕ} {E : Type*} [AddCommGroup E] (p : Fin 
   rw [Finset.sum_coe_sort (Finset.univ.filter p) (fun i ↦ if i.1 < m then g i else 0),
     ← Finset.sum_filter]
   exact Finset.sum_congr (by ext i; simp) fun _ _ ↦ rfl
+
 private lemma exists_measurable_ae_eq_bounded {n : ℕ} {Ω E : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [SeminormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
     {X : Fin n → Ω → E} (hX : ∀ i, AEMeasurable (X i) μ) (hind : iIndepFun X μ)
@@ -215,6 +221,7 @@ private lemma exists_measurable_ae_eq_bounded {n : ℕ} {Ω E : Type*} [Measurab
     (hind.congr fun i ↦ (hX i).ae_eq_mk).comp (fun _ ↦ φ) (fun _ ↦ hφ)⟩
   filter_upwards [(hX i).ae_eq_mk, hbdd i] with ω hmk hle
   simp only [Function.comp_apply, φ, ← hmk, hle, ↓reduceIte]
+
 private lemma measureReal_maxPartialNorm_gt_mul_le_block_pow {Ω E : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [SeminormedAddCommGroup E] [SecondCountableTopology E] [MeasurableSpace E]
     [BorelSpace E] {a t : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ t) :
@@ -373,13 +380,16 @@ theorem measureReal_maxPartialNorm_gt_mul_le_pow {n : ℕ} {Ω E : Type*} [Measu
   have hm2 := norm_sum_lt_le_maxPartialNorm X' ω (hjm.trans hmn)
   have htri := norm_sub_le (∑ i : Fin n with i.1 < m, X' i ω) (∑ i : Fin n with i.1 < j, X' i ω)
   exact show t < maxPartialNorm X' ω by linarith
+
 private noncomputable def boundedOrliczConst : ℝ :=
   6 * Real.exp 1 *
     (2 * max ((Real.log (3 / 2)) ^ (-(1 / 1 : ℝ))) ((2 * Real.exp 1 + 2) ^ (1 / 1 : ℝ)))
+
 private lemma boundedOrliczConst_pos : 0 < boundedOrliczConst := by
   have : 0 < max ((Real.log (3 / 2)) ^ (-(1 / 1 : ℝ))) ((2 * Real.exp 1 + 2) ^ (1 / 1 : ℝ)) :=
     lt_of_lt_of_le (Real.rpow_pos_of_pos (Real.log_pos (by norm_num)) _) (le_max_left _ _)
   dsimp [boundedOrliczConst]; positivity
+
 private lemma integrable_maxSingleNorm_of_bdd {n : ℕ} {Ω E : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsFiniteMeasure μ] [SeminormedAddCommGroup E] [MeasurableSpace E]
     [OpensMeasurableSpace E] {X : Fin n → Ω → E} (hX : ∀ i, AEMeasurable (X i) μ)
@@ -389,6 +399,7 @@ private lemma integrable_maxSingleNorm_of_bdd {n : ℕ} {Ω E : Type*} [Measurab
     (Eventually.of_forall fun ω ↦ by
       rw [Real.norm_of_nonneg (maxSingleNorm_nonneg X ω)]
       exact maxSingleNorm_le_iff.mpr ⟨ha, fun i ↦ hbdd i ω⟩)
+
 private lemma bounded_maxPartialNorm_psiOrliczNorm_one_le {n : ℕ} {Ω E : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} [SeminormedAddCommGroup E] [SecondCountableTopology E]
     [MeasurableSpace E] [BorelSpace E] {V : Fin n → Ω → E}
@@ -480,12 +491,14 @@ private lemma rpow_finset_sum_le_sum_rpow {ι : Type*} {α : ℝ} (hα0 : 0 < α
     exact (Real.rpow_add_le_add_rpow (hf a (Finset.mem_insert_self a s))
       (Finset.sum_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)) hα0.le hα1).trans
       (add_le_add le_rfl (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)))
+
 private lemma psiOrlicz_scale_le {α θ u : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
     Real.exp (θ * u ^ α) - 1 ≤ θ * psiOrlicz α u := by
   have hconv := convexOn_exp.2 (mem_univ (0 : ℝ)) (mem_univ (u ^ α))
     (sub_nonneg.mpr hθ1) hθ0 (sub_add_cancel 1 θ)
   simp only [smul_eq_mul, mul_zero, zero_add, Real.exp_zero, mul_one] at hconv
   rw [psiOrlicz_def]; linarith
+
 private lemma psiOrlicz_gt_iff {α lam x y : ℝ} (hα0 : 0 < α) (hlam : 0 < lam)
     (hx : 0 ≤ x) (hy : 0 < y) :
     y < psiOrlicz α (x / lam) ↔ lam * (Real.log (1 + y)) ^ (1 / α) < x := by
@@ -495,10 +508,12 @@ private lemma psiOrlicz_gt_iff {α lam x y : ℝ} (hα0 : 0 < α) (hlam : 0 < la
       (one_div_pos.mpr hα0),
     ← Real.rpow_mul (div_nonneg hx hlam.le), mul_one_div_cancel hα0.ne', Real.rpow_one,
     lt_div_iff₀ hlam, mul_comm]
+
 private lemma ofReal_exp_rpow_eq_one_add {α x : ℝ} (hx : 0 ≤ x) :
     ENNReal.ofReal (Real.exp (x ^ α)) = 1 + ENNReal.ofReal (psiOrlicz α x) := by
   rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add zero_le_one (psiOrlicz_nonneg α hx),
     psiOrlicz_def, add_sub_cancel]
+
 private lemma sum_lintegral_psiOrlicz_tail_le {n : ℕ} {Ω E : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [SeminormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
     {α : ℝ} (hα0 : 0 < α) {X : Fin n → Ω → E} (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
@@ -602,6 +617,7 @@ private lemma sum_lintegral_psiOrlicz_tail_le {n : ℕ} {Ω E : Type*} [Measurab
     _ ≤ 2 * ENNReal.ofReal (Real.log 2 / 2) := mul_le_mul_of_nonneg_left hM_scaled zero_le
     _ = ENNReal.ofReal (Real.log 2) := by
         rw [← ENNReal.ofReal_ofNat (n := 2), ← ENNReal.ofReal_mul zero_le_two]; congr 1; ring
+
 private lemma sum_tail_eOrliczPsiNorm_le {n : ℕ} {Ω E : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [SeminormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
     {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) {X : Fin n → Ω → E} (hX : ∀ i, Measurable (X i))
@@ -705,6 +721,7 @@ private lemma iIndepFun_prod_sub {n : ℕ} {Ω E : Type*} [MeasurableSpace Ω] {
   refine Finset.prod_congr rfl fun i hi ↦ ?_
   rw [Measure.prod_apply_symm (hUi i hi)]
   exact lintegral_congr fun ω₂ ↦ by dsimp only [g]; congr 1; ext ω₁; simp [t', hi]
+
 private lemma exists_good_desymmetrization_slice {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {Z : Ω → ℝ} {Ss : Ω × Ω → ℝ} {c : ℝ}
     (hZ_nn : ∀ ω, 0 ≤ Z ω) (hZ_int : Integrable Z μ) (hSs_meas : Measurable Ss)
@@ -750,10 +767,13 @@ private lemma exists_good_desymmetrization_slice {Ω : Type*} [MeasurableSpace �
     by_contra h; rw [Set.not_nonempty_iff_eq_empty, Set.compl_empty_iff] at h
     exact lt_irrefl _ (h ▸ hunion_lt)
   simp only [mem_compl_iff, mem_union, not_or, Set.mem_ofPred_eq, not_lt] at hω₂; exact ⟨ω₂, hω₂⟩
+
 private noncomputable def symmBoundedOrliczConst : ℝ := 12 * boundedOrliczConst + 2 / Real.log 2
+
 private lemma symmBoundedOrliczConst_pos : 0 < symmBoundedOrliczConst := by
   have := boundedOrliczConst_pos; have := Real.log_pos one_lt_two
   dsimp [symmBoundedOrliczConst]; positivity
+
 private lemma integrableOn_measureReal_gt {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsFiniteMeasure μ] {g : Ω → ℝ} (hg : Integrable g μ) (hnn : 0 ≤ᵐ[μ] g) :
     IntegrableOn (fun u : ℝ ↦ μ.real {ω | u < g ω}) (Ioi (0 : ℝ)) volume := by
@@ -765,6 +785,7 @@ private lemma integrableOn_measureReal_gt {Ω : Type*} [MeasurableSpace Ω] {μ 
       ENNReal.ofReal_toReal (measure_ne_top μ _)],
     ← lintegral_eq_lintegral_meas_lt μ hnn hg.aemeasurable]
   exact hg.lintegral_lt_top
+
 private lemma integral_maxPartialNorm_symm_le {n : ℕ} {Ω E : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] {V : Fin n → Ω → E}
@@ -808,6 +829,7 @@ private lemma integral_maxPartialNorm_symm_le {n : ℕ} {Ω E : Type*} [Measurab
       dsimp [Ss, Vs, Z]; rw [Finset.sum_sub_distrib]; exact norm_sub_le _ _).trans_eq
       (integral_add hZ1 hZ2)
   rw [integral_prod _ hZ1, integral_prod _ hZ2] at hSs_le; simp at hSs_le; linarith
+
 private lemma bounded_norm_sum_psiOrliczNorm_one_le {n : ℕ} {Ω E : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] {V : Fin n → Ω → E}
@@ -916,6 +938,7 @@ private noncomputable def talagrandConst (α K₁ C_int : ℝ) : ℝ :=
   2 ^ (1 / α - 1) * ((2 / Real.log (3 / 2)) ^ (1 / α) * K₁ *
     (1 + C_int * (2 / Real.log 2) ^ (1 / α) + (Real.log 8) ^ (1 / α)) +
     (2 / Real.log 2) ^ (1 / α))
+
 private lemma talagrandConst_pos {α K₁ C_int : ℝ} (hK₁ : 0 < K₁) (hC : 0 < C_int) :
     0 < talagrandConst α K₁ C_int := by
   have := Real.rpow_pos_of_pos (div_pos two_pos (Real.log_pos (by norm_num : (1 : ℝ) < 3 / 2)))
@@ -923,6 +946,7 @@ private lemma talagrandConst_pos {α K₁ C_int : ℝ} (hK₁ : 0 < K₁) (hC : 
   have := Real.rpow_pos_of_pos (div_pos two_pos (Real.log_pos one_lt_two)) (1 / α)
   have := Real.rpow_pos_of_pos (Real.log_pos (by norm_num : (1 : ℝ) < 8)) (1 / α)
   dsimp [talagrandConst]; positivity
+
 private lemma split_orlicz_combine {n : ℕ} {Ω E : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [SeminormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
     {α K₁ C_int : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) (hK₁ : 0 < K₁) (hC_int_pos : 0 < C_int)
@@ -1150,6 +1174,7 @@ theorem maxSingleSup_eq_iSup_iSup_abs {n : ℕ} {ι Ω S : Type*}
         fun i ↦ le_ciSup (f := fun i : Fin (m + 1) ↦ ⨆ j : ι, |f j (X i ω)|)
           (Set.finite_range _).bddAbove i⟩)
       (Real.iSup_le (fun i ↦ (maxSingleSup_le_iff.mp le_rfl).2 i) (maxSingleSup_nonneg f X ω))
+
 private lemma norm_pi_finset_eq_iSup_abs {α : Type*} (v : α → ℝ) [Fintype α] :
     ‖v‖ = ⨆ j : α, |v j| := by
   rw [Pi.norm_def]; cases isEmpty_or_nonempty α with
@@ -1163,6 +1188,7 @@ private lemma norm_pi_finset_eq_iSup_abs {α : Type*} (v : α → ℝ) [Fintype 
       Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun j : α ↦ ‖v j‖₊)
     rw [hj₀, coe_nnNorm, Real.norm_eq_abs]
     exact le_ciSup (f := fun j : α ↦ |v j|) (Set.finite_range _).bddAbove j₀
+
 private lemma exists_empirical_exhaustion {n : ℕ} {ι Ω S : Type*} [Countable ι]
     [MeasurableSpace Ω] {μ : Measure Ω}
     {f : ι → S → ℝ} {X : Fin n → Ω → S}
@@ -1245,6 +1271,7 @@ private lemma exists_empirical_exhaustion {n : ℕ} {ι Ω S : Type*} [Countable
   have h2 := hm₀ m hm; rw [Real.dist_eq, abs_lt] at h2; rw [hnorm_pref] at hge
   rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr (hmax_le m)), maxPartialSup_def, heq,
     partialSup_def]; linarith [h2.1]
+
 private lemma empirical_transfer_orlicz {α K : ℝ} {n : ℕ} {ι Ω S : Type*} [Countable ι]
     [MeasurableSpace Ω] [MeasurableSpace S] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (hα0 : 0 < α) (hK_pos : 0 < K) {f : ι → S → ℝ} (hf : ∀ j, Measurable (f j))

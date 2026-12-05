@@ -149,17 +149,21 @@ noncomputable def BraidedNicholsAlgebra.equivDiagonalNichols :
       change NicholsAlgebra.mk q (E (E.symm (FreeAlgebra.ι K i))) = _; simp)))
     (BraidedNicholsAlgebra.algHom_ext (TensorAlgebra.hom_ext (b.ext fun i ↦ by
       change BraidedNicholsAlgebra.mk K V (E.symm (E (TensorAlgebra.ι K (b i)))) = _; simp)))
+
 @[simp, grind =] theorem BraidedNicholsAlgebra.equivDiagonalNichols_mk (u : TensorAlgebra K V) :
     BraidedNicholsAlgebra.equivDiagonalNichols b q hdiag (BraidedNicholsAlgebra.mk K V u) =
       NicholsAlgebra.mk q (TensorAlgebra.equivFreeAlgebra b u) := rfl
+
 @[simp, grind =] theorem BraidedNicholsAlgebra.equivDiagonalNichols_ι (i : I) :
     BraidedNicholsAlgebra.equivDiagonalNichols b q hdiag (BraidedNicholsAlgebra.ι K V (b i)) =
       NicholsAlgebra.ι q i := by
   rw [← BraidedNicholsAlgebra.mk_ι, BraidedNicholsAlgebra.equivDiagonalNichols_mk,
     TensorAlgebra.equivFreeAlgebra_ι_apply, NicholsAlgebra.mk_ι]
+
 @[simp, grind =] theorem BraidedNicholsAlgebra.equivDiagonalNichols_symm_mk (u : FreeAlgebra K I) :
     (BraidedNicholsAlgebra.equivDiagonalNichols b q hdiag).symm (NicholsAlgebra.mk q u) =
       BraidedNicholsAlgebra.mk K V ((TensorAlgebra.equivFreeAlgebra b).symm u) := rfl
+
 @[simp, grind =] theorem BraidedNicholsAlgebra.equivDiagonalNichols_symm_ι (i : I) :
     (BraidedNicholsAlgebra.equivDiagonalNichols b q hdiag).symm (NicholsAlgebra.ι q i) =
       BraidedNicholsAlgebra.ι K V (b i) := by

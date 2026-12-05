@@ -89,12 +89,16 @@ def size {α : NRType → Type v} : ∀ {t : NRType}, NRTerm α t → ℕ
 
 @[simp] lemma size_var {α : NRType → Type v} {t : NRType} (x : α t) :
     (NRTerm.var x).size = 1 := by rfl
+
 @[simp] lemma size_unit {α : NRType → Type v} : (NRTerm.unit (α := α)).size = 1 := by rfl
+
 @[simp] lemma size_pair {α : NRType → Type v} {t₁ t₂ : NRType}
     (t₁' : NRTerm α t₁) (t₂' : NRTerm α t₂) :
     (NRTerm.pair t₁' t₂').size = 1 + t₁'.size + t₂'.size := by rfl
+
 @[simp] lemma size_fst {α : NRType → Type v} {t₁ t₂ : NRType} (t : NRTerm α (.prod t₁ t₂)) :
     t.fst.size = 1 + t.size := by rfl
+
 @[simp] lemma size_snd {α : NRType → Type v} {t₁ t₂ : NRType} (t : NRTerm α (.prod t₁ t₂)) :
     t.snd.size = 1 + t.size := by rfl
 
@@ -113,13 +117,17 @@ def IsTupleTerm {α : NRType → Type v} : ∀ {t : NRType}, NRTerm α t → Pro
 
 @[simp] lemma isTupleTerm_var {α : NRType → Type v} {t : NRType} (x : α t) :
     (NRTerm.var x).IsTupleTerm := trivial
+
 @[simp] lemma isTupleTerm_unit {α : NRType → Type v} :
     (NRTerm.unit (α := α)).IsTupleTerm := trivial
+
 @[simp] lemma isTupleTerm_pair {α : NRType → Type v} {t₁ t₂ : NRType}
     (t₁' : NRTerm α t₁) (t₂' : NRTerm α t₂) :
     (NRTerm.pair t₁' t₂').IsTupleTerm ↔ t₁'.IsTupleTerm ∧ t₂'.IsTupleTerm := Iff.rfl
+
 @[simp] lemma not_isTupleTerm_fst {α : NRType → Type v} {t₁ t₂ : NRType}
     (t : NRTerm α (.prod t₁ t₂)) : ¬ t.fst.IsTupleTerm := not_false
+
 @[simp] lemma not_isTupleTerm_snd {α : NRType → Type v} {t₁ t₂ : NRType}
     (t : NRTerm α (.prod t₁ t₂)) : ¬ t.snd.IsTupleTerm := not_false
 
@@ -134,14 +142,18 @@ def mapVars {α : NRType → Type v} {β : NRType → Type w} (g : ∀ ⦃t⦄, 
 
 @[simp] lemma mapVars_var {α : NRType → Type v} {β : NRType → Type w} (g : ∀ ⦃t⦄, α t → β t)
     {t : NRType} (x : α t) : (NRTerm.var x).mapVars g = .var (g x) := by rfl
+
 @[simp] lemma mapVars_unit {α : NRType → Type v} {β : NRType → Type w} (g : ∀ ⦃t⦄, α t → β t) :
     (NRTerm.unit (α := α)).mapVars g = .unit := by rfl
+
 @[simp] lemma mapVars_pair {α : NRType → Type v} {β : NRType → Type w} (g : ∀ ⦃t⦄, α t → β t)
     {t₁ t₂ : NRType} (t₁' : NRTerm α t₁) (t₂' : NRTerm α t₂) :
     (NRTerm.pair t₁' t₂').mapVars g = .pair (t₁'.mapVars g) (t₂'.mapVars g) := by rfl
+
 @[simp] lemma mapVars_fst {α : NRType → Type v} {β : NRType → Type w} (g : ∀ ⦃t⦄, α t → β t)
     {t₁ t₂ : NRType} (t : NRTerm α (.prod t₁ t₂)) :
     t.fst.mapVars g = (t.mapVars g).fst := by rfl
+
 @[simp] lemma mapVars_snd {α : NRType → Type v} {β : NRType → Type w} (g : ∀ ⦃t⦄, α t → β t)
     {t₁ t₂ : NRType} (t : NRTerm α (.prod t₁ t₂)) :
     t.snd.mapVars g = (t.mapVars g).snd := by rfl
@@ -158,14 +170,18 @@ def subst {α : NRType → Type v} {β : NRType → Type w} (σ : ∀ ⦃t⦄, �
 @[simp] lemma subst_var {α : NRType → Type v} {β : NRType → Type w}
     (σ : ∀ ⦃t⦄, α t → NRTerm β t) {t : NRType} (x : α t) :
     (NRTerm.var x).subst σ = σ x := by rfl
+
 @[simp] lemma subst_unit {α : NRType → Type v} {β : NRType → Type w}
     (σ : ∀ ⦃t⦄, α t → NRTerm β t) : (NRTerm.unit (α := α)).subst σ = .unit := by rfl
+
 @[simp] lemma subst_pair {α : NRType → Type v} {β : NRType → Type w}
     (σ : ∀ ⦃t⦄, α t → NRTerm β t) {t₁ t₂ : NRType} (t₁' : NRTerm α t₁) (t₂' : NRTerm α t₂) :
     (NRTerm.pair t₁' t₂').subst σ = .pair (t₁'.subst σ) (t₂'.subst σ) := by rfl
+
 @[simp] lemma subst_fst {α : NRType → Type v} {β : NRType → Type w}
     (σ : ∀ ⦃t⦄, α t → NRTerm β t) {t₁ t₂ : NRType} (t : NRTerm α (.prod t₁ t₂)) :
     t.fst.subst σ = (t.subst σ).fst := by rfl
+
 @[simp] lemma subst_snd {α : NRType → Type v} {β : NRType → Type w}
     (σ : ∀ ⦃t⦄, α t → NRTerm β t) {t₁ t₂ : NRType} (t : NRTerm α (.prod t₁ t₂)) :
     t.snd.subst σ = (t.subst σ).snd := by rfl
@@ -214,13 +230,17 @@ def vars {α : NRType → Type v} [∀ t, DecidableEq (α t)] :
 
 @[simp] lemma vars_var {α : NRType → Type v} [∀ t, DecidableEq (α t)] {t : NRType} (x : α t) :
     (NRTerm.var x).vars = {⟨t, x⟩} := by rfl
+
 @[simp] lemma vars_unit {α : NRType → Type v} [∀ t, DecidableEq (α t)] :
     (NRTerm.unit (α := α)).vars = ∅ := by rfl
+
 @[simp] lemma vars_pair {α : NRType → Type v} [∀ t, DecidableEq (α t)] {t₁ t₂ : NRType}
     (t₁' : NRTerm α t₁) (t₂' : NRTerm α t₂) :
     (NRTerm.pair t₁' t₂').vars = t₁'.vars ∪ t₂'.vars := by rfl
+
 @[simp] lemma vars_fst {α : NRType → Type v} [∀ t, DecidableEq (α t)] {t₁ t₂ : NRType}
     (t : NRTerm α (.prod t₁ t₂)) : t.fst.vars = t.vars := by rfl
+
 @[simp] lemma vars_snd {α : NRType → Type v} [∀ t, DecidableEq (α t)] {t₁ t₂ : NRType}
     (t : NRTerm α (.prod t₁ t₂)) : t.snd.vars = t.vars := by rfl
 
@@ -237,16 +257,21 @@ def freeVars {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRT
 @[simp] lemma freeVars_var_inl {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     {t : NRType} (x : α t) :
     (NRTerm.var (.inl x) : NRTermIn α Γ t).freeVars = {⟨t, x⟩} := by rfl
+
 @[simp] lemma freeVars_var_inr {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     {t : NRType} (b : BVar Γ t) :
     (NRTerm.var (.inr b) : NRTermIn α Γ t).freeVars = ∅ := by rfl
+
 @[simp] lemma freeVars_unit {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType} :
     (NRTerm.unit : NRTermIn α Γ .unit).freeVars = ∅ := by rfl
+
 @[simp] lemma freeVars_pair {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     {t₁ t₂ : NRType} (t₁' : NRTermIn α Γ t₁) (t₂' : NRTermIn α Γ t₂) :
     (NRTerm.pair t₁' t₂').freeVars = t₁'.freeVars ∪ t₂'.freeVars := by rfl
+
 @[simp] lemma freeVars_fst {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     {t₁ t₂ : NRType} (t : NRTermIn α Γ (.prod t₁ t₂)) : t.fst.freeVars = t.freeVars := by rfl
+
 @[simp] lemma freeVars_snd {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     {t₁ t₂ : NRType} (t : NRTermIn α Γ (.prod t₁ t₂)) : t.snd.freeVars = t.freeVars := by rfl
 
@@ -262,15 +287,19 @@ def eval {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
 @[simp] lemma eval_var {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     (v : ∀ t, α t → M t) {t : NRType} (x : α t) :
     (NRTerm.var x).eval M v = v t x := by rfl
+
 @[simp] lemma eval_unit {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     (v : ∀ t, α t → M t) :
     (NRTerm.unit (α := α)).eval M v = NRStructure.unitVal := by rfl
+
 @[simp] lemma eval_pair {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     (v : ∀ t, α t → M t) {t₁ t₂ : NRType} (t₁' : NRTerm α t₁) (t₂' : NRTerm α t₂) :
     (NRTerm.pair t₁' t₂').eval M v = NRStructure.pair (t₁'.eval M v) (t₂'.eval M v) := by rfl
+
 @[simp] lemma eval_fst {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     (v : ∀ t, α t → M t) {t₁ t₂ : NRType} (t : NRTerm α (.prod t₁ t₂)) :
     t.fst.eval M v = NRStructure.fst (t.eval M v) := by rfl
+
 @[simp] lemma eval_snd {α : NRType → Type v} (M : NRType → Type u) [NRStructure M]
     (v : ∀ t, α t → M t) {t₁ t₂ : NRType} (t : NRTerm α (.prod t₁ t₂)) :
     t.snd.eval M v = NRStructure.snd (t.eval M v) := by rfl
@@ -359,19 +388,26 @@ def size {α : NRType → Type v} : ∀ {Γ : List NRType}, Delta0BoundedFormula
 
 @[simp] lemma size_eqUr {α : NRType → Type v} {Γ : List NRType} (t₁ t₂ : NRTermIn α Γ .ur) :
     (Delta0BoundedFormula.eqUr t₁ t₂).size = 1 + t₁.size + t₂.size := by rfl
+
 @[simp] lemma size_neUr {α : NRType → Type v} {Γ : List NRType} (t₁ t₂ : NRTermIn α Γ .ur) :
     (Delta0BoundedFormula.neUr t₁ t₂).size = 1 + t₁.size + t₂.size := by rfl
+
 @[simp] lemma size_top {α : NRType → Type v} {Γ : List NRType} :
     (Delta0BoundedFormula.top (α := α) (Γ := Γ)).size = 1 := by rfl
+
 @[simp] lemma size_bot {α : NRType → Type v} {Γ : List NRType} :
     (Delta0BoundedFormula.bot (α := α) (Γ := Γ)).size = 1 := by rfl
+
 @[simp] lemma size_or {α : NRType → Type v} {Γ : List NRType} (φ ψ : Delta0BoundedFormula α Γ) :
     (φ.or ψ).size = 1 + φ.size + ψ.size := by rfl
+
 @[simp] lemma size_and {α : NRType → Type v} {Γ : List NRType} (φ ψ : Delta0BoundedFormula α Γ) :
     (φ.and ψ).size = 1 + φ.size + ψ.size := by rfl
+
 @[simp] lemma size_allMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     (Delta0BoundedFormula.allMem b φ).size = 1 + b.size + φ.size := by rfl
+
 @[simp] lemma size_exMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     (Delta0BoundedFormula.exMem b φ).size = 1 + b.size + φ.size := by rfl
@@ -389,19 +425,26 @@ def IsAtomic {α : NRType → Type v} : ∀ {Γ : List NRType}, Delta0BoundedFor
 
 @[simp] lemma isAtomic_eqUr {α : NRType → Type v} {Γ : List NRType}
     (t₁ t₂ : NRTermIn α Γ .ur) : (Delta0BoundedFormula.eqUr t₁ t₂).IsAtomic := trivial
+
 @[simp] lemma isAtomic_neUr {α : NRType → Type v} {Γ : List NRType}
     (t₁ t₂ : NRTermIn α Γ .ur) : (Delta0BoundedFormula.neUr t₁ t₂).IsAtomic := trivial
+
 @[simp] lemma not_isAtomic_top {α : NRType → Type v} {Γ : List NRType} :
     ¬ (Delta0BoundedFormula.top (α := α) (Γ := Γ)).IsAtomic := not_false
+
 @[simp] lemma not_isAtomic_bot {α : NRType → Type v} {Γ : List NRType} :
     ¬ (Delta0BoundedFormula.bot (α := α) (Γ := Γ)).IsAtomic := not_false
+
 @[simp] lemma not_isAtomic_or {α : NRType → Type v} {Γ : List NRType}
     (φ ψ : Delta0BoundedFormula α Γ) : ¬ (φ.or ψ).IsAtomic := not_false
+
 @[simp] lemma not_isAtomic_and {α : NRType → Type v} {Γ : List NRType}
     (φ ψ : Delta0BoundedFormula α Γ) : ¬ (φ.and ψ).IsAtomic := not_false
+
 @[simp] lemma not_isAtomic_allMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     ¬ (Delta0BoundedFormula.allMem b φ).IsAtomic := not_false
+
 @[simp] lemma not_isAtomic_exMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     ¬ (Delta0BoundedFormula.exMem b φ).IsAtomic := not_false
@@ -418,19 +461,26 @@ def IsExistentialLeading {α : NRType → Type v} :
 
 @[simp] lemma isEL_eqUr {α : NRType → Type v} {Γ : List NRType} (t₁ t₂ : NRTermIn α Γ .ur) :
     (Delta0BoundedFormula.eqUr t₁ t₂).IsExistentialLeading := trivial
+
 @[simp] lemma isEL_neUr {α : NRType → Type v} {Γ : List NRType} (t₁ t₂ : NRTermIn α Γ .ur) :
     (Delta0BoundedFormula.neUr t₁ t₂).IsExistentialLeading := trivial
+
 @[simp] lemma isEL_bot {α : NRType → Type v} {Γ : List NRType} :
     (Delta0BoundedFormula.bot (α := α) (Γ := Γ)).IsExistentialLeading := trivial
+
 @[simp] lemma isEL_exMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     (Delta0BoundedFormula.exMem b φ).IsExistentialLeading := trivial
+
 @[simp] lemma not_isEL_top {α : NRType → Type v} {Γ : List NRType} :
     ¬ (Delta0BoundedFormula.top (α := α) (Γ := Γ)).IsExistentialLeading := not_false
+
 @[simp] lemma not_isEL_or {α : NRType → Type v} {Γ : List NRType}
     (φ ψ : Delta0BoundedFormula α Γ) : ¬ (φ.or ψ).IsExistentialLeading := not_false
+
 @[simp] lemma not_isEL_and {α : NRType → Type v} {Γ : List NRType}
     (φ ψ : Delta0BoundedFormula α Γ) : ¬ (φ.and ψ).IsExistentialLeading := not_false
+
 @[simp] lemma not_isEL_allMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     ¬ (Delta0BoundedFormula.allMem b φ).IsExistentialLeading := not_false
@@ -449,19 +499,26 @@ def neg {α : NRType → Type v} :
 
 @[simp] lemma neg_eqUr {α : NRType → Type v} {Γ : List NRType} (t₁ t₂ : NRTermIn α Γ .ur) :
     (Delta0BoundedFormula.eqUr t₁ t₂).neg = .neUr t₁ t₂ := by rfl
+
 @[simp] lemma neg_neUr {α : NRType → Type v} {Γ : List NRType} (t₁ t₂ : NRTermIn α Γ .ur) :
     (Delta0BoundedFormula.neUr t₁ t₂).neg = .eqUr t₁ t₂ := by rfl
+
 @[simp] lemma neg_top {α : NRType → Type v} {Γ : List NRType} :
     (Delta0BoundedFormula.top (α := α) (Γ := Γ)).neg = .bot := by rfl
+
 @[simp] lemma neg_bot {α : NRType → Type v} {Γ : List NRType} :
     (Delta0BoundedFormula.bot (α := α) (Γ := Γ)).neg = .top := by rfl
+
 @[simp] lemma neg_or {α : NRType → Type v} {Γ : List NRType} (φ ψ : Delta0BoundedFormula α Γ) :
     (φ.or ψ).neg = φ.neg.and ψ.neg := by rfl
+
 @[simp] lemma neg_and {α : NRType → Type v} {Γ : List NRType} (φ ψ : Delta0BoundedFormula α Γ) :
     (φ.and ψ).neg = φ.neg.or ψ.neg := by rfl
+
 @[simp] lemma neg_allMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     (Delta0BoundedFormula.allMem b φ).neg = .exMem b φ.neg := by rfl
+
 @[simp] lemma neg_exMem {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     (Delta0BoundedFormula.exMem b φ).neg = .allMem b φ.neg := by rfl
@@ -520,9 +577,11 @@ def liftTermSubst {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : Lis
     (σ : ∀ ⦃t⦄, α t ⊕ BVar Γ t → NRTermIn β Δ t) {s₀ t : NRType} (a : α t) :
     liftTermSubst σ (s₀ := s₀) (.inl a) = (σ (.inl a)).mapVars (fun _ x ↦ x.map id BVar.succ) := by
   rfl
+
 @[simp] lemma liftTermSubst_inr_zero {α : NRType → Type v} {β : NRType → Type w}
     {Γ Δ : List NRType} (σ : ∀ ⦃t⦄, α t ⊕ BVar Γ t → NRTermIn β Δ t) {s₀ : NRType} :
     liftTermSubst σ (s₀ := s₀) (.inr .zero) = .var (.inr .zero) := by rfl
+
 @[simp] lemma liftTermSubst_inr_succ {α : NRType → Type v} {β : NRType → Type w}
     {Γ Δ : List NRType} (σ : ∀ ⦃t⦄, α t ⊕ BVar Γ t → NRTermIn β Δ t) {s₀ t : NRType}
     (b : BVar Γ t) :
@@ -546,26 +605,33 @@ def substTerm {α : NRType → Type v} {β : NRType → Type w} :
 @[simp] lemma substTerm_eqUr {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (σ : ∀ ⦃t⦄, α t ⊕ BVar Γ t → NRTermIn β Δ t) (t₁ t₂ : NRTermIn α Γ .ur) :
     (Delta0BoundedFormula.eqUr t₁ t₂).substTerm σ = .eqUr (t₁.subst σ) (t₂.subst σ) := by rfl
+
 @[simp] lemma substTerm_neUr {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (σ : ∀ ⦃t⦄, α t ⊕ BVar Γ t → NRTermIn β Δ t) (t₁ t₂ : NRTermIn α Γ .ur) :
     (Delta0BoundedFormula.neUr t₁ t₂).substTerm σ = .neUr (t₁.subst σ) (t₂.subst σ) := by rfl
+
 @[simp] lemma substTerm_top {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (σ : ∀ ⦃t⦄, α t ⊕ BVar Γ t → NRTermIn β Δ t) :
     (Delta0BoundedFormula.top (α := α) (Γ := Γ)).substTerm σ = .top := by rfl
+
 @[simp] lemma substTerm_bot {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (σ : ∀ ⦃t⦄, α t ⊕ BVar Γ t → NRTermIn β Δ t) :
     (Delta0BoundedFormula.bot (α := α) (Γ := Γ)).substTerm σ = .bot := by rfl
+
 @[simp] lemma substTerm_or {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (σ : ∀ ⦃t⦄, α t ⊕ BVar Γ t → NRTermIn β Δ t) (φ ψ : Delta0BoundedFormula α Γ) :
     (φ.or ψ).substTerm σ = (φ.substTerm σ).or (ψ.substTerm σ) := by rfl
+
 @[simp] lemma substTerm_and {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (σ : ∀ ⦃t⦄, α t ⊕ BVar Γ t → NRTermIn β Δ t) (φ ψ : Delta0BoundedFormula α Γ) :
     (φ.and ψ).substTerm σ = (φ.substTerm σ).and (ψ.substTerm σ) := by rfl
+
 @[simp] lemma substTerm_allMem {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     {t : NRType} (σ : ∀ ⦃r⦄, α r ⊕ BVar Γ r → NRTermIn β Δ r)
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     (Delta0BoundedFormula.allMem b φ).substTerm σ =
       .allMem (b.subst σ) (φ.substTerm (liftTermSubst σ)) := by rfl
+
 @[simp] lemma substTerm_exMem {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     {t : NRType} (σ : ∀ ⦃r⦄, α r ⊕ BVar Γ r → NRTermIn β Δ r)
     (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
@@ -656,17 +722,22 @@ lemma shiftTerm_def {α : NRType → Type v} {Γ : List NRType} {s₀ t : NRType
 @[simp] lemma shiftTerm_var_inl {α : NRType → Type v} {Γ : List NRType} {s₀ t : NRType}
     (a : α t) :
     shiftTerm (s₀ := s₀) (NRTerm.var (.inl a) : NRTermIn α Γ t) = .var (.inl a) := by rfl
+
 @[simp] lemma shiftTerm_var_inr {α : NRType → Type v} {Γ : List NRType} {s₀ t : NRType}
     (b : BVar Γ t) :
     shiftTerm (s₀ := s₀) (NRTerm.var (.inr b) : NRTermIn α Γ t) = .var (.inr b.succ) := by rfl
+
 @[simp] lemma shiftTerm_unit {α : NRType → Type v} {Γ : List NRType} {s₀ : NRType} :
     shiftTerm (s₀ := s₀) (NRTerm.unit : NRTermIn α Γ .unit) = .unit := by rfl
+
 @[simp] lemma shiftTerm_pair {α : NRType → Type v} {Γ : List NRType} {s₀ t₁ t₂ : NRType}
     (u₁ : NRTermIn α Γ t₁) (u₂ : NRTermIn α Γ t₂) :
     shiftTerm (s₀ := s₀) (NRTerm.pair u₁ u₂) = .pair (shiftTerm u₁) (shiftTerm u₂) := by rfl
+
 @[simp] lemma shiftTerm_fst {α : NRType → Type v} {Γ : List NRType} {s₀ t₁ t₂ : NRType}
     (u : NRTermIn α Γ (.prod t₁ t₂)) :
     shiftTerm (s₀ := s₀) u.fst = (shiftTerm u).fst := by rfl
+
 @[simp] lemma shiftTerm_snd {α : NRType → Type v} {Γ : List NRType} {s₀ t₁ t₂ : NRType}
     (u : NRTermIn α Γ (.prod t₁ t₂)) :
     shiftTerm (s₀ := s₀) u.snd = (shiftTerm u).snd := by rfl
@@ -686,20 +757,27 @@ def freeVars {α : NRType → Type v} [∀ t, DecidableEq (α t)] :
 @[simp] lemma freeVars_eqUr {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     (t₁ t₂ : NRTermIn α Γ .ur) :
     (Delta0BoundedFormula.eqUr t₁ t₂).freeVars = t₁.freeVars ∪ t₂.freeVars := by rfl
+
 @[simp] lemma freeVars_neUr {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     (t₁ t₂ : NRTermIn α Γ .ur) :
     (Delta0BoundedFormula.neUr t₁ t₂).freeVars = t₁.freeVars ∪ t₂.freeVars := by rfl
+
 @[simp] lemma freeVars_top {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType} :
     (Delta0BoundedFormula.top (α := α) (Γ := Γ)).freeVars = ∅ := by rfl
+
 @[simp] lemma freeVars_bot {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType} :
     (Delta0BoundedFormula.bot (α := α) (Γ := Γ)).freeVars = ∅ := by rfl
+
 @[simp] lemma freeVars_or {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     (φ ψ : Delta0BoundedFormula α Γ) : (φ.or ψ).freeVars = φ.freeVars ∪ ψ.freeVars := by rfl
+
 @[simp] lemma freeVars_and {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     (φ ψ : Delta0BoundedFormula α Γ) : (φ.and ψ).freeVars = φ.freeVars ∪ ψ.freeVars := by rfl
+
 @[simp] lemma freeVars_allMem {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     {t : NRType} (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     (Delta0BoundedFormula.allMem b φ).freeVars = b.freeVars ∪ φ.freeVars := by rfl
+
 @[simp] lemma freeVars_exMem {α : NRType → Type v} [∀ t, DecidableEq (α t)] {Γ : List NRType}
     {t : NRType} (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (t :: Γ)) :
     (Delta0BoundedFormula.exMem b φ).freeVars = b.freeVars ∪ φ.freeVars := by rfl
@@ -723,8 +801,10 @@ def equivExt {α : NRType → Type v} :
 
 @[simp] lemma equivExt_ur {α : NRType → Type v} {Γ : List NRType} (u₁ u₂ : NRTermIn α Γ .ur) :
     equivExt .ur u₁ u₂ = .eqUr u₁ u₂ := by rfl
+
 @[simp] lemma equivExt_unit {α : NRType → Type v} {Γ : List NRType}
     (u₁ u₂ : NRTermIn α Γ .unit) : equivExt .unit u₁ u₂ = .top := by rfl
+
 @[simp] lemma equivExt_prod {α : NRType → Type v} {Γ : List NRType} {t₁ t₂ : NRType}
     (u₁ u₂ : NRTermIn α Γ (.prod t₁ t₂)) :
     equivExt (.prod t₁ t₂) u₁ u₂ = (equivExt t₁ u₁.fst u₂.fst).and (equivExt t₂ u₁.snd u₂.snd) := by
@@ -768,13 +848,16 @@ def allOcc {α : NRType → Type v} :
 @[simp] lemma allOcc_nil {α : NRType → Type v} {t : NRType} {Γ : List NRType}
     (b : NRTermIn α Γ t) (φ : Delta0BoundedFormula α (t :: Γ)) :
     allOcc .nil b φ = φ.open0 b := by rfl
+
 @[simp] lemma allOcc_mem {α : NRType → Type v} {t u : NRType} {Γ : List NRType}
     (p : SubtypeOcc t u) (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (u :: Γ)) :
     allOcc p.mem b φ = .allMem b (allOcc p (.var (.inr .zero)) φ.weakenBound1) := by rfl
+
 @[simp] lemma allOcc_fst {α : NRType → Type v} {t₁ t₂ u : NRType} {Γ : List NRType}
     (p : SubtypeOcc t₁ u) (b : NRTermIn α Γ (.prod t₁ t₂))
     (φ : Delta0BoundedFormula α (u :: Γ)) :
     allOcc (SubtypeOcc.fst (t₂ := t₂) p) b φ = allOcc p b.fst φ := by rfl
+
 @[simp] lemma allOcc_snd {α : NRType → Type v} {t₁ t₂ u : NRType} {Γ : List NRType}
     (p : SubtypeOcc t₂ u) (b : NRTermIn α Γ (.prod t₁ t₂))
     (φ : Delta0BoundedFormula α (u :: Γ)) :
@@ -793,13 +876,16 @@ def exOcc {α : NRType → Type v} :
 @[simp] lemma exOcc_nil {α : NRType → Type v} {t : NRType} {Γ : List NRType}
     (b : NRTermIn α Γ t) (φ : Delta0BoundedFormula α (t :: Γ)) :
     exOcc .nil b φ = φ.open0 b := by rfl
+
 @[simp] lemma exOcc_mem {α : NRType → Type v} {t u : NRType} {Γ : List NRType}
     (p : SubtypeOcc t u) (b : NRTermIn α Γ (.set t)) (φ : Delta0BoundedFormula α (u :: Γ)) :
     exOcc p.mem b φ = .exMem b (exOcc p (.var (.inr .zero)) φ.weakenBound1) := by rfl
+
 @[simp] lemma exOcc_fst {α : NRType → Type v} {t₁ t₂ u : NRType} {Γ : List NRType}
     (p : SubtypeOcc t₁ u) (b : NRTermIn α Γ (.prod t₁ t₂))
     (φ : Delta0BoundedFormula α (u :: Γ)) :
     exOcc (SubtypeOcc.fst (t₂ := t₂) p) b φ = exOcc p b.fst φ := by rfl
+
 @[simp] lemma exOcc_snd {α : NRType → Type v} {t₁ t₂ u : NRType} {Γ : List NRType}
     (p : SubtypeOcc t₂ u) (b : NRTermIn α Γ (.prod t₁ t₂))
     (φ : Delta0BoundedFormula α (u :: Γ)) :
@@ -824,6 +910,7 @@ lemma envSum_def {α : NRType → Type v} {M : NRType → Type u} {Γ : List NRT
 @[simp] lemma envSum_inl {α : NRType → Type v} {M : NRType → Type u} {Γ : List NRType}
     (v : ∀ t, α t → M t) (xs : ∀ ⦃t⦄, BVar Γ t → M t) {t : NRType} (a : α t) :
     envSum v xs t (.inl a) = v t a := by rfl
+
 @[simp] lemma envSum_inr {α : NRType → Type v} {M : NRType → Type u} {Γ : List NRType}
     (v : ∀ t, α t → M t) (xs : ∀ ⦃t⦄, BVar Γ t → M t) {t : NRType} (b : BVar Γ t) :
     envSum v xs t (.inr b) = xs b := by rfl

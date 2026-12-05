@@ -201,10 +201,13 @@ theorem bijective_diag (h : IsBiquandle overAct underAct) :
 
 @[simp, grind =] theorem overEquiv_apply (h : IsBiquandle overAct underAct) (x y : X) :
     h.overEquiv y x = overAct x y := rfl
+
 @[simp, grind =] theorem underEquiv_apply (h : IsBiquandle overAct underAct) (y x : X) :
     h.underEquiv x y = underAct y x := rfl
+
 @[simp, grind =] theorem switchEquiv_apply (h : IsBiquandle overAct underAct) (p : X × X) :
     h.switchEquiv p = (underAct p.2 p.1, overAct p.1 p.2) := rfl
+
 @[simp, grind =] theorem diagEquiv_apply (h : IsBiquandle overAct underAct) (x : X) :
     h.diagEquiv x = overAct x x := rfl
 
@@ -219,75 +222,100 @@ variable {X : Type*} [Biquandle X]
 
 /-- Diagonal identity $x^x = x_x$ in a biquandle `X`. -/
 theorem diag_eq (x : X) : overAct x x = underAct x x := (isBiquandle (X := X)).diag_eq x
+
 /-- Bijectivity of $x \mapsto x^y$ in a biquandle `X`. -/
 theorem bijective_overAct (y : X) : Function.Bijective (fun x : X ↦ overAct x y) :=
   (isBiquandle (X := X)).bijective_overAct y
+
 /-- Bijectivity of $y \mapsto y_x$ in a biquandle `X`. -/
 theorem bijective_underAct (x : X) : Function.Bijective (fun y : X ↦ underAct y x) :=
   (isBiquandle (X := X)).bijective_underAct x
+
 /-- Bijectivity of the switch map $(x, y) \mapsto (y_x, x^y)$ in a biquandle `X`. -/
 theorem bijective_switch :
     Function.Bijective (fun p : X × X ↦ (underAct p.2 p.1, overAct p.1 p.2)) :=
   (isBiquandle (X := X)).bijective_switch
+
 /-- Bijectivity of the diagonal map $x \mapsto x^x$ in a biquandle `X`. -/
 theorem bijective_diag : Function.Bijective (fun x : X ↦ overAct x x) :=
   (isBiquandle (X := X)).bijective_diag
+
 /-- First exchange law $(x^y)^{(z^y)} = (x^z)^{(y_z)}$ in a biquandle `X`. -/
 theorem exchange_over_over (x y z : X) :
     overAct (overAct x y) (overAct z y) = overAct (overAct x z) (underAct y z) :=
   (isBiquandle (X := X)).exchange_over_over x y z
+
 /-- Second exchange law $(x^y)_{(z^y)} = (x_z)^{(y_z)}$ in a biquandle `X`. -/
 theorem exchange_over_under (x y z : X) :
     underAct (overAct x y) (overAct z y) = overAct (underAct x z) (underAct y z) :=
   (isBiquandle (X := X)).exchange_over_under x y z
+
 /-- Third exchange law $(x_y)_{(z_y)} = (x_z)_{(y^z)}$ in a biquandle `X`. -/
 theorem exchange_under_under (x y z : X) :
     underAct (underAct x y) (underAct z y) = underAct (underAct x z) (overAct y z) :=
   (isBiquandle (X := X)).exchange_under_under x y z
+
 /-- If $a^b = b_a$ in a biquandle `X`, then $a = b$. -/
 theorem eq_of_overAct_eq_underAct {a b : X} (hab : overAct a b = underAct b a) : a = b :=
   (isBiquandle (X := X)).eq_of_overAct_eq_underAct hab
 
 /-- Over-action equivalence $x \mapsto x^y$ on a biquandle `X`. -/
 @[expose] noncomputable def overEquiv (y : X) : X ≃ X := (isBiquandle (X := X)).overEquiv y
+
 /-- Under-action equivalence $y \mapsto y_x$ on a biquandle `X`. -/
 @[expose] noncomputable def underEquiv (x : X) : X ≃ X := (isBiquandle (X := X)).underEquiv x
+
 variable (X) in
 /-- Switch equivalence $(x, y) \mapsto (y_x, x^y)$ on $X \times X$ for a biquandle `X`. -/
 @[expose] noncomputable def switchEquiv : X × X ≃ X × X := (isBiquandle (X := X)).switchEquiv
+
 variable (X) in
 /-- Diagonal equivalence $x \mapsto x^x$ ($= x_x$) on a biquandle `X`. -/
 @[expose] noncomputable def diagEquiv : X ≃ X := (isBiquandle (X := X)).diagEquiv
 
 @[simp, grind =] theorem overEquiv_apply (x y : X) : overEquiv y x = overAct x y := rfl
+
 @[simp, grind =] theorem overAct_overEquiv_symm (x y : X) : overAct ((overEquiv y).symm x) y = x :=
   (overEquiv y).apply_symm_apply x
+
 @[simp, grind =] theorem overEquiv_symm_overAct (x y : X) : (overEquiv y).symm (overAct x y) = x :=
   (overEquiv y).symm_apply_apply x
+
 @[simp, grind =] theorem underEquiv_apply (y x : X) : underEquiv x y = underAct y x := rfl
+
 @[simp, grind =] theorem underAct_underEquiv_symm (y x : X) :
     underAct ((underEquiv x).symm y) x = y := (underEquiv x).apply_symm_apply y
+
 @[simp, grind =] theorem underEquiv_symm_underAct (y x : X) :
     (underEquiv x).symm (underAct y x) = y := (underEquiv x).symm_apply_apply y
+
 @[simp, grind =] theorem switchEquiv_apply (p : X × X) :
     switchEquiv X p = (underAct p.2 p.1, overAct p.1 p.2) := rfl
+
 @[simp, grind =] theorem underAct_switchEquiv_symm (p : X × X) :
     underAct ((switchEquiv X).symm p).2 ((switchEquiv X).symm p).1 = p.1 :=
   congrArg Prod.fst ((switchEquiv X).apply_symm_apply p)
+
 @[simp, grind =] theorem overAct_switchEquiv_symm (p : X × X) :
     overAct ((switchEquiv X).symm p).1 ((switchEquiv X).symm p).2 = p.2 :=
   congrArg Prod.snd ((switchEquiv X).apply_symm_apply p)
+
 @[simp, grind =] theorem switchEquiv_symm_pair (x y : X) :
     (switchEquiv X).symm (underAct y x, overAct x y) = (x, y) :=
   (switchEquiv X).symm_apply_apply (x, y)
+
 @[simp, grind =] theorem diagEquiv_apply (x : X) : diagEquiv X x = overAct x x := rfl
+
 @[simp, grind =] theorem overAct_diagEquiv_symm (x : X) :
     overAct ((diagEquiv X).symm x) ((diagEquiv X).symm x) = x := (diagEquiv X).apply_symm_apply x
+
 @[simp, grind =] theorem underAct_diagEquiv_symm (x : X) :
     underAct ((diagEquiv X).symm x) ((diagEquiv X).symm x) = x :=
   (diag_eq _).symm.trans (overAct_diagEquiv_symm x)
+
 @[simp, grind =] theorem diagEquiv_symm_overAct (x : X) : (diagEquiv X).symm (overAct x x) = x :=
   (diagEquiv X).symm_apply_apply x
+
 @[simp, grind =] theorem diagEquiv_symm_underAct (x : X) : (diagEquiv X).symm (underAct x x) = x :=
   by rw [← diag_eq x, diagEquiv_symm_overAct]
 
@@ -347,6 +375,7 @@ end BiquandleStruct
 
 @[simp, grind =] theorem toStruct_overAct (X : Type*) [Biquandle X] :
     (toStruct X).overAct = overAct := rfl
+
 @[simp, grind =] theorem toStruct_underAct (X : Type*) [Biquandle X] :
     (toStruct X).underAct = underAct := rfl
 
@@ -421,6 +450,7 @@ variable (X) in
   map_underAct' _ _ := rfl
 
 @[simp, grind =] theorem id_apply (x : X) : id X x = x := rfl
+
 @[simp] theorem coe_id : ⇑(id X) = _root_.id := rfl
 
 /-- Composition of biquandle homomorphisms. -/
@@ -431,9 +461,12 @@ variable (X) in
 
 @[simp, grind =] theorem comp_apply (g : BiquandleHom Y Z) (f : BiquandleHom X Y) (x : X) :
     g.comp f x = g (f x) := rfl
+
 @[simp] theorem coe_comp (g : BiquandleHom Y Z) (f : BiquandleHom X Y) :
     ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp] theorem comp_id (f : BiquandleHom X Y) : f.comp (id X) = f := by ext x; rfl
+
 @[simp] theorem id_comp (f : BiquandleHom X Y) : (id Y).comp f = f := by ext x; rfl
 
 /-- Associativity of biquandle homomorphism composition. -/
@@ -492,8 +525,11 @@ instance instEquivLike : EquivLike (BiquandleEquiv X Y) X Y where
     cases e₁; cases e₂; congr; exact Equiv.coe_fn_injective h₁
 
 @[simp] theorem toEquiv_eq_coe (e : BiquandleEquiv X Y) : e.toEquiv = e := rfl
+
 @[simp] theorem coe_toEquiv (e : BiquandleEquiv X Y) : ⇑(e : X ≃ Y) = e := rfl
+
 @[simp] theorem coe_toBiquandleHom (e : BiquandleEquiv X Y) : ⇑e.toBiquandleHom = e := rfl
+
 @[simp] theorem toFun_eq_coe (e : BiquandleEquiv X Y) : e.toFun = e := rfl
 
 /-- Two biquandle isomorphisms are equal iff they agree pointwise. -/
@@ -502,15 +538,18 @@ instance instEquivLike : EquivLike (BiquandleEquiv X Y) X Y where
 
 @[simp, grind =] theorem map_overAct (e : BiquandleEquiv X Y) (x y : X) :
     e (overAct x y) = overAct (e x) (e y) := e.map_overAct' x y
+
 @[simp, grind =] theorem map_underAct (e : BiquandleEquiv X Y) (x y : X) :
     e (underAct x y) = underAct (e x) (e y) := e.map_underAct' x y
 
 /-- Bijectivity of a biquandle isomorphism. -/
 protected theorem bijective (e : BiquandleEquiv X Y) : Function.Bijective e :=
   EquivLike.bijective e
+
 /-- Injectivity of a biquandle isomorphism. -/
 protected theorem injective (e : BiquandleEquiv X Y) : Function.Injective e :=
   EquivLike.injective e
+
 /-- Surjectivity of a biquandle isomorphism. -/
 protected theorem surjective (e : BiquandleEquiv X Y) : Function.Surjective e :=
   EquivLike.surjective e
@@ -526,6 +565,7 @@ variable (X) in
 instance instInhabited : Inhabited (BiquandleEquiv X X) := ⟨refl X⟩
 
 @[simp, grind =] theorem refl_apply (x : X) : refl X x = x := rfl
+
 @[simp] theorem coe_refl : ⇑(refl X) = _root_.id := rfl
 
 /-- Inverse biquandle isomorphism: the set-theoretic inverse of a biquandle isomorphism preserves
@@ -544,12 +584,17 @@ both `overAct` and `underAct`. -/
         (congrArg₂ underAct (e.right_inv u).symm (e.right_inv v).symm) }
 
 @[simp] theorem coe_toEquiv_symm (e : BiquandleEquiv X Y) : ⇑(e : X ≃ Y).symm = e.symm := rfl
+
 @[simp] theorem invFun_eq_symm (e : BiquandleEquiv X Y) : e.invFun = e.symm := rfl
+
 @[simp, grind =] theorem symm_symm (e : BiquandleEquiv X Y) : e.symm.symm = e := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : BiquandleEquiv X Y) (x : X) : e.symm (e x) = x :=
   e.toEquiv.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply (e : BiquandleEquiv X Y) (y : Y) : e (e.symm y) = y :=
   e.toEquiv.apply_symm_apply y
+
 @[simp] theorem refl_symm : (refl X).symm = refl X := rfl
 
 /-- Composition of biquandle isomorphisms in diagram order (`(e₁.trans e₂) x = e₂ (e₁ x)`). -/
@@ -561,16 +606,22 @@ def trans (e₁ : BiquandleEquiv X Y) (e₂ : BiquandleEquiv Y Z) : BiquandleEqu
 
 @[simp, grind =] theorem trans_apply (e₁ : BiquandleEquiv X Y) (e₂ : BiquandleEquiv Y Z) (x : X) :
     (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 @[simp] theorem coe_trans (e₁ : BiquandleEquiv X Y) (e₂ : BiquandleEquiv Y Z) :
     ⇑(e₁.trans e₂) = e₂ ∘ e₁ := rfl
+
 @[simp, grind =] theorem trans_refl (e : BiquandleEquiv X Y) : e.trans (refl Y) = e := by
   ext x; rfl
+
 @[simp, grind =] theorem refl_trans (e : BiquandleEquiv X Y) : (refl X).trans e = e := by
   ext x; rfl
+
 theorem trans_assoc (e₁ : BiquandleEquiv X Y) (e₂ : BiquandleEquiv Y Z)
     (e₃ : BiquandleEquiv Z W) : (e₁.trans e₂).trans e₃ = e₁.trans (e₂.trans e₃) := by ext x; rfl
+
 @[simp, grind =] theorem symm_trans_self (e : BiquandleEquiv X Y) : e.symm.trans e = refl Y := by
   ext x; simp
+
 @[simp, grind =] theorem self_trans_symm (e : BiquandleEquiv X Y) : e.trans e.symm = refl X := by
   ext x; simp
 
@@ -583,16 +634,20 @@ theorem trans_assoc (e₁ : BiquandleEquiv X Y) (e₂ : BiquandleEquiv Y Z)
 
 @[simp, grind =] theorem ofBijective_apply (f : BiquandleHom X Y) (hf : Function.Bijective f)
     (x : X) : ofBijective f hf x = f x := rfl
+
 @[simp, grind =] theorem map_overEquiv_symm (e : BiquandleEquiv X Y) (x y : X) :
     e ((overEquiv y).symm x) = (overEquiv (e y)).symm (e x) :=
   e.toBiquandleHom.map_overEquiv_symm x y
+
 @[simp, grind =] theorem map_underEquiv_symm (e : BiquandleEquiv X Y) (y x : X) :
     e ((underEquiv x).symm y) = (underEquiv (e x)).symm (e y) :=
   e.toBiquandleHom.map_underEquiv_symm y x
+
 @[simp, grind =] theorem map_switchEquiv_symm (e : BiquandleEquiv X Y) (p : X × X) :
     (e ((switchEquiv X).symm p).1, e ((switchEquiv X).symm p).2) =
       (switchEquiv Y).symm (e p.1, e p.2) :=
   e.toBiquandleHom.map_switchEquiv_symm p
+
 @[simp, grind =] theorem map_diagEquiv_symm (e : BiquandleEquiv X Y) (x : X) :
     e ((diagEquiv X).symm x) = (diagEquiv Y).symm (e x) :=
   e.toBiquandleHom.map_diagEquiv_symm x
@@ -625,6 +680,7 @@ namespace OfQuandle
 variable {Q : Type*}
 
 @[simp] theorem val_ofVal (q : Q) : (ofVal q).val = q := rfl
+
 @[simp] theorem ofVal_val (x : OfQuandle Q) : ofVal x.val = x := rfl
 
 variable (Q) in
@@ -632,14 +688,20 @@ variable (Q) in
 @[expose] def equiv : OfQuandle Q ≃ Q := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem equiv_apply (x : OfQuandle Q) : equiv Q x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (q : Q) : (equiv Q).symm q = ofVal q := rfl
 
 instance instNonempty [h : Nonempty Q] : Nonempty (OfQuandle Q) := h.map ofVal
+
 instance instInhabited [Inhabited Q] : Inhabited (OfQuandle Q) := ⟨ofVal default⟩
+
 instance instNontrivial [Nontrivial Q] : Nontrivial (OfQuandle Q) :=
   (equiv Q).symm.injective.nontrivial
+
 instance instFinite [Finite Q] : Finite (OfQuandle Q) := Finite.of_equiv Q (equiv Q).symm
+
 instance instFintype [Fintype Q] : Fintype (OfQuandle Q) := Fintype.ofEquiv Q (equiv Q).symm
+
 instance instDecidableEq [DecidableEq Q] : DecidableEq (OfQuandle Q) := (equiv Q).decidableEq
 
 /-- Canonical biquandle structure on `Biquandle.OfQuandle Q` for any `[Quandle Q]`. -/
@@ -663,6 +725,7 @@ instance instBiquandle [Quandle Q] : Biquandle (OfQuandle Q) where
 
 @[simp, grind =] theorem overAct_eq [Quandle Q] (x y : OfQuandle Q) :
     overAct x y = ofVal (y.val ◃ x.val) := rfl
+
 @[simp, grind =] theorem underAct_eq [Quandle Q] (y x : OfQuandle Q) : underAct y x = y := rfl
 
 end OfQuandle
@@ -706,6 +769,7 @@ namespace Trivial
 variable {X : Type*}
 
 @[simp] theorem val_ofVal (x : X) : (ofVal x).val = x := rfl
+
 @[simp] theorem ofVal_val (x : Trivial X) : ofVal x.val = x := rfl
 
 variable (X) in
@@ -713,14 +777,20 @@ variable (X) in
 @[expose] def equiv : Trivial X ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem equiv_apply (x : Trivial X) : equiv X x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv X).symm x = ofVal x := rfl
 
 instance instNonempty [h : Nonempty X] : Nonempty (Trivial X) := h.map ofVal
+
 instance instInhabited [Inhabited X] : Inhabited (Trivial X) := ⟨ofVal default⟩
+
 instance instNontrivial [Nontrivial X] : Nontrivial (Trivial X) :=
   (equiv X).symm.injective.nontrivial
+
 instance instFinite [Finite X] : Finite (Trivial X) := Finite.of_equiv X (equiv X).symm
+
 instance instFintype [Fintype X] : Fintype (Trivial X) := Fintype.ofEquiv X (equiv X).symm
+
 instance instDecidableEq [DecidableEq X] : DecidableEq (Trivial X) := (equiv X).decidableEq
 
 /-- Trivial biquandle structure on `Biquandle.Trivial X` (`x^y = x`, `y_x = y`). -/
@@ -733,6 +803,7 @@ instance instBiquandle : Biquandle (Trivial X) where
     ⟨fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩⟩
 
 @[simp, grind =] theorem overAct_eq (x y : Trivial X) : overAct x y = x := rfl
+
 @[simp, grind =] theorem underAct_eq (y x : Trivial X) : underAct y x = y := rfl
 
 end Trivial
@@ -761,6 +832,7 @@ namespace ConstAction
 variable {X : Type*} {σ : X ≃ X}
 
 @[simp] theorem val_ofVal (x : X) : (ofVal x : ConstAction σ).val = x := rfl
+
 @[simp] theorem ofVal_val (x : ConstAction σ) : ofVal x.val = x := rfl
 
 variable (σ) in
@@ -768,14 +840,20 @@ variable (σ) in
 @[expose] def equiv : ConstAction σ ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem equiv_apply (x : ConstAction σ) : equiv σ x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv σ).symm x = ofVal x := rfl
 
 instance instNonempty [h : Nonempty X] : Nonempty (ConstAction σ) := h.map ofVal
+
 instance instInhabited [Inhabited X] : Inhabited (ConstAction σ) := ⟨ofVal default⟩
+
 instance instNontrivial [Nontrivial X] : Nontrivial (ConstAction σ) :=
   (equiv σ).symm.injective.nontrivial
+
 instance instFinite [Finite X] : Finite (ConstAction σ) := Finite.of_equiv X (equiv σ).symm
+
 instance instFintype [Fintype X] : Fintype (ConstAction σ) := Fintype.ofEquiv X (equiv σ).symm
+
 instance instDecidableEq [DecidableEq X] : DecidableEq (ConstAction σ) := (equiv σ).decidableEq
 
 /-- Constant-action biquandle structure on `Biquandle.ConstAction σ` (`x^y = σ x`, `y_x = σ y`). -/
@@ -786,6 +864,7 @@ instance instBiquandle : Biquandle (ConstAction σ) where
     ((equiv σ).trans (σ.trans (equiv σ).symm)).bijective
 
 @[simp, grind =] theorem overAct_eq (x y : ConstAction σ) : overAct x y = ofVal (σ x.val) := rfl
+
 @[simp, grind =] theorem underAct_eq (y x : ConstAction σ) : underAct y x = ofVal (σ y.val) := rfl
 
 end ConstAction
@@ -804,6 +883,7 @@ namespace ConjN
 variable {G : Type*} [Group G] {n : ℤ}
 
 @[simp] theorem val_ofVal (g : G) : (ofVal g : ConjN G n).val = g := rfl
+
 @[simp] theorem ofVal_val (x : ConjN G n) : ofVal x.val = x := rfl
 
 variable (G n) in
@@ -811,14 +891,20 @@ variable (G n) in
 @[expose] def equiv : ConjN G n ≃ G := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem equiv_apply (x : ConjN G n) : equiv G n x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (g : G) : (equiv G n).symm g = ofVal g := rfl
 
 instance instNonempty : Nonempty (ConjN G n) := ⟨ofVal 1⟩
+
 instance instInhabited : Inhabited (ConjN G n) := ⟨ofVal 1⟩
+
 instance instNontrivial [Nontrivial G] : Nontrivial (ConjN G n) :=
   (equiv G n).symm.injective.nontrivial
+
 instance instFinite [Finite G] : Finite (ConjN G n) := Finite.of_equiv G (equiv G n).symm
+
 instance instFintype [Fintype G] : Fintype (ConjN G n) := Fintype.ofEquiv G (equiv G n).symm
+
 instance instDecidableEq [DecidableEq G] : DecidableEq (ConjN G n) := (equiv G n).decidableEq
 
 /-- $n$-fold conjugation biquandle structure on `Biquandle.ConjN G n`. -/
@@ -851,6 +937,7 @@ instance instBiquandle : Biquandle (ConjN G n) where
 
 @[simp, grind =] theorem overAct_eq (x y : ConjN G n) :
     overAct x y = ofVal (y.val⁻¹ ^ n * x.val * y.val ^ n) := rfl
+
 @[simp, grind =] theorem underAct_eq (y x : ConjN G n) : underAct y x = y := rfl
 
 end ConjN
@@ -867,6 +954,7 @@ def conjNZeroEquivTrivial (G : Type*) [Group G] : BiquandleEquiv (ConjN G 0) (Tr
 
 @[simp, grind =] theorem conjNZeroEquivTrivial_apply {G : Type*} [Group G] (x : ConjN G 0) :
     conjNZeroEquivTrivial G x = Trivial.ofVal x.val := rfl
+
 @[simp, grind =] theorem conjNZeroEquivTrivial_symm_apply {G : Type*} [Group G] (y : Trivial G) :
     (conjNZeroEquivTrivial G).symm y = ConjN.ofVal y.val := rfl
 
@@ -886,6 +974,7 @@ def conjNZeroEquivTrivial (G : Type*) [Group G] : BiquandleEquiv (ConjN G 0) (Tr
 
 @[simp, grind =] theorem conjNOneEquivOfQuandleConj_apply {G : Type*} [Group G] (x : ConjN G 1) :
     conjNOneEquivOfQuandleConj G x = OfQuandle.ofVal (Quandle.ConjN.ofVal x.val) := rfl
+
 @[simp, grind =] theorem conjNOneEquivOfQuandleConj_symm_apply {G : Type*} [Group G]
     (y : OfQuandle (Quandle.ConjN (-1) G)) :
     (conjNOneEquivOfQuandleConj G).symm y = ConjN.ofVal y.val.val := rfl
@@ -905,6 +994,7 @@ namespace Alexander
 variable {R : Type*} [CommRing R] {t s : Rˣ} {M : Type*} [AddCommGroup M] [Module R M]
 
 @[simp] theorem val_ofVal (m : M) : (ofVal m : Alexander R t s M).val = m := rfl
+
 @[simp] theorem ofVal_val (x : Alexander R t s M) : ofVal x.val = x := rfl
 
 variable (R t s M) in
@@ -912,16 +1002,22 @@ variable (R t s M) in
 @[expose] def equiv : Alexander R t s M ≃ M := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem equiv_apply (x : Alexander R t s M) : equiv R t s M x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (m : M) : (equiv R t s M).symm m = ofVal m := rfl
 
 instance instNonempty : Nonempty (Alexander R t s M) := ⟨ofVal 0⟩
+
 instance instInhabited : Inhabited (Alexander R t s M) := ⟨ofVal 0⟩
+
 instance instNontrivial [Nontrivial M] : Nontrivial (Alexander R t s M) :=
   (equiv R t s M).symm.injective.nontrivial
+
 instance instFinite [Finite M] : Finite (Alexander R t s M) :=
   Finite.of_equiv M (equiv R t s M).symm
+
 instance instFintype [Fintype M] : Fintype (Alexander R t s M) :=
   Fintype.ofEquiv M (equiv R t s M).symm
+
 instance instDecidableEq [DecidableEq M] : DecidableEq (Alexander R t s M) :=
   (equiv R t s M).decidableEq
 
@@ -974,6 +1070,7 @@ instance instBiquandle : Biquandle (Alexander R t s M) where
 
 @[simp, grind =] theorem overAct_eq (x y : Alexander R t s M) :
     overAct x y = ofVal ((t : R) • x.val + ((s⁻¹ : Rˣ) : R) • y.val - (t : R) • y.val) := rfl
+
 @[simp, grind =] theorem underAct_eq (y x : Alexander R t s M) :
     underAct y x = ofVal (((s⁻¹ : Rˣ) : R) • y.val) := rfl
 
@@ -999,6 +1096,7 @@ def alexanderOneEquivOfQuandle (R : Type*) [CommRing R] (t : Rˣ) (M : Type*) [A
 @[simp, grind =] theorem alexanderOneEquivOfQuandle_apply {R : Type*} [CommRing R] (t : Rˣ)
     {M : Type*} [AddCommGroup M] [Module R M] (x : Alexander R t 1 M) :
     alexanderOneEquivOfQuandle R t M x = OfQuandle.ofVal (Quandle.Alexander.ofVal x.val) := rfl
+
 @[simp, grind =] theorem alexanderOneEquivOfQuandle_symm_apply {R : Type*} [CommRing R] (t : Rˣ)
     {M : Type*} [AddCommGroup M] [Module R M] (y : OfQuandle (Quandle.Alexander R M t)) :
     (alexanderOneEquivOfQuandle R t M).symm y = Alexander.ofVal y.val.val := rfl
@@ -1044,6 +1142,7 @@ def ofBlockMatrix (M : Matrix (Fin n) (Fin (n + n)) (Fin n)) : BiquandleStruct (
 
 @[simp, grind =] theorem ofBlockMatrix_overAct (M : Matrix (Fin n) (Fin (n + n)) (Fin n))
     (i j : Fin n) : (ofBlockMatrix M).overAct i j = M i (Fin.castAdd n j) := rfl
+
 @[simp, grind =] theorem ofBlockMatrix_underAct (M : Matrix (Fin n) (Fin (n + n)) (Fin n))
     (i j : Fin n) : (ofBlockMatrix M).underAct i j = M i (Fin.natAdd n j) := rfl
 
@@ -1067,6 +1166,7 @@ def ofBlockMatrix (M : Matrix (Fin n) (Fin (n + n)) (Fin n)) : BiquandleStruct (
 
 @[simp, grind =] theorem blockMatrixEquiv_apply (B : BiquandleStruct (Fin n)) :
     blockMatrixEquiv n B = B.toBlockMatrix := rfl
+
 @[simp, grind =] theorem blockMatrixEquiv_symm_apply (M : Matrix (Fin n) (Fin (n + n)) (Fin n)) :
     (blockMatrixEquiv n).symm M = ofBlockMatrix M := rfl
 
@@ -1097,10 +1197,13 @@ end BiquandleStruct
 
 @[simp, grind =] theorem twoElemBiquandle₁_overAct (x y : Fin 2) :
     twoElemBiquandle₁.overAct x y = x := rfl
+
 @[simp, grind =] theorem twoElemBiquandle₁_underAct (y x : Fin 2) :
     twoElemBiquandle₁.underAct y x = y := rfl
+
 @[simp, grind =] theorem twoElemBiquandle₂_overAct (x y : Fin 2) :
     twoElemBiquandle₂.overAct x y = x + 1 := rfl
+
 @[simp, grind =] theorem twoElemBiquandle₂_underAct (y x : Fin 2) :
     twoElemBiquandle₂.underAct y x = y + 1 := rfl
 
@@ -1165,6 +1268,7 @@ theorem isBiquandle_fin2_iff (B : BiquandleStruct (Fin 2)) :
 
 @[simp, grind =] theorem dihedral3Biquandle_overAct (x y : Fin 3) :
     dihedral3Biquandle.overAct x y = 2 * y - x := rfl
+
 @[simp, grind =] theorem dihedral3Biquandle_underAct (y x : Fin 3) :
     dihedral3Biquandle.underAct y x = y := rfl
 

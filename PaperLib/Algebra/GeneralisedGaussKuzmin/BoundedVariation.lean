@@ -68,6 +68,7 @@ open scoped ENNReal NNReal
 namespace GenContFract
 
 private abbrev Ico01 := Set.Ico (0 : ℝ) 1
+
 private abbrev BV01 := BoundedVariationFun (Set.Ico (0 : ℝ) 1) ℝ
 
 /-! ### 1. Canonical Closed-Interval Extension `extIccGauss` -/

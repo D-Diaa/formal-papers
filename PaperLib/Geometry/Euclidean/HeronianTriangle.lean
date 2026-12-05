@@ -763,12 +763,16 @@ def equableTriNineTenSeventeen : HeronianTriangle where
 
 theorem isEquable_equableTriFiveTwelveThirteen :
     equableTriFiveTwelveThirteen.IsEquable := rfl
+
 theorem isEquable_equableTriSixEightTen :
     equableTriSixEightTen.IsEquable := rfl
+
 theorem isEquable_equableTriSixTwentyFiveTwentyNine :
     equableTriSixTwentyFiveTwentyNine.IsEquable := rfl
+
 theorem isEquable_equableTriSevenFifteenTwenty :
     equableTriSevenFifteenTwenty.IsEquable := rfl
+
 theorem isEquable_equableTriNineTenSeventeen :
     equableTriNineTenSeventeen.IsEquable := rfl
 

@@ -30,15 +30,19 @@ section CadlagSpaceAndHitting
 def skorokhodSpaceEquivSubtype {E : Type*} [TopologicalSpace E] :
     SkorokhodSpace E ≃ { ω : ℝ≥0 → E // IsCadlag ω } where
   toFun f := ⟨f, f.isCadlag⟩; invFun ω := ⟨ω.1, ω.2⟩; left_inv _ := rfl; right_inv _ := rfl
+
 theorem skorokhodSpaceEquivSubtype_def {E : Type*} [TopologicalSpace E] :
     skorokhodSpaceEquivSubtype (E := E) =
       { toFun := fun f ↦ ⟨f, f.isCadlag⟩, invFun := fun ω ↦ ⟨ω.1, ω.2⟩,
         left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl } := by rfl
+
 @[simp, grind =] theorem skorokhodSpaceEquivSubtype_apply {E : Type*} [TopologicalSpace E]
     (f : SkorokhodSpace E) (t : ℝ≥0) : (skorokhodSpaceEquivSubtype f).1 t = f t := by rfl
+
 @[simp, grind =] theorem skorokhodSpaceEquivSubtype_symm_apply {E : Type*} [TopologicalSpace E]
     (ω : { ω : ℝ≥0 → E // IsCadlag ω }) (t : ℝ≥0) :
     skorokhodSpaceEquivSubtype.symm ω t = ω.1 t := by rfl
+
 /-- Coordinate evaluation `ω ↦ ω.1 s` on `{ ω : ℝ≥0 → X // IsCadlag ω }` is cylindrically
 measurable for every `s : ℝ≥0`. -/
 theorem measurable_cadlagEval {X : Type*} [TopologicalSpace X] [MeasurableSpace X] (s : ℝ≥0) :
@@ -50,30 +54,37 @@ variable {X : Type*} [TopologicalSpace X]
 /-- **First hitting time** `inf { s : ℝ≥0 | ω s ∈ A }` in `ℝ≥0∞` of `A : Set X` along `ω`. -/
 noncomputable def cadlagHittingTime (A : Set X) (ω : { ω : ℝ≥0 → X // IsCadlag ω }) : ℝ≥0∞ :=
   sInf ((fun s : ℝ≥0 ↦ (s : ℝ≥0∞)) '' {s : ℝ≥0 | ω.1 s ∈ A})
+
 theorem cadlagHittingTime_def (A : Set X) (ω : { ω : ℝ≥0 → X // IsCadlag ω }) :
     cadlagHittingTime A ω = sInf ((fun s : ℝ≥0 ↦ (s : ℝ≥0∞)) '' {s : ℝ≥0 | ω.1 s ∈ A}) := by rfl
+
 /-- Lower-bound characterization of `cadlagHittingTime`. -/
 theorem le_cadlagHittingTime_iff {A : Set X} {ω : { ω : ℝ≥0 → X // IsCadlag ω }} {c : ℝ≥0∞} :
     c ≤ cadlagHittingTime A ω ↔ ∀ s : ℝ≥0, ω.1 s ∈ A → c ≤ (s : ℝ≥0∞) := by
   rw [cadlagHittingTime_def, le_sInf_iff]
   exact ⟨fun h s hs ↦ h (s : ℝ≥0∞) ⟨s, hs, rfl⟩, by rintro h _ ⟨s, hs, rfl⟩; exact h s hs⟩
+
 /-- Membership `ω.1 s ∈ A` bounds `cadlagHittingTime A ω` above by `(s : ℝ≥0∞)`. -/
 theorem cadlagHittingTime_le_of_mem {A : Set X} {ω : { ω : ℝ≥0 → X // IsCadlag ω }} {s : ℝ≥0}
     (hs : ω.1 s ∈ A) : cadlagHittingTime A ω ≤ (s : ℝ≥0∞) :=
   sInf_le ⟨s, hs, rfl⟩
+
 /-- If `ω.1 0 ∈ A`, then `cadlagHittingTime A ω = 0`. -/
 @[simp, grind =] theorem cadlagHittingTime_of_mem_zero {A : Set X}
     {ω : { ω : ℝ≥0 → X // IsCadlag ω }} (h0 : ω.1 0 ∈ A) : cadlagHittingTime A ω = 0 :=
   nonpos_iff_eq_zero.mp (by simpa using cadlagHittingTime_le_of_mem h0)
+
 /-- `cadlagHittingTime A ω = ⊤` holds if and only if `ω` never enters `A`. -/
 theorem cadlagHittingTime_eq_top_iff {A : Set X} {ω : { ω : ℝ≥0 → X // IsCadlag ω }} :
     cadlagHittingTime A ω = ⊤ ↔ ∀ s : ℝ≥0, ω.1 s ∉ A := by
   rw [← top_le_iff, le_cadlagHittingTime_iff]
   exact ⟨fun h s hs ↦ ENNReal.coe_ne_top (top_le_iff.mp (h s hs)), fun h s hs ↦ (h s hs).elim⟩
+
 /-- `cadlagHittingTime A ω < ⊤` holds if and only if `ω` visits `A`. -/
 theorem cadlagHittingTime_lt_top_iff {A : Set X} {ω : { ω : ℝ≥0 → X // IsCadlag ω }} :
     cadlagHittingTime A ω < ⊤ ↔ ∃ s : ℝ≥0, ω.1 s ∈ A := by
   rw [lt_top_iff_ne_top, Ne, cadlagHittingTime_eq_top_iff]; push Not; rfl
+
 /-- Right-continuity attainment: if `A` is closed and `cadlagHittingTime A ω < ⊤`, then `ω` lies
 in `A` at `(cadlagHittingTime A ω).toNNReal`. -/
 theorem mem_of_isClosed_of_cadlagHittingTime_lt_top {A : Set X} (hA : IsClosed A)
@@ -96,6 +107,7 @@ theorem mem_of_isClosed_of_cadlagHittingTime_lt_top {A : Set X} (hA : IsClosed A
       exact hball ⟨Metric.mem_ball.mpr hdist, hτs⟩ hs
   rw [← hτ_coe, ENNReal.coe_le_coe] at hle
   exact (lt_add_of_pos_right τ (Real.toNNReal_pos.mpr (half_pos hδ))).not_ge hle
+
 /-- On a discrete topological space, `cadlagHittingTime A ω < ⊤` implies
 `ω.1 (cadlagHittingTime A ω).toNNReal ∈ A`. -/
 theorem mem_of_cadlagHittingTime_lt_top [DiscreteTopology X] {A : Set X}
@@ -108,18 +120,23 @@ section DiscreteAndGridHitting
 /-- **Discrete `n`-truncated hitting time** `inf ({k ≤ n | π k ∈ A} ∪ {n})` in `ℝ`. -/
 noncomputable def discreteTruncatedHittingTime {X : Type*} (A : Set X) (n : ℕ) (π : ℕ → X) : ℝ :=
   ((sInf (insert n {k : ℕ | k ≤ n ∧ π k ∈ A}) : ℕ) : ℝ)
+
 theorem discreteTruncatedHittingTime_def {X : Type*} (A : Set X) (n : ℕ) (π : ℕ → X) :
     discreteTruncatedHittingTime A n π =
       ((sInf (insert n {k : ℕ | k ≤ n ∧ π k ∈ A}) : ℕ) : ℝ) := by rfl
+
 @[simp, grind =] theorem discreteTruncatedHittingTime_zero {X : Type*} (A : Set X) (π : ℕ → X) :
     discreteTruncatedHittingTime A 0 π = 0 := by
   rw [discreteTruncatedHittingTime_def];
     exact_mod_cast Nat.le_zero.mp (Nat.sInf_le (mem_insert 0 _))
+
 theorem discreteTruncatedHittingTime_nonneg {X : Type*} (A : Set X) (n : ℕ) (π : ℕ → X) :
     0 ≤ discreteTruncatedHittingTime A n π := by rw [discreteTruncatedHittingTime_def]; positivity
+
 theorem discreteTruncatedHittingTime_le {X : Type*} (A : Set X) (n : ℕ) (π : ℕ → X) :
     discreteTruncatedHittingTime A n π ≤ (n : ℝ) := by
   rw [discreteTruncatedHittingTime_def]; exact_mod_cast Nat.sInf_le (mem_insert n _)
+
 /-- **One-step shift recursion** for `discreteTruncatedHittingTime`. -/
 theorem discreteTruncatedHittingTime_succ {X : Type*} (A : Set X) (n : ℕ) (π : ℕ → X)
     [Decidable (π 0 ∈ A)] :
@@ -150,6 +167,7 @@ theorem discreteTruncatedHittingTime_succ {X : Type*} (A : Set X) (n : ℕ) (π 
           · exact (by omega : k = n) ▸ mem_insert n _
           · exact Or.inr ⟨by omega, hm_A⟩
         have hle := Nat.sInf_le hk_mem; omega
+
 /-- Measurability of `discreteTruncatedHittingTime A n` on `ℕ → X` when `A` is measurable. -/
 theorem measurable_discreteTruncatedHittingTime {X : Type*} [MeasurableSpace X] {A : Set X}
     (hA : MeasurableSet A) (n : ℕ) : Measurable (discreteTruncatedHittingTime A n) := by
@@ -162,14 +180,18 @@ theorem measurable_discreteTruncatedHittingTime {X : Type*} [MeasurableSpace X] 
       ext π; exact discreteTruncatedHittingTime_succ A n π
     rw [heq]; exact Measurable.piecewise (hA.preimage (measurable_pi_apply 0)) measurable_const
       (measurable_const.add (ih.comp (Measurable.of_eval fun k ↦ measurable_pi_apply (k + 1))))
+
 /-- Finite step grid `{Real.toNNReal (i * Δ) | i ≤ ⌊t / Δ⌋₊}` in `ℝ≥0`. -/
 noncomputable def cadlagGridFinset (Δ t : ℝ) : Finset ℝ≥0 := by
   classical exact (Finset.range (⌊t / Δ⌋₊ + 1)).image (fun i : ℕ ↦ Real.toNNReal ((i : ℝ) * Δ))
+
 theorem mem_cadlagGridFinset_iff_range {Δ t : ℝ} {s : ℝ≥0} :
     s ∈ cadlagGridFinset Δ t ↔ ∃ i < ⌊t / Δ⌋₊ + 1, Real.toNNReal ((i : ℝ) * Δ) = s := by
   classical simp [cadlagGridFinset]
+
 @[simp] theorem zero_mem_cadlagGridFinset (Δ t : ℝ) : (0 : ℝ≥0) ∈ cadlagGridFinset Δ t :=
   mem_cadlagGridFinset_iff_range.mpr ⟨0, Nat.zero_lt_succ _, by simp⟩
+
 /-- Characterization of membership in `cadlagGridFinset Δ t` for `0 < Δ` and `0 ≤ t`. -/
 theorem mem_cadlagGridFinset_iff {Δ t : ℝ} (hΔ : 0 < Δ) (ht : 0 ≤ t) {s : ℝ≥0} :
     s ∈ cadlagGridFinset Δ t ↔ ∃ i : ℕ, (i : ℝ) * Δ ≤ t ∧ s = Real.toNNReal ((i : ℝ) * Δ) := by
@@ -187,14 +209,17 @@ noncomputable def cadlagGridHittingTime (A : Set X) (Δ t : ℝ)
     (ω : { ω : ℝ≥0 → X // IsCadlag ω }) : ℝ :=
   sInf (insert (Real.toNNReal t : ℝ)
     ((fun s : ℝ≥0 ↦ (s : ℝ)) '' {s : ℝ≥0 | s ∈ cadlagGridFinset Δ t ∧ ω.1 s ∈ A}))
+
 theorem cadlagGridHittingTime_def (A : Set X) (Δ t : ℝ) (ω : { ω : ℝ≥0 → X // IsCadlag ω }) :
     cadlagGridHittingTime A Δ t ω = sInf (insert (Real.toNNReal t : ℝ)
       ((fun s : ℝ≥0 ↦ (s : ℝ)) '' {s : ℝ≥0 | s ∈ cadlagGridFinset Δ t ∧ ω.1 s ∈ A})) := by rfl
+
 private lemma bddBelow_cadlagGridCandidateSet (A : Set X) (Δ t : ℝ)
     (ω : { ω : ℝ≥0 → X // IsCadlag ω }) :
     BddBelow (insert (Real.toNNReal t : ℝ)
       ((fun s : ℝ≥0 ↦ (s : ℝ)) '' {s : ℝ≥0 | s ∈ cadlagGridFinset Δ t ∧ ω.1 s ∈ A})) := by
   refine ⟨0, ?_⟩; rintro _ (rfl | ⟨s, -, rfl⟩) <;> positivity
+
 private lemma le_cadlagGridHittingTime_iff {A : Set X} {Δ t c : ℝ}
     {ω : { ω : ℝ≥0 → X // IsCadlag ω }} :
     c ≤ cadlagGridHittingTime A Δ t ω ↔
@@ -205,31 +230,39 @@ private lemma le_cadlagGridHittingTime_iff {A : Set X} {Δ t c : ℝ}
   rintro ⟨ht, hs⟩ _ (rfl | ⟨s, ⟨hsg, hsA⟩, rfl⟩)
   · exact ht
   · exact hs s hsg hsA
+
 private lemma cadlagGridHittingTime_le_toNNReal (A : Set X) (Δ t : ℝ)
     (ω : { ω : ℝ≥0 → X // IsCadlag ω }) : cadlagGridHittingTime A Δ t ω ≤ (Real.toNNReal t : ℝ) :=
   csInf_le (bddBelow_cadlagGridCandidateSet A Δ t ω) (mem_insert _ _)
+
 private lemma cadlagGridHittingTime_le_of_mem {A : Set X} {Δ t : ℝ}
     {ω : { ω : ℝ≥0 → X // IsCadlag ω }} {s : ℝ≥0}
     (hs : s ∈ cadlagGridFinset Δ t) (hA : ω.1 s ∈ A) : cadlagGridHittingTime A Δ t ω ≤ (s : ℝ) :=
   csInf_le (bddBelow_cadlagGridCandidateSet A Δ t ω) (Or.inr ⟨s, ⟨hs, hA⟩, rfl⟩)
+
 theorem cadlagGridHittingTime_nonneg (A : Set X) (Δ t : ℝ) (ω : { ω : ℝ≥0 → X // IsCadlag ω }) :
     0 ≤ cadlagGridHittingTime A Δ t ω :=
   le_cadlagGridHittingTime_iff.mpr ⟨NNReal.coe_nonneg _, fun s _ _ ↦ NNReal.coe_nonneg s⟩
+
 theorem cadlagGridHittingTime_le (A : Set X) (Δ : ℝ) {t : ℝ} (ht : 0 ≤ t)
     (ω : { ω : ℝ≥0 → X // IsCadlag ω }) : cadlagGridHittingTime A Δ t ω ≤ t :=
   (cadlagGridHittingTime_le_toNNReal A Δ t ω).trans_eq (Real.coe_toNNReal t ht)
+
 @[simp, grind =] theorem cadlagGridHittingTime_zero (A : Set X) (Δ : ℝ)
     (ω : { ω : ℝ≥0 → X // IsCadlag ω }) : cadlagGridHittingTime A Δ 0 ω = 0 :=
   le_antisymm (cadlagGridHittingTime_le A Δ le_rfl ω) (cadlagGridHittingTime_nonneg A Δ 0 ω)
+
 @[simp, grind =] theorem cadlagGridHittingTime_of_mem_zero {A : Set X} (Δ t : ℝ)
     {ω : { ω : ℝ≥0 → X // IsCadlag ω }} (h0 : ω.1 0 ∈ A) : cadlagGridHittingTime A Δ t ω = 0 :=
   le_antisymm (by simpa using cadlagGridHittingTime_le_of_mem (zero_mem_cadlagGridFinset Δ t) h0)
     (cadlagGridHittingTime_nonneg A Δ t ω)
+
 private lemma two_pow_sub_mul_inv_pow {a b : ℕ} (hab : a ≤ b) :
     (2 : ℝ) ^ (b - a) * (2⁻¹ : ℝ) ^ b = (2⁻¹ : ℝ) ^ a := by
   let d : ℕ := b - a; have hb : b = d + a := (Nat.sub_add_cancel hab).symm
   change (2 : ℝ) ^ d * (2⁻¹ : ℝ) ^ b = (2⁻¹ : ℝ) ^ a
   rw [hb, pow_add, ← mul_assoc, ← mul_pow, mul_inv_cancel₀ two_ne_zero, one_pow, one_mul]
+
 /-- Refining a dyadic step `(2⁻¹ : ℝ) ^ n` to `(2⁻¹ : ℝ) ^ m` (`n ≤ m`) decreases
 `cadlagGridHittingTime`. -/
 theorem cadlagGridHittingTime_dyadic_antitone (A : Set X) (t : ℝ)
@@ -251,6 +284,7 @@ theorem cadlagGridHittingTime_dyadic_antitone (A : Set X) (t : ℝ)
         ⟨i * 2 ^ (m - n), hmul.trans_le hi, congrArg Real.toNNReal hmul.symm⟩
   exact le_cadlagGridHittingTime_iff.mpr ⟨cadlagGridHittingTime_le_toNNReal A _ t ω,
     fun s hs hA ↦ cadlagGridHittingTime_le_of_mem (hsub hs) hA⟩
+
 /-- Monotonicity of `cadlagGridHittingTime A Δ t ω` in `t` on `[0, ∞)`. -/
 theorem cadlagGridHittingTime_mono_horizon (A : Set X) (Δ : ℝ) {t₁ t₂ : ℝ} (ht₁ : 0 ≤ t₁)
     (ht : t₁ ≤ t₂) (ω : { ω : ℝ≥0 → X // IsCadlag ω }) :
@@ -269,10 +303,12 @@ theorem cadlagGridHittingTime_mono_horizon (A : Set X) (Δ : ℝ) {t₁ t₂ : �
         ((mem_cadlagGridFinset_iff hΔ_pos ht₁).mpr ⟨i, hi_le, rfl⟩) hs_A
     · rw [Real.coe_toNNReal _ (by positivity)];
       exact (cadlagGridHittingTime_le A Δ ht₁ ω).trans hi_gt.le
+
 theorem cadlagGridHittingTime_nat_mono (A : Set X) {t₁ t₂ : ℕ} (ht : t₁ ≤ t₂)
     (ω : { ω : ℝ≥0 → X // IsCadlag ω }) :
     cadlagGridHittingTime A 1 (t₁ : ℝ) ω ≤ cadlagGridHittingTime A 1 (t₂ : ℝ) ω :=
   cadlagGridHittingTime_mono_horizon A 1 (Nat.cast_nonneg t₁) (Nat.cast_le.mpr ht) ω
+
 /-- Scaling identity between `cadlagGridHittingTime` and `discreteTruncatedHittingTime`. -/
 theorem cadlagGridHittingTime_nat_mul (A : Set X) {Δ : ℝ} (hΔ : 0 < Δ) (n : ℕ)
     (ω : { ω : ℝ≥0 → X // IsCadlag ω }) :
@@ -299,6 +335,7 @@ theorem cadlagGridHittingTime_nat_mul (A : Set X) {Δ : ℝ} (hΔ : 0 < Δ) (n :
       rw [discreteTruncatedHittingTime_def]; change Δ * ((sInf S_nat : ℕ) : ℝ) ≤ (g k : ℝ)
       rw [hg_coe k]; exact mul_le_mul_of_nonneg_left
         (by exact_mod_cast Nat.sInf_le (Or.inr ⟨by omega, hA⟩ : k ∈ S_nat)) hΔ.le
+
 /-- Cylindrical measurability of `cadlagGridHittingTime A Δ t` whenever `A` is measurable. -/
 theorem measurable_cadlagGridHittingTime [MeasurableSpace X] {A : Set X} (hA : MeasurableSet A)
     (Δ t : ℝ) : Measurable (cadlagGridHittingTime A Δ t) := by
@@ -330,6 +367,7 @@ theorem measurable_cadlagGridHittingTime [MeasurableSpace X] {A : Set X} (hA : M
         rw [hset]
     rw [heq]; exact Measurable.piecewise (hA.preimage (measurable_cadlagEval a))
       (measurable_const.min ih) ih
+
 /-- **Convergence of step-grid hitting times on discrete state spaces**: as `Δ k > 0` tends to `0`
 and `t k` tends to `+∞`, `ENNReal.ofReal (cadlagGridHittingTime A (Δ k) (t k) ω)` converges to
 `cadlagHittingTime A ω`. -/
@@ -386,6 +424,7 @@ theorem tendsto_cadlagGridHittingTime [DiscreteTopology X] (A : Set X)
       cadlagGridHittingTime_le_of_mem
         ((mem_cadlagGridFinset_iff (hΔ_pos k) htk_nn).mpr ⟨i, by linarith, rfl⟩) hs₀_A
     rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hlow)]; linarith [hs₀_coe, min_le_left ε δ₀]
+
 /-- **Cylindrical measurability of `cadlagHittingTime`** on a discrete state space whenever `A`
 is measurable. -/
 theorem measurable_cadlagHittingTime [DiscreteTopology X] [MeasurableSpace X] {A : Set X}
@@ -418,14 +457,17 @@ private lemma linfty_opNorm_le_of_row_sum_le {M : Matrix X X ℝ} {C : ℝ} (hC 
       simpa [Real.norm_eq_abs] using hrow x
   exact (show ((Finset.univ.sup fun x : X ↦ ∑ y : X, ‖M x y‖₊ : ℝ≥0) : ℝ) ≤
       (Real.toNNReal C : ℝ) by exact_mod_cast hnn).trans_eq (Real.coe_toNNReal C hC)
+
 private lemma row_sum_abs_le_linfty_opNorm (M : Matrix X X ℝ) (x : X) : ∑ y : X, |M x y| ≤ ‖M‖ := by
   rw [Matrix.linfty_opNorm_def]; have hle : (∑ y : X, ‖M x y‖₊ : ℝ) ≤
       ((Finset.univ.sup fun i : X ↦ ∑ y : X, ‖M i y‖₊ : ℝ≥0) : ℝ) := by
     exact_mod_cast Finset.le_sup (f := fun i : X ↦ ∑ y : X, ‖M i y‖₊) (Finset.mem_univ x)
   simpa [Real.norm_eq_abs] using hle
+
 private lemma linfty_opNorm_one_le_one [DecidableEq X] : ‖(1 : Matrix X X ℝ)‖ ≤ 1 := by
   refine linfty_opNorm_le_of_row_sum_le zero_le_one fun x ↦ ?_
   rw [Finset.sum_eq_single x (fun y _ hyx ↦ by simp [Matrix.one_apply_ne hyx.symm]) (by simp)]; simp
+
 private lemma neg_two_mul_diag_le_opNorm [DecidableEq X] {Q : Matrix X X ℝ}
     (hQ : Q.IsMarkovGenerator) (x : X) : -2 * Q x x ≤ ‖Q‖ := by
   have hsum : Q x x + ∑ y ∈ Finset.univ.erase x, Q x y = 0 := by
@@ -435,6 +477,7 @@ private lemma neg_two_mul_diag_le_opNorm [DecidableEq X] {Q : Matrix X X ℝ}
       Finset.sum_congr rfl fun y hy ↦ abs_of_nonneg (hQ.offDiag (Finset.ne_of_mem_erase hy).symm)]
     linarith
   exact hrow ▸ row_sum_abs_le_linfty_opNorm Q x
+
 /-- Forward-Euler stochasticity: for a Markov generator `Q`, `0 ≤ δ`, and `δ * ‖Q‖ ≤ 2`,
 `1 + δ • Q` is row-stochastic. -/
 theorem isStochasticMatrix_one_add_smul_of_isMarkovGenerator [DecidableEq X] {Q : Matrix X X ℝ}
@@ -450,6 +493,7 @@ theorem isStochasticMatrix_one_add_smul_of_isMarkovGenerator [DecidableEq X] {Q 
       ← Finset.mul_sum, hQ.row_sum x, mul_zero, add_zero]
     rw [Finset.sum_eq_single x (fun y _ hyx ↦ Matrix.one_apply_ne hyx.symm) (by simp),
       Matrix.one_apply_eq]
+
 private lemma norm_list_prod_le_one [DecidableEq X] {As : List (Matrix X X ℝ)}
     (hAs : ∀ A ∈ As, ‖A‖ ≤ 1) : ‖As.prod‖ ≤ 1 := by
   induction As with
@@ -458,6 +502,7 @@ private lemma norm_list_prod_le_one [DecidableEq X] {As : List (Matrix X X ℝ)}
     rw [List.prod_cons]; exact (Matrix.linfty_opNorm_mul A rest.prod).trans
       ((mul_le_mul (hAs A List.mem_cons_self) (ih fun M hM ↦ hAs M (List.mem_cons_of_mem A hM))
         (norm_nonneg _) zero_le_one).trans_eq (one_mul 1))
+
 /-- **Contraction `Fin n`-product telescoping bound**: if `‖A i‖ ≤ 1` and `‖B i‖ ≤ 1` for all `i`,
 then `‖(List.ofFn A).prod - (List.ofFn B).prod‖ ≤ ∑ i, ‖A i - B i‖`. -/
 theorem norm_listProd_sub_listProd_le [DecidableEq X] {n : ℕ} {A B : Fin n → Matrix X X ℝ}
@@ -480,8 +525,10 @@ theorem norm_listProd_sub_listProd_le [DecidableEq X] {n : ℕ} {A B : Fin n →
       (List.ofFn fun i : Fin n ↦ B i.succ).prod)).trans (((mul_le_mul_of_nonneg_right (hB 0)
       (norm_nonneg _)).trans_eq (one_mul _)).trans (ih (fun i ↦ hA i.succ) (fun i ↦ hB i.succ)))
     exact (norm_add_le _ _).trans (add_le_add h1 h2)
+
 private lemma continuous_linfty_opNorm : Continuous (fun M : Matrix X X ℝ ↦ ‖M‖) :=
   @continuous_norm (Matrix X X ℝ) _
+
 private lemma integral_sub_mul_eq (r s C : ℝ) :
     ∫ u in r..s, (u - r) * C = (1 / 2) * (s - r) ^ 2 * C := by
   have hd : ∀ u ∈ uIcc r s,
@@ -490,6 +537,7 @@ private lemma integral_sub_mul_eq (r s C : ℝ) :
       (1 / 2 : ℝ)).mul_const C).congr_deriv (by ring)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     (((continuous_id.sub continuous_const).mul continuous_const).intervalIntegrable r s)]; ring
+
 private lemma norm_exp_smul_sub_one_le [DecidableEq X] {Q : Matrix X X ℝ}
     (hQ : Q.IsMarkovGenerator) {s : ℝ} (hs : 0 ≤ s) : ‖NormedSpace.exp (s • Q) - 1‖ ≤ s * ‖Q‖ := by
   have heq := Matrix.exp_smul_sub_eq_matrixIntervalIntegral Q 0 s
@@ -505,6 +553,7 @@ private lemma norm_exp_smul_sub_one_le [DecidableEq X] {Q : Matrix X X ℝ}
   exact (Matrix.linfty_opNorm_mul _ _).trans
     ((mul_le_mul_of_nonneg_right (Matrix.linfty_opNorm_exp_smul_le hQ hu.1)
       (norm_nonneg Q)).trans_eq (one_mul _))
+
 /-- **First-order Taylor remainder for a Markov generator exponential**: for any Markov generator
 `Q` and `0 ≤ Δ`, `‖NormedSpace.exp (Δ • Q) - (1 + Δ • Q)‖ ≤ (1 / 2) * Δ ^ 2 * ‖Q‖ ^ 2`. -/
 theorem norm_exp_smul_sub_one_add_smul_le [DecidableEq X] {Q : Matrix X X ℝ}
@@ -535,10 +584,12 @@ theorem norm_exp_smul_sub_one_add_smul_le [DecidableEq X] {Q : Matrix X X ℝ}
     fun s hs ↦ ?_).trans_eq ((integral_sub_mul_eq 0 Δ (‖Q‖ ^ 2)).trans (by ring))
   simpa [sub_zero, sq, mul_assoc] using (Matrix.linfty_opNorm_mul _ _).trans
     (mul_le_mul_of_nonneg_right (norm_exp_smul_sub_one_le hQ hs.1) (norm_nonneg Q))
+
 theorem norm_exp_smul_sub_one_add_smul_le_sq [DecidableEq X] {Q : Matrix X X ℝ}
     (hQ : Q.IsMarkovGenerator) {Δ : ℝ} (hΔ : 0 ≤ Δ) :
     ‖NormedSpace.exp (Δ • Q) - (1 + Δ • Q)‖ ≤ Δ ^ 2 * ‖Q‖ ^ 2 :=
   (norm_exp_smul_sub_one_add_smul_le hQ hΔ).trans (by nlinarith [sq_nonneg (Δ * ‖Q‖)])
+
 private lemma euler_list_prod_bounds [DecidableEq X] {δ B : ℝ} (hδ : 0 ≤ δ) (hB : 0 ≤ B)
     {L : List (Matrix X X ℝ)} (h1 : ∀ R ∈ L, ‖(1 : Matrix X X ℝ) + δ • R‖ ≤ 1)
     (hR : ∀ R ∈ L, ‖R‖ ≤ B) :
@@ -571,6 +622,7 @@ private lemma euler_list_prod_bounds [DecidableEq X] {δ B : ℝ} (hδ : 0 ≤ �
         ((Matrix.linfty_opNorm_mul _ _).trans
           (mul_le_mul hδR ih1 (norm_nonneg _) (mul_nonneg hδ hB))).trans_eq (by ring)
       exact ((norm_add_le _ _).trans (add_le_add ih2 hm)).trans_eq (by ring)
+
 /-- **Inhomogeneous forward-Euler product vs. mean first-order step**: for `1 ≤ m`, Markov
 generators `Qs i` with `‖Qs i‖ ≤ B`, and `0 ≤ Δ` with `Δ * B ≤ 2`, the product of
 `1 + (Δ / m) • Qs i` differs from `1 + Δ • ((m : ℝ)⁻¹ • ∑ i, Qs i)` by at most
@@ -598,6 +650,7 @@ theorem norm_listProd_euler_sub_one_add_smul_mean_le [DecidableEq X] {m : ℕ} (
   have hm_le : (m : ℝ) * ((m : ℝ) - 1) ≤ (m : ℝ) ^ 2 := by nlinarith
   exact hmain.trans ((by gcongr : ((m : ℝ) * ((m : ℝ) - 1) / 2) * (δ * B) ^ 2 ≤
     ((m : ℝ) ^ 2 / 2) * ((Δ / (m : ℝ)) * B) ^ 2).trans_eq (by field_simp [hm_pos.ne']))
+
 /-- **Inhomogeneous forward-Euler product vs. matrix exponential of the mean generator**: for
 `1 ≤ m`, Markov generators `Qs i` with `‖Qs i‖ ≤ B`, and `0 ≤ Δ` with `Δ * B ≤ 2`, the product of
 `1 + (Δ / m) • Qs i` differs from `NormedSpace.exp (Δ • ((m : ℝ)⁻¹ • ∑ i, Qs i))` by at most
@@ -624,12 +677,14 @@ theorem norm_listProd_euler_sub_exp_mean_le [DecidableEq X] {m : ℕ} (hm : 1 �
   exact ((by simpa [sub_add_sub_cancel] using
     norm_add_le (P_m - (1 + Δ • Qbar)) ((1 + Δ • Qbar) - NormedSpace.exp (Δ • Qbar)) :
     ‖P_m - NormedSpace.exp (Δ • Qbar)‖ ≤ _).trans (add_le_add h1 h2)).trans_eq (by ring)
+
 theorem norm_listProd_euler_sub_exp_mean_le_two [DecidableEq X] {m : ℕ} (hm : 1 ≤ m)
     {Qs : Fin m → Matrix X X ℝ} (hQ : ∀ i, (Qs i).IsMarkovGenerator) {B : ℝ}
     (hB : ∀ i, ‖Qs i‖ ≤ B) {Δ : ℝ} (hΔ : 0 ≤ Δ) (hΔB : Δ * B ≤ 2) :
     ‖(List.ofFn fun i : Fin m ↦ (1 : Matrix X X ℝ) + (Δ / (m : ℝ)) • Qs i).prod -
         NormedSpace.exp (Δ • ((m : ℝ)⁻¹ • ∑ i : Fin m, Qs i))‖ ≤ 2 * Δ ^ 2 * B ^ 2 :=
   (norm_listProd_euler_sub_exp_mean_le hm hQ hB hΔ hΔB).trans (by nlinarith [sq_nonneg (Δ * B)])
+
 /-- **Convexity of matrix interval averages**: if `𝓠` is a closed convex bounded set of matrices
 and `a` is measurable into `𝓠` on `(r, s]` (`r < s`), `(s - r)⁻¹ • matrixIntervalIntegral a r s`
 belongs to `𝓠`. -/
@@ -664,6 +719,7 @@ theorem averageGenerator_mem_of_convex_isClosed {𝓠 : Set (Matrix X X ℝ)} (h
     change (s - r)⁻¹ * ∫ u in Ioc r s, a u i j = (s - r)⁻¹ * ∫ u in r..s, a u i j
     rw [intervalIntegral.integral_of_le hrs.le]
   exact havg_eq ▸ havg_mem
+
 private lemma intervalIntegrable_continuousOn_mul_gen {M a : ℝ → Matrix X X ℝ} {r s B_M B_a : ℝ}
     (hrs : r ≤ s) (hBM : 0 ≤ B_M) (hcont : ContinuousOn M (Icc r s)) (hmeas : Measurable a)
     (hM_le : ∀ u ∈ Icc r s, ‖M u‖ ≤ B_M) (ha_le : ∀ u ∈ Icc r s, ‖a u‖ ≤ B_a) (i j : X) :
@@ -680,6 +736,7 @@ private lemma intervalIntegrable_continuousOn_mul_gen {M a : ℝ → Matrix X X 
   exact (Matrix.norm_apply_le_linfty_opNorm (M u * a u) i j).trans
     ((Matrix.linfty_opNorm_mul _ _).trans
       (mul_le_mul (hM_le u hu) (ha_le u hu) (norm_nonneg _) hBM))
+
 private lemma linfty_opNorm_matrixIntervalIntegral_le_of_bound {F : ℝ → Matrix X X ℝ}
     {g : ℝ → ℝ} {r s C : ℝ} (hrs : r ≤ s) (hC : 0 ≤ C)
     (hint : ∀ i j : X, IntervalIntegrable (fun u ↦ F u i j) volume r s)
@@ -692,12 +749,14 @@ private lemma linfty_opNorm_matrixIntervalIntegral_le_of_bound {F : ℝ → Matr
     exact IntervalIntegrable.sum Finset.univ fun j _ ↦ (hint i j).abs
   exact (intervalIntegral.integral_mono_on hrs hrow_int hg_int fun u hu ↦
     (row_sum_abs_le_linfty_opNorm (F u) i).trans (hbound u hu)).trans_eq hg_eq
+
 private lemma markovEvolution_sub_one_eq [DecidableEq X] {a : ℝ → Matrix X X ℝ}
     (ha : IsLocallyIntegrableGenerator a) {r s : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) :
     markovEvolution a r s - 1 =
       matrixIntervalIntegral (fun u ↦ markovEvolution a r u * a u) r s := by
   ext i j; have h := markovEvolution_apply_eq_one_add_integral ha hr hrs i j
   simp only [Matrix.sub_apply, Matrix.matrixIntervalIntegral_apply]; linarith
+
 /-- First-order Lipschitz drift bound `‖markovEvolution a r s - 1‖ ≤ (s - r) * B` for `0 ≤ r ≤ s`
 when `‖a u‖ ≤ B` on `[r, s]`. -/
 theorem norm_markovEvolution_sub_one_le [DecidableEq X] {a : ℝ → Matrix X X ℝ}
@@ -715,6 +774,7 @@ theorem norm_markovEvolution_sub_one_le [DecidableEq X] {a : ℝ → Matrix X X 
     (Matrix.linfty_opNorm_le_one_of_isStochasticMatrix
       (isStochasticMatrix_markovEvolution ha hr hu.1)) (norm_nonneg _)).trans_eq
     (one_mul _)).trans (hB u hu))
+
 /-- **Local quadratic remainder for Carathéodory Markov evolutions**: for `0 ≤ r ≤ s` and
 `‖a u‖ ≤ B` on `[r, s]`, `‖markovEvolution a r s - (1 + matrixIntervalIntegral a r s)‖ ≤
 (1 / 2) * (s - r) ^ 2 * B ^ 2`. -/
@@ -752,6 +812,7 @@ theorem norm_markovEvolution_sub_one_add_integral_le [DecidableEq X] {a : ℝ �
   exact ((Matrix.linfty_opNorm_mul _ _).trans (mul_le_mul
     (norm_markovEvolution_sub_one_le ha hB_nn hr hu.1 fun v hv ↦ hB v ⟨hv.1, hv.2.trans hu.2⟩)
     (hB u hu) (norm_nonneg _) (mul_nonneg (sub_nonneg.mpr hu.1) hB_nn))).trans_eq (by ring)
+
 theorem norm_markovEvolution_sub_one_add_average_le [DecidableEq X] {a : ℝ → Matrix X X ℝ}
     (ha : IsLocallyIntegrableGenerator a) {B : ℝ} (hB_nn : 0 ≤ B) {r s : ℝ} (hr : 0 ≤ r)
     (hrs : r < s) (hB : ∀ u ∈ Icc r s, ‖a u‖ ≤ B) :
@@ -759,6 +820,7 @@ theorem norm_markovEvolution_sub_one_add_average_le [DecidableEq X] {a : ℝ →
       (1 / 2) * (s - r) ^ 2 * B ^ 2 := by
   rw [smul_smul, mul_inv_cancel₀ (sub_pos.mpr hrs).ne', one_smul]
   exact norm_markovEvolution_sub_one_add_integral_le ha hB_nn hr hrs.le hB
+
 private lemma markovEvolution_eq_ofFn_prod [DecidableEq X] {a : ℝ → Matrix X X ℝ}
     (ha : IsLocallyIntegrableGenerator a) :
     ∀ (n : ℕ) {s Δ : ℝ}, 0 ≤ s → 0 ≤ Δ → markovEvolution a s (s + (n : ℝ) * Δ) =
@@ -776,6 +838,7 @@ private lemma markovEvolution_eq_ofFn_prod [DecidableEq X] {a : ℝ → Matrix X
     refine congrArg _ (congrArg List.prod (congrArg List.ofFn (funext fun i ↦ ?_)))
     have hi : ((i.succ : Fin (n + 1)) : ℕ) = i.1 + 1 := rfl
     exact congrArg₂ (markovEvolution a) (by rw [hi]; push_cast; ring) (by rw [hi]; push_cast; ring)
+
 /-- **Quantitative Euler product approximation of `markovEvolution`** on `[s, t]` (`0 ≤ s ≤ t`). -/
 theorem exists_euler_product_markovEvolution_le [DecidableEq X] {𝓠 : Set (Matrix X X ℝ)}
     (hcomp : IsCompact 𝓠) (hconv : Convex ℝ 𝓠) (hgen : ∀ Q ∈ 𝓠, Q.IsMarkovGenerator)
@@ -830,6 +893,7 @@ theorem exists_euler_product_markovEvolution_le [DecidableEq X] {𝓠 : Set (Mat
         (hr_lt i.1) fun u _ ↦ hB (a u) (ha_mem u)
     exact ((norm_listProd_sub_listProd_le hA_le hE_le).trans
       (Finset.sum_le_sum fun i _ ↦ hloc i)).trans_eq (by simp [Δ]; field_simp [hn_pos.ne'])
+
 /-- **Forward-Euler product approximation of `markovEvolution a s t`** on `[s, t]` (`0 ≤ s ≤ t`)
 for a compact convex family `𝓠` of Markov generators. -/
 theorem exists_euler_product_approx_markovEvolution_on [DecidableEq X] {𝓠 : Set (Matrix X X ℝ)}
@@ -856,6 +920,7 @@ theorem exists_euler_product_approx_markovEvolution_on [DecidableEq X] {𝓠 : S
     (fun Q hQ ↦ hQ_max hQ) hmeas ha_mem hs hst hn1 (by linarith)
   refine ⟨Qs, hQs, hbound.trans_lt ?_⟩
   rw [div_lt_iff₀ hn_pos]; nlinarith [(div_lt_iff₀ hε).mp hm₂]
+
 /-- **Forward-Euler product approximation of `markovEvolution a 0 t`** (`0 ≤ t`) for a compact
 convex family `𝓠` of Markov generators. -/
 theorem exists_euler_product_approx_markovEvolution [DecidableEq X] {𝓠 : Set (Matrix X X ℝ)}
@@ -890,12 +955,14 @@ theorem inducedOpNorm_listProd_sub_listProd_le {X : Type*} [Fintype X] [Decidabl
 section HittingWitnesses
 /-- Unit-step trajectory `t ↦ if 1 ≤ t then 1 else 0` on `Fin 2`. -/
 noncomputable def stepFinTwo (t : ℝ≥0) : Fin 2 := if (1 : ℝ≥0) ≤ t then 1 else 0
+
 /-- `stepFinTwo` is càdlàg on `ℝ≥0`. -/
 theorem isCadlag_stepFinTwo : IsCadlag stepFinTwo := by
   have heq : stepFinTwo =
       fun t : ℝ≥0 ↦ (fun k : ℕ ↦ if 1 ≤ k then (1 : Fin 2) else 0) ⌊(1 : ℝ) * (t : ℝ)⌋₊ := by
     ext t; simp [stepFinTwo, Nat.one_le_floor_iff]
   rw [heq]; exact isCadlag_floor_mul (fun k : ℕ ↦ if 1 ≤ k then (1 : Fin 2) else 0) zero_le_one
+
 /-- Exact hitting time of `{1}` along `stepFinTwo` equals `1`. -/
 theorem cadlagHittingTime_stepFinTwo :
     cadlagHittingTime ({1} : Set (Fin 2)) ⟨stepFinTwo, isCadlag_stepFinTwo⟩ = 1 := by
@@ -906,6 +973,7 @@ theorem cadlagHittingTime_stepFinTwo :
     split_ifs at hs with h1
     · exact_mod_cast h1
     · simp at hs
+
 /-- Step-grid hitting time of `{1}` along `stepFinTwo` at `Δ = 1 / 2`, `t = 2` equals `1`. -/
 theorem cadlagGridHittingTime_stepFinTwo :
     cadlagGridHittingTime ({1} : Set (Fin 2)) (1 / 2) 2 ⟨stepFinTwo, isCadlag_stepFinTwo⟩ = 1 := by
@@ -919,6 +987,7 @@ theorem cadlagGridHittingTime_stepFinTwo :
     split_ifs at hs with h1
     · exact_mod_cast h1
     · simp at hs
+
 /-- Sharpness of closedness in `mem_of_isClosed_of_cadlagHittingTime_lt_top`: on `ℝ` with the
 Euclidean topology, the ramp path `t ↦ (t : ℝ)` hits the open ray `Ioi 1` at infimal time `1`,
 yet its value at time `1` does not belong to `Ioi 1`. -/

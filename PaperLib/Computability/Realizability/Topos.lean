@@ -50,66 +50,87 @@ variable {A : Type u} [PartialCombinatoryAlgebra A] {A' : ElementarySubPCA A}
 private lemma mem_eval_app {n : ℕ} {t₁ t₂ : PCATerm A n} {env : Fin n → A} {a b c : A}
     (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (hc : c ∈ papp a b) :
     c ∈ (t₁.app t₂).eval env := mem_pappPart_iff.mpr ⟨a, ha, b, hb, hc⟩
+
 private lemma mem_eval_app₂ {n : ℕ} {t₀ t₁ t₂ : PCATerm A n} {env : Fin n → A} {f a b c : A}
     (hf : f ∈ t₀.eval env) (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (hc : c ∈ papp₂ f a b) :
     c ∈ ((t₀.app t₁).app t₂).eval env :=
   let ⟨_, hu, huc⟩ := mem_papp₂_iff.mp hc; mem_eval_app (mem_eval_app hf ha hu) hb huc
+
 private lemma mem_eval_app₃ {n : ℕ} {t₀ t₁ t₂ t₃ : PCATerm A n} {env : Fin n → A}
     {f a b c d : A} (hf : f ∈ t₀.eval env) (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env)
     (hc : c ∈ t₃.eval env) (hd : d ∈ papp₃ f a b c) :
     d ∈ (((t₀.app t₁).app t₂).app t₃).eval env :=
   let ⟨_, hu, hud⟩ := mem_papp₃_iff.mp hd; mem_eval_app (mem_eval_app₂ hf ha hb hu) hc hud
+
 private lemma mem_eval_pair_term {n : ℕ} {t₁ t₂ : PCATerm A n} {env : Fin n → A} {a b : A}
     (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) :
     pair a b ∈ ((PCATerm.const pairComb).app t₁ |>.app t₂).eval env :=
   mem_eval_app₂ (Part.mem_some pairComb) ha hb (by simp only [papp₂_pairComb, Part.mem_some_iff])
+
 private lemma mem_eval_capp {n : ℕ} (c : A) {t : PCATerm A n} {env : Fin n → A} {a b : A}
     (ha : a ∈ t.eval env) (hb : b ∈ papp c a) : b ∈ ((PCATerm.const c).app t).eval env :=
   mem_eval_app (Part.mem_some c) ha hb
+
 private lemma mem_eval_capp₂ {n : ℕ} (c : A) {t₁ t₂ : PCATerm A n} {env : Fin n → A} {a b d : A}
     (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (hd : d ∈ papp₂ c a b) :
     d ∈ (((PCATerm.const c).app t₁).app t₂).eval env :=
   mem_eval_app₂ (Part.mem_some c) ha hb hd
+
 private lemma mem_eval_capp₃ {n : ℕ} (c : A) {t₁ t₂ t₃ : PCATerm A n} {env : Fin n → A}
     {a b e d : A} (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (he : e ∈ t₃.eval env)
     (hd : d ∈ papp₃ c a b e) :
     d ∈ ((((PCATerm.const c).app t₁).app t₂).app t₃).eval env :=
   mem_eval_app₃ (Part.mem_some c) ha hb he hd
+
 private lemma mem_ev₁_0 (x : A) : x ∈ (PCATerm.var (0 : Fin 1)).eval ![x] := Part.mem_some x
+
 private lemma mem_ev₂_0 (x y : A) : x ∈ (PCATerm.var (0 : Fin 2)).eval ![x, y] := Part.mem_some x
+
 private lemma mem_ev₂_1 (x y : A) : y ∈ (PCATerm.var (1 : Fin 2)).eval ![x, y] := Part.mem_some y
+
 private lemma mem_ev₃_0 (x y z : A) : x ∈ (PCATerm.var (0 : Fin 3)).eval ![x, y, z] :=
   Part.mem_some x
+
 private lemma mem_ev₃_1 (x y z : A) : y ∈ (PCATerm.var (1 : Fin 3)).eval ![x, y, z] :=
   Part.mem_some y
+
 private lemma mem_ev₃_2 (x y z : A) : z ∈ (PCATerm.var (2 : Fin 3)).eval ![x, y, z] :=
   Part.mem_some z
+
 private def pairMapComb (f g : A) : A :=
   abst₁ (.app (.app (.const pairComb) (.app (.const f) (.app (.const fstComb) (.var 0))))
     (.app (.const g) (.app (.const sndComb) (.var 0))))
+
 private lemma pairMapComb_mem {f g : A} (hf : f ∈ A') (hg : g ∈ A') : pairMapComb f g ∈ A' :=
   abst₁_mem ⟨⟨pairComb_mem A', hf, fstComb_mem A', trivial⟩, hg, sndComb_mem A', trivial⟩
+
 private lemma mem_papp_pairMapComb {f g p u v a b : A}
     (hu : u ∈ papp fstComb p) (hv : v ∈ papp sndComb p) (ha : a ∈ papp f u) (hb : b ∈ papp g v) :
     pair a b ∈ papp (pairMapComb f g) p :=
   mem_papp_abst₁ (mem_eval_pair_term (mem_eval_capp _ (mem_eval_capp _ (mem_ev₁_0 p) hu) ha)
     (mem_eval_capp _ (mem_eval_capp _ (mem_ev₁_0 p) hv) hb))
+
 private def pairSplitComb (f g : A) : A :=
   abst₁ (.app (.app (.const pairComb) (.app (.const f) (.var 0))) (.app (.const g) (.var 0)))
+
 private lemma pairSplitComb_mem {f g : A} (hf : f ∈ A') (hg : g ∈ A') : pairSplitComb f g ∈ A' :=
   abst₁_mem ⟨⟨pairComb_mem A', hf, trivial⟩, hg, trivial⟩
+
 private lemma mem_papp_pairSplitComb {f g x a b : A} (ha : a ∈ papp f x) (hb : b ∈ papp g x) :
     pair a b ∈ papp (pairSplitComb f g) x :=
   mem_papp_abst₁ (mem_eval_pair_term (mem_eval_capp _ (mem_ev₁_0 x) ha)
     (mem_eval_capp _ (mem_ev₁_0 x) hb))
+
 private def pairOp₂Comb (op₁ op₂ : A) : A :=
   abst₂ (.app (.app (.const pairComb)
     (.app (.app (.const op₁) (.app (.const fstComb) (.var 0))) (.app (.const fstComb) (.var 1))))
     (.app (.app (.const op₂) (.app (.const sndComb) (.var 0))) (.app (.const sndComb) (.var 1))))
+
 private lemma pairOp₂Comb_mem {op₁ op₂ : A} (h₁ : op₁ ∈ A') (h₂ : op₂ ∈ A') :
     pairOp₂Comb op₁ op₂ ∈ A' :=
   abst₂_mem ⟨⟨pairComb_mem A', ⟨h₁, fstComb_mem A', trivial⟩, fstComb_mem A', trivial⟩,
     ⟨h₂, sndComb_mem A', trivial⟩, sndComb_mem A', trivial⟩
+
 private lemma mem_papp₂_pairOp₂Comb {op₁ op₂ r₁ r₂ a₁ a₂ b₁ b₂ c₁ c₂ : A}
     (ha₁ : a₁ ∈ papp fstComb r₁) (ha₂ : a₂ ∈ papp fstComb r₂)
     (hb₁ : b₁ ∈ papp sndComb r₁) (hb₂ : b₂ ∈ papp sndComb r₂)
@@ -120,24 +141,30 @@ private lemma mem_papp₂_pairOp₂Comb {op₁ op₂ r₁ r₂ a₁ a₂ b₁ b�
       (mem_eval_capp _ (mem_ev₂_1 r₁ r₂) ha₂) hc₁)
     (mem_eval_capp₂ _ (mem_eval_capp _ (mem_ev₂_0 r₁ r₂) hb₁)
       (mem_eval_capp _ (mem_ev₂_1 r₁ r₂) hb₂) hc₂))
+
 private def projTransSymmComb (proj symm tr : A) : A :=
   abst₂ (.app (.app (.const tr) (.app (.const symm) (.app (.const proj) (.var 0))))
     (.app (.const proj) (.var 1)))
+
 private lemma projTransSymmComb_mem {proj symm tr : A}
     (hp : proj ∈ A') (hs : symm ∈ A') (ht : tr ∈ A') : projTransSymmComb proj symm tr ∈ A' :=
   abst₂_mem ⟨⟨ht, hs, hp, trivial⟩, hp, trivial⟩
+
 private lemma mem_papp₂_projTransSymmComb {proj symm tr u₁ u₂ q₁ q₁' q₂ d : A}
     (hq₁ : q₁ ∈ papp proj u₁) (hq₂ : q₂ ∈ papp proj u₂)
     (hq₁' : q₁' ∈ papp symm q₁) (hd : d ∈ papp₂ tr q₁' q₂) :
     d ∈ papp₂ (projTransSymmComb proj symm tr) u₁ u₂ :=
   mem_papp₂_abst₂ (mem_eval_capp₂ _ (mem_eval_capp _ (mem_eval_capp _ (mem_ev₂_0 u₁ u₂) hq₁) hq₁')
     (mem_eval_capp _ (mem_ev₂_1 u₁ u₂) hq₂) hd)
+
 private def extTransSymmComb (proj symm tr : A) : A :=
   abst₃ (.app (.app (.const tr) (.app (.app (.const tr)
     (.app (.const symm) (.app (.const proj) (.var 0)))) (.app (.const proj) (.var 2)))) (.var 1))
+
 private lemma extTransSymmComb_mem {proj symm tr : A}
     (hp : proj ∈ A') (hs : symm ∈ A') (ht : tr ∈ A') : extTransSymmComb proj symm tr ∈ A' :=
   abst₃_mem ⟨⟨ht, ⟨ht, hs, hp, trivial⟩, hp, trivial⟩, trivial⟩
+
 private lemma mem_papp₃_extTransSymmComb {proj symm tr e q r a a' u m d : A}
     (ha : a ∈ papp proj e) (ha' : a' ∈ papp symm a) (hu : u ∈ papp proj r)
     (hm : m ∈ papp₂ tr a' u) (hd : d ∈ papp₂ tr m q) :
@@ -176,14 +203,18 @@ theorem mk_eq_mk {C : Type v} {eq₁ eq₂ : C → C → Set A} {hs₁ hs₂} {h
 
 /-- Chosen symmetry realizer in `A'` for `X : RTObj A'`. -/
 noncomputable def symmComb (X : RTObj.{u, v} A') : A := X.exists_symm.choose
+
 @[simp] lemma symmComb_mem (X : RTObj.{u, v} A') : X.symmComb ∈ A' := X.exists_symm.choose_spec.1
+
 /-- Symmetry of `X.eqRel` realized by `X.symmComb`. -/
 theorem symm_eqRel {X : RTObj.{u, v} A'} {x y : X.carrier} {p : A} (hp : p ∈ X.eqRel x y) :
     ∃ q ∈ papp X.symmComb p, q ∈ X.eqRel y x := X.exists_symm.choose_spec.2 x y p hp
 
 /-- Chosen transitivity realizer in `A'` for `X : RTObj A'`. -/
 noncomputable def transComb (X : RTObj.{u, v} A') : A := X.exists_trans.choose
+
 @[simp] lemma transComb_mem (X : RTObj.{u, v} A') : X.transComb ∈ A' := X.exists_trans.choose_spec.1
+
 /-- Transitivity of `X.eqRel` realized by `X.transComb`. -/
 theorem trans_eqRel {X : RTObj.{u, v} A'} {x y z : X.carrier} {p q : A}
     (hp : p ∈ X.eqRel x y) (hq : q ∈ X.eqRel y z) :
@@ -191,15 +222,19 @@ theorem trans_eqRel {X : RTObj.{u, v} A'} {x y z : X.carrier} {p q : A}
 
 /-- Existence predicate (extent) $\mathsf{E}_X(x) = (x =_X x) \subseteq A$ of `X : RTObj A'`. -/
 @[expose] def extent (X : RTObj.{u, v} A') (x : X.carrier) : Set A := X.eqRel x x
+
 lemma extent_def (X : RTObj.{u, v} A') (x : X.carrier) : X.extent x = X.eqRel x x := rfl
+
 @[simp, grind =] lemma mem_extent_iff {X : RTObj.{u, v} A'} {x : X.carrier} {p : A} :
     p ∈ X.extent x ↔ p ∈ X.eqRel x x := Iff.rfl
 
 /-- Combinator in `A'` mapping any realizer of `x =_X y` to `X.extent x`. -/
 noncomputable def extentLeftComb (X : RTObj.{u, v} A') : A :=
   abst₁ (((PCATerm.const X.transComb).app (.var 0)).app ((PCATerm.const X.symmComb).app (.var 0)))
+
 @[simp] lemma extentLeftComb_mem (X : RTObj.{u, v} A') : X.extentLeftComb ∈ A' :=
   abst₁_mem ⟨⟨X.transComb_mem, trivial⟩, X.symmComb_mem, trivial⟩
+
 /-- Any realizer of `x =_X y` yields a realizer in `X.extent x` via `X.extentLeftComb`. -/
 theorem extent_left_of_eqRel {X : RTObj.{u, v} A'} {x y : X.carrier} {p : A}
     (hp : p ∈ X.eqRel x y) : ∃ q ∈ papp X.extentLeftComb p, q ∈ X.extent x := by
@@ -210,8 +245,10 @@ theorem extent_left_of_eqRel {X : RTObj.{u, v} A'} {x y : X.carrier} {p : A}
 /-- Combinator in `A'` mapping any realizer of `x =_X y` to `X.extent y`. -/
 noncomputable def extentRightComb (X : RTObj.{u, v} A') : A :=
   bCombApp₂ X.extentLeftComb X.symmComb
+
 @[simp] lemma extentRightComb_mem (X : RTObj.{u, v} A') : X.extentRightComb ∈ A' :=
   bCombApp₂_mem X.extentLeftComb_mem X.symmComb_mem
+
 /-- Any realizer of `x =_X y` yields a realizer in `X.extent y` via `X.extentRightComb`. -/
 theorem extent_right_of_eqRel {X : RTObj.{u, v} A'} {x y : X.carrier} {p : A}
     (hp : p ∈ X.eqRel x y) : ∃ q ∈ papp X.extentRightComb p, q ∈ X.extent y := by
@@ -250,8 +287,10 @@ variable {A : Type u} [PartialCombinatoryAlgebra A] {A' : ElementarySubPCA A}
 
 /-- Chosen left-strictness combinator in `A'` for `F : RTFuncRel X Y`. -/
 noncomputable def strictLeftComb (F : RTFuncRel X Y) : A := F.exists_strict_left.choose
+
 @[simp] lemma strictLeftComb_mem (F : RTFuncRel X Y) : F.strictLeftComb ∈ A' :=
   F.exists_strict_left.choose_spec.1
+
 /-- Left strictness of `F : RTFuncRel X Y` realized by `F.strictLeftComb`. -/
 theorem strict_left {F : RTFuncRel X Y} {x : X.carrier} {y : Y.carrier} {u : A}
     (hu : u ∈ F.rel x y) : ∃ p ∈ papp F.strictLeftComb u, p ∈ X.extent x :=
@@ -259,8 +298,10 @@ theorem strict_left {F : RTFuncRel X Y} {x : X.carrier} {y : Y.carrier} {u : A}
 
 /-- Chosen right-strictness combinator in `A'` for `F : RTFuncRel X Y`. -/
 noncomputable def strictRightComb (F : RTFuncRel X Y) : A := F.exists_strict_right.choose
+
 @[simp] lemma strictRightComb_mem (F : RTFuncRel X Y) : F.strictRightComb ∈ A' :=
   F.exists_strict_right.choose_spec.1
+
 /-- Right strictness of `F : RTFuncRel X Y` realized by `F.strictRightComb`. -/
 theorem strict_right {F : RTFuncRel X Y} {x : X.carrier} {y : Y.carrier} {u : A}
     (hu : u ∈ F.rel x y) : ∃ q ∈ papp F.strictRightComb u, q ∈ Y.extent y :=
@@ -278,8 +319,10 @@ theorem exists_strict_pair (F : RTFuncRel X Y) :
 
 /-- Chosen extensionality combinator in `A'` for `F : RTFuncRel X Y`. -/
 noncomputable def extensionalComb (F : RTFuncRel X Y) : A := F.exists_extensional.choose
+
 @[simp] lemma extensionalComb_mem (F : RTFuncRel X Y) : F.extensionalComb ∈ A' :=
   F.exists_extensional.choose_spec.1
+
 /-- Extensionality of `F : RTFuncRel X Y` realized by `F.extensionalComb`. -/
 theorem extensional {F : RTFuncRel X Y} {x x' : X.carrier} {y y' : Y.carrier} {p q u : A}
     (hp : p ∈ X.eqRel x x') (hq : q ∈ Y.eqRel y y') (hu : u ∈ F.rel x y) :
@@ -288,8 +331,10 @@ theorem extensional {F : RTFuncRel X Y} {x x' : X.carrier} {y y' : Y.carrier} {p
 
 /-- Chosen single-valuedness combinator in `A'` for `F : RTFuncRel X Y`. -/
 noncomputable def singleValuedComb (F : RTFuncRel X Y) : A := F.exists_singleValued.choose
+
 @[simp] lemma singleValuedComb_mem (F : RTFuncRel X Y) : F.singleValuedComb ∈ A' :=
   F.exists_singleValued.choose_spec.1
+
 /-- Single-valuedness of `F : RTFuncRel X Y` realized by `F.singleValuedComb`. -/
 theorem singleValued {F : RTFuncRel X Y} {x : X.carrier} {y y' : Y.carrier} {u v : A}
     (hu : u ∈ F.rel x y) (hv : v ∈ F.rel x y') :
@@ -298,7 +343,9 @@ theorem singleValued {F : RTFuncRel X Y} {x : X.carrier} {y y' : Y.carrier} {u v
 
 /-- Chosen totality combinator in `A'` for `F : RTFuncRel X Y`. -/
 noncomputable def totalComb (F : RTFuncRel X Y) : A := F.exists_total.choose
+
 @[simp] lemma totalComb_mem (F : RTFuncRel X Y) : F.totalComb ∈ A' := F.exists_total.choose_spec.1
+
 /-- Totality of `F : RTFuncRel X Y` realized by `F.totalComb`. -/
 theorem total {F : RTFuncRel X Y} {x : X.carrier} {p : A} (hp : p ∈ X.extent x) :
     ∃ y : Y.carrier, ∃ u ∈ papp F.totalComb p, u ∈ F.rel x y :=
@@ -307,9 +354,11 @@ theorem total {F : RTFuncRel X Y} {x : X.carrier} {p : A} (hp : p ∈ X.extent x
 /-- Relative entailment $F \vdash G$ between functional relations `F, G : RTFuncRel X Y`. -/
 def Entails (F G : RTFuncRel X Y) : Prop :=
   ∃ r ∈ A', ∀ (x : X.carrier) (y : Y.carrier) (u : A), u ∈ F.rel x y → ∃ v ∈ papp r u, v ∈ G.rel x y
+
 lemma entails_def (F G : RTFuncRel X Y) :
     F.Entails G = ∃ r ∈ A', ∀ (x : X.carrier) (y : Y.carrier) (u : A),
       u ∈ F.rel x y → ∃ v ∈ papp r u, v ∈ G.rel x y := by rfl
+
 @[simp, grind =] lemma entails_iff {F G : RTFuncRel X Y} :
     F.Entails G ↔ ∃ r ∈ A', ∀ (x : X.carrier) (y : Y.carrier) (u : A),
       u ∈ F.rel x y → ∃ v ∈ papp r u, v ∈ G.rel x y := by rfl
@@ -372,6 +421,7 @@ def id (X : RTObj.{u, v} A') : RTFuncRel X X where
       obtain ⟨d, hd, hd_mem⟩ := X.trans_eqRel hu'_mem hv
       exact ⟨d, mem_papp₂_projTransSymmComb (by simp) (by simp) hu' hd, hd_mem⟩⟩
   exists_total := ⟨iComb, iComb_mem A', fun x p hp ↦ ⟨x, p, by simp, hp⟩⟩
+
 @[simp, grind =] lemma mem_rel_id_iff {x x' : X.carrier} {r : A} :
     r ∈ (RTFuncRel.id X).rel x x' ↔ r ∈ X.eqRel x x' := by rfl
 
@@ -442,6 +492,7 @@ def comp (G : RTFuncRel Y Z) (F : RTFuncRel X Y) : RTFuncRel X Z where
     exact ⟨z, pair u v, mem_papp_pairSplitComb hu
       (mem_papp_bCombApp₂ (mem_papp_bCombApp₂ hu hpy) hv),
       ⟨y, ⟨u, by simp, hFu⟩, ⟨v, by simp, hGv⟩⟩⟩
+
 @[simp, grind =] lemma mem_rel_comp_iff {G : RTFuncRel Y Z} {F : RTFuncRel X Y}
     {x : X.carrier} {z : Z.carrier} {d : A} :
     d ∈ (G.comp F).rel x z ↔ ∃ y : Y.carrier,
@@ -505,6 +556,7 @@ variable {A : Type u} [PartialCombinatoryAlgebra A] {A' : ElementarySubPCA A}
 
 /-- Quotient projection sending a functional relation `F` to its morphism class `[F]`. -/
 def mk (F : RTFuncRel X Y) : RTHom A' X Y := Quotient.mk (RTFuncRel.instSetoid X Y) F
+
 @[simp, grind =] lemma mk_eq_mk_iff {F G : RTFuncRel X Y} :
     RTHom.mk F = RTHom.mk G ↔ F.Entails G := by exact ⟨Quotient.exact, fun h ↦ Quotient.sound h⟩
 
@@ -532,22 +584,27 @@ def mk (F : RTFuncRel X Y) : RTHom A' X Y := Quotient.mk (RTFuncRel.instSetoid X
 def lift {α : Sort*} (φ : RTFuncRel X Y → α)
     (hφ : ∀ F G : RTFuncRel X Y, F.Entails G → φ F = φ G) (f : RTHom A' X Y) : α :=
   Quotient.lift φ hφ f
+
 @[simp, grind =] lemma lift_mk {α : Sort*} (φ : RTFuncRel X Y → α)
     (hφ : ∀ F G : RTFuncRel X Y, F.Entails G → φ F = φ G) (F : RTFuncRel X Y) :
     RTHom.lift φ hφ (RTHom.mk F) = φ F := by rfl
 
 /-- Identity morphism on `X : RTObj A'`. -/
 def id (X : RTObj.{u, v} A') : RTHom A' X X := RTHom.mk (RTFuncRel.id X)
+
 lemma id_def (X : RTObj.{u, v} A') : RTHom.id X = RTHom.mk (RTFuncRel.id X) := by rfl
 
 /-- Composition `g.comp f : RTHom A' X Z` of `f : RTHom A' X Y` and `g : RTHom A' Y Z`. -/
 def comp (g : RTHom A' Y Z) (f : RTHom A' X Y) : RTHom A' X Z :=
   Quotient.lift₂ (fun G F ↦ RTHom.mk (G.comp F))
     (fun _ _ _ _ hG hF ↦ RTHom.mk_eq_mk_iff.mpr (RTFuncRel.Entails.comp hG hF)) g f
+
 @[simp, grind =] lemma comp_mk (G : RTFuncRel Y Z) (F : RTFuncRel X Y) :
     (RTHom.mk G).comp (RTHom.mk F) = RTHom.mk (G.comp F) := by rfl
+
 @[simp] theorem id_comp (f : RTHom A' X Y) : (RTHom.id Y).comp f = f :=
   RTHom.ind (fun F ↦ RTHom.mk_eq_mk_iff.mpr (RTFuncRel.entails_id_comp F).symm) f
+
 @[simp] theorem comp_id (f : RTHom A' X Y) : f.comp (RTHom.id X) = f :=
   RTHom.ind (fun F ↦ RTHom.mk_eq_mk_iff.mpr (RTFuncRel.entails_comp_id F).symm) f
 
@@ -574,6 +631,7 @@ instance instCategory (A' : ElementarySubPCA A) :
   assoc f g h := (RTHom.comp_assoc h g f).symm
 
 lemma cat_id_eq (X : RTObj.{u, v} A') : (𝟙 X : RTHom A' X X) = RTHom.id X := by rfl
+
 lemma cat_comp_eq {X Y Z : RTObj.{u, v} A'} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g : RTHom A' X Z) = g.comp f := by rfl
 
@@ -747,12 +805,14 @@ def prodLiftFuncRel (F : RTFuncRel Z X) (G : RTFuncRel Z Y) : RTFuncRel Z (X.pro
 /-- First projection morphism $\pi_1 : X \times Y \to X$ in $\mathsf{RT}(A, A')$. -/
 def fstRTHom (X : RTObj.{u, v} A') (Y : RTObj.{u, w} A') : RTHom A' (X.prodObj Y) X :=
   RTHom.mk (fstFuncRel X Y)
+
 lemma fstRTHom_def (X : RTObj.{u, v} A') (Y : RTObj.{u, w} A') :
     fstRTHom X Y = RTHom.mk (fstFuncRel X Y) := by rfl
 
 /-- Second projection morphism $\pi_2 : X \times Y \to Y$ in $\mathsf{RT}(A, A')$. -/
 def sndRTHom (X : RTObj.{u, v} A') (Y : RTObj.{u, w} A') : RTHom A' (X.prodObj Y) Y :=
   RTHom.mk (sndFuncRel X Y)
+
 lemma sndRTHom_def (X : RTObj.{u, v} A') (Y : RTObj.{u, w} A') :
     sndRTHom X Y = RTHom.mk (sndFuncRel X Y) := by rfl
 
@@ -767,6 +827,7 @@ def prodLiftRTHom (f : RTHom A' Z X) (g : RTHom A' Z Y) : RTHom A' Z (X.prodObj 
       obtain ⟨u₂, hu₂, hFu₂⟩ := hF' z₀ p.1 u₁ hFu₁; obtain ⟨v₂, hv₂, hGv₂⟩ := hG' z₀ p.2 v₁ hGv₁
       exact ⟨pair u₂ v₂, mem_papp_pairMapComb hu₁ hv₁ hu₂ hv₂,
         ⟨u₂, by simp, hFu₂⟩, ⟨v₂, by simp, hGv₂⟩⟩) f g
+
 @[simp, grind =] lemma prodLiftRTHom_mk (F : RTFuncRel Z X) (G : RTFuncRel Z Y) :
     prodLiftRTHom (RTHom.mk F) (RTHom.mk G) = RTHom.mk (prodLiftFuncRel F G) := by rfl
 
@@ -830,8 +891,10 @@ def prodHomEquiv (Z : RTObj.{u, z} A') (X : RTObj.{u, v} A') (Y : RTObj.{u, w} A
   ⟨fun h ↦ ((fstRTHom X Y).comp h, (sndRTHom X Y).comp h), fun fg ↦ prodLiftRTHom fg.1 fg.2,
     prodLiftRTHom_fst_snd,
     fun _ ↦ Prod.ext (fstRTHom_comp_prodLiftRTHom _ _) (sndRTHom_comp_prodLiftRTHom _ _)⟩
+
 @[simp, grind =] lemma prodHomEquiv_apply (h : RTHom A' Z (X.prodObj Y)) :
     prodHomEquiv Z X Y h = ((fstRTHom X Y).comp h, (sndRTHom X Y).comp h) := by rfl
+
 @[simp, grind =] lemma prodHomEquiv_symm_apply (fg : RTHom A' Z X × RTHom A' Z Y) :
     (prodHomEquiv Z X Y).symm fg = prodLiftRTHom fg.1 fg.2 := by rfl
 
@@ -841,6 +904,7 @@ def prodMapRTHom {X₁ : RTObj.{u, v} A'} {X₂ : RTObj.{u, w} A'}
     {Y₁ : RTObj.{u, z} A'} {Y₂ : RTObj.{u, v₁} A'}
     (f : RTHom A' X₁ X₂) (g : RTHom A' Y₁ Y₂) : RTHom A' (X₁.prodObj Y₁) (X₂.prodObj Y₂) :=
   prodLiftRTHom (f.comp (fstRTHom X₁ Y₁)) (g.comp (sndRTHom X₁ Y₁))
+
 lemma prodMapRTHom_def {X₁ : RTObj.{u, v} A'} {X₂ : RTObj.{u, w} A'}
     {Y₁ : RTObj.{u, z} A'} {Y₂ : RTObj.{u, v₁} A'}
     (f : RTHom A' X₁ X₂) (g : RTHom A' Y₁ Y₂) :

@@ -64,6 +64,7 @@ namespace PaperLib.Analysis.Sobolev
 section Helpers
 
 private abbrev EuclidD (d : ℕ) : Type := EuclideanSpace ℝ (Fin d)
+
 private abbrev EuclidD1 (d : ℕ) : Type := EuclideanSpace ℝ (Fin (d + 1))
 
 private def multiIndexAbs {n : ℕ} (α : Fin n → ℕ) : ℕ := ∑ i : Fin n, α i

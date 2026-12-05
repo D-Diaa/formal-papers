@@ -126,6 +126,7 @@ private lemma rat_mul_den_div_cast {R : Type*} [Field R] [CharZero R]
 /-! ### 2. Scope-Uniform Ordered-Ring Term and Bounded-Formula Constructors -/
 
 private abbrev boxInlLHom : Language.ring →ᴸ Language.ring.sum Language.order := LHom.sumInl
+
 private abbrev boxInrLHom : Language.order →ᴸ Language.ring.sum Language.order := LHom.sumInr
 
 private def boxZeroTerm {m : ℕ} :

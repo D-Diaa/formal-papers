@@ -56,24 +56,29 @@ $c \in \mathbb{R}^m$, and radius $r \in \mathbb{R}$. -/
 def linFormBallSet (n m : ℕ) (q : Fin n → ℤ) (c : Fin m → ℝ) (r : ℝ) : Set (Fin n × Fin m → ℝ) :=
   {x ∈ Set.Icc (0 : Fin n × Fin m → ℝ) 1 |
     ∃ p : Fin m → ℤ, ∀ j : Fin m, |linFormMul q x j + (p j : ℝ) - c j| < r}
+
 /-- Definitional unfolding of `MeasureTheory.linFormBallSet`. -/
 theorem linFormBallSet_def (n m : ℕ) (q : Fin n → ℤ) (c : Fin m → ℝ) (r : ℝ) :
     linFormBallSet n m q c r = {x ∈ Set.Icc (0 : Fin n × Fin m → ℝ) 1 |
       ∃ p : Fin m → ℤ, ∀ j : Fin m, |linFormMul q x j + (p j : ℝ) - c j| < r} := rfl
+
 @[simp, grind =]
 theorem mem_linFormBallSet {n m : ℕ} {q : Fin n → ℤ} {c : Fin m → ℝ} {r : ℝ}
     {x : Fin n × Fin m → ℝ} :
     x ∈ linFormBallSet n m q c r ↔ x ∈ Set.Icc (0 : Fin n × Fin m → ℝ) 1 ∧
       ∃ p : Fin m → ℤ, ∀ j : Fin m, |linFormMul q x j + (p j : ℝ) - c j| < r := Iff.rfl
+
 /-- Every `MeasureTheory.linFormBallSet` is contained in the unit cube $[0, 1]^{nm}$. -/
 theorem linFormBallSet_subset_Icc (n m : ℕ) (q : Fin n → ℤ) (c : Fin m → ℝ) (r : ℝ) :
     linFormBallSet n m q c r ⊆ Set.Icc (0 : Fin n × Fin m → ℝ) 1 := fun _ hx ↦ hx.1
+
 /-- In target dimension $m = 0$, the vacuous coordinate condition makes `linFormBallSet` equal to
 the full unit cube $[0, 1]^{n \times 0}$. -/
 theorem linFormBallSet_zero_dim (n : ℕ) (q : Fin n → ℤ) (c : Fin 0 → ℝ) (r : ℝ) :
     linFormBallSet n 0 q c r = Set.Icc (0 : Fin n × Fin 0 → ℝ) 1 := by
   ext x; simp only [mem_linFormBallSet, and_iff_left_iff_imp]
   exact fun _ ↦ ⟨fun j ↦ j.elim0, fun j ↦ j.elim0⟩
+
 /-- When $m \neq 0$ and $r \le 0$, `linFormBallSet n m q c r` is empty. -/
 theorem linFormBallSet_eq_empty_of_nonpos {n m : ℕ} (hm : m ≠ 0) (q : Fin n → ℤ)
     (c : Fin m → ℝ) {r : ℝ} (hr : r ≤ 0) : linFormBallSet n m q c r = ∅ := by
@@ -110,29 +115,38 @@ theorem measurableSet_linFormBallSet (n m : ℕ) (q : Fin n → ℤ) (c : Fin m 
 /-- Coordinate greatest common divisor $\gcd_{i} |q_i|$ of an integer vector
 $q \in \mathbb{Z}^n$. -/
 def linFormGcd {n : ℕ} (q : Fin n → ℤ) : ℕ := Finset.univ.gcd fun i ↦ (q i).natAbs
+
 /-- Definitional unfolding of `MeasureTheory.linFormGcd`. -/
 theorem linFormGcd_def {n : ℕ} (q : Fin n → ℤ) :
     linFormGcd q = Finset.univ.gcd fun i ↦ (q i).natAbs := rfl
+
 @[simp] theorem linFormGcd_zero (n : ℕ) : linFormGcd (0 : Fin n → ℤ) = 0 := by
   simp [linFormGcd_def, Finset.gcd_eq_zero_iff]
+
 @[simp, grind =] theorem linFormGcd_eq_zero_iff {n : ℕ} {q : Fin n → ℤ} :
     linFormGcd q = 0 ↔ q = 0 := by simp [linFormGcd_def, Finset.gcd_eq_zero_iff, funext_iff]
+
 /-- Equivalence between `1 ≤ linFormGcd q` and `q ≠ 0`. -/
 theorem one_le_linFormGcd_iff {n : ℕ} {q : Fin n → ℤ} : 1 ≤ linFormGcd q ↔ q ≠ 0 := by
   rw [Nat.one_le_iff_ne_zero, ne_eq, linFormGcd_eq_zero_iff]
+
 /-- Every nonzero integer vector has positive coordinate greatest common divisor. -/
 theorem one_le_linFormGcd {n : ℕ} {q : Fin n → ℤ} (hq : q ≠ 0) : 1 ≤ linFormGcd q :=
   one_le_linFormGcd_iff.mpr hq
+
 /-- Coordinatewise divisibility `linFormGcd q ∣ (q i).natAbs`. -/
 theorem linFormGcd_dvd_natAbs {n : ℕ} (q : Fin n → ℤ) (i : Fin n) :
     linFormGcd q ∣ (q i).natAbs := gcd_dvd (mem_univ i)
+
 /-- Divisibility `linFormGcd q ∣ linFormSupNorm q` whenever `1 ≤ n`. -/
 theorem linFormGcd_dvd_linFormSupNorm {n : ℕ} (hn : 1 ≤ n) (q : Fin n → ℤ) :
     linFormGcd q ∣ linFormSupNorm q := by
   obtain ⟨i₀, hi₀⟩ := exists_natAbs_eq_linFormSupNorm hn q; exact hi₀ ▸ linFormGcd_dvd_natAbs q i₀
+
 /-- In dimension $n = 1$, `linFormGcd q` equals `|q 0|`. -/
 theorem linFormGcd_fin_one (q : Fin 1 → ℤ) : linFormGcd q = (q 0).natAbs := by
   rw [linFormGcd_def, show (Finset.univ : Finset (Fin 1)) = {0} by decide]; simp
+
 /-- In dimension $n = 2$, `linFormGcd q` equals `Nat.gcd |q 0| |q 1|`. -/
 theorem linFormGcd_fin_two (q : Fin 2 → ℤ) :
     linFormGcd q = Nat.gcd (q 0).natAbs (q 1).natAbs := by
@@ -161,10 +175,12 @@ theorem linFormGcd_div_eq_one {n : ℕ} {q : Fin n → ℤ} {s : ℕ} (hs : 1 �
 def linFormShellLe (n Q : ℕ) : Finset (Fin n → ℤ) :=
   (Fintype.piFinset fun _ : Fin n ↦ Finset.Icc (-(Q : ℤ)) (Q : ℤ)).filter
     fun q ↦ 1 ≤ linFormSupNorm q
+
 /-- Definitional unfolding of `MeasureTheory.linFormShellLe`. -/
 theorem linFormShellLe_def (n Q : ℕ) :
     linFormShellLe n Q = (Fintype.piFinset fun _ : Fin n ↦ Finset.Icc (-(Q : ℤ)) (Q : ℤ)).filter
       fun q ↦ 1 ≤ linFormSupNorm q := rfl
+
 @[simp, grind =]
 theorem mem_linFormShellLe {n Q : ℕ} {q : Fin n → ℤ} :
     q ∈ linFormShellLe n Q ↔ 1 ≤ linFormSupNorm q ∧ linFormSupNorm q ≤ Q := by
@@ -180,10 +196,12 @@ theorem mem_linFormShellLe {n Q : ℕ} {q : Fin n → ℤ} :
 def linFormShellEq (n k : ℕ) : Finset (Fin n → ℤ) :=
   (Fintype.piFinset fun _ : Fin n ↦ Finset.Icc (-(k : ℤ)) (k : ℤ)).filter
     fun q ↦ linFormSupNorm q = k
+
 /-- Definitional unfolding of `MeasureTheory.linFormShellEq`. -/
 theorem linFormShellEq_def (n k : ℕ) :
     linFormShellEq n k = (Fintype.piFinset fun _ : Fin n ↦ Finset.Icc (-(k : ℤ)) (k : ℤ)).filter
       fun q ↦ linFormSupNorm q = k := rfl
+
 @[simp, grind =]
 theorem mem_linFormShellEq {n k : ℕ} {q : Fin n → ℤ} :
     q ∈ linFormShellEq n k ↔ linFormSupNorm q = k := by
@@ -191,6 +209,7 @@ theorem mem_linFormShellEq {n k : ℕ} {q : Fin n → ℤ} :
     and_iff_right_iff_imp]
   intro h i; refine abs_le.mp ?_; rw [Int.abs_eq_natAbs]
   exact_mod_cast (natAbs_le_linFormSupNorm q i).trans_eq h
+
 /-- Filtering `linFormShellLe n Q` to vectors of supremum norm $k \in [1, Q]$ yields
 `linFormShellEq n k`. -/
 theorem filter_linFormShellLe_eq {n Q k : ℕ} (hk : k ∈ Finset.Icc 1 Q) :
@@ -274,9 +293,11 @@ theorem linFormSupNorm_smul_nat {n : ℕ} (s : ℕ) (v : Fin n → ℤ) :
   obtain ⟨i₀, hi₀⟩ := exists_natAbs_eq_linFormSupNorm (Nat.pos_of_ne_zero hn) v
   rw [← hi₀, ← Int.natAbs_natCast s, ← Int.natAbs_mul]
   exact natAbs_le_linFormSupNorm (fun i ↦ (s : ℤ) * v i) i₀
+
 /-- In dimension $n = 1$, `linFormSupNorm q` equals `|q 0|`. -/
 theorem linFormSupNorm_fin_one (q : Fin 1 → ℤ) : linFormSupNorm q = (q 0).natAbs := by
   rw [linFormSupNorm_def, show (Finset.univ : Finset (Fin 1)) = {0} by decide]; simp
+
 /-- In dimension $n = 2$, `linFormSupNorm q` equals `max |q 0| |q 1|`. -/
 theorem linFormSupNorm_fin_two (q : Fin 2 → ℤ) :
     linFormSupNorm q = max (q 0).natAbs (q 1).natAbs := by
@@ -319,15 +340,18 @@ private lemma measurePreserving_torusProjCube (n m : ℕ) :
   rw [(Set.pi_univ_Icc (0 : Fin n × Fin m → ℝ) 1).symm, volume_pi, Measure.restrict_pi_pi]
   refine measurePreserving_pi _ _ fun _ ↦ ?_
   rw [← restrict_Ioc_eq_restrict_Icc]; simpa [zero_add] using UnitAddCircle.measurePreserving_mk 0
+
 private def torusLinFormHom {n m : ℕ} (q : Fin n → ℤ) :
     (Fin n × Fin m → UnitAddCircle) →+ (Fin m → UnitAddCircle) where
   toFun u j := ∑ i : Fin n, q i • u (i, j)
   map_zero' := by ext j; simp
   map_add' u v := by ext j; simp [smul_add, sum_add_distrib]
+
 private lemma continuous_torusLinFormHom {n m : ℕ} (q : Fin n → ℤ) :
     Continuous (torusLinFormHom (n := n) (m := m) q) :=
   continuous_pi fun j ↦ by
     change Continuous fun u : Fin n × Fin m → UnitAddCircle ↦ ∑ i : Fin n, q i • u (i, j); fun_prop
+
 private lemma torusLinFormHom_comp_coe {n m : ℕ} (q : Fin n → ℤ) (x : Fin n × Fin m → ℝ) :
     torusLinFormHom q (fun k ↦ (x k : UnitAddCircle)) = linFormTorusProj q x := by
   ext j; simp only [torusLinFormHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk,
@@ -337,6 +361,7 @@ private lemma torusLinFormHom_comp_coe {n m : ℕ} (q : Fin n → ℤ) (x : Fin 
       rw [← QuotientAddGroup.mk_zsmul, zsmul_eq_mul]]
   exact (map_sum (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℝ)))
     (fun i ↦ (q i : ℝ) * x (i, j)) Finset.univ).symm
+
 private lemma torusLinFormHom_surjective {n m : ℕ} {q : Fin n → ℤ} (hq : q ≠ 0) :
     Function.Surjective (torusLinFormHom (n := n) (m := m) q) := by
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hq; have hi₀R : (q i₀ : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hi₀
@@ -348,13 +373,16 @@ private lemma torusLinFormHom_surjective {n m : ℕ} {q : Fin n → ℤ} (hq : q
     rw [← QuotientAddGroup.mk_zsmul, zsmul_eq_mul, mul_div_cancel₀ _ hi₀R, hyR j]
   · intro i _ hi; simp [hi]
   · intro h; exact (h (mem_univ i₀)).elim
+
 private lemma volume_univ_pi_unitAddCircle (ι : Type*) [Fintype ι] :
     volume (Set.univ : Set (ι → UnitAddCircle)) = 1 := by
   rw [show (Set.univ : Set (ι → UnitAddCircle)) = Set.pi Set.univ fun _ ↦ Set.univ by ext; simp,
     volume_pi_pi]; simp
+
 private lemma volume_unitAddCircle_ball (c : UnitAddCircle) (r : ℝ) :
     volume (Metric.ball c r) = ENNReal.ofReal (min (2 * r) 1) := by
   rw [← measure_congr AddCircle.closedBall_ae_eq_ball, AddCircle.volume_closedBall, min_comm]
+
 private lemma volume_linFormResonantSet_eq {n m : ℕ} {q : Fin n → ℤ} (hq : q ≠ 0)
     {B : Set (Fin m → UnitAddCircle)} (hB : MeasurableSet B) :
     volume (linFormResonantSet n m q B) = volume B := by
@@ -389,6 +417,7 @@ theorem volume_linFormBallSet_eq {n m : ℕ} {q : Fin n → ℤ} (hq : q ≠ 0)
       volume_pi_pi, prod_congr rfl fun j _ ↦ volume_unitAddCircle_ball (c j : UnitAddCircle) r,
       prod_const, card_univ, Fintype.card_fin,
       ← ENNReal.ofReal_pow (le_min (by positivity) zero_le_one)]
+
 /-- Real-measure form of `MeasureTheory.volume_linFormBallSet_eq`. -/
 theorem volume_real_linFormBallSet_eq {n m : ℕ} {q : Fin n → ℤ} (hq : q ≠ 0)
     (c : Fin m → ℝ) {r : ℝ} (hr : 0 ≤ r) :
@@ -401,6 +430,7 @@ private def torusLinFormPairHom {n m : ℕ} (q₁ q₂ : Fin n → ℤ) :
   toFun u k := if k.1 = 0 then torusLinFormHom q₁ u k.2 else torusLinFormHom q₂ u k.2
   map_zero' := by ext k; simp
   map_add' u v := by ext ⟨b, j⟩; fin_cases b <;> simp [torusLinFormHom, sum_add_distrib]
+
 private lemma continuous_torusLinFormPairHom {n m : ℕ} (q₁ q₂ : Fin n → ℤ) :
     Continuous (torusLinFormPairHom (n := n) (m := m) q₁ q₂) :=
   continuous_pi fun ⟨b, j⟩ ↦ by
@@ -408,6 +438,7 @@ private lemma continuous_torusLinFormPairHom {n m : ℕ} (q₁ q₂ : Fin n → 
     split_ifs
     · exact (continuous_apply j).comp (continuous_torusLinFormHom q₁)
     · exact (continuous_apply j).comp (continuous_torusLinFormHom q₂)
+
 private lemma torusLinFormPairHom_surjective {n m : ℕ} {q₁ q₂ : Fin n → ℤ}
     (hdet : ∃ i₁ i₂ : Fin n, q₁ i₁ * q₂ i₂ - q₁ i₂ * q₂ i₁ ≠ 0) :
     Function.Surjective (torusLinFormPairHom (n := n) (m := m) q₁ q₂) := by
@@ -491,6 +522,7 @@ theorem volume_linFormBallSet_inter_of_det_ne_zero {n m : ℕ} {q₁ q₂ : Fin 
         prod_const, card_univ, Fintype.card_fin,
         ← ENNReal.ofReal_pow (le_min (by positivity) zero_le_one)]
   rw [hp 0 c₁ r₁ hr₁ (fun _ ↦ rfl), hp 1 c₂ r₂ hr₂ (fun _ ↦ rfl)]
+
 /-- Real-measure form of `MeasureTheory.volume_linFormBallSet_inter_of_det_ne_zero`. -/
 theorem volume_real_linFormBallSet_inter_of_det_ne_zero {n m : ℕ} {q₁ q₂ : Fin n → ℤ}
     (hdet : ∃ i₁ i₂ : Fin n, q₁ i₁ * q₂ i₂ - q₁ i₂ * q₂ i₁ ≠ 0)
@@ -905,6 +937,7 @@ theorem volume_real_linFormBallSet_two_two_eighth (c : Fin 2 → ℝ) :
   have hq : (fun i : Fin 2 ↦ if i = 0 then (1 : ℤ) else 2) ≠ 0 :=
     fun h ↦ by have := congrFun h 0; simp at this
   rw [volume_real_linFormBallSet_eq hq c (by norm_num)]; norm_num
+
 /-- Concrete pairwise independence evaluation in dimension $(2, 1)$ for the standard basis vectors
 $q_1 = (1, 0)$ and $q_2 = (0, 1)$ at radius $r = 1 / 8$. -/
 theorem volume_real_linFormBallSet_inter_basis_two_one (c₁ c₂ : Fin 1 → ℝ) :
@@ -918,6 +951,7 @@ theorem volume_real_linFormBallSet_inter_basis_two_one (c₁ c₂ : Fin 1 → �
   rw [volume_real_linFormBallSet_inter_of_det_ne_zero hdet c₁ c₂ (by norm_num) (by norm_num),
     volume_real_linFormBallSet_eq he₀ c₁ (by norm_num),
     volume_real_linFormBallSet_eq he₁ c₂ (by norm_num)]; norm_num
+
 /-- Sharpness of linear independence in `volume_real_linFormBallSet_inter_of_det_ne_zero`: for the
 linearly dependent pair $q_1 = q_2 = (1, 0) \in \mathbb{Z}^2$ at radius $r = 1 / 8$, the
 intersection measure $1 / 4$ strictly disagrees with the product $(1 / 4)^2 = 1 / 16$. -/
@@ -928,6 +962,7 @@ theorem volume_real_linFormBallSet_inter_self_ne_mul :
         volume.real (linFormBallSet 2 1 e₀ 0 (1 / 8)) := by
   intro e₀; have he₀ : e₀ ≠ 0 := fun h ↦ by have := congrFun h 0; simp [e₀] at this
   rw [Set.inter_self, volume_real_linFormBallSet_eq he₀ 0 (by norm_num)]; norm_num
+
 /-- Sharpness of radius nonnegativity `0 ≤ r₁` in `volume_real_oneDim_overlap_le`: at $s = t = 1$,
 $r_1 = -1$, and $r_2 = 1 / 4$, the formal upper bound evaluates to $-6$, strictly below the
 overlap measure $0$. -/

@@ -116,11 +116,13 @@ $e \in E$ satisfying $e x = x = x e$ for all $x \in F$. -/
 def IsSetOfLocalUnits (E : Set R) : Prop :=
   (∀ e ∈ E, IsIdempotentElem e) ∧
     ∀ F : Finset R, ∃ e ∈ E, ∀ x ∈ F, e * x = x ∧ x * e = x
+
 /-- Definitional unfolding of `Ring.IsSetOfLocalUnits`. -/
 theorem isSetOfLocalUnits_def {E : Set R} :
     IsSetOfLocalUnits E =
       ((∀ e ∈ E, IsIdempotentElem e) ∧
         ∀ F : Finset R, ∃ e ∈ E, ∀ x ∈ F, e * x = x ∧ x * e = x) := rfl
+
 /-- Characterization of `Ring.IsSetOfLocalUnits`. -/
 @[simp, grind =] theorem isSetOfLocalUnits_iff {E : Set R} :
     IsSetOfLocalUnits E ↔
@@ -140,6 +142,7 @@ variable {R : Type*} [NonUnitalNonAssocRing R]
 
 /-- Definitional unfolding of `Ring.HasLocalUnits`. -/
 theorem hasLocalUnits_def : HasLocalUnits R = (∃ E : Set R, IsSetOfLocalUnits E) := rfl
+
 /-- Characterization of `Ring.HasLocalUnits`. -/
 @[simp, grind =] theorem hasLocalUnits_iff :
     HasLocalUnits R ↔ ∃ E : Set R, IsSetOfLocalUnits E := Iff.rfl
@@ -162,6 +165,7 @@ variable {R : Type*} [Ring R]
 theorem isSetOfLocalUnits_singleton_one : IsSetOfLocalUnits ({(1 : R)} : Set R) := by
   refine ⟨fun e he ↦ ?_, fun _ ↦ ⟨1, Set.mem_singleton 1, fun x _ ↦ ⟨one_mul x, mul_one x⟩⟩⟩
   rw [Set.mem_singleton_iff.mp he]; exact IsIdempotentElem.one
+
 /-- Every unital ring $R$ has local units (witnessed by $\{1\}$). -/
 theorem hasLocalUnits_of_ring : HasLocalUnits R := ⟨{1}, isSetOfLocalUnits_singleton_one⟩
 
@@ -557,9 +561,11 @@ section VonNeumannRegular
 if every element $a \in R$ is von Neumann regular ($a y a = a$ for some $y \in R$). -/
 def IsNonUnitalVonNeumannRegular (R : Type*) [Mul R] : Prop :=
   ∀ a : R, IsVonNeumannRegularElem a
+
 /-- Definitional unfolding of `Ring.IsNonUnitalVonNeumannRegular`. -/
 theorem isNonUnitalVonNeumannRegular_def (R : Type*) [Mul R] :
     IsNonUnitalVonNeumannRegular R = (∀ a : R, IsVonNeumannRegularElem a) := rfl
+
 /-- Characterization of `Ring.IsNonUnitalVonNeumannRegular`. -/
 @[simp, grind =] theorem isNonUnitalVonNeumannRegular_iff {R : Type*} [Mul R] :
     IsNonUnitalVonNeumannRegular R ↔ ∀ a : R, IsVonNeumannRegularElem a := Iff.rfl
@@ -640,10 +646,12 @@ $R = \bigoplus_{g \in \Gamma} \mathcal{A}_g$ is a *graded (homogeneous) two-side
 homogeneous component of every $x \in I$ lies in $I$. -/
 def IsGradedTwoSidedIdeal (I : TwoSidedIdeal R) : Prop :=
   ∀ x ∈ I, ∀ g : Γ, (DirectSum.decompose 𝒜 x g : R) ∈ I
+
 /-- Definitional unfolding of `Ring.IsGradedTwoSidedIdeal`. -/
 theorem isGradedTwoSidedIdeal_def (I : TwoSidedIdeal R) :
     IsGradedTwoSidedIdeal 𝒜 I =
       (∀ x ∈ I, ∀ g : Γ, (DirectSum.decompose 𝒜 x g : R) ∈ I) := rfl
+
 /-- Characterization of `Ring.IsGradedTwoSidedIdeal`. -/
 @[simp, grind =] theorem isGradedTwoSidedIdeal_iff {I : TwoSidedIdeal R} :
     IsGradedTwoSidedIdeal 𝒜 I ↔
@@ -652,6 +660,7 @@ theorem isGradedTwoSidedIdeal_def (I : TwoSidedIdeal R) :
 /-- The zero two-sided ideal $\bot$ is graded. -/
 theorem isGradedTwoSidedIdeal_bot : IsGradedTwoSidedIdeal 𝒜 ⊥ := by
   intro x hx g; rw [TwoSidedIdeal.mem_bot] at hx ⊢; subst hx; simp
+
 /-- The whole two-sided ideal $\top$ is graded. -/
 theorem isGradedTwoSidedIdeal_top : IsGradedTwoSidedIdeal 𝒜 ⊤ :=
   fun _ _ _ ↦ TwoSidedIdeal.mem_top R
@@ -660,10 +669,12 @@ theorem isGradedTwoSidedIdeal_top : IsGradedTwoSidedIdeal 𝒜 ⊤ :=
 *graded-simple* if it is nontrivial and its only graded two-sided ideals are $\bot$ and $\top$. -/
 def IsGradedSimple : Prop :=
   Nontrivial R ∧ ∀ I : TwoSidedIdeal R, IsGradedTwoSidedIdeal 𝒜 I → I = ⊥ ∨ I = ⊤
+
 /-- Definitional unfolding of `Ring.IsGradedSimple`. -/
 theorem isGradedSimple_def :
     IsGradedSimple 𝒜 =
       (Nontrivial R ∧ ∀ I : TwoSidedIdeal R, IsGradedTwoSidedIdeal 𝒜 I → I = ⊥ ∨ I = ⊤) := rfl
+
 /-- Characterization of `Ring.IsGradedSimple`. -/
 @[simp, grind =] theorem isGradedSimple_iff :
     IsGradedSimple 𝒜 ↔
@@ -672,11 +683,13 @@ theorem isGradedSimple_def :
 /-- Every simple ring is graded-simple with respect to any additive direct-sum decomposition. -/
 theorem isGradedSimple_of_isSimpleRing [hS : IsSimpleRing R] : IsGradedSimple 𝒜 :=
   ⟨inferInstance, fun I _ ↦ hS.simple.eq_bot_or_eq_top I⟩
+
 /-- Existence of a proper nonzero graded two-sided ideal refutes `Ring.IsGradedSimple`. -/
 theorem not_isGradedSimple_of_exists_graded_ideal
     (h : ∃ I : TwoSidedIdeal R, IsGradedTwoSidedIdeal 𝒜 I ∧ I ≠ ⊥ ∧ I ≠ ⊤) :
     ¬ IsGradedSimple 𝒜 := fun hgs ↦
   let ⟨I, hIgr, hIbot, hItop⟩ := h; (hgs.2 I hIgr).elim hIbot hItop
+
 /-- Existence of a proper nonzero graded two-sided ideal refutes `IsSimpleRing`. -/
 theorem not_isSimpleRing_of_exists_graded_ideal
     (h : ∃ I : TwoSidedIdeal R, IsGradedTwoSidedIdeal 𝒜 I ∧ I ≠ ⊥ ∧ I ≠ ⊤) :
@@ -746,10 +759,12 @@ finite-dimensional over $k$. -/
 def IsLocallyFiniteGrading (k : Type*) {Γ R : Type*} [Field k] [AddCommGroup R] [Module k R]
     (𝒜 : Γ → Submodule k R) : Prop :=
   ∀ g : Γ, Module.Finite k (𝒜 g)
+
 /-- Definitional unfolding of `Ring.IsLocallyFiniteGrading`. -/
 theorem isLocallyFiniteGrading_def (k : Type*) {Γ R : Type*} [Field k] [AddCommGroup R]
     [Module k R] (𝒜 : Γ → Submodule k R) :
     IsLocallyFiniteGrading k 𝒜 = (∀ g : Γ, Module.Finite k (𝒜 g)) := rfl
+
 /-- Characterization of `Ring.IsLocallyFiniteGrading`. -/
 @[simp, grind =] theorem isLocallyFiniteGrading_iff (k : Type*) {Γ R : Type*} [Field k]
     [AddCommGroup R] [Module k R] {𝒜 : Γ → Submodule k R} :
@@ -773,23 +788,29 @@ section Witnesses
 
 /-- The rational numbers $\mathbb{Q}$ have local units. -/
 theorem hasLocalUnits_rat : HasLocalUnits ℚ := hasLocalUnits_of_ring
+
 /-- The rational numbers $\mathbb{Q}$ are non-unital left Noetherian. -/
 theorem isNonUnitalLeftNoetherian_rat : IsNonUnitalLeftNoetherian ℚ :=
   isNonUnitalLeftNoetherian_iff_isNoetherianRing.mpr inferInstance
+
 /-- The rational numbers $\mathbb{Q}$ are non-unital right Noetherian. -/
 theorem isNonUnitalRightNoetherian_rat : IsNonUnitalRightNoetherian ℚ :=
   isNonUnitalRightNoetherian_iff_op.mpr
     (isNonUnitalLeftNoetherian_iff_isNoetherianRing.mpr inferInstance)
+
 /-- The rational numbers $\mathbb{Q}$ are non-unital left Artinian. -/
 theorem isNonUnitalLeftArtinian_rat : IsNonUnitalLeftArtinian ℚ :=
   isNonUnitalLeftArtinian_iff_isArtinianRing.mpr inferInstance
+
 /-- The rational numbers $\mathbb{Q}$ are non-unital right Artinian. -/
 theorem isNonUnitalRightArtinian_rat : IsNonUnitalRightArtinian ℚ :=
   isNonUnitalRightArtinian_iff_op.mpr
     (isNonUnitalLeftArtinian_iff_isArtinianRing.mpr inferInstance)
+
 /-- The rational numbers $\mathbb{Q}$ are von Neumann regular. -/
 theorem isNonUnitalVonNeumannRegular_rat : IsNonUnitalVonNeumannRegular ℚ :=
   isNonUnitalVonNeumannRegular_of_divisionRing ℚ
+
 /-- The rational numbers $\mathbb{Q}$ form a simple ring. -/
 theorem isSimpleRing_rat : IsSimpleRing ℚ := inferInstance
 

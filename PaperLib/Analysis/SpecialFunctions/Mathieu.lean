@@ -393,6 +393,7 @@ theorem mathieuOdd_def (c q z : ℂ) : mathieuOdd c q z =
         (((m + 2 : ℕ) : ℂ) * ((m + 1 : ℕ) : ℂ)) else a k) n n) * z ^ n := by rfl
 
 private lemma mathieuEven_eq_series (c q : ℂ) : mathieuEven c q = mathieuSeries c q 1 0 := rfl
+
 private lemma mathieuOdd_eq_series (c q : ℂ) : mathieuOdd c q = mathieuSeries c q 0 1 := rfl
 
 /-- Global Maclaurin power series expansion of `Complex.mathieuEven c q` on `ℂ`. -/
@@ -416,19 +417,24 @@ theorem hasFPowerSeriesOnBall_mathieuOdd (c q : ℂ) :
 /-- `Complex.mathieuEven c q` is complex analytic at every `z : ℂ`. -/
 @[fun_prop] theorem analyticAt_mathieuEven (c q z : ℂ) : AnalyticAt ℂ (mathieuEven c q) z :=
   analyticOnNhd_mathieuSeries c q 1 0 z (Set.mem_univ z)
+
 /-- `Complex.mathieuEven c q` is entire on `ℂ`. -/
 theorem analyticOnNhd_mathieuEven (c q : ℂ) : AnalyticOnNhd ℂ (mathieuEven c q) Set.univ :=
   analyticOnNhd_mathieuSeries c q 1 0
+
 /-- `Complex.mathieuEven c q` is `ℂ`-differentiable on `ℂ`. -/
 @[fun_prop] theorem differentiable_mathieuEven (c q : ℂ) : Differentiable ℂ (mathieuEven c q) :=
   fun z ↦ (analyticAt_mathieuEven c q z).differentiableAt
+
 /-- `deriv (Complex.mathieuEven c q)` is `ℂ`-differentiable on `ℂ`. -/
 @[fun_prop] theorem differentiable_deriv_mathieuEven (c q : ℂ) :
     Differentiable ℂ (deriv (mathieuEven c q)) :=
   fun z ↦ (analyticAt_mathieuEven c q z).deriv.differentiableAt
+
 /-- `Complex.mathieuEven c q` is `C^n` on `ℂ` for every order `n`. -/
 @[fun_prop] theorem contDiff_mathieuEven {n : WithTop ℕ∞} (c q : ℂ) :
     ContDiff ℂ n (mathieuEven c q) := (analyticOnNhd_mathieuEven c q).contDiff
+
 /-- `Complex.mathieuEven c q` is continuous on `ℂ`. -/
 @[fun_prop] theorem continuous_mathieuEven (c q : ℂ) : Continuous (mathieuEven c q) :=
   (differentiable_mathieuEven c q).continuous
@@ -436,19 +442,24 @@ theorem analyticOnNhd_mathieuEven (c q : ℂ) : AnalyticOnNhd ℂ (mathieuEven c
 /-- `Complex.mathieuOdd c q` is complex analytic at every `z : ℂ`. -/
 @[fun_prop] theorem analyticAt_mathieuOdd (c q z : ℂ) : AnalyticAt ℂ (mathieuOdd c q) z :=
   analyticOnNhd_mathieuSeries c q 0 1 z (Set.mem_univ z)
+
 /-- `Complex.mathieuOdd c q` is entire on `ℂ`. -/
 theorem analyticOnNhd_mathieuOdd (c q : ℂ) : AnalyticOnNhd ℂ (mathieuOdd c q) Set.univ :=
   analyticOnNhd_mathieuSeries c q 0 1
+
 /-- `Complex.mathieuOdd c q` is `ℂ`-differentiable on `ℂ`. -/
 @[fun_prop] theorem differentiable_mathieuOdd (c q : ℂ) : Differentiable ℂ (mathieuOdd c q) :=
   fun z ↦ (analyticAt_mathieuOdd c q z).differentiableAt
+
 /-- `deriv (Complex.mathieuOdd c q)` is `ℂ`-differentiable on `ℂ`. -/
 @[fun_prop] theorem differentiable_deriv_mathieuOdd (c q : ℂ) :
     Differentiable ℂ (deriv (mathieuOdd c q)) :=
   fun z ↦ (analyticAt_mathieuOdd c q z).deriv.differentiableAt
+
 /-- `Complex.mathieuOdd c q` is `C^n` on `ℂ` for every order `n`. -/
 @[fun_prop] theorem contDiff_mathieuOdd {n : WithTop ℕ∞} (c q : ℂ) :
     ContDiff ℂ n (mathieuOdd c q) := (analyticOnNhd_mathieuOdd c q).contDiff
+
 /-- `Complex.mathieuOdd c q` is continuous on `ℂ`. -/
 @[fun_prop] theorem continuous_mathieuOdd (c q : ℂ) : Continuous (mathieuOdd c q) :=
   (differentiable_mathieuOdd c q).continuous
@@ -549,19 +560,26 @@ namespace Real
 
 /-- Canonical real even Mathieu function $\mathcal{M}c(c, q, x)$. -/
 def mathieuEven (c q x : ℝ) : ℝ := (Complex.mathieuEven c q x).re
+
 /-- Definitional unfolding of `Real.mathieuEven`. -/
 theorem mathieuEven_def (c q x : ℝ) : mathieuEven c q x = (Complex.mathieuEven c q x).re := by rfl
+
 /-- Canonical real odd Mathieu function $\mathcal{M}s(c, q, x)$. -/
 def mathieuOdd (c q x : ℝ) : ℝ := (Complex.mathieuOdd c q x).re
+
 /-- Definitional unfolding of `Real.mathieuOdd`. -/
 theorem mathieuOdd_def (c q x : ℝ) : mathieuOdd c q x = (Complex.mathieuOdd c q x).re := by rfl
+
 /-- Canonical real even modified Mathieu function $\mathcal{M}c(c, q, i u)$. -/
 def mathieuEvenModified (c q u : ℝ) : ℝ := (Complex.mathieuEven c q (Complex.I * u)).re
+
 /-- Definitional unfolding of `Real.mathieuEvenModified`. -/
 theorem mathieuEvenModified_def (c q u : ℝ) :
     mathieuEvenModified c q u = (Complex.mathieuEven c q (Complex.I * u)).re := by rfl
+
 /-- Canonical real odd modified Mathieu function $-i\,\mathcal{M}s(c, q, i u)$. -/
 def mathieuOddModified (c q u : ℝ) : ℝ := (-Complex.I * Complex.mathieuOdd c q (Complex.I * u)).re
+
 /-- Definitional unfolding of `Real.mathieuOddModified`. -/
 theorem mathieuOddModified_def (c q u : ℝ) :
     mathieuOddModified c q u = (-Complex.I * Complex.mathieuOdd c q (Complex.I * u)).re := by rfl
@@ -683,19 +701,24 @@ namespace Real
     ContDiff ℝ n (mathieuEven c q) := by
   rw [funext (mathieuEven_def c q)]
   exact (Complex.contDiff_mathieuEven (n := n) (c : ℂ) (q : ℂ)).real_of_complex
+
 /-- `Real.mathieuEven c q` is real analytic at every `x : ℝ`. -/
 @[fun_prop] theorem analyticAt_mathieuEven (c q x : ℝ) : AnalyticAt ℝ (mathieuEven c q) x :=
   (contDiff_mathieuEven (n := ω) c q).contDiffAt.analyticAt
+
 /-- `Real.mathieuEven c q` is real analytic on `Set.univ`. -/
 theorem analyticOnNhd_mathieuEven (c q : ℝ) : AnalyticOnNhd ℝ (mathieuEven c q) Set.univ :=
   fun x _ ↦ analyticAt_mathieuEven c q x
+
 /-- `Real.mathieuEven c q` is differentiable on `ℝ`. -/
 @[fun_prop] theorem differentiable_mathieuEven (c q : ℝ) : Differentiable ℝ (mathieuEven c q) :=
   (contDiff_mathieuEven (n := 1) c q).differentiable (by simp)
+
 /-- `deriv (Real.mathieuEven c q)` is differentiable on `ℝ`. -/
 @[fun_prop] theorem differentiable_deriv_mathieuEven (c q : ℝ) :
     Differentiable ℝ (deriv (mathieuEven c q)) :=
   (contDiff_mathieuEven (n := 2) c q).differentiable_deriv_two
+
 /-- `Real.mathieuEven c q` is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_mathieuEven (c q : ℝ) : Continuous (mathieuEven c q) :=
   (differentiable_mathieuEven c q).continuous
@@ -705,19 +728,24 @@ theorem analyticOnNhd_mathieuEven (c q : ℝ) : AnalyticOnNhd ℝ (mathieuEven c
     ContDiff ℝ n (mathieuOdd c q) := by
   rw [funext (mathieuOdd_def c q)]
   exact (Complex.contDiff_mathieuOdd (n := n) (c : ℂ) (q : ℂ)).real_of_complex
+
 /-- `Real.mathieuOdd c q` is real analytic at every `x : ℝ`. -/
 @[fun_prop] theorem analyticAt_mathieuOdd (c q x : ℝ) : AnalyticAt ℝ (mathieuOdd c q) x :=
   (contDiff_mathieuOdd (n := ω) c q).contDiffAt.analyticAt
+
 /-- `Real.mathieuOdd c q` is real analytic on `Set.univ`. -/
 theorem analyticOnNhd_mathieuOdd (c q : ℝ) : AnalyticOnNhd ℝ (mathieuOdd c q) Set.univ :=
   fun x _ ↦ analyticAt_mathieuOdd c q x
+
 /-- `Real.mathieuOdd c q` is differentiable on `ℝ`. -/
 @[fun_prop] theorem differentiable_mathieuOdd (c q : ℝ) : Differentiable ℝ (mathieuOdd c q) :=
   (contDiff_mathieuOdd (n := 1) c q).differentiable (by simp)
+
 /-- `deriv (Real.mathieuOdd c q)` is differentiable on `ℝ`. -/
 @[fun_prop] theorem differentiable_deriv_mathieuOdd (c q : ℝ) :
     Differentiable ℝ (deriv (mathieuOdd c q)) :=
   (contDiff_mathieuOdd (n := 2) c q).differentiable_deriv_two
+
 /-- `Real.mathieuOdd c q` is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_mathieuOdd (c q : ℝ) : Continuous (mathieuOdd c q) :=
   (differentiable_mathieuOdd c q).continuous
@@ -728,22 +756,27 @@ theorem analyticOnNhd_mathieuOdd (c q : ℝ) : AnalyticOnNhd ℝ (mathieuOdd c q
   rw [funext (mathieuEvenModified_def c q)]
   exact ((Complex.contDiff_mathieuEven (n := n) (c : ℂ) (q : ℂ)).comp
     (contDiff_const.mul contDiff_id)).real_of_complex
+
 /-- `Real.mathieuEvenModified c q` is real analytic at every `u : ℝ`. -/
 @[fun_prop] theorem analyticAt_mathieuEvenModified (c q u : ℝ) :
     AnalyticAt ℝ (mathieuEvenModified c q) u :=
   (contDiff_mathieuEvenModified (n := ω) c q).contDiffAt.analyticAt
+
 /-- `Real.mathieuEvenModified c q` is real analytic on `Set.univ`. -/
 theorem analyticOnNhd_mathieuEvenModified (c q : ℝ) :
     AnalyticOnNhd ℝ (mathieuEvenModified c q) Set.univ :=
   fun u _ ↦ analyticAt_mathieuEvenModified c q u
+
 /-- `Real.mathieuEvenModified c q` is differentiable on `ℝ`. -/
 @[fun_prop] theorem differentiable_mathieuEvenModified (c q : ℝ) :
     Differentiable ℝ (mathieuEvenModified c q) :=
   (contDiff_mathieuEvenModified (n := 1) c q).differentiable (by simp)
+
 /-- `deriv (Real.mathieuEvenModified c q)` is differentiable on `ℝ`. -/
 @[fun_prop] theorem differentiable_deriv_mathieuEvenModified (c q : ℝ) :
     Differentiable ℝ (deriv (mathieuEvenModified c q)) :=
   (contDiff_mathieuEvenModified (n := 2) c q).differentiable_deriv_two
+
 /-- `Real.mathieuEvenModified c q` is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_mathieuEvenModified (c q : ℝ) :
     Continuous (mathieuEvenModified c q) := (differentiable_mathieuEvenModified c q).continuous
@@ -754,22 +787,27 @@ theorem analyticOnNhd_mathieuEvenModified (c q : ℝ) :
   rw [funext (mathieuOddModified_def c q)]
   exact (contDiff_const.mul ((Complex.contDiff_mathieuOdd (n := n) (c : ℂ) (q : ℂ)).comp
     (contDiff_const.mul contDiff_id))).real_of_complex
+
 /-- `Real.mathieuOddModified c q` is real analytic at every `u : ℝ`. -/
 @[fun_prop] theorem analyticAt_mathieuOddModified (c q u : ℝ) :
     AnalyticAt ℝ (mathieuOddModified c q) u :=
   (contDiff_mathieuOddModified (n := ω) c q).contDiffAt.analyticAt
+
 /-- `Real.mathieuOddModified c q` is real analytic on `Set.univ`. -/
 theorem analyticOnNhd_mathieuOddModified (c q : ℝ) :
     AnalyticOnNhd ℝ (mathieuOddModified c q) Set.univ :=
   fun u _ ↦ analyticAt_mathieuOddModified c q u
+
 /-- `Real.mathieuOddModified c q` is differentiable on `ℝ`. -/
 @[fun_prop] theorem differentiable_mathieuOddModified (c q : ℝ) :
     Differentiable ℝ (mathieuOddModified c q) :=
   (contDiff_mathieuOddModified (n := 1) c q).differentiable (by simp)
+
 /-- `deriv (Real.mathieuOddModified c q)` is differentiable on `ℝ`. -/
 @[fun_prop] theorem differentiable_deriv_mathieuOddModified (c q : ℝ) :
     Differentiable ℝ (deriv (mathieuOddModified c q)) :=
   (contDiff_mathieuOddModified (n := 2) c q).differentiable_deriv_two
+
 /-- `Real.mathieuOddModified c q` is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_mathieuOddModified (c q : ℝ) :
     Continuous (mathieuOddModified c q) := (differentiable_mathieuOddModified c q).continuous
@@ -797,22 +835,27 @@ namespace Real
 /-- Origin value $\mathcal{M}c(c, q, 0) = 1$ on `ℝ`. -/
 @[simp, grind =] theorem mathieuEven_zero (c q : ℝ) : mathieuEven c q 0 = 1 := by
   rw [mathieuEven_def]; simp
+
 /-- Origin derivative $\mathcal{M}c'(c, q, 0) = 0$ on `ℝ`. -/
 @[simp, grind =] theorem deriv_mathieuEven_zero (c q : ℝ) : deriv (mathieuEven c q) 0 = 0 := by
   apply Complex.ofReal_injective
   rw [← Complex.deriv_mathieuEven_ofReal, Complex.ofReal_zero, Complex.deriv_mathieuEven_zero]
+
 /-- Origin value $\mathcal{M}s(c, q, 0) = 0$ on `ℝ`. -/
 @[simp, grind =] theorem mathieuOdd_zero (c q : ℝ) : mathieuOdd c q 0 = 0 := by
   rw [mathieuOdd_def]; simp
+
 /-- Origin derivative $\mathcal{M}s'(c, q, 0) = 1$ on `ℝ`. -/
 @[simp, grind =] theorem deriv_mathieuOdd_zero (c q : ℝ) : deriv (mathieuOdd c q) 0 = 1 := by
   apply Complex.ofReal_injective
   rw [← Complex.deriv_mathieuOdd_ofReal, Complex.ofReal_zero, Complex.deriv_mathieuOdd_zero,
     Complex.ofReal_one]
+
 /-- Even parity $\mathcal{M}c(c, q, -x) = \mathcal{M}c(c, q, x)$ on `ℝ`. -/
 @[simp, grind =] theorem mathieuEven_neg (c q x : ℝ) :
     mathieuEven c q (-x) = mathieuEven c q x := by
   rw [mathieuEven_def, mathieuEven_def, Complex.ofReal_neg, Complex.mathieuEven_neg]
+
 /-- Odd parity $\mathcal{M}s(c, q, -x) = -\mathcal{M}s(c, q, x)$ on `ℝ`. -/
 @[simp, grind =] theorem mathieuOdd_neg (c q x : ℝ) : mathieuOdd c q (-x) = -mathieuOdd c q x := by
   rw [mathieuOdd_def, mathieuOdd_def, Complex.ofReal_neg, Complex.mathieuOdd_neg, Complex.neg_re]
@@ -820,6 +863,7 @@ namespace Real
 /-- Origin value of `Real.mathieuEvenModified`. -/
 @[simp, grind =] theorem mathieuEvenModified_zero (c q : ℝ) : mathieuEvenModified c q 0 = 1 := by
   rw [mathieuEvenModified_def]; simp
+
 /-- Origin derivative of `Real.mathieuEvenModified`. -/
 @[simp, grind =] theorem deriv_mathieuEvenModified_zero (c q : ℝ) :
     deriv (mathieuEvenModified c q) 0 = 0 := by
@@ -827,9 +871,11 @@ namespace Real
   rw [← deriv_I_mul_ofReal_bridge (Complex.differentiable_mathieuEven c q)
     (differentiable_mathieuEvenModified c q) (Complex.mathieuEven_I_mul_ofReal c q) 0]
   simp
+
 /-- Origin value of `Real.mathieuOddModified`. -/
 @[simp, grind =] theorem mathieuOddModified_zero (c q : ℝ) : mathieuOddModified c q 0 = 0 := by
   rw [mathieuOddModified_def]; simp
+
 /-- Origin derivative of `Real.mathieuOddModified`. -/
 @[simp, grind =] theorem deriv_mathieuOddModified_zero (c q : ℝ) :
     deriv (mathieuOddModified c q) 0 = 1 := by
@@ -840,11 +886,13 @@ namespace Real
   have hd : deriv (fun z : ℂ ↦ -Complex.I * Complex.mathieuOdd c q z) 0 = -Complex.I := by
     simp
   rw [← hb, Complex.ofReal_zero, mul_zero, hd]; simp
+
 /-- Even parity of `Real.mathieuEvenModified`. -/
 @[simp, grind =] theorem mathieuEvenModified_neg (c q u : ℝ) :
     mathieuEvenModified c q (-u) = mathieuEvenModified c q u := by
   rw [mathieuEvenModified_def, mathieuEvenModified_def, Complex.ofReal_neg, mul_neg,
     Complex.mathieuEven_neg]
+
 /-- Odd parity of `Real.mathieuOddModified`. -/
 @[simp, grind =] theorem mathieuOddModified_neg (c q u : ℝ) :
     mathieuOddModified c q (-u) = -mathieuOddModified c q u := by

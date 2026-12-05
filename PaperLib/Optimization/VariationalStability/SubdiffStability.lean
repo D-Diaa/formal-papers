@@ -115,21 +115,28 @@ section UniversalConstants
 /-- Explicit dimension-free epigraphical truncation radius
 $\bar{\rho}(\rho) = 9 \max(\rho, 0)^2 + 9 \max(\rho, 0) + 3$. -/
 def attouchWetsRadius (ρ : ℝ) : ℝ := 9 * max ρ 0 ^ 2 + 9 * max ρ 0 + 3
+
 /-- Definitional unfolding of `VariationalAnalysis.attouchWetsRadius`. -/
 theorem attouchWetsRadius_def (ρ : ℝ) : attouchWetsRadius ρ = 9 * max ρ 0 ^ 2 + 9 * max ρ 0 + 3 :=
   rfl
+
 @[grind =] theorem attouchWetsRadius_apply (ρ : ℝ) :
     attouchWetsRadius ρ = 9 * max ρ 0 ^ 2 + 9 * max ρ 0 + 3 := rfl
+
 @[simp] theorem attouchWetsRadius_zero : attouchWetsRadius 0 = 3 := by
   rw [attouchWetsRadius_def]; norm_num
+
 /-- For `0 ≤ ρ`, `attouchWetsRadius ρ = 9 * ρ ^ 2 + 9 * ρ + 3`. -/
 theorem attouchWetsRadius_of_nonneg {ρ : ℝ} (hρ : 0 ≤ ρ) :
     attouchWetsRadius ρ = 9 * ρ ^ 2 + 9 * ρ + 3 := by rw [attouchWetsRadius_def, max_eq_left hρ]
+
 /-- `attouchWetsRadius ρ` is strictly positive for every `ρ : ℝ`. -/
 theorem attouchWetsRadius_pos (ρ : ℝ) : 0 < attouchWetsRadius ρ := by
   rw [attouchWetsRadius_def]; have := le_max_right ρ 0; positivity
+
 /-- `attouchWetsRadius ρ` is nonnegative for every `ρ : ℝ`. -/
 theorem attouchWetsRadius_nonneg (ρ : ℝ) : 0 ≤ attouchWetsRadius ρ := (attouchWetsRadius_pos ρ).le
+
 /-- Monotonicity of `attouchWetsRadius`. -/
 theorem attouchWetsRadius_mono {ρ₁ ρ₂ : ℝ} (h : ρ₁ ≤ ρ₂) :
     attouchWetsRadius ρ₁ ≤ attouchWetsRadius ρ₂ := by
@@ -139,21 +146,28 @@ theorem attouchWetsRadius_mono {ρ₁ ρ₂ : ℝ} (h : ρ₁ ≤ ρ₂) :
 /-- Explicit dimension-free Hölder prefactor
 $\alpha(\rho) = 18 \max(\rho, 0)^2 + 18 \max(\rho, 0) + 6$. -/
 def attouchWetsConst (ρ : ℝ) : ℝ := 18 * max ρ 0 ^ 2 + 18 * max ρ 0 + 6
+
 /-- Definitional unfolding of `VariationalAnalysis.attouchWetsConst`. -/
 theorem attouchWetsConst_def (ρ : ℝ) : attouchWetsConst ρ = 18 * max ρ 0 ^ 2 + 18 * max ρ 0 + 6 :=
   rfl
+
 @[grind =] theorem attouchWetsConst_apply (ρ : ℝ) :
     attouchWetsConst ρ = 18 * max ρ 0 ^ 2 + 18 * max ρ 0 + 6 := rfl
+
 @[simp] theorem attouchWetsConst_zero : attouchWetsConst 0 = 6 := by
   rw [attouchWetsConst_def]; norm_num
+
 /-- For `0 ≤ ρ`, `attouchWetsConst ρ = 18 * ρ ^ 2 + 18 * ρ + 6`. -/
 theorem attouchWetsConst_of_nonneg {ρ : ℝ} (hρ : 0 ≤ ρ) :
     attouchWetsConst ρ = 18 * ρ ^ 2 + 18 * ρ + 6 := by rw [attouchWetsConst_def, max_eq_left hρ]
+
 /-- `attouchWetsConst ρ` is strictly positive for every `ρ : ℝ`. -/
 theorem attouchWetsConst_pos (ρ : ℝ) : 0 < attouchWetsConst ρ := by
   rw [attouchWetsConst_def]; have := le_max_right ρ 0; positivity
+
 /-- `attouchWetsConst ρ` is nonnegative for every `ρ : ℝ`. -/
 theorem attouchWetsConst_nonneg (ρ : ℝ) : 0 ≤ attouchWetsConst ρ := (attouchWetsConst_pos ρ).le
+
 /-- Monotonicity of `attouchWetsConst`. -/
 theorem attouchWetsConst_mono {ρ₁ ρ₂ : ℝ} (h : ρ₁ ≤ ρ₂) :
     attouchWetsConst ρ₁ ≤ attouchWetsConst ρ₂ := by
@@ -173,15 +187,18 @@ private lemma le_mul_of_forall_pos_le_one {a c t : ℝ} (hc : 0 ≤ c)
   have hε_bound : ε * (2 * (c + 1)) ≤ δ := (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
   have hcε : c * ε < δ := by nlinarith
   have hineq := h ε hε_pos (min_le_left _ _); dsimp only [δ] at hcε; linarith
+
 private lemma ofReal_mul_sqrt_eq_rpow {α M : ℝ} (hα : 0 ≤ α) (hM : 0 ≤ M) :
     ENNReal.ofReal (α * Real.sqrt M) = ENNReal.ofReal α * ENNReal.ofReal M ^ (1 / 2 : ℝ) := by
   rw [ENNReal.ofReal_mul hα, Real.sqrt_eq_rpow,
     ENNReal.ofReal_rpow_of_nonneg hM (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+
 private lemma mul_rpow_half_le_ofReal_sqrt {α M : ℝ} {η : ℝ≥0∞} (hα : 0 ≤ α) (hM : 0 ≤ M)
     (hη : η ≤ ENNReal.ofReal M) :
     ENNReal.ofReal α * η ^ (1 / 2 : ℝ) ≤ ENNReal.ofReal (α * Real.sqrt M) :=
   (ofReal_mul_sqrt_eq_rpow hα hM).symm ▸
     mul_le_mul_of_nonneg_left (ENNReal.rpow_le_rpow hη (by norm_num)) zero_le
+
 private lemma epigraph_coe_eq {X : Type*} (f : X → ℝ) :
     epigraph (fun z ↦ (f z : EReal)) = {p : X × ℝ | f p.1 ≤ p.2} := by
   ext ⟨z, r⟩; simp [mem_epigraph_iff]
@@ -193,6 +210,7 @@ private lemma half_norm_sub_sq_sub_le (p a b : E) {t : ℝ} (ht : ‖a - b‖ �
   have h1 : ‖p - b‖ ≤ ‖p - a‖ + ‖a - b‖ := sub_add_sub_cancel p a b ▸ norm_add_le (p - a) (a - b)
   have hsq := pow_le_pow_left₀ (norm_nonneg _) (show ‖p - b‖ ≤ ‖p - a‖ + t by linarith) 2
   nlinarith [norm_nonneg (a - b)]
+
 private lemma exists_epigraph_lt_of_infDist_lt {φ : E → EReal} {r : ℝ}
     (hφ : IsProperPotential φ) (hr : infDist (0 : E × ℝ) (epigraph φ) < r) :
     0 < r ∧ ∃ u : E, ‖u‖ ≤ r ∧ φ u ≠ ⊤ ∧ (φ u).toReal ≤ r := by
@@ -255,10 +273,13 @@ end PrivateInnerProductHelpers
 section PrivateHilbertHelpers
 private lemma sq_le_two_mul_of_le_two {u s : ℝ} (hu0 : 0 ≤ u) (hus : u ≤ s) (hs2 : s ≤ 2) :
     u ^ 2 ≤ 2 * s := by nlinarith
+
 private lemma le_of_sq_le_sq_nonneg {a b : ℝ} (hb : 0 ≤ b) (h : a ^ 2 ≤ b ^ 2) :
     a ≤ b := by nlinarith
+
 private lemma quad_lip_step_le {a b s : ℝ} (hs0 : 0 ≤ s) (hs2 : s ≤ 2) (hab : a ≤ b) :
     (a + (1 / 2 : ℝ) * s) * s ≤ (b + 1) * s := mul_le_mul_of_nonneg_right (by linarith) hs0
+
 private lemma norm_sub_sq_le_two_add {E : Type*} [SeminormedAddCommGroup E] (x y z : E) :
     ‖x - z‖ ^ 2 ≤ 2 * ‖x - y‖ ^ 2 + 2 * ‖z - y‖ ^ 2 := by
   have h1 : ‖x - z‖ ≤ ‖x - y‖ + ‖z - y‖ :=
@@ -275,6 +296,7 @@ private lemma radial_minorant_of_conjugate_epigraph {g : H → EReal} {σ : ℝ}
   have hfy := TauCeti.le_toReal_add_toReal_fenchelConjugate (innerₗ H) hy hw_top
   rw [innerₗ_apply_apply] at hfy
   nlinarith [(abs_le.1 (abs_real_inner_le_norm y w)).1, norm_nonneg y]
+
 private lemma proximalOp_one_strong_convex_le {φ : H → EReal} (hφ : InGamma0 φ) (p₀ : H)
     {y : H} {α : ℝ} (hy : (y, α) ∈ epigraph φ) :
     (1 / 2 : ℝ) * ‖proximalOp φ 1 p₀ - y‖ ^ 2 + (φ (proximalOp φ 1 p₀)).toReal +
@@ -292,6 +314,7 @@ private lemma proximalOp_one_strong_convex_le {φ : H → EReal} (hφ : InGamma0
     rw [show p₀ - y = (p₀ - z) - (y - z) by abel, norm_sub_sq_real (p₀ - z) (y - z),
       real_inner_comm (p₀ - z) (y - z), norm_sub_rev y z]
   linarith
+
 private lemma proximalOp_one_norm_and_val_le {g : H → EReal} {σ : ℝ} (hg : InGamma0 g) (hσ : 0 < σ)
     {p₀ u_g : H} (hp₀ : ‖p₀‖ ≤ 2 * σ) (hu_norm : ‖u_g‖ ≤ σ) (hu_top : g u_g ≠ ⊤)
     (hu_val : (g u_g).toReal ≤ σ) (hmin : ∀ y : H, g y ≠ ⊤ → -σ * ‖y‖ - σ ≤ (g y).toReal) :
@@ -315,6 +338,7 @@ private lemma proximalOp_one_norm_and_val_le {g : H → EReal} {σ : ℝ} (hg : 
   have hd_sq : d ^ 2 ≤ (6 * σ + 1) ^ 2 := by nlinarith [sq_nonneg (d / 2 - σ)]
   have hd_le : d ≤ 6 * σ + 1 := by nlinarith
   exact ⟨by nlinarith, abs_le.2 ⟨by nlinarith, by nlinarith [sq_nonneg d, sq_nonneg ‖p₀ - z₁‖]⟩⟩
+
 private lemma norm_sub_proximalOp_le_of_le_one {f g : H → EReal} {σ t : ℝ} (hf : InGamma0 f)
     (hg : InGamma0 g) (hσ : 0 < σ) (ht_nn : 0 ≤ t) (ht_le : t ≤ 1) {z₀ v₀ : H}
     (hz₀_σ : ‖z₀‖ ≤ σ) (hv₀_σ : ‖v₀‖ ≤ σ) (hsub₀ : v₀ ∈ TauCeti.subdifferential (innerₗ H) f z₀)
@@ -479,6 +503,7 @@ theorem truncHausdorffEDist_graph_innerLimitingSubdiff_le :
   exact truncEdistExcess_graph_innerLimitingSubdiff_le hg hf le_rfl
     ((le_max_right _ _).trans_lt h12) ((le_max_left _ _).trans_lt h12)
     ((le_max_left _ _).trans_lt h34)
+
 /-- Full two-step quantitative Attouch–Wets chain dominating both the asymmetric `ρ`-truncated
 excess and the `ρ`-truncated Hausdorff distance of subdifferential graphs. -/
 theorem attouch_wets_subdiff_stability :
@@ -491,6 +516,7 @@ theorem attouch_wets_subdiff_stability :
         truncHausdorffEDist (attouchWetsRadius ρ) (epigraph f) (epigraph g) ^ (1 / 2 : ℝ) :=
   ⟨truncEdistExcess_le_truncHausdorffEDist_left ρ _ _,
     truncHausdorffEDist_graph_innerLimitingSubdiff_le hf hg hρ⟩
+
 /-- `Real.sqrt` form of the two-sided quantitative Attouch–Wets subdifferential bound. -/
 theorem truncHausdorffEDist_graph_innerLimitingSubdiff_le_ofReal_sqrt {M : ℝ} (hM : 0 ≤ M)
     (hepi : truncHausdorffEDist (attouchWetsRadius ρ) (epigraph f) (epigraph g) ≤
@@ -522,6 +548,7 @@ theorem truncHausdorffEDist_graph_innerLimitingSubdiff_coe_le_iSup :
   refine (truncHausdorffEDist_graph_innerLimitingSubdiff_le hf hg hρ).trans
     (mul_le_mul_of_nonneg_left (ENNReal.rpow_le_rpow ?_ (by norm_num)) zero_le)
   rw [epigraph_coe_eq f, epigraph_coe_eq g]; exact truncHausdorffEDist_epigraph_le _ f g
+
 /-- Real-constant uniform-supremum `Real.sqrt` corollary of quantitative Attouch–Wets
 subdifferential stability for real-valued potentials `f, g : H → ℝ`. -/
 theorem truncHausdorffEDist_graph_innerLimitingSubdiff_coe_le_ofReal_sqrt {M : ℝ}
@@ -555,6 +582,7 @@ theorem exists_truncEdistExcess_graph_innerLimitingSubdiff_le {g : H → EReal} 
     attouchWetsRadius_nonneg σ, fun hf hρ ↦ truncEdistExcess_graph_innerLimitingSubdiff_le hf hg
       ((le_max_left _ _).trans (by dsimp only [σ]; linarith)) ((le_max_left _ _).trans_lt hρ)
       ((le_max_right _ _).trans_lt hρ) ((le_max_right _ _).trans_lt (by dsimp only [σ]; linarith))⟩
+
 /-- `Real.sqrt` form of the one-sided fixed-target quantitative Attouch–Wets excess estimate. -/
 theorem exists_truncEdistExcess_graph_innerLimitingSubdiff_le_ofReal_sqrt {g : H → EReal}
     (hg : InGamma0 g) (ρ : ℝ) :
@@ -566,6 +594,7 @@ theorem exists_truncEdistExcess_graph_innerLimitingSubdiff_le_ofReal_sqrt {g : H
   obtain ⟨α, hα, ρBar, hρBar, hbound⟩ := exists_truncEdistExcess_graph_innerLimitingSubdiff_le hg ρ
   exact ⟨α, hα, ρBar, hρBar, fun hf hρ hM hepi ↦
     (hbound hf hρ).trans (mul_rpow_half_le_ofReal_sqrt hα hM hepi)⟩
+
 /-- Uniform-supremum `Real.sqrt` corollary of the one-sided fixed-target Attouch–Wets excess
 estimate for real-valued potentials `f, g : H → ℝ` whose `EReal` lifts lie in $\Gamma_0(H)$. -/
 theorem exists_truncEdistExcess_graph_innerLimitingSubdiff_coe_le_ofReal_sqrt {g : H → ℝ}
@@ -599,6 +628,7 @@ private lemma inGamma0_of_eq_affine_real {f : ℝ → EReal} (a b : ℝ)
     at h₁ h₂ ⊢
   rw [show a * (u * x₁ + v * x₂) + b = u * (a * x₁ + b) + v * (a * x₂ + b) by
     linear_combination b * huv.symm]; nlinarith
+
 private lemma setValuedGraph_innerLimitingSubdiff_of_eq_affine_real {f : ℝ → EReal} (a b : ℝ)
     (hf : ∀ z, f z = ((a * z + b : ℝ) : EReal)) :
     setValuedGraph (innerLimitingSubdiff f) = {p : ℝ × ℝ | p.2 = a} := by
@@ -606,11 +636,13 @@ private lemma setValuedGraph_innerLimitingSubdiff_of_eq_affine_real {f : ℝ →
   ext ⟨x, v⟩; rw [mem_setValuedGraph_iff, TauCeti.mem_subdifferential_coe_iff]
   simp only [mem_ofPred_eq, innerₗ_apply_apply, inner, star_trivial, RCLike.re_to_real]
   exact ⟨fun h ↦ by linarith [h (x + 1), h (x - 1)], fun hv x' ↦ by subst hv; linarith⟩
+
 private lemma truncEdistExcess_const_snd_le (ρ a b : ℝ) :
     truncEdistExcess ρ {p : ℝ × ℝ | p.2 = b} {p : ℝ × ℝ | p.2 = a} ≤ ENNReal.ofReal |b - a| := by
   rw [truncEdistExcess_le_iff]; rintro ⟨z, v⟩ (hv : v = b) _; subst hv
   refine (infEDist_le_edist_of_mem (show (z, a) ∈ {p : ℝ × ℝ | p.2 = a} from rfl)).trans_eq ?_
   rw [edist_dist, Prod.dist_eq, dist_self, Real.dist_eq, max_eq_right (abs_nonneg _)]
+
 private lemma truncEdistExcess_const_snd_eq {ρ a b : ℝ} (hb : |b| ≤ ρ) :
     truncEdistExcess ρ {p : ℝ × ℝ | p.2 = b} {p : ℝ × ℝ | p.2 = a} = ENNReal.ofReal |b - a| := by
   refine le_antisymm (truncEdistExcess_const_snd_le ρ a b) ?_
@@ -621,6 +653,7 @@ private lemma truncEdistExcess_const_snd_eq {ρ a b : ℝ} (hb : |b| ≤ ρ) :
     (infEDist_le_truncEdistExcess (show ((0 : ℝ), b) ∈ {p : ℝ × ℝ | p.2 = b} from rfl) h0b_ball)
   rintro ⟨z, v⟩ (hv : v = a); subst hv
   rw [edist_dist, Prod.dist_eq, Real.dist_eq]; exact ENNReal.ofReal_le_ofReal (le_max_right _ _)
+
 private lemma infDist_zero_epigraph_eq_zero {f : ℝ → EReal} (hf0 : f 0 ≤ (0 : EReal)) :
     infDist (0 : ℝ × ℝ) (epigraph f) = 0 := infDist_zero_of_mem (mem_epigraph_iff.2 hf0)
 
@@ -663,6 +696,7 @@ theorem attouchWets_sharpness_twoSided_seq :
   have hle := truncEdistExcess_const_snd_le 1 0 (-((n : ℝ) + 1))
   rw [sub_zero, abs_neg, abs_of_pos (by positivity)] at hle
   rw [sub_neg_eq_add, zero_add, abs_of_pos (by positivity)]; exact max_eq_right hle
+
 /-- Refutation of $f$-independent constants $(\alpha, \bar{\rho})$ for the two-sided truncated
 Hausdorff subdifferential bound on $\mathbb{R}$ without conjugate bounds on $f$. -/
 theorem not_exists_truncHausdorffEDist_graph_bound_without_conjugate :
@@ -687,6 +721,7 @@ theorem not_exists_truncHausdorffEDist_graph_bound_without_conjugate :
   have hgt : α * Real.sqrt ρBar < (n : ℝ) := by
     dsimp only [n]; rw [Nat.cast_add, Nat.cast_one]; exact Nat.lt_floor_add_one _
   linarith
+
 /-- **Sharp parametric one-sided shift family on $\mathbb{R}$**: for $\bar{\rho} \ge 0$ and
 $M \ge \frac{3}{2}\bar{\rho}$, $g(z) = -M$ and $f(z) = -M + \frac{1}{2}z$ lie in
 $\Gamma_0(\mathbb{R})$ with zero origin epigraph distances and
@@ -731,6 +766,7 @@ theorem attouchWets_sharpness_oneSided_of_le {ρBar M : ℝ} (hρBar : 0 ≤ ρB
   · rw [setValuedGraph_innerLimitingSubdiff_of_eq_affine_real (1 / 2) (-M) hf_aff,
       setValuedGraph_innerLimitingSubdiff_of_eq_affine_real 0 (-M) hg_aff,
       truncEdistExcess_const_snd_eq (by norm_num : |(1 / 2 : ℝ)| ≤ 1)]; norm_num
+
 /-- **Sharpness counterexample (3b) on $\mathbb{R}$**: for any $\alpha \in \mathbb{R}$ and
 $\bar{\rho} \ge 0$, setting $M = \frac{3}{2}\bar{\rho} + 1$, $g(z) = -M$, and
 $f(z) = -M + \frac{1}{2}z$ gives $\hat{d}_{\bar{\rho}}(\mathrm{epi}\,f, \mathrm{epi}\,g) = 0$ and
@@ -760,6 +796,7 @@ theorem attouchWets_sharpness_oneSided (α : ℝ) {ρBar M : ℝ} (hρBar : 0 �
   rw [hexs, hepi, ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2), mul_zero,
     nonpos_iff_eq_zero]
   exact (ENNReal.ofReal_pos.2 (by positivity : (0 : ℝ) < 1 / 2)).ne'
+
 /-- Refutation of $g$-independent ($\rho$-only) constants $(\alpha, \bar{\rho})$ for the one-sided
 subdifferential excess bound on $\mathbb{R}$ without conjugate epigraph bounds. -/
 theorem not_exists_truncEdistExcess_graph_bound_without_conjugate :

@@ -58,13 +58,16 @@ namespace PUnit
 instance instLieRing : LieRing PUnit where
   bracket _ _ := 0; add_lie _ _ _ := rfl; lie_add _ _ _ := rfl
   lie_self _ := rfl; leibniz_lie _ _ _ := rfl
+
 /-- The zero Lie algebra structure on `PUnit` over any commutative ring. -/
 instance instLieAlgebra (R : Type*) [CommRing R] : LieAlgebra R PUnit where lie_smul _ _ _ := rfl
+
 /-- The trivial Lie ring module action of `PUnit` on any additive commutative group. -/
 instance (priority := low) instLieRingModule (M : Type*) [AddCommGroup M] :
     LieRingModule PUnit M where
   bracket _ _ := 0; add_lie _ _ _ := (zero_add 0).symm
   lie_add _ _ _ := (zero_add 0).symm; leibniz_lie _ _ _ := (zero_add 0).symm
+
 /-- The trivial Lie module action of `PUnit` on any module over a commutative ring. -/
 instance (priority := low) instLieModule (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M] :
     LieModule R PUnit M where
@@ -77,9 +80,11 @@ variable (R L M : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
 /-- The derived (commutator) Lie submodule `⁅⊤, ⊤⁆ ≤ M`, equal to `lowerCentralSeries R L M 1`. -/
 @[expose] def derivedSubmodule : LieSubmodule R L M :=
   ⁅(⊤ : LieIdeal R L), (⊤ : LieSubmodule R L M)⁆
+
 /-- Explicit ideal-bracket definition of `LieModule.derivedSubmodule`. -/
 theorem derivedSubmodule_def :
     derivedSubmodule R L M = ⁅(⊤ : LieIdeal R L), (⊤ : LieSubmodule R L M)⁆ := rfl
+
 /-- `LieModule.derivedSubmodule` coincides with `LieModule.lowerCentralSeries R L M 1`. -/
 theorem derivedSubmodule_eq_lowerCentralSeries_one :
     derivedSubmodule R L M = lowerCentralSeries R L M 1 := rfl
@@ -88,13 +93,16 @@ variable {R L M}
 @[simp, grind ←] theorem lie_mem_derivedSubmodule (x : L) (m : M) :
     ⁅x, m⁆ ∈ derivedSubmodule R L M :=
   LieSubmodule.lie_mem_lie (LieSubmodule.mem_top x) (LieSubmodule.mem_top m)
+
 /-- `derivedSubmodule R L M ≤ S` iff `S` contains all brackets `⁅x, m⁆`. -/
 @[simp, grind =] theorem derivedSubmodule_le_iff {S : LieSubmodule R L M} :
     derivedSubmodule R L M ≤ S ↔ ∀ (x : L) (m : M), ⁅x, m⁆ ∈ S := by
   rw [derivedSubmodule_def, LieSubmodule.lie_le_iff]; simp
+
 /-- The derived Lie submodule vanishes if and only if the `L`-action on `M` is trivial. -/
 @[simp, grind =] theorem derivedSubmodule_eq_bot_iff : derivedSubmodule R L M = ⊥ ↔ IsTrivial L M :=
   (trivial_iff_lower_central_eq_bot R L M).symm
+
 /-- Any `L`-equivariant map carries `derivedSubmodule R L M` into `derivedSubmodule R L N`. -/
 theorem map_derivedSubmodule_le {N : Type*} [AddCommGroup N] [Module R N] [LieRingModule L N]
     (φ : M →ₗ⁅R,L⁆ N) : (derivedSubmodule R L M).map φ ≤ derivedSubmodule R L N := by
@@ -108,6 +116,7 @@ variable {R L M : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 theorem derivedSubmodule_toSubmodule : (derivedSubmodule R L M).toSubmodule =
     Submodule.span R {z : M | ∃ x : L, ∃ m : M, ⁅x, m⁆ = z} := by
   rw [derivedSubmodule_def, LieSubmodule.lieIdeal_oper_eq_linear_span']; simp
+
 /-- Under `asModule`, `derivedSubmodule` maps to `(HopfIdeal.augmentation R (U(L))).toIdeal • ⊤`. -/
 theorem lieSubmoduleOrderIsoAsModule_derivedSubmodule :
     let _ : Module (UEA R L) M := asModule R L M
@@ -127,36 +136,46 @@ namespace Coinvariants
 /-- Additive group structure on `Coinvariants R L M`. -/
 instance instAddCommGroup : AddCommGroup (Coinvariants R L M) :=
   inferInstanceAs (AddCommGroup (M ⧸ derivedSubmodule R L M))
+
 /-- `R`-module structure on `Coinvariants R L M`. -/
 instance instModule : Module R (Coinvariants R L M) :=
   inferInstanceAs (Module R (M ⧸ derivedSubmodule R L M))
+
 /-- Quotient `LieRingModule` structure on `Coinvariants R L M`. -/
 instance instLieRingModule : LieRingModule L (Coinvariants R L M) :=
   inferInstanceAs (LieRingModule L (M ⧸ derivedSubmodule R L M))
+
 /-- Quotient `LieModule` structure on `Coinvariants R L M`. -/
 instance instLieModule : LieModule R L (Coinvariants R L M) :=
   inferInstanceAs (LieModule R L (M ⧸ derivedSubmodule R L M))
+
 /-- The canonical surjective `L`-equivariant quotient map `M →ₗ⁅R,L⁆ Coinvariants R L M`. -/
 @[expose] def mk : M →ₗ⁅R,L⁆ Coinvariants R L M :=
   LieSubmodule.Quotient.mk' (derivedSubmodule R L M)
+
 /-- `Coinvariants.mk` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk R L M) := LieSubmodule.Quotient.surjective_mk' _
+
 /-- The kernel of `Coinvariants.mk` is `derivedSubmodule R L M`. -/
 @[simp] theorem ker_mk : (mk R L M).ker = derivedSubmodule R L M := LieSubmodule.Quotient.mk'_ker _
 variable {R L M}
 /-- `mk R L M m = 0` iff `m ∈ derivedSubmodule R L M`. -/
 @[simp, grind =] theorem mk_eq_zero_iff {m : M} : mk R L M m = 0 ↔ m ∈ derivedSubmodule R L M :=
   LieSubmodule.Quotient.mk_eq_zero (N := derivedSubmodule R L M)
+
 /-- Every Lie bracket vanishes in `Coinvariants R L M`. -/
 @[grind =] theorem mk_lie (x : L) (m : M) : mk R L M ⁅x, m⁆ = 0 :=
   mk_eq_zero_iff.mpr (lie_mem_derivedSubmodule x m)
+
 /-- The Lie algebra `L` acts trivially on `Coinvariants R L M`. -/
 instance instIsTrivial : IsTrivial L (Coinvariants R L M) where
   trivial x q := by obtain ⟨m, rfl⟩ := mk_surjective R L M q; rw [← (mk R L M).map_lie, mk_lie]
+
 /-- Extensionality for Lie module morphisms out of `Coinvariants R L M`. -/
 @[ext] theorem hom_ext {P : Type*} [AddCommGroup P] [Module R P] [LieRingModule L P]
     {f g : Coinvariants R L M →ₗ⁅R,L⁆ P} (h : ∀ m, f (mk R L M m) = g (mk R L M m)) : f = g :=
   LieModuleHom.ext fun q ↦ by obtain ⟨m, rfl⟩ := mk_surjective R L M q; exact h m
+
 /-- Extensionality for `R`-linear maps out of `Coinvariants R L M`. -/
 @[ext] theorem linearMap_ext {P : Type*} [AddCommGroup P] [Module R P]
     {f g : Coinvariants R L M →ₗ[R] P} (h : ∀ m, f (mk R L M m) = g (mk R L M m)) : f = g :=
@@ -167,6 +186,7 @@ variable {P : Type*} [AddCommGroup P] [Module R P]
 @[expose] def liftLinear (f : M →ₗ[R] P) (hf : ∀ (x : L) (m : M), f ⁅x, m⁆ = 0) :
     Coinvariants R L M →ₗ[R] P := (derivedSubmodule R L M).toSubmodule.liftQ f <| by
   rw [derivedSubmodule_toSubmodule, Submodule.span_le]; rintro _ ⟨x, m, rfl⟩; exact hf x m
+
 /-- Evaluation of `Coinvariants.liftLinear` on `mk`. -/
 @[simp, grind =] theorem liftLinear_mk (f : M →ₗ[R] P) (hf : ∀ (x : L) (m : M), f ⁅x, m⁆ = 0)
     (m : M) : liftLinear f hf (mk R L M m) = f m := rfl
@@ -176,8 +196,10 @@ variable [LieRingModule L P] [IsTrivial L P]
   toLinearMap := liftLinear f.toLinearMap fun x m ↦ by
     rw [LieModuleHom.coe_toLinearMap, f.map_lie, trivial_lie_zero]
   map_lie' := by simp [trivial_lie_zero]
+
 /-- Evaluation of `Coinvariants.lift` on `mk`. -/
 @[simp, grind =] theorem lift_mk (f : M →ₗ⁅R,L⁆ P) (m : M) : lift f (mk R L M m) = f m := rfl
+
 /-- `Coinvariants.lift f` composed with `Coinvariants.mk` recovers `f`. -/
 @[simp] theorem lift_comp_mk (f : M →ₗ⁅R,L⁆ P) : (lift f).comp (mk R L M) = f := by ext; rfl
 variable (R L M P) [LieModule R L P]
@@ -187,28 +209,36 @@ variable (R L M P) [LieModule R L P]
   toFun g := g.toLinearMap; map_add' _ _ := rfl; map_smul' _ _ := rfl
   invFun h := { toLinearMap := h, map_lie' := by simp [trivial_lie_zero] }
   left_inv _ := rfl; right_inv _ := rfl
+
 /-- Forward evaluation of `Coinvariants.toLinearMapEquiv`. -/
 @[simp] theorem toLinearMapEquiv_apply (g : Coinvariants R L M →ₗ⁅R,L⁆ P) :
     toLinearMapEquiv R L M P g = g.toLinearMap := rfl
+
 /-- Inverse evaluation of `Coinvariants.toLinearMapEquiv`. -/
 @[simp] theorem toLinearMapEquiv_symm_apply (h : Coinvariants R L M →ₗ[R] P) (q) :
     (toLinearMapEquiv R L M P).symm h q = h q := rfl
+
 /-- Left-adjoint universal property: `(Coinvariants R L M →ₗ⁅R,L⁆ P) ≃ₗ[R] (M →ₗ⁅R,L⁆ P)`. -/
 @[expose] def homEquiv : (Coinvariants R L M →ₗ⁅R,L⁆ P) ≃ₗ[R] (M →ₗ⁅R,L⁆ P) where
   toFun g := g.comp (mk R L M); map_add' _ _ := rfl; map_smul' _ _ := rfl
   invFun := lift; left_inv _ := hom_ext fun _ ↦ rfl; right_inv := lift_comp_mk
+
 /-- Forward evaluation of `Coinvariants.homEquiv`. -/
 @[simp] theorem homEquiv_apply (g : Coinvariants R L M →ₗ⁅R,L⁆ P) :
     homEquiv R L M P g = g.comp (mk R L M) := rfl
+
 /-- Inverse evaluation of `Coinvariants.homEquiv`. -/
 @[simp] theorem homEquiv_symm_apply (f : M →ₗ⁅R,L⁆ P) : (homEquiv R L M P).symm f = lift f := rfl
+
 /-- When `M` carries a trivial `L`-action, `Coinvariants.mk` is an isomorphism of Lie modules. -/
 @[expose] def equivOfIsTrivial [IsTrivial L M] : M ≃ₗ⁅R,L⁆ Coinvariants R L M where
   toLieModuleHom := mk R L M; invFun := lift LieModuleHom.id; left_inv _ := rfl
   right_inv q := by obtain ⟨m, rfl⟩ := mk_surjective R L M q; rfl
+
 /-- Forward evaluation of `Coinvariants.equivOfIsTrivial`. -/
 @[simp] theorem equivOfIsTrivial_apply [IsTrivial L M] (m : M) :
     equivOfIsTrivial R L M m = mk R L M m := rfl
+
 /-- Inverse evaluation of `Coinvariants.equivOfIsTrivial` on `mk`. -/
 @[simp] theorem equivOfIsTrivial_symm_mk [IsTrivial L M] (m : M) :
     (equivOfIsTrivial R L M).symm (mk R L M m) = m := rfl
@@ -219,29 +249,37 @@ variable {N P : Type*} [AddCommGroup N] [Module R N] [LieRingModule L N] [LieMod
 /-- Functorial pushforward on `Coinvariants` along `φ : M →ₗ⁅R,L⁆ N`. -/
 @[expose] def map (φ : M →ₗ⁅R,L⁆ N) : Coinvariants R L M →ₗ⁅R,L⁆ Coinvariants R L N :=
   lift ((mk R L N).comp φ)
+
 /-- `Coinvariants.map φ` sends `mk R L M m` to `mk R L N (φ m)`. -/
 @[simp, grind =] theorem map_mk (φ : M →ₗ⁅R,L⁆ N) (m : M) :
     map φ (mk R L M m) = mk R L N (φ m) := rfl
+
 /-- Uniqueness of `Coinvariants.map φ` from its action on `Coinvariants.mk`. -/
 theorem eq_map {φ : M →ₗ⁅R,L⁆ N} {ψ : Coinvariants R L M →ₗ⁅R,L⁆ Coinvariants R L N}
     (h : ∀ m, ψ (mk R L M m) = mk R L N (φ m)) : ψ = map φ := hom_ext h
+
 /-- `Coinvariants.map` preserves the identity morphism. -/
 @[simp] theorem map_id : map (LieModuleHom.id : M →ₗ⁅R,L⁆ M) = LieModuleHom.id :=
   hom_ext fun _ ↦ rfl
+
 /-- `Coinvariants.map` preserves composition of morphisms. -/
 @[simp] theorem map_comp (ψ : N →ₗ⁅R,L⁆ P) (φ : M →ₗ⁅R,L⁆ N) :
     map (ψ.comp φ) = (map ψ).comp (map φ) := hom_ext fun _ ↦ rfl
+
 /-- Right exactness on surjections: `Coinvariants.map` preserves surjectivity. -/
 theorem map_surjective {φ : M →ₗ⁅R,L⁆ N} (hφ : Function.Surjective φ) :
     Function.Surjective (map φ) := fun q ↦ by
   obtain ⟨n, rfl⟩ := mk_surjective R L N q; obtain ⟨m, rfl⟩ := hφ n; exact ⟨mk R L M m, rfl⟩
+
 /-- Transport `Coinvariants` across a Lie module equivalence. -/
 @[expose] def congr (e : M ≃ₗ⁅R,L⁆ N) : Coinvariants R L M ≃ₗ⁅R,L⁆ Coinvariants R L N where
   toLieModuleHom := map e.toLieModuleHom; invFun := map e.symm.toLieModuleHom
   left_inv q := by obtain ⟨m, rfl⟩ := mk_surjective R L M q; simp [map_mk]
   right_inv q := by obtain ⟨n, rfl⟩ := mk_surjective R L N q; simp [map_mk]
+
 /-- Forward evaluation of `Coinvariants.congr` on `mk`. -/
 @[simp] theorem congr_mk (e : M ≃ₗ⁅R,L⁆ N) (m : M) : congr e (mk R L M m) = mk R L N (e m) := rfl
+
 /-- Symmetry of `Coinvariants.congr`. -/
 @[simp] theorem congr_symm (e : M ≃ₗ⁅R,L⁆ N) : (congr e).symm = congr e.symm := rfl
 end Functoriality
@@ -256,9 +294,11 @@ variable (R L M)
   invFun φ := liftLinear φ.1 fun x m ↦ by
     simpa [Module.Dual.lie_apply] using LinearMap.congr_fun (φ.2 x) m
   left_inv _ := linearMap_ext fun _ ↦ rfl; right_inv _ := Subtype.ext <| LinearMap.ext fun _ ↦ rfl
+
 /-- Forward evaluation of `Coinvariants.dualEquivMaxTriv`. -/
 @[simp] theorem dualEquivMaxTriv_apply (μ : Module.Dual R (Coinvariants R L M)) (m : M) :
     (dualEquivMaxTriv R L M μ : Module.Dual R M) m = μ (mk R L M m) := rfl
+
 /-- Inverse evaluation of `Coinvariants.dualEquivMaxTriv` on `mk`. -/
 @[simp] theorem dualEquivMaxTriv_symm_apply (φ : maxTrivSubmodule R L (Module.Dual R M)) (m : M) :
     (dualEquivMaxTriv R L M).symm φ (mk R L M m) = (φ : Module.Dual R M) m := rfl
@@ -287,11 +327,13 @@ variable (M₁ M₂ : Type*) [AddCommGroup M₁] [Module R M₁] [LieRingModule 
     change prod (map (fst R L M₁ M₂)) (map (snd R L M₁ M₂))
       (map (inl R L M₁ M₂) (mk R L M₁ m₁) + map (inr R L M₁ M₂) (mk R L M₂ m₂)) = _
     rw [map_mk, map_mk, ← map_add]; simp [TauCeti.LieModuleHom.prod_apply]
+
 /-- Forward evaluation of `Coinvariants.prodEquiv` on `mk`. -/
 @[simp] theorem prodEquiv_mk (p : M₁ × M₂) :
     prodEquiv R L M₁ M₂ (mk R L (M₁ × M₂) p) = (mk R L M₁ p.1, mk R L M₂ p.2) := by
   change prod (map (fst R L M₁ M₂)) (map (snd R L M₁ M₂)) (mk R L (M₁ × M₂) p) = _
   simp [TauCeti.LieModuleHom.prod_apply]
+
 /-- Inverse evaluation of `Coinvariants.prodEquiv` on `(mk m₁, mk m₂)`. -/
 @[simp] theorem prodEquiv_symm_mk (m₁ : M₁) (m₂ : M₂) :
     (prodEquiv R L M₁ M₂).symm (mk R L M₁ m₁, mk R L M₂ m₂) = mk R L (M₁ × M₂) (m₁, m₂) := by
@@ -306,6 +348,7 @@ private theorem lieModuleMap_mk_of [DecidableEq ι] (i : ι) (m : F i) :
   · subst hij; simp
   · rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hij), DirectSum.of_eq_of_ne _ _ _ (Ne.symm hij),
       map_zero]
+
 /-- Indexed external direct sums commute with coinvariants. -/
 noncomputable def directSumEquiv :
     (⨁ i, Coinvariants R L (F i)) ≃ₗ⁅R,L⁆ Coinvariants R L (⨁ i, F i) := by
@@ -342,10 +385,12 @@ noncomputable def directSumEquiv :
       rw [lieModuleMap_mk_of, ← DirectSum.lof_eq_of R, DirectSum.toModule_lof]
       exact map_mk (DirectSum.lieModuleOf R ι L F i) m
     | add _ _ hx hy => rw [map_add, map_add, map_add, hx, hy]
+
 /-- Inverse evaluation of `Coinvariants.directSumEquiv` on `mk`. -/
 @[simp] theorem directSumEquiv_symm_mk (x : ⨁ i, F i) :
     (directSumEquiv R L F).symm (mk R L (⨁ i, F i) x) =
       DirectSum.lieModuleMap (fun i ↦ mk R L (F i)) x := by rfl
+
 /-- Forward evaluation of `Coinvariants.directSumEquiv` on `DirectSum.of`. -/
 @[simp] theorem directSumEquiv_of [DecidableEq ι] (j : ι) (q : Coinvariants R L (F j)) :
     directSumEquiv R L F (DirectSum.of (fun i ↦ Coinvariants R L (F i)) j q) =
@@ -368,15 +413,19 @@ variable (f : H →ₗ⁅R⁆ L) (M : Type*)
 /-- Additive group structure on `f.RestrictScalars M`. -/
 instance instAddCommGroupRestrictScalars [AddCommGroup M] : AddCommGroup (f.RestrictScalars M) :=
   ‹AddCommGroup M›
+
 /-- `R`-module structure on `f.RestrictScalars M`. -/
 instance instModuleRestrictScalars [AddCommGroup M] [Module R M] : Module R (f.RestrictScalars M) :=
   ‹Module R M›
+
 /-- The `R`-linear identification `M ≃ₗ[R] f.RestrictScalars M`. -/
 @[expose] def toRestrictScalars [AddCommGroup M] [Module R M] : M ≃ₗ[R] f.RestrictScalars M :=
   .refl R M
+
 /-- Restricted `LieRingModule H` structure `⁅y, m⁆ = ⁅f y, m⁆` on `f.RestrictScalars M`. -/
 instance instLieRingModuleRestrictScalars [AddCommGroup M] [LieRingModule L M] :
     LieRingModule H (f.RestrictScalars M) := LieRingModule.compLieHom M f
+
 /-- Restricted `LieModule R H` structure on `f.RestrictScalars M`. -/
 instance instLieModuleRestrictScalars [AddCommGroup M] [Module R M]
     [LieRingModule L M] [LieModule R L M] : LieModule R H (f.RestrictScalars M) :=
@@ -385,10 +434,12 @@ variable {M}
 /-- Lie bracket on `f.RestrictScalars M` via `f.toRestrictScalars M`. -/
 @[simp, grind =] theorem lie_toRestrictScalars [AddCommGroup M] [Module R M] [LieRingModule L M]
     (y : H) (m : M) : ⁅y, f.toRestrictScalars M m⁆ = f.toRestrictScalars M ⁅f y, m⁆ := rfl
+
 /-- Lie bracket on `(f.toRestrictScalars M).symm`. -/
 @[simp, grind =] theorem toRestrictScalars_symm_lie [AddCommGroup M] [Module R M]
     [LieRingModule L M] (y : H) (m : f.RestrictScalars M) :
     (f.toRestrictScalars M).symm ⁅y, m⁆ = ⁅f y, (f.toRestrictScalars M).symm m⁆ := rfl
+
 private def restrictScalarsMap {M₁ M₂ : Type*} [AddCommGroup M₁] [Module R M₁] [LieRingModule L M₁]
     [AddCommGroup M₂] [Module R M₂] [LieRingModule L M₂] (φ : M₁ →ₗ⁅R,L⁆ M₂) :
     f.RestrictScalars M₁ →ₗ⁅R,H⁆ f.RestrictScalars M₂ where
@@ -408,15 +459,18 @@ variable {R H L : Type*} [CommRing R] [LieRing H] [LieAlgebra R H] [LieRing L] [
     change (α₁ + α₂) _ = _; rw [LinearMap.add_apply, h₁ y u, h₂ y u, ← lie_add]; rfl
   smul_mem' c α hα y u := by
     change (c • α) _ = _; rw [LinearMap.smul_apply, hα y u, ← lie_smul]; rfl
+
 /-- Explicit carrier equation for `LieHom.coinducedSubmodule`. -/
 theorem coinducedSubmodule_def (f : H →ₗ⁅R⁆ L) (N : Type*)
     [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N] :
     (f.coinducedSubmodule N : Set (UEA R L →ₗ[R] N)) =
       {α | ∀ (y : H) (u : UEA R L), α (ι R (f y) * u) = ⁅y, α u⁆} := rfl
+
 /-- Membership criterion for `LieHom.coinducedSubmodule`. -/
 @[simp, grind =] theorem mem_coinducedSubmodule {f : H →ₗ⁅R⁆ L} {N : Type*}
     [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N] {α : UEA R L →ₗ[R] N} :
     α ∈ f.coinducedSubmodule N ↔ ∀ (y : H) (u : UEA R L), α (ι R (f y) * u) = ⁅y, α u⁆ := Iff.rfl
+
 /-- `α ∈ f.coinducedSubmodule N` iff `α` is left `U(H)`-equivariant along `U(f)`. -/
 theorem mem_coinducedSubmodule_iff_forall_map_mul {f : H →ₗ⁅R⁆ L} {N : Type*}
     [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N] {α : UEA R L →ₗ[R] N} :
@@ -431,6 +485,7 @@ theorem mem_coinducedSubmodule_iff_forall_map_mul {f : H →ₗ⁅R⁆ L} {N : T
   | add _ _ hw₁ hw₂ => intro u; simp [add_mul, hw₁ u, hw₂ u]
   | mul _ _ hw₁ hw₂ => intro u; rw [_root_.map_mul (map R f), mul_assoc, hw₁, hw₂,
       _root_.map_mul (representation R H N), mul_apply_eq_comp]
+
 /-- The enveloping coinduced Lie `(R, L)`-module `Hom_{U(H)}(U(L), N)` along `f : H →ₗ⁅R⁆ L`. -/
 @[expose] def Coinduced (f : H →ₗ⁅R⁆ L) (N : Type*)
     [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N] : Type _ :=
@@ -441,12 +496,15 @@ variable (f : H →ₗ⁅R⁆ L) (N : Type*)
 /-- Additive group structure on `f.Coinduced N`. -/
 instance instAddCommGroupCoinduced : AddCommGroup (f.Coinduced N) :=
   inferInstanceAs (AddCommGroup ↥(f.coinducedSubmodule N))
+
 /-- `R`-module structure on `f.Coinduced N`. -/
 instance instModuleCoinduced : Module R (f.Coinduced N) :=
   inferInstanceAs (Module R ↥(f.coinducedSubmodule N))
+
 /-- Function coercion on `f.Coinduced N`. -/
 instance instFunLikeCoinduced : FunLike (f.Coinduced N) (UEA R L) N where
   coe α := ⇑α.val; coe_injective _ _ h := Subtype.ext (DFunLike.coe_injective h)
+
 /-- `R`-linear map class instance on `f.Coinduced N`. -/
 instance instLinearMapClassCoinduced : LinearMapClass (f.Coinduced N) R (UEA R L) N where
   map_add α := α.val.map_add; map_smulₛₗ α := α.val.map_smul
@@ -454,29 +512,39 @@ variable {f N}
 /-- Construct an element of `f.Coinduced N` from an `H`-equivariant `R`-linear map. -/
 @[expose] def Coinduced.mk (α : UEA R L →ₗ[R] N) (hα : α ∈ f.coinducedSubmodule N) :
     f.Coinduced N := ⟨α, hα⟩
+
 /-- Underlying `R`-linear map `U(L) →ₗ[R] N` of `α : f.Coinduced N`. -/
 @[expose] def Coinduced.toLinearMap (α : f.Coinduced N) : UEA R L →ₗ[R] N := α.val
+
 /-- Pointwise extensionality on `f.Coinduced N`. -/
 @[ext] theorem Coinduced.ext {α₁ α₂ : f.Coinduced N} (h : ∀ u : UEA R L, α₁ u = α₂ u) : α₁ = α₂ :=
   DFunLike.ext α₁ α₂ h
+
 /-- Evaluation of `Coinduced.mk`. -/
 @[simp] theorem Coinduced.mk_apply (α : UEA R L →ₗ[R] N) (hα : α ∈ f.coinducedSubmodule N)
     (u : UEA R L) : Coinduced.mk α hα u = α u := rfl
+
 /-- Evaluation of `Coinduced.toLinearMap`. -/
 @[simp] theorem Coinduced.toLinearMap_apply (α : f.Coinduced N) (u) : α.toLinearMap u = α u := rfl
+
 /-- Pointwise zero on `f.Coinduced N`. -/
 @[simp] theorem Coinduced.zero_apply (u : UEA R L) : (0 : f.Coinduced N) u = 0 := rfl
+
 /-- Pointwise addition on `f.Coinduced N`. -/
 @[simp] theorem Coinduced.add_apply (α₁ α₂ : f.Coinduced N) (u) : (α₁ + α₂) u = α₁ u + α₂ u := rfl
+
 /-- Pointwise scalar multiplication on `f.Coinduced N`. -/
 @[simp] theorem Coinduced.smul_apply (c : R) (α : f.Coinduced N) (u) : (c • α) u = c • α u := rfl
+
 /-- Generator equivariance `α (ι(f y) * u) = ⁅y, α u⁆` on `f.Coinduced N`. -/
 @[grind =] theorem apply_ι_map_mul (α : f.Coinduced N) (y : H) (u) : α (ι R (f y) * u) = ⁅y, α u⁆ :=
   α.property y u
+
 /-- Full `U(H)`-equivariance `α (U(f)(w) * u) = ρ_N(w)(α u)` on `f.Coinduced N`. -/
 theorem apply_map_mul_eq_representation (α : f.Coinduced N) (w : UEA R H) (u : UEA R L) :
     α (map R f w * u) = representation R H N w (α u) :=
   (mem_coinducedSubmodule_iff_forall_map_mul.mp α.property) w u
+
 /-- Right-translation `LieRingModule L` structure `⁅x, α⁆(u) = α(u * ι(x))` on `f.Coinduced N`. -/
 instance instLieRingModuleCoinduced : LieRingModule L (f.Coinduced N) where
   bracket x α := Coinduced.mk (α.toLinearMap.comp (LinearMap.mulRight R (ι R x)))
@@ -491,15 +559,18 @@ instance instLieRingModuleCoinduced : LieRingModule L (f.Coinduced N) where
     have hcomm := mul_sub_mul_eq_map_ι_lie (AlgHom.id R (UEA R L)) x y
     simp only [AlgHom.id_apply, sub_eq_iff_eq_add] at hcomm
     rw [mul_assoc, hcomm, mul_add, map_add, mul_assoc]
+
 /-- Right-translation bracket `(⁅x, α⁆) u = α (u * ι R x)` on `f.Coinduced N`. -/
 @[simp, grind =] theorem Coinduced.lie_apply (x : L) (α : f.Coinduced N) (u) :
     (⁅x, α⁆ : f.Coinduced N) u = α (u * ι R x) := rfl
+
 /-- Right-translation `LieModule R L` structure on `f.Coinduced N`. -/
 instance instLieModuleCoinduced : LieModule R L (f.Coinduced N) where
   smul_lie c x α := Coinduced.ext fun u ↦ by
     rw [Coinduced.lie_apply, Coinduced.smul_apply, Coinduced.lie_apply, map_smul, mul_smul_comm,
       map_smul]
   lie_smul _ _ _ := Coinduced.ext fun _ ↦ rfl
+
 /-- Enveloping `U(L)`-action formula `(ρ(v) α)(u) = α (u * v)` on `f.Coinduced N`. -/
 @[simp, grind =] theorem representation_coinduced_apply (v : UEA R L) (α : f.Coinduced N)
     (u : UEA R L) : representation R L (f.Coinduced N) v α u = α (u * v) := by
@@ -519,6 +590,7 @@ variable (f N)
   map_lie' {y α} := by
     rw [toRestrictScalars_symm_lie, Coinduced.lie_apply, one_mul, ← mul_one (ι R (f y)),
       apply_ι_map_mul]
+
 /-- Evaluation of `LieHom.coinducedCounit`. -/
 @[simp, grind =] theorem coinducedCounit_apply (α : f.RestrictScalars (f.Coinduced N)) :
     f.coinducedCounit N α = (f.toRestrictScalars (f.Coinduced N)).symm α 1 := rfl
@@ -532,6 +604,7 @@ private noncomputable def coinducedSymmHom (ψ : f.RestrictScalars M →ₗ⁅R,
   map_smul' _ _ := Coinduced.ext fun _ ↦ by rw [Coinduced.mk_apply]; simp [map_smul]
   map_lie' := Coinduced.ext fun _ ↦ by
     rw [Coinduced.mk_apply, Coinduced.lie_apply, Coinduced.mk_apply]; simp [mul_apply_eq_comp]
+
 /-- Frobenius reciprocity `(M →ₗ⁅R,L⁆ f.Coinduced N) ≃ₗ[R] (f.RestrictScalars M →ₗ⁅R,H⁆ N)`. -/
 noncomputable def coinducedEquiv :
     (M →ₗ⁅R,L⁆ f.Coinduced N) ≃ₗ[R] (f.RestrictScalars M →ₗ⁅R,H⁆ N) where
@@ -543,9 +616,11 @@ noncomputable def coinducedEquiv :
   right_inv ψ := LieModuleHom.ext fun m ↦ by
     change ψ (f.toRestrictScalars M (representation R L M 1 ((f.toRestrictScalars M).symm m))) = ψ m
     simp
+
 /-- Forward evaluation of `LieHom.coinducedEquiv`. -/
 @[simp] theorem coinducedEquiv_apply (Ψ : M →ₗ⁅R,L⁆ f.Coinduced N) (m : f.RestrictScalars M) :
     f.coinducedEquiv N M Ψ m = Ψ ((f.toRestrictScalars M).symm m) 1 := by rfl
+
 /-- Inverse evaluation of `LieHom.coinducedEquiv`. -/
 @[simp] theorem coinducedEquiv_symm_apply (ψ : f.RestrictScalars M →ₗ⁅R,H⁆ N) (m : M)
     (u : UEA R L) : (f.coinducedEquiv N M).symm ψ m u =
@@ -563,29 +638,36 @@ variable (f : H →ₗ⁅R⁆ L) {N₁ N₂ N₃ : Type*}
       LieModuleHom.coe_toLinearMap, apply_ι_map_mul, θ.map_lie]
   map_add' _ _ := Coinduced.ext fun _ ↦ map_add θ _ _; map_lie' := Coinduced.ext fun _ ↦ rfl
   map_smul' _ _ := Coinduced.ext fun _ ↦ map_smul θ _ _
+
 /-- Pointwise evaluation of `LieHom.coinducedMap`. -/
 @[simp, grind =] theorem coinducedMap_apply (θ : N₁ →ₗ⁅R,H⁆ N₂) (α : f.Coinduced N₁) (u) :
     f.coinducedMap θ α u = θ (α u) := rfl
+
 /-- `LieHom.coinducedMap` preserves the identity morphism. -/
 @[simp] theorem coinducedMap_id :
     f.coinducedMap (LieModuleHom.id : N₁ →ₗ⁅R,H⁆ N₁) = LieModuleHom.id :=
   LieModuleHom.ext fun _ ↦ Coinduced.ext fun _ ↦ rfl
+
 /-- `LieHom.coinducedMap` preserves composition of morphisms. -/
 @[simp] theorem coinducedMap_comp (θ₂ : N₂ →ₗ⁅R,H⁆ N₃) (θ₁ : N₁ →ₗ⁅R,H⁆ N₂) :
     f.coinducedMap (θ₂.comp θ₁) = (f.coinducedMap θ₂).comp (f.coinducedMap θ₁) :=
   LieModuleHom.ext fun _ ↦ Coinduced.ext fun _ ↦ rfl
+
 /-- Left exactness on monomorphisms: `LieHom.coinducedMap` preserves injectivity. -/
 theorem coinducedMap_injective {θ : N₁ →ₗ⁅R,H⁆ N₂} (hθ : Function.Injective θ) :
     Function.Injective (f.coinducedMap θ) := fun _ _ h ↦
   Coinduced.ext fun u ↦ hθ (DFunLike.congr_fun h u)
+
 /-- Transport `LieHom.Coinduced` across an `H`-module equivalence. -/
 @[expose] def coinducedCongr (e : N₁ ≃ₗ⁅R,H⁆ N₂) : f.Coinduced N₁ ≃ₗ⁅R,L⁆ f.Coinduced N₂ where
   toLieModuleHom := f.coinducedMap e.toLieModuleHom; invFun := f.coinducedMap e.symm.toLieModuleHom
   left_inv _ := Coinduced.ext fun _ ↦ e.symm_apply_apply _
   right_inv _ := Coinduced.ext fun _ ↦ e.apply_symm_apply _
+
 /-- Pointwise evaluation of `LieHom.coinducedCongr`. -/
 @[simp] theorem coinducedCongr_apply (e : N₁ ≃ₗ⁅R,H⁆ N₂) (α u) :
     f.coinducedCongr e α u = e (α u) := rfl
+
 /-- Symmetry of `LieHom.coinducedCongr`. -/
 @[simp] theorem coinducedCongr_symm (e : N₁ ≃ₗ⁅R,H⁆ N₂) :
     (f.coinducedCongr e).symm = f.coinducedCongr e.symm := rfl
@@ -604,9 +686,11 @@ noncomputable def coinducedIdEquiv : (LieHom.id : L →ₗ⁅R⁆ L).Coinduced N
   left_inv α := Coinduced.ext fun u ↦ by
     rw [Coinduced.mk_apply]; simpa [map_id] using (apply_map_mul_eq_representation α u 1).symm
   right_inv _ := by dsimp only; rw [Coinduced.mk_apply]; simp
+
 /-- Forward evaluation of `LieHom.coinducedIdEquiv`. -/
 @[simp] theorem coinducedIdEquiv_apply (α : (LieHom.id : L →ₗ⁅R⁆ L).Coinduced N) :
     coinducedIdEquiv R L N α = α 1 := by rfl
+
 /-- Inverse evaluation of `LieHom.coinducedIdEquiv`. -/
 @[simp] theorem coinducedIdEquiv_symm_apply (n : N) (u : UEA R L) :
     (coinducedIdEquiv R L N).symm n u = representation R L N u n := by rfl
@@ -639,10 +723,12 @@ noncomputable def coinducedCompEquiv (g : L →ₗ⁅R⁆ K) (f : H →ₗ⁅R�
     change β (map R g u * w) 1 = β w u
     rw [apply_map_mul_eq_representation, representation_coinduced_apply, one_mul]
   right_inv γ := Coinduced.ext fun w ↦ by change γ (map R g 1 * w) = γ w; rw [map_one, one_mul]
+
 /-- Forward evaluation of `LieHom.coinducedCompEquiv`. -/
 @[simp] theorem coinducedCompEquiv_apply (g : L →ₗ⁅R⁆ K) (f : H →ₗ⁅R⁆ L) {N : Type*}
     [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N]
     (β : g.Coinduced (f.Coinduced N)) (w : UEA R K) : g.coinducedCompEquiv f N β w = β w 1 := by rfl
+
 /-- Inverse evaluation of `LieHom.coinducedCompEquiv`. -/
 @[simp] theorem coinducedCompEquiv_symm_apply (g : L →ₗ⁅R⁆ K) (f : H →ₗ⁅R⁆ L) {N : Type*}
     [AddCommGroup N] [Module R N] [LieRingModule H N] [LieModule R H N]
@@ -670,12 +756,15 @@ variable (f : H →ₗ⁅R⁆ L) (N : Type*)
 /-- Additive group structure on `f.Induced N`. -/
 noncomputable instance instAddCommGroupInduced : AddCommGroup (f.Induced N) :=
   inferInstanceAs (AddCommGroup (BalancedExtension (map R f).toRingHom N))
+
 /-- Left `U(L)`-module structure on `f.Induced N`. -/
 noncomputable instance instModuleUniversalEnvelopingInduced : Module (UEA R L) (f.Induced N) :=
   inferInstanceAs (Module (UEA R L) (BalancedExtension (map R f).toRingHom N))
+
 /-- `R`-module structure on `f.Induced N`. -/
 noncomputable instance instModuleInduced : Module R (f.Induced N) :=
   Module.compHom _ (algebraMap R (UEA R L))
+
 /-- Scalar-tower compatibility between `R` and `U(L)` on `f.Induced N`. -/
 instance instIsScalarTowerInduced : IsScalarTower R (UEA R L) (f.Induced N) := .of_compHom _ _ _
 variable {N}
@@ -698,19 +787,23 @@ noncomputable def inducedTmul : UEA R L →ₗ[R] N →ₗ[R] f.Induced N where
     change BalancedExtension.tmul φ (c • u) n =
       algebraMap R (UEA R L) c • BalancedExtension.tmul φ u n
     rw [Algebra.smul_def, BalancedExtension.smul_tmul (f := φ)]
+
 /-- Left `U(L)`-action on a pure tensor in `f.Induced N`. -/
 @[simp] theorem smul_inducedTmul_eq_mul (v u : UEA R L) (n : N) :
     v • f.inducedTmul u n = f.inducedTmul (v * u) n := BalancedExtension.smul_tmul v u n
+
 /-- Generator balancing relation `u ⊗ ⁅y, n⁆ = (u * ι(f y)) ⊗ n` in `f.Induced N`. -/
 theorem inducedTmul_lie (u : UEA R L) (y : H) (n : N) :
     f.inducedTmul u ⁅y, n⁆ = f.inducedTmul (u * ι R (f y)) n := by
   rw [← asModule_ι_smul R H N y n]
   exact (BalancedExtension.tmul_smul u (ι R y) n).trans
     (congrArg (fun z ↦ f.inducedTmul (u * z) n) (map_ι R f y))
+
 /-- Induction principle on `f.Induced N` by pure balanced tensors and addition. -/
 @[elab_as_elim] theorem induced_induction_on {C : f.Induced N → Prop} (z : f.Induced N)
     (tmul : ∀ u n, C (f.inducedTmul u n)) (add : ∀ x y, C x → C y → C (x + y)) : C z :=
   BalancedExtension.induction_on z tmul add
+
 private noncomputable def dualInducedSymm (α : f.Coinduced (Module.Dual R N)) :
     Module.Dual R (f.Induced N) := by
   let φ := (map R f).toRingHom
@@ -748,6 +841,7 @@ private noncomputable def dualInducedSymm (α : f.Coinduced (Module.Dual R N)) :
       _root_.map_smul α, LinearMap.smul_apply]
   | add x y hx hy =>
     change zAdd (c • (x + y)) = c • zAdd (x + y); rw [smul_add, map_add, map_add, smul_add, hx, hy]
+
 private theorem dualInducedSymm_inducedTmul (α : f.Coinduced (Module.Dual R N))
     (v : UEA R L) (n : N) : dualInducedSymm f α (f.inducedTmul v n) = α (antipode R v) n := by
   let φ := (map R f).toRingHom
@@ -762,17 +856,21 @@ variable (f : H →ₗ⁅R⁆ L) (N : Type*)
 /-- Left-multiplication `LieRingModule L` structure on `f.Induced N`. -/
 noncomputable instance instLieRingModuleInduced : LieRingModule L (f.Induced N) :=
   asLieRingModule R L _
+
 /-- Left-multiplication `LieModule R L` structure on `f.Induced N`. -/
 noncomputable instance instLieModuleInduced : LieModule R L (f.Induced N) := asLieModule R L _
+
 /-- Lie bracket `⁅x, u ⊗ n⁆ = (ι(x) * u) ⊗ n` on `f.Induced N`. -/
 @[simp] theorem lie_inducedTmul (x : L) (u : UEA R L) (n : N) :
     ⁅x, f.inducedTmul u n⁆ = f.inducedTmul (ι R x * u) n := by
   rw [asLieRingModule_bracket]; exact f.smul_inducedTmul_eq_mul (ι R x) u n
+
 private noncomputable def dualInducedFwdLin (Λ : Module.Dual R (f.Induced N)) :
     UEA R L →ₗ[R] Module.Dual R N where
   toFun u := Λ.comp (f.inducedTmul (antipode R u))
   map_add' _ _ := LinearMap.ext fun _ ↦ by simp [map_add]
   map_smul' _ _ := LinearMap.ext fun _ ↦ by simp [map_smul]
+
 /-- Contragredient duality `Module.Dual R (f.Induced N) ≃ₗ⁅R,L⁆ f.Coinduced (Module.Dual R N)`. -/
 noncomputable def dualInducedEquivCoinducedDual :
     Module.Dual R (f.Induced N) ≃ₗ⁅R,L⁆ f.Coinduced (Module.Dual R N) where
@@ -799,10 +897,12 @@ noncomputable def dualInducedEquivCoinducedDual :
   right_inv α := Coinduced.ext fun u ↦ LinearMap.ext fun n ↦ by
     change dualInducedSymm f α (f.inducedTmul (antipode R u) n) = α u n
     rw [dualInducedSymm_inducedTmul f, antipode_antipode]
+
 /-- Forward evaluation of `LieHom.dualInducedEquivCoinducedDual`. -/
 @[simp] theorem dualInducedEquivCoinducedDual_apply (Λ : Module.Dual R (f.Induced N))
     (u : UEA R L) (n : N) :
     f.dualInducedEquivCoinducedDual N Λ u n = Λ (f.inducedTmul (antipode R u) n) := by rfl
+
 /-- Inverse evaluation of `LieHom.dualInducedEquivCoinducedDual` on `inducedTmul`. -/
 @[simp] theorem dualInducedEquivCoinducedDual_symm_apply_inducedTmul
     (α : f.Coinduced (Module.Dual R N)) (v : UEA R L) (n : N) :
@@ -818,11 +918,13 @@ variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L] (P : LieSubalge
 noncomputable def dualInducedEquivCoinducedDual :
     Module.Dual R (P.incl.Induced N) ≃ₗ⁅R,L⁆ P.incl.Coinduced (Module.Dual R N) :=
   P.incl.dualInducedEquivCoinducedDual N
+
 /-- Forward evaluation of `LieSubalgebra.dualInducedEquivCoinducedDual`. -/
 @[simp] theorem dualInducedEquivCoinducedDual_apply (Λ : Module.Dual R (P.incl.Induced N))
     (u : UEA R L) (n : N) :
     P.dualInducedEquivCoinducedDual N Λ u n = Λ (P.incl.inducedTmul (antipode R u) n) :=
   P.incl.dualInducedEquivCoinducedDual_apply N Λ u n
+
 /-- Inverse evaluation of `LieSubalgebra.dualInducedEquivCoinducedDual` on `inducedTmul`. -/
 @[simp] theorem dualInducedEquivCoinducedDual_symm_apply_inducedTmul
     (α : P.incl.Coinduced (Module.Dual R N)) (v : UEA R L) (n : N) :
@@ -837,6 +939,7 @@ variable (K : Type*) [CommRing K]
 theorem maxTrivSubmodule_self_eq_bot :
     maxTrivSubmodule K (AffineLine K) (AffineLine K) = ⊥ :=
   center_eq_bot K
+
 /-- The derived Lie submodule of `AffineLine K` equals `translationIdeal K`. -/
 @[simp] theorem derivedSubmodule_self_eq_translationIdeal :
     derivedSubmodule K (AffineLine K) (AffineLine K) = translationIdeal K := by
@@ -848,6 +951,7 @@ theorem maxTrivSubmodule_self_eq_bot :
     rw [lie_dilation_translation]; ext <;> simp [hu]
   rw [hu_eq]; exact (derivedSubmodule K (AffineLine K) (AffineLine K)).smul_mem u.2
     (_root_.LieModule.lie_mem_derivedSubmodule (dilation K) (translation K))
+
 /-- Explicit `K`-linear isomorphism `Coinvariants K (AffineLine K) (AffineLine K) ≃ₗ[K] K`. -/
 @[expose] def coinvariantsLinearEquiv : Coinvariants K (AffineLine K) (AffineLine K) ≃ₗ[K] K where
   toLinearMap := Coinvariants.liftLinear
@@ -866,13 +970,16 @@ theorem maxTrivSubmodule_self_eq_bot :
         AffineLine K →ₗ[K] K) (fun u v ↦ fst_lie u v)
       (c • Coinvariants.mk K (AffineLine K) (AffineLine K) (dilation K)) = c
     rw [map_smul, Coinvariants.liftLinear_mk]; change c • (dilation K).1 = c; simp
+
 /-- Forward evaluation of `AffineLine.coinvariantsLinearEquiv`. -/
 @[simp] theorem coinvariantsLinearEquiv_mk (u : AffineLine K) :
     coinvariantsLinearEquiv K (Coinvariants.mk K (AffineLine K) (AffineLine K) u) = u.1 := rfl
+
 /-- Inverse evaluation of `AffineLine.coinvariantsLinearEquiv`. -/
 @[simp] theorem coinvariantsLinearEquiv_symm_apply (c : K) :
     (coinvariantsLinearEquiv K).symm c =
       c • Coinvariants.mk K (AffineLine K) (AffineLine K) (dilation K) := rfl
+
 /-- The ordered `Fin 2`-basis `(dilation K, translation K)` of `AffineLine K`. -/
 noncomputable def basis : Module.Basis (Fin 2) K (AffineLine K) := Module.Basis.ofEquivFun
     { toFun := fun u i ↦ if i = 0 then u.1 else u.2
@@ -881,16 +988,20 @@ noncomputable def basis : Module.Basis (Fin 2) K (AffineLine K) := Module.Basis.
       invFun := fun c ↦ c 0 • dilation K + c 1 • translation K
       left_inv := fun _ ↦ by ext <;> simp
       right_inv := fun c ↦ funext fun i ↦ by fin_cases i <;> simp }
+
 /-- First basis vector of `AffineLine.basis` is `dilation K`. -/
 @[simp] theorem basis_zero : basis K 0 = dilation K := by
   ext <;> simp [basis, Module.Basis.coe_ofEquivFun]
+
 /-- Second basis vector of `AffineLine.basis` is `translation K`. -/
 @[simp] theorem basis_one : basis K 1 = translation K := by
   ext <;> simp [basis, Module.Basis.coe_ofEquivFun]
+
 /-- PBW coordinate functional of `ι(dilation K)` in `(0 : PUnit →ₗ⁅K⁆ AffineLine K).Coinduced K`. -/
 noncomputable def dilationCoordCoinduced : (0 : PUnit.{1} →ₗ⁅K⁆ AffineLine K).Coinduced K :=
   LieHom.Coinduced.mk ((basis K).pbwBasis.coord (Finsupp.single 0 1))
     (LieHom.mem_coinducedSubmodule.mpr fun _ _ ↦ by simp [trivial_lie_zero])
+
 /-- `(⁅dilation K, dilationCoordCoinduced K⁆) 1 = 1` in `K`. -/
 theorem lie_dilation_dilationCoordCoinduced_one :
     (⁅dilation K, dilationCoordCoinduced K⁆ :
@@ -906,11 +1017,13 @@ variable (K : Type*) [CommRing K] [Nontrivial K]
 theorem coinvariants_mk_dilation_ne_zero :
     Coinvariants.mk K (AffineLine K) (AffineLine K) (dilation K) ≠ 0 := fun h ↦ by
   have h1 := congrArg (coinvariantsLinearEquiv K) h; simp at h1
+
 /-- Nontriviality of `Coinvariants K (AffineLine K) (AffineLine K)`. -/
 instance instNontrivialCoinvariants :
     Nontrivial (Coinvariants K (AffineLine K) (AffineLine K)) :=
   ⟨⟨Coinvariants.mk K (AffineLine K) (AffineLine K) (dilation K), 0,
     coinvariants_mk_dilation_ne_zero K⟩⟩
+
 /-- Invariants and coinvariants of `AffineLine K` are not `K`-linearly isomorphic. -/
 theorem not_nonempty_maxTrivSubmodule_linearEquiv_coinvariants :
     ¬ Nonempty (maxTrivSubmodule K (AffineLine K) (AffineLine K) ≃ₗ[K]
@@ -918,17 +1031,20 @@ theorem not_nonempty_maxTrivSubmodule_linearEquiv_coinvariants :
   have : Subsingleton (maxTrivSubmodule K (AffineLine K) (AffineLine K)) := by
     rw [maxTrivSubmodule_self_eq_bot]; infer_instance
   exact @false_of_nontrivial_of_subsingleton _ _ e.symm.subsingleton
+
 /-- Over `ℚ`, invariants and coinvariants of `AffineLine ℚ` are non-isomorphic as Lie modules. -/
 theorem not_nonempty_maxTrivSubmodule_equiv_coinvariants_rat :
     ¬ Nonempty (maxTrivSubmodule ℚ (AffineLine ℚ) (AffineLine ℚ) ≃ₗ⁅ℚ,AffineLine ℚ⁆
       Coinvariants ℚ (AffineLine ℚ) (AffineLine ℚ)) :=
   fun ⟨e⟩ ↦ not_nonempty_maxTrivSubmodule_linearEquiv_coinvariants ℚ ⟨e.toLinearEquiv⟩
+
 /-- Over a nontrivial commutative ring, `⁅dilation K, dilationCoordCoinduced K⁆ ≠ 0`. -/
 theorem lie_dilation_dilationCoordCoinduced_ne_zero :
     ⁅dilation K, dilationCoordCoinduced K⁆ ≠ 0 := fun h ↦ by
   have h1 := DFunLike.congr_fun h 1
   rw [lie_dilation_dilationCoordCoinduced_one, LieHom.Coinduced.zero_apply] at h1
   exact one_ne_zero h1
+
 /-- `(0 : PUnit →ₗ⁅K⁆ AffineLine K).Coinduced K` carries a non-trivial `AffineLine K`-action. -/
 theorem not_isTrivial_zero_coinduced :
     ¬ _root_.LieModule.IsTrivial (AffineLine K) ((0 : PUnit.{1} →ₗ⁅K⁆ AffineLine K).Coinduced K) :=

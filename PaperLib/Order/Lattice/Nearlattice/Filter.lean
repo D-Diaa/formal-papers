@@ -145,7 +145,9 @@ instance instPartialOrder : PartialOrder (NearlatticeFilter A) :=
   PartialOrder.ofSetLike (NearlatticeFilter A)
 
 @[simp] lemma mem_carrier {F : NearlatticeFilter A} {x : A} : x ∈ F.carrier ↔ x ∈ F := Iff.rfl
+
 @[simp] lemma mem_mk (s : Set A) (ht hu hm) {x : A} : x ∈ mk s ht hu hm ↔ x ∈ s := Iff.rfl
+
 @[simp, norm_cast] lemma coe_mk (s : Set A) (ht hu hm) : (mk s ht hu hm : Set A) = s := rfl
 
 /-- Every nearlattice filter contains $\top$. -/
@@ -219,16 +221,23 @@ instance instInhabited : Inhabited (NearlatticeFilter A) := ⟨⊥⟩
 
 @[simp, norm_cast, grind =] theorem coe_set_top :
     ((⊤ : NearlatticeFilter A) : Set A) = Set.univ := rfl
+
 @[simp, norm_cast, grind =] theorem coe_set_bot :
     ((⊥ : NearlatticeFilter A) : Set A) = {⊤} := rfl
+
 @[simp, norm_cast, grind =] theorem coe_set_inf (F G : NearlatticeFilter A) :
     ((F ⊓ G : NearlatticeFilter A) : Set A) = (F : Set A) ∩ G := rfl
+
 @[simp, norm_cast, grind =] theorem coe_set_sInf (S : Set (NearlatticeFilter A)) :
     ((sInf S : NearlatticeFilter A) : Set A) = ⋂ F ∈ S, (F : Set A) := rfl
+
 @[simp] theorem mem_top (x : A) : x ∈ (⊤ : NearlatticeFilter A) := Set.mem_univ x
+
 @[simp, grind =] theorem mem_bot {x : A} : x ∈ (⊥ : NearlatticeFilter A) ↔ x = ⊤ := Iff.rfl
+
 @[simp, grind =] theorem mem_inf {F G : NearlatticeFilter A} {x : A} :
     x ∈ F ⊓ G ↔ x ∈ F ∧ x ∈ G := Iff.rfl
+
 @[simp, grind =] theorem mem_sInf {S : Set (NearlatticeFilter A)} {x : A} :
     x ∈ sInf S ↔ ∀ F ∈ S, x ∈ F := Set.mem_iInter₂
 
@@ -324,13 +333,18 @@ theorem iSup_eq_generate_iUnion {ι : Sort*} (f : ι → NearlatticeFilter A) :
 
 /-- Definitional formula for `NearlatticeFilter.principal`. -/
 theorem principal_def (a : A) : (principal a).carrier = Set.Ici a := rfl
+
 @[simp, norm_cast, grind =] theorem coe_principal (a : A) :
     (principal a : Set A) = Set.Ici a := rfl
+
 @[simp, grind =] theorem mem_principal {a x : A} : x ∈ principal a ↔ a ≤ x := Iff.rfl
+
 @[simp, grind =] theorem principal_top : principal (⊤ : A) = ⊥ := by ext x; simp
+
 @[simp, grind =] theorem principal_le_iff {a : A} {F : NearlatticeFilter A} :
     principal a ≤ F ↔ a ∈ F :=
   ⟨fun h ↦ h (mem_principal.mpr le_rfl), fun ha _ hx ↦ F.mem_of_le hx ha⟩
+
 /-- Inclusion of principal nearlattice filters reverses the ambient partial order. -/
 @[grind =] theorem principal_le_principal_iff {a b : A} :
     principal a ≤ principal b ↔ b ≤ a := by simp
@@ -934,6 +948,7 @@ instance instIsSemiBoolean : IsSemiBoolean CoatomFour := by
 
 @[simp, norm_cast, grind =] theorem coe_singletonIdealA :
     (singletonIdealA : Set CoatomFour) = {a} := rfl
+
 @[simp, grind =] theorem mem_singletonIdealA {x : CoatomFour} :
     x ∈ singletonIdealA ↔ x = a := Iff.rfl
 

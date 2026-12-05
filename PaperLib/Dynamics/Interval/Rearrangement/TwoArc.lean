@@ -57,12 +57,14 @@ unique transition `u` in `c` with `u.2 = .b` and `(σ u).2 = .e`. -/
     (∃ y : IRLabel 𝒜, Quotient.mk (Equiv.Perm.SameCycle.setoid σ) y = c ∧ y.2 = .e) ∧
     ∃! u : IRLabel 𝒜,
       Quotient.mk (Equiv.Perm.SameCycle.setoid σ) u = c ∧ u.2 = .b ∧ (σ u).2 = .e
+
 theorem isTwoArcIRCycle_def (σ : IRScheme 𝒜) (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) :
     IsTwoArcIRCycle σ c =
       ((∃ x : IRLabel 𝒜, Quotient.mk (Equiv.Perm.SameCycle.setoid σ) x = c ∧ x.2 = .b) ∧
         (∃ y : IRLabel 𝒜, Quotient.mk (Equiv.Perm.SameCycle.setoid σ) y = c ∧ y.2 = .e) ∧
         ∃! u : IRLabel 𝒜,
           Quotient.mk (Equiv.Perm.SameCycle.setoid σ) u = c ∧ u.2 = .b ∧ (σ u).2 = .e) := rfl
+
 theorem isTwoArcIRCycle_iff (σ : IRScheme 𝒜) (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) :
     IsTwoArcIRCycle σ c ↔
       (∃ x : IRLabel 𝒜, Quotient.mk (Equiv.Perm.SameCycle.setoid σ) x = c ∧ x.2 = .b) ∧
@@ -73,8 +75,10 @@ theorem isTwoArcIRCycle_iff (σ : IRScheme 𝒜) (c : Quotient (Equiv.Perm.SameC
 /-- An IRE scheme `σ` is a *two-arc scheme* if every cycle of `σ` is a two-arc cycle. -/
 @[expose] def IsTwoArcIRScheme (σ : IRScheme 𝒜) : Prop :=
   ∀ c : Quotient (Equiv.Perm.SameCycle.setoid σ), IsTwoArcIRCycle σ c
+
 theorem isTwoArcIRScheme_def (σ : IRScheme 𝒜) :
     IsTwoArcIRScheme σ = ∀ c : Quotient (Equiv.Perm.SameCycle.setoid σ), IsTwoArcIRCycle σ c := rfl
+
 theorem isTwoArcIRScheme_iff (σ : IRScheme 𝒜) :
     IsTwoArcIRScheme σ ↔ ∀ c : Quotient (Equiv.Perm.SameCycle.setoid σ), IsTwoArcIRCycle σ c :=
   Iff.rfl
@@ -97,27 +101,34 @@ theorem isTwoArcIRCycle_iff_existsUnique_transition (σ : IRScheme 𝒜)
   @dite _ (∃ u : IRLabel 𝒜,
       Quotient.mk (Equiv.Perm.SameCycle.setoid σ) u = c ∧ u.2 = .b ∧ (σ u).2 = .e)
     (Classical.propDecidable _) (fun h ↦ Classical.choose h) (fun _ ↦ c.out)
+
 /-- Canonical first `.b` element $\alpha_1\mathrm{b}$ of a two-arc cycle `c`. -/
 @[expose] noncomputable def cycleFirstB (σ : IRScheme 𝒜)
     (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) : IRLabel 𝒜 :=
   @dite _ (∃ u : IRLabel 𝒜,
       Quotient.mk (Equiv.Perm.SameCycle.setoid σ) u = c ∧ u.2 = .b ∧ (σ⁻¹ u).2 = .e)
     (Classical.propDecidable _) (fun h ↦ Classical.choose h) (fun _ ↦ c.out)
+
 /-- Canonical last `.e` element $\beta_1\mathrm{e} = \sigma^{-1}(\alpha_1\mathrm{b})$ in cycle
 order (the leftmost `.e` endpoint spatially). -/
 @[expose] noncomputable def cycleLastE (σ : IRScheme 𝒜)
     (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) : IRLabel 𝒜 := σ⁻¹ (cycleFirstB σ c)
+
 /-- Canonical first `.e` element $\beta_n\mathrm{e} = \sigma(\alpha_m\mathrm{b})$ in cycle order
 (the rightmost `.e` endpoint spatially). -/
 @[expose] noncomputable def cycleRightE (σ : IRScheme 𝒜)
     (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) : IRLabel 𝒜 := σ (cycleLastB σ c)
+
 theorem cycleLastE_def (σ : IRScheme 𝒜) (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) :
     cycleLastE σ c = σ⁻¹ (cycleFirstB σ c) := rfl
+
 theorem cycleRightE_def (σ : IRScheme 𝒜) (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) :
     cycleRightE σ c = σ (cycleLastB σ c) := rfl
+
 @[simp] theorem symm_cycleRightE (σ : IRScheme 𝒜)
     (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) :
     σ⁻¹ (cycleRightE σ c) = cycleLastB σ c := σ.symm_apply_apply (cycleLastB σ c)
+
 @[simp] theorem apply_cycleLastE (σ : IRScheme 𝒜)
     (c : Quotient (Equiv.Perm.SameCycle.setoid σ)) :
     σ (cycleLastE σ c) = cycleFirstB σ c := σ.apply_symm_apply (cycleFirstB σ c)
@@ -133,15 +144,19 @@ theorem cycleLastB_spec (hc : IsTwoArcIRCycle σ c) :
   have hex : ∃ w : IRLabel 𝒜,
       Quotient.mk (Equiv.Perm.SameCycle.setoid σ) w = c ∧ w.2 = .b ∧ (σ w).2 = .e := ⟨u, hu⟩
   rw [cycleLastB, dite_eq_left hex]; exact Classical.choose_spec hex
+
 /-- `cycleLastB σ c` belongs to cycle `c`. -/
 theorem cycleLastB_mk (hc : IsTwoArcIRCycle σ c) :
     Quotient.mk (Equiv.Perm.SameCycle.setoid σ) (cycleLastB σ c) = c := (cycleLastB_spec hc).1
+
 /-- `cycleLastB σ c` is a beginning label. -/
 theorem cycleLastB_snd (hc : IsTwoArcIRCycle σ c) : (cycleLastB σ c).2 = .b :=
   (cycleLastB_spec hc).2.1
+
 /-- Applying `σ` to `cycleLastB σ c` yields an ending label. -/
 theorem apply_cycleLastB_snd (hc : IsTwoArcIRCycle σ c) : (σ (cycleLastB σ c)).2 = .e :=
   (cycleLastB_spec hc).2.2
+
 /-- Uniqueness of `cycleLastB σ c` as the `.b → .e` transition label in `c`. -/
 theorem cycleLastB_eq (hc : IsTwoArcIRCycle σ c) {u : IRLabel 𝒜}
     (hmk : Quotient.mk (Equiv.Perm.SameCycle.setoid σ) u = c)
@@ -153,9 +168,11 @@ theorem cycleRightE_mk (hc : IsTwoArcIRCycle σ c) :
     Quotient.mk (Equiv.Perm.SameCycle.setoid σ) (cycleRightE σ c) = c := by
   conv_rhs => rw [← cycleLastB_mk hc]
   exact Quotient.sound (Equiv.Perm.sameCycle_apply_left.mpr (Equiv.Perm.SameCycle.refl σ _))
+
 /-- `cycleRightE σ c` is an ending label. -/
 theorem cycleRightE_snd (hc : IsTwoArcIRCycle σ c) : (cycleRightE σ c).2 = .e :=
   apply_cycleLastB_snd hc
+
 /-- Uniqueness of `cycleRightE σ c` as the `.e` label in `c` whose predecessor is `.b`. -/
 theorem cycleRightE_eq (hc : IsTwoArcIRCycle σ c) {w : IRLabel 𝒜}
     (hmk : Quotient.mk (Equiv.Perm.SameCycle.setoid σ) w = c)
@@ -235,9 +252,11 @@ theorem cycleFirstB_spec (hc : IsTwoArcIRCycle σ c) :
 /-- `cycleFirstB σ c` belongs to cycle `c`. -/
 theorem cycleFirstB_mk (hc : IsTwoArcIRCycle σ c) :
     Quotient.mk (Equiv.Perm.SameCycle.setoid σ) (cycleFirstB σ c) = c := (cycleFirstB_spec hc).1
+
 /-- `cycleFirstB σ c` is a beginning label. -/
 theorem cycleFirstB_snd (hc : IsTwoArcIRCycle σ c) : (cycleFirstB σ c).2 = .b :=
   (cycleFirstB_spec hc).2.1
+
 /-- Applying `σ⁻¹` to `cycleFirstB σ c` yields an ending label. -/
 theorem symm_cycleFirstB_snd (hc : IsTwoArcIRCycle σ c) : (σ⁻¹ (cycleFirstB σ c)).2 = .e :=
   (cycleFirstB_spec hc).2.2
@@ -253,6 +272,7 @@ theorem cycleLastE_mk (hc : IsTwoArcIRCycle σ c) :
     Quotient.mk (Equiv.Perm.SameCycle.setoid σ) (cycleLastE σ c) = c := by
   conv_rhs => rw [← cycleFirstB_mk hc]
   rw [cycleLastE_def]; exact Quotient.sound ⟨(1 : ℤ), by simp⟩
+
 /-- `cycleLastE σ c` is an ending label. -/
 theorem cycleLastE_snd (hc : IsTwoArcIRCycle σ c) : (cycleLastE σ c).2 = .e :=
   symm_cycleFirstB_snd hc
@@ -291,18 +311,23 @@ noncomputable def cycleBotArc (σ : IRScheme 𝒜)
 private theorem walkLen_spec {τ : IRScheme 𝒜} {u₀ u₁ : IRLabel 𝒜}
     (h : ∃ k : ℕ, (τ ^ k) u₀ = u₁) : (τ ^ walkLen τ u₀ u₁ h) u₀ = u₁ :=
   @Nat.find_spec _ (Classical.decPred _) h
+
 private theorem walkLen_min {τ : IRScheme 𝒜} {u₀ u₁ : IRLabel 𝒜}
     (h : ∃ k : ℕ, (τ ^ k) u₀ = u₁) {m : ℕ} (hm : m < walkLen τ u₀ u₁ h) : (τ ^ m) u₀ ≠ u₁ :=
   @Nat.find_min _ (Classical.decPred _) h m hm
+
 private theorem walkArc_eq {τ : IRScheme 𝒜} {u₀ u₁ : IRLabel 𝒜} (h : ∃ k : ℕ, (τ ^ k) u₀ = u₁) :
     walkArc τ u₀ u₁ = (List.range (walkLen τ u₀ u₁ h + 1)).map fun k ↦ ((τ ^ k) u₀).1 :=
   dite_eq_left h
+
 private theorem walkArc_ne_nil {τ : IRScheme 𝒜} {u₀ u₁ : IRLabel 𝒜}
     (h : ∃ k : ℕ, (τ ^ k) u₀ = u₁) : walkArc τ u₀ u₁ ≠ [] := by rw [walkArc_eq h]; simp
+
 private theorem walkArc_getElem_zero {τ : IRScheme 𝒜} {u₀ u₁ : IRLabel 𝒜}
     (h : ∃ k : ℕ, (τ ^ k) u₀ = u₁) :
     (walkArc τ u₀ u₁)[0]'(List.length_pos_of_ne_nil (walkArc_ne_nil h)) = u₀.1 := by
   simp_rw [walkArc_eq h]; simp
+
 private theorem walkArc_getElem_last {τ : IRScheme 𝒜} {u₀ u₁ : IRLabel 𝒜}
     (h : ∃ k : ℕ, (τ ^ k) u₀ = u₁) :
     (walkArc τ u₀ u₁)[(walkArc τ u₀ u₁).length - 1]'(Nat.sub_lt
@@ -404,13 +429,16 @@ private theorem bot_trans (hc : IsTwoArcIRCycle σ c) (j : ℕ)
 /-- `cycleTopArc σ c` is nonempty on any two-arc cycle over a finite alphabet. -/
 theorem cycleTopArc_ne_nil (hc : IsTwoArcIRCycle σ c) : cycleTopArc σ c ≠ [] :=
   walkArc_ne_nil (exists_pow_cycleFirstB_eq_cycleLastB hc)
+
 /-- `cycleBotArc σ c` is nonempty on any two-arc cycle over a finite alphabet. -/
 theorem cycleBotArc_ne_nil (hc : IsTwoArcIRCycle σ c) : cycleBotArc σ c ≠ [] :=
   walkArc_ne_nil (exists_pow_inv_cycleLastE_eq_cycleRightE hc)
+
 /-- `cycleTopArc σ c` has no duplicate letters. -/
 theorem nodup_cycleTopArc (hc : IsTwoArcIRCycle σ c) : (cycleTopArc σ c).Nodup :=
   walkArc_nodup (exists_pow_cycleFirstB_eq_cycleLastB hc) (cycleFirstB_snd hc)
     fun j _ ↦ top_trans hc j
+
 /-- `cycleBotArc σ c` has no duplicate letters. -/
 theorem nodup_cycleBotArc (hc : IsTwoArcIRCycle σ c) : (cycleBotArc σ c).Nodup :=
   walkArc_nodup (exists_pow_inv_cycleLastE_eq_cycleRightE hc) (cycleLastE_snd hc)
@@ -421,16 +449,19 @@ theorem cycleTopArc_getElem_zero (hc : IsTwoArcIRCycle σ c) :
     (cycleTopArc σ c)[0]'(List.length_pos_of_ne_nil (cycleTopArc_ne_nil hc)) =
       (cycleFirstB σ c).1 :=
   walkArc_getElem_zero (exists_pow_cycleFirstB_eq_cycleLastB hc)
+
 /-- First entry of `cycleBotArc σ c` is the letter of `cycleLastE σ c`. -/
 theorem cycleBotArc_getElem_zero (hc : IsTwoArcIRCycle σ c) :
     (cycleBotArc σ c)[0]'(List.length_pos_of_ne_nil (cycleBotArc_ne_nil hc)) =
       (cycleLastE σ c).1 :=
   walkArc_getElem_zero (exists_pow_inv_cycleLastE_eq_cycleRightE hc)
+
 /-- Last entry of `cycleTopArc σ c` is the letter of `cycleLastB σ c`. -/
 theorem cycleTopArc_getElem_last (hc : IsTwoArcIRCycle σ c) :
     (cycleTopArc σ c)[(cycleTopArc σ c).length - 1]'(Nat.sub_lt
       (List.length_pos_of_ne_nil (cycleTopArc_ne_nil hc)) Nat.one_pos) = (cycleLastB σ c).1 :=
   walkArc_getElem_last (exists_pow_cycleFirstB_eq_cycleLastB hc)
+
 /-- Last entry of `cycleBotArc σ c` is the letter of `cycleRightE σ c`. -/
 theorem cycleBotArc_getElem_last (hc : IsTwoArcIRCycle σ c) :
     (cycleBotArc σ c)[(cycleBotArc σ c).length - 1]'(Nat.sub_lt
@@ -443,6 +474,7 @@ theorem cycleTopArc_getElem_pair (hc : IsTwoArcIRCycle σ c) {i : ℕ}
     ((cycleTopArc σ c)[i], IRSide.b) = (σ ^ i) (cycleFirstB σ c) :=
   walkArc_getElem_pair (exists_pow_cycleFirstB_eq_cycleLastB hc) (cycleFirstB_snd hc)
     (fun j _ ↦ top_trans hc j) hi
+
 /-- Explicit inverse-power formula for the `i`-th ending label along `cycleBotArc σ c`. -/
 theorem cycleBotArc_getElem_pair (hc : IsTwoArcIRCycle σ c) {i : ℕ}
     (hi : i < (cycleBotArc σ c).length) :
@@ -456,6 +488,7 @@ theorem cycleTopArc_step (hc : IsTwoArcIRCycle σ c) {i : ℕ}
     σ ((cycleTopArc σ c)[i], .b) = ((cycleTopArc σ c)[i + 1], .b) := by
   rw [cycleTopArc_getElem_pair hc (Nat.lt_of_succ_lt hi), cycleTopArc_getElem_pair hc hi,
     ← Equiv.Perm.mul_apply, ← pow_succ']
+
 /-- Consecutive entries of `cycleBotArc σ c` are stepped backward by `σ` on `.e` labels. -/
 theorem cycleBotArc_step (hc : IsTwoArcIRCycle σ c) {i : ℕ}
     (hi : i + 1 < (cycleBotArc σ c).length) :
@@ -614,16 +647,20 @@ variable {𝒜 : Type*}
 
 /-- An IRE scheme is an *interval exchange (IET) scheme* if it is both positive and two-arc. -/
 @[expose] def IsIETScheme (σ : IRScheme 𝒜) : Prop := IsPositiveIRScheme σ ∧ IsTwoArcIRScheme σ
+
 theorem isIETScheme_def (σ : IRScheme 𝒜) :
     IsIETScheme σ = (IsPositiveIRScheme σ ∧ IsTwoArcIRScheme σ) := rfl
+
 theorem isIETScheme_iff (σ : IRScheme 𝒜) :
     IsIETScheme σ ↔ IsPositiveIRScheme σ ∧ IsTwoArcIRScheme σ := Iff.rfl
 
 /-- An IRE scheme is *rotational* if both `σ` and `dualIRScheme σ` are IET schemes. -/
 @[expose] def IsRotationalIRScheme (σ : IRScheme 𝒜) : Prop :=
   IsIETScheme σ ∧ IsIETScheme (dualIRScheme σ)
+
 theorem isRotationalIRScheme_def (σ : IRScheme 𝒜) :
     IsRotationalIRScheme σ = (IsIETScheme σ ∧ IsIETScheme (dualIRScheme σ)) := rfl
+
 theorem isRotationalIRScheme_iff (σ : IRScheme 𝒜) :
     IsRotationalIRScheme σ ↔ IsIETScheme σ ∧ IsIETScheme (dualIRScheme σ) := Iff.rfl
 

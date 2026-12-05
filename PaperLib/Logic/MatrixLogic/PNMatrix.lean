@@ -62,11 +62,13 @@ variable {L : Language.{u, v}} {A : Type w}
 def MultiStructure.IsDeterministic (L : Language.{u, v}) (A : Type w) [MultiStructure L A] :
     Prop :=
   ∀ {n : ℕ} (f : L.Functions n) (a : Fin n → A), ∃ x : A, MultiStructure.multiFunMap f a = {x}
+
 /-- Definitional expansion of `MultiStructure.IsDeterministic`. -/
 theorem MultiStructure.isDeterministic_def (L : Language.{u, v}) (A : Type w) [MultiStructure L A] :
     MultiStructure.IsDeterministic L A =
       ∀ {n : ℕ} (f : L.Functions n) (a : Fin n → A),
         ∃ x : A, MultiStructure.multiFunMap f a = {x} := by rfl
+
 /-- Characterization of `MultiStructure.IsDeterministic`. -/
 @[simp, grind =]
 theorem MultiStructure.isDeterministic_iff (L : Language.{u, v}) (A : Type w) [MultiStructure L A] :
@@ -77,11 +79,13 @@ theorem MultiStructure.isDeterministic_iff (L : Language.{u, v}) (A : Type w) [M
 /-- A multialgebra is *total* if every operation produces a nonempty set on every input tuple. -/
 def MultiStructure.IsTotal (L : Language.{u, v}) (A : Type w) [MultiStructure L A] : Prop :=
   ∀ {n : ℕ} (f : L.Functions n) (a : Fin n → A), (MultiStructure.multiFunMap f a).Nonempty
+
 /-- Definitional expansion of `MultiStructure.IsTotal`. -/
 theorem MultiStructure.isTotal_def (L : Language.{u, v}) (A : Type w) [MultiStructure L A] :
     MultiStructure.IsTotal L A =
       ∀ {n : ℕ} (f : L.Functions n) (a : Fin n → A),
         (MultiStructure.multiFunMap f a).Nonempty := by rfl
+
 /-- Characterization of `MultiStructure.IsTotal`. -/
 @[simp, grind =]
 theorem MultiStructure.isTotal_iff (L : Language.{u, v}) (A : Type w) [MultiStructure L A] :
@@ -101,9 +105,11 @@ Kept as a `def` rather than a global instance to avoid typeclass diamonds. -/
 def MultiStructure.ofStructure (L : Language.{u, v}) (A : Type w) [L.Structure A] :
     MultiStructure L A where
   multiFunMap f a := {Structure.funMap (M := A) f a}
+
 /-- Definitional expansion of `MultiStructure.ofStructure`. -/
 theorem MultiStructure.ofStructure_def (L : Language.{u, v}) (A : Type w) [L.Structure A] :
     MultiStructure.ofStructure L A = ⟨fun f a ↦ {Structure.funMap (M := A) f a}⟩ := by rfl
+
 /-- Multivalued operation map of `MultiStructure.ofStructure`. -/
 @[simp, grind =]
 theorem MultiStructure.multiFunMap_ofStructure [L.Structure A] {n : ℕ} (f : L.Functions n)
@@ -148,6 +154,7 @@ namespace MultiHom
 def id (L : Language.{u, v}) (A : Type w) [MultiStructure L A] : MultiHom L A A where
   toFun a := by let _ := L; let _ := A; exact a
   map_multiFun' _ _ _ hy := hy
+
 /-- Definitional expansion of `MultiHom.id`. -/
 theorem id_def (L : Language.{u, v}) (A : Type w) [MultiStructure L A] :
     MultiHom.id L A = ⟨fun a ↦ a, fun _ _ _ hy ↦ hy⟩ := by rfl
@@ -179,9 +186,11 @@ theorem id_apply (a : A) : MultiHom.id L A a = a := by rfl
 def comp (g : MultiHom L B C) (h : MultiHom L A B) : MultiHom L A C where
   toFun := g ∘ h
   map_multiFun' f a _ hy := g.map_multiFun f (h ∘ a) (h.map_multiFun f a hy)
+
 /-- Definitional expansion of `MultiHom.comp`. -/
 theorem comp_def (g : MultiHom L B C) (h : MultiHom L A B) :
     g.comp h = ⟨g ∘ h, fun f a _ hy ↦ g.map_multiFun f (h ∘ a) (h.map_multiFun f a hy)⟩ := by rfl
+
 /-- Evaluation of `MultiHom.comp`. -/
 @[simp, grind =]
 theorem comp_apply (g : MultiHom L B C) (h : MultiHom L A B) (a : A) :
@@ -194,11 +203,13 @@ end MultiHom
 def MultiStructure.IsValuation {P : Type*} [MultiStructure L A] (v : L.Term P → A) : Prop :=
   ∀ {n : ℕ} (f : L.Functions n) (ts : Fin n → L.Term P),
     v (Term.func f ts) ∈ MultiStructure.multiFunMap f (fun i ↦ v (ts i))
+
 /-- Definitional expansion of `MultiStructure.IsValuation`. -/
 theorem MultiStructure.isValuation_def {P : Type*} [MultiStructure L A] (v : L.Term P → A) :
     MultiStructure.IsValuation v =
       ∀ {n : ℕ} (f : L.Functions n) (ts : Fin n → L.Term P),
         v (Term.func f ts) ∈ MultiStructure.multiFunMap f (fun i ↦ v (ts i)) := by rfl
+
 /-- Characterization of `MultiStructure.IsValuation`. -/
 @[simp, grind =]
 theorem MultiStructure.isValuation_iff {P : Type*} [MultiStructure L A] (v : L.Term P → A) :
@@ -300,10 +311,12 @@ structure PNMatrix (L : Language.{u, v}) (A : Type w) [MultiStructure L A] [None
 def PNMatrix.ofLogicalMatrix [L.Structure A] [Nonempty A] (M : LogicalMatrix L A) :
     @PNMatrix L A (MultiStructure.ofStructure L A) _ :=
   @PNMatrix.mk L A (MultiStructure.ofStructure L A) _ M.designated
+
 /-- Definitional expansion of `PNMatrix.ofLogicalMatrix`. -/
 theorem PNMatrix.ofLogicalMatrix_def [L.Structure A] [Nonempty A] (M : LogicalMatrix L A) :
     PNMatrix.ofLogicalMatrix M =
       @PNMatrix.mk L A (MultiStructure.ofStructure L A) _ M.designated := by rfl
+
 /-- Designated values of `PNMatrix.ofLogicalMatrix M` coincide with `M.designated`. -/
 @[simp, grind =]
 theorem PNMatrix.designated_ofLogicalMatrix [L.Structure A] [Nonempty A] (M : LogicalMatrix L A) :
@@ -316,6 +329,7 @@ def PNMatrix.IsRefinement [Nonempty A] {s₁ s₂ : MultiStructure L A}
   @PNMatrix.designated L A s₁ _ M₁ = @PNMatrix.designated L A s₂ _ M₂ ∧
     ∀ {n : ℕ} (f : L.Functions n) (a : Fin n → A),
       @MultiStructure.multiFunMap L A s₁ n f a ⊆ @MultiStructure.multiFunMap L A s₂ n f a
+
 /-- Definitional expansion of `PNMatrix.IsRefinement`. -/
 theorem PNMatrix.isRefinement_def [Nonempty A] {s₁ s₂ : MultiStructure L A}
     (M₁ : @PNMatrix L A s₁ _) (M₂ : @PNMatrix L A s₂ _) :
@@ -324,6 +338,7 @@ theorem PNMatrix.isRefinement_def [Nonempty A] {s₁ s₂ : MultiStructure L A}
         ∀ {n : ℕ} (f : L.Functions n) (a : Fin n → A),
           @MultiStructure.multiFunMap L A s₁ n f a ⊆ @MultiStructure.multiFunMap L A s₂ n f a) := by
   rfl
+
 /-- Characterization of `PNMatrix.IsRefinement`. -/
 @[simp, grind =]
 theorem PNMatrix.isRefinement_iff [Nonempty A] {s₁ s₂ : MultiStructure L A}
@@ -348,11 +363,13 @@ def PNMatrix.setSetRel (M : PNMatrix L A) (P : Type*) : SetSetRelation L P :=
   fun Γ Δ ↦
     ∀ v : L.Term P → A, MultiStructure.IsValuation v →
       (∀ γ ∈ Γ, v γ ∈ M.designated) → ∃ δ ∈ Δ, v δ ∈ M.designated
+
 /-- Definitional expansion of `PNMatrix.setSetRel`. -/
 theorem PNMatrix.setSetRel_def (M : PNMatrix L A) (P : Type*) :
     M.setSetRel P = fun Γ Δ ↦
       ∀ v : L.Term P → A, MultiStructure.IsValuation v →
         (∀ γ ∈ Γ, v γ ∈ M.designated) → ∃ δ ∈ Δ, v δ ∈ M.designated := by rfl
+
 /-- Valuation characterization of `PNMatrix.setSetRel`. -/
 @[simp, grind =]
 theorem PNMatrix.setSetRel_iff (M : PNMatrix L A) {Γ Δ : Set (L.Term P)} :
@@ -365,11 +382,13 @@ def PNMatrix.setFmlaRel (M : PNMatrix L A) (P : Type*) : SetFmlaRelation L P :=
   fun Γ φ ↦
     ∀ v : L.Term P → A, MultiStructure.IsValuation v →
       (∀ γ ∈ Γ, v γ ∈ M.designated) → v φ ∈ M.designated
+
 /-- Definitional expansion of `PNMatrix.setFmlaRel`. -/
 theorem PNMatrix.setFmlaRel_def (M : PNMatrix L A) (P : Type*) :
     M.setFmlaRel P = fun Γ φ ↦
       ∀ v : L.Term P → A, MultiStructure.IsValuation v →
         (∀ γ ∈ Γ, v γ ∈ M.designated) → v φ ∈ M.designated := by rfl
+
 /-- Valuation characterization of `PNMatrix.setFmlaRel`. -/
 @[simp, grind =]
 theorem PNMatrix.setFmlaRel_iff (M : PNMatrix L A) {Γ : Set (L.Term P)} {φ : L.Term P} :
@@ -555,11 +574,13 @@ variable {L : Language.{u, v}} {P : Type w}
 def IsFinitarySetSet (R : SetSetRelation L P) : Prop :=
   ∀ Γ Δ : Set (L.Term P), R Γ Δ →
     ∃ Γ₀ Δ₀ : Finset (L.Term P), ↑Γ₀ ⊆ Γ ∧ ↑Δ₀ ⊆ Δ ∧ R ↑Γ₀ ↑Δ₀
+
 /-- Definitional expansion of `IsFinitarySetSet`. -/
 theorem isFinitarySetSet_def (R : SetSetRelation L P) :
     IsFinitarySetSet R =
       ∀ Γ Δ : Set (L.Term P), R Γ Δ →
         ∃ Γ₀ Δ₀ : Finset (L.Term P), ↑Γ₀ ⊆ Γ ∧ ↑Δ₀ ⊆ Δ ∧ R ↑Γ₀ ↑Δ₀ := by rfl
+
 /-- Characterization of `IsFinitarySetSet`. -/
 @[simp, grind =]
 theorem isFinitarySetSet_iff (R : SetSetRelation L P) :
@@ -570,10 +591,12 @@ theorem isFinitarySetSet_iff (R : SetSetRelation L P) :
 /-- The finitary companion `R_fin` of a $\textsc{Set-Set}$ relation `R`. -/
 def finitaryCompanion (R : SetSetRelation L P) : SetSetRelation L P :=
   fun Γ Δ ↦ ∃ Γ₀ Δ₀ : Finset (L.Term P), ↑Γ₀ ⊆ Γ ∧ ↑Δ₀ ⊆ Δ ∧ R ↑Γ₀ ↑Δ₀
+
 /-- Definitional expansion of `finitaryCompanion`. -/
 theorem finitaryCompanion_def (R : SetSetRelation L P) :
     finitaryCompanion R =
       fun Γ Δ ↦ ∃ Γ₀ Δ₀ : Finset (L.Term P), ↑Γ₀ ⊆ Γ ∧ ↑Δ₀ ⊆ Δ ∧ R ↑Γ₀ ↑Δ₀ := by rfl
+
 /-- Characterization of `finitaryCompanion`. -/
 @[simp, grind =]
 theorem finitaryCompanion_iff (R : SetSetRelation L P) (Γ Δ : Set (L.Term P)) :
@@ -700,9 +723,11 @@ theorem isFinitarySetSet_iInter {ι : Type*} [Finite ι] (R : ι → SetSetRelat
 /-- Intersection $\textsc{Set-Set}$ relation determined by an indexed family. -/
 def classSetSetRel {ι : Type*} (R : ι → SetSetRelation L P) : SetSetRelation L P :=
   fun Γ Δ ↦ ∀ i, R i Γ Δ
+
 /-- Definitional expansion of `classSetSetRel`. -/
 theorem classSetSetRel_def {ι : Type*} (R : ι → SetSetRelation L P) :
     classSetSetRel R = fun Γ Δ ↦ ∀ i, R i Γ Δ := by rfl
+
 /-- Characterization of `classSetSetRel`. -/
 @[simp, grind =]
 theorem classSetSetRel_iff {ι : Type*} (R : ι → SetSetRelation L P) (Γ Δ : Set (L.Term P)) :
@@ -711,9 +736,11 @@ theorem classSetSetRel_iff {ι : Type*} (R : ι → SetSetRelation L P) (Γ Δ :
 /-- Intersection $\textsc{Set-Fmla}$ relation determined by an indexed family. -/
 def classSetFmlaRel {ι : Type*} (R : ι → SetFmlaRelation L P) : SetFmlaRelation L P :=
   fun Γ φ ↦ ∀ i, R i Γ φ
+
 /-- Definitional expansion of `classSetFmlaRel`. -/
 theorem classSetFmlaRel_def {ι : Type*} (R : ι → SetFmlaRelation L P) :
     classSetFmlaRel R = fun Γ φ ↦ ∀ i, R i Γ φ := by rfl
+
 /-- Characterization of `classSetFmlaRel`. -/
 @[simp, grind =]
 theorem classSetFmlaRel_iff {ι : Type*} (R : ι → SetFmlaRelation L P) (Γ : Set (L.Term P))
@@ -746,13 +773,16 @@ variable {L₁ : Language.{u, v}} {L₂ : Language.{w₁, w₂}}
 /-- Image of a set of `L₁`-terms under a language morphism `φ : L₁ →ᴸ L₂`. -/
 def mapTermSet (φ : L₁ →ᴸ L₂) (Γ : Set (L₁.Term P)) : Set (L₂.Term P) :=
   (φ.onTerm ·) '' Γ
+
 /-- Definitional expansion of `mapTermSet`. -/
 theorem mapTermSet_def (φ : L₁ →ᴸ L₂) (Γ : Set (L₁.Term P)) :
     mapTermSet φ Γ = (φ.onTerm ·) '' Γ := by rfl
+
 /-- Membership characterization for `mapTermSet`. -/
 @[simp, grind =]
 theorem mem_mapTermSet_iff (φ : L₁ →ᴸ L₂) {Γ : Set (L₁.Term P)} {ψ : L₂.Term P} :
     ψ ∈ mapTermSet φ Γ ↔ ∃ χ ∈ Γ, φ.onTerm χ = ψ := by rfl
+
 /-- `mapTermSet` on a singleton set `{ψ}` is `{φ.onTerm ψ}`. -/
 @[simp]
 theorem mapTermSet_singleton (φ : L₁ →ᴸ L₂) (ψ : L₁.Term P) :
@@ -761,10 +791,12 @@ theorem mapTermSet_singleton (φ : L₁ →ᴸ L₂) (ψ : L₁.Term P) :
 /-- `R₂` is an *expansion* of `R₁` along `φ : L₁ →ᴸ L₂`. -/
 def IsExpansion (φ : L₁ →ᴸ L₂) (R₁ : SetSetRelation L₁ P) (R₂ : SetSetRelation L₂ P) : Prop :=
   ∀ Γ Δ : Set (L₁.Term P), R₁ Γ Δ → R₂ (mapTermSet φ Γ) (mapTermSet φ Δ)
+
 /-- Definitional expansion of `IsExpansion`. -/
 theorem isExpansion_def (φ : L₁ →ᴸ L₂) (R₁ : SetSetRelation L₁ P) (R₂ : SetSetRelation L₂ P) :
     IsExpansion φ R₁ R₂ =
       ∀ Γ Δ : Set (L₁.Term P), R₁ Γ Δ → R₂ (mapTermSet φ Γ) (mapTermSet φ Δ) := by rfl
+
 /-- Characterization of `IsExpansion`. -/
 @[simp, grind =]
 theorem isExpansion_iff (φ : L₁ →ᴸ L₂) (R₁ : SetSetRelation L₁ P) (R₂ : SetSetRelation L₂ P) :
@@ -775,11 +807,13 @@ theorem isExpansion_iff (φ : L₁ →ᴸ L₂) (R₁ : SetSetRelation L₁ P) (
 def IsConservativeExpansion (φ : L₁ →ᴸ L₂) (R₁ : SetSetRelation L₁ P)
     (R₂ : SetSetRelation L₂ P) : Prop :=
   ∀ Γ Δ : Set (L₁.Term P), R₂ (mapTermSet φ Γ) (mapTermSet φ Δ) ↔ R₁ Γ Δ
+
 /-- Definitional expansion of `IsConservativeExpansion`. -/
 theorem isConservativeExpansion_def (φ : L₁ →ᴸ L₂) (R₁ : SetSetRelation L₁ P)
     (R₂ : SetSetRelation L₂ P) :
     IsConservativeExpansion φ R₁ R₂ =
       ∀ Γ Δ : Set (L₁.Term P), R₂ (mapTermSet φ Γ) (mapTermSet φ Δ) ↔ R₁ Γ Δ := by rfl
+
 /-- Characterization of `IsConservativeExpansion`. -/
 @[simp, grind =]
 theorem isConservativeExpansion_iff (φ : L₁ →ᴸ L₂) (R₁ : SetSetRelation L₁ P)
@@ -813,11 +847,13 @@ theorem isConservativeExpansion_id (L : Language.{u, v}) (P : Type*) (R : SetSet
 def IsConservativeExpansionSetFmla (φ : L₁ →ᴸ L₂) (R₁ : SetFmlaRelation L₁ P)
     (R₂ : SetFmlaRelation L₂ P) : Prop :=
   ∀ (Γ : Set (L₁.Term P)) (ψ : L₁.Term P), R₂ (mapTermSet φ Γ) (φ.onTerm ψ) ↔ R₁ Γ ψ
+
 /-- Definitional expansion of `IsConservativeExpansionSetFmla`. -/
 theorem isConservativeExpansionSetFmla_def (φ : L₁ →ᴸ L₂) (R₁ : SetFmlaRelation L₁ P)
     (R₂ : SetFmlaRelation L₂ P) :
     IsConservativeExpansionSetFmla φ R₁ R₂ =
       ∀ (Γ : Set (L₁.Term P)) (ψ : L₁.Term P), R₂ (mapTermSet φ Γ) (φ.onTerm ψ) ↔ R₁ Γ ψ := by rfl
+
 /-- Characterization of `IsConservativeExpansionSetFmla`. -/
 @[simp, grind =]
 theorem isConservativeExpansionSetFmla_iff (φ : L₁ →ᴸ L₂) (R₁ : SetFmlaRelation L₁ P)
@@ -837,9 +873,11 @@ end LanguageExpansions
 /-- Logical interderivability of two formulas under a $\textsc{Set-Set}$ relation. -/
 def logEquivSetSet (R : SetSetRelation L P) (φ ψ : L.Term P) : Prop :=
   R {φ} {ψ} ∧ R {ψ} {φ}
+
 /-- Definitional expansion of `logEquivSetSet`. -/
 theorem logEquivSetSet_def (R : SetSetRelation L P) (φ ψ : L.Term P) :
     logEquivSetSet R φ ψ = (R {φ} {ψ} ∧ R {ψ} {φ}) := by rfl
+
 /-- Characterization of `logEquivSetSet`. -/
 @[simp, grind =]
 theorem logEquivSetSet_iff (R : SetSetRelation L P) (φ ψ : L.Term P) :
@@ -848,9 +886,11 @@ theorem logEquivSetSet_iff (R : SetSetRelation L P) (φ ψ : L.Term P) :
 /-- Logical interderivability of two formulas under a $\textsc{Set-Fmla}$ relation. -/
 def logEquivSetFmla (R : SetFmlaRelation L P) (φ ψ : L.Term P) : Prop :=
   R {φ} ψ ∧ R {ψ} φ
+
 /-- Definitional expansion of `logEquivSetFmla`. -/
 theorem logEquivSetFmla_def (R : SetFmlaRelation L P) (φ ψ : L.Term P) :
     logEquivSetFmla R φ ψ = (R {φ} ψ ∧ R {ψ} φ) := by rfl
+
 /-- Characterization of `logEquivSetFmla`. -/
 @[simp, grind =]
 theorem logEquivSetFmla_iff (R : SetFmlaRelation L P) (φ ψ : L.Term P) :
@@ -862,12 +902,14 @@ def IsSelfExtensionalSetSet (R : SetSetRelation L P) : Prop :=
   ∀ {n : ℕ} (f : L.Functions n) (ts₁ ts₂ : Fin n → L.Term P),
     (∀ i, logEquivSetSet R (ts₁ i) (ts₂ i)) →
       logEquivSetSet R (Term.func f ts₁) (Term.func f ts₂)
+
 /-- Definitional expansion of `IsSelfExtensionalSetSet`. -/
 theorem isSelfExtensionalSetSet_def (R : SetSetRelation L P) :
     IsSelfExtensionalSetSet R =
       ∀ {n : ℕ} (f : L.Functions n) (ts₁ ts₂ : Fin n → L.Term P),
         (∀ i, logEquivSetSet R (ts₁ i) (ts₂ i)) →
           logEquivSetSet R (Term.func f ts₁) (Term.func f ts₂) := by rfl
+
 /-- Characterization of `IsSelfExtensionalSetSet`. -/
 @[simp, grind =]
 theorem isSelfExtensionalSetSet_iff (R : SetSetRelation L P) :
@@ -882,12 +924,14 @@ def IsSelfExtensionalSetFmla (R : SetFmlaRelation L P) : Prop :=
   ∀ {n : ℕ} (f : L.Functions n) (ts₁ ts₂ : Fin n → L.Term P),
     (∀ i, logEquivSetFmla R (ts₁ i) (ts₂ i)) →
       logEquivSetFmla R (Term.func f ts₁) (Term.func f ts₂)
+
 /-- Definitional expansion of `IsSelfExtensionalSetFmla`. -/
 theorem isSelfExtensionalSetFmla_def (R : SetFmlaRelation L P) :
     IsSelfExtensionalSetFmla R =
       ∀ {n : ℕ} (f : L.Functions n) (ts₁ ts₂ : Fin n → L.Term P),
         (∀ i, logEquivSetFmla R (ts₁ i) (ts₂ i)) →
           logEquivSetFmla R (Term.func f ts₁) (Term.func f ts₂) := by rfl
+
 /-- Characterization of `IsSelfExtensionalSetFmla`. -/
 @[simp, grind =]
 theorem isSelfExtensionalSetFmla_iff (R : SetFmlaRelation L P) :

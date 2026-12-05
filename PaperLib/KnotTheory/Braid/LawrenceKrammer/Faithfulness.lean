@@ -999,6 +999,7 @@ private lemma krammerRep3_y2_vec3 (q t : ℚˣ) (a b c : ℚ) :
   congr 1 <;> ring
 
 private def inUx (a b c : ℚ) : Prop := |b| < |a| ∧ |c| < |a|
+
 private def inUy (a b c : ℚ) : Prop := |a| < |c| ∧ |b| < |c|
 
 private lemma pingPong_step_x {q t : ℚˣ} {a b c : ℚ}

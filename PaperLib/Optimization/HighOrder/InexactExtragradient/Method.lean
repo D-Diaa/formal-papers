@@ -69,11 +69,16 @@ def aineInit {E : Type*} (x₀ : E) : AineState E where
   step := 0
 
 @[simp, grind =] theorem aineInit_x {E : Type*} (x₀ : E) : (aineInit x₀).x = x₀ := rfl
+
 @[simp, grind =] theorem aineInit_v {E : Type*} (x₀ : E) : (aineInit x₀).v = x₀ := rfl
+
 @[simp, grind =] theorem aineInit_A {E : Type*} (x₀ : E) : (aineInit x₀).A = 0 := rfl
+
 @[simp, grind =] theorem aineInit_lamAnchor {E : Type*} (x₀ : E) :
     (aineInit x₀).lamAnchor = 0 := rfl
+
 @[simp, grind =] theorem aineInit_AAnchor {E : Type*} (x₀ : E) : (aineInit x₀).AAnchor = 0 := rfl
+
 @[simp, grind =] theorem aineInit_step {E : Type*} (x₀ : E) : (aineInit x₀).step = 0 := rfl
 
 /-- Adaptive epoch-doubling guess `λ'_j` at `j ≥ 1`: refreshes to

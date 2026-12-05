@@ -50,14 +50,18 @@ namespace MatrixLogic
 
 private theorem insert_empty_eq_singleton {α : Type*} (x : α) : insert x (∅ : Set α) = {x} :=
   Set.ext fun _ ↦ by simp
+
 @[simp] private theorem term_var_subst {L : Language.{u, v}} {α β : Type*}
     (x : α) (σ : α → L.Term β) : (Term.var x).subst σ = σ x := rfl
+
 private theorem func0_eq {L : Language.{u, v}} {P : Type*} (f : L.Functions 0)
     (ts : Fin 0 → L.Term P) : Term.func f ts = Term.func f ![] :=
   congrArg (Term.func f) (Matrix.empty_eq ts)
+
 private theorem func1_eq {L : Language.{u, v}} {P : Type*} (f : L.Functions 1)
     (ts : Fin 1 → L.Term P) : Term.func f ts = Term.func f ![ts 0] :=
   congrArg (Term.func f) (funext (Fin.forall_fin_one.mpr rfl))
+
 private theorem func2_eq {L : Language.{u, v}} {P : Type*} (f : L.Functions 2)
     (ts : Fin 2 → L.Term P) : Term.func f ts = Term.func f ![ts 0, ts 1] :=
   congrArg (Term.func f) (funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩))
@@ -113,12 +117,17 @@ section HeytingSix
 /-- Designated bounded lattice symbols in `ppImpLang`. -/
 @[expose] def ppImpLatticeSymbols : BoundedLatticeSymbols ppImpLang where
   andSym := DMImpBinOp.and; orSym := DMImpBinOp.or; topSym := BLNullOp.top; botSym := BLNullOp.bot
+
 /-- Definitional expansion of `ppImpLatticeSymbols`. -/
 theorem ppImpLatticeSymbols_def :
     ppImpLatticeSymbols = ⟨DMImpBinOp.and, DMImpBinOp.or, BLNullOp.top, BLNullOp.bot⟩ := rfl
+
 @[simp] theorem ppImpLatticeSymbols_andSym : ppImpLatticeSymbols.andSym = DMImpBinOp.and := rfl
+
 @[simp] theorem ppImpLatticeSymbols_orSym : ppImpLatticeSymbols.orSym = DMImpBinOp.or := rfl
+
 @[simp] theorem ppImpLatticeSymbols_topSym : ppImpLatticeSymbols.topSym = BLNullOp.top := rfl
+
 @[simp] theorem ppImpLatticeSymbols_botSym : ppImpLatticeSymbols.botSym = BLNullOp.bot := rfl
 
 /-- `ParadefiniteSix` is a compatible bounded distributive lattice algebra for
@@ -129,8 +138,10 @@ theorem ppImp_isBoundedDistribLatticeAlg :
 
 /-- Binary implication schema `x₀ ⇒ x₁` in `ppImpLang`. -/
 @[expose] def ppSixResImpTerm : ppImpLang.Term (Fin 2) := ppImpImp (Term.var 0) (Term.var 1)
+
 /-- Definitional expansion of `ppSixResImpTerm`. -/
 theorem ppSixResImpTerm_def : ppSixResImpTerm = ppImpImp (Term.var 0) (Term.var 1) := rfl
+
 /-- Instantiation of `ppSixResImpTerm` at two formulas `φ, ψ`. -/
 @[simp, grind =] theorem ppSixResImpTerm_applyBin {P : Type*} (φ ψ : ppImpLang.Term P) :
     ppSixResImpTerm.applyBin φ ψ = ppImpImp φ ψ := by
@@ -139,8 +150,10 @@ theorem ppSixResImpTerm_def : ppSixResImpTerm = ppImpImp (Term.var 0) (Term.var 
 
 /-- Binary disjunction schema `x₀ ∨ x₁` in `ppImpLang`. -/
 @[expose] def ppSixResImpOrTerm : ppImpLang.Term (Fin 2) := ppImpOr (Term.var 0) (Term.var 1)
+
 /-- Definitional expansion of `ppSixResImpOrTerm`. -/
 theorem ppSixResImpOrTerm_def : ppSixResImpOrTerm = ppImpOr (Term.var 0) (Term.var 1) := rfl
+
 /-- Instantiation of `ppSixResImpOrTerm` at two formulas `φ, ψ`. -/
 @[simp, grind =] theorem ppSixResImpOrTerm_applyBin {P : Type*} (φ ψ : ppImpLang.Term P) :
     ppSixResImpOrTerm.applyBin φ ψ = ppImpOr φ ψ := by
@@ -150,12 +163,15 @@ theorem ppSixResImpOrTerm_def : ppSixResImpOrTerm = ppImpOr (Term.var 0) (Term.v
 /-- Derived possibility connective `∇ φ := φ ∨ ~◦φ` in `ppImpLang`. -/
 @[expose] def ppImpNabla {P : Type*} (φ : ppImpLang.Term P) : ppImpLang.Term P :=
   ppImpOr φ (ppImpNeg (ppImpCons φ))
+
 /-- Definitional expansion of `ppImpNabla`. -/
 theorem ppImpNabla_def {P : Type*} (φ : ppImpLang.Term P) :
     ppImpNabla φ = ppImpOr φ (ppImpNeg (ppImpCons φ)) := rfl
+
 @[simp] theorem ppImpNabla_subst {P Q : Type*} (φ : ppImpLang.Term P) (σ : P → ppImpLang.Term Q) :
     (ppImpNabla φ).subst σ = ppImpNabla (φ.subst σ) := by
   simp only [ppImpNabla_def, ppImpOr_subst, ppImpNeg_subst, ppImpCons_subst]
+
 @[simp] theorem realize_ppImpNabla {L : Type*} [PerfectParadefiniteAlgebra L] [HImp L]
     {P : Type*} (φ : ppImpLang.Term P) (v : P → L) :
     (ppImpNabla φ).realize v = PerfectParadefiniteAlgebra.nablaOfCons (φ.realize v) := by
@@ -165,12 +181,15 @@ theorem ppImpNabla_def {P : Type*} (φ : ppImpLang.Term P) :
 /-- Derived necessity connective `Δ φ := φ ∧ ◦φ` in `ppImpLang`. -/
 @[expose] def ppImpDelta {P : Type*} (φ : ppImpLang.Term P) : ppImpLang.Term P :=
   ppImpAnd φ (ppImpCons φ)
+
 /-- Definitional expansion of `ppImpDelta`. -/
 theorem ppImpDelta_def {P : Type*} (φ : ppImpLang.Term P) :
     ppImpDelta φ = ppImpAnd φ (ppImpCons φ) := rfl
+
 @[simp] theorem ppImpDelta_subst {P Q : Type*} (φ : ppImpLang.Term P) (σ : P → ppImpLang.Term Q) :
     (ppImpDelta φ).subst σ = ppImpDelta (φ.subst σ) := by
   simp only [ppImpDelta_def, ppImpAnd_subst, ppImpCons_subst]
+
 @[simp] theorem realize_ppImpDelta {L : Type*} [PerfectParadefiniteAlgebra L] [HImp L]
     {P : Type*} (φ : ppImpLang.Term P) (v : P → L) :
     (ppImpDelta φ).realize v = PerfectParadefiniteAlgebra.delta (φ.realize v) := by
@@ -179,14 +198,17 @@ theorem ppImpDelta_def {P : Type*} (φ : ppImpLang.Term P) :
 /-- Derived Monteiro weak implication `φ ⇒_W ψ := (~φ ∨ ~◦φ) ∨ ψ` in `ppImpLang`. -/
 @[expose] def ppImpWeakImp {P : Type*} (φ ψ : ppImpLang.Term P) : ppImpLang.Term P :=
   ppImpOr (ppImpOr (ppImpNeg φ) (ppImpNeg (ppImpCons φ))) ψ
+
 /-- Definitional expansion of `ppImpWeakImp`. -/
 theorem ppImpWeakImp_def {P : Type*} (φ ψ : ppImpLang.Term P) :
     ppImpWeakImp φ ψ = ppImpOr (ppImpOr (ppImpNeg φ) (ppImpNeg (ppImpCons φ))) ψ := rfl
+
 /-- Substitution distributes over `ppImpWeakImp`. -/
 @[simp] theorem ppImpWeakImp_subst {P Q : Type*} (φ ψ : ppImpLang.Term P)
     (σ : P → ppImpLang.Term Q) :
     (ppImpWeakImp φ ψ).subst σ = ppImpWeakImp (φ.subst σ) (ψ.subst σ) := by
   simp only [ppImpWeakImp_def, ppImpOr_subst, ppImpNeg_subst, ppImpCons_subst]
+
 /-- Evaluation of `ppImpWeakImp φ ψ` in any `PerfectParadefiniteAlgebra` with `HImp`. -/
 @[simp] theorem realize_ppImpWeakImp {L : Type*} [PerfectParadefiniteAlgebra L] [HImp L]
     {P : Type*} (φ ψ : ppImpLang.Term P) (v : P → L) :
@@ -200,8 +222,10 @@ theorem ppImpWeakImp_def {P : Type*} (φ ψ : ppImpLang.Term P) :
 /-- The Heyting-expanded six-valued logical matrix `⟨PP_6^⇒, D⟩` over `ppImpLang`. -/
 @[expose] def ppSixResImpMatrix (D : Set ParadefiniteSix) :
     LogicalMatrix ppImpLang ParadefiniteSix := ⟨D⟩
+
 /-- Definitional expansion of `ppSixResImpMatrix`. -/
 theorem ppSixResImpMatrix_def (D : Set ParadefiniteSix) : ppSixResImpMatrix D = ⟨D⟩ := rfl
+
 /-- Designated set of `ppSixResImpMatrix D`. -/
 @[simp, grind =] theorem ppSixResImpMatrix_designated (D : Set ParadefiniteSix) :
     (ppSixResImpMatrix D).designated = D := rfl
@@ -563,9 +587,11 @@ section OrderPreservingAndPrincipal
 `ParadefiniteSix` over `ppImpLang`. -/
 @[expose] def ppSixResImpPrimeRel (P : Type*) : SetSetRelation ppImpLang P :=
   finitePrimeFilterRel (L := ppImpLang) ParadefiniteSix P
+
 /-- Definitional expansion of `ppSixResImpPrimeRel`. -/
 theorem ppSixResImpPrimeRel_def (P : Type*) :
     ppSixResImpPrimeRel P = finitePrimeFilterRel (L := ppImpLang) ParadefiniteSix P := rfl
+
 /-- Characterization of `ppSixResImpPrimeRel`. -/
 @[simp, grind =] theorem ppSixResImpPrimeRel_iff {P : Type*} (Γ Δ : Set (ppImpLang.Term P)) :
     ppSixResImpPrimeRel P Γ Δ ↔
@@ -576,9 +602,11 @@ theorem ppSixResImpPrimeRel_def (P : Type*) :
 `ppSixResImpPrimeRel`. -/
 @[expose] def ppSixResImpPrimeSetFmla (P : Type*) : SetFmlaRelation ppImpLang P :=
   setSetCompanion (ppSixResImpPrimeRel P)
+
 /-- Definitional expansion of `ppSixResImpPrimeSetFmla`. -/
 theorem ppSixResImpPrimeSetFmla_def (P : Type*) :
     ppSixResImpPrimeSetFmla P = setSetCompanion (ppSixResImpPrimeRel P) := rfl
+
 /-- Characterization of `ppSixResImpPrimeSetFmla`. -/
 @[simp, grind =] theorem ppSixResImpPrimeSetFmla_iff {P : Type*} (Γ : Set (ppImpLang.Term P))
     (φ : ppImpLang.Term P) :
@@ -588,9 +616,11 @@ theorem ppSixResImpPrimeSetFmla_def (P : Type*) :
 `⟨PP_6^⇒, ↑a⟩` (`a : ParadefiniteSix`). -/
 @[expose] def ppSixResImpPrincipalRel (P : Type*) : SetSetRelation ppImpLang P :=
   fun Γ Δ ↦ ∀ a : ParadefiniteSix, (ppSixResImpMatrix (Set.Ici a)).setSetRel P Γ Δ
+
 /-- Definitional expansion of `ppSixResImpPrincipalRel`. -/
 theorem ppSixResImpPrincipalRel_def (P : Type*) : ppSixResImpPrincipalRel P =
     fun Γ Δ ↦ ∀ a : ParadefiniteSix, (ppSixResImpMatrix (Set.Ici a)).setSetRel P Γ Δ := rfl
+
 /-- Characterization of `ppSixResImpPrincipalRel`. -/
 @[simp, grind =] theorem ppSixResImpPrincipalRel_iff {P : Type*} (Γ Δ : Set (ppImpLang.Term P)) :
     ppSixResImpPrincipalRel P Γ Δ ↔
@@ -600,10 +630,12 @@ theorem ppSixResImpPrincipalRel_def (P : Type*) : ppSixResImpPrincipalRel P =
 `⟨PP_6^⇒, ↑a⟩` (`a ≠ .ef`). -/
 @[expose] def ppSixResImpProperPrincipalRel (P : Type*) : SetSetRelation ppImpLang P :=
   fun Γ Δ ↦ ∀ a : ParadefiniteSix, a ≠ .ef → (ppSixResImpMatrix (Set.Ici a)).setSetRel P Γ Δ
+
 /-- Definitional expansion of `ppSixResImpProperPrincipalRel`. -/
 theorem ppSixResImpProperPrincipalRel_def (P : Type*) : ppSixResImpProperPrincipalRel P =
     fun Γ Δ ↦ ∀ a : ParadefiniteSix, a ≠ .ef → (ppSixResImpMatrix (Set.Ici a)).setSetRel P Γ Δ :=
   rfl
+
 /-- Characterization of `ppSixResImpProperPrincipalRel`. -/
 @[simp, grind =] theorem ppSixResImpProperPrincipalRel_iff {P : Type*}
     (Γ Δ : Set (ppImpLang.Term P)) :

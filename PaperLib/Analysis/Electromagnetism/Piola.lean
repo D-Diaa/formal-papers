@@ -60,8 +60,10 @@ section TransformationOperators
 /-- Classical $3 \times 3$ Jacobian matrix $DF(x)_{ij} = \partial_j F_i(x)$ via `fderiv ℝ`. -/
 @[expose] noncomputable def jacobianMat3D (F : Vec3R → Vec3R) (x : Vec3R) : Mat3R :=
   Matrix.of fun i j ↦ fderiv ℝ F x (stdBasisR j) i
+
 lemma jacobianMat3D_def (F : Vec3R → Vec3R) (x : Vec3R) :
     jacobianMat3D F x = Matrix.of fun i j ↦ fderiv ℝ F x (stdBasisR j) i := rfl
+
 @[simp, grind =] lemma jacobianMat3D_apply (F : Vec3R → Vec3R) (x : Vec3R) (i j : Fin 3) :
     jacobianMat3D F x i j = fderiv ℝ F x (stdBasisR j) i := rfl
 
@@ -87,14 +89,17 @@ E(F_{\mathrm{inv}}(\tilde{x}))$. -/
 @[expose] def pullbackField (F_inv : Vec3R → Vec3R) (M_inv : Vec3R → Mat3R)
     (E : Vec3R → Vec3C) (x_tilde : Vec3R) : Vec3C :=
   realToComplexMat (M_inv (F_inv x_tilde))ᵀ *ᵥ E (F_inv x_tilde)
+
 lemma pullbackField_def (F_inv : Vec3R → Vec3R) (M_inv : Vec3R → Mat3R)
     (E : Vec3R → Vec3C) (x_tilde : Vec3R) :
     pullbackField F_inv M_inv E x_tilde =
       realToComplexMat (M_inv (F_inv x_tilde))ᵀ *ᵥ E (F_inv x_tilde) := rfl
+
 @[simp, grind =] lemma pullbackField_apply (F_inv : Vec3R → Vec3R) (M_inv : Vec3R → Mat3R)
     (E : Vec3R → Vec3C) (x_tilde : Vec3R) :
     pullbackField F_inv M_inv E x_tilde =
       realToComplexMat (M_inv (F_inv x_tilde))ᵀ *ᵥ E (F_inv x_tilde) := rfl
+
 lemma pullbackField_zero (F_inv : Vec3R → Vec3R) (M_inv : Vec3R → Mat3R) (x_tilde : Vec3R) :
     pullbackField F_inv M_inv 0 x_tilde = 0 := by simp [pullbackField]
 
@@ -104,16 +109,19 @@ $x = F_{\mathrm{inv}}(\tilde{x})$. -/
     (J : Vec3R → Vec3C) (x_tilde : Vec3R) : Vec3C :=
   (((M (F_inv x_tilde)).det : ℂ)⁻¹) •
     (realToComplexMat (M (F_inv x_tilde)) *ᵥ J (F_inv x_tilde))
+
 lemma pushforwardCurrent_def (F_inv : Vec3R → Vec3R) (M : Vec3R → Mat3R)
     (J : Vec3R → Vec3C) (x_tilde : Vec3R) :
     pushforwardCurrent F_inv M J x_tilde =
       (((M (F_inv x_tilde)).det : ℂ)⁻¹) •
         (realToComplexMat (M (F_inv x_tilde)) *ᵥ J (F_inv x_tilde)) := rfl
+
 @[simp, grind =] lemma pushforwardCurrent_apply (F_inv : Vec3R → Vec3R) (M : Vec3R → Mat3R)
     (J : Vec3R → Vec3C) (x_tilde : Vec3R) :
     pushforwardCurrent F_inv M J x_tilde =
       (((M (F_inv x_tilde)).det : ℂ)⁻¹) •
         (realToComplexMat (M (F_inv x_tilde)) *ᵥ J (F_inv x_tilde)) := rfl
+
 lemma pushforwardCurrent_zero (F_inv : Vec3R → Vec3R) (M : Vec3R → Mat3R)
     (x_tilde : Vec3R) : pushforwardCurrent F_inv M 0 x_tilde = 0 := by simp [pushforwardCurrent]
 
@@ -123,16 +131,19 @@ material tensor $\gamma$. -/
     (γ : Vec3R → Mat3R) (x_tilde : Vec3R) : Mat3R :=
   ((M (F_inv x_tilde)).det)⁻¹ •
     (M (F_inv x_tilde) * γ (F_inv x_tilde) * (M (F_inv x_tilde))ᵀ)
+
 lemma pushforwardTensor_def (F_inv : Vec3R → Vec3R) (M : Vec3R → Mat3R)
     (γ : Vec3R → Mat3R) (x_tilde : Vec3R) :
     pushforwardTensor F_inv M γ x_tilde =
       ((M (F_inv x_tilde)).det)⁻¹ •
         (M (F_inv x_tilde) * γ (F_inv x_tilde) * (M (F_inv x_tilde))ᵀ) := rfl
+
 @[simp, grind =] lemma pushforwardTensor_apply (F_inv : Vec3R → Vec3R) (M : Vec3R → Mat3R)
     (γ : Vec3R → Mat3R) (x_tilde : Vec3R) :
     pushforwardTensor F_inv M γ x_tilde =
       ((M (F_inv x_tilde)).det)⁻¹ •
         (M (F_inv x_tilde) * γ (F_inv x_tilde) * (M (F_inv x_tilde))ᵀ) := rfl
+
 lemma pushforwardTensor_zero (F_inv : Vec3R → Vec3R) (M : Vec3R → Mat3R)
     (x_tilde : Vec3R) : pushforwardTensor F_inv M (fun _ ↦ 0) x_tilde = 0 := by
   simp [pushforwardTensor]
@@ -144,18 +155,21 @@ material tensor $\gamma$. -/
   (((M (F_inv x_tilde)).det : ℂ)⁻¹) •
     (realToComplexMat (M (F_inv x_tilde)) * γ (F_inv x_tilde) *
       realToComplexMat (M (F_inv x_tilde))ᵀ)
+
 lemma pushforwardComplexTensor_def (F_inv : Vec3R → Vec3R) (M : Vec3R → Mat3R)
     (γ : Vec3R → Mat3C) (x_tilde : Vec3R) :
     pushforwardComplexTensor F_inv M γ x_tilde =
       (((M (F_inv x_tilde)).det : ℂ)⁻¹) •
         (realToComplexMat (M (F_inv x_tilde)) * γ (F_inv x_tilde) *
           realToComplexMat (M (F_inv x_tilde))ᵀ) := rfl
+
 @[simp, grind =] lemma pushforwardComplexTensor_apply (F_inv : Vec3R → Vec3R) (M : Vec3R → Mat3R)
     (γ : Vec3R → Mat3C) (x_tilde : Vec3R) :
     pushforwardComplexTensor F_inv M γ x_tilde =
       (((M (F_inv x_tilde)).det : ℂ)⁻¹) •
         (realToComplexMat (M (F_inv x_tilde)) * γ (F_inv x_tilde) *
           realToComplexMat (M (F_inv x_tilde))ᵀ) := rfl
+
 lemma pushforwardComplexTensor_zero (F_inv : Vec3R → Vec3R) (M : Vec3R → Mat3R)
     (x_tilde : Vec3R) : pushforwardComplexTensor F_inv M (fun _ ↦ 0) x_tilde = 0 := by
   simp [pushforwardComplexTensor]
@@ -165,9 +179,11 @@ tensor. -/
 @[expose] noncomputable def pullbackTensor (F : Vec3R → Vec3R) (M_inv : Vec3R → Mat3R)
     (γ_tilde : Vec3R → Mat3R) (x : Vec3R) : Mat3R :=
   pushforwardTensor F M_inv γ_tilde x
+
 lemma pullbackTensor_def (F : Vec3R → Vec3R) (M_inv : Vec3R → Mat3R)
     (γ_tilde : Vec3R → Mat3R) (x : Vec3R) :
     pullbackTensor F M_inv γ_tilde x = pushforwardTensor F M_inv γ_tilde x := rfl
+
 @[simp, grind =] lemma pullbackTensor_apply (F : Vec3R → Vec3R) (M_inv : Vec3R → Mat3R)
     (γ_tilde : Vec3R → Mat3R) (x : Vec3R) :
     pullbackTensor F M_inv γ_tilde x =
@@ -178,9 +194,11 @@ tensor. -/
 @[expose] noncomputable def pullbackComplexTensor (F : Vec3R → Vec3R) (M_inv : Vec3R → Mat3R)
     (γ_tilde : Vec3R → Mat3C) (x : Vec3R) : Mat3C :=
   pushforwardComplexTensor F M_inv γ_tilde x
+
 lemma pullbackComplexTensor_def (F : Vec3R → Vec3R) (M_inv : Vec3R → Mat3R)
     (γ_tilde : Vec3R → Mat3C) (x : Vec3R) :
     pullbackComplexTensor F M_inv γ_tilde x = pushforwardComplexTensor F M_inv γ_tilde x := rfl
+
 @[simp, grind =] lemma pullbackComplexTensor_apply (F : Vec3R → Vec3R) (M_inv : Vec3R → Mat3R)
     (γ_tilde : Vec3R → Mat3C) (x : Vec3R) :
     pullbackComplexTensor F M_inv γ_tilde x =

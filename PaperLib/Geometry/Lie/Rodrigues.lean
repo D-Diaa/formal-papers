@@ -989,8 +989,11 @@ theorem rotMatrix2D_def (θ : ℝ) :
   (rfl)
 
 @[simp, grind =] theorem rotMatrix2D_zero_zero (θ : ℝ) : rotMatrix2D θ 0 0 = Real.cos θ := (rfl)
+
 @[simp, grind =] theorem rotMatrix2D_zero_one (θ : ℝ) : rotMatrix2D θ 0 1 = -Real.sin θ := (rfl)
+
 @[simp, grind =] theorem rotMatrix2D_one_zero (θ : ℝ) : rotMatrix2D θ 1 0 = Real.sin θ := (rfl)
+
 @[simp, grind =] theorem rotMatrix2D_one_one (θ : ℝ) : rotMatrix2D θ 1 1 = Real.cos θ := (rfl)
 
 /-- Canonical Lie-algebra generator `J₂ = [[0, -1], [1, 0]]` of `so (Fin 2) ℝ`. -/
@@ -1003,8 +1006,11 @@ theorem so2Generator_def :
   (rfl)
 
 @[simp, grind =] theorem so2Generator_zero_zero : so2Generator 0 0 = 0 := (rfl)
+
 @[simp, grind =] theorem so2Generator_zero_one : so2Generator 0 1 = -1 := (rfl)
+
 @[simp, grind =] theorem so2Generator_one_zero : so2Generator 1 0 = 1 := (rfl)
+
 @[simp, grind =] theorem so2Generator_one_one : so2Generator 1 1 = 0 := (rfl)
 
 /-- `Matrix.so2Generator` belongs to `LieAlgebra.Orthogonal.so (Fin 2) ℝ`. -/

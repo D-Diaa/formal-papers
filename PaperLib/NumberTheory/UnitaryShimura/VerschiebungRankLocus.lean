@@ -738,6 +738,7 @@ theorem inert_unitary_weight_and_corank_synthesis (p : ℕ) [Fact p.Prime] {r : 
   · rw [hunit, verschiebungCorank_eq_zero_iff_det_ne_zero]
 
 local instance instFactPrimeThreeAtlas : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instCharPDualNumberAtlas {p : ℕ} {R : Type*} [CommRing R] [CharP R p] :
     CharP (DualNumber R) p where
   cast_eq_zero_iff n := by
@@ -746,6 +747,7 @@ local instance instCharPDualNumberAtlas {p : ℕ} {R : Type*} [CommRing R] [Char
     rw [hcast, TrivSqZeroExt.ext_iff, TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_inl,
       TrivSqZeroExt.fst_zero, TrivSqZeroExt.snd_zero]
     simp [CharP.cast_eq_zero_iff R p n]
+
 local instance instCharPFq9Atlas : CharP Fq9Carrier 3 := by
   refine ⟨fun n ↦ ?_⟩
   have hcast : (n : Fq9Carrier) = QuadraticAlgebra.C (n : ZMod 3) := by

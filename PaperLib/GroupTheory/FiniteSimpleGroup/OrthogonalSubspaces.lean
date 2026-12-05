@@ -50,63 +50,76 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 /-- Subspaces `U ≤ V` of dimension `e` on which `Q.polarBilin` restricts nondegenerately. -/
 def orthogonalAllNondegenerateSubspaces (Q : QuadraticForm K V) (e : ℕ) : Set (Submodule K V) :=
   {U : Submodule K V | Module.finrank K U = e ∧ (Q.restrict U).polarBilin.Nondegenerate}
+
 /-- Explicit set-comprehension definition of `orthogonalAllNondegenerateSubspaces`. -/
 theorem orthogonalAllNondegenerateSubspaces_def (Q : QuadraticForm K V) (e : ℕ) :
     orthogonalAllNondegenerateSubspaces Q e = {U : Submodule K V |
       Module.finrank K U = e ∧ (Q.restrict U).polarBilin.Nondegenerate} := by rfl
+
 /-- Membership characterization for `orthogonalAllNondegenerateSubspaces`. -/
 @[simp, grind =] theorem mem_orthogonalAllNondegenerateSubspaces_iff {Q : QuadraticForm K V}
     {e : ℕ} {U : Submodule K V} : U ∈ orthogonalAllNondegenerateSubspaces Q e ↔
       Module.finrank K U = e ∧ (Q.restrict U).polarBilin.Nondegenerate := by rfl
+
 /-- Dimension projection for `U ∈ orthogonalAllNondegenerateSubspaces Q e`. -/
 theorem finrank_of_mem_orthogonalAllNondegenerateSubspaces {Q : QuadraticForm K V} {e : ℕ}
     {U : Submodule K V} (hU : U ∈ orthogonalAllNondegenerateSubspaces Q e) :
     Module.finrank K U = e := hU.1
+
 /-- Polar-nondegeneracy projection for `U ∈ orthogonalAllNondegenerateSubspaces Q e`. -/
 theorem restrict_polarBilin_nondegenerate_of_mem_orthogonalAllNondegenerateSubspaces
     {Q : QuadraticForm K V} {e : ℕ} {U : Submodule K V}
     (hU : U ∈ orthogonalAllNondegenerateSubspaces Q e) :
     (Q.restrict U).polarBilin.Nondegenerate := hU.2
+
 /-- Subspaces `U ≤ V` of dimension `e`, nondegenerate polar form, and Witt sign `σ`. -/
 def orthogonalNondegenerateSubspaces (Q : QuadraticForm K V) (e : ℕ)
     (σ : Aschbacher.OrthogonalSign) : Set (Submodule K V) :=
   {U : Submodule K V | Module.finrank K U = e ∧ (Q.restrict U).polarBilin.Nondegenerate ∧
     orthogonalSign (Q.restrict U) = σ}
+
 /-- Explicit set-comprehension definition of `orthogonalNondegenerateSubspaces`. -/
 theorem orthogonalNondegenerateSubspaces_def (Q : QuadraticForm K V) (e : ℕ)
     (σ : Aschbacher.OrthogonalSign) :
     orthogonalNondegenerateSubspaces Q e σ = {U : Submodule K V | Module.finrank K U = e ∧
       (Q.restrict U).polarBilin.Nondegenerate ∧ orthogonalSign (Q.restrict U) = σ} := by rfl
+
 /-- Membership characterization for `orthogonalNondegenerateSubspaces`. -/
 @[simp, grind =] theorem mem_orthogonalNondegenerateSubspaces_iff {Q : QuadraticForm K V} {e : ℕ}
     {σ : Aschbacher.OrthogonalSign} {U : Submodule K V} :
     U ∈ orthogonalNondegenerateSubspaces Q e σ ↔ Module.finrank K U = e ∧
       (Q.restrict U).polarBilin.Nondegenerate ∧ orthogonalSign (Q.restrict U) = σ := by rfl
+
 /-- Dimension projection for `U ∈ orthogonalNondegenerateSubspaces Q e σ`. -/
 theorem finrank_of_mem_orthogonalNondegenerateSubspaces {Q : QuadraticForm K V} {e : ℕ}
     {σ : Aschbacher.OrthogonalSign} {U : Submodule K V}
     (hU : U ∈ orthogonalNondegenerateSubspaces Q e σ) : Module.finrank K U = e := hU.1
+
 /-- Polar-nondegeneracy projection for `U ∈ orthogonalNondegenerateSubspaces Q e σ`. -/
 theorem restrict_polarBilin_nondegenerate_of_mem_orthogonalNondegenerateSubspaces
     {Q : QuadraticForm K V} {e : ℕ} {σ : Aschbacher.OrthogonalSign} {U : Submodule K V}
     (hU : U ∈ orthogonalNondegenerateSubspaces Q e σ) :
     (Q.restrict U).polarBilin.Nondegenerate := hU.2.1
+
 /-- Sign projection for `U ∈ orthogonalNondegenerateSubspaces Q e σ`. -/
 theorem orthogonalSign_of_mem_orthogonalNondegenerateSubspaces {Q : QuadraticForm K V} {e : ℕ}
     {σ : Aschbacher.OrthogonalSign} {U : Submodule K V}
     (hU : U ∈ orthogonalNondegenerateSubspaces Q e σ) :
     orthogonalSign (Q.restrict U) = σ := hU.2.2
+
 /-- Inclusion `orthogonalNondegenerateSubspaces Q e σ ⊆
 orthogonalAllNondegenerateSubspaces Q e`. -/
 theorem orthogonalNondegenerateSubspaces_subset_all (Q : QuadraticForm K V) (e : ℕ)
     (σ : Aschbacher.OrthogonalSign) :
     orthogonalNondegenerateSubspaces Q e σ ⊆ orthogonalAllNondegenerateSubspaces Q e :=
   fun _ hU ↦ ⟨hU.1, hU.2.1⟩
+
 /-- Hyperbolic (`+`) and elliptic (`-`) nondegenerate `e`-subspaces are disjoint. -/
 theorem disjoint_orthogonalNondegenerateSubspaces_plus_minus (Q : QuadraticForm K V) (e : ℕ) :
     Disjoint (orthogonalNondegenerateSubspaces Q e .plus)
       (orthogonalNondegenerateSubspaces Q e .minus) :=
   Set.disjoint_left.mpr fun _ h1 h2 ↦ by cases h1.2.2.symm.trans h2.2.2
+
 /-- For even `e`, every polar-nondegenerate `e`-subspace has sign `.plus` or `.minus`. -/
 theorem orthogonalAllNondegenerateSubspaces_eq_union (Q : QuadraticForm K V) {e : ℕ}
     (he : Even e) : orthogonalAllNondegenerateSubspaces Q e =
@@ -125,6 +138,7 @@ theorem isCompl_orthogonal_of_mem_orthogonalNondegenerateSubspaces (Q : Quadrati
     (hU : U ∈ orthogonalNondegenerateSubspaces Q e σ) :
     IsCompl U (LinearMap.BilinForm.orthogonal Q.polarBilin U) :=
   isCompl_orthogonal_of_polarBilin_nondegenerate Q U hU.2.1
+
 /-- Dimension of `Q.polarBilin.orthogonal U` for `U ∈ orthogonalNondegenerateSubspaces Q e σ`. -/
 theorem finrank_orthogonal_of_mem_orthogonalNondegenerateSubspaces (Q : QuadraticForm K V)
     {e : ℕ} {σ : Aschbacher.OrthogonalSign} {U : Submodule K V}
@@ -133,6 +147,7 @@ theorem finrank_orthogonal_of_mem_orthogonalNondegenerateSubspaces (Q : Quadrati
       Module.finrank K V - e := by
   have h := Submodule.finrank_add_eq_of_isCompl
     (isCompl_orthogonal_of_mem_orthogonalNondegenerateSubspaces Q hU); rw [hU.1] at h; omega
+
 /-- Nondegeneracy of `Q.polarBilin` restricted to `U^⊥` for `U ∈ ... Q e σ`. -/
 theorem restrict_orthogonal_polarBilin_nondegenerate_of_mem_orthogonalNondegenerateSubspaces
     {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate) {e : ℕ}
@@ -140,6 +155,7 @@ theorem restrict_orthogonal_polarBilin_nondegenerate_of_mem_orthogonalNondegener
     (hU : U ∈ orthogonalNondegenerateSubspaces Q e σ) :
     (Q.restrict (LinearMap.BilinForm.orthogonal Q.polarBilin U)).polarBilin.Nondegenerate :=
   nondegenerate_polarBilin_restrict_orthogonal hQ U hU.2.1
+
 /-- Orthogonal-complement sign formula: when `Even e` and `σ ≠ .zero`, `U^⊥` has sign
 `σ.mul Q.orthogonalSign`. -/
 theorem orthogonalSign_orthogonal_of_mem_orthogonalNondegenerateSubspaces [Finite K]
@@ -153,6 +169,7 @@ theorem orthogonalSign_orthogonal_of_mem_orthogonalNondegenerateSubspaces [Finit
   rwa [← Aschbacher.OrthogonalSign.mul_assoc,
     Aschbacher.OrthogonalSign.mul_self_eq_plus_of_ne_zero hσ,
     Aschbacher.OrthogonalSign.plus_mul, eq_comm] at hl
+
 /-- Taking `Q.polarBilin.orthogonal` sends `orthogonalNondegenerateSubspaces Q e σ` into
 `orthogonalNondegenerateSubspaces Q (finrank K V - e) (σ.mul Q.orthogonalSign)`. -/
 theorem orthogonal_mem_orthogonalNondegenerateSubspaces [Finite K]
@@ -177,36 +194,44 @@ def orthogonalSubgroupEquivTauCeti (Q : QuadraticForm R V) :
       ((Aschbacher.mem_orthogonalSubgroup_iff Q).mp g.2)⟩,
     fun g ↦ ⟨g.1, (Aschbacher.mem_orthogonalSubgroup_iff Q).mpr
       (QuadraticMap.mem_orthogonalGroup_iff.mp g.2)⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 /-- Underlying linear equivalence of `orthogonalSubgroupEquivTauCeti Q g`. -/
 @[simp, grind =] theorem coe_orthogonalSubgroupEquivTauCeti (Q : QuadraticForm R V)
     (g : Aschbacher.orthogonalSubgroup Q) : ((orthogonalSubgroupEquivTauCeti Q g :
       TauCeti.QuadraticMap.orthogonalGroup Q) : V ≃ₗ[R] V) = (g : V ≃ₗ[R] V) := by rfl
+
 /-- Underlying linear equivalence of `(orthogonalSubgroupEquivTauCeti Q).symm g`. -/
 @[simp, grind =] theorem coe_orthogonalSubgroupEquivTauCeti_symm (Q : QuadraticForm R V)
     (g : TauCeti.QuadraticMap.orthogonalGroup Q) : (((orthogonalSubgroupEquivTauCeti Q).symm g :
       Aschbacher.orthogonalSubgroup Q) : V ≃ₗ[R] V) = (g : V ≃ₗ[R] V) := by rfl
+
 /-- Membership equivalence between `Aschbacher.orthogonalSubgroup Q` and `orthogonalGroup Q`. -/
 theorem mem_orthogonalSubgroup_iff_mem_tauCeti (Q : QuadraticForm R V) {g : V ≃ₗ[R] V} :
     g ∈ Aschbacher.orthogonalSubgroup Q ↔ g ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
   rw [Aschbacher.mem_orthogonalSubgroup_iff, TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
+
 /-- Equality `Aschbacher.orthogonalSubgroup Q = TauCeti.QuadraticMap.orthogonalGroup Q`. -/
 theorem orthogonalSubgroup_eq_tauCeti (Q : QuadraticForm R V) :
     Aschbacher.orthogonalSubgroup Q = TauCeti.QuadraticMap.orthogonalGroup Q :=
   SetLike.ext fun _ ↦ mem_orthogonalSubgroup_iff_mem_tauCeti Q
+
 /-- Definitional identification `Aschbacher.omegaSubgroup Q = commutator
 (Aschbacher.orthogonalSubgroup Q)`. -/
 theorem omegaSubgroup_eq_commutator (Q : QuadraticForm R V) :
     Aschbacher.omegaSubgroup Q = commutator (Aschbacher.orthogonalSubgroup Q) := by rfl
+
 /-- Membership characterization for `Aschbacher.omegaSubgroup Q`. -/
 @[simp, grind =] theorem omegaSubgroup_eq_commutator_apply (Q : QuadraticForm R V)
     (g : Aschbacher.orthogonalSubgroup Q) :
     g ∈ Aschbacher.omegaSubgroup Q ↔ g ∈ commutator (Aschbacher.orthogonalSubgroup Q) := by rfl
+
 /-- Transporting `Aschbacher.omegaSubgroup Q` along `orthogonalSubgroupEquivTauCeti Q`. -/
 theorem map_omegaSubgroup_equiv_tauCeti (Q : QuadraticForm R V) :
     (Aschbacher.omegaSubgroup Q).map (orthogonalSubgroupEquivTauCeti Q).toMonoidHom =
       commutator (TauCeti.QuadraticMap.orthogonalGroup Q) := by
   rw [omegaSubgroup_eq_commutator, commutator_def, commutator_def, Subgroup.map_commutator,
     Subgroup.map_top_of_surjective _ (orthogonalSubgroupEquivTauCeti Q).surjective]
+
 /-- `Aschbacher.omegaSubgroup Q` is normal in `Aschbacher.orthogonalSubgroup Q`. -/
 theorem omegaSubgroup_normal (Q : QuadraticForm R V) :
     (Aschbacher.omegaSubgroup Q).Normal := Subgroup.commutator_normal ⊤ ⊤
@@ -218,6 +243,7 @@ private noncomputable def isometryEquivRestrictOfMap {Q : QuadraticForm K V} {g 
     (hg : g ∈ Aschbacher.orthogonalSubgroup Q) (U : Submodule K V) :
     (Q.restrict U).IsometryEquiv (Q.restrict (U.map g.toLinearMap)) :=
   ⟨g.submoduleMap U, fun u ↦ (Aschbacher.mem_orthogonalSubgroup_iff Q).mp hg u.1⟩
+
 private lemma polarBilin_nondegenerate_of_equiv {W : Type*} [AddCommGroup W] [Module K W]
     {Q₁ : QuadraticForm K V} {Q₂ : QuadraticForm K W} (h₁ : Q₁.polarBilin.Nondegenerate)
     (e : Q₁.IsometryEquiv Q₂) : Q₂.polarBilin.Nondegenerate :=
@@ -225,6 +251,7 @@ private lemma polarBilin_nondegenerate_of_equiv {W : Type*} [AddCommGroup W] [Mo
     ).mpr fun x hx ↦ e.symm.injective <| (map_zero e.symm).symm ▸ h₁.1 (e.symm x) fun y ↦ by
       have h0 := hx (e y); rwa [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar,
         ← e.apply_symm_apply x, ← map_add, e.map_app, e.map_app, e.map_app] at h0
+
 /-- An orthogonal automorphism maps `orthogonalAllNondegenerateSubspaces Q e` to itself. -/
 theorem map_mem_orthogonalAllNondegenerateSubspaces_of_mem_orthogonalSubgroup
     {Q : QuadraticForm K V} {g : V ≃ₗ[K] V} (hg : g ∈ Aschbacher.orthogonalSubgroup Q) {e : ℕ}
@@ -232,6 +259,7 @@ theorem map_mem_orthogonalAllNondegenerateSubspaces_of_mem_orthogonalSubgroup
     U.map g.toLinearMap ∈ orthogonalAllNondegenerateSubspaces Q e :=
   let eU := isometryEquivRestrictOfMap hg U
   ⟨eU.toLinearEquiv.finrank_eq.symm.trans hU.1, polarBilin_nondegenerate_of_equiv hU.2 eU⟩
+
 /-- An orthogonal automorphism maps `orthogonalNondegenerateSubspaces Q e σ` to itself. -/
 theorem map_mem_orthogonalNondegenerateSubspaces_of_mem_orthogonalSubgroup
     {Q : QuadraticForm K V} {g : V ≃ₗ[K] V} (hg : g ∈ Aschbacher.orthogonalSubgroup Q) {e : ℕ}
@@ -241,6 +269,7 @@ theorem map_mem_orthogonalNondegenerateSubspaces_of_mem_orthogonalSubgroup
   let eU := isometryEquivRestrictOfMap hg U
   ⟨eU.toLinearEquiv.finrank_eq.symm.trans hU.1, polarBilin_nondegenerate_of_equiv hU.2.1 eU,
     (orthogonalSign_congr eU).symm.trans hU.2.2⟩
+
 /-- Elements of `Aschbacher.omegaSubgroup Q` preserve `orthogonalNondegenerateSubspaces Q e σ`. -/
 theorem map_mem_orthogonalNondegenerateSubspaces_of_mem_omegaSubgroup
     {Q : QuadraticForm K V} {g : Aschbacher.orthogonalSubgroup Q}
@@ -248,6 +277,7 @@ theorem map_mem_orthogonalNondegenerateSubspaces_of_mem_omegaSubgroup
     {U : Submodule K V} (hU : U ∈ orthogonalNondegenerateSubspaces Q e σ) :
     U.map (g : V ≃ₗ[K] V).toLinearMap ∈ orthogonalNondegenerateSubspaces Q e σ :=
   map_mem_orthogonalNondegenerateSubspaces_of_mem_orthogonalSubgroup g.2 hU
+
 /-- Canonical action of `Aschbacher.orthogonalSubgroup Q` on
 `orthogonalNondegenerateSubspaces Q e σ`. -/
 scoped instance instMulActionOrthogonalSubgroupNondegenerateSubspaces (Q : QuadraticForm K V)
@@ -278,23 +308,28 @@ def orthogonalSubspaceStabilizer (Q : QuadraticForm K V) (U : Submodule K V) :
   mul_mem' h₁ h₂ := (Submodule.map_comp _ _ U).trans (by rw [h₂, h₁])
   inv_mem' {g} hg := (congrArg (Submodule.map (g : V ≃ₗ[K] V).symm.toLinearMap) hg).symm.trans
     (Submodule.ext fun _ ↦ by simp)
+
 /-- Definitional characterization of `orthogonalSubspaceStabilizer`. -/
 theorem orthogonalSubspaceStabilizer_def (Q : QuadraticForm K V) (U : Submodule K V) :
     (orthogonalSubspaceStabilizer Q U : Set (Aschbacher.orthogonalSubgroup Q)) =
       {g : Aschbacher.orthogonalSubgroup Q | U.map (g : V ≃ₗ[K] V).toLinearMap = U} := by rfl
+
 /-- Membership characterization for `orthogonalSubspaceStabilizer`. -/
 @[simp, grind =] theorem mem_orthogonalSubspaceStabilizer_iff {Q : QuadraticForm K V}
     {U : Submodule K V} {g : Aschbacher.orthogonalSubgroup Q} :
     g ∈ orthogonalSubspaceStabilizer Q U ↔ U.map (g : V ≃ₗ[K] V).toLinearMap = U := by rfl
+
 /-- Pullback identity for `orthogonalSubspaceStabilizer Q U`. -/
 theorem orthogonalSubspaceStabilizer_eq_subgroupOf_linearSubspaceStabilizer
     (Q : QuadraticForm K V) (U : Submodule K V) : orthogonalSubspaceStabilizer Q U =
       (BilinForm.linearSubspaceStabilizer U).subgroupOf (Aschbacher.orthogonalSubgroup Q) := by
   ext g; simp [Subgroup.mem_subgroupOf]
+
 private lemma polarBilin_apply_of_mem_orthogonalSubgroup {Q : QuadraticForm K V} {g : V ≃ₗ[K] V}
     (hg : g ∈ orthogonalSubgroup Q) (x y : V) : Q.polarBilin (g x) (g y) = Q.polarBilin x y := by
   simp only [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, ← map_add,
     (mem_orthogonalSubgroup_iff Q).mp hg]
+
 /-- Any `g ∈ Aschbacher.orthogonalSubgroup Q` stabilizing `U` also stabilizes
 `Q.polarBilin.orthogonal U` (in every characteristic). -/
 theorem map_orthogonal_of_mem_orthogonalSubspaceStabilizer {Q : QuadraticForm K V}
@@ -312,6 +347,7 @@ theorem map_orthogonal_of_mem_orthogonalSubspaceStabilizer {Q : QuadraticForm K 
         (BilinForm.mem_orthogonal_iff.mp hw u₀ hu₀)
   exact le_antisymm (hle hg) fun w hw ↦ ⟨(g : V ≃ₗ[K] V).symm w,
     hle (inv_mem hg) (Submodule.mem_map_of_mem hw), (g : V ≃ₗ[K] V).apply_symm_apply w⟩
+
 /-- Under `IsCompl U (Q.polarBilin.orthogonal U)`, `g` stabilizes `U` iff it maps `U` into `U`
 and `U^⊥` into `U^⊥`. -/
 theorem mem_orthogonalSubspaceStabilizer_iff_forall_mem_of_isCompl {Q : QuadraticForm K V}
@@ -330,13 +366,16 @@ theorem mem_orthogonalSubspaceStabilizer_iff_forall_mem_of_isCompl {Q : Quadrati
   have hy0 : (g : V ≃ₗ[K] V) y = 0 := hcompl.disjoint.le_bot
     ⟨by rw [eq_sub_of_add_eq' hgu]; exact U.sub_mem hu (hU x hx), hW y hy⟩
   exact ⟨x, hx, by simpa [hy0] using hgu⟩
+
 private def restrictEquivOfMapEq {U : Submodule K V} (g : V ≃ₗ[K] V)
     (hmap : U.map g.toLinearMap = U) : U ≃ₗ[K] U := g.ofSubmodules U U hmap
+
 private lemma restrictEquivOfMapEq_mem_orthogonalSubgroup {Q : QuadraticForm K V}
     {U : Submodule K V} {g : V ≃ₗ[K] V} (hg : g ∈ orthogonalSubgroup Q)
     (hmap : U.map g.toLinearMap = U) :
     restrictEquivOfMapEq g hmap ∈ orthogonalSubgroup (Q.restrict U) :=
   (mem_orthogonalSubgroup_iff _).mpr fun x ↦ (mem_orthogonalSubgroup_iff Q).mp hg x.1
+
 /-- Restriction homomorphism from `orthogonalSubspaceStabilizer Q U` to `O(Q|_U)`. -/
 def orthogonalStabilizerRestrictHom (Q : QuadraticForm K V) (U : Submodule K V) :
     orthogonalSubspaceStabilizer Q U →* Aschbacher.orthogonalSubgroup (Q.restrict U) where
@@ -344,11 +383,13 @@ def orthogonalStabilizerRestrictHom (Q : QuadraticForm K V) (U : Submodule K V) 
     restrictEquivOfMapEq_mem_orthogonalSubgroup g.1.2 g.2⟩
   map_one' := Subtype.ext (LinearEquiv.ext fun _ ↦ Subtype.ext rfl)
   map_mul' _ _ := Subtype.ext (LinearEquiv.ext fun _ ↦ Subtype.ext rfl)
+
 /-- Evaluating `orthogonalStabilizerRestrictHom` recovers the ambient action of `g` on `U`. -/
 @[simp] theorem coe_orthogonalStabilizerRestrictHom_apply (Q : QuadraticForm K V)
     (U : Submodule K V) (g : orthogonalSubspaceStabilizer Q U) (x : U) :
     ((orthogonalStabilizerRestrictHom Q U g : U ≃ₗ[K] U) x : V) =
       ((g : Aschbacher.orthogonalSubgroup Q) : V ≃ₗ[K] V) x.1 := by rfl
+
 private noncomputable def orthogonalProdOrthogonalGroup {Q : QuadraticForm K V}
     {U : Submodule K V} (hcompl : IsCompl U (BilinForm.orthogonal Q.polarBilin U))
     (gh : orthogonalSubgroup (Q.restrict U) ×
@@ -357,6 +398,7 @@ private noncomputable def orthogonalProdOrthogonalGroup {Q : QuadraticForm K V}
   ((QuadraticMap.IsometryEquiv.prodRestrictOrthogonal Q U hcompl).orthogonalGroupCongr
     (QuadraticMap.orthogonalGroupProd _ _ (orthogonalSubgroupEquivTauCeti _ gh.1,
       orthogonalSubgroupEquivTauCeti _ gh.2)))
+
 private lemma orthogonalProdOrthogonalGroup_apply_add {Q : QuadraticForm K V}
     {U : Submodule K V} (hcompl : IsCompl U (BilinForm.orthogonal Q.polarBilin U))
     (gh : orthogonalSubgroup (Q.restrict U) ×
@@ -370,6 +412,7 @@ private lemma orthogonalProdOrthogonalGroup_apply_add {Q : QuadraticForm K V}
     QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply]
   simp [QuadraticMap.IsometryEquiv.prodRestrictOrthogonal_apply,
     QuadraticMap.IsometryEquiv.prodRestrictOrthogonal_symm_apply]
+
 /-- Product decomposition `[KL Lem 2.1.5(v)]` assuming `IsCompl U (Q.polarBilin.orthogonal U)`:
 `stab U ≃* O(Q|_U) × O(Q|_{U^⊥})`. -/
 noncomputable def orthogonalStabilizerMulEquivOfIsCompl (Q : QuadraticForm K V)
@@ -399,6 +442,7 @@ noncomputable def orthogonalStabilizerMulEquivOfIsCompl (Q : QuadraticForm K V)
       simpa [restrictEquivOfMapEq] using orthogonalProdOrthogonalGroup_apply_add hcompl gh 0 w))
   map_mul' _ _ := Prod.ext (Subtype.ext (LinearEquiv.ext fun _ ↦ Subtype.ext rfl))
     (Subtype.ext (LinearEquiv.ext fun _ ↦ Subtype.ext rfl))
+
 /-- First projection of `orthogonalStabilizerMulEquivOfIsCompl` equals
 `orthogonalStabilizerRestrictHom`. -/
 @[simp] theorem orthogonalStabilizerMulEquivOfIsCompl_apply_fst (Q : QuadraticForm K V)
@@ -406,6 +450,7 @@ noncomputable def orthogonalStabilizerMulEquivOfIsCompl (Q : QuadraticForm K V)
     (g : orthogonalSubspaceStabilizer Q U) :
     (orthogonalStabilizerMulEquivOfIsCompl Q hcompl g).1 =
       orthogonalStabilizerRestrictHom Q U g := by rfl
+
 /-- Product decomposition `[KL Lem 2.1.5(v)]` for any polar-nondegenerate subspace `U ≤ V`
 (valid in every characteristic): `stab U ≃* O(Q|_U) × O(Q|_{U^⊥})`. -/
 noncomputable def orthogonalStabilizerMulEquiv [FiniteDimensional K V] (Q : QuadraticForm K V)
@@ -413,12 +458,14 @@ noncomputable def orthogonalStabilizerMulEquiv [FiniteDimensional K V] (Q : Quad
     orthogonalSubspaceStabilizer Q U ≃* Aschbacher.orthogonalSubgroup (Q.restrict U) ×
       Aschbacher.orthogonalSubgroup (Q.restrict (BilinForm.orthogonal Q.polarBilin U)) :=
   orthogonalStabilizerMulEquivOfIsCompl Q (isCompl_orthogonal_of_polarBilin_nondegenerate Q U hU)
+
 /-- First projection of `orthogonalStabilizerMulEquiv` equals
 `orthogonalStabilizerRestrictHom`. -/
 @[simp] theorem orthogonalStabilizerMulEquiv_apply_fst [FiniteDimensional K V]
     (Q : QuadraticForm K V) {U : Submodule K V} (hU : (Q.restrict U).polarBilin.Nondegenerate)
     (g : orthogonalSubspaceStabilizer Q U) :
     (orthogonalStabilizerMulEquiv Q hU g).1 = orthogonalStabilizerRestrictHom Q U g := by rfl
+
 /-- Ambient action of `(orthogonalStabilizerMulEquiv Q hU g).2` on `Q.polarBilin.orthogonal U`. -/
 @[simp] theorem coe_orthogonalStabilizerMulEquiv_apply_snd [FiniteDimensional K V]
     (Q : QuadraticForm K V) {U : Submodule K V} (hU : (Q.restrict U).polarBilin.Nondegenerate)
@@ -426,6 +473,7 @@ noncomputable def orthogonalStabilizerMulEquiv [FiniteDimensional K V] (Q : Quad
     (((orthogonalStabilizerMulEquiv Q hU g).2 : BilinForm.orthogonal Q.polarBilin U ≃ₗ[K]
       BilinForm.orthogonal Q.polarBilin U) w : V) =
       ((g : Aschbacher.orthogonalSubgroup Q) : V ≃ₗ[K] V) w.1 := by rfl
+
 /-- Surjectivity of restriction `orthogonalSubspaceStabilizer Q U →* O(Q|_U)` for
 polar-nondegenerate `U`. -/
 theorem orthogonalStabilizerRestrictHom_surjective [FiniteDimensional K V] {Q : QuadraticForm K V}
@@ -433,6 +481,7 @@ theorem orthogonalStabilizerRestrictHom_surjective [FiniteDimensional K V] {Q : 
     Function.Surjective (orthogonalStabilizerRestrictHom Q U) := fun h ↦
   ⟨(orthogonalStabilizerMulEquiv Q hU).symm (h, 1), by
     rw [← orthogonalStabilizerMulEquiv_apply_fst Q hU, MulEquiv.apply_symm_apply]⟩
+
 private lemma reflectionOrthogonal_mem_stabilizer_of_mem {Q : QuadraticForm K V}
     {U : Submodule K V} {u : V} (hu : u ∈ U) [Invertible (Q u)] :
     (orthogonalSubgroupEquivTauCeti Q).symm (reflectionOrthogonal Q u) ∈
@@ -453,16 +502,20 @@ private lemma two_ne_zero_of_odd_polar' [FiniteDimensional K V] {Q : QuadraticFo
     (hQ : Q.polarBilin.Nondegenerate) (hodd : Odd (Module.finrank K V)) : (2 : K) ≠ 0 := fun h0 ↦
   let _ : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h0
   Nat.not_odd_iff_even.mpr (even_finrank_of_polarBilin_nondegenerate hQ) hodd
+
 private lemma polar_self_eq_zero_of_eq_zero {Q : QuadraticForm K V} {v : V} (hv : Q v = 0) :
     Q.polarBilin v v = 0 := by
   rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, hv, smul_zero]
+
 private lemma quad_add_smul_of_eq_zero (Q : QuadraticForm K V) {v : V} (hv : Q v = 0) (u : V)
     (c : K) : Q (u + c • v) = Q u + c * Q.polarBilin u v := by
   rw [QuadraticMap.map_add Q, Q.map_smul, smul_eq_mul, hv, mul_zero, add_zero,
     QuadraticMap.polar_smul_right, smul_eq_mul, QuadraticMap.polarBilin_apply_apply]
+
 private lemma quad_sub_smul_of_eq_zero (Q : QuadraticForm K V) {v : V} (hv : Q v = 0) (u : V)
     (c : K) : Q (u - c • v) = Q u - c * Q.polarBilin u v := by
   rw [sub_eq_add_neg, ← neg_smul, quad_add_smul_of_eq_zero Q hv, neg_mul, ← sub_eq_add_neg]
+
 private lemma exists_hyperbolicPartner {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate)
     {v : V} (hv0 : v ≠ 0) (hQv : Q v = 0) : ∃ w : V, Q w = 0 ∧ Q.polarBilin v w = 1 := by
   obtain ⟨u, hu⟩ : ∃ u : V, Q.polarBilin v u ≠ 0 := by
@@ -483,6 +536,7 @@ private lemma memOmegaMap {Q : QuadraticForm K V} (g : orthogonalSubgroup Q) :
     g ∈ omegaSubgroup Q ↔ orthogonalSubgroupEquivTauCeti Q g ∈
       (omegaSubgroup Q).map (orthogonalSubgroupEquivTauCeti Q).toMonoidHom :=
   ⟨fun h ↦ ⟨g, h, rfl⟩, fun ⟨_, h, e⟩ ↦ (orthogonalSubgroupEquivTauCeti Q).injective e ▸ h⟩
+
 /-- **Reflection conjugation and commutator trick**: if `Q v = c ^ 2 * Q w` with `Q v` and `Q w`
 invertible, then `r_v * r_w` lies in `[O(Q), O(Q)]`. -/
 theorem reflectionOrthogonal_mul_mem_commutator_of_sq_mul {Q : QuadraticForm K V}
@@ -507,6 +561,7 @@ theorem reflectionOrthogonal_mul_mem_commutator_of_sq_mul {Q : QuadraticForm K V
     rw [← hsmul, ← mul_reflectionOrthogonal_mul_inv Q f' v, reflectionOrthogonal_inv]; group,
     commutator_eq_closure]
   exact Subgroup.subset_closure ⟨reflectionOrthogonal Q v, f', rfl⟩
+
 /-- Subgroup form of the reflection commutator trick inside `Aschbacher.omegaSubgroup Q`. -/
 theorem reflectionOrthogonal_mul_mem_omegaSubgroup_of_sq_mul {Q : QuadraticForm K V}
     (hQ : Q.polarBilin.Nondegenerate) {v w : V} {c : K} (hc : Q v = c ^ 2 * Q w)
@@ -515,12 +570,14 @@ theorem reflectionOrthogonal_mul_mem_omegaSubgroup_of_sq_mul {Q : QuadraticForm 
   (memOmegaMap _).mpr <| by
     rw [map_omegaSubgroup_equiv_tauCeti, MulEquiv.apply_symm_apply]
     exact reflectionOrthogonal_mul_mem_commutator_of_sq_mul hQ hc
+
 private lemma exNonsq [Invertible (2 : K)] : ∃ δ : Kˣ, ¬ IsSquare (δ : K) := by
   have _ : Nontrivial (Kˣ ⧸ Subgroup.square Kˣ) := Finite.one_lt_card_iff_nontrivial.mp
     (by rw [natCard_multiplicativeSquareClassGroup_of_finite]; decide)
   obtain ⟨δ, hδ⟩ := squareClassHom_surjective (K := K) (exists_ne (1 : _)).choose
   exact ⟨δ, fun hs ↦ (exists_ne (1 : Kˣ ⧸ Subgroup.square Kˣ)).choose_spec <|
     hδ ▸ (squareClassHom_eq_one_iff δ).mpr (Units.isSquare_coe_iff.mp hs)⟩
+
 private lemma sqClassDich [Invertible (2 : K)] {δ : Kˣ} (hδ : ¬ IsSquare (δ : K)) (u : Kˣ) :
     squareClassHom u = 1 ∨ squareClassHom u = squareClassHom δ := by
   classical
@@ -533,12 +590,14 @@ private lemma sqClassDich [Invertible (2 : K)] {δ : Kˣ} (hδ : ¬ IsSquare (δ
     rw [Finset.card_insert_of_notMem (by simp [Ne.symm (hn δ hδ), Ne.symm (hn u hu)]),
       Finset.card_insert_of_notMem (by simpa using Ne.symm hne), Finset.card_singleton,
       ← Nat.card_eq_fintype_card, natCard_multiplicativeSquareClassGroup_of_finite] at hle; omega
+
 private lemma fourLeCardC2 [CharP K 2] (hcard : 3 ≤ Nat.card K) : 4 ≤ Nat.card K := by
   let _ := Fintype.ofFinite K; let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, _, hn⟩ := FiniteField.card (K := K) 2; rw [Nat.card_eq_fintype_card, hn] at hcard ⊢
   rcases Nat.lt_or_ge (n : ℕ) 2 with h | h
   · have := n.pos; simp [show (n : ℕ) = 1 by omega] at hcard
   · exact Nat.pow_le_pow_right zero_lt_two h
+
 private lemma exApplyEq {W : Type*} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
     {Q' : QuadraticForm K W} (hQ' : Q'.polarBilin.Nondegenerate) (hdim : 2 ≤ Module.finrank K W)
     {c : K} (hc : c ≠ 0) : ∃ w : W, Q' w = c := by
@@ -561,14 +620,17 @@ private lemma exApplyEq {W : Type*} [AddCommGroup W] [Module K W] [FiniteDimensi
     obtain ⟨w, hw0, hew⟩ := exists_hyperbolicPartner hQ' (fun h ↦ hne (Subtype.ext h)) he0
     exact ⟨w + c • e, by rw [quad_add_smul_of_eq_zero Q' he0, hw0,
       (QuadraticMap.isSymm_polarBilin Q').eq w e, hew, zero_add, mul_one]⟩
+
 omit [Finite K] in
 private lemma neg1Ne1 [Invertible (2 : K)] : (-1 : Kˣ) ≠ 1 := fun h ↦ Invertible.ne_zero (2 : K)
   (by have h' : (-1 : K) = 1 := congrArg Units.val h; linear_combination -h')
+
 omit [Finite K] in
 private lemma invPowEven {M : Type*} [Monoid M] {x : M} (hx : x * x = 1) (hx1 : x ≠ 1) (k : ℕ) :
     x ^ k = 1 ↔ Even k := by
   rcases Nat.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩ <;> simp [← two_mul, pow_add, pow_mul,
     pow_two, hx, hx1]
+
 private lemma listProdDS [Invertible (2 : K)] {Q : QuadraticForm K V}
     (hQ : Q.polarBilin.Nondegenerate) (π : orthogonalGroup Q →* orthogonalGroup Q ⧸
       commutator (orthogonalGroup Q)) {a b : orthogonalGroup Q ⧸ commutator (orthogonalGroup Q)}
@@ -589,6 +651,7 @@ private lemma listProdDS [Invertible (2 : K)] {Q : QuadraticForm K V}
           (Commute.pow_right hcomm.symm k₁).eq, mul_assoc, ← pow_succ'],
         by simp [map_mul, h2, hdet, pow_succ', ← Nat.add_assoc],
         by simp [map_mul, h3, hsp, pow_succ']⟩
+
 /-- **Cartan--Dieudonné characterization of `Ω(Q)` in odd characteristic**: when
 `Invertible (2 : K)` and `K` is finite, `Aschbacher.omegaSubgroup Q` transported to
 `TauCeti.QuadraticMap.orthogonalGroup Q` equals `ker(det) ⊓ ker(spinorNorm)`. -/
@@ -667,6 +730,7 @@ theorem omegaSubgroup_eq_ker_det_inf_spinorNorm [Invertible (2 : K)] {Q : Quadra
     exact (QuotientGroup.eq_one_iff _).mp (by change π l.prod = 1; rw [hπprod,
       show k₁ = 2 * (n - m₂) by omega, hm₂, show m₂ + m₂ = 2 * m₂ by omega, pow_mul, pow_mul,
       hsq u₁, hsq uδ, one_pow, one_pow, mul_one])
+
 /-- Membership characterization of `Aschbacher.omegaSubgroup Q` in odd characteristic. -/
 theorem mem_omegaSubgroup_iff_det_eq_one_and_spinorNorm_eq_one [Invertible (2 : K)]
     {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate)
@@ -677,6 +741,7 @@ theorem mem_omegaSubgroup_iff_det_eq_one_and_spinorNorm_eq_one [Invertible (2 : 
   rw [memOmegaMap, omegaSubgroup_eq_ker_det_inf_spinorNorm hQ, Subgroup.mem_inf,
     MonoidHom.mem_ker, MonoidHom.mem_ker, QuadraticMap.orthogonalDet_apply,
     coe_orthogonalSubgroupEquivTauCeti]
+
 private lemma listProdDK [CharP K 2] {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate) :
     ∀ l : List (orthogonalGroup Q), (∀ r ∈ l, ∃ (v : V) (_ : Invertible (Q v)),
       reflectionOrthogonal Q v = r) → l.prod ∈ dicksonKer Q hQ →
@@ -695,6 +760,7 @@ private lemma listProdDK [CharP K 2] {Q : QuadraticForm K V} (hQ : Q.polarBilin.
     have hk' := (dicksonKer Q hQ).mul_mem (inv_mem (commutator_le_dicksonKer hQ hp)) hk
     rw [inv_mul_cancel_left] at hk'
     exact (commutator _).mul_mem hp (listProdDK hQ t (fun x hx ↦ hl x (.tail _ (.tail _ hx))) hk')
+
 /-- **Cartan--Dieudonné characterization of `Ω(Q)` in characteristic `2` (`|K| ≥ 4`)**. -/
 theorem omegaSubgroup_eq_dicksonKer [CharP K 2] (hcard : 4 ≤ Nat.card K)
     {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate) :
@@ -706,12 +772,14 @@ theorem omegaSubgroup_eq_dicksonKer [CharP K 2] (hcard : 4 ≤ Nat.card K)
   obtain ⟨l, hl, rfl⟩ := exists_reflectionOrthogonal_list_prod_eq_of_charTwo hQ
     ⟨Finset.univ, by simpa only [Finset.card_univ, ← Nat.card_eq_fintype_card] using hcard⟩ g
   exact listProdDK hQ l hl hg
+
 /-- Membership characterization of `Aschbacher.omegaSubgroup Q` in char `2` (`|K| ≥ 4`). -/
 theorem mem_omegaSubgroup_iff_mem_dicksonKer [CharP K 2] (hcard : 4 ≤ Nat.card K)
     {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate)
     (g : Aschbacher.orthogonalSubgroup Q) :
     g ∈ Aschbacher.omegaSubgroup Q ↔ orthogonalSubgroupEquivTauCeti Q g ∈ dicksonKer Q hQ := by
   rw [memOmegaMap, omegaSubgroup_eq_dicksonKer hcard hQ]
+
 /-- **Witt transitivity of `O(Q)` on `orthogonalNondegenerateSubspaces Q e σ`** (even `e`). -/
 theorem exists_orthogonalSubgroup_map_eq {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate)
     {e : ℕ} (he : Even e) {σ : Aschbacher.OrthogonalSign} {U₁ U₂ : Submodule K V}
@@ -729,6 +797,7 @@ theorem exists_orthogonalSubgroup_map_eq {Q : QuadraticForm K V} (hQ : Q.polarBi
         rw [hg u, heQ ⟨u, hu⟩]; exact (f _).2)
     fun y hy ↦ let ⟨u, hu⟩ := f.toLinearEquiv.surjective ⟨y, hy⟩; ⟨u.1, u.2, by
       change (g : V ≃ₗ[K] V) u.1 = y; rw [hg u.1, heQ u]; exact congrArg _ hu⟩⟩
+
 /-- `Aschbacher.orthogonalSubgroup Q` acts pretransitively on
 `orthogonalNondegenerateSubspaces Q e σ` for even `e`. -/
 theorem isPretransitive_orthogonalSubgroup_nondegenerateSubspaces {Q : QuadraticForm K V}
@@ -737,6 +806,7 @@ theorem isPretransitive_orthogonalSubgroup_nondegenerateSubspaces {Q : Quadratic
       (orthogonalNondegenerateSubspaces Q e σ) :=
   ⟨fun U₁ U₂ ↦ let ⟨g, hg, hmap⟩ := exists_orthogonalSubgroup_map_eq hQ he U₁.2 U₂.2
     ⟨⟨g, hg⟩, Subtype.ext hmap⟩⟩
+
 /-- **Witt transitivity of `Ω(Q)` on nondegenerate `e`-subspaces** (`3 ≤ |K|`, even `2 ≤ e`). -/
 theorem exists_omegaSubgroup_map_eq (hcard : 3 ≤ Nat.card K) {Q : QuadraticForm K V}
     (hQ : Q.polarBilin.Nondegenerate) {e : ℕ} (he : Even e) (he2 : 2 ≤ e)
@@ -801,6 +871,7 @@ theorem exists_omegaSubgroup_map_eq (hcard : 3 ≤ Nat.card K) {Q : QuadraticFor
     · exact hfin r₁ hm₁ (by simp [map_mul, g', hd, r₁]) (by simp [map_mul, g', hs, hsp1])
     · exact hfin rδ hmδ (by simp [map_mul, g', hd, rδ])
         (by simp [map_mul, g', hs, hspδ, hδ_inv])
+
 /-- Any subgroup `G ≤ GL(V)` containing `Ω(Q)` acts transitively on
 `orthogonalNondegenerateSubspaces Q e σ` (`3 ≤ |K|`, even `2 ≤ e`). -/
 theorem exists_mem_map_eq_of_omegaSubgroup_le (hcard : 3 ≤ Nat.card K)
@@ -812,6 +883,7 @@ theorem exists_mem_map_eq_of_omegaSubgroup_le (hcard : 3 ≤ Nat.card K)
     ∃ g ∈ G, U₁.map g.toLinearMap = U₂ :=
   let ⟨g, hg, hmap⟩ := exists_omegaSubgroup_map_eq hcard hQ he he2 hU₁ hU₂
   ⟨(g : V ≃ₗ[K] V), hG ⟨g, hg, rfl⟩, hmap⟩
+
 /-- **`[KL Lem 4.1.1(iv,v)]` (`l:red`)**: for `3 ≤ |K|`, `2 ≤ dim V - dim U`, `(Q|_U).polarBilin`
 nondegenerate, and `Ω(Q) ≤ G`, every isometry of `Q|_U` lifts to `G ∩ linearSubspaceStabilizer U`.
 -/
@@ -873,6 +945,7 @@ theorem orthogonal_stabilizer_restrict_surjective (hcard : 3 ≤ Nat.card K)
       exact subgroup_eq_top_of_reflection_mem (Q.restrict U)
         (nondegenerate_of_polarBilin_nondegenerate hU) L hrefl
   exact (hLtop ▸ Subgroup.mem_top _ : orthogonalSubgroupEquivTauCeti (Q.restrict U) h ∈ L)
+
 /-- For `G ≤ Aschbacher.orthogonalSubgroup Q`, restriction induces `G ⊓ stab U →* O(Q|_U)`. -/
 def orthogonalSubgroupStabilizerRestrictHom {Q : QuadraticForm K V} {G : Subgroup (V ≃ₗ[K] V)}
     (hG : G ≤ Aschbacher.orthogonalSubgroup Q) (U : Submodule K V) :
@@ -882,6 +955,7 @@ def orthogonalSubgroupStabilizerRestrictHom {Q : QuadraticForm K V} {G : Subgrou
     ⟨restrictEquivOfMapEq g.1 hmap, restrictEquivOfMapEq_mem_orthogonalSubgroup (hG g.2.1) hmap⟩
   map_one' := Subtype.ext (LinearEquiv.ext fun _ ↦ Subtype.ext rfl)
   map_mul' _ _ := Subtype.ext (LinearEquiv.ext fun _ ↦ Subtype.ext rfl)
+
 /-- Surjectivity of `orthogonalSubgroupStabilizerRestrictHom` (`Ω(Q) ≤ G ≤ O(Q)`, `3 ≤ |K|`,
 `2 ≤ dim V - dim U`). -/
 theorem orthogonalSubgroupStabilizerRestrictHom_surjective (hcard : 3 ≤ Nat.card K)

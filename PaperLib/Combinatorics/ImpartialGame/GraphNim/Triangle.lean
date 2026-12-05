@@ -46,7 +46,9 @@ namespace SimpleGraph
 section TriangleFinThree
 
 private def triE01 : (⊤ : SimpleGraph (Fin 3)).edgeSet := ⟨s(0, 1), by decide⟩
+
 private def triE02 : (⊤ : SimpleGraph (Fin 3)).edgeSet := ⟨s(0, 2), by decide⟩
+
 private def triE12 : (⊤ : SimpleGraph (Fin 3)).edgeSet := ⟨s(1, 2), by decide⟩
 
 private lemma top_fin_three_edge_cases (e : (⊤ : SimpleGraph (Fin 3)).edgeSet) :

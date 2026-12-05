@@ -463,27 +463,39 @@ section
 variable {A B : Type*} [SMul A B]
 
 lemma isStable_def {s : Set B} : IsStable A s ↔ ∀ a : A, ∀ b ∈ s, a • b ∈ s := Iff.rfl
+
 lemma IsStable.smul_mem {s : Set B} (hs : IsStable A s) (a : A) {b : B} (hb : b ∈ s) :
     a • b ∈ s := hs hb
+
 @[simp] lemma isStable_empty : IsStable A (∅ : Set B) := fun _ _ hb ↦ False.elim hb
+
 @[simp] lemma isStable_univ : IsStable A (Set.univ : Set B) := fun _ _ _ ↦ Set.mem_univ _
+
 lemma isStable_singleton_iff {b : B} : IsStable A ({b} : Set B) ↔ ∀ a : A, a • b = b := by
   simp [isStable_def]
+
 lemma IsStable.inter {s t : Set B} (hs : IsStable A s) (ht : IsStable A t) :
     IsStable A (s ∩ t) := fun _ _ ⟨hbs, hbt⟩ ↦ ⟨hs hbs, ht hbt⟩
+
 lemma IsStable.union {s t : Set B} (hs : IsStable A s) (ht : IsStable A t) :
     IsStable A (s ∪ t) := fun _ _ hb ↦ hb.elim (fun h ↦ Or.inl (hs h)) (fun h ↦ Or.inr (ht h))
+
 lemma IsStable.sInter {S : Set (Set B)} (hS : ∀ s ∈ S, IsStable A s) : IsStable A (⋂₀ S) :=
   fun _ _ hb s hs ↦ hS s hs (hb s hs)
+
 lemma IsStable.sUnion {S : Set (Set B)} (hS : ∀ s ∈ S, IsStable A s) : IsStable A (⋃₀ S) := by
   rintro a b ⟨s, hs, hbs⟩; exact ⟨s, hs, hS s hs hbs⟩
+
 lemma IsStable.iInter {ι : Sort*} {s : ι → Set B} (hs : ∀ i, IsStable A (s i)) :
     IsStable A (⋂ i, s i) := fun _ _ hb ↦ Set.mem_iInter.2 fun i ↦ hs i (Set.mem_iInter.1 hb i)
+
 lemma IsStable.iUnion {ι : Sort*} {s : ι → Set B} (hs : ∀ i, IsStable A (s i)) :
     IsStable A (⋃ i, s i) := by
   rintro a b hb; rcases Set.mem_iUnion.1 hb with ⟨i, hi⟩; exact Set.mem_iUnion.2 ⟨i, hs i hi⟩
+
 lemma isStable_iff_image_subset {s : Set B} : IsStable A s ↔ ∀ a : A, (a • ·) '' s ⊆ s := by
   simp [isStable_def, Set.subset_def]
+
 lemma IsStable.image_subset {s : Set B} (hs : IsStable A s) (a : A) : (a • ·) '' s ⊆ s :=
   isStable_iff_image_subset.1 hs a
 
@@ -518,14 +530,19 @@ section
 variable {A B : Type*} [SMul A B]
 
 @[simp] lemma iterSmul_zero (s : Set B) : iterSmul A 0 s = s := rfl
+
 @[simp] lemma iterSmul_succ (n : ℕ) (s : Set B) :
     iterSmul A (n + 1) s = ⋃ a : A, (a • ·) '' iterSmul A n s := rfl
+
 lemma iterSmul_def (n : ℕ) (s : Set B) :
     iterSmul A (n + 1) s = { x : B | ∃ a : A, ∃ y ∈ iterSmul A n s, a • y = x } := by ext; simp
+
 @[simp, grind =] lemma mem_iterSmul_zero {s : Set B} {x : B} :
     x ∈ iterSmul A 0 s ↔ x ∈ s := Iff.rfl
+
 @[grind =] lemma mem_iterSmul_succ {n : ℕ} {s : Set B} {x : B} :
     x ∈ iterSmul A (n + 1) s ↔ ∃ a : A, ∃ y ∈ iterSmul A n s, a • y = x := by simp
+
 lemma smul_mem_iterSmul_succ {n : ℕ} {s : Set B} (a : A) {x : B} (hx : x ∈ iterSmul A n s) :
     a • x ∈ iterSmul A (n + 1) s := mem_iterSmul_succ.2 ⟨a, x, hx, rfl⟩
 
@@ -616,32 +633,44 @@ variable {A B : Type*} [SMul A B]
 
 lemma stableClosure_def (s : Set B) :
     stableClosure A s = sInf { t : Set B | s ⊆ t ∧ IsStable A t } := rfl
+
 lemma mem_stableClosure {s : Set B} {x : B} :
     x ∈ stableClosure A s ↔ ∀ t : Set B, s ⊆ t → IsStable A t → x ∈ t := by
   simp [stableClosure_def]
+
 @[simp] lemma subset_stableClosure (s : Set B) : s ⊆ stableClosure A s :=
   fun _ hx ↦ mem_stableClosure.2 fun _ hst _ ↦ hst hx
+
 lemma mem_stableClosure_of_mem {s : Set B} {x : B} (hx : x ∈ s) : x ∈ stableClosure A s :=
   subset_stableClosure s hx
+
 lemma isStable_stableClosure (s : Set B) : IsStable A (stableClosure A s) := by
   intro a x hx; rw [mem_stableClosure] at hx ⊢; exact fun t hst ht ↦ ht.smul_mem a (hx t hst ht)
+
 lemma smul_mem_stableClosure {s : Set B} (a : A) {x : B} (hx : x ∈ stableClosure A s) :
     a • x ∈ stableClosure A s := (isStable_stableClosure s).smul_mem a hx
+
 @[simp] lemma stableClosure_subset_iff {s t : Set B} (ht : IsStable A t) :
     stableClosure A s ⊆ t ↔ s ⊆ t :=
   ⟨fun h ↦ (subset_stableClosure s).trans h, fun hst _ hx ↦ mem_stableClosure.1 hx t hst ht⟩
+
 lemma stableClosure_minimal {s t : Set B} (hst : s ⊆ t) (ht : IsStable A t) :
     stableClosure A s ⊆ t := (stableClosure_subset_iff ht).2 hst
+
 @[gcongr] lemma stableClosure_mono {s t : Set B} (h : s ⊆ t) :
     stableClosure A s ⊆ stableClosure A t :=
   stableClosure_minimal (h.trans (subset_stableClosure t)) (isStable_stableClosure t)
+
 @[simp] lemma IsStable.stableClosure_eq {s : Set B} (hs : IsStable A s) :
     stableClosure A s = s :=
   Subset.antisymm (stableClosure_minimal Subset.rfl hs) (subset_stableClosure s)
+
 @[simp] lemma stableClosure_idem (s : Set B) :
     stableClosure A (stableClosure A s) = stableClosure A s :=
   (isStable_stableClosure s).stableClosure_eq
+
 lemma stableClosure_empty : stableClosure A (∅ : Set B) = ∅ := isStable_empty.stableClosure_eq
+
 lemma stableClosure_univ : stableClosure A (Set.univ : Set B) = Set.univ :=
   isStable_univ.stableClosure_eq
 

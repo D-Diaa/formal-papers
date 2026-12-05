@@ -170,18 +170,25 @@ def eval {A : Type*} [Ring A] [Star A] [SMul ℂ A] {n : ℕ} (v : Fin n → A) 
 
 @[simp] lemma eval_var {A : Type*} [Ring A] [Star A] [SMul ℂ A] {n : ℕ} (v : Fin n → A)
     (i : Fin n) : (var i).eval v = v i := rfl
+
 @[simp] lemma eval_zero {A : Type*} [Ring A] [Star A] [SMul ℂ A] {n : ℕ} (v : Fin n → A) :
     (zero : TracialTerm n).eval v = 0 := rfl
+
 @[simp] lemma eval_one {A : Type*} [Ring A] [Star A] [SMul ℂ A] {n : ℕ} (v : Fin n → A) :
     (one : TracialTerm n).eval v = 1 := rfl
+
 @[simp] lemma eval_add {A : Type*} [Ring A] [Star A] [SMul ℂ A] {n : ℕ} (v : Fin n → A)
     (t₁ t₂ : TracialTerm n) : (add t₁ t₂).eval v = t₁.eval v + t₂.eval v := rfl
+
 @[simp] lemma eval_sub {A : Type*} [Ring A] [Star A] [SMul ℂ A] {n : ℕ} (v : Fin n → A)
     (t₁ t₂ : TracialTerm n) : (sub t₁ t₂).eval v = t₁.eval v - t₂.eval v := rfl
+
 @[simp] lemma eval_mul {A : Type*} [Ring A] [Star A] [SMul ℂ A] {n : ℕ} (v : Fin n → A)
     (t₁ t₂ : TracialTerm n) : (mul t₁ t₂).eval v = t₁.eval v * t₂.eval v := rfl
+
 @[simp] lemma eval_star {A : Type*} [Ring A] [Star A] [SMul ℂ A] {n : ℕ} (v : Fin n → A)
     (t : TracialTerm n) : (star t).eval v = Star.star (t.eval v) := rfl
+
 @[simp] lemma eval_smul {A : Type*} [Ring A] [Star A] [SMul ℂ A] {n : ℕ} (v : Fin n → A)
     (c : ℂ) (t : TracialTerm n) : (smul c t).eval v = c • t.eval v := rfl
 
@@ -260,21 +267,26 @@ noncomputable def eval {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ
 @[simp] lemma eval_dist₂ {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {n : ℕ} (t₁ t₂ : TracialTerm n) (M : VonNeumannAlgebra H) (τ : M →ₚ[ℂ] ℂ)
     (v : Fin n → M) : (dist₂ t₁ t₂).eval M τ v = tracialL2Norm τ (t₁.eval v - t₂.eval v) := rfl
+
 @[simp] lemma eval_reTrace {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {n : ℕ} (t : TracialTerm n) (M : VonNeumannAlgebra H) (τ : M →ₚ[ℂ] ℂ)
     (v : Fin n → M) : (reTrace t).eval M τ v = (τ (t.eval v)).re := rfl
+
 @[simp] lemma eval_imTrace {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {n : ℕ} (t : TracialTerm n) (M : VonNeumannAlgebra H) (τ : M →ₚ[ℂ] ℂ)
     (v : Fin n → M) : (imTrace t).eval M τ v = (τ (t.eval v)).im := rfl
+
 @[simp] lemma eval_connective {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {n k : ℕ} (u : (Fin k → ℝ) → ℝ) (hu : Continuous u)
     (φs : Fin k → TracialFormula n) (M : VonNeumannAlgebra H) (τ : M →ₚ[ℂ] ℂ) (v : Fin n → M) :
     (connective u hu φs).eval M τ v = u (fun j ↦ (φs j).eval M τ v) := rfl
+
 @[simp] lemma eval_supBall {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {n : ℕ} (r : ℝ≥0) (φ : TracialFormula (n + 1)) (M : VonNeumannAlgebra H)
     (τ : M →ₚ[ℂ] ℂ) (v : Fin n → M) :
     (supBall r φ).eval M τ v =
       sSup ((fun x : M ↦ φ.eval M τ (Fin.snoc v x)) '' {x : M | ‖x‖ ≤ r}) := rfl
+
 @[simp] lemma eval_infBall {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {n : ℕ} (r : ℝ≥0) (φ : TracialFormula (n + 1)) (M : VonNeumannAlgebra H)
     (τ : M →ₚ[ℂ] ℂ) (v : Fin n → M) :

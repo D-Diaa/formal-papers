@@ -1182,6 +1182,7 @@ def e1 (R : Type*) [CommRing R] : AffOne R := equiv.symm (1, 0)
 def e2 (R : Type*) [CommRing R] : AffOne R := equiv.symm (0, 1)
 
 @[simp, grind =] theorem equiv_e1 {R : Type*} [CommRing R] : equiv (e1 R) = (1, 0) := by rfl
+
 @[simp, grind =] theorem equiv_e2 {R : Type*} [CommRing R] : equiv (e2 R) = (0, 1) := by rfl
 
 /-- First dual basis functional `e¹ : AffOne R →ₗ[R] R` sending `(a₁, a₂)` to `a₁`. -/
@@ -1199,8 +1200,11 @@ def e2Dual (R : Type*) [CommRing R] : Module.Dual R (AffOne R) :=
     e2Dual R p = (equiv p).2 := by rfl
 
 @[grind =] theorem e1Dual_e1 {R : Type*} [CommRing R] : e1Dual R (e1 R) = 1 := by simp
+
 @[grind =] theorem e1Dual_e2 {R : Type*} [CommRing R] : e1Dual R (e2 R) = 0 := by simp
+
 @[grind =] theorem e2Dual_e1 {R : Type*} [CommRing R] : e2Dual R (e1 R) = 0 := by simp
+
 @[grind =] theorem e2Dual_e2 {R : Type*} [CommRing R] : e2Dual R (e2 R) = 1 := by simp
 
 /-- Standard `R`-basis `(e₁, e₂) = ((1, 0), (0, 1))` of `AffOne R`. -/

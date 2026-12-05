@@ -152,33 +152,42 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : Type*}
 /-- Elements of a Köthe function space are equal when their `L⁰(μ)` classes agree. -/
 theorem ext {x y : X} (h : toAEEqFun (μ := μ) x = toAEEqFun (μ := μ) y) : x = y :=
   toAEEqFun_injective h
+
 /-- Elements of a Köthe function space are equal when their representatives agree `μ`-a.e. -/
 theorem ext_ae {x y : X} (h : (toAEEqFun (μ := μ) x : Ω → ℝ) =ᵐ[μ] toAEEqFun (μ := μ) y) : x = y :=
   ext (AEEqFun.ext h)
+
 /-- Injectivity equivalence for `KoetheFunctionSpace.toAEEqFun`. -/
 @[simp, grind =] theorem toAEEqFun_inj {x y : X} :
     toAEEqFun (μ := μ) x = toAEEqFun (μ := μ) y ↔ x = y := toAEEqFun_injective.eq_iff
+
 /-- An element of `X` vanishes in `L⁰(μ)` if and only if it is zero in `X`. -/
 @[simp, grind =] theorem toAEEqFun_eq_zero {x : X} : toAEEqFun (μ := μ) x = 0 ↔ x = 0 := by
   rw [← map_zero (toAEEqFun (μ := μ) (X := X)), toAEEqFun_inj]
+
 /-- Order reflection and preservation of `KoetheFunctionSpace.toAEEqFun`. -/
 @[simp, grind =] theorem toAEEqFun_le_toAEEqFun {x y : X} :
     toAEEqFun (μ := μ) x ≤ toAEEqFun (μ := μ) y ↔ x ≤ y := (le_iff_toAEEqFun_le x y).symm
+
 /-- Nonnegativity in `X` is equivalent to `μ`-a.e. nonnegativity in `L⁰(μ)`. -/
 theorem nonneg_iff_toAEEqFun_nonneg {x : X} : 0 ≤ x ↔ 0 ≤ toAEEqFun (μ := μ) x := by
   rw [le_iff_toAEEqFun_le (μ := μ), map_zero]
+
 /-- Simp normal form for nonnegativity of `toAEEqFun x` in `L⁰(μ)`. -/
 @[simp, grind =] theorem toAEEqFun_nonneg {x : X} : 0 ≤ toAEEqFun (μ := μ) x ↔ 0 ≤ x :=
   nonneg_iff_toAEEqFun_nonneg.symm
+
 /-- Almost-everywhere inequality of representatives characterizes `x ≤ y` in `X`. -/
 theorem ae_le_iff_le {x y : X} :
     (toAEEqFun (μ := μ) x : Ω → ℝ) ≤ᵐ[μ] toAEEqFun (μ := μ) y ↔ x ≤ y := by
   rw [AEEqFun.coeFn_le, toAEEqFun_le_toAEEqFun]
+
 /-- Almost-everywhere nonnegativity of a representative characterizes `0 ≤ x` in `X`. -/
 theorem ae_nonneg_iff_nonneg {x : X} : (0 : Ω → ℝ) ≤ᵐ[μ] toAEEqFun (μ := μ) x ↔ 0 ≤ x := by
   rw [nonneg_iff_toAEEqFun_nonneg (μ := μ), ← AEEqFun.coeFn_le]
   have h0 : ((0 : Ω →ₘ[μ] ℝ) : Ω → ℝ) =ᵐ[μ] (0 : Ω → ℝ) := AEEqFun.coeFn_zero
   exact ⟨h0.trans_le, h0.symm.trans_le⟩
+
 private lemma abs_le_abs_iff_ae {a b : Ω →ₘ[μ] ℝ} : |a| ≤ |b| ↔ ∀ᵐ ω ∂μ, |a ω| ≤ |b ω| := by
   rw [← AEEqFun.coeFn_le]
   exact ⟨fun h ↦ by filter_upwards [h, AEEqFun.coeFn_abs a, AEEqFun.coeFn_abs b] with ω hω ha hb
@@ -227,25 +236,31 @@ private lemma abs_le_abs_iff_ae {a b : Ω →ₘ[μ] ℝ} : |a| ≤ |b| ↔ ∀�
     toAEEqFun (μ := μ) |x| = |toAEEqFun (μ := μ) x| := by
   change toAEEqFun (μ := μ) (x ⊔ -x) = toAEEqFun (μ := μ) x ⊔ -toAEEqFun (μ := μ) x
   rw [toAEEqFun_sup, map_neg]
+
 /-- The canonical embedding `toAEEqFun : X →ₗ[ℝ] (Ω →ₘ[μ] ℝ)` preserves positive parts `x⁺`. -/
 @[simp, grind =] theorem toAEEqFun_posPart (x : X) :
     toAEEqFun (μ := μ) x⁺ = (toAEEqFun (μ := μ) x)⁺ := by
   rw [posPart_def, posPart_def, toAEEqFun_sup, map_zero]
+
 /-- The canonical embedding `toAEEqFun : X →ₗ[ℝ] (Ω →ₘ[μ] ℝ)` preserves negative parts `x⁻`. -/
 @[simp, grind =] theorem toAEEqFun_negPart (x : X) :
     toAEEqFun (μ := μ) x⁻ = (toAEEqFun (μ := μ) x)⁻ := by
   rw [negPart_def, negPart_def, toAEEqFun_sup, map_neg, map_zero]
+
 /-- Explicit `x ⊔ 0` form of positive-part preservation for `toAEEqFun`. -/
 theorem toAEEqFun_sup_zero (x : X) : toAEEqFun (μ := μ) (x ⊔ 0) = toAEEqFun (μ := μ) x ⊔ 0 := by
   rw [toAEEqFun_sup, map_zero]
+
 /-- Explicit `(-x) ⊔ 0` form of negative-part preservation for `toAEEqFun`. -/
 theorem toAEEqFun_neg_sup_zero (x : X) :
     toAEEqFun (μ := μ) ((-x) ⊔ 0) = (-toAEEqFun (μ := μ) x) ⊔ 0 := by
   rw [toAEEqFun_sup, map_neg, map_zero]
+
 /-- Solid norm monotonicity: `|toAEEqFun x| ≤ |toAEEqFun y|` implies `‖x‖ ≤ ‖y‖`. -/
 theorem norm_le_norm_of_abs_toAEEqFun_le {x y : X}
     (h : |toAEEqFun (μ := μ) x| ≤ |toAEEqFun (μ := μ) y|) : ‖x‖ ≤ ‖y‖ := by
   rw [← toAEEqFun_abs, ← toAEEqFun_abs, toAEEqFun_le_toAEEqFun] at h; exact HasSolidNorm.solid h
+
 /-- Solid norm equality: `|toAEEqFun x| = |toAEEqFun y|` implies `‖x‖ = ‖y‖`. -/
 theorem norm_eq_norm_of_abs_toAEEqFun_eq {x y : X}
     (h : |toAEEqFun (μ := μ) x| = |toAEEqFun (μ := μ) y|) : ‖x‖ = ‖y‖ :=
@@ -254,13 +269,16 @@ theorem norm_eq_norm_of_abs_toAEEqFun_eq {x y : X}
 /-- Preimage constructor in `X` for `h ∈ L⁰(μ)` given `|h| ≤ |toAEEqFun g|`. -/
 @[expose] def ofAbsLe {h : Ω →ₘ[μ] ℝ} {g : X} (hle : |h| ≤ |toAEEqFun (μ := μ) g|) : X :=
   (exists_of_abs_le h g hle).choose
+
 /-- Defining identity for `KoetheFunctionSpace.ofAbsLe`. -/
 theorem ofAbsLe_def {h : Ω →ₘ[μ] ℝ} {g : X} (hle : |h| ≤ |toAEEqFun (μ := μ) g|) :
     ofAbsLe hle = (exists_of_abs_le h g hle).choose := rfl
+
 /-- The `L⁰(μ)` class of `ofAbsLe hle` is `h`. -/
 @[simp, grind =] theorem toAEEqFun_ofAbsLe {h : Ω →ₘ[μ] ℝ} {g : X}
     (hle : |h| ≤ |toAEEqFun (μ := μ) g|) : toAEEqFun (μ := μ) (ofAbsLe hle) = h :=
   (exists_of_abs_le h g hle).choose_spec
+
 /-- Norm contraction bound for `ofAbsLe`: `‖ofAbsLe hle‖ ≤ ‖g‖`. -/
 theorem norm_ofAbsLe_le {h : Ω →ₘ[μ] ℝ} {g : X} (hle : |h| ≤ |toAEEqFun (μ := μ) g|) :
     ‖ofAbsLe hle‖ ≤ ‖g‖ :=
@@ -271,15 +289,18 @@ theorem norm_ofAbsLe_le {h : Ω →ₘ[μ] ℝ} {g : X} (hle : |h| ≤ |toAEEqFu
 private abbrev indicatorAEEqFun {A : Set Ω} (hA : MeasurableSet A) (f : X) : Ω →ₘ[μ] ℝ :=
   AEEqFun.mk (A.indicator (toAEEqFun (μ := μ) f))
     ((toAEEqFun (μ := μ) f).aestronglyMeasurable.indicator hA)
+
 private lemma coeFn_indicatorAEEqFun {A : Set Ω} (hA : MeasurableSet A) (f : X) :
     (indicatorAEEqFun (μ := μ) hA f : Ω → ℝ) =ᵐ[μ] A.indicator (toAEEqFun (μ := μ) f) :=
   AEEqFun.coeFn_mk _ _
+
 private lemma indicatorAEEqFun_abs_le {A : Set Ω} (hA : MeasurableSet A) (f : X) :
     |indicatorAEEqFun (μ := μ) hA f| ≤ |toAEEqFun (μ := μ) f| := by
   rw [abs_le_abs_iff_ae]
   filter_upwards [coeFn_indicatorAEEqFun (μ := μ) hA f] with ω hω
   rw [hω]; simpa only [Real.norm_eq_abs] using
     norm_indicator_le_norm_self (s := A) (toAEEqFun (μ := μ) f : Ω → ℝ) ω
+
 private lemma ae_not_mem_inter_of_aeDisjoint {A B : Set Ω} (hAB : AEDisjoint μ A B) :
     ∀ᵐ ω ∂μ, ω ∉ A ∩ B := by
   rw [ae_iff, show {ω : Ω | ¬ ω ∉ A ∩ B} = A ∩ B by ext; simp]; exact hAB
@@ -414,6 +435,7 @@ theorem abs_indicator_inf_abs_indicator_of_disjoint {A B : Set Ω}
 private abbrev seqInfAEEqFun (g : ℕ → X) : Ω →ₘ[μ] ℝ :=
   AEEqFun.mk (fun ω ↦ ⨅ n, toAEEqFun (μ := μ) (g n) ω)
     (Measurable.iInf fun n ↦ (toAEEqFun (μ := μ) (g n)).measurable).aestronglyMeasurable
+
 private lemma seqInf_mk_abs_le (g : ℕ → X) (w : X)
     (hg : ∀ n, |toAEEqFun (μ := μ) (g n)| ≤ |toAEEqFun (μ := μ) w|) :
     |seqInfAEEqFun (μ := μ) g| ≤ |toAEEqFun (μ := μ) w| := by
@@ -517,19 +539,23 @@ variable (μ X) in
 /-- Order-unit element in a Banach function space `X` over `(Ω, μ)` with `L⁰(μ)` class `1`. -/
 @[expose] def constOne : X :=
   (IsBanachFunctionSpace.exists_toAEEqFun_eq_const_one (μ := μ) (X := X)).choose
+
 /-- Defining identity for `constOne μ X`. -/
 theorem constOne_def : constOne μ X =
     (IsBanachFunctionSpace.exists_toAEEqFun_eq_const_one (μ := μ) (X := X)).choose := rfl
+
 /-- The `L⁰(μ)` class of `constOne μ X` is `AEEqFun.const Ω 1`. -/
 @[simp, grind =] theorem toAEEqFun_constOne :
     toAEEqFun (μ := μ) (constOne μ X) = AEEqFun.const Ω (1 : ℝ) :=
   (IsBanachFunctionSpace.exists_toAEEqFun_eq_const_one (μ := μ) (X := X)).choose_spec
+
 variable (μ X) in
 /-- The order unit `constOne μ X` is nonnegative in `X`. -/
 theorem constOne_nonneg : 0 ≤ constOne μ X := by
   rw [nonneg_iff_toAEEqFun_nonneg (μ := μ), toAEEqFun_constOne, ← AEEqFun.coeFn_le]
   have h0 : ((0 : Ω →ₘ[μ] ℝ) : Ω → ℝ) =ᵐ[μ] (0 : Ω → ℝ) := AEEqFun.coeFn_zero
   filter_upwards [h0, AEEqFun.coeFn_const Ω (1 : ℝ)] with ω h0ω h1ω; simp [h0ω, h1ω]
+
 /-- Lattice absolute value of `constOne μ X` equals `constOne μ X`. -/
 @[simp, grind =] theorem abs_constOne : |constOne μ X| = constOne μ X :=
   abs_of_nonneg (constOne_nonneg μ X)
@@ -537,18 +563,23 @@ theorem constOne_nonneg : 0 ≤ constOne μ X := by
 variable (μ X) in
 /-- Constant-function element `c • 1` in a Banach function space `X` over `(Ω, μ)`. -/
 @[expose] def const (c : ℝ) : X := c • constOne μ X
+
 /-- Defining identity for `const μ X c`. -/
 theorem const_def (c : ℝ) : const μ X c = c • constOne μ X := rfl
+
 /-- The `L⁰(μ)` class of `const μ X c` is `AEEqFun.const Ω c`. -/
 @[simp, grind =] theorem toAEEqFun_const (c : ℝ) :
     toAEEqFun (μ := μ) (const μ X c) = AEEqFun.const Ω c := by
   rw [const_def, map_smul, toAEEqFun_constOne]; apply AEEqFun.ext
   filter_upwards [AEEqFun.coeFn_smul c (AEEqFun.const Ω (1 : ℝ)),
     AEEqFun.coeFn_const Ω (1 : ℝ), AEEqFun.coeFn_const Ω c] with ω hsm h1 hc; simp [hsm, h1, hc]
+
 /-- `const μ X 0` is zero. -/
 @[simp, grind =] theorem const_zero : const μ X 0 = 0 := zero_smul ℝ (constOne μ X)
+
 /-- `const μ X 1` is `constOne μ X`. -/
 @[simp, grind =] theorem const_one : const μ X 1 = constOne μ X := one_smul ℝ (constOne μ X)
+
 /-- Norm of `const μ X c` in terms of `constOne μ X`. -/
 theorem norm_const (c : ℝ) : ‖const μ X c‖ = |c| * ‖constOne μ X‖ := by
   rw [const_def, norm_smul, Real.norm_eq_abs]
@@ -557,9 +588,11 @@ variable (μ X) in
 /-- Indicator-constant element `c · 1_A` in a Banach function space `X` over `(Ω, μ)`. -/
 @[expose] def indicatorConst {A : Set Ω} (hA : MeasurableSet A) (c : ℝ) : X :=
   (indicator (μ := μ) hA) (const μ X c)
+
 /-- Defining identity for `indicatorConst μ X hA c`. -/
 theorem indicatorConst_def {A : Set Ω} (hA : MeasurableSet A) (c : ℝ) :
     indicatorConst μ X hA c = (indicator (μ := μ) hA) (const μ X c) := rfl
+
 /-- The `L⁰(μ)` class of `indicatorConst μ X hA c` is `AEEqFun.mk (A.indicator fun _ ↦ c) _`. -/
 theorem toAEEqFun_indicatorConst_eq_mk {A : Set Ω} (hA : MeasurableSet A) (c : ℝ) :
     toAEEqFun (μ := μ) (indicatorConst μ X hA c) =
@@ -567,21 +600,26 @@ theorem toAEEqFun_indicatorConst_eq_mk {A : Set Ω} (hA : MeasurableSet A) (c : 
   rw [indicatorConst_def, toAEEqFun_indicator_eq_mk]; refine AEEqFun.mk_eq_mk.mpr ?_
   simp only [toAEEqFun_const]; filter_upwards [AEEqFun.coeFn_const Ω c] with ω hω
   by_cases hωA : ω ∈ A <;> simp [hωA, hω]
+
 /-- Representative characterization of `indicatorConst μ X hA c`. -/
 theorem coeFn_toAEEqFun_indicatorConst {A : Set Ω} (hA : MeasurableSet A) (c : ℝ) :
     (toAEEqFun (μ := μ) (indicatorConst μ X hA c) : Ω → ℝ) =ᵐ[μ] A.indicator fun _ ↦ c := by
   rw [toAEEqFun_indicatorConst_eq_mk]; exact AEEqFun.coeFn_mk _ _
+
 /-- `indicatorConst` with scalar `0` is `0`. -/
 @[simp, grind =] theorem indicatorConst_zero {A : Set Ω} (hA : MeasurableSet A) :
     indicatorConst μ X hA 0 = 0 := by rw [indicatorConst_def, const_zero, map_zero]
+
 /-- `indicatorConst` on `∅` is `0`. -/
 @[simp, grind =] theorem indicatorConst_empty (c : ℝ) :
     indicatorConst μ X MeasurableSet.empty c = 0 := by
   rw [indicatorConst_def, indicator_empty, zero_apply]
+
 /-- `indicatorConst` on `Set.univ` is `const μ X c`. -/
 @[simp, grind =] theorem indicatorConst_univ (c : ℝ) :
     indicatorConst μ X MeasurableSet.univ c = const μ X c := by
   rw [indicatorConst_def, indicator_univ, ContinuousLinearMap.id_apply]
+
 /-- Norm bound for `indicatorConst`: `‖indicatorConst μ X hA c‖ ≤ |c| * ‖constOne μ X‖`. -/
 theorem norm_indicatorConst_le {A : Set Ω} (hA : MeasurableSet A) (c : ℝ) :
     ‖indicatorConst μ X hA c‖ ≤ |c| * ‖constOne μ X‖ :=
@@ -627,19 +665,23 @@ theorem norm_ofLpTop_apply_le (h : Lp ℝ ∞ μ) : ‖ofLpTop μ X h‖ ≤ ‖
   change ‖ofAbsLe (ofLpTop_abs_le (μ := μ) (X := X) h)‖ ≤ _
   exact (norm_ofAbsLe_le (ofLpTop_abs_le (μ := μ) (X := X) h)).trans_eq <| by
     rw [norm_const, abs_of_nonneg (norm_nonneg h)]
+
 private lemma simpleFunc_memLp_top (s : SimpleFunc Ω ℝ) : MemLp s ∞ μ :=
   memLp_top_of_bound s.aestronglyMeasurable (∑ r ∈ s.range, |r|) (Eventually.of_forall fun ω ↦ by
     rw [Real.norm_eq_abs]; exact Finset.single_le_sum (fun r _ ↦ abs_nonneg r) (s.mem_range_self ω))
+
 variable (μ X) in
 /-- Canonical linear embedding `SimpleFunc Ω ℝ →ₗ[ℝ] X` into a Banach function space `X`. -/
 def ofSimpleFunc : SimpleFunc Ω ℝ →ₗ[ℝ] X where
   toFun s := ofLpTop μ X ((simpleFunc_memLp_top (μ := μ) s).toLp s)
   map_add' _ _ := ext (μ := μ) (by simp only [toAEEqFun_ofLpTop, map_add]; rfl)
   map_smul' _ _ := ext (μ := μ) (by simp only [toAEEqFun_ofLpTop, RingHom.id_apply, map_smul]; rfl)
+
 /-- The `L⁰(μ)` class of `ofSimpleFunc μ X s` is `AEEqFun.mk s s.aestronglyMeasurable`. -/
 @[simp, grind =] theorem toAEEqFun_ofSimpleFunc (s : SimpleFunc Ω ℝ) :
     toAEEqFun (μ := μ) (ofSimpleFunc μ X s) = AEEqFun.mk s s.aestronglyMeasurable :=
   toAEEqFun_ofLpTop ((simpleFunc_memLp_top (μ := μ) s).toLp s)
+
 /-- Representative characterization of `ofSimpleFunc μ X s`. -/
 theorem coeFn_toAEEqFun_ofSimpleFunc (s : SimpleFunc Ω ℝ) :
     (toAEEqFun (μ := μ) (ofSimpleFunc μ X s) : Ω → ℝ) =ᵐ[μ] s := by

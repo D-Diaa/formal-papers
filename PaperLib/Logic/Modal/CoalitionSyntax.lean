@@ -404,56 +404,95 @@ variable (φ ψ : Formula Sig Point Val) (a : VarSymb) (t₁ t₂ : Term Val) (P
   (args : Fin (Sig.arity P) → Term Val) (κ : CtxValuation Sig Point Val)
 
 @[simp, grind =] lemma depth_tvB : (tvB : Formula Sig Point Val).depth = 0 := by rfl
+
 @[simp, grind =] lemma depth_eq : (eq t₁ t₂ : Formula Sig Point Val).depth = 0 := by rfl
+
 @[simp, grind =] lemma depth_pred : (pred P args : Formula Sig Point Val).depth = 0 := by rfl
+
 @[simp, grind =] lemma depth_neg : φ.neg.depth = φ.depth + 1 := by rfl
+
 @[simp, grind =] lemma depth_modT : φ.modT.depth = φ.depth + 1 := by rfl
+
 @[simp, grind =] lemma depth_someone : φ.someone.depth = φ.depth + 1 := by rfl
+
 @[simp, grind =] lemma depth_quorum : φ.quorum.depth = φ.depth + 1 := by rfl
+
 @[simp, grind =] lemma depth_exists : (Formula.exists a φ).depth = φ.depth + 1 := by rfl
+
 @[simp, grind =] lemma depth_disj : (φ.disj ψ).depth = max φ.depth ψ.depth + 1 := by rfl
+
 @[simp, grind =] lemma depth_yesterday : φ.yesterday.depth = φ.depth + 1 := by rfl
+
 @[simp, grind =] lemma depth_tomorrow : φ.tomorrow.depth = φ.depth + 1 := by rfl
+
 @[simp, grind =] lemma depth_fvar : (fvar : Formula Sig Point Val).depth = 0 := by rfl
+
 @[simp, grind =] lemma depth_mu : φ.mu.depth = φ.depth + 1 := by rfl
+
 @[simp, grind =] lemma depth_ctxVal : (ctxVal κ).depth = 0 := by rfl
 
 @[simp, grind =] lemma freeVars_tvB : (tvB : Formula Sig Point Val).freeVars = ∅ := by rfl
+
 @[simp, grind =] lemma freeVars_eq :
     (eq t₁ t₂ : Formula Sig Point Val).freeVars = t₁.freeVars ∪ t₂.freeVars := by rfl
+
 @[simp, grind =] lemma freeVars_pred : (pred P args : Formula Sig Point Val).freeVars =
     Finset.univ.biUnion fun j : Fin (Sig.arity P) ↦ (args j).freeVars := by rfl
+
 @[simp, grind =] lemma freeVars_neg : φ.neg.freeVars = φ.freeVars := by rfl
+
 @[simp, grind =] lemma freeVars_modT : φ.modT.freeVars = φ.freeVars := by rfl
+
 @[simp, grind =] lemma freeVars_someone : φ.someone.freeVars = φ.freeVars := by rfl
+
 @[simp, grind =] lemma freeVars_quorum : φ.quorum.freeVars = φ.freeVars := by rfl
+
 @[simp, grind =] lemma freeVars_exists :
     (Formula.exists a φ).freeVars = φ.freeVars.erase a := by rfl
+
 @[simp, grind =] lemma freeVars_disj :
     (φ.disj ψ).freeVars = φ.freeVars ∪ ψ.freeVars := by rfl
+
 @[simp, grind =] lemma freeVars_yesterday : φ.yesterday.freeVars = φ.freeVars := by rfl
+
 @[simp, grind =] lemma freeVars_tomorrow : φ.tomorrow.freeVars = φ.freeVars := by rfl
+
 @[simp, grind =] lemma freeVars_fvar : (fvar : Formula Sig Point Val).freeVars = ∅ := by rfl
+
 @[simp, grind =] lemma freeVars_mu : φ.mu.freeVars = φ.freeVars := by rfl
+
 @[simp, grind =] lemma freeVars_ctxVal : (ctxVal κ).freeVars = ∅ := by rfl
 
 @[simp, grind =] lemma allVars_tvB : (tvB : Formula Sig Point Val).allVars = ∅ := by rfl
+
 @[simp, grind =] lemma allVars_eq :
     (eq t₁ t₂ : Formula Sig Point Val).allVars = t₁.freeVars ∪ t₂.freeVars := by rfl
+
 @[simp, grind =] lemma allVars_pred : (pred P args : Formula Sig Point Val).allVars =
     Finset.univ.biUnion fun j : Fin (Sig.arity P) ↦ (args j).freeVars := by rfl
+
 @[simp, grind =] lemma allVars_neg : φ.neg.allVars = φ.allVars := by rfl
+
 @[simp, grind =] lemma allVars_modT : φ.modT.allVars = φ.allVars := by rfl
+
 @[simp, grind =] lemma allVars_someone : φ.someone.allVars = φ.allVars := by rfl
+
 @[simp, grind =] lemma allVars_quorum : φ.quorum.allVars = φ.allVars := by rfl
+
 @[simp, grind =] lemma allVars_exists :
     (Formula.exists a φ).allVars = insert a φ.allVars := by rfl
+
 @[simp, grind =] lemma allVars_disj :
     (φ.disj ψ).allVars = φ.allVars ∪ ψ.allVars := by rfl
+
 @[simp, grind =] lemma allVars_yesterday : φ.yesterday.allVars = φ.allVars := by rfl
+
 @[simp, grind =] lemma allVars_tomorrow : φ.tomorrow.allVars = φ.allVars := by rfl
+
 @[simp, grind =] lemma allVars_fvar : (fvar : Formula Sig Point Val).allVars = ∅ := by rfl
+
 @[simp, grind =] lemma allVars_mu : φ.mu.allVars = φ.allVars := by rfl
+
 @[simp, grind =] lemma allVars_ctxVal : (ctxVal κ).allVars = ∅ := by rfl
 
 theorem freeVars_subset_allVars : φ.freeVars ⊆ φ.allVars := by
@@ -464,23 +503,36 @@ theorem freeVars_subset_allVars : φ.freeVars ⊆ φ.allVars := by
 
 @[simp, grind =] lemma hasFreeFVar_tvB :
     (tvB : Formula Sig Point Val).hasFreeFVar = false := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_eq :
     (eq t₁ t₂ : Formula Sig Point Val).hasFreeFVar = false := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_pred :
     (pred P args : Formula Sig Point Val).hasFreeFVar = false := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_neg : φ.neg.hasFreeFVar = φ.hasFreeFVar := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_modT : φ.modT.hasFreeFVar = φ.hasFreeFVar := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_someone : φ.someone.hasFreeFVar = φ.hasFreeFVar := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_quorum : φ.quorum.hasFreeFVar = φ.hasFreeFVar := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_exists :
     (Formula.exists a φ).hasFreeFVar = φ.hasFreeFVar := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_disj :
     (φ.disj ψ).hasFreeFVar = (φ.hasFreeFVar || ψ.hasFreeFVar) := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_yesterday : φ.yesterday.hasFreeFVar = φ.hasFreeFVar := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_tomorrow : φ.tomorrow.hasFreeFVar = φ.hasFreeFVar := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_fvar :
     (fvar : Formula Sig Point Val).hasFreeFVar = true := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_mu : φ.mu.hasFreeFVar = false := by rfl
+
 @[simp, grind =] lemma hasFreeFVar_ctxVal : (ctxVal κ).hasFreeFVar = false := by rfl
 
 lemma isClosed_def : φ.IsClosed = (φ.freeVars = ∅ ∧ φ.hasFreeFVar = false) := by rfl
@@ -501,19 +553,29 @@ lemma isClosed_def : φ.IsClosed = (φ.freeVars = ∅ ∧ φ.hasFreeFVar = false
   exact ⟨fun h j x hx ↦ h x j hx, fun h x j hx ↦ h j x hx⟩
 
 @[simp] lemma isClosed_neg : φ.neg.IsClosed ↔ φ.IsClosed := by simp [isClosed_iff]
+
 @[simp] lemma isClosed_modT : φ.modT.IsClosed ↔ φ.IsClosed := by simp [isClosed_iff]
+
 @[simp] lemma isClosed_someone : φ.someone.IsClosed ↔ φ.IsClosed := by simp [isClosed_iff]
+
 @[simp] lemma isClosed_quorum : φ.quorum.IsClosed ↔ φ.IsClosed := by simp [isClosed_iff]
+
 @[simp] lemma isClosed_exists :
     (Formula.exists a φ).IsClosed ↔ φ.freeVars ⊆ {a} ∧ φ.hasFreeFVar = false := by
   simp [isClosed_iff, erase_eq_empty_iff_subset_singleton]
+
 @[simp] lemma isClosed_disj : (φ.disj ψ).IsClosed ↔ φ.IsClosed ∧ ψ.IsClosed := by
   simp [isClosed_iff]; tauto
+
 @[simp] lemma isClosed_yesterday : φ.yesterday.IsClosed ↔ φ.IsClosed := by simp [isClosed_iff]
+
 @[simp] lemma isClosed_tomorrow : φ.tomorrow.IsClosed ↔ φ.IsClosed := by simp [isClosed_iff]
+
 @[simp] lemma not_isClosed_fvar : ¬ (fvar : Formula Sig Point Val).IsClosed := by
   simp [isClosed_iff]
+
 @[simp] lemma isClosed_mu : φ.mu.IsClosed ↔ φ.freeVars = ∅ := by simp [isClosed_iff]
+
 @[simp] lemma isClosed_ctxVal : (ctxVal κ).IsClosed := by simp [isClosed_iff]
 
 end BasicAccessors
@@ -542,30 +604,43 @@ variable (φ ψ : Formula Sig Point Val) (a b y : VarSymb) (t₁ t₂ : Term Val
 
 @[simp, grind =] lemma renameFree_tvB :
     (tvB : Formula Sig Point Val).renameFree a b = .tvB := by rfl
+
 @[simp, grind =] lemma renameFree_eq : (eq t₁ t₂ : Formula Sig Point Val).renameFree a b =
     .eq (t₁.renameFree a b) (t₂.renameFree a b) := by rfl
+
 @[simp, grind =] lemma renameFree_pred : (pred P args : Formula Sig Point Val).renameFree a b =
     .pred P (fun j ↦ (args j).renameFree a b) := by rfl
+
 @[simp, grind =] lemma renameFree_neg :
     φ.neg.renameFree a b = (φ.renameFree a b).neg := by rfl
+
 @[simp, grind =] lemma renameFree_modT :
     φ.modT.renameFree a b = (φ.renameFree a b).modT := by rfl
+
 @[simp, grind =] lemma renameFree_someone :
     φ.someone.renameFree a b = (φ.renameFree a b).someone := by rfl
+
 @[simp, grind =] lemma renameFree_quorum :
     φ.quorum.renameFree a b = (φ.renameFree a b).quorum := by rfl
+
 @[simp, grind =] lemma renameFree_exists : (Formula.exists y φ).renameFree a b =
     if y = a then .exists y φ else .exists y (φ.renameFree a b) := by rfl
+
 @[simp, grind =] lemma renameFree_disj :
     (φ.disj ψ).renameFree a b = (φ.renameFree a b).disj (ψ.renameFree a b) := by rfl
+
 @[simp, grind =] lemma renameFree_yesterday :
     φ.yesterday.renameFree a b = (φ.renameFree a b).yesterday := by rfl
+
 @[simp, grind =] lemma renameFree_tomorrow :
     φ.tomorrow.renameFree a b = (φ.renameFree a b).tomorrow := by rfl
+
 @[simp, grind =] lemma renameFree_fvar :
     (fvar : Formula Sig Point Val).renameFree a b = .fvar := by rfl
+
 @[simp, grind =] lemma renameFree_mu :
     φ.mu.renameFree a b = (φ.renameFree a b).mu := by rfl
+
 @[simp, grind =] lemma renameFree_ctxVal : (ctxVal κ).renameFree a b = .ctxVal κ := by rfl
 
 @[simp, grind =] theorem depth_renameFree : (φ.renameFree a b).depth = φ.depth := by
@@ -689,18 +764,25 @@ variable (a : VarSymb) (t t₁ t₂ : Term Val) (P : Sig.PredSymb)
 
 lemma substVarTerm_tvB : (tvB : Formula Sig Point Val).substVarTerm a t = .tvB := by
   rw [substVarTerm]
+
 lemma substVarTerm_eq : (eq t₁ t₂ : Formula Sig Point Val).substVarTerm a t =
     .eq (t₁.substVar a t) (t₂.substVar a t) := by rw [substVarTerm]
+
 lemma substVarTerm_pred : (pred P args : Formula Sig Point Val).substVarTerm a t =
     .pred P (fun j ↦ (args j).substVar a t) := by rw [substVarTerm]
+
 lemma substVarTerm_neg :
     φ.neg.substVarTerm a t = (φ.substVarTerm a t).neg := by rw [substVarTerm]
+
 lemma substVarTerm_modT :
     φ.modT.substVarTerm a t = (φ.substVarTerm a t).modT := by rw [substVarTerm]
+
 lemma substVarTerm_someone :
     φ.someone.substVarTerm a t = (φ.substVarTerm a t).someone := by rw [substVarTerm]
+
 lemma substVarTerm_quorum :
     φ.quorum.substVarTerm a t = (φ.substVarTerm a t).quorum := by rw [substVarTerm]
+
 lemma substVarTerm_exists (y : VarSymb) (ψ : Formula Sig Point Val) :
     (Formula.exists y ψ).substVarTerm a t =
       if y = a then .exists y ψ
@@ -709,28 +791,37 @@ lemma substVarTerm_exists (y : VarSymb) (ψ : Formula Sig Point Val) :
         .exists y' ((ψ.renameFree y y').substVarTerm a t)
       else .exists y (ψ.substVarTerm a t) := by
   rw [substVarTerm]
+
 lemma substVarTerm_exists_self :
     (Formula.exists a φ).substVarTerm a t = .exists a φ := by rw [substVarTerm]; simp
+
 lemma substVarTerm_exists_of_notMem {a y : VarSymb} {t : Term Val} (φ : Formula Sig Point Val)
     (hya : y ≠ a) (hy : y ∉ t.freeVars) :
     (Formula.exists y φ).substVarTerm a t = .exists y (φ.substVarTerm a t) := by
   rw [substVarTerm]; simp [hya, hy]
+
 lemma substVarTerm_exists_of_mem {a y : VarSymb} {t : Term Val} (φ : Formula Sig Point Val)
     (hya : y ≠ a) (hy : y ∈ t.freeVars) :
     (Formula.exists y φ).substVarTerm a t =
       let y' := freshVar (insert a (insert y (t.freeVars ∪ φ.allVars)))
       .exists y' ((φ.renameFree y y').substVarTerm a t) := by
   rw [substVarTerm]; simp [hya, hy]
+
 lemma substVarTerm_disj : (φ.disj ψ).substVarTerm a t =
     (φ.substVarTerm a t).disj (ψ.substVarTerm a t) := by rw [substVarTerm]
+
 lemma substVarTerm_yesterday :
     φ.yesterday.substVarTerm a t = (φ.substVarTerm a t).yesterday := by rw [substVarTerm]
+
 lemma substVarTerm_tomorrow :
     φ.tomorrow.substVarTerm a t = (φ.substVarTerm a t).tomorrow := by rw [substVarTerm]
+
 lemma substVarTerm_fvar :
     (fvar : Formula Sig Point Val).substVarTerm a t = .fvar := by rw [substVarTerm]
+
 lemma substVarTerm_mu :
     φ.mu.substVarTerm a t = (φ.substVarTerm a t).mu := by rw [substVarTerm]
+
 lemma substVarTerm_ctxVal : (ctxVal κ).substVarTerm a t = .ctxVal κ := by rw [substVarTerm]
 
 end SubstVarTermAPI
@@ -839,36 +930,51 @@ variable (a : VarSymb) (v : Val) (t₁ t₂ : Term Val) (P : Sig.PredSymb)
 
 @[simp] lemma substVarVal_tvB :
     (tvB : Formula Sig Point Val).substVarVal a v = .tvB := substVarTerm_tvB a _
+
 @[simp] lemma substVarVal_eq : (eq t₁ t₂ : Formula Sig Point Val).substVarVal a v =
     .eq (t₁.substVar a (.val v)) (t₂.substVar a (.val v)) := substVarTerm_eq a (.val v) t₁ t₂
+
 @[simp] lemma substVarVal_pred : (pred P args : Formula Sig Point Val).substVarVal a v =
     .pred P (fun j ↦ (args j).substVar a (.val v)) := substVarTerm_pred a (.val v) P args
+
 @[simp] lemma substVarVal_neg :
     φ.neg.substVarVal a v = (φ.substVarVal a v).neg := substVarTerm_neg a (.val v) φ
+
 @[simp] lemma substVarVal_modT :
     φ.modT.substVarVal a v = (φ.substVarVal a v).modT := substVarTerm_modT a (.val v) φ
+
 @[simp] lemma substVarVal_someone :
     φ.someone.substVarVal a v = (φ.substVarVal a v).someone := substVarTerm_someone a (.val v) φ
+
 @[simp] lemma substVarVal_quorum :
     φ.quorum.substVarVal a v = (φ.substVarVal a v).quorum := substVarTerm_quorum a (.val v) φ
+
 @[simp] lemma substVarVal_exists (y : VarSymb) : (Formula.exists y φ).substVarVal a v =
     if y = a then .exists y φ else .exists y (φ.substVarVal a v) := by
   split_ifs with h
   · subst h; exact substVarTerm_exists_self _ (.val v) φ
   · exact substVarTerm_exists_of_notMem φ h (by simp)
+
 lemma substVarVal_exists_self : (Formula.exists a φ).substVarVal a v = .exists a φ := by simp
+
 lemma substVarVal_exists_ne {y : VarSymb} (hya : y ≠ a) :
     (Formula.exists y φ).substVarVal a v = .exists y (φ.substVarVal a v) := by simp [hya]
+
 @[simp] lemma substVarVal_disj : (φ.disj ψ).substVarVal a v =
     (φ.substVarVal a v).disj (ψ.substVarVal a v) := substVarTerm_disj a (.val v) φ ψ
+
 @[simp] lemma substVarVal_yesterday : φ.yesterday.substVarVal a v =
     (φ.substVarVal a v).yesterday := substVarTerm_yesterday a (.val v) φ
+
 @[simp] lemma substVarVal_tomorrow : φ.tomorrow.substVarVal a v =
     (φ.substVarVal a v).tomorrow := substVarTerm_tomorrow a (.val v) φ
+
 @[simp] lemma substVarVal_fvar :
     (fvar : Formula Sig Point Val).substVarVal a v = .fvar := substVarTerm_fvar a (.val v)
+
 @[simp] lemma substVarVal_mu :
     φ.mu.substVarVal a v = (φ.substVarVal a v).mu := substVarTerm_mu a (.val v) φ
+
 @[simp] lemma substVarVal_ctxVal :
     (ctxVal κ).substVarVal a v = .ctxVal κ := substVarTerm_ctxVal a (.val v) κ
 
@@ -1025,29 +1131,42 @@ variable (κ : CtxValuation Sig Point Val) (φ ψ : Formula Sig Point Val) (a : 
   (t₁ t₂ : Term Val) (P : Sig.PredSymb) (args : Fin (Sig.arity P) → Term Val)
 
 @[simp, grind =] lemma substFVar_tvB : (tvB : Formula Sig Point Val).substFVar κ = .tvB := by rfl
+
 @[simp, grind =] lemma substFVar_eq :
     (eq t₁ t₂ : Formula Sig Point Val).substFVar κ = .eq t₁ t₂ := by rfl
+
 @[simp, grind =] lemma substFVar_pred :
     (pred P args : Formula Sig Point Val).substFVar κ = .pred P args := by rfl
+
 @[simp, grind =] lemma substFVar_neg :
     φ.neg.substFVar κ = (φ.substFVar κ).neg := by rfl
+
 @[simp, grind =] lemma substFVar_modT :
     φ.modT.substFVar κ = (φ.substFVar κ).modT := by rfl
+
 @[simp, grind =] lemma substFVar_someone :
     φ.someone.substFVar κ = (φ.substFVar κ).someone := by rfl
+
 @[simp, grind =] lemma substFVar_quorum :
     φ.quorum.substFVar κ = (φ.substFVar κ).quorum := by rfl
+
 @[simp, grind =] lemma substFVar_exists :
     (Formula.exists a φ).substFVar κ = .exists a (φ.substFVar κ) := by rfl
+
 @[simp, grind =] lemma substFVar_disj :
     (φ.disj ψ).substFVar κ = (φ.substFVar κ).disj (ψ.substFVar κ) := by rfl
+
 @[simp, grind =] lemma substFVar_yesterday :
     φ.yesterday.substFVar κ = (φ.substFVar κ).yesterday := by rfl
+
 @[simp, grind =] lemma substFVar_tomorrow :
     φ.tomorrow.substFVar κ = (φ.substFVar κ).tomorrow := by rfl
+
 @[simp, grind =] lemma substFVar_fvar :
     (fvar : Formula Sig Point Val).substFVar κ = .ctxVal κ := by rfl
+
 @[simp, grind =] lemma substFVar_mu : φ.mu.substFVar κ = .mu φ := by rfl
+
 @[simp, grind =] lemma substFVar_ctxVal (κ' : CtxValuation Sig Point Val) :
     (ctxVal κ').substFVar κ = .ctxVal κ' := by rfl
 

@@ -53,6 +53,7 @@ open scoped ENNReal NNReal Real ComplexConjugate ComplexInnerProductSpace Interv
 namespace Complex
 
 local instance : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
+
 local instance : Fact (1 ≤ (2 : ℝ)) := ⟨one_le_two⟩
 
 /-! ### Gagliardo Fourier multiplier `ω_s(k)` -/

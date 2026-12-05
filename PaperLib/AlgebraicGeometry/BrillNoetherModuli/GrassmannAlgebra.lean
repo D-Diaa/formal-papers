@@ -92,10 +92,13 @@ def deg : BasisH g → ℕ
 
 /-- The unit class `BasisH.one` has cohomological degree $0$. -/
 @[simp] lemma deg_one : (one : BasisH g).deg = 0 := rfl
+
 /-- Each symplectic basis element `BasisH.e a` has cohomological degree $1$. -/
 @[simp] lemma deg_e (a : Fin g) : (e a).deg = 1 := rfl
+
 /-- Each dual symplectic basis element `BasisH.f a` has cohomological degree $1$. -/
 @[simp] lemma deg_f (a : Fin g) : (f a).deg = 1 := rfl
+
 /-- The top class `BasisH.top` has cohomological degree $2$. -/
 @[simp] lemma deg_top : (top : BasisH g).deg = 2 := rfl
 
@@ -114,6 +117,7 @@ def mulCoeff : BasisH g → BasisH g → BasisH g → ℚ
 /-- Left-unit structure constant in $H_g$. -/
 @[simp] lemma mulCoeff_one_left (y z : BasisH g) :
     mulCoeff one y z = if y = z then 1 else 0 := rfl
+
 /-- Right-unit structure constant in $H_g$. -/
 @[simp] lemma mulCoeff_one_right (x z : BasisH g) :
     mulCoeff x one z = if x = z then 1 else 0 := by
@@ -336,30 +340,40 @@ variable {g n : ℕ}
 
 /-- Canonical zero element of `CurvePowerCohom g n`. -/
 instance : Zero (CurvePowerCohom g n) := ⟨⟨0⟩⟩
+
 /-- Canonical coordinatewise addition on `CurvePowerCohom g n`. -/
 instance : Add (CurvePowerCohom g n) := ⟨fun α β ↦ ⟨α.coeff + β.coeff⟩⟩
+
 /-- Canonical coordinatewise negation on `CurvePowerCohom g n`. -/
 instance : Neg (CurvePowerCohom g n) := ⟨fun α ↦ ⟨-α.coeff⟩⟩
+
 /-- Canonical coordinatewise subtraction on `CurvePowerCohom g n`. -/
 instance : Sub (CurvePowerCohom g n) := ⟨fun α β ↦ ⟨α.coeff - β.coeff⟩⟩
+
 /-- Canonical rational scalar multiplication on `CurvePowerCohom g n`. -/
 instance : SMul ℚ (CurvePowerCohom g n) := ⟨fun c α ↦ ⟨c • α.coeff⟩⟩
+
 /-- Canonical integer scalar multiplication on `CurvePowerCohom g n`. -/
 instance : SMul ℤ (CurvePowerCohom g n) := ⟨fun m α ↦ ⟨m • α.coeff⟩⟩
+
 /-- Canonical natural-number scalar multiplication on `CurvePowerCohom g n`. -/
 instance : SMul ℕ (CurvePowerCohom g n) := ⟨fun m α ↦ ⟨m • α.coeff⟩⟩
 
 /-- Every basis coefficient of `0 : CurvePowerCohom g n` vanishes. -/
 @[simp] lemma zero_coeff (w : Fin n → BasisH g) : (0 : CurvePowerCohom g n).coeff w = 0 := rfl
+
 /-- Basis coefficient of a sum in `CurvePowerCohom g n`. -/
 @[simp] lemma add_coeff (α β : CurvePowerCohom g n) (w : Fin n → BasisH g) :
     (α + β).coeff w = α.coeff w + β.coeff w := rfl
+
 /-- Basis coefficient of a negation in `CurvePowerCohom g n`. -/
 @[simp] lemma neg_coeff (α : CurvePowerCohom g n) (w : Fin n → BasisH g) :
     (-α).coeff w = -α.coeff w := rfl
+
 /-- Basis coefficient of a difference in `CurvePowerCohom g n`. -/
 @[simp] lemma sub_coeff (α β : CurvePowerCohom g n) (w : Fin n → BasisH g) :
     (α - β).coeff w = α.coeff w - β.coeff w := rfl
+
 /-- Basis coefficient of a rational scalar multiple in `CurvePowerCohom g n`. -/
 @[simp] lemma smul_coeff (c : ℚ) (α : CurvePowerCohom g n) (w : Fin n → BasisH g) :
     (c • α).coeff w = c * α.coeff w := rfl
@@ -422,6 +436,7 @@ def topWord (g n : ℕ) : Fin n → BasisH g := fun _ ↦ BasisH.top
 
 /-- Canonical multiplicative unit `basis (oneWord g n)` of `CurvePowerCohom g n`. -/
 instance : One (CurvePowerCohom g n) := ⟨basis (oneWord g n)⟩
+
 /-- Canonical Koszul-signed multiplication on `CurvePowerCohom g n`. -/
 instance : Mul (CurvePowerCohom g n) :=
   ⟨fun α β ↦ ⟨fun w ↦ ∑ u : Fin n → BasisH g, ∑ v : Fin n → BasisH g,
@@ -431,6 +446,7 @@ instance : Mul (CurvePowerCohom g n) :=
 lemma mul_coeff (α β : CurvePowerCohom g n) (w : Fin n → BasisH g) :
     (α * β).coeff w = ∑ u : Fin n → BasisH g, ∑ v : Fin n → BasisH g,
       α.coeff u * β.coeff v * wordMulCoeff u v w := rfl
+
 /-- Coefficient formula for the unit element `1 : CurvePowerCohom g n`. -/
 lemma one_coeff (w : Fin n → BasisH g) :
     (1 : CurvePowerCohom g n).coeff w = if w = oneWord g n then 1 else 0 := rfl
@@ -579,20 +595,25 @@ lemma not_isHomog_one_one : ¬ (1 : CurvePowerCohom g n).IsHomog 1 := fun h ↦ 
 /-- Every homogeneous element of even degree is even. -/
 lemma isEven_of_isHomog_even {d : ℕ} (hd : d % 2 = 0) {α : CurvePowerCohom g n}
     (hα : α.IsHomog d) : α.IsEven := fun w hw ↦ hα w (by omega)
+
 /-- Zero is even in `CurvePowerCohom g n`. -/
 lemma isEven_zero : (0 : CurvePowerCohom g n).IsEven := fun _ _ ↦ rfl
+
 /-- The unit `1 : CurvePowerCohom g n` is even. -/
 lemma isEven_one : (1 : CurvePowerCohom g n).IsEven := by
   intro w hw
   rw [one_coeff, ite_eq_right]
   rintro rfl
   simp [wordDeg, oneWord] at hw
+
 /-- The sum of two even elements is even. -/
 lemma isEven_add {α β : CurvePowerCohom g n} (hα : α.IsEven) (hβ : β.IsEven) :
     (α + β).IsEven := fun w hw ↦ by simp [hα w hw, hβ w hw]
+
 /-- The negation of an even element is even. -/
 lemma isEven_neg {α : CurvePowerCohom g n} (hα : α.IsEven) : (-α).IsEven :=
   fun w hw ↦ by simp [hα w hw]
+
 /-- Every rational scalar multiple of an even element is even. -/
 lemma isEven_smul (c : ℚ) {α : CurvePowerCohom g n} (hα : α.IsEven) : (c • α).IsEven :=
   fun w hw ↦ by simp [hα w hw]
@@ -613,17 +634,21 @@ lemma isEven_mul {α β : CurvePowerCohom g n} (hα : α.IsEven) (hβ : β.IsEve
 
 /-- Zero is homogeneous of every degree `d`. -/
 lemma isHomog_zero (d : ℕ) : (0 : CurvePowerCohom g n).IsHomog d := fun _ _ ↦ rfl
+
 /-- The sum of two degree-`d` homogeneous elements is homogeneous of degree `d`. -/
 lemma isHomog_add {d : ℕ} {α β : CurvePowerCohom g n}
     (hα : α.IsHomog d) (hβ : β.IsHomog d) : (α + β).IsHomog d :=
   fun w hw ↦ by simp [hα w hw, hβ w hw]
+
 /-- The negation of a degree-`d` homogeneous element is homogeneous of degree `d`. -/
 lemma isHomog_neg {d : ℕ} {α : CurvePowerCohom g n} (hα : α.IsHomog d) : (-α).IsHomog d :=
   fun w hw ↦ by simp [hα w hw]
+
 /-- The difference of two degree-`d` homogeneous elements is homogeneous of degree `d`. -/
 lemma isHomog_sub {d : ℕ} {α β : CurvePowerCohom g n}
     (hα : α.IsHomog d) (hβ : β.IsHomog d) : (α - β).IsHomog d :=
   fun w hw ↦ by simp [hα w hw, hβ w hw]
+
 /-- Every rational scalar multiple of a degree-`d` homogeneous element has degree `d`. -/
 lemma isHomog_smul {d : ℕ} (c : ℚ) {α : CurvePowerCohom g n} (hα : α.IsHomog d) :
     (c • α).IsHomog d := fun w hw ↦ by simp [hα w hw]
@@ -695,36 +720,50 @@ namespace EvenCohom
 
 /-- Canonical zero element of `EvenCohom g n`. -/
 instance : Zero (EvenCohom g n) := ⟨⟨0, isEven_zero⟩⟩
+
 /-- Canonical unit element of `EvenCohom g n`. -/
 instance : One (EvenCohom g n) := ⟨⟨1, isEven_one⟩⟩
+
 /-- Canonical addition on `EvenCohom g n`. -/
 instance : Add (EvenCohom g n) := ⟨fun a b ↦ ⟨a.val + b.val, isEven_add a.even b.even⟩⟩
+
 /-- Canonical negation on `EvenCohom g n`. -/
 instance : Neg (EvenCohom g n) := ⟨fun a ↦ ⟨-a.val, isEven_neg a.even⟩⟩
+
 /-- Canonical subtraction on `EvenCohom g n`. -/
 instance : Sub (EvenCohom g n) :=
   ⟨fun a b ↦ ⟨a.val - b.val, sub_eq_add_neg a.val b.val ▸ isEven_add a.even (isEven_neg b.even)⟩⟩
+
 /-- Canonical multiplication on `EvenCohom g n`. -/
 instance : Mul (EvenCohom g n) := ⟨fun a b ↦ ⟨a.val * b.val, isEven_mul a.even b.even⟩⟩
+
 /-- Canonical rational scalar multiplication on `EvenCohom g n`. -/
 instance : SMul ℚ (EvenCohom g n) := ⟨fun c a ↦ ⟨c • a.val, isEven_smul c a.even⟩⟩
+
 /-- Canonical integer scalar multiplication on `EvenCohom g n`. -/
 instance : SMul ℤ (EvenCohom g n) := ⟨fun m a ↦ ⟨(m : ℚ) • a.val, isEven_smul _ a.even⟩⟩
+
 /-- Canonical natural-number scalar multiplication on `EvenCohom g n`. -/
 instance : SMul ℕ (EvenCohom g n) := ⟨fun m a ↦ ⟨(m : ℚ) • a.val, isEven_smul _ a.even⟩⟩
 
 /-- Underlying value of `0 : EvenCohom g n`. -/
 @[simp] lemma zero_val : (0 : EvenCohom g n).val = 0 := rfl
+
 /-- Underlying value of `1 : EvenCohom g n`. -/
 @[simp] lemma one_val : (1 : EvenCohom g n).val = 1 := rfl
+
 /-- Underlying value of a sum in `EvenCohom g n`. -/
 @[simp] lemma add_val (a b : EvenCohom g n) : (a + b).val = a.val + b.val := rfl
+
 /-- Underlying value of a negation in `EvenCohom g n`. -/
 @[simp] lemma neg_val (a : EvenCohom g n) : (-a).val = -a.val := rfl
+
 /-- Underlying value of a difference in `EvenCohom g n`. -/
 @[simp] lemma sub_val (a b : EvenCohom g n) : (a - b).val = a.val - b.val := rfl
+
 /-- Underlying value of a product in `EvenCohom g n`. -/
 @[simp] lemma mul_val (a b : EvenCohom g n) : (a * b).val = a.val * b.val := rfl
+
 /-- Underlying value of a rational scalar multiple in `EvenCohom g n`. -/
 @[simp] lemma smul_val (c : ℚ) (a : EvenCohom g n) : (c • a).val = c • a.val := rfl
 
@@ -909,6 +948,7 @@ def gammaClass (i j : Fin n) : EvenCohom g n :=
 /-- Each Künneth cross class `gammaClass i j` is homogeneous of degree $2$. -/
 lemma isHomog_gammaClass (i j : Fin n) : (gammaClass (g := g) i j).val.IsHomog 2 :=
   isHomog_gammaVal i j
+
 /-- The diagonal Künneth cross class `gammaClass i i` vanishes. -/
 lemma gammaClass_self (i : Fin n) : gammaClass (g := g) i i = 0 := by
   ext; simp [gammaClass, gammaVal]
@@ -936,6 +976,7 @@ def diagClass (i j : Fin n) : EvenCohom g n :=
 lemma diagClass_symm (i j : Fin n) : diagClass (g := g) j i = diagClass i j := by
   dsimp only [diagClass]
   rw [gammaClass_symm, add_comm (xClass j)]
+
 /-- Each diagonal class `diagClass i j` is homogeneous of degree $2$. -/
 lemma isHomog_diagClass (i j : Fin n) : (diagClass (g := g) i j).val.IsHomog 2 :=
   isHomog_add (isHomog_add (isHomog_xClass i) (isHomog_xClass j)) (isHomog_gammaClass i j)
@@ -1218,43 +1259,56 @@ lemma gammaClass_mul_gammaClass_shared {i j m : Fin n} (hij : i ≠ j) (him : i 
 
 /-- Every entry of `oneWord g n` is `BasisH.one`. -/
 @[simp] lemma oneWord_apply (k : Fin n) : oneWord g n k = BasisH.one := rfl
+
 /-- Every entry of `topWord g n` is `BasisH.top`. -/
 @[simp] lemma topWord_apply (k : Fin n) : topWord g n k = BasisH.top := rfl
+
 /-- Definitional unfolding lemma for `singleWord`. -/
 lemma singleWord_def (i : Fin n) (b : BasisH g) :
     singleWord i b = Function.update (oneWord g n) i b := rfl
+
 /-- Evaluation of `singleWord i b` at its distinguished index `i`. -/
 @[simp] lemma singleWord_apply_self (i : Fin n) (b : BasisH g) :
     singleWord i b i = b := by
   simp [singleWord]
+
 /-- Evaluation of `singleWord i b` at any index `k ≠ i`. -/
 @[simp] lemma singleWord_apply_ne {i k : Fin n} (b : BasisH g) (h : k ≠ i) :
     singleWord i b k = BasisH.one := by
   simp [singleWord, oneWord, Function.update_of_ne h]
+
 /-- Definitional unfolding lemma for `pairWord`. -/
 lemma pairWord_def (i j : Fin n) (b₁ b₂ : BasisH g) :
     pairWord i j b₁ b₂ = Function.update (Function.update (oneWord g n) i b₁) j b₂ := rfl
+
 /-- Definitional unfolding lemma for `singleElem`. -/
 lemma singleElem_def (i : Fin n) (b : BasisH g) :
     singleElem i b = basis (singleWord i b) := rfl
+
 /-- Basis coefficient formula for `singleElem i b`. -/
 @[simp] lemma singleElem_coeff (i : Fin n) (b : BasisH g) (w : Fin n → BasisH g) :
     (singleElem i b).coeff w = if w = singleWord i b then 1 else 0 :=
   basis_coeff (singleWord i b) w
+
 /-- Definitional unfolding lemma for `wordDeg`. -/
 lemma wordDeg_def (w : Fin n → BasisH g) :
     wordDeg w = ∑ i : Fin n, (w i).deg := rfl
+
 /-- Definitional unfolding lemma for `koszulExp`. -/
 lemma koszulExp_def (u v : Fin n → BasisH g) :
     koszulExp u v = ∑ i : Fin n, ∑ j : Fin n, if j < i then (u i).deg * (v j).deg else 0 := rfl
+
 /-- Definitional unfolding lemma for `koszulSign`. -/
 lemma koszulSign_def (u v : Fin n → BasisH g) :
     koszulSign u v = (-1 : ℚ) ^ koszulExp u v := rfl
+
 /-- Definitional unfolding lemma for `wordMulCoeff`. -/
 lemma wordMulCoeff_def (u v w : Fin n → BasisH g) :
     wordMulCoeff u v w = koszulSign u v * ∏ i : Fin n, BasisH.mulCoeff (u i) (v i) (w i) := rfl
+
 /-- Underlying element of the point class `xClass i`. -/
 lemma xClass_val_def (i : Fin n) : (xClass (g := g) i).val = singleElem i BasisH.top := rfl
+
 /-- Definitional unfolding lemma for `gammaVal`. -/
 lemma gammaVal_def (i j : Fin n) :
     gammaVal (g := g) i j =
@@ -1262,11 +1316,14 @@ lemma gammaVal_def (i j : Fin n) :
       else ∑ a : Fin g,
         (-(singleElem i (BasisH.e a) * singleElem j (BasisH.f a)) +
           singleElem i (BasisH.f a) * singleElem j (BasisH.e a)) := rfl
+
 /-- Definitional unfolding lemma for `diagClass`. -/
 lemma diagClass_def (i j : Fin n) :
     diagClass (g := g) i j = xClass i + xClass j + gammaClass i j := rfl
+
 /-- Definitional unfolding lemma for `sClass`. -/
 lemma sClass_def (g n : ℕ) : sClass g n = ∑ i : Fin n, xClass i := rfl
+
 /-- Definitional unfolding lemma for `thetaClass`. -/
 lemma thetaClass_def (g n : ℕ) :
     thetaClass g n =
@@ -1281,45 +1338,59 @@ variable {g : ℕ}
 
 /-- Structure constant vanishing for `top * top`. -/
 @[simp] lemma mulCoeff_top_top (z : BasisH g) : mulCoeff BasisH.top BasisH.top z = 0 := rfl
+
 /-- Structure constant vanishing for `top * e a`. -/
 @[simp] lemma mulCoeff_top_e (a : Fin g) (z : BasisH g) :
     mulCoeff BasisH.top (BasisH.e a) z = 0 := rfl
+
 /-- Structure constant vanishing for `top * f a`. -/
 @[simp] lemma mulCoeff_top_f (a : Fin g) (z : BasisH g) :
     mulCoeff BasisH.top (BasisH.f a) z = 0 := rfl
+
 /-- Structure constant vanishing for `e a * top`. -/
 @[simp] lemma mulCoeff_e_top (a : Fin g) (z : BasisH g) :
     mulCoeff (BasisH.e a) BasisH.top z = 0 := rfl
+
 /-- Structure constant vanishing for `f a * top`. -/
 @[simp] lemma mulCoeff_f_top (a : Fin g) (z : BasisH g) :
     mulCoeff (BasisH.f a) BasisH.top z = 0 := rfl
+
 /-- Structure constant vanishing for `e a * e b`. -/
 @[simp] lemma mulCoeff_e_e (a b : Fin g) (z : BasisH g) :
     mulCoeff (BasisH.e a) (BasisH.e b) z = 0 := rfl
+
 /-- Structure constant vanishing for `f a * f b`. -/
 @[simp] lemma mulCoeff_f_f (a b : Fin g) (z : BasisH g) :
     mulCoeff (BasisH.f a) (BasisH.f b) z = 0 := rfl
+
 /-- Symplectic top-class pairing structure constant for `e a * f b`. -/
 @[simp] lemma mulCoeff_e_f_top (a b : Fin g) :
     mulCoeff (BasisH.e a) (BasisH.f b) BasisH.top = if a = b then 1 else 0 := rfl
+
 /-- Skew-symplectic top-class pairing structure constant for `f a * e b`. -/
 @[simp] lemma mulCoeff_f_e_top (a b : Fin g) :
     mulCoeff (BasisH.f a) (BasisH.e b) BasisH.top = if a = b then -1 else 0 := rfl
+
 /-- Unit coefficient of `e a * f b` vanishes. -/
 @[simp] lemma mulCoeff_e_f_one (a b : Fin g) :
     mulCoeff (BasisH.e a) (BasisH.f b) BasisH.one = 0 := rfl
+
 /-- Degree-$1$ `e c` coefficient of `e a * f b` vanishes. -/
 @[simp] lemma mulCoeff_e_f_e (a b c : Fin g) :
     mulCoeff (BasisH.e a) (BasisH.f b) (BasisH.e c) = 0 := rfl
+
 /-- Degree-$1$ `f c` coefficient of `e a * f b` vanishes. -/
 @[simp] lemma mulCoeff_e_f_f (a b c : Fin g) :
     mulCoeff (BasisH.e a) (BasisH.f b) (BasisH.f c) = 0 := rfl
+
 /-- Unit coefficient of `f a * e b` vanishes. -/
 @[simp] lemma mulCoeff_f_e_one (a b : Fin g) :
     mulCoeff (BasisH.f a) (BasisH.e b) BasisH.one = 0 := rfl
+
 /-- Degree-$1$ `e c` coefficient of `f a * e b` vanishes. -/
 @[simp] lemma mulCoeff_f_e_e (a b c : Fin g) :
     mulCoeff (BasisH.f a) (BasisH.e b) (BasisH.e c) = 0 := rfl
+
 /-- Degree-$1$ `f c` coefficient of `f a * e b` vanishes. -/
 @[simp] lemma mulCoeff_f_e_f (a b c : Fin g) :
     mulCoeff (BasisH.f a) (BasisH.e b) (BasisH.f c) = 0 := rfl

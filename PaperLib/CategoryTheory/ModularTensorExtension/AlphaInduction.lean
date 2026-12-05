@@ -32,11 +32,13 @@ private lemma hom_assoc_act {B M : Type*} [Category* B] [MonoidalCategory B] [Ca
       (αₗ (X ⊗ Y) Z m).hom ≫ (αₗ X Y (Z ⊙ₗ m)).hom ≫ X ⊴ₗ (αₗ Y Z m).inv := by
   rw [← cancel_mono (X ⊴ₗ (αₗ Y Z m).hom), assoc, assoc, assoc, ← actionHomRight_comp,
     Iso.inv_hom_id, actionHomRight_id, comp_id, associator_actionHom]
+
 private lemma inv_assoc_act {B M : Type*} [Category* B] [MonoidalCategory B] [Category* M]
     [MonoidalLeftAction B M] (X Y Z : B) (m : M) : (α_ X Y Z).inv ⊵ₗ m ≫ (αₗ (X ⊗ Y) Z m).hom =
       (αₗ X (Y ⊗ Z) m).hom ≫ X ⊴ₗ (αₗ Y Z m).hom ≫ (αₗ X Y (Z ⊙ₗ m)).inv := by
   rw [← cancel_epi ((α_ X Y Z).hom ⊵ₗ m), hom_inv_actionHomLeft_assoc,
     associator_actionHom_assoc]; simp
+
 /-- Positive $\alpha$-induction object $\alpha^+_M(X) \in \mathrm{End}_B(M)$. -/
 def alphaPlusObj (B M : Type*) [Category* B] [MonoidalCategory B] [BraidedCategory B]
     [Category* M] [MonoidalLeftAction B M] (X : B) : LeftLinearEnd B M where
@@ -89,6 +91,7 @@ def alphaPlusObj (B M : Type*) [Category* B] [MonoidalCategory B] [BraidedCatego
         dsimp only [actionLeft, curriedAction]; rw [← cancel_epi (λₗ[B] (X ⊙ₗ m)).hom,
           Iso.hom_inv_id, hunit m, assoc, ← actionHomRight_comp_assoc, Iso.hom_inv_id,
           actionHomRight_id, id_comp, hmd (𝟙_ B) m] }
+
 /-- Positive $\alpha$-induction functor $\alpha^+_M : B \to \mathrm{End}_B(M)$. -/
 def alphaPlus (B M : Type*) [Category* B] [MonoidalCategory B] [BraidedCategory B]
     [Category* M] [MonoidalLeftAction B M] : B ⥤ LeftLinearEnd B M where
@@ -99,16 +102,20 @@ def alphaPlus (B M : Type*) [Category* B] [MonoidalCategory B] [BraidedCategory 
       ← braiding_naturality_right, comp_actionHomLeft_assoc, whiskerLeft_actionHomLeft]; simp⟩ }
   map_id _ := by ext m; exact id_actionHomLeft _ m
   map_comp _ _ := by ext m; exact comp_actionHomLeft _ _ m
+
 /-- Negative $\alpha$-induction object $\alpha^-_M(X)$ via `reverseBraiding B`. -/
 def alphaMinusObj (B M : Type*) [Category* B] [MonoidalCategory B] [BraidedCategory B] [Category* M]
     [MonoidalLeftAction B M] (X : B) : LeftLinearEnd B M :=
   @alphaPlusObj B M _ _ (reverseBraiding B) _ _ X
+
 /-- Negative $\alpha$-induction functor $\alpha^-_M : B \to \mathrm{End}_B(M)$. -/
 def alphaMinus (B M : Type*) [Category* B] [MonoidalCategory B] [BraidedCategory B] [Category* M]
     [MonoidalLeftAction B M] : B ⥤ LeftLinearEnd B M := @alphaPlus B M _ _ (reverseBraiding B) _ _
+
 private lemma end_tensorUnit_μₗ {B M : Type*} [Category* B] [MonoidalCategory B] [Category* M]
     [MonoidalLeftAction B M] (Y : B) (m : M) :
     μₗ (𝟙_ (LeftLinearEnd B M)).toFunctor Y m = 𝟙 (Y ⊙ₗ m) := rfl
+
 private lemma end_tensorObj_μₗ {B M : Type*} [Category* B] [MonoidalCategory B] [Category* M]
     [MonoidalLeftAction B M] (F G : LeftLinearEnd B M) (Y : B) (m : M) :
     μₗ (F ⊗ G).toFunctor Y m =
@@ -118,43 +125,58 @@ variable {B M : Type*} [Category* B] [MonoidalCategory B] [BraidedCategory B]
   [Category* M] [MonoidalLeftAction B M] (X Y : B) (m : M)
 /-- The underlying functor of `alphaPlusObj B M X` is `actionLeft M X`. -/
 lemma alphaPlusObj_toFunctor : (alphaPlusObj B M X).toFunctor = actionLeft M X := rfl
+
 /-- Definitional unfolding of `alphaMinusObj` via `reverseBraiding B`. -/
 lemma alphaMinusObj_def :
     alphaMinusObj B M X = @alphaPlusObj B M _ _ (reverseBraiding B) _ _ X := rfl
+
 /-- Definitional unfolding of `alphaMinus` via `reverseBraiding B`. -/
 lemma alphaMinus_def : alphaMinus B M = @alphaPlus B M _ _ (reverseBraiding B) _ _ := rfl
+
 /-- Object action of `alphaPlusObj B M X`. -/
 @[simp, grind =] lemma alphaPlusObj_obj : (alphaPlusObj B M X).toFunctor.obj m = X ⊙ₗ m := rfl
+
 /-- Morphism action of `alphaPlusObj B M X`. -/
 @[simp, grind =] lemma alphaPlusObj_map {n : M} (g : m ⟶ n) :
     (alphaPlusObj B M X).toFunctor.map g = X ⊴ₗ g := rfl
+
 /-- Lax lineator $\mu_\ell$ of `alphaPlusObj B M X`. -/
 @[simp, grind =] lemma alphaPlusObj_μₗ : μₗ (alphaPlusObj B M X).toFunctor Y m =
     (αₗ Y X m).inv ≫ (β_ Y X).hom ⊵ₗ m ≫ (αₗ X Y m).hom := rfl
+
 /-- Oplax lineator $\delta_\ell$ of `alphaPlusObj B M X`. -/
 @[simp, grind =] lemma alphaPlusObj_δₗ : δₗ (alphaPlusObj B M X).toFunctor Y m =
     (αₗ X Y m).inv ≫ (β_ Y X).inv ⊵ₗ m ≫ (αₗ Y X m).hom := rfl
+
 /-- Object evaluation of the positive $\alpha$-induction functor `alphaPlus B M`. -/
 @[simp, grind =] lemma alphaPlus_obj : (alphaPlus B M).obj X = alphaPlusObj B M X := rfl
+
 /-- Componentwise morphism evaluation of `alphaPlus B M`. -/
 @[simp, grind =] lemma alphaPlus_map_app (f : X ⟶ Y) :
     ((alphaPlus B M).map f).hom.app m = f ⊵ₗ m := rfl
+
 /-- Object action of `alphaMinusObj B M X`. -/
 @[simp, grind =] lemma alphaMinusObj_obj : (alphaMinusObj B M X).toFunctor.obj m = X ⊙ₗ m := rfl
+
 /-- Morphism action of `alphaMinusObj B M X`. -/
 @[simp, grind =] lemma alphaMinusObj_map {m' : M} (g : m ⟶ m') :
     (alphaMinusObj B M X).toFunctor.map g = X ⊴ₗ g := rfl
+
 /-- Lax lineator $\mu_\ell$ of `alphaMinusObj B M X`. -/
 @[simp, grind =] lemma alphaMinusObj_μₗ : μₗ (alphaMinusObj B M X).toFunctor Y m =
     (αₗ Y X m).inv ≫ (β_ X Y).inv ⊵ₗ m ≫ (αₗ X Y m).hom := rfl
+
 /-- Oplax lineator $\delta_\ell$ of `alphaMinusObj B M X`. -/
 @[simp, grind =] lemma alphaMinusObj_δₗ : δₗ (alphaMinusObj B M X).toFunctor Y m =
     (αₗ X Y m).inv ≫ (β_ X Y).hom ⊵ₗ m ≫ (αₗ Y X m).hom := rfl
+
 /-- Object evaluation of the negative $\alpha$-induction functor `alphaMinus B M`. -/
 @[simp, grind =] lemma alphaMinus_obj : (alphaMinus B M).obj X = alphaMinusObj B M X := rfl
+
 /-- Componentwise morphism evaluation of `alphaMinus B M`. -/
 @[simp, grind =] lemma alphaMinus_map_app {X X' : B} (f : X ⟶ X') :
     ((alphaMinus B M).map f).hom.app m = f ⊵ₗ m := rfl
+
 /-- Strong monoidal structure on positive $\alpha$-induction $\alpha^+_M$. -/
 instance instMonoidalAlphaPlus : (alphaPlus B M).Monoidal := Functor.CoreMonoidal.toMonoidal
   { εIso :=
@@ -217,23 +239,32 @@ instance instMonoidalAlphaPlus : (alphaPlus B M).Monoidal := Functor.CoreMonoida
       ext m; dsimp [instMonoidalCategoryEnd, isoMk, homMk, alphaPlus, alphaPlusObj, actionLeft,
         curriedAction]
       rw [rightUnitor_actionHom]; simp }
+
 /-- Strong monoidal structure on negative $\alpha$-induction $\alpha^-_M$. -/
 instance instMonoidalAlphaMinus : (alphaMinus B M).Monoidal := @instMonoidalAlphaPlus B M _ _
   (reverseBraiding B) _ _
+
 /-- Componentwise evaluation of the lax unit morphism $\varepsilon$ of `alphaPlus B M`. -/
 @[simp, grind =] lemma alphaPlus_ε_app : (ε (alphaPlus B M)).hom.app m = (λₗ[B] m).inv := rfl
+
 /-- Componentwise evaluation of the oplax unit morphism $\eta$ of `alphaPlus B M`. -/
 @[simp, grind =] lemma alphaPlus_η_app : (η (alphaPlus B M)).hom.app m = (λₗ[B] m).hom := rfl
+
 /-- Componentwise evaluation of the lax tensor morphism $\mu$ of `alphaPlus B M`. -/
 @[simp, grind =] lemma alphaPlus_μ_app : (μ (alphaPlus B M) X Y).hom.app m = (αₗ X Y m).inv := rfl
+
 /-- Componentwise evaluation of the oplax tensor morphism $\delta$ of `alphaPlus B M`. -/
 @[simp, grind =] lemma alphaPlus_δ_app : (δ (alphaPlus B M) X Y).hom.app m = (αₗ X Y m).hom := rfl
+
 /-- Componentwise evaluation of the lax unit morphism $\varepsilon$ of `alphaMinus B M`. -/
 @[simp, grind =] lemma alphaMinus_ε_app : (ε (alphaMinus B M)).hom.app m = (λₗ[B] m).inv := rfl
+
 /-- Componentwise evaluation of the oplax unit morphism $\eta$ of `alphaMinus B M`. -/
 @[simp, grind =] lemma alphaMinus_η_app : (η (alphaMinus B M)).hom.app m = (λₗ[B] m).hom := rfl
+
 /-- Componentwise evaluation of the lax tensor morphism $\mu$ of `alphaMinus B M`. -/
 @[simp, grind =] lemma alphaMinus_μ_app : (μ (alphaMinus B M) X Y).hom.app m = (αₗ X Y m).inv := rfl
+
 /-- Componentwise evaluation of the oplax tensor morphism $\delta$ of `alphaMinus B M`. -/
 @[simp, grind =] lemma alphaMinus_δ_app : (δ (alphaMinus B M) X Y).hom.app m = (αₗ X Y m).hom := rfl
 end AlphaAPI
@@ -264,6 +295,7 @@ def alphaPlusCommutor {B M : Type*} [Category* B] [MonoidalCategory B] [BraidedC
     rw [ha₁', reassoc_of% ha₂']
     simp only [Iso.hom_inv_id_assoc, μₗ_naturality_left_assoc, ← F.toFunctor.map_comp]⟩
   isoMk (F := (alphaPlus B M).obj X ⊗ F) (G := F ⊗ (alphaPlus B M).obj X) e
+
 /-- Negative half-braiding commutor $\alpha^-_M(X) \otimes F \cong F \otimes \alpha^-_M(X)$. -/
 def alphaMinusCommutor {B M : Type*} [Category* B] [MonoidalCategory B] [BraidedCategory B]
     [Category* M] [MonoidalLeftAction B M] (X : B) (F : LeftLinearEnd B M) :
@@ -275,46 +307,57 @@ variable {B M : Type*} [Category* B] [MonoidalCategory B] [BraidedCategory B]
 /-- Definitional unfolding of `alphaMinusCommutor` via `reverseBraiding B`. -/
 lemma alphaMinusCommutor_def :
     alphaMinusCommutor X F = @alphaPlusCommutor B M _ _ (reverseBraiding B) _ _ X F := rfl
+
 /-- Componentwise evaluation of the forward morphism of `alphaPlusCommutor X F`. -/
 @[simp, grind =] lemma alphaPlusCommutor_hom_app :
     (alphaPlusCommutor X F).hom.hom.app m = μₗ F.toFunctor X m := rfl
+
 /-- Componentwise evaluation of the inverse morphism of `alphaPlusCommutor X F`. -/
 @[simp, grind =] lemma alphaPlusCommutor_inv_app :
     (alphaPlusCommutor X F).inv.hom.app m = δₗ F.toFunctor X m := rfl
+
 /-- Componentwise evaluation of the forward morphism of `alphaMinusCommutor X F`. -/
 @[simp, grind =] lemma alphaMinusCommutor_hom_app :
     (alphaMinusCommutor X F).hom.hom.app m = μₗ F.toFunctor X m := rfl
+
 /-- Componentwise evaluation of the inverse morphism of `alphaMinusCommutor X F`. -/
 @[simp, grind =] lemma alphaMinusCommutor_inv_app :
     (alphaMinusCommutor X F).inv.hom.app m = δₗ F.toFunctor X m := rfl
+
 /-- Naturality of `alphaPlusCommutor` in the module endofunctor variable `F`. -/
 @[reassoc] theorem alphaPlusCommutor_naturality {F G : LeftLinearEnd B M} (τ : F ⟶ G) :
     ((alphaPlus B M).obj X ◁ τ) ≫ (alphaPlusCommutor X G).hom =
       (alphaPlusCommutor X F).hom ≫ (τ ▷ (alphaPlus B M).obj X) := by
   ext m; exact (NatTrans.IsLeftLinear.μₗ_comp_app τ.hom X m).symm
+
 /-- Naturality of `alphaPlusCommutor` in the acting braided object `X : B`. -/
 @[reassoc] theorem alphaPlusCommutor_naturality_left {X Y : B} (f : X ⟶ Y) :
     ((alphaPlus B M).map f ▷ F) ≫ (alphaPlusCommutor Y F).hom =
       (alphaPlusCommutor X F).hom ≫ (F ◁ (alphaPlus B M).map f) := by
   ext m; exact μₗ_naturality_left F.toFunctor f m
+
 /-- Naturality of `(alphaMinusCommutor X _).inv` in the module endofunctor variable `F`. -/
 @[reassoc] theorem alphaMinusCommutor_naturality_inv {F G : LeftLinearEnd B M} (τ : F ⟶ G) :
     (τ ▷ (alphaMinus B M).obj X) ≫ (alphaMinusCommutor X G).inv =
       (alphaMinusCommutor X F).inv ≫ ((alphaMinus B M).obj X ◁ τ) := by
   ext m; exact NatTrans.IsLeftLinear.app_comp_δₗ τ.hom X m
+
 /-- Naturality of `alphaMinusCommutor` in the acting braided object `X : B`. -/
 @[reassoc] theorem alphaMinusCommutor_naturality_left {X Y : B} (f : X ⟶ Y) :
     ((alphaMinus B M).map f ▷ F) ≫ (alphaMinusCommutor Y F).hom =
       (alphaMinusCommutor X F).hom ≫ (F ◁ (alphaMinus B M).map f) := by
   ext m; exact μₗ_naturality_left F.toFunctor f m
+
 /-- Self-evaluation of `alphaPlusCommutor` on $\alpha^+_M(Y)$. -/
 theorem alphaPlusCommutor_alphaPlus_hom : (alphaPlusCommutor X ((alphaPlus B M).obj Y)).hom =
     μ (alphaPlus B M) X Y ≫ (alphaPlus B M).map (β_ X Y).hom ≫ δ (alphaPlus B M) Y X := by
   ext m; rw [comp_hom_app, comp_hom_app]; simp
+
 /-- Self-evaluation of `(alphaMinusCommutor Y _).inv` on $\alpha^-_M(X)$. -/
 theorem alphaMinusCommutor_alphaMinus_inv : (alphaMinusCommutor Y ((alphaMinus B M).obj X)).inv =
     μ (alphaMinus B M) X Y ≫ (alphaMinus B M).map (β_ X Y).hom ≫ δ (alphaMinus B M) Y X := by
   ext m; rw [comp_hom_app, comp_hom_app]; simp
+
 /-- Mutual inversion between positive and negative $\alpha$-induction commutors. -/
 theorem alphaPlusCommutor_alphaMinus_eq_inv : (alphaPlusCommutor X ((alphaMinus B M).obj Y)).hom =
     (alphaMinusCommutor Y ((alphaPlus B M).obj X)).inv := by ext m; simp
@@ -342,40 +385,51 @@ attribute [instance] Hom.isMonoidal
 /-- Extensionality for morphisms in `BraidedAutoequiv.Hom`. -/
 @[ext] lemma Hom.ext {σ₁ σ₂ : BraidedAutoequiv B} {α β : Hom σ₁ σ₂}
     (h : ∀ X : B, α.hom.app X = β.hom.app X) : α = β := by cases α; cases β; congr 1; ext X; apply h
+
 /-- Category structure on `BraidedAutoequiv B`. -/
 instance instCategory : Category (BraidedAutoequiv B) where
   Hom := Hom; id σ := { hom := 𝟙 σ.functor }; comp α β := { hom := α.hom ≫ β.hom }
 variable {σ₁ σ₂ σ₃ : BraidedAutoequiv B}
 /-- Componentwise extensionality for morphisms in `BraidedAutoequiv B`. -/
 @[ext] lemma hom_ext {α β : σ₁ ⟶ σ₂} (h : ∀ X : B, α.hom.app X = β.hom.app X) : α = β := Hom.ext h
+
 /-- The underlying natural transformation of an identity morphism in `BraidedAutoequiv B`. -/
 @[simp] lemma id_hom (σ : BraidedAutoequiv B) : Hom.hom (𝟙 σ) = 𝟙 σ.functor := rfl
+
 /-- The underlying natural transformation of a composition in `BraidedAutoequiv B`. -/
 @[reassoc, simp] lemma comp_hom (α : σ₁ ⟶ σ₂) (β : σ₂ ⟶ σ₃) :
     Hom.hom (α ≫ β) = α.hom ≫ β.hom := rfl
+
 variable (B) in /-- Identity braided strong monoidal autoequivalence of `B`. -/
 def refl : BraidedAutoequiv B := { functor := 𝟭 B }
+
 /-- Definitional unfolding of `BraidedAutoequiv.refl`. -/
 lemma refl_def : refl B = { functor := 𝟭 B } := rfl
+
 /-- The underlying functor of `BraidedAutoequiv.refl B` is `𝟭 B`. -/
 @[simp, grind =] lemma refl_functor : (refl B).functor = 𝟭 B := rfl
 section MkIso
 variable (e : σ₁.functor ≅ σ₂.functor) [NatTrans.IsMonoidal e.hom]
 /-- Construct an isomorphism in `BraidedAutoequiv B` from a monoidal natural isomorphism. -/
 def mkIso : σ₁ ≅ σ₂ := ⟨{ hom := e.hom }, { hom := e.inv }, by ext X; simp, by ext X; simp⟩
+
 /-- Definitional unfolding of `BraidedAutoequiv.mkIso`. -/
 lemma mkIso_def :
     mkIso e = ⟨{ hom := e.hom }, { hom := e.inv }, by ext X; simp, by ext X; simp⟩ := rfl
+
 /-- Underlying forward natural transformation of `BraidedAutoequiv.mkIso e`. -/
 @[simp, grind =] lemma mkIso_hom_hom : (mkIso e).hom.hom = e.hom := rfl
+
 /-- Underlying inverse natural transformation of `BraidedAutoequiv.mkIso e`. -/
 @[simp, grind =] lemma mkIso_inv_hom : (mkIso e).inv.hom = e.inv := rfl
 end MkIso
 variable (σ₁ σ₂)
 /-- Composition of braided strong monoidal autoequivalences (`σ₁` followed by `σ₂`). -/
 def comp : BraidedAutoequiv B := { functor := σ₁.functor ⋙ σ₂.functor }
+
 /-- Definitional unfolding of `BraidedAutoequiv.comp`. -/
 lemma comp_def : σ₁.comp σ₂ = { functor := σ₁.functor ⋙ σ₂.functor } := rfl
+
 /-- The underlying functor of `σ₁.comp σ₂` is `σ₁.functor ⋙ σ₂.functor`. -/
 @[simp, grind =] lemma comp_functor : (σ₁.comp σ₂).functor = σ₁.functor ⋙ σ₂.functor := rfl
 end BraidedAutoequiv
@@ -386,13 +440,16 @@ variable {C : Type u₁} {D : Type u₂} {E : Type u₃} [Category.{v₁} C] [Ca
   [BraidedCategory D] [MonoidalCategory E] [BraidedCategory E]
 variable (C D) in /-- Braided strong monoidal equivalence relation between `C` and `D`. -/
 def IsBraidedMonoidalEquiv : Prop := ∃ (F : C ⥤ D) (_ : F.Braided), F.IsEquivalence
+
 variable (C D) in
 /-- Definitional characterization of `IsBraidedMonoidalEquiv`. -/
 @[simp, grind =] lemma isBraidedMonoidalEquiv_iff :
     IsBraidedMonoidalEquiv C D ↔ ∃ (F : C ⥤ D) (_ : F.Braided), F.IsEquivalence := Iff.rfl
+
 variable (C) in /-- Reflexivity of `IsBraidedMonoidalEquiv`. -/
 theorem IsBraidedMonoidalEquiv.refl : IsBraidedMonoidalEquiv C C :=
   ⟨𝟭 C, inferInstance, inferInstance⟩
+
 /-- Symmetry of `IsBraidedMonoidalEquiv` via `Adjunction.μ_comp_map_braiding_hom`. -/
 theorem IsBraidedMonoidalEquiv.symm (hCD : IsBraidedMonoidalEquiv C D) :
     IsBraidedMonoidalEquiv D C := by
@@ -401,11 +458,13 @@ theorem IsBraidedMonoidalEquiv.symm (hCD : IsBraidedMonoidalEquiv C D) :
   have _ : e.toAdjunction.IsMonoidal := { leftAdjoint_ε := rfl, leftAdjoint_μ := fun _ _ ↦ rfl }
   exact ⟨e.inverse, ⟨e.toAdjunction.μ_comp_map_braiding_hom fun _ _ ↦ by simp⟩,
     e.isEquivalence_inverse⟩
+
 /-- Transitivity of `IsBraidedMonoidalEquiv`. -/
 theorem IsBraidedMonoidalEquiv.trans (hCD : IsBraidedMonoidalEquiv C D)
     (hDE : IsBraidedMonoidalEquiv D E) : IsBraidedMonoidalEquiv C E :=
   let ⟨F, hFB, hFE⟩ := hCD; let ⟨G, hGB, hGE⟩ := hDE
   let _ := hFB; let _ := hFE; let _ := hGB; let _ := hGE; ⟨F ⋙ G, inferInstance, inferInstance⟩
+
 /-- Every object of `BraidedAutoequiv C` witnesses `IsBraidedMonoidalEquiv C C`. -/
 theorem BraidedAutoequiv.isBraidedMonoidalEquiv (σ : BraidedAutoequiv C) :
     IsBraidedMonoidalEquiv C C := ⟨σ.functor, σ.braided, σ.isEquivalence⟩
@@ -417,10 +476,12 @@ noncomputable def compInvIso {F : C ⥤ E} {G : C ⥤ D} {H : D ⥤ E} [H.IsEqui
     (i : F ≅ G ⋙ H) : F ⋙ H.inv ≅ G := Functor.isoWhiskerRight i H.inv ≪≫
   Functor.associator G H H.inv ≪≫
     Functor.isoWhiskerLeft G (H.asEquivalence.unitIso.symm : H ⋙ H.inv ≅ 𝟭 D) ≪≫ G.rightUnitor
+
 /-- Definitional unfolding of `compInvIso`. -/
 lemma compInvIso_def {F : C ⥤ E} {G : C ⥤ D} {H : D ⥤ E} [H.IsEquivalence] (i : F ≅ G ⋙ H) :
     compInvIso i = Functor.isoWhiskerRight i H.inv ≪≫ Functor.associator G H H.inv ≪≫
       Functor.isoWhiskerLeft G H.asEquivalence.unitIso.symm ≪≫ G.rightUnitor := rfl
+
 /-- Componentwise evaluation of the forward morphism of `compInvIso i`. -/
 @[simp, grind =] lemma compInvIso_hom_app {F : C ⥤ E} {G : C ⥤ D} {H : D ⥤ E} [H.IsEquivalence]
     (i : F ≅ G ⋙ H) (X : C) : (compInvIso i).hom.app X = H.inv.map (i.hom.app X) ≫
@@ -429,6 +490,7 @@ lemma compInvIso_def {F : C ⥤ E} {G : C ⥤ D} {H : D ⥤ E} [H.IsEquivalence]
     Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerRight_app,
     Functor.associator_hom_app, Functor.whiskerLeft_app, Functor.rightUnitor_hom_app, id_comp]
   exact congrArg (H.inv.map (i.hom.app X) ≫ ·) (comp_id _)
+
 /-- Monoidality of `compInvIso i` when `F`, `G`, `H`, and `i` are monoidal. -/
 theorem isMonoidal_compInvIso [MonoidalCategory C] [MonoidalCategory D] [MonoidalCategory E]
     {F : C ⥤ E} {G : C ⥤ D} {H : D ⥤ E} [F.Monoidal] [G.Monoidal] [H.Monoidal] [H.IsEquivalence]
@@ -448,10 +510,12 @@ theorem isMonoidal_compInvIso [MonoidalCategory C] [MonoidalCategory D] [Monoida
   have _ : NatTrans.IsMonoidal (Functor.isoWhiskerRight i H.inv).hom := by
     rw [Functor.isoWhiskerRight_hom]; infer_instance
   rw [compInvIso_def, Iso.trans_hom, Iso.trans_hom, Iso.trans_hom]; infer_instance
+
 private noncomputable def isoCompFromInv {F : C ⥤ E} {G : C ⥤ D} {H : D ⥤ E} [H.IsEquivalence]
     (i : F ⋙ H.inv ≅ G) : F ≅ G ⋙ H := F.rightUnitor.symm ≪≫
   Functor.isoWhiskerLeft F (H.asEquivalence.counitIso.symm : 𝟭 E ≅ H.inv ⋙ H) ≪≫
     (Functor.associator F H.inv H).symm ≪≫ Functor.isoWhiskerRight i H
+
 private lemma isMonoidal_isoCompFromInv [MonoidalCategory C] [MonoidalCategory D]
     [MonoidalCategory E] {F : C ⥤ E} {G : C ⥤ D} {H : D ⥤ E} [F.Monoidal] [G.Monoidal] [H.Monoidal]
     [H.IsEquivalence] (i : F ⋙ H.inv ≅ G)
@@ -495,9 +559,11 @@ variable (B M) in
 @[simp, grind =] lemma isAlphaInvertibleModule_iff : IsAlphaInvertibleModule B M ↔
     (alphaPlus B M).IsEquivalence ∧ (alphaMinus B M).IsEquivalence :=
   ⟨fun h ↦ ⟨h.1.some, h.2.some⟩, fun ⟨h₁, h₂⟩ ↦ ⟨⟨h₁⟩, ⟨h₂⟩⟩⟩
+
 /-- Positive $\alpha$-induction equivalence instance extracted from `IsAlphaInvertibleModule`. -/
 instance instIsEquivalenceAlphaPlusOfIsAlphaInvertible [h : IsAlphaInvertibleModule B M] :
     (alphaPlus B M).IsEquivalence := h.isEquivalence_alphaPlus.some
+
 /-- Negative $\alpha$-induction equivalence instance extracted from `IsAlphaInvertibleModule`. -/
 instance instIsEquivalenceAlphaMinusOfIsAlphaInvertible [h : IsAlphaInvertibleModule B M] :
     (alphaMinus B M).IsEquivalence := h.isEquivalence_alphaMinus.some
@@ -548,23 +614,29 @@ variable (B M)
           assoc, ← alphaPlusCommutor_alphaMinus_eq_inv X (P.obj Y),
           ← alphaPlusCommutor_naturality X (cIso Y).hom, ← assoc, ← tensorHom_def]
       rw [hL, hR]; congr 1; rw [← assoc, ← hconj, assoc] }
+
 /-- Canonical Picard braided autoequivalence $(\alpha^-_M)^{-1} \circ \alpha^+_M$ of `B`. -/
 noncomputable def picardBraidedAutoequiv [IsAlphaInvertibleModule B M] : BraidedAutoequiv B :=
   let _ := alphaPlusCompInvBraided B M; { functor := alphaPlus B M ⋙ (alphaMinus B M).inv }
+
 /-- Definitional unfolding of `picardBraidedAutoequiv`. -/
 lemma picardBraidedAutoequiv_def [IsAlphaInvertibleModule B M] :
     picardBraidedAutoequiv B M = @BraidedAutoequiv.mk B _ _ _ (alphaPlus B M ⋙ (alphaMinus B M).inv)
       inferInstance (alphaPlusCompInvBraided B M) := rfl
+
 /-- The underlying functor of `picardBraidedAutoequiv B M`. -/
 @[simp, grind =] lemma picardBraidedAutoequiv_functor [IsAlphaInvertibleModule B M] :
     (picardBraidedAutoequiv B M).functor = alphaPlus B M ⋙ (alphaMinus B M).inv := rfl
+
 /-- Predicate that `M` represents `σ` via $\alpha^+_M \cong \sigma \ggg \alpha^-_M$. -/
 def RepresentsBraidedAutoequiv (σ : BraidedAutoequiv B) : Prop :=
   ∃ e : alphaPlus B M ≅ σ.functor ⋙ alphaMinus B M, NatTrans.IsMonoidal e.hom
+
 /-- Definitional characterization of `RepresentsBraidedAutoequiv`. -/
 @[simp, grind =] lemma representsBraidedAutoequiv_iff (σ : BraidedAutoequiv B) :
     RepresentsBraidedAutoequiv B M σ ↔
       ∃ e : alphaPlus B M ≅ σ.functor ⋙ alphaMinus B M, NatTrans.IsMonoidal e.hom := Iff.rfl
+
 /-- Every $\alpha$-invertible `M` represents `picardBraidedAutoequiv B M`. -/
 theorem representsBraidedAutoequiv_picardBraidedAutoequiv [IsAlphaInvertibleModule B M] :
     RepresentsBraidedAutoequiv B M (picardBraidedAutoequiv B M) := by
@@ -585,13 +657,16 @@ variable {B M} [IsAlphaInvertibleModule B M] (σ : BraidedAutoequiv B)
 noncomputable def picardBraidedAutoequivIso : picardBraidedAutoequiv B M ≅ σ :=
   @BraidedAutoequiv.mkIso B _ _ _ (picardBraidedAutoequiv B M) σ (compInvIso e)
     (by have hm := isMonoidal_compInvIso e; exact { unit := hm.unit, tensor := hm.tensor })
+
 /-- Definitional unfolding of `picardBraidedAutoequivIso`. -/
 lemma picardBraidedAutoequivIso_def :
     picardBraidedAutoequivIso σ e = @BraidedAutoequiv.mkIso B _ _ _ (picardBraidedAutoequiv B M) σ
       (compInvIso e) (by have hm := isMonoidal_compInvIso e; exact ⟨hm.unit, hm.tensor⟩) := rfl
+
 /-- Underlying forward natural transformation of `picardBraidedAutoequivIso σ e`. -/
 @[simp, grind =] lemma picardBraidedAutoequivIso_hom_hom :
     (picardBraidedAutoequivIso σ e).hom.hom = (compInvIso e).hom := rfl
+
 /-- Underlying inverse natural transformation of `picardBraidedAutoequivIso σ e`. -/
 @[simp, grind =] lemma picardBraidedAutoequivIso_inv_hom :
     (picardBraidedAutoequivIso σ e).inv.hom = (compInvIso e).inv := rfl
@@ -664,10 +739,12 @@ private theorem isEquivalence_alphaPlus_self (B : Type*) [Category* B] [Monoidal
         simp only [selfLeftAction_actionObj, selfLeftAction_actionHomRight] at hlin
         rw [assoc, assoc, braiding_inv_naturality_left_assoc, ← reassoc_of% hlin,
           ← τ.hom.naturality])).isEquivalence_functor
+
 /-- Regular left `B`-module category `B` is unconditionally $\alpha$-invertible. -/
 instance isAlphaInvertibleModule_self (B : Type*) [Category* B] [MonoidalCategory B]
     [BraidedCategory B] : IsAlphaInvertibleModule B B :=
   ⟨⟨isEquivalence_alphaPlus_self B⟩, ⟨@isEquivalence_alphaPlus_self B _ _ (reverseBraiding B)⟩⟩
+
 /-- Over any symmetric monoidal category `S`, every `M` represents `BraidedAutoequiv.refl S`. -/
 theorem representsBraidedAutoequiv_of_symmetric (S M : Type*) [Category* S] [MonoidalCategory S]
     [SymmetricCategory S] [Category* M] [MonoidalLeftAction S M] :
@@ -683,16 +760,20 @@ section NontrivialWitnesses
     [MonoidalCategory B] [Category* M] : MonoidalLeftAction B M where
   actionObj _ m := m; actionHomLeft _ m := 𝟙 m; actionHomRight _ {_ _} g := g
   actionAssocIso _ _ m := Iso.refl m; actionUnitIso m := Iso.refl m
+
 private lemma nontrivial_discrete_mul_int : Nontrivial (Discrete (Multiplicative ℤ)) :=
   ⟨⟨Multiplicative.ofAdd 0⟩, ⟨Multiplicative.ofAdd 1⟩, by decide⟩
+
 private lemma nontrivial_moduleCat_rat : Nontrivial (ModuleCat.{0} ℚ) :=
   ⟨ModuleCat.of ℚ ℚ, ModuleCat.of ℚ PUnit, fun h ↦ by
     let e : ModuleCat.of ℚ ℚ ≅ ModuleCat.of ℚ PUnit := eqToIso h
     have hid := LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp e.hom_inv_id) (1 : ℚ)
     change e.inv.hom (e.hom.hom 1) = (1 : ℚ) at hid
     rw [Subsingleton.elim (e.hom.hom 1) 0, map_zero] at hid; exact one_ne_zero hid.symm⟩
+
 private instance instSymmetricDiscreteCommMonoid (A : Type*) [CommMonoid A] :
     SymmetricCategory (Discrete A) where symmetry _ _ := Subsingleton.elim _ _
+
 private def negDiscreteMulIntBraidedAutoequiv : BraidedAutoequiv (Discrete (Multiplicative ℤ)) :=
   let φ := (MulEquiv.inv (Multiplicative ℤ)).toMonoidHom
   let eqv := Equivalence.mk (Discrete.monoidalFunctor φ) (Discrete.monoidalFunctor φ)
@@ -701,9 +782,13 @@ private def negDiscreteMulIntBraidedAutoequiv : BraidedAutoequiv (Discrete (Mult
     (NatIso.ofComponents (fun X ↦ Discrete.eqToIso (inv_inv X.as)) fun _ ↦ Subsingleton.elim _ _)
   let _ : (Discrete.monoidalFunctor φ).IsEquivalence := eqv.isEquivalence_functor
   { functor := Discrete.monoidalFunctor φ }
+
 private def TrivRatMod : Type 1 := ModuleCat.{0} ℚ
+
 private instance : Category.{0} TrivRatMod := inferInstanceAs (Category (ModuleCat.{0} ℚ))
+
 private instance : MonoidalLeftAction (ModuleCat.{0} ℚ) TrivRatMod := trivialLeftAction _ _
+
 private lemma not_isLeftModuleEquiv_moduleCat_rat_trivial :
     ¬ IsLeftModuleEquiv (ModuleCat.{0} ℚ) (ModuleCat.{0} ℚ) TrivRatMod := by
   rintro ⟨F, hEqv⟩; let B := ModuleCat.{0} ℚ; let _ := hEqv
@@ -717,12 +802,14 @@ private lemma not_isLeftModuleEquiv_moduleCat_rat_trivial :
     calc 𝟙 V = isoZV.inv ≫ 𝟙 (Z ⊗ V) ≫ isoZV.hom := by rw [id_comp, isoZV.inv_hom_id]
       _ = 0 := by rw [hZV]; simp
   exact one_ne_zero (LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp hV) (1 : ℚ))
+
 /-- Positive `[Nontrivial]` witness for `IsAlphaInvertibleModule`. -/
 theorem exists_nontrivial_isAlphaInvertibleModule : ∃ (B M : Type) (_ : Nontrivial B)
     (_ : Nontrivial M) (_ : Category.{0} B) (_ : MonoidalCategory B) (_ : BraidedCategory B)
     (_ : Category.{0} M) (_ : MonoidalLeftAction B M), IsAlphaInvertibleModule B M :=
   ⟨_, _, nontrivial_discrete_mul_int, nontrivial_discrete_mul_int, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, inferInstance⟩
+
 /-- Negative `[Nontrivial]` witness for `IsAlphaInvertibleModule`. -/
 theorem exists_nontrivial_not_isAlphaInvertibleModule : ∃ (B M : Type 1) (_ : Nontrivial B)
     (_ : Nontrivial M) (_ : Category.{0} B) (_ : MonoidalCategory B) (_ : BraidedCategory B)
@@ -734,6 +821,7 @@ theorem exists_nontrivial_not_isAlphaInvertibleModule : ∃ (B M : Type 1) (_ : 
   have hm : (alphaPlus B TrivRatMod).map (0 : ModuleCat.of ℚ ℚ ⟶ _) =
     (alphaPlus B TrivRatMod).map (𝟙 _) := by ext m; rfl
   exact zero_ne_one (LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp (hF.map_injective hm)) 1)
+
 /-- Positive `[Nontrivial]` witness for `RepresentsBraidedAutoequiv`. -/
 theorem exists_nontrivial_representsBraidedAutoequiv : ∃ (B M : Type) (_ : Nontrivial B)
     (_ : Nontrivial M) (_ : Category.{0} B) (_ : MonoidalCategory B) (_ : BraidedCategory B)
@@ -742,6 +830,7 @@ theorem exists_nontrivial_representsBraidedAutoequiv : ∃ (B M : Type) (_ : Non
   let B := Discrete (Multiplicative ℤ); ⟨B, B, nontrivial_discrete_mul_int,
     nontrivial_discrete_mul_int, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, BraidedAutoequiv.refl B, representsBraidedAutoequiv_of_symmetric B B⟩
+
 /-- Negative `[Nontrivial]` witness for `RepresentsBraidedAutoequiv` via negation on `ℤ`. -/
 theorem exists_nontrivial_not_representsBraidedAutoequiv : ∃ (B M : Type) (_ : Nontrivial B)
     (_ : Nontrivial M) (_ : Category.{0} B) (_ : MonoidalCategory B) (_ : BraidedCategory B)
@@ -756,6 +845,7 @@ theorem exists_nontrivial_not_representsBraidedAutoequiv : ∃ (B M : Type) (_ :
   change Multiplicative.ofAdd (1 : ℤ) * 1 = (Multiplicative.ofAdd (1 : ℤ))⁻¹ * 1 at heq
   have h1 : (1 : ℤ) = -1 := by simpa [← ofAdd_add] using Multiplicative.ofAdd.injective heq
   omega
+
 /-- Positive `[Nontrivial]` witness for `IsBraidedMonoidalEquiv`. -/
 theorem exists_nontrivial_isBraidedMonoidalEquiv : ∃ (C D : Type) (_ : Nontrivial C)
     (_ : Nontrivial D) (_ : Category.{0} C) (_ : Category.{0} D) (_ : MonoidalCategory C)
@@ -764,6 +854,7 @@ theorem exists_nontrivial_isBraidedMonoidalEquiv : ∃ (C D : Type) (_ : Nontriv
   ⟨_, _, nontrivial_discrete_mul_int, nontrivial_discrete_mul_int, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, inferInstance,
     negDiscreteMulIntBraidedAutoequiv.isBraidedMonoidalEquiv⟩
+
 /-- Negative `[Nontrivial]` witness for `IsBraidedMonoidalEquiv` (`ℤ` vs `ℤˣ`). -/
 theorem exists_nontrivial_not_isBraidedMonoidalEquiv : ∃ (C D : Type) (_ : Nontrivial C)
     (_ : Nontrivial D) (_ : Category.{0} C) (_ : Category.{0} D) (_ : MonoidalCategory C)
@@ -785,6 +876,7 @@ theorem exists_nontrivial_not_isBraidedMonoidalEquiv : ∃ (C D : Type) (_ : Non
       | exact absurd (hinj (Units.ext (h0.trans h1.symm))) (by decide)
       | exact absurd (hinj (Units.ext (h0.trans h2.symm))) (by decide)
       | exact absurd (hinj (Units.ext (h1.trans h2.symm))) (by decide)
+
 /-- Positive `[Nontrivial]` witness for `IsLeftModuleEquiv`. -/
 theorem exists_nontrivial_isLeftModuleEquiv : ∃ (B M₁ M₂ : Type 1) (_ : Nontrivial B)
     (_ : Nontrivial M₁) (_ : Nontrivial M₂) (_ : Category.{0} B) (_ : MonoidalCategory B)
@@ -793,6 +885,7 @@ theorem exists_nontrivial_isLeftModuleEquiv : ∃ (B M₁ M₂ : Type 1) (_ : No
   ⟨_, _, _, nontrivial_moduleCat_rat, nontrivial_moduleCat_rat, nontrivial_moduleCat_rat,
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     IsLeftModuleEquiv.refl (ModuleCat.{0} ℚ) (ModuleCat.{0} ℚ)⟩
+
 /-- Negative `[Nontrivial]` witness for `IsLeftModuleEquiv`. -/
 theorem exists_nontrivial_not_isLeftModuleEquiv : ∃ (B M₁ M₂ : Type 1) (_ : Nontrivial B)
     (_ : Nontrivial M₁) (_ : Nontrivial M₂) (_ : Category.{0} B) (_ : MonoidalCategory B)

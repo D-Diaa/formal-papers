@@ -40,12 +40,15 @@ section Helpers
 private lemma map_ofReal_add {m n : Type*} (A B : Matrix m n ℝ) :
     (A + B).map Complex.ofRealHom = A.map Complex.ofRealHom + B.map Complex.ofRealHom
       := by ext i j; simp
+
 private lemma map_ofReal_sub {m n : Type*} (A B : Matrix m n ℝ) :
     (A - B).map Complex.ofRealHom = A.map Complex.ofRealHom - B.map Complex.ofRealHom
       := by ext i j; simp
+
 private lemma map_ofReal_smul_one {n : Type*} [DecidableEq n] (σ : ℝ) :
     (σ • (1 : Matrix n n ℝ)).map Complex.ofRealHom = (σ : ℂ) • (1 : Matrix n n ℂ) := by
   ext i j; by_cases hij : i = j <;> simp [hij]
+
 private lemma matrix_inv_neg {n K : Type*} [Fintype n] [DecidableEq n] [Field K]
     (A : Matrix n n K) : (-A)⁻¹ = -A⁻¹ := by
   by_cases h : IsUnit A.det
@@ -53,6 +56,7 @@ private lemma matrix_inv_neg {n K : Type*} [Fintype n] [DecidableEq n] [Field K]
   · have hn : ¬IsUnit (-A).det := fun hneg ↦ h ((Matrix.isUnit_iff_isUnit_det A).mp
       (by simpa using ((Matrix.isUnit_iff_isUnit_det (-A)).mpr hneg).neg))
     simp [Matrix.nonsing_inv_apply_not_isUnit _ h, Matrix.nonsing_inv_apply_not_isUnit _ hn]
+
 private lemma sfmBlockP0_eq_zero_of_isEmpty {Spos Sneg Szero : Type*} [IsEmpty Szero]
     (M : Matrix ((Spos ⊕ Sneg) ⊕ Szero) ((Spos ⊕ Sneg) ⊕ Szero) ℝ) : sfmBlockP0 M = 0 := by
   ext _ k; exact isEmptyElim k
@@ -64,15 +68,20 @@ variable {Spos Sneg Szero : Type*} [Fintype Szero]
 
 /-- Uniformization shift $q \coloneqq 1 + \sum_{k \in \mathcal{S}_0} (-T_{00}(k, k)) \ge 1$. -/
 def sfmZeroShift : ℝ := 1 + ∑ k : Szero, (-sfmBlock00 T k k)
+
 lemma sfmZeroShift_def : sfmZeroShift T = 1 + ∑ k : Szero, (-sfmBlock00 T k k) := rfl
+
 /-- Shifted nonnegative matrix $B \coloneqq T_{00} + q I_{\mathcal{S}_0}$. -/
 def sfmZeroShiftMat [DecidableEq Szero] : Matrix Szero Szero ℝ :=
   sfmBlock00 T + sfmZeroShift T • (1 : Matrix Szero Szero ℝ)
+
 lemma sfmZeroShiftMat_def [DecidableEq Szero] :
     sfmZeroShiftMat T = sfmBlock00 T + sfmZeroShift T • (1 : Matrix Szero Szero ℝ) := rfl
+
 @[simp, grind =] lemma sfmZeroShiftMat_apply [DecidableEq Szero] (k l : Szero) :
     sfmZeroShiftMat T k l = sfmBlock00 T k l + (if k = l then sfmZeroShift T else 0) := by
   simp [sfmZeroShiftMat_def, Matrix.one_apply]
+
 /-- Identity $(T_{00, \mathbb{C}} - s I_0)^{-1} = -(s I_0 - T_{00, \mathbb{C}})^{-1}$. -/
 theorem inv_sfmBlock00_sub_eq_neg_inv_sub [DecidableEq Szero] (s : ℂ) :
     ((sfmBlock00 T).map Complex.ofRealHom - s • (1 : Matrix Szero Szero ℂ))⁻¹ =
@@ -90,8 +99,10 @@ lemma one_le_sfmZeroShift (hT : T.IsMarkovGenerator) : 1 ≤ sfmZeroShift T := b
   have hnn : 0 ≤ ∑ k : Szero, (-sfmBlock00 T k k) :=
     Finset.sum_nonneg fun k _ ↦ neg_nonneg.mpr (sfmBlock00_diag_nonpos hT k)
   rw [sfmZeroShift_def]; linarith
+
 lemma sfmZeroShift_pos (hT : T.IsMarkovGenerator) : 0 < sfmZeroShift T :=
   lt_of_lt_of_le zero_lt_one (one_le_sfmZeroShift hT)
+
 private lemma add_sfmZeroShift_ne_zero (hT : T.IsMarkovGenerator) {s : ℂ} (hs : 0 < s.re) :
     (sfmZeroShift T : ℂ) + s ≠ 0 := fun h ↦ by
   have hpos : 0 < sfmZeroShift T + s.re := add_pos (sfmZeroShift_pos hT) hs
@@ -320,21 +331,25 @@ def fluidQppReal [Fintype Spos] [DecidableEq Spos] (cPos : Spos → ℝ) (σ : �
     Matrix Spos Spos ℝ :=
   (fluidCPos cPos)⁻¹ * ((sfmBlockPP T - σ • (1 : Matrix Spos Spos ℝ)) +
     sfmBlockP0 T * (σ • (1 : Matrix Szero Szero ℝ) - sfmBlock00 T)⁻¹ * sfmBlock0P T)
+
 /-- Real positive-to-negative fluid generator block $Q^{\mathbb{R}}_{+-}(\sigma)$. -/
 def fluidQpmReal [Fintype Spos] [DecidableEq Spos] (cPos : Spos → ℝ) (σ : ℝ) :
     Matrix Spos Sneg ℝ :=
   (fluidCPos cPos)⁻¹ *
     (sfmBlockPM T + sfmBlockP0 T * (σ • (1 : Matrix Szero Szero ℝ) - sfmBlock00 T)⁻¹ * sfmBlock0M T)
+
 /-- Real negative-to-negative fluid generator block $Q^{\mathbb{R}}_{--}(\sigma)$. -/
 def fluidQmmReal [Fintype Sneg] [DecidableEq Sneg] (cNeg : Sneg → ℝ) (σ : ℝ) :
     Matrix Sneg Sneg ℝ :=
   (fluidAbsCNeg cNeg)⁻¹ * ((sfmBlockMM T - σ • (1 : Matrix Sneg Sneg ℝ)) +
     sfmBlockM0 T * (σ • (1 : Matrix Szero Szero ℝ) - sfmBlock00 T)⁻¹ * sfmBlock0M T)
+
 /-- Real negative-to-positive fluid generator block $Q^{\mathbb{R}}_{-+}(\sigma)$. -/
 def fluidQmpReal [Fintype Sneg] [DecidableEq Sneg] (cNeg : Sneg → ℝ) (σ : ℝ) :
     Matrix Sneg Spos ℝ :=
   (fluidAbsCNeg cNeg)⁻¹ *
     (sfmBlockMP T + sfmBlockM0 T * (σ • (1 : Matrix Szero Szero ℝ) - sfmBlock00 T)⁻¹ * sfmBlock0P T)
+
 /-- Complex positive-to-positive fluid generator block $Q_{++}(s)$. -/
 def fluidQpp [Fintype Spos] [DecidableEq Spos] (cPos : Spos → ℝ) (s : ℂ) :
     Matrix Spos Spos ℂ :=
@@ -343,6 +358,7 @@ def fluidQpp [Fintype Spos] [DecidableEq Spos] (cPos : Spos → ℝ) (s : ℂ) :
       (sfmBlockP0 T).map Complex.ofRealHom *
         (s • (1 : Matrix Szero Szero ℂ) - (sfmBlock00 T).map Complex.ofRealHom)⁻¹ *
         (sfmBlock0P T).map Complex.ofRealHom)
+
 /-- Complex positive-to-negative fluid generator block $Q_{+-}(s)$. -/
 def fluidQpm [Fintype Spos] [DecidableEq Spos] (cPos : Spos → ℝ) (s : ℂ) :
     Matrix Spos Sneg ℂ :=
@@ -350,6 +366,7 @@ def fluidQpm [Fintype Spos] [DecidableEq Spos] (cPos : Spos → ℝ) (s : ℂ) :
     ((sfmBlockPM T).map Complex.ofRealHom + (sfmBlockP0 T).map Complex.ofRealHom *
       (s • (1 : Matrix Szero Szero ℂ) - (sfmBlock00 T).map Complex.ofRealHom)⁻¹ *
       (sfmBlock0M T).map Complex.ofRealHom)
+
 /-- Complex negative-to-negative fluid generator block $Q_{--}(s)$. -/
 def fluidQmm [Fintype Sneg] [DecidableEq Sneg] (cNeg : Sneg → ℝ) (s : ℂ) :
     Matrix Sneg Sneg ℂ :=
@@ -358,6 +375,7 @@ def fluidQmm [Fintype Sneg] [DecidableEq Sneg] (cNeg : Sneg → ℝ) (s : ℂ) :
       (sfmBlockM0 T).map Complex.ofRealHom *
         (s • (1 : Matrix Szero Szero ℂ) - (sfmBlock00 T).map Complex.ofRealHom)⁻¹ *
         (sfmBlock0M T).map Complex.ofRealHom)
+
 /-- Complex negative-to-positive fluid generator block $Q_{-+}(s)$. -/
 def fluidQmp [Fintype Sneg] [DecidableEq Sneg] (cNeg : Sneg → ℝ) (s : ℂ) :
     Matrix Sneg Spos ℂ :=
@@ -370,36 +388,45 @@ section FluidBlockPosAPI
 variable [Fintype Spos] [DecidableEq Spos] (cPos : Spos → ℝ) (σ : ℝ) (s : ℂ)
 lemma fluidQppReal_def : fluidQppReal T cPos σ = (fluidCPos cPos)⁻¹ * ((sfmBlockPP T - σ • 1) +
     sfmBlockP0 T * (σ • 1 - sfmBlock00 T)⁻¹ * sfmBlock0P T) := rfl
+
 lemma fluidQpmReal_def : fluidQpmReal T cPos σ = (fluidCPos cPos)⁻¹ *
     (sfmBlockPM T + sfmBlockP0 T * (σ • 1 - sfmBlock00 T)⁻¹ * sfmBlock0M T) := rfl
+
 lemma fluidQpp_def : fluidQpp T cPos s = ((fluidCPos cPos).map Complex.ofRealHom)⁻¹ *
     (((sfmBlockPP T).map Complex.ofRealHom - s • 1) + (sfmBlockP0 T).map Complex.ofRealHom *
       (s • 1 - (sfmBlock00 T).map Complex.ofRealHom)⁻¹
         * (sfmBlock0P T).map Complex.ofRealHom) := rfl
+
 lemma fluidQpm_def : fluidQpm T cPos s = ((fluidCPos cPos).map Complex.ofRealHom)⁻¹ *
     ((sfmBlockPM T).map Complex.ofRealHom + (sfmBlockP0 T).map Complex.ofRealHom *
       (s • 1 - (sfmBlock00 T).map Complex.ofRealHom)⁻¹
         * (sfmBlock0M T).map Complex.ofRealHom) := rfl
+
 @[simp, grind =] lemma fluidQppReal_map_ofReal :
     (fluidQppReal T cPos σ).map Complex.ofRealHom = fluidQpp T cPos (σ : ℂ) := by
   rw [fluidQppReal_def, fluidQpp_def]
   simp only [Matrix.map_mul, Matrix.map_nonsing_inv, map_ofReal_add, map_ofReal_sub,
     map_ofReal_smul_one]
+
 @[simp, grind =] lemma fluidQpmReal_map_ofReal :
     (fluidQpmReal T cPos σ).map Complex.ofRealHom = fluidQpm T cPos (σ : ℂ) := by
   rw [fluidQpmReal_def, fluidQpm_def]
   simp only [Matrix.map_mul, Matrix.map_nonsing_inv, map_ofReal_add, map_ofReal_sub,
     map_ofReal_smul_one]
+
 lemma fluidQpp_of_isEmpty [IsEmpty Szero] : fluidQpp T cPos s =
     ((fluidCPos cPos).map Complex.ofRealHom)⁻¹ * ((sfmBlockPP T).map Complex.ofRealHom
       - s • 1) := by
   rw [fluidQpp_def, sfmBlockP0_eq_zero_of_isEmpty]; simp
+
 lemma fluidQpm_of_isEmpty [IsEmpty Szero] : fluidQpm T cPos s =
     ((fluidCPos cPos).map Complex.ofRealHom)⁻¹ * (sfmBlockPM T).map Complex.ofRealHom := by
   rw [fluidQpm_def, sfmBlockP0_eq_zero_of_isEmpty]; simp
+
 lemma fluidQppReal_of_isEmpty [IsEmpty Szero] :
     fluidQppReal T cPos σ = (fluidCPos cPos)⁻¹ * (sfmBlockPP T - σ • 1) := by
   rw [fluidQppReal_def, sfmBlockP0_eq_zero_of_isEmpty]; simp
+
 lemma fluidQpmReal_of_isEmpty [IsEmpty Szero] :
     fluidQpmReal T cPos σ = (fluidCPos cPos)⁻¹ * sfmBlockPM T := by
   rw [fluidQpmReal_def, sfmBlockP0_eq_zero_of_isEmpty]; simp
@@ -409,48 +436,61 @@ section FluidBlockNegAPI
 variable [Fintype Sneg] [DecidableEq Sneg] (cNeg : Sneg → ℝ) (σ : ℝ) (s : ℂ)
 lemma fluidQmmReal_def : fluidQmmReal T cNeg σ = (fluidAbsCNeg cNeg)⁻¹ * ((sfmBlockMM T - σ • 1) +
     sfmBlockM0 T * (σ • 1 - sfmBlock00 T)⁻¹ * sfmBlock0M T) := rfl
+
 lemma fluidQmpReal_def : fluidQmpReal T cNeg σ = (fluidAbsCNeg cNeg)⁻¹ *
     (sfmBlockMP T + sfmBlockM0 T * (σ • 1 - sfmBlock00 T)⁻¹ * sfmBlock0P T) := rfl
+
 lemma fluidQmm_def : fluidQmm T cNeg s = ((fluidAbsCNeg cNeg).map Complex.ofRealHom)⁻¹ *
     (((sfmBlockMM T).map Complex.ofRealHom - s • 1) + (sfmBlockM0 T).map Complex.ofRealHom *
       (s • 1 - (sfmBlock00 T).map Complex.ofRealHom)⁻¹
         * (sfmBlock0M T).map Complex.ofRealHom) := rfl
+
 lemma fluidQmp_def : fluidQmp T cNeg s = ((fluidAbsCNeg cNeg).map Complex.ofRealHom)⁻¹ *
     ((sfmBlockMP T).map Complex.ofRealHom + (sfmBlockM0 T).map Complex.ofRealHom *
       (s • 1 - (sfmBlock00 T).map Complex.ofRealHom)⁻¹
         * (sfmBlock0P T).map Complex.ofRealHom) := rfl
+
 @[simp, grind =] lemma fluidQmmReal_map_ofReal :
     (fluidQmmReal T cNeg σ).map Complex.ofRealHom = fluidQmm T cNeg (σ : ℂ) := by
   rw [fluidQmmReal_def, fluidQmm_def]
   simp only [Matrix.map_mul, Matrix.map_nonsing_inv, map_ofReal_add, map_ofReal_sub,
     map_ofReal_smul_one]
+
 @[simp, grind =] lemma fluidQmpReal_map_ofReal :
     (fluidQmpReal T cNeg σ).map Complex.ofRealHom = fluidQmp T cNeg (σ : ℂ) := by
   rw [fluidQmpReal_def, fluidQmp_def]
   simp only [Matrix.map_mul, Matrix.map_nonsing_inv, map_ofReal_add, map_ofReal_sub,
     map_ofReal_smul_one]
+
 @[simp, grind =] lemma fluidQppReal_sfmDualGen :
     fluidQppReal (sfmDualGen T) (sfmDualCPos cNeg) σ = fluidQmmReal T cNeg σ := by
   rw [fluidQppReal_def, fluidQmmReal_def, fluidCPos_sfmDualCPos]; simp
+
 @[simp, grind =] lemma fluidQpmReal_sfmDualGen :
     fluidQpmReal (sfmDualGen T) (sfmDualCPos cNeg) σ = fluidQmpReal T cNeg σ := by
   rw [fluidQpmReal_def, fluidQmpReal_def, fluidCPos_sfmDualCPos]; simp
+
 @[simp, grind =] lemma fluidQpp_sfmDualGen :
     fluidQpp (sfmDualGen T) (sfmDualCPos cNeg) s = fluidQmm T cNeg s := by
   rw [fluidQpp_def, fluidQmm_def, fluidCPos_sfmDualCPos]; simp
+
 @[simp, grind =] lemma fluidQpm_sfmDualGen :
     fluidQpm (sfmDualGen T) (sfmDualCPos cNeg) s = fluidQmp T cNeg s := by
   rw [fluidQpm_def, fluidQmp_def, fluidCPos_sfmDualCPos]; simp
+
 lemma fluidQmm_of_isEmpty [IsEmpty Szero] : fluidQmm T cNeg s =
     ((fluidAbsCNeg cNeg).map Complex.ofRealHom)⁻¹ * ((sfmBlockMM T).map Complex.ofRealHom
       - s • 1) := by
   rw [← fluidQpp_sfmDualGen, fluidQpp_of_isEmpty]; simp [fluidCPos_sfmDualCPos]
+
 lemma fluidQmp_of_isEmpty [IsEmpty Szero] : fluidQmp T cNeg s =
     ((fluidAbsCNeg cNeg).map Complex.ofRealHom)⁻¹ * (sfmBlockMP T).map Complex.ofRealHom := by
   rw [← fluidQpm_sfmDualGen, fluidQpm_of_isEmpty]; simp [fluidCPos_sfmDualCPos]
+
 lemma fluidQmmReal_of_isEmpty [IsEmpty Szero] :
     fluidQmmReal T cNeg σ = (fluidAbsCNeg cNeg)⁻¹ * (sfmBlockMM T - σ • 1) := by
   rw [← fluidQppReal_sfmDualGen, fluidQppReal_of_isEmpty]; simp [fluidCPos_sfmDualCPos]
+
 lemma fluidQmpReal_of_isEmpty [IsEmpty Szero] :
     fluidQmpReal T cNeg σ = (fluidAbsCNeg cNeg)⁻¹ * sfmBlockMP T := by
   rw [← fluidQpmReal_sfmDualGen, fluidQpmReal_of_isEmpty]; simp [fluidCPos_sfmDualCPos]
@@ -461,12 +501,15 @@ variable [Fintype Spos] [DecidableEq Spos] (cPos : Spos → ℝ) (σ : ℝ) (s :
 @[simp, grind =] lemma fluidQmmReal_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     fluidQmmReal (sfmDualGen T) (sfmDualCNeg cPos) σ = fluidQppReal T cPos σ := by
   rw [fluidQmmReal_def, fluidQppReal_def, fluidAbsCNeg_sfmDualCNeg hc]; simp
+
 @[simp, grind =] lemma fluidQmpReal_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     fluidQmpReal (sfmDualGen T) (sfmDualCNeg cPos) σ = fluidQpmReal T cPos σ := by
   rw [fluidQmpReal_def, fluidQpmReal_def, fluidAbsCNeg_sfmDualCNeg hc]; simp
+
 @[simp, grind =] lemma fluidQmm_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     fluidQmm (sfmDualGen T) (sfmDualCNeg cPos) s = fluidQpp T cPos s := by
   rw [fluidQmm_def, fluidQpp_def, fluidAbsCNeg_sfmDualCNeg hc]; simp
+
 @[simp, grind =] lemma fluidQmp_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     fluidQmp (sfmDualGen T) (sfmDualCNeg cPos) s = fluidQpm T cPos s := by
   rw [fluidQmp_def, fluidQpm_def, fluidAbsCNeg_sfmDualCNeg hc]; simp
@@ -577,10 +620,12 @@ theorem isEntrywiseNonneg_fluidQmpReal (hT : T.IsMarkovGenerator) (hc : IsFluidR
     (fluidQmpReal T cNeg σ).IsEntrywiseNonneg := by
   rw [← fluidQpmReal_sfmDualGen]
   exact isEntrywiseNonneg_fluidQpmReal ((isMarkovGenerator_sfmDualGen_iff T).mpr hT) hc.dual hσ
+
 theorem isMetzler_fluidQmmReal (hT : T.IsMarkovGenerator) (hc : IsFluidRateSplit cPos cNeg)
     {σ : ℝ} (hσ : 0 < σ ∨ (σ = 0 ∧ IsUnit (sfmBlock00 T))) : (fluidQmmReal T cNeg σ).IsMetzler := by
   rw [← fluidQppReal_sfmDualGen]
   exact isMetzler_fluidQppReal ((isMarkovGenerator_sfmDualGen_iff T).mpr hT) hc.dual hσ
+
 /-- Exact row-sum defect identity on $\mathcal{S}_-$. -/
 theorem fluidQmmReal_mulVec_one_add_fluidQmpReal_mulVec_one (hT : T.IsMarkovGenerator) {σ : ℝ}
     (hσ : 0 < σ ∨ (σ = 0 ∧ IsUnit (sfmBlock00 T))) :
@@ -590,6 +635,7 @@ theorem fluidQmmReal_mulVec_one_add_fluidQmpReal_mulVec_one (hT : T.IsMarkovGene
   rw [← fluidQppReal_sfmDualGen, ← fluidQpmReal_sfmDualGen]
   exact fluidQppReal_mulVec_one_add_fluidQpmReal_mulVec_one
     ((isMarkovGenerator_sfmDualGen_iff T).mpr hT) hσ
+
 /-- Row-sum upper bound $(Q^{\mathbb{R}}_{--}(\sigma)\mathbf{1}_- + Q^{\mathbb{R}}_{-+}(\sigma)
 \mathbf{1}_+)_j \le -\sigma\,|c_-(j)|^{-1}$. -/
 theorem fluidQmmReal_row_sum_le (hT : T.IsMarkovGenerator) (hc : IsFluidRateSplit cPos cNeg)
@@ -597,6 +643,7 @@ theorem fluidQmmReal_row_sum_le (hT : T.IsMarkovGenerator) (hc : IsFluidRateSpli
     (fluidQmmReal T cNeg σ *ᵥ 1 + fluidQmpReal T cNeg σ *ᵥ 1) j ≤ -σ * |cNeg j|⁻¹ := by
   rw [← fluidQppReal_sfmDualGen, ← fluidQpmReal_sfmDualGen]
   exact fluidQppReal_row_sum_le ((isMarkovGenerator_sfmDualGen_iff T).mpr hT) hc.dual hσ j
+
 /-- Diagonal upper bound $Q^{\mathbb{R}}_{--}(\sigma)_{jj} \le -\sigma\,|c_-(j)|^{-1}$. -/
 theorem fluidQmmReal_diag_le_neg_div (hT : T.IsMarkovGenerator) (hc : IsFluidRateSplit cPos cNeg)
     {σ : ℝ} (hσ : 0 < σ ∨ (σ = 0 ∧ IsUnit (sfmBlock00 T))) (j : Sneg) :
@@ -613,31 +660,40 @@ variable {Spos Sneg Szero : Type*}
 /-- Shifted diagonal rate $d_i^+(s) = c_+(i)^{-1}(s - T_{++}(i, i))$ for $\mathcal{S}_+$. -/
 def fluidDiagShiftPos (cPos : Spos → ℝ) (s : ℂ) (i : Spos) : ℂ :=
   ((cPos i : ℂ))⁻¹ * (s - Complex.ofReal (sfmBlockPP T i i))
+
 /-- Shifted diagonal rate $d_j^-(s) = |c_-(j)|^{-1}(s - T_{--}(j, j))$ for $\mathcal{S}_-$. -/
 def fluidDiagShiftNeg (cNeg : Sneg → ℝ) (s : ℂ) (j : Sneg) : ℂ :=
   (((|cNeg j| : ℝ) : ℂ))⁻¹ * (s - Complex.ofReal (sfmBlockMM T j j))
+
 lemma fluidDiagShiftPos_def (cPos : Spos → ℝ) (s : ℂ) (i : Spos) :
     fluidDiagShiftPos T cPos s i = ((cPos i : ℂ))⁻¹ * (s - Complex.ofReal (sfmBlockPP T i i)) := rfl
+
 lemma fluidDiagShiftNeg_def (cNeg : Sneg → ℝ) (s : ℂ) (j : Sneg) : fluidDiagShiftNeg T cNeg s j =
     (((|cNeg j| : ℝ) : ℂ))⁻¹ * (s - Complex.ofReal (sfmBlockMM T j j)) := rfl
+
 @[simp, grind =] lemma re_fluidDiagShiftPos (cPos : Spos → ℝ) (s : ℂ) (i : Spos) :
     (fluidDiagShiftPos T cPos s i).re = (cPos i)⁻¹ * (s.re - sfmBlockPP T i i) := by
   rw [fluidDiagShiftPos_def, ← Complex.ofReal_inv]
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.sub_re, zero_mul,
     sub_zero]
+
 @[simp, grind =] lemma re_fluidDiagShiftNeg (cNeg : Sneg → ℝ) (s : ℂ) (j : Sneg) :
     (fluidDiagShiftNeg T cNeg s j).re = |cNeg j|⁻¹ * (s.re - sfmBlockMM T j j) := by
   rw [fluidDiagShiftNeg_def, ← Complex.ofReal_inv]
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.sub_re, zero_mul,
     sub_zero]
+
 @[simp, grind =] lemma fluidDiagShiftPos_ofReal (cPos : Spos → ℝ) (σ : ℝ) (i : Spos) :
     fluidDiagShiftPos T cPos (σ : ℂ) i = (((cPos i)⁻¹ * (σ - sfmBlockPP T i i) : ℝ) : ℂ) := by
   simp [fluidDiagShiftPos_def]
+
 @[simp, grind =] lemma fluidDiagShiftNeg_ofReal (cNeg : Sneg → ℝ) (σ : ℝ) (j : Sneg) :
     fluidDiagShiftNeg T cNeg (σ : ℂ) j = (((|cNeg j|⁻¹ * (σ - sfmBlockMM T j j) : ℝ) : ℂ)) := by
   simp [fluidDiagShiftNeg_def]
+
 @[simp, grind =] lemma fluidDiagShiftPos_sfmDualGen (cNeg : Sneg → ℝ) (s : ℂ) (j : Sneg) :
     fluidDiagShiftPos (sfmDualGen T) (sfmDualCPos cNeg) s j = fluidDiagShiftNeg T cNeg s j := rfl
+
 @[simp, grind =] lemma fluidDiagShiftNeg_sfmDualGen {cPos : Spos → ℝ} (hc : ∀ i, 0 ≤ cPos i)
     (s : ℂ) (i : Spos) :
     fluidDiagShiftNeg (sfmDualGen T) (sfmDualCNeg cPos) s i = fluidDiagShiftPos T cPos s i := by
@@ -649,6 +705,7 @@ lemma re_fluidDiagShiftPos_pos (hT : T.IsMarkovGenerator) (hc : IsFluidRateSplit
     {s : ℂ} (hs : 0 < s.re) (i : Spos) : 0 < (fluidDiagShiftPos T cPos s i).re := by
   rw [re_fluidDiagShiftPos]
   exact mul_pos (inv_pos.mpr (hc.pos i)) (by linarith [sfmBlockPP_diag_nonpos hT i])
+
 lemma re_fluidDiagShiftNeg_pos (hT : T.IsMarkovGenerator) (hc : IsFluidRateSplit cPos cNeg)
     {s : ℂ} (hs : 0 < s.re) (j : Sneg) : 0 < (fluidDiagShiftNeg T cNeg s j).re := by
   rw [re_fluidDiagShiftNeg]
@@ -729,11 +786,13 @@ theorem norm_fluidQmp_apply_le (hT : T.IsMarkovGenerator) (hc : IsFluidRateSplit
     ‖fluidQmp T cNeg s j i‖ ≤ fluidQmpReal T cNeg s.re j i := by
   rw [← fluidQpm_sfmDualGen, ← fluidQpmReal_sfmDualGen]
   exact norm_fluidQpm_apply_le ((isMarkovGenerator_sfmDualGen_iff T).mpr hT) hc.dual hs j i
+
 theorem norm_fluidQmm_apply_le_of_ne (hT : T.IsMarkovGenerator) (hc : IsFluidRateSplit cPos cNeg)
     {s : ℂ} (hs : 0 < s.re) {j l : Sneg} (hjl : j ≠ l) :
     ‖fluidQmm T cNeg s j l‖ ≤ fluidQmmReal T cNeg s.re j l := by
   rw [← fluidQpp_sfmDualGen, ← fluidQppReal_sfmDualGen]
   exact norm_fluidQpp_apply_le_of_ne ((isMarkovGenerator_sfmDualGen_iff T).mpr hT) hc.dual hs hjl
+
 /-- Shifted complex diagonal domination $|Q_{--}(s)_{jj} + d_j^-(s)| \le
 Q^{\mathbb{R}}_{--}(\mathrm{Re}\,s)_{jj} + d_j^-(\mathrm{Re}\,s)$. -/
 theorem norm_fluidQmm_diag_add_shift_le (hT : T.IsMarkovGenerator)
@@ -753,30 +812,37 @@ variable {Spos Sneg Szero : Type*} [Fintype Szero] [DecidableEq Szero]
 def fluidDOf [Fintype Spos] [Fintype Sneg] [DecidableEq Sneg] (cNeg : Sneg → ℝ)
     (s : ℂ) (Ψ : Matrix Spos Sneg ℂ) : Matrix Sneg Sneg ℂ :=
   fluidQmm T cNeg s + fluidQmp T cNeg s * Ψ
+
 /-- Auxiliary matrix $U(s; \Xi) = Q_{++}(s) + Q_{+-}(s)\Xi$. -/
 def fluidUOf [Fintype Spos] [DecidableEq Spos] [Fintype Sneg] (cPos : Spos → ℝ)
     (s : ℂ) (Ξ : Matrix Sneg Spos ℂ) : Matrix Spos Spos ℂ :=
   fluidQpp T cPos s + fluidQpm T cPos s * Ξ
+
 /-- Auxiliary matrix $K(s; \Psi) = Q_{++}(s) + \Psi Q_{-+}(s)$. -/
 def fluidKOf [Fintype Spos] [DecidableEq Spos] [Fintype Sneg] [DecidableEq Sneg]
     (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (s : ℂ) (Ψ : Matrix Spos Sneg ℂ) : Matrix Spos Spos ℂ :=
   fluidQpp T cPos s + Ψ * fluidQmp T cNeg s
+
 /-- Auxiliary matrix $J(s; \Xi) = Q_{--}(s) + \Xi Q_{+-}(s)$. -/
 def fluidJOf [Fintype Spos] [DecidableEq Spos] [Fintype Sneg] [DecidableEq Sneg]
     (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (s : ℂ) (Ξ : Matrix Sneg Spos ℂ) : Matrix Sneg Sneg ℂ :=
   fluidQmm T cNeg s + Ξ * fluidQpm T cPos s
+
 /-- Real auxiliary matrix $D_{\mathbb{R}}(\sigma; \Psi)$. -/
 def fluidDOfReal [Fintype Spos] [Fintype Sneg] [DecidableEq Sneg] (cNeg : Sneg → ℝ)
     (σ : ℝ) (Ψ : Matrix Spos Sneg ℝ) : Matrix Sneg Sneg ℝ :=
   fluidQmmReal T cNeg σ + fluidQmpReal T cNeg σ * Ψ
+
 /-- Real auxiliary matrix $U_{\mathbb{R}}(\sigma; \Xi)$. -/
 def fluidUOfReal [Fintype Spos] [DecidableEq Spos] [Fintype Sneg] (cPos : Spos → ℝ)
     (σ : ℝ) (Ξ : Matrix Sneg Spos ℝ) : Matrix Spos Spos ℝ :=
   fluidQppReal T cPos σ + fluidQpmReal T cPos σ * Ξ
+
 /-- Real auxiliary matrix $K_{\mathbb{R}}(\sigma; \Psi)$. -/
 def fluidKOfReal [Fintype Spos] [DecidableEq Spos] [Fintype Sneg] [DecidableEq Sneg]
     (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (σ : ℝ) (Ψ : Matrix Spos Sneg ℝ) : Matrix Spos Spos ℝ :=
   fluidQppReal T cPos σ + Ψ * fluidQmpReal T cNeg σ
+
 /-- Real auxiliary matrix $J_{\mathbb{R}}(\sigma; \Xi)$. -/
 def fluidJOfReal [Fintype Spos] [DecidableEq Spos] [Fintype Sneg] [DecidableEq Sneg]
     (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (σ : ℝ) (Ξ : Matrix Sneg Spos ℝ) : Matrix Sneg Sneg ℝ :=
@@ -788,21 +854,26 @@ variable [Fintype Spos] [DecidableEq Spos] [Fintype Sneg] [DecidableEq Sneg]
 def sfmRiccatiResidual (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (s : ℂ)
     (Ψ : Matrix Spos Sneg ℂ) : Matrix Spos Sneg ℂ :=
   fluidQpm T cPos s + fluidQpp T cPos s * Ψ + Ψ * fluidQmm T cNeg s + Ψ * fluidQmp T cNeg s * Ψ
+
 /-- Real fluid Riccati residual $\mathcal{R}^{\mathbb{R}}_\sigma(\Psi)$. -/
 def sfmRiccatiResidualReal (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (σ : ℝ)
     (Ψ : Matrix Spos Sneg ℝ) : Matrix Spos Sneg ℝ :=
   fluidQpmReal T cPos σ + fluidQppReal T cPos σ * Ψ + Ψ * fluidQmmReal T cNeg σ +
     Ψ * fluidQmpReal T cNeg σ * Ψ
+
 /-- Solution predicate $\mathcal{R}_s(\Psi) = 0$. -/
 def IsFluidRiccatiSol (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (s : ℂ) (Ψ : Matrix Spos Sneg ℂ) : Prop :=
   sfmRiccatiResidual T cPos cNeg s Ψ = 0
+
 /-- Dual solution predicate $\mathcal{R}_s^\sharp(\Xi) = 0$. -/
 def IsFluidDualRiccatiSol (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (s : ℂ) (Ξ : Matrix Sneg Spos ℂ) :
   Prop :=
   fluidQmp T cNeg s + fluidQmm T cNeg s * Ξ + Ξ * fluidQpp T cPos s + Ξ * fluidQpm T cPos s * Ξ = 0
+
 /-- Real solution predicate $\mathcal{R}^{\mathbb{R}}_\sigma(\Psi) = 0$. -/
 def IsFluidRiccatiSolReal (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (σ : ℝ) (Ψ : Matrix Spos Sneg ℝ) :
     Prop := sfmRiccatiResidualReal T cPos cNeg σ Ψ = 0
+
 /-- Dual real solution predicate $\mathcal{R}^{\mathbb{R}, \sharp}_\sigma(\Xi) = 0$. -/
 def IsFluidDualRiccatiSolReal (cPos : Spos → ℝ) (cNeg : Sneg → ℝ) (σ : ℝ) (Ξ : Matrix Sneg Spos ℝ) :
     Prop :=
@@ -814,17 +885,21 @@ section AuxiliaryDUNegAPI
 variable [Fintype Spos] [Fintype Sneg] [DecidableEq Sneg] (cNeg : Sneg → ℝ) (σ : ℝ) (s : ℂ)
   (Ψ : Matrix Spos Sneg ℂ) (ΨR : Matrix Spos Sneg ℝ)
 lemma fluidDOf_def : fluidDOf T cNeg s Ψ = fluidQmm T cNeg s + fluidQmp T cNeg s * Ψ := rfl
+
 lemma fluidDOfReal_def :
     fluidDOfReal T cNeg σ ΨR = fluidQmmReal T cNeg σ + fluidQmpReal T cNeg σ * ΨR := rfl
+
 @[simp, grind =] lemma fluidDOfReal_map_ofReal : (fluidDOfReal T cNeg σ ΨR).map Complex.ofRealHom =
     fluidDOf T cNeg (σ : ℂ) (ΨR.map Complex.ofRealHom) := by
   simp [fluidDOfReal_def, fluidDOf_def, map_ofReal_add, Matrix.map_mul]
+
 @[simp, grind =] lemma fluidUOf_sfmDualGen :
     fluidUOf (sfmDualGen T) (sfmDualCPos cNeg) s Ψ = fluidDOf T cNeg s Ψ := by
   change fluidQpp (sfmDualGen T) (sfmDualCPos cNeg) s +
       fluidQpm (sfmDualGen T) (sfmDualCPos cNeg) s * Ψ =
     fluidQmm T cNeg s + fluidQmp T cNeg s * Ψ
   simp
+
 @[simp, grind =] lemma fluidUOfReal_sfmDualGen :
     fluidUOfReal (sfmDualGen T) (sfmDualCPos cNeg) σ ΨR = fluidDOfReal T cNeg σ ΨR := by
   rw [fluidDOfReal_def]; rfl
@@ -834,14 +909,18 @@ section AuxiliaryDUPosAPI
 variable [Fintype Spos] [DecidableEq Spos] [Fintype Sneg] (cPos : Spos → ℝ) (σ : ℝ) (s : ℂ)
   (Ξ : Matrix Sneg Spos ℂ) (ΞR : Matrix Sneg Spos ℝ)
 lemma fluidUOf_def : fluidUOf T cPos s Ξ = fluidQpp T cPos s + fluidQpm T cPos s * Ξ := rfl
+
 lemma fluidUOfReal_def :
     fluidUOfReal T cPos σ ΞR = fluidQppReal T cPos σ + fluidQpmReal T cPos σ * ΞR := rfl
+
 @[simp, grind =] lemma fluidUOfReal_map_ofReal : (fluidUOfReal T cPos σ ΞR).map Complex.ofRealHom =
     fluidUOf T cPos (σ : ℂ) (ΞR.map Complex.ofRealHom) := by
   simp [fluidUOfReal_def, fluidUOf_def, map_ofReal_add, Matrix.map_mul]
+
 @[simp, grind =] lemma fluidDOf_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     fluidDOf (sfmDualGen T) (sfmDualCNeg cPos) s Ξ = fluidUOf T cPos s Ξ := by
   simp [fluidDOf_def, fluidUOf_def, hc]
+
 @[simp, grind =] lemma fluidDOfReal_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     fluidDOfReal (sfmDualGen T) (sfmDualCNeg cPos) σ ΞR = fluidUOfReal T cPos σ ΞR := by
   simp [fluidDOfReal_def, fluidUOfReal_def, hc]
@@ -852,68 +931,88 @@ variable [Fintype Spos] [DecidableEq Spos] [Fintype Sneg] [DecidableEq Sneg] (cP
   (cNeg : Sneg → ℝ) (σ : ℝ) (s : ℂ) (Ψ : Matrix Spos Sneg ℂ) (Ξ : Matrix Sneg Spos ℂ)
   (ΨR : Matrix Spos Sneg ℝ) (ΞR : Matrix Sneg Spos ℝ)
 lemma fluidKOf_def : fluidKOf T cPos cNeg s Ψ = fluidQpp T cPos s + Ψ * fluidQmp T cNeg s := rfl
+
 lemma fluidJOf_def : fluidJOf T cPos cNeg s Ξ = fluidQmm T cNeg s + Ξ * fluidQpm T cPos s := rfl
+
 lemma fluidKOfReal_def :
     fluidKOfReal T cPos cNeg σ ΨR = fluidQppReal T cPos σ + ΨR * fluidQmpReal T cNeg σ := rfl
+
 lemma fluidJOfReal_def :
     fluidJOfReal T cPos cNeg σ ΞR = fluidQmmReal T cNeg σ + ΞR * fluidQpmReal T cPos σ := rfl
+
 lemma sfmRiccatiResidual_def : sfmRiccatiResidual T cPos cNeg s Ψ =
     fluidQpm T cPos s + fluidQpp T cPos s * Ψ + Ψ * fluidQmm T cNeg s + Ψ * fluidQmp T cNeg s * Ψ :=
   rfl
+
 lemma sfmRiccatiResidualReal_def : sfmRiccatiResidualReal T cPos cNeg σ ΨR =
     fluidQpmReal T cPos σ + fluidQppReal T cPos σ * ΨR + ΨR * fluidQmmReal T cNeg σ +
       ΨR * fluidQmpReal T cNeg σ * ΨR := rfl
+
 lemma isFluidRiccatiSol_iff :
     IsFluidRiccatiSol T cPos cNeg s Ψ ↔ sfmRiccatiResidual T cPos cNeg s Ψ = 0 := Iff.rfl
+
 lemma isFluidDualRiccatiSol_iff : IsFluidDualRiccatiSol T cPos cNeg s Ξ ↔
     fluidQmp T cNeg s + fluidQmm T cNeg s * Ξ + Ξ * fluidQpp T cPos s
       + Ξ * fluidQpm T cPos s * Ξ = 0 :=
   Iff.rfl
+
 lemma isFluidRiccatiSolReal_iff :
     IsFluidRiccatiSolReal T cPos cNeg σ ΨR ↔ sfmRiccatiResidualReal T cPos cNeg σ ΨR = 0 := Iff.rfl
+
 lemma isFluidDualRiccatiSolReal_iff : IsFluidDualRiccatiSolReal T cPos cNeg σ ΞR ↔
     fluidQmpReal T cNeg σ + fluidQmmReal T cNeg σ * ΞR + ΞR * fluidQppReal T cPos σ +
       ΞR * fluidQpmReal T cPos σ * ΞR = 0 := Iff.rfl
+
 @[simp, grind =] lemma fluidKOfReal_map_ofReal : (fluidKOfReal T cPos cNeg σ ΨR).map
   Complex.ofRealHom =
     fluidKOf T cPos cNeg (σ : ℂ) (ΨR.map Complex.ofRealHom) := by
   simp [fluidKOfReal_def, fluidKOf_def, map_ofReal_add, Matrix.map_mul]
+
 @[simp, grind =] lemma fluidJOfReal_map_ofReal : (fluidJOfReal T cPos cNeg σ ΞR).map
   Complex.ofRealHom =
     fluidJOf T cPos cNeg (σ : ℂ) (ΞR.map Complex.ofRealHom) := by
   simp [fluidJOfReal_def, fluidJOf_def, map_ofReal_add, Matrix.map_mul]
+
 @[simp, grind =] lemma sfmRiccatiResidualReal_map_ofReal :
     (sfmRiccatiResidualReal T cPos cNeg σ ΨR).map Complex.ofRealHom =
       sfmRiccatiResidual T cPos cNeg (σ : ℂ) (ΨR.map Complex.ofRealHom) := by
   simp [sfmRiccatiResidualReal_def, sfmRiccatiResidual_def, map_ofReal_add, Matrix.map_mul]
+
 @[simp, grind =] lemma fluidKOf_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     fluidKOf (sfmDualGen T) (sfmDualCPos cNeg) (sfmDualCNeg cPos) s Ξ
       = fluidJOf T cPos cNeg s Ξ := by
   simp [fluidKOf_def, fluidJOf_def, hc]
+
 @[simp, grind =] lemma fluidJOf_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     fluidJOf (sfmDualGen T) (sfmDualCPos cNeg) (sfmDualCNeg cPos) s Ψ
       = fluidKOf T cPos cNeg s Ψ := by
   simp [fluidJOf_def, fluidKOf_def, hc]
+
 @[simp, grind =] lemma fluidKOfReal_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     fluidKOfReal (sfmDualGen T) (sfmDualCPos cNeg) (sfmDualCNeg cPos) σ ΞR =
       fluidJOfReal T cPos cNeg σ ΞR := by simp [fluidKOfReal_def, fluidJOfReal_def, hc]
+
 @[simp, grind =] lemma fluidJOfReal_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     fluidJOfReal (sfmDualGen T) (sfmDualCPos cNeg) (sfmDualCNeg cPos) σ ΨR =
       fluidKOfReal T cPos cNeg σ ΨR := by simp [fluidJOfReal_def, fluidKOfReal_def, hc]
+
 @[simp, grind =] lemma isFluidRiccatiSol_map_ofReal_iff :
     IsFluidRiccatiSol T cPos cNeg (σ : ℂ) (ΨR.map Complex.ofRealHom) ↔
       IsFluidRiccatiSolReal T cPos cNeg σ ΨR := by
   rw [isFluidRiccatiSol_iff, ← sfmRiccatiResidualReal_map_ofReal, isFluidRiccatiSolReal_iff]
   refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩
   ext i j; simpa [Complex.ofRealHom_eq_coe] using congr_fun (congr_fun h i) j
+
 @[simp, grind =] lemma isFluidDualRiccatiSol_iff_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     IsFluidDualRiccatiSol T cPos cNeg s Ξ ↔
       IsFluidRiccatiSol (sfmDualGen T) (sfmDualCPos cNeg) (sfmDualCNeg cPos) s Ξ := by
   simp [isFluidDualRiccatiSol_iff, isFluidRiccatiSol_iff, sfmRiccatiResidual_def, hc]
+
 @[simp, grind =] lemma isFluidDualRiccatiSolReal_iff_sfmDualGen (hc : ∀ i, 0 ≤ cPos i) :
     IsFluidDualRiccatiSolReal T cPos cNeg σ ΞR ↔
       IsFluidRiccatiSolReal (sfmDualGen T) (sfmDualCPos cNeg) (sfmDualCNeg cPos) σ ΞR := by
   simp [isFluidDualRiccatiSolReal_iff, isFluidRiccatiSolReal_iff, sfmRiccatiResidualReal_def, hc]
+
 lemma isFluidDualRiccatiSol_map_ofReal_iff (hc : ∀ i, 0 ≤ cPos i) :
     IsFluidDualRiccatiSol T cPos cNeg (σ : ℂ) (ΞR.map Complex.ofRealHom) ↔
       IsFluidDualRiccatiSolReal T cPos cNeg σ ΞR := by
@@ -955,16 +1054,21 @@ def twoPhaseGen (a b : ℝ) : Matrix ((Unit ⊕ Unit) ⊕ Empty) ((Unit ⊕ Unit
     | .inl (.inl _), .inl (.inl _) => -a | .inl (.inl _), .inl (.inr _) => a
     | .inl (.inr _), .inl (.inl _) => b  | .inl (.inr _), .inl (.inr _) => -b
     | _, _ => 0
+
 lemma twoPhaseGen_def (a b : ℝ) : twoPhaseGen a b = Matrix.of fun x y ↦ match x, y with
     | .inl (.inl _), .inl (.inl _) => -a | .inl (.inl _), .inl (.inr _) => a
     | .inl (.inr _), .inl (.inl _) => b  | .inl (.inr _), .inl (.inr _) => -b
     | _, _ => 0 := rfl
+
 @[simp, grind =] lemma twoPhaseGen_pos_pos (a b : ℝ) (i j : Unit) :
     twoPhaseGen a b (.inl (.inl i)) (.inl (.inl j)) = -a := rfl
+
 @[simp, grind =] lemma twoPhaseGen_pos_neg (a b : ℝ) (i j : Unit) :
     twoPhaseGen a b (.inl (.inl i)) (.inl (.inr j)) = a := rfl
+
 @[simp, grind =] lemma twoPhaseGen_neg_pos (a b : ℝ) (i j : Unit) :
     twoPhaseGen a b (.inl (.inr i)) (.inl (.inl j)) = b := rfl
+
 @[simp, grind =] lemma twoPhaseGen_neg_neg (a b : ℝ) (i j : Unit) :
     twoPhaseGen a b (.inl (.inr i)) (.inl (.inr j)) = -b := rfl
 
@@ -979,11 +1083,14 @@ theorem isMarkovGenerator_twoPhaseGen {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) 
 /-- Stationary weight vector $\nu = \bigl(\frac{b}{a+b}, \frac{a}{a+b}\bigr)$ for `twoPhaseGen`. -/
 noncomputable def twoPhaseStationary (a b : ℝ) : (Unit ⊕ Unit) ⊕ Empty → ℝ
   | .inl (.inl _) => b / (a + b) | .inl (.inr _) => a / (a + b)
+
 lemma twoPhaseStationary_def (a b : ℝ) (x : (Unit ⊕ Unit) ⊕ Empty) :
     twoPhaseStationary a b x = match x with
       | .inl (.inl _) => b / (a + b) | .inl (.inr _) => a / (a + b) := rfl
+
 @[simp, grind =] lemma twoPhaseStationary_pos (a b : ℝ) (i : Unit) :
     twoPhaseStationary a b (.inl (.inl i)) = b / (a + b) := rfl
+
 @[simp, grind =] lemma twoPhaseStationary_neg (a b : ℝ) (j : Unit) :
     twoPhaseStationary a b (.inl (.inr j)) = a / (a + b) := rfl
 
@@ -992,14 +1099,17 @@ theorem twoPhaseStationary_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   rcases x with (_ | _) | ⟨⟨⟩⟩
   · exact div_nonneg hb (add_nonneg ha hb)
   · exact div_nonneg ha (add_nonneg ha hb)
+
 theorem sum_twoPhaseStationary {a b : ℝ} (hab : a + b ≠ 0) :
     ∑ x : (Unit ⊕ Unit) ⊕ Empty, twoPhaseStationary a b x = 1 := by
   simp only [Fintype.sum_sum_type, Fintype.sum_empty, add_zero, Fintype.sum_unique,
     twoPhaseStationary_pos, twoPhaseStationary_neg]; field_simp [hab]; ring
+
 theorem twoPhaseStationary_vecMul_twoPhaseGen (a b : ℝ) :
     twoPhaseStationary a b ᵥ* twoPhaseGen a b = 0 := by
   ext y; rcases y with (_ | _) | ⟨⟨⟩⟩ <;>
     simp [Matrix.vecMul, dotProduct, Fintype.sum_sum_type] <;> ring
+
 theorem sfmDrift_twoPhaseStationary (a b : ℝ) :
     sfmDrift (sfmRateVec (fun _ : Unit ↦ (1 : ℝ)) (fun _ : Unit ↦ (-1 : ℝ)))
       (twoPhaseStationary a b) = (b - a) / (a + b) := by
@@ -1009,6 +1119,7 @@ theorem sfmDrift_twoPhaseStationary (a b : ℝ) :
   \infty)$. -/
 noncomputable def twoPhaseSwitchPath (t : ℝ) : (Unit ⊕ Unit) ⊕ Empty :=
   if t < 1 then .inl (.inr ()) else .inl (.inl ())
+
 lemma twoPhaseSwitchPath_def (t : ℝ) :
     twoPhaseSwitchPath t = if t < 1 then .inl (.inr ()) else .inl (.inl ()) := rfl
 
@@ -1118,12 +1229,15 @@ theorem hasDerivWithinAt_sfmReflectedLevel_twoPhaseDrainPath :
 @[simp, grind =] lemma fluidQpp_twoPhaseGen (a b : ℝ) (s : ℂ) :
     fluidQpp (twoPhaseGen a b) (fun _ : Unit ↦ (1 : ℝ)) s = Matrix.of (fun _ _ ↦ -(a + s)) := by
   rw [fluidQpp_of_isEmpty]; ext ⟨⟩ ⟨⟩; simp; ring
+
 @[simp, grind =] lemma fluidQpm_twoPhaseGen (a b : ℝ) (s : ℂ) :
     fluidQpm (twoPhaseGen a b) (fun _ : Unit ↦ (1 : ℝ)) s = Matrix.of (fun _ _ ↦ (a : ℂ)) := by
   rw [fluidQpm_of_isEmpty]; ext ⟨⟩ ⟨⟩; simp
+
 @[simp, grind =] lemma fluidQmm_twoPhaseGen (a b : ℝ) (s : ℂ) :
     fluidQmm (twoPhaseGen a b) (fun _ : Unit ↦ (-1 : ℝ)) s = Matrix.of (fun _ _ ↦ -(b + s)) := by
   rw [fluidQmm_of_isEmpty]; ext ⟨⟩ ⟨⟩; simp; ring
+
 @[simp, grind =] lemma fluidQmp_twoPhaseGen (a b : ℝ) (s : ℂ) :
     fluidQmp (twoPhaseGen a b) (fun _ : Unit ↦ (-1 : ℝ)) s = Matrix.of (fun _ _ ↦ (b : ℂ)) := by
   rw [fluidQmp_of_isEmpty]; ext ⟨⟩ ⟨⟩; simp

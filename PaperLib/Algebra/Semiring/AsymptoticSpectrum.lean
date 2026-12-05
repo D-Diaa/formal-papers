@@ -102,6 +102,7 @@ theorem one_not_le_zero : ¬ (1 : S) ≤ 0 := fun h ↦
 
 private lemma self_le_add_right (a b : S) : a ≤ a + b := by
   simpa only [add_zero] using add_le_add_left (IsStrassenPreorder.zero_le b) a
+
 private lemma sum_le_sum {ι : Type*} {s : Finset ι} {f g : ι → S}
     (h : ∀ i ∈ s, f i ≤ g i) : ∑ i ∈ s, f i ≤ ∑ i ∈ s, g i := by
   classical
@@ -161,6 +162,7 @@ theorem isSubexponentialSeq_iff {f : ℕ → ℕ} : IsSubexponentialSeq f ↔
 private lemma tendsto_one_div_natCast_atTop :
     Filter.Tendsto (fun n : ℕ ↦ (1 : ℝ) / (n : ℝ)) Filter.atTop (nhds 0) :=
   (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).congr fun n ↦ (one_div (n : ℝ)).symm
+
 private lemma rpow_natCast_mul_one_div {x : ℝ} (hx : 0 ≤ x) {n : ℕ} (hn : 1 ≤ n) :
     (x ^ n) ^ ((1 : ℝ) / (n : ℝ)) = x := by
   rw [← Real.rpow_natCast x n, ← Real.rpow_mul hx,
@@ -796,23 +798,28 @@ private lemma maximal_total {R : S → S → Prop} (hR : Maximal IsGoodPreorder 
 private lemma cutSet_nonempty {R : S → S → Prop} (hR : IsGoodPreorder R) (x : S) :
     (cutSet R x).Nonempty :=
   ⟨0, ⟨0, 1, le_rfl, by simpa using hR.of_le (IsStrassenPreorder.zero_le x), by norm_num⟩⟩
+
 private lemma cutVal_le_of_upper {R : S → S → Prop} (hR : IsGoodPreorder R) {x : S} {m q : ℕ}
     (hq : 1 ≤ q) (h : R ((q : S) * x) (m : S)) : cutVal R x ≤ (m : ℝ) / (q : ℝ) :=
   csSup_le (cutSet_nonempty hR x) fun _ hr ↦ cutSet_mem_le_of_upper hR hq h hr
+
 private lemma cutSet_bddAbove {R : S → S → Prop} (hR : IsGoodPreorder R) (x : S) :
     BddAbove (cutSet R x) := by
   obtain ⟨rx, hrx⟩ := IsStrassenPreorder.exists_le_natCast x
   refine ⟨(rx : ℝ) / ((1 : ℕ) : ℝ), fun _ hr ↦ cutSet_mem_le_of_upper hR le_rfl ?_ hr⟩
   simpa only [Nat.cast_one, one_mul] using hR.of_le hrx
+
 private lemma le_cutVal_of_lower {R : S → S → Prop} (hR : IsGoodPreorder R) {x : S} {p q : ℕ}
     (hq : 1 ≤ q) (h : R (p : S) ((q : S) * x)) : (p : ℝ) / (q : ℝ) ≤ cutVal R x :=
   le_csSup (cutSet_bddAbove hR x) ⟨p, q, hq, h, rfl⟩
+
 private lemma cutVal_natCast {R : S → S → Prop} (hR : IsGoodPreorder R) (n : ℕ) :
     cutVal R (n : S) = (n : ℝ) := by
   have h1 : R (((1 : ℕ) : S) * (n : S)) (n : S) := by simpa using hR.refl (n : S)
   have h2 : R (n : S) (((1 : ℕ) : S) * (n : S)) := by simpa using hR.refl (n : S)
   exact le_antisymm (by simpa only [Nat.cast_one, div_one] using cutVal_le_of_upper hR le_rfl h1)
     (by simpa only [Nat.cast_one, div_one] using le_cutVal_of_lower hR le_rfl h2)
+
 private lemma exists_cut_sandwich {R : S → S → Prop} (hR : Maximal IsGoodPreorder R)
     (x : S) (q : ℕ) : ∃ p : ℕ, R (p : S) ((q : S) * x) ∧ R ((q : S) * x) ((p + 1 : ℕ) : S) := by
   classical

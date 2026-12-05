@@ -78,6 +78,7 @@ noncomputable def CartierDivisor.toRatCartierDivisor {X : Scheme.{u}} [IsIntegra
 lemma CartierDivisor.toRatCartierDivisor_def {X : Scheme.{u}} [IsIntegral X] :
     (CartierDivisor.toRatCartierDivisor (X := X)) =
       (TensorProduct.mk ℤ ℚ (CartierDivisor X) 1).toAddMonoidHom := by rfl
+
 /-- Evaluation of `toRatCartierDivisor` on an integral Cartier divisor `D`. -/
 @[simp, grind =]
 lemma CartierDivisor.toRatCartierDivisor_apply {X : Scheme.{u}} [IsIntegral X]
@@ -266,6 +267,7 @@ noncomputable def toWeilDivisorLinearMap :
 lemma toWeilDivisorLinearMap_def :
     (toWeilDivisorLinearMap (X := X)) =
       LinearMap.baseChange ℚ CartierDivisor.toWeilDivisorHom.toIntLinearMap := by rfl
+
 /-- Action of `RatCartierDivisor.toWeilDivisorLinearMap` on a pure tensor `q ⊗ₜ[ℤ] D`. -/
 @[simp, grind =]
 lemma toWeilDivisorLinearMap_tmul (q : ℚ) (D : CartierDivisor X) :

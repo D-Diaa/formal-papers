@@ -76,6 +76,7 @@ lemma isUniform_def (a : PartitionDiagram X) :
 private def relClassEquivQuotFiber (a : PartitionDiagram X) (u : X ⊕ X) (s : X → X ⊕ X) :
     {z : X // a.Rel (s z) u} ≃ {z : X // Quotient.mk a.toSetoid (s z) = Quotient.mk a.toSetoid u} :=
   Equiv.subtypeEquivRight fun _ ↦ Quotient.eq.symm
+
 /-- Quotient-block characterization of `PartitionDiagram.IsUniform`. -/
 theorem isUniform_iff_quotient {a : PartitionDiagram X} :
     a.IsUniform ↔
@@ -90,19 +91,23 @@ theorem isUniform_iff_quotient {a : PartitionDiagram X} :
   · obtain ⟨e⟩ := hq (Quotient.mk a.toSetoid u)
     exact ⟨(relClassEquivQuotFiber a u Sum.inl).trans
       (e.trans (relClassEquivQuotFiber a u Sum.inr).symm)⟩
+
 /-- Finite-type cardinality characterization of `PartitionDiagram.IsUniform` via `Nat.card`. -/
 theorem isUniform_iff_natCard_eq [Finite X] {a : PartitionDiagram X} :
     a.IsUniform ↔
       ∀ u : X ⊕ X, Nat.card {x : X // a.Rel (Sum.inl x) u} =
         Nat.card {y : X // a.Rel (Sum.inr y) u} :=
   forall_congr' fun _ ↦ Finite.card_eq.symm
+
 /-- `Fintype` filter-cardinality characterization of `PartitionDiagram.IsUniform`. -/
 theorem isUniform_iff_card_eq [Fintype X] (a : PartitionDiagram X) [DecidableRel a.Rel] :
     a.IsUniform ↔ ∀ u : X ⊕ X, #{x | a.Rel (Sum.inl x) u} = #{y | a.Rel (Sum.inr y) u} := by
   simp only [isUniform_iff, ← Fintype.card_subtype, Fintype.card_eq]
+
 /-- The identity partition diagram `(1 : PartitionDiagram X)` is uniform. -/
 theorem isUniform_one (X : Type u) : (1 : PartitionDiagram X).IsUniform := fun _ ↦
   ⟨⟨fun ⟨x, hx⟩ ↦ ⟨x, hx⟩, fun ⟨y, hy⟩ ↦ ⟨y, hy⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩⟩
+
 /-- Adjoint involution `star` preserves `PartitionDiagram.IsUniform`. -/
 theorem IsUniform.star {a : PartitionDiagram X} (ha : a.IsUniform) : (star a).IsUniform :=
   fun u ↦ let ⟨e⟩ := ha u.swap
@@ -110,6 +115,7 @@ theorem IsUniform.star {a : PartitionDiagram X} (ha : a.IsUniform) : (star a).Is
       fun ⟨y, hy⟩ ↦ ⟨(e ⟨y, hy⟩).1, (e ⟨y, hy⟩).2⟩,
       fun ⟨x, hx⟩ ↦ Subtype.ext (congrArg Subtype.val (e.apply_symm_apply ⟨x, hx⟩)),
       fun ⟨y, hy⟩ ↦ Subtype.ext (congrArg Subtype.val (e.symm_apply_apply ⟨y, hy⟩))⟩⟩
+
 /-- `IsUniform` equivalence for `star a`. -/
 @[simp] theorem isUniform_star_iff {a : PartitionDiagram X} : (star a).IsUniform ↔ a.IsUniform :=
   ⟨fun h ↦ star_star a ▸ h.star, IsUniform.star⟩
@@ -166,9 +172,11 @@ theorem dom_eq_univ_of_isUniform {a : PartitionDiagram X} (ha : a.IsUniform) :
     let ⟨e⟩ := ha (Sum.inl x)
     let ⟨y, hy⟩ := e ⟨x, a.rel_refl (Sum.inl x)⟩
     mem_dom_iff.mpr ⟨y, a.rel_symm hy⟩
+
 /-- Every uniform partition diagram has full codomain `Set.univ`. -/
 theorem codom_eq_univ_of_isUniform {a : PartitionDiagram X} (ha : a.IsUniform) :
     a.codom = Set.univ := by rw [← dom_star]; exact dom_eq_univ_of_isUniform ha.star
+
 /-- The rank of a uniform partition diagram equals `Nat.card (Quotient a.ker)`. -/
 theorem rank_eq_natCard_quotient_ker_of_isUniform {a : PartitionDiagram X} (ha : a.IsUniform) :
     a.rank = Nat.card (Quotient a.ker) := by
@@ -231,9 +239,12 @@ def Rel (a : UniformBlockPerm X) (u v : X ⊕ X) : Prop := a.toDiagram.Rel u v
 
 /-- Definitional unfolding of `UniformBlockPerm.Rel`. -/
 lemma rel_def (a : UniformBlockPerm X) (u v : X ⊕ X) : a.Rel u v = a.toDiagram.Rel u v := rfl
+
 @[refl] theorem rel_refl (a : UniformBlockPerm X) (u : X ⊕ X) : a.Rel u u := a.toDiagram.rel_refl u
+
 @[symm] theorem rel_symm {a : UniformBlockPerm X} {u v : X ⊕ X} (h : a.Rel u v) : a.Rel v u :=
   a.toDiagram.rel_symm h
+
 theorem rel_trans {a : UniformBlockPerm X} {u v w : X ⊕ X} (h₁ : a.Rel u v) (h₂ : a.Rel v w) :
     a.Rel u w := a.toDiagram.rel_trans h₁ h₂
 
@@ -256,15 +267,19 @@ private lemma ext_rel_three {a b : UniformBlockPerm X}
 /-- `UniformBlockPerm X` is finite whenever `X` is finite. -/
 instance instFinite [Finite X] : Finite (UniformBlockPerm X) :=
   Finite.of_injective toDiagram toDiagram_injective
+
 /-- `Fintype` instance on `UniformBlockPerm X` whenever `X` is a `Fintype`. -/
 noncomputable instance instFintype [Fintype X] : Fintype (UniformBlockPerm X) :=
   Fintype.ofFinite _
+
 /-- Classical decidable equality on `UniformBlockPerm X`. -/
 noncomputable instance instDecidableEq : DecidableEq (UniformBlockPerm X) := Classical.decEq _
 
 /-- Identity element `1 : UniformBlockPerm X`. -/
 instance instOne : One (UniformBlockPerm X) where one := ⟨1, PartitionDiagram.isUniform_one X⟩
+
 @[simp, grind =] theorem toDiagram_one : (1 : UniformBlockPerm X).toDiagram = 1 := rfl
+
 @[simp, grind =] theorem one_rel_iff {u v : X ⊕ X} :
     (1 : UniformBlockPerm X).Rel u v ↔ Sum.elim id id u = Sum.elim id id v :=
   PartitionDiagram.one_rel_iff
@@ -272,8 +287,10 @@ instance instOne : One (UniformBlockPerm X) where one := ⟨1, PartitionDiagram.
 /-- Diagram multiplication on `UniformBlockPerm X`. -/
 instance instMul : Mul (UniformBlockPerm X) where
   mul a b := ⟨a.toDiagram * b.toDiagram, a.isUniform'.mul b.isUniform'⟩
+
 @[simp, grind =] theorem toDiagram_mul (a b : UniformBlockPerm X) :
     (a * b).toDiagram = a.toDiagram * b.toDiagram := rfl
+
 theorem mul_rel_iff {a b : UniformBlockPerm X} {u v : X ⊕ X} :
     (a * b).Rel u v ↔
       PartitionDiagram.prodGraphSetoid a.toDiagram b.toDiagram
@@ -283,8 +300,10 @@ theorem mul_rel_iff {a b : UniformBlockPerm X} {u v : X ⊕ X} :
 /-- Adjoint involution `star` on `UniformBlockPerm X`. -/
 instance instStar : Star (UniformBlockPerm X) where
   star a := ⟨star a.toDiagram, a.isUniform'.star⟩
+
 @[simp, grind =] theorem toDiagram_star (a : UniformBlockPerm X) :
     (star a).toDiagram = star a.toDiagram := rfl
+
 @[simp, grind =] theorem star_rel_iff {a : UniformBlockPerm X} {u v : X ⊕ X} :
     (star a).Rel u v ↔ a.Rel u.swap v.swap := PartitionDiagram.star_rel_iff
 
@@ -371,8 +390,10 @@ def toDiagramHom : UniformBlockPerm X →* PartitionDiagram X where
 
 @[simp, grind =] theorem toDiagramHom_apply (a : UniformBlockPerm X) :
     toDiagramHom X a = a.toDiagram := rfl
+
 /-- Injectivity of `UniformBlockPerm.toDiagramHom`. -/
 theorem toDiagramHom_injective : Function.Injective (toDiagramHom X) := toDiagram_injective
+
 @[simp] theorem toDiagramHom_star (a : UniformBlockPerm X) :
     toDiagramHom X (star a) = star (toDiagramHom X a) := rfl
 
@@ -387,6 +408,7 @@ def submonoidMulEquiv : UniformBlockPerm X ≃* uniformBlockPermSubmonoid X wher
 
 @[simp] theorem submonoidMulEquiv_apply (a : UniformBlockPerm X) :
     (submonoidMulEquiv X a : PartitionDiagram X) = a.toDiagram := rfl
+
 @[simp] theorem submonoidMulEquiv_symm_apply (a : uniformBlockPermSubmonoid X) :
     ((submonoidMulEquiv X).symm a).toDiagram = a.1 := rfl
 
@@ -437,10 +459,13 @@ theorem symEmb_rel_iff {σ : Equiv.Perm X} {u v : X ⊕ X} :
 
 @[simp] theorem symEmb_rel_inl_inl {σ : Equiv.Perm X} {x x' : X} :
     (symEmb X σ).Rel (Sum.inl x) (Sum.inl x') ↔ x = x' := symEmb_rel_iff
+
 @[simp] theorem symEmb_rel_inl_inr {σ : Equiv.Perm X} {x y : X} :
     (symEmb X σ).Rel (Sum.inl x) (Sum.inr y) ↔ σ y = x := symEmb_rel_iff.trans eq_comm
+
 @[simp] theorem symEmb_rel_inr_inl {σ : Equiv.Perm X} {y x : X} :
     (symEmb X σ).Rel (Sum.inr y) (Sum.inl x) ↔ σ y = x := symEmb_rel_iff
+
 @[simp] theorem symEmb_rel_inr_inr {σ : Equiv.Perm X} {y y' : X} :
     (symEmb X σ).Rel (Sum.inr y) (Sum.inr y') ↔ y = y' :=
   symEmb_rel_iff.trans σ.injective.eq_iff
@@ -506,6 +531,7 @@ noncomputable def unitsMulEquivPerm : (UniformBlockPerm X)ˣ ≃* Equiv.Perm X w
 
 @[simp] theorem unitsMulEquivPerm_symm_apply (σ : Equiv.Perm X) :
     ((unitsMulEquivPerm X).symm σ : UniformBlockPerm X) = symEmb X σ := rfl
+
 @[simp] theorem symEmb_unitsMulEquivPerm (u : (UniformBlockPerm X)ˣ) :
     symEmb X (unitsMulEquivPerm X u) = u :=
   Classical.choose_spec (isUnit_iff_mem_range_symEmb.mp u.isUnit)
@@ -520,23 +546,32 @@ variable {X : Type u}
 
 /-- The kernel equivalence relation `a.ker : Setoid X` on upper vertices of `a`. -/
 def ker (a : UniformBlockPerm X) : Setoid X := a.toDiagram.ker
+
 lemma ker_def (a : UniformBlockPerm X) : a.ker = a.toDiagram.ker := rfl
+
 @[simp] theorem ker_rel_iff {a : UniformBlockPerm X} {x₁ x₂ : X} :
     a.ker x₁ x₂ ↔ a.Rel (Sum.inl x₁) (Sum.inl x₂) := Iff.rfl
 
 /-- The cokernel equivalence relation `a.coker : Setoid X` on lower vertices of `a`. -/
 def coker (a : UniformBlockPerm X) : Setoid X := a.toDiagram.coker
+
 lemma coker_def (a : UniformBlockPerm X) : a.coker = a.toDiagram.coker := rfl
+
 @[simp] theorem coker_rel_iff {a : UniformBlockPerm X} {y₁ y₂ : X} :
     a.coker y₁ y₂ ↔ a.Rel (Sum.inr y₁) (Sum.inr y₂) := Iff.rfl
 
 @[simp] theorem ker_symEmb (σ : Equiv.Perm X) : (symEmb X σ).ker = ⊥ :=
   Setoid.ext fun _ _ ↦ symEmb_rel_inl_inl
+
 @[simp] theorem coker_symEmb (σ : Equiv.Perm X) : (symEmb X σ).coker = ⊥ :=
   Setoid.ext fun _ _ ↦ symEmb_rel_inr_inr
+
 @[simp] theorem ker_star (a : UniformBlockPerm X) : (star a).ker = a.coker := rfl
+
 @[simp] theorem coker_star (a : UniformBlockPerm X) : (star a).coker = a.ker := rfl
+
 @[simp] theorem ker_one (X : Type u) : (1 : UniformBlockPerm X).ker = ⊥ := rfl
+
 @[simp] theorem coker_one (X : Type u) : (1 : UniformBlockPerm X).coker = ⊥ := rfl
 
 /-- Diagram `⟨Setoid.ker (Quotient.mk s ∘ Sum.elim id id)⟩` is uniform for any `s : Setoid X`. -/
@@ -557,18 +592,25 @@ theorem idemSetoid_rel_iff {s : Setoid X} {u v : X ⊕ X} :
 
 @[simp] theorem idemSetoid_rel_inl_inl {s : Setoid X} {x y : X} :
     (idemSetoid s).Rel (Sum.inl x) (Sum.inl y) ↔ s x y := idemSetoid_rel_iff
+
 @[simp] theorem idemSetoid_rel_inl_inr {s : Setoid X} {x y : X} :
     (idemSetoid s).Rel (Sum.inl x) (Sum.inr y) ↔ s x y := idemSetoid_rel_iff
+
 @[simp] theorem idemSetoid_rel_inr_inl {s : Setoid X} {x y : X} :
     (idemSetoid s).Rel (Sum.inr x) (Sum.inl y) ↔ s x y := idemSetoid_rel_iff
+
 @[simp] theorem idemSetoid_rel_inr_inr {s : Setoid X} {x y : X} :
     (idemSetoid s).Rel (Sum.inr x) (Sum.inr y) ↔ s x y := idemSetoid_rel_iff
+
 @[simp] theorem ker_idemSetoid (s : Setoid X) : (idemSetoid s).ker = s :=
   Setoid.ext fun _ _ ↦ idemSetoid_rel_inl_inl
+
 @[simp] theorem coker_idemSetoid (s : Setoid X) : (idemSetoid s).coker = s :=
   Setoid.ext fun _ _ ↦ idemSetoid_rel_inr_inr
+
 @[simp] theorem idemSetoid_star (s : Setoid X) : star (idemSetoid s) = idemSetoid s :=
   ext_rel_three (fun _ _ ↦ by simp) (fun _ _ ↦ by simp) (fun _ _ ↦ by simp)
+
 @[simp] theorem idemSetoid_bot (X : Type u) : idemSetoid (⊥ : Setoid X) = 1 :=
   ext_rel_three (fun _ _ ↦ by simp) (fun _ _ ↦ by simp) (fun _ _ ↦ by simp)
 
@@ -645,17 +687,20 @@ private lemma symEmb_mul_rel_inl_inr {τ : Equiv.Perm X} {a : UniformBlockPerm X
   have hy : τ y = x := (symEmb_rel_inl_inr (σ := τ)).mp h1
   rw [← hy]
   simpa only [Equiv.Perm.inv_def, τ.symm_apply_apply] using a.rel_trans hm h2
+
 private lemma symEmb_mul_rel_inr_inr {τ : Equiv.Perm X} {a : UniformBlockPerm X} {z z' : X} :
     (symEmb X τ * a).Rel (Sum.inr z) (Sum.inr z') ↔ a.Rel (Sum.inr z) (Sum.inr z') := by
   rw [rel_def, toDiagram_mul, PartitionDiagram.mul_rel_inr_inr_iff, ← coker_def (symEmb X τ),
     coker_symEmb, bot_sup_eq]
   exact ⟨Or.rec id fun ⟨_, _, h1, h2, hm⟩ ↦ a.rel_trans (a.rel_symm h1) (a.rel_trans hm h2),
     Or.inl⟩
+
 private lemma mul_symEmb_rel_inl_inl {a : UniformBlockPerm X} {τ : Equiv.Perm X} {x x' : X} :
     (a * symEmb X τ).Rel (Sum.inl x) (Sum.inl x') ↔ a.Rel (Sum.inl x) (Sum.inl x') := by
   have h := symEmb_mul_rel_inr_inr (τ := τ⁻¹) (a := star a) (z := x) (z' := x')
   rwa [← symEmb_star, ← star_mul, star_rel_iff, Sum.swap_inr, Sum.swap_inr,
     star_rel_iff, Sum.swap_inr, Sum.swap_inr] at h
+
 private lemma mul_symEmb_rel_inl_inr {a : UniformBlockPerm X} {τ : Equiv.Perm X} {x z : X} :
     (a * symEmb X τ).Rel (Sum.inl x) (Sum.inr z) ↔ a.Rel (Sum.inl x) (Sum.inr (τ z)) := by
   have h := symEmb_mul_rel_inl_inr (τ := τ⁻¹) (a := star a) (x := z) (z := x)
@@ -663,6 +708,7 @@ private lemma mul_symEmb_rel_inl_inr {a : UniformBlockPerm X} {τ : Equiv.Perm X
     star_rel_iff, Sum.swap_inl, Sum.swap_inr] at h
   exact ⟨fun h' ↦ a.rel_symm (h.mp ((a * symEmb X τ).rel_symm h')),
     fun h' ↦ (a * symEmb X τ).rel_symm (h.mpr (a.rel_symm h'))⟩
+
 private lemma mul_symEmb_rel_inr_inr {a : UniformBlockPerm X} {τ : Equiv.Perm X} {z z' : X} :
     (a * symEmb X τ).Rel (Sum.inr z) (Sum.inr z') ↔ a.Rel (Sum.inr (τ z)) (Sum.inr (τ z')) := by
   have h := symEmb_mul_rel_inl_inl (τ := τ⁻¹) (a := star a) (x := z) (x' := z')
@@ -680,6 +726,7 @@ theorem symEmb_mul_idemSetoid_mul_symEmb_inv (τ : Equiv.Perm X) (s : Setoid X) 
       idemSetoid_rel_inl_inr]; rfl
   · rw [mul_symEmb_rel_inr_inr, symEmb_mul_rel_inr_inr, idemSetoid_rel_inr_inr,
       idemSetoid_rel_inr_inr]; rfl
+
 /-- Property (2a): moving a symmetric group element past an idempotent on the left. -/
 theorem idemSetoid_mul_symEmb (s : Setoid X) (τ : Equiv.Perm X) :
     idemSetoid s * symEmb X τ = symEmb X τ * idemSetoid (s.comap ⇑τ) := by
@@ -690,6 +737,7 @@ theorem idemSetoid_mul_symEmb (s : Setoid X) (τ : Equiv.Perm X) :
         rw [← map_mul, mul_inv_cancel, map_one, one_mul]
     _ = symEmb X τ * (symEmb X τ⁻¹ * idemSetoid s * symEmb X τ) := by simp only [mul_assoc]
     _ = symEmb X τ * idemSetoid (s.comap ⇑τ) := by rw [h]
+
 /-- Property (2b): moving a symmetric group element past an idempotent on the right. -/
 theorem symEmb_mul_idemSetoid (τ : Equiv.Perm X) (s : Setoid X) :
     symEmb X τ * idemSetoid s = idemSetoid (s.comap ⇑(τ⁻¹)) * symEmb X τ := by
@@ -699,12 +747,15 @@ theorem symEmb_mul_idemSetoid (τ : Equiv.Perm X) (s : Setoid X) :
 @[simp] theorem coker_symEmb_mul_idemSetoid (τ : Equiv.Perm X) (s : Setoid X) :
     (symEmb X τ * idemSetoid s).coker = s :=
   Setoid.ext fun _ _ ↦ symEmb_mul_rel_inr_inr.trans idemSetoid_rel_inr_inr
+
 @[simp] theorem ker_symEmb_mul_idemSetoid (τ : Equiv.Perm X) (s : Setoid X) :
     (symEmb X τ * idemSetoid s).ker = s.comap ⇑(τ⁻¹) :=
   Setoid.ext fun _ _ ↦ symEmb_mul_rel_inl_inl.trans idemSetoid_rel_inl_inl
+
 @[simp] theorem ker_idemSetoid_mul_symEmb (s : Setoid X) (τ : Equiv.Perm X) :
     (idemSetoid s * symEmb X τ).ker = s :=
   Setoid.ext fun _ _ ↦ mul_symEmb_rel_inl_inl.trans idemSetoid_rel_inl_inl
+
 @[simp] theorem coker_idemSetoid_mul_symEmb (s : Setoid X) (τ : Equiv.Perm X) :
     (idemSetoid s * symEmb X τ).coker = s.comap ⇑τ :=
   Setoid.ext fun _ _ ↦ mul_symEmb_rel_inr_inr.trans idemSetoid_rel_inr_inr
@@ -736,10 +787,12 @@ theorem exists_symEmb_mul_idemSetoid (a : UniformBlockPerm X) :
   · rw [symEmb_mul_rel_inl_inr, idemSetoid_rel_inl_inr, coker_rel_iff]
     exact ⟨fun h ↦ a.rel_trans (a.rel_symm (hτ_inv x)) h, fun h ↦ a.rel_trans (hτ_inv x) h⟩
   · rw [symEmb_mul_rel_inr_inr, idemSetoid_rel_inr_inr, coker_rel_iff]
+
 /-- Kernel-cokernel relation forced by `a = symEmb X τ * idemSetoid s`. -/
 theorem ker_eq_coker_comap_of_eq_symEmb_mul_idemSetoid {a : UniformBlockPerm X}
     {τ : Equiv.Perm X} {s : Setoid X} (h : a = symEmb X τ * idemSetoid s) :
     a.ker = a.coker.comap ⇑(τ⁻¹) := by subst h; simp
+
 /-- Dual of Property (3): every element `a : UniformBlockPerm X` factors as
 `idemSetoid a.ker * symEmb X τ` for some `τ : Equiv.Perm X`. -/
 theorem exists_idemSetoid_mul_symEmb (a : UniformBlockPerm X) :
@@ -753,6 +806,7 @@ theorem exists_idemSetoid_mul_symEmb (a : UniformBlockPerm X) :
   calc a = symEmb X τ * idemSetoid a.coker := hτ
     _ = symEmb X τ * idemSetoid (a.ker.comap ⇑τ) := by rw [hc]
     _ = idemSetoid a.ker * symEmb X τ := (idemSetoid_mul_symEmb a.ker τ).symm
+
 /-- Property (4): equality `symEmb X τ₁ * idemSetoid s = symEmb X τ₂ * idemSetoid t` forces
 `s = t`. -/
 theorem coker_eq_of_symEmb_mul_idemSetoid_eq {τ₁ τ₂ : Equiv.Perm X} {s t : Setoid X}
@@ -772,12 +826,14 @@ theorem greenR_iff {a b : UniformBlockPerm X} : Semigroup.GreenR a b ↔ a.ker =
   rw [InverseSemigroup.greenR_iff_mul_star_eq, mul_star_eq_idemSetoid_ker,
     mul_star_eq_idemSetoid_ker]
   exact ⟨fun h ↦ idemSetoid_injective h, congrArg idemSetoid⟩
+
 /-- Characterization of `Semigroup.GreenL` in `UniformBlockPerm X`:
 `GreenL a b ↔ a.coker = b.coker`. -/
 theorem greenL_iff {a b : UniformBlockPerm X} : Semigroup.GreenL a b ↔ a.coker = b.coker := by
   rw [InverseSemigroup.greenL_iff_star_mul_eq, star_mul_eq_idemSetoid_coker,
     star_mul_eq_idemSetoid_coker]
   exact ⟨fun h ↦ idemSetoid_injective h, congrArg idemSetoid⟩
+
 /-- Characterization of `Semigroup.GreenH` in `UniformBlockPerm X`:
 `GreenH a b ↔ a.ker = b.ker ∧ a.coker = b.coker`. -/
 theorem greenH_iff {a b : UniformBlockPerm X} :
@@ -786,6 +842,7 @@ theorem greenH_iff {a b : UniformBlockPerm X} :
 
 private lemma comap_perm_comp {s : Setoid X} (σ τ : Equiv.Perm X) :
     (s.comap ⇑σ).comap ⇑τ = s.comap ⇑(σ * τ : Equiv.Perm X) := Setoid.ext fun _ _ ↦ Iff.rfl
+
 private lemma comap_perm_cancel {s t : Setoid X} (σ : Equiv.Perm X) (h : s.comap ⇑σ = t) :
     s = t.comap ⇑(σ⁻¹) := by rw [← h, comap_perm_comp, mul_inv_cancel]; rfl
 
@@ -808,6 +865,7 @@ theorem greenD_iff_exists_perm_coker {a b : UniformBlockPerm X} :
       greenL_iff.mpr (coker_symEmb_mul_idemSetoid (σ * τ⁻¹) a.coker).symm, greenR_iff.mpr ?_⟩
     rw [ker_symEmb_mul_idemSetoid, mul_inv_rev, inv_inv, ← comap_perm_comp, ← hτ,
       ← ker_eq_coker_comap_of_eq_symEmb_mul_idemSetoid hb]
+
 /-- Characterization of `Semigroup.GreenD` in `UniformBlockPerm X` via `symEmb` two-sided
 equivalence with `idemSetoid a.coker` (valid for arbitrary `X : Type u`). -/
 theorem greenD_iff_idemSetoid_eq {a b : UniformBlockPerm X} :
@@ -821,6 +879,7 @@ theorem greenD_iff_idemSetoid_eq {a b : UniformBlockPerm X} :
       map_mul]; simp only [mul_assoc]
   · rw [hb, mul_assoc, idemSetoid_mul_symEmb, ← mul_assoc, ← map_mul]
     exact greenD_iff_exists_perm_coker.mpr ⟨τ, by rw [coker_symEmb_mul_idemSetoid]⟩
+
 /-- Characterization of `Semigroup.GreenD` in `UniformBlockPerm X` via `symEmb` two-sided
 multiplication (valid for arbitrary `X : Type u`). -/
 theorem greenD_iff_exists_symEmb {a b : UniformBlockPerm X} :
@@ -836,6 +895,7 @@ theorem greenD_iff_exists_symEmb {a b : UniformBlockPerm X} :
       _ = symEmb X (σ * ρ) * idemSetoid a.coker * symEmb X τ := by
           conv_lhs => rw [ha]
           rw [map_mul]; simp only [mul_assoc]
+
 /-- Characterization of `Semigroup.GreenD` in `UniformBlockPerm X` via kernel permutation
 conjugation (valid for arbitrary `X : Type u`). -/
 theorem greenD_iff_exists_perm_ker {a b : UniformBlockPerm X} :
@@ -857,18 +917,22 @@ theorem greenD_iff_exists_perm_ker {a b : UniformBlockPerm X} :
 theorem greenD_iff_greenJ [Finite X] {a b : UniformBlockPerm X} :
     Semigroup.GreenD a b ↔ Semigroup.GreenJ a b :=
   Semigroup.isStable_of_finite.greenD_iff_greenJ
+
 /-- On finite `X`, `GreenJ a b` holds iff `b = symEmb X σ * a * symEmb X τ`. -/
 theorem greenJ_iff_exists_symEmb [Finite X] {a b : UniformBlockPerm X} :
     Semigroup.GreenJ a b ↔ ∃ σ τ : Equiv.Perm X, b = symEmb X σ * a * symEmb X τ :=
   greenD_iff_greenJ.symm.trans greenD_iff_exists_symEmb
+
 /-- On finite `X`, `GreenJ a b` holds iff `b.coker = a.coker.comap ⇑τ`. -/
 theorem greenJ_iff_exists_perm_coker [Finite X] {a b : UniformBlockPerm X} :
     Semigroup.GreenJ a b ↔ ∃ τ : Equiv.Perm X, b.coker = a.coker.comap ⇑τ :=
   greenD_iff_greenJ.symm.trans greenD_iff_exists_perm_coker
+
 /-- On finite `X`, `GreenJ a b` holds iff `b.ker = a.ker.comap ⇑τ`. -/
 theorem greenJ_iff_exists_perm_ker [Finite X] {a b : UniformBlockPerm X} :
     Semigroup.GreenJ a b ↔ ∃ τ : Equiv.Perm X, b.ker = a.ker.comap ⇑τ :=
   greenD_iff_greenJ.symm.trans greenD_iff_exists_perm_ker
+
 /-- On finite `X`, `GreenJ a b` holds iff `b = symEmb X σ * idemSetoid a.coker * symEmb X τ`. -/
 theorem greenJ_iff_idemSetoid_eq [Finite X] {a b : UniformBlockPerm X} :
     Semigroup.GreenJ a b ↔
@@ -882,6 +946,7 @@ end GreenRelations
 section Witnesses
 
 private def fin3Block0 : Setoid (Fin 3) := Setoid.ker (fun i : Fin 3 ↦ decide (i = 0))
+
 private def fin3Block1 : Setoid (Fin 3) := Setoid.ker (fun i : Fin 3 ↦ decide (i = 1))
 
 /-- `UniformBlockPerm (Fin 3)` is nontrivial. -/
@@ -890,11 +955,13 @@ theorem nontrivial_fin3 : Nontrivial (UniformBlockPerm (Fin 3)) :=
     have hrel : (1 : UniformBlockPerm (Fin 3)).Rel (Sum.inl 0) (Sum.inr 1) := by
       rw [h, idemSetoid_rel_inl_inr]; trivial
     exact absurd (one_rel_iff.mp hrel) (by decide)⟩⟩
+
 /-- Multiplication in `UniformBlockPerm (Fin 3)` is noncommutative. -/
 theorem exists_not_comm_fin3 : ∃ a b : UniformBlockPerm (Fin 3), a * b ≠ b * a :=
   ⟨symEmb (Fin 3) (Equiv.swap 0 1), symEmb (Fin 3) (Equiv.swap 1 2), fun h ↦ by
     have hperm := symEmb_injective (by simpa only [← map_mul] using h)
     exact absurd (DFunLike.congr_fun hperm 0) (by decide)⟩
+
 /-- `UniformBlockPerm (Fin 3)` contains non-unit elements. -/
 theorem exists_not_isUnit_fin3 : ∃ a : UniformBlockPerm (Fin 3), ¬ IsUnit a :=
   ⟨idemSetoid (⊤ : Setoid (Fin 3)), fun h ↦ by
@@ -903,6 +970,7 @@ theorem exists_not_isUnit_fin3 : ∃ a : UniformBlockPerm (Fin 3), ¬ IsUnit a :
     rw [ker_symEmb, ker_idemSetoid] at hk
     have h01 : (0 : Fin 3) = 1 := (Setoid.ext_iff.mp hk.symm 0 1).mp trivial
     exact absurd h01 (by decide)⟩
+
 /-- `UniformBlockPerm (Fin 3)` has non-$\mathcal{J}$-related elements. -/
 theorem exists_not_greenJ_fin3 : ∃ a b : UniformBlockPerm (Fin 3), ¬ Semigroup.GreenJ a b :=
   ⟨1, idemSetoid (⊤ : Setoid (Fin 3)), fun hJ ↦ by
@@ -910,6 +978,7 @@ theorem exists_not_greenJ_fin3 : ∃ a b : UniformBlockPerm (Fin 3), ¬ Semigrou
     rw [coker_idemSetoid, coker_one] at hτ
     have h01 : (⊥ : Setoid (Fin 3)).comap ⇑τ 0 1 := by rw [← hτ]; trivial
     exact absurd (τ.injective h01) (by decide)⟩
+
 /-- `UniformBlockPerm (Fin 3)` has distinct $\mathcal{J}$-related non-unit elements. -/
 theorem exists_greenJ_ne_fin3 :
     ∃ a b : UniformBlockPerm (Fin 3), Semigroup.GreenJ a b ∧ a ≠ b := by

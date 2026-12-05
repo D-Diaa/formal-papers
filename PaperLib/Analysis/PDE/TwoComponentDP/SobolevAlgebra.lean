@@ -50,8 +50,10 @@ private lemma norm_c0_le_iff {g : C₀(ℝ, ℝ)} {M : ℝ} (hM : 0 ≤ M) :
   exact forall_congr' fun x ↦ by simp [Real.norm_eq_abs]
 
 private lemma contDiff_sq_real : ContDiff ℝ 2 (fun s : ℝ ↦ s ^ 2) := contDiff_id.pow 2
+
 private lemma deriv_sq_real : deriv (fun s : ℝ ↦ s ^ 2) = fun s : ℝ ↦ 2 * s := by
   ext s; exact ((hasDerivAt_id s).pow 2).deriv.trans (by dsimp only [id]; ring)
+
 private lemma deriv2_sq_real : deriv (deriv (fun s : ℝ ↦ s ^ 2)) = fun _ : ℝ ↦ (2 : ℝ) := by
   rw [deriv_sq_real]; ext s; exact ((hasDerivAt_id s).const_mul (2 : ℝ)).deriv.trans (by ring)
 
@@ -71,9 +73,11 @@ private lemma h0_ext {a b : RealHk 0}
 private lemma coe_add_h0 (a b : RealHk 0) : (TauCeti.wkpValue1D 0 (a + b) : ℝ → ℝ) =ᵐ[volume]
     fun x ↦ TauCeti.wkpValue1D 0 a x + TauCeti.wkpValue1D 0 b x := by
   rw [map_add]; exact Lp.coeFn_add _ _
+
 private lemma coe_sub_h0 (a b : RealHk 0) : (TauCeti.wkpValue1D 0 (a - b) : ℝ → ℝ) =ᵐ[volume]
     fun x ↦ TauCeti.wkpValue1D 0 a x - TauCeti.wkpValue1D 0 b x := by
   rw [map_sub]; exact Lp.coeFn_sub _ _
+
 private lemma coe_smul_h0 (c : ℝ) (a : RealHk 0) :
     (TauCeti.wkpValue1D 0 (c • a) : ℝ → ℝ) =ᵐ[volume] fun x ↦ c * TauCeti.wkpValue1D 0 a x := by
   rw [map_smul]; filter_upwards [Lp.coeFn_smul c (TauCeti.wkpValue1D 0 a)] with x hx

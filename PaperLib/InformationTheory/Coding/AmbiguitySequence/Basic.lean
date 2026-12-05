@@ -71,25 +71,33 @@ section UnimodularSeq
 
 /-- A finite complex sequence `a : Fin N → ℂ` is unimodular if every entry has norm `1`. -/
 def IsUnimodularSeq {N : ℕ} (a : Fin N → ℂ) : Prop := ∀ t, ‖a t‖ = 1
+
 theorem isUnimodularSeq_def {N : ℕ} (a : Fin N → ℂ) :
     IsUnimodularSeq a = (∀ t, ‖a t‖ = 1) := by rfl
+
 theorem isUnimodularSeq_iff {N : ℕ} {a : Fin N → ℂ} :
     IsUnimodularSeq a ↔ ∀ t, ‖a t‖ = 1 := Iff.rfl
 
 theorem IsUnimodularSeq.norm_apply {N : ℕ} {a : Fin N → ℂ} (ha : IsUnimodularSeq a) (t : Fin N) :
     ‖a t‖ = 1 := ha t
+
 theorem IsUnimodularSeq.norm_sq_apply {N : ℕ} {a : Fin N → ℂ} (ha : IsUnimodularSeq a)
     (t : Fin N) : ‖a t‖ ^ 2 = 1 := by rw [ha.norm_apply t, one_pow]
+
 theorem IsUnimodularSeq.mul_star_self {N : ℕ} {a : Fin N → ℂ} (ha : IsUnimodularSeq a)
     (t : Fin N) : a t * star (a t) = 1 := by
   rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, ha.norm_sq_apply t,
     Complex.ofReal_one]
+
 theorem IsUnimodularSeq.star_mul_self {N : ℕ} {a : Fin N → ℂ} (ha : IsUnimodularSeq a)
     (t : Fin N) : star (a t) * a t = 1 := by rw [mul_comm, ha.mul_star_self t]
+
 theorem IsUnimodularSeq.ne_zero {N : ℕ} {a : Fin N → ℂ} (ha : IsUnimodularSeq a) (t : Fin N) :
     a t ≠ 0 := by intro h; have h1 := ha.norm_apply t; rw [h, norm_zero] at h1; exact zero_ne_one h1
+
 theorem isUnimodularSeq_const_one {N : ℕ} : IsUnimodularSeq (fun _ : Fin N ↦ (1 : ℂ)) :=
   fun _ ↦ norm_one
+
 theorem isUnimodularSeq_stdAddChar {N K : ℕ} [NeZero K] (f : Fin N → ZMod K) :
     IsUnimodularSeq (fun t ↦ (ZMod.stdAddChar (f t) : ℂ)) := fun t ↦ by
   dsimp only; rw [ZMod.stdAddChar_apply, Circle.norm_coe]
@@ -104,30 +112,39 @@ variable {N : ℕ} [NeZero N]
 /-- Cyclic shift of index `t : Fin N` by integer offset `τ : ℤ` modulo `N`. -/
 @[expose] def cyclicShiftFin (t : Fin N) (τ : ℤ) : Fin N :=
   ⟨((t.1 : ZMod N) + (τ : ZMod N)).val, ZMod.val_lt _⟩
+
 theorem cyclicShiftFin_def (t : Fin N) (τ : ℤ) :
     cyclicShiftFin t τ = ⟨((t.1 : ZMod N) + (τ : ZMod N)).val, ZMod.val_lt _⟩ := rfl
+
 @[simp, grind =] theorem val_cyclicShiftFin (t : Fin N) (τ : ℤ) :
     (cyclicShiftFin t τ).1 = ((t.1 : ZMod N) + (τ : ZMod N)).val := rfl
 
 theorem natCast_cyclicShiftFin (t : Fin N) (τ : ℤ) :
     ((cyclicShiftFin t τ).1 : ZMod N) = (t.1 : ZMod N) + (τ : ZMod N) := ZMod.natCast_zmod_val _
+
 theorem intCast_cyclicShiftFin (t : Fin N) (τ : ℤ) :
     (((cyclicShiftFin t τ).1 : ℤ) : ZMod N) = (t.1 : ZMod N) + (τ : ZMod N) := by
   rw [Int.cast_natCast, natCast_cyclicShiftFin]
+
 @[simp] theorem cyclicShiftFin_zero (t : Fin N) : cyclicShiftFin t 0 = t :=
   Fin.ext (by simp [ZMod.val_natCast, Nat.mod_eq_of_lt t.isLt])
+
 @[simp] theorem cyclicShiftFin_add (t : Fin N) (τ₁ τ₂ : ℤ) :
     cyclicShiftFin (cyclicShiftFin t τ₁) τ₂ = cyclicShiftFin t (τ₁ + τ₂) :=
   Fin.ext (by rw [val_cyclicShiftFin, natCast_cyclicShiftFin, val_cyclicShiftFin, Int.cast_add,
     add_assoc])
+
 theorem cyclicShiftFin_neg_cancel (t : Fin N) (τ : ℤ) :
     cyclicShiftFin (cyclicShiftFin t τ) (-τ) = t := by
   rw [cyclicShiftFin_add, add_neg_cancel, cyclicShiftFin_zero]
+
 theorem cyclicShiftFin_neg_add_cancel (t : Fin N) (τ : ℤ) :
     cyclicShiftFin (cyclicShiftFin t (-τ)) τ = t := by
   rw [cyclicShiftFin_add, neg_add_cancel, cyclicShiftFin_zero]
+
 theorem cyclicShiftFin_congr (t : Fin N) {τ₁ τ₂ : ℤ} (h : (τ₁ : ZMod N) = (τ₂ : ZMod N)) :
     cyclicShiftFin t τ₁ = cyclicShiftFin t τ₂ := Fin.ext (by simp [val_cyclicShiftFin, h])
+
 theorem cyclicShiftFin_add_mul (t : Fin N) (τ k : ℤ) :
     cyclicShiftFin t (τ + k * N) = cyclicShiftFin t τ := cyclicShiftFin_congr t (by simp)
 
@@ -137,14 +154,19 @@ theorem cyclicShiftFin_add_mul (t : Fin N) (τ k : ℤ) :
   invFun t := cyclicShiftFin t (-τ)
   left_inv t := cyclicShiftFin_neg_cancel t τ
   right_inv t := cyclicShiftFin_neg_add_cancel t τ
+
 theorem cyclicShiftFinEquiv_def (τ : ℤ) :
     (cyclicShiftFinEquiv (N := N) τ : Fin N → Fin N) = fun t ↦ cyclicShiftFin t τ := rfl
+
 @[simp, grind =] theorem cyclicShiftFinEquiv_apply (τ : ℤ) (t : Fin N) :
     cyclicShiftFinEquiv τ t = cyclicShiftFin t τ := rfl
+
 @[simp, grind =] theorem cyclicShiftFinEquiv_symm_apply (τ : ℤ) (t : Fin N) :
     (cyclicShiftFinEquiv τ).symm t = cyclicShiftFin t (-τ) := rfl
+
 @[simp] theorem cyclicShiftFinEquiv_zero :
     cyclicShiftFinEquiv (N := N) 0 = Equiv.refl (Fin N) := by ext t; simp
+
 theorem cyclicShiftFin_injective (τ : ℤ) :
     Function.Injective (fun t : Fin N ↦ cyclicShiftFin t τ) := (cyclicShiftFinEquiv τ).injective
 
@@ -182,10 +204,12 @@ section PrivateHelpers
 
 private lemma stdAddChar_norm (N : ℕ) [NeZero N] (x : ZMod N) : ‖(ZMod.stdAddChar x : ℂ)‖ = 1 := by
   rw [ZMod.stdAddChar_apply, Circle.norm_coe]
+
 private lemma star_stdAddChar (N : ℕ) [NeZero N] (x : ZMod N) :
     star (ZMod.stdAddChar x : ℂ) = (ZMod.stdAddChar (-x) : ℂ) := by
   rw [Complex.star_def, ZMod.stdAddChar_apply, ← Circle.coe_inv_eq_conj,
     ← AddChar.map_neg_eq_inv, ZMod.stdAddChar_apply]
+
 private lemma sum_stdAddChar_mul_eq_zero {N : ℕ} [NeZero N] {v : ℤ} (hv : (v : ZMod N) ≠ 0) :
     ∑ t : Fin N, (ZMod.stdAddChar ((v * (t.1 : ℤ) : ℤ) : ZMod N) : ℂ) = 0 := by
   let e : Fin N ≃ ZMod N :=
@@ -196,20 +220,24 @@ private lemma sum_stdAddChar_mul_eq_zero {N : ℕ} [NeZero N] {v : ℤ} (hv : (v
       ∑ x : ZMod N, (ZMod.stdAddChar.mulShift (v : ZMod N)) x := Fintype.sum_equiv e _ _ fun t ↦ by
     simp only [e, Equiv.coe_fn_mk, AddChar.mulShift_apply, Int.cast_mul, Int.cast_natCast]
   rw [hsum]; exact AddChar.sum_eq_zero_of_ne_one (ZMod.isPrimitive_stdAddChar N hv)
+
 private lemma zmod_intCast_ne_zero_of_abs_lt {N : ℕ} {v : ℤ} (hv0 : v ≠ 0)
     (hvN : |v| < N) : (v : ZMod N) ≠ 0 := by
   intro hvz; rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hvz
   have hdvd : N ∣ Int.natAbs v := Int.natCast_dvd.mp hvz
   have habs : (Int.natAbs v : ℤ) = |v| := Int.natCast_natAbs v
   exact hv0 (Int.natAbs_eq_zero.mp (Nat.eq_zero_of_dvd_of_lt hdvd (by omega)))
+
 private lemma stdAddChar_phase_shift {N : ℕ} [NeZero N] (t : Fin N) (τ v : ℤ) :
     (ZMod.stdAddChar ((v * (t.1 : ℤ) : ℤ) : ZMod N) : ℂ) =
       (ZMod.stdAddChar ((v * τ : ℤ) : ZMod N) : ℂ) *
         (ZMod.stdAddChar (-((-v * ((cyclicShiftFin t (-τ)).1 : ℤ) : ℤ) : ZMod N)) : ℂ) := by
   rw [← AddChar.map_add_eq_mul]; congr 1
   simp only [Int.cast_mul, intCast_cyclicShiftFin, Int.cast_neg, neg_mul, neg_neg]; push_cast; ring
+
 private lemma fin_ofNat_val_lt {N : ℕ} [NeZero N] {n : ℕ} (hn : n < N) :
     Fin.ofNat N n = ⟨n, hn⟩ := Fin.ext (by rw [Fin.val_ofNat, Nat.mod_eq_of_lt hn])
+
 private lemma norm_sum_af_terms_le {N : ℕ} [NeZero N] (s : Finset (Fin N)) (a b : Fin N → ℂ)
     (ha : IsUnimodularSeq a) (hb : IsUnimodularSeq b) (τ v : ℤ) :
     ‖∑ t ∈ s, a t * star (b (cyclicShiftFin t τ)) *
@@ -220,6 +248,7 @@ private lemma norm_sum_af_terms_le {N : ℕ} [NeZero N] (s : Finset (Fin N)) (a 
       rw [norm_mul, norm_mul, norm_star, ha.norm_apply t, hb.norm_apply _,
         stdAddChar_norm, one_mul, one_mul])
   · simp
+
 private lemma card_filter_attach_le {N b : ℕ} (p : Fin N → Prop) [DecidablePred p]
     (s : Finset ℕ) (hs : ∀ n ∈ s, n < N) (hsub : ∀ t : Fin N, p t → t.1 ∈ s)
     (hc : s.card ≤ b) : (Finset.univ.filter p).card ≤ b := by
@@ -247,15 +276,19 @@ theorem periodicAF_def (a b : Fin N → ℂ) (τ v : ℤ) :
 theorem periodicAF_congr_fst (a b : Fin N → ℂ) {τ₁ τ₂ : ℤ} (v : ℤ)
     (h : (τ₁ : ZMod N) = (τ₂ : ZMod N)) : periodicAF a b τ₁ v = periodicAF a b τ₂ v :=
   Finset.sum_congr rfl fun t _ ↦ by rw [cyclicShiftFin_congr t h]
+
 /-- Periodicity of `periodicAF` in the delay shift `τ` modulo `N`. -/
 theorem periodicAF_add_fst (a b : Fin N → ℂ) (τ k v : ℤ) :
     periodicAF a b (τ + k * N) v = periodicAF a b τ v := periodicAF_congr_fst a b v (by simp)
+
 theorem periodicAF_congr_snd (a b : Fin N → ℂ) (τ : ℤ) {v₁ v₂ : ℤ}
     (h : (v₁ : ZMod N) = (v₂ : ZMod N)) : periodicAF a b τ v₁ = periodicAF a b τ v₂ :=
   Finset.sum_congr rfl fun t _ ↦ by simp only [Int.cast_mul, h]
+
 /-- Periodicity of `periodicAF` in the Doppler shift `v` modulo `N`. -/
 theorem periodicAF_add_snd (a b : Fin N → ℂ) (τ v k : ℤ) :
     periodicAF a b τ (v + k * N) = periodicAF a b τ v := periodicAF_congr_snd a b τ (by simp)
+
 /-- Exact adjoint-negation identity:
 `periodicAF a b (-τ) v = ω_N^{v τ} * star (periodicAF b a τ (-v))`. -/
 theorem periodicAF_neg_fst (a b : Fin N → ℂ) (τ v : ℤ) :
@@ -266,20 +299,24 @@ theorem periodicAF_neg_fst (a b : Fin N → ℂ) (τ v : ℤ) :
   simp only [cyclicShiftFinEquiv_apply, cyclicShiftFin_neg_add_cancel, star_mul, star_star,
     star_stdAddChar]
   rw [stdAddChar_phase_shift t τ v]; ring
+
 /-- Negating both delay and Doppler and swapping sequences preserves periodic ambiguity norm. -/
 theorem norm_periodicAF_neg (a b : Fin N → ℂ) (τ v : ℤ) :
     ‖periodicAF a b (-τ) (-v)‖ = ‖periodicAF b a τ v‖ := by
   rw [periodicAF_neg_fst, norm_mul, stdAddChar_norm, one_mul, norm_star, neg_neg]
+
 /-- Negating only delay swaps sequences and negates Doppler in periodic ambiguity norm. -/
 theorem norm_periodicAF_neg_fst (a b : Fin N → ℂ) (τ v : ℤ) :
     ‖periodicAF a b (-τ) v‖ = ‖periodicAF b a τ (-v)‖ := by
   simpa only [neg_neg] using norm_periodicAF_neg a b τ (-v)
+
 /-- At `(0, 0)`, the periodic auto-ambiguity function of a unimodular sequence equals `N`. -/
 theorem periodicAF_self_zero {a : Fin N → ℂ} (ha : IsUnimodularSeq a) :
     periodicAF a a 0 0 = N := by
   simp only [periodicAF_def, cyclicShiftFin_zero, zero_mul, Int.cast_zero,
     AddChar.map_zero_eq_one, mul_one, ha.mul_star_self, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
+
 /-- At delay `0`, the periodic auto-AF vanishes whenever `(v : ZMod N) ≠ 0`. -/
 theorem periodicAF_self_zero_fst_of_ne {a : Fin N → ℂ} (ha : IsUnimodularSeq a) {v : ℤ}
     (hv : (v : ZMod N) ≠ 0) : periodicAF a a 0 v = 0 := by
@@ -289,9 +326,11 @@ theorem periodicAF_self_zero_fst_of_ne {a : Fin N → ℂ} (ha : IsUnimodularSeq
       ∑ t : Fin N, (ZMod.stdAddChar ((v * (t.1 : ℤ) : ℤ) : ZMod N) : ℂ) :=
     Finset.sum_congr rfl fun t _ ↦ by rw [ha.mul_star_self t, one_mul]
   rw [hsum]; exact sum_stdAddChar_mul_eq_zero hv
+
 theorem periodicAF_self_zero_fst_of_abs_lt {a : Fin N → ℂ} (ha : IsUnimodularSeq a) {v : ℤ}
     (hv0 : v ≠ 0) (hvN : |v| < N) : periodicAF a a 0 v = 0 :=
   periodicAF_self_zero_fst_of_ne ha (zmod_intCast_ne_zero_of_abs_lt hv0 hvN)
+
 /-- Magnitude upper bound `‖periodicAF a b τ v‖ ≤ N` for unimodular sequences. -/
 theorem norm_periodicAF_le {a b : Fin N → ℂ} (ha : IsUnimodularSeq a) (hb : IsUnimodularSeq b)
     (τ v : ℤ) : ‖periodicAF a b τ v‖ ≤ N := by
@@ -415,18 +454,22 @@ theorem aperiodicAF_neg_fst (a b : Fin N → ℂ) (τ v : ℤ) :
 theorem norm_aperiodicAF_neg (a b : Fin N → ℂ) (τ v : ℤ) :
     ‖aperiodicAF a b (-τ) (-v)‖ = ‖aperiodicAF b a τ v‖ := by
   rw [aperiodicAF_neg_fst, norm_mul, stdAddChar_norm, one_mul, norm_star, neg_neg]
+
 /-- Negating only delay swaps sequences and negates Doppler in aperiodic ambiguity norm. -/
 theorem norm_aperiodicAF_neg_fst (a b : Fin N → ℂ) (τ v : ℤ) :
     ‖aperiodicAF a b (-τ) v‖ = ‖aperiodicAF b a τ (-v)‖ := by
   simpa only [neg_neg] using norm_aperiodicAF_neg a b τ (-v)
+
 /-- At `(0, 0)`, the aperiodic auto-ambiguity function of a unimodular sequence equals `N`. -/
 theorem aperiodicAF_self_zero {a : Fin N → ℂ} (ha : IsUnimodularSeq a) :
     aperiodicAF a a 0 0 = N := by
   rw [aperiodicAF_zero_fst_eq_periodicAF, periodicAF_self_zero ha]
+
 /-- At delay `0`, the aperiodic auto-AF vanishes whenever `(v : ZMod N) ≠ 0`. -/
 theorem aperiodicAF_self_zero_fst_of_ne {a : Fin N → ℂ} (ha : IsUnimodularSeq a) {v : ℤ}
     (hv : (v : ZMod N) ≠ 0) : aperiodicAF a a 0 v = 0 := by
   rw [aperiodicAF_zero_fst_eq_periodicAF, periodicAF_self_zero_fst_of_ne ha hv]
+
 theorem aperiodicAF_self_zero_fst_of_abs_lt {a : Fin N → ℂ} (ha : IsUnimodularSeq a) {v : ℤ}
     (hv0 : v ≠ 0) (hvN : |v| < N) : aperiodicAF a a 0 v = 0 :=
   aperiodicAF_self_zero_fst_of_ne ha (zmod_intCast_ne_zero_of_abs_lt hv0 hvN)
@@ -456,6 +499,7 @@ theorem norm_aperiodicAF_le_sub {a b : Fin N → ℂ} (ha : IsUnimodularSeq a)
     (hb : IsUnimodularSeq b) (τ v : ℤ) : ‖aperiodicAF a b τ v‖ ≤ (N - Int.natAbs τ : ℕ) := by
   rw [aperiodicAF_eq_sum_filter]
   exact (norm_sum_af_terms_le _ a b ha hb τ v).trans (Nat.cast_le.mpr (card_filter_aperiodic_le τ))
+
 /-- Magnitude upper bound `‖aperiodicAF a b τ v‖ ≤ N` for unimodular sequences. -/
 theorem norm_aperiodicAF_le {a b : Fin N → ℂ} (ha : IsUnimodularSeq a)
     (hb : IsUnimodularSeq b) (τ v : ℤ) : ‖aperiodicAF a b τ v‖ ≤ N :=
@@ -506,25 +550,34 @@ section LAZRegion
 /-- The rectangular low-ambiguity zone `(-Zx, Zx) × (-Zy, Zy)` in `ℤ × ℤ`. -/
 @[expose] def lazRegion (Zx Zy : ℕ) : Finset (ℤ × ℤ) :=
   Finset.Ioo (-(Zx : ℤ)) Zx ×ˢ Finset.Ioo (-(Zy : ℤ)) Zy
+
 theorem lazRegion_def (Zx Zy : ℕ) :
     lazRegion Zx Zy = Finset.Ioo (-(Zx : ℤ)) Zx ×ˢ Finset.Ioo (-(Zy : ℤ)) Zy := rfl
+
 @[grind =] theorem mem_lazRegion_iff {Zx Zy : ℕ} {p : ℤ × ℤ} :
     p ∈ lazRegion Zx Zy ↔ -(Zx : ℤ) < p.1 ∧ p.1 < Zx ∧ -(Zy : ℤ) < p.2 ∧ p.2 < Zy := by
   simp [lazRegion, and_assoc]
+
 theorem mem_lazRegion_iff_abs {Zx Zy : ℕ} {p : ℤ × ℤ} :
     p ∈ lazRegion Zx Zy ↔ |p.1| < Zx ∧ |p.2| < Zy := by
   rw [mem_lazRegion_iff, abs_lt, abs_lt, and_assoc]
+
 theorem neg_mem_lazRegion_iff {Zx Zy : ℕ} {p : ℤ × ℤ} :
     (-p.1, -p.2) ∈ lazRegion Zx Zy ↔ p ∈ lazRegion Zx Zy := by simp only [mem_lazRegion_iff]; omega
+
 theorem neg_fst_mem_lazRegion_iff {Zx Zy : ℕ} {p : ℤ × ℤ} :
     (-p.1, p.2) ∈ lazRegion Zx Zy ↔ p ∈ lazRegion Zx Zy := by simp only [mem_lazRegion_iff]; omega
+
 theorem neg_snd_mem_lazRegion_iff {Zx Zy : ℕ} {p : ℤ × ℤ} :
     (p.1, -p.2) ∈ lazRegion Zx Zy ↔ p ∈ lazRegion Zx Zy := by simp only [mem_lazRegion_iff]; omega
+
 theorem zero_mem_lazRegion_iff {Zx Zy : ℕ} :
     (0, 0) ∈ lazRegion Zx Zy ↔ 0 < Zx ∧ 0 < Zy := by simp only [mem_lazRegion_iff]; omega
+
 theorem lazRegion_mono {Zx₁ Zx₂ Zy₁ Zy₂ : ℕ} (hx : Zx₁ ≤ Zx₂) (hy : Zy₁ ≤ Zy₂) :
     lazRegion Zx₁ Zy₁ ⊆ lazRegion Zx₂ Zy₂ := fun _ hp ↦ by
   rw [mem_lazRegion_iff] at hp ⊢; omega
+
 theorem card_lazRegion {Zx Zy : ℕ} (hx : 0 < Zx) (hy : 0 < Zy) :
     (lazRegion Zx Zy).card = (2 * Zx - 1) * (2 * Zy - 1) := by
   rw [lazRegion, Finset.card_product, Int.card_Ioo, Int.card_Ioo]; congr 1 <;> omega
@@ -618,15 +671,19 @@ variable {N : ℕ} [NeZero N]
 noncomputable def periodicAutoMax (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) : ℝ :=
   ((S.sup fun a ↦ ((lazRegion Zx Zy).erase (0, 0)).sup fun p ↦ ‖periodicAF a a p.1 p.2‖₊ :
     ℝ≥0) : ℝ)
+
 theorem periodicAutoMax_def (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) : periodicAutoMax S Zx Zy =
     ((S.sup fun a ↦ ((lazRegion Zx Zy).erase (0, 0)).sup fun p ↦ ‖periodicAF a a p.1 p.2‖₊ :
       ℝ≥0) : ℝ) := by rfl
+
 theorem periodicAutoMax_nonneg (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) :
     0 ≤ periodicAutoMax S Zx Zy := NNReal.coe_nonneg _
+
 theorem periodicAutoMax_le_iff {S : Finset (Fin N → ℂ)} {Zx Zy : ℕ} {θ : ℝ} :
     periodicAutoMax S Zx Zy ≤ θ ↔
       0 ≤ θ ∧ ∀ a ∈ S, ∀ p ∈ lazRegion Zx Zy, p ≠ (0, 0) → ‖periodicAF a a p.1 p.2‖ ≤ θ :=
   autoMax_le_iff_aux periodicAF S Zx Zy θ
+
 theorem norm_periodicAF_self_le_periodicAutoMax {S : Finset (Fin N → ℂ)} {Zx Zy : ℕ}
     {a : Fin N → ℂ} (ha : a ∈ S) {p : ℤ × ℤ} (hp : p ∈ lazRegion Zx Zy) (hp0 : p ≠ (0, 0)) :
     ‖periodicAF a a p.1 p.2‖ ≤ periodicAutoMax S Zx Zy :=
@@ -636,15 +693,19 @@ theorem norm_periodicAF_self_le_periodicAutoMax {S : Finset (Fin N → ℂ)} {Zx
 noncomputable def periodicCrossMax (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) : ℝ :=
   ((S.sup fun a ↦ S.sup fun b ↦ @ite _ (a = b) (Classical.propDecidable _) 0
     ((lazRegion Zx Zy).sup fun p ↦ ‖periodicAF a b p.1 p.2‖₊) : ℝ≥0) : ℝ)
+
 theorem periodicCrossMax_def (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) : periodicCrossMax S Zx Zy =
     ((S.sup fun a ↦ S.sup fun b ↦ @ite _ (a = b) (Classical.propDecidable _) 0
       ((lazRegion Zx Zy).sup fun p ↦ ‖periodicAF a b p.1 p.2‖₊) : ℝ≥0) : ℝ) := by rfl
+
 theorem periodicCrossMax_nonneg (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) :
     0 ≤ periodicCrossMax S Zx Zy := NNReal.coe_nonneg _
+
 theorem periodicCrossMax_le_iff {S : Finset (Fin N → ℂ)} {Zx Zy : ℕ} {θ : ℝ} :
     periodicCrossMax S Zx Zy ≤ θ ↔
       0 ≤ θ ∧ ∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ p ∈ lazRegion Zx Zy, ‖periodicAF a b p.1 p.2‖ ≤ θ :=
   crossMax_le_iff_aux periodicAF S Zx Zy θ
+
 theorem norm_periodicAF_le_periodicCrossMax {S : Finset (Fin N → ℂ)} {Zx Zy : ℕ}
     {a b : Fin N → ℂ} (ha : a ∈ S) (hb : b ∈ S) (hab : a ≠ b) {p : ℤ × ℤ}
     (hp : p ∈ lazRegion Zx Zy) : ‖periodicAF a b p.1 p.2‖ ≤ periodicCrossMax S Zx Zy :=
@@ -653,15 +714,19 @@ theorem norm_periodicAF_le_periodicCrossMax {S : Finset (Fin N → ℂ)} {Zx Zy 
 /-- Maximum periodic ambiguity magnitude over `lazRegion Zx Zy`. -/
 noncomputable def periodicMaxAF (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) : ℝ :=
   max (periodicAutoMax S Zx Zy) (periodicCrossMax S Zx Zy)
+
 theorem periodicMaxAF_def (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) :
     periodicMaxAF S Zx Zy = max (periodicAutoMax S Zx Zy) (periodicCrossMax S Zx Zy) := by rfl
+
 theorem periodicMaxAF_nonneg (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) :
     0 ≤ periodicMaxAF S Zx Zy := le_max_of_le_left (periodicAutoMax_nonneg S Zx Zy)
+
 theorem periodicMaxAF_le_iff {S : Finset (Fin N → ℂ)} {Zx Zy : ℕ} {θ : ℝ} :
     periodicMaxAF S Zx Zy ≤ θ ↔ 0 ≤ θ ∧
       (∀ a ∈ S, ∀ p ∈ lazRegion Zx Zy, p ≠ (0, 0) → ‖periodicAF a a p.1 p.2‖ ≤ θ) ∧
       (∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ p ∈ lazRegion Zx Zy, ‖periodicAF a b p.1 p.2‖ ≤ θ) := by
   rw [periodicMaxAF_def, max_le_iff, periodicAutoMax_le_iff, periodicCrossMax_le_iff]; tauto
+
 theorem periodicMaxAF_mono_zone {S : Finset (Fin N → ℂ)} {Zx₁ Zx₂ Zy₁ Zy₂ : ℕ}
     (hx : Zx₁ ≤ Zx₂) (hy : Zy₁ ≤ Zy₂) : periodicMaxAF S Zx₁ Zy₁ ≤ periodicMaxAF S Zx₂ Zy₂ :=
   maxAF_mono_zone_aux periodicAF periodicMaxAF S hx hy periodicMaxAF_le_iff
@@ -670,15 +735,19 @@ theorem periodicMaxAF_mono_zone {S : Finset (Fin N → ℂ)} {Zx₁ Zx₂ Zy₁ 
 noncomputable def aperiodicAutoMax (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) : ℝ :=
   ((S.sup fun a ↦ ((lazRegion Zx Zy).erase (0, 0)).sup fun p ↦ ‖aperiodicAF a a p.1 p.2‖₊ :
     ℝ≥0) : ℝ)
+
 theorem aperiodicAutoMax_def (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) : aperiodicAutoMax S Zx Zy =
     ((S.sup fun a ↦ ((lazRegion Zx Zy).erase (0, 0)).sup fun p ↦ ‖aperiodicAF a a p.1 p.2‖₊ :
       ℝ≥0) : ℝ) := by rfl
+
 theorem aperiodicAutoMax_nonneg (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) :
     0 ≤ aperiodicAutoMax S Zx Zy := NNReal.coe_nonneg _
+
 theorem aperiodicAutoMax_le_iff {S : Finset (Fin N → ℂ)} {Zx Zy : ℕ} {θ : ℝ} :
     aperiodicAutoMax S Zx Zy ≤ θ ↔
       0 ≤ θ ∧ ∀ a ∈ S, ∀ p ∈ lazRegion Zx Zy, p ≠ (0, 0) → ‖aperiodicAF a a p.1 p.2‖ ≤ θ :=
   autoMax_le_iff_aux aperiodicAF S Zx Zy θ
+
 theorem norm_aperiodicAF_self_le_aperiodicAutoMax {S : Finset (Fin N → ℂ)} {Zx Zy : ℕ}
     {a : Fin N → ℂ} (ha : a ∈ S) {p : ℤ × ℤ} (hp : p ∈ lazRegion Zx Zy) (hp0 : p ≠ (0, 0)) :
     ‖aperiodicAF a a p.1 p.2‖ ≤ aperiodicAutoMax S Zx Zy :=
@@ -688,15 +757,19 @@ theorem norm_aperiodicAF_self_le_aperiodicAutoMax {S : Finset (Fin N → ℂ)} {
 noncomputable def aperiodicCrossMax (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) : ℝ :=
   ((S.sup fun a ↦ S.sup fun b ↦ @ite _ (a = b) (Classical.propDecidable _) 0
     ((lazRegion Zx Zy).sup fun p ↦ ‖aperiodicAF a b p.1 p.2‖₊) : ℝ≥0) : ℝ)
+
 theorem aperiodicCrossMax_def (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) : aperiodicCrossMax S Zx Zy =
     ((S.sup fun a ↦ S.sup fun b ↦ @ite _ (a = b) (Classical.propDecidable _) 0
       ((lazRegion Zx Zy).sup fun p ↦ ‖aperiodicAF a b p.1 p.2‖₊) : ℝ≥0) : ℝ) := by rfl
+
 theorem aperiodicCrossMax_nonneg (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) :
     0 ≤ aperiodicCrossMax S Zx Zy := NNReal.coe_nonneg _
+
 theorem aperiodicCrossMax_le_iff {S : Finset (Fin N → ℂ)} {Zx Zy : ℕ} {θ : ℝ} :
     aperiodicCrossMax S Zx Zy ≤ θ ↔
       0 ≤ θ ∧ ∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ p ∈ lazRegion Zx Zy, ‖aperiodicAF a b p.1 p.2‖ ≤ θ :=
   crossMax_le_iff_aux aperiodicAF S Zx Zy θ
+
 theorem norm_aperiodicAF_le_aperiodicCrossMax {S : Finset (Fin N → ℂ)} {Zx Zy : ℕ}
     {a b : Fin N → ℂ} (ha : a ∈ S) (hb : b ∈ S) (hab : a ≠ b) {p : ℤ × ℤ}
     (hp : p ∈ lazRegion Zx Zy) : ‖aperiodicAF a b p.1 p.2‖ ≤ aperiodicCrossMax S Zx Zy :=
@@ -705,15 +778,19 @@ theorem norm_aperiodicAF_le_aperiodicCrossMax {S : Finset (Fin N → ℂ)} {Zx Z
 /-- Maximum aperiodic ambiguity magnitude over `lazRegion Zx Zy`. -/
 noncomputable def aperiodicMaxAF (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) : ℝ :=
   max (aperiodicAutoMax S Zx Zy) (aperiodicCrossMax S Zx Zy)
+
 theorem aperiodicMaxAF_def (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) :
     aperiodicMaxAF S Zx Zy = max (aperiodicAutoMax S Zx Zy) (aperiodicCrossMax S Zx Zy) := by rfl
+
 theorem aperiodicMaxAF_nonneg (S : Finset (Fin N → ℂ)) (Zx Zy : ℕ) :
     0 ≤ aperiodicMaxAF S Zx Zy := le_max_of_le_left (aperiodicAutoMax_nonneg S Zx Zy)
+
 theorem aperiodicMaxAF_le_iff {S : Finset (Fin N → ℂ)} {Zx Zy : ℕ} {θ : ℝ} :
     aperiodicMaxAF S Zx Zy ≤ θ ↔ 0 ≤ θ ∧
       (∀ a ∈ S, ∀ p ∈ lazRegion Zx Zy, p ≠ (0, 0) → ‖aperiodicAF a a p.1 p.2‖ ≤ θ) ∧
       (∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ p ∈ lazRegion Zx Zy, ‖aperiodicAF a b p.1 p.2‖ ≤ θ) := by
   rw [aperiodicMaxAF_def, max_le_iff, aperiodicAutoMax_le_iff, aperiodicCrossMax_le_iff]; tauto
+
 theorem aperiodicMaxAF_mono_zone {S : Finset (Fin N → ℂ)} {Zx₁ Zx₂ Zy₁ Zy₂ : ℕ}
     (hx : Zx₁ ≤ Zx₂) (hy : Zy₁ ≤ Zy₂) : aperiodicMaxAF S Zx₁ Zy₁ ≤ aperiodicMaxAF S Zx₂ Zy₂ :=
   maxAF_mono_zone_aux aperiodicAF aperiodicMaxAF S hx hy aperiodicMaxAF_le_iff
@@ -722,30 +799,38 @@ theorem aperiodicMaxAF_mono_zone {S : Finset (Fin N → ℂ)} {Zx₁ Zx₂ Zy₁
 def IsPeriodicLAZ (S : Finset (Fin N → ℂ)) (M Zx Zy : ℕ) (θ : ℝ) : Prop :=
   S.card = M ∧ (∀ a ∈ S, IsUnimodularSeq a) ∧ 0 < Zx ∧ Zx ≤ N ∧ 0 < Zy ∧ Zy ≤ N ∧
     periodicMaxAF S Zx Zy ≤ θ
+
 theorem isPeriodicLAZ_def (S : Finset (Fin N → ℂ)) (M Zx Zy : ℕ) (θ : ℝ) :
     IsPeriodicLAZ S M Zx Zy θ = (S.card = M ∧ (∀ a ∈ S, IsUnimodularSeq a) ∧ 0 < Zx ∧ Zx ≤ N ∧
       0 < Zy ∧ Zy ≤ N ∧ periodicMaxAF S Zx Zy ≤ θ) := by rfl
+
 theorem isPeriodicLAZ_iff {S : Finset (Fin N → ℂ)} {M Zx Zy : ℕ} {θ : ℝ} :
     IsPeriodicLAZ S M Zx Zy θ ↔ S.card = M ∧ (∀ a ∈ S, IsUnimodularSeq a) ∧ 0 < Zx ∧ Zx ≤ N ∧
       0 < Zy ∧ Zy ≤ N ∧ periodicMaxAF S Zx Zy ≤ θ := Iff.rfl
+
 theorem IsPeriodicLAZ.mono_bound {S : Finset (Fin N → ℂ)} {M Zx Zy : ℕ} {θ₁ θ₂ : ℝ}
     (h : IsPeriodicLAZ S M Zx Zy θ₁) (hle : θ₁ ≤ θ₂) : IsPeriodicLAZ S M Zx Zy θ₂ :=
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2.trans hle⟩
+
 theorem IsPeriodicLAZ.mono_zone {S : Finset (Fin N → ℂ)} {M Zx₁ Zx₂ Zy₁ Zy₂ : ℕ} {θ : ℝ}
     (h : IsPeriodicLAZ S M Zx₂ Zy₂ θ) (hx0 : 0 < Zx₁) (hx : Zx₁ ≤ Zx₂) (hy0 : 0 < Zy₁)
     (hy : Zy₁ ≤ Zy₂) : IsPeriodicLAZ S M Zx₁ Zy₁ θ :=
   ⟨h.1, h.2.1, hx0, hx.trans h.2.2.2.1, hy0, hy.trans h.2.2.2.2.2.1,
     (periodicMaxAF_mono_zone hx hy).trans h.2.2.2.2.2.2⟩
+
 theorem IsPeriodicLAZ.theta_nonneg {S : Finset (Fin N → ℂ)} {M Zx Zy : ℕ} {θ : ℝ}
     (h : IsPeriodicLAZ S M Zx Zy θ) : 0 ≤ θ := (periodicMaxAF_nonneg S Zx Zy).trans h.2.2.2.2.2.2
+
 theorem IsPeriodicLAZ.norm_periodicAF_self_le {S : Finset (Fin N → ℂ)} {M Zx Zy : ℕ} {θ : ℝ}
     (h : IsPeriodicLAZ S M Zx Zy θ) {a : Fin N → ℂ} (ha : a ∈ S) {p : ℤ × ℤ}
     (hp : p ∈ lazRegion Zx Zy) (hp0 : p ≠ (0, 0)) : ‖periodicAF a a p.1 p.2‖ ≤ θ :=
   (periodicMaxAF_le_iff.mp h.2.2.2.2.2.2).2.1 a ha p hp hp0
+
 theorem IsPeriodicLAZ.norm_periodicAF_le {S : Finset (Fin N → ℂ)} {M Zx Zy : ℕ} {θ : ℝ}
     (h : IsPeriodicLAZ S M Zx Zy θ) {a b : Fin N → ℂ} (ha : a ∈ S) (hb : b ∈ S) (hab : a ≠ b)
     {p : ℤ × ℤ} (hp : p ∈ lazRegion Zx Zy) : ‖periodicAF a b p.1 p.2‖ ≤ θ :=
   (periodicMaxAF_le_iff.mp h.2.2.2.2.2.2).2.2 a ha b hb hab p hp
+
 theorem isPeriodicLAZ_iff_of_mem {M Zx Zy : ℕ} {θ : ℝ} {S : Finset (Fin N → ℂ)}
     {s : Fin M → Fin N → ℂ} (hs : Function.Injective s) (hS : ∀ a, a ∈ S ↔ ∃ i, s i = a) :
     IsPeriodicLAZ S M Zx Zy θ ↔ (∀ i, IsUnimodularSeq (s i)) ∧ 0 < Zx ∧ Zx ≤ N ∧ 0 < Zy ∧
@@ -753,12 +838,14 @@ theorem isPeriodicLAZ_iff_of_mem {M Zx Zy : ℕ} {θ : ℝ} {S : Finset (Fin N �
       (∀ i, ∀ p ∈ lazRegion Zx Zy, p ≠ (0, 0) → ‖periodicAF (s i) (s i) p.1 p.2‖ ≤ θ) ∧
       (∀ i j, i ≠ j → ∀ p ∈ lazRegion Zx Zy, ‖periodicAF (s i) (s j) p.1 p.2‖ ≤ θ) :=
   isLAZ_iff_of_mem periodicAF periodicMaxAF hs hS (fun {_} ↦ periodicMaxAF_le_iff)
+
 theorem isPeriodicLAZ_map_iff {M Zx Zy : ℕ} {θ : ℝ} {s : Fin M → Fin N → ℂ}
     (hs : Function.Injective s) : IsPeriodicLAZ (Finset.univ.map ⟨s, hs⟩) M Zx Zy θ ↔
       (∀ i, IsUnimodularSeq (s i)) ∧ 0 < Zx ∧ Zx ≤ N ∧ 0 < Zy ∧ Zy ≤ N ∧ 0 ≤ θ ∧
         (∀ i, ∀ p ∈ lazRegion Zx Zy, p ≠ (0, 0) → ‖periodicAF (s i) (s i) p.1 p.2‖ ≤ θ) ∧
         (∀ i j, i ≠ j → ∀ p ∈ lazRegion Zx Zy, ‖periodicAF (s i) (s j) p.1 p.2‖ ≤ θ) :=
   isPeriodicLAZ_iff_of_mem hs (fun a ↦ by simp)
+
 theorem isPeriodicLAZ_of_injective {M Zx Zy : ℕ} {θ : ℝ} {s : Fin M → Fin N → ℂ}
     (hs : Function.Injective s) (hunim : ∀ i, IsUnimodularSeq (s i)) (hx0 : 0 < Zx) (hxN : Zx ≤ N)
     (hy0 : 0 < Zy) (hyN : Zy ≤ N) (hθ : 0 ≤ θ)
@@ -771,31 +858,39 @@ theorem isPeriodicLAZ_of_injective {M Zx Zy : ℕ} {θ : ℝ} {s : Fin M → Fin
 def IsAperiodicLAZ (S : Finset (Fin N → ℂ)) (M Zx Zy : ℕ) (θ : ℝ) : Prop :=
   S.card = M ∧ (∀ a ∈ S, IsUnimodularSeq a) ∧ 0 < Zx ∧ Zx ≤ N ∧ 0 < Zy ∧ Zy ≤ N ∧
     aperiodicMaxAF S Zx Zy ≤ θ
+
 theorem isAperiodicLAZ_def (S : Finset (Fin N → ℂ)) (M Zx Zy : ℕ) (θ : ℝ) :
     IsAperiodicLAZ S M Zx Zy θ = (S.card = M ∧ (∀ a ∈ S, IsUnimodularSeq a) ∧ 0 < Zx ∧ Zx ≤ N ∧
       0 < Zy ∧ Zy ≤ N ∧ aperiodicMaxAF S Zx Zy ≤ θ) := by rfl
+
 theorem isAperiodicLAZ_iff {S : Finset (Fin N → ℂ)} {M Zx Zy : ℕ} {θ : ℝ} :
     IsAperiodicLAZ S M Zx Zy θ ↔ S.card = M ∧ (∀ a ∈ S, IsUnimodularSeq a) ∧ 0 < Zx ∧ Zx ≤ N ∧
       0 < Zy ∧ Zy ≤ N ∧ aperiodicMaxAF S Zx Zy ≤ θ := Iff.rfl
+
 theorem IsAperiodicLAZ.mono_bound {S : Finset (Fin N → ℂ)} {M Zx Zy : ℕ} {θ₁ θ₂ : ℝ}
     (h : IsAperiodicLAZ S M Zx Zy θ₁) (hle : θ₁ ≤ θ₂) : IsAperiodicLAZ S M Zx Zy θ₂ :=
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2.trans hle⟩
+
 theorem IsAperiodicLAZ.mono_zone {S : Finset (Fin N → ℂ)} {M Zx₁ Zx₂ Zy₁ Zy₂ : ℕ} {θ : ℝ}
     (h : IsAperiodicLAZ S M Zx₂ Zy₂ θ) (hx0 : 0 < Zx₁) (hx : Zx₁ ≤ Zx₂) (hy0 : 0 < Zy₁)
     (hy : Zy₁ ≤ Zy₂) : IsAperiodicLAZ S M Zx₁ Zy₁ θ :=
   ⟨h.1, h.2.1, hx0, hx.trans h.2.2.2.1, hy0, hy.trans h.2.2.2.2.2.1,
     (aperiodicMaxAF_mono_zone hx hy).trans h.2.2.2.2.2.2⟩
+
 theorem IsAperiodicLAZ.theta_nonneg {S : Finset (Fin N → ℂ)} {M Zx Zy : ℕ} {θ : ℝ}
     (h : IsAperiodicLAZ S M Zx Zy θ) : 0 ≤ θ :=
   (aperiodicMaxAF_nonneg S Zx Zy).trans h.2.2.2.2.2.2
+
 theorem IsAperiodicLAZ.norm_aperiodicAF_self_le {S : Finset (Fin N → ℂ)} {M Zx Zy : ℕ} {θ : ℝ}
     (h : IsAperiodicLAZ S M Zx Zy θ) {a : Fin N → ℂ} (ha : a ∈ S) {p : ℤ × ℤ}
     (hp : p ∈ lazRegion Zx Zy) (hp0 : p ≠ (0, 0)) : ‖aperiodicAF a a p.1 p.2‖ ≤ θ :=
   (aperiodicMaxAF_le_iff.mp h.2.2.2.2.2.2).2.1 a ha p hp hp0
+
 theorem IsAperiodicLAZ.norm_aperiodicAF_le {S : Finset (Fin N → ℂ)} {M Zx Zy : ℕ} {θ : ℝ}
     (h : IsAperiodicLAZ S M Zx Zy θ) {a b : Fin N → ℂ} (ha : a ∈ S) (hb : b ∈ S) (hab : a ≠ b)
     {p : ℤ × ℤ} (hp : p ∈ lazRegion Zx Zy) : ‖aperiodicAF a b p.1 p.2‖ ≤ θ :=
   (aperiodicMaxAF_le_iff.mp h.2.2.2.2.2.2).2.2 a ha b hb hab p hp
+
 theorem isAperiodicLAZ_iff_of_mem {M Zx Zy : ℕ} {θ : ℝ} {S : Finset (Fin N → ℂ)}
     {s : Fin M → Fin N → ℂ} (hs : Function.Injective s) (hS : ∀ a, a ∈ S ↔ ∃ i, s i = a) :
     IsAperiodicLAZ S M Zx Zy θ ↔ (∀ i, IsUnimodularSeq (s i)) ∧ 0 < Zx ∧ Zx ≤ N ∧ 0 < Zy ∧
@@ -803,12 +898,14 @@ theorem isAperiodicLAZ_iff_of_mem {M Zx Zy : ℕ} {θ : ℝ} {S : Finset (Fin N 
       (∀ i, ∀ p ∈ lazRegion Zx Zy, p ≠ (0, 0) → ‖aperiodicAF (s i) (s i) p.1 p.2‖ ≤ θ) ∧
       (∀ i j, i ≠ j → ∀ p ∈ lazRegion Zx Zy, ‖aperiodicAF (s i) (s j) p.1 p.2‖ ≤ θ) :=
   isLAZ_iff_of_mem aperiodicAF aperiodicMaxAF hs hS (fun {_} ↦ aperiodicMaxAF_le_iff)
+
 theorem isAperiodicLAZ_map_iff {M Zx Zy : ℕ} {θ : ℝ} {s : Fin M → Fin N → ℂ}
     (hs : Function.Injective s) : IsAperiodicLAZ (Finset.univ.map ⟨s, hs⟩) M Zx Zy θ ↔
       (∀ i, IsUnimodularSeq (s i)) ∧ 0 < Zx ∧ Zx ≤ N ∧ 0 < Zy ∧ Zy ≤ N ∧ 0 ≤ θ ∧
         (∀ i, ∀ p ∈ lazRegion Zx Zy, p ≠ (0, 0) → ‖aperiodicAF (s i) (s i) p.1 p.2‖ ≤ θ) ∧
         (∀ i j, i ≠ j → ∀ p ∈ lazRegion Zx Zy, ‖aperiodicAF (s i) (s j) p.1 p.2‖ ≤ θ) :=
   isAperiodicLAZ_iff_of_mem hs (fun a ↦ by simp)
+
 theorem isAperiodicLAZ_of_injective {M Zx Zy : ℕ} {θ : ℝ} {s : Fin M → Fin N → ℂ}
     (hs : Function.Injective s) (hunim : ∀ i, IsUnimodularSeq (s i)) (hx0 : 0 < Zx) (hxN : Zx ≤ N)
     (hy0 : 0 < Zy) (hyN : Zy ≤ N) (hθ : 0 ≤ θ)
@@ -825,11 +922,14 @@ section YeBounds
 /-- The periodic Ye--Zhou--Liu--Fan--Lei--Tang lower bound on `θ_max`. -/
 noncomputable def periodicYeBound (M N Zx Zy : ℕ) : ℝ :=
   (N : ℝ) / Real.sqrt Zy * Real.sqrt (((M : ℝ) * Zx * Zy / N - 1) / ((M : ℝ) * Zx - 1))
+
 theorem periodicYeBound_def (M N Zx Zy : ℕ) : periodicYeBound M N Zx Zy =
     (N : ℝ) / Real.sqrt Zy * Real.sqrt (((M : ℝ) * Zx * Zy / N - 1) / ((M : ℝ) * Zx - 1)) := by rfl
+
 /-- The periodic Ye--Zhou--Liu--Fan--Lei--Tang lower bound is always nonnegative. -/
 theorem periodicYeBound_nonneg (M N Zx Zy : ℕ) : 0 ≤ periodicYeBound M N Zx Zy := by
   rw [periodicYeBound_def]; positivity
+
 /-- Sharp positivity of `periodicYeBound M N Zx Zy`. -/
 theorem periodicYeBound_pos {M N Zx Zy : ℕ} (hN : 0 < N) (hMZ : 1 < M * Zx)
     (hgt : N < M * Zx * Zy) : 0 < periodicYeBound M N Zx Zy := by
@@ -845,12 +945,15 @@ theorem periodicYeBound_pos {M N Zx Zy : ℕ} (hN : 0 < N) (hMZ : 1 < M * Zx)
 /-- The aperiodic Ye--Zhou--Liu--Fan--Lei--Tang lower bound on `θ̂_max`. -/
 noncomputable def aperiodicYeBound (M N Zx Zy : ℕ) : ℝ := (N : ℝ) / Real.sqrt Zy *
   Real.sqrt (((M : ℝ) * Zx * Zy - N - Zx + 1) / (((N : ℝ) + Zx - 1) * ((M : ℝ) * Zx - 1)))
+
 theorem aperiodicYeBound_def (M N Zx Zy : ℕ) : aperiodicYeBound M N Zx Zy = (N : ℝ) / Real.sqrt Zy *
     Real.sqrt (((M : ℝ) * Zx * Zy - N - Zx + 1) / (((N : ℝ) + Zx - 1) * ((M : ℝ) * Zx - 1))) :=
   by rfl
+
 /-- The aperiodic Ye--Zhou--Liu--Fan--Lei--Tang lower bound is always nonnegative. -/
 theorem aperiodicYeBound_nonneg (M N Zx Zy : ℕ) : 0 ≤ aperiodicYeBound M N Zx Zy := by
   rw [aperiodicYeBound_def]; positivity
+
 /-- Sharp positivity of `aperiodicYeBound M N Zx Zy`. -/
 theorem aperiodicYeBound_pos {M N Zx Zy : ℕ} (hN : 0 < N) (hZx : 0 < Zx) (hMZ : 1 < M * Zx)
     (hgt : N + Zx - 1 < M * Zx * Zy) : 0 < aperiodicYeBound M N Zx Zy := by
@@ -896,10 +999,13 @@ theorem aperiodicYeBound_le_periodicYeBound {M N Zx Zy : ℕ} (hN : 0 < N) (hZx 
 /-- The periodic LAZ optimality factor `θ / periodicYeBound M N Zx Zy`. -/
 noncomputable def periodicOptimalityFactor (M N Zx Zy : ℕ) (θ : ℝ) : ℝ :=
   θ / periodicYeBound M N Zx Zy
+
 theorem periodicOptimalityFactor_def (M N Zx Zy : ℕ) (θ : ℝ) :
     periodicOptimalityFactor M N Zx Zy θ = θ / periodicYeBound M N Zx Zy := by rfl
+
 theorem periodicOptimalityFactor_nonneg {M N Zx Zy : ℕ} {θ : ℝ} (hθ : 0 ≤ θ) :
     0 ≤ periodicOptimalityFactor M N Zx Zy θ := div_nonneg hθ (periodicYeBound_nonneg M N Zx Zy)
+
 theorem one_le_periodicOptimalityFactor_iff {M N Zx Zy : ℕ} {θ : ℝ}
     (hb : 0 < periodicYeBound M N Zx Zy) :
     1 ≤ periodicOptimalityFactor M N Zx Zy θ ↔ periodicYeBound M N Zx Zy ≤ θ := one_le_div hb
@@ -907,10 +1013,13 @@ theorem one_le_periodicOptimalityFactor_iff {M N Zx Zy : ℕ} {θ : ℝ}
 /-- The aperiodic LAZ optimality factor `θ / aperiodicYeBound M N Zx Zy`. -/
 noncomputable def aperiodicOptimalityFactor (M N Zx Zy : ℕ) (θ : ℝ) : ℝ :=
   θ / aperiodicYeBound M N Zx Zy
+
 theorem aperiodicOptimalityFactor_def (M N Zx Zy : ℕ) (θ : ℝ) :
     aperiodicOptimalityFactor M N Zx Zy θ = θ / aperiodicYeBound M N Zx Zy := by rfl
+
 theorem aperiodicOptimalityFactor_nonneg {M N Zx Zy : ℕ} {θ : ℝ} (hθ : 0 ≤ θ) :
     0 ≤ aperiodicOptimalityFactor M N Zx Zy θ := div_nonneg hθ (aperiodicYeBound_nonneg M N Zx Zy)
+
 theorem one_le_aperiodicOptimalityFactor_iff {M N Zx Zy : ℕ} {θ : ℝ}
     (hb : 0 < aperiodicYeBound M N Zx Zy) :
     1 ≤ aperiodicOptimalityFactor M N Zx Zy θ ↔ aperiodicYeBound M N Zx Zy ≤ θ := one_le_div hb
@@ -922,22 +1031,31 @@ section Witnesses
 
 /-- The all-ones constant sequence of length `N`. -/
 @[expose] def constOneSeq (N : ℕ) : Fin N → ℂ := fun _ ↦ 1
+
 theorem constOneSeq_def (N : ℕ) : constOneSeq N = fun _ ↦ 1 := rfl
+
 /-- The alternating sequence `(1, -1)` of length `2`. -/
 @[expose] def altTwoSeq : Fin 2 → ℂ := fun t ↦ if t.1 = 0 then 1 else -1
+
 theorem altTwoSeq_def : altTwoSeq = fun t : Fin 2 ↦ if t.1 = 0 then 1 else -1 := rfl
+
 theorem isUnimodularSeq_constOneSeq (N : ℕ) : IsUnimodularSeq (constOneSeq N) :=
   isUnimodularSeq_const_one
+
 theorem isUnimodularSeq_altTwoSeq : IsUnimodularSeq altTwoSeq := fun t ↦ by
   fin_cases t <;> simp [altTwoSeq]
+
 theorem not_isUnimodularSeq_zero_fin_two : ¬ IsUnimodularSeq (0 : Fin 2 → ℂ) := fun h ↦ by
   have h0 := h 0; simp at h0
+
 /-- Indexed pair `(constOneSeq 2, altTwoSeq)` of orthogonal length-`2` sequences. -/
 @[expose] def twoSeqPair : Fin 2 → Fin 2 → ℂ := fun i ↦ if i = 0 then constOneSeq 2 else altTwoSeq
+
 theorem twoSeqPair_injective : Function.Injective twoSeqPair := fun i j hij ↦ by
   fin_cases i <;> fin_cases j <;> try rfl
   · have h1 := congrFun hij 1; simp [twoSeqPair, constOneSeq, altTwoSeq] at h1; norm_num at h1
   · have h1 := congrFun hij 1; simp [twoSeqPair, constOneSeq, altTwoSeq] at h1; norm_num at h1
+
 /-- The `Finset` `{constOneSeq 2, altTwoSeq}` of two orthogonal length-`2` sequences. -/
 @[expose] def twoSeqPairFinset : Finset (Fin 2 → ℂ) :=
   Finset.univ.map ⟨twoSeqPair, twoSeqPair_injective⟩
@@ -946,30 +1064,38 @@ private lemma stdAddChar_zmod_two_one : (ZMod.stdAddChar (1 : ZMod 2) : ℂ) = -
   have h1 : (1 : ZMod 2) = ((1 : ℤ) : ZMod 2) := rfl
   rw [h1, ZMod.stdAddChar_coe, show 2 * ↑Real.pi * Complex.I * ((1 : ℤ) : ℂ) / ((2 : ℕ) : ℂ) =
     ↑Real.pi * Complex.I by push_cast; ring, Complex.exp_pi_mul_I]
+
 private lemma stdAddChar_zmod_four_one : (ZMod.stdAddChar (1 : ZMod 4) : ℂ) = Complex.I := by
   have h1 : (1 : ZMod 4) = ((1 : ℤ) : ZMod 4) := rfl
   rw [h1, ZMod.stdAddChar_coe, show 2 * ↑Real.pi * Complex.I * ((1 : ℤ) : ℂ) / ((4 : ℕ) : ℂ) =
     ↑(Real.pi / 2) * Complex.I by push_cast; ring, Complex.exp_mul_I]
   simp [Complex.cos_pi_div_two, Complex.sin_pi_div_two]
+
 private lemma stdAddChar_zmod_four_two : (ZMod.stdAddChar (2 : ZMod 4) : ℂ) = -1 := by
   rw [show (2 : ZMod 4) = 1 + 1 by norm_num, AddChar.map_add_eq_mul, stdAddChar_zmod_four_one,
     Complex.I_mul_I]
+
 private lemma stdAddChar_zmod_four_three : (ZMod.stdAddChar (3 : ZMod 4) : ℂ) = -Complex.I := by
   rw [show (3 : ZMod 4) = 2 + 1 by norm_num, AddChar.map_add_eq_mul, stdAddChar_zmod_four_two,
     stdAddChar_zmod_four_one, neg_one_mul]
+
 private def witnessFourSeqB : Fin 4 → ℂ :=
   fun t ↦ if t.1 = 0 then 1 else if t.1 = 1 then Complex.I else if t.1 = 2 then -1 else 1
+
 private lemma isUnimodularSeq_witnessFourSeqB : IsUnimodularSeq witnessFourSeqB := fun t ↦ by
   fin_cases t <;> simp [witnessFourSeqB]
 
 theorem periodicAF_constOneSeq_two_one_zero :
     periodicAF (constOneSeq 2) (constOneSeq 2) 1 0 = 2 := by simp [periodicAF_def, constOneSeq]
+
 theorem aperiodicAF_constOneSeq_two_one_zero :
     aperiodicAF (constOneSeq 2) (constOneSeq 2) 1 0 = 1 := by
   rw [aperiodicAF_eq_sum_range _ _ (by norm_num) (by norm_num)]; simp [constOneSeq]
+
 theorem periodicAF_constOneSeq_altTwoSeq_zero :
     periodicAF (constOneSeq 2) altTwoSeq 0 0 = 0 := by
   simp [periodicAF_def, constOneSeq, altTwoSeq, Fin.sum_univ_two]
+
 theorem periodicAF_constOneSeq_altTwoSeq_zero_one :
     periodicAF (constOneSeq 2) altTwoSeq 0 1 = 2 := by
   rw [periodicAF_def, Fin.sum_univ_two]
@@ -981,6 +1107,7 @@ theorem periodicAF_constOneSeq_altTwoSeq_zero_one :
 
 private lemma twoSeqPair_unimodular (i : Fin 2) : IsUnimodularSeq (twoSeqPair i) := by
   fin_cases i <;> [exact isUnimodularSeq_constOneSeq 2; exact isUnimodularSeq_altTwoSeq]
+
 private lemma norm_periodicAF_twoSeqPair_zero {i j : Fin 2} (hij : i ≠ j) :
     ‖periodicAF (twoSeqPair i) (twoSeqPair j) 0 0‖ ≤ 0 := by
   fin_cases i <;> fin_cases j
@@ -1000,6 +1127,7 @@ theorem isPeriodicLAZ_twoSeqPairFinset : IsPeriodicLAZ twoSeqPairFinset 2 1 1 0 
   · intro i j hij p hp; rw [mem_lazRegion_iff] at hp
     rw [show p = (0, 0) from Prod.ext (by omega) (by omega)]
     exact norm_periodicAF_twoSeqPair_zero hij
+
 /-- `twoSeqPairFinset` is an aperiodic `(2, 2, (-1, 1) × (-1, 1), 0)`-LAZ sequence set. -/
 theorem isAperiodicLAZ_twoSeqPairFinset_one : IsAperiodicLAZ twoSeqPairFinset 2 1 1 0 := by
   rw [twoSeqPairFinset]
@@ -1010,6 +1138,7 @@ theorem isAperiodicLAZ_twoSeqPairFinset_one : IsAperiodicLAZ twoSeqPairFinset 2 
   · intro i j hij p hp; rw [mem_lazRegion_iff] at hp
     rw [show p = (0, 0) from Prod.ext (by omega) (by omega), aperiodicAF_zero_fst_eq_periodicAF]
     exact norm_periodicAF_twoSeqPair_zero hij
+
 /-- `twoSeqPairFinset` is an aperiodic `(2, 2, (-2, 2) × (-1, 1), 1)`-LAZ sequence set. -/
 theorem isAperiodicLAZ_twoSeqPairFinset_two : IsAperiodicLAZ twoSeqPairFinset 2 2 1 1 := by
   rw [twoSeqPairFinset]
@@ -1026,6 +1155,7 @@ theorem isAperiodicLAZ_twoSeqPairFinset_two : IsAperiodicLAZ twoSeqPairFinset 2 
     · have habs : 1 ≤ Int.natAbs p.1 := Int.natAbs_pos.mpr hp1
       exact (norm_aperiodicAF_le_sub (twoSeqPair_unimodular i) (twoSeqPair_unimodular j)
         p.1 p.2).trans (by exact_mod_cast (by omega : 2 - Int.natAbs p.1 ≤ 1))
+
 /-- `twoSeqPairFinset` fails to be a periodic `(2, 2, (-2, 2) × (-2, 2), 1)`-LAZ sequence set. -/
 theorem not_isPeriodicLAZ_twoSeqPairFinset_two : ¬ IsPeriodicLAZ twoSeqPairFinset 2 2 2 1 := by
   intro h
@@ -1034,12 +1164,14 @@ theorem not_isPeriodicLAZ_twoSeqPairFinset_two : ¬ IsPeriodicLAZ twoSeqPairFins
   have hle := h.norm_periodicAF_self_le hmem (mem_lazRegion_iff (p := (1, 0)).mpr (by omega))
     (by decide)
   rw [periodicAF_constOneSeq_two_one_zero] at hle; norm_num at hle
+
 /-- Exact value `aperiodicYeBound 2 2 2 1 = 2 / 3`. -/
 theorem aperiodicYeBound_two_two_two_one : aperiodicYeBound 2 2 2 1 = 2 / 3 := by
   rw [aperiodicYeBound_def]; norm_num
   rw [show Real.sqrt 9 = 3 from by
     rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
   norm_num
+
 /-- Strict separation witness showing `1 < periodicYeBound 2 2 2 1`. -/
 theorem one_lt_periodicYeBound_two_two_two_one : 1 < periodicYeBound 2 2 2 1 := by
   rw [periodicYeBound_def]; norm_num
@@ -1054,6 +1186,7 @@ private lemma witnessFour_norm_sq_ne : ‖(1 : ℂ) + 3 * Complex.I‖ ≠ ‖(1
     Complex.sub_im, Complex.one_re, Complex.one_im, Complex.mul_re, Complex.mul_im,
     Complex.I_re, Complex.I_im, Complex.re_ofNat, Complex.im_ofNat] at hsq
   norm_num at hsq
+
 /-- Length-`4` counterexample proving `‖periodicAF a b (-τ) v‖ ≠ ‖periodicAF b a τ v‖` in
 general. -/
 private theorem norm_periodicAF_neg_fst_ne_witness :
@@ -1079,6 +1212,7 @@ private theorem norm_periodicAF_neg_fst_ne_witness :
     norm_num [constOneSeq, witnessFourSeqB, hc.1, hc.2, stdAddChar_zmod_four_one,
       stdAddChar_zmod_four_two, stdAddChar_zmod_four_three]; ring
   rw [hleft, hright]; exact witnessFour_norm_sq_ne
+
 /-- Length-`4` counterexample proving `‖aperiodicAF a b (-τ) v‖ ≠ ‖aperiodicAF b a τ v‖` in
 general. -/
 private theorem norm_aperiodicAF_neg_fst_ne_witness :

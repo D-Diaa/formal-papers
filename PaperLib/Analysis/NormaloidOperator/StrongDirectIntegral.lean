@@ -74,12 +74,14 @@ private lemma ae_norm_le_toReal_eLpNorm_aux {Λ E : Type*} [MeasurableSpace Λ] 
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with ω hω
   rw [← eLpNorm_exponent_top hf.aestronglyMeasurable] at hω
   simpa [eNorm_eq_nnNorm] using ENNReal.toReal_mono hf.ne hω
+
 private lemma toReal_eLpNorm_le_of_ae_norm_le_aux {Λ E : Type*} [MeasurableSpace Λ] {μ : Measure Λ}
     [NormedAddCommGroup E] {f : Λ → E} (hf : AEStronglyMeasurable f μ) {c : ℝ} (hc : 0 ≤ c)
     (hae : ∀ᵐ ω ∂μ, ‖f ω‖ ≤ c) : (eLpNorm f ⊤ μ).toReal ≤ c := by
   have he : eLpNorm f ⊤ μ ≤ ENNReal.ofReal c := by
     rw [eLpNorm_exponent_top hf]; exact eLpNormEssSup_le_of_ae_bound hae
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top he).trans_eq (ENNReal.toReal_ofReal hc)
+
 private lemma countable_of_pairwise_dist_ge {ι X : Type*} [PseudoMetricSpace X]
     [TopologicalSpace.SeparableSpace X] {f : ι → X} {r : ℝ} (hr : 0 < r)
     (hsep : Pairwise fun i j ↦ r ≤ dist (f i) (f j)) : Countable ι := by
@@ -91,6 +93,7 @@ private lemma countable_of_pairwise_dist_ge {ι X : Type*} [PseudoMetricSpace X]
     linarith [hsep hij]
   exact hdisj.countable_of_isOpen_disjoint (fun _ ↦ Metric.isOpen_ball)
     (fun i ↦ ⟨f i, Metric.mem_ball_self (by positivity)⟩)
+
 private lemma exists_countable_dense_of_nonempty {X : Type*} [PseudoMetricSpace X]
     [TopologicalSpace.SeparableSpace X] {s : Set X} (hs : s.Nonempty) :
     ∃ D : Set X, D.Countable ∧ D ⊆ s ∧ s ⊆ closure D ∧ D.Nonempty := by
@@ -98,11 +101,13 @@ private lemma exists_countable_dense_of_nonempty {X : Type*} [PseudoMetricSpace 
   refine ⟨D, hDc, hDs, hDd, ?_⟩
   by_contra hemp; rw [Set.not_nonempty_iff_eq_empty] at hemp
   obtain ⟨x, hx⟩ := hs; have := hDd hx; simp [hemp] at this
+
 private lemma exists_countable_dense_closedBall (H : Type*) [NormedAddCommGroup H]
     [TopologicalSpace.SeparableSpace H] :
     ∃ D : Set H, D.Countable ∧ D ⊆ Metric.closedBall (0 : H) 1 ∧
       Metric.closedBall (0 : H) 1 ⊆ closure D ∧ D.Nonempty :=
   exists_countable_dense_of_nonempty ⟨0, by simp⟩
+
 private lemma exists_countable_dense_sphere (H : Type*) [NormedAddCommGroup H] [NormedSpace ℂ H]
     [TopologicalSpace.SeparableSpace H] [Nontrivial H] :
     ∃ D : Set H, D.Countable ∧ D ⊆ Metric.sphere (0 : H) 1 ∧
@@ -110,6 +115,7 @@ private lemma exists_countable_dense_sphere (H : Type*) [NormedAddCommGroup H] [
   obtain ⟨x, hx⟩ := exists_ne (0 : H)
   exact exists_countable_dense_of_nonempty ⟨((‖x‖ : ℂ)⁻¹ • x), by
     simp [norm_smul, norm_inv, Complex.norm_real, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)]⟩
+
 private lemma opNorm_eq_ciSup_of_dense_closedBall {H : Type*} [NormedAddCommGroup H]
     [NormedSpace ℂ H] {D : Set H} (hDs : D ⊆ Metric.closedBall (0 : H) 1)
     (hDd : Metric.closedBall (0 : H) 1 ⊆ closure D) (hDn : D.Nonempty) (A : H →L[ℂ] H) :
@@ -136,6 +142,7 @@ private lemma opNorm_eq_ciSup_of_dense_closedBall {H : Type*} [NormedAddCommGrou
       conv_lhs => rw [← hxu]
       rw [map_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg x), mul_comm]
     rw [hAx]; exact mul_le_mul_of_nonneg_right hAu (norm_nonneg x)
+
 private lemma numericalRadius_eq_ciSup_of_dense_sphere {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {D : Set H} (hDs : D ⊆ Metric.sphere (0 : H) 1)
     (hDd : Metric.sphere (0 : H) 1 ⊆ closure D) (hDn : D.Nonempty) (A : H →L[ℂ] H) :
@@ -153,6 +160,7 @@ private lemma numericalRadius_eq_ciSup_of_dense_sphere {H : Type*} [NormedAddCom
     continuous_norm.comp (continuous_id.inner (𝕜 := ℂ) A.continuous)
   exact (isClosed_Iic.preimage hcont).closure_subset_iff.mpr
     (fun y hy ↦ le_ciSup hbdd ⟨y, hy⟩) (hDd (by simpa using hx))
+
 /-- Conjugation by a linear isometry equivalence preserves the operator norm. -/
 theorem norm_linearIsometryEquiv_conj {E F : Type*} [SeminormedAddCommGroup E]
     [NormedSpace ℂ E] [SeminormedAddCommGroup F] [NormedSpace ℂ F] (U : E ≃ₗᵢ[ℂ] F)

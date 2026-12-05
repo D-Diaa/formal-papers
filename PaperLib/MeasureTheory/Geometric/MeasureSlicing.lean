@@ -168,7 +168,9 @@ private noncomputable def cbDimRatio (m : ℝ≥0∞) (r : ℝ) : ℝ≥0∞ :=
   else ENNReal.ofReal (Real.log m.toReal / Real.log r)
 
 private lemma cbDimRatio_zero (r : ℝ) : cbDimRatio 0 r = ⊤ := by simp [cbDimRatio]
+
 private lemma cbDimRatio_top (r : ℝ) : cbDimRatio ⊤ r = 0 := by simp [cbDimRatio]
+
 private lemma cbDimRatio_of_ne {m : ℝ≥0∞} (h0 : m ≠ 0) (ht : m ≠ ⊤) (r : ℝ) :
     cbDimRatio m r = ENNReal.ofReal (Real.log m.toReal / Real.log r) := by simp [cbDimRatio, h0, ht]
 

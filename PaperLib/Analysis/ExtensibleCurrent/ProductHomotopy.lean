@@ -73,6 +73,7 @@ open scoped Distributions Topology Interval ContDiff
 section Geometry
 
 private abbrev Euc (m : ℕ) := EuclideanSpace ℝ (Fin m)
+
 private abbrev TestForm (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (r : ℕ) :=
   𝓓((⊤ : Opens E), E [⋀^Fin r]→L[ℝ] F)

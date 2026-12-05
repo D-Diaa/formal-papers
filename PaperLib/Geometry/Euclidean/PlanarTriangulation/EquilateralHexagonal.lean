@@ -38,6 +38,7 @@ namespace PaperLib.EuclideanGeometry
 open scoped Real InnerProductSpace _root_.EuclideanGeometry
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private abbrev mkE2 (x y : ℝ) : E₂ := WithLp.toLp 2 ![x, y]
 
 private lemma e2_ext {x y : E₂} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
@@ -71,10 +72,13 @@ theorem hexShearEquiv_def (v : EuclideanSpace ℝ (Fin 2)) :
 
 @[simp] theorem hexShearEquiv_apply_zero (v : EuclideanSpace ℝ (Fin 2)) :
     hexShearEquiv v 0 = v 0 - v 1 / 2 := by change (hexShearLinearEquiv v) 0 = _; rfl
+
 @[simp] theorem hexShearEquiv_apply_one (v : EuclideanSpace ℝ (Fin 2)) :
     hexShearEquiv v 1 = (√3 / 2) * v 1 := by change (hexShearLinearEquiv v) 1 = _; rfl
+
 @[simp] theorem hexShearEquiv_symm_apply_zero (w : EuclideanSpace ℝ (Fin 2)) :
     hexShearEquiv.symm w 0 = w 0 + w 1 / √3 := by change (hexShearLinearEquiv.symm w) 0 = _; rfl
+
 @[simp] theorem hexShearEquiv_symm_apply_one (w : EuclideanSpace ℝ (Fin 2)) :
     hexShearEquiv.symm w 1 = (2 / √3) * w 1 := by change (hexShearLinearEquiv.symm w) 1 = _; rfl
 

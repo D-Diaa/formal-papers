@@ -67,20 +67,28 @@ variable {R : Type*} [CommRing R] {n : ℕ}
 
 /-- Gram bilinear form on `Fin n → R` attached to `M`, sending `(u, v)` to `u ⬝ᵥ M *ᵥ v`. -/
 def gramBilinForm (M : Matrix (Fin n) (Fin n) R) : BilinForm R (Fin n → R) := gramBilinEquiv R n M
+
 @[simp] theorem gramBilinForm_zero : gramBilinForm (0 : Matrix (Fin n) (Fin n) R) = 0 :=
   map_zero (gramBilinEquiv R n)
+
 @[simp] theorem gramBilinForm_add (M N : Matrix (Fin n) (Fin n) R) :
     gramBilinForm (M + N) = gramBilinForm M + gramBilinForm N := map_add (gramBilinEquiv R n) M N
+
 @[simp] theorem gramBilinForm_neg (M : Matrix (Fin n) (Fin n) R) :
     gramBilinForm (-M) = -gramBilinForm M := map_neg (gramBilinEquiv R n) M
+
 @[simp] theorem gramBilinForm_sub (M N : Matrix (Fin n) (Fin n) R) :
     gramBilinForm (M - N) = gramBilinForm M - gramBilinForm N := map_sub (gramBilinEquiv R n) M N
+
 @[simp] theorem gramBilinForm_smul (c : R) (M : Matrix (Fin n) (Fin n) R) :
     gramBilinForm (c • M) = c • gramBilinForm M := map_smul (gramBilinEquiv R n) c M
+
 theorem gramBilinForm_apply (M : Matrix (Fin n) (Fin n) R) (u v : Fin n → R) :
     gramBilinForm M u v = u ⬝ᵥ M *ᵥ v := Matrix.toBilin'_apply' M u v
+
 theorem gramBilinForm_single (M : Matrix (Fin n) (Fin n) R) (i j : Fin n) :
     gramBilinForm M (Pi.single i 1) (Pi.single j 1) = M i j := Matrix.toBilin'_single M i j
+
 theorem gramBilinEquiv_symm_eq_of (B : BilinForm R (Fin n → R)) :
     (gramBilinEquiv R n).symm B = Matrix.of fun i j ↦ B (Pi.single i 1) (Pi.single j 1) :=
   Matrix.ext fun i j ↦ LinearMap.BilinForm.toMatrix'_apply B i j
@@ -89,8 +97,10 @@ theorem gramBilinEquiv_symm_eq_of (B : BilinForm R (Fin n → R)) :
 theorem eq_of_gramBilinForm_single (M : Matrix (Fin n) (Fin n) R) :
     M = Matrix.of fun i j ↦ gramBilinForm M (Pi.single i 1) (Pi.single j 1) :=
   Matrix.ext fun i j ↦ (gramBilinForm_single M i j).symm
+
 theorem gramBilinForm_injective : Function.Injective (gramBilinForm (R := R) (n := n)) :=
   (gramBilinEquiv R n).injective
+
 theorem gramBilinForm_bijective : Function.Bijective (gramBilinForm (R := R) (n := n)) :=
   (gramBilinEquiv R n).bijective
 
@@ -114,13 +124,17 @@ theorem isSymm_gramBilinForm_iff (M : Matrix (Fin n) (Fin n) R) :
 
 /-- Skew-symmetry predicate on an $R$-bilinear form on `Fin n → R`. -/
 def IsSkewSymmBilin (B : BilinForm R (Fin n → R)) : Prop := ∀ u v : Fin n → R, B v u = -B u v
+
 @[simp] theorem isSkewSymmBilin_zero : IsSkewSymmBilin (0 : BilinForm R (Fin n → R)) :=
   fun _ _ ↦ by simp
+
 theorem IsSkewSymmBilin.neg {B : BilinForm R (Fin n → R)} (hB : IsSkewSymmBilin B) :
     IsSkewSymmBilin (-B) := fun u v ↦ by simp only [LinearMap.neg_apply, hB u v, neg_neg]
+
 theorem IsSkewSymmBilin.add {B₁ B₂ : BilinForm R (Fin n → R)}
     (h₁ : IsSkewSymmBilin B₁) (h₂ : IsSkewSymmBilin B₂) : IsSkewSymmBilin (B₁ + B₂) :=
   fun u v ↦ by simp only [LinearMap.add_apply, h₁ u v, h₂ u v, neg_add]
+
 theorem IsSkewSymmBilin.smul {B : BilinForm R (Fin n → R)} (c : R) (hB : IsSkewSymmBilin B) :
     IsSkewSymmBilin (c • B) := fun u v ↦ by
   simp only [LinearMap.smul_apply, smul_eq_mul, hB u v, mul_neg]
@@ -163,8 +177,10 @@ def rieszRightEquiv (M : GL (Fin n) R) : (Fin n → R) ≃ₗ[R] Module.Dual R (
     change gramBilinForm M.1 u ((M⁻¹).1 *ᵥ fun i ↦ φ (Pi.single i 1)) = φ u
     rw [gramBilinForm_apply, mulVec_mulVec, Units.mul_inv, one_mulVec,
       ← dual_eval_eq_dotProduct φ u]
+
 theorem rieszRightEquiv_apply (M : GL (Fin n) R) (v u : Fin n → R) :
     rieszRightEquiv M v u = gramBilinForm M.1 u v := rfl
+
 theorem rieszRightEquiv_symm_apply (M : GL (Fin n) R) (φ : Module.Dual R (Fin n → R)) :
     (rieszRightEquiv M).symm φ = (M⁻¹).1 *ᵥ fun i ↦ φ (Pi.single i 1) := rfl
 
@@ -200,17 +216,24 @@ variable {Δ R : Type*} [Group Δ] [CommRing R] {n : ℕ}
 /-- Matrix transpose on `GL (Fin n) R`. -/
 def glTranspose (g : GL (Fin n) R) : GL (Fin n) R :=
   (GeneralLinearGroup.transposeMulEquiv (Fin n) g).unop
+
 theorem val_glTranspose (g : GL (Fin n) R) : (glTranspose g).1 = g.1.transpose := rfl
+
 @[simp] theorem glTranspose_one : glTranspose (1 : GL (Fin n) R) = 1 := Units.ext transpose_one
+
 @[simp] theorem glTranspose_glTranspose (g : GL (Fin n) R) : glTranspose (glTranspose g) = g :=
   Units.ext (transpose_transpose g.1)
+
 theorem glTranspose_mul (g h : GL (Fin n) R) :
     glTranspose (g * h) = glTranspose h * glTranspose g := Units.ext (transpose_mul g.1 h.1)
+
 @[simp] theorem glTranspose_inv (g : GL (Fin n) R) : glTranspose g⁻¹ = (glTranspose g)⁻¹ := by
   apply mul_left_cancel (a := glTranspose g)
   rw [← glTranspose_mul, inv_mul_cancel, glTranspose_one, mul_inv_cancel]
+
 theorem transpose_val_inv (g : GL (Fin n) R) : (g⁻¹).1.transpose = ((glTranspose g)⁻¹).1 := by
   rw [← glTranspose_inv, val_glTranspose]
+
 theorem det_glTranspose (g : GL (Fin n) R) :
     GeneralLinearGroup.det (glTranspose g) = GeneralLinearGroup.det g :=
   Units.ext (det_transpose g.1)
@@ -221,8 +244,10 @@ private lemma val_scalar_mul (u : Rˣ) (A : Matrix (Fin n) (Fin n) R) :
 
 /-- The $\tau$-twisted representation $\rho^\tau : \delta \mapsto \rho(\tau(\delta))$. -/
 def twistRep (τ : MulAut Δ) (ρ : Δ →* GL (Fin n) R) : Δ →* GL (Fin n) R := ρ.comp τ.toMonoidHom
+
 theorem twistRep_apply (τ : MulAut Δ) (ρ : Δ →* GL (Fin n) R) (δ : Δ) :
     twistRep τ ρ δ = ρ (τ δ) := rfl
+
 @[simp] theorem twistRep_refl (ρ : Δ →* GL (Fin n) R) : twistRep (MulEquiv.refl Δ) ρ = ρ :=
   MonoidHom.ext fun _ ↦ rfl
 
@@ -242,9 +267,11 @@ def contragredientTwistRep (ρ : Δ →* GL (Fin n) R) (μ : Δ →* Rˣ) : Δ �
             (GeneralLinearGroup.scalar (Fin n) (μ δ₂) * glTranspose (ρ δ₂)⁻¹) := by
           rw [GeneralLinearGroup.scalar_commute (μ δ₂) (glTranspose (ρ δ₁)⁻¹)]
           simp only [mul_assoc]
+
 theorem contragredientTwistRep_apply (ρ : Δ →* GL (Fin n) R) (μ : Δ →* Rˣ) (δ : Δ) :
     contragredientTwistRep ρ μ δ = GeneralLinearGroup.scalar (Fin n) (μ δ) * glTranspose (ρ δ)⁻¹ :=
   rfl
+
 theorem val_contragredientTwistRep_apply (ρ : Δ →* GL (Fin n) R) (μ : Δ →* Rˣ) (δ : Δ) :
     (contragredientTwistRep ρ μ δ).1 = (μ δ : R) • ((ρ δ)⁻¹).1.transpose :=
   val_scalar_mul (μ δ) ((ρ δ)⁻¹).1.transpose
@@ -252,6 +279,7 @@ theorem val_contragredientTwistRep_apply (ρ : Δ →* GL (Fin n) R) (μ : Δ �
 /-- `IsPolarizedPairing τ ρ μ M` states $\rho(\delta)^T M \rho(\tau(\delta)) = \mu(\delta) M$. -/
 def IsPolarizedPairing (τ : MulAut Δ) (ρ : Δ →* GL (Fin n) R) (μ : Δ →* Rˣ)
     (M : GL (Fin n) R) : Prop := ∀ δ : Δ, (ρ δ).1.transpose * M.1 * (ρ (τ δ)).1 = (μ δ : R) • M.1
+
 @[simp] theorem isPolarizedPairing_one_trivial (τ : MulAut Δ) :
     IsPolarizedPairing τ (1 : Δ →* GL (Fin n) R) (1 : Δ →* Rˣ) 1 := fun _ ↦ by simp
 
@@ -269,6 +297,7 @@ theorem bilinForm_equivariant_iff_isPolarizedPairing (τ : MulAut Δ) (ρ : Δ �
 
 private lemma transpose_inv_mul_transpose (g : GL (Fin n) R) :
     (g⁻¹).1.transpose * g.1.transpose = 1 := by rw [← transpose_mul, Units.mul_inv, transpose_one]
+
 private lemma transpose_mul_transpose_inv (g : GL (Fin n) R) :
     g.1.transpose * (g⁻¹).1.transpose = 1 := by rw [← transpose_mul, Units.inv_mul, transpose_one]
 
@@ -362,13 +391,17 @@ def conjRep (P : GL (Fin n) R) (ρ : Δ →* GL (Fin n) R) : Δ →* GL (Fin n) 
   toFun δ := P * ρ δ * P⁻¹
   map_one' := by simp
   map_mul' δ₁ δ₂ := by simp only [map_mul, mul_assoc, inv_mul_cancel_left]
+
 theorem conjRep_apply (P : GL (Fin n) R) (ρ : Δ →* GL (Fin n) R) (δ : Δ) :
     conjRep P ρ δ = P * ρ δ * P⁻¹ := rfl
+
 @[simp] theorem conjRep_one (ρ : Δ →* GL (Fin n) R) : conjRep 1 ρ = ρ :=
   MonoidHom.ext fun _ ↦ by simp [conjRep_apply]
+
 theorem conjRep_mul (P Q : GL (Fin n) R) (ρ : Δ →* GL (Fin n) R) :
     conjRep (P * Q) ρ = conjRep P (conjRep Q ρ) :=
   MonoidHom.ext fun _ ↦ by simp only [conjRep_apply, _root_.mul_inv_rev, mul_assoc]
+
 @[simp] theorem conjRep_inv_conjRep (P : GL (Fin n) R) (ρ : Δ →* GL (Fin n) R) :
     conjRep P⁻¹ (conjRep P ρ) = ρ := by rw [← conjRep_mul, inv_mul_cancel, conjRep_one]
 
@@ -390,15 +423,20 @@ theorem isPolarizedPairing_iff_twistRep_eq_conjRep (τ : MulAut Δ) (ρ : Δ →
 
 /-- Congruence transformation `congrPairing P M = glTranspose P⁻¹ * M * P⁻¹` on `GL (Fin n) R`. -/
 def congrPairing (P M : GL (Fin n) R) : GL (Fin n) R := glTranspose P⁻¹ * M * P⁻¹
+
 theorem val_congrPairing (P M : GL (Fin n) R) :
     (congrPairing P M).1 = (P⁻¹).1.transpose * M.1 * (P⁻¹).1 := rfl
+
 @[simp] theorem congrPairing_one (M : GL (Fin n) R) : congrPairing 1 M = M := by simp [congrPairing]
+
 theorem congrPairing_mul (P Q M : GL (Fin n) R) :
     congrPairing (P * Q) M = congrPairing P (congrPairing Q M) := by
   simp only [congrPairing, _root_.mul_inv_rev, glTranspose_mul, mul_assoc]
+
 @[simp] theorem congrPairing_inv_congrPairing (P M : GL (Fin n) R) :
     congrPairing P⁻¹ (congrPairing P M) = M := by
   rw [← congrPairing_mul, inv_mul_cancel, congrPairing_one]
+
 @[simp] theorem congrPairing_congrPairing_inv (P M : GL (Fin n) R) :
     congrPairing P (congrPairing P⁻¹ M) = M := by
   rw [← congrPairing_mul, mul_inv_cancel, congrPairing_one]
@@ -536,6 +574,7 @@ section CommRingLie
 variable {R : Type*} [CommRing R] {n : ℕ}
 theorem mem_symmMatrixSubmodule_iff {Y : Matrix (Fin n) (Fin n) R} :
     Y ∈ symmMatrixSubmodule R n ↔ Y.transpose = Y := Iff.rfl
+
 theorem mem_skewSymmMatrixSubmodule_iff {Y : Matrix (Fin n) (Fin n) R} :
     Y ∈ skewSymmMatrixSubmodule R n ↔ Y.transpose = -Y := Iff.rfl
 
@@ -545,8 +584,10 @@ def chtAdjointOp (J : GL (Fin n) R) : Matrix (Fin n) (Fin n) R →ₗ[R] Matrix 
   map_add' X Y := by rw [transpose_add, Matrix.mul_add, Matrix.add_mul, neg_add]
   map_smul' c X := by
     rw [transpose_smul, Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply, smul_neg]
+
 theorem chtAdjointOp_apply (J : GL (Fin n) R) (X : Matrix (Fin n) (Fin n) R) :
     chtAdjointOp J X = -(J.1 * X.transpose * (J⁻¹).1) := rfl
+
 @[simp] theorem chtAdjointOp_one (X : Matrix (Fin n) (Fin n) R) :
     chtAdjointOp (1 : GL (Fin n) R) X = -X.transpose := by simp [chtAdjointOp_apply]
 
@@ -606,9 +647,11 @@ def chtAdjointLinearEquiv (J : GL (Fin n) R) {ε : R} (hJ : J.1.transpose = ε �
 /-- The $(+1)$-eigenspace $\{X \mid \Theta_J(X) = X\}$ of `chtAdjointOp J`. -/
 def chtAdjointFixed (J : GL (Fin n) R) : Submodule R (Matrix (Fin n) (Fin n) R) :=
   LinearMap.ker (chtAdjointOp J - LinearMap.id)
+
 theorem mem_chtAdjointFixed_iff {J : GL (Fin n) R} {X : Matrix (Fin n) (Fin n) R} :
     X ∈ chtAdjointFixed J ↔ chtAdjointOp J X = X := by
   rw [chtAdjointFixed, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero]
+
 theorem lie_mem_chtAdjointFixed {J : GL (Fin n) R} {X Y : Matrix (Fin n) (Fin n) R}
     (hX : X ∈ chtAdjointFixed J) (hY : Y ∈ chtAdjointFixed J) : ⁅X, Y⁆ ∈ chtAdjointFixed J := by
   rw [mem_chtAdjointFixed_iff] at hX hY ⊢
@@ -617,10 +660,12 @@ theorem lie_mem_chtAdjointFixed {J : GL (Fin n) R} {X Y : Matrix (Fin n) (Fin n)
 /-- The $(-1)$-eigenspace $\{X \mid \Theta_J(X) = -X\}$ of `chtAdjointOp J`. -/
 def chtAdjointNegFixed (J : GL (Fin n) R) : Submodule R (Matrix (Fin n) (Fin n) R) :=
   LinearMap.ker (chtAdjointOp J + LinearMap.id)
+
 theorem mem_chtAdjointNegFixed_iff {J : GL (Fin n) R} {X : Matrix (Fin n) (Fin n) R} :
     X ∈ chtAdjointNegFixed J ↔ chtAdjointOp J X = -X := by
   rw [chtAdjointNegFixed, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply]
   exact add_eq_zero_iff_eq_neg
+
 theorem lie_mem_chtAdjointFixed_of_negFixed {J : GL (Fin n) R} {X Y : Matrix (Fin n) (Fin n) R}
     (hX : X ∈ chtAdjointNegFixed J) (hY : Y ∈ chtAdjointNegFixed J) :
     ⁅X, Y⁆ ∈ chtAdjointFixed J := by
@@ -1027,6 +1072,7 @@ section FieldDichotomy
 variable {K : Type*} [Field K] {n : ℕ}
 theorem finiteDimensional_chtAdjointFixed (J : GL (Fin n) K) :
     FiniteDimensional K (chtAdjointFixed J) := inferInstance
+
 theorem finiteDimensional_chtAdjointNegFixed (J : GL (Fin n) K) :
     FiniteDimensional K (chtAdjointNegFixed J) := inferInstance
 
@@ -1067,9 +1113,11 @@ theorem finrank_chtAdjointFixed_of_symm (J : GL (Fin n) K) (hJ : J.1.transpose =
     (h2 : (2 : K) ≠ 0) : Module.finrank K (chtAdjointFixed J) = n * (n - 1) / 2 :=
   (LinearEquiv.finrank_eq (chtAdjointFixedSymmEquiv J hJ)).trans
     (finrank_skewSymmMatrixSubmodule K n h2)
+
 theorem finrank_chtAdjointFixed_of_symm_charZero [CharZero K] (J : GL (Fin n) K)
     (hJ : J.1.transpose = J.1) : Module.finrank K (chtAdjointFixed J) = n * (n - 1) / 2 :=
   finrank_chtAdjointFixed_of_symm J hJ two_ne_zero
+
 theorem finrank_chtAdjointNegFixed_of_symm (J : GL (Fin n) K) (hJ : J.1.transpose = J.1) :
     Module.finrank K (chtAdjointNegFixed J) = n * (n + 1) / 2 :=
   (LinearEquiv.finrank_eq (chtAdjointNegFixedSymmEquiv J hJ)).trans
@@ -1081,10 +1129,12 @@ theorem finrank_chtAdjointFixed_of_skew (J : GL (Fin n) K) (hJ : J.1.transpose =
     Module.finrank K (chtAdjointFixed J) = n * (n + 1) / 2 :=
   (LinearEquiv.finrank_eq (chtAdjointFixedSkewEquiv J hJ)).trans
     (finrank_symmMatrixSubmodule K n)
+
 theorem finrank_chtAdjointNegFixed_of_skew (J : GL (Fin n) K) (hJ : J.1.transpose = -J.1)
     (h2 : (2 : K) ≠ 0) : Module.finrank K (chtAdjointNegFixed J) = n * (n - 1) / 2 :=
   (LinearEquiv.finrank_eq (chtAdjointNegFixedSkewEquiv J hJ)).trans
     (finrank_skewSymmMatrixSubmodule K n h2)
+
 theorem finrank_chtAdjointNegFixed_of_skew_charZero [CharZero K] (J : GL (Fin n) K)
     (hJ : J.1.transpose = -J.1) : Module.finrank K (chtAdjointNegFixed J) = n * (n - 1) / 2 :=
   finrank_chtAdjointNegFixed_of_skew J hJ two_ne_zero
@@ -1149,15 +1199,19 @@ theorem isPolarizedPairing_torusOne (R : Type*) [CommRing R] :
     fin_cases i
     fin_cases j
     simp [torusRepOne, unitInvAut, GeneralLinearGroup.coe_scalar]
+
 theorem isPolarizedPairing_torusOne_rat :
     IsPolarizedPairing (unitInvAut ℚ) (torusRepOne ℚ) (1 : ℚˣ →* ℚˣ) (1 : GL (Fin 1) ℚ) :=
   isPolarizedPairing_torusOne ℚ
+
 theorem isPolarizedPairing_torusOne_complex :
     IsPolarizedPairing (unitInvAut ℂ) (torusRepOne ℂ) (1 : ℂˣ →* ℂˣ) (1 : GL (Fin 1) ℂ) :=
   isPolarizedPairing_torusOne ℂ
+
 theorem finrank_chtAdjointFixed_one_rat :
     Module.finrank ℚ (chtAdjointFixed (1 : GL (Fin 1) ℚ)) = 0 :=
   finrank_chtAdjointFixed_of_symm_charZero 1 transpose_one
+
 theorem finrank_chtAdjointFixed_one_complex :
     Module.finrank ℂ (chtAdjointFixed (1 : GL (Fin 1) ℂ)) = 0 :=
   finrank_chtAdjointFixed_of_symm_charZero 1 transpose_one
@@ -1174,13 +1228,16 @@ def stdSymplecticTwo (R : Type*) [CommRing R] : GL (Fin 2) R where
     fin_cases i
     all_goals fin_cases j
     all_goals simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 theorem stdSymplecticTwo_transpose (R : Type*) [CommRing R] :
     (stdSymplecticTwo R).1.transpose = -(stdSymplecticTwo R).1 :=
   matrix_fin_two_ext (by simp [stdSymplecticTwo]) (by simp [stdSymplecticTwo])
     (by simp [stdSymplecticTwo]) (by simp [stdSymplecticTwo])
+
 theorem isSkewSymmBilin_stdSymplecticTwo_rat :
     IsSkewSymmBilin (gramBilinForm (stdSymplecticTwo ℚ).1) :=
   (isSkewSymmBilin_gramBilinForm_iff (stdSymplecticTwo ℚ).1).mpr (stdSymplecticTwo_transpose ℚ)
+
 theorem isSkewSymmBilin_stdSymplecticTwo_complex :
     IsSkewSymmBilin (gramBilinForm (stdSymplecticTwo ℂ).1) :=
   (isSkewSymmBilin_gramBilinForm_iff (stdSymplecticTwo ℂ).1).mpr (stdSymplecticTwo_transpose ℂ)
@@ -1194,9 +1251,11 @@ theorem isPolarizedPairing_stdSymplecticTwo (R : Type*) [CommRing R] :
   refine matrix_fin_two_ext ?_ ?_ ?_ ?_
   all_goals simp [stdSymplecticTwo, Matrix.mul_apply, Fin.sum_univ_two, hdet]
   all_goals ring
+
 theorem isPolarizedPairing_stdSymplecticTwo_rat :
     IsPolarizedPairing (MulEquiv.refl (GL (Fin 2) ℚ)) (MonoidHom.id (GL (Fin 2) ℚ))
       GeneralLinearGroup.det (stdSymplecticTwo ℚ) := isPolarizedPairing_stdSymplecticTwo ℚ
+
 theorem isPolarizedPairing_stdSymplecticTwo_complex :
     IsPolarizedPairing (MulEquiv.refl (GL (Fin 2) ℂ)) (MonoidHom.id (GL (Fin 2) ℂ))
       GeneralLinearGroup.det (stdSymplecticTwo ℂ) := isPolarizedPairing_stdSymplecticTwo ℂ
@@ -1209,22 +1268,28 @@ theorem diagTraceless_mem_chtAdjointFixed_stdSymplecticTwo (R : Type*) [CommRing
     ((stdSymplecticTwo_transpose R).trans (neg_one_smul R _).symm) hsq, neg_one_smul, neg_neg]
   refine matrix_fin_two_ext ?_ ?_ ?_ ?_
   all_goals simp [stdSymplecticTwo, Matrix.mul_apply, Fin.sum_univ_two]
+
 theorem diagTraceless_mem_chtAdjointFixed_stdSymplecticTwo_rat :
     (Matrix.of ![![(1 : ℚ), 0], ![0, -1]] : Matrix (Fin 2) (Fin 2) ℚ) ∈
       chtAdjointFixed (stdSymplecticTwo ℚ) := diagTraceless_mem_chtAdjointFixed_stdSymplecticTwo ℚ
+
 theorem diagTraceless_mem_chtAdjointFixed_stdSymplecticTwo_complex :
     (Matrix.of ![![(1 : ℂ), 0], ![0, -1]] : Matrix (Fin 2) (Fin 2) ℂ) ∈
       chtAdjointFixed (stdSymplecticTwo ℂ) := diagTraceless_mem_chtAdjointFixed_stdSymplecticTwo ℂ
+
 theorem one_mem_chtAdjointNegFixed_stdSymplecticTwo_rat :
     (1 : Matrix (Fin 2) (Fin 2) ℚ) ∈ chtAdjointNegFixed (stdSymplecticTwo ℚ) := by
   rw [mem_chtAdjointNegFixed_iff, chtAdjointOp_apply, transpose_one, Matrix.mul_one, Units.mul_inv]
+
 theorem one_mem_chtAdjointNegFixed_stdSymplecticTwo_complex :
     (1 : Matrix (Fin 2) (Fin 2) ℂ) ∈ chtAdjointNegFixed (stdSymplecticTwo ℂ) := by
   rw [mem_chtAdjointNegFixed_iff, chtAdjointOp_apply, transpose_one, Matrix.mul_one, Units.mul_inv]
+
 theorem offDiagSymm_mem_symmMatrixSubmodule :
     (Matrix.of ![![(0 : ℚ), 1], ![1, 0]] : Matrix (Fin 2) (Fin 2) ℚ) ∈ symmMatrixSubmodule ℚ 2 ∧
       (Matrix.of ![![(0 : ℂ), 1], ![1, 0]] : Matrix (Fin 2) (Fin 2) ℂ) ∈ symmMatrixSubmodule ℂ 2 :=
   ⟨matrix_fin_two_ext rfl rfl rfl rfl, matrix_fin_two_ext rfl rfl rfl rfl⟩
+
 theorem stdSymplectic_mem_skewSymmMatrixSubmodule :
     (stdSymplecticTwo ℚ).1 ∈ skewSymmMatrixSubmodule ℚ 2 ∧
       (stdSymplecticTwo ℂ).1 ∈ skewSymmMatrixSubmodule ℂ 2 :=
@@ -1235,6 +1300,7 @@ theorem finrank_chtAdjointFixed_two_rat :
       Module.finrank ℚ (chtAdjointFixed (1 : GL (Fin 2) ℚ)) = 1 :=
   ⟨finrank_chtAdjointFixed_of_skew (stdSymplecticTwo ℚ) (stdSymplecticTwo_transpose ℚ),
     finrank_chtAdjointFixed_of_symm_charZero 1 transpose_one⟩
+
 theorem finrank_chtAdjointFixed_two_complex :
     Module.finrank ℂ (chtAdjointFixed (stdSymplecticTwo ℂ)) = 3 ∧
       Module.finrank ℂ (chtAdjointFixed (1 : GL (Fin 2) ℂ)) = 1 :=
@@ -1244,6 +1310,7 @@ theorem finrank_chtAdjointFixed_two_complex :
 /-- Left permutation matrix `P_σ` in `Matrix (Fin 3) (Fin 3) R`. -/
 def permMatrixThree (R : Type*) [CommRing R] (σ : Equiv.Perm (Fin 3)) : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of fun i j ↦ if σ j = i then 1 else 0
+
 theorem permMatrixThree_one (R : Type*) [CommRing R] : permMatrixThree R 1 = 1 :=
   Matrix.ext fun i j ↦ by simp [permMatrixThree, Matrix.one_apply, eq_comm]
 
@@ -1256,6 +1323,7 @@ theorem permMatrixThree_mul (R : Type*) [CommRing R] (σ₁ σ₂ : Equiv.Perm (
   by_cases h : σ₁ (σ₂ k) = i
   · simp [h]
   · simp [h]
+
 theorem permMatrixThree_transpose (R : Type*) [CommRing R] (σ : Equiv.Perm (Fin 3)) :
     (permMatrixThree R σ).transpose = permMatrixThree R σ⁻¹ := by
   ext i j
@@ -1277,11 +1345,14 @@ def permRepThree (R : Type*) [CommRing R] : Equiv.Perm (Fin 3) →* GL (Fin 3) R
       inv_val := by rw [← permMatrixThree_mul, inv_mul_cancel, permMatrixThree_one] }
   map_one' := Units.ext (permMatrixThree_one R)
   map_mul' σ₁ σ₂ := Units.ext (permMatrixThree_mul R σ₁ σ₂)
+
 /-- Outer-coordinate swap conjugation $\sigma \mapsto (0\; 2) \sigma (0\; 2)^{-1}$ on $S_3$. -/
 def swapZeroTwoAut : MulAut (Equiv.Perm (Fin 3)) := MulAut.conj (Equiv.swap (0 : Fin 3) 2)
+
 /-- Symmetric anti-diagonal pairing matrix $C_3 \in \mathrm{GL}_3(R)$. -/
 def antiDiagThree (R : Type*) [CommRing R] : GL (Fin 3) R :=
   permRepThree R (Equiv.swap (0 : Fin 3) 2)
+
 theorem antiDiagThree_transpose (R : Type*) [CommRing R] :
     (antiDiagThree R).1.transpose = (antiDiagThree R).1 := by
   change (permMatrixThree R (Equiv.swap (0 : Fin 3) 2)).transpose =
@@ -1301,12 +1372,15 @@ theorem isPolarizedPairing_permThree (R : Type*) [CommRing R] :
         simp only [c, Equiv.swap_inv, mul_assoc]
     _ = (σ⁻¹ * σ) * c := by simp only [c, Equiv.swap_mul_self, mul_one, mul_assoc]
     _ = c := by rw [inv_mul_cancel, one_mul]
+
 theorem isPolarizedPairing_permThree_rat :
     IsPolarizedPairing swapZeroTwoAut (permRepThree ℚ) (1 : Equiv.Perm (Fin 3) →* ℚˣ)
       (antiDiagThree ℚ) := isPolarizedPairing_permThree ℚ
+
 theorem isPolarizedPairing_permThree_complex :
     IsPolarizedPairing swapZeroTwoAut (permRepThree ℂ) (1 : Equiv.Perm (Fin 3) →* ℂˣ)
       (antiDiagThree ℂ) := isPolarizedPairing_permThree ℂ
+
 theorem finrank_chtAdjointFixed_antiDiagThree :
     Module.finrank ℚ (chtAdjointFixed (antiDiagThree ℚ)) = 3 ∧
       Module.finrank ℂ (chtAdjointFixed (antiDiagThree ℂ)) = 3 :=

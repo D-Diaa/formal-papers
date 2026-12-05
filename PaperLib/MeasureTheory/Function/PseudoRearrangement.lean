@@ -63,6 +63,7 @@ theorem decreasingRearrangementReal_def (u : α → ℝ) (s : ℝ) :
       (μ.decreasingRearrangement (fun x ↦ ENNReal.ofReal |u x|) s).toReal := rfl
 
 theorem distributionFun_nonneg (u : α → ℝ) (t : ℝ) : 0 ≤ distributionFun μ u t := measureReal_nonneg
+
 theorem decreasingRearrangementReal_nonneg (u : α → ℝ) (s : ℝ) :
     0 ≤ decreasingRearrangementReal μ u s := ENNReal.toReal_nonneg
 

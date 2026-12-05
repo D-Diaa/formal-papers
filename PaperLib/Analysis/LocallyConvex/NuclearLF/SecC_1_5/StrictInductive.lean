@@ -142,9 +142,11 @@ variable (𝕜 : Type*) {ι : Type*} {E : ι → Type*} {L : Type*} [RCLike 𝕜
 /-- `L` carries the **inductive limit topology** with respect to `ιMap i : E i →ₗ[𝕜] L`. -/
 def IsInductiveLimitTopology (ιMap : ∀ i, E i →ₗ[𝕜] L) : Prop :=
   tL = TauCeti.finalLocallyConvexTopology (fun i ↦ (ιMap i).restrictScalars ℝ)
+
 /-- Definitional unfolding of `IsInductiveLimitTopology`. -/
 theorem isInductiveLimitTopology_def (ιMap : ∀ i, E i →ₗ[𝕜] L) : IsInductiveLimitTopology 𝕜 ιMap =
     (tL = TauCeti.finalLocallyConvexTopology (fun i ↦ (ιMap i).restrictScalars ℝ)) := rfl
+
 /-- Equivalence unfolding `IsInductiveLimitTopology`. -/
 @[simp, grind =] theorem isInductiveLimitTopology_iff {ιMap : ∀ i, E i →ₗ[𝕜] L} :
     IsInductiveLimitTopology 𝕜 ιMap ↔
@@ -158,25 +160,31 @@ theorem IsInductiveLimitTopology.continuous_iff_continuous_comp {ιMap : ∀ i, 
     [LocallyConvexSpace ℝ G] (g : L →ₗ[𝕜] G) : Continuous g ↔ ∀ i, Continuous (g ∘ ιMap i) :=
   h ▸ TauCeti.FinalLocallyConvexTopology.continuous_iff_continuous_comp
     (fun i ↦ (ιMap i).restrictScalars ℝ) g
+
 /-- Universal continuity criterion for `𝕜`-seminorms on an inductive limit topology. -/
 theorem IsInductiveLimitTopology.continuous_seminorm_iff [∀ i, IsTopologicalAddGroup (E i)]
     {ιMap : ∀ i, E i →ₗ[𝕜] L} (h : IsInductiveLimitTopology 𝕜 ιMap) (q : Seminorm 𝕜 L) :
     Continuous q ↔ ∀ i, Continuous (q.comp (ιMap i)) :=
   h ▸ TauCeti.FinalLocallyConvexTopology.continuous_seminorm_iff ιMap q
+
 /-- Every inductive limit topology is locally convex over `ℝ`. -/
 theorem IsInductiveLimitTopology.locallyConvexSpace_real {ιMap : ∀ i, E i →ₗ[𝕜] L}
     (h : IsInductiveLimitTopology 𝕜 ιMap) : LocallyConvexSpace ℝ L := by rw [h]; infer_instance
+
 /-- Every inductive limit topology makes `L` a topological additive group. -/
 theorem IsInductiveLimitTopology.isTopologicalAddGroup {ιMap : ∀ i, E i →ₗ[𝕜] L}
     (h : IsInductiveLimitTopology 𝕜 ιMap) : IsTopologicalAddGroup L := by rw [h]; infer_instance
+
 /-- Every inductive limit topology is locally convex over `𝕜`. -/
 theorem IsInductiveLimitTopology.locallyConvexSpace {ιMap : ∀ i, E i →ₗ[𝕜] L}
     (h : IsInductiveLimitTopology 𝕜 ιMap) : LocallyConvexSpace 𝕜 L :=
   h ▸ TauCeti.FinalLocallyConvexTopology.locallyConvexSpace ιMap
+
 /-- Scalar multiplication by `𝕜` is jointly continuous in an inductive limit topology. -/
 theorem IsInductiveLimitTopology.continuousSMul [∀ i, ContinuousSMul 𝕜 (E i)]
     {ιMap : ∀ i, E i →ₗ[𝕜] L} (h : IsInductiveLimitTopology 𝕜 ιMap) : ContinuousSMul 𝕜 L :=
   h ▸ TauCeti.FinalLocallyConvexTopology.continuousSMul ιMap
+
 /-- Every inductive limit topology with continuous `𝕜`-scalar multiplication is polynormable. -/
 theorem IsInductiveLimitTopology.polynormableSpace [∀ i, ContinuousSMul 𝕜 (E i)]
     {ιMap : ∀ i, E i →ₗ[𝕜] L} (h : IsInductiveLimitTopology 𝕜 ιMap) : PolynormableSpace 𝕜 L :=
@@ -190,16 +198,19 @@ variable {𝕜 : Type*} {E : ℕ → Type*} [Semiring 𝕜]
 /-- Transition map `E k →L[𝕜] E m` composing `f j : E j →L[𝕜] E (j + 1)` along `k ≤ m`. -/
 def inductiveTransition (f : ∀ k, E k →L[𝕜] E (k + 1)) {k m : ℕ} (h : k ≤ m) : E k →L[𝕜] E m :=
   Nat.leRec (ContinuousLinearMap.id 𝕜 (E k)) (fun {n} _ g ↦ (f n).comp g) h
+
 /-- `inductiveTransition` along `le_refl k` is the identity. -/
 @[simp, grind =] theorem inductiveTransition_refl (f : ∀ k, E k →L[𝕜] E (k + 1)) (k : ℕ) :
     inductiveTransition f (le_refl k) = ContinuousLinearMap.id 𝕜 (E k) := by
   simp [inductiveTransition]
+
 /-- Step recurrence for `inductiveTransition` along `k ≤ m + 1`. -/
 @[simp, grind =] theorem inductiveTransition_succ_right (f : ∀ k, E k →L[𝕜] E (k + 1)) {k m : ℕ}
     (h : k ≤ m) :
     inductiveTransition f (Nat.le_succ_of_le h) = (f m).comp (inductiveTransition f h) :=
   Nat.leRec_succ (motive := fun m _ ↦ E k →L[𝕜] E m)
     (ContinuousLinearMap.id 𝕜 (E k)) (fun {_} _ g ↦ (f _).comp g) h
+
 /-- Functorial composition law for `inductiveTransition`. -/
 theorem inductiveTransition_comp (f : ∀ k, E k →L[𝕜] E (k + 1)) {k m n : ℕ} (hkm : k ≤ m)
     (hmn : m ≤ n) : (inductiveTransition f hmn).comp (inductiveTransition f hkm) =
@@ -207,6 +218,7 @@ theorem inductiveTransition_comp (f : ∀ k, E k →L[𝕜] E (k + 1)) {k m n : 
   induction hmn with | refl => simp | @step n hmn ih =>
     have h' : m ≤ n := hmn; rw [inductiveTransition_succ_right f h',
       inductiveTransition_succ_right f (hkm.trans h'), ContinuousLinearMap.comp_assoc, ih]
+
 /-- Compatibility of a cocone `ι k : E k →L[𝕜] L` with `inductiveTransition f h`. -/
 theorem comp_inductiveTransition {L : Type*} [AddCommGroup L] [Module 𝕜 L] [TopologicalSpace L]
     {f : ∀ k, E k →L[𝕜] E (k + 1)} {ι : ∀ k, E k →L[𝕜] L}
@@ -215,12 +227,14 @@ theorem comp_inductiveTransition {L : Type*} [AddCommGroup L] [Module 𝕜 L] [T
   induction h with | refl => simp | @step m h ih =>
     have h' : k ≤ m := h
     rw [inductiveTransition_succ_right f h', ← ContinuousLinearMap.comp_assoc, hcompat m, ih]
+
 /-- Every transition `inductiveTransition f h` is a topological embedding when each `f j` is. -/
 theorem isEmbedding_inductiveTransition {f : ∀ k, E k →L[𝕜] E (k + 1)}
     (hf : ∀ j, Topology.IsEmbedding (f j)) {k m : ℕ} (h : k ≤ m) :
     Topology.IsEmbedding (inductiveTransition f h) := by
   induction h with | refl => simpa using Topology.IsEmbedding.id | @step m h ih =>
     have h' : k ≤ m := h; rw [inductiveTransition_succ_right f h']; exact (hf m).comp ih
+
 /-- Every transition `inductiveTransition f h` has closed range when each `f j` is a closed
 embedding. -/
 theorem isClosed_range_inductiveTransition {f : ∀ k, E k →L[𝕜] E (k + 1)}
@@ -243,24 +257,29 @@ variable (𝕜 : Type*) {E : ℕ → Type*} {L : Type*} [RCLike 𝕜]
 def IsSequentialInductiveLimit (f : ∀ k, E k →L[𝕜] E (k + 1)) (ι : ∀ k, E k →L[𝕜] L) : Prop :=
   (∀ k, (ι (k + 1)).comp (f k) = ι k) ∧ (∀ k, Function.Injective (ι k)) ∧
     (⋃ k, Set.range (ι k)) = Set.univ ∧ IsInductiveLimitTopology 𝕜 (fun k ↦ (ι k).toLinearMap)
+
 /-- Definitional unfolding of `IsSequentialInductiveLimit`. -/
 theorem isSequentialInductiveLimit_def (f : ∀ k, E k →L[𝕜] E (k + 1)) (ι : ∀ k, E k →L[𝕜] L) :
     IsSequentialInductiveLimit 𝕜 f ι = ((∀ k, (ι (k + 1)).comp (f k) = ι k) ∧
       (∀ k, Function.Injective (ι k)) ∧ (⋃ k, Set.range (ι k)) = Set.univ ∧
       IsInductiveLimitTopology 𝕜 (fun k ↦ (ι k).toLinearMap)) := rfl
+
 /-- Equivalence unfolding `IsSequentialInductiveLimit`. -/
 @[simp, grind =] theorem isSequentialInductiveLimit_iff {f : ∀ k, E k →L[𝕜] E (k + 1)}
     {ι : ∀ k, E k →L[𝕜] L} : IsSequentialInductiveLimit 𝕜 f ι ↔
       (∀ k, (ι (k + 1)).comp (f k) = ι k) ∧ (∀ k, Function.Injective (ι k)) ∧
       (⋃ k, Set.range (ι k)) = Set.univ ∧
       IsInductiveLimitTopology 𝕜 (fun k ↦ (ι k).toLinearMap) := Iff.rfl
+
 /-- A **strict inductive limit** presentation `(f, ι)` of `L` over `𝕜`. -/
 def IsStrictInductiveLimit (f : ∀ k, E k →L[𝕜] E (k + 1)) (ι : ∀ k, E k →L[𝕜] L) : Prop :=
   IsSequentialInductiveLimit 𝕜 f ι ∧ ∀ k, Topology.IsEmbedding (f k)
+
 /-- Definitional unfolding of `IsStrictInductiveLimit`. -/
 theorem isStrictInductiveLimit_def (f : ∀ k, E k →L[𝕜] E (k + 1)) (ι : ∀ k, E k →L[𝕜] L) :
     IsStrictInductiveLimit 𝕜 f ι =
       (IsSequentialInductiveLimit 𝕜 f ι ∧ ∀ k, Topology.IsEmbedding (f k)) := rfl
+
 /-- Equivalence unfolding `IsStrictInductiveLimit`. -/
 @[simp, grind =] theorem isStrictInductiveLimit_iff {f : ∀ k, E k →L[𝕜] E (k + 1)}
     {ι : ∀ k, E k →L[𝕜] L} : IsStrictInductiveLimit 𝕜 f ι ↔
@@ -270,29 +289,36 @@ variable {𝕜} {f : ∀ k, E k →L[𝕜] E (k + 1)} {ι : ∀ k, E k →L[𝕜
 /-- Compatibility projection from `IsSequentialInductiveLimit`. -/
 theorem IsSequentialInductiveLimit.comp_transition (h : IsSequentialInductiveLimit 𝕜 f ι) (k : ℕ) :
     (ι (k + 1)).comp (f k) = ι k := h.1 k
+
 /-- Injectivity projection from `IsSequentialInductiveLimit`. -/
 theorem IsSequentialInductiveLimit.injective (h : IsSequentialInductiveLimit 𝕜 f ι) (k : ℕ) :
     Function.Injective (ι k) := h.2.1 k
+
 /-- Covering projection from `IsSequentialInductiveLimit`. -/
 theorem IsSequentialInductiveLimit.iUnion_range (h : IsSequentialInductiveLimit 𝕜 f ι) :
     (⋃ k, Set.range (ι k)) = Set.univ := h.2.2.1
+
 /-- Inductive-limit topology projection from `IsSequentialInductiveLimit`. -/
 theorem IsSequentialInductiveLimit.isInductiveLimitTopology (h : IsSequentialInductiveLimit 𝕜 f ι) :
     IsInductiveLimitTopology 𝕜 (fun k ↦ (ι k).toLinearMap) := h.2.2.2
+
 /-- Every transition map in a sequential inductive limit is injective. -/
 theorem IsSequentialInductiveLimit.injective_transition (h : IsSequentialInductiveLimit 𝕜 f ι)
     (k : ℕ) : Function.Injective (f k) := fun x y hxy ↦ h.injective k <| by
   have h1 := DFunLike.congr_fun (h.comp_transition k) x
   have h2 := DFunLike.congr_fun (h.comp_transition k) y
   simp only [ContinuousLinearMap.comp_apply] at h1 h2; rw [← h1, hxy, h2]
+
 /-- Every point `x : L` lies in the range of some step `ι k`. -/
 theorem IsSequentialInductiveLimit.exists_eq_apply (h : IsSequentialInductiveLimit 𝕜 f ι) (x : L) :
     ∃ (k : ℕ) (y : E k), ι k y = x := by
   rcases Set.mem_iUnion.mp (show x ∈ ⋃ k, Set.range (ι k) by rw [h.iUnion_range]; trivial) with
     ⟨k, y, hy⟩; exact ⟨k, y, hy⟩
+
 /-- Every strict inductive limit is a sequential inductive limit. -/
 theorem IsStrictInductiveLimit.toIsSequentialInductiveLimit (h : IsStrictInductiveLimit 𝕜 f ι) :
     IsSequentialInductiveLimit 𝕜 f ι := h.1
+
 /-- Every consecutive transition map in a strict inductive limit is a topological embedding. -/
 theorem IsStrictInductiveLimit.isEmbedding_transition (h : IsStrictInductiveLimit 𝕜 f ι) (k : ℕ) :
     Topology.IsEmbedding (f k) := h.2 k
@@ -309,26 +335,31 @@ Fréchet spaces `E k`. -/
 def IsLFSpacePresentation
     (f : ∀ k, E k →L[𝕜] E (k + 1)) (ι : ∀ k, E k →L[𝕜] L) : Prop :=
   (∀ k, IsFrechetSpace 𝕜 (E k)) ∧ T2Space L ∧ IsSequentialInductiveLimit 𝕜 f ι
+
 /-- Definitional unfolding of `IsLFSpacePresentation`. -/
 theorem isLFSpacePresentation_def
     (f : ∀ k, E k →L[𝕜] E (k + 1)) (ι : ∀ k, E k →L[𝕜] L) :
     IsLFSpacePresentation 𝕜 f ι =
       ((∀ k, IsFrechetSpace 𝕜 (E k)) ∧ T2Space L ∧ IsSequentialInductiveLimit 𝕜 f ι) := rfl
+
 /-- Equivalence unfolding `IsLFSpacePresentation`. -/
 @[simp, grind =] theorem isLFSpacePresentation_iff
     {f : ∀ k, E k →L[𝕜] E (k + 1)} {ι : ∀ k, E k →L[𝕜] L} :
     IsLFSpacePresentation 𝕜 f ι ↔
       (∀ k, IsFrechetSpace 𝕜 (E k)) ∧ T2Space L ∧ IsSequentialInductiveLimit 𝕜 f ι := Iff.rfl
+
 /-- A **strict LF-space presentation** of a Hausdorff space `L` as a strict inductive limit of
 Fréchet spaces `E k`. -/
 def IsStrictLFSpacePresentation
     (f : ∀ k, E k →L[𝕜] E (k + 1)) (ι : ∀ k, E k →L[𝕜] L) : Prop :=
   (∀ k, IsFrechetSpace 𝕜 (E k)) ∧ T2Space L ∧ IsStrictInductiveLimit 𝕜 f ι
+
 /-- Definitional unfolding of `IsStrictLFSpacePresentation`. -/
 theorem isStrictLFSpacePresentation_def
     (f : ∀ k, E k →L[𝕜] E (k + 1)) (ι : ∀ k, E k →L[𝕜] L) :
     IsStrictLFSpacePresentation 𝕜 f ι =
       ((∀ k, IsFrechetSpace 𝕜 (E k)) ∧ T2Space L ∧ IsStrictInductiveLimit 𝕜 f ι) := rfl
+
 /-- Equivalence unfolding `IsStrictLFSpacePresentation`. -/
 @[simp, grind =] theorem isStrictLFSpacePresentation_iff
     {f : ∀ k, E k →L[𝕜] E (k + 1)} {ι : ∀ k, E k →L[𝕜] L} :
@@ -387,6 +418,7 @@ variable {𝕜 L : Type*} [RCLike 𝕜] [AddCommGroup L] [Module 𝕜 L] (S : Su
   (u : UniformSpace S)
 private instance : AddCommGroup (SubmoduleStep S u) :=
   Equiv.addCommGroup ⟨SubmoduleStep.val, SubmoduleStep.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private instance : Module 𝕜 (SubmoduleStep S u) where
   smul c x := ⟨c • x.val⟩; one_smul x := SubmoduleStep.ext (one_smul 𝕜 x.val)
   mul_smul c₁ c₂ x := SubmoduleStep.ext (mul_smul c₁ c₂ x.val)
@@ -394,6 +426,7 @@ private instance : Module 𝕜 (SubmoduleStep S u) where
   smul_add c x y := SubmoduleStep.ext (smul_add c x.val y.val)
   add_smul c₁ c₂ x := SubmoduleStep.ext (add_smul c₁ c₂ x.val)
   zero_smul x := SubmoduleStep.ext (zero_smul 𝕜 x.val)
+
 private instance [Module ℝ L] [IsScalarTower ℝ 𝕜 L] : Module ℝ (SubmoduleStep S u) where
   smul r x := ⟨r • x.val⟩; one_smul x := SubmoduleStep.ext (one_smul ℝ x.val)
   mul_smul r₁ r₂ x := SubmoduleStep.ext (mul_smul r₁ r₂ x.val)
@@ -401,9 +434,12 @@ private instance [Module ℝ L] [IsScalarTower ℝ 𝕜 L] : Module ℝ (Submodu
   smul_add r x y := SubmoduleStep.ext (smul_add r x.val y.val)
   add_smul r₁ r₂ x := SubmoduleStep.ext (add_smul r₁ r₂ x.val)
   zero_smul x := SubmoduleStep.ext (zero_smul ℝ x.val)
+
 private instance [Module ℝ L] [IsScalarTower ℝ 𝕜 L] : IsScalarTower ℝ 𝕜 (SubmoduleStep S u) :=
   ⟨fun r c x ↦ SubmoduleStep.ext (smul_assoc r c x.val)⟩
+
 private instance : UniformSpace (SubmoduleStep S u) := u.comap SubmoduleStep.val
+
 private def submoduleStepLinearEquiv : S ≃ₗ[𝕜] SubmoduleStep S u where
   toFun := SubmoduleStep.mk; invFun := SubmoduleStep.val
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
@@ -647,9 +683,11 @@ theorem IsLFSpace.of_continuousLinearEquiv [h : IsLFSpace 𝕜 L₁] (e : L₁ �
   obtain ⟨S, hS, u, hsup, hFr, hcont, htL⟩ := h.exists_presentation
   obtain ⟨hFrE, f, ι₁, -, hseq, -⟩ := of_submodules_presentation S hS u hsup hFr hcont htL
   exact IsLFSpace.of_presentation ⟨hFrE, inferInstance, isSequentialInductiveLimit_transport hseq e⟩
+
 /-- Invariance of `IsLFSpace` under continuous linear equivalences. -/
 theorem ContinuousLinearEquiv.isLFSpace_iff (e : L₁ ≃L[𝕜] L₂) : IsLFSpace 𝕜 L₁ ↔ IsLFSpace 𝕜 L₂ :=
   ⟨fun _ ↦ IsLFSpace.of_continuousLinearEquiv e, fun _ ↦ IsLFSpace.of_continuousLinearEquiv e.symm⟩
+
 /-- Transport of `IsStrictLFSpace` along a continuous linear equivalence `e : L₁ ≃L[𝕜] L₂`. -/
 theorem IsStrictLFSpace.of_continuousLinearEquiv [h : IsStrictLFSpace 𝕜 L₁] (e : L₁ ≃L[𝕜] L₂) :
     IsStrictLFSpace 𝕜 L₂ := by
@@ -660,6 +698,7 @@ theorem IsStrictLFSpace.of_continuousLinearEquiv [h : IsStrictLFSpace 𝕜 L₁]
       (u (k + 1)).toTopologicalSpace (hemb k)) htL
   exact IsStrictLFSpace.of_presentation
     ⟨hFrE, inferInstance, ⟨isSequentialInductiveLimit_transport hseq e, fun k ↦ hf_emb k (hemb k)⟩⟩
+
 /-- Invariance of `IsStrictLFSpace` under continuous linear equivalences. -/
 theorem ContinuousLinearEquiv.isStrictLFSpace_iff (e : L₁ ≃L[𝕜] L₂) :
     IsStrictLFSpace 𝕜 L₁ ↔ IsStrictLFSpace 𝕜 L₂ :=

@@ -840,6 +840,7 @@ private theorem shortExact_compSub_finrank (r : ℚ × ℚ) (hr : r * r = r)
   exact hrk.symm
 
 private theorem idem_one_zero : ((1, 0) : ℚ × ℚ) * (1, 0) = (1, 0) := by ext <;> simp
+
 private theorem idem_zero_one : ((0, 1) : ℚ × ℚ) * (0, 1) = (0, 1) := by ext <;> simp
 
 private noncomputable def fstPiEquiv (n : ℕ) :

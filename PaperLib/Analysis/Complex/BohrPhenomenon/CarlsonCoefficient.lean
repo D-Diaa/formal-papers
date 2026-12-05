@@ -349,6 +349,7 @@ theorem IsDiskSchur.norm_taylorCoeffZero_two_mul_add_one_le {f : ℂ → ℂ} (h
     linarith [hlhs.trans (hschur.trans_eq hrhs)]
   have hle1 : ‖a (2 * k + 1)‖ + ∑ m ∈ Finset.range (k + 1), ‖a m‖ ^ 2 ≤ 1 := by nlinarith
   linarith [hle1, sum_range_succ_eq_add_Icc (fun j ↦ ‖a j‖ ^ 2) k]
+
 /-- **Carlson's even-index coefficient inequality**: for every `f ∈ IsDiskSchur` and `1 ≤ k`,
 `‖taylorCoeffZero f (2 * k)‖ ≤ 1 - ‖taylorCoeffZero f 0‖ ^ 2 -
   ∑ j ∈ Finset.Icc 1 (k - 1), ‖taylorCoeffZero f j‖ ^ 2 -
@@ -478,6 +479,7 @@ theorem norm_taylorCoeffZero_two_mul_add_one_diskMoebiusAdd_eq {a : ℝ}
   rw [diskMoebiusAdd_carlson_prefix_eq ha k,
     norm_taylorCoeffZero_diskMoebiusAdd_succ ha_ioo (by omega), Nat.add_sub_cancel,
     abs_of_nonneg ha.1]
+
 /-- Simultaneous sharpness of Carlson's even-index coefficient inequality on
 `Complex.diskMoebiusAdd a` for every `a ∈ [0, 1)` and every `1 ≤ k`. -/
 theorem norm_taylorCoeffZero_two_mul_diskMoebiusAdd_eq {a : ℝ}
@@ -496,6 +498,7 @@ theorem norm_taylorCoeffZero_two_mul_diskMoebiusAdd_eq {a : ℝ}
     taylorCoeffZero_diskMoebiusAdd_zero, norm_real, Real.norm_of_nonneg ha.1,
     abs_of_nonneg ha.1, Nat.add_sub_cancel, show 2 * (m + 1) - 1 = 2 * m + 1 by omega]
   field_simp [h1a]; ring
+
 /-- Sharpness of Carlson's third-order odd coefficient inequality (`k = 1`) on
 `Complex.diskMoebiusAdd a` for `a ∈ [0, 1)`. -/
 theorem norm_taylorCoeffZero_three_diskMoebiusAdd_eq {a : ℝ} (ha : a ∈ Set.Ico (0 : ℝ) 1) :
@@ -503,6 +506,7 @@ theorem norm_taylorCoeffZero_three_diskMoebiusAdd_eq {a : ℝ} (ha : a ∈ Set.I
       1 - ‖taylorCoeffZero (diskMoebiusAdd a) 0‖ ^ 2 -
         ‖taylorCoeffZero (diskMoebiusAdd a) 1‖ ^ 2 := by
   simpa using norm_taylorCoeffZero_two_mul_add_one_diskMoebiusAdd_eq ha 1
+
 /-- Sharpness of Carlson's second-order even coefficient inequality (`k = 1`) on
 `Complex.diskMoebiusAdd a` for `a ∈ [0, 1)`. -/
 theorem norm_taylorCoeffZero_two_diskMoebiusAdd_eq {a : ℝ} (ha : a ∈ Set.Ico (0 : ℝ) 1) :
@@ -525,6 +529,7 @@ theorem IsDiskSchur.norm_taylorCoeffZero_le_one {f : ℂ → ℂ} (hf : IsDiskSc
   · rw [taylorCoeffZero_zero]; exact hf.norm_le_one (mem_ball_self one_pos)
   · exact (hf.norm_taylorCoeffZero_le (Nat.one_le_iff_ne_zero.mpr hn)).trans
       (sub_le_self 1 (sq_nonneg _))
+
 /-- For `f ∈ IsDiskSchur` and `r ∈ [0, 1)`, the Bohr majorant series
 `∑' n, ‖taylorCoeffZero f n‖ * r ^ n` is summable. -/
 theorem IsDiskSchur.summable_norm_taylorCoeffZero_mul_pow {f : ℂ → ℂ} (hf : IsDiskSchur f)
@@ -533,12 +538,14 @@ theorem IsDiskSchur.summable_norm_taylorCoeffZero_mul_pow {f : ℂ → ℂ} (hf 
   Summable.of_nonneg_of_le (fun _ ↦ mul_nonneg (norm_nonneg _) (pow_nonneg hr.1 _))
     (fun n ↦ mul_le_of_le_one_left (pow_nonneg hr.1 n) (hf.norm_taylorCoeffZero_le_one n))
     (summable_geometric_of_lt_one hr.1 hr.2)
+
 /-- For `f ∈ IsDiskSchur`, `r ∈ [0, 1)`, and any shift `N : ℕ`, the Bohr tail series
 `∑' n, ‖taylorCoeffZero f (n + N)‖ * r ^ (n + N)` is summable. -/
 theorem IsDiskSchur.summable_norm_taylorCoeffZero_add_mul_pow {f : ℂ → ℂ} (hf : IsDiskSchur f)
     {r : ℝ} (hr : r ∈ Set.Ico (0 : ℝ) 1) (N : ℕ) :
     Summable fun n : ℕ ↦ ‖taylorCoeffZero f (n + N)‖ * r ^ (n + N) :=
   (summable_nat_add_iff N).mpr (hf.summable_norm_taylorCoeffZero_mul_pow hr)
+
 /-- For `f ∈ IsDiskSchur` and `r ∈ [0, 1)`, the quadratic Taylor series
 `∑' n, ‖taylorCoeffZero f n‖ ^ 2 * r ^ (2 * n)` is summable. -/
 theorem IsDiskSchur.summable_norm_taylorCoeffZero_sq_mul_pow {f : ℂ → ℂ} (hf : IsDiskSchur f)
@@ -549,6 +556,7 @@ theorem IsDiskSchur.summable_norm_taylorCoeffZero_sq_mul_pow {f : ℂ → ℂ} (
   rw [pow_mul]
   exact mul_le_of_le_one_left (pow_nonneg (sq_nonneg r) n)
     (pow_le_one₀ (norm_nonneg _) (hf.norm_taylorCoeffZero_le_one n))
+
 /-- For `f ∈ IsDiskSchur`, `r ∈ [0, 1)`, and any shift `M : ℕ`, the shifted quadratic Taylor
 series `∑' n, ‖taylorCoeffZero f (n + M)‖ ^ 2 * r ^ (2 * (n + M))` is summable. -/
 theorem IsDiskSchur.summable_norm_taylorCoeffZero_add_sq_mul_pow {f : ℂ → ℂ}
@@ -712,6 +720,7 @@ theorem IsDiskSchur.refined_bohr_tail_le {f : ℂ → ℂ} (hf : IsDiskSchur f) 
   exact le_of_tendsto
     (tendsto_const_nhds.add (hsq_summable'.hasSum.tendsto_sum_nat.const_mul C))
     (Filter.Eventually.of_forall htrunc)
+
 /-- `Real.sign`-weighted form of `Complex.IsDiskSchur.refined_bohr_tail_le`, matching the explicit
 `sgn(t)` factor in the Liu–Liu–Ponnusamy statement. -/
 theorem IsDiskSchur.refined_bohr_tail_sign_le {f : ℂ → ℂ} (hf : IsDiskSchur f) {N : ℕ}
@@ -730,6 +739,7 @@ theorem IsDiskSchur.refined_bohr_tail_sign_le {f : ℂ → ℂ} (hf : IsDiskSchu
     · simp [ht0]
     · rw [Real.sign_of_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero ht_ne)), one_mul]
   rw [hsign]; exact hf.refined_bohr_tail_le hN hr
+
 /-- First-order (`N = 1`) Liu–Liu–Ponnusamy refined Bohr tail inequality for
 `f ∈ IsDiskSchur` and `r ∈ [0, 1)`. -/
 theorem IsDiskSchur.refined_bohr_tail_one_le {f : ℂ → ℂ} (hf : IsDiskSchur f) {r : ℝ}
@@ -739,6 +749,7 @@ theorem IsDiskSchur.refined_bohr_tail_one_le {f : ℂ → ℂ} (hf : IsDiskSchur
         (∑' n : ℕ, ‖taylorCoeffZero f (n + 1)‖ ^ 2 * r ^ (2 * (n + 1))) ≤
       (1 - ‖taylorCoeffZero f 0‖ ^ 2) * r / (1 - r) := by
   simpa using hf.refined_bohr_tail_le (N := 1) le_rfl hr
+
 /-- Second-order (`N = 2`) Liu–Liu–Ponnusamy refined Bohr tail inequality for
 `f ∈ IsDiskSchur` and `r ∈ [0, 1)`. -/
 theorem IsDiskSchur.refined_bohr_tail_two_le {f : ℂ → ℂ} (hf : IsDiskSchur f) {r : ℝ}
@@ -800,6 +811,7 @@ theorem refined_bohr_tail_one_diskMoebiusAdd_eq {a r : ℝ} (ha : a ∈ Set.Ico 
   rw [tsum_diskMoebiusAdd_linear_tail ha hr le_rfl, diskMoebiusAdd_quad_term_eq ha hr,
     taylorCoeffZero_diskMoebiusAdd_zero, norm_real, Real.norm_of_nonneg ha.1]
   simp only [Nat.sub_self, pow_zero, pow_one, mul_one]; field_simp [h1r, h1ar]; ring
+
 /-- Sharpness of the second-order (`N = 2`) refined Bohr tail inequality on
 `Complex.diskMoebiusAdd a` for all `a ∈ [0, 1)` and `r ∈ [0, 1)`. -/
 theorem refined_bohr_tail_two_diskMoebiusAdd_eq {a r : ℝ} (ha : a ∈ Set.Ico (0 : ℝ) 1)

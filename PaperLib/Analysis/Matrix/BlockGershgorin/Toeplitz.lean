@@ -85,19 +85,26 @@ theorem intBlockToeplitz_apply (N : ℕ) (T : ℤ → Matrix ι ι 𝕜) (p q : 
 
 @[simp, grind =] theorem prodBlock_intBlockToeplitz (N : ℕ) (T : ℤ → Matrix ι ι 𝕜) (i j : Fin N) :
     prodBlock (intBlockToeplitz N T) i j = T ((i : ℤ) - (j : ℤ)) := by ext r s; rfl
+
 @[simp, grind =] theorem intBlockToeplitz_zero [Zero 𝕜] (N : ℕ) :
     intBlockToeplitz N (0 : ℤ → Matrix ι ι 𝕜) = 0 := by ext p q; rfl
+
 @[simp, grind =] theorem intBlockToeplitz_add [Add 𝕜] (N : ℕ) (T₁ T₂ : ℤ → Matrix ι ι 𝕜) :
     intBlockToeplitz N (T₁ + T₂) = intBlockToeplitz N T₁ + intBlockToeplitz N T₂ := by ext p q; rfl
+
 @[simp, grind =] theorem intBlockToeplitz_neg [Neg 𝕜] (N : ℕ) (T : ℤ → Matrix ι ι 𝕜) :
     intBlockToeplitz N (-T) = -intBlockToeplitz N T := by ext p q; rfl
+
 @[simp, grind =] theorem intBlockToeplitz_sub [Sub 𝕜] (N : ℕ) (T₁ T₂ : ℤ → Matrix ι ι 𝕜) :
     intBlockToeplitz N (T₁ - T₂) = intBlockToeplitz N T₁ - intBlockToeplitz N T₂ := by ext p q; rfl
+
 @[simp, grind =] theorem intBlockToeplitz_smul [SMul 𝕜 𝕜] (N : ℕ) (c : 𝕜) (T : ℤ → Matrix ι ι 𝕜) :
     intBlockToeplitz N (c • T) = c • intBlockToeplitz N T := by ext p q; rfl
+
 @[simp, grind =] theorem intBlockToeplitz_transpose (N : ℕ) (T : ℤ → Matrix ι ι 𝕜) :
     (intBlockToeplitz N T)ᵀ = intBlockToeplitz N (fun k ↦ (T (-k))ᵀ) := by
   ext p q; simp only [transpose_apply, intBlockToeplitz_apply, neg_sub]
+
 @[simp, grind =] theorem intBlockToeplitz_conjTranspose [Star 𝕜] (N : ℕ) (T : ℤ → Matrix ι ι 𝕜) :
     (intBlockToeplitz N T)ᴴ = intBlockToeplitz N (fun k ↦ (T (-k))ᴴ) := by
   ext p q; simp only [conjTranspose_apply, intBlockToeplitz_apply, neg_sub]

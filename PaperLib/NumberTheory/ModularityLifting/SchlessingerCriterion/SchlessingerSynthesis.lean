@@ -65,6 +65,7 @@ variable {O k : Type u} [CommRing O] [Field k] [Algebra O k]
     [HasSchlessingerH0 F] [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G]
     (η : F ⟶ G) : schlessingerDifferential η = TangentSpace.mapLinear η :=
   LinearMap.ext fun _ ↦ rfl
+
 /-- Equivalence between `IsMiniversalHull η` and `IsHullMorphism η`. -/
 theorem isMiniversalHull_iff_isHullMorphism {F G : ArtinLocalAlg O k ⥤ Type w}
     [HasSchlessingerH0 F] [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G]
@@ -101,12 +102,14 @@ theorem surjective_schlessingerPullbackMap_of_proRep_smooth {D : ArtinLocalAlg O
   · rw [schlessingerPullbackMap_apply_snd, ← NatTrans.naturality_apply,
       show (proRepFunctor R).map (pullbackSnd f g hg) φ = φ'' from congrArg (fun p ↦ p.1.2) hφ,
       hφ''_app]
+
 /-- Reverse transfer of `(H1)` along any formally smooth morphism `η : proRepFunctor R ⟶ D`. -/
 theorem hasSchlessingerH1_of_proRep_isFormallySmooth {D : ArtinLocalAlg O k ⥤ Type u}
     [HasSchlessingerH0 D] (R : CNLAlg O k) (η : proRepFunctor R ⟶ D)
     [IsFormallySmoothNatTrans η] : HasSchlessingerH1 D where
   surjective_pullback_of_isSmallExtension f g hg :=
     surjective_schlessingerPullbackMap_of_proRep_smooth R η f g hg.surjective
+
 /-- Reverse transfer of `(H1)` from any miniversal hull `η : proRepFunctor R ⟶ D`. -/
 theorem hasSchlessingerH1_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type u}
     [HasSchlessingerH0 D] [HasSchlessingerH2 D] (R : CNLAlg O k) (η : proRepFunctor R ⟶ D)
@@ -122,12 +125,14 @@ theorem hasSchlessingerH3_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type u}
     [HasSchlessingerH0 D] [HasSchlessingerH2 D] (R : CNLAlg O k) (η : proRepFunctor R ⟶ D)
     [IsMiniversalHull η] : HasSchlessingerH3 D :=
   (hasSchlessingerH3_iff_of_isMiniversalHull η).mp inferInstance
+
 /-- `k`-linear isomorphism `TangentSpace D ≃ₗ[k] Module.Dual k (ReducedCotangent O R)` induced by a
 miniversal hull `η : proRepFunctor R ⟶ D`. -/
 noncomputable def miniversalHullDualCotangentEquiv {D : ArtinLocalAlg O k ⥤ Type u}
     [HasSchlessingerH0 D] [HasSchlessingerH2 D] (R : CNLAlg O k) (η : proRepFunctor R ⟶ D)
     [IsMiniversalHull η] : TangentSpace D ≃ₗ[k] Module.Dual k (ReducedCotangent O R) :=
   (miniversalHullTangentEquiv η).symm.trans (proRepTangentEquiv O R)
+
 /-- For any miniversal hull `η : proRepFunctor R ⟶ D`, `finrank k (ReducedCotangent O R) =
 finrank k (TangentSpace D)`. -/
 theorem finrank_reducedCotangent_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type u}
@@ -144,27 +149,32 @@ theorem hasSchlessingerH0_of_proRepresentable {D : ArtinLocalAlg O k ⥤ Type u}
     (R : CNLAlg O k) (iso : proRepFunctor R ≅ D) : HasSchlessingerH0 D := by
   let _ : Unique ((proRepFunctor R).obj (residue O k)) := uniqueProRepFunctorResidue R
   exact ⟨⟨(iso.app (residue O k)).toEquiv.symm.unique⟩⟩
+
 /-- Any functor `D` naturally isomorphic to `proRepFunctor R` preserves Schlessinger pullbacks. -/
 theorem preservesSchlessingerPullbacks_of_proRepresentable {D : ArtinLocalAlg O k ⥤ Type u}
     (R : CNLAlg O k) (iso : proRepFunctor R ≅ D) : PreservesSchlessingerPullbacks D where
   bijective_pullback f g hg :=
     bijective_schlessingerPullbackMap_of_iso iso f g hg
       (bijective_schlessingerPullbackMap_proRepFunctor R f g hg)
+
 /-- Any functor `D` naturally isomorphic to `proRepFunctor R` satisfies `(H1)`. -/
 theorem hasSchlessingerH1_of_proRepresentable {D : ArtinLocalAlg O k ⥤ Type u}
     (R : CNLAlg O k) (iso : proRepFunctor R ≅ D) : HasSchlessingerH1 D :=
   let _ := preservesSchlessingerPullbacks_of_proRepresentable R iso
   inferInstance
+
 /-- Any functor `D` naturally isomorphic to `proRepFunctor R` satisfies `(H2)`. -/
 theorem hasSchlessingerH2_of_proRepresentable {D : ArtinLocalAlg O k ⥤ Type u}
     (R : CNLAlg O k) (iso : proRepFunctor R ≅ D) : HasSchlessingerH2 D :=
   let _ := preservesSchlessingerPullbacks_of_proRepresentable R iso
   inferInstance
+
 /-- Any functor `D` naturally isomorphic to `proRepFunctor R` satisfies `(H4)`. -/
 theorem hasSchlessingerH4_of_proRepresentable {D : ArtinLocalAlg O k ⥤ Type u}
     (R : CNLAlg O k) (iso : proRepFunctor R ≅ D) : HasSchlessingerH4 D :=
   let _ := preservesSchlessingerPullbacks_of_proRepresentable R iso
   inferInstance
+
 /-- For any natural isomorphism `iso : proRepFunctor R ≅ D`, `iso.hom` is a miniversal hull. -/
 theorem isMiniversalHull_of_natIso {D : ArtinLocalAlg O k ⥤ Type u}
     (R : CNLAlg O k) (iso : proRepFunctor R ≅ D) :
@@ -174,6 +184,7 @@ theorem isMiniversalHull_of_natIso {D : ArtinLocalAlg O k ⥤ Type u}
   let _ := hasSchlessingerH0_of_proRepresentable R iso
   let _ := preservesSchlessingerPullbacks_of_proRepresentable R iso
   (isIso_iff_isMiniversalHull iso.hom).mp inferInstance
+
 /-- Under `[IsLocalRing O] [IsResidueAlgebra O k]`, `proRepFunctor R ≅ D` transfers `(H3)`. -/
 theorem hasSchlessingerH3_of_proRepresentable [IsLocalRing O] [IsResidueAlgebra O k]
     {D : ArtinLocalAlg O k ⥤ Type u} (R : CNLAlg O k) (iso : proRepFunctor R ≅ D) :
@@ -182,6 +193,7 @@ theorem hasSchlessingerH3_of_proRepresentable [IsLocalRing O] [IsResidueAlgebra 
   let _ := hasSchlessingerH2_of_proRepresentable R iso
   let _ := isMiniversalHull_of_natIso R iso
   hasSchlessingerH3_of_isMiniversalHull R iso.hom
+
 /-- Under `[IsLocalRing O] [IsResidueAlgebra O k]`, `proRepFunctor R ≅ D` identifies
 `finrank k (ReducedCotangent O R) = finrank k (TangentSpace D)`. -/
 theorem finrank_reducedCotangent_of_proRepresentable [IsLocalRing O] [IsResidueAlgebra O k]
@@ -193,6 +205,7 @@ theorem finrank_reducedCotangent_of_proRepresentable [IsLocalRing O] [IsResidueA
   let _ := hasSchlessingerH2_of_proRepresentable R iso
   let _ := isMiniversalHull_of_natIso R iso
   finrank_reducedCotangent_of_isMiniversalHull R iso.hom
+
 /-- Reverse direction of Schlessinger's pro-representability theorem (`(H0)`, `(H1)`, `(H3)`,
 `(H4)`). -/
 theorem hasSchlessinger_of_proRepresentable [IsLocalRing O] [IsResidueAlgebra O k]
@@ -217,6 +230,7 @@ private def cnlPowQuotStepHom (R : CNLAlg O k) (n : ℕ) :
     (hp₁ := ⟨n + 2, le_rfl⟩)
     (h₂ := Ideal.pow_le_self (Nat.one_le_iff_ne_zero.mp (Nat.succ_pos n))) (hp₂ := ⟨n + 1, le_rfl⟩)
     (Ideal.pow_le_pow_right (Nat.succ_le_succ (Nat.le_succ n)))
+
 private theorem exists_compatible_adic_tower {D : ArtinLocalAlg O k ⥤ Type u}
     [HasSchlessingerH0 D] {R₁ R₂ : CNLAlg O k} (η₁ : proRepFunctor R₁ ⟶ D)
     [hη₁ : IsFormallySmoothNatTrans η₁] (η₂ : proRepFunctor R₂ ⟶ D) :
@@ -247,6 +261,7 @@ private theorem exists_compatible_adic_tower {D : ArtinLocalAlg O k ⥤ Type u}
     Nat.rec ⟨hbase.choose, hbase.choose_spec⟩ fun n un ↦
       ⟨(hstep n un).choose, (hstep n un).choose_spec.2⟩
   exact ⟨fun n ↦ (seq n).1, fun n ↦ (seq n).2, fun n ↦ (hstep n (seq n)).choose_spec.1⟩
+
 private theorem exists_adic_lift_of_tower {R₁ R₂ : CNLAlg O k}
     (ψ : ∀ n : ℕ, (proRepFunctor R₁).obj (cnlPowQuotArtin R₂ (n + 1) (Nat.succ_pos n)))
     (hψ_step : ∀ n : ℕ, (proRepFunctor R₁).map (cnlPowQuotStepHom R₂ n) (ψ (n + 1)) = ψ n)
@@ -275,6 +290,7 @@ private theorem exists_adic_lift_of_tower {R₁ R₂ : CNLAlg O k}
     rw [show r₂ - g n = -((g n - g (n + 1)) + (g (n + 1) - r₂)) by ring]
     exact neg_mem (add_mem (hcompat (Nat.le_succ n)) hr1)
   exact (Ideal.Quotient.eq.mpr hgn).trans (hg n)
+
 private noncomputable def cnlHomOfAdicTower {R₁ R₂ : CNLAlg O k}
     (ψ : ∀ n : ℕ, (proRepFunctor R₁).obj (cnlPowQuotArtin R₂ (n + 1) (Nat.succ_pos n)))
     (hψ_step : ∀ n : ℕ, (proRepFunctor R₁).map (cnlPowQuotStepHom R₂ n) (ψ (n + 1)) = ψ n) :
@@ -302,6 +318,7 @@ private noncomputable def cnlHomOfAdicTower {R₁ R₂ : CNLAlg O k}
         (Ideal.pow_le_self one_ne_zero) ⟨1, le_rfl⟩ (liftFn r₁)).symm.trans
         ((congrArg (cnlPowQuotArtin R₂ 1 le_rfl).augmentation (hlift r₁ 0)).trans
           (proRepFunctor_augmentation_apply (ψ 0) r₁)) }
+
 private theorem cnlHomOfAdicTower_mk_pow_succ {R₁ R₂ : CNLAlg O k}
     (ψ : ∀ n : ℕ, (proRepFunctor R₁).obj (cnlPowQuotArtin R₂ (n + 1) (Nat.succ_pos n)))
     (hψ_step : ∀ n : ℕ, (proRepFunctor R₁).map (cnlPowQuotStepHom R₂ n) (ψ (n + 1)) = ψ n)
@@ -346,6 +363,7 @@ theorem proRepTangentEquiv_mapLinear_natTransOfCNLHom {R₁ R₂ : CNLAlg O k} (
       proRepTangentEquiv O R₂ v (ReducedCotangent.map (O := O) f q) := by
   obtain ⟨x, rfl⟩ := ReducedCotangent.mk_surjective (O := O) R₁ q
   rfl
+
 /-- Injectivity of `TangentSpace.mapLinear (natTransOfCNLHom f)` implies surjectivity of
 `ReducedCotangent.map f`. -/
 theorem surjective_reducedCotangentMap_of_injective_mapLinear {R₁ R₂ : CNLAlg O k}
@@ -396,13 +414,16 @@ private lemma exists_base_maximalIdeal_approx (R : CNLAlg O k) {b : R.carrier}
       change r * u - _ = _
       ring]
     exact add_mem (Ideal.mul_mem_left _ r hu) hprod
+
 private def iterCNLRingEnd {S : Type*} [CommRing S] (f : S →+* S) : ℕ → (S →+* S)
   | 0 => RingHom.id S
   | n + 1 => f.comp (iterCNLRingEnd f n)
+
 private lemma iterCNLRingEnd_surjective {S : Type*} [CommRing S] {f : S →+* S}
     (hf : Function.Surjective f) : ∀ n : ℕ, Function.Surjective (iterCNLRingEnd f n)
   | 0 => Function.surjective_id
   | n + 1 => hf.comp (iterCNLRingEnd_surjective hf n)
+
 private lemma injective_of_surjective_noetherian_end {S : Type*} [CommRing S] [IsNoetherianRing S]
     {f : S →+* S} (hf : Function.Surjective f) : Function.Injective f := by
   let K : ℕ →o Ideal S :=
@@ -531,6 +552,7 @@ theorem bijective_cnlHom_of_surjective_cotangentMap {R : CNLAlg O k} (w : CNLHom
     rw [show s - w.hom t = (s - w.hom (partSum n)) + (w.hom (partSum n) - w.hom t) by ring]
     exact add_mem hsn hwtn
   exact ⟨injective_of_surjective_noetherian_end (f := w.hom.toRingHom) hsurj, hsurj⟩
+
 /-- **Schlessinger's Lemma 1.1 (Injective Differential Form)**: if `w : CNLHom R R` induces an
 injective map on `TangentSpace (proRepFunctor R)`, then `w.hom` is bijective. -/
 theorem bijective_cnlHom_of_injective_mapLinear {R : CNLAlg O k} (w : CNLHom R R)
@@ -538,12 +560,14 @@ theorem bijective_cnlHom_of_injective_mapLinear {R : CNLAlg O k} (w : CNLHom R R
     Function.Bijective w.hom :=
   bijective_cnlHom_of_surjective_cotangentMap w
     (surjective_reducedCotangentMap_of_injective_mapLinear w hinj)
+
 /-- **Schlessinger's Lemma 1.1 (Tangent-Identity Form)**: if `w : CNLHom R R` induces the identity
 on `TangentSpace (proRepFunctor R)`, then `w.hom` is bijective. -/
 theorem bijective_cnlHom_of_tangent_id {R : CNLAlg O k} (w : CNLHom R R)
     (hid : TangentSpace.mapLinear (natTransOfCNLHom w) = LinearMap.id) :
     Function.Bijective w.hom :=
   bijective_cnlHom_of_injective_mapLinear w fun _ _ h ↦ by simpa [hid] using h
+
 /-- Upgrade any `w : CNLHom R R` inducing the identity on `TangentSpace` to `CNLEquiv R R`. -/
 noncomputable def cnlEquivOfTangentId {R : CNLAlg O k} (w : CNLHom R R)
     (hid : TangentSpace.mapLinear (natTransOfCNLHom w) = LinearMap.id) : CNLEquiv R R where
@@ -603,6 +627,7 @@ theorem exists_cnlEquiv_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type u}
         Subtype.ext (AlgHom.ext fun _ ↦ rfl))
     rw [hinv, ← he_hom, ← Category.assoc, (natIsoOfCNLEquiv e).inv_hom_id, Category.id_comp]
   exact ⟨e, he_hom, he_symm, finrank_reducedCotangent_of_isMiniversalHull R₁ η₁⟩
+
 /-- Any miniversal hull `(R, η)` of `D` is isomorphic in `CNLAlg O k` to `schlessingerHullCNLAlg
 D`. -/
 noncomputable def schlessingerHullEquivOfMiniversal [IsNoetherianRing O]
@@ -610,6 +635,7 @@ noncomputable def schlessingerHullEquivOfMiniversal [IsNoetherianRing O]
     [HasSchlessingerH1 D] [HasSchlessingerH3 D] (R : CNLAlg O k) (η : proRepFunctor R ⟶ D)
     [IsMiniversalHull η] : CNLEquiv R (schlessingerHullCNLAlg D) :=
   (exists_cnlEquiv_of_isMiniversalHull η (schlessingerHullNatTrans D)).choose
+
 /-- Hull-morphism compatibility for `schlessingerHullEquivOfMiniversal R η`. -/
 theorem schlessingerHullEquivOfMiniversal_comp [IsNoetherianRing O]
     [IsAdicComplete (maximalIdeal O) O] {D : ArtinLocalAlg O k ⥤ Type u}
@@ -662,6 +688,7 @@ theorem exists_miniversalHull_iff_h1_and_h3 (D : ArtinLocalAlg O k ⥤ Type u)
     let _ := h3
     ⟨schlessingerHullCNLAlg D, schlessingerHullNatTrans D,
       instIsMiniversalHullSchlessingerHullNatTrans D⟩⟩
+
 /-- `D` is pro-representable in `CNLAlg O k` iff `(H1)`–`(H4)` hold (since `(H3)` implies `(H0)`).
 -/
 theorem exists_proRepresentable_iff_h1_to_h4 (D : ArtinLocalAlg O k ⥤ Type u) :
@@ -675,6 +702,7 @@ theorem exists_proRepresentable_iff_h1_to_h4 (D : ArtinLocalAlg O k ⥤ Type u) 
   let _ := h3
   let _ := h4
   exact ⟨schlessingerHullCNLAlg D, ⟨schlessingerHullNatIso D⟩⟩
+
 /-- **Schlessinger's Pro-Representability Criterion** (`\label{thm:ml-schlessinger-criterion}` (2),
 Schlessinger 1968, Theorem 2.11): `D` is pro-representable in `CNLAlg O k` iff `(H0)`–`(H4)` hold.
 -/
@@ -685,9 +713,11 @@ theorem exists_proRepresentable_iff_schlessinger (D : ArtinLocalAlg O k ⥤ Type
   ⟨fun ⟨R, ⟨iso⟩⟩ ↦ ⟨hasSchlessingerH0_of_proRepresentable R iso,
       (exists_proRepresentable_iff_h1_to_h4 D).mp ⟨R, ⟨iso⟩⟩⟩,
    fun ⟨_, hrest⟩ ↦ (exists_proRepresentable_iff_h1_to_h4 D).mpr hrest⟩
+
 /-- Definitional identification `mvPowerSeriesCNLAlg O k d = presMvPowerSeriesCNLAlg O k d`. -/
 theorem mvPowerSeriesCNLAlg_eq_pres (d : ℕ) :
     mvPowerSeriesCNLAlg O k d = presMvPowerSeriesCNLAlg O k d := rfl
+
 /-- Definitional identification of `schlessingerHullCNLAlg D` with the `presMvPowerSeriesCNLAlg`
 quotient by `schlessingerHullIdeal D`. -/
 theorem schlessingerHullCNLAlg_eq_presQuotient (D : ArtinLocalAlg O k ⥤ Type u)
@@ -697,6 +727,7 @@ theorem schlessingerHullCNLAlg_eq_presQuotient (D : ArtinLocalAlg O k ⥤ Type u
         (schlessingerHullIdeal D)
         ((schlessingerHullIdeal_le_firstOrder D).trans (firstOrderMvIdeal_le_maximalIdeal O _)) :=
   rfl
+
 /-- Bound `finrank k (RelationsCotangent O k (schlessingerHullIdeal D)) ≤ finrank k V`. -/
 theorem finrank_relationsCotangent_schlessingerHullIdeal_le {D : ArtinLocalAlg O k ⥤ Type u}
     [HasSchlessingerH1 D] [HasSchlessingerH3 D]
@@ -710,6 +741,7 @@ theorem finrank_relationsCotangent_schlessingerHullIdeal_le {D : ArtinLocalAlg O
   let _ : IsFormallySmoothNatTrans η₀ := instIsFormallySmoothNatTransSchlessingerHullNatTrans D
   finrank_relationsCotangent_le_obstruction O_D hO (schlessingerHullIdeal D)
     (schlessingerHullIdeal_le_firstOrder D) η₀
+
 /-- **Universal Miniversal Hull Obstruction Presentation** (`\label{thm:ml-schlessinger-criterion}`
 (3)): every miniversal hull `(R, η)` of `D` with complete obstruction space `V` is isomorphic in
 `CNLAlg O k` to `O⟦X₁, …, X_{d₁}⟧ ⧸ (f₁, …, f_{d₂})` with `f_j ∈ firstOrderMvIdeal O d₁`. -/
@@ -734,6 +766,7 @@ theorem exists_miniversalHull_obstruction_presentation {D : ArtinLocalAlg O k �
   obtain ⟨f, hf, _, ⟨e₂⟩⟩ := exists_obstruction_presentation_cnlEquiv O_D hO
     (schlessingerHullIdeal D) (schlessingerHullIdeal_le_firstOrder D) η₀
   exact ⟨f, hf, ⟨(schlessingerHullEquivOfMiniversal R η).trans e₂⟩⟩
+
 /-- `IsObstructedPresentation` instance producer for any miniversal hull `(R, η)` of `D`. -/
 theorem isObstructedPresentation_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type u}
     [HasSchlessingerH0 D] [HasSchlessingerH2 D]
@@ -748,6 +781,7 @@ theorem isObstructedPresentation_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ 
   let eAlg : (MvPowerSeries (Fin (Module.finrank k (TangentSpace D))) O ⧸
       Ideal.span (Set.range f)) ≃ₐ[O] R.carrier := e.symm.equiv
   exact IsObstructedPresentation.of_algEquiv eAlg
+
 /-- **Krull Dimension Bound for Miniversal Hulls (`WithBot ℕ∞` Form)**
 (`\label{thm:ml-schlessinger-criterion}` (3)): `ringKrullDim O + d₁ ≤ ringKrullDim R.carrier + d₂`.
 -/
@@ -761,6 +795,7 @@ theorem ringKrullDim_add_le_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type 
   let _ := isObstructedPresentation_of_isMiniversalHull O_D hO R η
   IsObstructedPresentation.ringKrullDim_add_le (O := O)
     (Module.finrank k (TangentSpace D)) (Module.finrank k V) R.carrier
+
 /-- **Natural-Number Krull Dimension Bound**: `krullDimNat O + d₁ ≤ krullDimNat R.carrier + d₂`. -/
 theorem krullDimNat_add_le_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type u}
     [HasSchlessingerH0 D] [HasSchlessingerH2 D]
@@ -773,6 +808,7 @@ theorem krullDimNat_add_le_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type u
   rw [← natCast_krullDimNat O, ← natCast_krullDimNat R.carrier,
     ← Nat.cast_add, ← Nat.cast_add] at hcast
   exact_mod_cast hcast
+
 /-- **Integer Krull Dimension Bound**: `(krullDimNat O : ℤ) + d₁ - d₂ ≤ krullDimNat R.carrier`. -/
 theorem krullDimNat_add_sub_le_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type u}
     [HasSchlessingerH0 D] [HasSchlessingerH2 D]
@@ -784,6 +820,7 @@ theorem krullDimNat_add_sub_le_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Ty
   let _ := isObstructedPresentation_of_isMiniversalHull O_D hO R η
   IsObstructedPresentation.krullDimNat_add_sub_le (O := O)
     (Module.finrank k (TangentSpace D)) (Module.finrank k V) R.carrier
+
 /-- **Unobstructed Smoothness (`[Subsingleton V]`)**: `CNLEquiv R (mvPowerSeriesCNLAlg O k d₁)`. -/
 noncomputable def unobstructedMiniversalHullCNLEquiv {D : ArtinLocalAlg O k ⥤ Type u}
     [HasSchlessingerH0 D] [HasSchlessingerH2 D]
@@ -801,6 +838,7 @@ noncomputable def unobstructedMiniversalHullCNLEquiv {D : ArtinLocalAlg O k ⥤ 
   (schlessingerHullEquivOfMiniversal R η).trans
     (unobstructedQuotientCNLEquiv O_D hO (schlessingerHullIdeal D)
       (schlessingerHullIdeal_le_firstOrder D) η₀)
+
 /-- Existential smoothness statement `Nonempty (CNLEquiv R (mvPowerSeriesCNLAlg O k d₁))` under
 `[Subsingleton V]`. -/
 theorem unobstructed_miniversalHull_cnlEquiv {D : ArtinLocalAlg O k ⥤ Type u}
@@ -810,6 +848,7 @@ theorem unobstructed_miniversalHull_cnlEquiv {D : ArtinLocalAlg O k ⥤ Type u}
     (R : CNLAlg O k) (η : proRepFunctor R ⟶ D) [IsMiniversalHull η] :
     Nonempty (CNLEquiv R (mvPowerSeriesCNLAlg O k (Module.finrank k (TangentSpace D)))) :=
   ⟨unobstructedMiniversalHullCNLEquiv O_D hO R η⟩
+
 /-- **Unobstructed Smoothness (`[IsUnobstructedFunctor D]`)**: `CNLEquiv R (mvPowerSeriesCNLAlg O k
 d₁)`. -/
 noncomputable def unobstructedFunctorMiniversalHullCNLEquiv {D : ArtinLocalAlg O k ⥤ Type u}
@@ -819,6 +858,7 @@ noncomputable def unobstructedFunctorMiniversalHullCNLEquiv {D : ArtinLocalAlg O
   unobstructedMiniversalHullCNLEquiv (V := PUnit.{1})
     (ObstructionTheory.zero D : ObstructionTheory D PUnit.{1})
     ((ObstructionTheory.isComplete_zero_iff.{u, u, u, 0} D).mpr inferInstance) R η
+
 /-- Exact Krull dimension of any miniversal hull `R` in the unobstructed case (`[Subsingleton V]`).
 -/
 theorem unobstructed_miniversalHull_krullDim {D : ArtinLocalAlg O k ⥤ Type u}
@@ -833,6 +873,7 @@ theorem unobstructed_miniversalHull_krullDim {D : ArtinLocalAlg O k ⥤ Type u}
       (ringKrullDim_mvPowerSeries_fin O (Module.finrank k (TangentSpace D))),
    (krullDimNat_eq_of_ringEquiv e.equiv.toRingEquiv).trans
       (krullDimNat_mvPowerSeries_fin O (Module.finrank k (TangentSpace D)))⟩
+
 /-- **Universal Pro-Representing Obstruction Presentation** (`\label{thm:ml-schlessinger-criterion}`
 (3), `(H4)` case): presentation `O⟦X₁, …, X_{d₁}⟧ ⧸ (f₁, …, f_{d₂})` for `iso : proRepFunctor R ≅
 D`. -/
@@ -852,6 +893,7 @@ theorem exists_proRepresentable_obstruction_presentation {D : ArtinLocalAlg O k 
   let _ := hasSchlessingerH2_of_proRepresentable R iso
   let _ := isMiniversalHull_of_natIso R iso
   exists_miniversalHull_obstruction_presentation O_D hO R iso.hom
+
 /-- **Krull Dimension Bound for Universal Pro-Representing Rings**:
 `ringKrullDim O + d₁ ≤ ringKrullDim R.carrier + d₂`. -/
 theorem ringKrullDim_add_le_of_proRepresentable {D : ArtinLocalAlg O k ⥤ Type u}
@@ -883,6 +925,7 @@ theorem ringKrullDim_dvr_le_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type 
   let _ := isObstructedPresentation_of_isMiniversalHull O_D hO R η
   IsObstructedPresentation.ringKrullDim_dvr_le (O := O)
     (Module.finrank k (TangentSpace D)) (Module.finrank k V) R.carrier
+
 /-- **Mazur–Böckle DVR Krull Dimension Lower Bound (`d₁ - d₂ + 1` in `ℤ`)**
 (`\label{thm:ml-schlessinger-criterion}` (3)): over a DVR `O`, `d₁ - d₂ + 1 ≤ krullDimNat R`. -/
 theorem krullDimNat_dvr_sub_add_one_le_of_isMiniversalHull {D : ArtinLocalAlg O k ⥤ Type u}
@@ -895,6 +938,7 @@ theorem krullDimNat_dvr_sub_add_one_le_of_isMiniversalHull {D : ArtinLocalAlg O 
   let _ := isObstructedPresentation_of_isMiniversalHull O_D hO R η
   IsObstructedPresentation.krullDimNat_dvr_sub_add_one_le (O := O)
     (Module.finrank k (TangentSpace D)) (Module.finrank k V) R.carrier
+
 /-- Over a DVR `O`, any miniversal hull `R` of an unobstructed functor `D` has `krullDimNat = d₁ +
 1`. -/
 theorem unobstructed_miniversalHull_dvr_krullDimNat {D : ArtinLocalAlg O k ⥤ Type u}
@@ -904,6 +948,7 @@ theorem unobstructed_miniversalHull_dvr_krullDimNat {D : ArtinLocalAlg O k ⥤ T
   (krullDimNat_eq_of_ringEquiv
     (unobstructedFunctorMiniversalHullCNLEquiv R η).equiv.toRingEquiv).trans
     (krullDimNat_mvPowerSeries_dvr O (Module.finrank k (TangentSpace D)))
+
 /-- **Mazur–Böckle DVR Krull Dimension Bound for Universal Pro-Representing Rings**:
 `d₁ - d₂ + 1 ≤ krullDimNat R.carrier` over a DVR `O`. -/
 theorem krullDimNat_dvr_sub_add_one_le_of_proRepresentable {D : ArtinLocalAlg O k ⥤ Type u}
@@ -918,6 +963,7 @@ theorem krullDimNat_dvr_sub_add_one_le_of_proRepresentable {D : ArtinLocalAlg O 
   let _ := hasSchlessingerH2_of_proRepresentable R iso
   let _ := isMiniversalHull_of_natIso R iso
   krullDimNat_dvr_sub_add_one_le_of_isMiniversalHull O_D hO R iso.hom
+
 /-- Mixed-characteristic DVR witness over `(O = ℤ_[p], k = ZMod p)` on `maxIdealDefFunctor`:
 `R ≃ ℤ_[p]⟦X₀⟧` with `finrank = 1` and `krullDimNat = 2 = 1 - 0 + 1`. -/
 theorem padic_maxIdealDefFunctor_criterion_witness (p : ℕ) [Fact p.Prime] :
@@ -957,16 +1003,20 @@ def axesDefFunctor : ArtinLocalAlg k k ⥤ Type u where
          (fun h2 ↦ (congrArg φ.hom.left.hom h2).trans (map_zero φ.hom.left.hom))⟩⟩
   map_id _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext (Prod.ext rfl rfl)
   map_comp _ _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext (Prod.ext rfl rfl)
+
 /-- Object formula for `axesDefFunctor k`. -/
 theorem axesDefFunctor_obj (A : ArtinLocalAlg k k) : (axesDefFunctor k).obj A =
     { p : A.obj.left × A.obj.left //
       p.1 ∈ maximalIdeal A.obj.left ∧ p.2 ∈ maximalIdeal A.obj.left ∧ (p.1 = 0 ∨ p.2 = 0) } := rfl
+
 /-- First coordinate of `(axesDefFunctor k).map φ x`. -/
 @[scoped simp, grind =] theorem axesDefFunctor_map_fst {A B : ArtinLocalAlg k k} (φ : A ⟶ B)
     (x : (axesDefFunctor k).obj A) : ((axesDefFunctor k).map φ x).1.1 = φ.hom.left.hom x.1.1 := rfl
+
 /-- Second coordinate of `(axesDefFunctor k).map φ x`. -/
 @[scoped simp, grind =] theorem axesDefFunctor_map_snd {A B : ArtinLocalAlg k k} (φ : A ⟶ B)
     (x : (axesDefFunctor k).obj A) : ((axesDefFunctor k).map φ x).1.2 = φ.hom.left.hom x.1.2 := rfl
+
 /-- Scoped `(H0)` instance for `axesDefFunctor k`. -/
 scoped instance instHasSchlessingerH0AxesDefFunctor : HasSchlessingerH0 (axesDefFunctor k) :=
   ⟨⟨⟨⟨((0 : (residue k k).obj.left), (0 : (residue k k).obj.left)),
@@ -975,8 +1025,10 @@ scoped instance instHasSchlessingerH0AxesDefFunctor : HasSchlessingerH0 (axesDef
         (ArtinLocalAlg.augmentation_eq_zero_iff.mpr x.2.1))
       ((DFunLike.congr_fun augmentation_residue x.1.2).symm.trans
         (ArtinLocalAlg.augmentation_eq_zero_iff.mpr x.2.2.1))⟩⟩⟩
+
 /-- `axesDefFunctor k` satisfies `(H0)`. -/
 theorem hasSchlessingerH0_axesDefFunctor : HasSchlessingerH0 (axesDefFunctor k) := inferInstance
+
 private theorem not_surjective_pullback_axesDefFunctor_dualNumbers :
     ¬ Function.Surjective (schlessingerPullbackMap (axesDefFunctor k)
         (toResidue (dualNumbers k k)) (toResidue (dualNumbers k k))
@@ -1007,10 +1059,12 @@ fails Schlessinger's condition `(H2)` on `k[ε] ×_k k[ε]`. -/
 theorem not_hasSchlessingerH2_axesDefFunctor : ¬ HasSchlessingerH2 (axesDefFunctor k) :=
   fun h2 ↦ not_surjective_pullback_axesDefFunctor_dualNumbers k
     (h2.bijective_pullback_dualNumbers (dualNumbers k k)).2
+
 /-- `axesDefFunctor k` also fails `(H1)`. -/
 theorem not_hasSchlessingerH1_axesDefFunctor : ¬ HasSchlessingerH1 (axesDefFunctor k) :=
   fun h1 ↦ not_surjective_pullback_axesDefFunctor_dualNumbers k
     (h1.surjective_pullback_of_isSmallExtension _ _ isSmallExtension_toResidue_dualNumbers)
+
 /-- `axesDefFunctor k` is not pro-representable in `CNLAlg k k`. -/
 theorem not_proRepresentable_axesDefFunctor :
     ¬ ∃ R : CNLAlg k k, Nonempty (proRepFunctor R ≅ axesDefFunctor k) :=
@@ -1025,6 +1079,7 @@ unitOrbitDefFunctor k` realizing `k⟦X₀⟧` as a `1`-dimensional miniversal h
 noncomputable def unitOrbitPowHullNatTrans :
     proRepFunctor (mvPowerSeriesCNLAlg k k 1) ⟶ unitOrbitDefFunctor k :=
   (maxIdealPowNatIso k k).hom ≫ toUnitOrbitNatTrans k
+
 /-- `unitOrbitPowHullNatTrans k` is a miniversal hull of `unitOrbitDefFunctor k`. -/
 theorem isMiniversalHull_unitOrbitPowHullNatTrans :
     IsMiniversalHull (unitOrbitPowHullNatTrans k) := by
@@ -1041,12 +1096,14 @@ theorem isMiniversalHull_unitOrbitPowHullNatTrans :
   rw [schlessingerDifferential_comp]
   exact hmin₂.bijective_differential.comp
     (schlessingerDifferentialEquiv (maxIdealPowNatIso k k)).bijective
+
 /-- `schlessingerHullCNLAlg (unitOrbitDefFunctor k)` is isomorphic in `CNLAlg k k` to `k⟦X₀⟧`. -/
 noncomputable def unitOrbitHullCNLEquiv :
     CNLEquiv (mvPowerSeriesCNLAlg k k 1) (schlessingerHullCNLAlg (unitOrbitDefFunctor k)) :=
   let _ : IsMiniversalHull (unitOrbitPowHullNatTrans k) :=
     isMiniversalHull_unitOrbitPowHullNatTrans k
   schlessingerHullEquivOfMiniversal (mvPowerSeriesCNLAlg k k 1) (unitOrbitPowHullNatTrans k)
+
 /-- Explicit `(H4)` failure of `unitOrbitDefFunctor k` along `cubeAlgToDualNumbers k k`
 (`k[X]/(X³) ⟶ k[ε]`): the self-fiber-product map is not injective. -/
 theorem not_injective_pullback_cubeAlg_unitOrbitDefFunctor :
@@ -1111,12 +1168,14 @@ theorem not_injective_pullback_cubeAlg_unitOrbitDefFunctor :
   have hm₂_mul : m.1.2 * r = 0 := by linear_combination hdiff_mul + hm₁_mul
   have hr_sq : r * r = 0 := by linear_combination hm₂ + hm₂_mul
   exact cubeAlg_root_mul_self_ne_zero k hr_sq
+
 /-- **Sharpness of `(H4)` for Pro-Representability** (`\label{prop:ml-schlessinger-sharpness}` (1)):
 `unitOrbitDefFunctor k` is not pro-representable in `CNLAlg k k`. -/
 theorem not_proRepresentable_unitOrbitDefFunctor :
     ¬ ∃ R : CNLAlg k k, Nonempty (proRepFunctor R ≅ unitOrbitDefFunctor k) :=
   fun ⟨R, ⟨iso⟩⟩ ↦
     not_hasSchlessingerH4_unitOrbitDefFunctor k (hasSchlessingerH4_of_proRepresentable R iso)
+
 /-- Complete summary of `\label{prop:ml-schlessinger-sharpness}` (1) on `unitOrbitDefFunctor k`. -/
 theorem sharpness_unitOrbitDefFunctor :
     (HasSchlessingerH0 (unitOrbitDefFunctor k) ∧ HasSchlessingerH1 (unitOrbitDefFunctor k) ∧
@@ -1136,18 +1195,22 @@ theorem finrank_reducedCotangent_sqZeroQuotCNLAlg :
     Module.finrank k (ReducedCotangent k (sqZeroQuotCNLAlg k)) = 1 :=
   (finrank_reducedCotangent_of_proRepresentable (sqZeroQuotCNLAlg k) (sqZeroQuotNatIso k)).trans
     (finrank_tangentSpace_sqZeroMaxIdealDefFunctor k k)
+
 /-- Universal uniqueness of `sqZeroQuotCNLAlg k` (`k⟦X₀⟧ ⧸ (X₀²)`). -/
 theorem existsUnique_cnlEquiv_sqZeroMaxIdealDefFunctor (R : CNLAlg k k)
     (iso : proRepFunctor R ≅ sqZeroMaxIdealDefFunctor k k) :
     ∃! e : CNLEquiv R (sqZeroQuotCNLAlg k),
       (natIsoOfCNLEquiv e).hom ≫ iso.hom = (sqZeroQuotNatIso k).hom :=
   existsUnique_cnlEquiv_of_proRepresentable iso (sqZeroQuotNatIso k)
+
 /-- `sqZeroQuotCNLAlg k = k⟦X₀⟧ ⧸ (X₀²)` has Krull dimension `0` in `WithBot ℕ∞`. -/
 @[scoped simp] theorem ringKrullDim_sqZeroQuotCNLAlg :
     ringKrullDim (sqZeroQuotCNLAlg k).carrier = 0 := ringKrullDim_field_quotient_X_sq k
+
 /-- `sqZeroQuotCNLAlg k = k⟦X₀⟧ ⧸ (X₀²)` has natural-number Krull dimension `0`. -/
 @[scoped simp] theorem krullDimNat_sqZeroQuotCNLAlg :
     krullDimNat (sqZeroQuotCNLAlg k).carrier = 0 := krullDimNat_field_quotient_X_sq k
+
 /-- **Obstructed Pro-Representable Sharpness** (`\label{prop:ml-schlessinger-sharpness}` (2)):
 `(H0)`–`(H4)`, `d₁ = 1`, complete `1`-dimensional obstruction theory, and nonzero obstruction along
 `cubeAlgToDualNumbers k k`. -/
@@ -1164,6 +1227,7 @@ theorem sharpness_sqZeroMaxIdealDefFunctor :
   ⟨⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance⟩,
    finrank_tangentSpace_sqZeroMaxIdealDefFunctor k k,
    isComplete_sqZeroMaxIdealObstructionTheory k k, ob_cubeAlgToDualNumbers_eps_ne_zero k k⟩
+
 /-- Universal pro-representing ring `k⟦X₀⟧ ⧸ (X₀²)` and Krull dimension `0` for
 `sqZeroMaxIdealDefFunctor k k` (`\label{prop:ml-schlessinger-sharpness}` (2)). -/
 theorem sharpness_sqZeroMaxIdealDefFunctor_krullDim :

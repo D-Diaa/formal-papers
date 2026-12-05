@@ -49,47 +49,59 @@ variable {X Y E : Type*}
 
 /-- Expectation $\mathbb{E}_{y \sim \mu}[g(y)] = \sum_{y} \mu(y) g(y)$ under `μ : PMF Y`. -/
 noncomputable def pmfExpect (μ : PMF Y) (g : Y → ℝ) : ℝ := ∑' y, (μ y).toReal * g y
+
 lemma pmfExpect_def (μ : PMF Y) (g : Y → ℝ) : pmfExpect μ g = ∑' y, (μ y).toReal * g y := by rfl
+
 @[simp, grind =]
 lemma pmfExpect_apply (μ : PMF Y) (g : Y → ℝ) : pmfExpect μ g = ∑' y, (μ y).toReal * g y := by rfl
+
 /-- On a finite type `Y`, `Optimization.pmfExpect μ g` equals `∑ y : Y, (μ y).toReal * g y`. -/
 lemma pmfExpect_eq_sum [Fintype Y] (μ : PMF Y) (g : Y → ℝ) :
     pmfExpect μ g = ∑ y : Y, (μ y).toReal * g y := tsum_fintype _
+
 private lemma support_zero_of_notMem {μ : PMF Y} (hμ : μ.support.Finite) {y : Y}
     (hy : y ∉ hμ.toFinset) : (μ y).toReal = 0 := by
   have hyS : y ∉ μ.support := fun h ↦ hy (hμ.mem_toFinset.2 h)
   rw [PMF.mem_support_iff, not_not] at hyS; simp [hyS]
+
 /-- When `μ : PMF Y` has finite support, `y ↦ (μ y).toReal * g y` is summable for any `g`. -/
 lemma summable_pmfExpect_of_finite_support {μ : PMF Y} (hμ : μ.support.Finite) (g : Y → ℝ) :
     Summable (fun y ↦ (μ y).toReal * g y) :=
   summable_of_ne_finset_zero (s := hμ.toFinset) fun _ hy ↦ by
     rw [support_zero_of_notMem hμ hy, zero_mul]
+
 /-- Finite-support sum formula for `Optimization.pmfExpect μ g` over `hμ.toFinset`. -/
 lemma pmfExpect_eq_sum_of_finite_support {μ : PMF Y} (hμ : μ.support.Finite) (g : Y → ℝ) :
     pmfExpect μ g = ∑ y ∈ hμ.toFinset, (μ y).toReal * g y :=
   tsum_eq_sum fun _ hy ↦ by rw [support_zero_of_notMem hμ hy, zero_mul]
+
 /-- Additivity of `Optimization.pmfExpect` under summable integrands. -/
 lemma pmfExpect_add (μ : PMF Y) {g₁ g₂ : Y → ℝ}
     (h₁ : Summable fun y ↦ (μ y).toReal * g₁ y) (h₂ : Summable fun y ↦ (μ y).toReal * g₂ y) :
     pmfExpect μ (fun y ↦ g₁ y + g₂ y) = pmfExpect μ g₁ + pmfExpect μ g₂ := by
   simp only [pmfExpect_apply, mul_add]; exact h₁.tsum_add h₂
+
 /-- Subtraction linearity of `Optimization.pmfExpect` under summable integrands. -/
 lemma pmfExpect_sub (μ : PMF Y) {g₁ g₂ : Y → ℝ}
     (h₁ : Summable fun y ↦ (μ y).toReal * g₁ y) (h₂ : Summable fun y ↦ (μ y).toReal * g₂ y) :
     pmfExpect μ (fun y ↦ g₁ y - g₂ y) = pmfExpect μ g₁ - pmfExpect μ g₂ := by
   simp only [pmfExpect_apply, mul_sub]; exact h₁.tsum_sub h₂
+
 /-- Left scalar multiplication of `Optimization.pmfExpect`. -/
 lemma pmfExpect_const_mul (μ : PMF Y) (c : ℝ) (g : Y → ℝ) :
     pmfExpect μ (fun y ↦ c * g y) = c * pmfExpect μ g := by
   simp only [pmfExpect_apply, mul_left_comm, tsum_mul_left]
+
 /-- Right scalar multiplication of `Optimization.pmfExpect`. -/
 lemma pmfExpect_mul_const (μ : PMF Y) (g : Y → ℝ) (c : ℝ) :
     pmfExpect μ (fun y ↦ g y * c) = pmfExpect μ g * c := by
   rw [pmfExpect_apply]; simp_rw [← mul_assoc]; exact tsum_mul_right
+
 /-- Expectation of a constant function under `μ : PMF Y` equals that constant. -/
 lemma pmfExpect_const (μ : PMF Y) (c : ℝ) : pmfExpect μ (fun _ ↦ c) = c := by
   rw [pmfExpect_apply, tsum_mul_right, ← ENNReal.tsum_toReal_eq μ.apply_ne_top, μ.tsum_coe,
     ENNReal.toReal_one, one_mul]
+
 /-- Finite-sum linearity of `Optimization.pmfExpect` under summable integrands. -/
 lemma pmfExpect_finset_sum {ι : Type*} (s : Finset ι) (μ : PMF Y) (g : ι → Y → ℝ)
     (hg : ∀ i ∈ s, Summable fun y ↦ (μ y).toReal * g i y) :
@@ -104,17 +116,20 @@ lemma pmfExpect_finset_sum {ι : Type*} (s : Finset ι) (μ : PMF Y) (g : ι →
         simp_rw [Finset.mul_sum]
         exact summable_sum fun i hi ↦ hg i (Finset.mem_insert_of_mem hi)),
       ih fun i hi ↦ hg i (Finset.mem_insert_of_mem hi)]
+
 /-- Monotonicity of `Optimization.pmfExpect` under summable integrands. -/
 lemma pmfExpect_mono (μ : PMF Y) {g₁ g₂ : Y → ℝ}
     (h₁ : Summable fun y ↦ (μ y).toReal * g₁ y) (h₂ : Summable fun y ↦ (μ y).toReal * g₂ y)
     (hle : ∀ y, g₁ y ≤ g₂ y) : pmfExpect μ g₁ ≤ pmfExpect μ g₂ :=
   h₁.tsum_le_tsum (fun y ↦ mul_le_mul_of_nonneg_left (hle y) ENNReal.toReal_nonneg) h₂
+
 /-- Expectation under `PMF.pure y₀` evaluates `g y₀`. -/
 lemma pmfExpect_pure (y₀ : Y) (g : Y → ℝ) : pmfExpect (PMF.pure y₀) g = g y₀ := by
   classical
   rw [pmfExpect_apply, show (fun y ↦ (PMF.pure y₀ y).toReal * g y) =
     fun y ↦ if y = y₀ then g y₀ else 0 from
       funext fun y ↦ by by_cases hy : y = y₀ <;> simp [hy], tsum_ite_eq]
+
 /-- Pushforward expectation formula `pmfExpect (μ.map φ) g = pmfExpect μ (g ∘ φ)`. -/
 lemma pmfExpect_map (μ : PMF X) (φ : X → Y) (g : Y → ℝ)
     (hg : Summable fun x ↦ (μ x).toReal * g (φ x)) :
@@ -130,6 +145,7 @@ lemma pmfExpect_map (μ : PMF X) (φ : X → Y) (g : Y → ℝ)
           by_cases hx : φ x = y <;> simp [hx, Ne.symm])]
     exact (tsum_subtype (φ ⁻¹' {y}) (fun a ↦ (μ a).toReal * g (φ a))).symm
   simp_rw [hFiber]; exact (hg.hasSum.tsum_fiberwise φ).tsum_eq
+
 /-- Pushforward expectation formula for finitely supported `μ`. -/
 lemma pmfExpect_map_of_finite_support {μ : PMF X} (hμ : μ.support.Finite) (φ : X → Y)
     (g : Y → ℝ) : pmfExpect (μ.map φ) g = pmfExpect μ (fun x ↦ g (φ x)) :=
@@ -138,22 +154,28 @@ lemma pmfExpect_map_of_finite_support {μ : PMF X} (hμ : μ.support.Finite) (φ
 /-- Vector expectation $\mathbb{E}_{y \sim \mu}[g(y)] = \sum_{y} \mu(y) \cdot g(y)$ under `μ`. -/
 noncomputable def pmfVecExpect [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
     (μ : PMF Y) (g : Y → E) : E := ∑' y, (μ y).toReal • g y
+
 lemma pmfVecExpect_def [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
     (μ : PMF Y) (g : Y → E) : pmfVecExpect μ g = ∑' y, (μ y).toReal • g y := by rfl
+
 @[simp, grind =]
 lemma pmfVecExpect_apply [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
     (μ : PMF Y) (g : Y → E) : pmfVecExpect μ g = ∑' y, (μ y).toReal • g y := by rfl
+
 /-- For real-valued functions, `Optimization.pmfVecExpect` equals `Optimization.pmfExpect`. -/
 lemma pmfVecExpect_eq_pmfExpect (μ : PMF Y) (g : Y → ℝ) : pmfVecExpect μ g = pmfExpect μ g := by
   simp only [pmfVecExpect_apply, pmfExpect_apply, smul_eq_mul]
+
 /-- On a finite type `Y`, `Optimization.pmfVecExpect μ g` equals `∑ y : Y, (μ y).toReal • g y`. -/
 lemma pmfVecExpect_eq_sum [Fintype Y] [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
     (μ : PMF Y) (g : Y → E) : pmfVecExpect μ g = ∑ y : Y, (μ y).toReal • g y := tsum_fintype _
+
 /-- Finite-support sum formula for `Optimization.pmfVecExpect μ g` over `hμ.toFinset`. -/
 lemma pmfVecExpect_eq_sum_of_finite_support [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
     {μ : PMF Y} (hμ : μ.support.Finite) (g : Y → E) :
     pmfVecExpect μ g = ∑ y ∈ hμ.toFinset, (μ y).toReal • g y :=
   tsum_eq_sum fun _ hy ↦ by rw [support_zero_of_notMem hμ hy, zero_smul]
+
 /-- Vector expectation under `PMF.pure y₀` evaluates `g y₀`. -/
 lemma pmfVecExpect_pure [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
     (y₀ : Y) (g : Y → E) : pmfVecExpect (PMF.pure y₀) g = g y₀ := by
@@ -161,11 +183,13 @@ lemma pmfVecExpect_pure [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
   rw [pmfVecExpect_apply, show (fun y ↦ (PMF.pure y₀ y).toReal • g y) =
     fun y ↦ if y = y₀ then g y₀ else 0 from
       funext fun y ↦ by by_cases hy : y = y₀ <;> simp [hy], tsum_ite_eq]
+
 /-- Coordinate evaluation of `pmfVecExpect` into `ι → ℝ` for finitely supported `μ`. -/
 lemma pmfVecExpect_pi_apply_of_finite_support {ι : Type*} {μ : PMF Y} (hμ : μ.support.Finite)
     (g : Y → ι → ℝ) (i : ι) : pmfVecExpect μ g i = pmfExpect μ (fun y ↦ g y i) := by
   rw [pmfVecExpect_eq_sum_of_finite_support hμ, pmfExpect_eq_sum_of_finite_support hμ,
     Finset.sum_apply]; simp [smul_eq_mul]
+
 /-- Coordinate evaluation of `Optimization.pmfVecExpect` into `ι → ℝ` on a finite type `Y`. -/
 lemma pmfVecExpect_pi_apply [Finite Y] {ι : Type*} (μ : PMF Y) (g : Y → ι → ℝ) (i : ι) :
     pmfVecExpect μ g i = pmfExpect μ (fun y ↦ g y i) :=
@@ -186,6 +210,7 @@ lemma integrable_toMeasure_of_finite_support {α F : Type*}
       rw [PMF.mem_support_iff, not_not] at hxS; simp [hxS]
   rw [hEq]; exact integrable_sum_dirac (fun x ↦ μ.apply_ne_top x.1)
     (summable_of_ne_finset_zero (s := Finset.univ) fun x hx ↦ absurd (Finset.mem_univ x) hx)
+
 /-- For finitely supported `μ : PMF α` and `φ : α → F` into a real Banach space, the Bochner
 integral under `μ.toMeasure` agrees with `Optimization.pmfVecExpect μ φ`. -/
 lemma integral_toMeasure_eq_pmfVecExpect {α F : Type*}
@@ -193,11 +218,13 @@ lemma integral_toMeasure_eq_pmfVecExpect {α F : Type*}
     [NormedSpace ℝ F] [CompleteSpace F] {μ : PMF α} (hμ : μ.support.Finite) (φ : α → F) :
     ∫ a, φ a ∂μ.toMeasure = pmfVecExpect μ φ :=
   PMF.integral_eq_tsum μ φ (integrable_toMeasure_of_finite_support hμ φ)
+
 /-- Bochner integral under `μ.toMeasure` agrees with `pmfExpect` for integrable `φ : α → ℝ`. -/
 lemma integral_toMeasure_eq_pmfExpect_of_integrable {α : Type*}
     [MeasurableSpace α] [MeasurableSingletonClass α] (μ : PMF α) (φ : α → ℝ)
     (hφ : Integrable φ μ.toMeasure) : ∫ a, φ a ∂μ.toMeasure = pmfExpect μ φ := by
   rw [PMF.integral_eq_tsum μ φ hφ, pmfExpect_apply]; simp_rw [smul_eq_mul]
+
 /-- Bochner integral under `μ.toMeasure` agrees with `pmfExpect` when `μ` has finite support. -/
 lemma integral_toMeasure_eq_pmfExpect {α : Type*}
     [MeasurableSpace α] [MeasurableSingletonClass α] {μ : PMF α} (hμ : μ.support.Finite)
@@ -214,10 +241,13 @@ variable {Y Z : Type*}
 /-- Discrete stochastic expected loss $z \mapsto \mathbb{E}_{y \sim \mu}[f(y, z)]$. -/
 noncomputable def stochasticLoss (μ : PMF Y) (f : Y → Z → ℝ) (z : Z) : ℝ :=
   pmfExpect μ (fun y ↦ f y z)
+
 lemma stochasticLoss_def (μ : PMF Y) (f : Y → Z → ℝ) (z : Z) :
     stochasticLoss μ f z = pmfExpect μ (fun y ↦ f y z) := by rfl
+
 @[simp, grind =] lemma stochasticLoss_apply (μ : PMF Y) (f : Y → Z → ℝ) (z : Z) :
     stochasticLoss μ f z = pmfExpect μ (fun y ↦ f y z) := by rfl
+
 /-- On a finite outcome type `Y`, `Optimization.stochasticLoss μ f z` sums over `Y`. -/
 lemma stochasticLoss_eq_sum [Fintype Y] (μ : PMF Y) (f : Y → Z → ℝ) (z : Z) :
     stochasticLoss μ f z = ∑ y : Y, (μ y).toReal * f y z := pmfExpect_eq_sum μ (fun y ↦ f y z)
@@ -225,10 +255,13 @@ lemma stochasticLoss_eq_sum [Fintype Y] (μ : PMF Y) (f : Y → Z → ℝ) (z : 
 /-- Measure-theoretic stochastic expected loss $z \mapsto \int_Y f(y, z) \, d\mu(y)$. -/
 noncomputable def measureStochasticLoss [MeasurableSpace Y] (μ : Measure Y)
     (f : Y → Z → ℝ) (z : Z) : ℝ := ∫ y, f y z ∂μ
+
 lemma measureStochasticLoss_def [MeasurableSpace Y] (μ : Measure Y)
     (f : Y → Z → ℝ) (z : Z) : measureStochasticLoss μ f z = ∫ y, f y z ∂μ := by rfl
+
 @[simp, grind =] lemma measureStochasticLoss_apply [MeasurableSpace Y] (μ : Measure Y)
     (f : Y → Z → ℝ) (z : Z) : measureStochasticLoss μ f z = ∫ y, f y z ∂μ := by rfl
+
 /-- Compatibility of `Optimization.measureStochasticLoss` with `PMF.toMeasure`. -/
 lemma measureStochasticLoss_toMeasure [MeasurableSpace Y] [MeasurableSingletonClass Y]
     (μ : PMF Y) (f : Y → Z → ℝ) (z : Z) (hf : Integrable (fun y ↦ f y z) μ.toMeasure) :
@@ -239,8 +272,10 @@ lemma measureStochasticLoss_toMeasure [MeasurableSpace Y] [MeasurableSingletonCl
 /-- A decision `z : Z` is stochastically optimal on `G : Set Z` under `μ : PMF Y` and `f`. -/
 def IsStochasticOpt (μ : PMF Y) (f : Y → Z → ℝ) (G : Set Z) (z : Z) : Prop :=
   z ∈ G ∧ IsMinOn (stochasticLoss μ f) G z
+
 lemma isStochasticOpt_def (μ : PMF Y) (f : Y → Z → ℝ) (G : Set Z) (z : Z) :
     IsStochasticOpt μ f G z = (z ∈ G ∧ IsMinOn (stochasticLoss μ f) G z) := by rfl
+
 @[simp, grind =] lemma isStochasticOpt_iff {μ : PMF Y} {f : Y → Z → ℝ} {G : Set Z} {z : Z} :
     IsStochasticOpt μ f G z ↔
       z ∈ G ∧ ∀ w ∈ G, stochasticLoss μ f z ≤ stochasticLoss μ f w := Iff.rfl
@@ -248,10 +283,12 @@ lemma isStochasticOpt_def (μ : PMF Y) (f : Y → Z → ℝ) (G : Set Z) (z : Z)
 /-- Measure-theoretic stochastic optimality on `G : Set Z`. -/
 def IsMeasureStochasticOpt [MeasurableSpace Y] (μ : Measure Y) (f : Y → Z → ℝ)
     (G : Set Z) (z : Z) : Prop := z ∈ G ∧ IsMinOn (measureStochasticLoss μ f) G z
+
 lemma isMeasureStochasticOpt_def [MeasurableSpace Y] (μ : Measure Y)
     (f : Y → Z → ℝ) (G : Set Z) (z : Z) :
     IsMeasureStochasticOpt μ f G z =
       (z ∈ G ∧ IsMinOn (measureStochasticLoss μ f) G z) := by rfl
+
 @[simp, grind =] lemma isMeasureStochasticOpt_iff [MeasurableSpace Y] {μ : Measure Y}
     {f : Y → Z → ℝ} {G : Set Z} {z : Z} :
     IsMeasureStochasticOpt μ f G z ↔
@@ -260,8 +297,10 @@ lemma isMeasureStochasticOpt_def [MeasurableSpace Y] (μ : Measure Y)
 /-- Proxy optimality of `z : Z` on `G : Set Z` for deterministic parameter `yHat : Y`. -/
 def IsProxyOpt (f : Y → Z → ℝ) (yHat : Y) (G : Set Z) (z : Z) : Prop :=
   z ∈ G ∧ IsMinOn (f yHat) G z
+
 lemma isProxyOpt_def (f : Y → Z → ℝ) (yHat : Y) (G : Set Z) (z : Z) :
     IsProxyOpt f yHat G z = (z ∈ G ∧ IsMinOn (f yHat) G z) := by rfl
+
 @[simp, grind =] lemma isProxyOpt_iff {f : Y → Z → ℝ} {yHat : Y} {G : Set Z} {z : Z} :
     IsProxyOpt f yHat G z ↔ z ∈ G ∧ ∀ w ∈ G, f yHat z ≤ f yHat w := Iff.rfl
 
@@ -278,6 +317,7 @@ lemma isProxyOpt_iff_isStochasticOpt_of_eqOn {Y₁ Y₂ : Type*} {μ : PMF Y₂}
     IsProxyOpt f₁ yHat G z ↔ IsStochasticOpt μ f₂ G z :=
   ⟨fun ⟨hz, h⟩ ↦ ⟨hz, (isMinOn_iff_of_eqOn hz hEq).1 h⟩,
    fun ⟨hz, h⟩ ↦ ⟨hz, (isMinOn_iff_of_eqOn hz hEq).2 h⟩⟩
+
 /-- Measure-theoretic counterpart of `Optimization.isProxyOpt_iff_isStochasticOpt_of_eqOn`. -/
 lemma isProxyOpt_iff_isMeasureStochasticOpt_of_eqOn {Y₁ Y₂ : Type*} [MeasurableSpace Y₂]
     {μ : Measure Y₂} {f₁ : Y₁ → Z → ℝ} {f₂ : Y₂ → Z → ℝ} {yHat : Y₁} {G : Set Z} {z : Z}
@@ -295,12 +335,15 @@ section ProductBernoulli
 /-- Independent product probability mass function formed from the coordinate marginals of `μ`. -/
 noncomputable def indepProductPMF {I : Type*} {Θ : I → Type*} [Fintype I] [∀ i, Fintype (Θ i)]
     (μ : PMF (∀ i, Θ i)) : PMF (∀ i, Θ i) := ProbabilityTheory.prodPMF (fun i ↦ μ.map (· i))
+
 lemma indepProductPMF_def {I : Type*} {Θ : I → Type*} [Fintype I] [∀ i, Fintype (Θ i)]
     (μ : PMF (∀ i, Θ i)) :
     indepProductPMF μ = ProbabilityTheory.prodPMF (fun i ↦ μ.map (· i)) := by rfl
+
 @[simp] lemma indepProductPMF_apply {I : Type*} {Θ : I → Type*} [Fintype I] [∀ i, Fintype (Θ i)]
     (μ : PMF (∀ i, Θ i)) (θ : ∀ i, Θ i) :
     indepProductPMF μ θ = ∏ i : I, (μ.map (· i)) (θ i) := ProbabilityTheory.prodPMF_apply _ θ
+
 /-- Projecting `Optimization.indepProductPMF μ` onto coordinate `i` recovers `μ.map (· i)`. -/
 lemma map_eval_indepProductPMF {I : Type*} {Θ : I → Type*} [Fintype I] [∀ i, Fintype (Θ i)]
     (μ : PMF (∀ i, Θ i)) (i : I) :
@@ -310,49 +353,62 @@ lemma map_eval_indepProductPMF {I : Type*} {Θ : I → Type*} [Fintype I] [∀ i
 noncomputable def bernoulliPMF (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) : PMF Bool :=
   PMF.ofFintype (fun b : Bool ↦ ENNReal.ofReal (if b then q else 1 - q)) (by
     rw [Fintype.sum_bool]; simp [← ENNReal.ofReal_add hq0 (sub_nonneg.mpr hq1)])
+
 theorem bernoulliPMF_def (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
     bernoulliPMF q hq0 hq1 =
       PMF.ofFintype (fun b : Bool ↦ ENNReal.ofReal (if b then q else 1 - q))
         (by rw [Fintype.sum_bool]; simp [← ENNReal.ofReal_add hq0 (sub_nonneg.mpr hq1)]) := by rfl
+
 @[simp, grind =] theorem bernoulliPMF_apply (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (b : Bool) :
     (bernoulliPMF q hq0 hq1 b).toReal = if b then q else 1 - q := by
   rw [bernoulliPMF, PMF.ofFintype_apply, ENNReal.toReal_ofReal]
   split_ifs <;> [exact hq0; exact sub_nonneg.mpr hq1]
+
 /-- Independent product-Bernoulli `PMF` on `Fin n → Bool` with marginals `p : Fin n → ℝ`. -/
 noncomputable def bernoulliProdPMF {n : ℕ} (p : Fin n → ℝ) (hp : ∀ i, p i ∈ Set.Icc 0 1) :
     PMF (Fin n → Bool) := ProbabilityTheory.prodPMF (fun i ↦ bernoulliPMF (p i) (hp i).1 (hp i).2)
+
 theorem bernoulliProdPMF_def {n : ℕ} (p : Fin n → ℝ) (hp : ∀ i, p i ∈ Set.Icc 0 1) :
     bernoulliProdPMF p hp =
       ProbabilityTheory.prodPMF (fun i ↦ bernoulliPMF (p i) (hp i).1 (hp i).2) := by rfl
+
 @[simp, grind =] theorem bernoulliProdPMF_apply {n : ℕ} (p : Fin n → ℝ)
     (hp : ∀ i, p i ∈ Set.Icc 0 1) (y : Fin n → Bool) :
     (bernoulliProdPMF p hp y).toReal = ∏ i : Fin n, if y i then p i else 1 - p i := by
   rw [bernoulliProdPMF_def, ProbabilityTheory.toReal_prodPMF_apply]
   exact Finset.prod_congr rfl fun i _ ↦ bernoulliPMF_apply _ _ _ _
+
 /-- Coordinate marginal probability $\mathbb{P}_{y \sim \mu}(y_i = \mathrm{true})$ of `μ`. -/
 noncomputable def boolMarginal {n : ℕ} (μ : PMF (Fin n → Bool)) (i : Fin n) : ℝ :=
   ((μ.map (fun y ↦ y i)) true).toReal
+
 theorem boolMarginal_def {n : ℕ} (μ : PMF (Fin n → Bool)) (i : Fin n) :
     boolMarginal μ i = ((μ.map (fun y ↦ y i)) true).toReal := by rfl
+
 @[simp, grind =] theorem boolMarginal_apply {n : ℕ} (μ : PMF (Fin n → Bool)) (i : Fin n) :
     boolMarginal μ i = ∑ y : Fin n → Bool, if y i then (μ y).toReal else 0 := by
   rw [boolMarginal_def, PMF.map_apply, tsum_fintype, ENNReal.toReal_sum fun y _ ↦ by
     split_ifs <;> simp [μ.apply_ne_top y]]
   exact Finset.sum_congr rfl fun y _ ↦ by cases y i <;> simp
+
 private lemma pmf_sum_toReal {α : Type*} [Fintype α] (μ : PMF α) :
     (∑ x : α, (μ x).toReal) = 1 := by
   simp_rw [← PMF.toProbDist_apply]; exact μ.isProbDist_toProbDist.sum_eq_one
+
 /-- Every coordinate marginal `Optimization.boolMarginal μ i` is nonnegative. -/
 theorem boolMarginal_nonneg {n : ℕ} (μ : PMF (Fin n → Bool)) (i : Fin n) :
     0 ≤ boolMarginal μ i := ENNReal.toReal_nonneg
+
 /-- Every coordinate marginal `Optimization.boolMarginal μ i` is at most `1`. -/
 theorem boolMarginal_le_one {n : ℕ} (μ : PMF (Fin n → Bool)) (i : Fin n) :
     boolMarginal μ i ≤ 1 := by
   rw [boolMarginal_apply, ← pmf_sum_toReal μ]
   exact Finset.sum_le_sum fun y _ ↦ by split_ifs; exacts [le_rfl, ENNReal.toReal_nonneg]
+
 /-- Every coordinate marginal `Optimization.boolMarginal μ i` lies in `[0, 1]`. -/
 theorem boolMarginal_mem_Icc {n : ℕ} (μ : PMF (Fin n → Bool)) (i : Fin n) :
     boolMarginal μ i ∈ Set.Icc 0 1 := ⟨boolMarginal_nonneg μ i, boolMarginal_le_one μ i⟩
+
 /-- Pushforward marginal `μ.map (fun y ↦ y i)` equals `bernoulliPMF (boolMarginal μ i)`. -/
 theorem map_eval_eq_bernoulliPMF {n : ℕ} (μ : PMF (Fin n → Bool)) (i : Fin n) :
     μ.map (fun y ↦ y i) =
@@ -365,19 +421,24 @@ theorem map_eval_eq_bernoulliPMF {n : ℕ} (μ : PMF (Fin n → Bool)) (i : Fin 
     rw [Fintype.sum_bool, PMF.toProbDist_apply, PMF.toProbDist_apply, ← boolMarginal_def] at hsum
     simp only [Bool.false_eq_true, ite_false]; linarith
   · rfl
+
 /-- Independent marginal product distribution on `Fin n → Bool` matching marginals of `μ`. -/
 noncomputable def prodMarginalPMF {n : ℕ} (μ : PMF (Fin n → Bool)) : PMF (Fin n → Bool) :=
   indepProductPMF μ
+
 theorem prodMarginalPMF_def {n : ℕ} (μ : PMF (Fin n → Bool)) :
     prodMarginalPMF μ = ProbabilityTheory.prodPMF (fun i ↦ μ.map (fun y ↦ y i)) := by rfl
+
 /-- `Optimization.prodMarginalPMF` coincides with `Optimization.indepProductPMF`. -/
 theorem prodMarginalPMF_eq_indepProductPMF {n : ℕ} (μ : PMF (Fin n → Bool)) :
     prodMarginalPMF μ = indepProductPMF μ := by rfl
+
 /-- `Optimization.prodMarginalPMF μ` equals `bernoulliProdPMF (boolMarginal μ)`. -/
 theorem prodMarginalPMF_eq_bernoulliProdPMF {n : ℕ} (μ : PMF (Fin n → Bool)) :
     prodMarginalPMF μ = bernoulliProdPMF (boolMarginal μ) (boolMarginal_mem_Icc μ) := by
   rw [prodMarginalPMF_def, bernoulliProdPMF_def]; congr 1; funext i
   exact map_eval_eq_bernoulliPMF μ i
+
 @[simp, grind =] theorem prodMarginalPMF_apply {n : ℕ} (μ : PMF (Fin n → Bool))
     (y : Fin n → Bool) : (prodMarginalPMF μ y).toReal =
       ∏ i : Fin n, if y i then boolMarginal μ i else 1 - boolMarginal μ i := by
@@ -392,59 +453,77 @@ section PriceOfCorrelation
 /-- Price of Correlation $\mathrm{PoC}(\mu, f, z_{\mathrm{ind}}, z^\star)$ ratio of losses. -/
 noncomputable def priceOfCorrelation {Y Z : Type*} (μ : PMF Y) (f : Y → Z → ℝ)
     (zIndep zStar : Z) : ℝ := stochasticLoss μ f zIndep / stochasticLoss μ f zStar
+
 lemma priceOfCorrelation_def {Y Z : Type*} (μ : PMF Y) (f : Y → Z → ℝ) (zIndep zStar : Z) :
     priceOfCorrelation μ f zIndep zStar =
       stochasticLoss μ f zIndep / stochasticLoss μ f zStar := by rfl
+
 @[simp, grind =]
 lemma priceOfCorrelation_apply {Y Z : Type*} (μ : PMF Y) (f : Y → Z → ℝ) (zIndep zStar : Z) :
     priceOfCorrelation μ f zIndep zStar =
       stochasticLoss μ f zIndep / stochasticLoss μ f zStar := by rfl
+
 /-- For stochastically optimal `zStar` with positive loss and `zIndep ∈ G`, `1 ≤ PoC`. -/
 lemma one_le_priceOfCorrelation {Y Z : Type*} {μ : PMF Y} {f : Y → Z → ℝ} {G : Set Z}
     {zIndep zStar : Z} (hzIndep : zIndep ∈ G) (hzStar : IsStochasticOpt μ f G zStar)
     (hPos : 0 < stochasticLoss μ f zStar) : 1 ≤ priceOfCorrelation μ f zIndep zStar :=
   (one_le_div hPos).2 ((isStochasticOpt_iff.1 hzStar).2 zIndep hzIndep)
+
 /-- Real indicator embedding of a Boolean value (`true ↦ 1`, `false ↦ 0`). -/
 def boolIndicator (b : Bool) : ℝ := if b then 1 else 0
+
 lemma boolIndicator_def (b : Bool) : boolIndicator b = if b then 1 else 0 := by rfl
+
 @[simp, grind =]
 lemma boolIndicator_apply (b : Bool) : boolIndicator b = if b then 1 else 0 := by rfl
+
 /-- `Optimization.boolIndicator b` lies in `[0, 1]`. -/
 lemma boolIndicator_mem_Icc (b : Bool) : boolIndicator b ∈ Set.Icc (0 : ℝ) 1 := by
   cases b <;> simp
+
 /-- Componentwise real embedding of `b : Fin d → Bool` into `Fin d → ℝ`. -/
 def boolVecToReal {d : ℕ} (b : Fin d → Bool) : Fin d → ℝ := fun i ↦ boolIndicator (b i)
+
 lemma boolVecToReal_def {d : ℕ} (b : Fin d → Bool) :
     boolVecToReal b = fun i ↦ boolIndicator (b i) := by rfl
+
 @[simp, grind =] lemma boolVecToReal_apply {d : ℕ} (b : Fin d → Bool) (i : Fin d) :
     boolVecToReal b i = boolIndicator (b i) := by rfl
+
 /-- Every coordinate of `Optimization.boolVecToReal b` lies in `[0, 1]`. -/
 lemma boolVecToReal_mem_Icc {d : ℕ} (b : Fin d → Bool) (i : Fin d) :
     boolVecToReal b i ∈ Set.Icc (0 : ℝ) 1 := boolIndicator_mem_Icc (b i)
+
 /-- Coordinate expectation of `boolVecToReal` recovers the marginal probability of `true`. -/
 lemma pmfVecExpect_boolVecToReal_apply {d : ℕ} (μ : PMF (Fin d → Bool)) (i : Fin d) :
     pmfVecExpect μ boolVecToReal i = ((μ.map (· i)) true).toReal := by
   rw [pmfVecExpect_pi_apply, pmfExpect_eq_sum, PMF.map_apply, tsum_fintype,
     ENNReal.toReal_sum fun b _ ↦ by split_ifs; exacts [μ.apply_ne_top b, by simp]]
   exact Finset.sum_congr rfl fun b _ ↦ by cases hbi : b i <;> simp [hbi]
+
 /-- The vector expectation of `boolVecToReal` under `μ` equals `Optimization.boolMarginal μ`. -/
 lemma pmfVecExpect_boolVecToReal_eq_boolMarginal {d : ℕ} (μ : PMF (Fin d → Bool)) :
     pmfVecExpect μ boolVecToReal = boolMarginal μ :=
   funext fun i ↦ (pmfVecExpect_boolVecToReal_apply μ i).trans (boolMarginal_def μ i).symm
+
 /-- Every coordinate of `pmfVecExpect μ boolVecToReal` lies in `[0, 1]`. -/
 lemma pmfVecExpect_boolVecToReal_mem_Icc {d : ℕ} (μ : PMF (Fin d → Bool)) (i : Fin d) :
     pmfVecExpect μ boolVecToReal i ∈ Set.Icc (0 : ℝ) 1 := by
   rw [pmfVecExpect_boolVecToReal_eq_boolMarginal]; exact boolMarginal_mem_Icc μ i
+
 /-- Multilinear extension $G(p) = \sum_{b} (\prod_i p_i^{[b_i]}(1 - p_i)^{1 - [b_i]}) g(b)$. -/
 def boolMultilinearExtension {d : ℕ} (g : (Fin d → Bool) → ℝ) (p : Fin d → ℝ) : ℝ :=
   ∑ b : Fin d → Bool, (∏ i : Fin d, if b i then p i else 1 - p i) * g b
+
 lemma boolMultilinearExtension_def {d : ℕ} (g : (Fin d → Bool) → ℝ) (p : Fin d → ℝ) :
     boolMultilinearExtension g p =
       ∑ b : Fin d → Bool, (∏ i : Fin d, if b i then p i else 1 - p i) * g b := by rfl
+
 @[simp, grind =]
 lemma boolMultilinearExtension_apply {d : ℕ} (g : (Fin d → Bool) → ℝ) (p : Fin d → ℝ) :
     boolMultilinearExtension g p =
       ∑ b : Fin d → Bool, (∏ i : Fin d, if b i then p i else 1 - p i) * g b := by rfl
+
 /-- At any Boolean vertex `boolVecToReal b₀`, the multilinear extension recovers `g b₀`. -/
 lemma boolMultilinearExtension_boolVecToReal {d : ℕ} (g : (Fin d → Bool) → ℝ)
     (b₀ : Fin d → Bool) : boolMultilinearExtension g (boolVecToReal b₀) = g b₀ := by
@@ -455,12 +534,14 @@ lemma boolMultilinearExtension_boolVecToReal {d : ℕ} (g : (Fin d → Bool) →
     rw [Finset.prod_eq_zero (Finset.mem_univ i)
       (by cases hbi : b i <;> cases hb₀i : b₀ i <;> simp_all), zero_mul]
   · exact fun h ↦ absurd (Finset.mem_univ b₀) h
+
 /-- On `[0, 1]^d`, `boolMultilinearExtension g p` equals expectation under `bernoulliProdPMF`. -/
 theorem boolMultilinearExtension_eq_pmfExpect_bernoulliProdPMF {d : ℕ} (p : Fin d → ℝ)
     (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) (g : (Fin d → Bool) → ℝ) :
     boolMultilinearExtension g p = pmfExpect (bernoulliProdPMF p hp) g := by
   rw [boolMultilinearExtension_apply, pmfExpect_eq_sum]
   exact Finset.sum_congr rfl fun b _ ↦ by rw [bernoulliProdPMF_apply]
+
 /-- At `pmfVecExpect μ boolVecToReal`, the multilinear extension equals expectation under
 `Optimization.indepProductPMF μ`. -/
 theorem boolMultilinearExtension_eq_pmfExpect_indepProductPMF {d : ℕ} (μ : PMF (Fin d → Bool))

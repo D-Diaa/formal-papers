@@ -528,25 +528,35 @@ variable {Ω : Opens E} {k : ℕ}
 
 /-- Zero element of `WkpHilbert Ω k`. -/
 instance : Zero (WkpHilbert Ω k) := ⟨⟨0⟩⟩
+
 /-- Addition on `WkpHilbert Ω k`. -/
 instance : Add (WkpHilbert Ω k) := ⟨fun u v ↦ ⟨u.toWkp + v.toWkp⟩⟩
+
 /-- Negation on `WkpHilbert Ω k`. -/
 instance : Neg (WkpHilbert Ω k) := ⟨fun u ↦ ⟨-u.toWkp⟩⟩
+
 /-- Subtraction on `WkpHilbert Ω k`. -/
 instance : Sub (WkpHilbert Ω k) := ⟨fun u v ↦ ⟨u.toWkp - v.toWkp⟩⟩
+
 /-- Natural scalar multiplication on `WkpHilbert Ω k`. -/
 instance : SMul ℕ (WkpHilbert Ω k) := ⟨fun n u ↦ ⟨n • u.toWkp⟩⟩
+
 /-- Integer scalar multiplication on `WkpHilbert Ω k`. -/
 instance : SMul ℤ (WkpHilbert Ω k) := ⟨fun n u ↦ ⟨n • u.toWkp⟩⟩
+
 /-- Real scalar multiplication on `WkpHilbert Ω k`. -/
 instance : SMul ℝ (WkpHilbert Ω k) := ⟨fun r u ↦ ⟨r • u.toWkp⟩⟩
 
 @[simp, grind =] theorem toWkp_zero : (0 : WkpHilbert Ω k).toWkp = 0 := by rfl
+
 @[simp, grind =] theorem toWkp_add (u v : WkpHilbert Ω k) :
     (u + v).toWkp = u.toWkp + v.toWkp := by rfl
+
 @[simp, grind =] theorem toWkp_neg (u : WkpHilbert Ω k) : (-u).toWkp = -u.toWkp := by rfl
+
 @[simp, grind =] theorem toWkp_sub (u v : WkpHilbert Ω k) :
     (u - v).toWkp = u.toWkp - v.toWkp := by rfl
+
 @[simp, grind =] theorem toWkp_smul (r : ℝ) (u : WkpHilbert Ω k) :
     (r • u).toWkp = r • u.toWkp := by rfl
 
@@ -638,8 +648,10 @@ theorem ofWkpCLM_def (Ω : Opens E) (k : ℕ) :
 
 @[simp, grind =] theorem toWkpCLE_apply {Ω : Opens E} {k : ℕ} (u : WkpHilbert Ω k) :
     toWkpCLE Ω k u = u.toWkp := by rfl
+
 @[simp, grind =] theorem toWkpCLE_symm_apply {Ω : Opens E} {k : ℕ}
     (w : TauCeti.Wkp (volume : Measure E) Ω 2 k) : (toWkpCLE Ω k).symm w = ⟨w⟩ := by rfl
+
 @[simp, grind =] theorem ofWkpCLM_apply {Ω : Opens E} {k : ℕ}
     (w : TauCeti.Wkp (volume : Measure E) Ω 2 k) : ofWkpCLM Ω k w = ⟨w⟩ := by rfl
 

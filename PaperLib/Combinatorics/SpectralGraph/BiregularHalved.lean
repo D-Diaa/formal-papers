@@ -483,6 +483,7 @@ def k23Coloring : (completeBipartiteGraph (Fin 2) (Fin 3)).Coloring (Fin 2) :=
     rcases u with u | u <;> rcases v with v | v <;> simp_all [completeBipartiteGraph]
 
 private lemma k23Coloring_inl (x : Fin 2) : k23Coloring (Sum.inl x) = 0 := rfl
+
 private lemma k23Coloring_inr (y : Fin 3) : k23Coloring (Sum.inr y) = 1 := rfl
 
 private instance instDecidableRelCompleteBipartiteAdj {α β : Type*} :

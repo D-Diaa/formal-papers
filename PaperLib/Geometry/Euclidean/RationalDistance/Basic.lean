@@ -278,15 +278,20 @@ theorem IsRationalDistanceSet.exists_pos_nat_smul_isIntegralDistanceSet {E : Typ
 /-! ### Section 2: Line--Circle Incidence, General Position, and the `card ≤ 6` Base Case -/
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 @[simp] private lemma vec2_zero (x y : ℝ) : (!₂[x, y] : R2) 0 = x := rfl
+
 @[simp] private lemma vec2_one (x y : ℝ) : (!₂[x, y] : R2) 1 = y := rfl
 
 private lemma r2_ext {u v : R2} (h0 : u 0 = v 0) (h1 : u 1 = v 1) : u = v := by
   ext i; fin_cases i <;> assumption
+
 private lemma r2_inner_eq (u v : R2) : ⟪u, v⟫ = u 0 * v 0 + u 1 * v 1 := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]; simp [dotProduct, Fin.sum_univ_two, mul_comm]
+
 private lemma r2_norm_sq (u : R2) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+
 private lemma r2_dist_sq (u v : R2) : dist u v ^ 2 = (u 0 - v 0) ^ 2 + (u 1 - v 1) ^ 2 := by
   rw [dist_eq_norm, r2_norm_sq]; simp
 

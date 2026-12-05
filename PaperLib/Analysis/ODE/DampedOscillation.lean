@@ -68,12 +68,16 @@ section CharacteristicRoots
 def dampedDiscriminant (c α : ℝ) : ℝ := c ^ 2 - 4 * α
 
 theorem dampedDiscriminant_def : dampedDiscriminant = fun c α : ℝ ↦ c ^ 2 - 4 * α := rfl
+
 @[simp, grind =]
 theorem dampedDiscriminant_apply (c α : ℝ) : dampedDiscriminant c α = c ^ 2 - 4 * α := rfl
+
 theorem dampedDiscriminant_nonneg_iff (c α : ℝ) :
     0 ≤ dampedDiscriminant c α ↔ 4 * α ≤ c ^ 2 := sub_nonneg
+
 theorem dampedDiscriminant_pos_iff (c α : ℝ) :
     0 < dampedDiscriminant c α ↔ 4 * α < c ^ 2 := sub_pos
+
 theorem dampedDiscriminant_neg_iff (c α : ℝ) :
     dampedDiscriminant c α < 0 ↔ c ^ 2 < 4 * α := sub_neg
 
@@ -83,6 +87,7 @@ def dampedRoot1 (c α : ℝ) : ℝ := (-c + Real.sqrt (c ^ 2 - 4 * α)) / 2
 
 theorem dampedRoot1_def :
     dampedRoot1 = fun c α : ℝ ↦ (-c + Real.sqrt (c ^ 2 - 4 * α)) / 2 := rfl
+
 @[simp, grind =]
 theorem dampedRoot1_apply (c α : ℝ) :
     dampedRoot1 c α = (-c + Real.sqrt (c ^ 2 - 4 * α)) / 2 := rfl
@@ -93,6 +98,7 @@ def dampedRoot2 (c α : ℝ) : ℝ := (-c - Real.sqrt (c ^ 2 - 4 * α)) / 2
 
 theorem dampedRoot2_def :
     dampedRoot2 = fun c α : ℝ ↦ (-c - Real.sqrt (c ^ 2 - 4 * α)) / 2 := rfl
+
 @[simp, grind =]
 theorem dampedRoot2_apply (c α : ℝ) :
     dampedRoot2 c α = (-c - Real.sqrt (c ^ 2 - 4 * α)) / 2 := rfl
@@ -100,47 +106,59 @@ theorem dampedRoot2_apply (c α : ℝ) :
 /-- Vieta sum identity `dampedRoot1 c α + dampedRoot2 c α = -c`. -/
 theorem dampedRoot1_add_dampedRoot2 (c α : ℝ) : dampedRoot1 c α + dampedRoot2 c α = -c := by
   simp only [dampedRoot1_apply, dampedRoot2_apply]; ring
+
 /-- Difference identity `dampedRoot1 c α - dampedRoot2 c α = √(c ^ 2 - 4 * α)`. -/
 theorem dampedRoot1_sub_dampedRoot2 (c α : ℝ) :
     dampedRoot1 c α - dampedRoot2 c α = Real.sqrt (c ^ 2 - 4 * α) := by
   simp only [dampedRoot1_apply, dampedRoot2_apply]; ring
+
 /-- Vieta product identity `dampedRoot1 c α * dampedRoot2 c α = α` when `4 * α ≤ c ^ 2`. -/
 theorem dampedRoot1_mul_dampedRoot2 {c α : ℝ} (h : 4 * α ≤ c ^ 2) :
     dampedRoot1 c α * dampedRoot2 c α = α := by
   simp only [dampedRoot1_apply, dampedRoot2_apply]
   linear_combination -(Real.sq_sqrt (sub_nonneg.2 h) / 4)
+
 /-- `ODE.dampedRoot1 c α` solves `r ^ 2 + c * r + α = 0` when `4 * α ≤ c ^ 2`. -/
 theorem dampedRoot1_char_poly {c α : ℝ} (h : 4 * α ≤ c ^ 2) :
     dampedRoot1 c α ^ 2 + c * dampedRoot1 c α + α = 0 := by
   simp only [dampedRoot1_apply]; linear_combination Real.sq_sqrt (sub_nonneg.2 h) / 4
+
 /-- `ODE.dampedRoot2 c α` solves `r ^ 2 + c * r + α = 0` when `4 * α ≤ c ^ 2`. -/
 theorem dampedRoot2_char_poly {c α : ℝ} (h : 4 * α ≤ c ^ 2) :
     dampedRoot2 c α ^ 2 + c * dampedRoot2 c α + α = 0 := by
   simp only [dampedRoot2_apply]; linear_combination Real.sq_sqrt (sub_nonneg.2 h) / 4
+
 /-- Real quadratic factorization `r ^ 2 + c * r + α = (r - r₁) * (r - r₂)` when `4 * α ≤ c ^ 2`. -/
 theorem damped_char_poly_factor {c α : ℝ} (h : 4 * α ≤ c ^ 2) (r : ℝ) :
     r ^ 2 + c * r + α = (r - dampedRoot1 c α) * (r - dampedRoot2 c α) := by
   linear_combination r * dampedRoot1_add_dampedRoot2 c α - dampedRoot1_mul_dampedRoot2 h
+
 /-- Ordering `dampedRoot2 c α ≤ dampedRoot1 c α`. -/
 theorem dampedRoot2_le_dampedRoot1 (c α : ℝ) : dampedRoot2 c α ≤ dampedRoot1 c α := by
   linarith [dampedRoot1_sub_dampedRoot2 c α, Real.sqrt_nonneg (c ^ 2 - 4 * α)]
+
 /-- Strict ordering `dampedRoot2 c α < dampedRoot1 c α` when `4 * α < c ^ 2`. -/
 theorem dampedRoot2_lt_dampedRoot1_of_gt {c α : ℝ} (h : 4 * α < c ^ 2) :
     dampedRoot2 c α < dampedRoot1 c α := by
   linarith [dampedRoot1_sub_dampedRoot2 c α, Real.sqrt_pos.2 (sub_pos.2 h)]
+
 /-- For `0 < c` and `0 < α`, `dampedRoot1 c α < 0`. -/
 theorem dampedRoot1_neg_of_pos {c α : ℝ} (hc : 0 < c) (hα : 0 < α) : dampedRoot1 c α < 0 := by
   have hlt := (Real.sqrt_lt' hc).2 (show c ^ 2 - 4 * α < c ^ 2 by linarith)
   simp only [dampedRoot1_apply]; linarith
+
 /-- For `0 < c` and arbitrary `α : ℝ`, `dampedRoot2 c α < 0`. -/
 theorem dampedRoot2_neg_of_pos {c : ℝ} (hc : 0 < c) (α : ℝ) : dampedRoot2 c α < 0 := by
   simp only [dampedRoot2_apply]; linarith [Real.sqrt_nonneg (c ^ 2 - 4 * α)]
+
 private lemma abs_lt_sqrt_of_neg (c : ℝ) {α : ℝ} (hα : α < 0) :
     |c| < Real.sqrt (c ^ 2 - 4 * α) :=
   (Real.sqrt_sq_eq_abs c).symm ▸ Real.sqrt_lt_sqrt (sq_nonneg c) (by linarith)
+
 /-- For `α < 0` (saddle equilibrium), `0 < dampedRoot1 c α` for every `c : ℝ`. -/
 theorem dampedRoot1_pos_of_neg (c : ℝ) {α : ℝ} (hα : α < 0) : 0 < dampedRoot1 c α := by
   simp only [dampedRoot1_apply]; linarith [(le_abs_self c).trans_lt (abs_lt_sqrt_of_neg c hα)]
+
 /-- For `α < 0` (saddle equilibrium), `dampedRoot2 c α < 0` for every `c : ℝ`. -/
 theorem dampedRoot2_neg_of_neg (c : ℝ) {α : ℝ} (hα : α < 0) : dampedRoot2 c α < 0 := by
   simp only [dampedRoot2_apply]; linarith [(neg_le_abs c).trans_lt (abs_lt_sqrt_of_neg c hα)]
@@ -234,8 +252,10 @@ def dampedComplexRootPlus (c α : ℝ) : ℂ := ⟨-c / 2, Real.sqrt (4 * α - c
 
 theorem dampedComplexRootPlus_def :
     dampedComplexRootPlus = fun c α : ℝ ↦ (⟨-c / 2, Real.sqrt (4 * α - c ^ 2) / 2⟩ : ℂ) := rfl
+
 @[simp, grind =]
 theorem dampedComplexRootPlus_re (c α : ℝ) : (dampedComplexRootPlus c α).re = -c / 2 := rfl
+
 @[simp, grind =]
 theorem dampedComplexRootPlus_im (c α : ℝ) :
     (dampedComplexRootPlus c α).im = Real.sqrt (4 * α - c ^ 2) / 2 := rfl
@@ -247,8 +267,10 @@ def dampedComplexRootMinus (c α : ℝ) : ℂ := ⟨-c / 2, -(Real.sqrt (4 * α 
 theorem dampedComplexRootMinus_def :
     dampedComplexRootMinus =
       fun c α : ℝ ↦ (⟨-c / 2, -(Real.sqrt (4 * α - c ^ 2) / 2)⟩ : ℂ) := rfl
+
 @[simp, grind =]
 theorem dampedComplexRootMinus_re (c α : ℝ) : (dampedComplexRootMinus c α).re = -c / 2 := rfl
+
 @[simp, grind =]
 theorem dampedComplexRootMinus_im (c α : ℝ) :
     (dampedComplexRootMinus c α).im = -(Real.sqrt (4 * α - c ^ 2) / 2) := rfl
@@ -258,20 +280,25 @@ theorem dampedComplexRootMinus_im (c α : ℝ) :
 theorem conj_dampedComplexRootPlus (c α : ℝ) :
     starRingEnd ℂ (dampedComplexRootPlus c α) = dampedComplexRootMinus c α := by
   apply Complex.ext <;> simp
+
 /-- `star` maps `dampedComplexRootPlus` to `dampedComplexRootMinus`. -/
 theorem star_dampedComplexRootPlus (c α : ℝ) :
     star (dampedComplexRootPlus c α) = dampedComplexRootMinus c α := conj_dampedComplexRootPlus c α
+
 /-- When `c ^ 2 < 4 * α`, `dampedComplexRootPlus c α` has strictly positive imaginary part. -/
 theorem dampedComplexRootPlus_im_pos {c α : ℝ} (h : c ^ 2 < 4 * α) :
     0 < (dampedComplexRootPlus c α).im := div_pos (Real.sqrt_pos.2 (sub_pos.2 h)) zero_lt_two
+
 /-- When `c ^ 2 < 4 * α`, `dampedComplexRootMinus c α` has strictly negative imaginary part. -/
 theorem dampedComplexRootMinus_im_neg {c α : ℝ} (h : c ^ 2 < 4 * α) :
     (dampedComplexRootMinus c α).im < 0 :=
   neg_lt_zero.2 (div_pos (Real.sqrt_pos.2 (sub_pos.2 h)) zero_lt_two)
+
 /-- Vieta sum of `dampedComplexRootPlus` and `dampedComplexRootMinus`. -/
 theorem dampedComplexRootPlus_add_minus (c α : ℝ) :
     dampedComplexRootPlus c α + dampedComplexRootMinus c α = -(c : ℂ) := by
   apply Complex.ext <;> simp [sub_eq_add_neg]
+
 /-- Vieta product of `dampedComplexRootPlus` and `dampedComplexRootMinus` when `c ^ 2 ≤ 4 * α`. -/
 theorem dampedComplexRootPlus_mul_minus {c α : ℝ} (h : c ^ 2 ≤ 4 * α) :
     dampedComplexRootPlus c α * dampedComplexRootMinus c α = (α : ℂ) := by
@@ -282,16 +309,19 @@ theorem dampedComplexRootPlus_mul_minus {c α : ℝ} (h : c ^ 2 ≤ 4 * α) :
     linear_combination hsq / 4
   · simp only [Complex.mul_im, dampedComplexRootPlus_re, dampedComplexRootMinus_re,
       dampedComplexRootPlus_im, dampedComplexRootMinus_im, Complex.ofReal_im]; ring
+
 /-- Complex quadratic factorization `z ^ 2 + c * z + α = (z - z₊) * (z - z₋)` for
 `c ^ 2 ≤ 4 * α`. -/
 theorem damped_char_poly_complex_factor {c α : ℝ} (h : c ^ 2 ≤ 4 * α) (z : ℂ) :
     z ^ 2 + (c : ℂ) * z + (α : ℂ) =
       (z - dampedComplexRootPlus c α) * (z - dampedComplexRootMinus c α) := by
   linear_combination z * dampedComplexRootPlus_add_minus c α - dampedComplexRootPlus_mul_minus h
+
 /-- `ODE.dampedComplexRootPlus c α` solves `z ^ 2 + c * z + α = 0` when `c ^ 2 ≤ 4 * α`. -/
 theorem dampedComplexRootPlus_char_poly {c α : ℝ} (h : c ^ 2 ≤ 4 * α) :
     dampedComplexRootPlus c α ^ 2 + (c : ℂ) * dampedComplexRootPlus c α + (α : ℂ) = 0 := by
   rw [damped_char_poly_complex_factor h, sub_self, zero_mul]
+
 /-- `ODE.dampedComplexRootMinus c α` solves `z ^ 2 + c * z + α = 0` when `c ^ 2 ≤ 4 * α`. -/
 theorem dampedComplexRootMinus_char_poly {c α : ℝ} (h : c ^ 2 ≤ 4 * α) :
     dampedComplexRootMinus c α ^ 2 + (c : ℂ) * dampedComplexRootMinus c α + (α : ℂ) = 0 := by
@@ -306,9 +336,11 @@ section IntegratingFactorBridge
 private lemma hasDerivAt_exp_const_mul (c t : ℝ) :
     HasDerivAt (fun s ↦ Real.exp (c * s)) (c * Real.exp (c * t)) t :=
   (((hasDerivAt_id' t).const_mul c).exp).congr_deriv (by ring)
+
 private lemma hasDerivAt_exp_neg_half (c t : ℝ) :
     HasDerivAt (fun s ↦ Real.exp (-c * s / 2)) ((-c / 2) * Real.exp (-c * t / 2)) t :=
   ((((hasDerivAt_id' t).const_mul (-c)).div_const 2).exp).congr_deriv (by ring)
+
 private lemma exp_neg_mul_exp (a : ℝ) : Real.exp (-a) * Real.exp a = 1 := by
   rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
 
@@ -407,6 +439,7 @@ def underdampedRef (c ω a t : ℝ) : ℝ := Real.exp (-c * t / 2) * Real.sin (�
 
 theorem underdampedRef_def (c ω a : ℝ) :
     underdampedRef c ω a = fun t ↦ Real.exp (-c * t / 2) * Real.sin (ω * (t - a)) := rfl
+
 @[simp, grind =]
 theorem underdampedRef_apply (c ω a t : ℝ) :
     underdampedRef c ω a t = Real.exp (-c * t / 2) * Real.sin (ω * (t - a)) := rfl
@@ -414,15 +447,18 @@ theorem underdampedRef_apply (c ω a t : ℝ) :
 /-- `ODE.underdampedRef c ω a` vanishes at `a`. -/
 theorem underdampedRef_left (c ω a : ℝ) : underdampedRef c ω a a = 0 := by
   simp [underdampedRef_apply]
+
 /-- `ODE.underdampedRef c ω a` vanishes at `a + π / ω` whenever `ω ≠ 0`. -/
 theorem underdampedRef_right (c : ℝ) {ω : ℝ} (hω : ω ≠ 0) (a : ℝ) :
     underdampedRef c ω a (a + Real.pi / ω) = 0 := by
   simp [underdampedRef_apply, mul_div_cancel₀ _ hω]
+
 /-- `ODE.underdampedRef c ω a` is strictly positive on `Ioo a (a + π / ω)` for `0 < ω`. -/
 theorem underdampedRef_pos_of_mem_Ioo (c : ℝ) {ω a t : ℝ} (hω : 0 < ω)
     (ht : t ∈ Ioo a (a + Real.pi / ω)) : 0 < underdampedRef c ω a t :=
   mul_pos (Real.exp_pos _) (Real.sin_pos_of_pos_of_lt_pi (mul_pos hω (sub_pos.2 ht.1))
     ((lt_div_iff₀' hω).1 (by linarith [ht.2])))
+
 /-- `ODE.underdampedRef c ω a` is nonnegative on `Icc a (a + π / ω)` for `0 < ω`. -/
 theorem underdampedRef_nonneg_of_mem_Icc (c : ℝ) {ω a t : ℝ} (hω : 0 < ω)
     (ht : t ∈ Icc a (a + Real.pi / ω)) : 0 ≤ underdampedRef c ω a t :=
@@ -879,6 +915,7 @@ def criticalDampedRef (c t : ℝ) : ℝ := t * Real.exp (-c * t / 2)
 
 theorem criticalDampedRef_def (c : ℝ) :
     criticalDampedRef c = fun t ↦ t * Real.exp (-c * t / 2) := rfl
+
 @[simp, grind =]
 theorem criticalDampedRef_apply (c t : ℝ) :
     criticalDampedRef c t = t * Real.exp (-c * t / 2) := rfl

@@ -156,6 +156,7 @@ variable {ι X : Type*} [LE X] [Fintype ι]
 private lemma antitoneLSE_toDual_neg {x : ι → X} {w z : ι → ℝ} :
     antitoneLSE (OrderDual.toDual ∘ x) w (-z) = -antitoneLSE x w z := by
   rw [← isotoneLSE_eq_antitoneLSE_toDual, isotoneLSE_def, neg_neg]
+
 private lemma levelFinset_neg (f : ι → ℝ) (ξ : ℝ) : levelFinset (-f) (-ξ) = levelFinset f ξ := by
   ext j; simp only [mem_levelFinset_iff, Pi.neg_apply, neg_inj]
 
@@ -414,10 +415,12 @@ variable {ι X : Type*} [LE X] [Fintype ι]
 /-- Induced upper subsets `U ∈ inducedUpperSets x` containing `j`. -/
 noncomputable def upperSetsContaining (x : ι → X) (j : ι) : Finset (Finset ι) :=
   @Finset.filter _ (fun U ↦ j ∈ U) (Classical.decPred _) (inducedUpperSets x)
+
 /-- Definitional expansion of `upperSetsContaining`. -/
 theorem upperSetsContaining_def (x : ι → X) (j : ι) :
     upperSetsContaining x j =
       @Finset.filter _ (fun U ↦ j ∈ U) (Classical.decPred _) (inducedUpperSets x) := rfl
+
 @[simp, grind =] theorem mem_upperSetsContaining_iff {x : ι → X} {j : ι} {U : Finset ι} :
     U ∈ upperSetsContaining x j ↔ U ∈ inducedUpperSets x ∧ j ∈ U := by
   simp only [upperSetsContaining_def, Finset.mem_filter]
@@ -425,10 +428,12 @@ theorem upperSetsContaining_def (x : ι → X) (j : ι) :
 /-- Induced lower subsets `L ∈ inducedLowerSets x` containing `j`. -/
 noncomputable def lowerSetsContaining (x : ι → X) (j : ι) : Finset (Finset ι) :=
   @Finset.filter _ (fun L ↦ j ∈ L) (Classical.decPred _) (inducedLowerSets x)
+
 /-- Definitional expansion of `lowerSetsContaining`. -/
 theorem lowerSetsContaining_def (x : ι → X) (j : ι) :
     lowerSetsContaining x j =
       @Finset.filter _ (fun L ↦ j ∈ L) (Classical.decPred _) (inducedLowerSets x) := rfl
+
 @[simp, grind =] theorem mem_lowerSetsContaining_iff {x : ι → X} {j : ι} {L : Finset ι} :
     L ∈ lowerSetsContaining x j ↔ L ∈ inducedLowerSets x ∧ j ∈ L := by
   simp only [lowerSetsContaining_def, Finset.mem_filter]
@@ -436,15 +441,19 @@ theorem lowerSetsContaining_def (x : ι → X) (j : ι) :
 /-- `Finset.univ` belongs to `upperSetsContaining x j`. -/
 theorem univ_mem_upperSetsContaining (x : ι → X) (j : ι) : Finset.univ ∈ upperSetsContaining x j :=
   mem_upperSetsContaining_iff.mpr ⟨univ_mem_inducedUpperSets x, Finset.mem_univ j⟩
+
 /-- `upperSetsContaining x j` is nonempty. -/
 theorem upperSetsContaining_nonempty (x : ι → X) (j : ι) : (upperSetsContaining x j).Nonempty :=
   ⟨Finset.univ, univ_mem_upperSetsContaining x j⟩
+
 /-- `Finset.univ` belongs to `lowerSetsContaining x j`. -/
 theorem univ_mem_lowerSetsContaining (x : ι → X) (j : ι) : Finset.univ ∈ lowerSetsContaining x j :=
   mem_lowerSetsContaining_iff.mpr ⟨univ_mem_inducedLowerSets x, Finset.mem_univ j⟩
+
 /-- `lowerSetsContaining x j` is nonempty. -/
 theorem lowerSetsContaining_nonempty (x : ι → X) (j : ι) : (lowerSetsContaining x j).Nonempty :=
   ⟨Finset.univ, univ_mem_lowerSetsContaining x j⟩
+
 /-- Order-duality identity `lowerSetsContaining x j = upperSetsContaining (toDual ∘ x) j`. -/
 theorem lowerSetsContaining_eq_upperSetsContaining_toDual (x : ι → X) (j : ι) :
     lowerSetsContaining x j = upperSetsContaining (OrderDual.toDual ∘ x) j := by
@@ -462,6 +471,7 @@ private lemma leFinset_mem_upperSetsContaining (x : ι → X) (w z : ι → ℝ)
     leFinset (antitoneLSE x w z) (antitoneLSE x w z j) ∈ upperSetsContaining x j :=
   mem_upperSetsContaining_iff.mpr ⟨leFinset_mem_inducedUpperSets
     (antitoneLSE_mem_antitoneCone x w z) _, mem_leFinset_iff.mpr le_rfl⟩
+
 private lemma geFinset_mem_lowerSetsContaining (x : ι → X) (w z : ι → ℝ) (j : ι) :
     geFinset (antitoneLSE x w z) (antitoneLSE x w z j) ∈ lowerSetsContaining x j :=
   mem_lowerSetsContaining_iff.mpr ⟨geFinset_mem_inducedLowerSets
@@ -506,6 +516,7 @@ private lemma neg_inf'_eq_sup'_neg {α : Type*} (s : Finset α) (hs : s.Nonempty
   le_antisymm (neg_le.mp (Finset.le_inf' hs φ fun _ ha ↦ neg_le.mp
     (Finset.le_sup' (fun b ↦ -φ b) ha))) (Finset.sup'_le hs _ fun _ ha ↦
     neg_le_neg (Finset.inf'_le φ ha))
+
 private lemma neg_sup'_eq_inf'_neg {α : Type*} (s : Finset α) (hs : s.Nonempty) (φ : α → ℝ) :
     -(s.sup' hs φ) = s.inf' hs (fun a ↦ -φ a) := by
   have h := neg_inf'_eq_sup'_neg s hs (fun a ↦ -φ a)
@@ -598,6 +609,7 @@ theorem numBlocks_pos (P : IntervalBlockPartition m) (hm : 0 < m) : 0 < P.numBlo
     ext; simp only [Fin.val_last, Fin.val_zero, hnum]
   have heq : m = 0 := by rw [← P.bound_last, hlast, P.bound_zero]
   omega
+
 /-- Upper bound `P.bound t ≤ m`. -/
 theorem bound_le_last (P : IntervalBlockPartition m) (t : Fin (P.numBlocks + 1)) : P.bound t ≤ m :=
   le_trans (P.strictMono_bound.monotone (Fin.le_last t)) P.bound_last.le
@@ -609,19 +621,23 @@ private lemma bound_succ_le_castSucc (P : IntervalBlockPartition m) {u v : Fin P
 /-- The `s`-th interval block `{j : Fin m | P.bound s.castSucc ≤ j.1 ∧ j.1 < P.bound s.succ}`. -/
 def block (P : IntervalBlockPartition m) (s : Fin P.numBlocks) : Finset (Fin m) :=
   Finset.univ.filter fun j ↦ P.bound s.castSucc ≤ j.1 ∧ j.1 < P.bound s.succ
+
 /-- Definitional expansion of `P.block`. -/
 theorem block_def (P : IntervalBlockPartition m) (s : Fin P.numBlocks) :
     P.block s = Finset.univ.filter fun j ↦ P.bound s.castSucc ≤ j.1 ∧ j.1 < P.bound s.succ := rfl
+
 @[simp, grind =] theorem mem_block_iff (P : IntervalBlockPartition m)
     {s : Fin P.numBlocks} {j : Fin m} :
     j ∈ P.block s ↔ P.bound s.castSucc ≤ j.1 ∧ j.1 < P.bound s.succ := by
   simp only [block_def, Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- Every block `P.block s` is nonempty. -/
 theorem block_nonempty (P : IntervalBlockPartition m) (s : Fin P.numBlocks) :
     (P.block s).Nonempty :=
   let hlt := P.strictMono_bound (Fin.castSucc_lt_succ : s.castSucc < s.succ)
   ⟨⟨P.bound s.castSucc, lt_of_lt_of_le hlt (P.bound_le_last s.succ)⟩,
     (P.mem_block_iff).mpr ⟨le_rfl, hlt⟩⟩
+
 /-- Distinct blocks `P.block s₁` and `P.block s₂` (`s₁ ≠ s₂`) are disjoint. -/
 theorem disjoint_block (P : IntervalBlockPartition m) {s₁ s₂ : Fin P.numBlocks} (h : s₁ ≠ s₂) :
     Disjoint (P.block s₁) (P.block s₂) := by
@@ -629,6 +645,7 @@ theorem disjoint_block (P : IntervalBlockPartition m) {s₁ s₂ : Fin P.numBloc
   rcases lt_or_gt_of_ne h with hlt | hgt
   · have := P.bound_succ_le_castSucc hlt; omega
   · have := P.bound_succ_le_castSucc hgt; omega
+
 /-- Every index `j : Fin m` belongs to some block `P.block s`. -/
 theorem exists_mem_block (P : IntervalBlockPartition m) (j : Fin m) :
     ∃ s : Fin P.numBlocks, j ∈ P.block s := by
@@ -647,6 +664,7 @@ theorem exists_mem_block (P : IntervalBlockPartition m) (j : Fin m) :
         ⟨Finset.mem_univ _, by rwa [show s'.castSucc = s.succ from Fin.ext rfl]⟩)))
   · rw [show s.succ = Fin.last P.numBlocks from Fin.ext (by simp; omega), P.bound_last] at hle
     exact absurd hle (Nat.not_le_of_gt j.2)
+
 /-- The blocks `P.block s` partition `Finset.univ`. -/
 theorem biUnion_block_eq_univ (P : IntervalBlockPartition m) :
     Finset.univ.biUnion P.block = Finset.univ :=
@@ -656,21 +674,26 @@ theorem biUnion_block_eq_univ (P : IntervalBlockPartition m) :
 /-- The unique block index `s : Fin P.numBlocks` containing `j : Fin m`. -/
 noncomputable def blockOfIndex (P : IntervalBlockPartition m) (j : Fin m) : Fin P.numBlocks :=
   (P.exists_mem_block j).choose
+
 /-- Definitional expansion of `P.blockOfIndex`. -/
 theorem blockOfIndex_def (P : IntervalBlockPartition m) (j : Fin m) :
     P.blockOfIndex j = (P.exists_mem_block j).choose := rfl
+
 /-- Membership `j ∈ P.block (P.blockOfIndex j)`. -/
 theorem mem_block_blockOfIndex (P : IntervalBlockPartition m) (j : Fin m) :
     j ∈ P.block (P.blockOfIndex j) := (P.exists_mem_block j).choose_spec
+
 /-- Uniqueness of the block containing `j`. -/
 theorem eq_blockOfIndex_of_mem (P : IntervalBlockPartition m) {j : Fin m} {s : Fin P.numBlocks}
     (hj : j ∈ P.block s) : s = P.blockOfIndex j := by
   by_contra hne
   exact Finset.disjoint_left.mp (P.disjoint_block hne) hj (P.mem_block_blockOfIndex j)
+
 /-- Membership in `P.block s` characterized by `P.blockOfIndex j = s`. -/
 @[grind =] theorem mem_block_iff_blockOfIndex_eq (P : IntervalBlockPartition m)
     {j : Fin m} {s : Fin P.numBlocks} : j ∈ P.block s ↔ P.blockOfIndex j = s :=
   ⟨fun h ↦ (P.eq_blockOfIndex_of_mem h).symm, fun h ↦ h ▸ P.mem_block_blockOfIndex j⟩
+
 /-- Monotonicity of `P.blockOfIndex`. -/
 theorem blockOfIndex_mono (P : IntervalBlockPartition m) : Monotone P.blockOfIndex := by
   intro i j hij; by_contra hlt; push Not at hlt
@@ -681,34 +704,42 @@ theorem blockOfIndex_mono (P : IntervalBlockPartition m) : Monotone P.blockOfInd
 /-- Set of vectors `f : Fin m → ℝ` constant on every block `P.block s`. -/
 def blockConstSet (P : IntervalBlockPartition m) : Set (Fin m → ℝ) :=
   {f | ∀ s, ∀ i ∈ P.block s, ∀ j ∈ P.block s, f i = f j}
+
 /-- Definitional expansion of `P.blockConstSet`. -/
 theorem blockConstSet_def (P : IntervalBlockPartition m) :
     P.blockConstSet = {f | ∀ s, ∀ i ∈ P.block s, ∀ j ∈ P.block s, f i = f j} := rfl
+
 @[simp, grind =] theorem mem_blockConstSet_iff (P : IntervalBlockPartition m) {f : Fin m → ℝ} :
     f ∈ P.blockConstSet ↔ ∀ s, ∀ i ∈ P.block s, ∀ j ∈ P.block s, f i = f j := Iff.rfl
 
 /-- Lift `φ : Fin P.numBlocks → ℝ` to a block-constant vector on `Fin m`. -/
 noncomputable def expand (P : IntervalBlockPartition m) (φ : Fin P.numBlocks → ℝ) :
     Fin m → ℝ := fun j ↦ φ (P.blockOfIndex j)
+
 /-- Definitional expansion of `P.expand`. -/
 theorem expand_def (P : IntervalBlockPartition m) (φ : Fin P.numBlocks → ℝ) :
     P.expand φ = fun j ↦ φ (P.blockOfIndex j) := rfl
+
 @[simp, grind =] theorem expand_apply (P : IntervalBlockPartition m) (φ : Fin P.numBlocks → ℝ)
     (j : Fin m) : P.expand φ j = φ (P.blockOfIndex j) := rfl
+
 /-- Evaluation of `P.expand φ` on `j ∈ P.block s`. -/
 theorem expand_apply_of_mem (P : IntervalBlockPartition m) (φ : Fin P.numBlocks → ℝ)
     {s : Fin P.numBlocks} {j : Fin m} (hj : j ∈ P.block s) : P.expand φ j = φ s := by
   rw [P.expand_apply, (P.eq_blockOfIndex_of_mem hj).symm]
+
 /-- Membership `P.expand φ ∈ P.blockConstSet`. -/
 theorem expand_mem_blockConstSet (P : IntervalBlockPartition m) (φ : Fin P.numBlocks → ℝ) :
     P.expand φ ∈ P.blockConstSet := fun _ _ hi _ hj ↦ by
   rw [P.expand_apply_of_mem φ hi, P.expand_apply_of_mem φ hj]
+
 /-- Representation `f = P.expand φ` for `f ∈ P.blockConstSet`. -/
 theorem eq_expand_of_mem_blockConstSet (P : IntervalBlockPartition m) {f : Fin m → ℝ}
     (hf : f ∈ P.blockConstSet) : ∃ φ : Fin P.numBlocks → ℝ, f = P.expand φ := by
   refine ⟨fun s ↦ f (P.block_nonempty s).choose, funext fun j ↦ ?_⟩; rw [P.expand_apply]
   exact (P.mem_blockConstSet_iff.mp hf) (P.blockOfIndex j) j (P.mem_block_blockOfIndex j)
     _ (P.block_nonempty (P.blockOfIndex j)).choose_spec
+
 /-- Equivalence `P.expand φ ∈ antitoneCone id ↔ φ ∈ antitoneCone id`. -/
 theorem expand_mem_antitoneCone_iff (P : IntervalBlockPartition m) (φ : Fin P.numBlocks → ℝ) :
     P.expand φ ∈ antitoneCone (id : Fin m → Fin m) ↔
@@ -722,6 +753,7 @@ theorem expand_mem_antitoneCone_iff (P : IntervalBlockPartition m) (φ : Fin P.n
     have hij : i ≤ j := Nat.le_of_lt
       (lt_of_lt_of_le hi'.2 (le_trans (P.bound_succ_le_castSucc hlt) hj'.1))
     rw [P.mem_block_iff_blockOfIndex_eq] at hi hj; rw [← hi, ← hj]; exact h hij
+
 /-- Decomposition of `∑ j : Fin m, g j` into block sums. -/
 theorem sum_univ_eq_sum_blocks (P : IntervalBlockPartition m) (g : Fin m → ℝ) :
     ∑ j, g j = ∑ s, ∑ j ∈ P.block s, g j := by
@@ -733,13 +765,16 @@ end IntervalBlockPartition
 def singletonIntervalBlockPartition (m : ℕ) : IntervalBlockPartition m where
   numBlocks := m; bound t := t.1; bound_zero := rfl; bound_last := rfl
   strictMono_bound := Fin.val_strictMono
+
 @[simp] theorem singletonIntervalBlockPartition_numBlocks (m : ℕ) :
     (singletonIntervalBlockPartition m).numBlocks = m := rfl
+
 @[simp] theorem singletonIntervalBlockPartition_block {m : ℕ} (s : Fin m) :
     (singletonIntervalBlockPartition m).block s = {s} := by
   ext j; rw [(singletonIntervalBlockPartition m).mem_block_iff (s := s) (j := j),
     Finset.mem_singleton, Fin.ext_iff]
   change s.1 ≤ j.1 ∧ j.1 < s.1 + 1 ↔ j.1 = s.1; omega
+
 /-- Every `f : Fin m → ℝ` belongs to `(singletonIntervalBlockPartition m).blockConstSet`. -/
 theorem mem_singletonIntervalBlockPartition_blockConstSet {m : ℕ} (f : Fin m → ℝ) :
     f ∈ (singletonIntervalBlockPartition m).blockConstSet := fun s i hi j hj ↦ by
@@ -886,17 +921,20 @@ noncomputable def blockPairPerturb {m : ℕ} (P : IntervalBlockPartition m) (w f
     (s₁ s₂ : Fin P.numBlocks) (t : ℝ) : Fin m → ℝ :=
   fun i ↦ f i - (if i ∈ P.block s₁ then t / setWeight w (P.block s₁) else 0) +
     (if i ∈ P.block s₂ then t / setWeight w (P.block s₂) else 0)
+
 /-- Definitional expansion of `blockPairPerturb`. -/
 theorem blockPairPerturb_def {m : ℕ} (P : IntervalBlockPartition m) (w f : Fin m → ℝ)
     (s₁ s₂ : Fin P.numBlocks) (t : ℝ) :
     blockPairPerturb P w f s₁ s₂ t = fun i ↦
       f i - (if i ∈ P.block s₁ then t / setWeight w (P.block s₁) else 0) +
         (if i ∈ P.block s₂ then t / setWeight w (P.block s₂) else 0) := rfl
+
 @[simp, grind =] theorem blockPairPerturb_apply {m : ℕ} (P : IntervalBlockPartition m)
     (w f : Fin m → ℝ) (s₁ s₂ : Fin P.numBlocks) (t : ℝ) (i : Fin m) :
     blockPairPerturb P w f s₁ s₂ t i =
       f i - (if i ∈ P.block s₁ then t / setWeight w (P.block s₁) else 0) +
         (if i ∈ P.block s₂ then t / setWeight w (P.block s₂) else 0) := rfl
+
 @[simp, grind =] theorem blockPairPerturb_zero {m : ℕ} (P : IntervalBlockPartition m)
     (w f : Fin m → ℝ) (s₁ s₂ : Fin P.numBlocks) : blockPairPerturb P w f s₁ s₂ 0 = f := by
   ext i; simp only [blockPairPerturb_apply, zero_div, ite_self, sub_zero, add_zero]

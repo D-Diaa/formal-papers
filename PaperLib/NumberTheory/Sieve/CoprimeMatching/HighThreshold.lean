@@ -111,6 +111,7 @@ private def checkPFBlocks : ℕ → List (List (List ℕ)) → Bool
     decide (blk.length = 20) && checkPFBlock (20 * b) blk && checkPFBlocks (b + 1) blks
 
 private lemma oddSmallPrimeBlocks_len : oddSmallPrimeBlocks.length = 15 := by decide
+
 private lemma oddSmallPrimeBlocks_ok : checkPFBlocks 0 oddSmallPrimeBlocks = true := by decide
 
 private def nthDefault {α : Type} (d : α) : ℕ → List α → α
@@ -942,7 +943,9 @@ private lemma odd_sqfree_main_bound {n : ℕ} (hn : 300 ≤ n) :
     dsimp [f]; positivity)).trans_lt (mul_lt_mul_of_pos_right hP0_lt (by norm_num))]
 
 private noncomputable def qroot (x : ℝ) : ℝ := Real.sqrt (Real.sqrt x)
+
 private lemma qroot_nonneg (x : ℝ) : 0 ≤ qroot x := Real.sqrt_nonneg _
+
 private lemma qroot_pos {x : ℝ} (hx : 0 < x) : 0 < qroot x :=
   Real.sqrt_pos.mpr (Real.sqrt_pos.mpr hx)
 

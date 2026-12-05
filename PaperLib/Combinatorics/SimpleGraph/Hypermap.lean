@@ -123,6 +123,7 @@ variable (H : Hypermap.{u})
 
 /-- The face permutation `α⁻¹ * σ` of a hypermap, satisfying `facePerm⁻¹ * α⁻¹ * σ = 1`. -/
 @[expose] def facePerm : Equiv.Perm H.D := H.α⁻¹ * H.σ
+
 theorem facePerm_def : H.facePerm = H.α⁻¹ * H.σ := (rfl)
 
 /-- The inverse face permutation, inverse hyperedge rotation, and vertex rotation multiply to `1`.
@@ -134,45 +135,62 @@ theorem facePerm_inv_mul_α_inv_mul_σ : H.facePerm⁻¹ * H.α⁻¹ * H.σ = 1 
 
 /-- A vertex of a hypermap is an orbit (cycle) of the vertex rotation `σ` on darts. -/
 @[expose] def Vertex : Type u := Quotient (Equiv.Perm.SameCycle.setoid H.σ)
+
 /-- Computable finiteness of the vertex set of a hypermap. -/
 instance instFintypeVertex : Fintype H.Vertex :=
   @Quotient.fintype _ _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.σ)))
+
 /-- Computable decidable equality on the vertices of a hypermap. -/
 instance instDecidableEqVertex : DecidableEq H.Vertex :=
   @Quotient.decidableEq _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.σ)))
+
 /-- The vertex incident to a dart `d`, given by its `σ`-orbit. -/
 @[expose] def vertexOf (d : H.D) : H.Vertex := Quotient.mk (Equiv.Perm.SameCycle.setoid H.σ) d
+
 theorem vertexOf_def (d : H.D) :
     H.vertexOf d = Quotient.mk (Equiv.Perm.SameCycle.setoid H.σ) d := (rfl)
+
 /-- Every vertex of a hypermap is incident to at least one dart. -/
 theorem vertexOf_surjective : Function.Surjective H.vertexOf := Quotient.mk_surjective
+
 @[simp] theorem vertexOf_σ (d : H.D) : H.vertexOf (H.σ d) = H.vertexOf d :=
   Quotient.sound (Equiv.Perm.sameCycle_apply_left.mpr (Equiv.Perm.SameCycle.refl H.σ d))
+
 @[simp] theorem vertexOf_σ_symm (d : H.D) : H.vertexOf (H.σ.symm d) = H.vertexOf d :=
   Quotient.sound (Equiv.Perm.sameCycle_apply_left.mp
     (by simpa only [Equiv.apply_symm_apply] using Equiv.Perm.SameCycle.refl H.σ d))
+
 theorem vertexOf_eq_vertexOf_iff {d d' : H.D} :
     H.vertexOf d = H.vertexOf d' ↔ H.σ.SameCycle d d' := Quotient.eq
+
 /-- The number of vertices of a hypermap. -/
 @[expose] def vertexCount : ℕ := Fintype.card H.Vertex
+
 theorem vertexCount_def : H.vertexCount = Fintype.card H.Vertex := (rfl)
+
 /-- The vertex count equals the number of orbits of `σ`. -/
 theorem vertexCount_eq_orbitCount : H.vertexCount = orbitCount H.σ := by
   rw [H.vertexCount_def, ← Nat.card_eq_fintype_card]; exact (orbitCount_def H.σ).symm
+
 /-- The degree (valency) of a vertex `v` in a hypermap, counted as the number of incident darts. -/
 @[expose] def vertexDegree (v : H.Vertex) : ℕ :=
   (Finset.univ.filter fun d : H.D ↦ H.vertexOf d = v).card
+
 theorem vertexDegree_def (v : H.Vertex) :
     H.vertexDegree v = (Finset.univ.filter fun d : H.D ↦ H.vertexOf d = v).card := (rfl)
+
 /-- Every vertex of a hypermap has positive degree. -/
 theorem vertexDegree_pos (v : H.Vertex) : 0 < H.vertexDegree v :=
   fiber_card_pos H.vertexOf H.vertexOf_surjective v
+
 /-- Every vertex has degree at most the number of darts. -/
 theorem vertexDegree_le_card_D (v : H.Vertex) : H.vertexDegree v ≤ Fintype.card H.D :=
   (Finset.card_filter_le _ _).trans (by rw [Finset.card_univ])
+
 /-- The sum of all vertex degrees equals the number of darts. -/
 theorem sum_vertexDegree : ∑ v : H.Vertex, H.vertexDegree v = Fintype.card H.D :=
   sum_filter_eq_card H.vertexOf
+
 /-- The degree of `H.vertexOf d` equals the minimal positive period of `d` under `H.σ`. -/
 theorem vertexDegree_vertexOf_eq_minimalPeriod (d : H.D) :
     H.vertexDegree (H.vertexOf d) = Function.minimalPeriod H.σ d :=
@@ -180,46 +198,63 @@ theorem vertexDegree_vertexOf_eq_minimalPeriod (d : H.D) :
 
 /-- A hyperedge of a hypermap is an orbit (cycle) of the hyperedge rotation `α` on darts. -/
 @[expose] def Hyperedge : Type u := Quotient (Equiv.Perm.SameCycle.setoid H.α)
+
 /-- Computable finiteness of the hyperedge set of a hypermap. -/
 instance instFintypeHyperedge : Fintype H.Hyperedge :=
   @Quotient.fintype _ _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.α)))
+
 /-- Computable decidable equality on the hyperedges of a hypermap. -/
 instance instDecidableEqHyperedge : DecidableEq H.Hyperedge :=
   @Quotient.decidableEq _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.α)))
+
 /-- The hyperedge incident to a dart `d`, given by its `α`-orbit. -/
 @[expose] def hyperedgeOf (d : H.D) : H.Hyperedge :=
   Quotient.mk (Equiv.Perm.SameCycle.setoid H.α) d
+
 theorem hyperedgeOf_def (d : H.D) :
     H.hyperedgeOf d = Quotient.mk (Equiv.Perm.SameCycle.setoid H.α) d := (rfl)
+
 /-- Every hyperedge of a hypermap is incident to at least one dart. -/
 theorem hyperedgeOf_surjective : Function.Surjective H.hyperedgeOf := Quotient.mk_surjective
+
 @[simp] theorem hyperedgeOf_α (d : H.D) : H.hyperedgeOf (H.α d) = H.hyperedgeOf d :=
   Quotient.sound (Equiv.Perm.sameCycle_apply_left.mpr (Equiv.Perm.SameCycle.refl H.α d))
+
 @[simp] theorem hyperedgeOf_α_symm (d : H.D) : H.hyperedgeOf (H.α.symm d) = H.hyperedgeOf d :=
   Quotient.sound (Equiv.Perm.sameCycle_apply_left.mp
     (by simpa only [Equiv.apply_symm_apply] using Equiv.Perm.SameCycle.refl H.α d))
+
 theorem hyperedgeOf_eq_hyperedgeOf_iff {d d' : H.D} :
     H.hyperedgeOf d = H.hyperedgeOf d' ↔ H.α.SameCycle d d' := Quotient.eq
+
 /-- The number of hyperedges of a hypermap. -/
 @[expose] def hyperedgeCount : ℕ := Fintype.card H.Hyperedge
+
 theorem hyperedgeCount_def : H.hyperedgeCount = Fintype.card H.Hyperedge := (rfl)
+
 /-- The hyperedge count equals the number of orbits of `α`. -/
 theorem hyperedgeCount_eq_orbitCount : H.hyperedgeCount = orbitCount H.α := by
   rw [H.hyperedgeCount_def, ← Nat.card_eq_fintype_card]; exact (orbitCount_def H.α).symm
+
 /-- The degree (size) of a hyperedge `e` in a hypermap, counted as the number of incident darts. -/
 @[expose] def hyperedgeDegree (e : H.Hyperedge) : ℕ :=
   (Finset.univ.filter fun d : H.D ↦ H.hyperedgeOf d = e).card
+
 theorem hyperedgeDegree_def (e : H.Hyperedge) :
     H.hyperedgeDegree e = (Finset.univ.filter fun d : H.D ↦ H.hyperedgeOf d = e).card := (rfl)
+
 /-- Every hyperedge of a hypermap has positive degree. -/
 theorem hyperedgeDegree_pos (e : H.Hyperedge) : 0 < H.hyperedgeDegree e :=
   fiber_card_pos H.hyperedgeOf H.hyperedgeOf_surjective e
+
 /-- Every hyperedge has degree at most the number of darts. -/
 theorem hyperedgeDegree_le_card_D (e : H.Hyperedge) : H.hyperedgeDegree e ≤ Fintype.card H.D :=
   (Finset.card_filter_le _ _).trans (by rw [Finset.card_univ])
+
 /-- The sum of all hyperedge degrees equals the number of darts. -/
 theorem sum_hyperedgeDegree : ∑ e : H.Hyperedge, H.hyperedgeDegree e = Fintype.card H.D :=
   sum_filter_eq_card H.hyperedgeOf
+
 /-- The degree of `H.hyperedgeOf d` equals the minimal positive period of `d` under `H.α`. -/
 theorem hyperedgeDegree_hyperedgeOf_eq_minimalPeriod (d : H.D) :
     H.hyperedgeDegree (H.hyperedgeOf d) = Function.minimalPeriod H.α d :=
@@ -227,46 +262,63 @@ theorem hyperedgeDegree_hyperedgeOf_eq_minimalPeriod (d : H.D) :
 
 /-- A face of a hypermap is an orbit (cycle) of `facePerm` on darts. -/
 @[expose] def Face : Type u := Quotient (Equiv.Perm.SameCycle.setoid H.facePerm)
+
 /-- Computable finiteness of the face set of a hypermap. -/
 instance instFintypeFace : Fintype H.Face :=
   @Quotient.fintype _ _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.facePerm)))
+
 /-- Computable decidable equality on the faces of a hypermap. -/
 instance instDecidableEqFace : DecidableEq H.Face :=
   @Quotient.decidableEq _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle H.facePerm)))
+
 /-- The face incident to a dart `d`, given by its `facePerm`-orbit. -/
 @[expose] def faceOf (d : H.D) : H.Face :=
   Quotient.mk (Equiv.Perm.SameCycle.setoid H.facePerm) d
+
 theorem faceOf_def (d : H.D) :
     H.faceOf d = Quotient.mk (Equiv.Perm.SameCycle.setoid H.facePerm) d := (rfl)
+
 /-- Every face of a hypermap is incident to at least one dart. -/
 theorem faceOf_surjective : Function.Surjective H.faceOf := Quotient.mk_surjective
+
 @[simp] theorem faceOf_facePerm (d : H.D) : H.faceOf (H.facePerm d) = H.faceOf d :=
   Quotient.sound (Equiv.Perm.sameCycle_apply_left.mpr (Equiv.Perm.SameCycle.refl H.facePerm d))
+
 @[simp] theorem faceOf_facePerm_symm (d : H.D) : H.faceOf (H.facePerm.symm d) = H.faceOf d :=
   Quotient.sound (Equiv.Perm.sameCycle_apply_left.mp
     (by simpa only [Equiv.apply_symm_apply] using Equiv.Perm.SameCycle.refl H.facePerm d))
+
 theorem faceOf_eq_faceOf_iff {d d' : H.D} :
     H.faceOf d = H.faceOf d' ↔ H.facePerm.SameCycle d d' := Quotient.eq
+
 /-- The number of faces of a hypermap. -/
 @[expose] def faceCount : ℕ := Fintype.card H.Face
+
 theorem faceCount_def : H.faceCount = Fintype.card H.Face := (rfl)
+
 /-- The face count equals the number of orbits of `facePerm`. -/
 theorem faceCount_eq_orbitCount : H.faceCount = orbitCount H.facePerm := by
   rw [H.faceCount_def, ← Nat.card_eq_fintype_card]; exact (orbitCount_def H.facePerm).symm
+
 /-- The degree (number of boundary darts) of a face `f` in a hypermap. -/
 @[expose] def faceDegree (f : H.Face) : ℕ :=
   (Finset.univ.filter fun d : H.D ↦ H.faceOf d = f).card
+
 theorem faceDegree_def (f : H.Face) :
     H.faceDegree f = (Finset.univ.filter fun d : H.D ↦ H.faceOf d = f).card := (rfl)
+
 /-- Every face of a hypermap has positive degree. -/
 theorem faceDegree_pos (f : H.Face) : 0 < H.faceDegree f :=
   fiber_card_pos H.faceOf H.faceOf_surjective f
+
 /-- Every face has degree at most the number of darts. -/
 theorem faceDegree_le_card_D (f : H.Face) : H.faceDegree f ≤ Fintype.card H.D :=
   (Finset.card_filter_le _ _).trans (by rw [Finset.card_univ])
+
 /-- The sum of all face degrees equals the number of darts. -/
 theorem sum_faceDegree : ∑ f : H.Face, H.faceDegree f = Fintype.card H.D :=
   sum_filter_eq_card H.faceOf
+
 /-- The degree of `H.faceOf d` equals the minimal positive period of `d` under `H.facePerm`. -/
 theorem faceDegree_faceOf_eq_minimalPeriod (d : H.D) :
     H.faceDegree (H.faceOf d) = Function.minimalPeriod H.facePerm d :=
@@ -276,23 +328,29 @@ theorem faceDegree_faceOf_eq_minimalPeriod (d : H.D) :
 
 /-- The monodromy (or cartographic) group of a hypermap, generated by `σ` and `α`. -/
 def monodromyGroup : Subgroup (Equiv.Perm H.D) := Subgroup.closure {H.σ, H.α}
+
 theorem monodromyGroup_def : H.monodromyGroup = Subgroup.closure {H.σ, H.α} := (rfl)
+
 @[simp] theorem σ_mem_monodromyGroup : H.σ ∈ H.monodromyGroup :=
   Subgroup.subset_closure (by simp)
+
 @[simp] theorem α_mem_monodromyGroup : H.α ∈ H.monodromyGroup :=
   Subgroup.subset_closure (by simp)
+
 @[simp] theorem facePerm_mem_monodromyGroup : H.facePerm ∈ H.monodromyGroup := by
   rw [H.facePerm_def]; exact mul_mem (inv_mem H.α_mem_monodromyGroup) H.σ_mem_monodromyGroup
 
 /-- A hypermap is connected when its dart set is nonempty and its monodromy group acts
 transitively on darts. -/
 def IsConnected : Prop := Nonempty H.D ∧ MulAction.IsPretransitive H.monodromyGroup H.D
+
 @[grind =] theorem isConnected_iff :
     H.IsConnected ↔ Nonempty H.D ∧ MulAction.IsPretransitive H.monodromyGroup H.D := Iff.rfl
 
 /-- The Euler characteristic `V + E + F - |D|` of the closed oriented surface determined by `H`. -/
 @[expose] def eulerChar : ℤ :=
   (H.vertexCount : ℤ) + H.hyperedgeCount + H.faceCount - Fintype.card H.D
+
 theorem eulerChar_def :
     H.eulerChar = (H.vertexCount : ℤ) + H.hyperedgeCount + H.faceCount - Fintype.card H.D :=
   (rfl)
@@ -301,6 +359,7 @@ theorem eulerChar_def :
 is the surface genus satisfying `2 - 2g = χ`; for disconnected hypermaps `Int.toNat` truncates
 negative values to `0`. -/
 @[expose] def genus : ℕ := ((2 - H.eulerChar) / 2).toNat
+
 theorem genus_def : H.genus = ((2 - H.eulerChar) / 2).toNat := (rfl)
 
 /-! ### Isomorphisms of hypermaps -/
@@ -350,23 +409,34 @@ variable {H H' H'' H''' : Hypermap.{u}}
   map_α d := by rw [Equiv.trans_apply, f.map_α, g.map_α, Equiv.trans_apply]
 
 @[simp] theorem refl_dart_apply (d : H.D) : (refl H).dart d = d := (rfl)
+
 @[simp] theorem symm_dart_apply (f : H.Iso H') (d : H'.D) : f.symm.dart d = f.dart.symm d := (rfl)
+
 @[simp] theorem trans_dart_apply (f : H.Iso H') (g : H'.Iso H'') (d : H.D) :
     (f.trans g).dart d = g.dart (f.dart d) := (rfl)
+
 @[simp] theorem refl_trans (f : H.Iso H') : (refl H).trans f = f := by ext; rfl
+
 @[simp] theorem trans_refl (f : H.Iso H') : f.trans (refl H') = f := by ext; rfl
+
 @[simp] theorem symm_trans_self (f : H.Iso H') : f.symm.trans f = refl H' := by ext d; simp
+
 @[simp] theorem trans_symm_self (f : H.Iso H') : f.trans f.symm = refl H := by ext d; simp
+
 theorem trans_assoc (f : H.Iso H') (g : H'.Iso H'') (h : H''.Iso H''') :
     (f.trans g).trans h = f.trans (g.trans h) := by ext; rfl
+
 @[simp] theorem permCongr_σ (f : H.Iso H') : f.dart.permCongr H.σ = H'.σ := by
   ext d; rw [Equiv.permCongr_apply, f.map_σ, f.dart.apply_symm_apply]
+
 @[simp] theorem permCongr_α (f : H.Iso H') : f.dart.permCongr H.α = H'.α := by
   ext d; rw [Equiv.permCongr_apply, f.map_α, f.dart.apply_symm_apply]
+
 @[simp] theorem permCongr_facePerm (f : H.Iso H') : f.dart.permCongr H.facePerm = H'.facePerm := by
   rw [H.facePerm_def, H'.facePerm_def]
   change f.dart.permCongrHom (H.α⁻¹ * H.σ) = H'.α⁻¹ * H'.σ
   rw [map_mul, map_inv, Equiv.permCongrHom_coe, f.permCongr_α, f.permCongr_σ]
+
 @[simp] theorem map_facePerm (f : H.Iso H') (d : H.D) :
     f.dart (H.facePerm d) = H'.facePerm (f.dart d) := by
   rw [← f.permCongr_facePerm, Equiv.permCongr_apply, f.dart.symm_apply_apply]
@@ -375,12 +445,16 @@ theorem trans_assoc (f : H.Iso H') (g : H'.Iso H'') (h : H''.Iso H''') :
 def vertexEquiv (f : H.Iso H') : H.Vertex ≃ H'.Vertex :=
   Quotient.congr f.dart fun x y ↦ by
     rw [← f.permCongr_σ]; exact (Equiv.Perm.sameCycle_permCongr H.σ f.dart).symm
+
 @[simp] theorem vertexEquiv_vertexOf (f : H.Iso H') (d : H.D) :
     f.vertexEquiv (H.vertexOf d) = H'.vertexOf (f.dart d) := (rfl)
+
 @[simp] theorem vertexEquiv_symm_vertexOf (f : H.Iso H') (d : H'.D) :
     f.vertexEquiv.symm (H'.vertexOf d) = H.vertexOf (f.dart.symm d) := (rfl)
+
 @[simp] theorem vertexEquiv_refl (H : Hypermap.{u}) :
     (refl H).vertexEquiv = Equiv.refl H.Vertex := Equiv.ext (Quotient.ind fun _ ↦ rfl)
+
 theorem vertexEquiv_trans (f : H.Iso H') (g : H'.Iso H'') :
     (f.trans g).vertexEquiv = f.vertexEquiv.trans g.vertexEquiv :=
   Equiv.ext (Quotient.ind fun _ ↦ rfl)
@@ -389,12 +463,16 @@ theorem vertexEquiv_trans (f : H.Iso H') (g : H'.Iso H'') :
 def hyperedgeEquiv (f : H.Iso H') : H.Hyperedge ≃ H'.Hyperedge :=
   Quotient.congr f.dart fun x y ↦ by
     rw [← f.permCongr_α]; exact (Equiv.Perm.sameCycle_permCongr H.α f.dart).symm
+
 @[simp] theorem hyperedgeEquiv_hyperedgeOf (f : H.Iso H') (d : H.D) :
     f.hyperedgeEquiv (H.hyperedgeOf d) = H'.hyperedgeOf (f.dart d) := (rfl)
+
 @[simp] theorem hyperedgeEquiv_symm_hyperedgeOf (f : H.Iso H') (d : H'.D) :
     f.hyperedgeEquiv.symm (H'.hyperedgeOf d) = H.hyperedgeOf (f.dart.symm d) := (rfl)
+
 @[simp] theorem hyperedgeEquiv_refl (H : Hypermap.{u}) :
     (refl H).hyperedgeEquiv = Equiv.refl H.Hyperedge := Equiv.ext (Quotient.ind fun _ ↦ rfl)
+
 theorem hyperedgeEquiv_trans (f : H.Iso H') (g : H'.Iso H'') :
     (f.trans g).hyperedgeEquiv = f.hyperedgeEquiv.trans g.hyperedgeEquiv :=
   Equiv.ext (Quotient.ind fun _ ↦ rfl)
@@ -403,12 +481,16 @@ theorem hyperedgeEquiv_trans (f : H.Iso H') (g : H'.Iso H'') :
 def faceEquiv (f : H.Iso H') : H.Face ≃ H'.Face :=
   Quotient.congr f.dart fun x y ↦ by
     rw [← f.permCongr_facePerm]; exact (Equiv.Perm.sameCycle_permCongr H.facePerm f.dart).symm
+
 @[simp] theorem faceEquiv_faceOf (f : H.Iso H') (d : H.D) :
     f.faceEquiv (H.faceOf d) = H'.faceOf (f.dart d) := (rfl)
+
 @[simp] theorem faceEquiv_symm_faceOf (f : H.Iso H') (d : H'.D) :
     f.faceEquiv.symm (H'.faceOf d) = H.faceOf (f.dart.symm d) := (rfl)
+
 @[simp] theorem faceEquiv_refl (H : Hypermap.{u}) :
     (refl H).faceEquiv = Equiv.refl H.Face := Equiv.ext (Quotient.ind fun _ ↦ rfl)
+
 theorem faceEquiv_trans (f : H.Iso H') (g : H'.Iso H'') :
     (f.trans g).faceEquiv = f.faceEquiv.trans g.faceEquiv := Equiv.ext (Quotient.ind fun _ ↦ rfl)
 
@@ -420,6 +502,7 @@ theorem faceEquiv_trans (f : H.Iso H') (g : H'.Iso H'') :
 def monodromyGroupEquiv (f : H.Iso H') : H.monodromyGroup ≃* H'.monodromyGroup :=
   (f.dart.permCongrHom.subgroupMap H.monodromyGroup).trans
     (MulEquiv.subgroupCongr f.map_monodromyGroup)
+
 @[simp] theorem coe_monodromyGroupEquiv_apply (f : H.Iso H') (g : H.monodromyGroup) :
     (f.monodromyGroupEquiv g : Equiv.Perm H'.D) = f.dart.permCongr g := by
   simp only [monodromyGroupEquiv, MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply,
@@ -437,23 +520,29 @@ private theorem isPretransitive_of_iso (f : H.Iso H')
 /-- Isomorphic hypermaps have the same number of darts. -/
 theorem card_D_eq (f : H.Iso H') : Fintype.card H.D = Fintype.card H'.D :=
   Fintype.card_congr f.dart
+
 /-- Isomorphic hypermaps have the same number of vertices. -/
 theorem vertexCount_eq (f : H.Iso H') : H.vertexCount = H'.vertexCount :=
   Fintype.card_congr f.vertexEquiv
+
 /-- Isomorphic hypermaps have the same number of hyperedges. -/
 theorem hyperedgeCount_eq (f : H.Iso H') : H.hyperedgeCount = H'.hyperedgeCount :=
   Fintype.card_congr f.hyperedgeEquiv
+
 /-- Isomorphic hypermaps have the same number of faces. -/
 theorem faceCount_eq (f : H.Iso H') : H.faceCount = H'.faceCount :=
   Fintype.card_congr f.faceEquiv
+
 @[simp] theorem vertexDegree_eq (f : H.Iso H') (v : H.Vertex) :
     H'.vertexDegree (f.vertexEquiv v) = H.vertexDegree v :=
   (card_filter_equiv f.dart f.vertexEquiv H.vertexOf H'.vertexOf
     (fun d ↦ (f.vertexEquiv_vertexOf d).symm) v).symm
+
 @[simp] theorem hyperedgeDegree_eq (f : H.Iso H') (e : H.Hyperedge) :
     H'.hyperedgeDegree (f.hyperedgeEquiv e) = H.hyperedgeDegree e :=
   (card_filter_equiv f.dart f.hyperedgeEquiv H.hyperedgeOf H'.hyperedgeOf
     (fun d ↦ (f.hyperedgeEquiv_hyperedgeOf d).symm) e).symm
+
 @[simp] theorem faceDegree_eq (f : H.Iso H') (q : H.Face) :
     H'.faceDegree (f.faceEquiv q) = H.faceDegree q :=
   (card_filter_equiv f.dart f.faceEquiv H.faceOf H'.faceOf
@@ -502,12 +591,14 @@ black and white vertices are `H.Vertex` and `H.Hyperedge`, and its cyclic orders
 @[simp] theorem facePerm_toBipartiteRibbonGraph :
     H.toBipartiteRibbonGraph.facePerm = H.facePerm⁻¹ := by
   rw [BipartiteRibbonGraph.facePerm_def, H.facePerm_def]; rfl
+
 @[simp] theorem faceCount_toBipartiteRibbonGraph :
     H.toBipartiteRibbonGraph.faceCount = H.faceCount := by
   rw [BipartiteRibbonGraph.faceCount_def, ← Nat.card_eq_fintype_card, ← orbitCount_def,
     H.facePerm_toBipartiteRibbonGraph]
   change orbitCount H.facePerm⁻¹ = H.faceCount
   rw [Equiv.Perm.orbitCount_inv, ← H.faceCount_eq_orbitCount]
+
 @[simp] theorem eulerChar_toBipartiteRibbonGraph :
     H.toBipartiteRibbonGraph.eulerChar = H.eulerChar := by
   rw [BipartiteRibbonGraph.eulerChar_def, H.eulerChar_def, H.faceCount_toBipartiteRibbonGraph,
@@ -527,10 +618,12 @@ private theorem closure_σ_α_inv_eq_monodromyGroup :
     H.toBipartiteRibbonGraph.rotationGroup = H.monodromyGroup := by
   rw [← BipartiteRibbonGraph.closure_pair_eq_rotationGroup]
   exact H.closure_σ_α_inv_eq_monodromyGroup
+
 @[simp] theorem isConnected_toBipartiteRibbonGraph_iff :
     H.toBipartiteRibbonGraph.IsConnected ↔ H.IsConnected := by
   rw [BipartiteRibbonGraph.isConnected_def, H.isConnected_iff,
     H.rotationGroup_toBipartiteRibbonGraph]; rfl
+
 @[simp] theorem genus_toBipartiteRibbonGraph :
     H.toBipartiteRibbonGraph.genus = H.genus := by
   rw [BipartiteRibbonGraph.genus_def, H.genus_def, H.eulerChar_toBipartiteRibbonGraph]
@@ -557,8 +650,10 @@ theorem IsConnected.two_sub_two_mul_genus {H : Hypermap.{u}} (hH : H.IsConnected
 
 @[simp] theorem toPermutationTriple_σ0 {n : ℕ} (ν : H.D ≃ Fin n) :
     (H.toPermutationTriple ν).σ0 = ν.permCongr H.σ := PermutationTriple.ofTwo_σ0 _ _
+
 @[simp] theorem toPermutationTriple_σ1 {n : ℕ} (ν : H.D ≃ Fin n) :
     (H.toPermutationTriple ν).σ1 = ν.permCongr H.α⁻¹ := PermutationTriple.ofTwo_σ1 _ _
+
 @[simp] theorem toPermutationTriple_σinf {n : ℕ} (ν : H.D ≃ Fin n) :
     (H.toPermutationTriple ν).σinf = ν.permCongr H.facePerm⁻¹ := by
   rw [toPermutationTriple, PermutationTriple.ofTwo_σinf, H.facePerm_def]
@@ -580,11 +675,13 @@ theorem isConnected_toPermutationTriple {n : ℕ} (ν : H.D ≃ Fin n) :
   rw [← H.toBipartiteRibbonGraph_toPermutationTriple ν,
     BipartiteRibbonGraph.isConnected_toPermutationTriple _ ν',
     H.isConnected_toBipartiteRibbonGraph_iff]
+
 @[simp] theorem eulerChar_toPermutationTriple {n : ℕ} (ν : H.D ≃ Fin n) :
     (H.toPermutationTriple ν).eulerChar = H.eulerChar := by
   let ν' : H.toBipartiteRibbonGraph.E ≃ Fin n := ν
   rw [← H.toBipartiteRibbonGraph_toPermutationTriple ν,
     BipartiteRibbonGraph.eulerChar_toPermutationTriple _ ν', H.eulerChar_toBipartiteRibbonGraph]
+
 @[simp] theorem genus_toPermutationTriple {n : ℕ} (ν : H.D ≃ Fin n) :
     (H.toPermutationTriple ν).genus = H.genus := by
   let ν' : H.toBipartiteRibbonGraph.E ≃ Fin n := ν
@@ -630,6 +727,7 @@ rotation `σ0`, and hyperedge rotation `σ1⁻¹`. -/
 
 @[simp] theorem toRibbonGraph_ofRibbonGraph (M : RibbonGraph.{u}) :
     (ofRibbonGraph M).toRibbonGraph M.isPerfectMatching_edgeRev = M := by cases M; rfl
+
 @[simp] theorem ofRibbonGraph_toRibbonGraph (H : Hypermap.{u}) (h : IsPerfectMatching H.α) :
     ofRibbonGraph (H.toRibbonGraph h) = H := by cases H; rfl
 
@@ -669,7 +767,9 @@ variable (H : Hypermap.{u})
 
 /-- A hypermap is Eulerian when every vertex has even degree. -/
 def IsEulerian : Prop := ∀ v : H.Vertex, Even (H.vertexDegree v)
+
 theorem isEulerian_def : H.IsEulerian ↔ ∀ v : H.Vertex, Even (H.vertexDegree v) := Iff.rfl
+
 @[grind =] theorem isEulerian_iff : H.IsEulerian ↔ ∀ v : H.Vertex, Even (H.vertexDegree v) :=
   Iff.rfl
 
@@ -714,13 +814,17 @@ dart `i : H.D` contributes mutually reverse darts `(i, false)` from `vertexOf i`
 
 @[simp] theorem vertexAdjGraph_src_false (i : H.D) :
     H.vertexAdjGraph.src (i, false) = H.vertexOf i := (rfl)
+
 @[simp] theorem vertexAdjGraph_src_true (i : H.D) :
     H.vertexAdjGraph.src (i, true) = H.vertexOf (H.α i) := (rfl)
+
 @[simp] theorem vertexAdjGraph_rev (i : H.D) (b : Bool) :
     H.vertexAdjGraph.rev (i, b) = (i, !b) := (rfl)
+
 @[simp] theorem vertexAdjGraph_tgt_false (i : H.D) :
     H.vertexAdjGraph.tgt (i, false) = H.vertexOf (H.α i) :=
   (H.vertexAdjGraph.tgt_def (i, false)).trans rfl
+
 @[simp] theorem vertexAdjGraph_tgt_true (i : H.D) :
     H.vertexAdjGraph.tgt (i, true) = H.vertexOf i :=
   (H.vertexAdjGraph.tgt_def (i, true)).trans rfl
@@ -729,9 +833,11 @@ dart `i : H.D` contributes mutually reverse darts `(i, false)` from `vertexOf i`
 step `i ↦ α i`. -/
 def IsBipartite : Prop :=
   ∃ χ : H.Vertex → Bool, ∀ i : H.D, χ (H.vertexOf (H.α i)) ≠ χ (H.vertexOf i)
+
 theorem isBipartite_def :
     H.IsBipartite ↔
       ∃ χ : H.Vertex → Bool, ∀ i : H.D, χ (H.vertexOf (H.α i)) ≠ χ (H.vertexOf i) := Iff.rfl
+
 @[grind =] theorem isBipartite_iff :
     H.IsBipartite ↔
       ∃ χ : H.Vertex → Bool, ∀ i : H.D, χ (H.vertexOf (H.α i)) ≠ χ (H.vertexOf i) := Iff.rfl
@@ -831,23 +937,32 @@ and `{1, 3}`) and a single degree-`4` hyperedge (`finRotate 4`). -/
   σ := Equiv.swap 0 2 * Equiv.swap 1 3; α := finRotate 4
 
 @[simp] theorem card_D_quadHypermap : Fintype.card quadHypermap.D = 4 := Fintype.card_fin 4
+
 @[simp] theorem isConnected_quadHypermap : quadHypermap.IsConnected := by
   rw [quadHypermap.isConnected_iff]
   exact ⟨⟨(0 : Fin 4)⟩, isPretransitive_of_finRotate_mem quadHypermap.α_mem_monodromyGroup⟩
+
 @[simp] theorem vertexCount_quadHypermap : quadHypermap.vertexCount = 2 := by decide
+
 @[simp] theorem hyperedgeCount_quadHypermap : quadHypermap.hyperedgeCount = 1 := by
   rw [quadHypermap.hyperedgeCount_eq_orbitCount]; exact (orbitCount_finRotate 4).trans rfl
+
 @[simp] theorem faceCount_quadHypermap : quadHypermap.faceCount = 1 := by decide
+
 @[simp] theorem eulerChar_quadHypermap : quadHypermap.eulerChar = 0 := by decide
+
 @[simp] theorem genus_quadHypermap : quadHypermap.genus = 1 := by decide
+
 @[simp] theorem isEulerian_quadHypermap : quadHypermap.IsEulerian := by
   rw [quadHypermap.isEulerian_iff]; intro v
   obtain ⟨d, rfl⟩ := quadHypermap.vertexOf_surjective v
   rw [(by decide : ∀ x : Fin 4, quadHypermap.vertexDegree (quadHypermap.vertexOf x) = 2) d]
   exact even_two
+
 @[simp] theorem isBipartite_quadHypermap : quadHypermap.IsBipartite :=
   quadHypermap.isBipartite_iff.mpr
     ⟨fun v ↦ decide (v = quadHypermap.vertexOf (0 : Fin 4)), by decide⟩
+
 @[simp] theorem hyperedgeDegree_quadHypermap (e : quadHypermap.Hyperedge) :
     quadHypermap.hyperedgeDegree e = 4 := by
   obtain ⟨d, rfl⟩ := quadHypermap.hyperedgeOf_surjective e
@@ -866,14 +981,20 @@ single degree-`3` hyperedge (`finRotate 3`), which is neither Eulerian nor bipar
   σ := 1; α := finRotate 3
 
 @[simp] theorem card_D_triangleHypermap : Fintype.card triangleHypermap.D = 3 := Fintype.card_fin 3
+
 @[simp] theorem isConnected_triangleHypermap : triangleHypermap.IsConnected := by
   rw [triangleHypermap.isConnected_iff]
   exact ⟨⟨(0 : Fin 3)⟩, isPretransitive_of_finRotate_mem triangleHypermap.α_mem_monodromyGroup⟩
+
 @[simp] theorem vertexCount_triangleHypermap : triangleHypermap.vertexCount = 3 := by decide
+
 @[simp] theorem hyperedgeCount_triangleHypermap : triangleHypermap.hyperedgeCount = 1 := by
   rw [triangleHypermap.hyperedgeCount_eq_orbitCount]; exact (orbitCount_finRotate 3).trans rfl
+
 @[simp] theorem faceCount_triangleHypermap : triangleHypermap.faceCount = 1 := by decide
+
 @[simp] theorem eulerChar_triangleHypermap : triangleHypermap.eulerChar = 2 := by decide
+
 @[simp] theorem genus_triangleHypermap : triangleHypermap.genus = 0 := by decide
 
 /-- `triangleHypermap` is not Eulerian (every vertex has degree `1`). -/

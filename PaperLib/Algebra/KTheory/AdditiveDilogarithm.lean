@@ -517,11 +517,13 @@ private lemma truncUnitZero_truncFirstOrder_isUnit {m : ℕ} [NeZero m] {s : R}
     (hs : IsDilogUnit R s) (c : R) :
     AdjoinRoot.truncUnitZero m (hs.truncFirstOrder (m := m) c).isUnit.unit = hs.isUnit.unit := by
   ext; simp
+
 private lemma truncUnitZero_truncFirstOrder_isUnit_one_sub {m : ℕ} [NeZero m] {s : R}
     (hs : IsDilogUnit R s) (c : R) :
     AdjoinRoot.truncUnitZero m (hs.truncFirstOrder (m := m) c).isUnit_one_sub.unit =
       hs.isUnit_one_sub.unit := by
   ext; simp [Nat.pos_of_ne_zero (NeZero.ne m)]
+
 /-- Logarithmic exterior pairing $\ell(u, v) = \ell_2(u)\ell_1(v) - \ell_2(v)\ell_1(u)$ on
 $(R[t]/(t^3))^\times \times (R[t]/(t^3))^\times$ when $2 \in R^\times$. -/
 noncomputable def ellPairing (h2 : IsUnit (2 : R))
@@ -600,6 +602,7 @@ theorem additiveDilogGen_def {m : ℕ} [NeZero m] (h2 : IsUnit (2 : R))
       -((↑h2.unit⁻¹ : R) * (truncCoeff m 1 x) ^ 3 *
         (↑(AdjoinRoot.truncUnitZero m hx.isUnit.unit)⁻¹ : R) ^ 2 *
         (↑(AdjoinRoot.truncUnitZero m hx.isUnit_one_sub.unit)⁻¹ : R) ^ 2) := by rfl
+
 /-- For every $x \in (R[t]/(t^3))^\flat$ with $2 \in R^\times$, evaluating the logarithmic
 exterior pairing on $(1 - x, x)$ yields $\ell i_2(x)$ independently of $t_2(x)$. -/
 theorem ellPairing_one_sub_self_eq_additiveDilogGen (h2 : IsUnit (2 : R))
@@ -631,6 +634,7 @@ theorem ellPairing_one_sub_self_eq_additiveDilogGen (h2 : IsUnit (2 : R))
   linear_combination
     -(h * a ^ 3 * si ^ 2 * ti ^ 2) * hsum + (h * a ^ 3 * si * ti ^ 2) * hus +
       (h * a ^ 3 * si ^ 2 * ti) * hu1s
+
 /-- Evaluating the lifted logarithmic wedge homomorphism $\bar{\ell} : \Lambda^2 R_3^\times \to+ R$
 on $(1 - x) \wedge x$ for $x \in (R[t]/(t^3))^\flat$ yields $\ell i_2(x)$. -/
 theorem ellWedgeHom_one_sub_self_eq_additiveDilogGen (h2 : IsUnit (2 : R))
@@ -639,6 +643,7 @@ theorem ellWedgeHom_one_sub_self_eq_additiveDilogGen (h2 : IsUnit (2 : R))
     ellWedgeHom h2 (wedge2 hx.isUnit_one_sub.unit hx.isUnit.unit) =
       additiveDilogGen h2 x hx := by
   rw [ellWedgeHom_wedge2, ellPairing_one_sub_self_eq_additiveDilogGen]
+
 /-- Explicit evaluation of $\ell i_2(s + c t)$ in $R[t]/(t^m)$ for $m > 1$ and $s \in R^\flat$. -/
 theorem additiveDilogGen_truncFirstOrder {m : ℕ} [NeZero m] (hm : 1 < m) (h2 : IsUnit (2 : R))
     {s : R} (hs : IsDilogUnit R s) (c : R) :
@@ -647,6 +652,7 @@ theorem additiveDilogGen_truncFirstOrder {m : ℕ} [NeZero m] (hm : 1 < m) (h2 :
         (↑hs.isUnit_one_sub.unit⁻¹ : R) ^ 2) := by
   rw [additiveDilogGen_def, AdjoinRoot.truncCoeff_one_truncFirstOrder hm,
     truncUnitZero_truncFirstOrder_isUnit hs, truncUnitZero_truncFirstOrder_isUnit_one_sub hs]
+
 /-- Truncation invariance of $\ell i_2$: for $2 \le m \le n$, $\ell i_2$ is preserved along
 `AdjoinRoot.truncQuot`. -/
 theorem additiveDilogGen_truncQuot {m n : ℕ} [NeZero m] [NeZero n] (hm : 1 < m) (hmn : m ≤ n)
@@ -666,21 +672,25 @@ theorem additiveDilogGen_truncQuot {m n : ℕ} [NeZero m] [NeZero n] (hm : 1 < m
     ext; simp [truncCoeff_truncQuot_of_lt hmn hm0, hm0, Nat.pos_of_ne_zero (NeZero.ne n)]
   rw [additiveDilogGen_def, additiveDilogGen_def, hu0, hu1,
     truncCoeff_truncQuot_of_lt hmn hm]
+
 private lemma truncCoeff_eq_zero_of_le {m i : ℕ} (hi : m ≤ i) (z : AdjoinRoot ((X : R[X]) ^ m)) :
     truncCoeff m i z = 0 := by
   induction z using AdjoinRoot.induction_on with | ih p => simp [show ¬ i < m by omega]
+
 private lemma truncRescale_truncUnitZero_isUnit {m : ℕ} [NeZero m] {lam : R}
     {x : AdjoinRoot ((X : R[X]) ^ m)} (hx : IsDilogUnit (AdjoinRoot ((X : R[X]) ^ m)) x) :
     AdjoinRoot.truncUnitZero m
       (hx.map (AdjoinRoot.truncRescale m lam).toRingHom).isUnit.unit =
       AdjoinRoot.truncUnitZero m hx.isUnit.unit := by
   ext; simp [AdjoinRoot.truncCoeff_truncRescale (Nat.pos_of_ne_zero (NeZero.ne m))]
+
 private lemma truncRescale_truncUnitZero_isUnit_one_sub {m : ℕ} [NeZero m] {lam : R}
     {x : AdjoinRoot ((X : R[X]) ^ m)} (hx : IsDilogUnit (AdjoinRoot ((X : R[X]) ^ m)) x) :
     AdjoinRoot.truncUnitZero m
       (hx.map (AdjoinRoot.truncRescale m lam).toRingHom).isUnit_one_sub.unit =
       AdjoinRoot.truncUnitZero m hx.isUnit_one_sub.unit := by
   ext; simp [AdjoinRoot.truncCoeff_truncRescale (Nat.pos_of_ne_zero (NeZero.ne m))]
+
 /-- Under tangent rescaling $\rho_\lambda : R[t]/(t^m) \to R[t]/(t^m)$ ($m \ne 0$), the
 characteristic-zero additive dilogarithm generator $\ell i_2$ scales homogeneously of weight
 $3$. -/
@@ -698,6 +708,7 @@ theorem additiveDilogGen_truncRescale {m : ℕ} [NeZero m] (h2 : IsUnit (2 : R))
     rw [additiveDilogGen_def, additiveDilogGen_def,
       truncCoeff_eq_zero_of_le hm1, truncCoeff_eq_zero_of_le hm1]
     ring
+
 /-- Kontsevich's $1\frac{1}{2}$-logarithm polynomial
 $\pounds_1(X) = \sum_{k=1}^{p-1} k^{-1} X^k \in R[X]$ when $(p - 1)! \in R^\times$ (vanishing for
 $p \le 1$). -/
@@ -726,10 +737,12 @@ $1 \le i < p$ and $0$ otherwise. -/
     (kontsevichLogPoly p hfact).coeff i =
       if 1 ≤ i ∧ i < p then factorialInvNat hfact i else 0 := by
   simp [kontsevichLogPoly_def, Finsupp.single_apply]
+
 /-- Kontsevich's $1\frac{1}{2}$-logarithm vanishes at $0 \in R$. -/
 @[simp, grind =] theorem kontsevichLog_zero (p : ℕ)
     (hfact : IsUnit (((p - 1).factorial : ℕ) : R)) : kontsevichLog p hfact 0 = 0 := by
   rw [kontsevichLog_def, ← Polynomial.coeff_zero_eq_eval_zero, coeff_kontsevichLogPoly]; simp
+
 /-- Coefficient formula for the formal derivative of Kontsevich's polynomial $\pounds_1(X)$. -/
 theorem coeff_derivative_kontsevichLogPoly {p : ℕ}
     (hfact : IsUnit (((p - 1).factorial : ℕ) : R)) (i : ℕ) :
@@ -742,6 +755,7 @@ theorem coeff_derivative_kontsevichLogPoly {p : ℕ}
       factorialInvNat_mul hfact (by omega) hi]
   · have hcond : ¬ (1 ≤ i + 1 ∧ i + 1 < p) := by omega
     rw [ite_eq_right hcond, ite_eq_right hi, zero_mul]
+
 /-- The formal derivative of Kontsevich's polynomial $\pounds_1(X)$ equals
 $\sum_{j=0}^{p-2} X^j \in R[X]$. -/
 theorem derivative_kontsevichLogPoly {p : ℕ} (hfact : IsUnit (((p - 1).factorial : ℕ) : R)) :
@@ -753,6 +767,7 @@ theorem derivative_kontsevichLogPoly {p : ℕ} (hfact : IsUnit (((p - 1).factori
   by_cases hi : i + 1 < p
   · rw [ite_eq_left hi, ite_eq_left (by omega)]
   · rw [ite_eq_right hi, ite_eq_right (by omega)]
+
 /-- Formal derivative telescoping identity for Kontsevich's polynomial ($p \ge 1$):
 $(1 - X)\pounds_1'(X) = 1 - X^{p-1}$ in $R[X]$. -/
 theorem one_sub_X_mul_derivative_kontsevichLogPoly {p : ℕ} (hp : 1 ≤ p)
@@ -787,6 +802,7 @@ theorem one_sub_X_mul_derivative_kontsevichLogPoly {p : ℕ} (hp : 1 ≤ p)
         _ = 1 - Polynomial.X ^ (n - 1 + 1) := by rw [pow_succ]
         _ = 1 - Polynomial.X ^ n := by rw [hn1]
   exact htel p hp
+
 /-- When $(p : R) = 0$ and $(p - 1)! \in R^\times$, the factorial inverses satisfy
 $(p - k)^{-1} = -k^{-1}$ in $R$ for $1 \le k < p$. -/
 theorem factorialInvNat_sub_of_char_eq_zero {p k : ℕ}
@@ -802,6 +818,7 @@ theorem factorialInvNat_sub_of_char_eq_zero {p k : ℕ}
     _ = -(factorialInvNat hfact (p - k) * -(k : R)) * factorialInvNat hfact k := by ring
     _ = -1 * factorialInvNat hfact k := by rw [h1]
     _ = -factorialInvNat hfact k := by ring
+
 /-- Inversion symmetry for Kontsevich's $1\frac{1}{2}$-logarithm: when $(p : R) = 0$,
 $u^p \pounds_1(u^{-1}) = -\pounds_1(u)$ for all $u \in R^\times$. -/
 theorem pow_mul_kontsevichLog_inv {p : ℕ} (hfact : IsUnit (((p - 1).factorial : ℕ) : R))
@@ -825,6 +842,7 @@ theorem pow_mul_kontsevichLog_inv {p : ℕ} (hfact : IsUnit (((p - 1).factorial 
         = factorialInvNat hfact k * ((u : R) ^ p * (↑u⁻¹ : R) ^ k) := by ring
       _ = factorialInvNat hfact k * (u : R) ^ (p - k) := by rw [hpow]
       _ = -(-factorialInvNat hfact k * (u : R) ^ (p - k)) := by ring
+
 /-- When $(p : R) = 0$ and $2 \in R^\times$, Kontsevich's $1\frac{1}{2}$-logarithm satisfies
 $\pounds_1(1) = 0$. -/
 theorem kontsevichLog_one_eq_zero {p : ℕ} (hfact : IsUnit (((p - 1).factorial : ℕ) : R))
@@ -835,6 +853,7 @@ theorem kontsevichLog_one_eq_zero {p : ℕ} (hfact : IsUnit (((p - 1).factorial 
   have h2inv : (↑h2.unit⁻¹ : R) * (2 : R) = 1 := by
     have h := h2.unit.inv_mul; rwa [IsUnit.unit_spec] at h
   linear_combination (↑h2.unit⁻¹ : R) * hinv - kontsevichLog p hfact 1 * h2inv
+
 /-- Characteristic-$p$ additive dilogarithm generator
 $\ell i_2^{(p)}(x) = \frac{t_1(x)^p}{t_0(x)^p (1 - t_0(x))^p} \pounds_1(t_0(x))$ for
 $x \in (R[t]/(t^m))^\flat$ ($m \ne 0$, $(p - 1)! \in R^\times$). -/
@@ -1006,11 +1025,14 @@ section DilogWitnesses
 
 /-- Witness that not every rational number belongs to $\mathbb{Q}^\flat$. -/
 theorem exists_not_isDilogUnit_rat : ∃ x : ℚ, ¬ IsDilogUnit ℚ x := ⟨0, not_isDilogUnit_zero⟩
+
 /-- Over $\mathbb{Q}$, $1 / 2$ is a dilogarithmic unit. -/
 theorem isDilogUnit_half_rat : IsDilogUnit ℚ (1 / 2 : ℚ) := by
   rw [isDilogUnit_iff]; exact isUnit_iff_ne_zero.2 (by norm_num)
+
 /-- Witness that $\mathbb{Q}^\flat$ is nonempty. -/
 theorem exists_isDilogUnit_rat : ∃ x : ℚ, IsDilogUnit ℚ x := ⟨1 / 2, isDilogUnit_half_rat⟩
+
 /-- Over $\mathbb{Q}$, the characteristic-zero additive dilogarithm generator
 $\ell i_2(1 / 2 + t)$ in $\mathbb{Q}[t]/(t^2)$ evaluates to $-8$. -/
 theorem additiveDilogGen_half_one_rat :
@@ -1028,6 +1050,7 @@ theorem additiveDilogGen_half_one_rat :
     have hm := isDilogUnit_half_rat.isUnit_one_sub.unit.mul_inv
     rw [IsUnit.unit_spec] at hm; linear_combination (2 : ℚ) * hm
   rw [h2i, hsi, h1si]; norm_num
+
 /-- Over $\mathbb{Q}$, the characteristic-zero additive dilogarithm generator
 $\ell i_2(1 / 2 + t)$ in $\mathbb{Q}[t]/(t^3)$ evaluates to $-8$. -/
 theorem additiveDilogGen_half_one_rat_three :
@@ -1037,12 +1060,15 @@ theorem additiveDilogGen_half_one_rat_three :
   rw [additiveDilogGen_truncFirstOrder (by decide : 1 < 3) _ isDilogUnit_half_rat,
     ← additiveDilogGen_half_one_rat,
     additiveDilogGen_truncFirstOrder (by decide : 1 < 2) _ isDilogUnit_half_rat]
+
 /-- In $\mathbb{Z}/5\mathbb{Z}$, $(5 - 1)! = 24$ is a unit. -/
 theorem isUnit_factorial_four_zmod5 : IsUnit (((5 - 1).factorial : ℕ) : ZMod 5) :=
   ⟨⟨24, 24, by decide, by decide⟩, rfl⟩
+
 /-- In $\mathbb{Z}/5\mathbb{Z}$, $2$ is a dilogarithmic unit. -/
 theorem isDilogUnit_two_zmod5 : IsDilogUnit (ZMod 5) (2 : ZMod 5) :=
   ⟨⟨-2, 2, by decide, by decide⟩, by decide⟩
+
 /-- In $\mathbb{Z}/5\mathbb{Z}$, Kontsevich's $1\frac{1}{2}$-logarithm $\pounds_1(2)$ evaluates to
 $4$. -/
 theorem kontsevichLog_two_zmod5 :
@@ -1069,6 +1095,7 @@ theorem kontsevichLog_two_zmod5 :
     Finset.mem_singleton, OfNat.one_ne_ofNat, Nat.reduceEqDiff, not_false_eq_true, or_self,
     Finset.sum_singleton, h1, h2, h3, h4]
   decide
+
 /-- In $\mathbb{Z}/5\mathbb{Z}$, the characteristic-$5$ additive dilogarithm generator
 $\ell i_2^{(5)}(2 + t)$ in $(\mathbb{Z}/5\mathbb{Z})[t]/(t^2)$ evaluates to $3$. -/
 theorem charPAdditiveDilogGen_two_one_zmod5 :

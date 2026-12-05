@@ -44,12 +44,16 @@ variable {X : Type*}
 /-- A binary function $d : X \to X \to \mathbb{R}$ is a *symmetric premetric* if it is a
 premetric satisfying $d(x, y) = d(y, x)$ for all $x, y \in X$. -/
 def IsSymmetricPremetric (d : X → X → ℝ) : Prop := IsPremetric d ∧ ∀ x y, d x y = d y x
+
 lemma isSymmetricPremetric_def (d : X → X → ℝ) :
     IsSymmetricPremetric d = (IsPremetric d ∧ ∀ x y, d x y = d y x) := rfl
+
 @[simp, grind =] lemma isSymmetricPremetric_iff {d : X → X → ℝ} :
     IsSymmetricPremetric d ↔ IsPremetric d ∧ ∀ x y, d x y = d y x := Iff.rfl
+
 lemma IsSymmetricPremetric.isPremetric {d : X → X → ℝ} (hd : IsSymmetricPremetric d) :
     IsPremetric d := hd.1
+
 lemma IsSymmetricPremetric.symm {d : X → X → ℝ} (hd : IsSymmetricPremetric d) (x y : X) :
     d x y = d y x := hd.2 x y
 
@@ -60,14 +64,19 @@ theorem IsSymmetricPremetric.dualPremetric_eq {d : X → X → ℝ} (hd : IsSymm
 /-- A binary function $d : X \to X \to \mathbb{R}$ is a *pseudometric* if it is a symmetric
 quasi-pseudometric. -/
 def IsPseudometric (d : X → X → ℝ) : Prop := IsQuasiPseudometric d ∧ ∀ x y, d x y = d y x
+
 lemma isPseudometric_def (d : X → X → ℝ) :
     IsPseudometric d = (IsQuasiPseudometric d ∧ ∀ x y, d x y = d y x) := rfl
+
 @[simp, grind =] lemma isPseudometric_iff {d : X → X → ℝ} :
     IsPseudometric d ↔ IsQuasiPseudometric d ∧ ∀ x y, d x y = d y x := Iff.rfl
+
 lemma IsPseudometric.isQuasiPseudometric {d : X → X → ℝ} (hd : IsPseudometric d) :
     IsQuasiPseudometric d := hd.1
+
 lemma IsPseudometric.isSymmetricPremetric {d : X → X → ℝ} (hd : IsPseudometric d) :
     IsSymmetricPremetric d := ⟨hd.1.isPremetric, hd.2⟩
+
 lemma IsPseudometric.symm {d : X → X → ℝ} (hd : IsPseudometric d) (x y : X) :
     d x y = d y x := hd.2 x y
 
@@ -84,13 +93,18 @@ theorem isPseudometric_symmetrizeDist {d : X → X → ℝ} (hd : IsQuasiPseudom
 /-- A binary function $d : X \to X \to \mathbb{R}$ is a *metric distance function* if it is a
 point-separating pseudometric ($d(x, y) = 0 \implies x = y$). -/
 def IsMetricDist (d : X → X → ℝ) : Prop := IsPseudometric d ∧ ∀ ⦃x y⦄, d x y = 0 → x = y
+
 lemma isMetricDist_def (d : X → X → ℝ) :
     IsMetricDist d = (IsPseudometric d ∧ ∀ ⦃x y⦄, d x y = 0 → x = y) := rfl
+
 @[simp, grind =] lemma isMetricDist_iff {d : X → X → ℝ} :
     IsMetricDist d ↔ IsPseudometric d ∧ ∀ ⦃x y⦄, d x y = 0 → x = y := Iff.rfl
+
 lemma IsMetricDist.isPseudometric {d : X → X → ℝ} (hd : IsMetricDist d) : IsPseudometric d := hd.1
+
 lemma IsMetricDist.eq_of_eq_zero {d : X → X → ℝ} (hd : IsMetricDist d) {x y : X}
     (h : d x y = 0) : x = y := hd.2 h
+
 lemma IsMetricDist.isWeakMetric {d : X → X → ℝ} (hd : IsMetricDist d) : Metric.IsWeakMetric d :=
   ⟨hd.1.isQuasiPseudometric, hd.2⟩
 
@@ -114,8 +128,10 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 $\overline{B}^+_d(x, \varepsilon)$ is closed in $X$ for all $x \in X$ and $\varepsilon > 0$. -/
 def HasClosedBalls (d : X → X → ℝ) : Prop :=
   ∀ x : X, ∀ ε : ℝ, 0 < ε → IsClosed (forwardClosedBall d x ε)
+
 lemma hasClosedBalls_def (d : X → X → ℝ) :
     HasClosedBalls d = (∀ x : X, ∀ ε : ℝ, 0 < ε → IsClosed (forwardClosedBall d x ε)) := rfl
+
 @[simp, grind =] lemma hasClosedBalls_iff {d : X → X → ℝ} :
     HasClosedBalls d ↔ ∀ x : X, ∀ ε : ℝ, 0 < ε → IsClosed (forwardClosedBall d x ε) := Iff.rfl
 
@@ -139,33 +155,41 @@ theorem HasClosedBalls.isClosed_forwardClosedBall_of_nonneg {d : X → X → ℝ
 /-- Right continuity of $d : X \to X \to \mathbb{R}$: $y \mapsto d(x, y)$ is continuous for all
 $x \in X$. -/
 def IsRightContinuousPremetric (d : X → X → ℝ) : Prop := ∀ x : X, Continuous (fun y ↦ d x y)
+
 lemma isRightContinuousPremetric_def (d : X → X → ℝ) :
     IsRightContinuousPremetric d = (∀ x : X, Continuous (fun y ↦ d x y)) := rfl
+
 @[simp, grind =] lemma isRightContinuousPremetric_iff {d : X → X → ℝ} :
     IsRightContinuousPremetric d ↔ ∀ x : X, Continuous (fun y ↦ d x y) := Iff.rfl
 
 /-- Left continuity of $d : X \to X \to \mathbb{R}$: $x \mapsto d(x, y)$ is continuous for all
 $y \in X$. -/
 def IsLeftContinuousPremetric (d : X → X → ℝ) : Prop := ∀ y : X, Continuous (fun x ↦ d x y)
+
 lemma isLeftContinuousPremetric_def (d : X → X → ℝ) :
     IsLeftContinuousPremetric d = (∀ y : X, Continuous (fun x ↦ d x y)) := rfl
+
 @[simp, grind =] lemma isLeftContinuousPremetric_iff {d : X → X → ℝ} :
     IsLeftContinuousPremetric d ↔ ∀ y : X, Continuous (fun x ↦ d x y) := Iff.rfl
 
 /-- Separate continuity of $d : X \to X \to \mathbb{R}$: left- and right-continuous. -/
 def IsSeparatelyContinuousPremetric (d : X → X → ℝ) : Prop :=
   IsLeftContinuousPremetric d ∧ IsRightContinuousPremetric d
+
 lemma isSeparatelyContinuousPremetric_def (d : X → X → ℝ) :
     IsSeparatelyContinuousPremetric d =
       (IsLeftContinuousPremetric d ∧ IsRightContinuousPremetric d) := rfl
+
 @[simp, grind =] lemma isSeparatelyContinuousPremetric_iff {d : X → X → ℝ} :
     IsSeparatelyContinuousPremetric d ↔
       IsLeftContinuousPremetric d ∧ IsRightContinuousPremetric d := Iff.rfl
 
 /-- Joint continuity of $d : X \to X \to \mathbb{R}$ on $X \times X$. -/
 def IsContinuousPremetric (d : X → X → ℝ) : Prop := Continuous (fun p : X × X ↦ d p.1 p.2)
+
 lemma isContinuousPremetric_def (d : X → X → ℝ) :
     IsContinuousPremetric d = Continuous (fun p : X × X ↦ d p.1 p.2) := rfl
+
 @[simp, grind =] lemma isContinuousPremetric_iff {d : X → X → ℝ} :
     IsContinuousPremetric d ↔ Continuous (fun p : X × X ↦ d p.1 p.2) := Iff.rfl
 
@@ -302,11 +326,13 @@ def GeneratesPremetricTopology [TopologicalSpace X] (𝒟 : Set (X → X → ℝ
   ‹TopologicalSpace X› =
     TopologicalSpace.generateFrom
       {U : Set X | ∃ d ∈ 𝒟, ∃ x : X, ∃ ε : ℝ, 0 < ε ∧ U = forwardOpenBall d x ε}
+
 lemma generatesPremetricTopology_def [TopologicalSpace X] (𝒟 : Set (X → X → ℝ)) :
     GeneratesPremetricTopology 𝒟 =
       (‹TopologicalSpace X› =
         TopologicalSpace.generateFrom
           {U : Set X | ∃ d ∈ 𝒟, ∃ x : X, ∃ ε : ℝ, 0 < ε ∧ U = forwardOpenBall d x ε}) := rfl
+
 @[simp, grind =] lemma generatesPremetricTopology_iff [TopologicalSpace X] {𝒟 : Set (X → X → ℝ)} :
     GeneratesPremetricTopology 𝒟 ↔
       ‹TopologicalSpace X› =
@@ -316,8 +342,10 @@ lemma generatesPremetricTopology_def [TopologicalSpace X] (𝒟 : Set (X → X �
 /-- A single function $d$ on $(X, \tau)$ *generates the topology* if $\{d\}$ generates $\tau$. -/
 def GeneratesSinglePremetricTopology [TopologicalSpace X] (d : X → X → ℝ) : Prop :=
   GeneratesPremetricTopology ({d} : Set (X → X → ℝ))
+
 lemma generatesSinglePremetricTopology_def [TopologicalSpace X] (d : X → X → ℝ) :
     GeneratesSinglePremetricTopology d = GeneratesPremetricTopology ({d} : Set (X → X → ℝ)) := rfl
+
 @[simp, grind =] lemma generatesSinglePremetricTopology_iff [TopologicalSpace X] {d : X → X → ℝ} :
     GeneratesSinglePremetricTopology d ↔ GeneratesPremetricTopology ({d} : Set (X → X → ℝ)) :=
   Iff.rfl
@@ -560,6 +588,7 @@ $d(x, y) = \sup_{n \in \mathbb{N}} \min\bigl(d_n(x, y),\, 2^{-(n+1)}\bigr)$ of a
 binary functions $d_n : X \to X \to \mathbb{R}$. -/
 noncomputable def countableSupPremetric (seq : ℕ → X → X → ℝ) (x y : X) : ℝ :=
   ⨆ n : ℕ, min (seq n x y) ((1 : ℝ) / (2 : ℝ) ^ (n + 1))
+
 lemma countableSupPremetric_def (seq : ℕ → X → X → ℝ) (x y : X) :
     countableSupPremetric seq x y = ⨆ n : ℕ, min (seq n x y) ((1 : ℝ) / (2 : ℝ) ^ (n + 1)) := rfl
 
@@ -783,8 +812,10 @@ theorem generatesSinglePremetricTopology_countableSupPremetric [TopologicalSpace
 
 /-- Dyadic scaling $2^{-n} d(x, y)$ of a binary function $d : X \to X \to \mathbb{R}$. -/
 noncomputable def dyadicScalePremetric (n : ℕ) (d : X → X → ℝ) (x y : X) : ℝ := d x y / (2 : ℝ) ^ n
+
 lemma dyadicScalePremetric_def (n : ℕ) (d : X → X → ℝ) :
     dyadicScalePremetric n d = fun x y ↦ d x y / (2 : ℝ) ^ n := rfl
+
 @[simp, grind =] lemma dyadicScalePremetric_apply (n : ℕ) (d : X → X → ℝ) (x y : X) :
     dyadicScalePremetric n d x y = d x y / (2 : ℝ) ^ n := rfl
 

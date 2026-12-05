@@ -67,7 +67,9 @@ theorem haarLevel_of_two_le {i : ℕ} (hi : 2 ≤ i) : haarLevel i = Nat.log 2 (
   ite_eq_right (by omega)
 
 @[simp, grind =] theorem haarLevel_zero : haarLevel 0 = 0 := by rfl
+
 @[simp, grind =] theorem haarLevel_one : haarLevel 1 = 0 := by rfl
+
 @[simp, grind =] theorem haarLevel_two : haarLevel 2 = 0 := by
   rw [haarLevel_of_two_le le_rfl]; simp
 
@@ -87,7 +89,9 @@ theorem haarScale_of_le_one {i : ℕ} (hi : i ≤ 1) : haarScale i = 1 := by
   rw [haarScale_def, haarLevel_of_le_one hi, pow_zero]
 
 @[simp, grind =] theorem haarScale_zero : haarScale 0 = 1 := by rfl
+
 @[simp, grind =] theorem haarScale_one : haarScale 1 = 1 := by rfl
+
 @[simp, grind =] theorem haarScale_two : haarScale 2 = 1 := by
   rw [haarScale_def, haarLevel_two, pow_zero]
 
@@ -112,7 +116,9 @@ theorem haarTrans_of_two_le {i : ℕ} (hi : 2 ≤ i) : haarTrans i = i - 1 - haa
   ite_eq_right (by omega)
 
 @[simp, grind =] theorem haarTrans_zero : haarTrans 0 = 0 := by rfl
+
 @[simp, grind =] theorem haarTrans_one : haarTrans 1 = 0 := by rfl
+
 @[simp, grind =] theorem haarTrans_two : haarTrans 2 = 0 := by
   rw [haarTrans_of_two_le le_rfl, haarScale_two]
 

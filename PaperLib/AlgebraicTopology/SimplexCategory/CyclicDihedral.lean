@@ -90,6 +90,7 @@ private lemma eq_id_of_simplex_comp_eq_id {n : ℕ} {φ ψ : ⦋n⦌ ⟶ ⦋n⦌
 namespace ReflexiveCategory
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := (rfl)
+
 @[simp] theorem mk_len (x : ReflexiveCategory) : mk x.len = x := (rfl)
 
 /-- Morphisms `n ⟶ m` in `ReflexiveCategory`, representing `(refl n)^reflect ≫ simplex`. -/
@@ -115,22 +116,30 @@ instance smallCategory : SmallCategory.{0} ReflexiveCategory where
     · exact Bool.xor_assoc ε₁ ε₂ ε₃
 
 @[simp] theorem id_simplex (n : ReflexiveCategory) : (𝟙 n : n ⟶ n).simplex = 𝟙 ⦋n.len⦌ := (rfl)
+
 @[simp] theorem id_reflect (n : ReflexiveCategory) : (𝟙 n : n ⟶ n).reflect = false := (rfl)
+
 @[simp] theorem comp_simplex {n m k : ReflexiveCategory} (f : n ⟶ m) (g : m ⟶ k) :
     (f ≫ g).simplex =
       (if g.reflect then SimplexCategory.rev.map f.simplex else f.simplex) ≫ g.simplex := (rfl)
+
 @[simp] theorem comp_reflect {n m k : ReflexiveCategory} (f : n ⟶ m) (g : m ⟶ k) :
     (f ≫ g).reflect = (f.reflect ^^ g.reflect) := (rfl)
+
 @[ext] theorem hom_ext {n m : ReflexiveCategory} {f g : n ⟶ m}
     (hs : f.simplex = g.simplex) (hr : f.reflect = g.reflect) : f = g := Hom.ext hs hr
 
 /-- Lift of a simplex morphism `φ : a ⟶ b` into `ReflexiveCategory`. -/
 @[expose] def ofSimplexHom {a b : SimplexCategory} (φ : a ⟶ b) : mk a.len ⟶ mk b.len := ⟨φ, false⟩
+
 @[simp] theorem ofSimplexHom_simplex {a b : SimplexCategory} (φ : a ⟶ b) :
     (ofSimplexHom φ).simplex = φ := (rfl)
+
 @[simp] theorem ofSimplexHom_reflect {a b : SimplexCategory} (φ : a ⟶ b) :
     (ofSimplexHom φ).reflect = false := (rfl)
+
 @[simp] theorem ofSimplexHom_id (a : SimplexCategory) : ofSimplexHom (𝟙 a) = 𝟙 (mk a.len) := (rfl)
+
 @[simp] theorem ofSimplexHom_comp {a b c : SimplexCategory} (f : a ⟶ b) (g : b ⟶ c) :
     ofSimplexHom (f ≫ g) = ofSimplexHom f ≫ ofSimplexHom g := by ext <;> simp
 
@@ -141,21 +150,28 @@ instance smallCategory : SmallCategory.{0} ReflexiveCategory where
 
 @[simp, grind =] theorem toReflexive_obj (a : SimplexCategory) :
     toReflexive.obj a = mk a.len := (rfl)
+
 theorem toReflexive_map_def {a b : SimplexCategory} (φ : a ⟶ b) :
     (toReflexive.map φ : mk a.len ⟶ mk b.len) = ofSimplexHom φ := (rfl)
+
 theorem toReflexive_map_id (n : ℕ) : toReflexive.map (𝟙 ⦋n⦌) = 𝟙 (mk n) := (rfl)
+
 theorem toReflexive_map_comp {a b c : SimplexCategory} (f : a ⟶ b) (g : b ⟶ c) :
     (toReflexive.map (f ≫ g) : mk a.len ⟶ mk c.len) = toReflexive.map f ≫ toReflexive.map g :=
   ofSimplexHom_comp f g
+
 instance instFaithfulToReflexive : toReflexive.Faithful where
   map_injective h := congrArg Hom.simplex h
 
 /-- Coface morphism `mk n ⟶ mk (n + 1)` in `ReflexiveCategory`. -/
 def δ {n : ℕ} (i : Fin (n + 2)) : mk n ⟶ mk (n + 1) := ofSimplexHom (SimplexCategory.δ i)
+
 /-- Codegeneracy morphism `mk (n + 1) ⟶ mk n` in `ReflexiveCategory`. -/
 def σ {n : ℕ} (i : Fin (n + 1)) : mk (n + 1) ⟶ mk n := ofSimplexHom (SimplexCategory.σ i)
+
 @[simp, grind =] theorem toReflexive_map_δ {n : ℕ} (i : Fin (n + 2)) :
     toReflexive.map (SimplexCategory.δ i) = δ i := (rfl)
+
 @[simp, grind =] theorem toReflexive_map_σ {n : ℕ} (i : Fin (n + 1)) :
     toReflexive.map (SimplexCategory.σ i) = σ i := (rfl)
 
@@ -164,19 +180,28 @@ def σ {n : ℕ} (i : Fin (n + 1)) : mk (n + 1) ⟶ mk n := ofSimplexHom (Simple
   hom := ⟨𝟙 ⦋n⦌, ε⟩; inv := ⟨𝟙 ⦋n⦌, ε⟩
   hom_inv_id := by ext <;> cases ε <;> simp
   inv_hom_id := by ext <;> cases ε <;> simp
+
 @[simp] theorem reflBool_hom_simplex (n : ℕ) (ε : Bool) : (reflBool n ε).hom.simplex = 𝟙 ⦋n⦌ :=
   (rfl)
+
 @[simp] theorem reflBool_hom_reflect (n : ℕ) (ε : Bool) : (reflBool n ε).hom.reflect = ε := (rfl)
+
 @[simp] theorem reflBool_false (n : ℕ) : reflBool n false = Iso.refl (mk n) := by ext <;> simp
 
 /-- Fundamental order-reversal involution `refl n : mk n ≅ mk n` in `ReflexiveCategory`. -/
 @[expose] def refl (n : ℕ) : mk n ≅ mk n := reflBool n true
+
 theorem refl_def (n : ℕ) : refl n = reflBool n true := (rfl)
+
 @[simp] theorem refl_hom_simplex (n : ℕ) : (refl n).hom.simplex = 𝟙 ⦋n⦌ := (rfl)
+
 @[simp] theorem refl_hom_reflect (n : ℕ) : (refl n).hom.reflect = true := (rfl)
+
 @[simp] theorem refl_symm (n : ℕ) : (refl n).symm = refl n := rfl
+
 @[simp, reassoc] theorem refl_comp_refl (n : ℕ) : (refl n).hom ≫ (refl n).hom = 𝟙 (mk n) := by
   ext <;> simp
+
 @[reassoc] theorem reflBool_comp (n : ℕ) (a b : Bool) :
     (reflBool n a).hom ≫ (reflBool n b).hom = (reflBool n (a ^^ b)).hom := by
   ext <;> cases b <;> simp
@@ -184,30 +209,39 @@ theorem refl_def (n : ℕ) : refl n = reflBool n true := (rfl)
 @[reassoc] theorem δ_comp_δ {n : ℕ} {i j : Fin (n + 2)} (H : i ≤ j) :
     δ i ≫ δ j.succ = δ j ≫ δ i.castSucc := by
   rw [δ, δ, δ, δ, ← ofSimplexHom_comp, ← ofSimplexHom_comp, SimplexCategory.δ_comp_δ H]
+
 @[reassoc] theorem δ_comp_σ_of_le {n : ℕ} {i : Fin (n + 2)} {j : Fin (n + 1)} (H : i ≤ j.castSucc) :
     δ i.castSucc ≫ σ j.succ = σ j ≫ δ i := by
   rw [δ, σ, σ, δ, ← ofSimplexHom_comp, ← ofSimplexHom_comp, SimplexCategory.δ_comp_σ_of_le H]
+
 @[simp, reassoc] theorem δ_comp_σ_self {n : ℕ} {i : Fin (n + 1)} :
     δ i.castSucc ≫ σ i = 𝟙 (mk n) := by
   rw [δ, σ, ← ofSimplexHom_comp, SimplexCategory.δ_comp_σ_self]; rfl
+
 @[simp, reassoc] theorem δ_comp_σ_succ {n : ℕ} {i : Fin (n + 1)} :
     δ i.succ ≫ σ i = 𝟙 (mk n) := by
   rw [δ, σ, ← ofSimplexHom_comp, SimplexCategory.δ_comp_σ_succ]; rfl
+
 @[reassoc] theorem δ_comp_σ_of_gt {n : ℕ} {i : Fin (n + 2)} {j : Fin (n + 1)} (H : j.castSucc < i) :
     δ i.succ ≫ σ j.castSucc = σ j ≫ δ i := by
   rw [δ, σ, σ, δ, ← ofSimplexHom_comp, ← ofSimplexHom_comp, SimplexCategory.δ_comp_σ_of_gt H]
+
 @[reassoc] theorem σ_comp_σ {n : ℕ} {i j : Fin (n + 1)} (H : i ≤ j) :
     σ i.castSucc ≫ σ j = σ j.succ ≫ σ i := by
   rw [σ, σ, σ, σ, ← ofSimplexHom_comp, ← ofSimplexHom_comp, SimplexCategory.σ_comp_σ H]
+
 @[reassoc] theorem refl_comp_ofSimplexHom {a b : SimplexCategory} (φ : a ⟶ b) :
     (refl a.len).hom ≫ ofSimplexHom φ =
       ofSimplexHom (SimplexCategory.rev.map φ) ≫ (refl b.len).hom := by ext <;> simp
+
 theorem refl_comp_toReflexive {a b : SimplexCategory} (φ : a ⟶ b) :
     (refl a.len).hom ≫ toReflexive.map φ =
       toReflexive.map (SimplexCategory.rev.map φ) ≫ (refl b.len).hom :=
   refl_comp_ofSimplexHom φ
+
 @[reassoc] theorem δ_comp_refl {n : ℕ} (i : Fin (n + 2)) :
     δ i ≫ (refl (n + 1)).hom = (refl n).hom ≫ δ i.rev := by rw [δ, δ]; ext <;> simp
+
 @[reassoc] theorem σ_comp_refl {n : ℕ} (i : Fin (n + 1)) :
     σ i ≫ (refl n).hom = (refl (n + 1)).hom ≫ σ i.rev := by rw [σ, σ]; ext <;> simp
 
@@ -226,6 +260,7 @@ def homEquiv (n m : ℕ) : (mk n ⟶ mk m) ≃ Bool × (⦋n⦌ ⟶ ⦋m⦌) whe
 
 @[simp, grind =] theorem homEquiv_apply {n m : ℕ} (f : mk n ⟶ mk m) :
     homEquiv n m f = (f.reflect, f.simplex) := (rfl)
+
 @[simp, grind =] theorem homEquiv_symm_apply {n m : ℕ} (p : Bool × (⦋n⦌ ⟶ ⦋m⦌)) :
     (homEquiv n m).symm p = (reflBool n p.1).hom ≫ toReflexive.map p.2 := (rfl)
 
@@ -264,14 +299,17 @@ def autMulEquiv (n : ℕ) : Aut (mk n) ≃* Multiplicative (ZMod 2) where
 @[simp, grind =] theorem autMulEquiv_apply (n : ℕ) (e : Aut (mk n)) :
     autMulEquiv n e = Multiplicative.ofAdd (if e.asIso.hom.reflect then (1 : ZMod 2) else 0) :=
   (rfl)
+
 @[simp, grind =] theorem autMulEquiv_symm_apply (n : ℕ) (k : Multiplicative (ZMod 2)) :
     (autMulEquiv n).symm k = Aut.of (reflBool n (decide (Multiplicative.toAdd k ≠ 0))) := (rfl)
+
 theorem autMulEquiv_refl (n : ℕ) :
     autMulEquiv n (Aut.of (refl n)) = Multiplicative.ofAdd 1 := by
   change Multiplicative.ofAdd (if (refl n).hom.reflect then (1 : ZMod 2) else 0) = _; simp
 
 theorem refl_hom_ne_id (n : ℕ) : (refl n).hom ≠ 𝟙 (mk n) := fun h ↦ by
   have hr := congrArg Hom.reflect h; simp at hr
+
 instance instNontrivialAut (n : ℕ) : Nontrivial (Aut (mk n)) :=
   (autMulEquiv n).symm.injective.nontrivial
 
@@ -291,6 +329,7 @@ end ReflexiveCategory
 namespace DihedralCategory
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := (rfl)
+
 @[simp] theorem mk_len (x : DihedralCategory) : mk x.len = x := (rfl)
 
 /-- Morphisms `n ⟶ m` in `DihedralCategory`, representing `(r n)^reflect ≫ cyclic`. -/
@@ -316,37 +355,49 @@ instance smallCategory : SmallCategory.{0} DihedralCategory where
     · cases ε₂ <;> cases ε₃ <;> simp [Category.assoc]
 
 @[simp] theorem id_reflect (n : DihedralCategory) : (𝟙 n : n ⟶ n).reflect = false := (rfl)
+
 @[simp] theorem id_cyclic (n : DihedralCategory) :
     (𝟙 n : n ⟶ n).cyclic = 𝟙 (CyclicCategory.mk n.len) := (rfl)
+
 @[simp] theorem comp_reflect {n m k : DihedralCategory} (f : n ⟶ m) (g : m ⟶ k) :
     (f ≫ g).reflect = (f.reflect ^^ g.reflect) := (rfl)
+
 @[simp] theorem comp_cyclic {n m k : DihedralCategory} (f : n ⟶ m) (g : m ⟶ k) :
     (f ≫ g).cyclic =
       (if g.reflect then CyclicCategory.conjRev f.cyclic else f.cyclic) ≫ g.cyclic := (rfl)
+
 @[ext] theorem hom_ext {n m : DihedralCategory} {f g : n ⟶ m}
     (hr : f.reflect = g.reflect) (hc : f.cyclic = g.cyclic) : f = g := Hom.ext hr hc
 
 /-- Lift of a simplex morphism `φ : a ⟶ b` into `DihedralCategory`. -/
 @[expose] def ofSimplexHom {a b : SimplexCategory} (φ : a ⟶ b) : mk a.len ⟶ mk b.len :=
   ⟨false, CyclicCategory.ofSimplexHom φ⟩
+
 @[simp] theorem ofSimplexHom_reflect {a b : SimplexCategory} (φ : a ⟶ b) :
     (ofSimplexHom φ).reflect = false := (rfl)
+
 @[simp] theorem ofSimplexHom_cyclic {a b : SimplexCategory} (φ : a ⟶ b) :
     (ofSimplexHom φ).cyclic = CyclicCategory.ofSimplexHom φ := (rfl)
+
 @[simp] theorem ofSimplexHom_id (a : SimplexCategory) : ofSimplexHom (𝟙 a) = 𝟙 (mk a.len) := by
   ext <;> simp
+
 @[simp] theorem ofSimplexHom_comp {a b c : SimplexCategory} (f : a ⟶ b) (g : b ⟶ c) :
     ofSimplexHom (f ≫ g) = ofSimplexHom f ≫ ofSimplexHom g := by ext <;> simp
 
 /-- Faithful embedding `CyclicCategory ⥤ DihedralCategory`. -/
 @[expose] def cyclicToDihedral : CyclicCategory ⥤ DihedralCategory where
   obj n := mk n.len; map c := ⟨false, c⟩; map_id _ := rfl; map_comp _ _ := by ext <;> simp
+
 @[simp, grind =] theorem cyclicToDihedral_obj (n : CyclicCategory) :
     cyclicToDihedral.obj n = mk n.len := (rfl)
+
 @[simp] theorem cyclicToDihedral_map_reflect {n m : CyclicCategory} (c : n ⟶ m) :
     (cyclicToDihedral.map c).reflect = false := (rfl)
+
 @[simp] theorem cyclicToDihedral_map_cyclic {n m : CyclicCategory} (c : n ⟶ m) :
     (cyclicToDihedral.map c).cyclic = c := (rfl)
+
 instance instFaithfulCyclicToDihedral : cyclicToDihedral.Faithful where
   map_injective h := congrArg Hom.cyclic h
 
@@ -359,12 +410,16 @@ instance instFaithfulCyclicToDihedral : cyclicToDihedral.Faithful where
     apply Hom.ext
     · rfl
     · by_cases hg : g.reflect <;> simp [hg]
+
 @[simp, grind =] theorem reflexiveToDihedral_obj (n : ReflexiveCategory) :
     reflexiveToDihedral.obj n = mk n.len := (rfl)
+
 @[simp] theorem reflexiveToDihedral_map_reflect {n m : ReflexiveCategory} (f : n ⟶ m) :
     (reflexiveToDihedral.map f).reflect = f.reflect := (rfl)
+
 @[simp] theorem reflexiveToDihedral_map_cyclic {n m : ReflexiveCategory} (f : n ⟶ m) :
     (reflexiveToDihedral.map f).cyclic = CyclicCategory.ofSimplexHom f.simplex := (rfl)
+
 instance instFaithfulReflexiveToDihedral : reflexiveToDihedral.Faithful where
   map_injective h := ReflexiveCategory.hom_ext
     (CyclicCategory.toCyclic.map_injective (congrArg Hom.cyclic h)) (congrArg Hom.reflect h)
@@ -373,11 +428,15 @@ instance instFaithfulReflexiveToDihedral : reflexiveToDihedral.Faithful where
 @[expose] def toDihedral : SimplexCategory ⥤ DihedralCategory where
   obj a := mk a.len; map φ := ofSimplexHom φ; map_id := ofSimplexHom_id
   map_comp := ofSimplexHom_comp
+
 @[simp, grind =] theorem toDihedral_obj (a : SimplexCategory) : toDihedral.obj a = mk a.len := (rfl)
+
 theorem toDihedral_map_def {a b : SimplexCategory} (φ : a ⟶ b) :
     (toDihedral.map φ : mk a.len ⟶ mk b.len) = ofSimplexHom φ := (rfl)
+
 theorem toDihedral_map_id (n : ℕ) : toDihedral.map (𝟙 ⦋n⦌) = 𝟙 (mk n) :=
   ofSimplexHom_id ⦋n⦌
+
 instance instFaithfulToDihedral : toDihedral.Faithful where
   map_injective h := CyclicCategory.toCyclic.map_injective (congrArg Hom.cyclic h)
 
@@ -386,6 +445,7 @@ theorem toDihedral_eq_toCyclic_comp :
   Functor.ext (fun _ ↦ rfl) fun _ _ _ ↦ by
     simp only [Functor.comp_obj, Functor.comp_map]
     rfl
+
 theorem toDihedral_eq_toReflexive_comp :
     toDihedral = ReflexiveCategory.toReflexive ⋙ reflexiveToDihedral :=
   Functor.ext (fun _ ↦ rfl) fun _ _ _ ↦ by
@@ -394,109 +454,158 @@ theorem toDihedral_eq_toReflexive_comp :
 
 /-- Coface morphism `mk n ⟶ mk (n + 1)` in `DihedralCategory`. -/
 def δ {n : ℕ} (i : Fin (n + 2)) : mk n ⟶ mk (n + 1) := ofSimplexHom (SimplexCategory.δ i)
+
 /-- Codegeneracy morphism `mk (n + 1) ⟶ mk n` in `DihedralCategory`. -/
 def σ {n : ℕ} (i : Fin (n + 1)) : mk (n + 1) ⟶ mk n := ofSimplexHom (SimplexCategory.σ i)
+
 /-- Integer power `τPow n k : mk n ≅ mk n` of the cyclic shift in `DihedralCategory`. -/
 @[expose] def τPow (n : ℕ) (k : ℤ) : mk n ≅ mk n :=
   cyclicToDihedral.mapIso (CyclicCategory.τPow n k)
+
 /-- Cyclic shift isomorphism indexed by `ZMod (n + 1)` in `DihedralCategory`. -/
 @[expose] def τZMod (n : ℕ) (k : ZMod (n + 1)) : mk n ≅ mk n :=
   cyclicToDihedral.mapIso (CyclicCategory.τZMod n k)
+
 /-- Fundamental cyclic shift automorphism `τ n : mk n ≅ mk n` in `DihedralCategory`. -/
 @[expose] def τ (n : ℕ) : mk n ≅ mk n := τPow n 1
+
 /-- Parity-indexed reflection isomorphism `rBool n ε : mk n ≅ mk n`. -/
 @[expose] def rBool (n : ℕ) (ε : Bool) : mk n ≅ mk n where
   hom := ⟨ε, 𝟙 (CyclicCategory.mk n)⟩; inv := ⟨ε, 𝟙 (CyclicCategory.mk n)⟩
   hom_inv_id := by ext <;> cases ε <;> simp
   inv_hom_id := by ext <;> cases ε <;> simp
+
 /-- Fundamental reflection automorphism `r n : mk n ≅ mk n` in `DihedralCategory`. -/
 @[expose] def r (n : ℕ) : mk n ≅ mk n := rBool n true
+
 /-- Dunn reflection automorphism `s n = r n ≪≫ τPow n n` (`y ↦ -y` modulo `n + 1`). -/
 @[expose] def s (n : ℕ) : mk n ≅ mk n := r n ≪≫ τPow n n
 
 @[simp] theorem δ_reflect {n : ℕ} (i : Fin (n + 2)) : (δ i).reflect = false := (rfl)
+
 @[simp] theorem δ_cyclic {n : ℕ} (i : Fin (n + 2)) : (δ i).cyclic = CyclicCategory.δ i :=
   CyclicCategory.toCyclic_map_δ i
+
 @[simp] theorem σ_reflect {n : ℕ} (i : Fin (n + 1)) : (σ i).reflect = false := (rfl)
+
 @[simp] theorem σ_cyclic {n : ℕ} (i : Fin (n + 1)) : (σ i).cyclic = CyclicCategory.σ i :=
   CyclicCategory.toCyclic_map_σ i
+
 @[simp] theorem τPow_hom_reflect (n : ℕ) (k : ℤ) : (τPow n k).hom.reflect = false := (rfl)
+
 @[simp] theorem τPow_hom_cyclic (n : ℕ) (k : ℤ) :
     (τPow n k).hom.cyclic = (CyclicCategory.τPow n k).hom := (rfl)
+
 @[simp] theorem τPow_inv_reflect (n : ℕ) (k : ℤ) : (τPow n k).inv.reflect = false := (rfl)
+
 @[simp] theorem τPow_inv_cyclic (n : ℕ) (k : ℤ) :
     (τPow n k).inv.cyclic = (CyclicCategory.τPow n k).inv := (rfl)
+
 @[simp] theorem τZMod_hom_reflect (n : ℕ) (k : ZMod (n + 1)) : (τZMod n k).hom.reflect = false :=
   (rfl)
+
 @[simp] theorem τZMod_hom_cyclic (n : ℕ) (k : ZMod (n + 1)) :
     (τZMod n k).hom.cyclic = (CyclicCategory.τZMod n k).hom := (rfl)
+
 @[simp] theorem τ_hom_reflect (n : ℕ) : (τ n).hom.reflect = false := (rfl)
+
 @[simp] theorem τ_hom_cyclic (n : ℕ) : (τ n).hom.cyclic = (CyclicCategory.τ n).hom := (rfl)
+
 @[simp] theorem τ_inv_reflect (n : ℕ) : (τ n).inv.reflect = false := (rfl)
+
 @[simp] theorem τ_inv_cyclic (n : ℕ) : (τ n).inv.cyclic = (CyclicCategory.τ n).inv := (rfl)
+
 @[simp] theorem rBool_hom_reflect (n : ℕ) (ε : Bool) : (rBool n ε).hom.reflect = ε := (rfl)
+
 @[simp] theorem rBool_hom_cyclic (n : ℕ) (ε : Bool) :
     (rBool n ε).hom.cyclic = 𝟙 (CyclicCategory.mk n) := (rfl)
+
 @[simp] theorem r_hom_reflect (n : ℕ) : (r n).hom.reflect = true := (rfl)
+
 @[simp] theorem r_hom_cyclic (n : ℕ) : (r n).hom.cyclic = 𝟙 (CyclicCategory.mk n) := (rfl)
+
 @[simp] theorem r_symm (n : ℕ) : (r n).symm = r n := (rfl)
 
 @[reassoc] theorem δ_comp_δ {n : ℕ} {i j : Fin (n + 2)} (H : i ≤ j) :
     δ i ≫ δ j.succ = δ j ≫ δ i.castSucc := by ext <;> simp [CyclicCategory.δ_comp_δ H]
+
 @[reassoc] theorem δ_comp_σ_of_le {n : ℕ} {i : Fin (n + 2)} {j : Fin (n + 1)} (H : i ≤ j.castSucc) :
     δ i.castSucc ≫ σ j.succ = σ j ≫ δ i := by ext <;> simp [CyclicCategory.δ_comp_σ_of_le H]
+
 @[simp, reassoc] theorem δ_comp_σ_self {n : ℕ} {i : Fin (n + 1)} :
     δ i.castSucc ≫ σ i = 𝟙 (mk n) := by ext <;> simp
+
 @[simp, reassoc] theorem δ_comp_σ_succ {n : ℕ} {i : Fin (n + 1)} :
     δ i.succ ≫ σ i = 𝟙 (mk n) := by ext <;> simp
+
 @[reassoc] theorem δ_comp_σ_of_gt {n : ℕ} {i : Fin (n + 2)} {j : Fin (n + 1)} (H : j.castSucc < i) :
     δ i.succ ≫ σ j.castSucc = σ j ≫ δ i := by ext <;> simp [CyclicCategory.δ_comp_σ_of_gt H]
+
 @[reassoc] theorem σ_comp_σ {n : ℕ} {i j : Fin (n + 1)} (H : i ≤ j) :
     σ i.castSucc ≫ σ j = σ j.succ ≫ σ i := by ext <;> simp [CyclicCategory.σ_comp_σ H]
+
 @[reassoc] theorem δ_succ_comp_τ {n : ℕ} (i : Fin (n + 1)) :
     δ i.succ ≫ (τ (n + 1)).hom = (τ n).hom ≫ δ i.castSucc := by
   ext <;> simp [CyclicCategory.δ_succ_comp_τ i]
+
 @[reassoc] theorem δ_zero_comp_τ (n : ℕ) :
     δ (0 : Fin (n + 2)) ≫ (τ (n + 1)).hom = δ (Fin.last (n + 1)) := by
   ext <;> simp [CyclicCategory.δ_zero_comp_τ n]
+
 @[reassoc] theorem σ_succ_comp_τ {n : ℕ} (i : Fin n) :
     σ i.succ ≫ (τ n).hom = (τ (n + 1)).hom ≫ σ i.castSucc := by
   ext <;> simp [CyclicCategory.σ_succ_comp_τ i]
+
 @[reassoc] theorem σ_zero_comp_τ (n : ℕ) :
     σ (0 : Fin (n + 1)) ≫ (τ n).hom =
       ((τ (n + 1)).hom ≫ (τ (n + 1)).hom) ≫ σ (Fin.last n) := by
   ext <;> simp [CyclicCategory.σ_zero_comp_τ n]
+
 @[simp] theorem τPow_period (n : ℕ) : τPow n (n + 1 : ℤ) = Iso.refl (mk n) := by ext <;> simp
+
 @[simp] theorem τPow_symm (n : ℕ) (k : ℤ) : (τPow n k).symm = τPow n (-k) := by
   apply Iso.ext; ext <;> simp [← CyclicCategory.τPow_symm]
+
 @[simp, reassoc] theorem τPow_hom_comp (n : ℕ) (a b : ℤ) :
     (τPow n a).hom ≫ (τPow n b).hom = (τPow n (a + b)).hom := by ext <;> simp
+
 @[simp, reassoc] theorem τZMod_hom_comp (n : ℕ) (a b : ZMod (n + 1)) :
     (τZMod n a).hom ≫ (τZMod n b).hom = (τZMod n (a + b)).hom := by ext <;> simp
+
 @[simp] theorem τZMod_one (n : ℕ) : τZMod n 1 = τ n := by ext <;> simp
+
 @[simp] theorem τZMod_intCast (n : ℕ) (a : ℤ) : τZMod n (a : ZMod (n + 1)) = τPow n a := by
   ext <;> simp
+
 @[simp, reassoc] theorem r_comp_r (n : ℕ) : (r n).hom ≫ (r n).hom = 𝟙 (mk n) := by ext <;> simp
+
 @[reassoc] theorem r_comp_τPow (n : ℕ) (k : ℤ) :
     (r n).hom ≫ (τPow n k).hom = (τPow n (-k)).hom ≫ (r n).hom := by ext <;> simp
+
 @[reassoc] theorem r_comp_τZMod (n : ℕ) (k : ZMod (n + 1)) :
     (r n).hom ≫ (τZMod n k).hom = (τZMod n (-k)).hom ≫ (r n).hom := by ext <;> simp
+
 @[reassoc] theorem r_comp_τ (n : ℕ) : (r n).hom ≫ (τ n).hom = (τ n).inv ≫ (r n).hom := by
   ext <;> simp
+
 @[reassoc] theorem δ_comp_r {n : ℕ} (i : Fin (n + 2)) :
     δ i ≫ (r (n + 1)).hom = (r n).hom ≫ δ i.rev := by ext <;> simp
+
 @[reassoc] theorem σ_comp_r {n : ℕ} (i : Fin (n + 1)) :
     σ i ≫ (r n).hom = (r (n + 1)).hom ≫ σ i.rev := by ext <;> simp
 
 theorem s_hom_eq (n : ℕ) : (s n).hom = (τPow n (-n)).hom ≫ (r n).hom := by ext <;> simp [s]
+
 theorem s_hom_eq_inv (n : ℕ) : (s n).hom = ⟨true, (CyclicCategory.τ n).inv⟩ := by
   ext
   · rfl
   · change (CyclicCategory.τPow n n).hom = (CyclicCategory.τPow n (-1)).hom
     apply CyclicCategory.τPow_hom_eq_of_modeq; rw [Int.modEq_iff_dvd]
     exact ⟨-1, by push_cast; ring⟩
+
 @[simp, reassoc] theorem s_comp_s (n : ℕ) : (s n).hom ≫ (s n).hom = 𝟙 (mk n) := by
   rw [s_hom_eq_inv]; ext <;> simp
+
 @[reassoc] theorem s_comp_τ (n : ℕ) : (s n).hom ≫ (τ n).hom = (τ n).inv ≫ (s n).hom := by
   rw [s_hom_eq_inv]; ext <;> simp
 
@@ -553,10 +662,13 @@ def simplexPart {n m : ℕ} (f : mk n ⟶ mk m) : ⦋n⦌ ⟶ ⦋m⦌ := CyclicC
 
 @[simp] theorem dihedralIso_r_reflect (n : ℕ) (i : ZMod (n + 1)) :
     (dihedralIso n (.r i)).hom.reflect = false := (rfl)
+
 @[simp] theorem dihedralIso_r_cyclic (n : ℕ) (i : ZMod (n + 1)) :
     (dihedralIso n (.r i)).hom.cyclic = (CyclicCategory.τZMod n i).hom := (rfl)
+
 @[simp] theorem dihedralIso_sr_reflect (n : ℕ) (i : ZMod (n + 1)) :
     (dihedralIso n (.sr i)).hom.reflect = true := by simp [dihedralIso]
+
 @[simp] theorem dihedralIso_sr_cyclic (n : ℕ) (i : ZMod (n + 1)) :
     (dihedralIso n (.sr i)).hom.cyclic = (CyclicCategory.τZMod n (-i)).hom := by
   simp [dihedralIso]
@@ -743,11 +855,14 @@ def dualInvHom {n m : DihedralCategory} (h : m ⟶ n) : n ⟶ m :=
 @[simp] theorem dualInvHom_dualHom {n m : DihedralCategory} (f : n ⟶ m) :
     dualInvHom (dualHom f) = f := by
   cases f with | mk ε c => cases ε <;> apply Hom.ext <;> simp [dualHom, dualInvHom]
+
 @[simp] theorem dualHom_dualInvHom {n m : DihedralCategory} (h : m ⟶ n) :
     dualHom (dualInvHom h) = h := by
   cases h with | mk ε c => cases ε <;> apply Hom.ext <;> simp [dualHom, dualInvHom]
+
 @[simp] theorem dualInvHom_id (n : DihedralCategory) : dualInvHom (𝟙 n) = 𝟙 n := by
   have h := dualInvHom_dualHom (𝟙 n); rwa [dualHom_id] at h
+
 @[simp] theorem dualInvHom_comp {n m k : DihedralCategory} (f : m ⟶ n) (g : k ⟶ m) :
     dualInvHom (g ≫ f) = dualInvHom f ≫ dualInvHom g := by
   have h : dualHom (dualInvHom f ≫ dualInvHom g) = g ≫ f := by simp
@@ -758,6 +873,7 @@ def dualInvHom {n m : DihedralCategory} (h : m ⟶ n) : n ⟶ m :=
   obj x := op x; map f := (dualHom f).op
   map_id _ := by simp
   map_comp _ _ := by simp
+
 /-- Quasi-inverse `DihedralCategoryᵒᵖ ⥤ DihedralCategory` via `dualInvHom`. -/
 @[expose] def dualInv : DihedralCategoryᵒᵖ ⥤ DihedralCategory where
   obj x := x.unop; map f := dualInvHom f.unop
@@ -765,9 +881,12 @@ def dualInvHom {n m : DihedralCategory} (h : m ⟶ n) : n ⟶ m :=
   map_comp _ _ := by simp
 
 @[simp, grind =] theorem dual_obj (x : DihedralCategory) : dual.obj x = op x := (rfl)
+
 @[simp, grind =] theorem dual_map {n m : DihedralCategory} (f : n ⟶ m) :
     dual.map f = (dualHom f).op := (rfl)
+
 @[simp, grind =] theorem dualInv_obj (x : DihedralCategoryᵒᵖ) : dualInv.obj x = x.unop := (rfl)
+
 @[simp, grind =] theorem dualInv_map {n m : DihedralCategoryᵒᵖ} (f : n ⟶ m) :
     dualInv.map f = dualInvHom f.unop := (rfl)
 
@@ -784,19 +903,25 @@ def dualInvHom {n m : DihedralCategory} (h : m ⟶ n) : n ⟶ m :=
     change 𝟙 X ≫ dualHom (𝟙 X) = 𝟙 X; rw [Category.id_comp, dualHom_id])
 
 instance instIsEquivalenceDual : dual.IsEquivalence := dualEquiv.isEquivalence_functor
+
 instance instIsEquivalenceDualInv : dualInv.IsEquivalence := dualEquiv.isEquivalence_inverse
 
 @[simp] theorem dualHom_δ_castSucc {n : ℕ} (i : Fin (n + 1)) : dualHom (δ i.castSucc) = σ i := by
   ext <;> simp [dualHom]
+
 theorem dualHom_δ_last (n : ℕ) :
     dualHom (δ (Fin.last (n + 1))) = (τ (n + 1)).inv ≫ σ (0 : Fin (n + 1)) := by
   ext <;> simp [dualHom, CyclicCategory.dualHom_δ_last]
+
 @[simp] theorem dualHom_σ {n : ℕ} (i : Fin (n + 1)) : dualHom (σ i) = δ i.succ := by
   ext <;> simp [dualHom]
+
 @[simp] theorem dualHom_τ_hom (n : ℕ) : dualHom (τ n).hom = (τ n).inv := by
   ext <;> simp [dualHom]
+
 @[simp] theorem dualHom_τ_inv (n : ℕ) : dualHom (τ n).inv = (τ n).hom := by
   ext <;> simp [dualHom]
+
 @[simp] theorem dualHom_r (n : ℕ) : dualHom (r n).hom = (τPow n (-n)).hom ≫ (r n).hom := by
   ext
   · simp [dualHom]
@@ -808,15 +933,20 @@ theorem dualHom_δ_last (n : ℕ) :
 
 theorem dual_map_δ_castSucc {n : ℕ} (i : Fin (n + 1)) :
     dual.map (δ i.castSucc) = (σ i).op := congrArg Quiver.Hom.op (dualHom_δ_castSucc i)
+
 theorem dual_map_δ_last (n : ℕ) :
     dual.map (δ (Fin.last (n + 1))) = ((τ (n + 1)).inv ≫ σ (0 : Fin (n + 1))).op :=
   congrArg Quiver.Hom.op (dualHom_δ_last n)
+
 theorem dual_map_σ {n : ℕ} (i : Fin (n + 1)) : dual.map (σ i) = (δ i.succ).op :=
   congrArg Quiver.Hom.op (dualHom_σ i)
+
 theorem dual_map_τ_hom (n : ℕ) : dual.map (τ n).hom = (τ n).inv.op :=
   congrArg Quiver.Hom.op (dualHom_τ_hom n)
+
 theorem dual_map_τ_inv (n : ℕ) : dual.map (τ n).inv = (τ n).hom.op :=
   congrArg Quiver.Hom.op (dualHom_τ_inv n)
+
 theorem dual_map_r (n : ℕ) : dual.map (r n).hom = ((τPow n (-n)).hom ≫ (r n).hom).op :=
   congrArg Quiver.Hom.op (dualHom_r n)
 
@@ -826,9 +956,11 @@ def dunnREval (n : ℕ) (i : Fin (n + 1)) : Fin (n + 1) :=
   ⟨(n + 1 - i.val) % (n + 1), Nat.mod_lt _ (Nat.succ_pos n)⟩
 
 @[simp] theorem dunnREval_zero (n : ℕ) : dunnREval n 0 = 0 := by ext; simp [dunnREval]
+
 theorem dunnREval_of_pos {n : ℕ} {i : Fin (n + 1)} (hi : 0 < i.val) :
     (dunnREval n i).val = n + 1 - i.val := by
   simp [dunnREval, Nat.mod_eq_of_lt (show n + 1 - i.val < n + 1 by omega)]
+
 @[simp] theorem dunnREval_dunnREval (n : ℕ) (i : Fin (n + 1)) :
     dunnREval n (dunnREval n i) = i := by
   by_cases hi : i.val = 0
@@ -856,10 +988,13 @@ theorem dunn_r_eval (n : ℕ) (i : Fin (n + 1)) :
 
 theorem r_hom_ne_id (n : ℕ) : (r n).hom ≠ 𝟙 (mk n) := fun h ↦ by
   have hr := congrArg Hom.reflect h; simp at hr
+
 theorem τ_hom_ne_id {n : ℕ} (hn : 1 ≤ n) : (τ n).hom ≠ 𝟙 (mk n) := fun h ↦ by
   have hc := congrArg Hom.cyclic h; exact CyclicCategory.τ_hom_ne_id hn hc
+
 instance instNontrivialAut (n : ℕ) : Nontrivial (Aut (mk n)) :=
   ⟨⟨Aut.of (r n), 1, fun h ↦ r_hom_ne_id n (congrArg (fun u : Aut (mk n) ↦ u.asIso.hom) h)⟩⟩
+
 theorem dualInv_map_dual_map {n m : DihedralCategory} (f : n ⟶ m) :
     dualInv.map (dual.map f) = f := dualInvHom_dualHom f
 

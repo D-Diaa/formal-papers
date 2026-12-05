@@ -101,25 +101,33 @@ variable {n m p : ℕ}
 @[ext] theorem ext {dt₁ dt₂ : SignedDowkerCode n} (hperm : dt₁.perm = dt₂.perm)
     (hsign : dt₁.sign = dt₂.sign) : dt₁ = dt₂ := by
   cases dt₁; cases dt₂; cases hperm; cases hsign; rfl
+
 /-- Projection of `SignedDowkerCode.mk` onto `perm`. -/
 theorem perm_mk (perm : Equiv.Perm (Fin n)) (sign : Fin n → ℤˣ) :
     (SignedDowkerCode.mk perm sign).perm = perm := by rfl
+
 /-- Projection of `SignedDowkerCode.mk` onto `sign`. -/
 theorem sign_mk (perm : Equiv.Perm (Fin n)) (sign : Fin n → ℤˣ) :
     (SignedDowkerCode.mk perm sign).sign = sign := by rfl
+
 instance instDecidableEq : DecidableEq (SignedDowkerCode n) := fun dt₁ dt₂ ↦
   decidable_of_iff (dt₁.perm = dt₂.perm ∧ dt₁.sign = dt₂.sign)
     ⟨fun ⟨hp, hs⟩ ↦ ext hp hs, fun h ↦ h ▸ ⟨rfl, rfl⟩⟩
+
 /-- Equivalence between `SignedDowkerCode n` and `Equiv.Perm (Fin n) × (Fin n → ℤˣ)`. -/
 def equivProd (n : ℕ) : SignedDowkerCode n ≃ Equiv.Perm (Fin n) × (Fin n → ℤˣ) where
   toFun dt := (dt.perm, dt.sign); invFun x := ⟨x.1, x.2⟩; left_inv _ := rfl; right_inv _ := rfl
+
 /-- Forward evaluation of `equivProd`. -/
 @[simp] theorem equivProd_apply (dt : SignedDowkerCode n) :
     equivProd n dt = (dt.perm, dt.sign) := by rfl
+
 /-- Inverse evaluation of `equivProd`. -/
 @[simp] theorem equivProd_symm_apply (x : Equiv.Perm (Fin n) × (Fin n → ℤˣ)) :
     (equivProd n).symm x = ⟨x.1, x.2⟩ := by rfl
+
 instance instFintype : Fintype (SignedDowkerCode n) := Fintype.ofEquiv _ (equivProd n).symm
+
 /-- Exact enumeration of signed Dowker–Thistlethwaite codes on `n` crossings: `n! * 2 ^ n`. -/
 theorem card_signedDowkerCode (n : ℕ) :
     Fintype.card (SignedDowkerCode n) = n.factorial * 2 ^ n := by
@@ -129,18 +137,23 @@ theorem card_signedDowkerCode (n : ℕ) :
 
 /-- The unique crossing-free signed Dowker–Thistlethwaite code. -/
 def empty : SignedDowkerCode 0 where perm := 1; sign := Fin.elim0
+
 /-- Permutation of `SignedDowkerCode.empty`. -/
 @[simp] theorem perm_empty : (empty : SignedDowkerCode 0).perm = 1 := by rfl
+
 /-- Sign function of `SignedDowkerCode.empty`. -/
 @[simp] theorem sign_empty : (empty : SignedDowkerCode 0).sign = Fin.elim0 := by rfl
+
 /-- Every `0`-crossing signed Dowker–Thistlethwaite code equals `SignedDowkerCode.empty`. -/
 theorem eq_empty (dt : SignedDowkerCode 0) : dt = empty := by ext x <;> exact x.elim0
 
 /-- The unsigned 1-indexed even label `2 * (dt.perm k).val + 2` paired with `2 * k + 1`. -/
 def unsignedEvenValue (dt : SignedDowkerCode n) (k : Fin n) : ℕ := 2 * (dt.perm k).val + 2
+
 /-- Evaluation of `unsignedEvenValue`. -/
 theorem unsignedEvenValue_apply (dt : SignedDowkerCode n) (k : Fin n) :
     dt.unsignedEvenValue k = 2 * (dt.perm k).val + 2 := by rfl
+
 /-- The unsigned even-label map is a bijection onto `{2, 4, …, 2 * n}`. -/
 theorem unsignedEvenValue_bijOn (dt : SignedDowkerCode n) :
     Set.BijOn dt.unsignedEvenValue Set.univ {m : ℕ | 2 ≤ m ∧ m ≤ 2 * n ∧ Even m} := by
@@ -156,9 +169,11 @@ theorem unsignedEvenValue_bijOn (dt : SignedDowkerCode n) :
 /-- The signed 1-indexed even Dowker–Thistlethwaite integer attached to the `k`-th odd label. -/
 def signedEvenValue (dt : SignedDowkerCode n) (k : Fin n) : ℤ :=
   (dt.sign k : ℤ) * (2 * (dt.perm k).val + 2)
+
 /-- Evaluation of `signedEvenValue`. -/
 theorem signedEvenValue_apply (dt : SignedDowkerCode n) (k : Fin n) :
     dt.signedEvenValue k = (dt.sign k : ℤ) * (2 * (dt.perm k).val + 2) := by rfl
+
 /-- The natural-number absolute value of `dt.signedEvenValue k` is `2 * (dt.perm k).val + 2`. -/
 theorem signedEvenValue_natAbs (dt : SignedDowkerCode n) (k : Fin n) :
     (dt.signedEvenValue k).natAbs = 2 * (dt.perm k).val + 2 := by
@@ -166,6 +181,7 @@ theorem signedEvenValue_natAbs (dt : SignedDowkerCode n) (k : Fin n) :
   have hu : (dt.sign k : ℤ).natAbs = 1 := by
     rcases Int.units_eq_one_or (dt.sign k) with h | h <;> simp [h]
   rw [hu, one_mul]; omega
+
 /-- The integer absolute value of `dt.signedEvenValue k` is `2 * (dt.perm k).val + 2`. -/
 theorem abs_signedEvenValue (dt : SignedDowkerCode n) (k : Fin n) :
     |dt.signedEvenValue k| = 2 * ((dt.perm k).val : ℤ) + 2 := by
@@ -173,6 +189,7 @@ theorem abs_signedEvenValue (dt : SignedDowkerCode n) (k : Fin n) :
   have hu : |(dt.sign k : ℤ)| = 1 := by
     rcases Int.units_eq_one_or (dt.sign k) with h | h <;> simp [h]
   rw [hu, one_mul, abs_of_nonneg (by positivity)]
+
 /-- Every signed Dowker even value is nonzero and even, and lies in `{±2, ±4, …, ±2n}`. -/
 theorem signedEvenValue_mem_evenRange (dt : SignedDowkerCode n) (k : Fin n) :
     dt.signedEvenValue k ≠ 0 ∧ Even (dt.signedEvenValue k) ∧
@@ -182,10 +199,12 @@ theorem signedEvenValue_mem_evenRange (dt : SignedDowkerCode n) (k : Fin n) :
   · have h' := congrArg Int.natAbs h; rw [signedEvenValue_natAbs, Int.natAbs_zero] at h'; omega
   · simp [signedEvenValue_apply]; ring
   · rcases Int.units_eq_one_or (dt.sign k) with h | h <;> simp [signedEvenValue_apply, h]
+
 /-- Every even integer `2 * m + 2` (`m : Fin n`) occurs as `|dt.signedEvenValue k|`. -/
 theorem exists_signedEvenValue_abs_eq (dt : SignedDowkerCode n) (m : Fin n) :
     ∃ k : Fin n, |dt.signedEvenValue k| = 2 * (m.val : ℤ) + 2 :=
   ⟨dt.perm.symm m, by rw [abs_signedEvenValue, Equiv.apply_symm_apply]⟩
+
 /-- The signed Dowker even-value map `k ↦ dt.signedEvenValue k` is injective. -/
 theorem signedEvenValue_injective (dt : SignedDowkerCode n) :
     Function.Injective dt.signedEvenValue := by
@@ -196,6 +215,7 @@ theorem signedEvenValue_injective (dt : SignedDowkerCode n) :
 
 /-- The over/under Boolean at even visit `2 * k` encoded by `dt.sign k` (`true` iff `1`). -/
 def evenOver (dt : SignedDowkerCode n) (k : Fin n) : Bool := decide (dt.sign k = 1)
+
 /-- Evaluation of `SignedDowkerCode.evenOver`. -/
 theorem evenOver_apply (dt : SignedDowkerCode n) (k : Fin n) :
     dt.evenOver k = decide (dt.sign k = 1) := by rfl
@@ -205,12 +225,15 @@ code `D`. -/
 def ofEvenGaussCode {D : BasedOrientedGaussCode n} (hD : D.IsEven) : SignedDowkerCode n where
   perm := hD.dowkerPerm
   sign k := if D.evenOver k then 1 else -1
+
 /-- Permutation component of `ofEvenGaussCode hD` is `hD.dowkerPerm`. -/
 @[simp] theorem perm_ofEvenGaussCode {D : BasedOrientedGaussCode n} (hD : D.IsEven) :
     (ofEvenGaussCode hD).perm = hD.dowkerPerm := by rfl
+
 /-- Sign component of `ofEvenGaussCode hD` at `k`. -/
 @[simp] theorem sign_ofEvenGaussCode {D : BasedOrientedGaussCode n} (hD : D.IsEven) (k : Fin n) :
     (ofEvenGaussCode hD).sign k = if D.evenOver k then 1 else -1 := by rfl
+
 /-- Recovering `evenOver` from `ofEvenGaussCode hD` yields `D.evenOver`. -/
 theorem evenOver_ofEvenGaussCode {D : BasedOrientedGaussCode n} (hD : D.IsEven) :
     (ofEvenGaussCode hD).evenOver = D.evenOver := by
@@ -220,50 +243,61 @@ theorem evenOver_ofEvenGaussCode {D : BasedOrientedGaussCode n} (hD : D.IsEven) 
 even-visit crossing numbering `Equiv.refl (Fin n)` and crossing writhe signs `ε`. -/
 def toGaussCode (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ) : BasedOrientedGaussCode n :=
   BasedOrientedGaussCode.ofDowkerData dt.perm (Equiv.refl (Fin n)) dt.evenOver ε
+
 /-- Definitional expansion of `SignedDowkerCode.toGaussCode`. -/
 theorem toGaussCode_eq_ofDowkerData (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ) :
     dt.toGaussCode ε =
       BasedOrientedGaussCode.ofDowkerData dt.perm (Equiv.refl (Fin n)) dt.evenOver ε := by rfl
+
 /-- Every Gauss code built from a signed Dowker–Thistlethwaite code is even. -/
 @[simp] theorem isEven_toGaussCode (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ) :
     (dt.toGaussCode ε).IsEven :=
   BasedOrientedGaussCode.isEven_ofDowkerData dt.perm (Equiv.refl (Fin n)) dt.evenOver ε
+
 /-- Crossing label at even visit `2 * k` of `dt.toGaussCode ε`. -/
 @[simp] theorem visit_toGaussCode_two_mul (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ)
     (k : Fin n) : (dt.toGaussCode ε).visit ⟨2 * k.val, by omega⟩ = k := by simp [toGaussCode]
+
 /-- Crossing label at odd visit `2 * m + 1` of `dt.toGaussCode ε`. -/
 @[simp] theorem visit_toGaussCode_two_mul_add_one (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ)
     (m : Fin n) : (dt.toGaussCode ε).visit ⟨2 * m.val + 1, by omega⟩ = dt.perm.symm m := by
   simp [toGaussCode]
+
 /-- Over/under status at even visit `2 * k` of `dt.toGaussCode ε`. -/
 @[simp] theorem over_toGaussCode_two_mul (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ)
     (k : Fin n) : (dt.toGaussCode ε).over ⟨2 * k.val, by omega⟩ = dt.evenOver k := by
   simp [toGaussCode]
+
 /-- Over/under status at odd visit `2 * m + 1` of `dt.toGaussCode ε`. -/
 @[simp] theorem over_toGaussCode_two_mul_add_one (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ)
     (m : Fin n) :
     (dt.toGaussCode ε).over ⟨2 * m.val + 1, by omega⟩ = !dt.evenOver (dt.perm.symm m) := by
   simp [toGaussCode]
+
 /-- Crossing signs of `dt.toGaussCode ε`. -/
 @[simp] theorem sign_toGaussCode (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ) :
     (dt.toGaussCode ε).sign = ε :=
   BasedOrientedGaussCode.sign_ofDowkerData dt.perm (Equiv.refl (Fin n)) dt.evenOver ε
+
 /-- Partner of even visit `2 * k` in `dt.toGaussCode ε`. -/
 @[simp] theorem partner_toGaussCode_two_mul (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ)
     (k : Fin n) :
     (dt.toGaussCode ε).partner.val ⟨2 * k.val, by omega⟩ =
       ⟨2 * (dt.perm k).val + 1, by omega⟩ := by simp [toGaussCode]
+
 /-- Partner of odd visit `2 * m + 1` in `dt.toGaussCode ε`. -/
 @[simp] theorem partner_toGaussCode_two_mul_add_one (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ)
     (m : Fin n) :
     (dt.toGaussCode ε).partner.val ⟨2 * m.val + 1, by omega⟩ =
       ⟨2 * (dt.perm.symm m).val, by omega⟩ := by simp [toGaussCode]
+
 /-- Round-trip identity: extracting the signed Dowker code of `dt.toGaussCode ε` recovers `dt`. -/
 @[simp] theorem ofEvenGaussCode_toGaussCode (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ) :
     ofEvenGaussCode (dt.isEven_toGaussCode ε) = dt := by
   ext k
   · simp [toGaussCode]
   · rcases Int.units_eq_one_or (dt.sign k) with h | h <;> simp [toGaussCode, evenOver_apply, h]
+
 /-- Formula for `ofEvenGaussCode` applied to `BasedOrientedGaussCode.ofDowkerData`. -/
 @[simp] theorem ofEvenGaussCode_ofDowkerData (σ lam : Equiv.Perm (Fin n)) (η : Fin n → Bool)
     (ε : Fin n → ℤˣ) :
@@ -315,12 +349,15 @@ theorem partner_eq_of_dowkerPerm_eq {D₁ D₂ : BasedOrientedGaussCode n} (h₁
 def cast (h : n = m) (dt : SignedDowkerCode n) : SignedDowkerCode m where
   perm := (finCongr h).permCongr dt.perm
   sign := dt.sign ∘ (finCongr h).symm
+
 /-- Evaluation of `perm` after `SignedDowkerCode.cast`. -/
 @[simp] theorem perm_cast (h : n = m) (dt : SignedDowkerCode n) (k : Fin m) :
     (dt.cast h).perm k = finCongr h (dt.perm ((finCongr h).symm k)) := by rfl
+
 /-- Evaluation of `sign` after `SignedDowkerCode.cast`. -/
 @[simp] theorem sign_cast (h : n = m) (dt : SignedDowkerCode n) (k : Fin m) :
     (dt.cast h).sign k = dt.sign ((finCongr h).symm k) := by rfl
+
 /-- Casting along `rfl` is the identity. -/
 @[simp] theorem cast_rfl (dt : SignedDowkerCode n) : dt.cast rfl = dt := by ext k <;> simp
 
@@ -329,20 +366,26 @@ leaving `perm` unchanged. -/
 def mirror (dt : SignedDowkerCode n) : SignedDowkerCode n where
   perm := dt.perm
   sign k := -dt.sign k
+
 /-- Mirroring preserves `perm`. -/
 @[simp] theorem perm_mirror (dt : SignedDowkerCode n) : dt.mirror.perm = dt.perm := by rfl
+
 /-- Mirroring negates `sign`. -/
 @[simp] theorem sign_mirror (dt : SignedDowkerCode n) (k : Fin n) :
     dt.mirror.sign k = -dt.sign k := by rfl
+
 /-- Mirroring is an involution on `SignedDowkerCode n`. -/
 @[simp] theorem mirror_mirror (dt : SignedDowkerCode n) : dt.mirror.mirror = dt := by ext k <;> simp
+
 /-- Mirroring negates every `signedEvenValue`. -/
 theorem signedEvenValue_mirror (dt : SignedDowkerCode n) (k : Fin n) :
     dt.mirror.signedEvenValue k = -dt.signedEvenValue k := by simp [signedEvenValue, neg_mul]
+
 /-- Mirroring a signed Dowker code complements `evenOver`. -/
 theorem evenOver_mirror (dt : SignedDowkerCode n) (k : Fin n) :
     dt.mirror.evenOver k = !dt.evenOver k := by
   rcases Int.units_eq_one_or (dt.sign k) with h | h <;> simp [evenOver, h]
+
 /-- In `toGaussCode`, mirroring `dt` flips every over/under Boolean `!over i`. -/
 theorem over_mirror_toGaussCode (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ) (i : Fin (2 * n)) :
     (dt.mirror.toGaussCode ε).over i = !(dt.toGaussCode ε).over i := by
@@ -354,6 +397,7 @@ theorem over_mirror_toGaussCode (dt : SignedDowkerCode n) (ε : Fin n → ℤˣ)
       ⟨⟨i.val / 2, by omega⟩, Fin.ext (by dsimp; omega)⟩
     rw [hm, over_toGaussCode_two_mul_add_one, over_toGaussCode_two_mul_add_one, perm_mirror,
       evenOver_mirror]
+
 /-- `TauCeti.BasedOrientedGaussCode.mirror` negates writhe signs `D.sign` while keeping `D.over`
 and `D.partner` unchanged, so it yields the same `SignedDowkerCode`. -/
 theorem ofEvenGaussCode_mirror_gauss {D : BasedOrientedGaussCode n} (hD : D.IsEven) :
@@ -373,32 +417,38 @@ def connectedSum (dt₁ : SignedDowkerCode n) (dt₂ : SignedDowkerCode m) :
     SignedDowkerCode (n + m) where
   perm := finSumFinEquiv.permCongr (Equiv.Perm.sumCongr dt₁.perm dt₂.perm)
   sign := Sum.elim dt₁.sign dt₂.sign ∘ finSumFinEquiv.symm
+
 /-- Permutation formula for `connectedSum`. -/
 theorem connectedSum_perm (dt₁ : SignedDowkerCode n) (dt₂ : SignedDowkerCode m) :
     (dt₁.connectedSum dt₂).perm =
       finSumFinEquiv.permCongr (Equiv.Perm.sumCongr dt₁.perm dt₂.perm) := by rfl
+
 /-- On `Fin.castAdd m k`, `(dt₁.connectedSum dt₂).perm` acts via `dt₁.perm`. -/
 @[simp] theorem perm_connectedSum_castAdd (dt₁ : SignedDowkerCode n) (dt₂ : SignedDowkerCode m)
     (k : Fin n) :
     (dt₁.connectedSum dt₂).perm (Fin.castAdd m k) = Fin.castAdd m (dt₁.perm k) := by
   simp [connectedSum, Equiv.permCongr_apply, finSumFinEquiv_symm_apply_castAdd,
     finSumFinEquiv_apply_left]
+
 /-- On `Fin.natAdd n j`, `(dt₁.connectedSum dt₂).perm` acts via `dt₂.perm`. -/
 @[simp] theorem perm_connectedSum_natAdd (dt₁ : SignedDowkerCode n) (dt₂ : SignedDowkerCode m)
     (j : Fin m) :
     (dt₁.connectedSum dt₂).perm (Fin.natAdd n j) = Fin.natAdd n (dt₂.perm j) := by
   simp [connectedSum, Equiv.permCongr_apply, finSumFinEquiv_symm_apply_natAdd,
     finSumFinEquiv_apply_right]
+
 /-- On `Fin.castAdd m k`, `(dt₁.connectedSum dt₂).sign` equals `dt₁.sign k`. -/
 @[simp] theorem sign_connectedSum_castAdd (dt₁ : SignedDowkerCode n) (dt₂ : SignedDowkerCode m)
     (k : Fin n) :
     (dt₁.connectedSum dt₂).sign (Fin.castAdd m k) = dt₁.sign k := by
   simp [connectedSum, finSumFinEquiv_symm_apply_castAdd]
+
 /-- On `Fin.natAdd n j`, `(dt₁.connectedSum dt₂).sign` equals `dt₂.sign j`. -/
 @[simp] theorem sign_connectedSum_natAdd (dt₁ : SignedDowkerCode n) (dt₂ : SignedDowkerCode m)
     (j : Fin m) :
     (dt₁.connectedSum dt₂).sign (Fin.natAdd n j) = dt₂.sign j := by
   simp [connectedSum, finSumFinEquiv_symm_apply_natAdd]
+
 /-- Mirroring distributes over `connectedSum`. -/
 @[simp] theorem connectedSum_mirror (dt₁ : SignedDowkerCode n) (dt₂ : SignedDowkerCode m) :
     (dt₁.connectedSum dt₂).mirror = dt₁.mirror.connectedSum dt₂.mirror := by
@@ -408,6 +458,7 @@ theorem connectedSum_perm (dt₁ : SignedDowkerCode n) (dt₂ : SignedDowkerCode
     rw [hk, sign_mirror, sign_connectedSum_castAdd, sign_connectedSum_castAdd, sign_mirror]
   · have hj : i = Fin.natAdd n ⟨i.val - n, by omega⟩ := Fin.ext (by dsimp; omega)
     rw [hj, sign_mirror, sign_connectedSum_natAdd, sign_connectedSum_natAdd, sign_mirror]
+
 /-- Right identity law for `connectedSum` with `SignedDowkerCode.empty`. -/
 @[simp] theorem connectedSum_empty_right (dt : SignedDowkerCode n) : dt.connectedSum empty =
   dt := by
@@ -416,6 +467,7 @@ theorem connectedSum_perm (dt₁ : SignedDowkerCode n) (dt₂ : SignedDowkerCode
     rw [hi, perm_connectedSum_castAdd]; exact Fin.ext rfl
   · have hi : i = Fin.castAdd 0 ⟨i.val, i.isLt⟩ := Fin.ext rfl
     rw [hi, sign_connectedSum_castAdd]; rfl
+
 /-- Left identity law for `connectedSum` with `SignedDowkerCode.empty` up to cast. -/
 @[simp] theorem connectedSum_empty_left (dt : SignedDowkerCode m) :
     (empty.connectedSum dt).cast (Nat.zero_add m) = dt := by
@@ -437,9 +489,11 @@ private lemma fin_add_assoc_cases {n m p : ℕ} (i : Fin (n + (m + p))) :
 private lemma cast_add_assoc_castAdd (n m p : ℕ) (k : Fin n) :
     (finCongr (Nat.add_assoc n m p)).symm (Fin.castAdd (m + p) k) =
       Fin.castAdd p (Fin.castAdd m k) := Fin.ext (by simp)
+
 private lemma cast_add_assoc_natAdd_castAdd (n m p : ℕ) (j : Fin m) :
     (finCongr (Nat.add_assoc n m p)).symm (Fin.natAdd n (Fin.castAdd p j)) =
       Fin.castAdd p (Fin.natAdd n j) := Fin.ext (by simp)
+
 private lemma cast_add_assoc_natAdd_natAdd (n m p : ℕ) (l : Fin p) :
     (finCongr (Nat.add_assoc n m p)).symm (Fin.natAdd n (Fin.natAdd m l)) =
       Fin.natAdd (n + m) l := Fin.ext (by simp; omega)
@@ -480,12 +534,15 @@ theorem isEven_toGaussCode_connectedSum (dt₁ : SignedDowkerCode n) (dt₂ : Si
 def basepointShift (dt : SignedDowkerCode n) : SignedDowkerCode n where
   perm := (finRotate n).symm * dt.perm.symm
   sign k := -dt.sign (dt.perm.symm k)
+
 /-- Permutation component of `basepointShift`. -/
 @[simp] theorem perm_basepointShift (dt : SignedDowkerCode n) :
     dt.basepointShift.perm = (finRotate n).symm * dt.perm.symm := by rfl
+
 /-- Sign component of `basepointShift`. -/
 @[simp] theorem sign_basepointShift (dt : SignedDowkerCode n) (k : Fin n) :
     dt.basepointShift.sign k = -dt.sign (dt.perm.symm k) := by rfl
+
 /-- Mirroring commutes with `basepointShift`. -/
 @[simp] theorem basepointShift_mirror (dt : SignedDowkerCode n) :
     dt.mirror.basepointShift = dt.basepointShift.mirror := by ext k <;> simp
@@ -536,15 +593,19 @@ theorem ofEvenGaussCode_rotateBasepoint {D : BasedOrientedGaussCode n} (hD : D.I
 def reverse (dt : SignedDowkerCode n) : SignedDowkerCode n where
   perm := Fin.revPerm.permCongr dt.perm.symm
   sign k := -dt.sign (dt.perm.symm (Fin.rev k))
+
 /-- Permutation component of `SignedDowkerCode.reverse`. -/
 theorem perm_reverse (dt : SignedDowkerCode n) :
     dt.reverse.perm = Fin.revPerm.permCongr dt.perm.symm := by rfl
+
 /-- Evaluation of `dt.reverse.perm` at `k`. -/
 @[simp] theorem perm_reverse_apply (dt : SignedDowkerCode n) (k : Fin n) :
     dt.reverse.perm k = Fin.rev (dt.perm.symm (Fin.rev k)) := by rfl
+
 /-- Sign component of `SignedDowkerCode.reverse`. -/
 @[simp] theorem sign_reverse (dt : SignedDowkerCode n) (k : Fin n) :
     dt.reverse.sign k = -dt.sign (dt.perm.symm (Fin.rev k)) := by rfl
+
 /-- Reversing orientation is an involution on `SignedDowkerCode n`. -/
 @[simp] theorem reverse_reverse (dt : SignedDowkerCode n) : dt.reverse.reverse = dt := by
   have hperm (x : Fin n) : dt.reverse.perm.symm x = Fin.rev (dt.perm (Fin.rev x)) := by
@@ -552,6 +613,7 @@ theorem perm_reverse (dt : SignedDowkerCode n) :
   refine ext (Equiv.ext fun k ↦ ?_) (funext fun k ↦ ?_)
   · rw [perm_reverse_apply, hperm]; simp
   · rw [sign_reverse, hperm]; simp
+
 /-- Mirroring commutes with orientation reversal on `SignedDowkerCode n`. -/
 @[simp] theorem reverse_mirror (dt : SignedDowkerCode n) :
     dt.mirror.reverse = dt.reverse.mirror := by ext k <;> simp
@@ -772,6 +834,7 @@ def ChordsInterlace (dt : SignedDowkerCode n) (k₁ k₂ : Fin n) : Prop :=
   let a₂ := min (2 * k₂.val) (2 * (dt.perm k₂).val + 1)
   let b₂ := max (2 * k₂.val) (2 * (dt.perm k₂).val + 1)
   (a₁ < a₂ ∧ a₂ < b₁ ∧ b₁ < b₂) ∨ (a₂ < a₁ ∧ a₁ < b₂ ∧ b₂ < b₁)
+
 /-- Evaluation of `SignedDowkerCode.ChordsInterlace`. -/
 theorem chordsInterlace_iff (dt : SignedDowkerCode n) (k₁ k₂ : Fin n) :
     dt.ChordsInterlace k₁ k₂ ↔
@@ -780,13 +843,16 @@ theorem chordsInterlace_iff (dt : SignedDowkerCode n) (k₁ k₂ : Fin n) :
       let a₂ := min (2 * k₂.val) (2 * (dt.perm k₂).val + 1)
       let b₂ := max (2 * k₂.val) (2 * (dt.perm k₂).val + 1)
       (a₁ < a₂ ∧ a₂ < b₁ ∧ b₁ < b₂) ∨ (a₂ < a₁ ∧ a₁ < b₂ ∧ b₂ < b₁) := by rfl
+
 instance instDecidableRelChordsInterlace (dt : SignedDowkerCode n) :
     DecidableRel dt.ChordsInterlace :=
   fun k₁ k₂ ↦ decidable_of_iff _ (dt.chordsInterlace_iff k₁ k₂).symm
+
 /-- `ChordsInterlace` is symmetric. -/
 theorem chordsInterlace_symm (dt : SignedDowkerCode n) {k₁ k₂ : Fin n}
     (h : dt.ChordsInterlace k₁ k₂) : dt.ChordsInterlace k₂ k₁ := by
   simpa only [chordsInterlace_iff, or_comm] using h
+
 /-- `ChordsInterlace` is irreflexive. -/
 @[simp] theorem chordsInterlace_irrefl (dt : SignedDowkerCode n) (k : Fin n) :
     ¬ dt.ChordsInterlace k k := by
@@ -797,9 +863,11 @@ def interlaceGraph (dt : SignedDowkerCode n) : SimpleGraph (Fin n) where
   Adj := dt.ChordsInterlace
   symm := ⟨fun _ _ h ↦ dt.chordsInterlace_symm h⟩
   loopless := ⟨dt.chordsInterlace_irrefl⟩
+
 /-- Two chords are adjacent in `dt.interlaceGraph` iff `dt.ChordsInterlace k₁ k₂`. -/
 @[simp] theorem interlaceGraph_adj (dt : SignedDowkerCode n) (k₁ k₂ : Fin n) :
     dt.interlaceGraph.Adj k₁ k₂ ↔ dt.ChordsInterlace k₁ k₂ := by rfl
+
 instance instDecidableRelInterlaceGraphAdj (dt : SignedDowkerCode n) :
     DecidableRel dt.interlaceGraph.Adj :=
   fun k₁ k₂ ↦ decidable_of_iff (dt.ChordsInterlace k₁ k₂) (dt.interlaceGraph_adj k₁ k₂).symm
@@ -939,9 +1007,11 @@ def matchingGraph {n : ℕ} (D : BasedOrientedGaussCode n) : SimpleGraph (Fin (2
   Adj i j := D.partner.val i = j
   symm := ⟨fun _ _ h ↦ D.partner.apply_eq_of_apply_eq h⟩
   loopless := ⟨fun i h ↦ D.partner.apply_ne i h⟩
+
 /-- Adjacency in `matchingGraph D` characterizes partnered visits. -/
 @[simp] theorem matchingGraph_adj {n : ℕ} (D : BasedOrientedGaussCode n) (i j : Fin (2 * n)) :
     (matchingGraph D).Adj i j ↔ D.partner.val i = j := by rfl
+
 instance instDecidableRelMatchingGraphAdj {n : ℕ} (D : BasedOrientedGaussCode n) :
     DecidableRel (matchingGraph D).Adj :=
   fun i j ↦ decidable_of_iff (D.partner.val i = j) (matchingGraph_adj D i j).symm
@@ -961,11 +1031,14 @@ theorem matchingGraph_isBipartite {n : ℕ} (D : BasedOrientedGaussCode n) :
 
 /-- The set of even-indexed visits `{0, 2, …, 2 * n - 2}` in `Fin (2 * n)`. -/
 def evenVisitSet (n : ℕ) : Set (Fin (2 * n)) := {i : Fin (2 * n) | Even i.val}
+
 /-- The set of odd-indexed visits `{1, 3, …, 2 * n - 1}` in `Fin (2 * n)`. -/
 def oddVisitSet (n : ℕ) : Set (Fin (2 * n)) := {i : Fin (2 * n) | Odd i.val}
+
 /-- Membership characterization for `evenVisitSet n`. -/
 @[simp] theorem mem_evenVisitSet {n : ℕ} (i : Fin (2 * n)) : i ∈ evenVisitSet n ↔ Even i.val := by
   rfl
+
 /-- Membership characterization for `oddVisitSet n`. -/
 @[simp] theorem mem_oddVisitSet {n : ℕ} (i : Fin (2 * n)) : i ∈ oddVisitSet n ↔ Odd i.val := by
   rfl
@@ -997,10 +1070,12 @@ def evenCommonEdgeGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph V where
   Adj u v := G.Adj u v ∧ Even (Nat.card (G.commonNeighbors u v))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by simpa only [SimpleGraph.commonNeighbors_symm] using h.2⟩⟩
   loopless := ⟨fun _ h ↦ G.loopless.irrefl _ h.1⟩
+
 /-- Adjacency in `evenCommonEdgeGraph G`. -/
 theorem evenCommonEdgeGraph_adj {V : Type*} (G : SimpleGraph V) (u v : V) :
     (evenCommonEdgeGraph G).Adj u v ↔
       G.Adj u v ∧ Even (Nat.card (G.commonNeighbors u v)) := by rfl
+
 /-- `evenCommonEdgeGraph G` is a spanning subgraph of `G`. -/
 theorem evenCommonEdgeGraph_le {V : Type*} (G : SimpleGraph V) :
     evenCommonEdgeGraph G ≤ G := fun _ _ h ↦ h.1
@@ -1015,6 +1090,7 @@ def RosenstiehlCriterion {V : Type*} (G : SimpleGraph V) : Prop :=
   (∀ u : V, Even (Nat.card (G.neighborSet u))) ∧
   (∀ u v : V, u ≠ v → ¬ G.Adj u v → Even (Nat.card (G.commonNeighbors u v))) ∧
   (evenCommonEdgeGraph G).IsBipartite
+
 /-- Definitional characterization of `RosenstiehlCriterion`. -/
 theorem rosenstiehlCriterion_def {V : Type*} (G : SimpleGraph V) :
     RosenstiehlCriterion G ↔
@@ -1055,14 +1131,17 @@ private lemma isBipartite_iff_exists_zmod_coloring {V : Type*} (H : SimpleGraph 
 private lemma natCard_neighborSet_eq_degree {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (u : V) : Nat.card (G.neighborSet u) = G.degree u := by
   rw [Nat.card_eq_fintype_card, G.card_neighborSet_eq_degree]
+
 private lemma degree_eq_card_filter {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (u : V) :
     G.degree u = (Finset.univ.filter fun w ↦ G.Adj u w).card := by
   rw [← G.card_neighborFinset_eq_degree]; congr 1; ext w; simp
+
 private lemma natCard_commonNeighbors_eq_card {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (u v : V) :
     Nat.card (G.commonNeighbors u v) = Fintype.card (G.commonNeighbors u v) :=
   Nat.card_eq_fintype_card
+
 private lemma fintypeCard_commonNeighbors_eq_filter {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (u v : V) :
     Fintype.card (G.commonNeighbors u v) =
@@ -1147,21 +1226,27 @@ theorem rosenstiehlCriterion_congr {V W : Type*}
 
 /-- Canonical positive alternating trefoil Dowker–Thistlethwaite code `[+4, +6, +2]`. -/
 def trefoilDowkerCode : SignedDowkerCode 3 where perm := finRotate 3; sign _ := 1
+
 /-- Permutation of `trefoilDowkerCode`. -/
 @[simp] theorem perm_trefoilDowkerCode : trefoilDowkerCode.perm = finRotate 3 := by rfl
+
 /-- Signs of `trefoilDowkerCode`. -/
 @[simp] theorem sign_trefoilDowkerCode (k : Fin 3) : trefoilDowkerCode.sign k = 1 := by rfl
+
 /-- Signed even values of `trefoilDowkerCode` are `4, 6, 2`. -/
 theorem signedEvenValue_trefoilDowkerCode :
     trefoilDowkerCode.signedEvenValue 0 = 4 ∧ trefoilDowkerCode.signedEvenValue 1 = 6 ∧
     trefoilDowkerCode.signedEvenValue 2 = 2 := by decide
+
 /-- The Gauss code of `trefoilDowkerCode` is alternating (and hence even). -/
 theorem isAlternating_trefoilDowkerCode (ε : Fin 3 → ℤˣ) :
     (trefoilDowkerCode.toGaussCode ε).IsAlternating :=
   (isAlternating_toGaussCode_iff_const_sign trefoilDowkerCode ε).mpr (Or.inl fun _ ↦ rfl)
+
 /-- The interlacing graph of `trefoilDowkerCode` is the complete graph `K_3`. -/
 theorem interlaceGraph_trefoilDowkerCode_eq_top : trefoilDowkerCode.interlaceGraph = ⊤ := by
   ext u v; fin_cases u <;> fin_cases v <;> decide
+
 /-- `trefoilDowkerCode` satisfies `RosenstiehlCriterion`. -/
 theorem rosenstiehlCriterion_trefoilDowkerCode :
     RosenstiehlCriterion trefoilDowkerCode.interlaceGraph := by
@@ -1173,23 +1258,29 @@ theorem rosenstiehlCriterion_trefoilDowkerCode :
 
 /-- Canonical positive alternating figure-eight Dowker–Thistlethwaite code `[+4, +6, +8, +2]`. -/
 def figureEightDowkerCode : SignedDowkerCode 4 where perm := finRotate 4; sign _ := 1
+
 /-- Permutation of `figureEightDowkerCode`. -/
 @[simp] theorem perm_figureEightDowkerCode : figureEightDowkerCode.perm = finRotate 4 := by rfl
+
 /-- Signs of `figureEightDowkerCode`. -/
 @[simp] theorem sign_figureEightDowkerCode (k : Fin 4) : figureEightDowkerCode.sign k = 1 := by rfl
+
 /-- Signed even values of `figureEightDowkerCode` are `4, 6, 8, 2`. -/
 theorem signedEvenValue_figureEightDowkerCode :
     figureEightDowkerCode.signedEvenValue 0 = 4 ∧ figureEightDowkerCode.signedEvenValue 1 = 6 ∧
     figureEightDowkerCode.signedEvenValue 2 = 8 ∧ figureEightDowkerCode.signedEvenValue 3 = 2 := by
   decide
+
 /-- The Gauss code of `figureEightDowkerCode` is alternating (and hence even). -/
 theorem isAlternating_figureEightDowkerCode (ε : Fin 4 → ℤˣ) :
     (figureEightDowkerCode.toGaussCode ε).IsAlternating :=
   (isAlternating_toGaussCode_iff_const_sign figureEightDowkerCode ε).mpr (Or.inl fun _ ↦ rfl)
+
 /-- Explicit adjacency matrix of `figureEightDowkerCode.interlaceGraph`: the 4-cycle `0-1-2-3-0`. -/
 theorem interlaceGraph_figureEightDowkerCode_adj (u v : Fin 4) :
     figureEightDowkerCode.interlaceGraph.Adj u v ↔ (v = u + 1 ∨ u = v + 1) := by
   fin_cases u <;> fin_cases v <;> decide
+
 /-- `figureEightDowkerCode` satisfies `RosenstiehlCriterion`. -/
 theorem rosenstiehlCriterion_figureEightDowkerCode :
     RosenstiehlCriterion figureEightDowkerCode.interlaceGraph := by
@@ -1202,19 +1293,24 @@ theorem rosenstiehlCriterion_figureEightDowkerCode :
 /-- Minimal 5-crossing even non-planar Dowker–Thistlethwaite code `[+4, +6, +8, +10, +2]` whose
 interlacing graph is the 5-cycle `C_5`. -/
 def nonPlanarFiveDowkerCode : SignedDowkerCode 5 where perm := finRotate 5; sign _ := 1
+
 /-- Permutation of `nonPlanarFiveDowkerCode`. -/
 @[simp] theorem perm_nonPlanarFiveDowkerCode : nonPlanarFiveDowkerCode.perm = finRotate 5 := by rfl
+
 /-- Signs of `nonPlanarFiveDowkerCode`. -/
 @[simp] theorem sign_nonPlanarFiveDowkerCode (k : Fin 5) :
     nonPlanarFiveDowkerCode.sign k = 1 := by rfl
+
 /-- The Gauss code of `nonPlanarFiveDowkerCode` is even. -/
 theorem isEven_nonPlanarFiveDowkerCode (ε : Fin 5 → ℤˣ) :
     (nonPlanarFiveDowkerCode.toGaussCode ε).IsEven :=
   nonPlanarFiveDowkerCode.isEven_toGaussCode ε
+
 /-- Every vertex of `nonPlanarFiveDowkerCode.interlaceGraph` has even degree (`2`). -/
 theorem forall_even_degree_nonPlanarFiveDowkerCode :
     ∀ c : Fin 5, Even (nonPlanarFiveDowkerCode.interlaceGraph.degree c) := by
   intro c; rw [degree_eq_card_filter]; fin_cases c <;> decide
+
 /-- The even-common-neighbor subgraph of `nonPlanarFiveDowkerCode.interlaceGraph` contains the
 5-cycle `0-1-2-3-4-0` and therefore fails to be bipartite. -/
 theorem not_isBipartite_evenCommonEdgeGraph_nonPlanarFive :
@@ -1235,6 +1331,7 @@ theorem not_isBipartite_evenCommonEdgeGraph_nonPlanarFive :
   have h40 := hstep 4 0 (by decide) (by decide)
   cases hc0 : col 0 <;> cases hc1 : col 1 <;> cases hc2 : col 2 <;>
     cases hc3 : col 3 <;> cases hc4 : col 4 <;> simp_all
+
 /-- `nonPlanarFiveDowkerCode` fails `RosenstiehlCriterion` (non-adjacent `0, 2` share `1`
 common neighbor, and `evenCommonEdgeGraph` is the non-bipartite 5-cycle `C_5`). -/
 theorem not_rosenstiehlCriterion_nonPlanarFiveDowkerCode :

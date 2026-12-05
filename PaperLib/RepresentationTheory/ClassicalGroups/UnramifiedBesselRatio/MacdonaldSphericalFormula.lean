@@ -98,6 +98,7 @@ open Filter
 $\mathrm{GL}_2(F)$ at Satake parameters $(b_0, b_1)$. -/
 noncomputable def harishChandraC2 (qInv b₀ b₁ : ℂ) : ℂ :=
   (1 - qInv * b₁ / b₀) / (1 - b₁ / b₀)
+
 /-- Clearing $b_0^{-1}$ gives $(b_0 - q^{-1} b_1) / (b_0 - b_1)$ whenever $b_0 \ne 0$. -/
 theorem harishChandraC2_eq_sub_div (qInv : ℂ) {b₀ : ℂ} (hb₀ : b₀ ≠ 0) (b₁ : ℂ) :
     harishChandraC2 qInv b₀ b₁ = (b₀ - qInv * b₁) / (b₀ - b₁) := by
@@ -105,6 +106,7 @@ theorem harishChandraC2_eq_sub_div (qInv : ℂ) {b₀ : ℂ} (hb₀ : b₀ ≠ 0
   have h_num : 1 - qInv * b₁ / b₀ = (b₀ - qInv * b₁) / b₀ := by field_simp [hb₀]
   have h_den : 1 - b₁ / b₀ = (b₀ - b₁) / b₀ := by field_simp [hb₀]
   rw [h_num, h_den, div_div_div_cancel_right₀ hb₀]
+
 /-- Invariance of `harishChandraC2` under simultaneous nonzero scalar twists. -/
 theorem harishChandraC2_mul_left (qInv : ℂ) {t : ℂ} (ht : t ≠ 0) (b₀ b₁ : ℂ) :
     harishChandraC2 qInv (t * b₀) (t * b₁) = harishChandraC2 qInv b₀ b₁ := by
@@ -114,6 +116,7 @@ theorem harishChandraC2_mul_left (qInv : ℂ) {t : ℂ} (ht : t ≠ 0) (b₀ b�
     rw [show qInv * (t * b₁) = t * (qInv * b₁) by ring]
     exact mul_div_mul_left (qInv * b₁) b₀ ht
   rw [h_r1, h_r2]
+
 /-- Contragredient inversion swaps the Satake arguments of `harishChandraC2`. -/
 theorem harishChandraC2_inv (qInv : ℂ) {b₀ b₁ : ℂ} (hb₀ : b₀ ≠ 0) (hb₁ : b₁ ≠ 0) :
     harishChandraC2 qInv b₀⁻¹ b₁⁻¹ = harishChandraC2 qInv b₁ b₀ := by
@@ -132,10 +135,12 @@ theorem harishChandraC2_add_swap (qInv : ℂ) {b₀ b₁ : ℂ}
   have h10 : b₁ - b₀ ≠ 0 := sub_ne_zero.mpr hne.symm
   field_simp [h01, h10]
   ring
+
 /-- On the singular Weyl wall $b_0 = b_1 = b \ne 0$, the formal ratio `harishChandraC2` vanishes. -/
 theorem harishChandraC2_self (qInv : ℂ) {b : ℂ} (hb : b ≠ 0) : harishChandraC2 qInv b b = 0 := by
   unfold harishChandraC2
   rw [div_self hb, sub_self, div_zero]
+
 /-- Casselman vanishing of the anti-dominant $c$-coefficient at $(q^{-1/2}, q^{1/2})$. -/
 theorem harishChandraC2_trivial_antidom {qHalfInv : ℂ} (hq0 : qHalfInv ≠ 0) :
     harishChandraC2 (qHalfInv ^ 2) qHalfInv qHalfInv⁻¹ = 0 := by
@@ -144,6 +149,7 @@ theorem harishChandraC2_trivial_antidom {qHalfInv : ℂ} (hq0 : qHalfInv ≠ 0) 
     field_simp [hq0]
     ring
   rw [h_num, zero_div]
+
 /-- At the dominant trivial-representation parameter $(q^{1/2}, q^{-1/2})$,
 $c(q^{-1}; q^{1/2}, q^{-1/2}) = 1 + q^{-1}$. -/
 theorem harishChandraC2_trivial_dom {qHalfInv : ℂ}
@@ -161,19 +167,23 @@ theorem harishChandraC2_trivial_dom {qHalfInv : ℂ}
 /-- Complete homogeneous symmetric polynomial $h_n(b_0, b_1) = s_{(n, 0)}(b_0, b_1)$. -/
 def completeHomog2 (b₀ b₁ : ℂ) (n : ℕ) : ℂ :=
   ∑ j ∈ Finset.range (n + 1), b₀ ^ j * b₁ ^ (n - j)
+
 /-- Normalization $h_0(b_0, b_1) = 1$. -/
 @[simp] theorem completeHomog2_zero (b₀ b₁ : ℂ) : completeHomog2 b₀ b₁ 0 = 1 := by
   simp [completeHomog2]
+
 /-- Degree-$1$ evaluation $h_1(b_0, b_1) = b_0 + b_1$. -/
 theorem completeHomog2_one (b₀ b₁ : ℂ) : completeHomog2 b₀ b₁ 1 = b₀ + b₁ := by
   unfold completeHomog2
   rw [Finset.sum_range_succ, Finset.sum_range_one]
   ring
+
 /-- Degree-$2$ evaluation $h_2(b_0, b_1) = b_0^2 + b_0 b_1 + b_1^2$. -/
 theorem completeHomog2_two (b₀ b₁ : ℂ) : completeHomog2 b₀ b₁ 2 = b₀ ^ 2 + b₀ * b₁ + b₁ ^ 2 := by
   unfold completeHomog2
   rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
   ring
+
 /-- Weyl $S_2$-symmetry $h_n(b_0, b_1) = h_n(b_1, b_0)$. -/
 theorem completeHomog2_comm (b₀ b₁ : ℂ) (n : ℕ) :
     completeHomog2 b₀ b₁ n = completeHomog2 b₁ b₀ n := by
@@ -183,6 +193,7 @@ theorem completeHomog2_comm (b₀ b₁ : ℂ) (n : ℕ) :
   have hj_le : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   have h_sub : n + 1 - 1 - j = n - j := by omega
   rw [h_sub, Nat.sub_sub_self hj_le, mul_comm]
+
 /-- Degree-$n$ scaling homogeneity $h_n(t b_0, t b_1) = t^n h_n(b_0, b_1)$. -/
 theorem completeHomog2_mul (t b₀ b₁ : ℂ) (n : ℕ) :
     completeHomog2 (t * b₀) (t * b₁) n = t ^ n * completeHomog2 b₀ b₁ n := by
@@ -192,6 +203,7 @@ theorem completeHomog2_mul (t b₀ b₁ : ℂ) (n : ℕ) :
   have hj_le : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   rw [mul_pow, mul_pow, show t ^ j * b₀ ^ j * (t ^ (n - j) * b₁ ^ (n - j)) =
     (t ^ j * t ^ (n - j)) * (b₀ ^ j * b₁ ^ (n - j)) by ring, ← pow_add, Nat.add_sub_of_le hj_le]
+
 /-- Diagonal specialization $h_n(b, b) = (n + 1) b^n$. -/
 theorem completeHomog2_self (b : ℂ) (n : ℕ) : completeHomog2 b b n = (n + 1 : ℂ) * b ^ n := by
   unfold completeHomog2
@@ -200,12 +212,14 @@ theorem completeHomog2_self (b : ℂ) (n : ℕ) : completeHomog2 b b n = (n + 1 
   rw [Finset.sum_congr rfl h_term, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   push_cast
   ring
+
 /-- Contragredient duality $h_n(b_0^{-1}, b_1^{-1}) = (b_0 b_1)^{-n} h_n(b_0, b_1)$. -/
 theorem completeHomog2_inv {b₀ b₁ : ℂ} (hb₀ : b₀ ≠ 0) (hb₁ : b₁ ≠ 0) (n : ℕ) :
     completeHomog2 b₀⁻¹ b₁⁻¹ n = ((b₀ * b₁)⁻¹) ^ n * completeHomog2 b₀ b₁ n := by
   have h0 : b₀⁻¹ = (b₀ * b₁)⁻¹ * b₁ := by field_simp [hb₀, hb₁]
   have h1 : b₁⁻¹ = (b₀ * b₁)⁻¹ * b₀ := by field_simp [hb₀, hb₁]
   rw [h0, h1, completeHomog2_mul, completeHomog2_comm b₁ b₀ n]
+
 /-- Left-peeling recurrence $h_{n+1}(b_0, b_1) = b_0 h_n(b_0, b_1) + b_1^{n+1}$. -/
 theorem completeHomog2_succ_left (b₀ b₁ : ℂ) (n : ℕ) :
     completeHomog2 b₀ b₁ (n + 1) = b₀ * completeHomog2 b₀ b₁ n + b₁ ^ (n + 1) := by
@@ -214,17 +228,20 @@ theorem completeHomog2_succ_left (b₀ b₁ : ℂ) (n : ℕ) :
   simp only [pow_zero, one_mul, Nat.sub_zero, Nat.succ_sub_succ_eq_sub]
   congr 1
   exact Finset.sum_congr rfl fun _ _ => by ring
+
 /-- Right-peeling recurrence $h_{n+1}(b_0, b_1) = h_n(b_0, b_1) b_1 + b_0^{n+1}$. -/
 theorem completeHomog2_succ_right (b₀ b₁ : ℂ) (n : ℕ) :
     completeHomog2 b₀ b₁ (n + 1) = completeHomog2 b₀ b₁ n * b₁ + b₀ ^ (n + 1) := by
   rw [completeHomog2_comm b₀ b₁ (n + 1), completeHomog2_succ_left b₁ b₀ n,
     completeHomog2_comm b₁ b₀ n]
   ring
+
 /-- Two-step decomposition $h_{n+2}(b_0, b_1) = b_0^{n+2} + b_1^{n+2} + b_0 b_1 h_n(b_0, b_1)$. -/
 theorem completeHomog2_add_two (b₀ b₁ : ℂ) (n : ℕ) : completeHomog2 b₀ b₁ (n + 2) =
       b₀ ^ (n + 2) + b₁ ^ (n + 2) + b₀ * b₁ * completeHomog2 b₀ b₁ n := by
   rw [completeHomog2_succ_left b₀ b₁ (n + 1), completeHomog2_succ_right b₀ b₁ n]
   ring
+
 /-- Three-term Pieri recurrence $(b_0 + b_1) h_{n+1} = h_{n+2} + b_0 b_1 h_n$. -/
 theorem add_mul_completeHomog2_succ (b₀ b₁ : ℂ) (n : ℕ) :
     (b₀ + b₁) * completeHomog2 b₀ b₁ (n + 1) =
@@ -242,11 +259,13 @@ theorem sub_mul_completeHomog2 (b₀ b₁ : ℂ) (n : ℕ) :
   | succ m ih =>
     rw [completeHomog2_succ_left]
     linear_combination b₀ * ih
+
 /-- Rational Weyl character form $h_n(b_0, b_1) = (b_0^{n+1} - b_1^{n+1}) / (b_0 - b_1)$. -/
 theorem completeHomog2_eq_sub_div {b₀ b₁ : ℂ} (hne : b₀ ≠ b₁) (n : ℕ) :
     completeHomog2 b₀ b₁ n = (b₀ ^ (n + 1) - b₁ ^ (n + 1)) / (b₀ - b₁) := by
   rw [eq_div_iff (sub_ne_zero.mpr hne), mul_comm]
   exact sub_mul_completeHomog2 b₀ b₁ n
+
 /-- Triangle-inequality bound $\Vert h_n(b_0, b_1) \Vert \le n + 1$ on $\Vert b_i \Vert \le 1$. -/
 theorem norm_completeHomog2_le {b₀ b₁ : ℂ} (hb₀ : ‖b₀‖ ≤ 1) (hb₁ : ‖b₁‖ ≤ 1) (n : ℕ) :
     ‖completeHomog2 b₀ b₁ n‖ ≤ (n + 1 : ℝ) := by
@@ -269,15 +288,19 @@ def macdonaldGL2Poly (qInv b₀ b₁ : ℂ) : ℕ → ℂ
   | 0 => 1 + qInv
   | 1 => completeHomog2 b₀ b₁ 1
   | k + 2 => completeHomog2 b₀ b₁ (k + 2) - qInv * (b₀ * b₁) * completeHomog2 b₀ b₁ k
+
 /-- Value of `macdonaldGL2Poly` at $k = 0$. -/
 @[simp] theorem macdonaldGL2Poly_zero (qInv b₀ b₁ : ℂ) :
     macdonaldGL2Poly qInv b₀ b₁ 0 = 1 + qInv := rfl
+
 /-- Value of `macdonaldGL2Poly` at $k = 1$. -/
 @[simp] theorem macdonaldGL2Poly_one (qInv b₀ b₁ : ℂ) :
     macdonaldGL2Poly qInv b₀ b₁ 1 = b₀ + b₁ := completeHomog2_one b₀ b₁
+
 /-- Value of `macdonaldGL2Poly` at $k + 2$. -/
 theorem macdonaldGL2Poly_add_two (qInv b₀ b₁ : ℂ) (k : ℕ) : macdonaldGL2Poly qInv b₀ b₁ (k + 2) =
       completeHomog2 b₀ b₁ (k + 2) - qInv * (b₀ * b₁) * completeHomog2 b₀ b₁ k := rfl
+
 /-- Weyl symmetry of `macdonaldGL2Poly` in $(b_0, b_1)$. -/
 theorem macdonaldGL2Poly_comm (qInv b₀ b₁ : ℂ) (k : ℕ) :
     macdonaldGL2Poly qInv b₀ b₁ k = macdonaldGL2Poly qInv b₁ b₀ k := by
@@ -287,6 +310,7 @@ theorem macdonaldGL2Poly_comm (qInv b₀ b₁ : ℂ) (k : ℕ) :
   | m + 2 =>
     rw [macdonaldGL2Poly_add_two, macdonaldGL2Poly_add_two,
       completeHomog2_comm b₀ b₁ (m + 2), completeHomog2_comm b₀ b₁ m, mul_comm b₀ b₁]
+
 /-- Twist homogeneity $P_k(q^{-1}; t b_0, t b_1) = t^k P_k(q^{-1}; b_0, b_1)$. -/
 theorem macdonaldGL2Poly_mul_params (qInv t b₀ b₁ : ℂ) (k : ℕ) :
     macdonaldGL2Poly qInv (t * b₀) (t * b₁) k = t ^ k * macdonaldGL2Poly qInv b₀ b₁ k := by
@@ -299,6 +323,7 @@ theorem macdonaldGL2Poly_mul_params (qInv t b₀ b₁ : ℂ) (k : ℕ) :
     rw [macdonaldGL2Poly_add_two, macdonaldGL2Poly_add_two,
       completeHomog2_mul t b₀ b₁ (m + 2), completeHomog2_mul t b₀ b₁ m]
     ring
+
 /-- Contragredient inversion of `macdonaldGL2Poly` for $b_0, b_1 \ne 0$. -/
 theorem macdonaldGL2Poly_inv_params (qInv : ℂ) {b₀ b₁ : ℂ} (hb₀ : b₀ ≠ 0) (hb₁ : b₁ ≠ 0) (k : ℕ) :
     macdonaldGL2Poly qInv b₀⁻¹ b₁⁻¹ k =
@@ -323,6 +348,7 @@ theorem sub_mul_macdonaldGL2Poly (qInv b₀ b₁ : ℂ) (k : ℕ) :
     rw [macdonaldGL2Poly_add_two]
     linear_combination (sub_mul_completeHomog2 b₀ b₁ (m + 2)) -
       qInv * (b₀ * b₁) * (sub_mul_completeHomog2 b₀ b₁ m)
+
 /-- Equivalence of `macdonaldGL2Poly` with the Harish-Chandra $c$-function Weyl sum. -/
 theorem macdonaldGL2Poly_eq_cFunction_sum (qInv : ℂ) {b₀ b₁ : ℂ}
     (hb₀ : b₀ ≠ 0) (hb₁ : b₁ ≠ 0) (hne : b₀ ≠ b₁) (k : ℕ) :
@@ -339,32 +365,38 @@ theorem macdonaldGL2Poly_eq_cFunction_sum (qInv : ℂ) {b₀ b₁ : ℂ}
 /-- **Macdonald's Normalized Spherical Function on $\mathrm{GL}_2(F)$** (Schur polynomial form). -/
 noncomputable def macdonaldGL2 (qHalfInv b₀ b₁ : ℂ) (k : ℕ) : ℂ :=
   qHalfInv ^ k / (1 + qHalfInv ^ 2) * macdonaldGL2Poly (qHalfInv ^ 2) b₀ b₁ k
+
 /-- Identity normalization $\Phi_{q, (b_0, b_1)}(0) = 1$ whenever $1 + q^{-1} \ne 0$. -/
 theorem macdonaldGL2_zero {qHalfInv : ℂ} (hq : 1 + qHalfInv ^ 2 ≠ 0) (b₀ b₁ : ℂ) :
     macdonaldGL2 qHalfInv b₀ b₁ 0 = 1 := by
   unfold macdonaldGL2
   rw [pow_zero, macdonaldGL2Poly_zero]
   exact div_mul_cancel₀ 1 hq
+
 /-- First Cartan shell value $\Phi_{q, (b_0, b_1)}(1) = \frac{q^{-1/2}}{1 + q^{-1}} (b_0 + b_1)$. -/
 theorem macdonaldGL2_one (qHalfInv b₀ b₁ : ℂ) :
     macdonaldGL2 qHalfInv b₀ b₁ 1 = qHalfInv / (1 + qHalfInv ^ 2) * (b₀ + b₁) := by
   unfold macdonaldGL2
   rw [pow_one, macdonaldGL2Poly_one]
+
 /-- Higher Cartan shell Schur expansion ($k + 2 \ge 2$) of `macdonaldGL2`. -/
 theorem macdonaldGL2_add_two (qHalfInv b₀ b₁ : ℂ) (k : ℕ) : macdonaldGL2 qHalfInv b₀ b₁ (k + 2) =
       qHalfInv ^ (k + 2) / (1 + qHalfInv ^ 2) *
         (completeHomog2 b₀ b₁ (k + 2) - qHalfInv ^ 2 * (b₀ * b₁) * completeHomog2 b₀ b₁ k) := rfl
+
 /-- Weyl $S_2$-invariance $\Phi_{q, (b_0, b_1)}(k) = \Phi_{q, (b_1, b_0)}(k)$. -/
 theorem macdonaldGL2_comm (qHalfInv b₀ b₁ : ℂ) (k : ℕ) :
     macdonaldGL2 qHalfInv b₀ b₁ k = macdonaldGL2 qHalfInv b₁ b₀ k := by
   unfold macdonaldGL2
   rw [macdonaldGL2Poly_comm]
+
 /-- Central-twist homogeneity $\Phi_{q, (t b_0, t b_1)}(k) = t^k \Phi_{q, (b_0, b_1)}(k)$. -/
 theorem macdonaldGL2_mul_params (qHalfInv t b₀ b₁ : ℂ) (k : ℕ) :
     macdonaldGL2 qHalfInv (t * b₀) (t * b₁) k = t ^ k * macdonaldGL2 qHalfInv b₀ b₁ k := by
   unfold macdonaldGL2
   rw [macdonaldGL2Poly_mul_params]
   ring
+
 /-- Contragredient parameter inversion on `macdonaldGL2` for $b_0, b_1 \ne 0$. -/
 theorem macdonaldGL2_inv_params (qHalfInv : ℂ) {b₀ b₁ : ℂ} (hb₀ : b₀ ≠ 0) (hb₁ : b₁ ≠ 0) (k : ℕ) :
     macdonaldGL2 qHalfInv b₀⁻¹ b₁⁻¹ k =
@@ -383,6 +415,7 @@ theorem macdonaldGL2_eq_cFunction_sum (qHalfInv : ℂ) {b₀ b₁ : ℂ}
           harishChandraC2 (qHalfInv ^ 2) b₁ b₀ * b₁ ^ k) := by
   unfold macdonaldGL2
   rw [macdonaldGL2Poly_eq_cFunction_sum (qHalfInv ^ 2) hb₀ hb₁ hne k]
+
 /-- Continuity of $b_1 \mapsto \Phi_{q, (b_0, b_1)}(k)$ on $\mathbb{C}$. -/
 theorem continuous_macdonaldGL2_right (qHalfInv b₀ : ℂ) (k : ℕ) :
     Continuous (fun b₁ : ℂ => macdonaldGL2 qHalfInv b₀ b₁ k) := by
@@ -430,15 +463,18 @@ $H(F) = \{\mathrm{diag}(\varpi^n, 1) : n \in \mathbb{Z}\} \hookrightarrow \mathr
 noncomputable def macdonaldGL2Diag (qHalfInv b₀ b₁ : ℂ) (n : ℤ) : ℂ :=
   if 0 ≤ n then macdonaldGL2 qHalfInv b₀ b₁ n.natAbs
   else (b₀ * b₁) ^ n * macdonaldGL2 qHalfInv b₀ b₁ n.natAbs
+
 /-- Agreement of `macdonaldGL2Diag` with `macdonaldGL2` on $n = k \ge 0$. -/
 @[simp] theorem macdonaldGL2Diag_natCast (qHalfInv b₀ b₁ : ℂ) (k : ℕ) :
     macdonaldGL2Diag qHalfInv b₀ b₁ (k : ℤ) = macdonaldGL2 qHalfInv b₀ b₁ k := by
   simp [macdonaldGL2Diag]
+
 /-- Normalization $\Phi^{\mathrm{diag}}_{q, (b_0, b_1)}(0) = 1$ when $1 + q^{-1} \ne 0$. -/
 theorem macdonaldGL2Diag_zero {qHalfInv : ℂ} (hq : 1 + qHalfInv ^ 2 ≠ 0) (b₀ b₁ : ℂ) :
     macdonaldGL2Diag qHalfInv b₀ b₁ 0 = 1 := by
   change macdonaldGL2Diag qHalfInv b₀ b₁ ((0 : ℕ) : ℤ) = 1
   rw [macdonaldGL2Diag_natCast, macdonaldGL2_zero hq]
+
 /-- Evaluation $\Phi^{\mathrm{diag}}(-k) = (b_0 b_1)^{-k} \Phi(k)$ for all $k \in \mathbb{N}$. -/
 theorem macdonaldGL2Diag_neg_natCast (qHalfInv b₀ b₁ : ℂ) (k : ℕ) :
     macdonaldGL2Diag qHalfInv b₀ b₁ (-(k : ℤ)) =
@@ -449,6 +485,7 @@ theorem macdonaldGL2Diag_neg_natCast (qHalfInv b₀ b₁ : ℂ) (k : ℕ) :
     unfold macdonaldGL2Diag
     have h_neg : ¬ (0 ≤ -((m + 1 : ℕ) : ℤ)) := by omega
     simp only [h_neg, ↓reduceIte, Int.natAbs_neg, Int.natAbs_natCast]
+
 /-- Weyl symmetry of `macdonaldGL2Diag` across all $n \in \mathbb{Z}$. -/
 theorem macdonaldGL2Diag_comm (qHalfInv b₀ b₁ : ℂ) (n : ℤ) :
     macdonaldGL2Diag qHalfInv b₀ b₁ n = macdonaldGL2Diag qHalfInv b₁ b₀ n := by
@@ -513,6 +550,7 @@ theorem macdonaldGL2Diag_neg_eq_conj (qHalfInv : ℝ) {b₀ b₁ : ℂ}
   split_ifs with hn
   · exact (h_phi n.natAbs).symm
   · rw [map_mul, map_zpow₀, map_mul, h_conj0, h_conj1, h_phi n.natAbs]
+
 /-- Degenerate evaluation $P_k(q^{-1}; b, b) = b^k \bigl((k + 1) - (k - 1) q^{-1}\bigr)$. -/
 theorem macdonaldGL2Poly_self (qInv b : ℂ) (k : ℕ) :
     macdonaldGL2Poly qInv b b k = b ^ k * ((k + 1 : ℂ) - ((k : ℂ) - 1) * qInv) := by
@@ -541,12 +579,14 @@ theorem macdonaldGL2_self (qHalfInv b : ℂ) (k : ℕ) : macdonaldGL2 qHalfInv b
 /-- **Harish-Chandra's Elementary Spherical Function $\Xi_q(k)$ on $\mathrm{GL}_2(F)$**. -/
 noncomputable def harishChandraXiGL2 (q : ℝ) (k : ℕ) : ℝ :=
   (Real.sqrt q)⁻¹ ^ k * (((k + 1 : ℝ) * (q - 1) + 2) / (q + 1))
+
 /-- Normalization $\Xi_q(0) = 1$ whenever $q + 1 \ne 0$. -/
 theorem harishChandraXiGL2_zero {q : ℝ} (hq : q + 1 ≠ 0) : harishChandraXiGL2 q 0 = 1 := by
   unfold harishChandraXiGL2
   rw [pow_zero, one_mul, show ((0 : ℕ) + 1 : ℝ) * (q - 1) + 2 = q + 1 by
     push_cast
     ring, div_self hq]
+
 /-- Strict positivity $\Xi_q(k) > 0$ for all $q \ge 1$ and $k \in \mathbb{N}$. -/
 theorem harishChandraXiGL2_pos {q : ℝ} (hq : 1 ≤ q) (k : ℕ) : 0 < harishChandraXiGL2 q k := by
   unfold harishChandraXiGL2
@@ -556,6 +596,7 @@ theorem harishChandraXiGL2_pos {q : ℝ} (hq : 1 ≤ q) (k : ℕ) : 0 < harishCh
     nlinarith
   have h_den_pos : 0 < q + 1 := by linarith
   positivity
+
 /-- Real-power representation $\Xi_q(k) = q^{-k/2} \frac{(k + 1)(q - 1) + 2}{q + 1}$ for $q > 0$. -/
 theorem harishChandraXiGL2_eq_rpow {q : ℝ} (hq : 0 < q) (k : ℕ) : harishChandraXiGL2 q k =
       q ^ (-(k : ℝ) / 2) * (((k + 1 : ℝ) * (q - 1) + 2) / (q + 1)) := by
@@ -607,6 +648,7 @@ theorem macdonaldGL2Poly_eq_endpoints_add_ico (qInv b₀ b₁ : ℂ) {k : ℕ} (
       ring
     rw [h_ico]
     ring
+
 /-- Norm bound on `macdonaldGL2Poly` over $\Vert b_i \Vert \le 1$ when $0 \le q^{-1} \le 1$. -/
 theorem norm_macdonaldGL2Poly_le_self_one {qInv : ℝ} (hq0 : 0 ≤ qInv) (hq1 : qInv ≤ 1)
     {b₀ b₁ : ℂ} (hb₀ : ‖b₀‖ ≤ 1) (hb₁ : ‖b₁‖ ≤ 1) (k : ℕ) :
@@ -720,6 +762,7 @@ theorem norm_macdonaldGL2Diag_le_xi {q : ℝ} (hq : 1 < q)
 /-- Pairing $\langle 2\rho, \lambda \rangle$ with the positive-root sum $2\rho$. -/
 def weylTwoRhoPairing (m : ℕ) (lam : Fin m → ℤ) : ℤ :=
   ∑ i : Fin m, ((m : ℤ) - 1 - 2 * (i : ℤ)) * lam i
+
 /-- On $\mathrm{GL}_2$, $\langle 2\rho, (k, 0) \rangle = k$. -/
 @[simp] theorem weylTwoRhoPairing_two_dom (k : ℤ) : weylTwoRhoPairing 2 ![k, 0] = k := by
   unfold weylTwoRhoPairing
@@ -729,15 +772,19 @@ def weylTwoRhoPairing (m : ℕ) (lam : Fin m → ℤ) : ℤ :=
 /-- The Iwahori Poincaré polynomial $P_m(q^{-1}) = \prod_{r = 0}^{m - 1} \sum_{j = 0}^r q^{-j}$. -/
 def poincareGL (m : ℕ) (qInv : ℂ) : ℂ :=
   ∏ r ∈ Finset.range m, ∑ j ∈ Finset.range (r + 1), qInv ^ j
+
 /-- Normalization $P_0(q^{-1}) = 1$. -/
 @[simp] theorem poincareGL_zero (qInv : ℂ) : poincareGL 0 qInv = 1 := by simp [poincareGL]
+
 /-- Normalization $P_1(q^{-1}) = 1$. -/
 @[simp] theorem poincareGL_one (qInv : ℂ) : poincareGL 1 qInv = 1 := by simp [poincareGL]
+
 /-- Evaluation $P_2(q^{-1}) = 1 + q^{-1}$. -/
 theorem poincareGL_two (qInv : ℂ) : poincareGL 2 qInv = 1 + qInv := by
   simp only [poincareGL, Finset.prod_range_succ, Finset.prod_range_zero, Finset.sum_range_succ,
     Finset.sum_range_zero]
   ring
+
 /-- Evaluation $P_3(q^{-1}) = (1 + q^{-1})(1 + q^{-1} + q^{-2})$. -/
 theorem poincareGL_three (qInv : ℂ) : poincareGL 3 qInv = (1 + qInv) * (1 + qInv + qInv ^ 2) := by
   simp only [poincareGL, Finset.prod_range_succ, Finset.prod_range_zero, Finset.sum_range_succ,
@@ -748,6 +795,7 @@ theorem poincareGL_three (qInv : ℂ) : poincareGL 3 qInv = (1 + qInv) * (1 + qI
 noncomputable def harishChandraCM (m : ℕ) (qInv : ℂ) (β : Fin m → ℂˣ) : ℂ :=
   ∏ i : Fin m, ∏ j ∈ Finset.univ.filter (fun j : Fin m => i < j),
     harishChandraC2 qInv (β i : ℂ) (β j : ℂ)
+
 /-- At $m = 2$, `harishChandraCM` reduces to `harishChandraC2`. -/
 theorem harishChandraCM_two (qInv : ℂ) (β : Fin 2 → ℂˣ) :
     harishChandraCM 2 qInv β = harishChandraC2 qInv (β 0 : ℂ) (β 1 : ℂ) := by
@@ -756,6 +804,7 @@ theorem harishChandraCM_two (qInv : ℂ) (β : Fin 2 → ℂˣ) :
   have hf0 : Finset.univ.filter (fun j : Fin 2 => (0 : Fin 2) < j) = {1} := by decide
   have hf1 : Finset.univ.filter (fun j : Fin 2 => (1 : Fin 2) < j) = ∅ := by decide
   rw [hf0, hf1, Finset.prod_singleton, Finset.prod_empty, mul_one]
+
 /-- At $m = 3$, `harishChandraCM` is the product over the three positive roots of type $A_2$. -/
 theorem harishChandraCM_three (qInv : ℂ) (β : Fin 3 → ℂˣ) : harishChandraCM 3 qInv β =
       harishChandraC2 qInv (β 0 : ℂ) (β 1 : ℂ) *
@@ -775,6 +824,7 @@ noncomputable def macdonaldGeneralM (m : ℕ) (qHalfInv : ℂ)
   qHalfInv ^ (weylTwoRhoPairing m lam) / poincareGL m (qHalfInv ^ 2) *
     ∑ w : Equiv.Perm (Fin m),
       harishChandraCM m (qHalfInv ^ 2) (β ∘ w) * ∏ i : Fin m, ((β (w i) : ℂ) ^ (lam i))
+
 /-- Full Weyl $S_m$-invariance $\Phi^{\mathrm{GL}_m}_{\beta \circ \sigma}(\lambda) =
 \Phi^{\mathrm{GL}_m}_\beta(\lambda)$. -/
 theorem macdonaldGeneralM_comp_perm (m : ℕ) (qHalfInv : ℂ)
@@ -845,6 +895,7 @@ theorem harishChandraCM_sum_perm_three (qInv : ℂ) {β : Fin 3 → ℂˣ}
   have hd21 : (β 2 : ℂ) - (β 1 : ℂ) ≠ 0 := sub_ne_zero.mpr (Units.val_inj.not.mpr h12.symm)
   field_simp [hd01, hd10, hd02, hd20, hd12, hd21]
   ring
+
 /-- Identity normalization $\Phi^{\mathrm{GL}_3}_\beta(0) = 1$ on $\mathrm{GL}_3(F)$. -/
 theorem macdonaldGeneralM_three_zero {qHalfInv : ℂ} {β : Fin 3 → ℂˣ}
     (h01 : β 0 ≠ β 1) (h02 : β 0 ≠ β 2) (h12 : β 1 ≠ β 2)
@@ -862,8 +913,10 @@ theorem macdonaldGeneralM_three_zero {qHalfInv : ℂ} {β : Fin 3 → ℂˣ}
 def u3CartanShellIndex (q : ℝ) : ℕ → ℝ
   | 0 => 1
   | k + 1 => q ^ (4 * k + 1) * (q ^ 3 + 1)
+
 /-- Shell $k = 0$ volume $V_{\mathrm{U}_3, q}(0) = 1$. -/
 @[simp] theorem u3CartanShellIndex_zero (q : ℝ) : u3CartanShellIndex q 0 = 1 := rfl
+
 /-- Shell $k + 1$ volume $V_{\mathrm{U}_3, q}(k + 1) = q^{4k + 1}(q^3 + 1)$. -/
 @[simp] theorem u3CartanShellIndex_succ (q : ℝ) (k : ℕ) :
     u3CartanShellIndex q (k + 1) = q ^ (4 * k + 1) * (q ^ 3 + 1) := rfl
@@ -871,6 +924,7 @@ def u3CartanShellIndex (q : ℝ) : ℕ → ℝ
 /-- Non-reduced $BC_1$ Harish-Chandra $c$-factor on unramified $\mathrm{U}_3(E/F)$ ($q_E = q^2$). -/
 noncomputable def harishChandraCU3 (qInv a : ℂ) : ℂ :=
   (1 - qInv ^ 2 / a) * (1 + qInv / a) / (1 - 1 / a ^ 2)
+
 /-- Cleared-denominator form $c_{\mathrm{U}_3}(q^{-1}; \alpha) =
 \frac{(\alpha - q^{-2})(\alpha + q^{-1})}{\alpha^2 - 1}$ for $\alpha \ne 0$. -/
 theorem harishChandraCU3_eq_mul_div (qInv : ℂ) {a : ℂ} (ha : a ≠ 0) :
@@ -881,6 +935,7 @@ theorem harishChandraCU3_eq_mul_div (qInv : ℂ) {a : ℂ} (ha : a ≠ 0) :
       ((a - qInv ^ 2) * (a + qInv)) / a ^ 2 := by field_simp [ha]
   have h_den : 1 - 1 / a ^ 2 = (a ^ 2 - 1) / a ^ 2 := by field_simp [ha2]
   rw [h_num, h_den, div_div_div_cancel_right₀ ha2]
+
 /-- Common-denominator expression for $c_{\mathrm{U}_3}(q^{-1}; \alpha^{-1})$. -/
 theorem harishChandraCU3_inv_eq_div (qInv a : ℂ) :
     harishChandraCU3 qInv a⁻¹ = -((1 - qInv ^ 2 * a) * (1 + qInv * a)) / (a ^ 2 - 1) := by
@@ -908,18 +963,22 @@ noncomputable def macdonaldU3Poly (qInv a : ℂ) : ℕ → ℂ
   | k + 2 =>
       completeHomog2 a a⁻¹ (k + 2) +
         (qInv - qInv ^ 2) * completeHomog2 a a⁻¹ (k + 1) - qInv ^ 3 * completeHomog2 a a⁻¹ k
+
 /-- Value of `macdonaldU3Poly` at $k = 0$. -/
 @[simp] theorem macdonaldU3Poly_zero (qInv a : ℂ) : macdonaldU3Poly qInv a 0 = 1 + qInv ^ 3 := rfl
+
 /-- Value of `macdonaldU3Poly` at $k = 1$. -/
 theorem macdonaldU3Poly_one (qInv a : ℂ) :
     macdonaldU3Poly qInv a 1 = a + a⁻¹ + (qInv - qInv ^ 2) := by
   unfold macdonaldU3Poly
   rw [completeHomog2_one, completeHomog2_zero]
   ring
+
 /-- Value of `macdonaldU3Poly` at $k + 2$. -/
 theorem macdonaldU3Poly_add_two (qInv a : ℂ) (k : ℕ) : macdonaldU3Poly qInv a (k + 2) =
       completeHomog2 a a⁻¹ (k + 2) +
         (qInv - qInv ^ 2) * completeHomog2 a a⁻¹ (k + 1) - qInv ^ 3 * completeHomog2 a a⁻¹ k := rfl
+
 /-- Relative Weyl symmetry $\alpha \leftrightarrow \alpha^{-1}$ of `macdonaldU3Poly`. -/
 theorem macdonaldU3Poly_inv (qInv a : ℂ) (k : ℕ) :
     macdonaldU3Poly qInv a⁻¹ k = macdonaldU3Poly qInv a k := by
@@ -932,6 +991,7 @@ theorem macdonaldU3Poly_inv (qInv a : ℂ) (k : ℕ) :
     rw [macdonaldU3Poly_add_two, macdonaldU3Poly_add_two, inv_inv,
       completeHomog2_comm a⁻¹ a (m + 2), completeHomog2_comm a⁻¹ a (m + 1),
       completeHomog2_comm a⁻¹ a m]
+
 /-- Bialternant identity for `macdonaldU3Poly` over $\mathbb{C}^\times$. -/
 theorem sub_inv_mul_macdonaldU3Poly (qInv : ℂ) {a : ℂ} (ha : a ≠ 0) (k : ℕ) :
     (a - a⁻¹) * macdonaldU3Poly qInv a k =
@@ -955,12 +1015,14 @@ theorem sub_inv_mul_macdonaldU3Poly (qInv : ℂ) {a : ℂ} (ha : a ≠ 0) (k : �
 /-- **Normalized Macdonald Spherical Function on Unramified $\mathrm{U}_3(E/F)$**. -/
 noncomputable def macdonaldU3 (qInv a : ℂ) (k : ℕ) : ℂ :=
   (qInv ^ 2) ^ k / (1 + qInv ^ 3) * macdonaldU3Poly qInv a k
+
 /-- Normalization $\Phi^{\mathrm{U}_3}_{q, \alpha}(0) = 1$ when $1 + q^{-3} \ne 0$. -/
 theorem macdonaldU3_zero {qInv : ℂ} (hq : 1 + qInv ^ 3 ≠ 0) (a : ℂ) :
     macdonaldU3 qInv a 0 = 1 := by
   unfold macdonaldU3
   rw [pow_zero, macdonaldU3Poly_zero]
   exact div_mul_cancel₀ 1 hq
+
 /-- Relative Weyl symmetry of `macdonaldU3` under $\alpha \mapsto \alpha^{-1}$. -/
 theorem macdonaldU3_inv (qInv a : ℂ) (k : ℕ) : macdonaldU3 qInv a⁻¹ k = macdonaldU3 qInv a k := by
   unfold macdonaldU3
@@ -1049,6 +1111,7 @@ theorem norm_macdonaldU3_le_one {qInv : ℝ} (hq0 : 0 ≤ qInv) (hq1 : qInv ≤ 
   unfold macdonaldU3
   rw [norm_mul, norm_mul]
   exact mul_le_mul_of_nonneg_left h_poly (norm_nonneg _)
+
 /-- Untempered trivial representation of $\mathrm{U}_3(E/F)$ at $\alpha = q^2$. -/
 theorem macdonaldU3_untempered_trivial_eq_one {qInv : ℂ}
     (hq0 : qInv ≠ 0) (hq1 : (qInv ^ 2)⁻¹ ≠ 1) (hqm1 : (qInv ^ 2)⁻¹ ≠ -1)
@@ -1074,20 +1137,25 @@ theorem macdonaldU3_untempered_trivial_eq_one {qInv : ℂ}
 def gl2CartanShellIndex (q : ℝ) : ℕ → ℝ
   | 0 => 1
   | k + 1 => q ^ k * (q + 1)
+
 /-- Shell $k = 0$ index $V_q(0) = 1$. -/
 @[simp] theorem gl2CartanShellIndex_zero (q : ℝ) : gl2CartanShellIndex q 0 = 1 := rfl
+
 /-- Shell $k + 1$ index $V_q(k + 1) = q^k (q + 1)$. -/
 @[simp] theorem gl2CartanShellIndex_succ (q : ℝ) (k : ℕ) :
     gl2CartanShellIndex q (k + 1) = q ^ k * (q + 1) := rfl
+
 /-- Uniform positive-shell formula $V_q(k) = q^{k - 1}(q + 1)$ for $k \ge 1$. -/
 theorem gl2CartanShellIndex_of_pos (q : ℝ) {k : ℕ} (hk : 1 ≤ k) :
     gl2CartanShellIndex q k = q ^ (k - 1) * (q + 1) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
   rfl
+
 /-- Dyadic Cartan shell witnesses $V_2(0) = 1$, $V_2(1) = 3$, and $V_2(2) = 6$. -/
 theorem gl2CartanShellIndex_two :
     gl2CartanShellIndex 2 0 = 1 ∧ gl2CartanShellIndex 2 1 = 3 ∧ gl2CartanShellIndex 2 2 = 6 := by
   norm_num [gl2CartanShellIndex]
+
 /-- Closed-form ball volume $\sum_{j = 0}^k V_q(j)$ in the Bruhat-Tits tree ($q \ne 1$). -/
 theorem sum_gl2CartanShellIndex {q : ℝ} (hq : q ≠ 1) (k : ℕ) :
     (∑ j ∈ Finset.range (k + 1), gl2CartanShellIndex q j) =
@@ -1102,6 +1170,7 @@ theorem sum_gl2CartanShellIndex {q : ℝ} (hq : q ≠ 1) (k : ℕ) :
     rw [Finset.sum_range_succ, ih, gl2CartanShellIndex_succ]
     field_simp [hqm1]
     ring
+
 /-- Denominator-free two-step Hecke recurrence for `macdonaldGL2` ($k \ge 1$). -/
 theorem macdonaldGL2_hecke_step {qHalfInv : ℂ} (hq : 1 + qHalfInv ^ 2 ≠ 0)
     (b₀ b₁ : ℂ) {k : ℕ} (hk : 1 ≤ k) :
@@ -1154,6 +1223,7 @@ theorem macdonaldGL2_hecke_recurrence {qHalfInv : ℂ}
     field_simp [hq0, hq2, hq]
   rw [h_phi1, mul_assoc, macdonaldGL2_hecke_step hq b₀ b₁ hk]
   field_simp [hq2]
+
 /-- Real-$q$ form of the spherical Hecke recursion ($q > 0$, $k \ge 1$). -/
 theorem macdonaldGL2_hecke_recurrence_real {q : ℝ} (hq : 0 < q) (b₀ b₁ : ℂ) {k : ℕ} (hk : 1 ≤ k) :
     ((q : ℂ) + 1) * macdonaldGL2 (((Real.sqrt q)⁻¹ : ℝ) : ℂ) b₀ b₁ 1 *
@@ -1210,6 +1280,7 @@ theorem macdonaldGL2_untempered_trivial_eq_one {q : ℝ} (hq : 0 < q) (k : ℕ) 
     by exact_mod_cast (by positivity : 0 < 1 + (q ^ (-(1 / 2 : ℝ))) ^ 2).ne'
   rw [h_inv]
   exact macdonaldGL2_inv_self_eq_one hr_ne h_den_ne k
+
 /-- Strict decay $\Xi_q(k) < 1$ at every nontrivial Cartan shell $k \ge 1$ when $q > 1$. -/
 theorem harishChandraXiGL2_lt_one {q : ℝ} (hq : 1 < q) {k : ℕ} (hk : 1 ≤ k) :
     harishChandraXiGL2 q k < 1 := by
@@ -1261,6 +1332,7 @@ theorem summable_harishChandraXiGL2 {q : ℝ} (hq : 1 < q) : Summable (harishCha
   dsimp [r]
   field_simp [show q + 1 ≠ 0 by linarith]
   ring
+
 /-- Decay at infinity $\lim_{k \to \infty} \Xi_q(k) = 0$ for every $q > 1$. -/
 theorem tendsto_harishChandraXiGL2_atTop_zero {q : ℝ} (hq : 1 < q) :
     Tendsto (harishChandraXiGL2 q) atTop (nhds 0) :=
@@ -1300,6 +1372,7 @@ theorem not_summable_norm_macdonaldGL2_untempered_trivial {q : ℝ} (hq : 0 < q)
       funext (fun k => by rw [macdonaldGL2_untempered_trivial_eq_one hq k, norm_one])] at h_zero
   have h_eq : (1 : ℝ) = 0 := tendsto_nhds_unique tendsto_const_nhds h_zero
   norm_num at h_eq
+
 /-- Cauchy-product series $\sum_{n = 0}^\infty h_n(x_0, x_1) = (1 - x_0)^{-1}(1 - x_1)^{-1}$. -/
 theorem hasSum_completeHomog2 {x₀ x₁ : ℂ} (hx₀ : ‖x₀‖ < 1) (hx₁ : ‖x₁‖ < 1) :
     HasSum (fun n : ℕ => completeHomog2 x₀ x₁ n) ((1 - x₀)⁻¹ * (1 - x₁)⁻¹) := by

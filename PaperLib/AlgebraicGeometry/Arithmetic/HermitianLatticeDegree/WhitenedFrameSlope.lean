@@ -92,6 +92,7 @@ theorem abstract_whitened_frame_bost_threshold_corank_le (τ η : ℝ) (hτ : 0 
   simpa only [hdimF, hdimM M] using whitened_frame_corank_le T (Mmap M) (α := u / (u + τ))
     (hdimF.symm ▸ hN) hinj hδ0 hδ1 hη0 (div_nonneg hu (by linarith))
     ((div_le_one (by linarith)).mpr (by linarith)) hδ hη (by simp_rw [hdimQ M, hdimH]; exact hQ)
+
 /-- **Abstract Whitened Frame Bost–Arakelov Evaluation Slope Bound** on exposed defects. -/
 theorem abstract_whitened_frame_bost_slope_ge (H η : ℝ) (hH : canonicalSlopeHorizon degW s ≤ H)
     (hη0 : 0 ≤ η) (hinj : ∀ i, Function.Injective (T i))
@@ -120,6 +121,7 @@ theorem abstract_whitened_frame_bost_slope_ge (H η : ℝ) (hH : canonicalSlopeH
       intervalIntegral.integral_const, sub_zero, smul_eq_mul]; ring
   have := (mul_le_mul_iff_right₀ (Nat.cast_pos.mpr hN)).mp
     ((hnLayerCake_le_integral degW s H hH).trans (hmono.trans_eq hval)); linarith
+
 /-- **Gram-Coercive Abstract Whitened Bost–Arakelov Slope Bound** on unwhitened defects. -/
 theorem abstract_whitened_frame_bost_slope_ge_of_lower_bound (H c η₀ : ℝ)
     (hH : canonicalSlopeHorizon degW s ≤ H) (hc : 0 < c) (hη₀ : 0 ≤ η₀)
@@ -142,6 +144,7 @@ private lemma frameSlopeLoss_scale_pos {d : ℝ} (hd : 0 < d) (u H δ η : ℝ) 
   by_cases hu : u = 0
   · subst hu; simp; ring
   · rw [mul_div_mul_left H u hd.ne']; ring
+
 private lemma herm_bost_quot_transfer {V : Type*} [AddCommGroup V] [Module K V] [Module (𝓞 K) V]
     [IsScalarTower (𝓞 K) K V] (E : HermitianLattice K V) (F : HermitianLattice K W) (B : V →ₗ[K] W)
     (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
@@ -171,6 +174,7 @@ private lemma herm_bost_quot_transfer {V : Type*} [AddCommGroup V] [Module K V] 
     quotientArakelovSlope E.subspaceDegree (ker (M.mkQ.comp B)) ⊤ - hB ≤
       arakelovSlope (quotientArakelovDegree F.subspaceDegree M) Q).trans
     (arakelovSlope_le_maximalArakelovSlope hQ_ne le_top)
+
 omit [Module (𝓞 K) W] [IsScalarTower (𝓞 K) K W] in
 private lemma finrank_orthProj_fiber {𝕜 V : Type*} [RCLike 𝕜] (φ : K →+* 𝕜) [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {HV FW : Type*} [NormedAddCommGroup HV]
@@ -268,6 +272,7 @@ theorem hermitian_whitened_frame_bost_slope_loss_of_isReal :
     (fun M ↦ finrank_quotientRealSub F.metric M w) (fun M i x ↦ by
       rw [mem_quotientRealSub_iff, ArchRealFiber.linearEquiv_apply, ContinuousLinearMap.coe_coe,
         realFiberCLM_apply]) δ η hδ0 hδ1 hη0 hframe.1 hframe.2.1 hframe.2.2
+
 /-- **Monotone Trade-Off Corollary (Real Place)** in `(u', H', δ', η', e')` (`0 ≤ e'`). -/
 theorem hermitian_whitened_frame_bost_slope_loss_mono_tradeoff_of_isReal (u' H' δ' η' e' : ℝ)
     (hu : slopeHorizonSpread u_cap s ≤ u') (hH' : H ≤ H') (hδ : δ ≤ δ') (hδ' : δ' < 1)
@@ -327,6 +332,7 @@ theorem hermitian_whitened_frame_bost_slope_loss_of_isComplex (η : ℝ) (hη0 :
     (fun M i x ↦ by rw [mem_quotientComplexSub_iff, ArchComplexFiber.linearEquiv_apply,
       ContinuousLinearMap.coe_coe, complexFiberCLM_apply]) δ η hδ0 hδ1 hη0 hframe.1 hframe.2.1
     hframe.2.2
+
 /-- **Gram-Coercive Hermitian Whitened-Frame Bost Bound (Complex Place)** on unwhitened defects. -/
 theorem hermitian_whitened_frame_bost_slope_loss_of_isComplex_of_lower_bound (c η₀ : ℝ) (hc : 0 < c)
     (hη₀ : 0 ≤ η₀)
@@ -391,12 +397,15 @@ private lemma norm_sq_of_inner_mul {𝕜 A B : Type*} [RCLike 𝕜] [NormedAddCo
     (h : ∀ x y, inner 𝕜 (T x) (T y) = (a : 𝕜) * inner 𝕜 x y) (x : A) : ‖T x‖ ^ 2 = a * ‖x‖ ^ 2 := by
   rw [norm_sq_eq_re_inner (𝕜 := 𝕜), norm_sq_eq_re_inner (𝕜 := 𝕜), h, RCLike.mul_re,
     RCLike.ofReal_re, RCLike.ofReal_im, zero_mul, sub_zero]
+
 private lemma core_zero_l {𝕜 F : Type*} [RCLike 𝕜] [AddCommGroup F] [Module 𝕜 F]
     (c : InnerProductSpace.Core 𝕜 F) (y : F) : c.inner 0 y = 0 := by simpa using c.smul_left 0 y 0
+
 private lemma core_zero_r {𝕜 F : Type*} [RCLike 𝕜] [AddCommGroup F] [Module 𝕜 F]
     (c : InnerProductSpace.Core 𝕜 F) (x : F) : c.inner x 0 = 0 := by
   have h := congrArg (starRingEnd 𝕜) (c.conj_inner_symm 0 x)
   rwa [core_zero_l, map_zero, starRingEnd_self_apply] at h
+
 private lemma twoBlock_defects {𝕜 H F : Type*} [RCLike 𝕜] [NormedAddCommGroup H]
     [InnerProductSpace 𝕜 H] [FiniteDimensional 𝕜 H] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
     [FiniteDimensional 𝕜 F] (T : Bool → (H →ₗ[𝕜] F)) (a₁ a₂ b : ℝ) (ha₁ : 0 < a₁) (ha₂ : 0 < a₂)
@@ -450,10 +459,13 @@ private lemma twoBlock_defects {𝕜 H F : Type*} [RCLike 𝕜] [NormedAddCommGr
     gramDiagDefect_whitenFrame_of_injective T fun s ↦
       injective_of_gram_lower_bound (T s) (lt_min ha₁ ha₂) (hlow s),
     by rw [hoff, hwtf, hhs, div_pow, mul_pow, sq_sqrt ha₁.le, sq_sqrt ha₂.le]⟩
+
 private abbrev sF (K : Type*) [Field K] [NumberField K] :=
   (HermitianLattice.trivial K).orthSum (HermitianLattice.trivial K)
+
 private abbrev sE (K : Type*) [Field K] [NumberField K] : HermitianLattice K K :=
   (HermitianLattice.trivial K).scaleMetric (fun _ ↦ 1 / 2) (fun _ ↦ by norm_num)
+
 private abbrev sB (K : Type*) [Field K] (b : Bool) : K →ₗ[K] K × K :=
   cond b (inl K K K) (inr K K K)
 section NumberFieldHelpers
@@ -464,6 +476,7 @@ private lemma mem_one_smul_lat {V : Type*} [AddCommGroup V] [Module K V] [Module
     x ∈ ((1 : (FractionalIdeal (𝓞 K)⁰ K)ˣ) : FractionalIdeal (𝓞 K)⁰ K).coeToSubmodule • L := by
   rw [Units.val_one]; simpa only [one_smul] using Submodule.smul_mem_smul
     ((FractionalIdeal.mem_one_iff (𝓞 K)⁰).mpr ⟨1, map_one (algebraMap (𝓞 K) K)⟩) hx
+
 private lemma arakelovHeight_one_le_of_inner {V W : Type*} [AddCommGroup V] [Module K V]
     [Module (𝓞 K) V] [IsScalarTower (𝓞 K) K V] [AddCommGroup W] [Module K W] [Module (𝓞 K) W]
     [IsScalarTower (𝓞 K) K W] (E : HermitianLattice K V) (F : HermitianLattice K W) (B : V →ₗ[K] W)
@@ -486,16 +499,19 @@ private lemma arakelovHeight_one_le_of_inner {V W : Type*} [AddCommGroup V] [Mod
   exact (sum_le_sum fun u _ ↦ mul_le_mul_of_nonneg_left
     (log_le_log (opNormAt_pos_of_ne_zero E F hB u) (hn u)) (Nat.cast_nonneg _)).trans_eq
     (by rw [← sum_mul, hsm])
+
 private lemma pfp_inl {V₁ V₂ 𝕜 : Type*} [RCLike 𝕜] [AddCommGroup V₁] [Module K V₁]
     [AddCommGroup V₂] [Module K V₂] (φ : K →+* 𝕜) (z : PlaceFiber φ V₁) :
     placeFiberProd φ (placeFiberMap φ (inl K V₁ V₂) z) = (z, 0) := by
   induction z using TensorProduct.inductionOn with
   | tmul _ _ => simp [placeFiberMap_tmul, placeFiberProd_tmul] | add _ _ ha hb => simp [ha, hb]
+
 private lemma pfp_inr {V₁ V₂ 𝕜 : Type*} [RCLike 𝕜] [AddCommGroup V₁] [Module K V₁]
     [AddCommGroup V₂] [Module K V₂] (φ : K →+* 𝕜) (z : PlaceFiber φ V₂) :
     placeFiberProd φ (placeFiberMap φ (inr K V₁ V₂) z) = (0, z) := by
   induction z using TensorProduct.inductionOn with
   | tmul _ _ => simp [placeFiberMap_tmul, placeFiberProd_tmul] | add _ _ ha hb => simp [ha, hb]
+
 private lemma scaled_rankTwo_inner_real (w : {w : InfinitePlace K // w.IsReal}) :
     let T := fun b ↦ ((sE K).realFiberCLM (sF K) (sB K b) w).toLinearMap
     (∀ b x y, inner ℝ (T b x) (T b y) = cond b (4 : ℝ) 4 * inner ℝ x y) ∧
@@ -522,6 +538,7 @@ private lemma scaled_rankTwo_inner_real (w : {w : InfinitePlace K // w.IsReal}) 
           change _ = placeFiberProd _ ((T true _).val + (T false _).val)
           simp [T, sB, realFiberCLM_apply, map_add, pfp_inl, pfp_inr]))]
     exact add_mem_sup ⟨_, rfl⟩ ⟨_, rfl⟩⟩
+
 private lemma scaled_rankTwo_inner_complex (w : {w : InfinitePlace K // w.IsComplex}) :
     let T := fun b ↦ ((sE K).complexFiberCLM (sF K) (sB K b) w).toLinearMap
     (∀ b x y, inner ℂ (T b x) (T b y) = ((cond b (4 : ℝ) 4 : ℝ) : ℂ) * inner ℂ x y) ∧
@@ -548,6 +565,7 @@ private lemma scaled_rankTwo_inner_complex (w : {w : InfinitePlace K // w.IsComp
           change _ = placeFiberProd _ ((T true _).val + (T false _).val)
           simp [T, sB, complexFiberCLM_apply, map_add, pfp_inl, pfp_inr]))]
     exact add_mem_sup ⟨_, rfl⟩ ⟨_, rfl⟩⟩
+
 private lemma scaled_rankTwo_bost_hyp :
     let h : Bool → ℝ := fun _ ↦ (finrank ℚ K : ℝ) * log 2
     (∀ b, ∀ v ∈ (sE K).lattice, sB K b v ∈ ((1 : (FractionalIdeal (𝓞 K)⁰ K)ˣ) :
@@ -577,6 +595,7 @@ private lemma scaled_rankTwo_bost_hyp :
     by simp only [Fintype.sum_bool, hrkE]; norm_num,
     by simp only [Fintype.sum_bool, hrkE, hmuE.1, h]; norm_num,
     fun _ _ ↦ by simp only [hmuE.2, h, sub_self, le_rfl]⟩
+
 private lemma sF_finish (h0 : 0 ≤ (sF K).muHat) :
     (sF K).rank = 2 ∧ (sF K).muHat = 0 ∧ (sF K).normMuHat = 0 ∧
       0 - frameSlopeLoss (slopeHorizonSpread 0 0) ((sF K).slopeHorizon 0) 0 0 0 = (sF K).muHat := by
@@ -618,6 +637,7 @@ theorem whitened_scaled_rankTwo_rat_tight (w : InfinitePlace ℚ) :
   exact ⟨r, m, n, by rw [hd]; norm_num, hdw, by rw [how]; norm_num,
     fun M ↦ by rw [spanOrthComplShare_whitenFrame,
       spanOrthComplShare_eq_zero_of_span_eq_top T hspan], eq0⟩
+
 /-- **(Realization 2 — Non-Isometric Rank-2 Scaled Frame over `ℚ(i)`)**: `r = 1/2` (`e = 9 → 0`). -/
 theorem whitened_scaled_rankTwo_gaussian_tight
     (w : {w : InfinitePlace (CyclotomicField 4 ℚ) // w.IsComplex}) :
@@ -648,6 +668,7 @@ theorem whitened_scaled_rankTwo_gaussian_tight
   exact ⟨r, m, n, by rw [hd]; norm_num, hdw, by rw [how]; norm_num,
     fun M ↦ by rw [spanOrthComplShare_whitenFrame,
       spanOrthComplShare_eq_zero_of_span_eq_top T hspan], eq0⟩
+
 /-- **(Realization 3 — Non-Orthogonal `SL₂(ℤ)` Shear Frame over `ℚ`)**: `(1,0), (1,1)`. -/
 theorem whitened_perturbed_rankTwo_realization (w : InfinitePlace ℚ) :
     let E0 := HermitianLattice.trivial ℚ; let F := E0.orthSum E0
@@ -719,6 +740,7 @@ theorem whitened_perturbed_rankTwo_realization (w : InfinitePlace ℚ) :
   exact ⟨hlow1, by rw [hd]; norm_num, by rw [ho]; norm_num, hdw, by rw [how]; norm_num,
     fun M ↦ by rw [spanOrthComplShare_whitenFrame,
       spanOrthComplShare_eq_zero_of_span_eq_top T hspan], hbost⟩
+
 /-- **(Drop-One Sharpness 1 — Gram Positive-Definiteness Cannot Be Dropped)**. -/
 theorem drop_gramPosDef_whitened_sharpness :
     let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -767,6 +789,7 @@ theorem drop_gramPosDef_whitened_sharpness :
     spanOrthComplShare_eq_zero_of_span_eq_top T (by rw [iSup_unique, range_eq_top.mpr hT_surj]), ?_⟩
   rw [show arakelovSlope degW ⊤ = 0 by simp [arakelovSlope_def, degW], frameSlopeLoss_zero_defects,
     show 1 + H / u = 17 by norm_num [H, u]]; dsimp only [s, u]; linarith
+
 /-- **(Drop-One Sharpness 2 — `δ < 1` Cannot Be Dropped Even After Whitening)** over `ℚ`. -/
 theorem drop_orthComplShare_whitened_sharpness_rat (w : InfinitePlace ℚ) (B : ℝ) :
     ∃ (r₂ : ℝ) (hr₂ : 0 < r₂),
@@ -804,6 +827,7 @@ theorem drop_orthComplShare_whitened_sharpness_rat (w : InfinitePlace ℚ) (B : 
     exact spanOrthComplShare_eq_one_of_span_eq T Msub hU_eq (by omega)
   exact ⟨hlow, gramDiagDefect_whitenFrame_of_injective T fun _ ↦ hinj,
     by simp [gramOffDiagDefectSq_eq_sum], (spanOrthComplShare_whitenFrame T Msub).trans hδ1, hmu⟩
+
 /-- **(Drop-One Sharpness 3 — Exactness of `c⁻²` in Whitened Off-Diagonal Defect Scaling)**. -/
 theorem whitened_offDiag_scaling_exact_sharpness {c : ℝ} (hc : 0 < c) :
     let v₁ : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![sqrt c, 0]
@@ -831,6 +855,7 @@ theorem whitened_offDiag_scaling_exact_sharpness {c : ℝ} (hc : 0 < c) :
   have h2 : gramOffDiagDefectSq T = (9 / 25 : ℝ) * c ^ 2 := by rw [ho]; ring
   have h3 : gramOffDiagDefectSq (whitenFrame T) = 9 / 25 := by rw [how]; field_simp [hc.ne']; ring
   exact ⟨by simpa only [min_self] using hlow, h2, h3, by rw [h3, h2]; field_simp [hc.ne']⟩
+
 /-- **(Drop-One Sharpness 4 — Slope Horizon Truncation Sharpness)** on `diagRankTwo ℚ (1/2) 2`. -/
 theorem drop_horizon_whitened_sharpness_rat :
     let F := diagRankTwo ℚ (1 / 2) 2 (by norm_num) (by norm_num)

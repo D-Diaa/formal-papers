@@ -42,21 +42,25 @@ open scoped DirichletCharacter
 private lemma one_le_log_of_three_le {x : ℝ} (hx : 3 ≤ x) : 1 ≤ Real.log x := by
   have hexp : Real.exp 1 ≤ x := by linarith [Real.exp_one_lt_d9]
   simpa [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hexp
+
 private lemma finset_Icc_one_eq_Ioc_zero (N : ℕ) : Icc 1 N = Ioc 0 N := by
   ext n
   simp only [mem_Icc, mem_Ioc]
   omega
+
 private lemma floor_le_one_of_lt_two {x : ℝ} (hx : x < 2) : ⌊x⌋₊ ≤ 1 := by
   by_cases hx0 : 0 ≤ x
   · exact Nat.lt_succ_iff.mp ((Nat.floor_lt hx0).mpr (by norm_cast))
   · rw [Nat.floor_of_nonpos (not_le.mp hx0).le]
     omega
+
 private lemma sum_Icc_vonMangoldt_eq_zero_of_lt_two {x : ℝ} (hx : x < 2) {q : ℕ}
     (χ : DirichletCharacter ℂ q) : (∑ n ∈ Icc 1 ⌊x⌋₊, (vonMangoldt n : ℂ) * χ n) = 0 := by
   have hfl := floor_le_one_of_lt_two hx
   refine sum_eq_zero fun n hn ↦ ?_
   have hnI := mem_Icc.mp hn
   rw [show n = 1 by omega, vonMangoldt_apply_one, Complex.ofReal_zero, zero_mul]
+
 private lemma exists_rpow_log_le_mul_self (B : ℝ) :
     ∃ K : ℝ, 0 < K ∧ ∀ x : ℝ, 3 ≤ x → (Real.log x) ^ B ≤ K * x := by
   let m : ℕ := ⌈max B 0⌉₊
@@ -70,18 +74,22 @@ private lemma exists_rpow_log_le_mul_self (B : ℝ) :
     (by linarith [one_le_log_of_three_le hx]) m
   rw [Real.exp_log (by linarith)] at hexp
   exact hpow_le.trans (by linarith [(div_le_iff₀ hfac_pos).mp hexp])
+
 private lemma log_le_two_mul_sqrt {x : ℝ} (hx : 0 < x) : Real.log x ≤ 2 * Real.sqrt x := by
   have hexp := Real.add_one_le_exp (Real.log (Real.sqrt x))
   rw [Real.exp_log (Real.sqrt_pos.mpr hx), Real.log_sqrt hx.le] at hexp
   linarith
+
 private lemma log_add_one_le_two_mul_log {x q : ℝ} (hx : 3 ≤ x) (hq1 : 1 ≤ q) (hqx : q ≤ x) :
     Real.log (q + 1) ≤ 2 * Real.log x := by
   have hlog := Real.log_le_log (by linarith) (by nlinarith : q + 1 ≤ x ^ 2)
   rwa [Real.log_pow, Nat.cast_ofNat] at hlog
+
 private lemma log_add_two_le_two_mul_log {x : ℝ} (hx : 3 ≤ x) :
     Real.log (x + 2) ≤ 2 * Real.log x := by
   have hlog := Real.log_le_log (by linarith) (by nlinarith : x + 2 ≤ x ^ 2)
   rwa [Real.log_pow, Nat.cast_ofNat] at hlog
+
 private lemma twelve_mul_log_add_one_le {x Q : ℝ} (hx : 3 ≤ x) (hQ1 : 1 ≤ Q) (hQx : Q ≤ x) :
     12 * (Real.log Q + 1) ≤ 24 * Real.log x := by
   linarith [one_le_log_of_three_le hx, Real.log_le_log (by linarith) hQx]
@@ -99,10 +107,12 @@ structure SiegelWalfiszBound (A : ℝ) where
     ∀ {x : ℝ}, 3 ≤ x → ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ (Real.log x) ^ A →
       ∀ (χ : DirichletCharacter ℂ q), χ ≠ 1 →
         ‖∑ n ∈ Icc 1 ⌊x⌋₊, (vonMangoldt n : ℂ) * χ n‖ ≤ const * x / (Real.log x) ^ A
+
 /-- Identification of the `Icc 1 ⌊x⌋₊` twisted von Mangoldt sum with `Chebyshev.psiTwist`. -/
 theorem SiegelWalfiszBound.sum_vonMangoldt_eq_psiTwist {q : ℕ} (χ : DirichletCharacter ℂ q)
     (x : ℝ) : (∑ n ∈ Icc 1 ⌊x⌋₊, (vonMangoldt n : ℂ) * χ n) = Chebyshev.psiTwist χ x := by
   rw [Chebyshev.psiTwist_def, finset_Icc_one_eq_Ioc_zero]
+
 /-- `Chebyshev.psiTwist` formulation of a `SiegelWalfiszBound A` witness. -/
 theorem SiegelWalfiszBound.norm_psiTwist_le {A : ℝ} (sw : SiegelWalfiszBound A) {x : ℝ}
     (hx : 3 ≤ x) (q : ℕ) [NeZero q] (hq : (q : ℝ) ≤ (Real.log x) ^ A)
@@ -110,6 +120,7 @@ theorem SiegelWalfiszBound.norm_psiTwist_le {A : ℝ} (sw : SiegelWalfiszBound A
     ‖Chebyshev.psiTwist χ x‖ ≤ sw.const * x / (Real.log x) ^ A := by
   rw [← SiegelWalfiszBound.sum_vonMangoldt_eq_psiTwist]
   exact sw.norm_sum_vonMangoldt_mul_le hx q hq χ hχ
+
 /-- Monotonicity of `SiegelWalfiszBound` in the exponent `A ≤ B`. -/
 def SiegelWalfiszBound.mono {A B : ℝ} (hAB : A ≤ B) (sw : SiegelWalfiszBound B) :
     SiegelWalfiszBound A where
@@ -122,12 +133,15 @@ def SiegelWalfiszBound.mono {A B : ℝ} (hAB : A ≤ B) (sw : SiegelWalfiszBound
     exact (sw.norm_sum_vonMangoldt_mul_le hx q (hq.trans hrpow) χ hχ).trans
       (div_le_div_of_nonneg_left (mul_nonneg sw.const_pos.le (by linarith))
         (Real.rpow_pos_of_pos (by linarith) A) hrpow)
+
 /-- Definitional specification of `SiegelWalfiszBound.mono`. -/
 theorem SiegelWalfiszBound.mono_def {A B : ℝ} (hAB : A ≤ B) (sw : SiegelWalfiszBound B) :
     (sw.mono hAB).const = sw.const ∧ 0 < (sw.mono hAB).const := ⟨rfl, sw.const_pos⟩
+
 /-- The constant of `SiegelWalfiszBound.mono` equals the original constant. -/
 @[simp] theorem SiegelWalfiszBound.mono_const {A B : ℝ} (hAB : A ≤ B)
     (sw : SiegelWalfiszBound B) : (sw.mono hAB).const = sw.const := rfl
+
 /-- **Unconditional existence of a Siegel–Walfisz constant for every real exponent `A : ℝ`.** -/
 theorem exists_siegelWalfiszBound_const (A : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {x : ℝ}, 3 ≤ x → ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ (Real.log x) ^ A →
@@ -152,21 +166,26 @@ theorem exists_siegelWalfiszBound_const (A : ℝ) :
     _ = C₁ * x * ((Real.log x) ^ A * Real.exp (-c₁ * Real.sqrt (Real.log x))) := by ring
     _ ≤ C₁ * x * K := mul_le_mul_of_nonneg_left (hK x hx) (mul_nonneg hC₁_pos.le (by linarith))
     _ = C₁ * K * x := by ring
+
 /-- Canonical unconditional `SiegelWalfiszBound A` witness for any real exponent `A : ℝ`. -/
 noncomputable def classicalSiegelWalfiszBound (A : ℝ) : SiegelWalfiszBound A where
   const := Classical.choose (exists_siegelWalfiszBound_const A)
   const_pos := (Classical.choose_spec (exists_siegelWalfiszBound_const A)).1
   norm_sum_vonMangoldt_mul_le := (Classical.choose_spec (exists_siegelWalfiszBound_const A)).2
+
 /-- Definitional specification of `classicalSiegelWalfiszBound`. -/
 theorem classicalSiegelWalfiszBound_def (A : ℝ) :
     (classicalSiegelWalfiszBound A).const = Classical.choose (exists_siegelWalfiszBound_const A) :=
   rfl
+
 /-- Positivity of the constant of `classicalSiegelWalfiszBound A`. -/
 theorem classicalSiegelWalfiszBound_const_pos (A : ℝ) : 0 < (classicalSiegelWalfiszBound A).const :=
   (classicalSiegelWalfiszBound A).const_pos
+
 /-- **Unconditional inhabitation of `SiegelWalfiszBound A` for every `A : ℝ`.** -/
 theorem nonempty_siegelWalfiszBound (A : ℝ) : Nonempty (SiegelWalfiszBound A) :=
   ⟨classicalSiegelWalfiszBound A⟩
+
 /-- **Pointwise coprimality discrepancy bound between `χ` and `χ.primitiveCharacter`**. -/
 theorem norm_sum_vonMangoldt_sub_primitiveCharacter_le {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) {x : ℝ} (hx : 0 ≤ x) :
@@ -189,6 +208,7 @@ theorem norm_sum_vonMangoldt_sub_primitiveCharacter_le {q : ℕ} [NeZero q]
     have hlogq0 : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg hq1
     have hlogx0 : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
     exact (Chebyshev.norm_psiTwist_sub_primitiveCharacter_le χ hx_ge2).trans (by gcongr)
+
 /-- **Primitive-to-Induced Small-Conductor Transfer Inequality** (Davenport Ch. 28 §4). -/
 theorem norm_sum_vonMangoldt_le_primitiveCharacter_add {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) {x : ℝ} (hx : 0 ≤ x) :
@@ -200,6 +220,7 @@ theorem norm_sum_vonMangoldt_le_primitiveCharacter_add {q : ℕ} [NeZero q]
   have htri : ‖S₁‖ ≤ ‖S₂‖ + ‖S₁ - S₂‖ :=
     (congrArg norm (add_sub_cancel S₂ S₁).symm).trans_le (norm_add_le S₂ (S₁ - S₂))
   exact htri.trans (add_le_add le_rfl (norm_sum_vonMangoldt_sub_primitiveCharacter_le χ hx))
+
 private lemma primitiveCharacter_ne_one_of_one_lt_conductor {q : ℕ} {χ : DirichletCharacter ℂ q}
     (hd : 1 < χ.conductor) : χ.primitiveCharacter ≠ 1 := by
   have hne0 : NeZero χ.conductor := ⟨by omega⟩
@@ -210,6 +231,7 @@ private lemma primitiveCharacter_ne_one_of_one_lt_conductor {q : ℕ} {χ : Diri
   have hc_eq : χ.primitiveCharacter.conductor = χ.conductor :=
     (DirichletCharacter.isPrimitive_def χ.primitiveCharacter).mp χ.primitiveCharacter_isPrimitive
   omega
+
 /-- **Conditional Small-Conductor Transfer from `SiegelWalfiszBound`**. -/
 theorem norm_sum_vonMangoldt_small_conductor_le_of_bound {A₀ A₁ : ℝ} (hA : A₀ ≤ A₁)
     (sw : SiegelWalfiszBound A₁) {x : ℝ} (hx : 3 ≤ x) {q : ℕ} [NeZero q]
@@ -224,6 +246,7 @@ theorem norm_sum_vonMangoldt_small_conductor_le_of_bound {A₀ A₁ : ℝ} (hA :
     (primitiveCharacter_ne_one_of_one_lt_conductor hd_gt)
   exact (norm_sum_vonMangoldt_le_primitiveCharacter_add χ (by linarith)).trans
     (add_le_add hprim_bd le_rfl)
+
 /-- **Unconditional Small-Conductor Saving Inside Large Composite Moduli**. -/
 theorem exists_norm_sum_vonMangoldt_small_conductor_le (A A₀ : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {x : ℝ}, 3 ≤ x → ∀ (q : ℕ), 1 ≤ q → (q : ℝ) ≤ x →
@@ -283,6 +306,7 @@ noncomputable def smallConductorErrorSum (x Q_log Q : ℝ) : ℝ :=
     ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ q)).filter
         (fun χ ↦ 1 < χ.conductor ∧ (χ.conductor : ℝ) ≤ Q_log),
       ‖∑ n ∈ Icc 1 ⌊x⌋₊, (vonMangoldt n : ℂ) * χ n‖
+
 /-- Definitional formula for `smallConductorErrorSum`. -/
 theorem smallConductorErrorSum_def (x Q_log Q : ℝ) :
     smallConductorErrorSum x Q_log Q =
@@ -290,11 +314,13 @@ theorem smallConductorErrorSum_def (x Q_log Q : ℝ) :
         ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ q)).filter
             (fun χ ↦ 1 < χ.conductor ∧ (χ.conductor : ℝ) ≤ Q_log),
           ‖∑ n ∈ Icc 1 ⌊x⌋₊, (vonMangoldt n : ℂ) * χ n‖ := rfl
+
 /-- For `Q < 1`, `smallConductorErrorSum` vanishes. -/
 theorem smallConductorErrorSum_of_lt_one_level {Q : ℝ} (hQ : Q < 1) (x Q_log : ℝ) :
     smallConductorErrorSum x Q_log Q = 0 := by
   rw [smallConductorErrorSum_def, Nat.floor_eq_zero.mpr hQ]
   simp
+
 /-- For `Q_log < 2`, `smallConductorErrorSum` vanishes. -/
 theorem smallConductorErrorSum_of_lt_two_conductor {Q_log : ℝ} (hQl : Q_log < 2)
     (x Q : ℝ) : smallConductorErrorSum x Q_log Q = 0 := by
@@ -306,6 +332,7 @@ theorem smallConductorErrorSum_of_lt_two_conductor {Q_log : ℝ} (hQl : Q_log < 
     have h2 : (2 : ℝ) ≤ χ.conductor := by exact_mod_cast (by omega : 2 ≤ χ.conductor)
     linarith [hcond.2]
   rw [hemp, sum_empty, mul_zero]
+
 /-- For `x < 2`, `smallConductorErrorSum` vanishes because `Λ(1) = 0`. -/
 theorem smallConductorErrorSum_of_lt_two_cutoff {x : ℝ} (hx : x < 2) (Q_log Q : ℝ) :
     smallConductorErrorSum x Q_log Q = 0 := by
@@ -317,11 +344,13 @@ theorem smallConductorErrorSum_of_lt_two_cutoff {x : ℝ} (hx : x < 2) (Q_log Q 
     refine sum_eq_zero fun χ _ ↦ ?_
     rw [sum_Icc_vonMangoldt_eq_zero_of_lt_two hx χ, norm_zero]
   rw [h0, mul_zero]
+
 /-- Nonnegativity of `smallConductorErrorSum`. -/
 @[simp] theorem smallConductorErrorSum_nonneg (x Q_log Q : ℝ) :
     0 ≤ smallConductorErrorSum x Q_log Q := by
   rw [smallConductorErrorSum_def]
   exact sum_nonneg fun _ _ ↦ mul_nonneg (by positivity) (sum_nonneg fun _ _ ↦ norm_nonneg _)
+
 /-- Monotonicity of `smallConductorErrorSum` in `Q_log` and `Q`. -/
 theorem smallConductorErrorSum_mono (x : ℝ) {Q_log₁ Q_log₂ Q₁ Q₂ : ℝ}
     (hQl : Q_log₁ ≤ Q_log₂) (hQ : Q₁ ≤ Q₂) :
@@ -338,6 +367,7 @@ theorem smallConductorErrorSum_mono (x : ℝ) {Q_log₁ Q_log₂ Q₁ Q₂ : ℝ
     exact mem_filter.mpr ⟨hu, h1, hle.trans hQl⟩
   refine hstep1.trans (sum_le_sum_of_subset_of_nonneg (Icc_subset_Icc_right (Nat.floor_mono hQ)) ?_)
   exact fun _ _ _ ↦ mul_nonneg (by positivity) (sum_nonneg fun _ _ ↦ norm_nonneg _)
+
 /-- Per-modulus reduction of small-conductor character sums modulo `q` to primitive characters. -/
 theorem sum_small_conductor_mod_le_divisors_primitive {x Q : ℝ} (Q_log : ℝ) (hx : 2 ≤ x)
     {q : ℕ} (hq1 : 1 ≤ q) (hqQ : q ≤ ⌊Q⌋₊) :
@@ -405,6 +435,7 @@ theorem sum_small_conductor_mod_le_divisors_primitive {x Q : ℝ} (Q_log : ℝ) 
     _ = ∑ d ∈ q.divisors.filter (fun d ↦ 2 ≤ d ∧ d ≤ D),
           ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ d)).filter DirichletCharacter.IsPrimitive,
             (‖Chebyshev.psiTwist χ x‖ + 2 * Real.log Q * Real.log x) := by rw [sum_sigma']
+
 /-- **Master Conductor-Factorization Reindexing Bound** for `smallConductorErrorSum`. -/
 theorem smallConductorErrorSum_le_sum_primitive {x Q : ℝ} (Q_log : ℝ) (hx : 2 ≤ x) (hQ : 1 ≤ Q) :
     smallConductorErrorSum x Q_log Q ≤
@@ -503,6 +534,7 @@ theorem smallConductorErrorSum_le_sum_primitive {x Q : ℝ} (Q_log : ℝ) (hx : 
               mul_le_mul_of_nonneg_left htot_sum_M (mul_nonneg (by positivity) (hg_nn d))
     _ = 12 * (Real.log Q + 1) * ∑ d ∈ Icc 2 D, (d.totient : ℝ)⁻¹ * g d := by
         rw [← sum_mul, mul_comm]
+
 /-- **Polynomial-Profile Small-Conductor Transfer at `A₁ = A + A₀ + 2`**. -/
 theorem exists_smallConductorErrorSum_le_of_bound {A A₀ : ℝ} (hA : 0 < A) (hA₀ : 0 ≤ A₀)
     (sw : SiegelWalfiszBound (A + A₀ + 2)) :
@@ -629,11 +661,13 @@ theorem exists_smallConductorErrorSum_le_of_bound {A A₀ : ℝ} (hA : 0 < A) (h
     _ = C * x / (Real.log x) ^ A := by
         dsimp only [C]
         ring
+
 /-- **Unconditional Small-Conductor Bombieri–Vinogradov Bound** for arbitrary `A, A₀ > 0`. -/
 theorem exists_smallConductorErrorSum_rpow_le {A A₀ : ℝ} (hA : 0 < A) (hA₀ : 0 < A₀) :
     ∃ C : ℝ, 0 < C ∧ ∀ {x Q : ℝ}, 3 ≤ x → Q ≤ x →
       smallConductorErrorSum x ((Real.log x) ^ A₀) Q ≤ C * x / (Real.log x) ^ A :=
   exists_smallConductorErrorSum_le_of_bound hA hA₀.le (classicalSiegelWalfiszBound (A + A₀ + 2))
+
 /-- **Canonical Vaughan–Davenport Small-Conductor Cutoff Bound** at `A₀ = 2 * A + B₀ + 4`. -/
 theorem exists_smallConductorErrorSum_cutoff_le {A B₀ : ℝ} (hA : 0 < A) (hB₀ : 0 ≤ B₀) :
     ∃ C : ℝ, 0 < C ∧ ∀ {x Q : ℝ}, 3 ≤ x → Q ≤ x →
@@ -644,14 +678,17 @@ theorem exists_smallConductorErrorSum_cutoff_le {A B₀ : ℝ} (hA : 0 < A) (hB�
 
 /-- Progression Chebyshev function `ψ(x; q, a) = ∑_{1 ≤ n ≤ ⌊x⌋₊, n ≡ a (mod q)} Λ(n)`. -/
 noncomputable def psiProg (x : ℝ) (q : ℕ) (a : ℤ) : ℝ := Chebyshev.psiIntMod x q a
+
 /-- Explicit summation formula for `psiProg`. -/
 theorem psiProg_def (x : ℝ) (q : ℕ) (a : ℤ) :
     psiProg x q a =
       ∑ n ∈ (Ioc 0 ⌊x⌋₊).filter (fun n : ℕ ↦ (n : ℤ) ≡ a [ZMOD q]), vonMangoldt n :=
   Chebyshev.psiIntMod_def x q a
+
 /-- Identification of `psiProg` with `Chebyshev.psiIntMod`. -/
 theorem psiProg_eq_psiIntMod (x : ℝ) (q : ℕ) (a : ℤ) :
     psiProg x q a = Chebyshev.psiIntMod x q a := rfl
+
 /-- For `x < 2`, `psiProg x q a = 0`. -/
 @[simp] theorem psiProg_of_lt_two {x : ℝ} (hx : x < 2) (q : ℕ) (a : ℤ) : psiProg x q a = 0 := by
   rw [psiProg_def]
@@ -659,20 +696,25 @@ theorem psiProg_eq_psiIntMod (x : ℝ) (q : ℕ) (a : ℤ) :
   refine sum_eq_zero fun n hn ↦ ?_
   have hnI := mem_Ioc.mp (mem_filter.mp hn).1
   rw [show n = 1 by omega, vonMangoldt_apply_one]
+
 /-- Nonnegativity of `psiProg`. -/
 theorem psiProg_nonneg (x : ℝ) (q : ℕ) (a : ℤ) : 0 ≤ psiProg x q a := by
   rw [psiProg_def]
   exact sum_nonneg fun _ _ ↦ vonMangoldt_nonneg
+
 /-- Progression prime-logarithm Chebyshev function `ϑ(x; q, a)`. -/
 noncomputable def thetaProg (x : ℝ) (q : ℕ) (a : ℤ) : ℝ := Chebyshev.thetaIntMod x q a
+
 /-- Explicit summation formula for `thetaProg`. -/
 theorem thetaProg_def (x : ℝ) (q : ℕ) (a : ℤ) :
     thetaProg x q a =
       ∑ p ∈ (Ioc 0 ⌊x⌋₊).filter (fun p : ℕ ↦ p.Prime ∧ (p : ℤ) ≡ a [ZMOD q]), Real.log p :=
   Chebyshev.thetaIntMod_def x q a
+
 /-- Identification of `thetaProg` with `Chebyshev.thetaIntMod`. -/
 theorem thetaProg_eq_thetaIntMod (x : ℝ) (q : ℕ) (a : ℤ) :
     thetaProg x q a = Chebyshev.thetaIntMod x q a := rfl
+
 /-- For `x < 2`, `thetaProg x q a = 0`. -/
 @[simp] theorem thetaProg_of_lt_two {x : ℝ} (hx : x < 2) (q : ℕ) (a : ℤ) : thetaProg x q a = 0 := by
   rw [thetaProg_def]
@@ -682,17 +724,21 @@ theorem thetaProg_eq_thetaIntMod (x : ℝ) (q : ℕ) (a : ℤ) :
   have hp_le1 : p ≤ 1 := (mem_Ioc.mp hpI).2.trans hfl
   have hp2 : 2 ≤ p := hpr.two_le
   omega
+
 /-- Nonnegativity of `thetaProg`. -/
 theorem thetaProg_nonneg (x : ℝ) (q : ℕ) (a : ℤ) : 0 ≤ thetaProg x q a := by
   rw [thetaProg_def]
   exact sum_nonneg fun p _ ↦ Real.log_natCast_nonneg p
+
 /-- Real-valued progression prime-counting function `π(x; q, a)`. -/
 noncomputable def piProg (x : ℝ) (q : ℕ) (a : ℤ) : ℝ :=
   ((((Ioc 0 ⌊x⌋₊).filter (fun p : ℕ ↦ p.Prime ∧ (p : ℤ) ≡ a [ZMOD q])).card : ℕ) : ℝ)
+
 /-- Definitional formula for `piProg`. -/
 theorem piProg_def (x : ℝ) (q : ℕ) (a : ℤ) :
     piProg x q a =
       ((((Ioc 0 ⌊x⌋₊).filter (fun p : ℕ ↦ p.Prime ∧ (p : ℤ) ≡ a [ZMOD q])).card : ℕ) : ℝ) := rfl
+
 /-- For `x < 2`, `piProg x q a = 0`. -/
 @[simp] theorem piProg_of_lt_two {x : ℝ} (hx : x < 2) (q : ℕ) (a : ℤ) : piProg x q a = 0 := by
   rw [piProg_def]
@@ -703,25 +749,31 @@ theorem piProg_def (x : ℝ) (q : ℕ) (a : ℤ) :
     have hp2 : 2 ≤ p := hpr.1.two_le
     omega
   simp [hemp]
+
 /-- Nonnegativity of `piProg`. -/
 theorem piProg_nonneg (x : ℝ) (q : ℕ) (a : ℤ) : 0 ≤ piProg x q a := by
   rw [piProg_def]
   exact Nat.cast_nonneg _
+
 /-- Maximum coprime progression error for `psiProg` relative to `x / φ(q)`. -/
 noncomputable def maxPsiLinearError (x : ℝ) (q : ℕ) : ℝ :=
   ((((range q).filter (·.Coprime q)).sup
     fun a : ℕ ↦ Real.toNNReal |psiProg x q a - x / q.totient| : NNReal) : ℝ)
+
 /-- Definitional formula for `maxPsiLinearError`. -/
 theorem maxPsiLinearError_def (x : ℝ) (q : ℕ) :
     maxPsiLinearError x q =
       ((((range q).filter (·.Coprime q)).sup
         fun a : ℕ ↦ Real.toNNReal |psiProg x q a - x / q.totient| : NNReal) : ℝ) := rfl
+
 /-- At modulus `q = 0`, `maxPsiLinearError` vanishes. -/
 @[simp] theorem maxPsiLinearError_zero_right (x : ℝ) : maxPsiLinearError x 0 = 0 := by
   simp [maxPsiLinearError_def]
+
 /-- Nonnegativity of `maxPsiLinearError`. -/
 @[simp] theorem maxPsiLinearError_nonneg (x : ℝ) (q : ℕ) : 0 ≤ maxPsiLinearError x q :=
   NNReal.coe_nonneg _
+
 /-- Pointwise coprime progression bound against `maxPsiLinearError`. -/
 theorem abs_psiProg_sub_le_maxPsiLinearError (x : ℝ) {q : ℕ} (hq : 1 ≤ q) {a : ℤ}
     (hc : IsCoprime a (q : ℤ)) : |psiProg x q a - x / q.totient| ≤ maxPsiLinearError x q := by
@@ -731,27 +783,33 @@ theorem abs_psiProg_sub_le_maxPsiLinearError (x : ℝ) {q : ℕ} (hq : 1 ≤ q) 
     (f := fun b : ℕ ↦ Real.toNNReal |psiProg x q b - x / q.totient|) hr_mem)
   rw [Real.coe_toNNReal _ (abs_nonneg _)] at hcoe
   simpa [psiProg_eq_psiIntMod] using hcoe
+
 /-- Upper-bound criterion for `maxPsiLinearError`. -/
 theorem maxPsiLinearError_le {x B : ℝ} (hB : 0 ≤ B) {q : ℕ}
     (h : ∀ a ∈ (range q).filter (·.Coprime q), |psiProg x q a - x / q.totient| ≤ B) :
     maxPsiLinearError x q ≤ B := by
   rw [maxPsiLinearError_def, ← Real.coe_toNNReal B hB, NNReal.coe_le_coe]
   exact Finset.sup_le fun a ha ↦ Real.toNNReal_le_toNNReal (h a ha)
+
 /-- Maximum coprime progression error for `thetaProg` relative to `x / φ(q)`. -/
 noncomputable def maxThetaLinearError (x : ℝ) (q : ℕ) : ℝ :=
   ((((range q).filter (·.Coprime q)).sup
     fun a : ℕ ↦ Real.toNNReal |thetaProg x q a - x / q.totient| : NNReal) : ℝ)
+
 /-- Definitional formula for `maxThetaLinearError`. -/
 theorem maxThetaLinearError_def (x : ℝ) (q : ℕ) :
     maxThetaLinearError x q =
       ((((range q).filter (·.Coprime q)).sup
         fun a : ℕ ↦ Real.toNNReal |thetaProg x q a - x / q.totient| : NNReal) : ℝ) := rfl
+
 /-- At modulus `q = 0`, `maxThetaLinearError` vanishes. -/
 @[simp] theorem maxThetaLinearError_zero_right (x : ℝ) : maxThetaLinearError x 0 = 0 := by
   simp [maxThetaLinearError_def]
+
 /-- Nonnegativity of `maxThetaLinearError`. -/
 @[simp] theorem maxThetaLinearError_nonneg (x : ℝ) (q : ℕ) : 0 ≤ maxThetaLinearError x q :=
   NNReal.coe_nonneg _
+
 /-- Pointwise coprime progression bound against `maxThetaLinearError`. -/
 theorem abs_thetaProg_sub_le_maxThetaLinearError (x : ℝ) {q : ℕ} (hq : 1 ≤ q) {a : ℤ}
     (hc : IsCoprime a (q : ℤ)) : |thetaProg x q a - x / q.totient| ≤ maxThetaLinearError x q := by
@@ -761,12 +819,14 @@ theorem abs_thetaProg_sub_le_maxThetaLinearError (x : ℝ) {q : ℕ} (hq : 1 ≤
     (f := fun b : ℕ ↦ Real.toNNReal |thetaProg x q b - x / q.totient|) hr_mem)
   rw [Real.coe_toNNReal _ (abs_nonneg _)] at hcoe
   simpa [thetaProg_eq_thetaIntMod] using hcoe
+
 /-- Upper-bound criterion for `maxThetaLinearError`. -/
 theorem maxThetaLinearError_le {x B : ℝ} (hB : 0 ≤ B) {q : ℕ}
     (h : ∀ a ∈ (range q).filter (·.Coprime q), |thetaProg x q a - x / q.totient| ≤ B) :
     maxThetaLinearError x q ≤ B := by
   rw [maxThetaLinearError_def, ← Real.coe_toNNReal B hB, NNReal.coe_le_coe]
   exact Finset.sup_le fun a ha ↦ Real.toNNReal_le_toNNReal (h a ha)
+
 /-- **Per-Modulus Main-Term Replacement Bound** between `ψ(x)/φ(q)` and `x/φ(q)`. -/
 theorem abs_maxPsiLinearError_sub_maxPsiModError_le (x : ℝ) {q : ℕ} (hq : 1 ≤ q) :
     |maxPsiLinearError x q - Chebyshev.maxPsiModError x q| ≤
@@ -803,6 +863,7 @@ theorem abs_maxPsiLinearError_sub_maxPsiModError_le (x : ℝ) {q : ℕ} (hq : 1 
     exact htri.trans (add_le_add hlin_le le_rfl)
   rw [abs_sub_le_iff]
   exact ⟨by linarith, by linarith⟩
+
 /-- **Average Main-Term Replacement Inequality** across `1 ≤ q ≤ ⌊Q⌋₊`. -/
 theorem abs_sum_maxPsiLinearError_sub_maxPsiModError_le (x Q : ℝ) :
     |(∑ q ∈ Icc 1 ⌊Q⌋₊, maxPsiLinearError x q) -
@@ -811,6 +872,7 @@ theorem abs_sum_maxPsiLinearError_sub_maxPsiModError_le (x Q : ℝ) :
   rw [← sum_sub_distrib, mul_sum]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun q hq ↦ ?_)
   simpa [div_eq_mul_inv] using abs_maxPsiLinearError_sub_maxPsiModError_le x (mem_Icc.mp hq).1
+
 /-- **Unconditional Polylogarithmic Equivalence of `ψ(x)/φ(q)` and `x/φ(q)`** across `1 ≤ q ≤ Q`. -/
 theorem exists_abs_sum_maxPsiLinearError_sub_le (A : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {x Q : ℝ}, 3 ≤ x → Q ≤ x →
@@ -841,6 +903,7 @@ theorem exists_abs_sum_maxPsiLinearError_sub_le (A : ℝ) :
         _ = 24 * C₁ * x / (Real.log x) ^ A := by
             rw [Real.rpow_add hlog_pos, Real.rpow_one]
             field_simp [hlog_pos.ne']
+
 /-- **Prime-Power Stripping Chain**: `0 ≤ ψ(x;q,a) - ϑ(x;q,a) ≤ ψ(x) - ϑ(x) ≤ 2 √x log x`. -/
 theorem psiProg_sub_thetaProg_bounds {x : ℝ} (hx : 2 ≤ x) (q : ℕ) (a : ℤ) :
     0 ≤ psiProg x q a - thetaProg x q a ∧
@@ -851,6 +914,7 @@ theorem psiProg_sub_thetaProg_bounds {x : ℝ} (hx : 2 ≤ x) (q : ℕ) (a : ℤ
     exact Chebyshev.thetaIntMod_le_psiIntMod x q a
   · rw [psiProg_eq_psiIntMod, thetaProg_eq_thetaIntMod]
     exact Chebyshev.psiIntMod_sub_thetaIntMod_le_psi_sub_theta x q a
+
 /-- Per-modulus prime-power stripping bound for `maxThetaLinearError`. -/
 theorem maxThetaLinearError_le_maxPsiLinearError_add {x : ℝ} (hx : 2 ≤ x) (q : ℕ) :
     maxThetaLinearError x q ≤ maxPsiLinearError x q + 2 * Real.sqrt x * Real.log x := by
@@ -872,6 +936,7 @@ theorem maxThetaLinearError_le_maxPsiLinearError_add {x : ℝ} (hx : 2 ≤ x) (q
       (psiProg x q a - x / q.totient) - (psiProg x q a - thetaProg x q a) by ring]
     exact abs_sub _ _
   exact htri.trans (add_le_add hpsi_le hstrip)
+
 private lemma floor_mul_sqrt_mul_log_le {A x Q : ℝ} (hx : 3 ≤ x) (hQ0 : 0 ≤ Q)
     (hQ : Q ≤ Real.sqrt x / (Real.log x) ^ (A + 2)) :
     (⌊Q⌋₊ : ℝ) * (Real.sqrt x * Real.log x) ≤ x / (Real.log x) ^ A := by
@@ -890,6 +955,7 @@ private lemma floor_mul_sqrt_mul_log_le {A x Q : ℝ} (hx : 3 ≤ x) (hQ0 : 0 �
     _ ≤ x / (Real.log x) ^ A :=
         div_le_div_of_nonneg_left hx_pos.le (Real.rpow_pos_of_pos hlog_pos A)
           (Real.rpow_le_rpow_of_exponent_le hlog1 (by linarith))
+
 /-- **Average Bombieri–Vinogradov Transfer `ψ → ϑ`** (Chebyshev main terms). -/
 theorem sum_maxThetaModError_le_of_sum_maxPsiModError_le {A C x Q : ℝ} (hx : 3 ≤ x)
     (hQ0 : 0 ≤ Q) (hQ : Q ≤ Real.sqrt x / (Real.log x) ^ (A + 2))
@@ -908,6 +974,7 @@ theorem sum_maxThetaModError_le_of_sum_maxPsiModError_le {A C x Q : ℝ} (hx : 3
     _ ≤ C * x / (Real.log x) ^ A + 4 * (x / (Real.log x) ^ A) :=
         add_le_add hpsi (mul_le_mul_of_nonneg_left htail (by norm_num))
     _ = (C + 4) * x / (Real.log x) ^ A := by ring
+
 /-- **Average Bombieri–Vinogradov Transfer `ψ → ϑ`** (linear main term `x / φ(q)`). -/
 theorem sum_maxThetaLinearError_le_of_sum_maxPsiLinearError_le {A C x Q : ℝ} (hx : 3 ≤ x)
     (hQ0 : 0 ≤ Q) (hQ : Q ≤ Real.sqrt x / (Real.log x) ^ (A + 2))
@@ -925,6 +992,7 @@ theorem sum_maxThetaLinearError_le_of_sum_maxPsiLinearError_le {A C x Q : ℝ} (
     _ ≤ C * x / (Real.log x) ^ A + 2 * (x / (Real.log x) ^ A) :=
         add_le_add hpsi (mul_le_mul_of_nonneg_left htail (by norm_num))
     _ = (C + 2) * x / (Real.log x) ^ A := by ring
+
 /-- **Discrete Abel Summation Identity** expressing `piProg N q a` from `thetaProg k q a`. -/
 theorem piProg_natCast_eq_thetaProg_div_log_add_sum {N : ℕ} (hN : 2 ≤ N) (q : ℕ) (a : ℤ) :
     piProg (N : ℝ) q a = thetaProg (N : ℝ) q a / Real.log N +
@@ -987,6 +1055,7 @@ theorem piProg_natCast_eq_thetaProg_div_log_add_sum {N : ℕ} (hN : 2 ≤ N) (q 
           Real.log ((m + 1 : ℕ) : ℝ) := by linarith [hstep_pi_theta]
     rw [Nat.add_sub_cancel, hsum_succ, hpi_eq, ih]
     ring
+
 /-- Elementary comparison `thetaProg x q a ≤ piProg x q a * log x` for all `x ≥ 1`. -/
 theorem thetaProg_le_piProg_mul_log {x : ℝ} (hx : 1 ≤ x) (q : ℕ) (a : ℤ) :
     thetaProg x q a ≤ piProg x q a * Real.log x := by
@@ -1010,17 +1079,20 @@ theorem psiProg_six_six_five : psiProg 6 6 5 = Real.log 5 := by
     show (Ioc 0 6).filter (fun n : ℕ ↦ (n : ℤ) ≡ 5 [ZMOD ((6 : ℕ) : ℤ)]) = {5} by decide,
     sum_singleton, vonMangoldt_apply_prime (by decide)]
   norm_num
+
 /-- Exact evaluation `thetaProg 6 6 5 = Real.log 5`. -/
 theorem thetaProg_six_six_five : thetaProg 6 6 5 = Real.log 5 := by
   rw [thetaProg_def, show ⌊(6 : ℝ)⌋₊ = 6 by norm_num,
     show (Ioc 0 6).filter (fun p : ℕ ↦ p.Prime ∧ (p : ℤ) ≡ 5 [ZMOD ((6 : ℕ) : ℤ)]) = {5} by decide,
     sum_singleton]
   norm_num
+
 /-- Exact evaluation `piProg 6 6 5 = 1`. -/
 theorem piProg_six_six_five : piProg 6 6 5 = 1 := by
   rw [piProg_def, show ⌊(6 : ℝ)⌋₊ = 6 by norm_num,
     show (Ioc 0 6).filter (fun p : ℕ ↦ p.Prime ∧ (p : ℤ) ≡ 5 [ZMOD ((6 : ℕ) : ℤ)]) = {5} by decide,
     card_singleton, Nat.cast_one]
+
 /-- Strict prime-power excess witness `psiProg 9 4 1 - thetaProg 9 4 1 = Real.log 3 > 0`. -/
 theorem psiProg_nine_four_one_sub_thetaProg :
     psiProg 9 4 1 - thetaProg 9 4 1 = Real.log 3 ∧ 0 < psiProg 9 4 1 - thetaProg 9 4 1 := by
@@ -1037,20 +1109,26 @@ theorem psiProg_nine_four_one_sub_thetaProg :
       vonMangoldt_apply_one, vonMangoldt_apply_prime (by decide), hΛ9]
     norm_num
   exact ⟨heq, heq.symm ▸ Real.log_pos (by norm_num)⟩
+
 /-- The unique primitive (quadratic) complex Dirichlet character modulo `3`. -/
 noncomputable def quadCharModThree : DirichletCharacter ℂ 3 :=
   Classical.choose DirichletCharacter.exists_isPrimitive_mod_three
+
 /-- Definitional specification of `quadCharModThree`. -/
 theorem quadCharModThree_def :
     quadCharModThree = Classical.choose DirichletCharacter.exists_isPrimitive_mod_three := rfl
+
 /-- `quadCharModThree` is primitive modulo `3`. -/
 theorem quadCharModThree_isPrimitive : quadCharModThree.IsPrimitive :=
   Classical.choose_spec DirichletCharacter.exists_isPrimitive_mod_three
+
 /-- Evaluation `quadCharModThree 0 = 0`. -/
 @[simp] theorem quadCharModThree_zero : quadCharModThree 0 = 0 :=
   DirichletCharacter.map_zero' quadCharModThree (by decide)
+
 /-- Evaluation `quadCharModThree 1 = 1`. -/
 @[simp] theorem quadCharModThree_one : quadCharModThree 1 = 1 := map_one quadCharModThree
+
 /-- Evaluation `quadCharModThree 2 = -1`. -/
 @[simp] theorem quadCharModThree_two : quadCharModThree 2 = -1 := by
   have hcond : quadCharModThree.conductor = 3 :=
@@ -1071,16 +1149,20 @@ theorem quadCharModThree_isPrimitive : quadCharModThree.IsPrimitive :=
     · rw [h1, Nat.cast_one, quadCharModThree_one, map_one]
     · rw [h2, Nat.cast_ofNat, hpos, MulChar.one_apply (by decide)]
   · exact hneg
+
 /-- The imprimitive complex Dirichlet character modulo `6` induced by `quadCharModThree`. -/
 noncomputable def inducedCharModSix : DirichletCharacter ℂ 6 :=
   DirichletCharacter.changeLevel (by decide : 3 ∣ 6) quadCharModThree
+
 /-- Definitional specification of `inducedCharModSix`. -/
 theorem inducedCharModSix_def :
     inducedCharModSix = DirichletCharacter.changeLevel (by decide : 3 ∣ 6) quadCharModThree := rfl
+
 /-- The conductor of `inducedCharModSix` equals `3` (`1 < 3 < 6`). -/
 @[simp] theorem inducedCharModSix_conductor : inducedCharModSix.conductor = 3 := by
   rw [inducedCharModSix_def, DirichletCharacter.conductor_changeLevel]
   exact (DirichletCharacter.isPrimitive_def quadCharModThree).mp quadCharModThree_isPrimitive
+
 private lemma inducedCharModSix_primitive_apply_nat (n : ℕ) :
     inducedCharModSix.primitiveCharacter n = quadCharModThree n := by
   have hstep1 :
@@ -1101,6 +1183,7 @@ private lemma inducedCharModSix_primitive_apply_nat (n : ℕ) :
     have h0_quad : quadCharModThree ((n : ℤ) : ZMod 3) = 0 :=
       (DirichletCharacter.apply_eq_zero_iff _ (n : ℤ)).mpr hcop
     simpa using h0_prim.trans h0_quad.symm
+
 /-- On positive powers of `2`, `inducedCharModSix` vanishes while `quadCharModThree` is `±1`. -/
 theorem inducedCharModSix_two_pow {k : ℕ} (hk : 1 ≤ k) :
     inducedCharModSix ((2 ^ k : ℕ) : ZMod 6) = 0 ∧
@@ -1113,6 +1196,7 @@ theorem inducedCharModSix_two_pow {k : ℕ} (hk : 1 ≤ k) :
       omega
     exact MulChar.map_nonunit inducedCharModSix (by rwa [ZMod.isUnit_iff_coprime])
   · rw [Nat.cast_pow, Nat.cast_ofNat, map_pow, quadCharModThree_two]
+
 /-- At `N = 2`, `∑_{n=1}^2 Λ(n) χ₆(n) = 0`. -/
 theorem sum_vonMangoldt_inducedCharModSix_two :
     (∑ n ∈ Icc 1 2, (vonMangoldt n : ℂ) * inducedCharModSix n) = 0 := by
@@ -1120,6 +1204,7 @@ theorem sum_vonMangoldt_inducedCharModSix_two :
     MulChar.map_nonunit inducedCharModSix (by decide)
   rw [show Icc 1 2 = ({1, 2} : Finset ℕ) by decide, sum_insert (by decide), sum_singleton,
     vonMangoldt_apply_one, Complex.ofReal_zero, zero_mul, zero_add, h2_zero, mul_zero]
+
 /-- At `N = 2`, `∑_{n=1}^2 Λ(n) χ₃(n) = -Real.log 2 ≠ 0`. -/
 theorem sum_vonMangoldt_quadCharModThree_two :
     (∑ n ∈ Icc 1 2, (vonMangoldt n : ℂ) * quadCharModThree n) = -(Real.log 2 : ℂ) ∧
@@ -1132,9 +1217,11 @@ theorem sum_vonMangoldt_quadCharModThree_two :
   refine ⟨heq, ?_⟩
   rw [heq, neg_ne_zero, Complex.ofReal_ne_zero]
   exact (Real.log_pos one_lt_two).ne'
+
 private lemma vonMangoldt_two_pow {k : ℕ} (hk : k ≠ 0) : vonMangoldt (2 ^ k) = Real.log 2 := by
   rw [vonMangoldt_apply_pow hk, vonMangoldt_apply_prime Nat.prime_two]
   norm_num
+
 /-- **Dyadic Prime-Power Discrepancy Trajectory at `q = 6, d = 3` (`N = 2, 4, 8`)**. -/
 theorem imprimitive_discrepancy_mod_six_two_four_eight :
     Chebyshev.psiTwist inducedCharModSix 2 -
@@ -1206,6 +1293,7 @@ theorem imprimitive_discrepancy_mod_six_two_four_eight :
       sum_insert (by decide), sum_singleton, hterm 1 (by decide), ht2, hterm 3 (by decide), ht4,
       hterm 5 (by decide), hterm 6 (by decide), hterm 7 (by decide), ht8]
     ring
+
 /-- **Strict Non-Vacuity Witness**: `smallConductorErrorSum 2 3 6 ≥ (Real.log 2) / 2 > 0`. -/
 theorem smallConductorErrorSum_two_three_six_pos :
     Real.log 2 / 2 ≤ smallConductorErrorSum 2 3 6 ∧ 0 < smallConductorErrorSum 2 3 6 := by
@@ -1237,18 +1325,23 @@ theorem smallConductorErrorSum_two_three_six_pos :
       ∑ χ ∈ F q, ‖∑ n ∈ Icc 1 2, (vonMangoldt n : ℂ) * χ n‖) ?_ (by decide : (3 : ℕ) ∈ Icc 1 6))
     exact fun _ _ ↦ mul_nonneg (by positivity) (sum_nonneg fun _ _ ↦ norm_nonneg _)
   exact ⟨hle, lt_of_lt_of_le (div_pos (Real.log_pos one_lt_two) zero_lt_two) hle⟩
+
 /-- Concrete ground witness 1 for `SiegelWalfiszBound` at exponent `A = 1`. -/
 noncomputable def siegelWalfiszBoundOne : SiegelWalfiszBound 1 :=
   classicalSiegelWalfiszBound 1
+
 /-- Definitional specification of `siegelWalfiszBoundOne`. -/
 theorem siegelWalfiszBoundOne_def :
     siegelWalfiszBoundOne = classicalSiegelWalfiszBound 1 := rfl
+
 /-- Concrete ground witness 2 for `SiegelWalfiszBound` at exponent `A = 2`. -/
 noncomputable def siegelWalfiszBoundTwo : SiegelWalfiszBound 2 :=
   classicalSiegelWalfiszBound 2
+
 /-- Definitional specification of `siegelWalfiszBoundTwo`. -/
 theorem siegelWalfiszBoundTwo_def :
     siegelWalfiszBoundTwo = classicalSiegelWalfiszBound 2 := rfl
+
 /-- Concrete non-vacuous instantiation of `siegelWalfiszBoundOne` (`q = 3`) and
 `siegelWalfiszBoundTwo` (`q = 6`) at `x = Real.exp 3`. -/
 theorem siegelWalfiszBound_one_two_witness :
@@ -1277,10 +1370,12 @@ theorem siegelWalfiszBound_one_two_witness :
   rw [Real.log_exp, Real.rpow_one] at hb1
   rw [Real.log_exp, Real.rpow_two] at hb2
   exact ⟨hb1, by simpa only [show (3 : ℝ) ^ 2 = 9 by norm_num] using hb2⟩
+
 private lemma psiTwist_one_eq_psi {d : ℕ} (hd : d = 1) (x : ℝ) :
     Chebyshev.psiTwist (1 : DirichletCharacter ℂ d) x = (Chebyshev.psi x : ℂ) := by
   subst hd
   exact Chebyshev.psiTwist_modOne x
+
 /-- **Principal-Character Coprimality Defect** bounded by `2 log q log x`. -/
 theorem norm_sum_vonMangoldt_principal_sub_psi_le {q : ℕ} [NeZero q] {x : ℝ} (hx : 2 ≤ x) :
     ‖(∑ n ∈ Icc 1 ⌊x⌋₊, (vonMangoldt n : ℂ) * (1 : DirichletCharacter ℂ q) n) -
@@ -1291,6 +1386,7 @@ theorem norm_sum_vonMangoldt_principal_sub_psi_le {q : ℕ} [NeZero q] {x : ℝ}
       psiTwist_one_eq_psi DirichletCharacter.conductor_one x]
   rw [SiegelWalfiszBound.sum_vonMangoldt_eq_psiTwist, ← hprim1]
   exact Chebyshev.norm_psiTwist_sub_primitiveCharacter_le (1 : DirichletCharacter ℂ q) hx
+
 /-- **Linear Lower Bound for the Principal-Character Twisted Sum** (`x / 2 ≤ ‖∑ Λ(n) 1_q(n)‖`). -/
 theorem exists_linear_lower_bound_principal_sum (q : ℕ) [NeZero q] :
     ∃ X₀ : ℝ, 3 ≤ X₀ ∧ ∀ {x : ℝ}, X₀ ≤ x →
@@ -1336,6 +1432,7 @@ theorem exists_linear_lower_bound_principal_sum (q : ℕ) [NeZero q] :
     (congrArg norm (sub_sub_cancel S (Chebyshev.psi x : ℂ)).symm).trans_le (norm_sub_le _ _)
   rw [Complex.norm_real, Real.norm_of_nonneg (Chebyshev.psi_nonneg x)] at htri
   linarith
+
 private lemma not_exists_principal_poly_decay_of_threshold (q : ℕ) [NeZero q] {A M₀ : ℝ}
     (hA : 0 < A) (hM₀ : 0 ≤ M₀) :
     ¬ ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 3 ≤ x → M₀ ≤ (Real.log x) ^ A →
@@ -1373,6 +1470,7 @@ private lemma not_exists_principal_poly_decay_of_threshold (q : ℕ) [NeZero q] 
     rw [div_le_div_iff₀ hrpow_pos (by norm_num)]
     nlinarith
   linarith
+
 /-- **Sharpness Counterexample (General Modulus `q ≠ 0`)**: `χ = 1` fails `(log x) ^ (-A)` decay. -/
 theorem not_exists_principal_poly_decay (q : ℕ) [NeZero q] {A : ℝ} (hA : 0 < A) :
     ¬ ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 3 ≤ x →
@@ -1380,6 +1478,7 @@ theorem not_exists_principal_poly_decay (q : ℕ) [NeZero q] {A : ℝ} (hA : 0 <
         C * x / (Real.log x) ^ A := by
   rintro ⟨C, hC, hbd⟩
   exact not_exists_principal_poly_decay_of_threshold q hA le_rfl ⟨C, hC, fun x hx _ ↦ hbd x hx⟩
+
 /-- **Sharpness Counterexample at `q = 3` Inside the Siegel–Walfisz Modulus Window**. -/
 theorem not_exists_principal_mod_three_siegelWalfisz {A : ℝ} (hA : 0 < A) :
     ¬ ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 3 ≤ x → (3 : ℝ) ≤ (Real.log x) ^ A →

@@ -417,8 +417,11 @@ variable (T : WideSubquiver (Symmetrify <| Generators G))
 
 /-- View a vertex of $T$ as an object of $G$. -/
 abbrev ofTree (a : T) : G := a
+
 private abbrev toTree (a : G) : T := a
+
 private abbrev ofTreeGen (a : T) : Generators G := a
+
 private abbrev toTreeGen (a : Generators G) : T := a
 
 private def treeEdgeHom {a b : T} (f : a ⟶ b) : ofTree T a ⟶ ofTree T b :=

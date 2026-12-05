@@ -53,7 +53,9 @@ namespace ProbabilityTheory.IsGaussianProcess
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {Y : ℝ → Ω → ℝ}
 
 private noncomputable def invSuccSeq : ℕ → ℝ := fun n ↦ ((n : ℝ) + 1)⁻¹
+
 private lemma invSuccSeq_ne (n : ℕ) : invSuccSeq n ≠ 0 := by dsimp [invSuccSeq]; positivity
+
 private lemma tendsto_invSuccSeq : Tendsto invSuccSeq atTop (𝓝 0) :=
   tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
 

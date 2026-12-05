@@ -859,8 +859,11 @@ private lemma covariance_rademacherUniform8 {f g : Fin 8 → ℝ}
   exact integral_rademacherUniform8 (fun ω ↦ f ω * g ω)
 
 private def rad8Vec0 : Fin 8 → ℝ := ![1, 1, 1, 1, -1, -1, -1, -1]
+
 private def rad8Vec1 : Fin 8 → ℝ := ![1, 1, -1, -1, 1, 1, -1, -1]
+
 private def rad8Vec2 : Fin 8 → ℝ := ![1, -1, 1, -1, 1, -1, 1, -1]
+
 private def rad8Vec3 : Fin 8 → ℝ := ![1, -1, -1, 1, -1, 1, 1, -1]
 
 private def witnessCoarseSample : ℕ → Fin 8 → ℝ

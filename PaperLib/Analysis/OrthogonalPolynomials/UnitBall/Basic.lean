@@ -55,51 +55,64 @@ section WeightAndMeasure
 /-- Classical Jacobi-type radial weight `(1 - ‖x‖^2)^(μ - 1/2)` on `EuclideanSpace ℝ (Fin d)`. -/
 def ballJacobiWeight (d : ℕ) (μ : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 - ‖x‖ ^ 2) ^ (μ - 1 / 2)
+
 /-- Unapplied definitional unfolding of `ballJacobiWeight`. -/
 theorem ballJacobiWeight_def (d : ℕ) (μ : ℝ) :
     ballJacobiWeight d μ = fun x ↦ (1 - ‖x‖ ^ 2) ^ (μ - 1 / 2) := by rfl
+
 @[simp, grind =] theorem ballJacobiWeight_apply (d : ℕ) (μ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     ballJacobiWeight d μ x = (1 - ‖x‖ ^ 2) ^ (μ - 1 / 2) := by rfl
+
 /-- At the origin `x = 0`, `ballJacobiWeight d μ 0 = 1`. -/
 theorem ballJacobiWeight_zero (d : ℕ) (μ : ℝ) : ballJacobiWeight d μ 0 = 1 := by
   simp [ballJacobiWeight_apply]
+
 /-- Central symmetry `ballJacobiWeight d μ (-x) = ballJacobiWeight d μ x`. -/
 theorem ballJacobiWeight_neg (d : ℕ) (μ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     ballJacobiWeight d μ (-x) = ballJacobiWeight d μ x := by simp [ballJacobiWeight_apply]
+
 /-- Orthogonal invariance of `ballJacobiWeight` under any linear isometry equivalence. -/
 theorem ballJacobiWeight_map_linearIsometryEquiv {d : ℕ} (μ : ℝ)
     (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : ballJacobiWeight d μ (U x) = ballJacobiWeight d μ x := by
   simp [ballJacobiWeight_apply]
+
 /-- Strict positivity of `ballJacobiWeight d μ` on the open unit ball `Metric.ball 0 1`. -/
 theorem ballJacobiWeight_pos {d : ℕ} {μ : ℝ} {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1) : 0 < ballJacobiWeight d μ x := by
   rw [mem_ball_zero_iff] at hx; exact Real.rpow_pos_of_pos (by nlinarith [norm_nonneg x]) _
+
 /-- Nonnegativity of `ballJacobiWeight d μ` on the closed unit ball `Metric.closedBall 0 1`. -/
 theorem ballJacobiWeight_nonneg {d : ℕ} {μ : ℝ} {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈
     Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1) : 0 ≤ ballJacobiWeight d μ x := by
   rw [mem_closedBall_zero_iff] at hx; exact Real.rpow_nonneg (by nlinarith [norm_nonneg x]) _
+
 /-- Probability normalization constant `Γ(μ + (d + 1)/2) / (π^(d/2) * Γ(μ + 1/2))`. -/
 def ballJacobiNormConst (d : ℕ) (μ : ℝ) : ℝ :=
   Real.Gamma (μ + ((d : ℝ) + 1) / 2) / (Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (μ + 1 / 2))
+
 /-- Definitional unfolding of `ballJacobiNormConst`. -/
 theorem ballJacobiNormConst_def (d : ℕ) (μ : ℝ) :
     ballJacobiNormConst d μ = Real.Gamma (μ + ((d : ℝ) + 1) / 2) /
       (Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (μ + 1 / 2)) := by rfl
+
 /-- Strict positivity of `ballJacobiNormConst d μ` for `-1 / 2 < μ`. -/
 theorem ballJacobiNormConst_pos {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) :
     0 < ballJacobiNormConst d μ := by
   have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   exact div_pos (Real.Gamma_pos_of_pos (by linarith))
     (mul_pos (Real.rpow_pos_of_pos Real.pi_pos _) (Real.Gamma_pos_of_pos (by linarith)))
+
 /-- Nonvanishing of `ballJacobiNormConst d μ` for `-1 / 2 < μ`. -/
 theorem ballJacobiNormConst_ne_zero {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) :
     ballJacobiNormConst d μ ≠ 0 := (ballJacobiNormConst_pos hμ).ne'
+
 /-- In dimension `d = 1`, `ballJacobiNormConst 1 μ = Polynomial.gegenbauerWeightConst μ`. -/
 theorem ballJacobiNormConst_one (μ : ℝ) :
     ballJacobiNormConst 1 μ = Polynomial.gegenbauerWeightConst μ := by
   rw [ballJacobiNormConst_def, Polynomial.gegenbauerWeightConst_def]
   norm_num [Real.Gamma_one_half_eq, Real.sqrt_eq_rpow]
+
 /-- Dimension-stepping identity relating `ballJacobiNormConst d μ` and
 `ballJacobiNormConst (d + 1) (μ - 1 / 2)`. -/
 theorem ballJacobiNormConst_mul_gegenbauerWeightConst (d : ℕ) {μ : ℝ} (hμ : -1 / 2 < μ) :
@@ -117,6 +130,7 @@ theorem ballJacobiNormConst_mul_gegenbauerWeightConst (d : ℕ) {μ : ℝ} (hμ 
       (Real.pi ^ ((d : ℝ) / 2) * Real.pi ^ ((1 : ℝ) / 2) * Real.Gamma μ) *
         Real.Gamma (μ + 1 / 2) by ring,
     mul_div_mul_right _ _ hG]
+
 /-- Marginal-slice ratio `ballJacobiNormConst (d + 1) ν` in terms of `ballJacobiNormConst d ν`. -/
 theorem ballJacobiNormConst_succ_eq_mul (d : ℕ) {ν : ℝ} (hν : -1 / 2 < ν) : ballJacobiNormConst (d
     + 1) ν = ballJacobiNormConst d ν * Polynomial.gegenbauerWeightConst (ν + (d : ℝ) / 2) := by
@@ -136,18 +150,22 @@ theorem ballJacobiNormConst_succ_eq_mul (d : ℕ) {ν : ℝ} (hν : -1 / 2 < ν)
       (Real.pi ^ ((d : ℝ) / 2) * Real.pi ^ ((1 : ℝ) / 2) * Real.Gamma (ν + 1 / 2)) *
         Real.Gamma (ν + ((d : ℝ) + 1) / 2) by ring,
     mul_div_mul_right _ _ hG2]
+
 /-- Probability-normalized Jacobi measure on the open unit ball in `EuclideanSpace ℝ (Fin d)`. -/
 def ballJacobiMeasure (d : ℕ) (μ : ℝ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   (volume.restrict (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1)).withDensity
     (fun x ↦ ENNReal.ofReal (ballJacobiNormConst d μ * ballJacobiWeight d μ x))
+
 /-- Definitional unfolding of `ballJacobiMeasure`. -/
 theorem ballJacobiMeasure_def (d : ℕ) (μ : ℝ) : ballJacobiMeasure d μ =
       (volume.restrict (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1)).withDensity
         (fun x ↦ ENNReal.ofReal (ballJacobiNormConst d μ * ballJacobiWeight d μ x)) := by rfl
+
 private lemma measurable_ballJacobiWeight (d : ℕ) (μ : ℝ) :
     Measurable (ballJacobiWeight d μ) := by
   rw [ballJacobiWeight_def]
   exact ((continuous_const.sub (continuous_norm.pow 2)).measurable).pow_const _
+
 /-- Integral with respect to `ballJacobiMeasure d μ` written over `Metric.ball 0 1`. -/
 theorem integral_ballJacobiMeasure {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (f : EuclideanSpace ℝ (Fin d)
     → ℝ) : ∫ x, f x ∂(ballJacobiMeasure d μ) = ballJacobiNormConst d μ * ∫ x in Metric.ball (0 :
@@ -158,6 +176,7 @@ theorem integral_ballJacobiMeasure {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (f :
   refine setIntegral_congr_fun measurableSet_ball fun x hx ↦ ?_
   rw [ENNReal.toReal_ofReal (mul_nonneg (ballJacobiNormConst_pos hμ).le
     (ballJacobiWeight_pos hx).le), smul_eq_mul]; ring
+
 private lemma restrict_ball_eq_restrict_closedBall {d : ℕ} (hd : 1 ≤ d) : (volume : Measure
     (EuclideanSpace ℝ (Fin d))).restrict (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1) = (volume
     : Measure (EuclideanSpace ℝ (Fin d))).restrict (Metric.closedBall (0 : EuclideanSpace ℝ (Fin
@@ -169,6 +188,7 @@ private lemma restrict_ball_eq_restrict_closedBall {d : ℕ} (hd : 1 ≤ d) : (v
   have h0 : (Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 : Set _) =ᵐ[volume] (∅ : Set _) :=
     ae_eq_empty.mpr (Measure.addHaar_sphere volume 0 1)
   exact ((Filter.EventuallyEqSet.union Filter.EventuallyEqSet.rfl h0).trans (by simp)).symm
+
 /-- Integral with respect to `ballJacobiMeasure d μ` equals the weighted Lebesgue integral over
 `Metric.closedBall 0 1` for `1 ≤ d`. -/
 theorem integral_ballJacobiMeasure_eq_closedBall {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} (hμ : -1 / 2 < μ) (f
@@ -176,6 +196,7 @@ theorem integral_ballJacobiMeasure_eq_closedBall {d : ℕ} (hd : 1 ≤ d) {μ : 
     * ∫ x in Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1, f x * ballJacobiWeight d μ x :=
     by
   rw [integral_ballJacobiMeasure hμ, restrict_ball_eq_restrict_closedBall hd]
+
 /-- Orthogonal invariance of `ballJacobiMeasure d μ` under any `LinearIsometryEquiv`. -/
 theorem measurePreserving_linearIsometryEquiv_ballJacobiMeasure {d : ℕ} (μ : ℝ)
     (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d)) :
@@ -197,6 +218,7 @@ theorem measurePreserving_linearIsometryEquiv_ballJacobiMeasure {d : ℕ} (μ : 
     rw [indicator_of_mem hx, indicator_of_mem hx', ballJacobiWeight_map_linearIsometryEquiv]
   · have hx' : x ∉ U ⁻¹' (s ∩ Metric.ball 0 1) := hx
     rw [indicator_of_notMem hx, indicator_of_notMem hx']
+
 private def consLinearIsometryEquiv (d : ℕ) :
     WithLp 2 (ℝ × EuclideanSpace ℝ (Fin d)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 1)) where
   toFun p := WithLp.toLp 2 (Fin.cons p.ofLp.1 p.ofLp.2.ofLp)
@@ -208,41 +230,53 @@ private def consLinearIsometryEquiv (d : ℕ) :
   norm_map' p := by
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), PiLp.norm_sq_eq_of_L2,
       Fin.sum_univ_succ, WithLp.prod_norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]; simp
+
 /-- Isometric coordinate concatenation `(t, u) ↦ (t, u_0, …, u_{d-1})` into
 `EuclideanSpace ℝ (Fin (d + 1))`. -/
 def ballCons (d : ℕ) (p : ℝ × EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin (d + 1)) :=
   consLinearIsometryEquiv d (WithLp.toLp 2 p)
+
 /-- Definitional unfolding of `ballCons` on coordinates. -/
 theorem ballCons_def (d : ℕ) (t : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     ballCons d (t, u) = WithLp.toLp 2 (Fin.cons t u.ofLp) := by rfl
+
 @[simp, grind =] theorem ballCons_zero (d : ℕ) (t : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     ballCons d (t, u) 0 = t := by rfl
+
 @[simp, grind =] theorem ballCons_succ (d : ℕ) (t : ℝ) (u : EuclideanSpace ℝ (Fin d))
     (j : Fin d) : ballCons d (t, u) j.succ = u j := by rfl
+
 theorem norm_sq_ballCons (d : ℕ) (t : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     ‖ballCons d (t, u)‖ ^ 2 = t ^ 2 + ‖u‖ ^ 2 := by
   dsimp [ballCons]; rw [(consLinearIsometryEquiv d).norm_map, WithLp.prod_norm_sq_eq_of_L2]; simp
+
 theorem inner_ballCons (d : ℕ) (t s : ℝ) (u v : EuclideanSpace ℝ (Fin d)) :
     ⟪ballCons d (t, u), ballCons d (s, v)⟫ = t * s + ⟪u, v⟫ := by
   dsimp [ballCons]; rw [(consLinearIsometryEquiv d).inner_map_map]; simp [mul_comm t s]
+
 @[simp] theorem ballCons_one_zero (d : ℕ) : ballCons d (1, 0) = EuclideanSpace.single 0 1 := by
   ext i; refine Fin.cases ?_ (fun j ↦ ?_) i <;> simp [ballCons_zero, ballCons_succ]
+
 private lemma measurePreserving_ballCons (d : ℕ) :
     MeasurePreserving (ballCons d) (volume.prod volume) volume :=
   (consLinearIsometryEquiv d).measurePreserving.comp
     (WithLp.volume_preserving_toLp ℝ (EuclideanSpace ℝ (Fin d)))
+
 private lemma ballCons_mem_ball_iff (d : ℕ) (t : ℝ) (u : EuclideanSpace ℝ (Fin d)) : ballCons d
     (t, u) ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin (d + 1))) 1 ↔ t ^ 2 + ‖u‖ ^ 2 < 1 := by
   rw [mem_ball_zero_iff, ← sq_lt_one_iff₀ (norm_nonneg _), norm_sq_ballCons]
+
 private lemma measurableEmbedding_ballCons (d : ℕ) : MeasurableEmbedding (ballCons d) :=
   (consLinearIsometryEquiv d).toHomeomorph.toMeasurableEquiv.measurableEmbedding.comp
     (MeasurableEquiv.toLp 2 (ℝ × EuclideanSpace ℝ (Fin d))).measurableEmbedding
+
 private lemma isProbabilityMeasure_volume_fin_zero :
     IsProbabilityMeasure (volume : Measure (EuclideanSpace ℝ (Fin 0))) := by
   refine ⟨?_⟩
   rw [← (PiLp.volume_preserving_toLp (Fin 0)).map_eq,
     Measure.map_apply (PiLp.volume_preserving_toLp (Fin 0)).measurable MeasurableSet.univ,
     preimage_univ, MeasureTheory.volume_pi, Measure.pi_univ]; simp
+
 /-- Radial moment weight `r^m * (1 - r^2)^(μ - 1/2)` is integrable on `(0, 1)` (`-1 / 2 < μ`). -/
 theorem integrableOn_Ioo_pow_mul_one_sub_sq_rpow (m : ℕ) {μ : ℝ} (hμ : -1 / 2 < μ) :
     IntegrableOn (fun r : ℝ ↦ r ^ m * (1 - r ^ 2) ^ (μ - 1 / 2)) (Set.Ioo 0 1) volume := by
@@ -260,6 +294,7 @@ theorem integrableOn_Ioo_pow_mul_one_sub_sq_rpow (m : ℕ) {μ : ℝ} (hμ : -1 
     ((ae_restrict_iff' measurableSet_Ioo).mpr (ae_of_all _ fun r hr ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hr.1.le m)]
       exact pow_le_one₀ hr.1.le hr.2.le))
+
 /-- `ballJacobiWeight d μ` is Lebesgue-integrable on `Metric.ball 0 1` for `-1 / 2 < μ`. -/
 theorem integrableOn_ballJacobiWeight (d : ℕ) {μ : ℝ} (hμ : -1 / 2 < μ) : IntegrableOn
     (ballJacobiWeight d μ) (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) 1) volume := by
@@ -280,6 +315,7 @@ theorem integrableOn_ballJacobiWeight (d : ℕ) {μ : ℝ} (hμ : -1 / 2 < μ) :
       TauCeti.integrableOn_fun_norm_sub_addHaar (f := fun r : ℝ ↦ (1 - r ^ 2) ^ (μ - 1 / 2)),
       finrank_euclideanSpace_fin, Nat.add_sub_cancel]
     simpa only [smul_eq_mul] using integrableOn_Ioo_pow_mul_one_sub_sq_rpow d hμ
+
 /-- Total integral of `ballJacobiWeight d μ` on `Metric.ball 0 1` for `-1 / 2 < μ`. -/
 theorem setIntegral_ball_ballJacobiWeight (d : ℕ) {μ : ℝ} (hμ : -1 / 2 < μ) : ∫ x in Metric.ball
     (0 : EuclideanSpace ℝ (Fin d)) 1, ballJacobiWeight d μ x = (ballJacobiNormConst d μ)⁻¹ := by
@@ -362,6 +398,7 @@ theorem setIntegral_ball_ballJacobiWeight (d : ℕ) {μ : ℝ} (hμ : -1 / 2 < �
       (by linarith : -1 / 2 < μ + 1 / 2)
     simp only [add_sub_cancel_right] at hstep
     rw [hite, integral_indicator measurableSet_ball, integral_mul_const, hval_d, ← mul_inv, hstep]
+
 /-- `ballJacobiMeasure d μ` is a probability measure for `-1 / 2 < μ`. -/
 theorem isProbabilityMeasure_ballJacobiMeasure (d : ℕ) {μ : ℝ} (hμ : -1 / 2 < μ) :
     IsProbabilityMeasure (ballJacobiMeasure d μ) := by
@@ -373,6 +410,7 @@ theorem isProbabilityMeasure_ballJacobiMeasure (d : ℕ) {μ : ℝ} (hμ : -1 / 
         mul_nonneg (ballJacobiNormConst_pos hμ).le (ballJacobiWeight_pos hx).le)),
     integral_const_mul, setIntegral_ball_ballJacobiWeight d hμ,
     mul_inv_cancel₀ (ballJacobiNormConst_ne_zero hμ), ENNReal.ofReal_one]
+
 /-- Every function continuous on `Metric.closedBall 0 1` is integrable with respect to
 `ballJacobiMeasure d μ` for `-1 / 2 < μ`. -/
 theorem continuousOn_integrable_ballJacobiMeasure {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {f :
@@ -392,11 +430,13 @@ theorem continuousOn_integrable_ballJacobiMeasure {d : ℕ} {μ : ℝ} (hμ : -1
   have hpos : 0 ≤ ballJacobiNormConst d μ * ballJacobiWeight d μ x :=
     mul_nonneg (ballJacobiNormConst_pos hμ).le (ballJacobiWeight_pos hx).le
   rw [ENNReal.toReal_ofReal hpos]
+
 /-- Every continuous function on `EuclideanSpace ℝ (Fin d)` is integrable with respect to
 `ballJacobiMeasure d μ` for `-1 / 2 < μ`. -/
 theorem continuous_integrable_ballJacobiMeasure {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {f :
     EuclideanSpace ℝ (Fin d) → ℝ} (hf : Continuous f) : Integrable f (ballJacobiMeasure d μ) :=
   continuousOn_integrable_ballJacobiMeasure hμ hf.continuousOn
+
 private lemma integrableOn_ball_of_integrable_ballJacobiMeasure {d : ℕ} {ν : ℝ} (hν : -1 / 2 < ν)
     {F : EuclideanSpace ℝ (Fin d) → ℝ} (hF : Integrable F (ballJacobiMeasure d ν)) :
     IntegrableOn (fun x ↦ F x * ballJacobiWeight d ν x) (Metric.ball 0 1) volume := by
@@ -408,6 +448,7 @@ private lemma integrableOn_ball_of_integrable_ballJacobiMeasure {d : ℕ} {ν : 
   have hpos : 0 ≤ ballJacobiNormConst d ν * ballJacobiWeight d ν x :=
     mul_nonneg (ballJacobiNormConst_pos hν).le (ballJacobiWeight_pos hx).le
   rw [ENNReal.toReal_ofReal hpos]; field_simp [ballJacobiNormConst_ne_zero hν]
+
 /-- Fubini lift slice formula expressing an integral over `ballJacobiMeasure (d + 1) (μ - 1 / 2)`
 (`0 < μ`) as an integral over `ballJacobiMeasure d μ` and `r ∈ [-1, 1]`. -/
 theorem integral_ballJacobiMeasure_slice_lift {d : ℕ} {μ : ℝ} (hμ : 0 < μ) {F : EuclideanSpace ℝ
@@ -481,6 +522,7 @@ theorem integral_ballJacobiMeasure_slice_lift {d : ℕ} {μ : ℝ} (hμ : 0 < μ
         ballJacobiWeight d μ u) := by ext u; by_cases hu : u ∈ Metric.ball 0 1 <;> simp [hu]
   rw [hite, integral_indicator measurableSet_ball,
     ← ballJacobiNormConst_mul_gegenbauerWeightConst d hμ', integral_ballJacobiMeasure hμ']; ring
+
 private lemma integral_volume_smul_euclidean (d : ℕ) {s : ℝ} (hs : 0 < s) (H : EuclideanSpace ℝ
     (Fin d) → ℝ) : ∫ z, H z ∂(volume : Measure (EuclideanSpace ℝ (Fin d))) = s ^ d * ∫ u, H (s •
     u) ∂(volume : Measure (EuclideanSpace ℝ (Fin d))) := by
@@ -492,6 +534,7 @@ private lemma integral_volume_smul_euclidean (d : ℕ) {s : ℝ} (hs : 0 < s) (H
   rw [hmap, integral_smul_measure, ENNReal.toReal_ofReal (inv_nonneg.mpr (pow_pos hs d).le),
     smul_eq_mul] at hint
   simpa [← mul_assoc, mul_inv_cancel₀ (pow_pos hs d).ne'] using congrArg (s ^ d * ·) hint
+
 private lemma integral_slice_marginal_z {d : ℕ} {ν : ℝ} (hν : -1 / 2 < ν) (F : EuclideanSpace ℝ
     (Fin (d + 1)) → ℝ) (t : ℝ) : (∫ z : EuclideanSpace ℝ (Fin d), (Metric.ball (0 : EuclideanSpace
     ℝ (Fin (d + 1))) 1).indicator (fun w ↦ F w * ballJacobiWeight (d + 1) ν w) (ballCons d (t,
@@ -550,6 +593,7 @@ private lemma integral_slice_marginal_z {d : ℕ} {ν : ℝ} (hν : -1 / 2 < ν)
         exact ht (abs_lt.mp (by rwa [← sq_lt_one_iff₀ (abs_nonneg t), sq_abs]))
       nlinarith [sq_nonneg ‖z‖]
     simp_rw [hzero]; simp
+
 /-- Fubini marginal slice formula expressing an integral over `ballJacobiMeasure (d + 1) ν`
 (`-1 / 2 < ν`) as an integral over `t ∈ [-1, 1]` and `ballJacobiMeasure d ν`. -/
 theorem integral_ballJacobiMeasure_slice_marginal {d : ℕ} {ν : ℝ} (hν : -1 / 2 < ν) {F :
@@ -574,6 +618,7 @@ theorem integral_ballJacobiMeasure_slice_marginal {d : ℕ} {ν : ℝ} (hν : -1
     ← intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1),
     intervalIntegral.integral_const_mul, ballJacobiNormConst_succ_eq_mul d hν]
   field_simp [ballJacobiNormConst_ne_zero hν]
+
 /-- First-coordinate pullback integrability on `ballJacobiMeasure (d + 1) ν` from univariate
 `Polynomial.jacobiMeasure` integrability. -/
 theorem integrable_coord_zero_ballJacobiMeasure {d : ℕ} {ν : ℝ} (hν : -1 / 2 < ν) {h : ℝ → ℝ} (hh
@@ -680,23 +725,29 @@ section OrthogonalSubmodules
 /-- Submodule of `d`-variate real polynomials of total degree at most `n`. -/
 def polyLeSubmodule (d n : ℕ) : Submodule ℝ (MvPolynomial (Fin d) ℝ) :=
   MvPolynomial.restrictTotalDegree (Fin d) ℝ n
+
 /-- Definitional identification of `polyLeSubmodule` with `MvPolynomial.restrictTotalDegree`. -/
 theorem polyLeSubmodule_def (d n : ℕ) :
     polyLeSubmodule d n = MvPolynomial.restrictTotalDegree (Fin d) ℝ n := by rfl
+
 @[simp, grind =] theorem mem_polyLeSubmodule {d n : ℕ} {p : MvPolynomial (Fin d) ℝ} :
     p ∈ polyLeSubmodule d n ↔ p.totalDegree ≤ n :=
   MvPolynomial.mem_restrictTotalDegree (Fin d) n p
+
 /-- Monotonicity of `polyLeSubmodule d` in the degree bound `n`. -/
 theorem polyLeSubmodule_mono {d : ℕ} : Monotone (polyLeSubmodule d) :=
   MvPolynomial.restrictTotalDegree_mono (Fin d) ℝ
+
 /-- Exact dimension `((n + d).choose d)` of `polyLeSubmodule d n`. -/
 theorem finrank_polyLeSubmodule (d n : ℕ) :
     Module.finrank ℝ (polyLeSubmodule d n) = (n + d).choose d := by
   rw [polyLeSubmodule_def, TauCeti.finrank_restrictTotalDegree, Fintype.card_fin]
+
 instance instFiniteDimensionalPolyLeSubmodule (d n : ℕ) :
     FiniteDimensional ℝ (polyLeSubmodule d n) :=
   Module.finite_of_finrank_pos (by
     rw [finrank_polyLeSubmodule]; exact Nat.choose_pos (Nat.le_add_left d n))
+
 /-- Continuity of multivariate polynomial evaluation on `EuclideanSpace ℝ (Fin d)`. -/
 theorem continuous_eval_euclidean {d : ℕ} (p : MvPolynomial (Fin d) ℝ) :
     Continuous (fun x : EuclideanSpace ℝ (Fin d) ↦ MvPolynomial.eval x p) := by
@@ -705,6 +756,7 @@ theorem continuous_eval_euclidean {d : ℕ} (p : MvPolynomial (Fin d) ℝ) :
   | add p q hp hq => simp_rw [map_add]; exact hp.add hq
   | mul_X p i hp =>
     simp_rw [map_mul, MvPolynomial.eval_X]; exact hp.mul (PiLp.continuous_apply 2 _ i)
+
 private lemma memLp_eval_ballJacobiMeasure {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (p : MvPolynomial
     (Fin d) ℝ) : MemLp (fun x : EuclideanSpace ℝ (Fin d) ↦ MvPolynomial.eval x p) 2
     (ballJacobiMeasure d μ) := by
@@ -718,6 +770,7 @@ private lemma memLp_eval_ballJacobiMeasure {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < 
     simp [ballJacobiMeasure_def, measurableSet_ball.compl]
   exact MemLp.of_bound (continuous_eval_euclidean p).aestronglyMeasurable C
     (by filter_upwards [hae] with x hx; exact hC x (ball_subset_closedBall hx))
+
 /-- Canonical linear embedding of `MvPolynomial (Fin d) ℝ` into `L^2(ballJacobiMeasure d μ)` for
 `-1 / 2 < μ` (and `0` outside that parameter range). -/
 def toBallLp (d : ℕ) (μ : ℝ) : MvPolynomial (Fin d) ℝ →ₗ[ℝ] Lp ℝ 2 (ballJacobiMeasure d μ) where
@@ -739,11 +792,13 @@ def toBallLp (d : ℕ) (μ : ℝ) : MvPolynomial (Fin d) ℝ →ₗ[ℝ] Lp ℝ 
         MemLp.coeFn_toLp (memLp_eval_ballJacobiMeasure hμ p)] with x hcp hsm hp
       rw [hcp, RingHom.id_apply, hsm, Pi.smul_apply, hp, MvPolynomial.smul_eval, smul_eq_mul]
     · simp
+
 theorem coeFn_toBallLp {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (p : MvPolynomial (Fin d) ℝ) :
     ⇑(toBallLp d μ p) =ᵐ[ballJacobiMeasure d μ] fun x ↦ MvPolynomial.eval x p := by
   dsimp [toBallLp]; split_ifs with h'
   · exact MemLp.coeFn_toLp (memLp_eval_ballJacobiMeasure h' p)
   · exact absurd hμ h'
+
 /-- Inner product in `Lp ℝ 2 (ballJacobiMeasure d μ)` of `toBallLp d μ p` and `toBallLp d μ q`. -/
 theorem inner_toBallLp_eq_integral {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (p q : MvPolynomial (Fin d)
     ℝ) : ⟪toBallLp d μ p, toBallLp d μ q⟫ = ∫ x, MvPolynomial.eval x p * MvPolynomial.eval x q
@@ -751,6 +806,7 @@ theorem inner_toBallLp_eq_integral {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (p q
   rw [L2.inner_def]; refine integral_congr_ae ?_
   filter_upwards [coeFn_toBallLp hμ p, coeFn_toBallLp hμ q] with x hp hq
   rw [hp, hq, RCLike.inner_apply, conj_trivial, mul_comm]
+
 private lemma eval_aeval_C_mul_X {d : ℕ} (p : MvPolynomial (Fin d) ℝ) (y : Fin d → ℝ) (t : ℝ) :
     (MvPolynomial.aeval (fun i ↦ Polynomial.C (y i) * Polynomial.X) p).eval t =
       MvPolynomial.eval (fun i ↦ y i * t) p := by
@@ -758,6 +814,7 @@ private lemma eval_aeval_C_mul_X {d : ℕ} (p : MvPolynomial (Fin d) ℝ) (y : F
   | C a => simp
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp]
+
 /-- Positive-definiteness of the `ballJacobiMeasure d μ` inner product on
 `MvPolynomial (Fin d) ℝ`: the squared $L^2$ integral vanishes iff the polynomial is zero. -/
 theorem integral_eval_sq_ballJacobiMeasure_eq_zero_iff {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ)
@@ -813,6 +870,7 @@ theorem integral_eval_sq_ballJacobiMeasure_eq_zero_iff {d : ℕ} {μ : ℝ} (hμ
         _ = 1 := inv_mul_cancel₀ (by positivity)
     rw [show (fun i ↦ y i * t) = ⇑(t • v) by ext i; simp [v, mul_comm]]; exact hvan (t • v) htv
   simpa [Q, eval_aeval_C_mul_X] using congrArg (Polynomial.eval 1) hQ0
+
 /-- Injectivity of `toBallLp d μ` for `-1 / 2 < μ`. -/
 theorem toBallLp_injective {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) :
     Function.Injective (toBallLp d μ) := by
@@ -820,24 +878,29 @@ theorem toBallLp_injective {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) :
   have h0 : ⟪toBallLp d μ p, toBallLp d μ p⟫ = 0 := by rw [hp, inner_zero_left]
   rw [inner_toBallLp_eq_integral hμ] at h0
   exact (integral_eval_sq_ballJacobiMeasure_eq_zero_iff hμ p).mp (by simpa only [sq] using h0)
+
 /-- Submodule $\mathcal{V}_n(\mathbb{B}^d, \varpi_\mu)$ of orthogonal polynomials of exact degree
 `n` on the unit ball with respect to `ballJacobiMeasure d μ`. -/
 def ballOrthogonalSubmodule (d : ℕ) (μ : ℝ) (n : ℕ) : Submodule ℝ (MvPolynomial (Fin d) ℝ) :=
   if n = 0 then polyLeSubmodule d 0
   else polyLeSubmodule d n ⊓
     ((polyLeSubmodule d (n - 1)).map (toBallLp d μ))ᗮ.comap (toBallLp d μ)
+
 /-- Definitional unfolding of `ballOrthogonalSubmodule`. -/
 theorem ballOrthogonalSubmodule_def (d : ℕ) (μ : ℝ) (n : ℕ) :
     ballOrthogonalSubmodule d μ n = if n = 0 then polyLeSubmodule d 0 else polyLeSubmodule d n ⊓
         ((polyLeSubmodule d (n - 1)).map (toBallLp d μ))ᗮ.comap (toBallLp d μ) := by rfl
+
 @[simp] theorem ballOrthogonalSubmodule_zero (d : ℕ) (μ : ℝ) :
     ballOrthogonalSubmodule d μ 0 = polyLeSubmodule d 0 := by simp [ballOrthogonalSubmodule_def]
+
 /-- Every polynomial in `ballOrthogonalSubmodule d μ n` has total degree at most `n`. -/
 theorem ballOrthogonalSubmodule_le_polyLeSubmodule (d : ℕ) (μ : ℝ) (n : ℕ) :
     ballOrthogonalSubmodule d μ n ≤ polyLeSubmodule d n := by
   rw [ballOrthogonalSubmodule_def]; split_ifs with hn
   · subst hn; exact le_refl _
   · exact inf_le_left
+
 /-- Membership characterization of `ballOrthogonalSubmodule d μ n` for `-1 / 2 < μ`. -/
 @[simp] theorem mem_ballOrthogonalSubmodule_iff {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : ℕ}
     {p : MvPolynomial (Fin d) ℝ} :
@@ -852,6 +915,7 @@ theorem ballOrthogonalSubmodule_le_polyLeSubmodule (d : ℕ) (μ : ℝ) (n : ℕ
       rwa [real_inner_comm, inner_toBallLp_eq_integral hμ] at h1
     · rcases Submodule.mem_map.mp hu with ⟨q, hq, rfl⟩
       rw [real_inner_comm, inner_toBallLp_eq_integral hμ]; exact h q hq hn
+
 /-- Orthogonality of `p ∈ ballOrthogonalSubmodule d μ n` against polynomials of degree `< n`. -/
 theorem integral_eval_mul_eq_zero_of_mem_ballOrthogonalSubmodule_of_lt
     {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : ℕ} {p q : MvPolynomial (Fin d) ℝ}
@@ -859,6 +923,7 @@ theorem integral_eval_mul_eq_zero_of_mem_ballOrthogonalSubmodule_of_lt
     ∫ x, MvPolynomial.eval x p * MvPolynomial.eval x q ∂(ballJacobiMeasure d μ) = 0 :=
   (mem_ballOrthogonalSubmodule_iff hμ).mp hp |>.2 q
     (mem_polyLeSubmodule.mpr (by omega)) (by omega)
+
 /-- Mutual orthogonality of `ballOrthogonalSubmodule d μ m` and `ballOrthogonalSubmodule d μ n`
 for `m ≠ n`. -/
 theorem integral_eval_mul_eq_zero_of_ne {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {m n : ℕ} (hmn : m ≠ n)
@@ -873,22 +938,28 @@ theorem integral_eval_mul_eq_zero_of_ne {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ)
   · exact integral_eval_mul_eq_zero_of_mem_ballOrthogonalSubmodule_of_lt hμ hp
       (lt_of_le_of_lt
         (mem_polyLeSubmodule.mp (ballOrthogonalSubmodule_le_polyLeSubmodule d μ n hq)) hgt)
+
 instance instFiniteDimensionalBallOrthogonalSubmodule (d : ℕ) (μ : ℝ) (n : ℕ) :
     FiniteDimensional ℝ (ballOrthogonalSubmodule d μ n) :=
   Submodule.finiteDimensional_of_le (ballOrthogonalSubmodule_le_polyLeSubmodule d μ n)
+
 /-- Embedded copy of `ballOrthogonalSubmodule d μ n` inside `Lp ℝ 2 (ballJacobiMeasure d μ)`. -/
 def ballOrthogonalLpSubmodule (d : ℕ) (μ : ℝ) (n : ℕ) :
     Submodule ℝ (Lp ℝ 2 (ballJacobiMeasure d μ)) :=
   (ballOrthogonalSubmodule d μ n).map (toBallLp d μ)
+
 /-- Definitional unfolding of `ballOrthogonalLpSubmodule`. -/
 theorem ballOrthogonalLpSubmodule_def (d : ℕ) (μ : ℝ) (n : ℕ) :
     ballOrthogonalLpSubmodule d μ n = (ballOrthogonalSubmodule d μ n).map (toBallLp d μ) := by rfl
+
 instance instFiniteDimensionalBallOrthogonalLpSubmodule (d : ℕ) (μ : ℝ) (n : ℕ) :
     FiniteDimensional ℝ (ballOrthogonalLpSubmodule d μ n) := by
   rw [ballOrthogonalLpSubmodule_def]; infer_instance
+
 instance instCompleteSpaceBallOrthogonalLpSubmodule (d : ℕ) (μ : ℝ) (n : ℕ) :
     CompleteSpace (ballOrthogonalLpSubmodule d μ n) :=
   FiniteDimensional.completeSpace ℝ (ballOrthogonalLpSubmodule d μ n)
+
 /-- Canonical linear equivalence between `ballOrthogonalSubmodule d μ n` and its $L^2$ image
 `ballOrthogonalLpSubmodule d μ n` for `-1 / 2 < μ`. -/
 def ballOrthogonalEquivLp {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (n : ℕ) :
@@ -897,20 +968,24 @@ def ballOrthogonalEquivLp {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (n : ℕ) :
       (q := ballOrthogonalLpSubmodule d μ n) fun _ hx ↦ Submodule.mem_map_of_mem hx)
     ⟨fun _ _ hpq ↦ Subtype.ext (toBallLp_injective hμ (congrArg Subtype.val hpq)), fun y ↦ by
         rcases Submodule.mem_map.mp y.2 with ⟨p, hp, hpeq⟩; exact ⟨⟨p, hp⟩, Subtype.ext hpeq⟩⟩
+
 @[simp] theorem coe_ballOrthogonalEquivLp_apply {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (n : ℕ)
     (p : ballOrthogonalSubmodule d μ n) :
     (ballOrthogonalEquivLp hμ n p : Lp ℝ 2 (ballJacobiMeasure d μ)) =
       toBallLp d μ (p : MvPolynomial (Fin d) ℝ) := by rfl
+
 theorem inner_ballOrthogonalEquivLp_eq_integral {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (n : ℕ) (p q :
     ballOrthogonalSubmodule d μ n) : ⟪ballOrthogonalEquivLp hμ n p, ballOrthogonalEquivLp hμ n q⟫
     = ∫ x, MvPolynomial.eval x (p : MvPolynomial (Fin d) ℝ) * MvPolynomial.eval x (q :
     MvPolynomial (Fin d) ℝ) ∂(ballJacobiMeasure d μ) := by
   rw [Submodule.coe_inner, coe_ballOrthogonalEquivLp_apply, coe_ballOrthogonalEquivLp_apply,
     inner_toBallLp_eq_integral hμ]
+
 theorem finrank_ballOrthogonalLpSubmodule {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (n : ℕ) :
     Module.finrank ℝ (ballOrthogonalLpSubmodule d μ n) =
       Module.finrank ℝ (ballOrthogonalSubmodule d μ n) :=
   (ballOrthogonalEquivLp hμ n).symm.finrank_eq
+
 /-- One-step orthogonal splitting `polyLeSubmodule d (k + 1) = polyLeSubmodule d k ⊔
 ballOrthogonalSubmodule d μ (k + 1)` with trivial intersection. -/
 theorem disjoint_and_sup_ballOrthogonalSubmodule_succ {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (k : ℕ) :
@@ -932,6 +1007,7 @@ theorem disjoint_and_sup_ballOrthogonalSubmodule_succ {d : ℕ} {μ : ℝ} (hμ 
       exact ⟨sub_mem hp (polyLeSubmodule_mono (Nat.le_succ k) hq),
         Submodule.sub_starProjection_mem_orthogonal (toBallLp d μ p)⟩
     simpa only [add_sub_cancel] using Submodule.add_mem_sup hq hdiff
+
 /-- Orthogonal direct-sum decomposition
 `polyLeSubmodule d n = ⨆ m ≤ n, ballOrthogonalSubmodule d μ m`. -/
 theorem polyLeSubmodule_eq_biSup_ballOrthogonalSubmodule {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ)
@@ -949,6 +1025,7 @@ theorem polyLeSubmodule_eq_biSup_ballOrthogonalSubmodule {d : ℕ} {μ : ℝ} (h
     rcases Nat.of_le_succ hm with hle | rfl
     · exact le_sup_of_le_left (le_iSup₂_of_le m hle le_rfl)
     · exact le_sup_right
+
 /-- Exact dimension formula
 `Module.finrank ℝ (ballOrthogonalSubmodule d μ n) = (n + d - 1).choose n`
 for `1 ≤ d` and `-1 / 2 < μ`. -/
@@ -970,11 +1047,13 @@ theorem finrank_ballOrthogonalSubmodule {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} (hμ
       rw [show k + 1 + (d' + 1) = (k + (d' + 1)) + 1 by omega, Nat.choose_succ_succ, add_comm]
       congr 1; rw [show k + (d' + 1) = (k + 1) + d' by omega, Nat.choose_symm_add]
     rw [show k + 1 + (d' + 1) - 1 = k + 1 + d' by omega]; omega
+
 private lemma totalDegree_homogeneousComponent_le_self {d : ℕ} (m : ℕ) (p : MvPolynomial (Fin d)
     ℝ) : (MvPolynomial.homogeneousComponent m p).totalDegree ≤ m := by
   by_cases h0 : MvPolynomial.homogeneousComponent m p = 0
   · simp [h0]
   · exact ((MvPolynomial.homogeneousComponent_isHomogeneous m p).totalDegree h0).le
+
 private lemma eval_aeval_neg_X {d : ℕ} (p : MvPolynomial (Fin d) ℝ) (x : Fin d → ℝ) :
     MvPolynomial.eval x (MvPolynomial.aeval (fun i : Fin d ↦ (-MvPolynomial.X i : MvPolynomial
     (Fin d) ℝ)) p) = MvPolynomial.eval (-x) p := by
@@ -982,6 +1061,7 @@ private lemma eval_aeval_neg_X {d : ℕ} (p : MvPolynomial (Fin d) ℝ) (x : Fin
   | C a => simp
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp]
+
 private lemma aeval_neg_X_isHomogeneous {d m : ℕ} {q : MvPolynomial (Fin d) ℝ} (hq :
     q.IsHomogeneous m) : MvPolynomial.aeval (fun i : Fin d ↦ (-MvPolynomial.X i : MvPolynomial
     (Fin d) ℝ)) q = (-1 : ℝ) ^ m • q := by
@@ -1003,6 +1083,7 @@ private lemma aeval_neg_X_isHomogeneous {d m : ℕ} {q : MvPolynomial (Fin d) �
       rw [← hdeg, Finsupp.weight_apply, Finsupp.sum]; simp
     rw [hsum]
   rw [Finsupp.prod, Finsupp.prod, hprod]; simp only [← mul_assoc, ← map_mul]; ring_nf
+
 /-- Automatic central parity: `p(-X) = (-1)^n • p(X)` for `p ∈ ballOrthogonalSubmodule d μ n`. -/
 theorem aeval_neg_X_of_mem_ballOrthogonalSubmodule {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : ℕ} {p :
     MvPolynomial (Fin d) ℝ} (hp : p ∈ ballOrthogonalSubmodule d μ n) : MvPolynomial.aeval (fun i :
@@ -1073,6 +1154,7 @@ theorem aeval_neg_X_of_mem_ballOrthogonalSubmodule {d : ℕ} {μ : ℝ} (hμ : -
     have := congrArg (((-1 : ℝ) ^ n) • ·) (sub_eq_zero.mp hsub0)
     rw [smul_smul, ← pow_add, ← two_mul, Even.neg_one_pow ⟨n, two_mul n⟩, one_smul] at this
     exact this.symm
+
 /-- **Automatic central parity**: `eval (-x) p = (-1)^n * eval x p` for
 `p ∈ ballOrthogonalSubmodule d μ n`. -/
 theorem eval_neg_of_mem_ballOrthogonalSubmodule {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : ℕ} {p :
@@ -1080,25 +1162,31 @@ theorem eval_neg_of_mem_ballOrthogonalSubmodule {d : ℕ} {μ : ℝ} (hμ : -1 /
     d)) : MvPolynomial.eval (-x) p = (-1 : ℝ) ^ n * MvPolynomial.eval x p := by
   have h := congrArg (MvPolynomial.eval x) (aeval_neg_X_of_mem_ballOrthogonalSubmodule hμ hp)
   rwa [MvPolynomial.smul_eval, eval_aeval_neg_X] at h
+
 /-- `(d + 1)`-variate paraboloid lift of `p` at degree `n`. -/
 def paraboloidBallLift {d : ℕ} (p : MvPolynomial (Fin d) ℝ) (n : ℕ) :
     MvPolynomial (Fin d ⊕ Unit) ℝ :=
   ∑ m ∈ (Finset.range (n + 1)).filter (fun m ↦ Even (n - m)),
     MvPolynomial.rename Sum.inl (MvPolynomial.homogeneousComponent m p) *
       (MvPolynomial.X (Sum.inr ())) ^ ((n - m) / 2)
+
 /-- Definitional unfolding of `paraboloidBallLift`. -/
 theorem paraboloidBallLift_def {d : ℕ} (p : MvPolynomial (Fin d) ℝ) (n : ℕ) :
     paraboloidBallLift p n = ∑ m ∈ (Finset.range (n + 1)).filter (fun m ↦ Even (n - m)),
       MvPolynomial.rename Sum.inl (MvPolynomial.homogeneousComponent m p) *
         (MvPolynomial.X (Sum.inr ())) ^ ((n - m) / 2) := by rfl
+
 @[simp] theorem paraboloidBallLift_zero {d : ℕ} (n : ℕ) :
     paraboloidBallLift (0 : MvPolynomial (Fin d) ℝ) n = 0 := by simp [paraboloidBallLift_def]
+
 theorem paraboloidBallLift_add {d : ℕ} (p q : MvPolynomial (Fin d) ℝ) (n : ℕ) :
     paraboloidBallLift (p + q) n = paraboloidBallLift p n + paraboloidBallLift q n := by
   simp only [paraboloidBallLift_def, map_add, add_mul, Finset.sum_add_distrib]
+
 theorem paraboloidBallLift_smul {d : ℕ} (c : ℝ) (p : MvPolynomial (Fin d) ℝ) (n : ℕ) :
     paraboloidBallLift (c • p) n = c • paraboloidBallLift p n := by
   simp only [paraboloidBallLift_def, map_smul, Algebra.smul_mul_assoc, Finset.smul_sum]
+
 /-- Total degree bound `(paraboloidBallLift p n).totalDegree ≤ n`. -/
 theorem totalDegree_paraboloidBallLift_le {d : ℕ} (p : MvPolynomial (Fin d) ℝ) (n : ℕ) :
     (paraboloidBallLift p n).totalDegree ≤ n := by
@@ -1111,6 +1199,7 @@ theorem totalDegree_paraboloidBallLift_le {d : ℕ} (p : MvPolynomial (Fin d) �
       ((n - m) / 2)).totalDegree ≤ (n - m) / 2 :=
     (MvPolynomial.totalDegree_pow _ _).trans (by simp)
   exact (MvPolynomial.totalDegree_mul _ _).trans (by omega)
+
 /-- Substituting `X (Sum.inr ()) ↦ X (Sum.inr ()) ^ 2` into `paraboloidBallLift p n` yields a
 degree-`n` homogeneous polynomial. -/
 theorem isHomogeneous_aeval_sq_paraboloidBallLift {d : ℕ} (p : MvPolynomial (Fin d) ℝ) (n : ℕ) :
@@ -1131,6 +1220,7 @@ theorem isHomogeneous_aeval_sq_paraboloidBallLift {d : ℕ} (p : MvPolynomial (F
       (n - m)).IsHomogeneous (n - m) := by
     simpa only [one_mul] using (MvPolynomial.isHomogeneous_X ℝ (Sum.inr ())).pow (n - m)
   simpa [Nat.add_sub_of_le (Nat.lt_succ_iff.mp hm.1)] using hhom1.mul hhom2
+
 private lemma homogeneousComponent_eq_zero_of_odd_sub {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ)
     {n m : ℕ} (hm : m ≤ n) (hodd : ¬ Even (n - m)) {p : MvPolynomial (Fin d) ℝ}
     (hp : p ∈ ballOrthogonalSubmodule d μ n) : MvPolynomial.homogeneousComponent m p = 0 := by
@@ -1162,6 +1252,7 @@ private lemma homogeneousComponent_eq_zero_of_odd_sub {d : ℕ} {μ : ℝ} (hμ 
   have htwo : (2 : ℝ) • MvPolynomial.homogeneousComponent m p = 0 := by
     rw [two_smul]; nth_rw 1 [← hc2]; exact neg_add_cancel _
   simpa [smul_smul] using congrArg ((2⁻¹ : ℝ) • ·) htwo
+
 /-- Evaluation of `paraboloidBallLift p n` at `(x, s^2)` (`s ≠ 0`). -/
 theorem eval_paraboloidBallLift_sq {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : ℕ} {p : MvPolynomial
     (Fin d) ℝ} (hp : p ∈ ballOrthogonalSubmodule d μ n) (x : EuclideanSpace ℝ (Fin d)) {s : ℝ} (hs
@@ -1187,6 +1278,7 @@ theorem eval_paraboloidBallLift_sq {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n :
     (MvPolynomial.homogeneousComponent_isHomogeneous m p).eval_smul,
     show (n - m) / 2 = k by omega, ← pow_mul, ← (by omega : m + 2 * k = n), pow_add, inv_pow]
   field_simp [hs]
+
 /-- Evaluation of `paraboloidBallLift p n` on the paraboloid interior (`0 < t`). -/
 theorem eval_paraboloidBallLift {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : ℕ} {p : MvPolynomial (Fin
     d) ℝ} (hp : p ∈ ballOrthogonalSubmodule d μ n) (x : EuclideanSpace ℝ (Fin d)) {t : ℝ} (ht : 0
@@ -1196,12 +1288,14 @@ theorem eval_paraboloidBallLift {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : �
   have hsq : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht.le
   rw [← hsq]; (conv_lhs => rw [eval_paraboloidBallLift_sq hμ hp x hs]); rw [hsq]; congr 1
   rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast _ n, ← Real.rpow_mul ht.le]; congr 1; ring
+
 /-- At `t = 1`, `paraboloidBallLift p n` evaluates to `eval x p`. -/
 @[simp] theorem eval_paraboloidBallLift_one {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : ℕ}
     {p : MvPolynomial (Fin d) ℝ} (hp : p ∈ ballOrthogonalSubmodule d μ n)
     (x : EuclideanSpace ℝ (Fin d)) :
     MvPolynomial.eval (Sum.elim (⇑x) (fun _ : Unit ↦ (1 : ℝ))) (paraboloidBallLift p n) =
       MvPolynomial.eval x p := by rw [eval_paraboloidBallLift hμ hp x zero_lt_one]; simp
+
 private lemma integrable_finset_sum_real {ι X : Type*} [MeasurableSpace X] {μ : Measure X}
     (s : Finset ι) {f : ι → X → ℝ} (hf : ∀ i ∈ s, Integrable (f i) μ) :
     Integrable (fun x ↦ ∑ i ∈ s, f i x) μ := by
@@ -1212,6 +1306,7 @@ private lemma integrable_finset_sum_real {ι X : Type*} [MeasurableSpace X] {μ 
     simp_rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma integral_finset_sum_real {ι X : Type*} [MeasurableSpace X] {μ : Measure X}
     (s : Finset ι) {f : ι → X → ℝ} (hf : ∀ i ∈ s, Integrable (f i) μ) :
     (∫ x, ∑ i ∈ s, f i x ∂μ) = ∑ i ∈ s, ∫ x, f i x ∂μ := by
@@ -1222,6 +1317,7 @@ private lemma integral_finset_sum_real {ι X : Type*} [MeasurableSpace X] {μ : 
     have hs : ∀ i ∈ s, Integrable (f i) μ := fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     simp_rw [Finset.sum_insert ha]
     rw [integral_add (hf a (Finset.mem_insert_self a s)) (integrable_finset_sum_real s hs), ih hs]
+
 private lemma tailMom_of_not_even {d : ℕ} (ν : ℝ) {s : Fin (d + 1) →₀ ℕ} (hodd : ¬ Even (∑ j : Fin
     d, s j.succ)) : (∫ u : EuclideanSpace ℝ (Fin d), (∏ j : Fin d, (u j) ^ (s j.succ))
     ∂(ballJacobiMeasure d ν)) = 0 := by
@@ -1239,6 +1335,7 @@ private lemma tailMom_of_not_even {d : ℕ} (ν : ℝ) {s : Fin (d + 1) →₀ �
     rw [h1, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum,
       (Nat.not_even_iff_odd.mp hodd).neg_one_pow, neg_one_mul]
   simp_rw [hanti, integral_neg] at hint; linarith
+
 /-- Univariate polynomial representing the perpendicular unit-ball slice average of `P`. -/
 def sliceMarginalPoly {d : ℕ} (ν : ℝ) (P : MvPolynomial (Fin (d + 1)) ℝ) : ℝ[X] := by
   classical
@@ -1247,6 +1344,7 @@ def sliceMarginalPoly {d : ℕ} (ν : ℝ) (P : MvPolynomial (Fin (d + 1)) ℝ) 
       (∏ j : Fin d, (u j) ^ (s j.succ)) ∂(ballJacobiMeasure d ν)) * Polynomial.X ^ (s 0) *
       (1 - Polynomial.X ^ 2) ^ ((∑ j : Fin d, s j.succ) / 2)
   else 0
+
 /-- Definitional unfolding of `sliceMarginalPoly`. -/
 theorem sliceMarginalPoly_def {d : ℕ} (ν : ℝ) (P : MvPolynomial (Fin (d + 1)) ℝ) :
     sliceMarginalPoly ν P = by
@@ -1256,6 +1354,7 @@ theorem sliceMarginalPoly_def {d : ℕ} (ν : ℝ) (P : MvPolynomial (Fin (d + 1
           (∏ j : Fin d, (u j) ^ (s j.succ)) ∂(ballJacobiMeasure d ν)) * Polynomial.X ^ (s 0) *
           (1 - Polynomial.X ^ 2) ^ ((∑ j : Fin d, s j.succ) / 2)
       else 0 := by rfl
+
 /-- Degree bound `(sliceMarginalPoly ν P).natDegree ≤ P.totalDegree`. -/
 theorem natDegree_sliceMarginalPoly_le {d : ℕ} (ν : ℝ) (P : MvPolynomial (Fin (d + 1)) ℝ) :
     (sliceMarginalPoly ν P).natDegree ≤ P.totalDegree := by
@@ -1279,6 +1378,7 @@ theorem natDegree_sliceMarginalPoly_le {d : ℕ} (ν : ℝ) (P : MvPolynomial (F
         Fin.sum_univ_succ] at htot
     exact (Polynomial.natDegree_mul_le).trans (by omega)
   · simp
+
 /-- Evaluation of `sliceMarginalPoly ν P` at `t ∈ [-1, 1]` equals the slice integral of `P`. -/
 theorem eval_sliceMarginalPoly {d : ℕ} {ν : ℝ} (hν : -1 / 2 < ν) (P : MvPolynomial (Fin (d + 1))
     ℝ) {t : ℝ} (ht : t ∈ Set.Icc (-1 : ℝ) 1) : (sliceMarginalPoly ν P).eval t = ∫ u,
@@ -1316,6 +1416,7 @@ theorem eval_sliceMarginalPoly {d : ℕ} {ν : ℝ} (hν : -1 / 2 < ν) (P : MvP
     rw [show (∑ j : Fin d, s j.succ) / 2 = l by omega,
       show ∑ j : Fin d, s j.succ = 2 * l by omega, pow_mul S 2 l, hSsq]; ring
   · rw [tailMom_of_not_even ν hev, mul_zero, Polynomial.eval_zero]
+
 /-- At `t = 1`, `sliceMarginalPoly ν P` evaluates to `eval (EuclideanSpace.single 0 1) P`. -/
 @[simp] theorem eval_one_sliceMarginalPoly {d : ℕ} {ν : ℝ} (hν : -1 / 2 < ν)
     (P : MvPolynomial (Fin (d + 1)) ℝ) :

@@ -54,20 +54,27 @@ private theorem fourier_add_arg (n : ℤ) (x y : UnitAddCircle) :
 
 /-- The periodic tent function `max 0 (1 - ‖θ‖ / δ)` on `UnitAddCircle`. -/
 def wienerTent (δ : ℝ) (θ : UnitAddCircle) : ℂ := ((max (0 : ℝ) (1 - ‖θ‖ / δ) : ℝ) : ℂ)
+
 @[simp, grind =] theorem wienerTent_apply (δ : ℝ) (θ : UnitAddCircle) :
     wienerTent δ θ = ((max (0 : ℝ) (1 - ‖θ‖ / δ) : ℝ) : ℂ) := (rfl)
+
 theorem wienerTent_zero (δ : ℝ) : wienerTent δ 0 = 1 := by simp [wienerTent_apply]
+
 theorem wienerTent_eq_zero_of_le_norm {δ : ℝ} (hδ : 0 < δ) {θ : UnitAddCircle} (hθ : δ ≤ ‖θ‖) :
     wienerTent δ θ = 0 := by
   simp [wienerTent_apply, max_eq_left (sub_nonpos.2 ((one_le_div hδ).2 hθ))]
+
 theorem wienerTent_coe_of_abs_le (δ : ℝ) {t : ℝ} (ht : |t| ≤ 1 / 2) :
     wienerTent δ (t : UnitAddCircle) = ((max (0 : ℝ) (1 - |t| / δ) : ℝ) : ℂ) := by
   rw [wienerTent_apply, (AddCircle.norm_coe_eq_abs_iff 1 one_ne_zero).2 (by simpa using ht)]
+
 @[fun_prop] theorem continuous_wienerTent (δ : ℝ) : Continuous (wienerTent δ) :=
   Complex.continuous_ofReal.comp (continuous_const.max (continuous_const.sub
     (continuous_norm.div_const δ)))
+
 /-- Continuous map wrapper `wienerTentMap δ : C(UnitAddCircle, ℂ)`. -/
 def wienerTentMap (δ : ℝ) : C(UnitAddCircle, ℂ) := ⟨wienerTent δ, continuous_wienerTent δ⟩
+
 @[simp] theorem coe_wienerTentMap (δ : ℝ) : (wienerTentMap δ : UnitAddCircle → ℂ) = wienerTent δ :=
   (rfl)
 
@@ -145,6 +152,7 @@ private theorem fourierCoeff_wienerTent_eq_cos_integral {δ : ℝ} (hδ₀ : 0 <
   · exact (((fourier (-n)).continuous.comp (AddCircle.continuous_mk' 1)).smul
       (Complex.continuous_ofReal.comp (continuous_const.sub (continuous_id.div_const δ))))
       |>.intervalIntegrable _ _
+
 /-- The zeroth Fourier coefficient of `wienerTent δ` (`0 < δ < 1/2`) equals `δ`. -/
 theorem fourierCoeff_wienerTent_zero {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 2) :
     fourierCoeff (wienerTent δ) 0 = (δ : ℂ) := by
@@ -195,16 +203,19 @@ theorem fourierCoeff_wienerTent_ne_zero {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : �
       2 * (1 - Real.cos (a * δ)) / (δ * a ^ 2) by ring, hcos2]
   have hδne := hδ₀.ne'; have hpi := Real.pi_ne_zero
   have hn' : (n : ℝ) ≠ 0 := Int.cast_ne_zero.2 hn; simp only [a]; congr 1; field_simp
+
 theorem fourierCoeff_wienerTent_nonneg_ofReal {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 2) (n : ℤ) :
     0 ≤ (fourierCoeff (wienerTent δ) n).re ∧
       fourierCoeff (wienerTent δ) n = ((fourierCoeff (wienerTent δ) n).re : ℂ) := by
   by_cases hn : n = 0
   · subst hn; rw [fourierCoeff_wienerTent_zero hδ₀ hδ₁, Complex.ofReal_re]; exact ⟨hδ₀.le, rfl⟩
   · rw [fourierCoeff_wienerTent_ne_zero hδ₀ hδ₁ hn, Complex.ofReal_re]; exact ⟨by positivity, rfl⟩
+
 theorem norm_fourierCoeff_wienerTent_eq_re {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 2) (n : ℤ) :
     ‖fourierCoeff (wienerTent δ) n‖ = (fourierCoeff (wienerTent δ) n).re := by
   obtain ⟨hre, heq⟩ := fourierCoeff_wienerTent_nonneg_ofReal hδ₀ hδ₁ n
   conv_lhs => rw [heq]; rw [Complex.norm_real, Real.norm_of_nonneg hre]
+
 /-- For `0 < δ < 1/2`, `wienerTent δ` has an absolutely summable Fourier series. -/
 theorem hasAbsSummableFourier_wienerTent {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 2) :
     HasAbsSummableFourier (wienerTent δ) := by
@@ -225,6 +236,7 @@ theorem hasAbsSummableFourier_wienerTent {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : 
     calc Real.sin (Real.pi * n * δ) ^ 2 / (δ * (Real.pi * n) ^ 2)
         ≤ 1 / (δ * (Real.pi * n) ^ 2) := by gcongr
       _ = 1 / (δ * Real.pi ^ 2) * (1 / (n : ℝ) ^ 2) := by ring
+
 /-- For `0 < δ < 1/2`, `wienerTent δ` has Wiener norm `1`. -/
 theorem wienerNorm_wienerTent {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 2) :
     wienerNorm (wienerTent δ) = 1 := by
@@ -237,32 +249,41 @@ theorem wienerNorm_wienerTent {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 2)
       ‖fourierCoeff (wienerTent δ) n‖ := by simp [norm_fourierCoeff_wienerTent_eq_re hδ₀ hδ₁ n]
   simp only [hterm, show (Complex.reCLM (wienerTentMap δ 0) : ℝ) = 1 by simp] at hre
   rw [wienerNorm_def]; exact hre.tsum_eq
+
 /-- For `0 < δ < 1/2`, `wienerTentMap δ` belongs to `wienerSubalgebra 1`. -/
 theorem wienerTentMap_mem_wienerSubalgebra {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 2) :
     wienerTentMap δ ∈ wienerSubalgebra 1 :=
   (mem_wienerSubalgebra_iff _).2 (hasAbsSummableFourier_wienerTent hδ₀ hδ₁)
+
 /-- The trapezoidal localizer `2 • wienerTent (2 * δ) - wienerTent δ` on `UnitAddCircle`. -/
 def wienerTrapezoid (δ : ℝ) : UnitAddCircle → ℂ := 2 • wienerTent (2 * δ) - wienerTent δ
+
 @[simp, grind =] theorem wienerTrapezoid_apply (δ : ℝ) (θ : UnitAddCircle) :
     wienerTrapezoid δ θ = 2 * wienerTent (2 * δ) θ - wienerTent δ θ := by
   simp [wienerTrapezoid, two_smul, two_mul]
+
 @[fun_prop] theorem continuous_wienerTrapezoid (δ : ℝ) : Continuous (wienerTrapezoid δ) :=
   (continuous_const.smul (continuous_wienerTent (2 * δ))).sub (continuous_wienerTent δ)
+
 /-- Continuous map wrapper `wienerTrapezoidMap δ : C(UnitAddCircle, ℂ)`. -/
 def wienerTrapezoidMap (δ : ℝ) : C(UnitAddCircle, ℂ) :=
   ⟨wienerTrapezoid δ, continuous_wienerTrapezoid δ⟩
+
 @[simp] theorem coe_wienerTrapezoidMap (δ : ℝ) :
     (wienerTrapezoidMap δ : UnitAddCircle → ℂ) = wienerTrapezoid δ := (rfl)
+
 theorem wienerTrapezoid_eq_one_of_norm_le {δ : ℝ} (hδ₀ : 0 < δ) {θ : UnitAddCircle}
     (hθ : ‖θ‖ ≤ δ) : wienerTrapezoid δ θ = 1 := by
   rw [wienerTrapezoid_apply, wienerTent_apply, wienerTent_apply,
     max_eq_right (sub_nonneg.2 ((div_le_one hδ₀).2 hθ)),
     max_eq_right (sub_nonneg.2 ((div_le_one (by linarith)).2 (hθ.trans (by linarith))))]
   push_cast; field_simp; ring
+
 theorem wienerTrapezoid_eq_zero_of_le_norm {δ : ℝ} (hδ₀ : 0 < δ) {θ : UnitAddCircle}
     (hθ : 2 * δ ≤ ‖θ‖) : wienerTrapezoid δ θ = 0 := by
   rw [wienerTrapezoid_apply, wienerTent_eq_zero_of_le_norm (by linarith) hθ,
     wienerTent_eq_zero_of_le_norm hδ₀ (by linarith)]; ring
+
 theorem norm_wienerTrapezoid_le_one (δ : ℝ) (θ : UnitAddCircle) : ‖wienerTrapezoid δ θ‖ ≤ 1 := by
   rw [wienerTrapezoid_apply, wienerTent_apply, wienerTent_apply]
   have hdiv : ‖θ‖ / (2 * δ) = (‖θ‖ / δ) / 2 := by ring
@@ -277,6 +298,7 @@ theorem norm_wienerTrapezoid_le_one (δ : ℝ) (θ : UnitAddCircle) : ‖wienerT
       ((max (0 : ℝ) (1 - ‖θ‖ / δ) : ℝ) : ℂ) =
       ((2 * max (0 : ℝ) (1 - ‖θ‖ / (2 * δ)) - max (0 : ℝ) (1 - ‖θ‖ / δ) : ℝ) : ℂ) by
       push_cast; ring, Complex.norm_real, Real.norm_of_nonneg hr.1]; exact hr.2
+
 /-- For `0 < δ < 1/4`, `wienerTrapezoid δ` has an absolutely summable Fourier series. -/
 theorem hasAbsSummableFourier_wienerTrapezoid {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 4) :
     HasAbsSummableFourier (wienerTrapezoid δ) := by
@@ -287,6 +309,7 @@ theorem hasAbsSummableFourier_wienerTrapezoid {δ : ℝ} (hδ₀ : 0 < δ) (hδ�
   have heq : (⇑((2 : ℂ) • wienerTentMap (2 * δ) - wienerTentMap δ) : UnitAddCircle → ℂ) =
       wienerTrapezoid δ := by ext θ; simp [wienerTrapezoid_apply]
   rw [← heq]; exact (mem_wienerSubalgebra_iff _).1 hmem
+
 /-- For `0 < δ < 1/4`, `wienerNorm (wienerTrapezoid δ) ≤ 3`. -/
 theorem wienerNorm_wienerTrapezoid_le {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 4) :
     wienerNorm (wienerTrapezoid δ) ≤ 3 := by
@@ -320,6 +343,7 @@ theorem wienerNorm_wienerTrapezoid_le {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ 
           rw [(hs2.mul_left 2).tsum_add hs1, tsum_mul_left]
   rw [wienerNorm_wienerTent (by linarith) (by linarith),
     wienerNorm_wienerTent hδ₀ (by linarith)] at hsum; linarith
+
 private theorem norm_fourier_coe_sub_one_le (m : ℤ) (t : ℝ) :
     ‖fourier m (t : UnitAddCircle) - 1‖ ≤ 2 * Real.pi * |(m : ℝ)| * |t| := by
   have hbound : ∀ u ∈ uIcc (0 : ℝ) t,
@@ -332,9 +356,12 @@ private theorem norm_fourier_coe_sub_one_le (m : ℤ) (t : ℝ) :
   simpa [fourier_eval_zero, Real.norm_eq_abs] using
     (convex_uIcc (0 : ℝ) t).norm_image_sub_le_of_norm_deriv_le
       (fun u _ ↦ differentiableAt_fourier 1 m u) hbound left_mem_uIcc right_mem_uIcc
+
 private noncomputable def trapProfile (δ t : ℝ) : ℝ := max 0 (min 1 (2 - |t| / δ))
+
 private noncomputable def trapProfileDeriv (δ t : ℝ) : ℝ :=
   if -2 * δ < t ∧ t < -δ then 1 / δ else if δ < t ∧ t < 2 * δ then -(1 / δ) else 0
+
 private theorem trapProfileDeriv_eq_zero_of_two_mul_lt {δ t : ℝ} (hδ₀ : 0 < δ)
     (ht : 2 * δ < |t|) : trapProfileDeriv δ t = 0 := by
   rcases lt_or_gt_of_ne (by intro h0; subst h0; simp at ht; linarith : t ≠ 0) with hlt | hgt
@@ -342,6 +369,7 @@ private theorem trapProfileDeriv_eq_zero_of_two_mul_lt {δ t : ℝ} (hδ₀ : 0 
     unfold trapProfileDeriv; split_ifs <;> linarith
   · have : 2 * δ < t := by rw [abs_of_pos hgt] at ht; linarith
     unfold trapProfileDeriv; split_ifs <;> linarith
+
 private theorem trapProfile_eq_wienerTrapezoid_re (δ : ℝ) {t : ℝ} (ht : |t| ≤ 1 / 2) :
     ((trapProfile δ t : ℝ) : ℂ) = wienerTrapezoid δ (t : UnitAddCircle) := by
   rw [wienerTrapezoid_apply, wienerTent_coe_of_abs_le (2 * δ) ht, wienerTent_coe_of_abs_le δ ht]
@@ -828,6 +856,7 @@ private theorem wienerNorm_trapezoid_mul_fourier_sub_le_six {δ : ℝ} (hδ₀ :
     _ ≤ 3 * 2 := mul_le_mul (wienerNorm_wienerTrapezoid_le hδ₀ hδ₁) (wienerNorm_sub_one_le m)
         (by rw [wienerNorm_def]; exact tsum_nonneg fun _ ↦ norm_nonneg _) (by norm_num)
     _ = 6 := by norm_num
+
 private theorem convAct_trapezoid_norm_lt {B : Type*} [NormedRing B] [NormedAlgebra ℂ B]
     [CompleteSpace B] (a : ℤ → B) (ha : Summable fun m : ℤ ↦ ‖a m‖)
     {δ ε : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1 / 4) (hε : 0 < ε) (s₀ : Finset ℤ)

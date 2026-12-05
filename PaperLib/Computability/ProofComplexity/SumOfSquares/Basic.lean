@@ -1189,8 +1189,11 @@ def Lit.pos {V : Type*} (v : V) : Lit V := (v, false)
 def Lit.neg {V : Type*} (v : V) : Lit V := (v, true)
 
 @[simp] theorem Lit.pos_fst {V : Type*} (v : V) : (Lit.pos v).1 = v := rfl
+
 @[simp] theorem Lit.pos_snd {V : Type*} (v : V) : (Lit.pos v).2 = false := rfl
+
 @[simp] theorem Lit.neg_fst {V : Type*} (v : V) : (Lit.neg v).1 = v := rfl
+
 @[simp] theorem Lit.neg_snd {V : Type*} (v : V) : (Lit.neg v).2 = true := rfl
 
 /-- Pair representation `(v, false)` of `Lit.pos v`. -/

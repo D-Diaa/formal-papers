@@ -67,54 +67,77 @@ namespace ConsecutiveCubicOrder
 variable {x : ℤ}
 
 instance : Zero (ConsecutiveCubicOrder x) := ⟨⟨0, 0, 0⟩⟩
+
 instance : One (ConsecutiveCubicOrder x) := ⟨⟨1, 0, 0⟩⟩
+
 instance : Add (ConsecutiveCubicOrder x) :=
   ⟨fun w z ↦ ⟨w.a₀ + z.a₀, w.a₁ + z.a₁, w.a₂ + z.a₂⟩⟩
+
 instance : Neg (ConsecutiveCubicOrder x) :=
   ⟨fun w ↦ ⟨-w.a₀, -w.a₁, -w.a₂⟩⟩
+
 instance : Sub (ConsecutiveCubicOrder x) :=
   ⟨fun w z ↦ ⟨w.a₀ - z.a₀, w.a₁ - z.a₁, w.a₂ - z.a₂⟩⟩
+
 instance : Mul (ConsecutiveCubicOrder x) :=
   ⟨fun w z ↦
     ⟨w.a₀ * z.a₀ + x * (x - 1) * (w.a₁ * z.a₂ + w.a₂ * z.a₁),
       w.a₀ * z.a₁ + w.a₁ * z.a₀ + x * w.a₂ * z.a₂,
       w.a₀ * z.a₂ + w.a₂ * z.a₀ + (x - 1) * w.a₁ * z.a₁⟩⟩
+
 instance : NatCast (ConsecutiveCubicOrder x) := ⟨fun n ↦ ⟨n, 0, 0⟩⟩
+
 instance : IntCast (ConsecutiveCubicOrder x) := ⟨fun n ↦ ⟨n, 0, 0⟩⟩
 
 @[simp] theorem a₀_zero : (0 : ConsecutiveCubicOrder x).a₀ = 0 := rfl
+
 @[simp] theorem a₁_zero : (0 : ConsecutiveCubicOrder x).a₁ = 0 := rfl
+
 @[simp] theorem a₂_zero : (0 : ConsecutiveCubicOrder x).a₂ = 0 := rfl
 
 @[simp] theorem a₀_one : (1 : ConsecutiveCubicOrder x).a₀ = 1 := rfl
+
 @[simp] theorem a₁_one : (1 : ConsecutiveCubicOrder x).a₁ = 0 := rfl
+
 @[simp] theorem a₂_one : (1 : ConsecutiveCubicOrder x).a₂ = 0 := rfl
 
 @[simp] theorem a₀_add (w z : ConsecutiveCubicOrder x) : (w + z).a₀ = w.a₀ + z.a₀ := rfl
+
 @[simp] theorem a₁_add (w z : ConsecutiveCubicOrder x) : (w + z).a₁ = w.a₁ + z.a₁ := rfl
+
 @[simp] theorem a₂_add (w z : ConsecutiveCubicOrder x) : (w + z).a₂ = w.a₂ + z.a₂ := rfl
 
 @[simp] theorem a₀_neg (w : ConsecutiveCubicOrder x) : (-w).a₀ = -w.a₀ := rfl
+
 @[simp] theorem a₁_neg (w : ConsecutiveCubicOrder x) : (-w).a₁ = -w.a₁ := rfl
+
 @[simp] theorem a₂_neg (w : ConsecutiveCubicOrder x) : (-w).a₂ = -w.a₂ := rfl
 
 @[simp] theorem a₀_sub (w z : ConsecutiveCubicOrder x) : (w - z).a₀ = w.a₀ - z.a₀ := rfl
+
 @[simp] theorem a₁_sub (w z : ConsecutiveCubicOrder x) : (w - z).a₁ = w.a₁ - z.a₁ := rfl
+
 @[simp] theorem a₂_sub (w z : ConsecutiveCubicOrder x) : (w - z).a₂ = w.a₂ - z.a₂ := rfl
 
 @[simp] theorem a₀_mul (w z : ConsecutiveCubicOrder x) :
     (w * z).a₀ = w.a₀ * z.a₀ + x * (x - 1) * (w.a₁ * z.a₂ + w.a₂ * z.a₁) := rfl
+
 @[simp] theorem a₁_mul (w z : ConsecutiveCubicOrder x) :
     (w * z).a₁ = w.a₀ * z.a₁ + w.a₁ * z.a₀ + x * w.a₂ * z.a₂ := rfl
+
 @[simp] theorem a₂_mul (w z : ConsecutiveCubicOrder x) :
     (w * z).a₂ = w.a₀ * z.a₂ + w.a₂ * z.a₀ + (x - 1) * w.a₁ * z.a₁ := rfl
 
 @[simp] theorem a₀_natCast (n : ℕ) : (n : ConsecutiveCubicOrder x).a₀ = n := rfl
+
 @[simp] theorem a₁_natCast (n : ℕ) : (n : ConsecutiveCubicOrder x).a₁ = 0 := rfl
+
 @[simp] theorem a₂_natCast (n : ℕ) : (n : ConsecutiveCubicOrder x).a₂ = 0 := rfl
 
 @[simp] theorem a₀_intCast (n : ℤ) : (n : ConsecutiveCubicOrder x).a₀ = n := rfl
+
 @[simp] theorem a₁_intCast (n : ℤ) : (n : ConsecutiveCubicOrder x).a₁ = 0 := rfl
+
 @[simp] theorem a₂_intCast (n : ℤ) : (n : ConsecutiveCubicOrder x).a₂ = 0 := rfl
 
 instance : CommRing (ConsecutiveCubicOrder x) where
@@ -152,13 +175,17 @@ instance : CommRing (ConsecutiveCubicOrder x) where
 
 @[simp] theorem a₀_ofNat (n : ℕ) [n.AtLeastTwo] :
     (ofNat(n) : ConsecutiveCubicOrder x).a₀ = n := rfl
+
 @[simp] theorem a₁_ofNat (n : ℕ) [n.AtLeastTwo] :
     (ofNat(n) : ConsecutiveCubicOrder x).a₁ = 0 := rfl
+
 @[simp] theorem a₂_ofNat (n : ℕ) [n.AtLeastTwo] :
     (ofNat(n) : ConsecutiveCubicOrder x).a₂ = 0 := rfl
 
 @[simp] theorem a₀_zsmul (n : ℤ) (w : ConsecutiveCubicOrder x) : (n • w).a₀ = n * w.a₀ := rfl
+
 @[simp] theorem a₁_zsmul (n : ℤ) (w : ConsecutiveCubicOrder x) : (n • w).a₁ = n * w.a₁ := rfl
+
 @[simp] theorem a₂_zsmul (n : ℤ) (w : ConsecutiveCubicOrder x) : (n • w).a₂ = n * w.a₂ := rfl
 
 /-- The cubic norm on $\mathcal{O}_x$:
@@ -199,12 +226,16 @@ in $\mathcal{O}_x$. -/
 def fundUnitInv (x : ℤ) : ConsecutiveCubicOrder x := ⟨9 * x * (x - 1) + 1, 9 * x - 3, 9 * x - 6⟩
 
 @[simp] theorem fundUnit_a₀ : (fundUnit x).a₀ = 1 := by unfold fundUnit; rfl
+
 @[simp] theorem fundUnit_a₁ : (fundUnit x).a₁ = 3 := by unfold fundUnit; rfl
+
 @[simp] theorem fundUnit_a₂ : (fundUnit x).a₂ = -3 := by unfold fundUnit; rfl
 
 @[simp] theorem fundUnitInv_a₀ : (fundUnitInv x).a₀ = 9 * x * (x - 1) + 1 := by
   unfold fundUnitInv; rfl
+
 @[simp] theorem fundUnitInv_a₁ : (fundUnitInv x).a₁ = 9 * x - 3 := by unfold fundUnitInv; rfl
+
 @[simp] theorem fundUnitInv_a₂ : (fundUnitInv x).a₂ = 9 * x - 6 := by unfold fundUnitInv; rfl
 
 theorem fundUnit_mul_fundUnitInv (x : ℤ) : fundUnit x * fundUnitInv x = 1 := by
@@ -237,8 +268,11 @@ def fundUnitUnits (x : ℤ) : (ConsecutiveCubicOrder x)ˣ :=
 /-! ### Real embedding and analytic estimates -/
 
 private noncomputable def alpha (x : ℤ) : ℝ := (x : ℝ) ^ ((1 : ℝ) / 3)
+
 private noncomputable def beta (x : ℤ) : ℝ := ((x - 1 : ℤ) : ℝ) ^ ((1 : ℝ) / 3)
+
 private noncomputable def rad₁ (x : ℤ) : ℝ := alpha x * beta x ^ 2
+
 private noncomputable def rad₂ (x : ℤ) : ℝ := alpha x ^ 2 * beta x
 
 /-- The real embedding $\mathcal{O}_x \to \mathbb{R}$ sending

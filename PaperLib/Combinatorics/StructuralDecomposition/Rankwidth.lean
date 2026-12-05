@@ -71,12 +71,15 @@ private lemma sum_reachable_inl_iff {I J : Type*} {G : SimpleGraph I} {H : Simpl
         exact ⟨b, hb, (sum_adj_inl.mp hadj).reachable.trans hr⟩
       · exact (not_adj_sum_inl_inr a' c hadj).elim
   exact aux p a rfl
+
 private lemma sym2_inl_eq_iff {α β : Type*} {a b c d : α} :
     s((Sum.inl a : α ⊕ β), Sum.inl b) = s(Sum.inl c, Sum.inl d) ↔ s(a, b) = s(c, d) := by
   simp only [Sym2.eq_iff, Sum.inl.injEq]
+
 private lemma sym2_inr_eq_iff {α β : Type*} {a b c d : β} :
     s((Sum.inr a : α ⊕ β), Sum.inr b) = s(Sum.inr c, Sum.inr d) ↔ s(a, b) = s(c, d) := by
   simp only [Sym2.eq_iff, Sum.inr.injEq]
+
 private lemma isBridge_sum_inl {I J : Type*} {G : SimpleGraph I} (H : SimpleGraph J)
     {a b : I} (hbr : G.IsBridge s(a, b)) : (G ⊕g H).IsBridge s(.inl a, .inl b) := by
   refine isBridge_iff.mpr fun hr ↦ ?_
@@ -90,6 +93,7 @@ private lemma isBridge_sum_inl {I J : Type*} {G : SimpleGraph I} (H : SimpleGrap
     · exact deleteEdges_le _ h
   obtain ⟨b', hb', hrG⟩ := sum_reachable_inl_iff.mp (hr.mono hdel)
   cases hb'; exact isBridge_iff.mp hbr hrG
+
 private lemma isAcyclic_sum {I J : Type*} {G : SimpleGraph I} {H : SimpleGraph J}
     (hG : G.IsAcyclic) (hH : H.IsAcyclic) : (G ⊕g H).IsAcyclic := by
   refine isAcyclic_iff_forall_adj_isBridge.mpr ?_
@@ -107,6 +111,7 @@ private lemma isAcyclic_sum {I J : Type*} {G : SimpleGraph I} {H : SimpleGraph J
         simp only [Sum.swap_inl, Sum.swap_inr, Sym2.eq_iff, Sum.inl.injEq, Sum.inr.injEq,
           reduceCtorEq] at heq ⊢ <;> tauto
     exact isBridge_iff.mp (isBridge_sum_inl G (isAcyclic_iff_forall_adj_isBridge.mp hH hadj)) hr'
+
 private lemma reachable_mem_of_closed {α : Type*} {G : SimpleGraph α} {S : Set α}
     (hclosed : ∀ ⦃x y : α⦄, x ∈ S → G.Adj x y → y ∈ S) {x y : α}
     (hx : x ∈ S) (hr : G.Reachable x y) : y ∈ S := by
@@ -114,27 +119,34 @@ private lemma reachable_mem_of_closed {α : Type*} {G : SimpleGraph α} {S : Set
   induction w with
   | nil => exact hx
   | @cons _ _ _ huv _ ih => exact ih (hclosed hx huv)
+
 private lemma not_edge_adj_inl {α β : Type*} {r₁ u v : α} {r₂ : β} :
     ¬ (edge (Sum.inl r₁ : α ⊕ β) (Sum.inr r₂)).Adj (.inl u) (.inl v) := by
   rw [edge_adj]; rintro ⟨⟨_, h⟩ | ⟨h, _⟩, _⟩ <;> cases h
+
 private lemma not_edge_adj_inr {α β : Type*} {r₁ : α} {r₂ u v : β} :
     ¬ (edge (Sum.inl r₁ : α ⊕ β) (Sum.inr r₂)).Adj (.inr u) (.inr v) := by
   rw [edge_adj]; rintro ⟨⟨h, _⟩ | ⟨_, h⟩, _⟩ <;> cases h
+
 private lemma edge_adj_inl_inr_iff {α β : Type*} {r₁ u : α} {r₂ v : β} :
     (edge (Sum.inl r₁ : α ⊕ β) (Sum.inr r₂)).Adj (.inl u) (.inr v) ↔ u = r₁ ∧ v = r₂ := by
   simp [edge_adj]
+
 private lemma sym2_inl_ne_inl_inr {α β : Type*} (u v r₁ : α) (r₂ : β) :
     s((Sum.inl u : α ⊕ β), Sum.inl v) ≠ s(Sum.inl r₁, Sum.inr r₂) := by
   rw [ne_eq, Sym2.eq_iff]; rintro (⟨_, h⟩ | ⟨h, _⟩) <;> cases h
+
 private def bridgeTrees {I J : Type*} (T₁ : SimpleGraph I) (T₂ : SimpleGraph J)
     (r₁ : I) (r₂ : J) : SimpleGraph (I ⊕ J) :=
   (T₁ ⊕g T₂) ⊔ edge (.inl r₁) (.inr r₂)
+
 private lemma isTree_bridgeTrees {I J : Type*} {T₁ : SimpleGraph I} {T₂ : SimpleGraph J}
     (hT₁ : T₁.IsTree) (hT₂ : T₂.IsTree) (r₁ : I) (r₂ : J) :
     (bridgeTrees T₁ T₂ r₁ r₂).IsTree :=
   ⟨hT₁.connected.sum_sup_edge hT₂.connected,
     (isAcyclic_sum hT₁.isAcyclic hT₂.isAcyclic).sup_edge_of_not_reachable
       (not_reachable_sum_inl_inr r₁ r₂)⟩
+
 private lemma neighborSet_bridgeTrees_inl {I J : Type*} (T₁ : SimpleGraph I) (T₂ : SimpleGraph J)
     (r₁ : I) (r₂ : J) (u : I) :
     (bridgeTrees T₁ T₂ r₁ r₂).neighborSet (.inl u) ⊆
@@ -144,12 +156,14 @@ private lemma neighborSet_bridgeTrees_inl {I J : Type*} (T₁ : SimpleGraph I) (
   · exact (not_edge_adj_inl hedge).elim
   · exact (not_adj_sum_inl_inr u v hsum).elim
   · exact (edge_adj_inl_inr_iff.mp hedge).2 ▸ Set.mem_insert _ _
+
 private lemma neighborSet_bridgeTrees_inl_of_ne {I J : Type*} (T₁ : SimpleGraph I)
     (T₂ : SimpleGraph J) {r₁ u : I} (r₂ : J) (hu : u ≠ r₁) :
     (bridgeTrees T₁ T₂ r₁ r₂).neighborSet (.inl u) = Sum.inl '' T₁.neighborSet u := by
   ext (v | v)
   · simp [bridgeTrees, not_edge_adj_inl]
   · simp [bridgeTrees, edge_adj_inl_inr_iff, hu]
+
 private def bridgeTreesSwapIso {I J : Type*} (T₁ : SimpleGraph I) (T₂ : SimpleGraph J)
     (r₁ : I) (r₂ : J) : bridgeTrees T₂ T₁ r₂ r₁ ≃g bridgeTrees T₁ T₂ r₁ r₂ where
   toEquiv := Equiv.sumComm J I
@@ -157,6 +171,7 @@ private def bridgeTreesSwapIso {I J : Type*} (T₁ : SimpleGraph I) (T₂ : Simp
     rcases x with u | u <;> rcases y with v | v <;>
       simp [bridgeTrees, edge_adj_inl_inr_iff, not_edge_adj_inl, not_edge_adj_inr, adj_comm,
         and_comm]
+
 private lemma neighborSet_bridgeTrees_inr {I J : Type*} (T₁ : SimpleGraph I) (T₂ : SimpleGraph J)
     (r₁ : I) (r₂ : J) (v : J) :
     (bridgeTrees T₁ T₂ r₁ r₂).neighborSet (.inr v) ⊆
@@ -166,12 +181,14 @@ private lemma neighborSet_bridgeTrees_inr {I J : Type*} (T₁ : SimpleGraph I) (
   · exact (edge_adj_inl_inr_iff.mp hedge.symm).1 ▸ Set.mem_insert _ _
   · exact Set.mem_insert_of_mem _ ⟨u, sum_adj_inr.mp hsum, rfl⟩
   · exact (not_edge_adj_inr hedge).elim
+
 private lemma neighborSet_bridgeTrees_inr_of_ne {I J : Type*} (T₁ : SimpleGraph I)
     (T₂ : SimpleGraph J) (r₁ : I) {r₂ v : J} (hv : v ≠ r₂) :
     (bridgeTrees T₁ T₂ r₁ r₂).neighborSet (.inr v) = Sum.inr '' T₂.neighborSet v := by
   ext (u | u)
   · simp [bridgeTrees, adj_comm, edge_adj_inl_inr_iff, hv]
   · simp [bridgeTrees, not_edge_adj_inr]
+
 private lemma treeEdgeSide_bridgeTrees_bridge {I J : Type*} {T₁ : SimpleGraph I}
     (T₂ : SimpleGraph J) (hT₁ : T₁.Preconnected) (r₁ : I) (r₂ : J) :
     (bridgeTrees T₁ T₂ r₁ r₂).treeEdgeSide (.inl r₁) (.inr r₂) = Set.range Sum.inl := by
@@ -184,6 +201,7 @@ private lemma treeEdgeSide_bridgeTrees_bridge {I J : Type*} {T₁ : SimpleGraph 
         exact (h2 rfl).elim
   · subst hux; exact (hT₁ r₁ u).map ⟨Sum.inl, fun hab ↦ deleteEdges_adj.mpr
       ⟨Or.inl (sum_adj_inl.mpr hab), sym2_inl_ne_inl_inr _ _ r₁ r₂⟩⟩
+
 private lemma treeEdgeSide_bridgeTrees_inl_of_notMem {I J : Type*} {T₁ : SimpleGraph I}
     (T₂ : SimpleGraph J) (r₁ : I) (r₂ : J) {s t : I} (hr₁ : r₁ ∉ T₁.treeEdgeSide s t) :
     (bridgeTrees T₁ T₂ r₁ r₂).treeEdgeSide (.inl s) (.inl t) =
@@ -202,6 +220,7 @@ private lemma treeEdgeSide_bridgeTrees_inl_of_notMem {I J : Type*} {T₁ : Simpl
       ⟨Or.inl (sum_adj_inl.mpr (deleteEdges_adj.mp hab).1), fun heq ↦
         (deleteEdges_adj.mp hab).2 (Set.mem_singleton_iff.mpr
           (sym2_inl_eq_iff.mp (Set.mem_singleton_iff.mp heq)))⟩⟩
+
 private lemma treeEdgeSide_bridgeTrees_inr_of_notMem {I J : Type*} (T₁ : SimpleGraph I)
     {T₂ : SimpleGraph J} (r₁ : I) (r₂ : J) {s t : J} (hr₂ : r₂ ∉ T₂.treeEdgeSide s t) :
     (bridgeTrees T₁ T₂ r₁ r₂).treeEdgeSide (.inr s) (.inr t) =
@@ -211,9 +230,11 @@ private lemma treeEdgeSide_bridgeTrees_inr_of_notMem {I J : Type*} (T₁ : Simpl
     show bridgeTreesSwapIso T₁ T₂ r₁ r₂ (.inl t) = .inr t from rfl,
     treeEdgeSide_bridgeTrees_inl_of_notMem T₁ r₂ r₁ hr₂, ← Set.image_comp] at heq
   exact heq
+
 private def subdivideEdge {I : Type*} (T : SimpleGraph I) (a b : I) : SimpleGraph (I ⊕ Unit) :=
   (T.deleteEdges {s(a, b)} ⊕g (⊥ : SimpleGraph Unit)) ⊔
     edge (.inl a) (.inr ()) ⊔ edge (.inl b) (.inr ())
+
 private lemma isTree_subdivideEdge {I : Type*} {T : SimpleGraph I} (hT : T.IsTree)
     {a b : I} (hadj : T.Adj a b) : (subdivideEdge T a b).IsTree := by
   let G₀ : SimpleGraph (I ⊕ Unit) := T.deleteEdges {s(a, b)} ⊕g (⊥ : SimpleGraph Unit)
@@ -269,6 +290,7 @@ private lemma isTree_subdivideEdge {I : Type*} {T : SimpleGraph I} (hT : T.IsTre
     | .inl u => hadj_a.symm.reachable.trans (hreach_T a u (hT.connected a u))
     | .inr () => .refl _
   exact (connected_iff _).mpr ⟨fun x y ↦ (hroot x).symm.trans (hroot y), ⟨.inr ()⟩⟩
+
 private lemma ncard_neighborSet_subdivideEdge_inr {I : Type*} [Finite I] (T : SimpleGraph I)
     (a b : I) : ((subdivideEdge T a b).neighborSet (.inr ())).ncard ≤ 2 := by
   refine (Set.ncard_le_ncard (t := {.inl a, .inl b}) ?_).trans
@@ -280,6 +302,7 @@ private lemma ncard_neighborSet_subdivideEdge_inr {I : Type*} [Finite I] (T : Si
   · exact (sum_adj_inr.mp h0).elim
   · exact (not_edge_adj_inr ha).elim
   · exact (not_edge_adj_inr hb).elim
+
 private lemma ncard_neighborSet_subdivideEdge_inl_le {I : Type*} [Finite I]
     {T : SimpleGraph I} {a b : I} (hadj : T.Adj a b) (u : I) :
     ((subdivideEdge T a b).neighborSet (.inl u)).ncard ≤ (T.neighborSet u).ncard := by
@@ -316,6 +339,7 @@ private lemma ncard_neighborSet_subdivideEdge_inl_le {I : Type*} [Finite I]
         · exact (hua (edge_adj_inl_inr_iff.mp ha).1).elim
         · exact (hub (edge_adj_inl_inr_iff.mp hb).1).elim
       exact (Set.ncard_le_ncard hsub).trans_eq (Set.ncard_image_of_injective _ Sum.inl_injective)
+
 private lemma treeEdgeSide_subdivideEdge_left {I : Type*} {T : SimpleGraph I}
     (hT : T.IsTree) {a b : I} (hadj : T.Adj a b) :
     (subdivideEdge T a b).treeEdgeSide (.inl a) (.inr ()) =
@@ -333,6 +357,7 @@ private lemma treeEdgeSide_subdivideEdge_left {I : Type*} {T : SimpleGraph I}
   · rintro ⟨u, hu, rfl⟩
     exact hu.map ⟨Sum.inl, fun hpq ↦ deleteEdges_adj.mpr
       ⟨Or.inl (Or.inl (sum_adj_inl.mpr hpq)), sym2_inl_ne_inl_inr _ _ a ()⟩⟩
+
 private lemma treeEdgeSide_subdivideEdge_right {I : Type*} {T : SimpleGraph I}
     (hT : T.IsTree) {a b : I} (hadj : T.Adj a b) :
     (subdivideEdge T a b).treeEdgeSide (.inl b) (.inr ()) =
@@ -340,6 +365,7 @@ private lemma treeEdgeSide_subdivideEdge_right {I : Type*} {T : SimpleGraph I}
   have heq : subdivideEdge T a b = subdivideEdge T b a := by
     ext x y; simp only [subdivideEdge, sup_adj, Sym2.eq_swap (a := a) (b := b)]; tauto
   rw [heq]; exact treeEdgeSide_subdivideEdge_left hT hadj.symm
+
 private lemma treeEdgeSide_subdivideEdge_inl_of_notMem {I : Type*} {T : SimpleGraph I}
     {a b s t : I} (ha_not : a ∉ T.treeEdgeSide s t) (hb_not : b ∉ T.treeEdgeSide s t) :
     (subdivideEdge T a b).treeEdgeSide (.inl s) (.inl t) =
@@ -473,6 +499,7 @@ private lemma reroot_rankLayout_by_subdivide {U I : Type*} [Finite I]
             show lamS = Sum.inl ∘ lam from rfl, Set.preimage_comp,
             Set.preimage_image_eq _ Sum.inl_injective]
     · exact (hr' (self_mem_treeEdgeSide S (.inr ()) y)).elim
+
 private lemma subsingleton_two_layout [Subsingleton V] :
     IsRankLayout (pathGraph 2) (fun _ : V ↦ (0 : Fin 2)) ∧
       ((pathGraph 2).neighborSet 1).ncard ≤ 2 := by
@@ -483,6 +510,7 @@ private lemma subsingleton_two_layout [Subsingleton V] :
     rw [heq, Set.ncard_singleton]
   · have heq : (pathGraph 2).neighborSet 1 = {0} := by ext j; fin_cases j <;> decide
     rw [heq, Set.ncard_singleton]; omega
+
 private lemma exists_rooted_rankLayout [Finite V] {G : SimpleGraph V} {k : ℕ}
     (hG : G.HasRankwidthLe k) :
     ∃ (m : ℕ) (T : SimpleGraph (Fin m)) (r : Fin m) (lam : V → Fin m),
@@ -515,6 +543,7 @@ private lemma exists_rooted_rankLayout [Finite V] {G : SimpleGraph V} {k : ℕ}
       · exact heq ▸ hcut hadj₀.symm
       · exact heq ▸ hcut hadj_orig
     · exact sub_case (not_nontrivial_iff_subsingleton.mp hnt)
+
 private lemma isRankLayout_bridgeTrees {I J : Type*} [Finite I] [Finite J] {T₁ : SimpleGraph I}
     {T₂ : SimpleGraph J} {r₁ : I} {r₂ : J} {lam₁ : V → I} {lam₂ : W → J}
     (hL₁ : IsRankLayout T₁ lam₁) (hL₂ : IsRankLayout T₂ lam₂)
@@ -541,6 +570,7 @@ private lemma isRankLayout_bridgeTrees {I J : Type*} [Finite I] [Finite J] {T₁
         Set.ncard_image_of_injective _ Sum.inl_injective]; exact hL₁.2.2 v
     · rw [neighborSet_bridgeTrees_inr_of_ne T₁ T₂ r₁ (hne₂ w),
         Set.ncard_image_of_injective _ Sum.inr_injective]; exact hL₂.2.2 w
+
 private lemma bridgeTrees_edge_cut_cases {I J : Type*} {T₁ : SimpleGraph I} {T₂ : SimpleGraph J}
     {r₁ : I} {r₂ : J} (hT₁ : T₁.IsTree) (hT₂ : T₂.IsTree) (lam₁ : V → I) (lam₂ : W → J)
     {x y : I ⊕ J} (hadj : (bridgeTrees T₁ T₂ r₁ r₂).Adj x y) :
@@ -711,6 +741,7 @@ private lemma combine_rooted_module_layouts {U₁ U₂ : Type*}
           Sum.inr '' (lam₂ ⁻¹' T₂.treeEdgeSide u₂ v₂) := by
         rw [treeEdgeSide_bridgeTrees_inr_of_notMem T₁ r₁ r₂ hr₂_not₂]; ext (z | z) <;> simp [lamB]
       exact hpre₂ ▸ hlift_inr (hmod₂ hadj₂ hr₂_not₂)
+
 private lemma not_connected_partition {U : Type*} [Finite U] {H : SimpleGraph U} (x₀ : U)
     (hdisc : ¬ H.Connected) :
     let A : Set U := (H.connectedComponentMk x₀).supp
@@ -731,6 +762,7 @@ private lemma not_connected_partition {U : Type*} [Finite U] {H : SimpleGraph U}
     Nat.card_coe_set_eq A ▸ Set.ncard_lt_card (fun huniv ↦ hy₀ (huniv ▸ Set.mem_univ y₀)),
     Nat.card_coe_set_eq (Aᶜ : Set U) ▸
       Set.ncard_lt_card (fun huniv ↦ (huniv ▸ Set.mem_univ x₀ : x₀ ∈ Aᶜ) (rfl : x₀ ∈ A))⟩
+
 private lemma exists_rooted_module_rankLayout :
     ∀ (n : ℕ) {U : Type*} [Finite U] [Nonempty U] (G : SimpleGraph U),
       Nat.card U = n → G.IsCograph →

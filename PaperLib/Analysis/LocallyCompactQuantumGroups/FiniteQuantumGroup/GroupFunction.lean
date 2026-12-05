@@ -79,11 +79,15 @@ theorem ext {f g : GroupFunctionAlgebra G} (h : ∀ x : G, f x = g x) : f = g :=
   DFunLike.ext f g h
 
 @[simp, grind =] theorem toFn_eq_coe (f : GroupFunctionAlgebra G) : f.toFn = ⇑f := rfl
+
 @[simp, grind =] theorem ofFnMk_apply (f : G → ℂ) (x : G) :
     (ofFnMk f : GroupFunctionAlgebra G) x = f x := rfl
+
 @[simp, grind =] theorem ofFn_apply (f : G → ℂ) (x : G) : ofFn f x = f x := rfl
+
 @[simp, grind =] theorem ofFn_symm_apply (f : GroupFunctionAlgebra G) (x : G) :
     ofFn.symm f x = f x := rfl
+
 @[simp, grind =] theorem ofFn_coe (f : GroupFunctionAlgebra G) : ofFn (⇑f) = f := rfl
 
 /-- Pointwise commutative ring structure on `GroupFunctionAlgebra G`. -/
@@ -143,18 +147,26 @@ instance instPartialOrder : PartialOrder (GroupFunctionAlgebra G) :=
   PartialOrder.lift toFn DFunLike.coe_injective
 
 @[simp, grind =] theorem zero_apply (x : G) : (0 : GroupFunctionAlgebra G) x = 0 := rfl
+
 @[simp, grind =] theorem one_apply (x : G) : (1 : GroupFunctionAlgebra G) x = 1 := rfl
+
 @[simp, grind =] theorem add_apply (f g : GroupFunctionAlgebra G) (x : G) :
     (f + g) x = f x + g x := rfl
+
 @[simp, grind =] theorem sub_apply (f g : GroupFunctionAlgebra G) (x : G) :
     (f - g) x = f x - g x := rfl
+
 @[simp, grind =] theorem neg_apply (f : GroupFunctionAlgebra G) (x : G) : (-f) x = -f x := rfl
+
 @[simp, grind =] theorem mul_apply (f g : GroupFunctionAlgebra G) (x : G) :
     (f * g) x = f x * g x := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : GroupFunctionAlgebra G) (x : G) :
     (c • f) x = c * f x := rfl
+
 @[simp, grind =] theorem algebraMap_apply (c : ℂ) (x : G) :
     algebraMap ℂ (GroupFunctionAlgebra G) c x = c := rfl
+
 @[simp, grind =] theorem star_apply (f : GroupFunctionAlgebra G) (x : G) :
     (star f) x = star (f x) := rfl
 
@@ -183,6 +195,7 @@ theorem sum_apply {ι : Type*} (s : Finset ι) (F : ι → GroupFunctionAlgebra 
   | insert i s hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, add_apply, ih]
 
 theorem le_iff {f g : GroupFunctionAlgebra G} : f ≤ g ↔ ∀ x : G, f x ≤ g x := Iff.rfl
+
 theorem nonneg_iff {f : GroupFunctionAlgebra G} : (0 : GroupFunctionAlgebra G) ≤ f ↔
     ∀ x : G, 0 ≤ f x := Iff.rfl
 
@@ -199,6 +212,7 @@ def ofFnLinearEquiv (G : Type*) : (G → ℂ) ≃ₗ[ℂ] GroupFunctionAlgebra G
   (ofFnStarAlgEquiv G).toAlgEquiv.toLinearEquiv
 
 @[simp, grind =] theorem ofFnLinearEquiv_apply (f : G → ℂ) : ofFnLinearEquiv G f = ofFn f := rfl
+
 @[simp, grind =] theorem ofFnLinearEquiv_symm_apply (f : GroupFunctionAlgebra G) :
     (ofFnLinearEquiv G).symm f = ⇑f := rfl
 
@@ -216,9 +230,12 @@ theorem delta_apply (s t : G) [Decidable (t = s)] : delta s t = if t = s then 1 
     simp [h, hnot]
 
 @[simp, grind =] theorem delta_self (s : G) : delta s s = 1 := by classical simp [delta_apply]
+
 theorem delta_of_ne {s t : G} (h : t ≠ s) : delta s t = 0 := by classical simp [delta_apply, h]
+
 @[simp, grind =] theorem star_delta (s : G) : star (delta s) = delta s := by
   ext t; classical simp [delta_apply]
+
 @[simp, grind =] theorem delta_mul_self (s : G) : delta s * delta s = delta s := by
   ext t; classical by_cases h : t = s <;> simp [delta_apply, h]
 
@@ -239,14 +256,17 @@ theorem indicatorProj_apply (S : Set G) (t : G) [Decidable (t ∈ S)] :
 
 @[simp, grind =] theorem indicatorProj_of_mem {S : Set G} {t : G} (h : t ∈ S) :
     indicatorProj S t = 1 := by classical simp [indicatorProj_apply, h]
+
 @[simp, grind =] theorem indicatorProj_of_notMem {S : Set G} {t : G} (h : t ∉ S) :
     indicatorProj S t = 0 := by classical simp [indicatorProj_apply, h]
 
 theorem delta_eq_indicatorProj_singleton (s : G) : delta s = indicatorProj {s} := rfl
 
 @[simp, grind =] theorem indicatorProj_empty : indicatorProj (∅ : Set G) = 0 := ext fun _ ↦ by simp
+
 @[simp, grind =] theorem indicatorProj_univ : indicatorProj (Set.univ : Set G) = 1 :=
   ext fun _ ↦ by simp
+
 @[simp, grind =] theorem star_indicatorProj (S : Set G) :
     star (indicatorProj S) = indicatorProj S :=
   ext fun t ↦ by by_cases h : t ∈ S <;> simp [h]
@@ -279,8 +299,10 @@ theorem indicatorProj_injective : Function.Injective (indicatorProj (G := G)) :=
 
 @[simp, grind =] theorem indicatorProj_inj {S T : Set G} :
     indicatorProj S = indicatorProj T ↔ S = T := indicatorProj_injective.eq_iff
+
 @[simp, grind =] theorem indicatorProj_eq_zero_iff {S : Set G} : indicatorProj S = 0 ↔ S = ∅ := by
   rw [← indicatorProj_empty, indicatorProj_inj]
+
 @[simp, grind =] theorem indicatorProj_eq_one_iff {S : Set G} :
     indicatorProj S = 1 ↔ S = Set.univ := by rw [← indicatorProj_univ, indicatorProj_inj]
 
@@ -372,6 +394,7 @@ def deltaBasis : Module.Basis G ℂ (GroupFunctionAlgebra G) :=
 
 @[simp, grind =] theorem deltaBasis_repr_apply (f : GroupFunctionAlgebra G) (s : G) :
     (deltaBasis G).repr f s = f s := rfl
+
 @[simp, grind =] theorem deltaBasis_coord_apply (s : G) (f : GroupFunctionAlgebra G) :
     (deltaBasis G).coord s f = f s := rfl
 

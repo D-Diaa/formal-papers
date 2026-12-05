@@ -3,12 +3,24 @@ module
 public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.KernelMoment
 
 /-!
-# Uniform-in-`N` Rescaled Discrete Heat Kernel Moments and Duhamel $L^{2p}$ Increment Bounds
+# Uniform-in-`N` Rescaled Discrete Heat Kernel Moments and Difference Bounds
 
-Formalizes higher even spatial moments for the rescaled discrete heat kernel, weighted
-$\ell^1(\mathbb{Z})$ spatial and temporal difference bounds, and uniform $L^{32}$ space-time
-increment bounds for near-stationary and positive-time narrow-wedge microscopic lattice SHE
-semimartingales via `DuhamelRep` and `UpgradedBounds`.
+Formalizes higher even spatial moments for the rescaled discrete heat kernel, exponentially
+weighted $\ell^1(\mathbb{Z})$ and $\ell^2(\mathbb{Z})$ bounds, spatial and temporal kernel
+difference estimates, weighted discrete and integral Hölder inequalities, and elementary
+time-integral bounds supporting Duhamel estimates.
+
+## Main results
+
+- `tsum_discreteHeatKernel_pow_rescaled_le`: uniform-in-`N` even spatial moment bound.
+- `tsum_discreteHeatKernel_pow_rescaled_small_le`: small-time (`N² r ≤ 1`) even spatial moment
+  bound.
+- `tsum_discreteHeatKernel_pow_eight_mul_exp_le`: exponentially weighted 8th spatial moment bound.
+- `tsum_weighted_exp_of_sup_and_higher_exp`: weighted $\ell^1$ bound via finite-box splitting.
+- `finset_sum_pow_le_of_weighted`, `integral_sum_pow_le_of_weighted`: weighted Hölder inequalities.
+- `tsum_sq_discreteHeatKernel_sub_space_rescaled_le`,
+  `tsum_sq_discreteHeatKernel_sub_time_rescaled_le`, `tsum_sq_discreteHeatKernel_rescaled_le`:
+  rescaled supremum and exponentially weighted $\ell^2$ kernel and difference bounds.
 -/
 
 @[expose] public section
@@ -53,7 +65,7 @@ lemma pow_two_mul_div_factorial_le_cosh_sub_one {k : ℕ} (hk : 1 ≤ k) (u : �
 
 /-- Uniform-in-`N` even spatial moment bound for the rescaled discrete heat kernel:
 for `k ≥ 1`, `r ≥ 0`, `N ≥ 1`,
-`∑' w, p_{N^2 r}(w) * (|w| / N)^(2 k) ≤ 2 * (2 k)! * exp(α cosh(1) r / 2) * (r + N⁻²) ^ k`. -/
+`∑' w, p_{N^2 r}(w) * (|w| / N)^(2 k) ≤ 2 * (2 k)! * exp(α cosh(1) / 2) * (r + N⁻²) ^ k`. -/
 lemma tsum_discreteHeatKernel_pow_rescaled_le {α r : ℝ} (hα : 0 < α) (hr : 0 ≤ r)
     {N : ℕ} (hN : 1 ≤ N) {k : ℕ} (hk : 1 ≤ k) :
     Summable (fun w : ℤ ↦ DiscreteHeat.discreteHeatKernel α ((N : ℝ) ^ 2 * r) w *
@@ -165,7 +177,7 @@ lemma tsum_discreteHeatKernel_pow_rescaled_le {α r : ℝ} (hα : 0 < α) (hr : 
   exact (mul_le_mul_of_nonneg_left hexp_le (by positivity)).trans_eq (by ring)
 
 /-- Small-time (`N² r ≤ 1`) even spatial moment bound for the rescaled discrete heat kernel:
-`∑' w, p_{N² r}(w) (|w|/N)^(2k) ≤ 2 * (2k)! * α * cosh(1) * exp(α cosh(1)) * r * N^(-(2k-2))`. -/
+`∑' w, p_{N² r}(w) (|w|/N)^(2k) ≤ (2k)! * α * cosh(1) * exp(α cosh(1)) * r * N^(-(2k-2))`. -/
 lemma tsum_discreteHeatKernel_pow_rescaled_small_le {α r : ℝ} (hα : 0 < α) (hr : 0 ≤ r)
     {N : ℕ} (hN : 1 ≤ N) (hτ_le : (N : ℝ) ^ 2 * r ≤ 1) {k : ℕ} (hk : 1 ≤ k) :
     (∑' w : ℤ, DiscreteHeat.discreteHeatKernel α ((N : ℝ) ^ 2 * r) w *

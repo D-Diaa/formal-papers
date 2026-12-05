@@ -100,6 +100,7 @@ noncomputable def sinkOnlyCKFamily (hsink : ∀ v : E, Quiver.IsSink v) :
 
 @[simp] theorem sinkOnlyCKFamily_vertex_self (hsink : ∀ v : E, Quiver.IsSink v) (v : E) :
     (sinkOnlyCKFamily R hsink).vertex v v = 1 := by classical simp [sinkOnlyCKFamily]
+
 @[simp] theorem sinkOnlyCKFamily_vertex_of_ne (hsink : ∀ v : E, Quiver.IsSink v) {u v : E}
     (h : v ≠ u) : (sinkOnlyCKFamily R hsink).vertex u v = 0 := by
   classical simp [sinkOnlyCKFamily, Pi.single_eq_of_ne h]
@@ -146,6 +147,7 @@ noncomputable def sinkOnlyAlgEquiv (hsink : ∀ v : E, Quiver.IsSink v) :
 @[simp] theorem sinkOnlyAlgEquiv_vertex_self (hsink : ∀ v : E, Quiver.IsSink v) (v : E) :
     sinkOnlyAlgEquiv R hsink (vertex R v) v = 1 := by
   rw [sinkOnlyAlgEquiv, AlgEquiv.ofAlgHom_apply, lift_vertex, sinkOnlyCKFamily_vertex_self]
+
 /-- Evaluating `sinkOnlyAlgEquiv` on `vertex R u` at `v ≠ u` yields `0`. -/
 @[simp] theorem sinkOnlyAlgEquiv_vertex_of_ne (hsink : ∀ v : E, Quiver.IsSink v) {u v : E}
     (h : v ≠ u) : sinkOnlyAlgEquiv R hsink (vertex R u) v = 0 := by
@@ -200,9 +202,11 @@ noncomputable def oneLoopLaurentCKFamily :
 
 @[simp] theorem oneLoopLaurentCKFamily_vertex (v : Quiver.OneLoop) :
     (oneLoopLaurentCKFamily R).vertex v = 1 := by rw [oneLoopLaurentCKFamily]
+
 @[simp] theorem oneLoopLaurentCKFamily_realArrow {u v : Quiver.OneLoop} (e : u ⟶ v) :
     (oneLoopLaurentCKFamily R).realArrow e = LaurentPolynomial.T (-1) := by
   rw [oneLoopLaurentCKFamily]
+
 @[simp] theorem oneLoopLaurentCKFamily_ghostArrow {u v : Quiver.OneLoop} (e : u ⟶ v) :
     (oneLoopLaurentCKFamily R).ghostArrow e = LaurentPolynomial.T 1 := by
   rw [oneLoopLaurentCKFamily]
@@ -212,10 +216,12 @@ namespace LeavittPathAlgebra
 /-- In `leavittPathAlgebra R Quiver.OneLoop`, the single vertex idempotent equals `1`. -/
 @[simp] theorem vertex_oneLoop_eq_one : vertex R Quiver.OneLoop.vertex = 1 := by
   have h := sum_vertex R (E := Quiver.OneLoop); rwa [Fintype.sum_unique] at h
+
 /-- First Cuntz--Krieger relation `x_ℓ y_ℓ = 1` in `leavittPathAlgebra R Quiver.OneLoop`. -/
 theorem realArrow_mul_ghostArrow_oneLoop :
     realArrow R Quiver.OneLoop.loop * ghostArrow R Quiver.OneLoop.loop = 1 := by
   rw [realArrow_mul_ghostArrow_self, vertex_oneLoop_eq_one]
+
 /-- Second Cuntz--Krieger relation `y_ℓ x_ℓ = 1` in `leavittPathAlgebra R Quiver.OneLoop`. -/
 @[simp] theorem ghostArrow_mul_realArrow_oneLoop :
     ghostArrow R Quiver.OneLoop.loop * realArrow R Quiver.OneLoop.loop = 1 := by
@@ -231,6 +237,7 @@ noncomputable def oneLoopGhostUnit : (leavittPathAlgebra R Quiver.OneLoop)ˣ :=
 @[simp] theorem val_oneLoopGhostUnit :
     (oneLoopGhostUnit R : leavittPathAlgebra R Quiver.OneLoop) =
       ghostArrow R Quiver.OneLoop.loop := by rw [oneLoopGhostUnit]
+
 @[simp] theorem val_inv_oneLoopGhostUnit :
     (↑(oneLoopGhostUnit R)⁻¹ : leavittPathAlgebra R Quiver.OneLoop) =
       realArrow R Quiver.OneLoop.loop := by rw [oneLoopGhostUnit]; rfl
@@ -273,20 +280,24 @@ noncomputable def oneLoopLaurentAlgEquiv :
 theorem oneLoopLaurentAlgEquiv_vertex :
     oneLoopLaurentAlgEquiv R (vertex R Quiver.OneLoop.vertex) = 1 := by
   simp [oneLoopLaurentAlgEquiv]
+
 /-- `oneLoopLaurentAlgEquiv` sends `realArrow loop` to `T⁻¹`. -/
 @[simp] theorem oneLoopLaurentAlgEquiv_realArrow :
     oneLoopLaurentAlgEquiv R (realArrow R Quiver.OneLoop.loop) = LaurentPolynomial.T (-1) := by
   simp [oneLoopLaurentAlgEquiv]
+
 /-- `oneLoopLaurentAlgEquiv` sends `ghostArrow loop` to `T`. -/
 @[simp] theorem oneLoopLaurentAlgEquiv_ghostArrow :
     oneLoopLaurentAlgEquiv R (ghostArrow R Quiver.OneLoop.loop) = LaurentPolynomial.T 1 := by
   simp [oneLoopLaurentAlgEquiv]
+
 /-- The inverse of `oneLoopLaurentAlgEquiv` sends `T^n` (`n : ℕ`) to `ȳ_ℓ ^ n`. -/
 theorem oneLoopLaurentAlgEquiv_symm_T_natCast (n : ℕ) :
     (oneLoopLaurentAlgEquiv R).symm (LaurentPolynomial.T (n : ℤ)) =
       ghostArrow R Quiver.OneLoop.loop ^ n := by
   rw [oneLoopLaurentAlgEquiv, AlgEquiv.ofAlgHom_symm_apply, oneLoopFromLaurent_T,
     zpow_natCast, Units.val_pow_eq_pow_val, val_oneLoopGhostUnit]
+
 /-- The inverse of `oneLoopLaurentAlgEquiv` sends `T^{-n}` (`n : ℕ`) to `x̄_ℓ ^ n`. -/
 theorem oneLoopLaurentAlgEquiv_symm_T_neg_natCast (n : ℕ) :
     (oneLoopLaurentAlgEquiv R).symm (LaurentPolynomial.T (-(n : ℤ))) =
@@ -430,6 +441,7 @@ end OneLoop
 /-- The initial vertex `0` of the linearly oriented two-vertex quiver `LineQuiver 2`. -/
 def lineTwoZero : LineQuiver 2 :=
   OrientedQuiver.vertex (SimpleGraph.pathGraph 2) (Orientation.ofLinearOrder _) 0
+
 /-- Explicit unfolding formula for `lineTwoZero`. -/
 theorem lineTwoZero_def :
     lineTwoZero =
@@ -439,6 +451,7 @@ theorem lineTwoZero_def :
 /-- The terminal sink vertex `1` of `LineQuiver 2`. -/
 def lineTwoOne : LineQuiver 2 :=
   OrientedQuiver.vertex (SimpleGraph.pathGraph 2) (Orientation.ofLinearOrder _) 1
+
 /-- Explicit unfolding formula for `lineTwoOne`. -/
 theorem lineTwoOne_def :
     lineTwoOne =
@@ -448,6 +461,7 @@ theorem lineTwoOne_def :
 @[simp] theorem vertexEquiv_symm_lineTwoZero :
     (OrientedQuiver.vertexEquiv _ _).symm lineTwoZero = 0 := by
   rw [lineTwoZero_def, OrientedQuiver.vertexEquiv_symm_vertex]
+
 @[simp] theorem vertexEquiv_symm_lineTwoOne :
     (OrientedQuiver.vertexEquiv _ _).symm lineTwoOne = 1 := by
   rw [lineTwoOne_def, OrientedQuiver.vertexEquiv_symm_vertex]
@@ -485,6 +499,7 @@ theorem lineQuiverTwo_arrow_endpoints {u v : LineQuiver 2} (e : u ⟶ v) :
 /-- Vertex `0` (`lineTwoZero`) in `LineQuiver 2` is regular. -/
 theorem isRegularVertex_lineTwoZero : _root_.Quiver.IsRegularVertex lineTwoZero :=
   ⟨⟨⟨lineTwoOne, lineTwoArrow⟩⟩, inferInstance⟩
+
 /-- Vertex `1` (`lineTwoOne`) in `LineQuiver 2` is a sink. -/
 theorem isSink_lineTwoOne : Quiver.IsSink lineTwoOne :=
   (Quiver.isSink_iff lineTwoOne).mpr fun _ ↦
@@ -548,11 +563,14 @@ def lineTwoMatrixCKFamily :
 @[simp] theorem lineTwoMatrixCKFamily_vertex_zero :
     (lineTwoMatrixCKFamily R).vertex lineTwoZero = Matrix.single 0 0 1 := by
   simp [lineTwoMatrixCKFamily, lineTwoIdx]
+
 @[simp] theorem lineTwoMatrixCKFamily_vertex_one :
     (lineTwoMatrixCKFamily R).vertex lineTwoOne = Matrix.single 1 1 1 := by
   simp [lineTwoMatrixCKFamily, lineTwoIdx]
+
 @[simp] theorem lineTwoMatrixCKFamily_realArrow {u v : LineQuiver 2} (e : u ⟶ v) :
     (lineTwoMatrixCKFamily R).realArrow e = Matrix.single 1 0 1 := by rw [lineTwoMatrixCKFamily]
+
 @[simp] theorem lineTwoMatrixCKFamily_ghostArrow {u v : LineQuiver 2} (e : u ⟶ v) :
     (lineTwoMatrixCKFamily R).ghostArrow e = Matrix.single 0 1 1 := by rw [lineTwoMatrixCKFamily]
 
@@ -573,6 +591,7 @@ private theorem vertex_zero_mul_realArrow_lineTwoArrow :
     vertex R lineTwoZero * realArrow R lineTwoArrow = 0 := by
   simpa using (canonicalCKFamily R (LineQuiver 2)).vertex_mul_realArrow_of_ne lineTwoArrow
     lineTwoZero_ne_lineTwoOne
+
 private theorem vertex_one_mul_ghostArrow_lineTwoArrow :
     vertex R lineTwoOne * ghostArrow R lineTwoArrow = 0 := by
   simpa using (canonicalCKFamily R (LineQuiver 2)).vertex_mul_ghostArrow_of_ne lineTwoArrow
@@ -582,6 +601,7 @@ private theorem vertex_one_mul_ghostArrow_lineTwoArrow :
     realArrow R lineTwoArrow * realArrow R lineTwoArrow = 0 := by
   nth_rw 1 [← realArrow_mul_vertex R lineTwoArrow]
   rw [mul_assoc, vertex_zero_mul_realArrow_lineTwoArrow, mul_zero]
+
 @[simp] theorem ghostArrow_mul_ghostArrow_lineTwoArrow :
     ghostArrow R lineTwoArrow * ghostArrow R lineTwoArrow = 0 := by
   nth_rw 1 [← ghostArrow_mul_vertex R lineTwoArrow]
@@ -644,24 +664,29 @@ noncomputable def lineTwoMatrixAlgEquiv :
 @[simp] theorem lineTwoMatrixAlgEquiv_vertex_zero :
     lineTwoMatrixAlgEquiv R (vertex R lineTwoZero) = Matrix.single 0 0 1 := by
   simp [lineTwoMatrixAlgEquiv]
+
 /-- `lineTwoMatrixAlgEquiv` sends `vertex 1` to `E_{1, 1}`. -/
 @[simp] theorem lineTwoMatrixAlgEquiv_vertex_one :
     lineTwoMatrixAlgEquiv R (vertex R lineTwoOne) = Matrix.single 1 1 1 := by
   simp [lineTwoMatrixAlgEquiv]
+
 /-- `lineTwoMatrixAlgEquiv` sends `realArrow` to `E_{1, 0}`. -/
 @[simp] theorem lineTwoMatrixAlgEquiv_realArrow :
     lineTwoMatrixAlgEquiv R (realArrow R lineTwoArrow) = Matrix.single 1 0 1 := by
   simp [lineTwoMatrixAlgEquiv]
+
 /-- `lineTwoMatrixAlgEquiv` sends `ghostArrow` to `E_{0, 1}`. -/
 @[simp] theorem lineTwoMatrixAlgEquiv_ghostArrow :
     lineTwoMatrixAlgEquiv R (ghostArrow R lineTwoArrow) = Matrix.single 0 1 1 := by
   simp [lineTwoMatrixAlgEquiv]
+
 /-- Explicit `4`-term inverse formula for `lineTwoMatrixAlgEquiv`. -/
 @[simp] theorem lineTwoMatrixAlgEquiv_symm_apply (M : Matrix (Fin 2) (Fin 2) R) :
     (lineTwoMatrixAlgEquiv R).symm M =
       M 0 0 • vertex R lineTwoZero + M 0 1 • ghostArrow R lineTwoArrow +
         M 1 0 • realArrow R lineTwoArrow + M 1 1 • vertex R lineTwoOne := by
   rw [lineTwoMatrixAlgEquiv, AlgEquiv.ofAlgHom_symm_apply]; rfl
+
 /-- Explicit `4`-term inverse formula in terms of the range idempotent `ȳ_α x̄_α = p̄_0`. -/
 theorem lineTwoMatrixAlgEquiv_symm_eq_range (M : Matrix (Fin 2) (Fin 2) R) :
     (lineTwoMatrixAlgEquiv R).symm M =
@@ -682,16 +707,20 @@ namespace RoseQuiver
 
 /-- `RoseQuiver n` has a unique vertex. -/
 instance instUnique (n : ℕ) : Unique (RoseQuiver n) := ⟨⟨vertex⟩, fun v ↦ by cases v; rfl⟩
+
 /-- `RoseQuiver n` is a `Fintype` of cardinality `1`. -/
 instance instFintype (n : ℕ) : Fintype (RoseQuiver n) := Fintype.ofSubsingleton vertex
+
 /-- `Quiver` structure on `RoseQuiver n` with `Fin n` loop arrows at the unique vertex. -/
 instance instQuiver (n : ℕ) : _root_.Quiver (RoseQuiver n) where Hom _ _ := Fin n
 
 /-- The `i`-th loop arrow (`i : Fin n`) at the unique vertex of `RoseQuiver n`. -/
 def petal {n : ℕ} (i : Fin n) : (vertex : RoseQuiver n) ⟶ vertex := i
+
 /-- Explicit unfolding formula for `RoseQuiver.petal`. -/
 theorem petal_def {n : ℕ} (i : Fin n) : petal i = (i : (vertex : RoseQuiver n) ⟶ vertex) := by
   rw [petal]
+
 /-- The petal indexing `RoseQuiver.petal : Fin n → (vertex ⟶ vertex)` is injective. -/
 theorem petal_injective {n : ℕ} : Function.Injective (@petal n) := fun _ _ h ↦ h
 
@@ -701,8 +730,10 @@ def starEquivFin (n : ℕ) : _root_.Quiver.Star (vertex : RoseQuiver n) ≃ Fin 
 
 @[simp] theorem starEquivFin_apply_petal {n : ℕ} (i : Fin n) :
     starEquivFin n ⟨vertex, petal i⟩ = i := by rw [starEquivFin]; rfl
+
 @[simp] theorem starEquivFin_symm_apply {n : ℕ} (i : Fin n) :
     (starEquivFin n).symm i = ⟨vertex, petal i⟩ := by rw [starEquivFin]; rfl
+
 @[simp] theorem starEquivFin_symm_snd {n : ℕ} (i : Fin n) :
     ((starEquivFin n).symm i).2 = petal i := by rw [starEquivFin]; rfl
 
@@ -710,6 +741,7 @@ def starEquivFin (n : ℕ) : _root_.Quiver.Star (vertex : RoseQuiver n) ≃ Fin 
 theorem isRegularVertex_roseQuiver {n : ℕ} [NeZero n] :
     _root_.Quiver.IsRegularVertex (vertex : RoseQuiver n) :=
   ⟨⟨⟨vertex, petal ⟨0, NeZero.pos n⟩⟩⟩, (starEquivFin n).finite_iff.mpr inferInstance⟩
+
 /-- For `n = 0`, the unique vertex of `RoseQuiver 0` is a sink. -/
 theorem isSink_roseQuiver_zero : Quiver.IsSink (vertex : RoseQuiver 0) :=
   (Quiver.isSink_iff _).mpr fun b ↦ by cases b; exact Fin.isEmpty
@@ -741,6 +773,7 @@ theorem rose_realArrow_mul_ghostArrow (i j : Fin n) :
 theorem rose_realArrow_mul_ghostArrow_self (i : Fin n) :
     realArrow R (RoseQuiver.petal i) * ghostArrow R (RoseQuiver.petal i) = 1 := by
   rw [rose_realArrow_mul_ghostArrow, ite_eq_left rfl]
+
 /-- Off-diagonal CK1 relation `x_i y_j = 0` for distinct petals `i ≠ j` in `leavittAlgebra R n`. -/
 theorem rose_realArrow_mul_ghostArrow_of_ne {i j : Fin n} (h : i ≠ j) :
     realArrow R (RoseQuiver.petal i) * ghostArrow R (RoseQuiver.petal j) = 0 := by
@@ -780,6 +813,7 @@ noncomputable def roseLeftModuleEquiv [NeZero n] :
 @[simp] theorem roseLeftModuleEquiv_apply [NeZero n] (b : leavittAlgebra R n) (i : Fin n) :
     roseLeftModuleEquiv R n b i = b * ghostArrow R (RoseQuiver.petal i) := by
   rw [roseLeftModuleEquiv]; rfl
+
 @[simp] theorem roseLeftModuleEquiv_symm_apply [NeZero n] (a : Fin n → leavittAlgebra R n) :
     (roseLeftModuleEquiv R n).symm a = ∑ i : Fin n, a i * realArrow R (RoseQuiver.petal i) := by
   rw [roseLeftModuleEquiv]; rfl
@@ -807,6 +841,7 @@ noncomputable def roseRightModuleEquiv [NeZero n] :
 @[simp] theorem roseRightModuleEquiv_apply [NeZero n] (a : Fin n → leavittAlgebra R n) :
     roseRightModuleEquiv R n a = ∑ i : Fin n, ghostArrow R (RoseQuiver.petal i) * a i := by
   rw [roseRightModuleEquiv]; rfl
+
 @[simp] theorem roseRightModuleEquiv_symm_apply [NeZero n] (b : leavittAlgebra R n) (i : Fin n) :
     (roseRightModuleEquiv R n).symm b i = realArrow R (RoseQuiver.petal i) * b := by
   rw [roseRightModuleEquiv]; rfl
@@ -814,6 +849,7 @@ noncomputable def roseRightModuleEquiv [NeZero n] :
 /-- The `i`-th arithmetic shift operator `S_i : Module.End R (ℕ →₀ R)` (`ε_k ↦ ε_{n k + i}`). -/
 noncomputable def roseShiftOp (i : Fin n) : Module.End R (ℕ →₀ R) :=
   Finsupp.lmapDomain R R (fun k ↦ n * k + i.val)
+
 /-- The `i`-th residue-class quotient operator `T_i : Module.End R (ℕ →₀ R)` (`ε_m ↦ ε_{m / n}`
 when `m % n = i`, and `0` otherwise). -/
 noncomputable def roseProjOp (i : Fin n) : Module.End R (ℕ →₀ R) :=
@@ -822,6 +858,7 @@ noncomputable def roseProjOp (i : Fin n) : Module.End R (ℕ →₀ R) :=
 @[simp] theorem roseShiftOp_single (i : Fin n) (k : ℕ) (r : R) :
     roseShiftOp R n i (Finsupp.single k r) = Finsupp.single (n * k + i.val) r := by
   rw [roseShiftOp, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+
 @[simp] theorem roseProjOp_single (i : Fin n) (m : ℕ) (r : R) :
     roseProjOp R n i (Finsupp.single m r) =
       if m % n = i.val then Finsupp.single (m / n) r else 0 := by
@@ -878,6 +915,7 @@ noncomputable def roseFinsuppRep [NeZero n] :
 @[simp] theorem roseFinsuppRep_realArrow [NeZero n] (i : Fin n) :
     roseFinsuppRep R n (realArrow R (RoseQuiver.petal i)) = roseProjOp R n i := by
   simp [roseFinsuppRep, roseFinsuppCKFamily, RoseQuiver.petal]
+
 @[simp] theorem roseFinsuppRep_ghostArrow [NeZero n] (i : Fin n) :
     roseFinsuppRep R n (ghostArrow R (RoseQuiver.petal i)) = roseShiftOp R n i := by
   simp [roseFinsuppRep, roseFinsuppCKFamily, RoseQuiver.petal]

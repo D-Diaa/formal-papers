@@ -51,7 +51,9 @@ private lemma isProbabilityMeasure_twoBitProb : IsProbabilityMeasure twoBitProb 
   simp [ENNReal.inv_mul_cancel]
 
 private def twoBit (a b : Bool) : Fin 2 → Bool := Fin.cons a (Fin.cons b Fin.elim0)
+
 private lemma twoBit_zero (a b : Bool) : twoBit a b 0 = a := rfl
+
 private lemma twoBit_one (a b : Bool) : twoBit a b 1 = b := rfl
 
 private def bitVar (j : ℕ) (ω : Fin 2 → Bool) : ℝ :=

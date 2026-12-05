@@ -67,11 +67,17 @@ namespace IsGenusZeroSingleCycleData
 variable {d e₁ e₂ e₃ : ℕ}
 
 theorem two_le_e1 (h : IsGenusZeroSingleCycleData d e₁ e₂ e₃) : 2 ≤ e₁ := h.1
+
 theorem two_le_e2 (h : IsGenusZeroSingleCycleData d e₁ e₂ e₃) : 2 ≤ e₂ := h.2.1
+
 theorem two_le_e3 (h : IsGenusZeroSingleCycleData d e₁ e₂ e₃) : 2 ≤ e₃ := h.2.2.1
+
 theorem e1_le_deg (h : IsGenusZeroSingleCycleData d e₁ e₂ e₃) : e₁ ≤ d := h.2.2.2.1
+
 theorem e2_le_deg (h : IsGenusZeroSingleCycleData d e₁ e₂ e₃) : e₂ ≤ d := h.2.2.2.2.1
+
 theorem e3_le_deg (h : IsGenusZeroSingleCycleData d e₁ e₂ e₃) : e₃ ≤ d := h.2.2.2.2.2.1
+
 theorem sum_eq (h : IsGenusZeroSingleCycleData d e₁ e₂ e₃) : e₁ + e₂ + e₃ = 2 * d + 1 :=
   h.2.2.2.2.2.2
 
@@ -159,7 +165,9 @@ def reverse (t : PermutationTriple n) : PermutationTriple n where
     simpa only [mul_inv_rev, mul_assoc] using h
 
 @[simp, grind =] theorem reverse_σ0 (t : PermutationTriple n) : t.reverse.σ0 = t.σinf⁻¹ := by rfl
+
 @[simp, grind =] theorem reverse_σ1 (t : PermutationTriple n) : t.reverse.σ1 = t.σ1⁻¹ := by rfl
+
 @[simp, grind =] theorem reverse_σinf (t : PermutationTriple n) : t.reverse.σinf = t.σ0⁻¹ := by rfl
 
 @[simp, grind =]

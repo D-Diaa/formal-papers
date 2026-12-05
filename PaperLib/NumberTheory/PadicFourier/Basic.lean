@@ -87,17 +87,21 @@ of radius $p^\gamma$ ($\gamma \in \mathbb{Z}$) with respect to the supremum norm
 $\mathbb{Q}_p^n$. -/
 def padicBall (γ : ℤ) : Set (Fin n → ℚ_[p]) :=
   {x : Fin n → ℚ_[p] | ‖x‖ ≤ (p : ℝ) ^ γ}
+
 /-- Definitional formula for `PadicAnalysis.padicBall`. -/
 theorem padicBall_def (γ : ℤ) :
     padicBall p n γ = {x : Fin n → ℚ_[p] | ‖x‖ ≤ (p : ℝ) ^ γ} := rfl
+
 /-- Membership characterization of `PadicAnalysis.padicBall`. -/
 @[simp, grind =]
 theorem mem_padicBall_iff {γ : ℤ} {x : Fin n → ℚ_[p]} :
     x ∈ padicBall p n γ ↔ ‖x‖ ≤ (p : ℝ) ^ γ := Iff.rfl
+
 /-- Zero belongs to every closed ultrametric ball `padicBall p n γ`. -/
 theorem zero_mem_padicBall (γ : ℤ) : (0 : Fin n → ℚ_[p]) ∈ padicBall p n γ := by
   rw [mem_padicBall_iff, norm_zero]
   exact zpow_nonneg (Nat.cast_nonneg p) γ
+
 /-- Monotonicity of `padicBall p n` in the radius exponent $\gamma \in \mathbb{Z}$. -/
 theorem padicBall_monotone : Monotone (padicBall p n) := by
   intro a b hab x hx
@@ -109,9 +113,11 @@ of radius $p^\gamma$ ($\gamma \in \mathbb{Z}$) with respect to the supremum norm
 $\mathbb{Q}_p^n$. -/
 def padicSphere (γ : ℤ) : Set (Fin n → ℚ_[p]) :=
   {x : Fin n → ℚ_[p] | ‖x‖ = (p : ℝ) ^ γ}
+
 /-- Definitional formula for `PadicAnalysis.padicSphere`. -/
 theorem padicSphere_def (γ : ℤ) :
     padicSphere p n γ = {x : Fin n → ℚ_[p] | ‖x‖ = (p : ℝ) ^ γ} := rfl
+
 /-- Membership characterization of `PadicAnalysis.padicSphere`. -/
 @[simp, grind =]
 theorem mem_padicSphere_iff {γ : ℤ} {x : Fin n → ℚ_[p]} :
@@ -252,46 +258,56 @@ variable {p n}
 $\mathbb{Q}_p^n = (\mathrm{Fin}\,n \to \mathbb{Q}_p)$. -/
 noncomputable def padicDot (x y : Fin n → ℚ_[p]) : ℚ_[p] :=
   ∑ i : Fin n, x i * y i
+
 /-- Definitional formula for `PadicAnalysis.padicDot`. -/
 theorem padicDot_def (x y : Fin n → ℚ_[p]) :
     padicDot x y = ∑ i : Fin n, x i * y i := rfl
+
 /-- Symmetry of `PadicAnalysis.padicDot`. -/
 theorem padicDot_comm (x y : Fin n → ℚ_[p]) : padicDot x y = padicDot y x := by
   simp only [padicDot, mul_comm]
+
 /-- Left additivity of `PadicAnalysis.padicDot`. -/
 @[simp]
 theorem padicDot_add_left (x y z : Fin n → ℚ_[p]) :
     padicDot (x + y) z = padicDot x z + padicDot y z := by
   simp [padicDot, add_mul, Finset.sum_add_distrib]
+
 /-- Right additivity of `PadicAnalysis.padicDot`. -/
 @[simp]
 theorem padicDot_add_right (x y z : Fin n → ℚ_[p]) :
     padicDot x (y + z) = padicDot x y + padicDot x z := by
   simp [padicDot, mul_add, Finset.sum_add_distrib]
+
 /-- Left scalar linearity of `PadicAnalysis.padicDot`. -/
 @[simp]
 theorem padicDot_smul_left (c : ℚ_[p]) (x y : Fin n → ℚ_[p]) :
     padicDot (c • x) y = c * padicDot x y := by
   simp [padicDot, Finset.mul_sum, mul_assoc]
+
 /-- Right scalar linearity of `PadicAnalysis.padicDot`. -/
 @[simp]
 theorem padicDot_smul_right (c : ℚ_[p]) (x y : Fin n → ℚ_[p]) :
     padicDot x (c • y) = c * padicDot x y := by
   simp [padicDot, Finset.mul_sum, mul_left_comm]
+
 /-- Left negation of `PadicAnalysis.padicDot`. -/
 @[simp]
 theorem padicDot_neg_left (x y : Fin n → ℚ_[p]) :
     padicDot (-x) y = -padicDot x y := by
   simp [padicDot]
+
 /-- Right negation of `PadicAnalysis.padicDot`. -/
 @[simp]
 theorem padicDot_neg_right (x y : Fin n → ℚ_[p]) :
     padicDot x (-y) = -padicDot x y := by
   simp [padicDot]
+
 /-- Left zero of `PadicAnalysis.padicDot`. -/
 @[simp]
 theorem padicDot_zero_left (y : Fin n → ℚ_[p]) : padicDot (0 : Fin n → ℚ_[p]) y = 0 := by
   simp [padicDot]
+
 /-- Right zero of `PadicAnalysis.padicDot`. -/
 @[simp]
 theorem padicDot_zero_right (x : Fin n → ℚ_[p]) : padicDot x (0 : Fin n → ℚ_[p]) = 0 := by
@@ -315,6 +331,7 @@ noncomputable def padicDotBilin : LinearMap.BilinForm ℚ_[p] (Fin n → ℚ_[p]
       map_smul' := fun c y ↦ by simp [smul_eq_mul] }
   map_add' x₁ x₂ := LinearMap.ext fun y ↦ padicDot_add_left x₁ x₂ y
   map_smul' c x := LinearMap.ext fun y ↦ by simp [smul_eq_mul]
+
 /-- Evaluation of `PadicAnalysis.padicDotBilin`. -/
 @[simp, grind =]
 theorem padicDotBilin_apply (x y : Fin n → ℚ_[p]) :
@@ -368,6 +385,7 @@ variable (p : ℕ) [Fact p.Prime] [MeasurableSpace ℚ_[p]] [BorelSpace ℚ_[p]]
 $\mu_p^n(\mathbb{Z}_p^n) = 1$. -/
 noncomputable def padicAddHaar : Measure (Fin n → ℚ_[p]) :=
   Measure.pi (fun _ : Fin n ↦ TauCeti.localAddHaar ℚ_[p])
+
 /-- Definitional formula for `PadicAnalysis.padicAddHaar`. -/
 theorem padicAddHaar_def :
     padicAddHaar p n = Measure.pi (fun _ : Fin n ↦ TauCeti.localAddHaar ℚ_[p]) := rfl
@@ -658,6 +676,7 @@ product Haar measure `padicAddHaar p n`:
 $$\mathcal{F}_p f(y) = \int_{\mathbb{Q}_p^n} f(x)\,\psi_p(\langle x, y \rangle)\,d\mu_p^n(x).$$ -/
 noncomputable def padicFourier (f : (Fin n → ℚ_[p]) → ℂ) (y : Fin n → ℚ_[p]) : ℂ :=
   ∫ x, f x * TauCeti.padicCanonicalAddChar p (padicDot x y) ∂(padicAddHaar p n)
+
 /-- Definitional formula for `PadicAnalysis.padicFourier`. -/
 theorem padicFourier_def (f : (Fin n → ℚ_[p]) → ℂ) (y : Fin n → ℚ_[p]) :
     padicFourier p n f y =
@@ -747,6 +766,7 @@ theorem padicFourier_dilate (f : (Fin n → ℚ_[p]) → ℂ) (t : ℚ_[p]) (y :
           · exact absurd (padicAddHaar_univ_eq_top p n hn) huniv.measure_univ_lt_top.ne
         exact integral_undef hnot
   · simpa using padicFourier_dilate_units p n f (Units.mk0 t ht) y
+
 /-- Right translation equivariance for `PadicAnalysis.padicFourier`:
 $\mathcal{F}_p(x \mapsto f(x + b))(y) = \psi_p(-\langle b, y \rangle)\,\mathcal{F}_p f(y)$. -/
 theorem padicFourier_add_right (f : (Fin n → ℚ_[p]) → ℂ) (b y : Fin n → ℚ_[p]) :
@@ -773,6 +793,7 @@ theorem padicFourier_add_right (f : (Fin n → ℚ_[p]) → ℂ) (b y : Fin n �
   rw [hrew, integral_add_right_eq_self
     (fun u ↦ padicCanonicalAddChar p (-padicDot b y) *
       (f u * padicCanonicalAddChar p (padicDot u y))) b]
+
 /-- Left translation equivariance for `PadicAnalysis.padicFourier`:
 $\mathcal{F}_p(x \mapsto f(b + x))(y) = \psi_p(-\langle b, y \rangle)\,\mathcal{F}_p f(y)$. -/
 theorem padicFourier_add_left (f : (Fin n → ℚ_[p]) → ℂ) (b y : Fin n → ℚ_[p]) :
@@ -1205,6 +1226,7 @@ variable (p : ℕ) [Fact p.Prime] [MeasurableSpace ℚ_[p]] [BorelSpace ℚ_[p]]
 $\mathbb{Q}_p^n$. -/
 noncomputable def padicConv (f g : (Fin n → ℚ_[p]) → ℂ) (x : Fin n → ℚ_[p]) : ℂ :=
   ∫ y, f y * g (x - y) ∂(padicAddHaar p n)
+
 /-- Definitional formula for `PadicAnalysis.padicConv`. -/
 theorem padicConv_def (f g : (Fin n → ℚ_[p]) → ℂ) (x : Fin n → ℚ_[p]) :
     padicConv p n f g x = ∫ y, f y * g (x - y) ∂(padicAddHaar p n) := rfl

@@ -93,21 +93,28 @@ private def projFirst (n : ℕ) :
 private lemma lift_smul {n : ℕ} (a : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     sphereEquatorialLift (a • y) = a • sphereEquatorialLift y := by
   ext i; refine Fin.lastCases ?_ ?_ i <;> simp [sphereEquatorialLift_def]
+
 private lemma lift_add {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) :
     sphereEquatorialLift (x + y) = sphereEquatorialLift x + sphereEquatorialLift y := by
   ext i; refine Fin.lastCases ?_ ?_ i <;> simp [sphereEquatorialLift_def]
+
 private lemma projFirst_lift {n : ℕ} (y : EuclideanSpace ℝ (Fin n)) :
     projFirst n (sphereEquatorialLift y) = y := by ext i; simp [projFirst, sphereEquatorialLift_def]
+
 private lemma projFirst_single_last (n : ℕ) :
     projFirst n (EuclideanSpace.single (Fin.last n) (1 : ℝ)) = 0 := by ext i; simp [projFirst]
+
 private lemma inner_lift_single_last {n : ℕ} (y : EuclideanSpace ℝ (Fin n)) :
     ⟪sphereEquatorialLift y, EuclideanSpace.single (Fin.last n) (1 : ℝ)⟫ = 0 := by
   simpa [SphereSpace.coe_val_northPole] using inner_sphereEquatorialLift_northPole (c := 1) y
+
 private lemma inner_single_last_lift {n : ℕ} (y : EuclideanSpace ℝ (Fin n)) :
     ⟪EuclideanSpace.single (Fin.last n) (1 : ℝ), sphereEquatorialLift y⟫ = 0 := by
   rw [real_inner_comm]; exact inner_lift_single_last y
+
 private lemma lift_zero (n : ℕ) : sphereEquatorialLift (0 : EuclideanSpace ℝ (Fin n)) = 0 := by
   ext i; refine Fin.lastCases ?_ (fun j ↦ ?_) i <;> simp [sphereEquatorialLift_def]
+
 private lemma continuous_sphereEquatorialLift {n : ℕ} :
     Continuous (sphereEquatorialLift (n := n)) :=
   (LipschitzWith.of_dist_le_mul (K := 1) fun u v ↦ by
@@ -115,24 +122,29 @@ private lemma continuous_sphereEquatorialLift {n : ℕ} :
       show sphereEquatorialLift u - sphereEquatorialLift v = sphereEquatorialLift (u - v) from by
         ext i; refine Fin.lastCases ?_ ?_ i <;> simp [sphereEquatorialLift_def],
       norm_sphereEquatorialLift]).continuous
+
 private lemma vec_decomp_last {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) :
     x = sphereEquatorialLift (projFirst n x) +
       x (Fin.last n) • EuclideanSpace.single (Fin.last n) 1 := by
   ext i; refine Fin.lastCases ?_ ?_ i <;> simp [sphereEquatorialLift_def, projFirst]
+
 private lemma norm_sq_lift_add_last {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) (z : ℝ) :
     ‖sphereEquatorialLift v + z • EuclideanSpace.single (Fin.last n) (1 : ℝ)‖ ^ 2 =
       ‖v‖ ^ 2 + z ^ 2 := by
   rw [@norm_add_sq_real, inner_smul_right, inner_lift_single_last, mul_zero, mul_zero, add_zero,
     norm_sphereEquatorialLift, norm_smul, PiLp.norm_single, norm_one, mul_one,
     Real.norm_eq_abs, sq_abs]
+
 private lemma pyth_projFirst_last {n : ℕ} {c : ℝ} (x : SphereSpace n c) :
     ‖projFirst n x.val‖ ^ 2 + ((x.val : EuclideanSpace ℝ (Fin (n + 1))) (Fin.last n)) ^ 2 = 1 := by
   have hdec := congrArg (fun v ↦ ‖v‖ ^ 2) (vec_decomp_last (x.val : EuclideanSpace ℝ (Fin (n + 1))))
   rwa [x.norm_val, one_pow, norm_sq_lift_add_last, eq_comm] at hdec
+
 private lemma continuous_sphereSpace_val (n : ℕ) (c : ℝ) :
     Continuous (fun x : SphereSpace n c ↦ (x.val : EuclideanSpace ℝ (Fin (n + 1)))) := by
   simpa only [comp_def, SphereSpace.toSphereHomeomorph_apply] using
     continuous_subtype_val.comp (SphereSpace.toSphereHomeomorph n c).continuous
+
 private lemma continuousOn_mk_sphereSpace {n : ℕ} {c : ℝ} {X : Type*} [TopologicalSpace X]
     {S : Set X} {f : X → SphereSpace n c}
     (hf : ContinuousOn (fun x ↦ ((f x).val : EuclideanSpace ℝ (Fin (n + 1)))) S) :
@@ -142,17 +154,20 @@ private lemma continuousOn_mk_sphereSpace {n : ℕ} {c : ℝ} {X : Type*} [Topol
     (hf.subtype_mk fun x ↦ (f x.1).val.2)).congr fun x ↦ by
       apply SphereSpace.ext; apply Subtype.ext
       simp [SphereSpace.toSphereHomeomorph_symm_apply]
+
 private lemma sphere_mem_of_lift_add_last {v : EuclideanSpace ℝ (Fin 2)} {z : ℝ}
     (h : ‖v‖ ^ 2 + z ^ 2 = 1) :
     sphereEquatorialLift v + z • EuclideanSpace.single (Fin.last 2) (1 : ℝ) ∈
       Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 := by
   rw [mem_sphere_zero_iff_norm, ← sq_eq_sq₀ (norm_nonneg _) zero_le_one, one_pow,
     norm_sq_lift_add_last, h]
+
 private lemma euclideanHausdorffMeasure_singleton_sphere {c : ℝ} (x : SphereSpace 2 c) :
     (μHE[2] : Measure (SphereSpace 2 c)) {x} = 0 := by
   have := MeasureTheory.Measure.nullSingletonClass_hausdorff
     (SphereSpace 2 c) (by norm_num : (0 : ℝ) < ((2 : ℕ) : ℝ))
   rw [Measure.euclideanHausdorffMeasure_def, smul_apply, measure_singleton, smul_zero]
+
 private lemma mul_norm_sq_lt_four {c : ℝ} {u : EuclideanSpace ℝ (Fin 2)}
     (hc : 0 < c) (hu : ‖u‖ < 2 / Real.sqrt c) : c * ‖u‖ ^ 2 < 4 := by
   have hs := Real.sqrt_pos.mpr hc

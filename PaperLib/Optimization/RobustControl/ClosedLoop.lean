@@ -194,27 +194,36 @@ variable {X W U Z Y : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 /-- Exogenous-to-performance block transfer function `P₁₁(s) = C₁ (sI - A)⁻¹ B₁ + D₁₁`. -/
 def transferP11 (P : GeneralizedPlant X W U Z Y) (s : ℂ) : W →L[ℂ] Z :=
   P.C₁.comp ((P.A.resolvent s).comp P.B₁) + P.D₁₁
+
 /-- Control-to-performance block transfer function `P₁₂(s) = C₁ (sI - A)⁻¹ B₂ + D₁₂`. -/
 def transferP12 (P : GeneralizedPlant X W U Z Y) (s : ℂ) : U →L[ℂ] Z :=
   P.C₁.comp ((P.A.resolvent s).comp P.B₂) + P.D₁₂
+
 /-- Exogenous-to-measurement block transfer function `P₂₁(s) = C₂ (sI - A)⁻¹ B₁ + D₂₁`. -/
 def transferP21 (P : GeneralizedPlant X W U Z Y) (s : ℂ) : W →L[ℂ] Y :=
   P.C₂.comp ((P.A.resolvent s).comp P.B₁) + P.D₂₁
+
 /-- Control-to-measurement block transfer function `P₂₂(s) = C₂ (sI - A)⁻¹ B₂ + D₂₂`. -/
 def transferP22 (P : GeneralizedPlant X W U Z Y) (s : ℂ) : U →L[ℂ] Y :=
   P.C₂.comp ((P.A.resolvent s).comp P.B₂) + P.D₂₂
 
 @[simp, grind =] theorem plantP22_A (P : GeneralizedPlant X W U Z Y) : P.plantP22.A = P.A := rfl
+
 @[simp, grind =] theorem plantP22_B (P : GeneralizedPlant X W U Z Y) : P.plantP22.B = P.B₂ := rfl
+
 @[simp, grind =] theorem plantP22_C (P : GeneralizedPlant X W U Z Y) : P.plantP22.C = P.C₂ := rfl
+
 @[simp, grind =] theorem plantP22_D (P : GeneralizedPlant X W U Z Y) : P.plantP22.D = P.D₂₂ := rfl
 
 @[simp, grind =] theorem plantP11_transferFun (P : GeneralizedPlant X W U Z Y) (s : ℂ) :
     P.plantP11.transferFun s = P.transferP11 s := rfl
+
 @[simp, grind =] theorem plantP12_transferFun (P : GeneralizedPlant X W U Z Y) (s : ℂ) :
     P.plantP12.transferFun s = P.transferP12 s := rfl
+
 @[simp, grind =] theorem plantP21_transferFun (P : GeneralizedPlant X W U Z Y) (s : ℂ) :
     P.plantP21.transferFun s = P.transferP21 s := rfl
+
 @[simp, grind =] theorem plantP22_transferFun (P : GeneralizedPlant X W U Z Y) (s : ℂ) :
     P.plantP22.transferFun s = P.transferP22 s := rfl
 
@@ -467,10 +476,13 @@ def staticStateSpaceLTI (K : Y →L[ℂ] U) : StateSpaceLTI PUnit Y U := ⟨0, 0
 
 @[simp, grind =] theorem staticStateSpaceLTI_A (K : Y →L[ℂ] U) :
     (staticStateSpaceLTI K).A = 0 := rfl
+
 @[simp, grind =] theorem staticStateSpaceLTI_B (K : Y →L[ℂ] U) :
     (staticStateSpaceLTI K).B = 0 := rfl
+
 @[simp, grind =] theorem staticStateSpaceLTI_C (K : Y →L[ℂ] U) :
     (staticStateSpaceLTI K).C = 0 := rfl
+
 @[simp, grind =] theorem staticStateSpaceLTI_D (K : Y →L[ℂ] U) :
     (staticStateSpaceLTI K).D = K := rfl
 
@@ -522,6 +534,7 @@ private def prodPUnitEquiv (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E
 
 @[simp] private theorem prodPUnitEquiv_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (p : E × PUnit) : prodPUnitEquiv E p = p.1 := rfl
+
 @[simp] private theorem prodPUnitEquiv_symm_apply {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (x : E) : (prodPUnitEquiv E).symm x = (x, 0) := rfl
 

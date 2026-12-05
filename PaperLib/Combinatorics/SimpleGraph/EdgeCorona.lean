@@ -70,10 +70,13 @@ lemma edgeCorona_def (G : SimpleGraph V) (H : SimpleGraph W) :
 
 @[simp, grind =] lemma edgeCorona_adj_inl_inl {u v : V} :
     (G.edgeCorona H).Adj (Sum.inl u) (Sum.inl v) ↔ G.Adj u v := Iff.rfl
+
 @[simp, grind =] lemma edgeCorona_adj_inl_inr {u : V} {p : G.edgeSet × W} :
     (G.edgeCorona H).Adj (Sum.inl u) (Sum.inr p) ↔ u ∈ p.1.1 := Iff.rfl
+
 @[simp, grind =] lemma edgeCorona_adj_inr_inl {p : G.edgeSet × W} {v : V} :
     (G.edgeCorona H).Adj (Sum.inr p) (Sum.inl v) ↔ v ∈ p.1.1 := Iff.rfl
+
 @[simp, grind =] lemma edgeCorona_adj_inr_inr {p q : G.edgeSet × W} :
     (G.edgeCorona H).Adj (Sum.inr p) (Sum.inr q) ↔ p.1 = q.1 ∧ H.Adj p.2 q.2 := Iff.rfl
 
@@ -137,19 +140,23 @@ isomorphisms. -/
 
 @[simp] lemma Iso.edgeCoronaCongr_apply_inl (e₁ : G ≃g G') (e₂ : H ≃g H') (u : V) :
     Iso.edgeCoronaCongr e₁ e₂ (Sum.inl u) = Sum.inl (e₁ u) := rfl
+
 @[simp] lemma Iso.edgeCoronaCongr_apply_inr (e₁ : G ≃g G') (e₂ : H ≃g H') (p : G.edgeSet × W) :
     Iso.edgeCoronaCongr e₁ e₂ (Sum.inr p) = Sum.inr (e₁.mapEdgeSet p.1, e₂ p.2) := rfl
+
 @[simp] lemma Iso.edgeCoronaCongr_symm (e₁ : G ≃g G') (e₂ : H ≃g H') :
     (Iso.edgeCoronaCongr e₁ e₂).symm = Iso.edgeCoronaCongr e₁.symm e₂.symm := by
   ext (u | ⟨⟨q, hq⟩, w⟩)
   · rfl
   · change Sum.inr (e₁.mapEdgeSet.symm ⟨q, hq⟩, e₂.symm w) = _; rw [Iso.mapEdgeSet_symm]; rfl
+
 @[simp] lemma Iso.edgeCoronaCongr_refl (G : SimpleGraph V) (H : SimpleGraph W) :
     Iso.edgeCoronaCongr (Iso.refl (G := G)) (Iso.refl (G := H)) = Iso.refl := by
   ext (u | ⟨⟨q, hq⟩, w⟩)
   · rfl
   · change Sum.inr ((Iso.refl (G := G)).mapEdgeSet ⟨q, hq⟩, w) = Sum.inr (⟨q, hq⟩, w)
     congr 2; ext1; simp
+
 lemma Iso.edgeCoronaCongr_trans (e₁ : G ≃g G') (e₂ : H ≃g H')
     (f₁ : G' ≃g G'') (f₂ : H' ≃g H'') :
     (Iso.edgeCoronaCongr e₁ e₂).trans (Iso.edgeCoronaCongr f₁ f₂) =
@@ -250,6 +257,7 @@ theorem ncard_neighborSet_edgeCorona_inr (G : SimpleGraph V) (H : SimpleGraph W)
 
 @[simp] lemma edgeCoronaIsEmptyIso_apply_inl (G : SimpleGraph V) (H : SimpleGraph W) [IsEmpty W]
     (u : V) : edgeCoronaIsEmptyIso G H (Sum.inl u) = u := rfl
+
 @[simp] lemma edgeCoronaIsEmptyIso_symm_apply (G : SimpleGraph V) (H : SimpleGraph W) [IsEmpty W]
     (u : V) : (edgeCoronaIsEmptyIso G H).symm u = Sum.inl u := rfl
 
@@ -264,6 +272,7 @@ theorem ncard_neighborSet_edgeCorona_inr (G : SimpleGraph V) (H : SimpleGraph W)
 
 @[simp] lemma edgeCoronaEmptyBaseIso_apply_inl (G : SimpleGraph V) (H : SimpleGraph W)
     [IsEmpty G.edgeSet] (u : V) : edgeCoronaEmptyBaseIso G H (Sum.inl u) = u := rfl
+
 @[simp] lemma edgeCoronaEmptyBaseIso_symm_apply (G : SimpleGraph V) (H : SimpleGraph W)
     [IsEmpty G.edgeSet] (u : V) : (edgeCoronaEmptyBaseIso G H).symm u = Sum.inl u := rfl
 
@@ -806,8 +815,10 @@ private lemma completeGraph_edgeSet_ncard (n : ℕ) :
 
 private lemma k3Label_mem : ∀ a b : Fin 3, a ≠ b → 1 ≤ a.val + b.val ∧ a.val + b.val ≤ 3 := by
   decide
+
 private lemma k3Label_inj : ∀ a₁ b₁ a₂ b₂ : Fin 3,
     a₁ ≠ b₁ → a₂ ≠ b₂ → a₁.val + b₁.val = a₂.val + b₂.val → s(a₁, b₁) = s(a₂, b₂) := by decide
+
 private lemma k3Label_surj :
     ∀ k : Fin 4, 1 ≤ k.val → ∃ a b : Fin 3, a ≠ b ∧ a.val + b.val = k.val := by decide
 
@@ -845,9 +856,12 @@ private def k4Label (a b : Fin 4) : ℕ := match a, b with
   | _, _ => 0
 
 private lemma k4Label_symm : ∀ a b : Fin 4, k4Label b a = k4Label a b := by decide
+
 private lemma k4Label_mem : ∀ a b : Fin 4, a ≠ b → 1 ≤ k4Label a b ∧ k4Label a b ≤ 6 := by decide
+
 private lemma k4Label_inj : ∀ a₁ b₁ a₂ b₂ : Fin 4,
     a₁ ≠ b₁ → a₂ ≠ b₂ → k4Label a₁ b₁ = k4Label a₂ b₂ → s(a₁, b₁) = s(a₂, b₂) := by decide
+
 private lemma k4Label_surj :
     ∀ k : Fin 7, 1 ≤ k.val → ∃ a b : Fin 4, a ≠ b ∧ k4Label a b = k.val := by decide
 

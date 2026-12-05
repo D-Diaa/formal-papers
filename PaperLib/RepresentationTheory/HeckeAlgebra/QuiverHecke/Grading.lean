@@ -302,28 +302,35 @@ private noncomputable def locToAlgHom : RingQuot (LocRel R Q n) →ₐ[R] Quiver
 
 private noncomputable def locMk (g : LocGen I n) : RingQuot (LocRel R Q n) :=
   RingQuot.mkAlgHom R (LocRel R Q n) (FreeAlgebra.ι R g)
+
 private lemma locMk_def (g : LocGen I n) :
     locMk R Q n g = RingQuot.mkAlgHom R (LocRel R Q n) (FreeAlgebra.ι R g) := (rfl)
+
 private lemma locMk_rel {a b : FreeAlgebra R (LocGen I n)} (h : LocRel R Q n a b) :
     RingQuot.mkAlgHom R (LocRel R Q n) a = RingQuot.mkAlgHom R (LocRel R Q n) b :=
   RingQuot.mkAlgHom_rel R h
 
 private lemma locMk_sum_e : (∑ i : Fin n → I, locMk R Q n (.e i)) = 1 := by
   simpa only [map_sum, map_one, locMk] using locMk_rel R Q n LocRel.sum_e
+
 private lemma locMk_e_mul_e (i j : Fin n → I) :
     locMk R Q n (.e i) * locMk R Q n (.e j) = if i = j then locMk R Q n (.e i) else 0 := by
   have h := locMk_rel R Q n (LocRel.e_mul_e i j)
   rw [map_mul] at h; refine h.trans ?_; split_ifs <;> simp [locMk]
+
 private lemma locMk_e_mul_y_self (k : Fin n) (j : Fin n → I) :
     locMk R Q n (.e j) * locMk R Q n (.y k j) = locMk R Q n (.y k j) := by
   simpa only [map_mul, locMk] using locMk_rel R Q n (LocRel.e_mul_y k j)
+
 private lemma locMk_y_mul_e_self (k : Fin n) (j : Fin n → I) :
     locMk R Q n (.y k j) * locMk R Q n (.e j) = locMk R Q n (.y k j) := by
   simpa only [map_mul, locMk] using locMk_rel R Q n (LocRel.y_mul_e k j)
+
 private lemma locMk_e_mul_psi_self (r : Fin (n - 1)) (j : Fin n → I) :
     locMk R Q n (.e (QuiverHecke.permAct (TauCeti.BraidGroup.transposition r) j)) *
       locMk R Q n (.psi r j) = locMk R Q n (.psi r j) := by
   simpa only [map_mul, locMk] using locMk_rel R Q n (LocRel.e_mul_psi r j)
+
 private lemma locMk_psi_mul_e_self (r : Fin (n - 1)) (j : Fin n → I) :
     locMk R Q n (.psi r j) * locMk R Q n (.e j) = locMk R Q n (.psi r j) := by
   simpa only [map_mul, locMk] using locMk_rel R Q n (LocRel.psi_mul_e r j)
@@ -484,8 +491,10 @@ private noncomputable def algToLocHom : QuiverHeckeAlgebra R Q n →ₐ[R] RingQ
 
 @[simp] private lemma locToAlgHom_locMk_e (i : Fin n → I) :
     locToAlgHom R Q n (locMk R Q n (.e i)) = e R Q i := by simp [locToAlgHom, locMk]
+
 @[simp] private lemma locToAlgHom_locMk_y (k : Fin n) (i : Fin n → I) :
     locToAlgHom R Q n (locMk R Q n (.y k i)) = y R Q k * e R Q i := by simp [locToAlgHom, locMk]
+
 @[simp] private lemma locToAlgHom_locMk_psi (r : Fin (n - 1)) (i : Fin n → I) :
     locToAlgHom R Q n (locMk R Q n (.psi r i)) = psi R Q r * e R Q i := by
   simp [locToAlgHom, locMk]

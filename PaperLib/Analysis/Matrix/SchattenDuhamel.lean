@@ -1272,12 +1272,16 @@ theorem norm_iteratedFDeriv_trace_exp_diagonal_fin_two_eq (k : ℕ) (a b : ℝ) 
     Complex.ofReal_re]; simp [Y, hnorm1]
 
 private def pauliZ : Matrix (Fin 2) (Fin 2) ℂ := diagonal ![(1 : ℂ), (-1 : ℂ)]
+
 private def pauliX : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦ if i ≠ j then (1 : ℂ) else 0
+
 private lemma isHermitian_pauliZ : pauliZ.IsHermitian := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ]
+
 private lemma isHermitian_pauliX : pauliX.IsHermitian := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [pauliX]
+
 private lemma norm_pauliX : ‖pauliX‖ = 1 := by
   have hsq : pauliXᴴ * pauliX = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [pauliX, Matrix.mul_apply, Fin.sum_univ_two]
@@ -1285,6 +1289,7 @@ private lemma norm_pauliX : ‖pauliX‖ = 1 := by
     rw [← l2_opNorm_conjTranspose_mul_self, hsq, ← Matrix.diagonal_one, Matrix.l2_opNorm_diagonal]
     exact le_antisymm ((pi_norm_le_iff_of_nonneg zero_le_one).mpr fun i ↦ by simp) (by simp)
   nlinarith [norm_nonneg pauliX]
+
 private lemma exp_smul_pauliZ (s : ℝ) :
     NormedSpace.exp (s • pauliZ) = diagonal ![(Real.exp s : ℂ), (Real.exp (-s) : ℂ)] := by
   have hsmul : s • pauliZ = diagonal ![(s : ℂ), ((-s : ℝ) : ℂ)] := by

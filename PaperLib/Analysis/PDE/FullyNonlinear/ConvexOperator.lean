@@ -146,21 +146,25 @@ private lemma tendsto_secondSymmDiffQuot_real {g : ℝ → ℝ} (hg : ContDiffAt
 private lemma diffAt_fderiv_of_c2 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) : DifferentiableAt ℝ (fderiv ℝ f) x :=
   (hf.fderiv_right (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)).differentiableAt (by simp)
+
 private lemma dirDeriv_eq_fderiv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℝ) (a b x : E) (hf : DifferentiableAt ℝ (fderiv ℝ f) x) :
     fderiv ℝ (fun y ↦ fderiv ℝ f y a) x b = fderiv ℝ (fderiv ℝ f) x b a :=
   congrArg (fun L : E →L[ℝ] ℝ ↦ L b)
     (((ContinuousLinearMap.apply ℝ ℝ a).hasFDerivAt.comp x hf.hasFDerivAt).fderiv)
+
 private lemma contDiffAt_dirDeriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} {x : E} {n : WithTop ℕ∞} (hf : ContDiffAt ℝ (n + 1) f x) (a : E) :
     ContDiffAt ℝ n (fun y ↦ fderiv ℝ f y a) x :=
   (ContinuousLinearMap.apply ℝ ℝ a).contDiff.contDiffAt.comp x (hf.fderiv_right le_rfl)
+
 private lemma dirDeriv_swap_at {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (a b : E) :
     fderiv ℝ (fun y ↦ fderiv ℝ f y a) x b = fderiv ℝ (fun y ↦ fderiv ℝ f y b) x a := by
   rw [dirDeriv_eq_fderiv f a b x (diffAt_fderiv_of_c2 hf),
     dirDeriv_eq_fderiv f b a x (diffAt_fderiv_of_c2 hf)]
   exact hf.isSymmSndFDerivAt (by simp) b a
+
 private lemma dirDeriv_swap_eventually {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (a b : E) :
     (fun y ↦ fderiv ℝ (fun z ↦ fderiv ℝ f z a) y b) =ᶠ[𝓝 x]
@@ -204,12 +208,14 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 def IsUniformlyElliptic (lam Lam : ℝ) (F : Matrix ι ι ℝ → ℝ) : Prop :=
   0 < lam ∧ lam ≤ Lam ∧ ∀ ⦃M N : Matrix ι ι ℝ⦄, M.IsSymm → N.IsSymm →
     pucciMin lam Lam (M - N) ≤ F M - F N ∧ F M - F N ≤ pucciMax lam Lam (M - N)
+
 /-- Definitional unfolding of `PaperLib.FullyNonlinearElliptic.IsUniformlyElliptic`. -/
 theorem isUniformlyElliptic_def (lam Lam : ℝ) (F : Matrix ι ι ℝ → ℝ) :
     IsUniformlyElliptic lam Lam F =
       (0 < lam ∧ lam ≤ Lam ∧ ∀ ⦃M N : Matrix ι ι ℝ⦄, M.IsSymm → N.IsSymm →
         pucciMin lam Lam (M - N) ≤ F M - F N ∧ F M - F N ≤ pucciMax lam Lam (M - N)) := by
   rw [IsUniformlyElliptic]
+
 /-- Characterization of `PaperLib.FullyNonlinearElliptic.IsUniformlyElliptic`. -/
 @[grind =] theorem isUniformlyElliptic_iff {lam Lam : ℝ} {F : Matrix ι ι ℝ → ℝ} :
     IsUniformlyElliptic lam Lam F ↔
@@ -223,20 +229,26 @@ variable {lam Lam lam' Lam' : ℝ} {F : Matrix ι ι ℝ → ℝ}
 
 /-- The lower ellipticity constant is strictly positive. -/
 @[grind →] theorem pos (h : IsUniformlyElliptic lam Lam F) : 0 < lam := h.1
+
 /-- The lower ellipticity constant is at most the upper ellipticity constant. -/
 @[grind →] theorem le (h : IsUniformlyElliptic lam Lam F) : lam ≤ Lam := h.2.1
+
 /-- The upper ellipticity constant is strictly positive. -/
 theorem upper_pos (h : IsUniformlyElliptic lam Lam F) : 0 < Lam := h.pos.trans_le h.le
+
 /-- Two-sided Pucci increment bounds for symmetric matrices `M, N`. -/
 theorem bounds (h : IsUniformlyElliptic lam Lam F) {M N : Matrix ι ι ℝ} (hM : M.IsSymm)
     (hN : N.IsSymm) :
     pucciMin lam Lam (M - N) ≤ F M - F N ∧ F M - F N ≤ pucciMax lam Lam (M - N) := h.2.2 hM hN
+
 /-- Lower Pucci increment bound for symmetric matrices `M, N`. -/
 theorem lower_bound (h : IsUniformlyElliptic lam Lam F) {M N : Matrix ι ι ℝ} (hM : M.IsSymm)
     (hN : N.IsSymm) : pucciMin lam Lam (M - N) ≤ F M - F N := (h.bounds hM hN).1
+
 /-- Upper Pucci increment bound for symmetric matrices `M, N`. -/
 theorem upper_bound (h : IsUniformlyElliptic lam Lam F) {M N : Matrix ι ι ℝ} (hM : M.IsSymm)
     (hN : N.IsSymm) : F M - F N ≤ pucciMax lam Lam (M - N) := (h.bounds hM hN).2
+
 /-- Widening `[lam, Lam]` to `[lam', Lam']` preserves uniform ellipticity. -/
 theorem mono (h : IsUniformlyElliptic lam Lam F) (hlam' : 0 < lam')
     (hlo : lam' ≤ lam) (hhi : Lam ≤ Lam') : IsUniformlyElliptic lam' Lam' F := by
@@ -246,11 +258,13 @@ theorem mono (h : IsUniformlyElliptic lam Lam F) (hlam' : 0 < lam')
   rw [pucciMin_eq_mul_matrixPosPartTrace_sub, pucciMax_eq_mul_matrixPosPartTrace_sub] at hb ⊢
   exact ⟨by nlinarith [matrixPosPartTrace_nonneg (M - N), matrixNegPartTrace_nonneg (M - N)],
     by nlinarith [matrixPosPartTrace_nonneg (M - N), matrixNegPartTrace_nonneg (M - N)]⟩
+
 /-- Shifting `F` by an additive constant preserves uniform ellipticity. -/
 theorem add_const (h : IsUniformlyElliptic lam Lam F) (c : ℝ) :
     IsUniformlyElliptic lam Lam (fun M ↦ F M + c) :=
   isUniformlyElliptic_iff.mpr
     ⟨h.pos, h.le, fun {_ _} hM hN ↦ by simpa [add_sub_add_right_eq_sub] using h.bounds hM hN⟩
+
 /-- Scaling `F` by `c > 0` scales the ellipticity constants by `c`. -/
 theorem smul (h : IsUniformlyElliptic lam Lam F) {c : ℝ} (hc : 0 < c) :
     IsUniformlyElliptic (c * lam) (c * Lam) (fun M ↦ c * F M) := by
@@ -259,17 +273,20 @@ theorem smul (h : IsUniformlyElliptic lam Lam F) {c : ℝ} (hc : 0 < c) :
   have hb := h.bounds hM hN
   rw [pucciMin_eq_mul_matrixPosPartTrace_sub, pucciMax_eq_mul_matrixPosPartTrace_sub] at hb ⊢
   exact ⟨by nlinarith, by nlinarith⟩
+
 /-- Dual reflection `M ↦ -F (-M)` preserves `(λ, Λ)`-uniform ellipticity. -/
 theorem neg_neg (h : IsUniformlyElliptic lam Lam F) :
     IsUniformlyElliptic lam Lam (fun M ↦ -F (-M)) := by
   rw [isUniformlyElliptic_iff]; refine ⟨h.pos, h.le, fun {M N} hM hN ↦ ?_⟩
   have hb := h.bounds hN.neg hM.neg
   rw [show -N - -M = M - N by abel] at hb; exact ⟨by linarith [hb.1], by linarith [hb.2]⟩
+
 /-- Uniformly elliptic operators are monotone in the Loewner order on symmetric matrices. -/
 theorem mono_loewner (h : IsUniformlyElliptic lam Lam F) {M N : Matrix ι ι ℝ}
     (hM : M.IsSymm) (hN : N.IsSymm) (hle : M ≤ N) : F M ≤ F N := by
   linarith [mul_trace_le_pucciMin_and_nonneg_of_nonneg h.pos.le h.le
     (Matrix.nonneg_iff_posSemidef.mpr (Matrix.le_iff.mp hle)), h.lower_bound hN hM]
+
 /-- Uniformly elliptic operators are continuous on the subspace of symmetric matrices. -/
 theorem continuousOn_symm (h : IsUniformlyElliptic lam Lam F) :
     ContinuousOn F {M : Matrix ι ι ℝ | M.IsSymm} := by
@@ -341,23 +358,27 @@ theorem isUniformlyElliptic_trace {lam Lam : ℝ} (hlam : 0 < lam) (hlo : lam �
     pucciMin_eq_mul_matrixPosPartTrace_sub, pucciMax_eq_mul_matrixPosPartTrace_sub]
   exact ⟨by nlinarith [matrixPosPartTrace_nonneg (M - N), matrixNegPartTrace_nonneg (M - N)],
     by nlinarith [matrixPosPartTrace_nonneg (M - N), matrixNegPartTrace_nonneg (M - N)]⟩
+
 /-- Pucci's maximal operator `pucciMax lam Lam` is `(λ, Λ)`-uniformly elliptic for `0 < λ ≤ Λ`. -/
 theorem isUniformlyElliptic_pucciMax {lam Lam : ℝ} (hlam : 0 < lam) (hle : lam ≤ Lam) :
     IsUniformlyElliptic lam Lam (pucciMax (ι := ι) lam Lam) :=
   isUniformlyElliptic_iff.mpr ⟨hlam, hle, fun {_ _} _ _ ↦
     ⟨pucciMin_sub_le_pucciMax_sub_pucciMax hle _ _,
       pucciMax_sub_pucciMax_le_pucciMax_sub hle _ _⟩⟩
+
 /-- Pucci's minimal operator `pucciMin lam Lam` is `(λ, Λ)`-uniformly elliptic for `0 < λ ≤ Λ`. -/
 theorem isUniformlyElliptic_pucciMin {lam Lam : ℝ} (hlam : 0 < lam) (hle : lam ≤ Lam) :
     IsUniformlyElliptic lam Lam (pucciMin (ι := ι) lam Lam) :=
   isUniformlyElliptic_iff.mpr ⟨hlam, hle, fun {_ _} _ _ ↦
     ⟨pucciMin_sub_le_pucciMin_sub_pucciMin hle _ _,
       pucciMin_sub_pucciMin_le_pucciMax_sub hle _ _⟩⟩
+
 /-- Pucci's maximal operator `pucciMax lam Lam` is convex on `Set.univ` whenever `lam ≤ Lam`. -/
 theorem convexOn_univ_pucciMax {lam Lam : ℝ} (hle : lam ≤ Lam) :
     ConvexOn ℝ Set.univ (pucciMax (ι := ι) lam Lam) :=
   ⟨convex_univ, fun _ _ _ _ _ _ ha hb _ ↦ (pucciMax_add_le hle _ _).trans_eq (by
     rw [pucciMax_smul_of_nonneg hle ha, pucciMax_smul_of_nonneg hle hb]; simp [smul_eq_mul])⟩
+
 /-- Pucci's maximal operator `pucciMax lam Lam` is convex on symmetric matrices when `lam ≤ Lam`. -/
 theorem convexOn_symm_pucciMax {lam Lam : ℝ} (hle : lam ≤ Lam) :
     ConvexOn ℝ {M : Matrix ι ι ℝ | M.IsSymm} (pucciMax (ι := ι) lam Lam) :=
@@ -376,26 +397,31 @@ variable {lam Lam : ℝ} {F : Matrix ι ι ℝ → ℝ} {M₁ M₂ : Matrix ι �
 theorem pucciMin_sub_nonpos_of_eq (hF : IsUniformlyElliptic lam Lam F) (hM₁ : M₁.IsSymm)
     (hM₂ : M₂.IsSymm) (heq : F M₁ = F M₂) : pucciMin lam Lam (M₂ - M₁) ≤ 0 := by
   linarith [hF.lower_bound hM₂ hM₁]
+
 /-- On any level set `F M₁ = F M₂` of a uniformly elliptic operator, `0 ≤ ℳ⁺(M₂ - M₁)`. -/
 theorem pucciMax_sub_nonneg_of_eq (hF : IsUniformlyElliptic lam Lam F) (hM₁ : M₁.IsSymm)
     (hM₂ : M₂.IsSymm) (heq : F M₁ = F M₂) : 0 ≤ pucciMax lam Lam (M₂ - M₁) := by
   linarith [hF.upper_bound hM₂ hM₁]
+
 /-- Level-set spectral trace comparability: `tr⁺(M₂ - M₁) ≤ (Λ / λ) · tr⁻(M₂ - M₁)`. -/
 theorem matrixPosPartTrace_le_of_eq (hF : IsUniformlyElliptic lam Lam F) (hM₁ : M₁.IsSymm)
     (hM₂ : M₂.IsSymm) (heq : F M₁ = F M₂) :
     matrixPosPartTrace (M₂ - M₁) ≤ (Lam / lam) * matrixNegPartTrace (M₂ - M₁) :=
   matrixPosPartTrace_le_of_pucciMin_nonpos hF.pos (pucciMin_sub_nonpos_of_eq hF hM₁ hM₂ heq)
+
 /-- Level-set spectral trace comparability: `(λ / Λ) · tr⁺(M₂ - M₁) ≤ tr⁻(M₂ - M₁)`. -/
 theorem mul_matrixPosPartTrace_le_of_eq (hF : IsUniformlyElliptic lam Lam F) (hM₁ : M₁.IsSymm)
     (hM₂ : M₂.IsSymm) (heq : F M₁ = F M₂) :
     (lam / Lam) * matrixPosPartTrace (M₂ - M₁) ≤ matrixNegPartTrace (M₂ - M₁) :=
   mul_matrixPosPartTrace_le_of_pucciMin_nonpos hF.upper_pos
     (pucciMin_sub_nonpos_of_eq hF hM₁ hM₂ heq)
+
 /-- Level-set spectral trace comparability: `tr⁻(M₂ - M₁) ≤ (Λ / λ) · tr⁺(M₂ - M₁)`. -/
 theorem matrixNegPartTrace_le_of_eq (hF : IsUniformlyElliptic lam Lam F) (hM₁ : M₁.IsSymm)
     (hM₂ : M₂.IsSymm) (heq : F M₁ = F M₂) :
     matrixNegPartTrace (M₂ - M₁) ≤ (Lam / lam) * matrixPosPartTrace (M₂ - M₁) :=
   matrixNegPartTrace_le_of_pucciMax_nonneg hF.pos (pucciMax_sub_nonneg_of_eq hF hM₁ hM₂ heq)
+
 /-- Level-set spectral trace comparability: `(λ / Λ) · tr⁻(M₂ - M₁) ≤ tr⁺(M₂ - M₁)`. -/
 theorem mul_matrixNegPartTrace_le_of_eq (hF : IsUniformlyElliptic lam Lam F) (hM₁ : M₁.IsSymm)
     (hM₂ : M₂.IsSymm) (heq : F M₁ = F M₂) :
@@ -413,35 +439,43 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Pure directional second derivative `u_{σσ}(x) := D²u(x)(σ, σ)`. -/
 def pureSecondDeriv (u : E → ℝ) (σ : E) (x : E) : ℝ := fderiv ℝ (fderiv ℝ u) x σ σ
+
 /-- Definitional unfolding of `PaperLib.FullyNonlinearElliptic.pureSecondDeriv`. -/
 theorem pureSecondDeriv_def (u : E → ℝ) (σ : E) (x : E) :
     pureSecondDeriv u σ x = fderiv ℝ (fderiv ℝ u) x σ σ := by rw [pureSecondDeriv]
+
 /-- Evaluating `pureSecondDeriv` in the zero direction gives `0`. -/
 @[simp, grind =] theorem pureSecondDeriv_zero_dir (u : E → ℝ) (x : E) :
     pureSecondDeriv u 0 x = 0 := by rw [pureSecondDeriv_def]; simp
+
 /-- Negating the direction leaves `pureSecondDeriv` unchanged. -/
 @[simp, grind =] theorem pureSecondDeriv_neg_dir (u : E → ℝ) (σ x : E) :
     pureSecondDeriv u (-σ) x = pureSecondDeriv u σ x := by
   rw [pureSecondDeriv_def, pureSecondDeriv_def]; simp
+
 /-- Scaling the direction by `c` scales `pureSecondDeriv` by `c²`. -/
 theorem pureSecondDeriv_smul_dir (u : E → ℝ) (c : ℝ) (σ x : E) :
     pureSecondDeriv u (c • σ) x = c ^ 2 * pureSecondDeriv u σ x := by
   rw [pureSecondDeriv_def, pureSecondDeriv_def]; simp only [map_smul, smul_apply, smul_eq_mul]; ring
+
 /-- Adding a constant to `u` leaves `pureSecondDeriv` unchanged. -/
 @[simp] theorem pureSecondDeriv_add_const (u : E → ℝ) (c : ℝ) (σ x : E) :
     pureSecondDeriv (fun y ↦ u y + c) σ x = pureSecondDeriv u σ x := by
   rw [pureSecondDeriv_def, pureSecondDeriv_def,
     show fderiv ℝ (fun y ↦ u y + c) = fderiv ℝ u from funext fun _ ↦ fderiv_add_const c]
+
 /-- Scaling `u` by `c` scales `pureSecondDeriv` by `c`. -/
 theorem pureSecondDeriv_const_smul (u : E → ℝ) (c : ℝ) (σ x : E) :
     pureSecondDeriv (fun y ↦ c * u y) σ x = c * pureSecondDeriv u σ x := by
   rw [pureSecondDeriv_def, pureSecondDeriv_def,
     show fderiv ℝ (fun y ↦ c * u y) = fun y ↦ c • fderiv ℝ u y from
       funext fun y ↦ fderiv_const_smul_fun c u y, fderiv_const_smul_fun]; simp [smul_eq_mul]
+
 /-- Negating `u` negates `pureSecondDeriv`. -/
 @[simp] theorem pureSecondDeriv_neg (u : E → ℝ) (σ x : E) :
     pureSecondDeriv (fun y ↦ -u y) σ x = -pureSecondDeriv u σ x := by
   simpa using pureSecondDeriv_const_smul u (-1) σ x
+
 /-- Translation and scaling rule for `pureSecondDeriv`, unconditional in `u` and `R`. -/
 theorem pureSecondDeriv_comp_add_smul (u : E → ℝ) (x₀ σ y : E) (R : ℝ) :
     pureSecondDeriv (fun z ↦ u (x₀ + R • z)) σ y = R ^ 2 * pureSecondDeriv u σ (x₀ + R • y) := by
@@ -454,6 +488,7 @@ theorem pureSecondDeriv_comp_add_smul (u : E → ℝ) (x₀ σ y : E) (R : ℝ) 
         funext fun z ↦ fderiv_comp_add_smul u x₀ z hR,
       fderiv_const_smul_fun, fderiv_comp_add_smul (fderiv ℝ u) x₀ y hR]
     simp [smul_eq_mul]; ring
+
 /-- If `u` is `C^{n+2}` on an open set `Ω`, then `pureSecondDeriv u σ` is `C^n` on `Ω`. -/
 theorem contDiffOn_pureSecondDeriv {n : WithTop ℕ∞} {u : E → ℝ} {Ω : Set E}
     (hu : ContDiffOn ℝ (n + 2) u Ω) (hΩ : IsOpen Ω) (σ : E) :
@@ -694,17 +729,20 @@ variable {ι : Type*} [DecidableEq ι]
 /-- Symmetrized Fréchet linearization matrix `a_{ij}(M) = (F_{ij}(M) + F_{ji}(M)) / 2`. -/
 def linearizedMatrix (F : Matrix ι ι ℝ → ℝ) (M : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   coefficientSymmetricPart (Matrix.of fun i j ↦ fderiv ℝ F M (Matrix.single i j 1))
+
 /-- Definitional unfolding of `PaperLib.FullyNonlinearElliptic.linearizedMatrix`. -/
 theorem linearizedMatrix_def (F : Matrix ι ι ℝ → ℝ) (M : Matrix ι ι ℝ) :
     linearizedMatrix F M =
       coefficientSymmetricPart (Matrix.of fun i j ↦ fderiv ℝ F M (Matrix.single i j 1)) := by
   rw [linearizedMatrix]
+
 /-- Entry evaluation of `PaperLib.FullyNonlinearElliptic.linearizedMatrix`. -/
 @[simp, grind =] theorem linearizedMatrix_apply (F : Matrix ι ι ℝ → ℝ) (M : Matrix ι ι ℝ)
     (i j : ι) :
     linearizedMatrix F M i j =
       (fderiv ℝ F M (Matrix.single i j 1) + fderiv ℝ F M (Matrix.single j i 1)) / 2 := by
   rw [linearizedMatrix_def, coefficientSymmetricPart_apply, Matrix.of_apply, Matrix.of_apply]
+
 /-- The linearized matrix `linearizedMatrix F M` is always symmetric. -/
 theorem linearizedMatrix_isSymm (F : Matrix ι ι ℝ → ℝ) (M : Matrix ι ι ℝ) :
     (linearizedMatrix F M).IsSymm := by
@@ -847,6 +885,7 @@ section Witnesses
 
 private def fin2Diag : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then 1 else -1
+
 private lemma fin2Diag_traces :
     matrixPosPartTrace fin2Diag = 1 ∧ matrixNegPartTrace fin2Diag = 1 :=
   ⟨by rw [fin2Diag, matrixPosPartTrace_diagonal, Fin.sum_univ_two]; norm_num,

@@ -370,19 +370,23 @@ defined as half the doubled total linking number of the oriented closure of any 
 word. -/
 def totalLinkingNumber (β : MarkovBraid) : ℤ :=
   liftWord (fun w ↦ w.closure.doubledTotalLinkingNumber / 2) β
+
 /-- Defining equation for `PaperLib.MarkovBraid.totalLinkingNumber`. -/
 theorem totalLinkingNumber_def (β : MarkovBraid) :
     totalLinkingNumber β = liftWord (fun w ↦ w.closure.doubledTotalLinkingNumber / 2) β := (rfl)
+
 /-- Any braid word representing `β` computes `totalLinkingNumber β`. -/
 theorem totalLinkingNumber_eq_of_toBraid_eq {β : MarkovBraid}
     {w : BraidWord (β.predStrands + 1)} (hw : w.toBraid = β.braid) :
     totalLinkingNumber β = w.closure.doubledTotalLinkingNumber / 2 :=
   liftWord_eq_of_toBraid_eq (fun u ↦ u.closure.doubledTotalLinkingNumber / 2)
     (fun h ↦ congrArg (· / 2) (doubledTotalLinkingNumber_closure_eq_of_toBraid_eq h)) hw
+
 /-- Evaluating `totalLinkingNumber` on a braid presented by a word `w`. -/
 @[simp] theorem totalLinkingNumber_mk {n : ℕ} (w : BraidWord (n + 1)) :
     totalLinkingNumber ⟨n, w.toBraid⟩ = w.closure.doubledTotalLinkingNumber / 2 :=
   totalLinkingNumber_eq_of_toBraid_eq rfl
+
 /-- Twice `totalLinkingNumber ⟨n, w.toBraid⟩` recovers `w.closure.doubledTotalLinkingNumber`
 exactly, with zero floor-division truncation. -/
 theorem two_mul_totalLinkingNumber_mk {n : ℕ} (w : BraidWord (n + 1)) :
@@ -406,11 +410,13 @@ namespace MarkovQuotient
 /-- The **total linking number** descended to Markov equivalence classes in `MarkovQuotient`. -/
 def totalLinkingNumber : MarkovQuotient → ℤ :=
   Quotient.lift MarkovBraid.totalLinkingNumber fun _ _ h ↦ MarkovEquiv.totalLinkingNumber_eq h
+
 /-- Defining equation for `PaperLib.MarkovQuotient.totalLinkingNumber`. -/
 theorem totalLinkingNumber_def :
     totalLinkingNumber =
       Quotient.lift MarkovBraid.totalLinkingNumber fun _ _ h ↦
         MarkovEquiv.totalLinkingNumber_eq h := (rfl)
+
 /-- Evaluating `MarkovQuotient.totalLinkingNumber` on the quotient class of a Markov braid. -/
 @[simp, grind =] theorem totalLinkingNumber_toMarkovQuotient (β : MarkovBraid) :
     (MarkovBraid.toMarkovQuotient β).totalLinkingNumber = MarkovBraid.totalLinkingNumber β := (rfl)
@@ -744,6 +750,7 @@ namespace MarkovBraid
 /-- The **Casson invariant** $a_2(\beta) \in \mathbb{Z}$ of a closed braid $\beta$, defined as the
 degree-$2$ coefficient of its Conway polynomial $\nabla(\beta)$. -/
 def cassonInvariant (β : MarkovBraid) : ℤ := β.conwayPolynomial.coeff 2
+
 /-- Defining equation for `PaperLib.MarkovBraid.cassonInvariant`. -/
 theorem cassonInvariant_def (β : MarkovBraid) :
     cassonInvariant β = β.conwayPolynomial.coeff 2 := (rfl)
@@ -760,11 +767,13 @@ namespace MarkovQuotient
 /-- The **Casson invariant** descended to Markov equivalence classes in `MarkovQuotient`. -/
 def cassonInvariant : MarkovQuotient → ℤ :=
   Quotient.lift MarkovBraid.cassonInvariant fun _ _ h ↦ MarkovEquiv.cassonInvariant_eq h
+
 /-- Defining equation for `PaperLib.MarkovQuotient.cassonInvariant`. -/
 theorem cassonInvariant_def :
     cassonInvariant =
       Quotient.lift MarkovBraid.cassonInvariant fun _ _ h ↦
         MarkovEquiv.cassonInvariant_eq h := (rfl)
+
 /-- Evaluating `MarkovQuotient.cassonInvariant` on the quotient class of a Markov braid. -/
 @[simp, grind =] theorem cassonInvariant_toMarkovQuotient (β : MarkovBraid) :
     (MarkovBraid.toMarkovQuotient β).cassonInvariant = MarkovBraid.cassonInvariant β := (rfl)
@@ -892,11 +901,13 @@ $\beta$, defined as the `IntegralSquareMatrix.algebraicGenus` of the canonical i
 matrix of any all-level braid word representing $\beta$. -/
 def algebraicGenus (β : MarkovBraid) : ℕ :=
   (exists_toBraid_eq_and_usesAllLevels β.braid).choose.integralSeifertMatrix.algebraicGenus
+
 /-- Defining equation for `PaperLib.MarkovBraid.algebraicGenus`. -/
 theorem algebraicGenus_def (β : MarkovBraid) :
     algebraicGenus β =
       (exists_toBraid_eq_and_usesAllLevels β.braid).choose.integralSeifertMatrix.algebraicGenus :=
   (rfl)
+
 /-- Any all-level braid word representing `β` computes `algebraicGenus β`. -/
 theorem algebraicGenus_eq_of_toBraid_eq_and_usesAllLevels {β : MarkovBraid}
     {w : BraidWord (β.predStrands + 1)} (hw : w.toBraid = β.braid) (hu : w.UsesAllLevels) :
@@ -922,10 +933,12 @@ namespace MarkovQuotient
 /-- The **algebraic genus** descended to Markov equivalence classes in `MarkovQuotient`. -/
 def algebraicGenus : MarkovQuotient → ℕ :=
   Quotient.lift MarkovBraid.algebraicGenus fun _ _ h ↦ MarkovEquiv.algebraicGenus_eq h
+
 /-- Defining equation for `PaperLib.MarkovQuotient.algebraicGenus`. -/
 theorem algebraicGenus_def :
     algebraicGenus =
       Quotient.lift MarkovBraid.algebraicGenus fun _ _ h ↦ MarkovEquiv.algebraicGenus_eq h := (rfl)
+
 /-- Evaluating `MarkovQuotient.algebraicGenus` on the quotient class of a Markov braid. -/
 @[simp, grind =] theorem algebraicGenus_toMarkovQuotient (β : MarkovBraid) :
     (MarkovBraid.toMarkovQuotient β).algebraicGenus = MarkovBraid.algebraicGenus β := (rfl)
@@ -958,11 +971,13 @@ braid word $w$ whose canonical Seifert surface has first Betti number `#w.seifer
 def braidSeifertGenus (β : MarkovBraid) : ℕ :=
   sInf { g : ℕ | ∃ (m : ℕ) (w : BraidWord (m + 1)),
     MarkovEquiv β ⟨m, w.toBraid⟩ ∧ w.UsesAllLevels ∧ 2 * g = #w.seifertLoops }
+
 /-- Defining equation for `PaperLib.MarkovBraid.braidSeifertGenus`. -/
 theorem braidSeifertGenus_def (β : MarkovBraid) :
     braidSeifertGenus β =
       sInf { g : ℕ | ∃ (m : ℕ) (w : BraidWord (m + 1)),
         MarkovEquiv β ⟨m, w.toBraid⟩ ∧ w.UsesAllLevels ∧ 2 * g = #w.seifertLoops } := (rfl)
+
 /-- If `MarkovEquiv β ⟨m, w.toBraid⟩`, `w.UsesAllLevels`, and `2 * g = #w.seifertLoops`, then
 `braidSeifertGenus β ≤ g`. -/
 theorem braidSeifertGenus_le_of_markovEquiv {β : MarkovBraid} {m g : ℕ} {w : BraidWord (m + 1)}
@@ -990,11 +1005,13 @@ namespace MarkovQuotient
 /-- The **braided Seifert genus** descended to Markov equivalence classes in `MarkovQuotient`. -/
 def braidSeifertGenus : MarkovQuotient → ℕ :=
   Quotient.lift MarkovBraid.braidSeifertGenus fun _ _ h ↦ MarkovEquiv.braidSeifertGenus_eq h
+
 /-- Defining equation for `PaperLib.MarkovQuotient.braidSeifertGenus`. -/
 theorem braidSeifertGenus_def :
     braidSeifertGenus =
       Quotient.lift MarkovBraid.braidSeifertGenus fun _ _ h ↦
         MarkovEquiv.braidSeifertGenus_eq h := (rfl)
+
 /-- Evaluating `MarkovQuotient.braidSeifertGenus` on the quotient class of a Markov braid. -/
 @[simp, grind =] theorem braidSeifertGenus_toMarkovQuotient (β : MarkovBraid) :
     (MarkovBraid.toMarkovQuotient β).braidSeifertGenus = MarkovBraid.braidSeifertGenus β := (rfl)

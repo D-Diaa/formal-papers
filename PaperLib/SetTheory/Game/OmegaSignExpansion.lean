@@ -562,8 +562,10 @@ theorem exp_natCast_mul (n : ℕ) (x : K) : exp ((n : K) * x) = exp x ^ n := by
 
 @[simp, grind =] theorem exp_lt_exp_iff {x y : K} : exp x < exp y ↔ x < y :=
   exp_strictMono.lt_iff_lt
+
 @[simp, grind =] theorem exp_le_exp_iff {x y : K} : exp x ≤ exp y ↔ x ≤ y :=
   exp_strictMono.le_iff_le
+
 @[simp, grind =] theorem exp_inj {x y : K} : exp x = exp y ↔ x = y :=
   exp_strictMono.injective.eq_iff
 

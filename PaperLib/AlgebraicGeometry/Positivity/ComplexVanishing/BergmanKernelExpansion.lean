@@ -289,12 +289,15 @@ section ExactModels
 /-- Nonnegativity of `euclidNormSq d z`. -/
 theorem euclidNormSq_nonneg (d : ℕ) (z : Fin d → ℂ) : 0 ≤ euclidNormSq d z :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- `euclidNormSq d 0 = 0`. -/
 @[simp] theorem euclidNormSq_zero (d : ℕ) : euclidNormSq d 0 = 0 := by simp [euclidNormSq]
+
 /-- Coordinate split `euclidNormSq (d + 1) (Fin.cons c z) = ‖c‖² + ∑ j, ‖z j‖²`. -/
 theorem euclidNormSq_cons (d : ℕ) (c : ℂ) (z : Fin d → ℂ) :
     euclidNormSq (d + 1) (Fin.cons c z) = ‖c‖ ^ 2 + ∑ j : Fin d, ‖z j‖ ^ 2 := by
   simp [euclidNormSq, Fin.sum_univ_succ]
+
 /-- Scalar scaling `euclidNormSq d (c • z) = ‖c‖² * euclidNormSq d z`. -/
 theorem euclidNormSq_smul (d : ℕ) (c : ℂ) (z : Fin d → ℂ) :
     euclidNormSq d (c • z) = ‖c‖ ^ 2 * euclidNormSq d z := by
@@ -1294,6 +1297,7 @@ theorem projBergmanKernel_p1_deg_one_two :
   have hZ : ![(1 : ℂ), 0] ≠ 0 := fun h ↦ one_ne_zero (congrFun h 0)
   exact ⟨by rw [projBergmanKernel_eq 1 1 hZ]; simp [Nat.factorial],
     by rw [projBergmanKernel_eq 1 2 hZ]; simp [Nat.factorial]; ring⟩
+
 /-- Closed ground evaluation on $\mathbb{P}^2(\mathbb{C})$ at `Z = ![1, 0, 0]` and degrees
 `k = 1, 2`: `B_1^{ℙ^2} = 6 / π²` and `B_2^{ℙ^2} = 12 / π²`. -/
 theorem projBergmanKernel_p2_deg_one_two :
@@ -1302,6 +1306,7 @@ theorem projBergmanKernel_p2_deg_one_two :
   have hZ : ![(1 : ℂ), 0, 0] ≠ 0 := fun h ↦ one_ne_zero (congrFun h 0)
   exact ⟨by rw [projBergmanKernel_eq 2 1 hZ]; simp [Nat.factorial],
     by rw [projBergmanKernel_eq 2 2 hZ]; simp [Nat.factorial]; ring⟩
+
 /-- Closed Bargmann–Fock ground evaluation on $\mathbb{C}^1$ and $\mathbb{C}^2$ at `z = 0`,
 plus exact off-diagonal Gaussian decay at `(0, ![1])` for `k = 1`. -/
 theorem fockBergmanKernel_c1_c2_eval :
@@ -1311,6 +1316,7 @@ theorem fockBergmanKernel_c1_c2_eval :
   ⟨by rw [fockTruncatedBergmanKernel_zero 1 (by norm_num) 2]; ring,
    by rw [fockTruncatedBergmanKernel_zero 2 (by norm_num) 2]; ring,
    by rw [norm_fockOffDiagKernel 1 zero_le_one]; simp [euclidNormSq]⟩
+
 /-- **Sharpness of the $O(k^{d - 1})$ remainder**: on $\mathbb{P}^1(\mathbb{C})$, the
 subleading term `B_k^{ℙ^1}(![1, 0]) - k / π` equals `1 / π ≠ 0` for every `k`. -/
 theorem not_tendsto_projBergmanKernel_p1_sub_leading_zero :
@@ -1322,6 +1328,7 @@ theorem not_tendsto_projBergmanKernel_p1_sub_leading_zero :
     simp only [Finset.prod_range_one, pow_one, Nat.cast_add, Nat.cast_one]; ring
   simp_rw [hconst]
   exact fun hlim ↦ (div_pos one_pos Real.pi_pos).ne' (tendsto_nhds_unique tendsto_const_nhds hlim)
+
 /-- **Sharpness of the leading constant $1 / \pi^d$**: on $\mathbb{C}^1$ with rescaled
 curvature `λ = 2 ≠ 1`, the ratio `B_{2 k}^{Fock}(0) / (k / π)` is identically `2 ≠ 1`. -/
 theorem not_tendsto_fock_rescaled_ratio_one :
@@ -1338,6 +1345,7 @@ theorem not_tendsto_fock_rescaled_ratio_one :
   exact fun hlim ↦ by
     have heq : (2 : ℝ) = 1 := tendsto_nhds_unique tendsto_const_nhds (hlim.congr' hev)
     norm_num at heq
+
 /-- **Sharpness of basepoint-freeness**: on `ℂ` with the zero evaluation functional (a basepoint),
 the diagonal Bergman kernel vanishes identically even with a strictly positive metric weight. -/
 theorem bergmanKernel_zero_at_basepoint :

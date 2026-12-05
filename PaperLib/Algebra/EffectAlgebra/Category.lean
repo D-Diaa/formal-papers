@@ -58,6 +58,7 @@ instance instFunLike : FunLike (GEAHom E F) E F :=
   ⟨GEAHom.toFun, fun f g h ↦ by cases f; cases g; congr⟩
 
 @[ext] theorem ext {f g : GEAHom E F} (h : ∀ x : E, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] theorem coe_mk (f : E → F) (hf) : ⇑(GEAHom.mk f hf) = f := by rfl
 
 /-- Defined partial sums are preserved by any `GEAHom`. -/
@@ -76,17 +77,23 @@ def ofOrthoOadd (f : E → F) (hOrtho : ∀ ⦃a b : E⦄, Ortho a b → Ortho (
 /-- Every `GEAHom` preserves `0` (proved from `0 ⊕ 0 = 0` and left cancellation). -/
 @[simp, grind =] theorem map_zero (f : GEAHom E F) : f 0 = 0 :=
   oadd?_cancel (f.map_oadd?_eq_some (zero_oadd? (0 : E))) (oadd?_zero (f 0))
+
 theorem map_ortho (f : GEAHom E F) {a b : E} (h : Ortho a b) : Ortho (f a) (f b) :=
   (oadd?_eq_some_iff.mp (f.map_oadd?_eq_some (oadd?_eq_some h))).1
+
 theorem map_oadd (f : GEAHom E F) {a b : E} (h : Ortho a b) : f (oadd a b) = oadd (f a) (f b) :=
   (oadd?_eq_some_iff.mp (f.map_oadd?_eq_some (oadd?_eq_some h))).2.symm
+
 theorem map_oadd? (f : GEAHom E F) {a b : E} (h : Ortho a b) :
     oadd? (f a) (f b) = (oadd? a b).map f := by
   rw [oadd?_eq_some h, Option.map_some, f.map_oadd?_eq_some (oadd?_eq_some h)]
+
 theorem monotone (f : GEAHom E F) : Monotone f := fun _ _ hab ↦
   let ⟨c, hc⟩ := le_def.mp hab; le_def.mpr ⟨f c, f.map_oadd?_eq_some hc⟩
+
 theorem map_osub (f : GEAHom E F) {a b : E} (h : b ≤ a) : f (osub a b) = osub (f a) (f b) :=
   oadd?_cancel (f.map_oadd?_eq_some (osub_spec h)) (osub_spec (f.monotone h))
+
 theorem map_listOrthoSum (f : GEAHom E F) {xs : List E} {s : E} (h : ListOrthoSum xs s) :
     ListOrthoSum (xs.map f) (f s) := by
   induction h with
@@ -96,15 +103,20 @@ theorem map_listOrthoSum (f : GEAHom E F) {xs : List E} {s : E} (h : ListOrthoSu
 
 /-- Identity morphism on a generalized effect algebra `E`. -/
 def id : GEAHom E E := ⟨fun x ↦ x, fun {_ _ _} h ↦ h⟩
+
 @[simp, grind =] theorem id_apply (x : E) : (GEAHom.id : GEAHom E E) x = x := by rfl
 
 /-- Composition of generalized effect algebra morphisms. -/
 def comp (g : GEAHom F G) (f : GEAHom E F) : GEAHom E G :=
   ⟨fun x ↦ g (f x), fun {_ _ _} h ↦ g.map_oadd?_eq_some (f.map_oadd?_eq_some h)⟩
+
 @[simp, grind =] theorem comp_apply (g : GEAHom F G) (f : GEAHom E F) (x : E) :
     g.comp f x = g (f x) := by rfl
+
 @[simp] theorem comp_id (f : GEAHom E F) : f.comp GEAHom.id = f := by ext; rfl
+
 @[simp] theorem id_comp (f : GEAHom E F) : (GEAHom.id : GEAHom F F).comp f = f := by ext; rfl
+
 theorem comp_assoc {H : Type*} [GeneralizedEffectAlgebra H]
     (h : GEAHom G H) (g : GEAHom F G) (f : GEAHom E F) :
     (h.comp g).comp f = h.comp (g.comp f) := by ext; rfl
@@ -193,6 +205,7 @@ noncomputable instance instGeneralizedEffectAlgebra :
     exact ext fun x ↦ eq_zero_of_oadd_eq_zero (hofg x) (hs0 x).symm
 
 @[simp, grind =] theorem zero_apply (x : E) : (0 : GEAHom E F) x = 0 := by rfl
+
 theorem oadd?_eq_some_iff_forall {f g k : GEAHom E F} :
     oadd? f g = some k ↔ (∀ x : E, Ortho (f x) (g x)) ∧ ∀ x : E, k x = oadd (f x) (g x) :=
   oaddAux_eq_some_iff
@@ -213,6 +226,7 @@ noncomputable def pointwiseOsub (g f : GEAHom E F) (hfg : ∀ x : E, f x ≤ g x
     (fun {a b} hab ↦ ortho_osub_of_ortho (g.map_ortho hab) (hfg a) (hfg b))
     (fun {a b} hab ↦ by
       rw [g.map_oadd hab, f.map_oadd hab]; exact osub_oadd_osub (g.map_ortho hab) (hfg a) (hfg b))
+
 @[simp, grind =] theorem pointwiseOsub_apply (g f : GEAHom E F) (hfg : ∀ x : E, f x ≤ g x)
     (x : E) : pointwiseOsub g f hfg x = osub (g x) (f x) := by rfl
 
@@ -265,13 +279,16 @@ instance instEquivLike : EquivLike (GEAIso E F) E F where
     cases e₁; cases e₂; congr; exact EquivLike.coe_injective' _ _ h₁ h₂
 
 @[ext] theorem ext {e₁ e₂ : GEAIso E F} (h : ∀ x : E, e₁ x = e₂ x) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 theorem map_oadd? (e : GEAIso E F) (a b : E) : oadd? (e a) (e b) = (oadd? a b).map e :=
   (e.map_oadd?' a b).symm
 
 /-- Underlying forward `GEAHom` of a `GEAIso`. -/
 def toGEAHom (e : GEAIso E F) : GEAHom E F :=
   ⟨e, fun {a b _} h ↦ by rw [e.map_oadd? a b, h, Option.map_some]⟩
+
 @[simp, grind =] theorem toGEAHom_apply (e : GEAIso E F) (x : E) : e.toGEAHom x = e x := by rfl
+
 @[simp, grind =] theorem refl_apply (x : E) : GEAIso.refl E x = x := by rfl
 
 /-- Inverse of a generalized effect algebra isomorphism. -/
@@ -283,10 +300,13 @@ def symm (e : GEAIso E F) : GEAIso F E where
     rcases hxy : oadd? (e.toEquiv.symm x) (e.toEquiv.symm y) with _ | z
     · rw [hxy, Option.map_none] at h; rw [← h]; rfl
     · rw [hxy, Option.map_some] at h; rw [← h, Option.map_some, e.toEquiv.symm_apply_apply]
+
 @[simp, grind =] theorem symm_apply_apply (e : GEAIso E F) (x : E) : e.symm (e x) = x :=
   e.toEquiv.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply (e : GEAIso E F) (y : F) : e (e.symm y) = y :=
   e.toEquiv.apply_symm_apply y
+
 @[simp] theorem symm_symm (e : GEAIso E F) : e.symm.symm = e := by ext; rfl
 
 /-- Transitivity (composition) of generalized effect algebra isomorphisms. -/
@@ -298,6 +318,7 @@ def trans (e₁ : GEAIso E F) (e₂ : GEAIso F G) : GEAIso E G where
     rcases hab : oadd? a b with _ | s
     · rw [hab, Option.map_none] at h₁; rw [← h₁, Option.map_none] at h₂; exact h₂
     · rw [hab, Option.map_some] at h₁; rw [← h₁, Option.map_some] at h₂; exact h₂
+
 @[simp, grind =] theorem trans_apply (e₁ : GEAIso E F) (e₂ : GEAIso F G) (x : E) :
     (e₁.trans e₂) x = e₂ (e₁ x) := by rfl
 
@@ -313,21 +334,29 @@ def ofGEAHom (f : GEAHom E F) (g : GEAHom F E)
       have hgt := g.map_oadd?_eq_some ht'
       rw [hfg a, hfg b, hab] at hgt; cases hgt
     · exact (f.map_oadd?_eq_some hab).symm
+
 @[simp, grind =] theorem ofGEAHom_apply (f : GEAHom E F) (g : GEAHom F E) (hfg) (hgf) (x : E) :
     ofGEAHom f g hfg hgf x = f x := by rfl
+
 @[simp, grind =] theorem map_zero (e : GEAIso E F) : e 0 = 0 := e.toGEAHom.map_zero
+
 @[simp, grind =] theorem ortho_iff (e : GEAIso E F) {a b : E} : Ortho (e a) (e b) ↔ Ortho a b :=
   ⟨fun h ↦ by simpa using e.symm.toGEAHom.map_ortho h, fun h ↦ e.toGEAHom.map_ortho h⟩
+
 @[simp, grind =] theorem map_oadd (e : GEAIso E F) {a b : E} (h : Ortho a b) :
     e (oadd a b) = oadd (e a) (e b) := e.toGEAHom.map_oadd h
+
 theorem monotone (e : GEAIso E F) : Monotone e := e.toGEAHom.monotone
+
 @[simp, grind =] theorem le_iff (e : GEAIso E F) {a b : E} : e a ≤ e b ↔ a ≤ b :=
   ⟨fun h ↦ by simpa using e.symm.monotone h, fun h ↦ e.monotone h⟩
+
 @[simp, grind =] theorem map_osub (e : GEAIso E F) {a b : E} (h : b ≤ a) :
     e (osub a b) = osub (e a) (e b) := e.toGEAHom.map_osub h
 
 /-- Induced order isomorphism `E ≃o F` of a `GEAIso`. -/
 def toOrderIso (e : GEAIso E F) : E ≃o F := ⟨e.toEquiv, e.le_iff⟩
+
 @[simp, grind =] theorem toOrderIso_apply (e : GEAIso E F) (x : E) : e.toOrderIso x = e x := by rfl
 
 private lemma hasRieszDecomposition_of_iso (e : GEAIso E F)
@@ -369,10 +398,14 @@ instance instFunLike : FunLike (EffectAlgebraHom E F) E F where
 
 @[ext] theorem ext {f g : EffectAlgebraHom E F} (h : ∀ x : E, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 @[simp, grind =] theorem toGEAHom_apply (f : EffectAlgebraHom E F) (x : E) :
     f.toGEAHom x = f x := by rfl
+
 @[simp, grind =] theorem coe_mk (f : GEAHom E F) (h1) : ⇑(EffectAlgebraHom.mk f h1) = ⇑f := by rfl
+
 @[simp, grind =] theorem map_one (f : EffectAlgebraHom E F) : f 1 = 1 := f.map_one'
+
 @[simp, grind =] theorem map_zero (f : EffectAlgebraHom E F) : f 0 = 0 := f.toGEAHom.map_zero
 
 /-- Every `EffectAlgebraHom` preserves orthocomplements `EffectAlgebra.compl`. -/
@@ -384,30 +417,41 @@ instance instFunLike : FunLike (EffectAlgebraHom E F) E F where
 
 theorem map_oadd?_eq_some (f : EffectAlgebraHom E F) {a b s : E} (h : oadd? a b = some s) :
     oadd? (f a) (f b) = some (f s) := f.toGEAHom.map_oadd?_eq_some h
+
 theorem map_ortho (f : EffectAlgebraHom E F) {a b : E} (h : Ortho a b) : Ortho (f a) (f b) :=
   f.toGEAHom.map_ortho h
+
 theorem map_oadd (f : EffectAlgebraHom E F) {a b : E} (h : Ortho a b) :
     f (oadd a b) = oadd (f a) (f b) := f.toGEAHom.map_oadd h
+
 theorem map_oadd? (f : EffectAlgebraHom E F) {a b : E} (h : Ortho a b) :
     oadd? (f a) (f b) = (oadd? a b).map f := f.toGEAHom.map_oadd? h
+
 theorem monotone (f : EffectAlgebraHom E F) : Monotone f := f.toGEAHom.monotone
+
 theorem map_osub (f : EffectAlgebraHom E F) {a b : E} (h : b ≤ a) :
     f (osub a b) = osub (f a) (f b) := f.toGEAHom.map_osub h
+
 theorem map_listOrthoSum (f : EffectAlgebraHom E F) {xs : List E} {s : E}
     (h : ListOrthoSum xs s) : ListOrthoSum (xs.map f) (f s) := f.toGEAHom.map_listOrthoSum h
 
 /-- Identity morphism on an effect algebra `E`. -/
 def id : EffectAlgebraHom E E := ⟨GEAHom.id, rfl⟩
+
 @[simp, grind =] theorem id_apply (x : E) : EffectAlgebraHom.id (E := E) x = x := by rfl
 
 /-- Composition of effect algebra morphisms. -/
 def comp (g : EffectAlgebraHom F G) (f : EffectAlgebraHom E F) : EffectAlgebraHom E G :=
   ⟨g.toGEAHom.comp f.toGEAHom, by change g (f 1) = 1; rw [f.map_one, g.map_one]⟩
+
 @[simp, grind =] theorem comp_apply (g : EffectAlgebraHom F G) (f : EffectAlgebraHom E F) (x : E) :
     g.comp f x = g (f x) := by rfl
+
 @[simp] theorem comp_id (f : EffectAlgebraHom E F) : f.comp EffectAlgebraHom.id = f := by ext; rfl
+
 @[simp] theorem id_comp (f : EffectAlgebraHom E F) :
     (EffectAlgebraHom.id : EffectAlgebraHom F F).comp f = f := by ext; rfl
+
 theorem comp_assoc {H : Type*} [EffectAlgebra H]
     (h : EffectAlgebraHom G H) (g : EffectAlgebraHom F G) (f : EffectAlgebraHom E F) :
     (h.comp g).comp f = h.comp (g.comp f) := by ext; rfl
@@ -423,8 +467,10 @@ def uliftBoolHom (E : Type v) [EffectAlgebra E] : EffectAlgebraHom (ULift.{u} Bo
     rcases a with ⟨_ | _⟩ <;> rcases b with ⟨_ | _⟩ <;> rcases s with ⟨_ | _⟩ <;>
       simp [uliftBool_oadd?] at h ⊢
   map_one' := rfl
+
 @[simp, grind =] theorem uliftBoolHom_false (E : Type v) [EffectAlgebra E] :
     uliftBoolHom.{u} E ⟨false⟩ = 0 := by rfl
+
 @[simp, grind =] theorem uliftBoolHom_true (E : Type v) [EffectAlgebra E] :
     uliftBoolHom.{u} E ⟨true⟩ = 1 := by rfl
 
@@ -437,6 +483,7 @@ theorem uliftBoolHom_unique {E : Type v} [EffectAlgebra E]
 /-- Unique effect algebra morphism `E → PUnit.{u + 1}`. -/
 def punitHom (E : Type v) [EffectAlgebra E] : EffectAlgebraHom E PUnit.{u + 1} :=
   ⟨⟨fun _ ↦ PUnit.unit, fun {_ _ _} _ ↦ rfl⟩, rfl⟩
+
 /-- Uniqueness of the effect algebra morphism `E → PUnit.{u + 1}`. -/
 theorem punitHom_unique {E : Type v} [EffectAlgebra E]
     (f : EffectAlgebraHom E PUnit.{u + 1}) : f = punitHom.{u} E := by ext
@@ -467,21 +514,27 @@ instance instEquivLike : EquivLike (EffectAlgebraIso E F) E F where
 
 @[ext] theorem ext {e₁ e₂ : EffectAlgebraIso E F} (h : ∀ x : E, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem toGEAIso_apply (e : EffectAlgebraIso E F) (x : E) :
     e.toGEAIso x = e x := by rfl
+
 @[simp, grind =] theorem refl_apply (x : E) : EffectAlgebraIso.refl E x = x := by rfl
 
 /-- Inverse of an effect algebra isomorphism. -/
 def symm (e : EffectAlgebraIso E F) : EffectAlgebraIso F E := ⟨e.toGEAIso.symm⟩
+
 @[simp, grind =] theorem symm_apply_apply (e : EffectAlgebraIso E F) (x : E) : e.symm (e x) = x :=
   e.toGEAIso.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply (e : EffectAlgebraIso E F) (y : F) : e (e.symm y) = y :=
   e.toGEAIso.apply_symm_apply y
+
 @[simp] theorem symm_symm (e : EffectAlgebraIso E F) : e.symm.symm = e := by ext; rfl
 
 /-- Transitivity (composition) of effect algebra isomorphisms. -/
 def trans (e₁ : EffectAlgebraIso E F) (e₂ : EffectAlgebraIso F G) : EffectAlgebraIso E G :=
   ⟨e₁.toGEAIso.trans e₂.toGEAIso⟩
+
 @[simp, grind =] theorem trans_apply (e₁ : EffectAlgebraIso E F) (e₂ : EffectAlgebraIso F G)
     (x : E) : (e₁.trans e₂) x = e₂ (e₁ x) := by rfl
 
@@ -489,9 +542,11 @@ def trans (e₁ : EffectAlgebraIso E F) (e₂ : EffectAlgebraIso F G) : EffectAl
 def ofEffectAlgebraHom (f : EffectAlgebraHom E F) (g : EffectAlgebraHom F E)
     (hfg : ∀ x : E, g (f x) = x) (hgf : ∀ y : F, f (g y) = y) : EffectAlgebraIso E F :=
   ⟨GEAIso.ofGEAHom f.toGEAHom g.toGEAHom hfg hgf⟩
+
 @[simp, grind =] theorem ofEffectAlgebraHom_apply (f : EffectAlgebraHom E F)
     (g : EffectAlgebraHom F E) (hfg) (hgf) (x : E) :
     ofEffectAlgebraHom f g hfg hgf x = f x := by rfl
+
 @[simp, grind =] theorem map_zero (e : EffectAlgebraIso E F) : e 0 = 0 := e.toGEAIso.map_zero
 
 /-- Every `EffectAlgebraIso` preserves `1` (as the unique order top element). -/
@@ -502,21 +557,28 @@ def ofEffectAlgebraHom (f : EffectAlgebraHom E F) (g : EffectAlgebraHom F E)
 /-- Underlying forward `EffectAlgebraHom` of an `EffectAlgebraIso`. -/
 def toEffectAlgebraHom (e : EffectAlgebraIso E F) : EffectAlgebraHom E F :=
   ⟨e.toGEAIso.toGEAHom, e.map_one⟩
+
 @[simp, grind =] theorem toEffectAlgebraHom_apply (e : EffectAlgebraIso E F) (x : E) :
     e.toEffectAlgebraHom x = e x := by rfl
+
 @[simp, grind =] theorem map_compl (e : EffectAlgebraIso E F) (a : E) :
     e (EffectAlgebra.compl a) = EffectAlgebra.compl (e a) := e.toEffectAlgebraHom.map_compl a
+
 @[simp, grind =] theorem ortho_iff (e : EffectAlgebraIso E F) {a b : E} :
     Ortho (e a) (e b) ↔ Ortho a b := e.toGEAIso.ortho_iff
+
 @[simp, grind =] theorem map_oadd (e : EffectAlgebraIso E F) {a b : E} (h : Ortho a b) :
     e (oadd a b) = oadd (e a) (e b) := e.toGEAIso.map_oadd h
+
 @[simp, grind =] theorem map_osub (e : EffectAlgebraIso E F) {a b : E} (h : b ≤ a) :
     e (osub a b) = osub (e a) (e b) := e.toGEAHom.map_osub h
+
 @[simp, grind =] theorem le_iff (e : EffectAlgebraIso E F) {a b : E} : e a ≤ e b ↔ a ≤ b :=
   e.toGEAIso.le_iff
 
 /-- Induced order isomorphism `E ≃o F` of an `EffectAlgebraIso`. -/
 def toOrderIso (e : EffectAlgebraIso E F) : E ≃o F := e.toGEAIso.toOrderIso
+
 @[simp, grind =] theorem toOrderIso_apply (e : EffectAlgebraIso E F) (x : E) :
     e.toOrderIso x = e x := by rfl
 
@@ -556,6 +618,7 @@ def intervalEffectAlgebraIso {E : Type u} {F : Type v}
 abbrev intervalIso {E : Type u} {F : Type v}
     [GeneralizedEffectAlgebra E] [GeneralizedEffectAlgebra F] (e : GEAIso E F) (a : E) :
     EffectAlgebraIso (Interval a) (Interval (e a)) := e.intervalEffectAlgebraIso a
+
 @[simp, grind =] theorem intervalEffectAlgebraIso_coe {E : Type u} {F : Type v}
     [GeneralizedEffectAlgebra E] [GeneralizedEffectAlgebra F]
     (e : GEAIso E F) (a : E) (x : Interval a) :
@@ -589,6 +652,7 @@ attribute [coe] GenEffectCat.carrier
 
 instance instCategory : Category.{u} GenEffectCat.{u} :=
   { Hom := Hom, id _ := ⟨GEAHom.id⟩, comp f g := ⟨g.hom'.comp f.hom'⟩ }
+
 instance instConcreteCategory : ConcreteCategory GenEffectCat.{u} (fun E F ↦ GEAHom E F) :=
   { hom := Hom.hom', ofHom := Hom._mkInternal, hom_ofHom _ := by rfl, ofHom_hom _ := by rfl,
     id_apply _ := by rfl, comp_apply _ _ _ := by rfl }
@@ -596,29 +660,41 @@ instance instConcreteCategory : ConcreteCategory GenEffectCat.{u} (fun E F ↦ G
 /-- Extract the underlying `GEAHom` from a morphism in `GenEffectCat`. -/
 abbrev Hom.hom {E F : GenEffectCat.{u}} (f : Hom E F) : GEAHom E F :=
   ConcreteCategory.hom (C := GenEffectCat.{u}) f
+
 /-- View a `GEAHom` as a morphism in `GenEffectCat`. -/
 abbrev ofHom {E F : Type u} [GeneralizedEffectAlgebra E] [GeneralizedEffectAlgebra F]
     (f : GEAHom E F) : of E ⟶ of F := ConcreteCategory.ofHom (C := GenEffectCat.{u}) f
 
 theorem coe_of (E : Type u) [GeneralizedEffectAlgebra E] : (of E : Type u) = E := by rfl
+
 @[ext] theorem ext {E F : GenEffectCat.{u}} {f g : E ⟶ F} (h : ∀ x : E, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ h
+
 @[ext] theorem hom_ext {E F : GenEffectCat.{u}} {f g : E ⟶ F} (h : f.hom = g.hom) : f = g :=
   Hom.ext h
+
 @[simp] theorem hom_id {E : GenEffectCat.{u}} : (𝟙 E : E ⟶ E).hom = GEAHom.id := by rfl
+
 theorem id_apply (E : GenEffectCat.{u}) (x : E) : (𝟙 E : E ⟶ E) x = x := by simp
+
 @[simp] theorem hom_comp {E F G : GenEffectCat.{u}} (f : E ⟶ F) (g : F ⟶ G) :
     (f ≫ g).hom = g.hom.comp f.hom := by rfl
+
 theorem comp_apply {E F G : GenEffectCat.{u}} (f : E ⟶ F) (g : F ⟶ G) (x : E) :
     (f ≫ g) x = g (f x) := by simp
+
 theorem hom_ofHom {E F : Type u} [GeneralizedEffectAlgebra E] [GeneralizedEffectAlgebra F]
     (f : GEAHom E F) : (ofHom f).hom = f := by rfl
+
 theorem ofHom_hom {E F : GenEffectCat.{u}} (f : E ⟶ F) : ofHom f.hom = f := by rfl
+
 @[simp] theorem ofHom_id {E : Type u} [GeneralizedEffectAlgebra E] :
     ofHom (GEAHom.id : GEAHom E E) = 𝟙 (of E) := by rfl
+
 @[simp] theorem ofHom_comp {E F G : Type u} [GeneralizedEffectAlgebra E]
     [GeneralizedEffectAlgebra F] [GeneralizedEffectAlgebra G]
     (f : GEAHom E F) (g : GEAHom F G) : ofHom (g.comp f) = ofHom f ≫ ofHom g := by rfl
+
 theorem ofHom_apply {E F : Type u} [GeneralizedEffectAlgebra E] [GeneralizedEffectAlgebra F]
     (f : GEAHom E F) (x : E) : (ofHom f) x = f x := by rfl
 
@@ -660,6 +736,7 @@ attribute [coe] EffectCat.carrier
 
 instance instCategory : Category.{u} EffectCat.{u} :=
   { Hom := Hom, id _ := ⟨EffectAlgebraHom.id⟩, comp f g := ⟨g.hom'.comp f.hom'⟩ }
+
 instance instConcreteCategory :
     ConcreteCategory EffectCat.{u} (fun E F ↦ EffectAlgebraHom E F) :=
   { hom := Hom.hom', ofHom := Hom._mkInternal, hom_ofHom _ := by rfl, ofHom_hom _ := by rfl,
@@ -668,29 +745,41 @@ instance instConcreteCategory :
 /-- Extract the underlying `EffectAlgebraHom` from a morphism in `EffectCat`. -/
 abbrev Hom.hom {E F : EffectCat.{u}} (f : Hom E F) : EffectAlgebraHom E F :=
   ConcreteCategory.hom (C := EffectCat.{u}) f
+
 /-- View an `EffectAlgebraHom` as a morphism in `EffectCat`. -/
 abbrev ofHom {E F : Type u} [EffectAlgebra E] [EffectAlgebra F]
     (f : EffectAlgebraHom E F) : of E ⟶ of F := ConcreteCategory.ofHom (C := EffectCat.{u}) f
 
 theorem coe_of (E : Type u) [EffectAlgebra E] : (of E : Type u) = E := by rfl
+
 @[ext] theorem ext {E F : EffectCat.{u}} {f g : E ⟶ F} (h : ∀ x : E, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ h
+
 @[ext] theorem hom_ext {E F : EffectCat.{u}} {f g : E ⟶ F} (h : f.hom = g.hom) : f = g :=
   Hom.ext h
+
 @[simp] theorem hom_id {E : EffectCat.{u}} : (𝟙 E : E ⟶ E).hom = EffectAlgebraHom.id := by rfl
+
 theorem id_apply (E : EffectCat.{u}) (x : E) : (𝟙 E : E ⟶ E) x = x := by simp
+
 @[simp] theorem hom_comp {E F G : EffectCat.{u}} (f : E ⟶ F) (g : F ⟶ G) :
     (f ≫ g).hom = g.hom.comp f.hom := by rfl
+
 theorem comp_apply {E F G : EffectCat.{u}} (f : E ⟶ F) (g : F ⟶ G) (x : E) :
     (f ≫ g) x = g (f x) := by simp
+
 theorem hom_ofHom {E F : Type u} [EffectAlgebra E] [EffectAlgebra F]
     (f : EffectAlgebraHom E F) : (ofHom f).hom = f := by rfl
+
 theorem ofHom_hom {E F : EffectCat.{u}} (f : E ⟶ F) : ofHom f.hom = f := by rfl
+
 @[simp] theorem ofHom_id {E : Type u} [EffectAlgebra E] :
     ofHom (EffectAlgebraHom.id : EffectAlgebraHom E E) = 𝟙 (of E) := by rfl
+
 @[simp] theorem ofHom_comp {E F G : Type u} [EffectAlgebra E] [EffectAlgebra F] [EffectAlgebra G]
     (f : EffectAlgebraHom E F) (g : EffectAlgebraHom F G) :
     ofHom (g.comp f) = ofHom f ≫ ofHom g := by rfl
+
 theorem ofHom_apply {E F : Type u} [EffectAlgebra E] [EffectAlgebra F]
     (f : EffectAlgebraHom E F) (x : E) : (ofHom f) x = f x := by rfl
 
@@ -699,8 +788,10 @@ def isoMk {E F : EffectCat.{u}} (e : EffectAlgebraIso E F) : E ≅ F :=
   { hom := ofHom e.toEffectAlgebraHom, inv := ofHom e.symm.toEffectAlgebraHom
     hom_inv_id := by ext x; exact e.symm_apply_apply x
     inv_hom_id := by ext y; exact e.apply_symm_apply y }
+
 @[simp, grind =] theorem isoMk_hom_apply {E F : EffectCat.{u}} (e : EffectAlgebraIso E F) (x : E) :
     (isoMk e).hom x = e x := by rfl
+
 @[simp, grind =] theorem isoMk_inv_apply {E F : EffectCat.{u}} (e : EffectAlgebraIso E F) (y : F) :
     (isoMk e).inv y = e.symm y := by rfl
 
@@ -721,22 +812,27 @@ open scoped EffectAlgebra.Instances
 
 /-- The canonical two-element initial object `ULift.{u} Bool` in `EffectCat.{u}`. -/
 abbrev twoObj : EffectCat.{u} := EffectCat.of (ULift.{u} Bool)
+
 /-- `EffectCat.twoObj` is initial in `EffectCat.{u}`. -/
 noncomputable def twoInitial : Limits.IsInitial twoObj.{u} :=
   Limits.IsInitial.ofUniqueHom (fun E ↦ ofHom (EffectAlgebraHom.uliftBoolHom.{u} E))
     (fun _ m ↦ hom_ext (EffectAlgebraHom.uliftBoolHom_unique m.hom))
+
 instance instHasInitial : Limits.HasInitial EffectCat.{u} :=
   Limits.IsInitial.hasInitial twoInitial
+
 /-- Canonical isomorphism `EffectCat.of Bool ≅ EffectCat.twoObj.{0}`. -/
 def boolIsoTwoObj : EffectCat.of Bool ≅ twoObj.{0} :=
   isoMk { toEquiv := Equiv.ulift.symm, map_oadd?' := fun a b ↦ by cases a <;> cases b <;> rfl }
 
 /-- The canonical one-element terminal object `PUnit.{u + 1}` in `EffectCat.{u}`. -/
 abbrev oneObj : EffectCat.{u} := EffectCat.of PUnit.{u + 1}
+
 /-- `EffectCat.oneObj` is terminal in `EffectCat.{u}`. -/
 noncomputable def oneTerminal : Limits.IsTerminal oneObj.{u} :=
   Limits.IsTerminal.ofUniqueHom (fun E ↦ ofHom (EffectAlgebraHom.punitHom.{u} E))
     (fun _ m ↦ hom_ext (EffectAlgebraHom.punitHom_unique m.hom))
+
 instance instHasTerminal : Limits.HasTerminal EffectCat.{u} :=
   Limits.IsTerminal.hasTerminal oneTerminal
 
@@ -834,13 +930,16 @@ private noncomputable def unPaste (i : ι) : EffectCoprod ι E → E i
 private lemma ofPaste_zero (hn : ∀ j : ι, Nontrivial (E j)) (i : ι) :
     EffectCoprod.ofPaste hn i (0 : E i) = zero hn := by
   classical unfold EffectCoprod.ofPaste; split_ifs <;> simp_all
+
 private lemma ofPaste_one (hn : ∀ j : ι, Nontrivial (E j)) (i : ι) :
     EffectCoprod.ofPaste hn i (1 : E i) = one hn := by
   have := hn i
   classical unfold EffectCoprod.ofPaste; split_ifs <;> simp_all [EffectAlgebra.one_ne_zero]
+
 private lemma ofPaste_mid (hn : ∀ j : ι, Nontrivial (E j)) {i : ι} {x : E i}
     (hx0 : x ≠ 0) (hx1 : x ≠ 1) : EffectCoprod.ofPaste hn i x = mid hn i x hx0 hx1 := by
   classical unfold EffectCoprod.ofPaste; split_ifs <;> simp_all
+
 private lemma ofPaste_injective (hn : ∀ j : ι, Nontrivial (E j)) (i : ι) :
     Function.Injective (EffectCoprod.ofPaste hn i) := by
   classical
@@ -868,14 +967,17 @@ protected noncomputable def oaddAux :
 private lemma oaddAux_zero_left (hn : ∀ j : ι, Nontrivial (E j)) (x : EffectCoprod ι E) :
     EffectCoprod.oaddAux (zero hn) x = some x := by
   cases x <;> first | rfl | exact (not_both ‹_› hn).elim
+
 private lemma oaddAux_zero_right (hn : ∀ j : ι, Nontrivial (E j)) (x : EffectCoprod ι E) :
     EffectCoprod.oaddAux x (zero hn) = some x := by
   cases x <;> first | rfl | exact (not_both ‹_› hn).elim
+
 private lemma oaddAux_mid_same (hn : ∀ j : ι, Nontrivial (E j)) {i : ι} {x y : E i}
     (hx0 : x ≠ 0) (hx1 : x ≠ 1) (hy0 : y ≠ 0) (hy1 : y ≠ 1) :
     EffectCoprod.oaddAux (mid hn i x hx0 hx1) (mid hn i y hy0 hy1) =
       (oadd? x y).map (EffectCoprod.ofPaste hn i) := by
   classical dsimp [EffectCoprod.oaddAux]; split_ifs <;> simp_all
+
 private lemma oaddAux_mid_ne (hn : ∀ k : ι, Nontrivial (E k)) {i j : ι} (hij : i ≠ j)
     {x : E i} {y : E j} (hx0 : x ≠ 0) (hx1 : x ≠ 1) (hy0 : y ≠ 0) (hy1 : y ≠ 1) :
     EffectCoprod.oaddAux (mid hn i x hx0 hx1) (mid hn j y hy0 hy1) = none := by
@@ -928,6 +1030,7 @@ protected def complAux : EffectCoprod ι E → EffectCoprod ι E
 noncomputable instance instZero : Zero (EffectCoprod ι E) where
   zero := @dite _ (∃ i : ι, Subsingleton (E i)) (Classical.propDecidable _) (fun h ↦ collapsed h)
     (fun h ↦ zero fun i ↦ not_subsingleton_iff_nontrivial.mp fun hi ↦ h ⟨i, hi⟩)
+
 noncomputable instance instOne : One (EffectCoprod ι E) where
   one := @dite _ (∃ i : ι, Subsingleton (E i)) (Classical.propDecidable _) (fun h ↦ collapsed h)
     (fun h ↦ one fun i ↦ not_subsingleton_iff_nontrivial.mp fun hi ↦ h ⟨i, hi⟩)
@@ -936,16 +1039,19 @@ private lemma zero_eq_collapsed (h : ∃ i : ι, Subsingleton (E i)) :
     (0 : EffectCoprod ι E) = collapsed h := by
   classical
   change @dite _ (∃ i : ι, Subsingleton (E i)) _ _ _ = _; split_ifs; rfl
+
 private lemma one_eq_collapsed (h : ∃ i : ι, Subsingleton (E i)) :
     (1 : EffectCoprod ι E) = collapsed h := by
   classical
   change @dite _ (∃ i : ι, Subsingleton (E i)) _ _ _ = _; split_ifs; rfl
+
 private lemma zero_eq_zero_paste (hn : ∀ i : ι, Nontrivial (E i)) :
     (0 : EffectCoprod ι E) = zero hn := by
   classical
   change @dite _ (∃ i : ι, Subsingleton (E i)) _ _ _ = _
   split_ifs with h'; · exact (not_both h' hn).elim
   · rfl
+
 private lemma one_eq_one_paste (hn : ∀ i : ι, Nontrivial (E i)) :
     (1 : EffectCoprod ι E) = one hn := by
   classical

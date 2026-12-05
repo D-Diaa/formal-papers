@@ -277,7 +277,9 @@ def hooverReservoirEmb : ℕ ↪ ℕ := ⟨fun a ↦ 3 * a + 1, fun _ _ h ↦ by
 def hooverVisibleEmb : ℕ ↪ ℕ := ⟨fun a ↦ 3 * a + 2, fun _ _ h ↦ by dsimp only at h; omega⟩
 
 @[simp] lemma hooverHiddenEmb_apply (a : ℕ) : hooverHiddenEmb a = 3 * a := rfl
+
 @[simp] lemma hooverReservoirEmb_apply (a : ℕ) : hooverReservoirEmb a = 3 * a + 1 := rfl
+
 @[simp] lemma hooverVisibleEmb_apply (a : ℕ) : hooverVisibleEmb a = 3 * a + 2 := rfl
 
 /-- Hidden and reservoir indices are never equal. -/

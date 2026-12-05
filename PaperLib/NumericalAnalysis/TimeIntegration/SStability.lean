@@ -67,6 +67,7 @@ noncomputable def protheroRobinsonStages (T : ButcherTableau s) (g g' : ℝ → 
     (T.stabilityPencil ((h : ℂ) * lam))⁻¹ *ᵥ
       fun i ↦ y₀ + (h : ℂ) * ∑ j : Fin s,
         (T.matrix i j : ℂ) * (g' (t₀ + h * T.nodes j) - lam * g (t₀ + h * T.nodes j))
+
 /-- Definitional unfolding of `protheroRobinsonStages`. -/
 lemma protheroRobinsonStages_def (T : ButcherTableau s) (g g' : ℝ → ℂ)
     (t₀ h : ℝ) (lam y₀ : ℂ) :
@@ -78,6 +79,7 @@ lemma protheroRobinsonStages_def (T : ButcherTableau s) (g g' : ℝ → ℂ)
           fun i ↦ y₀ + (h : ℂ) * ∑ j : Fin s,
             (T.matrix i j : ℂ) * (g' (t₀ + h * T.nodes j) - lam * g (t₀ + h * T.nodes j)) := by
   rfl
+
 /-- Totalized value of `protheroRobinsonStages` at singular stability pencils. -/
 @[simp, grind =] lemma protheroRobinsonStages_of_det_eq_zero (T : ButcherTableau s)
     (g g' : ℝ → ℂ) {t₀ h : ℝ} {lam : ℂ} (y₀ : ℂ)
@@ -85,6 +87,7 @@ lemma protheroRobinsonStages_def (T : ButcherTableau s) (g g' : ℝ → ℂ)
     T.protheroRobinsonStages g g' t₀ h lam y₀ = 0 := by
   classical
   rw [protheroRobinsonStages_def]; exact ite_eq_left hz
+
 /-- Explicit matrix-inverse stage formula when `(T.stabilityPencil (h * lam)).det ≠ 0`. -/
 @[simp, grind =] lemma protheroRobinsonStages_of_det_ne_zero (T : ButcherTableau s)
     (g g' : ℝ → ℂ) {t₀ h : ℝ} {lam : ℂ} (y₀ : ℂ)
@@ -139,6 +142,7 @@ noncomputable def protheroRobinsonStep (T : ButcherTableau s) (g g' : ℝ → �
   else y₀ + (h : ℂ) * ∑ i : Fin s, (T.weights i : ℂ) *
     (g' (t₀ + h * T.nodes i) + lam *
       (T.protheroRobinsonStages g g' t₀ h lam y₀ i - g (t₀ + h * T.nodes i)))
+
 /-- Definitional unfolding of `protheroRobinsonStep`. -/
 lemma protheroRobinsonStep_def (T : ButcherTableau s) (g g' : ℝ → ℂ) (t₀ h : ℝ) (lam y₀ : ℂ) :
     T.protheroRobinsonStep g g' t₀ h lam y₀ =
@@ -147,6 +151,7 @@ lemma protheroRobinsonStep_def (T : ButcherTableau s) (g g' : ℝ → ℂ) (t₀
       else y₀ + (h : ℂ) * ∑ i : Fin s, (T.weights i : ℂ) *
         (g' (t₀ + h * T.nodes i) + lam *
           (T.protheroRobinsonStages g g' t₀ h lam y₀ i - g (t₀ + h * T.nodes i))) := by rfl
+
 /-- Totalized value of `protheroRobinsonStep` at singular stability pencils. -/
 @[simp, grind =] lemma protheroRobinsonStep_of_det_eq_zero (T : ButcherTableau s)
     (g g' : ℝ → ℂ) {t₀ h : ℝ} {lam : ℂ} (y₀ : ℂ)
@@ -154,6 +159,7 @@ lemma protheroRobinsonStep_def (T : ButcherTableau s) (g g' : ℝ → ℂ) (t₀
     T.protheroRobinsonStep g g' t₀ h lam y₀ = 0 := by
   classical
   rw [protheroRobinsonStep_def]; exact ite_eq_left hz
+
 /-- Explicit readout formula for `protheroRobinsonStep` when
 `(T.stabilityPencil (h * lam)).det ≠ 0`. -/
 @[simp, grind =] lemma protheroRobinsonStep_of_det_ne_zero (T : ButcherTableau s)
@@ -182,17 +188,20 @@ def protheroRobinsonStageResidual (T : ButcherTableau s) (g g' : ℝ → ℂ)
     (t₀ h : ℝ) (i : Fin s) : ℂ :=
   (g (t₀ + h * T.nodes i) - g t₀) -
     (h : ℂ) * ∑ j : Fin s, (T.matrix i j : ℂ) * g' (t₀ + h * T.nodes j)
+
 /-- Definitional unfolding of `protheroRobinsonStageResidual`. -/
 lemma protheroRobinsonStageResidual_def (T : ButcherTableau s) (g g' : ℝ → ℂ) (t₀ h : ℝ) :
     T.protheroRobinsonStageResidual g g' t₀ h = fun i ↦
       (g (t₀ + h * T.nodes i) - g t₀) -
         (h : ℂ) * ∑ j : Fin s, (T.matrix i j : ℂ) * g' (t₀ + h * T.nodes j) := by rfl
+
 /-- Componentwise formula for `protheroRobinsonStageResidual`. -/
 @[simp, grind =] lemma protheroRobinsonStageResidual_apply (T : ButcherTableau s) (g g' : ℝ → ℂ)
     (t₀ h : ℝ) (i : Fin s) :
     T.protheroRobinsonStageResidual g g' t₀ h i =
       (g (t₀ + h * T.nodes i) - g t₀) -
         (h : ℂ) * ∑ j : Fin s, (T.matrix i j : ℂ) * g' (t₀ + h * T.nodes j) := by rfl
+
 /-- Stage residual vanishes for the homogeneous test equation `g = 0, g' = 0`. -/
 @[simp, grind =] lemma protheroRobinsonStageResidual_zero (T : ButcherTableau s) (t₀ h : ℝ) :
     T.protheroRobinsonStageResidual 0 0 t₀ h = 0 := by ext i; simp
@@ -200,17 +209,20 @@ lemma protheroRobinsonStageResidual_def (T : ButcherTableau s) (g g' : ℝ → �
 /-- Quadrature step truncation residual `(g(t₀ + h) - g(t₀)) - h ∑_i b_i g'(t₀ + h c_i)`. -/
 def protheroRobinsonStepResidual (T : ButcherTableau s) (g g' : ℝ → ℂ) (t₀ h : ℝ) : ℂ :=
   (g (t₀ + h) - g t₀) - (h : ℂ) * ∑ i : Fin s, (T.weights i : ℂ) * g' (t₀ + h * T.nodes i)
+
 /-- Definitional unfolding of `protheroRobinsonStepResidual`. -/
 lemma protheroRobinsonStepResidual_def (T : ButcherTableau s) (g g' : ℝ → ℂ) (t₀ h : ℝ) :
     T.protheroRobinsonStepResidual g g' t₀ h =
       (g (t₀ + h) - g t₀) -
         (h : ℂ) * ∑ i : Fin s, (T.weights i : ℂ) * g' (t₀ + h * T.nodes i) := by rfl
+
 /-- Evaluation formula for `protheroRobinsonStepResidual`. -/
 @[simp, grind =] lemma protheroRobinsonStepResidual_apply (T : ButcherTableau s) (g g' : ℝ → ℂ)
     (t₀ h : ℝ) :
     T.protheroRobinsonStepResidual g g' t₀ h =
       (g (t₀ + h) - g t₀) -
         (h : ℂ) * ∑ i : Fin s, (T.weights i : ℂ) * g' (t₀ + h * T.nodes i) := by rfl
+
 /-- Step residual vanishes for the homogeneous test equation `g = 0, g' = 0`. -/
 @[grind =] lemma protheroRobinsonStepResidual_zero (T : ButcherTableau s) (t₀ h : ℝ) :
     T.protheroRobinsonStepResidual 0 0 t₀ h = 0 := by simp
@@ -224,6 +236,7 @@ noncomputable def protheroRobinsonDefect (T : ButcherTableau s) (g g' : ℝ → 
   else -T.protheroRobinsonStepResidual g g' t₀ h -
     ((h : ℂ) * lam) * dotProduct T.complexWeights
       ((T.stabilityPencil ((h : ℂ) * lam))⁻¹ *ᵥ T.protheroRobinsonStageResidual g g' t₀ h)
+
 /-- Definitional unfolding of `protheroRobinsonDefect`. -/
 lemma protheroRobinsonDefect_def (T : ButcherTableau s) (g g' : ℝ → ℂ) (t₀ h : ℝ) (lam : ℂ) :
     T.protheroRobinsonDefect g g' t₀ h lam =
@@ -233,6 +246,7 @@ lemma protheroRobinsonDefect_def (T : ButcherTableau s) (g g' : ℝ → ℂ) (t�
         ((h : ℂ) * lam) * dotProduct T.complexWeights
           ((T.stabilityPencil ((h : ℂ) * lam))⁻¹ *ᵥ
             T.protheroRobinsonStageResidual g g' t₀ h) := by rfl
+
 /-- Totalized value of `protheroRobinsonDefect` at singular stability pencils. -/
 @[simp, grind =] lemma protheroRobinsonDefect_of_det_eq_zero (T : ButcherTableau s)
     (g g' : ℝ → ℂ) {t₀ h : ℝ} {lam : ℂ}
@@ -240,6 +254,7 @@ lemma protheroRobinsonDefect_def (T : ButcherTableau s) (g g' : ℝ → ℂ) (t�
     T.protheroRobinsonDefect g g' t₀ h lam = 0 := by
   classical
   rw [protheroRobinsonDefect_def]; exact ite_eq_left hz
+
 /-- Explicit formula for `protheroRobinsonDefect` when
 `(T.stabilityPencil (h * lam)).det ≠ 0`. -/
 @[simp, grind =] lemma protheroRobinsonDefect_of_det_ne_zero (T : ButcherTableau s)
@@ -251,6 +266,7 @@ lemma protheroRobinsonDefect_def (T : ButcherTableau s) (g g' : ℝ → ℂ) (t�
           ((T.stabilityPencil ((h : ℂ) * lam))⁻¹ *ᵥ T.protheroRobinsonStageResidual g g' t₀ h) := by
   classical
   rw [protheroRobinsonDefect_def]; exact ite_eq_right hz
+
 /-- The Prothero–Robinson local defect vanishes identically for `g = 0, g' = 0`. -/
 @[simp, grind =] lemma protheroRobinsonDefect_zero (T : ButcherTableau s) (t₀ h : ℝ) (lam : ℂ) :
     T.protheroRobinsonDefect 0 0 t₀ h lam = 0 := by
@@ -384,6 +400,7 @@ def IsSStableAt (T : ButcherTableau s) : Prop :=
         lam0 ≤ (-lam).re → δ ≤ ‖y_n - g t_n‖ →
         (T.stabilityPencil ((h : ℂ) * lam)).det ≠ 0 ∧
           ‖T.protheroRobinsonStep g g' t_n h lam y_n - g (t_n + h)‖ < ‖y_n - g t_n‖
+
 /-- Definitional unfolding of `IsSStableAt`. -/
 lemma isSStableAt_def (T : ButcherTableau s) :
     T.IsSStableAt = (∀ T_end : ℝ, 0 < T_end → ∀ g g' : ℝ → ℂ,
@@ -439,6 +456,7 @@ def IsStronglySStable (T : ButcherTableau s) : Prop :=
             (fun lam : ℂ ↦
               (T.protheroRobinsonStep g g' t_n h lam y_n - g (t_n + h)) / (y_n - g t_n))
             (Filter.comap (fun lam : ℂ ↦ (-lam).re) Filter.atTop) (𝓝 0)
+
 /-- Definitional unfolding of `IsStronglySStable`. -/
 lemma isStronglySStable_def (T : ButcherTableau s) :
     T.IsStronglySStable = (∀ T_end : ℝ, 0 < T_end →

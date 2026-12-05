@@ -209,12 +209,19 @@ private lemma getElem_range_flatMap (n m : ℕ) (f : ℕ → List Bool) (k : ℕ
       simp only [hlen_pref, hdiv, hmod]
 
 private def coDiagSc (w : List Bool) : ℕ := parseUnaryAt w 0
+
 private def coDiagS1 (w : List Bool) : ℕ := coDiagSc w + 1
+
 private def coDiagEc (w : List Bool) : ℕ := parseUnaryAt w (coDiagS1 w)
+
 private def coDiagS2 (w : List Bool) : ℕ := coDiagS1 w + coDiagEc w + 1
+
 private def coDiagNa (w : List Bool) : ℕ := parseUnaryAt w (coDiagS2 w)
+
 private def coDiagS3 (w : List Bool) : ℕ := coDiagS2 w + coDiagNa w + 1
+
 private def coDiagInit (w : List Bool) : ℕ := parseUnaryAt w (coDiagS3 w)
+
 private def coDiagS4 (w : List Bool) : ℕ := coDiagS3 w + coDiagInit w + 1
 
 private def isValidCoDiagEncoding (w : List Bool) : Bool :=

@@ -77,12 +77,14 @@ private lemma inv_intertwines {X₁ X₂ : Scheme.{u}} {σ₁ : G →* Aut X₁}
     (e : X₁ ≅ X₂) (he : ∀ g : G, (σ₁ g).asIso.hom ≫ e.hom = e.hom ≫ (σ₂ g).asIso.hom) (g : G) :
     (σ₂ g).asIso.hom ≫ e.inv = e.inv ≫ (σ₁ g).asIso.hom := by
   rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp, he g]
+
 private lemma specComap_isoSpec_inv {X : Scheme.{u}} [IsAffine X] (σ : G →* Aut X) (g : G) :
     let _ := Scheme.sectionsMulSemiringAction σ (.top σ)
     TauCeti.AffineInvariantQuotient.specComap Γ(X, ⊤) G g ≫ X.isoSpec.inv =
       X.isoSpec.inv ≫ (σ g⁻¹).asIso.hom := by
   let _ := Scheme.sectionsMulSemiringAction σ (.top σ)
   have h := specComap_fromSpec (isAffineOpen_top X) (.top σ) g; rwa [IsAffineOpen.fromSpec_top] at h
+
 private lemma isoSpec_hom_projection_invariant {X : Scheme.{u}} [IsAffine X]
     (σ : G →* Aut X) (g : G) :
     let _ := Scheme.sectionsMulSemiringAction σ (.top σ)
@@ -103,16 +105,19 @@ noncomputable def map (σ₁ : G →* Aut X₁) (hσ₂ : HasInvariantAffineCove
     (hf : ∀ g : G, (σ₁ g).asIso.hom ≫ f = f ≫ (σ₂ g).asIso.hom) : quotient σ₁ ⟶ quotient σ₂ :=
   desc σ₁ (f ≫ projection σ₂ hσ₂) fun g ↦ by
     rw [← Category.assoc, hf g, Category.assoc, asIso_hom_projection]
+
 /-- Unfolding lemma for `PaperLib.InvariantQuotient.map`. -/
 theorem map_def (σ₁ : G →* Aut X₁) (hσ₂ : HasInvariantAffineCover σ₂) (f : X₁ ⟶ X₂)
     (hf : ∀ g : G, (σ₁ g).asIso.hom ≫ f = f ≫ (σ₂ g).asIso.hom) :
     map σ₁ hσ₂ f hf = desc σ₁ (f ≫ projection σ₂ hσ₂) (fun g ↦ by
       rw [← Category.assoc, hf g, Category.assoc, asIso_hom_projection]) := (rfl)
+
 /-- Naturality of glued quotient projections with respect to `map`. -/
 @[reassoc (attr := simp)]
 theorem projection_map (hσ₁ : HasInvariantAffineCover σ₁) (hσ₂ : HasInvariantAffineCover σ₂)
     (f : X₁ ⟶ X₂) (hf : ∀ g : G, (σ₁ g).asIso.hom ≫ f = f ≫ (σ₂ g).asIso.hom) :
     projection σ₁ hσ₁ ≫ map σ₁ hσ₂ f hf = f ≫ projection σ₂ hσ₂ := projection_desc hσ₁ _ _
+
 /-- `map` of the identity morphism is the identity on `quotient σ₁`. -/
 @[simp] theorem map_id (hσ₁ : HasInvariantAffineCover σ₁)
     (hid : ∀ g : G, (σ₁ g).asIso.hom ≫ 𝟙 X₁ = 𝟙 X₁ ≫ (σ₁ g).asIso.hom :=
@@ -139,32 +144,38 @@ noncomputable def congr (hσ₁ : HasInvariantAffineCover σ₁) (hσ₂ : HasIn
   inv := map σ₂ hσ₁ e.inv (inv_intertwines e he)
   hom_inv_id := by rw [← map_comp hσ₁ hσ₂ hσ₁ e.hom e.inv he (inv_intertwines e he)]; simp
   inv_hom_id := by rw [← map_comp hσ₂ hσ₁ hσ₂ e.inv e.hom (inv_intertwines e he) he]; simp
+
 /-- Forward morphism of `congr hσ₁ hσ₂ e he` is `map σ₁ hσ₂ e.hom he`. -/
 theorem congr_hom (hσ₁ : HasInvariantAffineCover σ₁) (hσ₂ : HasInvariantAffineCover σ₂)
     (e : X₁ ≅ X₂) (he : ∀ g : G, (σ₁ g).asIso.hom ≫ e.hom = e.hom ≫ (σ₂ g).asIso.hom) :
     (congr hσ₁ hσ₂ e he).hom = map σ₁ hσ₂ e.hom he := (rfl)
+
 /-- Inverse morphism of `congr hσ₁ hσ₂ e he` is `map` of `e.inv`. -/
 theorem congr_inv (hσ₁ : HasInvariantAffineCover σ₁) (hσ₂ : HasInvariantAffineCover σ₂)
     (e : X₁ ≅ X₂) (he : ∀ g : G, (σ₁ g).asIso.hom ≫ e.hom = e.hom ≫ (σ₂ g).asIso.hom) :
     (congr hσ₁ hσ₂ e he).inv = map σ₂ hσ₁ e.inv
       (fun g ↦ by rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp, he g]) := (rfl)
+
 /-- Naturality of glued quotient projections with respect to `(congr hσ₁ hσ₂ e he).hom`. -/
 @[reassoc (attr := simp)]
 theorem projection_congr_hom (hσ₁ : HasInvariantAffineCover σ₁) (hσ₂ : HasInvariantAffineCover σ₂)
     (e : X₁ ≅ X₂) (he : ∀ g : G, (σ₁ g).asIso.hom ≫ e.hom = e.hom ≫ (σ₂ g).asIso.hom) :
     projection σ₁ hσ₁ ≫ (congr hσ₁ hσ₂ e he).hom = e.hom ≫ projection σ₂ hσ₂ :=
   projection_map hσ₁ hσ₂ e.hom he
+
 /-- Naturality of glued quotient projections with respect to `(congr hσ₁ hσ₂ e he).inv`. -/
 @[reassoc (attr := simp)]
 theorem projection_congr_inv (hσ₁ : HasInvariantAffineCover σ₁) (hσ₂ : HasInvariantAffineCover σ₂)
     (e : X₁ ≅ X₂) (he : ∀ g : G, (σ₁ g).asIso.hom ≫ e.hom = e.hom ≫ (σ₂ g).asIso.hom) :
     projection σ₂ hσ₂ ≫ (congr hσ₁ hσ₂ e he).inv = e.inv ≫ projection σ₁ hσ₁ :=
   projection_map hσ₂ hσ₁ e.inv (inv_intertwines e he)
+
 /-- `congr` of `Iso.refl X₁` is `Iso.refl (quotient σ₁)`. -/
 @[simp] theorem congr_refl (hσ₁ : HasInvariantAffineCover σ₁)
     (hrefl : ∀ g : G, (σ₁ g).asIso.hom ≫ (Iso.refl X₁).hom = (Iso.refl X₁).hom ≫ (σ₁ g).asIso.hom :=
       fun g ↦ by rw [Iso.refl_hom, Category.comp_id, Category.id_comp]) :
     congr hσ₁ hσ₁ (Iso.refl X₁) hrefl = Iso.refl (quotient σ₁) := Iso.ext (map_id hσ₁ hrefl)
+
 /-- Inverting `congr hσ₁ hσ₂ e he` equals `congr` of `e.symm`. -/
 @[simp] theorem congr_symm (hσ₁ : HasInvariantAffineCover σ₁) (hσ₂ : HasInvariantAffineCover σ₂)
     (e : X₁ ≅ X₂) (he : ∀ g : G, (σ₁ g).asIso.hom ≫ e.hom = e.hom ≫ (σ₂ g).asIso.hom)
@@ -198,15 +209,18 @@ noncomputable def homEquiv (hσ : HasInvariantAffineCover σ) {Z : Scheme.{u}} :
   ⟨fun h ↦ ⟨projection σ hσ ≫ h, fun g ↦ by rw [asIso_hom_projection_assoc]⟩,
     fun f ↦ desc σ f.1 f.2, fun h ↦ desc_projection_comp hσ h,
     fun f ↦ Subtype.ext (projection_desc hσ f.1 f.2)⟩
+
 /-- Unfolding lemma for `PaperLib.InvariantQuotient.homEquiv`. -/
 theorem homEquiv_def (hσ : HasInvariantAffineCover σ) {Z : Scheme.{u}} :
     (homEquiv hσ : (quotient σ ⟶ Z) ≃ _) =
       ⟨fun h ↦ ⟨projection σ hσ ≫ h, fun g ↦ by rw [asIso_hom_projection_assoc]⟩,
         fun f ↦ desc σ f.1 f.2, fun h ↦ desc_projection_comp hσ h,
         fun f ↦ Subtype.ext (projection_desc hσ f.1 f.2)⟩ := (rfl)
+
 /-- Underlying morphism of `homEquiv hσ h` is `projection σ hσ ≫ h`. -/
 @[simp, grind =] theorem homEquiv_apply_coe (hσ : HasInvariantAffineCover σ) {Z : Scheme.{u}}
     (h : quotient σ ⟶ Z) : (homEquiv hσ h : X ⟶ Z) = projection σ hσ ≫ h := (rfl)
+
 /-- Inverse of `homEquiv hσ` is given by `desc σ`. -/
 @[simp, grind =] theorem homEquiv_symm_apply (hσ : HasInvariantAffineCover σ) {Z : Scheme.{u}}
     (f : {f : X ⟶ Z // ∀ g : G, (σ g).asIso.hom ≫ f = f}) :
@@ -702,22 +716,26 @@ def invariantSectionsMap (ρA : G →* Aut A) (ρB : G →* Aut B) (φ : A ⟶ B
     invariantSections ρA U →ₐ[Γ(S, U)] invariantSections ρB U :=
   ((sectionsAlgHom φ U).comp (invariantSections ρA U).val).codRestrict (invariantSections ρB U)
     fun x ↦ sectionsAlgHom_mem_invariantSections ρA ρB φ hφ U x.2
+
 /-- Unfolding lemma for `invariantSectionsMap`. -/
 theorem invariantSectionsMap_def (ρA : G →* Aut A) (ρB : G →* Aut B) (φ : A ⟶ B)
     (hφ : ∀ g : G, (ρA g).asIso.hom ≫ φ = φ ≫ (ρB g).asIso.hom) (U : S.Opens) :
     invariantSectionsMap ρA ρB φ hφ U =
       ((sectionsAlgHom φ U).comp (invariantSections ρA U).val).codRestrict (invariantSections ρB U)
         (fun x ↦ sectionsAlgHom_mem_invariantSections ρA ρB φ hφ U x.2) := (rfl)
+
 /-- Underlying section of `invariantSectionsMap ρA ρB φ hφ U x`. -/
 @[simp, grind =] theorem coe_invariantSectionsMap_apply (ρA : G →* Aut A) (ρB : G →* Aut B)
     (φ : A ⟶ B) (hφ : ∀ g : G, (ρA g).asIso.hom ≫ φ = φ ≫ (ρB g).asIso.hom) (U : S.Opens)
     (x : invariantSections ρA U) :
     (invariantSectionsMap ρA ρB φ hφ U x : Γ(B.X, U)) = sectionsAlgHom φ U x := (rfl)
+
 /-- Compatibility of `invariantSectionsMap` with inclusions of invariant sections. -/
 @[simp] theorem val_comp_invariantSectionsMap (ρA : G →* Aut A) (ρB : G →* Aut B) (φ : A ⟶ B)
     (hφ : ∀ g : G, (ρA g).asIso.hom ≫ φ = φ ≫ (ρB g).asIso.hom) (U : S.Opens) :
     (invariantSections ρB U).val.comp (invariantSectionsMap ρA ρB φ hφ U) =
       (sectionsAlgHom φ U).comp (invariantSections ρA U).val := by ext x; rfl
+
 /-- `invariantSectionsMap` of the identity morphism is the identity algebra map. -/
 @[simp] theorem invariantSectionsMap_id (ρA : G →* Aut A) (U : S.Opens)
     (hid : ∀ g : G, (ρA g).asIso.hom ≫ 𝟙 A = 𝟙 A ≫ (ρA g).asIso.hom :=
@@ -748,6 +766,7 @@ def invariantSubalgebraPresheafMap (ρA : G →* Aut A) (ρB : G →* Aut B) (φ
       ((invariantSubalgebraPresheaf ρB).sections U.unop)
       fun x ↦ sectionsAlgHom_mem_invariantSubalgebraPresheaf ρA ρB φ hφ U.unop x.2).toRingHom
   naturality {U V} i := by ext x; exact Subtype.ext (sectionsAlgHom_restrictSections φ i.unop x.1)
+
 /-- Unfolding lemma for `invariantSubalgebraPresheafMap`. -/
 theorem invariantSubalgebraPresheafMap_def (ρA : G →* Aut A) (ρB : G →* Aut B) (φ : A ⟶ B)
     (hφ : ∀ g : G, (ρA g).asIso.hom ≫ φ = φ ≫ (ρB g).asIso.hom) :
@@ -758,6 +777,7 @@ theorem invariantSubalgebraPresheafMap_def (ρA : G →* Aut A) (ρB : G →* Au
             fun x ↦ sectionsAlgHom_mem_invariantSubalgebraPresheaf ρA ρB φ hφ U.unop x.2).toRingHom
         naturality {U V} i := by
           ext x; exact Subtype.ext (sectionsAlgHom_restrictSections φ i.unop x.1) } := (rfl)
+
 /-- Evaluation of `invariantSubalgebraPresheafMap` on sections over an open `U`. -/
 @[simp, grind =] theorem coe_invariantSubalgebraPresheafMap_app_apply (ρA : G →* Aut A)
     (ρB : G →* Aut B) (φ : A ⟶ B) (hφ : ∀ g : G, (ρA g).asIso.hom ≫ φ = φ ≫ (ρB g).asIso.hom)
@@ -775,6 +795,7 @@ theorem invariantSubalgebraPresheafMap_app_op_eq (ρA : G →* Aut A) (ρB : G �
       (Subalgebra.equivOfEq _ _
         (invariantSubalgebraPresheaf_sections ρB U)).toRingEquiv.toCommRingCatIso.inv := by
   ext x; rfl
+
 /-- Compatibility of `invariantSubalgebraPresheafMap` with `toSectionsPresheaf`. -/
 @[reassoc (attr := simp)]
 theorem toSectionsPresheaf_invariantSubalgebraPresheafMap (ρA : G →* Aut A) (ρB : G →* Aut B)
@@ -786,6 +807,7 @@ theorem toSectionsPresheaf_invariantSubalgebraPresheafMap (ρA : G →* Aut A) (
   rw [NatTrans.comp_app, SubalgebraPresheaf.toSectionsPresheaf_app,
     SubalgebraPresheaf.toSectionsPresheaf_app]
   exact Subtype.ext ((sectionsAlgHom φ U.unop).commutes r)
+
 /-- Compatibility of `invariantSubalgebraPresheafMap` with `sectionsPresheafι`. -/
 @[reassoc (attr := simp)]
 theorem invariantSubalgebraPresheafMap_sectionsPresheafι (ρA : G →* Aut A) (ρB : G →* Aut B)
@@ -797,6 +819,7 @@ theorem invariantSubalgebraPresheafMap_sectionsPresheafι (ρA : G →* Aut A) (
   rw [NatTrans.comp_app, NatTrans.comp_app, SubalgebraPresheaf.sectionsPresheafι_app,
     SubalgebraPresheaf.sectionsPresheafι_app, sectionsPresheafMap_app]
   rfl
+
 /-- `invariantSubalgebraPresheafMap` of the identity morphism is the identity. -/
 @[simp] theorem invariantSubalgebraPresheafMap_id (ρA : G →* Aut A)
     (hid : ∀ g : G, (ρA g).asIso.hom ≫ 𝟙 A = 𝟙 A ≫ (ρA g).asIso.hom :=
@@ -833,6 +856,7 @@ def invariantQuotientMap (ρA : G →* Aut A) (ρB : G →* Aut B) (φ : A ⟶ B
     (relativeSpecMap φ ≫ (invariantSubalgebraPresheaf ρA).relativeSpecπ) fun g ↦ by
       rw [← Category.assoc, ← relativeSpecMap_comp, ← hφ g, relativeSpecMap_comp, Category.assoc,
         relativeSpecMap_invariantSubalgebraPresheaf_relativeSpecπ]
+
 /-- Unfolding lemma for `invariantQuotientMap`. -/
 theorem invariantQuotientMap_def (ρA : G →* Aut A) (ρB : G →* Aut B) (φ : A ⟶ B)
     (hφ : ∀ g : G, (ρA g).asIso.hom ≫ φ = φ ≫ (ρB g).asIso.hom) :
@@ -840,6 +864,7 @@ theorem invariantQuotientMap_def (ρA : G →* Aut A) (ρB : G →* Aut B) (φ :
       (relativeSpecMap φ ≫ (invariantSubalgebraPresheaf ρA).relativeSpecπ) (fun g ↦ by
         rw [← Category.assoc, ← relativeSpecMap_comp, ← hφ g, relativeSpecMap_comp,
           Category.assoc, relativeSpecMap_invariantSubalgebraPresheaf_relativeSpecπ]) := (rfl)
+
 /-- Naturality of relative quotient projections with respect to `invariantQuotientMap`. -/
 @[reassoc (attr := simp)]
 theorem relativeSpecπ_invariantQuotientMap (ρA : G →* Aut A) (ρB : G →* Aut B) (φ : A ⟶ B)
@@ -922,6 +947,7 @@ theorem invariantQuotientMap_relativeSpecToBase (ρA : G →* Aut A) (ρB : G �
     rw [relativeSpecπ_invariantQuotientMap_assoc,
       SubalgebraPresheaf.relativeSpecπ_relativeSpecToBase, relativeSpecMap_relativeSpecToBase,
       SubalgebraPresheaf.relativeSpecπ_relativeSpecToBase]
+
 /-- `invariantQuotientMap` of the identity morphism is the identity. -/
 @[simp] theorem invariantQuotientMap_id (ρA : G →* Aut A)
     (hid : ∀ g : G, (ρA g).asIso.hom ≫ 𝟙 A = 𝟙 A ≫ (ρA g).asIso.hom :=
@@ -953,15 +979,18 @@ def invariantQuotientCongr (ρA : G →* Aut A) (ρB : G →* Aut B) (e : A ≅ 
     rw [← invariantQuotientMap_comp ρB ρA ρB e.inv e.hom (alg_inv_intertwines e he) he]; simp
   inv_hom_id := by
     rw [← invariantQuotientMap_comp ρA ρB ρA e.hom e.inv he (alg_inv_intertwines e he)]; simp
+
 /-- Forward morphism of `invariantQuotientCongr` is `invariantQuotientMap` of `e.hom`. -/
 theorem invariantQuotientCongr_hom (ρA : G →* Aut A) (ρB : G →* Aut B) (e : A ≅ B)
     (he : ∀ g : G, (ρA g).asIso.hom ≫ e.hom = e.hom ≫ (ρB g).asIso.hom) :
     (invariantQuotientCongr ρA ρB e he).hom = invariantQuotientMap ρA ρB e.hom he := (rfl)
+
 /-- Inverse morphism of `invariantQuotientCongr` is `invariantQuotientMap` of `e.inv`. -/
 theorem invariantQuotientCongr_inv (ρA : G →* Aut A) (ρB : G →* Aut B) (e : A ≅ B)
     (he : ∀ g : G, (ρA g).asIso.hom ≫ e.hom = e.hom ≫ (ρB g).asIso.hom) :
     (invariantQuotientCongr ρA ρB e he).inv = invariantQuotientMap ρB ρA e.inv
       (fun g ↦ by rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp, he g]) := (rfl)
+
 /-- Naturality of relative quotient projections with `(invariantQuotientCongr ...).hom`. -/
 @[reassoc (attr := simp)]
 theorem relativeSpecπ_invariantQuotientCongr_hom (ρA : G →* Aut A) (ρB : G →* Aut B) (e : A ≅ B)
@@ -969,6 +998,7 @@ theorem relativeSpecπ_invariantQuotientCongr_hom (ρA : G →* Aut A) (ρB : G 
     (invariantSubalgebraPresheaf ρB).relativeSpecπ ≫ (invariantQuotientCongr ρA ρB e he).hom =
       relativeSpecMap e.hom ≫ (invariantSubalgebraPresheaf ρA).relativeSpecπ :=
   relativeSpecπ_invariantQuotientMap ρA ρB e.hom he
+
 /-- Naturality of relative quotient projections with `(invariantQuotientCongr ...).inv`. -/
 @[reassoc (attr := simp)]
 theorem relativeSpecπ_invariantQuotientCongr_inv (ρA : G →* Aut A) (ρB : G →* Aut B) (e : A ≅ B)
@@ -976,6 +1006,7 @@ theorem relativeSpecπ_invariantQuotientCongr_inv (ρA : G →* Aut A) (ρB : G 
     (invariantSubalgebraPresheaf ρA).relativeSpecπ ≫ (invariantQuotientCongr ρA ρB e he).inv =
       relativeSpecMap e.inv ≫ (invariantSubalgebraPresheaf ρB).relativeSpecπ :=
   relativeSpecπ_invariantQuotientMap ρB ρA e.inv (alg_inv_intertwines e he)
+
 /-- `invariantQuotientCongr` of `Iso.refl A` is `Iso.refl`. -/
 @[simp] theorem invariantQuotientCongr_refl (ρA : G →* Aut A)
     (hrefl : ∀ g : G, (ρA g).asIso.hom ≫ (Iso.refl A).hom = (Iso.refl A).hom ≫ (ρA g).asIso.hom :=
@@ -983,6 +1014,7 @@ theorem relativeSpecπ_invariantQuotientCongr_inv (ρA : G →* Aut A) (ρB : G 
     invariantQuotientCongr ρA ρA (Iso.refl A) hrefl =
       Iso.refl (invariantSubalgebraPresheaf ρA).relativeSpec :=
   Iso.ext (invariantQuotientMap_id ρA hrefl)
+
 /-- Inverting `invariantQuotientCongr` equals `invariantQuotientCongr` of `e.symm`. -/
 @[simp] theorem invariantQuotientCongr_symm (ρA : G →* Aut A) (ρB : G →* Aut B) (e : A ≅ B)
     (he : ∀ g : G, (ρA g).asIso.hom ≫ e.hom = e.hom ≫ (ρB g).asIso.hom)
@@ -1013,6 +1045,7 @@ def invariantQuotientHomEquiv (ρ : G →* Aut A) {Z : Scheme.{u}} :
       rw [relativeSpecMap_invariantSubalgebraPresheaf_relativeSpecπ_assoc]⟩,
     fun f ↦ invariantQuotientDesc f.1 f.2, fun h ↦ invariantQuotientDesc_relativeSpecπ_comp h,
     fun f ↦ Subtype.ext (relativeSpecπ_invariantQuotientDesc f.1 f.2)⟩
+
 /-- Unfolding lemma for `invariantQuotientHomEquiv`. -/
 theorem invariantQuotientHomEquiv_def (ρ : G →* Aut A) {Z : Scheme.{u}} :
     (invariantQuotientHomEquiv ρ : ((invariantSubalgebraPresheaf ρ).relativeSpec ⟶ Z) ≃ _) =
@@ -1020,11 +1053,13 @@ theorem invariantQuotientHomEquiv_def (ρ : G →* Aut A) {Z : Scheme.{u}} :
           rw [relativeSpecMap_invariantSubalgebraPresheaf_relativeSpecπ_assoc]⟩,
         fun f ↦ invariantQuotientDesc f.1 f.2, fun h ↦ invariantQuotientDesc_relativeSpecπ_comp h,
         fun f ↦ Subtype.ext (relativeSpecπ_invariantQuotientDesc f.1 f.2)⟩ := (rfl)
+
 /-- Underlying morphism of `invariantQuotientHomEquiv ρ h`. -/
 @[simp, grind =] theorem invariantQuotientHomEquiv_apply_coe (ρ : G →* Aut A) {Z : Scheme.{u}}
     (h : (invariantSubalgebraPresheaf ρ).relativeSpec ⟶ Z) :
     (invariantQuotientHomEquiv ρ h : A.relativeSpec ⟶ Z) =
       (invariantSubalgebraPresheaf ρ).relativeSpecπ ≫ h := (rfl)
+
 /-- Inverse of `invariantQuotientHomEquiv ρ` is given by `invariantQuotientDesc`. -/
 @[simp, grind =] theorem invariantQuotientHomEquiv_symm_apply (ρ : G →* Aut A) {Z : Scheme.{u}}
     (f : {f : A.relativeSpec ⟶ Z // ∀ g : G, relativeSpecMap (ρ g).asIso.hom ≫ f = f}) :
@@ -1050,9 +1085,11 @@ def relativeSpecAutAction : G →* Aut A.relativeSpec where
   map_mul' g k := Aut.ext <| Iso.ext <| by
     change relativeSpecMap (ρ (g * k)⁻¹).asIso.hom = _ ≫ _
     rw [mul_inv_rev, map_mul, Aut.mul_asIso, Iso.trans_hom, relativeSpecMap_comp]
+
 /-- Forward morphism of `(relativeSpecAutAction ρ g).asIso` is `relativeSpecMap (ρ g⁻¹)`. -/
 @[simp] theorem relativeSpecAutAction_asIso_hom (g : G) :
     (relativeSpecAutAction ρ g).asIso.hom = relativeSpecMap (ρ g⁻¹).asIso.hom := (rfl)
+
 /-- Inverse morphism of `(relativeSpecAutAction ρ g).asIso` is `relativeSpecMap (ρ g)`. -/
 @[simp] theorem relativeSpecAutAction_asIso_inv (g : G) :
     (relativeSpecAutAction ρ g).asIso.inv = relativeSpecMap (ρ g).asIso.hom := (rfl)
@@ -1088,12 +1125,14 @@ def relativeQuotientIsoGlued (ρ : G →* Aut A) :
       (hasInvariantAffineCover_relativeSpecAutAction ρ) <| by
     rw [← Category.assoc, TauCeti.InvariantQuotient.projection_desc,
       relativeSpecπ_invariantQuotientDesc, Category.comp_id]
+
 /-- Compatibility of `(relativeQuotientIsoGlued ρ).hom` with quotient projections. -/
 @[reassoc (attr := simp)]
 theorem relativeSpecπ_relativeQuotientIsoGlued_hom (ρ : G →* Aut A) :
     (invariantSubalgebraPresheaf ρ).relativeSpecπ ≫ (relativeQuotientIsoGlued ρ).hom =
       TauCeti.InvariantQuotient.projection (relativeSpecAutAction ρ)
         (hasInvariantAffineCover_relativeSpecAutAction ρ) := relativeSpecπ_invariantQuotientDesc _ _
+
 /-- Compatibility of `(relativeQuotientIsoGlued ρ).inv` with quotient projections. -/
 @[reassoc (attr := simp)]
 theorem projection_relativeQuotientIsoGlued_inv (ρ : G →* Aut A)

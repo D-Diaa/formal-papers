@@ -115,41 +115,56 @@ lemma ext {F G : WordPowerSeries A R} (h : ∀ w : List A, F.coeff w = G.coeff w
 
 /-- Zero power series. -/
 instance instZero [Zero R] : Zero (WordPowerSeries A R) := ⟨⟨fun _ ↦ 0⟩⟩
+
 /-- Addition of power series. -/
 instance instAdd [Add R] : Add (WordPowerSeries A R) :=
   ⟨fun F G ↦ ⟨fun w ↦ F.coeff w + G.coeff w⟩⟩
+
 /-- Negation of power series. -/
 instance instNeg [Neg R] : Neg (WordPowerSeries A R) := ⟨fun F ↦ ⟨fun w ↦ -F.coeff w⟩⟩
+
 /-- Subtraction of power series. -/
 instance instSub [Sub R] : Sub (WordPowerSeries A R) :=
   ⟨fun F G ↦ ⟨fun w ↦ F.coeff w - G.coeff w⟩⟩
+
 /-- Scalar multiplication on power series. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (WordPowerSeries A R) :=
   ⟨fun c F ↦ ⟨fun w ↦ c • F.coeff w⟩⟩
+
 /-- Multiplicative identity supported on the empty word `[]`. -/
 instance instOne [Zero R] [One R] : One (WordPowerSeries A R) :=
   ⟨⟨fun w ↦ if w = [] then 1 else 0⟩⟩
+
 /-- Concatenation Cauchy product on `WordPowerSeries A R`. -/
 instance instMul [AddCommMonoid R] [Mul R] : Mul (WordPowerSeries A R) :=
   ⟨fun F G ↦ ⟨fun w ↦ ∑ i : Fin (w.length + 1), F.coeff (w.take i) * G.coeff (w.drop i)⟩⟩
 
 @[simp] lemma coeff_zero [Zero R] (w : List A) : (0 : WordPowerSeries A R).coeff w = 0 := rfl
+
 @[simp] lemma coeff_add [Add R] (F G : WordPowerSeries A R) (w : List A) :
     (F + G).coeff w = F.coeff w + G.coeff w := rfl
+
 @[simp] lemma coeff_neg [Neg R] (F : WordPowerSeries A R) (w : List A) :
     (-F).coeff w = -F.coeff w := rfl
+
 @[simp] lemma coeff_sub [Sub R] (F G : WordPowerSeries A R) (w : List A) :
     (F - G).coeff w = F.coeff w - G.coeff w := rfl
+
 @[simp] lemma coeff_smul {S : Type*} [SMul S R] (c : S) (F : WordPowerSeries A R) (w : List A) :
     (c • F).coeff w = c • F.coeff w := rfl
+
 @[simp] lemma coeff_one [Zero R] [One R] (w : List A) :
     (1 : WordPowerSeries A R).coeff w = if w = [] then 1 else 0 := rfl
+
 lemma coeff_one_nil [Zero R] [One R] : (1 : WordPowerSeries A R).coeff [] = 1 := rfl
+
 lemma coeff_one_of_ne_nil [Zero R] [One R] {w : List A} (hw : w ≠ []) :
     (1 : WordPowerSeries A R).coeff w = 0 := by simp [hw]
+
 lemma coeff_mul [AddCommMonoid R] [Mul R] (F G : WordPowerSeries A R) (w : List A) :
     (F * G).coeff w =
       ∑ i : Fin (w.length + 1), F.coeff (w.take i) * G.coeff (w.drop i) := rfl
+
 @[simp] lemma coeff_mul_nil [AddCommMonoid R] [Mul R] (F G : WordPowerSeries A R) :
     (F * G).coeff [] = F.coeff [] * G.coeff [] := by simp [coeff_mul]
 
@@ -497,10 +512,13 @@ structure StuffleAlgebra where
 @[expose] def wordWeightY (u : List ℕ+) : ℕ := (u.map PNat.val).sum
 
 @[simp] lemma wordWeightY_nil : wordWeightY [] = 0 := rfl
+
 @[simp] lemma wordWeightY_cons (k : ℕ+) (u : List ℕ+) :
     wordWeightY (k :: u) = k.val + wordWeightY u := rfl
+
 @[simp] lemma wordWeightY_append (u v : List ℕ+) :
     wordWeightY (u ++ v) = wordWeightY u + wordWeightY v := by simp [wordWeightY]
+
 @[simp] lemma wordWeightY_replicate (n : ℕ) (k : ℕ+) :
     wordWeightY (List.replicate n k) = n * k.val := by simp [wordWeightY]
 
@@ -512,9 +530,11 @@ structure StuffleAlgebra where
 @[expose] def wordYToX (u : List ℕ+) : List HoffmanLetter := u.flatMap letterYToX
 
 @[simp] lemma wordYToX_nil : wordYToX [] = [] := rfl
+
 @[simp] lemma wordYToX_cons (k : ℕ+) (u : List ℕ+) :
     wordYToX (k :: u) = List.replicate ((k : ℕ) - 1) .x ++ (.y :: wordYToX u) := by
   simp [wordYToX, letterYToX]
+
 @[simp] lemma wordYToX_append (u v : List ℕ+) :
     wordYToX (u ++ v) = wordYToX u ++ wordYToX v := List.flatMap_append
 
@@ -561,20 +581,25 @@ lemma ext {x y : ShuffleAlgebra} (h : x.toFinsupp = y.toFinsupp) : x = y := by
 
 /-- Coefficient of a word `w` in `x : ShuffleAlgebra`. -/
 @[expose] def coeff (x : ShuffleAlgebra) (w : List HoffmanLetter) : ℚ := x.toFinsupp w
+
 /-- Finite support of `x : ShuffleAlgebra`. -/
 @[expose] def support (x : ShuffleAlgebra) : Finset (List HoffmanLetter) := x.toFinsupp.support
+
 /-- Basis element corresponding to a word `w : List HoffmanLetter`. -/
 @[expose] noncomputable def ofWord (w : List HoffmanLetter) : ShuffleAlgebra :=
   ofFinsupp (Finsupp.single w 1)
 
 /-- Zero element of `ShuffleAlgebra`. -/
 instance instZero : Zero ShuffleAlgebra := ⟨ofFinsupp 0⟩
+
 /-- Multiplicative identity of `ShuffleAlgebra` (the empty word). -/
 noncomputable instance instOne : One ShuffleAlgebra := ⟨ofWord []⟩
+
 /-- Scalar multiplication on `ShuffleAlgebra`. -/
 noncomputable instance instSMul {S : Type*} [SMulZeroClass S ℚ] :
     SMul S ShuffleAlgebra :=
   ⟨fun c x ↦ ofFinsupp (c • x.toFinsupp)⟩
+
 /-- Additive commutative group structure on `ShuffleAlgebra`. -/
 noncomputable instance instAddCommGroup : AddCommGroup ShuffleAlgebra where
   add x y := ofFinsupp (x.toFinsupp + y.toFinsupp)
@@ -605,21 +630,31 @@ noncomputable instance instModule : Module ℚ ShuffleAlgebra where
 
 @[simp] lemma toFinsupp_ofFinsupp (f : List HoffmanLetter →₀ ℚ) :
     (ofFinsupp f).toFinsupp = f := rfl
+
 @[simp] lemma toFinsupp_zero : (0 : ShuffleAlgebra).toFinsupp = 0 := rfl
+
 @[simp] lemma toFinsupp_add (x y : ShuffleAlgebra) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 @[simp] lemma toFinsupp_smul (c : ℚ) (x : ShuffleAlgebra) :
     (c • x).toFinsupp = c • x.toFinsupp := rfl
+
 @[simp] lemma toFinsupp_ofWord (w : List HoffmanLetter) :
     (ofWord w).toFinsupp = Finsupp.single w 1 := rfl
+
 @[simp] lemma ofWord_nil : ofWord [] = 1 := rfl
+
 @[simp] lemma coeff_zero (w : List HoffmanLetter) : (0 : ShuffleAlgebra).coeff w = 0 := rfl
+
 @[simp] lemma coeff_add (x y : ShuffleAlgebra) (w : List HoffmanLetter) :
     (x + y).coeff w = x.coeff w + y.coeff w := rfl
+
 @[simp] lemma coeff_smul (c : ℚ) (x : ShuffleAlgebra) (w : List HoffmanLetter) :
     (c • x).coeff w = c * x.coeff w := rfl
+
 @[simp] lemma coeff_ofWord (u w : List HoffmanLetter) :
     (ofWord u).coeff w = if u = w then 1 else 0 := Finsupp.single_apply
+
 @[simp] lemma mem_support_iff (x : ShuffleAlgebra) (w : List HoffmanLetter) :
     w ∈ x.support ↔ x.coeff w ≠ 0 := Finsupp.mem_support_iff
 
@@ -821,20 +856,25 @@ lemma ext {x y : StuffleAlgebra} (h : x.toFinsupp = y.toFinsupp) : x = y := by
 
 /-- Coefficient of a word `u : List ℕ+` in `x : StuffleAlgebra`. -/
 @[expose] def coeff (x : StuffleAlgebra) (u : List ℕ+) : ℚ := x.toFinsupp u
+
 /-- Finite support of `x : StuffleAlgebra`. -/
 @[expose] def support (x : StuffleAlgebra) : Finset (List ℕ+) := x.toFinsupp.support
+
 /-- Basis element corresponding to `u : List ℕ+`. -/
 @[expose] noncomputable def ofWord (u : List ℕ+) : StuffleAlgebra :=
   ofFinsupp (Finsupp.single u 1)
 
 /-- Zero element of `StuffleAlgebra`. -/
 instance instZero : Zero StuffleAlgebra := ⟨ofFinsupp 0⟩
+
 /-- Multiplicative identity of `StuffleAlgebra` (the empty index). -/
 noncomputable instance instOne : One StuffleAlgebra := ⟨ofWord []⟩
+
 /-- Scalar multiplication on `StuffleAlgebra`. -/
 noncomputable instance instSMul {S : Type*} [SMulZeroClass S ℚ] :
     SMul S StuffleAlgebra :=
   ⟨fun c x ↦ ofFinsupp (c • x.toFinsupp)⟩
+
 /-- Additive commutative group structure on `StuffleAlgebra`. -/
 noncomputable instance instAddCommGroup : AddCommGroup StuffleAlgebra where
   add x y := ofFinsupp (x.toFinsupp + y.toFinsupp)
@@ -864,9 +904,12 @@ noncomputable instance instModule : Module ℚ StuffleAlgebra where
   zero_smul x := ext (zero_smul ℚ x.toFinsupp)
 
 @[simp] lemma toFinsupp_ofWord (u : List ℕ+) : (ofWord u).toFinsupp = Finsupp.single u 1 := rfl
+
 @[simp] lemma ofWord_nil : ofWord [] = 1 := rfl
+
 @[simp] lemma coeff_ofWord (u v : List ℕ+) :
     (ofWord u).coeff v = if u = v then 1 else 0 := Finsupp.single_apply
+
 @[simp] lemma mem_support_iff (x : StuffleAlgebra) (u : List ℕ+) :
     u ∈ x.support ↔ x.coeff u ≠ 0 := Finsupp.mem_support_iff
 

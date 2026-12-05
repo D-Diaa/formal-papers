@@ -254,6 +254,7 @@ section PeirceDecompositionAndBimoduleAssociativity
 @[expose]
 def IsCentralTraceForm {A R : Type*} [CommRing A] [Ring R] [Algebra A R] (T : R →ₗ[A] A) : Prop :=
   ∀ x y : R, T (x * y) = T (y * x)
+
 /-- Faithfulness predicate `∀ x, (∀ y, T (x * y) = 0) → x = 0` (Bellaïche–Chenevier Def. 1.2.1). -/
 @[expose]
 def IsFaithfulTraceForm {A R : Type*} [CommRing A] [Ring R] [Algebra A R] (T : R →ₗ[A] A) : Prop :=
@@ -265,12 +266,14 @@ theorem sum_peirceProjLinearMap_eq_self (A : Type*) [CommRing A] [Algebra A E] [
     (∑ i : ι, ∑ j : ι, peirceProjLinearMap A e i j x) = x := by
   simp only [peirceProjLinearMap_apply, ← Finset.mul_sum, he.sum_eq_one, mul_one,
     ← Finset.sum_mul, one_mul]
+
 /-- An element whose two-sided Peirce corners all vanish is zero. -/
 theorem eq_zero_of_peirceProj_eq_zero [Fintype ι] {e : ι → E}
     (he : IsCompleteOrthogonalIdempotents e) {x : E} (h : ∀ i j : ι, e i * x * e j = 0) :
     x = 0 := by
   rw [← sum_peirceProjLinearMap_eq_self ℤ he x]
   simp only [peirceProjLinearMap_apply, h, Finset.sum_const_zero]
+
 /-- Expansion of the `(i, j)` Peirce corner of a product `x * y` along intermediate indices. -/
 theorem peirce_mul_expand [Fintype ι] {e : ι → E} (he : IsCompleteOrthogonalIdempotents e)
     (i j : ι) (x y : E) : e i * (x * y) * e j = ∑ k : ι, (e i * x * e k) * (e k * y * e j) := by
@@ -283,6 +286,7 @@ theorem peirce_mul_expand [Fintype ι] {e : ι → E} (he : IsCompleteOrthogonal
   simp only [hterm]
   rw [← Finset.sum_mul, ← Finset.mul_sum, he.sum_eq_one, mul_one]
   simp only [mul_assoc]
+
 /-- Linear-endomorphism idempotence `P_{i, j} ∘ₗ P_{i, j} = P_{i, j}`. -/
 theorem peirceProjLinearMap_comp_self (A : Type*) [CommRing A] [Algebra A E] [Fintype ι]
     {e : ι → E} (he : IsCompleteOrthogonalIdempotents e) (i j : ι) :
@@ -293,6 +297,7 @@ theorem peirceProjLinearMap_comp_self (A : Type*) [CommRing A] [Algebra A E] [Fi
   calc
     e i * (e i * x * e j) * e j = (e i * e i) * x * (e j * e j) := by simp only [mul_assoc]
     _ = e i * x * e j := by rw [he.mul_self i, he.mul_self j]
+
 /-- Mutual orthogonality `P_{i, j} ∘ₗ P_{i', j'} = 0` when `(i, j) ≠ (i', j')`. -/
 theorem peirceProjLinearMap_comp_eq_zero_of_ne (A : Type*) [CommRing A] [Algebra A E] [Fintype ι]
     {e : ι → E} (he : IsCompleteOrthogonalIdempotents e) {i j i' j' : ι} (h : i ≠ i' ∨ j ≠ j') :
@@ -303,6 +308,7 @@ theorem peirceProjLinearMap_comp_eq_zero_of_ne (A : Type*) [CommRing A] [Algebra
   rcases h with hii | hjj
   · rw [he.mul_eq_zero_of_ne hii, zero_mul, zero_mul]
   · rw [he.mul_eq_zero_of_ne (Ne.symm hjj), mul_zero]
+
 /-- Fixed-point characterization and range identity of `peirceProjLinearMap A e i j`. -/
 theorem range_peirceProjLinearMap_eq_corner (A : Type*) [CommRing A] [Algebra A E] [Fintype ι]
     {e : ι → E} (he : IsCompleteOrthogonalIdempotents e) (i j : ι) :
@@ -310,6 +316,7 @@ theorem range_peirceProjLinearMap_eq_corner (A : Type*) [CommRing A] [Algebra A 
   ext x
   exact ⟨fun ⟨y, hy⟩ => hy ▸ peirceProjLinearMap_mem_corner he i j y,
     fun hx => ⟨x, by rw [peirceProjLinearMap_apply, hx.1, hx.2]⟩⟩
+
 /-- Orthogonality of Peirce corner multiplication across mismatched inner indices `j ≠ j'`. -/
 theorem corner_mul_eq_zero_of_ne {A : Type*} [CommRing A] [Algebra A E] [Fintype ι] {e : ι → E}
     (he : IsCompleteOrthogonalIdempotents e) {i j j' k : ι} (hjj : j ≠ j') {x y : E}
@@ -319,6 +326,7 @@ theorem corner_mul_eq_zero_of_ne {A : Type*} [CommRing A] [Algebra A E] [Fintype
     x * y = (x * e j) * (e j' * y) := by rw [hx.2, hy.1]
     _ = x * (e j * e j') * y := by simp only [mul_assoc]
     _ = 0 := by rw [he.mul_eq_zero_of_ne hjj, mul_zero, zero_mul]
+
 /-- Associativity of bilinear Peirce corner multiplication `peirceCornerMulBilin`. -/
 theorem peirceCornerMulBilin_assoc (A : Type*) [CommRing A] [Algebra A E] (e : ι → E)
     (i j k l : ι) (x : peirceCornerSubmodule A e i j) (y : peirceCornerSubmodule A e j k)
@@ -326,6 +334,7 @@ theorem peirceCornerMulBilin_assoc (A : Type*) [CommRing A] [Algebra A E] (e : �
     peirceCornerMulBilin A e i k l (peirceCornerMulBilin A e i j k x y) z =
       peirceCornerMulBilin A e i j l x (peirceCornerMulBilin A e j k l y z) :=
   Subtype.ext (mul_assoc x.1 y.1 z.1)
+
 /-- Pentagon associator compatibility for `peirceCornerMulTensor` (Bellaïche–Chenevier (1.3.2)). -/
 theorem peirceCornerMulTensor_assoc_comp (A : Type*) [CommRing A] [Algebra A E] (e : ι → E)
     (i j k l : ι) :
@@ -353,12 +362,15 @@ variable {A : Type*} [CommRing A] [Algebra A E]
   right_inv a := by
     change P.diagCoord i (algebraMap A E a * P.idem i) = a
     rw [← Algebra.smul_def, map_smul, hP.diagCoord_idem i, smul_eq_mul, mul_one]
+
 @[scoped simp] theorem diagCornerLinearEquiv_apply [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (i : ι) (x : peirceCornerSubmodule A P.idem i i) :
     diagCornerLinearEquiv hP i x = P.diagCoord i x.1 := rfl
+
 @[scoped simp] theorem coe_diagCornerLinearEquiv_symm_apply [Fintype ι]
     {P : PeirceSplitting A E ι} (hP : IsScalarPeirceDecomposition P) (i : ι) (a : A) :
     ((diagCornerLinearEquiv hP i).symm a : E) = algebraMap A E a * P.idem i := rfl
+
 /-- Every primitive Peirce idempotent `P.idem i` has canonical trace `1`. -/
 theorem peirceSumTrace_idem [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (i : ι) : peirceSumTrace P (P.idem i) = 1 := by
@@ -369,16 +381,19 @@ theorem peirceSumTrace_idem [Fintype ι] {P : PeirceSplitting A E ι}
     rw [← (by rw [he.mul_self i, he.mul_self i] : P.idem i * P.idem i * P.idem i = P.idem i)]
     exact hP.diagCoord_offDiag_eq_zero (P.idem i) (Or.inl (Ne.symm hji))
   · exact fun hi => False.elim (hi (Finset.mem_univ i))
+
 /-- The multiplicative identity `1 : E` has canonical trace `Fintype.card ι`. -/
 theorem peirceSumTrace_one [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) : peirceSumTrace P 1 = (Fintype.card ι : A) := by
   rw [← hP.isCompleteOrthogonalIdempotents.sum_eq_one, map_sum]
   simp only [peirceSumTrace_idem hP, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+
 /-- Scalar elements `algebraMap A E a` have canonical trace `a * Fintype.card ι`. -/
 theorem peirceSumTrace_algebraMap [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (a : A) :
     peirceSumTrace P (algebraMap A E a) = a * (Fintype.card ι : A) := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, peirceSumTrace_one hP, smul_eq_mul]
+
 /-- Off-diagonal Peirce corner elements (`i ≠ j`) have trace zero. -/
 theorem peirceSumTrace_corner_of_ne [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) {i j : ι} (hij : i ≠ j) {x : E}
@@ -389,6 +404,7 @@ theorem peirceSumTrace_corner_of_ne [Fintype ι] {P : PeirceSplitting A E ι}
   by_cases hik : i = k
   · exact hP.diagCoord_offDiag_eq_zero x (Or.inr (hik ▸ hij))
   · exact hP.diagCoord_offDiag_eq_zero x (Or.inl hik)
+
 /-- On the `i`-th diagonal Peirce corner `A_{i, i}`, `peirceSumTrace P` equals `P.diagCoord i`. -/
 theorem peirceSumTrace_corner_diag [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) {i : ι} {x : E}
@@ -398,6 +414,7 @@ theorem peirceSumTrace_corner_diag [Fintype ι] {P : PeirceSplitting A E ι}
     rw [← (by rw [hx.1, hx.2] : P.idem i * x * P.idem i = x)]
     exact hP.diagCoord_offDiag_eq_zero x (Or.inl (Ne.symm hki))
   · exact fun hi => False.elim (hi (Finset.mem_univ i))
+
 private theorem peirceSumTrace_corner_mul_right [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) {i j : ι} {x : E}
     (hx : x ∈ peirceCornerSubmodule A P.idem i j) (z : E) :
@@ -418,6 +435,7 @@ private theorem peirceSumTrace_corner_mul_right [Fintype ι] {P : PeirceSplittin
   · exact fun l _ hli => peirceSumTrace_corner_of_ne hP (Ne.symm hli)
       (peirceProjLinearMap_mem_corner he i l (x * z))
   · exact fun hi => False.elim (hi (Finset.mem_univ i))
+
 private theorem peirceSumTrace_mul_corner_left [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (x : E) {i j : ι} {y : E}
     (hy : y ∈ peirceCornerSubmodule A P.idem j i) :
@@ -439,6 +457,7 @@ private theorem peirceSumTrace_mul_corner_left [Fintype ι] {P : PeirceSplitting
   · exact fun k _ hki => peirceSumTrace_corner_of_ne hP hki
       (peirceProjLinearMap_mem_corner he k i (x * y))
   · exact fun hi => False.elim (hi (Finset.mem_univ i))
+
 /-- Symmetry of diagonal coordinates under opposite Peirce corner multiplication. -/
 theorem diagCoord_mul_symm [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (hT : IsCentralTraceForm (peirceSumTrace P)) {i j : ι}
@@ -451,6 +470,7 @@ theorem diagCoord_mul_symm [Fintype ι] {P : PeirceSplitting A E ι}
     (peirceCornerMulBilin A P.idem j i j ⟨y, hy⟩ ⟨x, hx⟩).2
   rw [← peirceSumTrace_corner_diag hP hxy, ← peirceSumTrace_corner_diag hP hyx]
   exact hT x y
+
 /-- Corner-pairing criterion for faithfulness of `peirceSumTrace P` (Bellaïche–Chenevier §1.3.2). -/
 theorem isFaithfulTraceForm_peirceSumTrace_iff [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) :
@@ -488,16 +508,20 @@ variable {A R B E ι : Type*} [CommRing A] [Ring R] [Algebra A R] [Ring B] [Alge
   add_mem' {x1 x2} hx1 hx2 y := by rw [add_mul, map_add, hx1 y, hx2 y, add_zero]
   zero_mem' y := by rw [zero_mul, map_zero]
   smul_mem' a x hx y := by rw [Algebra.smul_mul_assoc, map_smul, hx y, smul_zero]
+
 theorem mem_traceKernelSubmodule_iff (T : R →ₗ[A] A) (x : R) :
     x ∈ traceKernelSubmodule T ↔ ∀ y : R, T (x * y) = 0 := Iff.rfl
+
 /-- Right-ideal stability `T ((x * r) * y) = T (x * (r * y)) = 0` of `traceKernelSubmodule T`. -/
 theorem mul_mem_right_traceKernelSubmodule {T : R →ₗ[A] A} {x : R}
     (hx : x ∈ traceKernelSubmodule T) (r : R) : x * r ∈ traceKernelSubmodule T :=
   fun y => by simpa only [mul_assoc] using hx (r * y)
+
 /-- Left-ideal stability `T ((r * x) * y) = T (x * (y * r)) = 0` under `IsCentralTraceForm T`. -/
 theorem mul_mem_left_traceKernelSubmodule {T : R →ₗ[A] A} (hT : IsCentralTraceForm T) (r : R)
     {x : R} (hx : x ∈ traceKernelSubmodule T) : r * x ∈ traceKernelSubmodule T :=
   fun y => by simpa only [mul_assoc, hT r (x * y)] using hx (y * r)
+
 /-- Two-sided ring congruence `∀ u v, T (u * (x - y) * v) = 0` cutting out `R / ker T`. -/
 @[expose] def traceKernelRingCon (T : R →ₗ[A] A) : RingCon R where
   r x y := ∀ u v : R, T (u * (x - y) * v) = 0
@@ -515,48 +539,60 @@ theorem mul_mem_left_traceKernelSubmodule {T : R →ₗ[A] A} (hT : IsCentralTra
     rw [(by noncomm_ring : u * (x1 * x2 - y1 * y2) * v =
       u * (x1 - y1) * (x2 * v) + (u * y1) * (x2 - y2) * v), map_add, h1 u (x2 * v),
       h2 (u * y1) v, add_zero]
+
 /-- Centrality of `T` equates `traceKernelRingCon T x y` with `x - y ∈ traceKernelSubmodule T`. -/
 theorem traceKernelRingCon_iff_of_isCentral {T : R →ₗ[A] A} (hT : IsCentralTraceForm T)
     (x y : R) : traceKernelRingCon T x y ↔ x - y ∈ traceKernelSubmodule T :=
   ⟨fun h v => by simpa only [one_mul] using h 1 v,
    fun h u v => mul_mem_left_traceKernelSubmodule hT u h v⟩
+
 /-- Universal trace-faithful quotient `A`-algebra `R / ker T` (Bellaïche–Chenevier Prop. 1.2.3). -/
 @[expose] def TraceFaithfulQuotient (T : R →ₗ[A] A) : Type _ := (traceKernelRingCon T).Quotient
+
 /-- Scoped ring structure on `TraceFaithfulQuotient T`. -/
 scoped instance instRingTraceFaithfulQuotient (T : R →ₗ[A] A) : Ring (TraceFaithfulQuotient T) :=
   inferInstanceAs (Ring (traceKernelRingCon T).Quotient)
+
 /-- Scoped `A`-algebra structure on `TraceFaithfulQuotient T`. -/
 scoped instance instAlgebraTraceFaithfulQuotient (T : R →ₗ[A] A) :
     Algebra A (TraceFaithfulQuotient T) :=
   inferInstanceAs (Algebra A (traceKernelRingCon T).Quotient)
+
 /-- Canonical surjective `A`-algebra quotient map `R →ₐ[A] TraceFaithfulQuotient T`. -/
 @[expose] def mkTraceFaithfulQuotient (T : R →ₗ[A] A) : R →ₐ[A] TraceFaithfulQuotient T :=
   { (traceKernelRingCon T).mk' with commutes' := fun _ => rfl }
+
 /-- Surjectivity of `mkTraceFaithfulQuotient T`. -/
 theorem mkTraceFaithfulQuotient_surjective (T : R →ₗ[A] A) :
     Function.Surjective (mkTraceFaithfulQuotient T) := (traceKernelRingCon T).mk'_surjective
+
 /-- Under `IsCentralTraceForm T`, `mkTraceFaithfulQuotient T x = 0 ↔ x ∈ traceKernelSubmodule T`. -/
 theorem mkTraceFaithfulQuotient_eq_zero_iff {T : R →ₗ[A] A} (hT : IsCentralTraceForm T) (x : R) :
     mkTraceFaithfulQuotient T x = 0 ↔ x ∈ traceKernelSubmodule T :=
   (Quotient.eq (r := (traceKernelRingCon T).toSetoid)).trans
     ((traceKernelRingCon_iff_of_isCentral hT x 0).trans (by rw [sub_zero]))
+
 /-- Descended `A`-linear trace form on `TraceFaithfulQuotient T`. -/
 @[expose] def quotientTraceForm (T : R →ₗ[A] A) : TraceFaithfulQuotient T →ₗ[A] A where
   toFun := Quotient.lift (s := (traceKernelRingCon T).toSetoid) T fun x y hxy => by
     simpa only [one_mul, mul_one, map_sub, sub_eq_zero] using hxy 1 1
   map_add' q1 q2 := Quotient.inductionOn₂ q1 q2 fun x y => map_add T x y
   map_smul' a q := Quotient.inductionOn q fun x => map_smul T a x
+
 @[scoped simp] theorem quotientTraceForm_mk (T : R →ₗ[A] A) (x : R) :
     quotientTraceForm T (mkTraceFaithfulQuotient T x) = T x := rfl
+
 /-- Centrality of `quotientTraceForm T` inherited from `IsCentralTraceForm T`. -/
 theorem isCentralTraceForm_quotientTraceForm {T : R →ₗ[A] A} (hT : IsCentralTraceForm T) :
     IsCentralTraceForm (quotientTraceForm T) :=
   fun q1 q2 => Quotient.inductionOn₂ q1 q2 fun x y => hT x y
+
 /-- Unconditional faithfulness of `quotientTraceForm T` for any central trace form `T`. -/
 theorem isFaithfulTraceForm_quotientTraceForm {T : R →ₗ[A] A} (hT : IsCentralTraceForm T) :
     IsFaithfulTraceForm (quotientTraceForm T) :=
   fun q => Quotient.inductionOn q fun x hq =>
     (mkTraceFaithfulQuotient_eq_zero_iff hT x).mpr fun y => hq (mkTraceFaithfulQuotient T y)
+
 /-- Universal `A`-algebra descent of any `f : R →ₐ[A] B` annihilating `traceKernelSubmodule T`. -/
 @[expose] def liftTraceFaithfulQuotient {T : R →ₗ[A] A} (hT : IsCentralTraceForm T) (f : R →ₐ[A] B)
     (hf : ∀ x ∈ traceKernelSubmodule T, f x = 0) : TraceFaithfulQuotient T →ₐ[A] B :=
@@ -565,14 +601,17 @@ theorem isFaithfulTraceForm_quotientTraceForm {T : R →ₗ[A] A} (hT : IsCentra
       rw [← sub_eq_zero, ← map_sub]
       exact hf (x - y) ((traceKernelRingCon_iff_of_isCentral hT x y).mp hxy)) with
     commutes' := fun a => f.commutes a }
+
 @[scoped simp] theorem liftTraceFaithfulQuotient_mk {T : R →ₗ[A] A} (hT : IsCentralTraceForm T)
     (f : R →ₐ[A] B) (hf : ∀ x ∈ traceKernelSubmodule T, f x = 0) (x : R) :
     liftTraceFaithfulQuotient hT f hf (mkTraceFaithfulQuotient T x) = f x := rfl
+
 /-- Uniqueness of the `A`-algebra factorization through `TraceFaithfulQuotient T`. -/
 theorem eq_liftTraceFaithfulQuotient {T : R →ₗ[A] A} (hT : IsCentralTraceForm T) (f : R →ₐ[A] B)
     (hf : ∀ x ∈ traceKernelSubmodule T, f x = 0) (g : TraceFaithfulQuotient T →ₐ[A] B)
     (hg : ∀ x : R, g (mkTraceFaithfulQuotient T x) = f x) : g = liftTraceFaithfulQuotient hT f hf :=
   AlgHom.ext fun q => Quotient.inductionOn q hg
+
 /-- Surjective trace-compatible `A`-algebra homs into faithful-trace algebras kill `ker T`. -/
 theorem apply_eq_zero_of_mem_traceKernelSubmodule {T : R →ₗ[A] A} {TB : B →ₗ[A] A}
     (hTB : IsFaithfulTraceForm TB) {f : R →ₐ[A] B} (hsurj : Function.Surjective f)
@@ -581,6 +620,7 @@ theorem apply_eq_zero_of_mem_traceKernelSubmodule {T : R →ₗ[A] A} {TB : B �
   rcases hsurj b with ⟨y, rfl⟩
   rw [← map_mul, hcomp (x * y)]
   exact hx y
+
 /-- Canonical `A`-algebra isomorphism `TraceFaithfulQuotient T ≃ₐ[A] B` for surjective `f`. -/
 @[expose]
 noncomputable def traceFaithfulQuotientAlgEquiv {T : R →ₗ[A] A} (hT : IsCentralTraceForm T)
@@ -600,14 +640,18 @@ noncomputable def traceFaithfulQuotientAlgEquiv {T : R →ₗ[A] A} (hT : IsCent
      fun b => by
       rcases hsurj b with ⟨x, rfl⟩
       exact ⟨mkTraceFaithfulQuotient T x, rfl⟩⟩
+
 @[scoped simp] theorem traceFaithfulQuotientAlgEquiv_mk {T : R →ₗ[A] A} (hT : IsCentralTraceForm T)
     {TB : B →ₗ[A] A} (hTB : IsFaithfulTraceForm TB) (f : R →ₐ[A] B)
     (hsurj : Function.Surjective f) (hcomp : ∀ r : R, TB (f r) = T r) (x : R) :
     traceFaithfulQuotientAlgEquiv hT hTB f hsurj hcomp (mkTraceFaithfulQuotient T x) = f x := rfl
+
 private def pPair (P : PeirceSplitting A E ι) (i j : ι) (x : E) : A :=
   P.diagCoord i (P.idem i * x * P.idem j * x * P.idem i)
+
 private def pTrip (P : PeirceSplitting A E ι) (i j k : ι) (x : E) : A :=
   P.diagCoord i (P.idem i * x * P.idem j * x * P.idem k * x * P.idem i)
+
 private theorem mul_peirceCorner_opp_eq [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (i j : ι) (x : E) :
     (P.idem i * x * P.idem j) * (P.idem j * x * P.idem i) =
@@ -624,6 +668,7 @@ private theorem mul_peirceCorner_opp_eq [Fintype ι] {P : PeirceSplitting A E ι
   rw [pPair, hcol, hP.idem_mul_idem_eq i (x * P.idem j * x),
     ← hP.diagCoord_idem_mul_idem i (x * P.idem j * x)]
   simp only [mul_assoc]
+
 private theorem diagCoord_peircePair_symm [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (hT : IsCentralTraceForm (peirceSumTrace P))
     (i j : ι) (x : E) : pPair P i j x = pPair P j i x := by
@@ -637,26 +682,32 @@ private theorem diagCoord_peircePair_symm [Fintype ι] {P : PeirceSplitting A E 
   rw [pPair, pPair, hpair i j, hpair j i]
   exact diagCoord_mul_symm hP hT
     (peirceProjLinearMap_mem_corner he i j x) (peirceProjLinearMap_mem_corner he j i x)
+
 private theorem algebraMap_idem_mul_self {e : E} (he : e * e = e) (r s : A) :
     (algebraMap A E r * e) * (algebraMap A E s * e) = algebraMap A E (r * s) * e := by
   rw [mul_assoc (algebraMap A E r) e, ← mul_assoc e (algebraMap A E s) e,
     ← Algebra.commutes s e, mul_assoc (algebraMap A E s) e e, he, ← mul_assoc, ← map_mul]
+
 private theorem algebraMap_idem_corner_left [Fintype ι] {e : ι → E}
     (he : IsCompleteOrthogonalIdempotents e) (a b : ι) (r : A) (x : E) :
     (algebraMap A E r * e a) * (e a * x * e b) = algebraMap A E r * (e a * x * e b) := by
   rw [mul_assoc (algebraMap A E r) (e a), ← mul_assoc (e a) (e a * x), ← mul_assoc (e a) (e a),
     he.mul_self a]
+
 private theorem algebraMap_idem_corner_right [Fintype ι] {e : ι → E}
     (he : IsCompleteOrthogonalIdempotents e) (a b : ι) (r : A) (x : E) :
     (e a * x * e b) * (algebraMap A E r * e b) = algebraMap A E r * (e a * x * e b) := by
   rw [← mul_assoc (e a * x * e b) (algebraMap A E r), ← Algebra.commutes r (e a * x * e b),
     mul_assoc (algebraMap A E r), mul_assoc (e a * x) (e b) (e b), he.mul_self b]
+
 private theorem peirce_proj_smul {e : ι → E} (i j : ι) (c : A) (y : E) :
     e i * (algebraMap A E c * y) * e j = algebraMap A E c * (e i * y * e j) := by
   rw [← Algebra.smul_def, ← Algebra.smul_def, Algebra.mul_smul_comm, Algebra.smul_mul_assoc]
+
 /-- Rank-`2` (`Fin 2`) Peirce determinant `d_0(x) d_1(x) - d_0(e_0 x e_1 x e_0)`. -/
 @[expose] def peirceDetTwo (P : PeirceSplitting A E (Fin 2)) (x : E) : A :=
   P.diagCoord 0 x * P.diagCoord 1 x - P.diagCoord 0 (P.idem 0 * x * P.idem 1 * x * P.idem 0)
+
 /-- Characteristic-free degree-`2` Cayley–Hamilton identity under `Fin 2` Peirce structure. -/
 theorem peirce_finTwo_cayley_hamilton {P : PeirceSplitting A E (Fin 2)}
     (hP : IsScalarPeirceDecomposition P) (hT : IsCentralTraceForm (peirceSumTrace P)) (x : E) :
@@ -701,6 +752,7 @@ theorem peirce_finTwo_cayley_hamilton {P : PeirceSplitting A E (Fin 2)}
     rw [← zero_mul (P.idem 1), ← map_zero (algebraMap A E)]
     congr 2
     ring
+
 /-- Rank-`3` (`Fin 3`, Picard rank) quadratic trace-minor invariant `s_2(x)`. -/
 @[expose] def peirceSecondInvThree (P : PeirceSplitting A E (Fin 3)) (x : E) : A :=
   P.diagCoord 0 x * P.diagCoord 1 x + P.diagCoord 0 x * P.diagCoord 2 x +
@@ -708,6 +760,7 @@ theorem peirce_finTwo_cayley_hamilton {P : PeirceSplitting A E (Fin 2)}
     P.diagCoord 0 (P.idem 0 * x * P.idem 1 * x * P.idem 0) -
     P.diagCoord 0 (P.idem 0 * x * P.idem 2 * x * P.idem 0) -
     P.diagCoord 1 (P.idem 1 * x * P.idem 2 * x * P.idem 1)
+
 /-- Rank-`3` (`Fin 3`, Picard rank) Peirce determinant `det_P(x)`. -/
 @[expose] def peirceDetThree (P : PeirceSplitting A E (Fin 3)) (x : E) : A :=
   P.diagCoord 0 x * P.diagCoord 1 x * P.diagCoord 2 x -
@@ -716,6 +769,7 @@ theorem peirce_finTwo_cayley_hamilton {P : PeirceSplitting A E (Fin 2)}
     P.diagCoord 2 x * P.diagCoord 0 (P.idem 0 * x * P.idem 1 * x * P.idem 0) +
     P.diagCoord 0 (P.idem 0 * x * P.idem 1 * x * P.idem 2 * x * P.idem 0) +
     P.diagCoord 0 (P.idem 0 * x * P.idem 2 * x * P.idem 1 * x * P.idem 0)
+
 private theorem diagCoord_peirceTriple_cycle [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (hT : IsCentralTraceForm (peirceSumTrace P))
     (i j k : ι) (x : E) : pTrip P i j k x = pTrip P j k i x := by
@@ -733,6 +787,7 @@ private theorem diagCoord_peirceTriple_cycle [Fintype ι] {P : PeirceSplitting A
   exact diagCoord_mul_symm hP hT (peirceProjLinearMap_mem_corner he i j x)
     (peirceCornerMulBilin A P.idem j k i ⟨_, peirceProjLinearMap_mem_corner he j k x⟩
       ⟨_, peirceProjLinearMap_mem_corner he k i x⟩).2
+
 private theorem peirce_sq_diag_three [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (i j k : ι) (x : E)
     (hsumE : ∀ f : ι → E, (∑ m : ι, f m) = f i + f j + f k) :
@@ -743,6 +798,7 @@ private theorem peirce_sq_diag_three [Fintype ι] {P : PeirceSplitting A E ι}
     mul_peirceCorner_opp_eq hP i j x, mul_peirceCorner_opp_eq hP i k x,
     algebraMap_idem_mul_self (he.mul_self i), ← sq, map_add, map_add]
   noncomm_ring
+
 private theorem peirce_sq_offDiag_three [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (i j k : ι) (x : E)
     (hsumE : ∀ f : ι → E, (∑ m : ι, f m) = f i + f j + f k) :
@@ -753,6 +809,7 @@ private theorem peirce_sq_offDiag_three [Fintype ι] {P : PeirceSplitting A E ι
   rw [sq, peirce_mul_expand he i j x x, hsumE, hP.idem_mul_idem_eq i x, hP.idem_mul_idem_eq j x,
     algebraMap_idem_corner_left he i j, algebraMap_idem_corner_right he i j, map_add]
   noncomm_ring
+
 private theorem peirce_cubic_diag_zero [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (i j k : ι) (x : E)
     (hsumE : ∀ f : ι → E, (∑ m : ι, f m) = f i + f j + f k) {s1 s2 s3 : A}
@@ -800,6 +857,7 @@ private theorem peirce_cubic_diag_zero [Fintype ι] {P : PeirceSplitting A E ι}
   congr 2
   rw [hs1, hs2, hs3]
   ring
+
 private theorem peirce_cubic_offDiag_zero [Fintype ι] {P : PeirceSplitting A E ι}
     (hP : IsScalarPeirceDecomposition P) (hT : IsCentralTraceForm (peirceSumTrace P))
     (i j k : ι) (hij : i ≠ j) (x : E)
@@ -867,6 +925,7 @@ private theorem peirce_cubic_offDiag_zero [Fintype ι] {P : PeirceSplitting A E 
     rw [hs1]
     ring
   rw [hval, hc1, hc2, map_zero, zero_mul, zero_mul, add_zero]
+
 private theorem forall_fin_three {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) :
     ∀ i : Fin 3, P i := fun ⟨i, hi⟩ => by
   rcases i with _ | _ | _ | n
@@ -874,6 +933,7 @@ private theorem forall_fin_three {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 
   · exact h1
   · exact h2
   · omega
+
 /-- Characteristic-free degree-`3` (Picard rank) Cayley–Hamilton identity over any `CommRing A`. -/
 theorem peirce_finThree_cayley_hamilton {P : PeirceSplitting A E (Fin 3)}
     (hP : IsScalarPeirceDecomposition P) (hT : IsCentralTraceForm (peirceSumTrace P)) (x : E) :
@@ -932,6 +992,7 @@ theorem peirce_finThree_cayley_hamilton {P : PeirceSplitting A E (Fin 3)}
       ring
     · rw [hs3_eq, hd20, hd21, ← ht201, ← ht120, ← ht210]
       ring
+
 /-- Newton's quadratic trace identity `2 * s_2(x) = T(x) ^ 2 - T(x ^ 2)` in rank `3`. -/
 theorem two_mul_peirceSecondInvThree {P : PeirceSplitting A E (Fin 3)}
     (hP : IsScalarPeirceDecomposition P) (hT : IsCentralTraceForm (peirceSumTrace P)) (x : E) :
@@ -951,6 +1012,7 @@ theorem two_mul_peirceSecondInvThree {P : PeirceSplitting A E (Fin 3)}
     diagCoord_peircePair_symm hP hT 1 0 x, diagCoord_peircePair_symm hP hT 2 0 x,
     diagCoord_peircePair_symm hP hT 2 1 x, hs2_eq]
   ring
+
 /-- Newton's cubic trace identity `6 * det_P(x) = T(x)^3 - 3 T(x) T(x^2) + 2 T(x^3)` in rank `3`. -/
 theorem six_mul_peirceDetThree {P : PeirceSplitting A E (Fin 3)}
     (hP : IsScalarPeirceDecomposition P) (hT : IsCentralTraceForm (peirceSumTrace P)) (x : E) :
@@ -967,29 +1029,37 @@ section NilpotentIdempotentLiftingAndResidualSplitting
 variable {R S : Type*} [Ring R] [Ring S]
 /-- Newton–Peirce cubic idempotent-lifting polynomial `3 * e ^ 2 - 2 * e ^ 3`. -/
 @[expose] def newtonIdemLift (e : R) : R := 3 * e ^ 2 - 2 * e ^ 3
+
 /-- Exact congruence identity `newtonIdemLift e - e = (1 - 2 * e) * (e ^ 2 - e)`. -/
 theorem newtonIdemLift_sub_self (e : R) : newtonIdemLift e - e = (1 - 2 * e) * (e ^ 2 - e) := by
   rw [newtonIdemLift]
   noncomm_ring
+
 /-- Quadratic error `(newtonIdemLift e)^2 - newtonIdemLift e = (4 e^2 - 4 e - 3)(e^2 - e)^2`. -/
 theorem newtonIdemLift_sq_sub_self (e : R) :
     (newtonIdemLift e) ^ 2 - newtonIdemLift e = (4 * e ^ 2 - 4 * e - 3) * (e ^ 2 - e) ^ 2 := by
   rw [newtonIdemLift]
   noncomm_ring
+
 /-- Single-step square-zero idempotent lifting from `(e ^ 2 - e) ^ 2 = 0`. -/
 theorem newtonIdemLift_idem_of_sq_eq_zero {e : R} (hz : (e ^ 2 - e) ^ 2 = 0) :
     (newtonIdemLift e) ^ 2 = newtonIdemLift e := by
   rw [← sub_eq_zero, newtonIdemLift_sq_sub_self, hz, mul_zero]
+
 /-- Ring homomorphisms commute with `newtonIdemLift`. -/
 theorem map_newtonIdemLift (f : R →+* S) (e : R) : f (newtonIdemLift e) = newtonIdemLift (f e) := by
   simp only [newtonIdemLift, map_sub, map_mul, map_pow, map_ofNat]
+
 /-- Iterated Newton–Peirce idempotent lift `e ↦ newtonIdemLift^[k](e)`. -/
 @[expose] def iteratedNewtonIdemLift : ℕ → R → R
   | 0, e => e
   | k + 1, e => newtonIdemLift (iteratedNewtonIdemLift k e)
+
 @[scoped simp] theorem iteratedNewtonIdemLift_zero (e : R) : iteratedNewtonIdemLift 0 e = e := rfl
+
 @[scoped simp] theorem iteratedNewtonIdemLift_succ (k : ℕ) (e : R) :
     iteratedNewtonIdemLift (k + 1) e = newtonIdemLift (iteratedNewtonIdemLift k e) := rfl
+
 /-- Iterated nilpotent idempotent lifting from `(e ^ 2 - e) ^ (2 ^ k) = 0`. -/
 theorem iteratedNewtonIdemLift_idem_of_pow_two_pow_eq_zero (k : ℕ) {e : R}
     (hz : (e ^ 2 - e) ^ (2 ^ k) = 0) :
@@ -1008,6 +1078,7 @@ theorem iteratedNewtonIdemLift_idem_of_pow_two_pow_eq_zero (k : ℕ) {e : R}
       change (4 * e ^ 2 - 4 * e - 3) * (e ^ 2 - e) ^ 2 = (e ^ 2 - e) ^ 2 * (4 * e ^ 2 - 4 * e - 3)
       noncomm_ring
     rw [newtonIdemLift_sq_sub_self, hcomm.mul_pow, ← pow_mul, ← pow_succ', hz, mul_zero]
+
 /-- Residual congruence `f (iteratedNewtonIdemLift k e) = f e` when `f e * f e = f e`. -/
 theorem map_iteratedNewtonIdemLift_of_idem (f : R →+* S) (k : ℕ) {e : R} (he : f e * f e = f e) :
     f (iteratedNewtonIdemLift k e) = f e := by
@@ -1016,6 +1087,7 @@ theorem map_iteratedNewtonIdemLift_of_idem (f : R →+* S) (k : ℕ) {e : R} (he
   | succ k ih =>
     rw [iteratedNewtonIdemLift_succ, map_newtonIdemLift, ih, ← sub_eq_zero,
       newtonIdemLift_sub_self, sq, he, sub_self, mul_zero]
+
 /-- Uniqueness of commuting (hence central) idempotent lifts across nilpotent differences. -/
 theorem eq_of_idem_of_commute_of_pow_sub_eq_zero {e1 e2 : R} (he1 : e1 * e1 = e1)
     (he2 : e2 * e2 = e2) (hc : Commute e1 e2) {n : ℕ} (hpow : (e1 - e2) ^ n = 0) : e1 = e2 := by
@@ -1033,6 +1105,7 @@ theorem eq_of_idem_of_commute_of_pow_sub_eq_zero {e1 e2 : R} (he1 : e1 * e1 = e1
     | succ m ih => rw [(by omega : 2 * (m + 1) + 1 = (2 * m + 1) + 2), pow_add, ih, ← pow_succ',
         hcube]
   rw [← sub_eq_zero, ← hodd n, (by omega : 2 * n + 1 = n + (n + 1)), pow_add, hpow, zero_mul]
+
 /-- Preservation of orthogonality for commuting idempotent lifts whose product is nilpotent. -/
 theorem mul_eq_zero_of_idem_of_commute_of_pow_eq_zero {e1 e2 : R} (he1 : e1 * e1 = e1)
     (he2 : e2 * e2 = e2) (hc : Commute e1 e2) {n : ℕ} (hn : n ≠ 0) (hpow : (e1 * e2) ^ n = 0) :
@@ -1046,13 +1119,16 @@ theorem mul_eq_zero_of_idem_of_commute_of_pow_eq_zero {e1 e2 : R} (he1 : e1 * e1
     | zero => exact pow_one (e1 * e2)
     | succ m ih => rw [pow_succ, ih, hidem]
   rw [← hpow_k k, hpow]
+
 /-- Peirce orthogonalization `(1 - e1) * e2 * (1 - e1)` (Bellaïche–Chenevier Lemma 1.4.3). -/
 @[expose] def peirceOrthogonalize (e1 e2 : R) : R := (1 - e1) * e2 * (1 - e1)
+
 /-- Residual preservation `f (peirceOrthogonalize e1 e2) = f e2` for orthogonal residual images. -/
 theorem map_peirceOrthogonalize_eq (f : R →+* S) {e1 e2 : R} (h12 : f e1 * f e2 = 0)
     (h21 : f e2 * f e1 = 0) : f (peirceOrthogonalize e1 e2) = f e2 := by
   rw [peirceOrthogonalize, map_mul, map_mul, map_sub, map_one, sub_mul, one_mul, h12, sub_zero,
     mul_sub, mul_one, h21, sub_zero]
+
 /-- Two-sided orthogonality of `iteratedNewtonIdemLift k (peirceOrthogonalize e1 e2)` to `e1`. -/
 theorem orthogonal_iteratedNewtonIdemLift_peirceOrthogonalize {e1 : R} (he1 : e1 * e1 = e1)
     (e2 : R) (k : ℕ) : e1 * iteratedNewtonIdemLift k (peirceOrthogonalize e1 e2) = 0 ∧
@@ -1095,6 +1171,7 @@ private theorem single_diag_mul_single_diag {A ι : Type*} [CommRing A] [Fintype
   · exact fun m _ hmk => by
       simp only [show ¬(k = m ∧ k = c) from fun h => hmk h.1.symm, ↓reduceIte, mul_zero]
   · exact fun hk => False.elim (hk (Finset.mem_univ k))
+
 private theorem trace_mul_single_eq {A ι : Type*} [CommRing A] [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι A) (j i : ι) (r : A) :
     Matrix.trace (M * Matrix.single j i r) = M i j * r := by
@@ -1109,6 +1186,7 @@ private theorem trace_mul_single_eq {A ι : Type*} [CommRing A] [Fintype ι] [De
     exact Finset.sum_eq_zero fun k _ => by
       simp only [Matrix.single_apply, Ne.symm hmi, and_false, ↓reduceIte, mul_zero]
   · exact fun hi => False.elim (hi (Finset.mem_univ i))
+
 /-- `matrixPeirce A ι` equips `Matrix ι ι A` with a scalar Peirce decomposition. -/
 theorem isScalarPeirceDecomposition_matrixPeirce (A ι : Type*) [CommRing A]
     [Fintype ι] [DecidableEq ι] : IsScalarPeirceDecomposition (matrixPeirce A ι) := by
@@ -1133,22 +1211,26 @@ theorem isScalarPeirceDecomposition_matrixPeirce (A ι : Type*) [CommRing A]
   · simp only [matrixPeirce_diagCoord_apply, matrixPeirce_idem_apply,
       single_diag_mul_single_diag, Matrix.single_apply,
       show ¬(i = j ∧ k = j) from fun ⟨h1, h2⟩ => h.elim (· h1) (· h2.symm), ↓reduceIte]
+
 @[scoped simp] theorem peirceSumTrace_matrixPeirce_apply (A ι : Type*) [CommRing A]
     [Fintype ι] [DecidableEq ι] (M : Matrix ι ι A) :
     peirceSumTrace (matrixPeirce A ι) M = Matrix.trace M :=
   peirceSumTrace_apply (matrixPeirce A ι) M
+
 /-- Centrality of `peirceSumTrace (matrixPeirce A ι)`. -/
 theorem isCentralTraceForm_matrixPeirce (A ι : Type*) [CommRing A]
     [Fintype ι] [DecidableEq ι] : IsCentralTraceForm (peirceSumTrace (matrixPeirce A ι)) :=
   fun M N => by
     rw [peirceSumTrace_matrixPeirce_apply, peirceSumTrace_matrixPeirce_apply]
     exact Matrix.trace_mul_comm M N
+
 /-- Unconditional faithfulness of `peirceSumTrace (matrixPeirce A ι)`. -/
 theorem isFaithfulTraceForm_matrixPeirce (A ι : Type*) [CommRing A]
     [Fintype ι] [DecidableEq ι] : IsFaithfulTraceForm (peirceSumTrace (matrixPeirce A ι)) :=
   fun M hM => Matrix.ext fun i j => by
     have htr := hM (Matrix.single j i 1)
     rwa [peirceSumTrace_matrixPeirce_apply, trace_mul_single_eq, mul_one] at htr
+
 /-- Ground rank-`3` scalar Peirce decomposition and central faithful trace over `ZMod 9`. -/
 theorem isScalarPeirceDecomposition_finThreeZModNinePeirce :
     IsScalarPeirceDecomposition finThreeZModNinePeirce ∧
@@ -1157,6 +1239,7 @@ theorem isScalarPeirceDecomposition_finThreeZModNinePeirce :
   ⟨isScalarPeirceDecomposition_matrixPeirce (ZMod 9) (Fin 3),
    isCentralTraceForm_matrixPeirce (ZMod 9) (Fin 3),
    isFaithfulTraceForm_matrixPeirce (ZMod 9) (Fin 3)⟩
+
 /-- Ground rank-`3` Peirce decomposition and central faithful trace over `DualNumber (ZMod 5)`. -/
 theorem isScalarPeirceDecomposition_finThreeDualZModFivePeirce :
     IsScalarPeirceDecomposition finThreeDualZModFivePeirce ∧
@@ -1165,6 +1248,7 @@ theorem isScalarPeirceDecomposition_finThreeDualZModFivePeirce :
   ⟨isScalarPeirceDecomposition_matrixPeirce (DualNumber (ZMod 5)) (Fin 3),
    isCentralTraceForm_matrixPeirce (DualNumber (ZMod 5)) (Fin 3),
    isFaithfulTraceForm_matrixPeirce (DualNumber (ZMod 5)) (Fin 3)⟩
+
 /-- Conjugated Peirce tuple `(u * e_i * v, x ↦ diagCoord_i (v * x * u))` on `E`. -/
 @[expose] def conjPeirce {A E ι : Type*} [CommRing A] [Ring E] [Algebra A E]
     (P : PeirceSplitting A E ι) (u v : E) : PeirceSplitting A E ι where
@@ -1175,6 +1259,7 @@ theorem isScalarPeirceDecomposition_finThreeDualZModFivePeirce :
         rw [mul_add, add_mul, map_add]
       map_smul' := fun r x => by
         simp only [RingHom.id_apply, Algebra.mul_smul_comm, Algebra.smul_mul_assoc, map_smul] }
+
 /-- Transport of `IsScalarPeirceDecomposition` along mutually inverse elements. -/
 theorem isScalarPeirceDecomposition_conjPeirce {A E ι : Type*} [CommRing A] [Ring E]
     [Algebra A E] [Fintype ι] {P : PeirceSplitting A E ι}
@@ -1208,6 +1293,7 @@ theorem isScalarPeirceDecomposition_conjPeirce {A E ι : Type*} [CommRing A] [Ri
   · dsimp only [conjPeirce, LinearMap.coe_mk, AddHom.coe_mk]
     rw [hc, hvu_cancel]
     exact hP.diagCoord_offDiag_eq_zero (v * x * u) h
+
 /-- Invariance of `peirceSumTrace` under unit conjugation when `peirceSumTrace P` is central. -/
 theorem peirceSumTrace_conjPeirce_eq {A E ι : Type*} [CommRing A] [Ring E] [Algebra A E]
     [Fintype ι] {P : PeirceSplitting A E ι} (hT : IsCentralTraceForm (peirceSumTrace P))
@@ -1216,6 +1302,7 @@ theorem peirceSumTrace_conjPeirce_eq {A E ι : Type*} [CommRing A] [Ring E] [Alg
   have h1 : peirceSumTrace (conjPeirce P u v) x = peirceSumTrace P ((v * x) * u) := by
     simp only [peirceSumTrace_apply, conjPeirce, LinearMap.coe_mk, AddHom.coe_mk]
   rw [h1, hT (v * x) u, ← mul_assoc, huv, one_mul]
+
 /-- Rank-`d` upper-Iwahori GMA subalgebra `{M ∈ M_d(A) | ∀ i j, j < i → M_{i, j} ∈ I}`. -/
 @[expose] def iwahoriMatrixSubalgebra (A : Type*) [CommRing A] (d : ℕ) (I : Ideal A) :
     Subalgebra A (Matrix (Fin d) (Fin d) A) where
@@ -1233,9 +1320,11 @@ theorem peirceSumTrace_conjPeirce_eq {A E ι : Type*} [CommRing A] [Ring E] [Alg
     rw [Algebra.algebraMap_eq_smul_one, Matrix.smul_apply, Matrix.one_apply_ne (ne_of_gt hij),
       smul_zero]
     exact I.zero_mem
+
 theorem mem_iwahoriMatrixSubalgebra_iff (A : Type*) [CommRing A] (d : ℕ)
     (I : Ideal A) (M : Matrix (Fin d) (Fin d) A) :
     M ∈ iwahoriMatrixSubalgebra A d I ↔ ∀ i j : Fin d, j < i → M i j ∈ I := Iff.rfl
+
 /-- Restriction of `matrixPeirce A (Fin d)` to `iwahoriMatrixSubalgebra A d I`. -/
 @[expose] def iwahoriPeirce (A : Type*) [CommRing A] (d : ℕ) (I : Ideal A) :
     PeirceSplitting A (iwahoriMatrixSubalgebra A d I) (Fin d) where
@@ -1247,6 +1336,7 @@ theorem mem_iwahoriMatrixSubalgebra_iff (A : Type*) [CommRing A] (d : ℕ)
     { toFun := fun M => M.1 i i
       map_add' := fun M N => Matrix.add_apply M.1 N.1 i i
       map_smul' := fun r M => Matrix.smul_apply r M.1 i i }
+
 /-- `iwahoriPeirce A d I` defines a scalar Peirce decomposition for all `d` and ideals `I`. -/
 theorem isScalarPeirceDecomposition_iwahoriPeirce (A : Type*) [CommRing A] (d : ℕ)
     (I : Ideal A) : IsScalarPeirceDecomposition (iwahoriPeirce A d I) := by
@@ -1255,31 +1345,37 @@ theorem isScalarPeirceDecomposition_iwahoriPeirce (A : Type*) [CommRing A] (d : 
     Subtype.ext ((map_sum (iwahoriMatrixSubalgebra A d I).val _ _).trans hmat.1.2.2)⟩,
     fun i => hmat.2.1 i, fun i M => Subtype.ext (hmat.2.2.1 i M.1),
     fun i M => hmat.2.2.2.1 i M.1, fun i j k M h => hmat.2.2.2.2 i j k M.1 h⟩
+
 @[scoped simp] theorem peirceSumTrace_iwahoriPeirce_apply (A : Type*) [CommRing A] (d : ℕ)
     (I : Ideal A) (M : iwahoriMatrixSubalgebra A d I) :
     peirceSumTrace (iwahoriPeirce A d I) M = Matrix.trace M.1 :=
   peirceSumTrace_apply (iwahoriPeirce A d I) M
+
 /-- Centrality of `peirceSumTrace (iwahoriPeirce A d I)` for all `d` and ideals `I`. -/
 theorem isCentralTraceForm_iwahoriPeirce (A : Type*) [CommRing A] (d : ℕ) (I : Ideal A) :
     IsCentralTraceForm (peirceSumTrace (iwahoriPeirce A d I)) := fun M N => by
   rw [peirceSumTrace_iwahoriPeirce_apply, peirceSumTrace_iwahoriPeirce_apply]
   exact Matrix.trace_mul_comm M.1 N.1
+
 /-- Closed rank-`3` Iwahori Peirce tuple over `ZMod 9` at `I = Ideal.span {3}`. -/
 @[expose] def iwahoriFinThreeZModNinePeirce :
     PeirceSplitting (ZMod 9)
       (iwahoriMatrixSubalgebra (ZMod 9) 3 (Ideal.span {(3 : ZMod 9)})) (Fin 3) :=
   iwahoriPeirce (ZMod 9) 3 (Ideal.span {(3 : ZMod 9)})
+
 /-- Ground rank-`3` Iwahori scalar Peirce decomposition and central trace over `ZMod 9`. -/
 theorem isScalarPeirceDecomposition_iwahoriFinThreeZModNinePeirce :
     IsScalarPeirceDecomposition iwahoriFinThreeZModNinePeirce ∧
       IsCentralTraceForm (peirceSumTrace iwahoriFinThreeZModNinePeirce) :=
   ⟨isScalarPeirceDecomposition_iwahoriPeirce (ZMod 9) 3 (Ideal.span {(3 : ZMod 9)}),
    isCentralTraceForm_iwahoriPeirce (ZMod 9) 3 (Ideal.span {(3 : ZMod 9)})⟩
+
 /-- Closed rank-`3` Iwahori Peirce tuple over `DualNumber (ZMod 5)` at `I = Ideal.span {eps}`. -/
 @[expose] def iwahoriFinThreeDualZModFivePeirce :
     PeirceSplitting (DualNumber (ZMod 5))
       (iwahoriMatrixSubalgebra (DualNumber (ZMod 5)) 3 (Ideal.span {DualNumber.eps})) (Fin 3) :=
   iwahoriPeirce (DualNumber (ZMod 5)) 3 (Ideal.span {DualNumber.eps})
+
 /-- Ground rank-`3` Iwahori Peirce decomposition and central trace over `DualNumber (ZMod 5)`. -/
 theorem isScalarPeirceDecomposition_iwahoriFinThreeDualZModFivePeirce :
     IsScalarPeirceDecomposition iwahoriFinThreeDualZModFivePeirce ∧
@@ -1287,6 +1383,7 @@ theorem isScalarPeirceDecomposition_iwahoriFinThreeDualZModFivePeirce :
   ⟨isScalarPeirceDecomposition_iwahoriPeirce (DualNumber (ZMod 5)) 3
      (Ideal.span {DualNumber.eps}),
    isCentralTraceForm_iwahoriPeirce (DualNumber (ZMod 5)) 3 (Ideal.span {DualNumber.eps})⟩
+
 /-- Elementary upper-triangular matrix `E_{0, 2}` in `iwahoriMatrixSubalgebra (ZMod 9) 3 ⊥`. -/
 @[expose] def iwahoriBotUpperElem : iwahoriMatrixSubalgebra (ZMod 9) 3 ⊥ :=
   ⟨Matrix.single 0 2 1, fun i j hij => by
@@ -1294,6 +1391,7 @@ theorem isScalarPeirceDecomposition_iwahoriFinThreeDualZModFivePeirce :
       show ¬((0 : Fin 3) = i ∧ (2 : Fin 3) = j) from fun ⟨h1, h2⟩ =>
         absurd (h1 ▸ h2 ▸ hij) (by simp),
       ↓reduceIte, Submodule.zero_mem]⟩
+
 /-- Nonzero trace-kernel witness `E_{0, 2}` proving `¬ IsFaithfulTraceForm` at `I = ⊥`. -/
 theorem not_isFaithfulTraceForm_iwahoriBot :
     iwahoriBotUpperElem ≠ 0 ∧
@@ -1311,6 +1409,7 @@ theorem not_isFaithfulTraceForm_iwahoriBot :
     rw [trace_mul_single_eq, mul_one]
     exact Ideal.mem_bot.mp (Y.2 2 0 (by simp))
   exact ⟨hne, hker, fun hfaith => hne (hfaith iwahoriBotUpperElem hker)⟩
+
 /-- Over any domain `A`, `peirceSumTrace (iwahoriPeirce A d I)` is faithful if `I ≠ ⊥`. -/
 theorem isFaithfulTraceForm_iwahoriPeirce_of_mem_ne_zero {A : Type*} [CommRing A]
     [IsDomain A] (d : ℕ) {I : Ideal A} {r : A} (hr_mem : r ∈ I) (hr_ne : r ≠ 0) :
@@ -1323,16 +1422,19 @@ theorem isFaithfulTraceForm_iwahoriPeirce_of_mem_ne_zero {A : Type*} [CommRing A
     have htr := hX ⟨Matrix.single j i r, hN_mem⟩
     rw [peirceSumTrace_iwahoriPeirce_apply, Subalgebra.coe_mul, trace_mul_single_eq] at htr
     exact (mul_eq_zero.mp htr).resolve_right hr_ne)
+
 /-- Faithfulness of `peirceSumTrace` on `iwahoriMatrixSubalgebra ℤ 3 (Ideal.span {3})`. -/
 theorem isFaithfulTraceForm_iwahoriSpanThreeInt :
     IsFaithfulTraceForm (peirceSumTrace (iwahoriPeirce ℤ 3 (Ideal.span {(3 : ℤ)}))) :=
   isFaithfulTraceForm_iwahoriPeirce_of_mem_ne_zero 3
     (Ideal.mem_span_singleton_self (3 : ℤ)) (by omega)
+
 /-- Unipotent-conjugated rank-`3` Peirce tuple `(1 + E_{0, 2}) e_i (1 - E_{0, 2})` over `ZMod 9`. -/
 @[expose] def unipotentConjFinThreeZModNinePeirce :
     PeirceSplitting (ZMod 9) (Matrix (Fin 3) (Fin 3) (ZMod 9)) (Fin 3) :=
   conjPeirce finThreeZModNinePeirce
     (1 + Matrix.single 0 2 1) (1 - Matrix.single 0 2 1)
+
 /-- Distinct unipotent-conjugated rank-`3` Peirce idempotents sharing exact trace `Matrix.trace`. -/
 theorem unipotentConjFinThreeZModNinePeirce_same_trace_and_idem_ne :
     IsScalarPeirceDecomposition unipotentConjFinThreeZModNinePeirce ∧

@@ -71,7 +71,9 @@ noncomputable def quatIm : ℍ →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
 theorem quatIm_def (w : ℍ) : quatIm w = WithLp.toLp 2 ![w.imI, w.imJ, w.imK] := by rfl
 
 @[simp, grind =] theorem quatIm_apply_zero (w : ℍ) : quatIm w 0 = w.imI := by rfl
+
 @[simp, grind =] theorem quatIm_apply_one (w : ℍ) : quatIm w 1 = w.imJ := by rfl
+
 @[simp, grind =] theorem quatIm_apply_two (w : ℍ) : quatIm w 2 = w.imK := by rfl
 
 /-- Squared Euclidean norm of `quatIm w`: `‖quatIm w‖ ^ 2 = w.imI ^ 2 + w.imJ ^ 2 + w.imK ^ 2`. -/
@@ -236,12 +238,17 @@ noncomputable instance instMul : Mul (QuaternionicHeisenberg n) :=
 instance instInv : Inv (QuaternionicHeisenberg n) := ⟨fun p ↦ ⟨-p.horiz, -p.vert⟩⟩
 
 @[simp, grind =] theorem one_horiz : (1 : QuaternionicHeisenberg n).horiz = 0 := by rfl
+
 @[simp, grind =] theorem one_vert : (1 : QuaternionicHeisenberg n).vert = 0 := by rfl
+
 @[simp, grind =] theorem mul_horiz (p q : QuaternionicHeisenberg n) :
     (p * q).horiz = p.horiz + q.horiz := by rfl
+
 @[simp, grind =] theorem mul_vert (p q : QuaternionicHeisenberg n) :
     (p * q).vert = p.vert + q.vert + (2 : ℝ) • quatIm (quatDot q.horiz p.horiz) := by rfl
+
 @[simp, grind =] theorem inv_horiz (p : QuaternionicHeisenberg n) : p⁻¹.horiz = -p.horiz := by rfl
+
 @[simp, grind =] theorem inv_vert (p : QuaternionicHeisenberg n) : p⁻¹.vert = -p.vert := by rfl
 
 /-- `QuaternionicHeisenberg n` is a group. -/
@@ -367,6 +374,7 @@ theorem dilation_def (r : ℝ) (p : QuaternionicHeisenberg n) :
 
 @[simp, grind =] theorem dilation_horiz (r : ℝ) (p : QuaternionicHeisenberg n) :
     (dilation r p).horiz = r • p.horiz := by rfl
+
 @[simp, grind =] theorem dilation_vert (r : ℝ) (p : QuaternionicHeisenberg n) :
     (dilation r p).vert = (r ^ 2) • p.vert := by rfl
 
@@ -401,6 +409,7 @@ noncomputable def dilationMulAut (r : ℝ) (hr : r ≠ 0) :
 
 @[simp, grind =] theorem dilationMulAut_apply (r : ℝ) (hr : r ≠ 0)
     (p : QuaternionicHeisenberg n) : dilationMulAut r hr p = dilation r p := by rfl
+
 @[simp, grind =] theorem dilationMulAut_symm_apply (r : ℝ) (hr : r ≠ 0)
     (p : QuaternionicHeisenberg n) : (dilationMulAut r hr).symm p = dilation r⁻¹ p := by rfl
 
@@ -544,6 +553,7 @@ theorem dist_eq (p q : QuaternionicHeisenberg n) :
 
 @[grind =] theorem dist_one_right (p : QuaternionicHeisenberg n) :
     dist p 1 = koranyiNorm p := by simp [dist_eq]
+
 @[grind =] theorem dist_one_left (p : QuaternionicHeisenberg n) :
     dist 1 p = koranyiNorm p := by simp [dist_eq]
 
@@ -630,12 +640,15 @@ def equivProd :
 
 @[simp, grind =] theorem equivProd_apply (p : QuaternionicHeisenberg n) :
     equivProd p = (p.horiz, p.vert) := by rfl
+
 @[simp, grind =] theorem equivProd_symm_apply
     (x : PiLp 2 (fun _ : Fin n ↦ ℍ) × EuclideanSpace ℝ (Fin 3)) :
     equivProd.symm x = ⟨x.1, x.2⟩ := by rfl
+
 theorem horiz_equivProd_symm
     (x : PiLp 2 (fun _ : Fin n ↦ ℍ) × EuclideanSpace ℝ (Fin 3)) :
     (equivProd.symm x).horiz = x.1 := by rfl
+
 theorem vert_equivProd_symm
     (x : PiLp 2 (fun _ : Fin n ↦ ℍ) × EuclideanSpace ℝ (Fin 3)) :
     (equivProd.symm x).vert = x.2 := by rfl
@@ -691,12 +704,15 @@ noncomputable def homeomorphProd :
 
 @[simp, grind =] theorem homeomorphProd_apply (p : QuaternionicHeisenberg n) :
     homeomorphProd p = (p.horiz, p.vert) := by rfl
+
 @[simp, grind =] theorem homeomorphProd_symm_apply
     (x : PiLp 2 (fun _ : Fin n ↦ ℍ) × EuclideanSpace ℝ (Fin 3)) :
     homeomorphProd.symm x = ⟨x.1, x.2⟩ := by rfl
+
 theorem horiz_homeomorphProd_symm
     (x : PiLp 2 (fun _ : Fin n ↦ ℍ) × EuclideanSpace ℝ (Fin 3)) :
     (homeomorphProd.symm x).horiz = x.1 := by rfl
+
 theorem vert_homeomorphProd_symm
     (x : PiLp 2 (fun _ : Fin n ↦ ℍ) × EuclideanSpace ℝ (Fin 3)) :
     (homeomorphProd.symm x).vert = x.2 := by rfl

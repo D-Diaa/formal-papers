@@ -94,7 +94,9 @@ private lemma sl2C6_equiv_fin6 : Nonempty (Fin 6 ≃ sl2C6) :=
   zpowers_equiv_fin (ModularGroup.S * ModularGroup.T) 6 (by decide) (by decide)
 
 local instance instFiniteSl2C2 : Finite sl2C2 := Finite.of_equiv (Fin 2) sl2C2_equiv_fin2.some
+
 local instance instFiniteSl2C4 : Finite sl2C4 := Finite.of_equiv (Fin 4) sl2C4_equiv_fin4.some
+
 local instance instFiniteSl2C6 : Finite sl2C6 := Finite.of_equiv (Fin 6) sl2C6_equiv_fin6.some
 
 /-- Inclusion `C₂ ≤ C₄` in `SL(2, ℤ)` since `S² = -I₂`. -/

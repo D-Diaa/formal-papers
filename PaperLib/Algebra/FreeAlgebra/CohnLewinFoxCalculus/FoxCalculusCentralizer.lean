@@ -180,22 +180,28 @@ theorem augment_algebraMap (r : R) :
 
 private noncomputable def wordElem (w : FreeMonoid X) : FreeAlgebra R X :=
   (toMA (R := R) (X := X)).symm (MonoidAlgebra.single w 1)
+
 private theorem equiv_wordElem (w : FreeMonoid X) :
     toMA (wordElem R w) = MonoidAlgebra.single w 1 := (toMA (R := R) (X := X)).apply_symm_apply _
+
 private theorem wordElem_one : wordElem R (1 : FreeMonoid X) = 1 :=
   (toMA (R := R) (X := X)).injective <| by rw [equiv_wordElem, map_one, MonoidAlgebra.one_def]
+
 private theorem wordElem_of (x : X) : wordElem R (FreeMonoid.of x) = FreeAlgebra.ι R x :=
   (toMA (R := R) (X := X)).injective <| by
     rw [equiv_wordElem]; simp [toMA, FreeAlgebra.equivMonoidAlgebraFreeMonoid]
+
 private theorem wordElem_mul (u v : FreeMonoid X) :
     wordElem R (u * v) = wordElem R u * wordElem R v :=
   (toMA (R := R) (X := X)).injective <| by
     rw [map_mul, equiv_wordElem, equiv_wordElem, equiv_wordElem, MonoidAlgebra.single_mul_single,
       mul_one]
+
 private theorem equiv_algebraMap (r : R) :
     toMA (algebraMap R (FreeAlgebra R X) r) = MonoidAlgebra.single 1 r := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, map_one, MonoidAlgebra.one_def,
     MonoidAlgebra.smul_single, smul_eq_mul, mul_one]
+
 private theorem augment_wordElem (w : FreeMonoid X) :
     augment R (wordElem R w) = by classical exact if w = 1 then 1 else 0 := by
   classical
@@ -207,12 +213,14 @@ private theorem augment_wordElem (w : FreeMonoid X) :
       have hlen := congrArg (fun z : FreeMonoid X => z.toList.length) h
       simp [FreeMonoid.toList_mul] at hlen
     simp [hne]
+
 private theorem eq_sum_wordElem (a : FreeAlgebra R X) :
     a = (toMA a).coeff.sum (fun w r => r • wordElem R w) := by
   apply (toMA (R := R) (X := X)).injective; rw [map_finsuppSum]
   conv_lhs => rw [← MonoidAlgebra.sum_coeff_single (toMA a)]
   exact Finsupp.sum_congr fun w _ => by
     rw [map_smul, equiv_wordElem, MonoidAlgebra.smul_single, smul_eq_mul, mul_one]
+
 private theorem linearMap_ext_wordElem {N : Type w} [AddCommMonoid N] [Module R N]
     {f g : FreeAlgebra R X →ₗ[R] N}
     (h : ∀ w : FreeMonoid X, f (wordElem R w) = g (wordElem R w)) : f = g := by
@@ -220,6 +228,7 @@ private theorem linearMap_ext_wordElem {N : Type w} [AddCommMonoid N] [Module R 
   conv_rhs => rw [eq_sum_wordElem R a]
   rw [map_finsuppSum, map_finsuppSum]
   exact Finsupp.sum_congr fun w _ => by rw [map_smul, map_smul, h w]
+
 private theorem augment_eq_coeff_one (a : FreeAlgebra R X) :
     augment R a = (toMA a).coeff 1 := by
   classical
@@ -232,14 +241,17 @@ private theorem augment_eq_coeff_one (a : FreeAlgebra R X) :
   split_ifs with h
   · rfl
   · exact (Finsupp.notMem_support_iff.mp h).symm
+
 private def coeffLinearMap : MonoidAlgebra R (FreeMonoid X) →ₗ[R] (FreeMonoid X →₀ R) where
   toFun := MonoidAlgebra.coeff
   map_add' := MonoidAlgebra.coeff_add
   map_smul' := MonoidAlgebra.coeff_smul
+
 private noncomputable def wordLinearMap {N : Type w} [AddCommMonoid N] [Module R N]
     (g : FreeMonoid X → N) : FreeAlgebra R X →ₗ[R] N :=
   (Finsupp.lsum R fun w => LinearMap.toSpanSingleton R N (g w)) ∘ₗ
     (coeffLinearMap R).comp (toMA (R := R) (X := X)).toLinearMap
+
 private theorem wordLinearMap_wordElem {N : Type w} [AddCommMonoid N] [Module R N]
     (g : FreeMonoid X → N) (w : FreeMonoid X) : wordLinearMap R g (wordElem R w) = g w := by
   simp [wordLinearMap, coeffLinearMap, equiv_wordElem, MonoidAlgebra.coeff_single]
@@ -303,6 +315,7 @@ private theorem foxRightDeriv_ι_mul [DecidableEq X] (x y : X) (b : FreeAlgebra 
       FreeMonoid.toList_of_mul]
     simp only [FreeMonoid.ofList_toList, rhs]; split_ifs <;> rfl) b
   dsimp only [lhs, rhs] at h; split_ifs at h ⊢ <;> simpa using h
+
 private theorem foxLeftDeriv_mul_ι [DecidableEq X] (x y : X) (a : FreeAlgebra R X) :
     foxLeftDeriv R x (a * FreeAlgebra.ι R y) = if y = x then a else 0 := by
   let lhs := (foxLeftDeriv R x).comp (LinearMap.mulRight R (FreeAlgebra.ι R y))
@@ -496,6 +509,7 @@ theorem isHomogeneousDeg_iff (n : ℕ) (a : FreeAlgebra R X) :
 private theorem coeff_homogComp (n : ℕ) (a : FreeAlgebra R X) (w : FreeMonoid X) :
     (toMA (homogComp R n a)).coeff w = if w.toList.length = n then (toMA a).coeff w else 0 := by
   simp [homogComp, Finsupp.filter_apply]
+
 private theorem exists_mul_of_mem_support_mul {a b : FreeAlgebra R X} {w : FreeMonoid X}
     (hw : w ∈ faSupp (a * b)) : ∃ u ∈ faSupp a, ∃ v ∈ faSupp b, u * v = w := by
   classical
@@ -503,6 +517,7 @@ private theorem exists_mul_of_mem_support_mul {a b : FreeAlgebra R X} {w : FreeM
   rw [MonoidAlgebra.coeff_mul] at hne; by_contra h; push Not at h; apply hne
   rw [Finsupp.sum]; refine Finset.sum_eq_zero fun u hu => ?_; rw [Finsupp.sum]
   exact Finset.sum_eq_zero fun v hv => ite_eq_right_iff.mpr fun heq => False.elim (h u hu v hv heq)
+
 private theorem support_nonempty_of_ne_zero {a : FreeAlgebra R X} (ha : a ≠ 0) :
     (faSupp a).Nonempty := by
   rw [Finset.nonempty_iff_ne_empty]; intro hemp; apply ha
@@ -708,6 +723,7 @@ section DegLexOrder
 
 private def degLexLT (u v : FreeMonoid X) : Prop :=
   List.Shortlex (WellOrderingRel (α := X)) u.toList v.toList
+
 private theorem list_lex_append_right {α : Type v} {r : α → α → Prop}
     {s t : List α} (b : List α) (hlen : s.length = t.length) (h : List.Lex r s t) :
     List.Lex r (s ++ b) (t ++ b) := by
@@ -715,6 +731,7 @@ private theorem list_lex_append_right {α : Type v} {r : α → α → Prop}
   | nil => simp at hlen
   | rel hr => exact List.Lex.rel hr
   | cons _ ih => exact List.Lex.cons (ih (by simp_all))
+
 private theorem list_lex_trans {α : Type v} {r : α → α → Prop}
     (htrans : ∀ a b c, r a b → r b c → r a c)
     {s t u : List α} (h1 : List.Lex r s t) (h2 : List.Lex r t u) : List.Lex r s u := by
@@ -726,6 +743,7 @@ private theorem list_lex_trans {α : Type v} {r : α → α → Prop}
   | cons _ ih => cases h2 with
     | rel hbc => exact List.Lex.rel hbc
     | cons h2' => exact List.Lex.cons (ih h2')
+
 private theorem degLexLT_trans {u v w : FreeMonoid X}
     (h1 : degLexLT u v) (h2 : degLexLT v w) : degLexLT u w := by
   unfold degLexLT at h1 h2 ⊢; rw [List.shortlex_def] at h1 h2 ⊢
@@ -735,9 +753,11 @@ private theorem degLexLT_trans {u v w : FreeMonoid X}
   · exact Or.inl (e1.symm ▸ h2)
   · exact Or.inr ⟨e1.trans e2,
       list_lex_trans (r := WellOrderingRel (α := X)) (fun _ _ _ a b => Trans.trans a b) l1 l2⟩
+
 private theorem degLexLT_asymm {u v : FreeMonoid X} (h1 : degLexLT u v) : ¬ degLexLT v u := by
   have _ : Std.Asymm (WellOrderingRel (α := X)) := ⟨fun _ _ a b => irrefl _ (Trans.trans a b)⟩
   exact asymm (r := List.Shortlex (WellOrderingRel (α := X))) h1
+
 private theorem degLexLT_trich (u v : FreeMonoid X) : degLexLT u v ∨ u = v ∨ degLexLT v u := by
   have _ : Std.Trichotomous (WellOrderingRel (α := X)) :=
     ⟨fun {a b} h1 h2 => ((trichotomous (r :=
@@ -747,6 +767,7 @@ private theorem degLexLT_trich (u v : FreeMonoid X) : degLexLT u v ∨ u = v ∨
   · exact Or.inl h
   · exact Or.inr (Or.inl (FreeMonoid.toListEquiv.injective h))
   · exact Or.inr (Or.inr h)
+
 private noncomputable local instance instFreeMonoidDegLexOrder : LinearOrder (FreeMonoid X) where
   le u v := degLexLT u v ∨ u = v
   lt := degLexLT
@@ -761,12 +782,14 @@ private noncomputable local instance instFreeMonoidDegLexOrder : LinearOrder (Fr
   le_total u v := (degLexLT_trich u v).elim (fun h => Or.inl (Or.inl h))
     fun h => h.elim (fun e => Or.inl (Or.inr e)) (fun h => Or.inr (Or.inl h))
   toDecidableLE := Classical.decRel _
+
 private theorem degLex_mul_left_lt {u v : FreeMonoid X} (a : FreeMonoid X) (h : u < v) :
     a * u < a * v := by
   change List.Shortlex WellOrderingRel (a * u).toList (a * v).toList
   rw [FreeMonoid.toList_mul, FreeMonoid.toList_mul]
   have _ : Std.Irrefl (WellOrderingRel (α := X)) := ⟨fun x => irrefl x⟩
   exact List.Shortlex.append_left h a.toList
+
 private theorem degLex_mul_right_lt {u v : FreeMonoid X} (b : FreeMonoid X) (h : u < v) :
     u * b < v * b := by
   change List.Shortlex WellOrderingRel u.toList v.toList at h
@@ -774,15 +797,18 @@ private theorem degLex_mul_right_lt {u v : FreeMonoid X} (b : FreeMonoid X) (h :
   rw [FreeMonoid.toList_mul, FreeMonoid.toList_mul, List.shortlex_def]; rw [List.shortlex_def] at h
   exact h.elim (fun hlt => Or.inl (by simp [hlt]))
     fun ⟨heq, hlex⟩ => Or.inr ⟨by simp [heq], list_lex_append_right b.toList heq hlex⟩
+
 private theorem degLex_mul_le_mul {u u' v v' : FreeMonoid X} (hu : u ≤ u') (hv : v ≤ v') :
     u * v ≤ u' * v' :=
   le_trans ((lt_or_eq_of_le hu).elim (fun h => le_of_lt (degLex_mul_right_lt v h))
     (fun e => e ▸ le_rfl))
     ((lt_or_eq_of_le hv).elim (fun h => le_of_lt (degLex_mul_left_lt u' h)) (fun e => e ▸ le_rfl))
+
 private theorem degLex_length_le {u v : FreeMonoid X} (h : u ≤ v) :
     u.toList.length ≤ v.toList.length :=
   h.elim (fun hlt => (List.shortlex_def.mp hlt).elim le_of_lt fun p => le_of_eq p.1)
     fun e => e ▸ le_rfl
+
 private theorem degLex_coeff_mul_max {a b : FreeAlgebra R X}
     (ha : (faSupp a).Nonempty) (hb : (faSupp b).Nonempty) :
     (toMA (a * b)).coeff ((faSupp a).max' ha * (faSupp b).max' hb) =
@@ -797,11 +823,13 @@ private theorem degLex_coeff_mul_max {a b : FreeAlgebra R X}
         rw [hu_eq]; exact degLex_mul_left_lt _ hvlt
       exact (lt_irrefl _ (heq ▸ hlt)).elim
     · exact ⟨hu_eq, hv_eq⟩
+
 private theorem degLex_le_max_mul {a b : FreeAlgebra R X}
     (ha : (faSupp a).Nonempty) (hb : (faSupp b).Nonempty) {w : FreeMonoid X}
     (hw : w ∈ faSupp (a * b)) : w ≤ (faSupp a).max' ha * (faSupp b).max' hb := by
   rcases exists_mul_of_mem_support_mul hw with ⟨u, hu, v, hv, rfl⟩
   exact degLex_mul_le_mul (Finset.le_max' _ u hu) (Finset.le_max' _ v hv)
+
 private theorem degLex_max_length_eq_deg {a : FreeAlgebra R X} (ha : (faSupp a).Nonempty) :
     ((faSupp a).max' ha).toList.length = wordDeg a :=
   le_antisymm
@@ -907,12 +935,14 @@ private noncomputable def leftQuot (u : FreeMonoid X) : FreeAlgebra k X →ₗ[k
     if u.toList.length ≤ w.toList.length ∧ w.toList.take u.toList.length = u.toList then
       wordElem k (FreeMonoid.ofList (w.toList.drop u.toList.length))
     else 0
+
 private theorem leftQuot_wordElem (u w : FreeMonoid X) :
     leftQuot (k := k) u (wordElem k w) =
       let _ := Classical.decEq X
       if u.toList.length ≤ w.toList.length ∧ w.toList.take u.toList.length = u.toList then
         wordElem k (FreeMonoid.ofList (w.toList.drop u.toList.length))
       else 0 := by classical exact wordLinearMap_wordElem k _ w
+
 private theorem leftQuot_mul_of_le_length {p : ℕ} {a : FreeAlgebra k X}
     (ha : IsHomogeneousDeg p a) {u : FreeMonoid X} (hu : u.toList.length ≤ p)
     (b : FreeAlgebra k X) : leftQuot (k := k) u (a * b) = leftQuot (k := k) u a * b := by
@@ -934,6 +964,7 @@ private theorem leftQuot_mul_of_le_length {p : ℕ} {a : FreeAlgebra k X}
   · simp only [hw1_len, hlen12, htake, hpre, and_self, ↓reduceIte, hdrop,
       FreeMonoid.ofList_append, FreeMonoid.ofList_toList, wordElem_mul]
   · simp only [hw1_len, hlen12, htake, hpre, and_false, ↓reduceIte, zero_mul]
+
 private theorem leftQuot_of_eq_length {r : ℕ} {c : FreeAlgebra k X}
     (hc : IsHomogeneousDeg r c) {u : FreeMonoid X} (hu : u.toList.length = r) :
     leftQuot (k := k) u c = algebraMap k (FreeAlgebra k X) ((toMA c).coeff u) := by
@@ -955,6 +986,7 @@ private theorem leftQuot_of_eq_length {r : ℕ} {c : FreeAlgebra k X}
   split_ifs with hmem
   · rfl
   · rw [Finsupp.notMem_support_iff.mp hmem, map_zero]
+
 private theorem isHomogeneousDeg_leftQuot {p : ℕ} {a : FreeAlgebra k X}
     (ha : IsHomogeneousDeg p a) (u : FreeMonoid X) :
     IsHomogeneousDeg (p - u.toList.length) (leftQuot (k := k) u a) := by

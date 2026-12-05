@@ -151,6 +151,7 @@ theorem jetPtsMap_coe {R S : Type u} [CommRing R] [Algebra k R] [CommRing S] [Al
     (f : R →ₐ[k] S) (γ : X.JetPts k m R) :
     (X.jetPtsMap k m f γ).1 =
       Spec.map (CommRingCat.ofHom (AdjoinRoot.truncMapAlgHom (m + 1) f).toRingHom) ≫ γ.1 := rfl
+
 /-- Action of the identity `k`-algebra homomorphism on `m`-jets is the identity. -/
 @[simp] theorem jetPtsMap_id {R : Type u} [CommRing R] [Algebra k R] (γ : X.JetPts k m R) :
     X.jetPtsMap k m (AlgHom.id k R) γ = γ :=
@@ -158,6 +159,7 @@ theorem jetPtsMap_coe {R S : Type u} [CommRing R] [Algebra k R] [CommRing S] [Al
     rw [jetPtsMap_coe, AdjoinRoot.truncMapAlgHom_id]
     change Spec.map (CommRingCat.ofHom (RingHom.id _)) ≫ γ.1 = γ.1
     rw [CommRingCat.ofHom_id, Spec.map_id, Category.id_comp]
+
 /-- Action of `jetPtsMap` respects composition of `k`-algebra homomorphisms. -/
 @[simp]
 theorem jetPtsMap_comp {R S T : Type u} [CommRing R] [Algebra k R] [CommRing S] [Algebra k S]
@@ -183,9 +185,11 @@ def jetFunctor : CommAlgCat.{u} k ⥤ Type u where
     apply TypeCat.homEquiv.injective
     funext γ
     exact CommAlgCat.hom_comp f g ▸ X.jetPtsMap_comp k m g.hom f.hom γ
+
 /-- Object evaluation of `X.jetFunctor k m` at `R` is `X.JetPts k m R`. -/
 @[simp] theorem jetFunctor_obj (R : CommAlgCat.{u} k) :
     (X.jetFunctor k m).obj R = X.JetPts k m R := rfl
+
 /-- Morphism evaluation of `X.jetFunctor k m` on `f` is `X.jetPtsMap k m f.hom`. -/
 theorem jetFunctor_map_apply {R S : CommAlgCat.{u} k} (f : R ⟶ S) (γ : X.JetPts k m R) :
     (X.jetFunctor k m).map f γ = X.jetPtsMap k m f.hom γ := rfl
@@ -209,6 +213,7 @@ theorem jetPtsTrunc_coe {m' : ℕ} (h : m ≤ m') {R : Type u} [CommRing R] [Alg
       Spec.map (CommRingCat.ofHom
         ((AdjoinRoot.truncQuot (R := R) (Nat.succ_le_succ h)).restrictScalars k).toRingHom) ≫
           γ.1 := rfl
+
 /-- Reflexive jet truncation `jetPtsTrunc k (le_refl m)` is the identity. -/
 @[simp] theorem jetPtsTrunc_refl {R : Type u} [CommRing R] [Algebra k R] (γ : X.JetPts k m R) :
     X.jetPtsTrunc k (le_refl m) γ = γ :=
@@ -242,6 +247,7 @@ def jetFunctorTrunc {m' : ℕ} (h : m ≤ m') : X.jetFunctor k m' ⟶ X.jetFunct
     apply TypeCat.homEquiv.injective
     funext γ
     exact X.jetPtsTrunc_jetPtsMap k h f.hom γ
+
 /-- Reflexive truncation natural transformation `jetFunctorTrunc k (le_refl m)` is the identity. -/
 @[simp] theorem jetFunctorTrunc_refl :
     X.jetFunctorTrunc k (le_refl m) = 𝟙 (X.jetFunctor k m) := by
@@ -277,12 +283,14 @@ def presheafMapAlgHom {U V : X.Opensᵒᵖ} (i : U ⟶ V) : Γ(X, U.unop) →ₐ
       have hnat := ConcreteCategory.congr_hom ((X.baseRingToStructurePresheaf k).naturality i) c
       simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp] at hnat
       exact hnat.symm }
+
 /-- `presheafMapAlgHom` sends identity morphisms in `X.Opensᵒᵖ` to identity homomorphisms. -/
 @[simp] theorem presheafMapAlgHom_id (U : X.Opensᵒᵖ) :
     X.presheafMapAlgHom k (𝟙 U) = AlgHom.id k Γ(X, U.unop) := by
   ext a
   change X.presheaf.map (𝟙 U) a = a
   rw [X.presheaf.map_id]; rfl
+
 /-- `presheafMapAlgHom` respects composition of restriction morphisms in `X.Opensᵒᵖ`. -/
 @[simp] theorem presheafMapAlgHom_comp {U V W : X.Opensᵒᵖ} (i : U ⟶ V) (j : V ⟶ W) :
     X.presheafMapAlgHom k (i ≫ j) = (X.presheafMapAlgHom k j).comp (X.presheafMapAlgHom k i) := by
@@ -353,14 +361,17 @@ def jetSchemeCover (m : ℕ) : (X.jetScheme k m).OpenCover :=
 instance isOpenImmersion_jetSchemeCover_f (m : ℕ) (U : X.AffineZariskiSite) :
     IsOpenImmersion ((X.jetSchemeCover k m).f U) :=
   isOpenImmersion_relativeGluingData_cover_f (X.coequifibered_toJetPresheaf k m) U
+
 /-- The `U`-th chart of `jetSchemeCover` is `Spec (HS^m_{Γ(X, U)/k})`. -/
 theorem jetSchemeCover_X (m : ℕ) (U : X.AffineZariskiSite) :
     (X.jetSchemeCover k m).X U = Spec (.of (HasseSchmidtAlgebra k m Γ(X, U.1))) := rfl
+
 /-- Compatibility of the chart inclusion `(X.jetSchemeCover k m).f U` with `jetSchemeToBase`. -/
 @[reassoc (attr := simp)] theorem jetSchemeCover_f_toBase (m : ℕ) (U : X.AffineZariskiSite) :
     (X.jetSchemeCover k m).f U ≫ X.jetSchemeToBase k m =
       Spec.map ((X.toJetPresheaf k m).app (op U.1)) ≫ U.2.fromSpec :=
   relativeGluingData_cover_f_toBase (X.coequifibered_toJetPresheaf k m) U
+
 /-- Preimage of an affine open `U` under `jetSchemeToBase` is the range of the `U`-th chart. -/
 theorem jetSchemeToBase_preimage (m : ℕ) (U : X.AffineZariskiSite) :
     X.jetSchemeToBase k m ⁻¹ᵁ U.1 = ((X.jetSchemeCover k m).f U).opensRange :=
@@ -387,6 +398,7 @@ def jetPresheafIota {m m' : ℕ} (h : m ≤ m') : X.jetPresheaf k m ⟶ X.jetPre
   naturality _ _ i :=
     congrArg (fun φ ↦ CommRingCat.ofHom φ.toRingHom)
       (HasseSchmidtAlgebra.map_comp_iotaLE h (X.presheafMapAlgHom k i)).symm
+
 /-- Composition of `toJetPresheaf k m` with `jetPresheafIota k h` equals `toJetPresheaf k m'`. -/
 @[simp] theorem toJetPresheaf_comp_iota {m m' : ℕ} (h : m ≤ m') :
     X.toJetPresheaf k m ≫ X.jetPresheafIota k h = X.toJetPresheaf k m' := by
@@ -397,11 +409,13 @@ def jetPresheafIota {m m' : ℕ} (h : m ≤ m') : X.jetPresheaf k m ⟶ X.jetPre
 def jetSchemeTrunc {m m' : ℕ} (h : m ≤ m') : X.jetScheme k m' ⟶ X.jetScheme k m :=
   colimMap (Functor.whiskerRight
     (((toOpensFunctor X).op.whiskerLeft (X.jetPresheafIota k h)).rightOp) Scheme.Spec)
+
 /-- Compatibility of the chart inclusion `(X.jetSchemeCover k m').f U` with `jetSchemeTrunc`. -/
 @[reassoc (attr := simp)]
 theorem jetSchemeCover_f_jetSchemeTrunc {m m' : ℕ} (h : m ≤ m') (U : X.AffineZariskiSite) :
     (X.jetSchemeCover k m').f U ≫ X.jetSchemeTrunc k h =
       Spec.map ((X.jetPresheafIota k h).app (op U.1)) ≫ (X.jetSchemeCover k m).f U := ι_colimMap _ U
+
 /-- Global truncation `π_{m', m}` commutes with the structure projections to `X`. -/
 @[reassoc (attr := simp)] theorem jetSchemeTrunc_toBase {m m' : ℕ} (h : m ≤ m') :
     X.jetSchemeTrunc k h ≫ X.jetSchemeToBase k m = X.jetSchemeToBase k m' := by
@@ -524,6 +538,7 @@ def arcSchemeCover : (X.arcScheme k).OpenCover :=
 instance isOpenImmersion_arcSchemeCover_f (U : X.AffineZariskiSite) :
     IsOpenImmersion ((X.arcSchemeCover k).f U) :=
   isOpenImmersion_relativeGluingData_cover_f (X.coequifibered_toArcPresheaf k) U
+
 /-- Compatibility of the chart inclusion `(X.arcSchemeCover k).f U` with `arcSchemeToBase`. -/
 @[reassoc (attr := simp)] theorem arcSchemeCover_f_toBase (U : X.AffineZariskiSite) :
     (X.arcSchemeCover k).f U ≫ X.arcSchemeToBase k =
@@ -547,6 +562,7 @@ def jetPresheafToArc (m : ℕ) : X.jetPresheaf k m ⟶ X.arcPresheaf k where
   naturality _ _ i :=
     congrArg (fun φ ↦ CommRingCat.ofHom φ.toRingHom)
       (HasseSchmidtAlgebra.arcMap_comp_toArcAlgebra m (X.presheafMapAlgHom k i)).symm
+
 /-- Composition of `toJetPresheaf k m` with `jetPresheafToArc k m` equals `toArcPresheaf k`. -/
 @[simp] theorem toJetPresheaf_comp_toArc (m : ℕ) :
     X.toJetPresheaf k m ≫ X.jetPresheafToArc k m = X.toArcPresheaf k := by
@@ -558,12 +574,14 @@ scheme. -/
 def arcSchemeToJet (m : ℕ) : X.arcScheme k ⟶ X.jetScheme k m :=
   colimMap (Functor.whiskerRight
     (((toOpensFunctor X).op.whiskerLeft (X.jetPresheafToArc k m)).rightOp) Scheme.Spec)
+
 /-- Compatibility of the chart inclusion `(X.arcSchemeCover k).f U` with `arcSchemeToJet`. -/
 @[reassoc (attr := simp)]
 theorem arcSchemeCover_f_arcSchemeToJet (m : ℕ) (U : X.AffineZariskiSite) :
     (X.arcSchemeCover k).f U ≫ X.arcSchemeToJet k m =
       Spec.map ((X.jetPresheafToArc k m).app (op U.1)) ≫ (X.jetSchemeCover k m).f U :=
   ι_colimMap _ U
+
 /-- Projection `π_{∞, m}` commutes with the structure morphisms to `X`. -/
 @[reassoc (attr := simp)] theorem arcSchemeToJet_toBase (m : ℕ) :
     X.arcSchemeToJet k m ≫ X.jetSchemeToBase k m = X.arcSchemeToBase k := by
@@ -597,9 +615,11 @@ theorem isPullback_arcSchemeToJet (m : ℕ) (U : X.AffineZariskiSite) :
   rw [arcSchemeToJet_toBase, ← Spec.map_comp_assoc, ← NatTrans.comp_app,
     toJetPresheaf_comp_toArc]
   exact X.isPullback_arcSchemeCover k U
+
 /-- The `U`-th chart of `arcSchemeCover` is `Spec (HS^∞_{Γ(X, U)/k})`. -/
 theorem arcSchemeCover_X (U : X.AffineZariskiSite) :
     (X.arcSchemeCover k).X U = Spec (.of (ArcAlgebra k Γ(X, U.1))) := rfl
+
 /-- Preimage of an affine open `U` under `arcSchemeToBase` is the range of the `U`-th chart. -/
 theorem arcSchemeToBase_preimage (U : X.AffineZariskiSite) :
     X.arcSchemeToBase k ⁻¹ᵁ U.1 = ((X.arcSchemeCover k).f U).opensRange :=

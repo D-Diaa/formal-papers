@@ -41,7 +41,9 @@ namespace Submodule
 /-! ### 1. Rational Cup Products and Iterated Degree-1 Products -/
 
 private abbrev QField : Type u := ULift.{u} ℚ
+
 private abbrev QMod : ModuleCat.{u} QField.{u} := 𝟙_ (ModuleCat.{u} QField.{u})
+
 private abbrev arrCompl {E : Type u} (L : Submodule ℂ (E → ℂ)) : Type u :=
   {x : L // ∀ e : E, x.1 e ≠ 0}
 

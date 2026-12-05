@@ -42,13 +42,16 @@ namespace Module.End
 instance instModuleOpOp (A P : Type*) [Semiring A] [AddCommMonoid P]
     [Module A P] : Module (Module.End A P)ᵐᵒᵖᵐᵒᵖ P :=
   Module.compHom P (RingEquiv.opOp (Module.End A P)).symm.toRingHom
+
 /-- Evaluation of the opposite right action of `(Module.End A P)ᵐᵒᵖ` on `P`. -/
 @[simp, grind =] theorem op_smul_eq_apply {A P : Type*} [Semiring A]
     [AddCommMonoid P] [Module A P] (b : (Module.End A P)ᵐᵒᵖ) (p : P) : op b • p = b.unop p := (rfl)
+
 /-- Scalar tower `R → (Module.End A P)ᵐᵒᵖᵐᵒᵖ → P`. -/
 instance instIsScalarTowerOpOp (R A P : Type*) [CommSemiring R] [Semiring A]
     [Algebra R A] [AddCommMonoid P] [Module R P] [Module A P] [IsScalarTower R A P] :
     IsScalarTower R (Module.End A P)ᵐᵒᵖᵐᵒᵖ P where smul_assoc _ _ _ := rfl
+
 /-- Commutativity between left `A`-action and right `(Module.End A P)ᵐᵒᵖ`-action on `P`. -/
 instance instSMulCommClassOpOp (A P : Type*) [Semiring A] [AddCommMonoid P]
     [Module A P] : SMulCommClass A (Module.End A P)ᵐᵒᵖᵐᵒᵖ P where
@@ -59,21 +62,25 @@ namespace LinearMap
 /-- Left action of `(Module.End A P)ᵐᵒᵖ` on `P →ₗ[A] A` by precomposition. -/
 instance instSMulEndOpDual (A P : Type*) [Semiring A] [AddCommMonoid P]
     [Module A P] : SMul (Module.End A P)ᵐᵒᵖ (P →ₗ[A] A) where smul b φ := φ.comp b.unop
+
 /-- Evaluation of the precomposition action of `(Module.End A P)ᵐᵒᵖ` on `P →ₗ[A] A`. -/
 @[simp, grind =] theorem endOp_smul_apply {A P : Type*} [Semiring A]
     [AddCommMonoid P] [Module A P] (b : (Module.End A P)ᵐᵒᵖ) (φ : P →ₗ[A] A) (p : P) :
     (b • φ) p = φ (b.unop p) := (rfl)
+
 /-- Left `(Module.End A P)ᵐᵒᵖ`-module structure on `P →ₗ[A] A` by precomposition. -/
 instance instModuleEndOpDual (A P : Type*) [Semiring A] [AddCommMonoid P]
     [Module A P] : Module (Module.End A P)ᵐᵒᵖ (P →ₗ[A] A) where
   one_smul _ := rfl; mul_smul _ _ _ := rfl; smul_zero _ := rfl; smul_add _ _ _ := rfl
   add_smul f g φ := LinearMap.ext fun p ↦ map_add φ (f.unop p) (g.unop p)
   zero_smul φ := LinearMap.comp_zero φ
+
 /-- Scalar tower `R → (Module.End A P)ᵐᵒᵖ → (P →ₗ[A] A)`. -/
 instance instIsScalarTowerEndOpDual (R A P : Type*) [CommSemiring R] [Semiring A]
     [Algebra R A] [AddCommMonoid P] [Module R P] [Module A P] [IsScalarTower R A P] :
     IsScalarTower R (Module.End A P)ᵐᵒᵖ (P →ₗ[A] A) where
   smul_assoc r b φ := LinearMap.ext fun p ↦ φ.map_smul_of_tower r (b.unop p)
+
 /-- Commutativity between left `(Module.End A P)ᵐᵒᵖ`-action and right `A`-action on `P →ₗ[A] A`. -/
 instance instSMulCommClassEndOpDual (A P : Type*) [Semiring A] [AddCommMonoid P]
     [Module A P] : SMulCommClass (Module.End A P)ᵐᵒᵖ Aᵐᵒᵖ (P →ₗ[A] A) where
@@ -117,6 +124,7 @@ variable {R A P : Type*} [CommSemiring R] [Ring A] [Algebra R A]
 /-- Evaluation of the first pairing of `ofModule R A P` applies `φ` to `p`. -/
 @[simp, grind =] theorem ofModule_fstPairing_apply (p : P) (φ : P →ₗ[A] A) :
     (ofModule R A P).fstPairing p φ = φ p := (rfl)
+
 /-- Unopposite evaluation of the second pairing of `ofModule R A P` sends `x` to `φ x • p`. -/
 @[simp, grind =] theorem unop_ofModule_sndPairing_apply (φ : P →ₗ[A] A) (p x : P) :
     ((ofModule R A P).sndPairing φ p).unop x = φ x • p := (rfl)
@@ -183,10 +191,12 @@ variable {e : A} (he : IsIdempotentElem e)
 instance instSMulCornerOpSpan : SMul he.Cornerᵐᵒᵖ ↥(Ideal.span ({e} : Set A)) where
   smul b x := ⟨x.1 * b.unop.1, (Ideal.span ({e} : Set A)).mul_mem_left x.1
     (Ideal.mem_span_singleton'.2 ⟨b.unop.1, he.corner_val_mul b.unop⟩)⟩
+
 /-- Coercion of the right `he.Corner`-action on `Ideal.span {e}` to multiplication in `A`. -/
 @[simp, grind =] theorem coe_cornerOp_smul_span (b : he.Cornerᵐᵒᵖ)
     (x : ↥(Ideal.span ({e} : Set A))) :
     ((b • x : ↥(Ideal.span ({e} : Set A))) : A) = x.1 * b.unop.1 := (rfl)
+
 /-- Right `he.Corner`-module structure on `A e = Ideal.span {e}`. -/
 instance instModuleCornerOpSpan : Module he.Cornerᵐᵒᵖ ↥(Ideal.span ({e} : Set A)) where
   one_smul x := by exact Subtype.ext ((TauCeti.mem_span_singleton_iff_mul_eq_self he).mp x.2)
@@ -195,10 +205,12 @@ instance instModuleCornerOpSpan : Module he.Cornerᵐᵒᵖ ↥(Ideal.span ({e} 
   smul_add b x y := Subtype.ext (add_mul x.1 y.1 b.unop.1)
   add_smul b c x := Subtype.ext (mul_add x.1 b.unop.1 c.unop.1)
   zero_smul x := Subtype.ext (mul_zero x.1)
+
 /-- Scalar tower `R → he.Cornerᵐᵒᵖ → Ideal.span {e}`. -/
 instance instIsScalarTowerCornerOpSpan (R : Type*) [CommSemiring R] [Algebra R A] :
     IsScalarTower R he.Cornerᵐᵒᵖ ↥(Ideal.span ({e} : Set A)) where
   smul_assoc r b x := Subtype.ext (mul_smul_comm r x.1 b.unop.1)
+
 /-- Commutativity between left `A`-action and right `he.Corner`-action on `A e`. -/
 instance instSMulCommClassSpanCornerOp :
     SMulCommClass A he.Cornerᵐᵒᵖ ↥(Ideal.span ({e} : Set A)) where
@@ -216,10 +228,12 @@ instance instModulePointwiseSmulTop (R : Type*) [CommSemiring R] [Algebra R A]
   let _ : SMul R ↥(e • (⊤ : Submodule ℤ A)) := ⟨fun r x ↦ ⟨r • x.1, hmem r x⟩⟩
   Function.Injective.module R (e • (⊤ : Submodule ℤ A)).subtype.toAddMonoidHom
     Subtype.val_injective (fun _ _ ↦ rfl)
+
 /-- Coercion of `R`-scalar multiplication on `e • (⊤ : Submodule ℤ A)` to `A`. -/
 @[simp, grind =] theorem coe_smul_pointwiseSmulTop {R : Type*} [CommSemiring R]
     [Algebra R A] (e : A) (r : R) (x : ↥(e • (⊤ : Submodule ℤ A))) :
     ((r • x : ↥(e • (⊤ : Submodule ℤ A))) : A) = r • x.1 := (rfl)
+
 /-- Right `A`-module structure (`Module Aᵐᵒᵖ`) on `e A = ↥(e • (⊤ : Submodule ℤ A))`. -/
 instance instModuleOpPointwiseSmulTop (e : A) :
     Module Aᵐᵒᵖ ↥(e • (⊤ : Submodule ℤ A)) :=
@@ -231,10 +245,12 @@ instance instModuleOpPointwiseSmulTop (e : A) :
   let _ : SMul Aᵐᵒᵖ ↥(e • (⊤ : Submodule ℤ A)) := ⟨fun a x ↦ ⟨x.1 * a.unop, hmem a x⟩⟩
   Function.Injective.module Aᵐᵒᵖ (e • (⊤ : Submodule ℤ A)).subtype.toAddMonoidHom
     Subtype.val_injective (fun _ _ ↦ rfl)
+
 /-- Coercion of right `A`-scalar multiplication on `e • (⊤ : Submodule ℤ A)` to `A`. -/
 @[simp, grind =] theorem coe_op_smul_pointwiseSmulTop (e : A) (a : Aᵐᵒᵖ)
     (x : ↥(e • (⊤ : Submodule ℤ A))) :
     ((a • x : ↥(e • (⊤ : Submodule ℤ A))) : A) = x.1 * a.unop := (rfl)
+
 /-- Scalar tower `R → Aᵐᵒᵖ → ↥(e • (⊤ : Submodule ℤ A))`. -/
 instance instIsScalarTowerOpPointwiseSmulTop (R : Type*) [CommSemiring R]
     [Algebra R A] (e : A) : IsScalarTower R Aᵐᵒᵖ ↥(e • (⊤ : Submodule ℤ A)) where
@@ -248,6 +264,7 @@ variable {e : A} (he : IsIdempotentElem e)
 instance instIsScalarTowerCornerSmulTop (R : Type*) [CommSemiring R] [Algebra R A] :
     IsScalarTower R he.Corner ↥(e • (⊤ : Submodule ℤ A)) where
   smul_assoc r b x := Subtype.ext (smul_mul_assoc r b.1 x.1)
+
 /-- Commutativity between left `he.Corner`-action and right `A`-action on `e A`. -/
 instance instSMulCommClassCornerOpSmulTop :
     SMulCommClass he.Corner Aᵐᵒᵖ ↥(e • (⊤ : Submodule ℤ A)) where
@@ -292,14 +309,17 @@ variable {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A] {e : A} (he : IsI
 /-- Evaluation of the first pairing of `ofIdempotent R he` is ambient multiplication `p.1 * q.1`. -/
 @[simp, grind =] theorem ofIdempotent_fstPairing_apply (p : ↥(Ideal.span ({e} : Set A)))
     (q : ↥(e • (⊤ : Submodule ℤ A))) : (ofIdempotent R he).fstPairing p q = p.1 * q.1 := (rfl)
+
 /-- Underlying value of the second pairing of `ofIdempotent R he` is `q.1 * p.1`. -/
 @[simp, grind =] theorem val_ofIdempotent_sndPairing_apply (q : ↥(e • (⊤ : Submodule ℤ A)))
     (p : ↥(Ideal.span ({e} : Set A))) : ((ofIdempotent R he).sndPairing q p).1 = q.1 * p.1 := (rfl)
+
 /-- For any idempotent `e ∈ A`, `(1 : he.Corner) ∈ (ofIdempotent R he).sndTraceIdeal`. -/
 theorem one_mem_sndTraceIdeal_ofIdempotent : (1 : he.Corner) ∈ (ofIdempotent R he).sndTraceIdeal :=
   (Subtype.ext (by simp [he.eq]) :
     (ofIdempotent R he).sndPairing he.smulTopGen ⟨e, Ideal.mem_span_singleton_self e⟩ = 1) ▸
     (ofIdempotent R he).sndPairing_mem_sndTraceIdeal _ _
+
 /-- The second trace ideal of `ofIdempotent R he` is always the whole corner ring `⊤`. -/
 @[simp, grind =] theorem sndTraceIdeal_ofIdempotent : (ofIdempotent R he).sndTraceIdeal = ⊤ :=
   TwoSidedIdeal.eq_top _ (one_mem_sndTraceIdeal_ofIdempotent he)

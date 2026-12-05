@@ -166,33 +166,43 @@ universal quantifier `∀ x, ψ` becomes `∀ x, P(x) → ψ^P`. -/
 
 @[simp] theorem BoundedFormula.relativizeP_falsum (P : L.Relations 1) {α : Type u'} {n : ℕ} :
     BoundedFormula.relativizeP P (.falsum : L.BoundedFormula α n) = .falsum := (rfl)
+
 @[simp] theorem BoundedFormula.relativizeP_equal (P : L.Relations 1) {α : Type u'} {n : ℕ}
     (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     BoundedFormula.relativizeP P (.equal t₁ t₂) = .equal t₁ t₂ := (rfl)
+
 @[simp] theorem BoundedFormula.relativizeP_rel (P : L.Relations 1) {α : Type u'} {n k : ℕ}
     (R : L.Relations k) (ts : Fin k → L.Term (α ⊕ Fin n)) :
     BoundedFormula.relativizeP P (.rel R ts) = .rel R ts := (rfl)
+
 @[simp] theorem BoundedFormula.relativizeP_rel₁ (P R : L.Relations 1) {α : Type u'} {n : ℕ}
     (t : L.Term (α ⊕ Fin n)) :
     BoundedFormula.relativizeP P (R.boundedFormula₁ t) = R.boundedFormula₁ t := (rfl)
+
 @[simp] theorem BoundedFormula.relativizeP_imp (P : L.Relations 1) {α : Type u'} {n : ℕ}
     (φ ψ : L.BoundedFormula α n) : BoundedFormula.relativizeP P (φ.imp ψ) =
       (BoundedFormula.relativizeP P φ).imp (BoundedFormula.relativizeP P ψ) := (rfl)
+
 @[simp] theorem BoundedFormula.relativizeP_all (P : L.Relations 1) {α : Type u'} {n : ℕ}
     (φ : L.BoundedFormula α (n + 1)) : BoundedFormula.relativizeP P (.all φ) =
       .all ((P.boundedFormula₁ (.var (.inr (Fin.last n)))).imp
         (BoundedFormula.relativizeP P φ)) := (rfl)
+
 @[simp] theorem BoundedFormula.relativizeP_not (P : L.Relations 1) {α : Type u'} {n : ℕ}
     (φ : L.BoundedFormula α n) :
     BoundedFormula.relativizeP P (∼φ) = ∼(BoundedFormula.relativizeP P φ) := (rfl)
+
 @[simp] theorem BoundedFormula.relativizeP_top (P : L.Relations 1) {α : Type u'} {n : ℕ} :
     BoundedFormula.relativizeP P (⊤ : L.BoundedFormula α n) = ⊤ := (rfl)
+
 @[simp] theorem BoundedFormula.relativizeP_inf (P : L.Relations 1) {α : Type u'} {n : ℕ}
     (φ ψ : L.BoundedFormula α n) : BoundedFormula.relativizeP P (φ ⊓ ψ) =
       (BoundedFormula.relativizeP P φ) ⊓ (BoundedFormula.relativizeP P ψ) := (rfl)
+
 @[simp] theorem BoundedFormula.relativizeP_sup (P : L.Relations 1) {α : Type u'} {n : ℕ}
     (φ ψ : L.BoundedFormula α n) : BoundedFormula.relativizeP P (φ ⊔ ψ) =
       (BoundedFormula.relativizeP P φ) ⊔ (BoundedFormula.relativizeP P ψ) := (rfl)
+
 @[simp] theorem BoundedFormula.relativizeP_iff (P : L.Relations 1) {α : Type u'} {n : ℕ}
     (φ ψ : L.BoundedFormula α n) : BoundedFormula.relativizeP P (φ.iff ψ) =
       (BoundedFormula.relativizeP P φ).iff (BoundedFormula.relativizeP P ψ) := (rfl)

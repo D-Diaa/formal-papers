@@ -115,18 +115,24 @@ variable {n : Type*}
 
 /-- The Hermitian real part `(1 / 2 : ℂ) • (X + Xᴴ)` of a complex square matrix `X`. -/
 def cartesianRe (X : Matrix n n ℂ) : Matrix n n ℂ := (1 / 2 : ℂ) • (X + Xᴴ)
+
 /-- Definitional expansion of `Matrix.cartesianRe`. -/
 theorem cartesianRe_def (X : Matrix n n ℂ) : X.cartesianRe = (1 / 2 : ℂ) • (X + Xᴴ) := by rfl
+
 /-- The Hermitian imaginary part `(-Complex.I / 2) • (X - Xᴴ)` of a complex square matrix `X`. -/
 def cartesianIm (X : Matrix n n ℂ) : Matrix n n ℂ := (-Complex.I / 2) • (X - Xᴴ)
+
 /-- Definitional expansion of `Matrix.cartesianIm`. -/
 theorem cartesianIm_def (X : Matrix n n ℂ) : X.cartesianIm = (-Complex.I / 2) • (X - Xᴴ) := by rfl
 
 @[simp, grind =] theorem cartesianRe_apply (X : Matrix n n ℂ) (i j : n) :
     X.cartesianRe i j = (1 / 2 : ℂ) * (X i j + star (X j i)) := by simp [cartesianRe]
+
 @[simp, grind =] theorem cartesianIm_apply (X : Matrix n n ℂ) (i j : n) :
     X.cartesianIm i j = (-Complex.I / 2) * (X i j - star (X j i)) := by simp [cartesianIm]
+
 @[simp] theorem cartesianRe_zero : (0 : Matrix n n ℂ).cartesianRe = 0 := by ext; simp
+
 @[simp] theorem cartesianIm_zero : (0 : Matrix n n ℂ).cartesianIm = 0 := by ext; simp
 
 /-- `Matrix.cartesianRe` is additive in `X` and `Y`. -/
@@ -134,6 +140,7 @@ theorem cartesianRe_add (X Y : Matrix n n ℂ) :
     (X + Y).cartesianRe = X.cartesianRe + Y.cartesianRe := by
   rw [cartesianRe_def, cartesianRe_def, cartesianRe_def, conjTranspose_add, add_add_add_comm,
     smul_add]
+
 /-- `Matrix.cartesianIm` is additive in `X` and `Y`. -/
 theorem cartesianIm_add (X Y : Matrix n n ℂ) :
     (X + Y).cartesianIm = X.cartesianIm + Y.cartesianIm := by
@@ -143,6 +150,7 @@ theorem cartesianIm_add (X Y : Matrix n n ℂ) :
 /-- `Matrix.cartesianRe` commutes with negation. -/
 theorem cartesianRe_neg (X : Matrix n n ℂ) : (-X).cartesianRe = -X.cartesianRe := by
   rw [cartesianRe_def, cartesianRe_def, conjTranspose_neg, ← neg_add, smul_neg]
+
 /-- `Matrix.cartesianIm` commutes with negation. -/
 theorem cartesianIm_neg (X : Matrix n n ℂ) : (-X).cartesianIm = -X.cartesianIm := by
   ext; apply Complex.ext <;> simp <;> ring
@@ -150,18 +158,21 @@ theorem cartesianIm_neg (X : Matrix n n ℂ) : (-X).cartesianIm = -X.cartesianIm
 /-- Multiplying `X` by `-Complex.I` sends the Hermitian real part to `X.cartesianIm`. -/
 theorem cartesianRe_neg_I_smul (X : Matrix n n ℂ) :
     (-Complex.I • X).cartesianRe = X.cartesianIm := by ext; apply Complex.ext <;> simp <;> ring
+
 /-- Multiplying `X` by `-Complex.I` sends the Hermitian imaginary part to `-X.cartesianRe`. -/
 theorem cartesianIm_neg_I_smul (X : Matrix n n ℂ) :
     (-Complex.I • X).cartesianIm = -X.cartesianRe := by ext; apply Complex.ext <;> simp <;> ring
 
 @[simp] theorem cartesianRe_conjTranspose (X : Matrix n n ℂ) : Xᴴ.cartesianRe = X.cartesianRe := by
   rw [cartesianRe_def, cartesianRe_def, conjTranspose_conjTranspose, add_comm]
+
 @[simp] theorem cartesianIm_conjTranspose (X : Matrix n n ℂ) : Xᴴ.cartesianIm = -X.cartesianIm := by
   ext; apply Complex.ext <;> simp <;> ring
 
 /-- For every complex square matrix `X`, `X.cartesianRe` is Hermitian. -/
 theorem isHermitian_cartesianRe (X : Matrix n n ℂ) : X.cartesianRe.IsHermitian := by
   ext; apply Complex.ext <;> simp <;> ring
+
 /-- For every complex square matrix `X`, `X.cartesianIm` is Hermitian. -/
 theorem isHermitian_cartesianIm (X : Matrix n n ℂ) : X.cartesianIm.IsHermitian := by
   ext; apply Complex.ext <;> simp <;> ring
@@ -195,9 +206,11 @@ theorem re_smul_diag_cartesianRe_le_norm {z : ℂ} (hz : ‖z‖ = 1) (X : Matri
 /-- A complex square matrix `X` is strictly dissipative in its imaginary part if `X.cartesianIm`
 is positive definite. -/
 def IsStrictlyDissipativeIm (X : Matrix n n ℂ) : Prop := X.cartesianIm.PosDef
+
 /-- Definitional expansion of `Matrix.IsStrictlyDissipativeIm`. -/
 theorem isStrictlyDissipativeIm_def (X : Matrix n n ℂ) :
     X.IsStrictlyDissipativeIm = X.cartesianIm.PosDef := by rfl
+
 @[simp, grind =] theorem isStrictlyDissipativeIm_iff {X : Matrix n n ℂ} :
     X.IsStrictlyDissipativeIm ↔ X.cartesianIm.PosDef := by rfl
 
@@ -205,9 +218,11 @@ theorem isStrictlyDissipativeIm_def (X : Matrix n n ℂ) :
 `X.cartesianIm` are positive definite. -/
 def IsAccretiveDissipative (X : Matrix n n ℂ) : Prop :=
   X.cartesianRe.PosDef ∧ X.cartesianIm.PosDef
+
 /-- Definitional expansion of `Matrix.IsAccretiveDissipative`. -/
 theorem isAccretiveDissipative_def (X : Matrix n n ℂ) :
     X.IsAccretiveDissipative = (X.cartesianRe.PosDef ∧ X.cartesianIm.PosDef) := by rfl
+
 @[simp, grind =] theorem isAccretiveDissipative_iff {X : Matrix n n ℂ} :
     X.IsAccretiveDissipative ↔ X.cartesianRe.PosDef ∧ X.cartesianIm.PosDef := by rfl
 
@@ -221,6 +236,7 @@ variable {n : Type*} [DecidableEq n]
   ext i j; obtain rfl | hij := eq_or_ne i j
   · simp; norm_num
   · simp [Matrix.one_apply_ne hij, Matrix.one_apply_ne (Ne.symm hij)]
+
 @[simp] theorem cartesianIm_one : (1 : Matrix n n ℂ).cartesianIm = 0 := by
   ext i j; obtain rfl | hij := eq_or_ne i j
   · simp
@@ -314,9 +330,11 @@ namespace Complex
 /-- The closed-cone right sector `{z : ℂ | 0 < z.re ∧ |z.im| ≤ Real.tan α * z.re}` of half-angle
 `α` in the open right half-plane. -/
 def rightClosedSector (α : ℝ) : Set ℂ := {z : ℂ | 0 < z.re ∧ |z.im| ≤ Real.tan α * z.re}
+
 /-- Definitional expansion of `Complex.rightClosedSector`. -/
 theorem rightClosedSector_def (α : ℝ) :
     rightClosedSector α = {z : ℂ | 0 < z.re ∧ |z.im| ≤ Real.tan α * z.re} := by rfl
+
 @[simp, grind =] theorem mem_rightClosedSector_iff {α : ℝ} {z : ℂ} :
     z ∈ rightClosedSector α ↔ 0 < z.re ∧ |z.im| ≤ Real.tan α * z.re := by rfl
 
@@ -341,9 +359,11 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 `Complex.rightClosedSector α`. -/
 def IsSectorialIn (α : ℝ) (X : Matrix n n ℂ) : Prop :=
   X.numericalRange ⊆ Complex.rightClosedSector α
+
 /-- Definitional expansion of `Matrix.IsSectorialIn`. -/
 theorem isSectorialIn_def (α : ℝ) (X : Matrix n n ℂ) :
     X.IsSectorialIn α = (X.numericalRange ⊆ Complex.rightClosedSector α) := by rfl
+
 @[simp, grind =] theorem isSectorialIn_iff {α : ℝ} {X : Matrix n n ℂ} :
     X.IsSectorialIn α ↔ X.numericalRange ⊆ Complex.rightClosedSector α := by rfl
 
@@ -383,9 +403,11 @@ theorem isSectorialIn_conjTranspose_mul_mul_unitary {α : ℝ} {U : Matrix n n �
 of half-angle `α` for some unimodular scalar `z ∈ ℂ` (`‖z‖ = 1`). -/
 def IsRotSectorial (α : ℝ) (X : Matrix n n ℂ) : Prop :=
   ∃ z : ℂ, ‖z‖ = 1 ∧ (z • X).IsSectorialIn α
+
 /-- Definitional expansion of `Matrix.IsRotSectorial`. -/
 theorem isRotSectorial_def (α : ℝ) (X : Matrix n n ℂ) :
     X.IsRotSectorial α = ∃ z : ℂ, ‖z‖ = 1 ∧ (z • X).IsSectorialIn α := by rfl
+
 @[simp, grind =] theorem isRotSectorial_iff {α : ℝ} {X : Matrix n n ℂ} :
     X.IsRotSectorial α ↔ ∃ z : ℂ, ‖z‖ = 1 ∧ (z • X).IsSectorialIn α := by rfl
 
@@ -802,6 +824,7 @@ variable {n : Type*} [Fintype n]
 
 /-- The real-valued spectral radius `(spectralRadius ℂ M).toReal` of a complex square matrix `M`. -/
 def matSpectralRadius (M : Matrix n n ℂ) : ℝ := (spectralRadius ℂ M).toReal
+
 /-- Definitional expansion of `Matrix.matSpectralRadius`. -/
 theorem matSpectralRadius_def (M : Matrix n n ℂ) :
     M.matSpectralRadius = (spectralRadius ℂ M).toReal := by rfl
@@ -821,8 +844,10 @@ theorem matSpectralRadius_nonneg (M : Matrix n n ℂ) : 0 ≤ M.matSpectralRadiu
 @[simp, grind =] theorem ofReal_matSpectralRadius (M : Matrix n n ℂ) :
     ENNReal.ofReal M.matSpectralRadius = spectralRadius ℂ M :=
   ENNReal.ofReal_toReal (spectralRadius_lt_top M).ne
+
 @[simp] theorem matSpectralRadius_zero : (0 : Matrix n n ℂ).matSpectralRadius = 0 := by
   simp [matSpectralRadius]
+
 @[simp] theorem matSpectralRadius_neg (M : Matrix n n ℂ) :
     (-M).matSpectralRadius = M.matSpectralRadius := by
   classical
@@ -866,6 +891,7 @@ theorem isHermitian_matSpectralRadius_eq_l2_opNorm {M : Matrix n n ℂ} (hM : M.
 `Real.arctan (X.cartesianRe⁻¹ * X.cartesianIm).matSpectralRadius` of a complex matrix `X`. -/
 def accretiveSectorialAngle (X : Matrix n n ℂ) : ℝ :=
   Real.arctan (X.cartesianRe⁻¹ * X.cartesianIm).matSpectralRadius
+
 /-- Definitional expansion of `Matrix.accretiveSectorialAngle`. -/
 theorem accretiveSectorialAngle_def (X : Matrix n n ℂ) :
     X.accretiveSectorialAngle =
@@ -875,6 +901,7 @@ theorem accretiveSectorialAngle_def (X : Matrix n n ℂ) :
 `Real.arctan (X.cartesianIm⁻¹ * X.cartesianRe).matSpectralRadius` of a complex matrix `X`. -/
 def dissipativeSectorialAngle (X : Matrix n n ℂ) : ℝ :=
   Real.arctan (X.cartesianIm⁻¹ * X.cartesianRe).matSpectralRadius
+
 /-- Definitional expansion of `Matrix.dissipativeSectorialAngle`. -/
 theorem dissipativeSectorialAngle_def (X : Matrix n n ℂ) :
     X.dissipativeSectorialAngle =
@@ -884,6 +911,7 @@ theorem dissipativeSectorialAngle_def (X : Matrix n n ℂ) :
 theorem accretiveSectorialAngle_mem_Ico (X : Matrix n n ℂ) :
     X.accretiveSectorialAngle ∈ Set.Ico 0 (Real.pi / 2) :=
   ⟨Real.arctan_nonneg.mpr (matSpectralRadius_nonneg _), Real.arctan_lt_pi_div_two _⟩
+
 /-- `X.dissipativeSectorialAngle` always lies in `[0, Real.pi / 2)`. -/
 theorem dissipativeSectorialAngle_mem_Ico (X : Matrix n n ℂ) :
     X.dissipativeSectorialAngle ∈ Set.Ico 0 (Real.pi / 2) :=
@@ -892,6 +920,7 @@ theorem dissipativeSectorialAngle_mem_Ico (X : Matrix n n ℂ) :
 @[simp] theorem tan_accretiveSectorialAngle (X : Matrix n n ℂ) :
     Real.tan X.accretiveSectorialAngle = (X.cartesianRe⁻¹ * X.cartesianIm).matSpectralRadius :=
   Real.tan_arctan _
+
 @[simp] theorem tan_dissipativeSectorialAngle (X : Matrix n n ℂ) :
     Real.tan X.dissipativeSectorialAngle = (X.cartesianIm⁻¹ * X.cartesianRe).matSpectralRadius :=
   Real.tan_arctan _
@@ -901,6 +930,7 @@ theorem cos_inv_accretiveSectorialAngle (X : Matrix n n ℂ) :
     (Real.cos X.accretiveSectorialAngle)⁻¹ =
       Real.sqrt (1 + (X.cartesianRe⁻¹ * X.cartesianIm).matSpectralRadius ^ 2) := by
   rw [accretiveSectorialAngle_def, Real.cos_arctan, one_div, inv_inv]
+
 /-- Secant identity for `Matrix.dissipativeSectorialAngle`. -/
 theorem cos_inv_dissipativeSectorialAngle (X : Matrix n n ℂ) :
     (Real.cos X.dissipativeSectorialAngle)⁻¹ =

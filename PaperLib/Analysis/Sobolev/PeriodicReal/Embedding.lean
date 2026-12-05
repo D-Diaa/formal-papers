@@ -424,12 +424,15 @@ private instance instSeparableSpacePeriodicH1 :
 
 private lemma periodicH1_inner_eq (x y : PeriodicH L 1) :
     ⟪x, y⟫_ℝ = ⟪x.val, y.val⟫_ℝ + ⟪x.deriv 1, y.deriv 1⟫_ℝ := by simp [inner_def]
+
 private lemma periodicH1_inner_add_right (x y z : PeriodicH L 1) :
     ⟪x, y + z⟫_ℝ = ⟪x, y⟫_ℝ + ⟪x, z⟫_ℝ := by
   simp only [periodicH1_inner_eq, val_add, deriv_add, inner_add_right]; ring
+
 private lemma periodicH1_inner_sub_right (x y z : PeriodicH L 1) :
     ⟪x, y - z⟫_ℝ = ⟪x, y⟫_ℝ - ⟪x, z⟫_ℝ := by
   simp only [periodicH1_inner_eq, val_sub, deriv_sub, inner_sub_right]; ring
+
 private lemma periodicH1_inner_smul_right (x y : PeriodicH L 1) (r : ℝ) :
     ⟪x, r • y⟫_ℝ = r * ⟪x, y⟫_ℝ := by
   simp only [periodicH1_inner_eq, val_smul, deriv_smul, inner_smul_right]; ring
@@ -646,12 +649,15 @@ variable (L : ℝ) [hL : Fact (0 < L)]
 private def fourierApprox (u : PeriodicH L 1) (m : ℕ) (x : ℝ) : ℝ :=
   (∑ n ∈ Finset.Icc (-(m : ℤ)) m,
     (u.toCircleSobolev L 1).coeff n * fourier (T := L) n (x : AddCircle L)).re
+
 private def fourierApproxDeriv (u : PeriodicH L 1) (m : ℕ) (x : ℝ) : ℝ :=
   (∑ n ∈ Finset.Icc (-(m : ℤ)) m,
     (2 * Real.pi * I * n / L) * (u.toCircleSobolev L 1).coeff n *
       fourier (T := L) n (x : AddCircle L)).re
+
 private lemma periodic_fourierApprox (u : PeriodicH L 1) (m : ℕ) :
     Function.Periodic (fourierApprox L u m) L := fun x ↦ by simp [fourierApprox]
+
 private lemma periodic_fourierApproxDeriv (u : PeriodicH L 1) (m : ℕ) :
     Function.Periodic (fourierApproxDeriv L u m) L := fun x ↦ by simp [fourierApproxDeriv]
 
@@ -673,6 +679,7 @@ private lemma hasDerivAt_fourierApprox (u : PeriodicH L 1) (m : ℕ) (x : ℝ) :
 private lemma continuous_fourierApprox (u : PeriodicH L 1) (m : ℕ) :
     Continuous (fourierApprox L u m) :=
   continuous_iff_continuousAt.2 fun x ↦ (hasDerivAt_fourierApprox L u m x).continuousAt
+
 private lemma continuous_fourierApproxDeriv (u : PeriodicH L 1) (m : ℕ) :
     Continuous (fourierApproxDeriv L u m) := by unfold fourierApproxDeriv; fun_prop
 
@@ -955,19 +962,23 @@ private theorem exists_abs_witness (u : PeriodicH L 1) :
 
 /-- Pointwise modulus contraction `u ↦ |u|` on `PeriodicH L 1`. -/
 def abs (u : PeriodicH L 1) : PeriodicH L 1 := (exists_abs_witness L u).choose
+
 /-- The continuous representative of `u.abs L` is `|u|` pointwise. -/
 @[simp, grind =]
 theorem toContinuousMap_abs (u : PeriodicH L 1) (x : AddCircle L) :
     (u.abs L).toContinuousMap L le_rfl x = |u.toContinuousMap L le_rfl x| :=
   (exists_abs_witness L u).choose_spec.1 x
+
 /-- Taking the modulus preserves the `L²` norm: `‖(u.abs L).val‖ = ‖u.val‖`. -/
 @[simp, grind =]
 theorem norm_val_abs (u : PeriodicH L 1) : ‖(u.abs L).val‖ = ‖u.val‖ :=
   (exists_abs_witness L u).choose_spec.2.1
+
 /-- Taking the modulus does not increase the `L²` norm of the weak derivative:
 `‖(u.abs L).deriv 1‖ ≤ ‖u.deriv 1‖`. -/
 theorem norm_deriv_abs_le (u : PeriodicH L 1) : ‖(u.abs L).deriv 1‖ ≤ ‖u.deriv 1‖ :=
   (exists_abs_witness L u).choose_spec.2.2.1
+
 /-- Taking the modulus is a contraction on `PeriodicH L 1`: `‖u.abs L‖ ≤ ‖u‖`. -/
 theorem norm_abs_le (u : PeriodicH L 1) : ‖u.abs L‖ ≤ ‖u‖ :=
   (exists_abs_witness L u).choose_spec.2.2.2
@@ -979,6 +990,7 @@ section PeriodicGlue
 variable (L : ℝ) [hL : Fact (0 < L)]
 
 private def glueFun (b : ℝ) (g : ℝ → ℝ) (x : ℝ) : ℝ := if x ≤ b then g x else 0
+
 private lemma glueFun_eq_indicator (b : ℝ) (g : ℝ → ℝ) :
     glueFun b g = (Set.Iic b).indicator g := by
   ext x; by_cases hxb : x ≤ b <;> simp [glueFun, hxb]
@@ -1271,22 +1283,27 @@ omit hL in
 private lemma periodic_deriv_of_periodic {f : ℝ → ℝ} (hper : Function.Periodic f L) :
     Function.Periodic (_root_.deriv f) L := fun x ↦ by
   simpa [deriv_comp_add_const] using congrFun (congrArg _root_.deriv (funext hper)) x
+
 omit hL in
 private lemma continuous_deriv_of_contDiffTwo {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v) :
     Continuous (_root_.deriv v) := by
   simpa [iteratedDeriv_one] using hv.continuous_iteratedDeriv 1 (by norm_num)
+
 omit hL in
 private lemma continuous_iteratedDerivTwo_of_contDiffTwo {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v) :
     Continuous (iteratedDeriv 2 v) := hv.continuous_iteratedDeriv 2 le_rfl
+
 omit hL in
 private lemma periodic_iteratedDerivTwo_of_contDiffTwo {v : ℝ → ℝ}
     (hper : Function.Periodic v L) : Function.Periodic (iteratedDeriv 2 v) L := by
   rw [show iteratedDeriv 2 v = _root_.deriv (_root_.deriv v) by
     rw [iteratedDeriv_succ, iteratedDeriv_one]]
   exact periodic_deriv_of_periodic L (periodic_deriv_of_periodic L hper)
+
 omit hL in
 private lemma hasDerivAt_of_contDiffTwo {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v) (x : ℝ) :
     HasDerivAt v (_root_.deriv v x) x := (hv.differentiable (by norm_num) x).hasDerivAt
+
 omit hL in
 private lemma hasDerivAt_deriv_of_contDiffTwo {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v) (x : ℝ) :
     HasDerivAt (_root_.deriv v) (iteratedDeriv 2 v x) x := by
@@ -1438,12 +1455,14 @@ def ofContDiffTwo {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v) (hper : Function.Per
 @[simp, grind =]
 theorem val_ofContDiffTwo {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v) (hper : Function.Periodic v L) :
     (ofContDiffTwo L hv hper).val = liftRealL2 L hv.continuous hper := rfl
+
 @[simp, grind =]
 theorem toContinuousMap_ofContDiffTwo {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v)
     (hper : Function.Periodic v L) (x : ℝ) :
     (ofContDiffTwo L hv hper).toContinuousMap L (by decide) x = v x :=
   toContinuousMap_eq_of_liftRealL2_eq L (by decide) (ofContDiffTwo L hv hper)
     hv.continuous hper (val_ofContDiffTwo L hv hper).symm x
+
 @[simp, grind =]
 theorem deriv_one_ofContDiffTwo {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v) (hper : Function.Periodic v L) :
     (ofContDiffTwo L hv hper).deriv 1 =
@@ -1453,6 +1472,7 @@ theorem deriv_one_ofContDiffTwo {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v) (hper 
   rw [coeff_realL2ToCircleSobolev0_periodicIterDeriv, val_ofContDiffTwo, pow_one]
   exact (coeff_liftRealL2_deriv L hv.continuous hper (continuous_deriv_of_contDiffTwo hv)
     (periodic_deriv_of_periodic L hper) (hasDerivAt_of_contDiffTwo hv) n).symm
+
 @[simp, grind =]
 theorem deriv_two_ofContDiffTwo {v : ℝ → ℝ} (hv : ContDiff ℝ 2 v) (hper : Function.Periodic v L) :
     (ofContDiffTwo L hv hper).deriv 2 =

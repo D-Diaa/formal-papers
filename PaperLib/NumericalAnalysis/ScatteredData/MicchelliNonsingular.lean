@@ -532,15 +532,19 @@ variable {V : Type*} [SeminormedAddCommGroup V]
 $A_{k i} = \sqrt{c^2 + \|x_k - x_i\|^2}$ associated to a node family $x : \iota \to V$. -/
 noncomputable def multiquadricNodalMatrix {ι : Type*} (c : ℝ) (x : ι → V) : Matrix ι ι ℝ :=
   Matrix.of fun k i ↦ Real.sqrt (c ^ 2 + ‖x k - x i‖ ^ 2)
+
 /-- Definitional formula for `RadialBasis.multiquadricNodalMatrix`. -/
 theorem multiquadricNodalMatrix_def {ι : Type*} (c : ℝ) (x : ι → V) :
     multiquadricNodalMatrix c x = Matrix.of fun k i ↦ Real.sqrt (c ^ 2 + ‖x k - x i‖ ^ 2) := by rfl
+
 /-- Entrywise evaluation of `RadialBasis.multiquadricNodalMatrix`. -/
 @[simp, grind =] theorem multiquadricNodalMatrix_apply {ι : Type*} (c : ℝ) (x : ι → V) (k i : ι) :
     multiquadricNodalMatrix c x k i = Real.sqrt (c ^ 2 + ‖x k - x i‖ ^ 2) := by rfl
+
 /-- Symmetry of `multiquadricNodalMatrix c x`. -/
 theorem isSymm_multiquadricNodalMatrix {ι : Type*} (c : ℝ) (x : ι → V) :
     (multiquadricNodalMatrix c x).IsSymm := Matrix.IsSymm.ext fun k i ↦ by simp [norm_sub_rev]
+
 /-- Diagonal entries of `multiquadricNodalMatrix c x` equal $|c|$. -/
 @[grind =] theorem multiquadricNodalMatrix_diag {ι : Type*} (c : ℝ) (x : ι → V) (k : ι) :
     multiquadricNodalMatrix c x k k = |c| := by simp [multiquadricNodalMatrix, Real.sqrt_sq_eq_abs]
@@ -549,17 +553,21 @@ theorem isSymm_multiquadricNodalMatrix {ι : Type*} (c : ℝ) (x : ι → V) :
 $\widetilde{A}_{k i} = \sqrt{1 + (\varepsilon \|x_k - x_i\|)^2}$. -/
 noncomputable def scaledMultiquadricNodalMatrix {ι : Type*} (ε : ℝ) (x : ι → V) : Matrix ι ι ℝ :=
   Matrix.of fun k i ↦ Real.sqrt (1 + (ε * ‖x k - x i‖) ^ 2)
+
 /-- Definitional formula for `RadialBasis.scaledMultiquadricNodalMatrix`. -/
 theorem scaledMultiquadricNodalMatrix_def {ι : Type*} (ε : ℝ) (x : ι → V) :
     scaledMultiquadricNodalMatrix ε x =
       Matrix.of fun k i ↦ Real.sqrt (1 + (ε * ‖x k - x i‖) ^ 2) := by rfl
+
 /-- Entrywise evaluation of `RadialBasis.scaledMultiquadricNodalMatrix`. -/
 @[simp, grind =] theorem scaledMultiquadricNodalMatrix_apply {ι : Type*} (ε : ℝ) (x : ι → V)
     (k i : ι) :
     scaledMultiquadricNodalMatrix ε x k i = Real.sqrt (1 + (ε * ‖x k - x i‖) ^ 2) := by rfl
+
 /-- Symmetry of `scaledMultiquadricNodalMatrix ε x`. -/
 theorem isSymm_scaledMultiquadricNodalMatrix {ι : Type*} (ε : ℝ) (x : ι → V) :
     (scaledMultiquadricNodalMatrix ε x).IsSymm := Matrix.IsSymm.ext fun k i ↦ by simp [norm_sub_rev]
+
 /-- Diagonal entries of `scaledMultiquadricNodalMatrix ε x` equal $1$. -/
 @[grind =] theorem scaledMultiquadricNodalMatrix_diag {ι : Type*} (ε : ℝ) (x : ι → V)
     (k : ι) : scaledMultiquadricNodalMatrix ε x k k = 1 := by simp [scaledMultiquadricNodalMatrix]
@@ -570,6 +578,7 @@ augmentation. -/
 noncomputable def multiquadricInterpolant {ι : Type*} [Fintype ι] [DecidableEq ι] (c : ℝ)
     (x : ι → V) (y : ι → ℝ) (z : V) : ℝ :=
   ∑ i : ι, ((multiquadricNodalMatrix c x)⁻¹ *ᵥ y) i * Real.sqrt (c ^ 2 + ‖z - x i‖ ^ 2)
+
 /-- Definitional formula for `RadialBasis.multiquadricInterpolant`. -/
 theorem multiquadricInterpolant_def {ι : Type*} [Fintype ι] [DecidableEq ι] (c : ℝ) (x : ι → V)
     (y : ι → ℝ) (z : V) : multiquadricInterpolant c x y z =

@@ -250,13 +250,21 @@ private noncomputable def svSeriesP0 : ℤ⟦X⟧ :=
   (1 - PowerSeries.X) ^ 2 * svSeriesPTrunc 5
 
 private noncomputable def svSeriesT1 : ℤ⟦X⟧ := svInvOneSubXPow 2 * svSeriesP0
+
 private noncomputable def svSeriesT2 : ℤ⟦X⟧ := svInvOneSubXPow 4 * svSeriesT1
+
 private noncomputable def svSeriesT3 : ℤ⟦X⟧ := svInvOneSubXPow 4 * svSeriesT2
+
 private noncomputable def svSeriesT4 : ℤ⟦X⟧ := svInvOneSubXPow 6 * svSeriesT3
+
 private noncomputable def svSeriesT5 : ℤ⟦X⟧ := svInvOneSubXPow 6 * svSeriesT4
+
 private noncomputable def svSeriesT6 : ℤ⟦X⟧ := svInvOneSubXPow 8 * svSeriesT5
+
 private noncomputable def svSeriesT7 : ℤ⟦X⟧ := svInvOneSubXPow 8 * svSeriesT6
+
 private noncomputable def svSeriesT8 : ℤ⟦X⟧ := svInvOneSubXPow 10 * svSeriesT7
+
 private noncomputable def svSeriesS0 : ℤ⟦X⟧ := svInvOneSubXPow 10 * svSeriesT8
 
 private def litP0_1 : List ℤ :=

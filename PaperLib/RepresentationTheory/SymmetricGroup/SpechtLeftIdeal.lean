@@ -65,21 +65,27 @@ section Helpers
 
 private theorem relabelPerm_self {μ : YoungDiagram} (T : YoungTableau μ) :
     relabelPerm T T = 1 := by ext k; simp [relabelPerm_apply]
+
 private theorem relabelPerm_relabel_right {μ : YoungDiagram} (g : Equiv.Perm (Fin μ.card))
     (P Q : YoungTableau μ) : relabelPerm Q (relabel g P) = g * relabelPerm Q P := by
   ext k; simp [relabelPerm_apply, relabel_apply, Equiv.Perm.mul_apply]
+
 private theorem relabelPerm_relabel_left {μ : YoungDiagram} (g : Equiv.Perm (Fin μ.card))
     (P Q : YoungTableau μ) : relabelPerm (relabel g Q) P = relabelPerm Q P * g⁻¹ := by
   ext k; simp [relabelPerm_apply, relabel_symm_apply, Equiv.Perm.mul_apply]
+
 private theorem relabelPerm_inv {μ : YoungDiagram} (P Q : YoungTableau μ) :
     (relabelPerm Q P)⁻¹ = relabelPerm P Q := by
   apply Equiv.ext; intro k; apply (relabelPerm Q P).injective; simp [relabelPerm_apply]
+
 private theorem single_mul_single_inv_one {R : Type*} [CommRing R] {G : Type*} [Group G] (g : G) :
     MonoidAlgebra.single g (1 : R) * MonoidAlgebra.single g⁻¹ (1 : R) = 1 := by
   rw [MonoidAlgebra.single_mul_single, mul_inv_cancel, mul_one, MonoidAlgebra.one_def]
+
 private theorem single_inv_mul_single_one {R : Type*} [CommRing R] {G : Type*} [Group G] (g : G) :
     MonoidAlgebra.single g⁻¹ (1 : R) * MonoidAlgebra.single g (1 : R) = 1 := by
   rw [MonoidAlgebra.single_mul_single, inv_mul_cancel, mul_one, MonoidAlgebra.one_def]
+
 private theorem coeff_single_mul_monoidAlgebra {R : Type*} [CommRing R] {G : Type*} [Group G]
     (g : G) (r : R) (f : R[G]) (u : G) :
     (MonoidAlgebra.single g r * f).coeff u = r * f.coeff (g⁻¹ * u) := by
@@ -91,6 +97,7 @@ private theorem coeff_single_mul_monoidAlgebra {R : Type*} [CommRing R] {G : Typ
     split_ifs <;> simp
   | add f₁ f₂ ih₁ ih₂ => simp [mul_add, ih₁, ih₂]
   | smul a f ih => simp [ih, mul_left_comm]
+
 private theorem coeff_ofMulAction_apply {R : Type*} [CommRing R] {G X : Type*} [Group G]
     [MulAction G X] (g : G) (v : R[X]) (q : X) :
     (_root_.Representation.ofMulAction R G X g v).coeff q = v.coeff (g⁻¹ • q) := by
@@ -103,6 +110,7 @@ private theorem coeff_ofMulAction_apply {R : Type*} [CommRing R] {G X : Type*} [
   rw [hsmul, map_smul, _root_.Representation.ofMulAction_single]
   simp only [MonoidAlgebra.coeff_smul, Finsupp.smul_apply, MonoidAlgebra.coeff_single,
     Finsupp.single_apply, smul_eq_mul, eq_inv_smul_iff]
+
 private theorem asAlgebraHom_eq_sum_asModule {R G V : Type*} [CommRing R] [Monoid G]
     [AddCommGroup V] [Module R V] (ρ : _root_.Representation R G V) {ι : Type*} [Fintype ι]
     (a : R[G]) (u : V) (f : ι → V) (α : ι → R)
@@ -411,6 +419,7 @@ private noncomputable def spechtToAlg (T : YoungTableau μ) :
         R[Equiv.Perm (Fin μ.card)]] R[Equiv.Perm (Fin μ.card)] :=
   (tabloidToAlg R T).comp ((spechtSubrepresentation (R := R) μ).asSubmodule.subtype.comp
     (spechtSubrepresentation (R := R) μ).asModuleEquivAsSubmodule.toLinearMap)
+
 private theorem spechtToAlg_apply (T : YoungTableau μ)
     (x : _root_.Representation.asModule (spechtSubrepresentation (R := R) μ).toRepresentation) :
     spechtToAlg R T x = tabloidToAlg R T
@@ -421,12 +430,14 @@ private theorem spechtToAlg_apply (T : YoungTableau μ)
   rw [_root_.Representation.asModuleEquiv_apply,
     (permutationModule (R := R) (shapePartition μ)).ρ.asModuleEquiv.apply_symm_apply]
   exact (spechtSubrepresentation (R := R) μ).coe_asModuleEquivAsSubmodule_apply x
+
 private theorem spechtToAlg_injective (T : YoungTableau μ) :
     Function.Injective (spechtToAlg R T) := by
   intro x y hxy; rw [spechtToAlg_apply, spechtToAlg_apply] at hxy
   exact (spechtSubrepresentation (R := R) μ).toRepresentation.asModuleEquiv.injective (Subtype.ext
     ((permutationModule (R := R) (shapePartition μ)).ρ.asModuleEquiv.symm.injective
       (tabloidToAlg_injective R T hxy)))
+
 private theorem range_spechtToAlg (T : YoungTableau μ) :
     LinearMap.range (spechtToAlg R T) = leftIdealGenerated R (youngSymmetrizerE R T) := by
   refine le_antisymm ?_ ?_

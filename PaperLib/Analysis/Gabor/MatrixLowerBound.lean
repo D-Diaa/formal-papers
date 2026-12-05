@@ -127,8 +127,10 @@ def bilateralShiftLp : lp (fun _ : ℤ ↦ ℂ) 2 ≃ₗᵢ[ℂ] lp (fun _ : ℤ
 
 theorem bilateralShiftLp_def (v : lp (fun _ : ℤ ↦ ℂ) 2) :
     (bilateralShiftLp v : ℤ → ℂ) = fun k ↦ v (k + 1) := by rfl
+
 @[simp, grind =] theorem bilateralShiftLp_apply (v : lp (fun _ : ℤ ↦ ℂ) 2) (k : ℤ) :
     (bilateralShiftLp v : ℤ → ℂ) k = v (k + 1) := by rfl
+
 @[simp, grind =] theorem bilateralShiftLp_symm_apply (v : lp (fun _ : ℤ ↦ ℂ) 2) (k : ℤ) :
     (bilateralShiftLp.symm v : ℤ → ℂ) k = v (k - 1) := by rfl
 
@@ -199,8 +201,10 @@ theorem exists_shift_sub_eq_of_summable_sq {q : ℂ} (hq : ‖q‖ < 1) {v : ℤ
 /-- Action of a doubly infinite complex matrix `d : ℤ → ℤ → ℂ` on a sequence `v : ℤ → ℂ`:
 `(d v)_n = ∑' m : ℤ, d n m * v m`. -/
 def matrixAction (d : ℤ → ℤ → ℂ) (v : ℤ → ℂ) (n : ℤ) : ℂ := ∑' m : ℤ, d n m * v m
+
 theorem matrixAction_def (d : ℤ → ℤ → ℂ) (v : ℤ → ℂ) (n : ℤ) :
     matrixAction d v n = ∑' m : ℤ, d n m * v m := by rfl
+
 @[simp, grind =] theorem matrixAction_apply (d : ℤ → ℤ → ℂ) (v : ℤ → ℂ) (n : ℤ) :
     matrixAction d v n = ∑' m : ℤ, d n m * v m := by rfl
 
@@ -614,8 +618,10 @@ theorem exists_lower_bound_of_rowSelection_expDecay_diagDominant {ι : Type*} {�
 super-diagonals. -/
 def tridiagMatrix (n m : ℤ) : ℂ :=
   if m = n then 1 else if (m - n).natAbs = 1 then -1 / 4 else 0
+
 theorem tridiagMatrix_def (n m : ℤ) :
     tridiagMatrix n m = if m = n then 1 else if (m - n).natAbs = 1 then -1 / 4 else 0 := by rfl
+
 @[simp, grind =] theorem tridiagMatrix_apply (n m : ℤ) :
     tridiagMatrix n m = if m = n then 1 else if (m - n).natAbs = 1 then -1 / 4 else 0 := by rfl
 
@@ -656,14 +662,17 @@ theorem exists_lower_bound_tridiagMatrix :
 `1` on the diagonal, `-1 / 2` at `(n, (n - 1) / 4)` for `n ≥ 1`, and `0` elsewhere. -/
 def fourAryTreeMatrix (n m : ℤ) : ℂ :=
   if m = n then 1 else if 1 ≤ n ∧ m = (n - 1) / 4 then -1 / 2 else 0
+
 theorem fourAryTreeMatrix_def (n m : ℤ) : fourAryTreeMatrix n m =
     if m = n then 1 else if 1 ≤ n ∧ m = (n - 1) / 4 then -1 / 2 else 0 := by rfl
+
 @[simp, grind =] theorem fourAryTreeMatrix_apply (n m : ℤ) : fourAryTreeMatrix n m =
     if m = n then 1 else if 1 ≤ n ∧ m = (n - 1) / 4 then -1 / 2 else 0 := by rfl
 
 private def treeLevelStart : ℕ → ℕ
   | 0 => 0
   | k + 1 => 4 * treeLevelStart k + 1
+
 private lemma treeLevelStart_diff (k : ℕ) :
     treeLevelStart (k + 1) - treeLevelStart k = 4 ^ k ∧
       treeLevelStart k < treeLevelStart (k + 1) := by
@@ -672,13 +681,16 @@ private lemma treeLevelStart_diff (k : ℕ) :
     | zero => simp [treeLevelStart]
     | succ j ih => rw [treeLevelStart, pow_succ']; omega
   have hk := h k; rw [treeLevelStart]; omega
+
 private lemma treeLevelStart_mono {a b : ℕ} (hab : a ≤ b) :
     treeLevelStart a ≤ treeLevelStart b := by
   induction hab with
   | refl => exact le_rfl
   | step _ ih => exact ih.trans (treeLevelStart_diff _).2.le
+
 private def treeLevelFinset (k : ℕ) : Finset ℤ :=
   Finset.Ico (treeLevelStart k : ℤ) (treeLevelStart (k + 1) : ℤ)
+
 private lemma treeLevelFinset_pairwiseDisjoint :
     Pairwise (fun j k ↦ Disjoint (treeLevelFinset j) (treeLevelFinset k)) := by
   intro j k hjk; rw [Finset.disjoint_left]; intro x hxj hxk
@@ -686,9 +698,11 @@ private lemma treeLevelFinset_pairwiseDisjoint :
   rcases lt_or_gt_of_ne hjk with hlt | hlt
   · have hle := treeLevelStart_mono (by omega : j + 1 ≤ k); omega
   · have hle := treeLevelStart_mono (by omega : k + 1 ≤ j); omega
+
 private lemma mem_treeLevelFinset_succ_iff {k : ℕ} {n : ℤ} :
     n ∈ treeLevelFinset (k + 1) ↔ 1 ≤ n ∧ (n - 1) / 4 ∈ treeLevelFinset k := by
   simp only [treeLevelFinset, Finset.mem_Ico, treeLevelStart]; push_cast; omega
+
 private lemma fourAryTree_parent_lt {n : ℤ} (hn : 1 ≤ n) : (n - 1) / 4 < n := by omega
 
 private lemma fourAryTree_row_sum (n : ℤ) :
@@ -737,6 +751,7 @@ private lemma fourAryTree_col_sum (m : ℤ) :
 
 private def treeTestVec (N : ℕ) (n : ℤ) : ℂ :=
   ∑ k ∈ Finset.range (N + 1), if n ∈ treeLevelFinset k then ((1 / 2 : ℂ) ^ k) else 0
+
 private lemma treeTestVec_eq_of_mem {N k : ℕ} {x : ℤ} (hk : k ≤ N)
     (hx : x ∈ treeLevelFinset k) : treeTestVec N x = (1 / 2 : ℂ) ^ k := by
   dsimp only [treeTestVec]; rw [Finset.sum_eq_single k]
@@ -744,8 +759,10 @@ private lemma treeTestVec_eq_of_mem {N k : ℕ} {x : ℤ} (hk : k ≤ N)
   · intro j _ hjk
     exact ite_eq_right (Finset.disjoint_left.mp (treeLevelFinset_pairwiseDisjoint hjk.symm) hx)
   · intro hmem; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hk)) hmem
+
 private lemma norm_half_pow_sq (k : ℕ) : ‖(1 / 2 : ℂ) ^ k‖ ^ 2 = (1 / 4 : ℝ) ^ k := by
   rw [norm_pow, show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num, ← pow_mul, mul_comm k 2, pow_mul]; norm_num
+
 private lemma card_treeLevelFinset_mul_quarter (k : ℕ) :
     ((treeLevelFinset k).card : ℝ) * (1 / 4 : ℝ) ^ k = 1 := by
   have hc : (treeLevelFinset k).card = 4 ^ k := by

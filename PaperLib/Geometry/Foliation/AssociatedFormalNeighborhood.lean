@@ -318,22 +318,29 @@ instance instAlgebra : Algebra ℝ (AssociatedFormalSection P ρ U) where
 
 @[simp] theorem zero_apply (p : {p : T // P.proj p ∈ (U : Set L)}) :
     (0 : AssociatedFormalSection P ρ U).toFun p = 0 := by rfl
+
 @[simp] theorem one_apply (p : {p : T // P.proj p ∈ (U : Set L)}) :
     (1 : AssociatedFormalSection P ρ U).toFun p = 1 := by rfl
+
 @[simp] theorem neg_apply (f : AssociatedFormalSection P ρ U)
     (p : {p : T // P.proj p ∈ (U : Set L)}) :
     (-f).toFun p = -f.toFun p := by rfl
+
 @[simp] theorem sub_apply (f g : AssociatedFormalSection P ρ U)
     (p : {p : T // P.proj p ∈ (U : Set L)}) :
     (f - g).toFun p = f.toFun p - g.toFun p := by rfl
+
 @[simp] theorem add_apply (f g : AssociatedFormalSection P ρ U)
     (p : {p : T // P.proj p ∈ (U : Set L)}) :
     (f + g).toFun p = f.toFun p + g.toFun p := by rfl
+
 @[simp] theorem mul_apply (f g : AssociatedFormalSection P ρ U)
     (p : {p : T // P.proj p ∈ (U : Set L)}) :
     (f * g).toFun p = f.toFun p * g.toFun p := by rfl
+
 @[simp] theorem smul_apply (r : ℝ) (f : AssociatedFormalSection P ρ U)
     (p : {p : T // P.proj p ∈ (U : Set L)}) : (r • f).toFun p = r • f.toFun p := by rfl
+
 @[simp] theorem algebraMap_apply (r : ℝ) (p : {p : T // P.proj p ∈ (U : Set L)}) :
     (algebraMap ℝ (AssociatedFormalSection P ρ U) r).toFun p = MvPowerSeries.C r := by rfl
 end AssociatedFormalSection

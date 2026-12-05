@@ -37,15 +37,9 @@ megatheorems, `0` `import all`):
    `hasHomotopyExtensionProperty_smashProduct_basepoint`,
    `mappingConeToReducedHomotopyEquiv`, and `topSuspToRedSuspHomotopyEquiv`.
 2. **Reduced-Suspension Wedge-Multiplication Additivity**:
-   for every compact Hausdorff `(A, a₀)` with HEP `{a₀}`, the reduced-suspension pinch-sum
+   for every Hausdorff `(A, a₀)` with HEP `{a₀}`, the reduced-suspension pinch-sum
    `ReducedSuspension.wedgeMul Φ₁ Φ₂` acts as `H_{n+1}(Φ₁; M) + H_{n+1}(Φ₂; M)` on singular
    homology (`reducedSusp_wedgeMul_homology`).
-3. **Uniform Moore Higher Vanishing & Cofiber Pinch Isomorphisms**:
-   proves `H_q(MooreCone k d; M) = 0` for `q ≥ k + 3`, proves the general cofiber pinch
-   isomorphism `isIso_singularHomology_pinch_of_map_zero` (and nullhomotopic specialization), and
-   deduces both the uniform Moore pinch isomorphism `isIso_singularHomology_moorePinchSphereMapGen`
-   for all `k : ℕ` (including `k = 0`) and the right-factor pinch isomorphism
-   `isIso_singularHomology_pinchRight_mooreConeSmash` on `MC k d ∧ MC 0 d` for odd `d`.
 -/
 
 public noncomputable section

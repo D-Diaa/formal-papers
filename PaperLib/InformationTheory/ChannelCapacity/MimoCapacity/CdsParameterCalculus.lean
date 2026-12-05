@@ -706,6 +706,7 @@ private lemma re_trace_rank1Cov_mul_eq {L N : ℕ} (FR : Matrix (Fin L) (Fin N) 
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm.trans
       (Finset.sum_congr rfl fun l₂ _ ↦ Finset.sum_congr rfl fun l₁ _ ↦ by ring)
   rw [htr, Complex.re_sum]; exact Finset.sum_congr rfl fun i _ ↦ Complex.re_ofReal_mul _ _
+
 private lemma re_trace_inv_sand_diagonal_eq {K L N : ℕ} {n : Fin K → ℕ}
     (FR : Fin K → Matrix (Fin L) (Fin N) ℂ)
     (UT : ∀ k : Fin K, Matrix (Fin (n k)) (Fin (n k)) ℂ)

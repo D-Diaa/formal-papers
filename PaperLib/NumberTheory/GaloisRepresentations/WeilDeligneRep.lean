@@ -1407,24 +1407,31 @@ end Counterexamples
 /-- Concrete dyadic rank-two Steinberg Weil-Deligne representation over `ℚ`. -/
 def twoAdicSteinbergTwo : WeilDeligneRep (Multiplicative ℤ) ℚ (Fin 2 → ℚ) :=
   @pAdicSteinbergRep 2 ⟨by decide⟩ 2
+
 /-- Concrete `3`-adic rank-three Steinberg Weil-Deligne representation over `ℚ`. -/
 def threeAdicSteinbergThree : WeilDeligneRep (Multiplicative ℤ) ℚ (Fin 3 → ℚ) :=
   @pAdicSteinbergRep 3 ⟨by decide⟩ 3
+
 /-- Monodromy kernel submodule `ker N` of `twoAdicSteinbergTwo`. -/
 def twoAdicSteinbergKerOne : WeilDeligneSubmodule twoAdicSteinbergTwo :=
   kerMonodromyPowSubmodule twoAdicSteinbergTwo 1
+
 /-- Monodromy image submodule `range N` of `threeAdicSteinbergThree`. -/
 def threeAdicSteinbergRangeOne : WeilDeligneSubmodule threeAdicSteinbergThree :=
   rangeMonodromyPowSubmodule threeAdicSteinbergThree 1
+
 /-- Identity `WeilDeligneHom` on `twoAdicSteinbergTwo`. -/
 def twoAdicSteinbergIdHom : WeilDeligneHom twoAdicSteinbergTwo twoAdicSteinbergTwo :=
   WeilDeligneHom.id twoAdicSteinbergTwo
+
 /-- Identity `WeilDeligneHom` on `threeAdicSteinbergThree`. -/
 def threeAdicSteinbergIdHom : WeilDeligneHom threeAdicSteinbergThree threeAdicSteinbergThree :=
   WeilDeligneHom.id threeAdicSteinbergThree
+
 /-- Reflexive `WeilDeligneEquiv` on `twoAdicSteinbergTwo`. -/
 def twoAdicSteinbergReflEquiv : WeilDeligneEquiv twoAdicSteinbergTwo twoAdicSteinbergTwo :=
   WeilDeligneEquiv.refl twoAdicSteinbergTwo
+
 /-- Reflexive `WeilDeligneEquiv` on `threeAdicSteinbergThree`. -/
 def threeAdicSteinbergReflEquiv :
     WeilDeligneEquiv threeAdicSteinbergThree threeAdicSteinbergThree :=

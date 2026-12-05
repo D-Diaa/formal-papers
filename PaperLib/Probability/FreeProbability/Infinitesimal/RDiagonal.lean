@@ -1313,8 +1313,11 @@ section Witnesses
 private abbrev Mat2Q := Matrix (Fin 2) (Fin 2) ℚ
 
 private def matE12 : Mat2Q := Matrix.single 0 1 1
+
 private def matE21 : Mat2Q := Matrix.single 1 0 1
+
 private def matE11 : Mat2Q := Matrix.single 0 0 1
+
 private def matE22 : Mat2Q := Matrix.single 1 1 1
 
 private lemma list_prod_matE_alt :

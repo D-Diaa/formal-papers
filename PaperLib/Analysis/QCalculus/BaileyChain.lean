@@ -231,6 +231,7 @@ theorem unitBaileyAlpha_def (r : ℕ) :
     unitBaileyAlpha (F := F) r = if r = 0 then 1 else 0 := rfl
 
 @[simp, grind =] theorem unitBaileyAlpha_zero : unitBaileyAlpha (F := F) 0 = 1 := rfl
+
 @[simp, grind =] theorem unitBaileyAlpha_succ (r : ℕ) :
     unitBaileyAlpha (F := F) (r + 1) = 0 := rfl
 
@@ -600,6 +601,7 @@ def evenIdx {l : ℕ} (i : Fin l) : Fin (2 * l) := ⟨2 * i.1, by omega⟩
 def oddIdx {l : ℕ} (i : Fin l) : Fin (2 * l) := ⟨2 * i.1 + 1, by omega⟩
 
 @[simp, grind =] theorem evenIdx_val {l : ℕ} (i : Fin l) : (evenIdx i).1 = 2 * i.1 := rfl
+
 @[simp, grind =] theorem oddIdx_val {l : ℕ} (i : Fin l) : (oddIdx i).1 = 2 * i.1 + 1 := rfl
 
 private lemma eq_evenIdx_or_oddIdx {l : ℕ} (j : Fin (2 * l)) :

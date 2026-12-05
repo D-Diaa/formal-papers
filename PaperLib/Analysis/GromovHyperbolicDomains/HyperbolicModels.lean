@@ -53,6 +53,7 @@ def upperHalfSpaceSet (E : Type*) : Set (WithLp 2 (E × ℝ)) := {p | 0 < p.snd}
 
 lemma upperHalfSpaceSet_def (E : Type*) :
     upperHalfSpaceSet E = {p : WithLp 2 (E × ℝ) | 0 < p.snd} := rfl
+
 @[simp, grind =] lemma mem_upperHalfSpaceSet_iff {E : Type*} {p : WithLp 2 (E × ℝ)} :
     p ∈ upperHalfSpaceSet E ↔ 0 < p.snd := Iff.rfl
 
@@ -74,10 +75,13 @@ def upperHalfSpaceReflect {E : Type*} (p : WithLp 2 (E × ℝ)) : WithLp 2 (E ×
 
 lemma upperHalfSpaceReflect_def {E : Type*} (p : WithLp 2 (E × ℝ)) :
     upperHalfSpaceReflect p = WithLp.toLp 2 (p.fst, -p.snd) := rfl
+
 @[simp, grind =] lemma upperHalfSpaceReflect_fst {E : Type*} (p : WithLp 2 (E × ℝ)) :
     (upperHalfSpaceReflect p).fst = p.fst := rfl
+
 @[simp, grind =] lemma upperHalfSpaceReflect_snd {E : Type*} (p : WithLp 2 (E × ℝ)) :
     (upperHalfSpaceReflect p).snd = -p.snd := rfl
+
 @[simp, grind =] lemma upperHalfSpaceReflect_involutive {E : Type*} (p : WithLp 2 (E × ℝ)) :
     upperHalfSpaceReflect (upperHalfSpaceReflect p) = p :=
   WithLp.ofLp_injective 2 (Prod.ext rfl (neg_neg p.snd))
@@ -124,21 +128,29 @@ namespace PoincareHalfSpace
 
 /-- Reinterpret an element of `Metric.upperHalfSpaceSet E` in `Metric.PoincareHalfSpace E`. -/
 def ofSubtype {E : Type*} : upperHalfSpaceSet E ≃ PoincareHalfSpace E := Equiv.refl _
+
 /-- Reinterpret a point of `Metric.PoincareHalfSpace E` in `Metric.upperHalfSpaceSet E`. -/
 def toSubtype {E : Type*} : PoincareHalfSpace E ≃ upperHalfSpaceSet E := Equiv.refl _
 
 lemma ofSubtype_def {E : Type*} :
     (ofSubtype : upperHalfSpaceSet E ≃ PoincareHalfSpace E) = Equiv.refl _ := rfl
+
 lemma toSubtype_def {E : Type*} :
     (toSubtype : PoincareHalfSpace E ≃ upperHalfSpaceSet E) = Equiv.refl _ := rfl
+
 @[simp, grind =] lemma toSubtype_ofSubtype {E : Type*} (p : upperHalfSpaceSet E) :
     toSubtype (ofSubtype p) = p := rfl
+
 @[simp, grind =] lemma ofSubtype_toSubtype {E : Type*} (p : PoincareHalfSpace E) :
     ofSubtype (toSubtype p) = p := rfl
+
 @[simp] lemma toSubtype_symm {E : Type*} : (toSubtype (E := E)).symm = ofSubtype := rfl
+
 @[simp] lemma ofSubtype_symm {E : Type*} : (ofSubtype (E := E)).symm = toSubtype := rfl
+
 @[simp, grind =] lemma val_ofSubtype {E : Type*} (p : upperHalfSpaceSet E) :
     (ofSubtype p).1 = p.1 := rfl
+
 @[simp, grind =] lemma val_toSubtype {E : Type*} (p : PoincareHalfSpace E) :
     (toSubtype p).1 = p.1 := rfl
 
@@ -146,6 +158,7 @@ lemma toSubtype_def {E : Type*} :
 def height {E : Type*} (p : PoincareHalfSpace E) : ℝ := p.1.snd
 
 lemma height_def {E : Type*} (p : PoincareHalfSpace E) : p.height = p.1.snd := rfl
+
 @[simp, grind =] lemma height_ofSubtype {E : Type*} (p : upperHalfSpaceSet E) :
     (ofSubtype p).height = p.1.snd := rfl
 
@@ -305,16 +318,24 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 
 /-- Reinterpret a point of `Metric.ball (0 : E) 1` in `Metric.PoincareBall E`. -/
 def ofBall : ball (0 : E) 1 ≃ PoincareBall E := Equiv.refl _
+
 /-- Reinterpret a point of `Metric.PoincareBall E` in `Metric.ball (0 : E) 1`. -/
 def toBall : PoincareBall E ≃ ball (0 : E) 1 := Equiv.refl _
 
 lemma ofBall_def : (ofBall : ball (0 : E) 1 ≃ PoincareBall E) = Equiv.refl _ := rfl
+
 lemma toBall_def : (toBall : PoincareBall E ≃ ball (0 : E) 1) = Equiv.refl _ := rfl
+
 @[simp, grind =] lemma toBall_ofBall (x : ball (0 : E) 1) : toBall (ofBall x) = x := rfl
+
 @[simp, grind =] lemma ofBall_toBall (x : PoincareBall E) : ofBall (toBall x) = x := rfl
+
 @[simp] lemma toBall_symm : (toBall (E := E)).symm = ofBall := rfl
+
 @[simp] lemma ofBall_symm : (ofBall (E := E)).symm = toBall := rfl
+
 @[simp, grind =] lemma val_ofBall (x : ball (0 : E) 1) : (ofBall x).1 = x.1 := rfl
+
 @[simp, grind =] lemma val_toBall (x : PoincareBall E) : (toBall x).1 = x.1 := rfl
 
 /-- Every point of `Metric.PoincareBall E` has norm strictly less than $1$. -/
@@ -363,10 +384,13 @@ noncomputable def poincareBallLift (x : PoincareBall E) : PoincareHalfSpace E :=
 
 lemma poincareBallLift_def (x : PoincareBall E) : (poincareBallLift x).1 =
     WithLp.toLp 2 ((2 / (1 + ‖x.1‖ ^ 2)) • x.1, (1 - ‖x.1‖ ^ 2) / (1 + ‖x.1‖ ^ 2)) := rfl
+
 @[simp, grind =] lemma poincareBallLift_fst (x : PoincareBall E) :
     (poincareBallLift x).1.fst = (2 / (1 + ‖x.1‖ ^ 2)) • x.1 := rfl
+
 @[simp, grind =] lemma poincareBallLift_snd (x : PoincareBall E) :
     (poincareBallLift x).1.snd = (1 - ‖x.1‖ ^ 2) / (1 + ‖x.1‖ ^ 2) := rfl
+
 @[simp, grind =] lemma poincareBallLift_height (x : PoincareBall E) :
     (poincareBallLift x).height = (1 - ‖x.1‖ ^ 2) / (1 + ‖x.1‖ ^ 2) := rfl
 
@@ -460,12 +484,16 @@ noncomputable def upperHalfPlaneIsoPoincareHalfSpace :
 
 lemma upperHalfPlaneIsoPoincareHalfSpace_def (z : UpperHalfPlane) :
     (upperHalfPlaneIsoPoincareHalfSpace z).1 = WithLp.toLp 2 (z.re, z.im) := rfl
+
 @[simp, grind =] lemma upperHalfPlaneIsoPoincareHalfSpace_apply_fst (z : UpperHalfPlane) :
     (upperHalfPlaneIsoPoincareHalfSpace z).1.fst = z.re := rfl
+
 @[simp, grind =] lemma upperHalfPlaneIsoPoincareHalfSpace_apply_snd (z : UpperHalfPlane) :
     (upperHalfPlaneIsoPoincareHalfSpace z).1.snd = z.im := rfl
+
 @[simp, grind =] lemma upperHalfPlaneIsoPoincareHalfSpace_symm_apply_re (p : PoincareHalfSpace ℝ) :
     (upperHalfPlaneIsoPoincareHalfSpace.symm p).re = p.1.fst := rfl
+
 @[simp, grind =] lemma upperHalfPlaneIsoPoincareHalfSpace_symm_apply_im (p : PoincareHalfSpace ℝ) :
     (upperHalfPlaneIsoPoincareHalfSpace.symm p).im = p.1.snd := rfl
 
@@ -522,8 +550,10 @@ lemma poincareDiscIsoPoincareBall_def (z : TauCeti.PoincareDisc) :
     poincareDiscIsoPoincareBall z =
       PoincareBall.ofBall
         ⟨(TauCeti.PoincareDisc.toUnitDisc z : ℂ), TauCeti.PoincareDisc.coe_mem_ball z⟩ := rfl
+
 @[simp, grind =] lemma val_poincareDiscIsoPoincareBall (z : TauCeti.PoincareDisc) :
     (poincareDiscIsoPoincareBall z).1 = (TauCeti.PoincareDisc.toUnitDisc z : ℂ) := rfl
+
 @[simp, grind =] lemma coe_toUnitDisc_poincareDiscIsoPoincareBall_symm (w : PoincareBall ℂ) :
     (TauCeti.PoincareDisc.toUnitDisc (poincareDiscIsoPoincareBall.symm w) : ℂ) = w.1 := by
   change (TauCeti.PoincareDisc.toUnitDisc
@@ -811,6 +841,7 @@ noncomputable def doublyPuncturedPlane : Set (EuclideanSpace ℝ (Fin 2)) :=
 
 lemma doublyPuncturedPlane_def :
     doublyPuncturedPlane = ({0, EuclideanSpace.single 0 1} : Set (EuclideanSpace ℝ (Fin 2)))ᶜ := rfl
+
 @[simp, grind =] lemma mem_doublyPuncturedPlane_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ doublyPuncturedPlane ↔ x ≠ 0 ∧ x ≠ EuclideanSpace.single 0 1 := by
   simp [doublyPuncturedPlane_def, not_or]

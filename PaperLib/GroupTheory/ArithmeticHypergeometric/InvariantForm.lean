@@ -52,9 +52,11 @@ variable {R : Type*} [Semiring R]
 covector `v : Fin n → R`, whose $k$-th row is `v ᵥ* (A ^ k.1)`. -/
 def leveltObservabilityMatrix {n : ℕ} (A : Matrix (Fin n) (Fin n) R) (v : Fin n → R) :
     Matrix (Fin n) (Fin n) R := Matrix.of fun k j ↦ (v ᵥ* (A ^ k.1)) j
+
 /-- Definitional unfolding of `Matrix.leveltObservabilityMatrix`. -/
 lemma leveltObservabilityMatrix_def {n : ℕ} (A : Matrix (Fin n) (Fin n) R) (v : Fin n → R) :
     leveltObservabilityMatrix A v = Matrix.of fun k j ↦ (v ᵥ* (A ^ k.1)) j := (rfl)
+
 /-- Entrywise evaluation of `Matrix.leveltObservabilityMatrix A v`: its `(k, j)`-entry is
 `(v ᵥ* (A ^ k.1)) j`. -/
 @[simp, grind =]
@@ -103,14 +105,17 @@ private lemma ne_of_isCoprime_of_degree_eq_succ {d : ℕ} {f g : K[X]}
     (hcop : IsCoprime f g) (hfdeg : f.degree = (d + 1 : ℕ)) : f ≠ g := fun h ↦
   Nat.succ_ne_zero d (WithBot.coe_inj.mp
     (hfdeg.symm.trans (degree_eq_zero_of_isUnit (isCoprime_self.mp (h ▸ hcop)))))
+
 private lemma coeff_top_eq_one {d : ℕ} {p : K[X]} (hp : p.Monic)
     (hpdeg : p.degree = (d + 1 : ℕ)) : p.coeff (d + 1) = 1 :=
   natDegree_eq_of_degree_eq_some hpdeg ▸ hp.coeff_natDegree
+
 private lemma isCompanionIrreducible_of_isCoprime {d : ℕ} {f g : K[X]}
     (hcop : IsCoprime f g) (hf : f.Monic) (hfdeg : f.degree = (d + 1 : ℕ))
     (hg : g.Monic) (hgdeg : g.degree = (d + 1 : ℕ)) : IsCompanionIrreducible (d + 1) f g :=
   (isCompanionIrreducible_iff_isCoprime_of_ne hf hfdeg hg hgdeg
     (ne_of_isCoprime_of_degree_eq_succ hcop hfdeg)).mpr hcop
+
 private lemma isJointCompanionInvariant_ker {d : ℕ} {f g : K[X]} {M A₁ B₁ : Mat d}
     (hf : A₁ * M = M * companion (d + 1) f) (hg : B₁ * M = M * companion (d + 1) g) :
     IsJointCompanionInvariant (d + 1) f g (LinearMap.ker M.mulVecLin) :=
@@ -121,6 +126,7 @@ private lemma isJointCompanionInvariant_ker {d : ℕ} {f g : K[X]} {M A₁ B₁ 
      fun x hx ↦ by
       rw [LinearMap.mem_ker, mulVecLin_apply] at hx ⊢
       rw [mulVec_mulVec, ← hg, ← mulVec_mulVec, hx, mulVec_zero]⟩
+
 /-- Over any field `K`, every matrix `T` commuting with `companion (d + 1) f` and
 `companion (d + 1) g` for coprime monic `f, g` of degree `d + 1` equals `T_d,d • 1`. -/
 theorem eq_last_smul_one_of_commute_companion {d : ℕ} {f g : K[X]}
@@ -159,6 +165,7 @@ theorem eq_last_smul_one_of_commute_companion {d : ℕ} {f g : K[X]}
   exact sub_eq_zero.mp ((LinearEquiv.map_eq_zero_iff toLin').mp (toLin'_apply' S ▸
     LinearMap.ker_eq_top.mp (((isCompanionIrreducible_iff_forall.mp hirr) W hW_inv).resolve_left
       hW_ne_bot)))
+
 /-- Unique scalar witness for a matrix commuting with a coprime monic companion pair over any
 field `K`. -/
 theorem existsUnique_smul_one_of_commute_companion {d : ℕ} {f g : K[X]}
@@ -171,6 +178,7 @@ theorem existsUnique_smul_one_of_commute_companion {d : ℕ} {f g : K[X]}
     eq_last_smul_one_of_commute_companion hcop hf hfdeg hg hgdeg hTf hTg, fun c hc ↦ ?_⟩
   have hlast := congrFun (congrFun hc (Fin.last d)) (Fin.last d)
   rwa [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one, eq_comm] at hlast
+
 private lemma leveltObservabilityMatrix_mul {d : ℕ} {f : K[X]}
     (hf : f.Monic) (hfdeg : f.degree = (d + 1 : ℕ))
     {A : Mat d} (hA : A.charpoly = f) (v : Fin (d + 1) → K) :
@@ -204,6 +212,7 @@ private lemma leveltObservabilityMatrix_mul {d : ℕ} {f : K[X]}
     · rw [transpose_apply, companion_castSucc_apply, ite_eq_left rfl, one_mul,
         leveltObservabilityMatrix_apply, Fin.val_succ]
     · intro i hi; rw [transpose_apply, companion_castSucc_apply, ite_eq_right hi, zero_mul]
+
 /-- Over a field `K`, if `A, B` have coprime monic characteristic polynomials `f, g` of degree
 `d + 1` and `A - B = vecMulVec u v`, then `u ≠ 0`, `v ≠ 0`, and `leveltObservabilityMatrix A v`
 is invertible. -/
@@ -247,6 +256,7 @@ theorem ne_zero_and_isUnit_leveltObservabilityMatrix {d : ℕ} {f g : K[X]}
     exact hne_bot <| Submodule.finrank_eq_zero.mp <| (LinearMap.charpoly_natDegree _).symm.trans
       (natDegree_eq_zero_of_isUnit (hcop.isUnit_of_dvd' hdvd_f hdvd_g))
   exact LinearMap.ker_eq_bot.mp hker
+
 /-- General-linear lift of `Matrix.leveltObservabilityMatrix A v` in `GL (Fin (d + 1)) K` under the
 hypotheses of Levelt rigidity. -/
 noncomputable def leveltObservabilityGL {d : ℕ} {f g : K[X]}
@@ -254,6 +264,7 @@ noncomputable def leveltObservabilityGL {d : ℕ} {f g : K[X]}
     {A B : Mat d} {u v : Fin (d + 1) → K}
     (hA : A.charpoly = f) (hB : B.charpoly = g) (hAB : A - B = vecMulVec u v) : GLd d :=
   (ne_zero_and_isUnit_leveltObservabilityMatrix hcop hf hfdeg hA hB hAB).2.2.unit
+
 /-- Definitional unfolding of `Matrix.leveltObservabilityGL`. -/
 lemma leveltObservabilityGL_def {d : ℕ} {f g : K[X]}
     (hcop : IsCoprime f g) (hf : f.Monic) (hfdeg : f.degree = (d + 1 : ℕ))
@@ -261,6 +272,7 @@ lemma leveltObservabilityGL_def {d : ℕ} {f g : K[X]}
     (hA : A.charpoly = f) (hB : B.charpoly = g) (hAB : A - B = vecMulVec u v) :
     leveltObservabilityGL hcop hf hfdeg hA hB hAB =
       (ne_zero_and_isUnit_leveltObservabilityMatrix hcop hf hfdeg hA hB hAB).2.2.unit := (rfl)
+
 /-- Underlying matrix coercion of `Matrix.leveltObservabilityGL` equals
 `Matrix.leveltObservabilityMatrix A v`. -/
 @[simp, grind =]
@@ -269,6 +281,7 @@ theorem coe_leveltObservabilityGL {d : ℕ} {f g : K[X]}
     {A B : Mat d} {u v : Fin (d + 1) → K}
     (hA : A.charpoly = f) (hB : B.charpoly = g) (hAB : A - B = vecMulVec u v) :
     (leveltObservabilityGL hcop hf hfdeg hA hB hAB : Mat d) = leveltObservabilityMatrix A v := (rfl)
+
 private lemma leveltObservabilityMatrix_mul_of_conj_companion {d : ℕ} {f : K[X]}
     {A : Mat d} {v : Fin (d + 1) → K} {M : GLd d}
     (hMv : (M : Mat d)ᵀ *ᵥ v = Pi.single (Fin.last d) 1)
@@ -288,6 +301,7 @@ private lemma leveltObservabilityMatrix_mul_of_conj_companion {d : ℕ} {f : K[X
     change vecMul (leveltObservabilityMatrix A v k) (M : Mat d) = _
     rw [funext fun m ↦ leveltObservabilityMatrix_apply A v k m, vecMul_vecMul]
   rw [congrFun hrow j, hpow k.1, ← vecMul_vecMul, hvM, leveltObservabilityMatrix_apply]
+
 /-- **Beukers–Heckman Levelt Rigidity**: for coprime monic `f, g : K[X]` of degree `d + 1` with
 `A.charpoly = f`, `B.charpoly = g`, and `A - B = vecMulVec u v`, a unique `P : GL (Fin (d + 1)) K`
 satisfies `Pᵀ *ᵥ v = e_d` and conjugates `(A, B)` to `(companion f, companion g)`. -/
@@ -381,6 +395,7 @@ theorem existsUnique_conj_companion_of_sub_eq_vecMulVec {d : ℕ} {f g : K[X]}
     rw [← Matrix.one_mul (M : Mat d), ← Units.inv_mul ΦGL, Matrix.mul_assoc, hΦ_eq, hΦM, ← hΦ₀_eq,
       ← hP_val]
   exact congrFun (congrFun hMeq i) j
+
 /-- Every nonzero Gram matrix `Q` preserved by `hypergeometricGroup d f g hf0 hg0` for coprime
 monic `f, g : K[X]` of degree `d + 1` is invertible (`IsUnit Q`). -/
 theorem isUnit_of_hypergeometricGroup_le_formIsometrySubgroup {d : ℕ} {f g : K[X]}
@@ -401,6 +416,7 @@ theorem isUnit_of_hypergeometricGroup_le_formIsometrySubgroup {d : ℕ} {f g : K
   have hirr := isCompanionIrreducible_of_isCoprime hcop hf hfdeg hg hgdeg
   exact LinearMap.ker_eq_bot.mp
     (((isCompanionIrreducible_iff_forall.mp hirr) W hW_inv).resolve_right hW_ne_top)
+
 /-- Over any field `K`, every nonzero Gram matrix `Q` preserved by `hypergeometricGroup` for
 coprime monic `f, g : K[X]` of degree `d + 1` satisfies `Q.det ≠ 0`. -/
 theorem det_ne_zero_of_hypergeometricGroup_le_formIsometrySubgroup {d : ℕ} {f g : K[X]}
@@ -412,6 +428,7 @@ theorem det_ne_zero_of_hypergeometricGroup_le_formIsometrySubgroup {d : ℕ} {f 
   ((isUnit_iff_isUnit_det Q).mp
     (isUnit_of_hypergeometricGroup_le_formIsometrySubgroup hcop hf hfdeg hg hgdeg hf0 hg0 hQ_ne
       hQ)).ne_zero
+
 private lemma commute_inv_mul_of_mem_formIsometrySubgroup {d : ℕ}
     {Q₁ : GLd d} {Q₂ : Mat d} {g : GLd d}
     (hg₁ : g ∈ GeneralLinearGroup.formIsometrySubgroup (Q₁ : Mat d))
@@ -431,6 +448,7 @@ private lemma commute_inv_mul_of_mem_formIsometrySubgroup {d : ℕ}
         rw [Matrix.mul_assoc, hQ₂g]
     _ = (g : Mat d) * ((↑Q₁⁻¹ : Mat d) * Q₂) := by
         simp only [← Matrix.mul_assoc, Units.inv_mul, Matrix.one_mul]
+
 /-- Over any field `K`, for coprime monic `f, g : K[X]` of degree `d + 1`, any invariant form `Q₂`
 is a unique scalar multiple of any nonzero invariant form `Q₁`. -/
 theorem existsUnique_smul_of_hypergeometricGroup_le_formIsometrySubgroup {d : ℕ} {f g : K[X]}
@@ -458,6 +476,7 @@ theorem existsUnique_smul_of_hypergeometricGroup_le_formIsometrySubgroup {d : �
       _ = c • Q₁ := by rw [hQ₁_coe, hc, Matrix.mul_smul, Matrix.mul_one]
   · change T = c' • 1
     rw [show T = (↑Q₁GL⁻¹ : Mat d) * Q₂ from rfl, hc', ← hQ₁_coe, Matrix.mul_smul, Units.inv_mul]
+
 /-- For coprime monic `f, g : K[X]` of degree `d + 1` with unit constant terms, a nonzero
 `hypergeometricGroup`-invariant form exists iff `f` and `g` are `(d + 1, p(0))`-sign-reciprocal. -/
 theorem exists_ne_zero_hypergeometricGroup_le_formIsometrySubgroup_iff {d : ℕ} {f g : K[X]}
@@ -538,6 +557,7 @@ theorem exists_ne_zero_hypergeometricGroup_le_formIsometrySubgroup_iff {d : ℕ}
       rw [← ht, Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one]
     exact ⟨Q, hQ_ne, (hypergeometricGroup_le_formIsometrySubgroup_iff hf0 hg0).mpr
       ⟨hmem hPA, hmem hPB⟩⟩
+
 private lemma transpose_eq_self_or_neg_of_hypergeometricGroup_le {d : ℕ} {f g : K[X]}
     (hcop : IsCoprime f g) (hf : f.Monic) (hfdeg : f.degree = (d + 1 : ℕ)) (hg : g.Monic)
     (hgdeg : g.degree = (d + 1 : ℕ)) (hf0 : IsUnit (f.coeff 0)) (hg0 : IsUnit (g.coeff 0))
@@ -558,6 +578,7 @@ private lemma transpose_eq_self_or_neg_of_hypergeometricGroup_le {d : ℕ} {f g 
       (sub_eq_zero.mp ((smul_eq_zero.mp hsub).resolve_right hQ_ne)) with rfl | rfl
   · exact Or.inl (hc.trans (one_smul K Q))
   · exact Or.inr (hc.trans (neg_one_smul K Q))
+
 private lemma h1_form_balance {d : ℕ} {f g : K[X]}
     (hf0 : IsUnit (f.coeff 0)) (hg0 : IsUnit (g.coeff 0)) {Q : Mat d}
     (hQ : hypergeometricGroup d f g hf0 hg0 ≤ GeneralLinearGroup.formIsometrySubgroup Q) :
@@ -590,6 +611,7 @@ private lemma h1_form_balance {d : ℕ} {f g : K[X]}
   have hij := congrFun (congrFun hh1 i) j
   simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at hij ⊢
   linear_combination -hij
+
 private lemma mulVec_hypergeometricReflVec_ne_zero {d : ℕ} {f g : K[X]}
     (hcop : IsCoprime f g) (hf : f.Monic) (hfdeg : f.degree = (d + 1 : ℕ)) (hg : g.Monic)
     (hgdeg : g.degree = (d + 1 : ℕ)) (hf0 : IsUnit (f.coeff 0)) (hg0 : IsUnit (g.coeff 0))
@@ -608,6 +630,7 @@ private lemma mulVec_hypergeometricReflVec_ne_zero {d : ℕ} {f g : K[X]}
   have hQ_unit := isUnit_of_hypergeometricGroup_le_formIsometrySubgroup
     hcop hf hfdeg hg hgdeg hf0 hg0 hQ_ne hQ
   exact fun hw0 ↦ hu_ne (mulVec_injective_iff_isUnit.mpr hQ_unit (hw0.trans (mulVec_zero Q).symm))
+
 private lemma eq_last_smul_and_last_ne_zero {d : ℕ} {w : Fin (d + 1) → K} (hw_ne : w ≠ 0)
     (hw : ∀ i : Fin d, w i.castSucc = 0) :
     w = w (Fin.last d) • Pi.single (Fin.last d) 1 ∧ w (Fin.last d) ≠ 0 := by
@@ -616,6 +639,7 @@ private lemma eq_last_smul_and_last_ne_zero {d : ℕ} {w : Fin (d + 1) → K} (h
       (fun i ↦ by rw [hw i, Pi.smul_apply, Pi.single_eq_of_ne (Fin.castSucc_lt_last i).ne,
         smul_eq_mul, mul_zero]) k
   exact ⟨heq, fun h0 ↦ hw_ne (by rw [heq, h0, zero_smul])⟩
+
 /-- Under the hypotheses of the Beukers–Heckman invariant form theorem, the constant coefficients of
 `f` and `g` both belong to `{1, -1}`. -/
 theorem coeff_zero_eq_one_or_neg_one_of_hypergeometricGroup_le_formIsometrySubgroup {d : ℕ}
@@ -629,6 +653,7 @@ theorem coeff_zero_eq_one_or_neg_one_of_hypergeometricGroup_le_formIsometrySubgr
     hcop hf hfdeg hg hgdeg hf0 hg0).mp ⟨Q, hQ_ne, hQ⟩
   exact ⟨mul_self_eq_one_iff.mp (hfsr.mul_self_eq_one (coeff_top_eq_one hf hfdeg)),
     mul_self_eq_one_iff.mp (hgsr.mul_self_eq_one (coeff_top_eq_one hg hgdeg))⟩
+
 /-- If `hypergeometricGroup d f g hf0 hg0` preserves `Q ≠ 0` for coprime monic `f, g : K[X]` of
 degree `d + 1`, then `f.coeff 0 = g.coeff 0` or `f.coeff 0 = -g.coeff 0`. -/
 theorem coeff_zero_eq_or_eq_neg_of_hypergeometricGroup_le_formIsometrySubgroup {d : ℕ}
@@ -646,6 +671,7 @@ theorem coeff_zero_eq_or_eq_neg_of_hypergeometricGroup_le_formIsometrySubgroup {
   · exact Or.inr (by rw [hf1, hgn1, neg_neg])
   · exact Or.inr (by rw [hfn1, hg1])
   · exact Or.inl (hfn1.trans hgn1.symm)
+
 /-- Symplectic regime over any field `K`: if `hypergeometricGroup d f g hf0 hg0` preserves `Q ≠ 0`
 for coprime monic `f, g` of degree `d + 1` with `f.coeff 0 = g.coeff 0`, then `Qᵀ = -Q`. -/
 theorem transpose_eq_neg_of_hypergeometricGroup_le_formIsometrySubgroup {d : ℕ} {f g : K[X]}
@@ -682,6 +708,7 @@ theorem transpose_eq_neg_of_hypergeometricGroup_le_formIsometrySubgroup {d : ℕ
         Pi.single_eq_same, one_mul, mul_one, ← two_mul] at hdd
       exact (mul_eq_zero.mp hdd).elim hchar2 hwd_ne
   · exact hskew
+
 /-- When `2 ≠ 0` in `K` and `f.coeff 0 = g.coeff 0`, any nonzero invariant form `Q` is alternating,
 `d + 1` is even, `f(0) = g(0) = 1`, and every element of `hypergeometricGroup` has `det = 1`. -/
 theorem alternating_and_even_of_hypergeometricGroup_le_formIsometrySubgroup [NeZero (2 : K)]
@@ -714,6 +741,7 @@ theorem alternating_and_even_of_hypergeometricGroup_le_formIsometrySubgroup [NeZ
     have hmul : ((x * x⁻¹ : GLd d) : Mat d).det = 1 := by
       rw [mul_inv_cancel, Units.val_one, det_one]
     rwa [Units.val_mul, det_mul, ihx, one_mul] at hmul
+
 /-- Orthogonal regime over any field `K`: if `hypergeometricGroup d f g hf0 hg0` preserves `Q ≠ 0`
 for coprime monic `f, g` of degree `d + 1` with `f.coeff 0 = -g.coeff 0`, then `Qᵀ = Q`. -/
 theorem transpose_eq_self_of_hypergeometricGroup_le_formIsometrySubgroup {d : ℕ} {f g : K[X]}
@@ -830,6 +858,7 @@ theorem exists_int_form_of_isCoprime_rat_of_isSignReciprocal {d : ℕ} {f g : �
     have hsymQ := transpose_eq_self_of_hypergeometricGroup_le_formIsometrySubgroup
       hcop hfQ_monic hfQ_deg hgQ_monic hgQ_deg hfQ0 hgQ0 h0Q hQ_rat_ne hQ_rat_inv
     rw [← Matrix.num_transpose, hsymQ]
+
 /-- Concrete positive separation witness over `ℚ`: the coprime sign-reciprocal quintic mirror pair
 `((X - 1) ^ 4, cyclotomic 5 ℚ)` admits a nonzero `hypergeometricGroup`-invariant bilinear form on
 `Fin 4 → ℚ`. -/
@@ -860,6 +889,7 @@ theorem exists_ne_zero_invariant_form_quinticMirror_rat :
   rw [hfsr.coeff_zero_eq (coeff_top_eq_one hf hfdeg),
     hgsr.coeff_zero_eq (coeff_top_eq_one hg hgdeg)]
   exact ⟨hfsr, hgsr⟩
+
 /-- Concrete negative separation witness over `ℚ`: the coprime monic quadratic pair
 `((X - 1) ^ 2, X ^ 2 + X + 2)` has unit constant coefficients (`1` and `2`) yet admits NO nonzero
 `hypergeometricGroup`-invariant bilinear form on `Fin 2 → ℚ`. -/

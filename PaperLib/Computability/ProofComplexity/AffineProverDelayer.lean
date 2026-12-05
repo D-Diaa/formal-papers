@@ -135,66 +135,89 @@ section TreeMetrics
 variable {Γ : Set (AffineClause K V)}
 @[simp] theorem TreeResLin.leafCount_axiomClause {C : AffineClause K V} (hC : C ∈ Γ) :
     (TreeResLin.axiomClause hC).leafCount = 1 := rfl
+
 @[simp] theorem TreeResLin.leafCount_taut {C : AffineClause K V} (hC : C.IsTautology) :
     (TreeResLin.taut (Γ := Γ) hC).leafCount = 1 := rfl
+
 @[simp] theorem TreeResLin.leafCount_semWeaken {C D : AffineClause K V} (himp : C.SemImplies D)
     (t : TreeResLin Γ C) : (TreeResLin.semWeaken himp t).leafCount = t.leafCount := rfl
+
 @[simp] theorem TreeResLin.leafCount_resolve {C₁ C₂ D₁ D₂ : AffineClause K V}
     (e₁ e₂ : AffineLinearEq K V) (α β : K) (h₁ : ∀ e ∈ C₁, e = e₁ ∨ e ∈ D₁)
     (h₂ : ∀ e ∈ C₂, e = e₂ ∨ e ∈ D₂) (t₁ : TreeResLin Γ C₁) (t₂ : TreeResLin Γ C₂) :
     (TreeResLin.resolve e₁ e₂ α β h₁ h₂ t₁ t₂).leafCount = t₁.leafCount + t₂.leafCount := rfl
+
 @[simp] theorem TreeResLin.size_axiomClause {C : AffineClause K V} (hC : C ∈ Γ) :
     (TreeResLin.axiomClause hC).size = 1 := rfl
+
 @[simp] theorem TreeResLin.size_taut {C : AffineClause K V} (hC : C.IsTautology) :
     (TreeResLin.taut (Γ := Γ) hC).size = 1 := rfl
+
 @[simp] theorem TreeResLin.size_semWeaken {C D : AffineClause K V} (himp : C.SemImplies D)
     (t : TreeResLin Γ C) : (TreeResLin.semWeaken himp t).size = t.size + 1 := rfl
+
 @[simp] theorem TreeResLin.size_resolve {C₁ C₂ D₁ D₂ : AffineClause K V}
     (e₁ e₂ : AffineLinearEq K V) (α β : K) (h₁ : ∀ e ∈ C₁, e = e₁ ∨ e ∈ D₁)
     (h₂ : ∀ e ∈ C₂, e = e₂ ∨ e ∈ D₂) (t₁ : TreeResLin Γ C₁) (t₂ : TreeResLin Γ C₂) :
     (TreeResLin.resolve e₁ e₂ α β h₁ h₂ t₁ t₂).size = t₁.size + t₂.size + 1 := rfl
+
 theorem TreeResLin.one_le_leafCount {C : AffineClause K V} (t : TreeResLin Γ C) :
     1 ≤ t.leafCount := by induction t <;> simp <;> omega
+
 theorem TreeResLin.leafCount_le_size {C : AffineClause K V} (t : TreeResLin Γ C) :
     t.leafCount ≤ t.size := by induction t <;> simp <;> omega
+
 theorem TreeResLin.one_le_size {C : AffineClause K V} (t : TreeResLin Γ C) : 1 ≤ t.size :=
   t.one_le_leafCount.trans t.leafCount_le_size
+
 @[simp] theorem SyntacticTreeResLin.leafCount_axiomClause {C : AffineClause K V} (hC : C ∈ Γ) :
     (SyntacticTreeResLin.axiomClause hC).leafCount = 1 := rfl
+
 @[simp] theorem SyntacticTreeResLin.leafCount_domain (S : Finset K) (hS : ∀ c : K, c ∈ S)
     (v : V) : (SyntacticTreeResLin.domain (Γ := Γ) S hS v).leafCount = 1 := rfl
+
 @[simp] theorem SyntacticTreeResLin.leafCount_weaken {C D : AffineClause K V}
     (hsub : ∀ e ∈ C, e ∈ D) (t : SyntacticTreeResLin Γ C) :
     (SyntacticTreeResLin.weaken hsub t).leafCount = t.leafCount := rfl
+
 @[simp] theorem SyntacticTreeResLin.leafCount_simplify {C D : AffineClause K V} (c : K)
     (hc : c ≠ 0) (hsub : ∀ e ∈ C, e = AffineLinearEq.const c ∨ e ∈ D)
     (t : SyntacticTreeResLin Γ C) :
     (SyntacticTreeResLin.simplify c hc hsub t).leafCount = t.leafCount := rfl
+
 @[simp] theorem SyntacticTreeResLin.leafCount_resolve {C₁ C₂ D₁ D₂ : AffineClause K V}
     (e₁ e₂ : AffineLinearEq K V) (α β : K) (h₁ : ∀ e ∈ C₁, e = e₁ ∨ e ∈ D₁)
     (h₂ : ∀ e ∈ C₂, e = e₂ ∨ e ∈ D₂) (t₁ : SyntacticTreeResLin Γ C₁)
     (t₂ : SyntacticTreeResLin Γ C₂) :
     (SyntacticTreeResLin.resolve e₁ e₂ α β h₁ h₂ t₁ t₂).leafCount =
       t₁.leafCount + t₂.leafCount := rfl
+
 @[simp] theorem SyntacticTreeResLin.size_axiomClause {C : AffineClause K V} (hC : C ∈ Γ) :
     (SyntacticTreeResLin.axiomClause hC).size = 1 := rfl
+
 @[simp] theorem SyntacticTreeResLin.size_domain (S : Finset K) (hS : ∀ c : K, c ∈ S) (v : V) :
     (SyntacticTreeResLin.domain (Γ := Γ) S hS v).size = 1 := rfl
+
 @[simp] theorem SyntacticTreeResLin.size_weaken {C D : AffineClause K V}
     (hsub : ∀ e ∈ C, e ∈ D) (t : SyntacticTreeResLin Γ C) :
     (SyntacticTreeResLin.weaken hsub t).size = t.size + 1 := rfl
+
 @[simp] theorem SyntacticTreeResLin.size_simplify {C D : AffineClause K V} (c : K) (hc : c ≠ 0)
     (hsub : ∀ e ∈ C, e = AffineLinearEq.const c ∨ e ∈ D) (t : SyntacticTreeResLin Γ C) :
     (SyntacticTreeResLin.simplify c hc hsub t).size = t.size + 1 := rfl
+
 @[simp] theorem SyntacticTreeResLin.size_resolve {C₁ C₂ D₁ D₂ : AffineClause K V}
     (e₁ e₂ : AffineLinearEq K V) (α β : K) (h₁ : ∀ e ∈ C₁, e = e₁ ∨ e ∈ D₁)
     (h₂ : ∀ e ∈ C₂, e = e₂ ∨ e ∈ D₂) (t₁ : SyntacticTreeResLin Γ C₁)
     (t₂ : SyntacticTreeResLin Γ C₂) :
     (SyntacticTreeResLin.resolve e₁ e₂ α β h₁ h₂ t₁ t₂).size = t₁.size + t₂.size + 1 := rfl
+
 theorem SyntacticTreeResLin.one_le_leafCount {C : AffineClause K V}
     (t : SyntacticTreeResLin Γ C) : 1 ≤ t.leafCount := by induction t <;> simp <;> omega
+
 theorem SyntacticTreeResLin.leafCount_le_size {C : AffineClause K V}
     (t : SyntacticTreeResLin Γ C) : t.leafCount ≤ t.size := by induction t <;> simp <;> omega
+
 theorem SyntacticTreeResLin.one_le_size {C : AffineClause K V}
     (t : SyntacticTreeResLin Γ C) : 1 ≤ t.size := t.one_le_leafCount.trans t.leafCount_le_size
 end TreeMetrics
@@ -216,6 +239,7 @@ end TreeMetrics
     {C : AffineClause K V} (t : SyntacticTreeResLin Γ C) :
     t.toSemantic.leafCount = t.leafCount := by
   induction t <;> first | rfl | exact ‹_› | exact congrArg₂ (· + ·) ‹_› ‹_›
+
 @[simp] theorem SyntacticTreeResLin.size_toSemantic {Γ : Set (AffineClause K V)}
     {C : AffineClause K V} (t : SyntacticTreeResLin Γ C) : t.toSemantic.size = t.size := by
   induction t <;> first | rfl | exact congrArg (· + 1) ‹_› |
@@ -239,14 +263,17 @@ end TreeMetrics
 @[simp] theorem TreeResLin.leafCount_mono {Γ Δ : Set (AffineClause K V)} (hsub : Γ ⊆ Δ)
     {C : AffineClause K V} (t : TreeResLin Γ C) : (t.mono hsub).leafCount = t.leafCount := by
   induction t <;> first | rfl | exact ‹_› | exact congrArg₂ (· + ·) ‹_› ‹_›
+
 @[simp] theorem TreeResLin.size_mono {Γ Δ : Set (AffineClause K V)} (hsub : Γ ⊆ Δ)
     {C : AffineClause K V} (t : TreeResLin Γ C) : (t.mono hsub).size = t.size := by
   induction t <;> first | rfl | exact congrArg (· + 1) ‹_› |
     exact congrArg (· + 1) (congrArg₂ (· + ·) ‹_› ‹_›)
+
 @[simp] theorem SyntacticTreeResLin.leafCount_mono {Γ Δ : Set (AffineClause K V)} (hsub : Γ ⊆ Δ)
     {C : AffineClause K V} (t : SyntacticTreeResLin Γ C) :
     (t.mono hsub).leafCount = t.leafCount := by
   induction t <;> first | rfl | exact ‹_› | exact congrArg₂ (· + ·) ‹_› ‹_›
+
 @[simp] theorem SyntacticTreeResLin.size_mono {Γ Δ : Set (AffineClause K V)} (hsub : Γ ⊆ Δ)
     {C : AffineClause K V} (t : SyntacticTreeResLin Γ C) : (t.mono hsub).size = t.size := by
   induction t <;> first | rfl | exact congrArg (· + 1) ‹_› |
@@ -313,8 +340,10 @@ theorem TreeResLin.sound {Γ : Set (AffineClause K V)} {C : AffineClause K V}
 theorem SyntacticTreeResLin.sound {Γ : Set (AffineClause K V)} {C : AffineClause K V}
     (t : SyntacticTreeResLin Γ C) {x : V → K} (hΓ : ∀ A ∈ Γ, A.Sat x) : C.Sat x :=
   t.toSemantic.sound hΓ
+
 theorem not_satisfiableSet_of_treeResLin {Γ : Set (AffineClause K V)} (t : TreeResLin Γ []) :
     ¬ AffineClause.SatisfiableSet Γ := fun ⟨x, hx⟩ ↦ AffineClause.sat_nil x (t.sound hx)
+
 theorem not_satisfiableSet_of_syntacticTreeResLin {Γ : Set (AffineClause K V)}
     (t : SyntacticTreeResLin Γ []) : ¬ AffineClause.SatisfiableSet Γ :=
   not_satisfiableSet_of_treeResLin t.toSemantic
@@ -353,6 +382,7 @@ private theorem nonempty_syntacticTreeResLin_of_syntacticDeriv {Γ : Set (Affine
 theorem SemanticResLinRefutable.nonempty_treeResLin {Γ : Set (AffineClause K V)}
     (href : SemanticResLinRefutable Γ) : Nonempty (TreeResLin Γ []) :=
   let ⟨_, hd, hmem⟩ := href; nonempty_treeResLin_of_semanticDeriv hd [] (by simpa using hmem)
+
 theorem SyntacticResLinRefutable.nonempty_syntacticTreeResLin {Γ : Set (AffineClause K V)}
     (href : SyntacticResLinRefutable Γ) : Nonempty (SyntacticTreeResLin Γ []) :=
   let ⟨_, hd, hmem⟩ := href
@@ -363,23 +393,28 @@ theorem nonempty_syntacticTreeResLin_of_not_satisfiableSet [Finite K] [Finite V]
     {Γ : Set (AffineClause K V)} (hunsat : ¬ AffineClause.SatisfiableSet Γ) :
     Nonempty (SyntacticTreeResLin Γ []) :=
   (syntacticResLinRefutable_of_not_satisfiableSet hunsat).nonempty_syntacticTreeResLin
+
 /-- **Completeness of tree-like semantic `Res(lin_K)`** over finite fields and variables. -/
 theorem nonempty_treeResLin_of_not_satisfiableSet [Finite K] [Finite V]
     {Γ : Set (AffineClause K V)} (hunsat : ¬ AffineClause.SatisfiableSet Γ) :
     Nonempty (TreeResLin Γ []) :=
   let ⟨t⟩ := nonempty_syntacticTreeResLin_of_not_satisfiableSet hunsat; ⟨t.toSemantic⟩
+
 theorem nonempty_syntacticTreeResLin_iff_not_satisfiableSet [Finite K] [Finite V]
     (Γ : Set (AffineClause K V)) :
     Nonempty (SyntacticTreeResLin Γ []) ↔ ¬ AffineClause.SatisfiableSet Γ :=
   ⟨fun ⟨t⟩ ↦ not_satisfiableSet_of_syntacticTreeResLin t,
     nonempty_syntacticTreeResLin_of_not_satisfiableSet⟩
+
 theorem nonempty_treeResLin_iff_not_satisfiableSet [Finite K] [Finite V]
     (Γ : Set (AffineClause K V)) : Nonempty (TreeResLin Γ []) ↔ ¬ AffineClause.SatisfiableSet Γ :=
   ⟨fun ⟨t⟩ ↦ not_satisfiableSet_of_treeResLin t, nonempty_treeResLin_of_not_satisfiableSet⟩
+
 theorem nonempty_syntacticTreeResLin_zmod_iff_not_satisfiableSet (p : ℕ) [Fact p.Prime] [Finite V]
     (Γ : Set (AffineClause (ZMod p) V)) :
     Nonempty (SyntacticTreeResLin Γ []) ↔ ¬ AffineClause.SatisfiableSet Γ :=
   nonempty_syntacticTreeResLin_iff_not_satisfiableSet Γ
+
 theorem nonempty_treeResLin_zmod_iff_not_satisfiableSet (p : ℕ) [Fact p.Prime] [Finite V]
     (Γ : Set (AffineClause (ZMod p) V)) :
     Nonempty (TreeResLin Γ []) ↔ ¬ AffineClause.SatisfiableSet Γ :=
@@ -417,32 +452,39 @@ on `A`. -/
 
 @[simp] theorem affineSubspaceFalsifies_nil (A : AffineSubspace K (V → K)) :
     AffineSubspaceFalsifies A ([] : AffineClause K V) := fun x _ ↦ AffineClause.sat_nil x
+
 @[simp] theorem affineSubspaceFalsifies_bot (C : AffineClause K V) :
     AffineSubspaceFalsifies (⊥ : AffineSubspace K (V → K)) C :=
   fun x hx ↦ False.elim (AffineSubspace.notMem_bot K (V → K) x hx)
+
 theorem affineSubspaceFalsifies_cons_iff (A : AffineSubspace K (V → K))
     (e : AffineLinearEq K V) (C : AffineClause K V) :
     AffineSubspaceFalsifies A (e :: C) ↔ (∀ x ∈ A, ¬ e.Sat x) ∧ AffineSubspaceFalsifies A C :=
   ⟨fun h ↦ ⟨fun x hx he ↦ h x hx ((AffineClause.sat_cons e C x).mpr (Or.inl he)),
       fun x hx hC ↦ h x hx ((AffineClause.sat_cons e C x).mpr (Or.inr hC))⟩,
     fun ⟨h₁, h₂⟩ x hx heC ↦ ((AffineClause.sat_cons e C x).mp heC).elim (h₁ x hx) (h₂ x hx)⟩
+
 theorem affineSubspaceFalsifies_append_iff (A : AffineSubspace K (V → K))
     (C₁ C₂ : AffineClause K V) : AffineSubspaceFalsifies A (C₁ ++ C₂) ↔
       AffineSubspaceFalsifies A C₁ ∧ AffineSubspaceFalsifies A C₂ :=
   ⟨fun h ↦ ⟨fun x hx h1 ↦ h x hx ((AffineClause.sat_append C₁ C₂ x).mpr (Or.inl h1)),
       fun x hx h2 ↦ h x hx ((AffineClause.sat_append C₁ C₂ x).mpr (Or.inr h2))⟩,
     fun ⟨h₁, h₂⟩ x hx hC ↦ ((AffineClause.sat_append C₁ C₂ x).mp hC).elim (h₁ x hx) (h₂ x hx)⟩
+
 theorem AffineSubspaceFalsifies.mono_clause {A : AffineSubspace K (V → K)}
     {C D : AffineClause K V} (hsub : ∀ e ∈ C, e ∈ D)
     (hf : AffineSubspaceFalsifies A D) : AffineSubspaceFalsifies A C :=
   fun x hx hC ↦ hf x hx (AffineClause.Sat.mono hsub hC)
+
 theorem AffineSubspaceFalsifies.mono_subspace {A B : AffineSubspace K (V → K)}
     {C : AffineClause K V} (hle : A ≤ B) (hf : AffineSubspaceFalsifies B C) :
     AffineSubspaceFalsifies A C := fun x hx ↦ hf x (hle hx)
+
 theorem AffineSubspaceFalsifies.semImplies {A : AffineSubspace K (V → K)}
     {C D : AffineClause K V} (himp : C.SemImplies D)
     (hf : AffineSubspaceFalsifies A D) : AffineSubspaceFalsifies A C :=
   fun x hx hC ↦ hf x hx (himp x hC)
+
 theorem AffineSubspaceFalsifies.not_isTautology {A : AffineSubspace K (V → K)}
     {C : AffineClause K V} (hA : (A : Set (V → K)).Nonempty)
     (hf : AffineSubspaceFalsifies A C) : ¬ C.IsTautology :=
@@ -452,17 +494,21 @@ theorem mem_affineSliceEq_iff (A : AffineSubspace K (V → K)) (L : V →₀ K) 
     x ∈ affineSliceEq A L c ↔ x ∈ A ∧ (⟨L, c⟩ : AffineLinearEq K V).Sat x := by
   rw [affineSliceEq, ← SetLike.mem_coe, AffineSubspace.coe_inf, Set.mem_inter_iff,
     SetLike.mem_coe, SetLike.mem_coe, mem_affineSubspaceOfEq_iff]
+
 theorem affineSliceEq_le (A : AffineSubspace K (V → K)) (L : V →₀ K) (c : K) :
     affineSliceEq A L c ≤ A := inf_le_left
+
 theorem affineSliceEq_disjoint_of_ne (A : AffineSubspace K (V → K)) (L : V →₀ K)
     {b c : K} (hbc : b ≠ c) :
     Disjoint (affineSliceEq A L b : Set (V → K)) (affineSliceEq A L c : Set (V → K)) := by
   rw [Set.disjoint_left]; intro x hxb hxc
   rw [SetLike.mem_coe, mem_affineSliceEq_iff] at hxb hxc; exact hbc (hxb.2.symm.trans hxc.2)
+
 theorem eq_const_on_of_not_isNonConstantOn {A : AffineSubspace K (V → K)} {L : V →₀ K}
     (hnc : ¬ IsNonConstantOn A L) {x y : V → K} (hx : x ∈ A) (hy : y ∈ A) :
     (⟨L, 0⟩ : AffineLinearEq K V).evalLinear x = (⟨L, 0⟩ : AffineLinearEq K V).evalLinear y := by
   by_contra hne; exact hnc ⟨x, hx, y, hy, hne⟩
+
 theorem all_sat_or_all_not_sat_of_not_isNonConstantOn {A : AffineSubspace K (V → K)}
     {L : V →₀ K} (hnc : ¬ IsNonConstantOn A L) (b : K) :
     (∀ x ∈ A, (⟨L, b⟩ : AffineLinearEq K V).Sat x) ∨
@@ -476,6 +522,7 @@ private theorem evalLinear_add (L : V →₀ K) (u v : V → K) :
     (⟨L, 0⟩ : AffineLinearEq K V).evalLinear (u + v) =
       (⟨L, 0⟩ : AffineLinearEq K V).evalLinear u + (⟨L, 0⟩ : AffineLinearEq K V).evalLinear v := by
   change L.sum (fun w d ↦ d * (u w + v w)) = _; simp only [mul_add]; exact Finsupp.sum_add
+
 private theorem evalLinear_smul (L : V →₀ K) (r : K) (u : V → K) :
     (⟨L, 0⟩ : AffineLinearEq K V).evalLinear (r • u) =
       r * (⟨L, 0⟩ : AffineLinearEq K V).evalLinear u := by
@@ -582,10 +629,12 @@ theorem TreeResLin.potential_le_leafCount {C : AffineClause K V} (t : TreeResLin
 theorem TreeResLin.potential_top_le_leafCount (t : TreeResLin Γ []) : μ ⊤ ≤ t.leafCount :=
   t.potential_le_leafCount μ hsplit hax ⟨0, AffineSubspace.mem_top K (V → K) 0⟩
     (affineSubspaceFalsifies_nil ⊤)
+
 theorem SyntacticTreeResLin.potential_le_leafCount {C : AffineClause K V}
     (t : SyntacticTreeResLin Γ C) {A : AffineSubspace K (V → K)} (hA : (A : Set (V → K)).Nonempty)
     (hf : AffineSubspaceFalsifies A C) : μ A ≤ t.leafCount := by
   rw [← t.leafCount_toSemantic]; exact t.toSemantic.potential_le_leafCount μ hsplit hax hA hf
+
 theorem SyntacticTreeResLin.potential_top_le_leafCount (t : SyntacticTreeResLin Γ []) :
     μ ⊤ ≤ t.leafCount :=
   t.potential_le_leafCount μ hsplit hax ⟨0, AffineSubspace.mem_top K (V → K) 0⟩
@@ -677,13 +726,16 @@ theorem TreeResLin.two_pow_le_leafCount_of_delayerWins {strat : AffineDelayerStr
 theorem TreeResLin.two_pow_le_leafCount_of_delayerWins_top {strat : AffineDelayerStrategy K V}
     {Γ : Set (AffineClause K V)} {r : ℕ} (hw : DelayerWins strat Γ ⊤ r) (t : TreeResLin Γ []) :
     2 ^ r ≤ t.leafCount := t.two_pow_le_leafCount_of_delayerWins hw (affineSubspaceFalsifies_nil ⊤)
+
 theorem TreeResLin.two_pow_le_size_of_delayerWins_top {strat : AffineDelayerStrategy K V}
     {Γ : Set (AffineClause K V)} {r : ℕ} (hw : DelayerWins strat Γ ⊤ r) (t : TreeResLin Γ []) :
     2 ^ r ≤ t.size := (t.two_pow_le_leafCount_of_delayerWins_top hw).trans t.leafCount_le_size
+
 theorem SyntacticTreeResLin.two_pow_le_leafCount_of_delayerWins_top
     {strat : AffineDelayerStrategy K V} {Γ : Set (AffineClause K V)} {r : ℕ}
     (hw : DelayerWins strat Γ ⊤ r) (t : SyntacticTreeResLin Γ []) : 2 ^ r ≤ t.leafCount := by
   rw [← t.leafCount_toSemantic]; exact t.toSemantic.two_pow_le_leafCount_of_delayerWins_top hw
+
 theorem SyntacticTreeResLin.two_pow_le_size_of_delayerWins_top
     {strat : AffineDelayerStrategy K V} {Γ : Set (AffineClause K V)} {r : ℕ}
     (hw : DelayerWins strat Γ ⊤ r) (t : SyntacticTreeResLin Γ []) : 2 ^ r ≤ t.size :=
@@ -720,8 +772,10 @@ variable {K : Type u} {V : Type v} [Field K]
 
 private theorem TreeResLin.leafCount_eq_rec {Γ : Set (AffineClause K V)} {C D : AffineClause K V}
     (h : C = D) (t : TreeResLin Γ C) : (h ▸ t).leafCount = t.leafCount := by subst h; rfl
+
 private theorem TreeResLin.size_eq_rec {Γ : Set (AffineClause K V)} {C D : AffineClause K V}
     (h : C = D) (t : TreeResLin Γ C) : (h ▸ t).size = t.size := by subst h; rfl
+
 @[simp] theorem TreeResLin.leafCount_restrictByEq {Γ : Set (AffineClause K V)}
     {C : AffineClause K V} (t : TreeResLin Γ C) (L : V →₀ K) (c : K) (v₀ : V) (hv₀ : L v₀ ≠ 0) :
     (t.restrictByEq L c v₀ hv₀).leafCount = t.leafCount := by induction t with
@@ -729,6 +783,7 @@ private theorem TreeResLin.size_eq_rec {Γ : Set (AffineClause K V)} {C D : Affi
   | resolve _ _ _ _ _ _ _ _ ih₁ ih₂ =>
     dsimp only [restrictByEq]; rw [TreeResLin.leafCount_eq_rec (K := K) (V := V)]
     exact congrArg₂ (· + ·) ih₁ ih₂
+
 @[simp] theorem TreeResLin.size_restrictByEq {Γ : Set (AffineClause K V)}
     {C : AffineClause K V} (t : TreeResLin Γ C) (L : V →₀ K) (c : K) (v₀ : V) (hv₀ : L v₀ ≠ 0) :
     (t.restrictByEq L c v₀ hv₀).size = t.size := by induction t with
@@ -736,6 +791,7 @@ private theorem TreeResLin.size_eq_rec {Γ : Set (AffineClause K V)} {C D : Affi
   | resolve _ _ _ _ _ _ _ _ ih₁ ih₂ =>
     dsimp only [restrictByEq]; rw [TreeResLin.size_eq_rec (K := K) (V := V)]
     exact congrArg (· + 1) (congrArg₂ (· + ·) ih₁ ih₂)
+
 private def TreeResLin.UsesVarsIn {Γ : Set (AffineClause K V)} :
     {C : AffineClause K V} → TreeResLin Γ C → Finset V → Prop
   | C, .axiomClause _, U | C, .taut _, U => ∀ e ∈ C, e.coeffs.support ⊆ U
@@ -744,15 +800,18 @@ private def TreeResLin.UsesVarsIn {Γ : Set (AffineClause K V)} :
       e₁.coeffs.support ⊆ U ∧ e₂.coeffs.support ⊆ U ∧
       (∀ e ∈ D₁, e.coeffs.support ⊆ U) ∧ (∀ e ∈ D₂, e.coeffs.support ⊆ U) ∧
       t₁.UsesVarsIn U ∧ t₂.UsesVarsIn U
+
 private theorem TreeResLin.usesVarsIn_eq_rec {Γ : Set (AffineClause K V)} {C D : AffineClause K V}
     (h : C = D) (t : TreeResLin Γ C) (U : Finset V) :
     (h ▸ t).UsesVarsIn U ↔ t.UsesVarsIn U := by subst h; rfl
+
 private theorem TreeResLin.usesVarsIn_univ [Fintype V] {Γ : Set (AffineClause K V)}
     {C : AffineClause K V} (t : TreeResLin Γ C) : t.UsesVarsIn Finset.univ := by induction t with
   | axiomClause _ | taut _ => exact fun _ _ ↦ Finset.subset_univ _
   | semWeaken _ _ ih => exact ⟨fun _ _ ↦ Finset.subset_univ _, ih⟩
   | resolve _ _ _ _ _ _ _ _ ih₁ ih₂ => exact ⟨Finset.subset_univ _, Finset.subset_univ _,
       fun _ _ ↦ Finset.subset_univ _, fun _ _ ↦ Finset.subset_univ _, ih₁, ih₂⟩
+
 private theorem restrictByEq_coeffs_support_subset_erase [DecidableEq V]
     (e : AffineLinearEq K V) (L : V →₀ K) (c : K) (v₀ : V) (hv₀ : L v₀ ≠ 0)
     {U : Finset V} (he : e.coeffs.support ⊆ U) (hL : L.support ⊆ U) :
@@ -764,6 +823,7 @@ private theorem restrictByEq_coeffs_support_subset_erase [DecidableEq V]
   by_cases h1 : e.coeffs v = 0
   · exact hL (Finsupp.mem_support_iff.mpr fun hL0 ↦ hmem (by simp [h1, hL0]))
   · exact he (Finsupp.mem_support_iff.mpr h1)
+
 private theorem TreeResLin.usesVarsIn_restrictByEq [DecidableEq V] {Γ : Set (AffineClause K V)}
     {C : AffineClause K V} (t : TreeResLin Γ C) (L : V →₀ K) (c : K) (v₀ : V) (hv₀ : L v₀ ≠ 0)
     {U : Finset V} (ht : t.UsesVarsIn U) (hL : L.support ⊆ U) :
@@ -782,6 +842,7 @@ private theorem TreeResLin.usesVarsIn_restrictByEq [DecidableEq V] {Γ : Set (Af
       fun _ he ↦ (List.mem_map.mp he).elim fun e' ⟨he', h⟩ ↦
         h ▸ restrictByEq_coeffs_support_subset_erase e' L c v₀ hv₀ (hD₂ e' he') hL,
       ih₁ ht₁, ih₂ ht₂⟩
+
 private theorem TreeResLin.peelSemWeaken {Γ : Set (AffineClause K V)} {U : Finset V} :
     ∀ {C : AffineClause K V} (t : TreeResLin Γ C), t.UsesVarsIn U → AffineClause.SemImplies C [] →
       (∃ A ∈ Γ, AffineClause.SemImplies A []) ∨
@@ -796,6 +857,7 @@ private theorem TreeResLin.peelSemWeaken {Γ : Set (AffineClause K V)} {U : Fins
   | _, .semWeaken himp t, htU, hD_imp => peelSemWeaken t htU.2 (himp.trans hD_imp)
   | _, .resolve e₁ e₂ α β h₁ h₂ t₁ t₂, htU, hC_imp => let ⟨he₁, he₂, _, _, ht₁, ht₂⟩ := htU
       Or.inr ⟨_, _, _, _, e₁, e₂, α, β, h₁, h₂, t₁, t₂, hC_imp, le_rfl, ht₁, ht₂, he₁, he₂⟩
+
 private theorem eq_zero_of_unsat_eq {e : AffineLinearEq K V} (hunsat : ∀ x : V → K, ¬ e.Sat x) :
     e.coeffs = 0 ∧ e.rhs ≠ 0 := by
   classical
@@ -810,6 +872,7 @@ private theorem eq_zero_of_unsat_eq {e : AffineLinearEq K V} (hunsat : ∀ x : V
   exact ⟨hL, fun hr ↦ hunsat 0 (by
     change e.coeffs.sum (fun _ c ↦ c * (0 : K)) = e.rhs; rw [hL, Finsupp.sum_zero_index]
     exact hr.symm)⟩
+
 private theorem affineWidth_cons_const_le (r : K) (C : AffineClause K V) :
     AffineClause.affineWidth (AffineLinearEq.const r :: C) ≤ C.affineWidth := by
   rw [AffineClause.affineWidth_def, AffineClause.affineWidth_def]
@@ -817,6 +880,7 @@ private theorem affineWidth_cons_const_le (r : K) (C : AffineClause K V) :
   rw [AffineClause.affineSpan_def, AffineClause.affineSpan_def, Submodule.span_le]
   intro a ⟨e, he, ha⟩; exact (List.mem_cons.mp he).elim (fun h ↦ ha ▸ h ▸ Submodule.zero_mem _)
     fun h ↦ Submodule.subset_span ⟨e, h, ha⟩
+
 private theorem affineWidth_le_of_subset_restrictByEq {L : V →₀ K} {c : K} {v₀ : V} {w : ℕ}
     (A C : AffineClause K V) (hAw : A.affineWidth + 1 ≤ w)
     (hC : ∀ f ∈ C, f ∈ A.map (·.restrictByEq L c v₀) ++ A) : C.affineWidth ≤ w := by
@@ -834,19 +898,23 @@ private theorem affineWidth_le_of_subset_restrictByEq {L : V →₀ K} {c : K} {
   have := (A ++ [eqLc]).affineSpan_finiteDimensional
   rw [AffineClause.affineWidth_def]; rw [AffineClause.affineWidth_def] at hfin
   exact (Submodule.finrank_mono hle).trans (hfin.trans hAw)
+
 private inductive SemDerivInWidth (Γ : Set (AffineClause K V)) (w : ℕ)
     (C : AffineClause K V) : Prop
   | mk (steps : List (AffineClause K V)) (deriv : SemanticResLinDeriv Γ steps)
       (mem : C ∈ Γ ∪ {X | X ∈ steps}) (width_le : ∀ X ∈ steps, AffineClause.affineWidth X ≤ w) :
       SemDerivInWidth Γ w C
+
 private theorem SemDerivInWidth.of_mem {Γ : Set (AffineClause K V)} {w : ℕ} {C : AffineClause K V}
     (hC : C ∈ Γ) : SemDerivInWidth Γ w C :=
   ⟨[], .nil, Or.inl hC, fun _ h ↦ absurd h List.not_mem_nil⟩
+
 private theorem SemDerivInWidth.semWeaken {Γ : Set (AffineClause K V)} {w : ℕ}
     {C D : AffineClause K V} (hC : SemDerivInWidth Γ w C) (himp : AffineClause.SemImplies C D)
     (hDw : AffineClause.affineWidth D ≤ w) : SemDerivInWidth Γ w D :=
   let ⟨st, hd, hm, hw⟩ := hC; ⟨D :: st, .step hd (.semWeaken hm himp),
     Or.inr List.mem_cons_self, fun X hX ↦ (List.mem_cons.mp hX).elim (fun h ↦ h ▸ hDw) (hw X)⟩
+
 private theorem SemDerivInWidth.resolve {Γ : Set (AffineClause K V)} {w : ℕ}
     {C₁ C₂ : AffineClause K V} (D₁ D₂ : AffineClause K V) (e₁ e₂ : AffineLinearEq K V)
     (α β : K) (hC₁ : SemDerivInWidth Γ w C₁) (hC₂ : SemDerivInWidth Γ w C₂)
@@ -1098,6 +1166,7 @@ private theorem bsw_split_step [Finite K] [DecidableEq V]
       rwa [List.nil_append] at h_der)
     hd_c hw_c [] (by simpa using hmem_c) with ⟨st, hd, hm, hw⟩
   exact ⟨st, hd, by simpa using hm, hw⟩
+
 private theorem linComb_unsat_equiv {e₁ e₂ : AffineLinearEq K V} {α β : K}
     (hlc0 : α • e₁.coeffs + β • e₂.coeffs = 0) (hlc_rhs : α * e₁.rhs + β * e₂.rhs ≠ 0)
     (hL₁ : e₁.coeffs ≠ 0) (hL₂ : e₂.coeffs ≠ 0) :
@@ -1224,21 +1293,25 @@ theorem two_pow_sub_le_treeResLin_leafCount [Finite K] [Finite V]
         exists_semanticResLinRefutableInWidth_of_treeResLin_leafCount_lt hΓ t hlt)
     exact (Nat.pow_le_pow_right (by norm_num) (Nat.le_succ _)).trans (Nat.le_of_not_lt hnotlt)
   · rw [show w - w₀ = 0 by omega, pow_zero]; exact t.one_le_leafCount
+
 theorem two_pow_sub_le_treeResLin_size [Finite K] [Finite V]
     {Γ : Set (AffineClause K V)} {w₀ w : ℕ} (hΓ : ∀ C ∈ Γ, C.affineWidth ≤ w₀)
     (hnref : ¬ SemanticResLinRefutableInWidth Γ w) (t : TreeResLin Γ []) :
     2 ^ (w - w₀) ≤ t.size :=
       (two_pow_sub_le_treeResLin_leafCount hΓ hnref t).trans t.leafCount_le_size
+
 theorem two_pow_sub_le_syntacticTreeResLin_leafCount [Finite K] [Finite V]
     {Γ : Set (AffineClause K V)} {w₀ w : ℕ} (hΓ : ∀ C ∈ Γ, C.affineWidth ≤ w₀)
     (hnref : ¬ SemanticResLinRefutableInWidth Γ w) (t : SyntacticTreeResLin Γ []) :
     2 ^ (w - w₀) ≤ t.leafCount := by
   rw [← t.leafCount_toSemantic]; exact two_pow_sub_le_treeResLin_leafCount hΓ hnref t.toSemantic
+
 theorem two_pow_sub_le_syntacticTreeResLin_size [Finite K] [Finite V]
     {Γ : Set (AffineClause K V)} {w₀ w : ℕ} (hΓ : ∀ C ∈ Γ, C.affineWidth ≤ w₀)
     (hnref : ¬ SemanticResLinRefutableInWidth Γ w) (t : SyntacticTreeResLin Γ []) :
     2 ^ (w - w₀) ≤ t.size :=
   (two_pow_sub_le_syntacticTreeResLin_leafCount hΓ hnref t).trans t.leafCount_le_size
+
 theorem two_pow_sub_le_treeResLin_leafCount_zmod (p : ℕ) [Fact p.Prime] [Finite V]
     {Γ : Set (AffineClause (ZMod p) V)} {w₀ w : ℕ} (hΓ : ∀ C ∈ Γ, C.affineWidth ≤ w₀)
     (hnref : ¬ SemanticResLinRefutableInWidth Γ w) (t : TreeResLin Γ []) :

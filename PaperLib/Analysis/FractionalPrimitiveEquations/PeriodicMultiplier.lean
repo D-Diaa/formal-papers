@@ -771,6 +771,7 @@ private lemma hasSum_sq_circleFourierCoeff {f : UnitAddCircle → ℝ} (hf : Mem
 theorem lpNorm_two_sq_eq_tsum_circleFourierCoeff {f : UnitAddCircle → ℝ} (hf : MemLp f 2 volume) :
     lpNorm f 2 volume ^ 2 = ∑' k : ℤ, ‖circleFourierCoeff f k‖ ^ 2 :=
   (hasSum_sq_circleFourierCoeff hf).tsum_eq.symm
+
 /-- Summability of $\|\widehat{f}(k)\|^2$ for any $f \in L^2(\mathbb{T})$. -/
 theorem summable_sq_circleFourierCoeff {f : UnitAddCircle → ℝ} (hf : MemLp f 2 volume) :
     Summable (fun k : ℤ ↦ ‖circleFourierCoeff f k‖ ^ 2) :=
@@ -1139,11 +1140,13 @@ private lemma fourier_coe_unit_eq (n : ℤ) (y : ℝ) :
   have hexp : (2 : ℂ) * Real.pi * Complex.I * (n : ℂ) * (y : ℂ) / (1 : ℝ) =
       ((2 * Real.pi * (n : ℝ) * y : ℝ) : ℂ) * Complex.I := by push_cast; ring
   rw [hexp, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+
 private lemma integrable_const_mul_fourier (c : ℂ) (m : ℤ) :
     Integrable (fun x : UnitAddCircle ↦ c * fourier (T := 1) m x) haarAddCircle := by
   refine MemLp.integrable one_le_two (MemLp.of_bound
     (continuous_const.mul (fourier m).continuous).aestronglyMeasurable ‖c‖
     (Eventually.of_forall fun x ↦ ?_)); simp [fourier_apply]
+
 private lemma fourierCoeff_pair_fourier {n : ℤ} (hn : n ≠ 0) (a b : ℂ) (k : ℤ) :
     fourierCoeff (T := 1) ((fun x : UnitAddCircle ↦ a * fourier (T := 1) n x) +
       fun x ↦ b * fourier (T := 1) (-n) x) k =
@@ -1194,6 +1197,7 @@ private lemma summableCircleMultiplier_of_support_pair (m : ℤ → ℂ) {f : Un
   refine summable_of_ne_finset_zero (s := {n, -n}) fun k hk ↦ ?_
   rw [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
   rw [hzero k hk.1 hk.2, mul_zero, norm_zero]
+
 private lemma circleMultiplier_apply_of_support_pair (m : ℤ → ℂ) {f : UnitAddCircle → ℝ} {n : ℤ}
     (hn : n ≠ 0) (hzero : ∀ k : ℤ, k ≠ n → k ≠ -n → circleFourierCoeff f k = 0)
     (x : UnitAddCircle) : circleMultiplier m f x =
@@ -1208,9 +1212,11 @@ private lemma circleMultiplier_apply_of_support_pair (m : ℤ → ℂ) {f : Unit
       Complex.conj_im]; ring
   · intro k hk; rw [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
     rw [hzero k hk.1 hk.2, mul_zero, zero_mul]
+
 private lemma circleFourierCoeff_cosMode_eq_zero_of_ne {n k : ℤ} (hn : n ≠ 0)
     (h1 : k ≠ n) (h2 : k ≠ -n) : circleFourierCoeff (cosMode n) k = 0 := by
   simp [circleFourierCoeff_cosMode hn k, h1, h2]
+
 private lemma circleFourierCoeff_sinMode_eq_zero_of_ne {n k : ℤ} (hn : n ≠ 0)
     (h1 : k ≠ n) (h2 : k ≠ -n) : circleFourierCoeff (sinMode n) k = 0 := by
   simp [circleFourierCoeff_sinMode hn k, h1, h2]
@@ -1219,6 +1225,7 @@ private lemma circleFourierCoeff_sinMode_eq_zero_of_ne {n k : ℤ} (hn : n ≠ 0
 lemma summableCircleMultiplier_cosMode (m : ℤ → ℂ) {n : ℤ} (hn : n ≠ 0) :
     SummableCircleMultiplier m (cosMode n) :=
   summableCircleMultiplier_of_support_pair m fun _ ↦ circleFourierCoeff_cosMode_eq_zero_of_ne hn
+
 /-- Every nonzero sine mode `sinMode n` lies in `SummableCircleMultiplier m` for any `m`. -/
 lemma summableCircleMultiplier_sinMode (m : ℤ → ℂ) {n : ℤ} (hn : n ≠ 0) :
     SummableCircleMultiplier m (sinMode n) :=
@@ -1310,6 +1317,7 @@ lemma continuous_sinMode (n : ℤ) : Continuous (sinMode n) :=
 lemma memLp_cosMode (n : ℤ) (p : ℝ≥0∞) : MemLp (cosMode n) p volume :=
   MemLp.of_bound (continuous_cosMode n).aestronglyMeasurable 1 (.of_forall fun x ↦ by
     simpa [cosMode_apply, fourier_apply] using Complex.abs_re_le_norm (fourier (T := 1) n x))
+
 /-- Every sine Fourier mode `sinMode n` belongs to $L^p(\mathbb{T})$ for all $p$. -/
 lemma memLp_sinMode (n : ℤ) (p : ℝ≥0∞) : MemLp (sinMode n) p volume :=
   MemLp.of_bound (continuous_sinMode n).aestronglyMeasurable 1 (.of_forall fun x ↦ by

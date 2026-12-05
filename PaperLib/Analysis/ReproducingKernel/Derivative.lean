@@ -1167,11 +1167,15 @@ structure ScalarDiffOp (d s : ℕ) where
   coeff : {r : Fin d → ℕ // ∑ p : Fin d, r p ≤ s} →₀ ℝ
 
 instance instZeroScalarDiffOp (d s : ℕ) : Zero (ScalarDiffOp d s) := ⟨⟨0⟩⟩
+
 instance instAddScalarDiffOp (d s : ℕ) : Add (ScalarDiffOp d s) :=
   ⟨fun L₁ L₂ ↦ ⟨L₁.coeff + L₂.coeff⟩⟩
+
 instance instNegScalarDiffOp (d s : ℕ) : Neg (ScalarDiffOp d s) := ⟨fun L ↦ ⟨-L.coeff⟩⟩
+
 instance instSubScalarDiffOp (d s : ℕ) : Sub (ScalarDiffOp d s) :=
   ⟨fun L₁ L₂ ↦ ⟨L₁.coeff - L₂.coeff⟩⟩
+
 instance instSMulRealScalarDiffOp (d s : ℕ) : SMul ℝ (ScalarDiffOp d s) :=
   ⟨fun c L ↦ ⟨c • L.coeff⟩⟩
 

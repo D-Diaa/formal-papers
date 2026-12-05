@@ -37,11 +37,14 @@ namespace PaperLib.NumberTheory.Iwasawa.WagonerPadicK.PadicLogarithmRegulator
 
 /-- Wagoner's convergence regime ($k \ge 1$ for $p \ge 3$, $k \ge 2$ for $p = 2$). -/
 def IsWagonerLogExponent (p k : ℕ) : Prop := (3 ≤ p ∧ 1 ≤ k) ∨ (p = 2 ∧ 2 ≤ k)
+
 /-- Odd primes $p \ge 3$ satisfy `IsWagonerLogExponent p k` for $k \ge 1$. -/
 theorem isWagonerLogExponent_odd {p k : ℕ} (hp : 3 ≤ p) (hk : 1 ≤ k) : IsWagonerLogExponent p k :=
   Or.inl ⟨hp, hk⟩
+
 /-- At $p = 2$, every $k \ge 2$ satisfies `IsWagonerLogExponent 2 k`. -/
 theorem isWagonerLogExponent_two {k : ℕ} (hk : 2 ≤ k) : IsWagonerLogExponent 2 k := Or.inr ⟨rfl, hk⟩
+
 /-- Every `IsWagonerLogExponent p k` satisfies $p \ge 2$ and $k \ge 1$. -/
 theorem two_le_and_one_le_of_isWagonerLogExponent {p k : ℕ} (h : IsWagonerLogExponent p k) :
     2 ≤ p ∧ 1 ≤ k := by
@@ -51,11 +54,14 @@ theorem two_le_and_one_le_of_isWagonerLogExponent {p k : ℕ} (h : IsWagonerLogE
 
 /-- Exact natural $p$-adic valuation $v_p(j)$. -/
 @[expose] def natPadicOrd (p j : ℕ) : ℕ := j.factorization p
+
 /-- Prime-to-$p$ factor $u_p(j) = j / p^{v_p(j)}$. -/
 @[expose] def natPadicUnitPart (p j : ℕ) : ℕ := j / p ^ natPadicOrd p j
+
 /-- Exact factorization $p^{v_p(j)} \cdot u_p(j) = j$. -/
 theorem pow_natPadicOrd_mul_unitPart (p j : ℕ) :
     p ^ natPadicOrd p j * natPadicUnitPart p j = j := Nat.ordProj_mul_ordCompl_eq_self j p
+
 /-- Coprimality $\gcd(p, u_p(j)) = 1$ for $j \ge 1$. -/
 theorem coprime_natPadicUnitPart (p j : ℕ) [hp : Fact p.Prime] (hj : 1 ≤ j) :
     p.Coprime (natPadicUnitPart p j) := Nat.coprime_ordCompl hp.out (by omega)
@@ -65,9 +71,11 @@ theorem natPadicOrd_eq_zero_of_not_dvd {p j : ℕ} (hndvd : ¬ p ∣ j) : natPad
   by_contra hne
   exact hndvd (dvd_trans (dvd_pow_self p hne)
     ⟨natPadicUnitPart p j, (pow_natPadicOrd_mul_unitPart p j).symm⟩)
+
 /-- Vanishing $v_p(1) = 0$. -/
 @[simp] theorem natPadicOrd_one {p : ℕ} [hp : Fact p.Prime] : natPadicOrd p 1 = 0 :=
   natPadicOrd_eq_zero_of_not_dvd fun h ↦ not_le_of_gt hp.out.one_lt (Nat.le_of_dvd Nat.one_pos h)
+
 /-- Unit part $u_p(1) = 1$. -/
 @[simp] theorem natPadicUnitPart_one {p : ℕ} [Fact p.Prime] : natPadicUnitPart p 1 = 1 := by
   have h := pow_natPadicOrd_mul_unitPart p 1
@@ -88,12 +96,14 @@ theorem natPadicOrd_eq_zero_of_not_dvd {p j : ℕ} (hndvd : ¬ p ∣ j) : natPad
       have hpow_ge : p ^ 2 ≤ p ^ natPadicOrd p p := Nat.pow_le_pow_right (by omega) (by omega)
       have hp_sq : p * 2 ≤ p ^ 2 := sq p ▸ Nat.mul_le_mul_left p hp2
       omega
+
 private theorem succ_le_two_pow : ∀ v : ℕ, v + 1 ≤ 2 ^ v
   | 0 => by simp
   | v + 1 => by
       have := succ_le_two_pow v
       rw [pow_succ' 2 v]
       omega
+
 private theorem two_mul_add_one_le_three_pow : ∀ v : ℕ, 1 ≤ v → 2 * v + 1 ≤ 3 ^ v
   | 0, hv => absurd hv (by omega)
   | 1, _ => by norm_num
@@ -101,8 +111,10 @@ private theorem two_mul_add_one_le_three_pow : ∀ v : ℕ, 1 ≤ v → 2 * v + 
       have := two_mul_add_one_le_three_pow (v + 1) (by omega)
       rw [show 3 ^ (v + 2) = 3 * 3 ^ (v + 1) from pow_succ' 3 (v + 1)]
       omega
+
 private theorem pow_natPadicOrd_le {p j : ℕ} (hj : 1 ≤ j) : p ^ natPadicOrd p j ≤ j :=
   Nat.le_of_dvd hj ⟨natPadicUnitPart p j, (pow_natPadicOrd_mul_unitPart p j).symm⟩
+
 /-- Bound $v_p(j) \le M$ for $p \ge 2$ and $1 \le j \le 2 M$. -/
 theorem natPadicOrd_le_of_le_two_mul {p M j : ℕ} (hp : 2 ≤ p) (hj1 : 1 ≤ j) (hj2 : j ≤ 2 * M) :
     natPadicOrd p j ≤ M := by
@@ -112,6 +124,7 @@ theorem natPadicOrd_le_of_le_two_mul {p M j : ℕ} (hp : 2 ≤ p) (hj1 : 1 ≤ j
     (Nat.pow_le_pow_right (by omega) (by omega) : p ^ (M + 1) ≤ p ^ natPadicOrd p j)
   have h4 := pow_natPadicOrd_le (p := p) hj1
   omega
+
 /-- Cauchy valuation growth $v_p(j) + M + 1 \le k j$ for $j > 2 M$. -/
 theorem cauchy_exponent_bound {p k M j : ℕ} (hexp : IsWagonerLogExponent p k) (hj : 2 * M < j) :
     natPadicOrd p j + M + 1 ≤ k * j := by
@@ -126,9 +139,11 @@ theorem cauchy_exponent_bound {p k M j : ℕ} (hexp : IsWagonerLogExponent p k) 
   · have h2 := succ_le_two_pow (natPadicOrd 2 j)
     have hkj := Nat.mul_le_mul_right j hk2
     omega
+
 /-- Strict positivity $v_p(j) + 1 \le k j$ for $j \ge 1$. -/
 theorem natPadicOrd_add_one_le_mul {p k j : ℕ} (hexp : IsWagonerLogExponent p k) (hj : 1 ≤ j) :
     natPadicOrd p j + 1 ≤ k * j := cauchy_exponent_bound (M := 0) hexp (by omega)
+
 /-- Tangent valuation bound $v_p(j) + k + 1 \le k j$ for $j \ge 2$. -/
 theorem tangent_exponent_bound_succ {p k j : ℕ} (hexp : IsWagonerLogExponent p k) (hj : 2 ≤ j) :
     natPadicOrd p j + k + 1 ≤ k * j := by
@@ -158,6 +173,7 @@ theorem tangent_exponent_bound_succ {p k j : ℕ} (hexp : IsWagonerLogExponent p
         · simp only [Nat.add_sub_cancel]
           ring
       omega
+
 /-- Odd-prime quadratic bound $v_p(j) + 2 k \le k j$ for $p \ge 3$, $k \ge 1$, $j \ge 2$. -/
 theorem odd_prime_quadratic_exponent_bound {p k j : ℕ} (hp3 : 3 ≤ p) (hk1 : 1 ≤ k) (hj : 2 ≤ j) :
     natPadicOrd p j + 2 * k ≤ k * j := by
@@ -185,6 +201,7 @@ theorem odd_prime_quadratic_exponent_bound {p k j : ℕ} (hp3 : 3 ≤ p) (hk1 : 
       · simp only [Nat.add_sub_cancel]
         ring
     omega
+
 /-- **Sharpness at $p = 2, k = 1$**: `IsWagonerLogExponent 2 1` and $v_2(2) + 2 \le 2$ fail. -/
 theorem not_isWagonerLogExponent_two_one :
     ¬ IsWagonerLogExponent 2 1 ∧ ¬ (natPadicOrd 2 2 + 1 + 1 ≤ 1 * 2) := by
@@ -195,6 +212,7 @@ theorem not_isWagonerLogExponent_two_one :
     · omega
   · rw [natPadicOrd_self 2]
     omega
+
 /-- Invertibility of $u_p(j)$ in $\mathbb{Z}_p$ for $j \ge 1$. -/
 theorem isUnit_natPadicUnitPart (p j : ℕ) [Fact p.Prime] (hj : 1 ≤ j) :
     IsUnit ((natPadicUnitPart p j : ℕ) : ℤ_[p]) := by
@@ -202,53 +220,64 @@ theorem isUnit_natPadicUnitPart (p j : ℕ) [Fact p.Prime] (hj : 1 ≤ j) :
   rw [map_natCast]
   exact ((ZMod.isUnit_iff_coprime (natPadicUnitPart p j) p).mpr
     (coprime_natPadicUnitPart p j hj).symm).ne_zero
+
 /-- Inverse in $\mathbb{Z}_p$ of $u_p(j)$ for $j \ge 1$. -/
 @[expose] def padicUnitPartInv (p j : ℕ) [Fact p.Prime] : ℤ_[p] :=
   if hj : 1 ≤ j then (((isUnit_natPadicUnitPart p j hj).unit⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) else 0
+
 /-- Multiplicative inverse law $u_p(j) \cdot \mathrm{padicUnitPartInv}(p, j) = 1$. -/
 theorem natPadicUnitPart_mul_inv (p j : ℕ) [Fact p.Prime] (hj : 1 ≤ j) :
     ((natPadicUnitPart p j : ℕ) : ℤ_[p]) * padicUnitPartInv p j = 1 := by
   unfold padicUnitPartInv
   split_ifs
   exact IsUnit.mul_val_inv (isUnit_natPadicUnitPart p j hj)
+
 /-- Value $\mathrm{padicUnitPartInv}(p, 1) = 1$. -/
 @[simp] theorem padicUnitPartInv_one (p : ℕ) [Fact p.Prime] : padicUnitPartInv p 1 = 1 := by
   have h := natPadicUnitPart_mul_inv p 1 le_rfl
   rwa [natPadicUnitPart_one, Nat.cast_one, one_mul] at h
+
 /-- Integral Mercator coefficient $(-1)^{j-1} p^{k j} / j \in \mathbb{Z}_p$. -/
 @[expose] def mercatorCoeff (p k j : ℕ) [Fact p.Prime] : ℤ_[p] :=
   if 1 ≤ j then
     (-1 : ℤ_[p]) ^ (j - 1) * ((p : ℤ_[p]) ^ (k * j - natPadicOrd p j)) * padicUnitPartInv p j
   else 0
+
 /-- Divided Mercator coefficient $p^{-1} (-1)^{j-1} p^{k j} / j \in \mathbb{Z}_p$. -/
 @[expose] def dividedMercatorCoeff (p k j : ℕ) [Fact p.Prime] : ℤ_[p] :=
   if 1 ≤ j then
     (-1 : ℤ_[p]) ^ (j - 1) * ((p : ℤ_[p]) ^ (k * j - natPadicOrd p j - 1)) * padicUnitPartInv p j
   else 0
+
 private theorem mercatorCoeff_of_pos {p k j : ℕ} [Fact p.Prime] (hj : 1 ≤ j) :
     mercatorCoeff p k j = (-1 : ℤ_[p]) ^ (j - 1) *
       ((p : ℤ_[p]) ^ (k * j - natPadicOrd p j)) * padicUnitPartInv p j := by
   unfold mercatorCoeff
   split_ifs
   rfl
+
 private theorem dividedMercatorCoeff_of_pos {p k j : ℕ} [Fact p.Prime] (hj : 1 ≤ j) :
     dividedMercatorCoeff p k j = (-1 : ℤ_[p]) ^ (j - 1) *
       ((p : ℤ_[p]) ^ (k * j - natPadicOrd p j - 1)) * padicUnitPartInv p j := by
   unfold dividedMercatorCoeff
   split_ifs
   rfl
+
 /-- Zero-index value of `mercatorCoeff`. -/
 @[simp] theorem mercatorCoeff_zero (p k : ℕ) [Fact p.Prime] : mercatorCoeff p k 0 = 0 := rfl
+
 /-- First-order value $\mathrm{mercatorCoeff}(p, k, 1) = p^k$. -/
 @[simp] theorem mercatorCoeff_one (p k : ℕ) [Fact p.Prime] :
     mercatorCoeff p k 1 = (p : ℤ_[p]) ^ k := by
   rw [mercatorCoeff_of_pos le_rfl, Nat.sub_self, pow_zero, one_mul, mul_one, natPadicOrd_one,
     Nat.sub_zero, padicUnitPartInv_one, mul_one]
+
 /-- First-order divided value $\mathrm{dividedMercatorCoeff}(p, k, 1) = p^{k-1}$. -/
 @[simp] theorem dividedMercatorCoeff_one (p k : ℕ) [Fact p.Prime] :
     dividedMercatorCoeff p k 1 = (p : ℤ_[p]) ^ (k - 1) := by
   rw [dividedMercatorCoeff_of_pos le_rfl, Nat.sub_self, pow_zero, one_mul, mul_one, natPadicOrd_one,
     Nat.sub_zero, padicUnitPartInv_one, mul_one]
+
 /-- Relation $p \cdot \mathrm{dividedMercatorCoeff}(p, k, j) = \mathrm{mercatorCoeff}(p, k, j)$. -/
 theorem p_mul_dividedMercatorCoeff_eq (p k j : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (hj : 1 ≤ j) :
@@ -258,6 +287,7 @@ theorem p_mul_dividedMercatorCoeff_eq (p k j : ℕ) [Fact p.Prime]
   rw [dividedMercatorCoeff_of_pos hj, mercatorCoeff_of_pos hj]
   conv_rhs => rw [hexp_eq, pow_succ]
   ring
+
 /-- Characteristic equation $j \cdot \mathrm{mercatorCoeff}(p, k, j) = (-1)^{j-1} p^{k j}$. -/
 theorem mul_mercatorCoeff_eq (p k j : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (hj : 1 ≤ j) :
@@ -276,10 +306,12 @@ theorem mul_mercatorCoeff_eq (p k j : ℕ) [Fact p.Prime]
           ((p : ℤ_[p]) ^ natPadicOrd p j * (p : ℤ_[p]) ^ (k * j - natPadicOrd p j)) *
           ((natPadicUnitPart p j : ℤ_[p]) * padicUnitPartInv p j) := by ring
     _ = _ := by rw [natPadicUnitPart_mul_inv p j hj, mul_one]
+
 private theorem toZModPow_eq_zero_of_pow_le {p M e : ℕ} [Fact p.Prime] (hMe : M ≤ e) (z : ℤ_[p]) :
     PadicInt.toZModPow M (((p : ℤ_[p]) ^ e) * z) = 0 := by
   rw [← RingHom.mem_ker, PadicInt.ker_toZModPow, Ideal.mem_span_singleton]
   exact ⟨((p : ℤ_[p]) ^ (e - M)) * z, by rw [← mul_assoc, ← pow_add, Nat.add_sub_of_le hMe]⟩
+
 private theorem toZModPow_dividedCoeff_mul_eq_zero {p k M j : ℕ} [Fact p.Prime] (hj : 1 ≤ j)
     (hb : natPadicOrd p j + M + 1 ≤ k * j) (z : ℤ_[p]) :
     PadicInt.toZModPow M (dividedMercatorCoeff p k j * z) = 0 := by
@@ -289,6 +321,7 @@ private theorem toZModPow_dividedCoeff_mul_eq_zero {p k M j : ℕ} [Fact p.Prime
         ((-1 : ℤ_[p]) ^ (j - 1) * padicUnitPartInv p j * z) := by ring
   rw [hrew]
   exact toZModPow_eq_zero_of_pow_le (by omega) _
+
 /-- Modulo-$p^M$ vanishing of `dividedMercatorCoeff` and `mercatorCoeff` for $j > 2 M$. -/
 theorem toZModPow_mercatorCoeff_eq_zero_of_gt (p k M j : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (hj : 2 * M < j) :
@@ -299,6 +332,7 @@ theorem toZModPow_mercatorCoeff_eq_zero_of_gt (p k M j : ℕ) [Fact p.Prime]
       (j := j) (by omega) (cauchy_exponent_bound hexp hj) 1
   exact ⟨hdiv, by rw [← p_mul_dividedMercatorCoeff_eq p k j hexp (by omega), map_mul, hdiv,
     mul_zero]⟩
+
 private theorem zmod_pow_zero_eq (p : ℕ) (a b : ZMod (p ^ 0)) : a = b := by
   let _ : NeZero (p ^ 0) := ⟨by simp⟩
   apply ZMod.val_injective
@@ -312,6 +346,7 @@ private theorem zmod_pow_zero_eq (p : ℕ) (a b : ZMod (p ^ 0)) : a = b := by
 @[expose] def matrixLogTrunc (p n k N : ℕ) [Fact p.Prime]
     (X : Matrix (Fin n) (Fin n) ℤ_[p]) : Matrix (Fin n) (Fin n) ℤ_[p] :=
   ∑ i ∈ Finset.range N, mercatorCoeff p k (i + 1) • (X ^ (i + 1))
+
 /-- Vanishing of `matrixLogTrunc` at `0`. -/
 @[simp] theorem matrixLogTrunc_zero (p n k N : ℕ) [Fact p.Prime] :
     matrixLogTrunc p n k N (0 : Matrix (Fin n) (Fin n) ℤ_[p]) = 0 :=
@@ -325,17 +360,22 @@ structure MatrixLogSchedule where
   precision : ℕ
   /-- Finite Mercator truncation length $N$. -/
   truncCutoff : ℕ
+
 /-- Canonical stabilized schedule $(k, M, 2 M)$. -/
 @[expose] def canonicalLogSchedule (k M : ℕ) : MatrixLogSchedule := ⟨k, M, 2 * M⟩
+
 /-- Precision of `canonicalLogSchedule`. -/
 @[simp] theorem canonicalLogSchedule_precision (k M : ℕ) :
     (canonicalLogSchedule k M).precision = M := rfl
+
 /-- Cutoff of `canonicalLogSchedule`. -/
 @[simp] theorem canonicalLogSchedule_truncCutoff (k M : ℕ) :
     (canonicalLogSchedule k M).truncCutoff = 2 * M := rfl
+
 /-- Stabilization predicate on `MatrixLogSchedule`. -/
 def IsStabilizedSchedule (p : ℕ) (S : MatrixLogSchedule) : Prop :=
   IsWagonerLogExponent p S.valShift ∧ 2 * S.precision ≤ S.truncCutoff
+
 /-- `canonicalLogSchedule k M` is stabilized under `IsWagonerLogExponent p k`. -/
 theorem isStabilizedSchedule_canonical {p k M : ℕ} (hexp : IsWagonerLogExponent p k) :
     IsStabilizedSchedule p (canonicalLogSchedule k M) := ⟨hexp, le_rfl⟩
@@ -358,13 +398,16 @@ theorem padicMatrixLevelHom_matrixLogTrunc_eq (p n k M N : ℕ) [Fact p.Prime]
         rw [map_mul, (toZModPow_mercatorCoeff_eq_zero_of_gt p k M (N + 1) hexp (by omega)).2,
           zero_mul]
       rw [hsucc, map_add, ih, hzero, add_zero]
+
 /-- Wagoner's modulo-$p^M$ matrix logarithm $\log_p(I + p^k X) \bmod p^M$. -/
 @[expose] def padicMatrixLogMod (p n k M : ℕ) [Fact p.Prime]
     (X : Matrix (Fin n) (Fin n) ℤ_[p]) : Matrix (Fin n) (Fin n) (ZMod (p ^ M)) :=
   padicMatrixLevelHom p n M (matrixLogTrunc p n k (2 * M) X)
+
 /-- Vanishing of `padicMatrixLogMod` at $X = 0$. -/
 @[simp] theorem padicMatrixLogMod_zero (p n k M : ℕ) [Fact p.Prime] :
     padicMatrixLogMod p n k M 0 = 0 := by rw [padicMatrixLogMod, matrixLogTrunc_zero, map_zero]
+
 /-- Projective transition compatibility of `padicMatrixLogMod` across $L \le M$. -/
 theorem zmodMatrixTransHom_padicMatrixLogMod (p n k L M : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (hLM : L ≤ M) (X : Matrix (Fin n) (Fin n) ℤ_[p]) :
@@ -375,18 +418,21 @@ theorem zmodMatrixTransHom_padicMatrixLogMod (p n k L M : ℕ) [Fact p.Prime]
       (matrixLogTrunc p n k (2 * M) X) = padicMatrixLogMod p n k L X
   rw [hcomp]
   exact padicMatrixLevelHom_matrixLogTrunc_eq p n k L (2 * M) hexp (by omega) X
+
 private theorem padicMatrixLevelHom_smul_pow (p n M j : ℕ) [Fact p.Prime] (c : ℤ_[p])
     (X : Matrix (Fin n) (Fin n) ℤ_[p]) : padicMatrixLevelHom p n M (c • (X ^ j)) =
       PadicInt.toZModPow M c • ((padicMatrixLevelHom p n M X) ^ j) := by
   ext r s
   rw [padicMatrixLevelHom_apply, Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, smul_eq_mul,
     map_mul, ← map_pow (padicMatrixLevelHom p n M) X j, padicMatrixLevelHom_apply]
+
 /-- Modulo-$p^M$ congruence well-definedness of `padicMatrixLogMod`. -/
 theorem padicMatrixLogMod_congr_mod (p n k M : ℕ) [Fact p.Prime]
     {X Y : Matrix (Fin n) (Fin n) ℤ_[p]}
     (hXY : padicMatrixLevelHom p n M X = padicMatrixLevelHom p n M Y) :
     padicMatrixLogMod p n k M X = padicMatrixLogMod p n k M Y := by
   simp only [padicMatrixLogMod, matrixLogTrunc, map_sum, padicMatrixLevelHom_smul_pow, hXY]
+
 /-- $\mathrm{GL}_n(\mathbb{Z}_p)$-conjugation equivariance of `padicMatrixLogMod`. -/
 theorem padicMatrixLogMod_conj_gl (p n k M : ℕ) [Fact p.Prime]
     (g : Matrix.GeneralLinearGroup (Fin n) ℤ_[p]) (X : Matrix (Fin n) (Fin n) ℤ_[p]) :
@@ -410,6 +456,7 @@ theorem padicMatrixLogMod_conj_gl (p n k M : ℕ) [Fact p.Prime]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [hpow (i + 1), Matrix.mul_smul, Matrix.smul_mul]
   rw [padicMatrixLogMod, htrunc, map_mul, map_mul, ← map_inv, padicGlLevelHom_val,
     padicGlLevelHom_val, padicMatrixLogMod]
+
 private theorem padicMatrixLogMod_eq_linear_of_bound (p n k M : ℕ) [Fact p.Prime]
     (hhigher : ∀ j : ℕ, 2 ≤ j → natPadicOrd p j + M ≤ k * j) (X : Matrix (Fin n) (Fin n) ℤ_[p]) :
     padicMatrixLogMod p n k M X = ((p : ZMod (p ^ M)) ^ k) • padicMatrixLevelHom p n M X := by
@@ -434,12 +481,14 @@ private theorem padicMatrixLogMod_eq_linear_of_bound (p n k M : ℕ) [Fact p.Pri
       rw [hrew, toZModPow_eq_zero_of_pow_le (by omega), zero_smul]
     rw [hsplit, map_add, map_sum, htail, add_zero, padicMatrixLevelHom_smul_pow, mercatorCoeff_one,
       pow_one, map_pow, map_natCast]
+
 /-- **Lazard First-Order Tangent Congruence**: $\log_p(I + p^k X) \equiv p^k X \pmod{p^{k+1}}$. -/
 theorem padicMatrixLogMod_mod_succ_eq_linear (p n k : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (X : Matrix (Fin n) (Fin n) ℤ_[p]) :
     padicMatrixLogMod p n k (k + 1) X =
       ((p : ZMod (p ^ (k + 1))) ^ k) • padicMatrixLevelHom p n (k + 1) X :=
   padicMatrixLogMod_eq_linear_of_bound p n k (k + 1) (fun _ ↦ tangent_exponent_bound_succ hexp) X
+
 /-- **Odd-Prime Quadratic Tangent Congruence**: $\log_p(I + p^k X) \equiv p^k X \pmod{p^{2k}}$. -/
 theorem padicMatrixLogMod_mod_two_k_eq_linear (p n k : ℕ) [Fact p.Prime]
     (hp3 : 3 ≤ p) (hk1 : 1 ≤ k) (X : Matrix (Fin n) (Fin n) ℤ_[p]) :
@@ -453,9 +502,11 @@ theorem padicMatrixLogMod_mod_two_k_eq_linear (p n k : ℕ) [Fact p.Prime]
 /-- Truncated scalar Mercator series. -/
 @[expose] def scalarLogTrunc (p k N : ℕ) [Fact p.Prime] (x : ℤ_[p]) : ℤ_[p] :=
   ∑ i ∈ Finset.range N, mercatorCoeff p k (i + 1) * x ^ (i + 1)
+
 /-- Truncated divided scalar Mercator series. -/
 @[expose] def dividedScalarLogTrunc (p k N : ℕ) [Fact p.Prime] (x : ℤ_[p]) : ℤ_[p] :=
   ∑ i ∈ Finset.range N, dividedMercatorCoeff p k (i + 1) * x ^ (i + 1)
+
 /-- Relation $p \cdot \mathrm{dividedScalarLogTrunc} = \mathrm{scalarLogTrunc}$. -/
 theorem p_mul_dividedScalarLogTrunc_eq (p k N : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (x : ℤ_[p]) :
@@ -479,9 +530,11 @@ theorem trace_matrixLogTrunc_diagonal (p n k N : ℕ) [Fact p.Prime] (d : Fin n 
 /-- Modulo-$p^M$ scalar $p$-adic logarithm. -/
 @[expose] def padicScalarLogMod (p k M : ℕ) [Fact p.Prime] (x : ℤ_[p]) : ZMod (p ^ M) :=
   PadicInt.toZModPow M (scalarLogTrunc p k (2 * M) x)
+
 /-- Modulo-$p^M$ divided scalar $p$-adic logarithm. -/
 @[expose] def dividedScalarLogMod (p k M : ℕ) [Fact p.Prime] (x : ℤ_[p]) : ZMod (p ^ M) :=
   PadicInt.toZModPow M (dividedScalarLogTrunc p k (2 * M) x)
+
 /-- Zero-argument vanishing of `padicScalarLogMod` and `dividedScalarLogMod`. -/
 @[simp] theorem scalarLogMod_zero_both (p k M : ℕ) [Fact p.Prime] :
     padicScalarLogMod p k M 0 = 0 ∧ dividedScalarLogMod p k M 0 = 0 := by
@@ -777,6 +830,7 @@ theorem dvd_dividedScalarLogTrunc_add_defect (p k M : ℕ) [hp : Fact p.Prime]
     refine ⟨rem, mul_left_cancel₀ (Nat.cast_ne_zero.mpr hp.out.ne_zero : (p : ℤ_[p]) ≠ 0) ?_⟩
     rw [hp_z_eq, pow_succ']
     ring
+
 /-- **Divided Mercator Additivity Law** modulo $p^M$. -/
 theorem dividedScalarLogMod_add_law (p k M : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (x y : ℤ_[p]) :
@@ -792,6 +846,7 @@ theorem dividedScalarLogMod_add_law (p k M : ℕ) [Fact p.Prime]
   refine eq_of_sub_eq_zero ?_
   rw [← hker]
   abel
+
 /-- **Scalar Mercator Additivity Law** modulo $p^M$. -/
 theorem padicScalarLogMod_add_law (p k M : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (x y : ℤ_[p]) :
@@ -806,6 +861,7 @@ theorem padicScalarLogMod_add_law (p k M : ℕ) [Fact p.Prime]
 /-- Subgroup $U^{(k)}(\mathbb{Z}_p) = 1 + p^k \mathbb{Z}_p \le \mathbb{Z}_p^\times$. -/
 @[expose] def padicOneUnits (p k : ℕ) [Fact p.Prime] : Subgroup ℤ_[p]ˣ :=
   (Units.map (PadicInt.toZModPow k).toMonoidHom).ker
+
 /-- Divisibility criterion $u \in U^{(k)}(\mathbb{Z}_p) \iff p^k \mid (u - 1)$. -/
 theorem mem_padicOneUnits_iff_dvd (p k : ℕ) [Fact p.Prime] (u : ℤ_[p]ˣ) :
     u ∈ padicOneUnits p k ↔ ((p : ℤ_[p]) ^ k) ∣ ((u : ℤ_[p]) - 1) := by
@@ -813,6 +869,7 @@ theorem mem_padicOneUnits_iff_dvd (p k : ℕ) [Fact p.Prime] (u : ℤ_[p]ˣ) :
   change PadicInt.toZModPow k (u : ℤ_[p]) = 1 ↔ _
   rw [← sub_eq_zero, ← map_one (PadicInt.toZModPow k), ← map_sub, ← RingHom.mem_ker,
     PadicInt.ker_toZModPow, Ideal.mem_span_singleton]
+
 /-- Invertibility of $1 + p^k x$ in $\mathbb{Z}_p$ for $k \ge 1$. -/
 theorem isUnit_one_add_padicPow_mul (p k : ℕ) [Fact p.Prime] (hk : 1 ≤ k) (x : ℤ_[p]) :
     IsUnit (1 + ((p : ℤ_[p]) ^ k) * x) := by
@@ -820,21 +877,26 @@ theorem isUnit_one_add_padicPow_mul (p k : ℕ) [Fact p.Prime] (hk : 1 ≤ k) (x
   have hp0 : PadicInt.toZMod (p : ℤ_[p]) = 0 := by rw [map_natCast, ZMod.natCast_self]
   rw [map_add, map_one, map_mul, map_pow, hp0, zero_pow (by omega), zero_mul, add_zero]
   exact one_ne_zero
+
 /-- Constructive principal $1$-unit $1 + p^k x \in \mathbb{Z}_p^\times$. -/
 @[expose] def principalScalarUnit (p k : ℕ) [Fact p.Prime] (hk : 1 ≤ k) (x : ℤ_[p]) : ℤ_[p]ˣ :=
   (isUnit_one_add_padicPow_mul p k hk x).unit
+
 /-- Coercion value of `principalScalarUnit`. -/
 @[simp] theorem principalScalarUnit_val (p k : ℕ) [Fact p.Prime] (hk : 1 ≤ k) (x : ℤ_[p]) :
     ((principalScalarUnit p k hk x : ℤ_[p]ˣ) : ℤ_[p]) = 1 + ((p : ℤ_[p]) ^ k) * x := rfl
+
 /-- Membership `principalScalarUnit p k hk x ∈ padicOneUnits p k`. -/
 theorem principalScalarUnit_mem (p k : ℕ) [Fact p.Prime] (hk : 1 ≤ k) (x : ℤ_[p]) :
     principalScalarUnit p k hk x ∈ padicOneUnits p k := by
   rw [mem_padicOneUnits_iff_dvd, principalScalarUnit_val]
   exact ⟨x, by ring⟩
+
 /-- Perturbation extractor $u \mapsto p^{-k}(u - 1) \in \mathbb{Z}_p$. -/
 def scalarUnitPerturbation (p k : ℕ) [Fact p.Prime] (u : ℤ_[p]ˣ) : ℤ_[p] :=
   @dite _ (u ∈ padicOneUnits p k) (Classical.propDecidable _)
     (fun hu ↦ Classical.choose ((mem_padicOneUnits_iff_dvd p k u).mp hu)) (fun _ ↦ 0)
+
 /-- Reconstruction identity $1 + p^k \cdot \mathrm{scalarUnitPerturbation}(u) = u$. -/
 theorem one_add_pow_mul_scalarUnitPerturbation (p k : ℕ) [Fact p.Prime]
     {u : ℤ_[p]ˣ} (hu : u ∈ padicOneUnits p k) :
@@ -846,6 +908,7 @@ theorem one_add_pow_mul_scalarUnitPerturbation (p k : ℕ) [Fact p.Prime]
     rfl
   rw [hpert, ← Classical.choose_spec ((mem_padicOneUnits_iff_dvd p k u).mp hu)]
   ring
+
 /-- Left-inverse `scalarUnitPerturbation (principalScalarUnit x) = x`. -/
 @[simp] theorem scalarUnitPerturbation_principal (p k : ℕ) [hp : Fact p.Prime] (hk : 1 ≤ k)
     (x : ℤ_[p]) : scalarUnitPerturbation p k (principalScalarUnit p k hk x) = x := by
@@ -866,6 +929,7 @@ private theorem scalarUnitPerturbation_mul (p k : ℕ) [Fact p.Prime] (hk : 1 �
       ← one_add_pow_mul_scalarUnitPerturbation p k hv, principalScalarUnit_val]
     ring
   rw [hprod, scalarUnitPerturbation_principal]
+
 private theorem scalarUnitPerturbation_one (p k : ℕ) [Fact p.Prime] (hk : 1 ≤ k) :
     scalarUnitPerturbation p k 1 = 0 := by
   have h1 : (1 : ℤ_[p]ˣ) = principalScalarUnit p k hk 0 := Units.ext (by simp)
@@ -885,6 +949,7 @@ private theorem scalarUnitPerturbation_one (p k : ℕ) [Fact p.Prime] (hk : 1 �
     rw [scalarUnitPerturbation_mul p k (two_le_and_one_le_of_isWagonerLogExponent hexp).2
       (Additive.toMul u).2 (Additive.toMul v).2]
     exact padicScalarLogMod_add_law p k M hexp _ _
+
 /-- Modulo-$p^M$ divided $1$-unit logarithm homomorphism. -/
 @[expose] def dividedOneUnitLogHom (p k M : ℕ) [Fact p.Prime] (hexp : IsWagonerLogExponent p k) :
     Additive (padicOneUnits p k) →+ ZMod (p ^ M) where
@@ -899,6 +964,7 @@ private theorem scalarUnitPerturbation_one (p k : ℕ) [Fact p.Prime] (hk : 1 �
     rw [scalarUnitPerturbation_mul p k (two_le_and_one_le_of_isWagonerLogExponent hexp).2
       (Additive.toMul u).2 (Additive.toMul v).2]
     exact dividedScalarLogMod_add_law p k M hexp _ _
+
 /-- Evaluation of `oneUnitLogHom` and `dividedOneUnitLogHom` on `principalScalarUnit`. -/
 @[simp] theorem oneUnitLogHom_principal_both (p k M : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (x : ℤ_[p]) :
@@ -925,11 +991,13 @@ theorem pow_pred_mem_padicOneUnits (p : ℕ) [Fact p.Prime] (u : ℤ_[p]ˣ) :
   rw [← Ideal.mem_span_singleton, ← hker_p, RingHom.mem_ker, map_sub, map_one, sub_eq_zero,
     Units.val_pow_eq_pow_val, map_pow]
   exact ZMod.pow_card_sub_one_eq_one ((Units.map PadicInt.toZMod.toMonoidHom u).isUnit).ne_zero
+
 /-- Multiplicative Fermat projection $\mathbb{Z}_p^\times \to U^{(1)}(\mathbb{Z}_p)$. -/
 @[expose] def unitFermatProj (p : ℕ) [Fact p.Prime] : ℤ_[p]ˣ →* padicOneUnits p 1 where
   toFun u := ⟨u ^ (p - 1), pow_pred_mem_padicOneUnits p u⟩
   map_one' := Subtype.ext (one_pow (p - 1))
   map_mul' u v := Subtype.ext (mul_pow u v (p - 1))
+
 /-- Coprimality $\gcd(p - 1, p^M) = 1$ for $p \ge 2$. -/
 theorem coprime_pred_pow_prime {p : ℕ} (hp : 2 ≤ p) (M : ℕ) : (p - 1).Coprime (p ^ M) := by
   refine Nat.Coprime.pow_right M ?_
@@ -948,6 +1016,7 @@ theorem coprime_pred_pow_prime {p : ℕ} (hp : 2 ≤ p) (M : ℕ) : (p - 1).Copr
         (Additive.ofMul (unitFermatProj p (Matrix.GeneralLinearGroup.det (Additive.toMul g))))
   map_zero' := by rw [toMul_zero, map_one, map_one, ofMul_one, map_zero, mul_zero]
   map_add' g h := by rw [toMul_add, map_mul, map_mul, ofMul_mul, map_add, mul_add]
+
 /-- Determinant maps `padicCongruenceKernel p n k` into `padicOneUnits p k`. -/
 theorem det_mem_padicOneUnits_of_mem_kernel (p n k : ℕ) [Fact p.Prime]
     {g : Matrix.GeneralLinearGroup (Fin n) ℤ_[p]} (hg : g ∈ padicCongruenceKernel p n k) :
@@ -1022,18 +1091,22 @@ structure WagonerRegulatorTower (K : Type*) [AddGroup K] (p r : ℕ) where
   weight : ℕ
   /-- Congruence-level regulator homomorphism $K \to (\mathbb{Z}/p^m\mathbb{Z})^r$. -/
   levelHom : ∀ m : ℕ, K →+ (Fin r → ZMod (p ^ m))
+
 /-- Projective transition compatibility. -/
 def IsProjectiveRegulator {K : Type*} [AddGroup K] {p r : ℕ}
     (R : WagonerRegulatorTower K p r) : Prop :=
   ∀ (k m : ℕ) (hkm : k ≤ m) (x : K) (i : Fin r),
     ZMod.castHom (Nat.pow_dvd_pow p hkm) (ZMod (p ^ k)) (R.levelHom m x i) = R.levelHom k x i
+
 /-- Global $p$-adic regulator kernel $\bigcap_{m \ge 0} \ker(R_m)$. -/
 @[expose] def globalRegulatorKer {K : Type*} [AddGroup K] {p r : ℕ}
     (R : WagonerRegulatorTower K p r) : AddSubgroup K := ⨅ m : ℕ, (R.levelHom m).ker
+
 /-- Bounded-torsion relative kernel predicate. -/
 def HasKernelTorsionExponent {K : Type*} [AddGroup K] {p r : ℕ}
     (R : WagonerRegulatorTower K p r) (N : AddSubgroup K) (e : ℕ) : Prop :=
   1 ≤ e ∧ ∀ x ∈ globalRegulatorKer R, e • x ∈ N
+
 private theorem nsmul_pow_eq_of_cast_one_eq {p m : ℕ} [hp : Fact p.Prime] {a b : ZMod (p ^ (m + 1))}
     (hcast : ZMod.castHom (Nat.pow_dvd_pow p (show 1 ≤ m + 1 by omega)) (ZMod (p ^ 1)) a =
       ZMod.castHom (Nat.pow_dvd_pow p (show 1 ≤ m + 1 by omega)) (ZMod (p ^ 1)) b) :
@@ -1048,6 +1121,7 @@ private theorem nsmul_pow_eq_of_cast_one_eq {p m : ℕ} [hp : Fact p.Prime] {a b
   have hmul : ((p ^ m : ℕ) : ZMod (p ^ (m + 1))) * ((d.val : ℕ) : ZMod (p ^ (m + 1))) = 0 := by
     rw [hs, ← Nat.cast_mul, ← mul_assoc, ← pow_succ, Nat.cast_mul, ZMod.natCast_self, zero_mul]
   rwa [ZMod.natCast_zmod_val d, ← nsmul_eq_mul, smul_sub, sub_eq_zero] at hmul
+
 /-- **Borel–Wagoner Henselian / Nakayama Tower Surjectivity**: level-$1$ surjectivity implies
 surjectivity at every level $m \ge 0$. -/
 theorem levelHom_surjective_of_level_one {K : Type*} [AddGroup K] {p r : ℕ} [hp : Fact p.Prime]
@@ -1089,6 +1163,7 @@ theorem levelHom_surjective_of_level_one {K : Type*} [AddGroup K] {p r : ℕ} [h
       rw [hpy]
       change R.levelHom (m + 1) x₀ i + (v i - R.levelHom (m + 1) x₀ i) = v i
       abel
+
 /-- Exact level-$m$ regulator quotient cardinality $|K / \ker(R_m)| = p^{r m}$. -/
 theorem card_quotient_levelHom_ker_eq {K : Type*} [AddGroup K] {p r : ℕ} [Fact p.Prime]
     (R : WagonerRegulatorTower K p r) (hproj : IsProjectiveRegulator R)
@@ -1099,6 +1174,7 @@ theorem card_quotient_levelHom_ker_eq {K : Type*} [AddGroup K] {p r : ℕ} [Fact
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
   simp only [Fintype.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin, ZMod.card,
     ← pow_mul, mul_comm m r]
+
 /-- **Injectivity of the Divided $1$-Unit Logarithm Tower for $p \ge 3$**. -/
 theorem dividedOneUnitLogHom_tower_injective (p : ℕ) [Fact p.Prime] (hp3 : 3 ≤ p)
     {u : Additive (padicOneUnits p 1)}
@@ -1157,6 +1233,7 @@ theorem dividedOneUnitLogHom_tower_injective (p : ℕ) [Fact p.Prime] (hp3 : 3 �
     exact toZModPow_eq_zero_of_pow_le (by omega) _
   rw [htail, add_zero, ← hM₀_eq] at hlog0
   exact hM₀_spec hlog0
+
 /-- Wagoner's rank-$1$, weight-$1$ $K_1$-regulator tower. -/
 @[expose] def k1RegulatorTower (p n : ℕ) [Fact p.Prime] (hp3 : 3 ≤ p) :
     WagonerRegulatorTower (Additive (Matrix.GeneralLinearGroup (Fin n) ℤ_[p])) p 1 where
@@ -1165,6 +1242,7 @@ theorem dividedOneUnitLogHom_tower_injective (p : ℕ) [Fact p.Prime] (hp3 : 3 �
     { toFun := fun g _ ↦ wagonerK1RegulatorMod p n m hp3 g
       map_zero' := funext fun _ ↦ map_zero _
       map_add' := fun g h ↦ funext fun _ ↦ map_add _ g h }
+
 private theorem dividedScalarLogTrunc_mod_eq (p k L N : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (hLN : 2 * L ≤ N) (x : ℤ_[p]) :
     PadicInt.toZModPow L (dividedScalarLogTrunc p k N x) = dividedScalarLogMod p k L x := by
@@ -1177,6 +1255,7 @@ private theorem dividedScalarLogTrunc_mod_eq (p k L N : ℕ) [Fact p.Prime]
       rw [hsucc, map_add, ih,
         toZModPow_dividedCoeff_mul_eq_zero (by omega) (cauchy_exponent_bound hexp (by omega)),
         add_zero]
+
 private theorem zmod_cast_dividedScalarLogMod (p k L M : ℕ) [Fact p.Prime]
     (hexp : IsWagonerLogExponent p k) (hLM : L ≤ M) (x : ℤ_[p]) :
     ZMod.castHom (Nat.pow_dvd_pow p hLM) (ZMod (p ^ L)) (dividedScalarLogMod p k M x) =
@@ -1188,6 +1267,7 @@ private theorem zmod_cast_dividedScalarLogMod (p k L M : ℕ) [Fact p.Prime]
       (dividedScalarLogTrunc p k (2 * M) x) = dividedScalarLogMod p k L x
   rw [hcomp]
   exact dividedScalarLogTrunc_mod_eq p k L (2 * M) hexp (by omega) x
+
 /-- Projective coherence of `k1RegulatorTower`. -/
 theorem isProjectiveRegulator_k1RegulatorTower (p n : ℕ) [hp : Fact p.Prime] (hp3 : 3 ≤ p) :
     IsProjectiveRegulator (k1RegulatorTower p n hp3) := by
@@ -1221,6 +1301,7 @@ theorem isProjectiveRegulator_k1RegulatorTower (p n : ℕ) [hp : Fact p.Prime] (
           ZMod.castHom (Nat.pow_dvd_pow p hLM) (ZMod (p ^ L)) invM) := by
             rw [← mul_assoc, IsUnit.val_inv_mul hisuL, one_mul]
     _ = invL := by rw [hmul, mul_one]
+
 /-- **Surjectivity of Wagoner's Global $K_1$-Regulator Tower** for $p \ge 3$ and $n \ge 1$. -/
 theorem wagonerK1RegulatorMod_surjective (p n M : ℕ) [hp : Fact p.Prime] (hp3 : 3 ≤ p)
     (hn : 1 ≤ n) : Function.Surjective (wagonerK1RegulatorMod p n M hp3) := by
@@ -1270,6 +1351,7 @@ theorem wagonerK1RegulatorMod_surjective (p n M : ℕ) [hp : Fact p.Prime] (hp3 
   obtain ⟨g, hg⟩ := levelHom_surjective_of_level_one (k1RegulatorTower p n hp3)
     (isProjectiveRegulator_k1RegulatorTower p n hp3) hsurj1 M (fun _ ↦ b)
   exact ⟨g, congrFun hg 0⟩
+
 /-- **Kernel $(p - 1)$-Torsion Bound on `k1RegulatorTower`**: every $g \in \ker(R_{K_1})$ satisfies
 $(\det g)^{p-1} = 1$. -/
 theorem det_ker_k1RegulatorTower_pow_pred_eq_one (p n : ℕ) [hp : Fact p.Prime] (hp3 : 3 ≤ p)
@@ -1352,6 +1434,7 @@ theorem ground_zmod25_mercator_quadratic :
       hdiv1]
     rfl
   exact ⟨hscal1, hdiv1, hdiv7⟩
+
 /-- Concrete $2 \times 2$ matrix logarithm and $K_1$-regulator over $\mathbb{Z}_5$ modulo $25$. -/
 theorem ground_padic5_matrix_regulator_mod25 :
     have _ : Fact (Nat.Prime 5) := ⟨Nat.prime_def_lt'.mpr ⟨by omega, fun m hm2 hlt hdvd ↦ by
@@ -1369,6 +1452,7 @@ theorem ground_padic5_matrix_regulator_mod25 :
   change (padicMatrixLogMod 5 2 1 (2 * 1) (1 : Matrix (Fin 2) (Fin 2) ℤ_[5])).trace = (10 : ZMod 25)
   rw [hlin, map_one, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul, pow_one]
   rfl
+
 /-- Concrete $\mathbb{Z}_7$ divided logarithm, matrix trace-logarithm, and quotient index $49$. -/
 theorem ground_padic7_regulator_and_index :
     have _ : Fact (Nat.Prime 7) := ⟨Nat.prime_def_lt'.mpr ⟨by omega, fun m hm2 hlt hdvd ↦ by

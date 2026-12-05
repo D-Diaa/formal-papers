@@ -55,6 +55,7 @@ private theorem chromaticQuasisymPoly_eq_filter {V : Type*} [Fintype V] [Preorde
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
 private abbrev QRat : Type := RatFunc ℚ
+
 private noncomputable def qX : QRat := RatFunc.X
 
 private theorem qX_eq : qX = algebraMap (Polynomial ℚ) QRat Polynomial.X :=

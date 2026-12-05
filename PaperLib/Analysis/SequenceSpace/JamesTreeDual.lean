@@ -56,9 +56,11 @@ private lemma tendsto_sum_finset {ι : Type*} (s : Finset ι) {f : ι → ℕ �
       simp_rw [Finset.sum_insert ha]
       exact (hf a (Finset.mem_insert_self a t)).add
         (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma sqrt_four_mul (x : ℝ) : Real.sqrt (4 * x) = 2 * Real.sqrt x := by
   rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4), show (4 : ℝ) = 2 ^ 2 by norm_num,
     Real.sqrt_sq (by norm_num)]
+
 private lemma false_of_linear_le_sqrt {A B C : ℝ} (hA : 0 < A) (hB : 0 ≤ B) (hC : 0 < C)
     (h : ∀ M : ℕ, (M : ℝ) * A ≤ B * Real.sqrt (C * M)) : False := by
   obtain ⟨M, hM⟩ := exists_nat_gt (C * (B / A) ^ 2 + 1)
@@ -69,6 +71,7 @@ private lemma false_of_linear_le_sqrt {A B C : ℝ} (hA : 0 < A) (hB : 0 ≤ B) 
   have hsimp : C * (B / A) ^ 2 * ((M : ℝ) * A ^ 2) = B ^ 2 * (C * M) := by field_simp [hA.ne']
   rw [hsimp] at hmul; have hlt : (B * Real.sqrt (C * M)) ^ 2 < ((M : ℝ) * A) ^ 2 := by nlinarith
   nlinarith [mul_nonneg hB (Real.sqrt_nonneg (C * M)), show (0 : ℝ) ≤ (M : ℝ) * A by positivity]
+
 private lemma card_filter_interval_le_one {M : ℕ} {a b : Fin M → ℕ}
     (hsep : ∀ r₁ r₂ : Fin M, r₁ < r₂ → b r₁ < a r₂) (p : ℕ) :
     (Finset.univ.filter fun r : Fin M ↦ a r ≤ p ∧ p ≤ b r).card ≤ 1 := by
@@ -77,6 +80,7 @@ private lemma card_filter_interval_le_one {M : ℕ} {a b : Fin M → ℕ}
   by_contra hne; rcases lt_or_gt_of_ne hne with hlt | hlt
   · have := hsep r₁ r₂ hlt; omega
   · have := hsep r₂ r₁ hlt; omega
+
 private lemma sum_sq_segment_le_norm_sq (x : (TreeSpace Bool)) (F : Finset (Finset (List Bool)))
     (hseg : ∀ S ∈ F, IsTreeSegment S)
     (hdisj : (F : Set (Finset (List Bool))).PairwiseDisjoint id) :
@@ -85,12 +89,15 @@ private lemma sum_sq_segment_le_norm_sq (x : (TreeSpace Bool)) (F : Finset (Fins
   have hsq := Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _ :
     0 ≤ ∑ S ∈ F, (∑ u ∈ S, x u) ^ 2)
   nlinarith [Real.sqrt_nonneg (∑ S ∈ F, (∑ u ∈ S, x u) ^ 2), norm_nonneg x]
+
 private lemma jtBranchNode_eq (γ : ℕ → Bool) (n : ℕ) :
     treeBranchNode γ n = List.ofFn fun i : Fin n ↦ γ i :=
       congr_fun (congr_fun treeBranchNode_def γ) n
+
 private lemma getElem_jtBranchNode (γ : ℕ → Bool) {n i : ℕ} (hi : i < n) :
     (treeBranchNode γ n)[i]'(by rw [length_treeBranchNode]; exact hi) = γ i := by
       simp [jtBranchNode_eq]
+
 private lemma jtBranchNode_succ (γ : ℕ → Bool) (n : ℕ) :
     treeBranchNode γ (n + 1) = treeBranchNode γ n ++ [γ n] := by
   refine List.ext_getElem (by simp [length_treeBranchNode]) fun k hk1 _ ↦ ?_
@@ -98,16 +105,19 @@ private lemma jtBranchNode_succ (γ : ℕ → Bool) (n : ℕ) :
   · rw [List.getElem_append_left (by simp [hkn]), getElem_jtBranchNode γ hkn]
   · obtain rfl : k = n := by omega
     rw [List.getElem_append_right (by rw [length_treeBranchNode])]; simp [length_treeBranchNode]
+
 private lemma take_jtBranchNode (γ : ℕ → Bool) {m r : ℕ} (h : m ≤ r) :
     (treeBranchNode γ r).take m = treeBranchNode γ m := by
   simpa [length_treeBranchNode] using
     (prefix_iff_take_eq.mp ((treeBranchNode_prefix_iff γ).mpr h)).2
+
 private lemma jtBranchNode_ne_of_getElem {γ γ' : ℕ → Bool} {k n : ℕ} (hk : γ k ≠ γ' k)
     (hkn : k < n) : treeBranchNode γ n ≠ treeBranchNode γ' n := fun heq ↦ by
   have h1 := getElem_jtBranchNode γ hkn; have h2 := getElem_jtBranchNode γ' hkn
   exact hk (h1.symm.trans ((by simp [heq] :
     (treeBranchNode γ n)[k]'(by rw [length_treeBranchNode]; exact hkn) =
     (treeBranchNode γ' n)[k]'(by rw [length_treeBranchNode]; exact hkn)).trans h2))
+
 private lemma exists_Icc_branch_mem_segment (γ : ℕ → Bool) {S : Finset (List Bool)}
     (hS : IsTreeSegment S) (hne : ∃ i : ℕ, treeBranchNode γ i ∈ S) :
     ∃ a b : ℕ, a ≤ b ∧ ∀ i : ℕ, treeBranchNode γ i ∈ S ↔ a ≤ i ∧ i ≤ b := by
@@ -241,6 +251,7 @@ private lemma norm_alternating_branch_diff_le (γ : ℕ → Bool) (k : ℕ) (m n
       _ ≤ 2 * ((2 * k : ℕ) : ℝ) := by gcongr; exact hcard_sum.trans hA_card
       _ = 4 * (k : ℝ) := by push_cast; ring
   exact (Real.sqrt_le_sqrt htot).trans_eq (sqrt_four_mul k)
+
 private lemma cauchySeq_branch_eval (γ : ℕ → Bool) (f : StrongDual ℝ (TreeSpace Bool)) :
     CauchySeq (fun n : ℕ ↦ f (treeBasisVec (treeBranchNode γ n))) := by
   by_contra hnot; rw [Metric.cauchySeq_iff] at hnot; push Not at hnot
@@ -286,6 +297,7 @@ private lemma cauchySeq_branch_eval (γ : ℕ → Bool) (f : StrongDual ℝ (Tre
       (Finset.sum_le_sum fun j _ ↦ hseq_eps j.1)
   exact hfz_lb.trans <| (le_abs_self _).trans <| (Real.norm_eq_abs _).symm.trans_le <|
     (ContinuousLinearMap.le_opNorm f z).trans (mul_le_mul_of_nonneg_left hz_norm (norm_nonneg f))
+
 private lemma tendsto_limUnder_branch_eval (γ : ℕ → Bool) (f : StrongDual ℝ (TreeSpace Bool)) :
     Tendsto (fun n : ℕ ↦ f (treeBasisVec (treeBranchNode γ n))) atTop
       (𝓝 (limUnder atTop fun n : ℕ ↦ f (treeBasisVec (treeBranchNode γ n)))) := by
@@ -336,6 +348,7 @@ theorem tendsto_jtBranchEval (γ : ℕ → Bool) (f : StrongDual ℝ (TreeSpace 
   exact le_antisymm (LinearMap.mkContinuous_norm_le _ zero_le_one _) <| by
     simpa [jtBranchEval_jtBranchFunctional, norm_treeBranchFunctional] using
       ContinuousLinearMap.le_opNorm (jtBranchEval γ) (treeBranchFunctional γ)
+
 private lemma exists_level_injOn (F : Finset (ℕ → Bool)) (n : ℕ) :
     ∃ m : ℕ, n ≤ m ∧ Set.InjOn (fun γ ↦ treeBranchNode γ m) (F : Set (ℕ → Bool)) := by
   classical
@@ -361,6 +374,7 @@ private lemma exists_level_injOn (F : Finset (ℕ → Bool)) (n : ℕ) :
           (le_max_right _ _)))
       · exact hinj₁ ha hb (by
           dsimp only; rw [← take_jtBranchNode a hm₁_le, ← take_jtBranchNode b hm₁_le, heq])
+
 private lemma injOn_jtBranchNode_mono {F : Finset (ℕ → Bool)} {m r : ℕ} (hmr : m ≤ r)
     (hinj : Set.InjOn (fun γ ↦ treeBranchNode γ m) (F : Set (ℕ → Bool))) :
     Set.InjOn (fun γ ↦ treeBranchNode γ r) (F : Set (ℕ → Bool)) := fun a ha b hb heq ↦ by
@@ -425,9 +439,11 @@ theorem sum_sq_jtBranchEval_le (F : Finset (ℕ → Bool)) (n : ℕ) (f : Strong
 private lemma norm_jtSubtreeProj_le (v : List Bool) : ‖jtSubtreeProj v‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ by
     simpa using norm_jtSubtreeProj_apply_le v x
+
 private lemma jtSubtreeProj_idem (v : List Bool) (x : (TreeSpace Bool)) :
     jtSubtreeProj v (jtSubtreeProj v x) = jtSubtreeProj v x :=
   treeSpace_ext fun u ↦ by simp only [jtSubtreeProj_apply]; split_ifs <;> rfl
+
 private lemma norm_comp_jtSubtreeProj_mono {u v : List Bool} (huv : u <+: v)
     (f : StrongDual ℝ (TreeSpace Bool)) :
     ‖f.comp (jtSubtreeProj v)‖ ≤ ‖f.comp (jtSubtreeProj u)‖ := by
@@ -437,21 +453,28 @@ private lemma norm_comp_jtSubtreeProj_mono {u v : List Bool} (huv : u <+: v)
       simp only [jtSubtreeProj_apply]; by_cases hw : v <+: w <;> simp [hw, fun h ↦ huv.trans h]
   rw [hcomp]; exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
     (mul_le_of_le_one_right (norm_nonneg _) (norm_jtSubtreeProj_le v))
+
 private lemma norm_comp_jtSubtreeProj_branch_antitone (γ : ℕ → Bool)
     (f : StrongDual ℝ (TreeSpace Bool)) :
     Antitone (fun n : ℕ ↦ ‖f.comp (jtSubtreeProj (treeBranchNode γ n))‖) :=
   fun _ _ hmn ↦ norm_comp_jtSubtreeProj_mono ((treeBranchNode_prefix_iff γ).mpr hmn) f
+
 private abbrev jtOffBranch (γ : ℕ → Bool) (k : ℕ) : List Bool := treeBranchNode γ k ++ [!(γ k)]
+
 private lemma length_jtOffBranch (γ : ℕ → Bool) (k : ℕ) : (jtOffBranch γ k).length = k + 1 := by
   simp [length_treeBranchNode]
+
 private lemma jtOffBranch_injective (γ : ℕ → Bool) : Function.Injective (jtOffBranch γ) :=
   fun _ _ h ↦ by simpa [length_jtOffBranch] using congrArg List.length h
+
 private lemma getElem_jtOffBranch_lt (γ : ℕ → Bool) {k i : ℕ} (hi : i < k) :
     (jtOffBranch γ k)[i]'(by rw [length_jtOffBranch]; omega) = γ i := by
   rw [List.getElem_append_left (by rw [length_treeBranchNode]; exact hi), getElem_jtBranchNode γ hi]
+
 private lemma getElem_jtOffBranch_self (γ : ℕ → Bool) (k : ℕ) :
     (jtOffBranch γ k)[k]'(by rw [length_jtOffBranch]; omega) = !(γ k) := by
   rw [List.getElem_append_right (by rw [length_treeBranchNode])]; simp [length_treeBranchNode]
+
 private lemma not_prefix_jtOffBranch_of_ne (γ : ℕ → Bool) {i j : ℕ} (hij : i ≠ j) :
     ¬ (jtOffBranch γ i <+: jtOffBranch γ j) := fun hpre ↦ by
   have hlen := hpre.length_le; rw [length_jtOffBranch, length_jtOffBranch] at hlen
@@ -463,16 +486,19 @@ private lemma not_prefix_jtOffBranch_of_ne (γ : ℕ → Bool) {i j : ℕ} (hij 
   have hval := Option.some.inj hget
   rw [getElem_jtOffBranch_lt γ hlt, getElem_jtOffBranch_self γ i] at hval
   cases h : γ i <;> simp [h] at hval
+
 private lemma pairwiseIncomparable_image_jtOffBranch (γ : ℕ → Bool) (I : Finset ℕ) :
     PairwiseIncomparable (I.image (jtOffBranch γ)) := by
   rw [pairwiseIncomparable_def]; intro v hv w hw hne
   obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hv; obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hw
   exact not_prefix_jtOffBranch_of_ne γ fun h ↦ hne (congrArg _ h)
+
 private lemma isOrderConvex_branch (γ : ℕ → Bool) :
     IsOrderConvex {u : List Bool | u = treeBranchNode γ u.length} := by
   rw [isOrderConvex_def]; intro _ u t _ ht _ hut
   change u = treeBranchNode γ u.length; change t = treeBranchNode γ t.length at ht
   exact (eq_treeBranchNode_of_prefix γ (ht ▸ hut)).1
+
 private lemma jtProj_branch_apply (γ : ℕ → Bool) (x : (TreeSpace Bool)) (u : List Bool) :
     jtProj {w : List Bool | w = treeBranchNode γ w.length} (isOrderConvex_branch γ) x u =
       if u = treeBranchNode γ u.length then x u else 0 := by
@@ -536,6 +562,7 @@ private lemma decomp_branch_offBranch (γ : ℕ → Bool) {n m : ℕ} (x : (Tree
         simp [hbk_pre]
     · exact hzero_of (hx_len u (not_lt.mp hlen))
   · exact hzero_of (hx_pre u hpre)
+
 private lemma norm_sum_zeroSum_branchBlocks_le (γ : ℕ → Bool) (M : ℕ) (a b : Fin M → ℕ)
     (y : Fin M → (TreeSpace Bool)) (hab : ∀ r : Fin M, a r ≤ b r)
     (hsep : ∀ r₁ r₂ : Fin M, r₁ < r₂ → b r₁ < a r₂)
@@ -620,6 +647,7 @@ private lemma exists_finSupp_subtree_approx (h : StrongDual ℝ (TreeSpace Bool)
       linarith
     have hmul := mul_le_mul_of_nonneg_left hgu' hg_pos.le
     rw [← mul_assoc, mul_inv_cancel₀ hg_pos.ne', one_mul] at hmul; simpa [g, mul_comm] using hmul
+
 private lemma tendsto_norm_comp_jtSubtreeProj_branch_of_eval_eq_zero (γ : ℕ → Bool)
     (h : StrongDual ℝ (TreeSpace Bool)) (h0 : jtBranchEval γ h = 0) :
     Tendsto (fun n : ℕ ↦ ‖h.comp (jtSubtreeProj (treeBranchNode γ n))‖) atTop (𝓝 0) := by
@@ -758,6 +786,7 @@ private lemma tendsto_norm_comp_jtSubtreeProj_branch_of_eval_eq_zero (γ : ℕ �
       (Finset.sum_le_sum fun r _ ↦ hnext_val (aF r) (ha_ge r))
   exact hhz_lb.trans <| (le_abs_self _).trans <| (Real.norm_eq_abs _).symm.trans_le <|
     (ContinuousLinearMap.le_opNorm h _).trans (mul_le_mul_of_nonneg_left hz_norm (norm_nonneg h))
+
 private lemma norm_jtBranchFunctional_comp_jtSubtreeProj (γ : ℕ → Bool) (n : ℕ) :
     ‖(treeBranchFunctional γ).comp (jtSubtreeProj (treeBranchNode γ n))‖ = 1 := by
   refine le_antisymm ((ContinuousLinearMap.opNorm_comp_le _ _).trans <| by
@@ -857,6 +886,7 @@ private lemma konig_listBool {P : List Bool → Prop}
   have heq : node n = w := by
     simpa [List.eq_nil_of_length_eq_zero (by omega : r.length = 0)] using hr
   rwa [← hnode_eq n, heq]
+
 private lemma exists_level_norm_comp_jtSubtreeProj_lt (h : StrongDual ℝ (TreeSpace Bool))
     {δ : ℝ} (hδ : ∀ γ : ℕ → Bool, |jtBranchEval γ h| < δ) :
     ∃ N : ℕ, ∀ v ∈ jtLevel N, ‖h.comp (jtSubtreeProj v)‖ < δ := by
@@ -869,13 +899,16 @@ private lemma exists_level_norm_comp_jtSubtreeProj_lt (h : StrongDual ℝ (TreeS
 
 private def jtBranchSqSup (h : StrongDual ℝ (TreeSpace Bool)) : ℝ :=
   sSup {r : ℝ | ∃ F : Finset (ℕ → Bool), r = ∑ γ ∈ F, (jtBranchEval γ h) ^ 2}
+
 private lemma jtBranchSqSup_nonempty (h : StrongDual ℝ (TreeSpace Bool)) :
     {r : ℝ | ∃ F : Finset (ℕ → Bool), r = ∑ γ ∈ F, (jtBranchEval γ h) ^ 2}.Nonempty :=
   ⟨0, ∅, by simp⟩
+
 private lemma sum_sq_le_jtBranchSqSup (F : Finset (ℕ → Bool)) (h : StrongDual ℝ (TreeSpace Bool)) :
     ∑ γ ∈ F, (jtBranchEval γ h) ^ 2 ≤ jtBranchSqSup h :=
   le_csSup ⟨‖h.comp (jtProjGe 0)‖ ^ 2, by rintro _ ⟨G, rfl⟩; exact sum_sq_jtBranchEval_le G 0 h⟩
     ⟨F, rfl⟩
+
 private lemma jtBranchEval_sub_finset_sum (h : StrongDual ℝ (TreeSpace Bool))
     (F : Finset (ℕ → Bool)) (γ : ℕ → Bool) [Decidable (γ ∈ F)] :
     jtBranchEval γ (h - ∑ γ' ∈ F, jtBranchEval γ' h • treeBranchFunctional γ') =
@@ -887,6 +920,7 @@ private lemma jtBranchEval_sub_finset_sum (h : StrongDual ℝ (TreeSpace Bool))
     simp [hγ]
   · rw [Finset.sum_eq_zero fun γ' hγ' ↦ by simp [show γ ≠ γ' from fun heq ↦ hγ (heq ▸ hγ')]]
     simp [hγ]
+
 private lemma jtBranchFunctional_comp_jtSubtreeProj_eq_zero {γ : ℕ → Bool} {v : List Bool}
     (hne : v ≠ treeBranchNode γ v.length) :
     (treeBranchFunctional γ).comp (jtSubtreeProj v) = 0 := by
@@ -895,6 +929,7 @@ private lemma jtBranchFunctional_comp_jtSubtreeProj_eq_zero {γ : ℕ → Bool} 
     (tendsto_atTop_of_eventually_const (i₀ := 0) fun N _ ↦ Finset.sum_eq_zero fun k _ ↦ ?_)
   rw [jtSubtreeProj_apply, ← jtBranchNode_eq]
   simp [show ¬ (v <+: treeBranchNode γ k) from fun hp ↦ hne (eq_treeBranchNode_of_prefix γ hp).1]
+
 private lemma exists_band_vector (h : StrongDual ℝ (TreeSpace Bool)) {Δ : ℝ} (hΔ : 0 < Δ)
     (hgap : ∀ n : ℕ, jtBranchSqSup h + Δ ^ 2 ≤ ‖h.comp (jtProjGe n)‖ ^ 2)
     (m : ℕ) {ε : ℝ} (hε : 0 < ε) :
@@ -1016,10 +1051,12 @@ private lemma exists_band_vector (h : StrongDual ℝ (TreeSpace Bool)) {Δ : ℝ
         rw [treeSpace_sum_apply]
         exact Finset.sum_eq_zero fun v hv ↦ by simp [hyv_pre v u (hex v hv u hu)], abs_zero]
       exact hε.le
+
 private lemma sum_half_pow_le_one (M : ℕ) : ∑ k ∈ Finset.range M, (1 / 2 : ℝ) ^ (k + 1) ≤ 1 := by
   have hform (N : ℕ) : ∑ k ∈ Finset.range N, (1 / 2 : ℝ) ^ (k + 1) = 1 - (1 / 2 : ℝ) ^ N := by
     induction N with | zero => simp | succ N ih => rw [Finset.sum_range_succ, ih, pow_succ]; ring
   rw [hform M]; linarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) M]
+
 private lemma norm_sum_band_vectors_le (M : ℕ) (m n : ℕ → ℕ) (x : ℕ → (TreeSpace Bool))
     (hmn : ∀ k : ℕ, m k ≤ n k) (hnm : ∀ k : ℕ, n k < m (k + 1)) (hnorm : ∀ k : ℕ, ‖x k‖ ≤ 1)
     (hsupp : ∀ k : ℕ, ∀ u : List Bool, (u.length < n k ∨ m (k + 1) ≤ u.length) → x k u = 0)
@@ -1146,6 +1183,7 @@ private lemma norm_sum_band_vectors_le (M : ℕ) (m n : ℕ → ℕ) (x : ℕ �
   exact (Real.sqrt_le_sqrt (by
     rw [hsum_F_eq]; exact (Finset.sum_le_sum hFj_bound).trans_eq (by simp; ring))).trans_eq
     (sqrt_four_mul M)
+
 private lemma iInf_norm_comp_jtProjGe_sq_le_jtBranchSqSup (h : StrongDual ℝ (TreeSpace Bool)) :
     (⨅ n : ℕ, ‖h.comp (jtProjGe n)‖ ^ 2) ≤ jtBranchSqSup h := by
   by_contra hlt; push Not at hlt

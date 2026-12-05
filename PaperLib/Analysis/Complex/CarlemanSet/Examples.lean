@@ -744,7 +744,7 @@ theorem isClosed_gaierCarlemanSet : IsClosed gaierCarlemanSet := by
           tendsto_nhds_unique (him_tendsto.congr' him_eq_ev) tendsto_const_nhds
         exact ⟨hre_nonneg, Or.inr (Or.inr ⟨z.re, hgt1.le, Complex.ext rfl hzim⟩)⟩
 
-/-- Gaier's Carleman set `PaperLib.Complex.gaierCarlemanSet` has empty interior. -/
+/-- The complement of `gaierCarlemanSet ∩ closedBall (0 : ℂ) R` is connected for `0 ≤ R`. -/
 @[simp] theorem interior_gaierCarlemanSet : interior gaierCarlemanSet = ∅ := by
   ext z
   simp only [mem_interior_iff_mem_nhds, Metric.mem_nhds_iff, mem_empty_iff_false, iff_false,

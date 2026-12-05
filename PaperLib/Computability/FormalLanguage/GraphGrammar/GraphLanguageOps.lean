@@ -183,10 +183,12 @@ def joinTwoGraph (G₁ : Graph V₁ E₁) (v₁ : V₁) (G₂ : Graph V₂ E₂)
 @[simp] theorem vertexSet_joinTwoGraph (G₁ : Graph V₁ E₁) (v₁ : V₁) (G₂ : Graph V₂ E₂) (v₂ : V₂)
     (hv₁ : v₁ ∈ V(G₁)) (hv₂ : v₂ ∈ V(G₂)) :
     V(joinTwoGraph G₁ v₁ G₂ v₂ hv₁ hv₂) = Sum.inl '' V(G₁) ∪ Sum.inr '' V(G₂) := by rfl
+
 @[simp] theorem edgeSet_joinTwoGraph (G₁ : Graph V₁ E₁) (v₁ : V₁) (G₂ : Graph V₂ E₂) (v₂ : V₂)
     (hv₁ : v₁ ∈ V(G₁)) (hv₂ : v₂ ∈ V(G₂)) :
     E(joinTwoGraph G₁ v₁ G₂ v₂ hv₁ hv₂) =
       Sum.inl '' E(G₁) ∪ (Sum.inr ∘ Sum.inl) '' E(G₂) ∪ {Sum.inr (Sum.inr ())} := by rfl
+
 theorem isLink_joinTwoGraph (G₁ : Graph V₁ E₁) (v₁ : V₁) (G₂ : Graph V₂ E₂) (v₂ : V₂)
     (hv₁ : v₁ ∈ V(G₁)) (hv₂ : v₂ ∈ V(G₂)) (e : E₁ ⊕ E₂ ⊕ Unit) (x y : V₁ ⊕ V₂) :
     (joinTwoGraph G₁ v₁ G₂ v₂ hv₁ hv₂).IsLink e x y ↔
@@ -195,6 +197,7 @@ theorem isLink_joinTwoGraph (G₁ : Graph V₁ E₁) (v₁ : V₁) (G₂ : Graph
         G₂.IsLink e₂ x₂ y₂) ∨
       (e = Sum.inr (Sum.inr ()) ∧
         ((x = Sum.inl v₁ ∧ y = Sum.inr v₂) ∨ (x = Sum.inr v₂ ∧ y = Sum.inl v₁))) := Iff.rfl
+
 @[simp] theorem isFinite_joinTwoGraph (G₁ : Graph V₁ E₁) (v₁ : V₁) (G₂ : Graph V₂ E₂) (v₂ : V₂)
     (hv₁ : v₁ ∈ V(G₁)) (hv₂ : v₂ ∈ V(G₂)) :
     PaperLib.Graph.IsFinite (joinTwoGraph G₁ v₁ G₂ v₂ hv₁ hv₂) ↔
@@ -241,6 +244,7 @@ def joinTwoEdgeEquiv {S₁ : Set E₁} {S₂ : Set E₂} {T₁ : Set E₃} {T₂
     (f₁ : S₁ ≃ T₁) (f₂ : S₂ ≃ T₂) (e₁ : E₁) (he : Sum.inl e₁ ∈ U₁) :
     (joinTwoEdgeEquiv hU₁ hU₂ f₁ f₂ ⟨Sum.inl e₁, he⟩).1 =
       Sum.inl (f₁ ⟨e₁, by rw [hU₁] at he; simpa using he⟩).1 := by rfl
+
 @[simp] theorem joinTwoEdgeEquiv_inr_inl {S₁ : Set E₁} {S₂ : Set E₂} {T₁ : Set E₃} {T₂ : Set E₄}
     {U₁ : Set (E₁ ⊕ E₂ ⊕ Unit)} {U₂ : Set (E₃ ⊕ E₄ ⊕ Unit)}
     (hU₁ : U₁ = Sum.inl '' S₁ ∪ (Sum.inr ∘ Sum.inl) '' S₂ ∪ {Sum.inr (Sum.inr ())})
@@ -248,6 +252,7 @@ def joinTwoEdgeEquiv {S₁ : Set E₁} {S₂ : Set E₂} {T₁ : Set E₃} {T₂
     (f₁ : S₁ ≃ T₁) (f₂ : S₂ ≃ T₂) (e₂ : E₂) (he : Sum.inr (Sum.inl e₂) ∈ U₁) :
     (joinTwoEdgeEquiv hU₁ hU₂ f₁ f₂ ⟨Sum.inr (Sum.inl e₂), he⟩).1 =
       Sum.inr (Sum.inl (f₂ ⟨e₂, by rw [hU₁] at he; simpa using he⟩).1) := by rfl
+
 @[simp] theorem joinTwoEdgeEquiv_bridge {S₁ : Set E₁} {S₂ : Set E₂} {T₁ : Set E₃} {T₂ : Set E₄}
     {U₁ : Set (E₁ ⊕ E₂ ⊕ Unit)} {U₂ : Set (E₃ ⊕ E₄ ⊕ Unit)}
     (hU₁ : U₁ = Sum.inl '' S₁ ∪ (Sum.inr ∘ Sum.inl) '' S₂ ∪ {Sum.inr (Sum.inr ())})
@@ -348,11 +353,13 @@ def starJoinGraphs (gs : List (Graph ℕ ℕ)) (vs : Fin gs.length → ℕ)
     (hvs : ∀ i, vs i ∈ V(gs[i])) :
     V(starJoinGraphs gs vs hvs) = Sum.inl '' V(PaperLib.Graph.listSumGraph gs) ∪ {Sum.inr ()} := by
   rfl
+
 @[simp] theorem edgeSet_starJoinGraphs (gs : List (Graph ℕ ℕ)) (vs : Fin gs.length → ℕ)
     (hvs : ∀ i, vs i ∈ V(gs[i])) :
     E(starJoinGraphs gs vs hvs) =
       Sum.inl '' E(PaperLib.Graph.listSumGraph gs) ∪ Set.range Sum.inr := by
   rfl
+
 theorem isLink_starJoinGraphs (gs : List (Graph ℕ ℕ)) (vs : Fin gs.length → ℕ)
     (hvs : ∀ i, vs i ∈ V(gs[i])) (e : (ℕ × ℕ) ⊕ Fin gs.length) (x y : (ℕ × ℕ) ⊕ Unit) :
     (starJoinGraphs gs vs hvs).IsLink e x y ↔
@@ -361,6 +368,7 @@ theorem isLink_starJoinGraphs (gs : List (Graph ℕ ℕ)) (vs : Fin gs.length �
       (∃ i : Fin gs.length, e = Sum.inr i ∧
         ((x = Sum.inr () ∧ y = Sum.inl (i.1, vs i)) ∨
           (x = Sum.inl (i.1, vs i) ∧ y = Sum.inr ()))) := Iff.rfl
+
 theorem isFinite_starJoinGraphs (gs : List (Graph ℕ ℕ)) (vs : Fin gs.length → ℕ)
     (hvs : ∀ i, vs i ∈ V(gs[i])) :
     PaperLib.Graph.IsFinite (starJoinGraphs gs vs hvs) ↔ ∀ g ∈ gs, PaperLib.Graph.IsFinite g := by
@@ -487,10 +495,12 @@ def starConcatPosUnderlying (L : Set (Graph ℕ ℕ)) : Set (Graph ℕ ℕ) :=
 theorem mem_disjointSumLang_iff {L₁ L₂ : Set (LabeledGraph VLab ELab ℕ ℕ)}
     {G : LabeledGraph VLab ELab ℕ ℕ} :
     G ∈ disjointSumLang L₁ L₂ ↔ ∃ G₁ ∈ L₁, ∃ G₂ ∈ L₂, (G₁.sumGraph G₂).IsIso G := Iff.rfl
+
 theorem mem_kleeneSumLang_iff {L : Set (LabeledGraph VLab ELab ℕ ℕ)}
     {G : LabeledGraph VLab ELab ℕ ℕ} :
     G ∈ kleeneSumLang L ↔ ∃ gs : List (LabeledGraph VLab ELab ℕ ℕ), (∀ g ∈ gs, g ∈ L) ∧
       (LabeledGraph.listSumGraph gs (G.vLabel 0) (G.eLabel 0)).IsIso G := Iff.rfl
+
 theorem mem_kleeneSumLang_iff_with {L : Set (LabeledGraph VLab ELab ℕ ℕ)}
     {G : LabeledGraph VLab ELab ℕ ℕ} (s₀ : VLab) (g₀ : ELab) :
     G ∈ kleeneSumLang L ↔ ∃ gs : List (LabeledGraph VLab ELab ℕ ℕ), (∀ g ∈ gs, g ∈ L) ∧
@@ -499,21 +509,26 @@ theorem mem_kleeneSumLang_iff_with {L : Set (LabeledGraph VLab ELab ℕ ℕ)}
     (LabeledGraph.listSumGraph_relabel_fallback gs s₀ (G.vLabel 0) g₀ (G.eLabel 0)) hi⟩,
    fun ⟨gs, hm, hi⟩ ↦ ⟨gs, hm, LabeledGraph.isIso_trans
     (LabeledGraph.listSumGraph_relabel_fallback gs (G.vLabel 0) s₀ (G.eLabel 0) g₀) hi⟩⟩
+
 theorem mem_kleeneSumPosLang_iff {L : Set (LabeledGraph VLab ELab ℕ ℕ)}
     {G : LabeledGraph VLab ELab ℕ ℕ} :
     G ∈ kleeneSumPosLang L ↔ ∃ gs : List (LabeledGraph VLab ELab ℕ ℕ),
       gs ≠ [] ∧ (∀ g ∈ gs, g ∈ L) ∧
         (LabeledGraph.listSumGraph gs (G.vLabel 0) (G.eLabel 0)).IsIso G := Iff.rfl
+
 theorem mem_underlyingLang_iff {L : Set (LabeledGraph VLab ELab ℕ ℕ)} {G : Graph ℕ ℕ} :
     G ∈ underlyingLang L ↔ ∃ H ∈ L, Nonempty (H.graph.Iso G) := Iff.rfl
+
 theorem mem_chainConcatUnderlying_iff {L₁ L₂ : Set (Graph ℕ ℕ)} {G : Graph ℕ ℕ} :
     G ∈ chainConcatUnderlying L₁ L₂ ↔ ∃ G₁ ∈ L₁, ∃ G₂ ∈ L₂, ∃ v₁ v₂,
       ∃ (hv₁ : v₁ ∈ V(G₁)) (hv₂ : v₂ ∈ V(G₂)),
         Nonempty ((joinTwoGraph G₁ v₁ G₂ v₂ hv₁ hv₂).Iso G) := Iff.rfl
+
 theorem mem_starConcatUnderlying_iff {L : Set (Graph ℕ ℕ)} {G : Graph ℕ ℕ} :
     G ∈ starConcatUnderlying L ↔ ∃ gs : List (Graph ℕ ℕ), (∀ g ∈ gs, g ∈ L) ∧
       ∃ vs : Fin gs.length → ℕ, ∃ hvs : ∀ i, vs i ∈ V(gs[i]),
         Nonempty ((starJoinGraphs gs vs hvs).Iso G) := Iff.rfl
+
 theorem mem_starConcatPosUnderlying_iff {L : Set (Graph ℕ ℕ)} {G : Graph ℕ ℕ} :
     G ∈ starConcatPosUnderlying L ↔ ∃ gs : List (Graph ℕ ℕ), gs ≠ [] ∧ (∀ g ∈ gs, g ∈ L) ∧
       ∃ vs : Fin gs.length → ℕ, ∃ hvs : ∀ i, vs i ∈ V(gs[i]),
@@ -521,6 +536,7 @@ theorem mem_starConcatPosUnderlying_iff {L : Set (Graph ℕ ℕ)} {G : Graph ℕ
 
 theorem kleeneSumPosLang_subset_kleeneSumLang (L : Set (LabeledGraph VLab ELab ℕ ℕ)) :
     kleeneSumPosLang L ⊆ kleeneSumLang L := fun _ ⟨gs, _, hm, hi⟩ ↦ ⟨gs, hm, hi⟩
+
 theorem starConcatPosUnderlying_subset_starConcatUnderlying (L : Set (Graph ℕ ℕ)) :
     starConcatPosUnderlying L ⊆ starConcatUnderlying L :=
   fun _ ⟨gs, _, hm, vs, hvs, hi⟩ ↦ ⟨gs, hm, vs, hvs, hi⟩
@@ -732,6 +748,7 @@ def ofEdgeList (V : Set ℕ) (es : List (ℕ × ℕ)) (hes : ∀ p ∈ es, p.1 �
 /-- Two-vertex path multigraph `P₂` on `(ℕ, ℕ)` with vertices `{0, 1}` and edge `0` linking `0`
 and `1`. -/
 def pathTwoGraph : Graph ℕ ℕ := _root_.Graph.banana 0 1 {0}
+
 @[simp] theorem isFinite_pathTwoGraph : PaperLib.Graph.IsFinite pathTwoGraph :=
   PaperLib.Graph.isFinite_banana.mpr (Set.finite_singleton 0)
 

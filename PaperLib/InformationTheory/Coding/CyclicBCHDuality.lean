@@ -1331,6 +1331,7 @@ end KaiZhu
 section ConcreteWitnesses
 
 private local instance instFactPrimeTwoBCHDual : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 private local instance instFactPrimeThreeBCHDual : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Positive AKS witness at the odd-exponent boundary: over `ZMod 2` at `m = 3, n = 7, δ = 3`

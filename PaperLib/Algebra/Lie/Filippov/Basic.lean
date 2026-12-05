@@ -94,10 +94,12 @@ def IsNLieBracket (B : (Fin (m + 1) → A) →ₘₗ[R] A) : Prop :=
   (∀ (v : Fin (m + 1) → A) (i j : Fin (m + 1)), i ≠ j → v i = v j → B v = 0) ∧
     (∀ (x : Fin m → A) (y : Fin (m + 1) → A),
       B (Fin.snoc x (B y)) = ∑ i : Fin (m + 1), B (Function.update y i (B (Fin.snoc x (y i)))))
+
 /-- Definitional unfolding of `PaperLib.MultilinearMap.IsNLieBracket`. -/
 theorem isNLieBracket_def (B : (Fin (m + 1) → A) →ₘₗ[R] A) :
     IsNLieBracket B = ((∀ v i j, i ≠ j → v i = v j → B v = 0) ∧ ∀ x y,
       B (Fin.snoc x (B y)) = ∑ i, B (Function.update y i (B (Fin.snoc x (y i))))) := by rfl
+
 /-- The zero `(m + 1)`-multilinear map is an `n`-Lie bracket. -/
 theorem isNLieBracket_zero : IsNLieBracket (0 : (Fin (m + 1) → A) →ₘₗ[R] A) :=
   ⟨fun _ _ _ _ _ ↦ rfl, fun _ _ ↦ by simp⟩
@@ -109,9 +111,11 @@ variable {B : (Fin (m + 1) → A) →ₘₗ[R] A}
 @[grind =] theorem isNLieBracket_iff :
     IsNLieBracket B ↔ (∀ v i j, i ≠ j → v i = v j → B v = 0) ∧ ∀ x y,
       B (Fin.snoc x (B y)) = ∑ i, B (Function.update y i (B (Fin.snoc x (y i)))) := Iff.rfl
+
 /-- Alternating vanishing of an `n`-Lie bracket on tuples with repeated distinct entries. -/
 theorem IsNLieBracket.map_eq_zero_of_eq (hB : IsNLieBracket B) {v : Fin (m + 1) → A}
     {i j : Fin (m + 1)} (hij : i ≠ j) (hv : v i = v j) : B v = 0 := hB.1 v i j hij hv
+
 /-- The Filippov–Jacobi identity for an `n`-Lie bracket. -/
 theorem IsNLieBracket.filippov_jacobi (hB : IsNLieBracket B) (x : Fin m → A)
     (y : Fin (m + 1) → A) :
@@ -124,6 +128,7 @@ private def toAlternatingMapOfNLie (hB : IsNLieBracket B) : A [⋀^Fin (m + 1)]�
 theorem IsNLieBracket.map_swap (hB : IsNLieBracket B) (v : Fin (m + 1) → A)
     {i j : Fin (m + 1)} (hij : i ≠ j) :
     B (v ∘ Equiv.swap i j) = -B v := (toAlternatingMapOfNLie hB).map_swap v hij
+
 /-- Scalar multiples of an `n`-Lie bracket remain `n`-Lie brackets. -/
 theorem IsNLieBracket.smul (hB : IsNLieBracket B) (r : R) : IsNLieBracket (r • B) := by
   refine ⟨fun v i j hij hv ↦ by simp [hB.map_eq_zero_of_eq hij hv], fun x y ↦ ?_⟩
@@ -136,6 +141,7 @@ theorem IsNLieBracket.smul (hB : IsNLieBracket B) (r : R) : IsNLieBracket (r •
   simp only [smul_apply]
   rw [hsnoc, B.map_update_smul, hu, hB.filippov_jacobi x y, Finset.smul_sum, Finset.smul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [B.map_update_smul]
+
 /-- Negation of an `n`-Lie bracket is an `n`-Lie bracket. -/
 theorem IsNLieBracket.neg (hB : IsNLieBracket B) : IsNLieBracket (-B) := by
   simpa using hB.smul (-1 : R)
@@ -154,9 +160,11 @@ variable {α : Type*}
 private lemma vec3_eq_update₀ (x' x y z : α) :
     (![x', y, z] : Fin 3 → α) = Function.update (![x, y, z] : Fin 3 → α) 0 x' := by
   ext ⟨_ | _ | _ | k, hk⟩ <;> simp [Function.update]
+
 private lemma vec3_eq_update₁ (x y' y z : α) :
     (![x, y', z] : Fin 3 → α) = Function.update (![x, y, z] : Fin 3 → α) 1 y' := by
   ext ⟨_ | _ | _ | k, hk⟩ <;> simp [Function.update]
+
 private lemma vec3_eq_update₂ (x y z' z : α) :
     (![x, y, z'] : Fin 3 → α) = Function.update (![x, y, z] : Fin 3 → α) 2 z' := by
   ext ⟨_ | _ | _ | k, hk⟩ <;> simp [Function.update]; omega
@@ -169,9 +177,11 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 if `B x x y = 0` and `B x y y = 0` for all `x, y : A`. -/
 def IsSkewTrilinear (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) : Prop :=
   (∀ x y : A, B x x y = 0) ∧ (∀ x y : A, B x y y = 0)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsSkewTrilinear`. -/
 theorem isSkewTrilinear_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) :
     IsSkewTrilinear B = ((∀ x y : A, B x x y = 0) ∧ (∀ x y : A, B x y y = 0)) := by rfl
+
 /-- The zero trilinear map is skew-trilinear. -/
 theorem isSkewTrilinear_zero : IsSkewTrilinear (0 : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) :=
   ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
@@ -182,10 +192,12 @@ if it is skew-trilinear and satisfies the Filippov–Jacobi identity
 def IsThreeLieBracket (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) : Prop :=
   IsSkewTrilinear B ∧ ∀ x₁ x₂ x₃ x₄ x₅ : A,
     B x₁ x₂ (B x₃ x₄ x₅) = B (B x₁ x₂ x₃) x₄ x₅ + B x₃ (B x₁ x₂ x₄) x₅ + B x₃ x₄ (B x₁ x₂ x₅)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsThreeLieBracket`. -/
 theorem isThreeLieBracket_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) :
     IsThreeLieBracket B = (IsSkewTrilinear B ∧ ∀ x₁ x₂ x₃ x₄ x₅ : A, B x₁ x₂ (B x₃ x₄ x₅) =
       B (B x₁ x₂ x₃) x₄ x₅ + B x₃ (B x₁ x₂ x₄) x₅ + B x₃ x₄ (B x₁ x₂ x₅)) := by rfl
+
 /-- The zero curried `R`-trilinear map is a $3$-Lie bracket. -/
 theorem isThreeLieBracket_zero : IsThreeLieBracket (0 : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) :=
   ⟨isSkewTrilinear_zero, fun _ _ _ _ _ ↦ by simp⟩
@@ -196,43 +208,55 @@ variable {B B₁ B₂ : A →ₗ[R] A →ₗ[R] A →ₗ[R] A}
 /-- Pointwise characterization of `PaperLib.LinearMap.IsSkewTrilinear`. -/
 @[grind =] theorem isSkewTrilinear_iff :
     IsSkewTrilinear B ↔ (∀ x y : A, B x x y = 0) ∧ (∀ x y : A, B x y y = 0) := Iff.rfl
+
 /-- Vanishing `B x x y = 0` in the first two slots of a skew-trilinear map. -/
 theorem IsSkewTrilinear.apply_self₁₂ (hB : IsSkewTrilinear B) (x y : A) : B x x y = 0 := hB.1 x y
+
 /-- Vanishing `B x y y = 0` in the last two slots of a skew-trilinear map. -/
 theorem IsSkewTrilinear.apply_self₂₃ (hB : IsSkewTrilinear B) (x y : A) : B x y y = 0 := hB.2 x y
+
 /-- Skew-symmetry `B x y z = -B y x z` in the first two arguments of a skew-trilinear map. -/
 theorem IsSkewTrilinear.skew₁₂ (hB : IsSkewTrilinear B) (x y z : A) : B x y z = -B y x z := by
   have h := hB.apply_self₁₂ (x + y) z
   simp only [map_add, _root_.LinearMap.add_apply, hB.apply_self₁₂, zero_add, add_zero] at h
   exact eq_neg_of_add_eq_zero_right h
+
 /-- Skew-symmetry `B x y z = -B x z y` in the last two arguments of a skew-trilinear map. -/
 theorem IsSkewTrilinear.skew₂₃ (hB : IsSkewTrilinear B) (x y z : A) : B x y z = -B x z y := by
   have h := hB.apply_self₂₃ x (y + z)
   simp only [map_add, _root_.LinearMap.add_apply, hB.apply_self₂₃, zero_add, add_zero] at h
   exact eq_neg_of_add_eq_zero_right h
+
 /-- Cyclic invariance `B x y z = B y z x` of a skew-trilinear map. -/
 theorem IsSkewTrilinear.cyclic (hB : IsSkewTrilinear B) (x y z : A) : B x y z = B y z x := by
   rw [hB.skew₁₂ x y z, hB.skew₂₃ y x z, neg_neg]
+
 /-- Inverse cyclic invariance `B x y z = B z x y` of a skew-trilinear map. -/
 theorem IsSkewTrilinear.cyclic' (hB : IsSkewTrilinear B) (x y z : A) : B x y z = B z x y := by
   rw [hB.cyclic x y z, hB.cyclic y z x]
+
 /-- Characteristic-free vanishing `B x y x = 0` in the outer slots of a skew-trilinear map. -/
 theorem IsSkewTrilinear.apply_self₁₃ (hB : IsSkewTrilinear B) (x y : A) : B x y x = 0 := by
   rw [hB.cyclic x y x, hB.apply_self₂₃]
+
 /-- Skew-symmetry `B x y z = -B z y x` in the outer arguments of a skew-trilinear map. -/
 theorem IsSkewTrilinear.skew₁₃ (hB : IsSkewTrilinear B) (x y z : A) : B x y z = -B z y x := by
   rw [hB.cyclic x y z, hB.skew₁₂ y z x]
+
 /-- Skew-trilinear maps are closed under addition. -/
 theorem IsSkewTrilinear.add (h₁ : IsSkewTrilinear B₁) (h₂ : IsSkewTrilinear B₂) :
     IsSkewTrilinear (B₁ + B₂) :=
   ⟨fun x y ↦ by simp [h₁.apply_self₁₂ x y, h₂.apply_self₁₂ x y],
     fun x y ↦ by simp [h₁.apply_self₂₃ x y, h₂.apply_self₂₃ x y]⟩
+
 /-- Skew-trilinear maps are closed under negation. -/
 theorem IsSkewTrilinear.neg (hB : IsSkewTrilinear B) : IsSkewTrilinear (-B) :=
   ⟨fun x y ↦ by simp [hB.apply_self₁₂ x y], fun x y ↦ by simp [hB.apply_self₂₃ x y]⟩
+
 /-- Skew-trilinear maps are closed under subtraction. -/
 theorem IsSkewTrilinear.sub (h₁ : IsSkewTrilinear B₁) (h₂ : IsSkewTrilinear B₂) :
     IsSkewTrilinear (B₁ - B₂) := sub_eq_add_neg B₁ B₂ ▸ h₁.add h₂.neg
+
 /-- Skew-trilinear maps are closed under scalar multiplication. -/
 theorem IsSkewTrilinear.smul (hB : IsSkewTrilinear B) (r : R) : IsSkewTrilinear (r • B) :=
   ⟨fun x y ↦ by simp [hB.apply_self₁₂ x y], fun x y ↦ by simp [hB.apply_self₂₃ x y]⟩
@@ -258,8 +282,10 @@ theorem isSkewTrilinear_iff_swap [NoZeroSMulDivisors ℕ A] :
 @[grind =] theorem isThreeLieBracket_iff :
     IsThreeLieBracket B ↔ IsSkewTrilinear B ∧ ∀ x₁ x₂ x₃ x₄ x₅ : A, B x₁ x₂ (B x₃ x₄ x₅) =
       B (B x₁ x₂ x₃) x₄ x₅ + B x₃ (B x₁ x₂ x₄) x₅ + B x₃ x₄ (B x₁ x₂ x₅) := Iff.rfl
+
 /-- Underlying skew-trilinearity of a $3$-Lie bracket. -/
 theorem IsThreeLieBracket.isSkewTrilinear (hB : IsThreeLieBracket B) : IsSkewTrilinear B := hB.1
+
 /-- Right Filippov–Jacobi identity for a $3$-Lie bracket. -/
 theorem IsThreeLieBracket.filippov_jacobi (hB : IsThreeLieBracket B) (x₁ x₂ x₃ x₄ x₅ : A) :
     B x₁ x₂ (B x₃ x₄ x₅) = B (B x₁ x₂ x₃) x₄ x₅ + B x₃ (B x₁ x₂ x₄) x₅ + B x₃ x₄ (B x₁ x₂ x₅) :=
@@ -286,6 +312,7 @@ theorem IsThreeLieBracket.smul (hB : IsThreeLieBracket B) (r : R) :
   refine ⟨hB.1.smul r, fun x₁ x₂ x₃ x₄ x₅ ↦ ?_⟩
   simp only [_root_.LinearMap.smul_apply, map_smul]
   rw [hB.filippov_jacobi x₁ x₂ x₃ x₄ x₅, smul_add, smul_add, smul_add, smul_add]
+
 /-- Negation of a $3$-Lie bracket is a $3$-Lie bracket. -/
 theorem IsThreeLieBracket.neg (hB : IsThreeLieBracket B) : IsThreeLieBracket (-B) := by
   simpa using hB.smul (-1 : R)
@@ -365,9 +392,11 @@ def toMultilinearThree :
 @[simp, grind =] theorem toMultilinearThree_apply
     (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (v : Fin 3 → A) :
     toMultilinearThree B v = B (v 0) (v 1) (v 2) := by rfl
+
 @[simp, grind =] theorem toMultilinearThree_symm_apply
     (M : (Fin 3 → A) →ₘₗ[R] A) (x y z : A) :
     toMultilinearThree.symm M x y z = M ![x, y, z] := by rfl
+
 /-- Skew-trilinearity of `B` is equivalent to the alternating property of `toMultilinearThree B`. -/
 theorem isSkewTrilinear_iff_alternating_toMultilinearThree {B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} :
     IsSkewTrilinear B ↔ ∀ v i j, i ≠ j → v i = v j → toMultilinearThree B v = 0 := by
@@ -384,6 +413,7 @@ theorem isSkewTrilinear_iff_alternating_toMultilinearThree {B : A →ₗ[R] A �
   · dsimp at hv; rw [← hv]; exact hB.apply_self₁₃ _ _
   · dsimp at hv; rw [← hv]; exact hB.apply_self₂₃ _ _
   · exact absurd rfl hij
+
 /-- Equivalence between `PaperLib.MultilinearMap.IsNLieBracket (toMultilinearThree B)` and
 `IsThreeLieBracket B`. -/
 @[grind =] theorem isNLieBracket_toMultilinearThree_iff {B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} :
@@ -402,6 +432,7 @@ theorem isSkewTrilinear_iff_alternating_toMultilinearThree {B : A →ₗ[R] A �
       have h2 : (Fin.snoc x a : Fin 3 → A) 2 = a := Fin.snoc_last (α := fun _ ↦ A) a x
       rw [toMultilinearThree_apply, h0, h1, h2]
     simpa [hsnoc, Function.update] using h (x 0) (x 1) (y 0) (y 1) (y 2)
+
 /-- Equivalence between `IsThreeLieBracket (toMultilinearThree.symm M)` and
 `PaperLib.MultilinearMap.IsNLieBracket M`. -/
 @[grind =] theorem isThreeLieBracket_toMultilinearThree_symm_iff
@@ -421,6 +452,7 @@ def prodThreeLieBracket (B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁ →ₗ[R] A�
   mk₂ R (fun p₁ p₂ ↦ _root_.LinearMap.prodMap (B₁ p₁.1 p₂.1) (B₂ p₁.2 p₂.2))
     (fun _ _ _ ↦ by ext <;> simp) (fun _ _ _ ↦ by ext <;> simp)
     (fun _ _ _ ↦ by ext <;> simp) (fun _ _ _ ↦ by ext <;> simp)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.prodThreeLieBracket`. -/
 theorem prodThreeLieBracket_def (B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁ →ₗ[R] A₁)
     (B₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂ →ₗ[R] A₂) :
@@ -428,9 +460,11 @@ theorem prodThreeLieBracket_def (B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁ →�
       mk₂ R (fun p₁ p₂ ↦ _root_.LinearMap.prodMap (B₁ p₁.1 p₂.1) (B₂ p₁.2 p₂.2))
         (fun _ _ _ ↦ by ext <;> simp) (fun _ _ _ ↦ by ext <;> simp)
         (fun _ _ _ ↦ by ext <;> simp) (fun _ _ _ ↦ by ext <;> simp) := by rfl
+
 @[simp, grind =] theorem prodThreeLieBracket_apply (B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁ →ₗ[R] A₁)
     (B₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂ →ₗ[R] A₂) (p₁ p₂ p₃ : A₁ × A₂) :
     prodThreeLieBracket B₁ B₂ p₁ p₂ p₃ = (B₁ p₁.1 p₂.1 p₃.1, B₂ p₁.2 p₂.2 p₃.2) := by rfl
+
 /-- `prodThreeLieBracket B₁ B₂` is skew-trilinear iff both `B₁` and `B₂` are skew-trilinear. -/
 @[grind =] theorem isSkewTrilinear_prodThreeLieBracket_iff
     {B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁ →ₗ[R] A₁} {B₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂ →ₗ[R] A₂} :
@@ -441,6 +475,7 @@ theorem prodThreeLieBracket_def (B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁ →�
       fun x y ↦ congrArg Prod.snd (h.apply_self₂₃ (0, x) (0, y))⟩⟩,
     fun ⟨h₁, h₂⟩ ↦ ⟨fun _ _ ↦ Prod.ext (h₁.apply_self₁₂ _ _) (h₂.apply_self₁₂ _ _),
       fun _ _ ↦ Prod.ext (h₁.apply_self₂₃ _ _) (h₂.apply_self₂₃ _ _)⟩⟩
+
 /-- The direct sum of two $3$-Lie brackets is a $3$-Lie bracket. -/
 theorem IsThreeLieBracket.prod
     {B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁ →ₗ[R] A₁} {B₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂ →ₗ[R] A₂}
@@ -449,6 +484,7 @@ theorem IsThreeLieBracket.prod
   ⟨isSkewTrilinear_prodThreeLieBracket_iff.mpr ⟨h₁.1, h₂.1⟩, fun p₁ p₂ p₃ p₄ p₅ ↦
     Prod.ext (h₁.filippov_jacobi p₁.1 p₂.1 p₃.1 p₄.1 p₅.1)
       (h₂.filippov_jacobi p₁.2 p₂.2 p₃.2 p₄.2 p₅.2)⟩
+
 /-- `prodThreeLieBracket B₁ B₂` is a $3$-Lie bracket iff both `B₁` and `B₂` are $3$-Lie brackets. -/
 @[grind =] theorem isThreeLieBracket_prodThreeLieBracket_iff
     {B₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁ →ₗ[R] A₁} {B₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂ →ₗ[R] A₂} :
@@ -469,19 +505,24 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 `D (B x y z) = B (D x) y z + B x (D y) z + B x y (D z)` for all `x, y, z : A`. -/
 def IsThreeLieDerivation (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (D : A →ₗ[R] A) : Prop :=
   ∀ x y z : A, D (B x y z) = B (D x) y z + B x (D y) z + B x y (D z)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsThreeLieDerivation`. -/
 theorem isThreeLieDerivation_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (D : A →ₗ[R] A) :
     IsThreeLieDerivation B D =
       ∀ x y z, D (B x y z) = B (D x) y z + B x (D y) z + B x y (D z) := by
   rfl
+
 /-- The zero endomorphism is a $3$-Lie derivation. -/
 theorem isThreeLieDerivation_zero (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) :
     IsThreeLieDerivation B 0 :=
   fun _ _ _ ↦ by simp
+
 /-- The fundamental adjoint operator `threeLieAd B x₁ x₂ : Module.End R A` acting by `B x₁ x₂`. -/
 def threeLieAd (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] Module.End R A := B
+
 /-- Definitional unfolding of `PaperLib.LinearMap.threeLieAd`. -/
 theorem threeLieAd_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) : threeLieAd B = B := by rfl
+
 @[simp, grind =] theorem threeLieAd_apply (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (x₁ x₂ x : A) :
     threeLieAd B x₁ x₂ x = B x₁ x₂ x := by rfl
 
@@ -493,18 +534,22 @@ variable {B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} {D D₁ D₂ : A →ₗ[R] 
     IsThreeLieDerivation B D ↔
       ∀ x y z, D (B x y z) = B (D x) y z + B x (D y) z + B x y (D z) :=
   Iff.rfl
+
 /-- $3$-Lie derivations are closed under addition. -/
 theorem IsThreeLieDerivation.add (h₁ : IsThreeLieDerivation B D₁)
     (h₂ : IsThreeLieDerivation B D₂) : IsThreeLieDerivation B (D₁ + D₂) :=
   fun x y z ↦ by simp only [_root_.LinearMap.add_apply, map_add, h₁ x y z, h₂ x y z]; abel
+
 /-- $3$-Lie derivations are closed under negation. -/
 theorem IsThreeLieDerivation.neg (hD : IsThreeLieDerivation B D) :
     IsThreeLieDerivation B (-D) :=
   fun x y z ↦ by simp only [_root_.LinearMap.neg_apply, map_neg, hD x y z]; abel
+
 /-- $3$-Lie derivations are closed under scalar multiplication. -/
 theorem IsThreeLieDerivation.smul (hD : IsThreeLieDerivation B D) (r : R) :
     IsThreeLieDerivation B (r • D) :=
   fun x y z ↦ by simp only [_root_.LinearMap.smul_apply, map_smul, hD x y z, smul_add]
+
 /-- Every fundamental adjoint operator `threeLieAd B x₁ x₂` of a $3$-Lie bracket is a
 $3$-Lie derivation of `B`. -/
 theorem IsThreeLieBracket.isThreeLieDerivation_threeLieAd (hB : IsThreeLieBracket B) (x₁ x₂ : A) :
@@ -527,6 +572,7 @@ def IsThreeLieRep (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (ρ : A →ₗ[R] 
       ρ x₁ x₂ ∘ₗ ρ x₃ x₄ - ρ x₃ x₄ ∘ₗ ρ x₁ x₂ = ρ (B x₁ x₂ x₃) x₄ - ρ (B x₁ x₂ x₄) x₃) ∧
     (∀ x₁ x₂ x₃ x₄ : A,
       ρ (B x₁ x₂ x₃) x₄ = ρ x₁ x₂ ∘ₗ ρ x₃ x₄ + ρ x₂ x₃ ∘ₗ ρ x₁ x₄ + ρ x₃ x₁ ∘ₗ ρ x₂ x₄)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsThreeLieRep`. -/
 theorem isThreeLieRep_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (ρ : A →ₗ[R] A →ₗ[R] Module.End R V) :
     IsThreeLieRep B ρ = ((∀ x, ρ x x = 0) ∧
@@ -534,6 +580,7 @@ theorem isThreeLieRep_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (ρ : A �
         ρ x₁ x₂ ∘ₗ ρ x₃ x₄ - ρ x₃ x₄ ∘ₗ ρ x₁ x₂ = ρ (B x₁ x₂ x₃) x₄ - ρ (B x₁ x₂ x₄) x₃) ∧
       (∀ x₁ x₂ x₃ x₄,
         ρ (B x₁ x₂ x₃) x₄ = ρ x₁ x₂ ∘ₗ ρ x₃ x₄ + ρ x₂ x₃ ∘ₗ ρ x₁ x₄ + ρ x₃ x₁ ∘ₗ ρ x₂ x₄)) := by rfl
+
 /-- The zero bilinear map into `Module.End R V` is a Kasymov representation of any `B`. -/
 theorem isThreeLieRep_zero (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) :
     IsThreeLieRep B (0 : A →ₗ[R] A →ₗ[R] Module.End R V) :=
@@ -546,11 +593,13 @@ def threeLieDualRep (ρ : A →ₗ[R] A →ₗ[R] Module.End R V) :
   mk₂ R (fun x₁ x₂ ↦ -(ρ x₁ x₂).dualMap)
     (fun _ _ _ ↦ by ext; simp; abel) (fun _ _ _ ↦ by ext; simp)
     (fun _ _ _ ↦ by ext; simp; abel) (fun _ _ _ ↦ by ext; simp)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.threeLieDualRep`. -/
 theorem threeLieDualRep_def (ρ : A →ₗ[R] A →ₗ[R] Module.End R V) :
     threeLieDualRep ρ = mk₂ R (fun x₁ x₂ ↦ -(ρ x₁ x₂).dualMap)
       (fun _ _ _ ↦ by ext; simp; abel) (fun _ _ _ ↦ by ext; simp)
       (fun _ _ _ ↦ by ext; simp; abel) (fun _ _ _ ↦ by ext; simp) := by rfl
+
 @[simp, grind =] theorem threeLieDualRep_apply (ρ : A →ₗ[R] A →ₗ[R] Module.End R V)
     (x₁ x₂ : A) (ξ : Module.Dual R V) (v : V) :
     threeLieDualRep ρ x₁ x₂ ξ v = -ξ (ρ x₁ x₂ v) := by rfl
@@ -558,9 +607,11 @@ theorem threeLieDualRep_def (ρ : A →ₗ[R] A →ₗ[R] Module.End R V) :
 /-- The *coadjoint representation* `threeLieCoadjoint B` on `Module.Dual R A`. -/
 def threeLieCoadjoint (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) :
     A →ₗ[R] A →ₗ[R] Module.End R (Module.Dual R A) := threeLieDualRep (threeLieAd B)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.threeLieCoadjoint`. -/
 theorem threeLieCoadjoint_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) :
     threeLieCoadjoint B = threeLieDualRep (threeLieAd B) := by rfl
+
 @[simp, grind =] theorem threeLieCoadjoint_apply (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (x₁ x₂ : A) (ξ : Module.Dual R A) (x : A) :
     threeLieCoadjoint B x₁ x₂ ξ x = -ξ (B x₁ x₂ x) := by rfl
@@ -579,6 +630,7 @@ def semidirectThreeLie (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (ρ : A →�
     Prod.ext (by simp) (by simp; abel)
   map_smul' _ _ := _root_.LinearMap.ext fun _ ↦ _root_.LinearMap.ext fun _ ↦
     Prod.ext (by simp) (by simp [smul_sub, smul_add])
+
 /-- Definitional unfolding of `PaperLib.LinearMap.semidirectThreeLie`. -/
 theorem semidirectThreeLie_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (ρ : A →ₗ[R] A →ₗ[R] Module.End R V) :
@@ -593,6 +645,7 @@ theorem semidirectThreeLie_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
           Prod.ext (by simp) (by simp; abel)
         map_smul' := fun _ _ ↦ _root_.LinearMap.ext fun _ ↦ _root_.LinearMap.ext fun _ ↦
           Prod.ext (by simp) (by simp [smul_sub, smul_add]) } := by rfl
+
 @[simp, grind =] theorem semidirectThreeLie_apply (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (ρ : A →ₗ[R] A →ₗ[R] Module.End R V) (p₁ p₂ p₃ : A × V) :
     semidirectThreeLie B ρ p₁ p₂ p₃ =
@@ -609,25 +662,31 @@ variable {B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} {ρ : A →ₗ[R] A →ₗ[
       (∀ x₁ x₂ x₃ x₄,
         ρ (B x₁ x₂ x₃) x₄ = ρ x₁ x₂ ∘ₗ ρ x₃ x₄ + ρ x₂ x₃ ∘ₗ ρ x₁ x₄ + ρ x₃ x₁ ∘ₗ ρ x₂ x₄) :=
   Iff.rfl
+
 /-- Alternating vanishing `ρ x x = 0` of a Kasymov representation. -/
 theorem IsThreeLieRep.apply_self (hρ : IsThreeLieRep B ρ) (x : A) : ρ x x = 0 := hρ.1 x
+
 /-- Skew-symmetry `ρ x y = -ρ y x` of a Kasymov representation. -/
 theorem IsThreeLieRep.skew (hρ : IsThreeLieRep B ρ) (x y : A) : ρ x y = -ρ y x := by
   have h := hρ.apply_self (x + y)
   simp only [map_add, _root_.LinearMap.add_apply, hρ.apply_self, zero_add, add_zero] at h
   exact eq_neg_of_add_eq_zero_right h
+
 /-- Commutator identity of a Kasymov representation. -/
 theorem IsThreeLieRep.comm_eq (hρ : IsThreeLieRep B ρ) (x₁ x₂ x₃ x₄ : A) :
     ρ x₁ x₂ ∘ₗ ρ x₃ x₄ - ρ x₃ x₄ ∘ₗ ρ x₁ x₂ = ρ (B x₁ x₂ x₃) x₄ - ρ (B x₁ x₂ x₄) x₃ :=
   hρ.2.1 x₁ x₂ x₃ x₄
+
 /-- Pointwise commutator identity of a Kasymov representation. -/
 theorem IsThreeLieRep.comm_apply (hρ : IsThreeLieRep B ρ) (x₁ x₂ x₃ x₄ : A) (v : V) :
     ρ x₁ x₂ (ρ x₃ x₄ v) - ρ x₃ x₄ (ρ x₁ x₂ v) = ρ (B x₁ x₂ x₃) x₄ v - ρ (B x₁ x₂ x₄) x₃ v :=
   DFunLike.congr_fun (hρ.comm_eq x₁ x₂ x₃ x₄) v
+
 /-- Cyclic bracket-expansion identity of a Kasymov representation. -/
 theorem IsThreeLieRep.map_bracket (hρ : IsThreeLieRep B ρ) (x₁ x₂ x₃ x₄ : A) :
     ρ (B x₁ x₂ x₃) x₄ = ρ x₁ x₂ ∘ₗ ρ x₃ x₄ + ρ x₂ x₃ ∘ₗ ρ x₁ x₄ + ρ x₃ x₁ ∘ₗ ρ x₂ x₄ :=
   hρ.2.2 x₁ x₂ x₃ x₄
+
 /-- Pointwise cyclic bracket-expansion identity of a Kasymov representation. -/
 theorem IsThreeLieRep.map_bracket_apply (hρ : IsThreeLieRep B ρ) (x₁ x₂ x₃ x₄ : A) (v : V) :
     ρ (B x₁ x₂ x₃) x₄ v = ρ x₁ x₂ (ρ x₃ x₄ v) + ρ x₂ x₃ (ρ x₁ x₄ v) + ρ x₃ x₁ (ρ x₂ x₄ v) :=
@@ -735,6 +794,7 @@ theorem IsThreeLieBracket.isThreeLieRep_threeLieAd
     fun x₁ x₂ x₃ x₄ ↦ _root_.LinearMap.ext fun v ↦ hB.filippov_jacobi_left x₁ x₂ x₃ x₄ v⟩
   simp only [_root_.LinearMap.sub_apply, _root_.LinearMap.comp_apply, threeLieAd_apply]
   rw [hB.filippov_jacobi x₁ x₂ x₃ x₄ v, hB.isSkewTrilinear.skew₁₂ x₃ (B x₁ x₂ x₄) v]; abel
+
 /-- Characteristic-free coadjoint representation theorem for any $3$-Lie bracket `B`. -/
 theorem IsThreeLieBracket.isThreeLieRep_threeLieCoadjoint
     {B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} (hB : IsThreeLieBracket B) :
@@ -764,6 +824,7 @@ noncomputable def nambuJacobianThreeLie :
   map_smul' _ _ := _root_.LinearMap.ext fun _ ↦ _root_.LinearMap.ext fun _ ↦ by
     simp only [RingHom.id_apply, _root_.LinearMap.smul_apply, jacobianBracket_apply, ← C_mul',
       pderiv_mul, pderiv_C]; ring
+
 variable (R) in
 /-- Definitional unfolding of `PaperLib.MvPolynomial.nambuJacobianThreeLie`. -/
 theorem nambuJacobianThreeLie_def :
@@ -774,8 +835,10 @@ theorem nambuJacobianThreeLie_def :
         map_smul' := fun _ _ ↦ _root_.LinearMap.ext fun _ ↦ _root_.LinearMap.ext fun _ ↦ by
           simp only [RingHom.id_apply, _root_.LinearMap.smul_apply, jacobianBracket_apply,
             ← C_mul', pderiv_mul, pderiv_C]; ring } := by rfl
+
 @[simp, grind =] theorem nambuJacobianThreeLie_apply (f₁ f₂ f₃ : _root_.MvPolynomial (Fin 3) R) :
     nambuJacobianThreeLie R f₁ f₂ f₃ = jacobianBracket f₁ f₂ f₃ := by rfl
+
 /-- Explicit partial-derivative cofactor expansion of `nambuJacobianThreeLie R f₁ f₂ f₃`. -/
 theorem nambuJacobianThreeLie_apply_eq_pderiv (f₁ f₂ f₃ : _root_.MvPolynomial (Fin 3) R) :
     nambuJacobianThreeLie R f₁ f₂ f₃ =
@@ -783,6 +846,7 @@ theorem nambuJacobianThreeLie_apply_eq_pderiv (f₁ f₂ f₃ : _root_.MvPolynom
         pderiv 1 f₁ * (pderiv 2 f₂ * pderiv 0 f₃ - pderiv 0 f₂ * pderiv 2 f₃) +
         pderiv 2 f₁ * (pderiv 0 f₂ * pderiv 1 f₃ - pderiv 1 f₂ * pderiv 0 f₃) :=
   jacobianBracket_apply f₁ f₂ f₃
+
 /-- $3 \times 3$ Jacobian determinant representation of `nambuJacobianThreeLie R f₁ f₂ f₃`. -/
 theorem nambuJacobianThreeLie_apply_eq_det (f₁ f₂ f₃ : _root_.MvPolynomial (Fin 3) R) :
     nambuJacobianThreeLie R f₁ f₂ f₃ =
@@ -790,15 +854,18 @@ theorem nambuJacobianThreeLie_apply_eq_det (f₁ f₂ f₃ : _root_.MvPolynomial
         ![pderiv 0 f₂, pderiv 1 f₂, pderiv 2 f₂],
         ![pderiv 0 f₃, pderiv 1 f₃, pderiv 2 f₃]]).det :=
   jacobianBracket_apply_eq_det f₁ f₂ f₃
+
 /-- Evaluation `[X 0, X 1, X 2] = 1` of the Nambu–Jacobian $3$-Lie bracket. -/
 @[grind =] theorem nambuJacobianThreeLie_X_zero_X_one_X_two :
     nambuJacobianThreeLie R (X 0) (X 1) (X 2) = 1 := by
   rw [nambuJacobianThreeLie_apply, jacobianBracket_X_one_X_two, pderiv_X_self]
+
 /-- Left Nambu–Leibniz derivation rule for `nambuJacobianThreeLie R`. -/
 theorem nambuJacobianThreeLie_mul_left (f g f₂ f₃ : _root_.MvPolynomial (Fin 3) R) :
     nambuJacobianThreeLie R (f * g) f₂ f₃ =
       f * nambuJacobianThreeLie R g f₂ f₃ + g * nambuJacobianThreeLie R f f₂ f₃ := by
   simp only [nambuJacobianThreeLie_apply_eq_pderiv, pderiv_mul]; ring
+
 /-- Skew-trilinearity of `nambuJacobianThreeLie R`. -/
 theorem isSkewTrilinear_nambuJacobianThreeLie :
     PaperLib.LinearMap.IsSkewTrilinear (nambuJacobianThreeLie R) :=
@@ -881,6 +948,7 @@ def finFourMinorThree (i j k l : Fin 4) :
     ext
     simp only [RingHom.id_apply, _root_.LinearMap.smul_apply, mk₂_apply, Pi.smul_apply, smul_eq_mul]
     ring
+
 variable (R) in
 /-- Definitional unfolding of `PaperLib.LinearMap.finFourMinorThree`. -/
 theorem finFourMinorThree_def (i j k l : Fin 4) :
@@ -902,10 +970,12 @@ theorem finFourMinorThree_def (i j k l : Fin 4) :
           simp only [RingHom.id_apply, _root_.LinearMap.smul_apply, mk₂_apply, Pi.smul_apply,
             smul_eq_mul]
           ring } := by rfl
+
 @[simp, grind =] theorem finFourMinorThree_apply (i j k l : Fin 4) (v₁ v₂ v₃ : Fin 4 → R) :
     finFourMinorThree R i j k l v₁ v₂ v₃ =
       (v₁ i * (v₂ j * v₃ k - v₂ k * v₃ j) - v₁ j * (v₂ i * v₃ k - v₂ k * v₃ i) +
         v₁ k * (v₂ i * v₃ j - v₂ j * v₃ i)) • Pi.single l 1 := by rfl
+
 /-- Every elementary minor trilinear map `finFourMinorThree R i j k l` is skew-trilinear. -/
 theorem isSkewTrilinear_finFourMinorThree (i j k l : Fin 4) :
     IsSkewTrilinear (finFourMinorThree R i j k l) :=
@@ -918,21 +988,26 @@ variable (R) in
 /-- The $4$-dimensional nilpotent Filippov $3$-Lie bracket on `Fin 4 → R` (`[e₁, e₂, e₃] = e₀`). -/
 def heisenbergThreeLie : (Fin 4 → R) →ₗ[R] (Fin 4 → R) →ₗ[R] (Fin 4 → R) →ₗ[R] (Fin 4 → R) :=
   finFourMinorThree R 1 2 3 0
+
 variable (R) in
 /-- Definitional unfolding of `PaperLib.LinearMap.heisenbergThreeLie`. -/
 theorem heisenbergThreeLie_def : heisenbergThreeLie R = finFourMinorThree R 1 2 3 0 := by rfl
+
 @[simp, grind =] theorem heisenbergThreeLie_apply (v₁ v₂ v₃ : Fin 4 → R) :
     heisenbergThreeLie R v₁ v₂ v₃ =
       (v₁ 1 * (v₂ 2 * v₃ 3 - v₂ 3 * v₃ 2) - v₁ 2 * (v₂ 1 * v₃ 3 - v₂ 3 * v₃ 1) +
         v₁ 3 * (v₂ 1 * v₃ 2 - v₂ 2 * v₃ 1)) • Pi.single 0 1 := by rfl
+
 /-- Evaluation `[e₁, e₂, e₃] = e₀` of `PaperLib.LinearMap.heisenbergThreeLie R` on standard basis
 vectors. -/
 @[grind =] theorem heisenbergThreeLie_single_one_two_three :
     heisenbergThreeLie R (Pi.single 1 1) (Pi.single 2 1) (Pi.single 3 1) = Pi.single 0 1 := by
   ext m; fin_cases m <;> simp [heisenbergThreeLie_apply]
+
 /-- Skew-trilinearity of `PaperLib.LinearMap.heisenbergThreeLie R`. -/
 theorem isSkewTrilinear_heisenbergThreeLie : IsSkewTrilinear (heisenbergThreeLie R) :=
   isSkewTrilinear_finFourMinorThree 1 2 3 0
+
 /-- `PaperLib.LinearMap.heisenbergThreeLie R` is a Filippov $3$-Lie bracket over any commutative
 ring `R`. -/
 theorem isThreeLieBracket_heisenbergThreeLie : IsThreeLieBracket (heisenbergThreeLie R) := by
@@ -944,6 +1019,7 @@ theorem isThreeLieBracket_heisenbergThreeLie : IsThreeLieBracket (heisenbergThre
   have hl : ∀ u x y a b, heisenbergThreeLie R (heisenbergThreeLie R u x y) a b = 0 :=
     fun _ _ _ _ _ ↦ by ext m; simp [heisenbergThreeLie_apply]
   rw [hr, hl, hm, hr, add_zero, add_zero]
+
 /-- Over any nontrivial commutative ring `R`, `PaperLib.LinearMap.heisenbergThreeLie R` is
 nonzero. -/
 theorem heisenbergThreeLie_ne_zero [Nontrivial R] : heisenbergThreeLie R ≠ 0 := by
@@ -952,27 +1028,32 @@ theorem heisenbergThreeLie_ne_zero [Nontrivial R] : heisenbergThreeLie R ≠ 0 :
     simp [h0]
   rw [heisenbergThreeLie_single_one_two_three, Pi.single_eq_same] at h1
   exact one_ne_zero h1
+
 /-- Centrality of `e₀ = Pi.single 0 1` in the first slot of
 `PaperLib.LinearMap.heisenbergThreeLie R`. -/
 @[grind =] theorem heisenbergThreeLie_single_zero_left (v₂ v₃ : Fin 4 → R) :
     heisenbergThreeLie R (Pi.single 0 1) v₂ v₃ = 0 := by
   ext m; simp [heisenbergThreeLie_apply]
+
 /-- Centrality of `e₀ = Pi.single 0 1` in the second slot of
 `PaperLib.LinearMap.heisenbergThreeLie R`. -/
 @[grind =] theorem heisenbergThreeLie_single_zero_mid (v₁ v₃ : Fin 4 → R) :
     heisenbergThreeLie R v₁ (Pi.single 0 1) v₃ = 0 := by
   ext m; simp [heisenbergThreeLie_apply]
+
 /-- Centrality of `e₀ = Pi.single 0 1` in the third slot of
 `PaperLib.LinearMap.heisenbergThreeLie R`. -/
 @[grind =] theorem heisenbergThreeLie_single_zero_right (v₁ v₂ : Fin 4 → R) :
     heisenbergThreeLie R v₁ v₂ (Pi.single 0 1) = 0 := by
   ext m; simp [heisenbergThreeLie_apply]
+
 /-- Every value of `PaperLib.LinearMap.heisenbergThreeLie R` lies in the `R`-span of
 `e₀ = Pi.single 0 1`. -/
 theorem heisenbergThreeLie_mem_span_single_zero (v₁ v₂ v₃ : Fin 4 → R) :
     heisenbergThreeLie R v₁ v₂ v₃ ∈ Submodule.span R {(Pi.single 0 1 : Fin 4 → R)} := by
   rw [heisenbergThreeLie_apply]
   exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _))
+
 /-- The derived `R`-span `[A, A, A]` of `PaperLib.LinearMap.heisenbergThreeLie R` equals
 `R · e₀`. -/
 theorem span_range_heisenbergThreeLie_eq_span_single_zero :
@@ -992,16 +1073,19 @@ variable (R) in
 `[e₁, e₂, e₃] = e₁`, providing a characteristic-free counterexample to `IsThreeLieBracket`. -/
 def nonJacobiSkewTrilinear : (Fin 4 → R) →ₗ[R] (Fin 4 → R) →ₗ[R] (Fin 4 → R) →ₗ[R] (Fin 4 → R) :=
   finFourMinorThree R 0 1 2 0 + finFourMinorThree R 1 2 3 1
+
 variable (R) in
 /-- Definitional unfolding of `PaperLib.LinearMap.nonJacobiSkewTrilinear`. -/
 theorem nonJacobiSkewTrilinear_def :
     nonJacobiSkewTrilinear R = finFourMinorThree R 0 1 2 0 + finFourMinorThree R 1 2 3 1 := by rfl
+
 @[simp, grind =] theorem nonJacobiSkewTrilinear_apply (v₁ v₂ v₃ : Fin 4 → R) :
     nonJacobiSkewTrilinear R v₁ v₂ v₃ =
       (v₁ 0 * (v₂ 1 * v₃ 2 - v₂ 2 * v₃ 1) - v₁ 1 * (v₂ 0 * v₃ 2 - v₂ 2 * v₃ 0) +
         v₁ 2 * (v₂ 0 * v₃ 1 - v₂ 1 * v₃ 0)) • Pi.single 0 1 +
       (v₁ 1 * (v₂ 2 * v₃ 3 - v₂ 3 * v₃ 2) - v₁ 2 * (v₂ 1 * v₃ 3 - v₂ 3 * v₃ 1) +
         v₁ 3 * (v₂ 1 * v₃ 2 - v₂ 2 * v₃ 1)) • Pi.single 1 1 := by rfl
+
 /-- `PaperLib.LinearMap.nonJacobiSkewTrilinear R` is skew-trilinear over any commutative
 ring `R`. -/
 theorem isSkewTrilinear_nonJacobiSkewTrilinear : IsSkewTrilinear (nonJacobiSkewTrilinear R) :=

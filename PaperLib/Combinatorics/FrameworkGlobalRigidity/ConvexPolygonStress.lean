@@ -1269,9 +1269,13 @@ def convexPentagonConfig : Fin 5 → EuclideanSpace ℝ (Fin 2) :=
   ![!₂[0, 0], !₂[2, 0], !₂[3, 2], !₂[1, 3], !₂[-1, 2]]
 
 private lemma convexPentagonConfig_zero : convexPentagonConfig 0 = !₂[0, 0] := rfl
+
 private lemma convexPentagonConfig_one : convexPentagonConfig 1 = !₂[2, 0] := rfl
+
 private lemma convexPentagonConfig_two : convexPentagonConfig 2 = !₂[3, 2] := rfl
+
 private lemma convexPentagonConfig_three : convexPentagonConfig 3 = !₂[1, 3] := rfl
+
 private lemma convexPentagonConfig_four : convexPentagonConfig 4 = !₂[-1, 2] := rfl
 
 /-- Proper non-complete $5$-vertex graph ($K_5$ minus the diagonal $\{2, 4\}$). -/

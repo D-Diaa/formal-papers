@@ -50,25 +50,32 @@ $\mathcal{U} \subseteq \mathcal{P}(X)$, specializing canonical
 `PaperLib.CoveringUniformity.coverSetStar` in `(set, cover)` argument order. -/
 @[expose] def coverStar (A : Set X) (𝒰 : Set (Set X)) : Set X :=
   PaperLib.CoveringUniformity.coverSetStar 𝒰 A
+
 /-- Exact identification of `Topology.coverStar A 𝒰` with
 `PaperLib.CoveringUniformity.coverSetStar 𝒰 A`. -/
 theorem coverStar_eq_coverSetStar (A : Set X) (𝒰 : Set (Set X)) :
     coverStar A 𝒰 = PaperLib.CoveringUniformity.coverSetStar 𝒰 A := rfl
+
 theorem coverStar_def (A : Set X) (𝒰 : Set (Set X)) :
     coverStar A 𝒰 = ⋃₀ {U ∈ 𝒰 | (U ∩ A).Nonempty} := by
   simp only [coverStar, PaperLib.CoveringUniformity.coverSetStar_def, inter_comm]
+
 @[simp, grind =] theorem mem_coverStar_iff {x : X} {A : Set X} {𝒰 : Set (Set X)} :
     x ∈ coverStar A 𝒰 ↔ ∃ U ∈ 𝒰, x ∈ U ∧ (U ∩ A).Nonempty := by
   simp only [coverStar, PaperLib.CoveringUniformity.mem_coverSetStar_iff, inter_comm]
   exact ⟨fun ⟨U, hU, hne, hxU⟩ ↦ ⟨U, hU, hxU, hne⟩, fun ⟨U, hU, hxU, hne⟩ ↦ ⟨U, hU, hne, hxU⟩⟩
+
 @[simp, grind =] theorem coverStar_empty_left (𝒰 : Set (Set X)) :
     coverStar (∅ : Set X) 𝒰 = ∅ := PaperLib.CoveringUniformity.coverSetStar_empty_right 𝒰
+
 @[simp, grind =] theorem coverStar_empty_right (A : Set X) :
     coverStar A (∅ : Set (Set X)) = ∅ := PaperLib.CoveringUniformity.coverSetStar_empty_left A
+
 /-- `Topology.coverStar` distributes over binary unions in its left argument. -/
 @[simp, grind =] theorem coverStar_union_left (A B : Set X) (𝒰 : Set (Set X)) :
     coverStar (A ∪ B) 𝒰 = coverStar A 𝒰 ∪ coverStar B 𝒰 :=
   PaperLib.CoveringUniformity.coverSetStar_union 𝒰 A B
+
 /-- `Topology.coverStar` distributes over indexed unions in its left argument. -/
 theorem coverStar_iUnion_left {ι : Sort*} (f : ι → Set X) (𝒰 : Set (Set X)) :
     coverStar (⋃ i, f i) 𝒰 = ⋃ i, coverStar (f i) 𝒰 := by
@@ -76,32 +83,39 @@ theorem coverStar_iUnion_left {ι : Sort*} (f : ι → Set X) (𝒰 : Set (Set X
   exact ⟨fun ⟨U, hU, hxU, y, hyU, hy⟩ ↦
       let ⟨i, hyi⟩ := mem_iUnion.mp hy; ⟨i, U, hU, hxU, y, hyU, hyi⟩,
     fun ⟨i, U, hU, hxU, y, hyU, hyi⟩ ↦ ⟨U, hU, hxU, y, hyU, mem_iUnion.mpr ⟨i, hyi⟩⟩⟩
+
 /-- `Topology.coverStar` distributes over `sUnion` in its left argument. -/
 theorem coverStar_sUnion_left (𝒜 𝒰 : Set (Set X)) :
     coverStar (⋃₀ 𝒜) 𝒰 = ⋃ A ∈ 𝒜, coverStar A 𝒰 :=
   (congrArg (coverStar · 𝒰) sUnion_eq_biUnion).trans <|
     (coverStar_iUnion_left _ 𝒰).trans (iUnion_congr fun _ ↦ coverStar_iUnion_left _ 𝒰)
+
 /-- `Topology.coverStar` is monotone in its set argument. -/
 theorem coverStar_mono_left {A B : Set X} {𝒰 : Set (Set X)} (hAB : A ⊆ B) :
     coverStar A 𝒰 ⊆ coverStar B 𝒰 := fun _ hx ↦
   let ⟨U, hU, hxU, hne⟩ := mem_coverStar_iff.mp hx
   mem_coverStar_iff.mpr ⟨U, hU, hxU, hne.mono (inter_subset_inter_right U hAB)⟩
+
 /-- `Topology.coverStar` is monotone in its cover argument. -/
 theorem coverStar_mono_right {A : Set X} {𝒰 𝒱 : Set (Set X)} (h𝒰𝒱 : 𝒰 ⊆ 𝒱) :
     coverStar A 𝒰 ⊆ coverStar A 𝒱 := fun _ hx ↦
   let ⟨U, hU, hxU, hne⟩ := mem_coverStar_iff.mp hx; mem_coverStar_iff.mpr ⟨U, h𝒰𝒱 hU, hxU, hne⟩
+
 /-- Joint monotonicity of `Topology.coverStar` in both arguments. -/
 theorem coverStar_mono {A B : Set X} {𝒰 𝒱 : Set (Set X)} (hAB : A ⊆ B) (h𝒰𝒱 : 𝒰 ⊆ 𝒱) :
     coverStar A 𝒰 ⊆ coverStar B 𝒱 := (coverStar_mono_left hAB).trans (coverStar_mono_right h𝒰𝒱)
+
 /-- If $\bigcup \mathcal{U} = X$, then $A \subseteq \mathrm{St}(A, \mathcal{U})$. -/
 theorem subset_coverStar_of_sUnion_eq_univ {A : Set X} {𝒰 : Set (Set X)}
     (h𝒰 : ⋃₀ 𝒰 = Set.univ) : A ⊆ coverStar A 𝒰 := fun x hxA ↦
   let ⟨U, hU, hxU⟩ := mem_sUnion.mp (h𝒰.symm ▸ mem_univ x)
   mem_coverStar_iff.mpr ⟨U, hU, hxU, x, hxU, hxA⟩
+
 /-- If every member of $\mathcal{U}$ is open, then $\mathrm{St}(A, \mathcal{U})$ is open. -/
 theorem isOpen_coverStar [TopologicalSpace X] {A : Set X} {𝒰 : Set (Set X)}
     (h𝒰 : ∀ U ∈ 𝒰, IsOpen U) : IsOpen (coverStar A 𝒰) :=
   coverStar_def A 𝒰 ▸ isOpen_sUnion fun U hU ↦ h𝒰 U hU.1
+
 /-- Refinement monotonicity of `coverStar`. -/
 theorem IsRefinement.coverStar_subset {𝒱 𝒰 : Set (Set X)} (href : IsRefinement 𝒱 𝒰)
     {A B : Set X} (hAB : A ⊆ B) : coverStar A 𝒱 ⊆ coverStar B 𝒰 := fun x hx ↦ by
@@ -114,75 +128,93 @@ $\mathrm{St}^{n+1}(A, \mathcal{U}) = \mathrm{St}(\mathrm{St}^n(A, \mathcal{U}), 
 @[expose] def iteratedCoverStar : ℕ → Set X → Set (Set X) → Set X
   | 0, A, _ => A
   | n + 1, A, 𝒰 => coverStar (iteratedCoverStar n A 𝒰) 𝒰
+
 @[simp, grind =] theorem iteratedCoverStar_zero (A : Set X) (𝒰 : Set (Set X)) :
     iteratedCoverStar 0 A 𝒰 = A := rfl
+
 @[simp, grind =] theorem iteratedCoverStar_succ (n : ℕ) (A : Set X) (𝒰 : Set (Set X)) :
     iteratedCoverStar (n + 1) A 𝒰 = coverStar (iteratedCoverStar n A 𝒰) 𝒰 := rfl
+
 /-- The first iterated star coincides with `Topology.coverStar`. -/
 theorem iteratedCoverStar_one (A : Set X) (𝒰 : Set (Set X)) :
     iteratedCoverStar 1 A 𝒰 = coverStar A 𝒰 := rfl
+
 /-- Pre-applying `coverStar` shifts `iteratedCoverStar` by one step. -/
 theorem iteratedCoverStar_succ_right (n : ℕ) (A : Set X) (𝒰 : Set (Set X)) :
     iteratedCoverStar n (coverStar A 𝒰) 𝒰 = iteratedCoverStar (n + 1) A 𝒰 := by
   induction n <;> simp_all
+
 /-- Addition law $\mathrm{St}^{m+n}(A, \mathcal{U}) =
 \mathrm{St}^m(\mathrm{St}^n(A, \mathcal{U}), \mathcal{U})$. -/
 theorem iteratedCoverStar_add (m n : ℕ) (A : Set X) (𝒰 : Set (Set X)) :
     iteratedCoverStar (m + n) A 𝒰 = iteratedCoverStar m (iteratedCoverStar n A 𝒰) 𝒰 :=
   Nat.rec (by simp) (fun _ ih ↦ by rw [Nat.succ_add, iteratedCoverStar_succ, iteratedCoverStar_succ,
     ih]) m
+
 @[simp, grind =] theorem iteratedCoverStar_empty_left (n : ℕ) (𝒰 : Set (Set X)) :
     iteratedCoverStar n (∅ : Set X) 𝒰 = ∅ := by induction n <;> simp_all
+
 /-- `Topology.iteratedCoverStar` distributes over binary unions in its set argument. -/
 theorem iteratedCoverStar_union_left (n : ℕ) (A B : Set X) (𝒰 : Set (Set X)) :
     iteratedCoverStar n (A ∪ B) 𝒰 = iteratedCoverStar n A 𝒰 ∪ iteratedCoverStar n B 𝒰 :=
   Nat.rec rfl (fun _ ih ↦ by simp [ih]) n
+
 /-- `Topology.iteratedCoverStar` distributes over indexed unions in its set argument. -/
 theorem iteratedCoverStar_iUnion_left {ι : Sort*} (n : ℕ) (f : ι → Set X) (𝒰 : Set (Set X)) :
     iteratedCoverStar n (⋃ i, f i) 𝒰 = ⋃ i, iteratedCoverStar n (f i) 𝒰 :=
   Nat.rec rfl (fun _ ih ↦ by rw [iteratedCoverStar_succ, ih, coverStar_iUnion_left]; rfl) n
+
 /-- `Topology.iteratedCoverStar` distributes over `sUnion` in its set argument. -/
 theorem iteratedCoverStar_sUnion_left (n : ℕ) (𝒜 𝒰 : Set (Set X)) :
     iteratedCoverStar n (⋃₀ 𝒜) 𝒰 = ⋃ A ∈ 𝒜, iteratedCoverStar n A 𝒰 := by
   rw [sUnion_eq_biUnion, iteratedCoverStar_iUnion_left]
   exact iUnion_congr fun _ ↦ iteratedCoverStar_iUnion_left n _ 𝒰
+
 /-- `Topology.iteratedCoverStar` is monotone in its set argument. -/
 theorem iteratedCoverStar_mono_left {n : ℕ} {A B : Set X} {𝒰 : Set (Set X)} (hAB : A ⊆ B) :
     iteratedCoverStar n A 𝒰 ⊆ iteratedCoverStar n B 𝒰 :=
   Nat.rec hAB (fun _ ih ↦ coverStar_mono_left ih) n
+
 /-- `Topology.iteratedCoverStar` is monotone in its cover argument. -/
 theorem iteratedCoverStar_mono_right {n : ℕ} {A : Set X} {𝒰 𝒱 : Set (Set X)} (h𝒰𝒱 : 𝒰 ⊆ 𝒱) :
     iteratedCoverStar n A 𝒰 ⊆ iteratedCoverStar n A 𝒱 :=
   Nat.rec Subset.rfl (fun _ ih ↦ coverStar_mono ih h𝒰𝒱) n
+
 /-- Joint monotonicity of `Topology.iteratedCoverStar` in its set and cover arguments. -/
 theorem iteratedCoverStar_mono {n : ℕ} {A B : Set X} {𝒰 𝒱 : Set (Set X)} (hAB : A ⊆ B)
     (h𝒰𝒱 : 𝒰 ⊆ 𝒱) : iteratedCoverStar n A 𝒰 ⊆ iteratedCoverStar n B 𝒱 :=
   (iteratedCoverStar_mono_left hAB).trans (iteratedCoverStar_mono_right h𝒰𝒱)
+
 /-- Monotonicity of `iteratedCoverStar` in the iteration count when $\bigcup \mathcal{U} = X$. -/
 theorem iteratedCoverStar_mono_nat_of_sUnion_eq_univ {m n : ℕ} (hmn : m ≤ n) {A : Set X}
     {𝒰 : Set (Set X)} (h𝒰 : ⋃₀ 𝒰 = Set.univ) :
     iteratedCoverStar m A 𝒰 ⊆ iteratedCoverStar n A 𝒰 :=
   Nat.leRec Subset.rfl (fun _ _ ih ↦ ih.trans (subset_coverStar_of_sUnion_eq_univ h𝒰)) hmn
+
 /-- For $1 \le n$, `iteratedCoverStar n A 𝒰` is open whenever every member of $\mathcal{U}$ is. -/
 theorem isOpen_iteratedCoverStar [TopologicalSpace X] {n : ℕ} (hn : 1 ≤ n) {A : Set X}
     {𝒰 : Set (Set X)} (h𝒰 : ∀ U ∈ 𝒰, IsOpen U) : IsOpen (iteratedCoverStar n A 𝒰) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn; exact isOpen_coverStar h𝒰
+
 /-- Refinement monotonicity of `iteratedCoverStar` for all $n \in \mathbb{N}$. -/
 theorem IsRefinement.iteratedCoverStar_subset {𝒱 𝒰 : Set (Set X)} (href : IsRefinement 𝒱 𝒰)
     {A B : Set X} (hAB : A ⊆ B) (n : ℕ) : iteratedCoverStar n A 𝒱 ⊆ iteratedCoverStar n B 𝒰 :=
   Nat.rec hAB (fun _ ih ↦ href.coverStar_subset ih) n
+
 /-- Subspace star inclusion under the trace family $\{U \cap Y : U \in \mathcal{U}\}$. -/
 theorem coverStar_subtype_subset {Y : Set X} (A : Set Y) (𝒰 : Set (Set X)) :
     Subtype.val '' coverStar A ((fun U : Set X ↦ (Subtype.val ⁻¹' U : Set Y)) '' 𝒰) ⊆
       coverStar (Subtype.val '' A) 𝒰 := by
   rintro _ ⟨y, hy, rfl⟩; obtain ⟨_, ⟨U, hU, rfl⟩, hyU, z, hzU, hzA⟩ := mem_coverStar_iff.mp hy
   exact mem_coverStar_iff.mpr ⟨U, hU, hyU, z.1, hzU, mem_image_of_mem Subtype.val hzA⟩
+
 /-- Subspace iterated-star inclusion for $A \subseteq Y$ under $\{U \cap Y : U \in \mathcal{U}\}$.
 -/
 theorem iteratedCoverStar_subtype_subset {Y : Set X} (n : ℕ) (A : Set Y) (𝒰 : Set (Set X)) :
     Subtype.val '' iteratedCoverStar n A ((fun U : Set X ↦ (Subtype.val ⁻¹' U : Set Y)) '' 𝒰) ⊆
       iteratedCoverStar n (Subtype.val '' A) 𝒰 :=
   Nat.rec Subset.rfl (fun _ ih ↦ (coverStar_subtype_subset _ 𝒰).trans (coverStar_mono_left ih)) n
+
 /-- Subspace preimage iterated-star inclusion for $B \subseteq X$ restricted to $Y \subseteq X$. -/
 theorem iteratedCoverStar_subtype_preimage_subset (Y : Set X) (n : ℕ) (B : Set X)
     (𝒰 : Set (Set X)) :
@@ -190,6 +222,7 @@ theorem iteratedCoverStar_subtype_preimage_subset (Y : Set X) (n : ℕ) (B : Set
         ((fun U : Set X ↦ (Subtype.val ⁻¹' U : Set Y)) '' 𝒰) ⊆ iteratedCoverStar n B 𝒰 :=
   (iteratedCoverStar_subtype_subset n (Subtype.val ⁻¹' B : Set Y) 𝒰).trans
     (iteratedCoverStar_mono_left (image_preimage_subset Subtype.val B))
+
 /-- Pairwise-disjoint stability of `coverStar` on subfamilies $\mathcal{V} \subseteq \mathcal{U}$.
 -/
 theorem coverStar_sUnion_eq_of_pairwiseDisjoint {𝒰 𝒱 : Set (Set X)}
@@ -201,12 +234,14 @@ theorem coverStar_sUnion_eq_of_pairwiseDisjoint {𝒰 𝒱 : Set (Set X)}
       (by_contra fun hne ↦ disjoint_left.mp (hdisj hU (h𝒱 hV) hne) hyU hyV : U = V) ▸ hxU⟩
   · obtain ⟨V, hV, hxV⟩ := mem_sUnion.mp hx
     exact mem_coverStar_iff.mpr ⟨V, h𝒱 hV, hxV, x, hxV, hx⟩
+
 /-- Pairwise-disjoint stability of `iteratedCoverStar` on $\mathcal{V} \subseteq \mathcal{U}$. -/
 theorem iteratedCoverStar_sUnion_eq_of_pairwiseDisjoint {𝒰 𝒱 : Set (Set X)}
     (hdisj : 𝒰.PairwiseDisjoint id) (h𝒱 : 𝒱 ⊆ 𝒰) (n : ℕ) :
     iteratedCoverStar n (⋃₀ 𝒱) 𝒰 = ⋃₀ 𝒱 :=
   Nat.rec rfl (fun _ ih ↦ by rw [iteratedCoverStar_succ, ih,
     coverStar_sUnion_eq_of_pairwiseDisjoint hdisj h𝒱]) n
+
 /-- Pairwise-disjoint stability for $U \in \mathcal{U}$: $\mathrm{St}^n(U, \mathcal{U}) = U$. -/
 theorem iteratedCoverStar_eq_of_pairwiseDisjoint {𝒰 : Set (Set X)} (hdisj : 𝒰.PairwiseDisjoint id)
     {U : Set X} (hU : U ∈ 𝒰) (n : ℕ) : iteratedCoverStar n U 𝒰 = U := by
@@ -219,13 +254,17 @@ variable {X ι : Type*} {f : ι → Set X}
 /-- An indexed family $(f_i)_{i \in \iota}$ is *point-countable* if every $x \in X$ belongs to
 $f_i$ for at most countably many $i \in \iota$. -/
 @[expose] def PointCountable (f : ι → Set X) : Prop := ∀ x : X, {i : ι | x ∈ f i}.Countable
+
 lemma pointCountable_def (f : ι → Set X) :
     PointCountable f = ∀ x : X, {i : ι | x ∈ f i}.Countable := rfl
+
 @[simp, grind =] theorem pointCountable_iff :
     PointCountable f ↔ ∀ x : X, {i : ι | x ∈ f i}.Countable := Iff.rfl
+
 /-- Every point-finite family of subsets is point-countable. -/
 theorem PointFinite.pointCountable (hf : PointFinite f) : PointCountable f :=
   fun x ↦ (hf x).countable
+
 /-- Every family of subsets indexed by a countable type is point-countable. -/
 theorem pointCountable_of_countable [Countable ι] (f : ι → Set X) : PointCountable f :=
   fun _ ↦ to_countable _
@@ -236,18 +275,23 @@ variable [TopologicalSpace X]
 neighborhood meeting $f_i$ for at most countably many $i \in \iota$. -/
 @[expose] def LocallyCountable (f : ι → Set X) : Prop :=
   ∀ x : X, ∃ t ∈ 𝓝 x, {i : ι | (f i ∩ t).Nonempty}.Countable
+
 lemma locallyCountable_def (f : ι → Set X) :
     LocallyCountable f = ∀ x : X, ∃ t ∈ 𝓝 x, {i : ι | (f i ∩ t).Nonempty}.Countable := rfl
+
 @[simp, grind =] theorem locallyCountable_iff :
     LocallyCountable f ↔ ∀ x : X, ∃ t ∈ 𝓝 x, {i : ι | (f i ∩ t).Nonempty}.Countable := Iff.rfl
+
 /-- Every locally finite family of subsets is locally countable. -/
 theorem LocallyFinite.locallyCountable (hf : LocallyFinite f) : LocallyCountable f :=
   fun x ↦ let ⟨t, ht, hfin⟩ := hf x; ⟨t, ht, hfin.countable⟩
+
 /-- Every locally countable family of subsets is point-countable. -/
 theorem LocallyCountable.pointCountable (hf : LocallyCountable f) : PointCountable f := fun x ↦
   let ⟨t, ht, hcnt⟩ := hf x
   Set.Countable.mono (fun i (hi : x ∈ f i) ↦ (⟨x, hi, mem_of_mem_nhds ht⟩ : (f i ∩ t).Nonempty))
     hcnt
+
 /-- Every family of subsets indexed by a countable type is locally countable. -/
 theorem locallyCountable_of_countable [Countable ι] (f : ι → Set X) : LocallyCountable f :=
   fun _ ↦ ⟨univ, univ_mem, to_countable _⟩
@@ -260,11 +304,13 @@ class MetaLindelofSpace (X : Type v) [TopologicalSpace X] : Prop where
   pointCountable_refinement : ∀ (α : Type v) (s : α → Set X), (∀ a, IsOpen (s a)) →
     ⋃ a, s a = Set.univ → ∃ (β : Type v) (t : β → Set X),
       (∀ b, IsOpen (t b)) ∧ ⋃ b, t b = Set.univ ∧ PointCountable t ∧ ∀ b, ∃ a, t b ⊆ s a
+
 @[simp, grind =] theorem metaLindelofSpace_iff {X : Type v} [TopologicalSpace X] :
     MetaLindelofSpace X ↔ ∀ (α : Type v) (s : α → Set X), (∀ a, IsOpen (s a)) →
       ⋃ a, s a = Set.univ → ∃ (β : Type v) (t : β → Set X),
         (∀ b, IsOpen (t b)) ∧ ⋃ b, t b = Set.univ ∧ PointCountable t ∧ ∀ b, ∃ a, t b ⊆ s a :=
   ⟨fun h ↦ h.pointCountable_refinement, fun h ↦ ⟨h⟩⟩
+
 /-- A space $X$ is *paraLindelöf* if every open cover admits a locally countable open refinement.
 -/
 class ParaLindelofSpace (X : Type v) [TopologicalSpace X] : Prop where
@@ -272,6 +318,7 @@ class ParaLindelofSpace (X : Type v) [TopologicalSpace X] : Prop where
   locallyCountable_refinement : ∀ (α : Type v) (s : α → Set X), (∀ a, IsOpen (s a)) →
     ⋃ a, s a = Set.univ → ∃ (β : Type v) (t : β → Set X),
       (∀ b, IsOpen (t b)) ∧ ⋃ b, t b = Set.univ ∧ LocallyCountable t ∧ ∀ b, ∃ a, t b ⊆ s a
+
 @[simp, grind =] theorem paraLindelofSpace_iff {X : Type v} [TopologicalSpace X] :
     ParaLindelofSpace X ↔ ∀ (α : Type v) (s : α → Set X), (∀ a, IsOpen (s a)) →
       ⋃ a, s a = Set.univ → ∃ (β : Type v) (t : β → Set X),
@@ -295,6 +342,7 @@ theorem MetaLindelofSpace.precise_refinement [MetaLindelofSpace X] (u : ι → S
       ht_inv x⟩⟩, fun x ↦ ((htc x).image ind).mono fun i hi ↦ ?_, fun i x hx ↦ ?_⟩
   · obtain ⟨b, rfl, hxb⟩ := mem_iUnion₂.mp hi; exact mem_image_of_mem ind hxb
   · obtain ⟨b, rfl, hxb⟩ := mem_iUnion₂.mp hx; exact hind b hxb
+
 /-- Every set-family open cover $\mathcal{U}$ of a metaLindelöf space $X$ admits a point-countable
 open cover $\mathcal{V}$ refining $\mathcal{U}$. -/
 theorem MetaLindelofSpace.exists_open_pointCountable_refinement [MetaLindelofSpace X]
@@ -306,6 +354,7 @@ theorem MetaLindelofSpace.exists_open_pointCountable_refinement [MetaLindelofSpa
     fun x ↦ ((htpc x).image t).mono (by rintro _ ⟨⟨b, rfl⟩, hxb⟩; exact ⟨b, hxb, rfl⟩),
     isRefinement_iff.mpr ?_⟩
   rintro _ ⟨b, rfl⟩; obtain ⟨a, ha⟩ := href b; exact ⟨a.1, a.2, ha⟩
+
 /-- Every open cover $(u_i)_{i \in \iota}$ of a paraLindelöf space $X$ admits a *precise* locally
 countable open refinement $(v_i)_{i \in \iota}$ with $v_i \subseteq u_i$. -/
 theorem ParaLindelofSpace.precise_refinement [ParaLindelofSpace X] (u : ι → Set X)
@@ -323,6 +372,7 @@ theorem ParaLindelofSpace.precise_refinement [ParaLindelofSpace X] (u : ι → S
   · rintro i ⟨y, hy, hyW⟩; obtain ⟨b, rfl, hyb⟩ := mem_iUnion₂.mp hy
     exact mem_image_of_mem ind ⟨y, hyb, hyW⟩
   · obtain ⟨b, rfl, hxb⟩ := mem_iUnion₂.mp hx; exact hind b hxb
+
 /-- Every set-family open cover $\mathcal{U}$ of a paraLindelöf space $X$ admits a locally
 countable open cover $\mathcal{V}$ refining $\mathcal{U}$. -/
 theorem ParaLindelofSpace.exists_open_locallyCountable_refinement [ParaLindelofSpace X]
@@ -337,24 +387,28 @@ theorem ParaLindelofSpace.exists_open_locallyCountable_refinement [ParaLindelofS
     refine ⟨W, hWo, hxW, (hcnt.image t).mono ?_⟩
     rintro _ ⟨⟨b, rfl⟩, hne⟩; exact ⟨b, hne.mono (inter_subset_inter_right _ hWW₀), rfl⟩
   · rintro _ ⟨b, rfl⟩; obtain ⟨a, ha⟩ := href b; exact ⟨a.1, a.2, ha⟩
+
 /-- Every paracompact space is paraLindelöf. -/
 instance (priority := 100) ParacompactSpace.toParaLindelofSpace [ParacompactSpace X] :
     ParaLindelofSpace X where
   locallyCountable_refinement α s ho hu :=
     let ⟨β, t, hto, htc, htlf, hts⟩ := ParacompactSpace.locallyFinite_refinement α s ho hu
     ⟨β, t, hto, htc, htlf.locallyCountable, hts⟩
+
 /-- Every paraLindelöf space is metaLindelöf. -/
 instance (priority := 100) ParaLindelofSpace.toMetaLindelofSpace [ParaLindelofSpace X] :
     MetaLindelofSpace X where
   pointCountable_refinement α s ho hu :=
     let ⟨β, t, hto, htc, htlc, hts⟩ := ParaLindelofSpace.locallyCountable_refinement α s ho hu
     ⟨β, t, hto, htc, htlc.pointCountable, hts⟩
+
 /-- Every metacompact space is metaLindelöf. -/
 instance (priority := 100) MetacompactSpace.toMetaLindelofSpace [MetacompactSpace X] :
     MetaLindelofSpace X where
   pointCountable_refinement α s ho hu :=
     let ⟨β, t, hto, htc, htpf, hts⟩ := MetacompactSpace.pointFinite_refinement α s ho hu
     ⟨β, t, hto, htc, htpf.pointCountable, hts⟩
+
 /-- Every Lindelöf space is paraLindelöf, witnessed by countable open subcovers. -/
 instance (priority := 100) LindelofSpace.toParaLindelofSpace [LindelofSpace X] :
     ParaLindelofSpace X where
@@ -397,6 +451,7 @@ theorem exists_open_isBarycentricRefinement {𝒰 : Set (Set X)} (h𝒰 : Set.Is
   refine ⟨i₀.1, i₀.2, fun z hz ↦ hvu i₀ ?_⟩
   obtain ⟨_, ⟨y, rfl⟩, hxVy, hzVy⟩ := PaperLib.CoveringUniformity.mem_coverPointStar_iff.mp hz
   exact mem_iInter₂.mp hzVy.1 i₀ (by_contra fun hnyF ↦ mem_iInter₂.mp hxVy.2 i₀ hnyF hxi₀)
+
 /-- **Stone's open star refinement theorem** on paracompact $\mathrm{R}_1$ spaces. -/
 theorem exists_open_isStarRefinement {𝒰 : Set (Set X)} (h𝒰 : Set.IsOpenCover 𝒰) :
     ∃ ℬ : Set (Set X), Set.IsOpenCover ℬ ∧ PaperLib.CoveringUniformity.IsStarRefinement ℬ 𝒰 := by
@@ -410,6 +465,7 @@ theorem exists_open_isStarRefinement {𝒰 : Set (Set X)} (h𝒰 : Set.IsOpenCov
     let ⟨V, hV, hsub⟩ := hb₂ x
     ⟨V, hV, (PaperLib.CoveringUniformity.coverPointStar_mono (sep_subset _ _) x).trans hsub⟩
   exact ⟨ℬ, hℬ_cov, hb₂'.isStarRefinement_of_forall_nonempty hb₁ fun _ hW ↦ hW.2⟩
+
 /-- **Iterated open star refinement theorem** on paracompact $\mathrm{R}_1$ spaces. -/
 theorem exists_open_iteratedCoverStar_refinement (m : ℕ) {𝒰 : Set (Set X)}
     (h𝒰 : Set.IsOpenCover 𝒰) :
@@ -452,6 +508,7 @@ private lemma mem_one_of_generateOpen_fin3 {W : Set (Fin 3)}
       rcases ih U hUS with rfl | h1U
       · exact False.elim hxU
       · exact Or.inr (mem_sUnion.mpr ⟨U, hUS, h1U⟩)
+
 /-- Sharpness of `[R1Space X]` in Stone's theorem on `Fin 3` with `generateFrom {{0, 1}, {1, 2}}`.
 -/
 theorem exists_paracompactSpace_not_exists_open_isStarRefinement :
@@ -503,43 +560,53 @@ class IsNStarCompactSpace (n : ℕ) (X : Type*) [TopologicalSpace X] : Prop wher
   /-- Existence of a finite subfamily whose $n$-th iterated star covers $X$. -/
   exists_finite_subset_iteratedCoverStar : ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
     ∃ 𝒱 ⊆ 𝒰, 𝒱.Finite ∧ iteratedCoverStar n (⋃₀ 𝒱) 𝒰 = Set.univ
+
 theorem isNStarCompactSpace_iff {n : ℕ} {X : Type*} [TopologicalSpace X] :
     IsNStarCompactSpace n X ↔ ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
       ∃ 𝒱 ⊆ 𝒰, 𝒱.Finite ∧ iteratedCoverStar n (⋃₀ 𝒱) 𝒰 = Set.univ :=
   ⟨fun h ↦ h.exists_finite_subset_iteratedCoverStar, fun h ↦ ⟨h⟩⟩
+
 /-- **Strongly $n$-star-compact** space: every open cover $\mathcal{U}$ has finite $F \subseteq X$
 with $\mathrm{St}^n(F, \mathcal{U}) = X$. -/
 class IsStronglyNStarCompactSpace (n : ℕ) (X : Type*) [TopologicalSpace X] : Prop where
   /-- Existence of a finite subset whose $n$-th iterated star covers $X$. -/
   exists_finite_set_iteratedCoverStar : ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
     ∃ F : Set X, F.Finite ∧ iteratedCoverStar n F 𝒰 = Set.univ
+
 theorem isStronglyNStarCompactSpace_iff {n : ℕ} {X : Type*} [TopologicalSpace X] :
     IsStronglyNStarCompactSpace n X ↔ ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
       ∃ F : Set X, F.Finite ∧ iteratedCoverStar n F 𝒰 = Set.univ :=
   ⟨fun h ↦ h.exists_finite_set_iteratedCoverStar, fun h ↦ ⟨h⟩⟩
+
 /-- **Star-compact** ($1$-star-compact) topological space. -/
 class IsStarCompactSpace (X : Type*) [TopologicalSpace X] : Prop where
   /-- Existence of a finite subfamily whose star covers $X$. -/
   exists_finite_subset_coverStar : ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
     ∃ 𝒱 ⊆ 𝒰, 𝒱.Finite ∧ coverStar (⋃₀ 𝒱) 𝒰 = Set.univ
+
 theorem isStarCompactSpace_iff {X : Type*} [TopologicalSpace X] :
     IsStarCompactSpace X ↔ ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
       ∃ 𝒱 ⊆ 𝒰, 𝒱.Finite ∧ coverStar (⋃₀ 𝒱) 𝒰 = Set.univ :=
   ⟨fun h ↦ h.exists_finite_subset_coverStar, fun h ↦ ⟨h⟩⟩
+
 /-- **Strongly star-compact** (strongly $1$-star-compact) topological space. -/
 class IsStronglyStarCompactSpace (X : Type*) [TopologicalSpace X] : Prop where
   /-- Existence of a finite subset whose star covers $X$. -/
   exists_finite_set_coverStar : ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
     ∃ F : Set X, F.Finite ∧ coverStar F 𝒰 = Set.univ
+
 theorem isStronglyStarCompactSpace_iff {X : Type*} [TopologicalSpace X] :
     IsStronglyStarCompactSpace X ↔ ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
       ∃ F : Set X, F.Finite ∧ coverStar F 𝒰 = Set.univ :=
   ⟨fun h ↦ h.exists_finite_set_coverStar, fun h ↦ ⟨h⟩⟩
+
 @[simp, grind =] theorem isNStarCompactSpace_one_iff {X : Type*} [TopologicalSpace X] :
     IsNStarCompactSpace 1 X ↔ IsStarCompactSpace X := ⟨fun ⟨h⟩ ↦ ⟨h⟩, fun ⟨h⟩ ↦ ⟨h⟩⟩
+
 @[simp, grind =] theorem isStronglyNStarCompactSpace_one_iff {X : Type*} [TopologicalSpace X] :
     IsStronglyNStarCompactSpace 1 X ↔ IsStronglyStarCompactSpace X :=
   ⟨fun ⟨h⟩ ↦ ⟨h⟩, fun ⟨h⟩ ↦ ⟨h⟩⟩
+
 @[simp, grind =] theorem isNStarCompactSpace_zero_iff_compactSpace {X : Type*}
     [TopologicalSpace X] : IsNStarCompactSpace 0 X ↔ CompactSpace X := by
   refine ⟨fun h ↦ isCompact_univ_iff.mp (isCompact_of_finite_subcover fun {ι} U hUo hUcov ↦ ?_),
@@ -558,51 +625,62 @@ theorem isStronglyStarCompactSpace_iff {X : Type*} [TopologicalSpace X] :
     refine ⟨Subtype.val '' (t : Set 𝒰), by rintro _ ⟨V, _, rfl⟩; exact V.2,
       t.finite_toSet.image Subtype.val, ?_⟩
     rw [iteratedCoverStar_zero, sUnion_image]; exact univ_subset_iff.mp ht
+
 /-- A space $X$ is **$n$-star-Lindelöf** if every open cover $\mathcal{U}$ of $X$ admits a countable
 $\mathcal{V} \subseteq \mathcal{U}$ with $\mathrm{St}^n(\bigcup \mathcal{V}, \mathcal{U}) = X$. -/
 class IsNStarLindelofSpace (n : ℕ) (X : Type*) [TopologicalSpace X] : Prop where
   /-- Existence of a countable subfamily whose $n$-th iterated star covers $X$. -/
   exists_countable_subset_iteratedCoverStar : ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
     ∃ 𝒱 ⊆ 𝒰, 𝒱.Countable ∧ iteratedCoverStar n (⋃₀ 𝒱) 𝒰 = Set.univ
+
 theorem isNStarLindelofSpace_iff {n : ℕ} {X : Type*} [TopologicalSpace X] :
     IsNStarLindelofSpace n X ↔ ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
       ∃ 𝒱 ⊆ 𝒰, 𝒱.Countable ∧ iteratedCoverStar n (⋃₀ 𝒱) 𝒰 = Set.univ :=
   ⟨fun h ↦ h.exists_countable_subset_iteratedCoverStar, fun h ↦ ⟨h⟩⟩
+
 /-- A space $X$ is **strongly $n$-star-Lindelöf** if every open cover $\mathcal{U}$ of $X$ admits a
 countable $C \subseteq X$ with $\mathrm{St}^n(C, \mathcal{U}) = X$. -/
 class IsStronglyNStarLindelofSpace (n : ℕ) (X : Type*) [TopologicalSpace X] : Prop where
   /-- Existence of a countable subset whose $n$-th iterated star covers $X$. -/
   exists_countable_set_iteratedCoverStar : ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
     ∃ C : Set X, C.Countable ∧ iteratedCoverStar n C 𝒰 = Set.univ
+
 theorem isStronglyNStarLindelofSpace_iff {n : ℕ} {X : Type*} [TopologicalSpace X] :
     IsStronglyNStarLindelofSpace n X ↔ ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
       ∃ C : Set X, C.Countable ∧ iteratedCoverStar n C 𝒰 = Set.univ :=
   ⟨fun h ↦ h.exists_countable_set_iteratedCoverStar, fun h ↦ ⟨h⟩⟩
+
 /-- A space $X$ is **star-Lindelöf** if every open cover $\mathcal{U}$ of $X$ admits a countable
 $\mathcal{V} \subseteq \mathcal{U}$ with $\mathrm{St}(\bigcup \mathcal{V}, \mathcal{U}) = X$. -/
 class IsStarLindelofSpace (X : Type*) [TopologicalSpace X] : Prop where
   /-- Existence of a countable subfamily whose star covers $X$. -/
   exists_countable_subset_coverStar : ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
     ∃ 𝒱 ⊆ 𝒰, 𝒱.Countable ∧ coverStar (⋃₀ 𝒱) 𝒰 = Set.univ
+
 theorem isStarLindelofSpace_iff {X : Type*} [TopologicalSpace X] :
     IsStarLindelofSpace X ↔ ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
       ∃ 𝒱 ⊆ 𝒰, 𝒱.Countable ∧ coverStar (⋃₀ 𝒱) 𝒰 = Set.univ :=
   ⟨fun h ↦ h.exists_countable_subset_coverStar, fun h ↦ ⟨h⟩⟩
+
 /-- A space $X$ is **strongly star-Lindelöf** if every open cover $\mathcal{U}$ of $X$ admits a
 countable $C \subseteq X$ with $\mathrm{St}(C, \mathcal{U}) = X$. -/
 class IsStronglyStarLindelofSpace (X : Type*) [TopologicalSpace X] : Prop where
   /-- Existence of a countable subset whose star covers $X$. -/
   exists_countable_set_coverStar : ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
     ∃ C : Set X, C.Countable ∧ coverStar C 𝒰 = Set.univ
+
 theorem isStronglyStarLindelofSpace_iff {X : Type*} [TopologicalSpace X] :
     IsStronglyStarLindelofSpace X ↔ ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
       ∃ C : Set X, C.Countable ∧ coverStar C 𝒰 = Set.univ :=
   ⟨fun h ↦ h.exists_countable_set_coverStar, fun h ↦ ⟨h⟩⟩
+
 @[simp, grind =] theorem isNStarLindelofSpace_one_iff {X : Type*} [TopologicalSpace X] :
     IsNStarLindelofSpace 1 X ↔ IsStarLindelofSpace X := ⟨fun ⟨h⟩ ↦ ⟨h⟩, fun ⟨h⟩ ↦ ⟨h⟩⟩
+
 @[simp, grind =] theorem isStronglyNStarLindelofSpace_one_iff {X : Type*} [TopologicalSpace X] :
     IsStronglyNStarLindelofSpace 1 X ↔ IsStronglyStarLindelofSpace X :=
   ⟨fun ⟨h⟩ ↦ ⟨h⟩, fun ⟨h⟩ ↦ ⟨h⟩⟩
+
 @[simp, grind =] theorem isNStarLindelofSpace_zero_iff_lindelofSpace {X : Type*}
     [TopologicalSpace X] : IsNStarLindelofSpace 0 X ↔ LindelofSpace X := by
   refine ⟨fun h ↦ isLindelof_univ_iff.mp
@@ -618,6 +696,7 @@ theorem isStronglyStarLindelofSpace_iff {X : Type*} [TopologicalSpace X] :
       (fun V ↦ h𝒰.isOpen V.2) (by rw [← sUnion_eq_iUnion, h𝒰.sUnion_eq_univ])
     refine ⟨Subtype.val '' r, by rintro _ ⟨V, _, rfl⟩; exact V.2, hrcnt.image Subtype.val, ?_⟩
     rw [iteratedCoverStar_zero, sUnion_image]; exact univ_subset_iff.mp hrcov
+
 /-- A space $X$ is **absolutely strongly star-Lindelöf** if for every open cover $\mathcal{U}$ of
 $X$ and dense $D \subseteq X$ there exists a countable $C \subseteq D$ with
 $\mathrm{St}(C, \mathcal{U}) = X$. -/
@@ -625,6 +704,7 @@ class IsAbsStronglyStarLindelofSpace (X : Type*) [TopologicalSpace X] : Prop whe
   /-- Existence of a countable subset of any dense set whose star covers $X$. -/
   exists_countable_subset_dense_coverStar : ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
     ∀ D : Set X, Dense D → ∃ C ⊆ D, C.Countable ∧ coverStar C 𝒰 = Set.univ
+
 theorem isAbsStronglyStarLindelofSpace_iff {X : Type*} [TopologicalSpace X] :
     IsAbsStronglyStarLindelofSpace X ↔ ∀ 𝒰 : Set (Set X), Set.IsOpenCover 𝒰 →
       ∀ D : Set X, Dense D → ∃ C ⊆ D, C.Countable ∧ coverStar C 𝒰 = Set.univ :=
@@ -643,6 +723,7 @@ instance (priority := 100) IsStronglyNStarCompactSpace.isNStarCompactSpace {n : 
     exact ⟨range U, by rintro _ ⟨x, rfl⟩; exact hU𝒰 x, finite_range U, univ_subset_iff.mp
       (hFuniv ▸ iteratedCoverStar_mono_left fun x hx ↦ mem_sUnion.mpr ⟨U ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩,
         hxU _⟩)⟩
+
 /-- Every $n$-star-compact space is strongly $(n+1)$-star-compact. -/
 theorem IsNStarCompactSpace.isStronglyNStarCompactSpace_succ {n : ℕ} [IsNStarCompactSpace n X] :
     IsStronglyNStarCompactSpace (n + 1) X where
@@ -657,6 +738,7 @@ theorem IsNStarCompactSpace.isStronglyNStarCompactSpace_succ {n : ℕ} [IsNStarC
     exact iteratedCoverStar_mono_left fun x hx ↦ let ⟨V, hV, hxV⟩ := mem_sUnion.mp hx
       mem_coverStar_iff.mpr
         ⟨V, h𝒱sub hV, hxV, f ⟨V, hV, x, hxV⟩, hf ⟨V, hV, x, hxV⟩, mem_range_self _⟩
+
 /-- Monotonicity of `Topology.IsNStarCompactSpace` in $n$. -/
 theorem IsNStarCompactSpace.mono {m n : ℕ} (hmn : m ≤ n) [IsNStarCompactSpace m X] :
     IsNStarCompactSpace n X where
@@ -665,6 +747,7 @@ theorem IsNStarCompactSpace.mono {m n : ℕ} (hmn : m ≤ n) [IsNStarCompactSpac
       IsNStarCompactSpace.exists_finite_subset_iteratedCoverStar (n := m) 𝒰 h𝒰
     ⟨𝒱, h𝒱sub, h𝒱fin, univ_subset_iff.mp
       (h𝒱univ ▸ iteratedCoverStar_mono_nat_of_sUnion_eq_univ hmn h𝒰.sUnion_eq_univ)⟩
+
 /-- Monotonicity of `Topology.IsStronglyNStarCompactSpace` in $n$. -/
 theorem IsStronglyNStarCompactSpace.mono {m n : ℕ} (hmn : m ≤ n)
     [IsStronglyNStarCompactSpace m X] : IsStronglyNStarCompactSpace n X where
@@ -673,6 +756,7 @@ theorem IsStronglyNStarCompactSpace.mono {m n : ℕ} (hmn : m ≤ n)
       IsStronglyNStarCompactSpace.exists_finite_set_iteratedCoverStar (n := m) 𝒰 h𝒰
     ⟨F, hFfin, univ_subset_iff.mp
       (hFuniv ▸ iteratedCoverStar_mono_nat_of_sUnion_eq_univ hmn h𝒰.sUnion_eq_univ)⟩
+
 /-- Every strongly $n$-star-Lindelöf space is $n$-star-Lindelöf. -/
 instance (priority := 100) IsStronglyNStarLindelofSpace.isNStarLindelofSpace {n : ℕ}
     [IsStronglyNStarLindelofSpace n X] : IsNStarLindelofSpace n X where
@@ -683,6 +767,7 @@ instance (priority := 100) IsStronglyNStarLindelofSpace.isNStarLindelofSpace {n 
     exact ⟨range U, by rintro _ ⟨x, rfl⟩; exact hU𝒰 x, countable_range U, univ_subset_iff.mp
       (hCuniv ▸ iteratedCoverStar_mono_left fun x hx ↦ mem_sUnion.mpr ⟨U ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩,
         hxU _⟩)⟩
+
 /-- Every $n$-star-Lindelöf space is strongly $(n+1)$-star-Lindelöf. -/
 theorem IsNStarLindelofSpace.isStronglyNStarLindelofSpace_succ {n : ℕ}
     [IsNStarLindelofSpace n X] : IsStronglyNStarLindelofSpace (n + 1) X where
@@ -697,6 +782,7 @@ theorem IsNStarLindelofSpace.isStronglyNStarLindelofSpace_succ {n : ℕ}
     exact iteratedCoverStar_mono_left fun x hx ↦ let ⟨V, hV, hxV⟩ := mem_sUnion.mp hx
       mem_coverStar_iff.mpr
         ⟨V, h𝒱sub hV, hxV, f ⟨V, hV, x, hxV⟩, hf ⟨V, hV, x, hxV⟩, mem_range_self _⟩
+
 /-- Monotonicity of `Topology.IsNStarLindelofSpace` in $n$. -/
 theorem IsNStarLindelofSpace.mono {m n : ℕ} (hmn : m ≤ n) [IsNStarLindelofSpace m X] :
     IsNStarLindelofSpace n X where
@@ -705,6 +791,7 @@ theorem IsNStarLindelofSpace.mono {m n : ℕ} (hmn : m ≤ n) [IsNStarLindelofSp
       IsNStarLindelofSpace.exists_countable_subset_iteratedCoverStar (n := m) 𝒰 h𝒰
     ⟨𝒱, h𝒱sub, h𝒱cnt, univ_subset_iff.mp
       (h𝒱univ ▸ iteratedCoverStar_mono_nat_of_sUnion_eq_univ hmn h𝒰.sUnion_eq_univ)⟩
+
 /-- Monotonicity of `Topology.IsStronglyNStarLindelofSpace` in $n$. -/
 theorem IsStronglyNStarLindelofSpace.mono {m n : ℕ} (hmn : m ≤ n)
     [IsStronglyNStarLindelofSpace m X] : IsStronglyNStarLindelofSpace n X where
@@ -713,6 +800,7 @@ theorem IsStronglyNStarLindelofSpace.mono {m n : ℕ} (hmn : m ≤ n)
       IsStronglyNStarLindelofSpace.exists_countable_set_iteratedCoverStar (n := m) 𝒰 h𝒰
     ⟨C, hCcnt, univ_subset_iff.mp
       (hCuniv ▸ iteratedCoverStar_mono_nat_of_sUnion_eq_univ hmn h𝒰.sUnion_eq_univ)⟩
+
 /-- Every $n$-star-compact space is $n$-star-Lindelöf. -/
 instance (priority := 100) IsNStarCompactSpace.isNStarLindelofSpace {n : ℕ}
     [IsNStarCompactSpace n X] : IsNStarLindelofSpace n X where
@@ -720,6 +808,7 @@ instance (priority := 100) IsNStarCompactSpace.isNStarLindelofSpace {n : ℕ}
     let ⟨𝒱, h𝒱sub, h𝒱fin, h𝒱univ⟩ :=
       IsNStarCompactSpace.exists_finite_subset_iteratedCoverStar (n := n) 𝒰 h𝒰
     ⟨𝒱, h𝒱sub, h𝒱fin.countable, h𝒱univ⟩
+
 /-- Every strongly $n$-star-compact space is strongly $n$-star-Lindelöf. -/
 instance (priority := 100) IsStronglyNStarCompactSpace.isStronglyNStarLindelofSpace {n : ℕ}
     [IsStronglyNStarCompactSpace n X] : IsStronglyNStarLindelofSpace n X where
@@ -727,6 +816,7 @@ instance (priority := 100) IsStronglyNStarCompactSpace.isStronglyNStarLindelofSp
     let ⟨F, hFfin, hFuniv⟩ :=
       IsStronglyNStarCompactSpace.exists_finite_set_iteratedCoverStar (n := n) 𝒰 h𝒰
     ⟨F, hFfin.countable, hFuniv⟩
+
 /-- Every Lindelöf space is absolutely strongly star-Lindelöf. -/
 instance (priority := 100) _root_.LindelofSpace.toIsAbsStronglyStarLindelofSpace
     [LindelofSpace X] : IsAbsStronglyStarLindelofSpace X where
@@ -742,6 +832,7 @@ instance (priority := 100) _root_.LindelofSpace.toIsAbsStronglyStarLindelofSpace
     obtain ⟨V, hV, hxV⟩ := mem_sUnion.mp (h𝒱univ.symm ▸ mem_univ x)
     exact mem_coverStar_iff.mpr
       ⟨V, h𝒱sub hV, hxV, f ⟨V, hV, x, hxV⟩, hfV ⟨V, hV, x, hxV⟩, mem_range_self _⟩
+
 /-- Every absolutely strongly star-Lindelöf space is strongly star-Lindelöf. -/
 instance (priority := 100) IsAbsStronglyStarLindelofSpace.toIsStronglyStarLindelofSpace
     [IsAbsStronglyStarLindelofSpace X] : IsStronglyStarLindelofSpace X where
@@ -749,11 +840,13 @@ instance (priority := 100) IsAbsStronglyStarLindelofSpace.toIsStronglyStarLindel
     let ⟨C, _, hCcnt, hCuniv⟩ :=
       IsAbsStronglyStarLindelofSpace.exists_countable_subset_dense_coverStar 𝒰 h𝒰 univ dense_univ
     ⟨C, hCcnt, hCuniv⟩
+
 /-- Every strongly star-Lindelöf space is star-Lindelöf. -/
 instance (priority := 100) IsStronglyStarLindelofSpace.toIsStarLindelofSpace
     [IsStronglyStarLindelofSpace X] : IsStarLindelofSpace X :=
   have : IsStronglyNStarLindelofSpace 1 X := isStronglyNStarLindelofSpace_one_iff.mpr ‹_›
   isNStarLindelofSpace_one_iff.mp inferInstance
+
 /-- Every separable topological space is strongly star-Lindelöf. -/
 instance (priority := 100) _root_.TopologicalSpace.SeparableSpace.toIsStronglyStarLindelofSpace
     [TopologicalSpace.SeparableSpace X] : IsStronglyStarLindelofSpace X where
@@ -761,26 +854,31 @@ instance (priority := 100) _root_.TopologicalSpace.SeparableSpace.toIsStronglySt
     obtain ⟨D, hDcnt, hDdense⟩ := TopologicalSpace.exists_countable_dense X
     exact ⟨D, hDcnt, eq_univ_iff_forall.mpr fun x ↦ let ⟨U, hU, hxU⟩ := h𝒰.exists_mem x
       mem_coverStar_iff.mpr ⟨U, hU, hxU, hDdense.inter_open_nonempty U (h𝒰.isOpen hU) ⟨x, hxU⟩⟩⟩
+
 /-- Every compact topological space is strongly star-compact. -/
 instance (priority := 100) _root_.CompactSpace.toIsStronglyStarCompactSpace
     [CompactSpace X] : IsStronglyStarCompactSpace X :=
   have h0 : IsNStarCompactSpace 0 X := isNStarCompactSpace_zero_iff_compactSpace.mpr ‹_›
   isStronglyNStarCompactSpace_one_iff.mp h0.isStronglyNStarCompactSpace_succ
+
 /-- Every strongly star-compact space is star-compact. -/
 instance (priority := 100) IsStronglyStarCompactSpace.toIsStarCompactSpace
     [IsStronglyStarCompactSpace X] : IsStarCompactSpace X :=
   have : IsStronglyNStarCompactSpace 1 X := isStronglyNStarCompactSpace_one_iff.mpr ‹_›
   isNStarCompactSpace_one_iff.mp inferInstance
+
 /-- Every strongly star-compact space is strongly star-Lindelöf. -/
 instance (priority := 100) IsStronglyStarCompactSpace.toIsStronglyStarLindelofSpace
     [IsStronglyStarCompactSpace X] : IsStronglyStarLindelofSpace X :=
   have : IsStronglyNStarCompactSpace 1 X := isStronglyNStarCompactSpace_one_iff.mpr ‹_›
   isStronglyNStarLindelofSpace_one_iff.mp inferInstance
+
 /-- Every star-compact space is star-Lindelöf. -/
 instance (priority := 100) IsStarCompactSpace.toIsStarLindelofSpace
     [IsStarCompactSpace X] : IsStarLindelofSpace X :=
   have : IsNStarCompactSpace 1 X := isNStarCompactSpace_one_iff.mpr ‹_›
   isNStarLindelofSpace_one_iff.mp inferInstance
+
 /-- Every countably compact $\mathrm{T}_1$ space is strongly star-compact. -/
 instance (priority := 100) _root_.CountablyCompactSpace.isStronglyStarCompactSpace
     [T1Space X] [CountablyCompactSpace X] : IsStronglyStarCompactSpace X where
@@ -887,6 +985,7 @@ theorem countablyCompactSpace_iff_isStronglyStarCompactSpace [T2Space X] :
     simpa [Fintype.card_coe] using Fintype.card_le_of_injective p hp_inj
   have hI_card : I.card = r + 1 := by rw [Nat.card_Icc]; omega
   omega
+
 /-- On a paracompact $\mathrm{R}_1$ space $X$, compactness is equivalent to $m$-star-compactness. -/
 theorem compactSpace_iff_isNStarCompactSpace [R1Space X] [ParacompactSpace X] (m : ℕ) :
     CompactSpace X ↔ IsNStarCompactSpace m X := by
@@ -899,6 +998,7 @@ theorem compactSpace_iff_isNStarCompactSpace [R1Space X] [ParacompactSpace X] (m
   exact ⟨range U, by rintro _ ⟨W, rfl⟩; exact hU𝒰 W, finite_range U, univ_subset_iff.mp <| by
     rw [iteratedCoverStar_zero, ← h𝒲univ, iteratedCoverStar_sUnion_left]
     exact iUnion₂_subset fun W hW _ hx ↦ mem_sUnion.mpr ⟨U ⟨W, hW⟩, ⟨⟨W, hW⟩, rfl⟩, hWU ⟨W, hW⟩ hx⟩⟩
+
 /-- On a paracompact $\mathrm{R}_1$ space $X$, `LindelofSpace X` is equivalent to
 `IsNStarLindelofSpace m X`. -/
 theorem lindelofSpace_iff_isNStarLindelofSpace [R1Space X] [ParacompactSpace X] (m : ℕ) :
@@ -912,6 +1012,7 @@ theorem lindelofSpace_iff_isNStarLindelofSpace [R1Space X] [ParacompactSpace X] 
   exact ⟨range U, by rintro _ ⟨W, rfl⟩; exact hU𝒰 W, countable_range U, univ_subset_iff.mp <| by
     rw [iteratedCoverStar_zero, ← h𝒲univ, iteratedCoverStar_sUnion_left]
     exact iUnion₂_subset fun W hW _ hx ↦ mem_sUnion.mpr ⟨U ⟨W, hW⟩, ⟨⟨W, hW⟩, rfl⟩, hWU ⟨W, hW⟩ hx⟩⟩
+
 /-- `TopologicalSpace.FirstUncountableOrdinal` ($\Omega_0 = [0, \omega_1)$) is strongly
 star-compact yet neither compact nor Lindelöf. -/
 theorem isStronglyStarCompactSpace_firstUncountableOrdinal :

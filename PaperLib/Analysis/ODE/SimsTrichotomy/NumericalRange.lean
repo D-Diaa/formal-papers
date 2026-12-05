@@ -40,6 +40,7 @@ noncomputable def numericalRangeGen (p q : ℝ → ℂ) (w : ℝ → ℝ) (E : S
 theorem numericalRangeGen_def (p q : ℝ → ℂ) (w : ℝ → ℝ) (E : Set ℝ) :
     numericalRangeGen p q w E =
       {z : ℂ | ∃ x ∈ E, ∃ r : ℝ, 0 < r ∧ z = q x / (w x : ℂ) + (r : ℂ) * p x} := by rfl
+
 @[simp, grind =] theorem mem_numericalRangeGen {p q : ℝ → ℂ} {w : ℝ → ℝ} {E : Set ℝ} {z : ℂ} :
     z ∈ numericalRangeGen p q w E ↔
       ∃ x ∈ E, ∃ r : ℝ, 0 < r ∧ z = q x / (w x : ℂ) + (r : ℂ) * p x := Iff.rfl
@@ -51,25 +52,32 @@ noncomputable def numericalRangeCone (p q : ℝ → ℂ) (w : ℝ → ℝ) (E : 
 
 theorem numericalRangeCone_def (p q : ℝ → ℂ) (w : ℝ → ℝ) (E : Set ℝ) :
     numericalRangeCone p q w E = closure (convexHull ℝ (numericalRangeGen p q w E)) := by rfl
+
 @[simp, grind =] theorem mem_numericalRangeCone {p q : ℝ → ℂ} {w : ℝ → ℝ} {E : Set ℝ} {z : ℂ} :
     z ∈ numericalRangeCone p q w E ↔
       z ∈ closure (convexHull ℝ (numericalRangeGen p q w E)) := Iff.rfl
+
 theorem isClosed_numericalRangeCone (p q : ℝ → ℂ) (w : ℝ → ℝ) (E : Set ℝ) :
     IsClosed (numericalRangeCone p q w E) := isClosed_closure
+
 theorem convex_numericalRangeCone (p q : ℝ → ℂ) (w : ℝ → ℝ) (E : Set ℝ) :
     Convex ℝ (numericalRangeCone p q w E) := (convex_convexHull ℝ _).closure
+
 theorem numericalRangeGen_subset_numericalRangeCone (p q : ℝ → ℂ) (w : ℝ → ℝ) (E : Set ℝ) :
     numericalRangeGen p q w E ⊆ numericalRangeCone p q w E :=
   (subset_convexHull ℝ _).trans subset_closure
+
 theorem mem_numericalRangeCone_of_mem {p q : ℝ → ℂ} {w : ℝ → ℝ} {E : Set ℝ} {x : ℝ}
     (hx : x ∈ E) {r : ℝ} (hr : 0 < r) :
     q x / (w x : ℂ) + (r : ℂ) * p x ∈ numericalRangeCone p q w E :=
   numericalRangeGen_subset_numericalRangeCone p q w E ⟨x, hx, r, hr, rfl⟩
+
 theorem numericalRangeCone_nonempty {p q : ℝ → ℂ} {w : ℝ → ℝ} {E : Set ℝ} (hE : E.Nonempty) :
     (numericalRangeCone p q w E).Nonempty :=
   let ⟨x, hx⟩ := hE
   ⟨q x / (w x : ℂ) + (1 : ℂ) * p x, by
     simpa using mem_numericalRangeCone_of_mem (p := p) (q := q) (w := w) hx zero_lt_one⟩
+
 theorem numericalRangeCone_mono {p q : ℝ → ℂ} {w : ℝ → ℝ} {E₁ E₂ : Set ℝ} (hE : E₁ ⊆ E₂) :
     numericalRangeCone p q w E₁ ⊆ numericalRangeCone p q w E₂ :=
   closure_mono (convexHull_mono fun _ ⟨x, hx, r, hr, hz⟩ ↦ ⟨x, hE hx, r, hr, hz⟩)
@@ -84,6 +92,7 @@ theorem isAdmissibleSeparatingPair_def (p q : ℝ → ℂ) (w : ℝ → ℝ) (E 
     IsAdmissibleSeparatingPair p q w E θ K =
       ∀ z ∈ numericalRangeCone p q w E,
         0 ≤ (Complex.exp ((θ : ℂ) * Complex.I) * (z - K)).re := by rfl
+
 @[simp, grind =] theorem isAdmissibleSeparatingPair_iff {p q : ℝ → ℂ} {w : ℝ → ℝ} {E : Set ℝ}
     {θ : ℝ} {K : ℂ} :
     IsAdmissibleSeparatingPair p q w E θ K ↔
@@ -97,13 +106,16 @@ def separatingHalfPlane (θ : ℝ) (K : ℂ) : Set ℂ :=
 theorem separatingHalfPlane_def (θ : ℝ) (K : ℂ) :
     separatingHalfPlane θ K =
       {lam : ℂ | (Complex.exp ((θ : ℂ) * Complex.I) * (lam - K)).re < 0} := by rfl
+
 @[simp, grind =] theorem mem_separatingHalfPlane {θ : ℝ} {K lam : ℂ} :
     lam ∈ separatingHalfPlane θ K ↔
       (Complex.exp ((θ : ℂ) * Complex.I) * (lam - K)).re < 0 := Iff.rfl
+
 theorem isOpen_separatingHalfPlane (θ : ℝ) (K : ℂ) : IsOpen (separatingHalfPlane θ K) :=
   isOpen_lt
     (Complex.continuous_re.comp (continuous_const.mul (continuous_id.sub continuous_const)))
     continuous_const
+
 theorem disjoint_numericalRangeCone_separatingHalfPlane {p q : ℝ → ℂ} {w : ℝ → ℝ} {E : Set ℝ}
     {θ : ℝ} {K : ℂ} (hS : IsAdmissibleSeparatingPair p q w E θ K) :
     Disjoint (numericalRangeCone p q w E) (separatingHalfPlane θ K) :=
@@ -255,9 +267,11 @@ def MemWeightedL2On (w : ℝ → ℝ) (a : ℝ) (b : WithTop ℝ) (y : ℝ → �
 theorem memWeightedL2On_def (w : ℝ → ℝ) (a : ℝ) (b : WithTop ℝ) (y : ℝ → ℂ) :
     MemWeightedL2On w a b y =
       IntegrableOn (fun x ↦ ‖y x‖ ^ 2 * w x) (sturmInterval a b) volume := by rfl
+
 @[simp, grind =] theorem memWeightedL2On_iff {w : ℝ → ℝ} {a : ℝ} {b : WithTop ℝ} {y : ℝ → ℂ} :
     MemWeightedL2On w a b y ↔
       IntegrableOn (fun x ↦ ‖y x‖ ^ 2 * w x) (sturmInterval a b) volume := Iff.rfl
+
 theorem memWeightedL2On_zero (w : ℝ → ℝ) (a : ℝ) (b : WithTop ℝ) : MemWeightedL2On w a b 0 := by
   simp [MemWeightedL2On]
 
@@ -402,6 +416,7 @@ theorem hasFiniteSimsEnergyOn_def (p q : ℝ → ℂ) (w : ℝ → ℝ) (θ : �
           (fun x ↦ (Complex.exp ((θ : ℂ) * Complex.I) * (q x - (w x : ℂ) * K)).re * ‖y x‖ ^ 2)
           (sturmInterval a b) volume ∧
         MemWeightedL2On w a b y) := by rfl
+
 @[simp, grind =] theorem hasFiniteSimsEnergyOn_iff {p q : ℝ → ℂ} {w : ℝ → ℝ} {θ : ℝ} {K : ℂ}
     {a : ℝ} {b : WithTop ℝ} {y : ℝ → ℂ} :
     HasFiniteSimsEnergyOn p q w θ K a b y ↔
@@ -416,10 +431,12 @@ theorem hasFiniteSimsEnergyOn_def (p q : ℝ → ℂ) (w : ℝ → ℝ) (θ : �
 theorem HasFiniteSimsEnergyOn.memWeightedL2On {p q : ℝ → ℂ} {w : ℝ → ℝ} {θ : ℝ} {K : ℂ}
     {a : ℝ} {b : WithTop ℝ} {y : ℝ → ℂ} (hy : HasFiniteSimsEnergyOn p q w θ K a b y) :
     MemWeightedL2On w a b y := hy.2.2.2
+
 theorem HasFiniteSimsEnergyOn.continuousOn {p q : ℝ → ℂ} {w : ℝ → ℝ} {θ : ℝ} {K : ℂ}
     {a : ℝ} {b : WithTop ℝ} {y : ℝ → ℂ} (hy : HasFiniteSimsEnergyOn p q w θ K a b y) :
     ContinuousOn y (sturmInterval a b) :=
   continuousOn_of_locallyAbsolutelyContinuousOn_sturmInterval hy.1
+
 theorem hasFiniteSimsEnergyOn_zero (p q : ℝ → ℂ) (w : ℝ → ℝ) (θ : ℝ) (K : ℂ)
     (a : ℝ) (b : WithTop ℝ) : HasFiniteSimsEnergyOn p q w θ K a b 0 := by
   refine ⟨(LipschitzWith.const (0 : ℂ)).locallyAbsolutelyContinuousOn (sturmInterval a b),
@@ -500,8 +517,10 @@ theorem simsEnergyOn_def (p q : ℝ → ℂ) (w : ℝ → ℝ) (θ : ℝ) (K lam
           (Complex.exp ((θ : ℂ) * Complex.I) * (q t - (w t : ℂ) * K)).re * ‖y t‖ ^ 2) +
         -(Complex.exp ((θ : ℂ) * Complex.I) * (lam - K)).re * ∫ t in a..c, ‖y t‖ ^ 2 * w t := by
   rfl
+
 @[simp] theorem simsEnergyOn_self (p q : ℝ → ℂ) (w : ℝ → ℝ) (θ : ℝ) (K lam : ℂ) (a : ℝ)
     (y : ℝ → ℂ) : simsEnergyOn p q w θ K lam a a y = 0 := by simp [simsEnergyOn_def]
+
 @[simp] theorem simsEnergyOn_zero (p q : ℝ → ℂ) (w : ℝ → ℝ) (θ : ℝ) (K lam : ℂ) (a c : ℝ) :
     simsEnergyOn p q w θ K lam a c 0 = 0 := by simp [simsEnergyOn_def]
 

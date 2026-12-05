@@ -61,6 +61,7 @@ variable {S T : Monad C}
 /-- Componentwise extensionality for Beck distributive laws `l₁ l₂ : DistributiveLaw S T`. -/
 @[ext] lemma ext_app {l₁ l₂ : DistributiveLaw S T} (h : ∀ X : C, l₁.app X = l₂.app X) : l₁ = l₂ :=
   DistributiveLaw.ext (funext h)
+
 /-- Naturality of the components of `l : DistributiveLaw S T`. -/
 @[reassoc] lemma app_naturality (l : DistributiveLaw S T) ⦃X Y : C⦄ (f : X ⟶ Y) :
     S.map (T.map f) ≫ l.app Y = l.app X ≫ T.map (S.map f) := l.toNatTrans.naturality f
@@ -122,9 +123,11 @@ def inlMonadHom (l : DistributiveLaw S T) : S ⟶ l.compMonad where
   app_η _ := rfl
   app_μ X := by dsimp [compMonad]; simp only [Category.assoc]; rw [← T.unit_naturality_assoc,
                   T.left_unit_assoc, l.unit_right_assoc, ← T.unit_naturality]
+
 /-- Component of `l.inlMonadHom` at `X : C`. -/
 @[simp, grind =] lemma inlMonadHom_app (l : DistributiveLaw S T) (X : C) :
     l.inlMonadHom.app X = T.η.app (S.obj X) := rfl
+
 /-- Natural-transformation formula for `l.inlMonadHom` as `(S : C ⥤ C).rightUnitor.inv` followed by
 `Functor.whiskerLeft (S : C ⥤ C) T.η`. -/
 lemma inlMonadHom_def (l : DistributiveLaw S T) :
@@ -147,9 +150,11 @@ def inrMonadHom (l : DistributiveLaw S T) : T ⟶ l.compMonad where
         simpa using S.η.naturality (S.η.app X),
       (T : C ⥤ C).map_comp, (T : C ⥤ C).map_comp, Category.assoc, T.mu_naturality_assoc,
       ← (T : C ⥤ C).map_comp, S.right_unit, (T : C ⥤ C).map_id, Category.comp_id, ← T.mu_naturality]
+
 /-- Component of `l.inrMonadHom` at `X : C`. -/
 @[simp, grind =] lemma inrMonadHom_app (l : DistributiveLaw S T) (X : C) :
     l.inrMonadHom.app X = T.map (S.η.app X) := rfl
+
 /-- Natural-transformation formula for `l.inrMonadHom` as `(T : C ⥤ C).leftUnitor.inv` followed by
 `Functor.whiskerRight S.η (T : C ⥤ C)`. -/
 lemma inrMonadHom_def (l : DistributiveLaw S T) :
@@ -165,6 +170,7 @@ theorem map_inrMonadHom_inlMonadHom_μ (l : DistributiveLaw S T) (X : C) :
   dsimp [compMonad, inlMonadHom, inrMonadHom]; rw [← T.unit_naturality_assoc, T.left_unit_assoc,
     l.app_naturality_assoc, ← (T : C ⥤ C).map_comp, S.right_unit, (T : C ⥤ C).map_id,
     Category.comp_id]
+
 /-- Second middle-law identity in composite order. -/
 theorem map_inlMonadHom_inrMonadHom_μ (l : DistributiveLaw S T) (X : C) :
     T.map (l.inlMonadHom.app X) ≫ l.inrMonadHom.app (T.obj (S.obj X)) ≫
@@ -394,12 +400,15 @@ def equivStrictLifting : DistributiveLaw S T ≃ StrictLifting S T where
   left_inv l := by ext X; dsimp; rw [l.app_naturality_assoc, ← (T : C ⥤ C).map_comp, S.right_unit,
                      (T : C ⥤ C).map_id, Category.comp_id]
   right_inv L := by ext A; dsimp; rw [Category.assoc, ← StrictLifting.str_eq_free L A]
+
 /-- Structure map of the strict lifting associated to `l : DistributiveLaw S T`. -/
 @[simp, grind =] lemma equivStrictLifting_apply_str (l : DistributiveLaw S T) (A : S.Algebra) :
     (equivStrictLifting l).str A = l.app A.A ≫ T.map A.a := rfl
+
 /-- The monad of `equivStrictLifting l` agrees definitionally with `l.liftedMonad`. -/
 @[simp, grind =] lemma equivStrictLifting_apply_toMonad (l : DistributiveLaw S T) :
     (equivStrictLifting l).toMonad = l.liftedMonad := rfl
+
 /-- Component of the distributive law recovered from a strict lifting `L : StrictLifting S T`. -/
 @[simp, grind =] lemma equivStrictLifting_symm_apply_app (L : StrictLifting S T) (X : C) :
     (equivStrictLifting.symm L).app X = S.map (T.map (S.η.app X)) ≫ L.str (S.free.obj X) := rfl
@@ -461,15 +470,19 @@ def toMonad (E : StrictExtension S T) : Monad (Kleisli T) where
   assoc X := by ext; dsimp; rw [E.kmap_pure, pure_μ_comp, pure_μ_comp, S.assoc]
   left_unit X := by ext; dsimp; rw [pure_μ_comp, S.left_unit, Category.id_comp]
   right_unit X := by ext; dsimp; rw [E.kmap_pure, pure_μ_comp, S.right_unit, Category.id_comp]
+
 /-- Underlying object of `E.toMonad.obj X` in `C`. -/
 @[simp, grind =] lemma toMonad_obj_of (E : StrictExtension S T) (X : Kleisli T) :
     (E.toMonad.obj X).of = S.obj X.of := rfl
+
 /-- Underlying morphism of `E.toMonad.map f` in `C`. -/
 @[simp, grind =] lemma toMonad_map_of (E : StrictExtension S T) {X Y : Kleisli T} (f : X ⟶ Y) :
     (E.toMonad.map f).of = E.kmap f.of := rfl
+
 /-- Underlying morphism of the unit component `E.toMonad.η.app X` in `C`. -/
 @[simp, grind =] lemma toMonad_η_app_of (E : StrictExtension S T) (X : Kleisli T) :
     (E.toMonad.η.app X).of = S.η.app X.of ≫ T.η.app (S.obj X.of) := rfl
+
 /-- Underlying morphism of the multiplication component `E.toMonad.μ.app X` in `C`. -/
 @[simp, grind =] lemma toMonad_μ_app_of (E : StrictExtension S T) (X : Kleisli T) :
     (E.toMonad.μ.app X).of = S.μ.app X.of ≫ T.η.app (S.obj X.of) := rfl
@@ -532,22 +545,28 @@ attribute [grind =] equivStrictExtension_apply_kmap equivStrictExtension_symm_ap
 
 /-- The strict extension of `S` to a monad on `Kleisli T` induced by `l : DistributiveLaw S T`. -/
 def kleisliMonad (l : DistributiveLaw S T) : Monad (Kleisli T) := (equivStrictExtension l).toMonad
+
 /-- Underlying object of `l.kleisliMonad.obj X` in `C`. -/
 @[simp, grind =] lemma kleisliMonad_obj_of (l : DistributiveLaw S T) (X : Kleisli T) :
     (l.kleisliMonad.obj X).of = S.obj X.of := rfl
+
 /-- Underlying morphism of `l.kleisliMonad.map f` in `C`. -/
 @[simp, grind =] lemma kleisliMonad_map_of (l : DistributiveLaw S T) {X Y : Kleisli T} (f : X ⟶ Y) :
     (l.kleisliMonad.map f).of = S.map f.of ≫ l.app Y.of := rfl
+
 /-- Underlying morphism of the unit component `l.kleisliMonad.η.app X` in `C`. -/
 @[simp, grind =] lemma kleisliMonad_η_app_of (l : DistributiveLaw S T) (X : Kleisli T) :
     (l.kleisliMonad.η.app X).of = S.η.app X.of ≫ T.η.app (S.obj X.of) := rfl
+
 /-- Underlying morphism of the multiplication component `l.kleisliMonad.μ.app X` in `C`. -/
 @[simp, grind =] lemma kleisliMonad_μ_app_of (l : DistributiveLaw S T) (X : Kleisli T) :
     (l.kleisliMonad.μ.app X).of = S.μ.app X.of ≫ T.η.app (S.obj X.of) := rfl
+
 /-- Strict equality on objects `(toKleisli T ⋙ l.kleisliMonad).obj = (S ⋙ toKleisli T).obj`. -/
 theorem toKleisli_comp_kleisliMonad_obj (l : DistributiveLaw S T) :
     (Kleisli.Adjunction.toKleisli T ⋙ (l.kleisliMonad : Kleisli T ⥤ Kleisli T)).obj =
       ((S : C ⥤ C) ⋙ Kleisli.Adjunction.toKleisli T).obj := rfl
+
 /-- Strict equality of functors `toKleisli T ⋙ l.kleisliMonad = S ⋙ toKleisli T`. -/
 theorem toKleisli_comp_kleisliMonad (l : DistributiveLaw S T) :
     Kleisli.Adjunction.toKleisli T ⋙ (l.kleisliMonad : Kleisli T ⥤ Kleisli T) =
@@ -719,6 +738,7 @@ attribute [grind =] compMonadAlgebraEquivCompositeAlgebra_functor_obj_A
 @[simp, grind =] lemma compMonadAlgebraEquivCompositeAlgebra_functor_comp_forget
     (l : DistributiveLaw S T) : l.compMonadAlgebraEquivCompositeAlgebra.functor ⋙
       CompositeAlgebra.forget l = l.compMonad.forget := rfl
+
 /-- Inverse functor of `compMonadAlgebraEquivCompositeAlgebra` commutes strictly with forget. -/
 @[simp, grind =] lemma compMonadAlgebraEquivCompositeAlgebra_inverse_comp_forget
     (l : DistributiveLaw S T) : l.compMonadAlgebraEquivCompositeAlgebra.inverse ⋙
@@ -769,6 +789,7 @@ attribute [grind =] compositeAlgebraEquivLiftedAlgebra_functor_obj_A_A
 @[simp, grind =] lemma compositeAlgebraEquivLiftedAlgebra_functor_comp_forget
     (l : DistributiveLaw S T) : l.compositeAlgebraEquivLiftedAlgebra.functor ⋙
       l.liftedMonad.forget ⋙ S.forget = CompositeAlgebra.forget l := rfl
+
 /-- Inverse functor of `compositeAlgebraEquivLiftedAlgebra` commutes strictly with forget. -/
 @[simp, grind =] lemma compositeAlgebraEquivLiftedAlgebra_inverse_comp_forget
     (l : DistributiveLaw S T) : l.compositeAlgebraEquivLiftedAlgebra.inverse ⋙
@@ -791,6 +812,7 @@ attribute [grind =] compMonadAlgebraEquivLiftedAlgebra_functor_obj_A_A
 @[simp, grind =] lemma compMonadAlgebraEquivLiftedAlgebra_functor_comp_forget
     (l : DistributiveLaw S T) : l.compMonadAlgebraEquivLiftedAlgebra.functor ⋙
       l.liftedMonad.forget ⋙ S.forget = l.compMonad.forget := rfl
+
 /-- Inverse functor of `compMonadAlgebraEquivLiftedAlgebra` commutes strictly with forget. -/
 @[simp, grind =] lemma compMonadAlgebraEquivLiftedAlgebra_inverse_comp_forget
     (l : DistributiveLaw S T) : l.compMonadAlgebraEquivLiftedAlgebra.inverse ⋙

@@ -372,8 +372,10 @@ private theorem isQuotientCoveringMap_vietaMap :
     exact not_lt_of_ge h2 h1
 
 private def sqrtSqrtTwo : ℝ := Real.sqrt (Real.sqrt 2)
+
 private theorem sqrtSqrtTwo_pos : 0 < sqrtSqrtTwo :=
   Real.sqrt_pos.mpr (Real.sqrt_pos.mpr (by norm_num))
+
 private theorem sqrtSqrtTwo_sq : sqrtSqrtTwo ^ 2 = Real.sqrt 2 := Real.sq_sqrt (Real.sqrt_nonneg 2)
 
 private def trefoilComplToCubicBase :
@@ -525,8 +527,10 @@ private theorem one_add_omega3_add_sq : 1 + omega3 + omega3 ^ 2 = 0 :=
     ).resolve_left (sub_ne_zero.mpr omega3_ne_one)
 
 private def trefoilRadius1 : ℝ := (2 / sqrtSqrtTwo) ^ ((1 : ℝ) / 3)
+
 private theorem trefoilRadius1_pos : 0 < trefoilRadius1 :=
   Real.rpow_pos_of_pos (div_pos two_pos sqrtSqrtTwo_pos) _
+
 private theorem trefoilRadius1_cube : trefoilRadius1 ^ 3 = 2 / sqrtSqrtTwo := by
   rw [trefoilRadius1, ← Real.rpow_natCast, ← Real.rpow_mul (div_pos two_pos sqrtSqrtTwo_pos).le]
   norm_num
@@ -592,6 +596,7 @@ private def trefoilLift2 : C(I, DepressedCubicRoots) where
   continuous_toFun := Continuous.subtype_mk (continuous_pi fun i ↦ by fin_cases i <;> fun_prop) _
 
 private def cycle3Perm : Equiv.Perm (Fin 3) := Equiv.swap (0 : Fin 3) 2 * Equiv.swap (1 : Fin 3) 2
+
 private def swap12Perm : Equiv.Perm (Fin 3) := Equiv.swap (1 : Fin 3) 2
 
 private theorem vietaMap_comp_trefoilLift1 :

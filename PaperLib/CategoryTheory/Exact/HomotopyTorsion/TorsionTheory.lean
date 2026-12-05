@@ -116,9 +116,11 @@ if `(T_X, t, ξ)` is a `Θ`-homotopy kernel of `f` and `(F_X, f, ξ)` is a `Θ`-
 @[expose] def IsHomotopyExact (Θ : NullhomotopyStructure.{w} B) {T_X X F_X : B} (t : T_X ⟶ X)
     (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)) : Prop :=
   Θ.IsHomotopyKernel t f ξ ∧ Θ.IsHomotopyCokernel t f ξ
+
 lemma isHomotopyExact_def (Θ : NullhomotopyStructure.{w} B) {T_X X F_X : B} (t : T_X ⟶ X)
     (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)) :
     Θ.IsHomotopyExact t f ξ = (Θ.IsHomotopyKernel t f ξ ∧ Θ.IsHomotopyCokernel t f ξ) := rfl
+
 @[grind =] lemma isHomotopyExact_iff (Θ : NullhomotopyStructure.{w} B) {T_X X F_X : B}
     (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)) :
     Θ.IsHomotopyExact t f ξ ↔ Θ.IsHomotopyKernel t f ξ ∧ Θ.IsHomotopyCokernel t f ξ := Iff.rfl
@@ -135,9 +137,12 @@ variable {Θ Θ' : NullhomotopyStructure.{w} B} {T_X X F_X : B} {t : T_X ⟶ X} 
   {ξ : Θ.hom (t ≫ f)}
 
 lemma isHomotopyKernel (h : Θ.IsHomotopyExact t f ξ) : Θ.IsHomotopyKernel t f ξ := h.1
+
 lemma isHomotopyCokernel (h : Θ.IsHomotopyExact t f ξ) : Θ.IsHomotopyCokernel t f ξ := h.2
+
 lemma mono_of_isDiscrete (h : Θ.IsHomotopyExact t f ξ) (hΘ : Θ.IsDiscrete) : Mono t :=
   h.1.mono_of_isDiscrete hΘ
+
 lemma epi_of_isDiscrete (h : Θ.IsHomotopyExact t f ξ) (hΘ : Θ.IsDiscrete) : Epi f :=
   h.2.epi_of_isDiscrete hΘ
 
@@ -196,12 +201,14 @@ nullhomotopy in `Θ`. -/
     (∀ X : B, ∃ (T_X F_X : B) (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)),
       T T_X ∧ F F_X ∧ Θ.IsHomotopyExact t f ξ) ∧
     (∀ ⦃X Y : B⦄ (h : X ⟶ Y), T X → F Y → Nonempty (Θ.hom h))
+
 lemma isWeakHomotopyTorsionTheory_def (Θ : NullhomotopyStructure.{w} B) (T F : ObjectProperty B) :
     Θ.IsWeakHomotopyTorsionTheory T F =
       (T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
         (∀ X : B, ∃ (T_X F_X : B) (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)),
           T T_X ∧ F F_X ∧ Θ.IsHomotopyExact t f ξ) ∧
         (∀ ⦃X Y : B⦄ (h : X ⟶ Y), T X → F Y → Nonempty (Θ.hom h))) := rfl
+
 @[grind =] lemma isWeakHomotopyTorsionTheory_iff (Θ : NullhomotopyStructure.{w} B)
     (T F : ObjectProperty B) :
     Θ.IsWeakHomotopyTorsionTheory T F ↔
@@ -219,12 +226,14 @@ every `T X`, `F Y` satisfy `Θ.IsOrthogonal X Y` (every `h : X ⟶ Y` has a uniq
     (∀ X : B, ∃ (T_X F_X : B) (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)),
       T T_X ∧ F F_X ∧ Θ.IsHomotopyExact t f ξ) ∧
     (∀ ⦃X Y : B⦄, T X → F Y → Θ.IsOrthogonal X Y)
+
 lemma isHomotopyTorsionTheory_def (Θ : NullhomotopyStructure.{w} B) (T F : ObjectProperty B) :
     Θ.IsHomotopyTorsionTheory T F =
       (T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
         (∀ X : B, ∃ (T_X F_X : B) (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)),
           T T_X ∧ F F_X ∧ Θ.IsHomotopyExact t f ξ) ∧
         (∀ ⦃X Y : B⦄, T X → F Y → Θ.IsOrthogonal X Y)) := rfl
+
 @[grind =] lemma isHomotopyTorsionTheory_iff (Θ : NullhomotopyStructure.{w} B)
     (T F : ObjectProperty B) :
     Θ.IsHomotopyTorsionTheory T F ↔
@@ -241,12 +250,14 @@ epimorphism. -/
   Θ.IsWeakHomotopyTorsionTheory T F ∧
     ∀ ⦃X T_X F_X : B⦄ (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)),
       T T_X → F F_X → Θ.IsHomotopyExact t f ξ → Mono t ∧ Epi f
+
 lemma isQuasiProperWeakHomotopyTorsionTheory_def (Θ : NullhomotopyStructure.{w} B)
     (T F : ObjectProperty B) :
     Θ.IsQuasiProperWeakHomotopyTorsionTheory T F =
       (Θ.IsWeakHomotopyTorsionTheory T F ∧
         ∀ ⦃X T_X F_X : B⦄ (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)),
           T T_X → F F_X → Θ.IsHomotopyExact t f ξ → Mono t ∧ Epi f) := rfl
+
 @[grind =] lemma isQuasiProperWeakHomotopyTorsionTheory_iff (Θ : NullhomotopyStructure.{w} B)
     (T F : ObjectProperty B) :
     Θ.IsQuasiProperWeakHomotopyTorsionTheory T F ↔
@@ -262,12 +273,14 @@ epimorphism. -/
   Θ.IsHomotopyTorsionTheory T F ∧
     ∀ ⦃X T_X F_X : B⦄ (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)),
       T T_X → F F_X → Θ.IsHomotopyExact t f ξ → Mono t ∧ Epi f
+
 lemma isQuasiProperHomotopyTorsionTheory_def (Θ : NullhomotopyStructure.{w} B)
     (T F : ObjectProperty B) :
     Θ.IsQuasiProperHomotopyTorsionTheory T F =
       (Θ.IsHomotopyTorsionTheory T F ∧
         ∀ ⦃X T_X F_X : B⦄ (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)),
           T T_X → F F_X → Θ.IsHomotopyExact t f ξ → Mono t ∧ Epi f) := rfl
+
 @[grind =] lemma isQuasiProperHomotopyTorsionTheory_iff (Θ : NullhomotopyStructure.{w} B)
     (T F : ObjectProperty B) :
     Θ.IsQuasiProperHomotopyTorsionTheory T F ↔
@@ -421,12 +434,16 @@ variable {Θ : NullhomotopyStructure.{w} B} {T F : ObjectProperty B}
 include hW
 
 lemma isClosedUnderIsomorphisms_left : T.IsClosedUnderIsomorphisms := hW.1
+
 lemma isClosedUnderIsomorphisms_right : F.IsClosedUnderIsomorphisms := hW.2.1
+
 lemma exists_presentation (X : B) :
     ∃ (T_X F_X : B) (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)),
       T T_X ∧ F F_X ∧ Θ.IsHomotopyExact t f ξ := hW.2.2.1 X
+
 lemma nonempty_hom {X Y : B} (h : X ⟶ Y) (hX : T X) (hY : F Y) : Nonempty (Θ.hom h) :=
   hW.2.2.2 h hX hY
+
 lemma op : Θ.op.IsWeakHomotopyTorsionTheory F.op T.op :=
   (isWeakHomotopyTorsionTheory_op_iff Θ T F).2 hW
 end IsWeakHomotopyTorsionTheory
@@ -442,33 +459,44 @@ variable {B : Type u} [Category.{v} B] {Θ : NullhomotopyStructure.{w} B} {T F :
 include hTF
 
 lemma isClosedUnderIsomorphisms_left : T.IsClosedUnderIsomorphisms := hTF.1
+
 lemma isClosedUnderIsomorphisms_right : F.IsClosedUnderIsomorphisms := hTF.2.1
+
 lemma exists_presentation (X : B) :
     ∃ (T_X F_X : B) (t : T_X ⟶ X) (f : X ⟶ F_X) (ξ : Θ.hom (t ≫ f)),
       T T_X ∧ F F_X ∧ Θ.IsHomotopyExact t f ξ := hTF.2.2.1 X
+
 lemma isOrthogonal {X Y : B} (hX : T X) (hY : F Y) : Θ.IsOrthogonal X Y := hTF.2.2.2 hX hY
+
 lemma op : Θ.op.IsHomotopyTorsionTheory F.op T.op :=
   (isHomotopyTorsionTheory_op_iff Θ T F).2 hTF
 
 /-- Chosen torsion object `T(X)` in a `Θ`-exact `(T, F)`-presentation of `X`. -/
 @[expose] noncomputable def torsionObj (X : B) : B := (hTF.exists_presentation X).choose
+
 /-- Chosen torsion-free object `F(X)` in a `Θ`-exact `(T, F)`-presentation of `X`. -/
 @[expose] noncomputable def torsionFreeObj (X : B) : B :=
   (hTF.exists_presentation X).choose_spec.choose
+
 /-- Chosen torsion leg `t_X : T(X) ⟶ X` in a `Θ`-exact `(T, F)`-presentation of `X`. -/
 @[expose] noncomputable def torsionHom (X : B) : hTF.torsionObj X ⟶ X :=
   (hTF.exists_presentation X).choose_spec.choose_spec.choose
+
 /-- Chosen torsion-free leg `f_X : X ⟶ F(X)` in a `Θ`-exact `(T, F)`-presentation of `X`. -/
 @[expose] noncomputable def torsionFreeHom (X : B) : X ⟶ hTF.torsionFreeObj X :=
   (hTF.exists_presentation X).choose_spec.choose_spec.choose_spec.choose
+
 /-- Chosen nullhomotopy `ξ_X : Θ.hom (t_X ≫ f_X)` in the chosen presentation of `X`. -/
 @[expose] noncomputable def presentationNullhomotopy (X : B) :
     Θ.hom (hTF.torsionHom X ≫ hTF.torsionFreeHom X) :=
   (hTF.exists_presentation X).choose_spec.choose_spec.choose_spec.choose_spec.choose
+
 lemma torsionObj_mem (X : B) : T (hTF.torsionObj X) :=
   (hTF.exists_presentation X).choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.1
+
 lemma torsionFreeObj_mem (X : B) : F (hTF.torsionFreeObj X) :=
   (hTF.exists_presentation X).choose_spec.choose_spec.choose_spec.choose_spec.choose_spec.2.1
+
 lemma isHomotopyExact_presentation (X : B) :
     Θ.IsHomotopyExact (hTF.torsionHom X) (hTF.torsionFreeHom X)
       (hTF.presentationNullhomotopy X) :=
@@ -492,6 +520,7 @@ variable {X T₁ F₁ T₂ F₂ : B} {t₁ : T₁ ⟶ X} {f₁ : X ⟶ F₁} {ξ
 @[reassoc (attr := simp)] lemma uniqueIsoLeft_hom_comp :
     (hTF.uniqueIsoLeft hT₁ hF₁ hex₁ hT₂ hF₂ hex₂).hom ≫ t₂ = t₁ :=
   hex₂.1.lift_comp t₁ _
+
 @[reassoc (attr := simp)] lemma uniqueIsoLeft_inv_comp :
     (hTF.uniqueIsoLeft hT₁ hF₁ hex₁ hT₂ hF₂ hex₂).inv ≫ t₁ = t₂ :=
   hex₁.1.lift_comp t₂ _
@@ -516,6 +545,7 @@ lemma eq_uniqueIsoLeft_hom {u : T₁ ⟶ T₂} (hu : u ≫ t₂ = t₁) :
 @[reassoc (attr := simp)] lemma comp_uniqueIsoRight_hom :
     f₁ ≫ (hTF.uniqueIsoRight hT₁ hF₁ hex₁ hT₂ hF₂ hex₂).hom = f₂ :=
   hex₁.2.comp_desc f₂ _
+
 @[reassoc (attr := simp)] lemma comp_uniqueIsoRight_inv :
     f₂ ≫ (hTF.uniqueIsoRight hT₁ hF₁ hex₁ hT₂ hF₂ hex₂).inv = f₁ :=
   hex₂.2.comp_desc f₁ _
@@ -574,8 +604,10 @@ theorem right_tfae :
   tfae_have 3 → 2 := hex.2.isIso_of_nonempty_hom_of_isOrthogonal (hTF.isOrthogonal hT hF)
   tfae_have 2 → 1 := fun _ ↦ F.prop_of_iso (asIso f).symm hF
   tfae_finish
+
 /-- For any `Θ`-exact `(T, F)`-presentation `(T_X, t, ξ, f, F_X)` of `X`, `F X` iff `IsIso f`. -/
 theorem right_iff_isIso : F X ↔ IsIso f := (hTF.right_tfae hT hF hex).out 1 2
+
 /-- For any `Θ`-exact `(T, F)`-presentation `(T_X, t, ξ, f, F_X)` of `X`, `F X` iff
 `Nonempty (Θ.hom t)`. -/
 theorem right_iff_nonempty_hom : F X ↔ Nonempty (Θ.hom t) := (hTF.right_tfae hT hF hex).out 1 3
@@ -590,8 +622,10 @@ theorem left_tfae :
   tfae_have 3 → 2 := hex.1.isIso_of_nonempty_hom_of_isOrthogonal (hTF.isOrthogonal hT hF)
   tfae_have 2 → 1 := fun _ ↦ T.prop_of_iso (asIso t) hT
   tfae_finish
+
 /-- For any `Θ`-exact `(T, F)`-presentation `(T_X, t, ξ, f, F_X)` of `X`, `T X` iff `IsIso t`. -/
 theorem left_iff_isIso : T X ↔ IsIso t := (hTF.left_tfae hT hF hex).out 1 2
+
 /-- For any `Θ`-exact `(T, F)`-presentation `(T_X, t, ξ, f, F_X)` of `X`, `T X` iff
 `Nonempty (Θ.hom f)`. -/
 theorem left_iff_nonempty_hom : T X ↔ Nonempty (Θ.hom f) := (hTF.left_tfae hT hF hex).out 1 3
@@ -601,12 +635,14 @@ theorem left_iff_nonempty_hom : T X ↔ Nonempty (Θ.hom f) := (hTF.left_tfae hT
 theorem right_of_trivialObj_left (hTriv : Θ.trivialObj T_X) : F X :=
   let ⟨φ⟩ := hTriv
   (hTF.right_iff_nonempty_hom hT hF hex).2 ⟨Θ.congr (Category.id_comp t) (Θ.whiskerRight φ t)⟩
+
 /-- If `(T_X, t, ξ)` is a strong `Θ`-homotopy kernel of `f`, then `F X` iff `Θ.trivialObj T_X`. -/
 theorem right_iff_trivialObj_left_of_isStrong (hs : Θ.IsStrongHomotopyKernel t f ξ) :
     F X ↔ Θ.trivialObj T_X :=
   ⟨fun hFX ↦ have := (hTF.right_iff_isIso hT hF hex).1 hFX
       IsHomotopyKernel.trivialObj_of_isStrong_of_isIso hs,
    hTF.right_of_trivialObj_left hT hF hex⟩
+
 /-- If `Θ.associatedIdeal` is a closed ideal, then `F X` iff `Θ.trivialObj T_X`. -/
 theorem right_iff_trivialObj_left_of_isClosedIdeal
     [MorphismProperty.IsClosedIdeal Θ.associatedIdeal] :
@@ -623,16 +659,19 @@ theorem right_iff_trivialObj_left_of_isClosedIdeal
   have huv : u ≫ v' = 𝟙 T_X :=
     hex.1.hom_ext_congr (by simp [v']) ((hTF.isOrthogonal hT hF).subsingleton _ |>.elim _ _)
   exact Θ.trivialObj.prop_of_retract ⟨u, v', huv⟩ hZ
+
 /-- If the torsion-free part `F_X` of a `Θ`-exact `(T, F)`-presentation of `X` is `Θ`-trivial, then
 `T X`. -/
 theorem left_of_trivialObj_right (hTriv : Θ.trivialObj F_X) : T X :=
   hTF.op.right_of_trivialObj_left hF hT ((isHomotopyExact_op_iff Θ t f ξ).2 hex) hTriv
+
 /-- If `(F_X, f, ξ)` is a strong `Θ`-homotopy cokernel of `t`, then `T X` iff
 `Θ.trivialObj F_X`. -/
 theorem left_iff_trivialObj_right_of_isStrong (hs : Θ.IsStrongHomotopyCokernel t f ξ) :
     T X ↔ Θ.trivialObj F_X :=
   hTF.op.right_iff_trivialObj_left_of_isStrong hF hT ((isHomotopyExact_op_iff Θ t f ξ).2 hex)
     ((isStrongHomotopyKernel_op_iff Θ t f ξ).2 hs)
+
 /-- If `Θ.associatedIdeal` is a closed ideal, then `T X` iff `Θ.trivialObj F_X`. -/
 theorem left_iff_trivialObj_right_of_isClosedIdeal
     [MorphismProperty.IsClosedIdeal Θ.associatedIdeal] :
@@ -645,6 +684,7 @@ theorem exists_isHomotopyExact_id_right_of_mem (hFX : F X) :
     ∃ ξ' : Θ.hom (t ≫ 𝟙 X), Θ.IsHomotopyExact t (𝟙 X) ξ' :=
   have := (hTF.right_iff_isIso hT hF hex).1 hFX
   ⟨_, hex.id_of_isIso_right⟩
+
 /-- Canonical identity-left presentation `(X, 𝟙 X, ξ ∘ t⁻¹, f, F_X)` for `X ∈ T` from any
 `Θ`-exact `(T, F)`-presentation of `X`. -/
 theorem exists_isHomotopyExact_id_left_of_mem (hTX : T X) :
@@ -657,6 +697,7 @@ end PresentationChar
 theorem right_iff_forall_isOrthogonal (X : B) : F X ↔ ∀ ⦃W : B⦄, T W → Θ.IsOrthogonal W X :=
   (hTF.right_tfae (hTF.torsionObj_mem X) (hTF.torsionFreeObj_mem X)
     (hTF.isHomotopyExact_presentation X)).out 1 4
+
 /-- In a `Θ`-homotopy torsion theory, `T X` iff `X` is `Θ`-orthogonal to every `W ∈ F`. -/
 theorem left_iff_forall_isOrthogonal (X : B) : T X ↔ ∀ ⦃W : B⦄, F W → Θ.IsOrthogonal X W :=
   (hTF.left_tfae (hTF.torsionObj_mem X) (hTF.torsionFreeObj_mem X)
@@ -669,6 +710,7 @@ theorem isStableUnderRetracts_right : F.IsStableUnderRetracts where
     (hTF.right_iff_nonempty_hom (hTF.torsionObj_mem X) (hTF.torsionFreeObj_mem X)
       (hTF.isHomotopyExact_presentation X)).2
       ⟨Θ.congr (by simp [r.retract]) (Θ.whiskerRight lam r.r)⟩
+
 /-- The torsion class `T` of a `Θ`-homotopy torsion theory is stable under retracts. -/
 theorem isStableUnderRetracts_left : T.IsStableUnderRetracts where
   of_retract r hY := hTF.op.isStableUnderRetracts_right.of_retract r.op hY
@@ -688,8 +730,10 @@ theorem trivialObj_tfae (X : B) :
       (hTF.right_iff_isIso (hTF.torsionObj_mem X) (hTF.torsionFreeObj_mem X)
         (hTF.isHomotopyExact_presentation X)).2 inferInstance⟩
   tfae_finish
+
 /-- An object `X` belongs to `T ⊓ F` iff `X` is `Θ`-trivial. -/
 theorem mem_inf_iff (X : B) : (T X ∧ F X) ↔ Θ.trivialObj X := (hTF.trivialObj_tfae X).out 1 3
+
 /-- In any `Θ`-homotopy torsion theory, `T ⊓ F = Θ.trivialObj`. -/
 theorem inf_eq_trivialObj : T ⊓ F = Θ.trivialObj := by ext X; exact hTF.mem_inf_iff X
 
@@ -700,6 +744,7 @@ theorem exists_id_right_presentation {X : B} (hFX : F X) :
   let ⟨ξ', hex'⟩ := hTF.exists_isHomotopyExact_id_right_of_mem (hTF.torsionObj_mem X)
     (hTF.torsionFreeObj_mem X) (hTF.isHomotopyExact_presentation X) hFX
   ⟨hTF.torsionObj X, hTF.torsionHom X, ξ', hTF.torsionObj_mem X, hex'⟩
+
 /-- Every `X ∈ T` admits a canonical `Θ`-exact presentation `(X, 𝟙 X, ξ, f, F_X)` with left leg
 `𝟙 X`; in particular, `𝟙 X` admits a `Θ`-homotopy cokernel in `F`. -/
 theorem exists_id_left_presentation {X : B} (hTX : T X) :
@@ -728,9 +773,11 @@ lemma reflector_hom_ext {X : B} {Y : CategoryTheory.ObjectProperty.FullSubcatego
       ((hTF.isOrthogonal (hTF.torsionObj_mem X) (hTF.torsionFreeObj_mem Y)).unique _).default
   map_id _ := hTF.reflector_hom_ext (by simp)
   map_comp _ _ := hTF.reflector_hom_ext (by simp)
+
 @[reassoc (attr := simp)] lemma torsionFreeHom_comp_reflectorFunctor_map {X Y : B} (g : X ⟶ Y) :
     hTF.torsionFreeHom X ≫ (hTF.reflectorFunctor.map g).hom = g ≫ hTF.torsionFreeHom Y :=
   (hTF.isHomotopyExact_presentation X).isHomotopyCokernel.comp_desc _ _
+
 /-- The reflection adjunction `hTF.reflectorFunctor ⊣ F.ι`. -/
 @[expose] noncomputable def reflectorAdjunction : hTF.reflectorFunctor ⊣ F.ι :=
   Adjunction.mkOfHomEquiv
@@ -744,9 +791,11 @@ lemma reflector_hom_ext {X : B} {Y : CategoryTheory.ObjectProperty.FullSubcatego
             (hTF.isHomotopyExact_presentation X).isHomotopyCokernel.comp_desc h _ }
       homEquiv_naturality_left_symm := fun _ _ ↦ hTF.reflector_hom_ext (by simp)
       homEquiv_naturality_right := fun _ _ ↦ (Category.assoc _ _ _).symm }
+
 @[simp] lemma reflectorAdjunction_unit_app (X : B) :
     hTF.reflectorAdjunction.unit.app X = hTF.torsionFreeHom X := by
   simp [reflectorAdjunction, reflectorFunctor]
+
 /-- In any `Θ`-homotopy torsion theory, the full subcategory `F` is reflective in `B`. -/
 @[expose, instance_reducible] noncomputable def reflective : Reflective F.ι :=
   ⟨hTF.reflectorFunctor, hTF.reflectorAdjunction⟩
@@ -769,9 +818,11 @@ lemma coreflector_hom_ext {Y : CategoryTheory.ObjectProperty.FullSubcategory T} 
       ((hTF.isOrthogonal (hTF.torsionObj_mem X) (hTF.torsionFreeObj_mem Y)).unique _).default
   map_id _ := hTF.coreflector_hom_ext (by simp)
   map_comp _ _ := hTF.coreflector_hom_ext (by simp)
+
 @[reassoc (attr := simp)] lemma coreflectorFunctor_map_comp_torsionHom {X Y : B} (g : X ⟶ Y) :
     (hTF.coreflectorFunctor.map g).hom ≫ hTF.torsionHom Y = hTF.torsionHom X ≫ g :=
   (hTF.isHomotopyExact_presentation Y).isHomotopyKernel.lift_comp _ _
+
 /-- The coreflection adjunction `T.ι ⊣ hTF.coreflectorFunctor`. -/
 @[expose] noncomputable def coreflectorAdjunction : T.ι ⊣ hTF.coreflectorFunctor :=
   Adjunction.mkOfHomEquiv
@@ -785,9 +836,11 @@ lemma coreflector_hom_ext {Y : CategoryTheory.ObjectProperty.FullSubcategory T} 
           right_inv := fun _ ↦ hTF.coreflector_hom_ext (by simp) }
       homEquiv_naturality_left_symm := fun _ _ ↦ Category.assoc _ _ _
       homEquiv_naturality_right := fun _ _ ↦ hTF.coreflector_hom_ext (by simp) }
+
 @[simp] lemma coreflectorAdjunction_counit_app (X : B) :
     hTF.coreflectorAdjunction.counit.app X = hTF.torsionHom X := by
   simp [coreflectorAdjunction]
+
 /-- In any `Θ`-homotopy torsion theory, the full subcategory `T` is coreflective in `B`. -/
 @[expose, instance_reducible] noncomputable def coreflective : Coreflective T.ι :=
   ⟨hTF.coreflectorFunctor, hTF.coreflectorAdjunction⟩
@@ -812,6 +865,7 @@ theorem isHomotopyKernel_iff_isIdealKernel_of_isDiscrete {Θ : NullhomotopyStruc
   · have hf : Θ.associatedIdeal (f ≫ g) := (Θ.associatedIdeal_iff _).2 ⟨φ⟩
     refine ⟨hk.lift f hf, ⟨hk.lift_comp f hf, ?_⟩, fun f' ⟨hf', _⟩ ↦ hk.eq_lift hf hf'⟩
     exact (Θ.congr_eq_iff_heq (by rw [← Category.assoc, hk.lift_comp f hf])).1 ((hΘ _).elim _ _)
+
 /-- Existential form of the discrete kernel equivalence: `n` underlies a `Θ`-homotopy kernel of `g`
 iff `n` is a `Θ.associatedIdeal`-ideal kernel of `g`. -/
 theorem exists_isHomotopyKernel_iff_isIdealKernel_of_isDiscrete {Θ : NullhomotopyStructure.{w} B}
@@ -821,6 +875,7 @@ theorem exists_isHomotopyKernel_iff_isIdealKernel_of_isDiscrete {Θ : Nullhomoto
   ⟨fun ⟨ν, hn⟩ ↦ (isHomotopyKernel_iff_isIdealKernel_of_isDiscrete hΘ n g ν).1 hn,
    fun hk ↦ let ⟨ν⟩ := (Θ.associatedIdeal_iff _).1 hk.comp_mem
      ⟨ν, (isHomotopyKernel_iff_isIdealKernel_of_isDiscrete hΘ n g ν).2 hk⟩⟩
+
 /-- For a discrete structure of nullhomotopies `Θ`, `Θ`-homotopy cokernels coincide with
 `Θ.associatedIdeal`-ideal cokernels. -/
 theorem isHomotopyCokernel_iff_isIdealCokernel_of_isDiscrete {Θ : NullhomotopyStructure.{w} B}
@@ -828,6 +883,7 @@ theorem isHomotopyCokernel_iff_isIdealCokernel_of_isDiscrete {Θ : NullhomotopyS
     Θ.IsHomotopyCokernel g q θ ↔ MorphismProperty.IsIdealCokernel Θ.associatedIdeal g q := by
   rw [← isHomotopyKernel_op_iff, ← MorphismProperty.isIdealKernel_op_iff]
   exact isHomotopyKernel_iff_isIdealKernel_of_isDiscrete ((isDiscrete_op_iff Θ).2 hΘ) q.op g.op θ
+
 /-- Existential form of the discrete cokernel equivalence: `q` underlies a `Θ`-homotopy cokernel of
 `g` iff `q` is a `Θ.associatedIdeal`-ideal cokernel of `g`. -/
 theorem exists_isHomotopyCokernel_iff_isIdealCokernel_of_isDiscrete
@@ -837,6 +893,7 @@ theorem exists_isHomotopyCokernel_iff_isIdealCokernel_of_isDiscrete
   ⟨fun ⟨θ, hq⟩ ↦ (isHomotopyCokernel_iff_isIdealCokernel_of_isDiscrete hΘ g q θ).1 hq,
    fun hc ↦ let ⟨θ⟩ := (Θ.associatedIdeal_iff _).1 hc.comp_mem
      ⟨θ, (isHomotopyCokernel_iff_isIdealCokernel_of_isDiscrete hΘ g q θ).2 hc⟩⟩
+
 /-- For a discrete structure of nullhomotopies `Θ`, `Θ`-homotopy exactness coincides with
 `Θ.associatedIdeal`-ideal exactness. -/
 theorem isHomotopyExact_iff_isIdealExact_of_isDiscrete {Θ : NullhomotopyStructure.{w} B}
@@ -845,6 +902,7 @@ theorem isHomotopyExact_iff_isIdealExact_of_isDiscrete {Θ : NullhomotopyStructu
   rw [isHomotopyExact_iff, MorphismProperty.isIdealExact_iff,
     isHomotopyKernel_iff_isIdealKernel_of_isDiscrete hΘ t f ξ,
     isHomotopyCokernel_iff_isIdealCokernel_of_isDiscrete hΘ t f ξ]
+
 /-- Existential form of the discrete exactness equivalence. -/
 theorem exists_isHomotopyExact_iff_isIdealExact_of_isDiscrete {Θ : NullhomotopyStructure.{w} B}
     (hΘ : Θ.IsDiscrete) {T_X X F_X : B} (t : T_X ⟶ X) (f : X ⟶ F_X) :
@@ -867,6 +925,7 @@ theorem exists_retract_over_of_isHomotopyKernel_of_isIdealKernel {Θ : Nullhomot
   have := hk.mono
   refine ⟨hn.lift k φ, hk.lift n hν, (cancel_mono k).1 ?_, hn.lift_comp k φ, hk.lift_comp n hν⟩
   rw [Category.assoc, hk.lift_comp, hn.lift_comp, Category.id_comp]
+
 /-- Dual retract comparison for cokernels: for an arbitrary `Θ`, if `g : X ⟶ Y` admits both a
 `Θ`-homotopy cokernel `(Q, q, θ)` and a `Θ.associatedIdeal`-ideal cokernel `(C, c)`, then `C` is a
 retract of `Q` under `Y`. -/
@@ -895,6 +954,7 @@ theorem isHomotopyTorsionTheory_iff_isIdealTorsionTheory_of_isDiscrete
     exact ⟨fun ⟨ξ, hT, hF, hex⟩ ↦ ⟨hT, hF, ξ, hex⟩, fun ⟨hT, hF, ξ, hex⟩ ↦ ⟨ξ, hT, hF, hex⟩⟩
   · exact ⟨fun h _ _ k hX hY ↦ (Θ.associatedIdeal_iff k).2 ((h hX hY).nonempty k),
       fun h _ _ hX hY k ↦ ⟨(Θ.associatedIdeal_iff k).1 (h k hX hY), hΘ k⟩⟩
+
 /-- For any two-sided ideal `Z`, `Z.toNullhomotopyStructure`-homotopy torsion theories coincide
 with `Z`-ideal torsion theories. -/
 theorem isHomotopyTorsionTheory_toNullhomotopyStructure_iff (Z : CategoryTheory.MorphismProperty B)
@@ -924,11 +984,13 @@ theorem IsQuasiProperWeakHomotopyTorsionTheory.isIdealTorsionTheory
     obtain ⟨ψ⟩ := (Θ.associatedIdeal_iff _).1 hh
     exact ⟨hex.2.desc h ψ, hex.2.comp_desc h ψ,
       fun h' hh' ↦ (cancel_epi f).1 (hh'.trans (hex.2.comp_desc h ψ).symm)⟩
+
 /-- Every quasi-proper `Θ`-homotopy torsion theory is a `Θ.associatedIdeal`-ideal torsion theory. -/
 theorem IsQuasiProperHomotopyTorsionTheory.isIdealTorsionTheory {Θ : NullhomotopyStructure.{w} B}
     {T F : ObjectProperty B} (hQP : Θ.IsQuasiProperHomotopyTorsionTheory T F) :
     MorphismProperty.IsIdealTorsionTheory Θ.associatedIdeal T F :=
   hQP.toIsQuasiProperWeakHomotopyTorsionTheory.isIdealTorsionTheory
+
 /-- Every quasi-proper weak `Θ`-homotopy torsion theory whose associated ideal is closed is a
 pretorsion theory. -/
 theorem IsQuasiProperWeakHomotopyTorsionTheory.isPretorsionTheory {Θ : NullhomotopyStructure.{w} B}

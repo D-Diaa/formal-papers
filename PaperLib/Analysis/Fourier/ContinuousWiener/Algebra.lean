@@ -90,6 +90,7 @@ def equiv : L1ConvStarAlgebra V ≃ Lp ℂ 1 (volume : Measure V) :=
   ⟨ofConv, toConv, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp] theorem equiv_apply (a : L1ConvStarAlgebra V) : equiv V a = a.ofConv := (rfl)
+
 @[simp] theorem equiv_symm_apply (f : Lp ℂ 1 (volume : Measure V)) :
     (equiv V).symm f = toConv f := (rfl)
 
@@ -102,6 +103,7 @@ def addEquiv : L1ConvStarAlgebra V ≃+ Lp ℂ 1 (volume : Measure V) :=
   { equiv V with map_add' _ _ := rfl }
 
 @[simp] theorem addEquiv_apply (a : L1ConvStarAlgebra V) : addEquiv V a = a.ofConv := (rfl)
+
 @[simp] theorem addEquiv_symm_apply (f : Lp ℂ 1 (volume : Measure V)) :
     (addEquiv V).symm f = toConv f := (rfl)
 
@@ -109,11 +111,15 @@ def addEquiv : L1ConvStarAlgebra V ≃+ Lp ℂ 1 (volume : Measure V) :=
 instance instModule : Module ℂ (L1ConvStarAlgebra V) := (addEquiv V).module ℂ
 
 @[simp] theorem ofConv_zero : (0 : L1ConvStarAlgebra V).ofConv = 0 := (rfl)
+
 @[simp] theorem ofConv_add (a b : L1ConvStarAlgebra V) :
     (a + b).ofConv = a.ofConv + b.ofConv := (rfl)
+
 @[simp] theorem ofConv_neg (a : L1ConvStarAlgebra V) : (-a).ofConv = -a.ofConv := (rfl)
+
 @[simp] theorem ofConv_sub (a b : L1ConvStarAlgebra V) :
     (a - b).ofConv = a.ofConv - b.ofConv := (rfl)
+
 @[simp] theorem ofConv_smul (c : ℂ) (a : L1ConvStarAlgebra V) :
     (c • a).ofConv = c • a.ofConv := (rfl)
 
@@ -123,6 +129,7 @@ def linearEquiv : L1ConvStarAlgebra V ≃ₗ[ℂ] Lp ℂ 1 (volume : Measure V) 
   { addEquiv V with map_smul' _ _ := rfl }
 
 @[simp] theorem linearEquiv_apply (a : L1ConvStarAlgebra V) : linearEquiv V a = a.ofConv := (rfl)
+
 @[simp] theorem linearEquiv_symm_apply (f : Lp ℂ 1 (volume : Measure V)) :
     (linearEquiv V).symm f = toConv f := (rfl)
 
@@ -139,6 +146,7 @@ instance instNormedSpace : NormedSpace ℂ (L1ConvStarAlgebra V) :=
 theorem norm_def (a : L1ConvStarAlgebra V) : ‖a‖ = ‖a.ofConv‖ := (rfl)
 
 @[simp] theorem norm_ofConv (a : L1ConvStarAlgebra V) : ‖a.ofConv‖ = ‖a‖ := (rfl)
+
 @[simp] theorem norm_toConv (f : Lp ℂ 1 (volume : Measure V)) :
     ‖(toConv f : L1ConvStarAlgebra V)‖ = ‖f‖ := (rfl)
 
@@ -150,6 +158,7 @@ def linearIsometryEquiv : L1ConvStarAlgebra V ≃ₗᵢ[ℂ] Lp ℂ 1 (volume : 
 
 @[simp] theorem linearIsometryEquiv_apply (a : L1ConvStarAlgebra V) :
     linearIsometryEquiv V a = a.ofConv := (rfl)
+
 @[simp] theorem linearIsometryEquiv_symm_apply (f : Lp ℂ 1 (volume : Measure V)) :
     (linearIsometryEquiv V).symm f = toConv f := (rfl)
 

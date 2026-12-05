@@ -139,6 +139,7 @@ theorem congruence_eval (θ : L.Congruence M) (t : L.SplitTerm)
     θ (t.eval x₁ y₁) (t.eval x₂ y₂) := by
   rw [eval_def, eval_def]; exact θ.realize_term_equiv t.term fun s ↦ by
     cases s with | inl i => exact hx i | inr j => exact hy j
+
 /-- `t` is a `c`-ideal term in `A` iff `t(x; c, …, c) = c` for all `x`. -/
 def IsIdealTermIn (t : L.SplitTerm) (c : L.Term Empty) (A : Type w) [L.Structure A] : Prop :=
   ∀ x, t.eval x (fun _ ↦ closedEval c A) = closedEval c A
@@ -147,6 +148,7 @@ def IsIdealTermIn (t : L.SplitTerm) (c : L.Term Empty) (A : Type w) [L.Structure
 @[grind =] theorem isIdealTermIn_iff (t : L.SplitTerm) (c : L.Term Empty) (A : Type w)
     [L.Structure A] :
     t.IsIdealTermIn c A ↔ ∀ x, t.eval x (fun _ ↦ closedEval c A) = closedEval c A := by rfl
+
 /-- `H : Set M` is closed under `t` iff `t.eval x y ∈ H` whenever all `y j ∈ H`. -/
 def ClosedSet (t : L.SplitTerm) (H : Set M) : Prop := ∀ x y, (∀ j, y j ∈ H) → t.eval x y ∈ H
 
@@ -183,6 +185,7 @@ theorem IsIdealTerm.holdsIn {V : L.Variety} {c : L.Term Empty} {t : L.SplitTerm}
       funext (Quasivariety.freeLift_freeVar (B := B) x),
     show (φ ∘ fun _ : Fin t.idealArity ↦ closedEval c F) = fun _ ↦ closedEval c M from
       funext fun _ ↦ map_closedEval φ c] at h0
+
 /-- `H : Set M` is a `0`-ideal (with respect to `c`) in `V` (Ursini 1972; Gumm–Ursini 1984). -/
 def IsZeroIdeal (V : L.Variety) (c : L.Term Empty) (H : Set M) : Prop :=
   H.Nonempty ∧ ∀ t : L.SplitTerm, V.IsIdealTerm c t → t.ClosedSet H
@@ -190,6 +193,7 @@ def IsZeroIdeal (V : L.Variety) (c : L.Term Empty) (H : Set M) : Prop :=
 /-- Equivalence unfolding `Variety.IsZeroIdeal`. -/
 @[grind =] theorem isZeroIdeal_iff (V : L.Variety) (c : L.Term Empty) (H : Set M) :
     V.IsZeroIdeal c H ↔ H.Nonempty ∧ ∀ t, V.IsIdealTerm c t → t.ClosedSet H := by rfl
+
 /-- `T : Set L.SplitTerm` determines `c`-ideals of `V` in carrier universe `w`. -/
 def DeterminesIdeals (V : L.Variety) (c : L.Term Empty) (T : Set L.SplitTerm) : Prop :=
   (∀ t ∈ T, V.IsIdealTerm c t) ∧ ∀ (A : Type w) [L.Structure A], V.Models A →
@@ -364,6 +368,7 @@ theorem IsIdealDetermined.isZeroIdeal_iff_exists_congruence (hV : IsIdealDetermi
     V.IsZeroIdeal c H ↔ ∃ θ : L.Congruence M, θ.kerClass c = H :=
   ⟨fun hH ↦ ((isIdealDetermined_iff V c).mp hV M hM H hH).exists,
     fun ⟨θ, hθ⟩ ↦ hθ ▸ θ.isZeroIdeal_kerClass c hM⟩
+
 /-- Gumm–Ursini lattice isomorphism `L.Congruence M ≃o {H : Set M // V.IsZeroIdeal c H}`. -/
 noncomputable def IsIdealDetermined.congruenceOrderIso (hV : IsIdealDetermined.{u, v, w} V c)
     (hM : V.Models M) : L.Congruence M ≃o {H : Set M // V.IsZeroIdeal c H} where
@@ -415,6 +420,7 @@ theorem evalZero_def (ut : L.UrsiniTerms) (A : Type w) [L.Structure A] :
 /-- `L`-homomorphisms preserve `UrsiniTerms.evalZero`. -/
 @[simp, grind =] theorem map_evalZero (φ : M →[L] N) (ut : L.UrsiniTerms) :
     φ (ut.evalZero M) = ut.evalZero N := map_closedEval φ ut.zero
+
 /-- Evaluate `αᵢ(x, y)` in `M`. -/
 @[expose] def evalAlpha (ut : L.UrsiniTerms) (i : Fin ut.arity) (x y : M) : M :=
   (ut.alpha i).realize ![x, y]
@@ -434,6 +440,7 @@ theorem congruence_evalAlpha (θ : L.Congruence M) (ut : L.UrsiniTerms) (i : Fin
     {x₁ x₂ y₁ y₂ : M} (hx : θ x₁ x₂) (hy : θ y₁ y₂) :
     θ (ut.evalAlpha i x₁ y₁) (ut.evalAlpha i x₂ y₂) :=
   θ.realize_term_equiv (ut.alpha i) fun j ↦ by fin_cases j; exacts [hx, hy]
+
 /-- Evaluate `θ(h₁, …, hₙ, y)` in `M`. -/
 @[expose] def evalTheta (ut : L.UrsiniTerms) (h : Fin ut.arity → M) (y : M) : M :=
   ut.theta.realize (Fin.snoc h y)
@@ -454,6 +461,7 @@ theorem congruence_evalTheta (θ : L.Congruence M) (ut : L.UrsiniTerms) {h₁ h�
     θ (ut.evalTheta h₁ y₁) (ut.evalTheta h₂ y₂) :=
   θ.realize_term_equiv ut.theta fun j ↦ Fin.lastCases (by simpa using hy)
     (fun i ↦ by simpa using hh i) j
+
 /-- `ut` holds in `A` iff `αᵢ(x, x) = 0` and `θ(α₁(x, y), …, αₙ(x, y), y) = x` in `A`. -/
 def HoldsIn (ut : L.UrsiniTerms) (A : Type w) [L.Structure A] : Prop :=
   (∀ i x, ut.evalAlpha i x x = ut.evalZero A) ∧
@@ -476,6 +484,7 @@ theorem HoldsIn.theta_alpha {ut : L.UrsiniTerms} (h : ut.HoldsIn M) (x y : M) :
 theorem HoldsIn.theta_zero {ut : L.UrsiniTerms} (h : ut.HoldsIn M) (a : M) :
     ut.evalTheta (fun _ ↦ ut.evalZero M) a = a := by
   have h0 := h.theta_alpha a a; simp only [h.alpha_diag] at h0; exact h0
+
 /-- Convert `ut : L.UrsiniTerms` into syntactic `L.BournTerms`. -/
 @[expose] def toBournTerms (ut : L.UrsiniTerms) : L.BournTerms :=
   ⟨ut.arity, fun _ ↦ ut.zero, fun i ↦ (ut.alpha i).relabel ![1, 0],
@@ -499,6 +508,7 @@ theorem HoldsIn.theta_zero {ut : L.UrsiniTerms} (h : ut.HoldsIn M) (a : M) :
     congr 1; funext j; refine Fin.lastCases ?_ (fun i ↦ ?_) j <;> simp
   simp only [hbin, hrec, evalZero_def, closedEval_def]
   exact ⟨fun ⟨hd, hr⟩ ↦ ⟨hd, fun x y ↦ hr y x⟩, fun ⟨hd, hr⟩ ↦ ⟨hd, fun x y ↦ hr y x⟩⟩
+
 /-- Canonical arity-`1` Ursini terms from group-like operations `(e, inv, mul)`. -/
 @[expose] def ofGroupTerms (e : L.Term Empty) (inv : L.Term (Fin 1)) (mul : L.Term (Fin 2)) :
     L.UrsiniTerms := ⟨1, e, fun _ ↦ mul.subst ![Term.var 0, inv.relabel (fun _ ↦ 1)], mul⟩
@@ -521,6 +531,7 @@ def SatisfiesUrsiniTerms (V : L.Variety) (ut : L.UrsiniTerms) : Prop :=
 @[grind =] theorem satisfiesUrsiniTerms_iff (V : L.Variety) (ut : L.UrsiniTerms) :
     SatisfiesUrsiniTerms V ut ↔
       ∀ (A : Type u) [L.Structure A], V.Models A → ut.HoldsIn A := by rfl
+
 /-- `V` admits syntactic Ursini terms iff `∃ ut, SatisfiesUrsiniTerms V ut`. -/
 def Variety.HasUrsiniTerms (V : L.Variety) : Prop :=
   ∃ ut : L.UrsiniTerms, SatisfiesUrsiniTerms V ut
@@ -814,6 +825,7 @@ def IsPointed (V : L.Variety) (c : L.Term Empty) : Prop :=
 @[grind =] theorem isPointed_iff (V : L.Variety) (c : L.Term Empty) : V.IsPointed c ↔
     ∀ d : L.Term Empty, ∀ (A : Type u) [L.Structure A], V.Models A →
       closedEval d A = closedEval c A := by rfl
+
 /-- `H : Set M` is a normal `c`-subalgebra (congruence kernel) iff `H = θ.kerClass c`. -/
 def IsNormalSubalgebra (_V : L.Variety) (c : L.Term Empty) {M : Type w} [L.Structure M]
     (H : Set M) : Prop := ∃ θ : L.Congruence M, θ.kerClass c = H
@@ -843,6 +855,7 @@ theorem IsPointed.funMap_closedEval (hc : V.IsPointed c) {k : ℕ} (f : L.Functi
   have hd : closedEval (Term.func f (fun _ ↦ c)) M =
       Structure.funMap f (fun _ ↦ closedEval c M) := by simp [closedEval_def]
   exact hd.symm.trans (hc.closedEval_eq (Term.func f (fun _ ↦ c)) hM)
+
 /-- One-element `L`-substructure `{closedEval c M}` of a `V`-model `M` when `V.IsPointed c`. -/
 def IsPointed.singletonSubstructure (hc : V.IsPointed c) (hM : V.Models M) : L.Substructure M :=
   ⟨{closedEval c M}, fun f x hx ↦ by
@@ -860,6 +873,7 @@ def IsPointed.singletonSubstructure (hc : V.IsPointed c) (hM : V.Models M) : L.S
 theorem IsNormalSubalgebra.isZeroIdeal (hM : V.Models M) {H : Set M}
     (hH : V.IsNormalSubalgebra c H) : V.IsZeroIdeal c H := by
   obtain ⟨θ, rfl⟩ := (isNormalSubalgebra_iff V c H).mp hH; exact θ.isZeroIdeal_kerClass c hM
+
 /-- Congruence kernel `θ.kerClass c` as an `L`-substructure in a pointed variety. -/
 def IsPointed.kerSubstructure (hc : V.IsPointed c) (hM : V.Models M)
     (θ : L.Congruence M) : L.Substructure M :=
@@ -957,6 +971,7 @@ theorem IsPointed.isZeroPUnitObj (hc : V.IsPointed c) :
 theorem IsPointed.hasZeroObject (hc : V.IsPointed c) :
     HasZeroObject (Variety.ModelCat.{u, v, w} V) :=
   ⟨Quasivariety.ModelCat.punitObj V.toQuasivariety, hc.isZeroPUnitObj⟩
+
 /-- Canonical computable `HasZeroMorphisms` on `Variety.ModelCat.{u, v, w} V` when pointed. -/
 @[instance_reducible] def IsPointed.hasZeroMorphisms (hc : V.IsPointed c) :
     HasZeroMorphisms (Variety.ModelCat.{u, v, w} V) where

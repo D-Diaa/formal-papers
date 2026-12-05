@@ -364,6 +364,7 @@ semiregularity on $s$-arcs, and $|G_v| \mid 48$. -/
       s ≤ 5 ∧ (∀ v : V, (∀ (g : G) (γ : Γ.SArc s), g • γ = γ → g = 1) →
           Nat.card (MulAction.stabilizer G v) = 3 * 2 ^ (s - 1)) ∧
       ∀ v : V, Nat.card (MulAction.stabilizer G v) ∣ 48
+
 /-- Characterization unfolding `PaperLib.SimpleGraph.TutteCubicArcBound`. -/
 @[grind =]
 lemma tutteCubicArcBound_iff.{u} : TutteCubicArcBound.{u} ↔

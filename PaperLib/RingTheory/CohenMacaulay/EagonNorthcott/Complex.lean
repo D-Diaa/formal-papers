@@ -100,6 +100,7 @@ theorem enSign_def {n : ℕ} (I : Finset (Fin n)) (a : Fin n) :
 @[simp, grind =] theorem enSign_sq {n : ℕ} (I : Finset (Fin n)) (a : Fin n) :
     enSign I a * enSign I a = 1 := by
   rw [enSign_def, ← pow_add, ← two_mul, pow_mul]; norm_num
+
 private lemma enSign_erase_comm {n : ℕ} (I : Finset (Fin n)) {a b : Fin n} (hab : a ≠ b)
     (ha : a ∈ I) (hb : b ∈ I) :
     enSign I a * enSign (I.erase a) b = -(enSign I b * enSign (I.erase b) a) := by
@@ -131,9 +132,11 @@ private lemma card_filter_lt_orderEmbOfFin {n m : ℕ} (I : Finset (Fin n)) (hI 
     obtain ⟨j, rfl⟩ : x ∈ Set.range e := by rw [Finset.range_orderEmbOfFin]; exact hxI
     exact ⟨j, e.lt_iff_lt.mp hxlt, rfl⟩
   rw [hbij, Finset.card_image_of_injective _ e.injective, Fin.card_Iio]
+
 private lemma enSign_orderEmbOfFin {n m : ℕ} (I : Finset (Fin n)) (hI : I.card = m) (t : Fin m) :
     enSign I (I.orderEmbOfFin hI t) = (-1 : ℤ) ^ (t : ℕ) := by
   rw [enSign_def, card_filter_lt_orderEmbOfFin]
+
 private lemma orderEmbOfFin_erase_eq {n m : ℕ} (I : Finset (Fin n)) (hI : I.card = m + 1)
     (t : Fin (m + 1)) (hI' : (I.erase (I.orderEmbOfFin hI t)).card = m) (j : Fin m) :
     (I.erase (I.orderEmbOfFin hI t)).orderEmbOfFin hI' j =
@@ -148,6 +151,7 @@ private lemma orderEmbOfFin_erase_eq {n m : ℕ} (I : Finset (Fin n)) (hI : I.ca
   have huniq : f = (I.erase (e t)).orderEmbOfFin hI' :=
     Finset.orderEmbOfFin_unique' hI' hmem
   exact congrFun (congrArg DFunLike.coe huniq.symm) j
+
 private lemma alpha_sub_single_sum {r k : ℕ} {α : Fin r → ℕ} (hα : ∑ i, α i = k)
     {s : Fin r} (hs : 0 < α s) :
     ∑ i, Function.update α s (α s - 1) i = k - 1 := by
@@ -233,6 +237,7 @@ def enDiff {R : Type u} [CommRing R] {r n : ℕ} (M : Matrix (Fin r) (Fin n) R) 
 
 @[simp, grind =] theorem enDiff_succ {R : Type u} [CommRing R] {r n : ℕ}
     (M : Matrix (Fin r) (Fin n) R) (k : ℕ) : enDiff M (k + 1) = enDiffSucc M k := rfl
+
 private lemma enDiffSucc_single_one_eq_sum {R : Type u} [CommRing R] {r n : ℕ}
     (M : Matrix (Fin r) (Fin n) R) (k : ℕ) (p : ENIndex r n (k + 2)) :
     enDiffSucc M k (Pi.single p 1) =
@@ -261,6 +266,7 @@ private lemma enDiffSucc_single_one_eq_sum {R : Type u} [CommRing R] {r n : ℕ}
     · exact absurd (heq.mp h2.symm) h1
     · rfl
   · simp
+
 private lemma enDiffZero_comp_enDiffSucc_zero {R : Type u} [CommRing R] {r n : ℕ}
     (M : Matrix (Fin r) (Fin n) R) : (enDiffZero M).comp (enDiffSucc M 0) = 0 := by
   refine LinearMap.pi_ext' fun p ↦ LinearMap.ext fun c ↦ ?_
@@ -316,6 +322,7 @@ private lemma enDiffZero_comp_enDiffSucc_zero {R : Type u} [CommRing R] {r n : �
       rw [hsign, hsub]; simp [A, ht]
     rw [hsum_eq, hdet0]
   · simp
+
 private lemma enDiffSucc_comp_enDiffSucc {R : Type u} [CommRing R] {r n : ℕ}
     (M : Matrix (Fin r) (Fin n) R) (k : ℕ) :
     (enDiffSucc M k).comp (enDiffSucc M (k + 1)) = 0 := by
@@ -486,6 +493,7 @@ private lemma pi_linearMap_eq_of_single {ι : Type*} [Finite ι] [DecidableEq ι
     ext q; simp [Finset.sum_apply, Pi.single_apply]
   rw [hv, map_sum, map_sum]
   exact Finset.sum_congr rfl fun p _ ↦ by rw [map_smul, map_smul, h p]
+
 private lemma enLocEquivSucc_exists {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     (T : Submonoid R) [IsLocalization T S] {r n : ℕ} (k : ℕ) :
     ∃ e : LocalizedModule T (ENIndex r n (k + 1) → R) ≃ₗ[R] (ENIndex r n (k + 1) → S),
@@ -518,11 +526,13 @@ private lemma enLocEquivSucc_exists {R S : Type u} [CommRing R] [CommRing S] [Al
       rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ p), Submonoid.coe_mul,
         mul_comm (c p : R), mul_assoc, mul_assoc, hc p]
   exact ⟨IsLocalizedModule.iso T f, fun v p ↦ congrFun (IsLocalizedModule.iso_mk_one T f v) p⟩
+
 private noncomputable def enLocFun {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     (T : Submonoid R) [IsLocalization T S] {r n : ℕ} :
     ∀ k, LocalizedModule T (ENModule R r n k) ≃ ENModule S r n k
   | 0 => (IsLocalizedModule.iso T (Algebra.linearMap R S)).toEquiv
   | k + 1 => (enLocEquivSucc_exists (S := S) T (r := r) (n := n) k).choose.toEquiv
+
 private lemma enLocFun_mk_zero {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     (T : Submonoid R) [IsLocalization T S] {r n : ℕ} (x : R) (t : T) :
     enLocFun (S := S) (r := r) (n := n) T 0 (LocalizedModule.mk x t) =
@@ -535,6 +545,7 @@ private lemma enLocFun_mk_zero {R S : Type u} [CommRing R] [CommRing S] [Algebra
     (t : R) • IsLocalization.mk' S x t
   rw [← map_smul, hcan, IsLocalizedModule.iso_mk_one, Algebra.linearMap_apply,
     Algebra.smul_def, IsLocalization.mul_mk'_eq_mk'_of_mul, IsLocalization.mk'_mul_cancel_left]
+
 private lemma enLocFun_mk_succ {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     (T : Submonoid R) [IsLocalization T S] {r n : ℕ} (k : ℕ) (v : ENIndex r n (k + 1) → R)
     (t : T) (p : ENIndex r n (k + 1)) :
@@ -553,12 +564,14 @@ private lemma enLocFun_mk_succ {R S : Type u} [CommRing R] [CommRing S] [Algebra
   change (t : R) • e (LocalizedModule.mk v t) p = (t : R) • IsLocalization.mk' S (v p) t
   rw [hsm, Algebra.smul_def, IsLocalization.mul_mk'_eq_mk'_of_mul,
     IsLocalization.mk'_mul_cancel_left]
+
 private lemma enLocFun_map_zero {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     (T : Submonoid R) [IsLocalization T S] {r n : ℕ} (k : ℕ) :
     enLocFun (S := S) (r := r) (n := n) T k 0 = 0 := by
   cases k with
   | zero => exact map_zero (IsLocalizedModule.iso T (Algebra.linearMap R S))
   | succ k => exact map_zero (enLocEquivSucc_exists (S := S) T (r := r) (n := n) k).choose
+
 private lemma enLocFun_comm {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     (T : Submonoid R) [IsLocalization T S] {r n : ℕ} (M : Matrix (Fin r) (Fin n) R) (k : ℕ)
     (z : LocalizedModule T (ENModule R r n (k + 1))) :
@@ -629,9 +642,11 @@ theorem injective_localizedModule_enDiff_iff {R S : Type u} [CommRing R] [CommRi
   exact ⟨fun hinj x y hxy ↦ e1.symm.injective (hinj (e0.injective (by
       rw [h1, h1, e1.apply_symm_apply, e1.apply_symm_apply, hxy]))),
     fun hinj x y hxy ↦ e1.injective (hinj (by rw [← h1, ← h1, hxy]))⟩
+
 private noncomputable def enPolyHom {R : Type u} [CommRing R] {r : ℕ}
     (U : Matrix (Fin r) (Fin r) R) : MvPolynomial (Fin r) R →ₐ[R] MvPolynomial (Fin r) R :=
   MvPolynomial.aeval fun s : Fin r ↦ ∑ j : Fin r, MvPolynomial.C (U j s) * MvPolynomial.X j
+
 private lemma enPolyHom_mul {R : Type u} [CommRing R] {r : ℕ}
     (U V : Matrix (Fin r) (Fin r) R) :
     enPolyHom (U * V) = (enPolyHom U).comp (enPolyHom V) := by
@@ -641,10 +656,12 @@ private lemma enPolyHom_mul {R : Type u} [CommRing R] {r : ℕ}
     Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun t _ ↦ by ring
+
 private noncomputable def enGLCoeff {R : Type u} [CommRing R] {r : ℕ}
     (U : Matrix (Fin r) (Fin r) R) (α β : Fin r → ℕ) : R :=
   (enPolyHom U (MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm β) (1 : R))).coeff
     (Finsupp.equivFunOnFinite.symm α)
+
 private lemma enPolyHom_homogeneous {R : Type u} [CommRing R] {r : ℕ}
     (U : Matrix (Fin r) (Fin r) R) (β : Fin r → ℕ) :
     (enPolyHom U (MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm β) (1 : R))).IsHomogeneous
@@ -658,6 +675,7 @@ private lemma enPolyHom_homogeneous {R : Type u} [CommRing R] {r : ℕ}
     exact MvPolynomial.IsHomogeneous.sum _ _ _ fun j _ ↦ by
       simpa using (MvPolynomial.isHomogeneous_C _ (U j i)).mul (MvPolynomial.isHomogeneous_X R j)
   simpa using h1.pow (β i)
+
 private lemma enGLCoeff_mul {R : Type u} [CommRing R] {r k : ℕ}
     (U V : Matrix (Fin r) (Fin r) R) {α β : Fin r → ℕ} (hβ : ∑ i, β i = k) :
     ∑ γ ∈ (Fintype.piFinset fun _ : Fin r ↦ Finset.range (k + 1)).filter (fun γ ↦ ∑ i, γ i = k),
@@ -684,6 +702,7 @@ private lemma enGLCoeff_mul {R : Type u} [CommRing R] {r k : ℕ}
         rw [MvPolynomial.C_mul_monomial, mul_one],
     map_mul, enPolyHom, MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq,
     MvPolynomial.coeff_C_mul, mul_comm]; rfl
+
 private noncomputable def enGLAct {R : Type u} [CommRing R] {r n : ℕ}
     (U : Matrix (Fin r) (Fin r) R) (k : ℕ) :
     (ENIndex r n (k + 1) → R) →ₗ[R] (ENIndex r n (k + 1) → R) where
@@ -695,6 +714,7 @@ private noncomputable def enGLAct {R : Type u} [CommRing R] {r n : ℕ}
   map_smul' c v := funext fun q ↦ by
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
     exact Finset.sum_congr rfl fun p _ ↦ by split_ifs <;> ring
+
 private lemma enGLAct_single {R : Type u} [CommRing R] {r n : ℕ}
     (U : Matrix (Fin r) (Fin r) R) (k : ℕ) (p q : ENIndex r n (k + 1)) :
     enGLAct U k (Pi.single p 1) q = if p.1.1 = q.1.1 then enGLCoeff U p.1.2 q.1.2 else 0 := by
@@ -703,6 +723,7 @@ private lemma enGLAct_single {R : Type u} [CommRing R] {r n : ℕ}
       enGLCoeff U p'.1.2 q.1.2 else 0) = _
   rw [Finset.sum_eq_single p (fun p' _ hp' ↦ by simp [Pi.single_eq_of_ne hp'])
     (fun h ↦ absurd (Finset.mem_univ p) h)]; simp
+
 private lemma enGLAct_one {R : Type u} [CommRing R] {r n : ℕ} (k : ℕ) :
     enGLAct (R := R) (r := r) (n := n) (1 : Matrix (Fin r) (Fin r) R) k = LinearMap.id := by
   refine pi_linearMap_eq_of_single fun p ↦ funext fun q ↦ ?_
@@ -715,6 +736,7 @@ private lemma enGLAct_one {R : Type u} [CommRing R] {r n : ℕ} (k : ℕ) :
       Equiv.apply_eq_iff_eq, eq_comm]
   rw [h1]; by_cases hI : p.1.1 = q.1.1 <;> by_cases hα : p.1.2 = q.1.2 <;>
     simp [hI, hα, Subtype.ext_iff, Prod.ext_iff, eq_comm]
+
 private lemma enGLAct_comp {R : Type u} [CommRing R] {r n : ℕ}
     (U V : Matrix (Fin r) (Fin r) R) (k : ℕ) :
     (enGLAct (R := R) (r := r) (n := n) V k).comp (enGLAct U k) = enGLAct (U * V) k := by
@@ -748,6 +770,7 @@ private lemma enGLAct_comp {R : Type u} [CommRing R] {r n : ℕ}
       · exact absurd (h2.trans h1) hpq
       · simp [h1, hpq]
     · simp [h1]
+
 private lemma alpha_update_add_sum {r k : ℕ} {α : Fin r → ℕ} (hα : ∑ i, α i = k) (s : Fin r) :
     ∑ i, Function.update α s (α s + 1) i = k + 1 := by
   have hsum := Finset.sum_update_of_mem (s := Finset.univ) (f := α) (Finset.mem_univ s) (α s + 1)

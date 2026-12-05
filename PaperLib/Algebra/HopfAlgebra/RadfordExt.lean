@@ -80,9 +80,11 @@ variable (k H) in /-- The square `S ∘ S` of the antipode as `H →ₐ[k] H`. -
 def antipodeSqAlgHom : H →ₐ[k] H :=
   AlgHom.ofLinearMap ((antipode k).comp (antipode k))
     (by simp) (fun a b ↦ by simp [antipode_mul_antidistrib])
+
 /-- Pointwise evaluation of `HopfAlgebra.antipodeSqAlgHom k H`. -/
 @[simp, grind =] theorem antipodeSqAlgHom_apply (a : H) :
     antipodeSqAlgHom k H a = antipode k (antipode k a) := rfl
+
 /-- `HopfAlgebra.antipodeSqAlgHom k H` preserves `Coalgebra.comul`. -/
 theorem comul_antipodeSqAlgHom (a : H) :
     Coalgebra.comul (R := k) (antipodeSqAlgHom k H a) =
@@ -93,6 +95,7 @@ theorem comul_antipodeSqAlgHom (a : H) :
   induction z using TensorProduct.inductionOn with
   | add u v hu hv => simp only [map_add, hu, hv]
   | tmul x y => simp
+
 variable (k) in /-- When `antipode k` is bijective, `S²` is a `k`-algebra automorphism `H ≃ₐ[k] H`.
 -/
 noncomputable def antipodeSqAlgEquiv (hS : Function.Bijective (antipode k : H → H)) : H ≃ₐ[k] H :=
@@ -100,26 +103,32 @@ noncomputable def antipodeSqAlgEquiv (hS : Function.Bijective (antipode k : H �
     (AlgHom.ofLinearMap ((inverseAntipode hS).comp (inverseAntipode hS))
       (by simp) (fun a b ↦ by simp [inverseAntipode_mul]))
     (AlgHom.ext fun a ↦ by simp) (AlgHom.ext fun a ↦ by simp)
+
 variable (k) in /-- Underlying `k`-algebra endomorphism of `HopfAlgebra.antipodeSqAlgEquiv`. -/
 theorem antipodeSqAlgEquiv_def (hS : Function.Bijective (antipode k : H → H)) :
     (antipodeSqAlgEquiv k hS).toAlgHom = antipodeSqAlgHom k H := rfl
+
 /-- Pointwise evaluation of `HopfAlgebra.antipodeSqAlgEquiv k hS` at `a : H` is `S (S a)`. -/
 @[simp, grind =] theorem antipodeSqAlgEquiv_apply (hS : Function.Bijective (antipode k : H → H))
     (a : H) : antipodeSqAlgEquiv k hS a = antipode k (antipode k a) := rfl
+
 /-- Pointwise evaluation of `(HopfAlgebra.antipodeSqAlgEquiv k hS).symm` at `a : H`. -/
 @[simp, grind =] theorem antipodeSqAlgEquiv_symm_apply
     (hS : Function.Bijective (antipode k : H → H)) (a : H) :
     (antipodeSqAlgEquiv k hS).symm a = inverseAntipode hS (inverseAntipode hS a) := rfl
+
 /-- `(HopfAlgebra.antipodeSqAlgEquiv k hS) ^ 2` evaluates to `S⁴`. -/
 @[simp, grind =] theorem antipodeSqAlgEquiv_sq_apply
     (hS : Function.Bijective (antipode k : H → H)) (a : H) :
     ((antipodeSqAlgEquiv k hS) ^ 2) a = antipode k (antipode k (antipode k (antipode k a))) := by
   rw [sq, AlgEquiv.mul_apply, antipodeSqAlgEquiv_apply, antipodeSqAlgEquiv_apply]
+
 /-- `HopfAlgebra.antipodeSqAlgEquiv k hS` preserves `Coalgebra.counit`. -/
 @[grind =] theorem counit_antipodeSqAlgEquiv (hS : Function.Bijective (antipode k : H → H))
     (a : H) :
     Coalgebra.counit (R := k) (antipodeSqAlgEquiv k hS a) = Coalgebra.counit (R := k) a := by
   simp
+
 /-- `(HopfAlgebra.antipodeSqAlgEquiv k hS).symm` preserves `Coalgebra.counit`. -/
 @[grind =] theorem counit_antipodeSqAlgEquiv_symm
     (hS : Function.Bijective (antipode k : H → H)) (a : H) :
@@ -127,18 +136,21 @@ theorem antipodeSqAlgEquiv_def (hS : Function.Bijective (antipode k : H → H)) 
       Coalgebra.counit (R := k) a := by
   conv_rhs => rw [← (antipodeSqAlgEquiv k hS).apply_symm_apply a]
   rw [counit_antipodeSqAlgEquiv]
+
 /-- Precomposing `Bialgebra.counitAlgHom k H` with `antipodeSqAlgEquiv k hS` leaves it fixed. -/
 @[simp, grind =] theorem counitAlgHom_comp_antipodeSqAlgEquiv
     (hS : Function.Bijective (antipode k : H → H)) :
     (Bialgebra.counitAlgHom k H).comp (antipodeSqAlgEquiv k hS).toAlgHom =
       Bialgebra.counitAlgHom k H :=
   AlgHom.ext fun a ↦ counit_antipodeSqAlgEquiv hS a
+
 /-- `HopfAlgebra.antipodeSqAlgEquiv k hS` preserves `Coalgebra.comul`. -/
 theorem comul_antipodeSqAlgEquiv (hS : Function.Bijective (antipode k : H → H)) (a : H) :
     Coalgebra.comul (R := k) (antipodeSqAlgEquiv k hS a) =
       _root_.TensorProduct.map (antipodeSqAlgEquiv k hS).toLinearMap
         (antipodeSqAlgEquiv k hS).toLinearMap (Coalgebra.comul (R := k) a) :=
   comul_antipodeSqAlgHom a
+
 variable (k) in /-- When `antipode k` is bijective, `S²` is a `k`-bialgebra automorphism
 `H ≃ₐc[k] H`. -/
 noncomputable def antipodeSqBialgEquiv (hS : Function.Bijective (antipode k : H → H)) :
@@ -147,13 +159,16 @@ noncomputable def antipodeSqBialgEquiv (hS : Function.Bijective (antipode k : H 
     (AlgHom.ext fun a ↦ by
       simp only [AlgHom.comp_apply, Bialgebra.comulAlgHom_apply, AlgEquiv.coe_toAlgHom]
       exact (comul_antipodeSqAlgEquiv hS a).symm)
+
 /-- Pointwise evaluation of `HopfAlgebra.antipodeSqBialgEquiv k hS` at `a : H` is `S (S a)`. -/
 @[simp, grind =] theorem antipodeSqBialgEquiv_apply (hS : Function.Bijective (antipode k : H → H))
     (a : H) : antipodeSqBialgEquiv k hS a = antipode k (antipode k a) := rfl
+
 /-- Pointwise evaluation of `(HopfAlgebra.antipodeSqBialgEquiv k hS).symm` at `a : H`. -/
 @[simp, grind =] theorem antipodeSqBialgEquiv_symm_apply
     (hS : Function.Bijective (antipode k : H → H)) (a : H) :
     (antipodeSqBialgEquiv k hS).symm a = inverseAntipode hS (inverseAntipode hS a) := rfl
+
 /-- `(HopfAlgebra.antipodeSqAlgEquiv k hS).symm` preserves `Coalgebra.comul`. -/
 theorem comul_antipodeSqAlgEquiv_symm (hS : Function.Bijective (antipode k : H → H)) (a : H) :
     Coalgebra.comul (R := k) ((antipodeSqAlgEquiv k hS).symm a) =
@@ -167,10 +182,12 @@ variable (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H] [FiniteDimensional k
 /-- Specialization of `HopfAlgebra.antipodeSqAlgEquiv` to finite-dimensional `k`-Hopf algebras. -/
 noncomputable def antipodeSqAlgEquivOfFinite : H ≃ₐ[k] H :=
   antipodeSqAlgEquiv k bijective_antipode_of_finiteDimensional
+
 /-- Definitional unfolding of `HopfAlgebra.antipodeSqAlgEquivOfFinite`. -/
 theorem antipodeSqAlgEquivOfFinite_def :
     antipodeSqAlgEquivOfFinite k H =
       antipodeSqAlgEquiv k bijective_antipode_of_finiteDimensional := rfl
+
 variable {k H} in
 /-- Pointwise evaluation of `HopfAlgebra.antipodeSqAlgEquivOfFinite k H` is `S (S a)`. -/
 @[simp, grind =] theorem antipodeSqAlgEquivOfFinite_apply (a : H) :
@@ -183,48 +200,61 @@ section CharacterConvolution
 variable {k H : Type*} [CommSemiring k] [Semiring H] [Bialgebra k H]
 /-- Convolution product of two `k`-algebra characters `χ ψ : H →ₐ[k] k`. -/
 noncomputable def algHomConvMul (χ ψ : H →ₐ[k] k) : H →ₐ[k] k := (toConv χ * toConv ψ).ofConv
+
 /-- Definitional unfolding of `HopfAlgebra.algHomConvMul`. -/
 theorem algHomConvMul_def (χ ψ : H →ₐ[k] k) :
     algHomConvMul χ ψ = (toConv χ * toConv ψ).ofConv := rfl
+
 /-- Wrapping `HopfAlgebra.algHomConvMul χ ψ` in `WithConv` recovers `toConv χ * toConv ψ`. -/
 @[simp, grind =] theorem toConv_algHomConvMul (χ ψ : H →ₐ[k] k) :
     toConv (algHomConvMul χ ψ) = toConv χ * toConv ψ := rfl
+
 /-- Sweedler sum evaluation of `HopfAlgebra.algHomConvMul χ ψ`. -/
 theorem algHomConvMul_apply_sum (χ ψ : H →ₐ[k] k) {h : H} {ι : Type*}
     (r : Coalgebra.Repr k h ι) :
     algHomConvMul χ ψ h = ∑ i ∈ r.index, χ (r.left i) * ψ (r.right i) := by
   change (toConv χ.toLinearMap * toConv ψ.toLinearMap).ofConv h = _; rw [r.convMul_apply]; rfl
+
 /-- `Bialgebra.counitAlgHom k H` is a right identity for `HopfAlgebra.algHomConvMul`. -/
 @[simp, grind =] theorem algHomConvMul_counitAlgHom (χ : H →ₐ[k] k) :
     algHomConvMul χ (Bialgebra.counitAlgHom k H) = χ :=
   WithConv.toConv_injective <| (toConv_algHomConvMul χ _).trans (mul_one _)
+
 /-- `Bialgebra.counitAlgHom k H` is a left identity for `HopfAlgebra.algHomConvMul`. -/
 @[simp, grind =] theorem counitAlgHom_algHomConvMul (χ : H →ₐ[k] k) :
     algHomConvMul (Bialgebra.counitAlgHom k H) χ = χ :=
   WithConv.toConv_injective <| (toConv_algHomConvMul _ χ).trans (one_mul _)
+
 /-- The `n`-th convolution power of a `k`-algebra character `χ : H →ₐ[k] k`. -/
 noncomputable def algHomConvPow (χ : H →ₐ[k] k) (n : ℕ) : H →ₐ[k] k := (toConv χ ^ n).ofConv
+
 /-- Definitional unfolding of `HopfAlgebra.algHomConvPow`. -/
 theorem algHomConvPow_def (χ : H →ₐ[k] k) (n : ℕ) :
     algHomConvPow χ n = (toConv χ ^ n).ofConv := rfl
+
 /-- Wrapping `HopfAlgebra.algHomConvPow χ n` in `WithConv` recovers `toConv χ ^ n`. -/
 @[simp, grind =] theorem toConv_algHomConvPow (χ : H →ₐ[k] k) (n : ℕ) :
     toConv (algHomConvPow χ n) = toConv χ ^ n := rfl
+
 /-- Zeroth convolution power of any character is `Bialgebra.counitAlgHom k H`. -/
 @[simp, grind =] theorem algHomConvPow_zero (χ : H →ₐ[k] k) :
     algHomConvPow χ 0 = Bialgebra.counitAlgHom k H := by
   ext h; change (1 : WithConv (H →ₐ[k] k)) h = Coalgebra.counit (R := k) h; simp
+
 /-- First convolution power of any character is itself. -/
 @[simp, grind =] theorem algHomConvPow_one (χ : H →ₐ[k] k) : algHomConvPow χ 1 = χ :=
   WithConv.toConv_injective (by simp)
+
 /-- Successor recurrence for `HopfAlgebra.algHomConvPow`. -/
 theorem algHomConvPow_succ (χ : H →ₐ[k] k) (n : ℕ) :
     algHomConvPow χ (n + 1) = algHomConvMul (algHomConvPow χ n) χ :=
   WithConv.toConv_injective (by simp [pow_succ])
+
 /-- Left-step successor recurrence for `HopfAlgebra.algHomConvPow`. -/
 theorem algHomConvPow_succ' (χ : H →ₐ[k] k) (n : ℕ) :
     algHomConvPow χ (n + 1) = algHomConvMul χ (algHomConvPow χ n) :=
   WithConv.toConv_injective (by simp [pow_succ'])
+
 /-- `algHomConvPow χ n = Bialgebra.counitAlgHom k H` iff `(toConv χ) ^ n = 1`. -/
 theorem algHomConvPow_eq_counitAlgHom_iff (χ : H →ₐ[k] k) (n : ℕ) :
     algHomConvPow χ n = Bialgebra.counitAlgHom k H ↔ (toConv χ : WithConv (H →ₐ[k] k)) ^ n = 1 := by
@@ -237,9 +267,11 @@ variable {k H : Type*} [CommSemiring k] [Semiring H] [HopfAlgebra k H]
 /-- Precomposing `Bialgebra.counitAlgHom k H` with `antipode k` leaves it unchanged. -/
 @[simp, grind =] theorem algHomCompAntipode_counitAlgHom :
     algHomCompAntipode (Bialgebra.counitAlgHom k H) = Bialgebra.counitAlgHom k H := by ext h; simp
+
 /-- Precomposing `algHomCompAntipode χ` with `antipode k` recovers `χ`. -/
 @[simp, grind =] theorem algHomCompAntipode_algHomCompAntipode (χ : H →ₐ[k] k) :
     algHomCompAntipode (algHomCompAntipode χ) = χ := by ext h; simp
+
 /-- Right convolution inverse identity for `algHomConvMul`: `χ * (χ ∘ S) = ε`. -/
 @[simp, grind =] theorem algHomConvMul_algHomCompAntipode (χ : H →ₐ[k] k) :
     algHomConvMul χ (algHomCompAntipode χ) = Bialgebra.counitAlgHom k H := by
@@ -248,6 +280,7 @@ variable {k H : Type*} [CommSemiring k] [Semiring H] [HopfAlgebra k H]
       = χ (∑ i ∈ (ℛ k h).index, (ℛ k h).left i * antipode k ((ℛ k h).right i)) := by
           simp [map_sum]
     _ = Coalgebra.counit (R := k) h := by rw [sum_mul_antipode_eq_algebraMap_counit (ℛ k h)]; simp
+
 /-- Left convolution inverse identity for `algHomConvMul`: `(χ ∘ S) * χ = ε`. -/
 @[simp, grind =] theorem algHomCompAntipode_algHomConvMul (χ : H →ₐ[k] k) :
     algHomConvMul (algHomCompAntipode χ) χ = Bialgebra.counitAlgHom k H := by
@@ -256,6 +289,7 @@ variable {k H : Type*} [CommSemiring k] [Semiring H] [HopfAlgebra k H]
       = χ (∑ i ∈ (ℛ k h).index, antipode k ((ℛ k h).left i) * (ℛ k h).right i) := by
           simp [map_sum]
     _ = Coalgebra.counit (R := k) h := by rw [sum_antipode_mul_eq_algebraMap_counit (ℛ k h)]; simp
+
 /-- `algHomCompAntipode` reverses `algHomConvMul`: `(χ * ψ) ∘ S = (ψ ∘ S) * (χ ∘ S)`. -/
 theorem algHomCompAntipode_algHomConvMul_eq (χ ψ : H →ₐ[k] k) :
     algHomCompAntipode (algHomConvMul χ ψ) =
@@ -274,6 +308,7 @@ theorem algHomCompAntipode_algHomConvMul_eq (χ ψ : H →ₐ[k] k) :
     | tmul a b => simp
   rw [h1, antipode_comul_antidistrib_apply, ← r.eq, map_sum, map_sum, map_sum, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp [mul_comm]
+
 /-- `algHomConvPow (algHomCompAntipode χ) n = algHomCompAntipode (algHomConvPow χ n)`. -/
 theorem algHomConvPow_algHomCompAntipode (χ : H →ₐ[k] k) (n : ℕ) :
     algHomConvPow (algHomCompAntipode χ) n = algHomCompAntipode (algHomConvPow χ n) := by
@@ -281,6 +316,7 @@ theorem algHomConvPow_algHomCompAntipode (χ : H →ₐ[k] k) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     rw [algHomConvPow_succ, ih, algHomConvPow_succ', algHomCompAntipode_algHomConvMul_eq]
+
 /-- `(toConv (algHomCompAntipode χ)) ^ n = 1` iff `(toConv χ) ^ n = 1`. -/
 theorem convPow_algHomCompAntipode_eq_one_iff (χ : H →ₐ[k] k) (n : ℕ) :
     (toConv (algHomCompAntipode χ) : WithConv (H →ₐ[k] k)) ^ n = 1 ↔
@@ -311,10 +347,12 @@ variable [HopfAlgebra k H]
 noncomputable def convLeftActAlgHom (χ : H →ₐ[k] k) : H →ₐ[k] H :=
   ((Algebra.TensorProduct.rid k k H).toAlgHom.comp
     (Algebra.TensorProduct.map (AlgHom.id k H) χ)).comp (Bialgebra.comulAlgHom k H)
+
 /-- Right convolution dressing endomorphism `h ↦ ∑ χ(h₁) • h₂` induced by `χ : H →ₐ[k] k`. -/
 noncomputable def convRightActAlgHom (χ : H →ₐ[k] k) : H →ₐ[k] H :=
   ((Algebra.TensorProduct.lid k H).toAlgHom.comp
     (Algebra.TensorProduct.map χ (AlgHom.id k H))).comp (Bialgebra.comulAlgHom k H)
+
 private lemma convLeftActAlgHom_apply (χ : H →ₐ[k] k) (h : H) :
     convLeftActAlgHom χ h =
       TensorProduct.rid k H (χ.toLinearMap.lTensor H (Coalgebra.comul h)) := by
@@ -323,6 +361,7 @@ private lemma convLeftActAlgHom_apply (χ : H →ₐ[k] k) (h : H) :
   induction Coalgebra.comul (R := k) h using TensorProduct.inductionOn with
   | add u v hu hv => simp only [map_add, hu, hv]
   | tmul a b => rfl
+
 private lemma convRightActAlgHom_apply (χ : H →ₐ[k] k) (h : H) :
     convRightActAlgHom χ h =
       TensorProduct.lid k H (χ.toLinearMap.rTensor H (Coalgebra.comul h)) := by
@@ -331,14 +370,17 @@ private lemma convRightActAlgHom_apply (χ : H →ₐ[k] k) (h : H) :
   induction Coalgebra.comul (R := k) h using TensorProduct.inductionOn with
   | add u v hu hv => simp only [map_add, hu, hv]
   | tmul a b => rfl
+
 private lemma convLeftActAlgHom_apply_sum (χ : H →ₐ[k] k) {h : H} {ι : Type*}
     (r : Coalgebra.Repr k h ι) :
     convLeftActAlgHom χ h = ∑ i ∈ r.index, χ (r.right i) • r.left i := by
   rw [convLeftActAlgHom_apply, ← r.eq]; simp
+
 private lemma convRightActAlgHom_apply_sum (χ : H →ₐ[k] k) {h : H} {ι : Type*}
     (r : Coalgebra.Repr k h ι) :
     convRightActAlgHom χ h = ∑ i ∈ r.index, χ (r.left i) • r.right i := by
   rw [convRightActAlgHom_apply, ← r.eq]; simp
+
 private lemma convLeftActAlgHom_comp (χ ψ : H →ₐ[k] k) :
     (convLeftActAlgHom χ).comp (convLeftActAlgHom ψ) = convLeftActAlgHom (algHomConvMul χ ψ) := by
   classical
@@ -366,6 +408,7 @@ private lemma convLeftActAlgHom_comp (χ ψ : H →ₐ[k] k) :
           rw [hco]; exact Finset.sum_congr rfl fun i _ ↦ by
             rw [algHomConvMul_apply_sum χ ψ _, Finset.sum_smul]
     _ = convLeftActAlgHom (algHomConvMul χ ψ) h := (convLeftActAlgHom_apply_sum _ (ℛ k h)).symm
+
 private lemma convRightActAlgHom_comp (χ ψ : H →ₐ[k] k) :
     (convRightActAlgHom χ).comp (convRightActAlgHom ψ) =
       convRightActAlgHom (algHomConvMul ψ χ) := by
@@ -392,14 +435,17 @@ private lemma convRightActAlgHom_comp (χ ψ : H →ₐ[k] k) :
           rw [← hco]; exact Finset.sum_congr rfl fun i _ ↦ by
             rw [algHomConvMul_apply_sum ψ χ _, Finset.sum_smul]
     _ = convRightActAlgHom (algHomConvMul ψ χ) h := (convRightActAlgHom_apply_sum _ (ℛ k h)).symm
+
 private lemma convLeftActAlgHom_counitAlgHom :
     convLeftActAlgHom (Bialgebra.counitAlgHom k H) = AlgHom.id k H := by
   ext h; rw [convLeftActAlgHom_apply, Bialgebra.toLinearMap_counitAlgHom,
     Coalgebra.lTensor_counit_comul, TensorProduct.rid_tmul, one_smul]; rfl
+
 private lemma convRightActAlgHom_counitAlgHom :
     convRightActAlgHom (Bialgebra.counitAlgHom k H) = AlgHom.id k H := by
   ext h; rw [convRightActAlgHom_apply, Bialgebra.toLinearMap_counitAlgHom,
     Coalgebra.rTensor_counit_comul, TensorProduct.lid_tmul, one_smul]; rfl
+
 /-- Left convolution dressing automorphism `H ≃ₐ[k] H` sending `h ↦ ∑ χ(h₂) • h₁`, with inverse
 `convLeftActAlgEquiv (algHomCompAntipode χ)`. -/
 noncomputable def convLeftActAlgEquiv (χ : H →ₐ[k] k) : H ≃ₐ[k] H :=
@@ -408,6 +454,7 @@ noncomputable def convLeftActAlgEquiv (χ : H →ₐ[k] k) : H ≃ₐ[k] H :=
       convLeftActAlgHom_counitAlgHom])
     (by rw [convLeftActAlgHom_comp, algHomCompAntipode_algHomConvMul,
       convLeftActAlgHom_counitAlgHom])
+
 /-- Right convolution dressing automorphism `H ≃ₐ[k] H` sending `h ↦ ∑ χ(h₁) • h₂`, with inverse
 `convRightActAlgEquiv (algHomCompAntipode χ)`. -/
 noncomputable def convRightActAlgEquiv (χ : H →ₐ[k] k) : H ≃ₐ[k] H :=
@@ -416,54 +463,66 @@ noncomputable def convRightActAlgEquiv (χ : H →ₐ[k] k) : H ≃ₐ[k] H :=
       convRightActAlgHom_counitAlgHom])
     (by rw [convRightActAlgHom_comp, algHomConvMul_algHomCompAntipode,
       convRightActAlgHom_counitAlgHom])
+
 /-- Evaluation of `HopfAlgebra.convLeftActAlgEquiv χ` via `TensorProduct.rid` and `lTensor`. -/
 @[simp, grind =] theorem convLeftActAlgEquiv_apply (χ : H →ₐ[k] k) (h : H) :
     convLeftActAlgEquiv χ h =
       TensorProduct.rid k H (χ.toLinearMap.lTensor H (Coalgebra.comul h)) :=
   convLeftActAlgHom_apply χ h
+
 /-- Evaluation of `HopfAlgebra.convRightActAlgEquiv χ` via `TensorProduct.lid` and `rTensor`. -/
 @[simp, grind =] theorem convRightActAlgEquiv_apply (χ : H →ₐ[k] k) (h : H) :
     convRightActAlgEquiv χ h =
       TensorProduct.lid k H (χ.toLinearMap.rTensor H (Coalgebra.comul h)) :=
   convRightActAlgHom_apply χ h
+
 /-- Sweedler sum evaluation of `HopfAlgebra.convLeftActAlgEquiv χ` along `Coalgebra.Repr`. -/
 theorem convLeftActAlgEquiv_apply_sum (χ : H →ₐ[k] k) {h : H} {ι : Type*}
     (r : Coalgebra.Repr k h ι) :
     convLeftActAlgEquiv χ h = ∑ i ∈ r.index, χ (r.right i) • r.left i :=
   convLeftActAlgHom_apply_sum χ r
+
 /-- Sweedler sum evaluation of `HopfAlgebra.convRightActAlgEquiv χ` along `Coalgebra.Repr`. -/
 theorem convRightActAlgEquiv_apply_sum (χ : H →ₐ[k] k) {h : H} {ι : Type*}
     (r : Coalgebra.Repr k h ι) :
     convRightActAlgEquiv χ h = ∑ i ∈ r.index, χ (r.left i) • r.right i :=
   convRightActAlgHom_apply_sum χ r
+
 /-- Inverse of `HopfAlgebra.convLeftActAlgEquiv χ`. -/
 @[simp, grind =] theorem convLeftActAlgEquiv_symm (χ : H →ₐ[k] k) :
     (convLeftActAlgEquiv χ).symm = convLeftActAlgEquiv (algHomCompAntipode χ) := by ext h; rfl
+
 /-- Inverse of `HopfAlgebra.convRightActAlgEquiv χ`. -/
 @[simp, grind =] theorem convRightActAlgEquiv_symm (χ : H →ₐ[k] k) :
     (convRightActAlgEquiv χ).symm = convRightActAlgEquiv (algHomCompAntipode χ) := by ext h; rfl
+
 /-- `convLeftActAlgEquiv (Bialgebra.counitAlgHom k H)` is `1 : H ≃ₐ[k] H`. -/
 @[simp, grind =] theorem convLeftActAlgEquiv_counitAlgHom :
     convLeftActAlgEquiv (Bialgebra.counitAlgHom k H) = 1 :=
   AlgEquiv.ext fun h ↦ AlgHom.congr_fun convLeftActAlgHom_counitAlgHom h
+
 /-- `convRightActAlgEquiv (Bialgebra.counitAlgHom k H)` is `1 : H ≃ₐ[k] H`. -/
 @[simp, grind =] theorem convRightActAlgEquiv_counitAlgHom :
     convRightActAlgEquiv (Bialgebra.counitAlgHom k H) = 1 :=
   AlgEquiv.ext fun h ↦ AlgHom.congr_fun convRightActAlgHom_counitAlgHom h
+
 /-- `convLeftActAlgEquiv` respects convolution multiplication `algHomConvMul`. -/
 @[simp] theorem convLeftActAlgEquiv_mul (χ ψ : H →ₐ[k] k) :
     convLeftActAlgEquiv χ * convLeftActAlgEquiv ψ = convLeftActAlgEquiv (algHomConvMul χ ψ) :=
   AlgEquiv.ext fun h ↦ AlgHom.congr_fun (convLeftActAlgHom_comp χ ψ) h
+
 /-- `convRightActAlgEquiv` reverses convolution multiplication `algHomConvMul`. -/
 @[simp] theorem convRightActAlgEquiv_mul (χ ψ : H →ₐ[k] k) :
     convRightActAlgEquiv χ * convRightActAlgEquiv ψ = convRightActAlgEquiv (algHomConvMul ψ χ) :=
   AlgEquiv.ext fun h ↦ AlgHom.congr_fun (convRightActAlgHom_comp χ ψ) h
+
 /-- Powers of `convLeftActAlgEquiv χ` equal `convLeftActAlgEquiv (algHomConvPow χ n)`. -/
 @[simp] theorem convLeftActAlgEquiv_pow (χ : H →ₐ[k] k) (n : ℕ) :
     convLeftActAlgEquiv χ ^ n = convLeftActAlgEquiv (algHomConvPow χ n) := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, ih, convLeftActAlgEquiv_mul, algHomConvPow_succ]
+
 /-- Powers of `convRightActAlgEquiv χ` equal `convRightActAlgEquiv (algHomConvPow χ n)`. -/
 @[simp] theorem convRightActAlgEquiv_pow (χ : H →ₐ[k] k) (n : ℕ) :
     convRightActAlgEquiv χ ^ n = convRightActAlgEquiv (algHomConvPow χ n) := by
@@ -471,6 +530,7 @@ theorem convRightActAlgEquiv_apply_sum (χ : H →ₐ[k] k) {h : H} {ι : Type*}
   | zero => simp
   | succ n ih =>
     rw [pow_succ, ih, convRightActAlgEquiv_mul, ← algHomConvPow_succ', algHomConvPow_succ]
+
 /-- `convLeftActAlgEquiv` as a monoid homomorphism `WithConv (H →ₐ[k] k) →* (H ≃ₐ[k] H)`. -/
 noncomputable def convLeftActMonoidHom : WithConv (H →ₐ[k] k) →* (H ≃ₐ[k] H) where
   toFun χ := convLeftActAlgEquiv χ.ofConv
@@ -478,12 +538,15 @@ noncomputable def convLeftActMonoidHom : WithConv (H →ₐ[k] k) →* (H ≃ₐ
     rw [show (1 : WithConv (H →ₐ[k] k)).ofConv = Bialgebra.counitAlgHom k H from
       algHomConvPow_zero (Bialgebra.counitAlgHom k H), convLeftActAlgEquiv_counitAlgHom]
   map_mul' χ ψ := (convLeftActAlgEquiv_mul χ.ofConv ψ.ofConv).symm
+
 /-- Definitional evaluation of `HopfAlgebra.convLeftActMonoidHom`. -/
 theorem convLeftActMonoidHom_def (χ : WithConv (H →ₐ[k] k)) :
     convLeftActMonoidHom χ = convLeftActAlgEquiv χ.ofConv := rfl
+
 /-- Evaluation of `HopfAlgebra.convLeftActMonoidHom` at `toConv χ`. -/
 @[simp, grind =] theorem convLeftActMonoidHom_toConv (χ : H →ₐ[k] k) :
     convLeftActMonoidHom (toConv χ) = convLeftActAlgEquiv χ := rfl
+
 /-- Applying `Coalgebra.counit` after `convLeftActAlgEquiv χ` recovers `χ`. -/
 @[grind =] theorem counit_convLeftActAlgEquiv (χ : H →ₐ[k] k) (h : H) :
     Coalgebra.counit (R := k) (convLeftActAlgEquiv χ h) = χ h := by
@@ -492,6 +555,7 @@ theorem convLeftActMonoidHom_def (χ : WithConv (H →ₐ[k] k)) :
       = χ (∑ i ∈ (ℛ k h).index, Coalgebra.counit (R := k) ((ℛ k h).left i) •
           (ℛ k h).right i) := by simp [map_sum, Algebra.smul_def, mul_comm]
     _ = χ h := by rw [Coalgebra.sum_counit_smul (ℛ k h)]
+
 /-- Applying `Coalgebra.counit` after `convRightActAlgEquiv χ` recovers `χ`. -/
 @[grind =] theorem counit_convRightActAlgEquiv (χ : H →ₐ[k] k) (h : H) :
     Coalgebra.counit (R := k) (convRightActAlgEquiv χ h) = χ h := by
@@ -500,26 +564,31 @@ theorem convLeftActMonoidHom_def (χ : WithConv (H →ₐ[k] k)) :
       = χ (∑ i ∈ (ℛ k h).index, Coalgebra.counit (R := k) ((ℛ k h).right i) •
           (ℛ k h).left i) := by simp [map_sum, Algebra.smul_def, mul_comm]
     _ = χ h := by rw [Coalgebra.sum_smul_counit (ℛ k h)]
+
 /-- Injectivity of `convLeftActAlgEquiv` on characters `H →ₐ[k] k`. -/
 @[simp, grind =] theorem convLeftActAlgEquiv_inj {χ ψ : H →ₐ[k] k} :
     convLeftActAlgEquiv χ = convLeftActAlgEquiv ψ ↔ χ = ψ :=
   ⟨fun h ↦ AlgHom.ext fun x ↦ by
     simpa only [counit_convLeftActAlgEquiv] using
       congrArg (Coalgebra.counit (R := k)) (AlgEquiv.congr_fun h x), fun h ↦ by rw [h]⟩
+
 /-- Injectivity of `convRightActAlgEquiv` on characters `H →ₐ[k] k`. -/
 @[simp, grind =] theorem convRightActAlgEquiv_inj {χ ψ : H →ₐ[k] k} :
     convRightActAlgEquiv χ = convRightActAlgEquiv ψ ↔ χ = ψ :=
   ⟨fun h ↦ AlgHom.ext fun x ↦ by
     simpa only [counit_convRightActAlgEquiv] using
       congrArg (Coalgebra.counit (R := k)) (AlgEquiv.congr_fun h x), fun h ↦ by rw [h]⟩
+
 /-- `convLeftActAlgEquiv χ = 1` if and only if `χ = Bialgebra.counitAlgHom k H`. -/
 @[simp, grind =] theorem convLeftActAlgEquiv_eq_one_iff (χ : H →ₐ[k] k) :
     convLeftActAlgEquiv χ = 1 ↔ χ = Bialgebra.counitAlgHom k H := by
   rw [← convLeftActAlgEquiv_counitAlgHom (k := k) (H := H), convLeftActAlgEquiv_inj]
+
 /-- `convRightActAlgEquiv χ = 1` if and only if `χ = Bialgebra.counitAlgHom k H`. -/
 @[simp, grind =] theorem convRightActAlgEquiv_eq_one_iff (χ : H →ₐ[k] k) :
     convRightActAlgEquiv χ = 1 ↔ χ = Bialgebra.counitAlgHom k H := by
   rw [← convRightActAlgEquiv_counitAlgHom (k := k) (H := H), convRightActAlgEquiv_inj]
+
 /-- Left and right convolution dressing automorphisms commute pairwise. -/
 theorem convLeftActAlgEquiv_comm_convRightActAlgEquiv (χ ψ : H →ₐ[k] k) :
     convLeftActAlgEquiv χ * convRightActAlgEquiv ψ =
@@ -553,6 +622,7 @@ theorem convLeftActAlgEquiv_comm_convRightActAlgEquiv (χ ψ : H →ₐ[k] k) :
     _ = (convRightActAlgEquiv ψ * convLeftActAlgEquiv χ) h := by
           rw [AlgEquiv.mul_apply, convLeftActAlgEquiv_apply_sum χ (ℛ k h), map_sum]
           simp_rw [map_smul]
+
 /-- `antipodeSqAlgEquiv` commutes with `convLeftActAlgEquiv χ`. -/
 theorem antipodeSqAlgEquiv_comm_convLeftActAlgEquiv
     (hS : Function.Bijective (antipode k : H → H)) (χ : H →ₐ[k] k) :
@@ -564,6 +634,7 @@ theorem antipodeSqAlgEquiv_comm_convLeftActAlgEquiv
   induction Coalgebra.comul (R := k) h using TensorProduct.inductionOn with
   | add u v hu hv => simp only [map_add, hu, hv]
   | tmul a b => simp [algHom_antipode_antipode]
+
 /-- `antipodeSqAlgEquiv` commutes with `convRightActAlgEquiv χ`. -/
 theorem antipodeSqAlgEquiv_comm_convRightActAlgEquiv
     (hS : Function.Bijective (antipode k : H → H)) (χ : H →ₐ[k] k) :
@@ -575,6 +646,7 @@ theorem antipodeSqAlgEquiv_comm_convRightActAlgEquiv
   induction Coalgebra.comul (R := k) h using TensorProduct.inductionOn with
   | add u v hu hv => simp only [map_add, hu, hv]
   | tmul a b => simp [algHom_antipode_antipode]
+
 /-- Intertwining `S (convLeftActAlgEquiv χ h) = convRightActAlgEquiv (algHomCompAntipode χ) (S h)`.
 -/
 theorem antipode_convLeftActAlgEquiv (χ : H →ₐ[k] k) (h : H) :
@@ -584,6 +656,7 @@ theorem antipode_convLeftActAlgEquiv (χ : H →ₐ[k] k) (h : H) :
   induction Coalgebra.comul (R := k) h using TensorProduct.inductionOn with
   | add u v hu hv => simp only [map_add, hu, hv]
   | tmul a b => simp [algHom_antipode_antipode]
+
 /-- Intertwining `S (convRightActAlgEquiv χ h) = convLeftActAlgEquiv (algHomCompAntipode χ) (S h)`.
 -/
 theorem antipode_convRightActAlgEquiv (χ : H →ₐ[k] k) (h : H) :
@@ -593,6 +666,7 @@ theorem antipode_convRightActAlgEquiv (χ : H →ₐ[k] k) (h : H) :
   induction Coalgebra.comul (R := k) h using TensorProduct.inductionOn with
   | add u v hu hv => simp only [map_add, hu, hv]
   | tmul a b => simp [algHom_antipode_antipode]
+
 /-- Conjugation by a group-like unit `u : Hˣ` commutes with `convLeftActAlgEquiv χ`. -/
 theorem conjAlgAut_comm_convLeftActAlgEquiv {u : Hˣ} (hu : IsGroupLikeElem k (u : H))
     (χ : H →ₐ[k] k) :
@@ -610,6 +684,7 @@ theorem conjAlgAut_comm_convLeftActAlgEquiv {u : Hˣ} (hu : IsGroupLikeElem k (u
     rw [show χ (u : H) * χ b * χ (↑u⁻¹ : H) = χ b from by
       rw [mul_right_comm, ← map_mul, Units.mul_inv, map_one, one_mul],
       Algebra.mul_smul_comm, Algebra.smul_mul_assoc]
+
 /-- Conjugation by a group-like unit `u : Hˣ` commutes with `convRightActAlgEquiv χ`. -/
 theorem conjAlgAut_comm_convRightActAlgEquiv {u : Hˣ} (hu : IsGroupLikeElem k (u : H))
     (χ : H →ₐ[k] k) :
@@ -933,8 +1008,10 @@ noncomputable def modularElemUnit : Hˣ :=
 variable (k H) in /-- Definitional unfolding of `HopfAlgebra.modularElemUnit`. -/
 theorem modularElemUnit_def :
     modularElemUnit k H = GroupLike.toUnits k ⟨modularElem k H, isGroupLikeElem_modularElem⟩ := rfl
+
 /-- Underlying algebra element of `HopfAlgebra.modularElemUnit k H` is `modularElem k H`. -/
 @[simp, grind =] theorem val_modularElemUnit : (modularElemUnit k H : H) = modularElem k H := rfl
+
 /-- Underlying algebra element of `(HopfAlgebra.modularElemUnit k H)⁻¹` is `S (modularElem k H)`.
 -/
 @[simp, grind =] theorem val_inv_modularElemUnit :

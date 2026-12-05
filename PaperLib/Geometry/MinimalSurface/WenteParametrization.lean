@@ -105,12 +105,19 @@ section WenteSurface
 variable (A₀ ν : ℝ)
 
 private noncomputable def wa : ℝ := A₀ * Real.sqrt ν
+
 private noncomputable def wM : ℝ := Real.sqrt (wa A₀ ν ^ 2 + 4 * ν)
+
 private noncomputable def wf0 : ℝ := Real.sqrt ((wa A₀ ν + wM A₀ ν) / 2)
+
 private noncomputable def wf1 : ℝ := Real.sqrt ((-wa A₀ ν + wM A₀ ν) / 2)
+
 private noncomputable def wM2 : ℝ := Real.sqrt ((1 + wa A₀ ν) ^ 2 + 4 * ν)
+
 private noncomputable def wg0Sq : ℝ := 2 / ((1 + wa A₀ ν) + wM2 A₀ ν)
+
 private noncomputable def wg0 : ℝ := Real.sqrt (wg0Sq A₀ ν)
+
 private noncomputable def wNuG1Sq : ℝ := ((1 + wa A₀ ν) + wM2 A₀ ν) / 2
 
 private lemma wa_pos {A₀ ν : ℝ} (hA₀ : 0 < A₀) (hν : 0 < ν) : 0 < wa A₀ ν :=
@@ -207,14 +214,21 @@ private lemma wf0_mul_wg0_lt_one {A₀ ν : ℝ} (hA₀ : 0 < A₀) (hν : 0 < �
   nlinarith [wf0_pos hA₀ hν, wg0_pos hA₀ hν]
 
 private noncomputable def wf (θ : ℝ) : ℝ := wf0 A₀ ν * Real.sin θ
+
 private noncomputable def wrx (θ : ℝ) : ℝ := Real.sqrt (wf A₀ ν θ ^ 2 + wf1 A₀ ν ^ 2)
+
 private noncomputable def wlx (θ : ℝ) : ℝ := (wrx A₀ ν θ)⁻¹
+
 private noncomputable def wfp (θ : ℝ) : ℝ := wf0 A₀ ν * Real.cos θ * wrx A₀ ν θ
 
 private noncomputable def wg (ψ : ℝ) : ℝ := wg0 A₀ ν * Real.sin ψ
+
 private noncomputable def wry (ψ : ℝ) : ℝ := Real.sqrt (ν * wg A₀ ν ψ ^ 2 + wNuG1Sq A₀ ν)
+
 private noncomputable def wly (ψ : ℝ) : ℝ := (wry A₀ ν ψ)⁻¹
+
 private noncomputable def wgp (ψ : ℝ) : ℝ := wg0 A₀ ν * Real.cos ψ * wry A₀ ν ψ
+
 private noncomputable def wrho (ψ : ℝ) : ℝ :=
   Real.sqrt (1 - wa A₀ ν * wg A₀ ν ψ ^ 2 - ν * wg A₀ ν ψ ^ 4)
 

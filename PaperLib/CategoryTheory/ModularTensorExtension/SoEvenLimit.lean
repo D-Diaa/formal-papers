@@ -1235,7 +1235,7 @@ theorem limit_submod_char_eq {r : ℕ} (hr : 4 ≤ r) (L : List (MinusculeRep r)
   rw [← hUlim_dim μ]
   exact classical_submod_char_eq_of_twistDerivOp_smul hr L Ulim ν hν hE hF hdim_top hsupp htwist μ
 
-/-! ### Part 4: Weight Support and Small-$t$ Pieri Submodule Decomposition -/
+/-! ### Part 4: Weight Support and Central Operator Action on Simple Submodules -/
 
 /-- The weight support of `tensorWordMod hr t ht L` is the image of `tensorWordWt L`, independent
 of the parameter `t`. -/

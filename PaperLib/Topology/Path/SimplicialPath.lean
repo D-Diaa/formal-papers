@@ -419,8 +419,10 @@ end SimplicialSubpath
 section SimplicialPathWitness
 
 private noncomputable abbrev spV0 : EuclideanSpace ℝ (Fin 2) := 0
+
 private noncomputable abbrev spV1 : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 (![1, 0] : Fin 2 → ℝ)
+
 private noncomputable abbrev spV2 : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 (![0, 1] : Fin 2 → ℝ)
 

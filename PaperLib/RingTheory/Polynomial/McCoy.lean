@@ -52,6 +52,7 @@ def IsRightMcCoy : Prop :=
   ∀ f g : ℕ →₀ R, f ≠ 0 → g ≠ 0 →
     (∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k, f p.1 * g p.2 = 0) →
     ∃ r : R, r ≠ 0 ∧ ∀ n : ℕ, f n * r = 0
+
 /-- A nonunital associative semiring `R` is *left McCoy* if whenever two nonzero finitely supported
 sequences `f, g : ℕ →₀ R` have vanishing Cauchy product, there exists a nonzero `r : R`
 left-annihilating every coefficient of `g`. -/
@@ -59,20 +60,24 @@ def IsLeftMcCoy : Prop :=
   ∀ f g : ℕ →₀ R, f ≠ 0 → g ≠ 0 →
     (∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k, f p.1 * g p.2 = 0) →
     ∃ r : R, r ≠ 0 ∧ ∀ n : ℕ, r * g n = 0
+
 /-- A nonunital associative semiring `R` is *McCoy* if it is both left McCoy and right McCoy. -/
 def IsMcCoy : Prop := IsLeftMcCoy R ∧ IsRightMcCoy R
+
 /-- Definitional unfolding of `Ring.IsRightMcCoy`. -/
 theorem isRightMcCoy_def :
     IsRightMcCoy R =
       (∀ f g : ℕ →₀ R, f ≠ 0 → g ≠ 0 →
         (∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k, f p.1 * g p.2 = 0) →
         ∃ r : R, r ≠ 0 ∧ ∀ n : ℕ, f n * r = 0) := rfl
+
 /-- Definitional unfolding of `Ring.IsLeftMcCoy`. -/
 theorem isLeftMcCoy_def :
     IsLeftMcCoy R =
       (∀ f g : ℕ →₀ R, f ≠ 0 → g ≠ 0 →
         (∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k, f p.1 * g p.2 = 0) →
         ∃ r : R, r ≠ 0 ∧ ∀ n : ℕ, r * g n = 0) := rfl
+
 /-- Definitional unfolding of `Ring.IsMcCoy`. -/
 theorem isMcCoy_def : IsMcCoy R = (IsLeftMcCoy R ∧ IsRightMcCoy R) := rfl
 end NonUnitalMcCoy
@@ -86,27 +91,35 @@ variable {R : Type*} [NonUnitalSemiring R]
       ∀ f g : ℕ →₀ R, f ≠ 0 → g ≠ 0 →
         (∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k, f p.1 * g p.2 = 0) →
         ∃ r : R, r ≠ 0 ∧ ∀ n : ℕ, f n * r = 0 := Iff.rfl
+
 /-- Unfolding equivalence for `Ring.IsLeftMcCoy`. -/
 @[simp, grind =] theorem isLeftMcCoy_iff :
     IsLeftMcCoy R ↔
       ∀ f g : ℕ →₀ R, f ≠ 0 → g ≠ 0 →
         (∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k, f p.1 * g p.2 = 0) →
         ∃ r : R, r ≠ 0 ∧ ∀ n : ℕ, r * g n = 0 := Iff.rfl
+
 /-- A nonunital semiring `R` is McCoy iff it is both left McCoy and right McCoy. -/
 @[grind =] theorem isMcCoy_iff_left_and_right :
     IsMcCoy R ↔ IsLeftMcCoy R ∧ IsRightMcCoy R := Iff.rfl
+
 /-- A McCoy nonunital semiring is left McCoy. -/
 theorem IsMcCoy.isLeftMcCoy (h : IsMcCoy R) : IsLeftMcCoy R := h.1
+
 /-- A McCoy nonunital semiring is right McCoy. -/
 theorem IsMcCoy.isRightMcCoy (h : IsMcCoy R) : IsRightMcCoy R := h.2
+
 /-- A nonunital semiring that is both left and right McCoy is McCoy. -/
 theorem IsMcCoy.of_left_of_right (hl : IsLeftMcCoy R) (hr : IsRightMcCoy R) : IsMcCoy R := ⟨hl, hr⟩
+
 /-- Every subsingleton nonunital semiring is vacuously right McCoy. -/
 theorem IsRightMcCoy.of_subsingleton [Subsingleton R] : IsRightMcCoy R :=
   fun _ _ hf _ _ ↦ absurd (Subsingleton.elim _ _) hf
+
 /-- Every subsingleton nonunital semiring is vacuously left McCoy. -/
 theorem IsLeftMcCoy.of_subsingleton [Subsingleton R] : IsLeftMcCoy R :=
   fun _ _ hf _ _ ↦ absurd (Subsingleton.elim _ _) hf
+
 /-- Every subsingleton nonunital semiring is vacuously McCoy. -/
 theorem IsMcCoy.of_subsingleton [Subsingleton R] : IsMcCoy R :=
   ⟨IsLeftMcCoy.of_subsingleton, IsRightMcCoy.of_subsingleton⟩
@@ -114,9 +127,11 @@ theorem IsMcCoy.of_subsingleton [Subsingleton R] : IsMcCoy R :=
 private theorem op_eq_zero_iff {x : R} : MulOpposite.op x = 0 ↔ x = 0 :=
   ⟨fun h ↦ MulOpposite.op_injective (h.trans MulOpposite.op_zero.symm),
     fun h ↦ h ▸ MulOpposite.op_zero⟩
+
 private theorem unop_eq_zero_iff {x : Rᵐᵒᵖ} : MulOpposite.unop x = 0 ↔ x = 0 :=
   ⟨fun h ↦ MulOpposite.unop_injective (h.trans MulOpposite.unop_zero.symm),
     fun h ↦ h ▸ MulOpposite.unop_zero⟩
+
 private theorem cauchy_mulOpposite_iff {f g : ℕ →₀ R} :
     (∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k,
         g.mapRange MulOpposite.op MulOpposite.op_zero p.1 *
@@ -134,10 +149,12 @@ private theorem cauchy_mulOpposite_iff {f g : ℕ →₀ R} :
       _ = MulOpposite.op (∑ p ∈ Finset.antidiagonal k, f p.1 * g p.2) := by
             congr 1; exact Finset.Nat.sum_antidiagonal_swap (f := fun p : ℕ × ℕ ↦ f p.1 * g p.2)
   rw [hsum, op_eq_zero_iff]
+
 private theorem mapRange_op_ne_zero_iff {f : ℕ →₀ R} :
     f.mapRange MulOpposite.op MulOpposite.op_zero ≠ 0 ↔ f ≠ 0 :=
   ⟨fun h h0 ↦ h (by ext n; simp [h0]), fun h h0 ↦ h (by
     ext n; exact op_eq_zero_iff.mp (by simpa using DFunLike.congr_fun h0 n))⟩
+
 private theorem isRightMcCoy_mop_of_isLeftMcCoy (h : IsLeftMcCoy R) : IsRightMcCoy Rᵐᵒᵖ := by
   intro F G hF hG hFG
   let f : ℕ →₀ R := G.mapRange MulOpposite.unop MulOpposite.unop_zero
@@ -149,6 +166,7 @@ private theorem isRightMcCoy_mop_of_isLeftMcCoy (h : IsLeftMcCoy R) : IsRightMcC
     (cauchy_mulOpposite_iff.mp (by simpa only [hf_map, hg_map] using hFG))
   refine ⟨MulOpposite.op r, fun h0 ↦ hr0 (op_eq_zero_iff.mp h0), fun n ↦ ?_⟩
   rw [show F n = MulOpposite.op (g n) by simp [g], ← MulOpposite.op_mul, hr n, MulOpposite.op_zero]
+
 private theorem isLeftMcCoy_of_isRightMcCoy_mop (h : IsRightMcCoy Rᵐᵒᵖ) : IsLeftMcCoy R := by
   intro f g hf hg hfg
   obtain ⟨r, hr0, hr⟩ := h (g.mapRange MulOpposite.op MulOpposite.op_zero)
@@ -158,6 +176,7 @@ private theorem isLeftMcCoy_of_isRightMcCoy_mop (h : IsRightMcCoy Rᵐᵒᵖ) : 
   have hn := hr n
   rw [Finsupp.mapRange_apply, ← MulOpposite.op_unop r, ← MulOpposite.op_mul, op_eq_zero_iff] at hn
   exact hn
+
 /-- **Opposite Duality**: `R` is left McCoy iff `Rᵐᵒᵖ` is right McCoy. -/
 theorem isLeftMcCoy_iff_isRightMcCoy_mop : IsLeftMcCoy R ↔ IsRightMcCoy Rᵐᵒᵖ :=
   ⟨isRightMcCoy_mop_of_isLeftMcCoy, isLeftMcCoy_of_isRightMcCoy_mop⟩
@@ -183,31 +202,38 @@ private theorem isRightMcCoy_of_ringEquiv {S : Type*} [NonUnitalSemiring S] (e :
 theorem _root_.RingEquiv.isRightMcCoy_iff {S : Type*} [NonUnitalSemiring S] (e : R ≃+* S) :
     IsRightMcCoy R ↔ IsRightMcCoy S :=
   ⟨isRightMcCoy_of_ringEquiv e, isRightMcCoy_of_ringEquiv e.symm⟩
+
 /-- Ring isomorphisms preserve the right McCoy property. -/
 theorem _root_.RingEquiv.isRightMcCoy {S : Type*} [NonUnitalSemiring S] (e : R ≃+* S)
     (h : IsRightMcCoy R) : IsRightMcCoy S := e.isRightMcCoy_iff.mp h
+
 /-- **Opposite Duality**: `R` is right McCoy iff `Rᵐᵒᵖ` is left McCoy. -/
 theorem isRightMcCoy_iff_isLeftMcCoy_mop : IsRightMcCoy R ↔ IsLeftMcCoy Rᵐᵒᵖ :=
   (RingEquiv.opOp R).isRightMcCoy_iff.trans (isLeftMcCoy_iff_isRightMcCoy_mop (R := Rᵐᵒᵖ)).symm
+
 /-- **Opposite Duality**: `R` is McCoy iff `Rᵐᵒᵖ` is McCoy. -/
 theorem isMcCoy_iff_isMcCoy_mop : IsMcCoy R ↔ IsMcCoy Rᵐᵒᵖ :=
   ⟨fun ⟨hl, hr⟩ ↦
       ⟨isRightMcCoy_iff_isLeftMcCoy_mop.mp hr, isLeftMcCoy_iff_isRightMcCoy_mop.mp hl⟩,
    fun ⟨hl, hr⟩ ↦
       ⟨isLeftMcCoy_iff_isRightMcCoy_mop.mpr hr, isRightMcCoy_iff_isLeftMcCoy_mop.mpr hl⟩⟩
+
 /-- Ring isomorphisms preserve and reflect the left McCoy property. -/
 theorem _root_.RingEquiv.isLeftMcCoy_iff {S : Type*} [NonUnitalSemiring S] (e : R ≃+* S) :
     IsLeftMcCoy R ↔ IsLeftMcCoy S := by
   rw [isLeftMcCoy_iff_isRightMcCoy_mop, isLeftMcCoy_iff_isRightMcCoy_mop]
   exact e.op.isRightMcCoy_iff
+
 /-- Ring isomorphisms preserve the left McCoy property. -/
 theorem _root_.RingEquiv.isLeftMcCoy {S : Type*} [NonUnitalSemiring S] (e : R ≃+* S)
     (h : IsLeftMcCoy R) : IsLeftMcCoy S := e.isLeftMcCoy_iff.mp h
+
 /-- Ring isomorphisms preserve and reflect the two-sided McCoy property. -/
 theorem _root_.RingEquiv.isMcCoy_iff {S : Type*} [NonUnitalSemiring S] (e : R ≃+* S) :
     IsMcCoy R ↔ IsMcCoy S := by
   rw [isMcCoy_iff_left_and_right, isMcCoy_iff_left_and_right, e.isLeftMcCoy_iff,
     e.isRightMcCoy_iff]
+
 /-- Ring isomorphisms preserve the two-sided McCoy property. -/
 theorem _root_.RingEquiv.isMcCoy {S : Type*} [NonUnitalSemiring S] (e : R ≃+* S)
     (h : IsMcCoy R) : IsMcCoy S := e.isMcCoy_iff.mp h
@@ -222,14 +248,17 @@ private theorem poly_of_finsupp_ne_zero_iff {u : ℕ →₀ R} :
    fun h h0 ↦ h (Finsupp.ext fun n ↦ by
       simpa only [AddMonoidAlgebra.coeff_ofCoeff, coeff_zero, Finsupp.coe_zero, Pi.zero_apply] using
         congrArg (fun p : R[X] ↦ p.coeff n) h0)⟩
+
 private theorem toFinsupp_coeff_ne_zero_iff {f : R[X]} : f.coeff ≠ 0 ↔ f ≠ 0 :=
   ⟨fun h h0 ↦ h (by simp [h0]), fun h h0 ↦ h (AddMonoidAlgebra.ext <| Finsupp.ext fun n ↦ by
     simpa only [Finsupp.coe_zero, Pi.zero_apply, coeff_zero] using
       DFunLike.congr_fun h0 n)⟩
+
 private theorem mul_eq_zero_iff_cauchy_finsupp {f g : R[X]} :
     f * g = 0 ↔
       ∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k, f.coeff p.1 * g.coeff p.2 = 0 := by
   simp only [AddMonoidAlgebra.ext_iff, Finsupp.ext_iff, coeff_mul, coeff_zero]
+
 private theorem ofFinsupp_mul_eq_zero {f g : ℕ →₀ R}
     (hfg : ∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k, f p.1 * g p.2 = 0) :
     (AddMonoidAlgebra.ofCoeff f : R[X]) * AddMonoidAlgebra.ofCoeff g = 0 :=
@@ -249,6 +278,7 @@ theorem isRightMcCoy_iff_polynomial :
   · obtain ⟨r, hr0, hr⟩ := h _ _ (poly_of_finsupp_ne_zero_iff.mpr hf)
       (poly_of_finsupp_ne_zero_iff.mpr hg) (ofFinsupp_mul_eq_zero hfg)
     exact ⟨r, hr0, fun n ↦ by simpa only [AddMonoidAlgebra.coeff_ofCoeff] using hr n⟩
+
 /-- Over a unital semiring `R`, `Ring.IsLeftMcCoy R` holds iff every zero product `f * g = 0` of
 nonzero `f, g : R[X]` admits `r ≠ 0` with `∀ n, r * g.coeff n = 0`. -/
 theorem isLeftMcCoy_iff_polynomial :
@@ -262,18 +292,21 @@ theorem isLeftMcCoy_iff_polynomial :
   · obtain ⟨r, hr0, hr⟩ := h _ _ (poly_of_finsupp_ne_zero_iff.mpr hf)
       (poly_of_finsupp_ne_zero_iff.mpr hg) (ofFinsupp_mul_eq_zero hfg)
     exact ⟨r, hr0, fun n ↦ by simpa only [AddMonoidAlgebra.coeff_ofCoeff] using hr n⟩
+
 /-- Polynomial characterization of `Ring.IsMcCoy` over a unital semiring `R`. -/
 theorem isMcCoy_iff_polynomial :
     IsMcCoy R ↔
       (∀ f g : R[X], f ≠ 0 → g ≠ 0 → f * g = 0 → ∃ r : R, r ≠ 0 ∧ ∀ n : ℕ, r * g.coeff n = 0) ∧
       (∀ f g : R[X], f ≠ 0 → g ≠ 0 → f * g = 0 → ∃ r : R, r ≠ 0 ∧ ∀ n : ℕ, f.coeff n * r = 0) := by
   rw [isMcCoy_iff_left_and_right, isLeftMcCoy_iff_polynomial, isRightMcCoy_iff_polynomial]
+
 /-- Constant-polynomial multiplication form of `Ring.IsRightMcCoy` over a unital semiring `R`. -/
 theorem isRightMcCoy_iff_polynomial_mul_C :
     IsRightMcCoy R ↔
       ∀ f g : R[X], f ≠ 0 → g ≠ 0 → f * g = 0 → ∃ r : R, r ≠ 0 ∧ f * C r = 0 := by
   rw [isRightMcCoy_iff_polynomial]
   simp only [AddMonoidAlgebra.ext_iff, Finsupp.ext_iff, coeff_mul_C, coeff_zero]
+
 /-- Constant-polynomial multiplication form of `Ring.IsLeftMcCoy` over a unital semiring `R`. -/
 theorem isLeftMcCoy_iff_polynomial_C_mul :
     IsLeftMcCoy R ↔
@@ -365,6 +398,7 @@ theorem IsReversible.isRightMcCoy {R : Type*} [NonUnitalSemiring R] [Ring.IsReve
   obtain ⟨r, hr0, hfr, _⟩ := isRightMcCoy_reversible_aux (f.support.card + g.support.card) f g rfl
     hg hfg
   exact ⟨r, hr0, hfr⟩
+
 /-- **Nielsen's Theorem (2006, left McCoy)**: every reversible associative nonunital semiring (in
 particular, every reversible ring) is left McCoy. -/
 theorem IsReversible.isLeftMcCoy {R : Type*} [NonUnitalSemiring R] [Ring.IsReversible R] :
@@ -375,22 +409,28 @@ theorem IsReversible.isLeftMcCoy {R : Type*} [NonUnitalSemiring R] [Ring.IsRever
     rw [← MulOpposite.op_unop a, ← MulOpposite.op_unop b, ← MulOpposite.op_mul,
       Ring.IsReversible.mul_zero_comm h1, MulOpposite.op_zero]⟩
   exact isLeftMcCoy_iff_isRightMcCoy_mop.mpr IsReversible.isRightMcCoy
+
 /-- **Nielsen's Theorem (2006)**: every reversible associative nonunital semiring (in particular,
 every reversible ring) is two-sided McCoy. -/
 theorem IsReversible.isMcCoy {R : Type*} [NonUnitalSemiring R] [Ring.IsReversible R] : IsMcCoy R :=
   ⟨IsReversible.isLeftMcCoy, IsReversible.isRightMcCoy⟩
+
 /-- **McCoy's Theorem (1942, right form)**: every commutative nonunital semiring is right McCoy. -/
 theorem IsRightMcCoy.of_nonUnitalCommSemiring {R : Type*} [NonUnitalCommSemiring R] :
     IsRightMcCoy R := IsReversible.isRightMcCoy
+
 /-- **McCoy's Theorem (1942, left form)**: every commutative nonunital semiring is left McCoy. -/
 theorem IsLeftMcCoy.of_nonUnitalCommSemiring {R : Type*} [NonUnitalCommSemiring R] :
     IsLeftMcCoy R := IsReversible.isLeftMcCoy
+
 /-- **McCoy's Theorem (1942)**: every commutative nonunital semiring is McCoy. -/
 theorem IsMcCoy.of_nonUnitalCommSemiring {R : Type*} [NonUnitalCommSemiring R] : IsMcCoy R :=
   IsReversible.isMcCoy
+
 /-- **McCoy's Theorem (1942, commutative ring specialization)**: every commutative ring is McCoy. -/
 theorem IsMcCoy.of_commRing {R : Type*} [CommRing R] : IsMcCoy R :=
   IsMcCoy.of_nonUnitalCommSemiring
+
 /-- Every Armendariz unital semiring is right McCoy. -/
 theorem IsArmendariz.isRightMcCoy {R : Type*} [Semiring R] [Ring.IsArmendariz R] :
     IsRightMcCoy R :=
@@ -399,6 +439,7 @@ theorem IsArmendariz.isRightMcCoy {R : Type*} [Semiring R] [Ring.IsArmendariz R]
       by_contra h; push Not at h
       exact hg (AddMonoidAlgebra.ext <| Finsupp.ext fun j ↦ by simp [h j])
     exact ⟨g.coeff j, hj, fun i ↦ Ring.IsArmendariz.coeff_mul_eq_zero hfg i j⟩
+
 /-- Every Armendariz unital semiring is left McCoy. -/
 theorem IsArmendariz.isLeftMcCoy {R : Type*} [Semiring R] [Ring.IsArmendariz R] : IsLeftMcCoy R :=
   isLeftMcCoy_iff_polynomial.mpr fun f g hf _ hfg ↦ by
@@ -406,9 +447,11 @@ theorem IsArmendariz.isLeftMcCoy {R : Type*} [Semiring R] [Ring.IsArmendariz R] 
       by_contra h; push Not at h
       exact hf (AddMonoidAlgebra.ext <| Finsupp.ext fun i ↦ by simp [h i])
     exact ⟨f.coeff i, hi, fun j ↦ Ring.IsArmendariz.coeff_mul_eq_zero hfg i j⟩
+
 /-- Every Armendariz unital semiring is two-sided McCoy. -/
 theorem IsArmendariz.isMcCoy {R : Type*} [Semiring R] [Ring.IsArmendariz R] : IsMcCoy R :=
   ⟨IsArmendariz.isLeftMcCoy, IsArmendariz.isRightMcCoy⟩
+
 /-- Every reduced unital semiring is McCoy (via `Ring.isArmendariz_of_isReduced`). -/
 theorem IsMcCoy.of_isReduced {R : Type*} [Semiring R] [IsReduced R] : IsMcCoy R := by
   have := Ring.isArmendariz_of_isReduced R; exact IsArmendariz.isMcCoy
@@ -425,6 +468,7 @@ sequences `f, g : ℕ →₀ R` have vanishing Cauchy product, every pairwise co
 def IsCentralArmendariz : Prop :=
   ∀ f g : ℕ →₀ R, (∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k, f p.1 * g p.2 = 0) →
     ∀ i j : ℕ, f i * g j ∈ Set.center R
+
 /-- Definitional unfolding of `Ring.IsCentralArmendariz`. -/
 theorem isCentralArmendariz_def :
     IsCentralArmendariz R =
@@ -440,9 +484,11 @@ variable {R : Type*} [NonUnitalSemiring R]
     IsCentralArmendariz R ↔
       ∀ f g : ℕ →₀ R, (∀ k : ℕ, ∑ p ∈ Finset.antidiagonal k, f p.1 * g p.2 = 0) →
         ∀ i j : ℕ, f i * g j ∈ Set.center R := Iff.rfl
+
 /-- Every subsingleton nonunital semiring is central Armendariz. -/
 theorem IsCentralArmendariz.of_subsingleton [Subsingleton R] : IsCentralArmendariz R :=
   fun _ _ _ _ _ ↦ Semigroup.mem_center_iff.mpr fun _ ↦ Subsingleton.elim _ _
+
 /-- Every commutative nonunital semiring is central Armendariz. -/
 theorem IsCentralArmendariz.of_nonUnitalCommSemiring {S : Type*} [NonUnitalCommSemiring S] :
     IsCentralArmendariz S :=
@@ -459,10 +505,12 @@ private theorem isCentralArmendariz_of_ringEquiv {S : Type*} [NonUnitalSemiring 
   refine Semigroup.mem_center_iff.mpr fun s ↦ ?_
   simpa only [map_mul, f, g, Finsupp.mapRange_apply, e.apply_symm_apply] using
     congrArg e (Semigroup.mem_center_iff.mp (h f g hfg i j) (e.symm s))
+
 /-- Ring isomorphisms preserve and reflect the central Armendariz property. -/
 theorem _root_.RingEquiv.isCentralArmendariz_iff {S : Type*} [NonUnitalSemiring S] (e : R ≃+* S) :
     IsCentralArmendariz R ↔ IsCentralArmendariz S :=
   ⟨isCentralArmendariz_of_ringEquiv e, isCentralArmendariz_of_ringEquiv e.symm⟩
+
 /-- Ring isomorphisms preserve the central Armendariz property. -/
 theorem _root_.RingEquiv.isCentralArmendariz {S : Type*} [NonUnitalSemiring S] (e : R ≃+* S)
     (h : IsCentralArmendariz R) : IsCentralArmendariz S := e.isCentralArmendariz_iff.mp h
@@ -474,6 +522,7 @@ private theorem mem_center_mop_iff {x : R} :
   · simpa only [← MulOpposite.op_mul, MulOpposite.unop_op] using
       (congrArg MulOpposite.unop (h (MulOpposite.op r))).symm
   · rw [← MulOpposite.op_unop y, ← MulOpposite.op_mul, ← MulOpposite.op_mul, h y.unop]
+
 private theorem isCentralArmendariz_mop_of (h : IsCentralArmendariz R) :
     IsCentralArmendariz Rᵐᵒᵖ := by
   intro F G hFG i j
@@ -485,10 +534,12 @@ private theorem isCentralArmendariz_mop_of (h : IsCentralArmendariz R) :
     cauchy_mulOpposite_iff.mp (by simpa only [hf_map, hg_map] using hFG)
   rw [show F i * G j = MulOpposite.op (f j * g i) by simp [f, g]]
   exact mem_center_mop_iff.mpr (h f g hfg j i)
+
 /-- **Opposite Duality**: `Rᵐᵒᵖ` is central Armendariz iff `R` is central Armendariz. -/
 theorem isCentralArmendariz_mop_iff : IsCentralArmendariz Rᵐᵒᵖ ↔ IsCentralArmendariz R :=
   ⟨fun h ↦ (RingEquiv.opOp R).symm.isCentralArmendariz (isCentralArmendariz_mop_of h),
     isCentralArmendariz_mop_of⟩
+
 /-- Over a unital semiring `S`, `Ring.IsCentralArmendariz S` holds iff `f * g = 0` in `S[X]`
 forces `f.coeff i * g.coeff j ∈ Set.center S` for all `i j : ℕ`. -/
 theorem isCentralArmendariz_iff_polynomial {S : Type*} [Semiring S] :
@@ -498,6 +549,7 @@ theorem isCentralArmendariz_iff_polynomial {S : Type*} [Semiring S] :
   · exact h f.coeff g.coeff (mul_eq_zero_iff_cauchy_finsupp.mp hfg) i j
   · simpa only [AddMonoidAlgebra.coeff_ofCoeff] using
       h _ _ (ofFinsupp_mul_eq_zero hfg) i j
+
 /-- Every Armendariz unital semiring is central Armendariz. -/
 theorem IsArmendariz.isCentralArmendariz {S : Type*} [Semiring S] [Ring.IsArmendariz S] :
     IsCentralArmendariz S :=
@@ -535,14 +587,17 @@ indeterminate to `X ^ B`. -/
 noncomputable def kroneckerEval (B : ℕ) : R[X][X] →+* R[X] :=
   Polynomial.eval₂RingHom' (RingHom.id R[X]) (Polynomial.X ^ B) fun p ↦
     (Polynomial.commute_X_pow p B).symm
+
 /-- Definitional unfolding of `Polynomial.kroneckerEval`. -/
 theorem kroneckerEval_def (B : ℕ) :
     kroneckerEval (R := R) B =
       Polynomial.eval₂RingHom' (RingHom.id R[X]) (Polynomial.X ^ B) fun p ↦
         (Polynomial.commute_X_pow p B).symm := rfl
+
 /-- `kroneckerEval B` acts as the identity on constant polynomials `C p : R[X][X]`. -/
 @[simp, grind =] theorem kroneckerEval_C (B : ℕ) (p : R[X]) : kroneckerEval B (C p) = p := by
   rw [kroneckerEval_def, eval₂RingHom'_apply, eval₂_C, RingHom.id_apply]
+
 /-- `kroneckerEval B` maps the outer indeterminate `X : R[X][X]` to `X ^ B : R[X]`. -/
 @[simp, grind =] theorem kroneckerEval_X (B : ℕ) : kroneckerEval (R := R) B X = X ^ B := by
   rw [kroneckerEval_def, eval₂RingHom'_apply, eval₂_X]
@@ -602,10 +657,12 @@ theorem mem_center_iff {p : R[X]} : p ∈ Set.center R[X] ↔ ∀ n : ℕ, p.coe
           Finset.sum_congr rfl fun x _ ↦ hp x.2 (q.coeff x.1)
       _ = ∑ x ∈ Finset.antidiagonal k, p.coeff x.1 * q.coeff x.2 :=
           Finset.Nat.sum_antidiagonal_swap (f := fun x : ℕ × ℕ ↦ p.coeff x.1 * q.coeff x.2)
+
 /-- `p * C r ∈ Set.center R[X]` iff `p.coeff n * r ∈ Set.center R` for all `n : ℕ`. -/
 theorem mul_C_mem_center_iff {p : R[X]} {r : R} :
     p * C r ∈ Set.center R[X] ↔ ∀ n : ℕ, p.coeff n * r ∈ Set.center R := by
   simp only [mem_center_iff, coeff_mul_C]
+
 /-- `C r * p ∈ Set.center R[X]` iff `r * p.coeff n ∈ Set.center R` for all `n : ℕ`. -/
 theorem C_mul_mem_center_iff {r : R} {p : R[X]} :
     C r * p ∈ Set.center R[X] ↔ ∀ n : ℕ, r * p.coeff n ∈ Set.center R := by
@@ -614,6 +671,7 @@ theorem C_mul_mem_center_iff {r : R} {p : R[X]} :
 private noncomputable def kroneckerBound (F G : R[X][X]) : ℕ :=
   max (F.support.sup fun i ↦ (F.coeff i).natDegree)
       (G.support.sup fun j ↦ (G.coeff j).natDegree) + 1
+
 private theorem natDegree_coeff_lt_kroneckerBound (F G : R[X][X]) :
     (∀ i, (F.coeff i).natDegree < kroneckerBound F G) ∧
       (∀ j, (G.coeff j).natDegree < kroneckerBound F G) := by
@@ -650,11 +708,13 @@ theorem isRightMcCoy_iff : Ring.IsRightMcCoy R[X] ↔ Ring.IsRightMcCoy R := by
     by_cases hp : p < kroneckerBound F G
     · rw [← kroneckerEval_coeff (fun i _ ↦ hFB i) hp]; exact hr (k * kroneckerBound F G + p)
     · rw [coeff_eq_zero_of_natDegree_lt ((hFB k).trans_le (not_lt.mp hp)), zero_mul]
+
 /-- **Lei–Chen–Ying Polynomial Permanence (left McCoy)**: `R[X]` is left McCoy iff `R` is left
 McCoy. -/
 theorem isLeftMcCoy_iff : Ring.IsLeftMcCoy R[X] ↔ Ring.IsLeftMcCoy R := by
   rw [Ring.isLeftMcCoy_iff_isRightMcCoy_mop, Ring.isLeftMcCoy_iff_isRightMcCoy_mop,
     (Polynomial.opRingEquiv R).isRightMcCoy_iff, isRightMcCoy_iff]
+
 /-- **Lei–Chen–Ying Polynomial Permanence (McCoy)**: `R[X]` is McCoy iff `R` is McCoy. -/
 theorem isMcCoy_iff : Ring.IsMcCoy R[X] ↔ Ring.IsMcCoy R := by
   rw [Ring.isMcCoy_iff_left_and_right, Ring.isMcCoy_iff_left_and_right, isLeftMcCoy_iff,
@@ -756,12 +816,15 @@ def ringEquivCornerProd : R ≃+* he.Corner × he.one_sub.Corner where
 /-- Definitional evaluation formula for `IsIdempotentElem.ringEquivCornerProd`. -/
 theorem ringEquivCornerProd_def (x : R) :
     he.ringEquivCornerProd hc x = (he.compress x, he.one_sub.compress x) := rfl
+
 /-- First projection of `IsIdempotentElem.ringEquivCornerProd`. -/
 @[simp, grind =] theorem ringEquivCornerProd_apply_fst (x : R) :
     (he.ringEquivCornerProd hc x).1 = he.compress x := rfl
+
 /-- Second projection of `IsIdempotentElem.ringEquivCornerProd`. -/
 @[simp, grind =] theorem ringEquivCornerProd_apply_snd (x : R) :
     (he.ringEquivCornerProd hc x).2 = he.one_sub.compress x := rfl
+
 /-- Inverse evaluation formula for `IsIdempotentElem.ringEquivCornerProd`. -/
 @[simp, grind =] theorem ringEquivCornerProd_symm_apply (p : he.Corner × he.one_sub.Corner) :
     (he.ringEquivCornerProd hc).symm p = p.1.1 + p.2.1 := rfl
@@ -777,15 +840,18 @@ variable {R : Type*} [Ring R] {I : Type*} [Fintype I] {e : I → R}
 idempotents `e : I → R` splits `R` canonically as `∀ i, (he.idem i).Corner`. -/
 def ringEquivPiCorner : R ≃+* ∀ i, (he.idem i).Corner :=
   he.ringEquivOfIsMulCentral fun i ↦ Semigroup.mem_center_iff.mpr (Subring.mem_center_iff.mp (hc i))
+
 /-- Definitional identity for `CompleteOrthogonalIdempotents.ringEquivPiCorner`. -/
 theorem ringEquivPiCorner_def :
     he.ringEquivPiCorner hc =
       he.ringEquivOfIsMulCentral fun i ↦
         Semigroup.mem_center_iff.mpr (Subring.mem_center_iff.mp (hc i)) := rfl
+
 /-- Coordinate evaluation of `CompleteOrthogonalIdempotents.ringEquivPiCorner`. -/
 @[simp, grind =] theorem ringEquivPiCorner_apply (x : R) (i : I) :
     he.ringEquivPiCorner hc x i = (he.idem i).compress x :=
   Subtype.ext ((he.idem i).val_compress x).symm
+
 /-- Inverse evaluation of `CompleteOrthogonalIdempotents.ringEquivPiCorner`. -/
 @[simp, grind =] theorem ringEquivPiCorner_symm_apply (f : ∀ i, (he.idem i).Corner) :
     (he.ringEquivPiCorner hc).symm f = ∑ i, (f i).1 := rfl
@@ -797,10 +863,13 @@ end CompleteOrthogonalIdempotents
 namespace Ring
 /-- `ℤ` is a `[Nontrivial]` right McCoy ring. -/
 theorem isRightMcCoy_int : IsRightMcCoy ℤ := IsRightMcCoy.of_nonUnitalCommSemiring
+
 /-- `ℤ` is a `[Nontrivial]` left McCoy ring. -/
 theorem isLeftMcCoy_int : IsLeftMcCoy ℤ := IsLeftMcCoy.of_nonUnitalCommSemiring
+
 /-- `ℤ` is a `[Nontrivial]` two-sided McCoy ring. -/
 theorem isMcCoy_int : IsMcCoy ℤ := IsMcCoy.of_commRing
+
 /-- `ℤ` is a `[Nontrivial]` central Armendariz ring. -/
 theorem isCentralArmendariz_int : IsCentralArmendariz ℤ :=
   IsCentralArmendariz.of_nonUnitalCommSemiring
@@ -812,14 +881,17 @@ variable {R : Type*} [Ring R]
 
 private def eMat (i j : Fin 2) : Matrix (Fin 2) (Fin 2) R :=
   Matrix.of fun r c ↦ if r = i ∧ c = j then 1 else 0
+
 private theorem eMat_mul_eMat (i j k l : Fin 2) :
     (eMat (R := R) i j) * (eMat (R := R) k l) = if j = k then eMat i l else 0 := by
   ext r c; rw [Matrix.mul_apply, Fin.sum_univ_two]
   fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
     fin_cases r <;> fin_cases c <;> simp [eMat]
+
 private theorem linear_add_ne_zero {a b : Matrix (Fin 2) (Fin 2) R} (ha : a ≠ 0) :
     C a + C b * X ≠ 0 := fun h0 ↦
   ha <| by simpa using congrArg (fun p : (Matrix (Fin 2) (Fin 2) R)[X] ↦ p.coeff 0) h0
+
 private theorem linear_sub_ne_zero {a b : Matrix (Fin 2) (Fin 2) R} (ha : a ≠ 0) :
     C a - C b * X ≠ 0 := fun h0 ↦
   ha <| by simpa using congrArg (fun p : (Matrix (Fin 2) (Fin 2) R)[X] ↦ p.coeff 0) h0
@@ -876,6 +948,7 @@ theorem not_isLeftMcCoy_fin_two : ¬ Ring.IsLeftMcCoy (Matrix (Fin 2) (Fin 2) R)
 /-- Over any nontrivial associative ring `R`, `Matrix (Fin 2) (Fin 2) R` is not McCoy. -/
 theorem not_isMcCoy_fin_two : ¬ Ring.IsMcCoy (Matrix (Fin 2) (Fin 2) R) :=
   fun h ↦ not_isRightMcCoy_fin_two (R := R) h.isRightMcCoy
+
 /-- Over any nontrivial associative ring `R`, `Matrix (Fin 2) (Fin 2) R` is not central Armendariz
 (since `E₀₀` is a non-central idempotent). -/
 theorem not_isCentralArmendariz_fin_two :
@@ -892,12 +965,15 @@ end FinTwoCounterexamples
 /-- `Matrix (Fin 2) (Fin 2) ℤ` is a `[Nontrivial]` ring that is not right McCoy. -/
 theorem not_isRightMcCoy_fin_two_int : ¬ Ring.IsRightMcCoy (Matrix (Fin 2) (Fin 2) ℤ) :=
   not_isRightMcCoy_fin_two
+
 /-- `Matrix (Fin 2) (Fin 2) ℤ` is a `[Nontrivial]` ring that is not left McCoy. -/
 theorem not_isLeftMcCoy_fin_two_int : ¬ Ring.IsLeftMcCoy (Matrix (Fin 2) (Fin 2) ℤ) :=
   not_isLeftMcCoy_fin_two
+
 /-- `Matrix (Fin 2) (Fin 2) ℤ` is a `[Nontrivial]` ring that is not McCoy. -/
 theorem not_isMcCoy_fin_two_int : ¬ Ring.IsMcCoy (Matrix (Fin 2) (Fin 2) ℤ) :=
   not_isMcCoy_fin_two
+
 /-- `Matrix (Fin 2) (Fin 2) ℤ` is a `[Nontrivial]` ring that is not central Armendariz. -/
 theorem not_isCentralArmendariz_fin_two_int :
     ¬ Ring.IsCentralArmendariz (Matrix (Fin 2) (Fin 2) ℤ) :=

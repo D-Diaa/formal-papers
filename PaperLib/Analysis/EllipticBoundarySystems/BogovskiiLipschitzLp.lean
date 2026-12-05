@@ -70,9 +70,12 @@ local instance instFactOneLeOfRealMaxOne (q : ℝ) : Fact (1 ≤ ENNReal.ofReal 
   ⟨ENNReal.one_le_ofReal.mpr (le_max_left 1 q)⟩
 
 private abbrev op (Ω : Set Euclid3) (hΩ : IsOpen Ω) : Opens Euclid3 := ⟨Ω, hΩ⟩
+
 private abbrev pMax (q : ℝ) : ENNReal := ENNReal.ofReal (max 1 q)
+
 private abbrev W1qVec (Ω : Set Euclid3) (hΩ : IsOpen Ω) (q : ℝ) : Type :=
   TauCeti.W1p (E := Euclid3) volume (op Ω hΩ) (pMax q)
+
 private abbrev tfLp (Ω : Set Euclid3) (hΩ : IsOpen Ω) (p : ENNReal)
     (φ : 𝓓(op Ω hΩ, ℝ)) : Lp ℝ p (volume.restrict Ω) :=
   TauCeti.testFunctionLp (mu := volume) (Omega := op Ω hΩ) p φ

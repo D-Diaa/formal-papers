@@ -844,6 +844,7 @@ section ConcreteWitness
 private def fin2Finsupp (a b : ℝ) : Fin 2 →₀ ℝ := Finsupp.equivFunOnFinite.symm ![a, b]
 
 private lemma fin2Finsupp_apply_zero (a b : ℝ) : fin2Finsupp a b 0 = a := rfl
+
 private lemma fin2Finsupp_apply_one (a b : ℝ) : fin2Finsupp a b 1 = b := rfl
 
 private lemma friedrichsHeatSemigroup_completeGraph_fin2_const {t : ℝ} (ht : 0 ≤ t) :

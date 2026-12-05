@@ -12,7 +12,7 @@ import Mathlib.Analysis.MeanInequalities
 This module defines the extended bottleneck distance `AlgebraicTopology.extendedBottleneckDist`
 and the extended $p$-Wasserstein distance `AlgebraicTopology.extendedWassersteinDist` (valued in
 `ℝ≥0∞`) on `AlgebraicTopology.ExtendedPersistenceDiagram`, establishes their extended metric laws
-and exact restriction to finite planar persistence diagrams, and introduces the class
+and exact restriction to finite planar persistence diagrams, and introduces the predicate
 `CategoryTheory.IsQTamePersistenceModule` of $q$-tame one-parameter persistence modules.
 
 ## Main declarations
@@ -23,8 +23,8 @@ and exact restriction to finite planar persistence diagrams, and introduces the 
   indiscernibles, and compatibility with `ofPersistenceDiagram`.
 - `CategoryTheory.IsQTamePersistenceModule`: one-parameter persistence modules `M : ℝ ⥤
   ModuleCat.{v} K` whose strict transition images `persistentSubmodule M hst.le` (`s < t`) are
-  finite-dimensional, with isomorphism invariance, closure under binary and finite biproducts,
-  inclusion of pointwise finite-dimensional modules, and a negative infinite-rank witness.
+  finite-dimensional, with isomorphism invariance, inclusion of pointwise finite-dimensional
+  modules, and a negative infinite-rank witness.
 
 ## Formalization notes
 

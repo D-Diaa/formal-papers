@@ -80,16 +80,19 @@ section PrivateHelpers
 
 private lemma induce_bidir_adj {G : MixedGraph V} {S : Set V} {x y : S} :
     (G.induce S).bidir.Adj x y ↔ G.bidir.Adj x.1 y.1 := by rw [bidir_induce]; rfl
+
 private lemma isBidirectedConnected_induce_mem {G : MixedGraph V} {S : Set V}
     (hS : G.IsBidirectedConnected S) {u v : V} (hu : u ∈ S) (hv : v ∈ S) :
     (G.induce S).bidir.Reachable ⟨u, hu⟩ ⟨v, hv⟩ := by
   rw [isBidirectedConnected_iff, ← bidir_induce] at hS; exact hS.2 hu hv
+
 private lemma induce_bidir_reachable_mono {G : MixedGraph V} {C₁ C₂ : Set V} (h : C₁ ⊆ C₂)
     {x y : C₁} (hr : (G.induce C₁).bidir.Reachable x y) :
     (G.induce C₂).bidir.Reachable ⟨x.1, h x.2⟩ ⟨y.1, h y.2⟩ :=
   SimpleGraph.Reachable.map (⟨Set.inclusion h, fun hadj ↦ by
     have h' := induce_bidir_adj.mp hadj; exact induce_bidir_adj.mpr h'⟩ :
       (G.induce C₁).bidir →g (G.induce C₂).bidir) hr
+
 private lemma vertexClosure_subset_closure {G : MixedGraph V} {x : V} {S : Set V} (hx : x ∈ S) :
     G.vertexClosure x ⊆ G.closure S :=
   G.vertexClosure_def x ▸ G.closure_mono (Set.singleton_subset_iff.mpr hx)
@@ -327,11 +330,14 @@ section TelescopingHelpers
 
 private noncomputable def closureSub (G : MixedGraph V) (I : Finset (Set V)) (U : Set V) :
     Finset (Set V) := by classical exact I.filter (fun E ↦ G.closure E ⊆ U)
+
 private lemma mem_closureSub {G : MixedGraph V} {I : Finset (Set V)} {U E : Set V} :
     E ∈ closureSub G I U ↔ E ∈ I ∧ G.closure E ⊆ U := by classical simp [closureSub]
+
 private noncomputable def maxClosure (G : MixedGraph V) (I_U : Finset (Set V)) :
     Finset (Set V) := by
   classical exact I_U.filter (fun E ↦ ∀ E' ∈ I_U, G.closure E ⊆ G.closure E' → E = E')
+
 private lemma mem_maxClosure {G : MixedGraph V} {I_U : Finset (Set V)} {E : Set V} :
     E ∈ maxClosure G I_U ↔ E ∈ I_U ∧ ∀ E' ∈ I_U, G.closure E ⊆ G.closure E' → E = E' := by
   classical simp [maxClosure]

@@ -71,12 +71,14 @@ noncomputable def formRatioField [DecidableEq ι] (L : Module.Dual E (ι → E))
     IntermediateField K E :=
   IntermediateField.adjoin K
     {r : E | ∃ j k : ι, L (Pi.single k 1) ≠ 0 ∧ r = L (Pi.single j 1) / L (Pi.single k 1)}
+
 /-- Unfolding equation for `LinearMap.formRatioField`. -/
 theorem formRatioField_def [DecidableEq ι] (L : Module.Dual E (ι → E)) :
     formRatioField K L =
       IntermediateField.adjoin K
         {r : E | ∃ j k : ι, L (Pi.single k 1) ≠ 0 ∧ r = L (Pi.single j 1) / L (Pi.single k 1)} := by
   rw [formRatioField]
+
 /-- Every coefficient ratio `L (Pi.single j 1) / L (Pi.single k 1)` with `L (Pi.single k 1) ≠ 0`
 belongs to `LinearMap.formRatioField K L`. -/
 theorem div_apply_single_mem_formRatioField [DecidableEq ι] (L : Module.Dual E (ι → E))

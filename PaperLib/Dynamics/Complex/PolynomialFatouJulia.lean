@@ -274,6 +274,7 @@ namespace Polynomial
 section FatouDust
 
 private noncomputable def diskMobiusFJ (a z : ℂ) : ℂ := (z - a) / (1 - star a * z)
+
 private noncomputable def pseudoHypDistFJ (u v : ℂ) : ℝ := ‖diskMobiusFJ u v‖
 
 private lemma one_sub_star_mul_ne_zero_fj {a z : ℂ} (ha : ‖a‖ < 1) (hz : ‖z‖ < 1) :
@@ -907,7 +908,9 @@ namespace Polynomial
 section CubicSharpnessCounterexample
 
 private noncomputable def cubicSharpnessP : ℂ[X] := X ^ 3 - C 300 * X + C 1980
+
 private noncomputable def cubicSharpnessG : ℂ[X] := X ^ 3 - C 30 * X
+
 private noncomputable def cubicSharpnessS : ℂ[X] := X ^ 2 - C 20
 
 private lemma natDegree_cubicSharpnessP : cubicSharpnessP.natDegree = 3 := by

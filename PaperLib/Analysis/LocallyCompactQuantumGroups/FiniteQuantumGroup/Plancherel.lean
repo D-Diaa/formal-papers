@@ -179,14 +179,18 @@ private lemma exists_simple_comodule_irrep (α : Irreducible A) :
 
 private def irrepComodule (α : Irreducible A) : ComoduleCat.{0, u, u} ℂ A :=
   Classical.choose (exists_simple_comodule_irrep α)
+
 private instance instIsSimpleOrderIrrepComodule (α : Irreducible A) :
     IsSimpleOrder (Subcomodule ℂ A (irrepComodule α)) :=
   (Classical.choose_spec (exists_simple_comodule_irrep α)).1
+
 private lemma matrixCoefficientSubmodule_irrepComodule (α : Irreducible A) :
     Comodule.matrixCoefficientSubmodule (R := ℂ) (C := A) (M := irrepComodule α) = α.1 :=
   (Classical.choose_spec (exists_simple_comodule_irrep α)).2.symm
+
 private instance instModuleFiniteIrrepComodule (α : Irreducible A) :
     Module.Finite ℂ (irrepComodule α) := finite_of_isSimpleOrder_subcomodule A
+
 private instance instNontrivialIrrepComodule (α : Irreducible A) :
     Nontrivial (irrepComodule α) := nontrivial_of_isSimpleOrder_subcomodule A
 

@@ -58,37 +58,45 @@ def amalgamated (H : Subgroup G₁) (K : Subgroup G₂) (φ : H →* L) (ψ : K 
   inv_mem' := by
     rintro ⟨h, k⟩ ⟨hh, hk, hhk⟩; refine ⟨H.inv_mem hh, K.inv_mem hk, ?_⟩
     change φ (⟨h, hh⟩⁻¹) = ψ (⟨k, hk⟩⁻¹); rw [map_inv, map_inv, hhk]
+
 /-- Carrier unfolding of `Subgroup.amalgamated`. -/
 theorem amalgamated_def (H : Subgroup G₁) (K : Subgroup G₂) (φ : H →* L) (ψ : K →* L) :
     (amalgamated H K φ ψ : Set (G₁ × G₂)) =
       {p : G₁ × G₂ | ∃ (hh : p.1 ∈ H) (hk : p.2 ∈ K), φ ⟨p.1, hh⟩ = ψ ⟨p.2, hk⟩} := rfl
+
 @[simp, grind =] theorem mem_amalgamated_iff {H : Subgroup G₁} {K : Subgroup G₂}
     {φ : H →* L} {ψ : K →* L} {p : G₁ × G₂} :
     p ∈ amalgamated H K φ ψ ↔ ∃ (hh : p.1 ∈ H) (hk : p.2 ∈ K), φ ⟨p.1, hh⟩ = ψ ⟨p.2, hk⟩ :=
   Iff.rfl
+
 /-- Every amalgamated subgroup `amalgamated H K φ ψ` lies inside `H.prod K`. -/
 theorem amalgamated_le_prod (H : Subgroup G₁) (K : Subgroup G₂) (φ : H →* L) (ψ : K →* L) :
     amalgamated H K φ ψ ≤ H.prod K := fun _ ⟨hh, hk, _⟩ ↦ ⟨hh, hk⟩
+
 /-- The first projection of `amalgamated H K φ ψ` is contained in `H`. -/
 theorem map_fst_amalgamated_le (H : Subgroup G₁) (K : Subgroup G₂) (φ : H →* L) (ψ : K →* L) :
     (amalgamated H K φ ψ).map (MonoidHom.fst G₁ G₂) ≤ H := by
   rintro _ ⟨⟨_, _⟩, ⟨hh, -, -⟩, rfl⟩; exact hh
+
 /-- The second projection of `amalgamated H K φ ψ` is contained in `K`. -/
 theorem map_snd_amalgamated_le (H : Subgroup G₁) (K : Subgroup G₂) (φ : H →* L) (ψ : K →* L) :
     (amalgamated H K φ ψ).map (MonoidHom.snd G₁ G₂) ≤ K := by
   rintro _ ⟨⟨_, _⟩, ⟨-, hk, -⟩, rfl⟩; exact hk
+
 /-- When `ψ : K →* L` is surjective, the first projection of `amalgamated H K φ ψ` equals `H`. -/
 theorem map_fst_amalgamated_of_surjective {H : Subgroup G₁} {K : Subgroup G₂}
     {φ : H →* L} {ψ : K →* L} (hψ : Function.Surjective ψ) :
     (amalgamated H K φ ψ).map (MonoidHom.fst G₁ G₂) = H :=
   le_antisymm (map_fst_amalgamated_le H K φ ψ) fun h hh ↦
     let ⟨⟨k, hk⟩, hEq⟩ := hψ (φ ⟨h, hh⟩); ⟨(h, k), ⟨hh, hk, hEq.symm⟩, rfl⟩
+
 /-- When `φ : H →* L` is surjective, the second projection of `amalgamated H K φ ψ` equals `K`. -/
 theorem map_snd_amalgamated_of_surjective {H : Subgroup G₁} {K : Subgroup G₂}
     {φ : H →* L} {ψ : K →* L} (hφ : Function.Surjective φ) :
     (amalgamated H K φ ψ).map (MonoidHom.snd G₁ G₂) = K :=
   le_antisymm (map_snd_amalgamated_le H K φ ψ) fun k hk ↦
     let ⟨⟨h, hh⟩, hEq⟩ := hφ (ψ ⟨k, hk⟩); ⟨(h, k), ⟨hh, hk, hEq⟩, rfl⟩
+
 /-- The first Goursat kernel of `amalgamated H K φ ψ` is `φ.ker.map H.subtype`. -/
 @[simp] theorem goursatFst_amalgamated (H : Subgroup G₁) (K : Subgroup G₂)
     (φ : H →* L) (ψ : K →* L) : (amalgamated H K φ ψ).goursatFst = φ.ker.map H.subtype := by
@@ -96,6 +104,7 @@ theorem map_snd_amalgamated_of_surjective {H : Subgroup G₁} {K : Subgroup G₂
     Subtype.exists, exists_and_right, exists_eq_right]
   exact ⟨fun ⟨hh, _, hEq⟩ ↦ ⟨hh, hEq.trans (map_one ψ)⟩,
     fun ⟨hh, hker⟩ ↦ ⟨hh, K.one_mem, hker.trans (map_one ψ).symm⟩⟩
+
 /-- The second Goursat kernel of `amalgamated H K φ ψ` is `ψ.ker.map K.subtype`. -/
 @[simp] theorem goursatSnd_amalgamated (H : Subgroup G₁) (K : Subgroup G₂)
     (φ : H →* L) (ψ : K →* L) : (amalgamated H K φ ψ).goursatSnd = ψ.ker.map K.subtype := by
@@ -103,6 +112,7 @@ theorem map_snd_amalgamated_of_surjective {H : Subgroup G₁} {K : Subgroup G₂
     Subtype.exists, exists_and_right, exists_eq_right]
   exact ⟨fun ⟨_, hk, hEq⟩ ↦ ⟨hk, hEq.symm.trans (map_one φ)⟩,
     fun ⟨hk, hker⟩ ↦ ⟨H.one_mem, hk, (map_one φ).trans hker.symm⟩⟩
+
 /-- Postcomposing both homomorphisms with `γ : MulAut L` leaves `amalgamated` unchanged. -/
 theorem amalgamated_comp_mulAut (H : Subgroup G₁) (K : Subgroup G₂) (φ : H →* L) (ψ : K →* L)
     (γ : MulAut L) :
@@ -110,10 +120,12 @@ theorem amalgamated_comp_mulAut (H : Subgroup G₁) (K : Subgroup G₂) (φ : H 
   ext ⟨h, k⟩
   simp only [mem_amalgamated_iff, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     γ.injective.eq_iff]
+
 /-- Amalgamating along the trivial homomorphisms recovers the direct product `H.prod K`. -/
 @[simp] theorem amalgamated_one_one (H : Subgroup G₁) (K : Subgroup G₂) :
     amalgamated H K (1 : H →* L) (1 : K →* L) = H.prod K := by
   ext ⟨h, k⟩; simp [Subgroup.mem_prod]
+
 /-- Bridge between `Subgroup.amalgamated` and `QuotientGroup.goursatSubgroup`. -/
 theorem amalgamated_eq_map_goursatSubgroup (H : Subgroup G₁) (K : Subgroup G₂)
     (M : Subgroup H) [M.Normal] (N : Subgroup K) [N.Normal] (e : H ⧸ M ≃* K ⧸ N) :
@@ -125,16 +137,19 @@ theorem amalgamated_eq_map_goursatSubgroup (H : Subgroup G₁) (K : Subgroup G�
     MonoidHom.coe_prodMap, Prod.map_apply, coe_subtype, Prod.exists, Subtype.exists, Prod.mk.injEq]
   exact ⟨fun ⟨hh, hk, hEq⟩ ↦ ⟨h, hh, k, hk, hEq, rfl, rfl⟩,
     fun ⟨_, hh, _, hk, hEq, h1, h2⟩ ↦ ⟨h1 ▸ hh, h2 ▸ hk, by subst h1 h2; exact hEq⟩⟩
+
 private lemma equivSMul_conj_symm_val {G : Type*} [Group G] (H : Subgroup G) (a : G)
     (x : (MulAut.conj a • H : Subgroup G)) :
     ((Subgroup.equivSMul (MulAut.conj a) H).symm x : G) = a⁻¹ * x.1 * a := by
   have h := congrArg Subtype.val ((Subgroup.equivSMul (MulAut.conj a) H).apply_symm_apply x)
   change a * ((Subgroup.equivSMul (MulAut.conj a) H).symm x : G) * a⁻¹ = x.1 at h
   rw [← h]; group
+
 private lemma mem_conj_smul_iff {G : Type*} [Group G] (H : Subgroup G) (a x : G) :
     a⁻¹ * x * a ∈ H ↔ x ∈ MulAut.conj a • H := by
   rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, MulAut.smul_def,
     MulAut.conj_apply, inv_inv]
+
 /-- Explicit conjugation transport of an amalgamated subgroup by `(a, b) : G₁ × G₂`. -/
 theorem conj_smul_amalgamated (H : Subgroup G₁) (K : Subgroup G₂) (φ : H →* L) (ψ : K →* L)
     (a : G₁) (b : G₂) :
@@ -186,25 +201,32 @@ variable {G₁ G₂ : Type*} [Group G₁] [Group G₂]
 def toSubgroup (g : GoursatQuotientIso G₁ G₂) : Subgroup (G₁ × G₂) :=
   amalgamated g.fstSubgroup g.sndSubgroup
     (g.iso.toMonoidHom.comp (QuotientGroup.mk' g.fstKer)) (QuotientGroup.mk' g.sndKer)
+
 /-- Definitional unfolding of `GoursatQuotientIso.toSubgroup`. -/
 theorem toSubgroup_def (g : GoursatQuotientIso G₁ G₂) :
     g.toSubgroup = amalgamated g.fstSubgroup g.sndSubgroup
       (g.iso.toMonoidHom.comp (QuotientGroup.mk' g.fstKer)) (QuotientGroup.mk' g.sndKer) := rfl
+
 @[simp, grind =] theorem mem_toSubgroup_iff (g : GoursatQuotientIso G₁ G₂) {p : G₁ × G₂} :
     p ∈ g.toSubgroup ↔ ∃ (hh : p.1 ∈ g.fstSubgroup) (hk : p.2 ∈ g.sndSubgroup),
       g.iso (QuotientGroup.mk ⟨p.1, hh⟩) = QuotientGroup.mk ⟨p.2, hk⟩ := Iff.rfl
+
 @[simp] theorem map_fst_toSubgroup (g : GoursatQuotientIso G₁ G₂) :
     g.toSubgroup.map (MonoidHom.fst G₁ G₂) = g.fstSubgroup :=
   map_fst_amalgamated_of_surjective (QuotientGroup.mk'_surjective g.sndKer)
+
 @[simp] theorem map_snd_toSubgroup (g : GoursatQuotientIso G₁ G₂) :
     g.toSubgroup.map (MonoidHom.snd G₁ G₂) = g.sndSubgroup :=
   map_snd_amalgamated_of_surjective (g.iso.surjective.comp (QuotientGroup.mk'_surjective g.fstKer))
+
 @[simp] theorem goursatFst_toSubgroup (g : GoursatQuotientIso G₁ G₂) :
     g.toSubgroup.goursatFst = g.fstKer.map g.fstSubgroup.subtype := by
   rw [toSubgroup_def, goursatFst_amalgamated]; congr 1; ext h; simp
+
 @[simp] theorem goursatSnd_toSubgroup (g : GoursatQuotientIso G₁ G₂) :
     g.toSubgroup.goursatSnd = g.sndKer.map g.sndSubgroup.subtype := by
   rw [toSubgroup_def, goursatSnd_amalgamated, QuotientGroup.ker_mk']
+
 /-- Two `GoursatQuotientIso` structures with the same realized subgroup are equal. -/
 theorem toSubgroup_injective : Function.Injective (toSubgroup (G₁ := G₁) (G₂ := G₂)) := by
   rintro ⟨H, H₀, K, K₀, θ⟩ ⟨H', H₀', K', K₀', θ'⟩ hEq
@@ -222,25 +244,32 @@ theorem toSubgroup_injective : Function.Injective (toSubgroup (G₁ := G₁) (G�
   obtain ⟨k, hk⟩ := QuotientGroup.mk_surjective (θ (QuotientGroup.mk h))
   have hmem : (h.1, k.1) ∈ (GoursatQuotientIso.mk H H₀ K K₀ θ).toSubgroup := ⟨h.2, k.2, hk.symm⟩
   rw [hEq] at hmem; rcases hmem with ⟨_, _, hEq'⟩; exact hk.symm.trans hEq'.symm
+
 /-- First coordinate projection `g.toSubgroup →* g.fstSubgroup`. -/
 def fstProj (g : GoursatQuotientIso G₁ G₂) : g.toSubgroup →* g.fstSubgroup where
   toFun s := ⟨s.1.1, s.2.1⟩; map_one' := rfl; map_mul' _ _ := rfl
+
 /-- Second coordinate projection `g.toSubgroup →* g.sndSubgroup`. -/
 def sndProj (g : GoursatQuotientIso G₁ G₂) : g.toSubgroup →* g.sndSubgroup where
   toFun s := ⟨s.1.2, s.2.2.1⟩; map_one' := rfl; map_mul' _ _ := rfl
+
 @[simp, grind =] theorem coe_fstProj (g : GoursatQuotientIso G₁ G₂) (s : g.toSubgroup) :
     (g.fstProj s : G₁) = s.1.1 := rfl
+
 @[simp, grind =] theorem coe_sndProj (g : GoursatQuotientIso G₁ G₂) (s : g.toSubgroup) :
     (g.sndProj s : G₂) = s.1.2 := rfl
+
 /-- The kernel product subgroup `H₀ × K₀` viewed inside `g.toSubgroup`. -/
 def kerSubgroup (g : GoursatQuotientIso G₁ G₂) : Subgroup g.toSubgroup :=
   ((g.fstKer.map g.fstSubgroup.subtype).prod
     (g.sndKer.map g.sndSubgroup.subtype)).subgroupOf g.toSubgroup
+
 @[simp, grind =] theorem mem_kerSubgroup_iff (g : GoursatQuotientIso G₁ G₂) {s : g.toSubgroup} :
     s ∈ g.kerSubgroup ↔ g.fstProj s ∈ g.fstKer ∧ g.sndProj s ∈ g.sndKer := by
   simp only [kerSubgroup, mem_subgroupOf, mem_prod, mem_map, coe_subtype, Subtype.exists]
   exact ⟨fun ⟨⟨_, _, hh₀, h1⟩, ⟨_, _, hk₀, h2⟩⟩ ↦ by subst h1; subst h2; exact ⟨hh₀, hk₀⟩,
     fun ⟨hh₀, hk₀⟩ ↦ ⟨⟨s.1.1, s.2.1, hh₀, rfl⟩, ⟨s.1.2, s.2.2.1, hk₀, rfl⟩⟩⟩
+
 /-- Kernel of `p₁ ∘ π₁` equals `g.kerSubgroup`. -/
 theorem ker_mk'_comp_fstProj (g : GoursatQuotientIso G₁ G₂) :
     ((QuotientGroup.mk' g.fstKer).comp g.fstProj).ker = g.kerSubgroup := by
@@ -250,6 +279,7 @@ theorem ker_mk'_comp_fstProj (g : GoursatQuotientIso G₁ G₂) :
   have hrel : g.iso (QuotientGroup.mk (g.fstProj s)) = QuotientGroup.mk (g.sndProj s) := s.2.2.2
   rw [(QuotientGroup.eq_one_iff _).mpr h1, map_one] at hrel
   exact (QuotientGroup.eq_one_iff _).mp hrel.symm
+
 /-- Kernel of `p₂ ∘ π₂` equals `g.kerSubgroup`. -/
 theorem ker_mk'_comp_sndProj (g : GoursatQuotientIso G₁ G₂) :
     ((QuotientGroup.mk' g.sndKer).comp g.sndProj).ker = g.kerSubgroup := by
@@ -259,13 +289,16 @@ theorem ker_mk'_comp_sndProj (g : GoursatQuotientIso G₁ G₂) :
   have hrel : g.iso (QuotientGroup.mk (g.fstProj s)) = QuotientGroup.mk (g.sndProj s) := s.2.2.2
   rw [(QuotientGroup.eq_one_iff _).mpr h2] at hrel
   exact (QuotientGroup.eq_one_iff _).mp (g.iso.injective (hrel.trans (map_one g.iso).symm))
+
 /-- `g.kerSubgroup` is normal in `g.toSubgroup`. -/
 instance instNormalKerSubgroup (g : GoursatQuotientIso G₁ G₂) : g.kerSubgroup.Normal :=
   g.ker_mk'_comp_fstProj ▸ ((QuotientGroup.mk' g.fstKer).comp g.fstProj).normal_ker
+
 /-- `g.fstProj` is surjective onto `g.fstSubgroup`. -/
 theorem fstProj_surjective (g : GoursatQuotientIso G₁ G₂) : Function.Surjective g.fstProj :=
   fun ⟨h, hh⟩ ↦ let ⟨⟨k, hk⟩, hEq⟩ := QuotientGroup.mk_surjective (g.iso (QuotientGroup.mk ⟨h, hh⟩))
     ⟨⟨(h, k), hh, hk, hEq.symm⟩, rfl⟩
+
 /-- `g.sndProj` is surjective onto `g.sndSubgroup`. -/
 theorem sndProj_surjective (g : GoursatQuotientIso G₁ G₂) : Function.Surjective g.sndProj :=
   fun ⟨k, hk⟩ ↦
@@ -273,20 +306,25 @@ theorem sndProj_surjective (g : GoursatQuotientIso G₁ G₂) : Function.Surject
     ⟨⟨(h, k), hh, hk, by
       change g.iso (QuotientGroup.mk ⟨h, hh⟩) = QuotientGroup.mk ⟨k, hk⟩
       rw [hEq, MulEquiv.apply_symm_apply]⟩, rfl⟩
+
 /-- Quotient isomorphism `α₁ : g.toSubgroup ⧸ g.kerSubgroup ≃* g.fstSubgroup ⧸ g.fstKer`. -/
 noncomputable def quotientFstEquiv (g : GoursatQuotientIso G₁ G₂) :
     g.toSubgroup ⧸ g.kerSubgroup ≃* g.fstSubgroup ⧸ g.fstKer :=
   QuotientGroup.liftEquiv g.kerSubgroup
     ((QuotientGroup.mk'_surjective g.fstKer).comp g.fstProj_surjective) g.ker_mk'_comp_fstProj.symm
+
 /-- Quotient isomorphism `α₂ : g.toSubgroup ⧸ g.kerSubgroup ≃* g.sndSubgroup ⧸ g.sndKer`. -/
 noncomputable def quotientSndEquiv (g : GoursatQuotientIso G₁ G₂) :
     g.toSubgroup ⧸ g.kerSubgroup ≃* g.sndSubgroup ⧸ g.sndKer :=
   QuotientGroup.liftEquiv g.kerSubgroup
     ((QuotientGroup.mk'_surjective g.sndKer).comp g.sndProj_surjective) g.ker_mk'_comp_sndProj.symm
+
 @[simp, grind =] theorem quotientFstEquiv_mk (g : GoursatQuotientIso G₁ G₂) (s : g.toSubgroup) :
     g.quotientFstEquiv (QuotientGroup.mk s) = QuotientGroup.mk (g.fstProj s) := rfl
+
 @[simp, grind =] theorem quotientSndEquiv_mk (g : GoursatQuotientIso G₁ G₂) (s : g.toSubgroup) :
     g.quotientSndEquiv (QuotientGroup.mk s) = QuotientGroup.mk (g.sndProj s) := rfl
+
 /-- Commutative triangle `θ ∘ α₁ = α₂`. -/
 theorem quotientFstEquiv_trans_iso (g : GoursatQuotientIso G₁ G₂) :
     g.quotientFstEquiv.trans g.iso = g.quotientSndEquiv := by
@@ -299,24 +337,28 @@ variable {G₁ G₂ : Type*} [Group G₁] [Group G₂]
 def restrictToProjections (S : Subgroup (G₁ × G₂)) :
     Subgroup ((S.map (MonoidHom.fst G₁ G₂)) × (S.map (MonoidHom.snd G₁ G₂))) :=
   (((MonoidHom.fst G₁ G₂).subgroupMap S).prod ((MonoidHom.snd G₁ G₂).subgroupMap S)).range
+
 @[simp, grind =] theorem mem_restrictToProjections_iff (S : Subgroup (G₁ × G₂))
     (p : (S.map (MonoidHom.fst G₁ G₂)) × (S.map (MonoidHom.snd G₁ G₂))) :
     p ∈ restrictToProjections S ↔ (p.1.1, p.2.1) ∈ S :=
   ⟨fun ⟨⟨⟨_, _⟩, hmem⟩, hEq⟩ ↦
       (congrArg (fun q ↦ q.1.1) hEq) ▸ (congrArg (fun q ↦ q.2.1) hEq) ▸ hmem,
     fun hmem ↦ ⟨⟨(p.1.1, p.2.1), hmem⟩, Prod.ext (Subtype.ext rfl) (Subtype.ext rfl)⟩⟩
+
 /-- First projection from `restrictToProjections S` onto `S.map fst` is surjective. -/
 theorem surjective_fst_restrictToProjections (S : Subgroup (G₁ × G₂)) :
     Function.Surjective (Prod.fst ∘ (restrictToProjections S).subtype) := by
   rintro ⟨_, ⟨⟨h', k⟩, hmem, rfl⟩⟩
   exact ⟨⟨(⟨h', ⟨(h', k), hmem, rfl⟩⟩, ⟨k, ⟨(h', k), hmem, rfl⟩⟩),
     (mem_restrictToProjections_iff S _).mpr hmem⟩, rfl⟩
+
 /-- Second projection from `restrictToProjections S` onto `S.map snd` is surjective. -/
 theorem surjective_snd_restrictToProjections (S : Subgroup (G₁ × G₂)) :
     Function.Surjective (Prod.snd ∘ (restrictToProjections S).subtype) := by
   rintro ⟨_, ⟨⟨h, k'⟩, hmem, rfl⟩⟩
   exact ⟨⟨(⟨h, ⟨(h, k'), hmem, rfl⟩⟩, ⟨k', ⟨(h, k'), hmem, rfl⟩⟩),
     (mem_restrictToProjections_iff S _).mpr hmem⟩, rfl⟩
+
 /-- Canonical `GoursatQuotientIso` associated to a subgroup `S ≤ G₁ × G₂`. -/
 noncomputable def toGoursatQuotientIso (S : Subgroup (G₁ × G₂)) : GoursatQuotientIso G₁ G₂ :=
   have := normal_goursatFst (surjective_fst_restrictToProjections S)
@@ -325,6 +367,7 @@ noncomputable def toGoursatQuotientIso (S : Subgroup (G₁ × G₂)) : GoursatQu
     sndSubgroup := S.map (MonoidHom.snd G₁ G₂), sndKer := (restrictToProjections S).goursatSnd
     iso := Subgroup.goursatMulEquiv
       (surjective_fst_restrictToProjections S) (surjective_snd_restrictToProjections S) }
+
 @[simp] theorem toSubgroup_toGoursatQuotientIso (S : Subgroup (G₁ × G₂)) :
     (toGoursatQuotientIso S).toSubgroup = S := by
   ext ⟨h, k⟩
@@ -338,15 +381,19 @@ noncomputable def toGoursatQuotientIso (S : Subgroup (G₁ × G₂)) : GoursatQu
       (Subgroup.mem_iff_goursatMulEquiv_mk_eq h1 h2).mp
         ((mem_restrictToProjections_iff S (⟨h, ⟨(h, k), hmem, rfl⟩⟩, ⟨k, ⟨(h, k), hmem, rfl⟩⟩)).mpr
           hmem)⟩⟩
+
 /-- Explicit Goursat 5-tuple bijection `Subgroup (G₁ × G₂) ≃ GoursatQuotientIso G₁ G₂`. -/
 noncomputable def goursatQuotientIsoEquiv : Subgroup (G₁ × G₂) ≃ GoursatQuotientIso G₁ G₂ where
   toFun := toGoursatQuotientIso; invFun := GoursatQuotientIso.toSubgroup
   left_inv := toSubgroup_toGoursatQuotientIso
   right_inv _ := GoursatQuotientIso.toSubgroup_injective (toSubgroup_toGoursatQuotientIso _)
+
 @[simp, grind =] theorem goursatQuotientIsoEquiv_symm_apply (g : GoursatQuotientIso G₁ G₂) :
     goursatQuotientIsoEquiv.symm g = g.toSubgroup := rfl
+
 @[simp] theorem goursatQuotientIsoEquiv_fstSubgroup (S : Subgroup (G₁ × G₂)) :
     (goursatQuotientIsoEquiv S).fstSubgroup = S.map (MonoidHom.fst G₁ G₂) := rfl
+
 @[simp] theorem goursatQuotientIsoEquiv_sndSubgroup (S : Subgroup (G₁ × G₂)) :
     (goursatQuotientIsoEquiv S).sndSubgroup = S.map (MonoidHom.snd G₁ G₂) := rfl
 end GoursatEquivs
@@ -373,9 +420,11 @@ variable {G₁ G₂ : Type*} [Group G₁] [Group G₂]
 /-- The subgroup of `G₁ × G₂` realized by a `GoursatQuotientEpi`. -/
 def toSubgroup (e : GoursatQuotientEpi G₁ G₂) : Subgroup (G₁ × G₂) :=
   amalgamated e.fstSubgroup e.sndSubgroup e.hom (QuotientGroup.mk' e.sndKer)
+
 /-- Definitional unfolding of `GoursatQuotientEpi.toSubgroup`. -/
 theorem toSubgroup_def (e : GoursatQuotientEpi G₁ G₂) :
     e.toSubgroup = amalgamated e.fstSubgroup e.sndSubgroup e.hom (QuotientGroup.mk' e.sndKer) := rfl
+
 @[simp, grind =] theorem mem_toSubgroup_iff (e : GoursatQuotientEpi G₁ G₂) {p : G₁ × G₂} :
     p ∈ e.toSubgroup ↔ ∃ (hh : p.1 ∈ e.fstSubgroup) (hk : p.2 ∈ e.sndSubgroup),
       e.hom ⟨p.1, hh⟩ = QuotientGroup.mk ⟨p.2, hk⟩ := Iff.rfl
@@ -396,9 +445,11 @@ noncomputable def goursatQuotientIsoEquivEpi :
       iso := QuotientGroup.quotientKerEquivOfSurjective e.hom e.surjective }
   left_inv _ := GoursatQuotientIso.toSubgroup_injective (by ext ⟨h, k⟩; rfl)
   right_inv e := by cases e; congr 1
+
 /-- Explicit Goursat 4-tuple bijection `Subgroup (G₁ × G₂) ≃ GoursatQuotientEpi G₁ G₂`. -/
 noncomputable def goursatQuotientEpiEquiv : Subgroup (G₁ × G₂) ≃ GoursatQuotientEpi G₁ G₂ :=
   goursatQuotientIsoEquiv.trans goursatQuotientIsoEquivEpi
+
 @[simp, grind =] theorem goursatQuotientEpiEquiv_symm_apply (e : GoursatQuotientEpi G₁ G₂) :
     goursatQuotientEpiEquiv.symm e = e.toSubgroup := by ext ⟨h, k⟩; rfl
 end GoursatEpiEquivs
@@ -449,6 +500,7 @@ theorem amalgamated_eq_amalgamated_iff {H : Subgroup G₁} {K : Subgroup G₂}
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, ← hh]
   simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] using
     hφψ.symm.trans (DFunLike.congr_fun hγφ h)
+
 /-- Computable fiber decomposition of an amalgamated subgroup over `L`. -/
 def amalgamatedFiberEquiv (H : Subgroup G₁) (K : Subgroup G₂) (φ : H →* L) (ψ : K →* L) :
     amalgamated H K φ ψ ≃ Σ l : L, {h : H // φ h = l} × {k : K // ψ k = l} where
@@ -460,12 +512,15 @@ def amalgamatedFiberEquiv (H : Subgroup G₁) (K : Subgroup G₂) (φ : H →* L
   invFun q := ⟨(q.2.1.1.1, q.2.2.1.1), q.2.1.1.2, q.2.2.1.2, q.2.1.2.trans q.2.2.2.symm⟩
   left_inv _ := Subtype.ext (Prod.ext rfl rfl)
   right_inv | ⟨_, ⟨⟨_, _⟩, hφh⟩, ⟨⟨_, _⟩, _⟩⟩ => Sigma.ext hφh (by subst hφh; rfl)
+
 @[simp, grind =] theorem amalgamatedFiberEquiv_fst (H : Subgroup G₁) (K : Subgroup G₂)
     (φ : H →* L) (ψ : K →* L) (p : amalgamated H K φ ψ) :
     (amalgamatedFiberEquiv H K φ ψ p).1 = φ ⟨p.1.1, p.2.1⟩ := rfl
+
 @[simp, grind =] theorem amalgamatedFiberEquiv_symm_apply (H : Subgroup G₁) (K : Subgroup G₂)
     (φ : H →* L) (ψ : K →* L) (q : Σ l : L, {h : H // φ h = l} × {k : K // ψ k = l}) :
     ((amalgamatedFiberEquiv H K φ ψ).symm q : G₁ × G₂) = (q.2.1.1.1, q.2.2.1.1) := rfl
+
 /-- For surjective `φ : H →* L` and `ψ : K →* L`, `amalgamated H K φ ψ ≃ φ.ker × L × ψ.ker`. -/
 noncomputable def amalgamatedEquivKerProd {H : Subgroup G₁} {K : Subgroup G₂}
     {φ : H →* L} {ψ : K →* L} (hφ : Function.Surjective φ) (hψ : Function.Surjective ψ) :
@@ -489,6 +544,7 @@ noncomputable def amalgamatedEquivKerProd {H : Subgroup G₁} {K : Subgroup G₂
       rw [map_mul, (hφ q.2.1).choose_spec, MonoidHom.mem_ker.mp q.1.2, mul_one]
     exact Prod.ext (Subtype.ext (by change (hφ _).choose⁻¹ * _ = _; rw [hl, inv_mul_cancel_left]))
       (Prod.ext hl (Subtype.ext (by change (hψ _).choose⁻¹ * _ = _; rw [hl, inv_mul_cancel_left])))
+
 /-- Unconditional cardinality formula for amalgamated subgroups along surjective homomorphisms. -/
 theorem natCard_amalgamated {H : Subgroup G₁} {K : Subgroup G₂}
     {φ : H →* L} {ψ : K →* L} (hφ : Function.Surjective φ) (hψ : Function.Surjective ψ) :
@@ -508,6 +564,7 @@ private lemma conj_comp_eq_of_eq {G : Type*} [Group G] {H : Subgroup G} {φ : H 
   have heq : (Subgroup.equivSMul (MulAut.conj a) H).symm ⟨a * h.1 * a⁻¹, ⟨h.1, h.2, rfl⟩⟩ = h :=
     Subtype.ext ((equivSMul_conj_symm_val H a _).trans (by group))
   simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, heq] using hval
+
 private lemma eq_of_conj_comp_eq {G : Type*} [Group G] {H : Subgroup G} {φ : H →* L}
     {a : G} {φ' : (MulAut.conj a • H : Subgroup G) →* L} {α : MulAut L}
     (hα : ∀ h : H, α (φ' ⟨a * h.1 * a⁻¹, ⟨h.1, h.2, rfl⟩⟩) = φ h) :
@@ -518,6 +575,7 @@ private lemma eq_of_conj_comp_eq {G : Type*} [Group G] {H : Subgroup G} {φ : H 
   have hsub : (⟨a * h₀.1 * a⁻¹, ⟨h₀.1, h₀.2, rfl⟩⟩ : (MulAut.conj a • H : Subgroup G)) = ⟨x, hx⟩ :=
     Subtype.ext (by dsimp only [h₀]; rw [equivSMul_conj_symm_val]; group)
   rw [hsub] at hEq; exact hEq
+
 /-- Conjugacy criterion for amalgamated subgroups of `G₁ × G₂` along surjective homomorphisms. -/
 theorem isConjugate_amalgamated_iff
     {H H' : Subgroup G₁} {K K' : Subgroup G₂}
@@ -601,6 +659,7 @@ def normalizerConjHom {H H₀ : Subgroup G}
   toFun h := ⟨a.1⁻¹ * h.1 * a.1, (Subgroup.mem_normalizer_iff''.mp a.2.2 h.1).mp h.2⟩
   map_one' := Subtype.ext (by simp)
   map_mul' _ _ := Subtype.ext (by simp [mul_assoc])
+
 /-- `Subgroup.normalizerConjHom` is surjective. -/
 theorem normalizerConjHom_surjective {H H₀ : Subgroup G}
     (a : (Subgroup.normalizer (H₀ : Set G) ⊓ Subgroup.normalizer (H : Set G) : Subgroup G)) :
@@ -634,11 +693,13 @@ instance instMulActionNormalizerEpiWithKer (H H₀ : Subgroup G) (L : Type*) [Gr
     congrArg φ.toMonoidHom (Subtype.ext (by simp [normalizerConjHom]))
   mul_smul a₁ a₂ φ := EpiWithKer.ext <| MonoidHom.ext fun h ↦
     congrArg φ.toMonoidHom (Subtype.ext (by simp [normalizerConjHom, mul_assoc]))
+
 @[simp, grind =] theorem normalizer_smul_epiWithKer_apply {H H₀ : Subgroup G} {L : Type*} [Group L]
     (a : (Subgroup.normalizer (H₀ : Set G) ⊓ Subgroup.normalizer (H : Set G) : Subgroup G))
     (φ : EpiWithKer H H₀ L) (h : H) :
     (a • φ).toMonoidHom h =
       φ.toMonoidHom ⟨a.1⁻¹ * h.1 * a.1, (Subgroup.mem_normalizer_iff''.mp a.2.2 h.1).mp h.2⟩ := rfl
+
 /-- Postcomposition of `φ : EpiWithKer H H₀ L` by an automorphism `γ : MulAut L`. -/
 def compMulAutEpiWithKer {H H₀ : Subgroup G} {L : Type*} [Group L]
     (γ : MulAut L) (φ : EpiWithKer H H₀ L) : EpiWithKer H H₀ L where
@@ -669,6 +730,7 @@ private lemma mem_normalizer_ker_of_conj_aut {H H₀ : Subgroup G} {L : Type*} [
         (Subgroup.mem_normalizer_iff.mp a.2 _).mp
           ((Subgroup.mem_normalizer_iff''.mp a.2 z).mp hz)⟩ : H) = ⟨z, hz⟩ := Subtype.ext (by group)
     rw [hsub, MonoidHom.mem_ker.mp hqz, map_one] at h1; exact MonoidHom.mem_ker.mpr h1.symm
+
 private lemma compMulAut_smul_eq_of_conj_aut {H H₀ : Subgroup G} {L : Type*} [Group L]
     {φ φ' : EpiWithKer H H₀ L} {a : Subgroup.normalizer (H : Set G)} {α : MulAut L}
     (hα : ∀ h : H, α (φ'.toMonoidHom ⟨a.1 * h.1 * a.1⁻¹,
@@ -685,6 +747,7 @@ private lemma compMulAut_smul_eq_of_conj_aut {H H₀ : Subgroup G} {L : Type*} [
       (Subgroup.mem_normalizer_iff.mp a.2 _).mp
         ((Subgroup.mem_normalizer_iff''.mp a.2 h.1).mp h.2)⟩ : H) = h := Subtype.ext (by group)
   rw [hsub] at hEq; exact hEq.symm
+
 private lemma conj_aut_of_compMulAut_smul_eq {H H₀ : Subgroup G} {L : Type*} [Group L]
     {φ φ' : EpiWithKer H H₀ L}
     {a : (Subgroup.normalizer (H₀ : Set G) ⊓ Subgroup.normalizer (H : Set G) : Subgroup G)}
@@ -719,6 +782,7 @@ instance instMulActionEpiWithKerPair (H H₀ : Subgroup G₁) (K K₀ : Subgroup
       change (g₁.2.2 * g₂.2.2) (((g₁.2.1 * g₂.2.1) • p.2).toMonoidHom k) =
         g₁.2.2 (g₂.2.2 ((g₂.2.1 • p.2).toMonoidHom ⟨g₁.2.1.1⁻¹ * k.1 * g₁.2.1.1, _⟩))
       rw [mul_smul]; rfl)
+
 @[simp, grind =] theorem smul_epiWithKerPair_fst {H H₀ : Subgroup G₁} {K K₀ : Subgroup G₂}
     {L : Type*} [Group L]
     (g : (Subgroup.normalizer (H₀ : Set G₁) ⊓ Subgroup.normalizer (H : Set G₁) : Subgroup G₁) ×
@@ -726,6 +790,7 @@ instance instMulActionEpiWithKerPair (H H₀ : Subgroup G₁) (K K₀ : Subgroup
       MulAut L) (p : EpiWithKer H H₀ L × EpiWithKer K K₀ L) (h : H) :
     (g • p).1.toMonoidHom h = g.2.2 (p.1.toMonoidHom
       ⟨g.1.1⁻¹ * h.1 * g.1.1, (Subgroup.mem_normalizer_iff''.mp g.1.2.2 h.1).mp h.2⟩) := rfl
+
 @[simp, grind =] theorem smul_epiWithKerPair_snd {H H₀ : Subgroup G₁} {K K₀ : Subgroup G₂}
     {L : Type*} [Group L]
     (g : (Subgroup.normalizer (H₀ : Set G₁) ⊓ Subgroup.normalizer (H : Set G₁) : Subgroup G₁) ×
@@ -733,6 +798,7 @@ instance instMulActionEpiWithKerPair (H H₀ : Subgroup G₁) (K K₀ : Subgroup
       MulAut L) (p : EpiWithKer H H₀ L × EpiWithKer K K₀ L) (k : K) :
     (g • p).2.toMonoidHom k = g.2.2 (p.2.toMonoidHom
       ⟨g.2.1.1⁻¹ * k.1 * g.2.1.1, (Subgroup.mem_normalizer_iff''.mp g.2.1.2.2 k.1).mp k.2⟩) := rfl
+
 /-- Two fixed-kernel epimorphism pairs yield conjugate amalgamated subgroups iff they lie in the
 same `(N(H₀) ∩ N(H)) × (N(K₀) ∩ N(K)) × Aut(L)`-orbit. -/
 theorem isConjugate_amalgamated_epiWithKer_iff_mem_orbit
@@ -753,6 +819,7 @@ theorem isConjugate_amalgamated_epiWithKer_iff_mem_orbit
     fun ⟨⟨a, b, γ⟩, hEq⟩ ↦ ⟨⟨a.1, a.2.2⟩, ⟨b.1, b.2.2⟩, γ.symm,
       conj_aut_of_compMulAut_smul_eq (congrArg Prod.fst hEq),
       conj_aut_of_compMulAut_smul_eq (congrArg Prod.snd hEq)⟩⟩
+
 /-- Induced map from the `(N(H₀) ∩ N(H)) × (N(K₀) ∩ N(K)) × Aut(L)`-orbit quotient to
 `OrbitType (G₁ × G₂)`. -/
 def epiWithKerOrbitToOrbitType (H H₀ : Subgroup G₁) (K K₀ : Subgroup G₂) (L : Type*) [Group L] :
@@ -763,10 +830,12 @@ def epiWithKerOrbitToOrbitType (H H₀ : Subgroup G₁) (K K₀ : Subgroup G₂)
   Quotient.lift (fun p ↦ OrbitType.mk (amalgamated H K p.1.toMonoidHom p.2.toMonoidHom))
     fun _ _ hrel ↦ OrbitType.mk_eq_mk_iff.mpr
       (Subgroup.isConjugate_symm ((isConjugate_amalgamated_epiWithKer_iff_mem_orbit _ _).mpr hrel))
+
 @[simp, grind =] theorem epiWithKerOrbitToOrbitType_mk (H H₀ : Subgroup G₁) (K K₀ : Subgroup G₂)
     {L : Type*} [Group L] (p : EpiWithKer H H₀ L × EpiWithKer K K₀ L) :
     epiWithKerOrbitToOrbitType H H₀ K K₀ L (Quotient.mk'' p) =
       OrbitType.mk (amalgamated H K p.1.toMonoidHom p.2.toMonoidHom) := rfl
+
 /-- The orbit-to-conjugacy-class map `Subgroup.epiWithKerOrbitToOrbitType` is injective. -/
 theorem epiWithKerOrbitToOrbitType_injective (H H₀ : Subgroup G₁) (K K₀ : Subgroup G₂)
     (L : Type*) [Group L] : Function.Injective (epiWithKerOrbitToOrbitType H H₀ K K₀ L) :=
@@ -783,11 +852,14 @@ variable {Γ A : Type*} [Group Γ] [CommGroup A]
 /-- The `φ`-twisted `l`-folded subgroup `K^{φ, l} = {(γ, z) ∈ K × A | φ(γ) = z ^ l}`. -/
 def foldedTwisted (K : Subgroup Γ) (φ : K →* A) (l : ℕ) : Subgroup (Γ × A) :=
   amalgamated K ⊤ φ ((powMonoidHom l).comp (⊤ : Subgroup A).subtype)
+
 /-- Definitional unfolding of `Subgroup.foldedTwisted`. -/
 theorem foldedTwisted_def (K : Subgroup Γ) (φ : K →* A) (l : ℕ) :
     foldedTwisted K φ l = amalgamated K ⊤ φ ((powMonoidHom l).comp (⊤ : Subgroup A).subtype) := rfl
+
 @[simp, grind =] theorem mem_foldedTwisted_iff {K : Subgroup Γ} {φ : K →* A} {l : ℕ} {p : Γ × A} :
     p ∈ foldedTwisted K φ l ↔ ∃ hk : p.1 ∈ K, φ ⟨p.1, hk⟩ = p.2 ^ l := by simp [foldedTwisted_def]
+
 /-- Bridge expressing `foldedTwisted K φ l` as an amalgamated subgroup over `φ.range`. -/
 theorem foldedTwisted_eq_amalgamated_range (K : Subgroup Γ) (φ : K →* A) (l : ℕ) :
     foldedTwisted K φ l =
@@ -797,24 +869,31 @@ theorem foldedTwisted_eq_amalgamated_range (K : Subgroup Γ) (φ : K →* A) (l 
   ext ⟨γ, z⟩; simp only [mem_foldedTwisted_iff, mem_amalgamated_iff, mem_comap, powMonoidHom_apply,
     MonoidHom.coe_mk, OneHom.coe_mk, Subtype.ext_iff, MonoidHom.coe_rangeRestrict]
   exact ⟨fun ⟨hk, hEq⟩ ↦ ⟨hk, ⟨⟨γ, hk⟩, hEq⟩, hEq⟩, fun ⟨hk, _, hEq⟩ ↦ ⟨hk, hEq⟩⟩
+
 @[simp] theorem goursatFst_foldedTwisted (K : Subgroup Γ) (φ : K →* A) (l : ℕ) :
     (foldedTwisted K φ l).goursatFst = φ.ker.map K.subtype := goursatFst_amalgamated K ⊤ φ _
+
 @[simp] theorem goursatSnd_foldedTwisted (K : Subgroup Γ) (φ : K →* A) (l : ℕ) :
     (foldedTwisted K φ l).goursatSnd = (powMonoidHom l : A →* A).ker := by
   ext z; rw [mem_goursatSnd, mem_foldedTwisted_iff, MonoidHom.mem_ker, powMonoidHom_apply]
   exact ⟨fun ⟨_, hEq⟩ ↦ hEq.symm.trans (map_one φ), fun hz ↦ ⟨K.one_mem, (map_one φ).trans hz.symm⟩⟩
+
 /-- When `powMonoidHom l` is surjective, the first projection of `foldedTwisted K φ l` is `K`. -/
 theorem map_fst_foldedTwisted_of_surjective {K : Subgroup Γ} {φ : K →* A} {l : ℕ}
     (hl : Function.Surjective (powMonoidHom l : A →* A)) :
     (foldedTwisted K φ l).map (MonoidHom.fst Γ A) = K :=
   map_fst_amalgamated_of_surjective fun a ↦ let ⟨z, hz⟩ := hl a; ⟨⟨z, trivial⟩, hz⟩
+
 theorem mem_foldedTwisted_one_iff {K : Subgroup Γ} {φ : K →* A} {p : Γ × A} :
     p ∈ foldedTwisted K φ 1 ↔ ∃ hk : p.1 ∈ K, φ ⟨p.1, hk⟩ = p.2 := by simp [mem_foldedTwisted_iff]
+
 @[simp] theorem foldedTwisted_one_hom (K : Subgroup Γ) (l : ℕ) :
     foldedTwisted K (1 : K →* A) l = K.prod (powMonoidHom l : A →* A).ker := by
   ext ⟨γ, z⟩; simp [Subgroup.mem_prod, eq_comm]
+
 theorem foldedTwisted_one_hom_one (K : Subgroup Γ) :
     foldedTwisted K (1 : K →* A) 1 = K.prod ⊥ := by ext ⟨γ, z⟩; simp [Subgroup.mem_prod]
+
 /-- When `powMonoidHom l` is surjective, `|foldedTwisted K φ l| = |K| · |ker (powMonoidHom l)|`. -/
 theorem natCard_foldedTwisted_of_surjective {K : Subgroup Γ} {φ : K →* A} {l : ℕ}
     (hl : Function.Surjective (powMonoidHom l : A →* A)) :
@@ -877,11 +956,13 @@ private theorem permSignTop_surjective :
   intro u; rcases Int.units_eq_one_or u with rfl | rfl
   · exact ⟨1, map_one _⟩
   · exact ⟨⟨Equiv.swap 0 1, trivial⟩, Equiv.Perm.sign_swap (by decide : (0 : Fin 3) ≠ 1)⟩
+
 /-- Positive non-abelian membership witness in `Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)`. -/
 theorem amalgamated_sign_perm_fin3_mem :
     (Equiv.swap (0 : Fin 3) 1, Equiv.swap (0 : Fin 3) 1) ∈
       amalgamated (⊤ : Subgroup (Equiv.Perm (Fin 3))) (⊤ : Subgroup (Equiv.Perm (Fin 3)))
         (Equiv.Perm.sign.domRestrict ⊤) (Equiv.Perm.sign.domRestrict ⊤) := ⟨trivial, trivial, rfl⟩
+
 /-- Negative non-abelian membership witness in `Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)`. -/
 theorem amalgamated_sign_perm_fin3_notMem :
     (Equiv.swap (0 : Fin 3) 1, (1 : Equiv.Perm (Fin 3))) ∉
@@ -892,6 +973,7 @@ theorem amalgamated_sign_perm_fin3_notMem :
     Equiv.Perm.sign (1 : Equiv.Perm (Fin 3)) at hEq
   rw [Equiv.Perm.sign_swap (by decide : (0 : Fin 3) ≠ 1), map_one] at hEq
   exact (by decide : (-1 : ℤˣ) ≠ 1) hEq
+
 /-- Non-abelian cardinality witness: the sign-amalgamated subgroup of `S₃ × S₃` has order 18. -/
 theorem natCard_amalgamated_sign_perm_fin3 :
     Nat.card (amalgamated (⊤ : Subgroup (Equiv.Perm (Fin 3))) (⊤ : Subgroup (Equiv.Perm (Fin 3)))
@@ -909,6 +991,7 @@ theorem natCard_amalgamated_sign_perm_fin3 :
       at hcard
     omega
   rw [hker, show Nat.card ℤˣ = 2 by rw [Nat.card_eq_fintype_card]; decide]
+
 /-- Non-conjugacy witness: the sign-amalgamated subgroup of `S₃ × S₃` is not conjugate to `⊤`. -/
 theorem not_isConjugate_amalgamated_sign_perm_fin3_top :
     ¬ Subgroup.IsConjugate
@@ -919,6 +1002,7 @@ theorem not_isConjugate_amalgamated_sign_perm_fin3_top :
     rw [Nat.card_congr (Subgroup.topEquiv (G := Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3))).toEquiv,
       Nat.card_prod, Nat.card_eq_fintype_card]; decide
   omega
+
 /-- Sign homomorphism from `⊤ ≤ S₃` into the order-2 subgroup of `Multiplicative (ZMod 4)`. -/
 def permSignToZMod4 : (⊤ : Subgroup (Equiv.Perm (Fin 3))) →* Multiplicative (ZMod 4) where
   toFun σ := if Equiv.Perm.sign σ.1 = 1 then 1 else Multiplicative.ofAdd (2 : ZMod 4)
@@ -934,6 +1018,7 @@ def permSignToZMod4 : (⊤ : Subgroup (Equiv.Perm (Fin 3))) →* Multiplicative 
       simp only [hx, hy, mul_one, one_mul, ↓reduceIte,
         show ((-1 : ℤˣ) * -1 = 1) from by decide, show ((-1 : ℤˣ) ≠ 1) from by decide]
     change (1 : Multiplicative (ZMod 4)) = Multiplicative.ofAdd (2 + 2 : ZMod 4); decide
+
 /-- Positive witness for `Subgroup.foldedTwisted` in `S₃ × C₄` with folding order `2`. -/
 theorem foldedTwisted_sign_zmod4_mem :
     (Equiv.swap (0 : Fin 3) 1, Multiplicative.ofAdd (1 : ZMod 4)) ∈
@@ -942,6 +1027,7 @@ theorem foldedTwisted_sign_zmod4_mem :
   change (if Equiv.Perm.sign (Equiv.swap (0 : Fin 3) 1) = 1 then (1 : Multiplicative (ZMod 4))
     else Multiplicative.ofAdd (2 : ZMod 4)) = (Multiplicative.ofAdd (1 : ZMod 4)) ^ 2
   rw [Equiv.Perm.sign_swap (by decide : (0 : Fin 3) ≠ 1)]; decide
+
 /-- Negative witness for `Subgroup.foldedTwisted` in `S₃ × C₄` with folding order `2`. -/
 theorem foldedTwisted_sign_zmod4_notMem :
     (Equiv.swap (0 : Fin 3) 1, (1 : Multiplicative (ZMod 4))) ∉

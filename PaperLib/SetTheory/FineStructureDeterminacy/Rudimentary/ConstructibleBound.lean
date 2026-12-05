@@ -37,6 +37,7 @@ namespace RudCode
 private def formulaToBounded {α β : Type*} {r : ℕ} (f : α → β ⊕ Fin r)
     (φ : Language.set.Formula α) : Language.set.BoundedFormula β r :=
   BoundedFormula.relabel f φ
+
 private lemma realize_formulaToBounded {α β M : Type*} [Language.set.Structure M] {r : ℕ}
     (f : α → β ⊕ Fin r) (φ : Language.set.Formula α) (v : β → M) (ys : Fin r → M) :
     (formulaToBounded f φ).Realize v ys ↔ φ.Realize (Sum.elim v ys ∘ f) := by
@@ -44,24 +45,28 @@ private lemma realize_formulaToBounded {α β M : Type*} [Language.set.Structure
   have hcast : (ys ∘ Fin.castAdd 0) = ys := funext fun _ ↦ congrArg ys (Fin.ext rfl)
   exact iff_of_eq (congr (congrArg (BoundedFormula.Realize φ)
     (congrArg (· ∘ f) (congrArg (Sum.elim v) hcast))) (Subsingleton.elim _ default))
+
 private inductive NormRud : ℕ → Type
   | empty {n : ℕ} : NormRud n
   | proj {n : ℕ} (i : Fin n) : NormRud n
   | sdiff {n : ℕ} (c₁ c₂ : NormRud n) : NormRud n
   | upair {n : ℕ} (c₁ c₂ : NormRud n) : NormRud n
   | biUnion {n : ℕ} (b : NormRud n) (g : NormRud (n + 1)) : NormRud n
+
 private noncomputable def NormRud.eval : {n : ℕ} → NormRud n → (Fin n → ZFSet.{u}) → ZFSet.{u}
   | _, .empty, _ => ∅
   | _, .proj i, xs => xs i
   | _, .sdiff c₁ c₂, xs => eval c₁ xs \ eval c₂ xs
   | _, .upair c₁ c₂, xs => {eval c₁ xs, eval c₂ xs}
   | _, .biUnion b g, xs => ⋃ z : eval b xs, eval g (Fin.cons z.1 xs)
+
 private def NormRud.rename : {k n : ℕ} → (Fin k → Fin n) → NormRud k → NormRud n
   | _, _, _, .empty => .empty
   | _, _, π, .proj i => .proj (π i)
   | _, _, π, .sdiff c₁ c₂ => .sdiff (rename π c₁) (rename π c₂)
   | _, _, π, .upair c₁ c₂ => .upair (rename π c₁) (rename π c₂)
   | _, _, π, .biUnion b g => .biUnion (rename π b) (rename (Fin.cons 0 (Fin.succ ∘ π)) g)
+
 private lemma NormRud.eval_rename :
     ∀ {k n : ℕ} (π : Fin k → Fin n) (c : NormRud k) (xs : Fin n → ZFSet.{u}),
       (c.rename π).eval xs = c.eval (xs ∘ π)
@@ -78,6 +83,7 @@ private lemma NormRud.eval_rename :
         rw [eval_rename]; exact congrArg g.eval (funext (Fin.cases rfl fun _ ↦ rfl))
       exact ⟨fun ⟨z, hz⟩ ↦ ⟨⟨z.1, hb ▸ z.2⟩, harg z.1 ▸ hz⟩,
         fun ⟨z, hz⟩ ↦ ⟨⟨z.1, hb.symm ▸ z.2⟩, (harg z.1).symm ▸ hz⟩⟩
+
 private def NormRud.subst : {k n : ℕ} → NormRud k → (Fin k → NormRud n) → NormRud n
   | _, _, .empty, _ => .empty
   | _, _, .proj i, hs => hs i
@@ -85,6 +91,7 @@ private def NormRud.subst : {k n : ℕ} → NormRud k → (Fin k → NormRud n) 
   | _, _, .upair c₁ c₂, hs => .upair (subst c₁ hs) (subst c₂ hs)
   | _, _, .biUnion b g, hs =>
       .biUnion (subst b hs) (subst g (Fin.cons (.proj 0) (fun j ↦ (hs j).rename Fin.succ)))
+
 private lemma NormRud.eval_subst :
     ∀ {k n : ℕ} (c : NormRud k) (hs : Fin k → NormRud n) (xs : Fin n → ZFSet.{u}),
       (c.subst hs).eval xs = c.eval (fun j ↦ (hs j).eval xs)
@@ -103,6 +110,7 @@ private lemma NormRud.eval_subst :
         simpa using eval_rename Fin.succ (hs j') (Fin.cons y xs)
       exact ⟨fun ⟨z, hz⟩ ↦ ⟨⟨z.1, hb ▸ z.2⟩, harg z.1 ▸ hz⟩,
         fun ⟨z, hz⟩ ↦ ⟨⟨z.1, hb.symm ▸ z.2⟩, (harg z.1).symm ▸ hz⟩⟩
+
 private def toNormRud : {n : ℕ} → RudCode n → NormRud n
   | _, .empty => .empty
   | _, .proj i => .proj i
@@ -110,6 +118,7 @@ private def toNormRud : {n : ℕ} → RudCode n → NormRud n
   | _, .upair c₁ c₂ => .upair (toNormRud c₁) (toNormRud c₂)
   | _, .comp g hs => (toNormRud g).subst (fun j ↦ toNormRud (hs j))
   | _, .biUnion g => .biUnion (.proj 0) ((toNormRud g).rename (Fin.cons 0 (Fin.succ ∘ Fin.succ)))
+
 private lemma eval_toNormRud :
     ∀ {n : ℕ} (c : RudCode n) (xs : Fin n → ZFSet.{u}), (toNormRud c).eval xs = c.eval xs
   | _, .empty, _ => rfl
@@ -129,6 +138,7 @@ private lemma eval_toNormRud :
         exact (congrArg (w ∈ g.eval ·) (funext (Fin.cases rfl fun _ ↦ rfl))).mp hz
       · rw [NormRud.eval_rename, eval_toNormRud g]
         exact (congrArg (w ∈ g.eval ·) (funext (Fin.cases rfl fun _ ↦ rfl))).mpr hz
+
 private def NormRud.memFormula : {n : ℕ} → NormRud n → Language.set.Formula (Fin n ⊕ Unit)
   | _, .empty => ⊥
   | _, .proj i => (Term.var (Sum.inl (Sum.inr ()))).bdMem (Term.var (Sum.inl (Sum.inl i)))
@@ -145,6 +155,7 @@ private def NormRud.memFormula : {n : ℕ} → NormRud n → Language.set.Formul
         formulaToBounded
           (Sum.elim (Fin.cases (Sum.inr 0) (Sum.inl ∘ Sum.inl)) (Sum.inl ∘ Sum.inr)) (memFormula g)
       (bForm ⊓ gForm).ex
+
 private def NormRud.SubSub (M : ZFSet.{u}) : {n : ℕ} → NormRud n → (Fin n → ZFSet.{u}) → Prop
   | _, .empty, _ => True
   | _, .proj _, _ => True
@@ -153,6 +164,7 @@ private def NormRud.SubSub (M : ZFSet.{u}) : {n : ℕ} → NormRud n → (Fin n 
       SubSub M c₁ xs ∧ SubSub M c₂ xs ∧ c₁.eval xs ⊆ M ∧ c₂.eval xs ⊆ M
   | _, .biUnion b g, xs =>
       SubSub M b xs ∧ b.eval xs ⊆ M ∧ ∀ z : b.eval xs, SubSub M g (Fin.cons z.1 xs)
+
 private lemma NormRud.subSub_mono {M N : ZFSet.{u}} (hMN : M ⊆ N) :
     ∀ {n : ℕ} (c : NormRud n) {xs : Fin n → ZFSet.{u}}, c.SubSub M xs → c.SubSub N xs
   | _, .empty, _, _ => trivial
@@ -162,6 +174,7 @@ private lemma NormRud.subSub_mono {M N : ZFSet.{u}} (hMN : M ⊆ N) :
       ⟨subSub_mono hMN c₁ h.1, subSub_mono hMN c₂ h.2.1, h.2.2.1.trans hMN, h.2.2.2.trans hMN⟩
   | _, .biUnion b g, _, h =>
       ⟨subSub_mono hMN b h.1, h.2.1.trans hMN, fun z ↦ subSub_mono hMN g (h.2.2 z)⟩
+
 private lemma NormRud.realize_memFormula {M : ZFSet.{u}} (hM : M.IsTransitive) :
     ∀ {n : ℕ} (c : NormRud n) (xs : Fin n → (M : ZFClass.{u})),
       c.SubSub M (Subtype.val ∘ xs) → ∀ w : (M : ZFClass.{u}),
@@ -242,6 +255,7 @@ private lemma NormRud.realize_memFormula {M : ZFSet.{u}} (hM : M.IsTransitive) :
     · rintro ⟨⟨z, hz⟩, hw⟩
       let zM : (M : ZFClass.{u}) := ⟨z, hsb hz⟩
       exact ⟨zM, (hb_step zM).mpr hz, (hg_step zM hz).mpr hw⟩
+
 private lemma NormRud.eval_mem_definablePowerset {M : ZFSet.{u}} (hM : M.IsTransitive)
     {n : ℕ} (d : NormRud n) {xs : Fin n → ZFSet.{u}}
     (hxs : ∀ i, xs i ∈ M) (hd : d.SubSub M xs) (hsub : d.eval xs ⊆ M) :
@@ -256,12 +270,14 @@ private lemma NormRud.eval_mem_definablePowerset {M : ZFSet.{u}} (hM : M.IsTrans
   rw [hxs_eq] at hrel
   exact hrel.symm.trans (iff_of_eq (congrArg (Formula.Realize d.memFormula)
     (by ext (_ | _) <;> rfl)))
+
 private def NormRud.sBound : {n : ℕ} → NormRud n → ℕ
   | _, .empty => 0
   | _, .proj _ => 0
   | _, .sdiff c₁ c₂ => max (sBound c₁) (sBound c₂)
   | _, .upair c₁ c₂ => max (sBound c₁) (sBound c₂) + 1
   | _, .biUnion b g => sBound b + sBound g
+
 private lemma NormRud.subSub_and_subset_constructible {n : ℕ} (c : NormRud n) :
     ∀ {β : Ordinal.{u}} (xs : Fin n → ZFSet.{u}), (∀ i, xs i ∈ constructible β) →
       c.SubSub (constructible (β + c.sBound)) xs ∧ c.eval xs ⊆ constructible (β + c.sBound) := by
@@ -323,6 +339,7 @@ private lemma NormRud.subSub_and_subset_constructible {n : ℕ} (c : NormRud n) 
     intro w hw; obtain ⟨z, hwz⟩ := mem_iUnion.mp hw
     change w ∈ constructible (β + ((b.sBound + g.sBound : ℕ) : Ordinal.{u}))
     rw [heq]; exact (hg_all z).2 hwz
+
 private lemma eval_mem_constructible_add {n : ℕ} (c : RudCode n) {α : Ordinal.{u}}
     {xs : Fin n → ZFSet.{u}} (hxs : ∀ i, xs i ∈ constructible α) :
     c.eval xs ∈ constructible (α + ((toNormRud c).sBound + 1 : ℕ)) := by
@@ -342,13 +359,16 @@ theorem rudClosure_subset_constructible_add_omega0 {α : Ordinal.{u}} {u : ZFSet
   intro z hz; obtain ⟨_, c, xs, hxs, rfl⟩ := mem_rudClosure_iff_exists_rudCode.mp hz
   exact constructible_subset_of_le (add_le_add_right (Ordinal.natCast_lt_omega0 _).le α)
     (RudCode.eval_mem_constructible_add c fun i ↦ hu (hxs i))
+
 /-- The empty set `∅` is not rudimentarily closed (since `∅ ∉ ∅`). -/
 theorem not_isRudClosedSet_empty : ¬ (∅ : ZFSet.{u}).IsRudClosedSet :=
   fun h ↦ notMem_empty ∅ h.empty_mem
+
 /-- The nonempty set `{∅}` is not rudimentarily closed (since `{{∅}} ∉ {∅}`). -/
 theorem not_isRudClosedSet_singleton_empty : ¬ ({∅} : ZFSet.{u}).IsRudClosedSet := fun h ↦ by
   have h0 : (∅ : ZFSet.{u}) ∈ ({∅} : ZFSet.{u}) := mem_singleton.mpr rfl
   exact mem_irrefl ({∅} : ZFSet.{u}) (h.singleton_mem h0)
+
 /-- **Cantor's Non-Rudimentarity of `powerset`**: unary `powerset` is not rudimentary. -/
 theorem not_isRudimentary_powerset :
     ¬ IsRudimentary (fun xs : Fin 1 → ZFSet.{u} ↦ (xs 0).powerset) := by
@@ -367,17 +387,21 @@ theorem not_isRudimentary_powerset :
     (card_mono hpow_sub).trans ((card_rudClosure_le u).trans (max_le le_rfl hcard_u))
   rw [card_powerset, hcard_omega] at hpow_le
   exact (Cardinal.cantor ℵ₀).not_ge hpow_le
+
 /-- Non-vacuity witness: there exists a nonempty rudimentarily closed ZFC set (`V_ω`). -/
 theorem exists_nonempty_isRudClosedSet : ∃ m : ZFSet.{u}, m.Nonempty ∧ m.IsRudClosedSet :=
   ⟨vonNeumann Ordinal.omega0, ⟨∅, isRudClosedSet_vonNeumann_omega0.empty_mem⟩,
     isRudClosedSet_vonNeumann_omega0⟩
+
 /-- Non-tautology witness: there exists a nonempty ZFC set (`{∅}`) that is not rudimentarily
 closed. -/
 theorem exists_nonempty_not_isRudClosedSet : ∃ m : ZFSet.{u}, m.Nonempty ∧ ¬ m.IsRudClosedSet :=
   ⟨{∅}, singleton_nonempty ∅, not_isRudClosedSet_singleton_empty⟩
+
 /-- Non-vacuity witness: there exists a unary rudimentary operation on `ZFSet.{u}`. -/
 theorem exists_isRudimentary : ∃ F : (Fin 1 → ZFSet.{u}) → ZFSet.{u}, IsRudimentary F :=
   ⟨fun xs ↦ xs 0, IsRudimentary.proj 0⟩
+
 /-- Non-tautology witness: there exists a unary operation on `ZFSet.{u}` that is not rudimentary. -/
 theorem exists_not_isRudimentary : ∃ F : (Fin 1 → ZFSet.{u}) → ZFSet.{u}, ¬ IsRudimentary F :=
   ⟨fun xs ↦ (xs 0).powerset, not_isRudimentary_powerset⟩

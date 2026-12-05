@@ -362,13 +362,17 @@ lemma val_mem (x : NonUnitalK0 A) :
 
 /-- The underlying element of `0 : NonUnitalK0 A` is `0`. -/
 @[simp] lemma val_zero : (0 : NonUnitalK0 A).val = 0 := rfl
+
 /-- The underlying element of a sum in `NonUnitalK0 A` is the sum of underlying elements. -/
 @[simp] lemma val_add (x y : NonUnitalK0 A) : (x + y).val = x.val + y.val := rfl
+
 /-- The underlying element of a difference in `NonUnitalK0 A` is the difference of underlying
 elements. -/
 @[simp] lemma val_sub (x y : NonUnitalK0 A) : (x - y).val = x.val - y.val := rfl
+
 /-- The underlying element of `-x` in `NonUnitalK0 A` is `-x.val`. -/
 @[simp] lemma val_neg (x : NonUnitalK0 A) : (-x).val = -x.val := rfl
+
 /-- Evaluation of `NonUnitalK0.incl A` returns the underlying element `x.val`. -/
 @[simp] lemma incl_apply (x : NonUnitalK0 A) : incl A x = x.val := rfl
 

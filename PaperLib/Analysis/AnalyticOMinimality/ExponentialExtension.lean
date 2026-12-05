@@ -33,6 +33,7 @@ namespace Real
 open FirstOrder Language Structure Cardinal
 
 private noncomputable abbrev L_anStar := realExpansion anStarFamily
+
 private noncomputable abbrev L_expLog := realExpansion anStarExpLogFamily
 
 /-! ### 1. Open Term and Formula Constructors for Partial 1-Types -/

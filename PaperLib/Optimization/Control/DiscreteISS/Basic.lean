@@ -199,13 +199,17 @@ theorem isDiscreteISSLyapunovAt_iff {f : E → D → E} {xStar : E} {V : E → �
 section ISSAPI
 variable {f : E → D → E} {xStar : E} {β β' : ℝ → ℝ → ℝ} {γ γ' : ℝ → ℝ}
 lemma IsDiscreteISSAt.isClassKL (h : IsDiscreteISSAt f xStar β γ) : ODE.IsClassKL β := h.1
+
 lemma IsDiscreteISSAt.isClassK (h : IsDiscreteISSAt f xStar β γ) : ODE.IsClassK γ := h.2.1
+
 lemma IsDiscreteISSAt.hasDiscreteISS (h : IsDiscreteISSAt f xStar β γ) : HasDiscreteISS f xStar :=
   ⟨β, γ, h⟩
+
 lemma IsDiscreteISSAt.norm_sub_le (h : IsDiscreteISSAt f xStar β γ) (x₀ : E) (d : ℕ → D)
     (hbdd : BddAbove (Set.range fun s ↦ ‖d s‖)) (t : ℕ) :
     ‖stateRollout (fun _ x u ↦ f x u) x₀ d t - xStar‖ ≤
       β ‖x₀ - xStar‖ t + γ (sSup (Set.range fun s ↦ ‖d s‖)) := h.2.2 x₀ d hbdd t
+
 lemma IsDiscreteISSAt.norm_sub_le_of_forall_le (h : IsDiscreteISSAt f xStar β γ) (x₀ : E)
     (d : ℕ → D) {M : ℝ} (hM : ∀ s : ℕ, ‖d s‖ ≤ M) (t : ℕ) :
     ‖stateRollout (fun _ x u ↦ f x u) x₀ d t - xStar‖ ≤ β ‖x₀ - xStar‖ t + γ M := by
@@ -214,16 +218,19 @@ lemma IsDiscreteISSAt.norm_sub_le_of_forall_le (h : IsDiscreteISSAt f xStar β �
   have hsl := csSup_le (Set.range_nonempty _) (by rintro _ ⟨s, rfl⟩; exact hM s)
   exact (h.norm_sub_le x₀ d hbdd t).trans
     (add_le_add le_rfl (h.isClassK.monotoneOn hsn (hsn.trans hsl) hsl))
+
 lemma IsDiscreteISSAt.norm_sub_le_zero_disturbance (h : IsDiscreteISSAt f xStar β γ) (x₀ : E)
     (t : ℕ) :
     ‖stateRollout (fun _ x u ↦ f x u) x₀ (fun _ ↦ (0 : D)) t - xStar‖ ≤ β ‖x₀ - xStar‖ t := by
   simpa [h.isClassK.map_zero] using
     h.norm_sub_le_of_forall_le x₀ (fun _ ↦ (0 : D)) (M := 0) (fun _ ↦ by simp) t
+
 lemma IsDiscreteISSAt.tendsto_zero_of_zero_disturbance (h : IsDiscreteISSAt f xStar β γ) (x₀ : E) :
     Tendsto (fun t : ℕ ↦ ‖stateRollout (fun _ x u ↦ f x u) x₀ (fun _ ↦ (0 : D)) t - xStar‖)
       atTop (𝓝 0) :=
   squeeze_zero (fun _ ↦ norm_nonneg _) (h.norm_sub_le_zero_disturbance x₀)
     ((h.isClassKL.tendsto_right (norm_nonneg _)).comp tendsto_natCast_atTop_atTop)
+
 lemma IsDiscreteISSAt.mono (h : IsDiscreteISSAt f xStar β γ) (hβ' : ODE.IsClassKL β')
     (hγ' : ODE.IsClassK γ') (hβ_le : ∀ r t, 0 ≤ r → 0 ≤ t → β r t ≤ β' r t)
     (hγ_le : ∀ r, 0 ≤ r → γ r ≤ γ' r) : IsDiscreteISSAt f xStar β' γ' :=
@@ -236,26 +243,34 @@ section LyapunovAPI
 variable {f : E → D → E} {xStar : E} {V : E → ℝ} {p_lo p_hi q σ : ℝ → ℝ}
 lemma IsDiscreteISSLyapunovAt.isClassKInf_lo
     (h : IsDiscreteISSLyapunovAt f xStar V p_lo p_hi q σ) : ODE.IsClassKInf p_lo := h.1
+
 lemma IsDiscreteISSLyapunovAt.isClassKInf_hi
     (h : IsDiscreteISSLyapunovAt f xStar V p_lo p_hi q σ) : ODE.IsClassKInf p_hi := h.2.1
+
 lemma IsDiscreteISSLyapunovAt.isClassKInf_q
     (h : IsDiscreteISSLyapunovAt f xStar V p_lo p_hi q σ) : ODE.IsClassKInf q := h.2.2.1
+
 lemma IsDiscreteISSLyapunovAt.isClassK_sigma
     (h : IsDiscreteISSLyapunovAt f xStar V p_lo p_hi q σ) : ODE.IsClassK σ := h.2.2.2.1
+
 lemma IsDiscreteISSLyapunovAt.lower
     (h : IsDiscreteISSLyapunovAt f xStar V p_lo p_hi q σ) (z : E) :
     p_lo ‖z‖ ≤ V z := (h.2.2.2.2.1 z).1
+
 lemma IsDiscreteISSLyapunovAt.upper
     (h : IsDiscreteISSLyapunovAt f xStar V p_lo p_hi q σ) (z : E) :
     V z ≤ p_hi ‖z‖ := (h.2.2.2.2.1 z).2
+
 lemma IsDiscreteISSLyapunovAt.nonneg
     (h : IsDiscreteISSLyapunovAt f xStar V p_lo p_hi q σ) (z : E) :
     0 ≤ V z := (h.isClassKInf_lo.isClassK.nonneg (norm_nonneg z)).trans (h.lower z)
+
 lemma IsDiscreteISSLyapunovAt.map_zero
     (h : IsDiscreteISSLyapunovAt f xStar V p_lo p_hi q σ) :
     V 0 = 0 := by
   have := h.lower 0; have := h.upper 0
   simp [h.1.isClassK.map_zero, h.2.1.isClassK.map_zero] at *; linarith
+
 lemma IsDiscreteISSLyapunovAt.step_le
     (h : IsDiscreteISSLyapunovAt f xStar V p_lo p_hi q σ)
     (x : E) (d : D) : V (f x d - xStar) - V (x - xStar) ≤ -q ‖x - xStar‖ + σ ‖d‖ :=

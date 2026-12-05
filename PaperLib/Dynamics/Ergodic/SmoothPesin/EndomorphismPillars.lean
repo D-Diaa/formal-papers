@@ -893,8 +893,11 @@ private lemma degThreeAnosovMatrixReal_mul_inv :
       simp [degThreeAnosovMatrixInv, degThreeAnosovMatrixReal]; norm_num
 
 private noncomputable def degThreeLamPos : ℝ := (5 + Real.sqrt 13) / 2
+
 private noncomputable def degThreeLamNeg : ℝ := (5 - Real.sqrt 13) / 2
+
 private noncomputable def degThreeVecPos : Fin 2 → ℝ := ![degThreeLamPos - 1, 1]
+
 private noncomputable def degThreeVecNeg : Fin 2 → ℝ := ![degThreeLamNeg - 1, 1]
 
 private lemma sqrt_13_gt_three : 3 < Real.sqrt 13 := by

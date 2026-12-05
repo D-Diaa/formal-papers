@@ -70,38 +70,71 @@ noncomputable def shephardToddRealization :
   | .G36 => groupG36 | .G37 => groupG37
 
 theorem shephardToddRealization_G4 : shephardToddRealization .G4 = groupG4 := by rfl
+
 theorem shephardToddRealization_G5 : shephardToddRealization .G5 = groupG5 := by rfl
+
 theorem shephardToddRealization_G6 : shephardToddRealization .G6 = groupG6 := by rfl
+
 theorem shephardToddRealization_G7 : shephardToddRealization .G7 = groupG7 := by rfl
+
 theorem shephardToddRealization_G8 : shephardToddRealization .G8 = groupG8 := by rfl
+
 theorem shephardToddRealization_G9 : shephardToddRealization .G9 = groupG9 := by rfl
+
 theorem shephardToddRealization_G10 : shephardToddRealization .G10 = groupG10 := by rfl
+
 theorem shephardToddRealization_G11 : shephardToddRealization .G11 = groupG11 := by rfl
+
 theorem shephardToddRealization_G12 : shephardToddRealization .G12 = groupG12 := by rfl
+
 theorem shephardToddRealization_G13 : shephardToddRealization .G13 = groupG13 := by rfl
+
 theorem shephardToddRealization_G14 : shephardToddRealization .G14 = groupG14 := by rfl
+
 theorem shephardToddRealization_G15 : shephardToddRealization .G15 = groupG15 := by rfl
+
 theorem shephardToddRealization_G16 : shephardToddRealization .G16 = groupG16 := by rfl
+
 theorem shephardToddRealization_G17 : shephardToddRealization .G17 = groupG17 := by rfl
+
 theorem shephardToddRealization_G18 : shephardToddRealization .G18 = groupG18 := by rfl
+
 theorem shephardToddRealization_G19 : shephardToddRealization .G19 = groupG19 := by rfl
+
 theorem shephardToddRealization_G20 : shephardToddRealization .G20 = groupG20 := by rfl
+
 theorem shephardToddRealization_G21 : shephardToddRealization .G21 = groupG21 := by rfl
+
 theorem shephardToddRealization_G22 : shephardToddRealization .G22 = groupG22 := by rfl
+
 theorem shephardToddRealization_G23 : shephardToddRealization .G23 = groupG23 := by rfl
+
 theorem shephardToddRealization_G24 : shephardToddRealization .G24 = groupG24 := by rfl
+
 theorem shephardToddRealization_G25 : shephardToddRealization .G25 = groupG25 := by rfl
+
 theorem shephardToddRealization_G26 : shephardToddRealization .G26 = groupG26 := by rfl
+
 theorem shephardToddRealization_G27 : shephardToddRealization .G27 = groupG27 := by rfl
+
 theorem shephardToddRealization_G28 : shephardToddRealization .G28 = groupG28 := by rfl
+
 theorem shephardToddRealization_G29 : shephardToddRealization .G29 = groupG29 := by rfl
+
 theorem shephardToddRealization_G30 : shephardToddRealization .G30 = groupG30 := by rfl
+
 theorem shephardToddRealization_G31 : shephardToddRealization .G31 = groupG31 := by rfl
+
 theorem shephardToddRealization_G32 : shephardToddRealization .G32 = groupG32 := by rfl
+
 theorem shephardToddRealization_G33 : shephardToddRealization .G33 = groupG33 := by rfl
+
 theorem shephardToddRealization_G34 : shephardToddRealization .G34 = groupG34 := by rfl
+
 theorem shephardToddRealization_G35 : shephardToddRealization .G35 = groupG35 := by rfl
+
 theorem shephardToddRealization_G36 : shephardToddRealization .G36 = groupG36 := by rfl
+
 theorem shephardToddRealization_G37 : shephardToddRealization .G37 = groupG37 := by rfl
 
 /-- Every Shephard–Todd exceptional primitive realization `shephardToddRealization P` is generated

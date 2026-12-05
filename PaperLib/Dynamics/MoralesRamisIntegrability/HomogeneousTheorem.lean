@@ -733,10 +733,13 @@ theorem exists_nontrivial_satisfiesMoralesRamisAt :
 
 private noncomputable def nullRatioPotential (q : Fin 2 → ℂ) : ℂ :=
   2 * (q 0 + Complex.I * q 1) * (q 0 - Complex.I * q 1)⁻¹
+
 private noncomputable def plusCoord : (Fin 2 → ℂ) →L[ℂ] ℂ :=
   ContinuousLinearMap.proj (R := ℂ) 0 + Complex.I • ContinuousLinearMap.proj (R := ℂ) 1
+
 private noncomputable def minusCoord : (Fin 2 → ℂ) →L[ℂ] ℂ :=
   ContinuousLinearMap.proj (R := ℂ) 0 - Complex.I • ContinuousLinearMap.proj (R := ℂ) 1
+
 private def nullCone : Set (Fin 2 → ℂ) := {q : Fin 2 → ℂ | minusCoord q ≠ 0}
 
 private lemma isOpenScalingCone_nullCone : IsOpenScalingCone nullCone :=
@@ -802,10 +805,13 @@ private lemma isDarbouxPoint_nullRatioPotential :
 
 private noncomputable def mpProj (i : Fin 2) : (Fin 2 → ℂ) × (Fin 2 → ℂ) →L[ℂ] ℂ :=
   (ContinuousLinearMap.proj (R := ℂ) i).comp (ContinuousLinearMap.fst ℂ (Fin 2 → ℂ) (Fin 2 → ℂ))
+
 private noncomputable def qpProj (i : Fin 2) : (Fin 2 → ℂ) × (Fin 2 → ℂ) →L[ℂ] ℂ :=
   (ContinuousLinearMap.proj (R := ℂ) i).comp (ContinuousLinearMap.snd ℂ (Fin 2 → ℂ) (Fin 2 → ℂ))
+
 @[simp] private lemma mpProj_apply (i : Fin 2) (z : (Fin 2 → ℂ) × (Fin 2 → ℂ)) :
     mpProj i z = z.1 i := rfl
+
 @[simp] private lemma qpProj_apply (i : Fin 2) (z : (Fin 2 → ℂ) × (Fin 2 → ℂ)) :
     qpProj i z = z.2 i := rfl
 

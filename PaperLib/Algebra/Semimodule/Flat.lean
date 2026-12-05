@@ -247,35 +247,43 @@ variable {R : Type u} [Semiring R] {J : Type v} [SmallCategory J] [IsFiltered J]
 private noncomputable def filteredColimACM : AddCommMonCat.{max v w} :=
   AddCommMonCat.FilteredColimits.colimit.{v, w}
     (F ⋙ forget₂ (SemimoduleCat R) AddCommMonCat.{max v w})
+
 private noncomputable def filteredColimMk : (Σ j, F.obj j) → filteredColimACM F :=
   fun x ↦ (F ⋙ forget (SemimoduleCat R)).ιColimitType x.1 x.2
+
 private theorem filteredColimMk_surjective (m : filteredColimACM F) :
     ∃ (j : J) (x : F.obj j), filteredColimMk F ⟨j, x⟩ = m :=
   (F ⋙ forget (SemimoduleCat R)).ιColimitType_jointly_surjective m
+
 private theorem filteredColimMk_eq (x y : Σ j, F.obj j)
     (h : ∃ (k : J) (f : x.1 ⟶ k) (g : y.1 ⟶ k), F.map f x.2 = F.map g y.2) :
     filteredColimMk F x = filteredColimMk F y :=
   Quot.eqvGen_sound (Types.FilteredColimit.eqvGen_colimitTypeRel_of_rel
     (F ⋙ forget (SemimoduleCat R)) x y h)
+
 private noncomputable instance instSMulFilteredColimACM : SMul R (filteredColimACM F) where
   smul r := Quot.lift (fun a : Σ j, F.obj j ↦ filteredColimMk F ⟨a.1, r • a.2⟩) fun a b h ↦ by
     obtain ⟨k, f, g, hfg⟩ :=
       Types.FilteredColimit.rel_of_colimitTypeRel (F ⋙ forget (SemimoduleCat R)) a b h
     have hfg' : (F.map f).hom a.2 = (F.map g).hom b.2 := hfg
     exact filteredColimMk_eq F _ _ ⟨k, f, g, by simpa only [map_smul] using congrArg (r • ·) hfg'⟩
+
 @[simp] private theorem filteredColim_smul_mk (r : R) (x : Σ j, F.obj j) :
     r • filteredColimMk F x = filteredColimMk F ⟨x.1, r • x.2⟩ := rfl
+
 private theorem filteredColim_zero_eq (j : J) :
     (0 : filteredColimACM F) = filteredColimMk F ⟨j, 0⟩ :=
   AddMonCat.FilteredColimits.colimit_zero_eq
     (F ⋙ forget₂ (SemimoduleCat R) AddCommMonCat.{max v w} ⋙
       forget₂ AddCommMonCat AddMonCat.{max v w}) j
+
 private theorem filteredColim_add_mk_eq (x y : Σ j, F.obj j) (k : J) (f : x.1 ⟶ k) (g : y.1 ⟶ k) :
     filteredColimMk F x + filteredColimMk F y =
       filteredColimMk F ⟨k, (F.map f).hom x.2 + (F.map g).hom y.2⟩ :=
   AddMonCat.FilteredColimits.colimit_add_mk_eq
     (F ⋙ forget₂ (SemimoduleCat R) AddCommMonCat.{max v w} ⋙
       forget₂ AddCommMonCat AddMonCat.{max v w}) x y k f g
+
 private noncomputable instance instModuleFilteredColimACM : Module R (filteredColimACM F) where
   one_smul x := by obtain ⟨j, x, rfl⟩ := filteredColimMk_surjective F x; simp
   mul_smul r s x := by obtain ⟨j, x, rfl⟩ := filteredColimMk_surjective F x; simp [mul_smul]
@@ -298,6 +306,7 @@ private noncomputable instance instModuleFilteredColimACM : Module R (filteredCo
     rw [filteredColim_smul_mk, filteredColim_smul_mk, filteredColim_smul_mk, add_smul,
       filteredColim_add_mk_eq F ⟨j, r • x⟩ ⟨j, s • x⟩ j (𝟙 j) (𝟙 j)]
     simp
+
 private noncomputable def filteredColimitCocone : Cocone F where
   pt := of R (filteredColimACM F)
   ι := { app := fun j ↦ ofHom
@@ -308,6 +317,7 @@ private noncomputable def filteredColimitCocone : Cocone F where
            ConcreteCategory.congr_hom ((forget AddCommMonCat).congr_map
              ((AddCommMonCat.FilteredColimits.colimitCocone.{v, w}
                (F ⋙ forget₂ (SemimoduleCat R) AddCommMonCat.{max v w})).ι.naturality u)) x }
+
 private noncomputable def filteredColimitDesc (t : Cocone F) :
     (filteredColimitCocone F).pt ⟶ t.pt :=
   let h := AddCommMonCat.FilteredColimits.colimitCoconeIsColimit.{v, w}
@@ -320,6 +330,7 @@ private noncomputable def filteredColimitDesc (t : Cocone F) :
   ofHom (X := of R (filteredColimACM F)) (Y := t.pt)
     { f with
       map_smul' := fun r x ↦ by obtain ⟨j, x, rfl⟩ := filteredColimMk_surjective F x; simp [hf] }
+
 private theorem ι_filteredColimitDesc (t : Cocone F) (j : J) :
     (filteredColimitCocone F).ι.app j ≫ filteredColimitDesc F t = t.ι.app j :=
   hom_ext <| LinearMap.ext fun x ↦
@@ -327,6 +338,7 @@ private theorem ι_filteredColimitDesc (t : Cocone F) (j : J) :
       ((AddCommMonCat.FilteredColimits.colimitCoconeIsColimit.{v, w}
         (F ⋙ forget₂ (SemimoduleCat R) AddCommMonCat.{max v w})).fac
           ((forget₂ (SemimoduleCat R) AddCommMonCat.{max v w}).mapCocone t) j)) x
+
 private noncomputable def filteredColimitCoconeIsColimit : IsColimit (filteredColimitCocone F) where
   desc := filteredColimitDesc F
   fac := ι_filteredColimitDesc F
@@ -334,8 +346,10 @@ private noncomputable def filteredColimitCoconeIsColimit : IsColimit (filteredCo
     obtain ⟨j, x, rfl⟩ := filteredColimMk_surjective F y
     exact (congrArg (fun k : F.obj j ⟶ t.pt ↦ k.hom x) (hm j)).trans
       (congrArg (fun k : F.obj j ⟶ t.pt ↦ k.hom x) (ι_filteredColimitDesc F t j)).symm
+
 private noncomputable instance instHasColimitFiltered : HasColimit F :=
   HasColimit.mk ⟨filteredColimitCocone F, filteredColimitCoconeIsColimit F⟩
+
 private noncomputable instance instPreservesFilteredColimitsForget :
     PreservesColimitsOfShape J (forget (SemimoduleCat.{max v w} R)) where
   preservesColimit := fun {G} ↦ by
@@ -356,16 +370,19 @@ private noncomputable instance instPreservesFilteredColimitsForget :
         (Types.TypeMax.colimitCoconeIsColimit _)
     exact Limits.comp_preservesColimit
       (forget₂ (SemimoduleCat.{max v w} R) AddCommMonCat.{max v w}) (forget AddCommMonCat.{max v w})
+
 private theorem isColimit_filtered_surjective {c : Cocone F} (hc : IsColimit c) (z : c.pt) :
     ∃ (j : J) (x : F.obj j), (c.ι.app j).hom x = z :=
   Types.jointly_surjective_of_isColimit
     (isColimitOfPreserves (forget (SemimoduleCat.{max v w} R)) hc) z
+
 private theorem isColimit_filtered_eq_iff {c : Cocone F} (hc : IsColimit c) {j : J}
     (x y : F.obj j) :
     (c.ι.app j).hom x = (c.ι.app j).hom y ↔
       ∃ (k : J) (u : j ⟶ k), (F.map u).hom x = (F.map u).hom y :=
   Types.FilteredColimit.isColimit_eq_iff'
     (isColimitOfPreserves (forget (SemimoduleCat.{max v w} R)) hc) x y
+
 private noncomputable def filteredColimLift {Q : Type w₁} [AddCommMonoid Q] [Module R Q]
     (g : ∀ j : J, F.obj j →ₗ[R] Q)
     (hg : ∀ ⦃j k : J⦄ (u : j ⟶ k) (x : F.obj j), g k ((F.map u).hom x) = g j x) :

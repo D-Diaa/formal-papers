@@ -96,21 +96,26 @@ convex and finite-dimensional with `x ∈ C`, this is the largest convex subset 
 in its relative interior. -/
 def intrinsicInteriorSubset (C : Set E) (x : E) : Set E :=
   {y ∈ C | ∃ ε : ℝ, 0 < ε ∧ x + ε • (x - y) ∈ C}
+
 /-- Definitional unfolding of `ConvexAnalysis.intrinsicInteriorSubset`. -/
 theorem intrinsicInteriorSubset_def (C : Set E) (x : E) :
     intrinsicInteriorSubset C x = {y ∈ C | ∃ ε : ℝ, 0 < ε ∧ x + ε • (x - y) ∈ C} := rfl
+
 /-- Membership characterization for `ConvexAnalysis.intrinsicInteriorSubset`. -/
 @[simp, grind =]
 theorem mem_intrinsicInteriorSubset_iff {C : Set E} {x y : E} :
     y ∈ intrinsicInteriorSubset C x ↔ y ∈ C ∧ ∃ ε : ℝ, 0 < ε ∧ x + ε • (x - y) ∈ C :=
   Iff.rfl
+
 /-- Every point `x ∈ C` belongs to `intrinsicInteriorSubset C x`. -/
 theorem self_mem_intrinsicInteriorSubset {C : Set E} {x : E} (hx : x ∈ C) :
     x ∈ intrinsicInteriorSubset C x :=
   ⟨hx, 1, zero_lt_one, by simpa using hx⟩
+
 /-- `intrinsicInteriorSubset C x` is contained in `C`. -/
 theorem intrinsicInteriorSubset_subset (C : Set E) (x : E) :
     intrinsicInteriorSubset C x ⊆ C := fun _ hy ↦ hy.1
+
 /-- For a convex set `C`, if `x ∉ C`, then `intrinsicInteriorSubset C x = ∅`. -/
 theorem intrinsicInteriorSubset_eq_empty_of_notMem {C : Set E} (hC : Convex ℝ C) {x : E}
     (hx : x ∉ C) : intrinsicInteriorSubset C x = ∅ := by
@@ -128,6 +133,7 @@ theorem intrinsicInteriorSubset_eq_empty_of_notMem {C : Set E} (hC : Convex ℝ 
       _ = x := by rw [div_self h1, one_smul]
   rw [← hx_eq]
   exact hC hyC hzC (by positivity) (by positivity) (by field_simp; ring)
+
 /-- If `C` is convex, then `intrinsicInteriorSubset C x` is convex for every `x`. -/
 theorem convex_intrinsicInteriorSubset {C : Set E} (hC : Convex ℝ C) (x : E) :
     Convex ℝ (intrinsicInteriorSubset C x) := by
@@ -177,6 +183,7 @@ theorem subset_intrinsicInteriorSubset_of_mem_intrinsicInterior {C A : Set E} {x
   obtain ⟨ε, hεA, hεpos⟩ := (((eventually_add_smul_mem_of_mem_intrinsicInterior hxA hv).filter_mono
     nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi 0))).exists
   exact ⟨hAC hyA, ε, mem_Ioi.mp hεpos, hAC hεA⟩
+
 /-- Every convex subset `A ⊆ C` with `x ∈ intrinsicInterior ℝ A` is contained in
 `intrinsicInteriorSubset C x`. -/
 theorem subset_intrinsicInteriorSubset_of_convex_of_mem_intrinsicInterior {C A : Set E} {x : E}
@@ -221,6 +228,7 @@ theorem mem_intrinsicInterior_intrinsicInteriorSubset {C : Set E} (hC : Convex �
       _ = x := by rw [div_self h1, one_smul]
   exact hB_conv.openSegment_intrinsicInterior_intrinsicClosure_subset_intrinsicInterior
     hy (subset_intrinsicClosure hzB) hx_seg
+
 /-- In a finite-dimensional real normed space, a point `x ∈ A` of a convex set `A` lies in
 `intrinsicInterior ℝ A` if and only if every `y ∈ A` extends past `x` inside `A`. -/
 theorem mem_intrinsicInterior_iff_forall_exists_pos_add_smul_mem {A : Set E} (hA : Convex ℝ A)
@@ -232,6 +240,7 @@ theorem mem_intrinsicInterior_iff_forall_exists_pos_add_smul_mem {A : Set E} (hA
   · have heq : intrinsicInteriorSubset A x = A :=
       Subset.antisymm (intrinsicInteriorSubset_subset A x) fun y hy ↦ ⟨hy, h y hy⟩
     simpa [heq] using mem_intrinsicInterior_intrinsicInteriorSubset hA hx
+
 /-- For a convex set `C` in a finite-dimensional real normed space and `x ∈ C`,
 `intrinsicInteriorSubset C x = C` holds if and only if `x ∈ intrinsicInterior ℝ C`. -/
 theorem intrinsicInteriorSubset_eq_self_iff_mem_intrinsicInterior {C : Set E} (hC : Convex ℝ C)

@@ -22,6 +22,11 @@ Differential Lyapunov contraction theory in time- and state-dependent Riemannian
 (2005), and Del Vecchio and Slotine (2012). All results are proved unconditionally under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
+The perturbation-bound theorems are formulated with an explicit `C²` homotopy `γ` in `S` connecting
+the nominal and perturbed trajectories and a directional variation hypothesis `hM_var` requiring
+`∂_x M` along the disturbance to be negative semidefinite on `S` (automatically satisfied for
+state-independent metrics).
+
 ## Main definitions
 
 - `Dynamics.metricForm`, `Dynamics.metricNormSq`: bilinear form `(u, v) ↦ uᵀ M v` and quadratic
@@ -37,14 +42,14 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - `Dynamics.isContractingOn_of_matrix_ineq`: symmetric matrix inequality criterion for differential
   Lyapunov contraction.
 - `Dynamics.contracting_perturbation_bound`: exponential perturbation robustness bound for strictly
-  contracting systems.
+  contracting systems (given a `C²` homotopy `γ` and `hM_var`).
 - `Dynamics.semiContracting_timeVarying_bound`, `Dynamics.semiContracting_perturbation_bound`:
   perturbation bounds for semi-contracting systems (`lam = 0`) with time-varying or constant
-  disturbance envelopes.
+  disturbance envelopes (given a `C²` homotopy `γ` and `hM_var`).
 - `Dynamics.local_contracting_ball_bound`: global forward-invariance and exponential trajectory
   bound on a closed ball from local contraction.
 - `Dynamics.partiallyContracting_perturbation_bound`: perturbation robustness for partially
-  contracting systems via a virtual contracting system.
+  contracting systems via a virtual contracting system (given a `C²` homotopy `γ` and `hM_var`).
 
 ## References
 
@@ -594,7 +599,11 @@ private lemma norm_sub_le_of_variational_bound
     (fun s hs ↦ hw_norm s (Set.Ioc_subset_Icc_self (by rwa [Set.uIoc_of_le zero_le_one] at hs)))
   rw [hftc, hγ_one t ht, hγ_zero t ht, norm_sub_rev] at hint; simpa using hint
 
-/-- **Perturbation robustness of contracting systems** (Lohmiller and Slotine 1998, Section 3.7). -/
+/-- **Perturbation robustness of contracting systems** (Lohmiller and Slotine 1998, Section 3.7).
+Assumes an explicit `C²` homotopy `γ` in `S` connecting the nominal trajectory `x` to the perturbed
+trajectory `x_p`, and a directional variation condition `hM_var` requiring the spatial derivative
+`∂_x M` along the disturbance to be negative semidefinite on `S` (automatically satisfied when `M`
+is state-independent). -/
 theorem contracting_perturbation_bound
     {f d : EuclideanSpace ℝ (Fin m) → ℝ → EuclideanSpace ℝ (Fin m)}
     {M : EuclideanSpace ℝ (Fin m) → ℝ → Matrix (Fin m) (Fin m) ℝ}
@@ -645,7 +654,10 @@ theorem contracting_perturbation_bound
   exact (norm_sub_le_of_variational_bound hμ_min hμ_le hχ hB_nn hM_bounds hγ_smooth hγ_mem
     hγ_zero hγ_one ht hV_bound).trans_eq (by ring)
 
-/-- **Semi-contracting perturbation bound with time-varying disturbance envelope**. -/
+/-- **Semi-contracting perturbation bound with time-varying disturbance envelope**.
+Assumes an explicit `C²` homotopy `γ` in `S` connecting `x` and `x_p`, and a directional variation
+condition `hM_var` requiring the spatial derivative `∂_x M` along the disturbance to be negative
+semidefinite on `S` (automatically satisfied when `M` is state-independent). -/
 theorem semiContracting_timeVarying_bound
     {f d : EuclideanSpace ℝ (Fin m) → ℝ → EuclideanSpace ℝ (Fin m)}
     {M : EuclideanSpace ℝ (Fin m) → ℝ → Matrix (Fin m) (Fin m) ℝ}
@@ -715,7 +727,10 @@ theorem semiContracting_timeVarying_bound
   exact (norm_sub_le_of_variational_bound hμ_min hμ_le hχ hB_nn hM_bounds hγ_smooth hγ_mem
     hγ_zero hγ_one ⟨hT, le_rfl⟩ hV_bound).trans_eq (by ring)
 
-/-- **Semi-contracting perturbation bound with constant disturbance bound**. -/
+/-- **Semi-contracting perturbation bound with constant disturbance bound**.
+Assumes an explicit `C²` homotopy `γ` in `S` connecting `x` and `x_p`, and a directional variation
+condition `hM_var` requiring the spatial derivative `∂_x M` along the disturbance to be negative
+semidefinite on `S` (automatically satisfied when `M` is state-independent). -/
 theorem semiContracting_perturbation_bound
     {f d : EuclideanSpace ℝ (Fin m) → ℝ → EuclideanSpace ℝ (Fin m)}
     {M : EuclideanSpace ℝ (Fin m) → ℝ → Matrix (Fin m) (Fin m) ℝ}
@@ -860,7 +875,11 @@ theorem local_contracting_ball_bound
     linarith
   exact ⟨h_inv, fun t ht ↦ h_rob t ht (fun τ hτ ↦ ⟨hx_closed τ hτ.1, h_inv τ hτ.1⟩) t ⟨ht, le_rfl⟩⟩
 
-/-- **Partial contraction perturbation robustness** (Wang and Slotine 2005). -/
+/-- **Partial contraction perturbation robustness** (Wang and Slotine 2005).
+Assumes an explicit `C²` homotopy `γ` in `S` connecting `x` and `x_p` via the virtual system, and
+a directional variation condition `hM_var` requiring the spatial derivative `∂_x M` along the
+disturbance to be negative semidefinite on `S` (automatically satisfied when `M` is
+state-independent). -/
 theorem partiallyContracting_perturbation_bound
     {f d : EuclideanSpace ℝ (Fin m) → ℝ → EuclideanSpace ℝ (Fin m)}
     {g : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m) → ℝ → EuclideanSpace ℝ (Fin m)}

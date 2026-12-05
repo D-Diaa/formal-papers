@@ -67,20 +67,28 @@ private lemma realize_bvar_wt {M : Type*} [Language.arithmetic.Structure M] {n :
     (xs : Fin n → M) (i : Fin n) :
     Term.realize (Sum.elim Empty.elim xs) (&i : Language.arithmetic.Term (Empty ⊕ Fin n)) =
       xs i := rfl
+
 private lemma fin_snoc_0_wt {α : Type*} (x : α) : Fin.snoc (default : Fin 0 → α) x = ![x] := by
   ext i; fin_cases i; rfl
+
 private lemma fin_snoc_1_wt {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_2_wt {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_3_wt {α : Type*} (a b c d : α) : Fin.snoc ![a, b, c] d = ![a, b, c, d] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_4_wt {α : Type*} (a b c d e : α) :
     Fin.snoc ![a, b, c, d] e = ![a, b, c, d, e] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_5_wt {α : Type*} (a b c d e f : α) :
     Fin.snoc ![a, b, c, d, e] f = ![a, b, c, d, e, f] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_6_wt {α : Type*} (a b c d e f g : α) :
     Fin.snoc ![a, b, c, d, e, f] g = ![a, b, c, d, e, f, g] := by ext i; fin_cases i <;> rfl
+
 private lemma realize_subst3_wt {M : Type*} [Language.arithmetic.Structure M] {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty 3)
     (t₀ t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
@@ -88,6 +96,7 @@ private lemma realize_subst3_wt {M : Type*} [Language.arithmetic.Structure M] {n
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs),
         t₂.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (by ext k; fin_cases k <;> rfl))
+
 private lemma realize_subst4_wt {M : Type*} [Language.arithmetic.Structure M] {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty 4)
     (t₀ t₁ t₂ t₃ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
@@ -95,8 +104,10 @@ private lemma realize_subst4_wt {M : Type*} [Language.arithmetic.Structure M] {n
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs),
         t₂.realize (Sum.elim Empty.elim xs), t₃.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (by ext k; fin_cases k <;> rfl))
+
 private lemma isOrderDelta0_term_le_wt {k : ℕ} (t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin k)) :
     (t₁.le t₂).IsOrderDelta0 := (BoundedFormula.IsAtomic.rel leSymb ![t₁, t₂]).isOrderDelta0
+
 private lemma isOrderDelta0_term_lt_wt {k : ℕ} (t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin k)) :
     (t₁.lt t₂).IsOrderDelta0 :=
   (isOrderDelta0_term_le_wt t₁ t₂).inf (isOrderDelta0_term_le_wt t₂ t₁).not

@@ -56,21 +56,26 @@ section PowerCalibrator
 lemma powerPToECalibrator_def (κ u : ℝ) :
     powerPToECalibrator κ u =
       if 0 < u ∧ u ≤ 1 then ENNReal.ofReal (κ * u ^ (κ - 1)) else if u ≤ 0 then ⊤ else 0 := rfl
+
 /-- For `u ≤ 0`, `powerPToECalibrator κ u = ⊤`. -/
 @[grind =] lemma powerPToECalibrator_of_nonpos (κ : ℝ) {u : ℝ} (hu : u ≤ 0) :
     powerPToECalibrator κ u = ⊤ := by
   rw [powerPToECalibrator_def, ite_eq_right (fun h ↦ not_lt_of_ge hu h.1), ite_eq_left hu]
+
 /-- At `u = 0`, `powerPToECalibrator κ 0 = ⊤`. -/
 @[simp, grind =] lemma powerPToECalibrator_zero (κ : ℝ) : powerPToECalibrator κ 0 = ⊤ :=
   powerPToECalibrator_of_nonpos κ le_rfl
+
 /-- On `Set.Ioc (0 : ℝ) 1`, `powerPToECalibrator κ u = ENNReal.ofReal (κ * u ^ (κ - 1))`. -/
 @[grind =] lemma powerPToECalibrator_of_mem_Ioc (κ : ℝ) {u : ℝ} (hu : u ∈ Set.Ioc (0 : ℝ) 1) :
     powerPToECalibrator κ u = ENNReal.ofReal (κ * u ^ (κ - 1)) := by
   rw [powerPToECalibrator_def, ite_eq_left ⟨hu.1, hu.2⟩]
+
 /-- At `u = 1`, `powerPToECalibrator κ 1 = ENNReal.ofReal κ`. -/
 @[simp, grind =] lemma powerPToECalibrator_one (κ : ℝ) :
     powerPToECalibrator κ 1 = ENNReal.ofReal κ := by
   rw [powerPToECalibrator_of_mem_Ioc κ ⟨zero_lt_one, le_rfl⟩, Real.one_rpow, mul_one]
+
 /-- For `1 < u`, `powerPToECalibrator κ u = 0`. -/
 @[grind =] lemma powerPToECalibrator_of_gt_one (κ : ℝ) {u : ℝ} (hu : 1 < u) :
     powerPToECalibrator κ u = 0 := by
@@ -163,12 +168,15 @@ equal to `ENNReal.ofReal (1 / (2 * Real.sqrt u))` for `u ∈ Set.Ioc (0 : ℝ) 1
 /-- Definitional expansion of `shaferPToECalibrator`. -/
 lemma shaferPToECalibrator_def (u : ℝ) :
     shaferPToECalibrator u = powerPToECalibrator (1 / 2) u := rfl
+
 /-- At `u = 0`, `shaferPToECalibrator 0 = ⊤`. -/
 @[simp, grind =] lemma shaferPToECalibrator_zero : shaferPToECalibrator 0 = ⊤ :=
   powerPToECalibrator_zero (1 / 2)
+
 /-- At `u = 1`, `shaferPToECalibrator 1 = ENNReal.ofReal (1 / 2)`. -/
 @[simp, grind =] lemma shaferPToECalibrator_one : shaferPToECalibrator 1 = ENNReal.ofReal (1 / 2) :=
   powerPToECalibrator_one (1 / 2)
+
 /-- Square-root formula `shaferPToECalibrator u = ENNReal.ofReal (1 / (2 * Real.sqrt u))` on
 `Set.Ioc (0 : ℝ) 1`. -/
 theorem shaferPToECalibrator_of_mem_Ioc {u : ℝ} (hu : u ∈ Set.Ioc (0 : ℝ) 1) :
@@ -176,10 +184,12 @@ theorem shaferPToECalibrator_of_mem_Ioc {u : ℝ} (hu : u ∈ Set.Ioc (0 : ℝ) 
   rw [shaferPToECalibrator_def, powerPToECalibrator_of_mem_Ioc _ hu]; congr 1
   rw [show (1 : ℝ) / 2 - 1 = -((1 : ℝ) / 2) by ring, Real.rpow_neg hu.1.le, ← Real.sqrt_eq_rpow]
   ring
+
 /-- **Shafer's square-root calibrator is admissible**. -/
 theorem isAdmissiblePToECalibrator_shaferPToECalibrator :
     IsAdmissiblePToECalibrator shaferPToECalibrator :=
   isAdmissiblePToECalibrator_powerPToECalibrator ⟨by norm_num, by norm_num⟩
+
 /-- Shafer's square-root calibrator `shaferPToECalibrator` is a p-to-e calibrator. -/
 lemma isPToECalibrator_shaferPToECalibrator : IsPToECalibrator shaferPToECalibrator :=
   isAdmissiblePToECalibrator_shaferPToECalibrator.isPToECalibrator
@@ -208,22 +218,27 @@ lemma vovkWangRecipCalibrator_def (κ u : ℝ) :
         ENNReal.ofReal
           (u * (-Real.log u) ^ (1 + κ) / (κ * TauCeti.lowerIncompleteGamma (1 + κ) (-Real.log u)))
       else ENNReal.ofReal ((1 + κ) / κ) := rfl
+
 /-- For `u ≤ 0`, `vovkWangRecipCalibrator κ u = 0`. -/
 @[grind =] lemma vovkWangRecipCalibrator_of_nonpos (κ : ℝ) {u : ℝ} (hu : u ≤ 0) :
     vovkWangRecipCalibrator κ u = 0 := by rw [vovkWangRecipCalibrator_def, ite_eq_left hu]
+
 /-- At `u = 0`, `vovkWangRecipCalibrator κ 0 = 0`. -/
 @[simp, grind =] lemma vovkWangRecipCalibrator_zero (κ : ℝ) : vovkWangRecipCalibrator κ 0 = 0 :=
   vovkWangRecipCalibrator_of_nonpos κ le_rfl
+
 /-- Lower incomplete-gamma ratio formula for `vovkWangRecipCalibrator κ u` on `(0, 1)`. -/
 @[grind =] lemma vovkWangRecipCalibrator_of_mem_Ioo (κ : ℝ) {u : ℝ} (hu : u ∈ Set.Ioo (0 : ℝ) 1) :
     vovkWangRecipCalibrator κ u = ENNReal.ofReal
       (u * (-Real.log u) ^ (1 + κ) / (κ * TauCeti.lowerIncompleteGamma (1 + κ) (-Real.log u))) := by
   rw [vovkWangRecipCalibrator_def, ite_eq_right (not_le.mpr hu.1), ite_eq_left hu.2]
+
 /-- For `1 ≤ u`, `vovkWangRecipCalibrator κ u = ENNReal.ofReal ((1 + κ) / κ)`. -/
 @[grind =] lemma vovkWangRecipCalibrator_of_one_le (κ : ℝ) {u : ℝ} (hu : 1 ≤ u) :
     vovkWangRecipCalibrator κ u = ENNReal.ofReal ((1 + κ) / κ) := by
   rw [vovkWangRecipCalibrator_def, ite_eq_right (not_le.mpr (zero_lt_one.trans_le hu)),
     ite_eq_right (not_lt.mpr hu)]
+
 /-- At `u = 1`, `vovkWangRecipCalibrator κ 1 = ENNReal.ofReal ((1 + κ) / κ)`. -/
 @[simp, grind =] lemma vovkWangRecipCalibrator_one (κ : ℝ) :
     vovkWangRecipCalibrator κ 1 = ENNReal.ofReal ((1 + κ) / κ) :=
@@ -237,6 +252,7 @@ private lemma integrableOn_rpow_mul_rpow_sub_one {κ u : ℝ} (hκ : 0 < κ) (hu
     rw [funext fun v ↦ Real.rpow_def_of_pos hu (v - 1)]
     exact Real.continuous_exp.comp (continuous_const.mul (continuous_id.sub continuous_const))
   exact (hv1.mul hv2.continuousOn).integrableOn_Icc.mono_set Ioo_subset_Icc_self
+
 private lemma lowerIncompleteGamma_neg_log_eq (κ : ℝ) {u : ℝ} (hu : u ∈ Set.Ioo (0 : ℝ) 1) :
     TauCeti.lowerIncompleteGamma (1 + κ) (-Real.log u) =
       u * (-Real.log u) ^ (1 + κ) * ∫ v in Set.Ioo (0 : ℝ) 1, v ^ κ * u ^ (v - 1) := by
@@ -260,6 +276,7 @@ private lemma lowerIncompleteGamma_neg_log_eq (κ : ℝ) {u : ℝ} (hu : u ∈ S
   rw [hcongr, intervalIntegral.integral_const_mul, intervalIntegral.integral_of_le zero_le_one,
     integral_Ioc_eq_integral_Ioo, ← mul_assoc]
   congr 1; rw [Real.rpow_add hz 1 κ, Real.rpow_one]; ring
+
 private lemma setIntegral_Ioo_pos_of_forall_pos {f : ℝ → ℝ}
     (hf_int : IntegrableOn f (Set.Ioo (0 : ℝ) 1)) (hf_pos : ∀ v ∈ Set.Ioo (0 : ℝ) 1, 0 < f v) :
     0 < ∫ v in Set.Ioo (0 : ℝ) 1, f v := by
@@ -268,6 +285,7 @@ private lemma setIntegral_Ioo_pos_of_forall_pos {f : ℝ → ℝ}
   · have hsup : Function.support f ∩ Set.Ioo 0 1 = Set.Ioo 0 1 :=
       Set.ext fun v ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨(hf_pos v h).ne', h⟩⟩
     rw [hsup, Real.volume_Ioo]; norm_num
+
 private lemma vovkWang_beta_integral_pos {κ u : ℝ} (hκ : 0 < κ) (hu : 0 < u) :
     0 < ∫ v in Set.Ioo (0 : ℝ) 1, v ^ κ * u ^ (v - 1) :=
   setIntegral_Ioo_pos_of_forall_pos (integrableOn_rpow_mul_rpow_sub_one hκ hu) fun _ hv ↦
@@ -412,19 +430,23 @@ theorem isAdmissibleReciprocalCalibrator_vovkWangRecipCalibrator {κ : ℝ} (hκ
   ⟨(strictMonoOn_vovkWangRecipCalibrator hκ).monotoneOn, vovkWangRecipCalibrator_zero κ,
     fun _ hu ↦ continuousWithinAt_vovkWangRecipCalibrator hκ hu,
     setLIntegral_inv_vovkWangRecipCalibrator_Ioo hκ⟩
+
 /-- For every `0 < κ`, `vovkWangRecipCalibrator κ` is a reciprocal contour calibrator. -/
 lemma isReciprocalCalibrator_vovkWangRecipCalibrator {κ : ℝ} (hκ : 0 < κ) :
     IsReciprocalCalibrator (vovkWangRecipCalibrator κ) :=
   (isAdmissibleReciprocalCalibrator_vovkWangRecipCalibrator hκ).isReciprocalCalibrator
+
 /-- **Admissibility of the Vovk–Wang direct p-to-e calibrator**: for every `0 < κ`,
 `fun u ↦ (vovkWangRecipCalibrator κ u)⁻¹` is an admissible p-to-e calibrator. -/
 theorem isAdmissiblePToECalibrator_inv_vovkWangRecipCalibrator {κ : ℝ} (hκ : 0 < κ) :
     IsAdmissiblePToECalibrator (fun u ↦ (vovkWangRecipCalibrator κ u)⁻¹) :=
   (isAdmissibleReciprocalCalibrator_vovkWangRecipCalibrator hκ).isAdmissiblePToECalibrator_inv
+
 /-- For every `0 < κ`, `fun u ↦ (vovkWangRecipCalibrator κ u)⁻¹` is a p-to-e calibrator. -/
 lemma isPToECalibrator_inv_vovkWangRecipCalibrator {κ : ℝ} (hκ : 0 < κ) :
     IsPToECalibrator (fun u ↦ (vovkWangRecipCalibrator κ u)⁻¹) :=
   (isAdmissiblePToECalibrator_inv_vovkWangRecipCalibrator hκ).isPToECalibrator
+
 /-- Closed-form evaluation at `κ = 1`: for `u ∈ Set.Ioo (0 : ℝ) 1`,
 `vovkWangRecipCalibrator 1 u = ENNReal.ofReal (u * (Real.log u) ^ 2 / (1 - u + u * Real.log u))`. -/
 theorem vovkWangRecipCalibrator_one_left_of_mem_Ioo {u : ℝ} (hu : u ∈ Set.Ioo (0 : ℝ) 1) :

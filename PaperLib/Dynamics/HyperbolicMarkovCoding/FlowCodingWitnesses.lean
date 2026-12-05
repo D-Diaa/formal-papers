@@ -58,12 +58,15 @@ namespace Dynamics
 `UnitAddCircle`. -/
 @[expose] noncomputable def unitCircleCodingProj :
     TwoSidedMarkovSpace (FullRel (Fin 1)) × ℝ → UnitAddCircle := fun p ↦ (p.2 : UnitAddCircle)
+
 lemma unitCircleCodingProj_def : unitCircleCodingProj = fun p ↦ (p.2 : UnitAddCircle) := rfl
+
 @[simp, grind =] lemma unitCircleCodingProj_apply (p : TwoSidedMarkovSpace (FullRel (Fin 1)) × ℝ) :
     unitCircleCodingProj p = (p.2 : UnitAddCircle) := rfl
 
 private lemma eq_constTwoSidedFull_fin1 (u : TwoSidedMarkovSpace (FullRel (Fin 1))) :
     u = constTwoSidedFull (0 : Fin 1) := Subtype.ext (funext fun k ↦ Subsingleton.elim (u.1 k) 0)
+
 private lemma eq_volume_of_mp_rotFlow {μ : Measure UnitAddCircle} [IsProbabilityMeasure μ]
     (hμ : ∀ t : ℝ, MeasurePreserving (unitCircleRotFlow t) μ μ) :
     μ = (volume : Measure UnitAddCircle) := by
@@ -74,6 +77,7 @@ private lemma eq_volume_of_mp_rotFlow {μ : Measure UnitAddCircle} [IsProbabilit
   have hu := congrArg (fun ν : Measure UnitAddCircle ↦ ν Set.univ) hsmul
   rw [measure_univ, smul_apply, measure_univ, ENNReal.smul_def, smul_eq_mul, mul_one] at hu
   simpa [ENNReal.coe_eq_one.mp hu.symm] using hsmul
+
 /-- Constant-roof Bowen Markov suspension coding of `Dynamics.unitCircleRotFlow` on `UnitAddCircle`
 over the singleton full shift `FullRel (Fin 1)`. -/
 theorem isBowenMarkovCoding_unitCircleRotFlow :
@@ -132,8 +136,10 @@ private abbrev Plane2 : Type := EuclideanSpace ℝ (Fin 2)
 /-- Open subset $\mathbb{R}^2 \setminus \{0\}$ of `EuclideanSpace ℝ (Fin 2)`. -/
 @[expose] def puncturedPlaneOpen : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 2)) :=
   ⟨{(0 : EuclideanSpace ℝ (Fin 2))}ᶜ, isClosed_singleton.isOpen_compl⟩
+
 lemma puncturedPlaneOpen_def :
     puncturedPlaneOpen = ⟨{(0 : EuclideanSpace ℝ (Fin 2))}ᶜ, isClosed_singleton.isOpen_compl⟩ := rfl
+
 @[simp, grind =] lemma mem_puncturedPlaneOpen_iff (z : EuclideanSpace ℝ (Fin 2)) :
     z ∈ puncturedPlaneOpen ↔ z ≠ 0 := Iff.rfl
 
@@ -145,6 +151,7 @@ abbrev puncturedPlane : Type := puncturedPlaneOpen
     Bundle.ContMDiffRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ∞ (EuclideanSpace ℝ (Fin 2))
       (fun y : puncturedPlane ↦ TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) y) :=
   Bundle.ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle
+
 lemma puncturedPlaneMetric_def :
     puncturedPlaneMetric = Bundle.ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle := rfl
 
@@ -152,6 +159,7 @@ private noncomputable def tangentEquiv (x : puncturedPlane) :
     TangentSpace 𝓘(ℝ, Plane2) x ≃L[ℝ] Plane2 where
   toFun v := v; invFun v := v; map_add' _ _ := rfl; map_smul' _ _ := rfl
   continuous_toFun := continuous_id; continuous_invFun := continuous_id
+
 private lemma riemannianNorm_puncturedPlaneMetric (x : puncturedPlane)
     (v : TangentSpace 𝓘(ℝ, Plane2) x) :
     riemannianNorm puncturedPlaneMetric x v = ‖tangentEquiv x v‖ := by
@@ -160,18 +168,24 @@ private lemma riemannianNorm_puncturedPlaneMetric (x : puncturedPlane)
     Bundle.ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle_inner,
     show RiemannianBundle.g.inner x v v = ⟪v, v⟫ from rfl, ← norm_eq_sqrt_real_inner, h,
     norm_tangentSpace_vectorSpace, TauCeti.Manifold.tangentSpaceOpenEquiv_apply]; rfl
+
 private noncomputable def planarQuarterTurn : Plane2 →L[ℝ] Plane2 :=
   LinearMap.toContinuousLinearMap
     ⟨⟨fun z ↦ WithLp.toLp 2 ![-z 1, z 0], fun _ _ ↦ by ext i; fin_cases i <;> simp [add_comm]⟩,
       fun _ _ ↦ by ext i; fin_cases i <;> simp [mul_neg]⟩
+
 private lemma planarQuarterTurn_zero (z : Plane2) : planarQuarterTurn z 0 = -z 1 := rfl
+
 private lemma planarQuarterTurn_one (z : Plane2) : planarQuarterTurn z 1 = z 0 := rfl
+
 private lemma planarQuarterTurn_sq (z : Plane2) : planarQuarterTurn (planarQuarterTurn z) = -z := by
   ext i; fin_cases i <;> simp [planarQuarterTurn_zero, planarQuarterTurn_one]
+
 private lemma norm_planarQuarterTurn (z : Plane2) : ‖planarQuarterTurn z‖ = ‖z‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (by
     simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs,
       planarQuarterTurn_zero, planarQuarterTurn_one, neg_sq]; ring)
+
 private lemma inner_self_planarQuarterTurn (z : Plane2) : ⟪z, planarQuarterTurn z⟫ = 0 := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
   simp only [star_trivial, planarQuarterTurn_zero, planarQuarterTurn_one]; ring
@@ -250,24 +264,31 @@ theorem puncturedPlaneMetric_inducesRiemannianDistance :
 
 /-- Unit-circle limit cycle `unitCircleCycle = {x ∈ puncturedPlane | ‖x‖ = 1}`. -/
 @[expose] def unitCircleCycle : Set puncturedPlane := {x | ‖x.1‖ = 1}
+
 lemma unitCircleCycle_def : unitCircleCycle = {x : puncturedPlane | ‖x.1‖ = 1} := rfl
+
 @[simp, grind =] lemma mem_unitCircleCycle_iff {x : puncturedPlane} :
     x ∈ unitCircleCycle ↔ ‖x.1‖ = 1 := Iff.rfl
 
 /-- Canonical basepoint `(1, 0)` on `Dynamics.unitCircleCycle` inside `Dynamics.puncturedPlane`. -/
 @[expose] noncomputable def puncturedPlaneBasept : puncturedPlane :=
   ⟨WithLp.toLp 2 ![1, 0], fun h ↦ by have h0 := congrArg (fun v : Plane2 ↦ v 0) h; simp at h0⟩
+
 lemma puncturedPlaneBasept_def :
     puncturedPlaneBasept = ⟨WithLp.toLp 2 ![1, 0], puncturedPlaneBasept.2⟩ := rfl
+
 @[simp, grind =] lemma puncturedPlaneBasept_val_zero : puncturedPlaneBasept.1 0 = 1 := rfl
+
 @[simp, grind =] lemma puncturedPlaneBasept_val_one : puncturedPlaneBasept.1 1 = 0 := rfl
 
 private lemma basept_mem_cycle : puncturedPlaneBasept ∈ unitCircleCycle :=
   (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (by simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two])
+
 private lemma unitCircleCycle_sq_coords {x : puncturedPlane} (hx : x ∈ unitCircleCycle) :
     x.1 0 ^ 2 + x.1 1 ^ 2 = 1 := by
   have h := congrArg (· ^ 2) (mem_unitCircleCycle_iff.mp hx)
   simpa [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs] using h
+
 private lemma isCompact_unitCircleCycle : IsCompact unitCircleCycle := by
   rw [show unitCircleCycle = Subtype.val ⁻¹' Metric.sphere (0 : Plane2) 1 by ext x; simp]
   exact (Topology.IsInducing.subtypeVal.isCompact_preimage_iff fun z hz ↦ by
@@ -278,43 +299,55 @@ private lemma isCompact_unitCircleCycle : IsCompact unitCircleCycle := by
 
 private noncomputable def planarRotation (θ : ℝ) : Plane2 →L[ℝ] Plane2 :=
   Real.cos θ • ContinuousLinearMap.id ℝ Plane2 + Real.sin θ • planarQuarterTurn
+
 private lemma planarRotation_apply (θ : ℝ) (z : Plane2) :
     planarRotation θ z = Real.cos θ • z + Real.sin θ • planarQuarterTurn z := rfl
+
 private lemma planarRotation_apply_zero (θ : ℝ) (z : Plane2) :
     planarRotation θ z 0 = Real.cos θ * z 0 - Real.sin θ * z 1 := by
   simp [planarRotation_apply, planarQuarterTurn_zero, sub_eq_add_neg]
+
 private lemma planarRotation_apply_one (θ : ℝ) (z : Plane2) :
     planarRotation θ z 1 = Real.sin θ * z 0 + Real.cos θ * z 1 := by
   simp [planarRotation_apply, planarQuarterTurn_one, add_comm]
+
 private lemma planarRotation_add (θ₁ θ₂ : ℝ) (z : Plane2) :
     planarRotation (θ₁ + θ₂) z = planarRotation θ₁ (planarRotation θ₂ z) := by
   simp only [planarRotation_apply, map_add, map_smul, planarQuarterTurn_sq, Real.cos_add,
     Real.sin_add]; module
+
 private lemma norm_planarRotation (θ : ℝ) (z : Plane2) : ‖planarRotation θ z‖ = ‖z‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (by
     simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs,
       planarRotation_apply_zero, planarRotation_apply_one]
     nlinarith [Real.cos_sq_add_sin_sq θ, sq_nonneg (z 0), sq_nonneg (z 1)])
+
 private lemma hasDerivAt_planarRotation (z : Plane2) (θ : ℝ) :
     HasDerivAt (fun s : ℝ ↦ planarRotation s z) (planarQuarterTurn (planarRotation θ z)) θ :=
   (((Real.hasDerivAt_cos θ).smul_const z).add
     ((Real.hasDerivAt_sin θ).smul_const (planarQuarterTurn z))).congr_deriv (by
       simp only [planarRotation_apply, map_add, map_smul, planarQuarterTurn_sq]; module)
+
 private noncomputable def radialScale (s : ℝ) (z : Plane2) : ℝ :=
   Real.exp (((Real.exp (-s) - 1) / 2) * Real.log (‖z‖ ^ 2))
+
 private noncomputable def spiralRaw (s : ℝ) (z : Plane2) : Plane2 :=
   radialScale s z • planarRotation s z
+
 private lemma spiralRaw_zero (z : Plane2) : spiralRaw 0 z = z := by
   simp [spiralRaw, radialScale, planarRotation_apply]
+
 private lemma norm_sq_spiralRaw (s : ℝ) {z : Plane2} (hz : z ≠ 0) :
     ‖spiralRaw s z‖ ^ 2 = Real.exp (Real.exp (-s) * Real.log (‖z‖ ^ 2)) := by
   rw [spiralRaw, norm_smul, norm_planarRotation, radialScale,
     Real.norm_of_nonneg (Real.exp_pos _).le, mul_pow, ← Real.exp_nat_mul]
   conv_lhs => arg 2; rw [← Real.exp_log (sq_pos_of_pos (norm_pos_iff.mpr hz))]
   rw [← Real.exp_add]; congr 1; push_cast; ring
+
 private lemma spiralRaw_ne_zero (s : ℝ) {z : Plane2} (hz : z ≠ 0) : spiralRaw s z ≠ 0 := fun h0 ↦ by
   have h := norm_sq_spiralRaw s hz; rw [h0, norm_zero, zero_pow two_ne_zero] at h
   exact (Real.exp_pos _).ne h
+
 private lemma spiralRaw_add (s₁ s₂ : ℝ) {z : Plane2} (hz : z ≠ 0) :
     spiralRaw (s₁ + s₂) z = spiralRaw s₁ (spiralRaw s₂ z) := by
   conv_lhs => rw [spiralRaw]
@@ -322,12 +355,15 @@ private lemma spiralRaw_add (s₁ s₂ : ℝ) {z : Plane2} (hz : z ≠ 0) :
   rw [map_smul, smul_smul, ← planarRotation_add]; congr 1
   rw [radialScale, radialScale, radialScale, norm_sq_spiralRaw s₂ hz, Real.log_exp, ← Real.exp_add]
   congr 1; rw [neg_add, Real.exp_add]; ring
+
 private lemma contDiff_norm_sq_plane : ContDiff ℝ ∞ (fun z : Plane2 ↦ ‖z‖ ^ 2) := by
   rw [show (fun z : Plane2 ↦ ‖z‖ ^ 2) = fun z ↦ ⟪z, z⟫ from
     funext fun z ↦ (real_inner_self_eq_norm_sq z).symm]
   exact ContDiff.inner ℝ contDiff_id contDiff_id
+
 private noncomputable def spiralVecFieldRaw (z : Plane2) : Plane2 :=
   (2 * Real.pi) • ((-(1 / 2 * Real.log (‖z‖ ^ 2))) • z + planarQuarterTurn z)
+
 private lemma contMDiff_unitPeriodSpiralRaw : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Plane2)) 𝓘(ℝ, Plane2) ∞
     (fun p : ℝ × puncturedPlane ↦ spiralRaw (2 * Real.pi * p.1) p.2.1) :=
   (((((((Real.contDiff_exp.comp contDiff_fst.neg).sub contDiff_const).div_const 2).contDiffOn).mul
@@ -339,6 +375,7 @@ private lemma contMDiff_unitPeriodSpiralRaw : ContMDiff (𝓘(ℝ, ℝ).prod �
         (planarQuarterTurn.contDiff.comp contDiff_snd))).contDiffOn).contMDiffOn.comp_contMDiff
     ((((contDiff_const.mul contDiff_id).contMDiff.comp contMDiff_fst).prodMk_space
       (contMDiff_subtype_val.comp contMDiff_snd))) fun p ↦ ⟨trivial, p.2.2⟩
+
 private lemma contMDiff_spiralSlice (t : ℝ) : ContMDiff 𝓘(ℝ, Plane2) 𝓘(ℝ, Plane2) ∞
     (fun x : puncturedPlane ↦ (⟨spiralRaw (2 * Real.pi * t) x.1, spiralRaw_ne_zero _ x.2⟩ :
       puncturedPlane)) :=
@@ -362,16 +399,20 @@ noncomputable def unitPeriodSpiralFlow (t : ℝ) :
 
 private lemma spiralFlow_val (t : ℝ) (x : puncturedPlane) :
     (unitPeriodSpiralFlow t x).1 = spiralRaw (2 * Real.pi * t) x.1 := rfl
+
 private lemma spiralFlow_val_mem (t : ℝ) {x : puncturedPlane} (hx : x ∈ unitCircleCycle) :
     (unitPeriodSpiralFlow t x).1 = planarRotation (2 * Real.pi * t) x.1 := by
   simp [spiralFlow_val, spiralRaw, radialScale, mem_unitCircleCycle_iff.mp hx]
+
 private lemma spiralFlow_mem_cycle (t : ℝ) {x : puncturedPlane} (hx : x ∈ unitCircleCycle) :
     unitPeriodSpiralFlow t x ∈ unitCircleCycle := by
   rw [mem_unitCircleCycle_iff, spiralFlow_val_mem t hx, norm_planarRotation,
     mem_unitCircleCycle_iff.mp hx]
+
 private lemma spiralFlow_one_mem {x : puncturedPlane} (hx : x ∈ unitCircleCycle) :
     unitPeriodSpiralFlow 1 x = x := Subtype.ext <| by
   rw [spiralFlow_val_mem 1 hx, mul_one, planarRotation_apply]; simp
+
 private lemma dist_spiralFlow_mem (t : ℝ) {x y : puncturedPlane}
     (hx : x ∈ unitCircleCycle) (hy : y ∈ unitCircleCycle) :
     dist (unitPeriodSpiralFlow t x) (unitPeriodSpiralFlow t y) = dist x y := by
@@ -384,20 +425,24 @@ lemma unitPeriodSpiralFlow_val_zero (t : ℝ) (x : puncturedPlane) :
       Real.exp (((Real.exp (-(2 * Real.pi * t)) - 1) / 2) * Real.log (‖x.1‖ ^ 2)) *
         (Real.cos (2 * Real.pi * t) * x.1 0 - Real.sin (2 * Real.pi * t) * x.1 1) := by
   simp [spiralFlow_val, spiralRaw, radialScale, planarRotation_apply_zero]
+
 /-- Coordinate-$1$ evaluation of `Dynamics.unitPeriodSpiralFlow`. -/
 lemma unitPeriodSpiralFlow_val_one (t : ℝ) (x : puncturedPlane) :
     (unitPeriodSpiralFlow t x).1 1 =
       Real.exp (((Real.exp (-(2 * Real.pi * t)) - 1) / 2) * Real.log (‖x.1‖ ^ 2)) *
         (Real.sin (2 * Real.pi * t) * x.1 0 + Real.cos (2 * Real.pi * t) * x.1 1) := by
   simp [spiralFlow_val, spiralRaw, radialScale, planarRotation_apply_one]
+
 /-- On `Dynamics.unitCircleCycle`, `Dynamics.unitPeriodSpiralFlow` preserves the cycle. -/
 lemma unitPeriodSpiralFlow_mem_unitCircleCycle (t : ℝ) {x : puncturedPlane}
     (hx : x ∈ unitCircleCycle) : unitPeriodSpiralFlow t x ∈ unitCircleCycle :=
   spiralFlow_mem_cycle t hx
+
 /-- Every point of `Dynamics.unitCircleCycle` is fixed by the time-$1$ spiral flow. -/
 lemma unitPeriodSpiralFlow_one_of_mem_unitCircleCycle {x : puncturedPlane}
     (hx : x ∈ unitCircleCycle) : unitPeriodSpiralFlow 1 x = x :=
   spiralFlow_one_mem hx
+
 /-- Radial norm evolution under `Dynamics.unitPeriodSpiralFlow`. -/
 lemma norm_sq_unitPeriodSpiralFlow (t : ℝ) (x : puncturedPlane) :
     ‖(unitPeriodSpiralFlow t x).1‖ ^ 2 =
@@ -408,9 +453,11 @@ lemma norm_sq_unitPeriodSpiralFlow (t : ℝ) (x : puncturedPlane) :
 `Dynamics.puncturedPlane`. -/
 noncomputable def unitPeriodSpiralVecField (x : puncturedPlane) :
     TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) x := (tangentEquiv x).symm (spiralVecFieldRaw x.1)
+
 private lemma spiralVecField_mem {x : puncturedPlane} (hx : x ∈ unitCircleCycle) :
     tangentEquiv x (unitPeriodSpiralVecField x) = (2 * Real.pi) • planarQuarterTurn x.1 := by
   simp [unitPeriodSpiralVecField, spiralVecFieldRaw, mem_unitCircleCycle_iff.mp hx]
+
 /-- Explicit formula for `Dynamics.unitPeriodSpiralVecField` in ambient Euclidean tangent
 coordinates via `TauCeti.Manifold.tangentSpaceOpenEquiv`. -/
 lemma tangentSpaceOpenEquiv_unitPeriodSpiralVecField (x : puncturedPlane) :
@@ -418,6 +465,7 @@ lemma tangentSpaceOpenEquiv_unitPeriodSpiralVecField (x : puncturedPlane) :
       ((2 * Real.pi) • ((-(1 / 2 * Real.log (‖x.1‖ ^ 2))) • x.1 +
         WithLp.toLp 2 ![-x.1 1, x.1 0]) : EuclideanSpace ℝ (Fin 2)) := by
   rw [TauCeti.Manifold.tangentSpaceOpenEquiv_apply]; rfl
+
 /-- Constant speed `2 * π` of `Dynamics.unitPeriodSpiralVecField` along
 `Dynamics.unitCircleCycle`. -/
 lemma riemannianNorm_unitPeriodSpiralVecField_of_mem_unitCircleCycle {x : puncturedPlane}
@@ -484,6 +532,7 @@ theorem isCrFlow_unitPeriodSpiralFlow :
 
 private noncomputable def radialSubbundle (x : puncturedPlane) :
     Submodule ℝ (TangentSpace 𝓘(ℝ, Plane2) x) := Submodule.span ℝ {(tangentEquiv x).symm x.1}
+
 private lemma mfderiv_spiralFlow_radial (t : ℝ) {x : puncturedPlane}
     (hx : x ∈ unitCircleCycle) (c : ℝ) :
     tangentEquiv (unitPeriodSpiralFlow t x) (mfderiv 𝓘(ℝ, Plane2) 𝓘(ℝ, Plane2)
@@ -518,6 +567,7 @@ private lemma mfderiv_spiralFlow_radial (t : ℝ) {x : puncturedPlane}
   simp only [ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, real_inner_self_eq_norm_sq,
     hx1, one_pow, mul_one, map_smul, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
     smul_eq_mul, s]; module
+
 private lemma isUniformlyHyperbolicFlowSet_unitPeriodSpiralFlow :
     IsUniformlyHyperbolicFlowSet unitPeriodSpiralFlow unitPeriodSpiralVecField
       puncturedPlaneMetric unitCircleCycle := by
@@ -580,18 +630,22 @@ private lemma isUniformlyHyperbolicFlowSet_unitPeriodSpiralFlow :
             Real.exp_zero, mul_one])⟩⟩
 
 private noncomputable def radialLogAbs (y : puncturedPlane) : ℝ := |Real.log (‖y.1‖ ^ 2)|
+
 private lemma continuous_radialLogAbs : Continuous radialLogAbs :=
   continuous_abs.comp <| ((continuous_norm.comp continuous_subtype_val).pow 2).log fun y ↦
     (sq_pos_of_pos (norm_pos_iff.mpr y.2)).ne'
+
 private lemma radialLogAbs_pos_of_notMem {x : puncturedPlane} (hx : x ∉ unitCircleCycle) :
     0 < radialLogAbs x := abs_pos.mpr fun h0 ↦ hx <| by
   have hp : 0 < ‖x.1‖ := norm_pos_iff.mpr x.2
   have he := congrArg Real.exp h0; rw [Real.exp_log (sq_pos_of_pos hp), Real.exp_zero] at he
   exact (sq_eq_sq₀ hp.le zero_le_one).mp (by simpa using he)
+
 private lemma radialLogAbs_flow (t : ℝ) (y : puncturedPlane) :
     radialLogAbs (unitPeriodSpiralFlow t y) = Real.exp (-(2 * Real.pi * t)) * radialLogAbs y := by
   dsimp only [radialLogAbs]
   rw [spiralFlow_val, norm_sq_spiralRaw _ y.2, Real.log_exp, abs_mul, abs_of_pos (Real.exp_pos _)]
+
 private lemma orbit_surj_unitCircleCycle {x : puncturedPlane} (hx : x ∈ unitCircleCycle) :
     ∃ s : ℝ, unitPeriodSpiralFlow s puncturedPlaneBasept = x := by
   let z : ℂ := ⟨x.1 0, x.1 1⟩
@@ -643,6 +697,7 @@ theorem isHyperbolicFlowBasicSet_unitPeriodSpiralFlow :
         dsimp only [t₀]; field_simp [Real.two_pi_pos.ne'],
       Real.exp_log (div_pos zero_lt_two hfx), div_mul_cancel₀ 2 hfx.ne']
   have hy1 : radialLogAbs y ≤ 1 := hcl hy_cl; linarith
+
 private lemma flowNonwanderingSet_unitPeriodSpiralFlow :
     flowNonwanderingSet (fun t x ↦ unitPeriodSpiralFlow t x) = unitCircleCycle := by
   have hcr := isCrFlow_unitPeriodSpiralFlow
@@ -678,15 +733,19 @@ theorem isAxiomAFlowBasicSet_unitPeriodSpiralFlow :
 private lemma periodic_spiralFlow_basept :
     Function.Periodic (fun s : ℝ ↦ unitPeriodSpiralFlow s puncturedPlaneBasept) 1 := fun s ↦ by
   dsimp only; rw [isCrFlow_unitPeriodSpiralFlow.add_apply, spiralFlow_one_mem basept_mem_cycle]
+
 private noncomputable def unitCircleToCycle : UnitAddCircle → puncturedPlane :=
   periodic_spiralFlow_basept.lift
+
 private lemma unitCircleToCycle_coe (s : ℝ) :
     unitCircleToCycle (s : UnitAddCircle) = unitPeriodSpiralFlow s puncturedPlaneBasept :=
   periodic_spiralFlow_basept.lift_coe s
+
 private lemma continuous_unitCircleToCycle : Continuous unitCircleToCycle :=
   continuous_coinduced_dom.mpr <| (isCrFlow_unitPeriodSpiralFlow.contMDiff.continuous.comp
     (continuous_id.prodMk (continuous_const (y := puncturedPlaneBasept)))).congr
       fun s ↦ (unitCircleToCycle_coe s).symm
+
 private lemma injective_unitCircleToCycle : Function.Injective unitCircleToCycle := by
   intro z₁ z₂ heq
   obtain ⟨s₁, hs₁, rfl⟩ := AddCircle.eq_coe_Ico z₁; obtain ⟨s₂, hs₂, rfl⟩ := AddCircle.eq_coe_Ico z₂
@@ -702,24 +761,30 @@ private lemma injective_unitCircleToCycle : Function.Injective unitCircleToCycle
   have h0 := (Real.cos_eq_one_iff_of_lt_of_lt (by nlinarith [Real.two_pi_pos, hs₁'.1, hs₂'.2])
     (by nlinarith [Real.two_pi_pos, hs₁'.2, hs₂'.1])).mp hc
   rw [sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_left Real.two_pi_pos.ne')]
+
 private lemma range_unitCircleToCycle : Set.range unitCircleToCycle = unitCircleCycle := by
   ext x; refine ⟨fun ⟨z, hz⟩ ↦ hz ▸ ?_, fun hx ↦ ?_⟩
   · obtain ⟨s, _, rfl⟩ := AddCircle.eq_coe_Ico z
     rw [unitCircleToCycle_coe]; exact spiralFlow_mem_cycle s basept_mem_cycle
   · obtain ⟨s, rfl⟩ := orbit_surj_unitCircleCycle hx
     exact ⟨(s : UnitAddCircle), unitCircleToCycle_coe s⟩
+
 private lemma spiralFlow_unitCircleToCycle (t : ℝ) (z : UnitAddCircle) :
     unitPeriodSpiralFlow t (unitCircleToCycle z) = unitCircleToCycle (unitCircleRotFlow t z) := by
   obtain ⟨s, _, rfl⟩ := AddCircle.eq_coe_Ico z
   rw [unitCircleRotFlow_apply, ← QuotientAddGroup.mk_add, unitCircleToCycle_coe,
     unitCircleToCycle_coe, isCrFlow_unitPeriodSpiralFlow.add_apply]
+
 private noncomputable def cycleHaarMeasure : Measure puncturedPlane :=
   Measure.map unitCircleToCycle (volume : Measure UnitAddCircle)
+
 private lemma isProbabilityMeasure_cycleHaarMeasure : IsProbabilityMeasure cycleHaarMeasure :=
   ⟨by rw [cycleHaarMeasure, Measure.map_apply continuous_unitCircleToCycle.measurable
     MeasurableSet.univ, preimage_univ, UnitAddCircle.measure_univ]⟩
+
 private lemma measurable_unitCircleRotFlow (t : ℝ) : Measurable (unitCircleRotFlow t) :=
   ((AddCircle.continuous_mk' 1).measurable.comp measurable_const).add measurable_id
+
 private lemma mp_spiralFlow_cycleHaarMeasure (t : ℝ) :
     MeasurePreserving (unitPeriodSpiralFlow t) cycleHaarMeasure cycleHaarMeasure :=
   ⟨(unitPeriodSpiralFlow t).continuous.measurable, by
@@ -731,13 +796,16 @@ private lemma mp_spiralFlow_cycleHaarMeasure (t : ℝ) :
       show unitCircleRotFlow t = fun x : UnitAddCircle ↦ (t : UnitAddCircle) + x from
         funext (unitCircleRotFlow_apply t),
       (measurePreserving_add_left (volume : Measure UnitAddCircle) (t : UnitAddCircle)).map_eq]⟩
+
 private lemma cycleHaarMeasure_compl_eq_zero : cycleHaarMeasure unitCircleCycleᶜ = 0 := by
   rw [cycleHaarMeasure, Measure.map_apply continuous_unitCircleToCycle.measurable
     isCompact_unitCircleCycle.isClosed.measurableSet.compl,
     show unitCircleToCycle ⁻¹' unitCircleCycleᶜ = ∅ by rw [← range_unitCircleToCycle]; ext z; simp,
     measure_empty]
+
 private lemma ae_spiralFlow_one_eq_id : ∀ᵐ x ∂cycleHaarMeasure, unitPeriodSpiralFlow 1 x = x :=
   (ae_iff.mpr cycleHaarMeasure_compl_eq_zero).mono fun _ hx ↦ spiralFlow_one_mem hx
+
 private lemma eq_cycleHaarMeasure_of_mp {μ : Measure puncturedPlane} [IsProbabilityMeasure μ]
     (hμ : ∀ t : ℝ, MeasurePreserving (unitPeriodSpiralFlow t) μ μ)
     (hsupp : μ unitCircleCycleᶜ = 0) : μ = cycleHaarMeasure := by
@@ -765,8 +833,10 @@ suspension space onto `Dynamics.unitCircleCycle` inside `Dynamics.puncturedPlane
 @[expose] noncomputable def unitCircleCycleCodingProj :
     TwoSidedMarkovSpace (FullRel (Fin 1)) × ℝ → puncturedPlane :=
   fun p ↦ unitPeriodSpiralFlow p.2 puncturedPlaneBasept
+
 lemma unitCircleCycleCodingProj_def :
     unitCircleCycleCodingProj = fun p ↦ unitPeriodSpiralFlow p.2 puncturedPlaneBasept := rfl
+
 @[simp, grind =] lemma unitCircleCycleCodingProj_apply
     (p : TwoSidedMarkovSpace (FullRel (Fin 1)) × ℝ) :
     unitCircleCycleCodingProj p = unitPeriodSpiralFlow p.2 puncturedPlaneBasept := rfl

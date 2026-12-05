@@ -455,15 +455,19 @@ namespace IsLocalAlphaPLOn
 /-- Exponent membership `α ∈ [1, 2]` extracted from `IsLocalAlphaPLOn`. -/
 theorem alpha_mem_Icc {α τ l : ℝ} {f : E → ℝ} {g : E → E} {U : Set E}
     (h : IsLocalAlphaPLOn α τ l f g U) : α ∈ Icc 1 2 := by exact h.1
+
 /-- Lower exponent bound `1 ≤ α` extracted from `IsLocalAlphaPLOn`. -/
 theorem one_le_alpha {α τ l : ℝ} {f : E → ℝ} {g : E → E} {U : Set E}
     (h : IsLocalAlphaPLOn α τ l f g U) : 1 ≤ α := by exact h.1.1
+
 /-- Upper exponent bound `α ≤ 2` extracted from `IsLocalAlphaPLOn`. -/
 theorem alpha_le_two {α τ l : ℝ} {f : E → ℝ} {g : E → E} {U : Set E}
     (h : IsLocalAlphaPLOn α τ l f g U) : α ≤ 2 := by exact h.1.2
+
 /-- Positivity `0 < τ` extracted from `IsLocalAlphaPLOn`. -/
 theorem tau_pos {α τ l : ℝ} {f : E → ℝ} {g : E → E} {U : Set E}
     (h : IsLocalAlphaPLOn α τ l f g U) : 0 < τ := by exact h.2.1
+
 /-- Pointwise inequality `f x - l ≤ τ * ‖g x‖ ^ α` on `U` extracted from `IsLocalAlphaPLOn`. -/
 theorem sub_le_mul_norm_rpow {α τ l : ℝ} {f : E → ℝ} {g : E → E} {U : Set E}
     (h : IsLocalAlphaPLOn α τ l f g U) {x : E} (hx : x ∈ U) :
@@ -552,12 +556,15 @@ namespace IsIsolatedLocalMinComponent
 /-- Nonemptiness of `M` extracted from `IsIsolatedLocalMinComponent`. -/
 theorem nonempty {f : E → ℝ} {M : Set E} (h : IsIsolatedLocalMinComponent f M) :
     M.Nonempty := by exact h.1
+
 /-- Connectedness of `M` extracted from `IsIsolatedLocalMinComponent`. -/
 theorem isConnected {f : E → ℝ} {M : Set E} (h : IsIsolatedLocalMinComponent f M) :
     IsConnected M := by exact h.2.1
+
 /-- Local-minimality inclusion `M ⊆ {x | IsLocalMin f x}`. -/
 theorem subset_localMin {f : E → ℝ} {M : Set E} (h : IsIsolatedLocalMinComponent f M) :
     M ⊆ {x | IsLocalMin f x} := by exact h.2.2.1
+
 /-- Isolating open neighborhood `U ⊇ M` satisfying `U ∩ {x | IsLocalMin f x} = M`. -/
 theorem exists_isOpen_inter_eq {f : E → ℝ} {M : Set E} (h : IsIsolatedLocalMinComponent f M) :
     ∃ U, IsOpen U ∧ M ⊆ U ∧ U ∩ {x | IsLocalMin f x} = M := by exact h.2.2.2
@@ -654,9 +661,11 @@ namespace IsLocalAlphaPL
 /-- Exponent membership `α ∈ [1, 2]` extracted from `IsLocalAlphaPL`. -/
 theorem alpha_mem_Icc {α τ : ℝ} {f : E → ℝ} {g : E → E} (h : IsLocalAlphaPL α τ f g) :
     α ∈ Icc 1 2 := by exact h.1
+
 /-- Positivity `0 < τ` extracted from `IsLocalAlphaPL`. -/
 theorem tau_pos {α τ : ℝ} {f : E → ℝ} {g : E → E} (h : IsLocalAlphaPL α τ f g) : 0 < τ := by
   exact h.2.1
+
 /-- Extraction of local `α`-PŁ open neighborhood around an isolated component `M`. -/
 theorem exists_isLocalAlphaPLOn {α τ : ℝ} {f : E → ℝ} {g : E → E} (h : IsLocalAlphaPL α τ f g)
     {M : Set E} (hM : IsIsolatedLocalMinComponent f M) :

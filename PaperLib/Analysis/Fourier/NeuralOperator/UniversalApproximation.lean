@@ -89,6 +89,7 @@ private theorem piLp_finset_sum_apply {ι α : Type*} (s : Finset ι)
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
 
 private def ϕCos {d : ℕ} (k : Fin d → ℤ) (x : UnitAddTorus (Fin d)) : ℝ := (mFourier (-k) x).re
+
 private def ϕSin {d : ℕ} (k : Fin d → ℤ) (x : UnitAddTorus (Fin d)) : ℝ := (mFourier (-k) x).im
 
 private theorem abs_ϕCos_le_one {d : ℕ} (k : Fin d → ℤ) (x : UnitAddTorus (Fin d)) :

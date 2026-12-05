@@ -72,17 +72,22 @@ lemma isCompactSeminorm_iff {n : E → ℝ} :
 
 /-- A compact seminorm vanishes at `0`. -/
 lemma IsCompactSeminorm.map_zero {n : E → ℝ} (hn : IsCompactSeminorm n) : n 0 = 0 := hn.1
+
 /-- A compact seminorm is everywhere nonnegative. -/
 lemma IsCompactSeminorm.nonneg {n : E → ℝ} (hn : IsCompactSeminorm n) (x : E) : 0 ≤ n x := hn.2.1 x
+
 /-- A compact seminorm is absolutely homogeneous. -/
 lemma IsCompactSeminorm.map_smul {n : E → ℝ} (hn : IsCompactSeminorm n) (c : ℝ) (x : E) :
     n (c • x) = |c| * n x := hn.2.2.1 c x
+
 /-- A compact seminorm is invariant under negation. -/
 lemma IsCompactSeminorm.map_neg {n : E → ℝ} (hn : IsCompactSeminorm n) (x : E) : n (-x) = n x := by
   simpa [neg_one_smul] using hn.map_smul (-1) x
+
 /-- A compact seminorm satisfies the triangle inequality. -/
 lemma IsCompactSeminorm.triangle {n : E → ℝ} (hn : IsCompactSeminorm n) (x y : E) :
     n (x + y) ≤ n x + n y := hn.2.2.2.1 x y
+
 /-- A compact seminorm satisfies `n (x - y) ≤ n x + n y`. -/
 lemma IsCompactSeminorm.sub_le {n : E → ℝ} (hn : IsCompactSeminorm n) (x y : E) :
     n (x - y) ≤ n x + n y := by simpa [sub_eq_add_neg, hn.map_neg] using hn.triangle x (-y)

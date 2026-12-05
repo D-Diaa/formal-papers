@@ -56,7 +56,9 @@ def riegerNishimuraSeq (a : H) : ℕ → H
     riegerNishimuraSeq a (n + 1) ⊔ (riegerNishimuraSeq a (n + 1) ⇨ riegerNishimuraSeq a n)
 
 @[simp, grind =] lemma riegerNishimuraSeq_zero (a : H) : riegerNishimuraSeq a 0 = a := rfl
+
 @[simp, grind =] lemma riegerNishimuraSeq_one (a : H) : riegerNishimuraSeq a 1 = a ⊔ aᶜ := rfl
+
 @[simp, grind =] lemma riegerNishimuraSeq_add_two (a : H) (n : ℕ) :
     riegerNishimuraSeq a (n + 2) =
       riegerNishimuraSeq a (n + 1) ⊔ (riegerNishimuraSeq a (n + 1) ⇨ riegerNishimuraSeq a n) := rfl
@@ -107,8 +109,10 @@ def riegerNishimuraTerm : ℕ → Term
       ((riegerNishimuraTerm (n + 1)).himp (riegerNishimuraTerm n))
 
 @[simp, grind =] lemma riegerNishimuraTerm_zero : riegerNishimuraTerm 0 = var 0 := rfl
+
 @[simp, grind =] lemma riegerNishimuraTerm_one :
     riegerNishimuraTerm 1 = (var 0).sup (var 0).compl := rfl
+
 @[simp, grind =] lemma riegerNishimuraTerm_add_two (n : ℕ) :
     riegerNishimuraTerm (n + 2) =
       (riegerNishimuraTerm (n + 1)).sup
@@ -182,6 +186,7 @@ def val {m : ℕ} (x : RnPoset m) : ℕ := x.toSubtype.1
 
 /-- Unfolding equation for `Order.RnPoset.val`. -/
 lemma val_def {m : ℕ} (x : RnPoset m) : x.val = x.toSubtype.1 := rfl
+
 @[simp, grind =] lemma val_mk {m : ℕ} (s : {x : ℕ // x = m + 1 ∨ x + 2 ≤ m + 1}) :
     (RnPoset.mk s).val = s.1 := rfl
 
@@ -233,6 +238,7 @@ def val {n : ℕ} (x : RnStarPoset n) : ℕ := x.toSubtype.1
 
 /-- Unfolding equation for `Order.RnStarPoset.val`. -/
 lemma val_def {n : ℕ} (x : RnStarPoset n) : x.val = x.toSubtype.1 := rfl
+
 @[simp, grind =] lemma val_mk {n : ℕ} (s : {x : ℕ // x ≤ 2 * n + 1}) :
     (RnStarPoset.mk s).val = s.1 := rfl
 

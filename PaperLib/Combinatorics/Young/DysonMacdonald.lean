@@ -81,18 +81,24 @@ open PowerSeries (coeff C X)
 open Equiv (Perm)
 
 private abbrev LaurentRing (t : ℕ) := AddMonoidAlgebra ℂ (Fin t → ℤ)
+
 private noncomputable def zMon {t : ℕ} (a : Fin t → ℤ) : LaurentRing t :=
   AddMonoidAlgebra.single a (1 : ℂ)
+
 private noncomputable def zVar {t : ℕ} (s : Fin t) : LaurentRing t := zMon (Pi.single s 1)
+
 private noncomputable def zRatio {t : ℕ} (s u : Fin t) : LaurentRing t :=
   zMon (Pi.single s 1 - Pi.single u 1)
+
 private theorem zMon_mul {t : ℕ} (a b : Fin t → ℤ) : zMon a * zMon b = zMon (a + b) := by
   simp [zMon]
+
 private theorem sum_card_Ioi (t : ℕ) : ∑ s : Fin t, (Ioi s).card = t.choose 2 := by
   rw [sum_congr rfl fun s _ ↦ Fin.card_Ioi s, Fin.sum_univ_eq_sum_range (fun i ↦ t - 1 - i) t]
   rcases t with _ | t'
   · simp
   · simpa [Nat.choose_two_right, sum_range_id] using sum_range_reflect (fun i : ℕ ↦ i) (t' + 1)
+
 private theorem pentagonalSeries_eq_qPochhammerInfSeries (R : Type*) [CommRing R] :
     PowerSeries.pentagonalSeries R = PowerSeries.qPochhammerInfSeries (X : R⟦X⟧) 1 := by
   let _ : TopologicalSpace R := ⊥; have _ : DiscreteTopology R := ⟨rfl⟩
@@ -105,6 +111,7 @@ private theorem pentagonalSeries_eq_qPochhammerInfSeries (R : Type*) [CommRing R
   ext n; exact tendsto_nhds_unique
     ((PowerSeries.WithPiTopology.continuous_coeff R n).continuousAt.tendsto.comp h1)
     ((PowerSeries.WithPiTopology.continuous_coeff R n).continuousAt.tendsto.comp h2)
+
 private theorem X_pow_dvd_pentagonalSeries_sub_prod {R : Type*} [CommRing R] (n : ℕ) :
     (X : R⟦X⟧) ^ (n + 1) ∣
       PowerSeries.pentagonalSeries R - ∏ k ∈ Icc 1 (n + 1), (1 - (X : R⟦X⟧) ^ k) := by
@@ -118,8 +125,10 @@ private theorem X_pow_dvd_pentagonalSeries_sub_prod {R : Type*} [CommRing R] (n 
         by have := mem_Icc.mp hk; omega⟩) (fun i _ ↦ by rw [pow_one, ← pow_succ'])
   rw [pentagonalSeries_eq_qPochhammerInfSeries, hbij]
   exact PowerSeries.X_pow_dvd_qPochhammerInfSeries_sub _ 1 (by decide) (Nat.lt_succ_self n)
+
 private noncomputable def binomSer (c : ℂ) (m : ℤ) : ℂ⟦X⟧ :=
   PowerSeries.mk fun j ↦ Ring.choose (m : ℂ) j * c ^ j
+
 private theorem binomSer_add (c : ℂ) (m k : ℤ) :
     binomSer c (m + k) = binomSer c m * binomSer c k := by
   ext j; rw [binomSer, PowerSeries.coeff_mk, PowerSeries.coeff_mul, Int.cast_add,
@@ -127,9 +136,11 @@ private theorem binomSer_add (c : ℂ) (m k : ℤ) :
   refine sum_congr rfl fun pq hpq ↦ ?_
   have hsum : pq.1 + pq.2 = j := HasAntidiagonal.mem_antidiagonal.mp hpq
   simp only [binomSer, PowerSeries.coeff_mk, ← hsum, pow_add]; ring
+
 private theorem binomSer_zero (c : ℂ) : binomSer c 0 = 1 := by
   ext j; rw [binomSer, PowerSeries.coeff_mk, Int.cast_zero, Ring.choose_zero_ite,
     PowerSeries.coeff_one]; split_ifs with h <;> simp [h]
+
 private theorem binomSer_one (c : ℂ) : binomSer c 1 = 1 + C c * X := by
   ext j; rw [binomSer, PowerSeries.coeff_mk, Int.cast_one, map_add, PowerSeries.coeff_one,
     PowerSeries.coeff_C_mul, PowerSeries.coeff_X]
@@ -140,6 +151,7 @@ private theorem binomSer_one (c : ℂ) : binomSer c 1 = 1 + C c * X := by
       simpa [Nat.choose_eq_zero_of_lt (by omega : 1 < j + 2)] using
         Ring.choose_natCast (R := ℂ) 1 (j + 2)
     simp [h0]
+
 private noncomputable def shiftHom (t : ℕ) : LaurentRing t →ₐ[ℂ] ℂ⟦X⟧ :=
   AddMonoidAlgebra.lift ℂ ℂ⟦X⟧ (Fin t → ℤ)
     { toFun := fun a ↦ ∏ s : Fin t, binomSer (s.1 : ℂ) (Multiplicative.toAdd a s)
@@ -147,20 +159,24 @@ private noncomputable def shiftHom (t : ℕ) : LaurentRing t →ₐ[ℂ] ℂ⟦X
       map_mul' := fun a b ↦ by
         rw [← prod_mul_distrib]
         exact prod_congr rfl fun s _ ↦ by rw [toAdd_mul, Pi.add_apply, binomSer_add] }
+
 private theorem shiftHom_zMon {t : ℕ} (a : Fin t → ℤ) :
     shiftHom t (zMon a) = ∏ s : Fin t, binomSer (s.1 : ℂ) (a s) := by
   rw [zMon, shiftHom, AddMonoidAlgebra.lift_single, one_smul]; rfl
+
 private theorem shiftHom_zVar {t : ℕ} (s : Fin t) :
     shiftHom t (zVar s) = 1 + C (s.1 : ℂ) * X := by
   rw [zVar, shiftHom_zMon, prod_eq_single s]
   · simp [binomSer_one]
   · intro u _ hus; simp [hus, binomSer_zero]
   · intro h; exact (h (mem_univ _)).elim
+
 private theorem constantCoeff_shiftHom_zMon {t : ℕ} (a : Fin t → ℤ) :
     PowerSeries.constantCoeff (shiftHom t (zMon a)) = 1 := by
   rw [shiftHom_zMon, map_prod]; refine prod_eq_one fun s _ ↦ ?_
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, binomSer, PowerSeries.coeff_mk,
     Ring.choose_zero_right, pow_zero, mul_one]
+
 private theorem shiftHom_vandL (t : ℕ) :
     shiftHom t (∏ s : Fin t, ∏ u ∈ Ioi s, (zVar u - zVar s)) =
       C (∏ s : Fin t, ∏ u ∈ Ioi s, ((u.1 : ℂ) - (s.1 : ℂ))) * X ^ (t.choose 2) := by
@@ -170,6 +186,7 @@ private theorem shiftHom_vandL (t : ℕ) :
     rw [map_prod, map_prod, ← prod_const, ← prod_mul_distrib]
     exact prod_congr rfl fun u _ ↦ by rw [map_sub, shiftHom_zVar, shiftHom_zVar, map_sub]; ring
   simp_rw [hinner]; rw [prod_mul_distrib, ← map_prod, prod_pow_eq_pow_sum, sum_card_Ioi]
+
 private theorem coeff_shiftHom_macdonaldProduct {t : ℕ} (n : ℕ) :
     coeff (t.choose 2) (shiftHom t (coeff n (macdonaldProduct t))) =
       (∏ s : Fin t, ∏ u ∈ Ioi s, ((u.1 : ℂ) - (s.1 : ℂ))) *
@@ -216,6 +233,7 @@ private theorem coeff_shiftHom_macdonaldProduct {t : ℕ} (n : ℕ) :
     (sub_dvd_pow_sub_pow _ _ (t ^ 2 - 1))
   have hz := (PowerSeries.X_pow_dvd_iff.mp hdvd) n (Nat.lt_succ_self n)
   rw [map_sub] at hz; exact (sub_eq_zero.mp hz).symm
+
 private theorem injective_sum_eq_choose_two {t : ℕ} {f : Fin t → ℕ}
     (hinj : Function.Injective f) (hsum : ∑ i : Fin t, f i = t.choose 2) :
     ∃ τ : Perm (Fin t), ∀ i : Fin t, f i = (τ i).1 := by
@@ -244,6 +262,7 @@ private theorem injective_sum_eq_choose_two {t : ℕ} {f : Fin t → ℕ}
     rw [inter_comm] at hsplitR; omega
   exact ⟨Equiv.ofBijective (fun i ↦ ⟨f i, hlt i⟩)
     (Finite.injective_iff_bijective.mp fun _ _ h ↦ hinj (congrArg Fin.val h)), fun _ ↦ rfl⟩
+
 private theorem det_choose_matrix (t : ℕ) (m : Fin t → ℤ) :
     Matrix.det (Matrix.of fun j s : Fin t ↦ Ring.choose (m s : ℂ) j.1) =
       (∏ j : Fin t, ((j.1.factorial : ℂ)⁻¹)) *
@@ -270,6 +289,7 @@ private theorem det_choose_matrix (t : ℕ) (m : Fin t → ℤ) :
   exact (Matrix.det_eval_matrixOfPolynomials_eq_det_vandermonde (fun s : Fin t ↦ (m s : ℂ))
     (fun j : Fin t ↦ descPochhammer ℂ j.1) (fun j ↦ descPochhammer_natDegree ℂ j.1)
     (fun j ↦ hmonic j.1)).symm
+
 private theorem det_vandermonde_fin_nat (t : ℕ) :
     Matrix.det (Matrix.vandermonde fun r : Fin t ↦ (r.1 : ℂ)) =
       ∏ i : Fin t, (i.1.factorial : ℂ) := by
@@ -281,6 +301,7 @@ private theorem det_vandermonde_fin_nat (t : ℕ) :
     | succ n ih =>
       rw [Fin.prod_univ_castSucc]; simp only [Fin.val_castSucc, Fin.val_last]
       rw [← ih, Nat.superFactorial_succ]; push_cast; ring
+
 private theorem coeff_shiftHom_theta_term {t : ℕ} (d : Fin t → ℤ) :
     coeff (t.choose 2) (shiftHom t (∑ σ : Perm (Fin t),
         (Perm.sign σ : ℂ) • zMon (fun u ↦ ((σ.symm u).1 : ℤ) + (t : ℤ) * d (σ.symm u)))) =
@@ -356,6 +377,7 @@ private theorem coeff_shiftHom_theta_term {t : ℕ} (d : Fin t → ℤ) :
   change ((m u : ℂ) - (m s : ℂ)) =
     ((u.1 : ℂ) - (s.1 : ℂ)) * (((m u : ℂ) - (m s : ℂ)) / ((u.1 : ℂ) - (s.1 : ℂ)))
   rw [mul_div_cancel₀ _ hne]
+
 private theorem dyson_coeff_eq_complex {t : ℕ} (ht : 1 ≤ t) (n : ℕ) :
     coeff n (PowerSeries.pentagonalSeries ℂ ^ (t ^ 2 - 1)) =
       ∑ d ∈ dysonFiber t n, dysonVandermonde (K := ℂ) t d := by
@@ -371,10 +393,12 @@ private theorem dyson_coeff_eq_complex {t : ℕ} (ht : 1 ≤ t) (n : ℕ) :
     prod_ne_zero_iff.mpr fun s _ ↦ prod_ne_zero_iff.mpr fun u hu ↦
       sub_ne_zero.mpr (Nat.cast_injective.ne (Fin.val_ne_of_ne (mem_Ioi.mp hu).ne'))
   exact mul_left_cancel₀ hne h
+
 private theorem map_pentagonalSeries {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) :
     PowerSeries.map φ (PowerSeries.pentagonalSeries R) = PowerSeries.pentagonalSeries S := by
   rw [pentagonalSeries_eq_qPochhammerInfSeries, pentagonalSeries_eq_qPochhammerInfSeries,
     PowerSeries.map_qPochhammerInfSeries, PowerSeries.map_X]
+
 private theorem dyson_coeff_eq_rat {t : ℕ} (ht : 1 ≤ t) (n : ℕ) :
     coeff n (PowerSeries.pentagonalSeries ℚ ^ (t ^ 2 - 1)) =
       ∑ d ∈ dysonFiber t n, dysonVandermonde (K := ℚ) t d := by

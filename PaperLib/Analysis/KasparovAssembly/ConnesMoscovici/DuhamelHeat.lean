@@ -12,20 +12,18 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Operator-Norm and Trace-Class Duhamel Differentiation along Bounded Perturbations
+# Operator-Norm Duhamel Bounds under Bounded Perturbations
 
-For a self-adjoint operator `D` with compact resolvent and a bounded self-adjoint perturbation
-`V : H →L[ℂ] H`, this module establishes the exact operator-norm and trace-class Duhamel calculus
-along the path `D_s = perturbDirac D V s = D + s V`:
+For self-adjoint operators `D₁` and `D₂ = W +ᵥ D₁` with orthonormal eigenbases and a bounded
+perturbation `W : H →L[ℂ] H`, this module establishes operator-norm Duhamel perturbation bounds:
 
 * Eigenbasis domain-inclusion and Dirac-action identities for `heatOp`, `diracHeat`, and
-  `absDiracPowHeat · · 2`, together with `hasDerivAt_diracHeat`;
-* Exact algebraic commutator and two-operator perturbation identities (requiring zero smoothness
-  beyond operator-Lipschitz regularity);
-* Uniform-in-time Lipschitz bounds `‖H₂(u) - H₁(u)‖ ≤ 8 √u ‖W‖` and
+  `absDiracPowHeat · · 2`, together with `hasDerivAt_diracHeat` and `ContinuousOn` results;
+* Exact algebraic commutator, graded anticommutator, and two-operator perturbation identities;
+* Uniform-in-time operator-norm Lipschitz bounds `‖H₂(u) - H₁(u)‖ ≤ 8 √u ‖W‖` and
   `‖DH₂(w) - DH₁(w)‖ ≤ 21 ‖W‖` (independent of `w > 0`) for `D₂ = W +ᵥ D₁`;
-* Quadratic Duhamel remainder bound `O(u ‖W‖²)` yielding operator-norm `HasDerivAt` for
-  `s ↦ heatS s u` without dominated convergence.
+* Interval integrability of the operator-valued Duhamel integrand and the quadratic Duhamel
+  remainder bound `‖H₂(u) - H₁(u) + ∫_0^u (DH₁(v) W H₁(u-v) + H₁(v) W DH₁(u-v)) dv‖ ≤ 53 u ‖W‖²`.
 -/
 
 public section

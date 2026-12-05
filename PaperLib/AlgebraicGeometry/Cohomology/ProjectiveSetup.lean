@@ -775,7 +775,7 @@ lemma twistingMulHomOfGraded_smul {A : Type u} [CommRing A] [Algebra k A]
 
 end AbstractSchemeHelpers
 
-/-! ### 2. Twisting Autoequivalences & Ordered Čech Canonical Trace on `ℙ^{n+1}_k` -/
+/-! ### 2. Twisting Autoequivalences and Multiplication Morphisms on `ℙ^{n+1}_k` -/
 
 section ProjectiveSpaceSetup
 

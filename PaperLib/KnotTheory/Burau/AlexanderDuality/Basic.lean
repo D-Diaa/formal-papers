@@ -76,25 +76,37 @@ section CommRing
 variable {R : Type*} [CommRing R]
 
 private instance instZeroQuadSqrt {t : R} : Zero (QuadSqrt R t) := ⟨⟨0, 0⟩⟩
+
 private instance instOneQuadSqrt {t : R} : One (QuadSqrt R t) := ⟨⟨1, 0⟩⟩
+
 private instance instAddQuadSqrt {t : R} : Add (QuadSqrt R t) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 private instance instNegQuadSqrt {t : R} : Neg (QuadSqrt R t) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 private instance instSubQuadSqrt {t : R} : Sub (QuadSqrt R t) :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 private instance instMulQuadSqrt {t : R} : Mul (QuadSqrt R t) :=
   ⟨fun x y ↦ ⟨x.fst * y.fst + t * x.snd * y.snd, x.fst * y.snd + x.snd * y.fst⟩⟩
 
 private lemma quadSqrt_zero_fst {t : R} : (0 : QuadSqrt R t).fst = 0 := rfl
+
 private lemma quadSqrt_zero_snd {t : R} : (0 : QuadSqrt R t).snd = 0 := rfl
+
 private lemma quadSqrt_one_fst {t : R} : (1 : QuadSqrt R t).fst = 1 := rfl
+
 private lemma quadSqrt_one_snd {t : R} : (1 : QuadSqrt R t).snd = 0 := rfl
+
 private lemma quadSqrt_add_fst {t : R} (x y : QuadSqrt R t) :
     (x + y).fst = x.fst + y.fst := rfl
+
 private lemma quadSqrt_add_snd {t : R} (x y : QuadSqrt R t) :
     (x + y).snd = x.snd + y.snd := rfl
+
 private lemma quadSqrt_mul_fst {t : R} (x y : QuadSqrt R t) :
     (x * y).fst = x.fst * y.fst + t * x.snd * y.snd := rfl
+
 private lemma quadSqrt_mul_snd {t : R} (x y : QuadSqrt R t) :
     (x * y).snd = x.fst * y.snd + x.snd * y.fst := rfl
 

@@ -48,12 +48,15 @@ section Helpers
 private lemma ringInverse_eq_of_mul_eq_one_fe {R : Type*} [Ring R] {a b : R}
     (ha : IsUnit a) (h : a * b = 1) : Ring.inverse a = b := by
   rw [← one_mul b, ← Ring.inverse_mul_cancel a ha, mul_assoc, h, mul_one]
+
 private lemma norm_one_le_one_fe (R : Type*) [CStarAlgebra R] : ‖(1 : R)‖ ≤ 1 := by
   by_cases hN : Nontrivial R
   · exact norm_one.le
   · simp [(not_nontrivial_iff_subsingleton.mp hN).elim (1 : R) 0]
+
 private lemma norm_mul_mul_le {B : Type*} [CStarAlgebra B] (a b c : B) :
     ‖a * b * c‖ ≤ ‖a‖ * ‖b‖ * ‖c‖ := by grw [norm_mul_le, norm_mul_le]
+
 private lemma norm_imaginaryPart_sub_le {B : Type*} [CStarAlgebra B] (x y : B) :
     ‖(imaginaryPart x : B) - (imaginaryPart y : B)‖ ≤ ‖x - y‖ := by
   rw [← AddSubgroup.coe_sub, ← map_sub, imaginaryPart_apply_coe, norm_smul, norm_neg,
@@ -61,10 +64,12 @@ private lemma norm_imaginaryPart_sub_le {B : Type*} [CStarAlgebra B] (x y : B) :
   calc (2 : ℝ)⁻¹ * ‖(x - y) - star (x - y)‖
       ≤ (2 : ℝ)⁻¹ * (‖x - y‖ + ‖star (x - y)‖) := by gcongr; exact norm_sub_le _ _
     _ = ‖x - y‖ := by rw [norm_star]; ring
+
 private lemma differentiableAt_ringInverse_of_isUnit {B : Type*} [CStarAlgebra B] {x : B}
     (hx : IsUnit x) : DifferentiableAt ℂ Ring.inverse x :=
   (DifferentiableOn.inverse differentiableOn_id fun _ h ↦ h).differentiableAt
     (Units.isOpen.mem_nhds hx)
+
 private lemma inv_imag_smul_one_norm_le {B : Type*} [CStarAlgebra B] {r : ℝ} (hr : 0 < r) :
     ‖Ring.inverse ((r : ℂ) • Complex.I • (1 : B))‖ ≤ r⁻¹ := by
   have h1 :

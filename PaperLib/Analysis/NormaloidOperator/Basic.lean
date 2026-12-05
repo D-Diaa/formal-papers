@@ -73,11 +73,16 @@ variable {R X : Type*} [Semiring R] [AddCommMonoid X] [Module R X]
 
 /-- A submodule is *nontrivial* if it is neither `⊥` nor `⊤`. -/
 def IsNontrivial (M : Submodule R X) : Prop := ⊥ ≠ M ∧ M ≠ ⊤
+
 @[simp, grind =]
 theorem isNontrivial_iff (M : Submodule R X) : M.IsNontrivial ↔ ⊥ ≠ M ∧ M ≠ ⊤ := Iff.rfl
+
 theorem IsNontrivial.ne_bot {M : Submodule R X} (h : M.IsNontrivial) : M ≠ ⊥ := h.1.symm
+
 theorem IsNontrivial.ne_top {M : Submodule R X} (h : M.IsNontrivial) : M ≠ ⊤ := h.2
+
 theorem not_isNontrivial_bot : ¬ (⊥ : Submodule R X).IsNontrivial := fun h ↦ h.1 rfl
+
 theorem not_isNontrivial_top : ¬ (⊤ : Submodule R X).IsNontrivial := fun h ↦ h.2 rfl
 end Nontrivial
 
@@ -92,6 +97,7 @@ theorem isNontrivial_orthogonal_iff (M : Submodule 𝕜 E) [M.HasOrthogonalProje
 lemma IsReducing.mapsTo {U : Submodule 𝕜 E} {T : E →L[𝕜] E}
     (hU : U.IsReducing (T : Module.End 𝕜 E)) : ∀ x ∈ U, T x ∈ U :=
   fun _ hx ↦ hU.mem_invtSubmodule hx
+
 lemma IsReducing.orthogonal_mapsTo {U : Submodule 𝕜 E} {T : E →L[𝕜] E}
     (hU : U.IsReducing (T : Module.End 𝕜 E)) : ∀ x ∈ Uᗮ, T x ∈ Uᗮ :=
   fun _ hx ↦ hU.orthogonal_mem_invtSubmodule hx
@@ -139,6 +145,7 @@ lemma mapsTo_pow_of_mapsTo {T : X →L[R] X} {M : Submodule R X} (hM : ∀ x ∈
     ∀ n : ℕ, ∀ x ∈ M, (T ^ n) x ∈ M
   | 0, _, hx => by simpa using hx
   | n + 1, x, hx => by rw [pow_succ']; exact hM _ (mapsTo_pow_of_mapsTo hM n x hx)
+
 /-- Restricting `T ^ n` to a `T`-invariant submodule equals the `n`-th power of `T.restrict`. -/
 theorem restrict_pow {T : X →L[R] X} {M : Submodule R X} (hM : ∀ x ∈ M, T x ∈ M) (n : ℕ) :
     (T ^ n).restrict (mapsTo_pow_of_mapsTo hM n) = (T.restrict hM) ^ n := by
@@ -151,12 +158,15 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 /-- `T` is *reducible* if it admits a closed nontrivial reducing subspace. -/
 def IsReducibleOperator (T : H →L[𝕜] H) : Prop :=
   ∃ M : Submodule 𝕜 H, IsClosed (M : Set H) ∧ M.IsNontrivial ∧ M.IsReducing (T : Module.End 𝕜 H)
+
 @[simp, grind =]
 theorem isReducibleOperator_iff (T : H →L[𝕜] H) :
     T.IsReducibleOperator ↔ ∃ M : Submodule 𝕜 H,
       IsClosed (M : Set H) ∧ M.IsNontrivial ∧ M.IsReducing (T : Module.End 𝕜 H) := Iff.rfl
+
 /-- `T` is *irreducible* if it is not reducible. -/
 def IsIrreducibleOperator (T : H →L[𝕜] H) : Prop := ¬ T.IsReducibleOperator
+
 @[simp, grind =]
 theorem isIrreducibleOperator_iff (T : H →L[𝕜] H) :
     T.IsIrreducibleOperator ↔ ¬ T.IsReducibleOperator := Iff.rfl
@@ -227,16 +237,20 @@ variable {R X : Type*} [Ring R] [TopologicalSpace X] [AddCommGroup X] [Module R 
 /-- `T` is *nilpotent of index `j`* if `1 < j`, `T ^ j = 0`, and `T ^ i ≠ 0` for `1 ≤ i < j`. -/
 def IsNilpotentOfIndex (T : X →L[R] X) (j : ℕ) : Prop :=
   1 < j ∧ T ^ j = 0 ∧ ∀ i, 1 ≤ i → i < j → T ^ i ≠ 0
+
 @[simp, grind =]
 theorem isNilpotentOfIndex_iff (T : X →L[R] X) (j : ℕ) :
     T.IsNilpotentOfIndex j ↔ 1 < j ∧ T ^ j = 0 ∧ ∀ i, 1 ≤ i → i < j → T ^ i ≠ 0 := Iff.rfl
+
 theorem IsNilpotentOfIndex.ne_zero {T : X →L[R] X} {j : ℕ}
     (h : T.IsNilpotentOfIndex j) : T ≠ 0 := by simpa using h.2.2 1 le_rfl h.1
 
 /-- `T` is *nilpotent of index `2`*, i.e., `T ≠ 0` and `T ^ 2 = 0`. -/
 def IsNilpotentOfIndexTwo (T : X →L[R] X) : Prop := T.IsNilpotentOfIndex 2
+
 theorem isNilpotentOfIndexTwo_def (T : X →L[R] X) :
     T.IsNilpotentOfIndexTwo ↔ T.IsNilpotentOfIndex 2 := Iff.rfl
+
 @[simp, grind =]
 theorem isNilpotentOfIndexTwo_iff_ne_zero_and_sq_eq_zero (T : X →L[R] X) :
     T.IsNilpotentOfIndexTwo ↔ T ≠ 0 ∧ T ^ 2 = 0 :=
@@ -245,6 +259,7 @@ theorem isNilpotentOfIndexTwo_iff_ne_zero_and_sq_eq_zero (T : X →L[R] X) :
 
 /-- `T` is an *involution* if `T ^ 2 = 1`. -/
 def IsInvolutionOperator (T : X →L[R] X) : Prop := T ^ 2 = 1
+
 @[simp, grind =]
 theorem isInvolutionOperator_iff (T : X →L[R] X) : T.IsInvolutionOperator ↔ T ^ 2 = 1 := Iff.rfl
 
@@ -270,6 +285,7 @@ variable {𝕜 X : Type*} [CommRing 𝕜] [TopologicalSpace X] [AddCommGroup X] 
 
 /-- `T` is a *scalar operator* if `T = c • 1` for some scalar `c : 𝕜`. -/
 def IsScalarOperator (T : X →L[𝕜] X) : Prop := ∃ c : 𝕜, T = c • (1 : X →L[𝕜] X)
+
 @[simp, grind =]
 theorem isScalarOperator_iff (T : X →L[𝕜] X) :
     T.IsScalarOperator ↔ ∃ c : 𝕜, T = c • (1 : X →L[𝕜] X) := Iff.rfl
@@ -292,8 +308,10 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 
 /-- `T` is *quasinormal* if `T` commutes with `T.adjoint * T`. -/
 def IsQuasinormal (T : H →L[𝕜] H) : Prop := Commute T (T.adjoint * T)
+
 @[simp, grind =]
 theorem isQuasinormal_iff (T : H →L[𝕜] H) : T.IsQuasinormal ↔ Commute T (T.adjoint * T) := Iff.rfl
+
 theorem isQuasinormal_iff_sub_mul_eq_zero (T : H →L[𝕜] H) :
     T.IsQuasinormal ↔ (T * T.adjoint - T.adjoint * T) * T = 0 := by
   rw [isQuasinormal_iff, Commute, SemiconjBy, sub_mul, sub_eq_zero, mul_assoc, mul_assoc]
@@ -316,6 +334,7 @@ theorem IsQuasinormal.isStarNormal_of_isUnit {T : H →L[𝕜] H} (hT : T.IsQuas
 
 /-- `T` is a *symmetry operator* if it is both self-adjoint and unitary. -/
 def IsSymmetryOperator (T : H →L[𝕜] H) : Prop := IsSelfAdjoint T ∧ T ∈ unitary (H →L[𝕜] H)
+
 @[simp, grind =]
 theorem isSymmetryOperator_iff (T : H →L[𝕜] H) :
     T.IsSymmetryOperator ↔ IsSelfAdjoint T ∧ T ∈ unitary (H →L[𝕜] H) := Iff.rfl
@@ -385,12 +404,15 @@ theorem isSymmetryOperator_tfae (T : H →L[𝕜] H) :
 /-- `T` is a *scalar multiple of a unitary operator* if `T = c • U` with `U` unitary. -/
 def IsScalarMultipleOfUnitary (T : H →L[𝕜] H) : Prop :=
   ∃ (c : 𝕜) (U : unitary (H →L[𝕜] H)), T = c • (U : H →L[𝕜] H)
+
 @[simp, grind =]
 theorem isScalarMultipleOfUnitary_iff (T : H →L[𝕜] H) :
     T.IsScalarMultipleOfUnitary ↔ ∃ (c : 𝕜) (U : unitary (H →L[𝕜] H)), T = c • (U : H →L[𝕜] H) :=
   Iff.rfl
+
 theorem IsScalarOperator.isScalarMultipleOfUnitary {T : H →L[𝕜] H} (h : T.IsScalarOperator) :
     T.IsScalarMultipleOfUnitary := let ⟨c, hc⟩ := h; ⟨c, 1, hc⟩
+
 theorem IsScalarMultipleOfUnitary.isStarNormal {T : H →L[𝕜] H} (h : T.IsScalarMultipleOfUnitary) :
     IsStarNormal T := by
   obtain ⟨c, U, rfl⟩ := h
@@ -452,6 +474,7 @@ variable {𝕜 X : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup
 
 /-- `T` is *paranormal* if `‖T x‖ ^ 2 ≤ ‖(T ^ 2) x‖ * ‖x‖` for every `x`. -/
 def IsParanormal (T : X →L[𝕜] X) : Prop := ∀ x : X, ‖T x‖ ^ 2 ≤ ‖(T ^ 2) x‖ * ‖x‖
+
 @[simp, grind =]
 theorem isParanormal_iff (T : X →L[𝕜] X) :
     T.IsParanormal ↔ ∀ x : X, ‖T x‖ ^ 2 ≤ ‖(T ^ 2) x‖ * ‖x‖ := Iff.rfl
@@ -470,14 +493,17 @@ theorem IsParanormal.inv_units {u : (X →L[𝕜] X)ˣ} (h : (u : X →L[𝕜] X
 /-- `T` is *`k`-paranormal* if `1 ≤ k` and `‖T x‖ ^ (k + 1) ≤ ‖(T ^ (k + 1)) x‖ * ‖x‖ ^ k`. -/
 def IsKParanormal (T : X →L[𝕜] X) (k : ℕ) : Prop :=
   1 ≤ k ∧ ∀ x : X, ‖T x‖ ^ (k + 1) ≤ ‖(T ^ (k + 1)) x‖ * ‖x‖ ^ k
+
 @[simp, grind =]
 theorem isKParanormal_iff (T : X →L[𝕜] X) (k : ℕ) :
     T.IsKParanormal k ↔ 1 ≤ k ∧ ∀ x : X, ‖T x‖ ^ (k + 1) ≤ ‖(T ^ (k + 1)) x‖ * ‖x‖ ^ k := Iff.rfl
+
 theorem isKParanormal_one_iff (T : X →L[𝕜] X) : T.IsKParanormal 1 ↔ T.IsParanormal := by
   simp [isKParanormal_iff, isParanormal_iff]
 
 /-- `T` is *normaloid* if `‖T ^ k‖ = ‖T‖ ^ k` for every integer `k ≥ 1`. -/
 def IsNormaloid (T : X →L[𝕜] X) : Prop := ∀ k : ℕ, 1 ≤ k → ‖T ^ k‖ = ‖T‖ ^ k
+
 @[simp, grind =]
 theorem isNormaloid_iff (T : X →L[𝕜] X) :
     T.IsNormaloid ↔ ∀ k : ℕ, 1 ≤ k → ‖T ^ k‖ = ‖T‖ ^ k := Iff.rfl
@@ -486,6 +512,7 @@ theorem isNormaloid_iff (T : X →L[𝕜] X) :
 def IsHereditarilyNormaloid (T : X →L[𝕜] X) : Prop :=
   ∀ (M : Submodule 𝕜 X), IsClosed (M : Set X) → ∀ (hM : ∀ x ∈ M, T x ∈ M),
     (T.restrict hM).IsNormaloid
+
 @[simp, grind =]
 theorem isHereditarilyNormaloid_iff (T : X →L[𝕜] X) :
     T.IsHereditarilyNormaloid ↔ ∀ (M : Submodule 𝕜 X), IsClosed (M : Set X) →
@@ -598,12 +625,15 @@ theorem IsKParanormal.isNormaloid {T : X →L[𝕜] X} {k : ℕ} (hT : T.IsKPara
 theorem IsParanormal.restrict {T : X →L[𝕜] X} (hT : T.IsParanormal) {M : Submodule 𝕜 X}
     (hM : ∀ x ∈ M, T x ∈ M) : (T.restrict hM).IsParanormal := fun x ↦ by
   rw [← restrict_pow hM 2]; exact hT (x : X)
+
 theorem IsKParanormal.restrict {T : X →L[𝕜] X} {k : ℕ} (hT : T.IsKParanormal k)
     {M : Submodule 𝕜 X} (hM : ∀ x ∈ M, T x ∈ M) : (T.restrict hM).IsKParanormal k :=
   ⟨hT.1, fun x ↦ by rw [← restrict_pow hM (k + 1)]; exact hT.2 (x : X)⟩
+
 /-- Every `k`-paranormal operator is hereditarily normaloid. -/
 theorem IsKParanormal.isHereditarilyNormaloid {T : X →L[𝕜] X} {k : ℕ} (hT : T.IsKParanormal k) :
     T.IsHereditarilyNormaloid := fun _ _ hM ↦ (hT.restrict hM).isNormaloid
+
 /-- Every power of a normaloid operator is normaloid. -/
 theorem IsNormaloid.pow {T : X →L[𝕜] X} (hT : T.IsNormaloid) (m : ℕ) : (T ^ m).IsNormaloid := by
   intro k hk; rcases m with _ | m
@@ -624,6 +654,7 @@ variable {𝕜 X : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup X] 
 theorem eq_zero_of_isNormaloid_of_pow_eq_zero {T : X →L[𝕜] X} (hT : T.IsNormaloid)
     {n : ℕ} (hn : 1 ≤ n) (hpow : T ^ n = 0) : T = 0 :=
   norm_eq_zero.mp (eq_zero_of_pow_eq_zero (show ‖T‖ ^ n = 0 by rw [← hT n hn, hpow, norm_zero]))
+
 /-- No nilpotent operator of index `j` is normaloid. -/
 theorem not_isNormaloid_of_isNilpotentOfIndex {T : X →L[𝕜] X} {j : ℕ}
     (h : T.IsNilpotentOfIndex j) : ¬ T.IsNormaloid :=
@@ -637,18 +668,22 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 def IsCompletelyNormaloid (T : H →L[𝕜] H) : Prop :=
   ∀ (M : Submodule 𝕜 H), IsClosed (M : Set H) → ∀ (hM : M.IsReducing (T : Module.End 𝕜 H)),
     (T.restrict hM.mapsTo).IsNormaloid
+
 @[simp, grind =]
 theorem isCompletelyNormaloid_iff (T : H →L[𝕜] H) :
     T.IsCompletelyNormaloid ↔ ∀ (M : Submodule 𝕜 H), IsClosed (M : Set H) →
       ∀ (hM : M.IsReducing (T : Module.End 𝕜 H)), (T.restrict hM.mapsTo).IsNormaloid := Iff.rfl
+
 /-- Every hereditarily normaloid operator is completely normaloid. -/
 theorem IsHereditarilyNormaloid.isCompletelyNormaloid {T : H →L[𝕜] H}
     (hT : T.IsHereditarilyNormaloid) : T.IsCompletelyNormaloid :=
   fun M hM_cl hM ↦ hT M hM_cl hM.mapsTo
+
 private lemma norm_restrict_top (T : H →L[𝕜] H)
     (h : ∀ x ∈ (⊤ : Submodule 𝕜 H), T x ∈ (⊤ : Submodule 𝕜 H)) : ‖T.restrict h‖ = ‖T‖ :=
   le_antisymm (norm_restrict_le _) (opNorm_le_bound _ (norm_nonneg _) fun x ↦
     (T.restrict h).le_opNorm ⟨x, Submodule.mem_top⟩)
+
 /-- Every completely normaloid operator is normaloid. -/
 theorem IsCompletelyNormaloid.isNormaloid {T : H →L[𝕜] H} (hT : T.IsCompletelyNormaloid) :
     T.IsNormaloid := fun k hk ↦ by
@@ -721,6 +756,7 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 
 /-- `T` is *hyponormal* if `T * T.adjoint ≤ T.adjoint * T` in the Loewner order. -/
 def IsHyponormal (T : H →L[𝕜] H) : Prop := T * T.adjoint ≤ T.adjoint * T
+
 @[simp, grind =]
 theorem isHyponormal_iff (T : H →L[𝕜] H) : T.IsHyponormal ↔ T * T.adjoint ≤ T.adjoint * T := Iff.rfl
 
@@ -1053,6 +1089,7 @@ end CompactAndFiniteDim
 section Witnesses
 
 private noncomputable def e1 : WithLp 2 (ℂ × ℂ) := WithLp.toLp 2 (1, 0)
+
 private noncomputable def e2 : WithLp 2 (ℂ × ℂ) := WithLp.toLp 2 (0, 1)
 
 /-- The 2D nilpotent shift `(z₁, z₂) ↦ (z₂, 0)` on `WithLp 2 (ℂ × ℂ)`. -/
@@ -1061,6 +1098,7 @@ noncomputable def shift2Op : WithLp 2 (ℂ × ℂ) →L[ℂ] WithLp 2 (ℂ × �
     { toFun := fun x ↦ WithLp.toLp 2 ((WithLp.ofLp x).2, 0)
       map_add' := fun _ _ ↦ WithLp.ofLp_injective 2 (by simp)
       map_smul' := fun _ _ ↦ WithLp.ofLp_injective 2 (by simp) }
+
 @[simp]
 theorem shift2Op_apply (x : WithLp 2 (ℂ × ℂ)) :
     shift2Op x = WithLp.toLp 2 ((WithLp.ofLp x).2, 0) := rfl
@@ -1068,12 +1106,15 @@ theorem shift2Op_apply (x : WithLp 2 (ℂ × ℂ)) :
 theorem shift2Op_ne_zero : shift2Op ≠ 0 := fun h ↦ by
   simpa [e2] using congrArg (fun f : WithLp 2 (ℂ × ℂ) →L[ℂ] WithLp 2 (ℂ × ℂ) ↦
     (WithLp.ofLp (f e2)).1) h
+
 theorem shift2Op_sq : shift2Op ^ 2 = 0 := by
   ext x; exact WithLp.ofLp_injective 2
     (by change WithLp.ofLp (shift2Op (shift2Op x)) = (0, 0); simp)
+
 /-- `shift2Op` is nilpotent of index `2`. -/
 theorem isNilpotentOfIndexTwo_shift2Op : shift2Op.IsNilpotentOfIndexTwo :=
   (isNilpotentOfIndexTwo_iff_ne_zero_and_sq_eq_zero _).mpr ⟨shift2Op_ne_zero, shift2Op_sq⟩
+
 /-- `shift2Op` is not normaloid. -/
 theorem not_isNormaloid_shift2Op : ¬ shift2Op.IsNormaloid :=
   not_isNormaloid_of_isNilpotentOfIndex isNilpotentOfIndexTwo_shift2Op
@@ -1109,6 +1150,7 @@ noncomputable def reflection2Op : WithLp 2 (ℂ × ℂ) →L[ℂ] WithLp 2 (ℂ 
     { toFun := fun x ↦ WithLp.toLp 2 ((WithLp.ofLp x).1, -(WithLp.ofLp x).2)
       map_add' := fun _ _ ↦ WithLp.ofLp_injective 2 (Prod.ext rfl (by simp; ring))
       map_smul' := fun _ _ ↦ WithLp.ofLp_injective 2 (by simp) }
+
 @[simp]
 theorem reflection2Op_apply (x : WithLp 2 (ℂ × ℂ)) :
     reflection2Op x = WithLp.toLp 2 ((WithLp.ofLp x).1, -(WithLp.ofLp x).2) := rfl
@@ -1125,12 +1167,14 @@ theorem isSymmetryOperator_reflection2Op : reflection2Op.IsSymmetryOperator := b
   exact WithLp.ofLp_injective 2 (Prod.ext
     (by change (WithLp.ofLp (reflection2Op (reflection2Op x))).1 = _; simp)
     (by change (WithLp.ofLp (reflection2Op (reflection2Op x))).2 = _; simp))
+
 /-- `reflection2Op` is not a scalar operator. -/
 theorem not_isScalarOperator_reflection2Op : ¬ reflection2Op.IsScalarOperator := by
   rintro ⟨c, hc⟩
   have h1 := congrArg (fun f : WithLp 2 (ℂ × ℂ) →L[ℂ] WithLp 2 (ℂ × ℂ) ↦ (WithLp.ofLp (f e1)).1) hc
   have h2 := congrArg (fun f : WithLp 2 (ℂ × ℂ) →L[ℂ] WithLp 2 (ℂ × ℂ) ↦ (WithLp.ofLp (f e2)).2) hc
   simp [e1, e2] at h1 h2; norm_num [← h1] at h2
+
 /-- `reflection2Op` is reducible on `WithLp 2 (ℂ × ℂ)`. -/
 theorem isReducibleOperator_reflection2Op : reflection2Op.IsReducibleOperator := by
   let M : Submodule ℂ (WithLp 2 (ℂ × ℂ)) := Submodule.span ℂ {e1}
@@ -1144,6 +1188,7 @@ theorem isReducibleOperator_reflection2Op : reflection2Op.IsReducibleOperator :=
     intro x hx; obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hx
     have hre1 : reflection2Op e1 = e1 := WithLp.ofLp_injective 2 (by simp [e1])
     exact Submodule.mem_span_singleton.mpr ⟨c, by simp [hre1]⟩
+
 /-- `reflection2Op` is completely normaloid. -/
 theorem isCompletelyNormaloid_reflection2Op : reflection2Op.IsCompletelyNormaloid := by
   have hN := isSymmetryOperator_reflection2Op.1.isStarNormal

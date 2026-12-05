@@ -77,11 +77,13 @@ noncomputable def leftTensorAlgEquiv : L ⊗[k] k[G] ≃ₐ[L] L[G] := by
 theorem leftTensorAlgEquiv_tmul (c : L) (x : k[G]) :
     leftTensorAlgEquiv (c ⊗ₜ[k] x) = c • mapRingHom G (algebraMap k L) x := by
   rw [Algebra.smul_def]; simp [leftTensorAlgEquiv]; rfl
+
 /-- Applying `leftTensorAlgEquiv` after `includeRight` equals `mapRingHom G (algebraMap k L)`. -/
 @[grind =]
 theorem leftTensorAlgEquiv_includeRight (x : k[G]) :
     leftTensorAlgEquiv ((Algebra.TensorProduct.includeRight : k[G] →ₐ[k] L ⊗[k] k[G]) x) =
       mapRingHom G (algebraMap k L) x := by simp
+
 @[simp, grind =]
 theorem leftTensorAlgEquiv_symm_single (g : G) (c : L) :
     (leftTensorAlgEquiv (k := k) (L := L) (G := G)).symm (single g c) =
@@ -115,12 +117,14 @@ instance isScalarTower_baseChangeModule (M : Type w) [AddCommGroup M] [Module k 
     change (leftTensorAlgEquiv (k := k) (L := L) (G := G)).symm (algebraMap L L[G] c) • z = c • z
     rw [(leftTensorAlgEquiv (k := k) (L := L) (G := G)).symm.commutes c]
     exact algebraMap_smul (L ⊗[k] k[G]) c z
+
 instance smulCommClass_baseChangeModule (M : Type w) [AddCommGroup M] [Module k M] [Module k[G] M]
     [IsScalarTower k k[G] M] : SMulCommClass L[G] L (L ⊗[k] M) where
   smul_comm x c z := by
     change (leftTensorAlgEquiv (k := k) (L := L) (G := G)).symm x • (c • z) =
       c • ((leftTensorAlgEquiv (k := k) (L := L) (G := G)).symm x • z)
     exact smul_comm _ c z
+
 variable (L) in
 /-- Scalar extension of a $k[G]$-linear map $f : M \to N$ to an $L[G]$-linear map. -/
 noncomputable def baseChangeMap {M : Type w} {N : Type w'} [AddCommGroup M] [Module k M]
@@ -137,6 +141,7 @@ theorem baseChangeMap_tmul {M : Type w} {N : Type w'} [AddCommGroup M] [Module k
     [IsScalarTower k k[G] N] (f : M →ₗ[k[G]] N) (c : L) (m : M) :
     baseChangeMap L f (c ⊗ₜ[k] m) = c ⊗ₜ[k] f m :=
   TauCeti.CentralBaseChange.map_tmul f c m
+
 variable (L) in
 /-- Scalar extension of a $k[G]$-linear equivalence $e : M \simeq N$ to an $L[G]$-linear one. -/
 noncomputable def baseChangeCongr {M : Type w} {N : Type w'} [AddCommGroup M] [Module k M]
@@ -152,11 +157,13 @@ theorem baseChangeCongr_tmul {M : Type w} {N : Type w'} [AddCommGroup M] [Module
     [IsScalarTower k k[G] N] (e : M ≃ₗ[k[G]] N) (c : L) (m : M) :
     baseChangeCongr L e (c ⊗ₜ[k] m) = c ⊗ₜ[k] e m :=
   baseChangeMap_tmul e.toLinearMap c m
+
 private theorem leftTensorAlgEquiv_smul {M : Type w} [AddCommGroup M] [Module k M] [Module k[G] M]
     [IsScalarTower k k[G] M] (u : L ⊗[k] k[G]) (z : L ⊗[k] M) :
     (leftTensorAlgEquiv (k := k) (L := L) (G := G) u) • z = u • z := by
   change (leftTensorAlgEquiv (k := k) (L := L) (G := G)).symm (leftTensorAlgEquiv u) • z = u • z
   rw [AlgEquiv.symm_apply_apply]
+
 private noncomputable def baseChangeSubmoduleOrderIso (M : Type w) [AddCommGroup M] [Module k M]
     [Module k[G] M] [IsScalarTower k k[G] M] :
     Submodule (L ⊗[k] k[G]) (L ⊗[k] M) ≃o Submodule L[G] (L ⊗[k] M) where
@@ -169,6 +176,7 @@ private noncomputable def baseChangeSubmoduleOrderIso (M : Type w) [AddCommGroup
   left_inv _ := rfl
   right_inv _ := rfl
   map_rel_iff' := Iff.rfl
+
 private noncomputable def linearEquivOfCentralBaseChange {M : Type w} {N : Type w'} [AddCommGroup M]
     [Module k M] [Module k[G] M] [IsScalarTower k k[G] M] [AddCommGroup N] [Module k N]
     [Module k[G] N] [IsScalarTower k k[G] N] :
@@ -596,10 +604,12 @@ noncomputable def splitCentralIdempotent (ρ : _root_.Representation K G V) : K[
 
 theorem splitCentralIdempotent_def (ρ : _root_.Representation K G V) :
     splitCentralIdempotent ρ = ((Nat.card G : K)⁻¹ * ρ.character 1) • characterSum ρ := (rfl)
+
 @[simp, grind =]
 theorem splitCentralIdempotent_coeff (ρ : _root_.Representation K G V) (g : G) :
     (splitCentralIdempotent ρ).coeff g =
       (Nat.card G : K)⁻¹ * ρ.character 1 * ρ.character g⁻¹ := by simp [splitCentralIdempotent]
+
 theorem splitCentralIdempotent_mem_center (ρ : _root_.Representation K G V) :
     splitCentralIdempotent ρ ∈ Subalgebra.center K K[G] :=
   Subalgebra.smul_mem _ (characterSum_mem_center ρ) _

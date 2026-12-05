@@ -873,8 +873,10 @@ end IsSl2KacPetersonRing
 $\mathrm{Spin}(8)_1$ -/
 
 private lemma spin8Level1_unit_eq : ModularFusionRing.spin8Level1.unit = (0, 0) := rfl
+
 private lemma spin8Level1_twist_eq (p : ZMod 2 × ZMod 2) :
     ModularFusionRing.spin8Level1.twist p = if p = (0, 0) then 1 else -1 := rfl
+
 private lemma spin8Level1_sMatrix_eq (p q : ZMod 2 × ZMod 2) :
     ModularFusionRing.spin8Level1.sMatrix p q =
       if p = (0, 0) ∨ q = (0, 0) ∨ p = q then 1 else -1 := rfl
@@ -1016,8 +1018,10 @@ private lemma sl2QDim_eight_four_div_two : sl2QDim 8 4 / 2 = Real.goldenRatio :=
   field_simp [hφ]
 
 private lemma fibonacci_unit_eq : ModularFusionRing.fibonacci.unit = false := rfl
+
 private lemma fibonacci_qdim_eq (b : Bool) :
     ModularFusionRing.fibonacci.qdim b = if b then Real.goldenRatio else 1 := rfl
+
 private lemma fibonacci_twist_eq (b : Bool) :
     ModularFusionRing.fibonacci.twist b =
       if b then Complex.exp (4 * Real.pi * Complex.I / 5) else 1 := rfl
@@ -1117,11 +1121,15 @@ theorem fibProdRev_isCondensedCoreRing_sl2_eight
 /-! ### Sharpness (under standard Lean axioms) and Negative Witnesses -/
 
 private lemma semion_unit_eq : ModularFusionRing.semion.unit = 0 := rfl
+
 private lemma semion_qdim_eq (x : ZMod 2) : ModularFusionRing.semion.qdim x = 1 := rfl
+
 private lemma semion_fusion_eq (a b c : ZMod 2) :
     ModularFusionRing.semion.fusion a b c = if a + b = c then 1 else 0 := rfl
+
 private lemma semion_twist_eq (x : ZMod 2) :
     ModularFusionRing.semion.twist x = if x = 0 then 1 else Complex.I := rfl
+
 private lemma semion_sMatrix_eq (x y : ZMod 2) :
     ModularFusionRing.semion.sMatrix x y = if x = 0 ∨ y = 0 then 1 else -1 := rfl
 

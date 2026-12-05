@@ -294,40 +294,53 @@ variable {R V : Type*}
 /-- Definitional unfolding of `DorrohExtension.equiv`. -/
 theorem equiv_def (R V : Type*) :
     equiv R V = ⟨fun x ↦ (x.fst, x.snd), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply (x : DorrohExtension R V) : equiv R V x = (x.fst, x.snd) := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (p : R × V) : (equiv R V).symm p = ⟨p.1, p.2⟩ := rfl
 
 /-- Canonical inclusion `r ↦ ⟨r, 0⟩` of `R` into `DorrohExtension R V`. -/
 @[expose] def inl [Zero V] (r : R) : DorrohExtension R V := ⟨r, 0⟩
+
 /-- Definitional unfolding of `DorrohExtension.inl`. -/
 theorem inl_def [Zero V] (r : R) : (inl r : DorrohExtension R V) = ⟨r, 0⟩ := rfl
+
 /-- Canonical inclusion `v ↦ ⟨0, v⟩` of `V` into `DorrohExtension R V`. -/
 @[expose] def inr [Zero R] (v : V) : DorrohExtension R V := ⟨0, v⟩
+
 /-- Definitional unfolding of `DorrohExtension.inr`. -/
 theorem inr_def [Zero R] (v : V) : (inr v : DorrohExtension R V) = ⟨0, v⟩ := rfl
 
 @[simp, grind =] theorem fst_inl [Zero V] (r : R) : (inl r : DorrohExtension R V).fst = r := rfl
+
 @[simp, grind =] theorem snd_inl [Zero V] (r : R) : (inl r : DorrohExtension R V).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_inr [Zero R] (v : V) : (inr v : DorrohExtension R V).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_inr [Zero R] (v : V) : (inr v : DorrohExtension R V).snd = v := rfl
 
 /-- `DorrohExtension.inl` is injective. -/
 theorem inl_injective [Zero V] : Function.Injective (inl : R → DorrohExtension R V) :=
   fun _ _ h ↦ congrArg fst h
+
 @[simp] theorem inl_inj [Zero V] {r s : R} : (inl r : DorrohExtension R V) = inl s ↔ r = s :=
   inl_injective.eq_iff
+
 /-- `DorrohExtension.inr` is injective. -/
 theorem inr_injective [Zero R] : Function.Injective (inr : V → DorrohExtension R V) :=
   fun _ _ h ↦ congrArg snd h
+
 @[simp] theorem inr_inj [Zero R] {v w : V} : (inr v : DorrohExtension R V) = inr w ↔ v = w :=
   inr_injective.eq_iff
 
 /-- `DorrohExtension R V` is inhabited when `R` and `V` are inhabited. -/
 instance instInhabited [Inhabited R] [Inhabited V] : Inhabited (DorrohExtension R V) :=
   ⟨⟨default, default⟩⟩
+
 /-- `DorrohExtension R V` is nontrivial when `R` is nontrivial and `V` is nonempty. -/
 instance instNontrivialLeft [Nontrivial R] [Nonempty V] : Nontrivial (DorrohExtension R V) :=
   (equiv R V).nontrivial
+
 /-- `DorrohExtension R V` is nontrivial when `R` is nonempty and `V` is nontrivial. -/
 instance instNontrivialRight [Nonempty R] [Nontrivial V] : Nontrivial (DorrohExtension R V) :=
   (equiv R V).nontrivial
@@ -340,27 +353,37 @@ variable {R V : Type*}
 
 /-- Componentwise zero `(0, 0)` on `DorrohExtension R V`. -/
 instance instZero [Zero R] [Zero V] : Zero (DorrohExtension R V) := ⟨⟨0, 0⟩⟩
+
 /-- Componentwise addition on `DorrohExtension R V`. -/
 instance instAdd [Add R] [Add V] : Add (DorrohExtension R V) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 /-- Componentwise negation on `DorrohExtension R V`. -/
 instance instNeg [Neg R] [Neg V] : Neg (DorrohExtension R V) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 /-- Componentwise subtraction on `DorrohExtension R V`. -/
 instance instSub [Sub R] [Sub V] : Sub (DorrohExtension R V) :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
 
 @[simp, grind =] theorem fst_zero [Zero R] [Zero V] : (0 : DorrohExtension R V).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_zero [Zero R] [Zero V] : (0 : DorrohExtension R V).snd = 0 := rfl
+
 @[simp, grind =]
 theorem fst_add [Add R] [Add V] (x y : DorrohExtension R V) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =]
 theorem snd_add [Add R] [Add V] (x y : DorrohExtension R V) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =]
 theorem fst_neg [Neg R] [Neg V] (x : DorrohExtension R V) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =]
 theorem snd_neg [Neg R] [Neg V] (x : DorrohExtension R V) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =]
 theorem fst_sub [Sub R] [Sub V] (x y : DorrohExtension R V) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =]
 theorem snd_sub [Sub R] [Sub V] (x y : DorrohExtension R V) : (x - y).snd = x.snd - y.snd := rfl
 
@@ -393,27 +416,37 @@ instance instAddCommGroup [AddCommGroup R] [AddCommGroup V] :
 @[expose] def addEquiv (R V : Type*) [Add R] [Add V] : DorrohExtension R V ≃+ R × V where
   toEquiv := equiv R V
   map_add' _ _ := rfl
+
 /-- Definitional unfolding of `DorrohExtension.addEquiv`. -/
 theorem addEquiv_def (R V : Type*) [Add R] [Add V] : (addEquiv R V).toEquiv = equiv R V := rfl
+
 @[simp, grind =] theorem addEquiv_apply [Add R] [Add V] (x : DorrohExtension R V) :
     addEquiv R V x = (x.fst, x.snd) := rfl
+
 @[simp, grind =] theorem addEquiv_symm_apply [Add R] [Add V] (p : R × V) :
     (addEquiv R V).symm p = ⟨p.1, p.2⟩ := rfl
 
 @[simp] theorem inl_zero [Zero R] [Zero V] : (inl 0 : DorrohExtension R V) = 0 := rfl
+
 @[simp] theorem inl_add [Add R] [AddZeroClass V] (r s : R) :
     (inl (r + s) : DorrohExtension R V) = inl r + inl s :=
   DorrohExtension.ext rfl (add_zero 0).symm
+
 @[simp] theorem inl_neg [Neg R] [NegZeroClass V] (r : R) :
     (inl (-r) : DorrohExtension R V) = -inl r := DorrohExtension.ext rfl neg_zero.symm
+
 @[simp] theorem inl_sub [Sub R] [SubNegZeroMonoid V] (r s : R) :
     (inl (r - s) : DorrohExtension R V) = inl r - inl s := DorrohExtension.ext rfl (sub_zero 0).symm
+
 @[simp] theorem inr_zero [Zero R] [Zero V] : (inr 0 : DorrohExtension R V) = 0 := rfl
+
 @[simp] theorem inr_add [AddZeroClass R] [Add V] (v w : V) :
     (inr (v + w) : DorrohExtension R V) = inr v + inr w :=
   DorrohExtension.ext (add_zero 0).symm rfl
+
 @[simp] theorem inr_neg [NegZeroClass R] [Neg V] (v : V) :
     (inr (-v) : DorrohExtension R V) = -inr v := DorrohExtension.ext neg_zero.symm rfl
+
 @[simp] theorem inr_sub [SubNegZeroMonoid R] [Sub V] (v w : V) :
     (inr (v - w) : DorrohExtension R V) = inr v - inr w := DorrohExtension.ext (sub_zero 0).symm rfl
 
@@ -430,6 +463,7 @@ variable {R V : Type*}
 
 /-- Multiplicative identity `(1, 0)` on `DorrohExtension R V`. -/
 instance instOne [One R] [Zero V] : One (DorrohExtension R V) := ⟨⟨1, 0⟩⟩
+
 /-- Dorroh multiplication
 `(x.fst * y.fst, x.fst • y.snd + MulOpposite.op y.fst • x.snd + x.snd * y.snd)` on
 `DorrohExtension R V`. -/
@@ -437,11 +471,15 @@ instance instMul [Mul R] [Add V] [Mul V] [SMul R V] [SMul Rᵐᵒᵖ V] : Mul (D
   ⟨fun x y ↦ ⟨x.fst * y.fst, x.fst • y.snd + MulOpposite.op y.fst • x.snd + x.snd * y.snd⟩⟩
 
 @[simp, grind =] theorem fst_one [One R] [Zero V] : (1 : DorrohExtension R V).fst = 1 := rfl
+
 @[simp, grind =] theorem snd_one [One R] [Zero V] : (1 : DorrohExtension R V).snd = 0 := rfl
+
 @[simp] theorem inl_one [One R] [Zero V] : (inl 1 : DorrohExtension R V) = 1 := rfl
+
 @[simp, grind =]
 theorem fst_mul [Mul R] [Add V] [Mul V] [SMul R V] [SMul Rᵐᵒᵖ V] (x y : DorrohExtension R V) :
     (x * y).fst = x.fst * y.fst := rfl
+
 @[simp, grind =]
 theorem snd_mul [Mul R] [Add V] [Mul V] [SMul R V] [SMul Rᵐᵒᵖ V] (x y : DorrohExtension R V) :
     (x * y).snd = x.fst • y.snd + MulOpposite.op y.fst • x.snd + x.snd * y.snd := rfl
@@ -450,18 +488,23 @@ theorem snd_mul [Mul R] [Add V] [Mul V] [SMul R V] [SMul Rᵐᵒᵖ V] (x y : Do
 theorem inl_mul_inl [Semiring R] [NonUnitalNonAssocSemiring V] [Module R V] [Module Rᵐᵒᵖ V]
     (r s : R) : (inl r : DorrohExtension R V) * inl s = inl (r * s) :=
   DorrohExtension.ext rfl (by simp)
+
 theorem inl_mul [Semiring R] [NonUnitalNonAssocSemiring V] [Module R V] [Module Rᵐᵒᵖ V]
     (r s : R) : (inl (r * s) : DorrohExtension R V) = inl r * inl s := (inl_mul_inl r s).symm
+
 @[simp]
 theorem inr_mul_inr [Semiring R] [NonUnitalNonAssocSemiring V] [Module R V] [Module Rᵐᵒᵖ V]
     (v w : V) : (inr v : DorrohExtension R V) * inr w = inr (v * w) :=
   DorrohExtension.ext (mul_zero 0) (by simp)
+
 theorem inr_mul [Semiring R] [NonUnitalNonAssocSemiring V] [Module R V] [Module Rᵐᵒᵖ V]
     (v w : V) : (inr (v * w) : DorrohExtension R V) = inr v * inr w := (inr_mul_inr v w).symm
+
 @[simp]
 theorem inl_mul_inr [Semiring R] [NonUnitalNonAssocSemiring V] [Module R V] [Module Rᵐᵒᵖ V]
     (r : R) (v : V) : (inl r : DorrohExtension R V) * inr v = inr (r • v) :=
   DorrohExtension.ext (mul_zero r) (by simp)
+
 @[simp]
 theorem inr_mul_inl [Semiring R] [NonUnitalNonAssocSemiring V] [Module R V] [Module Rᵐᵒᵖ V]
     (v : V) (r : R) : (inr v : DorrohExtension R V) * inl r = inr (MulOpposite.op r • v) :=
@@ -540,18 +583,23 @@ instance instCommRing [CommRing R] [NonUnitalCommRing V] [Module R V] [Module R�
 @[simp] theorem fst_natCast [Semiring R] [NonUnitalSemiring V] [Module R V] [Module Rᵐᵒᵖ V]
     [SMulCommClass R Rᵐᵒᵖ V] [Ring.IsDorrohBimodule R V] (n : ℕ) :
     (n : DorrohExtension R V).fst = n := rfl
+
 @[simp] theorem snd_natCast [Semiring R] [NonUnitalSemiring V] [Module R V] [Module Rᵐᵒᵖ V]
     [SMulCommClass R Rᵐᵒᵖ V] [Ring.IsDorrohBimodule R V] (n : ℕ) :
     (n : DorrohExtension R V).snd = 0 := rfl
+
 @[simp] theorem inl_natCast [Semiring R] [NonUnitalSemiring V] [Module R V] [Module Rᵐᵒᵖ V]
     [SMulCommClass R Rᵐᵒᵖ V] [Ring.IsDorrohBimodule R V] (n : ℕ) :
     (inl n : DorrohExtension R V) = n := rfl
+
 @[simp] theorem fst_intCast [Ring R] [NonUnitalRing V] [Module R V] [Module Rᵐᵒᵖ V]
     [SMulCommClass R Rᵐᵒᵖ V] [Ring.IsDorrohBimodule R V] (z : ℤ) :
     (z : DorrohExtension R V).fst = z := rfl
+
 @[simp] theorem snd_intCast [Ring R] [NonUnitalRing V] [Module R V] [Module Rᵐᵒᵖ V]
     [SMulCommClass R Rᵐᵒᵖ V] [Ring.IsDorrohBimodule R V] (z : ℤ) :
     (z : DorrohExtension R V).snd = 0 := rfl
+
 @[simp] theorem inl_intCast [Ring R] [NonUnitalRing V] [Module R V] [Module Rᵐᵒᵖ V]
     [SMulCommClass R Rᵐᵒᵖ V] [Ring.IsDorrohBimodule R V] (z : ℤ) :
     (inl z : DorrohExtension R V) = z := rfl
@@ -577,7 +625,9 @@ variable (R V) in
 variable (R V) in
 /-- Definitional unfolding of `DorrohExtension.inlRingHom`. -/
 theorem inlRingHom_def : (inlRingHom R V : R → DorrohExtension R V) = inl := rfl
+
 @[simp, grind =] theorem inlRingHom_apply (r : R) : inlRingHom R V r = inl r := rfl
+
 variable (R V) in
 /-- `DorrohExtension.inlRingHom R V` is injective. -/
 theorem inlRingHom_injective : Function.Injective (inlRingHom R V) := inl_injective
@@ -594,8 +644,10 @@ variable (R V) in
 variable (R V) in
 /-- Definitional unfolding of `DorrohExtension.fstRingHom`. -/
 theorem fstRingHom_def : (fstRingHom R V : DorrohExtension R V → R) = fst := rfl
+
 @[simp, grind =] theorem fstRingHom_apply (x : DorrohExtension R V) : fstRingHom R V x = x.fst :=
   rfl
+
 variable (R V) in
 /-- `DorrohExtension.fstRingHom R V` is surjective. -/
 theorem fstRingHom_surjective : Function.Surjective (fstRingHom R V) := fun r ↦ ⟨inl r, rfl⟩
@@ -617,8 +669,10 @@ variable (R V) in
 variable (R V) in
 /-- Definitional unfolding of `DorrohExtension.inrNonUnitalRingHom`. -/
 theorem inrNonUnitalRingHom_def : (inrNonUnitalRingHom R V : V → DorrohExtension R V) = inr := rfl
+
 @[simp, grind =] theorem inrNonUnitalRingHom_apply (v : V) : inrNonUnitalRingHom R V v = inr v :=
   rfl
+
 variable (R V) in
 /-- `DorrohExtension.inrNonUnitalRingHom R V` is injective. -/
 theorem inrNonUnitalRingHom_injective : Function.Injective (inrNonUnitalRingHom R V) :=
@@ -626,6 +680,7 @@ theorem inrNonUnitalRingHom_injective : Function.Injective (inrNonUnitalRingHom 
 
 @[simp] theorem fst_pow (x : DorrohExtension R V) (n : ℕ) : (x ^ n).fst = x.fst ^ n :=
   map_pow (fstRingHom R V) x n
+
 @[simp] theorem inl_pow (r : R) (n : ℕ) : (inl r : DorrohExtension R V) ^ n = inl (r ^ n) :=
   (map_pow (inlRingHom R V) r n).symm
 
@@ -671,10 +726,12 @@ theorem kerFstNonUnitalRingEquiv_def :
     (kerFstNonUnitalRingEquiv R V :
         Ideal.asNonUnitalSubring (RingHom.ker (fstRingHom R V)) → V) =
       fun x ↦ x.1.snd := rfl
+
 @[simp, grind =]
 theorem kerFstNonUnitalRingEquiv_apply
     (x : Ideal.asNonUnitalSubring (RingHom.ker (fstRingHom R V))) :
     kerFstNonUnitalRingEquiv R V x = x.1.snd := rfl
+
 @[simp, grind =]
 theorem coe_kerFstNonUnitalRingEquiv_symm_apply (v : V) :
     ((kerFstNonUnitalRingEquiv R V).symm v : DorrohExtension R V) = inr v := rfl
@@ -1032,6 +1089,7 @@ local instance instIsPrimeSpanTwoIntDorroh : (Ideal.span {(2 : ℤ)}).IsPrime :=
 
 /-- The localization $\mathbb{Z}_{(2)}$ of `ℤ` at the prime ideal `(2)`. -/
 abbrev IntAtTwo : Type := Localization.AtPrime (Ideal.span {(2 : ℤ)})
+
 /-- The unique maximal ideal $2\mathbb{Z}_{(2)}$ of $\mathbb{Z}_{(2)}$, viewed as a non-unital
 subring. -/
 abbrev TwoIntAtTwo : Type := Ideal.asNonUnitalSubring (IsLocalRing.maximalIdeal IntAtTwo)
@@ -1233,6 +1291,7 @@ instance instModuleOpPolyTwoIntAtTwo : Module (Polynomial IntAtTwo)ᵐᵒᵖ Two
 
 @[simp] theorem poly_smul_twoIntAtTwo (f : Polynomial IntAtTwo) (v : TwoIntAtTwo) :
     f • v = f.eval 0 • v := rfl
+
 @[simp] theorem op_poly_smul_twoIntAtTwo (f : Polynomial IntAtTwo) (v : TwoIntAtTwo) :
     MulOpposite.op f • v = MulOpposite.op (f.eval 0) • v := rfl
 

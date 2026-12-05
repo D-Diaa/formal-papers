@@ -75,13 +75,17 @@ def symplecticForm (B : M →ₗ[R] N →ₗ[R] R) : LinearMap.BilinForm R (M ×
 theorem symplecticForm_def (B : M →ₗ[R] N →ₗ[R] R) :
     symplecticForm B = B.compl₁₂ (LinearMap.fst R M N) (LinearMap.snd R M N) -
       B.flip.compl₁₂ (LinearMap.snd R M N) (LinearMap.fst R M N) := (rfl)
+
 @[simp, grind =] theorem symplecticForm_apply (B : M →ₗ[R] N →ₗ[R] R) (u v : M × N) :
     symplecticForm B u v = B u.1 v.2 - B v.1 u.2 := (rfl)
+
 @[grind =] theorem symplecticForm_self (B : M →ₗ[R] N →ₗ[R] R) (u : M × N) :
     symplecticForm B u u = 0 := sub_self (B u.1 u.2)
+
 /-- Skew-symmetry of `LinearMap.symplecticForm`: `ω_B(u, v) = -ω_B(v, u)`. -/
 theorem symplecticForm_skew (B : M →ₗ[R] N →ₗ[R] R) (u v : M × N) :
     symplecticForm B u v = -symplecticForm B v u := (neg_sub (B v.1 u.2) (B u.1 v.2)).symm
+
 /-- `LinearMap.symplecticForm B` is alternating (`LinearMap.IsAlt`). -/
 theorem isAlt_symplecticForm (B : M →ₗ[R] N →ₗ[R] R) : LinearMap.IsAlt (symplecticForm B) :=
   symplecticForm_self B
@@ -124,10 +128,13 @@ variable {R M N}
 
 theorem symplecticFourierEquiv_def (u : M × N) : symplecticFourierEquiv R M N u = (u.2, -u.1) :=
   (rfl)
+
 @[simp, grind =] theorem symplecticFourierEquiv_apply (u : M × N) :
     symplecticFourierEquiv R M N u = (u.2, -u.1) := (rfl)
+
 @[simp, grind =] theorem symplecticFourierEquiv_symm_apply (v : N × M) :
     (symplecticFourierEquiv R M N).symm v = (-v.2, v.1) := (rfl)
+
 /-- Applying `symplecticFourierEquiv` twice yields negation `u ↦ -u`. -/
 @[grind =] theorem symplecticFourierEquiv_comp_apply (u : M × N) :
     symplecticFourierEquiv R N M (symplecticFourierEquiv R M N u) = -u := by ext <;> simp
@@ -174,6 +181,7 @@ def symplecticOrtho (B : M →ₗ[R] N →ₗ[R] R) (L : Submodule R (M × N)) :
 
 theorem symplecticOrtho_def (B : M →ₗ[R] N →ₗ[R] R) (L : Submodule R (M × N)) :
     (symplecticOrtho B L : Set (M × N)) = {u | ∀ v ∈ L, symplecticForm B u v = 0} := (rfl)
+
 @[simp, grind =] theorem mem_symplecticOrtho_iff (B : M →ₗ[R] N →ₗ[R] R)
     (L : Submodule R (M × N)) (u : M × N) :
     u ∈ symplecticOrtho B L ↔ ∀ v ∈ L, symplecticForm B u v = 0 := Iff.rfl
@@ -187,9 +195,11 @@ theorem symplecticOrtho_eq_orthogonalBilin (B : M →ₗ[R] N →ₗ[R] R) (L : 
 
 theorem symplecticOrtho_anti (B : M →ₗ[R] N →ₗ[R] R) {L₁ L₂ : Submodule R (M × N)} (h : L₁ ≤ L₂) :
     symplecticOrtho B L₂ ≤ symplecticOrtho B L₁ := fun _ hu v hv ↦ hu v (h hv)
+
 theorem le_symplecticOrtho_symplecticOrtho (B : M →ₗ[R] N →ₗ[R] R) (L : Submodule R (M × N)) :
     L ≤ symplecticOrtho B (symplecticOrtho B L) := fun u hu v hv ↦ by
   rw [symplecticForm_skew, hv u hu, neg_zero]
+
 @[simp, grind =] theorem symplecticOrtho_bot (B : M →ₗ[R] N →ₗ[R] R) :
     symplecticOrtho B ⊥ = ⊤ := by ext; simp
 
@@ -211,11 +221,15 @@ def IsSymplecticIsotropic (B : M →ₗ[R] N →ₗ[R] R) (L : Submodule R (M ×
 
 theorem isSymplecticIsotropic_def (B : M →ₗ[R] N →ₗ[R] R) (L : Submodule R (M × N)) :
     IsSymplecticIsotropic B L = (L ≤ symplecticOrtho B L) := (rfl)
+
 @[simp, grind =] theorem isSymplecticIsotropic_iff (B : M →ₗ[R] N →ₗ[R] R)
     (L : Submodule R (M × N)) : IsSymplecticIsotropic B L ↔ L ≤ symplecticOrtho B L := Iff.rfl
+
 theorem isSymplecticIsotropic_iff_forall (B : M →ₗ[R] N →ₗ[R] R) (L : Submodule R (M × N)) :
     IsSymplecticIsotropic B L ↔ ∀ u ∈ L, ∀ v ∈ L, symplecticForm B u v = 0 := Iff.rfl
+
 theorem isSymplecticIsotropic_bot (B : M →ₗ[R] N →ₗ[R] R) : IsSymplecticIsotropic B ⊥ := bot_le
+
 theorem IsSymplecticIsotropic.mono {B : M →ₗ[R] N →ₗ[R] R} {L₁ L₂ : Submodule R (M × N)}
     (h : IsSymplecticIsotropic B L₂) (hsub : L₁ ≤ L₂) : IsSymplecticIsotropic B L₁ :=
   hsub.trans (h.trans (symplecticOrtho_anti B hsub))
@@ -228,8 +242,10 @@ def IsSymplecticLagrangian (B : M →ₗ[R] N →ₗ[R] R) (L : Submodule R (M �
 
 theorem isSymplecticLagrangian_def (B : M →ₗ[R] N →ₗ[R] R) (L : Submodule R (M × N)) :
     IsSymplecticLagrangian B L = (symplecticOrtho B L = L) := (rfl)
+
 @[simp, grind =] theorem isSymplecticLagrangian_iff (B : M →ₗ[R] N →ₗ[R] R)
     (L : Submodule R (M × N)) : IsSymplecticLagrangian B L ↔ symplecticOrtho B L = L := Iff.rfl
+
 theorem IsSymplecticLagrangian.isSymplecticIsotropic {B : M →ₗ[R] N →ₗ[R] R}
     {L : Submodule R (M × N)} (hL : IsSymplecticLagrangian B L) :
     IsSymplecticIsotropic B L := hL.symm.le
@@ -333,6 +349,7 @@ section SymplecticWitnesses
 
 private theorem separatingLeft_mul_int : (LinearMap.mul ℤ ℤ).SeparatingLeft :=
   fun _ hx ↦ by simpa using hx 1
+
 private theorem separatingRight_mul_int : (LinearMap.mul ℤ ℤ).SeparatingRight :=
   fun _ hy ↦ by simpa using hy 1
 
@@ -442,8 +459,10 @@ noncomputable def weylWeightAut : P.weylGroup →* MulAut (Multiplicative M) whe
 
 theorem weylWeightAut_def (w : P.weylGroup) (x : Multiplicative M) :
     P.weylWeightAut w x = Multiplicative.ofAdd (w • Multiplicative.toAdd x) := (rfl)
+
 @[simp, grind =] theorem toAdd_weylWeightAut_apply (w : P.weylGroup) (x : Multiplicative M) :
     Multiplicative.toAdd (P.weylWeightAut w x) = w • Multiplicative.toAdd x := (rfl)
+
 @[simp, grind =] theorem weylWeightAut_ofAdd (w : P.weylGroup) (x : M) :
     P.weylWeightAut w (Multiplicative.ofAdd x) = Multiplicative.ofAdd (w • x) := (rfl)
 
@@ -453,12 +472,15 @@ noncomputable def weylCoweightAut : P.weylGroup →* MulAut (Multiplicative N) :
 
 theorem weylCoweightAut_def :
     P.weylCoweightAut = P.flip.weylWeightAut.comp P.weylGroupFlip.toMonoidHom := (rfl)
+
 @[simp, grind =] theorem toAdd_weylCoweightAut_apply (w : P.weylGroup) (y : Multiplicative N) :
     Multiplicative.toAdd (P.weylCoweightAut w y) = P.weylGroupFlip w • Multiplicative.toAdd y :=
   (rfl)
+
 @[simp, grind =] theorem weylCoweightAut_ofAdd (w : P.weylGroup) (y : N) :
     P.weylCoweightAut w (Multiplicative.ofAdd y) = Multiplicative.ofAdd (P.weylGroupFlip w • y) :=
   (rfl)
+
 @[simp, grind =] theorem flip_weylCoweightAut_weylGroupFlip (w : P.weylGroup) :
     P.flip.weylCoweightAut (P.weylGroupFlip w) = P.weylWeightAut w :=
   MulEquiv.ext fun _ ↦ Multiplicative.toAdd.injective (P.flip_weylGroupFlip_smul w _)
@@ -470,13 +492,17 @@ noncomputable def weylJointLinearEquiv (w : P.weylGroup) : (M × N) ≃ₗ[R] (M
 theorem weylJointLinearEquiv_def (w : P.weylGroup) :
     P.weylJointLinearEquiv w =
       ((w : P.Aut).weightEquiv).prodCongr ((P.weylGroupFlip w : P.flip.Aut).weightEquiv) := (rfl)
+
 @[simp, grind =] theorem weylJointLinearEquiv_apply (w : P.weylGroup) (u : M × N) :
     P.weylJointLinearEquiv w u = (w • u.1, P.weylGroupFlip w • u.2) := (rfl)
+
 @[simp, grind =] theorem weylJointLinearEquiv_one :
     P.weylJointLinearEquiv 1 = LinearEquiv.refl R (M × N) := by ext <;> simp
+
 theorem weylJointLinearEquiv_mul (w₁ w₂ : P.weylGroup) (u : M × N) :
     P.weylJointLinearEquiv (w₁ * w₂) u =
       P.weylJointLinearEquiv w₁ (P.weylJointLinearEquiv w₂ u) := by ext <;> simp [mul_smul]
+
 @[simp, grind =] theorem weylJointLinearEquiv_symm (w : P.weylGroup) :
     (P.weylJointLinearEquiv w).symm = P.weylJointLinearEquiv w⁻¹ :=
   LinearEquiv.ext fun u ↦ (P.weylJointLinearEquiv w).injective <| by
@@ -493,9 +519,11 @@ noncomputable def weylJointAut : P.weylGroup →* MulAut (Multiplicative (M × N
 theorem weylJointAut_def (w : P.weylGroup) (u : Multiplicative (M × N)) :
     P.weylJointAut w u = Multiplicative.ofAdd (P.weylJointLinearEquiv w (Multiplicative.toAdd u)) :=
   (rfl)
+
 @[simp, grind =] theorem toAdd_weylJointAut_apply (w : P.weylGroup) (u : Multiplicative (M × N)) :
     Multiplicative.toAdd (P.weylJointAut w u) = P.weylJointLinearEquiv w (Multiplicative.toAdd u) :=
   (rfl)
+
 @[simp, grind =] theorem weylJointAut_ofAdd (w : P.weylGroup) (u : M × N) :
     P.weylJointAut w (Multiplicative.ofAdd u) =
       Multiplicative.ofAdd (P.weylJointLinearEquiv w u) := (rfl)
@@ -604,34 +632,46 @@ noncomputable def doubleAffineToDualAffine :
 @[simp, grind =] theorem toAdd_left_weightAffineToDoubleAffine (g : P.weightAffineWeylGroup) :
     Multiplicative.toAdd (P.weightAffineToDoubleAffine g).left =
       (Multiplicative.toAdd g.left, 0) := (rfl)
+
 @[simp, grind =] theorem right_weightAffineToDoubleAffine (g : P.weightAffineWeylGroup) :
     (P.weightAffineToDoubleAffine g).right = g.right := (rfl)
+
 @[simp, grind =] theorem toAdd_left_dualAffineToDoubleAffine (g : P.dualAffineWeylGroup) :
     Multiplicative.toAdd (P.dualAffineToDoubleAffine g).left =
       (0, Multiplicative.toAdd g.left) := (rfl)
+
 @[simp, grind =] theorem right_dualAffineToDoubleAffine (g : P.dualAffineWeylGroup) :
     (P.dualAffineToDoubleAffine g).right = g.right := (rfl)
+
 @[simp, grind =] theorem toAdd_left_doubleAffineToWeightAffine (g : P.doubleAffineWeylGroup) :
     Multiplicative.toAdd (P.doubleAffineToWeightAffine g).left = (Multiplicative.toAdd g.left).1 :=
   (rfl)
+
 @[simp, grind =] theorem right_doubleAffineToWeightAffine (g : P.doubleAffineWeylGroup) :
     (P.doubleAffineToWeightAffine g).right = g.right := (rfl)
+
 @[simp, grind =] theorem toAdd_left_doubleAffineToDualAffine (g : P.doubleAffineWeylGroup) :
     Multiplicative.toAdd (P.doubleAffineToDualAffine g).left = (Multiplicative.toAdd g.left).2 :=
   (rfl)
+
 @[simp, grind =] theorem right_doubleAffineToDualAffine (g : P.doubleAffineWeylGroup) :
     (P.doubleAffineToDualAffine g).right = g.right := (rfl)
+
 @[simp, grind =] theorem doubleAffineToWeyl_apply (g : P.doubleAffineWeylGroup) :
     P.doubleAffineToWeyl g = g.right := (rfl)
+
 @[simp, grind =] theorem rightHom_comp_weylToWeightAffine :
     SemidirectProduct.rightHom.comp P.weylToWeightAffine = MonoidHom.id P.weylGroup :=
   MonoidHom.ext fun _ ↦ rfl
+
 @[simp, grind =] theorem doubleAffineToWeyl_comp_weylToDouble :
     P.doubleAffineToWeyl.comp (P.weightAffineToDoubleAffine.comp P.weylToWeightAffine) =
       MonoidHom.id P.weylGroup := MonoidHom.ext fun _ ↦ rfl
+
 @[simp, grind =] theorem doubleAffineToWeightAffine_comp_weightAffineToDoubleAffine :
     P.doubleAffineToWeightAffine.comp P.weightAffineToDoubleAffine =
       MonoidHom.id P.weightAffineWeylGroup := MonoidHom.ext fun _ ↦ SemidirectProduct.ext rfl rfl
+
 @[simp, grind =] theorem doubleAffineToDualAffine_comp_dualAffineToDoubleAffine :
     P.doubleAffineToDualAffine.comp P.dualAffineToDoubleAffine =
       MonoidHom.id P.dualAffineWeylGroup := MonoidHom.ext fun _ ↦ SemidirectProduct.ext rfl rfl
@@ -639,13 +679,16 @@ noncomputable def doubleAffineToDualAffine :
 theorem weightAffineToDoubleAffine_injective : Function.Injective P.weightAffineToDoubleAffine :=
   Function.HasLeftInverse.injective ⟨P.doubleAffineToWeightAffine,
     DFunLike.congr_fun P.doubleAffineToWeightAffine_comp_weightAffineToDoubleAffine⟩
+
 theorem dualAffineToDoubleAffine_injective : Function.Injective P.dualAffineToDoubleAffine :=
   Function.HasLeftInverse.injective ⟨P.doubleAffineToDualAffine,
     DFunLike.congr_fun P.doubleAffineToDualAffine_comp_dualAffineToDoubleAffine⟩
+
 theorem doubleAffineToWeightAffine_surjective :
     Function.Surjective P.doubleAffineToWeightAffine :=
   Function.HasRightInverse.surjective ⟨P.weightAffineToDoubleAffine,
     DFunLike.congr_fun P.doubleAffineToWeightAffine_comp_weightAffineToDoubleAffine⟩
+
 theorem doubleAffineToDualAffine_surjective : Function.Surjective P.doubleAffineToDualAffine :=
   Function.HasRightInverse.surjective ⟨P.dualAffineToDoubleAffine,
     DFunLike.congr_fun P.doubleAffineToDualAffine_comp_dualAffineToDoubleAffine⟩
@@ -664,15 +707,20 @@ noncomputable def dualAffineWeylFlip : P.dualAffineWeylGroup ≃* P.flip.weightA
 
 @[simp, grind =] theorem affineWeylFlip_left (g : P.weightAffineWeylGroup) :
     (P.affineWeylFlip g).left = g.left := (rfl)
+
 @[simp, grind =] theorem affineWeylFlip_right (g : P.weightAffineWeylGroup) :
     (P.affineWeylFlip g).right = P.weylGroupFlip g.right := (rfl)
+
 @[simp, grind =] theorem dualAffineWeylFlip_left (g : P.dualAffineWeylGroup) :
     (P.dualAffineWeylFlip g).left = g.left := (rfl)
+
 @[simp, grind =] theorem dualAffineWeylFlip_right (g : P.dualAffineWeylGroup) :
     (P.dualAffineWeylFlip g).right = P.weylGroupFlip g.right := (rfl)
+
 @[grind =] theorem dualAffineWeylFlip_affineWeylFlip (g : P.weightAffineWeylGroup) :
     P.flip.dualAffineWeylFlip (P.affineWeylFlip g) = g :=
   SemidirectProduct.ext rfl (P.weylGroupFlip_weylGroupFlip g.right)
+
 @[grind =] theorem affineWeylFlip_dualAffineWeylFlip (g : P.dualAffineWeylGroup) :
     P.flip.affineWeylFlip (P.dualAffineWeylFlip g) = g :=
   SemidirectProduct.ext rfl (P.weylGroupFlip_weylGroupFlip g.right)
@@ -688,6 +736,7 @@ noncomputable def doubleAffineWeylFlip :
 @[simp, grind =] theorem toAdd_left_doubleAffineWeylFlip (g : P.doubleAffineWeylGroup) :
     Multiplicative.toAdd (P.doubleAffineWeylFlip g).left = (Multiplicative.toAdd g.left).swap :=
   (rfl)
+
 @[simp, grind =] theorem right_doubleAffineWeylFlip (g : P.doubleAffineWeylGroup) :
     (P.doubleAffineWeylFlip g).right = P.weylGroupFlip g.right := (rfl)
 
@@ -728,6 +777,7 @@ noncomputable def doubleAffineWeylFourierFlip :
 @[simp, grind =] theorem toAdd_left_doubleAffineWeylFourierFlip (g : P.doubleAffineWeylGroup) :
     Multiplicative.toAdd (P.doubleAffineWeylFourierFlip g).left =
       ((Multiplicative.toAdd g.left).2, -(Multiplicative.toAdd g.left).1) := (rfl)
+
 @[simp, grind =] theorem right_doubleAffineWeylFourierFlip (g : P.doubleAffineWeylGroup) :
     (P.doubleAffineWeylFourierFlip g).right = P.weylGroupFlip g.right := (rfl)
 
@@ -783,25 +833,30 @@ namespace JointWeylQuotient
 
 /-- Quotient projection `M × N → JointWeylQuotient P`. -/
 noncomputable def mk (u : M × N) : JointWeylQuotient P := Quotient.mk (jointWeylSetoid P) u
+
 /-- Basepoint `0 : M × N` in `JointWeylQuotient P`. -/
 noncomputable instance instInhabited : Inhabited (JointWeylQuotient P) := ⟨mk P 0⟩
 
 @[simp, grind =] theorem mk_eq_mk_iff {u v : M × N} :
     mk P u = mk P v ↔ ∃ w : P.weylGroup, P.weylJointLinearEquiv w u = v := Quotient.eq
+
 @[grind =] theorem mk_weylJointLinearEquiv (w : P.weylGroup) (u : M × N) :
     mk P (P.weylJointLinearEquiv w u) = mk P u :=
   (mk_eq_mk_iff P).mpr ⟨w⁻¹, by
     rw [← weylJointLinearEquiv_mul, inv_mul_cancel, weylJointLinearEquiv_one,
       LinearEquiv.refl_apply]⟩
+
 /-- Quotient induction principle for `RootPairing.JointWeylQuotient P`. -/
 @[elab_as_elim] theorem ind {motive : JointWeylQuotient P → Prop}
     (h : ∀ u : M × N, motive (mk P u)) (q : JointWeylQuotient P) : motive q := Quotient.ind h q
+
 theorem surjective_mk : Function.Surjective (mk P) := Quotient.mk_surjective
 
 /-- The Weyl-invariant bilinear pairing `P.toLinearMap` descended to `JointWeylQuotient P → R`. -/
 noncomputable def pairing : JointWeylQuotient P → R :=
   Quotient.lift (s := jointWeylSetoid P) (fun u ↦ P.toLinearMap u.1 u.2) fun _ _ ⟨w, hw⟩ ↦ by
     rw [← hw, weylJointLinearEquiv_apply, P.toLinearMap_smul_weylGroupFlip]
+
 @[simp, grind =] theorem pairing_mk (u : M × N) : pairing P (mk P u) = P.toLinearMap u.1 u.2 :=
   (rfl)
 
@@ -826,13 +881,16 @@ noncomputable def jointWeylQuotientFlip : JointWeylQuotient P ≃ JointWeylQuoti
 @[simp, grind =] theorem jointWeylQuotientFlip_mk (u : M × N) :
     P.jointWeylQuotientFlip (JointWeylQuotient.mk P u) =
       JointWeylQuotient.mk P.flip u.swap := (rfl)
+
 @[grind =] theorem jointWeylQuotientFlip_jointWeylQuotientFlip :
     ∀ q : JointWeylQuotient P, P.flip.jointWeylQuotientFlip (P.jointWeylQuotientFlip q) = q :=
   JointWeylQuotient.ind P fun u ↦ by
     change JointWeylQuotient.mk P u.swap.swap = JointWeylQuotient.mk P u; simp
+
 theorem jointWeylQuotientFlip_symm :
     P.jointWeylQuotientFlip.symm = P.flip.jointWeylQuotientFlip :=
   _root_.Equiv.ext <| JointWeylQuotient.ind P.flip fun _ ↦ rfl
+
 @[simp, grind =] theorem pairing_jointWeylQuotientFlip :
     ∀ q : JointWeylQuotient P,
       JointWeylQuotient.pairing P.flip (P.jointWeylQuotientFlip q) =
@@ -863,16 +921,19 @@ noncomputable def jointWeylQuotientFourierFlip :
 @[simp, grind =] theorem jointWeylQuotientFourierFlip_mk (u : M × N) :
     P.jointWeylQuotientFourierFlip (JointWeylQuotient.mk P u) =
       JointWeylQuotient.mk P.flip (u.2, -u.1) := (rfl)
+
 theorem jointWeylQuotientFourierFlip_twice_mk (u : M × N) :
     P.flip.jointWeylQuotientFourierFlip
         (P.jointWeylQuotientFourierFlip (JointWeylQuotient.mk P u)) =
       JointWeylQuotient.mk P (-u) := (rfl)
+
 theorem jointWeylQuotientFourierFlip_four :
     ∀ q : JointWeylQuotient P,
       P.flip.jointWeylQuotientFourierFlip (P.jointWeylQuotientFourierFlip
         (P.flip.jointWeylQuotientFourierFlip (P.jointWeylQuotientFourierFlip q))) = q :=
   JointWeylQuotient.ind P fun u ↦ by
     change JointWeylQuotient.mk P (- -u.1, - -u.2) = JointWeylQuotient.mk P u; simp
+
 @[simp, grind =] theorem pairing_jointWeylQuotientFourierFlip :
     ∀ q : JointWeylQuotient P,
       JointWeylQuotient.pairing P.flip (P.jointWeylQuotientFourierFlip q) =

@@ -70,6 +70,7 @@ private theorem foldl_and_eq_true {α : Type*} (l : List α) (p : α → Bool) (
   | nil => simp
   | cons a l ih =>
     simp only [List.foldl_cons, ih, Bool.and_eq_true, List.mem_cons, forall_eq_or_imp, and_assoc]
+
 private theorem exists_append_singleton_iff_take_length {σ τ : List ℕ} :
     (∃ a : ℕ, τ = σ ++ [a]) ↔ τ.take σ.length = σ ∧ τ.length = σ.length + 1 := by
   refine ⟨fun ⟨a, h⟩ ↦ by subst h; simp, fun ⟨htake, hlen⟩ ↦ ?_⟩
@@ -77,12 +78,15 @@ private theorem exists_append_singleton_iff_take_length {σ τ : List ℕ} :
   have hfull : τ.take (σ.length + 1) = τ := by rw [← hlen]; exact List.take_length
   refine ⟨τ[σ.length], ?_⟩; conv_lhs => rw [← hfull]
   rw [List.take_add_one, List.getElem?_eq_getElem hlt, Option.toList_some, htake]
+
 private def prefixStepBool (p : List ℕ × List ℕ) : Bool :=
   (decide (p.2.take p.1.length = p.1) && decide (p.2.length = p.1.length + 1)) ||
     (decide (p.1.take p.2.length = p.2) && decide (p.1.length = p.2.length + 1))
+
 private theorem prefixStepBool_eq_true_iff {σ τ : List ℕ} :
     prefixStepBool (σ, τ) = true ↔ (∃ a : ℕ, τ = σ ++ [a]) ∨ (∃ a : ℕ, σ = τ ++ [a]) := by
   simp [prefixStepBool, exists_append_singleton_iff_take_length]
+
 private theorem primrec_list_take_nat : _root_.Primrec (fun p : List ℕ × ℕ ↦ p.1.take p.2) := by
   have hcat : _root_.Primrec₂ (fun (q : (List ℕ × ℕ) × (List ℕ × ℕ)) (a : ℕ) ↦ q.2.1 ++ [a]) :=
     (_root_.Primrec.list_append.comp
@@ -107,6 +111,7 @@ private theorem primrec_list_take_nat : _root_.Primrec (fun p : List ℕ × ℕ 
         List.take_add_one]
       cases σ[k]? <;> simp
   exact haux n
+
 private theorem primrec_prefixStepBool : _root_.Primrec prefixStepBool := by
   have hdir : _root_.Primrec (fun p : List ℕ × List ℕ ↦
       decide (p.2.take p.1.length = p.1) && decide (p.2.length = p.1.length + 1)) := by
@@ -117,6 +122,7 @@ private theorem primrec_prefixStepBool : _root_.Primrec prefixStepBool := by
       (_root_.Primrec.eq.decide.comp (_root_.Primrec.list_length.comp _root_.Primrec.snd)
         (_root_.Primrec.succ.comp (_root_.Primrec.list_length.comp _root_.Primrec.fst)))
   exact _root_.Primrec.or.comp hdir (hdir.comp (_root_.Primrec.snd.pair _root_.Primrec.fst))
+
 private theorem computable_nat_find {α : Type*} [Primcodable α] {c : α × ℕ → Bool}
     (hc : Computable c) (hex : ∀ x, ∃ y, c (x, y) = true) :
     Computable (fun x ↦ Nat.find (hex x)) := by
@@ -124,6 +130,7 @@ private theorem computable_nat_find {α : Type*} [Primcodable α] {c : α × ℕ
   refine (_root_.Partrec.rfind hc.partrec.to₂).of_eq fun x ↦ Part.eq_some_iff.2
     (Nat.mem_rfind.2 ⟨by simp [Nat.find_spec (hex x)],
       fun {y} hy ↦ by simp [Bool.eq_false_iff.2 (Nat.find_min (hex x) hy)]⟩)
+
 private theorem card_filter_range_two (P : ℕ → Prop) [DecidablePred P] :
     ((Finset.range 2).filter P).card = (if P 0 then 1 else 0) + (if P 1 then 1 else 0) := by
   rw [show Finset.range 2 = ({0, 1} : Finset ℕ) by decide,
@@ -138,16 +145,20 @@ halting output `y ∈ Code.evaln σ.length (ofNat Code e) e` for indices `e < σ
 def kleeneTree : Set (List ℕ) :=
   {σ ∈ boundedStrings (fun _ ↦ 2) |
     ∀ e (he : e < σ.length), ∀ y ∈ Code.evaln σ.length (ofNat Code e) e, σ[e] ≠ y}
+
 theorem kleeneTree_def :
     kleeneTree = {σ ∈ boundedStrings (fun _ ↦ 2) |
       ∀ e (he : e < σ.length), ∀ y ∈ Code.evaln σ.length (ofNat Code e) e, σ[e] ≠ y} := by rfl
+
 @[simp, grind =]
 theorem mem_kleeneTree_iff {σ : List ℕ} :
     σ ∈ kleeneTree ↔ σ ∈ boundedStrings (fun _ ↦ 2) ∧
       ∀ e (he : e < σ.length), ∀ y ∈ Code.evaln σ.length (ofNat Code e) e, σ[e] ≠ y := Iff.rfl
+
 /-- The empty string `[]` belongs to `kleeneTree`. -/
 theorem nil_mem_kleeneTree : ([] : List ℕ) ∈ kleeneTree :=
   ⟨nil_mem_boundedStrings _, fun _ he ↦ by simp at he⟩
+
 /-- Every string in `kleeneTree` is binary (`σ[i] < 2` at each position). -/
 theorem kleeneTree_subset_boundedStrings : kleeneTree ⊆ boundedStrings (fun _ ↦ 2) := fun _ h ↦ h.1
 
@@ -156,10 +167,12 @@ def kleeneTreeBool (σ : List ℕ) : Bool :=
   (σ.foldl (fun acc a ↦ acc && decide (a < 2)) true) &&
     ((List.range σ.length).foldl
       (fun acc e ↦ acc && decide (σ[e]? ≠ Code.evaln σ.length (ofNat Code e) e)) true)
+
 theorem kleeneTreeBool_def (σ : List ℕ) :
     kleeneTreeBool σ = ((σ.foldl (fun acc a ↦ acc && decide (a < 2)) true) &&
       ((List.range σ.length).foldl
         (fun acc e ↦ acc && decide (σ[e]? ≠ Code.evaln σ.length (ofNat Code e) e)) true)) := by rfl
+
 @[simp, grind =]
 theorem kleeneTreeBool_eq_true_iff {σ : List ℕ} : kleeneTreeBool σ = true ↔ σ ∈ kleeneTree := by
   simp only [kleeneTreeBool, Bool.and_eq_true, foldl_and_eq_true, true_and, List.mem_range,
@@ -200,10 +213,12 @@ theorem primrec_kleeneTreeBool : _root_.Primrec kleeneTreeBool := by
 /-- Decidable membership in `Computability.kleeneTree` via bounded step evaluation. -/
 instance instDecidablePredMemKleeneTree : DecidablePred (· ∈ kleeneTree) := fun σ ↦
   decidable_of_iff (kleeneTreeBool σ = true) kleeneTreeBool_eq_true_iff
+
 /-- Membership in `Computability.kleeneTree` is primitive recursive. -/
 theorem primrecPred_mem_kleeneTree : PrimrecPred (· ∈ kleeneTree) :=
   ⟨inferInstance, primrec_kleeneTreeBool.of_eq fun _ ↦
     Bool.eq_iff_iff.2 (kleeneTreeBool_eq_true_iff.trans decide_eq_true_iff.symm)⟩
+
 /-- Membership in `Computability.kleeneTree` is computable. -/
 theorem computablePred_mem_kleeneTree : ComputablePred (· ∈ kleeneTree) :=
   ⟨inferInstance, primrec_kleeneTreeBool.to_comp.of_eq fun _ ↦
@@ -249,11 +264,13 @@ theorem exists_isTreePath_kleeneTree : ∃ f : ℕ → ℕ, IsTreePath kleeneTre
   dsimp only [f] at hmem; split_ifs at hmem with h0
   · exact absurd (Part.mem_unique h0 hmem) (by decide)
   · exact h0 hmem
+
 /-- `Computability.kleeneTree` is infinite. -/
 theorem infinite_kleeneTree : kleeneTree.Infinite := by
   obtain ⟨f, hf⟩ := exists_isTreePath_kleeneTree
   exact Set.infinite_of_injective_forall_mem (f := seqPrefix f)
     (fun m n h ↦ by simpa using congrArg List.length h) hf
+
 /-- Subtype `Infinite` instance for `Computability.kleeneTree`. -/
 instance instInfiniteKleeneTree : Infinite kleeneTree := infinite_kleeneTree.to_subtype
 
@@ -268,6 +285,7 @@ def prefixTreeGraph (T : Set (List ℕ)) : SimpleGraph T where
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨fun u h ↦ by
     rcases h with ⟨a, ha⟩ | ⟨a, ha⟩ <;> { have hlen := congrArg List.length ha; simp at hlen }⟩
+
 @[simp, grind =]
 theorem prefixTreeGraph_adj {T : Set (List ℕ)} {u v : T} :
     (prefixTreeGraph T).Adj u v ↔
@@ -335,11 +353,14 @@ theorem isTree_prefixTreeGraph {T : Set (List ℕ)} (hT : IsPrefixTree T)
 
 private noncomputable def neighborParentFinset {T : Set (List ℕ)} (u : T) : Finset T := by
   classical exact if hmem : u.1 ≠ [] ∧ u.1.dropLast ∈ T then {⟨u.1.dropLast, hmem.2⟩} else ∅
+
 private noncomputable def neighborChildFinset {T : Set (List ℕ)} (k : ℕ) (u : T) : Finset T := by
   classical exact (Finset.range k).attach.biUnion fun a ↦
     if ha : u.1 ++ [a.1] ∈ T then {⟨u.1 ++ [a.1], ha⟩} else ∅
+
 private noncomputable def neighborFinsetOfBounded {T : Set (List ℕ)} (k : ℕ) (u : T) :
     Finset T := by classical exact neighborParentFinset u ∪ neighborChildFinset k u
+
 private theorem mem_neighborFinsetOfBounded_iff {T : Set (List ℕ)} {k : ℕ}
     (hsub : T ⊆ boundedStrings (fun _ ↦ k)) (u v : T) :
     v ∈ neighborFinsetOfBounded k u ↔ (prefixTreeGraph T).Adj u v := by
@@ -445,12 +466,14 @@ private theorem ray_upward_succ {T : Set (List ℕ)} (r : (prefixTreeGraph T).Ra
     have hdrop : (r.1 k).1 = (r.1 (k + 2)).1 := by
       simpa [List.dropLast_append_of_ne_nil] using congrArg List.dropLast (ha.symm.trans hb)
     exact absurd (r.injective (Subtype.ext hdrop)) (by omega)
+
 private theorem ray_upward_of_le {T : Set (List ℕ)} (r : (prefixTreeGraph T).Ray) {k m : ℕ}
     (hk : ∃ a : ℕ, (r.1 (k + 1)).1 = (r.1 k).1 ++ [a]) (hkm : k ≤ m) :
     ∃ a : ℕ, (r.1 (m + 1)).1 = (r.1 m).1 ++ [a] := by
   induction m, hkm using Nat.le_induction with
   | base => exact hk
   | succ _ _ ih => exact ray_upward_succ r ih
+
 private theorem ray_exists_upward_le_length {T : Set (List ℕ)} (r : (prefixTreeGraph T).Ray) :
     ∃ k ≤ (r.1 0).1.length, ∃ a : ℕ, (r.1 (k + 1)).1 = (r.1 k).1 ++ [a] := by
   by_contra hnot; push Not at hnot
@@ -463,8 +486,10 @@ private theorem ray_exists_upward_le_length {T : Set (List ℕ)} (r : (prefixTre
     | succ j ih => have hstep := hdown j (by omega); have ih' := ih (by omega); omega
   have hzero := hsum (r.1 0).1.length (Nat.le_succ _)
   have hstepN := hdown (r.1 0).1.length le_rfl; omega
+
 private def pathOfRay {T : Set (List ℕ)} (r : (prefixTreeGraph T).Ray) (i : ℕ) : ℕ :=
   ((r.1 ((r.1 0).1.length + i + 1)).1[i]?).getD 0
+
 private theorem isTreePath_pathOfRay {T : Set (List ℕ)} (hT : IsPrefixTree T)
     (r : (prefixTreeGraph T).Ray) : IsTreePath T (pathOfRay r) := by
   let N : ℕ := (r.1 0).1.length
@@ -528,13 +553,17 @@ theorem exists_isTreePath_of_ray {T : Set (List ℕ)} (hT : IsPrefixTree T)
 
 /-- The rooted prefix-tree graph on `Computability.kleeneTree`. -/
 def kleeneTreeGraph : SimpleGraph kleeneTree := prefixTreeGraph kleeneTree
+
 theorem kleeneTreeGraph_def : kleeneTreeGraph = prefixTreeGraph kleeneTree := by rfl
+
 @[simp, grind =]
 theorem kleeneTreeGraph_adj {u v : kleeneTree} :
     kleeneTreeGraph.Adj u v ↔ (∃ a : ℕ, v.1 = u.1 ++ [a]) ∨ (∃ a : ℕ, u.1 = v.1 ++ [a]) := Iff.rfl
+
 /-- `Computability.kleeneTreeGraph` is a tree. -/
 theorem isTree_kleeneTreeGraph : kleeneTreeGraph.IsTree :=
   isTree_prefixTreeGraph isPrefixTree_kleeneTree nil_mem_kleeneTree
+
 /-- `Computability.kleeneTreeGraph` is locally finite (with maximum degree at most `3`). -/
 noncomputable instance instLocallyFiniteKleeneTreeGraph : kleeneTreeGraph.LocallyFinite := by
   rw [kleeneTreeGraph_def]; exact locallyFinitePrefixTreeGraph kleeneTree_subset_boundedStrings
@@ -553,6 +582,7 @@ theorem degree_kleeneTreeGraph (σ : kleeneTree) :
 /-- `Computability.kleeneTreeGraph` admits at least one infinite ray. -/
 theorem nonempty_ray_kleeneTreeGraph : Nonempty kleeneTreeGraph.Ray :=
   let ⟨_, hf⟩ := exists_isTreePath_kleeneTree; ⟨rayOfTreePath hf⟩
+
 /-- **Zero Computable Rays in `kleeneTreeGraph`.** No ray in `kleeneTreeGraph` has a computable
 vertex sequence `n ↦ (r.1 n).1`. -/
 theorem not_computable_ray_kleeneTreeGraph (r : kleeneTreeGraph.Ray) :
@@ -562,25 +592,32 @@ theorem not_computable_ray_kleeneTreeGraph (r : kleeneTreeGraph.Ray) :
   not_computable_of_isTreePath_kleeneTree hf_path hf_comp
 
 private def kleeneCodeBool (m : ℕ) : Bool := kleeneTreeBool (ofNat (List ℕ) m)
+
 private theorem primrec_kleeneCodeBool : _root_.Primrec kleeneCodeBool :=
   primrec_kleeneTreeBool.comp (_root_.Primrec.ofNat (List ℕ))
+
 private theorem kleeneCodeBool_eq_true_iff {m : ℕ} :
     kleeneCodeBool m = true ↔ ofNat (List ℕ) m ∈ kleeneTree := kleeneTreeBool_eq_true_iff
+
 private theorem infinite_kleeneCodeSet : {m : ℕ | kleeneCodeBool m = true}.Infinite :=
   Set.infinite_of_injective_forall_mem (f := fun u : kleeneTree ↦ encode u.1)
     (fun _ _ h ↦ Subtype.ext (encode_injective h))
     (fun u ↦ by rw [Set.mem_ofPred_eq, kleeneCodeBool_eq_true_iff, ofNat_encode]; exact u.2)
+
 private theorem kleeneCodeBool_zero_exists : ∃ m : ℕ, kleeneCodeBool m = true :=
   ⟨encode ([] : List ℕ), by rw [kleeneCodeBool_eq_true_iff, ofNat_encode]; exact nil_mem_kleeneTree⟩
+
 private theorem kleeneCodeBool_next_exists (x : ℕ) :
     ∃ d : ℕ, kleeneCodeBool (x + 1 + d) = true := by
   have hex : ∃ y ∈ {m : ℕ | kleeneCodeBool m = true}, x + 1 ≤ y := by
     by_contra hnot; push Not at hnot
     exact infinite_kleeneCodeSet ((Set.finite_Iio (x + 1)).subset fun y hy ↦ hnot y hy)
   obtain ⟨y, hy, hxy⟩ := hex; exact ⟨y - (x + 1), by rwa [Nat.add_sub_cancel' hxy]⟩
+
 private noncomputable def kleeneCodeEnumVal : ℕ → ℕ
   | 0 => Nat.find kleeneCodeBool_zero_exists
   | n + 1 => let x := kleeneCodeEnumVal n; x + 1 + Nat.find (kleeneCodeBool_next_exists x)
+
 private theorem computable_kleeneCodeEnumVal : Computable kleeneCodeEnumVal := by
   have hc : Computable (fun p : ℕ × ℕ ↦ kleeneCodeBool (p.1 + 1 + p.2)) :=
     primrec_kleeneCodeBool.to_comp.comp (_root_.Primrec.nat_add.to_comp.comp
@@ -596,13 +633,16 @@ private theorem computable_kleeneCodeEnumVal : Computable kleeneCodeEnumVal := b
   simp only [id_eq]; induction n with
   | zero => rfl
   | succ _ ih => exact congrArg (fun x ↦ x + 1 + Nat.find (kleeneCodeBool_next_exists x)) ih
+
 private theorem kleeneCodeEnumVal_mem (n : ℕ) :
     ofNat (List ℕ) (kleeneCodeEnumVal n) ∈ kleeneTree := by
   rw [← kleeneCodeBool_eq_true_iff]; cases n with
   | zero => exact Nat.find_spec kleeneCodeBool_zero_exists
   | succ n => exact Nat.find_spec (kleeneCodeBool_next_exists (kleeneCodeEnumVal n))
+
 private theorem strictMono_kleeneCodeEnumVal : StrictMono kleeneCodeEnumVal :=
   strictMono_nat_of_lt_succ fun n ↦ by simp [kleeneCodeEnumVal]; omega
+
 private theorem mem_range_kleeneCodeEnumVal_of_mem {m : ℕ} (hm : kleeneCodeBool m = true) :
     ∃ n : ℕ, kleeneCodeEnumVal n = m := by
   classical
@@ -631,9 +671,11 @@ noncomputable def kleeneTreeEnum : ℕ ≃ kleeneTree :=
        obtain ⟨n, hn⟩ := mem_range_kleeneCodeEnumVal_of_mem (m := encode u.1)
          (by rw [kleeneCodeBool_eq_true_iff, ofNat_encode]; exact u.2)
        exact ⟨n, Subtype.ext (by dsimp only; rw [hn, ofNat_encode])⟩⟩
+
 /-- Evaluating `kleeneTreeEnum` to `List ℕ` is total computable. -/
 theorem computable_val_kleeneTreeEnum : Computable (fun n : ℕ ↦ (kleeneTreeEnum n).1) :=
   (Computable.ofNat (List ℕ)).comp computable_kleeneCodeEnumVal
+
 /-- The inverse of `kleeneTreeEnum` extended by `0` outside `kleeneTree` is total computable. -/
 theorem computable_symm_kleeneTreeEnum :
     Computable (fun σ : List ℕ ↦ if h : σ ∈ kleeneTree then kleeneTreeEnum.symm ⟨σ, h⟩ else 0) := by
@@ -671,14 +713,18 @@ theorem computable_symm_kleeneTreeEnum :
 /-- Isomorphic realization of `Computability.kleeneTreeGraph` on vertex set `ℕ` via pullback along
 `Computability.kleeneTreeEnum`. -/
 noncomputable def kleeneTreeNatGraph : SimpleGraph ℕ := kleeneTreeGraph.comap kleeneTreeEnum
+
 theorem kleeneTreeNatGraph_def : kleeneTreeNatGraph = kleeneTreeGraph.comap kleeneTreeEnum := by rfl
+
 @[simp, grind =]
 theorem kleeneTreeNatGraph_adj {m n : ℕ} :
     kleeneTreeNatGraph.Adj m n ↔ kleeneTreeGraph.Adj (kleeneTreeEnum m) (kleeneTreeEnum n) :=
   Iff.rfl
+
 /-- Graph isomorphism between `kleeneTreeNatGraph` on `ℕ` and `kleeneTreeGraph` on `kleeneTree`. -/
 noncomputable def kleeneTreeNatGraphIso : kleeneTreeNatGraph ≃g kleeneTreeGraph :=
   SimpleGraph.Iso.comap kleeneTreeEnum kleeneTreeGraph
+
 /-- `Computability.kleeneTreeNatGraph` is a tree on `ℕ`. -/
 theorem isTree_kleeneTreeNatGraph : kleeneTreeNatGraph.IsTree := by
   refine ⟨(SimpleGraph.connected_iff _).2 ⟨fun m n ↦ ?_, ⟨0⟩⟩, fun _ c hc ↦
@@ -687,6 +733,7 @@ theorem isTree_kleeneTreeNatGraph : kleeneTreeNatGraph.IsTree := by
   obtain ⟨p⟩ := isTree_kleeneTreeGraph.1.preconnected (kleeneTreeEnum m) (kleeneTreeEnum n)
   exact ⟨(p.map kleeneTreeNatGraphIso.symm.toHom).copy
     (kleeneTreeNatGraphIso.symm_apply_apply m) (kleeneTreeNatGraphIso.symm_apply_apply n)⟩
+
 /-- `Computability.kleeneTreeNatGraph` is locally finite. -/
 noncomputable instance instLocallyFiniteKleeneTreeNatGraph : kleeneTreeNatGraph.LocallyFinite :=
   fun n ↦ Fintype.ofEquiv _ (kleeneTreeNatGraphIso.mapNeighborSet n).symm
@@ -742,6 +789,7 @@ theorem computable_degree_kleeneTreeNatGraph :
 /-- `Computability.kleeneTreeNatGraph` admits at least one infinite ray. -/
 theorem nonempty_ray_kleeneTreeNatGraph : Nonempty kleeneTreeNatGraph.Ray :=
   let ⟨r⟩ := nonempty_ray_kleeneTreeGraph; ⟨kleeneTreeNatGraphIso.symm.mapRay r⟩
+
 /-- **Effective Failure of König's Infinity Lemma on Highly Computable Trees.** Although
 `kleeneTreeNatGraph` is an infinite locally finite tree on `ℕ` with computable adjacency,
 computable vertex degrees, and at least one infinite ray, no ray `r : kleeneTreeNatGraph.Ray`

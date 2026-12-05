@@ -41,6 +41,7 @@ open scoped Nat Topology Real ContDiff
 private def besselYSeriesTermComplex (m k : ℕ) (z : ℂ) : ℂ :=
   ((-1 : ℂ) ^ k * ((harmonic k : ℂ) + (harmonic (k + m) : ℂ)) /
     ((k.factorial : ℂ) * ((k + m).factorial : ℂ))) * (z / 2) ^ (2 * k + m)
+
 private def besselYSeriesComplex (m : ℕ) (z : ℂ) : ℂ := ∑' k : ℕ, besselYSeriesTermComplex m k z
 
 namespace Real
@@ -49,6 +50,7 @@ namespace Real
 def besselYSeriesNat (m : ℕ) (x : ℝ) : ℝ :=
   ∑' k : ℕ, (-1 : ℝ) ^ k * ((harmonic k : ℝ) + (harmonic (k + m) : ℝ)) /
     ((k.factorial : ℝ) * ((k + m).factorial : ℝ)) * (x / 2) ^ (2 * k + m)
+
 /-- Definitional unfolding of `Real.besselYSeriesNat`. -/
 lemma besselYSeriesNat_def (m : ℕ) (x : ℝ) :
     besselYSeriesNat m x = ∑' k : ℕ, (-1 : ℝ) ^ k * ((harmonic k : ℝ) + (harmonic (k + m) : ℝ)) /
@@ -203,11 +205,13 @@ lemma hankelH2Int_def (n : ℤ) (x : ℝ) :
 @[simp, grind =] theorem hankelH1Int_sub_hankelH2Int (n : ℤ) (x : ℝ) :
     hankelH1Int n x - hankelH2Int n x = 2 * Complex.I * (Real.besselYInt n x : ℂ) := by
   rw [hankelH1Int, hankelH2Int]; ring
+
 /-- Integer-order reflection `H_{-n}^{(1)}(x) = (-1)^n H_n^{(1)}(x)`. -/
 @[simp, grind =] theorem hankelH1Int_neg_int (n : ℤ) (x : ℝ) :
     hankelH1Int (-n) x = (-1 : ℂ) ^ n * hankelH1Int n x := by
   rw [hankelH1Int, hankelH1Int, Real.besselJ_neg_int n x, Real.besselYInt_neg_int n x]
   push_cast; ring
+
 /-- Integer-order reflection `H_{-n}^{(2)}(x) = (-1)^n H_n^{(2)}(x)`. -/
 @[simp, grind =] theorem hankelH2Int_neg_int (n : ℤ) (x : ℝ) :
     hankelH2Int (-n) x = (-1 : ℂ) ^ n * hankelH2Int n x := by
@@ -237,10 +241,12 @@ private lemma harmonic_le_nat (n : ℕ) : (harmonic n : ℝ) ≤ n := by
   | succ n ih =>
     rw [harmonic_succ]; push_cast
     linarith [inv_le_one_of_one_le₀ (by linarith [n.cast_nonneg (α := ℝ)] : (1 : ℝ) ≤ n + 1)]
+
 private lemma harmonic_nonneg_real (n : ℕ) : 0 ≤ (harmonic n : ℝ) := by
   induction n with
   | zero => simp
   | succ n ih => rw [harmonic_succ]; push_cast; exact add_nonneg ih (by positivity)
+
 private lemma norm_besselYSeriesTermComplex_le (m k : ℕ) {z : ℂ} {R : ℝ} (hz : ‖z‖ ≤ R) :
     ‖besselYSeriesTermComplex m k z‖ ≤
       2 * (R / 2) ^ m * (((R / 2) ^ 2) ^ k / (k.factorial : ℝ)) := by
@@ -268,6 +274,7 @@ private lemma norm_besselYSeriesTermComplex_le (m k : ℕ) {z : ℂ} {R : ℝ} (
           (((R / 2) ^ 2) ^ k * (R / 2) ^ m) := by gcongr
     _ = 2 * (R / 2) ^ m * (((R / 2) ^ 2) ^ k / (k.factorial : ℝ)) := by
       field_simp [hfac_pos.ne', hk_pos.ne']
+
 /-- Summability of the harmonic-factorial power series `Real.besselYSeriesNat m x`. -/
 theorem summable_besselYSeriesNat (m : ℕ) (x : ℝ) :
     Summable fun k : ℕ ↦ (-1 : ℝ) ^ k * ((harmonic k : ℝ) + (harmonic (k + m) : ℝ)) /
@@ -281,27 +288,32 @@ theorem summable_besselYSeriesNat (m : ℕ) (x : ℝ) :
         ((k.factorial : ℝ) * ((k + m).factorial : ℝ)) * (x / 2) ^ (2 * k + m) : ℝ) : ℂ) := by
     dsimp only [besselYSeriesTermComplex]; push_cast; ring
   rwa [hc, Complex.norm_real] at h
+
 /-- `HasSum` expansion of `Real.besselYSeriesNat m x`. -/
 theorem hasSum_besselYSeriesNat (m : ℕ) (x : ℝ) :
     HasSum (fun k : ℕ ↦ (-1 : ℝ) ^ k * ((harmonic k : ℝ) + (harmonic (k + m) : ℝ)) /
       ((k.factorial : ℝ) * ((k + m).factorial : ℝ)) * (x / 2) ^ (2 * k + m))
       (besselYSeriesNat m x) :=
   (summable_besselYSeriesNat m x).hasSum
+
 private lemma differentiableOn_besselYSeriesTermComplex (m k : ℕ) (R : ℝ) :
     DifferentiableOn ℂ (besselYSeriesTermComplex m k) (Metric.ball 0 R) := by
   change DifferentiableOn ℂ (fun w : ℂ ↦
     ((-1 : ℂ) ^ k * ((harmonic k : ℂ) + (harmonic (k + m) : ℂ)) /
       ((k.factorial : ℂ) * ((k + m).factorial : ℂ))) * (w / 2) ^ (2 * k + m)) (Metric.ball 0 R)
   fun_prop
+
 private lemma summable_besselYBound (m : ℕ) (R : ℝ) :
     Summable fun k : ℕ ↦ 2 * (R / 2) ^ m * (((R / 2) ^ 2) ^ k / (k.factorial : ℝ)) :=
   (Real.summable_pow_div_factorial ((R / 2) ^ 2)).mul_left _
+
 private lemma differentiable_besselYSeriesComplex (m : ℕ) :
     Differentiable ℂ (besselYSeriesComplex m) := fun z ↦
   (Complex.differentiableOn_tsum_of_summable_norm (summable_besselYBound m (‖z‖ + 1))
     (fun k ↦ differentiableOn_besselYSeriesTermComplex m k (‖z‖ + 1)) Metric.isOpen_ball
     fun k _ hw ↦ norm_besselYSeriesTermComplex_le m k (by simpa using (Metric.mem_ball.mp hw).le))
     |>.differentiableAt (Metric.isOpen_ball.mem_nhds (by simp))
+
 private lemma hasSum_deriv_besselYSeriesComplex (m : ℕ) (z : ℂ) :
     HasSum (fun k : ℕ ↦ deriv (besselYSeriesTermComplex m k) z)
       (deriv (besselYSeriesComplex m) z) :=
@@ -309,12 +321,14 @@ private lemma hasSum_deriv_besselYSeriesComplex (m : ℕ) (z : ℂ) :
     (fun k ↦ differentiableOn_besselYSeriesTermComplex m k (‖z‖ + 1)) Metric.isOpen_ball
     (fun k _ hw ↦ norm_besselYSeriesTermComplex_le m k (by simpa using (Metric.mem_ball.mp hw).le))
     (by simp)
+
 private lemma besselYSeriesNat_eq_re (m : ℕ) (x : ℝ) :
     besselYSeriesNat m x = (besselYSeriesComplex m x).re := by
   have hc : (besselYSeriesNat m x : ℂ) = besselYSeriesComplex m x := by
     dsimp only [besselYSeriesNat, besselYSeriesComplex]; rw [Complex.ofReal_tsum]
     exact tsum_congr fun k ↦ by dsimp only [besselYSeriesTermComplex]; push_cast; rfl
   rw [← hc, Complex.ofReal_re]
+
 /-- For every `m : ℕ`, the harmonic-factorial series `Real.besselYSeriesNat m` is `C^∞` on `ℝ`. -/
 @[fun_prop] theorem contDiff_besselYSeriesNat (m : ℕ) : ContDiff ℝ ∞ (besselYSeriesNat m) := by
   have han : AnalyticOnNhd ℂ (besselYSeriesComplex m) univ :=
@@ -322,15 +336,18 @@ private lemma besselYSeriesNat_eq_re (m : ℕ) (x : ℝ) :
   rw [funext fun x ↦ besselYSeriesNat_eq_re m x]
   exact Complex.reCLM.contDiff.comp
     ((han.contDiff.restrict_scalars ℝ).comp Complex.ofRealCLM.contDiff)
+
 /-- Continuity of `Real.besselYSeriesNat m` on `ℝ`. -/
 @[fun_prop] theorem continuous_besselYSeriesNat (m : ℕ) : Continuous (besselYSeriesNat m) :=
   (contDiff_besselYSeriesNat m).continuous
+
 private lemma contDiffAt_besselYSingularNat (m : ℕ) {x : ℝ} (hx : x ≠ 0) :
     ContDiffAt ℝ ∞ (besselYSingularNat m) x := by
   change ContDiffAt ℝ ∞ (fun y : ℝ ↦ ∑ k ∈ Finset.range m,
     (((m - 1 - k).factorial : ℝ) / (k.factorial : ℝ)) * (y / 2) ^ (2 * (k : ℤ) - (m : ℤ))) x
   exact ContDiffAt.sum fun k _ ↦ contDiffAt_const.mul (contDiffAt_zpow_of_ne_zero
     (contDiffAt_id.div_const 2) (div_ne_zero hx two_ne_zero) (2 * (k : ℤ) - (m : ℤ)))
+
 /-- For every `m : ℕ` and `0 < x`, `Real.besselYNat m` is `C^∞` at `x`. -/
 theorem contDiffAt_besselYNat (m : ℕ) {x : ℝ} (hx : 0 < x) :
     ContDiffAt ℝ ∞ (besselYNat m) x := by
@@ -345,6 +362,7 @@ theorem contDiffAt_besselYNat (m : ℕ) {x : ℝ} (hx : 0 < x) :
     (contDiff_besselJ_natCast m).contDiffAt).sub
     (contDiffAt_const.mul (contDiffAt_besselYSingularNat m hx.ne'))).sub
     (contDiffAt_const.mul (contDiff_besselYSeriesNat m).contDiffAt)
+
 /-- For every `n : ℤ` and `0 < x`, `Real.besselYInt n` is `C^∞` at `x`. -/
 theorem contDiffAt_besselYInt (n : ℤ) {x : ℝ} (hx : 0 < x) :
     ContDiffAt ℝ ∞ (besselYInt n) x := by
@@ -362,6 +380,7 @@ namespace Complex
 theorem contDiffAt_hankelH1Int (n : ℤ) {x : ℝ} (hx : 0 < x) : ContDiffAt ℝ ∞ (hankelH1Int n) x :=
   (ofRealCLM.contDiff.contDiffAt.comp x (Real.contDiff_besselJ_int n).contDiffAt).add
     (contDiffAt_const.mul (ofRealCLM.contDiff.contDiffAt.comp x (Real.contDiffAt_besselYInt n hx)))
+
 /-- For every `n : ℤ` and `0 < x`, `Complex.hankelH2Int n` is `C^∞` at `x`. -/
 theorem contDiffAt_hankelH2Int (n : ℤ) {x : ℝ} (hx : 0 < x) : ContDiffAt ℝ ∞ (hankelH2Int n) x :=
   (ofRealCLM.contDiff.contDiffAt.comp x (Real.contDiff_besselJ_int n).contDiffAt).sub
@@ -405,6 +424,7 @@ private lemma hasSum_deriv_besselYSeriesNat (m : ℕ) (x : ℝ) :
         ((k.factorial : ℝ) * ((k + m).factorial : ℝ))) *
         (((2 * k + m : ℕ) : ℝ) / 2 * (x / 2) ^ (2 * k + m - 1)) : ℝ) : ℂ) by push_cast; rfl,
     Complex.ofReal_re]
+
 private lemma mul_deriv_besselYSeriesNat_succ_add (m : ℕ) (x : ℝ) :
     x * deriv (besselYSeriesNat (m + 1)) x + ((m + 1 : ℕ) : ℝ) * besselYSeriesNat (m + 1) x =
       x * besselYSeriesNat m x + 2 * besselJ ((m + 1 : ℕ) : ℝ) x := by
@@ -423,6 +443,7 @@ private lemma mul_deriv_besselYSeriesNat_succ_add (m : ℕ) (x : ℝ) :
   push_cast at hkm1 ⊢
   field_simp [(by positivity : (k.factorial : ℝ) ≠ 0),
     (by positivity : ((k + m).factorial : ℝ) ≠ 0), hkm1]; ring
+
 private lemma mul_deriv_besselYSeriesNat_sub (m : ℕ) (x : ℝ) :
     x * deriv (besselYSeriesNat m) x - (m : ℝ) * besselYSeriesNat m x =
       -x * besselYSeriesNat (m + 1) x + 2 * besselJ (m : ℝ) x -
@@ -467,6 +488,7 @@ private lemma mul_deriv_besselYSeriesNat_sub (m : ℕ) (x : ℝ) :
   push_cast at hj1 ⊢
   field_simp [(by positivity : (j.factorial : ℝ) ≠ 0),
     (by positivity : ((j + (m + 1)).factorial : ℝ) ≠ 0), hj1]; ring
+
 private lemma hasDerivAt_besselYSingularNat (m : ℕ) {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (besselYSingularNat m)
       (∑ k ∈ Finset.range m, (((m - 1 - k).factorial : ℝ) / (k.factorial : ℝ)) *
@@ -477,6 +499,7 @@ private lemma hasDerivAt_besselYSingularNat (m : ℕ) {x : ℝ} (hx : x ≠ 0) :
   have hp := (hasDerivAt_zpow (2 * (k : ℤ) - (m : ℤ)) (x / 2)
     (Or.inl (div_ne_zero hx two_ne_zero))).comp x ((hasDerivAt_id' x).div_const 2)
   exact (hp.const_mul _).congr_deriv (by push_cast; ring)
+
 private lemma mul_deriv_besselYSingularNat_succ_add (m : ℕ) {x : ℝ} (hx : x ≠ 0) :
     x * deriv (besselYSingularNat (m + 1)) x +
       ((m + 1 : ℕ) : ℝ) * besselYSingularNat (m + 1) x = x * besselYSingularNat m x := by
@@ -511,6 +534,7 @@ private lemma mul_deriv_besselYSingularNat_succ_add (m : ℕ) {x : ℝ} (hx : x 
     zpow_add₀ hx2, zpow_one]
   have hj1 : ((j + 1 : ℕ) : ℝ) ≠ 0 := by positivity
   push_cast at hj1 ⊢; field_simp [hj1, (by positivity : (j.factorial : ℝ) ≠ 0)]
+
 private lemma mul_deriv_besselYSingularNat_sub (m : ℕ) {x : ℝ} (hx : x ≠ 0) :
     x * deriv (besselYSingularNat m) x - (m : ℝ) * besselYSingularNat m x =
       -x * besselYSingularNat (m + 1) x + 2 / (m.factorial : ℝ) * (x / 2) ^ m := by
@@ -539,6 +563,7 @@ private lemma mul_deriv_besselYSingularNat_sub (m : ℕ) {x : ℝ} (hx : x ≠ 0
       rw [show m + 1 - 1 - k = (m - 1 - k) + 1 by omega, Nat.factorial_succ,
         show (m - 1 - k) + 1 = m - k by omega, Nat.cast_mul, Nat.cast_sub hk.le]]
   field_simp [(by positivity : (k.factorial : ℝ) ≠ 0)]; ring
+
 private lemma hasDerivAt_besselYNat_aux (m : ℕ) {x : ℝ} (hx : 0 < x) {dJ : ℝ}
     (hdJ : HasDerivAt (Real.besselJ (m : ℝ)) dJ x) :
     HasDerivAt (besselYNat m)
@@ -563,6 +588,7 @@ private lemma hasDerivAt_besselYNat_aux (m : ℕ) {x : ℝ} (hx : 0 < x) {dJ : �
     ((contDiff_besselYSeriesNat m).contDiffAt (x := x)).differentiableAt (by norm_num)
   exact (((hd1.sub hd2).sub (hd_ser.hasDerivAt.const_mul (1 / Real.pi))).congr_of_eventuallyEq
     hev).congr_deriv (by ring)
+
 private lemma hasDerivAt_besselYNat_succ_lower (m : ℕ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (besselYNat (m + 1))
       (besselYNat m x - ((m + 1 : ℕ) : ℝ) / x * besselYNat (m + 1) x) x := by
@@ -577,6 +603,7 @@ private lemma hasDerivAt_besselYNat_succ_lower (m : ℕ) {x : ℝ} (hx : 0 < x) 
   field_simp [hx.ne', Real.pi_ne_zero]
   linear_combination -(mul_deriv_besselYSingularNat_succ_add m hx.ne') -
     mul_deriv_besselYSeriesNat_succ_add m x
+
 private lemma hasDerivAt_besselYNat_raise (m : ℕ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (besselYNat m) (-besselYNat (m + 1) x + (m : ℝ) / x * besselYNat m x) x := by
   have hd_J : HasDerivAt (Real.besselJ (m : ℝ))
@@ -587,14 +614,17 @@ private lemma hasDerivAt_besselYNat_raise (m : ℕ) {x : ℝ} (hx : 0 < x) :
   field_simp [hx.ne', Real.pi_ne_zero]
   linear_combination -(mul_deriv_besselYSingularNat_sub m hx.ne') -
     mul_deriv_besselYSeriesNat_sub m x
+
 /-- Derivative `Y_0'(x) = -Y_1(x)` on `(0, ∞)`. -/
 theorem hasDerivAt_besselYInt_zero {x : ℝ} (hx : 0 < x) :
     HasDerivAt (besselYInt 0) (-besselYInt 1 x) x := by
   rw [funext besselYInt_zero_order, show (1 : ℤ) = ((1 : ℕ) : ℤ) from rfl, besselYInt_natCast]
   simpa using hasDerivAt_besselYNat_raise 0 hx
+
 /-- Pointwise derivative `deriv (Real.besselYInt 0) x = -Real.besselYInt 1 x` for `0 < x`. -/
 theorem deriv_besselYInt_zero {x : ℝ} (hx : 0 < x) :
     deriv (besselYInt 0) x = -besselYInt 1 x := (hasDerivAt_besselYInt_zero hx).deriv
+
 /-- Order-lowering derivative `Y_n'(x) = Y_{n - 1}(x) - (n / x) Y_n(x)` on `(0, ∞)`. -/
 theorem hasDerivAt_besselYInt_sub_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (besselYInt n) (besselYInt (n - 1) x - (n : ℝ) / x * besselYInt n x) x := by
@@ -615,6 +645,7 @@ theorem hasDerivAt_besselYInt_sub_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
     rw [show -(m : ℤ) - 1 = -((m + 1 : ℕ) : ℤ) by omega, besselYInt_neg_int ((m + 1 : ℕ) : ℤ),
       besselYInt_natCast, zpow_natCast, pow_succ]
     push_cast; ring
+
 /-- Order-raising derivative `Y_n'(x) = -Y_{n + 1}(x) + (n / x) Y_n(x)` on `(0, ∞)`. -/
 theorem hasDerivAt_besselYInt (n : ℤ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (besselYInt n) (-besselYInt (n + 1) x + (n : ℝ) / x * besselYInt n x) x := by
@@ -629,31 +660,37 @@ theorem hasDerivAt_besselYInt (n : ℤ) {x : ℝ} (hx : 0 < x) :
   have h1 : (-1 : ℝ) ^ n * (-1 : ℝ) ^ (n + 1) = -1 := by
     rw [zpow_add₀ (by norm_num), zpow_one, ← mul_assoc, h2, one_mul]
   push_cast; linear_combination besselYInt (n + 1) x * h1 + ((n : ℝ) / x * besselYInt n x) * h2
+
 /-- Pointwise order-raising derivative formula for `Real.besselYInt n` on `(0, ∞)`. -/
 theorem deriv_besselYInt (n : ℤ) {x : ℝ} (hx : 0 < x) :
     deriv (besselYInt n) x = -besselYInt (n + 1) x + (n : ℝ) / x * besselYInt n x :=
   (hasDerivAt_besselYInt n hx).deriv
+
 /-- Symmetric derivative `Y_n'(x) = (Y_{n - 1}(x) - Y_{n + 1}(x)) / 2` on `(0, ∞)`. -/
 theorem hasDerivAt_besselYInt_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (besselYInt n) ((besselYInt (n - 1) x - besselYInt (n + 1) x) / 2) x := by
   have h1 := hasDerivAt_besselYInt_sub_div n hx
   have heq := h1.unique (hasDerivAt_besselYInt n hx)
   exact h1.congr_deriv (by linarith)
+
 /-- Pointwise symmetric derivative `deriv (Real.besselYInt n) x = (Y_{n - 1}(x) - Y_{n + 1}(x)) / 2`
 for `0 < x`. -/
 theorem deriv_besselYInt_eq_sub_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
     deriv (besselYInt n) x = (besselYInt (n - 1) x - besselYInt (n + 1) x) / 2 :=
   (hasDerivAt_besselYInt_div n hx).deriv
+
 /-- Three-term contiguous recurrence `Y_{n - 1}(x) + Y_{n + 1}(x) = (2 n / x) Y_n(x)` on
 `(0, ∞)`. -/
 theorem besselYInt_sub_one_add (n : ℤ) {x : ℝ} (hx : 0 < x) :
     besselYInt (n - 1) x + besselYInt (n + 1) x = 2 * (n : ℝ) / x * besselYInt n x := by
   linear_combination (hasDerivAt_besselYInt_sub_div n hx).unique (hasDerivAt_besselYInt n hx)
+
 /-- Multiplicative three-term recurrence `2 n Y_n(x) = x Y_{n - 1}(x) + x Y_{n + 1}(x)` on
 `(0, ∞)`. -/
 theorem two_mul_self_mul_besselYInt (n : ℤ) {x : ℝ} (hx : 0 < x) :
     2 * (n : ℝ) * besselYInt n x = x * besselYInt (n - 1) x + x * besselYInt (n + 1) x := by
   have h := besselYInt_sub_one_add n hx; field_simp [hx.ne'] at h; linarith
+
 /-- **Bessel's differential equation** for `Real.besselYInt n` on `(0, ∞)`. -/
 theorem sq_mul_deriv_deriv_besselYInt_add (n : ℤ) {x : ℝ} (hx : 0 < x) :
     x ^ 2 * deriv (deriv (besselYInt n)) x + x * deriv (besselYInt n) x +
@@ -688,6 +725,7 @@ theorem deriv_hankelH1Int_eq_add (n : ℤ) {x : ℝ} (hx : 0 < x) :
       (Eventually.of_forall fun _ ↦ rfl)
   rw [hd.deriv, (Real.hasDerivAt_besselJ_int n x).deriv, (Real.hasDerivAt_besselYInt n hx).deriv]
   rfl
+
 /-- Order-lowering derivative `(H_n^{(1)})'(x) = H_{n - 1}^{(1)}(x) - (n / x) H_n^{(1)}(x)` on
 `(0, ∞)`. -/
 theorem hasDerivAt_hankelH1Int_sub_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -702,6 +740,7 @@ theorem hasDerivAt_hankelH1Int_sub_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
   rw [show (Real.besselJ (n - 1 : ℤ) x - Real.besselJ (n + 1 : ℤ) x) / 2 =
     Real.besselJ (n - 1 : ℤ) x - (n : ℝ) / x * Real.besselJ n x by field_simp [hx.ne']; linarith]
   push_cast; ring
+
 /-- Order-raising derivative `(H_n^{(1)})'(x) = -H_{n + 1}^{(1)}(x) + (n / x) H_n^{(1)}(x)` on
 `(0, ∞)`. -/
 theorem hasDerivAt_hankelH1Int (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -711,6 +750,7 @@ theorem hasDerivAt_hankelH1Int (n : ℤ) {x : ℝ} (hx : 0 < x) :
   rw [deriv_hankelH1Int_eq_add n hx, Real.deriv_besselJ_int n hx.ne', Real.deriv_besselYInt n hx,
     show (n : ℝ) + 1 = ((n + 1 : ℤ) : ℝ) by push_cast; ring, hankelH1Int, hankelH1Int]
   push_cast; ring
+
 /-- Symmetric derivative `(H_n^{(1)})'(x) = (H_{n - 1}^{(1)}(x) - H_{n + 1}^{(1)}(x)) / 2` on
 `(0, ∞)`. -/
 theorem hasDerivAt_hankelH1Int_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -718,19 +758,23 @@ theorem hasDerivAt_hankelH1Int_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
   have h1 := hasDerivAt_hankelH1Int_sub_div n hx
   have heq := h1.unique (hasDerivAt_hankelH1Int n hx)
   exact h1.congr_deriv (by linear_combination (1 / 2 : ℂ) * heq)
+
 /-- Pointwise symmetric derivative formula for `Complex.hankelH1Int n` on `(0, ∞)`. -/
 theorem deriv_hankelH1Int_eq_sub_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
     deriv (hankelH1Int n) x = (hankelH1Int (n - 1) x - hankelH1Int (n + 1) x) / 2 :=
   (hasDerivAt_hankelH1Int_div n hx).deriv
+
 /-- Pointwise order-raising derivative formula for `Complex.hankelH1Int n` on `(0, ∞)`. -/
 theorem deriv_hankelH1Int (n : ℤ) {x : ℝ} (hx : 0 < x) :
     deriv (hankelH1Int n) x = -hankelH1Int (n + 1) x + ((n : ℂ) / (x : ℂ)) * hankelH1Int n x :=
   (hasDerivAt_hankelH1Int n hx).deriv
+
 /-- Three-term recurrence `H_{n - 1}^{(1)}(x) + H_{n + 1}^{(1)}(x) = (2 n / x) H_n^{(1)}(x)` on
 `(0, ∞)`. -/
 theorem hankelH1Int_sub_one_add (n : ℤ) {x : ℝ} (hx : 0 < x) :
     hankelH1Int (n - 1) x + hankelH1Int (n + 1) x = 2 * (n : ℂ) / (x : ℂ) * hankelH1Int n x := by
   linear_combination (hasDerivAt_hankelH1Int_sub_div n hx).unique (hasDerivAt_hankelH1Int n hx)
+
 /-- Order-lowering derivative `(H_n^{(2)})'(x) = H_{n - 1}^{(2)}(x) - (n / x) H_n^{(2)}(x)` on
 `(0, ∞)`. -/
 theorem hasDerivAt_hankelH2Int_sub_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -741,6 +785,7 @@ theorem hasDerivAt_hankelH2Int_sub_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
     (Eventually.of_forall fun y ↦ (star_hankelH1Int n y).symm)).congr_deriv ?_
   change star (hankelH1Int (n - 1) x - ((n : ℂ) / (x : ℂ)) * hankelH1Int n x) = _
   simp [star_div₀]
+
 /-- Order-raising derivative `(H_n^{(2)})'(x) = -H_{n + 1}^{(2)}(x) + (n / x) H_n^{(2)}(x)` on
 `(0, ∞)`. -/
 theorem hasDerivAt_hankelH2Int (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -751,6 +796,7 @@ theorem hasDerivAt_hankelH2Int (n : ℤ) {x : ℝ} (hx : 0 < x) :
     (Eventually.of_forall fun y ↦ (star_hankelH1Int n y).symm)).congr_deriv ?_
   change star (-hankelH1Int (n + 1) x + ((n : ℂ) / (x : ℂ)) * hankelH1Int n x) = _
   simp [star_div₀]
+
 /-- Symmetric derivative `(H_n^{(2)})'(x) = (H_{n - 1}^{(2)}(x) - H_{n + 1}^{(2)}(x)) / 2` on
 `(0, ∞)`. -/
 theorem hasDerivAt_hankelH2Int_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -758,11 +804,13 @@ theorem hasDerivAt_hankelH2Int_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
   have h1 := hasDerivAt_hankelH2Int_sub_div n hx
   have heq := h1.unique (hasDerivAt_hankelH2Int n hx)
   exact h1.congr_deriv (by linear_combination (1 / 2 : ℂ) * heq)
+
 /-- Pointwise derivative `deriv (Complex.hankelH2Int n) x = star (deriv (hankelH1Int n) x)` on
 `(0, ∞)`. -/
 theorem deriv_hankelH2Int_eq_star (n : ℤ) {x : ℝ} (hx : 0 < x) :
     deriv (hankelH2Int n) x = star (deriv (hankelH1Int n) x) := by
   rw [(hasDerivAt_hankelH2Int n hx).deriv, (hasDerivAt_hankelH1Int n hx).deriv]; simp [star_div₀]
+
 /-- Pointwise derivative `deriv (Complex.hankelH2Int n) x = (deriv J_n x) - i (deriv Y_n x)` for
 `0 < x`. -/
 theorem deriv_hankelH2Int_eq_sub (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -770,19 +818,23 @@ theorem deriv_hankelH2Int_eq_sub (n : ℤ) {x : ℝ} (hx : 0 < x) :
       ((deriv (Real.besselJ (n : ℝ)) x : ℝ) : ℂ) -
         Complex.I * ((deriv (Real.besselYInt n) x : ℝ) : ℂ) := by
   rw [deriv_hankelH2Int_eq_star n hx, deriv_hankelH1Int_eq_add n hx]; simp [sub_eq_add_neg]
+
 /-- Pointwise symmetric derivative formula for `Complex.hankelH2Int n` on `(0, ∞)`. -/
 theorem deriv_hankelH2Int_eq_sub_div (n : ℤ) {x : ℝ} (hx : 0 < x) :
     deriv (hankelH2Int n) x = (hankelH2Int (n - 1) x - hankelH2Int (n + 1) x) / 2 :=
   (hasDerivAt_hankelH2Int_div n hx).deriv
+
 /-- Pointwise order-raising derivative formula for `Complex.hankelH2Int n` on `(0, ∞)`. -/
 theorem deriv_hankelH2Int (n : ℤ) {x : ℝ} (hx : 0 < x) :
     deriv (hankelH2Int n) x = -hankelH2Int (n + 1) x + ((n : ℂ) / (x : ℂ)) * hankelH2Int n x :=
   (hasDerivAt_hankelH2Int n hx).deriv
+
 /-- Three-term recurrence `H_{n - 1}^{(2)}(x) + H_{n + 1}^{(2)}(x) = (2 n / x) H_n^{(2)}(x)` on
 `(0, ∞)`. -/
 theorem hankelH2Int_sub_one_add (n : ℤ) {x : ℝ} (hx : 0 < x) :
     hankelH2Int (n - 1) x + hankelH2Int (n + 1) x = 2 * (n : ℂ) / (x : ℂ) * hankelH2Int n x := by
   linear_combination (hasDerivAt_hankelH2Int_sub_div n hx).unique (hasDerivAt_hankelH2Int n hx)
+
 /-- **Bessel's differential equation** for `Complex.hankelH1Int n` on `(0, ∞)`. -/
 theorem sq_mul_deriv_deriv_hankelH1Int_add (n : ℤ) {x : ℝ} (hx : 0 < x) :
     (x : ℂ) ^ 2 * deriv (deriv (hankelH1Int n)) x + (x : ℂ) * deriv (hankelH1Int n) x +
@@ -803,6 +855,7 @@ theorem sq_mul_deriv_deriv_hankelH1Int_add (n : ℤ) {x : ℝ} (hx : 0 < x) :
   have hJc := congrArg ofReal (Real.sq_mul_deriv_deriv_besselJ_int_add n x)
   have hYc := congrArg ofReal (Real.sq_mul_deriv_deriv_besselYInt_add n hx)
   push_cast at hJc hYc; linear_combination hJc + Complex.I * hYc
+
 /-- **Bessel's differential equation** for `Complex.hankelH2Int n` on `(0, ∞)`. -/
 theorem sq_mul_deriv_deriv_hankelH2Int_add (n : ℤ) {x : ℝ} (hx : 0 < x) :
     (x : ℂ) ^ 2 * deriv (deriv (hankelH2Int n)) x + (x : ℂ) * deriv (hankelH2Int n) x +

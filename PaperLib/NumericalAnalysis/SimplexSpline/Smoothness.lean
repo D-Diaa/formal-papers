@@ -47,8 +47,11 @@ open scoped Topology
 namespace SimplexSpline
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev Mv2 := MvPolynomial (Fin 2) ℝ
+
 private noncomputable abbrev e0 : E2 := EuclideanSpace.single 0 1
+
 private noncomputable abbrev e1 : E2 := EuclideanSpace.single 1 1
 
 /-! ### 1. Affine Signed-Area and Line-Geometry Helpers -/
@@ -665,22 +668,27 @@ section Witnesses
 /-- Coordinate-0 projection affine functional `x ↦ x 0` whose zero set is the vertical axis. -/
 noncomputable def xAxisLine : EuclideanSpace ℝ (Fin 2) →ᵃ[ℝ] ℝ :=
   (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).toLinearMap.toAffineMap
+
 /-- Definitional unfolding of `SimplexSpline.xAxisLine`. -/
 theorem xAxisLine_def :
     xAxisLine = (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).toLinearMap.toAffineMap := rfl
+
 /-- Four planar knots `(0,0), (0,1), (1,0), (-1,0)` with two knots on `x = 0` (degree `1`, `C^0`).
 -/
 noncomputable def crossLineDegreeOneKnots : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
   ![WithLp.toLp 2 ![0, 0], WithLp.toLp 2 ![0, 1], WithLp.toLp 2 ![1, 0], WithLp.toLp 2 ![-1, 0]]
+
 /-- Definitional unfolding of `SimplexSpline.crossLineDegreeOneKnots`. -/
 theorem crossLineDegreeOneKnots_def : crossLineDegreeOneKnots =
     ![WithLp.toLp 2 ![0, 0], WithLp.toLp 2 ![0, 1],
       WithLp.toLp 2 ![1, 0], WithLp.toLp 2 ![-1, 0]] := rfl
+
 /-- Five planar knots `(0,0), (0,1), (1,0), (-1,0), (2,1)` with two knots on `x = 0` (degree `2`,
 `C^1`). -/
 noncomputable def crossLineDegreeTwoKnots : Fin 5 → EuclideanSpace ℝ (Fin 2) :=
   ![WithLp.toLp 2 ![0, 0], WithLp.toLp 2 ![0, 1], WithLp.toLp 2 ![1, 0],
     WithLp.toLp 2 ![-1, 0], WithLp.toLp 2 ![2, 1]]
+
 /-- Definitional unfolding of `SimplexSpline.crossLineDegreeTwoKnots`. -/
 theorem crossLineDegreeTwoKnots_def : crossLineDegreeTwoKnots =
     ![WithLp.toLp 2 ![0, 0], WithLp.toLp 2 ![0, 1], WithLp.toLp 2 ![1, 0],

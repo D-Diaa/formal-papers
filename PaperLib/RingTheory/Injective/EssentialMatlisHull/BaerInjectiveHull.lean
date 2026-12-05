@@ -1160,6 +1160,7 @@ theorem not_injective_int_self_and_zmod :
     exact zero_ne_one (hzero.symm.trans hx)
 
 private abbrev QModZ : Type := ℚ ⧸ LinearMap.range (Algebra.linearMap ℤ ℚ)
+
 private abbrev PruferTwo : Type := (Ideal.span {(2 : ℤ)}).primaryComponent QModZ
 
 private lemma two_pow_smul_mk_div_pow (n : ℕ) :

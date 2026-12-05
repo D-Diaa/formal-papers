@@ -41,18 +41,22 @@ section UniformMeasuresAndL2Norm
 /-- Uniform probability measure $\mu_S(x) = |S|^{-1} \mathbf{1}_{x \in S}$ on a finset $S$. -/
 noncomputable def uniformFinsetProb {G : Type*} (S : Finset G) : G → ℝ :=
   Set.indicator (S : Set G) fun _ ↦ (S.card : ℝ)⁻¹
+
 /-- Unfolding formula for `TauCeti.uniformFinsetProb`. -/
 theorem uniformFinsetProb_def {G : Type*} (S : Finset G) :
     uniformFinsetProb S = Set.indicator (S : Set G) fun _ ↦ (S.card : ℝ)⁻¹ := (rfl)
+
 @[simp, grind =] theorem uniformFinsetProb_apply {G : Type*} (S : Finset G) (x : G) :
     uniformFinsetProb S x = Set.indicator (S : Set G) (fun _ ↦ (S.card : ℝ)⁻¹) x := (rfl)
 
 /-- Uniform probability measure $\mu_{w H}(x) = |H|^{-1} \mathbf{1}_{x \in w H}$ on a left coset. -/
 noncomputable def uniformCosetProb {G : Type*} [Group G] (H : Subgroup G) (w : G) : G → ℝ :=
   Set.indicator (w • (H : Set G)) fun _ ↦ (Nat.card H : ℝ)⁻¹
+
 /-- Unfolding formula for `TauCeti.uniformCosetProb`. -/
 theorem uniformCosetProb_def {G : Type*} [Group G] (H : Subgroup G) (w : G) :
     uniformCosetProb H w = Set.indicator (w • (H : Set G)) fun _ ↦ (Nat.card H : ℝ)⁻¹ := (rfl)
+
 @[simp, grind =] theorem uniformCosetProb_apply {G : Type*} [Group G] (H : Subgroup G) (w x : G) :
     uniformCosetProb H w x =
       Set.indicator (w • (H : Set G)) (fun _ ↦ (Nat.card H : ℝ)⁻¹) x := (rfl)
@@ -98,16 +102,21 @@ theorem isProbDist_uniformCosetProb {G : Type*} [Group G] [Fintype G] (H : Subgr
 /-- The counting $\ell^2$ norm $\|f\| = (\sum_{x \in G} f(x)^2)^{1/2}$ on a finite type $G$. -/
 noncomputable def groupL2Norm {G : Type*} [Fintype G] (f : G → ℝ) : ℝ :=
   Real.sqrt (∑ x : G, f x ^ 2)
+
 /-- Unfolding formula for `TauCeti.groupL2Norm`. -/
 theorem groupL2Norm_def {G : Type*} [Fintype G] (f : G → ℝ) :
     groupL2Norm f = Real.sqrt (∑ x : G, f x ^ 2) := (rfl)
+
 /-- Nonnegativity of `TauCeti.groupL2Norm`. -/
 theorem groupL2Norm_nonneg {G : Type*} [Fintype G] (f : G → ℝ) : 0 ≤ groupL2Norm f :=
   Real.sqrt_nonneg _
+
 @[simp, grind =] theorem groupL2Norm_sq {G : Type*} [Fintype G] (f : G → ℝ) :
     groupL2Norm f ^ 2 = ∑ x : G, f x ^ 2 := Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 @[simp, grind =] theorem groupL2Norm_zero {G : Type*} [Fintype G] :
     groupL2Norm (0 : G → ℝ) = 0 := by simp [groupL2Norm_def]
+
 @[simp, grind =] theorem groupL2Norm_neg {G : Type*} [Fintype G] (f : G → ℝ) :
     groupL2Norm (-f) = groupL2Norm f := by simp [groupL2Norm_def]
 

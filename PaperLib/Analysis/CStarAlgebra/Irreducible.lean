@@ -53,6 +53,7 @@ variable {A H : Type*} [NonUnitalCStarAlgebra A]
 of a $\ast$-representation $\pi : A \to \mathcal{B}(H)$ as a concrete von Neumann algebra. -/
 noncomputable def commutant (π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)) : VonNeumannAlgebra H :=
   (VonNeumannAlgebra.adjoin (Set.range π)).commutant
+
 /-- Definitional unfolding of `NonUnitalStarAlgHom.commutant`. -/
 theorem commutant_def (π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)) :
     π.commutant = (VonNeumannAlgebra.adjoin (Set.range π)).commutant := rfl
@@ -108,6 +109,7 @@ def IsIrreducible (π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)) : Prop :=
 @[simp, grind =] theorem isIrreducible_iff {π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)} :
     π.IsIrreducible ↔ π ≠ 0 ∧ ∀ K : Submodule ℂ H, IsClosed (K : Set H) →
       π.IsInvariantSubspace K → K = ⊥ ∨ K = ⊤ := Iff.rfl
+
 private lemma isInvariantSubspace_iff_starProjection_mem_commutant
     {π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)} {K : Submodule ℂ H} [K.HasOrthogonalProjection] :
     π.IsInvariantSubspace K ↔ K.starProjection ∈ π.commutant := by
@@ -117,6 +119,7 @@ private lemma isInvariantSubspace_iff_starProjection_mem_commutant
     ← ContinuousLinearMap.star_eq_adjoint, ← map_star,
     Module.End.mem_invtSubmodule_iff_forall_mem_of_mem, ContinuousLinearMap.coe_coe]
   exact ⟨fun h a ↦ ⟨h a, h (star a)⟩, fun h a ↦ (h a).1⟩
+
 private lemma nonneg_of_forall_pos_smul_add (S : H →L[ℂ] H) (hS : IsSelfAdjoint S)
     (h : ∀ δ : ℝ, 0 < δ → 0 ≤ S + (δ : ℂ) • (1 : H →L[ℂ] H)) : 0 ≤ S := by
   rw [ContinuousLinearMap.nonneg_iff_isPositive, ContinuousLinearMap.isPositive_iff_complex]
@@ -136,6 +139,7 @@ private lemma nonneg_of_forall_pos_smul_add (S : H →L[ℂ] H) (hS : IsSelfAdjo
   change 0 ≤ (⟪S ξ, ξ⟫_ℂ).re + ε
   change 0 ≤ (⟪(S + (δ : ℂ) • (1 : H →L[ℂ] H)) ξ, ξ⟫_ℂ).re at hpos
   linarith
+
 /-- A concrete von Neumann algebra whose only $\ast$-projections are $0$ and $1$ equals $\bot$. -/
 protected theorem eq_bot_of_projections_trivial {M : VonNeumannAlgebra H}
     (hproj : ∀ p : H →L[ℂ] H, p ∈ M → IsStarProjection p → p = 0 ∨ p = 1) : M = ⊥ := by
@@ -332,18 +336,22 @@ theorem isIrreducible_tfae (π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)) :
       have hv' : K.starProjection v ∈ K := Submodule.starProjection_apply_mem K v
       rwa [← hc, one_apply_eq_self] at hv'
   tfae_finish
+
 /-- Equivalence `(i) ↔ (ii)` in Schur's irreducibility theorem. -/
 theorem isIrreducible_iff_nontrivial_and_isNondegenerate_and_commutant_eq_bot
     {π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)} :
     π.IsIrreducible ↔ Nontrivial H ∧ π.IsNondegenerate ∧ π.commutant = ⊥ :=
   (isIrreducible_tfae π).out 1 2
+
 /-- Equivalence `(i) ↔ (iii)` in Schur's irreducibility theorem. -/
 theorem isIrreducible_iff_ne_zero_and_commutant_eq_bot {π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)} :
     π.IsIrreducible ↔ π ≠ 0 ∧ π.commutant = ⊥ := (isIrreducible_tfae π).out 1 3
+
 /-- Equivalence `(i) ↔ (iv)` in Schur's irreducibility theorem. -/
 theorem isIrreducible_iff_nontrivial_and_forall_denseRange {π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)} :
     π.IsIrreducible ↔ Nontrivial H ∧ ∀ ξ : H, ξ ≠ 0 → DenseRange (fun a : A ↦ π a ξ) :=
   (isIrreducible_tfae π).out 1 4
+
 /-- Equivalence `(i) ↔ (v)` in Schur's irreducibility theorem. -/
 theorem isIrreducible_iff_ne_zero_and_vonNeumannAlgebra_eq_top {π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)} :
     π.IsIrreducible ↔ π ≠ 0 ∧ π.vonNeumannAlgebra = ⊤ := (isIrreducible_tfae π).out 1 5

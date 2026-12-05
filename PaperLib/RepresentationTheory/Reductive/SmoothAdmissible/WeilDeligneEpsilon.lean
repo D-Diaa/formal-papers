@@ -46,14 +46,19 @@ variable {k : Type*} [CommRing k]
     T_zero, mul_one]
   inv_val := by rw [mul_mul_mul_comm, ← map_mul, Units.inv_mul, map_one, ← T_add, neg_add_cancel,
     T_zero, mul_one]
+
 @[simp] theorem val_laurentUnit (u : kˣ) (m : ℤ) :
     (laurentUnit u m : LaurentPolynomial k) = LaurentPolynomial.C (u : k) * T m := rfl
+
 @[simp] theorem laurentUnit_one : laurentUnit (1 : kˣ) (0 : ℤ) = 1 := Units.ext (by simp)
+
 @[simp] theorem laurentUnit_mul (u₁ u₂ : kˣ) (m₁ m₂ : ℤ) :
     laurentUnit u₁ m₁ * laurentUnit u₂ m₂ = laurentUnit (u₁ * u₂) (m₁ + m₂) :=
   Units.ext (by simp only [Units.val_mul, val_laurentUnit, map_mul, T_add]; ring)
+
 @[simp] theorem laurentUnit_inv (u : kˣ) (m : ℤ) :
     (laurentUnit u m)⁻¹ = laurentUnit u⁻¹ (-m) := Units.ext rfl
+
 private theorem laurentUnit_zpow (u : kˣ) (m n : ℤ) :
     laurentUnit u m ^ n = laurentUnit (u ^ n) (n * m) := by
   have hp : ∀ j : ℕ, laurentUnit u m ^ j = laurentUnit (u ^ j) (j * m) := fun j ↦ by
@@ -64,28 +69,36 @@ private theorem laurentUnit_zpow (u : kˣ) (m n : ℤ) :
   | ofNat j => simp [hp]
   | negSucc j => simp only [zpow_negSucc, hp, laurentUnit_inv]; congr 1; rw [Int.negSucc_eq]
                  push_cast; ring
+
 /-- Ring endomorphism `T ↦ u * T^s` on `LaurentPolynomial k`. -/
 noncomputable def laurentSubst (u : kˣ) (s : ℤ) : LaurentPolynomial k →+* LaurentPolynomial k :=
   LaurentPolynomial.eval₂ LaurentPolynomial.C (laurentUnit u s)
+
 @[simp] theorem laurentSubst_C (u : kˣ) (s : ℤ) (a : k) :
     laurentSubst u s (LaurentPolynomial.C a) = LaurentPolynomial.C a := by simp [laurentSubst]
+
 @[simp] theorem laurentSubst_T (u : kˣ) (s m : ℤ) :
     laurentSubst u s (T m) = LaurentPolynomial.C ((u ^ m : kˣ) : k) * T (m * s) := by
   simp [laurentSubst, laurentUnit_zpow]
+
 theorem laurentSubst_laurentUnit (u v : kˣ) (s m : ℤ) :
     Units.map (laurentSubst u s).toMonoidHom (laurentUnit v m) =
       laurentUnit (v * u ^ m) (m * s) := Units.ext <| by
   change laurentSubst u s (LaurentPolynomial.C (v : k) * T m) = _
   rw [map_mul, laurentSubst_C, laurentSubst_T, val_laurentUnit, Units.val_mul, map_mul, mul_assoc]
+
 /-- Scaling endomorphism `T ↦ c * T` on `LaurentPolynomial k`. -/
 noncomputable abbrev laurentScale (c : kˣ) : LaurentPolynomial k →+* LaurentPolynomial k :=
   laurentSubst c 1
+
 /-- Dual evaluation involution `T ↦ c * T⁻¹` on `LaurentPolynomial k`. -/
 noncomputable abbrev laurentDualEval (c : kˣ) : LaurentPolynomial k →+* LaurentPolynomial k :=
   laurentSubst c (-1)
+
 /-- Residue-degree substitution `T ↦ T^f` on `LaurentPolynomial k`. -/
 noncomputable abbrev laurentPower (f : ℕ) : LaurentPolynomial k →+* LaurentPolynomial k :=
   laurentSubst (1 : kˣ) (f : ℤ)
+
 /-- The dual evaluation `T ↦ c * T⁻¹` is an involution on `LaurentPolynomial k`. -/
 theorem laurentDualEval_involutive (c : kˣ) (p : LaurentPolynomial k) :
     laurentDualEval c (laurentDualEval c p) = p := by
@@ -95,6 +108,7 @@ theorem laurentDualEval_involutive (c : kˣ) (p : LaurentPolynomial k) :
     rw [← mul_assoc, ← mul_assoc]; congr 1
     rw [mul_assoc, ← map_mul, ← Units.val_mul, zpow_neg, mul_inv_cancel]; simp
   | add _ _ hp hq => rw [map_add, map_add, hp, hq]
+
 /-- Substitution `T ↦ T^f` agrees on polynomials with `p.comp (X ^ f)`. -/
 theorem laurentPower_toLaurent (f : ℕ) (p : k[X]) :
     laurentPower f (toLaurent p) = toLaurent (p.comp (X ^ f)) := by
@@ -113,8 +127,10 @@ variable {k W V V₁ V₂ : Type*} [CommRing k] [Group W] [AddCommGroup V] [Modu
 /-- The determinant character `w ↦ det(ρ(w)) ∈ kˣ` of a group representation. -/
 @[expose] noncomputable def detChar (ρ : Representation k W V) : W →* kˣ :=
   (Units.map LinearMap.det).comp (MonoidHom.toHomUnits ρ)
+
 @[simp] theorem val_detChar_apply (ρ : Representation k W V) (w : W) :
     (detChar ρ w : k) = LinearMap.det (ρ w) := rfl
+
 /-- Equivalent representations have equal determinant characters. -/
 theorem detChar_eq_of_equiv {ρ₁ : Representation k W V₁} {ρ₂ : Representation k W V₂}
     (e : ρ₁.Equiv ρ₂) : detChar ρ₁ = detChar ρ₂ := by
@@ -124,9 +140,11 @@ theorem detChar_eq_of_equiv {ρ₁ : Representation k W V₁} {ρ₂ : Represent
       have h := IntertwiningMap.isIntertwining ρ₁ ρ₂ e.toIntertwiningMap w (e.symm v)
       change e (ρ₁ w (e.symm v)) = ρ₂ w (e (e.symm v)) at h; rw [e.apply_symm_apply] at h
       exact h.symm, LinearMap.det_conj]
+
 /-- The determinant character of the contragredient is the inverse determinant character. -/
 theorem detChar_dual [Module.Finite k V] [Module.Free k V] (ρ : Representation k W V) :
     detChar ρ.dual = (detChar ρ)⁻¹ := by ext w; exact LinearMap.det_dualMap (ρ w⁻¹)
+
 /-- Twisting by a linear character `ψ` multiplies `detChar` by `ψ ^ dim(V)`. -/
 theorem detChar_charTwist [Module.Free k V] (ψ : W →* kˣ) (ρ : Representation k W V) :
     detChar (ρ.charTwist ψ) = detChar ρ * ψ ^ Module.finrank k V := by
@@ -145,6 +163,7 @@ private theorem projectiveCharpolyRev_of_equiv [Module.Finite k V₁] [Module.Fi
     LinearMap.projectiveCharpolyRev_eq_charpolyRev (b.map e)]; congr 1; ext i j
   have h1 : T₂ (e (b j)) = e (T₁ (b j)) := (LinearMap.congr_fun h (b j)).symm
   simp [LinearMap.toMatrix_apply, Module.Basis.map_repr, h1]
+
 /-- Multiplicativity of `finrank`, `det`, and `projectiveCharpolyRev` on short exact sequences. -/
 theorem exactSequence_det_and_charpolyRev [Module.Finite k V₁] [Module.Finite k V₂]
     [Module.Finite k V₃] {f : V₁ →ₗ[k] V₂} {g : V₂ →ₗ[k] V₃} (hf : Function.Injective f)
@@ -194,6 +213,7 @@ theorem exactSequence_det_and_charpolyRev [Module.Finite k V₁] [Module.Finite 
       LinearMap.projectiveCharpolyRev_eq_charpolyRev b₁,
       LinearMap.projectiveCharpolyRev_eq_charpolyRev b₃,
       hmat_eq, hblocks, Matrix.charpolyRev_fromBlocks_zero₂₁]⟩
+
 /-- Determinant character is multiplicative on short exact sequences over a field `k`. -/
 theorem detChar_exactSequence_mult [Module.Finite k V₁] [Module.Finite k V₂] [Module.Finite k V₃]
     {ρ₁ : Representation k W V₁} {ρ₂ : Representation k W V₂} {ρ₃ : Representation k W V₃}
@@ -214,18 +234,22 @@ def cyclicShiftEndo (f : ℕ) [NeZero f] (A : Module.End k M) : Module.End k (Fi
     if h : j.1 + 1 < f then u ⟨j.1 + 1, h⟩ else A (u ⟨0, Nat.pos_of_ne_zero (NeZero.ne f)⟩)
   map_add' _ _ := funext fun j ↦ by by_cases h : j.1 + 1 < f <;> simp [h]
   map_smul' _ _ := funext fun j ↦ by by_cases h : j.1 + 1 < f <;> simp [h]
+
 @[simp] theorem cyclicShiftEndo_apply_lt {f : ℕ} [NeZero f] (A : Module.End k M) (u : Fin f → M)
     (j : Fin f) (hj : j.1 + 1 < f) : cyclicShiftEndo f A u j = u ⟨j.1 + 1, hj⟩ := by
   simp [cyclicShiftEndo, hj]
+
 @[simp] theorem cyclicShiftEndo_apply_last {f : ℕ} [NeZero f] (A : Module.End k M) (u : Fin f → M)
     (j : Fin f) (hj : ¬ j.1 + 1 < f) :
     cyclicShiftEndo f A u j = A (u ⟨0, Nat.pos_of_ne_zero (NeZero.ne f)⟩) := by
   simp [cyclicShiftEndo, hj]
+
 private def cyclicBlockMatrix {R ι : Type*} [CommRing R] [DecidableEq ι]
     (n : ℕ) (t s : R) (A : Matrix ι ι R) : Matrix (Fin (n + 1) × ι) (Fin (n + 1) × ι) R :=
   Matrix.of fun ⟨r, i⟩ ⟨c, j⟩ ↦ (if r = c ∧ i = j then 1 else 0) -
     if h : r.1 + 1 < n + 1 then (if c = ⟨r.1 + 1, h⟩ ∧ i = j then t else 0)
     else if c.1 = 0 then s * A i j else 0
+
 private theorem det_cyclicBlockMatrix {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
     (n : ℕ) (t : R) (A : Matrix ι ι R) :
     ∀ s : R, (cyclicBlockMatrix n t s A).det = (1 - (t ^ n * s) • A).det := by
@@ -294,6 +318,7 @@ private theorem det_cyclicBlockMatrix {R ι : Type*} [CommRing R] [Fintype ι] [
       · simp [hlt, show r.1 ≠ n by omega]
       · by_cases hc : c.1 = 0 <;> simp [show r.1 = n by omega, hc], ih (t * s)]
     congr 2; rw [pow_succ, mul_assoc]
+
 /-- Reversed characteristic polynomial of `cyclicShiftEndo`: `det(I - X S_f A) = det(I - X^f A)`. -/
 theorem projectiveCharpolyRev_cyclicShiftEndo [Module.Finite k M] [Module.Free k M] (f : ℕ)
     [NeZero f] (A : Module.End k M) : LinearMap.projectiveCharpolyRev (cyclicShiftEndo f A) =
@@ -374,9 +399,11 @@ variable {k W V : Type*} [Field k] [Group W] [AddCommGroup V] [Module k V]
 /-- The `I`-invariant submodule `V^I` of a representation `ρ`. -/
 @[expose] noncomputable def inertiaInvariants (I : Subgroup W) (ρ : Representation k W V) :
     Submodule k V := Representation.invariants (ρ.comp I.subtype)
+
 theorem mem_inertiaInvariants_iff {I : Subgroup W} {ρ : Representation k W V} {v : V} :
     v ∈ inertiaInvariants I ρ ↔ ∀ σ ∈ I, ρ σ v = v :=
   ⟨fun h σ hσ ↦ h ⟨σ, hσ⟩, fun h σ ↦ h σ.1 σ.2⟩
+
 private theorem mem_inertiaInvariants_apply (I : Subgroup W) [I.Normal] (ρ : Representation k W V)
     (w : W) {v : V} (hv : v ∈ inertiaInvariants I ρ) :
     ρ w v ∈ inertiaInvariants I ρ := mem_inertiaInvariants_iff.mpr fun σ hσ ↦ by
@@ -384,22 +411,27 @@ private theorem mem_inertiaInvariants_apply (I : Subgroup W) [I.Normal] (ρ : Re
         rw [← LinearMap.comp_apply, ← Module.End.mul_eq_comp, ← map_mul]; congr 1; group
     _ = ρ w (ρ (w⁻¹ * σ * w) v) := by rw [map_mul, Module.End.mul_eq_comp, LinearMap.comp_apply]
     _ = ρ w v := by rw [(mem_inertiaInvariants_iff.mp hv) _ (‹I.Normal›.conj_mem' σ hσ w)]
+
 /-- Frobenius endomorphism restricted to `V^I`. -/
 noncomputable def frobeniusInertiaEndo (I : Subgroup W) [I.Normal]
     (ρ : Representation k W V) (Φ : W) : Module.End k (inertiaInvariants I ρ) :=
   (ρ Φ).restrict fun _ hv ↦ mem_inertiaInvariants_apply I ρ Φ hv
+
 /-- Evaluating `frobeniusInertiaEndo I ρ Φ` on `v ∈ V^I` agrees with `ρ Φ v`. -/
 theorem coe_frobeniusInertiaEndo_apply (I : Subgroup W) [I.Normal] (ρ : Representation k W V)
     (Φ : W) (v : inertiaInvariants I ρ) : (frobeniusInertiaEndo I ρ Φ v).1 = ρ Φ v.1 := by rfl
+
 private noncomputable abbrev monodromyKernelInInertia (I : Subgroup W) (ρ : Representation k W V)
     (N : Module.End k V) : Submodule k (inertiaInvariants I ρ) :=
   (unramifiedMonodromySubmodule I ρ N).comap (inertiaInvariants I ρ).subtype
+
 private theorem mem_monodromyKernelInInertia_iff {I : Subgroup W} {ρ : Representation k W V}
     {N : Module.End k V} {v : inertiaInvariants I ρ} :
     v ∈ monodromyKernelInInertia I ρ N ↔ N v.1 = 0 := by
   simp only [monodromyKernelInInertia, Submodule.mem_comap, Submodule.coe_subtype,
     Representation.mem_unramifiedMonodromySubmodule_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨mem_inertiaInvariants_iff.mp v.2, h⟩⟩
+
 private noncomputable def monodromyKernelInInertiaEquiv (I : Subgroup W) (ρ : Representation k W V)
     (N : Module.End k V) :
     monodromyKernelInInertia I ρ N ≃ₗ[k] unramifiedMonodromySubmodule I ρ N :=
@@ -409,10 +441,12 @@ private noncomputable def monodromyKernelInInertiaEquiv (I : Subgroup W) (ρ : R
       (Representation.mem_unramifiedMonodromySubmodule_iff.mp v.2).1⟩,
     mem_monodromyKernelInInertia_iff.mpr
       (Representation.mem_unramifiedMonodromySubmodule_iff.mp v.2).2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- The Tate monodromy quotient `V^I / V^I_{N=0}`. -/
 abbrev monodromyQuotient (I : Subgroup W) (ρ : Representation k W V) (N : Module.End k V) :
     Type _ :=
   inertiaInvariants I ρ ⧸ (unramifiedMonodromySubmodule I ρ N).comap (inertiaInvariants I ρ).subtype
+
 /-- Frobenius endomorphism induced on `monodromyQuotient`. -/
 noncomputable def frobeniusMonodromyQuotientEndo (I : Subgroup W) [I.Normal] {χ : W →* kˣ}
     {ρ : Representation k W V} {N : Module.End k V} (hN : ρ.IsMonodromy χ N) (Φ : W) :
@@ -421,23 +455,27 @@ noncomputable def frobeniusMonodromyQuotientEndo (I : Subgroup W) [I.Normal] {χ
     rw [mem_monodromyKernelInInertia_iff] at hv; rw [Submodule.mem_comap,
       mem_monodromyKernelInInertia_iff]; change N (ρ Φ v.1) = 0
     rw [hN.apply_rho_apply, hv, map_zero, smul_zero]
+
 /-- Action of `frobeniusMonodromyQuotientEndo` on quotient classes `Submodule.Quotient.mk v`. -/
 theorem frobeniusMonodromyQuotientEndo_mk (I : Subgroup W) [I.Normal] {χ : W →* kˣ}
     {ρ : Representation k W V} {N : Module.End k V} (hN : ρ.IsMonodromy χ N) (Φ : W)
     (v : inertiaInvariants I ρ) :
     frobeniusMonodromyQuotientEndo I hN Φ (Submodule.Quotient.mk v) =
       Submodule.Quotient.mk (frobeniusInertiaEndo I ρ Φ v) := by rfl
+
 private theorem frobeniusMonodromyQuotientEndo_mul (I : Subgroup W) [I.Normal] {χ : W →* kˣ}
     {ρ : Representation k W V} {N : Module.End k V} (hN : ρ.IsMonodromy χ N) (Φ₁ Φ₂ : W) :
     frobeniusMonodromyQuotientEndo I hN (Φ₁ * Φ₂) =
       frobeniusMonodromyQuotientEndo I hN Φ₁ ∘ₗ frobeniusMonodromyQuotientEndo I hN Φ₂ :=
   Submodule.linearMap_qext _ <| LinearMap.ext fun v ↦ congrArg Submodule.Quotient.mk <|
     Subtype.ext (by change ρ (Φ₁ * Φ₂) v.1 = ρ Φ₁ (ρ Φ₂ v.1); simp [Module.End.mul_eq_comp])
+
 private theorem frobeniusMonodromyQuotientEndo_one (I : Subgroup W) [I.Normal] {χ : W →* kˣ}
     {ρ : Representation k W V} {N : Module.End k V} (hN : ρ.IsMonodromy χ N) :
     frobeniusMonodromyQuotientEndo I hN 1 = LinearMap.id :=
   Submodule.linearMap_qext _ <| LinearMap.ext fun v ↦ congrArg Submodule.Quotient.mk <|
     Subtype.ext (by change ρ 1 v.1 = v.1; simp)
+
 private noncomputable def frobeniusMonodromyQuotientDetUnit (I : Subgroup W) [I.Normal]
     {χ : W →* kˣ} {ρ : Representation k W V} {N : Module.End k V} (hN : ρ.IsMonodromy χ N)
     (Φ : W) : kˣ where
@@ -447,12 +485,14 @@ private noncomputable def frobeniusMonodromyQuotientDetUnit (I : Subgroup W) [I.
     frobeniusMonodromyQuotientEndo_one, LinearMap.det_id]
   inv_val := by rw [← LinearMap.det_comp, ← frobeniusMonodromyQuotientEndo_mul, inv_mul_cancel,
     frobeniusMonodromyQuotientEndo_one, LinearMap.det_id]
+
 /-- **Tate's Monodromy Correction Factor** `δ_I(ρ, N, Φ; T) ∈ k[T, T⁻¹]ˣ`. -/
 noncomputable def monodromyEpsilonFactor (I : Subgroup W) [I.Normal] {χ : W →* kˣ}
     {ρ : Representation k W V} {N : Module.End k V} (hN : ρ.IsMonodromy χ N) (Φ : W) :
     (LaurentPolynomial k)ˣ :=
   laurentUnit ((-1 : kˣ) ^ Module.finrank k (monodromyQuotient I ρ N) *
       frobeniusMonodromyQuotientDetUnit I hN Φ) (Module.finrank k (monodromyQuotient I ρ N) : ℤ)
+
 /-- Explicit Laurent-polynomial formula for `monodromyEpsilonFactor`. -/
 theorem val_monodromyEpsilonFactor (I : Subgroup W) [I.Normal] {χ : W →* kˣ}
     {ρ : Representation k W V} {N : Module.End k V} (hN : ρ.IsMonodromy χ N) (Φ : W) :
@@ -461,6 +501,7 @@ theorem val_monodromyEpsilonFactor (I : Subgroup W) [I.Normal] {χ : W →* kˣ}
         LinearMap.det (frobeniusMonodromyQuotientEndo I hN Φ)) *
         T (Module.finrank k (monodromyQuotient I ρ N) : ℤ) := by
   simp [monodromyEpsilonFactor, frobeniusMonodromyQuotientDetUnit]
+
 /-- For zero monodromy `N = 0`, `δ_I(ρ, 0, Φ; T) = 1`. -/
 theorem monodromyEpsilonFactor_zero (I : Subgroup W) [I.Normal] (χ : W →* kˣ)
     (ρ : Representation k W V) (Φ : W) : monodromyEpsilonFactor I (isMonodromy_zero χ ρ) Φ = 1 := by
@@ -469,6 +510,7 @@ theorem monodromyEpsilonFactor_zero (I : Subgroup W) [I.Normal] (χ : W →* kˣ
     rw [Submodule.eq_top_iff'.mpr fun _ ↦ mem_monodromyKernelInInertia_iff.mpr rfl]; infer_instance
   exact Units.ext (by simp [monodromyEpsilonFactor, frobeniusMonodromyQuotientDetUnit,
     Module.finrank_zero_of_subsingleton, LinearMap.det_eq_one_of_subsingleton])
+
 /-- Right-multiplying `Φ` by `σ ∈ I` leaves `monodromyEpsilonFactor` unchanged. -/
 theorem monodromyEpsilonFactor_mul_mem (I : Subgroup W) [I.Normal] {χ : W →* kˣ}
     {ρ : Representation k W V} {N : Module.End k V} (hN : ρ.IsMonodromy χ N) (Φ : W)
@@ -478,6 +520,7 @@ theorem monodromyEpsilonFactor_mul_mem (I : Subgroup W) [I.Normal] {χ : W →* 
       Subtype.ext (by change ρ (Φ * σ) v.1 = ρ Φ v.1; rw [map_mul, Module.End.mul_eq_comp,
         LinearMap.comp_apply, (mem_inertiaInvariants_iff.mp v.2) σ hσ])
   exact Units.ext (by simp [monodromyEpsilonFactor, frobeniusMonodromyQuotientDetUnit, hF])
+
 /-- Equivalence invariance of `monodromyEpsilonFactor` under Weil-Deligne isomorphisms. -/
 theorem Equiv.monodromyEpsilonFactor_eq {V₁ V₂ : Type*} [AddCommGroup V₁] [Module k V₁]
     [AddCommGroup V₂] [Module k V₂] (I : Subgroup W) [I.Normal] {χ : W →* kˣ}
@@ -512,6 +555,7 @@ theorem Equiv.monodromyEpsilonFactor_eq {V₁ V₂ : Type*} [AddCommGroup V₁] 
   exact Units.ext (by simp only [monodromyEpsilonFactor, frobeniusMonodromyQuotientDetUnit,
     val_laurentUnit, Units.val_mul, Units.val_pow_eq_pow_val, eQ.finrank_eq, hconj,
     LinearMap.det_conj])
+
 /-- Unramified character-twist scaling (Tate 1979): `δ_I(ρ ⊗ ω, N, Φ; T) = δ_I(ρ, N, Φ; ω(Φ) T)`. -/
 theorem monodromyEpsilonFactor_charTwist (I : Subgroup W) [I.Normal]
     {χ : W →* kˣ} {ρ : Representation k W V} {N : Module.End k V} (hN : ρ.IsMonodromy χ N)
@@ -543,6 +587,7 @@ theorem monodromyEpsilonFactor_charTwist (I : Subgroup W) [I.Normal]
     laurentSubst_laurentUnit, val_laurentUnit, Units.val_mul, Units.val_pow_eq_pow_val,
     eQ.finrank_eq, hconj, LinearMap.det_conj, LinearMap.det_smul, zpow_natCast, mul_one]
   congr 1; exact congrArg LaurentPolynomial.C (by ring)
+
 /-- **Tate Duality (Tate 1979)**: `δ_I(ρ, N, Φ; T) · δ_I(ρ^∨, N^∨, Φ; χ(Φ) T⁻¹) = 1`. -/
 theorem monodromyEpsilonFactor_duality [Module.Finite k V]
     (I : Subgroup W) [I.Normal] {χ : W →* kˣ} {ρ : Representation k W V} {N : Module.End k V}
@@ -633,6 +678,7 @@ theorem monodromyEpsilonFactor_duality [Module.Finite k V]
             ← LinearMap.det_comp, hFQ_mul, LinearMap.det_id, ← mul_pow, ← Units.val_mul,
             inv_mul_cancel, Units.val_one, one_pow]; ring,
     map_one, one_mul, show (r : ℤ) + -(r : ℤ) = 0 from add_neg_cancel _, T_zero]
+
 /-- Characteristic-zero compact-open discharge of dual inertia restriction. -/
 theorem bijective_dualInertiaRestriction_of_isCompact [CharZero k] [TopologicalSpace W]
     [IsTopologicalGroup W] [Module.Finite k V] (I : OpenSubgroup W) (hI : IsCompact (I : Set W))
@@ -671,11 +717,13 @@ variable {k W U : Type*} [Field k] [Group W] [AddCommGroup U] [Module k U]
     congr 1; exact (hN.apply h (φ.1 x)).symm⟩
   map_add' _ _ := Subtype.ext (funext fun _ ↦ by dsimp; rw [map_add, smul_add])
   map_smul' _ _ := Subtype.ext (funext fun _ ↦ by dsimp; rw [map_smul, smul_comm])
+
 /-- Pointwise formula `(coindMonodromyEndo χ H hN φ) x = χ(x) • N_H (φ x)`. -/
 theorem coindMonodromyEndo_apply (χ : W →* kˣ) (H : Subgroup W) {τ : Representation k H U}
     {N_H : Module.End k U} (hN : τ.IsMonodromy (χ.comp H.subtype) N_H)
     (φ : Representation.coindV H.subtype τ) (x : W) :
     (coindMonodromyEndo χ H hN φ).1 x = (χ x : k) • N_H (φ.1 x) := rfl
+
 /-- `coindMonodromyEndo` is a `χ`-monodromy operator for `Representation.coind H.subtype τ`. -/
 theorem isMonodromy_coind (χ : W →* kˣ) (H : Subgroup W) {τ : Representation k H U}
     {N_H : Module.End k U} (hN : τ.IsMonodromy (χ.comp H.subtype) N_H) :
@@ -683,6 +731,7 @@ theorem isMonodromy_coind (χ : W →* kˣ) (H : Subgroup W) {τ : Representatio
   rw [Representation.isMonodromy_iff]; intro w; ext φ x
   change (χ (x * w) : k) • N_H (φ.1 (x * w)) = (χ w : k) • ((χ x : k) • N_H (φ.1 (x * w)))
   rw [map_mul, Units.val_mul, mul_comm (χ x : k), mul_smul]
+
 /-- Nilpotency and monodromy transfer to coinduced Weil-Deligne representations. -/
 theorem isWeilDeligne_coind (χ : W →* kˣ) (H : Subgroup W) {τ : Representation k H U}
     {N_H : Module.End k U} (hWD : τ.IsWeilDeligne (χ.comp H.subtype) N_H) :
@@ -699,12 +748,14 @@ theorem isWeilDeligne_coind (χ : W →* kˣ) (H : Subgroup W) {τ : Representat
                      change (χ x : k) • N_H ((((coindMonodromyEndo χ H hWD.isMonodromy) ^ n) φ).1 x)
                        = _; rw [ih, map_smul, smul_smul]
   ext φ x; rw [hpow m φ x, hm, LinearMap.zero_apply, smul_zero]; rfl
+
 /-- Unramified Frobenius tower predicate for `H ≤ W` of residue degree `f ≥ 1`. -/
 @[expose] def IsUnramifiedFrobeniusTower (I H : Subgroup W) (Φ_F : W) (f : ℕ) (Φ_H : H) : Prop :=
   (1 ≤ f) ∧ (∃ σ₀ ∈ I, (Φ_H : W) = Φ_F ^ f * σ₀) ∧
   (∀ w : W, ∃ (h : H) (j : Fin f) (σ : I), w = (h : W) * Φ_F ^ (j : ℕ) * (σ : W)) ∧
   (∀ (j₁ j₂ : Fin f) (h : H) (σ : I),
     (h : W) * Φ_F ^ (j₁ : ℕ) * (σ : W) = Φ_F ^ (j₂ : ℕ) → j₁ = j₂)
+
 private noncomputable def coindInertiaEquiv (I : Subgroup W) [I.Normal] (H : Subgroup W)
     (Φ_F : W) (f : ℕ) (Φ_H : H) (htower : IsUnramifiedFrobeniusTower I H Φ_F f Φ_H)
     (τ : Representation k H U) : inertiaInvariants I (Representation.coind H.subtype τ) ≃ₗ[k]
@@ -761,6 +812,7 @@ private noncomputable def coindInertiaEquiv (I : Subgroup W) [I.Normal] (H : Sub
     · ext j; change fn (Φ_F ^ (j : ℕ)) = (u j).1
       rw [show Φ_F ^ (j : ℕ) = ((1 : H) : W) * Φ_F ^ (j : ℕ) * ((1 : I) : W) by simp, hfn_eq,
         map_one]; rfl
+
 /-- Finite-dimensionality of `V^I_{N=0}` for a coinduced representation along a tower. -/
 theorem moduleFinite_coindUnramified [Module.Finite k U] (I : Subgroup W) [I.Normal]
     (H : Subgroup W) (χ : W →* kˣ) (Φ_F : W) (f : ℕ) (Φ_H : H)
@@ -774,6 +826,7 @@ theorem moduleFinite_coindUnramified [Module.Finite k U] (I : Subgroup W) [I.Nor
   have : Module.Finite k (monodromyKernelInInertia I (Representation.coind H.subtype τ)
       (coindMonodromyEndo χ H hN)) := Module.Finite.iff_fg.mpr (IsNoetherian.noetherian _)
   exact Module.Finite.equiv (monodromyKernelInInertiaEquiv I _ _)
+
 /-- Induction invariance of `weilDeligneInvLFactor` and `monodromyEpsilonFactor` along a tower. -/
 theorem coind_lFactor_and_monodromyEpsilon [Module.Finite k U]
     (I : Subgroup W) [I.Normal] (H : Subgroup W) (χ : W →* kˣ) (Φ_F : W) (f : ℕ) (Φ_H : H)
@@ -904,6 +957,7 @@ structure WeilDeligneLocalFactor (k W V : Type*) [Field k] [Group W] [AddCommGro
   monodromy : Module.End k V
   /-- Underlying Weil-representation local constant `ε₀(ρ; T) ∈ k[T, T⁻¹]ˣ`. -/
   weilEpsilon : (LaurentPolynomial k)ˣ
+
 /-- Canonical alias for `WeilDeligneLocalFactor`. -/
 abbrev WeilDeligneLocalFactorDatum := WeilDeligneLocalFactor
 namespace WeilDeligneLocalFactor
@@ -912,23 +966,30 @@ variable {k W V : Type*} [Field k] [Group W] [AddCommGroup V] [Module k V]
 /-- The Weil-Deligne inverse local `L`-polynomial `P_I(ρ, N, Φ; X) ∈ k[X]`. -/
 @[expose] noncomputable def invLFactor [I.Normal] [Module.Finite k V]
     (hN : D.rep.IsMonodromy χ D.monodromy) : k[X] := weilDeligneInvLFactor I hN Φ
+
 theorem invLFactor_eq [I.Normal] [Module.Finite k V] (hN : D.rep.IsMonodromy χ D.monodromy) :
     D.invLFactor hN = weilDeligneInvLFactor I hN Φ := rfl
+
 /-- The full Weil-Deligne local `ε`-factor `ε(ρ, N; T) = ε₀(ρ; T) · δ_I(ρ, N, Φ; T)`. -/
 @[expose] noncomputable def epsilonFactor [I.Normal] (hN : D.rep.IsMonodromy χ D.monodromy) :
     (LaurentPolynomial k)ˣ := D.weilEpsilon * monodromyEpsilonFactor I hN Φ
+
 theorem epsilonFactor_eq [I.Normal] (hN : D.rep.IsMonodromy χ D.monodromy) :
     D.epsilonFactor hN = D.weilEpsilon * monodromyEpsilonFactor I hN Φ := rfl
+
 /-- The monodromy contribution `dim_k(V^I / V^I_{N=0})` to the Artin conductor. -/
 @[expose] noncomputable def artinConductorJump : ℕ :=
   Module.finrank k (monodromyQuotient I D.rep D.monodromy)
+
 /-- Explicit formula for `artinConductorJump`. -/
 theorem artinConductorJump_eq :
     D.artinConductorJump = Module.finrank k (monodromyQuotient I D.rep D.monodromy) := rfl
+
 /-- The contragredient datum `(ρ^∨, N^∨)` with dual Weil constant `ε₀Dual`. -/
 @[expose] def dual (ε₀Dual : (LaurentPolynomial k)ˣ) :
     WeilDeligneLocalFactor k W (Module.Dual k V) I χ Φ :=
   ⟨D.rep.dual, weilDeligneDualEndo D.monodromy, ε₀Dual⟩
+
 /-- Coinduced Weil-Deligne local factor datum along `H ≤ W`. -/
 @[expose] def coind {H : Subgroup W} {Φ_H : H}
     (D_H : WeilDeligneLocalFactor k H V (I.subgroupOf H) (χ.comp H.subtype) Φ_H)
@@ -950,11 +1011,13 @@ private theorem exact_restrict_range_eq_ker {f : V₁ →ₗ[k] V₂} {g : V₂ 
   refine ⟨fun ⟨⟨v₁, _⟩, hv⟩ ↦ Subtype.ext ((hfg_mem v₂).mp ⟨v₁, congrArg Subtype.val hv⟩),
     fun hgv ↦ let ⟨v₁, hv₁⟩ := (hfg_mem v₂).mpr (congrArg Subtype.val hgv)
       ⟨⟨v₁, hback v₁ (hv₁.symm ▸ hv₂)⟩, Subtype.ext hv₁⟩⟩
+
 private theorem intertwining_mem_inertia (I : Subgroup W) {ρ₁ : Representation k W V₁}
     {ρ₂ : Representation k W V₂} (f : IntertwiningMap ρ₁ ρ₂) {v : V₁}
     (hv : v ∈ inertiaInvariants I ρ₁) : f v ∈ inertiaInvariants I ρ₂ :=
   mem_inertiaInvariants_iff.mpr fun σ hσ ↦ by
     rw [← IntertwiningMap.isIntertwining ρ₁ ρ₂ f σ v, (mem_inertiaInvariants_iff.mp hv) σ hσ]
+
 private theorem intertwining_mem_unramified (I : Subgroup W) {ρ₁ : Representation k W V₁}
     {ρ₂ : Representation k W V₂} {N₁ : Module.End k V₁} {N₂ : Module.End k V₂}
     (f : IntertwiningMap ρ₁ ρ₂) (hfN : f.IsWeilDeligneHom N₁ N₂) {v : V₁}
@@ -964,6 +1027,7 @@ private theorem intertwining_mem_unramified (I : Subgroup W) {ρ₁ : Representa
     ⟨mem_inertiaInvariants_iff.mp (intertwining_mem_inertia I f (mem_inertiaInvariants_iff.mpr
       (Representation.mem_unramifiedMonodromySubmodule_iff.mp hv).1)),
      by rw [← hfN.apply v, (Representation.mem_unramifiedMonodromySubmodule_iff.mp hv).2, map_zero]⟩
+
 /-- **Exact-Sequence Multiplicativity of Weil-Deligne Local `L`- and `ε`-Factors** (Tate 1979). -/
 theorem weilDeligne_epsilon_exactSequence_mult [Module.Finite k V₁] [Module.Finite k V₂]
     [Module.Finite k V₃] {I : Subgroup W} [I.Normal] {χ : W →* kˣ} {Φ : W}
@@ -1066,6 +1130,7 @@ theorem weilDeligne_epsilon_exactSequence_mult [Module.Finite k V₁] [Module.Fi
   exact ⟨by simpa only [WeilDeligneLocalFactor.invLFactor,
       Representation.weilDeligneInvLFactor_def] using hU_res.2.2,
     by simp only [WeilDeligneLocalFactor.epsilonFactor, hε₀, hδ]; rw [mul_mul_mul_comm]⟩
+
 /-- Compact-open characteristic-zero specialization of `weilDeligne_epsilon_exactSequence_mult`. -/
 theorem weilDeligne_epsilon_exactSequence_mult_of_isCompact [CharZero k] [TopologicalSpace W]
     [IsTopologicalGroup W] [Module.Finite k V₁] [Module.Finite k V₂] [Module.Finite k V₃]
@@ -1090,6 +1155,7 @@ theorem weilDeligne_epsilon_exactSequence_mult_of_isCompact [CharZero k] [Topolo
         hIcomp (⟨v₃, hv₃⟩ : Representation.invariants (D₃.rep.comp I.toSubgroup.subtype))
       exact ⟨v₂, hv₂, by simpa [IntertwiningMap.coe_invariantsMap_apply,
         IntertwiningMap.coe_res] using congrArg Subtype.val hgv⟩) hgK hε₀
+
 /-- **Induction Invariance of Weil-Deligne Local `ε`-Factors in Virtual Degree Zero**. -/
 theorem weilDeligne_epsilon_induction_invariance [Module.Finite k V₁] [Module.Finite k V₂]
     {I : Subgroup W} [I.Normal] (H : Subgroup W) {χ : W →* kˣ} {Φ_F : W} (f : ℕ) {Φ_H : H}
@@ -1116,6 +1182,7 @@ theorem weilDeligne_epsilon_induction_invariance [Module.Finite k V₁] [Module.
   exact (show ∀ a b c d e : (LaurentPolynomial k)ˣ, a * b * c * (d * (e * a⁻¹)) = b * c * (d * e)
     from fun a b c d e ↦ by rw [show a * b * c * (d * (e * a⁻¹)) = a * a⁻¹ * (b * c * (d * e)) by
       simp only [mul_assoc, mul_left_comm, mul_comm], mul_inv_cancel, one_mul]) _ _ _ _ _
+
 /-- Unramified character-twist scaling (Tate 1979): `ε(ρ ⊗ ω, N; T) = ε(ρ, N; ω(Φ) · T)`. -/
 theorem weilDeligne_epsilon_unramifiedTwist {I : Subgroup W} [I.Normal]
     {χ : W →* kˣ} {Φ : W} (D : WeilDeligneLocalFactorDatum k W V I χ Φ)
@@ -1126,6 +1193,7 @@ theorem weilDeligne_epsilon_unramifiedTwist {I : Subgroup W} [I.Normal]
       Units.map (laurentScale (ω Φ)).toMonoidHom (D.epsilonFactor hN) := by
   simp only [WeilDeligneLocalFactor.epsilonFactor, map_mul,
     monodromyEpsilonFactor_charTwist I hN ω hIω Φ]
+
 /-- **Functional Equation for Weil-Deligne Local `ε`-Factors (Tate 1979, §3.4.5 & §4.1.6)**. -/
 theorem weilDeligne_epsilon_functional_equation [Module.Finite k V] {I : Subgroup W} [I.Normal]
     {χ : W →* kˣ} {Φ : W} (D : WeilDeligneLocalFactorDatum k W V I χ Φ) (hIχ : I ≤ χ.ker)
@@ -1153,6 +1221,7 @@ private theorem bot_dualInertia_bijective {W V : Type*} [Group W] [AddCommGroup 
     fun ψ ↦ ⟨⟨⟨⟨fun x ↦ ψ ⟨x, hmem x⟩, fun x y ↦ map_add ψ ⟨x, hmem x⟩ ⟨y, hmem y⟩⟩,
       fun c x ↦ by simpa using map_smul ψ c ⟨x, hmem x⟩⟩, mem_inertiaInvariants_iff.mpr fun σ hσ ↦
         by rw [Subgroup.mem_bot.mp hσ, map_one]; rfl⟩, LinearMap.ext fun ⟨_, _⟩ ↦ rfl⟩⟩
+
 private noncomputable def steinbergMonodromyQuotEquiv
     {ρ : Representation ℚ (Multiplicative ℤ) (Fin 2 → ℚ)} :
     monodromyQuotient (⊥ : Subgroup (Multiplicative ℤ)) ρ steinbergMonodromy ≃ₗ[ℚ] ℚ := by
@@ -1165,6 +1234,7 @@ private noncomputable def steinbergMonodromyQuotEquiv
   exact (Submodule.quotEquivOfEq _ _ hqKer.symm).trans (LinearMap.quotKerEquivOfSurjective qMap
     fun c ↦ ⟨⟨fun i ↦ if i = 1 then c else 0, mem_inertiaInvariants_iff.mpr fun σ hσ ↦ by
       rw [Subgroup.mem_bot.mp hσ, map_one]; rfl⟩, by simp [qMap]⟩)
+
 /-- **Ground Evaluation 1 (Steinberg `Sp(2)` over `ℚ`)**: `P_⊥ = 1 - 2 X`, `δ_⊥(T) = -T`. -/
 theorem steinberg_monodromyEpsilon_eval :
     let I₀ : Subgroup (Multiplicative ℤ) := ⊥; let Φ : Multiplicative ℤ := Multiplicative.ofAdd 1
@@ -1185,6 +1255,7 @@ theorem steinberg_monodromyEpsilon_eval :
       LinearMap.det_id], monodromyEpsilonFactor_duality I₀
       (fun σ hσ ↦ by rw [Subgroup.mem_bot.mp hσ]; exact Subgroup.one_mem _)
       isMonodromy_steinbergRep Φ (bot_dualInertia_bijective steinbergRep)⟩
+
 /-- **Ground Evaluation 2 (Degree-$2$ Cyclic-Shift Characteristic Polynomial)**. -/
 theorem cyclicShift_f2_induction_eval : LinearMap.projectiveCharpolyRev
       (cyclicShiftEndo 2 ((3 : ℚ) • (LinearMap.id : Module.End ℚ ℚ))) =
@@ -1193,6 +1264,7 @@ theorem cyclicShift_f2_induction_eval : LinearMap.projectiveCharpolyRev
   rw [LinearMap.projectiveCharpolyRev_eq_charpolyRev b, show LinearMap.toMatrix b b
       ((3 : ℚ) • (LinearMap.id : Module.End ℚ ℚ)) = Matrix.diagonal (fun _ : Unit ↦ (3 : ℚ)) by
     ext ⟨⟩ ⟨⟩; simp [b, LinearMap.toMatrix_apply], Matrix.charpolyRev_diagonal]; simp
+
 /-- Concrete degree-$2$ unramified Frobenius tower `2ℤ ≤ ℤ` with trivial inertia. -/
 theorem isUnramifiedFrobeniusTower_z2 :
     IsUnramifiedFrobeniusTower (⊥ : Subgroup (Multiplicative ℤ))
@@ -1210,6 +1282,7 @@ theorem isUnramifiedFrobeniusTower_z2 :
     have hadd := congrArg Multiplicative.toAdd hrel; rw [← hq, hσ, mul_one] at hadd
     simp only [toAdd_mul, toAdd_zpow, toAdd_pow, toAdd_ofAdd, zsmul_eq_mul, nsmul_eq_mul,
       mul_one] at hadd; exact Fin.ext (by omega)
+
 /-- Ground evaluation 3: concrete degree-$2$ unramified tower `2ℤ ≤ ℤ` coinduction and ratio. -/
 theorem unramifiedTower_f2_coind_eval :
     let I₀ : Subgroup (Multiplicative ℤ) := ⊥; let Φ_F := Multiplicative.ofAdd (1 : ℤ)
@@ -1254,6 +1327,7 @@ theorem unramifiedTower_f2_coind_eval :
     map_one], ?_⟩; rw [hind]; simp only [WeilDeligneLocalFactor.epsilonFactor, D₁, D₂,
     monodromyEpsilonFactor_zero, mul_one, inv_one]
   simpa [laurentPower] using laurentSubst_laurentUnit (1 : ℚˣ) u2 2 0
+
 /-- Drop-one counterexample 1: non-split `Sp(2)` extension breaks `δ_⊥` multiplicativity. -/
 theorem steinberg_nonSplit_exactSequence_counterexample :
     let I₀ : Subgroup (Multiplicative ℤ) := ⊥; let Φ : Multiplicative ℤ := Multiplicative.ofAdd 1
@@ -1285,6 +1359,7 @@ theorem steinberg_nonSplit_exactSequence_counterexample :
     have hval := congrArg Units.val heq; rw [steinberg_monodromyEpsilon_eval.2.2.1,
       Units.val_one] at hval; have hc := congrArg (fun p : LaurentPolynomial ℚ ↦ p.coeff 0) hval
     norm_num at hc
+
 /-- Drop-one counterexample 2: on `2ℤ ≤ ℤ`, dropping `hdim` breaks induction invariance. -/
 theorem induction_nonzeroVirtualDeg_counterexample :
     let I₀ : Subgroup (Multiplicative ℤ) := ⊥; let Φ_F := Multiplicative.ofAdd (1 : ℤ)
@@ -1315,6 +1390,7 @@ theorem induction_nonzeroVirtualDeg_counterexample :
     inv_one] at heq
   have hc := congrArg (fun u : (LaurentPolynomial ℚ)ˣ ↦ (u : LaurentPolynomial ℚ).coeff 0) heq
   simp [lam] at hc; norm_num at hc
+
 /-- Drop-one counterexample 3: mismatched scale character `χ(Φ) = 2` breaks duality (`≠ 1`). -/
 theorem nonMonodromy_duality_counterexample :
     let I₀ : Subgroup (Multiplicative ℤ) := ⊥; let Φ : Multiplicative ℤ := Multiplicative.ofAdd 1

@@ -143,11 +143,13 @@ private theorem monoidAlgebra_algHom_ext {k : Type u} {G : Type v} {A : Type w}
   | of x => simpa [MonoidAlgebra.of_apply] using h x
   | add x y hx hy => rw [map_add, map_add, hx, hy]
   | smul r x hx => rw [map_smul, map_smul, hx]
+
 private noncomputable def piTensorPowerCongr {k : Type u} {V : Type w} {W : Type v}
     [CommRing k] [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
     (e : V ≃ₗ[k] W) (d : ℕ) : (⨂[k] _ : Fin d, V) ≃ₗ[k] (⨂[k] _ : Fin d, W) :=
   LinearEquiv.ofLinearMap (PiTensorProduct.map fun _ : Fin d => e.toLinearMap)
     (PiTensorProduct.map fun _ : Fin d => e.symm.toLinearMap) (by ext w; simp) (by ext v; simp)
+
 private noncomputable def endConjAlgEquiv {k : Type u} {M : Type w} {N : Type v}
     [CommRing k] [AddCommGroup M] [Module k M] [AddCommGroup N] [Module k N]
     (E : M ≃ₗ[k] N) : Module.End k M ≃ₐ[k] Module.End k N where
@@ -158,6 +160,7 @@ private noncomputable def endConjAlgEquiv {k : Type u} {M : Type w} {N : Type v}
   map_mul' f₁ f₂ := by ext y; simp [mul_apply_eq_comp]
   map_add' f₁ f₂ := by ext y; simp
   commutes' r := by ext y; simp [Algebra.algebraMap_eq_smul_one]
+
 private theorem map_centralizer_algEquiv {k : Type u} {A : Type w} {B : Type v}
     [CommRing k] [Ring A] [Algebra k A] [Ring B] [Algebra k B] (Φ : A ≃ₐ[k] B) (S : Set A) :
     (Subalgebra.centralizer k S).map Φ.toAlgHom = Subalgebra.centralizer k (Φ '' S) := by
@@ -203,6 +206,7 @@ noncomputable def glMulEquivOfLinearEquiv {k : Type u} {V : Type w} [CommRing k]
     map_mul' := fun g₁ g₂ => Units.ext (by
       change Ψ (g₁ * g₂).toLinearMap = Ψ g₁.toLinearMap * Ψ g₂.toLinearMap
       rw [← map_mul]; congr 1) }
+
 private theorem glMulEquivOfLinearEquiv_mulVec {k : Type u} {V : Type w} [CommRing k]
     [AddCommGroup V] [Module k V] {n : ℕ} (e : V ≃ₗ[k] (Fin n → k)) (g : V ≃ₗ[k] V)
     (x : Fin n → k) :
@@ -213,6 +217,7 @@ private theorem glMulEquivOfLinearEquiv_mulVec {k : Type u} {V : Type w} [CommRi
   change (LinearMap.toMatrixAlgEquiv'.symm
     (LinearMap.toMatrixAlgEquiv' (endConjAlgEquiv e g.toLinearMap))) x = _
   rw [AlgEquiv.symm_apply_apply]; rfl
+
 private theorem endConjAlgEquiv_permPiTensorAction {k : Type u} {V : Type w} [CommRing k]
     [AddCommGroup V] [Module k V] {n : ℕ} (e : V ≃ₗ[k] (Fin n → k)) (d : ℕ)
     (σ : Equiv.Perm (Fin d)) :
@@ -223,6 +228,7 @@ private theorem endConjAlgEquiv_permPiTensorAction {k : Type u} {V : Type w} [Co
       ((piTensorPowerCongr e d).symm (PiTensorProduct.tprod k w))) =
     TauCeti.permTensorAction k n d σ (PiTensorProduct.tprod k w)
   simp [piTensorPowerCongr, TauCeti.permTensorAction_apply]
+
 private theorem endConjAlgEquiv_glTensorPowerRep {k : Type u} {V : Type w} [CommRing k]
     [AddCommGroup V] [Module k V] {n : ℕ} (e : V ≃ₗ[k] (Fin n → k)) (d : ℕ) (g : V ≃ₗ[k] V) :
     endConjAlgEquiv (piTensorPowerCongr e d) (glTensorPowerRep k V d g) =
@@ -232,6 +238,7 @@ private theorem endConjAlgEquiv_glTensorPowerRep {k : Type u} {V : Type w} [Comm
       ((piTensorPowerCongr e d).symm (PiTensorProduct.tprod k w))) =
     TauCeti.tensorPowerRep k n d (glMulEquivOfLinearEquiv e g) (PiTensorProduct.tprod k w)
   simp [piTensorPowerCongr, Representation.tensorPower_apply, glMulEquivOfLinearEquiv_mulVec]
+
 private theorem endConjAlgEquiv_comp_permAsAlgebraHom {k : Type u} {V : Type w} [CommRing k]
     [AddCommGroup V] [Module k V] {n : ℕ} (e : V ≃ₗ[k] (Fin n → k)) (d : ℕ) :
     (endConjAlgEquiv (piTensorPowerCongr e d)).toAlgHom.comp
@@ -240,6 +247,7 @@ private theorem endConjAlgEquiv_comp_permAsAlgebraHom {k : Type u} {V : Type w} 
   rw [AlgHom.comp_apply, ← MonoidAlgebra.of_apply, Representation.asAlgebraHom_of,
     TauCeti.permTensorActionAlgHom_of]
   exact endConjAlgEquiv_permPiTensorAction e d σ
+
 private theorem endConjAlgEquiv_comp_glAsAlgebraHom {k : Type u} {V : Type w} [CommRing k]
     [AddCommGroup V] [Module k V] {n : ℕ} (e : V ≃ₗ[k] (Fin n → k)) (d : ℕ) :
     (endConjAlgEquiv (piTensorPowerCongr e d)).toAlgHom.comp
@@ -251,6 +259,7 @@ private theorem endConjAlgEquiv_comp_glAsAlgebraHom {k : Type u} {V : Type w} [C
     MonoidAlgebra.mapDomain_single, Representation.asAlgebraHom_single_one,
     Representation.asAlgebraHom_single_one]
   exact endConjAlgEquiv_glTensorPowerRep e d g
+
 private theorem image_range_glAsAlgebraHom {k : Type u} {V : Type w} [CommRing k]
     [AddCommGroup V] [Module k V] {n : ℕ} (e : V ≃ₗ[k] (Fin n → k)) (d : ℕ) :
     (endConjAlgEquiv (piTensorPowerCongr e d)) '' Set.range (glTensorPowerRep k V d).asAlgebraHom =
@@ -303,6 +312,7 @@ theorem schurWeyl_symmetricGL_doubleCentralizer (k : Type u) (V : Type w)
     exact TauCeti.centralizer_range_tensorPowerRep_asAlgebraHom_eq_range_permTensorActionAlgHom
   · rw [map_centralizer_algEquiv, hperm_img, hgl_range]
     exact TauCeti.centralizer_range_permTensorActionAlgHom_eq_range_tensorPowerRep_asAlgebraHom
+
 private noncomputable def coordPermTensorPowerEquiv {k : Type u} {V : Type w}
     [CommRing k] [AddCommGroup V] [Module k V] {n : ℕ} (e : V ≃ₗ[k] (Fin n → k)) (d : ℕ) :
     (glPermTensorPowerRep k V d).Equiv
@@ -321,6 +331,7 @@ private noncomputable def coordPermTensorPowerEquiv {k : Type u} {V : Type w}
       TauCeti.permTensorAction_apply, LinearEquiv.coe_coe, PiTensorProduct.reindex_tprod]
     congr 1; funext i
     rw [glMulEquivOfLinearEquiv_mulVec, LinearEquiv.symm_apply_apply]
+
 private theorem subsingleton_span_youngSymmetrizer_tprod_weyl {k : Type u} [Field k] [CharZero k]
     (n d : ℕ) {μ : d.Partition} (hμ : n < μ.parts.card) :
     Subsingleton
@@ -482,9 +493,11 @@ theorem youngSymmetrizerNormalized_coeff_one (k : Type u) [CommRing k] [Algebra 
   rw [youngSymmetrizerNormalized_def, MonoidAlgebra.coeff_smul, Finsupp.smul_apply,
     TauCeti.YoungTableau.youngSymmetrizerOver_coeff,
     TauCeti.YoungTableau.youngSymmetrizer_coeff_one, map_one, smul_eq_mul, mul_one]
+
 private theorem prod_hookLength_ne_zero (D : YoungDiagram) :
     (∏ c ∈ D.cells, (D.hookLength c : ℚ)) ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun c _ => Nat.cast_ne_zero.mpr (D.hookLength_pos c).ne'
+
 private theorem factorial_div_finrank_spechtIdeal_eq_prod_hookLength
     {D : YoungDiagram} (t : TauCeti.YoungTableau D) :
     (D.card.factorial : ℚ) / (Module.finrank ℚ (TauCeti.YoungTableau.spechtIdeal t) : ℚ) =
@@ -540,6 +553,7 @@ theorem youngSymmetrizerNormalized_ne_zero (k : Type u) [CommRing k] [Algebra �
     (Ne.isUnit (prod_hookLength_ne_zero D)).inv.map (algebraMap ℚ k)
   rw [hcoeff] at hunitk
   exact not_isUnit_zero hunitk
+
 private theorem isSimpleModule_of_finrank_end_eq_one {k : Type u} {G : Type v} {V : Type w}
     [Field k] [CharZero k] [Group G] [Finite G] [AddCommGroup V] [Module k V]
     (ρ : Representation k G V)
@@ -586,6 +600,7 @@ private theorem isSimpleModule_of_finrank_end_eq_one {k : Type u} {G : Type v} {
   · left; rw [eq_bot_iff]; intro x hx
     have hpx := hp_left x hx; rw [← hc, zero_smul, LinearMap.zero_apply] at hpx; exact hpx.symm
   · right; rw [eq_top_iff]; intro x _; have hx := hp_memN x; rwa [← hc, one_smul] at hx
+
 private noncomputable def baseChangeSpechtIdealEquivSpan (k : Type u) [Field k] [CharZero k]
     {D : YoungDiagram} (t : TauCeti.YoungTableau D) :
     (Representation.baseChange k (TauCeti.YoungTableau.spechtIdealRep t).ρ).Equiv
@@ -763,17 +778,20 @@ theorem tannakianEvalHom_apply_app_hom {k : Type u} {G : Type v} [CommRing k] [G
 theorem tannakianEvalHom_apply_inv_app_hom {k : Type u} {G : Type v} [CommRing k] [Group G]
     (g : G) (X : FDRep k G) :
     ((tannakianEvalHom k G g).asIso.inv.hom.app X).hom.hom = X.ρ g⁻¹ := by rfl
+
 private noncomputable def resUnitIso {k : Type u} {G : Type v} {H : Type w}
     [CommRing k] [Group G] [Group H] (f : G →* H) :
     𝟙_ (FDRep k G) ≅ (Action.res (FGModuleCat k) f).obj (𝟙_ (FDRep k H)) :=
   { hom := ⟨𝟙 _, fun _ => by simp [Action.res]; rfl⟩
     inv := ⟨𝟙 _, fun _ => by simp [Action.res]; rfl⟩ }
+
 private noncomputable def resTensorIso {k : Type u} {G : Type v} {H : Type w}
     [CommRing k] [Group G] [Group H] (f : G →* H) (Y₁ Y₂ : FDRep k H) :
     (Action.res (FGModuleCat k) f).obj Y₁ ⊗ (Action.res (FGModuleCat k) f).obj Y₂ ≅
       (Action.res (FGModuleCat k) f).obj (Y₁ ⊗ Y₂) :=
   { hom := ⟨𝟙 _, fun _ => by simp [Action.res]; rfl⟩
     inv := ⟨𝟙 _, fun _ => by simp [Action.res]; rfl⟩ }
+
 private noncomputable def autResHom {k : Type u} {G : Type v} {H : Type w}
     [CommRing k] [Group G] [Group H] (f : G →* H) :
     CategoryTheory.Aut (CategoryTheory.LaxMonoidalFunctor.of
@@ -830,6 +848,7 @@ private noncomputable def autResHom {k : Type u} {G : Type v} {H : Type w}
           ← Category.id_comp (η.asIso.hom.hom.app _)]; exact hμ)))
   map_one' := by apply Aut.ext; ext Y; rfl
   map_mul' _ _ := by apply Aut.ext; ext Y; rfl
+
 private noncomputable def autForgetCast {k H : Type u} [CommRing k] [Group H] :
     CategoryTheory.Aut (CategoryTheory.LaxMonoidalFunctor.of
         (forget₂ (FDRep k H) (FGModuleCat k))) ≃*
@@ -849,6 +868,7 @@ private noncomputable def autForgetCast {k H : Type u} [CommRing k] [Group H] :
   left_inv _ := by apply Aut.ext; ext Y; rfl
   right_inv _ := by apply Aut.ext; ext Y; rfl
   map_mul' _ _ := by apply Aut.ext; ext Y; rfl
+
 private noncomputable def autForgetTransport {k : Type u} {G : Type v} {H : Type u}
     [CommRing k] [Group G] [Group H] (φ : G ≃* H) :
     CategoryTheory.Aut (CategoryTheory.LaxMonoidalFunctor.of
@@ -918,6 +938,7 @@ theorem tannakianAutTensorEquiv_apply {k : Type u} {G : Type v}
 theorem tannakianAutTensorEquiv_apply_app_hom {k : Type u} {G : Type v}
     [CommRing k] [IsDomain k] [Group G] [Finite G] (g : G) (X : FDRep k G) :
     ((tannakianAutTensorEquiv k G g).asIso.hom.hom.app X).hom.hom = X.ρ g := by rfl
+
 private theorem finiteHopfForget_ε (k : Type u) (G : Type v) [Field k] [Group G] :
     Functor.LaxMonoidal.ε
         (LaxMonoidalFunctor.of (TauCeti.FiniteHopfModuleCat.forgetToModule k k[G])).toFunctor =
@@ -925,6 +946,7 @@ private theorem finiteHopfForget_ε (k : Type u) (G : Type v) [Field k] [Group G
   change Functor.LaxMonoidal.ε (TauCeti.HopfModuleCat.forgetToModule k k[G]) ≫ _ = _
   rw [TauCeti.HopfModuleCat.forgetToModule_ε, TauCeti.FiniteHopfModuleCat.toHopfModuleCat_ε]
   erw [Category.comp_id]
+
 private theorem finiteHopfForget_μ (k : Type u) (G : Type v) [Field k] [Group G]
     (M N : TauCeti.FiniteHopfModuleCat k k[G]) :
     Functor.LaxMonoidal.μ
@@ -933,6 +955,7 @@ private theorem finiteHopfForget_μ (k : Type u) (G : Type v) [Field k] [Group G
   change Functor.LaxMonoidal.μ (TauCeti.HopfModuleCat.forgetToModule k k[G]) _ _ ≫ _ = _
   rw [TauCeti.HopfModuleCat.forgetToModule_μ, TauCeti.FiniteHopfModuleCat.toHopfModuleCat_μ]
   erw [Category.comp_id]
+
 private noncomputable def hopfEvalLinearEquiv {k : Type u} {G : Type v}
     [Field k] [Group G] (g : G) (M : TauCeti.FiniteHopfModuleCat k k[G]) : M ≃ₗ[k] M where
   toFun x := MonoidAlgebra.single g (1 : k) • x
@@ -993,11 +1016,13 @@ theorem tannakianHopfEvalHom_apply_app_apply {k : Type u} {G : Type v} [Field k]
     (g : G) (M : TauCeti.FiniteHopfModuleCat k k[G]) (x : M) :
     ((tannakianHopfEvalHom k G g).asIso.hom.hom.app M).hom x =
       MonoidAlgebra.single g (1 : k) • x := by rfl
+
 private noncomputable def ofFDRepModIso {k : Type u} {G : Type v} [Field k] [Group G]
     (V : FDRep k G) :
     (LaxMonoidalFunctor.of (TauCeti.FiniteHopfModuleCat.forgetToModule k k[G])).obj
         ((TauCeti.FiniteHopfModuleCat.ofFDRep k G).obj V) ≅ V.V.obj :=
   (TauCeti.FiniteHopfModuleCat.ofFDRepCompForgetIso k G).app V
+
 private theorem ofFDRepModIso_conj_apply {k : Type u} {G : Type v} [Field k] [Group G]
     (V : FDRep k G)
     (f : (LaxMonoidalFunctor.of (TauCeti.FiniteHopfModuleCat.forgetToModule k k[G])).obj
@@ -1010,6 +1035,7 @@ private theorem ofFDRepModIso_conj_apply {k : Type u} {G : Type v} [Field k] [Gr
       (f.hom (((TauCeti.FiniteHopfModuleCat.ofFDRepCompForgetIso k G).inv.app V).hom v)) = _
   rw [TauCeti.FiniteHopfModuleCat.ofFDRepCompForgetIso_inv_app,
     TauCeti.FiniteHopfModuleCat.ofFDRepCompForgetIso_hom_app]; rfl
+
 private theorem hopfAutToFDRepAut_unit {k : Type u} {G : Type v} [Field k] [Group G]
     (θ : CategoryTheory.Aut (CategoryTheory.LaxMonoidalFunctor.of
       (TauCeti.FiniteHopfModuleCat.forgetToModule k k[G]))) :
@@ -1033,6 +1059,7 @@ private theorem hopfAutToFDRepAut_unit {k : Type u} {G : Type v} [Field k] [Grou
       (FDRep.ofFDRepLinearEquiv (𝟙_ (FDRep k G))).symm (1 : k) := by
     simp [t1, TauCeti.FiniteHopfModuleCat.ofFDRepUnitEquiv_apply]
   rw [ofFDRepModIso_conj_apply (𝟙_ (FDRep k G)), ← ht1, hnat, ht1, LinearEquiv.apply_symm_apply]
+
 private theorem hopfAutToFDRepAut_tensor {k : Type u} {G : Type v} [Field k] [Group G]
     (θ : CategoryTheory.Aut (CategoryTheory.LaxMonoidalFunctor.of
       (TauCeti.FiniteHopfModuleCat.forgetToModule k k[G])))
@@ -1094,6 +1121,7 @@ private theorem hopfAutToFDRepAut_tensor {k : Type u} {G : Type v} [Field k] [Gr
       FDRep.ofFDRepLinearEquiv W (θW w') :=
     ofFDRepModIso_conj_apply W (θ.asIso.hom.hom.app FW) w
   rw [hL, hV, hW, harg, hnat, hten', FDRep.ofFDRepLinearEquiv_ofFDRepTensorEquiv_tmul]
+
 private noncomputable def hopfAutToFDRepAut {k : Type u} {G : Type v} [Field k] [Group G] :
     CategoryTheory.Aut (CategoryTheory.LaxMonoidalFunctor.of
         (TauCeti.FiniteHopfModuleCat.forgetToModule k k[G])) →*
@@ -1169,6 +1197,7 @@ private noncomputable def hopfAutToFDRepAut {k : Type u} {G : Type v} [Field k] 
       ((ofFDRepModIso V).inv ≫ θ₂.asIso.hom.hom.app _ ≫ (ofFDRepModIso V).hom) ≫
         ((ofFDRepModIso V).inv ≫ θ₁.asIso.hom.hom.app _ ≫ (ofFDRepModIso V).hom)
     simp only [Category.assoc, Iso.hom_inv_id_assoc]
+
 private theorem hopfAutToFDRepAut_injective {k : Type u} {G : Type v} [Field k] [Group G] :
     Function.Injective (hopfAutToFDRepAut (k := k) (G := G)) := by
   intro θ₁ θ₂ h
@@ -1198,6 +1227,7 @@ private theorem hopfAutToFDRepAut_injective {k : Type u} {G : Type v} [Field k] 
     _ = eIso.inv ≫ θ₂.asIso.hom.hom.app _ ≫ eIso.hom := by rw [hV']
     _ = eIso.inv ≫ eIso.hom ≫ θ₂.asIso.hom.hom.app M := by rw [← hnat₂]
     _ = θ₂.asIso.hom.hom.app M := by rw [Iso.inv_hom_id_assoc]
+
 private theorem hopfAutToFDRepAut_comp_tannakianHopfEvalHom {k : Type u} {G : Type v}
     [Field k] [Group G] (g : G) :
     hopfAutToFDRepAut (tannakianHopfEvalHom k G g) = tannakianEvalHom k G g := by
@@ -1278,6 +1308,7 @@ def partitionTwoOne : (3 : ℕ).Partition :=
 /-- The row partition `(3)` of `3`. -/
 def partitionThree : (3 : ℕ).Partition :=
   { parts := {3}, parts_pos := by simp, parts_sum := by simp }
+
 private theorem prod_hookLength_partitionTwoOne :
     ∏ c ∈ (YoungDiagram.ofPartition partitionTwoOne).cells,
       (YoungDiagram.ofPartition partitionTwoOne).hookLength c = 3 := by

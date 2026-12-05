@@ -62,14 +62,17 @@ abbrev forgetModSheaf (S : Scheme.{u}) (Λ : Type u) [CommRing Λ] :
     Sheaf S.smallEtaleTopology (ModuleCat.{u} Λ) ⥤
       Sheaf S.smallEtaleTopology AddCommGrpCat.{u} :=
   sheafCompose S.smallEtaleTopology (forget₂ (ModuleCat.{u} Λ) AddCommGrpCat.{u})
+
 scoped instance instAdditiveForgetModSheaf (S : Scheme.{u}) (Λ : Type u) [CommRing Λ] :
     (forgetModSheaf S Λ).Additive where map_add := by intros; ext; rfl
+
 scoped instance instPreservesFiniteLimitsForgetModSheaf (S : Scheme.{u}) (Λ : Type u) [CommRing Λ] :
     PreservesFiniteLimits (forgetModSheaf S Λ) where
   preservesFiniteLimits J _ _ :=
     have : HasLimitsOfShape J (ModuleCat.{u} Λ) := inferInstance
     have : PreservesLimitsOfShape J (forget₂ (ModuleCat.{u} Λ) AddCommGrpCat.{u}) := inferInstance
     inferInstance
+
 scoped instance instPreservesEpimorphismsForgetModSheaf (S : Scheme.{u}) (Λ : Type u)
     [CommRing Λ] : (forgetModSheaf S Λ).PreservesEpimorphisms where
   preserves {F G} f _ := by
@@ -90,22 +93,27 @@ scoped instance instPreservesEpimorphismsForgetModSheaf (S : Scheme.{u}) (Λ : T
       exact epi_of_epi (e.inv.app F) _
     exact (((Scheme.isConservativeFamilyOfPoints_pointSmallEtale' S).jointlyReflectEpimorphisms
       AddCommGrpCat.{u}).epi_iff ((forgetModSheaf S Λ).map f)).mpr (fun ⟨_, ⟨_⟩⟩ ↦ hst _ _)
+
 scoped instance instPreservesFiniteColimitsForgetModSheaf (S : Scheme.{u}) (Λ : Type u)
     [CommRing Λ] : PreservesFiniteColimits (forgetModSheaf S Λ) :=
   have : (forgetModSheaf S Λ).PreservesHomology :=
     Functor.preservesHomology_of_preservesEpis_and_kernels (forgetModSheaf S Λ)
   Functor.preservesFiniteColimits_of_preservesHomology (forgetModSheaf S Λ)
+
 private lemma additive_of_preservesFiniteLimits {C D : Type*} [Category* C] [Category* D]
     [Abelian C] [Abelian D] (F : C ⥤ D) [PreservesFiniteLimits F] : F.Additive :=
   preservesFiniteLimits_le_additiveFunctor C D F
     ((ObjectProperty.preservesFiniteLimits_iff F).mpr inferInstance)
+
 scoped instance instAdditiveSmallEtalePullbackMod {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Type u)
     [CommRing Λ] : (f.smallEtalePullback (ModuleCat.{u} Λ)).Additive :=
   additive_of_preservesFiniteLimits (f.smallEtalePullback (ModuleCat.{u} Λ))
+
 scoped instance instPreservesFiniteColimitsSmallEtalePullbackMod {X Y : Scheme.{u}} (f : X ⟶ Y)
     (Λ : Type u) [CommRing Λ] : PreservesFiniteColimits (f.smallEtalePullback (ModuleCat.{u} Λ)) :=
   let _ := (f.smallEtaleAdjunction (ModuleCat.{u} Λ)).leftAdjoint_preservesColimits.{0, 0}
   inferInstance
+
 /-- Canonical morphism $\mathbb{Z}_S \to U(\Lambda_S)$ of abelian étale sheaves. -/
 @[expose] def constantIntToForgetUnit (S : Scheme.{u}) (Λ : Type u) [CommRing Λ] :
     (presheafToSheaf S.smallEtaleTopology AddCommGrpCat.{u}).obj
@@ -121,6 +129,7 @@ scoped instance instPreservesFiniteColimitsSmallEtalePullbackMod {X Y : Scheme.{
           map_add' := fun _ _ ↦ by simp }
       naturality {_ _} g := AddCommGrpCat.hom_ext <| AddMonoidHom.ext fun z ↦
         ConcreteCategory.congr_hom (unitPre.naturality g) (z.down : Λ) }
+
 /-- Canonical map $\mathrm{Ext}^q_{\mathbf{Sh}(S_{\mathrm{ét}}, \mathrm{Mod}_\Lambda)}
 (\Lambda_S, F) \to H^q_{\mathrm{ét}}(S, U(F))$. -/
 @[expose] def forgetModuleExtHom (S : Scheme.{u}) (Λ : Type u) [CommRing Λ]
@@ -129,6 +138,7 @@ scoped instance instPreservesFiniteColimitsSmallEtalePullbackMod {X Y : Scheme.{
       ((forgetModSheaf S Λ).obj F).H q :=
   ((Ext.mk₀ (constantIntToForgetUnit S Λ)).precomp ((forgetModSheaf S Λ).obj F) (zero_add q)).comp
     ((forgetModSheaf S Λ).mapExtAddHom (𝟙_ _) F q)
+
 private lemma injective_cokernel_of_injective_addCommGrp {A D : AddCommGrpCat.{u}} [Injective D]
     (i : A ⟶ D) : Injective (cokernel i) := by
   have hdiv : ∀ (d : D) (m : ℤ), m ≠ 0 → ∃ y : D, m • y = d := by
@@ -158,14 +168,17 @@ private lemma injective_cokernel_of_injective_addCommGrp {A D : AddCommGrpCat.{u
       div_cancel := fun {m} q hm ↦ by
         simp [hm, ← map_zsmul, DivisibleBy.div_cancel _ hm, (hsurj q).choose_spec] }
   exact AddCommGrpCat.injective_of_divisible Q
+
 private def addCommGrpPiIso {ι : Type u} (X : ι → AddCommGrpCat.{u})
     [HasLimit (Discrete.functor X)] : (∏ᶜ X) ≅ AddCommGrpCat.of (∀ i, X i) :=
   (limit.isLimit _).conePointUniqueUpToIso (AddCommGrpCat.HasLimit.productLimitCone X).isLimit
+
 private lemma addCommGrpPiIso_hom_apply {ι : Type u} (X : ι → AddCommGrpCat.{u})
     [HasLimit (Discrete.functor X)] (z : (∏ᶜ X : AddCommGrpCat.{u})) (i : ι) :
     (addCommGrpPiIso X).hom z i = Limits.Pi.π X i z :=
   ConcreteCategory.congr_hom ((limit.isLimit (Discrete.functor X)).conePointUniqueUpToIso_hom_comp
     (AddCommGrpCat.HasLimit.productLimitCone X).isLimit ⟨i⟩) z
+
 private lemma subsingleton_H_succ_piSkyscraper (S : Scheme.{u})
     [HasLimitsOfShape (Discrete S) (Sheaf S.smallEtaleTopology AddCommGrpCat.{u})]
     (A : S → AddCommGrpCat.{u}) (q : ℕ) :
@@ -309,6 +322,7 @@ private lemma subsingleton_H_succ_piSkyscraper (S : Scheme.{u})
       exact subsingleton_of_forall_eq 0 fun x ↦ by
         obtain ⟨c, hc⟩ := Ext.covariant_sequence_exact₁ _ hSC_exact x (Subsingleton.elim _ _) rfl
         rw [← hc, Subsingleton.elim c 0, Ext.zero_comp]
+
 private lemma subsingleton_H_succ_forget_of_injective (S : Scheme.{u}) (Λ : Type u) [CommRing Λ]
     (I : Sheaf S.smallEtaleTopology (ModuleCat.{u} Λ)) [Injective I] (q : ℕ) :
     Subsingleton (((forgetModSheaf S Λ).obj I).H (q + 1)) := by
@@ -377,6 +391,7 @@ private lemma subsingleton_H_succ_forget_of_injective (S : Scheme.{u}) (Λ : Typ
       (forgetModSheaf S Λ).map_id, Sheaf.H.map_id_apply]
   rw [← hsec a, ← hsec b, Subsingleton.elim (Sheaf.H.map ((forgetModSheaf S Λ).map i) (q + 1) a)
     (Sheaf.H.map ((forgetModSheaf S Λ).map i) (q + 1) b)]
+
 /-- **Canonical `Ext` comparison**: for any scheme $S$, commutative ring $\Lambda$, and étale
 sheaf $F$ of $\Lambda$-modules,
 $\mathrm{Ext}^q_{\mathbf{Sh}(S_{\mathrm{ét}}, \mathrm{Mod}_\Lambda)}(\Lambda_S, F) \simeq
@@ -535,6 +550,7 @@ def forgetModuleExtAddEquiv (S : Scheme.{u}) (Λ : Type u) [CommRing Λ]
         (ih I).surjective (ih Q)
         (fun x ↦ Ext.covariant_sequence_exact₁ _ hSC x (Subsingleton.elim _ _) rfl)
         (fun y ↦ Ext.covariant_sequence_exact₁ _ hSC_U y (Subsingleton.elim _ _) rfl)
+
 /-- Evaluation formula for `forgetModuleExtAddEquiv`. -/
 @[simp] lemma forgetModuleExtAddEquiv_apply (S : Scheme.{u}) (Λ : Type u) [CommRing Λ]
     (F : Sheaf S.smallEtaleTopology (ModuleCat.{u} Λ)) (q : ℕ)
@@ -543,6 +559,7 @@ def forgetModuleExtAddEquiv (S : Scheme.{u}) (Λ : Type u) [CommRing Λ]
       (Ext.mk₀ (constantIntToForgetUnit S Λ)).comp
         (α.mapExactFunctor (forgetModSheaf S Λ)) (zero_add q) := by
   exact AddEquiv.ofBijective_apply (forgetModuleExtHom S Λ F q) _ α
+
 /-- Naturality of `forgetModuleExtAddEquiv` in the coefficient sheaf $F$. -/
 lemma forgetModuleExtAddEquiv_comp_mk₀ (S : Scheme.{u}) (Λ : Type u) [CommRing Λ]
     {F G : Sheaf S.smallEtaleTopology (ModuleCat.{u} Λ)} (φ : F ⟶ G) (q : ℕ)
@@ -551,12 +568,14 @@ lemma forgetModuleExtAddEquiv_comp_mk₀ (S : Scheme.{u}) (Λ : Type u) [CommRin
       Sheaf.H.map ((forgetModSheaf S Λ).map φ) q (forgetModuleExtAddEquiv S Λ F q α) := by
   rw [forgetModuleExtAddEquiv_apply, forgetModuleExtAddEquiv_apply, Ext.mapExactFunctor_comp,
     Ext.mapExactFunctor_mk₀, ← Ext.comp_assoc_of_third_deg_zero]; rfl
+
 /-- Canonical isomorphism commuting small étale pushforward with forgetting module structure. -/
 @[expose] def forgetModSheafPushforwardIso {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Type u)
     [CommRing Λ] :
     f.smallEtalePushforward (ModuleCat.{u} Λ) ⋙ forgetModSheaf Y Λ ≅
       forgetModSheaf X Λ ⋙ f.smallEtalePushforward AddCommGrpCat.{u} :=
   NatIso.ofComponents (fun _ ↦ ObjectProperty.isoMk _ (Iso.refl _)) (fun _ ↦ by ext; rfl)
+
 private def smallEtalePullbackForgetHom {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Type u) [CommRing Λ] :
     forgetModSheaf Y Λ ⋙ f.smallEtalePullback AddCommGrpCat.{u} ⟶
       f.smallEtalePullback (ModuleCat.{u} Λ) ⋙ forgetModSheaf X Λ where
@@ -584,6 +603,7 @@ private def smallEtalePullbackForgetHom {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : T
       Equiv.apply_symm_apply, Equiv.apply_symm_apply, Category.assoc, ← hn,
       ← Category.assoc, ← Category.assoc, ← (forgetModSheaf Y Λ).map_comp,
       ← (forgetModSheaf Y Λ).map_comp, hnu]
+
 private lemma constantIntToForgetUnit_eval (S : Scheme.{u}) (Λ : Type u) [CommRing Λ]
     (U : S.Etaleᵒᵖ) (z : ULift.{u} ℤ) :
     let _ : (sheafToPresheaf S.smallEtaleTopology (ModuleCat.{u} Λ)).LaxMonoidal :=
@@ -595,6 +615,7 @@ private lemma constantIntToForgetUnit_eval (S : Scheme.{u}) (Λ : Type u) [CommR
   dsimp only [constantIntToForgetUnit]
   rw [Equiv.apply_symm_apply]
   simp only [Adjunction.rightAdjointLaxMonoidal_ε, Adjunction.homEquiv_unit]; rfl
+
 private lemma forgetModuleExtAddEquiv_smallEtalePullback {X Y : Scheme.{u}} (f : X ⟶ Y)
     (Λ : Type u) [CommRing Λ] {F : Sheaf Y.smallEtaleTopology (ModuleCat.{u} Λ)}
     {G : Sheaf X.smallEtaleTopology (ModuleCat.{u} Λ)}
@@ -781,6 +802,7 @@ for every $i \in \mathbb{Z}$. -/
       ((f.smallEtaleAdjunction (ModuleCat.{u} (ZModLift n))).homEquiv _ _
         (smallEtaleTateTwistModPullbackIso f n hnY i).hom) ≫
     (forgetModSheafPushforwardIso f (ZModLift n)).hom.app (smallEtaleTateTwistMod X n i)
+
 /-- Pullback on étale cohomology $f^* : H^q_{\mathrm{ét}}(Y, \mu_n^{\otimes i}) \to
 H^q_{\mathrm{ét}}(X, \mu_n^{\otimes i})$ for all $i \in \mathbb{Z}$ and $q \in \mathbb{N}$. -/
 @[expose] def smallEtaleTateTwistCohomologyPullback {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
@@ -788,6 +810,7 @@ H^q_{\mathrm{ét}}(X, \mu_n^{\otimes i})$ for all $i \in \mathbb{Z}$ and $q \in 
     (smallEtaleTateTwist Y n i).H q →+ (smallEtaleTateTwist X n i).H q :=
   (f.smallEtaleLerayEdge (smallEtaleTateTwist X n i) q).comp
     (Sheaf.H.map (smallEtaleTateTwistPushforwardHom f n hnY i) q)
+
 /-- Compatibility of `forgetModuleExtAddEquiv` with Tate-twist cohomology pullback along any
 scheme morphism $f : X \to Y$. -/
 lemma forgetModuleExtAddEquiv_smallEtaleTateTwistPullback {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -802,6 +825,7 @@ lemma forgetModuleExtAddEquiv_smallEtaleTateTwistPullback {X Y : Scheme.{u}} (f 
         (Ext.mk₀ (smallEtaleTateTwistModPullbackIso f n hnY i).hom) (add_zero r)) (zero_add r) :=
   forgetModuleExtAddEquiv_smallEtalePullback f (ZModLift n)
     (smallEtaleTateTwistModPullbackIso f n hnY i).hom r γ
+
 private lemma sheafTensorPowerAddIso_zero_left {S : Scheme.{u}} {Λ : Type u} [CommRing Λ]
     (F : Sheaf S.smallEtaleTopology (ModuleCat.{u} Λ)) : ∀ k : ℕ,
     (sheafTensorPowerAddIso F 0 k).hom =
@@ -825,6 +849,7 @@ private lemma sheafTensorPowerAddIso_zero_left {S : Scheme.{u}} {Λ : Type u} [C
           eqToHom (congrArg (fun m ↦ sheafTensorPower F m ⊗ F) (Nat.zero_add k).symm)
       rw [ih', MonoidalCategory.comp_whiskerRight, ← Category.assoc, ← leftUnitor_tensor_hom]
       exact congrArg ((λ_ (sheafTensorPower F k ⊗ F)).hom ≫ ·) (hw (Nat.zero_add k).symm)
+
 private lemma eqToHom_comp_totientCancel_zero {S : Scheme.{u}} (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) {k m q : ℕ} (hq : q = 0)
     (hm : m = k + q * Nat.totient n) :
@@ -832,6 +857,7 @@ private lemma eqToHom_comp_totientCancel_zero {S : Scheme.{u}} (n : ℕ) [NeZero
       (sheafTensorPowerTotientCancel S n hn k q).hom =
     eqToHom (congrArg (sheafTensorPower (smallEtaleMuMod S n)) (by simpa [hq] using hm)) := by
   subst hq; rw [sheafTensorPowerTotientCancel_zero]; simp
+
 /-- Left unitality of `smallEtaleTateTwistModAddIso`. -/
 lemma smallEtaleTateTwistModAddIso_zero_left {S : Scheme.{u}} (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) (j : ℤ) :
@@ -849,6 +875,7 @@ lemma smallEtaleTateTwistModAddIso_zero_left {S : Scheme.{u}} (n : ℕ) [NeZero 
   exact (congrArg (· ≫ _) h1).trans ((Category.assoc _ _ _).trans
     (congrArg ((λ_ (sheafTensorPower (smallEtaleMuMod S n) k)).hom ≫ ·)
       ((congrArg (_ ≫ ·) h2).trans (eqToHom_trans _ _))))
+
 /-- Right unitality of `smallEtaleTateTwistModAddIso`. -/
 lemma smallEtaleTateTwistModAddIso_zero_right {S : Scheme.{u}} (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) (i : ℤ) :
@@ -863,11 +890,13 @@ lemma smallEtaleTateTwistModAddIso_zero_right {S : Scheme.{u}} (n : ℕ) [NeZero
     (ρ_ (sheafTensorPower (smallEtaleMuMod S n) k)).hom ≫ eqToHom (by rw [add_zero])
   exact congrArg ((ρ_ (sheafTensorPower (smallEtaleMuMod S n) k)).hom ≫ ·)
     (eqToHom_comp_totientCancel_zero n hn hq (tateTwistExponent_add n i 0))
+
 private lemma additive_tensorLeft_tateTwist (S : Scheme.{u}) (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) (i : ℤ) :
     (tensorLeft (smallEtaleTateTwistMod S n i)).Additive :=
   let _ := preservesFiniteLimits_tensorLeft_tateTwist S n hn i
   additive_of_preservesFiniteLimits (tensorLeft (smallEtaleTateTwistMod S n i))
+
 private def transportExtCup {C : Type*} [Category* C] [Abelian C] [HasExt.{u} C]
     {U M N P : C} {H1 H2 H3 : Type*} [AddCommGroup H1] [AddCommGroup H2] [AddCommGroup H3]
     (T : C ⥤ C) [T.Additive] [PreservesFiniteLimits T] [PreservesFiniteColimits T]
@@ -881,6 +910,7 @@ private def transportExtCup {C : Type*} [Category* C] [Abelian C] [HasExt.{u} C]
   { toFun := fun a ↦ eIJ.toAddMonoidHom.comp (((eI.symm a).precomp P rfl).comp rhsHom)
     map_zero' := by ext b; simp
     map_add' := fun a₁ a₂ ↦ by ext b; simp }
+
 private lemma transportExtCup_apply {C : Type*} [Category* C] [Abelian C] [HasExt.{u} C]
     {U M N P : C} {H1 H2 H3 : Type*} [AddCommGroup H1] [AddCommGroup H2] [AddCommGroup H3]
     (T : C ⥤ C) [T.Additive] [PreservesFiniteLimits T] [PreservesFiniteColimits T]
@@ -891,6 +921,7 @@ private lemma transportExtCup_apply {C : Type*} [Category* C] [Abelian C] [HasEx
       (eI.symm α).comp (((Ext.mk₀ ρinv).comp ((eJ.symm β).mapExactFunctor T) (zero_add q)).comp
         (Ext.mk₀ addHom) (add_zero q)) rfl :=
   AddEquiv.symm_apply_apply _ _
+
 private lemma transportExtCup_pullback {C D : Type*} [Category* C] [Category* D]
     [Abelian C] [Abelian D] [HasExt.{u} C] [HasExt.{u} D]
     (pb : C ⥤ D) [pb.Additive] [PreservesFiniteLimits pb] [PreservesFiniteColimits pb]
@@ -957,6 +988,7 @@ private lemma transportExtCup_pullback {C D : Type*} [Category* C] [Category* D]
     ← Ext.comp_assoc_of_second_deg_zero (a.mapExactFunctor pb) (Ext.mk₀ φ_i),
     ← Ext.comp_assoc (Ext.mk₀ ε) ((a.mapExactFunctor pb).comp (Ext.mk₀ φ_i) (add_zero p)) _
       (zero_add p) rfl (by omega)]
+
 /-- **Genuine étale cup product** on Tate-twisted cohomology
 $H^p_{\mathrm{ét}}(S, \mu_n^{\otimes i}) \times H^q_{\mathrm{ét}}(S, \mu_n^{\otimes j}) \to
 H^{p+q}_{\mathrm{ét}}(S, \mu_n^{\otimes (i + j)})$ via `Ext` composition and exact twisting. -/
@@ -973,6 +1005,7 @@ def etaleTateCup (S : Scheme.{u}) (n : ℕ) [NeZero n] (hn : IsUnit (n : Γ(S, �
     (forgetModuleExtAddEquiv S (ZModLift n) (smallEtaleTateTwistMod S n i) p)
     (forgetModuleExtAddEquiv S (ZModLift n) (smallEtaleTateTwistMod S n j) q)
     (forgetModuleExtAddEquiv S (ZModLift n) (smallEtaleTateTwistMod S n (i + j)) (p + q))
+
 /-- Explicit `Ext`-level characterization of `etaleTateCup` via Yoneda composition and exact
 twisting by $\mu_n^{\otimes i}$. -/
 theorem etaleTateCup_eq (S : Scheme.{u}) (n : ℕ) [NeZero n] (hn : IsUnit (n : Γ(S, ⊤)))
@@ -997,6 +1030,7 @@ theorem etaleTateCup_eq (S : Scheme.{u}) (n : ℕ) [NeZero n] (hn : IsUnit (n : 
     (forgetModuleExtAddEquiv S (ZModLift n) (smallEtaleTateTwistMod S n i) p)
     (forgetModuleExtAddEquiv S (ZModLift n) (smallEtaleTateTwistMod S n j) q)
     (forgetModuleExtAddEquiv S (ZModLift n) (smallEtaleTateTwistMod S n (i + j)) (p + q)) α β
+
 private lemma transportExtCup_one_left {C : Type*} [Category* C] [Abelian C] [HasExt.{u} C]
     {U M N P : C} {H0 HN HPN : Type*} [AddCommGroup H0] [AddCommGroup HN] [AddCommGroup HPN]
     (T : C ⥤ C) [T.Additive] [PreservesFiniteLimits T] [PreservesFiniteColimits T]
@@ -1020,6 +1054,7 @@ private lemma transportExtCup_one_left {C : Type*} [Category* C] [Abelian C] [Ha
   change mapφ (ePN (((e0.symm (e0 (Ext.mk₀ u₀))).comp (((Ext.mk₀ ρinv).comp
     ((eN.symm β).mapExactFunctor T) (zero_add q)).comp (Ext.mk₀ addHom) (add_zero q)) rfl))) = β
   rw [hmap, AddEquiv.symm_apply_apply, hcore rfl (zero_add q), AddEquiv.apply_symm_apply]
+
 private lemma transportExtCup_one_right {C : Type*} [Category* C] [Abelian C] [HasExt.{u} C]
     {U M N P : C} {HM H0 HPM : Type*} [AddCommGroup HM] [AddCommGroup H0] [AddCommGroup HPM]
     (T : C ⥤ C) [T.Additive] [PreservesFiniteLimits T] [PreservesFiniteColimits T]
@@ -1035,6 +1070,7 @@ private lemma transportExtCup_one_right {C : Type*} [Category* C] [Abelian C] [H
   rw [hmap, AddEquiv.symm_apply_apply, Ext.mapExactFunctor_mk₀, Ext.mk₀_comp_mk₀,
     Ext.mk₀_comp_mk₀, Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, Category.assoc,
     Category.assoc, h, Ext.comp_mk₀_id, AddEquiv.apply_symm_apply]
+
 private lemma extPullbackUnitCore {C D : Type*} [Category* C] [Category* D]
     [Abelian C] [Abelian D] [HasExt.{u} C] [HasExt.{u} D]
     (pb : C ⥤ D) [pb.Additive] [PreservesFiniteLimits pb] [PreservesFiniteColimits pb]
@@ -1043,17 +1079,20 @@ private lemma extPullbackUnitCore {C D : Type*} [Category* C] [Category* D]
         (zero_add 0) = Ext.mk₀ (𝟙 U_X) := by
   rw [Ext.mapExactFunctor_mk₀, CategoryTheory.Functor.map_id, Ext.mk₀_id_comp,
     Ext.mk₀_comp_mk₀, Iso.hom_inv_id]
+
 /-- Multiplicative unit $1 \in H^0_{\mathrm{ét}}(S, \mu_n^{\otimes 0})$. -/
 @[expose] def etaleTateOne (S : Scheme.{u}) (n : ℕ) [NeZero n] :
     (smallEtaleTateTwist S n 0).H 0 :=
   forgetModuleExtAddEquiv S (ZModLift n) (smallEtaleTateTwistMod S n 0) 0
     (Ext.mk₀ (𝟙 (𝟙_ (Sheaf S.smallEtaleTopology (ModuleCat.{u} (ZModLift n))))))
+
 /-- Explicit `Ext`-level characterization of the multiplicative unit `etaleTateOne`. -/
 lemma etaleTateOne_eq (S : Scheme.{u}) (n : ℕ) [NeZero n] :
     (forgetModuleExtAddEquiv S (ZModLift n) (smallEtaleTateTwistMod S n 0) 0).symm
         (etaleTateOne S n) =
       Ext.mk₀ (𝟙 (𝟙_ (Sheaf S.smallEtaleTopology (ModuleCat.{u} (ZModLift n))))) :=
   AddEquiv.symm_apply_apply _ _
+
 /-- Left unitality $1 \smile \beta = \beta$ of `etaleTateCup`. -/
 @[simp] theorem etaleTateCup_one_left (S : Scheme.{u}) (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) (j : ℤ) (q : ℕ) (β : (smallEtaleTateTwist S n j).H q) :
@@ -1107,6 +1146,7 @@ lemma etaleTateOne_eq (S : Scheme.{u}) (n : ℕ) [NeZero n] :
     (forgetModuleExtAddEquiv S (ZModLift n) (smallEtaleTateTwistMod S n (0 + j)) (0 + q))
     (fun y : (smallEtaleTateTwist S n (0 + j)).H (0 + q) ↦ (zero_add q) ▸
       Sheaf.H.map (eqToHom (by rw [zero_add]) : _ ⟶ smallEtaleTateTwist S n j) (0 + q) y) hmap β
+
 /-- Right unitality $\alpha \smile 1 = \alpha$ of `etaleTateCup`. -/
 @[simp] theorem etaleTateCup_one_right (S : Scheme.{u}) (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) (i : ℤ) (p : ℕ) (α : (smallEtaleTateTwist S n i).H p) :
@@ -1154,6 +1194,7 @@ lemma etaleTateOne_eq (S : Scheme.{u}) (n : ℕ) [NeZero n] :
     (forgetModuleExtAddEquiv S (ZModLift n) (smallEtaleTateTwistMod S n (i + 0)) (p + 0))
     (fun y : (smallEtaleTateTwist S n (i + 0)).H (p + 0) ↦
       Sheaf.H.map (eqToHom (by rw [add_zero]) : _ ⟶ smallEtaleTateTwist S n i) p y) hmap α
+
 /-- Pullback preserves the multiplicative unit $f^*(1) = 1$. -/
 @[simp] theorem smallEtaleTateTwistCohomologyPullback_one_unit {X Y : Scheme.{u}} (f : X ⟶ Y)
     (n : ℕ) [NeZero n] (hnY : IsUnit (n : Γ(Y, ⊤))) :
@@ -1164,6 +1205,7 @@ lemma etaleTateOne_eq (S : Scheme.{u}) (n : ℕ) [NeZero n] :
     smallEtaleTateTwistModPullbackIso_zero_hom]
   dsimp only [etaleTateOne]; rw [AddEquiv.symm_apply_apply, AddEquiv.symm_apply_apply]
   exact extPullbackUnitCore pb (Functor.Monoidal.εIso pb)
+
 /-- Pullback naturality $f^*(\alpha \smile \beta) = f^*\alpha \smile f^*\beta$ for every
 morphism $f : X \to Y$. -/
 theorem etaleTateCup_pullback {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) [NeZero n]
@@ -1311,22 +1353,26 @@ theorem smallEtaleTateTwistCohomologyPullback_one {X Y : Scheme.{u}} (f : X ⟶ 
       (Sheaf.H.map (smallEtaleMuPushforwardHom f n) q α))
   rw [← Sheaf.H.map_comp_apply, hab, Sheaf.H.map_comp_apply]
   exact Scheme.Hom.smallEtaleLerayEdge_naturality f (smallEtaleTateTwistOneIso X n).inv q _
+
 private lemma smallEtaleTateTwistCohomologyPullback_cast {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
     [NeZero n] (hnY : IsUnit (n : Γ(Y, ⊤))) {i i' : ℤ} (hi : i = i') (q : ℕ)
     (α : (smallEtaleTateTwist Y n i).H q) :
     smallEtaleTateTwistCohomologyPullback f n hnY i' q (Sheaf.H.map (eqToHom (by rw [hi])) q α) =
       Sheaf.H.map (eqToHom (by rw [hi])) q (smallEtaleTateTwistCohomologyPullback f n hnY i q α) :=
   by subst hi; simp
+
 /-- Hyperplane class $\xi \in H^2_{\mathrm{ét}}(\mathbb{P}^{N-1}_S, \mu_n^{\otimes 1})$. -/
 @[expose] def projSpaceHyperplaneClassTate (S : Scheme.{u}) (N n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) : (smallEtaleTateTwist (projSpaceOver S N) n 1).H 2 :=
   Sheaf.H.map (smallEtaleTateTwistOneIso (projSpaceOver S N) n).inv 2
     (projSpaceHyperplaneClass S N n hn)
+
 /-- Hyperplane class $\xi \in H^2_{\mathrm{ét}}(\mathbb{P}^{N-1}_R, \mu_n^{\otimes 1})$. -/
 @[expose] def projSpaceHyperplaneClassSchemeTate (R : Type u) [CommRing R] (N n : ℕ) [NeZero n]
     (hn : IsUnit (n : R)) : (smallEtaleTateTwist (projSpaceScheme R N) n 1).H 2 :=
   Sheaf.H.map (smallEtaleTateTwistOneIso (projSpaceScheme R N) n).inv 2
     (projSpaceHyperplaneClassScheme R N n hn)
+
 /-- Base-change compatibility $f^* \xi_S = \xi_T$ in Tate-twist cohomology. -/
 @[simp] theorem projSpaceHyperplaneClassTate_baseChange {T S : Scheme.{u}} (f : T ⟶ S) (N n : ℕ)
     [NeZero n] (hnS : IsUnit (n : Γ(S, ⊤))) :
@@ -1336,6 +1382,7 @@ private lemma smallEtaleTateTwistCohomologyPullback_cast {X Y : Scheme.{u}} (f :
       projSpaceHyperplaneClassTate T N n (isUnit_natCast_of_hom f hnS) := by
   dsimp only [projSpaceHyperplaneClassTate]
   rw [smallEtaleTateTwistCohomologyPullback_one, projSpaceHyperplaneClass_baseChange]
+
 /-- Hyperplane restriction compatibility $\iota^* \xi_{N+1} = \xi_N$ in Tate-twist cohomology. -/
 @[simp] theorem projSpaceHyperplaneClassTate_hyperplane (S : Scheme.{u}) (N n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) :
@@ -1345,6 +1392,7 @@ private lemma smallEtaleTateTwistCohomologyPullback_cast {X Y : Scheme.{u}} (f :
       projSpaceHyperplaneClassTate S N n hn := by
   dsimp only [projSpaceHyperplaneClassTate]; rw [smallEtaleTateTwistCohomologyPullback_one,
     projSpaceHyperplaneClass_hyperplane]
+
 /-- $\mathrm{GL}_N(R)$-invariance $g^* \xi = \xi$ in Tate-twist cohomology. -/
 @[simp] theorem projSpaceHyperplaneClassSchemeTate_gl_invariant (R : Type u) [CommRing R] (N n : ℕ)
     [NeZero n] (hn : IsUnit (n : R)) (g : Matrix.GeneralLinearGroup (Fin N) R) :
@@ -1355,6 +1403,7 @@ private lemma smallEtaleTateTwistCohomologyPullback_cast {X Y : Scheme.{u}} (f :
       projSpaceHyperplaneClassSchemeTate R N n hn := by
   dsimp only [projSpaceHyperplaneClassSchemeTate]
   rw [smallEtaleTateTwistCohomologyPullback_one, projSpaceHyperplaneClassScheme_gl_invariant]
+
 /-- Iterated cup power $\xi^j \in H^{2j}_{\mathrm{ét}}(\mathbb{P}^{N-1}_S, \mu_n^{\otimes j})$. -/
 @[expose] def projSpaceHyperplanePow (S : Scheme.{u}) (N n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) :
@@ -1364,6 +1413,7 @@ private lemma smallEtaleTateTwistCohomologyPullback_cast {X Y : Scheme.{u}} (f :
       Sheaf.H.map (eqToHom (by rw [show (j : ℤ) + 1 = ((j + 1 : ℕ) : ℤ) by omega])) (2 * j + 2)
         (etaleTateCup (projSpaceOver S N) n (isUnit_natCast_of_hom (projSpaceProj S N) hn)
           j 1 (2 * j) 2 (projSpaceHyperplanePow S N n hn j) (projSpaceHyperplaneClassTate S N n hn))
+
 /-- Iterated cup power $\xi^j \in H^{2j}_{\mathrm{ét}}(\mathbb{P}^{N-1}_R, \mu_n^{\otimes j})$. -/
 @[expose] def projSpaceHyperplanePowScheme (R : Type u) [CommRing R] (N n : ℕ) [NeZero n]
     (hn : IsUnit (n : R)) :
@@ -1376,6 +1426,7 @@ private lemma smallEtaleTateTwistCohomologyPullback_cast {X Y : Scheme.{u}} (f :
             (by simpa only [map_natCast] using hn.map (Scheme.ΓSpecIso (.of R)).inv.hom))
           j 1 (2 * j) 2 (projSpaceHyperplanePowScheme R N n hn j)
           (projSpaceHyperplaneClassSchemeTate R N n hn))
+
 /-- Base-change compatibility $f^* (\xi_S^j) = \xi_T^j$ for every $j \in \mathbb{N}$. -/
 @[simp] theorem projSpaceHyperplanePow_baseChange {T S : Scheme.{u}} (f : T ⟶ S) (N n : ℕ)
     [NeZero n] (hnS : IsUnit (n : Γ(S, ⊤))) : ∀ j : ℕ,
@@ -1391,6 +1442,7 @@ private lemma smallEtaleTateTwistCohomologyPullback_cast {X Y : Scheme.{u}} (f :
       dsimp only [projSpaceHyperplanePow]
       rw [smallEtaleTateTwistCohomologyPullback_cast _ n _ (by omega : (j : ℤ) + 1 = _) (2 * j + 2),
         etaleTateCup_pullback, ih, projSpaceHyperplaneClassTate_baseChange]
+
 /-- Hyperplane restriction compatibility $\iota^* (\xi_{N+1}^j) = \xi_N^j$. -/
 @[simp] theorem projSpaceHyperplanePow_hyperplane (S : Scheme.{u}) (N n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) : ∀ j : ℕ,
@@ -1406,6 +1458,7 @@ private lemma smallEtaleTateTwistCohomologyPullback_cast {X Y : Scheme.{u}} (f :
       dsimp only [projSpaceHyperplanePow]
       rw [smallEtaleTateTwistCohomologyPullback_cast _ n _ (by omega : (j : ℤ) + 1 = _) (2 * j + 2),
         etaleTateCup_pullback, ih, projSpaceHyperplaneClassTate_hyperplane]
+
 /-- $\mathrm{GL}_N(R)$-invariance $g^* (\xi^j) = \xi^j$ on $\mathbb{P}^{N-1}_R$. -/
 @[simp] theorem projSpaceHyperplanePowScheme_gl_invariant (R : Type u) [CommRing R] (N n : ℕ)
     [NeZero n] (hn : IsUnit (n : R)) (g : Matrix.GeneralLinearGroup (Fin N) R) : ∀ j : ℕ,
@@ -1422,6 +1475,7 @@ private lemma smallEtaleTateTwistCohomologyPullback_cast {X Y : Scheme.{u}} (f :
       dsimp only [projSpaceHyperplanePowScheme]
       rw [smallEtaleTateTwistCohomologyPullback_cast _ n _ (by omega : (j : ℤ) + 1 = _) (2 * j + 2),
         etaleTateCup_pullback, ih, projSpaceHyperplaneClassSchemeTate_gl_invariant]
+
 /-- On $\mathbb{P}^0_S$, every positive power $\xi^{j+1}$ vanishes. -/
 @[simp] theorem projSpaceHyperplanePow_zero_eq_zero (S : Scheme.{u}) (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) (j : ℕ) :

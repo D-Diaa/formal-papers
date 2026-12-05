@@ -81,6 +81,7 @@ private lemma leg12_sum_tmul {ι : Type*} (T : HilbertTensor ℂ E E →L[ℂ] H
       ∑ i ∈ s, HilbertTensor.tmul ℂ (u i) (HilbertTensor.tmul ℂ (v i) z) := by
   rw [HilbertTensor.leg12_tmul, hT, ← HilbertTensor.tmulLeft_apply z, map_sum, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp
+
 private lemma leg13_sum_tmul {ι : Type*} (T : HilbertTensor ℂ E E →L[ℂ] HilbertTensor ℂ E E)
     (x y z : E) (s : Finset ι) (u v : ι → E)
     (hT : T (HilbertTensor.tmul ℂ x z) = ∑ i ∈ s, HilbertTensor.tmul ℂ (u i) (v i)) :
@@ -88,6 +89,7 @@ private lemma leg13_sum_tmul {ι : Type*} (T : HilbertTensor ℂ E E →L[ℂ] H
       ∑ i ∈ s, HilbertTensor.tmul ℂ (u i) (HilbertTensor.tmul ℂ y (v i)) := by
   rw [HilbertTensor.leg13_tmul, leg12_sum_tmul T x z y s u v hT, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp
+
 private lemma hom_ext_dense₂ {A M : Type*} (c : A → E) (hc : DenseRange c)
     [NormedAddCommGroup M] [NormedSpace ℂ M] {f g : HilbertTensor ℂ E E →L[ℂ] M}
     (h : ∀ a b : A,
@@ -100,6 +102,7 @@ private lemma hom_ext_dense₂ {A M : Type*} (c : A → E) (hc : DenseRange c)
             simpa using h a b
         simpa using congrFun hR y
     simpa using congrFun hL x
+
 private lemma hom_ext_dense₃ {A M : Type*} (c : A → E) (hc : DenseRange c)
     [NormedAddCommGroup M] [NormedSpace ℂ M]
     {f g : HilbertTensor ℂ E (HilbertTensor ℂ E E) →L[ℂ] M}
@@ -114,6 +117,7 @@ private lemma hom_ext_dense₃ {A M : Type*} (c : A → E) (hc : DenseRange c)
           (g := g.comp (HilbertTensor.tmulRight ℂ (c a))) fun b d ↦ by simpa using h a b d
         simpa using DFunLike.congr_fun hR (HilbertTensor.tmul ℂ y z)
     simpa using congrFun hL x
+
 private lemma isPentagon_of_comulMulRight {A : Type*} [Ring A] [HopfAlgebra ℂ A]
     (c : A →ₗ[ℂ] E) (hc : DenseRange c) (W : HilbertTensor ℂ E E →L[ℂ] HilbertTensor ℂ E E)
     (hW : ∀ a b : A, W (HilbertTensor.tmul ℂ (c a) (c b)) =
@@ -181,6 +185,7 @@ private lemma isPentagon_of_comulMulRight {A : Type*} [Ring A] [HopfAlgebra ℂ 
     simp only [P3, P2, TensorProduct.lift.tmul, LinearMap.mk₂_apply,
       ← HilbertTensor.tmulRight_apply, map_sum]
   simp only [map_sum, hP3] at hco; simpa only [mul_assoc] using hco
+
 private lemma intertwining_of_comulMulRight {A : Type*} [Ring A] [HopfAlgebra ℂ A]
     (c : A →ₗ[ℂ] E) (hc : DenseRange c) (tc : A ⊗[ℂ] A →ₗ[ℂ] HilbertTensor ℂ E E)
     (htc : ∀ a b : A, tc (a ⊗ₜ[ℂ] b) = HilbertTensor.tmul ℂ (c a) (c b))
@@ -201,6 +206,7 @@ private lemma intertwining_of_comulMulRight {A : Type*} [Ring A] [HopfAlgebra �
     ContinuousLinearMap.id_apply, hπ, ← htc, ← htc, hW, hW, hact,
     TauCeti.HopfAlgebra.comulMulRightEquiv_tmul, TauCeti.HopfAlgebra.comulMulRightEquiv_tmul,
     Bialgebra.comul_mul, mul_assoc]
+
 private lemma tmul_ne_one_of_comul_tmul {A : Type*} [Ring A] [HopfAlgebra ℂ A]
     (c : A →ₗ[ℂ] E) (tc : A ⊗[ℂ] A →ₗ[ℂ] HilbertTensor ℂ E E)
     (htc : ∀ a b : A, tc (a ⊗ₜ[ℂ] b) = HilbertTensor.tmul ℂ (c a) (c b))
@@ -245,9 +251,11 @@ private noncomputable def tensorStarAlgHom {A : Type*} [Ring A] [StarRing A] [Al
       (fun u v (hu : L (star u) = star (L u)) (hv : L (star v) = star (L v)) ↦ by
         change L (star (u + v)) = star (L (u + v))
         rw [star_add, map_add, hu, hv, map_add, star_add]) }
+
 private lemma tensorStarAlgHom_tmul {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     [StarModule ℂ A] (π : A →⋆ₐ[ℂ] (E →L[ℂ] E)) (x y : A) :
     tensorStarAlgHom π (x ⊗ₜ[ℂ] y) = HilbertTensor.mapL (π x) (π y) := rfl
+
 private lemma eq_tensorStarAlgHom_of_tmul {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     [StarModule ℂ A] (π : A →⋆ₐ[ℂ] (E →L[ℂ] E))
     (ψ : A ⊗[ℂ] A →⋆ₐ[ℂ] (HilbertTensor ℂ E E →L[ℂ] HilbertTensor ℂ E E))
@@ -256,6 +264,7 @@ private lemma eq_tensorStarAlgHom_of_tmul {A : Type*} [Ring A] [StarRing A] [Alg
   refine StarAlgHom.ext fun t ↦ TensorProduct.inductionOn t
     (fun x y ↦ by rw [hψ, tensorStarAlgHom_tmul])
     fun _ _ ih₁ ih₂ ↦ by rw [map_add, map_add, ih₁, ih₂]
+
 private lemma closure_range_eq_rightLegClosure_of_dense {A : Type*} [Ring A] [StarRing A]
     [Algebra ℂ A] (c : A → E) (hc : DenseRange c)
     (π : A →⋆ₐ[ℂ] (E →L[ℂ] E)) (W : HilbertTensor ℂ E E →L[ℂ] HilbertTensor ℂ E E)
@@ -311,10 +320,12 @@ noncomputable def hilbertTensorClassMap (φ : StarPositiveFunctional A) :
     A ⊗[ℂ] A →ₗ[ℂ] HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS :=
   (Completion.toComplₗᵢ.comp (TensorProduct.mapIsometry Completion.toComplₗᵢ
     Completion.toComplₗᵢ)).toLinearMap.comp (TensorProduct.map φ.classMap φ.classMap)
+
 private lemma hilbertTensorClassMap_def (φ : StarPositiveFunctional A) :
     φ.hilbertTensorClassMap = (Completion.toComplₗᵢ.comp (TensorProduct.mapIsometry
       Completion.toComplₗᵢ Completion.toComplₗᵢ)).toLinearMap.comp
       (TensorProduct.map φ.classMap φ.classMap) := by rw [hilbertTensorClassMap]
+
 /-- Evaluation of `φ.hilbertTensorClassMap` on an algebraic pure tensor `a ⊗ₜ[ℂ] b`. -/
 @[simp, grind =] theorem hilbertTensorClassMap_tmul (φ : StarPositiveFunctional A) (a b : A) :
     φ.hilbertTensorClassMap (a ⊗ₜ[ℂ] b) =
@@ -393,6 +404,7 @@ noncomputable def haarAlgebraicUnitary (φ : StarPositiveFunctional A)
         rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, TensorProduct.congr_tmul,
           hs p, hs q, ← LinearEquiv.coe_toLinearMap (TensorProduct.congr eGNS eGNS), hcongr]
       rw [he a b, he c d]; exact φ.inner_map_classMap_comulMulRightEquiv hR a b c d
+
 /-- Unconditional action of `φ.haarAlgebraicUnitary hR` on pure tensors of GNS classes. -/
 @[simp, grind =] theorem haarAlgebraicUnitary_tmul_classMap (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (a b : A) :
@@ -415,6 +427,7 @@ noncomputable def haarAlgebraicUnitary (φ : StarPositiveFunctional A)
         (φ.classMap a ⊗ₜ[ℂ] φ.classMap b) = _
     rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, TensorProduct.congr_tmul,
       hs a, hs b, ← LinearEquiv.coe_toLinearMap (TensorProduct.congr eGNS eGNS), hcongr]
+
 /-- Unconditional action of `(φ.haarAlgebraicUnitary hR).symm` on pure tensors of GNS classes. -/
 @[simp, grind =] theorem haarAlgebraicUnitary_symm_tmul_classMap (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (a b : A) :
@@ -430,6 +443,7 @@ noncomputable def haarAlgebraicUnitary (φ : StarPositiveFunctional A)
     TensorProduct.inductionOn s (fun x y ↦ φ.haarAlgebraicUnitary_tmul_classMap hR x y)
       fun _ _ ih₁ ih₂ ↦ by rw [map_add, map_add, ih₁, ih₂, map_add, map_add]
   rw [ht t, LinearEquiv.apply_symm_apply, TensorProduct.map_tmul]
+
 /-- Uniqueness of `φ.haarAlgebraicUnitary hR` from its action on pure tensors of GNS classes. -/
 theorem eq_haarAlgebraicUnitary_of_tmul_classMap (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral)
@@ -442,9 +456,11 @@ theorem eq_haarAlgebraicUnitary_of_tmul_classMap (φ : StarPositiveFunctional A)
     rw [map_add, map_add, ih₁, ih₂]
   obtain ⟨a, rfl⟩ := φ.classMap_surjective x; obtain ⟨b, rfl⟩ := φ.classMap_surjective y
   rw [he, φ.haarAlgebraicUnitary_tmul_classMap hR]
+
 private noncomputable abbrev complTensorMap (X : Type*) [NormedAddCommGroup X]
     [InnerProductSpace ℂ X] : X ⊗[ℂ] X →ₗᵢ[ℂ] HilbertTensor ℂ (Completion X) (Completion X) :=
   Completion.toComplₗᵢ.comp (TensorProduct.mapIsometry Completion.toComplₗᵢ Completion.toComplₗᵢ)
+
 private noncomputable def extendTensorIsometry {X : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℂ X] (e : (X ⊗[ℂ] X) ≃ₗᵢ[ℂ] (X ⊗[ℂ] X)) :
     HilbertTensor ℂ (Completion X) (Completion X) ≃ₗᵢ[ℂ]
@@ -455,35 +471,42 @@ private noncomputable def extendTensorIsometry {X : Type*} [NormedAddCommGroup X
     fun t ↦ by
       rw [LinearIsometry.coe_toLinearMap, (complTensorMap X).norm_map,
         (complTensorMap X).norm_map]; exact e.norm_map t
+
 private lemma extendTensorIsometry_eq {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℂ X]
     (e : (X ⊗[ℂ] X) ≃ₗᵢ[ℂ] (X ⊗[ℂ] X)) (s : X ⊗[ℂ] X) :
     extendTensorIsometry e (complTensorMap X s) = complTensorMap X (e s) :=
   LinearEquiv.extendOfIsometry_eq _ _ _ _ _ _ s
+
 private lemma extendTensorIsometry_symm_eq {X : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℂ X] (e : (X ⊗[ℂ] X) ≃ₗᵢ[ℂ] (X ⊗[ℂ] X)) (s : X ⊗[ℂ] X) :
     (extendTensorIsometry e).symm (complTensorMap X s) = complTensorMap X (e.symm s) :=
   LinearEquiv.extendOfIsometry_symm_eq _ _ _ _ _ _ s
+
 /-- **Completed Haar multiplicative unitary equivalence** extending `φ.haarAlgebraicUnitary hR`. -/
 noncomputable def haarUnitaryIsometry (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) :
     HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS ≃ₗᵢ[ℂ] HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS :=
   extendTensorIsometry (φ.haarAlgebraicUnitary hR)
+
 /-- **Completed Haar multiplicative unitary operator** $W_\varphi$ on
 `HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS`. -/
 noncomputable def haarUnitary (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) :
     HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS →L[ℂ] HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS :=
   (φ.haarUnitaryIsometry hR).toLinearIsometry.toContinuousLinearMap
+
 /-- Definitional unfolding of `TauCeti.StarPositiveFunctional.haarUnitary`. -/
 theorem haarUnitary_def (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) :
     φ.haarUnitary hR = (φ.haarUnitaryIsometry hR).toLinearIsometry.toContinuousLinearMap := by
   rw [haarUnitary]
+
 /-- Pointwise coincidence of `φ.haarUnitaryIsometry hR` with `φ.haarUnitary hR`. -/
 @[simp, grind =] theorem haarUnitaryIsometry_apply (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral)
     (w : HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS) :
     φ.haarUnitaryIsometry hR w = φ.haarUnitary hR w := by rw [haarUnitary_def]; rfl
+
 /-- Coordinate-free action of `φ.haarUnitary hR` on `φ.hilbertTensorClassMap`. -/
 theorem haarUnitary_hilbertTensorClassMap (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (t : A ⊗[ℂ] A) :
@@ -494,6 +517,7 @@ theorem haarUnitary_hilbertTensorClassMap (φ : StarPositiveFunctional A)
   rw [haarUnitary_def, haarUnitaryIsometry, hilbertTensorClassMap_def]
   exact (extendTensorIsometry_eq (φ.haarAlgebraicUnitary hR) _).trans
     (congrArg _ (φ.haarAlgebraicUnitary_tmul_classMap hR a b))
+
 /-- Coordinate-free action of `(φ.haarUnitary hR).adjoint` on `φ.hilbertTensorClassMap`. -/
 theorem adjoint_haarUnitary_hilbertTensorClassMap (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (t : A ⊗[ℂ] A) :
@@ -506,6 +530,7 @@ theorem adjoint_haarUnitary_hilbertTensorClassMap (φ : StarPositiveFunctional A
   rw [haarUnitaryIsometry, hilbertTensorClassMap_def]
   exact (extendTensorIsometry_symm_eq (φ.haarAlgebraicUnitary hR) _).trans
     (congrArg _ (φ.haarAlgebraicUnitary_symm_tmul_classMap hR a b))
+
 /-- Pure-tensor Sweedler evaluation of `φ.haarUnitary hR` on completed GNS classes. -/
 theorem haarUnitary_tmul_hilbertClassMap (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (a b : A) :
@@ -515,6 +540,7 @@ theorem haarUnitary_tmul_hilbertClassMap (φ : StarPositiveFunctional A)
   rw [← φ.hilbertTensorClassMap_tmul, φ.haarUnitary_hilbertTensorClassMap hR,
     TauCeti.HopfAlgebra.comulMulRightEquiv_tmul, ← (ℛ ℂ a).eq, Finset.sum_mul, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp [Algebra.TensorProduct.tmul_mul_tmul]
+
 /-- Pure-tensor Sweedler evaluation of `φ.haarUnitaryIsometry hR` on completed GNS classes. -/
 theorem haarUnitaryIsometry_tmul_hilbertClassMap (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (a b : A) :
@@ -522,6 +548,7 @@ theorem haarUnitaryIsometry_tmul_hilbertClassMap (φ : StarPositiveFunctional A)
       ∑ i ∈ (ℛ ℂ a).index, HilbertTensor.tmul ℂ (φ.hilbertClassMap ((ℛ ℂ a).left i))
         (φ.hilbertClassMap ((ℛ ℂ a).right i * b)) := by
   rw [haarUnitaryIsometry_apply]; exact φ.haarUnitary_tmul_hilbertClassMap hR a b
+
 /-- Pure-tensor Sweedler evaluation of `(φ.haarUnitary hR).adjoint` via the antipode `S`. -/
 theorem adjoint_haarUnitary_tmul_hilbertClassMap (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (a b : A) :
@@ -533,6 +560,7 @@ theorem adjoint_haarUnitary_tmul_hilbertClassMap (φ : StarPositiveFunctional A)
     TauCeti.HopfAlgebra.comulMulRightEquiv_symm_tmul, ← (ℛ ℂ a).eq, map_sum, Finset.sum_mul,
     map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp [Algebra.TensorProduct.tmul_mul_tmul]
+
 /-- Pure-tensor Sweedler evaluation of `(φ.haarUnitaryIsometry hR).symm` on GNS classes. -/
 theorem haarUnitaryIsometry_symm_tmul_hilbertClassMap (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (a b : A) :
@@ -545,6 +573,7 @@ theorem haarUnitaryIsometry_symm_tmul_hilbertClassMap (φ : StarPositiveFunction
     rw [haarUnitary_def, LinearIsometryEquiv.toContinuousLinearMap_toLinearIsometry,
       LinearIsometryEquiv.adjoint_eq_symm]
   exact DFunLike.congr_fun hadj _ |>.trans (φ.adjoint_haarUnitary_tmul_hilbertClassMap hR a b)
+
 /-- `φ.haarUnitary hR` fixes `φ.hilbertCyclicVector ⊗̂ ξ` for every vector `ξ : φ.HilbertGNS`. -/
 @[simp, grind =] theorem haarUnitary_tmul_hilbertCyclicVector (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (ξ : φ.HilbertGNS) :
@@ -559,6 +588,7 @@ theorem haarUnitaryIsometry_symm_tmul_hilbertClassMap (φ : StarPositiveFunction
         Bialgebra.comul_one, one_mul]
   simpa only [ContinuousLinearMap.comp_apply, HilbertTensor.tmulRight_apply] using
     DFunLike.congr_fun hclm ξ
+
 /-- The completed Haar operator `φ.haarUnitary hR` is a unitary bounded operator on
 `HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS`. -/
 @[simp, grind .] theorem haarUnitary_mem_unitary (φ : StarPositiveFunctional A)
@@ -567,12 +597,14 @@ theorem haarUnitaryIsometry_symm_tmul_hilbertClassMap (φ : StarPositiveFunction
       (HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS →L[ℂ]
         HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS) := by
   rw [haarUnitary_def]; exact HilbertTensor.toContinuousLinearMap_mem_unitary _
+
 /-- **Baaj--Skandalis pentagon equation for the Haar unitary**: `W₁₂ W₁₃ W₂₃ = W₂₃ W₁₂`. -/
 theorem isPentagon_haarUnitary (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) :
     HilbertTensor.IsPentagon (φ.haarUnitary hR) :=
   isPentagon_of_comulMulRight φ.hilbertClassMap φ.denseRange_hilbertClassMap (φ.haarUnitary hR)
     (φ.haarUnitary_tmul_hilbertClassMap hR)
+
 /-- **Haar multiplicative unitary theorem**: `φ.haarUnitary hR` is a multiplicative unitary on
 `φ.HilbertGNS`. -/
 theorem isMultiplicativeUnitary_haarUnitary (φ : StarPositiveFunctional A)
@@ -580,6 +612,7 @@ theorem isMultiplicativeUnitary_haarUnitary (φ : StarPositiveFunctional A)
     HilbertTensor.IsMultiplicativeUnitary (φ.haarUnitary hR) :=
   (HilbertTensor.isMultiplicativeUnitary_iff _).mpr
     ⟨φ.haarUnitary_mem_unitary hR, φ.isPentagon_haarUnitary hR⟩
+
 /-- Specialization of `isMultiplicativeUnitary_haarUnitary` to any Woronowicz Haar state. -/
 theorem IsHaarState.isMultiplicativeUnitary_haarUnitary
     {φ : StarPositiveFunctional A} (hφ : φ.IsHaarState) :
@@ -595,12 +628,14 @@ noncomputable def haarTensorRepresentation (φ : StarPositiveFunctional A)
       (HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS →L[ℂ]
         HilbertTensor ℂ φ.HilbertGNS φ.HilbertGNS) :=
   tensorStarAlgHom (φ.haarRepresentation hR)
+
 /-- Evaluation of `φ.haarTensorRepresentation hR` on an algebraic pure tensor `x ⊗ₜ[ℂ] y`. -/
 @[simp, grind =] theorem haarTensorRepresentation_tmul (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (x y : A) :
     φ.haarTensorRepresentation hR (x ⊗ₜ[ℂ] y) =
       HilbertTensor.mapL (φ.haarRepresentation hR x) (φ.haarRepresentation hR y) :=
   tensorStarAlgHom_tmul (φ.haarRepresentation hR) x y
+
 /-- Uniqueness of `φ.haarTensorRepresentation hR` from its values on algebraic pure tensors. -/
 theorem eq_haarTensorRepresentation_of_tmul (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral)
@@ -611,6 +646,7 @@ theorem eq_haarTensorRepresentation_of_tmul (φ : StarPositiveFunctional A)
       HilbertTensor.mapL (φ.haarRepresentation hR x) (φ.haarRepresentation hR y)) :
     ψ = φ.haarTensorRepresentation hR :=
   eq_tensorStarAlgHom_of_tmul (φ.haarRepresentation hR) ψ hψ
+
 /-- Multiplicative intertwining `W_φ (π_φ(x) ⊗̂ id) = (π_φ ⊗̂ π_φ)(Δ(x)) W_φ`. -/
 theorem haarUnitary_comp_mapL_haarRepresentation_id (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) (x : A) :
@@ -621,6 +657,7 @@ theorem haarUnitary_comp_mapL_haarRepresentation_id (φ : StarPositiveFunctional
     (φ.haarUnitary_hilbertTensorClassMap hR) (φ.haarRepresentation hR).toAlgHom.toLinearMap
     (φ.haarRepresentation_hilbertClassMap hR)
     (φ.haarTensorRepresentation hR).toAlgHom.toLinearMap (φ.haarTensorRepresentation_tmul hR) x
+
 /-- **Spatial coproduct intertwining (coordinate-free form)**:
 `Δ̂_{W_φ}(π_φ(a)) = (π_φ ⊗̂ π_φ)(Δ(a))`. -/
 theorem leftSpatialComul_haarUnitary_haarRepresentation (φ : StarPositiveFunctional A)
@@ -632,6 +669,7 @@ theorem leftSpatialComul_haarUnitary_haarRepresentation (φ : StarPositiveFuncti
   rw [HilbertTensor.leftSpatialComul_def, ← ContinuousLinearMap.comp_assoc,
     φ.haarUnitary_comp_mapL_haarRepresentation_id hR a, ContinuousLinearMap.comp_assoc, hu,
     ContinuousLinearMap.comp_id]
+
 /-- **Spatial coproduct intertwining (explicit Sweedler sum form)**:
 `Δ̂_{W_φ}(π_φ(a)) = ∑ i, π_φ(a_{(1), i}) ⊗̂ π_φ(a_{(2), i})`. -/
 theorem leftSpatialComul_haarUnitary_haarRepresentation_eq_sum (φ : StarPositiveFunctional A)
@@ -693,6 +731,7 @@ theorem leftSlice_hilbertClassMap_haarUnitary (φ : StarPositiveFunctional A)
     exact hconj'
   simpa only [ContinuousLinearMap.comp_apply, HilbertTensor.tmulRight_apply,
     innerSL_apply_apply] using DFunLike.congr_fun hclm v
+
 /-- **Right-leg GNS slice formula (explicit Sweedler sum form)**:
 `(ω_{Λ̂_φ(c), Λ̂_φ(d)} ⊗ id)(W_φ) = π_φ(∑ j, φ(c^* d_{(1), j}) d_{(2), j})`. -/
 theorem leftSlice_hilbertClassMap_haarUnitary_eq_sum (φ : StarPositiveFunctional A)
@@ -701,6 +740,7 @@ theorem leftSlice_hilbertClassMap_haarUnitary_eq_sum (φ : StarPositiveFunctiona
       φ.haarRepresentation hR
         (∑ j ∈ (ℛ ℂ d).index, φ (star c * (ℛ ℂ d).left j) • (ℛ ℂ d).right j) := by
   rw [φ.leftSlice_hilbertClassMap_haarUnitary hR c d, ← (ℛ ℂ d).eq, map_sum, map_sum]; rfl
+
 /-- The reduced unital `C⋆`-subalgebra $\overline{\pi_\varphi(A)}^{\|\cdot\|} \subseteq
 \mathcal{B}(\mathcal{H}_\varphi)$ of an algebraically positive right-invariant integral `φ`. -/
 noncomputable def haarReducedCStarAlgebra (φ : StarPositiveFunctional A)
@@ -714,6 +754,7 @@ noncomputable def haarReducedCStarAlgebra (φ : StarPositiveFunctional A)
     NormedStarGroup.to_continuousStar (E := φ.HilbertGNS →L[ℂ] φ.HilbertGNS)
   ((φ.haarRepresentation hR).range :
     StarSubalgebra ℂ (φ.HilbertGNS →L[ℂ] φ.HilbertGNS)).topologicalClosure
+
 /-- Carrier set of `φ.haarReducedCStarAlgebra hR` as the norm closure of `Set.range π_φ`. -/
 @[grind =] theorem coe_haarReducedCStarAlgebra (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) :
@@ -723,21 +764,25 @@ noncomputable def haarReducedCStarAlgebra (φ : StarPositiveFunctional A)
   have hr : (((φ.haarRepresentation hR).range : StarSubalgebra ℂ (H →L[ℂ] H)) : Set (H →L[ℂ] H)) =
       Set.range (φ.haarRepresentation hR) := by ext T; exact Iff.rfl
   rw [haarReducedCStarAlgebra, ← hr]; rfl
+
 /-- Membership characterization for `φ.haarReducedCStarAlgebra hR`. -/
 @[grind =] theorem mem_haarReducedCStarAlgebra_iff (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) {T : φ.HilbertGNS →L[ℂ] φ.HilbertGNS} :
     T ∈ φ.haarReducedCStarAlgebra hR ↔ T ∈ closure (Set.range (φ.haarRepresentation hR)) := by
   rw [← SetLike.mem_coe, φ.coe_haarReducedCStarAlgebra hR]
+
 /-- `φ.haarReducedCStarAlgebra hR` is norm-closed in `φ.HilbertGNS →L[ℂ] φ.HilbertGNS`. -/
 theorem isClosed_haarReducedCStarAlgebra (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) :
     IsClosed (φ.haarReducedCStarAlgebra hR : Set (φ.HilbertGNS →L[ℂ] φ.HilbertGNS)) := by
   rw [φ.coe_haarReducedCStarAlgebra hR]; exact isClosed_closure
+
 /-- Canonical unital `CStarAlgebra` structure on `φ.haarReducedCStarAlgebra hR`. -/
 noncomputable instance instCStarAlgebraHaarReducedCStarAlgebra (φ : StarPositiveFunctional A)
     (hR : φ.toLinearMap.IsRightInvariantIntegral) :
     CStarAlgebra (φ.haarReducedCStarAlgebra hR) :=
   StarSubalgebra.cstarAlgebra (h_closed := φ.isClosed_haarReducedCStarAlgebra hR) _
+
 /-- **Exact finite Fourier-slice inversion formula** in any coproduct representation `r` of
 `Δ(a)`. -/
 theorem IsHaarState.haarRepresentation_eq_sum_leftSlice_of_repr
@@ -756,6 +801,7 @@ theorem IsHaarState.haarRepresentation_eq_sum_leftSlice_of_repr
     rw [φ.leftSlice_hilbertClassMap_haarUnitary hφ.isRightInvariantIntegral, star_star]
   rw [Finset.sum_congr rfl fun i _ ↦ hterm i, ← map_sum, φ.sum_antipode_coassoc_slice r]
   rw [show φ 1 • a = a by rw [hφ.map_one, one_smul]]
+
 /-- **Exact finite Fourier-slice inversion formula** in the Sweedler representation `ℛ ℂ a`. -/
 theorem IsHaarState.haarRepresentation_eq_sum_leftSlice_haarUnitary
     {φ : StarPositiveFunctional A} (hφ : φ.IsHaarState) (a : A) :
@@ -764,6 +810,7 @@ theorem IsHaarState.haarRepresentation_eq_sum_leftSlice_haarUnitary
         (φ.hilbertClassMap (star (HopfAlgebra.antipode ℂ ((ℛ ℂ a).left i))))
         (φ.hilbertClassMap ((ℛ ℂ a).right i)) (φ.haarUnitary hφ.isRightInvariantIntegral) :=
   hφ.haarRepresentation_eq_sum_leftSlice_of_repr (ℛ ℂ a)
+
 /-- Every operator `π_φ(a)` lies in `HilbertTensor.rightLegSpan` of `W_φ`. -/
 theorem IsHaarState.haarRepresentation_mem_rightLegSpan
     {φ : StarPositiveFunctional A} (hφ : φ.IsHaarState) (a : A) :
@@ -771,12 +818,14 @@ theorem IsHaarState.haarRepresentation_mem_rightLegSpan
       HilbertTensor.rightLegSpan (φ.haarUnitary hφ.isRightInvariantIntegral) := by
   rw [hφ.haarRepresentation_eq_sum_leftSlice_haarUnitary a]
   exact Submodule.sum_mem _ fun i _ ↦ HilbertTensor.leftSlice_mem_rightLegSpan _ _ _
+
 /-- Inclusion `π_φ(A) ≤ S_R(W_φ)` of the GNS coordinate algebra into the right-leg slice span. -/
 theorem IsHaarState.range_haarRepresentation_le_rightLegSpan
     {φ : StarPositiveFunctional A} (hφ : φ.IsHaarState) :
     (φ.haarRepresentation hφ.isRightInvariantIntegral).range.toSubalgebra.toSubmodule ≤
       HilbertTensor.rightLegSpan (φ.haarUnitary hφ.isRightInvariantIntegral) := by
   rintro _ ⟨a, rfl⟩; exact hφ.haarRepresentation_mem_rightLegSpan a
+
 /-- Inclusion `π_φ(A) ≤ A_R(W_φ)` into the norm-closed right-leg slice algebra. -/
 theorem IsHaarState.range_haarRepresentation_le_rightLegClosure
     {φ : StarPositiveFunctional A} (hφ : φ.IsHaarState) :
@@ -784,6 +833,7 @@ theorem IsHaarState.range_haarRepresentation_le_rightLegClosure
       HilbertTensor.rightLegClosure (φ.haarUnitary hφ.isRightInvariantIntegral) :=
   hφ.range_haarRepresentation_le_rightLegSpan.trans
     (HilbertTensor.rightLegSpan_le_rightLegClosure _)
+
 /-- **Reduced $C^*$-algebra identification (set closure form)**:
 `closure (Set.range (φ.haarRepresentation hφ.isRightInvariantIntegral)) = A_R(W_φ)`. -/
 theorem IsHaarState.closure_range_haarRepresentation_eq_rightLegClosure
@@ -796,6 +846,7 @@ theorem IsHaarState.closure_range_haarRepresentation_eq_rightLegClosure
     (φ.haarUnitary hφ.isRightInvariantIntegral)
     (fun c d ↦ ⟨_, (φ.leftSlice_hilbertClassMap_haarUnitary _ c d).symm⟩)
     hφ.haarRepresentation_mem_rightLegSpan
+
 /-- **Reduced $C^*$-algebra identification (`StarSubalgebra` bridge)**: `A_R(W_φ)` coincides with
 the underlying submodule of `φ.haarReducedCStarAlgebra`. -/
 theorem IsHaarState.rightLegClosure_eq_haarReducedCStarAlgebra
@@ -808,6 +859,7 @@ theorem IsHaarState.rightLegClosure_eq_haarReducedCStarAlgebra
       (φ.haarReducedCStarAlgebra hφ.isRightInvariantIntegral :
         Set (φ.HilbertGNS →L[ℂ] φ.HilbertGNS))
     rw [φ.coe_haarReducedCStarAlgebra, hφ.closure_range_haarRepresentation_eq_rightLegClosure]
+
 /-- Whenever `A` contains a group-like element `x` normalized and orthogonal to `1` in `φ`,
 `φ.haarUnitary hR ≠ 1`. -/
 theorem haarUnitary_ne_one_of_comul_tmul (φ : StarPositiveFunctional A)
@@ -831,17 +883,20 @@ private lemma exists_groupLike_ortho_one (G : Type*) [Group G] [Nontrivial G] :
   · rw [star_single_group, star_one, single_mul_single, inv_mul_cancel, one_mul,
       haarState_apply, coeff_single]; simp
   · rw [mul_one, star_single_group, star_one, haarState_apply, coeff_single]; simp [hσ]
+
 /-- On any nontrivial discrete group `G`, the Haar multiplicative unitary `W_φ` on `ℂ[G]` is a
 genuine non-identity operator (`W_φ ≠ 1`). -/
 theorem haarUnitary_ne_one (G : Type*) [Group G] [Nontrivial G] :
     (haarState G).haarUnitary (isHaarState_haarState G).isRightInvariantIntegral ≠ 1 :=
   let ⟨_, hc, h1, h0⟩ := exists_groupLike_ortho_one G
   (haarState G).haarUnitary_ne_one_of_comul_tmul _ hc h1 h0
+
 /-- On `ℂ[Equiv.Perm (Fin 3)]`, the Haar multiplicative unitary is non-identity (`W_φ ≠ 1`). -/
 theorem haarUnitary_permFin3_ne_one :
     (haarState (Equiv.Perm (Fin 3))).haarUnitary
         (isHaarState_haarState (Equiv.Perm (Fin 3))).isRightInvariantIntegral ≠ 1 :=
   haarUnitary_ne_one (Equiv.Perm (Fin 3))
+
 /-- Positive non-abelian compact quantum group witness: the Haar unitary on
 `ℂ[Equiv.Perm (Fin 3)]` is a non-identity multiplicative unitary. -/
 theorem isMultiplicativeUnitary_haarUnitary_permFin3 :

@@ -76,8 +76,11 @@ theorem pauliZ_def :
       | _, _ => 0 := by rfl
 
 @[simp] theorem pauliZ_zero_zero : pauliZ 0 0 = 1 := by rfl
+
 @[simp] theorem pauliZ_zero_one : pauliZ 0 1 = 0 := by rfl
+
 @[simp] theorem pauliZ_one_zero : pauliZ 1 0 = 0 := by rfl
+
 @[simp] theorem pauliZ_one_one : pauliZ 1 1 = -1 := by rfl
 
 /-- The Pauli matrix $\sigma^x = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ on $\mathbb{C}^2$. -/
@@ -95,8 +98,11 @@ theorem pauliX_def :
       | _, _ => 0 := by rfl
 
 @[simp] theorem pauliX_zero_zero : pauliX 0 0 = 0 := by rfl
+
 @[simp] theorem pauliX_zero_one : pauliX 0 1 = 1 := by rfl
+
 @[simp] theorem pauliX_one_zero : pauliX 1 0 = 1 := by rfl
+
 @[simp] theorem pauliX_one_one : pauliX 1 1 = 0 := by rfl
 
 /-- Tensor-factor permutation matrix $P$ on $\mathbb{C}^2 \otimes \mathbb{C}^2$ with entries
@@ -129,6 +135,7 @@ theorem swapLeg_def {R : Type*} (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R)
 
 @[simp, grind =] theorem swapLeg_apply {R : Type*} (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R)
     (p q : Fin 2 × Fin 2) : swapLeg M p q = M p.swap q.swap := by rfl
+
 @[simp, grind =] theorem swapLeg_swapLeg {R : Type*}
     (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R) :
     swapLeg (swapLeg M) = M := by ext p q; simp [swapLeg_apply]
@@ -158,15 +165,19 @@ theorem skrypnykRMatrix_def (u v : ℂ) :
 /-- Top-left diagonal entry $r(u, v)_{(0,0),(0,0)} = 2u^2 / (u^2 - v^2)$. -/
 theorem skrypnykRMatrix_zero_zero (u v : ℂ) :
     skrypnykRMatrix u v (0, 0) (0, 0) = 2 * u ^ 2 / (u ^ 2 - v ^ 2) := by simp
+
 /-- Bottom-right diagonal entry $r(u, v)_{(1,1),(1,1)} = 2u^2 / (u^2 - v^2)$. -/
 theorem skrypnykRMatrix_one_one (u v : ℂ) :
     skrypnykRMatrix u v (1, 1) (1, 1) = 2 * u ^ 2 / (u ^ 2 - v ^ 2) := by simp
+
 /-- Off-diagonal entry $r(u, v)_{(0,1),(1,0)} = 2uv / (u^2 - v^2)$. -/
 theorem skrypnykRMatrix_zero_one_one_zero (u v : ℂ) :
     skrypnykRMatrix u v (0, 1) (1, 0) = 2 * u * v / (u ^ 2 - v ^ 2) := by simp
+
 /-- Off-diagonal entry $r(u, v)_{(1,0),(0,1)} = 2uv / (u^2 - v^2)$. -/
 theorem skrypnykRMatrix_one_zero_zero_one (u v : ℂ) :
     skrypnykRMatrix u v (1, 0) (0, 1) = 2 * u * v / (u ^ 2 - v ^ 2) := by simp
+
 /-- Off the permutation support `p = q.swap`, the Skrypnyk--Links $r$-matrix vanishes. -/
 theorem skrypnykRMatrix_eq_zero_of_ne_swap {u v : ℂ} {p q : Fin 2 × Fin 2} (h : p ≠ q.swap) :
     skrypnykRMatrix u v p q = 0 := by simp [skrypnykRMatrix_apply, h]
@@ -225,14 +236,17 @@ def embed23 (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
 theorem embed12_def (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
     embed12 M =
       Matrix.of fun p q ↦ if p.2.2 = q.2.2 then M (p.1, p.2.1) (q.1, q.2.1) else 0 := by rfl
+
 /-- Definitional equality for `GaudinModel.embed21`. -/
 theorem embed21_def (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
     embed21 M =
       Matrix.of fun p q ↦ if p.2.2 = q.2.2 then M (p.2.1, p.1) (q.2.1, q.1) else 0 := by rfl
+
 /-- Definitional equality for `GaudinModel.embed13`. -/
 theorem embed13_def (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
     embed13 M =
       Matrix.of fun p q ↦ if p.2.1 = q.2.1 then M (p.1, p.2.2) (q.1, q.2.2) else 0 := by rfl
+
 /-- Definitional equality for `GaudinModel.embed23`. -/
 theorem embed23_def (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
     embed23 M =
@@ -241,15 +255,19 @@ theorem embed23_def (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
 @[simp, grind =] theorem embed12_apply (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
     (p q : Fin 2 × Fin 2 × Fin 2) :
     embed12 M p q = if p.2.2 = q.2.2 then M (p.1, p.2.1) (q.1, q.2.1) else 0 := by rfl
+
 @[simp, grind =] theorem embed21_apply (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
     (p q : Fin 2 × Fin 2 × Fin 2) :
     embed21 M p q = if p.2.2 = q.2.2 then M (p.2.1, p.1) (q.2.1, q.1) else 0 := by rfl
+
 @[simp, grind =] theorem embed13_apply (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
     (p q : Fin 2 × Fin 2 × Fin 2) :
     embed13 M p q = if p.2.1 = q.2.1 then M (p.1, p.2.2) (q.1, q.2.2) else 0 := by rfl
+
 @[simp, grind =] theorem embed23_apply (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
     (p q : Fin 2 × Fin 2 × Fin 2) :
     embed23 M p q = if p.1 = q.1 then M (p.2.1, p.2.2) (q.2.1, q.2.2) else 0 := by rfl
+
 /-- `embed21 M` equals `embed12 (swapLeg M)`. -/
 theorem embed21_eq_embed12_swapLeg (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
     embed21 M = embed12 (swapLeg M) := by rfl
@@ -343,11 +361,14 @@ def leg2 {R : Type*} [Zero R] (B : Matrix (Fin 2) (Fin 2) R) :
 /-- Definitional equality for `GaudinModel.leg1`. -/
 theorem leg1_def {R : Type*} [Zero R] (A : Matrix (Fin 2) (Fin 2) R) :
     leg1 A = Matrix.of fun p q ↦ if p.2 = q.2 then A p.1 q.1 else 0 := by rfl
+
 /-- Definitional equality for `GaudinModel.leg2`. -/
 theorem leg2_def {R : Type*} [Zero R] (B : Matrix (Fin 2) (Fin 2) R) :
     leg2 B = Matrix.of fun p q ↦ if p.1 = q.1 then B p.2 q.2 else 0 := by rfl
+
 @[simp, grind =] theorem leg1_apply {R : Type*} [Zero R] (A : Matrix (Fin 2) (Fin 2) R)
     (p q : Fin 2 × Fin 2) : leg1 A p q = if p.2 = q.2 then A p.1 q.1 else 0 := by rfl
+
 @[simp, grind =] theorem leg2_apply {R : Type*} [Zero R] (B : Matrix (Fin 2) (Fin 2) R)
     (p q : Fin 2 × Fin 2) : leg2 B p q = if p.1 = q.1 then B p.2 q.2 else 0 := by rfl
 
@@ -369,8 +390,11 @@ theorem boundaryMat_def (α β u : ℂ) :
       | _, _ => -α := by rfl
 
 @[simp] theorem boundaryMat_zero_zero (α β u : ℂ) : boundaryMat α β u 0 0 = α := by rfl
+
 @[simp] theorem boundaryMat_zero_one (α β u : ℂ) : boundaryMat α β u 0 1 = u * β := by rfl
+
 @[simp] theorem boundaryMat_one_zero (α β u : ℂ) : boundaryMat α β u 1 0 = u * β := by rfl
+
 @[simp] theorem boundaryMat_one_one (α β u : ℂ) : boundaryMat α β u 1 1 = -α := by rfl
 
 /-- Entrywise formula for left multiplication by `leg2 B`. -/

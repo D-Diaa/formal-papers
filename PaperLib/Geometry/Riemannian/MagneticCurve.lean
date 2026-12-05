@@ -51,17 +51,23 @@ variable [IsManifold I ∞ M]
 variable (I) in
 /-- A **magnetic field** on a smooth manifold is a closed smooth real two-form `F`. -/
 def IsMagneticField (F : SmoothTwoForm I M) : Prop := F.IsClosed
+
 theorem isMagneticField_def (F : SmoothTwoForm I M) : IsMagneticField I F ↔ F.IsClosed := (Iff.rfl)
+
 @[simp, grind =] theorem isMagneticField_iff (F : SmoothTwoForm I M) :
     IsMagneticField I F ↔ mextDeriv F.1 = 0 := SmoothForm.isClosed_def F
+
 /-- The zero two-form is a magnetic field. -/
 theorem isMagneticField_zero : IsMagneticField I (0 : SmoothTwoForm I M) := SmoothForm.isClosed_zero
+
 /-- The sum of two magnetic fields is a magnetic field. -/
 theorem IsMagneticField.add {F G : SmoothTwoForm I M} (hF : IsMagneticField I F)
     (hG : IsMagneticField I G) : IsMagneticField I (F + G) := SmoothForm.IsClosed.add hF hG
+
 /-- The negative of a magnetic field is a magnetic field. -/
 theorem IsMagneticField.neg {F : SmoothTwoForm I M} (hF : IsMagneticField I F) :
     IsMagneticField I (-F) := SmoothForm.IsClosed.neg hF
+
 /-- A real scalar multiple of a magnetic field is a magnetic field. -/
 theorem IsMagneticField.smul {F : SmoothTwoForm I M} (c : ℝ) (hF : IsMagneticField I F) :
     IsMagneticField I (c • F) := SmoothForm.IsClosed.smul c hF
@@ -80,6 +86,7 @@ def lorentzForce (F : SmoothTwoForm I M) (x : M) : TangentSpace I x →L[ℝ] Ta
     ((ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := TangentSpace I x) (F := ℝ)
       (0 : Fin 1)).symm.toContinuousLinearEquiv.toContinuousLinearMap)).comp
     (F.1 x).curryLeft
+
 theorem lorentzForce_def (F : SmoothTwoForm I M) (x : M) (u : TangentSpace I x) :
     lorentzForce I F x u = Riemannian.Tensor.rieszDual (I := I) x
       ((ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := TangentSpace I x) (F := ℝ)
@@ -109,11 +116,13 @@ theorem lorentzForce_unique (F : SmoothTwoForm I M) (x : M) {u w : TangentSpace 
 
 @[simp] theorem lorentzForce_zero (x : M) : lorentzForce I (0 : SmoothTwoForm I M) x = 0 := by
   ext u; exact (lorentzForce_unique 0 x fun v ↦ by simp [SmoothBundleForm.eval₂_apply]).symm
+
 @[simp] theorem lorentzForce_add (F G : SmoothTwoForm I M) (x : M) :
     lorentzForce I (F + G) x = lorentzForce I F x + lorentzForce I G x := by
   ext u; exact (lorentzForce_unique (F + G) x fun v ↦ by
     rw [add_apply, inner_add_left, inner_lorentzForce, inner_lorentzForce,
       SmoothBundleForm.eval₂_add]).symm
+
 @[simp] theorem lorentzForce_smul (c : ℝ) (F : SmoothTwoForm I M) (x : M) :
     lorentzForce I (c • F) x = c • lorentzForce I F x := by
   ext u; exact (lorentzForce_unique (c • F) x fun v ↦ by
@@ -171,6 +180,7 @@ theorem isMagneticCurveOn_const (hs : UniqueDiffOn ℝ s) (x : M) :
 variable (I F γ) in
 /-- An **all-time magnetic curve**: the `s = Set.univ` case of `IsMagneticCurveOn`. -/
 def IsMagneticCurve : Prop := IsMagneticCurveOn I F γ univ
+
 theorem isMagneticCurveOn_univ : IsMagneticCurveOn I F γ univ ↔ IsMagneticCurve I F γ := (Iff.rfl)
 
 /-- The all-time magnetic curve equation, stated with unrestricted acceleration and velocity. -/
@@ -214,12 +224,14 @@ theorem IsMagneticCurveOn.norm_curveVelocityWithin_eq (h : IsMagneticCurveOn I F
     ‖curveVelocityWithin I γ s a‖ = ‖curveVelocityWithin I γ s b‖ := by
   rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner,
     h.inner_curveVelocityWithin_self_eq hconn ha hb]
+
 /-- An all-time magnetic curve has constant speed. -/
 theorem IsMagneticCurve.norm_curveVelocity_eq (h : IsMagneticCurve I F γ) (a b : ℝ) :
     ‖curveVelocity I γ a‖ = ‖curveVelocity I γ b‖ := by
   simpa only [curveVelocityWithin_univ] using IsMagneticCurveOn.norm_curveVelocityWithin_eq
     ((isMagneticCurveOn_univ (I := I) (F := F) (γ := γ)).mpr h) isPreconnected_univ
     (mem_univ a) (mem_univ b)
+
 /-- **Conservation of kinetic energy** along an all-time magnetic curve. -/
 theorem IsMagneticCurve.kineticEnergy_eq (h : IsMagneticCurve I F γ) (a b : ℝ) :
     (1 / 2 : ℝ) * ‖curveVelocity I γ a‖ ^ 2 = (1 / 2 : ℝ) * ‖curveVelocity I γ b‖ ^ 2 := by
@@ -236,12 +248,14 @@ variable (I F γ s) in
 /-- A **normal magnetic curve on `s`**: a magnetic curve parametrized by arc length on `s`. -/
 def IsNormalMagneticCurveOn : Prop :=
   IsMagneticCurveOn I F γ s ∧ ∀ t ∈ s, ‖curveVelocityWithin I γ s t‖ = 1
+
 @[simp, grind =] theorem isNormalMagneticCurveOn_iff : IsNormalMagneticCurveOn I F γ s ↔
     IsMagneticCurveOn I F γ s ∧ ∀ t ∈ s, ‖curveVelocityWithin I γ s t‖ = 1 := (Iff.rfl)
 
 variable (I F γ) in
 /-- An **all-time normal magnetic curve**: a magnetic curve on `ℝ` parametrized by arc length. -/
 def IsNormalMagneticCurve : Prop := IsMagneticCurve I F γ ∧ ∀ t : ℝ, ‖curveVelocity I γ t‖ = 1
+
 @[simp, grind =] theorem isNormalMagneticCurve_iff : IsNormalMagneticCurve I F γ ↔
     IsMagneticCurve I F γ ∧ ∀ t : ℝ, ‖curveVelocity I γ t‖ = 1 := (Iff.rfl)
 
@@ -276,6 +290,7 @@ variable (I F γ) in
 /-- A **magnetic vector field along `γ` on `s`**: a section `W` solving `D_t W = Φ(W)` on `s`. -/
 def IsMagneticVectorFieldAlongOn (W : ∀ t : ℝ, TangentSpace I (γ t)) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, alongCurveWithin (leviCivitaConnection I M) γ W s t = lorentzForce I F (γ t) (W t)
+
 @[simp, grind =] theorem isMagneticVectorFieldAlongOn_iff (W : ∀ t : ℝ, TangentSpace I (γ t)) :
     IsMagneticVectorFieldAlongOn I F γ W s ↔ ∀ t ∈ s,
       alongCurveWithin (leviCivitaConnection I M) γ W s t = lorentzForce I F (γ t) (W t) := Iff.rfl
@@ -285,6 +300,7 @@ variable (I F γ) in
 `IsMagneticVectorFieldAlongOn`. -/
 def IsMagneticVectorFieldAlong (W : ∀ t : ℝ, TangentSpace I (γ t)) : Prop :=
   IsMagneticVectorFieldAlongOn I F γ W univ
+
 @[simp, grind =] theorem isMagneticVectorFieldAlong_iff (W : ∀ t : ℝ, TangentSpace I (γ t)) :
     IsMagneticVectorFieldAlong I F γ W ↔
       ∀ t : ℝ, alongCurve (leviCivitaConnection I M) γ W t = lorentzForce I F (γ t) (W t) := by
@@ -308,9 +324,11 @@ variable (I) in
 def musicalFlat (V : (x : M) → TangentSpace I x) : RoughForm I M ℝ 1 :=
   fun x ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ (0 : Fin 1)
     (innerSL ℝ (V x))
+
 theorem musicalFlat_def (V : (x : M) → TangentSpace I x) (x : M) :
     musicalFlat I V x = ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ
       (0 : Fin 1) (innerSL ℝ (V x)) := by rfl
+
 @[simp, grind =] theorem musicalFlat_apply (V : (x : M) → TangentSpace I x) (x : M)
     (u : Fin 1 → TangentSpace I x) : musicalFlat I V x u = ⟪V x, u 0⟫ := by rfl
 
@@ -328,6 +346,7 @@ def riemannianCross (o : Manifold.Orientation I M (Fin 3)) (x : M)
   Riemannian.Tensor.rieszDual (I := I) x
     ((ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := TangentSpace I x) (F := ℝ)
       (0 : Fin 1)).symm (((riemannianVolumeForm o x).curryLeft u).curryLeft v))
+
 theorem riemannianCross_def (o : Manifold.Orientation I M (Fin 3)) (x : M)
     (u v : TangentSpace I x) :
     riemannianCross I o x u v = Riemannian.Tensor.rieszDual (I := I) x
@@ -376,9 +395,11 @@ variable (I) in
 def killingMagneticForm (o : Manifold.Orientation I M (Fin 3))
     (V : (x : M) → TangentSpace I x) : RoughForm I M ℝ 2 :=
   bundleInterior V (riemannianVolumeForm o)
+
 theorem killingMagneticForm_def (o : Manifold.Orientation I M (Fin 3))
     (V : (x : M) → TangentSpace I x) :
     killingMagneticForm I o V = bundleInterior V (riemannianVolumeForm o) := by rfl
+
 @[simp, grind =] theorem killingMagneticForm_apply (o : Manifold.Orientation I M (Fin 3))
     (V : (x : M) → TangentSpace I x) (x : M) (v : Fin 2 → TangentSpace I x) :
     killingMagneticForm I o V x v = riemannianVolumeForm o x (Matrix.vecCons (V x) v) := by
@@ -560,13 +581,18 @@ end OrientedThreeManifold
 section EuclideanWitnesses
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev I3 : ModelWithCorners ℝ E3 E3 := 𝓘(ℝ, E3)
+
 private def e3 (i : Fin 3) : E3 := EuclideanSpace.basisFun (Fin 3) ℝ i
+
 private theorem norm_e3 (i : Fin 3) : ‖e3 i‖ = 1 :=
   (EuclideanSpace.basisFun (Fin 3) ℝ).orthonormal.1 i
+
 private theorem norm_tangentSpace_E3 (x : E3) (u : TangentSpace I3 x) :
     ‖u‖ = ‖NormedSpace.fromTangentSpace x u‖ := by
   rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner]; rfl
+
 private def constVerticalBilin : E3 →L[ℝ] E3 →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun u ↦ LinearMap.toContinuousLinearMap
@@ -575,8 +601,10 @@ private def constVerticalBilin : E3 →L[ℝ] E3 →L[ℝ] ℝ :=
           map_smul' := fun _ _ ↦ by simp; ring }
       map_add' := fun _ _ ↦ by ext; simp; ring
       map_smul' := fun _ _ ↦ by ext; simp; ring }
+
 private def constVerticalMagneticForm : SmoothTwoForm I3 E3 :=
   SmoothTwoForm.const constVerticalBilin
+
 private theorem lorentzForce_constVerticalMagneticForm (x : E3) (u : TangentSpace I3 x) :
     lorentzForce I3 constVerticalMagneticForm x u = (NormedSpace.fromTangentSpace x).symm
       ((-(NormedSpace.fromTangentSpace x u) 1) • e3 0 +
@@ -589,6 +617,7 @@ private theorem lorentzForce_constVerticalMagneticForm (x : E3) (u : TangentSpac
   change inner ℝ ((-u' 1) • e3 0 + (u' 0) • e3 1) v' = u' 0 * v' 1 - u' 1 * v' 0
   rw [inner_add_left, real_inner_smul_left, real_inner_smul_left]
   simp [e3, EuclideanSpace.inner_single_left]; ring
+
 private theorem alongCurve_leviCivita_E3 (γ : ℝ → E3) (W : ∀ t : ℝ, TangentSpace I3 (γ t))
     (t : ℝ) : alongCurve (leviCivitaConnection I3 E3) γ W t =
       (NormedSpace.fromTangentSpace (γ t)).symm
@@ -600,6 +629,7 @@ private theorem alongCurve_leviCivita_E3 (γ : ℝ → E3) (W : ∀ t : ℝ, Tan
       (NormedSpace.fromTangentSpace (γ t)).symm v := by rw [TangentBundle.symmL_model_space]; rfl
   rw [hsymm]; congr 2; funext r
   rw [sectionCoord_apply, TangentBundle.continuousLinearMapAt_model_space]; rfl
+
 private theorem acceleration_leviCivita_E3 (γ : ℝ → E3) (t : ℝ) :
     acceleration (leviCivitaConnection I3 E3) γ t =
       (NormedSpace.fromTangentSpace (γ t)).symm (deriv (deriv γ) t) := by
@@ -654,6 +684,7 @@ theorem exists_not_isMagneticField_euclideanThree :
   linarith
 
 private def larmorCircle (t : ℝ) : E3 := Real.cos t • e3 0 + Real.sin t • e3 1
+
 private theorem isNormalMagneticCurve_larmorCircle :
     IsNormalMagneticCurve I3 constVerticalMagneticForm larmorCircle := by
   have hderiv : deriv larmorCircle = fun r : ℝ ↦ (-Real.sin r) • e3 0 + Real.cos r • e3 1 :=

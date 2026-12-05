@@ -197,16 +197,22 @@ theorem eval_def {k : ℕ} (t : ArithTerm k) (x : Fin k → ℕ) :
 
 @[simp, grind =] theorem eval_var {k : ℕ} (i : Fin k) (x : Fin k → ℕ) :
     (var i).eval x = x i := by rfl
+
 @[simp, grind =] theorem eval_const {k : ℕ} (c : ℕ) (x : Fin k → ℕ) :
     (const c : ArithTerm k).eval x = c := by rfl
+
 @[simp, grind =] theorem eval_add {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (add t₁ t₂).eval x = t₁.eval x + t₂.eval x := by rfl
+
 @[simp, grind =] theorem eval_sub {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (sub t₁ t₂).eval x = t₁.eval x - t₂.eval x := by rfl
+
 @[simp, grind =] theorem eval_mul {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (mul t₁ t₂).eval x = t₁.eval x * t₂.eval x := by rfl
+
 @[simp, grind =] theorem eval_div {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (div t₁ t₂).eval x = t₁.eval x / t₂.eval x := by rfl
+
 @[simp, grind =] theorem eval_twoPow {k : ℕ} (t : ArithTerm k) (x : Fin k → ℕ) :
     (twoPow t).eval x = 2 ^ t.eval x := by rfl
 
@@ -237,16 +243,22 @@ theorem subst_def {m k : ℕ} (t : ArithTerm m) (σ : Fin m → ArithTerm k) :
 
 @[simp, grind =] theorem subst_var {m k : ℕ} (i : Fin m) (σ : Fin m → ArithTerm k) :
     (var i).subst σ = σ i := by rfl
+
 @[simp, grind =] theorem subst_const {m k : ℕ} (c : ℕ) (σ : Fin m → ArithTerm k) :
     (const c : ArithTerm m).subst σ = const c := by rfl
+
 @[simp, grind =] theorem subst_add {m k : ℕ} (t₁ t₂ : ArithTerm m) (σ : Fin m → ArithTerm k) :
     (add t₁ t₂).subst σ = add (t₁.subst σ) (t₂.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_sub {m k : ℕ} (t₁ t₂ : ArithTerm m) (σ : Fin m → ArithTerm k) :
     (sub t₁ t₂).subst σ = sub (t₁.subst σ) (t₂.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_mul {m k : ℕ} (t₁ t₂ : ArithTerm m) (σ : Fin m → ArithTerm k) :
     (mul t₁ t₂).subst σ = mul (t₁.subst σ) (t₂.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_div {m k : ℕ} (t₁ t₂ : ArithTerm m) (σ : Fin m → ArithTerm k) :
     (div t₁ t₂).subst σ = div (t₁.subst σ) (t₂.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_twoPow {m k : ℕ} (t : ArithTerm m) (σ : Fin m → ArithTerm k) :
     (twoPow t).subst σ = twoPow (t.subst σ) := by rfl
 
@@ -290,17 +302,23 @@ theorem wellDefinedAt_def {k : ℕ} (t : ArithTerm k) (x : Fin k → ℕ) :
 
 @[simp, grind =] theorem wellDefinedAt_var {k : ℕ} (i : Fin k) (x : Fin k → ℕ) :
     (var i).WellDefinedAt x ↔ True := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_const {k : ℕ} (c : ℕ) (x : Fin k → ℕ) :
     (const c : ArithTerm k).WellDefinedAt x ↔ True := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_add {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (add t₁ t₂).WellDefinedAt x ↔ t₁.WellDefinedAt x ∧ t₂.WellDefinedAt x := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_sub {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (sub t₁ t₂).WellDefinedAt x ↔ t₁.WellDefinedAt x ∧ t₂.WellDefinedAt x := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_mul {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (mul t₁ t₂).WellDefinedAt x ↔ t₁.WellDefinedAt x ∧ t₂.WellDefinedAt x := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_div {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (div t₁ t₂).WellDefinedAt x ↔
       t₁.WellDefinedAt x ∧ t₂.WellDefinedAt x ∧ 0 < t₂.eval x := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_twoPow {k : ℕ} (t : ArithTerm k) (x : Fin k → ℕ) :
     (twoPow t).WellDefinedAt x ↔ t.WellDefinedAt x := Iff.rfl
 
@@ -342,17 +360,23 @@ theorem noUnderflowAt_def {k : ℕ} (t : ArithTerm k) (x : Fin k → ℕ) :
 
 @[simp, grind =] theorem noUnderflowAt_var {k : ℕ} (i : Fin k) (x : Fin k → ℕ) :
     (var i).NoUnderflowAt x ↔ True := Iff.rfl
+
 @[simp, grind =] theorem noUnderflowAt_const {k : ℕ} (c : ℕ) (x : Fin k → ℕ) :
     (const c : ArithTerm k).NoUnderflowAt x ↔ True := Iff.rfl
+
 @[simp, grind =] theorem noUnderflowAt_add {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (add t₁ t₂).NoUnderflowAt x ↔ t₁.NoUnderflowAt x ∧ t₂.NoUnderflowAt x := Iff.rfl
+
 @[simp, grind =] theorem noUnderflowAt_sub {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (sub t₁ t₂).NoUnderflowAt x ↔
       t₁.NoUnderflowAt x ∧ t₂.NoUnderflowAt x ∧ t₂.eval x ≤ t₁.eval x := Iff.rfl
+
 @[simp, grind =] theorem noUnderflowAt_mul {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (mul t₁ t₂).NoUnderflowAt x ↔ t₁.NoUnderflowAt x ∧ t₂.NoUnderflowAt x := Iff.rfl
+
 @[simp, grind =] theorem noUnderflowAt_div {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℕ) :
     (div t₁ t₂).NoUnderflowAt x ↔ t₁.NoUnderflowAt x ∧ t₂.NoUnderflowAt x := Iff.rfl
+
 @[simp, grind =] theorem noUnderflowAt_twoPow {k : ℕ} (t : ArithTerm k) (x : Fin k → ℕ) :
     (twoPow t).NoUnderflowAt x ↔ t.NoUnderflowAt x := Iff.rfl
 
@@ -394,16 +418,22 @@ theorem isConstFree_def {k : ℕ} (t : ArithTerm k) :
   cases t <;> rfl
 
 @[simp, grind =] theorem isConstFree_var {k : ℕ} (i : Fin k) : (var i).IsConstFree ↔ True := Iff.rfl
+
 @[simp, grind =] theorem isConstFree_const {k : ℕ} (c : ℕ) :
     (const c : ArithTerm k).IsConstFree ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isConstFree_add {k : ℕ} (t₁ t₂ : ArithTerm k) :
     (add t₁ t₂).IsConstFree ↔ t₁.IsConstFree ∧ t₂.IsConstFree := Iff.rfl
+
 @[simp, grind =] theorem isConstFree_sub {k : ℕ} (t₁ t₂ : ArithTerm k) :
     (sub t₁ t₂).IsConstFree ↔ t₁.IsConstFree ∧ t₂.IsConstFree := Iff.rfl
+
 @[simp, grind =] theorem isConstFree_mul {k : ℕ} (t₁ t₂ : ArithTerm k) :
     (mul t₁ t₂).IsConstFree ↔ t₁.IsConstFree ∧ t₂.IsConstFree := Iff.rfl
+
 @[simp, grind =] theorem isConstFree_div {k : ℕ} (t₁ t₂ : ArithTerm k) :
     (div t₁ t₂).IsConstFree ↔ t₁.IsConstFree ∧ t₂.IsConstFree := Iff.rfl
+
 @[simp, grind =] theorem isConstFree_twoPow {k : ℕ} (t : ArithTerm k) :
     (twoPow t).IsConstFree ↔ t.IsConstFree := Iff.rfl
 
@@ -792,16 +822,22 @@ theorem eval_def {k : ℕ} (t : ArithTerm k) (x : Fin k → ℤ) :
 
 @[simp, grind =] theorem eval_var {k : ℕ} (i : Fin k) (x : Fin k → ℤ) :
     (var i).eval x = x i := by rfl
+
 @[simp, grind =] theorem eval_const {k : ℕ} (c : ℤ) (x : Fin k → ℤ) :
     (const c : ArithTerm k).eval x = c := by rfl
+
 @[simp, grind =] theorem eval_add {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℤ) :
     (add t₁ t₂).eval x = t₁.eval x + t₂.eval x := by rfl
+
 @[simp, grind =] theorem eval_sub {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℤ) :
     (sub t₁ t₂).eval x = t₁.eval x - t₂.eval x := by rfl
+
 @[simp, grind =] theorem eval_mul {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℤ) :
     (mul t₁ t₂).eval x = t₁.eval x * t₂.eval x := by rfl
+
 @[simp, grind =] theorem eval_ediv {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℤ) :
     (ediv t₁ t₂).eval x = t₁.eval x / t₂.eval x := by rfl
+
 @[simp, grind =] theorem eval_twoPow {k : ℕ} (t : ArithTerm k) (x : Fin k → ℤ) :
     (twoPow t).eval x = (2 : ℤ) ^ (t.eval x).toNat := by rfl
 
@@ -837,16 +873,22 @@ theorem subst_def {m k : ℕ} (t : ArithTerm m) (σ : Fin m → ArithTerm k) :
 
 @[simp, grind =] theorem subst_var {m k : ℕ} (i : Fin m) (σ : Fin m → ArithTerm k) :
     (var i).subst σ = σ i := by rfl
+
 @[simp, grind =] theorem subst_const {m k : ℕ} (c : ℤ) (σ : Fin m → ArithTerm k) :
     (const c : ArithTerm m).subst σ = const c := by rfl
+
 @[simp, grind =] theorem subst_add {m k : ℕ} (t₁ t₂ : ArithTerm m) (σ : Fin m → ArithTerm k) :
     (add t₁ t₂).subst σ = add (t₁.subst σ) (t₂.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_sub {m k : ℕ} (t₁ t₂ : ArithTerm m) (σ : Fin m → ArithTerm k) :
     (sub t₁ t₂).subst σ = sub (t₁.subst σ) (t₂.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_mul {m k : ℕ} (t₁ t₂ : ArithTerm m) (σ : Fin m → ArithTerm k) :
     (mul t₁ t₂).subst σ = mul (t₁.subst σ) (t₂.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_ediv {m k : ℕ} (t₁ t₂ : ArithTerm m) (σ : Fin m → ArithTerm k) :
     (ediv t₁ t₂).subst σ = ediv (t₁.subst σ) (t₂.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_twoPow {m k : ℕ} (t : ArithTerm m) (σ : Fin m → ArithTerm k) :
     (twoPow t).subst σ = twoPow (t.subst σ) := by rfl
 
@@ -889,17 +931,23 @@ theorem wellDefinedAt_def {k : ℕ} (t : ArithTerm k) (x : Fin k → ℤ) :
 
 @[simp, grind =] theorem wellDefinedAt_var {k : ℕ} (i : Fin k) (x : Fin k → ℤ) :
     (var i).WellDefinedAt x ↔ True := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_const {k : ℕ} (c : ℤ) (x : Fin k → ℤ) :
     (const c : ArithTerm k).WellDefinedAt x ↔ True := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_add {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℤ) :
     (add t₁ t₂).WellDefinedAt x ↔ t₁.WellDefinedAt x ∧ t₂.WellDefinedAt x := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_sub {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℤ) :
     (sub t₁ t₂).WellDefinedAt x ↔ t₁.WellDefinedAt x ∧ t₂.WellDefinedAt x := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_mul {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℤ) :
     (mul t₁ t₂).WellDefinedAt x ↔ t₁.WellDefinedAt x ∧ t₂.WellDefinedAt x := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_ediv {k : ℕ} (t₁ t₂ : ArithTerm k) (x : Fin k → ℤ) :
     (ediv t₁ t₂).WellDefinedAt x ↔
       t₁.WellDefinedAt x ∧ t₂.WellDefinedAt x ∧ 0 < t₂.eval x := Iff.rfl
+
 @[simp, grind =] theorem wellDefinedAt_twoPow {k : ℕ} (t : ArithTerm k) (x : Fin k → ℤ) :
     (twoPow t).WellDefinedAt x ↔ t.WellDefinedAt x ∧ 0 ≤ t.eval x := Iff.rfl
 
@@ -1141,16 +1189,22 @@ theorem toIntArithTerm_def {k : ℕ} (t : Nat.ArithTerm k) :
 
 @[simp, grind =] theorem toIntArithTerm_var {k : ℕ} (i : Fin k) :
     (var i).toIntArithTerm = .var i := by rfl
+
 @[simp, grind =] theorem toIntArithTerm_const {k : ℕ} (c : ℕ) :
     (const c : Nat.ArithTerm k).toIntArithTerm = .const (c : ℤ) := by rfl
+
 @[simp, grind =] theorem toIntArithTerm_add {k : ℕ} (t₁ t₂ : Nat.ArithTerm k) :
     (add t₁ t₂).toIntArithTerm = .add t₁.toIntArithTerm t₂.toIntArithTerm := by rfl
+
 @[simp, grind =] theorem toIntArithTerm_sub {k : ℕ} (t₁ t₂ : Nat.ArithTerm k) :
     (sub t₁ t₂).toIntArithTerm = .sub t₁.toIntArithTerm t₂.toIntArithTerm := by rfl
+
 @[simp, grind =] theorem toIntArithTerm_mul {k : ℕ} (t₁ t₂ : Nat.ArithTerm k) :
     (mul t₁ t₂).toIntArithTerm = .mul t₁.toIntArithTerm t₂.toIntArithTerm := by rfl
+
 @[simp, grind =] theorem toIntArithTerm_div {k : ℕ} (t₁ t₂ : Nat.ArithTerm k) :
     (div t₁ t₂).toIntArithTerm = .ediv t₁.toIntArithTerm t₂.toIntArithTerm := by rfl
+
 @[simp, grind =] theorem toIntArithTerm_twoPow {k : ℕ} (t : Nat.ArithTerm k) :
     (twoPow t).toIntArithTerm = .twoPow t.toIntArithTerm := by rfl
 

@@ -360,33 +360,45 @@ variable {R : Type*} [CommRing R] {W : Type*} [AddCommGroup W] [DecidableEq W]
   {V : Type*} [AddCommGroup V] [Module R V] [WeightGraded R W V] {δ : W}
 
 instance : Zero (HomShift R W M V δ) := ⟨⟨0, fun _ _ _ ↦ zero_mem _⟩⟩
+
 instance : Add (HomShift R W M V δ) :=
   ⟨fun L₁ L₂ ↦ ⟨L₁.toLinearMap + L₂.toLinearMap,
     fun ω x hx ↦ add_mem (L₁.maps_weight ω x hx) (L₂.maps_weight ω x hx)⟩⟩
+
 instance : Neg (HomShift R W M V δ) :=
   ⟨fun L ↦ ⟨-L.toLinearMap, fun ω x hx ↦ neg_mem (L.maps_weight ω x hx)⟩⟩
+
 instance : Sub (HomShift R W M V δ) :=
   ⟨fun L₁ L₂ ↦ ⟨L₁.toLinearMap - L₂.toLinearMap,
     fun ω x hx ↦ sub_mem (L₁.maps_weight ω x hx) (L₂.maps_weight ω x hx)⟩⟩
+
 instance : SMul ℕ (HomShift R W M V δ) :=
   ⟨fun n L ↦ ⟨n • L.toLinearMap, fun ω x hx ↦ nsmul_mem (L.maps_weight ω x hx) n⟩⟩
+
 instance : SMul ℤ (HomShift R W M V δ) :=
   ⟨fun n L ↦ ⟨n • L.toLinearMap, fun ω x hx ↦ zsmul_mem (L.maps_weight ω x hx) n⟩⟩
+
 instance : SMul M (HomShift R W M V δ) :=
   ⟨fun f L ↦ ⟨f • L.toLinearMap, fun ω x hx ↦ Submodule.smul_mem _ f (L.maps_weight ω x hx)⟩⟩
+
 instance : SMul R (HomShift R W M V δ) :=
   ⟨fun r L ↦ ⟨algebraMap R M r • L.toLinearMap,
     fun ω x hx ↦ Submodule.smul_mem _ (algebraMap R M r) (L.maps_weight ω x hx)⟩⟩
 
 @[simp, grind =] theorem toLinearMap_zero : (0 : HomShift R W M V δ).toLinearMap = 0 := rfl
+
 @[simp, grind =] theorem toLinearMap_add (L₁ L₂ : HomShift R W M V δ) :
     (L₁ + L₂).toLinearMap = L₁.toLinearMap + L₂.toLinearMap := rfl
+
 @[simp, grind =] theorem toLinearMap_neg (L : HomShift R W M V δ) :
     (-L).toLinearMap = -L.toLinearMap := rfl
+
 @[simp, grind =] theorem toLinearMap_sub (L₁ L₂ : HomShift R W M V δ) :
     (L₁ - L₂).toLinearMap = L₁.toLinearMap - L₂.toLinearMap := rfl
+
 @[simp, grind =] theorem toLinearMap_smul_M (f : M) (L : HomShift R W M V δ) :
     (f • L).toLinearMap = f • L.toLinearMap := rfl
+
 @[simp, grind =] theorem toLinearMap_smul_R (r : R) (L : HomShift R W M V δ) :
     (r • L).toLinearMap = algebraMap R M r • L.toLinearMap := rfl
 
@@ -650,22 +662,32 @@ variable {R : Type*} [CommRing R] {W : Type*} [AddCommGroup W] [DecidableEq W]
   {V : Type*} [AddCommGroup V] [Module R V] [WeightGraded R W V]
 
 instance : Zero (DiffOpAlgebra R W M T V) := ⟨⟨0⟩⟩
+
 noncomputable instance : Add (DiffOpAlgebra R W M T V) :=
   ⟨fun x y ↦ ⟨x.toDirectSum + y.toDirectSum⟩⟩
+
 noncomputable instance : Neg (DiffOpAlgebra R W M T V) := ⟨fun x ↦ ⟨-x.toDirectSum⟩⟩
+
 noncomputable instance : Sub (DiffOpAlgebra R W M T V) :=
   ⟨fun x y ↦ ⟨x.toDirectSum - y.toDirectSum⟩⟩
+
 noncomputable instance : SMul ℕ (DiffOpAlgebra R W M T V) := ⟨fun n x ↦ ⟨n • x.toDirectSum⟩⟩
+
 noncomputable instance : SMul ℤ (DiffOpAlgebra R W M T V) := ⟨fun n x ↦ ⟨n • x.toDirectSum⟩⟩
+
 noncomputable instance : SMul R (DiffOpAlgebra R W M T V) := ⟨fun r x ↦ ⟨r • x.toDirectSum⟩⟩
 
 @[simp, grind =] theorem toDirectSum_zero : (0 : DiffOpAlgebra R W M T V).toDirectSum = 0 := rfl
+
 @[simp, grind =] theorem toDirectSum_add (x y : DiffOpAlgebra R W M T V) :
     (x + y).toDirectSum = x.toDirectSum + y.toDirectSum := rfl
+
 @[simp, grind =] theorem toDirectSum_neg (x : DiffOpAlgebra R W M T V) :
     (-x).toDirectSum = -x.toDirectSum := rfl
+
 @[simp, grind =] theorem toDirectSum_sub (x y : DiffOpAlgebra R W M T V) :
     (x - y).toDirectSum = x.toDirectSum - y.toDirectSum := rfl
+
 @[simp, grind =] theorem toDirectSum_smul (r : R) (x : DiffOpAlgebra R W M T V) :
     (r • x).toDirectSum = r • x.toDirectSum := rfl
 
@@ -809,6 +831,7 @@ noncomputable def mulBilin :
     map_smul' := fun r x ↦ by rw [toDirectSum_smul, outer.map_smul]; rfl }
 
 noncomputable instance : Mul (DiffOpAlgebra R W M T V) := ⟨fun x y ↦ mulBilin x y⟩
+
 noncomputable instance : One (DiffOpAlgebra R W M T V) :=
   ⟨single 0 0 (HomShift.cast (sub_zero 0).symm HomShift.id)⟩
 

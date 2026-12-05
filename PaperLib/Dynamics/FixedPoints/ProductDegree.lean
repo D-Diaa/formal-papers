@@ -68,6 +68,7 @@ open Function Set
 
 private lemma dyadicPoint_comp_castAdd {d₁ d₂ : ℕ} (k : ℕ) (v : Fin (d₁ + d₂) → ℤ) :
     dyadicPoint k v ∘ Fin.castAdd d₂ = dyadicPoint k (v ∘ Fin.castAdd d₂) := by ext i; simp
+
 private lemma dyadicPoint_comp_natAdd {d₁ d₂ : ℕ} (k : ℕ) (v : Fin (d₁ + d₂) → ℤ) :
     dyadicPoint k v ∘ Fin.natAdd d₁ = dyadicPoint k (v ∘ Fin.natAdd d₁) := by ext j; simp
 

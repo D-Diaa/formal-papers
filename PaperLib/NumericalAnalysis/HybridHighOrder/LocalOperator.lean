@@ -584,6 +584,7 @@ end EllipticProjector
 
 section OneDimP0Witness
 private abbrev e0 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private abbrev e1 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 /-- 1D `P_1(0, h)` gradient form `∫_0^h p' q' dx = h * p 1 * q 1` on `EuclideanSpace ℝ (Fin 2)`

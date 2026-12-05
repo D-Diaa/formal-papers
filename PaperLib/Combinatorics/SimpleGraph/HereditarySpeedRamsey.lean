@@ -8,25 +8,22 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
 /-!
-# Ramsey and Shelah-Rank Decomposition Machinery for Hereditary Graph Speeds
+# Ramsey Machinery and Obstruction Graphs for Hereditary Graph Speeds
 
-This module develops the finite Ramsey and Shelah splitting-tree decomposition tools underlying the
-classification of hereditary graph families across the subfactorial, factorial, and Bell-number
-speed thresholds under standard Lean axioms:
+This module develops finite Ramsey lemmas, canonical obstruction graphs, and the Twin-Free Ramsey
+Theorem underlying the classification of hereditary graph families across the subfactorial,
+factorial, and Bell-number speed thresholds:
 
 1. **Finite multicolor pair and bipartite Ramsey lemmas** (`exists_ordered_pair_ramsey`,
    `exists_bipartite_ramsey`).
-2. **Twin-equivalence decomposition and the Twin-Free Ramsey Theorem**
+2. **Canonical obstruction graphs** (`canonicalCrossGraph`, `disjointCliquesGraph`,
+   `bipartiteStarsGraph`), Bell-jump obstruction avoidance (`AvoidsBellObstructions`,
+   `avoidsBellObstructions_compl`), and pure-subset extraction
+   (`exists_pure_subset_against_finset`).
+3. **Twin-equivalence decomposition and the Twin-Free Ramsey Theorem**
    (`exists_canonical_factorial_embedding_of_not_hasBoundedTwinClasses`): every finite graph with
    sufficiently many twin equivalence classes embeds one of the nine canonical factorial graphs
    (matching, co-matching, or chain across bipartite, split, and co-bipartite vertex types).
-3. **Shelah splitting trees and chain extraction** (`hasChainOfLength_of_hasSplitTree`,
-   `hasChainOfLength_of_hasSimpleSplitTree`).
-4. **Cochromatic and bounded-degree complementation decompositions**
-   (`exists_bounded_degree_complementation_of_avoiding_bell_obstructions`): every finite graph
-   avoiding chains of length `c`, `disjointCliquesGraph t` and its complement, and the eight
-   uniform star/co-star graphs `bipartiteStarsGraph a b e t` admits a bounded-color flip to a graph
-   of bounded maximum degree.
 
 ## Main definitions
 
@@ -35,6 +32,10 @@ speed thresholds under standard Lean axioms:
 * `PaperLib.SimpleGraph.disjointCliquesGraph`: the disjoint union of `t` cliques of size `t`.
 * `PaperLib.SimpleGraph.bipartiteStarsGraph`: the eight uniform star and co-star obstruction graphs
   across homogeneous parts.
+* `PaperLib.SimpleGraph.AvoidsBellObstructions`: avoidance of the thirteen Bell-jump obstruction
+  patterns at parameters `(c, t)`.
+* `PaperLib.SimpleGraph.IsHomogeneous`: homogeneity (clique or independent set) of a finite vertex
+  subset.
 
 ## Main results
 
@@ -42,9 +43,10 @@ speed thresholds under standard Lean axioms:
 * `PaperLib.SimpleGraph.exists_bipartite_ramsey`: multicolor bipartite Ramsey theorem.
 * `PaperLib.SimpleGraph.exists_canonical_factorial_embedding_of_not_hasBoundedTwinClasses`:
   unbounded twin classes force one of the nine canonical factorial induced subgraphs.
-* `PaperLib.SimpleGraph.exists_bounded_degree_complementation_of_avoiding_bell_obstructions`:
-  avoiding the thirteen Bell-jump obstruction families forces a bounded-color flip to bounded
-  maximum degree.
+* `PaperLib.SimpleGraph.avoidsBellObstructions_compl`: complementation preserves avoidance of
+  Bell-jump obstructions (with chain bound incremented by `1`).
+* `PaperLib.SimpleGraph.exists_pure_subset_against_finset`: shrinking a vertex subset so that each
+  of `k` vertices is pure (complete or anticomplete) to the remaining subset.
 
 ## References
 
@@ -52,7 +54,7 @@ speed thresholds under standard Lean axioms:
   *Diskret. Anal. Issled. Oper.* **4**:1 (1997), 3–12, `MR1465596`.
 * E. R. Scheinerman, "Local Representations Using Very Short Labels",
   *Discrete Math.* **203**:1–3 (1999), 237–244, `doi:10.1016/S0012-365X(99)00027-8`.
-* J. Balogh, B. Bollobás, and D. Weinreich, "A Jump to the Bell Number for Hereditary Graph
+* J. Balogh, B. Bollob&#x00e1;s, and D. Weinreich, "A Jump to the Bell Number for Hereditary Graph
   Properties", *J. Combin. Theory Ser. B* **95**:1 (2005), 29–48,
   `doi:10.1016/j.jctb.2005.02.005`.
 * A. Atminas, A. Collins, J. Foniok, and V. V. Lozin, "Deciding the Bell Number for Hereditary

@@ -61,26 +61,34 @@ instance instFunLike : FunLike (ModuleCon R M) M (M → Prop) where
     cases c with | mk ac _ =>
     cases d with | mk ad _ =>
     have hac : ac = ad := DFunLike.coe_injective h; subst hac; rfl
+
 theorem rel_eq_coe (c : ModuleCon R M) : c.r = c := rfl
+
 @[simp] theorem coe_toAddCon (c : ModuleCon R M) : (c.toAddCon : M → M → Prop) = c := rfl
+
 @[grind =] theorem toAddCon_apply (c : ModuleCon R M) (x y : M) : c.toAddCon x y ↔ c x y :=
   Iff.rfl
+
 /-- Two semimodule congruences are equal iff they relate the same pairs of elements. -/
 @[ext] theorem ext {c d : ModuleCon R M} (h : ∀ x y, c x y ↔ d x y) : c = d :=
   DFunLike.coe_injective <| funext fun x ↦ funext fun y ↦ propext (h x y)
+
 /-- Inclusion order on `ModuleCon R M`. -/
 instance instPartialOrder : PartialOrder (ModuleCon R M) where
   le c d := ∀ ⦃x y⦄, c x y → d x y
   le_refl _ _ _ := id
   le_trans _ _ _ h₁ h₂ _ _ h := h₂ (h₁ h)
   le_antisymm _ _ h₁ h₂ := ext fun _ _ ↦ ⟨@h₁ _ _, @h₂ _ _⟩
+
 theorem le_def {c d : ModuleCon R M} : c ≤ d ↔ ∀ ⦃x y⦄, c x y → d x y := Iff.rfl
+
 variable (R) in
 /-- The smallest `ModuleCon R M` containing a binary relation `r : M → M → Prop`. -/
 def moduleConGen (r : M → M → Prop) : ModuleCon R M :=
   SMulCon.addConGen' (fun x y ↦ ∃ (s : R) (a b : M), r a b ∧ x = s • a ∧ y = s • b)
     fun t _ _ ⟨s, a, b, hr, hx, hy⟩ ↦
       ⟨t * s, a, b, hr, hx ▸ (mul_smul t s a).symm, hy ▸ (mul_smul t s b).symm⟩
+
 variable (R) in
 /-- Definitional unfolding of `ModuleCon.moduleConGen`. -/
 theorem moduleConGen_def (r : M → M → Prop) :
@@ -88,64 +96,83 @@ theorem moduleConGen_def (r : M → M → Prop) :
       SMulCon.addConGen' (fun x y ↦ ∃ (s : R) (a b : M), r a b ∧ x = s • a ∧ y = s • b)
         (fun t _ _ ⟨s, a, b, hr, hx, hy⟩ ↦
           ⟨t * s, a, b, hr, hx ▸ (mul_smul t s a).symm, hy ▸ (mul_smul t s b).symm⟩) := rfl
+
 /-- Any pair satisfying `r` is related by `moduleConGen R r`. -/
 theorem le_moduleConGen {r : M → M → Prop} {a b : M} (h : r a b) : moduleConGen R r a b :=
   AddConGen.Rel.of _ _ ⟨1, a, b, h, (one_smul R a).symm, (one_smul R b).symm⟩
+
 /-- Galois-insertion law for `moduleConGen R r`. -/
 @[simp, grind =] theorem moduleConGen_le {r : M → M → Prop} {c : ModuleCon R M} :
     moduleConGen R r ≤ c ↔ ∀ a b, r a b → c a b :=
   ⟨fun h _ _ hab ↦ h (le_moduleConGen hab), fun h _ _ hxy ↦
     (AddCon.addConGen_le (c := c.toAddCon)).mpr
       (fun _ _ ⟨s, a, b, hr, hx, hy⟩ ↦ hx ▸ hy ▸ c.smul s (h a b hr)) hxy⟩
+
 /-- Monotonicity of `moduleConGen R` in the generating relation. -/
 theorem moduleConGen_mono {r s : M → M → Prop} (h : ∀ a b, r a b → s a b) :
     moduleConGen R r ≤ moduleConGen R s :=
   moduleConGen_le.mpr fun a b hab ↦ le_moduleConGen (h a b hab)
+
 /-- Canonical surjective `R`-linear projection `M →ₗ[R] c.Quotient`. -/
 def mkLinearMap (c : ModuleCon R M) : M →ₗ[R] c.Quotient where
   toAddHom := c.toAddCon.mk'.toAddHom
   map_smul' _ _ := rfl
+
 theorem mkLinearMap_def (c : ModuleCon R M) :
     c.mkLinearMap = { toAddHom := c.toAddCon.mk'.toAddHom, map_smul' := fun _ _ ↦ rfl } := rfl
+
 theorem mkLinearMap_apply (c : ModuleCon R M) (x : M) :
     c.mkLinearMap x = Quotient.mk'' x := rfl
+
 /-- `c.mkLinearMap` is surjective. -/
 theorem mkLinearMap_surjective (c : ModuleCon R M) : Function.Surjective c.mkLinearMap :=
   Quotient.mk''_surjective
+
 @[simp] theorem apply_self (c : ModuleCon R M) (x : M) : c x x := c.refl x
+
 @[simp, grind =] theorem mkLinearMap_eq_iff (c : ModuleCon R M) {x y : M} :
     c.mkLinearMap x = c.mkLinearMap y ↔ c x y := Quotient.eq''
+
 /-- Universal lift of `g : M →ₗ[R] N` constant on `c`-classes to `c.Quotient →ₗ[R] N`. -/
 def lift (c : ModuleCon R M) (g : M →ₗ[R] N) (hg : ∀ a b, c a b → g a = g b) :
     c.Quotient →ₗ[R] N where
   toAddHom := (c.toAddCon.lift g.toAddMonoidHom hg).toAddHom
   map_smul' r := by rintro ⟨x⟩; exact g.map_smul r x
+
 theorem lift_def (c : ModuleCon R M) (g : M →ₗ[R] N) (hg : ∀ a b, c a b → g a = g b) :
     c.lift g hg = { toAddHom := (c.toAddCon.lift g.toAddMonoidHom hg).toAddHom
                     map_smul' := fun r ↦ by rintro ⟨x⟩; exact g.map_smul r x } := rfl
+
 @[simp, grind =] theorem lift_mkLinearMap (c : ModuleCon R M) (g : M →ₗ[R] N)
     (hg : ∀ a b, c a b → g a = g b) (x : M) : c.lift g hg (c.mkLinearMap x) = g x := rfl
+
 @[simp, grind =] theorem lift_comp_mkLinearMap (c : ModuleCon R M) (g : M →ₗ[R] N)
     (hg : ∀ a b, c a b → g a = g b) : (c.lift g hg).comp c.mkLinearMap = g :=
   LinearMap.ext fun _ ↦ rfl
+
 /-- Two `R`-linear maps out of `c.Quotient` are equal if they agree on `c.mkLinearMap`. -/
 theorem hom_ext {c : ModuleCon R M} {g₁ g₂ : c.Quotient →ₗ[R] N}
     (h : g₁.comp c.mkLinearMap = g₂.comp c.mkLinearMap) : g₁ = g₂ := by
   ext ⟨x⟩; exact DFunLike.congr_fun h x
+
 /-- Universal lift out of `(moduleConGen R r).Quotient` for any `g : M →ₗ[R] N` equalizing `r`. -/
 def moduleConGenLift (r : M → M → Prop) (g : M →ₗ[R] N) (hg : ∀ a b, r a b → g a = g b) :
     (moduleConGen R r).Quotient →ₗ[R] N :=
   (moduleConGen R r).lift g fun _ _ hxy ↦
     @moduleConGen_le R _ M _ _ r (ker g.toDistribMulActionHom) |>.mpr hg hxy
+
 theorem moduleConGenLift_def (r : M → M → Prop) (g : M →ₗ[R] N) (hg : ∀ a b, r a b → g a = g b) :
     moduleConGenLift r g hg = (moduleConGen R r).lift g fun _ _ hxy ↦
       @moduleConGen_le R _ M _ _ r (ker g.toDistribMulActionHom) |>.mpr hg hxy := rfl
+
 @[simp, grind =] theorem moduleConGenLift_mkLinearMap (r : M → M → Prop) (g : M →ₗ[R] N)
     (hg : ∀ a b, r a b → g a = g b) (x : M) :
     moduleConGenLift r g hg ((moduleConGen R r).mkLinearMap x) = g x := rfl
+
 @[simp, grind =] theorem moduleConGenLift_comp_mkLinearMap (r : M → M → Prop) (g : M →ₗ[R] N)
     (hg : ∀ a b, r a b → g a = g b) :
     (moduleConGenLift r g hg).comp (moduleConGen R r).mkLinearMap = g := LinearMap.ext fun _ ↦ rfl
+
 /-- Equivalence between `(moduleConGen R r).Quotient →ₗ[R] N` and `r`-equalizing maps. -/
 def moduleConGenLiftEquiv (r : M → M → Prop) :
     ((moduleConGen R r).Quotient →ₗ[R] N) ≃ { g : M →ₗ[R] N // ∀ a b, r a b → g a = g b } where
@@ -154,9 +181,11 @@ def moduleConGenLiftEquiv (r : M → M → Prop) :
   invFun g := moduleConGenLift r g.1 g.2
   left_inv _ := hom_ext rfl
   right_inv _ := Subtype.ext rfl
+
 @[simp, grind =] theorem moduleConGenLiftEquiv_apply_coe (r : M → M → Prop)
     (f : (moduleConGen R r).Quotient →ₗ[R] N) :
     (moduleConGenLiftEquiv r f).1 = f.comp (moduleConGen R r).mkLinearMap := rfl
+
 @[simp, grind =] theorem moduleConGenLiftEquiv_symm_apply (r : M → M → Prop)
     (g : { g : M →ₗ[R] N // ∀ a b, r a b → g a = g b }) :
     (moduleConGenLiftEquiv r).symm g = moduleConGenLift r g.1 g.2 := rfl
@@ -173,18 +202,23 @@ variable {R : Type u} [Semiring R]
 /-- Congruence on `N` generated by a parallel pair `f g : M ⟶ N` in `SemimoduleCat R`. -/
 def coequalizerCon {M N : SemimoduleCat.{v} R} (f g : M ⟶ N) : ModuleCon R N :=
   ModuleCon.moduleConGen R fun x y ↦ ∃ m : M, x = f.hom m ∧ y = g.hom m
+
 theorem coequalizerCon_def {M N : SemimoduleCat.{v} R} (f g : M ⟶ N) :
     coequalizerCon f g = ModuleCon.moduleConGen R fun x y ↦ ∃ m : M, x = f.hom m ∧ y = g.hom m :=
   rfl
+
 /-- Explicit coequalizer cofork of `f, g : M ⟶ N` on `of R (coequalizerCon f g).Quotient`. -/
 def coequalizerCofork {M N : SemimoduleCat.{v} R} (f g : M ⟶ N) : Cofork f g :=
   Cofork.ofπ (ofHom (coequalizerCon f g).mkLinearMap) <|
     hom_ext <| LinearMap.ext fun m ↦ ((coequalizerCon f g).mkLinearMap_eq_iff).mpr
       (ModuleCon.le_moduleConGen ⟨m, rfl, rfl⟩)
+
 theorem coequalizerCofork_pt_def {M N : SemimoduleCat.{v} R} (f g : M ⟶ N) :
     (coequalizerCofork f g).pt = of R (coequalizerCon f g).Quotient := rfl
+
 @[simp, grind =] theorem coequalizerCofork_π {M N : SemimoduleCat.{v} R} (f g : M ⟶ N) :
     (coequalizerCofork f g).π = ofHom (coequalizerCon f g).mkLinearMap := rfl
+
 /-- `coequalizerCofork f g` is a colimit cofork in `SemimoduleCat.{v} R`. -/
 def coequalizerIsCoequalizer {M N : SemimoduleCat.{v} R} (f g : M ⟶ N) :
     IsColimit (coequalizerCofork f g) :=
@@ -194,21 +228,26 @@ def coequalizerIsCoequalizer {M N : SemimoduleCat.{v} R} (f g : M ⟶ N) :
     (fun _ ↦ hom_ext <| LinearMap.ext fun _ ↦ rfl)
     fun s _ hm ↦ hom_ext <| ModuleCon.hom_ext <| LinearMap.ext fun x ↦
       congrArg (fun k : N ⟶ s.pt ↦ k.hom x) hm
+
 /-- Every parallel pair in `SemimoduleCat.{v} R` has a colimit. -/
 instance instHasColimitParallelPair {M N : SemimoduleCat.{v} R} (f g : M ⟶ N) :
     HasColimit (parallelPair f g) :=
   HasColimit.mk ⟨coequalizerCofork f g, coequalizerIsCoequalizer f g⟩
+
 /-- `SemimoduleCat.{v} R` has all coequalizers. -/
 instance instHasCoequalizers : HasCoequalizers (SemimoduleCat.{v} R) :=
   hasCoequalizers_of_hasColimit_parallelPair _
+
 /-- Canonical isomorphism between `coequalizer f g` and `of R (coequalizerCon f g).Quotient`. -/
 noncomputable def coequalizerIso {M N : SemimoduleCat.{v} R} (f g : M ⟶ N) :
     coequalizer f g ≅ of R (coequalizerCon f g).Quotient :=
   colimit.isoColimitCocone ⟨coequalizerCofork f g, coequalizerIsCoequalizer f g⟩
+
 @[simp, reassoc] theorem π_comp_coequalizerIso_hom {M N : SemimoduleCat.{v} R} (f g : M ⟶ N) :
     coequalizer.π f g ≫ (coequalizerIso f g).hom = ofHom (coequalizerCon f g).mkLinearMap :=
   colimit.isoColimitCocone_ι_hom ⟨coequalizerCofork f g, coequalizerIsCoequalizer f g⟩
     WalkingParallelPair.one
+
 /-- Explicit coproduct cofan for `M : ι → SemimoduleCat.{v} R` with `[Small.{v} ι]`, built on
 `Shrink.{v} (Π₀ i, M i)`. -/
 noncomputable def coproductCofan {ι : Type w} [Small.{v} ι] (M : ι → SemimoduleCat.{v} R) :
@@ -217,8 +256,10 @@ noncomputable def coproductCofan {ι : Type w} [Small.{v} ι] (M : ι → Semimo
   Cofan.mk (of R (Shrink.{v} (Π₀ i, (M i : Type v)))) fun i ↦
     ofHom ((Shrink.linearEquiv.{v} R (Π₀ j, (M j : Type v))).symm.toLinearMap.comp
       (DFinsupp.lsingle (R := R) (M := fun j ↦ (M j : Type v)) i))
+
 theorem coproductCofan_pt_def {ι : Type w} [Small.{v} ι] (M : ι → SemimoduleCat.{v} R) :
     (coproductCofan M).pt = of R (Shrink.{v} (Π₀ i, (M i : Type v))) := rfl
+
 /-- `coproductCofan M` is a colimit cofan in `SemimoduleCat.{v} R`. -/
 noncomputable def coproductIsCoproduct {ι : Type w} [Small.{v} ι] (M : ι → SemimoduleCat.{v} R) :
     IsColimit (coproductCofan M) := by
@@ -235,23 +276,29 @@ noncomputable def coproductIsCoproduct {ι : Type w} [Small.{v} ι] (M : ι → 
       DFinsupp.lhom_ext fun i x ↦ (congrArg (fun k : M i ⟶ s.pt ↦ k.hom x) (hm i)).trans
         (DFinsupp.lsum_single ℕ (fun j ↦ (s.inj j).hom) i x).symm
     exact (congrArg m.hom (e.symm_apply_apply z).symm).trans (DFunLike.congr_fun hcomp (e z))
+
 /-- Any `v`-small family in `SemimoduleCat.{v} R` has a coproduct. -/
 instance instHasCoproductOfSmall {ι : Type w} [Small.{v} ι] (M : ι → SemimoduleCat.{v} R) :
     HasCoproduct M := HasColimit.mk ⟨coproductCofan M, coproductIsCoproduct M⟩
+
 /-- `SemimoduleCat.{v} R` has all `v`-indexed coproducts. -/
 instance instHasCoproducts : HasCoproducts.{v} (SemimoduleCat.{v} R) :=
   fun _ ↦ ⟨fun _ ↦ hasColimit_of_iso Discrete.natIsoFunctor⟩
+
 /-- `SemimoduleCat.{v} R` has coproducts of every `v`-small shape. -/
 instance instHasCoproductsOfShapeOfSmall {ι : Type w} [Small.{v} ι] :
     HasCoproductsOfShape ι (SemimoduleCat.{v} R) :=
   hasCoproductsOfShape_of_small (SemimoduleCat.{v} R) ι
+
 /-- `SemimoduleCat.{v} R` has all colimits of size `{v, v}`. -/
 instance instHasColimits : HasColimits (SemimoduleCat.{v} R) :=
   has_colimits_of_hasCoequalizers_and_coproducts
+
 /-- `SemimoduleCat.{v} R` has `{t, w}`-colimits whenever `UnivLE.{t, v}` and `UnivLE.{w, v}`. -/
 instance instHasColimitsOfSize [UnivLE.{t, v}] [UnivLE.{w, v}] :
     HasColimitsOfSize.{t, w} (SemimoduleCat.{v} R) :=
   hasColimitsOfSizeOfUnivLE.{v, v, t, w} (SemimoduleCat.{v} R)
+
 /-- `SemimoduleCat.{v} R` has colimits of every `v`-essentially small shape. -/
 theorem hasColimitsOfShape_of_small {J : Type w} [Category.{t} J] [EssentiallySmall.{v} J] :
     HasColimitsOfShape J (SemimoduleCat.{v} R) :=
@@ -269,62 +316,76 @@ variable (F : J ⥤ SemimoduleCat.{max v u} R)
 noncomputable def M : AddCommMonCat.{max v u} :=
   AddCommMonCat.FilteredColimits.colimit.{v, u}
     (F ⋙ forget₂ (SemimoduleCat.{max v u} R) AddCommMonCat.{max v u})
+
 /-- Canonical projection from `Σ j, F.obj j` to `M F`. -/
 noncomputable def M.mk (x : Σ j, F.obj j) : M F :=
   (F ⋙ forget (SemimoduleCat.{max v u} R)).ιColimitType x.1 x.2
+
 /-- Joint surjectivity of `M.mk F`. -/
 theorem M.mk_surjective (m : M F) : ∃ (j : J) (x : F.obj j), M.mk F ⟨j, x⟩ = m :=
   (F ⋙ forget (SemimoduleCat.{max v u} R)).ιColimitType_jointly_surjective m
+
 /-- Equality criterion in `M F` via common successors in the filtered category `J`. -/
 theorem M.mk_eq (x y : Σ j, F.obj j)
     (h : ∃ (k : J) (f : x.1 ⟶ k) (g : y.1 ⟶ k), (F.map f).hom x.2 = (F.map g).hom y.2) :
     M.mk F x = M.mk F y :=
   Quot.eqvGen_sound (Types.FilteredColimit.eqvGen_colimitTypeRel_of_rel
     (F ⋙ forget (SemimoduleCat.{max v u} R)) x y h)
+
 /-- Compatibility of `M.mk F` with diagram morphisms. -/
 theorem M.mk_map {j k : J} (f : j ⟶ k) (x : F.obj j) :
     M.mk F ⟨k, (F.map f).hom x⟩ = M.mk F ⟨j, x⟩ := M.mk_eq F _ _ ⟨k, 𝟙 k, f, by simp⟩
+
 /-- Unlifted `R`-scalar multiplication on `Σ j, F.obj j`. -/
 noncomputable def colimitSMulAux (r : R) (x : Σ j, F.obj j) : M F := M.mk F ⟨x.1, r • x.2⟩
+
 /-- `colimitSMulAux` respects the filtered-colimit relation. -/
 theorem colimitSMulAux_eq_of_rel (r : R) (x y : Σ j, F.obj j)
     (h : Types.FilteredColimit.Rel (F ⋙ forget (SemimoduleCat.{max v u} R)) x y) :
     colimitSMulAux F r x = colimitSMulAux F r y := by
   rcases h with ⟨k, f, g, hfg⟩; have hfg' : (F.map f).hom x.2 = (F.map g).hom y.2 := hfg
   exact M.mk_eq F _ _ ⟨k, f, g, by rw [map_smul, map_smul, hfg']⟩
+
 /-- `R`-scalar multiplication on `M F`. -/
 noncomputable instance instSMulColimit : SMul R (M F) where
   smul r x := Quot.lift (colimitSMulAux F r) (fun a b h ↦ colimitSMulAux_eq_of_rel F r a b
     (Types.FilteredColimit.rel_of_colimitTypeRel (F ⋙ forget (SemimoduleCat.{max v u} R)) a b h)) x
+
 @[simp, grind =] theorem colimit_smul_mk_eq (r : R) (x : Σ j, F.obj j) :
     r • M.mk F x = M.mk F ⟨x.1, r • x.2⟩ := rfl
+
 /-- Zero in `M F` is represented by `0 : F.obj j` at any index `j`. -/
 theorem colimit_zero_eq (j : J) : (0 : M F) = M.mk F ⟨j, 0⟩ :=
   AddMonCat.FilteredColimits.colimit_zero_eq.{v, u}
     (F ⋙ forget₂ (SemimoduleCat.{max v u} R) AddCommMonCat.{max v u} ⋙
       forget₂ AddCommMonCat AddMonCat) j
+
 /-- Addition in `M F` computed at a common target `k`. -/
 theorem colimit_add_mk_eq (x y : Σ j, F.obj j) (k : J) (f : x.1 ⟶ k) (g : y.1 ⟶ k) :
     M.mk F x + M.mk F y = M.mk F ⟨k, (F.map f).hom x.2 + (F.map g).hom y.2⟩ :=
   AddMonCat.FilteredColimits.colimit_add_mk_eq.{v, u}
     (F ⋙ forget₂ (SemimoduleCat.{max v u} R) AddCommMonCat.{max v u} ⋙
       forget₂ AddCommMonCat AddMonCat) x y k f g
+
 /-- Addition in `M F` at a single index `j`. -/
 theorem colimit_add_mk_eq' {j : J} (x y : F.obj j) :
     M.mk F ⟨j, x⟩ + M.mk F ⟨j, y⟩ = M.mk F ⟨j, x + y⟩ :=
   AddMonCat.FilteredColimits.colimit_add_mk_eq'.{v, u}
     (F ⋙ forget₂ (SemimoduleCat.{max v u} R) AddCommMonCat.{max v u} ⋙
       forget₂ AddCommMonCat AddMonCat) x y
+
 /-- Multiplicative `R`-action on `M F`. -/
 noncomputable instance instMulActionColimit : MulAction R (M F) where
   one_smul x := by obtain ⟨j, x, rfl⟩ := M.mk_surjective F x; simp
   mul_smul r s x := by obtain ⟨j, x, rfl⟩ := M.mk_surjective F x; simp [mul_smul]
+
 /-- `SMulWithZero R` structure on `M F`. -/
 noncomputable instance instSMulWithZeroColimit : SMulWithZero R (M F) :=
   { instMulActionColimit F with
     smul_zero := fun r ↦ by
       rw [colimit_zero_eq F (IsFiltered.nonempty.some : J), colimit_smul_mk_eq, smul_zero]
     zero_smul := fun x ↦ by obtain ⟨j, x, rfl⟩ := M.mk_surjective F x; simp [← colimit_zero_eq] }
+
 /-- `R`-semimodule structure on `M F`. -/
 noncomputable instance instModuleColimit : Module R (M F) :=
   { instMulActionColimit F, instSMulWithZeroColimit F with
@@ -337,20 +398,25 @@ noncomputable instance instModuleColimit : Module R (M F) :=
           (IsFiltered.rightToMax i j), map_smul, map_smul]
     add_smul := fun r s x ↦ by
       obtain ⟨i, x, rfl⟩ := M.mk_surjective F x; simp [_root_.add_smul, colimit_add_mk_eq'] }
+
 /-- Bundled filtered colimit object in `SemimoduleCat.{max v u} R`. -/
 noncomputable def colimit : SemimoduleCat.{max v u} R := of R (M F)
+
 /-- Canonical cocone leg `F.obj j ⟶ colimit F`. -/
 noncomputable def coconeMorphism (j : J) : F.obj j ⟶ colimit F :=
   ofHom { ((AddCommMonCat.FilteredColimits.colimitCocone.{v, u}
             (F ⋙ forget₂ (SemimoduleCat.{max v u} R) AddCommMonCat.{max v u})).ι.app j).hom with
           map_smul' := fun r x ↦ colimit_smul_mk_eq F r ⟨j, x⟩ }
+
 @[simp, grind =] theorem coconeMorphism_apply (j : J) (x : F.obj j) :
     (coconeMorphism F j).hom x = M.mk F ⟨j, x⟩ := rfl
+
 /-- Explicit filtered colimit cocone in `SemimoduleCat.{max v u} R`. -/
 @[simps] noncomputable def colimitCocone : Cocone F where
   pt := colimit F
   ι := { app := coconeMorphism F
          naturality := fun _ _ f ↦ hom_ext <| LinearMap.ext fun x ↦ M.mk_map F f x }
+
 /-- Universal morphism `colimit F ⟶ t.pt` induced by a cocone `t : Cocone F`. -/
 noncomputable def colimitDesc (t : Cocone F) : colimit F ⟶ t.pt :=
   let h := AddCommMonCat.FilteredColimits.colimitCoconeIsColimit.{v, u}
@@ -364,6 +430,7 @@ noncomputable def colimitDesc (t : Cocone F) : colimit F ⟶ t.pt :=
     map_smul' := fun r z ↦ by
       obtain ⟨j, x, rfl⟩ := M.mk_surjective F z
       change f (M.mk F ⟨j, r • x⟩) = r • f (M.mk F ⟨j, x⟩); rw [hf, hf, map_smul] }
+
 @[reassoc (attr := simp)] theorem coconeMorphism_colimitDesc (t : Cocone F) (j : J) :
     coconeMorphism F j ≫ colimitDesc F t = t.ι.app j :=
   hom_ext <| LinearMap.ext fun x ↦
@@ -371,9 +438,11 @@ noncomputable def colimitDesc (t : Cocone F) : colimit F ⟶ t.pt :=
       ((AddCommMonCat.FilteredColimits.colimitCoconeIsColimit.{v, u}
         (F ⋙ forget₂ (SemimoduleCat.{max v u} R) AddCommMonCat.{max v u})).fac
         ((forget₂ (SemimoduleCat.{max v u} R) AddCommMonCat.{max v u}).mapCocone t) j)
+
 theorem ι_colimitDesc (t : Cocone F) (j : J) :
     (colimitCocone F).ι.app j ≫ colimitDesc F t = t.ι.app j :=
   coconeMorphism_colimitDesc F t j
+
 /-- `colimitCocone F` is a colimit cocone in `SemimoduleCat.{max v u} R`. -/
 noncomputable def colimitCoconeIsColimit : IsColimit (colimitCocone F) where
   desc := colimitDesc F
@@ -398,29 +467,35 @@ noncomputable instance instPreservesFilteredColimitsOfSizeMaxForget₂AddCommMon
       (FilteredColimits.colimitCoconeIsColimit.{u, v, w} F)
       (AddCommMonCat.FilteredColimits.colimitCoconeIsColimit.{v, u}
         (F ⋙ forget₂ (SemimoduleCat.{max v u} R) AddCommMonCat.{max v u}))⟩
+
 /-- `forget₂ (SemimoduleCat.{u} R) AddCommMonCat.{u}` preserves filtered colimits. -/
 noncomputable instance instPreservesFilteredColimitsForget₂AddCommMon :
     PreservesFilteredColimits (forget₂ (SemimoduleCat.{u} R) AddCommMonCat.{u}) :=
   instPreservesFilteredColimitsOfSizeMaxForget₂AddCommMon.{u, u, w}
+
 /-- `forget₂ (SemimoduleCat.{u} R) AddCommMonCat.{u}` preserves `{t, v}`-filtered colimits. -/
 noncomputable instance instPreservesFilteredColimitsOfSizeForget₂AddCommMon
     [UnivLE.{t, u}] [UnivLE.{v, u}] :
     PreservesFilteredColimitsOfSize.{t, v} (forget₂ (SemimoduleCat.{u} R) AddCommMonCat.{u}) :=
   preservesFilteredColimitsOfSize_of_univLE.{u, u, t, v}
     (forget₂ (SemimoduleCat.{u} R) AddCommMonCat.{u})
+
 /-- `forget (SemimoduleCat.{u} R)` preserves all filtered colimits. -/
 noncomputable instance instPreservesFilteredColimitsForget :
     PreservesFilteredColimits (forget (SemimoduleCat.{u} R)) :=
   Limits.comp_preservesFilteredColimits
     (forget₂ (SemimoduleCat.{u} R) AddCommMonCat.{u}) (forget AddCommMonCat.{u})
+
 /-- `forget (SemimoduleCat.{u} R)` preserves `{t, v}`-filtered colimits. -/
 noncomputable instance instPreservesFilteredColimitsOfSizeForget [UnivLE.{t, u}] [UnivLE.{v, u}] :
     PreservesFilteredColimitsOfSize.{t, v} (forget (SemimoduleCat.{u} R)) :=
   preservesFilteredColimitsOfSize_of_univLE.{u, u, t, v} (forget (SemimoduleCat.{u} R))
+
 /-- `forget (SemimoduleCat.{max v u} R)` preserves `{v, v}`-filtered colimits. -/
 noncomputable instance instPreservesFilteredColimitsOfSizeMaxForget :
     PreservesFilteredColimitsOfSize.{v, v} (forget (SemimoduleCat.{max v u} R)) :=
   SemimoduleCat.instPreservesFilteredColimitsOfSizeForget.{v, max v u, v, w}
+
 /-- `forget (SemimoduleCat.{u} R)` reflects all filtered colimits. -/
 instance instReflectsFilteredColimitsForget :
     ReflectsFilteredColimits (forget (SemimoduleCat.{u} R)) where
@@ -452,6 +527,7 @@ theorem iff_exists_quotient :
     Module.IsFinitelyPresented R M ↔ ∃ (n m : ℕ) (u v : Fin m → (Fin n → R)),
       Nonempty ((ModuleCon.moduleConGen R fun x y ↦ ∃ j, x = u j ∧ y = v j).Quotient ≃ₗ[R] M) :=
   ⟨fun h ↦ h.out, fun h ↦ ⟨h⟩⟩
+
 /-- Every finitely presented `R`-semimodule is finitely generated. -/
 instance instFinite [h : Module.IsFinitelyPresented R M] : Module.Finite R M := by
   obtain ⟨n, m, u, v, ⟨e⟩⟩ := h.out
@@ -459,14 +535,17 @@ instance instFinite [h : Module.IsFinitelyPresented R M] : Module.Finite R M := 
   have : Module.Finite R c.Quotient :=
     Module.Finite.of_surjective c.mkLinearMap c.mkLinearMap_surjective
   exact Module.Finite.equiv e
+
 /-- Transfer `Module.IsFinitelyPresented` along an `R`-linear equivalence. -/
 theorem of_equiv [h : Module.IsFinitelyPresented R M] (e : M ≃ₗ[R] N) :
     Module.IsFinitelyPresented R N :=
   let ⟨n, m, u, v, ⟨e₀⟩⟩ := h.out; ⟨⟨n, m, u, v, ⟨e₀.trans e⟩⟩⟩
+
 /-- Invariance of `Module.IsFinitelyPresented` under `R`-linear equivalence. -/
 theorem equiv_iff (e : M ≃ₗ[R] N) :
     Module.IsFinitelyPresented R M ↔ Module.IsFinitelyPresented R N :=
   ⟨fun _ ↦ of_equiv e, fun _ ↦ of_equiv e.symm⟩
+
 /-- Finite product `Fin n → R` is finitely presented over `R` (with `0` relations). -/
 instance instPiFin (n : ℕ) : Module.IsFinitelyPresented R (Fin n → R) :=
   let r : (Fin n → R) → (Fin n → R) → Prop :=
@@ -477,15 +556,18 @@ instance instPiFin (n : ℕ) : Module.IsFinitelyPresented R (Fin n → R) :=
     left_inv := fun q ↦ by
       obtain ⟨_, rfl⟩ := (ModuleCon.moduleConGen R r).mkLinearMap_surjective q; rfl
     right_inv := fun _ ↦ rfl }⟩⟩⟩
+
 /-- The regular `R`-semimodule `R` is finitely presented over `R`. -/
 instance instSelf : Module.IsFinitelyPresented R R :=
   of_equiv (LinearEquiv.funUnique (Fin 1) R R)
+
 /-- Every finite free `R`-semimodule is finitely presented over `R`. -/
 theorem of_free_finite [Module.Free R M] [Module.Finite R M] : Module.IsFinitelyPresented R M := by
   let b := Module.Free.chooseBasis R M
   let _ : Fintype (Module.Free.ChooseBasisIndex R M) := Module.Free.ChooseBasisIndex.fintype R M
   let e₁ := b.repr.trans (Finsupp.linearEquivFunOnFinite R R _)
   exact of_equiv (e₁.trans (LinearEquiv.funCongrLeft R R (Fintype.equivFin _).symm)).symm
+
 /-- Binary products of finitely presented `R`-semimodules are finitely presented. -/
 instance instProd [hM : Module.IsFinitelyPresented R M] [hN : Module.IsFinitelyPresented R N] :
     Module.IsFinitelyPresented R (M × N) := by
@@ -610,6 +692,7 @@ theorem Module.IsFinitelyPresented.iff_exists_coequalizer {R : Type u} [Semiring
       fun s _ hm ↦ SemimoduleCat.hom_ext <| ModuleCon.hom_ext <| LinearMap.ext fun x ↦
         congrArg (fun k : SemimoduleCat.of R (Fin n → R) ⟶ s.pt ↦ k.hom x) hm
     exact ⟨⟨n, m, u, v, ⟨(hcC.coconePointUniqueUpToIso hc).toLinearEquivₛ⟩⟩⟩
+
 /-- Over any ring `R` and `R`-module `M`, congruence-based `Module.IsFinitelyPresented R M` agrees
 with Mathlib's kernel-based `Module.FinitePresentation R M`. -/
 theorem Module.isFinitelyPresented_iff_finitePresentation {R : Type*} [Ring R] {M : Type*}
@@ -705,6 +788,7 @@ theorem preservesColimit_coyoneda_of_finite_of_mono {J : Type u} [SmallCategory 
     have hinj := (mono_iff_injective (c.ι.app i)).mp inferInstance
     exact hom_ext <| LinearMap.ext fun z ↦
       hinj (congrArg (fun g : M ⟶ c.pt ↦ g.hom z) (show f₁ ≫ c.ι.app i = f₂ ≫ c.ι.app i from h₁₂))
+
 /-- Directed diagram of finitely generated `R`-submodules of `M : SemimoduleCat.{u} R`. -/
 def fgSubmoduleDiagram (M : SemimoduleCat.{u} R) :
     { P : Submodule R M // P.FG } ⥤ SemimoduleCat.{u} R where
@@ -712,19 +796,23 @@ def fgSubmoduleDiagram (M : SemimoduleCat.{u} R) :
   map h := ofHom (Submodule.inclusion (leOfHom h))
   map_id _ := hom_ext <| LinearMap.ext fun _ ↦ rfl
   map_comp _ _ := hom_ext <| LinearMap.ext fun _ ↦ rfl
+
 /-- Transition morphisms of `fgSubmoduleDiagram M` are monomorphisms. -/
 instance instMonoFgSubmoduleDiagramMap (M : SemimoduleCat.{u} R)
     {P Q : { P : Submodule R M // P.FG }} (h : P ⟶ Q) : Mono ((fgSubmoduleDiagram M).map h) :=
   (mono_iff_injective _).mpr (Submodule.inclusion_injective (leOfHom h))
+
 /-- Canonical cocone on `fgSubmoduleDiagram M` with apex `M` and submodule inclusions as legs. -/
 def fgSubmoduleCocone (M : SemimoduleCat.{u} R) : Cocone (fgSubmoduleDiagram M) where
   pt := M
   ι := { app := fun P ↦ ofHom P.1.subtype
          naturality := fun _ _ _ ↦ hom_ext <| LinearMap.ext fun _ ↦ rfl }
+
 /-- Legs of `fgSubmoduleCocone M` are monomorphisms. -/
 instance instMonoFgSubmoduleCoconeApp (M : SemimoduleCat.{u} R)
     (P : { P : Submodule R M // P.FG }) : Mono ((fgSubmoduleCocone M).ι.app P) :=
   (mono_iff_injective _).mpr P.1.injective_subtype
+
 /-- `M` is the filtered colimit of its finitely generated submodules `fgSubmoduleDiagram M`. -/
 noncomputable def fgSubmoduleCoconeIsColimit (M : SemimoduleCat.{u} R) :
     IsColimit (fgSubmoduleCocone M) :=
@@ -734,6 +822,7 @@ noncomputable def fgSubmoduleCoconeIsColimit (M : SemimoduleCat.{u} R) :
       (fun x : M ↦ ⟨⟨Submodule.span R {x}, Submodule.fg_span_singleton x⟩,
         ⟨x, Submodule.subset_span rfl⟩, rfl⟩)
       fun P _ _ hxy ↦ ⟨P, 𝟙 P, Subtype.ext hxy⟩
+
 /-- Filtered-colimit-of-monomorphisms criterion for finite generation in `SemimoduleCat.{u} R`. -/
 theorem finite_iff_preservesFilteredColimits_mono (M : SemimoduleCat.{u} R) :
     Module.Finite R M ↔
@@ -749,6 +838,7 @@ theorem finite_iff_preservesFilteredColimits_mono (M : SemimoduleCat.{u} R) :
     (fun x _ ↦ (show (g.hom x).1 = x from congrArg (fun k : M ⟶ M ↦ k.hom x) hg) ▸ (g.hom x).2)
     le_top
   exact ⟨htop ▸ P.2⟩
+
 /-- The regular object `of R R` is finitely presentable (compact) in `SemimoduleCat.{u} R`. -/
 theorem isFinitelyPresentable_self : IsFinitelyPresentable.{u} (of R R) := by
   rw [isFinitelyPresentable_iff_preservesFilteredColimits]
@@ -758,6 +848,7 @@ theorem isFinitelyPresentable_self : IsFinitelyPresentable.{u} (of R R) := by
                hom_inv_id := by ext f; exact hom_ext <| LinearMap.ext_ring <| one_smul R (f.hom 1)
                inv_hom_id := by ext n; exact one_smul R n }) fun _ ↦ by ext; rfl
   exact ⟨fun _ _ _ ↦ preservesColimitsOfShape_of_natIso isoForget.symm⟩
+
 /-- Every finite free object `of R (Fin n → R)` is finitely presentable in `SemimoduleCat.{u} R`. -/
 theorem isFinitelyPresentable_piFin (n : ℕ) : IsFinitelyPresentable.{u} (of R (Fin n → R)) := by
   have : ∀ k : Discrete (Fin n),
@@ -775,6 +866,7 @@ theorem isFinitelyPresentable_piFin (n : ℕ) : IsFinitelyPresentable.{u} (of R 
           (fun j ↦ (s.inj j).hom) i r).symm
   exact isCardinalPresentable_of_isColimit' fan hfan Cardinal.aleph0
     (by rw [hasCardinalLT_aleph0_iff]; infer_instance)
+
 /-- Compactness characterization (`\label{thm:semimodule-fp-compact}`): for `R : Type u` and
 `M : SemimoduleCat.{u} R`, `Module.IsFinitelyPresented R M ↔ IsFinitelyPresentable.{u} M`. -/
 theorem isFinitelyPresented_iff_isFinitelyPresentable (M : SemimoduleCat.{u} R) :
@@ -890,10 +982,13 @@ variable {R : Type u} [CommSemiring R]
   map f := ofHom (LinearMap.llcomp R M _ _ f.hom)
   map_id _ := hom_ext <| LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl
   map_comp _ _ := hom_ext <| LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl
+
 theorem internalHom_obj_def (M N : SemimoduleCat.{u} R) :
     (internalHom M).obj N = of R (M →ₗ[R] N) := rfl
+
 @[simp] theorem internalHom_map_apply {M N P : SemimoduleCat.{u} R} (f : N ⟶ P) (g : M →ₗ[R] N)
     (m : M) : DFunLike.coe (F := M →ₗ[R] P) (((internalHom M).map f).hom g) m = f.hom (g m) := rfl
+
 /-- Natural hom-set bijection `(M ⊗ N ⟶ P) ≃ (N ⟶ (internalHom M).obj P)`. -/
 def monoidalClosedHomEquiv (M N P : SemimoduleCat.{u} R) :
     ((tensorLeft M).obj N ⟶ P) ≃ (N ⟶ (internalHom M).obj P) where
@@ -901,13 +996,16 @@ def monoidalClosedHomEquiv (M N P : SemimoduleCat.{u} R) :
   invFun f := (β_ M N).hom ≫ ofHom (TensorProduct.lift (show N →ₗ[R] M →ₗ[R] P from f.hom))
   left_inv _ := hom_ext <| TensorProduct.ext' fun _ _ ↦ rfl
   right_inv _ := hom_ext <| LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl
+
 @[simp] theorem monoidalClosedHomEquiv_apply (M N P : SemimoduleCat.{u} R) (f : M ⊗ N ⟶ P) (n : N)
     (m : M) : dsimp% DFunLike.coe (F := M →ₗ[R] P) ((monoidalClosedHomEquiv M N P f).hom n) m =
       f.hom (m ⊗ₜ[R] n) := rfl
+
 @[simp] theorem monoidalClosedHomEquiv_symm_tmul (M N P : SemimoduleCat.{u} R)
     (g : N ⟶ (internalHom M).obj P) (m : M) (n : N) :
     dsimp% ((monoidalClosedHomEquiv M N P).symm g).hom (m ⊗ₜ[R] n) =
       DFunLike.coe (F := M →ₗ[R] P) (g.hom n) m := rfl
+
 /-- Closed symmetric monoidal structure on `SemimoduleCat.{u} R` over any `[CommSemiring R]`. -/
 instance instMonoidalClosed : MonoidalClosed (SemimoduleCat.{u} R) where
   closed M := { rightAdj := internalHom M
@@ -917,28 +1015,35 @@ instance instMonoidalClosed : MonoidalClosed (SemimoduleCat.{u} R) where
                       hom_ext <| TensorProduct.ext' fun _ _ ↦ rfl
                     homEquiv_naturality_right := fun _ _ ↦
                       hom_ext <| LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl } }
+
 /-- Object action of the internal hom `(ihom M).obj N = of R (M →ₗ[R] N)`. -/
 @[simp] theorem ihom_obj (M N : SemimoduleCat.{u} R) : (ihom M).obj N = of R (M →ₗ[R] N) := rfl
+
 @[simp] theorem ihom_map_apply {M N P : SemimoduleCat.{u} R} (f : N ⟶ P) (g : M →ₗ[R] N) (m : M) :
     dsimp% DFunLike.coe (F := M →ₗ[R] P) (((ihom M).map f).hom g) m = f.hom (g m) := rfl
+
 /-- Pointwise formula for currying `f : M ⊗ N ⟶ P` in `SemimoduleCat.{u} R`. -/
 @[simp] theorem monoidalClosed_curry {M N P : SemimoduleCat.{u} R} (f : M ⊗ N ⟶ P) (y : N)
     (x : M) :
     dsimp% DFunLike.coe (F := M →ₗ[R] P) ((MonoidalClosed.curry f).hom y) x =
       f.hom (x ⊗ₜ[R] y) := rfl
+
 /-- Action of `MonoidalClosed.uncurry f` on pure tensors `x ⊗ₜ[R] y` in `SemimoduleCat.{u} R`. -/
 @[simp] theorem monoidalClosed_uncurry {M N P : SemimoduleCat.{u} R}
     (f : N ⟶ M ⟶[SemimoduleCat.{u} R] P) (x : M) (y : N) :
     (MonoidalClosed.uncurry f).hom (x ⊗ₜ[R] y) =
       DFunLike.coe (F := M →ₗ[R] P) (f.hom y) x := rfl
+
 @[simp] theorem ihom_ev_app_tmul (M N : SemimoduleCat.{u} R) (m : M) (g : M →ₗ[R] N) :
     dsimp% ((ihom.ev M).app N).hom (m ⊗ₜ[R] g) = g m := by
   rw [← MonoidalClosed.uncurry_id_eq_ev]; exact monoidalClosed_uncurry (𝟙 _) m g
+
 /-- Explicit formula for the evaluation counit `(ihom.ev M).app N : M ⊗ Hom_R(M, N) ⟶ N`. -/
 theorem ihom_ev_app (M N : SemimoduleCat.{u} R) :
     (ihom.ev M).app N =
       ofHom (TensorProduct.lift (LinearMap.id : (M →ₗ[R] N) →ₗ[R] M →ₗ[R] N).flip) :=
   hom_ext <| TensorProduct.ext' fun m g ↦ ihom_ev_app_tmul M N m g
+
 /-- Explicit formula for the coevaluation unit `(ihom.coev M).app N : N ⟶ Hom_R(M, M ⊗ N)`. -/
 @[simp] theorem ihom_coev_app (M N : SemimoduleCat.{u} R) :
     (ihom.coev M).app N = ofHom (TensorProduct.mk R M N).flip := rfl
@@ -953,6 +1058,7 @@ theorem exists_nontrivial_isFinitelyPresented_nat :
     ∃ M : SemimoduleCat.{0} ℕ, Nontrivial M ∧ Module.IsFinitelyPresented ℕ M ∧
       IsFinitelyPresentable.{0} M :=
   ⟨of ℕ (Fin 2 → ℕ), inferInstance, inferInstance, isFinitelyPresentable_piFin 2⟩
+
 /-- Negative witness: `ℕ →₀ ℕ` is NOT finitely presented over `ℕ` (nor compact in
 `SemimoduleCat.{0} ℕ`). -/
 theorem exists_nontrivial_not_isFinitelyPresented_nat :
@@ -964,6 +1070,7 @@ theorem exists_nontrivial_not_isFinitelyPresented_nat :
       (Module.Finite.finite_basis (Finsupp.basisSingleOne (R := ℕ) (ι := ℕ)))
   exact ⟨of ℕ (ℕ →₀ ℕ), inferInstance, hnotfp,
     mt (isFinitelyPresented_iff_isFinitelyPresentable (of ℕ (ℕ →₀ ℕ))).mpr hnotfp⟩
+
 /-- Non-vacuity witness for the internal hom in `SemimoduleCat.{0} ℕ`. -/
 theorem nontrivial_ihom_nat : Nontrivial ((ihom (of ℕ ℕ)).obj (of ℕ ℕ)) :=
   ⟨⟨(LinearMap.id : ℕ →ₗ[ℕ] ℕ), (0 : ℕ →ₗ[ℕ] ℕ), fun h ↦

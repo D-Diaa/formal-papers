@@ -60,34 +60,51 @@ section NoBot
 variable {T : Type*} [PartialOrder T]
 /-- A node $t$ is a *successor* if `Set.Iio t` has a greatest element. -/
 def IsSucc (t : T) : Prop := ∃ p : T, IsGreatest (Set.Iio t) p
+
 lemma isSucc_iff {t : T} :
     IsSucc t ↔ ∃ p : T, IsGreatest (Set.Iio t) p := Iff.rfl
+
 /-- A node $t$ is a *limit* if it is not a successor. -/
 def IsLimit (t : T) : Prop := ¬ IsSucc t
+
 lemma isLimit_iff {t : T} : IsLimit t ↔ ¬ IsSucc t := Iff.rfl
+
 /-- The immediate predecessor of a successor node $t$. -/
 noncomputable def pred {t : T} (ht : IsSucc t) : T := ht.choose
+
 theorem pred_isGreatest {t : T} (ht : IsSucc t) : IsGreatest (Set.Iio t) (pred ht) := ht.choose_spec
+
 theorem pred_lt {t : T} (ht : IsSucc t) : pred ht < t := ht.choose_spec.1
+
 theorem pred_le {t : T} (ht : IsSucc t) : pred ht ≤ t := (pred_lt ht).le
+
 theorem le_pred_iff_lt {t : T} (ht : IsSucc t) {x : T} : x ≤ pred ht ↔ x < t :=
   ⟨fun h ↦ h.trans_lt (pred_lt ht), fun h ↦ ht.choose_spec.2 h⟩
+
 theorem pred_covBy {t : T} (ht : IsSucc t) : pred ht ⋖ t :=
   ⟨pred_lt ht, fun _ h1 h2 ↦ h1.not_ge ((le_pred_iff_lt ht).mpr h2)⟩
+
 theorem pred_eq_of_covBy {t p : T} (ht : IsSucc t) (hcov : p ⋖ t) : pred ht = p :=
   ((le_pred_iff_lt ht).mpr hcov.lt).eq_or_lt.elim Eq.symm fun hlt ↦ (hcov.2 hlt (pred_lt ht)).elim
+
 /-- A node $s$ is a *child* of $v$ if $s$ is a successor with immediate predecessor $v$. -/
 def IsChild (v s : T) : Prop := ∃ hs : IsSucc s, pred hs = v
+
 lemma isChild_def (v s : T) : IsChild v s = ∃ hs : IsSucc s, pred hs = v := by rfl
+
 /-- A *high-ray* of $T$ is a nonempty down-closed chain without a maximum. -/
 def IsHighRay (ρ : Set T) : Prop :=
   ρ.Nonempty ∧ IsLowerSet ρ ∧ IsChain (· ≤ ·) ρ ∧ ∀ x ∈ ρ, ∃ y ∈ ρ, x < y
+
 lemma isHighRay_iff {ρ : Set T} :
     IsHighRay ρ ↔ ρ.Nonempty ∧ IsLowerSet ρ ∧ IsChain (· ≤ ·) ρ ∧ ∀ x ∈ ρ, ∃ y ∈ ρ, x < y :=
   Iff.rfl
+
 /-- A node $t$ is a *top* of a high-ray $\rho$ if $t \notin \rho$ and `Set.Iio t = ρ`. -/
 def IsTop (ρ : Set T) (t : T) : Prop := t ∉ ρ ∧ Set.Iio t = ρ
+
 lemma isTop_iff {ρ : Set T} {t : T} : IsTop ρ t ↔ t ∉ ρ ∧ Set.Iio t = ρ := Iff.rfl
+
 theorem IsTop.isLimit {ρ : Set T} {t : T} (hρ : IsHighRay ρ) (ht : IsTop ρ t) : IsLimit t :=
   fun hs ↦ let ⟨_, hy, hpy⟩ := hρ.2.2.2 _ (ht.2.subset (pred_lt hs))
     hpy.not_ge ((le_pred_iff_lt hs).mpr (ht.2.symm.subset hy))
@@ -96,15 +113,19 @@ end NoBot
 /-- An order tree is *Hausdorff* if every high-ray has at most one top. -/
 def IsHausdorff (T : Type*) [PartialOrder T] : Prop :=
   ∀ ρ : Set T, IsHighRay ρ → Set.Subsingleton {t : T | IsTop ρ t}
+
 lemma isHausdorff_iff {T : Type*} [PartialOrder T] :
     IsHausdorff T ↔ ∀ ρ : Set T, IsHighRay ρ → Set.Subsingleton {t : T | IsTop ρ t} := Iff.rfl
 
 section WithBot
 variable {T : Type*} [PartialOrder T] [OrderBot T]
 theorem isLimit_bot : IsLimit (⊥ : T) := fun ⟨_, hp, _⟩ ↦ not_lt_bot hp
+
 theorem isSucc_ne_bot {t : T} (ht : IsSucc t) : t ≠ ⊥ := fun h ↦ isLimit_bot (h ▸ ht)
+
 theorem IsHighRay.bot_mem {ρ : Set T} (hρ : IsHighRay ρ) : (⊥ : T) ∈ ρ :=
   let ⟨_, hx⟩ := hρ.1; hρ.2.1 bot_le hx
+
 theorem IsTop.ne_bot {ρ : Set T} {t : T} (hρ : IsHighRay ρ) (ht : IsTop ρ t) : t ≠ ⊥ :=
   (ht.2.symm.subset hρ.bot_mem : (⊥ : T) < t).ne'
 
@@ -113,23 +134,29 @@ variable [IsOrderTree T]
 /-- Any two elements below a common upper bound in an order tree are comparable. -/
 theorem IsOrderTree.le_or_le_of_le {a b t : T} (ha : a ≤ t) (hb : b ≤ t) : a ≤ b ∨ b ≤ a :=
   (eq_or_ne a b).elim (fun h ↦ .inl h.le) (IsOrderTree.isChain_Iic t ha hb)
+
 theorem IsOrderTree.isChain_Iio (t : T) : IsChain (· ≤ ·) (Set.Iio t) :=
   (IsOrderTree.isChain_Iic t).mono Set.Iio_subset_Iic_self
+
 /-- The strict order on an order tree is well-founded. -/
 theorem IsOrderTree.wellFounded_lt : WellFounded ((· < ·) : T → T → Prop) :=
   WellFounded.wellFounded_iff_has_min.mpr fun S ⟨t, ht⟩ ↦
     let ⟨m, hmS, hmin⟩ :=
       (IsOrderTree.isWF_Iic t).has_min {x : Set.Iic t | x.1 ∈ S} ⟨⟨t, le_rfl⟩, ht⟩
     ⟨m.1, hmS, fun x hxS hxm ↦ hmin ⟨x, hxm.le.trans m.2⟩ hxS hxm⟩
+
 scoped instance IsOrderTree.instWellFoundedLT : WellFoundedLT T :=
   ⟨IsOrderTree.wellFounded_lt.apply⟩
+
 theorem isSucc_iff_exists_covBy {t : T} : IsSucc t ↔ ∃ p : T, p ⋖ t :=
   ⟨fun ht ↦ ⟨pred ht, pred_covBy ht⟩, fun ⟨p, hcov⟩ ↦ ⟨p, hcov.lt, fun _ hx ↦
     (IsOrderTree.le_or_le_of_le hx.le hcov.lt.le).elim id fun hle ↦
       hle.eq_or_lt.elim (fun h ↦ h.symm.le) fun hlt ↦ (hcov.2 hlt hx).elim⟩⟩
+
 theorem isChild_iff_covBy {v s : T} : IsChild v s ↔ v ⋖ s :=
   ⟨fun ⟨hs, hv⟩ ↦ hv ▸ pred_covBy hs, fun hcov ↦
     ⟨isSucc_iff_exists_covBy.mpr ⟨v, hcov⟩, pred_eq_of_covBy _ hcov⟩⟩
+
 /-- If $v < y$ in an order tree, there is a unique child $s$ of $v$ with $s \le y$. -/
 theorem existsUnique_child_le_of_lt {v y : T} (h : v < y) : ∃! s : T, IsChild v s ∧ s ≤ y := by
   obtain ⟨s, hvs, hmin⟩ :=
@@ -140,6 +167,7 @@ theorem existsUnique_child_le_of_lt {v y : T} (h : v < y) : ∃! s : T, IsChild 
   exact (IsOrderTree.le_or_le_of_le s.2 hs'y).elim
     (fun hle ↦ hle.eq_or_lt.elim Eq.symm fun hlt ↦ (hcov'.2 hvs hlt).elim)
     (fun hle ↦ hle.eq_or_lt.elim id fun hlt ↦ (hcov.2 hcov'.lt hlt).elim)
+
 /-- Nodes above two distinct children of the same parent are incomparable. -/
 theorem not_le_of_isChild_ne {v s₁ s₂ a b : T} (h1 : IsChild v s₁) (h2 : IsChild v s₂)
     (hne : s₁ ≠ s₂) (ha : a ∈ Set.Ici s₁) (hb : b ∈ Set.Ici s₂) : ¬ a ≤ b ∧ ¬ b ≤ a :=
@@ -148,13 +176,16 @@ theorem not_le_of_isChild_ne {v s₁ s₂ a b : T} (h1 : IsChild v s₁) (h2 : I
     hne' ((existsUnique_child_le_of_lt ((isChild_iff_covBy.mp hc₂).lt.trans_le hy)).unique
       ⟨hc₁, hx.trans hxy⟩ ⟨hc₂, hy⟩)
   ⟨aux h1 h2 hne ha hb, aux h2 h1 hne.symm hb ha⟩
+
 theorem IsHighRay.exists_isChild_mem {ρ : Set T} (hρ : IsHighRay ρ) {x : T} (hx : x ∈ ρ) :
     ∃ s ∈ ρ, IsChild x s :=
   let ⟨_, hy, hxy⟩ := hρ.2.2.2 x hx; let ⟨s, ⟨hs, hsy⟩, _⟩ := existsUnique_child_le_of_lt hxy
   ⟨s, hρ.2.1 hsy hy, hs⟩
+
 theorem IsHighRay.exists_isSucc_gt {ρ : Set T} (hρ : IsHighRay ρ) {x : T} (hx : x ∈ ρ) :
     ∃ s ∈ ρ, IsSucc s ∧ x < s :=
   let ⟨s, hsρ, hs, h⟩ := hρ.exists_isChild_mem hx; ⟨s, hsρ, hs, h ▸ pred_lt hs⟩
+
 /-- If $v \notin \rho$ lies above every element of a high-ray $\rho$, then the least element of
 `Set.Iic v \ ρ` is a top of $\rho$ below $v$. -/
 theorem exists_isTop_le_of_subset_Iio {ρ : Set T} (hρ : IsHighRay ρ) {v : T} (hv : v ∉ ρ)
@@ -173,6 +204,7 @@ end Props
 def lowerSetOrderBot {P : Set T} (hbot : (⊥ : T) ∈ P) : OrderBot P where
   bot := ⟨⊥, hbot⟩
   bot_le _ := bot_le
+
 /-- Any subset of an order tree carrying `OrderBot` is itself an order tree. -/
 theorem isOrderTree_subtype [IsOrderTree T] {P : Set T} [OrderBot P] : IsOrderTree P where
   isChain_Iic t _ ha _ hb hne := IsOrderTree.isChain_Iic t.1 ha hb (fun h ↦ hne (Subtype.ext h))
@@ -186,13 +218,16 @@ variable {P : Set T}
 theorem isSucc_subtype_iff (hP : IsLowerSet P) {x : P} : IsSucc x ↔ IsSucc x.1 :=
   ⟨fun ⟨p, hp1, hp2⟩ ↦ ⟨p.1, hp1, fun y hy ↦ hp2 (show (⟨y, hP hy.le x.2⟩ : P) < x from hy)⟩,
    fun ⟨p, hp1, hp2⟩ ↦ ⟨⟨p, hP hp1.le x.2⟩, hp1, fun _ hy ↦ hp2 hy⟩⟩
+
 theorem isLimit_subtype_iff (hP : IsLowerSet P) {x : P} : IsLimit x ↔ IsLimit x.1 :=
   not_congr (isSucc_subtype_iff hP)
+
 theorem pred_subtype_val (hP : IsLowerSet P) {x : P} (hx : IsSucc x) :
     (pred hx).1 = pred ((isSucc_subtype_iff hP).mp hx) :=
   let hx' := (isSucc_subtype_iff hP).mp hx
   le_antisymm ((le_pred_iff_lt hx').mpr (pred_lt hx))
     ((le_pred_iff_lt hx).mpr (show (⟨pred hx', hP (pred_le hx') x.2⟩ : P) < x from pred_lt hx'))
+
 theorem isHighRay_subtype_iff (hP : IsLowerSet P) {ρ : Set P} :
     IsHighRay ρ ↔ IsHighRay (Subtype.val '' ρ) :=
   ⟨fun ⟨⟨x, hx⟩, hlow, hch, hnm⟩ ↦ ⟨⟨x.1, x, hx, rfl⟩,
@@ -204,6 +239,7 @@ theorem isHighRay_subtype_iff (hP : IsLowerSet P) {ρ : Set P} :
       fun b _ hab hb ↦ let ⟨_, hc, hce⟩ := hlow hab ⟨b, hb, rfl⟩; Subtype.ext hce ▸ hc,
       fun a ha b hb hne ↦ hch ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩ (fun h ↦ hne (Subtype.ext h)),
       fun a ha ↦ let ⟨_, ⟨b, hb, rfl⟩, hab⟩ := hnm a.1 ⟨a, ha, rfl⟩; ⟨b, hb, hab⟩⟩⟩
+
 theorem isTop_subtype_iff (hP : IsLowerSet P) {ρ : Set P} {t : P} :
     IsTop ρ t ↔ IsTop (Subtype.val '' ρ) t.1 :=
   ⟨fun ⟨htρ, hIio⟩ ↦ ⟨fun ⟨_, hx, hxt⟩ ↦ htρ (Subtype.ext hxt ▸ hx), Set.ext fun y ↦
@@ -212,6 +248,7 @@ theorem isTop_subtype_iff (hP : IsLowerSet P) {ρ : Set P} {t : P} :
    fun ⟨htρ, hIio⟩ ↦ ⟨fun h ↦ htρ ⟨t, h, rfl⟩, Set.ext fun x ↦
     ⟨fun hxt ↦ let ⟨_, hy, hyx⟩ := hIio.subset (show x.1 < t.1 from hxt); Subtype.ext hyx ▸ hy,
      fun hx ↦ hIio.symm.subset ⟨x, hx, rfl⟩⟩⟩⟩
+
 /-- Every down-closed subset of a Hausdorff poset is Hausdorff. -/
 theorem isHausdorff_subtype (hT : IsHausdorff T) {P : Set T} (hP : IsLowerSet P) :
     IsHausdorff P := fun _ hρ _ ht₁ _ ht₂ ↦ Subtype.ext (hT _ ((isHighRay_subtype_iff hP).mp hρ)
@@ -231,12 +268,16 @@ variable {V : Type*} {G : SimpleGraph V}
 /-- External vertex boundary $N(X)$: vertices outside $X$ having a neighbour in $X$. -/
 @[expose] def setVertexBoundary (G : SimpleGraph V) (X : Set V) : Set V :=
   {u : V | u ∉ X ∧ ∃ v ∈ X, G.Adj u v}
+
 lemma setVertexBoundary_eq_setOf (G : SimpleGraph V) (X : Set V) :
     setVertexBoundary G X = {u : V | u ∉ X ∧ ∃ v ∈ X, G.Adj u v} := rfl
+
 @[grind =] lemma mem_setVertexBoundary_iff {X : Set V} {u : V} :
     u ∈ setVertexBoundary G X ↔ u ∉ X ∧ ∃ v ∈ X, G.Adj u v := Iff.rfl
+
 theorem setVertexBoundary_disjoint (X : Set V) : Disjoint (setVertexBoundary G X) X :=
   Set.disjoint_left.mpr fun _ hu ↦ hu.1
+
 /-- If $X$ induces a connected subgraph, then $X$ is a single component of $G - N(X)$. -/
 theorem componentComplMk_eq_set_of_connected {X : Set V} (hconn : (G.induce X).Connected)
     {u : V} (hu : u ∈ X) :
@@ -259,23 +300,30 @@ variable {T : Type*} [PartialOrder T] {G : SimpleGraph T}
 below every vertex. -/
 def IsTGraph (G : SimpleGraph T) : Prop :=
   (∀ ⦃u v : T⦄, G.Adj u v → u ≤ v ∨ v ≤ u) ∧ ∀ t : T, ∀ x < t, ∃ y : T, x ≤ y ∧ y < t ∧ G.Adj y t
+
 lemma isTGraph_def (G : SimpleGraph T) : IsTGraph G =
     ((∀ ⦃u v : T⦄, G.Adj u v → u ≤ v ∨ v ≤ u) ∧
       ∀ t : T, ∀ x < t, ∃ y : T, x ≤ y ∧ y < t ∧ G.Adj y t) := by rfl
+
 lemma isTGraph_iff : IsTGraph G ↔
     (∀ ⦃u v : T⦄, G.Adj u v → u ≤ v ∨ v ≤ u) ∧
     ∀ t : T, ∀ x < t, ∃ y : T, x ≤ y ∧ y < t ∧ G.Adj y t := Iff.rfl
+
 theorem IsTGraph.adj_comparable (hG : IsTGraph G) {u v : T} (h : G.Adj u v) : u ≤ v ∨ v ≤ u :=
   hG.1 h
+
 theorem IsTGraph.adj_pred_of_isSucc (hG : IsTGraph G) {s : T} (hs : IsSucc s) :
     G.Adj (pred hs) s :=
   let ⟨_, hpy, hys, hadj⟩ := hG.2 s (pred hs) (pred_lt hs)
   le_antisymm ((le_pred_iff_lt hs).mpr hys) hpy ▸ hadj
+
 /-- A $T$-graph has *finite adhesion* if $N(\uparrow s)$ is finite for every successor $s$. -/
 @[expose] def HasFiniteAdhesion (G : SimpleGraph T) : Prop :=
   ∀ s : T, IsSucc s → (setVertexBoundary G (Set.Ici s)).Finite
+
 lemma hasFiniteAdhesion_def (G : SimpleGraph T) : HasFiniteAdhesion G =
     (∀ s : T, IsSucc s → (setVertexBoundary G (Set.Ici s)).Finite) := rfl
+
 lemma hasFiniteAdhesion_iff : HasFiniteAdhesion G ↔
     ∀ s : T, IsSucc s → (setVertexBoundary G (Set.Ici s)).Finite := Iff.rfl
 end TGraphDefs
@@ -294,6 +342,7 @@ theorem IsTGraph.connected_induce_Icc (hG : IsTGraph G) {s t : T} (hst : s ≤ t
         let ⟨y, hsy, hyz, hadj⟩ := hG.2 z s hsz
         (ih y hyz ⟨hsy, hyz.le.trans hz.2⟩).trans (Adj.reachable hadj)
   (connected_iff _).mpr ⟨fun u v ↦ (hreach u.1 u.2).symm.trans (hreach v.1 v.2), ⟨⟨s, le_rfl, hst⟩⟩⟩
+
 /-- **(K1)** Every up-closure `Set.Ici s` in a $T$-graph induces a connected subgraph. -/
 theorem IsTGraph.connected_induce_Ici (hG : IsTGraph G) (s : T) :
     (G.induce (Set.Ici s)).Connected :=
@@ -301,12 +350,14 @@ theorem IsTGraph.connected_induce_Ici (hG : IsTGraph G) (s : T) :
     let ⟨p⟩ := (hG.connected_induce_Icc x.2) ⟨s, le_rfl, x.2⟩ ⟨x.1, x.2, le_rfl⟩
     (p.map (⟨fun z ↦ ⟨z.1, z.2.1⟩, id⟩ : _ →g G.induce (Set.Ici s))).reachable
   (connected_iff _).mpr ⟨fun u v ↦ (f u).symm.trans (f v), ⟨⟨s, le_rfl⟩⟩⟩
+
 /-- Every $T$-graph is connected. -/
 theorem IsTGraph.connected (hG : IsTGraph G) : G.Connected :=
   let f (x : T) : G.Reachable ⊥ x :=
     let ⟨p⟩ := (hG.connected_induce_Ici ⊥) ⟨⊥, le_rfl⟩ ⟨x, bot_le⟩
     (p.map ⟨Subtype.val, id⟩).reachable
   (connected_iff _).mpr ⟨fun u v ↦ (f u).symm.trans (f v), ⟨⊥⟩⟩
+
 /-- **(K2)** Every connected induced subgraph of a $T$-graph has a unique $T$-least vertex. -/
 theorem IsTGraph.existsUnique_isLeast_of_connected (hG : IsTGraph G) {U : Set T}
     (hU : (G.induce U).Connected) : ∃! m : T, IsLeast U m := by
@@ -322,6 +373,7 @@ theorem IsTGraph.existsUnique_isLeast_of_connected (hG : IsTGraph G) {U : Set T}
         (IsOrderTree.le_or_le_of_le hmx hle').elim id fun hym ↦
           hym.eq_or_lt.elim (fun h ↦ h.symm.le) fun hlt ↦ (hmin y.1 y.2 hlt).elim
   exact ⟨m, ⟨hmU, hle⟩, fun _ hm' ↦ hm'.unique ⟨hmU, hle⟩⟩
+
 /-- **(K3)** The external boundary of an up-closure `Set.Ici t` lies strictly below $t$. -/
 theorem IsTGraph.vertexBoundary_Ici_subset_Iio (hG : IsTGraph G) (t : T) :
     setVertexBoundary G (Set.Ici t) ⊆ Set.Iio t := fun _ ⟨hxt, _, htu, hxu⟩ ↦
@@ -461,32 +513,40 @@ private lemma Ici_eq_comp (hG : IsTGraph G) (s : T) :
     (G.componentComplMk (K := setVertexBoundary G (Set.Ici s))
       (fun h ↦ h.1 le_rfl) : Set T) = Set.Ici s :=
   componentComplMk_eq_set_of_connected (hG.connected_induce_Ici s) (u := s) le_rfl
+
 /-- Index of the $T$-least vertex on the tail of $r$ starting at $k$. -/
 noncomputable def IsTGraph.rayMinStep (hG : IsTGraph G) (r : G.Ray) (k : ℕ) : ℕ :=
   k + (hG.existsUnique_isLeast_of_connected
     (Ray.drop r k).connected_induce_range).choose_spec.1.1.choose
+
 private lemma rayMinStep_isLeast (hG : IsTGraph G) (r : G.Ray) (k : ℕ) :
     IsLeast (Set.range (Ray.drop r k).1) (r.1 (hG.rayMinStep r k)) := by
   have hm :=
     (hG.existsUnique_isLeast_of_connected (Ray.drop r k).connected_induce_range).choose_spec.1
   rw [show r.1 (hG.rayMinStep r k) = (Ray.drop r k).1 hm.1.choose by
     simp [IsTGraph.rayMinStep, Nat.add_comm], hm.1.choose_spec]; exact hm
+
 /-- Strictly increasing indices of the $T$-minimal tail vertices of a ray $r$. -/
 noncomputable def IsTGraph.rayMinIdx (hG : IsTGraph G) (r : G.Ray) : ℕ → ℕ
   | 0 => hG.rayMinStep r 0
   | n + 1 => hG.rayMinStep r (hG.rayMinIdx r n + 1)
+
 theorem IsTGraph.rayMinIdx_strictMono (hG : IsTGraph G) (r : G.Ray) : StrictMono (hG.rayMinIdx r) :=
   strictMono_nat_of_lt_succ fun _ ↦ Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_add_right _ _)
+
 /-- Strictly increasing sequence of $T$-minimal tail vertices $t_0 < t_1 < \cdots$ of $r$. -/
 noncomputable def IsTGraph.rayMinSeq (hG : IsTGraph G) (r : G.Ray) (n : ℕ) : T :=
   r.1 (hG.rayMinIdx r n)
+
 theorem IsTGraph.rayMinSeq_mem_range (hG : IsTGraph G) (r : G.Ray) (n : ℕ) :
     hG.rayMinSeq r n ∈ Set.range r.1 := ⟨hG.rayMinIdx r n, rfl⟩
+
 theorem IsTGraph.rayMinSeq_le_of_gt (hG : IsTGraph G) (r : G.Ray) (n : ℕ) {k : ℕ}
     (hk : hG.rayMinIdx r n < k) : hG.rayMinSeq r (n + 1) ≤ r.1 k :=
   let ⟨d, hd⟩ := Nat.exists_eq_add_of_le (Nat.succ_le_of_lt hk)
   (rayMinStep_isLeast hG r (hG.rayMinIdx r n + 1)).2
     ⟨d, by simp only [Ray.drop_apply]; rw [Nat.add_comm, ← hd]⟩
+
 theorem IsTGraph.rayMinSeq_strictMono (hG : IsTGraph G) (r : G.Ray) : StrictMono (hG.rayMinSeq r) :=
   strictMono_nat_of_lt_succ fun n ↦ by
     have hle : hG.rayMinSeq r n ≤ hG.rayMinSeq r (n + 1) := by
@@ -496,13 +556,17 @@ theorem IsTGraph.rayMinSeq_strictMono (hG : IsTGraph G) (r : G.Ray) : StrictMono
         exact hG.rayMinSeq_le_of_gt r k <| (hG.rayMinIdx_strictMono r (Nat.lt_succ_self k)).trans
           (hG.rayMinIdx_strictMono r (Nat.lt_succ_self (k + 1)))
     exact hle.lt_of_ne fun h ↦ (hG.rayMinIdx_strictMono r (Nat.lt_succ_self n)).ne (r.injective h)
+
 /-- The high-ray $\varrho(r) = \bigcup_n \downarrow t_n$ associated to a ray $r$. -/
 noncomputable def IsTGraph.rayHighRay (hG : IsTGraph G) (r : G.Ray) : Set T :=
   ⋃ n : ℕ, Set.Iic (hG.rayMinSeq r n)
+
 lemma IsTGraph.rayHighRay_def (hG : IsTGraph G) (r : G.Ray) :
     hG.rayHighRay r = ⋃ n : ℕ, Set.Iic (hG.rayMinSeq r n) := by rfl
+
 @[grind =] lemma IsTGraph.mem_rayHighRay_iff (hG : IsTGraph G) (r : G.Ray) {t : T} :
     t ∈ hG.rayHighRay r ↔ ∃ n : ℕ, t ≤ hG.rayMinSeq r n := by simp [IsTGraph.rayHighRay]
+
 theorem IsTGraph.isHighRay_rayHighRay (hG : IsTGraph G) (r : G.Ray) :
     IsHighRay (hG.rayHighRay r) :=
   ⟨⟨hG.rayMinSeq r 0, (hG.mem_rayHighRay_iff r).mpr ⟨0, le_rfl⟩⟩,
@@ -516,10 +580,12 @@ theorem IsTGraph.isHighRay_rayHighRay (hG : IsTGraph G) (r : G.Ray) :
     fun _ hx ↦ let ⟨n, hn⟩ := (hG.mem_rayHighRay_iff r).mp hx
       ⟨hG.rayMinSeq r (n + 1), (hG.mem_rayHighRay_iff r).mpr ⟨n + 1, le_rfl⟩,
         hn.trans_lt (hG.rayMinSeq_strictMono r (Nat.lt_succ_self n))⟩⟩
+
 theorem IsTGraph.rayHighRay_cofinal_inter_range (hG : IsTGraph G) (r : G.Ray) :
     ∀ x ∈ hG.rayHighRay r, ∃ n : ℕ, x ≤ r.1 n ∧ r.1 n ∈ hG.rayHighRay r := fun _ hx ↦
   let ⟨k, hk⟩ := (hG.mem_rayHighRay_iff r).mp hx
   ⟨hG.rayMinIdx r k, hk, (hG.mem_rayHighRay_iff r).mpr ⟨k, le_rfl⟩⟩
+
 /-- **Tail-cone equivalence**: a ray $r$ has a tail in `Set.Ici t` iff $t \in \varrho(r)$. -/
 theorem IsTGraph.eventually_mem_Ici_iff_mem_rayHighRay (hG : IsTGraph G) (r : G.Ray) (t : T) :
     (∃ N : ℕ, ∀ n ≥ N, r.1 n ∈ Set.Ici t) ↔ t ∈ hG.rayHighRay r :=
@@ -528,6 +594,7 @@ theorem IsTGraph.eventually_mem_Ici_iff_mem_rayHighRay (hG : IsTGraph G) (r : G.
      ⟨hG.rayMinIdx r n + 1, fun _ hk ↦
        (hn.trans (hG.rayMinSeq_strictMono r (Nat.lt_succ_self n)).le).trans
          (hG.rayMinSeq_le_of_gt r n (Nat.lt_of_succ_le hk))⟩⟩
+
 /-- If $s$ is a successor not in $\varrho(r)$, then $r$ has a tail outside
 `Set.Ici s ∪ setVertexBoundary G (Set.Ici s)`. -/
 theorem IsTGraph.eventually_notMem_Ici_union_boundary_of_notMem_rayHighRay (hG : IsTGraph G)
@@ -542,6 +609,7 @@ theorem IsTGraph.eventually_notMem_Ici_union_boundary_of_notMem_rayHighRay (hG :
     (hN n hn).2.symm.trans (hset.symm.subset hIci).2
   exact hns ((hG.eventually_mem_Ici_iff_mem_rayHighRay r s).mp
     ⟨N, fun k hk ↦ hset.subset (hcomp ▸ hN k hk)⟩)
+
 omit [IsOrderTree T] in
 private lemma exists_gt_of_finite_inter_highRay {ρ K : Set T} (hρ : IsHighRay ρ)
     (hK : K.Finite) : ∃ t ∈ ρ, ∀ x ∈ K ∩ ρ, x < t := by
@@ -551,6 +619,7 @@ private lemma exists_gt_of_finite_inter_highRay {ρ K : Set T} (hρ : IsHighRay 
     exact ⟨t, htρ, fun x hx ↦ (eq_or_ne x m).elim (· ▸ hmt) fun hxm ↦
       ((hρ.2.2.1 hx.2 hm.2 hxm).elim id fun hmx ↦ hmax hx hmx).trans_lt hmt⟩
   · exact ⟨⊥, hρ.bot_mem, fun x hx ↦ (hne ⟨x, hx⟩).elim⟩
+
 /-- Two rays in a $T$-graph of finite adhesion are end-equivalent iff they define the same
 high-ray. -/
 theorem IsTGraph.rayEquiv_iff_rayHighRay_eq (hG : IsTGraph G) (hfa : HasFiniteAdhesion G)
@@ -594,6 +663,7 @@ theorem IsTGraph.rayEquiv_iff_rayHighRay_eq (hG : IsTGraph G) (hfa : HasFiniteAd
       exact (hN _ ((le_max_left N M).trans hidx)).2.symm.trans (ConnectedComponent.sound
         (p.map (⟨fun z ↦ ⟨z.1, hUdisj z.1 z.2⟩, id⟩ : G.induce U →g G.induce Kᶜ)).reachable)
     exact (hhit r₁ rfl).trans (hhit r₂ hρ.symm).symm
+
 /-- A ray $r$ has high-ray $\rho$ iff its range meets $\rho$ cofinally. -/
 theorem IsTGraph.rayHighRay_eq_iff_cofinal (hG : IsTGraph G) (hfa : HasFiniteAdhesion G)
     {r : G.Ray} {ρ : Set T} (hρ : IsHighRay ρ) :
@@ -618,6 +688,7 @@ theorem IsTGraph.rayHighRay_eq_iff_cofinal (hG : IsTGraph G) (hfa : HasFiniteAdh
     obtain ⟨n, hun, hnρ⟩ := hcof u huρ
     exact hN n (by_contra fun h ↦ ((hlt₀ n (Nat.lt_of_not_ge h) hnρ).trans_le hu₀u).not_ge hun)
       (.inl (hsu.trans hun))
+
 /-- Every high-ray $\rho$ of a $T$-graph of finite adhesion is realized by a ray in $\rho$. -/
 theorem IsTGraph.exists_ray_rayHighRay_eq (hG : IsTGraph G) (hfa : HasFiniteAdhesion G)
     {ρ : Set T} (hρ : IsHighRay ρ) :
@@ -705,33 +776,42 @@ theorem IsTGraph.exists_ray_rayHighRay_eq (hG : IsTGraph G) (hfa : HasFiniteAdhe
       let ⟨n, h1, h2⟩ := hfind k; hk ▸ hρ.2.1 (hf_bounds h1 h2).2.le (u (n + 1)).2,
     (hG.rayHighRay_eq_iff_cofinal hfa hρ).mpr fun x hx ↦
       let ⟨n, hxn⟩ := hu_cof x hx; ⟨L n, by simpa [hf_at_L] using hxn, by simp [hf_at_L]⟩⟩
+
 /-- Canonical high-ray $\varrho(\omega)$ of an end $\omega$ in a $T$-graph of finite adhesion. -/
 noncomputable def IsTGraph.endHighRay (hG : IsTGraph G) (hfa : HasFiniteAdhesion G)
     (ω : G.GraphEnd) : Set T :=
   Quotient.liftOn ω (fun r ↦ hG.rayHighRay r) (fun _ _ h ↦ (hG.rayEquiv_iff_rayHighRay_eq hfa).mp h)
+
 @[simp, grind =] lemma IsTGraph.endHighRay_toEnd (hG : IsTGraph G) (hfa : HasFiniteAdhesion G)
     (r : G.Ray) : hG.endHighRay hfa r.toEnd = hG.rayHighRay r := by rfl
+
 theorem IsTGraph.isHighRay_endHighRay (hG : IsTGraph G) (hfa : HasFiniteAdhesion G)
     (ω : G.GraphEnd) : IsHighRay (hG.endHighRay hfa ω) :=
   ω.ind fun r ↦ hG.isHighRay_rayHighRay r
+
 theorem IsTGraph.endHighRay_injective (hG : IsTGraph G) (hfa : HasFiniteAdhesion G) :
     Function.Injective (hG.endHighRay hfa) := fun ω₁ ω₂ ↦ ω₁.ind fun _ ↦ ω₂.ind fun _ h ↦
   Ray.toEnd_eq_iff.mpr ((hG.rayEquiv_iff_rayHighRay_eq hfa).mpr h)
+
 @[simp, grind =] lemma IsTGraph.endHighRay_eq_iff (hG : IsTGraph G) (hfa : HasFiniteAdhesion G)
     {ω₁ ω₂ : G.GraphEnd} : hG.endHighRay hfa ω₁ = hG.endHighRay hfa ω₂ ↔ ω₁ = ω₂ :=
   (hG.endHighRay_injective hfa).eq_iff
+
 theorem IsTGraph.existsUnique_end_endHighRay_eq (hG : IsTGraph G) (hfa : HasFiniteAdhesion G)
     {ρ : Set T} (hρ : IsHighRay ρ) : ∃! ω : G.GraphEnd, hG.endHighRay hfa ω = ρ :=
   let ⟨r, _, hr⟩ := hG.exists_ray_rayHighRay_eq hfa hρ
   ⟨r.toEnd, hr, fun _ hω ↦ hG.endHighRay_injective hfa (hω.trans hr.symm)⟩
+
 /-- The unique end $\varepsilon_\rho$ belonging to a high-ray $\rho$. -/
 noncomputable def IsTGraph.endOfHighRay (hG : IsTGraph G) (hfa : HasFiniteAdhesion G)
     (ρ : Set T) (hρ : IsHighRay ρ) : G.GraphEnd :=
   (hG.existsUnique_end_endHighRay_eq hfa hρ).choose
+
 @[simp, grind =] lemma IsTGraph.endHighRay_endOfHighRay (hG : IsTGraph G)
     (hfa : HasFiniteAdhesion G) (ρ : Set T) (hρ : IsHighRay ρ) :
     IsTGraph.endHighRay hG hfa (IsTGraph.endOfHighRay hG hfa ρ hρ) = ρ :=
   (hG.existsUnique_end_endHighRay_eq hfa hρ).choose_spec.1
+
 /-- For a successor $s \in \varrho(\omega)$, the end-component of $\omega$ outside $N(\uparrow s)$
 is `Set.Ici s`. -/
 theorem IsTGraph.endComponent_vertexBoundary_Ici_eq_Ici (hG : IsTGraph G)
@@ -744,6 +824,7 @@ theorem IsTGraph.endComponent_vertexBoundary_Ici_eq_Ici (hG : IsTGraph G)
         G.componentComplMk (K := setVertexBoundary G (Set.Ici s)) (fun h ↦ h.1 le_rfl) :=
       (hM _ (le_max_right N M)).2.symm.trans (hset.symm.subset (hN _ (le_max_left N M))).2
     rw [GraphEnd.endComponent_toEnd, heq, hset]) hsω
+
 /-- **(K4)** Every end of a $T$-graph of finite adhesion has countable degree. -/
 theorem IsTGraph.degree_le_aleph0 (hG : IsTGraph G) (hfa : HasFiniteAdhesion G)
     (ω : G.GraphEnd) : GraphEnd.degree ω ≤ Cardinal.aleph0.{u} := by
@@ -764,23 +845,28 @@ end TGraphEnds
 section Witnesses
 /-- $(\mathbb{N}, \le, 0)$ is an order tree. -/
 instance instIsOrderTreeNat : IsOrderTree ℕ := isOrderTree_of_linearOrder
+
 /-- Every high-ray in $(\mathbb{N}, \le, 0)$ is `Set.univ`. -/
 theorem eq_univ_of_isHighRay_nat {ρ : Set ℕ} (hρ : IsHighRay ρ) : ρ = Set.univ :=
   Set.eq_univ_of_forall fun k ↦
     let hge : ∀ n : ℕ, ∃ m ∈ ρ, n ≤ m := Nat.rec ⟨0, hρ.bot_mem, le_rfl⟩ fun _ ⟨m, hm, h⟩ ↦
       let ⟨m', hm', hmm'⟩ := hρ.2.2.2 m hm; ⟨m', hm', by omega⟩
     let ⟨_, hm, hkm⟩ := hge k; hρ.2.1 hkm hm
+
 /-- $(\mathbb{N}, \le, 0)$ is a Hausdorff order tree. -/
 theorem isHausdorff_nat : IsHausdorff ℕ := fun _ hρ _ ht ↦
   (ht.1 (eq_univ_of_isHighRay_nat hρ ▸ trivial)).elim
+
 /-- `SimpleGraph.hasse ℕ` is a $T$-graph on $\mathbb{N}$. -/
 theorem isTGraph_hasse_nat : IsTGraph (hasse ℕ) :=
   ⟨fun _ _ h ↦ (hasse_adj.mp h).elim (fun h1 ↦ .inl h1.le) (fun h1 ↦ .inr h1.le),
    fun t _ hxt ↦ ⟨t - 1, by omega, by omega,
      hasse_adj.mpr (.inl (Nat.covBy_iff_add_one_eq.mpr (by omega)))⟩⟩
+
 /-- `SimpleGraph.hasse ℕ` has finite adhesion. -/
 theorem hasFiniteAdhesion_hasse_nat : HasFiniteAdhesion (hasse ℕ) := fun s _ ↦
   (Set.finite_Iio s).subset (isTGraph_hasse_nat.vertexBoundary_Ici_subset_Iio s)
+
 /-- Negative witness: `(⊥ : SimpleGraph ℕ)` is not a $T$-graph on $\mathbb{N}$. -/
 theorem not_isTGraph_bot_nat : ¬ IsTGraph (⊥ : SimpleGraph ℕ) := fun h ↦
   let ⟨_, _, _, hadj⟩ := h.2 1 0 Nat.zero_lt_one; hadj

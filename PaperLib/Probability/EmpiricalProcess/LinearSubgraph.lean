@@ -68,63 +68,84 @@ variable {α : Type*}
 /-- Affine translate $g + \mathcal{F} := \{a \mapsto g(a) + f(a) : f \in \mathcal{F}\}$. -/
 def affineShiftClass (g : α → ℝ) (ℱ : Set (α → ℝ)) : Set (α → ℝ) :=
   (fun f a ↦ g a + f a) '' ℱ
+
 lemma affineShiftClass_def (g : α → ℝ) (ℱ : Set (α → ℝ)) :
     affineShiftClass g ℱ = (fun f a ↦ g a + f a) '' ℱ := rfl
+
 @[simp, grind =] theorem mem_affineShiftClass_iff {g : α → ℝ} {ℱ : Set (α → ℝ)} {h : α → ℝ} :
     h ∈ affineShiftClass g ℱ ↔ ∃ f ∈ ℱ, (fun a ↦ g a + f a) = h := Iff.rfl
+
 @[simp, grind =] theorem affineShiftClass_empty (g : α → ℝ) :
     affineShiftClass g (∅ : Set (α → ℝ)) = ∅ := by simp [affineShiftClass_def]
+
 @[simp, grind =] theorem affineShiftClass_zero (ℱ : Set (α → ℝ)) :
     affineShiftClass (0 : α → ℝ) ℱ = ℱ := by ext h; simp [affineShiftClass_def]
+
 theorem affineShiftClass_mono (g : α → ℝ) {ℱ 𝒢 : Set (α → ℝ)} (hsub : ℱ ⊆ 𝒢) :
     affineShiftClass g ℱ ⊆ affineShiftClass g 𝒢 := image_mono hsub
 
 /-- Nonstrict subgraph set $\{(a, t) \in \alpha \times \mathbb{R} \mid t \le f(a)\}$ of $f$. -/
 def nonstrictSubgraphSet (f : α → ℝ) : Set (α × ℝ) := { p | p.2 ≤ f p.1 }
+
 lemma nonstrictSubgraphSet_def (f : α → ℝ) :
     nonstrictSubgraphSet f = { p : α × ℝ | p.2 ≤ f p.1 } := rfl
+
 @[simp, grind =] theorem mem_nonstrictSubgraphSet_iff {f : α → ℝ} {p : α × ℝ} :
     p ∈ nonstrictSubgraphSet f ↔ p.2 ≤ f p.1 := Iff.rfl
 
 /-- Nonstrict subgraph set family $\{\mathrm{nonstrictSubgraphSet}(f) : f \in \mathcal{F}\}$. -/
 def nonstrictSubgraphClass (ℱ : Set (α → ℝ)) : Set (Set (α × ℝ)) :=
   nonstrictSubgraphSet '' ℱ
+
 lemma nonstrictSubgraphClass_def (ℱ : Set (α → ℝ)) :
     nonstrictSubgraphClass ℱ = nonstrictSubgraphSet '' ℱ := rfl
+
 @[simp, grind =] theorem mem_nonstrictSubgraphClass_iff {ℱ : Set (α → ℝ)} {C : Set (α × ℝ)} :
     C ∈ nonstrictSubgraphClass ℱ ↔ ∃ f ∈ ℱ, nonstrictSubgraphSet f = C := Iff.rfl
+
 theorem nonstrictSubgraphSet_mem_nonstrictSubgraphClass {ℱ : Set (α → ℝ)} {f : α → ℝ}
     (hf : f ∈ ℱ) : nonstrictSubgraphSet f ∈ nonstrictSubgraphClass ℱ := ⟨f, hf, rfl⟩
+
 @[simp, grind =] theorem nonstrictSubgraphClass_empty :
     nonstrictSubgraphClass (∅ : Set (α → ℝ)) = ∅ := image_empty nonstrictSubgraphSet
+
 @[simp, grind =] theorem nonstrictSubgraphClass_singleton (f : α → ℝ) :
     nonstrictSubgraphClass ({f} : Set (α → ℝ)) = {nonstrictSubgraphSet f} := by
   simp [nonstrictSubgraphClass_def]
+
 theorem nonstrictSubgraphClass_mono {ℱ 𝒢 : Set (α → ℝ)} (hsub : ℱ ⊆ 𝒢) :
     nonstrictSubgraphClass ℱ ⊆ nonstrictSubgraphClass 𝒢 := image_mono hsub
 
 /-- Positivity threshold set $\{a \in \alpha \mid 0 < f(a)\}$ of $f : \alpha \to \mathbb{R}$. -/
 def positivitySet (f : α → ℝ) : Set α := { a | 0 < f a }
+
 lemma positivitySet_def (f : α → ℝ) : positivitySet f = { a | 0 < f a } := rfl
+
 @[simp, grind =] theorem mem_positivitySet_iff {f : α → ℝ} {a : α} :
     a ∈ positivitySet f ↔ 0 < f a := Iff.rfl
 
 /-- Positivity threshold set family $\{\{a \mid 0 < f(a)\} : f \in \mathcal{F}\}$. -/
 def positivityClass (ℱ : Set (α → ℝ)) : Set (Set α) := positivitySet '' ℱ
+
 lemma positivityClass_def (ℱ : Set (α → ℝ)) : positivityClass ℱ = positivitySet '' ℱ := rfl
+
 @[simp, grind =] theorem mem_positivityClass_iff {ℱ : Set (α → ℝ)} {C : Set α} :
     C ∈ positivityClass ℱ ↔ ∃ f ∈ ℱ, positivitySet f = C := Iff.rfl
 
 /-- Nonnegativity threshold set $\{a \in \alpha \mid 0 \le f(a)\}$ of $f$. -/
 def nonnegativitySet (f : α → ℝ) : Set α := { a | 0 ≤ f a }
+
 lemma nonnegativitySet_def (f : α → ℝ) : nonnegativitySet f = { a | 0 ≤ f a } := rfl
+
 @[simp, grind =] theorem mem_nonnegativitySet_iff {f : α → ℝ} {a : α} :
     a ∈ nonnegativitySet f ↔ 0 ≤ f a := Iff.rfl
 
 /-- Nonnegativity threshold set family $\{\{a \mid 0 \le f(a)\} : f \in \mathcal{F}\}$. -/
 def nonnegativityClass (ℱ : Set (α → ℝ)) : Set (Set α) := nonnegativitySet '' ℱ
+
 lemma nonnegativityClass_def (ℱ : Set (α → ℝ)) :
     nonnegativityClass ℱ = nonnegativitySet '' ℱ := rfl
+
 @[simp, grind =] theorem mem_nonnegativityClass_iff {ℱ : Set (α → ℝ)} {C : Set α} :
     C ∈ nonnegativityClass ℱ ↔ ∃ f ∈ ℱ, nonnegativitySet f = C := Iff.rfl
 
@@ -135,8 +156,10 @@ def evalTupleLinearMap (V : Submodule ℝ (α → ℝ)) {m : ℕ} (x : Fin m →
   toFun f i := f.1 (x i)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 lemma evalTupleLinearMap_def (V : Submodule ℝ (α → ℝ)) {m : ℕ} (x : Fin m → α) :
     (evalTupleLinearMap V x : V → (Fin m → ℝ)) = fun f i ↦ f.1 (x i) := rfl
+
 @[simp, grind =] theorem evalTupleLinearMap_apply (V : Submodule ℝ (α → ℝ)) {m : ℕ}
     (x : Fin m → α) (f : V) (i : Fin m) : evalTupleLinearMap V x f i = f.1 (x i) := rfl
 

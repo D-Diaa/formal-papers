@@ -142,38 +142,49 @@ variable (x y : A)
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_qwsImp :
     @QuasiWajsbergStarAlgebra.qwsImp A (toQuasiWajsbergStarAlgebra A) x y =
       qmvAdd (qmvNeg x) y := rfl
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_qwsNeg :
     @QuasiWajsbergStarAlgebra.qwsNeg A (toQuasiWajsbergStarAlgebra A) x = qmvNeg x := rfl
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_qwsPos :
     @QuasiWajsbergStarAlgebra.qwsPos A (toQuasiWajsbergStarAlgebra A) x = qmvPos x := rfl
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_qwsNegPart :
     @QuasiWajsbergStarAlgebra.qwsNegPart A (toQuasiWajsbergStarAlgebra A) x = qmvNegPart x := rfl
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_qwsOne :
     @QuasiWajsbergStarAlgebra.qwsOne A (toQuasiWajsbergStarAlgebra A) = qmvOne := rfl
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_qwsZero :
     @QuasiWajsbergStarAlgebra.qwsZero A (toQuasiWajsbergStarAlgebra A) = qmvZero :=
   qmvNeg_qmvAdd_self qmvOne
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_qwsSup :
     @QuasiWajsbergStarAlgebra.qwsSup A (toQuasiWajsbergStarAlgebra A) x y = qmvSup x y :=
   toQWS_sup_aux x y
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_qwsInf :
     @QuasiWajsbergStarAlgebra.qwsInf A (toQuasiWajsbergStarAlgebra A) x y = qmvInf x y :=
   congrArg qmvNeg (toQWS_sup_aux (qmvNeg x) (qmvNeg y))
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_isRegular_iff :
     @QuasiWajsbergStarAlgebra.IsRegular A (toQuasiWajsbergStarAlgebra A) x ↔ IsRegular x := by
   let _ := toQuasiWajsbergStarAlgebra A
   simp only [QuasiWajsbergStarAlgebra.isRegular_def, isRegular_def,
     toQuasiWajsbergStarAlgebra_qwsImp, toQuasiWajsbergStarAlgebra_qwsZero, qmvNeg_qmvZero,
     qmvZero_qmvAdd]
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_qwsLe_iff :
     @QuasiWajsbergStarAlgebra.qwsLe A (toQuasiWajsbergStarAlgebra A) x y ↔ qmvLe x y := by
   let _ := toQuasiWajsbergStarAlgebra A
   simp only [QuasiWajsbergStarAlgebra.qwsLe_def, qmvLe_def, toQuasiWajsbergStarAlgebra_qwsSup,
     toQuasiWajsbergStarAlgebra_qwsImp, toQuasiWajsbergStarAlgebra_qwsZero, qmvNeg_qmvZero,
     qmvZero_qmvAdd]
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_isRegularAlgebra_iff :
     @QuasiWajsbergStarAlgebra.IsRegularAlgebra A (toQuasiWajsbergStarAlgebra A) ↔
       IsRegularAlgebra A := forall_congr' toQuasiWajsbergStarAlgebra_isRegular_iff
+
 @[simp, grind =] theorem toQuasiWajsbergStarAlgebra_isFlat_iff :
     @QuasiWajsbergStarAlgebra.IsFlat A (toQuasiWajsbergStarAlgebra A) ↔ IsFlat A := by
   let _ := toQuasiWajsbergStarAlgebra A
@@ -264,40 +275,52 @@ section CoordLemmas
 variable (x y : W)
 @[simp, grind =] theorem toQuasiMVStarAlgebra_qmvAdd :
     @QuasiMVStarAlgebra.qmvAdd W (toQuasiMVStarAlgebra W) x y = qwsImp (qwsNeg x) y := rfl
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_qmvNeg :
     @QuasiMVStarAlgebra.qmvNeg W (toQuasiMVStarAlgebra W) x = qwsNeg x := rfl
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_qmvPos :
     @QuasiMVStarAlgebra.qmvPos W (toQuasiMVStarAlgebra W) x = qwsPos x := rfl
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_qmvNegPart :
     @QuasiMVStarAlgebra.qmvNegPart W (toQuasiMVStarAlgebra W) x = qwsNegPart x := rfl
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_qmvZero :
     @QuasiMVStarAlgebra.qmvZero W (toQuasiMVStarAlgebra W) = qwsZero := rfl
+
 /-- Neutral constant characterization: the zero `0` of `toQuasiMVStarAlgebra W` equals `x → x`. -/
 theorem toQuasiMVStarAlgebra_qmvZero_eq_qwsImp_self :
     @QuasiMVStarAlgebra.qmvZero W (toQuasiMVStarAlgebra W) = qwsImp x x := (qwsImp_self x).symm
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_qmvOne :
     @QuasiMVStarAlgebra.qmvOne W (toQuasiMVStarAlgebra W) = qwsOne := rfl
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_qmvSup :
     @QuasiMVStarAlgebra.qmvSup W (toQuasiMVStarAlgebra W) x y = qwsSup x y := by
   let _ := toQuasiMVStarAlgebra W; rw [QuasiMVStarAlgebra.qmvSup_def]
   simp only [toQuasiMVStarAlgebra_qmvAdd, toQuasiMVStarAlgebra_qmvNeg, toQuasiMVStarAlgebra_qmvPos,
     toQuasiMVStarAlgebra_qmvNegPart, qwsNeg_qwsNeg, toQMV_sup_aux]
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_qmvInf :
     @QuasiMVStarAlgebra.qmvInf W (toQuasiMVStarAlgebra W) x y = qwsInf x y := by
   let _ := toQuasiMVStarAlgebra W; simp only [QuasiMVStarAlgebra.qmvInf_def, qwsInf_def,
     toQuasiMVStarAlgebra_qmvSup, toQuasiMVStarAlgebra_qmvNeg]
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_isRegular_iff :
     @QuasiMVStarAlgebra.IsRegular W (toQuasiMVStarAlgebra W) x ↔ IsRegular x := by
   let _ := toQuasiMVStarAlgebra W; rw [QuasiMVStarAlgebra.isRegular_def, isRegular_def,
     toQuasiMVStarAlgebra_qmvAdd, toQuasiMVStarAlgebra_qmvZero, qwsNeg_qwsImp_comm, qwsNeg_qwsZero]
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_qmvLe_iff :
     @QuasiMVStarAlgebra.qmvLe W (toQuasiMVStarAlgebra W) x y ↔ qwsLe x y := by
   let _ := toQuasiMVStarAlgebra W; rw [QuasiMVStarAlgebra.qmvLe_def, qwsLe_def,
     toQuasiMVStarAlgebra_qmvSup, toQuasiMVStarAlgebra_qmvAdd, toQuasiMVStarAlgebra_qmvZero,
     qwsNeg_qwsImp_comm, qwsNeg_qwsZero]
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_isRegularAlgebra_iff :
     @QuasiMVStarAlgebra.IsRegularAlgebra W (toQuasiMVStarAlgebra W) ↔ IsRegularAlgebra W :=
   forall_congr' toQuasiMVStarAlgebra_isRegular_iff
+
 @[simp, grind =] theorem toQuasiMVStarAlgebra_isFlat_iff :
     @QuasiMVStarAlgebra.IsFlat W (toQuasiMVStarAlgebra W) ↔ IsFlat W := by
   let _ := toQuasiMVStarAlgebra W; rw [QuasiMVStarAlgebra.isFlat_def, isFlat_def,
@@ -353,6 +376,7 @@ def quasiMVStarAlgebraEquivQuasiWajsbergStarAlgebra (A : Type*) :
 @[simp, grind =] theorem quasiMVStarAlgebraEquivQuasiWajsbergStarAlgebra_apply {A : Type*}
     (i : QuasiMVStarAlgebra A) :
     quasiMVStarAlgebraEquivQuasiWajsbergStarAlgebra A i = @toQuasiWajsbergStarAlgebra A i := rfl
+
 @[simp, grind =] theorem quasiMVStarAlgebraEquivQuasiWajsbergStarAlgebra_symm_apply {A : Type*}
     (i : QuasiWajsbergStarAlgebra A) :
     (quasiMVStarAlgebraEquivQuasiWajsbergStarAlgebra A).symm i = @toQuasiMVStarAlgebra A i := rfl
@@ -469,18 +493,22 @@ variable {A₁ A₂ W₁ W₂ W : Type*} [QuasiMVStarAlgebra A₁] [QuasiMVStarA
     (f : QuasiMVStarHom A₁ A₂) (x : A₁) : (@QuasiWajsbergStarHom.toFun A₁ A₂
       (toQuasiWajsbergStarAlgebra A₁) (toQuasiWajsbergStarAlgebra A₂)
       (equivQuasiWajsbergStarHom A₁ A₂ f)) x = f x := rfl
+
 @[simp, grind =] theorem QuasiWajsbergStarHom.equivQuasiMVStarHom_apply
     (f : QuasiWajsbergStarHom W₁ W₂) (x : W₁) : (@QuasiMVStarHom.toFun W₁ W₂
       (toQuasiMVStarAlgebra W₁) (toQuasiMVStarAlgebra W₂) (equivQuasiMVStarHom W₁ W₂ f)) x =
       f x := rfl
+
 @[simp, grind =] theorem QuasiMVStarEquiv.equivQuasiWajsbergStarEquiv_apply
     (e : QuasiMVStarEquiv A₁ A₂) (x : A₁) : (@QuasiWajsbergStarEquiv.toEquiv A₁ A₂
       (toQuasiWajsbergStarAlgebra A₁) (toQuasiWajsbergStarAlgebra A₂)
       (equivQuasiWajsbergStarEquiv A₁ A₂ e)) x = e x := rfl
+
 @[simp, grind =] theorem QuasiWajsbergStarEquiv.equivQuasiMVStarEquiv_apply
     (e : QuasiWajsbergStarEquiv W₁ W₂) (x : W₁) : (@QuasiMVStarEquiv.toEquiv W₁ W₂
       (toQuasiMVStarAlgebra W₁) (toQuasiMVStarAlgebra W₂) (equivQuasiMVStarEquiv W₁ W₂ e)) x =
       e x := rfl
+
 /-- `equivQuasiMVStarCon` maps `QuasiWajsbergStarAlgebra.muCon` to `QuasiMVStarAlgebra.muCon`. -/
 @[simp, grind =] theorem QuasiWajsbergStarCon.equivQuasiMVStarCon_muCon :
     QuasiWajsbergStarCon.equivQuasiMVStarCon W (QuasiWajsbergStarAlgebra.muCon W) =
@@ -489,6 +517,7 @@ variable {A₁ A₂ W₁ W₂ W : Type*} [QuasiMVStarAlgebra A₁] [QuasiMVStarA
     change (QuasiWajsbergStarAlgebra.qwsLe x y ∧ QuasiWajsbergStarAlgebra.qwsLe y x) ↔
       @QuasiMVStarAlgebra.qmvLe W (toQuasiMVStarAlgebra W) x y ∧ _
     simp only [QuasiWajsbergStarAlgebra.toQuasiMVStarAlgebra_qmvLe_iff]
+
 /-- `equivQuasiMVStarCon` maps `QuasiWajsbergStarAlgebra.tauCon` to `QuasiMVStarAlgebra.tauCon`. -/
 @[simp, grind =] theorem QuasiWajsbergStarCon.equivQuasiMVStarCon_tauCon :
     QuasiWajsbergStarCon.equivQuasiMVStarCon W (QuasiWajsbergStarAlgebra.tauCon W) =

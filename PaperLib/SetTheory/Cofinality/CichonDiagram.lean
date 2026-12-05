@@ -83,57 +83,73 @@ universe u
 /-- Additivity `add(I)` of an ideal `I` of subsets of `X`. -/
 @[expose] noncomputable def idealAdd {X : Type u} (I : Order.Ideal (Set X)) : Cardinal.{u} :=
   sInf {κ : Cardinal.{u} | ∃ 𝒜 : Set (Set X), (∀ A ∈ 𝒜, A ∈ I) ∧ ⋃₀ 𝒜 ∉ I ∧ #𝒜 = κ}
+
 /-- Definitional unfolding of `PaperLib.SetTheory.CichonDiagram.idealAdd`. -/
 theorem idealAdd_def {X : Type u} (I : Order.Ideal (Set X)) : idealAdd I =
     sInf {κ : Cardinal.{u} | ∃ 𝒜 : Set (Set X), (∀ A ∈ 𝒜, A ∈ I) ∧ ⋃₀ 𝒜 ∉ I ∧ #𝒜 = κ} := rfl
+
 /-- Covering number `cov(I)` of an ideal `I` of subsets of `X`. -/
 @[expose] noncomputable def idealCov {X : Type u} (I : Order.Ideal (Set X)) : Cardinal.{u} :=
   sInf {κ : Cardinal.{u} | ∃ 𝒜 : Set (Set X), (∀ A ∈ 𝒜, A ∈ I) ∧ ⋃₀ 𝒜 = Set.univ ∧ #𝒜 = κ}
+
 /-- Definitional unfolding of `PaperLib.SetTheory.CichonDiagram.idealCov`. -/
 theorem idealCov_def {X : Type u} (I : Order.Ideal (Set X)) : idealCov I =
     sInf {κ : Cardinal.{u} |
       ∃ 𝒜 : Set (Set X), (∀ A ∈ 𝒜, A ∈ I) ∧ ⋃₀ 𝒜 = Set.univ ∧ #𝒜 = κ} := rfl
+
 /-- Uniformity `non(I)` of an ideal `I` of subsets of `X`. -/
 @[expose] noncomputable def idealNon {X : Type u} (I : Order.Ideal (Set X)) : Cardinal.{u} :=
   sInf {κ : Cardinal.{u} | ∃ A : Set X, A ∉ I ∧ #A = κ}
+
 /-- Definitional unfolding of `PaperLib.SetTheory.CichonDiagram.idealNon`. -/
 theorem idealNon_def {X : Type u} (I : Order.Ideal (Set X)) :
     idealNon I = sInf {κ : Cardinal.{u} | ∃ A : Set X, A ∉ I ∧ #A = κ} := rfl
+
 /-- Cofinality `cof(I)` of an ideal `I` of subsets of `X`. -/
 @[expose] noncomputable def idealCof {X : Type u} (I : Order.Ideal (Set X)) : Cardinal.{u} :=
   sInf {κ : Cardinal.{u} |
     ∃ 𝒜 : Set (Set X), (∀ A ∈ 𝒜, A ∈ I) ∧ (∀ A ∈ I, ∃ B ∈ 𝒜, A ⊆ B) ∧ #𝒜 = κ}
+
 /-- Definitional unfolding of `PaperLib.SetTheory.CichonDiagram.idealCof`. -/
 theorem idealCof_def {X : Type u} (I : Order.Ideal (Set X)) : idealCof I = sInf {κ : Cardinal.{u} |
     ∃ 𝒜 : Set (Set X), (∀ A ∈ 𝒜, A ∈ I) ∧ (∀ A ∈ I, ∃ B ∈ 𝒜, A ⊆ B) ∧ #𝒜 = κ} := rfl
+
 /-- Relational system `(X, I, ∈)` whose `dfrak`/`bfrak` are `cov(I)` and `non(I)`. -/
 @[expose] def covRelSystem {X : Type u} (I : Order.Ideal (Set X)) : PaperLib.Order.RelSys X I :=
   PaperLib.Order.RelSys.ofRel fun x A ↦ x ∈ A.1
+
 /-- Relational system `(I, I, ⊆)` whose `dfrak`/`bfrak` are `cof(I)` and `add(I)`. -/
 @[expose] def cofRelSystem {X : Type u} (I : Order.Ideal (Set X)) : PaperLib.Order.RelSys I I :=
   PaperLib.Order.RelSys.ofRel fun A B ↦ A.1 ⊆ B.1
+
 /-- Relational system `(ℕ → ℕ, ℕ → ℕ, ≤*)` whose `dfrak`/`bfrak` are `𝔡` and `𝔟`. -/
 @[expose] def domRelSystem : PaperLib.Order.RelSys (ℕ → ℕ) (ℕ → ℕ) :=
   PaperLib.Order.RelSys.ofRel fun f g ↦ f ≤ᶠ[Filter.atTop] g
+
 private lemma covRelSystem_bounded {X : Type u} {I : Order.Ideal (Set X)}
     (hsing : ∀ x : X, ({x} : Set X) ∈ I) : ∀ x : X, ∃ A : I, (covRelSystem I).rel x A :=
   fun x ↦ ⟨⟨{x}, hsing x⟩, rfl⟩
+
 private lemma covRelSystem_unbounded {X : Type u} {I : Order.Ideal (Set X)}
     (hI : I.IsProper) : ∀ A : I, ∃ x : X, ¬ (covRelSystem I).rel x A := fun A ↦ by
   by_contra hnot; push Not at hnot
   exact hI.ne_top (top_le_iff.mp fun B _ ↦
     I.lower ((Set.eq_univ_iff_forall (s := A.1)).mpr hnot ▸ Set.subset_univ B) A.2)
+
 private lemma cofRelSystem_bounded {X : Type u} (I : Order.Ideal (Set X)) :
     ∀ A : I, ∃ B : I, (cofRelSystem I).rel A B := fun A ↦ ⟨A, Subset.rfl⟩
+
 private lemma cofRelSystem_unbounded {X : Type u} {I : Order.Ideal (Set X)}
     (hI : I.IsProper) (hsing : ∀ x : X, ({x} : Set X) ∈ I) :
     ∀ B : I, ∃ A : I, ¬ (cofRelSystem I).rel A B := fun B ↦
   let ⟨x, hx⟩ := covRelSystem_unbounded hI B; ⟨⟨{x}, hsing x⟩, fun hsub ↦ hx (hsub rfl)⟩
+
 private theorem mk_ideal_subset_eq {X : Type u} (I : Order.Ideal (Set X)) (𝒜 : Set (Set X))
     (h𝒜 : ∀ A ∈ 𝒜, A ∈ I) : #{A : I | A.1 ∈ 𝒜} = #𝒜 :=
   Cardinal.eq.mpr ⟨Equiv.ofBijective (fun A ↦ ⟨A.1.1, A.2⟩)
     ⟨fun _ _ h ↦ Subtype.ext (Subtype.ext (congrArg (Subtype.val : 𝒜 → Set X) h)),
       fun ⟨A, hA⟩ ↦ ⟨⟨⟨A, h𝒜 A hA⟩, hA⟩, rfl⟩⟩⟩
+
 theorem covRelSystem_dfrak {X : Type u} (I : Order.Ideal (Set X)) :
     (covRelSystem I).dfrak = idealCov I := by
   rw [PaperLib.Order.RelSys.dfrak_def]; unfold idealCov; congr 1; ext κ; constructor
@@ -144,12 +160,14 @@ theorem covRelSystem_dfrak {X : Type u} (I : Order.Ideal (Set X)) :
   · rintro ⟨𝒜, h𝒜I, hcov, rfl⟩
     refine ⟨{A : I | A.1 ∈ 𝒜}, fun x ↦ ?_, by simpa using mk_ideal_subset_eq I 𝒜 h𝒜I⟩
     have ⟨A, hA, hx⟩ := mem_sUnion.mp (hcov.symm ▸ Set.mem_univ x); exact ⟨⟨A, h𝒜I A hA⟩, hA, hx⟩
+
 theorem covRelSystem_bfrak {X : Type u} (I : Order.Ideal (Set X)) :
     (covRelSystem I).bfrak = idealNon I := by
   rw [PaperLib.Order.RelSys.bfrak_def]; unfold idealNon; congr 1; ext κ
   constructor <;> rintro ⟨S, hS, rfl⟩
   exacts [⟨S, fun hSI ↦ hS ⟨⟨S, hSI⟩, fun _ hx ↦ hx⟩, by simp⟩,
     ⟨S, fun ⟨A, hA⟩ ↦ hS (I.lower (fun _ hx ↦ hA _ hx) A.2), by simp⟩]
+
 theorem cofRelSystem_dfrak {X : Type u} (I : Order.Ideal (Set X)) :
     (cofRelSystem I).dfrak = idealCof I := by
   rw [PaperLib.Order.RelSys.dfrak_def]; unfold idealCof; congr 1; ext κ; constructor
@@ -160,6 +178,7 @@ theorem cofRelSystem_dfrak {X : Type u} (I : Order.Ideal (Set X)) :
   · rintro ⟨𝒜, h𝒜I, hcof, rfl⟩
     exact ⟨{A : I | A.1 ∈ 𝒜}, fun A ↦ let ⟨B, hB, hAB⟩ := hcof A.1 A.2; ⟨⟨B, h𝒜I B hB⟩, hB, hAB⟩,
       by simpa using mk_ideal_subset_eq I 𝒜 h𝒜I⟩
+
 theorem cofRelSystem_bfrak {X : Type u} (I : Order.Ideal (Set X)) :
     (cofRelSystem I).bfrak = idealAdd I := by
   rw [PaperLib.Order.RelSys.bfrak_def]; unfold idealAdd; congr 1; ext κ; constructor
@@ -171,18 +190,21 @@ theorem cofRelSystem_bfrak {X : Type u} (I : Order.Ideal (Set X)) :
     exact ⟨{A : I | A.1 ∈ 𝒜}, fun ⟨B, hB⟩ ↦
       hUnot (I.lower (Set.sUnion_subset fun A hA ↦ hB ⟨A, h𝒜I A hA⟩ hA) B.2),
       by simpa using mk_ideal_subset_eq I 𝒜 h𝒜I⟩
+
 theorem domRelSystem_dfrak : domRelSystem.dfrak = Cardinal.dominatingNumber := by
   rw [PaperLib.Order.RelSys.dfrak_def, Cardinal.dominatingNumber_def,
     Cardinal.dominatingSeqCards_def]
   congr 1; ext κ; constructor <;> rintro ⟨D, hD, rfl⟩
   exacts [⟨D, Topology.isDominatingSeq_iff_le.mpr hD, by simp⟩,
     ⟨D, Topology.isDominatingSeq_iff_le.mp hD, by simp⟩]
+
 theorem domRelSystem_bfrak : domRelSystem.bfrak = Cardinal.boundingNumber := by
   rw [PaperLib.Order.RelSys.bfrak_def, Cardinal.boundingNumber_eq_sInf_unboundedSeqCards,
     Cardinal.unboundedSeqCards_def]
   congr 1; ext κ; constructor <;> rintro ⟨B, hB, rfl⟩
   exacts [⟨B, fun hbd ↦ let ⟨g, hg⟩ := Topology.isEventuallyBoundedSeq_iff.mp hbd; hB ⟨g, hg⟩,
       by simp⟩, ⟨B, fun ⟨g, hg⟩ ↦ hB (Topology.isEventuallyBoundedSeq_iff.mpr ⟨g, hg⟩), by simp⟩]
+
 /-- **Regularity of `add(𝓘)`** for any proper $\sigma$-ideal `I` containing singletons. -/
 theorem idealAdd_isRegular {X : Type u} {I : Order.Ideal (Set X)} (hI : I.IsProper)
     (hsing : ∀ x : X, ({x} : Set X) ∈ I)
@@ -223,6 +245,7 @@ theorem idealAdd_isRegular {X : Type u} {I : Order.Ideal (Set X)} (hI : I.IsProp
     let ⟨s, hsS, hle⟩ := hScof (e ⟨A, hA⟩)
     (Set.subset_sUnion_of_mem (show A ∈ 𝒜s s from ⟨hA, hle⟩)).trans
       (Set.subset_sUnion_of_mem (show ⋃₀ 𝒜s s ∈ ℬ from ⟨⟨s, hsS⟩, rfl⟩))) hℬ_mem)
+
 theorem addMeager_isRegular : Cichon.Baire.addMeager.IsRegular :=
   Cichon.Baire.addMeager_def ▸ idealAdd_isRegular ⟨fun htop ↦
     PaperLib.Cardinal.Baire.not_isMeagre_univ_baire
@@ -230,6 +253,7 @@ theorem addMeager_isRegular : Cichon.Baire.addMeager.IsRegular :=
     (fun _ ↦ Cichon.Baire.mem_meagerIdeal_iff.mpr
       (PaperLib.Cardinal.Baire.isNowhereDense_of_isCompact_baire isCompact_singleton).isMeagre)
     Cichon.Baire.isSigmaIdeal_meagerIdeal
+
 theorem addNull_isRegular : Cichon.Lebesgue.addNull.IsRegular :=
   Cichon.Lebesgue.addNull_def ▸ idealAdd_isRegular ⟨fun htop ↦ by
     have h0 : MeasureTheory.volume (Set.Ioo (0 : ℝ) 1) = 0 := MeasureTheory.measure_mono_null
@@ -249,12 +273,14 @@ private theorem baireCovMeager_eq_covMeager :
   congr 1; ext κ; constructor
   · rintro ⟨𝒞, rfl, hM, hc⟩; exact ⟨𝒞, ⟨hM, hc⟩, rfl⟩
   · rintro ⟨𝒞, ⟨hM, hc⟩, rfl⟩; exact ⟨𝒞, rfl, hM, hc⟩
+
 /-- The ideal of meager subsets of a topological space `X`. -/
 @[expose] def meagerIdealOf (X : Type u) [TopologicalSpace X] : Order.Ideal (Set X) where
   carrier := {M : Set X | IsMeagre M}
   lower' _ _ hsub hM := hM.mono hsub
   nonempty' := ⟨∅, IsMeagre.empty⟩
   directed' A hA B hB := ⟨A ∪ B, hA.union hB, Set.subset_union_left, Set.subset_union_right⟩
+
 @[simp] theorem mem_meagerIdealOf_iff {X : Type u} [TopologicalSpace X] {M : Set X} :
     M ∈ meagerIdealOf X ↔ IsMeagre M := by rfl
 section SameUniverseTransfer
@@ -265,9 +291,11 @@ private theorem isMeagre_preimage_homeomorph (e : X ≃ₜ Y) {B : Set Y} (hB : 
   rw [show e ⁻¹' B = e.symm '' B from Set.ext fun x ↦ ⟨fun hx ↦ ⟨e x, hx, e.symm_apply_apply x⟩,
     fun ⟨y, hy, hyx⟩ ↦ by change e x ∈ B; rw [← hyx, e.apply_symm_apply]; exact hy⟩]
   exact e.symm.isInducing.isMeagre_image hB
+
 private theorem meagerIdealOf_isProper (hnot : ¬ IsMeagre (Set.univ : Set X)) :
     (meagerIdealOf X).IsProper :=
   ⟨fun htop ↦ hnot (by rw [← mem_meagerIdealOf_iff, ← SetLike.mem_coe, htop]; trivial)⟩
+
 private theorem ideal_invariants_eq_of_tukey {X Y : Type u} {I : Order.Ideal (Set X)}
     {J : Order.Ideal (Set Y)} (hIp : I.IsProper) (hJp : J.IsProper) (hIs : ∀ x, {x} ∈ I)
     (hJs : ∀ y, {y} ∈ J) (m1 : (covRelSystem I).TukeyLe (covRelSystem J))
@@ -287,6 +315,7 @@ private theorem ideal_invariants_eq_of_tukey {X Y : Type u} {I : Order.Ideal (Se
   simp only [covRelSystem_dfrak, covRelSystem_bfrak, cofRelSystem_dfrak, cofRelSystem_bfrak]
     at c1 c2 n1 n2 k1 k2 a1 a2
   exact ⟨a2.antisymm a1, c1.antisymm c2, n2.antisymm n1, k1.antisymm k2⟩
+
 theorem meagerIdealOf_invariants_eq_of_homeomorph (e : X ≃ₜ Y)
     (hnotX : ¬ IsMeagre (Set.univ : Set X)) (hsingX : ∀ x : X, IsMeagre ({x} : Set X)) :
     idealAdd (meagerIdealOf X) = idealAdd (meagerIdealOf Y) ∧
@@ -308,6 +337,7 @@ theorem meagerIdealOf_invariants_eq_of_homeomorph (e : X ≃ₜ Y)
       fun _ _ h ↦ Set.image_subset_iff.mp h⟩
   ideal_invariants_eq_of_tukey (meagerIdealOf_isProper hnotX) (meagerIdealOf_isProper hnotY)
     hsingX hsingY (mc e) (mc e.symm) (mf e) (mf e.symm)
+
 theorem meagerIdealOf_invariants_eq_of_isMeagre_compl [BaireSpace X] [Nonempty X]
     {S : Set X} (hSc : IsMeagre Sᶜ) (hsing : ∀ x : X, IsMeagre ({x} : Set X)) :
     idealAdd (meagerIdealOf S) = idealAdd (meagerIdealOf X) ∧
@@ -387,11 +417,14 @@ end SameUniverseTransfer
   nonempty' := ⟨∅, MeasureTheory.measure_empty⟩
   directed' A hA B hB :=
     ⟨A ∪ B, MeasureTheory.measure_union_null hA hB, Set.subset_union_left, Set.subset_union_right⟩
+
 @[simp] theorem mem_cantorNullIdeal_iff {N : Set (ℕ → Bool)} :
     N ∈ cantorNullIdeal ↔ fairCoinMeasure N = 0 := by rfl
+
 private lemma fairCoinMeasure_pi (s : Finset ℕ) (t : ℕ → Set Bool) :
     fairCoinMeasure (Set.pi s t) = ∏ i ∈ s, fairCoinBitMeasure (t i) :=
   Computability.fairCoinMeasure_def ▸ Measure.infinitePi_pi _ fun _ _ ↦ MeasurableSet.of_discrete
+
 private lemma isMeagre_countable_cantor {S : Set (ℕ → Bool)} (hS : S.Countable) : IsMeagre S := by
   have hsing : ∀ x : ℕ → Bool, IsMeagre ({x} : Set (ℕ → Bool)) := fun x ↦ IsNowhereDense.isMeagre <|
     (isClosed_singleton : IsClosed ({x} : Set (ℕ → Bool))).isNowhereDense_iff.mpr <|
@@ -405,6 +438,7 @@ private lemma isMeagre_countable_cantor {S : Set (ℕ → Bool)} (hS : S.Countab
         dsimp only [z] at hN; rw [ite_eq_left_iff.mpr fun h ↦ absurd rfl h] at hN
         cases hxN : x N <;> simp [hxN] at hN
   exact Set.biUnion_of_singleton S ▸ isMeagre_biUnion hS fun x _ ↦ hsing x
+
 private def measureNullIdeal {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) :
     Order.Ideal (Set Ω) where
   carrier := {N | μ N = 0}
@@ -412,6 +446,7 @@ private def measureNullIdeal {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) 
   nonempty' := ⟨∅, MeasureTheory.measure_empty⟩
   directed' _ hA _ hB :=
     ⟨_, MeasureTheory.measure_union_null hA hB, Set.subset_union_left, Set.subset_union_right⟩
+
 private lemma nullIdeal_invariants_eq_lebesgue {Ω : Type} [MeasurableSpace Ω]
     [StandardBorelSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] [NullSingletonClass μ] :
     idealAdd (measureNullIdeal μ) = Cichon.Lebesgue.addNull ∧
@@ -479,6 +514,7 @@ private lemma nullIdeal_invariants_eq_lebesgue {Ω : Type} [MeasurableSpace Ω]
   exact ⟨(a1.trans a2).trans (by rw [Cichon.Lebesgue.addNull_def]; rfl),
     (c1.trans c2).trans (by rw [Cichon.Lebesgue.covNull_def]; rfl),
     (n1.trans n2).trans hnon_r, (k1.trans k2).trans (by rw [Cichon.Lebesgue.cofNull_def]; rfl)⟩
+
 /-- Transfer of meager invariants `(add, cov, non, cof)` from `ℕ → ℕ` to `ℕ → Bool` and all four
 null invariants `(add, cov, non, cof)` between `Lebesgue.nullIdeal` on `ℝ` and `cantorNullIdeal`
 on `ℕ → Bool`. -/
@@ -528,6 +564,7 @@ private def xorHomeomorph (a : ℕ → Bool) : (ℕ → Bool) ≃ₜ (ℕ → Bo
     (continuous_of_discreteTopology (f := Bool.xor (a n))).comp (continuous_apply n)
   continuous_invFun := continuous_pi fun n ↦
     (continuous_of_discreteTopology (f := Bool.xor (a n))).comp (continuous_apply n)
+
 private lemma fairCoinMeasure_preimage_xor (a : ℕ → Bool) {N : Set (ℕ → Bool)}
     (hN : fairCoinMeasure N = 0) : fairCoinMeasure (xorHomeomorph a ⁻¹' N) = 0 := by
   classical
@@ -557,14 +594,17 @@ private lemma fairCoinMeasure_preimage_xor (a : ℕ → Bool) {N : Set (ℕ → 
     (Set.preimage_mono (subset_toMeasurable fairCoinMeasure N)) ?_
   rw [← Measure.map_apply (xorHomeomorph a).continuous.measurable (measurableSet_toMeasurable _ _),
     hmp, MeasureTheory.measure_toMeasurable]; exact hN
+
 /-- Explicit dense $G_\delta$ `Computability.fairCoinMeasure`-null subset of `ℕ → Bool`. -/
 @[expose] noncomputable def denseNullGDeltaCantor : Set (ℕ → Bool) :=
   let d : ℕ → List Bool := fun k ↦ (Encodable.decode (α := List Bool) k).getD []
   ⋂ n : ℕ, ⋃ k : ℕ, PiNat.wordCylinder (d k ++ List.replicate (n + k + 2) false)
+
 /-- Definitional unfolding of `PaperLib.SetTheory.CichonDiagram.denseNullGDeltaCantor`. -/
 theorem denseNullGDeltaCantor_def : denseNullGDeltaCantor =
     let d : ℕ → List Bool := fun k ↦ (Encodable.decode (α := List Bool) k).getD []
     ⋂ n : ℕ, ⋃ k : ℕ, PiNat.wordCylinder (d k ++ List.replicate (n + k + 2) false) := rfl
+
 private lemma dense_union_cyl (n : ℕ) :
     let d : ℕ → List Bool := fun k ↦ (Encodable.decode (α := List Bool) k).getD []
     Dense (⋃ k : ℕ, PiNat.wordCylinder (d k ++ List.replicate (n + k + 2) false)) := by
@@ -579,10 +619,12 @@ private lemma dense_union_cyl (n : ℕ) :
     have hzi := PiNat.mem_wordCylinder_iff.mp hzp i
       (by simpa [p] using Nat.lt_succ_of_le (Finset.le_sup (f := _root_.id) hi))
     simp only [p, List.getElem_ofFn] at hzi; exact hzi ▸ (ht i hi).2, Set.mem_iUnion.mpr ⟨k, hz⟩⟩
+
 theorem isMeagre_compl_denseNullGDeltaCantor : IsMeagre (denseNullGDeltaCantorᶜ) := by
   unfold denseNullGDeltaCantor; rw [Set.compl_iInter]
   exact isMeagre_iUnion fun n ↦ (isClosed_compl_and_isNowhereDense_compl.mpr
     ⟨isOpen_iUnion fun k ↦ PiNat.isOpen_wordCylinder _, dense_union_cyl n⟩).2.isMeagre
+
 theorem fairCoinMeasure_denseNullGDeltaCantor : fairCoinMeasure denseNullGDeltaCantor = 0 := by
   refine le_antisymm (le_of_tendsto_of_tendsto' tendsto_const_nhds
     (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (1 / 2 : ℝ≥0∞) < 1)) fun n ↦
@@ -602,6 +644,7 @@ theorem fairCoinMeasure_denseNullGDeltaCantor : fairCoinMeasure denseNullGDeltaC
           rw [one_div, ← ENNReal.inv_pow, ENNReal.tsum_geometric_two, ENNReal.inv_pow, pow_succ,
             pow_succ, mul_assoc, mul_assoc, ENNReal.inv_mul_cancel two_ne_zero (by norm_num),
             mul_one]; exact mul_le_of_le_one_right bot_le (by norm_num)) bot_le
+
 /-- **Rothberger's inequalities**: $\mathrm{cov}(\mathcal{N}) \le \mathrm{non}(\mathcal{M})$ and
 $\mathrm{cov}(\mathcal{M}) \le \mathrm{non}(\mathcal{N})$. -/
 theorem rothberger_inequalities :
@@ -640,6 +683,7 @@ section MillerTruss
 /-- Interval-avoidance meager set `M(I, f)` on Cantor space `ℕ → Bool`. -/
 @[expose] def cantorIntervalMeager (I : ℕ → ℕ) (f : ℕ → Bool) : Set (ℕ → Bool) :=
   {x | ∀ᶠ k in Filter.atTop, ∃ n ∈ Set.Ico (I k) (I (k + 1)), x n ≠ f n}
+
 /-- Definitional unfolding of `PaperLib.SetTheory.CichonDiagram.cantorIntervalMeager`. -/
 theorem cantorIntervalMeager_def (I : ℕ → ℕ) (f : ℕ → Bool) : cantorIntervalMeager I f =
     {x | ∀ᶠ k in Filter.atTop, ∃ n ∈ Set.Ico (I k) (I (k + 1)), x n ≠ f n} := rfl
@@ -926,18 +970,23 @@ section Bartoszynski
 @[expose] def slalomRel :
     PaperLib.Order.RelSys (ℕ → ℕ) {S : ℕ → Finset ℕ // ∀ n, (S n).card ≤ 2 ^ (3 * n + 5)} :=
   PaperLib.Order.RelSys.ofRel fun f S ↦ ∀ᶠ n in Filter.atTop, f n ∈ S.1 n
+
 private lemma slalomRel_bounded (f : ℕ → ℕ) : ∃ S, slalomRel.rel f S :=
   ⟨⟨fun n ↦ {f n}, fun _ ↦ by simp [Nat.one_le_two_pow]⟩, Eventually.of_forall fun _ ↦ by simp⟩
+
 private lemma slalomRel_unbounded (S : {S : ℕ → Finset ℕ // ∀ n, (S n).card ≤ 2 ^ (3 * n + 5)}) :
     ∃ f : ℕ → ℕ, ¬ slalomRel.rel f S :=
   ⟨fun n ↦ (S.1 n).sup _root_.id + 1, fun h ↦ by
     obtain ⟨n, hn⟩ := Filter.eventually_atTop.mp h
     have := Finset.le_sup (f := _root_.id) (hn n le_rfl); dsimp at this; omega⟩
+
 private def blockStart : ℕ → ℕ
   | 0 => 0
   | n + 1 => blockStart n + 2 ^ (3 * n + 5)
+
 private lemma blockStart_strictMono : StrictMono blockStart :=
   strictMono_nat_of_lt_succ fun n ↦ Nat.lt_add_of_pos_right (Nat.pos_of_ne_zero (by positivity))
+
 private lemma slalomRel_bfrak_le_bounding_and_dominating_le_dfrak :
     slalomRel.bfrak ≤ Cardinal.boundingNumber ∧ Cardinal.dominatingNumber ≤ slalomRel.dfrak :=
   have hm : domRelSystem.TukeyLe slalomRel :=
@@ -948,6 +997,7 @@ private lemma slalomRel_bfrak_le_bounding_and_dominating_le_dfrak :
         obtain ⟨n, hn⟩ := Filter.eventually_atTop.mp h
         have := hn n le_rfl; dsimp at this; omega⟩,
     domRelSystem_dfrak ▸ PaperLib.Order.RelSys.dfrak_le_of_tukeyLe hm slalomRel_bounded⟩
+
 private lemma slalomRel_bfrak_le_covMeager :
     slalomRel.bfrak ≤ PaperLib.Cardinal.Baire.covMeager := by
   classical
@@ -984,6 +1034,7 @@ private lemma slalomRel_bfrak_le_covMeager :
         simp [k, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj_lt, hj_eq, hj_b]⟩
   exact hev_b ▸ PaperLib.Order.RelSys.bfrak_le_of_tukeyLe hm
     fun g ↦ ⟨fun n ↦ g n + 1, by simp [evDiff]⟩
+
 private lemma nonMeager_le_slalomRel_dfrak : Cichon.Baire.nonMeager ≤ slalomRel.dfrak := by
   classical
   obtain ⟨𝒮, h𝒮dom, h𝒮card⟩ :=
@@ -1041,18 +1092,24 @@ private lemma nonMeager_le_slalomRel_dfrak : Cichon.Baire.nonMeager ≤ slalomRe
           show #𝒮 = slalomRel.dfrak by simpa using h𝒮card]
     _ = slalomRel.dfrak :=
       (Cardinal.mul_eq_max hinf_d (hinf_d.trans hd_le)).trans (max_eq_right hd_le)
+
 private lemma slalomRel_bfrak_le_addMeager : slalomRel.bfrak ≤ Cichon.Baire.addMeager :=
   addMeager_eq_minBoundingCovMeager ▸
     le_min slalomRel_bfrak_le_bounding_and_dominating_le_dfrak.1 slalomRel_bfrak_le_covMeager
+
 private lemma cofMeager_le_slalomRel_dfrak : Cichon.Baire.cofMeager ≤ slalomRel.dfrak :=
   cofMeager_eq_maxDominatingNonMeager ▸
     max_le slalomRel_bfrak_le_bounding_and_dominating_le_dfrak.2 nonMeager_le_slalomRel_dfrak
+
 private noncomputable def productCoinMeasure : Measure (ℕ → ℕ → Bool) :=
   Measure.infinitePi fun _ : ℕ ↦ fairCoinMeasure
+
 private instance instIsProbProductCoinMeasure : IsProbabilityMeasure productCoinMeasure := by
   unfold productCoinMeasure; infer_instance
+
 private noncomputable abbrev prodNullIdeal : Order.Ideal (Set (ℕ → ℕ → Bool)) :=
   measureNullIdeal productCoinMeasure
+
 private lemma prodNullIdeal_add_cof :
     idealAdd prodNullIdeal = Cichon.Lebesgue.addNull ∧
       idealCof prodNullIdeal = Cichon.Lebesgue.cofNull := by
@@ -1063,17 +1120,22 @@ private lemma prodNullIdeal_add_cof :
     rw [productCoinMeasure, Measure.infinitePi_pi _ fun _ _ ↦ measurableSet_singleton _]
     simp⟩
   have h := nullIdeal_invariants_eq_lebesgue productCoinMeasure; exact ⟨h.1, h.2.2.2⟩
+
 private def eventCoords (n j : ℕ) : Finset ℕ :=
   Finset.univ.image fun i : Fin (n + 2) ↦ Nat.pair (Nat.pair n j) i.1
+
 private def eventC (n j : ℕ) : Set (ℕ → Bool) := (eventCoords n j : Set ℕ).pi fun _ ↦ {true}
+
 private lemma isOpen_eventC (n j : ℕ) : IsOpen (eventC n j) :=
   isOpen_set_pi (eventCoords n j).finite_toSet fun _ _ ↦ isOpen_discrete _
+
 private lemma fairCoinMeasure_eventC (n j : ℕ) :
     fairCoinMeasure (eventC n j) = (1 / 2 : ℝ≥0∞) ^ (n + 2) := by
   rw [eventC, fairCoinMeasure_pi, Finset.prod_const, Computability.fairCoinBitMeasure_singleton,
     one_div]
   congr 1; rw [eventCoords, Finset.card_image_of_injective _ fun a b h ↦
     Fin.ext (Nat.pair_eq_pair.mp h).2, Finset.card_fin]
+
 private lemma fairCoinMeasure_iInter_compl_eventC (n : ℕ) (F : Finset ℕ) :
     fairCoinMeasure (⋂ j ∈ F, (eventC n j)ᶜ) = (1 - (1 / 2 : ℝ≥0∞) ^ (n + 2)) ^ F.card := by
   classical
@@ -1105,8 +1167,11 @@ private lemma fairCoinMeasure_iInter_compl_eventC (n : ℕ) (F : Finset ℕ) :
       ← Computability.fairCoinMeasure_def, ih, Finset.card_insert_of_notMem has, pow_succ' _ s.card,
       measure_compl (isOpen_eventC n a).measurableSet (measure_ne_top _ _), measure_univ,
       fairCoinMeasure_eventC]
+
 private def openG (f : ℕ → ℕ) : Set (ℕ → Bool) := ⋃ n : ℕ, eventC n (f n)
+
 private def nullSet (f : ℕ → ℕ) : Set (ℕ → ℕ → Bool) := {y | ∀ m : ℕ, y m ∈ openG f}
+
 private lemma productCoinMeasure_nullSet (f : ℕ → ℕ) : productCoinMeasure (nullSet f) = 0 := by
   have hG : fairCoinMeasure (openG f) ≤ 1 / 2 := calc
     fairCoinMeasure (openG f) ≤ ∑' n : ℕ, fairCoinMeasure (eventC n (f n)) :=
@@ -1123,8 +1188,10 @@ private lemma productCoinMeasure_nullSet (f : ℕ → ℕ) : productCoinMeasure 
       (measure_mono (s := nullSet f) (t := (Finset.range M : Set ℕ).pi fun _ ↦ openG f)
         fun y hy m _ ↦ hy m).trans_eq (by rw [productCoinMeasure,
           Measure.infinitePi_pi _ fun _ _ ↦ hmG]; simp) |>.trans (pow_le_pow_left' hG M)) bot_le
+
 private def prodCyl (s : List (List Bool)) : Set (ℕ → ℕ → Bool) :=
   ((Finset.range s.length : Set ℕ).pi fun i ↦ PiNat.wordCylinder (s.getD i []))
+
 private lemma prodCyl_append (s : List (List Bool)) (w : List Bool) :
     prodCyl (s ++ [w]) = prodCyl s ∩ {y | y s.length ∈ PiNat.wordCylinder w} := by
   ext y; simp only [prodCyl, List.length_append, List.length_singleton, Set.mem_pi, Finset.mem_coe,
@@ -1135,16 +1202,19 @@ private lemma prodCyl_append (s : List (List Bool)) (w : List Bool) :
   · rintro ⟨h1, h2⟩ i hi; rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
     · simpa [List.getD_eq_getElem?_getD, List.getElem?_append_left hlt] using h1 i hlt
     · simpa [List.getD_eq_getElem?_getD] using h2
+
 private lemma productCoinMeasure_prodCyl (s : List (List Bool)) :
     productCoinMeasure (prodCyl s) =
       ∏ i ∈ Finset.range s.length, (1 / 2 : ℝ≥0∞) ^ (s.getD i []).length := by
   rw [prodCyl, productCoinMeasure,
     Measure.infinitePi_pi _ fun _ _ ↦ (PiNat.isOpen_wordCylinder _).measurableSet]
   exact Finset.prod_congr rfl fun _ _ ↦ by rw [Computability.fairCoinMeasure_wordCylinder, one_div]
+
 private lemma productCoinMeasure_prodCyl_pos (s : List (List Bool)) :
     0 < productCoinMeasure (prodCyl s) := by
   rw [productCoinMeasure_prodCyl, pos_iff_ne_zero, Finset.prod_ne_zero_iff]
   exact fun _ _ ↦ (ENNReal.pow_pos (by norm_num) _).ne'
+
 private lemma productCoinMeasure_prodCyl_append (s : List (List Bool)) (w : List Bool) :
     productCoinMeasure (prodCyl (s ++ [w])) =
       productCoinMeasure (prodCyl s) * (1 / 2 : ℝ≥0∞) ^ w.length := by
@@ -1153,11 +1223,15 @@ private lemma productCoinMeasure_prodCyl_append (s : List (List Bool)) (w : List
   exact congrArg₂ (· * ·) (Finset.prod_congr rfl fun i hi ↦ by
     simp [List.getD_eq_getElem?_getD, List.getElem?_append_left (Finset.mem_range.mp hi)])
     (by simp [List.getD_eq_getElem?_getD])
+
 private noncomputable def alpha (m : ℕ) : ℝ≥0∞ := 1 - (1 / 2 : ℝ≥0∞) ^ (m + 1)
+
 private def isGood (U : Set (ℕ → ℕ → Bool)) (s : List (List Bool)) : Prop :=
   productCoinMeasure (U ∩ prodCyl s) ≤ alpha s.length * productCoinMeasure (prodCyl s)
+
 private def badUnion (U : Set (ℕ → ℕ → Bool)) (s : List (List Bool)) : Set (ℕ → Bool) :=
   ⋃ w ∈ {w : List Bool | ¬ isGood U (s ++ [w])}, PiNat.wordCylinder w
+
 private lemma compl_badUnion_measure_ge {U : Set (ℕ → ℕ → Bool)} (hU : IsOpen U)
     {s : List (List Bool)} (hs : isGood U s) :
     (1 / 2 : ℝ≥0∞) ^ (s.length + 2) ≤ fairCoinMeasure (badUnion U s)ᶜ := by
@@ -1235,6 +1309,7 @@ private lemma compl_badUnion_measure_ge {U : Set (ℕ → ℕ → Bool)} (hU : I
             alpha (s.length + 1) * fairCoinMeasure (badUnion U s)ᶜ := mul_add _ _ _
       _ ≤ alpha s.length + fairCoinMeasure (badUnion U s)ᶜ :=
             add_le_add hstep ((mul_le_mul_left tsub_le_self _).trans_eq (one_mul _))
+
 private lemma card_eventC_subset_badUnion_le {U : Set (ℕ → ℕ → Bool)} (hU : IsOpen U)
     {s : List (List Bool)} (hs : isGood U s) {n : ℕ} (hsn : s.length ≤ n) :
     (∀ F : Finset ℕ, (∀ j ∈ F, eventC n j ⊆ badUnion U s) → F.card ≤ 2 ^ (2 * n + 4)) ∧
@@ -1263,6 +1338,7 @@ private lemma card_eventC_subset_badUnion_le {U : Set (ℕ → ℕ → Bool)} (h
   refine ⟨hbound, by_contra fun hinf ↦ ?_⟩
   obtain ⟨F, hFsub, _⟩ := Set.Infinite.exists_subset_card_eq hinf (2 ^ (2 * n + 4) + 1)
   have := hbound F fun j hj ↦ hFsub hj; omega
+
 private lemma exists_good_openG_subset_badUnion {U : Set (ℕ → ℕ → Bool)} (hU : IsOpen U)
     (hUle : productCoinMeasure U ≤ 1 / 2) (f : ℕ → ℕ) (hsub : nullSet f ⊆ U) :
     ∃ s : List (List Bool), isGood U s ∧ openG f ⊆ badUnion U s := by
@@ -1318,6 +1394,7 @@ private lemma exists_good_openG_subset_badUnion {U : Set (ℕ → ℕ → Bool)}
   exact not_lt_of_ge ((ENNReal.mul_le_mul_iff_left (productCoinMeasure_prodCyl_pos _).ne'
     (measure_ne_top _ _)).mp (by simpa using hgoodM))
     (ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero (ENNReal.pow_pos (by norm_num) _).ne')
+
 private lemma slalomRel_tukeyLe_cofProdNull : slalomRel.TukeyLe (cofRelSystem prodNullIdeal) := by
   classical
   let d : ℕ → List (List Bool) := fun k ↦ (Encodable.decode (α := List (List Bool)) k).getD []
@@ -1349,12 +1426,14 @@ private lemma slalomRel_tukeyLe_cofProdNull : slalomRel.TukeyLe (cofRelSystem pr
     ⟨hdk ▸ le_trans (le_max_right _ _) hn, hdk ▸ hsGood⟩
   split_ifs; exact (Set.Finite.mem_toFinset _).mpr <|
     (Set.subset_iUnion (fun m ↦ eventC m (f m)) n).trans (hdk ▸ hsSub)
+
 /-- **Bartoszyński's additivity inequality**:
 $\mathrm{add}(\mathcal{N}) \le \mathrm{add}(\mathcal{M})$. -/
 theorem addNull_le_addMeager : Cichon.Lebesgue.addNull ≤ Cichon.Baire.addMeager := by
   have h := PaperLib.Order.RelSys.bfrak_le_of_tukeyLe
     slalomRel_tukeyLe_cofProdNull slalomRel_unbounded
   rw [cofRelSystem_bfrak, prodNullIdeal_add_cof.1] at h; exact h.trans slalomRel_bfrak_le_addMeager
+
 /-- **Bartoszyński's cofinality inequality**:
 $\mathrm{cof}(\mathcal{M}) \le \mathrm{cof}(\mathcal{N})$. -/
 theorem cofMeager_le_cofNull : Cichon.Baire.cofMeager ≤ Cichon.Lebesgue.cofNull := by
@@ -1399,6 +1478,7 @@ theorem cichonDiagram_bartoszynskiMiller_order :
       Cichon.Baire.dominatingNumber_le_cofMeager⟩,
     ⟨addMeager_eq_minBoundingCovMeager, cofMeager_eq_maxDominatingNonMeager⟩,
     ⟨addNull_isRegular, addMeager_isRegular, Cichon.boundingNumber_isRegular⟩⟩
+
 /- Non-vacuity witness for `tukeyGaloisMorphism_dualNormInequality` on `domRelSystem` and
 `slalomRel`, together with `cantorIntervalMeager` and `denseNullGDeltaCantor`. -/
 example :

@@ -786,8 +786,11 @@ end PolicyIteration
 section Witnesses
 
 private instance : MeasurableSpace Bool := ⊤
+
 private instance : MeasurableSingletonClass Bool := ⟨fun _ ↦ trivial⟩
+
 private instance : MeasurableSpace (Fin 3) := ⊤
+
 private instance : MeasurableSingletonClass (Fin 3) := ⟨fun _ ↦ trivial⟩
 
 private lemma twoStateBool_isStochastic {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :

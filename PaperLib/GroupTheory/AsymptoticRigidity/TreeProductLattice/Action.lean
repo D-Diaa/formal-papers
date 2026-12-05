@@ -366,44 +366,55 @@ variable {Γ V₁ V₂ : Type*} [Group Γ] {T₁ : SimpleGraph V₁} {T₂ : Sim
 /-- The first factor graph `T₁` is a tree. -/
 lemma IsFreeCocompactTreeProductAction.isTree_left
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) : T₁.IsTree := h.1
+
 /-- The second factor graph `T₂` is a tree. -/
 lemma IsFreeCocompactTreeProductAction.isTree_right
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) : T₂.IsTree := h.2.1
+
 /-- The degree `d₁` of the first factor tree is at least `3`. -/
 lemma IsFreeCocompactTreeProductAction.three_le_deg₁
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) : 3 ≤ d₁ := h.2.2.1
+
 /-- The degree `d₂` of the second factor tree is at least `3`. -/
 lemma IsFreeCocompactTreeProductAction.three_le_deg₂
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) : 3 ≤ d₂ := h.2.2.2.1
+
 /-- Every vertex of the first factor tree `T₁` has a finite neighbor set. -/
 lemma IsFreeCocompactTreeProductAction.finite_neighborSet₁
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) (v₁ : V₁) :
     (T₁.neighborSet v₁).Finite := (h.2.2.2.2.1 v₁).1
+
 /-- Every vertex of the first factor tree `T₁` has neighbor set of cardinality `d₁`. -/
 lemma IsFreeCocompactTreeProductAction.ncard_neighborSet₁
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) (v₁ : V₁) :
     (T₁.neighborSet v₁).ncard = d₁ := (h.2.2.2.2.1 v₁).2
+
 /-- Every vertex of the second factor tree `T₂` has a finite neighbor set. -/
 lemma IsFreeCocompactTreeProductAction.finite_neighborSet₂
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) (v₂ : V₂) :
     (T₂.neighborSet v₂).Finite := (h.2.2.2.2.2.1 v₂).1
+
 /-- Every vertex of the second factor tree `T₂` has neighbor set of cardinality `d₂`. -/
 lemma IsFreeCocompactTreeProductAction.ncard_neighborSet₂
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) (v₂ : V₂) :
     (T₂.neighborSet v₂).ncard = d₂ := (h.2.2.2.2.2.1 v₂).2
+
 /-- The action `α₁` on the first factor tree `T₁` is edge-inversion-free. -/
 lemma IsFreeCocompactTreeProductAction.isInversionFreeAction_left
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) :
     T₁.IsInversionFreeAction α₁ := h.2.2.2.2.2.2.1
+
 /-- The action `α₂` on the second factor tree `T₂` is edge-inversion-free. -/
 lemma IsFreeCocompactTreeProductAction.isInversionFreeAction_right
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) :
     T₂.IsInversionFreeAction α₂ := h.2.2.2.2.2.2.2.1
+
 /-- Any element fixing a vertex pair `(v₁, v₂)` in `V₁ × V₂` is the identity. -/
 lemma IsFreeCocompactTreeProductAction.eq_one_of_fix
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) {γ : Γ} {v₁ : V₁} {v₂ : V₂}
     (hv₁ : α₁ γ v₁ = v₁) (hv₂ : α₂ γ v₂ = v₂) : γ = 1 :=
   h.2.2.2.2.2.2.2.2.1 γ v₁ v₂ hv₁ hv₂
+
 /-- Existence of a finite orbit transversal in `V₁ × V₂` for the diagonal action. -/
 lemma IsFreeCocompactTreeProductAction.exists_finite_orbit_transversal
     (h : IsFreeCocompactTreeProductAction T₁ T₂ d₁ d₂ α₁ α₂) :

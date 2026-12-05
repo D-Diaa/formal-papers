@@ -54,8 +54,10 @@ section ProjectiveSimplicial
 /-- Complement in `ℙ ℝ (Fin 3 → ℝ)` of a finite projective line arrangement `𝒜`. -/
 noncomputable def lineComplement (𝒜 : Finset (Subspace ℝ (Fin 3 → ℝ))) : Set (ℙ ℝ (Fin 3 → ℝ)) :=
   (⋃ L ∈ 𝒜, (L : Set (ℙ ℝ (Fin 3 → ℝ))))ᶜ
+
 theorem lineComplement_def (𝒜 : Finset (Subspace ℝ (Fin 3 → ℝ))) :
     lineComplement 𝒜 = (⋃ L ∈ 𝒜, (L : Set (ℙ ℝ (Fin 3 → ℝ))))ᶜ := by rfl
+
 @[simp, grind =]
 theorem mem_lineComplement_iff (𝒜 : Finset (Subspace ℝ (Fin 3 → ℝ))) (p : ℙ ℝ (Fin 3 → ℝ)) :
     p ∈ lineComplement 𝒜 ↔ ∀ L ∈ 𝒜, p ∉ L := by simp [lineComplement_def]
@@ -67,10 +69,12 @@ def IsOpenProjSimplex (U : Set (ℙ ℝ (Fin 3 → ℝ))) : Prop :=
   ∃ e : (Fin 3 → ℝ) ≃ₗ[ℝ] (Fin 3 → ℝ),
     U = {p : ℙ ℝ (Fin 3 → ℝ) | ∃ (v : Fin 3 → ℝ) (hv : v ≠ 0),
       Projectivization.mk ℝ v hv = p ∧ ∀ i : Fin 3, 0 < e v i}
+
 theorem isOpenProjSimplex_def (U : Set (ℙ ℝ (Fin 3 → ℝ))) :
     IsOpenProjSimplex U ↔ ∃ e : (Fin 3 → ℝ) ≃ₗ[ℝ] (Fin 3 → ℝ),
       U = {p : ℙ ℝ (Fin 3 → ℝ) | ∃ (v : Fin 3 → ℝ) (hv : v ≠ 0),
         Projectivization.mk ℝ v hv = p ∧ ∀ i : Fin 3, 0 < e v i} := Iff.rfl
+
 @[simp, grind =]
 theorem isOpenProjSimplex_iff (U : Set (ℙ ℝ (Fin 3 → ℝ))) :
     IsOpenProjSimplex U ↔ ∃ e : (Fin 3 → ℝ) ≃ₗ[ℝ] (Fin 3 → ℝ),
@@ -81,10 +85,12 @@ theorem isOpenProjSimplex_iff (U : Set (ℙ ℝ (Fin 3 → ℝ))) :
 an open projective simplex. -/
 def IsSimplicialLineArrangement (𝒜 : Finset (Subspace ℝ (Fin 3 → ℝ))) : Prop :=
   ∀ p ∈ lineComplement 𝒜, IsOpenProjSimplex (connectedComponentIn (lineComplement 𝒜) p)
+
 theorem isSimplicialLineArrangement_def (𝒜 : Finset (Subspace ℝ (Fin 3 → ℝ))) :
     IsSimplicialLineArrangement 𝒜 ↔
       ∀ p ∈ lineComplement 𝒜, IsOpenProjSimplex (connectedComponentIn (lineComplement 𝒜) p) :=
   Iff.rfl
+
 @[simp, grind =]
 theorem isSimplicialLineArrangement_iff (𝒜 : Finset (Subspace ℝ (Fin 3 → ℝ))) :
     IsSimplicialLineArrangement 𝒜 ↔
@@ -519,9 +525,13 @@ theorem simplicial_triple_point_lower_bound
 
 private noncomputable def rPt (v : Fin 3 → ℝ) (i : Fin 3) (h : v i ≠ 0) : ℙ ℝ (Fin 3 → ℝ) :=
   mk ℝ v fun hv ↦ h (by rw [hv]; rfl)
+
 private noncomputable abbrev rPt100 := rPt ![1, 0, 0] 0 one_ne_zero
+
 private noncomputable abbrev rPt010 := rPt ![0, 1, 0] 1 one_ne_zero
+
 private noncomputable abbrev rPt001 := rPt ![0, 0, 1] 2 one_ne_zero
+
 private noncomputable abbrev rPt111 := rPt ![1, 1, 1] 0 one_ne_zero
 
 private lemma fin3_eq_zero {v : Fin 3 → ℝ} (h0 : v 0 = 0) (h1 : v 1 = 0) (h2 : v 2 = 0) : v = 0 :=

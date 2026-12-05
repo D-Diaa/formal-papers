@@ -116,15 +116,20 @@ lemma isDenjoySeq_def (δ : ℝ) (ℓ : ℤ → ℝ) :
 
 /-- Positivity of the class parameter $\delta$ in `IsDenjoySeq δ ℓ`. -/
 theorem IsDenjoySeq.pos {δ : ℝ} {ℓ : ℤ → ℝ} (h : IsDenjoySeq δ ℓ) : 0 < δ := h.1
+
 /-- Upper bound $\delta < 1$ in `IsDenjoySeq δ ℓ`. -/
 theorem IsDenjoySeq.lt_one {δ : ℝ} {ℓ : ℤ → ℝ} (h : IsDenjoySeq δ ℓ) : δ < 1 := h.2.1
+
 /-- Nonnegativity of terms in `IsDenjoySeq δ ℓ`. -/
 theorem IsDenjoySeq.nonneg {δ : ℝ} {ℓ : ℤ → ℝ} (h : IsDenjoySeq δ ℓ) (n : ℤ) : 0 ≤ ℓ n := h.2.2.1 n
+
 /-- Summability of terms in `IsDenjoySeq δ ℓ`. -/
 theorem IsDenjoySeq.summable {δ : ℝ} {ℓ : ℤ → ℝ} (h : IsDenjoySeq δ ℓ) : Summable ℓ := h.2.2.2.1
+
 /-- Total sum normalization $\sum_{n \in \mathbb{Z}} \ell_n = 1$ in `IsDenjoySeq δ ℓ`. -/
 theorem IsDenjoySeq.tsum_eq_one {δ : ℝ} {ℓ : ℤ → ℝ} (h : IsDenjoySeq δ ℓ) :
     ∑' n : ℤ, ℓ n = 1 := h.2.2.2.2.1
+
 /-- Smoothness ratio lower limit identity in `IsDenjoySeq δ ℓ`. -/
 theorem IsDenjoySeq.liminf_eq {δ : ℝ} {ℓ : ℤ → ℝ} (h : IsDenjoySeq δ ℓ) :
     Filter.liminf (denjoySmoothnessRatio ℓ) (Filter.atTop ⊔ Filter.atBot) =

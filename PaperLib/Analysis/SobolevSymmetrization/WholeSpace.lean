@@ -91,23 +91,29 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 section MeasureHelpers
 private lemma restrict_top_eq {α : Type*} [TopologicalSpace α] [MeasurableSpace α]
     (μ : Measure α) : μ.restrict ((⊤ : Opens α) : Set α) = μ := by simp [Opens.coe_top]
+
 private lemma ae_eq_top_iff {α F : Type*} [TopologicalSpace α] [MeasurableSpace α]
     {μ : Measure α} {f g : α → F} :
     (f =ᵐ[μ.restrict ((⊤ : Opens α) : Set α)] g) ↔ (f =ᵐ[μ] g) := by rw [restrict_top_eq]
+
 private lemma eLpNorm_top_eq {α F : Type*} [TopologicalSpace α] [MeasurableSpace α]
     [NormedAddCommGroup F] (μ : Measure α) (f : α → F) (q : ℝ≥0∞) :
     eLpNorm f q (μ.restrict ((⊤ : Opens α) : Set α)) = eLpNorm f q μ := by rw [restrict_top_eq]
+
 private lemma memLp_top_iff {α F : Type*} [TopologicalSpace α] [MeasurableSpace α]
     [NormedAddCommGroup F] {μ : Measure α} {f : α → F} {q : ℝ≥0∞} :
     MemLp f q (μ.restrict ((⊤ : Opens α) : Set α)) ↔ MemLp f q μ := by rw [restrict_top_eq]
+
 private lemma aestronglyMeasurable_top_iff {α F : Type*} [TopologicalSpace α]
     [MeasurableSpace α] [TopologicalSpace F]
     {μ : Measure α} {f : α → F} :
     AEStronglyMeasurable f (μ.restrict ((⊤ : Opens α) : Set α)) ↔ AEStronglyMeasurable f μ := by
   rw [restrict_top_eq]
+
 private lemma integral_top_eq {α F : Type*} [TopologicalSpace α] [MeasurableSpace α]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (μ : Measure α) (f : α → F) :
     (∫ x in ((⊤ : Opens α) : Set α), f x ∂μ) = ∫ x, f x ∂μ := by rw [restrict_top_eq]
+
 private lemma lp_norm_rpow_eq_integral {α F : Type*} [MeasurableSpace α] [NormedAddCommGroup F]
     {ν : Measure α} {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp_top : p ≠ ∞) (g : Lp F p ν) :
     ‖g‖ ^ p.toReal = ∫ x, ‖g x‖ ^ p.toReal ∂ν := by

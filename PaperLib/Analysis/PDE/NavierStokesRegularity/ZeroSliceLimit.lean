@@ -11,13 +11,26 @@ import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity
 import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
-# Quantitative $L^\infty$ Vorticity Bound on Zero-Component Cylinders
+# Test-Function, Mollifier, and Fixed-$(r, K)$ Vorticity Bounds on Zero-Component Cylinders
 
-Passes $r \to 0^+$ and $K \to \infty$ (with $M = 2K$) in `sliceEnergyBound_of_zero_comp`,
-applies the truncated potential bound `vortPhi_le_rpow_add_one` and the ball
-$H^1 \hookrightarrow L^{10/3}$ Sobolev interpolation `BallSobolev`, and executes a Moser $L^q$
-iteration ($q_k = 2 (7/6)^k$) to prove a quantitative $L^\infty(Q_{11/16})$ bound on
-`vorticityComp H` depending only on the local suitable energy and $\int_{Q_{3/4}} \|v\|^{10/3}$.
+Establishes the analytic ingredients for passing to the limit in `sliceEnergyBound_of_zero_comp`:
+scale-free bounds on the truncated test functions `vortG` and `vortPhi` (with $M = 2K$) and
+pointwise convergence `vortG p (n + 1) y → vortGInf p y`, $L^2(Q_R)$ convergence and a.e.
+subsequence extraction for the spatial slice mollifier `sliceConv`, ball
+$H^1 \hookrightarrow L^{10/3}$ Sobolev interpolation (`ball_rpow_ten_div_three_le_of_contDiff`),
+Hölder and Fatou-type integral estimates, and the fixed-$(r, K)$ vorticity estimate
+`zeroSlice_vorticity_fixed_r_K`.
+
+## Main results
+
+- `vortG_sq_le_vortPhi_two_mul`, `vortPhi_le_rpow_add_one`, `rpow_le_vortGInf_sq_clean`:
+  scale-free bounds for the truncated vorticity test functions.
+- `tendsto_setIntegral_sq_sliceConv_sub`, `exists_subseq_tendsto_ae_of_tendsto_setIntegral_sq`:
+  $L^2(Q_R)$ convergence and a.e. convergent subsequence extraction for `sliceConv`.
+- `ball_rpow_ten_div_three_le_of_contDiff`, `holder_rpow_ten_div_three_mul`:
+  $L^{10/3}$ ball Sobolev interpolation and Hölder estimates.
+- `zeroSlice_vorticity_fixed_r_K`: fixed-$(r, K)$ vorticity estimate on zero-component cylinders.
+- `add_rpow_five_div_three_le`: elementary $(a + b)^{5/3}$ power-sum inequality.
 -/
 
 @[expose] public section
@@ -481,7 +494,7 @@ lemma exists_subseq_tendsto_ae_of_tendsto_setIntegral_sq {S : Set Spacetime3} (h
       exact hsqrt.congr (fun n ↦ Real.sqrt_sq (abs_nonneg _))
     exact tendsto_iff_norm_sub_tendsto_zero.mpr (by simpa only [Real.norm_eq_abs] using hlim_abs)
 
-/-! ### 3. Passing $r \to 0^+$ and $K \to \infty$ with ball Sobolev interpolation -/
+/-! ### 3. Ball Sobolev interpolation, Hölder estimates, and fixed-$(r, K)$ vorticity bound -/
 
 lemma vortG_abs_le_two_mul {p : ℝ} (_hp : 7 / 5 ≤ p) {K : ℝ} (hK : 0 < K) (y : ℝ) :
     |vortG p K y| ≤ vortG p K (2 * K) := by

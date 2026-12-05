@@ -344,10 +344,13 @@ end ClosedCurrentAPI
 section UnitSquareWitness
 
 private def clampLen (L t : ℝ) : ℝ := max 0 (min t L)
+
 private lemma clampLen_le_zero {L t : ℝ} (hL : 0 ≤ L) (ht : t ≤ 0) : clampLen L t = 0 := by
   simp [clampLen, min_eq_left (ht.trans hL), max_eq_left ht]
+
 private lemma clampLen_ge {L t : ℝ} (hL : 0 ≤ L) (ht : L ≤ t) : clampLen L t = L := by
   simp [clampLen, min_eq_right ht, max_eq_right hL]
+
 private lemma clampLen_eq_self {L t : ℝ} (ht : t ∈ Icc 0 L) : clampLen L t = t := by
   simp [clampLen, min_eq_left ht.2, max_eq_right ht.1]
 
@@ -428,19 +431,25 @@ private lemma mkAxisSeg_apply (p₀ v : ℝ × ℝ) (hv : max |v.1| |v.2| = 1) {
   rw [clampLen_eq_self ht]
 
 private noncomputable def sqSideBottom := mkAxisSeg (0, 0) (1, 0) (by norm_num)
+
 private noncomputable def sqSideRight := mkAxisSeg (1 / 4, 0) (0, 1) (by norm_num)
+
 private noncomputable def sqSideTop := mkAxisSeg (1 / 4, 1 / 4) (-1, 0) (by norm_num)
+
 private noncomputable def sqSideLeft := mkAxisSeg (0, 1 / 4) (0, -1) (by norm_num)
 
 private lemma sqSideBottom_apply {t : ℝ} (ht : t ∈ Icc (0 : ℝ) (1 / 4)) :
     sqSideBottom t = (t, 0) := by
   rw [sqSideBottom, mkAxisSeg_apply _ _ _ ht]; exact Prod.ext (by ring) (by ring)
+
 private lemma sqSideRight_apply {t : ℝ} (ht : t ∈ Icc (0 : ℝ) (1 / 4)) :
     sqSideRight t = (1 / 4, t) := by
   rw [sqSideRight, mkAxisSeg_apply _ _ _ ht]; exact Prod.ext (by ring) (by ring)
+
 private lemma sqSideTop_apply {t : ℝ} (ht : t ∈ Icc (0 : ℝ) (1 / 4)) :
     sqSideTop t = (1 / 4 - t, 1 / 4) := by
   rw [sqSideTop, mkAxisSeg_apply _ _ _ ht]; exact Prod.ext (by ring) (by ring)
+
 private lemma sqSideLeft_apply {t : ℝ} (ht : t ∈ Icc (0 : ℝ) (1 / 4)) :
     sqSideLeft t = (0, 1 / 4 - t) := by
   rw [sqSideLeft, mkAxisSeg_apply _ _ _ ht]; exact Prod.ext (by ring) (by ring)
@@ -448,10 +457,12 @@ private lemma sqSideLeft_apply {t : ℝ} (ht : t ∈ Icc (0 : ℝ) (1 / 4)) :
 private lemma sqSideBottom_end_eq : sqSideBottom.endPt = sqSideRight.startPt := by
   rw [endPt_def, startPt_def]; change sqSideBottom (1 / 4) = sqSideRight 0
   rw [sqSideBottom_apply ⟨by norm_num, le_rfl⟩, sqSideRight_apply ⟨le_rfl, by norm_num⟩]
+
 private lemma sqSideRight_end_eq :
     (sqSideBottom.append sqSideRight sqSideBottom_end_eq).endPt = sqSideTop.startPt := by
   rw [endPt_append, endPt_def, startPt_def]; change sqSideRight (1 / 4) = sqSideTop 0
   rw [sqSideRight_apply ⟨by norm_num, le_rfl⟩, sqSideTop_apply ⟨le_rfl, by norm_num⟩, sub_zero]
+
 private lemma sqSideTop_end_eq :
     ((sqSideBottom.append sqSideRight sqSideBottom_end_eq).append
       sqSideTop sqSideRight_end_eq).endPt = sqSideLeft.startPt := by
@@ -491,6 +502,7 @@ theorem unitSquareLoop_isClosed : unitSquareLoop.IsClosed := unitSquareLoop_clos
 private lemma sqHalf_length :
     (sqSideBottom.append sqSideRight sqSideBottom_end_eq).length = 1 / 2 := by
   rw [length_append]; change (1 / 4 : ℝ) + 1 / 4 = 1 / 2; norm_num
+
 private lemma sqThreeQ_length :
     ((sqSideBottom.append sqSideRight sqSideBottom_end_eq).append
       sqSideTop sqSideRight_end_eq).length = 3 / 4 := by
@@ -547,10 +559,13 @@ private lemma unitSquareCurrent_eq_sum_sides :
 
 private lemma isLip_fst_prod : IsLip (fun p : ℝ × ℝ ↦ p.1) :=
   ⟨1, zero_le_one, fun _ _ ↦ by rw [one_mul]; exact le_max_left _ _⟩
+
 private lemma isLip_snd_prod : IsLip (fun p : ℝ × ℝ ↦ p.2) :=
   ⟨1, zero_le_one, fun _ _ ↦ by rw [one_mul]; exact le_max_right _ _⟩
+
 private lemma lipConst_fst_le : lipConst (fun p : ℝ × ℝ ↦ p.1) ≤ 1 :=
   lipConst_le zero_le_one fun _ _ ↦ by rw [one_mul]; exact le_max_left _ _
+
 private lemma lipConst_snd_le : lipConst (fun p : ℝ × ℝ ↦ p.2) ≤ 1 :=
   lipConst_le zero_le_one fun _ _ ↦ by rw [one_mul]; exact le_max_right _ _
 

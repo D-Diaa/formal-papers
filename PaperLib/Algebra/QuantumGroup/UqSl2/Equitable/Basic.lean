@@ -94,10 +94,13 @@ def chevGenerator (q : 𝕜) (g : ChevalleyGen) : Chevalley 𝕜 q := chevMkAlgH
 
 /-- The raising generator `E` of `Chevalley 𝕜 q`. -/
 abbrev chevE (q : 𝕜) : Chevalley 𝕜 q := chevGenerator q .e
+
 /-- The lowering generator `F` of `Chevalley 𝕜 q`. -/
 abbrev chevF (q : 𝕜) : Chevalley 𝕜 q := chevGenerator q .f
+
 /-- The Cartan generator `K` of `Chevalley 𝕜 q`. -/
 abbrev chevK (q : 𝕜) : Chevalley 𝕜 q := chevGenerator q .k
+
 /-- The inverse Cartan generator `K⁻¹` of `Chevalley 𝕜 q`. -/
 abbrev chevKInv (q : 𝕜) : Chevalley 𝕜 q := chevGenerator q .kInv
 
@@ -107,15 +110,19 @@ private lemma chev_rel {a b : FreeAlgebra 𝕜 ChevalleyGen} (h : ChevalleyRel (
 /-- `K` is a left inverse of `K⁻¹` in `Chevalley 𝕜 q`. -/
 @[simp] theorem chevK_mul_chevKInv : chevK q * chevKInv q = 1 := by
   simpa only [map_mul, map_one, chevMkAlgHom_ι] using chev_rel (.k_mul_kInv : ChevalleyRel q _ _)
+
 /-- `K⁻¹` is a left inverse of `K` in `Chevalley 𝕜 q`. -/
 @[simp] theorem chevKInv_mul_chevK : chevKInv q * chevK q = 1 := by
   simpa only [map_mul, map_one, chevMkAlgHom_ι] using chev_rel (.kInv_mul_k : ChevalleyRel q _ _)
+
 /-- The defining commutation relation `K E = q² E K` in `Chevalley 𝕜 q`. -/
 theorem chevK_mul_chevE : chevK q * chevE q = q ^ 2 • (chevE q * chevK q) := by
   simpa only [map_mul, map_smul, chevMkAlgHom_ι] using chev_rel (.k_mul_e : ChevalleyRel q _ _)
+
 /-- The defining commutation relation `K F = q⁻² F K` in `Chevalley 𝕜 q`. -/
 theorem chevK_mul_chevF : chevK q * chevF q = q⁻¹ ^ 2 • (chevF q * chevK q) := by
   simpa only [map_mul, map_smul, chevMkAlgHom_ι] using chev_rel (.k_mul_f : ChevalleyRel q _ _)
+
 /-- The defining commutator relation `E F - F E = (q - q⁻¹)⁻¹ (K - K⁻¹)` in `Chevalley 𝕜 q`. -/
 theorem chevE_mul_chevF_sub :
     chevE q * chevF q - chevF q * chevE q = (q - q⁻¹)⁻¹ • (chevK q - chevKInv q) := by
@@ -127,14 +134,18 @@ def chevKUnit (q : 𝕜) : (Chevalley 𝕜 q)ˣ :=
   ⟨chevK q, chevKInv q, chevK_mul_chevKInv, chevKInv_mul_chevK⟩
 
 @[simp] theorem chevKUnit_val : (chevKUnit q : Chevalley 𝕜 q) = chevK q := (rfl)
+
 @[simp] theorem chevKUnit_inv : ↑(chevKUnit q)⁻¹ = chevKInv q := (rfl)
+
 @[simp] theorem chevK_mul_chevKInv_mul (a : Chevalley 𝕜 q) : chevK q * (chevKInv q * a) = a :=
   Units.mul_inv_cancel_left (chevKUnit q) a
+
 @[simp] theorem chevKInv_mul_chevK_mul (a : Chevalley 𝕜 q) : chevKInv q * (chevK q * a) = a :=
   Units.inv_mul_cancel_left (chevKUnit q) a
 
 @[simp] private theorem chevE_zero : chevE (0 : 𝕜) = 0 := by
   rw [← chevKInv_mul_chevK_mul (chevE (0 : 𝕜)), chevK_mul_chevE]; simp
+
 @[simp] private theorem chevF_zero : chevF (0 : 𝕜) = 0 := by
   rw [← chevKInv_mul_chevK_mul (chevF (0 : 𝕜)), chevK_mul_chevF]; simp
 
@@ -215,12 +226,15 @@ variable {B : Type*} [Ring B] [Algebra 𝕜 B]
 @[simp] theorem chevLift_e (q : 𝕜) (ve vf vk vkInv : B) (hk hk' hke hkf hef) :
     chevLift q ve vf vk vkInv hk hk' hke hkf hef (chevE q) = ve :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
+
 @[simp] theorem chevLift_f (q : 𝕜) (ve vf vk vkInv : B) (hk hk' hke hkf hef) :
     chevLift q ve vf vk vkInv hk hk' hke hkf hef (chevF q) = vf :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
+
 @[simp] theorem chevLift_k (q : 𝕜) (ve vf vk vkInv : B) (hk hk' hke hkf hef) :
     chevLift q ve vf vk vkInv hk hk' hke hkf hef (chevK q) = vk :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
+
 @[simp] theorem chevLift_kInv (q : 𝕜) (ve vf vk vkInv : B) (hk hk' hke hkf hef) :
     chevLift q ve vf vk vkInv hk hk' hke hkf hef (chevKInv q) = vkInv :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
@@ -332,12 +346,17 @@ def chevAut (q : 𝕜) : Chevalley 𝕜 q ≃ₐ[𝕜] Chevalley 𝕜 q :=
   AlgEquiv.ofAlgHom φ φ hφ hφ
 
 @[simp] theorem chevAut_e : chevAut q (chevE q) = chevF q := by dsimp [chevAut]; exact chevLift_e ..
+
 @[simp] theorem chevAut_f : chevAut q (chevF q) = chevE q := by dsimp [chevAut]; exact chevLift_f ..
+
 @[simp] theorem chevAut_k : chevAut q (chevK q) = chevKInv q := by
   dsimp [chevAut]; exact chevLift_k ..
+
 @[simp] theorem chevAut_kInv : chevAut q (chevKInv q) = chevK q := by
   dsimp [chevAut]; exact chevLift_kInv ..
+
 @[simp] theorem chevAut_symm : (chevAut q).symm = chevAut q := (rfl)
+
 @[simp] theorem chevAut_chevAut (a : Chevalley 𝕜 q) : chevAut q (chevAut q a) = a :=
   (chevAut q).left_inv a
 
@@ -462,22 +481,29 @@ noncomputable def chevalleyEquivTauCeti (q : ℂ) : Chevalley ℂ q ≃ₐ[ℂ] 
 
 @[simp] theorem chevalleyEquivTauCeti_e (q : ℂ) : chevalleyEquivTauCeti q (chevE q) = e q := by
   dsimp [chevalleyEquivTauCeti]; exact chevLift_e ..
+
 @[simp] theorem chevalleyEquivTauCeti_f (q : ℂ) : chevalleyEquivTauCeti q (chevF q) = f q := by
   dsimp [chevalleyEquivTauCeti]; exact chevLift_f ..
+
 @[simp] theorem chevalleyEquivTauCeti_k (q : ℂ) : chevalleyEquivTauCeti q (chevK q) = k q := by
   dsimp [chevalleyEquivTauCeti]; exact chevLift_k ..
+
 @[simp] theorem chevalleyEquivTauCeti_kInv (q : ℂ) :
     chevalleyEquivTauCeti q (chevKInv q) = kInv q := by
   dsimp [chevalleyEquivTauCeti]; exact chevLift_kInv ..
+
 @[simp] theorem chevalleyEquivTauCeti_symm_e (q : ℂ) :
     (chevalleyEquivTauCeti q).symm (e q) = chevE q := by
   rw [AlgEquiv.symm_apply_eq, chevalleyEquivTauCeti_e]
+
 @[simp] theorem chevalleyEquivTauCeti_symm_f (q : ℂ) :
     (chevalleyEquivTauCeti q).symm (f q) = chevF q := by
   rw [AlgEquiv.symm_apply_eq, chevalleyEquivTauCeti_f]
+
 @[simp] theorem chevalleyEquivTauCeti_symm_k (q : ℂ) :
     (chevalleyEquivTauCeti q).symm (k q) = chevK q := by
   rw [AlgEquiv.symm_apply_eq, chevalleyEquivTauCeti_k]
+
 @[simp] theorem chevalleyEquivTauCeti_symm_kInv (q : ℂ) :
     (chevalleyEquivTauCeti q).symm (kInv q) = chevKInv q := by
   rw [AlgEquiv.symm_apply_eq, chevalleyEquivTauCeti_kInv]
@@ -538,10 +564,13 @@ def eqGenerator (q : 𝕜) (g : EquitableGen) : Equitable 𝕜 q := eqMkAlgHom q
 
 /-- The generator `X` of `Equitable 𝕜 q`. -/
 abbrev eqX (q : 𝕜) : Equitable 𝕜 q := eqGenerator q .x
+
 /-- The inverse generator `X⁻¹` of `Equitable 𝕜 q`. -/
 abbrev eqXInv (q : 𝕜) : Equitable 𝕜 q := eqGenerator q .xInv
+
 /-- The generator `Y` of `Equitable 𝕜 q`. -/
 abbrev eqY (q : 𝕜) : Equitable 𝕜 q := eqGenerator q .y
+
 /-- The generator `Z` of `Equitable 𝕜 q`. -/
 abbrev eqZ (q : 𝕜) : Equitable 𝕜 q := eqGenerator q .z
 
@@ -551,17 +580,21 @@ private lemma eq_rel {a b : FreeAlgebra 𝕜 EquitableGen} (h : EquitableRel (�
 /-- `X` is a left inverse of `X⁻¹` in `Equitable 𝕜 q`. -/
 @[simp] theorem eqX_mul_eqXInv : eqX q * eqXInv q = 1 := by
   simpa only [map_mul, map_one, eqMkAlgHom_ι] using eq_rel (.x_mul_xInv : EquitableRel q _ _)
+
 /-- `X⁻¹` is a left inverse of `X` in `Equitable 𝕜 q`. -/
 @[simp] theorem eqXInv_mul_eqX : eqXInv q * eqX q = 1 := by
   simpa only [map_mul, map_one, eqMkAlgHom_ι] using eq_rel (.xInv_mul_x : EquitableRel q _ _)
+
 /-- The normalized $q$-commutation relation between `X` and `Y`. -/
 theorem eqX_qcomm_eqY : (q - q⁻¹)⁻¹ • (q • (eqX q * eqY q) - q⁻¹ • (eqY q * eqX q)) = 1 := by
   simpa only [map_sub, map_mul, map_smul, map_one, eqMkAlgHom_ι] using
     eq_rel (.x_qcomm_y : EquitableRel q _ _)
+
 /-- The normalized $q$-commutation relation between `Y` and `Z`. -/
 theorem eqY_qcomm_eqZ : (q - q⁻¹)⁻¹ • (q • (eqY q * eqZ q) - q⁻¹ • (eqZ q * eqY q)) = 1 := by
   simpa only [map_sub, map_mul, map_smul, map_one, eqMkAlgHom_ι] using
     eq_rel (.y_qcomm_z : EquitableRel q _ _)
+
 /-- The normalized $q$-commutation relation between `Z` and `X`. -/
 theorem eqZ_qcomm_eqX : (q - q⁻¹)⁻¹ • (q • (eqZ q * eqX q) - q⁻¹ • (eqX q * eqZ q)) = 1 := by
   simpa only [map_sub, map_mul, map_smul, map_one, eqMkAlgHom_ι] using
@@ -575,10 +608,12 @@ private lemma smul_qcomm_eq_one_imp {A : Type*} [Ring A] [Algebra 𝕜 A] {d : �
 theorem eqX_mul_eqY_sub (hqd : q - q⁻¹ ≠ 0) :
     q • (eqX q * eqY q) - q⁻¹ • (eqY q * eqX q) = (q - q⁻¹) • (1 : Equitable 𝕜 q) :=
   smul_qcomm_eq_one_imp hqd eqX_qcomm_eqY
+
 /-- Expanded equitable relation `q Y Z - q⁻¹ Z Y = (q - q⁻¹) • 1` when `q - q⁻¹ ≠ 0`. -/
 theorem eqY_mul_eqZ_sub (hqd : q - q⁻¹ ≠ 0) :
     q • (eqY q * eqZ q) - q⁻¹ • (eqZ q * eqY q) = (q - q⁻¹) • (1 : Equitable 𝕜 q) :=
   smul_qcomm_eq_one_imp hqd eqY_qcomm_eqZ
+
 /-- Expanded equitable relation `q Z X - q⁻¹ X Z = (q - q⁻¹) • 1` when `q - q⁻¹ ≠ 0`. -/
 theorem eqZ_mul_eqX_sub (hqd : q - q⁻¹ ≠ 0) :
     q • (eqZ q * eqX q) - q⁻¹ • (eqX q * eqZ q) = (q - q⁻¹) • (1 : Equitable 𝕜 q) :=
@@ -588,9 +623,12 @@ theorem eqZ_mul_eqX_sub (hqd : q - q⁻¹ ≠ 0) :
 def eqXUnit (q : 𝕜) : (Equitable 𝕜 q)ˣ := ⟨eqX q, eqXInv q, eqX_mul_eqXInv, eqXInv_mul_eqX⟩
 
 @[simp] theorem eqXUnit_val : (eqXUnit q : Equitable 𝕜 q) = eqX q := (rfl)
+
 @[simp] theorem eqXUnit_inv : ↑(eqXUnit q)⁻¹ = eqXInv q := (rfl)
+
 @[simp] theorem eqX_mul_eqXInv_mul (a : Equitable 𝕜 q) : eqX q * (eqXInv q * a) = a :=
   Units.mul_inv_cancel_left (eqXUnit q) a
+
 @[simp] theorem eqXInv_mul_eqX_mul (a : Equitable 𝕜 q) : eqXInv q * (eqX q * a) = a :=
   Units.inv_mul_cancel_left (eqXUnit q) a
 
@@ -616,12 +654,15 @@ variable {B : Type*} [Ring B] [Algebra 𝕜 B]
 @[simp] theorem eqLift_x (q : 𝕜) (vx vxInv vy vz : B) (hx hx' hxy hyz hzx) :
     eqLift q vx vxInv vy vz hx hx' hxy hyz hzx (eqX q) = vx :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
+
 @[simp] theorem eqLift_xInv (q : 𝕜) (vx vxInv vy vz : B) (hx hx' hxy hyz hzx) :
     eqLift q vx vxInv vy vz hx hx' hxy hyz hzx (eqXInv q) = vxInv :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
+
 @[simp] theorem eqLift_y (q : 𝕜) (vx vxInv vy vz : B) (hx hx' hxy hyz hzx) :
     eqLift q vx vxInv vy vz hx hx' hxy hyz hzx (eqY q) = vy :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
+
 @[simp] theorem eqLift_z (q : 𝕜) (vx vxInv vy vz : B) (hx hx' hxy hyz hzx) :
     eqLift q vx vxInv vy vz hx hx' hxy hyz hzx (eqZ q) = vz :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
@@ -716,6 +757,7 @@ def borelGenerator (q : 𝕜) (g : BorelGen) : BorelAlg 𝕜 q := borelMkAlgHom 
 
 /-- The generator `Y` of `BorelAlg 𝕜 q`. -/
 abbrev borelY (q : 𝕜) : BorelAlg 𝕜 q := borelGenerator q .y
+
 /-- The generator `Z` of `BorelAlg 𝕜 q`. -/
 abbrev borelZ (q : 𝕜) : BorelAlg 𝕜 q := borelGenerator q .z
 
@@ -746,6 +788,7 @@ variable {B : Type*} [Ring B] [Algebra 𝕜 B]
 
 @[simp] theorem borelLift_y (q : 𝕜) (vy vz : B) (hyz) : borelLift q vy vz hyz (borelY q) = vy :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
+
 @[simp] theorem borelLift_z (q : 𝕜) (vy vz : B) (hyz) : borelLift q vy vz hyz (borelZ q) = vz :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
 
@@ -782,6 +825,7 @@ def borelToEquitable (q : 𝕜) : BorelAlg 𝕜 q →ₐ[𝕜] Equitable 𝕜 q 
   borelLift q (eqY q) (eqZ q) eqY_qcomm_eqZ
 
 @[simp] theorem borelToEquitable_y (q : 𝕜) : borelToEquitable q (borelY q) = eqY q := borelLift_y ..
+
 @[simp] theorem borelToEquitable_z (q : 𝕜) : borelToEquitable q (borelZ q) = eqZ q := borelLift_z ..
 
 end BorelAPI
@@ -793,9 +837,11 @@ def equitableBorel (𝕜 : Type*) [Field 𝕜] (q : 𝕜) : Subalgebra 𝕜 (Equ
 /-- Defining formula for `equitableBorel`. -/
 theorem equitableBorel_def (𝕜 : Type*) [Field 𝕜] (q : 𝕜) :
     equitableBorel 𝕜 q = Algebra.adjoin 𝕜 {eqY q, eqZ q} := (rfl)
+
 /-- The generator `Y` belongs to `equitableBorel 𝕜 q`. -/
 theorem eqY_mem_equitableBorel {𝕜 : Type*} [Field 𝕜] (q : 𝕜) : eqY q ∈ equitableBorel 𝕜 q :=
   Algebra.subset_adjoin (by simp)
+
 /-- The generator `Z` belongs to `equitableBorel 𝕜 q`. -/
 theorem eqZ_mem_equitableBorel {𝕜 : Type*} [Field 𝕜] (q : 𝕜) : eqZ q ∈ equitableBorel 𝕜 q :=
   Algebra.subset_adjoin (by simp)
@@ -967,12 +1013,15 @@ def equitableEquivChevalley {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
 @[simp] theorem equitableEquivChevalley_x {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivChevalley hq hqd (eqX q) = chevK q := by
   dsimp [equitableEquivChevalley]; exact eqLift_x ..
+
 @[simp] theorem equitableEquivChevalley_xInv {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivChevalley hq hqd (eqXInv q) = chevKInv q := by
   dsimp [equitableEquivChevalley]; exact eqLift_xInv ..
+
 @[simp] theorem equitableEquivChevalley_y {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivChevalley hq hqd (eqY q) = chevKInv q + (q - q⁻¹) • chevF q := by
   dsimp [equitableEquivChevalley]; exact eqLift_y ..
+
 @[simp] theorem equitableEquivChevalley_z {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivChevalley hq hqd (eqZ q) =
       chevKInv q - (q * (q - q⁻¹)) • (chevKInv q * chevE q) := by
@@ -981,13 +1030,16 @@ def equitableEquivChevalley {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
 @[simp] theorem equitableEquivChevalley_symm_k {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     (equitableEquivChevalley hq hqd).symm (chevK q) = eqX q := by
   rw [AlgEquiv.symm_apply_eq, equitableEquivChevalley_x]
+
 @[simp] theorem equitableEquivChevalley_symm_kInv {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     (equitableEquivChevalley hq hqd).symm (chevKInv q) = eqXInv q := by
   rw [AlgEquiv.symm_apply_eq, equitableEquivChevalley_xInv]
+
 @[simp] theorem equitableEquivChevalley_symm_f {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     (equitableEquivChevalley hq hqd).symm (chevF q) = (q - q⁻¹)⁻¹ • (eqY q - eqXInv q) := by
   rw [AlgEquiv.symm_apply_eq, map_smul, map_sub, equitableEquivChevalley_y,
     equitableEquivChevalley_xInv, add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hqd, one_smul]
+
 @[simp] theorem equitableEquivChevalley_symm_e {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     (equitableEquivChevalley hq hqd).symm (chevE q) =
       (q⁻¹ * (q - q⁻¹)⁻¹) • (1 - eqX q * eqZ q) := by
@@ -1037,14 +1089,18 @@ def equitableEquivChevalleyAlt {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0
 
 @[simp] theorem equitableEquivChevalleyAlt_x {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivChevalleyAlt hq hqd (eqX q) = chevKInv q := by simp [equitableEquivChevalleyAlt]
+
 @[simp] theorem equitableEquivChevalleyAlt_xInv {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivChevalleyAlt hq hqd (eqXInv q) = chevK q := by simp [equitableEquivChevalleyAlt]
+
 @[simp] theorem equitableEquivChevalleyAlt_y {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivChevalleyAlt hq hqd (eqY q) = chevK q + (q - q⁻¹) • chevE q := by
   simp [equitableEquivChevalleyAlt]
+
 @[simp] theorem equitableEquivChevalleyAlt_z {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivChevalleyAlt hq hqd (eqZ q) =
       chevK q - (q * (q - q⁻¹)) • (chevK q * chevF q) := by simp [equitableEquivChevalleyAlt]
+
 @[simp] theorem equitableEquivChevalleyAlt_eqCasimir {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivChevalleyAlt hq hqd (eqCasimir q) = (q - q⁻¹) ^ 2 • chevCasimir q := by
   simp [equitableEquivChevalleyAlt]
@@ -1058,24 +1114,32 @@ noncomputable def equitableEquivTauCeti {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻
 
 @[simp] theorem equitableEquivTauCeti_x {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivTauCeti hq hqd (eqX q) = k q := by simp [equitableEquivTauCeti]
+
 @[simp] theorem equitableEquivTauCeti_xInv {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivTauCeti hq hqd (eqXInv q) = kInv q := by simp [equitableEquivTauCeti]
+
 @[simp] theorem equitableEquivTauCeti_y {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivTauCeti hq hqd (eqY q) = kInv q + (q - q⁻¹) • f q := by
   simp [equitableEquivTauCeti]
+
 @[simp] theorem equitableEquivTauCeti_z {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivTauCeti hq hqd (eqZ q) = kInv q - (q * (q - q⁻¹)) • (kInv q * e q) := by
   simp [equitableEquivTauCeti]
+
 @[simp] theorem equitableEquivTauCeti_symm_k {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     (equitableEquivTauCeti hq hqd).symm (k q) = eqX q := by simp [equitableEquivTauCeti]
+
 @[simp] theorem equitableEquivTauCeti_symm_kInv {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     (equitableEquivTauCeti hq hqd).symm (kInv q) = eqXInv q := by simp [equitableEquivTauCeti]
+
 @[simp] theorem equitableEquivTauCeti_symm_f {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     (equitableEquivTauCeti hq hqd).symm (f q) = (q - q⁻¹)⁻¹ • (eqY q - eqXInv q) := by
   simp [equitableEquivTauCeti]
+
 @[simp] theorem equitableEquivTauCeti_symm_e {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     (equitableEquivTauCeti hq hqd).symm (e q) = (q⁻¹ * (q - q⁻¹)⁻¹) • (1 - eqX q * eqZ q) := by
   simp [equitableEquivTauCeti]
+
 @[simp] theorem equitableEquivTauCeti_eqCasimir {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivTauCeti hq hqd (eqCasimir q) = (q - q⁻¹) ^ 2 • casimir q := by
   simp [equitableEquivTauCeti]
@@ -1088,14 +1152,18 @@ noncomputable def equitableEquivTauCetiAlt {q : ℂ} (hq : q ≠ 0) (hqd : q - q
 
 @[simp] theorem equitableEquivTauCetiAlt_x {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivTauCetiAlt hq hqd (eqX q) = kInv q := by simp [equitableEquivTauCetiAlt]
+
 @[simp] theorem equitableEquivTauCetiAlt_xInv {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivTauCetiAlt hq hqd (eqXInv q) = k q := by simp [equitableEquivTauCetiAlt]
+
 @[simp] theorem equitableEquivTauCetiAlt_y {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivTauCetiAlt hq hqd (eqY q) = k q + (q - q⁻¹) • e q := by
   simp [equitableEquivTauCetiAlt]
+
 @[simp] theorem equitableEquivTauCetiAlt_z {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivTauCetiAlt hq hqd (eqZ q) = k q - (q * (q - q⁻¹)) • (k q * f q) := by
   simp [equitableEquivTauCetiAlt]
+
 @[simp] theorem equitableEquivTauCetiAlt_eqCasimir {q : ℂ} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableEquivTauCetiAlt hq hqd (eqCasimir q) = (q - q⁻¹) ^ 2 • casimir q := by
   simp [equitableEquivTauCetiAlt]

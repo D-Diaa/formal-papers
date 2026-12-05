@@ -937,10 +937,10 @@ lemma exists_continuousLinearEquiv_euclidean_distortion_le_finrank (𝕜 E : Typ
       mul_le_mul hT_le hTsym_le (norm_nonneg _) (Real.sqrt_nonneg _)
     _ = (d : ℝ) := Real.mul_self_sqrt (Nat.cast_nonneg d)
 
-/-! ### Section 5: Taylor Complexification and Finite-Dimensional Pisier Bounds -/
+/-! ### Section 5: Taylor Complexification -/
 
-/-- The Taylor complexification of a real normed space `E`, equipped with the complex norm
-`‖(x, y)‖ = sup_{θ ∈ ℝ} ‖cos θ • x + sin θ • y‖`. -/
+/-- Underlying carrier type for the Taylor complexification of a real space `E`, consisting of
+real and imaginary parts. -/
 @[ext]
 structure TaylorComplexification (E : Type*) where
   /-- Real part. -/

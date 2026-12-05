@@ -442,9 +442,13 @@ end HEOCore
 section HigherOrderPrinciples
 
 private theorem p_fst : Primrec (fun z : ℕ ↦ z.unpair.1) := Primrec.fst.comp Primrec.unpair
+
 private theorem p_snd : Primrec (fun z : ℕ ↦ z.unpair.2) := Primrec.snd.comp Primrec.unpair
+
 private theorem p_snd_fst : Primrec (fun z : ℕ ↦ z.unpair.2.unpair.1) := p_fst.comp p_snd
+
 private theorem p_snd_snd : Primrec (fun z : ℕ ↦ z.unpair.2.unpair.2) := p_snd.comp p_snd
+
 private theorem prPair {f g : ℕ → ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec (fun z ↦ Nat.pair (f z) (g z)) := Primrec₂.natPair.comp hf hg
 

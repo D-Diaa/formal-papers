@@ -925,9 +925,13 @@ theorem chartVal_apply (u : ManifoldC2Alpha A α) (i : Fin A.N) (y : ↥(A.inner
     ((A.chart (A.chartIndex x)).left_inv (A.mem_source_chartIndex x)).symm
 
 @[simp] theorem zero_apply (x : M) : (0 : ManifoldC2Alpha A α) x = 0 := rfl
+
 @[simp] theorem add_apply (u v : ManifoldC2Alpha A α) (x : M) : (u + v) x = u x + v x := rfl
+
 @[simp] theorem sub_apply (u v : ManifoldC2Alpha A α) (x : M) : (u - v) x = u x - v x := rfl
+
 @[simp] theorem neg_apply (u : ManifoldC2Alpha A α) (x : M) : (-u) x = -u x := rfl
+
 theorem smul_apply (c : ℝ) (u : ManifoldC2Alpha A α) (x : M) : (c • u) x = c * u x :=
   smul_eq_mul c (u x)
 

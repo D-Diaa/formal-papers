@@ -94,6 +94,7 @@ namespace TauCeti
 section ConcreteTableaux
 
 private abbrev paperShape5322 : YoungDiagram := YoungDiagram.ofRowLens [5, 3, 2, 2] (by decide)
+
 private theorem paperShape5322_card : paperShape5322.card = 12 := by decide
 
 private def paper5322Val : ℕ × ℕ → Fin 12

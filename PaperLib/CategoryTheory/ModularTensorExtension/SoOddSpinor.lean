@@ -7,12 +7,19 @@ module
 public import PaperLib.CategoryTheory.ModularTensorExtension.SoOddQuantum
 
 /-!
-# The $U_q(\\mathfrak{so}_{2r+1})$ Spinor Module, Tensor Powers, and Pivotal Self-Duality
+# The $U_q(\mathfrak{so}_{2r+1})$ Spinor Module
 
-This file constructs the $2^r$-dimensional spinor module $S$ of $U_q(\\mathfrak{so}_{2r+1})$,
-its $n$-fold tensor powers $S^{\\otimes n}$ indexed by `Fin n → Fin r → Bool`, and the
-equivariant self-duality pairings $\\varepsilon_S, \\eta_S$ and $\\varepsilon_n, \\eta_n$
-satisfying the pivotal trace identity $\\mathrm{tr}^R(f) = \\mathrm{tr}(K_{2\\rho} f)$.
+This file constructs the $2^r$-dimensional spinor module $S$ of $U_q(\mathfrak{so}_{2r+1})$
+indexed by `Fin r → Bool`, together with its weight function, explicit generator matrices
+$E_i$ and $F_i$, and the defining commutation and quantum Serre relations.
+
+## Main definitions
+
+* `CategoryTheory.spinorWt`: doubled weight of a spinor basis vector `Fin r → Bool`.
+* `CategoryTheory.spinorE`, `CategoryTheory.spinorF`: matrices of the Chevalley generators
+  $E_i$ and $F_i$ on the spinor basis.
+* `CategoryTheory.SoOddQMod.spinor`: the $2^r$-dimensional spinor `SoOddQMod` of
+  $U_q(\mathfrak{so}_{2r+1})$ over $(R, s)$.
 -/
 
 @[expose] public section
@@ -21,7 +28,7 @@ namespace CategoryTheory
 
 open scoped Kronecker
 
-/-! ### 6. The $U_q(\mathfrak{so}_{2r+1})$ Spinor Module $S$ and Its Tensor Powers -/
+/-! ### 6. The $U_q(\mathfrak{so}_{2r+1})$ Spinor Module $S$ -/
 
 section Spinor
 

@@ -87,22 +87,26 @@ theorem gaussianSteinOp_id (m : ℝ) (v : ℝ≥0) :
 theorem gaussianSteinOp_const_mul (m : ℝ) (v : ℝ≥0) (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     gaussianSteinOp m v (fun y ↦ c * f y) x = c * gaussianSteinOp m v f x := by
   simp only [gaussianSteinOp_apply, deriv_const_mul_field']; ring
+
 /-- The Gaussian Stein operator commutes with negation. -/
 theorem gaussianSteinOp_neg (m : ℝ) (v : ℝ≥0) (f : ℝ → ℝ) (x : ℝ) :
     gaussianSteinOp m v (-f) x = -gaussianSteinOp m v f x := by
   simp only [gaussianSteinOp_apply, deriv.neg, Pi.neg_apply]; ring
+
 /-- The Gaussian Stein operator is additive at differentiable points. -/
 theorem gaussianSteinOp_add (m : ℝ) (v : ℝ≥0) {f g : ℝ → ℝ} {x : ℝ}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     gaussianSteinOp m v (fun y ↦ f y + g y) x =
       gaussianSteinOp m v f x + gaussianSteinOp m v g x := by
   simp only [gaussianSteinOp_apply, ← Pi.add_def, deriv_add hf hg, Pi.add_apply]; ring
+
 /-- The Gaussian Stein operator commutes with subtraction at differentiable points. -/
 theorem gaussianSteinOp_sub (m : ℝ) (v : ℝ≥0) {f g : ℝ → ℝ} {x : ℝ}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     gaussianSteinOp m v (fun y ↦ f y - g y) x =
       gaussianSteinOp m v f x - gaussianSteinOp m v g x := by
   simp only [gaussianSteinOp_apply, ← Pi.sub_def, deriv_sub hf hg, Pi.sub_apply]; ring
+
 /-- The standard normal Stein differential operator `𝒜` associated with `gaussianReal 0 1`. -/
 def normalSteinOp (f : ℝ → ℝ) (x : ℝ) : ℝ := deriv f x - x * f x
 
@@ -127,23 +131,28 @@ lemma normalSteinOp_def (f : ℝ → ℝ) : normalSteinOp f = fun x ↦ deriv f 
 /-- Action of `normalSteinOp` on `id`: `normalSteinOp id = fun x ↦ 1 - x ^ 2`. -/
 @[simp] theorem normalSteinOp_id : normalSteinOp id = fun x ↦ 1 - x ^ 2 := by
   ext x; simp [normalSteinOp, sq]
+
 /-- The standard normal Stein operator commutes with scalar multiplication. -/
 theorem normalSteinOp_const_mul (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     normalSteinOp (fun y ↦ c * f y) x = c * normalSteinOp f x := by
   simp only [← gaussianSteinOp_zero_one, gaussianSteinOp_const_mul]
+
 /-- The standard normal Stein operator commutes with negation. -/
 theorem normalSteinOp_neg (f : ℝ → ℝ) (x : ℝ) : normalSteinOp (-f) x = -normalSteinOp f x := by
   simp only [← gaussianSteinOp_zero_one, gaussianSteinOp_neg]
+
 /-- The standard normal Stein operator is additive at differentiable points. -/
 theorem normalSteinOp_add {f g : ℝ → ℝ} {x : ℝ}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     normalSteinOp (fun y ↦ f y + g y) x = normalSteinOp f x + normalSteinOp g x := by
   simpa only [gaussianSteinOp_zero_one] using gaussianSteinOp_add 0 1 hf hg
+
 /-- The standard normal Stein operator commutes with subtraction at differentiable points. -/
 theorem normalSteinOp_sub {f g : ℝ → ℝ} {x : ℝ}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     normalSteinOp (fun y ↦ f y - g y) x = normalSteinOp f x - normalSteinOp g x := by
   simpa only [gaussianSteinOp_zero_one] using gaussianSteinOp_sub 0 1 hf hg
+
 /-- The canonical normal Stein solution `f_h : ℝ → ℝ` associated with `h : ℝ → ℝ`. -/
 def normalSteinSol (h : ℝ → ℝ) (x : ℝ) : ℝ :=
   exp (x ^ 2 / 2) * ∫ u in Iic x, (h u - ∫ z, h z ∂gaussianReal 0 1) * exp (-(u ^ 2 / 2))
@@ -157,11 +166,13 @@ lemma normalSteinSol_def (h : ℝ → ℝ) :
 @[simp, grind =] theorem normalSteinSol_apply (h : ℝ → ℝ) (x : ℝ) :
     normalSteinSol h x = exp (x ^ 2 / 2) *
       ∫ u in Iic x, (h u - ∫ z, h z ∂gaussianReal 0 1) * exp (-(u ^ 2 / 2)) := rfl
+
 private lemma pull_gaussianPDFReal_const {s : Set ℝ} (hs : MeasurableSet s) (f : ℝ → ℝ) :
     (∫ u in s, f u * gaussianPDFReal 0 1 u) =
       (sqrt (2 * π))⁻¹ * ∫ u in s, f u * exp (-(u ^ 2 / 2)) := by
   simp_rw [TauCeti.Probability.gaussianPDFReal_zero_one, ← integral_const_mul]
   exact setIntegral_congr_fun hs fun _ _ ↦ by ring
+
 /-- Density representation of `normalSteinSol` via `gaussianPDFReal 0 1`. -/
 theorem normalSteinSol_eq_inv_gaussianPDFReal_mul_integral (h : ℝ → ℝ) (x : ℝ) :
     normalSteinSol h x = (gaussianPDFReal 0 1 x)⁻¹ *
@@ -169,9 +180,11 @@ theorem normalSteinSol_eq_inv_gaussianPDFReal_mul_integral (h : ℝ → ℝ) (x 
   have hc : (sqrt (2 * π))⁻¹ ≠ 0 := inv_ne_zero (sqrt_pos.mpr (by positivity)).ne'
   rw [pull_gaussianPDFReal_const measurableSet_Iic, TauCeti.Probability.gaussianPDFReal_zero_one,
     mul_inv, inv_inv, exp_neg, inv_inv, normalSteinSol_apply]; field_simp [hc]
+
 private lemma integrable_exp_neg_half_sq : Integrable (fun u : ℝ ↦ exp (-(u ^ 2 / 2))) volume :=
   (integrable_exp_neg_mul_sq (b := (1 / 2 : ℝ)) (by positivity)).congr
     (ae_of_all _ fun _ ↦ by ring_nf)
+
 private lemma integrable_gaussianReal_iff_exp_neg_half_sq {g : ℝ → ℝ} :
     Integrable g (gaussianReal 0 1) ↔ Integrable (fun u ↦ g u * exp (-(u ^ 2 / 2))) volume := by
   rw [TauCeti.Probability.integrable_gaussianReal_iff_integrable_gaussianPDFReal_smul one_ne_zero]
@@ -180,6 +193,7 @@ private lemma integrable_gaussianReal_iff_exp_neg_half_sq {g : ℝ → ℝ} :
       simp only [TauCeti.Probability.gaussianPDFReal_zero_one, smul_eq_mul]; field_simp [hc]),
     fun hg ↦ (hg.const_mul (sqrt (2 * π))⁻¹).congr (ae_of_all _ fun u ↦ by
       simp only [TauCeti.Probability.gaussianPDFReal_zero_one, smul_eq_mul]; ring)⟩
+
 /-- Adding a constant to `h` leaves `normalSteinSol` unchanged when `h` is `γ`-integrable. -/
 theorem normalSteinSol_add_const {h : ℝ → ℝ} (hh : Integrable h (gaussianReal 0 1)) (c x : ℝ) :
     normalSteinSol (fun u ↦ h u + c) x = normalSteinSol h x := by
@@ -190,6 +204,7 @@ theorem normalSteinSol_add_const {h : ℝ → ℝ} (hh : Integrable h (gaussianR
 /-- The canonical normal Stein solution vanishes identically on constant functions. -/
 @[simp] theorem normalSteinSol_const (c : ℝ) : normalSteinSol (fun _ ↦ c) = 0 := by
   ext x; simp [normalSteinSol]
+
 /-- Multiplying `h` by a constant scales `normalSteinSol` by the same constant. -/
 theorem normalSteinSol_const_mul (c : ℝ) (h : ℝ → ℝ) (x : ℝ) :
     normalSteinSol (fun u ↦ c * h u) x = c * normalSteinSol h x := by
@@ -197,10 +212,12 @@ theorem normalSteinSol_const_mul (c : ℝ) (h : ℝ → ℝ) (x : ℝ) :
   rw [show (fun u ↦ (c * h u - c * ∫ z, h z ∂gaussianReal 0 1) * exp (-(u ^ 2 / 2))) =
     fun u ↦ c * ((h u - ∫ z, h z ∂gaussianReal 0 1) * exp (-(u ^ 2 / 2))) from
     funext fun _ ↦ by ring, integral_const_mul]; ring
+
 /-- Negating `h` negates `normalSteinSol`. -/
 theorem normalSteinSol_neg (h : ℝ → ℝ) (x : ℝ) : normalSteinSol (-h) x = -normalSteinSol h x := by
   rw [show (-h : ℝ → ℝ) = fun u ↦ (-1 : ℝ) * h u from funext fun _ ↦ by simp,
     normalSteinSol_const_mul, neg_one_mul]
+
 /-- `normalSteinSol` is additive on `gaussianReal 0 1`-integrable functions. -/
 theorem normalSteinSol_add {h₁ h₂ : ℝ → ℝ}
     (hh₁ : Integrable h₁ (gaussianReal 0 1)) (hh₂ : Integrable h₂ (gaussianReal 0 1)) (x : ℝ) :
@@ -211,6 +228,7 @@ theorem normalSteinSol_add {h₁ h₂ : ℝ → ℝ}
     integrable_gaussianReal_iff_exp_neg_half_sq.mp (hh₂.sub (integrable_const _))
   simp only [normalSteinSol_apply, integral_add hh₁ hh₂]
   rw [← mul_add, ← integral_add hi₁.integrableOn hi₂.integrableOn]; congr 1; congr with u; ring
+
 /-- `normalSteinSol` commutes with subtraction on `gaussianReal 0 1`-integrable functions. -/
 theorem normalSteinSol_sub {h₁ h₂ : ℝ → ℝ}
     (hh₁ : Integrable h₁ (gaussianReal 0 1)) (hh₂ : Integrable h₂ (gaussianReal 0 1)) (x : ℝ) :
@@ -237,6 +255,7 @@ theorem setIntegral_Iic_sub_integral_gaussianPDFReal_eq_neg_Ioi {h : ℝ → ℝ
       funext fun _ ↦ by simp [mul_comm], ← integral_gaussianReal_eq_integral_smul one_ne_zero,
       integral_sub hh (integrable_const _), integral_const]; simp
   rw [compl_Iic, htot] at hsum; linarith
+
 /-- Upper-tail representation of `normalSteinSol h` for `gaussianReal 0 1`-integrable `h`. -/
 theorem normalSteinSol_eq_neg_exp_mul_setIntegral_Ioi {h : ℝ → ℝ}
     (hh : Integrable h (gaussianReal 0 1)) (x : ℝ) :
@@ -247,6 +266,7 @@ theorem normalSteinSol_eq_neg_exp_mul_setIntegral_Ioi {h : ℝ → ℝ}
     setIntegral_Iic_sub_integral_gaussianPDFReal_eq_neg_Ioi hh,
     pull_gaussianPDFReal_const measurableSet_Ioi, TauCeti.Probability.gaussianPDFReal_zero_one,
     mul_inv, inv_inv, exp_neg, inv_inv]; field_simp [hc]
+
 private lemma hasDerivAt_setIntegral_Iic_of_integrableOn {f : ℝ → ℝ} {x : ℝ}
     (hf : IntegrableOn f (Iic (x + 1)) volume) (hcont : ContinuousAt f x) :
     HasDerivAt (fun y ↦ ∫ u in Iic y, f u) (f x) x := by
@@ -262,6 +282,7 @@ private lemma hasDerivAt_setIntegral_Iic_of_integrableOn {f : ℝ → ℝ} {x : 
   rw [show Iic (x + 1) \ Iic s = Ioi s ∩ Iic (x + 1) by
     ext w; simp only [Set.mem_sdiff, mem_Iic, not_le, mem_inter_iff, mem_Ioi]; tauto,
     ← setIntegral_indicator measurableSet_Iic] at h1; linarith
+
 /-- Exact derivative of `normalSteinSol h` for continuous `gaussianReal 0 1`-integrable `h`. -/
 theorem hasDerivAt_normalSteinSol {h : ℝ → ℝ} (hcont : Continuous h)
     (hh : Integrable h (gaussianReal 0 1)) (x : ℝ) :
@@ -278,26 +299,31 @@ theorem hasDerivAt_normalSteinSol {h : ℝ → ℝ} (hcont : Continuous h)
   have hexp : exp (x ^ 2 / 2) * exp (-(x ^ 2 / 2)) = 1 := by
     rw [← exp_add, add_neg_cancel, exp_zero]
   linear_combination (h x - ∫ z, h z ∂gaussianReal 0 1) * hexp
+
 /-- For continuous `gaussianReal 0 1`-integrable `h`, `normalSteinSol h` is differentiable. -/
 theorem differentiable_normalSteinSol {h : ℝ → ℝ} (hcont : Continuous h)
     (hh : Integrable h (gaussianReal 0 1)) : Differentiable ℝ (normalSteinSol h) :=
   fun x ↦ (hasDerivAt_normalSteinSol hcont hh x).differentiableAt
+
 /-- Explicit formula for `deriv (normalSteinSol h) x` for continuous `γ`-integrable `h`. -/
 theorem deriv_normalSteinSol {h : ℝ → ℝ} (hcont : Continuous h)
     (hh : Integrable h (gaussianReal 0 1)) (x : ℝ) :
     deriv (normalSteinSol h) x = x * normalSteinSol h x + (h x - ∫ z, h z ∂gaussianReal 0 1) :=
   (hasDerivAt_normalSteinSol hcont hh x).deriv
+
 /-- For continuous `gaussianReal 0 1`-integrable `h`, `normalSteinSol h` belongs to `C¹(ℝ)`. -/
 theorem contDiff_one_normalSteinSol {h : ℝ → ℝ} (hcont : Continuous h)
     (hh : Integrable h (gaussianReal 0 1)) : ContDiff ℝ 1 (normalSteinSol h) := by
   have hd := differentiable_normalSteinSol hcont hh
   exact contDiff_one_iff_deriv.mpr ⟨hd, (funext (deriv_normalSteinSol hcont hh)) ▸
     (continuous_id.mul hd.continuous).add (hcont.sub continuous_const)⟩
+
 /-- Exact Stein ODE identity for continuous `gaussianReal 0 1`-integrable `h`. -/
 theorem normalSteinOp_normalSteinSol {h : ℝ → ℝ} (hcont : Continuous h)
     (hh : Integrable h (gaussianReal 0 1)) (x : ℝ) :
     normalSteinOp (normalSteinSol h) x = h x - ∫ z, h z ∂gaussianReal 0 1 := by
   rw [normalSteinOp_apply, deriv_normalSteinSol hcont hh]; ring
+
 /-- Uniqueness of bounded everywhere-differentiable solutions to the normal Stein ODE. -/
 theorem eq_of_normalSteinOp_eq_of_bounded {u₁ u₂ : ℝ → ℝ}
     (hu₁ : Differentiable ℝ u₁) (hu₂ : Differentiable ℝ u₂)
@@ -333,12 +359,14 @@ theorem eq_of_normalSteinOp_eq_of_bounded {u₁ u₂ : ℝ → ℝ}
     linarith [(abs_sub (u₁ x₀) (u₂ x₀)).trans (add_le_add (hB₁ x₀) (hB₂ x₀))]
   funext x
   exact sub_eq_zero.mp ((mul_eq_zero.mp ((hG_const x).trans hG0)).resolve_left (exp_ne_zero _))
+
 private lemma integrable_mul_gaussianPDFReal :
     Integrable (fun u ↦ u * gaussianPDFReal 0 1 u) volume :=
   ((TauCeti.Probability.integrable_gaussianReal_iff_integrable_gaussianPDFReal_smul
     (μ := 0) (v := 1) one_ne_zero).mp
     ((TauCeti.Probability.integrable_abs_gaussianReal 0 1).mono' measurable_id.aestronglyMeasurable
       (ae_of_all _ fun _ ↦ le_rfl))).congr (ae_of_all _ fun _ ↦ by simp [mul_comm])
+
 private lemma tendsto_pow_mul_gaussianPDFReal_atTop (n : ℕ) :
     Tendsto (fun t : ℝ ↦ t ^ n * gaussianPDFReal 0 1 t) atTop (𝓝 0) := by
   have hsq : Tendsto (fun t : ℝ ↦ t ^ 2 / 2) atTop atTop :=
@@ -356,6 +384,7 @@ private lemma tendsto_pow_mul_gaussianPDFReal_atTop (n : ℕ) :
     rw [div_pow, mul_div_cancel₀ _ (pow_ne_zero n two_ne_zero), ← pow_mul]
     exact pow_le_pow_right₀ ht (by omega)
   exact (mul_le_mul_of_nonneg_right hpow (by positivity)).trans_eq (by ring)
+
 /-- Lower-tail first moment of the standard Gaussian density. -/
 theorem setIntegral_Iic_mul_gaussianPDFReal (x : ℝ) :
     ∫ u in Iic x, u * gaussianPDFReal 0 1 u = -gaussianPDFReal 0 1 x := by
@@ -369,6 +398,7 @@ theorem setIntegral_Iic_mul_gaussianPDFReal (x : ℝ) :
     simpa [Function.comp_def] using (h0.comp tendsto_neg_atBot_atTop).neg
   simpa using integral_Iic_of_hasDerivAt_of_tendsto' hd integrable_mul_gaussianPDFReal.integrableOn
     hlim
+
 /-- Upper-tail first moment of the standard Gaussian density. -/
 theorem setIntegral_Ioi_mul_gaussianPDFReal (x : ℝ) :
     ∫ u in Ioi x, u * gaussianPDFReal 0 1 u = gaussianPDFReal 0 1 x := by
@@ -376,6 +406,7 @@ theorem setIntegral_Ioi_mul_gaussianPDFReal (x : ℝ) :
   simp only [TauCeti.Probability.gaussianPDFReal_zero_neg, neg_mul] at h; rw [integral_neg] at h
   have h2 := setIntegral_Iic_mul_gaussianPDFReal (-x)
   rw [TauCeti.Probability.gaussianPDFReal_zero_neg] at h2; linarith
+
 private lemma setIntegral_mul_exp_neg_half_sq (x : ℝ) :
     (∫ u in Iic x, u * exp (-(u ^ 2 / 2))) = -exp (-(x ^ 2 / 2)) ∧
       (∫ u in Ioi x, u * exp (-(u ^ 2 / 2))) = exp (-(x ^ 2 / 2)) := by
@@ -387,10 +418,12 @@ private lemma setIntegral_mul_exp_neg_half_sq (x : ℝ) :
   rw [pull_gaussianPDFReal_const measurableSet_Ioi, TauCeti.Probability.gaussianPDFReal_zero_one]
     at h2
   exact ⟨mul_left_cancel₀ hc (by linarith), mul_left_cancel₀ hc h2⟩
+
 /-- Canonical Stein solution at the identity function: `normalSteinSol id x = -1`. -/
 @[simp] theorem normalSteinSol_id : normalSteinSol id = fun _ ↦ -1 := by
   ext x; simp only [normalSteinSol_apply, id_eq, integral_id_gaussianReal, sub_zero,
     (setIntegral_mul_exp_neg_half_sq x).1, mul_neg, ← exp_add, add_neg_cancel, exp_zero]
+
 /-- Upper-tail Gaussian Mills bound (`x * exp (x ^ 2 / 2) * ∫ u in Ioi x, ... ≤ 1`). -/
 theorem mul_exp_setIntegral_Ioi_exp_neg_half_sq_le_one (x : ℝ) :
     x * exp (x ^ 2 / 2) * (∫ u in Ioi x, exp (-(u ^ 2 / 2))) ≤ 1 := by
@@ -406,6 +439,7 @@ theorem mul_exp_setIntegral_Ioi_exp_neg_half_sq_le_one (x : ℝ) :
       = exp (x ^ 2 / 2) * (x * ∫ u in Ioi x, exp (-(u ^ 2 / 2))) := by ring
     _ ≤ exp (x ^ 2 / 2) * exp (-(x ^ 2 / 2)) := mul_le_mul_of_nonneg_left hmono (exp_pos _).le
     _ = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
+
 /-- Upper-tail uniform Gaussian Mills bound for `x ≥ 0`. -/
 theorem exp_mul_setIntegral_Ioi_exp_neg_half_sq_le_sqrt_pi_div_two {x : ℝ} (hx : 0 ≤ x) :
     exp (x ^ 2 / 2) * (∫ u in Ioi x, exp (-(u ^ 2 / 2))) ≤ sqrt (π / 2) := by
@@ -468,12 +502,14 @@ theorem exp_mul_setIntegral_Ioi_exp_neg_half_sq_le_sqrt_pi_div_two {x : ℝ} (hx
       ≤ exp (x ^ 2 / 2) * (sqrt (π / 2) * exp (-(x ^ 2 / 2))) :=
         mul_le_mul_of_nonneg_left (sub_nonneg.mp hDx_nn) (exp_pos _).le
     _ = sqrt (π / 2) := by rw [mul_left_comm, ← exp_add, add_neg_cancel, exp_zero, mul_one]
+
 /-- Lower-tail Gaussian Mills bound (`(-x) * exp (x ^ 2 / 2) * ∫ u in Iic x, ... ≤ 1`). -/
 theorem neg_mul_exp_setIntegral_Iic_exp_neg_half_sq_le_one (x : ℝ) :
     (-x) * exp (x ^ 2 / 2) * (∫ u in Iic x, exp (-(u ^ 2 / 2))) ≤ 1 := by
   have hrefl : (∫ u in Iic x, exp (-(u ^ 2 / 2))) = ∫ u in Ioi (-x), exp (-(u ^ 2 / 2)) := by
     have h := integral_comp_neg_Iic x (fun u ↦ exp (-(u ^ 2 / 2))); simpa only [neg_sq] using h
   rw [hrefl, ← neg_sq x]; exact mul_exp_setIntegral_Ioi_exp_neg_half_sq_le_one (-x)
+
 /-- Lower-tail uniform Gaussian Mills bound for `x ≤ 0`. -/
 theorem exp_mul_setIntegral_Iic_exp_neg_half_sq_le_sqrt_pi_div_two {x : ℝ} (hx : x ≤ 0) :
     exp (x ^ 2 / 2) * (∫ u in Iic x, exp (-(u ^ 2 / 2))) ≤ sqrt (π / 2) := by
@@ -489,12 +525,14 @@ private lemma abs_setIntegral_le_of_le {f g : ℝ → ℝ} {s : Set ℝ} (hs : M
     |∫ u in s, f u| ≤ ∫ u in s, g u :=
   (Real.norm_eq_abs _ ▸ norm_integral_le_integral_norm f).trans
     (setIntegral_mono_on hf.norm hg hs fun u hu ↦ by rw [Real.norm_eq_abs]; exact hle u hu)
+
 private lemma integrable_of_abs_sub_integral_le {h : ℝ → ℝ} (hcont : Continuous h) {M : ℝ}
     (hM : ∀ u, |h u - ∫ z, h z ∂gaussianReal 0 1| ≤ M) : Integrable h (gaussianReal 0 1) :=
   Integrable.of_bound hcont.aestronglyMeasurable (M + |∫ z, h z ∂gaussianReal 0 1|)
     (ae_of_all _ fun u ↦ by
       rw [Real.norm_eq_abs]
       linarith [abs_sub_abs_le_abs_sub (h u) (∫ z, h z ∂gaussianReal 0 1), hM u])
+
 private lemma abs_centered_tail_le {h : ℝ → ℝ} (hcont : Continuous h) {M : ℝ}
     (hM : ∀ u, |h u - ∫ z, h z ∂gaussianReal 0 1| ≤ M) {s : Set ℝ} (hs : MeasurableSet s) :
     |∫ u in s, (h u - ∫ z, h z ∂gaussianReal 0 1) * exp (-(u ^ 2 / 2))| ≤
@@ -506,6 +544,7 @@ private lemma abs_centered_tail_le {h : ℝ → ℝ} (hcont : Continuous h) {M :
   exact abs_setIntegral_le_of_le hs hg_int.integrableOn
     (integrable_exp_neg_half_sq.const_mul M).integrableOn fun u _ ↦ by
       rw [abs_mul, abs_of_pos (exp_pos _)]; exact mul_le_mul_of_nonneg_right (hM u) (exp_pos _).le
+
 /-- Uniform bound `|normalSteinSol h x| ≤ √(π / 2) * M` under centered bound `≤ M`. -/
 theorem abs_normalSteinSol_le_of_abs_sub_integral_le {h : ℝ → ℝ} (hcont : Continuous h) {M : ℝ}
     (hM : ∀ u, |h u - ∫ z, h z ∂gaussianReal 0 1| ≤ M) (x : ℝ) :
@@ -521,6 +560,7 @@ theorem abs_normalSteinSol_le_of_abs_sub_integral_le {h : ℝ → ℝ} (hcont : 
     exact ((mul_le_mul_of_nonneg_left (abs_centered_tail_le hcont hM measurableSet_Ioi)
       (exp_pos _).le).trans_eq (by ring)).trans (mul_le_mul_of_nonneg_right
         (exp_mul_setIntegral_Ioi_exp_neg_half_sq_le_sqrt_pi_div_two hx.le) hM0)
+
 /-- Uniform bound `|x * normalSteinSol h x| ≤ M` under centered bound `≤ M`. -/
 theorem abs_mul_normalSteinSol_le_of_abs_sub_integral_le {h : ℝ → ℝ} (hcont : Continuous h) {M : ℝ}
     (hM : ∀ u, |h u - ∫ z, h z ∂gaussianReal 0 1| ≤ M) (x : ℝ) :
@@ -543,6 +583,7 @@ theorem abs_mul_normalSteinSol_le_of_abs_sub_integral_le {h : ℝ → ℝ} (hcon
     have h2 := mul_le_mul_of_nonneg_right (mul_exp_setIntegral_Ioi_exp_neg_half_sq_le_one x) hM0
     linarith [show x * (exp (x ^ 2 / 2) * (M * ∫ u in Ioi x, exp (-(u ^ 2 / 2)))) =
       (x * exp (x ^ 2 / 2) * ∫ u in Ioi x, exp (-(u ^ 2 / 2))) * M by ring]
+
 /-- Uniform derivative bound `|deriv (normalSteinSol h) x| ≤ 2 * M` under centered bound `≤ M`. -/
 theorem abs_deriv_normalSteinSol_le_of_abs_sub_integral_le {h : ℝ → ℝ} (hcont : Continuous h)
     {M : ℝ} (hM : ∀ u, |h u - ∫ z, h z ∂gaussianReal 0 1| ≤ M) (x : ℝ) :
@@ -550,27 +591,32 @@ theorem abs_deriv_normalSteinSol_le_of_abs_sub_integral_le {h : ℝ → ℝ} (hc
   rw [deriv_normalSteinSol hcont (integrable_of_abs_sub_integral_le hcont hM)]
   linarith [abs_add_le (x * normalSteinSol h x) (h x - ∫ z, h z ∂gaussianReal 0 1),
     abs_mul_normalSteinSol_le_of_abs_sub_integral_le hcont hM x, hM x]
+
 private lemma abs_sub_integral_le_two_mul_of_abs_le {h : ℝ → ℝ} {B : ℝ}
     (hB : ∀ u, |h u| ≤ B) (u : ℝ) : |h u - ∫ z, h z ∂gaussianReal 0 1| ≤ 2 * B := by
   have hmean : |∫ z, h z ∂gaussianReal 0 1| ≤ B := by
     simpa [Real.norm_eq_abs] using norm_integral_le_of_norm_le_const (μ := gaussianReal 0 1)
       (f := h) (C := B) (ae_of_all _ fun z ↦ by simpa [Real.norm_eq_abs] using hB z)
   linarith [abs_sub (h u) (∫ z, h z ∂gaussianReal 0 1), hB u]
+
 /-- Uniform bound `|normalSteinSol h x| ≤ 2 * √(π / 2) * B` for continuous `h` with `|h| ≤ B`. -/
 theorem abs_normalSteinSol_le_of_abs_le {h : ℝ → ℝ} (hcont : Continuous h) {B : ℝ}
     (hB : ∀ u, |h u| ≤ B) (x : ℝ) : |normalSteinSol h x| ≤ 2 * sqrt (π / 2) * B := by
   linarith [abs_normalSteinSol_le_of_abs_sub_integral_le hcont
     (abs_sub_integral_le_two_mul_of_abs_le hB) x]
+
 /-- Uniform bound `|x * normalSteinSol h x| ≤ 2 * B` for continuous `h` with `|h| ≤ B`. -/
 theorem abs_mul_normalSteinSol_le_of_abs_le {h : ℝ → ℝ} (hcont : Continuous h) {B : ℝ}
     (hB : ∀ u, |h u| ≤ B) (x : ℝ) : |x * normalSteinSol h x| ≤ 2 * B :=
   abs_mul_normalSteinSol_le_of_abs_sub_integral_le hcont
     (abs_sub_integral_le_two_mul_of_abs_le hB) x
+
 /-- Uniform derivative bound `|deriv (normalSteinSol h) x| ≤ 4 * B` for `|h| ≤ B`. -/
 theorem abs_deriv_normalSteinSol_le_of_abs_le {h : ℝ → ℝ} (hcont : Continuous h) {B : ℝ}
     (hB : ∀ u, |h u| ≤ B) (x : ℝ) : |deriv (normalSteinSol h) x| ≤ 4 * B := by
   linarith [abs_deriv_normalSteinSol_le_of_abs_sub_integral_le hcont
     (abs_sub_integral_le_two_mul_of_abs_le hB) x]
+
 private lemma abs_sub_integral_le_sub_of_mem_Icc {h : ℝ → ℝ} (hcont : Continuous h) {a b : ℝ}
     (hab : ∀ u, a ≤ h u ∧ h u ≤ b) (u : ℝ) : |h u - ∫ z, h z ∂gaussianReal 0 1| ≤ b - a := by
   have hint : Integrable h (gaussianReal 0 1) :=
@@ -583,21 +629,25 @@ private lemma abs_sub_integral_le_sub_of_mem_Icc {h : ℝ → ℝ} (hcont : Cont
   have hhi : ∫ z, h z ∂gaussianReal 0 1 ≤ b := by
     simpa using integral_mono hint (integrable_const b) fun z ↦ (hab z).2
   exact abs_le.mpr ⟨by linarith [(hab u).1], by linarith [(hab u).2]⟩
+
 /-- Uniform bound `|normalSteinSol h x| ≤ √(π / 2) * (b - a)` for `[a, b]`-valued continuous `h`. -/
 theorem abs_normalSteinSol_le_of_mem_Icc {h : ℝ → ℝ} (hcont : Continuous h) {a b : ℝ}
     (hab : ∀ u, a ≤ h u ∧ h u ≤ b) (x : ℝ) : |normalSteinSol h x| ≤ sqrt (π / 2) * (b - a) :=
   abs_normalSteinSol_le_of_abs_sub_integral_le hcont
     (abs_sub_integral_le_sub_of_mem_Icc hcont hab) x
+
 /-- Uniform bound `|x * normalSteinSol h x| ≤ b - a` for `[a, b]`-valued continuous `h`. -/
 theorem abs_mul_normalSteinSol_le_of_mem_Icc {h : ℝ → ℝ} (hcont : Continuous h) {a b : ℝ}
     (hab : ∀ u, a ≤ h u ∧ h u ≤ b) (x : ℝ) : |x * normalSteinSol h x| ≤ b - a :=
   abs_mul_normalSteinSol_le_of_abs_sub_integral_le hcont
     (abs_sub_integral_le_sub_of_mem_Icc hcont hab) x
+
 /-- Uniform derivative bound `|deriv (normalSteinSol h) x| ≤ 2 * (b - a)` on `[a, b]`. -/
 theorem abs_deriv_normalSteinSol_le_of_mem_Icc {h : ℝ → ℝ} (hcont : Continuous h) {a b : ℝ}
     (hab : ∀ u, a ≤ h u ∧ h u ≤ b) (x : ℝ) : |deriv (normalSteinSol h) x| ≤ 2 * (b - a) :=
   abs_deriv_normalSteinSol_le_of_abs_sub_integral_le hcont
     (abs_sub_integral_le_sub_of_mem_Icc hcont hab) x
+
 /-- Every `L`-Lipschitz function `h : ℝ → ℝ` is integrable under `gaussianReal m v`. -/
 theorem integrable_gaussianReal_of_lipschitzWith {h : ℝ → ℝ} {L : ℝ≥0}
     (hL : LipschitzWith L h) (m : ℝ) (v : ℝ≥0) : Integrable h (gaussianReal m v) := by
@@ -607,10 +657,12 @@ theorem integrable_gaussianReal_of_lipschitzWith {h : ℝ → ℝ} {L : ℝ≥0}
   rw [Real.norm_eq_abs]; have hlip := hL.dist_le_mul x 0
   rw [Real.dist_eq, Real.dist_eq, sub_zero] at hlip; dsimp only [Pi.add_apply]
   linarith [abs_sub_abs_le_abs_sub (h x) (h 0)]
+
 /-- For every `L`-Lipschitz function `h : ℝ → ℝ`, `normalSteinSol h` belongs to `C¹(ℝ)`. -/
 theorem contDiff_one_normalSteinSol_of_lipschitzWith {h : ℝ → ℝ} {L : ℝ≥0}
     (hL : LipschitzWith L h) : ContDiff ℝ 1 (normalSteinSol h) :=
   contDiff_one_normalSteinSol hL.continuous (integrable_gaussianReal_of_lipschitzWith hL 0 1)
+
 /-- For every `L`-Lipschitz function `h : ℝ → ℝ`, `normalSteinSol h` solves the normal Stein ODE. -/
 theorem normalSteinOp_normalSteinSol_of_lipschitzWith {h : ℝ → ℝ} {L : ℝ≥0}
     (hL : LipschitzWith L h) (x : ℝ) :

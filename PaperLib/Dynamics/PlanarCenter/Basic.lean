@@ -97,20 +97,24 @@ private lemma linearMap_trace_planar (L : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ))
 
 /-- A point `p ∈ ℝ × ℝ` is a singular point (equilibrium) of `X` if `X p = 0`. -/
 def IsPlanarSingularPt (X : ℝ × ℝ → ℝ × ℝ) (p : ℝ × ℝ) : Prop := X p = 0
+
 theorem isPlanarSingularPt_def (X : ℝ × ℝ → ℝ × ℝ) (p : ℝ × ℝ) :
     IsPlanarSingularPt X p = (X p = 0) := rfl
+
 @[simp, grind =] theorem isPlanarSingularPt_iff {X : ℝ × ℝ → ℝ × ℝ} {p : ℝ × ℝ} :
     IsPlanarSingularPt X p ↔ X p = 0 := Iff.rfl
 
 /-- The Jacobian determinant `det (DX(p))` of a planar vector field `X` at `p`. -/
 noncomputable def planarJacobianDet (X : ℝ × ℝ → ℝ × ℝ) (p : ℝ × ℝ) : ℝ :=
   LinearMap.det (fderiv ℝ X p).toLinearMap
+
 theorem planarJacobianDet_def (X : ℝ × ℝ → ℝ × ℝ) (p : ℝ × ℝ) :
     planarJacobianDet X p = LinearMap.det (fderiv ℝ X p).toLinearMap := rfl
 
 /-- The linear trace `tr (DX(p))` of a planar vector field `X` at `p`. -/
 noncomputable def planarTrace (X : ℝ × ℝ → ℝ × ℝ) (p : ℝ × ℝ) : ℝ :=
   LinearMap.trace ℝ (ℝ × ℝ) (fderiv ℝ X p).toLinearMap
+
 theorem planarTrace_def (X : ℝ × ℝ → ℝ × ℝ) (p : ℝ × ℝ) :
     planarTrace X p = LinearMap.trace ℝ (ℝ × ℝ) (fderiv ℝ X p).toLinearMap := rfl
 
@@ -175,8 +179,10 @@ theorem planarTrace_eq_partials {X : ℝ × ℝ → ℝ × ℝ} {p : ℝ × ℝ}
 /-- Non-degenerate singular point of `X`: `X p = 0` and `planarJacobianDet X p ≠ 0`. -/
 def IsNonDegenerateSingularPt (X : ℝ × ℝ → ℝ × ℝ) (p : ℝ × ℝ) : Prop :=
   IsPlanarSingularPt X p ∧ planarJacobianDet X p ≠ 0
+
 theorem isNonDegenerateSingularPt_def (X : ℝ × ℝ → ℝ × ℝ) (p : ℝ × ℝ) :
     IsNonDegenerateSingularPt X p = (IsPlanarSingularPt X p ∧ planarJacobianDet X p ≠ 0) := rfl
+
 @[simp, grind =] theorem isNonDegenerateSingularPt_iff {X : ℝ × ℝ → ℝ × ℝ} {p : ℝ × ℝ} :
     IsNonDegenerateSingularPt X p ↔ X p = 0 ∧ planarJacobianDet X p ≠ 0 := by
   rw [isNonDegenerateSingularPt_def, isPlanarSingularPt_iff]
@@ -192,9 +198,11 @@ variable {X : ℝ × ℝ → ℝ × ℝ} {Ω Ω₁ Ω₂ U : Set (ℝ × ℝ)} {
 /-- Global integral curve of `X` in `Ω` starting at `q`. -/
 def IsPlanarIntegralCurveIn (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (q : ℝ × ℝ)
     (γ : ℝ → ℝ × ℝ) : Prop := γ 0 = q ∧ (∀ t, γ t ∈ Ω) ∧ ∀ t, HasDerivAt γ (X (γ t)) t
+
 theorem isPlanarIntegralCurveIn_def (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (q : ℝ × ℝ)
     (γ : ℝ → ℝ × ℝ) : IsPlanarIntegralCurveIn X Ω q γ =
       (γ 0 = q ∧ (∀ t, γ t ∈ Ω) ∧ ∀ t, HasDerivAt γ (X (γ t)) t) := rfl
+
 @[simp, grind =] theorem isPlanarIntegralCurveIn_iff : IsPlanarIntegralCurveIn X Ω q γ ↔
     γ 0 = q ∧ (∀ t, γ t ∈ Ω) ∧ ∀ t, HasDerivAt γ (X (γ t)) t := Iff.rfl
 
@@ -252,9 +260,11 @@ theorem IsPlanarIntegralCurveIn.eq_of_analyticOnNhd (hΩ : IsOpen Ω) (hX : Anal
 /-- Periodic orbit surrounding `p` via positive period and `TauCeti.filledHull` enclosure. -/
 def IsPeriodicOrbitSurrounding (p : ℝ × ℝ) (γ : ℝ → ℝ × ℝ) : Prop :=
   (∃ T > 0, Function.Periodic γ T) ∧ p ∈ TauCeti.filledHull (Set.range γ) \ Set.range γ
+
 theorem isPeriodicOrbitSurrounding_def (p : ℝ × ℝ) (γ : ℝ → ℝ × ℝ) :
     IsPeriodicOrbitSurrounding p γ = ((∃ T > 0, Function.Periodic γ T) ∧
       p ∈ TauCeti.filledHull (Set.range γ) \ Set.range γ) := rfl
+
 @[simp, grind =] theorem isPeriodicOrbitSurrounding_iff :
     IsPeriodicOrbitSurrounding p γ ↔ (∃ T > 0, Function.Periodic γ T) ∧
       p ∈ TauCeti.filledHull (Set.range γ) \ Set.range γ := Iff.rfl
@@ -262,6 +272,7 @@ theorem isPeriodicOrbitSurrounding_def (p : ℝ × ℝ) (γ : ℝ → ℝ × ℝ
 /-- The minimal positive period `inf {T > 0 | Periodic γ T}` of a curve `γ : ℝ → ℝ × ℝ`. -/
 noncomputable def orbitMinimalPeriod (γ : ℝ → ℝ × ℝ) : ℝ :=
   sInf {T : ℝ | 0 < T ∧ Function.Periodic γ T}
+
 theorem orbitMinimalPeriod_def (γ : ℝ → ℝ × ℝ) :
     orbitMinimalPeriod γ = sInf {T : ℝ | 0 < T ∧ Function.Periodic γ T} := rfl
 
@@ -343,9 +354,11 @@ theorem IsPeriodicOrbitSurrounding.periodic_orbitMinimalPeriod (hcont : Continuo
 /-- Point `q` defines a periodic orbit of `X` in `Ω` surrounding `p`. -/
 def DefinesPeriodicOrbitSurrounding (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (p q : ℝ × ℝ) : Prop :=
   ∃ δ : ℝ → ℝ × ℝ, IsPlanarIntegralCurveIn X Ω q δ ∧ IsPeriodicOrbitSurrounding p δ
+
 theorem definesPeriodicOrbitSurrounding_def (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (p q : ℝ × ℝ) :
     DefinesPeriodicOrbitSurrounding X Ω p q =
       ∃ δ : ℝ → ℝ × ℝ, IsPlanarIntegralCurveIn X Ω q δ ∧ IsPeriodicOrbitSurrounding p δ := rfl
+
 @[simp, grind =] theorem definesPeriodicOrbitSurrounding_iff :
     DefinesPeriodicOrbitSurrounding X Ω p q ↔
       ∃ δ : ℝ → ℝ × ℝ, IsPlanarIntegralCurveIn X Ω q δ ∧ IsPeriodicOrbitSurrounding p δ := Iff.rfl
@@ -363,6 +376,7 @@ theorem DefinesPeriodicOrbitSurrounding.mem_and_ne
 /-- The maximal open period-annulus neighborhood of `p` in `Ω`. -/
 noncomputable def periodAnnulus (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (p : ℝ × ℝ) : Set (ℝ × ℝ) :=
   interior {r ∈ Ω | r = p ∨ DefinesPeriodicOrbitSurrounding X Ω p r}
+
 theorem periodAnnulus_def (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (p : ℝ × ℝ) :
     periodAnnulus X Ω p = interior {r ∈ Ω | r = p ∨ DefinesPeriodicOrbitSurrounding X Ω p r} := rfl
 
@@ -388,6 +402,7 @@ theorem definesPeriodicOrbitSurrounding_of_mem_periodAnnulus (hq : q ∈ periodA
 /-- The minimal period function of `X` in `Ω` at `q`. -/
 noncomputable def centerPeriodFun (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (q : ℝ × ℝ) : ℝ :=
   sInf {T : ℝ | 0 < T ∧ ∃ δ : ℝ → ℝ × ℝ, IsPlanarIntegralCurveIn X Ω q δ ∧ Function.Periodic δ T}
+
 theorem centerPeriodFun_def (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (q : ℝ × ℝ) :
     centerPeriodFun X Ω q = sInf {T : ℝ | 0 < T ∧
       ∃ δ : ℝ → ℝ × ℝ, IsPlanarIntegralCurveIn X Ω q δ ∧ Function.Periodic δ T} := rfl
@@ -403,9 +418,11 @@ theorem centerPeriodFun_eq_orbitMinimalPeriod (hΩ : IsOpen Ω) (hX : ContDiffOn
 def IsPlanarCenter (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (p : ℝ × ℝ) : Prop :=
   p ∈ Ω ∧ IsPlanarSingularPt X p ∧
     ∃ V ⊆ Ω, IsOpen V ∧ p ∈ V ∧ ∀ r ∈ V \ {p}, DefinesPeriodicOrbitSurrounding X Ω p r
+
 theorem isPlanarCenter_def (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (p : ℝ × ℝ) :
     IsPlanarCenter X Ω p = (p ∈ Ω ∧ IsPlanarSingularPt X p ∧
       ∃ V ⊆ Ω, IsOpen V ∧ p ∈ V ∧ ∀ r ∈ V \ {p}, DefinesPeriodicOrbitSurrounding X Ω p r) := rfl
+
 @[simp, grind =] theorem isPlanarCenter_iff : IsPlanarCenter X Ω p ↔ p ∈ Ω ∧ X p = 0 ∧
     ∃ V ⊆ Ω, IsOpen V ∧ p ∈ V ∧ ∀ r ∈ V \ {p}, DefinesPeriodicOrbitSurrounding X Ω p r := by
   rw [isPlanarCenter_def, isPlanarSingularPt_iff]
@@ -429,9 +446,11 @@ theorem isPlanarCenter_iff_mem_periodAnnulus :
 /-- Non-degenerate planar center of `X` in `Ω` at `p`. -/
 def IsNonDegeneratePlanarCenter (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (p : ℝ × ℝ) : Prop :=
   IsPlanarCenter X Ω p ∧ IsNonDegenerateSingularPt X p
+
 theorem isNonDegeneratePlanarCenter_def (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) (p : ℝ × ℝ) :
     IsNonDegeneratePlanarCenter X Ω p =
       (IsPlanarCenter X Ω p ∧ IsNonDegenerateSingularPt X p) := rfl
+
 @[simp, grind =] theorem isNonDegeneratePlanarCenter_iff : IsNonDegeneratePlanarCenter X Ω p ↔
     IsPlanarCenter X Ω p ∧ IsNonDegenerateSingularPt X p := Iff.rfl
 
@@ -458,8 +477,10 @@ private lemma restrOpen_target_subset (h : OpenPartialHomeomorph (ℝ × ℝ) (�
 /-- Real-analytic partial diffeomorphism on `ℝ × ℝ`. -/
 def IsAnalyticDiffeomorph (h : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ)) : Prop :=
   AnalyticOnNhd ℝ h h.source ∧ AnalyticOnNhd ℝ h.symm h.target
+
 theorem isAnalyticDiffeomorph_def (h : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ)) :
     IsAnalyticDiffeomorph h = (AnalyticOnNhd ℝ h h.source ∧ AnalyticOnNhd ℝ h.symm h.target) := rfl
+
 @[simp, grind =] theorem isAnalyticDiffeomorph_iff :
     IsAnalyticDiffeomorph h ↔ AnalyticOnNhd ℝ h h.source ∧ AnalyticOnNhd ℝ h.symm h.target :=
   Iff.rfl
@@ -471,6 +492,7 @@ theorem IsAnalyticDiffeomorph.refl : IsAnalyticDiffeomorph (OpenPartialHomeomorp
 /-- Symmetry of `IsAnalyticDiffeomorph` under `.symm`. -/
 theorem IsAnalyticDiffeomorph.symm (hh : IsAnalyticDiffeomorph h) :
     IsAnalyticDiffeomorph h.symm := ⟨hh.2, hh.1⟩
+
 theorem isAnalyticDiffeomorph_symm_iff :
     IsAnalyticDiffeomorph h.symm ↔ IsAnalyticDiffeomorph h := ⟨fun hh ↦ hh.symm, fun hh ↦ hh.symm⟩
 
@@ -513,8 +535,10 @@ noncomputable def IsAnalyticDiffeomorph.fderivEquiv (hh : IsAnalyticDiffeomorph 
   ContinuousLinearEquiv.equivOfInverse (fderiv ℝ h q) (fderiv ℝ h.symm (h q))
     (fun v ↦ DFunLike.congr_fun (hh.fderiv_symm_comp_fderiv hq) v)
     (fun w ↦ DFunLike.congr_fun (hh.fderiv_comp_fderiv_symm hq) w)
+
 @[simp] theorem IsAnalyticDiffeomorph.coe_fderivEquiv (hh : IsAnalyticDiffeomorph h)
     (hq : q ∈ h.source) : (hh.fderivEquiv hq : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) = fderiv ℝ h q := rfl
+
 @[simp] theorem IsAnalyticDiffeomorph.coe_fderivEquiv_symm (hh : IsAnalyticDiffeomorph h)
     (hq : q ∈ h.source) :
     ((hh.fderivEquiv hq).symm : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) = fderiv ℝ h.symm (h q) := rfl
@@ -524,10 +548,12 @@ def AreAnalyticallyConjugateOn (X Y : ℝ × ℝ → ℝ × ℝ) (Ω₁ Ω₂ : 
   IsOpen Ω₁ ∧ IsOpen Ω₂ ∧ AnalyticOnNhd ℝ X Ω₁ ∧ AnalyticOnNhd ℝ Y Ω₂ ∧
     ∃ φ : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ), φ.source = Ω₁ ∧ φ.target = Ω₂ ∧
       IsAnalyticDiffeomorph φ ∧ ∀ r ∈ Ω₁, fderiv ℝ φ r (X r) = Y (φ r)
+
 theorem areAnalyticallyConjugateOn_def (X Y : ℝ × ℝ → ℝ × ℝ) (Ω₁ Ω₂ : Set (ℝ × ℝ)) :
     AreAnalyticallyConjugateOn X Y Ω₁ Ω₂ = (IsOpen Ω₁ ∧ IsOpen Ω₂ ∧ AnalyticOnNhd ℝ X Ω₁ ∧
       AnalyticOnNhd ℝ Y Ω₂ ∧ ∃ φ : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ), φ.source = Ω₁ ∧
         φ.target = Ω₂ ∧ IsAnalyticDiffeomorph φ ∧ ∀ r ∈ Ω₁, fderiv ℝ φ r (X r) = Y (φ r)) := rfl
+
 @[simp, grind =] theorem areAnalyticallyConjugateOn_iff :
     AreAnalyticallyConjugateOn X Y Ω₁ Ω₂ ↔ IsOpen Ω₁ ∧ IsOpen Ω₂ ∧ AnalyticOnNhd ℝ X Ω₁ ∧
       AnalyticOnNhd ℝ Y Ω₂ ∧ ∃ φ : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ), φ.source = Ω₁ ∧
@@ -538,10 +564,12 @@ def AreLocallyAnalyticallyConjugateAt (X Y : ℝ × ℝ → ℝ × ℝ) (p₁ p�
   ∃ φ : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ), p₁ ∈ φ.source ∧ φ p₁ = p₂ ∧ IsAnalyticDiffeomorph φ ∧
     AnalyticOnNhd ℝ X φ.source ∧ AnalyticOnNhd ℝ Y φ.target ∧
     ∀ r ∈ φ.source, fderiv ℝ φ r (X r) = Y (φ r)
+
 theorem areLocallyAnalyticallyConjugateAt_def (X Y : ℝ × ℝ → ℝ × ℝ) (p₁ p₂ : ℝ × ℝ) :
     AreLocallyAnalyticallyConjugateAt X Y p₁ p₂ = ∃ φ : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ),
       p₁ ∈ φ.source ∧ φ p₁ = p₂ ∧ IsAnalyticDiffeomorph φ ∧ AnalyticOnNhd ℝ X φ.source ∧
       AnalyticOnNhd ℝ Y φ.target ∧ ∀ r ∈ φ.source, fderiv ℝ φ r (X r) = Y (φ r) := rfl
+
 @[simp, grind =] theorem areLocallyAnalyticallyConjugateAt_iff :
     AreLocallyAnalyticallyConjugateAt X Y p₁ p₂ ↔ ∃ φ : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ),
       p₁ ∈ φ.source ∧ φ p₁ = p₂ ∧ IsAnalyticDiffeomorph φ ∧ AnalyticOnNhd ℝ X φ.source ∧
@@ -817,46 +845,58 @@ section CanonicalFamiliesAndReversibility
 /-- Rotational Poincaré normal form `X_f(ξ, η) = (f(ξ² + η²) * η, -f(ξ² + η²) * ξ)`. -/
 def rotationalVectorField (f : ℝ → ℝ) (q : ℝ × ℝ) : ℝ × ℝ :=
   (f (q.1 ^ 2 + q.2 ^ 2) * q.2, -f (q.1 ^ 2 + q.2 ^ 2) * q.1)
+
 theorem rotationalVectorField_def (f : ℝ → ℝ) (q : ℝ × ℝ) :
     rotationalVectorField f q = (f (q.1 ^ 2 + q.2 ^ 2) * q.2, -f (q.1 ^ 2 + q.2 ^ 2) * q.1) := rfl
+
 @[simp, grind =] theorem rotationalVectorField_apply (f : ℝ → ℝ) (q : ℝ × ℝ) :
     rotationalVectorField f q = (f (q.1 ^ 2 + q.2 ^ 2) * q.2, -f (q.1 ^ 2 + q.2 ^ 2) * q.1) := rfl
 
 /-- Radial energy primitive `F(z) = (1 / 2) * ∫ s in 0..z, f s` of a rotational profile `f`. -/
 noncomputable def rotationalEnergyPrimitive (f : ℝ → ℝ) (z : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ s in (0 : ℝ)..z, f s
+
 theorem rotationalEnergyPrimitive_def (f : ℝ → ℝ) (z : ℝ) :
     rotationalEnergyPrimitive f z = (1 / 2 : ℝ) * ∫ s in (0 : ℝ)..z, f s := rfl
+
 @[simp, grind =] theorem rotationalEnergyPrimitive_zero (f : ℝ → ℝ) :
     rotationalEnergyPrimitive f 0 = 0 := by simp [rotationalEnergyPrimitive_def]
 
 /-- Rotational Hamiltonian `H_f(ξ, η) = F(ξ² + η²)` associated to `rotationalVectorField f`. -/
 noncomputable def rotationalHamiltonian (f : ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
   rotationalEnergyPrimitive f (q.1 ^ 2 + q.2 ^ 2)
+
 theorem rotationalHamiltonian_def (f : ℝ → ℝ) (q : ℝ × ℝ) :
     rotationalHamiltonian f q = rotationalEnergyPrimitive f (q.1 ^ 2 + q.2 ^ 2) := rfl
+
 @[simp, grind =] theorem rotationalHamiltonian_apply (f : ℝ → ℝ) (q : ℝ × ℝ) :
     rotationalHamiltonian f q = rotationalEnergyPrimitive f (q.1 ^ 2 + q.2 ^ 2) := rfl
 
 /-- Newtonian potential Hamiltonian vector field `Y_V(x, y) = (y, -V'(x))`. -/
 noncomputable def potentialVectorField (V : ℝ → ℝ) (q : ℝ × ℝ) : ℝ × ℝ := (q.2, -deriv V q.1)
+
 theorem potentialVectorField_def (V : ℝ → ℝ) (q : ℝ × ℝ) :
     potentialVectorField V q = (q.2, -deriv V q.1) := rfl
+
 @[simp, grind =] theorem potentialVectorField_apply (V : ℝ → ℝ) (q : ℝ × ℝ) :
     potentialVectorField V q = (q.2, -deriv V q.1) := rfl
 
 /-- Mechanical energy Hamiltonian `H_V(x, y) = y² / 2 + V(x)` for `potentialVectorField V`. -/
 noncomputable def potentialHamiltonian (V : ℝ → ℝ) (q : ℝ × ℝ) : ℝ := q.2 ^ 2 / 2 + V q.1
+
 theorem potentialHamiltonian_def (V : ℝ → ℝ) (q : ℝ × ℝ) :
     potentialHamiltonian V q = q.2 ^ 2 / 2 + V q.1 := rfl
+
 @[simp, grind =] theorem potentialHamiltonian_apply (V : ℝ → ℝ) (q : ℝ × ℝ) :
     potentialHamiltonian V q = q.2 ^ 2 / 2 + V q.1 := rfl
 
 /-- A linear map `R : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ)` is a linear involution if `R ≠ id` and `R² = id`. -/
 def IsLinearInvolution (R : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ)) : Prop :=
   R ≠ LinearMap.id ∧ R.comp R = LinearMap.id
+
 theorem isLinearInvolution_def (R : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ)) :
     IsLinearInvolution R = (R ≠ LinearMap.id ∧ R.comp R = LinearMap.id) := rfl
+
 @[simp, grind =] theorem isLinearInvolution_iff {R : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ)} :
     IsLinearInvolution R ↔ R ≠ LinearMap.id ∧ R.comp R = LinearMap.id := Iff.rfl
 
@@ -869,7 +909,9 @@ def planarFlipY : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) where
   toFun q := (q.1, -q.2)
   map_add' p q := by ext <;> simp; ring
   map_smul' c q := by ext <;> simp
+
 theorem planarFlipY_def (q : ℝ × ℝ) : planarFlipY q = (q.1, -q.2) := rfl
+
 @[simp, grind =] theorem planarFlipY_apply (q : ℝ × ℝ) : planarFlipY q = (q.1, -q.2) := rfl
 
 /-- The canonical vertical reflection `planarFlipY` is a linear involution on `ℝ × ℝ`. -/
@@ -880,8 +922,10 @@ theorem isLinearInvolution_planarFlipY : IsLinearInvolution planarFlipY := by
 /-- A planar vector field `X` is `R`-reversible on `Ω` if `R (X q) = -X (R q)` for all `q ∈ Ω`. -/
 def IsReversibleOn (R : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ)) (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
   ∀ q ∈ Ω, R (X q) = -X (R q)
+
 theorem isReversibleOn_def (R : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ)) (X : ℝ × ℝ → ℝ × ℝ) (Ω : Set (ℝ × ℝ)) :
     IsReversibleOn R X Ω = ∀ q ∈ Ω, R (X q) = -X (R q) := rfl
+
 @[simp, grind =] theorem isReversibleOn_iff {R : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ)}
     {X : ℝ × ℝ → ℝ × ℝ} {Ω : Set (ℝ × ℝ)} :
     IsReversibleOn R X Ω ↔ ∀ q ∈ Ω, R (X q) = -X (R q) := Iff.rfl

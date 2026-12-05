@@ -316,6 +316,7 @@ def ofVal {X : Type*} (x : X) : ChainUltrametric X := ⟨x⟩
 theorem ofVal_def {X : Type*} (x : X) : ofVal x = ⟨x⟩ := rfl
 
 @[simp, grind =] theorem ofVal_val {X : Type*} (x : X) : (ofVal x).val = x := rfl
+
 @[simp, grind =] theorem val_ofVal {X : Type*} (x : ChainUltrametric X) : ofVal x.val = x := rfl
 
 /-- Canonical bijection between `ChainUltrametric X` and `X`. -/

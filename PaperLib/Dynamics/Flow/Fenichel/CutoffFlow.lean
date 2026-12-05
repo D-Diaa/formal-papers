@@ -12,22 +12,24 @@ import TauCeti.Analysis.ODE.Gronwall
 import TauCeti.Analysis.ODE.GlobalSolution
 
 /-!
-# Globally Lipschitz Cutoff Vector Field and $C^1$-Close Flow Estimates
+# Cutoff Flow Interface, Linear Model, and $C^1$-Close Flow Estimates
 
-Given a compact subset `K ⊆ M₀ ∩ interior Λ` of a $d$-dimensional $C^r$ normally hyperbolic
-equilibrium submanifold `M₀` ($1 \le r < \infty$), a $C^\infty$ approximate spectral splitting
-`S : SmoothFenichelSplitting F M₀ K₀`, and a $C^r$ tubular retraction `T : TubularRetraction S r`,
-this module constructs a globally Lipschitz $C^r$ modified vector field `modVF : E → E` for any
-$C^1(\Lambda)$-close perturbation `F'` such that:
+This module provides the specification and analytic building blocks for globally Lipschitz $C^r$
+cutoff flows near a normally hyperbolic equilibrium submanifold `M₀` equipped with a $C^\infty$
+approximate spectral splitting `S : SmoothFenichelSplitting F M₀ K₀` and a $C^r$ tubular retraction
+`T : TubularRetraction S r`.
 
-1. `modVF = F'` on an open neighborhood of `K`.
-2. `modVF` agrees with the exact vertical linear model `F_lin y = S.A₀ (T.π y) (y - T.π y)` near
-   the base boundary `∂U_M`, so orbits starting near `∂U_M` remain stationary in the base.
-3. On a closed tubular neighborhood of `K` of fiber radius `2 * ρ`, the global $C^r$ flow `Φ` of
-   `modVF` is uniformly `C^0`-close (within `δ_flow * ρ`) and `C^1`-close (within `δ_flow`) to the
-   linear model flow `Φ₀ t y = T.π y + exp (t • S.A₀ (T.π y)) (y - T.π y)` on `[-T_step, T_step]`.
-4. Time reversal `F ↦ -F`, `F' ↦ -F'`, `modVF ↦ -modVF` preserves the entire structure cleanly,
-   enabling symmetric construction of both `W^{cs}` and `W^{cu}` for the same flow `Φ`.
+Specifically, it develops:
+
+1. Time-reversal symmetry (`F ↦ -F`) for splittings, tubular retractions, linear models, and
+   `CutoffFlowSpec`.
+2. Smooth compactly supported bump functions, nested submanifold neighborhoods, and compact
+   symmetric tubular boxes `tubeOpen` and `tubeClosed`.
+3. Forward-time local-Lipschitz Grönwall comparison bounds for orbits and linear variational
+   equations, together with forward-time $C^0$/$C^1$ flow comparison against the exact vertical
+   linear model `linModelVF` / `linModelFlow`.
+4. The `CutoffFlowSpec` structure bundling a globally Lipschitz $C^r$ modified vector field, its
+   global $C^r$ flow, and uniform $C^0$/$C^1$ proximity bounds to `linModelFlow`.
 
 ## Main declarations
 
@@ -37,13 +39,16 @@ $C^1(\Lambda)$-close perturbation `F'` such that:
   equal to `1` on a neighborhood of a compact set inside an open set.
 * `PaperLib.Dynamics.exists_compact_nhds_in_submanifold`: nested open neighborhoods
   `K ⊆ U_1 ⊂ closure U_1 ⊆ U_2 ⊂ closure U_2 ⊆ U_M` with `M₀ ∩ closure U_M ⊆ K₀` compact.
-* `PaperLib.Dynamics.norm_flowOfLipschitz_sub_curve_le_of_local` and
-  `PaperLib.Dynamics.norm_sub_le_of_linear_ode_perturbation`: local-Lipschitz Grönwall comparison
-  theorems for orbits and variational equations.
+* `PaperLib.Dynamics.norm_flowOfLipschitz_sub_curve_le_of_nonneg` and
+  `PaperLib.Dynamics.norm_sub_le_of_linear_ode_perturbation_nonneg`: forward-time local-Lipschitz
+  Grönwall comparison theorems for orbits and linear variational equations.
 * `PaperLib.Dynamics.linModelVF`, `PaperLib.Dynamics.linModelFlow`: exact vertical linear model
   vector field and flow on the tubular neighborhood.
-* `PaperLib.Dynamics.CutoffFlowSpec` and `PaperLib.Dynamics.exists_cutoffFlowData`: existence of
-  the globally Lipschitz $C^r$ cutoff flow with uniform $C^1$ proximity to `linModelFlow`.
+* `PaperLib.Dynamics.CutoffFlowSpec` and `PaperLib.Dynamics.CutoffFlowSpec.neg`: bundled
+  specification for a globally Lipschitz $C^r$ cutoff flow with uniform $C^1$ proximity to
+  `linModelFlow` and its time-reversal symmetry.
+* `PaperLib.Dynamics.forward_flow_estimates`: forward-time $C^0$ and variational $C^1$ comparison
+  between a globally Lipschitz $C^1$ flow and `linModelFlow`.
 
 ## References
 

@@ -28,9 +28,11 @@ inductive BlockDir
   /-- South (`+y`). -/ | s
   /-- North (`-y`). -/ | n
   deriving DecidableEq, Repr, Inhabited
+
 /-- Finiteness of `Combinatorics.Grid.BlockDir`. -/
 instance instFintypeBlockDir : Fintype BlockDir where
   elems := {.e, .w, .s, .n}; complete x := by cases x <;> simp
+
 /-- Non-vacuity witness: `BlockDir` has distinct elements. -/
 instance instNontrivialBlockDir : Nontrivial BlockDir := ⟨⟨.e, .w, by decide⟩⟩
 
@@ -38,46 +40,71 @@ namespace BlockDir
 /-- Unit lattice displacement `(dx, dy) ∈ ℤ × ℤ` of a `BlockDir`. -/
 @[expose] def delta : BlockDir → ℤ × ℤ
   | .e => (1, 0) | .w => (-1, 0) | .s => (0, 1) | .n => (0, -1)
+
 /-- Definitional unfolding of `Combinatorics.Grid.BlockDir.delta`. -/
 theorem delta_def (bd : BlockDir) : bd.delta =
     match bd with | .e => (1, 0) | .w => (-1, 0) | .s => (0, 1) | .n => (0, -1) := rfl
+
 @[simp, grind =] theorem delta_e : BlockDir.e.delta = (1, 0) := rfl
+
 @[simp, grind =] theorem delta_w : BlockDir.w.delta = (-1, 0) := rfl
+
 @[simp, grind =] theorem delta_s : BlockDir.s.delta = (0, 1) := rfl
+
 @[simp, grind =] theorem delta_n : BlockDir.n.delta = (0, -1) := rfl
+
 /-- Distinct block directions yield distinct displacement vectors. -/
 theorem delta_injective : Function.Injective BlockDir.delta :=
   fun d₁ d₂ h ↦ by cases d₁ <;> cases d₂ <;> simp_all
+
 /-- Every block-direction displacement is nonzero. -/
 theorem delta_ne_zero (bd : BlockDir) : bd.delta ≠ (0, 0) := by cases bd <;> decide
+
 /-- Opposite block direction, reversing `e ↔ w` and `s ↔ n`. -/
 @[expose] def opp : BlockDir → BlockDir
   | .e => .w | .w => .e | .s => .n | .n => .s
+
 /-- Definitional unfolding of `Combinatorics.Grid.BlockDir.opp`. -/
 theorem opp_def (bd : BlockDir) :
     bd.opp = match bd with | .e => .w | .w => .e | .s => .n | .n => .s := rfl
+
 @[simp, grind =] theorem opp_e : BlockDir.e.opp = .w := rfl
+
 @[simp, grind =] theorem opp_w : BlockDir.w.opp = .e := rfl
+
 @[simp, grind =] theorem opp_s : BlockDir.s.opp = .n := rfl
+
 @[simp, grind =] theorem opp_n : BlockDir.n.opp = .s := rfl
+
 @[simp, grind =] theorem opp_opp (bd : BlockDir) : bd.opp.opp = bd := by cases bd <;> rfl
+
 /-- Reversal `BlockDir.opp` is involutive. -/
 theorem opp_involutive : Function.Involutive BlockDir.opp := opp_opp
+
 @[simp, grind =] theorem delta_opp (bd : BlockDir) :
     bd.opp.delta = (-bd.delta.1, -bd.delta.2) := by cases bd <;> decide
+
 /-- Coordinate transposition on `BlockDir`, swapping `e ↔ s` and `w ↔ n`. -/
 @[expose] def swap : BlockDir → BlockDir
   | .e => .s | .w => .n | .s => .e | .n => .w
+
 /-- Definitional unfolding of `Combinatorics.Grid.BlockDir.swap`. -/
 theorem swap_def (bd : BlockDir) :
     bd.swap = match bd with | .e => .s | .w => .n | .s => .e | .n => .w := rfl
+
 @[simp, grind =] theorem swap_e : BlockDir.e.swap = .s := rfl
+
 @[simp, grind =] theorem swap_w : BlockDir.w.swap = .n := rfl
+
 @[simp, grind =] theorem swap_s : BlockDir.s.swap = .e := rfl
+
 @[simp, grind =] theorem swap_n : BlockDir.n.swap = .w := rfl
+
 @[simp, grind =] theorem swap_swap (bd : BlockDir) : bd.swap.swap = bd := by cases bd <;> rfl
+
 /-- Coordinate transposition `BlockDir.swap` is involutive. -/
 theorem swap_involutive : Function.Involutive BlockDir.swap := swap_swap
+
 @[simp, grind =] theorem delta_swap (bd : BlockDir) :
     bd.swap.delta = (bd.delta.2, bd.delta.1) := by cases bd <;> decide
 end BlockDir
@@ -87,35 +114,47 @@ inductive GraySide
   /-- Gray antiblock lies to the left of the directed edge. -/ | left
   /-- Gray antiblock lies to the right of the directed edge. -/ | right
   deriving DecidableEq, Repr, Inhabited
+
 /-- Finiteness of `Combinatorics.Grid.GraySide`. -/
 instance instFintypeGraySide : Fintype GraySide where
   elems := {.left, .right}; complete x := by cases x <;> simp
+
 /-- Non-vacuity witness: `GraySide` has distinct elements. -/
 instance instNontrivialGraySide : Nontrivial GraySide := ⟨⟨.left, .right, by decide⟩⟩
+
 /-- Checkerboard parity predicate: antiblock `a = (i, j)` is gray iff `i + j` is even. -/
 @[expose] def isGrayAntiblock (a : ℤ × ℤ) : Bool := decide ((a.1 + a.2) % 2 = 0)
+
 /-- Definitional unfolding of `Combinatorics.Grid.isGrayAntiblock`. -/
 theorem isGrayAntiblock_def (a : ℤ × ℤ) :
     isGrayAntiblock a = decide ((a.1 + a.2) % 2 = 0) := rfl
+
 @[simp, grind =] theorem isGrayAntiblock_eq_true_iff (a : ℤ × ℤ) :
     isGrayAntiblock a = true ↔ (a.1 + a.2) % 2 = 0 := decide_eq_true_iff
+
 /-- Negated characterization of `isGrayAntiblock`. -/
 theorem isGrayAntiblock_eq_false_iff (a : ℤ × ℤ) :
     isGrayAntiblock a = false ↔ (a.1 + a.2) % 2 ≠ 0 := decide_eq_false_iff_not
+
 /-- The `GraySide` of the directed edge starting at `u` in direction `bd`. -/
 @[expose] def BlockDir.graySide (bd : BlockDir) (u : ℤ × ℤ) : GraySide := match bd with
   | .e | .w => if (u.1 + u.2) % 2 = 0 then .right else .left
   | .s | .n => if (u.1 + u.2) % 2 = 0 then .left else .right
+
 /-- Definitional unfolding of `Combinatorics.Grid.BlockDir.graySide`. -/
 theorem BlockDir.graySide_def (bd : BlockDir) (u : ℤ × ℤ) : bd.graySide u = match bd with
     | .e | .w => if (u.1 + u.2) % 2 = 0 then .right else .left
     | .s | .n => if (u.1 + u.2) % 2 = 0 then .left else .right := rfl
+
 @[simp, grind =] theorem BlockDir.graySide_e (u : ℤ × ℤ) :
     BlockDir.e.graySide u = if (u.1 + u.2) % 2 = 0 then .right else .left := rfl
+
 @[simp, grind =] theorem BlockDir.graySide_w (u : ℤ × ℤ) :
     BlockDir.w.graySide u = if (u.1 + u.2) % 2 = 0 then .right else .left := rfl
+
 @[simp, grind =] theorem BlockDir.graySide_s (u : ℤ × ℤ) :
     BlockDir.s.graySide u = if (u.1 + u.2) % 2 = 0 then .left else .right := rfl
+
 @[simp, grind =] theorem BlockDir.graySide_n (u : ℤ × ℤ) :
     BlockDir.n.graySide u = if (u.1 + u.2) % 2 = 0 then .left else .right := rfl
 end BlockDirAndShading
@@ -126,10 +165,12 @@ section WalkupEdgeBijection
 private lemma majorityBlock_mk (dir : TetrominoDir) (x y : ℤ) :
     (⟨dir, (x, y)⟩ : Tetromino).majorityBlock =
       match dir with | .d | .u => ((x + 1) / 2, y / 2) | .r | .l => (x / 2, (y + 1) / 2) := rfl
+
 private lemma minorityBlock_mk (dir : TetrominoDir) (x y : ℤ) :
     (⟨dir, (x, y)⟩ : Tetromino).minorityBlock = match dir with
       | .d | .u => (if x % 2 = 0 then x / 2 + 1 else x / 2, y / 2)
       | .r | .l => (x / 2, if y % 2 = 0 then y / 2 + 1 else y / 2) := rfl
+
 /-- Unique Walkup-admissible T-tetromino with majority block `u` and chain direction `bd`. -/
 @[expose] def tetrominoOfBlockEdge (u : ℤ × ℤ) (bd : BlockDir) : Tetromino :=
   if (u.1 + u.2) % 2 = 0 then match bd with
@@ -138,6 +179,7 @@ private lemma minorityBlock_mk (dir : TetrominoDir) (x y : ℤ) :
   else match bd with
     | .e => ⟨.u, (2 * u.1, 2 * u.2)⟩ | .w => ⟨.d, (2 * u.1 - 1, 2 * u.2)⟩
     | .s => ⟨.l, (2 * u.1, 2 * u.2)⟩ | .n => ⟨.r, (2 * u.1, 2 * u.2 - 1)⟩
+
 /-- Definitional unfolding of `Combinatorics.Grid.tetrominoOfBlockEdge`. -/
 theorem tetrominoOfBlockEdge_def (u : ℤ × ℤ) (bd : BlockDir) :
     tetrominoOfBlockEdge u bd = if (u.1 + u.2) % 2 = 0 then match bd with
@@ -146,33 +188,40 @@ theorem tetrominoOfBlockEdge_def (u : ℤ × ℤ) (bd : BlockDir) :
       else match bd with
         | .e => ⟨.u, (2 * u.1, 2 * u.2)⟩ | .w => ⟨.d, (2 * u.1 - 1, 2 * u.2)⟩
         | .s => ⟨.l, (2 * u.1, 2 * u.2)⟩ | .n => ⟨.r, (2 * u.1, 2 * u.2 - 1)⟩ := rfl
+
 /-- Chain-graph direction of `t`, computed from `t.minorityBlock - t.majorityBlock`. -/
 @[expose] def Tetromino.chainDir (t : Tetromino) : BlockDir :=
   let dx := t.minorityBlock.1 - t.majorityBlock.1
   let dy := t.minorityBlock.2 - t.majorityBlock.2
   if dx = 1 then .e else if dx = -1 then .w else if dy = 1 then .s else .n
+
 /-- Definitional unfolding of `Combinatorics.Grid.Tetromino.chainDir`. -/
 theorem Tetromino.chainDir_def (t : Tetromino) : t.chainDir =
     let dx := t.minorityBlock.1 - t.majorityBlock.1
     let dy := t.minorityBlock.2 - t.majorityBlock.2
     if dx = 1 then .e else if dx = -1 then .w else if dy = 1 then .s else .n := rfl
+
 /-- Every T-tetromino produced by `tetrominoOfBlockEdge` is Walkup-admissible. -/
 theorem isWalkupValid_tetrominoOfBlockEdge (u : ℤ × ℤ) (bd : BlockDir) :
     (tetrominoOfBlockEdge u bd).IsWalkupValid := by
   dsimp [tetrominoOfBlockEdge]
   split_ifs <;> cases bd <;> simp [Tetromino.isWalkupValid_def] <;> omega
+
 @[simp, grind =] theorem majorityBlock_tetrominoOfBlockEdge (u : ℤ × ℤ) (bd : BlockDir) :
     (tetrominoOfBlockEdge u bd).majorityBlock = u := by
   dsimp [tetrominoOfBlockEdge]; split_ifs <;> cases bd <;> rw [majorityBlock_mk] <;>
     exact Prod.ext (by dsimp; omega) (by dsimp; omega)
+
 @[simp, grind =] theorem minorityBlock_tetrominoOfBlockEdge (u : ℤ × ℤ) (bd : BlockDir) :
     (tetrominoOfBlockEdge u bd).minorityBlock = (u.1 + bd.delta.1, u.2 + bd.delta.2) := by
   dsimp [tetrominoOfBlockEdge]; split_ifs <;> cases bd <;> rw [minorityBlock_mk] <;>
     exact Prod.ext (by dsimp [BlockDir.delta]; omega) (by dsimp [BlockDir.delta]; omega)
+
 @[simp, grind =] theorem chainDir_tetrominoOfBlockEdge (u : ℤ × ℤ) (bd : BlockDir) :
     (tetrominoOfBlockEdge u bd).chainDir = bd := by
   simp only [Tetromino.chainDir, minorityBlock_tetrominoOfBlockEdge,
     majorityBlock_tetrominoOfBlockEdge]; cases bd <;> simp
+
 /-- Every Walkup-admissible T-tetromino is recovered from its `majorityBlock` and `chainDir`. -/
 theorem tetrominoOfBlockEdge_majorityBlock_chainDir {t : Tetromino} (ht : t.IsWalkupValid) :
     tetrominoOfBlockEdge t.majorityBlock t.chainDir = t := by
@@ -181,23 +230,27 @@ theorem tetrominoOfBlockEdge_majorityBlock_chainDir {t : Tetromino} (ht : t.IsWa
     rw [majorityBlock_mk, Tetromino.chainDir_def, minorityBlock_mk, majorityBlock_mk] <;>
     dsimp [tetrominoOfBlockEdge] <;> split_ifs <;>
     first | (exfalso; omega) | (ext <;> dsimp <;> omega)
+
 /-- For Walkup-admissible `t`, `t.minorityBlock` equals `t.majorityBlock + t.chainDir.delta`. -/
 theorem Tetromino.IsWalkupValid.minorityBlock_eq_majorityBlock_add_delta {t : Tetromino}
     (ht : t.IsWalkupValid) : t.minorityBlock =
       (t.majorityBlock.1 + t.chainDir.delta.1, t.majorityBlock.2 + t.chainDir.delta.2) := by
   conv_lhs => rw [← tetrominoOfBlockEdge_majorityBlock_chainDir ht]
   exact minorityBlock_tetrominoOfBlockEdge _ _
+
 /-- The block-edge construction `tetrominoOfBlockEdge` is injective in `(u, bd)`. -/
 theorem tetrominoOfBlockEdge_injective :
     Function.Injective (fun p : (ℤ × ℤ) × BlockDir ↦ tetrominoOfBlockEdge p.1 p.2) :=
   fun ⟨_, _⟩ ⟨_, _⟩ h ↦ Prod.ext (by simpa using congrArg Tetromino.majorityBlock h)
     (by simpa using congrArg Tetromino.chainDir h)
+
 /-- Two block-edge tiles share orientation and parity iff they share `BlockDir` and `GraySide`. -/
 theorem dir_eq_and_parity_iff_shadedArrow (u₁ u₂ : ℤ × ℤ) (d₁ d₂ : BlockDir) :
     (tetrominoOfBlockEdge u₁ d₁).dir = (tetrominoOfBlockEdge u₂ d₂).dir ∧
         (u₁.1 + u₁.2) % 2 = (u₂.1 + u₂.2) % 2 ↔ d₁ = d₂ ∧ d₁.graySide u₁ = d₂.graySide u₂ := by
   dsimp [tetrominoOfBlockEdge, BlockDir.graySide]
   split_ifs <;> cases d₁ <;> cases d₂ <;> simp <;> omega
+
 /-- Two block-edge tiles with the same direction and parity differ by `2 • (u₂ - u₁)`. -/
 theorem tetrominoOfBlockEdge_translate_of_eq {u₁ u₂ : ℤ × ℤ} {d₁ d₂ : BlockDir}
     (hd : d₁ = d₂) (hp : (u₁.1 + u₁.2) % 2 = (u₂.1 + u₂.2) % 2) : tetrominoOfBlockEdge u₂ d₂ =
@@ -214,12 +267,14 @@ private def isWalkupRes (dir : TetrominoDir) (x y : ℤ) : Bool := match dir wit
   | .u => (x == 0 && y == 2) || (x == 1 && y == 2) || (x == 2 && y == 0) || (x == 3 && y == 0)
   | .r => (x == 0 && y == 0) || (x == 0 && y == 1) || (x == 2 && y == 2) || (x == 2 && y == 3)
   | .l => (x == 2 && y == 0) || (x == 2 && y == 1) || (x == 0 && y == 2) || (x == 0 && y == 3)
+
 private lemma decide_three_term_mod4 :
     ∀ dir ∈ ([.d, .u, .r, .l] : List TetrominoDir), ∀ rx ∈ [(0 : ℤ), 1, 2, 3],
       ∀ ry ∈ [(0 : ℤ), 1, 2, 3], ∀ vx ∈ [(0 : ℤ), 1, 2, 3], ∀ vy ∈ [(0 : ℤ), 1, 2, 3],
         isWalkupRes dir rx ry = true → isWalkupRes dir ((rx + vx) % 4) ((ry + vy) % 4) = true →
         isWalkupRes dir ((rx + 2 * vx) % 4) ((ry + 2 * vy) % 4) = true →
           (vx = 0 ∧ vy = 0) ∨ (vx = 2 ∧ vy = 2) := by decide
+
 /-- Korn--Pak `dx/dy` congruence: any step `v` supporting a `3`-term AP of Walkup-admissible
 T-tetrominos satisfies `v ≡ (0, 0)` or `(2, 2) (mod 4)`. -/
 theorem Tetromino.IsWalkupValid.three_term_translate_mod_four {t₀ : Tetromino} {v : ℤ × ℤ}
@@ -237,27 +292,32 @@ theorem Tetromino.IsWalkupValid.three_term_translate_mod_four {t₀ : Tetromino}
     by omega, show (y + 2 * vy) % 4 = (y % 4 + 2 * (vy % 4)) % 4 by omega] at *
   exact decide_three_term_mod4 dir (by cases dir <;> simp) _ (hm x) _ (hm y) _ (hm vx) _
     (hm vy) h₀ h₁ h₂
+
 /-- The horizontal step `v.1` of a `3`-term Walkup-admissible T-tetromino AP is even. -/
 theorem Tetromino.IsWalkupValid.two_dvd_fst_of_three_term_walkup {t₀ : Tetromino} {v : ℤ × ℤ}
     (h₀ : t₀.IsWalkupValid) (h₁ : (t₀.translate v).IsWalkupValid)
     (h₂ : (t₀.translate (2 * v.1, 2 * v.2)).IsWalkupValid) : (2 : ℤ) ∣ v.1 :=
   ⟨v.1 / 2, by have := h₀.three_term_translate_mod_four h₁ h₂; omega⟩
+
 /-- The vertical step `v.2` of a `3`-term Walkup-admissible T-tetromino AP is even. -/
 theorem Tetromino.IsWalkupValid.two_dvd_snd_of_three_term_walkup {t₀ : Tetromino} {v : ℤ × ℤ}
     (h₀ : t₀.IsWalkupValid) (h₁ : (t₀.translate v).IsWalkupValid)
     (h₂ : (t₀.translate (2 * v.1, 2 * v.2)).IsWalkupValid) : (2 : ℤ) ∣ v.2 :=
   ⟨v.2 / 2, by have := h₀.three_term_translate_mod_four h₁ h₂; omega⟩
+
 /-- The half-step sum `(v.1 / 2 + v.2 / 2)` of a `3`-term Walkup-admissible AP is even. -/
 theorem Tetromino.IsWalkupValid.half_sum_mod_two_of_three_term_walkup {t₀ : Tetromino}
     {v : ℤ × ℤ} (h₀ : t₀.IsWalkupValid) (h₁ : (t₀.translate v).IsWalkupValid)
     (h₂ : (t₀.translate (2 * v.1, 2 * v.2)).IsWalkupValid) : (v.1 / 2 + v.2 / 2) % 2 = 0 := by
   have := h₀.three_term_translate_mod_four h₁ h₂; omega
+
 /-- Chain-graph direction grid induced by an exact T-tetromino tiling `P` of `(2*m) × (2*n)`. -/
 def chainDirGridOfTiling {m n : ℕ} (P : Finpartition (rectBoard (2 * m) (2 * n)))
     (_hP : P.IsTetrominoTiling) (i : Fin m) (j : Fin n) : BlockDir :=
   if (tetrominoOfBlockEdge (i.1, j.1) .e).cells ∈ P.parts then .e
   else if (tetrominoOfBlockEdge (i.1, j.1) .w).cells ∈ P.parts then .w
   else if (tetrominoOfBlockEdge (i.1, j.1) .s).cells ∈ P.parts then .s else .n
+
 private lemma blockCells_coords_in_bounds {m n : ℕ}
     {P : Finpartition (rectBoard (2 * m) (2 * n))} {t : Tetromino}
     (ht : t.cells ∈ P.parts) (hv : t.IsWalkupValid) :
@@ -268,6 +328,7 @@ private lemma blockCells_coords_in_bounds {m n : ℕ}
   obtain ⟨_, h₂⟩ := Finset.card_pos.mp (by rw [hv.card_inter_minorityBlock]; omega)
   rw [Finset.mem_inter, mem_blockCells] at h₁ h₂
   have := mem_rectBoard.mp (P.subset ht h₁.1); have := mem_rectBoard.mp (P.subset ht h₂.1); omega
+
 private lemma eq_of_majorityBlock_eq {B : Finset (ℤ × ℤ)} {P : Finpartition B}
     {t₁ t₂ : Tetromino} (ht₁ : t₁.cells ∈ P.parts) (ht₂ : t₂.cells ∈ P.parts)
     (hv₁ : t₁.IsWalkupValid) (hv₂ : t₂.IsWalkupValid)
@@ -281,6 +342,7 @@ private lemma eq_of_majorityBlock_eq {B : Finset (ℤ × ℤ)} {P : Finpartition
   rw [Finset.card_union_of_disjoint (hd.mono Finset.inter_subset_left Finset.inter_subset_left),
     hv₁.card_inter_majorityBlock, hmaj, hv₂.card_inter_majorityBlock, card_blockCells] at hc
   omega
+
 /-- At every block `(i, j)`, `tetrominoOfBlockEdge (i, j) (chainDirGridOfTiling P hP i j)`
 belongs to `P.parts`. -/
 theorem tetrominoOfBlockEdge_chainDirGridOfTiling_mem {m n : ℕ}
@@ -314,6 +376,7 @@ theorem tetrominoOfBlockEdge_chainDirGridOfTiling_mem {m n : ℕ}
     rwa [← hmaj, tetrominoOfBlockEdge_majorityBlock_chainDir (hP.walkupValid ht)]
   dsimp [chainDirGridOfTiling]; split_ifs with he hw hs
   exacts [he, hw, hs, by cases hc : t.chainDir <;> simp_all]
+
 /-- For `t ∈ P` with majority block `(i, j)`, `chainDirGridOfTiling P hP i j = t.chainDir`. -/
 theorem chainDirGridOfTiling_eq_chainDir {m n : ℕ}
     {P : Finpartition (rectBoard (2 * m) (2 * n))} (hP : P.IsTetrominoTiling)
@@ -323,6 +386,7 @@ theorem chainDirGridOfTiling_eq_chainDir {m n : ℕ}
   simpa only [chainDir_tetrominoOfBlockEdge] using congrArg Tetromino.chainDir
     (eq_of_majorityBlock_eq (tetrominoOfBlockEdge_chainDirGridOfTiling_mem hP i j) ht
       (isWalkupValid_tetrominoOfBlockEdge _ _) (hP.walkupValid ht) (by simp [hmaj]))
+
 /-- Every step `(i, j) + (chainDirGridOfTiling P hP i j).delta` stays in `[0, m) × [0, n)`. -/
 theorem chainDirGridOfTiling_step_in_bounds {m n : ℕ}
     {P : Finpartition (rectBoard (2 * m) (2 * n))} (hP : P.IsTetrominoTiling)
@@ -343,10 +407,12 @@ open Combinatorics.Grid
 def HasTetrominoAP {B : Finset (ℤ × ℤ)} (P : Finpartition B) (l : ℕ) : Prop :=
   ∃ (t₀ : Tetromino) (v : ℤ × ℤ), v ≠ (0, 0) ∧
     ∀ k : ℕ, k < l → (t₀.translate ((k : ℤ) * v.1, (k : ℤ) * v.2)).cells ∈ P.parts
+
 /-- Definitional unfolding of `Finpartition.HasTetrominoAP`. -/
 theorem hasTetrominoAP_def {B : Finset (ℤ × ℤ)} (P : Finpartition B) (l : ℕ) :
     P.HasTetrominoAP l = ∃ (t₀ : Tetromino) (v : ℤ × ℤ), v ≠ (0, 0) ∧
       ∀ k : ℕ, k < l → (t₀.translate ((k : ℤ) * v.1, (k : ℤ) * v.2)).cells ∈ P.parts := by rfl
+
 /-- Equivalence characterization of `Finpartition.HasTetrominoAP`. -/
 theorem hasTetrominoAP_iff {B : Finset (ℤ × ℤ)} {P : Finpartition B} {l : ℕ} :
     P.HasTetrominoAP l ↔ ∃ (t₀ : Tetromino) (v : ℤ × ℤ), v ≠ (0, 0) ∧
@@ -360,25 +426,30 @@ def HasShadedArrowAP (m n l : ℕ) (g : Fin m → Fin n → BlockDir) : Prop :=
   ∃ (u₀ dv : ℤ × ℤ) (d₀ : BlockDir) (s₀ : GraySide), dv ≠ (0, 0) ∧
     ∀ k : ℕ, k < l → ∃ (i : Fin m) (j : Fin n), (i.1 : ℤ) = u₀.1 + (k : ℤ) * dv.1 ∧
       (j.1 : ℤ) = u₀.2 + (k : ℤ) * dv.2 ∧ g i j = d₀ ∧ d₀.graySide (i.1, j.1) = s₀
+
 /-- Definitional unfolding of `Combinatorics.Grid.HasShadedArrowAP`. -/
 theorem hasShadedArrowAP_def (m n l : ℕ) (g : Fin m → Fin n → BlockDir) :
     HasShadedArrowAP m n l g = ∃ (u₀ dv : ℤ × ℤ) (d₀ : BlockDir) (s₀ : GraySide), dv ≠ (0, 0) ∧
       ∀ k : ℕ, k < l → ∃ (i : Fin m) (j : Fin n), (i.1 : ℤ) = u₀.1 + (k : ℤ) * dv.1 ∧
         (j.1 : ℤ) = u₀.2 + (k : ℤ) * dv.2 ∧ g i j = d₀ ∧ d₀.graySide (i.1, j.1) = s₀ := by rfl
+
 /-- Equivalence characterization of `Combinatorics.Grid.HasShadedArrowAP`. -/
 theorem hasShadedArrowAP_iff {m n l : ℕ} {g : Fin m → Fin n → BlockDir} :
     HasShadedArrowAP m n l g ↔ ∃ (u₀ dv : ℤ × ℤ) (d₀ : BlockDir) (s₀ : GraySide), dv ≠ (0, 0) ∧
       ∀ k : ℕ, k < l → ∃ (i : Fin m) (j : Fin n), (i.1 : ℤ) = u₀.1 + (k : ℤ) * dv.1 ∧
         (j.1 : ℤ) = u₀.2 + (k : ℤ) * dv.2 ∧ g i j = d₀ ∧ d₀.graySide (i.1, j.1) = s₀ := by rfl
+
 private lemma blocks_translate_two (t : Tetromino) (a b : ℤ) :
     (t.translate (2 * a, 2 * b)).majorityBlock = (t.majorityBlock.1 + a, t.majorityBlock.2 + b)
     ∧ (t.translate (2 * a, 2 * b)).minorityBlock =
       (t.minorityBlock.1 + a, t.minorityBlock.2 + b) := by
   rcases t with ⟨dir, ⟨_, _⟩⟩; cases dir <;> simp only [Tetromino.translate_def,
     majorityBlock_mk, minorityBlock_mk] <;> constructor <;> ext <;> dsimp <;> omega
+
 private lemma parity_eq_of_graySide_eq {bd : BlockDir} {u₁ u₂ : ℤ × ℤ}
     (h : bd.graySide u₁ = bd.graySide u₂) : (u₁.1 + u₁.2) % 2 = (u₂.1 + u₂.2) % 2 := by
   cases bd <;> simp only [BlockDir.graySide] at h <;> split_ifs at h <;> omega
+
 private lemma parity_add_mul_step (a b : ℤ) {x y : ℤ} {k : ℕ} (hpar : (x + y) % 2 = 0) :
     (a + (k : ℤ) * x + (b + (k : ℤ) * y)) % 2 = (a + b) % 2 := by
   rw [show a + (k : ℤ) * x + (b + (k : ℤ) * y) = a + b + (k : ℤ) * (x + y) by ring,
@@ -443,16 +514,19 @@ block vertex `u`, ensuring disjoint cells inside `blockCells u`. -/
 @[expose] def BlockDir.isCompatiblePair (u : ℤ × ℤ) (dIn dOut : BlockDir) : Bool :=
   if (u.1 + u.2) % 2 = 0 then decide ((dIn == .e || dIn == .n) == (dOut == .e || dOut == .n))
   else decide ((dIn == .e || dIn == .s) == (dOut == .e || dOut == .s))
+
 /-- Definitional unfolding of `Combinatorics.Grid.BlockDir.isCompatiblePair`. -/
 theorem BlockDir.isCompatiblePair_def (u : ℤ × ℤ) (dIn dOut : BlockDir) :
     BlockDir.isCompatiblePair u dIn dOut =
       if (u.1 + u.2) % 2 = 0 then decide ((dIn == .e || dIn == .n) == (dOut == .e || dOut == .n))
       else decide ((dIn == .e || dIn == .s) == (dOut == .e || dOut == .s)) := rfl
+
 private lemma decide_compatible_blockCells :
     ∀ r ∈ [(0 : ℤ), 1], ∀ dIn ∈ [.e, .w, .s, .n], ∀ dOut ∈ [.e, .w, .s, .n], Disjoint
       ((tetrominoOfBlockEdge (r - dIn.delta.1, -dIn.delta.2) dIn).cells ∩ blockCells (r, 0))
       ((tetrominoOfBlockEdge (r, 0) dOut).cells ∩ blockCells (r, 0)) ↔
       BlockDir.isCompatiblePair (r, 0) dIn dOut = true := by decide
+
 private lemma disjoint_blockCells_iff_isCompatiblePair (u : ℤ × ℤ) (dIn dOut : BlockDir) :
     Disjoint ((tetrominoOfBlockEdge (u.1 - dIn.delta.1, u.2 - dIn.delta.2) dIn).cells ∩
       blockCells u) ((tetrominoOfBlockEdge u dOut).cells ∩ blockCells u) ↔
@@ -474,11 +548,13 @@ private lemma disjoint_blockCells_iff_isCompatiblePair (u : ℤ × ℤ) (dIn dOu
       BlockDir.isCompatiblePair (r, 0) dIn dOut by simp [BlockDir.isCompatiblePair, r]]
   exact decide_compatible_blockCells r (by simp; omega) dIn (by cases dIn <;> simp)
     dOut (by cases dOut <;> simp)
+
 private def IsValidBlockDirGrid (m n : ℕ) (g : Fin m → Fin n → BlockDir) : Prop :=
   ∃ next : Fin m × Fin n → Fin m × Fin n, (∀ u, ((next u).1 : ℤ) = (u.1 : ℤ) + (g u.1 u.2).delta.1
     ∧ ((next u).2 : ℤ) = (u.2 : ℤ) + (g u.1 u.2).delta.2) ∧ Function.Bijective next ∧
     (∀ w u, next w = u →
       BlockDir.isCompatiblePair ((u.1 : ℤ), (u.2 : ℤ)) (g w.1 w.2) (g u.1 u.2) = true)
+
 private lemma isValidGrid_of_pred {m n : ℕ} {g : Fin m → Fin n → BlockDir}
     (hb : ∀ u : Fin m × Fin n, 0 ≤ (u.1 : ℤ) + (g u.1 u.2).delta.1 ∧
       (u.1 : ℤ) + (g u.1 u.2).delta.1 < m ∧ 0 ≤ (u.2 : ℤ) + (g u.1 u.2).delta.2 ∧
@@ -499,6 +575,7 @@ private lemma isValidGrid_of_pred {m n : ℕ} {g : Fin m → Fin n → BlockDir}
     (fun u _ ↦ let ⟨w, hw⟩ := hs u; ⟨w, by simp, hw⟩) le_rfl (by simp) (by simp) hab
   refine ⟨next, hn, ⟨hi, hs⟩, fun w u hnw ↦ ?_⟩; rcases hp u with ⟨w', _, _, hc⟩
   rwa [hi (hnw.trans (show next w' = u by have := hn w'; ext <;> omega).symm)]
+
 private def finpartitionOfValidGrid {m n : ℕ} {g : Fin m → Fin n → BlockDir}
     (hg : IsValidBlockDirGrid m n g) : Finpartition (rectBoard (2 * m) (2 * n)) :=
   let grid : Finset (Fin m × Fin n) := Finset.univ ×ˢ Finset.univ
@@ -550,15 +627,18 @@ private def finpartitionOfValidGrid {m n : ℕ} {g : Fin m → Fin n → BlockDi
           show 2 * m * (2 * n) = m * n * 4 by ring]; simp [grid]
     bot_notMem := fun hbot ↦
       (Finset.mem_image.mp hbot).elim fun _ ⟨_, hu⟩ ↦ (Tetromino.cells_nonempty _).ne_empty hu }
+
 private lemma isTetrominoTiling_validGrid {m n : ℕ} {g : Fin m → Fin n → BlockDir}
     (hg : IsValidBlockDirGrid m n g) : (finpartitionOfValidGrid hg).IsTetrominoTiling :=
   fun _ hp ↦ by rcases Finset.mem_image.mp hp with ⟨_, _, rfl⟩; exact ⟨_, rfl⟩
+
 private lemma mem_parts_validGrid_iff {m n : ℕ} {g : Fin m → Fin n → BlockDir}
     (hg : IsValidBlockDirGrid m n g) (part : Finset (ℤ × ℤ)) :
     part ∈ (finpartitionOfValidGrid hg).parts ↔ ∃ (i : Fin m) (j : Fin n),
       part = (tetrominoOfBlockEdge ((i : ℤ), (j : ℤ)) (g i j)).cells := by
   simp only [finpartitionOfValidGrid, Finset.mem_image, Finset.mem_product, Finset.mem_univ,
     true_and, Prod.exists, eq_comm]
+
 private lemma chainDirGridOfTiling_validGrid {m n : ℕ} {g : Fin m → Fin n → BlockDir}
     (hg : IsValidBlockDirGrid m n g) : chainDirGridOfTiling (finpartitionOfValidGrid hg)
       (isTetrominoTiling_validGrid hg) = g := by
@@ -572,6 +652,7 @@ end GridCompatibility
 section HVTheorem
 /-- Choice of horizontal (`true`) or vertical (`false`) edges on white antiblocks. -/
 @[expose] def HVWhiteChoice (m n : ℕ) : Type := Fin (m - 1) → Fin (n - 1) → Bool
+
 /-- Undirected adjacency relation of the HV chain graph on a `2m × 2n` board. -/
 def hvAdj (m n : ℕ) (h : HVWhiteChoice m n) (u v : Fin m × Fin n) : Prop :=
   let pair (a b : ℕ × ℕ) : Prop :=
@@ -582,6 +663,7 @@ def hvAdj (m n : ℕ) (h : HVWhiteChoice m n) (u v : Fin m × Fin n) : Prop :=
         pair (m - 1, aj.1) (m - 1, aj.1 + 1)))) ∨ ((ai.1 + aj.1) % 2 = 1 ∧ if h ai aj = true
       then pair (ai.1, aj.1) (ai.1 + 1, aj.1) ∨ pair (ai.1, aj.1 + 1) (ai.1 + 1, aj.1 + 1)
       else pair (ai.1, aj.1) (ai.1, aj.1 + 1) ∨ pair (ai.1 + 1, aj.1) (ai.1 + 1, aj.1 + 1))
+
 /-- Definitional unfolding of `Combinatorics.Grid.hvAdj`. -/
 theorem hvAdj_def (m n : ℕ) (h : HVWhiteChoice m n) (u v : Fin m × Fin n) : hvAdj m n h u v =
     let pair (a b : ℕ × ℕ) : Prop :=
@@ -593,8 +675,10 @@ theorem hvAdj_def (m n : ℕ) (h : HVWhiteChoice m n) (u v : Fin m × Fin n) : h
         then pair (ai.1, aj.1) (ai.1 + 1, aj.1) ∨ pair (ai.1, aj.1 + 1) (ai.1 + 1, aj.1 + 1)
         else pair (ai.1, aj.1) (ai.1, aj.1 + 1) ∨ pair (ai.1 + 1, aj.1) (ai.1 + 1, aj.1 + 1)) :=
   by rfl
+
 private lemma fin_mk_eq {k a : ℕ} (ha : a < k) (b : Fin k) (h : a = b.1) :
     (⟨a, ha⟩ : Fin k) = b := Fin.ext h
+
 /-- The HV chain-graph adjacency relation is symmetric. -/
 theorem hvAdj_symm {m n : ℕ} {h : HVWhiteChoice m n} {u v : Fin m × Fin n}
     (huv : hvAdj m n h u v) : hvAdj m n h v u := by
@@ -604,6 +688,7 @@ theorem hvAdj_symm {m n : ℕ} {h : HVWhiteChoice m n} {u v : Fin m × Fin n}
     exacts [.inl ⟨h1, by tauto⟩, .inr (.inl ⟨h1, by tauto⟩),
       .inr (.inr (.inl ⟨h1, by tauto⟩)), .inr (.inr (.inr ⟨h1, by tauto⟩))]
   · exact ⟨ai, aj, .inr ⟨hp, by split_ifs at hwc ⊢ <;> tauto⟩⟩
+
 /-- The HV chain graph is loopless. -/
 theorem hvAdj_irrefl {m n : ℕ} {h : HVWhiteChoice m n} (u : Fin m × Fin n) :
     ¬ hvAdj m n h u u := by
@@ -612,6 +697,7 @@ theorem hvAdj_irrefl {m n : ℕ} {h : HVWhiteChoice m n} (u : Fin m × Fin n) :
       rcases h with ⟨a, b⟩ | ⟨a, b⟩ <;> (have := a.symm.trans b; simp at this)
   · split_ifs at hwc <;> rcases hwc with h | h <;>
       rcases h with ⟨a, b⟩ | ⟨a, b⟩ <;> (have := a.symm.trans b; simp at this)
+
 private lemma hvAdj_swap_iff {m n : ℕ} (h : HVWhiteChoice m n) (u v : Fin m × Fin n) :
     hvAdj n m (fun aj ai ↦ !(h ai aj)) (u.2, u.1) (v.2, v.1) ↔ hvAdj m n h u v := by
   have swap_of {m n : ℕ} {h : HVWhiteChoice m n} {u v : Fin m × Fin n} (huv : hvAdj m n h u v) :
@@ -627,6 +713,7 @@ private lemma hvAdj_swap_iff {m n : ℕ} (h : HVWhiteChoice m n) (u v : Fin m ×
         ↓reduceIte, Prod.mk.injEq] at hw ⊢ <;> tauto
   refine ⟨fun H ↦ ?_, swap_of⟩
   simpa only [show (fun ai aj ↦ !(!(h ai aj))) = h by funext _ _; simp] using swap_of H
+
 /-- Characterization of horizontal edges `(i, j) — (i + 1, j)` in `hvAdj` on a `2m × 2n`
 board. -/
 theorem hvAdj_horiz_iff {m n : ℕ} (_hm : 0 < m) (hn : 0 < n) (_hme : Even m) (hne : Even n)
@@ -653,6 +740,7 @@ theorem hvAdj_horiz_iff {m n : ℕ} (_hm : 0 < m) (hn : 0 < n) (_hme : Even m) (
     · exact ⟨⟨i, by omega⟩, ⟨j.1, hj⟩, .inr ⟨by dsimp; omega, by simp [hval]⟩⟩
     · exact ⟨⟨i, by omega⟩, ⟨j.1 - 1, by omega⟩, .inr ⟨by dsimp; omega,
         by simp only [hval, ↓reduceIte]; exact .inr (.inl (by simp; omega))⟩⟩
+
 /-- Characterization of vertical edges `(i, j) — (i, j + 1)` in `hvAdj` on a `2m × 2n` board. -/
 theorem hvAdj_vert_iff {m n : ℕ} (hm : 0 < m) (_hn : 0 < n) (hme : Even m) (_hne : Even n)
     (h : HVWhiteChoice m n) (i : Fin m) {j : ℕ} (hj : j + 1 < n) :
@@ -662,6 +750,7 @@ theorem hvAdj_vert_iff {m n : ℕ} (hm : 0 < m) (_hn : 0 < n) (hme : Even m) (_h
       (∃ hi0 : 0 < i.1, (i.1 + j) % 2 = 0 ∧ h ⟨i.1 - 1, by omega⟩ ⟨j, by omega⟩ = false) := by
   have H := hvAdj_horiz_iff _hn hm _hne hme (fun aj ai ↦ !(h ai aj) : HVWhiteChoice n m) hj i
   rw [← hvAdj_swap_iff]; dsimp only; rw [H]; simp only [Nat.add_comm j, Bool.not_eq_true']
+
 /-- Cycle orientation predicate for `g` on the HV chain graph `hvAdj m n h`. -/
 def IsCycleOrientationOfHV (m n : ℕ) (h : HVWhiteChoice m n)
     (g : Fin m → Fin n → BlockDir) : Prop := ∃ next : Fin m × Fin n → Fin m × Fin n,
@@ -669,6 +758,7 @@ def IsCycleOrientationOfHV (m n : ℕ) (h : HVWhiteChoice m n)
     ((next u).2 : ℤ) = (u.2 : ℤ) + (g u.1 u.2).delta.2) ∧
   (∀ u : Fin m × Fin n, hvAdj m n h u (next u)) ∧ Function.Bijective next ∧
   (∀ u : Fin m × Fin n, next (next u) ≠ u)
+
 /-- Definitional unfolding of `Combinatorics.Grid.IsCycleOrientationOfHV`. -/
 theorem isCycleOrientationOfHV_def (m n : ℕ) (h : HVWhiteChoice m n)
     (g : Fin m → Fin n → BlockDir) : IsCycleOrientationOfHV m n h g = ∃ next : Fin m × Fin n →
@@ -676,6 +766,7 @@ theorem isCycleOrientationOfHV_def (m n : ℕ) (h : HVWhiteChoice m n)
         ((next u).2 : ℤ) = (u.2 : ℤ) + (g u.1 u.2).delta.2) ∧
       (∀ u : Fin m × Fin n, hvAdj m n h u (next u)) ∧ Function.Bijective next ∧
       (∀ u : Fin m × Fin n, next (next u) ≠ u) := by rfl
+
 /-- Equivalence characterization of `Combinatorics.Grid.IsCycleOrientationOfHV`. -/
 theorem isCycleOrientationOfHV_iff {m n : ℕ} {h : HVWhiteChoice m n}
     {g : Fin m → Fin n → BlockDir} : IsCycleOrientationOfHV m n h g ↔ ∃ next : Fin m × Fin n →
@@ -683,9 +774,11 @@ theorem isCycleOrientationOfHV_iff {m n : ℕ} {h : HVWhiteChoice m n}
         ((next u).2 : ℤ) = (u.2 : ℤ) + (g u.1 u.2).delta.2) ∧
       (∀ u : Fin m × Fin n, hvAdj m n h u (next u)) ∧ Function.Bijective next ∧
       (∀ u : Fin m × Fin n, next (next u) ≠ u) := by rfl
+
 private def hvEdgeDir {m n : ℕ} (h : HVWhiteChoice m n) (u : Fin m × Fin n) (bd : BlockDir) :
     Prop := ∃ v : Fin m × Fin n,
   ((v.1 : ℤ) = (u.1 : ℤ) + bd.delta.1 ∧ (v.2 : ℤ) = (u.2 : ℤ) + bd.delta.2) ∧ hvAdj m n h u v
+
 private lemma hvEdgeDir_h_white {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hme : Even m) (hne : Even n)
     (h : HVWhiteChoice m n) {i j : ℕ} (hi : i < m) (hj : j < n) {d : BlockDir}
     (hd : d = .e ∨ d = .w) (he : hvEdgeDir h (⟨i, hi⟩, ⟨j, hj⟩) d) :
@@ -703,6 +796,7 @@ private lemma hvEdgeDir_h_white {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hme : Eve
   · exact step (by omega) (by convert ha <;> omega)
   · obtain ⟨ai, _, hh⟩ := step (a := i - 1) (by omega) (by convert hvAdj_symm ha <;> omega)
     exact ⟨ai, by dsimp; omega, hh⟩
+
 /-- Backward HV theorem: a cycle orientation `g` of `hvAdj m n h` on a `2m × 2n` board induces
 an exact T-tetromino tiling of `rectBoard (2 * m) (2 * n)`. -/
 def finpartitionOfCycleOrientationHV {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
@@ -737,12 +831,14 @@ def finpartitionOfCycleOrientationHV {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
       | decide | exact absurd rfl hne_dir
       | exact hperp (by decide) (by decide) ho hi (by dsimp at *; omega)
       | exact hperp (by decide) (by decide) hi ho (by dsimp at *; omega)
+
 /-- The partition `finpartitionOfCycleOrientationHV` is an exact T-tetromino tiling. -/
 theorem isTetrominoTiling_finpartitionOfCycleOrientationHV {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (hme : Even m) (hne : Even n) (h : HVWhiteChoice m n) (g : Fin m → Fin n → BlockDir)
     (hg : IsCycleOrientationOfHV m n h g) :
     (finpartitionOfCycleOrientationHV hm hn hme hne h g hg).IsTetrominoTiling :=
   isTetrominoTiling_validGrid _
+
 /-- Membership characterization for the parts of `finpartitionOfCycleOrientationHV`. -/
 theorem mem_parts_finpartitionOfCycleOrientationHV_iff {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (hme : Even m) (hne : Even n) (h : HVWhiteChoice m n) (g : Fin m → Fin n → BlockDir)
@@ -751,6 +847,7 @@ theorem mem_parts_finpartitionOfCycleOrientationHV_iff {m n : ℕ} (hm : 0 < m) 
       ∃ (i : Fin m) (j : Fin n),
         part = (tetrominoOfBlockEdge ((i : ℤ), (j : ℤ)) (g i j)).cells :=
   mem_parts_validGrid_iff _ part
+
 /-- Extracting the chain graph of `finpartitionOfCycleOrientationHV` recovers `g`. -/
 theorem chainDirGridOfTiling_finpartitionOfCycleOrientationHV {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (hme : Even m) (hne : Even n) (h : HVWhiteChoice m n) (g : Fin m → Fin n → BlockDir)
@@ -758,6 +855,7 @@ theorem chainDirGridOfTiling_finpartitionOfCycleOrientationHV {m n : ℕ} (hm : 
     chainDirGridOfTiling (finpartitionOfCycleOrientationHV hm hn hme hne h g hg)
       (isTetrominoTiling_finpartitionOfCycleOrientationHV hm hn hme hne h g hg) = g :=
   chainDirGridOfTiling_validGrid _
+
 private lemma validGrid_white_compat {m n : ℕ} {g : Fin m → Fin n → BlockDir}
     (hg : IsValidBlockDirGrid m n g) {ai aj : ℕ} (hai : ai + 1 < m) (haj : aj + 1 < n)
     (hp : (ai + aj) % 2 = 1) :
@@ -895,6 +993,7 @@ section DecidableChecker
        if _ : 0 ≤ wx ∧ wx < m ∧ 0 ≤ wy ∧ wy < n then
          g ⟨wx.toNat, by omega⟩ ⟨wy.toNat, by omega⟩ == dIn
        else false) && BlockDir.isCompatiblePair (i.1, j.1) dIn bd)
+
 /-- Definitional unfolding of `Combinatorics.Grid.checkBlockDirGrid`. -/
 theorem checkBlockDirGrid_def (m n : ℕ) (g : Fin m → Fin n → BlockDir) :
     checkBlockDirGrid m n g = (List.finRange m).all (fun i ↦ (List.finRange n).all fun j ↦
@@ -904,6 +1003,7 @@ theorem checkBlockDirGrid_def (m n : ℕ) (g : Fin m → Fin n → BlockDir) :
          if _ : 0 ≤ wx ∧ wx < m ∧ 0 ≤ wy ∧ wy < n then
            g ⟨wx.toNat, by omega⟩ ⟨wy.toNat, by omega⟩ == dIn
          else false) && BlockDir.isCompatiblePair (i.1, j.1) dIn bd)) := rfl
+
 /-- Exact T-tetromino `Finpartition (rectBoard (2 * m) (2 * n))` from a validated `BlockDir`
 grid. -/
 def finpartitionOfBlockDirGrid (m n : ℕ) (g : Fin m → Fin n → BlockDir)
@@ -915,21 +1015,25 @@ def finpartitionOfBlockDirGrid (m n : ℕ) (g : Fin m → Fin n → BlockDir)
     rcases (hg i j).2 with ⟨dIn, _, h1, h2⟩; split_ifs at h1; rw [beq_iff_eq] at h1
     exact ⟨⟨⟨((i : ℤ) - dIn.delta.1).toNat, by omega⟩, ⟨((j : ℤ) - dIn.delta.2).toNat,
       by omega⟩⟩, by dsimp; rw [h1]; omega, by dsimp; rw [h1]; omega, by dsimp; rwa [h1]⟩
+
 /-- Soundness of `checkBlockDirGrid`: `finpartitionOfBlockDirGrid` is an exact tiling. -/
 theorem checkBlockDirGrid_eq_true_implies {m n : ℕ} {g : Fin m → Fin n → BlockDir}
     (hg : checkBlockDirGrid m n g = true) :
     (finpartitionOfBlockDirGrid m n g hg).IsTetrominoTiling := isTetrominoTiling_validGrid _
+
 /-- Membership characterization for the parts of `finpartitionOfBlockDirGrid`. -/
 theorem mem_parts_finpartitionOfBlockDirGrid_iff {m n : ℕ} {g : Fin m → Fin n → BlockDir}
     (hg : checkBlockDirGrid m n g = true) (part : Finset (ℤ × ℤ)) :
     part ∈ (finpartitionOfBlockDirGrid m n g hg).parts ↔ ∃ (i : Fin m) (j : Fin n),
       part = (tetrominoOfBlockEdge ((i : ℤ), (j : ℤ)) (g i j)).cells :=
   mem_parts_validGrid_iff _ part
+
 /-- Extracting the chain graph of `finpartitionOfBlockDirGrid` recovers `g`. -/
 theorem chainDirGridOfTiling_finpartitionOfBlockDirGrid {m n : ℕ} {g : Fin m → Fin n → BlockDir}
     (hg : checkBlockDirGrid m n g = true) : chainDirGridOfTiling
       (finpartitionOfBlockDirGrid m n g hg) (checkBlockDirGrid_eq_true_implies hg) = g :=
   chainDirGridOfTiling_validGrid _
+
 /-- Decidable checker returning `true` iff `3 ≤ l` and `g` has no `l`-term shaded-arrow AP. -/
 @[expose] def hasNoShadedArrowAP (m n l : ℕ) (g : Fin m → Fin n → BlockDir) : Bool :=
   if l < 3 then false else (List.finRange m).all fun i ↦ (List.finRange n).all fun j ↦
@@ -943,6 +1047,7 @@ theorem chainDirGridOfTiling_finpartitionOfBlockDirGrid {m n : ℕ} {g : Fin m �
     (List.range ((m - 1 - i.1) / (l - 1) + 1)).all fun di ↦
       (List.range ((n - 1 - j.1) / (l - 1) + 1)).all (fun dj ↦ ok di dj) &&
       ((di == 0) || (List.range (j.1 / (l - 1))).all fun r ↦ ok di (-((r + 1 : ℕ) : ℤ)))
+
 /-- Definitional unfolding of `Combinatorics.Grid.hasNoShadedArrowAP`. -/
 theorem hasNoShadedArrowAP_def (m n l : ℕ) (g : Fin m → Fin n → BlockDir) :
     hasNoShadedArrowAP m n l g = if l < 3 then false else (List.finRange m).all fun i ↦
@@ -956,14 +1061,17 @@ theorem hasNoShadedArrowAP_def (m n l : ℕ) (g : Fin m → Fin n → BlockDir) 
       (List.range ((m - 1 - i.1) / (l - 1) + 1)).all fun di ↦
         (List.range ((n - 1 - j.1) / (l - 1) + 1)).all (fun dj ↦ ok di dj) &&
         ((di == 0) || (List.range (j.1 / (l - 1))).all fun r ↦ ok di (-((r + 1 : ℕ) : ℤ))) := rfl
+
 private def arrowAllTerms (m n l : ℕ) (g : Fin m → Fin n → BlockDir)
     (i : Fin m) (j : Fin n) (di dj : ℤ) : Bool := (List.range l).all fun k ↦
   let x := (i.1 : ℤ) + (k : ℤ) * di; let y := (j.1 : ℤ) + (k : ℤ) * dj
   if _ : 0 ≤ x ∧ x < m ∧ 0 ≤ y ∧ y < n then g ⟨x.toNat, by omega⟩ ⟨y.toNat, by omega⟩ ==
     g i j && (g i j).graySide (x, y) == (g i j).graySide (i.1, j.1) else false
+
 private def arrowOkStep (m n l : ℕ) (g : Fin m → Fin n → BlockDir) (i : Fin m) (j : Fin n)
     (di dj : ℤ) : Bool := if (di == 0 && dj == 0) || ((di + dj) % 2 != 0) then true
   else !(arrowAllTerms m n l g i j di dj)
+
 private lemma allArrowTerms_eq_true_iff {m n l : ℕ} (g : Fin m → Fin n → BlockDir)
     (i : Fin m) (j : Fin n) (di dj : ℤ) : arrowAllTerms m n l g i j di dj = true ↔
     ∀ k < l, ∃ (ik : Fin m) (jk : Fin n), (ik.1 : ℤ) = (i.1 : ℤ) + (k : ℤ) * di ∧
@@ -978,6 +1086,7 @@ private lemma allArrowTerms_eq_true_iff {m n l : ℕ} (g : Fin m → Fin n → B
     rw [dite_eq_left_of_eq_true (eq_true ⟨by omega, by omega, by omega, by omega⟩),
       Bool.and_eq_true, beq_iff_eq, beq_iff_eq]
     exact ⟨by convert h1 <;> omega, by convert h2 <;> omega⟩
+
 /-- Soundness and completeness of `hasNoShadedArrowAP` for `l ≥ 3`. -/
 theorem hasNoShadedArrowAP_eq_true_iff_not_hasShadedArrowAP {m n l : ℕ} (hl : 3 ≤ l)
     {g : Fin m → Fin n → BlockDir} :
@@ -1041,6 +1150,7 @@ theorem hasNoShadedArrowAP_eq_true_iff_not_hasShadedArrowAP {m n l : ℕ} (hl : 
         fun h ↦ hskip (by simp [Prod.mk.inj h]), (allArrowTerms_eq_true_iff g i j _ _).mp hd⟩
     · exact hnot ⟨(i.1, j.1), ((di : ℤ), -((r + 1 : ℕ) : ℤ)), g i j, (g i j).graySide (i.1, j.1),
         by simp [Prod.mk.injEq]; omega, (allArrowTerms_eq_true_iff g i j _ _).mp hd⟩
+
 /-- Main AP-avoidance bridge: for `l ≥ 3`, `checkBlockDirGrid m n g = true` and
 `hasNoShadedArrowAP m n l g = true` certify `finpartitionOfBlockDirGrid` has no `l`-term AP. -/
 theorem not_exists_tileAP_of_hasNoShadedArrowAP {m n l : ℕ} (hl : 3 ≤ l)
@@ -1059,22 +1169,29 @@ theorem not_exists_tileAP_of_hasNoShadedArrowAP {m n l : ℕ} (hl : 3 ≤ l)
 /-- `2 × 2` block-direction grid for the `4 × 4` Unit A tiling (counterclockwise `4`-cycle). -/
 @[expose] def unitAGrid : Fin 2 → Fin 2 → BlockDir
   | 0, 0 => .s | 0, 1 => .e | 1, 1 => .n | 1, 0 => .w
+
 /-- `2 × 2` block-direction grid for the `4 × 4` Unit B tiling (clockwise `4`-cycle). -/
 @[expose] def unitBGrid : Fin 2 → Fin 2 → BlockDir
   | 0, 0 => .e | 1, 0 => .s | 1, 1 => .w | 0, 1 => .n
+
 /-- Concrete witness: `unitAGrid` passes `checkBlockDirGrid 2 2`. -/
 theorem checkBlockDirGrid_unitA : checkBlockDirGrid 2 2 unitAGrid = true := by decide
+
 /-- Concrete witness: `unitAGrid` has no `3`-term AP of shaded arrows. -/
 theorem hasNoShadedArrowAP_unitA : hasNoShadedArrowAP 2 2 3 unitAGrid = true := by decide
+
 /-- Concrete witness: the `4 × 4` Unit A tiling contains no `3`-term AP of T-tetrominos. -/
 theorem not_exists_tileAP_unitA : ∀ (t₀ : Tetromino) (v : ℤ × ℤ), v ≠ (0, 0) → ¬ ∀ k : ℕ, k < 3 →
     (t₀.translate ((k : ℤ) * v.1, (k : ℤ) * v.2)).cells ∈
       (finpartitionOfBlockDirGrid 2 2 unitAGrid checkBlockDirGrid_unitA).parts :=
   not_exists_tileAP_of_hasNoShadedArrowAP le_rfl checkBlockDirGrid_unitA hasNoShadedArrowAP_unitA
+
 /-- Concrete witness: `unitBGrid` passes `checkBlockDirGrid 2 2`. -/
 theorem checkBlockDirGrid_unitB : checkBlockDirGrid 2 2 unitBGrid = true := by decide
+
 /-- Concrete witness: `unitBGrid` has no `3`-term AP of shaded arrows. -/
 theorem hasNoShadedArrowAP_unitB : hasNoShadedArrowAP 2 2 3 unitBGrid = true := by decide
+
 /-- Concrete witness: the `4 × 4` Unit B tiling contains no `3`-term AP of T-tetrominos. -/
 theorem not_exists_tileAP_unitB : ∀ (t₀ : Tetromino) (v : ℤ × ℤ), v ≠ (0, 0) → ¬ ∀ k : ℕ, k < 3 →
     (t₀.translate ((k : ℤ) * v.1, (k : ℤ) * v.2)).cells ∈

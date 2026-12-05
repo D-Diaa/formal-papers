@@ -314,6 +314,7 @@ private def sqConeCoord (k : Fin 4) (p : ℝ × ℝ) : ℝ :=
   match k with | 0 => p.1 | 1 => p.2 | 2 => -p.1 | 3 => -p.2
 
 private noncomputable def sqStart (k : Fin 4) : ℝ := (k.val : ℝ) / 4
+
 private noncomputable def sqEnd (k : Fin 4) : ℝ := ((k.val : ℝ) + 1) / 4
 
 private lemma isLip_fst_prod : IsLip (fun p : ℝ × ℝ ↦ p.1) :=

@@ -500,6 +500,7 @@ private lemma lhomWithConstantsMap_isExpansionOn {α β M : Type*}
   cases fn with
   | inl _ => rfl
   | inr c => cases n with | zero => exact congrFun h c | succ _ => exact isEmptyElim c
+
 private lemma lhomWithConstantsMap_isExpansionOn_reduct {α β N : Type*}
     [instβ : L[[β]].Structure N] (f : α → β) :
     @LHom.IsExpansionOn L[[α]] L[[β]] (L.lhomWithConstantsMap f) N
@@ -650,11 +651,13 @@ private lemma isQF_toFormula {α : Type*} {n : ℕ}
     | equal _ _ => exact (IsAtomic.equal _ _).isQF
     | rel _ _ => exact (IsAtomic.rel _ _).isQF
   | imp _ _ ih₁ ih₂ => exact ih₁.imp ih₂
+
 private lemma isUniversal_toFormula {α : Type*} {n : ℕ}
     {φ : L.BoundedFormula α n} (hφ : φ.IsUniversal) : φ.toFormula.IsUniversal := by
   induction hφ with
   | of_isQF hq => exact (isQF_toFormula hq).isUniversal
   | all _ ih => exact (ih.relabel _).all
+
 private lemma isExistential_mapTermRel {L' : Language} {α β : Type*} {n : ℕ}
     {ft : ∀ k, L.Term (α ⊕ Fin k) → L'.Term (β ⊕ Fin k)} {fr : ∀ k, L.Relations k → L'.Relations k}
     {φ : L.BoundedFormula α n} (hφ : φ.IsExistential) :
@@ -662,15 +665,19 @@ private lemma isExistential_mapTermRel {L' : Language} {α β : Type*} {n : ℕ}
   induction hφ with
   | of_isQF hq => exact hq.mapTermRel.isExistential
   | ex _ ih => exact ih.ex
+
 private lemma isExistential_equivSentence {α : Type*} {φ : L.Formula α}
     (hφ : φ.IsExistential) : (Formula.equivSentence φ).IsExistential :=
   isExistential_mapTermRel (isExistential_mapTermRel hφ)
+
 private lemma isExistential_equivSentence_symm {α : Type*} {σ : L[[α]].Sentence}
     (hσ : σ.IsExistential) : (Formula.equivSentence.symm σ).IsExistential :=
   isExistential_mapTermRel (isExistential_mapTermRel hσ)
+
 private lemma isExistential_mapFreeVar {α β : Type*} (g : α → β) {n : ℕ}
     {φ : L.BoundedFormula α n} (hφ : φ.IsExistential) : (φ.mapFreeVar g).IsExistential := by
   induction hφ with | of_isQF hq => exact (hq.mapFreeVar g).isExistential | ex _ ih => exact ih.ex
+
 private lemma exists_isExistential_of_fin {T : L.Theory}
     (hFin : ∀ (k n : ℕ) (θ : L.BoundedFormula (Fin k) n),
       ∃ ψ : L.BoundedFormula (Fin k) n, ψ.IsExistential ∧ (θ ⇔[T] ψ))
@@ -685,6 +692,7 @@ private lemma exists_isExistential_of_fin {T : L.Theory}
   rw [BoundedFormula.realize_iff, BoundedFormula.realize_mapFreeVar]
   exact (BoundedFormula.realize_restrictFreeVar v (fun a ↦ by simp [g])).symm.trans
     (hIff.realize_bd_iff (M := M) (v := v ∘ g) (xs := xs))
+
 private lemma exists_isExistential_iff_of_isUniversal_of_reflect {T : L.Theory}
     (hrefl : ∀ (M N : T.ModelType.{u, v, max u v}) (f : M ↪[L] N) (k : ℕ)
       (ψ : L.Formula (Fin k)), ψ.IsExistential → ∀ a : Fin k → M,
@@ -726,6 +734,7 @@ private lemma exists_isExistential_iff_of_isUniversal_of_reflect {T : L.Theory}
   obtain ⟨δ, ⟨η, hη_E, hδη_iff⟩, hmod⟩ := hex_Δ
   exact ⟨_, (((isExistential_equivSentence_symm hη_E).relabel _).relabel id).castLE,
     iff_unshiftFormula_of_onTheory_models (Theory.Iff.trans hmod (hδη_iff.mono (empty_subset _)))⟩
+
 private lemma exists_exs_isQF_of_isExistential {α : Type*}
     {n : ℕ} {ψ : L.BoundedFormula α n} (hψ : ψ.IsExistential) :
     ∃ (m : ℕ) (θ : L.BoundedFormula (α ⊕ Fin n) m),
@@ -779,6 +788,7 @@ private lemma exists_exs_isQF_of_isExistential {α : Type*}
       fun ⟨ys, hys⟩ ↦ ⟨ys (Fin.last m), (hθ_iff v (Fin.snoc xs (ys (Fin.last m)))).mpr
         (BoundedFormula.realize_exs.mpr ⟨Fin.init ys,
           (hθ'_real v xs (ys (Fin.last m)) (Fin.init ys)).mpr (by rwa [Fin.snoc_init_self])⟩)⟩⟩
+
 private lemma map_formula_of_exists_isExistential {T : L.Theory}
     {M : Type w₁} {N : Type w₂} [L.Structure M] [L.Structure N]
     [Nonempty M] [Nonempty N] [M ⊨ T] [N ⊨ T] (f : M ↪[L] N) {m : ℕ}

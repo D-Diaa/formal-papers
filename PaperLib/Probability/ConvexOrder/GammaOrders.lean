@@ -63,11 +63,13 @@ def IsConcaveOrder (μ ν : Measure ℝ) : Prop :=
   HasFiniteFirstMoment μ ∧ HasFiniteFirstMoment ν ∧
     ∀ f : ℝ → ℝ, ConcaveOn ℝ Set.univ f → Continuous f → Integrable f μ → Integrable f ν →
       ∫ x, f x ∂μ ≤ ∫ y, f y ∂ν
+
 lemma isConcaveOrder_def (μ ν : Measure ℝ) :
     IsConcaveOrder μ ν =
       (HasFiniteFirstMoment μ ∧ HasFiniteFirstMoment ν ∧
         ∀ f : ℝ → ℝ, ConcaveOn ℝ Set.univ f → Continuous f → Integrable f μ → Integrable f ν →
           ∫ x, f x ∂μ ≤ ∫ y, f y ∂ν) := by rfl
+
 @[simp, grind =]
 lemma isConcaveOrder_iff {μ ν : Measure ℝ} :
     IsConcaveOrder μ ν ↔
@@ -77,8 +79,10 @@ lemma isConcaveOrder_iff {μ ν : Measure ℝ} :
 
 lemma IsConcaveOrder.hasFiniteFirstMoment_left {μ ν : Measure ℝ} (h : IsConcaveOrder μ ν) :
     HasFiniteFirstMoment μ := h.1
+
 lemma IsConcaveOrder.hasFiniteFirstMoment_right {μ ν : Measure ℝ} (h : IsConcaveOrder μ ν) :
     HasFiniteFirstMoment ν := h.2.1
+
 lemma IsConcaveOrder.integral_le {μ ν : Measure ℝ} (h : IsConcaveOrder μ ν) {f : ℝ → ℝ}
     (hf : ConcaveOn ℝ Set.univ f) (hfc : Continuous f)
     (hfμ : Integrable f μ) (hfν : Integrable f ν) :
@@ -125,11 +129,13 @@ def IsIncreasingConcaveOrder (μ ν : Measure ℝ) : Prop :=
   HasFiniteFirstMoment μ ∧ HasFiniteFirstMoment ν ∧
     ∀ f : ℝ → ℝ, Monotone f → ConcaveOn ℝ Set.univ f → Integrable f μ → Integrable f ν →
       ∫ x, f x ∂μ ≤ ∫ y, f y ∂ν
+
 lemma isIncreasingConcaveOrder_def (μ ν : Measure ℝ) :
     IsIncreasingConcaveOrder μ ν =
       (HasFiniteFirstMoment μ ∧ HasFiniteFirstMoment ν ∧
         ∀ f : ℝ → ℝ, Monotone f → ConcaveOn ℝ Set.univ f → Integrable f μ → Integrable f ν →
           ∫ x, f x ∂μ ≤ ∫ y, f y ∂ν) := by rfl
+
 @[simp, grind =]
 lemma isIncreasingConcaveOrder_iff {μ ν : Measure ℝ} :
     IsIncreasingConcaveOrder μ ν ↔
@@ -139,8 +145,10 @@ lemma isIncreasingConcaveOrder_iff {μ ν : Measure ℝ} :
 
 lemma IsIncreasingConcaveOrder.hasFiniteFirstMoment_left {μ ν : Measure ℝ}
     (h : IsIncreasingConcaveOrder μ ν) : HasFiniteFirstMoment μ := h.1
+
 lemma IsIncreasingConcaveOrder.hasFiniteFirstMoment_right {μ ν : Measure ℝ}
     (h : IsIncreasingConcaveOrder μ ν) : HasFiniteFirstMoment ν := h.2.1
+
 lemma IsIncreasingConcaveOrder.integral_le {μ ν : Measure ℝ}
     (h : IsIncreasingConcaveOrder μ ν) {f : ℝ → ℝ}
     (hf_mono : Monotone f) (hf_conc : ConcaveOn ℝ Set.univ f)
@@ -603,10 +611,12 @@ section LogConcaveOrder
 def IsLogConcaveOrder (f g : ℝ → ℝ) (S : Set ℝ) : Prop :=
   Convex ℝ S ∧ (∀ x ∈ S, 0 < f x) ∧ (∀ x ∈ S, 0 < g x) ∧
     ConcaveOn ℝ S (fun x ↦ Real.log (f x / g x))
+
 lemma isLogConcaveOrder_def (f g : ℝ → ℝ) (S : Set ℝ) :
     IsLogConcaveOrder f g S =
       (Convex ℝ S ∧ (∀ x ∈ S, 0 < f x) ∧ (∀ x ∈ S, 0 < g x) ∧
         ConcaveOn ℝ S (fun x ↦ Real.log (f x / g x))) := by rfl
+
 @[simp, grind =]
 lemma isLogConcaveOrder_iff {f g : ℝ → ℝ} {S : Set ℝ} :
     IsLogConcaveOrder f g S ↔
@@ -615,10 +625,13 @@ lemma isLogConcaveOrder_iff {f g : ℝ → ℝ} {S : Set ℝ} :
 
 lemma IsLogConcaveOrder.convex {f g : ℝ → ℝ} {S : Set ℝ} (h : IsLogConcaveOrder f g S) :
     Convex ℝ S := h.1
+
 lemma IsLogConcaveOrder.pos_left {f g : ℝ → ℝ} {S : Set ℝ} (h : IsLogConcaveOrder f g S)
     {x : ℝ} (hx : x ∈ S) : 0 < f x := h.2.1 x hx
+
 lemma IsLogConcaveOrder.pos_right {f g : ℝ → ℝ} {S : Set ℝ} (h : IsLogConcaveOrder f g S)
     {x : ℝ} (hx : x ∈ S) : 0 < g x := h.2.2.1 x hx
+
 lemma IsLogConcaveOrder.concaveOn_log_div {f g : ℝ → ℝ} {S : Set ℝ} (h : IsLogConcaveOrder f g S) :
     ConcaveOn ℝ S (fun x ↦ Real.log (f x / g x)) := h.2.2.2
 

@@ -51,12 +51,15 @@ namespace ProbabilityTheory
 private lemma cont_add {X : Type*} [TopologicalSpace X] {f g : X → ℝ}
     (hf : Continuous f) (hg : Continuous g) : Continuous (fun x ↦ f x + g x) :=
   continuous_add.comp (hf.prodMk hg)
+
 private lemma cont_sub {X : Type*} [TopologicalSpace X] {f g : X → ℝ}
     (hf : Continuous f) (hg : Continuous g) : Continuous (fun x ↦ f x - g x) :=
   continuous_sub.comp (hf.prodMk hg)
+
 private lemma cont_mul {X : Type*} [TopologicalSpace X] {f g : X → ℝ}
     (hf : Continuous f) (hg : Continuous g) : Continuous (fun x ↦ f x * g x) :=
   continuous_mul.comp (hf.prodMk hg)
+
 private lemma cont_div_const {X : Type*} [TopologicalSpace X] {f : X → ℝ}
     (hf : Continuous f) (c : ℝ) : Continuous (fun x ↦ f x / c) :=
   (cont_mul hf (continuous_const (y := c⁻¹))).congr fun x ↦ (div_eq_mul_inv (f x) c).symm

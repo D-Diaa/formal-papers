@@ -42,22 +42,29 @@ open scoped Kronecker
 section OnesMatrices
 /-- The `k × 1` all-ones column matrix `1_k` over `R`. -/
 def dkOnesCol (k : ℕ) (R : Type*) [One R] : Matrix (Fin k) (Fin 1) R := Matrix.of fun _ _ ↦ 1
+
 /-- Definitional expansion of `Matrix.dkOnesCol`. -/
 theorem dkOnesCol_def (k : ℕ) (R : Type*) [One R] : dkOnesCol k R = Matrix.of fun _ _ ↦ 1 := by rfl
+
 /-- Entrywise evaluation of `Matrix.dkOnesCol`. -/
 @[simp, grind =] theorem dkOnesCol_apply (k : ℕ) (R : Type*) [One R] (i : Fin k) (j : Fin 1) :
     dkOnesCol k R i j = 1 := by rfl
+
 /-- The `1 × k` all-ones row matrix `1_kᵀ` over `R`. -/
 def dkOnesRow (k : ℕ) (R : Type*) [One R] : Matrix (Fin 1) (Fin k) R := Matrix.of fun _ _ ↦ 1
+
 /-- Definitional expansion of `Matrix.dkOnesRow`. -/
 theorem dkOnesRow_def (k : ℕ) (R : Type*) [One R] :
     dkOnesRow k R = Matrix.of fun _ _ ↦ 1 := by rfl
+
 /-- Entrywise evaluation of `Matrix.dkOnesRow`. -/
 @[simp, grind =] theorem dkOnesRow_apply (k : ℕ) (R : Type*) [One R] (i : Fin 1) (j : Fin k) :
     dkOnesRow k R i j = 1 := by rfl
+
 /-- Transposing `Matrix.dkOnesCol k R` yields `Matrix.dkOnesRow k R`. -/
 @[simp, grind =] theorem transpose_dkOnesCol (k : ℕ) (R : Type*) [One R] :
     (dkOnesCol k R)ᵀ = dkOnesRow k R := by rfl
+
 /-- Transposing `Matrix.dkOnesRow k R` yields `Matrix.dkOnesCol k R`. -/
 @[simp, grind =] theorem transpose_dkOnesRow (k : ℕ) (R : Type*) [One R] :
     (dkOnesRow k R)ᵀ = dkOnesCol k R := by rfl
@@ -335,15 +342,19 @@ section CrossDimProj
 /-- Cross-dimensional projection matrix `\Pi^n_m = dkBridge m n R : Matrix (Fin m) (Fin n) R`. -/
 def crossDimProj (n m : ℕ) (R : Type*) [DivisionSemiring R] : Matrix (Fin m) (Fin n) R :=
   dkBridge m n R
+
 /-- Definitional expansion of `Matrix.crossDimProj`. -/
 theorem crossDimProj_def (n m : ℕ) (R : Type*) [DivisionSemiring R] :
     crossDimProj n m R = dkBridge m n R := by rfl
+
 /-- Bridge from `Matrix.crossDimProj n m R` to `Matrix.dkBridge m n R`. -/
 @[simp, grind =] theorem crossDimProj_eq_dkBridge (n m : ℕ) (R : Type*) [DivisionSemiring R] :
     crossDimProj n m R = dkBridge m n R := by rfl
+
 /-- When `n ≠ 0` over a characteristic-zero division semiring, `crossDimProj n n R = 1`. -/
 theorem crossDimProj_self {n : ℕ} {R : Type*} [DivisionSemiring R] [CharZero R]
     (hn : n ≠ 0) : crossDimProj n n R = 1 := dkBridge_self hn
+
 /-- Kronecker ones-absorption for `Matrix.crossDimProj`:
 `\Pi^{km}_t *ᵥ (x ⊗ₗ 1_k) = \Pi^m_t *ᵥ x`. -/
 theorem crossDimProj_mulVec_vecKronecker_ones {m k t : ℕ} {R : Type*}
@@ -419,34 +430,41 @@ theorem dkSemiTensor_eq_kroneckerReindex [DivisionSemiring R]
 theorem dkSemiTensor_eq_mul [DivisionSemiring R] [CharZero R] (hn : n ≠ 0)
     (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin n) (Fin q) R) :
     dkSemiTensor A B = A * B := by rw [dkSemiTensor_def, dkBridge_self hn, Matrix.mul_one]
+
 /-- Left zero absorption for `Matrix.dkSemiTensor`. -/
 @[simp, grind =] theorem dkSemiTensor_zero_left [DivisionSemiring R]
     (B : Matrix (Fin p) (Fin q) R) :
     dkSemiTensor (0 : Matrix (Fin m) (Fin n) R) B = 0 := by simp [dkSemiTensor_def]
+
 /-- Right zero absorption for `Matrix.dkSemiTensor`. -/
 @[simp, grind =] theorem dkSemiTensor_zero_right [DivisionSemiring R]
     (A : Matrix (Fin m) (Fin n) R) :
     dkSemiTensor A (0 : Matrix (Fin p) (Fin q) R) = 0 := by simp [dkSemiTensor_def]
+
 /-- Left additivity of `Matrix.dkSemiTensor`. -/
 theorem dkSemiTensor_add_left [DivisionSemiring R] (A₁ A₂ : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) :
     dkSemiTensor (A₁ + A₂) B = dkSemiTensor A₁ B + dkSemiTensor A₂ B := by
   simp [dkSemiTensor_def, Matrix.add_mul]
+
 /-- Right additivity of `Matrix.dkSemiTensor`. -/
 theorem dkSemiTensor_add_right [DivisionSemiring R] (A : Matrix (Fin m) (Fin n) R)
     (B₁ B₂ : Matrix (Fin p) (Fin q) R) :
     dkSemiTensor A (B₁ + B₂) = dkSemiTensor A B₁ + dkSemiTensor A B₂ := by
   simp [dkSemiTensor_def, Matrix.mul_add]
+
 /-- Left scalar homogeneity of `Matrix.dkSemiTensor`. -/
 theorem smul_dkSemiTensor [DivisionSemiring R] [Monoid S] [DistribMulAction S R]
     [IsScalarTower S R R] (c : S) (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) :
     dkSemiTensor (c • A) B = c • dkSemiTensor A B := by simp [dkSemiTensor_def, Matrix.smul_mul]
+
 /-- Right scalar homogeneity of `Matrix.dkSemiTensor`. -/
 theorem dkSemiTensor_smul [DivisionSemiring R] [Monoid S] [DistribMulAction S R]
     [SMulCommClass S R R] (c : S) (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) :
     dkSemiTensor A (c • B) = c • dkSemiTensor A B := by simp [dkSemiTensor_def, Matrix.mul_smul]
+
 /-- Unconditional associativity `(A ⋉ B) ⋉ C = A ⋉ (B ⋉ C)` of `Matrix.dkSemiTensor`. -/
 theorem dkSemiTensor_assoc [DivisionSemiring R] (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) (C : Matrix (Fin r) (Fin s) R) :
@@ -464,29 +482,42 @@ product `A ⋉ B = A * dkBridge n m R * B` as multiplication. -/
 namespace DKMat
 variable {m n : ℕ} {S R : Type*}
 instance instZero [Zero R] : Zero (DKMat m n R) := ⟨⟨0⟩⟩
+
 instance instAdd [Add R] : Add (DKMat m n R) := ⟨fun A B ↦ ⟨A.toMatrix + B.toMatrix⟩⟩
+
 instance instNeg [Neg R] : Neg (DKMat m n R) := ⟨fun A ↦ ⟨-A.toMatrix⟩⟩
+
 instance instSub [Sub R] : Sub (DKMat m n R) := ⟨fun A B ↦ ⟨A.toMatrix - B.toMatrix⟩⟩
+
 instance instSMul [SMul S R] : SMul S (DKMat m n R) := ⟨fun c A ↦ ⟨c • A.toMatrix⟩⟩
+
 instance instMul [DivisionSemiring R] : Mul (DKMat m n R) :=
   ⟨fun A B ↦ ⟨dkSemiTensor A.toMatrix B.toMatrix⟩⟩
+
 instance instOne [Zero R] [One R] : One (DKMat n n R) := ⟨⟨1⟩⟩
+
 /-- Unwrapping `0 : DKMat m n R` gives the zero matrix. -/
 @[simp, grind =] theorem toMatrix_zero [Zero R] : (0 : DKMat m n R).toMatrix = 0 := rfl
+
 /-- Unwrapping `A + B` in `DKMat m n R` gives `A.toMatrix + B.toMatrix`. -/
 @[simp, grind =] theorem toMatrix_add [Add R] (A B : DKMat m n R) :
     (A + B).toMatrix = A.toMatrix + B.toMatrix := rfl
+
 /-- Unwrapping `-A` in `DKMat m n R` gives `-A.toMatrix`. -/
 @[simp, grind =] theorem toMatrix_neg [Neg R] (A : DKMat m n R) : (-A).toMatrix = -A.toMatrix := rfl
+
 /-- Unwrapping `A - B` in `DKMat m n R` gives `A.toMatrix - B.toMatrix`. -/
 @[simp, grind =] theorem toMatrix_sub [Sub R] (A B : DKMat m n R) :
     (A - B).toMatrix = A.toMatrix - B.toMatrix := rfl
+
 /-- Unwrapping `c • A` in `DKMat m n R` gives `c • A.toMatrix`. -/
 @[simp, grind =] theorem toMatrix_smul [SMul S R] (c : S) (A : DKMat m n R) :
     (c • A).toMatrix = c • A.toMatrix := rfl
+
 /-- Unwrapping `A * B` in `DKMat m n R` gives `dkSemiTensor A.toMatrix B.toMatrix`. -/
 @[simp, grind =] theorem toMatrix_mul [DivisionSemiring R] (A B : DKMat m n R) :
     (A * B).toMatrix = dkSemiTensor A.toMatrix B.toMatrix := rfl
+
 /-- Unwrapping `1 : DKMat n n R` gives the identity matrix `1`. -/
 @[simp, grind =] theorem toMatrix_one [Zero R] [One R] : (1 : DKMat n n R).toMatrix = 1 := rfl
 end DKMat

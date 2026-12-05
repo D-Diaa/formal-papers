@@ -190,6 +190,7 @@ def ofIsotropicSubspace (W : Submodule (ZMod 2) (ι → ZMod 2 × ZMod 2))
       (Fintype.linearIndependent_iff.mp (Module.finBasis (ZMod 2) W).linearIndependent) c h0W i
     rw [hc0, listOfFn_prod_zero] at hc
     exact PauliOp.negOne_ne_one hc.symm
+
 @[simp] theorem symplecticSubspace_ofIsotropicSubspace
     (W : Submodule (ZMod 2) (ι → ZMod 2 × ZMod 2))
     (hW : ∀ u ∈ W, ∀ v ∈ W, PauliOp.symplecticInner u v = 0) :
@@ -230,6 +231,7 @@ def ofSymplecticMatrix {row : Type*} (A_X A_Z : Matrix row ι (ZMod 2))
     · rw [map_zero, LinearMap.zero_apply]
     · intro x y _ _ hx hy; rw [map_add, LinearMap.add_apply, hx, hy, add_zero]
     · intro c x _ hx; rw [map_smul, LinearMap.smul_apply, hx, smul_zero])
+
 @[simp] theorem symplecticSubspace_ofSymplecticMatrix {row : Type*}
     (A_X A_Z : Matrix row ι (ZMod 2))
     (hOrth : A_X * A_Z.transpose + A_Z * A_X.transpose = 0) :
@@ -494,6 +496,7 @@ def toStabilizerCode (C : CSSCode rowX rowZ ι) : StabilizerCode ι where
     rintro ⟨hph, -, -⟩
     rw [PauliOp.phase_negOne] at hph
     exact absurd hph (by decide)
+
 @[simp, grind =] theorem mem_stabilizer_toStabilizerCode_iff {C : CSSCode rowX rowZ ι}
     {P : PauliOp ι} :
     P ∈ C.toStabilizerCode.stabilizer ↔
@@ -534,6 +537,7 @@ theorem stabilizer_toStabilizerCode_eq_closure (C : CSSCode rowX rowZ ι) :
     · rw [SetLike.mem_coe, mem_stabilizer_toStabilizerCode_iff]
       refine ⟨PauliOp.phase_pauliZ _, by simp, ?_⟩
       rw [PauliOp.zVec_pauliZ]; exact C.hZ.row_mem_generatedBy j
+
 theorem mem_symplecticSubspace_toStabilizerCode_iff {C : CSSCode rowX rowZ ι}
     {v : ι → ZMod 2 × ZMod 2} :
     v ∈ C.toStabilizerCode.symplecticSubspace ↔
@@ -544,6 +548,7 @@ theorem mem_symplecticSubspace_toStabilizerCode_iff {C : CSSCode rowX rowZ ι}
   rintro ⟨P, hP, rfl⟩
   rw [C.mem_stabilizer_toStabilizerCode_iff] at hP
   simpa [PauliOp.symplecticVec_apply] using hP.2
+
 @[simp] theorem finrank_symplecticSubspace_toStabilizerCode (C : CSSCode rowX rowZ ι) :
     Module.finrank (ZMod 2) C.toStabilizerCode.symplecticSubspace = C.hX.rank + C.hZ.rank := by
   let e : C.toStabilizerCode.symplecticSubspace ≃ₗ[ZMod 2]
@@ -568,6 +573,7 @@ theorem numLogicalQubits_toStabilizerCode (C : CSSCode rowX rowZ ι) :
 /-- Directional coset weight `distX`: minimum Hamming weight in `ker hX \ rowSpan hZ`. -/
 def distX (C : CSSCode rowX rowZ ι) : ℕ :=
   sInf {w : ℕ | ∃ z : ι → ZMod 2, C.hX *ᵥ z = 0 ∧ z ∉ C.hZ.generatedBy ∧ hammingNorm z = w}
+
 theorem distX_def (C : CSSCode rowX rowZ ι) :
     C.distX = sInf {w : ℕ | ∃ z : ι → ZMod 2,
       C.hX *ᵥ z = 0 ∧ z ∉ C.hZ.generatedBy ∧ hammingNorm z = w} := by rfl
@@ -575,6 +581,7 @@ theorem distX_def (C : CSSCode rowX rowZ ι) :
 /-- Directional coset weight `distZ`: minimum Hamming weight in `ker hZ \ rowSpan hX`. -/
 def distZ (C : CSSCode rowX rowZ ι) : ℕ :=
   sInf {w : ℕ | ∃ x : ι → ZMod 2, C.hZ *ᵥ x = 0 ∧ x ∉ C.hX.generatedBy ∧ hammingNorm x = w}
+
 theorem distZ_def (C : CSSCode rowX rowZ ι) :
     C.distZ = sInf {w : ℕ | ∃ x : ι → ZMod 2,
       C.hZ *ᵥ x = 0 ∧ x ∉ C.hX.generatedBy ∧ hammingNorm x = w} := by rfl
@@ -582,11 +589,15 @@ theorem distZ_def (C : CSSCode rowX rowZ ι) :
 /-- Hadamard $X \leftrightarrow Z$ dual CSS code exchanging `hX` and `hZ`. -/
 def swapXZ (C : CSSCode rowX rowZ ι) : CSSCode rowZ rowX ι :=
   ⟨C.hZ, C.hX, by exact C.orth_transpose⟩
+
 @[simp] theorem hX_swapXZ (C : CSSCode rowX rowZ ι) : C.swapXZ.hX = C.hZ := by rfl
+
 @[simp] theorem hZ_swapXZ (C : CSSCode rowX rowZ ι) : C.swapXZ.hZ = C.hX := by rfl
+
 @[simp] theorem numLogicalQubits_swapXZ (C : CSSCode rowX rowZ ι) :
     C.swapXZ.toStabilizerCode.numLogicalQubits = C.toStabilizerCode.numLogicalQubits := by
   simp only [numLogicalQubits_toStabilizerCode, swapXZ]; omega
+
 @[simp] theorem distX_swapXZ (C : CSSCode rowX rowZ ι) : C.swapXZ.distX = C.distZ := by rfl
 
 private lemma generatedBy_lt_checkedBy_X {C : CSSCode rowX rowZ ι}
@@ -744,6 +755,7 @@ def replicate (C₀ : CSSCode rowX rowZ ι) (α : Type*) [Fintype α] [Decidable
 @[simp] theorem hX_replicate (C₀ : CSSCode rowX rowZ ι) (α : Type*) [Fintype α] [DecidableEq α] :
     (C₀.replicate α).hX =
       Matrix.of fun ar bq ↦ if ar.1 = bq.1 then C₀.hX ar.2 bq.2 else 0 := by rfl
+
 @[simp] theorem hZ_replicate (C₀ : CSSCode rowX rowZ ι) (α : Type*) [Fintype α] [DecidableEq α] :
     (C₀.replicate α).hZ =
       Matrix.of fun ar bq ↦ if ar.1 = bq.1 then C₀.hZ ar.2 bq.2 else 0 := by rfl
@@ -924,12 +936,15 @@ def fourTwoTwo : CSSCode (Fin 1) (Fin 1) (Fin 4) where
   hZ := Matrix.of fun _ _ ↦ 1
   orth := by ext i j; simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
     mul_one, Matrix.zero_apply, Fin.sum_univ_four]; rfl
+
 @[simp] theorem numLogicalQubits_fourTwoTwo :
     fourTwoTwo.toStabilizerCode.numLogicalQubits = 2 := by
   rw [fourTwoTwo.numLogicalQubits_toStabilizerCode]; simp [fourTwoTwo, rank_allOnes]
+
 @[simp] theorem finrank_codeSubspace_fourTwoTwo :
     Module.finrank ℂ fourTwoTwo.toStabilizerCode.codeSubspace = 4 := by
   rw [fourTwoTwo.toStabilizerCode.finrank_codeSubspace, numLogicalQubits_fourTwoTwo]; norm_num
+
 @[simp] theorem minDist_fourTwoTwo : fourTwoTwo.toStabilizerCode.minDist = 2 := by
   have hk : 0 < fourTwoTwo.toStabilizerCode.numLogicalQubits := by simp
   have hle : fourTwoTwo.toStabilizerCode.minDist ≤ 2 := by
@@ -967,15 +982,19 @@ def bellState : CSSCode (Fin 1) (Fin 1) (Fin 2) where
   hZ := Matrix.of fun _ _ ↦ 1
   orth := by ext i j; simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
     mul_one, Matrix.zero_apply, Fin.sum_univ_two]; rfl
+
 @[simp] theorem numLogicalQubits_bellState :
     bellState.toStabilizerCode.numLogicalQubits = 0 := by
   rw [bellState.numLogicalQubits_toStabilizerCode]; simp [bellState, rank_allOnes]
+
 @[simp] theorem finrank_codeSubspace_bellState :
     Module.finrank ℂ bellState.toStabilizerCode.codeSubspace = 1 := by
   rw [bellState.toStabilizerCode.finrank_codeSubspace, numLogicalQubits_bellState, pow_zero]
+
 @[simp] theorem minDistENat_bellState :
     bellState.toStabilizerCode.minDistENat = ⊤ :=
   bellState.toStabilizerCode.minDistENat_eq_top_iff.mpr numLogicalQubits_bellState
+
 @[simp] theorem minDist_bellState : bellState.toStabilizerCode.minDist = 0 :=
   StabilizerCode.minDist_eq_zero_of_numLogicalQubits_eq_zero numLogicalQubits_bellState
 

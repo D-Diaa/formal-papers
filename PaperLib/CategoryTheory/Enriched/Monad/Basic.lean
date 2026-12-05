@@ -50,25 +50,32 @@ variable {C : Type u₁} [EnrichedCategory V C] {D : Type u₂} [EnrichedCategor
 /-- Composition of enriched global elements `f : 𝟙_ V ⟶ (X ⟶[V] Y)` and `g : 𝟙_ V ⟶ (Y ⟶[V] Z)`. -/
 def eHomComp {X Y Z : C} (f : 𝟙_ V ⟶ (X ⟶[V] Y)) (g : 𝟙_ V ⟶ (Y ⟶[V] Z)) :
     𝟙_ V ⟶ (X ⟶[V] Z) := (λ_ (𝟙_ V)).inv ≫ (f ⊗ₘ g) ≫ eComp V X Y Z
+
 /-- Unfolding formula for `eHomComp`. -/
 lemma eHomComp_def {X Y Z : C} (f : 𝟙_ V ⟶ (X ⟶[V] Y)) (g : 𝟙_ V ⟶ (Y ⟶[V] Z)) :
     eHomComp V f g = (λ_ (𝟙_ V)).inv ≫ (f ⊗ₘ g) ≫ eComp V X Y Z := rfl
+
 /-- Post-whiskering `(X ⟶[V] Y) ⟶ (X ⟶[V] Y')` along `g : 𝟙_ V ⟶ (Y ⟶[V] Y')`. -/
 def eWhiskerLeft (X : C) {Y Y' : C} (g : 𝟙_ V ⟶ (Y ⟶[V] Y')) : (X ⟶[V] Y) ⟶ (X ⟶[V] Y') :=
   (ρ_ (X ⟶[V] Y)).inv ≫ (X ⟶[V] Y) ◁ g ≫ eComp V X Y Y'
+
 /-- Unfolding formula for `eWhiskerLeft`. -/
 lemma eWhiskerLeft_def (X : C) {Y Y' : C} (g : 𝟙_ V ⟶ (Y ⟶[V] Y')) :
     eWhiskerLeft V X g = (ρ_ (X ⟶[V] Y)).inv ≫ (X ⟶[V] Y) ◁ g ≫ eComp V X Y Y' := rfl
+
 /-- Pre-whiskering `(X' ⟶[V] Y) ⟶ (X ⟶[V] Y)` along `f : 𝟙_ V ⟶ (X ⟶[V] X')`. -/
 def eWhiskerRight {X X' : C} (f : 𝟙_ V ⟶ (X ⟶[V] X')) (Y : C) : (X' ⟶[V] Y) ⟶ (X ⟶[V] Y) :=
   (λ_ (X' ⟶[V] Y)).inv ≫ f ▷ (X' ⟶[V] Y) ≫ eComp V X X' Y
+
 /-- Unfolding formula for `eWhiskerRight`. -/
 lemma eWhiskerRight_def {X X' : C} (f : 𝟙_ V ⟶ (X ⟶[V] X')) (Y : C) :
     eWhiskerRight V f Y = (λ_ (X' ⟶[V] Y)).inv ≫ f ▷ (X' ⟶[V] Y) ≫ eComp V X X' Y := rfl
+
 /-- Under `ForgetEnrichment.homOf V`, `eHomComp` agrees with composition in `ForgetEnrichment`. -/
 @[simp, grind =] lemma homOf_eHomComp {X Y Z : C} (f : 𝟙_ V ⟶ (X ⟶[V] Y)) (g : 𝟙_ V ⟶ (Y ⟶[V] Z)) :
     ForgetEnrichment.homOf V (eHomComp V f g) =
       ForgetEnrichment.homOf V f ≫ ForgetEnrichment.homOf V g := ForgetEnrichment.homOf_comp V f g
+
 /-- Under `ForgetEnrichment.homTo V`, composition in `ForgetEnrichment V C` is `eHomComp`. -/
 lemma homTo_comp_eq_eHomComp {X Y Z : ForgetEnrichment V C} (f : X ⟶ Y) (g : Y ⟶ Z) :
     ForgetEnrichment.homTo V (f ≫ g) =
@@ -85,6 +92,7 @@ private lemma eHomComp_injective_homOf {X Y : C} {f g : 𝟙_ V ⟶ (X ⟶[V] Y)
   have hid : ForgetEnrichment.homOf V (eId V X) = 𝟙 (ForgetEnrichment.of V X) :=
     (ForgetEnrichment.homTo_id V (ForgetEnrichment.of V X)).symm
   rw [hid, Category.id_comp]
+
 /-- Right unit law for `eHomComp`. -/
 @[simp, grind =] lemma eHomComp_eId_right {X Y : C} (f : 𝟙_ V ⟶ (X ⟶[V] Y)) :
     eHomComp V f (eId V Y) = f := by
@@ -92,27 +100,33 @@ private lemma eHomComp_injective_homOf {X Y : C} {f g : 𝟙_ V ⟶ (X ⟶[V] Y)
   have hid : ForgetEnrichment.homOf V (eId V Y) = 𝟙 (ForgetEnrichment.of V Y) :=
     (ForgetEnrichment.homTo_id V (ForgetEnrichment.of V Y)).symm
   rw [hid, Category.comp_id]
+
 /-- Associativity of `eHomComp`. -/
 lemma eHomComp_assoc {W X Y Z : C} (f : 𝟙_ V ⟶ (W ⟶[V] X)) (g : 𝟙_ V ⟶ (X ⟶[V] Y))
     (h : 𝟙_ V ⟶ (Y ⟶[V] Z)) :
     eHomComp V (eHomComp V f g) h = eHomComp V f (eHomComp V g h) := by
   apply eHomComp_injective_homOf V
   rw [homOf_eHomComp, homOf_eHomComp, homOf_eHomComp, homOf_eHomComp, Category.assoc]
+
 /-- `eHomComp V f g` equals `f ≫ eWhiskerLeft V X g`. -/
 @[reassoc] lemma eWhiskerLeft_comp_from_unit {X Y Z : C} (f : 𝟙_ V ⟶ (X ⟶[V] Y))
     (g : 𝟙_ V ⟶ (Y ⟶[V] Z)) : f ≫ eWhiskerLeft V X g = eHomComp V f g := by
   dsimp [eWhiskerLeft, eHomComp]
   rw [rightUnitor_inv_naturality_assoc, ← tensorHom_def_assoc, unitors_inv_equal]
+
 /-- `eHomComp V f g` equals `g ≫ eWhiskerRight V f Z`. -/
 @[reassoc] lemma eWhiskerRight_comp_from_unit {X Y Z : C} (f : 𝟙_ V ⟶ (X ⟶[V] Y))
     (g : 𝟙_ V ⟶ (Y ⟶[V] Z)) : g ≫ eWhiskerRight V f Z = eHomComp V f g := by
   dsimp [eWhiskerRight, eHomComp]; rw [leftUnitor_inv_naturality_assoc, ← tensorHom_def'_assoc]
+
 /-- Post-whiskering by `eId V Y` is the identity on `X ⟶[V] Y`. -/
 @[simp, grind =] lemma eWhiskerLeft_eId (X Y : C) : eWhiskerLeft V X (eId V Y) = 𝟙 (X ⟶[V] Y) :=
   e_comp_id V X Y
+
 /-- Pre-whiskering by `eId V X` is the identity on `X ⟶[V] Y`. -/
 @[simp, grind =] lemma eWhiskerRight_eId (X Y : C) : eWhiskerRight V (eId V X) Y = 𝟙 (X ⟶[V] Y) :=
   e_id_comp V X Y
+
 /-- Covariant functoriality of `eWhiskerLeft` with respect to `eHomComp`. -/
 @[simp, reassoc] lemma eWhiskerLeft_eHomComp (X : C) {Y Y' Y'' : C} (g : 𝟙_ V ⟶ (Y ⟶[V] Y'))
     (g' : 𝟙_ V ⟶ (Y' ⟶[V] Y'')) :
@@ -120,6 +134,7 @@ lemma eHomComp_assoc {W X Y Z : C} (f : 𝟙_ V ⟶ (W ⟶[V] X)) (g : 𝟙_ V �
   have h := eHomWhiskerLeft_comp V (ForgetEnrichment.of V X)
     (ForgetEnrichment.homOf V g) (ForgetEnrichment.homOf V g')
   rwa [← homOf_eHomComp] at h
+
 /-- Contravariant functoriality of `eWhiskerRight` with respect to `eHomComp`. -/
 @[simp, reassoc] lemma eWhiskerRight_eHomComp {X X' X'' : C} (f : 𝟙_ V ⟶ (X ⟶[V] X'))
     (f' : 𝟙_ V ⟶ (X' ⟶[V] X'')) (Y : C) :
@@ -127,21 +142,25 @@ lemma eHomComp_assoc {W X Y Z : C} (f : 𝟙_ V ⟶ (W ⟶[V] X)) (g : 𝟙_ V �
   have h := eHomWhiskerRight_comp V (ForgetEnrichment.homOf V f) (ForgetEnrichment.homOf V f')
     (ForgetEnrichment.of V Y)
   rwa [← homOf_eHomComp] at h
+
 /-- Interchange law between `eWhiskerLeft` and `eWhiskerRight`. -/
 @[reassoc] lemma eWhisker_exchange {X X' Y Y' : C} (f : 𝟙_ V ⟶ (X ⟶[V] X'))
     (g : 𝟙_ V ⟶ (Y ⟶[V] Y')) :
     eWhiskerLeft V X' g ≫ eWhiskerRight V f Y' = eWhiskerRight V f Y ≫ eWhiskerLeft V X g :=
   eHom_whisker_exchange V (ForgetEnrichment.homOf V f) (ForgetEnrichment.homOf V g)
+
 /-- Post-whiskering commutes with enriched composition on the right factor. -/
 @[reassoc] lemma eComp_eWhiskerLeft (X Y : C) {Z Z' : C} (g : 𝟙_ V ⟶ (Z ⟶[V] Z')) :
     eComp V X Y Z ≫ eWhiskerLeft V X g = (X ⟶[V] Y) ◁ eWhiskerLeft V Y g ≫ eComp V X Y Z' :=
   eComp_eHomWhiskerLeft V (ForgetEnrichment.of V X) (ForgetEnrichment.of V Y)
     (ForgetEnrichment.homOf V g)
+
 /-- Pre-whiskering commutes with enriched composition on the left factor. -/
 @[reassoc] lemma eComp_eWhiskerRight {X X' : C} (f : 𝟙_ V ⟶ (X ⟶[V] X')) (Y Z : C) :
     eComp V X' Y Z ≫ eWhiskerRight V f Z = eWhiskerRight V f Y ▷ (Y ⟶[V] Z) ≫ eComp V X Y Z :=
   eComp_eHomWhiskerRight V (ForgetEnrichment.homOf V f)
     (ForgetEnrichment.of V Y) (ForgetEnrichment.of V Z)
+
 /-- Middle-whiskering compatibility for `eWhiskerLeft` and `eWhiskerRight` across `eComp`. -/
 @[reassoc] theorem eWhiskerLeft_whiskerRight_eComp (X : C) {Y₁ Y₂ : C}
     (u : 𝟙_ V ⟶ (Y₁ ⟶[V] Y₂)) (Z : C) :
@@ -160,16 +179,19 @@ lemma eHomComp_assoc {W X Y Z : C} (f : 𝟙_ V ⟶ (W ⟶[V] X)) (g : 𝟙_ V �
       Category.comp_id]
     exact triangle (X ⟶[V] Y₁) (Y₂ ⟶[V] Z)
   rw [reassoc_of% htri]
+
 /-- Naturality of `F.map` with respect to `eWhiskerLeft`. -/
 @[reassoc] lemma EnrichedFunctor.eWhiskerLeft_map (F : EnrichedFunctor V C D) (X : C) {Y Y' : C}
     (g : 𝟙_ V ⟶ (Y ⟶[V] Y')) :
     eWhiskerLeft V X g ≫ F.map X Y' = F.map X Y ≫ eWhiskerLeft V (F.obj X) (g ≫ F.map Y Y') :=
   F.eHomWhiskerLeft_map (ForgetEnrichment.of V X) (ForgetEnrichment.homOf V g)
+
 /-- Naturality of `F.map` with respect to `eWhiskerRight`. -/
 @[reassoc] lemma EnrichedFunctor.eWhiskerRight_map (F : EnrichedFunctor V C D) {X X' : C}
     (f : 𝟙_ V ⟶ (X ⟶[V] X')) (Y : C) :
     eWhiskerRight V f Y ≫ F.map X Y = F.map X' Y ≫ eWhiskerRight V (f ≫ F.map X X') (F.obj Y) :=
   F.eHomWhiskerRight_map (ForgetEnrichment.homOf V f) (ForgetEnrichment.of V Y)
+
 /-- Compatibility of `F.map` with `eHomComp` on enriched global elements. -/
 lemma EnrichedFunctor.map_eHomComp (F : EnrichedFunctor V C D) {X Y Z : C}
     (f : 𝟙_ V ⟶ (X ⟶[V] Y)) (g : 𝟙_ V ⟶ (Y ⟶[V] Z)) :
@@ -230,9 +252,11 @@ variable {V}
 def homApp {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G) (X : C) :
     ForgetEnrichment.of V (F.obj X) ⟶ ForgetEnrichment.of V (G.obj X) :=
   ForgetEnrichment.homOf V (α.app X)
+
 /-- Unfolding formula for `EnrichedVNatTrans.homApp`. -/
 lemma homApp_def {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G) (X : C) :
     α.homApp X = ForgetEnrichment.homOf V (α.app X) := rfl
+
 /-- Applying `ForgetEnrichment.homTo V` to `α.homApp X` recovers `α.app X`. -/
 @[simp, grind =] lemma homTo_homApp {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     (X : C) : ForgetEnrichment.homTo V (α.homApp X) = α.app X := rfl
@@ -252,6 +276,7 @@ theorem naturality_tensor_iff (F G : EnrichedFunctor V C D) (X Y : C)
       (λ_ (X ⟶[V] Y)).inv ≫ (aX ⊗ₘ G.map X Y) := by
     rw [leftUnitor_inv_naturality_assoc, tensorHom_def']
   rw [reassoc_of% hL, reassoc_of% hR]
+
 /-- Kelly's unitor tensor-composition naturality equation for `α : EnrichedVNatTrans V F G`. -/
 @[reassoc] theorem naturality_tensor {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     (X Y : C) :
@@ -262,13 +287,16 @@ theorem naturality_tensor_iff (F G : EnrichedFunctor V C D) (X Y : C)
 /-- The identity `V`-natural transformation on `F : EnrichedFunctor V C D`. -/
 def id (F : EnrichedFunctor V C D) : EnrichedVNatTrans V F F :=
   { app X := eId V (F.obj X), naturality _ _ := by rw [eWhiskerLeft_eId, eWhiskerRight_eId] }
+
 /-- Component of `EnrichedVNatTrans.id F` at `X`. -/
 @[simp, grind =] lemma id_app (F : EnrichedFunctor V C D) (X : C) :
     (id F).app X = eId V (F.obj X) := rfl
+
 /-- `homApp` of `EnrichedVNatTrans.id F` at `X` is the identity in `ForgetEnrichment V D`. -/
 @[simp, grind =] lemma id_homApp (F : EnrichedFunctor V C D) (X : C) :
     (id F).homApp X = 𝟙 (ForgetEnrichment.of V (F.obj X)) :=
   (ForgetEnrichment.homTo_id V (ForgetEnrichment.of V (F.obj X))).symm
+
 /-- Vertical composition of `V`-natural transformations `α : F ⇒ G` and `β : G ⇒ H`. -/
 def vcomp {F G H : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     (β : EnrichedVNatTrans V G H) : EnrichedVNatTrans V F H where
@@ -276,34 +304,42 @@ def vcomp {F G H : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
   naturality X Y := by
     rw [eWhiskerLeft_eHomComp, eWhiskerRight_eHomComp, ← Category.assoc, α.naturality,
       Category.assoc, ← eWhisker_exchange, ← Category.assoc, β.naturality, Category.assoc]
+
 /-- Component of `vcomp α β` at `X`. -/
 @[simp, grind =] lemma vcomp_app {F G H : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     (β : EnrichedVNatTrans V G H) (X : C) :
     (α.vcomp β).app X = eHomComp V (α.app X) (β.app X) := rfl
+
 /-- `homApp` of `vcomp α β` at `X` is `α.homApp X ≫ β.homApp X`. -/
 @[simp, grind =] lemma vcomp_homApp {F G H : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     (β : EnrichedVNatTrans V G H) (X : C) :
     (α.vcomp β).homApp X = α.homApp X ≫ β.homApp X := homOf_eHomComp V (α.app X) (β.app X)
+
 /-- Left unit law for `EnrichedVNatTrans.vcomp`. -/
 @[simp] lemma id_vcomp {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G) :
     (id F).vcomp α = α := by ext X; exact eHomComp_eId_left V (α.app X)
+
 /-- Right unit law for `EnrichedVNatTrans.vcomp`. -/
 @[simp] lemma vcomp_id {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G) :
     α.vcomp (id G) = α := by ext X; exact eHomComp_eId_right V (α.app X)
+
 /-- Associativity of `EnrichedVNatTrans.vcomp`. -/
 lemma vcomp_assoc {F G H K : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     (β : EnrichedVNatTrans V G H) (γ : EnrichedVNatTrans V H K) :
     (α.vcomp β).vcomp γ = α.vcomp (β.vcomp γ) := by
   ext X; exact eHomComp_assoc V (α.app X) (β.app X) (γ.app X)
+
 /-- Left whiskering of `α : EnrichedVNatTrans V G H` along `F : EnrichedFunctor V C D`. -/
 def whiskerLeft (F : EnrichedFunctor V C D) {G H : EnrichedFunctor V D E}
     (α : EnrichedVNatTrans V G H) : EnrichedVNatTrans V (F.comp V G) (F.comp V H) where
   app X := α.app (F.obj X)
   naturality X Y := by
     dsimp [EnrichedFunctor.comp]; rw [Category.assoc, α.naturality, Category.assoc]
+
 /-- Component of `whiskerLeft F α` at `X`. -/
 @[simp, grind =] lemma whiskerLeft_app (F : EnrichedFunctor V C D) {G H : EnrichedFunctor V D E}
     (α : EnrichedVNatTrans V G H) (X : C) : (whiskerLeft F α).app X = α.app (F.obj X) := rfl
+
 /-- Right whiskering of `α : EnrichedVNatTrans V F G` along `H : EnrichedFunctor V D E`. -/
 def whiskerRight {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     (H : EnrichedFunctor V D E) : EnrichedVNatTrans V (F.comp V H) (G.comp V H) where
@@ -312,6 +348,7 @@ def whiskerRight {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     dsimp [EnrichedFunctor.comp]
     rw [Category.assoc, ← H.eWhiskerLeft_map, ← Category.assoc, α.naturality, Category.assoc,
       H.eWhiskerRight_map, Category.assoc]
+
 /-- Component of `whiskerRight α H` at `X`. -/
 @[simp, grind =] lemma whiskerRight_app {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     (H : EnrichedFunctor V D E) (X : C) :
@@ -373,20 +410,25 @@ def toForgetNatTrans {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G
       eWhiskerRight_comp_from_unit] at hsq
     have h := congrArg (ForgetEnrichment.homOf V) hsq
     rwa [homOf_eHomComp, homOf_eHomComp] at h
+
 /-- Component of `α.toForgetNatTrans` at `ForgetEnrichment.of V X`. -/
 @[simp, grind =] lemma toForgetNatTrans_app {F G : EnrichedFunctor V C D}
     (α : EnrichedVNatTrans V F G) (X : C) :
     α.toForgetNatTrans.app (ForgetEnrichment.of V X) = α.homApp X := rfl
+
 /-- Underlying `EnrichedNatTrans` (`F ⟶ G`) associated to `α : EnrichedVNatTrans V F G`. -/
 def toEnrichedNatTrans {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G) : F ⟶ G :=
   ⟨α.toForgetNatTrans⟩
+
 /-- Component of `(α.toEnrichedNatTrans).out` at `ForgetEnrichment.of V X`. -/
 @[simp, grind =] lemma toEnrichedNatTrans_out_app {F G : EnrichedFunctor V C D}
     (α : EnrichedVNatTrans V F G) (X : C) :
     (α.toEnrichedNatTrans).out.app (ForgetEnrichment.of V X) = α.homApp X := rfl
+
 /-- `toForgetNatTrans` preserves identity transformations. -/
 @[simp] lemma toForgetNatTrans_id (F : EnrichedFunctor V C D) :
     (id F).toForgetNatTrans = 𝟙 F.forget := by ext X; exact id_homApp F (ForgetEnrichment.to V X)
+
 /-- `toForgetNatTrans` preserves vertical composition. -/
 @[simp] lemma toForgetNatTrans_vcomp {F G H : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     (β : EnrichedVNatTrans V G H) :
@@ -402,9 +444,11 @@ def equivUnitGraded [BraidedCategory V] (F G : EnrichedFunctor V C D) :
     (σ.app X) (σ.app Y)).mp (σ.naturality X Y) }
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Forward component evaluation of `equivUnitGraded`. -/
 @[simp, grind =] lemma equivUnitGraded_apply_app [BraidedCategory V] (F G : EnrichedFunctor V C D)
     (α : EnrichedVNatTrans V F G) (X : C) : (equivUnitGraded F G α).app X = α.app X := rfl
+
 /-- Inverse component evaluation of `equivUnitGraded`. -/
 @[simp, grind =] lemma equivUnitGraded_symm_apply_app [BraidedCategory V]
     (F G : EnrichedFunctor V C D) (σ : TauCeti.UnitGradedNatTrans F G) (X : C) :
@@ -415,6 +459,7 @@ noncomputable def equivNatTransObjHom [BraidedCategory V] [MonoidalClosed V]
     (F G : EnrichedFunctor V C D) [EnrichedFunctor.HasNatTransObj V F G] :
     EnrichedVNatTrans V F G ≃ (𝟙_ V ⟶ EnrichedFunctor.natTransObj V F G) :=
   (equivUnitGraded F G).trans (EnrichedFunctor.unitGradedNatTransObjEquiv V F G).symm
+
 /-- Post-composing `equivNatTransObjHom F G α` with `natTransπ V F G X` recovers `α.app X`. -/
 @[reassoc (attr := simp), grind =] lemma equivNatTransObjHom_apply_π [BraidedCategory V]
     [MonoidalClosed V] (F G : EnrichedFunctor V C D) [EnrichedFunctor.HasNatTransObj V F G]
@@ -467,15 +512,18 @@ noncomputable def invOfIsIso {F G : EnrichedFunctor V C D} (α : EnrichedVNatTra
         ← eWhiskerRight_eHomComp, hbX, eWhiskerRight_eId, Category.id_comp]
     simp only [Category.assoc] at h
     exact (hR.symm.trans h.symm).trans hL
+
 /-- `homApp` of `invOfIsIso α` at `X` is `inv (α.homApp X)`. -/
 @[simp, grind =] lemma invOfIsIso_homApp {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     [∀ X : C, IsIso (α.homApp X)] (X : C) : (invOfIsIso α).homApp X = inv (α.homApp X) := rfl
+
 /-- Left inverse identity `α.vcomp (invOfIsIso α) = id F`. -/
 @[simp] lemma vcomp_invOfIsIso {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     [∀ X : C, IsIso (α.homApp X)] : α.vcomp (invOfIsIso α) = id F := by
   ext X; apply eHomComp_injective_homOf V; dsimp only [vcomp_app, id_app]
   rw [homOf_eHomComp, ← homApp_def, ← homApp_def, invOfIsIso_homApp, IsIso.hom_inv_id]
   exact (id_homApp F X).symm
+
 /-- Right inverse identity `(invOfIsIso α).vcomp α = id G`. -/
 @[simp] lemma invOfIsIso_vcomp {F G : EnrichedFunctor V C D} (α : EnrichedVNatTrans V F G)
     [∀ X : C, IsIso (α.homApp X)] : (invOfIsIso α).vcomp α = id G := by
@@ -541,6 +589,7 @@ variable {V}
       𝟙 (ForgetEnrichment.of V (F.obj X)) :=
   (homOf_eHomComp V _ _).symm.trans ((congrArg (ForgetEnrichment.homOf V)
     (adj.left_triangle X)).trans (ForgetEnrichment.homTo_id V _).symm)
+
 /-- Right triangle law in `ForgetEnrichment V C`. -/
 @[reassoc] lemma right_triangle_homApp {F : EnrichedFunctor V C D}
     {G : EnrichedFunctor V D C} (adj : EnrichedAdjunction V F G) (Y : D) :
@@ -651,6 +700,7 @@ def toForgetAdjunction {F : EnrichedFunctor V C D} {G : EnrichedFunctor V D C}
 @[simp, grind =] lemma toForgetAdjunction_unit_app {F : EnrichedFunctor V C D}
     {G : EnrichedFunctor V D C} (adj : EnrichedAdjunction V F G) (X : C) :
     adj.toForgetAdjunction.unit.app (ForgetEnrichment.of V X) = adj.unit.homApp X := rfl
+
 /-- Counit component of `adj.toForgetAdjunction` at `ForgetEnrichment.of V Y`. -/
 @[simp, grind =] lemma toForgetAdjunction_counit_app {F : EnrichedFunctor V C D}
     {G : EnrichedFunctor V D C} (adj : EnrichedAdjunction V F G) (Y : D) :
@@ -693,10 +743,12 @@ def homIso {F : EnrichedFunctor V C D} {G : EnrichedFunctor V D C}
     have htri : eHomComp V uGY (cY ≫ G.map (F.obj (G.obj Y)) Y) = eId V (G.obj Y) :=
       adj.right_triangle Y
     rw [htri, eWhiskerLeft_eId]
+
 /-- Forward morphism of `adj.homIso X Y`. -/
 @[simp, grind =] lemma homIso_hom {F : EnrichedFunctor V C D} {G : EnrichedFunctor V D C}
     (adj : EnrichedAdjunction V F G) (X : C) (Y : D) :
     (adj.homIso X Y).hom = G.map (F.obj X) Y ≫ eWhiskerRight V (adj.unit.app X) (G.obj Y) := rfl
+
 /-- Inverse morphism of `adj.homIso X Y`. -/
 @[simp, grind =] lemma homIso_inv {F : EnrichedFunctor V C D} {G : EnrichedFunctor V D C}
     (adj : EnrichedAdjunction V F G) (X : C) (Y : D) :
@@ -881,6 +933,7 @@ def EnrichedAdjunction.equivHomAdjunction (F : EnrichedFunctor V C D) (G : Enric
     dsimp [EnrichedAdjunction.toHomAdjunction, EnrichedHomAdjunction.toEnrichedAdjunction,
       EnrichedAdjunction.homIso]
     exact (hadj.homIso_hom_eq X Y).symm
+
 variable {V} in
 /-- Composition of `V`-enriched adjunctions `F₁ ⊣_V G₁` and `F₂ ⊣_V G₂`. -/
 def EnrichedAdjunction.comp
@@ -929,12 +982,14 @@ lemma ext {T₁ T₂ : EnrichedMonad V C} (hF : T₁.toEnrichedFunctor = T₂.to
     T.η.homApp (T.obj X) ≫ T.μ.homApp X = 𝟙 (ForgetEnrichment.of V (T.obj X)) :=
   (homOf_eHomComp V _ _).symm.trans ((congrArg (ForgetEnrichment.homOf V) (T.left_unit X)).trans
     (ForgetEnrichment.homTo_id V _).symm)
+
 /-- Right unit law in `ForgetEnrichment V C`. -/
 @[reassoc] lemma right_unit_homApp (T : EnrichedMonad V C) (X : C) :
     T.toEnrichedFunctor.forget.map (T.η.homApp X) ≫ T.μ.homApp X =
       𝟙 (ForgetEnrichment.of V (T.obj X)) :=
   (homOf_eHomComp V _ _).symm.trans ((congrArg (ForgetEnrichment.homOf V) (T.right_unit X)).trans
     (ForgetEnrichment.homTo_id V _).symm)
+
 /-- Associativity law in `ForgetEnrichment V C`. -/
 @[reassoc] lemma assoc_homApp (T : EnrichedMonad V C) (X : C) :
     T.toEnrichedFunctor.forget.map (T.μ.homApp X) ≫ T.μ.homApp X =
@@ -960,9 +1015,11 @@ def id : EnrichedMonad V C where
   assoc X := by
     change eHomComp V (eId V X ≫ 𝟙 (X ⟶[V] X)) (eId V X) = eHomComp V (eId V X) (eId V X)
     rw [Category.comp_id]
+
 variable (V C) in
 /-- Object action of `EnrichedMonad.id V C`. -/
 @[simp, grind =] lemma id_obj (X : C) : (EnrichedMonad.id V C).obj X = X := rfl
+
 variable (V C) in
 /-- Hom-object action of `EnrichedMonad.id V C`. -/
 @[simp, grind =] lemma id_map (X Y : C) : (EnrichedMonad.id V C).map X Y = 𝟙 (X ⟶[V] Y) := rfl
@@ -1073,10 +1130,12 @@ def EnrichedAdjunction.toEnrichedMonad {D : Type u₂} [EnrichedCategory V D]
 @[simp, grind =] lemma EnrichedAdjunction.toEnrichedMonad_obj {D : Type u₂} [EnrichedCategory V D]
     {F : EnrichedFunctor V C D} {G : EnrichedFunctor V D C}
     (adj : EnrichedAdjunction V F G) (X : C) : adj.toEnrichedMonad.obj X = G.obj (F.obj X) := rfl
+
 /-- Unit of `adj.toEnrichedMonad` equals `adj.unit`. -/
 @[simp, grind =] lemma EnrichedAdjunction.toEnrichedMonad_η {D : Type u₂} [EnrichedCategory V D]
     {F : EnrichedFunctor V C D} {G : EnrichedFunctor V D C}
     (adj : EnrichedAdjunction V F G) : adj.toEnrichedMonad.η = adj.unit := rfl
+
 /-- Multiplication component of `adj.toEnrichedMonad` at `X`. -/
 @[simp, grind =] lemma EnrichedAdjunction.toEnrichedMonad_μ_app {D : Type u₂} [EnrichedCategory V D]
     {F : EnrichedFunctor V C D} {G : EnrichedFunctor V D C}
@@ -1105,6 +1164,7 @@ namespace EnrichedMonadHom
 @[reassoc] lemma app_η_homApp {T₁ T₂ : EnrichedMonad V C} (f : EnrichedMonadHom T₁ T₂) (X : C) :
     T₁.η.homApp X ≫ f.toVNatTrans.homApp X = T₂.η.homApp X :=
   (homOf_eHomComp V _ _).symm.trans (congrArg (ForgetEnrichment.homOf V) (f.app_η X))
+
 /-- Multiplication compatibility of `f : EnrichedMonadHom T₁ T₂` in `ForgetEnrichment V C`. -/
 @[reassoc] lemma app_μ_homApp {T₁ T₂ : EnrichedMonad V C} (f : EnrichedMonadHom T₁ T₂) (X : C) :
     T₁.μ.homApp X ≫ f.toVNatTrans.homApp X =
@@ -1182,6 +1242,7 @@ instance instCategory : Category (EnrichedMonad V C) where
   comp_id f := by ext X; exact eHomComp_eId_right V (f.toVNatTrans.app X)
   assoc f g h := by
     ext X; exact eHomComp_assoc V (f.toVNatTrans.app X) (g.toVNatTrans.app X) (h.toVNatTrans.app X)
+
 /-- Extensionality for morphisms in `EnrichedMonad V C`. -/
 @[ext] lemma hom_ext {T₁ T₂ : EnrichedMonad V C} {f g : T₁ ⟶ T₂}
     (h : ∀ X : C, (EnrichedMonadHom.toVNatTrans f).app X =
@@ -1191,6 +1252,7 @@ instance instCategory : Category (EnrichedMonad V C) where
 /-- Component of the identity morphism in `EnrichedMonad V C`. -/
 @[simp, grind =] lemma id_app (T : EnrichedMonad V C) (X : C) :
     (EnrichedMonadHom.toVNatTrans (𝟙 T)).app X = eId V (T.obj X) := rfl
+
 /-- Component of a composite morphism in `EnrichedMonad V C`. -/
 @[simp, grind =] lemma comp_app {T₁ T₂ T₃ : EnrichedMonad V C} (f : T₁ ⟶ T₂) (g : T₂ ⟶ T₃) (X : C) :
     (EnrichedMonadHom.toVNatTrans (f ≫ g)).app X =
@@ -1220,9 +1282,11 @@ def toForgetMonad (T : EnrichedMonad V C) : Monad (ForgetEnrichment V C) where
 @[simp, grind =] lemma toForgetMonad_toFunctor (T : EnrichedMonad V C) :
     (T.toForgetMonad : ForgetEnrichment V C ⥤ ForgetEnrichment V C) =
       T.toEnrichedFunctor.forget := rfl
+
 /-- Unit component of `T.toForgetMonad` at `ForgetEnrichment.of V X`. -/
 @[simp, grind =] lemma toForgetMonad_η_app (T : EnrichedMonad V C) (X : C) :
     T.toForgetMonad.η.app (ForgetEnrichment.of V X) = T.η.homApp X := rfl
+
 /-- Multiplication component of `T.toForgetMonad` at `ForgetEnrichment.of V X`. -/
 @[simp, grind =] lemma toForgetMonad_μ_app (T : EnrichedMonad V C) (X : C) :
     T.toForgetMonad.μ.app (ForgetEnrichment.of V X) = T.μ.homApp X := rfl
@@ -1387,6 +1451,7 @@ def EnrichedMonad.ofTypeMonad (M : Monad (Type v)) : EnrichedMonad (Type v) (Typ
   left_unit X := by ext ⟨⟩; exact M.left_unit X
   right_unit X := by ext ⟨⟩; exact M.right_unit X
   assoc X := by ext ⟨⟩; exact M.assoc X
+
 /-- The constant terminal `(Type 0)`-enriched monad sending every `X : Type 0` to `PUnit`. -/
 def terminalTypeEnrichedMonad : EnrichedMonad (Type 0) (Type 0) where
   obj _ := PUnit
@@ -1395,6 +1460,7 @@ def terminalTypeEnrichedMonad : EnrichedMonad (Type 0) (Type 0) where
   η := { app _ := ↾fun _ ↦ ↾fun _ ↦ PUnit.unit, naturality _ _ := rfl }
   μ := { app _ := ↾fun _ ↦ ↾fun _ ↦ PUnit.unit, naturality _ _ := rfl }
   left_unit _ := rfl; right_unit _ := rfl; assoc _ := rfl
+
 /-- `terminalTypeEnrichedMonad` is distinct from `EnrichedMonad.id (Type 0) (Type 0)`. -/
 theorem terminalTypeEnrichedMonad_ne_id :
     terminalTypeEnrichedMonad ≠ EnrichedMonad.id (Type 0) (Type 0) := by
@@ -1402,6 +1468,7 @@ theorem terminalTypeEnrichedMonad_ne_id :
   have hobj : PUnit = Bool := congrArg (fun M : EnrichedMonad (Type 0) (Type 0) ↦ M.obj Bool) h
   have hsub : Subsingleton Bool := hobj ▸ (inferInstance : Subsingleton PUnit)
   exact Bool.false_ne_true (hsub.elim false true)
+
 /-- Non-vacuity witness: there exist distinct `(Type 0)`-enriched monads on `Type 0`. -/
 theorem exists_ne_enrichedMonad_type :
     ∃ T : EnrichedMonad (Type 0) (Type 0), T ≠ EnrichedMonad.id (Type 0) (Type 0) :=

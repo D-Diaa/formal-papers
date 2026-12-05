@@ -64,7 +64,9 @@ namespace ProbabilityTheory
 section Helpers
 
 private noncomputable def bernsteinP (N : ℕ) : ℕ := Nat.floor ((N : ℝ) ^ (1 / 3 : ℝ))
+
 private noncomputable def bernsteinQ (N : ℕ) : ℕ := Nat.floor ((N : ℝ) ^ (1 / 4 : ℝ))
+
 private noncomputable def bernsteinK (N : ℕ) : ℕ := N / (bernsteinP N + bernsteinQ N)
 
 private lemma bernstein_params_asymptotics :

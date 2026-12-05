@@ -21,19 +21,17 @@ import TauCeti.MeasureTheory.Constructions.BorelSpace.Basic
 import TauCeti.MeasureTheory.Constructions.HaarToSphere
 
 /-!
-# Point-Source Initial-Value Problem, and Microlocal Smooth Gluing
+# Point-Source Initial-Value Problem and Microlocal Smooth Gluing
 
-This module formalizes the distributional retarded point-source initial-value problem, normalized
-radial-shell cylinder traces on spheres `S_R^2 × (-∞, T)`, global smooth-representative gluing via
-partitions of unity outside the wavefront projection, and integral step-wave assembly across
-Lebesgue-null arrival hypersurfaces:
+This module formalizes the distributional retarded point-source initial-value problem, global
+smooth-representative gluing via partitions of unity outside the wavefront projection, and
+integral step-wave assembly across Lebesgue-null arrival hypersurfaces:
 
 1. **Retarded Point-Source IVP (`IsPointSourceIVPSolution`)**: characterizes distributional
    solutions of `ℒ_{A,b} U = 4π H(t) δ(x - p)` vanishing on `{t < 0}`, proves the microlocal
    source-axis inclusion `sourceAxisWaveFront p ⊆ U.waveFrontSet` and non-vanishing `U ≠ 0`, and
    verifies the Euclidean fundamental solution `euclPointSourceDist p` unconditionally.
-   trace equality on `sphere 0 R × (-∞, T)` via normalized radial shell test functions
-3. **Global Microlocal Smooth Gluing & Arrival-Graph Assembly**:
+2. **Global Microlocal Smooth Gluing & Arrival-Graph Assembly**:
    `exists_real_smooth_ae_eq_of_forall_notMem_waveFrontSet` glues local smooth representatives on
    any open set disjoint from the wavefront projection of a locally integrable real distribution,
    `measure_arrivalGraph_eq_zero` shows the arrival hypersurface `{t = α(x)}` has Lebesgue measure

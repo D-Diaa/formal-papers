@@ -49,12 +49,15 @@ $\infty \mapsto (1, 0)$ and $(z : \mathbb{C}) \mapsto (z, 1)$. -/
 def onePointHomogCoord : OnePoint ℂ → Fin 2 → ℂ
   | OnePoint.infty => ![1, 0]
   | (z : ℂ) => ![z, 1]
+
 /-- Homogeneous coordinates of $\infty \in \mathrm{OnePoint}\, \mathbb{C}$ are $(1, 0)$. -/
 @[simp, grind =] theorem onePointHomogCoord_infty :
     onePointHomogCoord OnePoint.infty = ![1, 0] := rfl
+
 /-- Homogeneous coordinates of a finite point $(z : \mathbb{C})$ are $(z, 1)$. -/
 @[simp, grind =] theorem onePointHomogCoord_coe (z : ℂ) :
     onePointHomogCoord (z : OnePoint ℂ) = ![z, 1] := rfl
+
 /-- The second homogeneous coordinate of $p \in \mathrm{OnePoint}\, \mathbb{C}$ vanishes iff
 $p = \infty$. -/
 theorem onePointHomogCoord_one_eq_zero_iff (p : OnePoint ℂ) :
@@ -66,9 +69,11 @@ variable {E : Type*}
 $f \in \mathbb{C}[x_{i, 0}, x_{i, 1}]_{i \in E}$. -/
 def IsMultihomogOnePoint (d : E → ℕ) (f : MvPolynomial (E × Fin 2) ℂ) : Prop :=
   ∀ m ∈ f.support, ∀ i : E, m (i, 0) + m (i, 1) = d i
+
 /-- Definitional unfolding of `IsMultihomogOnePoint`. -/
 theorem isMultihomogOnePoint_def (d : E → ℕ) (f : MvPolynomial (E × Fin 2) ℂ) :
     IsMultihomogOnePoint d f = (∀ m ∈ f.support, ∀ i : E, m (i, 0) + m (i, 1) = d i) := rfl
+
 /-- Logical characterization of `IsMultihomogOnePoint`. -/
 @[simp, grind =] theorem isMultihomogOnePoint_iff (d : E → ℕ) (f : MvPolynomial (E × Fin 2) ℂ) :
     IsMultihomogOnePoint d f ↔ ∀ m ∈ f.support, ∀ i : E, m (i, 0) + m (i, 1) = d i := Iff.rfl
@@ -115,6 +120,7 @@ theorem add (hf : IsMultihomogOnePoint d f) (hg : IsMultihomogOnePoint d g) :
   classical
   exact fun m hm i ↦ (Finset.mem_union.mp (MvPolynomial.support_add hm)).elim
     (fun h ↦ hf m h i) (fun h ↦ hg m h i)
+
 /-- Product of multihomogeneous polynomials of multidegrees $d_1, d_2$. -/
 theorem mul (hf : IsMultihomogOnePoint d₁ f) (hg : IsMultihomogOnePoint d₂ g) :
     IsMultihomogOnePoint (d₁ + d₂) (f * g) := by
@@ -123,6 +129,7 @@ theorem mul (hf : IsMultihomogOnePoint d₁ f) (hg : IsMultihomogOnePoint d₂ g
   rcases Finset.mem_add.mp (MvPolynomial.support_mul f g hm) with ⟨m₁, hm₁, m₂, hm₂, rfl⟩
   simp only [Finsupp.add_apply, Pi.add_apply]
   have := hf m₁ hm₁ i; have := hg m₂ hm₂ i; omega
+
 /-- Scaling coordinate pair $i$ by $c_i$ multiplies a multidegree-$d$ polynomial by
 $\prod_i c_i^{d_i}$. -/
 theorem eval_scale [Fintype E] (hf : IsMultihomogOnePoint d f) (c : E → ℂ) (τ : E × Fin 2 → ℂ) :
@@ -145,25 +152,31 @@ end IsMultihomogOnePoint
 /-- Evaluation of $f \in \mathbb{C}[x_{i, 0}, x_{i, 1}]_{i \in E}$ at `onePointHomogCoord`. -/
 noncomputable def evalOnePointPi (f : MvPolynomial (E × Fin 2) ℂ) (y : E → OnePoint ℂ) : ℂ :=
   MvPolynomial.eval (fun iv : E × Fin 2 ↦ onePointHomogCoord (y iv.1) iv.2) f
+
 /-- Definitional unfolding of `evalOnePointPi`. -/
 theorem evalOnePointPi_def (f : MvPolynomial (E × Fin 2) ℂ) (y : E → OnePoint ℂ) :
     evalOnePointPi f y =
       MvPolynomial.eval (fun iv : E × Fin 2 ↦ onePointHomogCoord (y iv.1) iv.2) f := rfl
+
 /-- Evaluating the zero polynomial with `evalOnePointPi` gives `0`. -/
 @[simp, grind =] theorem evalOnePointPi_zero (y : E → OnePoint ℂ) :
     evalOnePointPi (0 : MvPolynomial (E × Fin 2) ℂ) y = 0 := map_zero _
+
 /-- Evaluating a constant polynomial `MvPolynomial.C c` with `evalOnePointPi` gives `c`. -/
 @[simp, grind =] theorem evalOnePointPi_C (c : ℂ) (y : E → OnePoint ℂ) :
     evalOnePointPi (MvPolynomial.C c) y = c := MvPolynomial.eval_C c
+
 /-- Evaluating an indeterminate `MvPolynomial.X (i, k)` with `evalOnePointPi` gives the
 `k`-th homogeneous coordinate of `y i`. -/
 @[simp, grind =] theorem evalOnePointPi_X (i : E) (k : Fin 2) (y : E → OnePoint ℂ) :
     evalOnePointPi (MvPolynomial.X (i, k)) y = onePointHomogCoord (y i) k :=
   MvPolynomial.eval_X (i, k)
+
 /-- `evalOnePointPi` is additive in the polynomial argument. -/
 @[simp, grind =] theorem evalOnePointPi_add (f g : MvPolynomial (E × Fin 2) ℂ)
     (y : E → OnePoint ℂ) : evalOnePointPi (f + g) y = evalOnePointPi f y + evalOnePointPi g y :=
   map_add _ f g
+
 /-- `evalOnePointPi` is multiplicative in the polynomial argument. -/
 @[simp, grind =] theorem evalOnePointPi_mul (f g : MvPolynomial (E × Fin 2) ℂ)
     (y : E → OnePoint ℂ) : evalOnePointPi (f * g) y = evalOnePointPi f y * evalOnePointPi g y :=
@@ -172,8 +185,10 @@ theorem evalOnePointPi_def (f : MvPolynomial (E × Fin 2) ℂ) (y : E → OnePoi
 /-- Standard affine chart on $\mathrm{OnePoint}\, \mathbb{C}$, sending $\infty \mapsto 0$ and
 $(z : \mathbb{C}) \mapsto z$. -/
 def onePointToComplex : OnePoint ℂ → ℂ | OnePoint.infty => 0 | (z : ℂ) => z
+
 /-- `onePointToComplex` sends $\infty$ to `0`. -/
 @[simp, grind =] theorem onePointToComplex_infty : onePointToComplex OnePoint.infty = 0 := rfl
+
 /-- `onePointToComplex` acts as the identity on finite points $(z : \mathbb{C})$. -/
 @[simp, grind =] theorem onePointToComplex_coe (z : ℂ) : onePointToComplex (z : OnePoint ℂ) = z :=
   rfl
@@ -181,8 +196,10 @@ def onePointToComplex : OnePoint ℂ → ℂ | OnePoint.infty => 0 | (z : ℂ) =
 /-- Inverse affine chart on $\mathrm{OnePoint}\, \mathbb{C}$, sending $\infty \mapsto 0$ and
 $(z : \mathbb{C}) \mapsto z^{-1}$. -/
 noncomputable def onePointInvChart : OnePoint ℂ → ℂ | OnePoint.infty => 0 | (z : ℂ) => z⁻¹
+
 /-- `onePointInvChart` sends $\infty$ to `0`. -/
 @[simp, grind =] theorem onePointInvChart_infty : onePointInvChart OnePoint.infty = 0 := rfl
+
 /-- `onePointInvChart` sends a finite point $(z : \mathbb{C})$ to $z^{-1}$. -/
 @[simp, grind =] theorem onePointInvChart_coe (z : ℂ) : onePointInvChart (z : OnePoint ℂ) = z⁻¹ :=
   rfl
@@ -291,11 +308,13 @@ def IsMultiprojZariskiClosed (Z : Set (E → OnePoint ℂ)) : Prop :=
   ∃ S : Set ((E → ℕ) × MvPolynomial (E × Fin 2) ℂ),
     (∀ p ∈ S, IsMultihomogOnePoint p.1 p.2) ∧
     Z = {y : E → OnePoint ℂ | ∀ p ∈ S, evalOnePointPi p.2 y = 0}
+
 /-- Definitional unfolding of `IsMultiprojZariskiClosed`. -/
 theorem isMultiprojZariskiClosed_def (Z : Set (E → OnePoint ℂ)) :
     IsMultiprojZariskiClosed Z = (∃ S : Set ((E → ℕ) × MvPolynomial (E × Fin 2) ℂ),
       (∀ p ∈ S, IsMultihomogOnePoint p.1 p.2) ∧
       Z = {y : E → OnePoint ℂ | ∀ p ∈ S, evalOnePointPi p.2 y = 0}) := rfl
+
 /-- Logical characterization of `IsMultiprojZariskiClosed`. -/
 @[simp, grind =] theorem isMultiprojZariskiClosed_iff (Z : Set (E → OnePoint ℂ)) :
     IsMultiprojZariskiClosed Z ↔ ∃ S : Set ((E → ℕ) × MvPolynomial (E × Fin 2) ℂ),
@@ -307,15 +326,18 @@ theorem IsMultiprojZariskiClosed.isClosed [Finite E] {Z : Set (E → OnePoint �
     (hZ : IsMultiprojZariskiClosed Z) : IsClosed Z := by
   obtain ⟨S, hS, rfl⟩ := hZ
   convert isClosed_biInter fun p hp ↦ (hS p hp).isClosed_zeroLocus using 1; ext; simp
+
 /-- $(\mathbb{P}^1(\mathbb{C}))^E$ is multiprojective Zariski-closed. -/
 theorem isMultiprojZariskiClosed_univ :
     IsMultiprojZariskiClosed (Set.univ : Set (E → OnePoint ℂ)) :=
   ⟨∅, fun _ h ↦ False.elim h, by ext; simp⟩
+
 /-- The zero locus of a multihomogeneous polynomial is multiprojective Zariski-closed. -/
 theorem isMultiprojZariskiClosed_zeroLocus {d : E → ℕ} {f : MvPolynomial (E × Fin 2) ℂ}
     (hf : IsMultihomogOnePoint d f) :
     IsMultiprojZariskiClosed {y : E → OnePoint ℂ | evalOnePointPi f y = 0} :=
   ⟨{(d, f)}, by rintro _ rfl; exact hf, by ext; simp⟩
+
 /-- Arbitrary intersections of multiprojective Zariski-closed sets are Zariski-closed. -/
 theorem isMultiprojZariskiClosed_sInter {𝒞 : Set (Set (E → OnePoint ℂ))}
     (h𝒞 : ∀ Z ∈ 𝒞, IsMultiprojZariskiClosed Z) : IsMultiprojZariskiClosed (⋂₀ 𝒞) := by
@@ -324,16 +346,19 @@ theorem isMultiprojZariskiClosed_sInter {𝒞 : Set (Set (E → OnePoint ℂ))}
   ext y; simp only [mem_sInter, mem_ofPred_eq, mem_iUnion, forall_exists_index]
   exact ⟨fun hy p Z hp ↦ (hSeq Z ▸ hy Z.1 Z.2) p hp,
     fun hy Z hZ ↦ by rw [show Z = _ from hSeq ⟨Z, hZ⟩]; exact fun p hp ↦ hy p ⟨Z, hZ⟩ hp⟩
+
 /-- Indexed intersections of multiprojective Zariski-closed sets are Zariski-closed. -/
 theorem isMultiprojZariskiClosed_iInter {ι : Sort*} {Z : ι → Set (E → OnePoint ℂ)}
     (hZ : ∀ i, IsMultiprojZariskiClosed (Z i)) : IsMultiprojZariskiClosed (⋂ i, Z i) := by
   rw [← sInter_range]; exact isMultiprojZariskiClosed_sInter fun _ ⟨i, hi⟩ ↦ hi ▸ hZ i
+
 /-- Binary intersection of multiprojective Zariski-closed sets is Zariski-closed. -/
 theorem isMultiprojZariskiClosed_inter {Z₁ Z₂ : Set (E → OnePoint ℂ)}
     (h₁ : IsMultiprojZariskiClosed Z₁) (h₂ : IsMultiprojZariskiClosed Z₂) :
     IsMultiprojZariskiClosed (Z₁ ∩ Z₂) := by
   rw [← sInter_pair]
   exact isMultiprojZariskiClosed_sInter fun _ h ↦ h.elim (fun h ↦ h ▸ h₁) (fun h ↦ h ▸ h₂)
+
 /-- Binary union of multiprojective Zariski-closed sets is Zariski-closed. -/
 theorem isMultiprojZariskiClosed_union {Z₁ Z₂ : Set (E → OnePoint ℂ)}
     (h₁ : IsMultiprojZariskiClosed Z₁) (h₂ : IsMultiprojZariskiClosed Z₂) :
@@ -351,12 +376,14 @@ theorem isMultiprojZariskiClosed_union {Z₁ Z₂ : Set (E → OnePoint ℂ)}
       refine Or.inr fun p₂ hp₂ ↦ ?_
       have hm := hy _ ⟨p₁, hp₁, p₂, hp₂, rfl⟩; rw [evalOnePointPi_mul] at hm
       exact (mul_eq_zero.mp hm).resolve_left hne
+
 /-- The coordinate hyperplane $\{y \mid y_i = \infty\}$ is multiprojective Zariski-closed. -/
 theorem isMultiprojZariskiClosed_coord_eq_infty (i : E) :
     IsMultiprojZariskiClosed {y : E → OnePoint ℂ | y i = OnePoint.infty} := by
   classical
   convert isMultiprojZariskiClosed_zeroLocus (isMultihomogOnePoint_X i 1) using 1
   ext y; simp [onePointHomogCoord_one_eq_zero_iff]
+
 /-- For any $F \subseteq E$, $\{y \mid \forall j \notin F,\, y_j = \infty\}$ is Zariski-closed. -/
 theorem isMultiprojZariskiClosed_coord_infty_set (F : Set E) :
     IsMultiprojZariskiClosed {y : E → OnePoint ℂ | ∀ j ∉ F, y j = OnePoint.infty} := by
@@ -404,11 +431,13 @@ nonempty, `IsMultiprojZariskiClosed`, and not covered by two proper Zariski-clos
 def IsIrreducibleMultiprojSubvariety (X : Set (E → OnePoint ℂ)) : Prop :=
   X.Nonempty ∧ IsMultiprojZariskiClosed X ∧ ∀ Z₁ Z₂,
     IsMultiprojZariskiClosed Z₁ → IsMultiprojZariskiClosed Z₂ → X ⊆ Z₁ ∪ Z₂ → X ⊆ Z₁ ∨ X ⊆ Z₂
+
 /-- Definitional unfolding of `IsIrreducibleMultiprojSubvariety`. -/
 theorem isIrreducibleMultiprojSubvariety_def (X : Set (E → OnePoint ℂ)) :
     IsIrreducibleMultiprojSubvariety X = (X.Nonempty ∧ IsMultiprojZariskiClosed X ∧ ∀ Z₁ Z₂,
       IsMultiprojZariskiClosed Z₁ → IsMultiprojZariskiClosed Z₂ →
       X ⊆ Z₁ ∪ Z₂ → X ⊆ Z₁ ∨ X ⊆ Z₂) := rfl
+
 /-- Logical characterization of `IsIrreducibleMultiprojSubvariety`. -/
 @[simp, grind =] theorem isIrreducibleMultiprojSubvariety_iff (X : Set (E → OnePoint ℂ)) :
     IsIrreducibleMultiprojSubvariety X ↔ X.Nonempty ∧ IsMultiprojZariskiClosed X ∧ ∀ Z₁ Z₂,
@@ -419,9 +448,11 @@ namespace IsIrreducibleMultiprojSubvariety
 variable {X Z₁ Z₂ : Set (E → OnePoint ℂ)}
 /-- Nonemptiness of an `IsIrreducibleMultiprojSubvariety`. -/
 theorem nonempty (h : IsIrreducibleMultiprojSubvariety X) : X.Nonempty := h.1
+
 /-- Multiprojective Zariski-closedness of an `IsIrreducibleMultiprojSubvariety`. -/
 theorem isMultiprojZariskiClosed (h : IsIrreducibleMultiprojSubvariety X) :
     IsMultiprojZariskiClosed X := h.2.1
+
 /-- Zariski-irreducibility covering property of an `IsIrreducibleMultiprojSubvariety`. -/
 theorem subset_or_subset (h : IsIrreducibleMultiprojSubvariety X)
     (hZ₁ : IsMultiprojZariskiClosed Z₁) (hZ₂ : IsMultiprojZariskiClosed Z₂)
@@ -474,6 +505,7 @@ theorem exists_nontrivial_isIrreducibleMultiprojSubvariety :
     ⟨⟨fun _ ↦ ((0 : ℂ) : OnePoint ℂ), mem_univ _⟩, ⟨fun _ ↦ OnePoint.infty, mem_univ _⟩,
       fun h ↦ OnePoint.coe_ne_infty 0 (congr_fun (congrArg Subtype.val h) 0)⟩,
     isIrreducibleMultiprojSubvariety_univ⟩
+
 /-- Negative nontrivial witness for `IsIrreducibleMultiprojSubvariety` on $E = \mathrm{Fin}\, 2$. -/
 theorem exists_nontrivial_not_isIrreducibleMultiprojSubvariety :
     ∃ (E : Type) (_ : Fintype E) (_ : Nontrivial E) (X : Set (E → OnePoint ℂ))
@@ -528,15 +560,20 @@ variable {X : Type u} [TopologicalSpace X] {d : ℕ} (S : AffineStratification.{
 
 /-- Set of stratum indices of complex dimension $k$. -/
 def strataOfDim (k : ℕ) : Set S.Index := {α : S.Index | S.stratDim α = k}
+
 /-- Definitional unfolding of `AffineStratification.strataOfDim`. -/
 theorem strataOfDim_def (k : ℕ) : S.strataOfDim k = {α : S.Index | S.stratDim α = k} := rfl
+
 /-- Membership characterization of `AffineStratification.strataOfDim`. -/
 @[simp, grind =] theorem mem_strataOfDim {k : ℕ} {α : S.Index} :
     α ∈ S.strataOfDim k ↔ S.stratDim α = k := Iff.rfl
+
 /-- Number of strata of complex dimension $k$. -/
 noncomputable def strataCount (k : ℕ) : ℕ := (S.strataOfDim k).ncard
+
 /-- Definitional unfolding of `AffineStratification.strataCount`. -/
 theorem strataCount_def (k : ℕ) : S.strataCount k = (S.strataOfDim k).ncard := rfl
+
 /-- Real vector space freely spanned by the $k$-dimensional strata of $S$. -/
 abbrev StrataSpace (k : ℕ) : Type v := S.strataOfDim k → ℝ
 
@@ -545,18 +582,21 @@ theorem finrank_strataSpace (k : ℕ) : Module.finrank ℝ (S.StrataSpace k) = S
   classical
   let _ : Fintype (S.strataOfDim k) := Fintype.ofFinite _
   rw [strataCount_def, ← Nat.card_coe_set_eq, Module.finrank_pi, Nat.card_eq_fintype_card]
+
 /-- The stratum count vanishes above the formal dimension $d$. -/
 theorem strataCount_eq_zero_of_gt {k : ℕ} (hk : d < k) : S.strataCount k = 0 := by
   have hemp : S.strataOfDim k = ∅ := by
     ext α; simp only [mem_strataOfDim, mem_empty_iff_false, iff_false]
     have := S.stratDim_le α; omega
   rw [strataCount_def, hemp, Set.ncard_empty]
+
 /-- With `Fintype S.Index`, `S.strataCount k` equals the cardinality of the filtered finset. -/
 theorem strataCount_eq_card_filter (k : ℕ) [Fintype S.Index]
     [DecidablePred fun α : S.Index ↦ S.stratDim α = k] :
     S.strataCount k = (Finset.univ.filter fun α : S.Index ↦ S.stratDim α = k).card := by
   let _ : Fintype (S.strataOfDim k) := Subtype.fintype fun α ↦ S.stratDim α = k
   rw [strataCount_def, Set.ncard_eq_toFinset_card']; congr 1; ext α; simp
+
 /-- Every stratum of an `AffineStratification` is nonempty. -/
 theorem strata_nonempty (α : S.Index) : (S.strata α).Nonempty := by
   obtain ⟨e⟩ := S.homeomorph_affine α; exact ⟨(e.symm 0).1, (e.symm 0).2⟩
@@ -582,6 +622,7 @@ theorem isLocallyClosed_strata [T2Space X] (α : S.Index) : IsLocallyClosed (S.s
     isOpen_iUnion fun x ↦ isOpen_iUnion fun hx ↦ hU_open x hx, isClosed_closure, ?_⟩
   ext y; exact ⟨fun hy ↦ ⟨mem_iUnion₂.mpr ⟨y, hy, hxU y hy⟩, subset_closure hy⟩,
     fun ⟨hyU, hycl⟩ ↦ by obtain ⟨x, hx, hyUx⟩ := mem_iUnion₂.mp hyU; exact hU_sub x hx ⟨hyUx, hycl⟩⟩
+
 /-- In a Hausdorff space, any dense stratum of an `AffineStratification` is open. -/
 theorem isOpen_of_closure_eq_univ [T2Space X] {α : S.Index}
     (hα : closure (S.strata α) = Set.univ) : IsOpen (S.strata α) := by
@@ -589,6 +630,7 @@ theorem isOpen_of_closure_eq_univ [T2Space X] {α : S.Index}
   have hVuniv : V = Set.univ :=
     subset_antisymm (subset_univ V) (hα ▸ closure_minimal (hUV ▸ inter_subset_right) hV)
   rw [hUV, hVuniv, inter_univ]; exact hU
+
 /-- In a Hausdorff space, an `AffineStratification` has at most one dense stratum. -/
 theorem eq_of_closure_eq_univ [T2Space X] {α β : S.Index}
     (hα : closure (S.strata α) = Set.univ) (hβ : closure (S.strata β) = Set.univ) : α = β := by
@@ -596,6 +638,7 @@ theorem eq_of_closure_eq_univ [T2Space X] {α β : S.Index}
   obtain ⟨x, hxα, hxβ⟩ := (dense_iff_closure_eq.mpr hβ).inter_open_nonempty
     (S.strata α) (S.isOpen_of_closure_eq_univ hα) (S.strata_nonempty α)
   exact Set.disjoint_left.mp (S.pairwiseDisjoint hne) hxα hxβ
+
 /-- Weak frontier inclusion: every stratum closure lies in the union of strata of at most its
 dimension. -/
 theorem frontier_closure_subset (α : S.Index) :
@@ -605,6 +648,7 @@ theorem frontier_closure_subset (α : S.Index) :
   · exact mem_iUnion₂.mpr ⟨α, le_rfl, hxa⟩
   · obtain ⟨β, hlt, hxβ⟩ := mem_iUnion₂.mp (S.frontier α ⟨hx, hxa⟩)
     exact mem_iUnion₂.mpr ⟨β, hlt.le, hxβ⟩
+
 /-- Every `k`-skeleton `⋃_{dim α ≤ k} S_α` of an `AffineStratification` is closed. -/
 theorem isClosed_biUnion_stratDim_le (k : ℕ) :
     IsClosed (⋃ (α : S.Index) (_ : S.stratDim α ≤ k), S.strata α) := by
@@ -617,6 +661,7 @@ theorem isClosed_biUnion_stratDim_le (k : ℕ) :
     exact mem_iUnion₂.mpr ⟨β, hβα.trans hα, hxβ⟩
   rw [heq]
   exact isClosed_iUnion_of_finite fun _ ↦ isClosed_closure
+
 /-- Every `AffineStratification` of a nonempty compact space has a `0`-dimensional stratum. -/
 theorem exists_stratDim_eq_zero_of_compact [CompactSpace X] [Nonempty X] :
     ∃ α : S.Index, S.stratDim α = 0 := by
@@ -650,6 +695,7 @@ theorem exists_stratDim_eq_zero_of_compact [CompactSpace X] [Nonempty X] :
   have hpos : 0 ≤ max R 0 + 1 := add_nonneg (le_max_right R 0) zero_le_one
   rw [Complex.norm_real, Real.norm_of_nonneg hpos] at hle
   exact (lt_add_of_le_of_pos (le_max_left R 0) zero_lt_one).not_ge hle
+
 /-- Every `AffineStratification` of a nonempty compact space has at least one `0`-dimensional
 stratum (`1 ≤ S.strataCount 0`). -/
 theorem one_le_strataCount_zero_of_compact [CompactSpace X] [Nonempty X] :
@@ -668,6 +714,7 @@ def IsAlgebraicAffineStratification {E : Type u} (X : Set (E → OnePoint ℂ)) 
   (∃ α₀ : S.Index, S.stratDim α₀ = d ∧ closure (S.strata α₀) = Set.univ) ∧
   (∀ α : S.Index, ∃ Z : Set (E → OnePoint ℂ),
     IsMultiprojZariskiClosed Z ∧ Subtype.val '' closure (S.strata α) = X ∩ Z)
+
 /-- Definitional unfolding of `IsAlgebraicAffineStratification`. -/
 theorem isAlgebraicAffineStratification_def {E : Type u} (X : Set (E → OnePoint ℂ)) (d : ℕ)
     (S : AffineStratification.{u, v} X d) :
@@ -675,6 +722,7 @@ theorem isAlgebraicAffineStratification_def {E : Type u} (X : Set (E → OnePoin
       (∃ α₀ : S.Index, S.stratDim α₀ = d ∧ closure (S.strata α₀) = Set.univ) ∧
       (∀ α : S.Index, ∃ Z : Set (E → OnePoint ℂ),
         IsMultiprojZariskiClosed Z ∧ Subtype.val '' closure (S.strata α) = X ∩ Z)) := rfl
+
 /-- Logical characterization of `IsAlgebraicAffineStratification`. -/
 @[simp, grind =] theorem isAlgebraicAffineStratification_iff {E : Type u}
     (X : Set (E → OnePoint ℂ)) (d : ℕ) (S : AffineStratification.{u, v} X d) :
@@ -688,14 +736,17 @@ variable {E : Type u} {X : Set (E → OnePoint ℂ)} {d : ℕ} {S : AffineStrati
 /-- Irreducibility of $X$ from `IsAlgebraicAffineStratification`. -/
 theorem isIrreducible (h : IsAlgebraicAffineStratification X d S) :
     IsIrreducibleMultiprojSubvariety X := h.1
+
 /-- Existence of a dense top-dimensional stratum from `IsAlgebraicAffineStratification`. -/
 theorem exists_dense_top_stratum (h : IsAlgebraicAffineStratification X d S) :
     ∃ α₀ : S.Index, S.stratDim α₀ = d ∧ closure (S.strata α₀) = Set.univ := h.2.1
+
 /-- Existence and uniqueness of the dense top-dimensional stratum. -/
 theorem exists_unique_top_stratum (h : IsAlgebraicAffineStratification X d S) :
     ∃! α₀ : S.Index, S.stratDim α₀ = d ∧ closure (S.strata α₀) = Set.univ := by
   obtain ⟨α₀, hdim, hcl⟩ := h.2.1
   exact ⟨α₀, ⟨hdim, hcl⟩, fun β ⟨_, hβcl⟩ ↦ S.eq_of_closure_eq_univ hβcl hcl⟩
+
 /-- Multiprojective Zariski-closedness in $X$ of each stratum closure. -/
 theorem exists_zariskiClosed_closure (h : IsAlgebraicAffineStratification X d S) (α : S.Index) :
     ∃ Z : Set (E → OnePoint ℂ),
@@ -707,6 +758,7 @@ end IsAlgebraicAffineStratification
 private lemma isClosed_p1StratumZero :
     IsClosed {x : (Set.univ : Set (Fin 1 → OnePoint ℂ)) | x.1 0 = OnePoint.infty} :=
   isClosed_eq ((continuous_apply 0).comp continuous_subtype_val) continuous_const
+
 private noncomputable def p1StratumZeroHomeomorph :
     ({x : (Set.univ : Set (Fin 1 → OnePoint ℂ)) | x.1 0 = OnePoint.infty} :
         Set (Set.univ : Set (Fin 1 → OnePoint ℂ))) ≃ₜ (Fin 0 → ℂ) where
@@ -716,6 +768,7 @@ private noncomputable def p1StratumZeroHomeomorph :
   right_inv _ := funext fun i ↦ Fin.elim0 i
   continuous_toFun := continuous_pi fun i ↦ Fin.elim0 i
   continuous_invFun := continuous_const
+
 private noncomputable def p1StratumOneHomeomorph :
     ({x : (Set.univ : Set (Fin 1 → OnePoint ℂ)) | x.1 0 ≠ OnePoint.infty} :
         Set (Set.univ : Set (Fin 1 → OnePoint ℂ))) ≃ₜ (Fin 1 → ℂ) where
@@ -755,6 +808,7 @@ def p1AffineStratification :
     · rw [isClosed_p1StratumZero.closure_eq, sdiff_self]; exact empty_subset _
     · rintro x ⟨_, hx⟩
       exact mem_iUnion₂.mpr ⟨(0 : Fin 2), Nat.zero_lt_one, not_ne_iff.mp hx⟩
+
 /-- Complex dimension of each stratum of `p1AffineStratification`. -/
 @[simp, grind =] theorem p1AffineStratification_stratDim (α : Fin 2) :
     p1AffineStratification.stratDim α = α.val := rfl

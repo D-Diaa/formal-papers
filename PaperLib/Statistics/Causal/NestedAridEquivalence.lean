@@ -404,8 +404,10 @@ in `isNestedMarkov_aridProjection_iff`. -/
 def cyclicBowGraphFinTwo : MixedGraph (Fin 2) where
   dir := ⟨fun u v ↦ u ≠ v⟩
   bidir := ⊤
+
 @[simp] private lemma cyclicBowGraphFinTwo_dir_adj (u v : Fin 2) :
     cyclicBowGraphFinTwo.dir.Adj u v ↔ u ≠ v := Iff.rfl
+
 @[simp] private lemma cyclicBowGraphFinTwo_bidir_adj (u v : Fin 2) :
     cyclicBowGraphFinTwo.bidir.Adj u v ↔ u ≠ v := by simp [cyclicBowGraphFinTwo]
 
@@ -423,6 +425,7 @@ private lemma isProbDist_correlatedFinTwoDist : IsProbDist correlatedFinTwoDist 
 
 private lemma induce_dir_adj {G : MixedGraph (Fin 2)} {S : Set (Fin 2)} {x y : S} :
     (G.induce S).dir.Adj x y ↔ G.dir.Adj x.1 y.1 := by rw [dir_induce, Digraph.induce_adj]
+
 private lemma induce_bidir_adj {G : MixedGraph (Fin 2)} {S : Set (Fin 2)} {x y : S} :
     (G.induce S).bidir.Adj x y ↔ G.bidir.Adj x.1 y.1 := by rw [bidir_induce]; rfl
 

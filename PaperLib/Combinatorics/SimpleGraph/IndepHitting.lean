@@ -176,9 +176,11 @@ theorem maxIndepFinsets_top [Fintype V] [DecidableEq V] [Nonempty V] :
 /-- The number of maximum independent sets of a finite simple graph `G`. -/
 @[expose]
 noncomputable def maxIndepCount [Finite V] (G : SimpleGraph V) : ℕ := G.maxIndepFinsets.card
+
 /-- Definitional expansion of `SimpleGraph.maxIndepCount`. -/
 theorem maxIndepCount_def [Finite V] (G : SimpleGraph V) :
     G.maxIndepCount = G.maxIndepFinsets.card := rfl
+
 /-- Every finite simple graph has `0 < G.maxIndepCount`. -/
 theorem maxIndepCount_pos [Finite V] (G : SimpleGraph V) : 0 < G.maxIndepCount :=
   Finset.card_pos.mpr G.maxIndepFinsets_nonempty
@@ -255,9 +257,11 @@ intersects every maximum independent set `I` of `G`. -/
 @[expose]
 def IsMaxIndepHittingSet [Finite V] (G : SimpleGraph V) (T : Finset V) : Prop :=
   ∀ I : Finset V, G.IsMaximumIndepSet I → ∃ v ∈ T, v ∈ I
+
 /-- Definitional expansion of `SimpleGraph.IsMaxIndepHittingSet`. -/
 theorem isMaxIndepHittingSet_def [Finite V] (G : SimpleGraph V) (T : Finset V) :
     G.IsMaxIndepHittingSet T = (∀ I : Finset V, G.IsMaximumIndepSet I → ∃ v ∈ T, v ∈ I) := rfl
+
 /-- Logical characterization of `SimpleGraph.IsMaxIndepHittingSet`. -/
 theorem isMaxIndepHittingSet_iff [Finite V] (G : SimpleGraph V) (T : Finset V) :
     G.IsMaxIndepHittingSet T ↔ ∀ I : Finset V, G.IsMaximumIndepSet I → ∃ v ∈ T, v ∈ I := Iff.rfl
@@ -343,9 +347,11 @@ on empty vertex types where no hitting set exists). -/
 @[expose]
 noncomputable def hittingNum [Finite V] (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | ∃ T : Finset V, G.IsMaxIndepHittingSet T ∧ T.card = k}
+
 /-- Definitional expansion of `SimpleGraph.hittingNum`. -/
 theorem hittingNum_def [Finite V] (G : SimpleGraph V) :
     G.hittingNum = sInf {k : ℕ | ∃ T : Finset V, G.IsMaxIndepHittingSet T ∧ T.card = k} := rfl
+
 /-- Every maximum-independent-set hitting set `T` of `G` satisfies `G.hittingNum ≤ T.card`. -/
 theorem IsMaxIndepHittingSet.hittingNum_le [Finite V] {G : SimpleGraph V} {T : Finset V}
     (hT : G.IsMaxIndepHittingSet T) : G.hittingNum ≤ T.card :=
@@ -878,9 +884,11 @@ large finite simple graph `G` with `α(G) ≥ c |V(G)|` admits a maximum-indepen
 of size `< δ |V(G)|`. -/
 @[expose]
 def BollobasErdosTuzaConjecture : Prop := HasSublinearHittingProperty (fun _ ↦ True)
+
 /-- Definitional expansion of `SimpleGraph.BollobasErdosTuzaConjecture`. -/
 theorem bollobasErdosTuzaConjecture_def :
     BollobasErdosTuzaConjecture = HasSublinearHittingProperty (fun _ ↦ True) := rfl
+
 /-- Explicit quantifier characterization of `SimpleGraph.BollobasErdosTuzaConjecture`. -/
 theorem bollobasErdosTuzaConjecture_iff :
     BollobasErdosTuzaConjecture ↔

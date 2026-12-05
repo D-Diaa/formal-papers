@@ -642,32 +642,44 @@ variable (B : BaseInterp L.withTypePreds M.toWithTypePreds W G)
 variable {Γ Δ : List (FiniteType L.Ground)} {σ : FiniteType L.Ground}
 
 @[simp] lemma iPosTypes_bot : B.iPosTypes (.bot : SrcFormula L Δ) = [] := rfl
+
 @[simp] lemma iPosTypes_eq (t u : SrcTerm L Δ σ) : B.iPosTypes (.eq t u) = [] := rfl
+
 lemma iPosTypes_rel (r : L.Rel) (args : SrcTermTuple L Δ (L.relArity r)) :
     B.iPosTypes (.rel r args) = B.posTypes (.inl r) := rfl
+
 @[simp] lemma iPosTypes_and (φ ψ : SrcFormula L Δ) :
     B.iPosTypes (φ.and ψ) = B.iPosTypes φ ++ B.iPosTypes ψ := rfl
+
 @[simp] lemma iPosTypes_imp (φ ψ : SrcFormula L Δ) :
     B.iPosTypes (φ.imp ψ) =
       funTuple (B.iPosTypes φ) (B.iPosTypes ψ) ++
         funTuple (B.iPosTypes φ ++ B.iNegTypes ψ) (starTuple (B.iNegTypes φ)) := rfl
+
 lemma iPosTypes_all (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.iPosTypes (.all σ φ) =
       funTuple (B.typePosTypes σ) (B.iPosTypes φ) ++
         funTuple (B.typePosTypes σ ++ B.iNegTypes φ) (starTuple (B.typeNegTypes σ)) := rfl
+
 lemma iPosTypes_ex (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.iPosTypes (.ex σ φ) = B.typePosTypes σ ++ B.iPosTypes φ := rfl
 
 @[simp] lemma iNegTypes_bot : B.iNegTypes (.bot : SrcFormula L Δ) = [] := rfl
+
 @[simp] lemma iNegTypes_eq (t u : SrcTerm L Δ σ) : B.iNegTypes (.eq t u) = [] := rfl
+
 lemma iNegTypes_rel (r : L.Rel) (args : SrcTermTuple L Δ (L.relArity r)) :
     B.iNegTypes (.rel r args) = B.negTypes (.inl r) := rfl
+
 @[simp] lemma iNegTypes_and (φ ψ : SrcFormula L Δ) :
     B.iNegTypes (φ.and ψ) = B.iNegTypes φ ++ B.iNegTypes ψ := rfl
+
 @[simp] lemma iNegTypes_imp (φ ψ : SrcFormula L Δ) :
     B.iNegTypes (φ.imp ψ) = B.iPosTypes φ ++ B.iNegTypes ψ := rfl
+
 lemma iNegTypes_all (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.iNegTypes (.all σ φ) = B.typePosTypes σ ++ B.iNegTypes φ := rfl
+
 lemma iNegTypes_ex (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.iNegTypes (.ex σ φ) = starTuple (B.typeNegTypes σ ++ B.iNegTypes φ) := rfl
 

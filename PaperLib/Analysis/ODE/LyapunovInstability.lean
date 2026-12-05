@@ -134,10 +134,12 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- Stable dichotomy bilinear form `∫ s in Ioi 0, ⟪exp (s • B) (P u), exp (s • B) (P v)⟫`. -/
 noncomputable def dichotomyStableBilin (B P : H →L[ℝ] H) (u v : H) : ℝ :=
   ∫ s in Set.Ioi (0 : ℝ), ⟪exp (s • B) (P u), exp (s • B) (P v)⟫_ℝ
+
 /-- Unstable dichotomy form `∫ s in Ioi 0, ⟪exp ((-s) • B) (u - P u), exp ((-s) • B) (v - P v)⟫`.
 -/
 noncomputable def dichotomyUnstableBilin (B P : H →L[ℝ] H) (u v : H) : ℝ :=
   ∫ s in Set.Ioi (0 : ℝ), ⟪exp ((-s) • B) (u - P u), exp ((-s) • B) (v - P v)⟫_ℝ
+
 /-- Chetaev dichotomy Lyapunov difference functional `Q_+(u) - Q_-(u)`. -/
 noncomputable def dichotomyLyapunovDiff (B P : H →L[ℝ] H) (u : H) : ℝ :=
   dichotomyUnstableBilin B P u u - dichotomyStableBilin B P u u
@@ -146,50 +148,67 @@ section BasicAPI
 variable (B P : H →L[ℝ] H)
 theorem dichotomyStableBilin_def (u v : H) : dichotomyStableBilin B P u v =
     ∫ s in Set.Ioi (0 : ℝ), ⟪exp (s • B) (P u), exp (s • B) (P v)⟫_ℝ := rfl
+
 theorem dichotomyUnstableBilin_def (u v : H) : dichotomyUnstableBilin B P u v =
     ∫ s in Set.Ioi (0 : ℝ), ⟪exp ((-s) • B) (u - P u), exp ((-s) • B) (v - P v)⟫_ℝ := rfl
+
 theorem dichotomyLyapunovDiff_def (u : H) : dichotomyLyapunovDiff B P u =
     dichotomyUnstableBilin B P u u - dichotomyStableBilin B P u u := rfl
+
 /-- The unstable dichotomy form for `(B, P)` equals the stable dichotomy form for `(-B, id - P)`. -/
 theorem dichotomyUnstableBilin_eq_stable (u v : H) : dichotomyUnstableBilin B P u v =
     dichotomyStableBilin (-B) (ContinuousLinearMap.id ℝ H - P) u v := by
   simp only [dichotomyUnstableBilin_def, dichotomyStableBilin_def, smul_neg, ← neg_smul,
     sub_apply, ContinuousLinearMap.id_apply]
+
 theorem dichotomyStableBilin_symm (u v : H) :
     dichotomyStableBilin B P u v = dichotomyStableBilin B P v u := by
   simp only [dichotomyStableBilin_def, real_inner_comm]
+
 theorem dichotomyUnstableBilin_symm (u v : H) :
     dichotomyUnstableBilin B P u v = dichotomyUnstableBilin B P v u := by
   simp only [dichotomyUnstableBilin_eq_stable, dichotomyStableBilin_symm]
+
 @[simp, grind =] theorem dichotomyStableBilin_zero_left (v : H) :
     dichotomyStableBilin B P 0 v = 0 := by simp [dichotomyStableBilin_def]
+
 @[simp, grind =] theorem dichotomyStableBilin_zero_right (u : H) :
     dichotomyStableBilin B P u 0 = 0 := by simp [dichotomyStableBilin_def]
+
 @[simp, grind =] theorem dichotomyUnstableBilin_zero_left (v : H) :
     dichotomyUnstableBilin B P 0 v = 0 := by rw [dichotomyUnstableBilin_eq_stable]; simp
+
 @[simp, grind =] theorem dichotomyUnstableBilin_zero_right (u : H) :
     dichotomyUnstableBilin B P u 0 = 0 := by rw [dichotomyUnstableBilin_eq_stable]; simp
+
 @[simp, grind =] theorem dichotomyLyapunovDiff_zero :
     dichotomyLyapunovDiff B P 0 = 0 := by simp [dichotomyLyapunovDiff_def]
+
 @[simp, grind =] theorem dichotomyStableBilin_smul_left (a : ℝ) (u v : H) :
     dichotomyStableBilin B P (a • u) v = a * dichotomyStableBilin B P u v := by
   simp only [dichotomyStableBilin_def, map_smul, real_inner_smul_left, integral_const_mul]
+
 @[simp, grind =] theorem dichotomyStableBilin_smul_right (a : ℝ) (u v : H) :
     dichotomyStableBilin B P u (a • v) = a * dichotomyStableBilin B P u v := by
   rw [dichotomyStableBilin_symm, dichotomyStableBilin_smul_left, dichotomyStableBilin_symm]
+
 @[simp, grind =] theorem dichotomyUnstableBilin_smul_left (a : ℝ) (u v : H) :
     dichotomyUnstableBilin B P (a • u) v = a * dichotomyUnstableBilin B P u v := by
   simp only [dichotomyUnstableBilin_eq_stable, dichotomyStableBilin_smul_left]
+
 @[simp, grind =] theorem dichotomyUnstableBilin_smul_right (a : ℝ) (u v : H) :
     dichotomyUnstableBilin B P u (a • v) = a * dichotomyUnstableBilin B P u v := by
   simp only [dichotomyUnstableBilin_eq_stable, dichotomyStableBilin_smul_right]
+
 @[simp, grind =] theorem dichotomyLyapunovDiff_smul (a : ℝ) (u : H) :
     dichotomyLyapunovDiff B P (a • u) = a ^ 2 * dichotomyLyapunovDiff B P u := by
   simp [dichotomyLyapunovDiff_def]; ring
+
 /-- Nonnegativity of `u ↦ dichotomyStableBilin B P u u`. -/
 theorem dichotomyStableBilin_self_nonneg (u : H) : 0 ≤ dichotomyStableBilin B P u u := by
   simpa only [dichotomyStableBilin_def, real_inner_self_eq_norm_sq] using
     setIntegral_nonneg measurableSet_Ioi fun _ _ ↦ sq_nonneg _
+
 /-- Nonnegativity of `u ↦ dichotomyUnstableBilin B P u u`. -/
 theorem dichotomyUnstableBilin_self_nonneg (u : H) : 0 ≤ dichotomyUnstableBilin B P u u :=
   dichotomyUnstableBilin_eq_stable B P u u ▸ dichotomyStableBilin_self_nonneg _ _ u

@@ -8,12 +8,11 @@ public import PaperLib.Probability.JumpDirichletHeatKernel.JumpTentCutoff
 public import PaperLib.Probability.JumpDirichletHeatKernel.BombieriGiusti
 
 /-!
-# Elliptic De Giorgi Iteration, Logarithmic Density Lemma, and Hölder Oscillation Decay
+# Elliptic De Giorgi Iteration
 
 Establishes the scale-invariant elliptic De Giorgi smallness-implies-boundedness lemma
-(`elliptic_degiorgi_smallness`), the elliptic logarithmic density estimate
-(`elliptic_log_density`), and geometric Hölder oscillation decay (`elliptic_oscillation_decay`)
-for bounded elliptic weak solutions `IsEllipticWeakSol hadm D u_fn g_fn M_u M_g`.
+(`elliptic_degiorgi_smallness`) for bounded elliptic weak solutions
+`IsEllipticWeakSol hadm D u_fn g_fn M_u M_g`.
 -/
 
 @[expose] public section

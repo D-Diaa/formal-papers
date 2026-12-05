@@ -61,14 +61,17 @@ variable {L : Language.{u, v}}
 /-- Class `K` has HP: every finitely generated structure embedding into a member lies in `K`. -/
 def HasHereditaryProperty (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∀ M : Bundled.{w} L.Structure, M ∈ K → L.age M ⊆ K
+
 /-- Definitional unfolding of `HasHereditaryProperty`. -/
 theorem hasHereditaryProperty_def (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     HasHereditaryProperty L K = (∀ M : Bundled.{w} L.Structure, M ∈ K → L.age M ⊆ K) := by
   unfold HasHereditaryProperty; rfl
+
 /-- Equivalence between `HasHereditaryProperty` and `FirstOrder.Language.Hereditary`. -/
 theorem hasHereditaryProperty_iff_hereditary (L : Language.{u, v})
     (K : Set (Bundled.{w} L.Structure)) : HasHereditaryProperty L K ↔ Language.Hereditary K :=
   Iff.rfl
+
 /-- Explicit embedding characterization of `HasHereditaryProperty`. -/
 theorem hasHereditaryProperty_iff (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     HasHereditaryProperty L K ↔ ∀ ⦃M N : Bundled.{w} L.Structure⦄,
@@ -78,13 +81,16 @@ theorem hasHereditaryProperty_iff (L : Language.{u, v}) (K : Set (Bundled.{w} L.
 /-- Class `K` satisfies the joint embedding property (JEP). -/
 def HasJointEmbedding (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) : Prop :=
   Language.JointEmbedding K
+
 /-- Definitional unfolding of `HasJointEmbedding`. -/
 theorem hasJointEmbedding_def (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     HasJointEmbedding L K = Language.JointEmbedding K := by unfold HasJointEmbedding; rfl
+
 /-- Equivalence between `HasJointEmbedding` and `FirstOrder.Language.JointEmbedding`. -/
 theorem hasJointEmbedding_iff_jointEmbedding (L : Language.{u, v})
     (K : Set (Bundled.{w} L.Structure)) : HasJointEmbedding L K ↔ Language.JointEmbedding K :=
   Iff.rfl
+
 /-- Explicit embedding characterization of `HasJointEmbedding`. -/
 theorem hasJointEmbedding_iff (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     HasJointEmbedding L K ↔ ∀ ⦃M N : Bundled.{w} L.Structure⦄,
@@ -94,13 +100,16 @@ theorem hasJointEmbedding_iff (L : Language.{u, v}) (K : Set (Bundled.{w} L.Stru
 /-- Class `K` satisfies the amalgamation property (AP). -/
 def HasAmalgamationProperty (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) : Prop :=
   Language.Amalgamation K
+
 /-- Definitional unfolding of `HasAmalgamationProperty`. -/
 theorem hasAmalgamationProperty_def (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     HasAmalgamationProperty L K = Language.Amalgamation K := by unfold HasAmalgamationProperty; rfl
+
 /-- Equivalence between `HasAmalgamationProperty` and `FirstOrder.Language.Amalgamation`. -/
 theorem hasAmalgamationProperty_iff_amalgamation (L : Language.{u, v})
     (K : Set (Bundled.{w} L.Structure)) :
     HasAmalgamationProperty L K ↔ Language.Amalgamation K := Iff.rfl
+
 /-- Explicit commuting-square characterization of `HasAmalgamationProperty`. -/
 theorem hasAmalgamationProperty_iff (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     HasAmalgamationProperty L K ↔
@@ -114,18 +123,21 @@ def IsFraisseClass (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) : P
   K.Nonempty ∧ (∀ M : Bundled.{w} L.Structure, M ∈ K → Structure.FG L M) ∧
     (Quotient.mk' '' K).Countable ∧ HasHereditaryProperty L K ∧
     HasJointEmbedding L K ∧ HasAmalgamationProperty L K
+
 /-- Definitional unfolding of `IsFraisseClass`. -/
 theorem isFraisseClass_def (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     IsFraisseClass L K = (K.Nonempty ∧
       (∀ M : Bundled.{w} L.Structure, M ∈ K → Structure.FG L M) ∧
       (Quotient.mk' '' K).Countable ∧ HasHereditaryProperty L K ∧
       HasJointEmbedding L K ∧ HasAmalgamationProperty L K) := by unfold IsFraisseClass; rfl
+
 /-- Expanded characterization of `IsFraisseClass`. -/
 theorem isFraisseClass_iff (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     IsFraisseClass L K ↔ K.Nonempty ∧
       (∀ M : Bundled.{w} L.Structure, M ∈ K → Structure.FG L M) ∧
       (Quotient.mk' '' K).Countable ∧ HasHereditaryProperty L K ∧
       HasJointEmbedding L K ∧ HasAmalgamationProperty L K := Iff.rfl
+
 /-- Equivalence between `IsFraisseClass L K` and `FirstOrder.Language.IsFraisse K`. -/
 theorem isFraisseClass_iff_isFraisse (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     IsFraisseClass L K ↔ Language.IsFraisse K :=
@@ -136,12 +148,15 @@ theorem isFraisseClass_iff_isFraisse (L : Language.{u, v}) (K : Set (Bundled.{w}
 /-- Structure `M` is ultrahomogeneous if FG substructure embeddings extend to `M ≃[L] M`. -/
 def IsUltrahomogeneous (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   Language.IsUltrahomogeneous L M
+
 /-- Definitional unfolding of `IsUltrahomogeneous`. -/
 theorem isUltrahomogeneous_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsUltrahomogeneous L M = Language.IsUltrahomogeneous L M := by unfold IsUltrahomogeneous; rfl
+
 /-- Equivalence between `IsUltrahomogeneous L M` and `FirstOrder.Language.IsUltrahomogeneous`. -/
 theorem isUltrahomogeneous_iff_lang (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsUltrahomogeneous L M ↔ Language.IsUltrahomogeneous L M := Iff.rfl
+
 /-- Explicit substructure-embedding characterization of `IsUltrahomogeneous`. -/
 theorem isUltrahomogeneous_iff (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsUltrahomogeneous L M ↔ ∀ (S : L.Substructure M) (_ : S.FG) (f : S ↪[L] M),
@@ -150,10 +165,12 @@ theorem isUltrahomogeneous_iff (L : Language.{u, v}) (M : Type w) [L.Structure M
 /-- Class `K` of bundled `L`-structures is closed under `L`-isomorphism. -/
 def IsIsoClosed (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∀ ⦃M N : Bundled.{w} L.Structure⦄, M ∈ K → Nonempty (M ≃[L] N) → N ∈ K
+
 /-- Definitional unfolding of `IsIsoClosed`. -/
 theorem isIsoClosed_def (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     IsIsoClosed L K = (∀ ⦃M N : Bundled.{w} L.Structure⦄, M ∈ K → Nonempty (M ≃[L] N) → N ∈ K) := by
   unfold IsIsoClosed; rfl
+
 /-- Equivalence characterization of `IsIsoClosed`. -/
 theorem isIsoClosed_iff (L : Language.{u, v}) (K : Set (Bundled.{w} L.Structure)) :
     IsIsoClosed L K ↔ ∀ ⦃M N : Bundled.{w} L.Structure⦄, M ∈ K → Nonempty (M ≃[L] N) → N ∈ K :=
@@ -279,27 +296,35 @@ theorem HasHereditaryProperty.congr_equiv (hiso₁ : IsIsoClosed L K₁) (hiso�
 
 /-- Nonemptiness of a Fraïssé class. -/
 theorem IsFraisseClass.nonempty (hK : IsFraisseClass L K) : K.Nonempty := hK.1
+
 /-- Every member of a Fraïssé class is finitely generated. -/
 theorem IsFraisseClass.fg (hK : IsFraisseClass L K)
     {M : Bundled.{w} L.Structure} (hM : M ∈ K) : Structure.FG L M := hK.2.1 M hM
+
 /-- Essential countability of a Fraïssé class. -/
 theorem IsFraisseClass.essentiallyCountable (hK : IsFraisseClass L K) :
     (Quotient.mk' '' K).Countable := hK.2.2.1
+
 /-- Hereditary property of a Fraïssé class. -/
 theorem IsFraisseClass.hereditary (hK : IsFraisseClass L K) : HasHereditaryProperty L K :=
     hK.2.2.2.1
+
 /-- Joint embedding property of a Fraïssé class. -/
 theorem IsFraisseClass.jointEmbedding (hK : IsFraisseClass L K) : HasJointEmbedding L K :=
   hK.2.2.2.2.1
+
 /-- Amalgamation property of a Fraïssé class. -/
 theorem IsFraisseClass.amalgamation (hK : IsFraisseClass L K) : HasAmalgamationProperty L K :=
   hK.2.2.2.2.2
+
 /-- Convert `IsFraisseClass L K` to `FirstOrder.Language.IsFraisse K`. -/
 theorem IsFraisseClass.isFraisse (hK : IsFraisseClass L K) : Language.IsFraisse K :=
   (isFraisseClass_iff_isFraisse L K).mp hK
+
 /-- Convert `FirstOrder.Language.IsFraisse K` to `IsFraisseClass L K`. -/
 theorem IsFraisseClass.of_isFraisse (hK : Language.IsFraisse K) : IsFraisseClass L K :=
   (isFraisseClass_iff_isFraisse L K).mpr hK
+
 /-- Every Fraïssé class is closed under `L`-isomorphism. -/
 theorem IsFraisseClass.isIsoClosed (hK : IsFraisseClass L K) : IsIsoClosed L K :=
   hK.hereditary.isIsoClosed_of_fg fun _ hM ↦ hK.fg hM
@@ -577,10 +602,12 @@ open scoped Cardinal
 /-- The class of finite linear orders in universe `w`, regarded as `Language.order` structures. -/
 def finiteLinearOrderClass : Set (Bundled.{w} Language.order.Structure) :=
   {M | Finite M ∧ M ⊨ Language.order.linearOrderTheory}
+
 /-- Definitional unfolding of `finiteLinearOrderClass`. -/
 theorem finiteLinearOrderClass_def :
     finiteLinearOrderClass.{w} = {M : Bundled.{w} Language.order.Structure |
       Finite M ∧ M ⊨ Language.order.linearOrderTheory} := by unfold finiteLinearOrderClass; rfl
+
 /-- Membership characterization for `finiteLinearOrderClass`. -/
 @[simp] theorem mem_finiteLinearOrderClass_iff (M : Bundled.{w} Language.order.Structure) :
     M ∈ finiteLinearOrderClass.{w} ↔ Finite M ∧ M ⊨ Language.order.linearOrderTheory := by
@@ -589,11 +616,13 @@ theorem finiteLinearOrderClass_def :
 /-- The class of finite nonempty linear orders in universe `w`. -/
 def finiteNonemptyLinearOrderClass : Set (Bundled.{w} Language.order.Structure) :=
   {M | Finite M ∧ Nonempty M ∧ M ⊨ Language.order.linearOrderTheory}
+
 /-- Definitional unfolding of `finiteNonemptyLinearOrderClass`. -/
 theorem finiteNonemptyLinearOrderClass_def :
     finiteNonemptyLinearOrderClass.{w} = {M : Bundled.{w} Language.order.Structure |
       Finite M ∧ Nonempty M ∧ M ⊨ Language.order.linearOrderTheory} := by
   unfold finiteNonemptyLinearOrderClass; rfl
+
 /-- Membership characterization for `finiteNonemptyLinearOrderClass`. -/
 theorem mem_finiteNonemptyLinearOrderClass_iff (M : Bundled.{w} Language.order.Structure) :
     M ∈ finiteNonemptyLinearOrderClass.{w} ↔
@@ -929,10 +958,12 @@ section RadoGraphSection
 /-- The class of finite simple graphs in universe `w`. -/
 def finiteSimpleGraphClass : Set (Bundled.{w} Language.graph.Structure) :=
   {G | Finite G ∧ G ⊨ Language.Theory.simpleGraph}
+
 /-- Definitional unfolding of `finiteSimpleGraphClass`. -/
 theorem finiteSimpleGraphClass_def :
     finiteSimpleGraphClass.{w} = {G : Bundled.{w} Language.graph.Structure |
       Finite G ∧ G ⊨ Language.Theory.simpleGraph} := by unfold finiteSimpleGraphClass; rfl
+
 /-- Membership characterization for `finiteSimpleGraphClass`. -/
 @[simp] theorem mem_finiteSimpleGraphClass_iff (G : Bundled.{w} Language.graph.Structure) :
     G ∈ finiteSimpleGraphClass.{w} ↔ Finite G ∧ G ⊨ Language.Theory.simpleGraph := by
@@ -1203,10 +1234,12 @@ section Witnesses
 
 /-- The class of finite pure sets (structures in `Language.empty`) in universe `w`. -/
 def finiteEmptyClass : Set (Bundled.{w} Language.empty.Structure) := {S | Finite S}
+
 /-- Definitional unfolding of `finiteEmptyClass`. -/
 theorem finiteEmptyClass_def :
     finiteEmptyClass.{w} = {S : Bundled.{w} Language.empty.Structure | Finite S} := by
   unfold finiteEmptyClass; rfl
+
 /-- Membership characterization for `finiteEmptyClass`. -/
 @[simp] theorem mem_finiteEmptyClass_iff (S : Bundled.{w} Language.empty.Structure) :
     S ∈ finiteEmptyClass.{w} ↔ Finite S := by rw [finiteEmptyClass_def]; rfl
@@ -1281,6 +1314,7 @@ theorem nat_order_age_fraisse_not_ultrahomogeneous :
 @[expose] def constBoolLang : Language.{0, 0} where
   Functions | 0 => Unit | _ => Empty
   Relations | 1 => Unit | _ => Empty
+
 /-- Definitional unfolding of `constBoolLang`. -/
 theorem constBoolLang_def :
     constBoolLang = ⟨fun | 0 => Unit | _ => Empty, fun | 1 => Unit | _ => Empty⟩ := by
@@ -1290,12 +1324,14 @@ theorem constBoolLang_def :
 def constBoolUniformClass : Set (Bundled.{0} constBoolLang.Structure) :=
   {M | Finite M ∧ ((∀ x : M, RelMap (L := constBoolLang) (n := 1) () ![x]) ∨
     (∀ x : M, ¬ RelMap (L := constBoolLang) (n := 1) () ![x]))}
+
 /-- Definitional unfolding of `constBoolUniformClass`. -/
 theorem constBoolUniformClass_def :
     constBoolUniformClass = {M : Bundled.{0} constBoolLang.Structure | Finite M ∧
       ((∀ x : M, RelMap (L := constBoolLang) (n := 1) () ![x]) ∨
         (∀ x : M, ¬ RelMap (L := constBoolLang) (n := 1) () ![x]))} := by
   unfold constBoolUniformClass; rfl
+
 /-- Membership characterization for `constBoolUniformClass`. -/
 theorem mem_constBoolUniformClass_iff (M : Bundled.{0} constBoolLang.Structure) :
     M ∈ constBoolUniformClass ↔ Finite M ∧

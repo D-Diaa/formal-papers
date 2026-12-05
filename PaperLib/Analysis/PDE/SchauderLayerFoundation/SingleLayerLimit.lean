@@ -63,18 +63,26 @@ open TauCeti (HolderSpace)
 open scoped BigOperators ContDiff ENNReal NNReal RealInnerProductSpace
 
 private abbrev Rn (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev surfM {n : ℕ} (Ω : Set (Rn n)) := euclideanSurfaceMeasure Ω
+
 private abbrev Df (n : ℕ) := fderiv ℝ (laplaceFundamentalSolution n)
+
 private abbrev HS {n : ℕ} (α : ℝ≥0) (Ω : Set (Rn n)) := HolderSpace α (frontier Ω) ℝ
+
 private abbrev Ck1 {n : ℕ} (α : ℝ≥0) (Ω : Set (Rn n)) := IsBoundedCkHolderDomain 1 (α : ℝ) Ω
 
 private def kConst (n : ℕ) : ℝ := ((n : ℝ) * volume.real (ball (0 : Rn n) 1))⁻¹
+
 private lemma kConst_pos {n : ℕ} (hn : 1 ≤ n) : 0 < kConst n :=
   inv_pos.mpr (mul_pos (by exact_mod_cast hn) (TauCeti.volume_real_unitBall_pos n))
+
 private lemma rpow_add_eq {x a b c : ℝ} (hx : 0 < x) (h : a + b = c) : x ^ a * x ^ b = x ^ c := by
   rw [← Real.rpow_add hx, h]
+
 private lemma aemC {A B : Type*} [MeasurableSpace A] [TopologicalSpace B] {σ : Measure A}
     {b : B} : AEStronglyMeasurable (fun _ : A ↦ b) σ := aestronglyMeasurable_const
+
 private lemma tri_nrm {E : Type*} [SeminormedAddCommGroup E] (a b c : E) :
     ‖a - c‖ ≤ ‖a - b‖ + ‖b - c‖ := norm_sub_le_norm_sub_add_norm_sub a b c
 
@@ -83,28 +91,35 @@ variable {n : ℕ} {α : ℝ≥0} {Ω : Set (EuclideanSpace ℝ (Fin n))}
 
 private lemma ae_surf {P : Rn n → Prop} (hP : ∀ y ∈ frontier Ω, P y) : ∀ᵐ y ∂(surfM Ω), P y :=
   ae_surface_of_frontier hP
+
 private lemma ae_ne_surf (hn : 2 ≤ n) (hΩ : IsBoundedLipschitzDomain Ω) (p : Rn n) :
     ∀ᵐ y ∂(surfM Ω), y ≠ p := by rw [ae_iff]; simpa using surfaceMeasure_singleton_eq_zero hn hΩ p
+
 private lemma abs_apply_le (μ : HS α Ω) (z : frontier Ω) : |μ z| ≤ ‖μ‖ := by
   simpa [Real.norm_eq_abs] using HolderSpace.norm_apply_le μ z
+
 private lemma abs_sub_le_holder (μ : HS α Ω) (z₁ z₂ : frontier Ω) :
     |μ z₁ - μ z₂| ≤ ‖μ‖ * ‖z₁.1 - z₂.1‖ ^ (α : ℝ) := by
   have h := (HolderSpace.holderWith_nnnorm μ).dist_le z₁ z₂
   rwa [Real.dist_eq, Subtype.dist_eq, dist_eq_norm] at h
+
 private lemma ae_extFrontier_bd (μ : HS α Ω) :
     AEStronglyMeasurable (extFrontierFun Ω fun w ↦ μ w) (surfM Ω) ∧
       ∀ᵐ y ∂(surfM Ω), |extFrontierFun Ω (fun w ↦ μ w) y| ≤ ‖μ‖ :=
   ⟨aestronglyMeasurable_extFrontierFun_of_continuous μ.continuous, ae_surf fun y hy ↦ by
     rw [extFrontierFun_of_mem _ hy]; exact abs_apply_le μ ⟨y, hy⟩⟩
+
 private lemma holder_nrm (hn : 3 ≤ n) (hα₁ : (α : ℝ) < 1) (hΩ : Ck1 α Ω) :
     ∃ K_ν : ℝ≥0, HolderOnWith K_ν α (c1OutwardNormal (by omega : 0 < n) Ω) (frontier Ω) :=
   holderOnWith_c1OutwardNormal_of_isBoundedCkHolderDomain hα₁.le hΩ
+
 private lemma glob_rpow (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1) (hΩ : Ck1 α Ω) :
     ∃ C : ℝ, 0 < C ∧ ∀ x : Rn n,
       Integrable (fun y ↦ ‖x - y‖ ^ (-((n : ℝ) - 1 - (α : ℝ)))) (surfM Ω) ∧
       ∫ y, ‖x - y‖ ^ (-((n : ℝ) - 1 - (α : ℝ))) ∂(surfM Ω) ≤ C := by
   have h3n : (3 : ℝ) ≤ n := Nat.cast_le.mpr hn; exact integrable_norm_sub_rpow_neg_surfaceMeasure
     (by omega : 2 ≤ n) hΩ.isBoundedLipschitzDomain (by linarith) (by linarith)
+
 private lemma abs_fderiv_laplace_le (hn : 3 ≤ n) (x v : Rn n) :
     |Df n x v| ≤ kConst n * ‖x‖ ^ (1 - (n : ℝ)) * ‖v‖ := by
   rw [← Real.norm_eq_abs]
@@ -113,6 +128,7 @@ private lemma abs_fderiv_laplace_le (hn : 3 ≤ n) (x v : Rn n) :
   · subst hx; dsimp only [Df]; rw [fderiv_laplaceFundamentalSolution_eq_zero_of_zero (by omega),
       norm_zero]; exact mul_nonneg (kConst_pos (by omega)).le (Real.rpow_nonneg (norm_nonneg _) _)
   · dsimp only [Df]; rw [norm_fderiv_laplaceFundamentalSolution (by omega) hx]; rfl
+
 private lemma aem_fderiv_laplace_arg (hn : 3 ≤ n) (x : Rn n) {v : Rn n → Rn n}
     {σ : Measure (Rn n)} (hv : AEStronglyMeasurable v σ) :
     AEStronglyMeasurable (fun y ↦ Df n (x - y) (v y)) σ := by
@@ -121,12 +137,14 @@ private lemma aem_fderiv_laplace_arg (hn : 3 ≤ n) (x : Rn n) {v : Rn n → Rn 
   exact (measurable_const.mul ((continuous_const.sub continuous_id).norm.measurable.pow_const
     _)).aestronglyMeasurable.mul (continuous_inner.comp_aestronglyMeasurable
       ((continuous_const.sub continuous_id).aestronglyMeasurable.prodMk hv))
+
 private lemma norm_sub_nrm_le (hn : 3 ≤ n) {K_ν : ℝ≥0}
     (hK_ν : HolderOnWith K_ν α (c1OutwardNormal (by omega : 0 < n) Ω) (frontier Ω)) {y z : Rn n}
     (hy : y ∈ frontier Ω) (hz : z ∈ frontier Ω) :
     ‖c1OutwardNormal (by omega : 0 < n) Ω y - c1OutwardNormal (by omega : 0 < n) Ω z‖ ≤
       (K_ν : ℝ) * ‖z - y‖ ^ (α : ℝ) := by
   have h := hK_ν.dist_le hy hz; rwa [dist_eq_norm, dist_eq_norm, norm_sub_rev y z] at h
+
 private lemma abs_one_sub_inner_nrm_le (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {K_ν : ℝ≥0}
     (hK_ν : HolderOnWith K_ν α (c1OutwardNormal (by omega : 0 < n) Ω) (frontier Ω)) {y z : Rn n}
     (hy : y ∈ frontier Ω) (hz : z ∈ frontier Ω) :
@@ -141,27 +159,32 @@ private lemma abs_one_sub_inner_nrm_le (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {K_ν : 
   rw [abs_of_nonneg (by nlinarith [sq_nonneg ‖ν y - ν z‖])]
   exact (by nlinarith [norm_nonneg (ν y - ν z), h2] : 1 - ⟪ν y, ν z⟫_ℝ ≤ ‖ν y - ν z‖).trans
     (norm_sub_nrm_le hn hK_ν hy hz)
+
 private lemma aem_one_sub_inner_nrm (hn : 3 ≤ n) (hΩ : Ck1 α Ω) (z : Rn n) :
     AEStronglyMeasurable (fun y ↦ 1 - ⟪c1OutwardNormal (by omega : 0 < n) Ω y,
       c1OutwardNormal (by omega : 0 < n) Ω z⟫_ℝ) (surfM Ω) :=
   aemC.sub (continuous_inner.comp_aestronglyMeasurable
     ((aestronglyMeasurable_c1OutwardNormal hΩ).prodMk aemC))
+
 private lemma aem_inner_nrm_diff (hn : 3 ≤ n) (hΩ : Ck1 α Ω) (z v : Rn n) :
     AEStronglyMeasurable (fun y ↦ ⟪c1OutwardNormal (by omega : 0 < n) Ω y -
       c1OutwardNormal (by omega : 0 < n) Ω z, v⟫_ℝ) (surfM Ω) :=
   continuous_inner.comp_aestronglyMeasurable (((aestronglyMeasurable_c1OutwardNormal hΩ).sub
     aemC).prodMk aemC)
+
 private lemma term2_bd (μ : HS α Ω) (z : frontier Ω) (w : Rn n) {y : Rn n} (hy : y ∈ frontier Ω) :
     |extFrontierFun Ω (fun u ↦ μ u) y - μ z| * ‖w‖ ≤ (‖μ‖ * ‖w‖) * ‖z.1 - y‖ ^ (α : ℝ) := by
   rw [extFrontierFun_of_mem _ hy, norm_sub_rev z.1 y]
   exact (mul_le_mul_of_nonneg_right (abs_sub_le_holder μ ⟨y, hy⟩ z) (norm_nonneg w)).trans_eq
     (by ring)
+
 private lemma term3_bd (hn : 3 ≤ n) {K_ν : ℝ≥0}
     (hK_ν : HolderOnWith K_ν α (c1OutwardNormal (by omega : 0 < n) Ω) (frontier Ω)) (z : frontier Ω)
     {y : Rn n} (hy : y ∈ frontier Ω) :
     |(1 : ℝ)| * ‖c1OutwardNormal (by omega : 0 < n) Ω z.1 -
       c1OutwardNormal (by omega : 0 < n) Ω y‖ ≤ (K_ν : ℝ) * ‖z.1 - y‖ ^ (α : ℝ) := by
   rw [abs_one, one_mul, norm_sub_rev]; exact norm_sub_nrm_le hn hK_ν hy z.2
+
 private lemma term4_bd (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {K_ν : ℝ≥0}
     (hK_ν : HolderOnWith K_ν α (c1OutwardNormal (by omega : 0 < n) Ω) (frontier Ω)) (z : frontier Ω)
     (v : Rn n) {y : Rn n} (hy : y ∈ frontier Ω) :
@@ -169,6 +192,7 @@ private lemma term4_bd (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {K_ν : ℝ≥0}
       ‖v‖ ≤ ((K_ν : ℝ) * ‖v‖) * ‖z.1 - y‖ ^ (α : ℝ) :=
   (mul_le_mul_of_nonneg_right (abs_one_sub_inner_nrm_le hn hΩ hK_ν hy z.2)
     (norm_nonneg v)).trans_eq (by ring)
+
 private lemma term5_bd (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {K_ν : ℝ≥0}
     (hK_ν : HolderOnWith K_ν α (c1OutwardNormal (by omega : 0 < n) Ω) (frontier Ω)) (z : frontier Ω)
     (v : Rn n) {y : Rn n} (hy : y ∈ frontier Ω) :
@@ -177,6 +201,7 @@ private lemma term5_bd (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {K_ν : ℝ≥0}
   rw [norm_c1OutwardNormal (isC1Domain_of_isBoundedCkHolderDomain hΩ) z.2, mul_one]
   exact ((abs_real_inner_le_norm _ v).trans (mul_le_mul_of_nonneg_right
     (norm_sub_nrm_le hn hK_ν hy z.2) (norm_nonneg v))).trans_eq (by ring)
+
 private lemma inner_nrm_diff_le (hn : 3 ≤ n) {K_ν : ℝ≥0}
     (hK_ν : HolderOnWith K_ν α (c1OutwardNormal (by omega : 0 < n) Ω) (frontier Ω))
     (z₁ z₂ : frontier Ω) (w₀ : Rn n) :
@@ -187,6 +212,7 @@ private lemma inner_nrm_diff_le (hn : 3 ≤ n) {K_ν : ℝ≥0}
   rw [norm_sub_rev z₂.1 z₁.1] at h
   exact (abs_real_inner_le_norm w₀ _).trans ((mul_le_mul_of_nonneg_left h (norm_nonneg w₀)).trans_eq
     (by ring))
+
 private lemma mul_inner_nrm_diff_le (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {K_ν : ℝ≥0}
     (hK_ν : HolderOnWith K_ν α (c1OutwardNormal (by omega : 0 < n) Ω) (frontier Ω)) (μ : HS α Ω)
     (z₁ z₂ : frontier Ω) (w₀ : Rn n) :
@@ -201,6 +227,7 @@ private lemma mul_inner_nrm_diff_le (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {K_ν : ℝ
     (abs_sub_le_holder μ z₁ z₂) hc1 (abs_nonneg _) (by positivity))) ((abs_mul _ _).trans_le
       (mul_le_mul (abs_apply_le μ z₂) (inner_nrm_diff_le hn hK_ν z₁ z₂ w₀) (abs_nonneg _)
         (norm_nonneg _))))).trans_eq (by ring)
+
 private lemma exists_closest_frontier (hΩ : Ck1 α Ω) (x : Rn n) :
     ∃ z₀ : frontier Ω, ∀ y ∈ frontier Ω, ‖x - z₀.1‖ ≤ ‖x - y‖ := by
   have hcpt :=
@@ -213,6 +240,7 @@ private lemma exists_closest_frontier (hΩ : Ck1 α Ω) (x : Rn n) :
     hcpt.exists_isMinOn hne (continuous_const.dist continuous_id).continuousOn
   exact ⟨⟨z₀, hz₀⟩, fun y hy ↦ by
     have h := hmin hy; change dist x z₀ ≤ dist x y at h; rwa [dist_eq_norm, dist_eq_norm] at h⟩
+
 private lemma ae_mul_fderiv_rpow_bd (hn : 3 ≤ n) {σ : Measure (Rn n)} (z : Rn n) (M_α : ℝ)
     {a : Rn n → ℝ} {v : Rn n → Rn n} (hne : ∀ᵐ y ∂σ, y ≠ z)
     (hbd : ∀ᵐ y ∂σ, |a y| * ‖v y‖ ≤ M_α * ‖z - y‖ ^ (α : ℝ)) :
@@ -225,6 +253,7 @@ private lemma ae_mul_fderiv_rpow_bd (hn : 3 ≤ n) {σ : Measure (Rn n)} (z : Rn
     (by ring : (1 - (n : ℝ)) + (α : ℝ) = -((n : ℝ) - 1 - (α : ℝ)))
   exact (h1.trans (mul_le_mul_of_nonneg_left hy (mul_nonneg hc.le
     (Real.rpow_nonneg (norm_nonneg _) _)))).trans_eq (by linear_combination (kConst n * M_α) * hp)
+
 private lemma int_mul_fderiv_notMem (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {x : Rn n} (hx_fr : x ∉ frontier Ω)
     (M₀ : ℝ) {a : Rn n → ℝ} {v : Rn n → Rn n} (ha_m : AEStronglyMeasurable a (surfM Ω))
     (hv_m : AEStronglyMeasurable v (surfM Ω)) (hbd0 : ∀ᵐ y ∂(surfM Ω), |a y| * ‖v y‖ ≤ M₀) :
@@ -235,6 +264,7 @@ private lemma int_mul_fderiv_notMem (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {x : Rn n} 
   exact ((mul_le_mul_of_nonneg_left ((Real.norm_eq_abs _).symm.trans_le
     (ContinuousLinearMap.le_opNorm _ _)) (abs_nonneg _)).trans_eq (by ring)).trans
     (mul_le_mul_of_nonneg_right hy (norm_nonneg _))
+
 private lemma intOn_setInt_mul_fderiv_le (hn : 3 ≤ n) (hΩ : Ck1 α Ω) (x : Rn n) (S : Set (Rn n))
     (C_glob M_T : ℝ) (hM_T : 0 ≤ M_T)
     (hglob : Integrable (fun y ↦ ‖x - y‖ ^ (-((n : ℝ) - 1 - (α : ℝ)))) (surfM Ω) ∧
@@ -251,6 +281,7 @@ private lemma intOn_setInt_mul_fderiv_le (hn : 3 ≤ n) (hΩ : Ck1 α Ω) (x : R
     (hae.mono fun y hy ↦ by rwa [Real.norm_eq_abs])
   exact ⟨hint, (abs_setIntegral_mono_rpow (M_T := C_glob) (mul_nonneg hc.le hM_T) (subset_univ S)
     hglob.1.integrableOn (by rw [setIntegral_univ]; exact hglob.2) hint hae).trans_eq (by ring)⟩
+
 private lemma int_abs_int_mul_fderiv_le (hn : 3 ≤ n) (hΩ : Ck1 α Ω) (z₀ : Rn n) (C_glob M_α : ℝ)
     (hM_α : 0 ≤ M_α)
     (hglob : Integrable (fun y ↦ ‖z₀ - y‖ ^ (-((n : ℝ) - 1 - (α : ℝ)))) (surfM Ω) ∧
@@ -263,6 +294,7 @@ private lemma int_abs_int_mul_fderiv_le (hn : 3 ≤ n) (hΩ : Ck1 α Ω) (z₀ :
   have h := intOn_setInt_mul_fderiv_le hn hΩ z₀ univ C_glob M_α hM_α hglob ha_m hv_m
     (by rwa [Measure.restrict_univ])
   have h2 := h.2; rw [setIntegral_univ] at h2; exact ⟨integrableOn_univ.mp h.1, h2⟩
+
 private lemma abs_setInt_compl_fderiv_diff_le (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {x₁ p : Rn n}
     (r C_ext C_df M_α : ℝ) (hr : 0 < r) (hM_α : 0 ≤ M_α) (hC_df : 0 < C_df)
     (hext : IntegrableOn (fun y ↦ ‖p - y‖ ^ (-((n : ℝ) - (α : ℝ)))) (ball p (2 * r))ᶜ (surfM Ω) ∧
@@ -290,12 +322,14 @@ private lemma abs_setInt_compl_fderiv_diff_le (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {
       (|a y| * ‖v y‖) * (C_df * r * ‖p - y‖ ^ (-(n : ℝ))))
   exact (h2.trans (mul_le_mul_of_nonneg_right hy (by positivity))).trans_eq
     (by linear_combination (C_df * M_α * r) * hpow)
+
 private def maueFour (hn : 3 ≤ n) (Ω : Set (Rn n)) (μ_ext : Rn n → ℝ) (μ₀ : ℝ) (z₀ w₀ : Rn n)
     (F : Rn n → (Rn n →L[ℝ] ℝ)) : ℝ :=
   let ν := c1OutwardNormal (by omega : 0 < n) Ω; let σ := surfM Ω
   let c := ⟪w₀, ν z₀⟫_ℝ; let wT := w₀ - c • ν z₀
   ∫ y, F y w₀ * (μ_ext y - μ₀) ∂σ + μ₀ * c * ∫ y, F y (ν z₀ - ν y) ∂σ +
     μ₀ * ∫ y, (1 - ⟪ν y, ν z₀⟫_ℝ) * F y wT ∂σ + μ₀ * ∫ y, ⟪ν y - ν z₀, wT⟫_ℝ * F y (ν z₀) ∂σ
+
 private lemma abs_maueFour_diff_le_of_step (hn : 3 ≤ n) (hΩ : Ck1 α Ω) {K_ν : ℝ≥0}
     (hK_ν : HolderOnWith K_ν α (c1OutwardNormal (by omega : 0 < n) Ω) (frontier Ω)) (μ : HS α Ω)
     (z₀ : frontier Ω) (w₀ : Rn n) (D : ℝ) (hD : 0 ≤ D) (F₁ F₂ : Rn n → (Rn n →L[ℝ] ℝ))
@@ -375,6 +409,7 @@ private lemma term_int_of_holder (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα�
     Integrable (fun y ↦ a y * Df n (z₀.1 - y) (v y)) (surfM Ω) := by
   obtain ⟨C_g, _, hglob⟩ := glob_rpow hn hα₀ hα₁ hΩ
   exact (int_abs_int_mul_fderiv_le hn hΩ z₀.1 C_g M_α hM_α (hglob z₀.1) ha_m hv_m (ae_surf hbd)).1
+
 private lemma term4_int (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1) (hΩ : Ck1 α Ω)
     (z₀ : frontier Ω) (v : Rn n) :
     Integrable (fun y ↦ (1 - ⟪c1OutwardNormal (by omega : 0 < n) Ω y,
@@ -382,6 +417,7 @@ private lemma term4_int (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α :
   obtain ⟨K_ν, hK_ν⟩ := holder_nrm hn hα₁ hΩ; exact term_int_of_holder hn hα₀ hα₁ hΩ z₀
     ((K_ν : ℝ) * ‖v‖) (by positivity) (aem_one_sub_inner_nrm hn hΩ z₀.1) aemC
     fun _ hy ↦ term4_bd hn hΩ hK_ν z₀ v hy
+
 private lemma term5_int (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1) (hΩ : Ck1 α Ω)
     (z₀ : frontier Ω) (v : Rn n) :
     Integrable (fun y ↦ ⟪c1OutwardNormal (by omega : 0 < n) Ω y -
@@ -390,10 +426,12 @@ private lemma term5_int (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α :
   obtain ⟨K_ν, hK_ν⟩ := holder_nrm hn hα₁ hΩ; exact term_int_of_holder hn hα₀ hα₁ hΩ z₀
     ((K_ν : ℝ) * ‖v‖) (by positivity) (aem_inner_nrm_diff hn hΩ z₀.1 v) aemC
     fun _ hy ↦ term5_bd hn hΩ hK_ν z₀ v hy
+
 private def singleLayerGradLimFun (hn : 3 ≤ n) (cSide : ℝ) (μ : HS α Ω) (z₀ : frontier Ω)
     (w₀ : Rn n) : ℝ :=
   -(μ z₀ * ⟪w₀, c1OutwardNormal (by omega : 0 < n) Ω z₀.1⟫_ℝ) * cSide +
     maueFour hn Ω (extFrontierFun Ω fun w ↦ μ w) (μ z₀) z₀.1 w₀ (fun y ↦ Df n (z₀.1 - y))
+
 private lemma singleLayerGradLimFun_bound (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ)) (hα₁ : (α : ℝ) < 1)
     (hΩ : Ck1 α Ω) :
     ∃ C : ℝ, 0 < C ∧ ∀ (cSide : ℝ) (μ : HS α Ω) (z₀ : frontier Ω) (w₀ : Rn n),
@@ -664,6 +702,7 @@ private lemma intOn_fderiv_compl_ball (hn : 3 ≤ n) (hΩ : Ck1 α Ω) (x : Rn n
   rw [norm_fderiv_laplaceFundamentalSolution (by omega) (norm_pos_iff.mp (lt_of_lt_of_le hr hy))]
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hr hy (by linarith))
     (kConst_pos (by omega : 1 ≤ n)).le
+
 private lemma exists_norm_int_fderiv_compl_ball_two_le (hn : 3 ≤ n) (hα₀ : 0 < (α : ℝ))
     (hΩ : Ck1 α Ω) :
     ∃ C : ℝ, 0 < C ∧ ∀ {x₁ x₂ : Rn n}, x₁ ∈ frontier Ω → ∀ {d : ℝ}, 0 < d → ‖x₁ - x₂‖ ≤ d →
@@ -710,6 +749,7 @@ private lemma exists_norm_int_fderiv_compl_ball_two_le (hn : 3 ≤ n) (hα₀ : 
       rw [mul_pow]; linear_combination kConst n * C_σ * (3 : ℝ) ^ (n - 1) * hpow))
   rw [← hsplit]; exact (norm_add_le _ _).trans (add_le_add h1
     (hriesz x₁ hx₁ (3 * d) (by positivity)) |>.trans_eq (by dsimp only [C]; ring))
+
 private lemma abs_mul_setInt_fderiv_le {x : Rn n} {S : Set (Rn n)} {σ : Measure (Rn n)} {C_R' : ℝ}
     (hint : IntegrableOn (fun y ↦ Df n (x - y)) S σ)
     (hbd : ‖∫ y in S, Df n (x - y) ∂σ‖ ≤ C_R') (c : ℝ) (u : Rn n) :
@@ -718,6 +758,7 @@ private lemma abs_mul_setInt_fderiv_le {x : Rn n} {S : Set (Rn n)} {σ : Measure
     ← Real.norm_eq_abs, Real.norm_eq_abs c]
   exact (mul_le_mul_of_nonneg_left ((ContinuousLinearMap.le_opNorm _ u).trans
     (mul_le_mul_of_nonneg_right hbd (norm_nonneg u))) (abs_nonneg c)).trans_eq (by ring)
+
 private lemma compl_two_mul_ball_sub (x₁ x₂ : Rn n) :
     (ball x₂ (2 * ‖x₁ - x₂‖))ᶜ ⊆ (ball x₁ ‖x₁ - x₂‖)ᶜ := fun y hy ↦ by
   rw [mem_compl_iff, mem_ball, not_lt, dist_eq_norm] at hy ⊢; have h := tri_nrm y x₁ x₂; linarith

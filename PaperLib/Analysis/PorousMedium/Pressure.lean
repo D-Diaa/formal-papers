@@ -39,6 +39,7 @@ section PressureTransform
 
 /-- Equilibrium pressure `v_* = m / (m - 1)` corresponding to unit density `u = 1`. -/
 def pmePressureEquilibrium (m : ℝ) : ℝ := m / (m - 1)
+
 theorem pmePressureEquilibrium_def (m : ℝ) : pmePressureEquilibrium m = m / (m - 1) := rfl
 
 /-- The equilibrium pressure `m / (m - 1)` is positive for `m > 1`. -/
@@ -51,6 +52,7 @@ theorem one_lt_pmePressureEquilibrium {m : ℝ} (hm : 1 < m) : 1 < pmePressureEq
 
 /-- Porous-medium pressure variable `v = (m / (m - 1)) u^(m - 1)`. -/
 def pmePressure (m u : ℝ) : ℝ := (m / (m - 1)) * u ^ (m - 1)
+
 theorem pmePressure_def (m u : ℝ) : pmePressure m u = (m / (m - 1)) * u ^ (m - 1) := rfl
 
 @[simp] theorem pmePressure_zero {m : ℝ} (hm : 1 < m) : pmePressure m 0 = 0 := by
@@ -95,6 +97,7 @@ theorem pmePressure_lt_pmePressure {m u₁ u₂ : ℝ} (hm : 1 < m) (hu₁ : 0 �
 
 /-- Inverse porous-medium density `u = (((m - 1) / m) v)^(1 / (m - 1))`. -/
 def pmeDensity (m v : ℝ) : ℝ := (((m - 1) / m) * v) ^ (1 / (m - 1))
+
 theorem pmeDensity_def (m v : ℝ) : pmeDensity m v = (((m - 1) / m) * v) ^ (1 / (m - 1)) := rfl
 
 @[simp] theorem pmeDensity_zero {m : ℝ} (hm : 1 < m) : pmeDensity m 0 = 0 := by
@@ -155,6 +158,7 @@ theorem pmeDensity_le_one_of_le_equilibrium {m v : ℝ} (hm : 1 < m) (hv₀ : 0 
 
 /-- Normalized pressure reaction `F(ξ) = 1 - (((m - 1) / m) ξ)^(1 / (m - 1))`. -/
 def pmeNormalizedReaction (m ξ : ℝ) : ℝ := 1 - pmeDensity m ξ
+
 theorem pmeNormalizedReaction_def (m ξ : ℝ) : pmeNormalizedReaction m ξ = 1 - pmeDensity m ξ := rfl
 
 @[simp] theorem pmeNormalizedReaction_zero {m : ℝ} (hm : 1 < m) :
@@ -171,6 +175,7 @@ theorem pmeNormalizedReaction_nonneg {m ξ : ℝ} (hm : 1 < m) (hξ₀ : 0 ≤ �
 
 /-- Fisher–KPP reaction in pressure coordinates `f(v) = (m - 1) v (1 - pmeDensity m v)`. -/
 def pmePressureReaction (m v : ℝ) : ℝ := (m - 1) * v * (1 - pmeDensity m v)
+
 theorem pmePressureReaction_def (m v : ℝ) :
     pmePressureReaction m v = (m - 1) * v * (1 - pmeDensity m v) := rfl
 
@@ -300,6 +305,7 @@ section PQVBound
 
 /-- Perthame–Quirós–Vázquez (PQV) reaction constant `k = min 1 (1 / (m - 1))`. -/
 def pqvConstant (m : ℝ) : ℝ := min 1 (1 / (m - 1))
+
 theorem pqvConstant_def (m : ℝ) : pqvConstant m = min 1 (1 / (m - 1)) := rfl
 
 /-- The PQV constant is strictly positive for `m > 1`. -/
@@ -348,6 +354,7 @@ theorem pqvConstant_le_pmeNormalizedReaction_sub_mul_deriv {m ξ : ℝ} (hm : 1 
 def pqvLowerBound (m t : ℝ) : ℝ :=
   -(pqvConstant m * Real.exp (-(m - 1) * pqvConstant m * t)) /
     (1 - Real.exp (-(m - 1) * pqvConstant m * t))
+
 theorem pqvLowerBound_def (m t : ℝ) :
     pqvLowerBound m t = -(pqvConstant m * Real.exp (-(m - 1) * pqvConstant m * t)) /
       (1 - Real.exp (-(m - 1) * pqvConstant m * t)) := rfl
@@ -407,6 +414,7 @@ section Operators
 /-- Radial Laplacian `w''(r) + ((N - 1) / r) w'(r)` in dimension `N`. -/
 def radialLaplacian (N : ℕ) (w : ℝ → ℝ) (r : ℝ) : ℝ :=
   deriv (deriv w) r + ((N : ℝ) - 1) / r * deriv w r
+
 theorem radialLaplacian_def (N : ℕ) (w : ℝ → ℝ) (r : ℝ) :
     radialLaplacian N w r = deriv (deriv w) r + ((N : ℝ) - 1) / r * deriv w r := rfl
 
@@ -423,6 +431,7 @@ theorem laplacian_comp_norm_eq_radialLaplacian {N : ℕ} {w : ℝ → ℝ}
 -/
 def radialPMEOperator (m : ℝ) (N : ℕ) (u : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
   deriv (fun s ↦ u r s) t - radialLaplacian N (fun x ↦ (u x t) ^ m) r - u r t * (1 - u r t)
+
 theorem radialPMEOperator_def (m : ℝ) (N : ℕ) (u : ℝ → ℝ → ℝ) (r t : ℝ) :
     radialPMEOperator m N u r t = deriv (fun s ↦ u r s) t -
       radialLaplacian N (fun x ↦ (u x t) ^ m) r - u r t * (1 - u r t) := rfl
@@ -432,6 +441,7 @@ theorem radialPMEOperator_def (m : ℝ) (N : ℕ) (u : ℝ → ℝ → ℝ) (r t
 def radialPressureOperator (m : ℝ) (N : ℕ) (v : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
   deriv (fun s ↦ v r s) t - (m - 1) * v r t * radialLaplacian N (fun x ↦ v x t) r -
     (deriv (fun x ↦ v x t) r) ^ 2 - pmePressureReaction m (v r t)
+
 theorem radialPressureOperator_def (m : ℝ) (N : ℕ) (v : ℝ → ℝ → ℝ) (r t : ℝ) :
     radialPressureOperator m N v r t = deriv (fun s ↦ v r s) t -
       (m - 1) * v r t * radialLaplacian N (fun x ↦ v x t) r -
@@ -441,6 +451,7 @@ theorem radialPressureOperator_def (m : ℝ) (N : ℕ) (v : ℝ → ℝ → ℝ)
 def cauchyPMEOperator (m : ℝ) (N : ℕ) (u : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (t : ℝ) : ℝ :=
   deriv (fun s ↦ u x s) t - Δ (fun y ↦ (u y t) ^ m) x - u x t * (1 - u x t)
+
 theorem cauchyPMEOperator_def (m : ℝ) (N : ℕ) (u : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (t : ℝ) : cauchyPMEOperator m N u x t =
     deriv (fun s ↦ u x s) t - Δ (fun y ↦ (u y t) ^ m) x - u x t * (1 - u x t) := rfl
@@ -457,6 +468,7 @@ theorem cauchyPMEOperator_radial_eq {m : ℝ} {N : ℕ} {u : ℝ → ℝ → ℝ
 def convectionPMEOperator (m c α : ℝ) (φ : ℝ → ℝ) (x : ℝ) : ℝ :=
   (m - 1) * φ x * deriv (deriv φ) x + (deriv φ x) ^ 2 +
     (c + (m - 1) * α * φ x) * deriv φ x + pmePressureReaction m (φ x)
+
 theorem convectionPMEOperator_def (m c α : ℝ) (φ : ℝ → ℝ) (x : ℝ) :
     convectionPMEOperator m c α φ x = (m - 1) * φ x * deriv (deriv φ) x + (deriv φ x) ^ 2 +
       (c + (m - 1) * α * φ x) * deriv φ x + pmePressureReaction m (φ x) := rfl
@@ -532,9 +544,11 @@ variable {N : ℕ} {m : ℝ}
 /-- Admissible compactly supported jointly `C²` space-time test function on `ℝ^N × ℝ`. -/
 def IsWeakTestFunction (η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 (Function.uncurry η) ∧ HasCompactSupport (Function.uncurry η)
+
 theorem isWeakTestFunction_def (η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) :
     IsWeakTestFunction η =
       (ContDiff ℝ 2 (Function.uncurry η) ∧ HasCompactSupport (Function.uncurry η)) := rfl
+
 @[simp, grind =] theorem isWeakTestFunction_iff {η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ} :
     IsWeakTestFunction η ↔
       ContDiff ℝ 2 (Function.uncurry η) ∧ HasCompactSupport (Function.uncurry η) := Iff.rfl
@@ -542,8 +556,10 @@ theorem isWeakTestFunction_def (η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
 /-- Nonnegative compactly supported jointly `C²` space-time test function on `ℝ^N × ℝ`. -/
 def IsNonnegWeakTestFunction (η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) : Prop :=
   IsWeakTestFunction η ∧ ∀ x t, 0 ≤ η x t
+
 theorem isNonnegWeakTestFunction_def (η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) :
     IsNonnegWeakTestFunction η = (IsWeakTestFunction η ∧ ∀ x t, 0 ≤ η x t) := rfl
+
 @[simp, grind =] theorem isNonnegWeakTestFunction_iff {η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ} :
     IsNonnegWeakTestFunction η ↔ IsWeakTestFunction η ∧ ∀ x t, 0 ≤ η x t := Iff.rfl
 
@@ -660,6 +676,7 @@ private lemma IsWeakTestFunction.hasCompactSupport_laplacian_space
 def pmeWeakIntegrand (m : ℝ) (u η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (t : ℝ) : ℝ :=
   u x t * deriv (fun s ↦ η x s) t + (u x t) ^ m * Δ (fun y ↦ η y t) x + u x t * (1 - u x t) * η x t
+
 theorem pmeWeakIntegrand_def (m : ℝ) (u η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (t : ℝ) : pmeWeakIntegrand m u η x t =
     u x t * deriv (fun s ↦ η x s) t + (u x t) ^ m * Δ (fun y ↦ η y t) x +
@@ -671,11 +688,13 @@ def IsWeakSolutionPME (m : ℝ) (u : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
     (u₀ : EuclideanSpace ℝ (Fin N) → ℝ) : Prop :=
   ∀ T > 0, ∀ η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ, IsWeakTestFunction η →
     ∫ x, u x T * η x T = (∫ x, u₀ x * η x 0) + ∫ t in Set.Icc 0 T, ∫ x, pmeWeakIntegrand m u η x t
+
 theorem isWeakSolutionPME_def (m : ℝ) (u : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
     (u₀ : EuclideanSpace ℝ (Fin N) → ℝ) :
     IsWeakSolutionPME m u u₀ = (∀ T > 0, ∀ η, IsWeakTestFunction η →
       ∫ x, u x T * η x T =
         (∫ x, u₀ x * η x 0) + ∫ t in Set.Icc 0 T, ∫ x, pmeWeakIntegrand m u η x t) := rfl
+
 @[simp, grind =] theorem isWeakSolutionPME_iff {u : EuclideanSpace ℝ (Fin N) → ℝ → ℝ}
     {u₀ : EuclideanSpace ℝ (Fin N) → ℝ} :
     IsWeakSolutionPME m u u₀ ↔ ∀ T > 0, ∀ η, IsWeakTestFunction η →
@@ -688,11 +707,13 @@ def IsWeakSubsolutionPME (m : ℝ) (u : EuclideanSpace ℝ (Fin N) → ℝ → �
     (u₀ : EuclideanSpace ℝ (Fin N) → ℝ) : Prop :=
   ∀ T > 0, ∀ η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ, IsNonnegWeakTestFunction η →
     ∫ x, u x T * η x T ≤ (∫ x, u₀ x * η x 0) + ∫ t in Set.Icc 0 T, ∫ x, pmeWeakIntegrand m u η x t
+
 theorem isWeakSubsolutionPME_def (m : ℝ) (u : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
     (u₀ : EuclideanSpace ℝ (Fin N) → ℝ) :
     IsWeakSubsolutionPME m u u₀ = (∀ T > 0, ∀ η, IsNonnegWeakTestFunction η →
       ∫ x, u x T * η x T ≤
         (∫ x, u₀ x * η x 0) + ∫ t in Set.Icc 0 T, ∫ x, pmeWeakIntegrand m u η x t) := rfl
+
 @[simp, grind =] theorem isWeakSubsolutionPME_iff {u : EuclideanSpace ℝ (Fin N) → ℝ → ℝ}
     {u₀ : EuclideanSpace ℝ (Fin N) → ℝ} :
     IsWeakSubsolutionPME m u u₀ ↔ ∀ T > 0, ∀ η, IsNonnegWeakTestFunction η →
@@ -705,11 +726,13 @@ def IsWeakSupersolutionPME (m : ℝ) (u : EuclideanSpace ℝ (Fin N) → ℝ →
     (u₀ : EuclideanSpace ℝ (Fin N) → ℝ) : Prop :=
   ∀ T > 0, ∀ η : EuclideanSpace ℝ (Fin N) → ℝ → ℝ, IsNonnegWeakTestFunction η →
     (∫ x, u₀ x * η x 0) + ∫ t in Set.Icc 0 T, ∫ x, pmeWeakIntegrand m u η x t ≤ ∫ x, u x T * η x T
+
 theorem isWeakSupersolutionPME_def (m : ℝ) (u : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
     (u₀ : EuclideanSpace ℝ (Fin N) → ℝ) :
     IsWeakSupersolutionPME m u u₀ = (∀ T > 0, ∀ η, IsNonnegWeakTestFunction η →
       (∫ x, u₀ x * η x 0) + ∫ t in Set.Icc 0 T, ∫ x, pmeWeakIntegrand m u η x t ≤
         ∫ x, u x T * η x T) := rfl
+
 @[simp, grind =] theorem isWeakSupersolutionPME_iff {u : EuclideanSpace ℝ (Fin N) → ℝ → ℝ}
     {u₀ : EuclideanSpace ℝ (Fin N) → ℝ} :
     IsWeakSupersolutionPME m u u₀ ↔ ∀ T > 0, ∀ η, IsNonnegWeakTestFunction η →

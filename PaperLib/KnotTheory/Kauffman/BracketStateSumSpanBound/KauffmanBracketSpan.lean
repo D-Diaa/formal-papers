@@ -88,39 +88,50 @@ section StateHypercube
 
 /-- The all-`A` smoothing state `fun _ ↦ true` on `n` crossings. -/
 def allAState (n : ℕ) : Fin n → Bool := fun _ ↦ true
+
 /-- Definitional unfolding of `allAState`. -/
 theorem allAState_def (n : ℕ) : allAState n = fun _ ↦ true := (rfl)
+
 /-- Every coordinate of `allAState n` is `true`. -/
 @[simp] theorem allAState_apply (n : ℕ) (i : Fin n) : allAState n i = true := (rfl)
 
 /-- The all-`B` smoothing state `fun _ ↦ false` on `n` crossings. -/
 def allBState (n : ℕ) : Fin n → Bool := fun _ ↦ false
+
 /-- Definitional unfolding of `allBState`. -/
 theorem allBState_def (n : ℕ) : allBState n = fun _ ↦ false := (rfl)
+
 /-- Every coordinate of `allBState n` is `false`. -/
 @[simp] theorem allBState_apply (n : ℕ) (i : Fin n) : allBState n i = false := (rfl)
 
 /-- Flipping a state `s : Fin n → Bool` at crossing coordinate `c`. -/
 def flipState {n : ℕ} (s : Fin n → Bool) (c : Fin n) : Fin n → Bool :=
   Function.update s c (!s c)
+
 /-- Definitional unfolding of `flipState`. -/
 theorem flipState_def {n : ℕ} (s : Fin n → Bool) (c : Fin n) :
     flipState s c = Function.update s c (!s c) := (rfl)
+
 /-- Flipping at `c` negates coordinate `c`. -/
 @[simp] theorem flipState_apply_self {n : ℕ} (s : Fin n → Bool) (c : Fin n) :
     flipState s c c = !s c := by simp [flipState_def]
+
 /-- Flipping at `c` leaves every coordinate `i ≠ c` unchanged. -/
 @[simp] theorem flipState_apply_ne {n : ℕ} {s : Fin n → Bool} {c i : Fin n} (hi : i ≠ c) :
     flipState s c i = s i := by simp [flipState_def, hi]
+
 /-- Pointwise evaluation of `flipState`. -/
 theorem flipState_apply {n : ℕ} (s : Fin n → Bool) (c i : Fin n) :
     flipState s c i = if i = c then !s c else s i := by by_cases hi : i = c <;> simp [hi]
+
 /-- Flipping the same coordinate `c` twice recovers the original state. -/
 @[simp] theorem flipState_flipState {n : ℕ} (s : Fin n → Bool) (c : Fin n) :
     flipState (flipState s c) c = s := by funext i; by_cases hi : i = c <;> simp [hi]
+
 /-- Flipping at coordinate `c` always produces a distinct state. -/
 theorem flipState_ne {n : ℕ} (s : Fin n → Bool) (c : Fin n) : flipState s c ≠ s := by
   intro h; have hc := congrFun h c; cases hs : s c <;> simp [hs] at hc
+
 /-- Flipping commutes with state complementation. -/
 theorem flipState_not {n : ℕ} (s : Fin n → Bool) (c : Fin n) :
     flipState (fun i ↦ !s i) c = fun i ↦ !flipState s c i := by
@@ -128,9 +139,11 @@ theorem flipState_not {n : ℕ} (s : Fin n → Bool) (c : Fin n) :
 
 /-- Hamming distance between two smoothing states `s, t : Fin n → Bool`. -/
 def stateHammingDist {n : ℕ} (s t : Fin n → Bool) : ℕ := #{i : Fin n | s i ≠ t i}
+
 /-- Definitional unfolding of `stateHammingDist`. -/
 theorem stateHammingDist_def {n : ℕ} (s t : Fin n → Bool) :
     stateHammingDist s t = #{i : Fin n | s i ≠ t i} := (rfl)
+
 /-- Hamming distance from a state to itself is `0`. -/
 @[simp] theorem stateHammingDist_self {n : ℕ} (s : Fin n → Bool) :
     stateHammingDist s s = 0 := by simp [stateHammingDist_def]
@@ -283,12 +296,15 @@ theorem stateWeight_unit_T_eq_T_stateSignedSum {n : ℕ} (s : Fin n → Bool) :
 /-- Per-state upper Laurent exponent bound `stateSignedSum s + 2 * (ℓ_D(s) - 1)`. -/
 noncomputable def stateMaxExp {n : ℕ} (D : PDCode n) (s : Fin n → Bool) : ℤ :=
   stateSignedSum s + 2 * ((D.stateLoopCount s : ℤ) - 1)
+
 /-- Definitional unfolding of `stateMaxExp`. -/
 theorem stateMaxExp_def {n : ℕ} (D : PDCode n) (s : Fin n → Bool) :
     stateMaxExp D s = stateSignedSum s + 2 * ((D.stateLoopCount s : ℤ) - 1) := (rfl)
+
 /-- Per-state lower Laurent exponent bound `stateSignedSum s - 2 * (ℓ_D(s) - 1)`. -/
 noncomputable def stateMinExp {n : ℕ} (D : PDCode n) (s : Fin n → Bool) : ℤ :=
   stateSignedSum s - 2 * ((D.stateLoopCount s : ℤ) - 1)
+
 /-- Definitional unfolding of `stateMinExp`. -/
 theorem stateMinExp_def {n : ℕ} (D : PDCode n) (s : Fin n → Bool) :
     stateMinExp D s = stateSignedSum s - 2 * ((D.stateLoopCount s : ℤ) - 1) := (rfl)
@@ -1053,14 +1069,18 @@ private theorem orbitCount_permCongr_swapForest {n : ℕ} {π : Perm (Fin n × F
   rw [orbitCount_permCongr, hloc]; omega
 
 private abbrev hopfBraidWord : BraidWord 2 := [(0, 1), (0, 1)]
+
 /-- Standard `2`-crossing oriented PD-code of the positive Hopf link via braid closure of
 `σ₀² ∈ B₂`. -/
 def hopfLinkClosure : OrientedPDCode 2 := BraidWord.closure (n := 2) [(0, 1), (0, 1)]
+
 /-- Definitional unfolding of `hopfLinkClosure`. -/
 theorem hopfLinkClosure_def :
     hopfLinkClosure = BraidWord.closure (n := 2) [(0, 1), (0, 1)] := (rfl)
+
 private def hopfMatchMap : Fin 2 × Fin 4 → Fin 2 × Fin 4 := fun p ↦
   (p.1 + 1, if p.2 = 0 then 1 else if p.2 = 1 then 0 else if p.2 = 2 then 3 else 2)
+
 private def hopfMatchPerm : Perm (Fin 2 × Fin 4) :=
   ⟨hopfMatchMap, hopfMatchMap, by decide, by decide⟩
 
@@ -1168,20 +1188,26 @@ private theorem hopfLinkClosure_witness :
   have h3 := amphicheiral_writhe_eq_of_isAdequate hAdq hAmph; rw [hwr, hA, hB] at h3; norm_num at h3
 
 private abbrev fig8Word (ε₀ ε₁ ε₂ ε₃ : ℤˣ) : BraidWord 3 := [(0, ε₀), (1, ε₁), (0, ε₂), (1, ε₃)]
+
 private abbrev fig8BraidWord : BraidWord 3 := fig8Word 1 (-1) 1 (-1)
+
 private abbrev fig8MirWord : BraidWord 3 := fig8Word (-1) 1 (-1) 1
+
 /-- Standard `4`-crossing oriented PD-code of the figure-eight knot via braid closure of
 `σ₀ σ₁⁻¹ σ₀ σ₁⁻¹ ∈ B₃`. -/
 def figureEightClosure : OrientedPDCode 4 :=
   BraidWord.closure (n := 3) [(0, 1), (1, -1), (0, 1), (1, -1)]
+
 /-- Definitional unfolding of `figureEightClosure`. -/
 theorem figureEightClosure_def :
     figureEightClosure = BraidWord.closure (n := 3) [(0, 1), (1, -1), (0, 1), (1, -1)] := (rfl)
+
 private def fig8MatchMap : Fin 4 × Fin 4 → Fin 4 × Fin 4
   | (0, 0) => (3, 2) | (0, 1) => (1, 3) | (0, 2) => (2, 3) | (0, 3) => (2, 2)
   | (1, 0) => (3, 1) | (1, 1) => (3, 0) | (1, 2) => (2, 0) | (1, 3) => (0, 1)
   | (2, 0) => (1, 2) | (2, 1) => (3, 3) | (2, 2) => (0, 3) | (2, 3) => (0, 2)
   | (3, 0) => (1, 1) | (3, 1) => (1, 0) | (3, 2) => (0, 0) | (3, 3) => (2, 1)
+
 private def fig8MatchPerm : Perm (Fin 4 × Fin 4) :=
   ⟨fig8MatchMap, fig8MatchMap, by decide, by decide⟩
 

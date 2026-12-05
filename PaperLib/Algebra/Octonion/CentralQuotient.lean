@@ -48,27 +48,35 @@ variable {R : Type*} [NonUnitalNonAssocRing R]
 
 private lemma coe_assocCenter_comm (c : assocCenter R) (x : R) : (c : R) * x = x * (c : R) :=
   (mem_assocCenter_iff.mp c.2).2 x
+
 private lemma coe_assocCenter_left_assoc (c : assocCenter R) (x y : R) :
     (c : R) * x * y = (c : R) * (x * y) :=
   mem_leftNucleus_iff_mul_assoc.mp (mem_nucleus_iff.mp (mem_assocCenter_iff.mp c.2).1).1 x y
+
 private lemma coe_assocCenter_mid_assoc (c : assocCenter R) (x y : R) :
     x * (c : R) * y = x * ((c : R) * y) :=
   mem_middleNucleus_iff_mul_assoc.mp (mem_nucleus_iff.mp (mem_assocCenter_iff.mp c.2).1).2.1 x y
+
 private lemma coe_assocCenter_right_assoc (c : assocCenter R) (x y : R) :
     x * y * (c : R) = x * (y * (c : R)) :=
   mem_rightNucleus_iff_mul_assoc.mp (mem_nucleus_iff.mp (mem_assocCenter_iff.mp c.2).1).2.2 x y
+
 private lemma mul_coe_assocCenter_left (x y : R) (c : assocCenter R) :
     x * (c : R) * y = x * y * (c : R) := by
   rw [coe_assocCenter_mid_assoc, coe_assocCenter_comm c y, ← coe_assocCenter_right_assoc]
+
 private lemma mul_coe_assocCenter_right (x y : R) (c : assocCenter R) :
     x * (y * (c : R)) = x * y * (c : R) := (coe_assocCenter_right_assoc c x y).symm
+
 private lemma mul_coe_assocCenter_swap (x : R) (c d : assocCenter R) :
     x * (c : R) * (d : R) = x * (d : R) * (c : R) := by
   rw [coe_assocCenter_right_assoc d x (c : R), coe_assocCenter_comm c (d : R),
     ← coe_assocCenter_right_assoc c x (d : R)]
+
 private lemma mul_coe_mul (x : R) (c d : assocCenter R) :
     x * (c : R) * (d : R) = x * ((c * d : assocCenter R) : R) := by
   rw [MulMemClass.coe_mul, coe_assocCenter_right_assoc]
+
 private lemma mul_mul_coe_assocCenter (x y : R) (c d : assocCenter R) :
     (x * (c : R)) * (y * (d : R)) = (x * y) * ((c * d : assocCenter R) : R) := by
   rw [MulMemClass.coe_mul, ← coe_assocCenter_right_assoc d (x * (c : R)) y,
@@ -79,6 +87,7 @@ variable (R) in
 `c : assocCenter R` whose left multiplication on `R` has trivial kernel. -/
 def centralRegular : Set (assocCenter R) :=
   {c : assocCenter R | c ≠ 0 ∧ ∀ x : R, (c : R) * x = 0 → x = 0}
+
 variable (R) in
 /-- Explicit set-comprehension definition of `NonAssocRing.centralRegular`. -/
 theorem centralRegular_def :
@@ -86,18 +95,23 @@ theorem centralRegular_def :
 
 @[simp, grind =] theorem mem_centralRegular_iff {c : assocCenter R} :
     c ∈ centralRegular R ↔ c ≠ 0 ∧ ∀ x : R, (c : R) * x = 0 → x = 0 := Iff.rfl
+
 /-- Zero does not belong to `centralRegular R`. -/
 theorem zero_notMem_centralRegular : (0 : assocCenter R) ∉ centralRegular R :=
   fun h ↦ h.1 rfl
+
 /-- Every central regular element is nonzero in `assocCenter R`. -/
 theorem ne_zero_of_mem_centralRegular {c : assocCenter R} (hc : c ∈ centralRegular R) : c ≠ 0 :=
   hc.1
+
 /-- Every central regular element coerces to a nonzero element of `R`. -/
 theorem coe_ne_zero_of_mem_centralRegular {c : assocCenter R} (hc : c ∈ centralRegular R) :
     (c : R) ≠ 0 := fun h ↦ hc.1 (Subtype.ext h)
+
 @[simp, grind =] theorem mul_left_eq_zero_iff_of_mem_centralRegular {c : assocCenter R}
     (hc : c ∈ centralRegular R) {x : R} : (c : R) * x = 0 ↔ x = 0 :=
   ⟨hc.2 x, fun hx ↦ by rw [hx, mul_zero]⟩
+
 @[simp, grind =] theorem mul_right_eq_zero_iff_of_mem_centralRegular {c : assocCenter R}
     (hc : c ∈ centralRegular R) {x : R} : x * (c : R) = 0 ↔ x = 0 := by
   rw [← coe_assocCenter_comm c x, mul_left_eq_zero_iff_of_mem_centralRegular hc]
@@ -106,11 +120,13 @@ theorem coe_ne_zero_of_mem_centralRegular {c : assocCenter R} (hc : c ∈ centra
 theorem mul_left_cancel_of_mem_centralRegular {c : assocCenter R} (hc : c ∈ centralRegular R)
     {x y : R} (h : (c : R) * x = (c : R) * y) : x = y :=
   sub_eq_zero.mp <| hc.2 (x - y) (by rw [mul_sub, h, sub_self])
+
 /-- Right cancellation in `R` by a central regular element. -/
 theorem mul_right_cancel_of_mem_centralRegular {c : assocCenter R} (hc : c ∈ centralRegular R)
     {x y : R} (h : x * (c : R) = y * (c : R)) : x = y :=
   mul_left_cancel_of_mem_centralRegular hc <| by
     rw [coe_assocCenter_comm c x, coe_assocCenter_comm c y, h]
+
 /-- Multiplicative closure of `centralRegular R` in `assocCenter R`. -/
 theorem mul_mem_centralRegular {c₁ c₂ : assocCenter R} (hc₁ : c₁ ∈ centralRegular R)
     (hc₂ : c₂ ∈ centralRegular R) : c₁ * c₂ ∈ centralRegular R := by
@@ -123,6 +139,7 @@ theorem mem_centralRegular_iff_ne_zero [NoZeroDivisors R] {c : assocCenter R} :
     c ∈ centralRegular R ↔ c ≠ 0 :=
   ⟨ne_zero_of_mem_centralRegular, fun hc ↦
     ⟨hc, fun _ hx ↦ (mul_eq_zero.mp hx).resolve_left fun hc0 ↦ hc (Subtype.ext hc0)⟩⟩
+
 /-- Over a ring without zero divisors, `centralRegular R` is nonempty iff `assocCenter R` is
 nontrivial. -/
 theorem nonempty_centralRegular_iff [NoZeroDivisors R] :
@@ -130,6 +147,7 @@ theorem nonempty_centralRegular_iff [NoZeroDivisors R] :
   rw [nontrivial_iff_exists_ne 0]
   exact ⟨fun ⟨⟨c, hc⟩⟩ ↦ ⟨c, ne_zero_of_mem_centralRegular hc⟩,
     fun ⟨c, hc⟩ ↦ ⟨⟨c, mem_centralRegular_iff_ne_zero.mpr hc⟩⟩⟩
+
 /-- Over a ring without zero divisors with nontrivial center, `centralRegular R` is nonempty. -/
 instance instNonemptyCentralRegularOfNoZeroDivisors [NoZeroDivisors R]
     [Nontrivial (assocCenter R)] : Nonempty (centralRegular R) :=
@@ -143,10 +161,12 @@ variable {R : Type*} [NonAssocRing R] [Nontrivial R]
 /-- The commutative-associative center of a nontrivial unital nonassociative ring is nontrivial. -/
 instance instNontrivialAssocCenter : Nontrivial (assocCenter R) :=
   ⟨⟨1, 0, fun h ↦ one_ne_zero (α := R) (congrArg Subtype.val h)⟩⟩
+
 /-- In a nontrivial unital nonassociative ring, `1 : assocCenter R` is central regular. -/
 theorem one_mem_centralRegular : (1 : assocCenter R) ∈ centralRegular R :=
   ⟨fun h ↦ one_ne_zero (α := R) (congrArg Subtype.val h),
     fun x hx ↦ by simpa only [coe_one_assocCenter, one_mul] using hx⟩
+
 /-- In a nontrivial unital nonassociative ring, `centralRegular R` is nonempty. -/
 instance instNonemptyCentralRegular : Nonempty (centralRegular R) := ⟨⟨1, one_mem_centralRegular⟩⟩
 
@@ -165,6 +185,7 @@ abbrev CentralQuotientRaw : Type _ :=
 
 private lemma raw_snd_mem {p : CentralQuotientRaw R} (h : Nonempty (centralRegular R)) :
     p.1.2 ∈ centralRegular R := p.2.resolve_right fun ⟨_, _, he⟩ ↦ not_isEmpty_of_nonempty _ he
+
 private lemma raw_eq_zero_of_isEmpty (he : IsEmpty (centralRegular R))
     (p : CentralQuotientRaw R) : p = ⟨(0, 0), Or.inr ⟨rfl, rfl, he⟩⟩ := by
   rcases p with ⟨⟨r, c⟩, hc | ⟨hr, hc0, _⟩⟩
@@ -197,27 +218,33 @@ namespace CentralQuotient
 /-- Formal fraction `r / c` in `CentralQuotient R` with `c ∈ centralRegular R`. -/
 def mk (r : R) (c : assocCenter R) (hc : c ∈ centralRegular R) : CentralQuotient R :=
   Quotient.mk _ ⟨(r, c), Or.inl hc⟩
+
 @[simp, grind =] theorem mk_eq_mk_iff {r₁ r₂ : R} {c₁ c₂ : assocCenter R}
     (hc₁ : c₁ ∈ centralRegular R) (hc₂ : c₂ ∈ centralRegular R) :
     mk r₁ c₁ hc₁ = mk r₂ c₂ hc₂ ↔ r₁ * (c₂ : R) = r₂ * (c₁ : R) := Quotient.eq
+
 /-- Fractions over a common central regular denominator are equal iff their numerators agree. -/
 theorem mk_inj_left {r₁ r₂ : R} {c : assocCenter R} (hc : c ∈ centralRegular R) :
     mk r₁ c hc = mk r₂ c hc ↔ r₁ = r₂ :=
   (mk_eq_mk_iff hc hc).trans ⟨mul_right_cancel_of_mem_centralRegular hc, fun h ↦ by rw [h]⟩
+
 /-- When `centralRegular R` is empty, `CentralQuotient R` is a `Subsingleton`. -/
 theorem subsingleton_of_isEmpty (he : IsEmpty (centralRegular R)) :
     Subsingleton (CentralQuotient R) :=
   ⟨Quotient.ind₂ fun p q ↦ congrArg (Quotient.mk _) <|
     (raw_eq_zero_of_isEmpty he p).trans (raw_eq_zero_of_isEmpty he q).symm⟩
+
 /-- Every element of `CentralQuotient R` is `mk r c hc` when `centralRegular R` is nonempty. -/
 theorem exists_mk_of_nonempty [h : Nonempty (centralRegular R)] (z : CentralQuotient R) :
     ∃ (r : R) (c : assocCenter R) (hc : c ∈ centralRegular R), z = mk r c hc :=
   Quotient.inductionOn z fun p ↦ ⟨p.1.1, p.1.2, raw_snd_mem h, rfl⟩
+
 @[simp, grind =] theorem mk_mul_cancel_right (r : R) {c d : assocCenter R}
     (hc : c ∈ centralRegular R) (hd : d ∈ centralRegular R) :
     mk (r * (d : R)) (c * d) (mul_mem_centralRegular hc hd) = mk r c hc := by
   rw [mk_eq_mk_iff, MulMemClass.coe_mul, mul_coe_assocCenter_swap r d c,
     coe_assocCenter_right_assoc d r (c : R)]
+
 @[simp, grind =] theorem mk_mul_cancel_left (r : R) {c d : assocCenter R}
     (hc : c ∈ centralRegular R) (hd : d ∈ centralRegular R) :
     mk ((d : R) * r) (d * c) (mul_mem_centralRegular hd hc) = mk r c hc := by
@@ -233,6 +260,7 @@ theorem exists_common_denom₂ [Nonempty (centralRegular R)] (z₁ z₂ : Centra
   refine ⟨a₁ * (c₂ : R), a₂ * (c₁ : R), c₁ * c₂, mul_mem_centralRegular hc₁ hc₂,
     (mk_mul_cancel_right a₁ hc₁ hc₂).symm, ?_⟩
   rw [mk_eq_mk_iff, MulMemClass.coe_mul, ← coe_assocCenter_right_assoc c₂ a₂ (c₁ : R)]
+
 /-- Any three elements of `CentralQuotient R` share a common denominator in `centralRegular R`. -/
 theorem exists_common_denom₃ [Nonempty (centralRegular R)] (z₁ z₂ z₃ : CentralQuotient R) :
     ∃ (r₁ r₂ r₃ : R) (d : assocCenter R) (hd : d ∈ centralRegular R),
@@ -250,18 +278,21 @@ noncomputable instance instZero : Zero (CentralQuotient R) :=
     classical exact if h : Nonempty (centralRegular R) then
       ⟨(0, (Classical.choice h).1), Or.inl (Classical.choice h).2⟩
     else ⟨(0, 0), Or.inr ⟨rfl, rfl, not_nonempty_iff.mp h⟩⟩⟩
+
 /-- Multiplicative identity of `CentralQuotient R`. -/
 noncomputable instance instOne : One (CentralQuotient R) :=
   ⟨Quotient.mk (centralQuotientSetoid R) <| by
     classical exact if h : Nonempty (centralRegular R) then
       ⟨(((Classical.choice h).1 : R), (Classical.choice h).1), Or.inl (Classical.choice h).2⟩
     else ⟨(0, 0), Or.inr ⟨rfl, rfl, not_nonempty_iff.mp h⟩⟩⟩
+
 /-- Negation on `CentralQuotient R`. -/
 instance instNeg : Neg (CentralQuotient R) :=
   ⟨Quotient.map
     (fun p ↦ ⟨(-p.1.1, p.1.2), p.2.imp id fun ⟨h1, h2, he⟩ ↦ ⟨by rw [h1, neg_zero], h2, he⟩⟩)
     fun p p' (hp : p.1.1 * (p'.1.2 : R) = p'.1.1 * (p.1.2 : R)) ↦ by
       change (-p.1.1) * (p'.1.2 : R) = (-p'.1.1) * (p.1.2 : R); rw [neg_mul, neg_mul, hp]⟩
+
 /-- Addition on `CentralQuotient R`. -/
 instance instAdd : Add (CentralQuotient R) :=
   ⟨Quotient.map₂
@@ -283,6 +314,7 @@ instance instAdd : Add (CentralQuotient R) :=
             simp only [mul_left_comm, mul_comm], ← mul_coe_mul, hq, mul_coe_mul,
           show q.1.2 * (p.1.2 * p'.1.2) = p'.1.2 * (p.1.2 * q.1.2) by
             simp only [mul_left_comm, mul_comm], ← mul_coe_mul]⟩
+
 /-- Multiplication on `CentralQuotient R`. -/
 instance instMul : Mul (CentralQuotient R) :=
   ⟨Quotient.map₂
@@ -300,24 +332,30 @@ instance instMul : Mul (CentralQuotient R) :=
 @[simp, grind =] theorem mk_zero (c : assocCenter R) (hc : c ∈ centralRegular R) :
     mk (0 : R) c hc = 0 := Quotient.sound <| by
   classical change (0 : R) * _ = _ * (c : R); split_ifs <;> simp only [zero_mul]
+
 @[simp, grind =] theorem mk_eq_zero_iff {r : R} {c : assocCenter R} (hc : c ∈ centralRegular R) :
     mk r c hc = 0 ↔ r = 0 := by rw [← mk_zero c hc, mk_inj_left hc]
+
 @[simp, grind =] theorem mk_self_eq_one (c : assocCenter R) (hc : c ∈ centralRegular R) :
     mk (c : R) c hc = 1 := Quotient.sound <| by
   classical
   have hne : Nonempty (centralRegular R) := ⟨⟨c, hc⟩⟩
   change (c : R) * _ = _ * (c : R); split_ifs
   exact coe_assocCenter_comm c ((Classical.choice hne).1 : R)
+
 @[simp, grind =] theorem mk_add (r₁ r₂ : R) {c₁ c₂ : assocCenter R}
     (hc₁ : c₁ ∈ centralRegular R) (hc₂ : c₂ ∈ centralRegular R) :
     mk r₁ c₁ hc₁ + mk r₂ c₂ hc₂ =
       mk (r₁ * (c₂ : R) + r₂ * (c₁ : R)) (c₁ * c₂) (mul_mem_centralRegular hc₁ hc₂) := rfl
+
 /-- Addition of fractions sharing a common central regular denominator. -/
 theorem mk_add_mk_same (r₁ r₂ : R) {d : assocCenter R} (hd : d ∈ centralRegular R) :
     mk r₁ d hd + mk r₂ d hd = mk (r₁ + r₂) d hd := by
   rw [mk_add, ← add_mul, mk_mul_cancel_right (r₁ + r₂) hd hd]
+
 @[simp, grind =] theorem mk_neg (r : R) {c : assocCenter R} (hc : c ∈ centralRegular R) :
     -mk r c hc = mk (-r) c hc := rfl
+
 @[simp, grind =] theorem mk_mul (r₁ r₂ : R) {c₁ c₂ : assocCenter R}
     (hc₁ : c₁ ∈ centralRegular R) (hc₂ : c₂ ∈ centralRegular R) :
     mk r₁ c₁ hc₁ * mk r₂ c₂ hc₂ = mk (r₁ * r₂) (c₁ * c₂) (mul_mem_centralRegular hc₁ hc₂) := rfl
@@ -422,6 +460,7 @@ noncomputable def toCentralQuotient : R →ₙ+* CentralQuotient R where
 theorem toCentralQuotient_eq_mk_mul (r : R) {c : assocCenter R} (hc : c ∈ centralRegular R) :
     toCentralQuotient R r = CentralQuotient.mk (r * (c : R)) c hc :=
   toCentralQuotientFun_eq_mk_mul r hc
+
 /-- When `centralRegular R` is nonempty, `toCentralQuotient R` is injective. -/
 theorem toCentralQuotient_injective [h : Nonempty (centralRegular R)] :
     Function.Injective (toCentralQuotient R) := by
@@ -441,17 +480,21 @@ variable (R) in
   · obtain ⟨c, hc⟩ := h
     rw [toCentralQuotient_eq_mk_mul 1 hc, one_mul, CentralQuotient.mk_self_eq_one]
   · exact (CentralQuotient.subsingleton_of_isEmpty (not_nonempty_iff.mp h)).elim _ _
+
 variable (R) in
 /-- Canonical unital ring homomorphism `R →+* CentralQuotient R` when `R` is unital. -/
 noncomputable def toCentralQuotientRingHom : R →+* CentralQuotient R :=
   { toCentralQuotient R with map_one' := toCentralQuotient_one R }
+
 @[simp, grind =] theorem toCentralQuotientRingHom_apply (r : R) :
     toCentralQuotientRingHom R r = toCentralQuotient R r := rfl
+
 /-- Over a nontrivial unital ring, `toCentralQuotient R r` is represented over `1`. -/
 theorem toCentralQuotient_eq_mk_one [Nontrivial R] (r : R) :
     toCentralQuotient R r = CentralQuotient.mk r 1 one_mem_centralRegular := by
   simpa only [coe_one_assocCenter, mul_one] using
     toCentralQuotient_eq_mk_mul r (one_mem_centralRegular (R := R))
+
 /-- Over a nontrivial unital ring, `toCentralQuotientRingHom R` is injective. -/
 theorem toCentralQuotientRingHom_injective [Nontrivial R] :
     Function.Injective (toCentralQuotientRingHom R) := toCentralQuotient_injective
@@ -468,10 +511,12 @@ variable (R) in
 abbrev CentralFractionRingRaw : Type _ :=
   {p : assocCenter R × assocCenter R //
     p.2 ∈ centralRegular R ∨ (p.1 = 0 ∧ p.2 = 0 ∧ IsEmpty (centralRegular R))}
+
 /-- Inclusion of raw central fractions into `CentralQuotientRaw R`. -/
 def rawFractionToQuotient (p : CentralFractionRingRaw R) : CentralQuotientRaw R :=
   ⟨((p.1.1 : R), p.1.2), p.2.imp id fun ⟨h1, h2, he⟩ ↦
     ⟨by rw [h1, ZeroMemClass.coe_zero], h2, he⟩⟩
+
 private lemma centralFractionRel_iff_raw (p q : CentralFractionRingRaw R) :
     p.1.1 * q.1.2 = q.1.1 * p.1.2 ↔
       (centralQuotientSetoid R) (rawFractionToQuotient p) (rawFractionToQuotient q) :=
@@ -496,14 +541,17 @@ namespace CentralFractionRing
 `c ∈ centralRegular R`. -/
 def mk (a c : assocCenter R) (hc : c ∈ centralRegular R) : CentralFractionRing R :=
   Quotient.mk _ ⟨(a, c), Or.inl hc⟩
+
 @[simp, grind =] theorem mk_eq_mk_iff {a₁ a₂ c₁ c₂ : assocCenter R}
     (hc₁ : c₁ ∈ centralRegular R) (hc₂ : c₂ ∈ centralRegular R) :
     mk a₁ c₁ hc₁ = mk a₂ c₂ hc₂ ↔ a₁ * c₂ = a₂ * c₁ := Quotient.eq
+
 /-- Fractions in `CentralFractionRing R` over a common denominator agree iff numerators agree. -/
 theorem mk_inj_left {a₁ a₂ c : assocCenter R} (hc : c ∈ centralRegular R) :
     mk a₁ c hc = mk a₂ c hc ↔ a₁ = a₂ :=
   (mk_eq_mk_iff hc hc).trans ⟨fun h ↦ Subtype.ext <| mul_right_cancel_of_mem_centralRegular hc <| by
     simpa only [MulMemClass.coe_mul] using congrArg Subtype.val h, fun h ↦ by rw [h]⟩
+
 /-- Every element of `CentralFractionRing R` is `mk a c hc` when `centralRegular R` is nonempty. -/
 theorem exists_mk_of_nonempty [h : Nonempty (centralRegular R)] (x : CentralFractionRing R) :
     ∃ (a c : assocCenter R) (hc : c ∈ centralRegular R), x = mk a c hc :=
@@ -516,18 +564,21 @@ noncomputable instance instZero : Zero (CentralFractionRing R) :=
     classical exact if h : Nonempty (centralRegular R) then
       ⟨(0, (Classical.choice h).1), Or.inl (Classical.choice h).2⟩
     else ⟨(0, 0), Or.inr ⟨rfl, rfl, not_nonempty_iff.mp h⟩⟩⟩
+
 /-- Multiplicative identity of `CentralFractionRing R`. -/
 noncomputable instance instOne : One (CentralFractionRing R) :=
   ⟨Quotient.mk (centralFractionRingSetoid R) <| by
     classical exact if h : Nonempty (centralRegular R) then
       ⟨((Classical.choice h).1, (Classical.choice h).1), Or.inl (Classical.choice h).2⟩
     else ⟨(0, 0), Or.inr ⟨rfl, rfl, not_nonempty_iff.mp h⟩⟩⟩
+
 /-- Negation on `CentralFractionRing R`. -/
 instance instNeg : Neg (CentralFractionRing R) :=
   ⟨Quotient.map
     (fun p ↦ ⟨(-p.1.1, p.1.2), p.2.imp id fun ⟨h1, h2, he⟩ ↦ ⟨by rw [h1, neg_zero], h2, he⟩⟩)
     fun p p' (hp : p.1.1 * p'.1.2 = p'.1.1 * p.1.2) ↦ by
       change (-p.1.1) * p'.1.2 = (-p'.1.1) * p.1.2; rw [neg_mul, neg_mul, hp]⟩
+
 /-- Addition on `CentralFractionRing R`. -/
 instance instAdd : Add (CentralFractionRing R) :=
   ⟨Quotient.map₂
@@ -546,6 +597,7 @@ instance instAdd : Add (CentralFractionRing R) :=
           simp only [mul_left_comm, mul_comm], hp]; simp only [mul_left_comm, mul_comm]
       · rw [show q.1.1 * p.1.2 * (p'.1.2 * q'.1.2) = q.1.1 * q'.1.2 * (p.1.2 * p'.1.2) by
           simp only [mul_left_comm, mul_comm], hq]; simp only [mul_left_comm, mul_comm]⟩
+
 /-- Multiplication on `CentralFractionRing R`. -/
 instance instMul : Mul (CentralFractionRing R) :=
   ⟨Quotient.map₂
@@ -567,17 +619,22 @@ def centralFractionToQuotientFun (x : CentralFractionRing R) : CentralQuotient R
 
 private lemma cf_inj : Function.Injective (centralFractionToQuotientFun (R := R)) :=
   Quotient.ind₂ fun p q h ↦ Quotient.sound ((centralFractionRel_iff_raw p q).mpr (Quotient.exact h))
+
 private lemma cf_zero : centralFractionToQuotientFun (0 : CentralFractionRing R) = 0 :=
   congrArg (Quotient.mk _) (by classical split_ifs <;> rfl)
+
 private lemma cf_one : centralFractionToQuotientFun (1 : CentralFractionRing R) = 1 :=
   congrArg (Quotient.mk _) (by classical split_ifs <;> rfl)
+
 private lemma cf_add (x y : CentralFractionRing R) :
     centralFractionToQuotientFun (x + y) =
       centralFractionToQuotientFun x + centralFractionToQuotientFun y :=
   Quotient.inductionOn₂ x y fun _ _ ↦ rfl
+
 private lemma cf_neg (x : CentralFractionRing R) :
     centralFractionToQuotientFun (-x) = -centralFractionToQuotientFun x :=
   Quotient.inductionOn x fun _ ↦ rfl
+
 private lemma cf_mul (x y : CentralFractionRing R) :
     centralFractionToQuotientFun (x * y) =
       centralFractionToQuotientFun x * centralFractionToQuotientFun y :=
@@ -611,6 +668,7 @@ variable (R) in
 noncomputable def centralFractionToQuotient : CentralFractionRing R →+* CentralQuotient R :=
   { toFun := centralFractionToQuotientFun, map_one' := by exact cf_one,
     map_mul' := by exact cf_mul, map_zero' := by exact cf_zero, map_add' := by exact cf_add }
+
 /-- `centralFractionToQuotient R` is unconditionally injective. -/
 theorem centralFractionToQuotient_injective :
     Function.Injective (centralFractionToQuotient R) := cf_inj
@@ -620,39 +678,49 @@ namespace CentralFractionRing
 @[simp, grind =] theorem centralFractionToQuotient_mk (a c : assocCenter R)
     (hc : c ∈ centralRegular R) :
     centralFractionToQuotient R (mk a c hc) = CentralQuotient.mk (a : R) c hc := rfl
+
 /-- When `centralRegular R` is empty, `CentralFractionRing R` is a `Subsingleton`. -/
 theorem subsingleton_of_isEmpty (he : IsEmpty (centralRegular R)) :
     Subsingleton (CentralFractionRing R) := by
   have := CentralQuotient.subsingleton_of_isEmpty he
   exact centralFractionToQuotient_injective.subsingleton
+
 @[simp, grind =] theorem mk_zero (c : assocCenter R) (hc : c ∈ centralRegular R) :
     mk 0 c hc = 0 := centralFractionToQuotient_injective <| by
   rw [centralFractionToQuotient_mk, ZeroMemClass.coe_zero, CentralQuotient.mk_zero, map_zero]
+
 @[simp, grind =] theorem mk_eq_zero_iff {a c : assocCenter R} (hc : c ∈ centralRegular R) :
     mk a c hc = 0 ↔ a = 0 := by rw [← mk_zero c hc, mk_inj_left hc]
+
 @[simp, grind =] theorem mk_self_eq_one (c : assocCenter R) (hc : c ∈ centralRegular R) :
     mk c c hc = 1 := centralFractionToQuotient_injective <| by
   rw [centralFractionToQuotient_mk, CentralQuotient.mk_self_eq_one, map_one]
+
 @[simp, grind =] theorem mk_add (a₁ a₂ c₁ c₂ : assocCenter R)
     (hc₁ : c₁ ∈ centralRegular R) (hc₂ : c₂ ∈ centralRegular R) :
     mk a₁ c₁ hc₁ + mk a₂ c₂ hc₂ =
       mk (a₁ * c₂ + a₂ * c₁) (c₁ * c₂) (mul_mem_centralRegular hc₁ hc₂) := rfl
+
 @[simp, grind =] theorem mk_neg (a c : assocCenter R) (hc : c ∈ centralRegular R) :
     -mk a c hc = mk (-a) c hc := rfl
+
 @[simp, grind =] theorem mk_sub (a₁ a₂ c₁ c₂ : assocCenter R)
     (hc₁ : c₁ ∈ centralRegular R) (hc₂ : c₂ ∈ centralRegular R) :
     mk a₁ c₁ hc₁ - mk a₂ c₂ hc₂ =
       mk (a₁ * c₂ - a₂ * c₁) (c₁ * c₂) (mul_mem_centralRegular hc₁ hc₂) := by
   rw [sub_eq_add_neg, mk_neg, mk_add, neg_mul, ← sub_eq_add_neg]
+
 @[simp, grind =] theorem mk_mul (a₁ a₂ c₁ c₂ : assocCenter R)
     (hc₁ : c₁ ∈ centralRegular R) (hc₂ : c₂ ∈ centralRegular R) :
     mk a₁ c₁ hc₁ * mk a₂ c₂ hc₂ = mk (a₁ * a₂) (c₁ * c₂) (mul_mem_centralRegular hc₁ hc₂) := rfl
+
 @[simp, grind =] theorem mk_mul_cancel_right (a : assocCenter R) {c d : assocCenter R}
     (hc : c ∈ centralRegular R) (hd : d ∈ centralRegular R) :
     mk (a * d) (c * d) (mul_mem_centralRegular hc hd) = mk a c hc :=
   centralFractionToQuotient_injective <| by
     rw [centralFractionToQuotient_mk, MulMemClass.coe_mul,
       CentralQuotient.mk_mul_cancel_right (a : R) hc hd, centralFractionToQuotient_mk]
+
 @[simp, grind =] theorem mk_mul_cancel_left (a : assocCenter R) {c d : assocCenter R}
     (hc : c ∈ centralRegular R) (hd : d ∈ centralRegular R) :
     mk (d * a) (d * c) (mul_mem_centralRegular hd hc) = mk a c hc :=
@@ -668,6 +736,7 @@ noncomputable def toCentralFractionRingFun (a : assocCenter R) : CentralFraction
     classical exact if h : Nonempty (centralRegular R) then
       ⟨(a * (Classical.choice h).1, (Classical.choice h).1), Or.inl (Classical.choice h).2⟩
     else ⟨(0, 0), Or.inr ⟨rfl, rfl, not_nonempty_iff.mp h⟩⟩
+
 private lemma cf_toCentralFractionRingFun (a : assocCenter R) :
     centralFractionToQuotient R (toCentralFractionRingFun a) = toCentralQuotient R (a : R) :=
   congrArg (Quotient.mk _) (by classical split_ifs <;> rfl)
@@ -688,6 +757,7 @@ noncomputable def toCentralFractionRing : assocCenter R →ₙ+* CentralFraction
 @[simp, grind =] theorem centralFractionToQuotient_toCentralFractionRing (a : assocCenter R) :
     centralFractionToQuotient R (toCentralFractionRing R a) = toCentralQuotient R (a : R) :=
   cf_toCentralFractionRingFun a
+
 /-- For every `c ∈ centralRegular R`, `toCentralFractionRing R a` equals
 `CentralFractionRing.mk (a * c) c hc`. -/
 theorem toCentralFractionRing_eq_mk_mul (a : assocCenter R) {c : assocCenter R}
@@ -697,6 +767,7 @@ theorem toCentralFractionRing_eq_mk_mul (a : assocCenter R) {c : assocCenter R}
     rw [centralFractionToQuotient_toCentralFractionRing,
       CentralFractionRing.centralFractionToQuotient_mk, MulMemClass.coe_mul,
       toCentralQuotient_eq_mk_mul]
+
 /-- When `centralRegular R` is nonempty, `toCentralFractionRing R` is injective. -/
 theorem toCentralFractionRing_injective [Nonempty (centralRegular R)] :
     Function.Injective (toCentralFractionRing R) := fun _ _ hab ↦
@@ -797,9 +868,11 @@ private lemma centralFractionToQuotient_mem_assocCenter (x : CentralFractionRing
 noncomputable instance instSMulCentralFractionRingCentralQuotient :
     SMul (CentralFractionRing R) (CentralQuotient R) :=
   ⟨fun x z ↦ centralFractionToQuotient R x * z⟩
+
 /-- Scalar multiplication on `CentralQuotient R` via `centralFractionToQuotient R`. -/
 theorem CentralQuotient.smul_def (x : CentralFractionRing R) (z : CentralQuotient R) :
     x • z = centralFractionToQuotient R x * z := rfl
+
 @[simp, grind =] theorem CentralQuotient.mk_smul_mk (a c : assocCenter R)
     (hc : c ∈ centralRegular R) (r : R) (d : assocCenter R) (hd : d ∈ centralRegular R) :
     CentralFractionRing.mk a c hc • CentralQuotient.mk r d hd =
@@ -817,12 +890,14 @@ noncomputable instance instModuleCentralFractionRingCentralQuotient :
   smul_add x y z := left_distrib _ y z
   add_smul x y z := by simp only [CentralQuotient.smul_def, map_add, right_distrib]
   zero_smul z := by rw [CentralQuotient.smul_def, map_zero, zero_mul]
+
 /-- Left scalar-tower compatibility of `CentralFractionRing R` acting on `CentralQuotient R`. -/
 instance instIsScalarTowerCentralFractionRing :
     IsScalarTower (CentralFractionRing R) (CentralQuotient R) (CentralQuotient R) where
   smul_assoc x y z := by
     have hxc := (mem_assocCenter_iff.mp (centralFractionToQuotient_mem_assocCenter x)).1
     exact mem_leftNucleus_iff_mul_assoc.mp (mem_nucleus_iff.mp hxc).1 y z
+
 /-- Right scalar-commutativity of `CentralFractionRing R` acting on `CentralQuotient R`. -/
 instance instSMulCommClassCentralFractionRing :
     SMulCommClass (CentralFractionRing R) (CentralQuotient R) (CentralQuotient R) where
@@ -831,6 +906,7 @@ instance instSMulCommClassCentralFractionRing :
     have hxm := mem_middleNucleus_iff_mul_assoc.mp (mem_nucleus_iff.mp hxc.1).2.1
     simp only [CentralQuotient.smul_def, smul_eq_mul]
     rw [← mem_leftNucleus_iff_mul_assoc.mp (mem_nucleus_iff.mp hxc.1).1 y z, hxc.2 y, hxm]
+
 /-- Every scalar multiple `x • 1` lies in `assocCenter (CentralQuotient R)`. -/
 theorem smul_one_mem_assocCenter (x : CentralFractionRing R) :
     x • (1 : CentralQuotient R) ∈ assocCenter (CentralQuotient R) := by
@@ -899,6 +975,7 @@ noncomputable def assocCenterCentralQuotientEquiv :
 
 @[simp, grind =] theorem coe_assocCenterCentralQuotientEquiv_apply (x : CentralFractionRing R) :
     ((assocCenterCentralQuotientEquiv R x) : CentralQuotient R) = x • 1 := rfl
+
 @[simp, grind =] theorem assocCenterCentralQuotientEquiv_symm_smul_one (x : CentralFractionRing R) :
     (assocCenterCentralQuotientEquiv R).symm ⟨x • 1, smul_one_mem_assocCenter x⟩ = x :=
   (assocCenterCentralQuotientEquiv R).symm_apply_apply x
@@ -920,19 +997,24 @@ variable (R) in
   centralFractionToQuotient_injective <| by
     rw [centralFractionToQuotient_toCentralFractionRing, coe_one_assocCenter,
       toCentralQuotient_one, map_one]
+
 variable (R) in
 /-- Canonical unital ring homomorphism `assocCenter R →+* CentralFractionRing R` when `R` is
 unital. -/
 noncomputable def toCentralFractionRingRingHom : assocCenter R →+* CentralFractionRing R :=
   { toCentralFractionRing R with map_one' := toCentralFractionRing_one R }
+
 /-- Canonical `assocCenter R`-algebra structure on `CentralFractionRing R` when `R` is unital. -/
 noncomputable instance instAlgebraAssocCenterCentralFractionRing :
     Algebra (assocCenter R) (CentralFractionRing R) :=
   RingHom.toAlgebra (toCentralFractionRingRingHom R)
+
 @[simp, grind =] theorem toCentralFractionRingRingHom_apply (a : assocCenter R) :
     toCentralFractionRingRingHom R a = toCentralFractionRing R a := rfl
+
 @[simp, grind =] theorem algebraMap_assocCenter_centralFractionRing_apply (a : assocCenter R) :
     algebraMap (assocCenter R) (CentralFractionRing R) a = toCentralFractionRing R a := rfl
+
 /-- Over a nontrivial unital ring, `toCentralFractionRing R a` is represented over `1`. -/
 theorem toCentralFractionRing_eq_mk_one [Nontrivial R] (a : assocCenter R) :
     toCentralFractionRing R a = CentralFractionRing.mk a 1 one_mem_centralRegular := by
@@ -949,6 +1031,7 @@ instance instFaithfulSMulAssocCenterCentralFractionRing :
     FaithfulSMul (assocCenter R) (CentralFractionRing R) :=
   (faithfulSMul_iff_algebraMap_injective (assocCenter R) (CentralFractionRing R)).mpr
     toCentralFractionRing_injective
+
 /-- Over a nontrivial unital ring without zero divisors, `CentralFractionRing R` satisfies
 `IsFractionRing (assocCenter R) (CentralFractionRing R)`. -/
 instance instIsFractionRingCentralFractionRing :
@@ -961,6 +1044,7 @@ instance instIsFractionRingCentralFractionRing :
       CentralFractionRing.inv_mk_of_ne_zero one_mem_centralRegular
         (ne_zero_of_mem_centralRegular hc),
       CentralFractionRing.mk_mul, CentralFractionRing.mk_eq_mk_iff, mul_one, one_mul]
+
 /-- Canonical ring isomorphism `CentralFractionRing R ≃+* FractionRing (assocCenter R)` when `R` is
 unital, nontrivial, and has no zero divisors. -/
 noncomputable def centralFractionRingEquivFractionRing :
@@ -983,6 +1067,7 @@ theorem nontrivial_centralQuotient_iff :
     exact false_of_nontrivial_of_subsingleton (CentralQuotient R)
   · rw [← CentralQuotient.mk_self_eq_one c hc, Ne, CentralQuotient.mk_eq_zero_iff hc]
     exact coe_ne_zero_of_mem_centralRegular hc
+
 /-- When `centralRegular R` is nonempty, `CentralQuotient R` is nontrivial. -/
 instance instNontrivialCentralQuotient [Nonempty (centralRegular R)] :
     Nontrivial (CentralQuotient R) := nontrivial_centralQuotient_iff.mpr inferInstance
@@ -993,6 +1078,7 @@ instance instIsFlexibleCentralQuotient [IsFlexible R] : IsFlexible (CentralQuoti
     apply cq_eq; intro
     rcases CentralQuotient.exists_common_denom₂ x y with ⟨r₁, r₂, d, hd, rfl, rfl⟩
     simp only [CentralQuotient.mk_mul, IsFlexible.flexible r₁ r₂, mul_assoc d d d]
+
 /-- Left alternativity transfers from `R` to `CentralQuotient R`. -/
 instance instIsLeftAlternativeCentralQuotient [IsLeftAlternative R] :
     IsLeftAlternative (CentralQuotient R) where
@@ -1000,6 +1086,7 @@ instance instIsLeftAlternativeCentralQuotient [IsLeftAlternative R] :
     apply cq_eq; intro
     rcases CentralQuotient.exists_common_denom₂ x y with ⟨r₁, r₂, d, hd, rfl, rfl⟩
     simp only [CentralQuotient.mk_mul, IsLeftAlternative.left_alt r₁ r₂, mul_assoc d d d]
+
 /-- Right alternativity transfers from `R` to `CentralQuotient R`. -/
 instance instIsRightAlternativeCentralQuotient [IsRightAlternative R] :
     IsRightAlternative (CentralQuotient R) where
@@ -1007,6 +1094,7 @@ instance instIsRightAlternativeCentralQuotient [IsRightAlternative R] :
     apply cq_eq; intro
     rcases CentralQuotient.exists_common_denom₂ x y with ⟨r₁, r₂, d, hd, rfl, rfl⟩
     simp only [CentralQuotient.mk_mul, IsRightAlternative.right_alt r₁ r₂, mul_assoc d d d]
+
 /-- Alternativity transfers from `R` to `CentralQuotient R`. -/
 instance instIsAlternativeCentralQuotient [IsAlternative R] :
     IsAlternative (CentralQuotient R) where
@@ -1022,6 +1110,7 @@ theorem noZeroDivisors_centralQuotient [NoZeroDivisors R] :
       exact (mul_eq_zero.mp hxy).imp (CentralQuotient.mk_eq_zero_iff hc₁).mpr
         (CentralQuotient.mk_eq_zero_iff hc₂).mpr
     · exact Or.inl ((CentralQuotient.subsingleton_of_isEmpty (not_nonempty_iff.mp h)).elim x 0)
+
 /-- `NoZeroDivisors` instance on `CentralQuotient R` inherited from `R`. -/
 instance instNoZeroDivisorsCentralQuotient [NoZeroDivisors R] :
     NoZeroDivisors (CentralQuotient R) := noZeroDivisors_centralQuotient
@@ -1060,6 +1149,7 @@ scoped instance instNontrivialCayleyDicksonQuaternionInt :
     Nontrivial (TauCeti.CayleyDickson ℍ[ℤ]) :=
   ⟨⟨1, 0, fun h ↦ one_ne_zero (α := ℤ) <| by
     have hnorm := congrArg TauCeti.CayleyDickson.normSq h; rwa [map_one, map_zero] at hnorm⟩⟩
+
 /-- The integral Cayley--Dickson octonion ring `TauCeti.CayleyDickson ℍ[ℤ]` is not associative. -/
 theorem not_associative_cayleyDickson_quaternion_int :
     ¬ Std.Associative
@@ -1068,12 +1158,15 @@ theorem not_associative_cayleyDickson_quaternion_int :
   rintro ⟨h⟩
   have h' := congrArg (fun z : TauCeti.CayleyDickson ℍ[ℤ] ↦ z.snd.imK)
     (h ⟨⟨0, 1, 0, 0⟩, 0⟩ ⟨⟨0, 0, 1, 0⟩, 0⟩ ⟨0, 1⟩); norm_num at h'
+
 /-- The central quotient ring of `TauCeti.CayleyDickson ℍ[ℤ]` is nontrivial. -/
 theorem nontrivial_centralQuotient_cayleyDickson_int :
     Nontrivial (CentralQuotient (TauCeti.CayleyDickson ℍ[ℤ])) := inferInstance
+
 /-- The central quotient ring of `TauCeti.CayleyDickson ℍ[ℤ]` is alternative. -/
 theorem isAlternative_centralQuotient_cayleyDickson_int :
     IsAlternative (CentralQuotient (TauCeti.CayleyDickson ℍ[ℤ])) := inferInstance
+
 /-- Absence of zero divisors in `CentralQuotient (TauCeti.CayleyDickson ℍ[ℤ])` via
 `TauCeti.CayleyDickson.normSq_eq_zero`. -/
 theorem noZeroDivisors_centralQuotient_cayleyDickson_int :
@@ -1085,6 +1178,7 @@ theorem noZeroDivisors_centralQuotient_cayleyDickson_int :
       exact (mul_eq_zero.mp hn).imp TauCeti.CayleyDickson.normSq_eq_zero.mp
         TauCeti.CayleyDickson.normSq_eq_zero.mp⟩
   exact @noZeroDivisors_centralQuotient _ _ hnd
+
 /-- The central quotient ring of `TauCeti.CayleyDickson ℍ[ℤ]` is not associative. -/
 theorem not_associative_centralQuotient_cayleyDickson_int :
     ¬ Std.Associative
@@ -1092,12 +1186,14 @@ theorem not_associative_centralQuotient_cayleyDickson_int :
         CentralQuotient (TauCeti.CayleyDickson ℍ[ℤ]) →
         CentralQuotient (TauCeti.CayleyDickson ℍ[ℤ])) :=
   not_associative_centralQuotient not_associative_cayleyDickson_quaternion_int
+
 /-- In the central quotient ring of `TauCeti.CayleyDickson ℍ[ℤ]`, `(2 : _) ≠ 0`. -/
 theorem two_ne_zero_centralQuotient_cayleyDickson_int :
     (2 : CentralQuotient (TauCeti.CayleyDickson ℍ[ℤ])) ≠ 0 := by
   refine two_ne_zero_centralQuotient fun h ↦ ?_
   have h1 := congrArg (fun z : TauCeti.CayleyDickson ℍ[ℤ] ↦ z.fst.re) (h 1)
   change (1 + 1 : ℤ) = 0 at h1; omega
+
 /-- The commutative-associative center of `CentralQuotient (TauCeti.CayleyDickson ℍ[ℤ])` is a
 field. -/
 theorem isField_assocCenter_centralQuotient_cayleyDickson_int :

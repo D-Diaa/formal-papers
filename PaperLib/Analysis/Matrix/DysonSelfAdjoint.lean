@@ -443,7 +443,9 @@ instance instDysonFieldQuaternion : DysonField ℍ where
   eigenvalues₀_block_const hM k a := quat_eigenvalues₀_block_const_aux hM k a
 
 @[simp] theorem dysonBeta_real : dysonBeta ℝ = 1 := rfl
+
 @[simp] theorem dysonBeta_complex : dysonBeta ℂ = 2 := rfl
+
 @[simp] theorem dysonBeta_quaternion : dysonBeta ℍ = 4 := rfl
 
 /-! ### 2. Self-Adjoint Matrix Space, Hilbert–Schmidt Inner Product, and Dimension -/
@@ -464,15 +466,21 @@ section Algebraic
 variable {F : Type*} [DysonField F] {N : ℕ}
 
 instance : Zero (SelfAdjointMatrix F N) := ⟨⟨0, isHermitian_zero⟩⟩
+
 instance : Add (SelfAdjointMatrix F N) :=
   ⟨fun X Y ↦ ⟨X.mat + Y.mat, X.isHermitian.add Y.isHermitian⟩⟩
+
 instance : Neg (SelfAdjointMatrix F N) := ⟨fun X ↦ ⟨-X.mat, X.isHermitian.neg⟩⟩
+
 instance : Sub (SelfAdjointMatrix F N) :=
   ⟨fun X Y ↦ ⟨X.mat - Y.mat, X.isHermitian.sub Y.isHermitian⟩⟩
 
 @[simp] theorem zero_mat : (0 : SelfAdjointMatrix F N).mat = 0 := rfl
+
 @[simp] theorem add_mat (X Y : SelfAdjointMatrix F N) : (X + Y).mat = X.mat + Y.mat := rfl
+
 @[simp] theorem neg_mat (X : SelfAdjointMatrix F N) : (-X).mat = -X.mat := rfl
+
 @[simp] theorem sub_mat (X Y : SelfAdjointMatrix F N) : (X - Y).mat = X.mat - Y.mat := rfl
 
 instance : AddCommGroup (SelfAdjointMatrix F N) where
@@ -735,6 +743,7 @@ instance : FiniteDimensional ℝ (SelfAdjointMatrix F N) :=
   FiniteDimensional.of_injective (dysonCoordEquiv F N).toLinearMap (dysonCoordEquiv F N).injective
 
 instance : MeasurableSpace (SelfAdjointMatrix F N) := borel (SelfAdjointMatrix F N)
+
 instance : BorelSpace (SelfAdjointMatrix F N) := ⟨rfl⟩
 
 end SelfAdjointMatrix

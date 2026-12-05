@@ -1034,8 +1034,9 @@ theorem vanish_node_jump (S : EllipticChainSpec hE p q e g hF) (hpq : p ≠ q)
     push_cast at hlo hhi ⊢; nlinarith
   exact_mod_cast hq
 
-/-- Vanishing sum bound on `E`: for any nonzero `u ∈ L(D^{(i)})`, `α_D(i, u) + β_D(i, u) ≤ deg D`,
-and equality holds iff `D^{(i)} ∼ α_D(i, u) • p + β_D(i, u) • q`! -/
+/-- Vanishing sum bound on `E`: for any nonzero `u ∈ L(D^{(i)})`, both `α_D(i, u)` and
+`β_D(i, u)` are nonnegative with `α_D(i, u) + β_D(i, u) ≤ deg D`, and if equality holds then
+`D^{(i)} ∼ α_D(i, u) • p + β_D(i, u) • q`. -/
 theorem vanishP_add_vanishQ_le (S : EllipticChainSpec hE p q e g hF) (hpq : p ≠ q)
     (D : Divisor (LaurentSeries K) F) (i : Fin g) {u : E} (hu : u ≠ 0)
     (huD : u ∈ riemannRochSpace (S.aspectDivisor D i)) :

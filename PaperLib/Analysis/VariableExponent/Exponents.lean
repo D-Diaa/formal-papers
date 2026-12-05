@@ -103,10 +103,13 @@ noncomputable def varExpMax (μ : Measure α) (p : α → ℝ) : ℝ := (eVarExp
 
 theorem eVarExpMin_def (μ : Measure α) (p : α → ℝ) :
     eVarExpMin μ p = essInf (fun x ↦ ENNReal.ofReal (p x)) μ := by rfl
+
 theorem eVarExpMax_def (μ : Measure α) (p : α → ℝ) :
     eVarExpMax μ p = essSup (fun x ↦ ENNReal.ofReal (p x)) μ := by rfl
+
 theorem varExpMin_def (μ : Measure α) (p : α → ℝ) :
     varExpMin μ p = (eVarExpMin μ p).toReal := by rfl
+
 theorem varExpMax_def (μ : Measure α) (p : α → ℝ) :
     varExpMax μ p = (eVarExpMax μ p).toReal := by rfl
 
@@ -122,16 +125,22 @@ theorem varExpMax_def (μ : Measure α) (p : α → ℝ) :
 
 theorem eVarExpMin_congr_ae {μ : Measure α} {p₁ p₂ : α → ℝ} (h : p₁ =ᵐ[μ] p₂) :
     eVarExpMin μ p₁ = eVarExpMin μ p₂ := essInf_congr_ae (h.mono fun _ hx ↦ by dsimp; rw [hx])
+
 theorem eVarExpMax_congr_ae {μ : Measure α} {p₁ p₂ : α → ℝ} (h : p₁ =ᵐ[μ] p₂) :
     eVarExpMax μ p₁ = eVarExpMax μ p₂ := essSup_congr_ae (h.mono fun _ hx ↦ by dsimp; rw [hx])
+
 theorem varExpMin_congr_ae {μ : Measure α} {p₁ p₂ : α → ℝ} (h : p₁ =ᵐ[μ] p₂) :
     varExpMin μ p₁ = varExpMin μ p₂ := by rw [varExpMin_def, varExpMin_def, eVarExpMin_congr_ae h]
+
 theorem varExpMax_congr_ae {μ : Measure α} {p₁ p₂ : α → ℝ} (h : p₁ =ᵐ[μ] p₂) :
     varExpMax μ p₁ = varExpMax μ p₂ := by rw [varExpMax_def, varExpMax_def, eVarExpMax_congr_ae h]
+
 theorem IsVariableExponent.aemeasurable {μ : Measure α} {p : α → ℝ}
     (hp : IsVariableExponent μ p) : AEMeasurable p μ := hp.1
+
 theorem IsVariableExponent.one_le_eVarExpMin {μ : Measure α} {p : α → ℝ}
     (hp : IsVariableExponent μ p) : 1 ≤ eVarExpMin μ p := hp.2.1
+
 theorem IsVariableExponent.eVarExpMax_lt_top {μ : Measure α} {p : α → ℝ}
     (hp : IsVariableExponent μ p) : eVarExpMax μ p < ⊤ := hp.2.2
 
@@ -463,6 +472,7 @@ noncomputable def enormVarLpNorm [ENorm E] (p : α → ℝ) (f : α → E) (μ :
 
 theorem enormVarLpModular_def [ENorm E] (p : α → ℝ) (f : α → E) (μ : Measure α) :
     enormVarLpModular p f μ = ∫⁻ x, ‖f x‖ₑ ^ p x ∂μ := by rfl
+
 theorem enormVarLpNorm_def [ENorm E] (p : α → ℝ) (f : α → E) (μ : Measure α) :
     enormVarLpNorm p f μ =
       ⨅ (r : ℝ≥0) (_ : 0 < r) (_ : ∫⁻ x, (‖f x‖ₑ / (r : ℝ≥0∞)) ^ p x ∂μ ≤ 1), (r : ℝ≥0∞) := by

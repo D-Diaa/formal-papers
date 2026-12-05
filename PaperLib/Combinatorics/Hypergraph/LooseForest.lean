@@ -1260,6 +1260,7 @@ private noncomputable def liftContractEdge [Fintype V] [DecidableEq V]
     {F : UniformHypergraph b V} {Tc : UniformHypergraph b F.components}
     (φ : ∀ C : F.components, Tc.incEdges C → C.1) (f : Tc.edges) : Finset V :=
   f.1.attach.image (fun C ↦ (φ C.1 ⟨f.1, mem_incEdges_iff.mpr ⟨f.2, C.2⟩⟩).1)
+
 private lemma liftContractEdge_inter [Fintype V] [DecidableEq V]
     {F : UniformHypergraph b V} {Tc : UniformHypergraph b F.components}
     (φ : ∀ C : F.components, Tc.incEdges C → C.1) (f : Tc.edges) (C : F.components) :
@@ -1277,11 +1278,13 @@ private lemma liftContractEdge_inter [Fintype V] [DecidableEq V]
   · simp only [hC, ↓reduceDIte, Finset.mem_inter, Finset.notMem_empty, iff_false, not_and,
       liftContractEdge, Finset.mem_image, Finset.mem_attach, true_and]
     rintro ⟨⟨D, hD⟩, rfl⟩ hvC; exact hC (huniq D hD hvC ▸ hD)
+
 private lemma contractEdge_liftContractEdge [Fintype V] [DecidableEq V]
     {F : UniformHypergraph b V} {Tc : UniformHypergraph b F.components}
     (φ : ∀ C : F.components, Tc.incEdges C → C.1) (f : Tc.edges) :
     F.contractEdge (liftContractEdge φ f) = f.1 := by
   ext C; rw [mem_contractEdge_iff, liftContractEdge_inter]; by_cases hC : C ∈ f.1 <;> simp [hC]
+
 private lemma card_liftContractEdge [Fintype V] [DecidableEq V]
     {F : UniformHypergraph b V} {Tc : UniformHypergraph b F.components}
     (φ : ∀ C : F.components, Tc.incEdges C → C.1) (f : Tc.edges) :
@@ -1289,6 +1292,7 @@ private lemma card_liftContractEdge [Fintype V] [DecidableEq V]
   have hcard := (F.card_contractEdge_eq_iff (liftContractEdge φ f)).mpr fun C hC ↦ by
     rw [liftContractEdge_inter φ f ⟨C, hC⟩]; by_cases hCf : ⟨C, hC⟩ ∈ f.1 <;> simp [hCf]
   rw [contractEdge_liftContractEdge] at hcard; exact hcard.symm.trans (Tc.edge_card f.1 f.2)
+
 private lemma liftContractEdge_notMem [Fintype V] [DecidableEq V] (hb : 2 ≤ b)
     {F : UniformHypergraph b V} {Tc : UniformHypergraph b F.components}
     (φ : ∀ C : F.components, Tc.incEdges C → C.1) (f : Tc.edges) :
@@ -1301,6 +1305,7 @@ private lemma liftContractEdge_notMem [Fintype V] [DecidableEq V] (hb : 2 ≤ b)
       (φ C₂ ⟨f.1, mem_incEdges_iff.mpr ⟨f.2, hC₂⟩⟩).1 ∈ liftContractEdge φ f)
   exact hne ((compNode_eq (φ C₁ _).2).symm.trans
     ((Subtype.ext (F.componentOf_eq_componentOf_iff.mpr hreach)).trans (compNode_eq (φ C₂ _).2)))
+
 private noncomputable def chooseAttach [Fintype V] [DecidableEq V]
     {F T : UniformHypergraph b V} {Tc : UniformHypergraph b F.components}
     (hImg : (T.edges \ F.edges).image F.contractEdge = Tc.edges)
@@ -1310,6 +1315,7 @@ private noncomputable def chooseAttach [Fintype V] [DecidableEq V]
   have hv_ne : (Classical.choose he_ex ∩ C.1).Nonempty :=
     mem_contractEdge_iff.mp ((Classical.choose_spec he_ex).2.symm ▸ (mem_incEdges_iff.mp f.2).2)
   ⟨Classical.choose hv_ne, (mem_inter.mp (Classical.choose_spec hv_ne)).2⟩
+
 private lemma chooseAttach_mem_inter [Fintype V] [DecidableEq V]
     {F T : UniformHypergraph b V} {Tc : UniformHypergraph b F.components}
     (hImg : (T.edges \ F.edges).image F.contractEdge = Tc.edges)

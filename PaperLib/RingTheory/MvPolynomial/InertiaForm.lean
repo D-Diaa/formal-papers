@@ -100,6 +100,7 @@ private abbrev CoeffOther {r : ℕ} (n : ℕ) (d : Fin r → ℕ) (i : Fin n) : 
   {idx : GenericHomogeneousIdx n d // idx.2.1 ≠ Finsupp.single i (d idx.1)}
 
 private abbrev VarOther (n : ℕ) (i : Fin n) : Type := {j : Fin n // j ≠ i}
+
 private abbrev SpecVar {r : ℕ} (n : ℕ) (d : Fin r → ℕ) (i : Fin n) : Type :=
   CoeffOther n d i ⊕ VarOther n i
 

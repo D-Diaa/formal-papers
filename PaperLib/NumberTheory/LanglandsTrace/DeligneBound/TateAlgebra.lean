@@ -123,6 +123,7 @@ lemma trunc_eq_sum_fin (d : ℕ) (f : TateDisk p r) :
     exact (Finset.sum_eq_zero fun i _ => by simp [show k ≠ i.1 by omega]).symm
 
 private def tailNorm (N : ℕ) (f : TateDisk p r) : ℝ := ‖shiftDown N f‖ * r.1 ^ N
+
 private lemma tailNorm_nonneg (N : ℕ) (f : TateDisk p r) : 0 ≤ tailNorm N f :=
   mul_nonneg (norm_nonneg _) (pow_nonneg r.2.le N)
 
@@ -658,14 +659,20 @@ structure RadiusGtOne where
 namespace RadiusGtOne
 
 lemma pos (r : RadiusGtOne) : 0 < r.val := zero_lt_one.trans r.one_lt
+
 lemma one_le (r : RadiusGtOne) : 1 ≤ r.val := r.one_lt.le
+
 /-- Coerce a radius `r > 1` to `PosReal`. -/
 def toPosReal (r : RadiusGtOne) : PosReal := ⟨r.val, r.pos⟩
+
 @[simp] lemma toPosReal_val (r : RadiusGtOne) : r.toPosReal.1 = r.val := rfl
+
 /-- Positive integer power `r ^ m` of a `RadiusGtOne`. -/
 def pow (r : RadiusGtOne) (m : ℕ) (hm : 0 < m) : RadiusGtOne :=
   ⟨r.val ^ m, one_lt_pow₀ r.one_lt hm.ne'⟩
+
 @[simp] lemma pow_val (r : RadiusGtOne) (m : ℕ) (hm : 0 < m) : (r.pow m hm).val = r.val ^ m := rfl
+
 lemma le_pow (r : RadiusGtOne) (m : ℕ) (hm : 0 < m) : r.val ≤ (r.pow m hm).val :=
   le_self_pow₀ r.one_le hm.ne'
 
@@ -691,8 +698,10 @@ def ofFun (a : ℤ → ℂ_[p]) (ha : Tendsto (fun k : ℤ => ‖a k‖ * r.val 
 
 @[simp] lemma coeff_mk (w : WeightedC0 p ℤ (fun k => PosReal.pow r.toPosReal k.natAbs)) (k : ℤ) :
     (⟨w⟩ : TateAnnulus p r).coeff k = w k := rfl
+
 @[simp] lemma toWeighted_mk (w : WeightedC0 p ℤ (fun k => PosReal.pow r.toPosReal k.natAbs)) :
     (⟨w⟩ : TateAnnulus p r).toWeighted = w := rfl
+
 @[simp] lemma coeff_ofFun (a : ℤ → ℂ_[p])
     (ha : Tendsto (fun k : ℤ => ‖a k‖ * r.val ^ k.natAbs) cofinite (nhds 0)) (k : ℤ) :
     (ofFun a ha).coeff k = a k := rfl
@@ -785,21 +794,31 @@ lemma mul_tendsto_zero (f g : TateAnnulus p r) :
                            norm_nonneg f.toWeighted])
 
 instance : Zero (TateAnnulus p r) := ⟨⟨0⟩⟩
+
 instance : One (TateAnnulus p r) := ⟨⟨WeightedC0.single (0 : ℤ) 1⟩⟩
+
 instance : Add (TateAnnulus p r) := ⟨fun f g => ⟨f.toWeighted + g.toWeighted⟩⟩
+
 instance : Neg (TateAnnulus p r) := ⟨fun f => ⟨-f.toWeighted⟩⟩
+
 instance : Sub (TateAnnulus p r) := ⟨fun f g => ⟨f.toWeighted - g.toWeighted⟩⟩
+
 instance : Mul (TateAnnulus p r) :=
   ⟨fun f g => ofFun (fun n => ∑' k : ℤ, f.coeff k * g.coeff (n - k)) (mul_tendsto_zero f g)⟩
 
 @[simp] lemma coeff_zero (k : ℤ) : (0 : TateAnnulus p r).coeff k = 0 := rfl
+
 @[simp] lemma coeff_one (k : ℤ) : (1 : TateAnnulus p r).coeff k = if k = 0 then 1 else 0 :=
   WeightedC0.single_apply (0 : ℤ) k 1
+
 @[simp] lemma coeff_add (f g : TateAnnulus p r) (k : ℤ) :
     (f + g).coeff k = f.coeff k + g.coeff k := rfl
+
 @[simp] lemma coeff_neg (f : TateAnnulus p r) (k : ℤ) : (-f).coeff k = -f.coeff k := rfl
+
 @[simp] lemma coeff_sub (f g : TateAnnulus p r) (k : ℤ) :
     (f - g).coeff k = f.coeff k - g.coeff k := rfl
+
 @[simp] lemma coeff_mul (f g : TateAnnulus p r) (n : ℤ) :
     (f * g).coeff n = ∑' k : ℤ, f.coeff k * g.coeff (n - k) := rfl
 
@@ -908,12 +927,16 @@ instance : NormedCommRing (TateAnnulus p r) where
     fun n => mul_coeff_bound f g n
 
 @[simp] lemma norm_toWeighted (f : TateAnnulus p r) : ‖f.toWeighted‖ = ‖f‖ := rfl
+
 lemma norm_le_iff {f : TateAnnulus p r} {C : ℝ} (hC : 0 ≤ C) :
     ‖f‖ ≤ C ↔ ∀ k : ℤ, ‖f.coeff k‖ * r.val ^ k.natAbs ≤ C := WeightedC0.norm_le_iff hC
+
 lemma term_le_norm (f : TateAnnulus p r) (k : ℤ) : ‖f.coeff k‖ * r.val ^ k.natAbs ≤ ‖f‖ :=
   WeightedC0.term_le_norm f.toWeighted k
+
 lemma norm_add_le_max (f g : TateAnnulus p r) : ‖f + g‖ ≤ max ‖f‖ ‖g‖ :=
   WeightedC0.norm_add_le_max f.toWeighted g.toWeighted
+
 lemma exists_eq_norm {f : TateAnnulus p r} (hf : f ≠ 0) :
     ∃ k : ℤ, ‖f.coeff k‖ * r.val ^ k.natAbs = ‖f‖ :=
   WeightedC0.exists_eq_norm (f := f.toWeighted) fun h =>
@@ -929,8 +952,10 @@ instance : NormOneClass (TateAnnulus p r) where
     simp [WeightedC0.norm_single]
 
 instance : SMul ℂ_[p] (TateAnnulus p r) := ⟨fun c f => ⟨c • f.toWeighted⟩⟩
+
 @[simp] lemma coeff_smul (c : ℂ_[p]) (f : TateAnnulus p r) (k : ℤ) :
     (c • f).coeff k = c * f.coeff k := rfl
+
 @[simp] lemma coeff_sum {α : Type*} (s : Finset α) (f : α → TateAnnulus p r) (k : ℤ) :
     (∑ a ∈ s, f a).coeff k = ∑ a ∈ s, (f a).coeff k := by
   classical
@@ -1048,6 +1073,7 @@ def ofDisk (r : RadiusGtOne) : TateDisk p r.toPosReal →ₐ[ℂ_[p]] TateAnnulu
 
 @[simp] lemma coeff_ofDisk_natCast (f : TateDisk p r.toPosReal) (n : ℕ) :
     (ofDisk r f).coeff (n : ℤ) = f.coeff n := rfl
+
 @[simp] lemma coeff_ofDisk_negSucc (f : TateDisk p r.toPosReal) (n : ℕ) :
     (ofDisk r f).coeff (Int.negSucc n) = 0 := rfl
 
@@ -1064,25 +1090,33 @@ lemma ofDisk_injective : Function.Injective (ofDisk (p := p) r) := fun _ _ h =>
 
 /-- Coordinate `T` in `TateAnnulus p r`. -/
 def T : TateAnnulus p r := ⟨WeightedC0.single (1 : ℤ) 1⟩
+
 /-- Inverse coordinate `T⁻¹` in `TateAnnulus p r`. -/
 def Tinv : TateAnnulus p r := ⟨WeightedC0.single (-1 : ℤ) 1⟩
+
 @[simp] lemma coeff_T (k : ℤ) : (T : TateAnnulus p r).coeff k = if k = 1 then 1 else 0 :=
   WeightedC0.single_apply (1 : ℤ) k 1
+
 @[simp] lemma coeff_Tinv (k : ℤ) : (Tinv : TateAnnulus p r).coeff k = if k = -1 then 1 else 0 :=
   WeightedC0.single_apply (-1 : ℤ) k 1
+
 @[simp] lemma norm_T : ‖(T : TateAnnulus p r)‖ = r.val := by
   change ‖WeightedC0.single (p := p)
     (w := fun k : ℤ => PosReal.pow r.toPosReal k.natAbs) (1 : ℤ) 1‖ = r.val
   simp [WeightedC0.norm_single]
+
 @[simp] lemma norm_Tinv : ‖(Tinv : TateAnnulus p r)‖ = r.val := by
   change ‖WeightedC0.single (p := p)
     (w := fun k : ℤ => PosReal.pow r.toPosReal k.natAbs) (-1 : ℤ) 1‖ = r.val
   simp [WeightedC0.norm_single]
+
 @[simp] lemma T_mul_Tinv : (T : TateAnnulus p r) * Tinv = 1 := ext fun n => by
   rw [coeff_mul, tsum_eq_single (1 : ℤ)]
   · by_cases hn : n = 0 <;> simp [hn]
   · intro k hk; simp [hk]
+
 @[simp] lemma Tinv_mul_T : (Tinv : TateAnnulus p r) * T = 1 := by rw [mul_comm, T_mul_Tinv]
+
 @[simp] lemma ofDisk_T : ofDisk r (TateDisk.T : TateDisk p r.toPosReal) = T := ext fun k => by
   cases k with
   | ofNat n => simp [TateDisk.coeff_T]
@@ -1108,6 +1142,7 @@ def D : TateAnnulus p r →L[ℂ_[p]] TateAnnulus p r :=
         (mul_nonneg (norm_nonneg _) (pow_nonneg r.pos.le _)) zero_le_one).trans_eq (one_mul _)
 
 @[simp] lemma coeff_D (f : TateAnnulus p r) (k : ℤ) : (D f).coeff k = (k : ℂ_[p]) * f.coeff k := rfl
+
 lemma norm_D_le (f : TateAnnulus p r) : ‖D f‖ ≤ ‖f‖ := (norm_le_iff (norm_nonneg f)).mpr fun k => by
   rw [coeff_D, norm_mul, mul_assoc]
   exact (mul_le_mul (IsUltrametricDist.norm_intCast_le_one ℂ_[p] k) (term_le_norm f k)
@@ -1139,12 +1174,15 @@ def U (m : ℕ) (hm : 0 < m) : TateAnnulus p r →L[ℂ_[p]] TateAnnulus p (r.po
 
 @[simp] lemma coeff_U (m : ℕ) (hm : 0 < m) (f : TateAnnulus p r) (k : ℤ) :
     (U m hm f).coeff k = f.coeff ((m : ℤ) * k) := rfl
+
 lemma norm_U_le (m : ℕ) (hm : 0 < m) (f : TateAnnulus p r) : ‖U m hm f‖ ≤ ‖f‖ :=
   (norm_le_iff (norm_nonneg f)).mpr fun k => by
     simpa only [coeff_U, RadiusGtOne.pow_val, Int.natAbs_mul, Int.natAbs_natCast, pow_mul] using
       term_le_norm f ((m : ℤ) * k)
+
 lemma D_U (m : ℕ) (hm : 0 < m) (f : TateAnnulus p r) :
     (m : ℂ_[p]) • D (U m hm f) = U m hm (D f) := ext fun _ => by simp [mul_assoc]
+
 lemma U_ofDisk (m : ℕ) (hm : 0 < m) (f : TateDisk p r.toPosReal) :
     U m hm (ofDisk r f) = ofDisk (r.pow m hm) (TateDisk.U m hm f) := ext fun k => by
   cases k with
@@ -1174,13 +1212,16 @@ def restrict {r₁ r₂ : RadiusGtOne} (h : r₁.val ≤ r₂.val) :
 
 @[simp] lemma coeff_restrict {r₁ r₂ : RadiusGtOne} (h : r₁.val ≤ r₂.val)
     (f : TateAnnulus p r₂) (k : ℤ) : (restrict h f).coeff k = f.coeff k := rfl
+
 lemma restrict_injective {r₁ r₂ : RadiusGtOne} (h : r₁.val ≤ r₂.val) :
     Function.Injective (restrict (p := p) h) :=
   fun _ _ heq => ext fun k => congr_arg (fun g => g.coeff k) heq
+
 lemma norm_restrict_le {r₁ r₂ : RadiusGtOne} (h : r₁.val ≤ r₂.val) (f : TateAnnulus p r₂) :
     ‖restrict h f‖ ≤ ‖f‖ := (norm_le_iff (norm_nonneg f)).mpr fun k =>
   (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ r₁.pos.le h _) (norm_nonneg _)).trans
     (term_le_norm f k)
+
 lemma restrict_ofDisk {r₁ r₂ : RadiusGtOne} (h : r₁.val ≤ r₂.val) (f : TateDisk p r₂.toPosReal) :
     restrict h (ofDisk r₂ f) = ofDisk r₁ (TateDisk.restrict h f) := ext fun k => by cases k <;> rfl
 

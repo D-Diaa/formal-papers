@@ -171,9 +171,11 @@ variable {K : Type*} [Field K] {n : ℕ} {R S : Type*} [CommRing R] [Topological
 /-- Pushforward of `ρ : MatrixGaloisRep K n R` along a continuous `φ : R →+* S`. -/
 def mapRingHom (ρ : MatrixGaloisRep K n R) (φ : R →+* S) (hφ : Continuous φ) :
     MatrixGaloisRep K n S := (Matrix.GeneralLinearGroup.mapContinuousHom n φ hφ).comp ρ
+
 /-- Definitional expansion of `MatrixGaloisRep.mapRingHom`. -/
 theorem mapRingHom_def (ρ : MatrixGaloisRep K n R) (φ : R →+* S) (hφ : Continuous φ) :
     ρ.mapRingHom φ hφ = (Matrix.GeneralLinearGroup.mapContinuousHom n φ hφ).comp ρ := (rfl)
+
 @[simp, grind =] theorem mapRingHom_apply (ρ : MatrixGaloisRep K n R) (φ : R →+* S)
     (hφ : Continuous φ) (g : AbsoluteGaloisGroup K) :
     ρ.mapRingHom φ hφ g = Matrix.GeneralLinearGroup.map φ (ρ g) := (rfl)
@@ -181,9 +183,11 @@ theorem mapRingHom_def (ρ : MatrixGaloisRep K n R) (φ : R →+* S) (hφ : Cont
 /-- Conjugate `g ↦ P * ρ g * P⁻¹` of `ρ : MatrixGaloisRep K n R` by `P : GL (Fin n) R`. -/
 def conj [IsTopologicalSemiring R] (P : GL (Fin n) R) (ρ : MatrixGaloisRep K n R) :
     MatrixGaloisRep K n R := (Matrix.GeneralLinearGroup.conjContinuousHom P).comp ρ
+
 /-- Definitional expansion of `MatrixGaloisRep.conj`. -/
 theorem conj_def [IsTopologicalSemiring R] (P : GL (Fin n) R) (ρ : MatrixGaloisRep K n R) :
     ρ.conj P = (Matrix.GeneralLinearGroup.conjContinuousHom P).comp ρ := (rfl)
+
 @[simp, grind =] theorem conj_apply [IsTopologicalSemiring R] (P : GL (Fin n) R)
     (ρ : MatrixGaloisRep K n R) (g : AbsoluteGaloisGroup K) :
     ρ.conj P g = P * ρ g * P⁻¹ := (rfl)
@@ -199,6 +203,7 @@ def reduceModIdeal [IsTopologicalRing R] (ρ : MatrixGaloisRep K n R) (I : Ideal
         (fun x ↦ x - r) ⁻¹' (I : Set R) := Set.ext fun x ↦ by
       simp only [Set.mem_preimage, Set.mem_singleton_iff, Ideal.Quotient.eq, SetLike.mem_coe]
     exact hpre ▸ hI.preimage (continuous_id.sub continuous_const)
+
 @[simp, grind =] theorem reduceModIdeal_apply [IsTopologicalRing R] (ρ : MatrixGaloisRep K n R)
     (I : Ideal R) [TopologicalSpace (R ⧸ I)] [DiscreteTopology (R ⧸ I)] (hI : IsOpen (I : Set R))
     (g : AbsoluteGaloisGroup K) :
@@ -215,16 +220,19 @@ subgroup `localInertiaSubgroup v τ` lies in `ker ρ`. -/
 def IsUnramifiedAtPlace (ρ : MatrixGaloisRep K n R) (v : HeightOneSpectrum (𝓞 K)) : Prop :=
   ∀ τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K),
     localInertiaSubgroup v τ ≤ ρ.toMonoidHom.ker
+
 /-- Definitional expansion of `MatrixGaloisRep.IsUnramifiedAtPlace`. -/
 theorem isUnramifiedAtPlace_def (ρ : MatrixGaloisRep K n R) (v : HeightOneSpectrum (𝓞 K)) :
     ρ.IsUnramifiedAtPlace v =
       (∀ τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K),
         localInertiaSubgroup v τ ≤ ρ.toMonoidHom.ker) := (rfl)
+
 @[simp, grind =] theorem isUnramifiedAtPlace_iff {ρ : MatrixGaloisRep K n R}
     {v : HeightOneSpectrum (𝓞 K)} :
     ρ.IsUnramifiedAtPlace v ↔
       ∀ τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K),
         ∀ ⦃g : AbsoluteGaloisGroup K⦄, g ∈ localInertiaSubgroup v τ → ρ g = 1 := Iff.rfl
+
 /-- Unramifiedness at `v` can be checked along a single local embedding `τ`. -/
 theorem isUnramifiedAtPlace_iff_exists (ρ : MatrixGaloisRep K n R) (v : HeightOneSpectrum (𝓞 K)) :
     ρ.IsUnramifiedAtPlace v ↔
@@ -313,9 +321,11 @@ private lemma exists_geomFrobInvariants (ρ : MatrixGaloisRep K n R) (v : Height
 /-- Geometric Frobenius Euler polynomial `P_{v, ρ}(T) = det(I_n - T ρ(τ*(Φ_v))) ∈ R[T]`. -/
 def geomFrobEulerPoly (ρ : MatrixGaloisRep K n R) (v : HeightOneSpectrum (𝓞 K))
     (hur : ρ.IsUnramifiedAtPlace v) : Polynomial R := (exists_geomFrobInvariants ρ v hur).1.choose
+
 /-- Geometric Frobenius trace `tr(ρ(τ*(Φ_v))) ∈ R`. -/
 def geomFrobTrace (ρ : MatrixGaloisRep K n R) (v : HeightOneSpectrum (𝓞 K))
     (hur : ρ.IsUnramifiedAtPlace v) : R := (exists_geomFrobInvariants ρ v hur).2.1.choose
+
 /-- Geometric Frobenius determinant `det(ρ(τ*(Φ_v))) ∈ Rˣ`. -/
 def geomFrobDet (ρ : MatrixGaloisRep K n R) (v : HeightOneSpectrum (𝓞 K))
     (hur : ρ.IsUnramifiedAtPlace v) : Rˣ := (exists_geomFrobInvariants ρ v hur).2.2.choose
@@ -329,6 +339,7 @@ theorem geomFrobEulerPoly_eq (ρ : MatrixGaloisRep K n R) (v : HeightOneSpectrum
     ρ.geomFrobEulerPoly v hur =
       (ρ (absoluteGaloisGroupMap τ Φ) : Matrix (Fin n) (Fin n) R).charpolyRev :=
   (exists_geomFrobInvariants ρ v hur).1.choose_spec τ Φ hΦ
+
 /-- Evaluation of `geomFrobTrace` along any embedding `τ` and geometric Frobenius lift `Φ`. -/
 theorem geomFrobTrace_eq (ρ : MatrixGaloisRep K n R) (v : HeightOneSpectrum (𝓞 K))
     (hur : ρ.IsUnramifiedAtPlace v)
@@ -337,6 +348,7 @@ theorem geomFrobTrace_eq (ρ : MatrixGaloisRep K n R) (v : HeightOneSpectrum (�
     (hΦ : IsSepGeomFrobeniusLift (v.adicCompletion K) Φ) :
     ρ.geomFrobTrace v hur = (ρ (absoluteGaloisGroupMap τ Φ) : Matrix (Fin n) (Fin n) R).trace :=
   (exists_geomFrobInvariants ρ v hur).2.1.choose_spec τ Φ hΦ
+
 /-- Evaluation of `geomFrobDet` along any embedding `τ` and geometric Frobenius lift `Φ`. -/
 theorem geomFrobDet_eq (ρ : MatrixGaloisRep K n R) (v : HeightOneSpectrum (𝓞 K))
     (hur : ρ.IsUnramifiedAtPlace v)
@@ -489,11 +501,13 @@ def padicCyclotomicChar (p : ℕ) [Fact p.Prime] (K : Type*) [Field K] :
   (continuousLocalCyclotomicCharacter p K).comp
     { toMonoidHom := (absoluteGaloisGroupRestrictEquiv K).symm.toMonoidHom
       continuous_toFun := (absoluteGaloisGroupRestrictEquiv K).symm.continuous }
+
 /-- Definitional expansion of `padicCyclotomicChar`. -/
 theorem padicCyclotomicChar_def (p : ℕ) [Fact p.Prime] (K : Type*) [Field K] :
     padicCyclotomicChar p K = (continuousLocalCyclotomicCharacter p K).comp
       { toMonoidHom := (absoluteGaloisGroupRestrictEquiv K).symm.toMonoidHom
         continuous_toFun := (absoluteGaloisGroupRestrictEquiv K).symm.continuous } := (rfl)
+
 @[simp, grind =] theorem padicCyclotomicChar_apply (p : ℕ) [Fact p.Prime] (K : Type*) [Field K]
     (g : AbsoluteGaloisGroup K) :
     padicCyclotomicChar p K g = cyclotomicCharacter (SeparableClosure K) p g.toRingEquiv := by
@@ -563,6 +577,7 @@ theorem exists_padicCyclotomicChar_rat_ne_one (p : ℕ) [Fact p.Prime] :
 `g ↦ diag(1, χ_{cyc, p}(g))` of a field `K` valued in `GL (Fin 2) ℤ_[p]`. -/
 def cyclotomicDiagMatrixRep (p : ℕ) [Fact p.Prime] (K : Type*) [Field K] :
     MatrixGaloisRep K 2 ℤ_[p] := (diagTwoUnitsContinuousHom ℤ_[p]).comp (padicCyclotomicChar p K)
+
 @[simp, grind =] theorem cyclotomicDiagMatrixRep_val (p : ℕ) [Fact p.Prime] (K : Type*) [Field K]
     (g : AbsoluteGaloisGroup K) :
     (cyclotomicDiagMatrixRep p K g : Matrix (Fin 2) (Fin 2) ℤ_[p]) =
@@ -570,6 +585,7 @@ def cyclotomicDiagMatrixRep (p : ℕ) [Fact p.Prime] (K : Type*) [Field K] :
   change (diagTwoUnitsContinuousHom ℤ_[p] (padicCyclotomicChar p K g) :
       Matrix (Fin 2) (Fin 2) ℤ_[p]) = _
   rw [padicCyclotomicChar_apply]; rfl
+
 /-- Over any number field `K`, `cyclotomicDiagMatrixRep p K` is unramified at every finite place
 `v` not dividing `p`. -/
 theorem isUnramifiedAtPlace_cyclotomicDiagMatrixRep (p : ℕ) [Fact p.Prime]
@@ -591,6 +607,7 @@ def IsUnramifiedModuleAtPlace (K : Type*) [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K)) : Prop :=
   ∀ τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K),
     ∀ g ∈ localInertiaSubgroup v τ, ∀ x : V, g • x = x
+
 /-- Definitional expansion of `IsUnramifiedModuleAtPlace`. -/
 theorem isUnramifiedModuleAtPlace_def (K : Type*) [Field K] [NumberField K]
     (V : Type*) [AddMonoid V] [DistribMulAction (AbsoluteGaloisGroup K) V]
@@ -598,12 +615,14 @@ theorem isUnramifiedModuleAtPlace_def (K : Type*) [Field K] [NumberField K]
     IsUnramifiedModuleAtPlace K V v =
       (∀ τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K),
         ∀ g ∈ localInertiaSubgroup v τ, ∀ x : V, g • x = x) := (rfl)
+
 @[simp, grind =] theorem isUnramifiedModuleAtPlace_iff {K : Type*} [Field K] [NumberField K]
     {V : Type*} [AddMonoid V] [DistribMulAction (AbsoluteGaloisGroup K) V]
     {v : HeightOneSpectrum (𝓞 K)} :
     IsUnramifiedModuleAtPlace K V v ↔
       ∀ τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K),
         ∀ g ∈ localInertiaSubgroup v τ, ∀ x : V, g • x = x := Iff.rfl
+
 /-- Unramifiedness of a `G_K`-module `V` at `v` can be checked along a single embedding `τ`. -/
 theorem isUnramifiedModuleAtPlace_iff_exists (K : Type*) [Field K] [NumberField K]
     (V : Type*) [AddMonoid V] [DistribMulAction (AbsoluteGaloisGroup K) V]
@@ -620,6 +639,7 @@ theorem isUnramifiedModuleAtPlace_iff_exists (K : Type*) [Field K] [NumberField 
     ⟨fun h g hg ↦ (hmem g).mpr (h g hg), fun h g hg ↦ (hmem g).mp (h hg)⟩
   simp_rw [isUnramifiedModuleAtPlace_iff, hiff]
   exact (exists_localInertiaSubgroup_le_normal_iff_forall v N).symm
+
 /-- A trivial `G_K`-module is unramified at every finite place `v`. -/
 theorem isUnramifiedModuleAtPlace_of_trivial {K : Type*} [Field K] [NumberField K]
     {V : Type*} [AddMonoid V] [DistribMulAction (AbsoluteGaloisGroup K) V]
@@ -654,6 +674,7 @@ def moduleGeomFrobEnd {v : HeightOneSpectrum (𝓞 K)}
     (τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K))
     (Φ : AbsoluteGaloisGroup (v.adicCompletion K)) : Module.End E V :=
   DistribSMul.toLinearMap E V (absoluteGaloisGroupMap τ Φ)
+
 @[simp, grind =] theorem moduleGeomFrobEnd_apply {v : HeightOneSpectrum (𝓞 K)}
     (τ : SeparableClosure K →ₐ[K] SeparableClosure (v.adicCompletion K))
     (Φ : AbsoluteGaloisGroup (v.adicCompletion K)) (x : V) :
@@ -828,10 +849,13 @@ instance instAddCommGroupKummerDual : AddCommGroup (KummerDual p K V) where
   zsmul_neg' n φ := KummerDual.ext (SubNegMonoid.zsmul_neg' n φ.toLinearMap)
 
 @[simp, grind =] theorem toLinearMap_zero : (0 : KummerDual p K V).toLinearMap = 0 := (rfl)
+
 @[simp, grind =] theorem toLinearMap_add (φ ψ : KummerDual p K V) :
     (φ + ψ).toLinearMap = φ.toLinearMap + ψ.toLinearMap := (rfl)
+
 @[simp, grind =] theorem toLinearMap_neg (φ : KummerDual p K V) :
     (-φ).toLinearMap = -φ.toLinearMap := (rfl)
+
 @[simp, grind =] theorem toLinearMap_sub (φ ψ : KummerDual p K V) :
     (φ - ψ).toLinearMap = φ.toLinearMap - ψ.toLinearMap := (rfl)
 
@@ -844,14 +868,17 @@ instance instModuleKummerDual : Module ℚ_[p] (KummerDual p K V) where
   smul_add _ _ _ := KummerDual.ext (smul_add _ _ _)
   add_smul _ _ _ := KummerDual.ext (add_smul _ _ _)
   zero_smul _ := KummerDual.ext (zero_smul ℚ_[p] _)
+
 @[simp, grind =] theorem toLinearMap_smul (c : ℚ_[p]) (φ : KummerDual p K V) :
     (c • φ).toLinearMap = c • φ.toLinearMap := (rfl)
 
 /-- `ℤ_[p]`-module structure on `KummerDual p K V` via scalar restriction from `ℚ_[p]`. -/
 instance instModulePadicIntKummerDual : Module ℤ_[p] (KummerDual p K V) :=
   Module.compHom (KummerDual p K V) (algebraMap ℤ_[p] ℚ_[p])
+
 @[simp, grind =] theorem toLinearMap_smul_padicInt (a : ℤ_[p]) (φ : KummerDual p K V) :
     (a • φ).toLinearMap = (a : ℚ_[p]) • φ.toLinearMap := (rfl)
+
 /-- Compatibility tower `ℤ_[p] → ℚ_[p]` on `KummerDual p K V`. -/
 instance instIsScalarTowerPadicIntKummerDual : IsScalarTower ℤ_[p] ℚ_[p] (KummerDual p K V) :=
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
@@ -865,8 +892,10 @@ def linearEquivDual : KummerDual p K V ≃ₗ[ℚ_[p]] Module.Dual ℚ_[p] V whe
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp, grind =] theorem linearEquivDual_apply (φ : KummerDual p K V) :
     linearEquivDual p K V φ = φ.toLinearMap := (rfl)
+
 @[simp, grind =] theorem linearEquivDual_symm_apply (f : Module.Dual ℚ_[p] V) :
     (linearEquivDual p K V).symm f = ofLinearMap f := (rfl)
 
@@ -874,6 +903,7 @@ def linearEquivDual : KummerDual p K V ≃ₗ[ℚ_[p]] Module.Dual ℚ_[p] V whe
 instance instFiniteDimensionalKummerDual [FiniteDimensional ℚ_[p] V] :
     FiniteDimensional ℚ_[p] (KummerDual p K V) :=
   Module.Finite.equiv (linearEquivDual p K V).symm
+
 /-- `KummerDual p K V` has the same `ℚ_[p]`-dimension as `V`. -/
 theorem finrank_eq :
     Module.finrank ℚ_[p] (KummerDual p K V) = Module.finrank ℚ_[p] V := by
@@ -899,10 +929,12 @@ instance instIsTopologicalAddGroupKummerDual : IsTopologicalAddGroup (KummerDual
   continuous_add := continuous_induced_rng.mpr <| continuous_pi fun x ↦
     ((continuous_eval x).comp continuous_fst).add ((continuous_eval x).comp continuous_snd)
   continuous_neg := continuous_induced_rng.mpr <| continuous_pi fun x ↦ (continuous_eval x).neg
+
 /-- `KummerDual p K V` is a `T1Space` for the pointwise topology. -/
 instance instT1SpaceKummerDual : T1Space (KummerDual p K V) :=
   t1Space_of_injective_of_continuous
     (fun _ _ h ↦ KummerDual.ext (LinearMap.ext (congrFun h))) continuous_induced_dom
+
 /-- Continuous `ℚ_[p]`-scalar multiplication on `KummerDual p K V`. -/
 instance instContinuousSMulPadicKummerDual : ContinuousSMul ℚ_[p] (KummerDual p K V) :=
   ⟨continuous_induced_rng.mpr <| continuous_pi fun x ↦
@@ -1215,6 +1247,7 @@ variable {p : ℕ} [Fact p.Prime] {K : Type*} [Field K]
 
 /-- Canonical projection `V → LatticeQuotient T hT`. -/
 def mk (x : V) : LatticeQuotient T hT := ofQuotient (Submodule.Quotient.mk x)
+
 /-- Surjectivity of `LatticeQuotient.mk`. -/
 theorem mk_surjective : Function.Surjective (mk T hT) := fun w ↦ by
   obtain ⟨x, hx⟩ := Submodule.Quotient.mk_surjective T w.toQuotient
@@ -1261,23 +1294,33 @@ def linearEquivQuotient : LatticeQuotient T hT ≃ₗ[ℤ_[p]] (V ⧸ T) where
 
 @[simp, grind =] theorem linearEquivQuotient_apply (w : LatticeQuotient T hT) :
     linearEquivQuotient T hT w = w.toQuotient := (rfl)
+
 @[simp, grind =] theorem linearEquivQuotient_symm_apply (q : V ⧸ T) :
     (linearEquivQuotient T hT).symm q = ofQuotient q := (rfl)
+
 @[simp, grind =] theorem mk_zero : mk T hT 0 = 0 := (rfl)
+
 @[simp, grind =] theorem mk_add (x y : V) : mk T hT (x + y) = mk T hT x + mk T hT y := (rfl)
+
 @[simp, grind =] theorem mk_neg (x : V) : mk T hT (-x) = -mk T hT x := (rfl)
+
 @[simp, grind =] theorem mk_sub (x y : V) : mk T hT (x - y) = mk T hT x - mk T hT y := (rfl)
+
 @[simp, grind =] theorem mk_smul_padicInt (a : ℤ_[p]) (x : V) :
     mk T hT (a • x) = a • mk T hT x := (rfl)
+
 @[simp, grind =] theorem mk_eq_mk_iff {x y : V} : mk T hT x = mk T hT y ↔ x - y ∈ T := by
   simp only [mk, LatticeQuotient.ext_iff, Submodule.Quotient.eq]
+
 @[simp, grind =] theorem mk_eq_zero_iff {x : V} : mk T hT x = 0 ↔ x ∈ T := by
   rw [← mk_zero, mk_eq_mk_iff, sub_zero]
 
 /-- Discrete topology on `LatticeQuotient T hT`. -/
 instance instTopologicalSpaceLatticeQuotient : TopologicalSpace (LatticeQuotient T hT) := ⊥
+
 /-- `LatticeQuotient T hT` carries the discrete topology. -/
 instance instDiscreteTopologyLatticeQuotient : DiscreteTopology (LatticeQuotient T hT) := ⟨rfl⟩
+
 /-- `LatticeQuotient T hT` is a topological additive group. -/
 instance instIsTopologicalAddGroupLatticeQuotient :
     IsTopologicalAddGroup (LatticeQuotient T hT) where

@@ -217,6 +217,7 @@ private theorem mem_harmonicForms_one_iff_isHarmonicOneForm [BoundarylessManifol
 private def covBilinForm (X : Π y : M, TangentSpace I y) (y : M) :
     TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ :=
   (innerSL ℝ : TangentSpace I y →L[ℝ] TangentSpace I y →L[ℝ] ℝ).comp (leviCivitaConnection I M X y)
+
 private theorem mdifferentiableAt_covBilinForm_apply {X : Π y : M, TangentSpace I y}
     (hX : ContMDiff I I.tangent ∞ (T% X)) {x : M} {σ τ : Π y : M, TangentSpace I y}
     (hσ : MDiffAt (T% σ) x) (hτ : MDiffAt (T% τ) x) :
@@ -492,6 +493,7 @@ $\mathcal{H}^1(M) \to T_p M$. -/
   map_smul' c α := by
     simp only [SetLike.val_smul, map_smul, ContMDiffSection.coe_smul, Pi.smul_apply,
       RingHom.id_apply]
+
 /-- Definitional unfolding of `RiemannianGeometry.harmonicSharpEval`. -/
 theorem harmonicSharpEval_def {m l : ℕ} (o : TauCeti.Manifold.Orientation I M (Fin m))
     (h1l : 1 + l = m) (p : M) : harmonicSharpEval I M o h1l p =
@@ -502,6 +504,7 @@ theorem harmonicSharpEval_def {m l : ℕ} (o : TauCeti.Manifold.Orientation I M 
         map_smul' := fun c α ↦ by
           simp only [SetLike.val_smul, map_smul, ContMDiffSection.coe_smul, Pi.smul_apply,
             RingHom.id_apply] } := rfl
+
 /-- Pointwise evaluation of `RiemannianGeometry.harmonicSharpEval`. -/
 @[simp] theorem harmonicSharpEval_apply {m l : ℕ} (o : TauCeti.Manifold.Orientation I M (Fin m))
     (h1l : 1 + l = m) (p : M) (α : harmonicForms o h1l) :

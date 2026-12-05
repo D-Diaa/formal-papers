@@ -65,34 +65,42 @@ section Radix2OneD
 /-- Even-indexed half-length subsequence of `f : ZMod (2 ^ (k + 1)) → ℂ`. -/
 def evenHalf (k : ℕ) (f : ZMod (2 ^ (k + 1)) → ℂ) : ZMod (2 ^ k) → ℂ :=
   fun r ↦ f ((2 * r.val : ℕ) : ZMod (2 ^ (k + 1)))
+
 theorem evenHalf_def (k : ℕ) (f : ZMod (2 ^ (k + 1)) → ℂ) :
     evenHalf k f = fun r ↦ f ((2 * r.val : ℕ) : ZMod (2 ^ (k + 1))) := by rfl
+
 @[simp, grind =] theorem evenHalf_apply (k : ℕ) (f : ZMod (2 ^ (k + 1)) → ℂ)
     (r : ZMod (2 ^ k)) : evenHalf k f r = f ((2 * r.val : ℕ) : ZMod (2 ^ (k + 1))) := by rfl
 
 /-- Odd-indexed half-length subsequence of `f : ZMod (2 ^ (k + 1)) → ℂ`. -/
 def oddHalf (k : ℕ) (f : ZMod (2 ^ (k + 1)) → ℂ) : ZMod (2 ^ k) → ℂ :=
   fun r ↦ f ((2 * r.val + 1 : ℕ) : ZMod (2 ^ (k + 1)))
+
 theorem oddHalf_def (k : ℕ) (f : ZMod (2 ^ (k + 1)) → ℂ) :
     oddHalf k f = fun r ↦ f ((2 * r.val + 1 : ℕ) : ZMod (2 ^ (k + 1))) := by rfl
+
 @[simp, grind =] theorem oddHalf_apply (k : ℕ) (f : ZMod (2 ^ (k + 1)) → ℂ)
     (r : ZMod (2 ^ k)) : oddHalf k f r = f ((2 * r.val + 1 : ℕ) : ZMod (2 ^ (k + 1))) := by rfl
 
 /-- Forward radix-2 Cooley–Tukey twiddle factor $e^{-2\pi i r / 2^{k+1}}$ on `ZMod (2 ^ k)`. -/
 noncomputable def cooleyTukeyTwiddle (k : ℕ) (r : ZMod (2 ^ k)) : ℂ :=
   stdAddChar (-((r.val : ℕ) : ZMod (2 ^ (k + 1))))
+
 theorem cooleyTukeyTwiddle_def (k : ℕ) :
     cooleyTukeyTwiddle k =
       fun r : ZMod (2 ^ k) ↦ stdAddChar (-((r.val : ℕ) : ZMod (2 ^ (k + 1)))) := by rfl
+
 @[simp, grind =] theorem cooleyTukeyTwiddle_apply (k : ℕ) (r : ZMod (2 ^ k)) :
     cooleyTukeyTwiddle k r = stdAddChar (-((r.val : ℕ) : ZMod (2 ^ (k + 1)))) := by rfl
 
 /-- Inverse radix-2 Cooley–Tukey twiddle factor $e^{+2\pi i r / 2^{k+1}}$ on `ZMod (2 ^ k)`. -/
 noncomputable def cooleyTukeyInvTwiddle (k : ℕ) (r : ZMod (2 ^ k)) : ℂ :=
   stdAddChar ((r.val : ℕ) : ZMod (2 ^ (k + 1)))
+
 theorem cooleyTukeyInvTwiddle_def (k : ℕ) :
     cooleyTukeyInvTwiddle k =
       fun r : ZMod (2 ^ k) ↦ stdAddChar ((r.val : ℕ) : ZMod (2 ^ (k + 1))) := by rfl
+
 @[simp, grind =] theorem cooleyTukeyInvTwiddle_apply (k : ℕ) (r : ZMod (2 ^ k)) :
     cooleyTukeyInvTwiddle k r = stdAddChar ((r.val : ℕ) : ZMod (2 ^ (k + 1))) := by rfl
 
@@ -102,6 +110,7 @@ noncomputable def cooleyTukeyButterfly (k : ℕ) (E O : ZMod (2 ^ k) → ℂ)
   let r : ZMod (2 ^ k) := (m.val : ZMod (2 ^ k))
   let w : ℂ := cooleyTukeyTwiddle k r
   if m.val < 2 ^ k then E r + w * O r else E r - w * O r
+
 theorem cooleyTukeyButterfly_def (k : ℕ) (E O : ZMod (2 ^ k) → ℂ) :
     cooleyTukeyButterfly k E O = fun m : ZMod (2 ^ (k + 1)) ↦
       if m.val < 2 ^ k then
@@ -110,6 +119,7 @@ theorem cooleyTukeyButterfly_def (k : ℕ) (E O : ZMod (2 ^ k) → ℂ) :
       else
         E (m.val : ZMod (2 ^ k)) -
           cooleyTukeyTwiddle k (m.val : ZMod (2 ^ k)) * O (m.val : ZMod (2 ^ k)) := by rfl
+
 @[simp, grind =] theorem cooleyTukeyButterfly_apply (k : ℕ) (E O : ZMod (2 ^ k) → ℂ)
     (m : ZMod (2 ^ (k + 1))) :
     cooleyTukeyButterfly k E O m =
@@ -126,6 +136,7 @@ noncomputable def cooleyTukeyInvButterfly (k : ℕ) (E O : ZMod (2 ^ k) → ℂ)
   let r : ZMod (2 ^ k) := (m.val : ZMod (2 ^ k))
   let w : ℂ := cooleyTukeyInvTwiddle k r
   if m.val < 2 ^ k then E r + w * O r else E r - w * O r
+
 theorem cooleyTukeyInvButterfly_def (k : ℕ) (E O : ZMod (2 ^ k) → ℂ) :
     cooleyTukeyInvButterfly k E O = fun m : ZMod (2 ^ (k + 1)) ↦
       if m.val < 2 ^ k then
@@ -134,6 +145,7 @@ theorem cooleyTukeyInvButterfly_def (k : ℕ) (E O : ZMod (2 ^ k) → ℂ) :
       else
         E (m.val : ZMod (2 ^ k)) -
           cooleyTukeyInvTwiddle k (m.val : ZMod (2 ^ k)) * O (m.val : ZMod (2 ^ k)) := by rfl
+
 @[simp, grind =] theorem cooleyTukeyInvButterfly_apply (k : ℕ) (E O : ZMod (2 ^ k) → ℂ)
     (m : ZMod (2 ^ (k + 1))) :
     cooleyTukeyInvButterfly k E O m =
@@ -149,14 +161,18 @@ noncomputable def cooleyTukeyFFT : ∀ k : ℕ, (ZMod (2 ^ k) → ℂ) → (ZMod
   | 0, f => fun _ ↦ f 0
   | k + 1, f =>
       cooleyTukeyButterfly k (cooleyTukeyFFT k (evenHalf k f)) (cooleyTukeyFFT k (oddHalf k f))
+
 /-- Base-stage (`k = 0`) function-level formula for `ZMod.cooleyTukeyFFT`. -/
 theorem cooleyTukeyFFT_zero_stage (f : ZMod (2 ^ 0) → ℂ) :
     cooleyTukeyFFT 0 f = fun _ ↦ f 0 := by rfl
+
 @[simp, grind =] theorem cooleyTukeyFFT_zero_stage_apply (f : ZMod (2 ^ 0) → ℂ)
     (m : ZMod (2 ^ 0)) : cooleyTukeyFFT 0 f m = f 0 := by rfl
+
 theorem cooleyTukeyFFT_succ (k : ℕ) (f : ZMod (2 ^ (k + 1)) → ℂ) :
     cooleyTukeyFFT (k + 1) f = cooleyTukeyButterfly k
       (cooleyTukeyFFT k (evenHalf k f)) (cooleyTukeyFFT k (oddHalf k f)) := by rfl
+
 @[simp, grind =] theorem cooleyTukeyFFT_succ_apply (k : ℕ) (f : ZMod (2 ^ (k + 1)) → ℂ)
     (m : ZMod (2 ^ (k + 1))) : cooleyTukeyFFT (k + 1) f m = cooleyTukeyButterfly k
       (cooleyTukeyFFT k (evenHalf k f)) (cooleyTukeyFFT k (oddHalf k f)) m := by rfl
@@ -167,13 +183,17 @@ noncomputable def cooleyTukeyIFFTSum : ∀ k : ℕ, (ZMod (2 ^ k) → ℂ) → (
   | k + 1, g =>
       cooleyTukeyInvButterfly k (cooleyTukeyIFFTSum k (evenHalf k g))
         (cooleyTukeyIFFTSum k (oddHalf k g))
+
 theorem cooleyTukeyIFFTSum_zero_stage (g : ZMod (2 ^ 0) → ℂ) :
     cooleyTukeyIFFTSum 0 g = fun _ ↦ g 0 := by rfl
+
 @[simp, grind =] theorem cooleyTukeyIFFTSum_zero_stage_apply (g : ZMod (2 ^ 0) → ℂ)
     (x : ZMod (2 ^ 0)) : cooleyTukeyIFFTSum 0 g x = g 0 := by rfl
+
 theorem cooleyTukeyIFFTSum_succ (k : ℕ) (g : ZMod (2 ^ (k + 1)) → ℂ) :
     cooleyTukeyIFFTSum (k + 1) g = cooleyTukeyInvButterfly k
       (cooleyTukeyIFFTSum k (evenHalf k g)) (cooleyTukeyIFFTSum k (oddHalf k g)) := by rfl
+
 @[simp, grind =] theorem cooleyTukeyIFFTSum_succ_apply (k : ℕ) (g : ZMod (2 ^ (k + 1)) → ℂ)
     (x : ZMod (2 ^ (k + 1))) : cooleyTukeyIFFTSum (k + 1) g x = cooleyTukeyInvButterfly k
       (cooleyTukeyIFFTSum k (evenHalf k g)) (cooleyTukeyIFFTSum k (oddHalf k g)) x := by rfl
@@ -181,8 +201,10 @@ theorem cooleyTukeyIFFTSum_succ (k : ℕ) (g : ZMod (2 ^ (k + 1)) → ℂ) :
 /-- Normalized 1D radix-2 Cooley–Tukey IFFT on `ZMod (2 ^ k)`. -/
 noncomputable def cooleyTukeyIFFT (k : ℕ) (g : ZMod (2 ^ k) → ℂ) : ZMod (2 ^ k) → ℂ :=
   ((2 ^ k : ℂ)⁻¹) • cooleyTukeyIFFTSum k g
+
 theorem cooleyTukeyIFFT_def (k : ℕ) (g : ZMod (2 ^ k) → ℂ) :
     cooleyTukeyIFFT k g = ((2 ^ k : ℂ)⁻¹) • cooleyTukeyIFFTSum k g := by rfl
+
 @[simp, grind =] theorem cooleyTukeyIFFT_apply (k : ℕ) (g : ZMod (2 ^ k) → ℂ)
     (x : ZMod (2 ^ k)) : cooleyTukeyIFFT k g x = ((2 ^ k : ℂ)⁻¹) * cooleyTukeyIFFTSum k g x := by
   rfl
@@ -362,21 +384,26 @@ theorem cooleyTukeyIFFT_eq_invDFT (k : ℕ) (g : ZMod (2 ^ k) → ℂ) :
 @[simp] theorem cooleyTukeyIFFT_cooleyTukeyFFT (k : ℕ) (f : ZMod (2 ^ k) → ℂ) :
     cooleyTukeyIFFT k (cooleyTukeyFFT k f) = f := by
   rw [cooleyTukeyIFFT_eq_invDFT, cooleyTukeyFFT_eq_dft, dft.symm_apply_apply]
+
 /-- Exact right inversion for 1D radix-2 Cooley–Tukey FFT and IFFT. -/
 @[simp] theorem cooleyTukeyFFT_cooleyTukeyIFFT (k : ℕ) (g : ZMod (2 ^ k) → ℂ) :
     cooleyTukeyFFT k (cooleyTukeyIFFT k g) = g := by
   rw [cooleyTukeyFFT_eq_dft, cooleyTukeyIFFT_eq_invDFT, dft.apply_symm_apply]
+
 /-- The 1D radix-2 Cooley–Tukey FFT maps `0` to `0`. -/
 @[simp] theorem cooleyTukeyFFT_zero (k : ℕ) : cooleyTukeyFFT k 0 = 0 := by
   rw [cooleyTukeyFFT_eq_dft, dft.map_zero]
+
 /-- Additivity of the 1D radix-2 Cooley–Tukey FFT. -/
 theorem cooleyTukeyFFT_add (k : ℕ) (f g : ZMod (2 ^ k) → ℂ) :
     cooleyTukeyFFT k (f + g) = cooleyTukeyFFT k f + cooleyTukeyFFT k g := by
   rw [cooleyTukeyFFT_eq_dft, cooleyTukeyFFT_eq_dft, cooleyTukeyFFT_eq_dft, dft.map_add]
+
 /-- Complex scalar homogeneity of the 1D radix-2 Cooley–Tukey FFT. -/
 theorem cooleyTukeyFFT_smul (k : ℕ) (c : ℂ) (f : ZMod (2 ^ k) → ℂ) :
     cooleyTukeyFFT k (c • f) = c • cooleyTukeyFFT k f := by
   rw [cooleyTukeyFFT_eq_dft, cooleyTukeyFFT_eq_dft, dft.map_smul]
+
 /-- Norm-square Plancherel identity for the 1D radix-2 Cooley–Tukey FFT. -/
 theorem sum_norm_cooleyTukeyFFT_sq_eq (k : ℕ) (f : ZMod (2 ^ k) → ℂ) :
     ∑ m : ZMod (2 ^ k), ‖cooleyTukeyFFT k f m‖ ^ 2 =
@@ -394,9 +421,11 @@ noncomputable def piVarRadix2FFT {d : ℕ} (K : Fin d → ℕ)
     (f : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ) : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ :=
   (List.finRange d).foldl
     (fun acc i ↦ axisTransform (fun j ↦ 2 ^ K j) i (cooleyTukeyFFT (K i)) acc) f
+
 theorem piVarRadix2FFT_def {d : ℕ} (K : Fin d → ℕ) (f : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ) :
     piVarRadix2FFT K f = (List.finRange d).foldl
       (fun acc i ↦ axisTransform (fun j ↦ 2 ^ K j) i (cooleyTukeyFFT (K i)) acc) f := by rfl
+
 @[simp, grind =] theorem piVarRadix2FFT_apply {d : ℕ} (K : Fin d → ℕ)
     (f : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ) (x : (i : Fin d) → ZMod (2 ^ K i)) :
     piVarRadix2FFT K f x = (List.finRange d).foldl
@@ -407,9 +436,11 @@ noncomputable def piVarRadix2IFFT {d : ℕ} (K : Fin d → ℕ)
     (g : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ) : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ :=
   (List.finRange d).foldl
     (fun acc i ↦ axisTransform (fun j ↦ 2 ^ K j) i (cooleyTukeyIFFT (K i)) acc) g
+
 theorem piVarRadix2IFFT_def {d : ℕ} (K : Fin d → ℕ) (g : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ) :
     piVarRadix2IFFT K g = (List.finRange d).foldl
       (fun acc i ↦ axisTransform (fun j ↦ 2 ^ K j) i (cooleyTukeyIFFT (K i)) acc) g := by rfl
+
 @[simp, grind =] theorem piVarRadix2IFFT_apply {d : ℕ} (K : Fin d → ℕ)
     (g : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ) (x : (i : Fin d) → ZMod (2 ^ K i)) :
     piVarRadix2IFFT K g x = (List.finRange d).foldl
@@ -421,17 +452,20 @@ theorem piVarRadix2FFT_eq_piVarDFT {d : ℕ} (K : Fin d → ℕ)
     piVarRadix2FFT K f = piVarDFT (fun j ↦ 2 ^ K j) f :=
   foldl_axisTransform_eq_piVarDFT (fun j ↦ 2 ^ K j) (fun k ↦ cooleyTukeyFFT (K k))
     (fun k g ↦ cooleyTukeyFFT_eq_dft (K k) g) f
+
 /-- Correctness of the separable $d$-dimensional radix-2 IFFT: it equals `ZMod.piVarIDFT`. -/
 theorem piVarRadix2IFFT_eq_piVarIDFT {d : ℕ} (K : Fin d → ℕ)
     (g : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ) :
     piVarRadix2IFFT K g = piVarIDFT (fun j ↦ 2 ^ K j) g :=
   foldl_axisTransform_eq_piVarIDFT (fun j ↦ 2 ^ K j) (fun k ↦ cooleyTukeyIFFT (K k))
     (fun k h ↦ cooleyTukeyIFFT_eq_invDFT (K k) h) g
+
 /-- Exact left inversion for the separable $d$-dimensional radix-2 FFT and IFFT. -/
 @[simp] theorem piVarRadix2IFFT_piVarRadix2FFT {d : ℕ} (K : Fin d → ℕ)
     (f : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ) :
     piVarRadix2IFFT K (piVarRadix2FFT K f) = f := by
   rw [piVarRadix2IFFT_eq_piVarIDFT, piVarRadix2FFT_eq_piVarDFT, piVarIDFT_piVarDFT]
+
 /-- Exact right inversion for the separable $d$-dimensional radix-2 FFT and IFFT. -/
 @[simp] theorem piVarRadix2FFT_piVarRadix2IFFT {d : ℕ} (K : Fin d → ℕ)
     (g : ((i : Fin d) → ZMod (2 ^ K i)) → ℂ) :
@@ -448,7 +482,9 @@ section Complexity
 def radix2ButterflyCount : ℕ → ℕ
   | 0 => 0
   | k + 1 => 2 * radix2ButterflyCount k + 2 ^ k
+
 @[simp] theorem radix2ButterflyCount_zero : radix2ButterflyCount 0 = 0 := by rfl
+
 @[simp] theorem radix2ButterflyCount_succ (k : ℕ) :
     radix2ButterflyCount (k + 1) = 2 * radix2ButterflyCount k + 2 ^ k := by rfl
 
@@ -456,37 +492,47 @@ def radix2ButterflyCount : ℕ → ℕ
 def radix2FFTAddCount : ℕ → ℕ
   | 0 => 0
   | k + 1 => 2 * radix2FFTAddCount k + 2 * 2 ^ k
+
 @[simp] theorem radix2FFTAddCount_zero : radix2FFTAddCount 0 = 0 := by rfl
+
 @[simp] theorem radix2FFTAddCount_succ (k : ℕ) :
     radix2FFTAddCount (k + 1) = 2 * radix2FFTAddCount k + 2 * 2 ^ k := by rfl
 
 /-- Exact number of complex multiplications executed by `ZMod.cooleyTukeyFFT k`. -/
 def radix2FFTMulCount (k : ℕ) : ℕ := radix2ButterflyCount k
+
 theorem radix2FFTMulCount_def : radix2FFTMulCount = radix2ButterflyCount := by rfl
+
 @[simp, grind =] theorem radix2FFTMulCount_apply (k : ℕ) :
     radix2FFTMulCount k = radix2ButterflyCount k := by rfl
 
 /-- Total complex arithmetic operation count executed by `ZMod.cooleyTukeyFFT k`. -/
 def radix2FFTOpCount (k : ℕ) : ℕ := radix2FFTAddCount k + radix2FFTMulCount k
+
 theorem radix2FFTOpCount_def :
     radix2FFTOpCount = fun k ↦ radix2FFTAddCount k + radix2FFTMulCount k := by rfl
+
 @[simp, grind =] theorem radix2FFTOpCount_apply (k : ℕ) :
     radix2FFTOpCount k = radix2FFTAddCount k + radix2FFTMulCount k := by rfl
 
 /-- Total grid cardinality $\prod_{i=0}^{d-1} 2^{K_i}$ of the dyadic product torus. -/
 def piVarRadix2Size {d : ℕ} (K : Fin d → ℕ) : ℕ := ∏ i : Fin d, 2 ^ K i
+
 theorem piVarRadix2Size_def (d : ℕ) : piVarRadix2Size (d := d) = fun K ↦ ∏ i : Fin d, 2 ^ K i := by
   rfl
+
 @[simp, grind =] theorem piVarRadix2Size_apply {d : ℕ} (K : Fin d → ℕ) :
     piVarRadix2Size K = ∏ i : Fin d, 2 ^ K i := by rfl
 
 /-- Total complex addition count of `ZMod.piVarRadix2FFT K`. -/
 def piVarRadix2AddCount {d : ℕ} (K : Fin d → ℕ) : ℕ :=
   ∑ i : Fin d, (∏ j ∈ Finset.univ.erase i, 2 ^ K j) * radix2FFTAddCount (K i)
+
 theorem piVarRadix2AddCount_def (d : ℕ) :
     piVarRadix2AddCount (d := d) =
       fun K ↦ ∑ i : Fin d, (∏ j ∈ Finset.univ.erase i, 2 ^ K j) * radix2FFTAddCount (K i) := by
   rfl
+
 @[simp, grind =] theorem piVarRadix2AddCount_apply {d : ℕ} (K : Fin d → ℕ) :
     piVarRadix2AddCount K =
       ∑ i : Fin d, (∏ j ∈ Finset.univ.erase i, 2 ^ K j) * radix2FFTAddCount (K i) := by rfl
@@ -494,10 +540,12 @@ theorem piVarRadix2AddCount_def (d : ℕ) :
 /-- Total complex arithmetic operation count of `ZMod.piVarRadix2FFT K`. -/
 def piVarRadix2OpCount {d : ℕ} (K : Fin d → ℕ) : ℕ :=
   ∑ i : Fin d, (∏ j ∈ Finset.univ.erase i, 2 ^ K j) * radix2FFTOpCount (K i)
+
 theorem piVarRadix2OpCount_def (d : ℕ) :
     piVarRadix2OpCount (d := d) =
       fun K ↦ ∑ i : Fin d, (∏ j ∈ Finset.univ.erase i, 2 ^ K j) * radix2FFTOpCount (K i) := by
   rfl
+
 @[simp, grind =] theorem piVarRadix2OpCount_apply {d : ℕ} (K : Fin d → ℕ) :
     piVarRadix2OpCount K =
       ∑ i : Fin d, (∏ j ∈ Finset.univ.erase i, 2 ^ K j) * radix2FFTOpCount (K i) := by rfl
@@ -509,19 +557,23 @@ theorem two_mul_radix2ButterflyCount (k : ℕ) : 2 * radix2ButterflyCount k = k 
   | succ k ih =>
     rw [radix2ButterflyCount_succ, mul_add, ← mul_assoc, mul_comm 2 2, mul_assoc, ih, pow_succ']
     ring
+
 /-- Exact closed form $\mathrm{radix2FFTAddCount}(k) = k \cdot 2^k$. -/
 theorem radix2FFTAddCount_eq (k : ℕ) : radix2FFTAddCount k = k * 2 ^ k := by
   induction k with
   | zero => simp
   | succ k ih => rw [radix2FFTAddCount_succ, ih, pow_succ']; ring
+
 /-- Exact subtraction-free closed form $2 \cdot \mathrm{radix2FFTOpCount}(k) = 3 k \cdot 2^k$. -/
 theorem two_mul_radix2FFTOpCount (k : ℕ) : 2 * radix2FFTOpCount k = 3 * k * 2 ^ k := by
   rw [radix2FFTOpCount_apply, radix2FFTMulCount_apply, mul_add, radix2FFTAddCount_eq,
     two_mul_radix2ButterflyCount]; ring
+
 /-- Product-torus cardinality as a power of two: $\mathrm{piVarRadix2Size}(K) = 2^{\sum_i K_i}$. -/
 theorem piVarRadix2Size_eq_two_pow {d : ℕ} (K : Fin d → ℕ) :
     piVarRadix2Size K = 2 ^ ∑ i : Fin d, K i := by
   rw [piVarRadix2Size_apply, Finset.prod_pow_eq_pow_sum]
+
 /-- Exact multi-axis addition count:
 $\mathrm{piVarRadix2AddCount}(K) = (\sum_i K_i) \cdot \mathrm{piVarRadix2Size}(K)$. -/
 theorem piVarRadix2AddCount_eq {d : ℕ} (K : Fin d → ℕ) :
@@ -533,6 +585,7 @@ theorem piVarRadix2AddCount_eq {d : ℕ} (K : Fin d → ℕ) :
       = K i * ((∏ j ∈ Finset.univ.erase i, 2 ^ K j) * 2 ^ K i) := by ring
     _ = K i * ∏ j : Fin d, 2 ^ K j := by
         rw [Finset.prod_erase_mul Finset.univ (fun j ↦ 2 ^ K j) (Finset.mem_univ i)]
+
 /-- Exact subtraction-free multi-axis operation count:
 $2 \cdot \mathrm{piVarRadix2OpCount}(K) = 3 (\sum_i K_i) \cdot \mathrm{piVarRadix2Size}(K)$. -/
 theorem two_mul_piVarRadix2OpCount {d : ℕ} (K : Fin d → ℕ) :
@@ -603,9 +656,11 @@ theorem radix2FFTOpCount_zero : radix2FFTOpCount 0 = 0 := by
 /-- Concrete 4-point signal `![1, 2, -1, 0]` on `ZMod (2 ^ 2)`. -/
 def fin4Radix2WitnessSignal (j : ZMod (2 ^ 2)) : ℂ :=
   (![1, 2, -1, 0] : Fin (2 ^ 2) → ℂ) ⟨j.val, j.val_lt⟩
+
 theorem fin4Radix2WitnessSignal_def :
     fin4Radix2WitnessSignal =
       fun j : ZMod (2 ^ 2) ↦ (![1, 2, -1, 0] : Fin (2 ^ 2) → ℂ) ⟨j.val, j.val_lt⟩ := by rfl
+
 @[simp, grind =] theorem fin4Radix2WitnessSignal_apply (j : ZMod (2 ^ 2)) :
     fin4Radix2WitnessSignal j = (![1, 2, -1, 0] : Fin (2 ^ 2) → ℂ) ⟨j.val, j.val_lt⟩ := by rfl
 
@@ -654,6 +709,7 @@ private lemma cooleyTukeyFFT_fin4_eval (m : ZMod (2 ^ 2)) :
 theorem cooleyTukeyFFT_fin4Radix2WitnessSignal_zero :
     cooleyTukeyFFT 2 fin4Radix2WitnessSignal 0 = 2 := by
   rw [cooleyTukeyFFT_fin4_eval]; simp
+
 /-- Mode `1` evaluation of `ZMod.cooleyTukeyFFT 2 fin4Radix2WitnessSignal` equals
 `2 - 2 * Complex.I`. -/
 theorem cooleyTukeyFFT_fin4Radix2WitnessSignal_one :
@@ -662,6 +718,7 @@ theorem cooleyTukeyFFT_fin4Radix2WitnessSignal_one :
     stdAddChar_neg_one_zmodFour, show -(2 * (1 : ZMod (2 ^ 2))) = ((2 : ℕ) : ZMod 4) by decide,
     stdAddChar_half_period (h := 2) rfl]
   ring
+
 /-- Mode `2` evaluation of `ZMod.cooleyTukeyFFT 2 fin4Radix2WitnessSignal` equals `-2`. -/
 theorem cooleyTukeyFFT_fin4Radix2WitnessSignal_two :
     cooleyTukeyFFT 2 fin4Radix2WitnessSignal 2 = -2 := by
@@ -669,6 +726,7 @@ theorem cooleyTukeyFFT_fin4Radix2WitnessSignal_two :
     stdAddChar_half_period (h := 2) rfl,
     show -(2 * (2 : ZMod (2 ^ 2))) = 0 by decide, AddChar.map_zero_eq_one]
   ring
+
 /-- Mode `3` evaluation of `ZMod.cooleyTukeyFFT 2 fin4Radix2WitnessSignal` equals
 `2 + 2 * Complex.I`. -/
 theorem cooleyTukeyFFT_fin4Radix2WitnessSignal_three :
@@ -682,14 +740,18 @@ theorem cooleyTukeyFFT_fin4Radix2WitnessSignal_three :
 /-- Exact complex arithmetic operation count for stage `k = 2`: `radix2FFTOpCount 2 = 12`. -/
 theorem radix2FFTOpCount_two : radix2FFTOpCount 2 = 12 := by
   have h := two_mul_radix2FFTOpCount 2; omega
+
 /-- Concrete 4-point operation-count savings: `radix2FFTOpCount 2 < (2 ^ 2) ^ 2` ($12 < 16$). -/
 theorem radix2FFTOpCount_two_lt_sq : radix2FFTOpCount 2 < (2 ^ 2) ^ 2 := by
   rw [radix2FFTOpCount_two]; norm_num
 
 /-- Two-axis $2 \times 4$ modulus vector `![2, 4]` on `Fin 2`. -/
 @[expose] def twoFourMod : Fin 2 → ℕ := ![2, 4]
+
 theorem twoFourMod_def : twoFourMod = ![2, 4] := by rfl
+
 @[simp, grind =] theorem twoFourMod_apply (i : Fin 2) : twoFourMod i = ![2, 4] i := by rfl
+
 /-- `NeZero` instance for every coordinate of `ZMod.twoFourMod`. -/
 instance instNeZeroTwoFourMod (i : Fin 2) : NeZero (twoFourMod i) := by
   fin_cases i <;> exact ⟨by decide⟩
@@ -702,13 +764,16 @@ private lemma two_pow_one_two_eq_twoFourMod (i : Fin 2) : 2 ^ (![1, 2] i) = twoF
 def twoFourModEquiv :
     ((i : Fin 2) → ZMod (2 ^ (![1, 2] i))) ≃+ ((i : Fin 2) → ZMod (twoFourMod i)) :=
   AddEquiv.piCongrRight fun i ↦ (ZMod.ringEquivCongr (by fin_cases i <;> rfl)).toAddEquiv
+
 theorem twoFourModEquiv_def :
     (twoFourModEquiv :
       ((i : Fin 2) → ZMod (2 ^ (![1, 2] i))) → ((i : Fin 2) → ZMod (twoFourMod i))) =
       fun x i ↦ ZMod.ringEquivCongr (by fin_cases i <;> rfl) (x i) := by rfl
+
 @[simp, grind =] theorem twoFourModEquiv_apply
     (x : (i : Fin 2) → ZMod (2 ^ (![1, 2] i))) (i : Fin 2) :
     twoFourModEquiv x i = ZMod.ringEquivCongr (by fin_cases i <;> rfl) (x i) := by rfl
+
 @[simp, grind =] theorem twoFourModEquiv_symm_apply
     (y : (i : Fin 2) → ZMod (twoFourMod i)) (i : Fin 2) :
     twoFourModEquiv.symm y i = (ZMod.ringEquivCongr (by fin_cases i <;> rfl)).symm (y i) := by rfl
@@ -717,10 +782,12 @@ theorem twoFourModEquiv_def :
 def twoFourRadix2WitnessSignal (x : (i : Fin 2) → ZMod (2 ^ (![1, 2] i))) : ℂ :=
   if x 0 = 0 ∧ x 1 = 0 then 1 else if x 0 = 1 ∧ x 1 = 1 then 2
   else if x 0 = 0 ∧ x 1 = 2 then -1 else 0
+
 theorem twoFourRadix2WitnessSignal_def :
     twoFourRadix2WitnessSignal = fun x : (i : Fin 2) → ZMod (2 ^ (![1, 2] i)) ↦
       if x 0 = 0 ∧ x 1 = 0 then (1 : ℂ) else if x 0 = 1 ∧ x 1 = 1 then 2
       else if x 0 = 0 ∧ x 1 = 2 then -1 else 0 := by rfl
+
 @[simp, grind =] theorem twoFourRadix2WitnessSignal_apply
     (x : (i : Fin 2) → ZMod (2 ^ (![1, 2] i))) :
     twoFourRadix2WitnessSignal x =
@@ -843,14 +910,17 @@ theorem piVarRadix2FFT_twoFourRadix2WitnessSignal_one_one :
 /-- Total grid size of the $2 \times 4$ dyadic torus: `piVarRadix2Size ![1, 2] = 8`. -/
 theorem piVarRadix2Size_twoFour : piVarRadix2Size ![1, 2] = 8 := by
   rw [piVarRadix2Size_eq_two_pow, Fin.sum_univ_two]; norm_num
+
 /-- Total complex addition count for `K = ![1, 2]`: `piVarRadix2AddCount ![1, 2] = 24`. -/
 theorem piVarRadix2AddCount_twoFour : piVarRadix2AddCount ![1, 2] = 24 := by
   rw [piVarRadix2AddCount_eq, piVarRadix2Size_twoFour, Fin.sum_univ_two]; norm_num
+
 /-- Total complex operation count for `K = ![1, 2]`: `piVarRadix2OpCount ![1, 2] = 36`. -/
 theorem piVarRadix2OpCount_twoFour : piVarRadix2OpCount ![1, 2] = 36 := by
   have h := two_mul_piVarRadix2OpCount ![1, 2]
   have hsum : ∑ i : Fin 2, ![1, 2] i = 3 := by decide
   rw [piVarRadix2Size_twoFour, hsum] at h; omega
+
 /-- Concrete $2 \times 4$ product-torus operation-count savings: `36 < 64`. -/
 theorem piVarRadix2OpCount_twoFour_lt_sq :
     piVarRadix2OpCount ![1, 2] < (piVarRadix2Size ![1, 2]) ^ 2 := by

@@ -91,6 +91,7 @@ scoped instance instOrderTop : OrderTop (MonoidalIdeal C) where
   le_top _ := le_def.mpr fun _ _ _ _ ↦ AddSubgroup.mem_top _
 
 @[scoped simp] theorem top_hom (X Y : C) : (⊤ : MonoidalIdeal C).hom X Y = ⊤ := rfl
+
 theorem mem_top {X Y : C} (f : X ⟶ Y) : f ∈ (⊤ : MonoidalIdeal C).hom X Y := AddSubgroup.mem_top f
 
 /-- A tensor ideal `I` equals `⊤` if and only if it contains `𝟙 (𝟙_ C)`. -/
@@ -117,6 +118,7 @@ scoped instance instBot : Bot (MonoidalIdeal C) where
              rw [hf, MonoidalPreadditive.zero_whiskerRight] }
 
 @[scoped simp] theorem bot_hom (X Y : C) : (⊥ : MonoidalIdeal C).hom X Y = ⊥ := rfl
+
 @[scoped grind =] theorem mem_bot {X Y : C} {f : X ⟶ Y} :
     f ∈ (⊥ : MonoidalIdeal C).hom X Y ↔ f = 0 :=
   AddSubgroup.mem_bot
@@ -810,6 +812,7 @@ theorem negligibleIdeal_fgModuleCatRat_eq_bot : negligibleIdeal (FGModuleCat.{0}
     by_cases hki : k = i; · subst hki; simp
     · simp [Ne.symm hki, hki]
   simp_rw [hmat] at htr; simpa using htr
+
 private noncomputable def fgModuleCatUnitEndAlgEquiv (K : Type*) [Field K] :
     End (𝟙_ (FGModuleCat K)) ≃ₐ[K] K :=
   have _ : Nontrivial (End (𝟙_ (FGModuleCat K))) := ⟨1, 0, fun h ↦
@@ -819,12 +822,15 @@ private noncomputable def fgModuleCatUnitEndAlgEquiv (K : Type*) [Field K] :
       have hx : x = x • (1 : K) := (mul_one x).symm
       conv_rhs => rw [hx, map_smul]
       exact mul_comm _ _⟩
+
 /-- On `FGModuleCat.{0} ℚ`, `negligibleIdeal (FGModuleCat.{0} ℚ) < ⊤`. -/
 theorem negligibleIdeal_fgModuleCatRat_lt_top : negligibleIdeal (FGModuleCat.{0} ℚ) < ⊤ := by
   have _ : IsSimpleRing (End (𝟙_ (FGModuleCat.{0} ℚ))) :=
     IsSimpleRing.of_ringEquiv (fgModuleCatUnitEndAlgEquiv ℚ).symm.toRingEquiv inferInstance
   exact lt_top_iff_ne_top.mpr negligibleIdeal_ne_top
+
 private abbrev RepZMod2 : Type 1 := FDRep.{0, 0} (ZMod 2) (Multiplicative (ZMod 2))
+
 private noncomputable def fdRepUnitEndAlgEquiv (k G : Type*) [Field k] [Group G] :
     End (𝟙_ (FDRep k G)) ≃ₐ[k] k :=
   have _ : Nontrivial (End (𝟙_ (FDRep k G))) := ⟨1, 0, fun h ↦
@@ -848,9 +854,11 @@ scoped instance instNontrivialFDRepZMod2 :
       (LinearMap.ext fun _ ↦ Subsingleton.elim _ _))⟩⟩⟩
   rw [h] at hzero
   exact one_ne_zero (congrArg (fun f : U ⟶ U ↦ f.hom.hom.hom 1) (hzero.eq_of_src (𝟙 U) 0))
+
 private def regSwap : (Fin 2 → ZMod 2) →ₗ[ZMod 2] (Fin 2 → ZMod 2) :=
   { toFun := fun v i ↦ v (1 - i), map_add' := fun _ _ ↦ by ext; simp,
     map_smul' := fun _ _ ↦ by ext; simp }
+
 private def regRepZMod2 :
     Representation (ZMod 2) (Multiplicative (ZMod 2)) (Fin 2 → ZMod 2) where
   toFun g := if Multiplicative.toAdd g = 0 then 1 else regSwap
@@ -862,15 +870,18 @@ private def regRepZMod2 :
     rcases h2 (Multiplicative.toAdd g) with hg | hg <;>
       rcases h2 (Multiplicative.toAdd h) with hh | hh <;>
       simp [hg, hh, CharTwo.add_self_eq_zero, hsq]
+
 private def nilEndRegZMod2 : FDRep.of regRepZMod2 ⟶ FDRep.of regRepZMod2 where
   hom := FGModuleCat.ofHom (1 + regSwap)
   comm g := by
     apply FGModuleCat.hom_ext; change (1 + regSwap) * regRepZMod2 g = regRepZMod2 g * (1 + regSwap)
     dsimp only [regRepZMod2, MonoidHom.coe_mk, OneHom.coe_mk]; split_ifs <;> simp [add_mul, mul_add]
+
 private lemma nilEndRegZMod2_ne_zero : nilEndRegZMod2 ≠ 0 := fun h0 ↦ by
   have hv := congrFun (congrArg (fun φ : FDRep.of regRepZMod2 ⟶ FDRep.of regRepZMod2 ↦
     φ.hom.hom.hom (Pi.single 0 1)) h0) 0
   change ((1 + regSwap) (Pi.single 0 1)) 0 = 0 at hv; simp [regSwap] at hv
+
 private lemma nilEndRegZMod2_mem_negligibleIdeal :
     nilEndRegZMod2 ∈
       (negligibleIdeal RepZMod2).hom (FDRep.of regRepZMod2) (FDRep.of regRepZMod2) :=
@@ -924,12 +935,14 @@ theorem bot_lt_negligibleIdeal_fdRepZMod2 :
     ⊥ < negligibleIdeal (FDRep.{0, 0} (ZMod 2) (Multiplicative (ZMod 2))) :=
   bot_lt_iff_ne_bot.mpr fun hbot ↦ nilEndRegZMod2_ne_zero <| by
     have hmem := nilEndRegZMod2_mem_negligibleIdeal; rwa [hbot, MonoidalIdeal.mem_bot] at hmem
+
 /-- In `FDRep.{0, 0} (ZMod 2) (Multiplicative (ZMod 2))`, `negligibleIdeal _ < ⊤`. -/
 theorem negligibleIdeal_fdRepZMod2_lt_top :
     negligibleIdeal (FDRep.{0, 0} (ZMod 2) (Multiplicative (ZMod 2))) < ⊤ := by
   have _ : IsSimpleRing (End (𝟙_ RepZMod2)) := IsSimpleRing.of_ringEquiv
     (fdRepUnitEndAlgEquiv (ZMod 2) (Multiplicative (ZMod 2))).symm.toRingEquiv inferInstance
   exact lt_top_iff_ne_top.mpr negligibleIdeal_ne_top
+
 private lemma fdRepZMod2_forall_realization (X : RepZMod2) :
     ∃ (K : Type) (_ : Field K) (_ : Algebra (ZMod 2) K) (ι : Type) (_ : Fintype ι)
       (V : ι → Type) (_ : ∀ i, AddCommGroup (V i)) (_ : ∀ i, Module K (V i))

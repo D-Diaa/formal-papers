@@ -405,10 +405,15 @@ theorem prefixNeck_last_eq_one {g : ℕ} (hg : 2 ≤ g) :
 /-! #### Explicit `Equiv.Perm (Fin 5)` Separating Homomorphisms -/
 
 private def permA0 : Equiv.Perm (Fin 5) := Equiv.swap 0 1 * Equiv.swap 1 2
+
 private def permB0 : Equiv.Perm (Fin 5) := Equiv.swap 0 1 * Equiv.swap 1 3
+
 private def permA1 : Equiv.Perm (Fin 5) := Equiv.swap 1 2 * Equiv.swap 2 3
+
 private def permB1 : Equiv.Perm (Fin 5) := Equiv.swap 1 2 * Equiv.swap 2 4
+
 private def permA2 : Equiv.Perm (Fin 5) := Equiv.swap 0 1 * Equiv.swap 0 2
+
 private def permB2 : Equiv.Perm (Fin 5) := Equiv.swap 0 3 * Equiv.swap 2 4
 
 private theorem perm_comm_rel :

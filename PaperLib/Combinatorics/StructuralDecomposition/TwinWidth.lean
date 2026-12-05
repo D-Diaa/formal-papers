@@ -343,8 +343,10 @@ def IsContractionChain [DecidableEq V] : List (Finset (Finset V)) → Prop
 
 @[simp] lemma isContractionChain_nil [DecidableEq V] :
     IsContractionChain ([] : List (Finset (Finset V))) := trivial
+
 @[simp] lemma isContractionChain_singleton [DecidableEq V] (P : Finset (Finset V)) :
     IsContractionChain [P] := trivial
+
 @[simp] lemma isContractionChain_cons_cons [DecidableEq V] (P Q : Finset (Finset V))
     (rest : List (Finset (Finset V))) :
     IsContractionChain (P :: Q :: rest) ↔

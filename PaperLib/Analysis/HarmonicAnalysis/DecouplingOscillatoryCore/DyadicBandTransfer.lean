@@ -56,7 +56,9 @@ namespace PaperLib.Analysis.HarmonicAnalysis.DecouplingOscillatoryCore
 open PaperLib.DispersiveDivergence
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private lemma two_pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+
 private lemma norm_exp_I_real (r : ℝ) : ‖Complex.exp (Complex.I * (r : ℂ))‖ = 1 := by
   rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
 
@@ -131,10 +133,13 @@ private lemma measurable_iSup_Ioo_eNorm {n : ℕ} (δ₀ : ℝ) {F : ℝ → Euc
 /-! ### Dyadic Frequency-Shell $N$-Elimination and $H^s$ Summation -/
 
 private def dyadicRamp (r : ℝ) : ℝ := max 0 (min 1 (2 - r))
+
 private lemma continuous_dyadicRamp : Continuous dyadicRamp :=
   continuous_const.max (continuous_const.min (continuous_const.sub continuous_id))
+
 private lemma dyadicRamp_eq_one {r : ℝ} (hr : r ≤ 1) : dyadicRamp r = 1 := by
   unfold dyadicRamp; rw [min_eq_left (by linarith), max_eq_right zero_le_one]
+
 private lemma dyadicRamp_eq_zero {r : ℝ} (hr : 2 ≤ r) : dyadicRamp r = 0 := by
   unfold dyadicRamp; rw [min_eq_right (by linarith), max_eq_left (by linarith)]
 
@@ -227,8 +232,10 @@ private lemma deriv2_gaussianBump_zero_of_lt {u : ℝ} (hu : u < 1 / 32) :
   rw [hev.deriv_eq, deriv_const]
 
 private def bumpMod (a u : ℝ) : ℝ := gaussianBump u * Real.exp (-a * u)
+
 private def bumpMod' (a u : ℝ) : ℝ :=
   (deriv (gaussianBump : ℝ → ℝ) u - a * gaussianBump u) * Real.exp (-a * u)
+
 private def bumpMod'' (a u : ℝ) : ℝ :=
   (deriv (deriv (gaussianBump : ℝ → ℝ)) u - 2 * a * deriv (gaussianBump : ℝ → ℝ) u +
     a ^ 2 * gaussianBump u) * Real.exp (-a * u)
@@ -672,22 +679,31 @@ private lemma bumpPref_le_exp4 (N k : ℕ) : bumpPref N k ≤ Real.exp 4 := by
   · exact Real.one_le_exp (by norm_num)
 
 private noncomputable def bumpM₀ : ℝ := Classical.choose exists_uniform_fourier_bound_bumpMod
+
 private noncomputable def bumpC₄ : ℝ :=
   Classical.choose (Classical.choose_spec exists_uniform_fourier_bound_bumpMod)
+
 private lemma bumpM₀_C₄_spec : 0 ≤ bumpM₀ ∧ 0 ≤ bumpC₄ ∧ ∀ {a : ℝ}, 0 ≤ a →
     Continuous (bumpFourierH a) ∧ (∀ m : ℤ, ‖fourierCoeff (bumpFourierH a) m‖ ≤
       if m = 0 then bumpM₀ else bumpC₄ / (m : ℝ) ^ 2) :=
   Classical.choose_spec (Classical.choose_spec exists_uniform_fourier_bound_bumpMod)
+
 private noncomputable def coeffBd (m : ℤ) : ℝ :=
   if m = 0 then bumpM₀ + 1 else bumpC₄ / (m : ℝ) ^ 2
+
 private lemma coeffBd_nonneg (m : ℤ) : 0 ≤ coeffBd m := by
   have ⟨h0, h4, _⟩ := bumpM₀_C₄_spec; dsimp [coeffBd]; split_ifs <;> positivity
+
 private lemma summable_coeffBd : Summable coeffBd := summable_coeffBound_int
+
 private noncomputable def mFour : ℝ := ∑' m : ℤ, coeffBd m
+
 private lemma mFour_def : mFour = ∑' m : ℤ, coeffBd m := rfl
+
 private lemma mFour_pos : 0 < mFour :=
   lt_of_lt_of_le (by have := bumpM₀_C₄_spec.1; dsimp [coeffBd]; positivity)
     (summable_coeffBd.le_tsum 0 fun _ _ ↦ coeffBd_nonneg _)
+
 private lemma fourierCoeff_bump_le (N k : ℕ) (m : ℤ) :
     ‖fourierCoeff (bumpFourierH (bumpScale N k)) m‖ ≤ coeffBd m := by
   have ha : 0 ≤ bumpScale N k := by dsimp [bumpScale]; split_ifs <;> positivity
@@ -822,25 +838,33 @@ private lemma dyadic_shell_split_hasSum {n : ℕ} (s : ℝ) (φ : 𝓢(Euc n, �
         refine hs2.congr fun s ↦ Finset.sum_congr rfl fun k _ ↦ ?_; dsimp only [F₀]))
 
 private noncomputable def dyK₀ (ε₀ : ℝ) : ℝ := ∑' k : ℕ, (2 : ℝ) ^ (-(k : ℝ) * ε₀)
+
 private lemma dyK₀_pos {ε₀ : ℝ} (hε : 0 < ε₀) : 0 < dyK₀ ε₀ :=
   lt_of_lt_of_le (by norm_num) ((summable_two_pow_neg hε).le_tsum 0 fun _ _ ↦
     Real.rpow_nonneg (by norm_num) _)
+
 private noncomputable def dyW (ε₀ : ℝ) (km : ℕ × ℤ) : ℝ :=
   (2 : ℝ) ^ (-(km.1 : ℝ) * ε₀) * coeffBd km.2 / (dyK₀ ε₀ * mFour)
+
 private lemma dyW_nonneg (ε₀ : ℝ) (km : ℕ × ℤ) : 0 ≤ dyW ε₀ km := by
   dsimp [dyW, dyK₀]; exact div_nonneg (mul_nonneg (Real.rpow_nonneg (by norm_num) _)
     (coeffBd_nonneg km.2)) (mul_nonneg (tsum_nonneg fun _ ↦ Real.rpow_nonneg (by norm_num) _)
     mFour_pos.le)
+
 private lemma dyW_hasSum {ε₀ : ℝ} (hε : 0 < ε₀) : HasSum (dyW ε₀) 1 := by
   have h := ((hasSum_prod_nonneg (fun _ ↦ Real.rpow_nonneg (by norm_num) _) coeffBd_nonneg
     (summable_two_pow_neg hε) summable_coeffBd).2).div_const (dyK₀ ε₀ * mFour)
   change HasSum (dyW ε₀) ((dyK₀ ε₀ * mFour) / (dyK₀ ε₀ * mFour)) at h
   rwa [div_self (mul_pos (dyK₀_pos hε) mFour_pos).ne'] at h
+
 private noncomputable def dyCw (n : ℕ) (s : ℝ) : ℝ :=
   max 1 ((5 : ℝ) ^ (-s)) * max 1 ((4 : ℝ) ^ s) * (2 * Real.pi) ^ n
+
 private lemma dyCw_pos (n : ℕ) (s : ℝ) : 0 < dyCw n s := by dsimp [dyCw]; positivity
+
 private noncomputable def dySk (p ε₀ : ℝ) : ℝ :=
   ∑' k : ℕ, (2 : ℝ) ^ (-(k : ℝ) * ((p + 1) * ε₀))
+
 private lemma dySk_def (p ε₀ : ℝ) :
     dySk p ε₀ = ∑' k : ℕ, (2 : ℝ) ^ (-(k : ℝ) * ((p + 1) * ε₀)) := rfl
 

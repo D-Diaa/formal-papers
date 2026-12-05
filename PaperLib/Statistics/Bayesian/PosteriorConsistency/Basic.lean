@@ -87,51 +87,64 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 between two measures $\nu_1, \nu_2$ on $\Omega$. -/
 noncomputable def eventAbsDiffSet (ν₁ ν₂ : Measure Ω) : Set ℝ :=
   {r : ℝ | ∃ A : Set Ω, MeasurableSet A ∧ r = |ν₁.real A - ν₂.real A|}
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.eventAbsDiffSet`. -/
 theorem eventAbsDiffSet_def (ν₁ ν₂ : Measure Ω) :
     eventAbsDiffSet ν₁ ν₂ =
       {r : ℝ | ∃ A : Set Ω, MeasurableSet A ∧ r = |ν₁.real A - ν₂.real A|} := by rfl
+
 @[grind =] theorem mem_eventAbsDiffSet_iff {ν₁ ν₂ : Measure Ω} {r : ℝ} :
     r ∈ eventAbsDiffSet ν₁ ν₂ ↔
       ∃ A : Set Ω, MeasurableSet A ∧ r = |ν₁.real A - ν₂.real A| := Iff.rfl
+
 /-- For every measurable event $A$, $|\nu_1(A) - \nu_2(A)|$ belongs to `eventAbsDiffSet ν₁ ν₂`. -/
 theorem abs_measureReal_sub_mem_eventAbsDiffSet (ν₁ ν₂ : Measure Ω) {A : Set Ω}
     (hA : MeasurableSet A) : |ν₁.real A - ν₂.real A| ∈ eventAbsDiffSet ν₁ ν₂ := ⟨A, hA, rfl⟩
+
 /-- Zero belongs to `eventAbsDiffSet ν₁ ν₂` via the empty event. -/
 theorem zero_mem_eventAbsDiffSet (ν₁ ν₂ : Measure Ω) : (0 : ℝ) ∈ eventAbsDiffSet ν₁ ν₂ :=
   ⟨∅, MeasurableSet.empty, by simp⟩
+
 /-- Symmetry of `eventAbsDiffSet` in its two measure arguments. -/
 theorem eventAbsDiffSet_comm (ν₁ ν₂ : Measure Ω) :
     eventAbsDiffSet ν₁ ν₂ = eventAbsDiffSet ν₂ ν₁ := by
   ext r; simp only [mem_eventAbsDiffSet_iff]
   exact ⟨fun ⟨A, hA, hr⟩ ↦ ⟨A, hA, hr.trans (abs_sub_comm _ _)⟩,
     fun ⟨A, hA, hr⟩ ↦ ⟨A, hA, hr.trans (abs_sub_comm _ _)⟩⟩
+
 @[simp, grind =] theorem eventAbsDiffSet_self (ν : Measure Ω) : eventAbsDiffSet ν ν = {0} := by
   ext r; simp only [mem_eventAbsDiffSet_iff, sub_self, abs_zero, mem_singleton_iff]
   exact ⟨fun ⟨_, _, hr⟩ ↦ hr, fun hr ↦ ⟨∅, MeasurableSet.empty, hr⟩⟩
+
 /-- `eventAbsDiffSet ν₁ ν₂` is always nonempty (witnessed by $\emptyset$). -/
 theorem eventAbsDiffSet_nonempty (ν₁ ν₂ : Measure Ω) : (eventAbsDiffSet ν₁ ν₂).Nonempty :=
   ⟨0, zero_mem_eventAbsDiffSet ν₁ ν₂⟩
+
 /-- For finite measures $\nu_1, \nu_2$, `eventAbsDiffSet ν₁ ν₂` is bounded above by
 `tvDist ν₁ ν₂`. -/
 theorem eventAbsDiffSet_bddAbove (ν₁ ν₂ : Measure Ω)
     [IsFiniteMeasure ν₁] [IsFiniteMeasure ν₂] : BddAbove (eventAbsDiffSet ν₁ ν₂) :=
   ⟨tvDist ν₁ ν₂, by rintro _ ⟨A, hA, rfl⟩; exact abs_measureReal_sub_le_tvDist hA⟩
+
 /-- Every measurable event difference $|\nu_1(A) - \nu_2(A)|$ between finite measures is bounded by
 `sSup (eventAbsDiffSet ν₁ ν₂)`. -/
 theorem abs_measureReal_sub_le_sSup_eventAbsDiffSet (ν₁ ν₂ : Measure Ω)
     [IsFiniteMeasure ν₁] [IsFiniteMeasure ν₂] {A : Set Ω} (hA : MeasurableSet A) :
     |ν₁.real A - ν₂.real A| ≤ sSup (eventAbsDiffSet ν₁ ν₂) :=
   le_csSup (eventAbsDiffSet_bddAbove ν₁ ν₂) (abs_measureReal_sub_mem_eventAbsDiffSet ν₁ ν₂ hA)
+
 /-- Nonnegativity of `sSup (eventAbsDiffSet ν₁ ν₂)`. -/
 theorem sSup_eventAbsDiffSet_nonneg (ν₁ ν₂ : Measure Ω) : 0 ≤ sSup (eventAbsDiffSet ν₁ ν₂) :=
   Real.sSup_nonneg fun _ ⟨_, _, hr⟩ ↦ hr ▸ abs_nonneg _
+
 /-- Symmetry of `sSup (eventAbsDiffSet ν₁ ν₂)`. -/
 theorem sSup_eventAbsDiffSet_comm (ν₁ ν₂ : Measure Ω) :
     sSup (eventAbsDiffSet ν₁ ν₂) = sSup (eventAbsDiffSet ν₂ ν₁) := by rw [eventAbsDiffSet_comm]
+
 /-- Evaluating `sSup (eventAbsDiffSet ν ν)` on identical measures yields zero. -/
 @[grind =] theorem sSup_eventAbsDiffSet_self (ν : Measure Ω) :
     sSup (eventAbsDiffSet ν ν) = 0 := by simp
+
 /-- Eventwise upper bounds on $|\nu_1(A) - \nu_2(A)|$ bound `sSup (eventAbsDiffSet ν₁ ν₂)`. -/
 theorem sSup_eventAbsDiffSet_le_of_forall {ν₁ ν₂ : Measure Ω} {b : ℝ}
     (h : ∀ A : Set Ω, MeasurableSet A → |ν₁.real A - ν₂.real A| ≤ b) :
@@ -506,18 +519,23 @@ section SampleKernels
 /-- Coordinate prefix projection $\pi_n : \Omega^{\mathbb{N}} \to \Omega^{\mathrm{Fin}\, n}$
 extracting the first $n$ observations $(\omega_0, \dots, \omega_{n-1})$. -/
 @[expose] def samplePrefix {Ω : Type*} (n : ℕ) (ω : ℕ → Ω) : Fin n → Ω := fun i ↦ ω i.val
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.samplePrefix`. -/
 theorem samplePrefix_def {Ω : Type*} (n : ℕ) :
     samplePrefix (Ω := Ω) n = fun ω i ↦ ω i.val := rfl
+
 @[simp, grind =] theorem samplePrefix_apply {Ω : Type*} (n : ℕ) (ω : ℕ → Ω) (i : Fin n) :
     samplePrefix n ω i = ω i.val := rfl
+
 /-- Coordinate prefix projection `samplePrefix n` is measurable. -/
 @[fun_prop] theorem measurable_samplePrefix {Ω : Type*} [MeasurableSpace Ω] (n : ℕ) :
     Measurable (samplePrefix (Ω := Ω) n) :=
   Measurable.of_eval fun i : Fin n ↦ measurable_pi_apply i.val
+
 /-- Restricting `samplePrefix n ω` along `Fin.castLE hmn` recovers `samplePrefix m ω`. -/
 theorem samplePrefix_comp_castLE {Ω : Type*} {m n : ℕ} (hmn : m ≤ n) (ω : ℕ → Ω) :
     (fun i : Fin m ↦ samplePrefix n ω (Fin.castLE hmn i)) = samplePrefix m ω := rfl
+
 /-- Every finite-prefix $\sigma$-algebra $\sigma(\pi_n)$ is contained in the product
 $\sigma$-algebra on $\Omega^{\mathbb{N}}$. -/
 theorem comap_samplePrefix_le {Ω : Type*} [MeasurableSpace Ω] (n : ℕ) :
@@ -557,14 +575,17 @@ noncomputable def infiniteSampleKernel {Θ Ω : Type*} [MeasurableSpace Θ] [Mea
   toFun θ := Measure.infinitePi fun _ : ℕ ↦ P θ
   measurable' := TauCeti.MeasureTheory.measurable_infinitePi_const.comp
     (P.measurable.subtype_mk : Measurable fun θ ↦ (⟨P θ, inferInstance⟩ : ProbabilityMeasure Ω))
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.infiniteSampleKernel`. -/
 theorem infiniteSampleKernel_def {Θ Ω : Type*} [MeasurableSpace Θ] [MeasurableSpace Ω]
     (P : Kernel Θ Ω) [IsMarkovKernel P] :
     (infiniteSampleKernel P : Θ → Measure (ℕ → Ω)) =
       fun θ ↦ Measure.infinitePi fun _ : ℕ ↦ P θ := by rfl
+
 @[simp, grind =] theorem infiniteSampleKernel_apply {Θ Ω : Type*} [MeasurableSpace Θ]
     [MeasurableSpace Ω] (P : Kernel Θ Ω) [IsMarkovKernel P] (θ : Θ) :
     infiniteSampleKernel P θ = Measure.infinitePi fun _ : ℕ ↦ P θ := by rfl
+
 /-- The countable i.i.d. sample kernel `infiniteSampleKernel P` of a Markov kernel $P$ is a Markov
 kernel. -/
 instance instIsMarkovKernelInfiniteSampleKernel {Θ Ω : Type*} [MeasurableSpace Θ]

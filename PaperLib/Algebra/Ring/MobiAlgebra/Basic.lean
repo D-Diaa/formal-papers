@@ -228,15 +228,21 @@ instance instFunLike : FunLike (MobiAlgHom A B) A B where
   coe_injective f g h := by cases f; cases g; congr
 
 @[simp] theorem toFun_eq_coe (f : MobiAlgHom A B) : f.toFun = f := rfl
+
 @[simp] theorem coe_mk (f : A → B) (h0 hh h1 hm) : ⇑(mk f h0 hh h1 hm) = f := rfl
+
 @[ext] theorem ext_apply {f g : MobiAlgHom A B} (h : ∀ a : A, f a = g a) : f = g :=
   DFunLike.ext f g h
+
 @[simp, grind =] theorem map_zero (f : MobiAlgHom A B) : f MobiAlgebra.zero = MobiAlgebra.zero :=
   f.map_zero'
+
 @[simp, grind =] theorem map_half (f : MobiAlgHom A B) : f MobiAlgebra.half = MobiAlgebra.half :=
   f.map_half'
+
 @[simp, grind =] theorem map_one (f : MobiAlgHom A B) : f MobiAlgebra.one = MobiAlgebra.one :=
   f.map_one'
+
 @[simp, grind =] theorem map_mobi (f : MobiAlgHom A B) (a b c : A) :
     f (MobiAlgebra.mobi a b c) = MobiAlgebra.mobi (f a) (f b) (f c) := f.map_mobi' a b c
 
@@ -263,14 +269,18 @@ instance instFunLike : FunLike (MobiAlgHom A B) A B where
 variable (A) in
 /-- Identity morphism on `A`. -/
 @[expose] def id : MobiAlgHom A A := ⟨fun a ↦ a, rfl, rfl, rfl, fun _ _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem id_apply (a : A) : MobiAlgHom.id A a = a := rfl
 
 /-- Composition of mobi algebra morphisms. -/
 @[expose] def comp (g : MobiAlgHom B C) (f : MobiAlgHom A B) : MobiAlgHom A C :=
   ⟨fun a ↦ g (f a), by simp, by simp, by simp, fun a b c ↦ by simp⟩
+
 @[simp, grind =]
 theorem comp_apply (g : MobiAlgHom B C) (f : MobiAlgHom A B) (a : A) : g.comp f a = g (f a) := rfl
+
 @[simp] theorem comp_id (f : MobiAlgHom A B) : f.comp (MobiAlgHom.id A) = f := rfl
+
 @[simp] theorem id_comp (f : MobiAlgHom A B) : (MobiAlgHom.id B).comp f = f := rfl
 
 /-- Composition of mobi algebra morphisms is associative. -/
@@ -303,25 +313,32 @@ instance instEquivLike : EquivLike (MobiAlgEquiv A B) A B where
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact Equiv.ext (congrFun h₁)
 
 @[simp] theorem coe_toEquiv (e : MobiAlgEquiv A B) : ⇑e.toEquiv = e := rfl
+
 @[ext] theorem ext_apply {e₁ e₂ : MobiAlgEquiv A B} (h : ∀ a : A, e₁ a = e₂ a) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
 
 /-- Underlying `MobiAlgHom` of a `MobiAlgEquiv`. -/
 @[expose] def toMobiAlgHom (e : MobiAlgEquiv A B) : MobiAlgHom A B :=
   ⟨e, e.map_zero', e.map_half', e.map_one', e.map_mobi'⟩
+
 @[simp] theorem coe_toMobiAlgHom (e : MobiAlgEquiv A B) : ⇑e.toMobiAlgHom = e := rfl
+
 @[simp, grind =] theorem map_zero (e : MobiAlgEquiv A B) : e MobiAlgebra.zero = MobiAlgebra.zero :=
   e.map_zero'
+
 @[simp, grind =] theorem map_half (e : MobiAlgEquiv A B) : e MobiAlgebra.half = MobiAlgebra.half :=
   e.map_half'
+
 @[simp, grind =] theorem map_one (e : MobiAlgEquiv A B) : e MobiAlgebra.one = MobiAlgebra.one :=
   e.map_one'
+
 @[simp, grind =] theorem map_mobi (e : MobiAlgEquiv A B) (a b c : A) :
     e (MobiAlgebra.mobi a b c) = MobiAlgebra.mobi (e a) (e b) (e c) := e.map_mobi' a b c
 
 variable (A) in
 /-- Identity equivalence on `A`. -/
 @[expose] def refl : MobiAlgEquiv A A := ⟨Equiv.refl A, rfl, rfl, rfl, fun _ _ _ ↦ rfl⟩
+
 @[simp] theorem refl_apply (a : A) : MobiAlgEquiv.refl A a = a := rfl
 
 /-- Inverse of a mobi algebra equivalence. -/
@@ -339,12 +356,14 @@ variable (A) in
 
 @[simp] theorem symm_apply_apply (e : MobiAlgEquiv A B) (a : A) : e.symm (e a) = a :=
   e.toEquiv.symm_apply_apply a
+
 @[simp] theorem apply_symm_apply (e : MobiAlgEquiv A B) (b : B) : e (e.symm b) = b :=
   e.toEquiv.apply_symm_apply b
 
 /-- Composition of mobi algebra equivalences. -/
 @[expose] def trans (e₁ : MobiAlgEquiv A B) (e₂ : MobiAlgEquiv B C) : MobiAlgEquiv A C :=
   ⟨e₁.toEquiv.trans e₂.toEquiv, by simp, by simp, by simp, fun _ _ _ ↦ by simp⟩
+
 @[simp] theorem trans_apply (e₁ : MobiAlgEquiv A B) (e₂ : MobiAlgEquiv B C) (a : A) :
     e₁.trans e₂ a = e₂ (e₁ a) := rfl
 end Basic
@@ -420,24 +439,31 @@ instance instFunLike : FunLike (MobiSpaceHom A X Y) X Y where
   coe_injective g₁ g₂ h := by cases g₁; cases g₂; congr
 
 @[simp] theorem toFun_eq_coe (g : MobiSpaceHom A X Y) : g.toFun = g := rfl
+
 @[simp] theorem coe_mk (g : X → Y) (hm) : ⇑(mk (A := A) g hm) = g := rfl
+
 @[ext] theorem ext_apply {g₁ g₂ : MobiSpaceHom A X Y} (h : ∀ x : X, g₁ x = g₂ x) : g₁ = g₂ :=
   DFunLike.ext g₁ g₂ h
+
 @[simp, grind =] theorem map_interp (g : MobiSpaceHom A X Y) (x : X) (a : A) (y : X) :
     g (MobiSpace.interp x a y) = MobiSpace.interp (A := A) (g x) a (g y) := g.map_interp' x a y
 
 variable (A X) in
 /-- Identity morphism on an `A`-mobi space `X`. -/
 @[expose] def id : MobiSpaceHom A X X := ⟨fun x ↦ x, fun _ _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem id_apply (x : X) : MobiSpaceHom.id A X x = x := rfl
 
 /-- Composition of fixed-base mobi space morphisms. -/
 @[expose] def comp (g₂ : MobiSpaceHom A Y Z) (g₁ : MobiSpaceHom A X Y) : MobiSpaceHom A X Z :=
   ⟨fun x ↦ g₂ (g₁ x), fun x a y ↦ by rw [g₁.map_interp, g₂.map_interp]⟩
+
 @[simp, grind =]
 theorem comp_apply (g₂ : MobiSpaceHom A Y Z) (g₁ : MobiSpaceHom A X Y) (x : X) :
     g₂.comp g₁ x = g₂ (g₁ x) := rfl
+
 @[simp] theorem comp_id (g : MobiSpaceHom A X Y) : g.comp (MobiSpaceHom.id A X) = g := rfl
+
 @[simp] theorem id_comp (g : MobiSpaceHom A X Y) : (MobiSpaceHom.id A Y).comp g = g := rfl
 
 /-- Composition of fixed-base mobi space morphisms is associative. -/
@@ -481,6 +507,7 @@ variable (A X) in
   ⟨MobiAlgHom.id A, fun x ↦ x, fun _ _ _ ↦ rfl⟩
 
 @[simp, grind =] theorem id_algHom : (GenMobiSpaceHom.id A X).algHom = MobiAlgHom.id A := rfl
+
 @[simp, grind =] theorem id_apply (x : X) : GenMobiSpaceHom.id A X x = x := rfl
 
 /-- Composition of variable-base mobi space morphisms. -/

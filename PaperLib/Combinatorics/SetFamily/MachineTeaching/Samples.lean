@@ -155,6 +155,7 @@ theorem labeledSamples_def (X : Finset α) :
   rw [labeledSamplesLe, mem_filter, mem_labeledSamples]
 
 private def sampleOf (U P : Finset α) : Finset (α × Bool) := U.image fun x ↦ (x, decide (x ∈ P))
+
 private theorem mem_sampleOf {U P : Finset α} {p : α × Bool} :
     p ∈ sampleOf U P ↔ p.1 ∈ U ∧ decide (p.1 ∈ P) = p.2 := by
   rw [sampleOf, mem_image]

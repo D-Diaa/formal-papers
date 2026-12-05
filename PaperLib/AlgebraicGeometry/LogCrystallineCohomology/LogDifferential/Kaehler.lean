@@ -53,6 +53,7 @@ noncomputable def relSubmodule (A B : Type*) {M₀ M : Type*} [CommRing A] [Comm
         -(β m • ((1 : B) ⊗ₜ[ℤ] Algebra.GrothendieckAddGroup.of (Additive.ofMul m))))) ∪
       Set.range fun m₀ : M₀ ↦
         ((0 : Ω[B⁄A]), (1 : B) ⊗ₜ[ℤ] Algebra.GrothendieckAddGroup.of (Additive.ofMul (f₀ m₀))))
+
 /-- Definitional equation for `LogKaehlerDifferential.relSubmodule`. -/
 theorem relSubmodule_def (A B : Type*) {M₀ M : Type*} [CommRing A] [CommRing B] [Algebra A B]
     [CommMonoid M₀] [CommMonoid M] (β : M →* B) (f₀ : M₀ →* M) :
@@ -79,37 +80,47 @@ variable (A B : Type*) {M₀ M : Type*} [CommRing A] [CommRing B] [Algebra A B]
 /-- `LogKaehlerDifferential A B β f₀` is inhabited by `0`. -/
 noncomputable instance instInhabited : Inhabited (LogKaehlerDifferential A B β f₀) :=
   inferInstanceAs (Inhabited (_ ⧸ relSubmodule A B β f₀))
+
 /-- Additive commutative group structure on `LogKaehlerDifferential A B β f₀`. -/
 noncomputable instance instAddCommGroup : AddCommGroup (LogKaehlerDifferential A B β f₀) :=
   inferInstanceAs (AddCommGroup (_ ⧸ relSubmodule A B β f₀))
+
 /-- Scalar multiplication on `LogKaehlerDifferential A B β f₀` by any `R'` mapping to `B`. -/
 noncomputable instance instSMul {R' : Type*} [CommRing R'] [Algebra R' B] :
     SMul R' (LogKaehlerDifferential A B β f₀) :=
   inferInstanceAs (SMul R' (_ ⧸ relSubmodule A B β f₀))
+
 /-- Module structure on `LogKaehlerDifferential A B β f₀` over any `R'` mapping to `B`. -/
 noncomputable instance instModule {R' : Type*} [CommRing R'] [Algebra R' B] :
     Module R' (LogKaehlerDifferential A B β f₀) :=
   inferInstanceAs (Module R' (_ ⧸ relSubmodule A B β f₀))
+
 /-- Scalar-tower compatibility on `LogKaehlerDifferential A B β f₀`. -/
 noncomputable instance instIsScalarTower {R₁ R₂ : Type*} [CommRing R₁] [CommRing R₂]
     [Algebra R₁ B] [Algebra R₂ B] [SMul R₁ R₂] [IsScalarTower R₁ R₂ B] :
     IsScalarTower R₁ R₂ (LogKaehlerDifferential A B β f₀) := Submodule.Quotient.isScalarTower _ _
+
 /-- The canonical quotient `B`-linear map onto `LogKaehlerDifferential A B β f₀`. -/
 noncomputable def mkQ : (Ω[B⁄A] × (B ⊗[ℤ] Algebra.GrothendieckAddGroup (Additive M))) →ₗ[B]
     LogKaehlerDifferential A B β f₀ := (relSubmodule A B β f₀).mkQ
+
 /-- The universal `A`-derivation `D : B → Ω¹_{(B, M)/(A, M₀)}` sending `b ↦ [(d_{B/A} b, 0)]`. -/
 noncomputable def D : Derivation A B (LogKaehlerDifferential A B β f₀) :=
   ((mkQ A B β f₀).comp (LinearMap.inl B Ω[B⁄A] _)).compDer (KaehlerDifferential.D A B)
+
 /-- Definitional equation for `LogKaehlerDifferential.D`. -/
 theorem D_def (b : B) : D A B β f₀ b = mkQ A B β f₀ (KaehlerDifferential.D A B b, 0) := by rfl
+
 /-- The universal logarithmic differential `dlog : Additive M →+ Ω¹_{(B, M)/(A, M₀)}`. -/
 noncomputable def dlog : Additive M →+ LogKaehlerDifferential A B β f₀ :=
   ((mkQ A B β f₀).comp (LinearMap.inr B Ω[B⁄A] _)).toAddMonoidHom.comp
     (((TensorProduct.mk ℤ B (Algebra.GrothendieckAddGroup (Additive M)) 1).toAddMonoidHom).comp
       Algebra.GrothendieckAddGroup.of)
+
 /-- Definitional equation for `LogKaehlerDifferential.dlog`. -/
 theorem dlog_def (m : M) : dlog A B β f₀ (Additive.ofMul m) =
     mkQ A B β f₀ (0, (1 : B) ⊗ₜ[ℤ] Algebra.GrothendieckAddGroup.of (Additive.ofMul m)) := by rfl
+
 /-- The universal relative logarithmic derivation `(D, dlog)` into `LogKaehlerDifferential`. -/
 noncomputable def universal : LogDerivation A B β f₀ (LogKaehlerDifferential A B β f₀) :=
   ⟨D A B β f₀, dlog A B β f₀,
@@ -125,21 +136,27 @@ noncomputable def universal : LogDerivation A B β f₀ (LogKaehlerDifferential 
         (0, (1 : B) ⊗ₜ[ℤ] Algebra.GrothendieckAddGroup.of (Additive.ofMul (f₀ m₀))) = 0
       rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
       exact Submodule.subset_span (.inr ⟨m₀, rfl⟩)⟩
+
 /-- The underlying `A`-derivation of `universal A B β f₀` is `D A B β f₀`. -/
 @[simp, grind =] theorem universal_toDerivation :
     (universal A B β f₀).toDerivation = D A B β f₀ := by rfl
+
 /-- The logarithmic differential of `universal A B β f₀` is `dlog A B β f₀`. -/
 @[simp, grind =] theorem universal_dlog : (universal A B β f₀).dlog = dlog A B β f₀ := by rfl
+
 /-- Universal logarithmic Leibniz relation `D (β m) = β m • dlog m`. -/
 @[simp, grind =] theorem D_preLog (m : M) :
     D A B β f₀ (β m) = β m • dlog A B β f₀ (Additive.ofMul m) := (universal A B β f₀).map_preLog m
+
 /-- Vanishing of the universal `dlog` along the base monoid homomorphism `f₀`. -/
 @[simp, grind =] theorem dlog_base (m₀ : M₀) :
     dlog A B β f₀ (Additive.ofMul (f₀ m₀)) = 0 := (universal A B β f₀).map_base m₀
+
 /-- Evaluating `dlog` on the inverse of a unit `u : Mˣ` negates `dlog u`. -/
 @[simp] theorem dlog_units_inv (u : Mˣ) :
     dlog A B β f₀ (Additive.ofMul (↑u⁻¹ : M)) = -dlog A B β f₀ (Additive.ofMul (u : M)) :=
   (universal A B β f₀).dlog_units_inv u
+
 /-- `LogKaehlerDifferential A B β f₀` is `B`-spanned by `D b` (`b : B`) and `dlog m` (`m : M`). -/
 theorem span_range_D_union_dlog : Submodule.span B
     (Set.range (D A B β f₀) ∪ Set.range fun m : M ↦ dlog A B β f₀ (Additive.ofMul m)) = ⊤ := by
@@ -209,12 +226,14 @@ noncomputable def lift (Δ : LogDerivation A B β f₀ E) : LogKaehlerDifferenti
     · rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.coprod_apply, map_zero, zero_add,
         LinearMap.liftBaseChange_tmul, AddMonoidHom.coe_toIntLinearMap,
         Algebra.GrothendieckAddGroup.lift_apply_of, Δ.map_base, smul_zero]
+
 /-- Evaluating `lift Δ` on `D b` recovers `Δ.toDerivation b`. -/
 @[simp, grind =] theorem lift_D (Δ : LogDerivation A B β f₀ E) (b : B) :
     lift Δ (D A B β f₀ b) = Δ.toDerivation b := by
   change Δ.toDerivation.liftKaehlerDifferential (KaehlerDifferential.D A B b) +
     (Algebra.GrothendieckAddGroup.lift Δ.dlog).toIntLinearMap.liftBaseChange B 0 = _
   rw [Derivation.liftKaehlerDifferential_comp_D, map_zero, add_zero]
+
 /-- Evaluating `lift Δ` on `dlog m` recovers `Δ.dlog m`. -/
 @[simp, grind =] theorem lift_dlog (Δ : LogDerivation A B β f₀ E) (m : M) :
     lift Δ (dlog A B β f₀ (Additive.ofMul m)) = Δ.dlog (Additive.ofMul m) := by
@@ -223,6 +242,7 @@ noncomputable def lift (Δ : LogDerivation A B β f₀ E) : LogKaehlerDifferenti
       ((1 : B) ⊗ₜ[ℤ] Algebra.GrothendieckAddGroup.of (Additive.ofMul m)) = _
   rw [map_zero, zero_add, LinearMap.liftBaseChange_tmul, one_smul, AddMonoidHom.coe_toIntLinearMap,
     Algebra.GrothendieckAddGroup.lift_apply_of]
+
 /-- Composing `universal A B β f₀` with `lift Δ` recovers `Δ`. -/
 @[simp] theorem lift_comp_universal (Δ : LogDerivation A B β f₀ E) :
     LogDerivation.compLinearMap (lift Δ) (universal A B β f₀) = Δ :=
@@ -249,9 +269,11 @@ variable {A B M₀ M E E' : Type*} [CommRing A] [CommRing B] [Algebra A B]
 /-- Forward action of `liftEquiv`: precomposition with the universal logarithmic derivation. -/
 @[simp] theorem liftEquiv_apply (ψ : LogKaehlerDifferential A B β f₀ →ₗ[B] E) :
     liftEquiv A B β f₀ E ψ = LogDerivation.compLinearMap ψ (universal A B β f₀) := by rfl
+
 /-- Inverse action of `liftEquiv`: descent via `LogKaehlerDifferential.lift`. -/
 @[simp] theorem liftEquiv_symm_apply (Δ : LogDerivation A B β f₀ E) :
     (liftEquiv A B β f₀ E).symm Δ = lift Δ := by rfl
+
 /-- Naturality of `LogKaehlerDifferential.liftEquiv` along `B`-linear maps `h : E →ₗ[B] E'`. -/
 theorem liftEquiv_naturality (h : E →ₗ[B] E') (ψ : LogKaehlerDifferential A B β f₀ →ₗ[B] E) :
     liftEquiv A B β f₀ E' (h.comp ψ) = LogDerivation.compLinearMap h (liftEquiv A B β f₀ E ψ) := by
@@ -285,11 +307,13 @@ noncomputable def trivialLogEquiv : Ω[B⁄A] ≃ₗ[B]
         KaehlerDifferential.D A B b
       rw [Derivation.liftKaehlerDifferential_comp_D, lift_D,
         LogDerivation.trivialLogEquiv_symm_toDerivation])
+
 /-- `trivialLogEquiv A B` sends `KaehlerDifferential.D A B b` to the trivial-log `D b`. -/
 @[simp, grind =] theorem trivialLogEquiv_D (b : B) :
     trivialLogEquiv A B (KaehlerDifferential.D A B b) =
       D A B (Units.coeHom B) (Units.map (algebraMap A B : A →* B)) b :=
   Derivation.liftKaehlerDifferential_comp_D _ b
+
 /-- `(trivialLogEquiv A B).symm` sends the trivial-log `D b` back to `KaehlerDifferential.D A B b`.
 -/
 @[simp, grind =] theorem trivialLogEquiv_symm_D (b : B) : (trivialLogEquiv A B).symm
@@ -297,6 +321,7 @@ noncomputable def trivialLogEquiv : Ω[B⁄A] ≃ₗ[B]
     KaehlerDifferential.D A B b :=
   (lift_D (LogDerivation.trivialLogEquiv.symm (KaehlerDifferential.D A B)) b).trans
     (by rw [LogDerivation.trivialLogEquiv_symm_toDerivation])
+
 /-- `(trivialLogEquiv A B).symm` sends `dlog u` (`u : Bˣ`) to `u⁻¹ • KaehlerDifferential.D A B u`.
 -/
 @[simp, grind =] theorem trivialLogEquiv_symm_dlog (u : Bˣ) : (trivialLogEquiv A B).symm
@@ -336,12 +361,14 @@ noncomputable def logificationEquiv {α₀ : M₀ →* A}
       exact ((universal A B β.logify _).dlog_eq_of_eq_unit (β.logify_unitsToLogification u)).symm)
     (hom_ext (fun b ↦ by rw [LinearMap.comp_apply, LinearMap.id_apply, hfwd_D, hinv_D]) fun m ↦ by
       rw [LinearMap.comp_apply, LinearMap.id_apply, hfwd_m, hinv_m])
+
 /-- `logificationEquiv h` sends `D b` to the logified differential `D b`. -/
 @[simp, grind =] theorem logificationEquiv_D {α₀ : M₀ →* A}
     (h : β.comp f₀ = (algebraMap A B : A →* B).comp α₀) (b : B) :
     logificationEquiv h (D A B β f₀ b) =
       D A B β.logify (MonoidHom.Logification.map (algebraMap A B : A →* B) f₀ h) b :=
   (lift_D _ b).trans (by rw [LogDerivation.logificationEquiv_toDerivation, universal_toDerivation])
+
 /-- `logificationEquiv h` sends `dlog m` to `dlog (β.toLogification m)`. -/
 @[simp, grind =] theorem logificationEquiv_dlog {α₀ : M₀ →* A}
     (h : β.comp f₀ = (algebraMap A B : A →* B).comp α₀) (m : M) :
@@ -349,6 +376,7 @@ noncomputable def logificationEquiv {α₀ : M₀ →* A}
       dlog A B β.logify (MonoidHom.Logification.map (algebraMap A B : A →* B) f₀ h)
         (Additive.ofMul (β.toLogification m)) :=
   (lift_dlog _ m).trans (LogDerivation.logificationEquiv_dlog h _ m)
+
 /-- `(logificationEquiv h).symm` sends the logified `D b` back to `D b`. -/
 @[simp, grind =] theorem logificationEquiv_symm_D {α₀ : M₀ →* A}
     (h : β.comp f₀ = (algebraMap A B : A →* B).comp α₀) (b : B) : (logificationEquiv h).symm
@@ -356,6 +384,7 @@ noncomputable def logificationEquiv {α₀ : M₀ →* A}
       D A B β f₀ b :=
   (lift_D _ b).trans
     (by rw [LogDerivation.logificationEquiv_symm_toDerivation, universal_toDerivation])
+
 /-- `(logificationEquiv h).symm` sends `dlog (β.toLogification m)` back to `dlog m`. -/
 @[simp, grind =] theorem logificationEquiv_symm_dlog_toLogification {α₀ : M₀ →* A}
     (h : β.comp f₀ = (algebraMap A B : A →* B).comp α₀) (m : M) : (logificationEquiv h).symm
@@ -363,6 +392,7 @@ noncomputable def logificationEquiv {α₀ : M₀ →* A}
       (Additive.ofMul (β.toLogification m))) = dlog A B β f₀ (Additive.ofMul m) :=
   (lift_dlog _ (β.toLogification m)).trans
     (LogDerivation.logificationEquiv_symm_dlog_toLogification h _ m)
+
 /-- `(logificationEquiv h).symm` sends `dlog (β.unitsToLogification u)` to `u⁻¹ • D u`. -/
 @[simp, grind =] theorem logificationEquiv_symm_dlog_unitsToLogification {α₀ : M₀ →* A}
     (h : β.comp f₀ = (algebraMap A B : A →* B).comp α₀) (u : Bˣ) : (logificationEquiv h).symm
@@ -385,11 +415,13 @@ noncomputable def map [Algebra A A'] [IsScalarTower A A' C] (u₀ : M₀ →* M�
     (hγ : ∀ m, γ (u m) = algebraMap B C (β m)) (hu₀ : ∀ m₀, u (f₀ m₀) = g₀ (u₀ m₀)) :
     LogKaehlerDifferential A B β f₀ →ₗ[B] LogKaehlerDifferential A' C γ g₀ :=
   lift (LogDerivation.comap (A := A) (B := B) (β := β) (f₀ := f₀) u₀ u hγ hu₀ (universal A' C γ g₀))
+
 /-- Action of `LogKaehlerDifferential.map` on `D b`. -/
 @[simp, grind =] theorem map_D [Algebra A A'] [IsScalarTower A A' C] (u₀ : M₀ →* M₀') (u : M →* N)
     (hγ : ∀ m, γ (u m) = algebraMap B C (β m)) (hu₀ : ∀ m₀, u (f₀ m₀) = g₀ (u₀ m₀)) (b : B) :
     map A A' B C β f₀ γ g₀ u₀ u hγ hu₀ (D A B β f₀ b) = D A' C γ g₀ (algebraMap B C b) :=
   (lift_D _ b).trans (LogDerivation.comap_toDerivation_apply u₀ u hγ hu₀ (universal A' C γ g₀) b)
+
 /-- Action of `LogKaehlerDifferential.map` on `dlog m`. -/
 @[simp, grind =] theorem map_dlog [Algebra A A'] [IsScalarTower A A' C] (u₀ : M₀ →* M₀')
     (u : M →* N) (hγ : ∀ m, γ (u m) = algebraMap B C (β m)) (hu₀ : ∀ m₀, u (f₀ m₀) = g₀ (u₀ m₀))
@@ -409,26 +441,31 @@ noncomputable def mapBaseChange (β : M →* B) (f₀ : M₀ →* M) (γ : N →
     (hγ : ∀ m, γ (u m) = algebraMap B C (β m)) :
     C ⊗[B] LogKaehlerDifferential A B β f₀ →ₗ[C] LogKaehlerDifferential A C γ (u.comp f₀) :=
   (map A A B C β f₀ γ (u.comp f₀) (.id M₀) u hγ fun _ ↦ rfl).liftBaseChange C
+
 /-- Action of `mapBaseChange` on a pure tensor `c ⊗ₜ[B] ω`. -/
 @[simp, grind =] theorem mapBaseChange_tmul (β : M →* B) (f₀ : M₀ →* M) (γ : N →* C) (u : M →* N)
     (hγ : ∀ m, γ (u m) = algebraMap B C (β m)) (c : C) (ω : LogKaehlerDifferential A B β f₀) :
     mapBaseChange A B C β f₀ γ u hγ (c ⊗ₜ[B] ω) =
       c • map A A B C β f₀ γ (u.comp f₀) (.id M₀) u hγ (fun _ ↦ rfl) ω :=
   LinearMap.liftBaseChange_tmul C _ c ω
+
 /-- Second morphism `Ω¹_{(C, N)/(A, M₀)} →ₗ[C] Ω¹_{(C, N)/(B, M)}` in the logarithmic first
 fundamental sequence associated to `(A, M₀) → (B, M) → (C, N)`. -/
 noncomputable def towerProj (f₀ : M₀ →* M) (γ : N →* C) (u : M →* N) :
     LogKaehlerDifferential A C γ (u.comp f₀) →ₗ[C] LogKaehlerDifferential B C γ u :=
   map A B C C γ (u.comp f₀) γ u f₀ (.id N) (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- Action of `towerProj` on `D c`. -/
 @[simp, grind =] theorem towerProj_D (f₀ : M₀ →* M) (γ : N →* C) (u : M →* N) (c : C) :
     towerProj A B C f₀ γ u (D A C γ (u.comp f₀) c) = D B C γ u c :=
   map_D A B C C γ (u.comp f₀) γ u f₀ (.id N) (fun _ ↦ rfl) (fun _ ↦ rfl) c
+
 /-- Action of `towerProj` on `dlog n`. -/
 @[simp, grind =] theorem towerProj_dlog (f₀ : M₀ →* M) (γ : N →* C) (u : M →* N) (n : N) :
     towerProj A B C f₀ γ u (dlog A C γ (u.comp f₀) (Additive.ofMul n)) =
       dlog B C γ u (Additive.ofMul n) :=
   map_dlog A B C C γ (u.comp f₀) γ u f₀ (.id N) (fun _ ↦ rfl) (fun _ ↦ rfl) n
+
 /-- **Surjectivity in the first fundamental sequence**: `towerProj` onto `Ω¹_{(C, N)/(B, M)}` is
 surjective. -/
 theorem towerProj_surjective (f₀ : M₀ →* M) (γ : N →* C) (u : M →* N) :
@@ -437,6 +474,7 @@ theorem towerProj_surjective (f₀ : M₀ →* M) (γ : N →* C) (u : M →* N)
   rintro _ (⟨c, rfl⟩ | ⟨n, rfl⟩)
   exacts [⟨D A C γ (u.comp f₀) c, towerProj_D A B C f₀ γ u c⟩,
     ⟨dlog A C γ (u.comp f₀) (Additive.ofMul n), towerProj_dlog A B C f₀ γ u n⟩]
+
 /-- The composite `towerProj ∘ mapBaseChange` in the first fundamental sequence is zero. -/
 theorem towerProj_comp_mapBaseChange (β : M →* B) (f₀ : M₀ →* M) (γ : N →* C) (u : M →* N)
     (hγ : ∀ m, γ (u m) = algebraMap B C (β m)) :
@@ -449,6 +487,7 @@ theorem towerProj_comp_mapBaseChange (β : M →* B) (f₀ : M₀ →* M) (γ : 
     LinearMap.zero_apply]
   rw [show towerProj A B C f₀ γ u (map A A B C β f₀ γ (u.comp f₀) (.id M₀) u hγ
     (fun _ ↦ rfl) ω) = 0 from LinearMap.congr_fun hcomp ω, smul_zero]
+
 /-- **Exactness of the logarithmic first fundamental sequence**:
 `range (mapBaseChange) = ker (towerProj)` for any composite `(A, M₀) → (B, M) → (C, N)`. -/
 theorem range_mapBaseChange_eq_ker_towerProj (β : M →* B) (f₀ : M₀ →* M) (γ : N →* C)
@@ -500,6 +539,7 @@ private noncomputable def conormalLinearB :
       ← Algebra.algebraMap_eq_smul_one, Ideal.Quotient.algebraMap_eq,
       Ideal.Quotient.eq_zero_iff_mem.mpr x.2, TensorProduct.zero_tmul, add_zero,
       TensorProduct.smul_tmul', Algebra.smul_def, mul_one]; rfl
+
 /-- The `(B ⧸ J)`-linear *Kato–Nakayama conormal map* `J ⧸ J² →ₗ[B ⧸ J] (B ⧸ J) ⊗[B] Ω¹_log`. -/
 noncomputable def conormalMap :
     J.Cotangent →ₗ[B ⧸ J] (B ⧸ J) ⊗[B] LogKaehlerDifferential A B β f₀ :=
@@ -513,31 +553,37 @@ noncomputable def conormalMap :
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective q
     change fB (algebraMap B (B ⧸ J) b • z) = algebraMap B (B ⧸ J) b • fB z
     rw [IsScalarTower.algebraMap_smul, IsScalarTower.algebraMap_smul, fB.map_smul]⟩
+
 /-- Action of `conormalMap` on a cotangent class `J.toCotangent x`. -/
 @[simp, grind =] theorem conormalMap_toCotangent (x : J) :
     conormalMap A B β f₀ J (J.toCotangent x) = (1 : B ⧸ J) ⊗ₜ[B] D A B β f₀ (x : B) := by rfl
+
 /-- Canonical `(B ⧸ J)`-linear projection `(B ⧸ J) ⊗[B] Ω¹_{(B, M)/(A, M₀)} →ₗ[B ⧸ J]
 Ω¹_{(B ⧸ J, M)/(A, M₀)}` for `β.quotientPreLog J`. -/
 noncomputable def quotientProj :
     (B ⧸ J) ⊗[B] LogKaehlerDifferential A B β f₀ →ₗ[B ⧸ J]
       LogKaehlerDifferential A (B ⧸ J) (β.quotientPreLog J) f₀ :=
   mapBaseChange A B (B ⧸ J) β f₀ (β.quotientPreLog J) (.id M) (β.quotientPreLog_apply J)
+
 /-- Action of `quotientProj` on a pure tensor `q ⊗ₜ[B] ω`. -/
 @[simp, grind =] theorem quotientProj_tmul (q : B ⧸ J) (ω : LogKaehlerDifferential A B β f₀) :
     quotientProj A B β f₀ J (q ⊗ₜ[B] ω) =
       q • map A A B (B ⧸ J) β f₀ (β.quotientPreLog J) f₀ (.id M₀) (.id M)
         (β.quotientPreLog_apply J) (fun _ ↦ rfl) ω :=
   LinearMap.liftBaseChange_tmul (B ⧸ J) _ q ω
+
 /-- `quotientProj` sends `1 ⊗ D b` to `D (Ideal.Quotient.mk J b)`. -/
 theorem quotientProj_one_tmul_D (b : B) :
     quotientProj A B β f₀ J ((1 : B ⧸ J) ⊗ₜ[B] D A B β f₀ b) =
       D A (B ⧸ J) (β.quotientPreLog J) f₀ (Ideal.Quotient.mk J b) := by
   rw [quotientProj_tmul, one_smul, map_D]; rfl
+
 /-- `quotientProj` sends `1 ⊗ dlog m` to `dlog m`. -/
 theorem quotientProj_one_tmul_dlog (m : M) :
     quotientProj A B β f₀ J ((1 : B ⧸ J) ⊗ₜ[B] dlog A B β f₀ (Additive.ofMul m)) =
       dlog A (B ⧸ J) (β.quotientPreLog J) f₀ (Additive.ofMul m) := by
   rw [quotientProj_tmul, one_smul, map_dlog, MonoidHom.id_apply]
+
 /-- **Surjectivity in the Kato–Nakayama conormal sequence**: `quotientProj` is surjective. -/
 theorem quotientProj_surjective : Function.Surjective (quotientProj A B β f₀ J) := by
   rw [← LinearMap.range_eq_top, eq_top_iff,
@@ -547,6 +593,7 @@ theorem quotientProj_surjective : Function.Surjective (quotientProj A B β f₀ 
     exact ⟨(1 : B ⧸ J) ⊗ₜ[B] D A B β f₀ b, quotientProj_one_tmul_D A B β f₀ J b⟩
   · exact ⟨(1 : B ⧸ J) ⊗ₜ[B] dlog A B β f₀ (Additive.ofMul m),
       quotientProj_one_tmul_dlog A B β f₀ J m⟩
+
 /-- The composite `quotientProj ∘ conormalMap` vanishes identically. -/
 theorem quotientProj_comp_conormalMap :
     (quotientProj A B β f₀ J).comp (conormalMap A B β f₀ J) = 0 := by
@@ -619,6 +666,7 @@ private lemma quotientDescLinearMap_comp_quotientProj {Q : Type*} [AddCommGroup 
   rw [show q ⊗ₜ[B] ω = q • ((1 : B ⧸ J) ⊗ₜ[B] ω) by
     rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], map_smul, map_smul]
   exact congrArg (q • ·) (LinearMap.congr_fun h1 ω)
+
 /-- **Exactness of the Kato–Nakayama conormal sequence**:
 `range (conormalMap) = ker (quotientProj)` for every ideal `J : Ideal B`. -/
 theorem range_conormalMap_eq_ker_quotientProj :
@@ -657,6 +705,7 @@ theorem conormalMap_eq_zero_of_isLogGeneratedIdeal (hJ : β.IsLogGeneratedIdeal 
       change (1 : B ⧸ J) ⊗ₜ[B] D A B β f₀ (b • u) = b • ((1 : B ⧸ J) ⊗ₜ[B] D A B β f₀ u) at hm
       rw [hm, hbu, smul_zero]
   apply LinearMap.ext; intro z; obtain ⟨x, rfl⟩ := J.toCotangent_surjective z; exact hvan x.1 x.2
+
 /-- **Log-generated quotient isomorphism**: when `β.IsLogGeneratedIdeal J`, `quotientProj` upgrades
 to `((B ⧸ J) ⊗[B] Ω¹_{(B, M)/(A, M₀)}) ≃ₗ[B ⧸ J] Ω¹_{(B ⧸ J, M)/(A, M₀)}`. -/
 noncomputable def quotientEquivOfIsLogGeneratedIdeal (hJ : β.IsLogGeneratedIdeal J) :
@@ -680,21 +729,25 @@ noncomputable def quotientEquivOfIsLogGeneratedIdeal (hJ : β.IsLogGeneratedIdea
           (1 : B ⧸ J) ⊗ₜ[B] dlog A B β f₀ (Additive.ofMul m) from lift_dlog _ _,
           quotientProj_one_tmul_dlog]; rfl))
     (quotientDescLinearMap_comp_quotientProj A B β f₀ J .id hf)
+
 /-- Forward action of `quotientEquivOfIsLogGeneratedIdeal` agrees with `quotientProj`. -/
 @[simp, grind =] theorem quotientEquivOfIsLogGeneratedIdeal_apply (hJ : β.IsLogGeneratedIdeal J)
     (t : (B ⧸ J) ⊗[B] LogKaehlerDifferential A B β f₀) :
     quotientEquivOfIsLogGeneratedIdeal (A := A) (f₀ := f₀) hJ t =
       quotientProj A B β f₀ J t := by rfl
+
 /-- Inverse action of `quotientEquivOfIsLogGeneratedIdeal` on `D (Ideal.Quotient.mk J b)`. -/
 @[simp, grind =] theorem quotientEquivOfIsLogGeneratedIdeal_symm_D (hJ : β.IsLogGeneratedIdeal J)
     (b : B) : (quotientEquivOfIsLogGeneratedIdeal (A := A) (f₀ := f₀) hJ).symm
     (D A (B ⧸ J) (β.quotientPreLog J) f₀ (Ideal.Quotient.mk J b)) =
       (1 : B ⧸ J) ⊗ₜ[B] D A B β f₀ b := lift_D _ (Ideal.Quotient.mk J b)
+
 /-- Inverse action of `quotientEquivOfIsLogGeneratedIdeal` on `dlog m`. -/
 @[simp, grind =] theorem quotientEquivOfIsLogGeneratedIdeal_symm_dlog (hJ : β.IsLogGeneratedIdeal J)
     (m : M) : (quotientEquivOfIsLogGeneratedIdeal (A := A) (f₀ := f₀) hJ).symm
     (dlog A (B ⧸ J) (β.quotientPreLog J) f₀ (Additive.ofMul m)) =
       (1 : B ⧸ J) ⊗ₜ[B] dlog A B β f₀ (Additive.ofMul m) := lift_dlog _ m
+
 /-- **Non-tautology witness for conormal vanishing**: under `1 : PUnit →* Polynomial ℤ`, the
 conormal map for `(X) ≤ ℤ[X]` is nonzero. -/
 theorem conormalMap_span_X_ne_zero :

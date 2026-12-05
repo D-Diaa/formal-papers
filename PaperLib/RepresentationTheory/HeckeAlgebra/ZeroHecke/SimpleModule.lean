@@ -103,10 +103,12 @@ theorem prod_map_indicator_one_braidWord (I : Set B) (i j : B) :
   rw [hprod, hprod]; let cs := M.toCoxeterSystem
   simp only [← cs.mem_support_iff_of_isReduced (cs.isReduced_braidWord i j),
     ← cs.mem_support_iff_of_isReduced (cs.isReduced_braidWord j i), cs.wordProd_braidWord_eq]
+
 /-- **Subset character** `χ_I : ZeroHeckeAlgebra M R →ₐ[R] R` (`pi M i ↦ 1` on `I`, `0` outside). -/
 noncomputable def subsetChar (I : Set B) : ZeroHeckeAlgebra M R →ₐ[R] R :=
   lift M (I.indicator (1 : B → R)) (fun i ↦ by classical by_cases hi : i ∈ I <;> simp [hi])
     (prod_map_indicator_one_braidWord M R I)
+
 /-- Definitional unfolding of `subsetChar M R I` as `ZeroHeckeAlgebra.lift` of `I.indicator 1`. -/
 theorem subsetChar_def (I : Set B) : subsetChar M R I = lift M (I.indicator (1 : B → R))
     (fun i ↦ by classical by_cases hi : i ∈ I <;> simp [hi])
@@ -115,19 +117,24 @@ variable {M R}
 /-- Evaluating `subsetChar M R I` on `pi M i` yields `1` when `i ∈ I`. -/
 @[simp, grind =] theorem subsetChar_pi_of_mem {I : Set B} {i : B} (hi : i ∈ I) :
     subsetChar M R I (pi M i) = 1 := by classical simp [subsetChar, hi]
+
 /-- Evaluating `subsetChar M R I` on `pi M i` yields `0` when `i ∉ I`. -/
 @[simp, grind =] theorem subsetChar_pi_of_notMem {I : Set B} {i : B} (hi : i ∉ I) :
     subsetChar M R I (pi M i) = 0 := by classical simp [subsetChar, hi]
+
 /-- Evaluating `subsetChar M R I` on `pi M i` yields `I.indicator 1 i`. -/
 theorem subsetChar_pi (I : Set B) (i : B) :
     subsetChar M R I (pi M i) = I.indicator (1 : B → R) i := lift_pi _ _ _ i
+
 variable (M R) in
 /-- Joint character evaluation `ev_R : ZeroHeckeAlgebra M R →ₐ[R] (Set B → R)`. -/
 noncomputable def jointCharEval : ZeroHeckeAlgebra M R →ₐ[R] (Set B → R) :=
   AlgHom.pi (subsetChar M R)
+
 variable (M R) in
 /-- Definitional unfolding of `jointCharEval M R` as `AlgHom.pi (subsetChar M R)`. -/
 theorem jointCharEval_def : jointCharEval M R = AlgHom.pi (subsetChar M R) := (rfl)
+
 /-- Evaluating `jointCharEval M R h` at `I` gives `subsetChar M R I h`. -/
 @[simp, grind =] theorem jointCharEval_apply (h : ZeroHeckeAlgebra M R) (I : Set B) :
     jointCharEval M R h I = subsetChar M R I h := (rfl)
@@ -151,8 +158,10 @@ instance instAddCommMonoid : AddCommMonoid (SubsetModule M R I) :=
     add_zero := fun _ ↦ SubsetModule.ext (add_zero _),
     nsmul_zero := fun _ ↦ SubsetModule.ext (zero_nsmul _),
     nsmul_succ := fun n x ↦ SubsetModule.ext (succ_nsmul x.toScalar n) }
+
 /-- Default `Inhabited` instance on `SubsetModule M R I`. -/
 instance instInhabited : Inhabited (SubsetModule M R I) := ⟨0⟩
+
 /-- Base `R`-module structure on `SubsetModule M R I`. -/
 instance instModuleScalar : Module R (SubsetModule M R I) :=
   { smul := fun r x ↦ ⟨r * x.toScalar⟩, one_smul := fun _ ↦ SubsetModule.ext (one_mul _),
@@ -161,23 +170,30 @@ instance instModuleScalar : Module R (SubsetModule M R I) :=
     smul_add := fun _ _ _ ↦ SubsetModule.ext (mul_add _ _ _),
     add_smul := fun _ _ _ ↦ SubsetModule.ext (add_mul _ _ _),
     zero_smul := fun _ ↦ SubsetModule.ext (zero_mul _) }
+
 /-- Left `ZeroHeckeAlgebra M R`-action on `SubsetModule M R I` via `subsetChar M R I`. -/
 noncomputable instance instSMul : SMul (ZeroHeckeAlgebra M R) (SubsetModule M R I) :=
   ⟨fun h x ↦ ⟨subsetChar M R I h * x.toScalar⟩⟩
+
 /-- The underlying scalar of `0 : SubsetModule M R I` is `0`. -/
 @[simp, grind =] theorem zero_toScalar : (0 : SubsetModule M R I).toScalar = 0 := (rfl)
+
 /-- The underlying scalar of a sum in `SubsetModule M R I` is the sum of the scalars. -/
 @[simp, grind =] theorem add_toScalar (x y : SubsetModule M R I) :
     (x + y).toScalar = x.toScalar + y.toScalar := (rfl)
+
 /-- The underlying scalar of `r • x` in `SubsetModule M R I` is `r * x.toScalar`. -/
 @[simp, grind =] theorem scalar_smul_toScalar (r : R) (x : SubsetModule M R I) :
     (r • x).toScalar = r * x.toScalar := (rfl)
+
 /-- The scalar of `h • x` in `SubsetModule M R I` is `subsetChar M R I h * x.toScalar`. -/
 @[simp, grind =] theorem smul_toScalar (h : ZeroHeckeAlgebra M R) (x : SubsetModule M R I) :
     (h • x).toScalar = subsetChar M R I h * x.toScalar := (rfl)
+
 /-- Reconstructing an element of `SubsetModule M R I` from its underlying scalar yields itself. -/
 @[simp, grind =] theorem ofScalar_toScalar (x : SubsetModule M R I) : ofScalar x.toScalar = x :=
   (rfl)
+
 /-- Left `ZeroHeckeAlgebra M R`-module structure on `SubsetModule M R I`. -/
 noncomputable instance instModule : Module (ZeroHeckeAlgebra M R) (SubsetModule M R I) :=
   { one_smul := fun _ ↦ SubsetModule.ext <| by simp [smul_toScalar],
@@ -186,33 +202,42 @@ noncomputable instance instModule : Module (ZeroHeckeAlgebra M R) (SubsetModule 
     smul_add := fun _ _ _ ↦ SubsetModule.ext <| by simp [smul_toScalar, mul_add],
     add_smul := fun _ _ _ ↦ SubsetModule.ext <| by simp [smul_toScalar, add_mul],
     zero_smul := fun _ ↦ SubsetModule.ext <| by simp [smul_toScalar] }
+
 /-- Scalar tower compatibility between `R` and `ZeroHeckeAlgebra M R` on `SubsetModule M R I`. -/
 instance instIsScalarTower : IsScalarTower R (ZeroHeckeAlgebra M R) (SubsetModule M R I) where
   smul_assoc r h x := SubsetModule.ext <| by simp [smul_toScalar, scalar_smul_toScalar, mul_assoc]
+
 /-- Commutativity between the `R`- and `ZeroHeckeAlgebra M R`-actions on `SubsetModule M R I`. -/
 instance instSMulCommClass : SMulCommClass R (ZeroHeckeAlgebra M R) (SubsetModule M R I) where
   smul_comm r h x := SubsetModule.ext <| by
     simp [smul_toScalar, scalar_smul_toScalar, mul_left_comm]
+
 variable (M R I) in
 /-- Canonical `R`-linear equivalence `R ≃ₗ[R] SubsetModule M R I` packaging scalars. -/
 @[expose] def ofScalarLinearEquiv : R ≃ₗ[R] SubsetModule M R I :=
   { toFun := ofScalar, invFun := toScalar, map_add' := fun _ _ ↦ rfl,
     map_smul' := fun _ _ ↦ rfl, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
+
 /-- Applying `ofScalarLinearEquiv M R I` to `r` yields `ofScalar r`. -/
 @[simp, grind =] theorem ofScalarLinearEquiv_apply (r : R) :
     ofScalarLinearEquiv M R I r = ofScalar r := (rfl)
+
 /-- Applying `(ofScalarLinearEquiv M R I).symm` to `x` yields `x.toScalar`. -/
 @[simp, grind =] theorem ofScalarLinearEquiv_symm_apply (x : SubsetModule M R I) :
     (ofScalarLinearEquiv M R I).symm x = x.toScalar := (rfl)
+
 /-- `SubsetModule M R I` is a free `R`-module of rank `1`. -/
 instance instModuleFree : Module.Free R (SubsetModule M R I) :=
   Module.Free.of_equiv (ofScalarLinearEquiv M R I)
+
 /-- `SubsetModule M R I` is finitely generated over `R`. -/
 instance instModuleFinite : Module.Finite R (SubsetModule M R I) :=
   Module.Finite.equiv (ofScalarLinearEquiv M R I)
+
 /-- `SubsetModule M R I` is nontrivial whenever `R` is nontrivial. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (SubsetModule M R I) :=
   (ofScalarLinearEquiv M R I).symm.toEquiv.nontrivial
+
 /-- `SubsetModule M R I` is a subsingleton whenever `R` is a subsingleton. -/
 instance instSubsingleton [Subsingleton R] : Subsingleton (SubsetModule M R I) :=
   (ofScalarLinearEquiv M R I).symm.toEquiv.subsingleton
@@ -227,9 +252,11 @@ instance instAddCommGroup : AddCommGroup (SubsetModule M R I) :=
     zsmul_succ' := fun n x ↦ SubsetModule.ext (SubNegMonoid.zsmul_succ' n x.toScalar),
     zsmul_neg' := fun n x ↦ SubsetModule.ext (SubNegMonoid.zsmul_neg' n x.toScalar),
     sub_eq_add_neg := fun _ _ ↦ SubsetModule.ext (sub_eq_add_neg _ _) }
+
 /-- The underlying scalar of `-x` in `SubsetModule M R I` is `-x.toScalar`. -/
 @[simp, grind =] theorem neg_toScalar (x : SubsetModule M R I) :
     (-x).toScalar = -x.toScalar := (rfl)
+
 /-- The underlying scalar of `x - y` in `SubsetModule M R I` is `x.toScalar - y.toScalar`. -/
 @[simp, grind =] theorem sub_toScalar (x y : SubsetModule M R I) :
     (x - y).toScalar = x.toScalar - y.toScalar := (rfl)
@@ -245,9 +272,11 @@ variable {B : Type*} (M : CoxeterMatrix B) (R : Type*) [CommRing R]
 /-- Two-sided **commutator ideal** `𝔑_R(M)` generated by `{x * y - y * x}`. -/
 noncomputable def commutatorIdeal : Ideal (ZeroHeckeAlgebra M R) :=
   Ideal.span {z | ∃ x y b : ZeroHeckeAlgebra M R, (x * y - y * x) * b = z}
+
 /-- Definitional unfolding of `commutatorIdeal M R` via products `(x * y - y * x) * b`. -/
 theorem commutatorIdeal_def : commutatorIdeal M R =
     Ideal.span {z | ∃ x y b : ZeroHeckeAlgebra M R, (x * y - y * x) * b = z} := (rfl)
+
 /-- `commutatorIdeal M R` is a two-sided ideal of `ZeroHeckeAlgebra M R`. -/
 instance instIsTwoSidedCommutatorIdeal : (commutatorIdeal M R).IsTwoSided where
   mul_mem_of_left c hz := Submodule.span_induction
@@ -259,11 +288,13 @@ variable {M R}
 /-- Every commutator `x * y - y * x` belongs to `commutatorIdeal M R`. -/
 theorem mul_sub_mul_mem_commutatorIdeal (x y : ZeroHeckeAlgebra M R) :
     x * y - y * x ∈ commutatorIdeal M R := Submodule.subset_span ⟨x, y, 1, mul_one _⟩
+
 /-- Universal characterization of `commutatorIdeal M R` among two-sided ideals. -/
 theorem commutatorIdeal_le_iff {I : Ideal (ZeroHeckeAlgebra M R)} [I.IsTwoSided] :
     commutatorIdeal M R ≤ I ↔ ∀ x y : ZeroHeckeAlgebra M R, x * y - y * x ∈ I :=
   ⟨fun h x y ↦ h (mul_sub_mul_mem_commutatorIdeal x y), fun h ↦ Ideal.span_le.mpr
     fun _ ⟨x, y, b, hxy⟩ ↦ hxy ▸ I.mul_mem_right b (h x y)⟩
+
 /-- Multiplication in `ZeroHeckeAlgebra M R ⧸ commutatorIdeal M R` is commutative. -/
 noncomputable instance instCommRingQuotientCommutatorIdeal :
     CommRing (ZeroHeckeAlgebra M R ⧸ commutatorIdeal M R) where
@@ -286,6 +317,7 @@ private lemma prod_map_subsetChar_pi (I : Set B) (ω : List B) :
     by_cases ha : a ∈ I
     · rw [subsetChar_pi_of_mem ha]; by_cases hω : ∀ i ∈ ω, i ∈ I <;> simp [ha, hω]
     · rw [subsetChar_pi_of_notMem ha]; simp [ha]
+
 /-- `subsetChar M R I (piW cs w) = 1` when `cs.support w ⊆ I`. -/
 @[simp, grind =] theorem subsetChar_piW_of_support_subset {I : Set B} {w : W}
     (h : cs.support w ⊆ I) : subsetChar M R I (piW cs w) = 1 := by
@@ -293,6 +325,7 @@ private lemma prod_map_subsetChar_pi (I : Set B) (ω : List B) :
   have hall : ∀ i ∈ ω, i ∈ I := fun i hi ↦ h ((cs.mem_support_iff_of_isReduced hω).mpr hi)
   rw [piW_wordProd cs hω, map_list_prod, List.map_map, Function.comp_def, prod_map_subsetChar_pi]
   split_ifs; rfl
+
 /-- `subsetChar M R I (piW cs w) = 0` when `¬ cs.support w ⊆ I`. -/
 @[simp, grind =] theorem subsetChar_piW_of_not_support_subset {I : Set B} {w : W}
     (h : ¬ cs.support w ⊆ I) : subsetChar M R I (piW cs w) = 0 := by
@@ -301,10 +334,12 @@ private lemma prod_map_subsetChar_pi (I : Set B) (ω : List B) :
     h fun i hi ↦ hall i ((cs.mem_support_iff_of_isReduced hω).mp hi)
   rw [piW_wordProd cs hω, map_list_prod, List.map_map, Function.comp_def, prod_map_subsetChar_pi]
   split_ifs; rfl
+
 /-- `subsetChar M R I (piW cs w) = 1` when `w ∈ cs.parabolic I`. -/
 theorem subsetChar_piW_of_mem_parabolic {I : Set B} {w : W} (h : w ∈ cs.parabolic I) :
     subsetChar M R I (piW cs w) = 1 :=
   subsetChar_piW_of_support_subset cs (cs.mem_parabolic_iff_support_subset.mp h)
+
 /-- `subsetChar M R I (piW cs w) = 0` when `w ∉ cs.parabolic I`. -/
 theorem subsetChar_piW_of_notMem_parabolic {I : Set B} {w : W} (h : w ∉ cs.parabolic I) :
     subsetChar M R I (piW cs w) = 0 :=
@@ -320,6 +355,7 @@ variable {B : Type*} (M : CoxeterMatrix B) (R : Type*) [CommSemiring R] [Nontriv
   refine ⟨fun hiI ↦ by_contra fun hiJ ↦ ?_, fun hiJ ↦ by_contra fun hiI ↦ ?_⟩
   · rw [subsetChar_pi_of_mem hiI, subsetChar_pi_of_notMem hiJ] at hi; exact one_ne_zero hi
   · rw [subsetChar_pi_of_notMem hiI, subsetChar_pi_of_mem hiJ] at hi; exact zero_ne_one hi
+
 /-- Over a nontrivial commutative semiring `R`, `subsetChar M R` is injective. -/
 theorem subsetChar_injective : Function.Injective (subsetChar M R) :=
   fun _ _ ↦ (subsetChar_eq_iff M R).mp
@@ -331,50 +367,61 @@ variable (R) in
 /-- **Support-difference submodule** `𝒦_R(M)` spanned by equal-support `piW` differences. -/
 noncomputable def supportDiffSubmodule : Submodule R (ZeroHeckeAlgebra M R) :=
   Submodule.span R {z | ∃ u v : W, cs.support u = cs.support v ∧ piW cs u - piW cs v = z}
+
 variable (R) in
 /-- Definitional unfolding of `supportDiffSubmodule cs R` via equal-support `piW` differences. -/
 theorem supportDiffSubmodule_def : supportDiffSubmodule cs R =
     Submodule.span R {z | ∃ u v : W, cs.support u = cs.support v ∧ piW cs u - piW cs v = z} := (rfl)
+
 /-- When `cs.support u = cs.support v`, `piW cs u - piW cs v ∈ supportDiffSubmodule cs R`. -/
 theorem piW_sub_piW_mem_supportDiffSubmodule {u v : W} (hsupp : cs.support u = cs.support v) :
     piW (R := R) cs u - piW cs v ∈ supportDiffSubmodule cs R :=
   Submodule.subset_span ⟨u, v, hsupp, rfl⟩
+
 /-- `subsetChar M R I (hatPi M i) = 0` when `i ∈ I`. -/
 @[simp, grind =] theorem subsetChar_hatPi_of_mem {I : Set B} {i : B} (hi : i ∈ I) :
     subsetChar M R I (hatPi M i) = 0 := by
   rw [hatPi_def, map_sub, map_one, subsetChar_pi_of_mem hi, sub_self]
+
 /-- `subsetChar M R I (hatPi M i) = 1` when `i ∉ I`. -/
 @[simp, grind =] theorem subsetChar_hatPi_of_notMem {I : Set B} {i : B} (hi : i ∉ I) :
     subsetChar M R I (hatPi M i) = 1 := by
   rw [hatPi_def, map_sub, map_one, subsetChar_pi_of_notMem hi, sub_zero]
+
 /-- Precomposing `subsetChar M R I` with `complementEquiv M R` yields `subsetChar M R Iᶜ`. -/
 @[simp, grind =] theorem subsetChar_comp_complementEquiv (I : Set B) :
     (subsetChar M R I).comp (complementEquiv M R).toAlgHom = subsetChar M R Iᶜ := hom_ext fun i ↦ by
     by_cases hi : i ∈ I
     · simp [hi, Set.notMem_compl_iff.mpr hi]
     · have hci : i ∈ Iᶜ := hi; simp [hi, hci]
+
 /-- Evaluating `subsetChar M R I` on `complementEquiv M R x` gives `subsetChar M R Iᶜ x`. -/
 @[simp, grind =] theorem subsetChar_complementEquiv_apply (I : Set B) (x : ZeroHeckeAlgebra M R) :
     subsetChar M R I (complementEquiv M R x) = subsetChar M R Iᶜ x :=
   DFunLike.congr_fun (subsetChar_comp_complementEquiv (M := M) (R := R) I) x
+
 /-- `subsetChar M R I (hatPiW cs w) = 1` when `Disjoint (cs.support w) I`. -/
 @[simp, grind =] theorem subsetChar_hatPiW_of_disjoint {I : Set B} {w : W}
     (h : Disjoint (cs.support w) I) : subsetChar M R I (hatPiW cs w) = 1 := by
   rw [hatPiW_def, subsetChar_complementEquiv_apply,
     subsetChar_piW_of_support_subset cs (Set.subset_compl_iff_disjoint_right.mpr h)]
+
 /-- `subsetChar M R I (hatPiW cs w) = 0` when `¬ Disjoint (cs.support w) I`. -/
 @[simp, grind =] theorem subsetChar_hatPiW_of_not_disjoint {I : Set B} {w : W}
     (h : ¬ Disjoint (cs.support w) I) : subsetChar M R I (hatPiW cs w) = 0 := by
   rw [hatPiW_def, subsetChar_complementEquiv_apply,
     subsetChar_piW_of_not_support_subset cs (mt Set.subset_compl_iff_disjoint_right.mp h)]
+
 /-- `subsetChar M R I (barPiW cs w) = (-1 : R) ^ cs.length w` when `Disjoint (cs.support w) I`. -/
 @[simp, grind =] theorem subsetChar_barPiW_of_disjoint {I : Set B} {w : W}
     (h : Disjoint (cs.support w) I) : subsetChar M R I (barPiW cs w) = (-1 : R) ^ cs.length w := by
   rw [barPiW_def, map_smul, subsetChar_hatPiW_of_disjoint cs h, smul_eq_mul, mul_one]
+
 /-- `subsetChar M R I (barPiW cs w) = 0` when `¬ Disjoint (cs.support w) I`. -/
 @[simp, grind =] theorem subsetChar_barPiW_of_not_disjoint {I : Set B} {w : W}
     (h : ¬ Disjoint (cs.support w) I) : subsetChar M R I (barPiW cs w) = 0 := by
   rw [barPiW_def, map_smul, subsetChar_hatPiW_of_not_disjoint cs h, smul_zero]
+
 private lemma exists_support_eq_of_finite (cs : CoxeterSystem M W) {S : Set B} (hS : S.Finite) :
     ∃ w : W, cs.support w = S := by
   classical refine ⟨cs.demazureProd hS.toFinset.toList, ?_⟩
@@ -385,6 +432,7 @@ private lemma exists_support_eq_of_finite (cs : CoxeterSystem M W) {S : Set B} (
       rw [← List.singleton_append, cs.demazureProd_append, CoxeterSystem.support_demazureMul cs,
         cs.demazureProd_singleton, cs.support_simple, ih]; ext i; simp
   rw [h]; ext i; simp
+
 private lemma piW_sub_piW_mem_commutatorIdeal {u v : W} (hsupp : cs.support u = cs.support v) :
     piW (R := R) cs u - piW cs v ∈ commutatorIdeal M R := by
   classical
@@ -405,14 +453,17 @@ private lemma piW_sub_piW_mem_commutatorIdeal {u v : W} (hsupp : cs.support u = 
   rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, hmk u, hmk v,
     show (cs.finite_support u).toFinset = (cs.finite_support v).toFinset by ext i; simp [hsupp],
     sub_self]
+
 /-- `commutatorIdeal M R` is contained in the kernel of `jointCharEval M R`. -/
 theorem commutatorIdeal_le_ker_jointCharEval :
     commutatorIdeal M R ≤ RingHom.ker (jointCharEval M R).toRingHom :=
   commutatorIdeal_le_iff.mpr fun _ _ ↦ by rw [RingHom.mem_ker]; ext I; simp [mul_comm]
+
 /-- `supportDiffSubmodule cs R` is contained in `commutatorIdeal M R`. -/
 theorem supportDiffSubmodule_le_commutatorIdeal :
     supportDiffSubmodule cs R ≤ (commutatorIdeal M R).restrictScalars R :=
   Submodule.span_le.mpr fun _ ⟨_, _, hsupp, hxy⟩ ↦ hxy ▸ piW_sub_piW_mem_commutatorIdeal cs hsupp
+
 private lemma sum_repr_eq_zero_of_mem_ker_jointCharEval {x : ZeroHeckeAlgebra M R}
     (hx : x ∈ RingHom.ker (jointCharEval M R).toRingHom) (S : Set B) : (by classical exact
       (∑ w ∈ ((basisPiW (R := R) cs).repr x).support with cs.support w = S,
@@ -454,6 +505,7 @@ private lemma sum_repr_eq_zero_of_mem_ker_jointCharEval {x : ZeroHeckeAlgebra M 
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq'] at hev
   simp only [(Finset.mem_filter.mp hS₀_min.prop).1, ↓reduceIte] at hev
   exact (Finset.mem_filter.mp hS₀_min.prop).2 hev
+
 private lemma mem_supportDiffSubmodule_of_sum_repr_eq_zero {x : ZeroHeckeAlgebra M R}
     (hsum : ∀ S : Set B, S.Finite →
       (by classical exact
@@ -473,6 +525,7 @@ private lemma mem_supportDiffSubmodule_of_sum_repr_eq_zero {x : ZeroHeckeAlgebra
       sub_zero]
   rw [hrewrite]; exact sum_mem fun w hw ↦ Submodule.smul_mem _ (r w)
     (piW_sub_piW_mem_supportDiffSubmodule cs (Finset.mem_filter.mp hw).2)
+
 /-- Four-way characterization of the support-equivalence kernel: membership in
 `ker (jointCharEval M R)`, vanishing equal-support coordinate sums in `basisPiW cs`, membership in
 `supportDiffSubmodule cs R`, and membership in `commutatorIdeal M R` are equivalent. -/
@@ -487,20 +540,24 @@ theorem mem_ker_jointCharEval_tfae (x : ZeroHeckeAlgebra M R) :
   tfae_have 3 → 4 := fun h ↦ supportDiffSubmodule_le_commutatorIdeal cs h
   tfae_have 4 → 1 := fun h ↦ commutatorIdeal_le_ker_jointCharEval h
   tfae_finish
+
 variable (M R) in
 /-- The kernel of `jointCharEval M R` coincides with `commutatorIdeal M R`. -/
 theorem ker_jointCharEval_eq_commutatorIdeal :
     RingHom.ker (jointCharEval M R).toRingHom = commutatorIdeal M R :=
   SetLike.ext fun x ↦ (mem_ker_jointCharEval_tfae M.toCoxeterSystem x).out 1 4
+
 variable (R) in
 /-- As an `R`-submodule, `commutatorIdeal M R` equals `supportDiffSubmodule cs R`. -/
 theorem restrictScalars_commutatorIdeal_eq_supportDiffSubmodule :
     (commutatorIdeal M R).restrictScalars R = supportDiffSubmodule cs R :=
   SetLike.ext fun x ↦ (mem_ker_jointCharEval_tfae cs x).out 4 3
+
 /-- Membership in `commutatorIdeal M R` iff every subset character `subsetChar M R I` vanishes. -/
 theorem mem_commutatorIdeal_iff_forall_subsetChar_eq_zero {x : ZeroHeckeAlgebra M R} :
     x ∈ commutatorIdeal M R ↔ ∀ I : Set B, subsetChar M R I x = 0 := by
   rw [← ker_jointCharEval_eq_commutatorIdeal, RingHom.mem_ker, funext_iff]; rfl
+
 /-- Membership in `commutatorIdeal M R` iff `x ∈ supportDiffSubmodule cs R`. -/
 theorem mem_commutatorIdeal_iff_mem_supportDiffSubmodule {x : ZeroHeckeAlgebra M R} :
     x ∈ commutatorIdeal M R ↔ x ∈ supportDiffSubmodule cs R :=
@@ -512,6 +569,7 @@ private noncomputable def subsetIdempotentLift (J : Set B) : ZeroHeckeAlgebra M 
   let cs := M.toCoxeterSystem
   piW cs (exists_support_eq_of_finite cs J.toFinite).choose *
     hatPiW cs (exists_support_eq_of_finite cs Jᶜ.toFinite).choose
+
 private lemma subsetChar_subsetIdempotentLift (I J : Set B) :
     subsetChar M R I (subsetIdempotentLift M R J) =
       by classical exact if I = J then 1 else 0 := by
@@ -529,26 +587,32 @@ private lemma subsetChar_subsetIdempotentLift (I J : Set B) :
       simp [show I ≠ J from fun h ↦ hIJ h.le]
   · rw [subsetChar_piW_of_not_support_subset cs (hu.symm ▸ hJI), zero_mul]
     simp [show I ≠ J from fun h ↦ hJI h.ge]
+
 /-- Explicit preimage section `(Set B → R) → ZeroHeckeAlgebra M R` of `jointCharEval M R`. -/
 noncomputable def jointCharSection (f : Set B → R) : ZeroHeckeAlgebra M R := by
   classical let _ := Fintype.ofFinite (Set B); exact ∑ J : Set B, f J • subsetIdempotentLift M R J
+
 /-- `jointCharSection M R` is a right inverse to `jointCharEval M R` when `B` is finite. -/
 @[simp, grind =] theorem jointCharEval_jointCharSection (f : Set B → R) :
     jointCharEval M R (jointCharSection M R f) = f := by
   classical let _ := Fintype.ofFinite (Set B); ext I
   simp [jointCharSection, subsetChar_subsetIdempotentLift]
+
 /-- When `B` is finite and `R` is a commutative ring, `jointCharEval M R` is surjective. -/
 theorem jointCharEval_surjective : Function.Surjective (jointCharEval M R) :=
   fun f ↦ ⟨jointCharSection M R f, jointCharEval_jointCharSection M R f⟩
+
 /-- Canonical `R`-algebra isomorphism `(ℋ₀(M, R) ⧸ commutatorIdeal M R) ≃ₐ[R] (Set B → R)`. -/
 noncomputable def quotientCommutatorIdealAlgEquiv :
     (ZeroHeckeAlgebra M R ⧸ commutatorIdeal M R) ≃ₐ[R] (Set B → R) :=
   (Ideal.quotientEquivAlgOfEq R (ker_jointCharEval_eq_commutatorIdeal M R).symm).trans
     (Ideal.quotientKerAlgEquivOfRightInverse (jointCharEval_jointCharSection M R))
+
 /-- On quotient classes, `quotientCommutatorIdealAlgEquiv M R` agrees with `jointCharEval M R`. -/
 @[simp, grind =] theorem quotientCommutatorIdealAlgEquiv_mk (x : ZeroHeckeAlgebra M R) :
     quotientCommutatorIdealAlgEquiv M R (Ideal.Quotient.mk (commutatorIdeal M R) x) =
       jointCharEval M R x := (rfl)
+
 /-- The inverse of `quotientCommutatorIdealAlgEquiv M R` maps `f` to the quotient class of
 `jointCharSection M R f`. -/
 @[simp, grind =] theorem quotientCommutatorIdealAlgEquiv_symm_apply (f : Set B → R) :
@@ -579,6 +643,7 @@ theorem two_le_length_of_support_eq_of_ne {u v : W} (hsupp : cs.support u = cs.s
     rcases hv with h1 | hs
     · exact Set.singleton_ne_empty i (hsupp.trans (h1 ▸ cs.support_one))
     · exact hne (cs.wordProd_singleton i |>.trans hs.symm)
+
 /-- Equal-support `u, v` with `z ⋆ u ≠ z ⋆ v` satisfy `cs.length z < cs.length (z ⋆ u)`. -/
 theorem length_lt_length_demazureMul_of_support_eq_of_ne {z u v : W}
     (hsupp : cs.support u = cs.support v) (hne : cs.demazureMul z u ≠ cs.demazureMul z v) :
@@ -590,6 +655,7 @@ theorem length_lt_length_demazureMul_of_support_eq_of_ne {z u v : W}
 variable (R : Type*) [CommRing R]
 private lemma mem_span_range_piW (a : ZeroHeckeAlgebra M R) :
     a ∈ Submodule.span R (Set.range (piW (R := R) cs)) := by rw [span_range_piW]; trivial
+
 /-- Demazure length-filtration ideal `F^{≥ d}` spanned by `{piW cs w | d ≤ cs.length w}`. -/
 noncomputable def lengthFiltration (d : ℕ) : Ideal (ZeroHeckeAlgebra M R) :=
   { carrier := Submodule.span R (piW (R := R) cs '' {w : W | d ≤ cs.length w}),
@@ -601,6 +667,7 @@ noncomputable def lengthFiltration (d : ℕ) : Ideal (ZeroHeckeAlgebra M R) :=
       rintro _ ⟨_, ⟨u, rfl⟩, _, ⟨v, hv, rfl⟩, rfl⟩; dsimp only; rw [piW_mul_piW]
       exact Submodule.subset_span
         ⟨_, le_trans hv (CoxeterSystem.length_le_length_demazureMul_right cs u v), rfl⟩ }
+
 /-- Every `lengthFiltration cs R d` is a two-sided ideal of `ZeroHeckeAlgebra M R`. -/
 instance instIsTwoSidedLengthFiltration (d : ℕ) : (lengthFiltration cs R d).IsTwoSided where
   mul_mem_of_left b hx := by
@@ -610,13 +677,16 @@ instance instIsTwoSidedLengthFiltration (d : ℕ) : (lengthFiltration cs R d).Is
     rintro _ ⟨_, ⟨u, hu, rfl⟩, _, ⟨v, rfl⟩, rfl⟩; dsimp only; rw [piW_mul_piW]
     exact Submodule.subset_span
       ⟨_, le_trans hu (CoxeterSystem.length_le_length_demazureMul_left cs u v), rfl⟩
+
 /-- Scalar restriction of `lengthFiltration cs R d` is `span R {piW cs w | d ≤ cs.length w}`. -/
 theorem restrictScalars_lengthFiltration (d : ℕ) : (lengthFiltration cs R d).restrictScalars R =
       Submodule.span R (piW (R := R) cs '' {w : W | d ≤ cs.length w}) := SetLike.ext fun _ ↦ Iff.rfl
+
 variable {R} in
 /-- For `d ≤ cs.length w`, `piW cs w` belongs to `lengthFiltration cs R d`. -/
 theorem piW_mem_lengthFiltration {d : ℕ} {w : W} (hw : d ≤ cs.length w) :
     piW (R := R) cs w ∈ lengthFiltration cs R d := Submodule.subset_span ⟨w, hw, rfl⟩
+
 variable {R} in
 /-- Coordinate characterization of `lengthFiltration cs R d` in `basisPiW cs`. -/
 theorem mem_lengthFiltration_iff {d : ℕ} {x : ZeroHeckeAlgebra M R} :
@@ -624,13 +694,16 @@ theorem mem_lengthFiltration_iff {d : ℕ} {x : ZeroHeckeAlgebra M R} :
   change x ∈ (lengthFiltration cs R d).restrictScalars R ↔ _
   rw [restrictScalars_lengthFiltration, ← coe_basisPiW cs, (basisPiW cs).mem_span_image]
   simp [Set.subset_def]
+
 /-- The degree-`0` length filtration `lengthFiltration cs R 0` is the whole algebra `⊤`. -/
 @[simp, grind =] theorem lengthFiltration_zero : lengthFiltration cs R 0 = ⊤ := by
   rw [eq_top_iff]; intro x _; exact (mem_lengthFiltration_iff cs).mpr fun _ _ ↦ Nat.zero_le _
+
 /-- `lengthFiltration cs R` is antitone in `d`. -/
 theorem lengthFiltration_anti : Antitone (lengthFiltration cs R) :=
   fun _ _ h _ hx ↦ (mem_lengthFiltration_iff cs).mpr fun w hw ↦
     le_trans h ((mem_lengthFiltration_iff cs).mp hx w hw)
+
 /-- `commutatorIdeal M R` is contained in `lengthFiltration cs R 2`. -/
 theorem commutatorIdeal_le_lengthFiltration_two :
     commutatorIdeal M R ≤ lengthFiltration cs R 2 := by
@@ -641,6 +714,7 @@ theorem commutatorIdeal_le_lengthFiltration_two :
   · rw [huv, sub_self]; exact zero_mem _
   · exact sub_mem (piW_mem_lengthFiltration cs (two_le_length_of_support_eq_of_ne cs hsupp huv))
       (piW_mem_lengthFiltration cs (two_le_length_of_support_eq_of_ne cs hsupp.symm (Ne.symm huv)))
+
 /-- `lengthFiltration cs R d * commutatorIdeal M R ≤ lengthFiltration cs R (d + 1)`. -/
 theorem lengthFiltration_mul_commutatorIdeal_le (d : ℕ) :
     lengthFiltration cs R d * commutatorIdeal M R ≤ lengthFiltration cs R (d + 1) := by
@@ -659,6 +733,7 @@ theorem lengthFiltration_mul_commutatorIdeal_le (d : ℕ) :
         (length_lt_length_demazureMul_of_support_eq_of_ne cs hsupp hne))))
       (piW_mem_lengthFiltration cs (Nat.succ_le_of_lt (lt_of_le_of_lt hz
         (length_lt_length_demazureMul_of_support_eq_of_ne cs hsupp.symm (Ne.symm hne)))))
+
 /-- For every `m ≥ 1`, `(commutatorIdeal M R) ^ m ≤ lengthFiltration cs R (m + 1)`. -/
 theorem commutatorIdeal_pow_le_lengthFiltration {m : ℕ} (hm : 1 ≤ m) :
     commutatorIdeal M R ^ m ≤ lengthFiltration cs R (m + 1) := by
@@ -676,11 +751,13 @@ variable [Finite W]
   apply (basisPiW (R := R) cs).repr.injective; ext w; simp only [map_zero, Finsupp.zero_apply]
   by_contra hne; have := (mem_lengthFiltration_iff cs).mp hx w hne
   have := cs.length_le_length_longestElement w; omega
+
 /-- For `[Finite W]` and `1 ≤ ℓ(w₀)`, `commutatorIdeal M R ^ ℓ(w₀) = ⊥`. -/
 theorem commutatorIdeal_pow_length_longestElement_eq_bot (h : 1 ≤ cs.length cs.longestElement) :
     commutatorIdeal M R ^ cs.length cs.longestElement = ⊥ :=
   le_bot_iff.mp <| (commutatorIdeal_pow_le_lengthFiltration cs R h).trans
     (lengthFiltration_longestElement_succ cs R).le
+
 /-- When `W` is finite, `commutatorIdeal M R ^ (cs.length cs.longestElement + 1) = ⊥`. -/
 theorem commutatorIdeal_pow_length_longestElement_succ_eq_bot :
     commutatorIdeal M R ^ (cs.length cs.longestElement + 1) = ⊥ := by
@@ -696,6 +773,7 @@ include cs
 /-- When `W` is finite, `commutatorIdeal M R` is a nilpotent ideal of `ZeroHeckeAlgebra M R`. -/
 theorem isNilpotent_commutatorIdeal : IsNilpotent (commutatorIdeal M R) :=
   ⟨cs.length cs.longestElement + 1, commutatorIdeal_pow_length_longestElement_succ_eq_bot cs R⟩
+
 /-- When `W` is finite, `commutatorIdeal M R ≤ Ring.jacobson (ZeroHeckeAlgebra M R)`. -/
 theorem commutatorIdeal_le_jacobson :
     commutatorIdeal M R ≤ Ring.jacobson (ZeroHeckeAlgebra M R) := fun x hx ↦
@@ -713,6 +791,7 @@ theorem two_pow_natCard_le_natCard (cs : CoxeterSystem M W) [Finite W] :
   let _ := Fintype.ofFinite B; let _ := Fintype.ofFinite W
   simpa only [Fintype.card_set, Nat.card_eq_fintype_card] using
     Fintype.card_le_of_surjective cs.support fun S ↦ exists_support_eq_of_finite cs S.toFinite
+
 private lemma natCard_eq_two_pow_iff (cs : CoxeterSystem M W) [Finite W] :
     Nat.card W = 2 ^ Nat.card B ↔ ∀ i j : B, i ≠ j → M i j = 2 := by
   classical have : Finite B := CoxeterSystem.finite_index cs
@@ -777,27 +856,32 @@ theorem jacobson_eq_commutatorIdeal :
   have : IsSemisimpleRing (ZeroHeckeAlgebra M K ⧸ commutatorIdeal M K) :=
     (quotientCommutatorIdealAlgEquiv M K).symm.toRingEquiv.isSemisimpleRing
   exact IsSemisimpleRing.jacobson_eq_bot _
+
 /-- Over a field `K` with `[Finite W]`, `Ring.jacobson = ker (jointCharEval M K)`. -/
 theorem jacobson_eq_ker_jointCharEval :
     Ring.jacobson (ZeroHeckeAlgebra M K) = RingHom.ker (jointCharEval M K).toRingHom :=
   (jacobson_eq_commutatorIdeal cs K).trans (ker_jointCharEval_eq_commutatorIdeal M K).symm
+
 /-- Canonical `K`-algebra isomorphism `(ℋ₀(M, K) ⧸ J(ℋ₀(M, K))) ≃ₐ[K] (Set B → K)`. -/
 noncomputable def quotientJacobsonAlgEquiv :
     (ZeroHeckeAlgebra M K ⧸ Ring.jacobson (ZeroHeckeAlgebra M K)) ≃ₐ[K] (Set B → K) :=
   have : Finite B := CoxeterSystem.finite_index cs
   (Ideal.quotientEquivAlgOfEq K (jacobson_eq_ker_jointCharEval cs K)).trans
     (Ideal.quotientKerAlgEquivOfRightInverse (jointCharEval_jointCharSection M K))
+
 /-- On quotient classes modulo the Jacobson radical, `quotientJacobsonAlgEquiv cs K` agrees with
 `jointCharEval M K`. -/
 @[simp, grind =] theorem quotientJacobsonAlgEquiv_mk (x : ZeroHeckeAlgebra M K) :
     quotientJacobsonAlgEquiv cs K
       (Ideal.Quotient.mk (Ring.jacobson (ZeroHeckeAlgebra M K)) x) = jointCharEval M K x := (rfl)
+
 /-- The inverse of `quotientJacobsonAlgEquiv cs K` maps `f` to the quotient class of
 `jointCharSection M K f`. -/
 @[simp, grind =] theorem quotientJacobsonAlgEquiv_symm_apply (f : Set B → K) :
     (quotientJacobsonAlgEquiv cs K).symm f =
       Ideal.Quotient.mk (Ring.jacobson (ZeroHeckeAlgebra M K))
         (@jointCharSection B M K _ (CoxeterSystem.finite_index cs) f) := (rfl)
+
 /-- Rank-nullity identity `finrank K J(ℋ₀(M, K)) + 2 ^ |B| = |W|` over `K` for `[Finite W]`. -/
 theorem finrank_jacobson_add_two_pow :
     Module.finrank K (Ring.jacobson (ZeroHeckeAlgebra M K)) + 2 ^ Nat.card B = Nat.card W := by
@@ -813,10 +897,12 @@ theorem finrank_jacobson_add_two_pow :
   change Module.finrank K ((Ring.jacobson (ZeroHeckeAlgebra M K)).restrictScalars K) +
     2 ^ Nat.card B = Nat.card W
   omega
+
 /-- Over a field `K` with `[Finite W]`, `finrank K J(ℋ₀(M, K)) = Nat.card W - 2 ^ Nat.card B`. -/
 theorem finrank_jacobson :
     Module.finrank K (Ring.jacobson (ZeroHeckeAlgebra M K)) = Nat.card W - 2 ^ Nat.card B := by
   have h := finrank_jacobson_add_two_pow cs K; omega
+
 /-- Over a field `K` with `[Finite W]`, semisimplicity of `ZeroHeckeAlgebra M K`,
 `Ring.jacobson (ZeroHeckeAlgebra M K) = ⊥`, `Nat.card W = 2 ^ Nat.card B`, and
 `∀ i j, i ≠ j → M i j = 2` are equivalent. -/
@@ -844,14 +930,17 @@ theorem isSemisimpleRing_tfae :
       (quotientJacobsonAlgEquiv cs K).toRingEquiv
     exact e.symm.isSemisimpleRing
   tfae_finish
+
 /-- Over `K` with `[Finite W]`, `ZeroHeckeAlgebra M K` is semisimple iff `Ring.jacobson = ⊥`. -/
 theorem isSemisimpleRing_iff_jacobson_eq_bot :
     IsSemisimpleRing (ZeroHeckeAlgebra M K) ↔ Ring.jacobson (ZeroHeckeAlgebra M K) = ⊥ :=
   (isSemisimpleRing_tfae cs K).out 1 2
+
 /-- Over `K` with `[Finite W]`, `ZeroHeckeAlgebra M K` is semisimple iff `|W| = 2 ^ |B|`. -/
 theorem isSemisimpleRing_iff_natCard_eq_two_pow :
     IsSemisimpleRing (ZeroHeckeAlgebra M K) ↔ Nat.card W = 2 ^ Nat.card B :=
   (isSemisimpleRing_tfae cs K).out 1 3
+
 /-- Over `K` with `[Finite W]`, `ZeroHeckeAlgebra M K` is semisimple iff `∀ i ≠ j, M i j = 2`. -/
 theorem isSemisimpleRing_iff_forall_ne_eq_two :
     IsSemisimpleRing (ZeroHeckeAlgebra M K) ↔ ∀ i j : B, i ≠ j → M i j = 2 :=
@@ -863,6 +952,7 @@ private noncomputable def coxeterMatrixAOneToProd (R : Type*) [CommSemiring R] :
     ZeroHeckeAlgebra (CoxeterMatrix.A 1) R →ₐ[R] R × R :=
   lift (CoxeterMatrix.A 1) (fun _ ↦ (0, 1)) (fun _ ↦ by ext <;> simp)
     (fun i j ↦ by rw [Subsingleton.elim i j])
+
 private noncomputable def coxeterMatrixAOneFromProd (R : Type*) [CommRing R] :
     R × R →ₐ[R] ZeroHeckeAlgebra (CoxeterMatrix.A 1) R :=
   { toFun := fun p ↦ p.1 • hatPi (CoxeterMatrix.A 1) 0 + p.2 • pi (CoxeterMatrix.A 1) 0,
@@ -872,6 +962,7 @@ private noncomputable def coxeterMatrixAOneFromProd (R : Type*) [CommRing R] :
       add_zero, zero_add],
     map_add' := fun _ _ ↦ by simp only [Prod.fst_add, Prod.snd_add, add_smul]; abel,
     commutes' := fun _ ↦ by simp [Algebra.algebraMap_eq_smul_one, ← smul_add] }
+
 /-- Explicit `R`-algebra isomorphism `ZeroHeckeAlgebra (CoxeterMatrix.A 1) R ≃ₐ[R] R × R`. -/
 noncomputable def coxeterMatrixAOneAlgEquivProd (R : Type*) [CommRing R] :
     ZeroHeckeAlgebra (CoxeterMatrix.A 1) R ≃ₐ[R] R × R :=
@@ -880,20 +971,24 @@ noncomputable def coxeterMatrixAOneAlgEquivProd (R : Type*) [CommRing R] :
       ext <;> simp [coxeterMatrixAOneToProd, coxeterMatrixAOneFromProd, hatPi_def])
     (hom_ext fun i ↦ by
       rw [Subsingleton.elim i 0]; simp [coxeterMatrixAOneToProd, coxeterMatrixAOneFromProd])
+
 /-- Under `coxeterMatrixAOneAlgEquivProd R`, the generator `pi (CoxeterMatrix.A 1) i` maps to
 `(0, 1)`. -/
 @[simp, grind =] theorem coxeterMatrixAOneAlgEquivProd_pi (R : Type*) [CommRing R] (i : Fin 1) :
     coxeterMatrixAOneAlgEquivProd R (pi (CoxeterMatrix.A 1) i) = (0, 1) := by
   exact lift_pi _ _ _ i
+
 /-- The inverse of `coxeterMatrixAOneAlgEquivProd R` sends `p` to
 `p.1 • hatPi (CoxeterMatrix.A 1) 0 + p.2 • pi (CoxeterMatrix.A 1) 0`. -/
 @[simp, grind =] theorem coxeterMatrixAOneAlgEquivProd_symm_apply (R : Type*) [CommRing R]
     (p : R × R) : (coxeterMatrixAOneAlgEquivProd R).symm p =
       p.1 • hatPi (CoxeterMatrix.A 1) 0 + p.2 • pi (CoxeterMatrix.A 1) 0 := (rfl)
+
 /-- Positive witness: `ZeroHeckeAlgebra (CoxeterMatrix.A 1) K` is semisimple over any field `K`. -/
 scoped instance instIsSemisimpleRingCoxeterMatrixAOne (K : Type*) [Field K] :
     IsSemisimpleRing (ZeroHeckeAlgebra (CoxeterMatrix.A 1) K) :=
   (coxeterMatrixAOneAlgEquivProd K).symm.toRingEquiv.isSemisimpleRing
+
 /-- Negative witness: `ZeroHeckeAlgebra (CoxeterMatrix.A 2) K` is not semisimple over `K`. -/
 theorem not_isSemisimpleRing_coxeterMatrixA_two (K : Type*) [Field K] :
     ¬ IsSemisimpleRing (ZeroHeckeAlgebra (CoxeterMatrix.A 2) K) := by
@@ -928,6 +1023,7 @@ end SubsetModule
     SubsetModule.ext (by simp)
   rw [hx, e.map_smul, e.apply_symm_apply] at hpi
   simpa using congrArg SubsetModule.toScalar hpi
+
 /-- Over a field `K` with `[Finite W]`, every simple `ZeroHeckeAlgebra M K`-module is isomorphic
 to `SubsetModule M K I` for a unique subset `I : Set B`. -/
 theorem existsUnique_subsetModule_linearEquiv (cs : CoxeterSystem M W) [Finite W]
@@ -967,6 +1063,7 @@ theorem existsUnique_subsetModule_linearEquiv (cs : CoxeterSystem M W) [Finite W
   refine ⟨I, ⟨(LinearEquiv.ofBijective φ hφ_bij).symm⟩, fun J ⟨eJ⟩ ↦ ?_⟩
   exact ((nonempty_subsetModule_linearEquiv_iff K).mp
     ⟨(LinearEquiv.ofBijective φ hφ_bij).trans eJ⟩).symm
+
 /-- Over `K` with `[Finite W]`, every simple `ZeroHeckeAlgebra M K`-module has `K`-finrank `1`. -/
 theorem finrank_eq_one_of_isSimpleModule (cs : CoxeterSystem M W) [Finite W]
     (K V : Type*) [Field K] [AddCommGroup V] [Module K V] [Module (ZeroHeckeAlgebra M K) V]

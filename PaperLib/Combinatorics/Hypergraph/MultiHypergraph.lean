@@ -75,6 +75,7 @@ def empty : MultiHypergraph V E where
   inc := fun _ ↦ ∅
   inc_subset_verts _ h := False.elim (Finset.notMem_empty _ h)
   inc_eq_empty_of_notMem _ _ := rfl
+
 /-- Definitional unfolding of `MultiHypergraph.empty`. -/
 lemma empty_def :
     (empty : MultiHypergraph V E) =
@@ -273,6 +274,7 @@ noncomputable def contract (H : MultiHypergraph V E) (φ : V → W) : MultiHyper
   inc_eq_empty_of_notMem e he := by
     let _ := Classical.decEq W
     rw [H.inc_eq_empty_of_notMem he, Finset.image_empty]
+
 /-- Definitional unfolding of `H.contract φ`. -/
 lemma contract_def (H : MultiHypergraph V E) (φ : V → W) :
     (H.contract φ).verts = @Finset.image V W (Classical.decEq W) φ H.verts ∧
@@ -356,6 +358,7 @@ def flagsDualEquiv (H : MultiHypergraph V E) : H.flags ≃ H.dual.flags where
     simpa [and_left_comm, and_comm] using hp⟩
   left_inv _ := by ext <;> rfl
   right_inv _ := by ext <;> rfl
+
 /-- Forward action of `H.flagsDualEquiv`: coordinate swap on the underlying flag pair. -/
 @[simp, grind =] lemma flagsDualEquiv_apply (H : MultiHypergraph V E) (p : H.flags) :
     (H.flagsDualEquiv p : E × V) = p.1.swap := rfl
@@ -512,6 +515,7 @@ variable {V E : Type*}
 agrees with `H.inc` on every hyperedge `e ∈ H'.edges`. -/
 def IsSubhypergraph (H' H : MultiHypergraph V E) : Prop :=
   H'.verts ⊆ H.verts ∧ H'.edges ⊆ H.edges ∧ ∀ ⦃e⦄, e ∈ H'.edges → H'.inc e = H.inc e
+
 /-- Characterization of `H'.IsSubhypergraph H`. -/
 @[simp, grind =] lemma isSubhypergraph_iff {H' H : MultiHypergraph V E} :
     H'.IsSubhypergraph H ↔
@@ -687,6 +691,7 @@ noncomputable def kCore (H : MultiHypergraph V E) (k : ℕ) : MultiHypergraph V 
 
 /-- Definitional unfolding of `H.kCore k`. -/
 lemma kCore_def (H : MultiHypergraph V E) (k : ℕ) : H.kCore k = (stripStep k)^[#H.verts] H := rfl
+
 private lemma isSubhypergraph_iterate_stripStep (k : ℕ) (H : MultiHypergraph V E) :
     ∀ t : ℕ, ((stripStep k)^[t] H).IsSubhypergraph H
   | 0 => IsSubhypergraph.refl H
@@ -698,12 +703,14 @@ private lemma isSubhypergraph_iterate_stripStep (k : ℕ) (H : MultiHypergraph V
 theorem isSubhypergraph_kCore (H : MultiHypergraph V E) (k : ℕ) :
     (H.kCore k).IsSubhypergraph H :=
   isSubhypergraph_iterate_stripStep k H #H.verts
+
 private lemma iterate_stripStep_eq_of_eq {k : ℕ} {H : MultiHypergraph V E} {t₀ : ℕ}
     (hfix : stripStep k ((stripStep k)^[t₀] H) = (stripStep k)^[t₀] H) :
     ∀ d : ℕ, (stripStep k)^[t₀ + d] H = (stripStep k)^[t₀] H
   | 0 => rfl
   | d + 1 => by
     rw [← Nat.add_assoc, Function.iterate_succ_apply', iterate_stripStep_eq_of_eq hfix d, hfix]
+
 private lemma card_verts_stripStep_lt_of_ne {k : ℕ} {G : MultiHypergraph V E}
     (hne : stripStep k G ≠ G) : #(stripStep k G).verts < #G.verts :=
   Finset.card_lt_card ⟨(isSubhypergraph_stripStep k G).1, fun hsub ↦
@@ -736,6 +743,7 @@ theorem stripStep_kCore (H : MultiHypergraph V E) (k : ℕ) :
 theorem hasMinDegree_kCore (H : MultiHypergraph V E) (k : ℕ) :
     (H.kCore k).HasMinDegree k :=
   stripStep_eq_self_iff_hasMinDegree.mp (H.stripStep_kCore k)
+
 private lemma isSubhypergraph_stripStep_of_hasMinDegree {k : ℕ} {H' G : MultiHypergraph V E}
     (hsub : H'.IsSubhypergraph G) (hmin : H'.HasMinDegree k) :
     H'.IsSubhypergraph (stripStep k G) :=
@@ -755,6 +763,7 @@ theorem isSubhypergraph_kCore_of_hasMinDegree {H' H : MultiHypergraph V E} {k : 
       rw [Function.iterate_succ_apply']
       exact isSubhypergraph_stripStep_of_hasMinDegree ih hmin
   exact hit #H.verts
+
 private lemma eq_induce_verts_iterate_stripStep (k : ℕ) (H : MultiHypergraph V E) :
     ∀ t : ℕ, H.induce ((stripStep k)^[t] H).verts = (stripStep k)^[t] H
   | 0 => induce_verts_self H
@@ -786,6 +795,7 @@ theorem induce_kCore_verts (H : MultiHypergraph V E) (k : ℕ) :
 vertices from `H.verts`. -/
 noncomputable def stripRemaining (H : MultiHypergraph V E) (seq : List V) : Finset V :=
   @Finset.filter V (· ∉ seq) (Classical.decPred _) H.verts
+
 /-- Definitional unfolding of `H.stripRemaining seq`. -/
 lemma stripRemaining_def (H : MultiHypergraph V E) (seq : List V) :
     H.stripRemaining seq = @Finset.filter V (· ∉ seq) (Classical.decPred _) H.verts := rfl
@@ -971,6 +981,7 @@ def parallelTriangleWitness : MultiHypergraph (Fin 3) (Fin 3) where
   inc | 0 => {0, 1} | 1 => {0, 1} | 2 => {1, 2}
   inc_subset_verts _ _ _ _ := Finset.mem_univ _
   inc_eq_empty_of_notMem _ h := False.elim (h (Finset.mem_univ _))
+
 /-- Definitional unfolding of the fields of `parallelTriangleWitness`. -/
 lemma parallelTriangleWitness_def :
     parallelTriangleWitness.verts = Finset.univ ∧ parallelTriangleWitness.edges = Finset.univ ∧

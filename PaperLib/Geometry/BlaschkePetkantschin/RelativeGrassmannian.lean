@@ -112,6 +112,7 @@ variable {n : ℕ} (M : Submodule ℝ (EuclideanSpace ℝ (Fin n)))
 
 /-- The relative Grassmannian $G(M, p)$ of $p$-dimensional subspaces contained in `M`. -/
 abbrev ContainedIn (p : ℕ) : Type := {L : Grassmannian n p // L.toSubmodule ≤ M}
+
 /-- The relative Grassmannian $G^M(n, q)$ of $q$-dimensional subspaces containing `M`. -/
 abbrev Containing (q : ℕ) : Type := {L : Grassmannian n q // M ≤ L.toSubmodule}
 
@@ -135,6 +136,7 @@ theorem isClosed_setOf_toSubmodule_le (p : ℕ) :
     Set.ext fun L ↦ submodule_le_iff_orthCompl_comp_starProjection_eq_zero L.toSubmodule M
   rw [heq]
   exact isClosed_eq (continuous_const.mul (continuous_starProjection n p)) continuous_const
+
 /-- `{L : Grassmannian n q | M ≤ L.toSubmodule}` is closed in `Grassmannian n q`. -/
 theorem isClosed_setOf_le_toSubmodule (q : ℕ) :
     IsClosed {L : Grassmannian n q | M ≤ L.toSubmodule} := by
@@ -145,9 +147,11 @@ theorem isClosed_setOf_le_toSubmodule (q : ℕ) :
   rw [heq]
   exact isClosed_eq
     ((continuous_const.sub (continuous_starProjection n q)).mul continuous_const) continuous_const
+
 /-- `ContainedIn M p` is compact. -/
 instance instCompactSpaceContainedIn (p : ℕ) : CompactSpace (ContainedIn M p) :=
   isCompact_iff_compactSpace.mp (isClosed_setOf_toSubmodule_le M p).isCompact
+
 /-- `Containing M q` is compact. -/
 instance instCompactSpaceContaining (q : ℕ) : CompactSpace (Containing M q) :=
   isCompact_iff_compactSpace.mp (isClosed_setOf_le_toSubmodule M q).isCompact
@@ -237,10 +241,12 @@ def embedContainedIn {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))}
     exact hf.subtype_mk _
   continuous_invFun :=
     continuous_induced_rng.2 (continuous_induced_rng.2 (continuous_embedContainedIn_inv e))
+
 @[simp, grind =] theorem toSubmodule_embedContainedIn {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))}
     (e : EuclideanSpace ℝ (Fin m) ≃ₗᵢ[ℝ] M) (W : Grassmannian m p) :
     (embedContainedIn e W).1.toSubmodule =
       W.toSubmodule.map (M.subtype.comp e.toLinearIsometry.toLinearMap) := rfl.symm
+
 /-- Exact dimension criterion for nonemptiness of `ContainedIn M p`. -/
 theorem nonempty_containedIn_iff {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))} :
     Nonempty (ContainedIn M p) ↔ p ≤ Module.finrank ℝ M := by
@@ -251,11 +257,13 @@ theorem nonempty_containedIn_iff {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))
 def containedInProbMeasure (M : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (p : ℕ)
     (hp : p ≤ Module.finrank ℝ M) : Measure (ContainedIn M p) :=
   (probMeasure (Module.finrank ℝ M) p hp).map (embedContainedIn (stdOrthonormalBasis ℝ M).repr.symm)
+
 /-- Definitional unfolding of `Grassmannian.containedInProbMeasure`. -/
 theorem containedInProbMeasure_def (M : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (p : ℕ)
     (hp : p ≤ Module.finrank ℝ M) : containedInProbMeasure M p hp =
       (probMeasure (Module.finrank ℝ M) p hp).map
         (embedContainedIn (stdOrthonormalBasis ℝ M).repr.symm) := rfl.symm
+
 /-- `containedInProbMeasure M p hp` is a probability measure. -/
 instance instIsProbabilityMeasureContainedInProbMeasure
     (M : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (p : ℕ) (hp : p ≤ Module.finrank ℝ M) :
@@ -297,6 +305,7 @@ def mapContainedIn {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))}
     rw [← mapLinearIsometryEquiv_symm]; exact (mapLinearIsometryEquiv U).apply_symm_apply L.1)
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
+
 @[simp, grind =] theorem coe_mapContainedIn {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))}
     (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n)) (L : ContainedIn M p) :
     (mapContainedIn U L).1 = mapLinearIsometryEquiv U L.1 := rfl.symm
@@ -363,6 +372,7 @@ private lemma sup_inf_orthogonal_eq_of_le
   have hsub : x - M.starProjection x ∈ L ⊓ Mᗮ :=
     ⟨L.sub_mem hx (hML hM), Submodule.sub_starProjection_mem_orthogonal x⟩
   simpa only [add_sub_cancel] using Submodule.add_mem_sup hM hsub
+
 private lemma sup_inf_orthogonal_self_of_le
     {M W : Submodule ℝ (EuclideanSpace ℝ (Fin n))} (hW : W ≤ Mᗮ) : (M ⊔ W) ⊓ Mᗮ = W := by
   refine le_antisymm ?_ (le_inf le_sup_right hW)
@@ -371,15 +381,18 @@ private lemma sup_inf_orthogonal_self_of_le
   have hu_orth : u ∈ Mᗮ := by simpa only [add_sub_cancel_right] using Mᗮ.sub_mem hz_orth (hW hw)
   have hu0 : u = 0 := Submodule.disjoint_def.mp M.orthogonal_disjoint u hu hu_orth
   simpa [hu0] using hw
+
 private lemma finrank_sup_of_le_orthogonal
     {M W : Submodule ℝ (EuclideanSpace ℝ (Fin n))} (hW : W ≤ Mᗮ) :
     Module.finrank ℝ ↥(M ⊔ W) = Module.finrank ℝ M + Module.finrank ℝ W := by
   have h := Submodule.finrank_sup_add_finrank_inf_eq M W
   rwa [(M.orthogonal_disjoint.mono_right hW).eq_bot, finrank_bot, add_zero] at h
+
 private def directSumToBase (M : Submodule ℝ (EuclideanSpace ℝ (Fin n)))
     (hMq : Module.finrank ℝ M ≤ q) (W : ContainedIn Mᗮ (q - Module.finrank ℝ M)) :
     Grassmannian n q :=
   ⟨M ⊔ W.1.toSubmodule, by rw [finrank_sup_of_le_orthogonal W.2, W.1.finrank_eq]; omega⟩
+
 private def directSumInvBase (M : Submodule ℝ (EuclideanSpace ℝ (Fin n)))
     (L : Containing M q) : Grassmannian n (q - Module.finrank ℝ M) :=
   ⟨L.1.toSubmodule ⊓ Mᗮ, by
@@ -412,10 +425,12 @@ def directSumContainingEquiv (M : Submodule ℝ (EuclideanSpace ℝ (Fin n)))
                 (W := L.1.toSubmodule ⊓ Mᗮ) inf_le_right)
             exact (eq_sub_of_add_eq' hsup.symm).symm
     exact hg.subtype_mk _
+
 @[simp, grind =] theorem toSubmodule_directSumContainingEquiv
     (M : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (hMq : Module.finrank ℝ M ≤ q)
     (W : ContainedIn Mᗮ (q - Module.finrank ℝ M)) :
     (directSumContainingEquiv M hMq W).1.toSubmodule = M ⊔ W.1.toSubmodule := rfl.symm
+
 /-- Exact dimension criterion for nonemptiness of `Containing M q`. -/
 theorem nonempty_containing_iff {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))} :
     Nonempty (Containing M q) ↔ Module.finrank ℝ M ≤ q ∧ q ≤ n := by
@@ -430,6 +445,7 @@ def embedContaining {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))}
     (e : EuclideanSpace ℝ (Fin m) ≃ₗᵢ[ℝ] Mᗮ) (hMq : Module.finrank ℝ M ≤ q) :
     Grassmannian m (q - Module.finrank ℝ M) ≃ₜ Containing M q :=
   (embedContainedIn e).trans (directSumContainingEquiv M hMq)
+
 @[simp, grind =] theorem toSubmodule_embedContaining {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))}
     (e : EuclideanSpace ℝ (Fin m) ≃ₗᵢ[ℝ] Mᗮ) (hMq : Module.finrank ℝ M ≤ q)
     (W : Grassmannian m (q - Module.finrank ℝ M)) :
@@ -443,6 +459,7 @@ def containingProbMeasure (M : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (q : 
     have h := Submodule.finrank_add_finrank_orthogonal M
     rw [finrank_euclideanSpace_fin] at h; omega)).map
     (embedContaining (stdOrthonormalBasis ℝ Mᗮ).repr.symm hMq)
+
 /-- Definitional unfolding of `Grassmannian.containingProbMeasure`. -/
 theorem containingProbMeasure_def (M : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (q : ℕ)
     (hMq : Module.finrank ℝ M ≤ q) (hqn : q ≤ n) : containingProbMeasure M q hMq hqn =
@@ -450,6 +467,7 @@ theorem containingProbMeasure_def (M : Submodule ℝ (EuclideanSpace ℝ (Fin n)
         have h := Submodule.finrank_add_finrank_orthogonal M
         rw [finrank_euclideanSpace_fin] at h; omega)).map
         (embedContaining (stdOrthonormalBasis ℝ Mᗮ).repr.symm hMq) := rfl.symm
+
 /-- `containingProbMeasure M q hMq hqn` is a probability measure. -/
 instance instIsProbabilityMeasureContainingProbMeasure
     (M : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (q : ℕ)
@@ -496,6 +514,7 @@ def mapContaining {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))}
     rw [← mapLinearIsometryEquiv_symm]; exact (mapLinearIsometryEquiv U).apply_symm_apply L.1)
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
+
 @[simp, grind =] theorem coe_mapContaining {M : Submodule ℝ (EuclideanSpace ℝ (Fin n))}
     (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n)) (L : Containing M q) :
     (mapContaining U L).1 = mapLinearIsometryEquiv U L.1 := rfl.symm
@@ -541,6 +560,7 @@ def orthComplContainingEquiv (M : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (h
   right_inv K := Subtype.ext ((orthComplEquiv hqn).right_inv K.1)
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
+
 @[simp, grind =] theorem coe_orthComplContainingEquiv
     (M : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (hqn : q ≤ n) (L : Containing M q) :
     (orthComplContainingEquiv M hqn L).1 = orthComplEquiv hqn L.1 := rfl.symm
@@ -628,6 +648,7 @@ section TransitiveFubini
 private def containedInSliceMeasure (n p q : ℕ) (hp : p ≤ q) (M : Grassmannian n q) :
     Measure (Grassmannian n p) :=
   (containedInProbMeasure M.toSubmodule p (hp.trans_eq M.finrank_eq.symm)).map Subtype.val
+
 private instance instIsProbabilityMeasureContainedInSliceMeasure (n p q : ℕ) (hp : p ≤ q)
     (M : Grassmannian n q) : IsProbabilityMeasure (containedInSliceMeasure n p q hp M) :=
   (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2 inferInstance

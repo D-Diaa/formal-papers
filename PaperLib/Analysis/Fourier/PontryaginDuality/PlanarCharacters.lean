@@ -72,10 +72,15 @@ theorem ext {x y : DiscreteAlgPlanar} (h : x.toAlg = y.toAlg) : x = y := by
   cases x; cases y; congr
 
 instance instAdd : Add DiscreteAlgPlanar := ⟨fun x y ↦ ⟨x.toAlg + y.toAlg⟩⟩
+
 instance instZero : Zero DiscreteAlgPlanar := ⟨⟨0⟩⟩
+
 instance instNeg : Neg DiscreteAlgPlanar := ⟨fun x ↦ ⟨-x.toAlg⟩⟩
+
 instance instSub : Sub DiscreteAlgPlanar := ⟨fun x y ↦ ⟨x.toAlg - y.toAlg⟩⟩
+
 instance instNSMul : SMul ℕ DiscreteAlgPlanar := ⟨fun n x ↦ ⟨n • x.toAlg⟩⟩
+
 instance instZSMul : SMul ℤ DiscreteAlgPlanar := ⟨fun n x ↦ ⟨n • x.toAlg⟩⟩
 
 /-- Additive commutative group structure inherited from `complexAlgebraicSubfield`. -/
@@ -84,34 +89,46 @@ instance instAddCommGroup : AddCommGroup DiscreteAlgPlanar :=
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 @[simp, grind =] theorem toAlg_zero : (0 : DiscreteAlgPlanar).toAlg = 0 := rfl
+
 @[simp, grind =] theorem toAlg_add (x y : DiscreteAlgPlanar) :
     (x + y).toAlg = x.toAlg + y.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_neg (x : DiscreteAlgPlanar) : (-x).toAlg = -x.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_sub (x y : DiscreteAlgPlanar) :
     (x - y).toAlg = x.toAlg - y.toAlg := rfl
+
 @[simp, grind =] theorem ofAlg_zero : ofAlg 0 = 0 := rfl
+
 @[simp, grind =] theorem ofAlg_add (x y : complexAlgebraicSubfield) :
     ofAlg (x + y) = ofAlg x + ofAlg y := rfl
+
 @[simp, grind =] theorem ofAlg_neg (x : complexAlgebraicSubfield) :
     ofAlg (-x) = -ofAlg x := rfl
 
 /-- Discrete topology on `DiscreteAlgPlanar`. -/
 instance instTopologicalSpace : TopologicalSpace DiscreteAlgPlanar := ⊥
+
 /-- `DiscreteAlgPlanar` carries the discrete topology. -/
 instance instDiscreteTopology : DiscreteTopology DiscreteAlgPlanar := ⟨rfl⟩
+
 /-- `DiscreteAlgPlanar` is a topological additive group under the discrete topology. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup DiscreteAlgPlanar where
   continuous_add := continuous_of_discreteTopology
   continuous_neg := continuous_of_discreteTopology
+
 /-- `DiscreteAlgPlanar` is countable. -/
 instance instCountable : Countable DiscreteAlgPlanar :=
   Function.Injective.countable (f := DiscreteAlgPlanar.toAlg) fun _ _ ↦ ext
+
 /-- `DiscreteAlgPlanar` is second-countable since it is countable and discrete. -/
 instance instSecondCountableTopology : SecondCountableTopology DiscreteAlgPlanar :=
   DiscreteTopology.secondCountableTopology_of_countable
+
 /-- `Multiplicative DiscreteAlgPlanar` is countable. -/
 instance instCountableMultiplicative : Countable (Multiplicative DiscreteAlgPlanar) :=
   Function.Injective.countable (f := Multiplicative.toAdd) Multiplicative.toAdd.injective
+
 /-- `Multiplicative DiscreteAlgPlanar` is second-countable. -/
 instance instSecondCountableTopologyMultiplicative :
     SecondCountableTopology (Multiplicative DiscreteAlgPlanar) :=
@@ -141,8 +158,10 @@ theorem ext {d₁ d₂ : AlgebraicPlanarDual}
 
 @[simp] theorem one_apply (g : Multiplicative DiscreteAlgPlanar) :
     (1 : AlgebraicPlanarDual) g = 1 := rfl
+
 @[simp] theorem mul_apply (d₁ d₂ : AlgebraicPlanarDual) (g : Multiplicative DiscreteAlgPlanar) :
     (d₁ * d₂) g = d₁ g * d₂ g := rfl
+
 @[simp] theorem inv_apply (d : AlgebraicPlanarDual) (g : Multiplicative DiscreteAlgPlanar) :
     d⁻¹ g = (d g)⁻¹ := rfl
 
@@ -159,12 +178,15 @@ open scoped AlgebraicPlanarDual
 
 /-- Normalized Haar probability measure on `AlgebraicPlanarDual`. -/
 def algebraicDualHaar : Measure AlgebraicPlanarDual := Measure.haarMeasure ⊤
+
 /-- `algebraicDualHaar` is left-multiplication invariant. -/
 instance instIsMulLeftInvariantAlgebraicDualHaar : algebraicDualHaar.IsMulLeftInvariant :=
   Measure.isMulLeftInvariant_haarMeasure ⊤
+
 /-- `algebraicDualHaar` is a Haar measure on `AlgebraicPlanarDual`. -/
 instance instIsHaarMeasureAlgebraicDualHaar : algebraicDualHaar.IsHaarMeasure :=
   Measure.isHaarMeasure_haarMeasure ⊤
+
 /-- `algebraicDualHaar` is a probability measure on `AlgebraicPlanarDual`. -/
 instance instIsProbabilityMeasureAlgebraicDualHaar : IsProbabilityMeasure algebraicDualHaar where
   measure_univ := by
@@ -589,7 +611,9 @@ theorem isAlgebraicRotationInvariant_algebraicDualHaar :
     (algebraicCircleMulEquiv u).surjective rfl).map_eq
 
 private def circleHaar : Measure Circle := Measure.haarMeasure ⊤
+
 private instance : circleHaar.IsHaarMeasure := Measure.isHaarMeasure_haarMeasure ⊤
+
 private instance : IsProbabilityMeasure circleHaar where
   measure_univ := by
     rw [← PositiveCompacts.coe_top (α := Circle)]

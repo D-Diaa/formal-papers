@@ -973,8 +973,10 @@ private lemma nontrivial_of_card_zmod_mul {α : Type*} [Finite α] {n : ℕ}
   Finite.one_lt_card_iff_nontrivial.mp (by rw [Nat.card_congr Multiplicative.toAdd, hc]; exact hn)
 
 private def rotZMod4Fun (u : ZMod 4 × ZMod 4) : ZMod 4 × ZMod 4 := (u.2, -u.1 - u.2)
+
 private def rotV4PairFun (u : (ZMod 2 × ZMod 2) × (ZMod 2 × ZMod 2)) :
     (ZMod 2 × ZMod 2) × (ZMod 2 × ZMod 2) := ((u.1.2, u.1.1 + u.1.2), u.2)
+
 private def shearCubeFun (u : ZMod 2 × ZMod 2 × ZMod 2) : ZMod 2 × ZMod 2 × ZMod 2 :=
   (u.1, u.2.1, u.2.2 + u.1 + u.2.1)
 

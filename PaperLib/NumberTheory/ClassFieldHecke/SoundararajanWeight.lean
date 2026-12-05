@@ -17,7 +17,6 @@ This module provides the finite combinatorial and analytic sieve bounds underlyi
 1. Interval congruence and squarefree density lower bounds (`card_Icc_modEq_interval_bounds`,
    `card_squarefree_Icc_modEq_lower`).
 2. Bilinear weight `W` lower bound via double Jacobi sums (`card_W_lower_bound`).
-3. Three-range prime-square sieve lower bound on `T_good` (`card_T_good_lower_bound`).
 -/
 
 public section
@@ -266,7 +265,7 @@ theorem card_squarefree_Icc_modEq_lower {L R Q : ℕ} (hLR : L ≤ R)
   linarith
 
 
-/-! ### Part 3: Bilinear Weight `W` Lower Bound via Double Jacobi Sums -/
+/-! ### Part 2: Bilinear Weight `W` Lower Bound via Double Jacobi Sums -/
 
 theorem card_W_lower_bound
     {g₀ N T A₀ S₀ : ℕ} {Dmax : ℝ}

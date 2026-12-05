@@ -606,6 +606,7 @@ end SubframeCompression
 section SeparationWitness
 
 private def witnessU : Matrix (Fin 3) (Fin 2) ℂ := Matrix.of ![![(1 : ℂ), 0], ![0, 1], ![0, 0]]
+
 private noncomputable def witnessXhat : Matrix (Fin 3) (Fin 2) ℂ :=
   Matrix.of ![![Complex.I, 0], ![0, 2], ![Complex.I, 0]]
 

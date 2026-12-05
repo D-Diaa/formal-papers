@@ -214,7 +214,9 @@ private def sigmaT (t : K) : Set (symSubring t) :=
   {a | ∃ L : List (symSubring t), (L.map (fun c ↦ c * c)).sum = a}
 
 private lemma sigmaT_zero (t : K) : (0 : symSubring t) ∈ sigmaT t := ⟨[], rfl⟩
+
 private lemma sigmaT_one (t : K) : (1 : symSubring t) ∈ sigmaT t := ⟨[1], by simp⟩
+
 private lemma sigmaT_sq (t : K) (a : symSubring t) : a * a ∈ sigmaT t := ⟨[a], by simp⟩
 
 private lemma sigmaT_add {t : K} {a b : symSubring t} (ha : a ∈ sigmaT t) (hb : b ∈ sigmaT t) :

@@ -52,6 +52,7 @@ private lemma posSemidef_of_isSymm_of_forall_dotProduct_mulVec_nonneg {n : Type*
     {S : Matrix n n ℝ} (hS : S.IsSymm) (h : ∀ x : n → ℝ, 0 ≤ x ⬝ᵥ (S *ᵥ x)) : S.PosSemidef :=
   PosSemidef.of_dotProduct_mulVec_nonneg (isHermitian_iff_isSymm.mpr hS) fun x ↦ by
     simpa using h x
+
 private lemma eq_of_isSymm_of_forall_dotProduct_mulVec_eq {n : Type*} [Fintype n]
     {M₁ M₂ : Matrix n n ℝ} (h₁ : M₁.IsSymm) (h₂ : M₂.IsSymm)
     (h : ∀ x : n → ℝ, x ⬝ᵥ (M₁ *ᵥ x) = x ⬝ᵥ (M₂ *ᵥ x)) : M₁ = M₂ :=
@@ -61,26 +62,32 @@ private lemma eq_of_isSymm_of_forall_dotProduct_mulVec_eq {n : Type*} [Fintype n
       rw [sub_mulVec, dotProduct_sub, h x, sub_self])
     (posSemidef_of_isSymm_of_forall_dotProduct_mulVec_nonneg (h₁.sub h₂) fun x ↦ by
       rw [sub_mulVec, dotProduct_sub, h x, sub_self])
+
 private lemma posSemidef_quad_nonneg {m : Type*} [Fintype m] {S : Matrix m m ℝ}
     (hS : S.PosSemidef) (v : m → ℝ) : 0 ≤ v ⬝ᵥ (S *ᵥ v) := by
   simpa only [star_trivial] using hS.dotProduct_mulVec_nonneg v
+
 private lemma posDef_quad_eq_zero_iff {m : Type*} [Fintype m] {S : Matrix m m ℝ}
     (hS : S.PosDef) (v : m → ℝ) : v ⬝ᵥ (S *ᵥ v) = 0 ↔ v = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩
   have hSv : S *ᵥ v = 0 := hS.posSemidef.dotProduct_mulVec_zero_iff.mp (by simpa using h)
   exact hS.mulVec_injective (by simpa using hSv)
+
 private lemma isSymm_transpose_mul_mul {n m : Type*} [Fintype m] (M : Matrix m n ℝ)
     {S : Matrix m m ℝ} (hS : S.IsSymm) : (Mᵀ * S * M).IsSymm := by
   rw [IsSymm, transpose_mul, transpose_mul, transpose_transpose, hS.eq, Matrix.mul_assoc]
+
 private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m] (M : Matrix m n ℝ)
     {S : Matrix m m ℝ} (hS : S.PosSemidef) : (Mᵀ * S * M).PosSemidef := by
   rw [← conjTranspose_eq_transpose_of_trivial]
   exact hS.conjTranspose_mul_mul_same M
+
 private lemma dotProduct_transpose_mul_mul_mulVec {n m : Type*} [Fintype n] [Fintype m]
     (M : Matrix m n ℝ) (S : Matrix m m ℝ) (x : n → ℝ) :
     x ⬝ᵥ ((Mᵀ * S * M) *ᵥ x) = (M *ᵥ x) ⬝ᵥ (S *ᵥ (M *ᵥ x)) := by
   rw [Matrix.mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec,
     dotProduct_mulVec x Mᵀ (S *ᵥ (M *ᵥ x)), vecMul_transpose]
+
 private lemma closedLoop_step_eq {n m : Type*} [Fintype n] [Fintype m] (A : Matrix n n ℝ)
     (B : Matrix n m ℝ) (K : Matrix m n ℝ) (v : n → ℝ) :
     A *ᵥ v + B *ᵥ (-(K *ᵥ v)) = (A - B * K) *ᵥ v := by

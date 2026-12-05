@@ -277,6 +277,7 @@ theorem quotientHom_mapE_def (e : Γ.E) :
 /-- The quotient projection is surjective on vertices. -/
 theorem quotientHom_mapV_surjective : Function.Surjective (Γ.quotientHom G).mapV :=
   fun v ↦ Quotient.inductionOn' v fun x ↦ ⟨x, rfl⟩
+
 /-- The quotient projection is surjective on darts. -/
 theorem quotientHom_mapE_surjective : Function.Surjective (Γ.quotientHom G).mapE :=
   fun d ↦ Quotient.inductionOn' d fun e ↦ ⟨e, rfl⟩
@@ -296,6 +297,7 @@ theorem quotientHom_mapE_surjective : Function.Surjective (Γ.quotientHom G).map
 /-- Preconnectedness descends to `Γ.quotientGraph G`. -/
 theorem quotientGraph_preconnected (hΓ : Γ.Preconnected) : (Γ.quotientGraph G).Preconnected :=
   (Γ.quotientHom G).preconnected_of_surjective (Γ.quotientHom_mapV_surjective G) hΓ
+
 /-- Connectedness descends to `Γ.quotientGraph G`. -/
 theorem quotientGraph_connected (hΓ : Γ.Connected) : (Γ.quotientGraph G).Connected :=
   (Γ.quotientHom G).connected_of_surjective (Γ.quotientHom_mapV_surjective G) hΓ
@@ -368,6 +370,7 @@ variable {Γ : SerreGraph.{u, v}} {G : Type w} [Group G]
 /-- `L.liftV` is injective since it is a right inverse to `(Γ.quotientHom G).mapV`. -/
 theorem QuotientLift.liftV_injective : Function.Injective L.liftV :=
   Function.RightInverse.injective L.mapV_liftV
+
 /-- `L.liftDart` is injective since it is a right inverse to `(Γ.quotientHom G).mapE`. -/
 theorem QuotientLift.liftDart_injective : Function.Injective L.liftDart :=
   Function.RightInverse.injective L.mapE_liftDart
@@ -377,10 +380,12 @@ theorem QuotientLift.liftDart_injective : Function.Injective L.liftDart :=
     Γ.src (L.liftDart d) =
       L.γ ((Γ.quotientGraph G).rev d) • L.liftV ((Γ.quotientGraph G).src d) := by
   rw [← Γ.tgt_rev, ← L.liftDart_rev, L.tgt_liftDart, (Γ.quotientGraph G).tgt_rev]
+
 /-- On darts of `T`, `L.liftDart` preserves sources on the nose. -/
 theorem QuotientLift.src_liftDart_of_mem {d : (Γ.quotientGraph G).E} (hd : d ∈ T.darts) :
     Γ.src (L.liftDart d) = L.liftV ((Γ.quotientGraph G).src d) := by
   rw [L.src_liftDart, L.γ_eq_one_of_mem _ (T.rev_mem d hd), one_smul]
+
 /-- On darts of `T`, `L.liftDart` preserves targets on the nose. -/
 theorem QuotientLift.tgt_liftDart_of_mem {d : (Γ.quotientGraph G).E} (hd : d ∈ T.darts) :
     Γ.tgt (L.liftDart d) = L.liftV ((Γ.quotientGraph G).tgt d) := by
@@ -550,6 +555,7 @@ vertex groups are `MulAction.stabilizer G (L.liftV v)`, edge groups are `L.edgeS
 private theorem QuotientLift.coe_cast_vertexGroup {u v : (Γ.quotientGraph G).V} (h : u = v)
     (x : L.quotientGraphOfGroups.vertexGroup u) :
     (MulEquiv.cast (M := L.quotientGraphOfGroups.vertexGroup) h x).1 = x.1 := by subst h; rfl
+
 private theorem QuotientLift.coe_cast_edgeGroup {y z : (Γ.quotientGraph G).GeomEdge} (h : y = z)
     (c : L.quotientGraphOfGroups.edgeGroup y) :
     (MulEquiv.cast (M := L.quotientGraphOfGroups.edgeGroup) h c).1 = c.1 := by subst h; rfl
@@ -602,21 +608,26 @@ local notation "π₁T" => GraphOfGroups.π₁Tree L.quotientGraphOfGroups T.dar
 
 private def ofVertex (v : ΔV) (u : G) (hu : u ∈ MulAction.stabilizer G (L.liftV v)) : π₁T :=
   GraphOfGroups.π₁Tree.of (𝔸 := L.quotientGraphOfGroups) T.darts v ⟨u, hu⟩
+
 private theorem ofVertex_congr {v₁ v₂ : ΔV} {u₁ u₂ : G}
     {h₁ : u₁ ∈ MulAction.stabilizer G (L.liftV v₁)} {h₂ : u₂ ∈ MulAction.stabilizer G (L.liftV v₂)}
     (hv : v₁ = v₂) (hu : u₁ = u₂) : L.ofVertex v₁ u₁ h₁ = L.ofVertex v₂ u₂ h₂ := by
   subst hv hu; rfl
+
 private theorem ofVertex_eq_one {v : ΔV} {u : G} {hu : u ∈ MulAction.stabilizer G (L.liftV v)}
     (h : u = 1) : L.ofVertex v u hu = 1 := by
   subst h; exact map_one (GraphOfGroups.π₁Tree.of (𝔸 := L.quotientGraphOfGroups) T.darts v)
+
 private theorem ofVertex_mul (v : ΔV) {u₁ u₂ : G}
     (h₁ : u₁ ∈ MulAction.stabilizer G (L.liftV v)) (h₂ : u₂ ∈ MulAction.stabilizer G (L.liftV v)) :
     L.ofVertex v u₁ h₁ * L.ofVertex v u₂ h₂ = L.ofVertex v (u₁ * u₂) (Subgroup.mul_mem _ h₁ h₂) :=
   (map_mul (GraphOfGroups.π₁Tree.of (𝔸 := L.quotientGraphOfGroups) T.darts v)
     ⟨u₁, h₁⟩ ⟨u₂, h₂⟩).symm
+
 private theorem ofVertex_inv (v : ΔV) {u : G} (hu : u ∈ MulAction.stabilizer G (L.liftV v)) :
     (L.ofVertex v u hu)⁻¹ = L.ofVertex v u⁻¹ (Subgroup.inv_mem _ hu) :=
   (map_inv (GraphOfGroups.π₁Tree.of (𝔸 := L.quotientGraphOfGroups) T.darts v) ⟨u, hu⟩).symm
+
 private theorem toGroup_ofVertex (v : ΔV) {u : G} (hu : u ∈ MulAction.stabilizer G (L.liftV v)) :
     L.toGroup (L.ofVertex v u hu) = u := L.toGroup_of v ⟨u, hu⟩
 
@@ -624,16 +635,19 @@ private noncomputable def vertexRep (x : Γ.V) : G := by
   classical
   exact if _ : ∃ v : ΔV, L.liftV v = x then 1
   else ((Γ.quotientHom_mapV_eq_iff G).mp (L.mapV_liftV (πV x))).choose
+
 private theorem vertexRep_liftV (v : ΔV) : L.vertexRep (L.liftV v) = 1 := by
   classical
   have hex : ∃ w : ΔV, L.liftV w = L.liftV v := ⟨v, rfl⟩
   simp only [vertexRep, hex, ↓reduceDIte]
+
 private theorem vertexRep_smul_liftV (x : Γ.V) : L.vertexRep x • L.liftV (πV x) = x := by
   classical
   by_cases hx : ∃ v : ΔV, L.liftV v = x
   · obtain ⟨v, rfl⟩ := hx; rw [L.vertexRep_liftV, L.mapV_liftV, one_smul]
   · simp only [vertexRep, hx, ↓reduceDIte]
     exact ((Γ.quotientHom_mapV_eq_iff G).mp (L.mapV_liftV (πV x))).choose_spec
+
 private theorem inv_vertexRep_smul (x : Γ.V) : (L.vertexRep x)⁻¹ • x = L.liftV (πV x) :=
   (congrArg ((L.vertexRep x)⁻¹ • ·) (L.vertexRep_smul_liftV x).symm).trans (inv_smul_smul _ _)
 
@@ -641,10 +655,13 @@ private theorem cocycleElem_mem (g : G) (x : Γ.V) :
     (L.vertexRep (g • x))⁻¹ * g * L.vertexRep x ∈ MulAction.stabilizer G (L.liftV (πV x)) := by
   rw [MulAction.mem_stabilizer_iff, mul_smul, mul_smul, L.vertexRep_smul_liftV,
     L.inv_vertexRep_smul, quotientHom_mapV_smul]
+
 private noncomputable def cocycle (g : G) (x : Γ.V) : π₁T :=
   L.ofVertex (πV x) ((L.vertexRep (g • x))⁻¹ * g * L.vertexRep x) (L.cocycleElem_mem g x)
+
 private theorem cocycle_one (x : Γ.V) : L.cocycle 1 x = 1 :=
   L.ofVertex_eq_one (by rw [one_smul]; group)
+
 private theorem cocycle_mul (g₁ g₂ : G) (x : Γ.V) :
     L.cocycle (g₁ * g₂) x = L.cocycle g₁ (g₂ • x) * L.cocycle g₂ x := by
   have hv : πV (g₂ • x) = πV x := quotientHom_mapV_smul Γ G g₂ x
@@ -659,6 +676,7 @@ private theorem dartLeftElem_mem (e : Γ.E) {d : ΔE} (hd : πE e = d) {k : G}
     (L.vertexRep (Γ.src e))⁻¹ * k * L.γ (Δrev d) ∈ MulAction.stabilizer G (L.liftV (Δsrc d)) := by
   rw [MulAction.mem_stabilizer_iff, mul_smul, mul_smul, ← L.src_liftDart, ← IsGraphAction.src_smul,
     hk, L.inv_vertexRep_smul, ← hd, Hom.map_src]
+
 private theorem dartRightElem_mem (e : Γ.E) {d : ΔE} (hd : πE e = d) {k : G}
     (hk : k • L.liftDart d = e) :
     (L.γ d)⁻¹ * k⁻¹ * L.vertexRep (Γ.tgt e) ∈ MulAction.stabilizer G (L.liftV (Δtgt d)) := by
@@ -669,11 +687,13 @@ private theorem dartRightElem_mem (e : Γ.E) {d : ΔE} (hd : πE e = d) {k : G}
   have heq : ((L.vertexRep (Γ.tgt e))⁻¹ * k * L.γ d)⁻¹ =
       (L.γ d)⁻¹ * k⁻¹ * L.vertexRep (Γ.tgt e) := by group
   exact heq ▸ Subgroup.inv_mem _ hinv
+
 private noncomputable def dartWtAux (e : Γ.E) (d : ΔE) (hd : πE e = d) (k : G)
     (hk : k • L.liftDart d = e) : π₁T :=
   L.ofVertex (Δsrc d) ((L.vertexRep (Γ.src e))⁻¹ * k * L.γ (Δrev d)) (L.dartLeftElem_mem e hd hk) *
     GraphOfGroups.π₁Tree.edge T.darts d *
     L.ofVertex (Δtgt d) ((L.γ d)⁻¹ * k⁻¹ * L.vertexRep (Γ.tgt e)) (L.dartRightElem_mem e hd hk)
+
 private theorem dartWtAux_eq (e : Γ.E) {d₁ d₂ : ΔE} (hd₁ : πE e = d₁) (hd₂ : πE e = d₂)
     {k₁ k₂ : G} (hk₁ : k₁ • L.liftDart d₁ = e) (hk₂ : k₂ • L.liftDart d₂ = e) :
     L.dartWtAux e d₁ hd₁ k₁ hk₁ = L.dartWtAux e d₂ hd₂ k₂ hk₂ := by
@@ -705,14 +725,17 @@ private theorem dartWtAux_eq (e : Γ.E) {d₁ d₂ : ΔE} (hd₁ : πE e = d₁)
       dsimp only [dartWtAux]; rw [hR₁]; group
     _ = L.dartWtAux e d₁ hd₂ k₂ hk₂ := by
       rw [GraphOfGroups.π₁Tree.edge_mul_of_ω d₁ c]; dsimp only [dartWtAux]; rw [hL₂]; group
+
 private noncomputable def dartWt (e : Γ.E) : π₁T := by
   classical
   let hk_ex : ∃ k : G, k • L.liftDart (πE e) = e :=
     (Γ.quotientHom_mapE_eq_iff G).mp (L.mapE_liftDart _)
   exact L.dartWtAux e (πE e) rfl hk_ex.choose hk_ex.choose_spec
+
 private theorem dartWt_eq (e : Γ.E) {d : ΔE} (hd : πE e = d) {k : G} (hk : k • L.liftDart d = e) :
     L.dartWt e = L.dartWtAux e d hd k hk := by
   dsimp only [dartWt]; exact L.dartWtAux_eq e rfl hd _ hk
+
 private theorem dartWt_rev (e : Γ.E) : L.dartWt (Γ.rev e) = (L.dartWt e)⁻¹ := by
   obtain ⟨k, hk⟩ := (Γ.quotientHom_mapE_eq_iff G).mp (L.mapE_liftDart (πE e))
   have hd_rev : πE (Γ.rev e) = Δrev (πE e) := (Γ.quotientHom G).map_rev e
@@ -725,6 +748,7 @@ private theorem dartWt_rev (e : Γ.E) : L.dartWt (Γ.rev e) = (L.dartWt e)⁻¹ 
   · exact L.ofVertex_congr ((Γ.quotientGraph G).src_rev _)
       (by rw [Γ.src_rev, (Γ.quotientGraph G).rev_rev]; group)
   · exact L.ofVertex_congr ((Γ.quotientGraph G).tgt_rev _) (by rw [Γ.tgt_rev]; group)
+
 private theorem dartWt_liftDart_of_mem {d : ΔE} (hd : d ∈ T.darts) :
     L.dartWt (L.liftDart d) = 1 := by
   rw [L.dartWt_eq (L.liftDart d) (L.mapE_liftDart d) (one_smul G _)]; dsimp only [dartWtAux]
@@ -734,6 +758,7 @@ private theorem dartWt_liftDart_of_mem {d : ΔE} (hd : d ∈ T.darts) :
       L.ofVertex_eq_one (by
         rw [L.tgt_liftDart_of_mem hd, L.vertexRep_liftV, L.γ_eq_one_of_mem d hd]; group),
       GraphOfGroups.π₁Tree.edge_eq_one hd, mul_one, mul_one]
+
 private theorem dartWt_smul (g : G) (e : Γ.E) :
     L.dartWt (g • e) = L.cocycle g (Γ.src e) * L.dartWt e * (L.cocycle g (Γ.tgt e))⁻¹ := by
   obtain ⟨k, hk⟩ := (Γ.quotientHom_mapE_eq_iff G).mp (L.mapE_liftDart (πE e))
@@ -754,6 +779,7 @@ private theorem dartWt_smul (g : G) (e : Γ.E) :
     rw [hc, L.ofVertex_mul]; exact L.ofVertex_congr rfl (by rw [IsGraphAction.tgt_smul]; group)
   rw [L.dartWt_eq (g • e) hd_smul hk_smul, L.dartWt_eq e rfl hk]
   dsimp only [dartWtAux]; rw [← hL, ← hR]; group
+
 private theorem toGroup_dartWt (e : Γ.E) :
     L.toGroup (L.dartWt e) = (L.vertexRep (Γ.src e))⁻¹ * L.vertexRep (Γ.tgt e) := by
   obtain ⟨k, hk⟩ := (Γ.quotientHom_mapE_eq_iff G).mp (L.mapE_liftDart (πE e))
@@ -762,12 +788,16 @@ private theorem toGroup_dartWt (e : Γ.E) :
 
 private noncomputable def pathWt {x y : Γ.V} (p : Γ.Path x y) : π₁T :=
   p.weight fun {i j} (f : @Quiver.Hom Γ.V Γ.toQuiver i j) ↦ L.dartWt f.1
+
 private theorem pathWt_nil (x : Γ.V) : L.pathWt (.nil : Γ.Path x x) = 1 :=
   Quiver.Path.weight_nil _ x
+
 private theorem pathWt_cons {x y z : Γ.V} (p : Γ.Path x y) (f : y ⟶ z) :
     L.pathWt (p.cons f) = L.pathWt p * L.dartWt f.1 := Quiver.Path.weight_cons _ p f
+
 private theorem pathWt_toPath {x y : Γ.V} (f : x ⟶ y) : L.pathWt f.toPath = L.dartWt f.1 := by
   dsimp only [Quiver.Hom.toPath]; rw [L.pathWt_cons, L.pathWt_nil, one_mul]
+
 private theorem pathWt_comp {x y z : Γ.V} (p : Γ.Path x y) (q : Γ.Path y z) :
     L.pathWt (p.comp q) = L.pathWt p * L.pathWt q := Quiver.Path.weight_comp _ p q
 
@@ -807,17 +837,21 @@ private theorem exists_liftTreePath_pathWt_eq_one (u w : ΔV) :
 
 private noncomputable def treeWt (hΓ : Γ.IsTree) (x y : Γ.V) : π₁T :=
   L.pathWt (hΓ.nonempty_path x y).some
+
 private theorem treeWt_eq_pathWt (hΓ : Γ.IsTree) {x y : Γ.V} (p : Γ.Path x y) :
     L.treeWt hΓ x y = L.pathWt p :=
   Path.Homotopic.weight_eq Γ L.dartWt L.dartWt_rev <| (Path.homotopic_iff_reduce_eq Γ).mpr <|
     hΓ.isAcyclic.eq_of_isReduced (Path.isReduced_reduce Γ _) (Path.isReduced_reduce Γ p)
+
 private theorem treeWt_self (hΓ : Γ.IsTree) (x : Γ.V) : L.treeWt hΓ x x = 1 :=
   (L.treeWt_eq_pathWt hΓ .nil).trans (L.pathWt_nil x)
+
 private theorem treeWt_mul (hΓ : Γ.IsTree) (x y z : Γ.V) :
     L.treeWt hΓ x y * L.treeWt hΓ y z = L.treeWt hΓ x z := by
   obtain ⟨p⟩ := hΓ.nonempty_path x y; obtain ⟨q⟩ := hΓ.nonempty_path y z
   rw [L.treeWt_eq_pathWt hΓ p, L.treeWt_eq_pathWt hΓ q, L.treeWt_eq_pathWt hΓ (p.comp q),
     L.pathWt_comp]
+
 private theorem treeWt_smul (hΓ : Γ.IsTree) (g : G) (x y : Γ.V) :
     L.treeWt hΓ (g • x) (g • y) = L.cocycle g x * L.treeWt hΓ x y * (L.cocycle g y)⁻¹ := by
   obtain ⟨p⟩ := hΓ.nonempty_path x y
@@ -827,6 +861,7 @@ private theorem treeWt_smul (hΓ : Γ.IsTree) (g : G) (x y : Γ.V) :
   rw [← hobj x, ← hobj y, L.treeWt_eq_pathWt hΓ p,
     L.treeWt_eq_pathWt hΓ ((IsGraphAction.toAutHom Γ G g).toHom.toPrefunctor.mapPath p),
     L.pathWt_smul]
+
 private theorem treeWt_liftV (hΓ : Γ.IsTree) (u w : ΔV) :
     L.treeWt hΓ (L.liftV u) (L.liftV w) = 1 := by
   obtain ⟨p, hp⟩ := L.exists_liftTreePath_pathWt_eq_one u w

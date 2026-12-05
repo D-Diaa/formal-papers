@@ -622,9 +622,11 @@ section IntWitnesses
 
 /-- Discrete measurable space on `Multiplicative ℤ` for section-local witnesses. -/
 local instance instMeasurableSpaceMultiplicativeIntHull : MeasurableSpace (Multiplicative ℤ) := ⊤
+
 /-- Discrete measurable space witness instance on `Multiplicative ℤ`. -/
 local instance instDiscreteMeasurableSpaceMultiplicativeIntHull :
     DiscreteMeasurableSpace (Multiplicative ℤ) := ⟨fun _ ↦ trivial⟩
+
 /-- Borel space instance on discrete `Multiplicative ℤ`. -/
 local instance instBorelSpaceMultiplicativeIntHull : BorelSpace (Multiplicative ℤ) :=
   ⟨(eq_top_iff.mpr fun s _ ↦ MeasurableSpace.measurableSet_generateFrom (isOpen_discrete s)).symm⟩

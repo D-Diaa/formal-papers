@@ -698,11 +698,15 @@ instance instSMul {M : Type*} [SMul M ℝ] [IsScalarTower M ℝ ℝ] :
       periodic' := fun x ↦ by simp [v.add_period] }
 
 @[simp, grind =] theorem zero_apply (x : ℝ) : (0 : CircleSmoothVecField T) x = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (v w : CircleSmoothVecField T) (x : ℝ) :
     (v + w) x = v x + w x := by rfl
+
 @[simp, grind =] theorem neg_apply (v : CircleSmoothVecField T) (x : ℝ) : (-v) x = -v x := by rfl
+
 @[simp, grind =] theorem sub_apply (v w : CircleSmoothVecField T) (x : ℝ) :
     (v - w) x = v x - w x := by rfl
+
 @[simp, grind =] theorem smul_apply {M : Type*} [SMul M ℝ] [IsScalarTower M ℝ ℝ]
     (c : M) (v : CircleSmoothVecField T) (x : ℝ) : (c • v) x = c • v x := by rfl
 

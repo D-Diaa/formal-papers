@@ -820,9 +820,13 @@ end Tikhonov
 section Witnesses
 
 private noncomputable def e2Vec (x y : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![x, y]
+
 @[simp] private lemma e2Vec_ofLp_zero (x y : ℝ) : (e2Vec x y).ofLp 0 = x := rfl
+
 @[simp] private lemma e2Vec_ofLp_one (x y : ℝ) : (e2Vec x y).ofLp 1 = y := rfl
+
 @[simp] private lemma e2Vec_apply_zero (x y : ℝ) : e2Vec x y 0 = x := rfl
+
 @[simp] private lemma e2Vec_apply_one (x y : ℝ) : e2Vec x y 1 = y := rfl
 
 private lemma isCompact_e2Box {b : ℝ} (hb : 0 ≤ b) :

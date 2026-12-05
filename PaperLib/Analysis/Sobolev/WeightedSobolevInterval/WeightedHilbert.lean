@@ -421,30 +421,42 @@ theorem toBase_injective :
 
 /-- Zero element of `WeightedH2CapH01`. -/
 instance instZero : Zero (WeightedH2CapH01 x₀ x₁ a b ω) := ⟨⟨0⟩⟩
+
 /-- Addition on `WeightedH2CapH01`. -/
 instance instAdd : Add (WeightedH2CapH01 x₀ x₁ a b ω) := ⟨fun u v ↦ ⟨u.toBase + v.toBase⟩⟩
+
 /-- Negation on `WeightedH2CapH01`. -/
 instance instNeg : Neg (WeightedH2CapH01 x₀ x₁ a b ω) := ⟨fun u ↦ ⟨-u.toBase⟩⟩
+
 /-- Subtraction on `WeightedH2CapH01`. -/
 instance instSub : Sub (WeightedH2CapH01 x₀ x₁ a b ω) := ⟨fun u v ↦ ⟨u.toBase - v.toBase⟩⟩
+
 /-- Real scalar multiplication on `WeightedH2CapH01`. -/
 instance instSMulReal : SMul ℝ (WeightedH2CapH01 x₀ x₁ a b ω) := ⟨fun c u ↦ ⟨c • u.toBase⟩⟩
+
 /-- Natural-number scalar multiplication on `WeightedH2CapH01`. -/
 instance instSMulNat : SMul ℕ (WeightedH2CapH01 x₀ x₁ a b ω) := ⟨fun n u ↦ ⟨n • u.toBase⟩⟩
+
 /-- Integer scalar multiplication on `WeightedH2CapH01`. -/
 instance instSMulInt : SMul ℤ (WeightedH2CapH01 x₀ x₁ a b ω) := ⟨fun n u ↦ ⟨n • u.toBase⟩⟩
 
 @[simp, grind =] theorem zero_toBase : (0 : WeightedH2CapH01 x₀ x₁ a b ω).toBase = 0 := by rfl
+
 @[simp, grind =] theorem add_toBase (u v : WeightedH2CapH01 x₀ x₁ a b ω) :
     (u + v).toBase = u.toBase + v.toBase := by rfl
+
 @[simp, grind =] theorem neg_toBase (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     (-u).toBase = -u.toBase := by rfl
+
 @[simp, grind =] theorem sub_toBase (u v : WeightedH2CapH01 x₀ x₁ a b ω) :
     (u - v).toBase = u.toBase - v.toBase := by rfl
+
 @[simp, grind =] theorem smul_toBase (c : ℝ) (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     (c • u).toBase = c • u.toBase := by rfl
+
 @[simp, grind =] theorem nsmul_toBase (n : ℕ) (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     (n • u).toBase = n • u.toBase := by rfl
+
 @[simp, grind =] theorem zsmul_toBase (n : ℤ) (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     (n • u).toBase = n • u.toBase := by rfl
 
@@ -465,6 +477,7 @@ def toBaseLinearEquiv : WeightedH2CapH01 x₀ x₁ a b ω ≃ₗ[ℝ] H2CapH01 x
 
 @[grind =] theorem toBaseLinearEquiv_apply (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     toBaseLinearEquiv u = u.toBase := by rfl
+
 @[grind =] theorem toBaseLinearEquiv_symm_apply (u : H2CapH01 x₀ x₁) :
     (toBaseLinearEquiv (a := a) (b := b) (ω := ω)).symm u = ofBase u := by rfl
 
@@ -564,6 +577,7 @@ private lemma norm_toBase_le_mul_norm (u : WeightedH2CapH01 x₀ x₁ a b ω) :
 def toH2CapH01CLM : WeightedH2CapH01 x₀ x₁ a b ω →L[ℝ] H2CapH01 x₀ x₁ :=
   LinearMap.mkContinuous toBaseLinearEquiv.toLinearMap
     (√((1 + (2 * (x₁ - x₀) + 2 * (x₁ - x₀) ^ 2) ^ 2) / a)) norm_toBase_le_mul_norm
+
 @[grind =] theorem toH2CapH01CLM_apply (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     toH2CapH01CLM u = u.toBase := by rfl
 
@@ -584,6 +598,7 @@ def ofH2CapH01CLM : H2CapH01 x₀ x₁ →L[ℝ] WeightedH2CapH01 x₀ x₁ a b 
     refine le_of_sq_le_sq ?_ (mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _))
     rw [mul_pow, Real.sq_sqrt (by positivity)]
     simpa only [← real_inner_self_eq_norm_sq, inner_def, toBase_ofBase] using hub
+
 @[grind =] theorem ofH2CapH01CLM_apply (u : H2CapH01 x₀ x₁) :
     (ofH2CapH01CLM (x₀ := x₀) (x₁ := x₁) (a := a) (b := b) (ω := ω)) u = ofBase u := by rfl
 
@@ -600,8 +615,10 @@ theorem toH2CapH01CLE_def :
       ContinuousLinearEquiv.equivOfInverse toH2CapH01CLM ofH2CapH01CLM
         (fun u ↦ by rw [toH2CapH01CLM_apply, ofH2CapH01CLM_apply, ofBase_toBase])
         (fun v ↦ by rw [ofH2CapH01CLM_apply, toH2CapH01CLM_apply, toBase_ofBase]) := by rfl
+
 @[grind =] theorem toH2CapH01CLE_apply (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     toH2CapH01CLE u = u.toBase := by rfl
+
 @[grind =] theorem toH2CapH01CLE_symm_apply (u : H2CapH01 x₀ x₁) :
     (toH2CapH01CLE (x₀ := x₀) (x₁ := x₁) (a := a) (b := b) (ω := ω)).symm u = ofBase u := by rfl
 
@@ -643,6 +660,7 @@ def lowerOrderL : WeightedH2CapH01 x₀ x₁ a b ω →L[ℝ] W1p0 volume ⟨Ioo
 /-- Definitional formula for `PaperLib.WeightedSobolevInterval.WeightedH2CapH01.lowerOrderL`. -/
 theorem lowerOrderL_def : lowerOrderL (x₀ := x₀) (x₁ := x₁) (a := a) (b := b) (ω := ω) =
     H2CapH01.lowerOrderL.comp toH2CapH01CLE.toContinuousLinearMap := by rfl
+
 @[grind =] theorem lowerOrderL_apply (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     lowerOrderL u = H2CapH01.lowerOrderL u.toBase := by rfl
 
@@ -654,6 +672,7 @@ def valL : WeightedH2CapH01 x₀ x₁ a b ω →L[ℝ] Lp ℝ 2 (volume.restrict
 /-- Definitional formula for `PaperLib.WeightedSobolevInterval.WeightedH2CapH01.valL`. -/
 theorem valL_def : valL (x₀ := x₀) (x₁ := x₁) (a := a) (b := b) (ω := ω) =
     H2CapH01.valL.comp toH2CapH01CLE.toContinuousLinearMap := by rfl
+
 @[simp, grind =] theorem valL_apply (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     valL u = H2CapH01.valL u.toBase := by rfl
 
@@ -665,6 +684,7 @@ def deriv1L : WeightedH2CapH01 x₀ x₁ a b ω →L[ℝ] Lp ℝ 2 (volume.restr
 /-- Definitional formula for `PaperLib.WeightedSobolevInterval.WeightedH2CapH01.deriv1L`. -/
 theorem deriv1L_def : deriv1L (x₀ := x₀) (x₁ := x₁) (a := a) (b := b) (ω := ω) =
     H2CapH01.deriv1L.comp toH2CapH01CLE.toContinuousLinearMap := by rfl
+
 @[simp, grind =] theorem deriv1L_apply (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     deriv1L u = H2CapH01.deriv1L u.toBase := by rfl
 
@@ -676,6 +696,7 @@ def deriv1L1 : WeightedH2CapH01 x₀ x₁ a b ω →L[ℝ] Lp ℝ 1 (volume.rest
 /-- Definitional formula for `PaperLib.WeightedSobolevInterval.WeightedH2CapH01.deriv1L1`. -/
 theorem deriv1L1_def : deriv1L1 (x₀ := x₀) (x₁ := x₁) (a := a) (b := b) (ω := ω) =
     H2CapH01.deriv1L1.comp toH2CapH01CLE.toContinuousLinearMap := by rfl
+
 @[simp, grind =] theorem deriv1L1_apply (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     deriv1L1 u = H2CapH01.deriv1L1 u.toBase := by rfl
 
@@ -687,6 +708,7 @@ def deriv2L : WeightedH2CapH01 x₀ x₁ a b ω →L[ℝ] Lp ℝ 2 (volume.restr
 /-- Definitional formula for `PaperLib.WeightedSobolevInterval.WeightedH2CapH01.deriv2L`. -/
 theorem deriv2L_def : deriv2L (x₀ := x₀) (x₁ := x₁) (a := a) (b := b) (ω := ω) =
     H2CapH01.deriv2L.comp toH2CapH01CLE.toContinuousLinearMap := by rfl
+
 @[simp, grind =] theorem deriv2L_apply (u : WeightedH2CapH01 x₀ x₁ a b ω) :
     deriv2L u = H2CapH01.deriv2L u.toBase := by rfl
 
@@ -941,12 +963,15 @@ def rieszRep :
 /-- Definitional formula for `PaperLib.WeightedSobolevInterval.WeightedH2CapH01.rieszRep`. -/
 theorem rieszRep_def : rieszRep (x₀ := x₀) (x₁ := x₁) (a := a) (b := b) (ω := ω) =
     (InnerProductSpace.toDual ℝ (WeightedH2CapH01 x₀ x₁ a b ω)).symm := by rfl
+
 @[simp, grind =] theorem inner_rieszRep_left (ℓ : StrongDual ℝ (WeightedH2CapH01 x₀ x₁ a b ω))
     (v : WeightedH2CapH01 x₀ x₁ a b ω) : ⟪rieszRep ℓ, v⟫_ℝ = ℓ v :=
   InnerProductSpace.toDual_symm_apply
+
 @[simp, grind =] theorem inner_rieszRep_right (u : WeightedH2CapH01 x₀ x₁ a b ω)
     (ℓ : StrongDual ℝ (WeightedH2CapH01 x₀ x₁ a b ω)) : ⟪u, rieszRep ℓ⟫_ℝ = ℓ u := by
   rw [real_inner_comm, inner_rieszRep_left]
+
 @[simp, grind =] theorem norm_rieszRep (ℓ : StrongDual ℝ (WeightedH2CapH01 x₀ x₁ a b ω)) :
     ‖rieszRep ℓ‖ = ‖ℓ‖ :=
   (rieszRep (x₀ := x₀) (x₁ := x₁) (a := a) (b := b) (ω := ω)).norm_map ℓ

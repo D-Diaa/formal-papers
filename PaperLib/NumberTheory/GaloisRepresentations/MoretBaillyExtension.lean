@@ -674,8 +674,11 @@ end PotentialAutomorphySynthesis
 section ConcreteWitnessesAndSharpness
 
 local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
+
 local instance instFactPrimeSeventeen : Fact (Nat.Prime 17) := ⟨by decide⟩
 
 /-- Concrete two-prime family `(3, 5)` on `Fin 2`. -/

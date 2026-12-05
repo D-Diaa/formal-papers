@@ -33,15 +33,18 @@ noncomputable def mvTotalSteenrodSq {σ : Type*} :
     MvPolynomial σ (ZMod 2) →ₐ[ZMod 2] Polynomial (MvPolynomial σ (ZMod 2)) :=
   MvPolynomial.aeval fun i ↦
     Polynomial.C (MvPolynomial.X i) + Polynomial.C (MvPolynomial.X i ^ 2) * Polynomial.X
+
 /-- Definitional equation for `mvTotalSteenrodSq`. -/
 lemma mvTotalSteenrodSq_def {σ : Type*} : mvTotalSteenrodSq (σ := σ) = MvPolynomial.aeval fun i ↦
     Polynomial.C (MvPolynomial.X i) + Polynomial.C (MvPolynomial.X i ^ 2) * Polynomial.X := rfl
+
 /-- Total Steenrod square on a polynomial variable: $\mathrm{Sq}_{\mathrm{tot}}(X_i) =
 X_i + X_i^2 t$. -/
 @[simp, grind =] theorem mvTotalSteenrodSq_X {σ : Type*} (i : σ) :
     mvTotalSteenrodSq (MvPolynomial.X i : MvPolynomial σ (ZMod 2)) =
       Polynomial.C (MvPolynomial.X i) + Polynomial.C (MvPolynomial.X i ^ 2) * Polynomial.X :=
   MvPolynomial.aeval_X _ i
+
 /-- Total Steenrod square fixes scalar polynomials:
 $\mathrm{Sq}_{\mathrm{tot}}(C(c)) = C(C(c))$. -/
 @[grind =] theorem mvTotalSteenrodSq_C {σ : Type*} (c : ZMod 2) :
@@ -49,18 +52,22 @@ $\mathrm{Sq}_{\mathrm{tot}}(C(c)) = C(C(c))$. -/
       Polynomial.C (MvPolynomial.C c) := by
   rw [mvTotalSteenrodSq_def, MvPolynomial.aeval_C]
   rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) c with rfl | rfl <;> simp
+
 /-- The $a$-th Steenrod square $\mathrm{Sq}^a$ extracting $[t^a]\,\mathrm{Sq}_{\mathrm{tot}}$. -/
 noncomputable def mvSteenrodSq {σ : Type*} (a : ℕ) :
     Module.End (ZMod 2) (MvPolynomial σ (ZMod 2)) :=
   ((Polynomial.lcoeff (MvPolynomial σ (ZMod 2)) a).restrictScalars (ZMod 2)).comp
     mvTotalSteenrodSq.toLinearMap
+
 /-- Definitional equation for `mvSteenrodSq`. -/
 lemma mvSteenrodSq_def {σ : Type*} (a : ℕ) : mvSteenrodSq (σ := σ) a =
     ((Polynomial.lcoeff (MvPolynomial σ (ZMod 2)) a).restrictScalars (ZMod 2)).comp
       mvTotalSteenrodSq.toLinearMap := rfl
+
 /-- Evaluation of `mvSteenrodSq a` as the degree-$a$ coefficient of `mvTotalSteenrodSq P`. -/
 theorem mvSteenrodSq_apply {σ : Type*} (a : ℕ) (P : MvPolynomial σ (ZMod 2)) :
     mvSteenrodSq a P = (mvTotalSteenrodSq P).coeff a := rfl
+
 /-- The zeroth Steenrod square acts as the identity on multivariate polynomials. -/
 @[simp, grind =] theorem mvSteenrodSq_zero_apply {σ : Type*} (P : MvPolynomial σ (ZMod 2)) :
     mvSteenrodSq 0 P = P := by
@@ -69,24 +76,29 @@ theorem mvSteenrodSq_apply {σ : Type*} (a : ℕ) (P : MvPolynomial σ (ZMod 2))
     (fun c ↦ by rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) c with rfl | rfl <;> simp)
     (fun i ↦ by simp)
   exact RingHom.congr_fun hhom P
+
 /-- As a linear endomorphism, $\mathrm{Sq}^0 = 1$. -/
 theorem mvSteenrodSq_zero_eq_one {σ : Type*} : mvSteenrodSq (σ := σ) 0 = 1 :=
   LinearMap.ext mvSteenrodSq_zero_apply
+
 /-- Action of $\mathrm{Sq}^a$ on the unit polynomial $1$. -/
 @[simp, grind =] theorem mvSteenrodSq_one {σ : Type*} (a : ℕ) :
     mvSteenrodSq a (1 : MvPolynomial σ (ZMod 2)) = if a = 0 then 1 else 0 := by
   rw [mvSteenrodSq_apply, map_one, Polynomial.coeff_one]
+
 /-- Action of $\mathrm{Sq}^a$ on a constant polynomial `MvPolynomial.C c`. -/
 @[simp, grind =] theorem mvSteenrodSq_C {σ : Type*} (a : ℕ) (c : ZMod 2) :
     mvSteenrodSq a (MvPolynomial.C c : MvPolynomial σ (ZMod 2)) =
       if a = 0 then MvPolynomial.C c else 0 := by
   rw [mvSteenrodSq_apply, mvTotalSteenrodSq_C, Polynomial.coeff_C]
+
 /-- Action of $\mathrm{Sq}^a$ on a single variable $X_i$. -/
 @[simp, grind =] theorem mvSteenrodSq_X {σ : Type*} (a : ℕ) (i : σ) :
     mvSteenrodSq a (MvPolynomial.X i : MvPolynomial σ (ZMod 2)) =
       if a = 0 then MvPolynomial.X i else if a = 1 then MvPolynomial.X i ^ 2 else 0 := by
   rw [mvSteenrodSq_apply, mvTotalSteenrodSq_X, Polynomial.coeff_add, Polynomial.coeff_C,
     Polynomial.coeff_C_mul_X]; rcases a with _ | _ | a <;> simp
+
 /-- Action of $\mathrm{Sq}^a$ on a variable power $X_i^m$:
 $\mathrm{Sq}^a(X_i^m) = \binom{m}{a} X_i^{m + a}$. -/
 @[simp low, grind =] theorem mvSteenrodSq_X_pow {σ : Type*} (a : ℕ) (i : σ) (m : ℕ) :
@@ -109,6 +121,7 @@ $\mathrm{Sq}^a(X_i^m) = \binom{m}{a} X_i^{m + a}$. -/
   split_ifs with ham
   · rfl
   · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, zero_smul]
+
 /-- Action of $\mathrm{Sq}^a$ on a $2$-power $X_i^{2^d}$. -/
 @[simp high, grind =] theorem mvSteenrodSq_X_two_pow {σ : Type*} (a : ℕ) (i : σ) (d : ℕ) :
     mvSteenrodSq a (MvPolynomial.X i ^ (2 ^ d) : MvPolynomial σ (ZMod 2)) =
@@ -124,40 +137,50 @@ $\mathrm{Sq}^a(X_i^m) = \binom{m}{a} X_i^{m + a}$. -/
   · subst ha0
     rw [ite_eq_left rfl, ite_eq_right (Nat.ne_of_gt hpos).symm, mul_zero, add_zero, ite_eq_left rfl]
   · rw [ite_eq_right ha0, zero_add]; split_ifs <;> simp
+
 /-- Cartan formula $\mathrm{Sq}^a(P Q) = \sum_{i=0}^a \mathrm{Sq}^i(P)\,\mathrm{Sq}^{a-i}(Q)$. -/
 theorem mvSteenrodSq_mul {σ : Type*} (a : ℕ) (P Q : MvPolynomial σ (ZMod 2)) :
     mvSteenrodSq a (P * Q) =
       ∑ i ∈ Finset.range (a + 1), mvSteenrodSq i P * mvSteenrodSq (a - i) Q := by
   rw [mvSteenrodSq_apply, map_mul, Polynomial.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]; rfl
+
 /-- Iterated Steenrod word endomorphism $\mathrm{Sq}^A$ on $(\mathbb{Z}/2\mathbb{Z})[X_i]$. -/
 noncomputable def mvSteenrodWord {σ : Type*} :
     List ℕ → Module.End (ZMod 2) (MvPolynomial σ (ZMod 2))
   | [] => 1 | a :: A' => mvSteenrodSq a ∘ₗ mvSteenrodWord A'
+
 /-- Definitional equation for `mvSteenrodWord`. -/
 lemma mvSteenrodWord_def {σ : Type*} (A : List ℕ) : mvSteenrodWord (σ := σ) A =
     match A with | [] => 1 | a :: A' => mvSteenrodSq a ∘ₗ mvSteenrodWord A' := by cases A <;> rfl
+
 /-- The empty word acts as the identity endomorphism. -/
 @[simp, grind =] theorem mvSteenrodWord_nil {σ : Type*} : mvSteenrodWord (σ := σ) [] = 1 := rfl
+
 /-- Cons recursion for `mvSteenrodWord` as linear-map composition. -/
 @[simp, grind =] theorem mvSteenrodWord_cons {σ : Type*} (a : ℕ) (A' : List ℕ) :
     mvSteenrodWord (σ := σ) (a :: A') = mvSteenrodSq a ∘ₗ mvSteenrodWord A' := rfl
+
 /-- Word concatenation corresponds to composition of `mvSteenrodWord` endomorphisms. -/
 @[simp, grind =] theorem mvSteenrodWord_append {σ : Type*} (A B : List ℕ) :
     mvSteenrodWord (σ := σ) (A ++ B) = mvSteenrodWord A ∘ₗ mvSteenrodWord B := by
   induction A with
   | nil => exact LinearMap.ext fun _ ↦ rfl
   | cons a A' ih => rw [List.cons_append, mvSteenrodWord_cons, mvSteenrodWord_cons, ih]; rfl
+
 /-- Applying the empty Steenrod word fixes every polynomial $P$. -/
 theorem mvSteenrodWord_nil_apply {σ : Type*} (P : MvPolynomial σ (ZMod 2)) :
     mvSteenrodWord [] P = P := rfl
+
 /-- Pointwise cons evaluation of `mvSteenrodWord`. -/
 theorem mvSteenrodWord_cons_apply {σ : Type*} (a : ℕ) (A' : List ℕ) (P : MvPolynomial σ (ZMod 2)) :
     mvSteenrodWord (a :: A') P = mvSteenrodSq a (mvSteenrodWord A' P) := rfl
+
 /-- Pointwise concatenation evaluation of `mvSteenrodWord`. -/
 theorem mvSteenrodWord_append_apply {σ : Type*} (A B : List ℕ) (P : MvPolynomial σ (ZMod 2)) :
     mvSteenrodWord (A ++ B) P = mvSteenrodWord A (mvSteenrodWord B P) := by
   rw [mvSteenrodWord_append, LinearMap.comp_apply]
+
 private lemma mvSteenrodSq_algHom_of_X {σ τ : Type*}
     (φ : MvPolynomial σ (ZMod 2) →ₐ[ZMod 2] MvPolynomial τ (ZMod 2))
     (hX : ∀ i : σ, mvTotalSteenrodSq (φ (MvPolynomial.X i)) =
@@ -168,11 +191,13 @@ private lemma mvSteenrodSq_algHom_of_X {σ τ : Type*}
   simp only [AlgHom.comp_apply] at hP; rw [mvSteenrodSq_apply, hP]
   change (Polynomial.map φ.toRingHom (mvTotalSteenrodSq P)).coeff a = φ (mvSteenrodSq a P)
   rw [Polynomial.coeff_map, ← mvSteenrodSq_apply]; rfl
+
 /-- Naturality of `mvSteenrodSq` under variable renaming `MvPolynomial.rename f`. -/
 @[simp, grind =] theorem mvSteenrodSq_rename {σ τ : Type*} (f : σ → τ) (a : ℕ)
     (P : MvPolynomial σ (ZMod 2)) :
     mvSteenrodSq a (MvPolynomial.rename f P) = MvPolynomial.rename f (mvSteenrodSq a P) :=
   mvSteenrodSq_algHom_of_X (MvPolynomial.rename f) (fun i ↦ by simp) a P
+
 /-- Naturality of `mvSteenrodWord` under variable renaming `MvPolynomial.rename f`. -/
 @[simp, grind =] theorem mvSteenrodWord_rename {σ τ : Type*} (f : σ → τ) (A : List ℕ)
     (P : MvPolynomial σ (ZMod 2)) :
@@ -181,6 +206,7 @@ private lemma mvSteenrodSq_algHom_of_X {σ τ : Type*}
   | nil => rfl
   | cons a A' ih =>
     rw [mvSteenrodWord_cons_apply, mvSteenrodWord_cons_apply, ih, mvSteenrodSq_rename]
+
 /-- Evaluating variables to variables or $0$ commutes with `mvSteenrodSq`. -/
 theorem mvSteenrodSq_aeval_of_eq_X_or_zero {σ τ : Type*} (g : σ → MvPolynomial τ (ZMod 2))
     (hg : ∀ i : σ, (∃ j : τ, g i = MvPolynomial.X j) ∨ g i = 0) (a : ℕ)
@@ -190,6 +216,7 @@ theorem mvSteenrodSq_aeval_of_eq_X_or_zero {σ τ : Type*} (g : σ → MvPolynom
   rw [MvPolynomial.aeval_X]; rcases hg i with ⟨j, hj⟩ | hz
   · rw [hj, mvTotalSteenrodSq_X]
   · rw [hz, map_zero, zero_pow (by decide), map_zero, zero_mul, add_zero]
+
 /-- Evaluating variables to variables or $0$ commutes with `mvSteenrodWord`. -/
 theorem mvSteenrodWord_aeval_of_eq_X_or_zero {σ τ : Type*} (g : σ → MvPolynomial τ (ZMod 2))
     (hg : ∀ i : σ, (∃ j : τ, g i = MvPolynomial.X j) ∨ g i = 0) (A : List ℕ)
@@ -200,22 +227,27 @@ theorem mvSteenrodWord_aeval_of_eq_X_or_zero {σ τ : Type*} (g : σ → MvPolyn
   | cons a A' ih =>
     rw [mvSteenrodWord_cons_apply, mvSteenrodWord_cons_apply, ih,
       mvSteenrodSq_aeval_of_eq_X_or_zero g hg a]
+
 /-- Bullett–Macdonald polynomial $F_{m, N}(s, t) \in (\mathbb{Z}/2\mathbb{Z})[s, t]$. -/
 noncomputable def bullettMacdonaldPoly (m N : ℕ) : MvPolynomial (Fin 2) (ZMod 2) :=
   ∑ q ∈ Finset.range (N + 1), ((m.choose q : ZMod 2) * ((m + q).choose (N - q) : ZMod 2)) •
     (MvPolynomial.X 1 ^ (2 * q) * MvPolynomial.X 0 ^ (N - q) *
       (MvPolynomial.X 0 + MvPolynomial.X 1) ^ (N - q))
+
 /-- Definitional equation for `bullettMacdonaldPoly`. -/
 lemma bullettMacdonaldPoly_def (m N : ℕ) : bullettMacdonaldPoly m N = ∑ q ∈ Finset.range (N + 1),
     ((m.choose q : ZMod 2) * ((m + q).choose (N - q) : ZMod 2)) •
       (MvPolynomial.X 1 ^ (2 * q) * MvPolynomial.X 0 ^ (N - q) *
         (MvPolynomial.X 0 + MvPolynomial.X 1) ^ (N - q)) := rfl
+
 /-- At $N = 0$, the Bullett–Macdonald polynomial $F_{m, 0}$ equals $1$. -/
 @[simp, grind =] theorem bullettMacdonaldPoly_zero_right (m : ℕ) :
     bullettMacdonaldPoly m 0 = 1 := by simp [bullettMacdonaldPoly_def]
+
 private noncomputable def mvSteenrodTwist {σ R : Type*} [CommSemiring R] (u : R) :
     MvPolynomial σ R →ₐ[R] MvPolynomial σ R :=
   MvPolynomial.aeval fun i ↦ MvPolynomial.X i + MvPolynomial.C u * MvPolynomial.X i ^ 2
+
 private lemma mvSteenrodTwist_comp_eq {σ R : Type*} [CommSemiring R] [CharP R 2]
     {u v u' v' : R} (hadd : u + v = u' + v') (hmul : u * v ^ 2 = u' * v' ^ 2) :
     (mvSteenrodTwist (σ := σ) v).comp (mvSteenrodTwist u) =
@@ -228,6 +260,7 @@ private lemma mvSteenrodTwist_comp_eq {σ R : Type*} [CommSemiring R] [CharP R 2
     simp only [mvSteenrodTwist, MvPolynomial.aeval_X, map_add, map_mul, map_pow,
       MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq, CharTwo.add_sq]; ring
   simp only [AlgHom.comp_apply, expand, hadd, hmul]
+
 private lemma mvSteenrodTwist_map_C {σ : Type*}
     (u : MvPolynomial (Fin 2) (ZMod 2)) (P : MvPolynomial σ (ZMod 2)) (M : ℕ) :
     mvSteenrodTwist u (MvPolynomial.map MvPolynomial.C P) =
@@ -248,6 +281,7 @@ private lemma mvSteenrodTwist_map_C {σ : Type*}
     rw [← map_pow MvPolynomial.C, mul_comm, ← mvSteenrodSq_apply]]
   exact Finset.sum_subset Finset.subset_union_right fun q _ hnot ↦ by
     rw [show mvSteenrodSq q P = 0 from Polynomial.notMem_support_iff.mp hnot, map_zero, mul_zero]
+
 private lemma sum_steenrodTwist_eq_range {σ M : Type*} [AddCommMonoid M] [Module (ZMod 2) M]
     (π : MvPolynomial (Fin 2) (ZMod 2) →ₗ[ZMod 2] M) (P : MvPolynomial σ (ZMod 2)) (ν : σ →₀ ℕ)
     (N : ℕ) {u v u' v' : MvPolynomial (Fin 2) (ZMod 2)} (hadd : u + v = u' + v')
@@ -287,6 +321,7 @@ private lemma sum_steenrodTwist_eq_range {σ M : Type*} [AddCommMonoid M] [Modul
     (MvPolynomial.map MvPolynomial.C P)
   simpa only [AlgHom.comp_apply, heval u v (fun q r h ↦ (hz q r h).1),
     heval u' v' (fun q r h ↦ (hz q r h).2)] using congrArg (fun Z ↦ π (Z.coeff ν)) hcomp
+
 /-- Swap symmetry of the Bullett–Macdonald polynomial: $F_{m, N}(t, s) = F_{m, N}(s, t)$. -/
 theorem bullettMacdonaldPoly_swap (m N : ℕ) :
     MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) (bullettMacdonaldPoly m N) =
@@ -323,6 +358,7 @@ theorem bullettMacdonaldPoly_swap (m N : ℕ) :
     simp only [s₀, t₀, map_mul, map_pow, map_add, MvPolynomial.rename_X, Equiv.swap_apply_left,
       Equiv.swap_apply_right]; rw [add_comm (MvPolynomial.X 1)]
   rw [hswap, ← hform s₀ t₀, bullettMacdonaldPoly_def, ← hform t₀ s₀]; exact hId.symm
+
 /-- Mod-$2$ Lucas vanishing $\binom{2^T - 1 - k}{k} \equiv 0 \pmod 2$ ($1 \le k < 2^T$). -/
 theorem choose_two_pow_sub_one_sub_zmod_two {T k : ℕ} (hk1 : 1 ≤ k) (hk2 : k < 2 ^ T) :
     ((2 ^ T - 1 - k).choose k : ZMod 2) = 0 := by
@@ -339,6 +375,7 @@ theorem choose_two_pow_sub_one_sub_zmod_two {T k : ℕ} (hk1 : 1 ≤ k) (hk2 : k
         ih (by omega) (by omega), mul_zero]
     · rw [(by omega : (2 ^ (T + 1) - 1 - k) % 2 = 0), hk1', Nat.choose_zero_succ,
         Nat.cast_zero, zero_mul]
+
 /-- Mod-$2$ dyadic periodicity $\binom{2^T + u}{v} \equiv \binom{u}{v} \pmod 2$ ($v < 2^T$). -/
 theorem choose_two_pow_add_zmod_two {T u v : ℕ} (hv : v < 2 ^ T) :
     ((2 ^ T + u).choose v : ZMod 2) = (u.choose v : ZMod 2) := by
@@ -349,6 +386,7 @@ theorem choose_two_pow_add_zmod_two {T u v : ℕ} (hv : v < 2 ^ T) :
         (1 + Polynomial.X) ^ u + Polynomial.X ^ (2 ^ T) * (1 + Polynomial.X) ^ u)
   rwa [Polynomial.coeff_one_add_X_pow, Polynomial.coeff_add, Polynomial.coeff_one_add_X_pow,
     Polynomial.coeff_X_pow_mul', ite_eq_right (by omega), add_zero] at hc
+
 private lemma coeff_X_pow_mul_add_pow (e₀ e₁ A B E : ℕ) :
     ((MvPolynomial.X 0 ^ A * MvPolynomial.X 1 ^ B *
       (MvPolynomial.X 0 + MvPolynomial.X 1) ^ E : MvPolynomial (Fin 2) (ZMod 2))).coeff
@@ -369,6 +407,7 @@ private lemma coeff_X_pow_mul_add_pow (e₀ e₁ A B E : ℕ) :
     MvPolynomial.monomial_mul_monomial, one_mul, MvPolynomial.smul_monomial, smul_eq_mul, mul_one,
     MvPolynomial.coeff_monomial]
   exact if_congr (by rw [Finsupp.ext_iff, Fin.forall_fin_two]; simp) rfl rfl
+
 /-- **Multivariate Steenrod Adem relation**: for $0 < a < 2 b$ and any polynomial
 $P \in (\mathbb{Z}/2\mathbb{Z})[X_i]_{i \in \sigma}$, $\mathrm{Sq}^a(\mathrm{Sq}^b(P)) =
 \sum_{c=0}^{\lfloor a/2 \rfloor} c_{\mathrm{Adem}}(a, b, c)\,
@@ -433,12 +472,14 @@ theorem mvSteenrodSq_adem {σ : Type*} {a b : ℕ} (ha : 0 < a) (hab : a < 2 * b
     rw [ite_eq_left ⟨by omega, by omega⟩, MvPolynomial.coeff_smul, smul_eq_mul, mul_comm]
   · intro c _ hc_not
     rw [ite_eq_right (fun h ↦ hc_not (Finset.mem_range.mpr (by omega))), mul_zero]
+
 /-- Operator-level Adem relation on `mvSteenrodSq` for $0 < a < 2 b$. -/
 theorem mvSteenrodSq_comp_adem {σ : Type*} {a b : ℕ} (ha : 0 < a) (hab : a < 2 * b) :
     mvSteenrodSq (σ := σ) a ∘ₗ mvSteenrodSq b =
       ∑ c ∈ Finset.range (a / 2 + 1),
         ademCoeff a b c • (mvSteenrodSq (a + b - c) ∘ₗ mvSteenrodSq c) :=
   LinearMap.ext fun P ↦ by simp [mvSteenrodSq_adem ha hab P]
+
 /-- Word-level Adem relation inside `mvSteenrodWord` for $0 < a < 2 b$. -/
 theorem mvSteenrodWord_adem {σ : Type*} {a b : ℕ} (ha : 0 < a) (hab : a < 2 * b) (A B : List ℕ) :
     mvSteenrodWord (σ := σ) (A ++ [a, b] ++ B) =
@@ -448,6 +489,7 @@ theorem mvSteenrodWord_adem {σ : Type*} {a b : ℕ} (ha : 0 < a) (hab : a < 2 *
   simp only [List.append_assoc, mvSteenrodWord_append_apply, mvSteenrodWord_cons_apply,
     LinearMap.sum_apply, LinearMap.smul_apply]
   rw [mvSteenrodSq_adem ha hab, map_sum]; exact Finset.sum_congr rfl fun c _ ↦ map_smul _ _ _
+
 /-- **Numerical mod-$2$ Adem binomial identity**: for all $m \in \mathbb{N}$ and $0 < a < 2 b$,
 $\binom{m}{b} \binom{m + b}{a} \equiv \sum_{c=0}^{\lfloor a/2 \rfloor} c_{\mathrm{Adem}}(a, b, c)
 \binom{m}{c} \binom{m + c}{a + b - c} \pmod 2$. -/
@@ -463,6 +505,7 @@ theorem choose_mul_choose_eq_sum_ademCoeff (m : ℕ) {a b : ℕ} (ha : 0 < a) (h
     MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial, ↓reduceIte] at hc
   rw [hc]; refine Finset.sum_congr rfl fun c hc_mem ↦ ?_
   rw [Finset.mem_range] at hc_mem; rw [ite_eq_left (by congr 1; omega)]
+
 /-- Dyadic-shift bridge between multivariate Steenrod Adem relations and Kudo–Araki–May
 coefficients: for $2 s < r$ and $r + s < M$,
 $\mathrm{Sq}^{2 M - r}(\mathrm{Sq}^{M - s}(P)) = \sum_{j=0}^{r+s} c_{\mathrm{KA}}(r, s, j)\,
@@ -509,9 +552,11 @@ section SerreTriangularity
 /-- Length-$k$ sequences $A \in \mathrm{List}(\mathbb{N})$ satisfying $2 a_{r+1} \le a_r$. -/
 def AdmissibleChainWord (k : ℕ) : Type :=
   {A : List ℕ // A.length = k ∧ A.IsChain (IsAdmissibleStep 2)}
+
 /-- `AdmissibleChainWord k` has decidable equality. -/
 instance instDecidableEqAdmissibleChainWord (k : ℕ) : DecidableEq (AdmissibleChainWord k) :=
   inferInstanceAs (DecidableEq {A : List ℕ // A.length = k ∧ A.IsChain (IsAdmissibleStep 2)})
+
 /-- For $1 \le k$, `AdmissibleChainWord k` is nontrivial. -/
 theorem nontrivial_admissibleChainWord {k : ℕ} (hk : 1 ≤ k) :
     Nontrivial (AdmissibleChainWord k) := by
@@ -529,19 +574,25 @@ theorem nontrivial_admissibleChainWord {k : ℕ} (hk : 1 ≤ k) :
   simp only [List.replicate_succ, doublingPrefix_succ, List.head?_cons, Option.some.injEq,
     mul_one] at hhead
   exact absurd hhead.symm (Nat.ne_of_gt (Nat.two_pow_pos m))
+
 /-- Typeclass witness: for nonzero $k$, `AdmissibleChainWord k` is nontrivial. -/
 instance instNontrivialAdmissibleChainWord {k : ℕ} [NeZero k] :
     Nontrivial (AdmissibleChainWord k) :=
   nontrivial_admissibleChainWord (Nat.one_le_iff_ne_zero.mpr (NeZero.ne k))
+
 /-- Serre block size $\alpha_r(A) = a_{r+1} - 2 a_{r+2}$ (`A.getD r 0 - 2 * A.getD (r + 1) 0`). -/
 def serreAlpha (A : List ℕ) (r : ℕ) : ℕ := A.getD r 0 - 2 * A.getD (r + 1) 0
+
 /-- Definitional equation for `serreAlpha`. -/
 lemma serreAlpha_def (A : List ℕ) (r : ℕ) :
     serreAlpha A r = A.getD r 0 - 2 * A.getD (r + 1) 0 := rfl
+
 private lemma getD_eq_zero_of_le {A : List ℕ} {r : ℕ} (hr : A.length ≤ r) : A.getD r 0 = 0 := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none hr, Option.getD_none]
+
 private lemma getD_eq_getElem {A : List ℕ} {r : ℕ} (hr : r < A.length) : A.getD r 0 = A[r] := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr, Option.getD_some]
+
 /-- The sum of Serre block sizes $\sum_{r < |A|} \alpha_r(A)$ is at most $\deg(A)$. -/
 theorem sum_serreAlpha_le_multiIndexDegree (A : List ℕ) :
     ∑ r ∈ Finset.range A.length, serreAlpha A r ≤ multiIndexDegree A := by
@@ -552,6 +603,7 @@ theorem sum_serreAlpha_le_multiIndexDegree (A : List ℕ) :
       rw [List.length_cons, Finset.sum_range_succ', multiIndexDegree_cons, ← ih]
       simp [List.getD_eq_getElem?_getD, add_comm]
   rw [← hsum]; exact Finset.sum_le_sum fun r _ ↦ Nat.sub_le _ _
+
 /-- **Serre's dyadic telescoping identity**: when `A.IsChain (IsAdmissibleStep 2)`, for every
 $m \in \mathbb{N}$, $\sum_{r = m}^{|A| - 1} \alpha_r(A)\, 2^{r - m} = A_m$. -/
 theorem sum_Ico_serreAlpha_mul_two_pow {A : List ℕ}
@@ -581,34 +633,43 @@ theorem sum_Ico_serreAlpha_mul_two_pow {A : List ℕ}
   rcases le_or_gt m A.length with hm | hm
   · exact aux (A.length - m) m (by omega)
   · rw [Finset.Ico_eq_empty (by omega), Finset.sum_empty, getD_eq_zero_of_le (by omega)]
+
 /-- Cumulative Serre block offset $\sum_{j < r} \alpha_j(A)$. -/
 def serreBlockOffset (A : List ℕ) (r : ℕ) : ℕ := ∑ j ∈ Finset.range r, serreAlpha A j
+
 /-- Definitional equation for `serreBlockOffset`. -/
 lemma serreBlockOffset_def (A : List ℕ) (r : ℕ) :
     serreBlockOffset A r = ∑ j ∈ Finset.range r, serreAlpha A j := rfl
+
 /-- At block index $0$, the cumulative Serre block offset is $0$. -/
 @[simp, grind =] theorem serreBlockOffset_zero (A : List ℕ) : serreBlockOffset A 0 = 0 := by
   simp [serreBlockOffset_def]
+
 /-- Successor recursion for `serreBlockOffset`. -/
 @[simp, grind =] theorem serreBlockOffset_succ (A : List ℕ) (r : ℕ) :
     serreBlockOffset A (r + 1) = serreBlockOffset A r + serreAlpha A r := by
   rw [serreBlockOffset_def, Finset.sum_range_succ, ← serreBlockOffset_def]
+
 /-- Monotonicity of `serreBlockOffset` in the block index $r$. -/
 theorem serreBlockOffset_mono {A : List ℕ} {r₁ r₂ : ℕ} (hr : r₁ ≤ r₂) :
     serreBlockOffset A r₁ ≤ serreBlockOffset A r₂ :=
   Finset.sum_le_sum_of_subset (Finset.range_mono hr)
+
 /-- The $r$-th Serre variable block $V_r \subseteq \mathrm{Fin}\;n$. -/
 def serreBlock (n : ℕ) (A : List ℕ) (r : ℕ) : Finset (Fin n) :=
   Finset.univ.filter fun i : Fin n ↦
     serreBlockOffset A r ≤ i.1 ∧ i.1 < serreBlockOffset A (r + 1)
+
 /-- Definitional equation for `serreBlock`. -/
 lemma serreBlock_def (n : ℕ) (A : List ℕ) (r : ℕ) : serreBlock n A r =
     Finset.univ.filter fun i : Fin n ↦
       serreBlockOffset A r ≤ i.1 ∧ i.1 < serreBlockOffset A (r + 1) := rfl
+
 /-- Membership characterization of the $r$-th Serre variable block `serreBlock n A r`. -/
 @[simp, grind =] theorem mem_serreBlock_iff {n : ℕ} {A : List ℕ} {r : ℕ} {i : Fin n} :
     i ∈ serreBlock n A r ↔ serreBlockOffset A r ≤ i.1 ∧ i.1 < serreBlockOffset A (r + 1) := by
   simp [serreBlock_def]
+
 /-- Distinct Serre blocks $V_{r_1}$ and $V_{r_2}$ ($r_1 \ne r_2$) are disjoint. -/
 theorem disjoint_serreBlock {n : ℕ} {A : List ℕ} {r₁ r₂ : ℕ} (hne : r₁ ≠ r₂) :
     Disjoint (serreBlock n A r₁) (serreBlock n A r₂) := by
@@ -617,6 +678,7 @@ theorem disjoint_serreBlock {n : ℕ} {A : List ℕ} {r₁ r₂ : ℕ} (hne : r�
   · have := serreBlockOffset_mono (A := A) (by omega : r₁ + 1 ≤ r₂); omega
   · exact hne rfl
   · have := serreBlockOffset_mono (A := A) (by omega : r₂ + 1 ≤ r₁); omega
+
 /-- When $\deg(A) \le n$, each block $V_r$ ($r < |A|$) has cardinality $|V_r| = \alpha_r(A)$. -/
 theorem card_serreBlock {n : ℕ} {A : List ℕ} (hn : multiIndexDegree A ≤ n) {r : ℕ}
     (hr : r < A.length) : (serreBlock n A r).card = serreAlpha A r := by
@@ -631,25 +693,30 @@ theorem card_serreBlock {n : ℕ} {A : List ℕ} (hn : multiIndexDegree A ≤ n)
   rw [Finset.mem_range] at hj
   exact ⟨⟨serreBlockOffset A r + j, by omega⟩, by rw [mem_serreBlock_iff]; dsimp only; omega,
     by dsimp only; omega⟩
+
 /-- Serre's dyadic monomial exponent $\mu_A \in \mathrm{Fin}\;n \to_0 \mathbb{N}$ assigning
 exponent $2^{r+1}$ to $V_r$ ($0 \le r < |A|$) and exponent $1$ to remaining variables. -/
 noncomputable def serreExponent (n : ℕ) (A : List ℕ) : Fin n →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i ↦
     2 ^ ((Finset.range A.length).sup fun r ↦
       if i.1 < serreBlockOffset A (r + 1) ∧ serreBlockOffset A r ≤ i.1 then r + 1 else 0)
+
 /-- Definitional equation for `serreExponent`. -/
 lemma serreExponent_def (n : ℕ) (A : List ℕ) :
     serreExponent n A = Finsupp.equivFunOnFinite.symm fun i ↦
       2 ^ ((Finset.range A.length).sup fun r ↦
         if i.1 < serreBlockOffset A (r + 1) ∧ serreBlockOffset A r ≤ i.1 then r + 1 else 0) := rfl
+
 /-- Coordinate evaluation formula for `serreExponent n A` at `i : Fin n`. -/
 @[simp, grind =] theorem serreExponent_apply (n : ℕ) (A : List ℕ) (i : Fin n) :
     serreExponent n A i =
       2 ^ ((Finset.range A.length).sup fun r ↦
         if i.1 < serreBlockOffset A (r + 1) ∧ serreBlockOffset A r ≤ i.1 then r + 1 else 0) := rfl
+
 private def serreLevel (A : List ℕ) (m : ℕ) : ℕ :=
   (Finset.range A.length).sup fun r ↦
     if m < serreBlockOffset A (r + 1) ∧ serreBlockOffset A r ≤ m then r + 1 else 0
+
 private lemma serreLevel_of_interval {A : List ℕ} {r m : ℕ} (hr : r < A.length)
     (hlo : serreBlockOffset A r ≤ m) (hhi : m < serreBlockOffset A (r + 1)) :
     serreLevel A m = r + 1 := by
@@ -663,11 +730,13 @@ private lemma serreLevel_of_interval {A : List ℕ} {r m : ℕ} (hr : r < A.leng
       (f := fun r ↦ if m < serreBlockOffset A (r + 1) ∧ serreBlockOffset A r ≤ m then r + 1 else 0)
       (Finset.mem_range.mpr hr)
     rwa [ite_eq_left ⟨hhi, hlo⟩] at hle
+
 /-- Every variable in $V_r$ ($r < |A|$) receives exponent $2^{r+1}$ in `serreExponent n A`. -/
 theorem serreExponent_apply_of_mem_serreBlock {n : ℕ} {A : List ℕ} {r : ℕ} (hr : r < A.length)
     {i : Fin n} (hi : i ∈ serreBlock n A r) : serreExponent n A i = 2 ^ (r + 1) := by
   rw [mem_serreBlock_iff] at hi; rw [serreExponent_apply]
   exact congrArg (2 ^ ·) (serreLevel_of_interval hr hi.1 hi.2)
+
 /-- Every variable with $i \ge \mathrm{serreBlockOffset}\;A\;|A|$ receives exponent $1$. -/
 theorem serreExponent_apply_of_ge {n : ℕ} {A : List ℕ} {i : Fin n}
     (hi : serreBlockOffset A A.length ≤ i.1) : serreExponent n A i = 1 := by
@@ -675,22 +744,28 @@ theorem serreExponent_apply_of_ge {n : ℕ} {A : List ℕ} {i : Fin n}
   have hrlt := Finset.mem_range.mp hr
   have := serreBlockOffset_mono (A := A) (by omega : r + 1 ≤ A.length)
   exact le_of_eq (ite_eq_right (by omega))
+
 /-- Fundamental degree-$n$ product $u_n = \prod_{i : \mathrm{Fin}\;n} X_i$. -/
 noncomputable def mvFundamentalProd (n : ℕ) : MvPolynomial (Fin n) (ZMod 2) :=
   ∏ i : Fin n, MvPolynomial.X i
+
 /-- Definitional equation for `mvFundamentalProd`. -/
 lemma mvFundamentalProd_def (n : ℕ) : mvFundamentalProd n = ∏ i : Fin n, MvPolynomial.X i := rfl
+
 private noncomputable def dyadicExp {n : ℕ} (d : Fin n → ℕ) : Fin n →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i ↦ 2 ^ d i
+
 private lemma prod_X_pow_eq_monomial {n : ℕ} (f : Fin n → ℕ) :
     (∏ i : Fin n, (MvPolynomial.X i : MvPolynomial (Fin n) (ZMod 2)) ^ f i) =
       MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm f) 1 := by
   rw [MvPolynomial.monomial_eq, map_one, one_mul, Finsupp.prod]
   symm; refine Finset.prod_subset (Finset.subset_univ _) fun i _ hi ↦ ?_
   rw [Finsupp.mem_support_iff, not_not] at hi; rw [hi, pow_zero]
+
 private lemma mvFundamentalProd_eq_monomial (n : ℕ) :
     mvFundamentalProd n = MvPolynomial.monomial (dyadicExp (0 : Fin n → ℕ)) 1 := by
   rw [mvFundamentalProd_def, dyadicExp, ← prod_X_pow_eq_monomial]; simp
+
 private lemma mvSteenrodSq_monomial_dyadicExp {n : ℕ} (b : ℕ) (d : Fin n → ℕ) :
     mvSteenrodSq b (MvPolynomial.monomial (dyadicExp d) 1) =
       ∑ S : Finset (Fin n), if ∑ i ∈ S, 2 ^ d i = b then
@@ -721,9 +796,11 @@ private lemma mvSteenrodSq_monomial_dyadicExp {n : ℕ} (b : ℕ) (d : Fin n →
   rw [hcomb]; by_cases heq : ∑ i ∈ S, 2 ^ d i = b
   · subst heq; simp
   · rw [ite_eq_right (Ne.symm heq), ite_eq_right heq, mul_zero]
+
 private noncomputable def revWord {n : ℕ} :
     List ℕ → Module.End (ZMod 2) (MvPolynomial (Fin n) (ZMod 2))
   | [] => 1 | b :: R => revWord R ∘ₗ mvSteenrodSq b
+
 private lemma mvSteenrodWord_eq_revWord_reverse {n : ℕ} (B : List ℕ) :
     mvSteenrodWord (σ := Fin n) B = revWord B.reverse := by
   have happ : ∀ R₁ R₂ : List ℕ, revWord (n := n) (R₁ ++ R₂) = revWord R₂ ∘ₗ revWord R₁ := by
@@ -731,6 +808,7 @@ private lemma mvSteenrodWord_eq_revWord_reverse {n : ℕ} (B : List ℕ) :
       rw [List.cons_append, revWord, revWord, ihR]; rfl
   induction B with | nil => rfl | cons a B' ih =>
     rw [List.reverse_cons, happ, mvSteenrodWord_cons, ih]; rfl
+
 private lemma coeff_revWord_eq_zero_of_lt {n : ℕ} :
     ∀ (R : List ℕ) (d lvl : Fin n → ℕ), (∃ i, d i + R.length < lvl i) →
       (revWord R (MvPolynomial.monomial (dyadicExp d) 1)).coeff (dyadicExp lvl) = 0
@@ -747,6 +825,7 @@ private lemma coeff_revWord_eq_zero_of_lt {n : ℕ} :
     · refine coeff_revWord_eq_zero_of_lt R _ lvl ⟨i, ?_⟩
       rw [List.length_cons] at hi; split_ifs <;> omega
     · simp
+
 private lemma coeff_revWord_cons_step {n : ℕ} (b : ℕ) (R : List ℕ) (d lvl : Fin n → ℕ) :
     let S₀ := Finset.univ.filter fun i : Fin n ↦ lvl i = d i + R.length + 1
     ((revWord (b :: R) (MvPolynomial.monomial (dyadicExp d) 1)).coeff (dyadicExp lvl) ≠ 0 →
@@ -785,6 +864,7 @@ private lemma coeff_revWord_cons_step {n : ℕ} (b : ℕ) (R : List ℕ) (d lvl 
       have hle := Finset.single_le_sum (f := fun j : Fin n ↦ 2 ^ d j) (fun _ _ ↦ Nat.zero_le _) hi
       omega
     · exact hvanish S hsub
+
 private lemma canon_step_sum {n : ℕ} {A : List ℕ} (hA : A.IsChain (IsAdmissibleStep 2))
     (hn : multiIndexDegree A ≤ n) (m : ℕ) :
     let d : Fin n → ℕ := fun i ↦ serreLevel A i.1 - (m + 1)
@@ -814,6 +894,7 @@ private lemma canon_step_sum {n : ℕ} {A : List ℕ} (hA : A.IsChain (IsAdmissi
       rw [serreLevel_of_interval hr.2 hi.1 hi.2]; congr 1; omega
     rw [Finset.sum_congr rfl hc, Finset.sum_const, card_serreBlock hn hr.2, smul_eq_mul]
   rw [Finset.sum_congr rfl hblock, sum_Ico_serreAlpha_mul_two_pow hA]
+
 private lemma revWord_serre_self_and_lex {n : ℕ} {A : List ℕ}
     (hA : A.IsChain (IsAdmissibleStep 2)) (hn : multiIndexDegree A ≤ n) :
     ∀ (R₁ R₂ : List ℕ), R₁.length = R₂.length → R₂.length ≤ A.length →
@@ -856,13 +937,16 @@ private lemma revWord_serre_self_and_lex {n : ℕ} {A : List ℕ}
     · exact Or.inr (List.Lex.rel hlt)
     · rw [hstep₂.2 (ha.trans hsumA.symm), hd_next] at hne
       exact (hlex' hne).imp (congrArg (a :: ·)) List.Lex.cons
+
 private lemma serreLevel_le_length (A : List ℕ) (m : ℕ) : serreLevel A m ≤ A.length :=
   Finset.sup_le fun r hr ↦ by rw [Finset.mem_range] at hr; split_ifs <;> omega
+
 private lemma getD_reverse_eq (A : List ℕ) :
     ∀ s < A.reverse.length, A.reverse.getD s 0 = A.getD (A.reverse.length - 1 - s) 0 :=
   fun s hs ↦ by
     rw [getD_eq_getElem hs, List.getElem_reverse, List.length_reverse,
       getD_eq_getElem (by rw [List.length_reverse] at hs; omega)]
+
 /-- **Serre diagonal coefficient identity**: for any chain $A$ satisfying
 `A.IsChain (IsAdmissibleStep 2)` and $\deg(A) \le n$, `serreExponent n A` appears in
 $\mathrm{Sq}^A(u_n)$ with coefficient $1 \in \mathbb{Z}/2\mathbb{Z}$. -/
@@ -876,6 +960,7 @@ theorem coeff_serreExponent_mvSteenrodWord_self {n : ℕ} {A : List ℕ}
     (getD_reverse_eq A)).1
   rw [hd0] at hmain
   rw [mvSteenrodWord_eq_revWord_reverse, mvFundamentalProd_eq_monomial]; exact hmain
+
 /-- **Serre reverse-lexicographic triangularity**: if `A.IsChain (IsAdmissibleStep 2)`,
 $\deg(A) \le n$, $|B| = |A|$, and `serreExponent n A` occurs with nonzero coefficient in
 $\mathrm{Sq}^B(u_n)$, then $B = A$ or $A^{\mathrm{rev}} <_{\mathrm{lex}} B^{\mathrm{rev}}$. -/
@@ -891,6 +976,7 @@ theorem reverse_lex_of_coeff_serreExponent_ne_zero {n : ℕ} {A B : List ℕ}
   have hmain := (revWord_serre_self_and_lex hA hn A.reverse B.reverse
     (by simp [hlen]) (by simp [hlen]) (getD_reverse_eq A)).2
   rw [hd0] at hmain; exact (hmain hne).imp (fun h ↦ List.reverse_injective h) id
+
 /-- Bounded-$n$ linear independence: on $(\mathbb{Z}/2\mathbb{Z})[X_0, \dots, X_{n-1}]$, the
 iterated Steenrod operations $\{\mathrm{Sq}^A \mid A \in \mathcal{A}_{\mathrm{adm}}(k),\;
 \deg(A) \le n\}$ are $\mathbb{Z}/2\mathbb{Z}$-linearly independent. -/
@@ -922,6 +1008,7 @@ theorem linearIndependent_mvSteenrodWord_fin (k n : ℕ) :
       · exact (hBA (Subtype.ext (Subtype.ext heq))).elim
       · exact (not_lt_of_ge (hA_eq ▸ Finset.le_max' img _ (Finset.mem_image_of_mem _ hB_mem))
           hlex).elim
+
 /-- Unbounded linear independence: on $(\mathbb{Z}/2\mathbb{Z})[X_0, X_1, \dots]$, the full family
 $\{\mathrm{Sq}^A \mid A \in \mathcal{A}_{\mathrm{adm}}(k)\}$ is
 $\mathbb{Z}/2\mathbb{Z}$-linearly independent. -/

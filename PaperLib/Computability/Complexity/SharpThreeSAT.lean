@@ -202,42 +202,53 @@ section PolyCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma papp {f g : α → List Bool} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea id g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
@@ -336,7 +347,9 @@ private lemma flatMap_getD_fixed {α β : Type*} (k : ℕ) (f : α → List β)
 
 private def countFalseBits (s : List Bool) : ℕ :=
   (s.filterMap fun b ↦ if b then none else some ()).length
+
 private def codeNumClauses (s : List Bool) : ℕ := (countFalseBits s - 1) / 6
+
 private def reconstructUnaryCode (s : List Bool) : List Bool :=
   (List.range (1 + 6 * codeNumClauses s)).flatMap fun r ↦ encodeUnaryNat (nthUnaryToken s r)
 
@@ -618,19 +631,26 @@ theorem computableInPolyTimeWithOracle_oracleOf_strictThreeSAT
 /-! ### Section 3: Parsimonious Reduction `ZeroOneMat → StrictThreeSATInstance` -/
 
 private abbrev permNumVars (n : ℕ) : ℕ := 3 + n * n + n * (n + 1) + n * (n + 1)
+
 private def anchor0 (n : ℕ) : Fin (permNumVars n) := ⟨0, by dsimp [permNumVars]; omega⟩
+
 private def anchor1 (n : ℕ) : Fin (permNumVars n) := ⟨1, by dsimp [permNumVars]; omega⟩
+
 private def anchor2 (n : ℕ) : Fin (permNumVars n) := ⟨2, by dsimp [permNumVars]; omega⟩
+
 private def xVar (n : ℕ) (i j : Fin n) : Fin (permNumVars n) :=
   ⟨3 + i.1 * n + j.1, by dsimp [permNumVars]; nlinarith [i.2, j.2]⟩
+
 private def rVar (n : ℕ) (i : Fin n) (k : Fin (n + 1)) : Fin (permNumVars n) :=
   ⟨3 + n * n + i.1 * (n + 1) + k.1, by dsimp [permNumVars]; nlinarith [i.2, k.2]⟩
+
 private def cVar (n : ℕ) (j : Fin n) (k : Fin (n + 1)) : Fin (permNumVars n) :=
   ⟨3 + n * n + n * (n + 1) + j.1 * (n + 1) + k.1, by dsimp [permNumVars]; nlinarith [j.2, k.2]⟩
 
 private def anchorPatterns : List (Bool × Bool × Bool) :=
   [(true, true, true), (true, true, false), (true, false, true), (true, false, false),
    (false, true, true), (false, true, false), (false, false, true)]
+
 private def stepPatterns : List (Bool × Bool × Bool) :=
   [(true, true, false), (true, false, true), (false, true, true),
    (false, false, true), (false, false, false)]
@@ -643,6 +663,7 @@ private def forceVarClause (n : ℕ) (v : Fin (permNumVars n)) (b : Bool) :
 
 private def anchorClauses (n : ℕ) : List (ThreeSATClause (permNumVars n)) :=
   mkPatternClauses (anchor0 n) (anchor1 n) (anchor2 n) anchorPatterns
+
 private def stepAddClauses {N : ℕ} (u x w : Fin N) : List (ThreeSATClause N) :=
   mkPatternClauses u x w stepPatterns
 

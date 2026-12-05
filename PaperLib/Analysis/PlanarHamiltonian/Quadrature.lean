@@ -58,30 +58,38 @@ namespace ODE
 private lemma hasDerivAt_comp_neg {f : ℝ → ℝ} {f' t : ℝ} (h : HasDerivAt f f' (-t)) :
     HasDerivAt (fun u ↦ f (-u)) (-f') t := by
   have h1 := h.comp t (hasDerivAt_neg t); rwa [show f' * (-1) = -f' by ring] at h1
+
 private lemma hasDerivAt_comp_add_const {f : ℝ → ℝ} {f' c t : ℝ} (h : HasDerivAt f f' (t + c)) :
     HasDerivAt (fun u ↦ f (u + c)) f' t := by
   have h1 := h.comp t ((hasDerivAt_id t).add_const c); rwa [mul_one] at h1
+
 private lemma hasDerivAt_comp_sub_const {f : ℝ → ℝ} {f' c t : ℝ} (h : HasDerivAt f f' (t - c)) :
     HasDerivAt (fun u ↦ f (u - c)) f' t := by
   have h1 := h.comp t ((hasDerivAt_id t).sub_const c); rwa [mul_one] at h1
+
 private lemma hasDerivAt_comp_const_sub {f : ℝ → ℝ} {f' c t : ℝ} (h : HasDerivAt f f' (c - t)) :
     HasDerivAt (fun u ↦ f (c - u)) (-f') t := by
   have h1 := h.comp t ((hasDerivAt_const t c).sub (hasDerivAt_id t))
   rwa [show f' * (0 - 1) = -f' by ring] at h1
+
 private lemma hasDerivAt_fun_neg {f : ℝ → ℝ} {f' t : ℝ} (h : HasDerivAt f f' t) :
     HasDerivAt (fun u ↦ -f u) (-f') t := by
   have h1 := (hasDerivAt_neg (f t)).comp t h; rwa [show (-1 : ℝ) * f' = -f' by ring] at h1
+
 private lemma hasDerivAt_neg_pot {Q U : ℝ → ℝ} (hU : ∀ x, HasDerivAt U (-2 * Q x) x) (x : ℝ) :
     HasDerivAt (fun u ↦ U (-u)) (-2 * (-Q (-x))) x := by
   have h := hasDerivAt_comp_neg (hU (-x))
   rwa [show -(-2 * Q (-x)) = -2 * (-Q (-x)) by ring] at h
+
 private lemma odd_force_of_even_potential {Q U : ℝ → ℝ}
     (hU : ∀ x, HasDerivAt U (-2 * Q x) x) (hUeven : ∀ x, U (-x) = U x) (x : ℝ) : Q (-x) = -Q x := by
   have h1 := hasDerivAt_comp_neg (hU (-x))
   rw [show (fun u ↦ U (-u)) = U from funext hUeven] at h1; linarith [h1.unique (hU x)]
+
 private lemma continuous_of_hasDerivAt_potential {Q U : ℝ → ℝ}
     (hU : ∀ x, HasDerivAt U (-2 * Q x) x) : Continuous U :=
   continuous_iff_continuousAt.mpr fun x ↦ (hU x).continuousAt
+
 private lemma continuousOn_inv_sqrt {U : ℝ → ℝ} {E : ℝ} {s : Set ℝ}
     (hU : Continuous U) (hlt : ∀ x ∈ s, U x < E) :
     ContinuousOn (fun u ↦ (Real.sqrt (E - U u))⁻¹) s :=
@@ -196,25 +204,31 @@ noncomputable def quadratureTime (U : ℝ → ℝ) (E a x : ℝ) : ℝ :=
 
 theorem quadratureTime_def (U : ℝ → ℝ) (E a x : ℝ) :
     quadratureTime U E a x = ∫ u in a..x, (Real.sqrt (E - U u))⁻¹ := rfl
+
 @[simp] theorem quadratureTime_self (U : ℝ → ℝ) (E a : ℝ) : quadratureTime U E a a = 0 := by
   simp [quadratureTime]
+
 theorem quadratureTime_swap (U : ℝ → ℝ) (E a b : ℝ) :
     quadratureTime U E a b = -quadratureTime U E b a := by
   simpa [quadratureTime] using
     intervalIntegral.integral_symm (f := fun u ↦ (Real.sqrt (E - U u))⁻¹) (μ := volume) b a
+
 theorem quadratureTime_add {U : ℝ → ℝ} {E a b c : ℝ}
     (hab : IntervalIntegrable (fun u ↦ (Real.sqrt (E - U u))⁻¹) volume a b)
     (hbc : IntervalIntegrable (fun u ↦ (Real.sqrt (E - U u))⁻¹) volume b c) :
     quadratureTime U E a b + quadratureTime U E b c = quadratureTime U E a c :=
   intervalIntegral.integral_add_adjacent_intervals hab hbc
+
 theorem quadratureTime_comp_neg (U : ℝ → ℝ) (E a b : ℝ) :
     quadratureTime (fun u ↦ U (-u)) E (-b) (-a) = quadratureTime U E a b := by
   simpa [quadratureTime] using intervalIntegral.integral_comp_neg
     (f := fun u ↦ (Real.sqrt (E - U u))⁻¹) (a := -b) (b := -a)
+
 theorem quadratureTime_even_neg {U : ℝ → ℝ} (hUeven : ∀ x, U (-x) = U x) (E x : ℝ) :
     quadratureTime U E 0 (-x) = -quadratureTime U E 0 x := by
   have h := quadratureTime_comp_neg U E 0 x; simp only [hUeven, neg_zero] at h
   rw [quadratureTime_swap U E 0 (-x), h]
+
 theorem quadratureTime_even_symm {U : ℝ → ℝ} {E b : ℝ} (hUeven : ∀ x, U (-x) = U x)
     (hint : IntervalIntegrable (fun u ↦ (Real.sqrt (E - U u))⁻¹) volume 0 b) :
     quadratureTime U E (-b) b = 2 * quadratureTime U E 0 b := by
@@ -370,20 +384,25 @@ theorem quadratureInv_quadratureTime {x : ℝ} (hx : x ∈ Icc a b) :
   IsGreatest.csSup_eq ⟨⟨hx, le_rfl⟩, fun _ hu ↦ by
     by_contra hlt'; push Not at hlt'
     exact not_le_of_gt (strictMonoOn_quadratureTime hab hUcont hint hlt hx hu.1 hlt') hu.2⟩
+
 theorem quadratureInv_zero : quadratureInv U E a b 0 = a := by
   simpa using quadratureInv_quadratureTime hab hUcont hint hlt ⟨le_rfl, hab⟩
+
 theorem quadratureInv_end : quadratureInv U E a b (quadratureTime U E a b) = b :=
   quadratureInv_quadratureTime hab hUcont hint hlt ⟨hab, le_rfl⟩
+
 theorem quadratureTime_quadratureInv {t : ℝ} (ht : t ∈ Icc 0 (quadratureTime U E a b)) :
     quadratureTime U E a (quadratureInv U E a b t) = t := by
   have himg := intermediate_value_Icc hab (continuousOn_quadratureTime hab hint)
   rw [quadratureTime_self] at himg
   rcases himg ht with ⟨x, hx, rfl⟩; rw [quadratureInv_quadratureTime hab hUcont hint hlt hx]
+
 theorem quadratureInv_mem_Icc {t : ℝ} (ht : t ∈ Icc 0 (quadratureTime U E a b)) :
     quadratureInv U E a b t ∈ Icc a b := by
   have himg := intermediate_value_Icc hab (continuousOn_quadratureTime hab hint)
   rw [quadratureTime_self] at himg
   rcases himg ht with ⟨x, hx, rfl⟩; rwa [quadratureInv_quadratureTime hab hUcont hint hlt hx]
+
 theorem strictMonoOn_quadratureInv :
     StrictMonoOn (quadratureInv U E a b) (Icc 0 (quadratureTime U E a b)) := fun _ ht₁ _ ht₂ ht ↦ by
   refine ((strictMonoOn_quadratureTime hab hUcont hint hlt).lt_iff_lt
@@ -391,6 +410,7 @@ theorem strictMonoOn_quadratureInv :
     (quadratureInv_mem_Icc hab hUcont hint hlt ht₂)).mp ?_
   rwa [quadratureTime_quadratureInv hab hUcont hint hlt ht₁,
     quadratureTime_quadratureInv hab hUcont hint hlt ht₂]
+
 theorem quadratureInv_mem_Ioo {t : ℝ} (ht : t ∈ Ioo 0 (quadratureTime U E a b)) :
     quadratureInv U E a b t ∈ Ioo a b := by
   have hsm := strictMonoOn_quadratureInv hab hUcont hint hlt
@@ -398,6 +418,7 @@ theorem quadratureInv_mem_Ioo {t : ℝ} (ht : t ∈ Ioo 0 (quadratureTime U E a 
       (hsm ⟨le_rfl, le_of_lt (ht.1.trans ht.2)⟩ (Ioo_subset_Icc_self ht) ht.1),
     lt_of_lt_of_eq (hsm (Ioo_subset_Icc_self ht) ⟨le_of_lt (ht.1.trans ht.2), le_rfl⟩ ht.2)
       (quadratureInv_end hab hUcont hint hlt)⟩
+
 theorem continuousOn_quadratureInv :
     ContinuousOn (quadratureInv U E a b) (Icc 0 (quadratureTime U E a b)) :=
   strictMono_inv_continuousOn (strictMonoOn_quadratureTime hab hUcont hint hlt)
@@ -448,33 +469,43 @@ theorem hasDerivAt_quadratureInv {Q U : ℝ → ℝ} {E a b : ℝ} (hab : a ≤ 
 /-! ### Section 4: Periodic folding and asymmetric periodic orbits -/
 
 private noncomputable def foldIdx (T t : ℝ) : ℤ := ⌊t / (2 * T)⌋
+
 private noncomputable def foldRem (T t : ℝ) : ℝ := t - (2 * T) * (foldIdx T t : ℝ)
+
 private noncomputable def foldArg (T t : ℝ) : ℝ := T - |foldRem T t - T|
+
 private lemma foldRem_eq_fract {T : ℝ} (hT : 0 < T) (t : ℝ) :
     foldRem T t = (2 * T) * Int.fract (t / (2 * T)) := by
   rw [Int.fract, foldRem, foldIdx, mul_sub, mul_div_cancel₀ _ (by linarith)]
+
 private lemma foldRem_mem_Ico {T : ℝ} (hT : 0 < T) (t : ℝ) : foldRem T t ∈ Ico 0 (2 * T) := by
   rw [foldRem_eq_fract hT]
   exact ⟨mul_nonneg (by linarith) (Int.fract_nonneg _),
     by nlinarith [Int.fract_lt_one (t / (2 * T))]⟩
+
 private lemma foldArg_mem_Icc {T : ℝ} (hT : 0 < T) (t : ℝ) : foldArg T t ∈ Icc 0 T := by
   obtain ⟨h0, h2⟩ := foldRem_mem_Ico hT t; dsimp [foldArg]
   have : |foldRem T t - T| ≤ T := abs_le.mpr ⟨by linarith, by linarith⟩
   exact ⟨by linarith, by linarith [abs_nonneg (foldRem T t - T)]⟩
+
 private lemma foldRem_eq_self {T t : ℝ} (hT : 0 < T) (h0 : 0 ≤ t) (h2 : t < 2 * T) :
     foldRem T t = t := by
   rw [foldRem_eq_fract hT, Int.fract_eq_self.mpr ⟨div_nonneg h0 (by linarith),
     (div_lt_one (by linarith)).mpr h2⟩, mul_div_cancel₀ _ (by linarith)]
+
 private lemma foldArg_eq_self {T t : ℝ} (hT : 0 < T) (ht : t ∈ Icc 0 T) : foldArg T t = t := by
   dsimp [foldArg]
   rw [foldRem_eq_self hT ht.1 (by linarith [ht.2]), abs_of_nonpos (by linarith [ht.2])]; ring
+
 private lemma foldRem_add_period {T : ℝ} (hT : 0 < T) (t : ℝ) :
     foldRem T (t + 2 * T) = foldRem T t := by
   rw [foldRem_eq_fract hT, foldRem_eq_fract hT,
     show (t + 2 * T) / (2 * T) = t / (2 * T) + 1 by field_simp [show 2 * T ≠ 0 by linarith],
     Int.fract_add_one]
+
 private lemma foldArg_add_period {T : ℝ} (hT : 0 < T) (t : ℝ) :
     foldArg T (t + 2 * T) = foldArg T t := by dsimp [foldArg]; rw [foldRem_add_period hT t]
+
 private lemma foldArg_eq_sub {T t : ℝ} (hT : 0 < T) (ht : t ∈ Icc T (2 * T)) :
     foldArg T t = 2 * T - t := by
   rcases eq_or_lt_of_le ht.2 with rfl | hlt
@@ -482,22 +513,27 @@ private lemma foldArg_eq_sub {T t : ℝ} (hT : 0 < T) (ht : t ∈ Icc T (2 * T))
       foldArg_eq_self hT ⟨le_rfl, le_of_lt hT⟩]; ring
   · dsimp [foldArg]
     rw [foldRem_eq_self hT (by linarith [ht.1]) hlt, abs_of_nonneg (by linarith [ht.1])]; ring
+
 private lemma foldRem_neg_of_eq_zero {T t : ℝ} (hT : 0 < T) (hr : foldRem T t = 0) :
     foldRem T (-t) = 0 := by
   rw [foldRem_eq_fract hT] at hr ⊢
   rw [neg_div, Int.fract_neg_eq_zero.mpr ((mul_eq_zero.mp hr).resolve_left (by linarith)), mul_zero]
+
 private lemma foldRem_neg_of_pos {T t : ℝ} (hT : 0 < T) (hr : 0 < foldRem T t) :
     foldRem T (-t) = 2 * T - foldRem T t := by
   rw [foldRem_eq_fract hT] at hr
   have hf : Int.fract (t / (2 * T)) ≠ 0 := fun h ↦ by rw [h, mul_zero] at hr; exact lt_irrefl 0 hr
   rw [foldRem_eq_fract hT, foldRem_eq_fract hT, neg_div, Int.fract_neg hf]; ring
+
 private lemma foldArg_neg {T : ℝ} (hT : 0 < T) (t : ℝ) : foldArg T (-t) = foldArg T t := by
   rcases eq_or_lt_of_le (foldRem_mem_Ico hT t).1 with hr0 | hrpos
   · dsimp [foldArg]; rw [foldRem_neg_of_eq_zero hT hr0.symm, ← hr0]
   · dsimp [foldArg]; rw [foldRem_neg_of_pos hT hrpos,
       show 2 * T - foldRem T t - T = -(foldRem T t - T) by ring, abs_neg]
+
 private lemma foldArg_eq_neg {T t : ℝ} (hT : 0 < T) (ht : t ∈ Ico (-T) 0) : foldArg T t = -t := by
   rw [← foldArg_neg hT, foldArg_eq_self hT ⟨by linarith [ht.2], by linarith [ht.1]⟩]
+
 private lemma foldArg_add_half {T : ℝ} (hT : 0 < T) (t : ℝ) :
     foldArg T (t + T) = T - foldArg T t := by
   have hr := foldRem_mem_Ico hT t; let r := foldRem T t
@@ -512,6 +548,7 @@ private lemma foldArg_add_half {T : ℝ} (hT : 0 < T) (t : ℝ) :
   · rw [show r + T = (r - T) + 2 * T by ring, foldRem_add_period hT,
       foldRem_eq_self hT (by linarith) (by linarith [hr.2]),
       abs_of_nonpos (by linarith [hr.2]), abs_of_nonneg (by linarith)]; ring
+
 private lemma foldArg_eq_zero_iff {T : ℝ} (hT : 0 < T) (t : ℝ) :
     foldArg T t = 0 ↔ ∃ n : ℤ, t = n * (2 * T) := by
   have h0 : foldArg T t = 0 ↔ foldRem T t = 0 := by
@@ -525,6 +562,7 @@ private lemma foldArg_eq_zero_iff {T : ℝ} (hT : 0 < T) (t : ℝ) :
     Int.fract_eq_zero_iff]
   exact ⟨fun ⟨n, hn⟩ ↦ ⟨n, (div_eq_iff (by linarith)).mp hn.symm⟩,
     fun ⟨n, hn⟩ ↦ ⟨n, by rw [hn, mul_div_cancel_right₀ _ (by linarith)]⟩⟩
+
 private lemma foldArg_eq_T_iff {T : ℝ} (hT : 0 < T) (t : ℝ) :
     foldArg T t = T ↔ ∃ n : ℤ, t = (2 * n + 1) * T := by
   have h := foldArg_eq_zero_iff hT (t + T); rw [foldArg_add_half hT] at h
@@ -549,13 +587,16 @@ theorem asymmPeriodicSol_def (U : ℝ → ℝ) (E y z t : ℝ) :
     asymmPeriodicSol U E y z t = quadratureInv U E y z (quadratureTime U E y z -
       |(t - (2 * quadratureTime U E y z) * (⌊t / (2 * quadratureTime U E y z)⌋ : ℝ)) -
         quadratureTime U E y z|) := rfl
+
 theorem asymmPeriodicSolDeriv_def (U : ℝ → ℝ) (E y z t : ℝ) :
     asymmPeriodicSolDeriv U E y z t =
       let T := quadratureTime U E y z; let r := t - (2 * T) * (⌊t / (2 * T)⌋ : ℝ)
       let g := Real.sqrt (E - U (quadratureInv U E y z (T - |r - T|)))
       if r ≤ T then g else -g := rfl
+
 private lemma asymmSol_fold (U : ℝ → ℝ) (E y z t : ℝ) :
     asymmPeriodicSol U E y z t = quadratureInv U E y z (foldArg (quadratureTime U E y z) t) := rfl
+
 private lemma asymmDeriv_fold (U : ℝ → ℝ) (E y z t : ℝ) :
     asymmPeriodicSolDeriv U E y z t =
       if foldRem (quadratureTime U E y z) t ≤ quadratureTime U E y z then
@@ -565,16 +606,20 @@ private lemma asymmDeriv_fold (U : ℝ → ℝ) (E y z t : ℝ) :
 theorem asymmPeriodicSol_periodic {U : ℝ → ℝ} {E y z : ℝ} (hT : 0 < quadratureTime U E y z) :
     Function.Periodic (asymmPeriodicSol U E y z) (2 * quadratureTime U E y z) := fun t ↦ by
   simp only [asymmSol_fold, foldArg_add_period hT]
+
 theorem asymmPeriodicSolDeriv_periodic {U : ℝ → ℝ} {E y z : ℝ} (hT : 0 < quadratureTime U E y z) :
     Function.Periodic (asymmPeriodicSolDeriv U E y z) (2 * quadratureTime U E y z) := fun t ↦ by
   simp only [asymmDeriv_fold, foldRem_add_period hT, foldArg_add_period hT]
+
 theorem asymmPeriodicSol_neg {U : ℝ → ℝ} {E y z : ℝ} (hT : 0 < quadratureTime U E y z) (t : ℝ) :
     asymmPeriodicSol U E y z (-t) = asymmPeriodicSol U E y z t := by
   simp only [asymmSol_fold, foldArg_neg hT]
+
 theorem asymmPeriodicSol_eq_inv_of_mem_Icc {U : ℝ → ℝ} {E y z : ℝ}
     (hT : 0 < quadratureTime U E y z) {t : ℝ} (ht : t ∈ Icc 0 (quadratureTime U E y z)) :
     asymmPeriodicSol U E y z t = quadratureInv U E y z t := by
   simp only [asymmSol_fold, foldArg_eq_self hT ht]
+
 theorem asymmPeriodicSol_eq_inv_of_mem_Icc_right {U : ℝ → ℝ} {E y z : ℝ}
     (hT : 0 < quadratureTime U E y z) {t : ℝ}
     (ht : t ∈ Icc (quadratureTime U E y z) (2 * quadratureTime U E y z)) :
@@ -591,13 +636,16 @@ theorem asymmPeriodicSol_zero : asymmPeriodicSol U E y z 0 = y := by
   have hT := quadratureTime_pos hyz hUcont hint hlt
   rw [asymmPeriodicSol_eq_inv_of_mem_Icc hT ⟨le_rfl, le_of_lt hT⟩,
     quadratureInv_zero (le_of_lt hyz) hUcont hint hlt]
+
 theorem asymmPeriodicSol_half : asymmPeriodicSol U E y z (quadratureTime U E y z) = z := by
   have hT := quadratureTime_pos hyz hUcont hint hlt
   rw [asymmPeriodicSol_eq_inv_of_mem_Icc hT ⟨le_of_lt hT, le_rfl⟩,
     quadratureInv_end (le_of_lt hyz) hUcont hint hlt]
+
 theorem asymmPeriodicSol_mem_Icc (t : ℝ) : asymmPeriodicSol U E y z t ∈ Icc y z :=
   quadratureInv_mem_Icc (le_of_lt hyz) hUcont hint hlt
     (foldArg_mem_Icc (quadratureTime_pos hyz hUcont hint hlt) t)
+
 theorem asymmPeriodicSolDeriv_pos_of_mem_Ioo {t : ℝ} (ht : t ∈ Ioo 0 (quadratureTime U E y z)) :
     0 < asymmPeriodicSolDeriv U E y z t := by
   have hT := quadratureTime_pos hyz hUcont hint hlt
@@ -605,6 +653,7 @@ theorem asymmPeriodicSolDeriv_pos_of_mem_Ioo {t : ℝ} (ht : t ∈ Ioo 0 (quadra
     foldArg_eq_self hT (Ioo_subset_Icc_self ht)]
   split_ifs <;> [exact Real.sqrt_pos.mpr (sub_pos.mpr
     (hlt _ (quadratureInv_mem_Ioo (le_of_lt hyz) hUcont hint hlt ht))); linarith [ht.2]]
+
 theorem asymmPeriodicSolDeriv_neg_of_mem_Ioo
     {t : ℝ} (ht : t ∈ Ioo (quadratureTime U E y z) (2 * quadratureTime U E y z)) :
     asymmPeriodicSolDeriv U E y z t < 0 := by
@@ -615,6 +664,7 @@ theorem asymmPeriodicSolDeriv_neg_of_mem_Ioo
   · linarith [ht.1]
   · exact neg_neg_of_pos (Real.sqrt_pos.mpr (sub_pos.mpr (hlt _ (quadratureInv_mem_Ioo
       (le_of_lt hyz) hUcont hint hlt ⟨by linarith [ht.2], by linarith [ht.1]⟩))))
+
 theorem asymmPeriodicSol_eq_left_iff (t : ℝ) :
     asymmPeriodicSol U E y z t = y ↔ ∃ n : ℤ, t = n * (2 * quadratureTime U E y z) := by
   have hT := quadratureTime_pos hyz hUcont hint hlt
@@ -623,6 +673,7 @@ theorem asymmPeriodicSol_eq_left_iff (t : ℝ) :
   have hτ := congrArg (quadratureTime U E y) h
   rwa [quadratureTime_quadratureInv (le_of_lt hyz) hUcont hint hlt (foldArg_mem_Icc hT t),
     quadratureTime_self] at hτ
+
 theorem asymmPeriodicSol_eq_right_iff (t : ℝ) :
     asymmPeriodicSol U E y z t = z ↔ ∃ n : ℤ, t = (2 * n + 1) * quadratureTime U E y z := by
   have hT := quadratureTime_pos hyz hUcont hint hlt
@@ -683,6 +734,7 @@ theorem asymmPeriodicSolDeriv_neg (t : ℝ) :
 theorem asymmPeriodicSolDeriv_zero : asymmPeriodicSolDeriv U E y z 0 = 0 := by
   have h := asymmPeriodicSol_energy hyz hUcont hint hlt hy hz 0
   rw [asymmPeriodicSol_zero hyz hUcont hint hlt, hy] at h; exact sq_eq_zero_iff.mp (by linarith)
+
 theorem asymmPeriodicSolDeriv_half :
     asymmPeriodicSolDeriv U E y z (quadratureTime U E y z) = 0 := by
   have h := asymmPeriodicSol_energy hyz hUcont hint hlt hy hz (quadratureTime U E y z)
@@ -1060,6 +1112,7 @@ noncomputable def symmPeriodicSolDeriv (U : ℝ → ℝ) (E b t : ℝ) : ℝ :=
 
 theorem symmPeriodicSol_def (U : ℝ → ℝ) (E b t : ℝ) :
     symmPeriodicSol U E b t = asymmPeriodicSol U E (-b) b (t + quadratureTime U E 0 b) := rfl
+
 theorem symmPeriodicSolDeriv_def (U : ℝ → ℝ) (E b t : ℝ) :
     symmPeriodicSolDeriv U E b t =
       asymmPeriodicSolDeriv U E (-b) b (t + quadratureTime U E 0 b) := rfl
@@ -1069,6 +1122,7 @@ private lemma symm_hint_all {U : ℝ → ℝ} {E b : ℝ} (hUeven : ∀ x, U (-x
     IntervalIntegrable (fun u ↦ (Real.sqrt (E - U u))⁻¹) volume (-b) b :=
   (show IntervalIntegrable (fun u ↦ (Real.sqrt (E - U u))⁻¹) volume (-b) 0 from by
     simpa [hUeven] using (hint0.comp_sub_left 0).symm).trans hint0
+
 private lemma symm_hlt_Ioo {U : ℝ → ℝ} {E b : ℝ} (hUeven : ∀ x, U (-x) = U x)
     (hlt : ∀ x ∈ Ico 0 b, U x < E) : ∀ x ∈ Ioo (-b) b, U x < E := fun x hx ↦ by
   rcases le_or_gt 0 x with h | h

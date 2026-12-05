@@ -81,11 +81,14 @@ def ofMapSSupCompl (f : A → B) (h_sSup : ∀ s : Set A, f (sSup s) = sSup (f '
       rw [compl_sSup', Set.image_image]; simp only [compl_compl, Set.image_id']
     rw [← hA, h_compl, h_sSup, ← hB, Set.image_image, Set.image_image]
     congr 2; exact Set.image_congr fun a _ ↦ h_compl a
+
 theorem ofMapSSupCompl_def (f : A → B) (h_sSup : ∀ s : Set A, f (sSup s) = sSup (f '' s))
     (h_compl : ∀ a : A, f aᶜ = (f a)ᶜ) : ⇑(ofMapSSupCompl f h_sSup h_compl) = f := rfl
+
 @[simp, grind =] theorem ofMapSSupCompl_apply (f : A → B)
     (h_sSup : ∀ s : Set A, f (sSup s) = sSup (f '' s)) (h_compl : ∀ a : A, f aᶜ = (f a)ᶜ)
     (a : A) : ofMapSSupCompl f h_sSup h_compl a = f a := rfl
+
 /-- A `CompleteLatticeHom` between complete Boolean algebras is injective if and only if its kernel
 `{a : A | φ a = ⊥}` is `{⊥}`. -/
 theorem injective_iff_map_eq_bot {φ : CompleteLatticeHom A B} :
@@ -94,12 +97,14 @@ theorem injective_iff_map_eq_bot {φ : CompleteLatticeHom A B} :
   have h1 : φ (a₁ \ a₂) = ⊥ := by rw [map_sdiff, heq, sdiff_self]
   have h2 : φ (a₂ \ a₁) = ⊥ := by rw [map_sdiff, heq, sdiff_self]
   exact le_antisymm (sdiff_eq_bot_iff.mp (h h1)) (sdiff_eq_bot_iff.mp (h h2))
+
 /-- An injective complete Boolean algebra homomorphism reflects order (`φ a₁ ≤ φ a₂ ↔ a₁ ≤ a₂`). -/
 theorem map_le_map_iff_of_injective {φ : CompleteLatticeHom A B} (hφ : Injective φ) {a₁ a₂ : A} :
     φ a₁ ≤ φ a₂ ↔ a₁ ≤ a₂ := by
   refine ⟨fun hle ↦ sdiff_eq_bot_iff.mp ?_, fun hle ↦ OrderHomClass.mono φ hle⟩
   refine injective_iff_map_eq_bot.mp hφ ?_
   rw [map_sdiff, sdiff_eq_bot_iff]; exact hle
+
 /-- An injective complete Boolean algebra homomorphism maps nonzero elements to nonzero elements. -/
 theorem map_ne_bot_iff_of_injective {φ : CompleteLatticeHom A B} (hφ : Injective φ) {a : A} :
     φ a ≠ ⊥ ↔ a ≠ ⊥ :=
@@ -119,38 +124,50 @@ variable {P Q : Type*} [Preorder P] [Preorder Q]
 /-- Given `i : P → Q` and `q : Q`, `p₀ : P` is an **`i`-reduct** (projection) of `q` if every
 strengthening `p' ≤ p₀` in `P` has image `i p'` compatible with `q` in `Q`. -/
 def IsReduct (i : P → Q) (q : Q) (p₀ : P) : Prop := ∀ p' ≤ p₀, Compat (i p') q
+
 theorem isReduct_def (i : P → Q) (q : Q) (p₀ : P) :
     IsReduct i q p₀ = ∀ p' ≤ p₀, Compat (i p') q := rfl
+
 @[simp, grind =] theorem isReduct_iff {i : P → Q} {q : Q} {p₀ : P} :
     IsReduct i q p₀ ↔ ∀ p' ≤ p₀, Compat (i p') q := Iff.rfl
+
 /-- Any strengthening `p₁ ≤ p₀` of an `i`-reduct `p₀` of `q` is again an `i`-reduct of `q`. -/
 theorem IsReduct.of_le_reduct {i : P → Q} {q : Q} {p₀ p₁ : P} (h : IsReduct i q p₀)
     (hle : p₁ ≤ p₀) : IsReduct i q p₁ := fun p' hp' ↦ h p' (hp'.trans hle)
+
 /-- Weakening `q ≤ q'` in `Q` preserves any `i`-reduct `p₀` of `q`. -/
 theorem IsReduct.of_le_target {i : P → Q} {q q' : Q} {p₀ : P} (h : IsReduct i q p₀)
     (hle : q ≤ q') : IsReduct i q' p₀ := fun p' hp' ↦ (h p' hp').of_le_right hle
+
 /-- Every `i`-reduct `p₀` of `q` has image `i p₀` compatible with `q`. -/
 theorem IsReduct.compat_self {i : P → Q} {q : Q} {p₀ : P} (h : IsReduct i q p₀) :
     Compat (i p₀) q := h p₀ le_rfl
+
 /-- If `i` is monotone and `i p₀ ≤ q`, then `p₀` is an `i`-reduct of `q`. -/
 theorem isReduct_of_le {i : P → Q} (hi : Monotone i) {q : Q} {p₀ : P} (hle : i p₀ ≤ q) :
     IsReduct i q p₀ := fun _ hp' ↦ compat_of_le_right ((hi hp').trans hle)
+
 /-- A map `i : P → Q` between forcing preorders is a **complete embedding** if `i` is monotone,
 reflects compatibility, and admits an `i`-reduct in `P` for every condition `q : Q`. -/
 def IsCompleteEmbedding (i : P → Q) : Prop :=
   Monotone i ∧ (∀ ⦃p₁ p₂ : P⦄, Compat (i p₁) (i p₂) → Compat p₁ p₂) ∧
     ∀ q : Q, ∃ p₀ : P, IsReduct i q p₀
+
 theorem isCompleteEmbedding_def (i : P → Q) :
     IsCompleteEmbedding i = (Monotone i ∧ (∀ ⦃p₁ p₂ : P⦄, Compat (i p₁) (i p₂) → Compat p₁ p₂) ∧
       ∀ q : Q, ∃ p₀ : P, IsReduct i q p₀) := rfl
+
 @[simp, grind =] theorem isCompleteEmbedding_iff {i : P → Q} :
     IsCompleteEmbedding i ↔ Monotone i ∧ (∀ ⦃p₁ p₂ : P⦄, Compat (i p₁) (i p₂) → Compat p₁ p₂) ∧
       ∀ q : Q, ∃ p₀ : P, IsReduct i q p₀ := Iff.rfl
+
 /-- Monotonicity of a complete embedding. -/
 theorem IsCompleteEmbedding.mono {i : P → Q} (hi : IsCompleteEmbedding i) : Monotone i := hi.1
+
 /-- Compatibility reflection for a complete embedding. -/
 theorem IsCompleteEmbedding.compat_of_compat {i : P → Q} (hi : IsCompleteEmbedding i)
     {p₁ p₂ : P} (h : Compat (i p₁) (i p₂)) : Compat p₁ p₂ := hi.2.1 h
+
 /-- Compatibility preservation and reflection for any monotone compatibility-reflecting map. -/
 theorem compat_image_iff_of_mono_of_reflect {i : P → Q} (hmono : Monotone i)
     (hrefl : ∀ ⦃p₁ p₂ : P⦄, Compat (i p₁) (i p₂) → Compat p₁ p₂) {p₁ p₂ : P} :
@@ -158,44 +175,57 @@ theorem compat_image_iff_of_mono_of_reflect {i : P → Q} (hmono : Monotone i)
   ⟨fun h ↦ hrefl h, fun h ↦
     let ⟨r, hr₁, hr₂⟩ := Forcing.compat_iff.mp h
     Forcing.compat_iff.mpr ⟨i r, hmono hr₁, hmono hr₂⟩⟩
+
 /-- A complete embedding both preserves and reflects compatibility of conditions. -/
 theorem IsCompleteEmbedding.compat_iff {i : P → Q} (hi : IsCompleteEmbedding i) {p₁ p₂ : P} :
     Compat (i p₁) (i p₂) ↔ Compat p₁ p₂ :=
   compat_image_iff_of_mono_of_reflect hi.mono hi.2.1
+
 /-- Existence of an `i`-reduct in `P` for every condition `q : Q` under `IsCompleteEmbedding i`. -/
 theorem IsCompleteEmbedding.exists_isReduct {i : P → Q} (hi : IsCompleteEmbedding i) (q : Q) :
     ∃ p₀ : P, IsReduct i q p₀ := hi.2.2 q
+
 /-- Chosen `i`-reduct in `P` of a condition `q : Q` for a complete embedding `i : P → Q`. -/
 noncomputable def IsCompleteEmbedding.reduct {i : P → Q} (hi : IsCompleteEmbedding i) (q : Q) : P :=
   Classical.choose (hi.exists_isReduct q)
+
 /-- The chosen reduct `hi.reduct q` satisfies `IsReduct i q (hi.reduct q)`. -/
 theorem IsCompleteEmbedding.reduct_spec {i : P → Q} (hi : IsCompleteEmbedding i) (q : Q) :
     IsReduct i q (hi.reduct q) := Classical.choose_spec (hi.exists_isReduct q)
+
 /-- Every strengthening `p' ≤ hi.reduct q` has image `i p'` compatible with `q`. -/
 theorem IsCompleteEmbedding.compat_of_le_reduct {i : P → Q} (hi : IsCompleteEmbedding i)
     {q : Q} {p' : P} (hp' : p' ≤ hi.reduct q) : Compat (i p') q := hi.reduct_spec q p' hp'
+
 /-- A map `i : P → Q` between forcing preorders is a **dense embedding** if `i` is monotone,
 reflects compatibility, and has dense range `Set.range i` in `Q`. -/
 def IsDenseEmbedding (i : P → Q) : Prop :=
   Monotone i ∧ (∀ ⦃p₁ p₂ : P⦄, Compat (i p₁) (i p₂) → Compat p₁ p₂) ∧ IsDense (Set.range i)
+
 theorem isDenseEmbedding_def (i : P → Q) :
     IsDenseEmbedding i = (Monotone i ∧ (∀ ⦃p₁ p₂ : P⦄, Compat (i p₁) (i p₂) → Compat p₁ p₂) ∧
       IsDense (Set.range i)) := rfl
+
 @[simp, grind =] theorem isDenseEmbedding_iff {i : P → Q} :
     IsDenseEmbedding i ↔ Monotone i ∧ (∀ ⦃p₁ p₂ : P⦄, Compat (i p₁) (i p₂) → Compat p₁ p₂) ∧
       IsDense (Set.range i) := Iff.rfl
+
 /-- Monotonicity of a dense embedding. -/
 theorem IsDenseEmbedding.mono {i : P → Q} (hi : IsDenseEmbedding i) : Monotone i := hi.1
+
 /-- Compatibility reflection for a dense embedding. -/
 theorem IsDenseEmbedding.compat_of_compat {i : P → Q} (hi : IsDenseEmbedding i)
     {p₁ p₂ : P} (h : Compat (i p₁) (i p₂)) : Compat p₁ p₂ := hi.2.1 h
+
 /-- Compatibility preservation and reflection for a dense embedding. -/
 theorem IsDenseEmbedding.compat_iff {i : P → Q} (hi : IsDenseEmbedding i) {p₁ p₂ : P} :
     Compat (i p₁) (i p₂) ↔ Compat p₁ p₂ :=
   compat_image_iff_of_mono_of_reflect hi.mono hi.2.1
+
 /-- Density of `Set.range i` in `Q` for a dense embedding `i : P → Q`. -/
 theorem IsDenseEmbedding.isDense_range {i : P → Q} (hi : IsDenseEmbedding i) :
     IsDense (Set.range i) := hi.2.2
+
 /-- For a dense embedding `i : P → Q` and any `q : Q`, there exists `p : P` with `i p ≤ q`. -/
 theorem IsDenseEmbedding.exists_le {i : P → Q} (hi : IsDenseEmbedding i) (q : Q) :
     ∃ p : P, i p ≤ q :=
@@ -217,6 +247,7 @@ theorem isAntichain_image_of_compat_reflect {i : P → Q}
   refine ⟨fun a₁ ha₁ a₂ ha₂ heq ↦ ?_, hA.image i fun {_ _} h ↦ hrefl h⟩
   by_contra hne
   exact isAntichain_compat_iff.mp hA ha₁ ha₂ hne (hrefl (heq ▸ Compat.refl (i a₁)))
+
 /-- Every complete embedding preserves predense subsets (`IsPredense S → IsPredense (i '' S)`). -/
 theorem IsCompleteEmbedding.isPredense_image {i : P → Q} (hi : IsCompleteEmbedding i)
     {S : Set P} (hS : IsPredense S) : IsPredense (i '' S) := by
@@ -225,6 +256,7 @@ theorem IsCompleteEmbedding.isPredense_image {i : P → Q} (hi : IsCompleteEmbed
   obtain ⟨s, hsS, hcompat⟩ := isPredense_iff.mp hS p₀
   obtain ⟨p', hp'₀, hp's⟩ := Forcing.compat_iff.mp hcompat
   exact ⟨i s, Set.mem_image_of_mem i hsS, ((hp₀ p' hp'₀).of_le_left (hi.mono hp's)).symm⟩
+
 /-- Every complete embedding maps maximal forcing antichains injectively onto maximal forcing
 antichains. -/
 theorem IsCompleteEmbedding.isMaxAntichain_image {i : P → Q} (hi : IsCompleteEmbedding i)
@@ -233,6 +265,7 @@ theorem IsCompleteEmbedding.isMaxAntichain_image {i : P → Q} (hi : IsCompleteE
   obtain ⟨hanti, hpre⟩ := isMaxAntichain_compat_iff.mp hA
   obtain ⟨hinj, hanti_img⟩ := isAntichain_image_of_compat_reflect hi.2.1 hanti
   exact ⟨hinj, isMaxAntichain_compat_iff.mpr ⟨hanti_img, hi.isPredense_image hpre⟩⟩
+
 /-- Every dense subset `D ⊆ P` of a forcing preorder contains a maximal forcing antichain
 `A ⊆ D`. -/
 theorem IsDense.exists_maxAntichain_subset {D : Set P} (hD : IsDense D) :
@@ -259,6 +292,7 @@ theorem IsDense.exists_maxAntichain_subset {D : Set P} (hD : IsDense D) :
       ⟨Set.insert_subset hrD hA_max.prop.1,
         hA_max.prop.2.insert_of_symm fun a ha _ hra ↦ hnc a ha (hra.of_le_left hrp)⟩
     exact hrA (hA_max.le_of_ge hins (Set.subset_insert r A) (Set.mem_insert r A))
+
 /-- **Three-Way `List.TFAE` Characterization of Complete Embeddings**: for a monotone map
 `i : P → Q` reflecting compatibility, `IsCompleteEmbedding i`, preservation of predense subsets, and
 injective preservation of maximal forcing antichains are equivalent. -/
@@ -285,12 +319,14 @@ theorem isCompleteEmbedding_tfae {i : P → Q} (hmono : Monotone i)
       isPredense_iff.mp (isMaxAntichain_compat_iff.mp (hmax hA_maxAnti).2).2 q
     exact hAD haA hqa.symm
   tfae_finish
+
 /-- Predense-image characterization of `Forcing.IsCompleteEmbedding` for monotone
 compatibility-reflecting maps. -/
 theorem isCompleteEmbedding_iff_isPredense_image {i : P → Q} (hmono : Monotone i)
     (hrefl : ∀ ⦃p₁ p₂ : P⦄, Compat (i p₁) (i p₂) → Compat p₁ p₂) :
     IsCompleteEmbedding i ↔ ∀ ⦃S : Set P⦄, IsPredense S → IsPredense (i '' S) :=
   (isCompleteEmbedding_tfae hmono hrefl).out 1 2
+
 /-- Maximal-antichain characterization of `Forcing.IsCompleteEmbedding` for monotone
 compatibility-reflecting maps. -/
 theorem isCompleteEmbedding_iff_isMaxAntichain_image {i : P → Q} (hmono : Monotone i)
@@ -298,6 +334,7 @@ theorem isCompleteEmbedding_iff_isMaxAntichain_image {i : P → Q} (hmono : Mono
     IsCompleteEmbedding i ↔
       ∀ ⦃A : Set P⦄, IsMaxAntichain Compat A → A.InjOn i ∧ IsMaxAntichain Compat (i '' A) :=
   (isCompleteEmbedding_tfae hmono hrefl).out 1 3
+
 /-- Equivalence between preservation of predense sets and preservation of maximal forcing antichains
 for monotone compatibility-reflecting maps. -/
 theorem forall_isPredense_image_iff_forall_isMaxAntichain_image {i : P → Q} (hmono : Monotone i)
@@ -317,11 +354,13 @@ variable (P) in
 /-- The identity map on any forcing preorder `P` is a dense embedding. -/
 protected theorem IsDenseEmbedding.id : IsDenseEmbedding (_root_.id : P → P) :=
   ⟨monotone_id, fun _ _ h ↦ h, by rw [Set.range_id]; exact isDense_univ⟩
+
 /-- Every dense embedding `i : P → Q` is a complete embedding: any `p₀ : P` with `i p₀ ≤ q` serves
 as an `i`-reduct of `q`. -/
 theorem IsDenseEmbedding.isCompleteEmbedding {i : P → Q} (hi : IsDenseEmbedding i) :
     IsCompleteEmbedding i :=
   ⟨hi.mono, hi.2.1, fun q ↦ let ⟨p₀, hp₀⟩ := hi.exists_le q; ⟨p₀, isReduct_of_le hi.mono hp₀⟩⟩
+
 /-- Composition of two dense embeddings is a dense embedding. -/
 theorem IsDenseEmbedding.comp {j : Q → R} {i : P → Q} (hj : IsDenseEmbedding j)
     (hi : IsDenseEmbedding i) : IsDenseEmbedding (j ∘ i) := by
@@ -330,6 +369,7 @@ theorem IsDenseEmbedding.comp {j : Q → R} {i : P → Q} (hj : IsDenseEmbedding
   obtain ⟨q, hqr⟩ := hj.exists_le r
   obtain ⟨p, hpq⟩ := hi.exists_le q
   exact ⟨j (i p), (hj.mono hpq).trans hqr, Set.mem_range_self p⟩
+
 /-- Every order isomorphism `e : P ≃o Q` between forcing preorders is a dense embedding. -/
 theorem isDenseEmbedding_of_orderIso (e : P ≃o Q) : IsDenseEmbedding e :=
   ⟨e.monotone, fun _ _ h ↦
@@ -338,16 +378,19 @@ theorem isDenseEmbedding_of_orderIso (e : P ≃o Q) : IsDenseEmbedding e :=
       e.map_rel_iff'.mp ((e.apply_symm_apply z).le.trans hz₁),
       e.map_rel_iff'.mp ((e.apply_symm_apply z).le.trans hz₂)⟩,
     isDense_iff.mpr fun q ↦ ⟨q, le_rfl, e.symm q, e.apply_symm_apply q⟩⟩
+
 variable (P) in
 /-- The identity map on any forcing preorder `P` is a complete embedding. -/
 protected theorem IsCompleteEmbedding.id : IsCompleteEmbedding (_root_.id : P → P) :=
   (IsDenseEmbedding.id P).isCompleteEmbedding
+
 /-- Composition of two complete embeddings is a complete embedding. -/
 theorem IsCompleteEmbedding.comp {j : Q → R} {i : P → Q} (hj : IsCompleteEmbedding j)
     (hi : IsCompleteEmbedding i) : IsCompleteEmbedding (j ∘ i) := by
   rw [isCompleteEmbedding_iff_isPredense_image (hj.mono.comp hi.mono)
     fun _ _ h ↦ hi.compat_of_compat (hj.compat_of_compat h)]
   intro S hS; rw [Set.image_comp]; exact hj.isPredense_image (hi.isPredense_image hS)
+
 /-- **Canonical Regular Open Dense Embedding**: for every forcing preorder `P`, the map
 `toNonzeroRegularOpen : P → NonzeroRegularOpen P` into `RO(P)⁺` is a dense embedding. -/
 theorem isDenseEmbedding_toNonzeroRegularOpen :
@@ -356,11 +399,13 @@ theorem isDenseEmbedding_toNonzeroRegularOpen :
     isDense_iff.mpr fun u ↦
       let ⟨p, hp⟩ := exists_toNonzeroRegularOpen_le u
       ⟨toNonzeroRegularOpen p, hp, Set.mem_range_self p⟩⟩
+
 /-- For every forcing preorder `P`, `toNonzeroRegularOpen : P → NonzeroRegularOpen P` is a complete
 embedding. -/
 theorem isCompleteEmbedding_toNonzeroRegularOpen :
     IsCompleteEmbedding (toNonzeroRegularOpen (P := P)) :=
   isDenseEmbedding_toNonzeroRegularOpen.isCompleteEmbedding
+
 /-- The canonical quotient map `toSeparativeQuotient : P → SeparativeQuotient P` is a dense
 embedding. -/
 theorem isDenseEmbedding_toSeparativeQuotient :
@@ -369,6 +414,7 @@ theorem isDenseEmbedding_toSeparativeQuotient :
     isDense_iff.mpr fun u ↦
       let ⟨p, hp⟩ := toSeparativeQuotient_surjective u
       ⟨toSeparativeQuotient p, hp.le, Set.mem_range_self p⟩⟩
+
 /-- The canonical quotient map `toSeparativeQuotient : P → SeparativeQuotient P` is a complete
 embedding. -/
 theorem isCompleteEmbedding_toSeparativeQuotient :
@@ -386,10 +432,13 @@ variable {P Q : Type*} [Preorder P] [Preorder Q]
 both `p₁` and `p₂` or are incompatible with `p₁` or `p₂`. -/
 def compatDecisionSet (p₁ p₂ : P) : Set P :=
   {r : P | (r ≤ p₁ ∧ r ≤ p₂) ∨ ¬ Compat r p₁ ∨ ¬ Compat r p₂}
+
 theorem compatDecisionSet_def (p₁ p₂ : P) :
     compatDecisionSet p₁ p₂ = {r : P | (r ≤ p₁ ∧ r ≤ p₂) ∨ ¬ Compat r p₁ ∨ ¬ Compat r p₂} := rfl
+
 @[simp, grind =] theorem mem_compatDecisionSet_iff {p₁ p₂ r : P} :
     r ∈ compatDecisionSet p₁ p₂ ↔ (r ≤ p₁ ∧ r ≤ p₂) ∨ ¬ Compat r p₁ ∨ ¬ Compat r p₂ := Iff.rfl
+
 /-- Every compatibility decision set `compatDecisionSet p₁ p₂` is a lower (open) set in `P`. -/
 theorem isLowerSet_compatDecisionSet (p₁ p₂ : P) :
     IsLowerSet (compatDecisionSet p₁ p₂) := fun _ _ hrs hr ↦ by
@@ -397,6 +446,7 @@ theorem isLowerSet_compatDecisionSet (p₁ p₂ : P) :
   · exact mem_compatDecisionSet_iff.mpr (Or.inl ⟨hrs.trans hr₁, hrs.trans hr₂⟩)
   · exact mem_compatDecisionSet_iff.mpr (Or.inr (Or.inl fun hc ↦ hnc₁ (hc.of_le_left hrs)))
   · exact mem_compatDecisionSet_iff.mpr (Or.inr (Or.inr fun hc ↦ hnc₂ (hc.of_le_left hrs)))
+
 /-- Every compatibility decision set `compatDecisionSet p₁ p₂` is dense in `P`. -/
 theorem isDense_compatDecisionSet (p₁ p₂ : P) :
     IsDense (compatDecisionSet p₁ p₂) := isDense_iff.mpr fun p ↦ by
@@ -408,11 +458,13 @@ theorem isDense_compatDecisionSet (p₁ p₂ : P) :
         mem_compatDecisionSet_iff.mpr (Or.inl ⟨hr₂r₁.trans hr₁p₁, hr₂p₂⟩)⟩
     · exact ⟨r₁, hr₁p, mem_compatDecisionSet_iff.mpr (Or.inr (Or.inr hr₁₂))⟩
   · exact ⟨p, le_rfl, mem_compatDecisionSet_iff.mpr (Or.inr (Or.inl hp₁))⟩
+
 /-- If `D ⊆ P` is dense and `i : P → Q` is a complete embedding, `(lowerClosure (i '' D) : Set Q)`
 is dense in `Q`. -/
 theorem IsCompleteEmbedding.isDense_lowerClosure_image {i : P → Q} (hi : IsCompleteEmbedding i)
     {D : Set P} (hD : IsDense D) : IsDense (lowerClosure (i '' D) : Set Q) :=
   isPredense_iff_isDense_lowerClosure.mp (hi.isPredense_image hD.isPredense)
+
 /-- **Filter Pullback along a Complete Embedding**: given `hi : IsCompleteEmbedding i` and
 `H : Order.PFilter Q` meeting `lowerClosure (i '' Set.univ)` and every
 `lowerClosure (i '' compatDecisionSet p₁ p₂)`, `i ⁻¹' H` forms an `Order.PFilter P`. -/
@@ -433,18 +485,21 @@ def IsCompleteEmbedding.comapPFilter {i : P → Q} (hi : IsCompleteEmbedding i) 
       · exact False.elim (hnc₁ (hi.compat_of_compat (H.compat hrH hp₁H)))
       · exact False.elim (hnc₂ (hi.compat_of_compat (H.compat hrH hp₂H))))
     (fun hle hp₁ ↦ H.mem_of_le (hi.mono hle) hp₁)).toPFilter
+
 theorem IsCompleteEmbedding.coe_comapPFilter {i : P → Q} (hi : IsCompleteEmbedding i)
     (H : Order.PFilter Q)
     (huniv : ((lowerClosure (i '' (Set.univ : Set P)) : Set Q) ∩ (H : Set Q)).Nonempty)
     (hdec : ∀ p₁ p₂ : P,
       ((lowerClosure (i '' compatDecisionSet p₁ p₂) : Set Q) ∩ (H : Set Q)).Nonempty) :
     (hi.comapPFilter H huniv hdec : Set P) = i ⁻¹' (H : Set Q) := rfl
+
 @[simp, grind =] theorem IsCompleteEmbedding.mem_comapPFilter_iff {i : P → Q}
     (hi : IsCompleteEmbedding i) {H : Order.PFilter Q}
     {huniv : ((lowerClosure (i '' (Set.univ : Set P)) : Set Q) ∩ (H : Set Q)).Nonempty}
     {hdec : ∀ p₁ p₂ : P,
       ((lowerClosure (i '' compatDecisionSet p₁ p₂) : Set Q) ∩ (H : Set Q)).Nonempty} {p : P} :
     p ∈ hi.comapPFilter H huniv hdec ↔ i p ∈ H := Iff.rfl
+
 /-- **Genericity of `comapPFilter`**: whenever `H` meets `lowerClosure (i '' D)` for every `D ∈ 𝒟`,
 `hi.comapPFilter H huniv hdec` is `𝒟`-generic on `P`. -/
 theorem IsCompleteEmbedding.isGeneric_comapPFilter {i : P → Q} (hi : IsCompleteEmbedding i)
@@ -458,6 +513,7 @@ theorem IsCompleteEmbedding.isGeneric_comapPFilter {i : P → Q} (hi : IsComplet
   Order.PFilter.isGeneric_iff.mpr fun D hD ↦ by
     obtain ⟨_, ⟨d, hdD, rfl⟩, hdH⟩ := Order.PFilter.nonempty_inter_lowerClosure_iff.mp (hmeet D hD)
     exact ⟨d, hdD, hdH⟩
+
 /-- Specialization of `comapPFilter` when `H` meets `lowerClosure (i '' D)` for every dense `D ⊆ P`
 (which implies `Nonempty P` via `D = Set.univ`). -/
 def IsCompleteEmbedding.comapPFilterOfDense {i : P → Q} (hi : IsCompleteEmbedding i)
@@ -465,11 +521,13 @@ def IsCompleteEmbedding.comapPFilterOfDense {i : P → Q} (hi : IsCompleteEmbedd
     (hdense : ∀ ⦃D : Set P⦄, IsDense D →
       ((lowerClosure (i '' D) : Set Q) ∩ (H : Set Q)).Nonempty) : Order.PFilter P :=
   hi.comapPFilter H (hdense isDense_univ) fun p₁ p₂ ↦ hdense (isDense_compatDecisionSet p₁ p₂)
+
 @[simp, grind =] theorem IsCompleteEmbedding.mem_comapPFilterOfDense_iff {i : P → Q}
     (hi : IsCompleteEmbedding i) {H : Order.PFilter Q}
     {hdense : ∀ ⦃D : Set P⦄, IsDense D →
       ((lowerClosure (i '' D) : Set Q) ∩ (H : Set Q)).Nonempty} {p : P} :
     p ∈ hi.comapPFilterOfDense H hdense ↔ i p ∈ H := Iff.rfl
+
 /-- If `H` meets `lowerClosure (i '' D)` for every dense `D ⊆ P`, `hi.comapPFilterOfDense H hdense`
 is `𝒟`-generic for every family `𝒟` of dense subsets of `P`. -/
 theorem IsCompleteEmbedding.isGeneric_comapPFilterOfDense {i : P → Q} (hi : IsCompleteEmbedding i)
@@ -479,6 +537,7 @@ theorem IsCompleteEmbedding.isGeneric_comapPFilterOfDense {i : P → Q} (hi : Is
     {𝒟 : Set (Set P)} (h𝒟 : ∀ D ∈ 𝒟, IsDense D) :
     (hi.comapPFilterOfDense H hdense).IsGeneric 𝒟 :=
   hi.isGeneric_comapPFilter fun D hD ↦ hdense (h𝒟 D hD)
+
 /-- **Descent of `HasCCC` along Complete Embeddings**. -/
 theorem IsCompleteEmbedding.hasCCC {i : P → Q} (hi : IsCompleteEmbedding i) [HasCCC Q] :
     HasCCC P where
@@ -517,38 +576,50 @@ theorem compat_subtype_ne_bot_iff {x y : {a : A // a ≠ ⊥}} :
       (Subtype.coe_le_coe.mpr hzy)).trans_eq hbot)),
     fun hne ↦ ⟨⟨x.1 ⊓ y.1, hne⟩, Subtype.coe_le_coe.mp inf_le_left,
       Subtype.coe_le_coe.mp inf_le_right⟩⟩
+
 /-- The **canonical Boolean projection** `φ.proj b = sInf {a : A | b ≤ φ a}` associated with a
 complete Boolean algebra homomorphism `φ : CompleteLatticeHom A B`. -/
 def proj (φ : CompleteLatticeHom A B) (b : B) : A := sInf {a : A | b ≤ φ a}
+
 theorem proj_def (φ : CompleteLatticeHom A B) (b : B) : φ.proj b = sInf {a : A | b ≤ φ a} := rfl
+
 /-- Because `φ` preserves arbitrary infima, `b ≤ φ (φ.proj b)` for every `b : B`. -/
 theorem le_apply_proj (φ : CompleteLatticeHom A B) (b : B) : b ≤ φ (φ.proj b) := by
   rw [proj_def, map_sInf]; refine le_sInf ?_; rintro _ ⟨a, ha, rfl⟩; exact ha
+
 /-- Galois-adjunction property of `φ.proj`: `φ.proj b ≤ a ↔ b ≤ φ a`. -/
 @[simp, grind =] theorem proj_le_iff (φ : CompleteLatticeHom A B) {b : B} {a : A} :
     φ.proj b ≤ a ↔ b ≤ φ a :=
   ⟨fun h ↦ (φ.le_apply_proj b).trans (OrderHomClass.mono φ h), fun h ↦ sInf_le h⟩
+
 /-- `φ.proj` forms the left adjoint of a `GaloisConnection` with `φ`. -/
 theorem gc_proj (φ : CompleteLatticeHom A B) : GaloisConnection φ.proj φ := fun _ _ ↦ φ.proj_le_iff
+
 /-- For every `b : B`, `φ.proj b` is the least element of `{a : A | b ≤ φ a}`. -/
 theorem isLeast_proj (φ : CompleteLatticeHom A B) (b : B) :
     IsLeast {a : A | b ≤ φ a} (φ.proj b) := ⟨φ.le_apply_proj b, fun _ ha ↦ sInf_le ha⟩
+
 /-- Whenever `b ≠ ⊥`, the canonical Boolean projection `φ.proj b` is nonzero (`φ.proj b ≠ ⊥`). -/
 theorem proj_ne_bot (φ : CompleteLatticeHom A B) {b : B} (hb : b ≠ ⊥) : φ.proj b ≠ ⊥ := by
   intro hbot
   have h := φ.le_apply_proj b; rw [hbot, map_bot] at h
   exact hb (le_bot_iff.mp h)
+
 /-- Restriction `φ⁺ : {a : A // a ≠ ⊥} → {b : B // b ≠ ⊥}` of an injective complete Boolean algebra
 homomorphism `φ : CompleteLatticeHom A B` to nonzero elements. -/
 def toNonzero (φ : CompleteLatticeHom A B) (hφ : Injective φ)
     (a : {a : A // a ≠ ⊥}) : {b : B // b ≠ ⊥} :=
   ⟨φ a.1, (map_ne_bot_iff_of_injective hφ).mpr a.2⟩
+
 theorem toNonzero_def (φ : CompleteLatticeHom A B) (hφ : Injective φ) (a : {a : A // a ≠ ⊥}) :
     φ.toNonzero hφ a = ⟨φ a.1, (map_ne_bot_iff_of_injective hφ).mpr a.2⟩ := rfl
+
 @[simp, grind =] theorem coe_toNonzero_apply (φ : CompleteLatticeHom A B) (hφ : Injective φ)
     (a : {a : A // a ≠ ⊥}) : (φ.toNonzero hφ a : B) = φ a.1 := rfl
+
 /-- In any nontrivial complete Boolean algebra `A`, `{a : A // a ≠ ⊥}` is nonempty (`⊤ ≠ ⊥`). -/
 instance instNonemptySubtypeNeBot [Nontrivial A] : Nonempty {a : A // a ≠ ⊥} := ⟨⟨⊤, top_ne_bot⟩⟩
+
 /-- For any injective `φ : CompleteLatticeHom A B` and `b : {b : B // b ≠ ⊥}`, the nonzero element
 `⟨φ.proj b.1, φ.proj_ne_bot b.2⟩` is a `(φ.toNonzero hφ)`-reduct of `b`. -/
 theorem isReduct_toNonzero_proj (φ : CompleteLatticeHom A B) (hφ : Injective φ)
@@ -562,6 +633,7 @@ theorem isReduct_toNonzero_proj (φ : CompleteLatticeHom A B) (hφ : Injective �
     (le_inf le_rfl ((Subtype.coe_le_coe.mpr ha').trans (φ.proj_le_iff.mpr hle_compl))).trans_eq
       inf_compl_eq_bot
   exact a'.2 (le_bot_iff.mp ha'_le_bot)
+
 /-- **Complete Embedding of Nonzero Boolean Algebras**: every injective complete Boolean algebra
 homomorphism `φ : CompleteLatticeHom A B` (in particular on `[Nontrivial A] [Nontrivial B]`, where
 both `{a : A // a ≠ ⊥}` and `{b : B // b ≠ ⊥}` are nonempty) restricts to a complete embedding
@@ -595,6 +667,7 @@ private lemma isPredense_cut_of_mem_regularOpen (u : RegularOpenAlgebra P) {p : 
       obtain ⟨d, hdz, hdD⟩ := hD z ((u : LowerSet P).lower' hzp hp)
       exact ⟨d, Or.inl ⟨hdz.trans hzp, hdD⟩, compat_of_le_left (hdz.trans hzx)⟩
     · exact ⟨x, Or.inr hxp, Compat.refl x⟩
+
 private lemma toRegularOpen_image_le_biSup_of_dense {i : P → Q} (hi : IsCompleteEmbedding i)
     (u : RegularOpenAlgebra P) {p : P} (hp : p ∈ (u : LowerSet P)) {D : Set P}
     (hD : ∀ r ∈ (u : LowerSet P), ∃ d ≤ r, d ∈ D) :
@@ -609,6 +682,7 @@ private lemma toRegularOpen_image_le_biSup_of_dense {i : P → Q} (hi : IsComple
     exact ⟨w, hwq, toRegularOpen_le_iff_mem.mp
       ((toRegularOpen.monotone hwr).trans (le_biSup (fun d ↦ toRegularOpen (i d)) hrD))⟩
   · exact False.elim (hnc (hi.compat_of_compat (hqr.of_le_left hqp).symm))
+
 private lemma regularOpenRaw_sSup {i : P → Q} (hi : IsCompleteEmbedding i)
     (S : Set (RegularOpenAlgebra P)) :
     (⨆ p ∈ ((sSup S : RegularOpenAlgebra P) : Set P), toRegularOpen (i p)) =
@@ -629,6 +703,7 @@ private lemma regularOpenRaw_sSup {i : P → Q} (hi : IsCompleteEmbedding i)
   · rw [sSup_le_iff]; rintro _ ⟨u, huS, rfl⟩
     exact iSup₂_le fun p hpu ↦
       le_biSup (fun x ↦ toRegularOpen (i x)) ((Heyting.Regular.coe_le_coe.mpr (le_sSup huS)) hpu)
+
 private lemma regularOpenRaw_compl {i : P → Q} (hi : IsCompleteEmbedding i)
     (u : RegularOpenAlgebra P) :
     (⨆ p ∈ ((uᶜ : RegularOpenAlgebra P) : Set P), toRegularOpen (i p)) =
@@ -666,6 +741,7 @@ private lemma regularOpenRaw_compl {i : P → Q} (hi : IsCompleteEmbedding i)
     _ = ((f u)ᶜ ⊓ f uᶜ) ⊔ ((f u)ᶜ ⊓ f u) := inf_sup_left _ _ _
     _ ≤ f uᶜ ⊔ ⊥ := sup_le_sup inf_le_right compl_inf_eq_bot.le
     _ = f uᶜ := sup_bot_eq _
+
 /-- **Induced Complete Boolean Algebra Homomorphism**: every complete embedding `i : P → Q` induces
 `hi.regularOpenHom : CompleteLatticeHom (RegularOpenAlgebra P) (RegularOpenAlgebra Q)` sending
 `u : RegularOpenAlgebra P` to `⨆ p ∈ ((u : LowerSet P) : Set P), toRegularOpen (i p)`. -/
@@ -675,15 +751,18 @@ def IsCompleteEmbedding.regularOpenHom {i : P → Q} (hi : IsCompleteEmbedding i
     (fun u ↦ ⨆ p ∈ ((u : LowerSet P) : Set P), toRegularOpen (i p))
     (by exact regularOpenRaw_sSup hi)
     (by exact regularOpenRaw_compl hi)
+
 @[simp, grind =] theorem IsCompleteEmbedding.regularOpenHom_apply {i : P → Q}
     (hi : IsCompleteEmbedding i) (u : RegularOpenAlgebra P) :
     hi.regularOpenHom u = ⨆ p ∈ ((u : LowerSet P) : Set P), toRegularOpen (i p) := rfl
+
 /-- For every complete embedding `i : P → Q` and `p : P`,
 `toRegularOpen (i p) ≤ hi.regularOpenHom (toRegularOpen p)`. -/
 theorem IsCompleteEmbedding.toRegularOpen_le_regularOpenHom {i : P → Q}
     (hi : IsCompleteEmbedding i) (p : P) :
     toRegularOpen (i p) ≤ hi.regularOpenHom (toRegularOpen p) :=
   le_biSup (fun x ↦ toRegularOpen (i x)) (self_mem_toRegularOpen p)
+
 /-- The complete Boolean algebra homomorphism `hi.regularOpenHom` induced by any complete embedding
 `i : P → Q` is injective. -/
 theorem IsCompleteEmbedding.injective_regularOpenHom {i : P → Q} (hi : IsCompleteEmbedding i) :
@@ -695,12 +774,14 @@ theorem IsCompleteEmbedding.injective_regularOpenHom {i : P → Q} (hi : IsCompl
     ((hi.toRegularOpen_le_regularOpenHom p).trans
       (OrderHomClass.mono hi.regularOpenHom hp)).trans_eq hu
   exact toRegularOpen_ne_bot (i p) (le_bot_iff.mp hbot)
+
 /-- Order reflection for `hi.regularOpenHom`:
 `hi.regularOpenHom u₁ ≤ hi.regularOpenHom u₂ ↔ u₁ ≤ u₂`. -/
 theorem IsCompleteEmbedding.regularOpenHom_le_iff {i : P → Q} (hi : IsCompleteEmbedding i)
     {u₁ u₂ : RegularOpenAlgebra P} :
     hi.regularOpenHom u₁ ≤ hi.regularOpenHom u₂ ↔ u₁ ≤ u₂ :=
   CompleteLatticeHom.map_le_map_iff_of_injective hi.injective_regularOpenHom
+
 /-- When `hd : IsDenseEmbedding i`, the induced complete Boolean homomorphism commutes with
 `toRegularOpen`: `hd.isCompleteEmbedding.regularOpenHom (toRegularOpen p) = toRegularOpen (i p)`. -/
 theorem IsDenseEmbedding.regularOpenHom_toRegularOpen {i : P → Q} (hd : IsDenseEmbedding i)
@@ -713,12 +794,15 @@ theorem IsDenseEmbedding.regularOpenHom_toRegularOpen {i : P → Q} (hd : IsDens
     (hd.compat_of_compat (compat_of_le_right (hrq.trans hqp')))
   obtain ⟨z, hzw, hzp⟩ := Forcing.compat_iff.mp (mem_toRegularOpen_iff.mp hp' w hwp')
   exact ⟨i z, (hd.mono (hzw.trans hwr)).trans hrq, hd.mono hzp⟩
+
 /-- Explicit inverse map `RegularOpenAlgebra Q → RegularOpenAlgebra P` along `i : P → Q`, sending
 `v` to `⨆ p ∈ {p : P | toRegularOpen (i p) ≤ v}, toRegularOpen p`. -/
 def regularOpenPullback (i : P → Q) (v : RegularOpenAlgebra Q) : RegularOpenAlgebra P :=
   ⨆ p ∈ {p : P | toRegularOpen (i p) ≤ v}, toRegularOpen p
+
 @[simp, grind =] theorem regularOpenPullback_apply (i : P → Q) (v : RegularOpenAlgebra Q) :
     regularOpenPullback i v = ⨆ p ∈ {p : P | toRegularOpen (i p) ≤ v}, toRegularOpen p := rfl
+
 private lemma regularOpenHom_regularOpenPullback {i : P → Q} (hd : IsDenseEmbedding i)
     (v : RegularOpenAlgebra Q) :
     hd.isCompleteEmbedding.regularOpenHom (regularOpenPullback i v) = v := by
@@ -738,10 +822,12 @@ private lemma regularOpenHom_regularOpenPullback {i : P → Q} (hd : IsDenseEmbe
   have hrv : toRegularOpen (i r) ≤ v :=
     (toRegularOpen.monotone (hrq'.trans hq'q)).trans (toRegularOpen_le_iff_mem.mpr hqv)
   exact ⟨i r, hrq', toRegularOpen_le_iff_mem.mp (le_biSup (fun p ↦ toRegularOpen (i p)) hrv)⟩
+
 private lemma regularOpenPullback_regularOpenHom {i : P → Q} (hd : IsDenseEmbedding i)
     (u : RegularOpenAlgebra P) :
     regularOpenPullback i (hd.isCompleteEmbedding.regularOpenHom u) = u :=
   hd.isCompleteEmbedding.injective_regularOpenHom (regularOpenHom_regularOpenPullback hd _)
+
 /-- **Boolean Completion Isomorphism of a Dense Embedding**: every dense embedding `i : P → Q`
 induces a canonical order isomorphism (complete Boolean algebra isomorphism)
 `hd.regularOpenOrderIso : RegularOpenAlgebra P ≃o RegularOpenAlgebra Q` agreeing with
@@ -753,20 +839,25 @@ def IsDenseEmbedding.regularOpenOrderIso {i : P → Q} (hd : IsDenseEmbedding i)
   left_inv := by exact regularOpenPullback_regularOpenHom hd
   right_inv := by exact regularOpenHom_regularOpenPullback hd
   map_rel_iff' := by exact hd.isCompleteEmbedding.regularOpenHom_le_iff
+
 @[simp, grind =] theorem IsDenseEmbedding.regularOpenOrderIso_apply {i : P → Q}
     (hd : IsDenseEmbedding i) (u : RegularOpenAlgebra P) :
     hd.regularOpenOrderIso u = hd.isCompleteEmbedding.regularOpenHom u := rfl
+
 @[simp, grind =] theorem IsDenseEmbedding.regularOpenOrderIso_symm_apply {i : P → Q}
     (hd : IsDenseEmbedding i) (v : RegularOpenAlgebra Q) :
     hd.regularOpenOrderIso.symm v = regularOpenPullback i v := rfl
+
 /-- Evaluation of `IsDenseEmbedding.regularOpenOrderIso` on `toRegularOpen p`. -/
 theorem IsDenseEmbedding.regularOpenOrderIso_toRegularOpen {i : P → Q} (hd : IsDenseEmbedding i)
     (p : P) : hd.regularOpenOrderIso (toRegularOpen p) = toRegularOpen (i p) :=
   hd.regularOpenHom_toRegularOpen p
+
 /-- The regular open isomorphism induced by the identity dense embedding is `OrderIso.refl`. -/
 @[simp] theorem regularOpenOrderIso_id :
     (IsDenseEmbedding.id P).regularOpenOrderIso = OrderIso.refl (RegularOpenAlgebra P) := by
   ext u; exact (eq_biSup_toRegularOpen u).symm
+
 /-- Functoriality of `IsDenseEmbedding.regularOpenOrderIso` under composition of dense
 embeddings. -/
 theorem IsDenseEmbedding.regularOpenOrderIso_comp {R : Type*} [Preorder R]
@@ -788,23 +879,28 @@ section Witnesses
 /-- Nontriviality of the product forcing poset `BinaryTreeCond × BinaryTreeCond`. -/
 theorem nontrivial_prod_binaryTreeCond :
     Nontrivial (BinaryTreeCond × BinaryTreeCond) := inferInstance
+
 /-- First-coordinate embedding `p ↦ (p, ⊤)` of `BinaryTreeCond` into
 `BinaryTreeCond × BinaryTreeCond`. -/
 def inlTopBinaryTreeCond (p : BinaryTreeCond) : BinaryTreeCond × BinaryTreeCond := (p, ⊤)
+
 @[simp, grind =] theorem inlTopBinaryTreeCond_apply (p : BinaryTreeCond) :
     inlTopBinaryTreeCond p = (p, ⊤) := rfl
+
 /-- For every `(p, q) : BinaryTreeCond × BinaryTreeCond`, its first coordinate `p` is an explicit
 `inlTopBinaryTreeCond`-reduct of `(p, q)`. -/
 theorem isReduct_inlTopBinaryTreeCond (x : BinaryTreeCond × BinaryTreeCond) :
     IsReduct inlTopBinaryTreeCond x x.1 :=
   isReduct_iff.mpr fun _ hp' ↦
     compat_prod_iff.mpr ⟨compat_of_le_right hp', compat_of_le_left le_top⟩
+
 /-- Positive `[Nontrivial]` complete embedding witness: `inlTopBinaryTreeCond : p ↦ (p, ⊤)` is a
 complete embedding of `BinaryTreeCond` into `BinaryTreeCond × BinaryTreeCond`. -/
 theorem isCompleteEmbedding_inlTopBinaryTreeCond :
     IsCompleteEmbedding inlTopBinaryTreeCond :=
   ⟨fun _ _ h ↦ ⟨h, le_rfl⟩, fun _ _ h ↦ (compat_prod_iff.mp h).1,
     fun x ↦ ⟨x.1, isReduct_inlTopBinaryTreeCond x⟩⟩
+
 /-- Separating witness (`IsCompleteEmbedding` without `IsDenseEmbedding`):
 `inlTopBinaryTreeCond : p ↦ (p, ⊤)` is **not** a dense embedding into
 `BinaryTreeCond × BinaryTreeCond`, because no `(p, ⊤)` strengthens `(⊤, ⟨[false]⟩)`. -/
@@ -814,21 +910,27 @@ theorem not_isDenseEmbedding_inlTopBinaryTreeCond :
   obtain ⟨_, hp⟩ := hd.exists_le (⊤, ⟨[false]⟩)
   have hsnd : (⊤ : BinaryTreeCond) ≤ ⟨[false]⟩ := hp.2
   rw [binaryTreeCond_le_iff] at hsnd; simp at hsnd
+
 /-- Combined separating theorem on `[Nontrivial]` `BinaryTreeCond`: `inlTopBinaryTreeCond` is a
 complete embedding that is not a dense embedding. -/
 theorem isCompleteEmbedding_and_not_isDenseEmbedding_inlTopBinaryTreeCond :
     IsCompleteEmbedding inlTopBinaryTreeCond ∧ ¬ IsDenseEmbedding inlTopBinaryTreeCond :=
   ⟨isCompleteEmbedding_inlTopBinaryTreeCond, not_isDenseEmbedding_inlTopBinaryTreeCond⟩
+
 /-- Diagonal embedding `p ↦ (p, p)` of `BinaryTreeCond` into `BinaryTreeCond × BinaryTreeCond`. -/
 def diagBinaryTreeCond (p : BinaryTreeCond) : BinaryTreeCond × BinaryTreeCond := (p, p)
+
 @[simp, grind =] theorem diagBinaryTreeCond_apply (p : BinaryTreeCond) :
     diagBinaryTreeCond p = (p, p) := rfl
+
 /-- The diagonal map `diagBinaryTreeCond` is monotone. -/
 theorem diagBinaryTreeCond_mono : Monotone diagBinaryTreeCond := fun _ _ h ↦ ⟨h, h⟩
+
 /-- The diagonal map `diagBinaryTreeCond` reflects compatibility. -/
 theorem compat_of_compat_diagBinaryTreeCond {p₁ p₂ : BinaryTreeCond}
     (h : Compat (diagBinaryTreeCond p₁) (diagBinaryTreeCond p₂)) : Compat p₁ p₂ :=
   (compat_prod_iff.mp h).1
+
 /-- Negative `[Nontrivial]` witness: `diagBinaryTreeCond : p ↦ (p, p)` is monotone and reflects
 compatibility, yet is **not** a complete embedding because `(⟨[false]⟩, ⟨[true]⟩)` admits no
 `diagBinaryTreeCond`-reduct. -/
@@ -849,6 +951,7 @@ theorem not_isCompleteEmbedding_diagBinaryTreeCond :
       rw [compat_binaryTreeCond_iff, hval] at hc₂; simp at hc₂
     · have hc₁ : Compat p₀ ⟨[false]⟩ := (compat_prod_iff.mp hc).1
       rw [compat_binaryTreeCond_iff, hval] at hc₁; simp at hc₁
+
 /-- Non-vacuity witness for `CompleteLatticeHom` on `[Nontrivial]` `Set Bool`:
 `CompleteLatticeHom.setPreimage Prod.fst` from `Set Bool` to `Set (Bool × Bool)` is injective and
 induces a complete embedding on nonzero subsets. -/

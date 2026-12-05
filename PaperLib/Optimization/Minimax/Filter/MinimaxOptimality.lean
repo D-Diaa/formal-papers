@@ -50,15 +50,18 @@ private lemma posDef_smul {k : Type*} [Finite k] {M : Matrix k k ℝ} {c : ℝ}
   refine ⟨isHermitian_iff_isSymm.mpr ?_, fun x hx ↦ ?_⟩
   · rw [Matrix.IsSymm, transpose_smul, (isHermitian_iff_isSymm.mp hM.1).eq]
   · rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]; exact mul_pos hc (hM.2 hx)
+
 private lemma inv_inv_smul_of_posDef {k : Type*} [Fintype k] [DecidableEq k]
     {M : Matrix k k ℝ} {ρ : ℝ} (hM : M.PosDef) (hρ : 0 < ρ) : (ρ⁻¹ • M)⁻¹ = ρ • M⁻¹ := by
   refine Matrix.inv_eq_right_inv ?_
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hρ.ne', one_smul]
   exact Matrix.mul_nonsing_inv M hM.det_pos.ne'.isUnit
+
 private lemma continuousOn_const_smul_matrix {a b : Type*} {S : Set ℝ} (c : ℝ)
     {M : ℝ → Matrix a b ℝ} (hM : ContinuousOn M S) : ContinuousOn (fun τ ↦ c • M τ) S :=
   continuousOn_pi.mpr fun i ↦ continuousOn_pi.mpr fun j ↦
     continuousOn_const.mul ((continuous_matrix_entry i j).comp_continuousOn hM)
+
 private lemma scaled_riccati_data {n m s p : Type*} [Fintype n] [Fintype m] [Fintype s]
     [Fintype p] [DecidableEq m] [DecidableEq s] [DecidableEq p] {G₀ : Matrix n p ℝ}
     {Q₀ : Matrix p p ℝ} {V : ℝ → Matrix n m ℝ} {Q : ℝ → Matrix m m ℝ} {R : ℝ → Matrix s s ℝ}
@@ -75,6 +78,7 @@ private lemma scaled_riccati_data {n m s p : Type*} [Fintype n] [Fintype m] [Fin
    fun τ hτ ↦ posDef_smul (hQ τ hτ) (inv_pos.mpr hρ),
    by rw [inv_inv_smul_of_posDef hQ₀ hρ, Matrix.mul_smul, Matrix.smul_mul, hP_init],
    fun τ hτ ↦ inv_inv_smul_of_posDef (hQ τ (uIcc_of_le ht ▸ hτ)) hρ ▸ hP τ hτ⟩
+
 private lemma continuousOn_matrix_of_hasDerivAt {a b : Type*} [Finite a] [Finite b]
     {M dM : ℝ → Matrix a b ℝ} {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁)
     (hM : ∀ τ ∈ uIcc t₀ t₁, HasDerivAt M (dM τ) τ) : ContinuousOn M (Icc t₀ t₁) := by
@@ -82,12 +86,14 @@ private lemma continuousOn_matrix_of_hasDerivAt {a b : Type*} [Finite a] [Finite
   refine continuousOn_pi.mpr fun i ↦ continuousOn_pi.mpr fun j τ hτ ↦ ?_
   exact (hasDerivAt_pi.mp (hasDerivAt_pi.mp (hM τ (uIcc_of_le ht ▸ hτ)) i)
     j).continuousAt.continuousWithinAt
+
 private lemma aestronglyMeasurable_uIoc_of_continuousOn {k : Type*} [Finite k] {f : ℝ → k → ℝ}
     {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁) (hf : ContinuousOn f (Icc t₀ t₁)) :
     AEStronglyMeasurable f (volume.restrict (uIoc t₀ t₁)) := by
   have _ := Fintype.ofFinite k
   exact (hf.mono (uIoc_of_le ht ▸ Ioc_subset_Icc_self)).aestronglyMeasurable
     (uIoc_of_le ht ▸ measurableSet_Ioc)
+
 private lemma intervalIntegrable_dotProduct_of_continuousOn {k : Type*} [Fintype k]
     {f g : ℝ → k → ℝ} {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁)
     (hf : ContinuousOn f (Icc t₀ t₁)) (hg : ContinuousOn g (Icc t₀ t₁)) :
@@ -95,30 +101,37 @@ private lemma intervalIntegrable_dotProduct_of_continuousOn {k : Type*} [Fintype
   (uIcc_of_le ht ▸ continuousOn_finsetSum Finset.univ fun i _ ↦
     ((continuous_apply i).comp_continuousOn hf).mul
       ((continuous_apply i).comp_continuousOn hg)).intervalIntegrable
+
 private lemma transpose_mulVec_dotProduct {n m : Type*} [Fintype n] [Fintype m]
     (M : Matrix n m ℝ) (x : n → ℝ) (y : m → ℝ) : Mᵀ *ᵥ x ⬝ᵥ y = x ⬝ᵥ (M *ᵥ y) := by
   rw [dotProduct_mulVec, ← vecMul_transpose, transpose_transpose]
+
 private lemma quadForm_conj_eq {n p : Type*} [Fintype n] [Fintype p]
     (G : Matrix n p ℝ) (S : Matrix p p ℝ) (z : n → ℝ) :
     (Gᵀ *ᵥ z) ⬝ᵥ (S *ᵥ (Gᵀ *ᵥ z)) = z ⬝ᵥ ((G * S * Gᵀ) *ᵥ z) := by
   rw [transpose_mulVec_dotProduct, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
+
 private lemma quadForm_self_energy {s : Type*} [Fintype s] [DecidableEq s]
     {RInv RCov : Matrix s s ℝ} (hInv : RInv * RCov = 1) (u : s → ℝ) (γ : ℝ) :
     (γ • (RCov *ᵥ u)) ⬝ᵥ (RInv *ᵥ (γ • (RCov *ᵥ u))) = γ ^ 2 * (u ⬝ᵥ (RCov *ᵥ u)) := by
   rw [mulVec_smul, smul_dotProduct, dotProduct_smul, mulVec_mulVec, hInv, one_mulVec,
     dotProduct_comm]; simp only [smul_eq_mul]; ring
+
 private lemma quadForm_aligned_energy {n p : Type*} [Fintype n] [Fintype p] [DecidableEq p]
     {Q QInv : Matrix p p ℝ} (hQInv : Q * QInv = 1) (G : Matrix n p ℝ) (z : n → ℝ) (α : ℝ) :
     (α • (QInv *ᵥ (Gᵀ *ᵥ z))) ⬝ᵥ (Q *ᵥ (α • (QInv *ᵥ (Gᵀ *ᵥ z)))) =
       α ^ 2 * (z ⬝ᵥ ((G * QInv * Gᵀ) *ᵥ z)) := by
   rw [quadForm_self_energy hQInv (Gᵀ *ᵥ z) α, quadForm_conj_eq]
+
 private lemma quadForm_aligned_pairing {n p : Type*} [Fintype n] [Fintype p]
     (QInv : Matrix p p ℝ) (G : Matrix n p ℝ) (z : n → ℝ) (α : ℝ) :
     z ⬝ᵥ (G *ᵥ (α • (QInv *ᵥ (Gᵀ *ᵥ z)))) = α * (z ⬝ᵥ ((G * QInv * Gᵀ) *ᵥ z)) := by
   rw [mulVec_smul, dotProduct_smul, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc, smul_eq_mul]
+
 private lemma scale_sq_mul {ρ x : ℝ} (hρ : 0 ≤ ρ) (hx : 0 ≤ x) :
     (if x = 0 then (0 : ℝ) else Real.sqrt (ρ / x)) ^ 2 * x = if x = 0 then 0 else ρ := by
   by_cases hx0 : x = 0 <;> simp [hx0, Real.sq_sqrt (div_nonneg hρ hx), div_mul_cancel₀ ρ]
+
 private lemma scale_mul_sq {ρ x : ℝ} (hρ : 0 ≤ ρ) (hx : 0 ≤ x) :
     ((if x = 0 then (0 : ℝ) else Real.sqrt (ρ / x)) * x) ^ 2 = ρ * x := by
   by_cases hx0 : x = 0

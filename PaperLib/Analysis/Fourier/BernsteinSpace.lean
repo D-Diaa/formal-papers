@@ -161,8 +161,11 @@ theorem norm_ofReal (f : ℝ →ᵇ ℝ) : ‖ofReal f‖ = ‖f‖ := by
   · rw [norm_le (norm_nonneg (ofReal f))]; intro x; simpa using norm_coe_le_norm (ofReal f) x
 
 @[simp] theorem ofReal_zero : ofReal 0 = 0 := by ext x; simp
+
 @[simp] theorem ofReal_add (f g : ℝ →ᵇ ℝ) : ofReal (f + g) = ofReal f + ofReal g := by ext x; simp
+
 @[simp] theorem ofReal_sub (f g : ℝ →ᵇ ℝ) : ofReal (f - g) = ofReal f - ofReal g := by ext x; simp
+
 @[simp] theorem ofReal_neg (f : ℝ →ᵇ ℝ) : ofReal (-f) = -ofReal f := by ext x; simp
 
 @[simp]
@@ -200,9 +203,13 @@ theorem norm_conj (f : ℝ →ᵇ ℂ) : ‖f.conj‖ = ‖f‖ := by
   · rw [norm_le (norm_nonneg f.conj)]; intro x; simpa using norm_coe_le_norm f.conj x
 
 @[simp] theorem conj_conj (f : ℝ →ᵇ ℂ) : f.conj.conj = f := by ext x; simp
+
 @[simp] theorem conj_zero : (0 : ℝ →ᵇ ℂ).conj = 0 := by ext x; simp
+
 @[simp] theorem conj_add (f g : ℝ →ᵇ ℂ) : (f + g).conj = f.conj + g.conj := by ext x; simp
+
 @[simp] theorem conj_sub (f g : ℝ →ᵇ ℂ) : (f - g).conj = f.conj - g.conj := by ext x; simp
+
 @[simp] theorem conj_neg (f : ℝ →ᵇ ℂ) : (-f).conj = -f.conj := by ext x; simp
 
 @[simp]
@@ -229,10 +236,15 @@ theorem norm_re_le (f : ℝ →ᵇ ℂ) : ‖f.re‖ ≤ ‖f‖ := by
   exact (Complex.abs_re_le_norm (f x)).trans (norm_coe_le_norm f x)
 
 @[simp] theorem re_ofReal (f : ℝ →ᵇ ℝ) : (ofReal f).re = f := by ext x; simp
+
 @[simp] theorem re_zero : (0 : ℝ →ᵇ ℂ).re = 0 := by ext x; simp
+
 @[simp] theorem re_add (f g : ℝ →ᵇ ℂ) : (f + g).re = f.re + g.re := by ext x; simp
+
 @[simp] theorem re_sub (f g : ℝ →ᵇ ℂ) : (f - g).re = f.re - g.re := by ext x; simp
+
 @[simp] theorem re_neg (f : ℝ →ᵇ ℂ) : (-f).re = -f.re := by ext x; simp
+
 @[simp] theorem re_smul (c : ℝ) (f : ℝ →ᵇ ℂ) : (c • f).re = c • f.re := by ext x; simp
 
 /-- Spatial translation `(translate τ f) x = f (x + τ)` on `ℝ →ᵇ ℂ`. -/

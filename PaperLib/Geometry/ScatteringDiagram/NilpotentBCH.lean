@@ -63,6 +63,7 @@ theorem exp_def {L : Type v} (x : L) : exp x = ⟨x⟩ := rfl
 
 /-- Left inverse: `log (exp x) = x` in `NilpotentBCHGroup L`. -/
 @[simp, grind =] theorem log_exp {L : Type v} (x : L) : (exp x).log = x := rfl
+
 /-- Right inverse: `exp (log g) = g` in `NilpotentBCHGroup L`. -/
 @[simp, grind =] theorem exp_log {L : Type v} (g : NilpotentBCHGroup L) : exp g.log = g := rfl
 
@@ -75,6 +76,7 @@ theorem expEquiv_def (L : Type v) :
 
 /-- Forward action of `NilpotentBCHGroup.expEquiv` is `exp`. -/
 @[simp, grind =] theorem expEquiv_apply {L : Type v} (x : L) : expEquiv L x = exp x := rfl
+
 /-- Inverse action of `NilpotentBCHGroup.expEquiv` is `log`. -/
 @[simp, grind =] theorem expEquiv_symm_apply {L : Type v} (g : NilpotentBCHGroup L) :
     (expEquiv L).symm g = g.log := rfl
@@ -161,17 +163,23 @@ noncomputable instance instInhabited : Inhabited (NilpotentBCHGroup L) := ⟨1�
 
 /-- Formal exponential of `0` is the group identity `1`. -/
 @[simp, grind =] theorem exp_zero : exp (0 : L) = 1 := rfl
+
 /-- Formal logarithm of `1` is `0`. -/
 @[simp, grind =] theorem log_one : (1 : NilpotentBCHGroup L).log = 0 := rfl
+
 /-- Product of exponentials in `NilpotentBCHGroup L` is `exp (bchMul x y)`. -/
 @[simp, grind =] theorem exp_mul_exp (x y : L) : exp x * exp y = exp (bchMul x y) := rfl
+
 /-- Logarithm of a product in `NilpotentBCHGroup L` is `bchMul g.log h.log`. -/
 @[simp, grind =] theorem log_mul (g h : NilpotentBCHGroup L) :
     (g * h).log = bchMul g.log h.log := rfl
+
 /-- Group inverse of `exp x` in `NilpotentBCHGroup L` is `exp (-x)`. -/
 @[simp, grind =] theorem inv_exp (x : L) : (exp x)⁻¹ = exp (-x) := rfl
+
 /-- Formal exponential of `-x` equals `(exp x)⁻¹` in `NilpotentBCHGroup L`. -/
 theorem exp_neg (x : L) : exp (-x) = (exp x)⁻¹ := rfl
+
 /-- Logarithm of a group inverse in `NilpotentBCHGroup L` is `-g.log`. -/
 @[simp, grind =] theorem log_inv (g : NilpotentBCHGroup L) : g⁻¹.log = -g.log := rfl
 

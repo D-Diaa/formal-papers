@@ -489,14 +489,19 @@ private def shiftZMod {n : ℕ} (s : ZMod n) (f : GrunewaldVec n) : GrunewaldVec
 
 private lemma shiftZMod_zero {n : ℕ} (f : GrunewaldVec n) : shiftZMod 0 f = f := by
   funext i; simp [shiftZMod]
+
 private lemma shiftZMod_add {n : ℕ} (s₁ s₂ : ZMod n) (f : GrunewaldVec n) :
     shiftZMod (s₁ + s₂) f = shiftZMod s₁ (shiftZMod s₂ f) := by
   funext i; simp [shiftZMod, sub_add_eq_sub_sub]
+
 private lemma shiftZMod_vec_add {n : ℕ} (s : ZMod n) (f g : GrunewaldVec n) :
     shiftZMod s (f + g) = shiftZMod s f + shiftZMod s g := by funext i; simp [shiftZMod]
+
 private lemma shiftZMod_vec_zero {n : ℕ} (s : ZMod n) : shiftZMod s (0 : GrunewaldVec n) = 0 := by
   funext i; simp [shiftZMod]
+
 private lemma zmod2_add_self (a : ZMod 2) : a + a = 0 := by fin_cases a <;> decide
+
 private lemma grunewaldVec_add_self {n : ℕ} (f : GrunewaldVec n) : f + f = 0 := by
   funext i; exact zmod2_add_self (f i)
 
@@ -505,14 +510,18 @@ private def grunewaldOmega {n : ℕ} [NeZero n] (f g : GrunewaldVec n) : Grunewa
 
 private lemma grunewaldOmega_zero_left {n : ℕ} [NeZero n] (g : GrunewaldVec n) :
     grunewaldOmega 0 g = 0 := by funext k; simp [grunewaldOmega]
+
 private lemma grunewaldOmega_zero_right {n : ℕ} [NeZero n] (f : GrunewaldVec n) :
     grunewaldOmega f 0 = 0 := by funext k; simp [grunewaldOmega]
+
 private lemma grunewaldOmega_add_left {n : ℕ} [NeZero n] (f₁ f₂ g : GrunewaldVec n) :
     grunewaldOmega (f₁ + f₂) g = grunewaldOmega f₁ g + grunewaldOmega f₂ g := by
   funext k; simp only [grunewaldOmega, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 private lemma grunewaldOmega_add_right {n : ℕ} [NeZero n] (f g₁ g₂ : GrunewaldVec n) :
     grunewaldOmega f (g₁ + g₂) = grunewaldOmega f g₁ + grunewaldOmega f g₂ := by
   funext k; simp only [grunewaldOmega, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 private lemma grunewaldOmega_shift {n : ℕ} [NeZero n] (s : ZMod n) (f g : GrunewaldVec n) :
     grunewaldOmega (shiftZMod s f) (shiftZMod s g) = grunewaldOmega f g := by
   funext k; simp only [grunewaldOmega, shiftZMod]
@@ -572,20 +581,29 @@ private instance instGroupGrunewaldGamma (n : ℕ) [NeZero n] : Group (Grunewald
 
 @[simp] private lemma gamma_mul_f {n : ℕ} [NeZero n] (x y : GrunewaldGamma n) :
     (x * y).f = x.f + shiftZMod x.s y.f := rfl
+
 @[simp] private lemma gamma_mul_g {n : ℕ} [NeZero n] (x y : GrunewaldGamma n) :
     (x * y).g = x.g + shiftZMod x.s y.g := rfl
+
 @[simp] private lemma gamma_mul_h {n : ℕ} [NeZero n] (x y : GrunewaldGamma n) :
     (x * y).h = x.h + y.h + grunewaldOmega x.f (shiftZMod x.s y.g) := rfl
+
 @[simp] private lemma gamma_mul_s {n : ℕ} [NeZero n] (x y : GrunewaldGamma n) :
     (x * y).s = x.s + y.s := rfl
+
 @[simp] private lemma gamma_inv_f {n : ℕ} [NeZero n] (x : GrunewaldGamma n) :
     x⁻¹.f = shiftZMod (-x.s) x.f := rfl
+
 @[simp] private lemma gamma_inv_g {n : ℕ} [NeZero n] (x : GrunewaldGamma n) :
     x⁻¹.g = shiftZMod (-x.s) x.g := rfl
+
 @[simp] private lemma gamma_inv_h {n : ℕ} [NeZero n] (x : GrunewaldGamma n) :
     x⁻¹.h = x.h + grunewaldOmega x.f x.g := rfl
+
 @[simp] private lemma gamma_inv_s {n : ℕ} [NeZero n] (x : GrunewaldGamma n) : x⁻¹.s = -x.s := rfl
+
 @[ext] private structure GrunewaldWreath (n : ℕ) where (v : GrunewaldVec n) (s : ZMod n)
+
 private instance instGroupGrunewaldWreath (n : ℕ) : Group (GrunewaldWreath n) where
   mul x y := ⟨x.v + shiftZMod x.s y.v, x.s + y.s⟩
   one := ⟨0, 0⟩
@@ -603,21 +621,27 @@ private instance instGroupGrunewaldWreath (n : ℕ) : Group (GrunewaldWreath n) 
     (neg_add_cancel _)
 
 private def grunewaldDelta {n : ℕ} (k : ZMod n) : GrunewaldVec n := fun i ↦ if i = k then 1 else 0
+
 private lemma shiftZMod_grunewaldDelta {n : ℕ} (s k : ZMod n) :
     shiftZMod s (grunewaldDelta k) = grunewaldDelta (k + s) := by
   funext i; simp only [shiftZMod, grunewaldDelta]; congr 1; exact propext sub_eq_iff_eq_add
+
 private lemma grunewaldOmega_delta {n : ℕ} [NeZero n] (a b : ZMod n) :
     grunewaldOmega (grunewaldDelta a) (grunewaldDelta b) = grunewaldDelta (a - b) := by
   funext k; simp only [grunewaldOmega, grunewaldDelta]; rw [Finset.sum_eq_single b]
   · simp only [↓reduceIte, mul_one]; congr 1; exact propext eq_sub_iff_add_eq'.symm
   · intro i _ hib; simp [hib]
   · intro hb; exact False.elim (hb (Finset.mem_univ b))
+
 private def gammaProj1 {n : ℕ} [NeZero n] : GrunewaldGamma n →* GrunewaldWreath n :=
   { toFun := fun x ↦ ⟨x.f, x.s⟩, map_one' := rfl, map_mul' := fun _ _ ↦ rfl }
+
 private def gammaProj2 {n : ℕ} [NeZero n] : GrunewaldGamma n →* GrunewaldWreath n :=
   { toFun := fun x ↦ ⟨x.g, x.s⟩, map_one' := rfl, map_mul' := fun _ _ ↦ rfl }
+
 private def freeBoolToWreath {n : ℕ} : FreeGroup Bool →* GrunewaldWreath n :=
   FreeGroup.lift fun b ↦ if b then ⟨0, 1⟩ else ⟨grunewaldDelta 0, 0⟩
+
 private def gammaCentralEmbed {n : ℕ} [NeZero n] :
     Multiplicative (GrunewaldVec n) →* GrunewaldGamma n where
   toFun v := ⟨0, 0, Multiplicative.toAdd v, 0⟩

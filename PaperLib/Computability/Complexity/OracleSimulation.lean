@@ -864,6 +864,7 @@ private lemma subOracle_B_bd (M₀ : OracleFinTM2)
 /-! ### Sequential Composition and Cartesian Pairing -/
 
 private abbrev CompOK (K₁ K₂ : Type) := (K₁ ⊕ K₂) ⊕ Fin 5
+
 private abbrev CompOΛ (Λ₁ Λ₂ : Type) := ((Λ₁ × Fin 6) ⊕ (Λ₂ × Fin 6)) ⊕ Fin 2
 
 private abbrev compOΓ {K₁ K₂ : Type} (Γ₁ : K₁ → Type) (Γ₂ : K₂ → Type)
@@ -1054,6 +1055,7 @@ private noncomputable def OracleTM2ComputableInPolyTime.comp {α β γ αΓ βΓ
   exact (Nat.add_le_add (Nat.add_le_add hc1 hcoTr) hc2).trans (by rw [hpoly]; omega)
 
 private abbrev ProdOK (K₁ K₂ : Type) := (K₁ ⊕ K₂) ⊕ Fin 10
+
 private abbrev ProdOΛ (Λ₁ Λ₂ : Type) := ((Λ₁ × Fin 6) ⊕ (Λ₂ × Fin 6)) ⊕ Fin 7
 
 private abbrev prodOΓ {K₁ K₂ : Type} (Γ₁ : K₁ → Type) (Γ₂ : K₂ → Type)

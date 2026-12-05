@@ -353,12 +353,17 @@ private theorem weighted_holder_locBump {d : ℕ} {q : ℝ} (hq2 : 2 < q)
       div_mul_cancel₀ _ hqm1.ne', ← ENNReal.rpow_mul, div_mul_cancel₀ _ hqm1.ne']
 
 private def scS1 (m : ℕ) : ℝ := (3 / 2) * hpSmallCapRadiusConst m + 1
+
 private def scN (m : ℕ) : ℕ := hpSlabBoxDim (scS1 m)
+
 private def scL (m : ℕ) : ℝ := hpSlabWidthConst m (scS1 m)
+
 private def scBumpC (m : ℕ) : ℝ :=
   (eLpNorm (𝓕⁻ (cubeBumpSchwartz (m + 1) : EuclideanSpace ℝ (Fin (m + 1)) → ℂ)) 1 volume).toReal + 1
+
 private def scIq (m : ℕ) (r : ℝ) : ℝ :=
   (∫⁻ z : EuclideanSpace ℝ (Fin (m + 1)), ‖unitLocBump (m + 1) z‖ₑ ^ r).toReal
+
 private def scC1 (m : ℕ) (q : ℝ) (Cr : ℝ≥0) : ℝ :=
   ((2 * scN m) ^ m : ℝ) * Cr * (2 * scL m) ^ (1 - 1 / q) *
     (hpOverlapCount m (scS1 m) : ℝ) ^ (1 - 1 / q) *
@@ -366,16 +371,21 @@ private def scC1 (m : ℕ) (q : ℝ) (Cr : ℝ≥0) : ℝ :=
 
 private theorem scS1_pos (m : ℕ) : 0 < scS1 m := by
   unfold scS1; have := hpSmallCapRadiusConst_pos m; positivity
+
 private theorem scL_pos (m : ℕ) : 0 < scL m := hpSlabWidthConst_pos m (scS1_pos m).le
+
 private theorem scBumpC_pos (m : ℕ) : 0 < scBumpC m := by unfold scBumpC; positivity
+
 private theorem scBump_lt (m : ℕ) :
     eLpNorm (𝓕⁻ (cubeBumpSchwartz (m + 1) :
       EuclideanSpace ℝ (Fin (m + 1)) → ℂ)) 1 volume < ∞ := by
   rw [← SchwartzMap.fourierInv_coe]
   exact (memLp_one_iff_integrable.mpr (𝓕⁻ (cubeBumpSchwartz (m + 1))).integrable).eLpNorm_lt_top
+
 private theorem scIq_pos (m : ℕ) {r : ℝ} (hr : 1 ≤ r) : 0 < scIq m r := by
   obtain ⟨h1, h2⟩ := unitLocBump_lintegral_pos_lt_top (m + 1) hr
   exact ENNReal.toReal_pos h1.ne' h2.ne
+
 private theorem scC1_pos (m : ℕ) {q : ℝ} (hq : 2 < q) {Cr : ℝ≥0} (hCr : 0 < (Cr : ℝ)) :
     0 < scC1 m q Cr := by
   have hI := scIq_pos m (by linarith : 1 ≤ q)

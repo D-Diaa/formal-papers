@@ -23,11 +23,10 @@ Let `k` be a prime field of characteristic `p` lifted to a ring `W₂` with `p²
 
 - Exactness of multiplication by `p` on `Ã` and `Ω[Ã⁄W₂]` via flatness of smooth algebras.
 - Existence of local Frobenius lifts `Fl : Ã →ₐ[W₂] Ã` via formal smoothness.
-- The lifted Cartier maps `liftPhi1 Fl`, `liftPhi Fl t`, and the homotopy `liftHomotopy Fl₁ Fl₂`
-  connecting any two lifts, together with the cocycle identity and naturality.
+- The lifted Cartier maps `liftPhi1 Fl` and `liftPhi Fl t`, the homotopy `liftHomotopy Fl₁ Fl₂`
+  connecting any two lifts, the cocycle identity for `liftHomotopy`, and naturality of `liftPhi1`
+  and `liftHomotopy`.
 - The quasi-isomorphism `isQuasiIso_liftPhiComplex` for `A` étale over `k[X_0, …, X_{n-1}]`.
-- The local antisymmetrized simplicial cochain map `thetaLocal` (for `t < p`) with its total
-  cocycle identity, degree-0 evaluation, reindexing, and naturality.
 -/
 
 public section
@@ -886,7 +885,7 @@ lemma liftHomotopy_cocycle
 
 end FrobLiftDefs
 
-/-! ### Section 4: Naturality of `liftPhi1`, `liftPhi`, and `liftHomotopy` -/
+/-! ### Section 4: Naturality of `liftPhi1` and `liftHomotopy` -/
 
 section Naturality
 

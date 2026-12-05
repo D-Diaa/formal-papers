@@ -95,6 +95,7 @@ private lemma restrict_top_volume_eq :
   rw [Opens.coe_top, Measure.restrict_univ]
 
 local instance instFactOneLeTwoRealLineEnergy : Fact (1 ≤ ((2 : ℝ≥0) : ℝ≥0∞)) := ⟨by norm_num⟩
+
 local instance instFactOneLeTopRealLineEnergy : Fact (1 ≤ (⊤ : ℝ≥0∞)) := ⟨le_top⟩
 
 private lemma sub_eq_intervalIntegral_of_hasWeakLineDerivOn {f f' : ℝ → ℝ}
@@ -240,6 +241,7 @@ theorem hasCompactSupport_chiPlus_sub (c₁ c₂ : CutoffPair) :
 
 @[simp, grind =] theorem canonical_chiPlus_apply (x : ℝ) :
     canonical.chiPlus x = Real.smoothTransition (x + 1 / 2) := rfl
+
 @[simp, grind =] theorem canonical_chiMinus_apply (x : ℝ) :
     canonical.chiMinus x = 1 - Real.smoothTransition (x + 1 / 2) := rfl
 
@@ -719,9 +721,13 @@ instance instSMulReal : SMul ℝ RealLineEnergySpace :=
       ((Lp.coeFn_smul c f.dxFun).symm.filter_mono (ae_mono Measure.restrict_le_self))⟩⟩
 
 @[simp] theorem zero_apply (x : ℝ) : (0 : RealLineEnergySpace) x = 0 := rfl
+
 @[simp] theorem add_apply (f g : RealLineEnergySpace) (x : ℝ) : (f + g) x = f x + g x := rfl
+
 @[simp] theorem neg_apply (f : RealLineEnergySpace) (x : ℝ) : (-f) x = -f x := rfl
+
 @[simp] theorem sub_apply (f g : RealLineEnergySpace) (x : ℝ) : (f - g) x = f x - g x := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (f : RealLineEnergySpace) (x : ℝ) : (c • f) x = c * f x := rfl
 
 /-- Additive commutative group structure on `RealLineEnergySpace`. -/

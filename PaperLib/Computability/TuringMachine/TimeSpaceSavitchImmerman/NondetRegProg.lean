@@ -98,13 +98,18 @@ instance instDecidableEqLoc : (p : NRegProg σ k αΓ Γ) → DecidableEq p.Loc
   | .seq p₁ p₂ => match p₁.entry with | some q => some (.inl q) | none => p₂.entry.map .inr
 
 @[simp] lemma entry_skip : (NRegProg.skip (σ := σ) (k := k) (αΓ := αΓ) (Γ := Γ)).entry = none := rfl
+
 @[simp] lemma entry_abort :
     (NRegProg.abort (σ := σ) (k := k) (αΓ := αΓ) (Γ := Γ)).entry = some () := rfl
+
 @[simp] lemma entry_act (f : RegTapeAction σ k αΓ Γ) : (NRegProg.act f).entry = some () := rfl
+
 @[simp] lemma entry_ndBranch (p₁ p₂ : NRegProg σ k αΓ Γ) :
     (p₁.ndBranch p₂).entry = some (.inl ()) := rfl
+
 @[simp] lemma entry_ite (c : RegTapeTest σ k αΓ Γ) (p₁ p₂ : NRegProg σ k αΓ Γ) :
     (NRegProg.ite c p₁ p₂).entry = some (.inl ()) := rfl
+
 @[simp] lemma entry_whileLoop (c : RegTapeTest σ k αΓ Γ) (b : NRegProg σ k αΓ Γ) :
     (NRegProg.whileLoop c b).entry = some (.inl ()) := rfl
 

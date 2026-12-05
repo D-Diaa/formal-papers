@@ -106,6 +106,7 @@ decreasing_by have := Finset.mem_range.mp j.2; omega
     (F : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
     (X₀ : EuclideanSpace ℝ (Fin N)) :
     fracRecurrenceTrajectory α F X₀ 0 = X₀ := by rw [fracRecurrenceTrajectory]
+
 /-- One-step Volterra fractional recurrence formula for `fracRecurrenceTrajectory`. -/
 @[simp, grind =] theorem fracRecurrenceTrajectory_succ (α : ℝ)
     (F : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
@@ -117,6 +118,7 @@ decreasing_by have := Finset.mem_range.mp j.2; omega
   exact congrArg (X₀ + ·) (Finset.sum_attach (Finset.range (t + 1)) fun j ↦
     binomSeq α (t - j) •
       (F (fracRecurrenceTrajectory α F X₀ j) - fracRecurrenceTrajectory α F X₀ j))
+
 /-- Euler Gamma-quotient unfolding of `fracRecurrenceTrajectory` for $\alpha > 0$. -/
 theorem fracRecurrenceTrajectory_succ_eq_gamma_sum {α : ℝ} (hα : 0 < α)
     (F : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
@@ -132,6 +134,7 @@ theorem fracRecurrenceTrajectory_succ_eq_gamma_sum {α : ℝ} (hα : 0 < α)
 map $F$. -/
 def IsFracEquilibrium (F : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
     (Xstar : EuclideanSpace ℝ (Fin N)) : Prop := F Xstar = Xstar
+
 /-- Definitional characterization of `IsFracEquilibrium`. -/
 theorem isFracEquilibrium_def (F : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
     (Xstar : EuclideanSpace ℝ (Fin N)) : IsFracEquilibrium F Xstar ↔ F Xstar = Xstar := Iff.rfl
@@ -162,6 +165,7 @@ def IsStableFracEquilibrium (α : ℝ) (F : EuclideanSpace ℝ (Fin N) → Eucli
     (Xstar : EuclideanSpace ℝ (Fin N)) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ X₀ : EuclideanSpace ℝ (Fin N),
     ‖X₀ - Xstar‖ < δ → ∀ t : ℕ, 1 ≤ t → ‖fracRecurrenceTrajectory α F X₀ t - Xstar‖ < ε
+
 /-- Definitional unfolding of `IsStableFracEquilibrium`. -/
 theorem isStableFracEquilibrium_def (α : ℝ)
     (F : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
@@ -169,6 +173,7 @@ theorem isStableFracEquilibrium_def (α : ℝ)
       ∀ ε > 0, ∃ δ > 0, ∀ X₀ : EuclideanSpace ℝ (Fin N),
         ‖X₀ - Xstar‖ < δ → ∀ t : ℕ, 1 ≤ t → ‖fracRecurrenceTrajectory α F X₀ t - Xstar‖ < ε :=
   Iff.rfl
+
 /-- Lyapunov stability for $t \ge 1$ is equivalent to uniform proximity for all $t \in \mathbb{N}$
 (including $t = 0$). -/
 theorem isStableFracEquilibrium_iff_forall_nat (α : ℝ)
@@ -184,6 +189,7 @@ theorem isStableFracEquilibrium_iff_forall_nat (α : ℝ)
     | succ m =>
       exact hbound X₀ (hX₀.trans_le (min_le_left δ ε)) (m + 1) (Nat.succ_le_succ (Nat.zero_le m))
   · obtain ⟨δ, hδ, hbound⟩ := h ε hε; exact ⟨δ, hδ, fun X₀ hX₀ t _ ↦ hbound X₀ hX₀ t⟩
+
 /-- Asymptotic stability of $X_* \in \mathbb{R}^N$ for `fracRecurrenceTrajectory α F`: $X_*$ is
 Lyapunov stable and admits an attraction radius $\delta > 0$ within which every trajectory converges
 to $X_*$ as $t \to \infty$. -/
@@ -192,12 +198,14 @@ def IsAsymptoticallyStableFracEquilibrium (α : ℝ)
     (Xstar : EuclideanSpace ℝ (Fin N)) : Prop :=
   IsStableFracEquilibrium α F Xstar ∧ ∃ δ > 0, ∀ X₀ : EuclideanSpace ℝ (Fin N),
     ‖X₀ - Xstar‖ < δ → Tendsto (fracRecurrenceTrajectory α F X₀) atTop (𝓝 Xstar)
+
 /-- Definitional unfolding of `IsAsymptoticallyStableFracEquilibrium`. -/
 theorem isAsymptoticallyStableFracEquilibrium_def (α : ℝ)
     (F : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
     (Xstar : EuclideanSpace ℝ (Fin N)) : IsAsymptoticallyStableFracEquilibrium α F Xstar ↔
       IsStableFracEquilibrium α F Xstar ∧ ∃ δ > 0, ∀ X₀ : EuclideanSpace ℝ (Fin N),
         ‖X₀ - Xstar‖ < δ → Tendsto (fracRecurrenceTrajectory α F X₀) atTop (𝓝 Xstar) := Iff.rfl
+
 /-- Asymptotic stability of $X_*$ implies Lyapunov stability of $X_*$. -/
 theorem IsAsymptoticallyStableFracEquilibrium.isStableFracEquilibrium {α : ℝ}
     {F : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N)} {Xstar : EuclideanSpace ℝ (Fin N)}
@@ -226,6 +234,7 @@ decreasing_by have := Finset.mem_range.mp j.2; omega
 @[simp, grind =] theorem linearFracTrajectory_zero (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
     (X₀ : EuclideanSpace ℝ (Fin N)) : linearFracTrajectory α A X₀ 0 = X₀ := by
   rw [linearFracTrajectory]
+
 /-- One-step recurrence formula for `linearFracTrajectory`. -/
 @[simp, grind =] theorem linearFracTrajectory_succ (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
     (X₀ : EuclideanSpace ℝ (Fin N)) (t : ℕ) :
@@ -235,6 +244,7 @@ decreasing_by have := Finset.mem_range.mp j.2; omega
   rw [linearFracTrajectory]
   exact congrArg (X₀ + ·) (Finset.sum_attach (Finset.range (t + 1)) fun j ↦
     binomSeq α (t - j) • WithLp.toLp 2 ((A - 1).mulVec (linearFracTrajectory α A X₀ j).ofLp))
+
 /-- Euler Gamma-quotient unfolding of `linearFracTrajectory` for $\alpha > 0$. -/
 theorem linearFracTrajectory_succ_eq_gamma_sum {α : ℝ} (hα : 0 < α)
     (A : Matrix (Fin N) (Fin N) ℝ) (X₀ : EuclideanSpace ℝ (Fin N)) (t : ℕ) :
@@ -271,11 +281,13 @@ to $(\alpha, A)$. -/
 def IsStableZeroLinearFrac (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ X₀ : EuclideanSpace ℝ (Fin N),
     ‖X₀‖ < δ → ∀ t : ℕ, 1 ≤ t → ‖linearFracTrajectory α A X₀ t‖ < ε
+
 /-- Definitional unfolding of `IsStableZeroLinearFrac`. -/
 theorem isStableZeroLinearFrac_def (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     IsStableZeroLinearFrac α A ↔
       ∀ ε > 0, ∃ δ > 0, ∀ X₀ : EuclideanSpace ℝ (Fin N),
         ‖X₀‖ < δ → ∀ t : ℕ, 1 ≤ t → ‖linearFracTrajectory α A X₀ t‖ < ε := Iff.rfl
+
 /-- `IsStableZeroLinearFrac α A` agrees with `IsStableFracEquilibrium` of $X \mapsto A X$ at $0$. -/
 theorem isStableZeroLinearFrac_iff_isStableFracEquilibrium (α : ℝ)
     (A : Matrix (Fin N) (Fin N) ℝ) :
@@ -283,6 +295,7 @@ theorem isStableZeroLinearFrac_iff_isStableFracEquilibrium (α : ℝ)
       IsStableFracEquilibrium α (fun X ↦ WithLp.toLp 2 (A.mulVec X.ofLp)) 0 := by
   simp [IsStableZeroLinearFrac, IsStableFracEquilibrium,
     linearFracTrajectory_eq_fracRecurrenceTrajectory]
+
 /-- Equivalence between `IsStableZeroLinearFrac α A` (for $t \ge 1$) and uniform norm bounds over
 all $t \in \mathbb{N}$. -/
 theorem isStableZeroLinearFrac_iff_forall_nat (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
@@ -298,16 +311,19 @@ def IsAsymptoticallyStableZeroLinearFrac (α : ℝ) (A : Matrix (Fin N) (Fin N) 
   IsStableZeroLinearFrac α A ∧
     ∃ δ > 0, ∀ X₀ : EuclideanSpace ℝ (Fin N),
       ‖X₀‖ < δ → Tendsto (linearFracTrajectory α A X₀) atTop (𝓝 0)
+
 /-- Definitional unfolding of `IsAsymptoticallyStableZeroLinearFrac`. -/
 theorem isAsymptoticallyStableZeroLinearFrac_def (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     IsAsymptoticallyStableZeroLinearFrac α A ↔
       IsStableZeroLinearFrac α A ∧
         ∃ δ > 0, ∀ X₀ : EuclideanSpace ℝ (Fin N),
           ‖X₀‖ < δ → Tendsto (linearFracTrajectory α A X₀) atTop (𝓝 0) := Iff.rfl
+
 /-- Asymptotic stability of the zero solution implies Lyapunov stability of the zero solution. -/
 theorem IsAsymptoticallyStableZeroLinearFrac.isStableZeroLinearFrac {α : ℝ}
     {A : Matrix (Fin N) (Fin N) ℝ} (h : IsAsymptoticallyStableZeroLinearFrac α A) :
     IsStableZeroLinearFrac α A := h.1
+
 /-- `IsAsymptoticallyStableZeroLinearFrac α A` agrees with `IsAsymptoticallyStableFracEquilibrium`
 of $X \mapsto A X$ at $0$. -/
 theorem isAsymptoticallyStableZeroLinearFrac_iff_isAsymptoticallyStableFracEquilibrium (α : ℝ)
@@ -335,6 +351,7 @@ decreasing_by have := Finset.mem_range.mp j.2; omega
 /-- Initial condition `linearFracPropagator α A 0 = 1`. -/
 @[simp, grind =] theorem linearFracPropagator_zero (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     linearFracPropagator α A 0 = 1 := by rw [linearFracPropagator]
+
 /-- One-step recurrence formula for `linearFracPropagator`. -/
 @[simp, grind =] theorem linearFracPropagator_succ (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) (t : ℕ) :
     linearFracPropagator α A (t + 1) =
@@ -358,27 +375,32 @@ theorem ofLp_linearFracTrajectory (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
       congr 1; rw [Matrix.sum_mulVec]; refine Finset.sum_congr rfl fun j hj ↦ ?_
       rw [WithLp.ofLp_smul, WithLp.ofLp_toLp, ih j (Finset.mem_range.mp hj),
         Matrix.smul_mulVec, Matrix.mulVec_mulVec]
+
 /-- Propagator representation $X(t) = \Phi_\alpha(t)\,X_0$ on `EuclideanSpace ℝ (Fin N)`. -/
 theorem linearFracTrajectory_eq_propagator_mulVec (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
     (X₀ : EuclideanSpace ℝ (Fin N)) (t : ℕ) :
     linearFracTrajectory α A X₀ t =
       WithLp.toLp 2 ((linearFracPropagator α A t).mulVec X₀.ofLp) :=
   WithLp.ofLp_injective 2 (ofLp_linearFracTrajectory α A X₀ t)
+
 /-- The trajectory starting from $X_0 = 0$ is identically $0$. -/
 @[simp] theorem linearFracTrajectory_zero_left (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) (t : ℕ) :
     linearFracTrajectory α A 0 t = 0 := by
   rw [linearFracTrajectory_eq_propagator_mulVec]; simp
+
 /-- Superposition principle (additivity in the initial state $X_0$) for `linearFracTrajectory`. -/
 theorem linearFracTrajectory_add (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
     (X₀ Y₀ : EuclideanSpace ℝ (Fin N)) (t : ℕ) :
     linearFracTrajectory α A (X₀ + Y₀) t =
       linearFracTrajectory α A X₀ t + linearFracTrajectory α A Y₀ t := by
   apply WithLp.ofLp_injective 2; simp [ofLp_linearFracTrajectory, Matrix.mulVec_add]
+
 /-- Homogeneity in the initial state $X_0$ for `linearFracTrajectory`. -/
 theorem linearFracTrajectory_smul (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) (c : ℝ)
     (X₀ : EuclideanSpace ℝ (Fin N)) (t : ℕ) :
     linearFracTrajectory α A (c • X₀) t = c • linearFracTrajectory α A X₀ t := by
   apply WithLp.ofLp_injective 2; simp [ofLp_linearFracTrajectory, Matrix.mulVec_smul]
+
 /-- Time-$t$ linear evolution operator $X_0 \mapsto X(t)$ bundled as an $\mathbb{R}$-linear map on
 `EuclideanSpace ℝ (Fin N)`. -/
 noncomputable def linearFracTrajectoryLinearMap (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) (t : ℕ) :
@@ -386,6 +408,7 @@ noncomputable def linearFracTrajectoryLinearMap (α : ℝ) (A : Matrix (Fin N) (
   toFun X₀ := linearFracTrajectory α A X₀ t
   map_add' X₀ Y₀ := linearFracTrajectory_add α A X₀ Y₀ t
   map_smul' c X₀ := linearFracTrajectory_smul α A c X₀ t
+
 /-- Evaluation of `linearFracTrajectoryLinearMap` returns `linearFracTrajectory`. -/
 @[simp, grind =] theorem linearFracTrajectoryLinearMap_apply (α : ℝ)
     (A : Matrix (Fin N) (Fin N) ℝ) (t : ℕ) (X₀ : EuclideanSpace ℝ (Fin N)) :
@@ -529,10 +552,13 @@ end LinearSystem
 section ConvolutionHelpers
 
 private noncomputable def complexBinomSeq (β : ℝ) : ℕ → ℂ := fun n ↦ (binomSeq β n : ℂ)
+
 private lemma complexBinomSeq_zero_apply (β : ℝ) : complexBinomSeq β 0 = 1 := by
   simp [complexBinomSeq]
+
 private lemma complexBinomSeq_zero_left : complexBinomSeq 0 = Pi.single 0 1 := by
   ext n; rcases eq_or_ne n 0 with rfl | hn <;> simp [complexBinomSeq, binomSeq_zero_left, *]
+
 private lemma complexBinomSeq_one_left (n : ℕ) : complexBinomSeq 1 n = 1 := by
   simp [complexBinomSeq]
 
@@ -541,10 +567,12 @@ private lemma complexBinomSeq_addRingConvolution (α β : ℝ) :
   ext n; rw [DiscreteConvolution.nat_addRingConvolution_apply, complexBinomSeq,
     ← sum_range_binomSeq_mul_binomSeq α β n, Complex.ofReal_sum]
   exact Finset.sum_congr rfl fun s _ ↦ by simp [complexBinomSeq]
+
 private lemma single_one_conv_zero {R : Type*} [Semiring R] [TopologicalSpace R]
     (c : R) (g : ℕ → R) : (Pi.single 1 c ⋆ᵣ₊ g) 0 = 0 := by
   rw [DiscreteConvolution.nat_addRingConvolution_apply_swap, Finset.sum_range_one,
     Pi.single_eq_of_ne zero_ne_one, zero_mul]
+
 private lemma single_one_conv_succ {R : Type*} [Semiring R] [TopologicalSpace R]
     (c : R) (g : ℕ → R) (t : ℕ) : (Pi.single 1 c ⋆ᵣ₊ g) (t + 1) = c * g t := by
   rw [DiscreteConvolution.nat_addRingConvolution_apply_swap, Finset.sum_eq_single 1]
@@ -637,6 +665,7 @@ fractional difference system associated to $(\alpha, A)$ at $z \in \mathbb{C}$. 
 noncomputable def linearFracCharDet (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) (z : ℂ) : ℂ :=
   ((z * (1 - z⁻¹) ^ (α : ℂ)) • (1 : Matrix (Fin N) (Fin N) ℂ) -
     (A - 1).map Complex.ofReal).det
+
 /-- Definitional expansion of `linearFracCharDet`. -/
 theorem linearFracCharDet_def (α : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) (z : ℂ) :
     linearFracCharDet α A z =
@@ -677,16 +706,19 @@ theorem forall_linearFracCharDet_lt_one_iff_forall_eigenvalue (α : ℝ)
 private lemma summable_norm_complexBinomSeq_neg {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤ 1) :
     Summable fun n : ℕ ↦ ‖complexBinomSeq (-α) n‖ := by
   simpa [complexBinomSeq] using summable_abs_binomSeq_neg hα₀ hα₁
+
 private lemma nat_addRingConvolution_sum {R ι : Type*} [NonUnitalNonAssocSemiring R]
     [TopologicalSpace R] (f : ℕ → R) (s : Finset ι) (g : ι → ℕ → R) :
     (f ⋆ᵣ₊ ∑ i ∈ s, g i) = ∑ i ∈ s, (f ⋆ᵣ₊ g i) := by
   ext n; simp only [DiscreteConvolution.nat_addRingConvolution_apply, Finset.sum_apply,
     Finset.mul_sum]; exact Finset.sum_comm
+
 private lemma nat_sum_addRingConvolution {R ι : Type*} [NonUnitalNonAssocSemiring R]
     [TopologicalSpace R] (s : Finset ι) (f : ι → ℕ → R) (g : ℕ → R) :
     ((∑ i ∈ s, f i) ⋆ᵣ₊ g) = ∑ i ∈ s, (f i ⋆ᵣ₊ g) := by
   ext n; simp only [DiscreteConvolution.nat_addRingConvolution_apply, Finset.sum_apply,
     Finset.sum_mul]; exact Finset.sum_comm
+
 private noncomputable def wienerKernelMatrix {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤ 1)
     (B : Matrix (Fin N) (Fin N) ℂ) :
     Matrix (Fin N) (Fin N) DiscreteConvolution.CausalLpOneAlgebra :=
@@ -810,6 +842,7 @@ decreasing_by have := Finset.mem_range.mp j.2; omega
 
 @[simp] private lemma scalarComplexProp_zero (α : ℝ) (μ : ℂ) :
     scalarComplexProp α μ 0 = 1 := by rw [scalarComplexProp]
+
 @[simp] private lemma scalarComplexProp_succ (α : ℝ) (μ : ℂ) (t : ℕ) :
     scalarComplexProp α μ (t + 1) =
       1 + ∑ j ∈ Finset.range (t + 1),
@@ -1211,6 +1244,7 @@ section ScalarAndBenchmarks
 theorem linearFracCharDet_one (α : ℝ) (A : Matrix (Fin 1) (Fin 1) ℝ) (z : ℂ) :
     linearFracCharDet α A z = z * (1 - z⁻¹) ^ (α : ℂ) - ((A 0 0 - 1 : ℝ) : ℂ) := by
   simp [linearFracCharDet_def]
+
 /-- Scalar $1 \times 1$ matrix stability interval: for $0 < \alpha \le 1$ and
 $A \in M_1(\mathbb{R})$, the zero solution is asymptotically stable if and only if
 $1 - 2^\alpha < A_{0, 0} < 1$. -/
@@ -1231,9 +1265,11 @@ noncomputable def scalarLinearFracTrajectory (α r x₀ : ℝ) : ℕ → ℝ
         binomSeq α (t - j.1) * (r - 1) * scalarLinearFracTrajectory α r x₀ j.1
 termination_by n => n
 decreasing_by have := Finset.mem_range.mp j.2; omega
+
 /-- Initial condition `scalarLinearFracTrajectory α r x₀ 0 = x₀`. -/
 @[simp, grind =] theorem scalarLinearFracTrajectory_zero (α r x₀ : ℝ) :
     scalarLinearFracTrajectory α r x₀ 0 = x₀ := by rw [scalarLinearFracTrajectory]
+
 /-- One-step Volterra recurrence formula for `scalarLinearFracTrajectory`. -/
 @[simp, grind =] theorem scalarLinearFracTrajectory_succ (α r x₀ : ℝ) (t : ℕ) :
     scalarLinearFracTrajectory α r x₀ (t + 1) =
@@ -1242,6 +1278,7 @@ decreasing_by have := Finset.mem_range.mp j.2; omega
   rw [scalarLinearFracTrajectory]
   exact congrArg (x₀ + ·) (Finset.sum_attach (Finset.range (t + 1)) fun j ↦
     binomSeq α (t - j) * (r - 1) * scalarLinearFracTrajectory α r x₀ j)
+
 /-- Euler Gamma-quotient unfolding of `scalarLinearFracTrajectory` for $\alpha > 0$. -/
 theorem scalarLinearFracTrajectory_succ_eq_gamma_sum {α : ℝ} (hα : 0 < α) (r x₀ : ℝ) (t : ℕ) :
     scalarLinearFracTrajectory α r x₀ (t + 1) = x₀ + ∑ j ∈ Finset.range (t + 1),
@@ -1249,6 +1286,7 @@ theorem scalarLinearFracTrajectory_succ_eq_gamma_sum {α : ℝ} (hα : 0 < α) (
         (r - 1) * scalarLinearFracTrajectory α r x₀ j := by
   rw [scalarLinearFracTrajectory_succ]; congr 1
   exact Finset.sum_congr rfl fun j _ ↦ by rw [binomSeq_eq_gamma_div hα (t - j)]
+
 private lemma ofLp_linearFracTrajectory_fin_one (α r x₀ : ℝ) (t : ℕ) :
     (linearFracTrajectory α (Matrix.of fun _ _ : Fin 1 ↦ r)
       (WithLp.toLp 2 fun _ : Fin 1 ↦ x₀) t).ofLp 0 = scalarLinearFracTrajectory α r x₀ t := by
@@ -1298,12 +1336,14 @@ $t \in \mathbb{N}$ and every real order $\alpha \in \mathbb{R}$. -/
 @[simp] theorem linearFracTrajectory_one {N : ℕ} (α : ℝ) (X₀ : EuclideanSpace ℝ (Fin N)) (t : ℕ) :
     linearFracTrajectory α (1 : Matrix (Fin N) (Fin N) ℝ) X₀ t = X₀ := by
   cases t <;> simp [linearFracTrajectory_succ]
+
 /-- At the critical unit matrix $A = I$, the zero equilibrium is Lyapunov stable for every
 dimension $N \in \mathbb{N}$ and order $\alpha \in \mathbb{R}$. -/
 theorem isStableZeroLinearFrac_one {N : ℕ} (α : ℝ) :
     IsStableZeroLinearFrac α (1 : Matrix (Fin N) (Fin N) ℝ) :=
   (isStableZeroLinearFrac_iff_forall_nat _ _).mpr
     fun ε hε ↦ ⟨ε, hε, fun _ hX₀ _ ↦ by simpa using hX₀⟩
+
 /-- Boundary sharpness at $A = I$: in positive dimension $N \ge 1$ (`[NeZero N]`), the zero
 solution for $A = I$ is Lyapunov stable yet **not** asymptotically stable for any
 $\alpha \in \mathbb{R}$. -/
@@ -1315,11 +1355,13 @@ theorem not_isAsymptoticallyStableZeroLinearFrac_one {N : ℕ} [NeZero N] (α : 
     ((h e₀).congr fun t ↦ linearFracTrajectory_one α e₀ t)
   have h10 : (1 : ℝ) = 0 := by simpa [e₀] using congrFun (congrArg (WithLp.ofLp (p := 2)) he₀) 0
   exact one_ne_zero h10
+
 /-- Classical $\alpha = 1$ benchmark: $r = -1/2 \in (-1, 1)$ is asymptotically stable at order
 $\alpha = 1$. -/
 theorem isAsymptoticallyStableZeroLinearFrac_one_neg_half :
     IsAsymptoticallyStableZeroLinearFrac 1 (Matrix.of fun _ _ : Fin 1 ↦ (-1 / 2 : ℝ)) := by
   rw [isAsymptoticallyStableZeroLinearFrac_one_iff zero_lt_one le_rfl]; norm_num
+
 /-- Fractional memory shrinkage benchmark: although $r = -1/2$ is asymptotically stable at
 $\alpha = 1$, it is **unstable** at fractional order $\alpha = 1/2$ since
 $-1/2 < 1 - \sqrt{2} = 1 - 2^{1/2}$. -/
@@ -1330,6 +1372,7 @@ theorem not_isAsymptoticallyStableZeroLinearFrac_half_neg_half :
   have hsqrt : (2 : ℝ) ^ (1 / 2 : ℝ) ≤ 3 / 2 := by
     rw [← Real.sqrt_eq_rpow]; exact Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
   linarith
+
 /-- Non-diagonalizable $2 \times 2$ Jordan-block benchmark: at $\alpha = 1/2$, the upper-triangular
 Jordan matrix $\begin{pmatrix} 1/2 & 1 \\ 0 & 1/2 \end{pmatrix}$ is asymptotically stable despite
 its nontrivial Jordan nilpotent off-diagonal entry. -/
@@ -1343,6 +1386,7 @@ theorem isAsymptoticallyStableZeroLinearFrac_half_jordan :
     have hgt : 1 < (2 : ℝ) ^ (1 / 2 : ℝ) := by
       rw [← Real.sqrt_eq_rpow]; exact Real.lt_sqrt_of_sq_lt (by norm_num)
     exact ⟨by linarith, by norm_num⟩
+
 /-- Upper-threshold $2 \times 2$ instability witness at $\alpha = 1/2$:
 $\mathrm{diag}(2, 1/2)$ is not asymptotically stable since $2 \ge 1$. -/
 theorem not_isAsymptoticallyStableZeroLinearFrac_half_two_half :
@@ -1350,6 +1394,7 @@ theorem not_isAsymptoticallyStableZeroLinearFrac_half_two_half :
         (Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then (2 : ℝ) else 1 / 2) := by
   rw [isAsymptoticallyStableZeroLinearFrac_diagonal_iff (by norm_num) (by norm_num)]
   intro h; have h0 := (h 0).2; norm_num at h0
+
 /-- Lower-threshold $2 \times 2$ instability witness at $\alpha = 1/2$:
 $\mathrm{diag}(-1/2, 1/2)$ is not asymptotically stable since $-1/2 < 1 - 2^{1/2}$. -/
 theorem not_isAsymptoticallyStableZeroLinearFrac_half_neg_half_half :

@@ -35,15 +35,20 @@ noncomputable def laxPolyMatrix {N : ℕ} (w u c : ℂ) (k : Fin N) :
     Matrix (Fin 2) (Fin 2) (Module.End ℂ (QubitSpace N)) := Matrix.of fun
   | 0, 0 => (w - u) • 1 - c • spinProjUpOp k | 0, 1 => (-c) • spinLoweringOp k
   | 1, 0 => (-c) • spinRaisingOp k | 1, 1 => (w - u) • 1 - c • spinProjDownOp k
+
 lemma laxPolyMatrix_def {N : ℕ} (w u c : ℂ) (k : Fin N) : laxPolyMatrix w u c k = Matrix.of fun
     | 0, 0 => (w - u) • 1 - c • spinProjUpOp k | 0, 1 => (-c) • spinLoweringOp k
     | 1, 0 => (-c) • spinRaisingOp k | 1, 1 => (w - u) • 1 - c • spinProjDownOp k := by rfl
+
 @[simp, grind =] lemma laxPolyMatrix_apply_zero_zero {N : ℕ} (w u c : ℂ) (k : Fin N) :
     laxPolyMatrix w u c k 0 0 = (w - u) • 1 - c • spinProjUpOp k := by rfl
+
 @[simp, grind =] lemma laxPolyMatrix_apply_zero_one {N : ℕ} (w u c : ℂ) (k : Fin N) :
     laxPolyMatrix w u c k 0 1 = (-c) • spinLoweringOp k := by rfl
+
 @[simp, grind =] lemma laxPolyMatrix_apply_one_zero {N : ℕ} (w u c : ℂ) (k : Fin N) :
     laxPolyMatrix w u c k 1 0 = (-c) • spinRaisingOp k := by rfl
+
 @[simp, grind =] lemma laxPolyMatrix_apply_one_one {N : ℕ} (w u c : ℂ) (k : Fin N) :
     laxPolyMatrix w u c k 1 1 = (w - u) • 1 - c • spinProjDownOp k := by rfl
 
@@ -51,8 +56,10 @@ lemma laxPolyMatrix_def {N : ℕ} (w u c : ℂ) (k : Fin N) : laxPolyMatrix w u 
 $L_k(w, u, c) = (w - u - c)^{-1} \widetilde{L}_k(w, u, c)$. -/
 noncomputable def laxMatrix {N : ℕ} (w u c : ℂ) (k : Fin N) :
     Matrix (Fin 2) (Fin 2) (Module.End ℂ (QubitSpace N)) := (w - u - c)⁻¹ • laxPolyMatrix w u c k
+
 lemma laxMatrix_def {N : ℕ} (w u c : ℂ) (k : Fin N) :
     laxMatrix w u c k = (w - u - c)⁻¹ • laxPolyMatrix w u c k := by rfl
+
 @[simp, grind =] lemma laxMatrix_apply {N : ℕ} (w u c : ℂ) (k : Fin N) (i j : Fin 2) :
     laxMatrix w u c k i j = (w - u - c)⁻¹ • laxPolyMatrix w u c k i j := by rfl
 
@@ -97,10 +104,13 @@ $T(w; u, c) = L_0(w_0, u, c) L_1(w_1, u, c) \cdots L_{N-1}(w_{N-1}, u, c)$. -/
 noncomputable def monodromyMatrix {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) :
     Matrix (Fin 2) (Fin 2) (Module.End ℂ (QubitSpace N)) :=
   (List.finRange N).foldl (fun T k ↦ T * laxMatrix (w k) u c k) 1
+
 lemma monodromyMatrix_def {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) : monodromyMatrix w u c =
     (List.finRange N).foldl (fun T k ↦ T * laxMatrix (w k) u c k) 1 := by rfl
+
 @[simp] theorem monodromyMatrix_zero (w : Fin 0 → ℂ) (u c : ℂ) : monodromyMatrix w u c = 1 := by
   rw [monodromyMatrix_def, List.finRange_zero, List.foldl_nil]
+
 private lemma list_foldl_mul {α R : Type*} [Monoid R] (f : α → R) (l : List α) (T : R) :
     l.foldl (fun A x ↦ A * f x) T = T * l.foldl (fun A x ↦ A * f x) 1 := by
   induction l generalizing T with
@@ -125,26 +135,37 @@ theorem monodromyMatrix_succ_zero {N : ℕ} (w : Fin (N + 1) → ℂ) (u c : ℂ
 /-- The `(0, 0)` monodromy entry $A(u)$. -/
 noncomputable def abaA {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) : Module.End ℂ (QubitSpace N) :=
   monodromyMatrix w u c 0 0
+
 lemma abaA_def {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) : abaA w u c = monodromyMatrix w u c 0 0 := by rfl
+
 /-- The `(0, 1)` monodromy entry (magnon creation operator) $B(u)$. -/
 noncomputable def abaB {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) : Module.End ℂ (QubitSpace N) :=
   monodromyMatrix w u c 0 1
+
 lemma abaB_def {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) : abaB w u c = monodromyMatrix w u c 0 1 := by rfl
+
 /-- The `(1, 0)` monodromy entry (magnon annihilation operator) $C(u)$. -/
 noncomputable def abaC {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) : Module.End ℂ (QubitSpace N) :=
   monodromyMatrix w u c 1 0
+
 lemma abaC_def {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) : abaC w u c = monodromyMatrix w u c 1 0 := by rfl
+
 /-- The `(1, 1)` monodromy entry $D(u)$. -/
 noncomputable def abaD {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) : Module.End ℂ (QubitSpace N) :=
   monodromyMatrix w u c 1 1
+
 lemma abaD_def {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) : abaD w u c = monodromyMatrix w u c 1 1 := by rfl
+
 /-- Auxiliary-space trace transfer operator $\mathcal{T}(u) = A(u) + D(u)$. -/
 noncomputable def transferOp {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) : Module.End ℂ (QubitSpace N) :=
   abaA w u c + abaD w u c
+
 lemma transferOp_def {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) :
     transferOp w u c = abaA w u c + abaD w u c := by rfl
+
 @[simp, grind =] lemma transferOp_apply {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) (ψ : QubitSpace N) :
     transferOp w u c ψ = abaA w u c ψ + abaD w u c ψ := by rfl
+
 /-- The transfer operator equals the matrix trace of `monodromyMatrix`. -/
 theorem transferOp_eq_trace {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) :
     transferOp w u c = (monodromyMatrix w u c).trace := by
@@ -157,81 +178,103 @@ section AuxiliaryRTT
 /-- Auxiliary $4 \times 4$ permutation (swap) matrix $P_{\mathrm{aux}}$ on `Fin 2 × Fin 2`. -/
 def auxSwap {R : Type*} [Zero R] [One R] : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R :=
   Matrix.of fun (i₁, i₂) (j₁, j₂) ↦ if i₁ = j₂ ∧ i₂ = j₁ then 1 else 0
+
 lemma auxSwap_def {R : Type*} [Zero R] [One R] :
     (auxSwap : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R) =
       Matrix.of fun (i₁, i₂) (j₁, j₂) ↦ if i₁ = j₂ ∧ i₂ = j₁ then 1 else 0 := by rfl
+
 @[simp, grind =] lemma auxSwap_apply {R : Type*} [Zero R] [One R] (i₁ i₂ j₁ j₂ : Fin 2) :
     (auxSwap : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R) (i₁, i₂) (j₁, j₂) =
       if i₁ = j₂ ∧ i₂ = j₁ then 1 else 0 := by rfl
+
 /-- Polynomial auxiliary $4 \times 4$ $R$-matrix $\widetilde{R}(\lambda, c) = \lambda I - c P$. -/
 noncomputable def auxRPoly {R : Type*} [Ring R] [Module ℂ R] (lam c : ℂ) :
     Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R :=
   lam • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R) - c • auxSwap
+
 lemma auxRPoly_def {R : Type*} [Ring R] [Module ℂ R] (lam c : ℂ) :
     (auxRPoly lam c : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R) =
       lam • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R) - c • auxSwap := by rfl
+
 @[simp, grind =] lemma auxRPoly_apply {R : Type*} [Ring R] [Module ℂ R] (lam c : ℂ)
     (i₁ i₂ j₁ j₂ : Fin 2) : (auxRPoly lam c : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R)
       (i₁, i₂) (j₁, j₂) = lam • (if (i₁, i₂) = (j₁, j₂) then (1 : R) else 0) -
         c • (if i₁ = j₂ ∧ i₂ = j₁ then (1 : R) else 0) := by simp [auxRPoly_def, Matrix.one_apply]
+
 /-- Normalized auxiliary $4 \times 4$ $R$-matrix
 $R(\lambda, c) = (\lambda - c)^{-1} \widetilde{R}$. -/
 noncomputable def auxRMatrix {R : Type*} [Ring R] [Module ℂ R] (lam c : ℂ) :
     Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R := (lam - c)⁻¹ • auxRPoly lam c
+
 lemma auxRMatrix_def {R : Type*} [Ring R] [Module ℂ R] (lam c : ℂ) :
     (auxRMatrix lam c : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R) =
       (lam - c)⁻¹ • auxRPoly lam c := by rfl
+
 @[simp, grind =] lemma auxRMatrix_apply {R : Type*} [Ring R] [Module ℂ R] (lam c : ℂ)
     (i₁ i₂ j₁ j₂ : Fin 2) : (auxRMatrix lam c : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R)
       (i₁, i₂) (j₁, j₂) = (lam - c)⁻¹ •
         (auxRPoly lam c : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R) (i₁, i₂) (j₁, j₂) := by rfl
+
 /-- Left auxiliary Kronecker embedding $M \otimes I_2$. -/
 def kronLeft {R : Type*} [MulZeroOneClass R] (M : Matrix (Fin 2) (Fin 2) R) :
     Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R := M ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) R)
+
 lemma kronLeft_def {R : Type*} [MulZeroOneClass R] (M : Matrix (Fin 2) (Fin 2) R) :
     kronLeft M = M ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) R) := by rfl
+
 @[simp, grind =] lemma kronLeft_apply {R : Type*} [MulZeroOneClass R]
     (M : Matrix (Fin 2) (Fin 2) R) (i₁ i₂ j₁ j₂ : Fin 2) :
     kronLeft M (i₁, i₂) (j₁, j₂) = if i₂ = j₂ then M i₁ j₁ else 0 := by
   rw [kronLeft_def, Matrix.kronecker_apply, Matrix.one_apply]; split_ifs <;> simp
+
 /-- Right auxiliary Kronecker embedding $I_2 \otimes M$. -/
 def kronRight {R : Type*} [MulZeroOneClass R] (M : Matrix (Fin 2) (Fin 2) R) :
     Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R := (1 : Matrix (Fin 2) (Fin 2) R) ⊗ₖ M
+
 lemma kronRight_def {R : Type*} [MulZeroOneClass R] (M : Matrix (Fin 2) (Fin 2) R) :
     kronRight M = (1 : Matrix (Fin 2) (Fin 2) R) ⊗ₖ M := by rfl
+
 @[simp, grind =] lemma kronRight_apply {R : Type*} [MulZeroOneClass R]
     (M : Matrix (Fin 2) (Fin 2) R) (i₁ i₂ j₁ j₂ : Fin 2) :
     kronRight M (i₁, i₂) (j₁, j₂) = if i₁ = j₁ then M i₂ j₂ else 0 := by
   rw [kronRight_def, Matrix.kronecker_apply, Matrix.one_apply]; split_ifs <;> simp
+
 lemma kronLeft_smul {R : Type*} [MulZeroOneClass R] [SMulZeroClass ℂ R]
     (s : ℂ) (M : Matrix (Fin 2) (Fin 2) R) : kronLeft (s • M) = s • kronLeft M := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp only [Matrix.smul_apply, kronLeft_apply]; split_ifs <;> simp
+
 lemma kronRight_smul {R : Type*} [MulZeroOneClass R] [SMulZeroClass ℂ R]
     (s : ℂ) (M : Matrix (Fin 2) (Fin 2) R) : kronRight (s • M) = s • kronRight M := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp only [Matrix.smul_apply, kronRight_apply]; split_ifs <;> simp
+
 lemma kronLeft_mul {R : Type*} [Semiring R] (A B : Matrix (Fin 2) (Fin 2) R) :
     kronLeft (A * B) = kronLeft A * kronLeft B := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp only [kronLeft_apply, Matrix.mul_apply, Fintype.sum_prod_type,
     Fin.sum_univ_two]; fin_cases i₂ <;> fin_cases j₂ <;> simp
+
 lemma kronRight_mul {R : Type*} [Semiring R] (A B : Matrix (Fin 2) (Fin 2) R) :
     kronRight (A * B) = kronRight A * kronRight B := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp only [kronRight_apply, Matrix.mul_apply, Fintype.sum_prod_type,
     Fin.sum_univ_two]; fin_cases i₁ <;> fin_cases j₁ <;> simp
+
 private lemma kronLeft_mul_kronRight_apply {R : Type*} [Semiring R]
     (A B : Matrix (Fin 2) (Fin 2) R) (i₁ i₂ j₁ j₂ : Fin 2) :
     (kronLeft A * kronRight B) (i₁, i₂) (j₁, j₂) = A i₁ j₁ * B i₂ j₂ := by
   simp only [Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two, kronLeft_apply,
     kronRight_apply]; fin_cases i₂ <;> fin_cases j₁ <;> simp
+
 private lemma kronRight_mul_kronLeft_apply {R : Type*} [Semiring R]
     (A B : Matrix (Fin 2) (Fin 2) R) (i₁ i₂ j₁ j₂ : Fin 2) :
     (kronRight B * kronLeft A) (i₁, i₂) (j₁, j₂) = B i₂ j₂ * A i₁ j₁ := by
   simp only [Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two, kronLeft_apply,
     kronRight_apply]; fin_cases i₁ <;> fin_cases j₂ <;> simp
+
 private lemma kronLeft_mul_kronRight_comm {R : Type*} [Semiring R]
     {A B : Matrix (Fin 2) (Fin 2) R} (hcomm : ∀ a₁ b₁ a₂ b₂, Commute (A a₁ b₁) (B a₂ b₂)) :
     kronLeft A * kronRight B = kronRight B * kronLeft A := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   rw [kronLeft_mul_kronRight_apply, kronRight_mul_kronLeft_apply, (hcomm i₁ j₁ i₂ j₂).eq]
+
 private lemma auxRPoly_mul_apply {R : Type*} [Ring R] [Algebra ℂ R] (lam c : ℂ)
     (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R) (a₁ a₂ b₁ b₂ : Fin 2) :
     ((auxRPoly (R := R) lam c) * M) (a₁, a₂) (b₁, b₂) =
@@ -239,6 +282,7 @@ private lemma auxRPoly_mul_apply {R : Type*} [Ring R] [Algebra ℂ R] (lam c : �
   rw [auxRPoly_def, Matrix.sub_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul]
   simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply, Fintype.sum_prod_type,
     Fin.sum_univ_two, auxSwap_apply]; fin_cases a₁ <;> fin_cases a₂ <;> simp
+
 private lemma mul_auxRPoly_apply {R : Type*} [Ring R] [Algebra ℂ R] (lam c : ℂ)
     (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R) (a₁ a₂ b₁ b₂ : Fin 2) :
     (M * (auxRPoly (R := R) lam c)) (a₁, a₂) (b₁, b₂) =
@@ -246,6 +290,7 @@ private lemma mul_auxRPoly_apply {R : Type*} [Ring R] [Algebra ℂ R] (lam c : �
   rw [auxRPoly_def, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, Matrix.mul_smul]
   simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply, Fintype.sum_prod_type,
     Fin.sum_univ_two, auxSwap_apply]; fin_cases b₁ <;> fin_cases b₂ <;> simp
+
 private lemma laxPolyMatrix_entry_eval {N : ℕ} (w u c : ℂ) (k : Fin N) (a b : Fin 2)
     (ψ : QubitSpace N) (x : Fin N → Bool) : (laxPolyMatrix w u c k a b ψ).ofLp x = match a, b with
       | 0, 0 => ((w - u) - if x k then 0 else c) * ψ.ofLp x
@@ -283,8 +328,10 @@ theorem rtt_lax {N : ℕ} (w u v c : ℂ) (k : Fin N) :
 private noncomputable def foldlLax {N : ℕ} (w : Fin N → ℂ) (c : ℂ) (ks : List (Fin N)) (z : ℂ) :
     Matrix (Fin 2) (Fin 2) (Module.End ℂ (QubitSpace N)) :=
   ks.foldl (fun T k ↦ T * laxMatrix (w k) z c k) 1
+
 private lemma foldlLax_snoc {N : ℕ} (w : Fin N → ℂ) (c u : ℂ) (ks : List (Fin N)) (k : Fin N) :
     foldlLax w c (ks ++ [k]) u = foldlLax w c ks u * laxMatrix (w k) u c k := by simp [foldlLax]
+
 private lemma foldlLax_comm_laxMatrix_of_notMem {N : ℕ} (w : Fin N → ℂ) (u v c : ℂ)
     (ks : List (Fin N)) {k : Fin N} (hk : k ∉ ks) (a₁ b₁ a₂ b₂ : Fin 2) :
     Commute (foldlLax w c ks u a₁ b₁) (laxMatrix (w k) v c k a₂ b₂) := by
@@ -297,6 +344,7 @@ private lemma foldlLax_comm_laxMatrix_of_notMem {N : ℕ} (w : Fin N → ℂ) (u
       (laxMatrix_entry_comm_of_ne (w j) (w k) u v c c hjk 0 b₁ a₂ b₂)).add_left
       ((ih (fun h ↦ hk (List.mem_append_left [j] h)) a₁ 1).mul_left
         (laxMatrix_entry_comm_of_ne (w j) (w k) u v c c hjk 1 b₁ a₂ b₂))
+
 private lemma rtt_foldlLax {N : ℕ} (w : Fin N → ℂ) (u v c : ℂ) (ks : List (Fin N))
     (hnodup : ks.Nodup) :
     auxRPoly (v - u) c * (kronLeft (foldlLax w c ks u) * kronRight (foldlLax w c ks v)) =
@@ -354,11 +402,13 @@ private lemma rtt_monodromy_entry {N : ℕ} (w : Fin N → ℂ) (u v c : ℂ) (a
   have h := congrArg (fun M ↦ M (a₁, a₂) (b₁, b₂)) (rtt_monodromy_poly w u v c)
   rwa [auxRPoly_mul_apply, mul_auxRPoly_apply, kronLeft_mul_kronRight_apply,
     kronLeft_mul_kronRight_apply, kronRight_mul_kronLeft_apply, kronRight_mul_kronLeft_apply] at h
+
 private lemma end_apply_ofLp {N : ℕ} (A : Module.End ℂ (QubitSpace N)) (ψ : QubitSpace N)
     (x : Fin N → Bool) : (A ψ).ofLp x = ∑ y : Fin N → Bool, ψ.ofLp y * (A (ket y)).ofLp x := by
   have hψ : ψ = ∑ y : Fin N → Bool, ψ.ofLp y • ket y := by
     ext y; rw [WithLp.ofLp_sum, Finset.sum_apply]; simp [ket_apply]
   conv_lhs => rw [hψ]; rw [map_sum, WithLp.ofLp_sum, Finset.sum_apply]; simp [smul_eq_mul]
+
 private lemma continuousAt_sum {ι : Type*} (s : Finset ι) (f : ι → ℂ → ℂ) (v : ℂ)
     (hf : ∀ i ∈ s, ContinuousAt (f i) v) : ContinuousAt (fun z ↦ ∑ i ∈ s, f i z) v := by
   classical
@@ -367,6 +417,7 @@ private lemma continuousAt_sum {ι : Type*} (s : Finset ι) (f : ι → ℂ → 
   | insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]
     exact (hf _ (by simp)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma laxMatrix_eval_continuousAt {N : ℕ} (w c v : ℂ) (k : Fin N) (hv : w - v - c ≠ 0)
     (a b : Fin 2) (ψ : QubitSpace N) (x : Fin N → Bool) :
     ContinuousAt (fun z ↦ (laxMatrix w z c k a b ψ).ofLp x) v := by
@@ -377,6 +428,7 @@ private lemma laxMatrix_eval_continuousAt {N : ℕ} (w c v : ℂ) (k : Fin N) (h
     | exact hinv.mul (((continuousAt_const.sub continuousAt_id).sub continuousAt_const).mul
         continuousAt_const)
     | exact hinv.mul continuousAt_const
+
 private lemma foldlLax_eval_continuousAt {N : ℕ} (w : Fin N → ℂ) (c v : ℂ)
     (hv : ∀ k : Fin N, w k - v - c ≠ 0) (ks : List (Fin N)) (a b : Fin 2)
     (ψ : QubitSpace N) (x : Fin N → Bool) :
@@ -394,6 +446,7 @@ private lemma foldlLax_eval_continuousAt {N : ℕ} (w : Fin N → ℂ) (c v : �
       rw [heq]; exact continuousAt_sum Finset.univ _ v fun y _ ↦
         (laxMatrix_eval_continuousAt (w k) c v k (hv k) m b ψ y).mul (ih a m (ket y) x)
     exact (ht 0).add (ht 1)
+
 private lemma foldlLax_eq_zero_of_mem {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) {k : Fin N}
     (hk : w k - u - c = 0) (ks : List (Fin N)) (hmem : k ∈ ks) : foldlLax w c ks u = 0 := by
   induction ks using List.reverseRecOn with
@@ -478,21 +531,28 @@ section BetheAnsatz
 /-- Ferromagnetic all-spins-up reference vacuum
 $|\Omega\rangle = |\mathrm{false}\dots\mathrm{false}\rangle$. -/
 noncomputable def refVacuum {N : ℕ} : QubitSpace N := ket (fun _ ↦ false)
+
 lemma refVacuum_def {N : ℕ} : (refVacuum : QubitSpace N) = ket (fun _ ↦ false) := by rfl
+
 @[simp, grind =] lemma refVacuum_apply {N : ℕ} (x : Fin N → Bool) :
     (refVacuum : QubitSpace N).ofLp x = if x = fun _ ↦ false then 1 else 0 := by
   simp [refVacuum_def]
+
 /-- The reference vacuum vector $|\Omega\rangle$ is nonzero. -/
 @[simp] theorem refVacuum_ne_zero {N : ℕ} : (refVacuum : QubitSpace N) ≠ 0 := by
   intro h; simpa using congrArg (fun ψ : QubitSpace N ↦ ψ.ofLp (fun _ ↦ false)) h
+
 private lemma lax_refVacuum_10 {N : ℕ} (w u c : ℂ) (k : Fin N) :
     laxMatrix w u c k 1 0 refVacuum = 0 := by simp [laxMatrix_apply, refVacuum_def]
+
 private lemma lax_refVacuum_11 {N : ℕ} (w u c : ℂ) (k : Fin N) :
     laxMatrix w u c k 1 1 refVacuum = ((w - u) / (w - u - c)) • refVacuum := by
   simp [laxMatrix_apply, refVacuum_def, smul_smul, div_eq_inv_mul]
+
 private lemma lax_refVacuum_01 {N : ℕ} (w u c : ℂ) (k : Fin N) :
     laxMatrix w u c k 0 1 refVacuum = ((-c) / (w - u - c)) • spinLoweringOp k refVacuum := by
   simp [laxMatrix_apply, smul_smul, div_eq_inv_mul]
+
 private lemma foldlLax_comm_spinLoweringOp {N : ℕ} (w : Fin N → ℂ) (u c : ℂ)
     (ks : List (Fin N)) {k : Fin N} (hk : k ∉ ks) (a b : Fin 2) :
     Commute (foldlLax w c ks u a b) (spinLoweringOp k) := by
@@ -509,6 +569,7 @@ private lemma foldlLax_comm_spinLoweringOp {N : ℕ} (w : Fin N → ℂ) (u c : 
     rw [foldlLax_snoc, Matrix.mul_apply, Fin.sum_univ_two]
     exact ((ih (fun h ↦ hk (List.mem_append_left [j] h)) a 0).mul_left (hL 0)).add_left
       ((ih (fun h ↦ hk (List.mem_append_left [j] h)) a 1).mul_left (hL 1))
+
 private lemma foldlLax_apply_refVacuum {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) (ks : List (Fin N))
     (hnodup : ks.Nodup) : foldlLax w c ks u 1 0 refVacuum = 0 ∧ foldlLax w c ks u 1 1 refVacuum =
       (∏ j ∈ ks.toFinset, (w j - u) / (w j - u - c)) • refVacuum := by
@@ -531,6 +592,7 @@ private lemma foldlLax_apply_refVacuum {N : ℕ} (w : Fin N → ℂ) (u c : ℂ)
       rw [lax_refVacuum_01, map_smul, h10k, smul_zero, zero_add, lax_refVacuum_11, map_smul, ihD,
         smul_smul, List.toFinset_append, List.toFinset_cons, List.toFinset_nil, insert_empty_eq,
         Finset.union_singleton, Finset.prod_insert (List.mem_toFinset.not.mpr hk)]
+
 private lemma foldlLax_A_B_refVacuum {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) (ks : List (Fin N))
     (hsort : ks.Pairwise (· < ·)) (hw : ∀ k ∈ ks, w k - u ≠ c) :
     foldlLax w c ks u 0 0 refVacuum = refVacuum ∧ foldlLax w c ks u 0 1 refVacuum =
@@ -598,16 +660,20 @@ theorem abaB_apply_refVacuum {N : ℕ} (w : Fin N → ℂ) {u c : ℂ} (hw : ∀
 
 private noncomputable def opNrm {N : ℕ} (T : Module.End ℂ (QubitSpace N)) : ℝ :=
   ‖LinearMap.toContinuousLinearMap T‖
+
 private lemma opNrm_add_le {N : ℕ} (A B : Module.End ℂ (QubitSpace N)) :
     opNrm (A + B) ≤ opNrm A + opNrm B := by rw [opNrm, map_add]; exact norm_add_le _ _
+
 private lemma opNrm_mul_le {N : ℕ} (A B : Module.End ℂ (QubitSpace N)) :
     opNrm (A * B) ≤ opNrm A * opNrm B := by
   have heq : LinearMap.toContinuousLinearMap (A * B) =
       (LinearMap.toContinuousLinearMap A).comp (LinearMap.toContinuousLinearMap B) := by
     ext ψ; simp [Module.End.mul_eq_comp]
   exact (congrArg norm heq).le.trans (ContinuousLinearMap.opNorm_comp_le _ _)
+
 private lemma opNrm_one_le {N : ℕ} : opNrm (1 : Module.End ℂ (QubitSpace N)) ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun ψ ↦ by simp
+
 private lemma exists_bound_one_add_abs_div_norm (z : ℂ) (hz : ∀ n : ℤ, z + n ≠ 0) :
     ∃ B : ℝ, 2 ≤ B ∧ ∀ n : ℤ, (1 + |(n : ℝ)|) / ‖z + n‖ ≤ B := by
   let K : ℤ := Int.ceil (2 * ‖z‖ + 1); let s : Finset ℤ := Finset.Icc (-K) K
@@ -623,6 +689,7 @@ private lemma exists_bound_one_add_abs_div_norm (z : ℂ) (hz : ∀ n : ℤ, z +
       · exact le_trans (by exact_mod_cast (show K < -n by omega).le) (neg_le_abs _)
     have htri : ‖(n : ℂ)‖ - ‖z‖ ≤ ‖z + n‖ := by simpa using norm_sub_le (z + n) z
     rw [Complex.norm_intCast] at htri; rw [div_le_iff₀ (norm_pos_iff.mpr (hz n))]; linarith
+
 private lemma norm_laxMatrix_bound {N : ℕ} (w u c : ℂ) (k : Fin N) {r B : ℝ} (hr : 1 ≤ r)
     (hn0 : w - u - c ≠ 0) (hinv : r / ‖w - u - c‖ ≤ B) (a b : Fin 2) :
     (a ≠ b → opNrm (laxMatrix w u c k a b) ≤ (‖c‖ * B) / r) ∧
@@ -671,6 +738,7 @@ private lemma norm_laxMatrix_bound {N : ℕ} (w u c : ℂ) (k : Fin N) {r B : �
     exact ⟨fun _ ↦ h, h.trans hA_le⟩
   · exact ⟨fun h ↦ (h rfl).elim,
       by simpa [laxMatrix_apply] using hdiag _ (norm_spinProjDownOp_le_one k)⟩
+
 private lemma norm_foldlLax_le {N : ℕ} (w : Fin N → ℂ) (u c : ℂ) (ks : List (Fin N))
     {r A M : ℝ} (hr : 0 < r) (hA0 : 0 ≤ A) (hM1 : 1 ≤ M)
     (hoff : ∀ k ∈ ks, ∀ a b, a ≠ b → opNrm (laxMatrix (w k) u c k a b) ≤ A / r)
@@ -736,19 +804,25 @@ theorem exists_norm_abaB_le {N : ℕ} (w : Fin N → ℂ) (c uTilde : ℂ)
 /-- Ordered product $\prod_{\beta=0}^{M-1} B(u_\beta)$ of commuting creation operators. -/
 noncomputable def abaBProd {N M : ℕ} (w : Fin N → ℂ) (u : Fin M → ℂ) (c : ℂ) :
     Module.End ℂ (QubitSpace N) := (List.finRange M).foldl (fun T β ↦ T * abaB w (u β) c) 1
+
 lemma abaBProd_def {N M : ℕ} (w : Fin N → ℂ) (u : Fin M → ℂ) (c : ℂ) :
     abaBProd w u c = (List.finRange M).foldl (fun T β ↦ T * abaB w (u β) c) 1 := by rfl
+
 @[simp] theorem abaBProd_zero {N : ℕ} (w : Fin N → ℂ) (u : Fin 0 → ℂ) (c : ℂ) :
     abaBProd w u c = 1 := by rw [abaBProd_def, List.finRange_zero, List.foldl_nil]
+
 private noncomputable def bProd {N M : ℕ} (w : Fin N → ℂ) (u : Fin M → ℂ) (c : ℂ)
     (s : Finset (Fin M)) : Module.End ℂ (QubitSpace N) :=
   s.noncommProd (fun β ↦ abaB w (u β) c) fun β _ γ _ _ ↦ abaB_comm w (u β) (u γ) c
+
 private lemma bProd_empty {N M : ℕ} (w : Fin N → ℂ) (u : Fin M → ℂ) (c : ℂ) :
     bProd w u c ∅ = 1 := Finset.noncommProd_empty _ _
+
 private lemma bProd_insert {N M : ℕ} (w : Fin N → ℂ) (u : Fin M → ℂ) (c : ℂ)
     {α : Fin M} {s : Finset (Fin M)} (ha : α ∉ s) :
     bProd w u c (insert α s) = abaB w (u α) c * bProd w u c s :=
   Finset.noncommProd_insert_of_notMem s α _ _ ha
+
 private lemma abaBProd_eq_bProd_univ {N M : ℕ} (w : Fin N → ℂ) (u : Fin M → ℂ) (c : ℂ) :
     abaBProd w u c = bProd w u c Finset.univ := by
   have hgen : ∀ (l : List (Fin M)), l.Nodup →
@@ -759,12 +833,14 @@ private lemma abaBProd_eq_bProd_univ {N M : ℕ} (w : Fin N → ℂ) (u : Fin M 
       rw [List.nodup_cons] at hl; rw [List.foldl_cons, one_mul, list_foldl_mul, ih hl.2,
         List.toFinset_cons, bProd_insert w u c (List.mem_toFinset.not.mpr hl.1)]
   simpa [abaBProd_def, List.toFinset_finRange] using hgen (List.finRange M) (List.nodup_finRange M)
+
 private lemma aba_cancel_sgn (a b c' d sgn : ℂ) (hba : b - a ≠ 0) (hca : c' - a ≠ 0)
     (hcb : c' - b ≠ 0) : ((c' - a - sgn * d) / (c' - a)) * (sgn * d / (b - a)) +
       (sgn * d / (c' - a)) * (sgn * d / (b - c')) =
       (sgn * d / (b - a)) * ((c' - b - sgn * d) / (c' - b)) := by
   have hbc : b - c' ≠ 0 := fun h ↦ hcb (by linear_combination -h)
   field_simp [hba, hca, hcb, hbc]; ring
+
 private lemma abaAD_mul_bProd_refVacuum {N M : ℕ} (w : Fin N → ℂ) (u : Fin M → ℂ) (c : ℂ)
     (hu_inj : Function.Injective u) (Op : ℂ → Module.End ℂ (QubitSpace N))
     (lam : ℂ → ℂ) (sgn : ℂ) (P : ℂ → Prop)

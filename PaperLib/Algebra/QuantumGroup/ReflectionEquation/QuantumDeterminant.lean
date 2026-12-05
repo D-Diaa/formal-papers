@@ -1005,13 +1005,21 @@ private def gpsCommFuel : Fin 9 → ℕ
   | 0 => 3 | 1 => 4 | 2 => 4 | 3 => 5 | 4 => 6 | 5 => 8 | 6 => 4 | 7 => 5 | 8 => 6
 
 private theorem gpsComm_norm_0 : NCPoly9.normPoly 3 (gpsCommPoly 0) = [] := by decide
+
 private theorem gpsComm_norm_1 : NCPoly9.normPoly 4 (gpsCommPoly 1) = [] := by decide
+
 private theorem gpsComm_norm_2 : NCPoly9.normPoly 4 (gpsCommPoly 2) = [] := by decide
+
 private theorem gpsComm_norm_3 : NCPoly9.normPoly 5 (gpsCommPoly 3) = [] := by decide
+
 private theorem gpsComm_norm_4 : NCPoly9.normPoly 6 (gpsCommPoly 4) = [] := by decide
+
 private theorem gpsComm_norm_5 : NCPoly9.normPoly 8 (gpsCommPoly 5) = [] := by decide
+
 private theorem gpsComm_norm_6 : NCPoly9.normPoly 4 (gpsCommPoly 6) = [] := by decide
+
 private theorem gpsComm_norm_7 : NCPoly9.normPoly 5 (gpsCommPoly 7) = [] := by decide
+
 private theorem gpsComm_norm_8 : NCPoly9.normPoly 6 (gpsCommPoly 8) = [] := by decide
 
 private theorem gpsElement3_comm_norm (x : Fin 9) :

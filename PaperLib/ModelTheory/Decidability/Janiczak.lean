@@ -51,7 +51,9 @@ inductive EquivRelSym : ℕ → Type
 
 /-- First-order language with empty function signature and a single binary relation. -/
 abbrev langEquiv : Language.{0, 0} := ⟨fun _ ↦ Empty, EquivRelSym⟩
+
 instance instIsRelationalLangEquiv : IsRelational langEquiv := fun _ ↦ inferInstance
+
 /-- Atomic equivalence formula `t₁ ≈' t₂` in `langEquiv`. -/
 def equivAtom {α : Type*} {n : ℕ} (t₁ t₂ : langEquiv.Term (α ⊕ Fin n)) :
     langEquiv.BoundedFormula α n :=
@@ -70,6 +72,7 @@ instance instComputableLanguageEquiv : ComputableLanguage langEquiv where
     ((Primrec.eq (α := ℕ × ℕ)).decide.to_comp.comp Computable.id (Computable.const (2, 0)))).of_eq
     fun ⟨_, _⟩ ↦ ⟨fun h ↦ by cases h; exact ⟨.eqv, rfl⟩,
       fun ⟨r, hr⟩ ↦ by cases r; exact Prod.ext rfl hr.symm⟩
+
 @[simp] theorem encodeRel_eqv :
     ComputableLanguage.encodeRel (L := langEquiv) EquivRelSym.eqv = 0 := rfl
 
@@ -78,16 +81,20 @@ instance instComputableLanguageEquiv : ComputableLanguage langEquiv where
 def structureOfEquiv {M : Type*} (E : M → M → Prop) : langEquiv.Structure M where
   funMap {_} f := Empty.elim f
   RelMap | .eqv => fun x ↦ E (x 0) (x 1)
+
 /-- The interpreted binary relation on a `langEquiv`-structure `M`. -/
 def eqvRel (M : Type*) [langEquiv.Structure M] (x y : M) : Prop :=
   Structure.RelMap (L := langEquiv) EquivRelSym.eqv ![x, y]
+
 theorem eqvRel_def (M : Type*) [langEquiv.Structure M] (x y : M) :
     eqvRel M x y = Structure.RelMap (L := langEquiv) EquivRelSym.eqv ![x, y] := rfl
+
 @[simp, grind =] theorem realize_equivAtom {M : Type*} [langEquiv.Structure M] {α : Type*}
     {n : ℕ} (t₁ t₂ : langEquiv.Term (α ⊕ Fin n)) (v : α → M) (xs : Fin n → M) :
     (t₁ ≈' t₂).Realize v xs ↔
       eqvRel M (t₁.realize (Sum.elim v xs)) (t₂.realize (Sum.elim v xs)) :=
   BoundedFormula.realize_rel₂
+
 @[simp] theorem eqvRel_structureOfEquiv {M : Type*} (E : M → M → Prop) (x y : M) :
     @eqvRel M (structureOfEquiv E) x y ↔ E x y := Iff.rfl
 
@@ -95,12 +102,15 @@ theorem eqvRel_def (M : Type*) [langEquiv.Structure M] (x y : M) :
 inductive EquivExtRelSym : ℕ → Type
   | eqv : EquivExtRelSym 2 | predA (n : ℕ) : EquivExtRelSym 0 | predB (n : ℕ) : EquivExtRelSym 1
   deriving DecidableEq
+
 /-- Extended first-order language adding predicates for `sentA` and `formulaB`. -/
 abbrev langEquivExt : Language.{0, 0} := ⟨fun _ ↦ Empty, EquivExtRelSym⟩
+
 /-- Canonical embedding of `langEquiv` into `langEquivExt`. -/
 def langEquivToExt : langEquiv →ᴸ langEquivExt where
   onFunction {_} f := Empty.elim f
   onRelation {n} r := match n, r with | 2, .eqv => .eqv
+
 /-- Injectivity of the canonical language homomorphism `langEquivToExt`. -/
 theorem langEquivToExt_injective : langEquivToExt.Injective :=
   ⟨fun {_} f ↦ Empty.elim f, fun {_} r₁ r₂ _ ↦ by cases r₁; cases r₂; rfl⟩
@@ -148,22 +158,28 @@ theorem classGeAt_def {k : ℕ} (x : Fin k) (m : ℕ) :
 /-- Formula asserting that variable `x` lies in an equivalence class of exact size `m`. -/
 def classEqAt {k : ℕ} (x : Fin k) (m : ℕ) : langEquiv.BoundedFormula Empty k :=
   classGeAt x m ⊓ ∼(classGeAt x (m + 1))
+
 /-- Unary formula `B_n(x)` asserting that `x` lies in an equivalence class of size `≥ n + 1`. -/
 def formulaB (n : ℕ) : langEquiv.BoundedFormula Empty 1 := classGeAt (0 : Fin 1) (n + 1)
+
 /-- Sentence `A_n` asserting the existence of an equivalence class of exact size `n + 1`. -/
 def sentA (n : ℕ) : langEquiv.Sentence := (classEqAt (0 : Fin 1) (n + 1)).ex
+
 /-- Conjunction of signed sentences `± A_i` (`i < n`) determined by the binary digits of `j`. -/
 def conjBits (n j : ℕ) : langEquiv.Sentence :=
   ((List.range n).map fun i ↦ if j.testBit i then sentA i else ∼(sentA i)).foldr (· ⊓ ·) ⊤
+
 /-- Semantic predicate expressing that the equivalence class of `x : M` has size at least `m`. -/
 def hasClassGe (M : Type*) [langEquiv.Structure M] (x : M) (m : ℕ) : Prop :=
   ∃ f : Fin m → M, Function.Injective f ∧ ∀ i : Fin m, eqvRel M x (f i)
+
 /-- Semantic predicate expressing that the equivalence class of `x : M` has exact size `m`. -/
 def hasClassExact (M : Type*) [langEquiv.Structure M] (x : M) (m : ℕ) : Prop :=
   hasClassGe M x m ∧ ¬ hasClassGe M x (m + 1)
 
 theorem hasClassGe_def (M : Type*) [langEquiv.Structure M] (x : M) (m : ℕ) :
     hasClassGe M x m = (∃ f : Fin m → M, Function.Injective f ∧ ∀ i, eqvRel M x (f i)) := rfl
+
 theorem hasClassExact_def (M : Type*) [langEquiv.Structure M] (x : M) (m : ℕ) :
     hasClassExact M x m = (hasClassGe M x m ∧ ¬ hasClassGe M x (m + 1)) := rfl
 
@@ -204,9 +220,11 @@ private lemma realize_classGeAt_aux {M : Type*} [langEquiv.Structure M] {k : ℕ
 @[simp] theorem realize_classGeAt {M : Type*} [langEquiv.Structure M] {k : ℕ} (x : Fin k)
     (m : ℕ) (xs : Fin k → M) : (classGeAt x m).Realize Empty.elim xs ↔ hasClassGe M (xs x) m :=
   realize_classGeAt_aux x m xs
+
 @[simp] theorem realize_classEqAt {M : Type*} [langEquiv.Structure M] {k : ℕ} (x : Fin k)
     (m : ℕ) (xs : Fin k → M) : (classEqAt x m).Realize Empty.elim xs ↔ hasClassExact M (xs x) m :=
   by simp [classEqAt, hasClassExact]
+
 @[simp] theorem realize_formulaB {M : Type*} [langEquiv.Structure M] (n : ℕ) (xs : Fin 1 → M) :
     (formulaB n).Realize Empty.elim xs ↔ hasClassGe M (xs 0) (n + 1) :=
   realize_classGeAt 0 (n + 1) xs
@@ -214,6 +232,7 @@ private lemma realize_classGeAt_aux {M : Type*} [langEquiv.Structure M] {k : ℕ
 private lemma sentence_realize_iff_formula {L : Language.{0, 0}} {M : Type*} [L.Structure M]
     (σ : L.Sentence) : (M ⊨ σ) ↔ Formula.Realize (M := M) σ Empty.elim := by
   rw [Subsingleton.elim (Empty.elim : Empty → M) default]; rfl
+
 private lemma sentence_realize_iff_emptyElim {L : Language.{0, 0}} {M : Type*} [L.Structure M]
     (σ : L.Sentence) : (M ⊨ σ) ↔ BoundedFormula.Realize (M := M) σ Empty.elim Fin.elim0 := by
   rw [sentence_realize_iff_formula, Subsingleton.elim (Fin.elim0 : Fin 0 → M) default]; rfl
@@ -259,9 +278,11 @@ theorem theoryJ_def :
 
 @[simp] theorem realize_j1Refl {M : Type*} [langEquiv.Structure M] :
     (M ⊨ j1Refl) ↔ Std.Refl (eqvRel M) := by unfold j1Refl eqvRel; exact Relations.realize_reflexive
+
 @[simp] theorem realize_j1Symm {M : Type*} [langEquiv.Structure M] :
     (M ⊨ j1Symm) ↔ Std.Symm (eqvRel M) := by
   unfold j1Symm eqvRel; exact Relations.realize_symmetric
+
 @[simp] theorem realize_j1Trans {M : Type*} [langEquiv.Structure M] :
     (M ⊨ j1Trans) ↔ IsTrans M (eqvRel M) := by
   unfold j1Trans eqvRel; exact Relations.realize_transitive
@@ -512,11 +533,13 @@ private lemma encodeBoundedFormula_classGeAt {k : ℕ} (x : Fin k) (m : ℕ) :
 
 private lemma primrec_varOdd : Primrec fun a : ℕ ↦ varCode (2 * a + 1) :=
   primrec_varCode.comp (Primrec.succ.comp (Primrec.nat_mul.comp (Primrec.const 2) Primrec.id))
+
 private lemma primrec_relPair : Primrec₂ fun a b : ℕ ↦
     relCode 2 0 (Encodable.encode ([varCode (2 * a + 1), varCode (2 * b + 1)] : List ℕ)) :=
   (primrec_relCode.comp ((Primrec.const (2, 0)).pair (Primrec.encode.comp
     (Primrec.list_cons.comp (primrec_varOdd.comp Primrec.fst)
       (Primrec.list_cons.comp (primrec_varOdd.comp Primrec.snd) (Primrec.const [])))))).to₂
+
 private lemma primrec_neqPair : Primrec₂ fun a b : ℕ ↦
     negCode (equalCode (varCode (2 * a + 1)) (varCode (2 * b + 1))) :=
   (primrec_negCode.comp (primrec₂_equalCode.comp
@@ -625,6 +648,7 @@ theorem theoryJ_isRE : theoryJ.IsRE :=
 /-- Disjoint Boolean extension `theoryJ ∪ {sentA i | i ∈ B} ∪ {∼sentA i | i ∈ C}`. -/
 def janiczExt (B C : Set ℕ) : langEquiv.Theory :=
   theoryJ ∪ (sentA '' B) ∪ ((fun i ↦ ∼(sentA i)) '' C)
+
 theorem janiczExt_def (B C : Set ℕ) :
     janiczExt B C = theoryJ ∪ (sentA '' B) ∪ ((fun i ↦ ∼(sentA i)) '' C) := rfl
 
@@ -645,8 +669,10 @@ abbrev JaniczakCarrier (S : Set ℕ) : Type :=
 /-- Equivalence-class identifier for elements of `JaniczakCarrier S`. -/
 def JaniczakCarrier.classId {S : Set ℕ} : JaniczakCarrier S → ℕ ⊕ ℕ
   | .inl p => .inl p.1.1 | .inr q => .inr q.1
+
 instance instStructureJaniczakCarrier (S : Set ℕ) : langEquiv.Structure (JaniczakCarrier S) :=
   structureOfEquiv fun x y ↦ JaniczakCarrier.classId x = JaniczakCarrier.classId y
+
 theorem janiczakCarrier_eqvRel_iff {S : Set ℕ} (x y : JaniczakCarrier S) :
     eqvRel (JaniczakCarrier S) x y ↔ JaniczakCarrier.classId x = JaniczakCarrier.classId y :=
   Iff.rfl
@@ -1082,30 +1108,42 @@ private lemma valid_J {n k : ℕ} (C : JaniczakConfig n k) (i j : Fin k) :
 
 theorem eqRel_refl {n k : ℕ} (C : JaniczakConfig n k) (x : Fin k) : C.eqRel x x = true :=
   (valid_I C x).1
+
 theorem eqRel_symm {n k : ℕ} (C : JaniczakConfig n k) (x y : Fin k) (h : C.eqRel x y = true) :
     C.eqRel y x = true := (valid_J C x y).1 ▸ h
+
 theorem eqRel_trans {n k : ℕ} (C : JaniczakConfig n k) (x y z : Fin k)
     (h1 : C.eqRel x y = true) (h2 : C.eqRel y z = true) : C.eqRel x z = true :=
   ((valid_J C x y).2.2.2.2.2 z).1 h1 h2
+
 theorem eRel_refl {n k : ℕ} (C : JaniczakConfig n k) (x : Fin k) : C.eRel x x = true :=
   (valid_I C x).2.1
+
 theorem eRel_symm {n k : ℕ} (C : JaniczakConfig n k) (x y : Fin k) (h : C.eRel x y = true) :
     C.eRel y x = true := (valid_J C x y).2.1 ▸ h
+
 theorem eRel_trans {n k : ℕ} (C : JaniczakConfig n k) (x y z : Fin k)
     (h1 : C.eRel x y = true) (h2 : C.eRel y z = true) : C.eRel x z = true :=
   ((valid_J C x y).2.2.2.2.2 z).2 h1 h2
+
 theorem eqRel_le_eRel {n k : ℕ} (C : JaniczakConfig n k) (x y : Fin k) (h : C.eqRel x y = true) :
     C.eRel x y = true := (valid_J C x y).2.2.1 h
+
 theorem smallSizes_sub {n k : ℕ} (C : JaniczakConfig n k) : C.smallSizes ⊆ Finset.Ico 1 n :=
   Finset.filter_subset _ _
+
 theorem classSize_ge {n k : ℕ} (C : JaniczakConfig n k) (x : Fin k) : 1 ≤ C.classSize x :=
   (valid_I C x).2.2.1
+
 theorem classSize_le {n k : ℕ} (C : JaniczakConfig n k) (x : Fin k) : C.classSize x ≤ n :=
   (valid_I C x).2.2.2.1
+
 theorem classSize_mem {n k : ℕ} (C : JaniczakConfig n k) (x : Fin k) (h : C.classSize x < n) :
     C.classSize x ∈ C.smallSizes := (valid_I C x).2.2.2.2.1 h
+
 theorem classSize_congr {n k : ℕ} (C : JaniczakConfig n k) (x y : Fin k) (h : C.eRel x y = true) :
     C.classSize x = C.classSize y := (valid_J C x y).2.2.2.1 h
+
 theorem smallSize_unique {n k : ℕ} (C : JaniczakConfig n k) (x y : Fin k)
     (hlt : C.classSize x < n) (heq : C.classSize x = C.classSize y) : C.eRel x y = true :=
   (valid_J C x y).2.2.2.2.1 hlt heq
@@ -1242,11 +1280,14 @@ def restrict {n k : ℕ} (C : JaniczakConfig n (k + 1)) : JaniczakConfig n k :=
 @[simp] theorem eqRel_restrict {n k : ℕ} (C : JaniczakConfig n (k + 1)) (i j : Fin k) :
     C.restrict.eqRel i j = C.eqRel i.castSucc j.castSucc :=
   let v := valid_unfold C; rawGet_take_map C.raw.1.1 v.1.1 v.1.2 i.isLt j.isLt
+
 @[simp] theorem eRel_restrict {n k : ℕ} (C : JaniczakConfig n (k + 1)) (i j : Fin k) :
     C.restrict.eRel i j = C.eRel i.castSucc j.castSucc :=
   let v := valid_unfold C; rawGet_take_map C.raw.1.2 v.2.1.1 v.2.1.2 i.isLt j.isLt
+
 @[simp] theorem smallSizes_restrict {n k : ℕ} (C : JaniczakConfig n (k + 1)) :
     C.restrict.smallSizes = C.smallSizes := rfl
+
 @[simp] theorem classSize_restrict {n k : ℕ} (C : JaniczakConfig n (k + 1)) (i : Fin k) :
     C.restrict.classSize i = C.classSize i.castSucc :=
   rawSize_take C.raw.2.2 (valid_unfold C).2.2.2.1 i.isLt

@@ -520,10 +520,12 @@ def CoVTrajectory.trans {V : K.toPreAbstractSimplicialComplex.FormanVectorField}
     {V : K.toPreAbstractSimplicialComplex.FormanVectorField} {q : ℕ}
     (Q₁ Q₂ : V.CoVTrajectory q) (h : Q₁.term = Q₂.init) :
     (CoVTrajectory.trans Q₁ Q₂ h).len = Q₁.len + Q₂.len := rfl
+
 theorem CoVTrajectory.trans_init
     {V : K.toPreAbstractSimplicialComplex.FormanVectorField} {q : ℕ}
     (Q₁ Q₂ : V.CoVTrajectory q) (h : Q₁.term = Q₂.init) :
     (CoVTrajectory.trans Q₁ Q₂ h).init = Q₁.init := by simp [CoVTrajectory.trans]
+
 theorem CoVTrajectory.trans_term
     {V : K.toPreAbstractSimplicialComplex.FormanVectorField} {q : ℕ}
     (Q₁ Q₂ : V.CoVTrajectory q) (h : Q₁.term = Q₂.init) :

@@ -222,26 +222,31 @@ variable (ι : Type*) [Fintype ι]
 def abpDriftExp : ℝ :=
   (2 : ℝ) ^ (Fintype.card ι - 1) / ((Fintype.card ι : ℝ) ^ (Fintype.card ι + 1) *
     (volume (ball (0 : EuclideanSpace ℝ ι) 1)).toReal)
+
 /-- Definitional unfolding of `abpDriftExp`. -/
 theorem abpDriftExp_def : abpDriftExp ι = (2 : ℝ) ^ (Fintype.card ι - 1) /
     ((Fintype.card ι : ℝ) ^ (Fintype.card ι + 1) *
       (volume (ball (0 : EuclideanSpace ℝ ι) 1)).toReal) := by unfold abpDriftExp; rfl
+
 /-- Leading scaling constant in the ABP drift estimate: `(2^(n - 1) / (nⁿ ωₙ))^(1/n) exp(1/n)`. -/
 def abpDriftScale : ℝ :=
   ((2 : ℝ) ^ (Fintype.card ι - 1) / ((Fintype.card ι : ℝ) ^ Fintype.card ι *
     (volume (ball (0 : EuclideanSpace ℝ ι) 1)).toReal)) ^ (Fintype.card ι : ℝ)⁻¹ *
     Real.exp (Fintype.card ι : ℝ)⁻¹
+
 /-- Definitional unfolding of `abpDriftScale`. -/
 theorem abpDriftScale_def : abpDriftScale ι =
     ((2 : ℝ) ^ (Fintype.card ι - 1) / ((Fintype.card ι : ℝ) ^ Fintype.card ι *
       (volume (ball (0 : EuclideanSpace ℝ ι) 1)).toReal)) ^ (Fintype.card ι : ℝ)⁻¹ *
       Real.exp (Fintype.card ι : ℝ)⁻¹ := by unfold abpDriftScale; rfl
+
 /-- Positivity of `abpDriftExp ι` for nonempty `ι`. -/
 theorem abpDriftExp_pos [Nonempty ι] : 0 < abpDriftExp ι := by
   have hω : 0 < (volume (ball (0 : EuclideanSpace ℝ ι) 1)).toReal :=
     ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne
   have hn : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.2 Fintype.card_pos
   rw [abpDriftExp_def]; positivity
+
 /-- Positivity of `abpDriftScale ι` for nonempty `ι`. -/
 theorem abpDriftScale_pos [Nonempty ι] : 0 < abpDriftScale ι := by
   have hω : 0 < (volume (ball (0 : EuclideanSpace ℝ ι) 1)).toReal :=

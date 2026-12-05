@@ -110,6 +110,7 @@ theorem isoscelesStretch_def (k : ℝ) (z : ℂ) :
 
 @[simp, grind =] theorem isoscelesStretch_re (k : ℝ) (z : ℂ) :
     (isoscelesStretch k z).re = z.re := rfl
+
 @[simp, grind =] theorem isoscelesStretch_im (k : ℝ) (z : ℂ) :
     (isoscelesStretch k z).im = (2 * Real.sqrt (k ^ 2 - 1 / 4) / Real.sqrt 3) * z.im := rfl
 

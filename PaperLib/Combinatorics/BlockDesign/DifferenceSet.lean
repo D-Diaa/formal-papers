@@ -70,12 +70,15 @@ nonzero difference counts. -/
 /-- The carrier group `G` of a `(v, k, l)`-difference set has cardinality `v`. -/
 lemma IsDifferenceSet.card_group {v k l : ℕ} {D : Finset G} (hD : D.IsDifferenceSet v k l) :
     Fintype.card G = v := hD.1
+
 /-- Every `(v, k, l)`-difference set `D` has cardinality `k`. -/
 lemma IsDifferenceSet.card {v k l : ℕ} {D : Finset G} (hD : D.IsDifferenceSet v k l) :
     #D = k := hD.2.1
+
 /-- Every nonzero `d ∈ G` has `l` representations `x - y = d` in a `(v, k, l)`-difference set. -/
 lemma IsDifferenceSet.card_filter_sub_eq {v k l : ℕ} {D : Finset G} (hD : D.IsDifferenceSet v k l)
     {d : G} (hd : d ≠ 0) : #((D ×ˢ D).filter fun p ↦ p.1 - p.2 = d) = l := hD.2.2 d hd
+
 /-- The development `dev(D) = {D + g | g ∈ G}` of right translates of `D` in `G`. -/
 def differenceSetDevelopment (D : Finset G) : Finset (Finset G) :=
   univ.image fun g : G ↦ D.image (· + g)
@@ -152,6 +155,7 @@ theorem isNumericalMultiplier_iff_isDifferenceSetMultiplier {t : ℕ}
     (ht : Nat.Coprime t (Fintype.card G)) {D : Finset G} :
     IsNumericalMultiplier t D ↔ IsDifferenceSetMultiplier (AddEquiv.nsmulAddEquiv ht) D :=
   ⟨fun h ↦ h.2, fun h ↦ ⟨ht, h⟩⟩
+
 /-- Every numerical multiplier of `D` induces a difference set multiplier via `nsmulAddEquiv`. -/
 theorem IsNumericalMultiplier.isDifferenceSetMultiplier {t : ℕ} {D : Finset G}
     (h : IsNumericalMultiplier t D) :
@@ -182,6 +186,7 @@ theorem IsDifferenceSet.mul_sub_one_eq {v k l : ℕ} {D : Finset G} (hD : D.IsDi
   have hcard : #D.offDiag = k * (k - 1) := by
     rw [offDiag_card, hD.card, Nat.mul_sub_left_distrib, mul_one]
   rw [← hcard, hoff, hsum, Nat.mul_comm]
+
 /-- Right translation by `g ∈ G` preserves `(v, k, l)`-difference sets. -/
 theorem IsDifferenceSet.image_add_right {v k l : ℕ} {D : Finset G} (hD : D.IsDifferenceSet v k l)
     (g : G) : (D.image (· + g)).IsDifferenceSet v k l := by
@@ -198,6 +203,7 @@ theorem IsDifferenceSet.image_add_right {v k l : ℕ} {D : Finset G} (hD : D.IsD
       refine ⟨(x₀ + g, y₀ + g), mem_filter.mpr ⟨mem_product.mpr
         ⟨mem_image_of_mem _ hp.1.1, mem_image_of_mem _ hp.1.2⟩,
         by dsimp; rw [add_sub_add_right_eq_sub, hp.2]⟩, by simp⟩
+
 /-- Transporting a `(v, k, l)`-difference set along `e : G ≃+ H` yields a `(v, k, l)`-difference
 set. -/
 lemma _root_.AddEquiv.isDifferenceSet_map (e : G ≃+ H) {v k l : ℕ} {D : Finset G}
@@ -217,6 +223,7 @@ lemma _root_.AddEquiv.isDifferenceSet_map (e : G ≃+ H) {v k l : ℕ} {D : Fins
     refine ⟨(e x, e y), mem_filter.mpr ⟨mem_product.mpr
       ⟨mem_map_of_mem _ hp.1.1, mem_map_of_mem _ hp.1.2⟩,
       by dsimp at hp ⊢; rw [← map_sub, hp.2, e.apply_symm_apply]⟩, by simp⟩
+
 /-- Transporting across `e : G ≃+ H` preserves and reflects `Finset.IsDifferenceSet`. -/
 theorem _root_.AddEquiv.isDifferenceSet_map_iff (e : G ≃+ H) {v k l : ℕ} {D : Finset G} :
     (D.map e.toEmbedding).IsDifferenceSet v k l ↔ D.IsDifferenceSet v k l := by
@@ -224,6 +231,7 @@ theorem _root_.AddEquiv.isDifferenceSet_map_iff (e : G ≃+ H) {v k l : ℕ} {D 
   have h' := AddEquiv.isDifferenceSet_map e.symm h
   have heq : (D.map e.toEmbedding).map e.symm.toEmbedding = D := by ext x; simp
   rwa [heq] at h'
+
 /-- Any singleton `{a} ⊆ G` is a `(Fintype.card G, 1, 0)`-difference set. -/
 theorem isDifferenceSet_singleton (a : G) :
     ({a} : Finset G).IsDifferenceSet (Fintype.card G) 1 0 := by
@@ -231,6 +239,7 @@ theorem isDifferenceSet_singleton (a : G) :
   rw [card_eq_zero, filter_eq_empty_iff]; rintro ⟨x, y⟩ hxy
   rw [mem_product, mem_singleton, mem_singleton] at hxy
   dsimp at hxy ⊢; rw [hxy.1, hxy.2, sub_self]; exact hd.symm
+
 /-- The full group `univ : Finset G` is a `(Fintype.card G, Fintype.card G, Fintype.card G)`
 difference set. -/
 theorem isDifferenceSet_univ :
@@ -242,6 +251,7 @@ theorem isDifferenceSet_univ :
     exact Prod.ext (sub_left_inj.mp (hp₁.2.trans hp₂.2.symm)) rfl
   · intro y _; exact ⟨(d + y, y), mem_filter.mpr ⟨mem_product.mpr ⟨mem_univ _, mem_univ _⟩,
       add_sub_cancel_right d y⟩, rfl⟩
+
 /-- For any `a ∈ G`, the punctured group `univ.erase a` is a
 `(Fintype.card G, Fintype.card G - 1, Fintype.card G - 2)`-difference set (guarding `2 ≤ |G|` in
 applications so `|G| - 2` avoids natural-number subtraction clamping). -/
@@ -273,6 +283,7 @@ theorem IsDifferenceSet.image_add_left {v k l : ℕ} {D : Finset G} (hD : D.IsDi
     (g : G) : (D.image (g + ·)).IsDifferenceSet v k l := by
   have heq : D.image (g + ·) = D.image (· + g) := by ext x; simp [add_comm]
   exact heq ▸ hD.image_add_right g
+
 /-- Negation preserves `(v, k, l)`-difference sets in an abelian group. -/
 theorem IsDifferenceSet.image_neg {v k l : ℕ} {D : Finset G} (hD : D.IsDifferenceSet v k l) :
     (D.image (- ·)).IsDifferenceSet v k l := by
@@ -294,12 +305,15 @@ lemma paleySevenDiffSet_def : paleySevenDiffSet = ({1, 2, 4} : Finset (ZMod 7)) 
 
 /-- The Paley difference set `Finset.paleySevenDiffSet` has cardinality `3`. -/
 @[simp, grind =] lemma card_paleySevenDiffSet : #paleySevenDiffSet = 3 := by decide
+
 /-- The subset `{1, 2, 4}` in `ZMod 7` is a `(7, 3, 1)`-difference set. -/
 theorem isDifferenceSet_paleySevenDiffSet :
     paleySevenDiffSet.IsDifferenceSet 7 3 1 := by rw [isDifferenceSet_iff, ZMod.card 7]; decide
+
 /-- Positive non-vacuity witness: there exists a `(7, 3, 1)`-difference set in `ZMod 7`. -/
 lemma exists_isDifferenceSet_zmod_seven : ∃ D : Finset (ZMod 7), D.IsDifferenceSet 7 3 1 :=
   ⟨paleySevenDiffSet, isDifferenceSet_paleySevenDiffSet⟩
+
 /-- Negative non-tautology witness: `{0, 1, 2}` in `ZMod 7` is not a `(7, 3, 1)`-difference set. -/
 theorem not_isDifferenceSet_zero_one_two_zmod_seven :
     ¬ ({0, 1, 2} : Finset (ZMod 7)).IsDifferenceSet 7 3 1 := by
@@ -313,12 +327,14 @@ lemma IsDifferenceSet.pos {v k l : ℕ} {D : Finset G} (hD : D.IsDifferenceSet v
     0 < l := by
   have hpos : 0 < k * (k - 1) := Nat.mul_pos (by omega) (by omega)
   rw [hD.mul_sub_one_eq] at hpos; exact Nat.pos_of_mul_pos_right hpos
+
 /-- Every `(v, k, l)`-difference set with `2 ≤ k` and `k < v` satisfies `l < k`. -/
 lemma IsDifferenceSet.lt_card {v k l : ℕ} {D : Finset G} (hD : D.IsDifferenceSet v k l)
     (hk : 2 ≤ k) (hkv : k < v) : l < k := by
   have hlt : l * (v - 1) < k * (v - 1) := by
     rw [← hD.mul_sub_one_eq]; exact (Nat.mul_lt_mul_left (by omega)).mpr (by omega)
   exact (Nat.mul_lt_mul_right (by omega)).mp hlt
+
 /-- When `2 ≤ k < v`, right translation `g ↦ D.image (· + g)` of `D` is injective on `G`. -/
 theorem IsDifferenceSet.injective_image_add_right {v k l : ℕ} {D : Finset G}
     (hD : D.IsDifferenceSet v k l) (hk : 2 ≤ k) (hkv : k < v) :
@@ -336,17 +352,20 @@ theorem IsDifferenceSet.injective_image_add_right {v k l : ℕ} {D : Finset G}
       rw [← add_sub_cancel_right x g₂, hxg, add_sub_assoc]
     exact ⟨⟨by simpa [hx'] using hx, hy⟩, add_sub_cancel_left y (g₁ - g₂)⟩
   exact (not_le_of_gt (hD.lt_card hk hkv)) hle
+
 /-- The development of a `(v, k, l)`-difference set `D ⊆ G` with `2 ≤ k < v` has cardinality `v`. -/
 theorem IsDifferenceSet.card_differenceSetDevelopment {v k l : ℕ} {D : Finset G}
     (hD : D.IsDifferenceSet v k l) (hk : 2 ≤ k) (hkv : k < v) :
     #D.differenceSetDevelopment = v := by
   rw [differenceSetDevelopment, card_image_of_injective _ (hD.injective_image_add_right hk hkv),
     card_univ, hD.card_group]
+
 /-- Every block in `D.differenceSetDevelopment` of a `(v, k, l)`-difference set has size `k`. -/
 lemma IsDifferenceSet.card_mem_differenceSetDevelopment {v k l : ℕ} {D β : Finset G}
     (hD : D.IsDifferenceSet v k l) (hβ : β ∈ D.differenceSetDevelopment) : #β = k := by
   rcases mem_differenceSetDevelopment_iff.mp hβ with ⟨g, rfl⟩
   rw [card_image_of_injective D (add_left_injective g), hD.card]
+
 /-- Every `2`-subset `T ⊆ G` lies in `l` blocks of `D.differenceSetDevelopment` when `2 ≤ k < v`. -/
 theorem IsDifferenceSet.card_filter_subset_differenceSetDevelopment {v k l : ℕ} {D T : Finset G}
     (hD : D.IsDifferenceSet v k l) (hk : 2 ≤ k) (hkv : k < v) (hT : #T = 2) :
@@ -373,63 +392,76 @@ theorem IsDifferenceSet.card_filter_subset_differenceSetDevelopment {v k l : ℕ
       calc b - (a - x) = x - (a - b) := by abel
         _ = x - (x - y) := by rw [hp.2]
         _ = y := by abel
+
 /-- Development of an abelian `(v, k, l)`-difference set (`2 ≤ k < v`) into a `(v, k, l)`-BIBD. -/
 theorem IsDifferenceSet.isBIBD_differenceSetDevelopment {v k l : ℕ} {D : Finset G}
     (hD : D.IsDifferenceSet v k l) (hk : 2 ≤ k) (hkv : k < v) :
     (D.differenceSetDevelopment).IsBIBD v k l :=
   isBIBD_iff.mpr ⟨hD.card_group, hD.pos hk, fun _ hβ ↦ hD.card_mem_differenceSetDevelopment hβ,
     fun _ hT ↦ hD.card_filter_subset_differenceSetDevelopment hk hkv hT⟩
+
 /-- Development of an abelian `(v, k, l)`-difference set (`2 ≤ k < v`) into a symmetric BIBD. -/
 theorem IsDifferenceSet.isSymmetricBIBD_differenceSetDevelopment {v k l : ℕ} {D : Finset G}
     (hD : D.IsDifferenceSet v k l) (hk : 2 ≤ k) (hkv : k < v) :
     (D.differenceSetDevelopment).IsSymmetricBIBD v k l :=
   ⟨hD.isBIBD_differenceSetDevelopment hk hkv, hD.card_differenceSetDevelopment hk hkv⟩
+
 /-- In `(G, D.differenceSetDevelopment)`, every block has `pointCount` equal to `k`. -/
 lemma IsDifferenceSet.pointCount_differenceSetDevelopment {v k l : ℕ} {D : Finset G}
     (hD : D.IsDifferenceSet v k l) (β : D.differenceSetDevelopment) :
     Configuration.pointCount G β = k :=
   (pointCount_blockSubtype _ β).trans (hD.card_mem_differenceSetDevelopment β.2)
+
 /-- When `2 ≤ k < v`, distinct points in `D.differenceSetDevelopment` have `pairLineCount = l`. -/
 lemma IsDifferenceSet.pairLineCount_differenceSetDevelopment {v k l : ℕ} {D : Finset G}
     (hD : D.IsDifferenceSet v k l) (hk : 2 ≤ k) (hkv : k < v) {p₁ p₂ : G} (hne : p₁ ≠ p₂) :
     Configuration.pairLineCount D.differenceSetDevelopment p₁ p₂ = l :=
   (pairLineCount_blockSubtype_eq_card_filter _ p₁ p₂).trans
     (hD.card_filter_subset_differenceSetDevelopment hk hkv (card_pair hne))
+
 /-- `(G, D.differenceSetDevelopment)` is `k`-line-regular for any `(v, k, l)`-difference set `D`. -/
 theorem IsDifferenceSet.isLineRegular_differenceSetDevelopment {v k l : ℕ} {D : Finset G}
     (hD : D.IsDifferenceSet v k l) : Configuration.IsLineRegular G D.differenceSetDevelopment k :=
   { pointCount_eq := hD.pointCount_differenceSetDevelopment }
+
 /-- `(G, D.differenceSetDevelopment)` is `l`-pairwise balanced when `2 ≤ k < v`. -/
 theorem IsDifferenceSet.isPairwiseBalanced_differenceSetDevelopment {v k l : ℕ} {D : Finset G}
     (hD : D.IsDifferenceSet v k l) (hk : 2 ≤ k) (hkv : k < v) :
     Configuration.IsPairwiseBalanced G D.differenceSetDevelopment l :=
   { pairLineCount_eq := hD.pairLineCount_differenceSetDevelopment hk hkv }
+
 /-- `(G, D.differenceSetDevelopment)` is a `(k, l)`-block design when `2 ≤ k < v`. -/
 theorem IsDifferenceSet.isBlockDesign_differenceSetDevelopment {v k l : ℕ} {D : Finset G}
     (hD : D.IsDifferenceSet v k l) (hk : 2 ≤ k) (hkv : k < v) :
     Configuration.IsBlockDesign G D.differenceSetDevelopment k l :=
   (hD.isBIBD_differenceSetDevelopment hk hkv).configurationIsBlockDesign
+
 /-- `(G, D.differenceSetDevelopment)` is `k`-symmetric when `2 ≤ k < v`. -/
 theorem IsDifferenceSet.isSymmetricConfig_differenceSetDevelopment {v k l : ℕ} {D : Finset G}
     (hD : D.IsDifferenceSet v k l) (hk : 2 ≤ k) (hkv : k < v) :
     Configuration.IsSymmetricConfig G D.differenceSetDevelopment k :=
   (hD.isSymmetricBIBD_differenceSetDevelopment hk hkv).configurationIsSymmetricConfig (by omega)
+
 /-- In `ZMod 7`, the development of `{1, 2, 4}` consists of the `7` Fano translates. -/
 theorem differenceSetDevelopment_paleySevenDiffSet_eq :
     paleySevenDiffSet.differenceSetDevelopment =
       {{1, 2, 4}, {2, 3, 5}, {3, 4, 6}, {0, 4, 5}, {1, 5, 6}, {0, 2, 6}, {0, 1, 3}} := by decide
+
 /-- The development of `{1, 2, 4}` in `ZMod 7` is a `(7, 3, 1)`-BIBD. -/
 theorem isBIBD_differenceSetDevelopment_paleySevenDiffSet :
     paleySevenDiffSet.differenceSetDevelopment.IsBIBD 7 3 1 :=
   isDifferenceSet_paleySevenDiffSet.isBIBD_differenceSetDevelopment (by decide) (by decide)
+
 /-- The development of `{1, 2, 4}` in `ZMod 7` is a symmetric `(7, 3, 1)`-BIBD. -/
 theorem isSymmetricBIBD_differenceSetDevelopment_paleySevenDiffSet :
     paleySevenDiffSet.differenceSetDevelopment.IsSymmetricBIBD 7 3 1 :=
   isDifferenceSet_paleySevenDiffSet.isSymmetricBIBD_differenceSetDevelopment (by decide) (by decide)
+
 /-- The development of `{1, 2, 4}` in `ZMod 7` is a `(3, 1)`-block design. -/
 theorem isBlockDesign_differenceSetDevelopment_paleySevenDiffSet :
     Configuration.IsBlockDesign (ZMod 7) paleySevenDiffSet.differenceSetDevelopment 3 1 :=
   isDifferenceSet_paleySevenDiffSet.isBlockDesign_differenceSetDevelopment (by decide) (by decide)
+
 /-- The development of `{1, 2, 4}` in `ZMod 7` is `3`-symmetric. -/
 theorem isSymmetricConfig_differenceSetDevelopment_paleySevenDiffSet :
     Configuration.IsSymmetricConfig (ZMod 7) paleySevenDiffSet.differenceSetDevelopment 3 :=
@@ -451,12 +483,15 @@ lemma isSquare_mul_of_not_isSquare [Finite F] (hF : ringChar F ≠ 2) {a b : F}
   rw [FiniteField.isSquare_iff hF (mul_ne_zero ha0 hb0), ← Nat.card_eq_fintype_card, mul_pow,
     TauCeti.FiniteField.pow_card_div_two_eq_neg_one ha,
     TauCeti.FiniteField.pow_card_div_two_eq_neg_one hb, neg_one_mul, neg_neg]
+
 /-- Any finite field `F` with `Fintype.card F % 4 = 3` has `ringChar F ≠ 2`. -/
 lemma ringChar_ne_two_of_card_mod_four_eq_three [Fintype F] (hq : Fintype.card F % 4 = 3) :
     ringChar F ≠ 2 := fun h ↦ by have := (FiniteField.even_card_iff_char_two (F := F)).mp h; omega
+
 /-- When `Fintype.card F % 4 = 3`, `-1` is not a square in `F`. -/
 theorem not_isSquare_neg_one_of_card_mod_four_eq_three [Fintype F] (hq : Fintype.card F % 4 = 3) :
     ¬ IsSquare (-1 : F) := FiniteField.isSquare_neg_one_iff.not.mpr (not_ne_iff.mpr hq)
+
 /-- When `Fintype.card F % 4 = 3` and `x ≠ 0`, `IsSquare (-x) ↔ ¬ IsSquare x`. -/
 theorem isSquare_neg_iff_not_isSquare [Fintype F] (hq : Fintype.card F % 4 = 3) {x : F}
     (hx : x ≠ 0) : IsSquare (-x) ↔ ¬ IsSquare x := by
@@ -465,6 +500,7 @@ theorem isSquare_neg_iff_not_isSquare [Fintype F] (hq : Fintype.card F % 4 = 3) 
   refine ⟨fun hsq hsqx ↦ hnsq1 ?_, fun hnsqx ↦ ?_⟩
   · have hmul : IsSquare ((-x) * x⁻¹) := hsq.mul hsqx.inv; rwa [neg_mul, mul_inv_cancel₀ hx] at hmul
   · have hmul := isSquare_mul_of_not_isSquare hF hnsq1 hnsqx; rwa [neg_one_mul] at hmul
+
 variable (F) in
 /-- Subgroup of `Fˣ` consisting of units whose underlying element in `F` is a square. -/
 def quadraticResiduesSubgroup : Subgroup Fˣ where
@@ -472,6 +508,7 @@ def quadraticResiduesSubgroup : Subgroup Fˣ where
   mul_mem' ha hb := by rw [Set.mem_ofPred_eq, Units.val_mul]; exact ha.mul hb
   one_mem' := by rw [Set.mem_ofPred_eq, Units.val_one]; exact IsSquare.one
   inv_mem' ha := by rw [Set.mem_ofPred_eq, Units.val_inv_eq_inv_val]; exact ha.inv
+
 variable (F) in
 /-- Carrier equality unfolding `FiniteField.quadraticResiduesSubgroup`. -/
 lemma quadraticResiduesSubgroup_def :
@@ -486,6 +523,7 @@ variable [Fintype F] [DecidableEq F]
 variable (F) in
 /-- The finite set `QR(F) = {x ∈ F | x ≠ 0 ∧ IsSquare x}` of quadratic residues in `F`. -/
 def quadraticResidues : Finset F := Finset.univ.filter fun x : F ↦ x ≠ 0 ∧ IsSquare x
+
 variable (F) in
 /-- The finite set `NR(F) = {x ∈ F | x ≠ 0 ∧ ¬ IsSquare x}` of quadratic non-residues in `F`. -/
 def quadraticNonResidues : Finset F := Finset.univ.filter fun x : F ↦ x ≠ 0 ∧ ¬ IsSquare x
@@ -509,44 +547,55 @@ square. -/
 a square. -/
 @[simp, grind =] lemma mem_quadraticNonResidues_iff {x : F} :
     x ∈ quadraticNonResidues F ↔ x ≠ 0 ∧ ¬ IsSquare x := by simp [quadraticNonResidues]
+
 /-- Zero does not belong to `quadraticResidues F`. -/
 lemma zero_notMem_quadraticResidues : (0 : F) ∉ quadraticResidues F := by simp
+
 /-- Zero does not belong to `quadraticNonResidues F`. -/
 lemma zero_notMem_quadraticNonResidues : (0 : F) ∉ quadraticNonResidues F := by simp
+
 /-- `quadraticResidues F` and `quadraticNonResidues F` are disjoint. -/
 lemma disjoint_quadraticResidues_quadraticNonResidues :
     Disjoint (quadraticResidues F) (quadraticNonResidues F) :=
   Finset.disjoint_left.mpr fun _ hx1 hx2 ↦
     (mem_quadraticNonResidues_iff.mp hx2).2 (mem_quadraticResidues_iff.mp hx1).2
+
 /-- `quadraticResidues F ∪ quadraticNonResidues F = Finset.univ.erase 0`. -/
 lemma union_quadraticResidues_quadraticNonResidues :
     quadraticResidues F ∪ quadraticNonResidues F = (Finset.univ : Finset F).erase 0 := by
   ext x; simp only [Finset.mem_union, mem_quadraticResidues_iff, mem_quadraticNonResidues_iff,
     Finset.mem_erase, Finset.mem_univ, and_true]; by_cases hsq : IsSquare x <;> simp [hsq]
+
 /-- One belongs to `quadraticResidues F`. -/
 lemma one_mem_quadraticResidues : (1 : F) ∈ quadraticResidues F := by simp
+
 /-- `quadraticResidues F` is closed under multiplication. -/
 lemma mul_mem_quadraticResidues {x y : F} (hx : x ∈ quadraticResidues F)
     (hy : y ∈ quadraticResidues F) : x * y ∈ quadraticResidues F := by
   rw [mem_quadraticResidues_iff] at hx hy ⊢; exact ⟨mul_ne_zero hx.1 hy.1, hx.2.mul hy.2⟩
+
 /-- `quadraticResidues F` is closed under multiplicative inversion. -/
 lemma inv_mem_quadraticResidues {x : F} (hx : x ∈ quadraticResidues F) :
     x⁻¹ ∈ quadraticResidues F := by
   rw [mem_quadraticResidues_iff] at hx ⊢; exact ⟨inv_ne_zero hx.1, hx.2.inv⟩
+
 /-- `u ∈ quadraticResiduesSubgroup F ↔ (u : F) ∈ quadraticResidues F`. -/
 theorem mem_quadraticResiduesSubgroup_iff_mem_quadraticResidues {u : Fˣ} :
     u ∈ quadraticResiduesSubgroup F ↔ (u : F) ∈ quadraticResidues F := by simp [u.ne_zero]
+
 /-- `x ∈ quadraticResidues F ↔ quadraticChar F x = 1`. -/
 theorem mem_quadraticResidues_iff_quadraticChar_eq_one {x : F} :
     x ∈ quadraticResidues F ↔ quadraticChar F x = 1 := by
   by_cases hx : x = 0
   · subst hx; simp
   · rw [mem_quadraticResidues_iff, and_iff_right hx, quadraticChar_one_iff_isSquare hx]
+
 /-- `x ∈ quadraticNonResidues F ↔ quadraticChar F x = -1`. -/
 theorem mem_quadraticNonResidues_iff_quadraticChar_eq_neg_one {x : F} :
     x ∈ quadraticNonResidues F ↔ quadraticChar F x = -1 := by
   rw [mem_quadraticNonResidues_iff, quadraticChar_neg_one_iff_not_isSquare]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨by rintro rfl; exact h IsSquare.zero, h⟩⟩
+
 /-- When `ringChar F ≠ 2`, `#(quadraticResidues F) = #(quadraticNonResidues F)`. -/
 lemma card_quadraticResidues_eq_card_quadraticNonResidues (hF : ringChar F ≠ 2) :
     #(quadraticResidues F) = #(quadraticNonResidues F) := by
@@ -562,6 +611,7 @@ lemma card_quadraticResidues_eq_card_quadraticNonResidues (hF : ringChar F ≠ 2
     refine ⟨a⁻¹ * y, mem_quadraticResidues_iff.mpr ⟨mul_ne_zero (inv_ne_zero ha0) hy.1,
       isSquare_mul_of_not_isSquare hF (fun hsq ↦ ha (by simpa using hsq.inv)) hy.2⟩,
       mul_inv_cancel_left₀ ha0 y⟩
+
 /-- When `ringChar F ≠ 2`, `#(quadraticResidues F) = (Fintype.card F - 1) / 2`. -/
 theorem card_quadraticResidues (hF : ringChar F ≠ 2) :
     #(quadraticResidues F) = (Fintype.card F - 1) / 2 := by
@@ -569,33 +619,40 @@ theorem card_quadraticResidues (hF : ringChar F ≠ 2) :
   rw [Finset.card_union_of_disjoint disjoint_quadraticResidues_quadraticNonResidues,
     Finset.card_erase_of_mem (Finset.mem_univ 0), Finset.card_univ,
     ← card_quadraticResidues_eq_card_quadraticNonResidues hF] at hunion; omega
+
 /-- When `ringChar F ≠ 2`, `#(quadraticNonResidues F) = (Fintype.card F - 1) / 2`. -/
 theorem card_quadraticNonResidues (hF : ringChar F ≠ 2) :
     #(quadraticNonResidues F) = (Fintype.card F - 1) / 2 := by
   rw [← card_quadraticResidues_eq_card_quadraticNonResidues hF, card_quadraticResidues hF]
+
 /-- When `Fintype.card F % 4 = 3`, `#(quadraticResidues F) = (Fintype.card F - 1) / 2`. -/
 theorem card_quadraticResidues_of_card_mod_four_eq_three (hq : Fintype.card F % 4 = 3) :
     #(quadraticResidues F) = (Fintype.card F - 1) / 2 :=
   card_quadraticResidues (ringChar_ne_two_of_card_mod_four_eq_three hq)
+
 /-- When `Fintype.card F % 4 = 3`, `-1 ∉ quadraticResidues F`. -/
 theorem notMem_quadraticResidues_neg_one_of_card_mod_four_eq_three (hq : Fintype.card F % 4 = 3) :
     (-1 : F) ∉ quadraticResidues F :=
   fun h ↦ not_isSquare_neg_one_of_card_mod_four_eq_three hq (mem_quadraticResidues_iff.mp h).2
+
 /-- When `Fintype.card F % 4 = 3`, `-x ∈ quadraticNonResidues F ↔ x ∈ quadraticResidues F`. -/
 theorem mem_quadraticNonResidues_neg_iff_mem_quadraticResidues (hq : Fintype.card F % 4 = 3)
     (x : F) : -x ∈ quadraticNonResidues F ↔ x ∈ quadraticResidues F := by
   rw [mem_quadraticNonResidues_iff, mem_quadraticResidues_iff, neg_ne_zero]
   exact and_congr_right fun hx ↦ by rw [isSquare_neg_iff_not_isSquare hq hx, not_not]
+
 /-- When `Fintype.card F % 4 = 3`, `-x ∈ quadraticResidues F ↔ x ∈ quadraticNonResidues F`. -/
 theorem mem_quadraticResidues_neg_iff_mem_quadraticNonResidues (hq : Fintype.card F % 4 = 3)
     (x : F) : -x ∈ quadraticResidues F ↔ x ∈ quadraticNonResidues F := by
   rw [← mem_quadraticNonResidues_neg_iff_mem_quadraticResidues hq (-x), neg_neg]
+
 /-- When `Fintype.card F % 4 = 3`, `(quadraticResidues F).image (- ·) = quadraticNonResidues F`. -/
 theorem image_neg_quadraticResidues_eq_quadraticNonResidues (hq : Fintype.card F % 4 = 3) :
     (quadraticResidues F).image (- ·) = quadraticNonResidues F := by
   ext x; rw [Finset.mem_image]
   exact ⟨fun ⟨y, hy, h⟩ ↦ h ▸ (mem_quadraticNonResidues_neg_iff_mem_quadraticResidues hq y).mpr hy,
     fun hx ↦ ⟨-x, (mem_quadraticResidues_neg_iff_mem_quadraticNonResidues hq x).mpr hx, neg_neg x⟩⟩
+
 private lemma card_filter_sub_eq_one_quadraticResidues (hq : Fintype.card F % 4 = 3) {d : F}
     (hd : d ≠ 0) :
     #(((quadraticResidues F) ×ˢ (quadraticResidues F)).filter fun p ↦ p.1 - p.2 = d) =
@@ -634,6 +691,7 @@ private lemma card_filter_sub_eq_one_quadraticResidues (hq : Fintype.card F % 4 
       dsimp at hp ⊢; calc v * -d - u * -d = -(u - v) * -d := by ring
         _ = -1 * -d := by rw [hp.2]
         _ = d := by ring
+
 /-- When `Fintype.card F % 4 = 3`, every nonzero `d : F` has `(Fintype.card F - 3) / 4`
 difference representations in `quadraticResidues F`. -/
 theorem card_filter_sub_eq_quadraticResidues (hq : Fintype.card F % 4 = 3) {d : F} (hd : d ≠ 0) :
@@ -651,6 +709,7 @@ theorem card_filter_sub_eq_quadraticResidues (hq : Fintype.card F % 4 = 3) {d : 
       show (Fintype.card F - 1) / 2 = 2 * m + 1 by omega,
       show Fintype.card F - 1 = 4 * m + 2 by omega]; ring
   exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < Fintype.card F - 1) (hmul.symm.trans harith)
+
 /-- **Paley difference set theorem**: when `Fintype.card F % 4 = 3`, `quadraticResidues F` is a
 `(Fintype.card F, (Fintype.card F - 1) / 2, (Fintype.card F - 3) / 4)`-difference set in `F`. -/
 theorem isDifferenceSet_quadraticResidues (hq : Fintype.card F % 4 = 3) :
@@ -658,6 +717,7 @@ theorem isDifferenceSet_quadraticResidues (hq : Fintype.card F % 4 = 3) :
       (Fintype.card F) ((Fintype.card F - 1) / 2) ((Fintype.card F - 3) / 4) :=
   ⟨rfl, card_quadraticResidues_of_card_mod_four_eq_three hq,
     fun _ hd ↦ card_filter_sub_eq_quadraticResidues hq hd⟩
+
 /-- For `Fintype.card F % 4 = 3` and `3 < Fintype.card F`, every `2`-subset `T ⊆ F` lies in
 `(Fintype.card F - 3) / 4` blocks of `(quadraticResidues F).differenceSetDevelopment`. -/
 theorem card_filter_subset_differenceSetDevelopment_quadraticResidues
@@ -666,6 +726,7 @@ theorem card_filter_subset_differenceSetDevelopment_quadraticResidues
       (Fintype.card F - 3) / 4 :=
   (isDifferenceSet_quadraticResidues hq).card_filter_subset_differenceSetDevelopment
     (by omega) (by omega) hT
+
 /-- For `Fintype.card F % 4 = 3` and `3 < Fintype.card F`, `(quadraticResidues F)` develops into a
 `(Fintype.card F, (Fintype.card F - 1) / 2, (Fintype.card F - 3) / 4)`-BIBD on `F`. -/
 theorem isBIBD_differenceSetDevelopment_quadraticResidues (hq : Fintype.card F % 4 = 3)
@@ -673,6 +734,7 @@ theorem isBIBD_differenceSetDevelopment_quadraticResidues (hq : Fintype.card F %
     ((quadraticResidues F).differenceSetDevelopment).IsBIBD
       (Fintype.card F) ((Fintype.card F - 1) / 2) ((Fintype.card F - 3) / 4) :=
   (isDifferenceSet_quadraticResidues hq).isBIBD_differenceSetDevelopment (by omega) (by omega)
+
 /-- **Paley symmetric BIBD theorem**: for `Fintype.card F % 4 = 3` and `3 < Fintype.card F`,
 `((quadraticResidues F).differenceSetDevelopment)` is a symmetric
 `(Fintype.card F, (Fintype.card F - 1) / 2, (Fintype.card F - 3) / 4)`-BIBD on `F`. -/
@@ -682,6 +744,7 @@ theorem isSymmetricBIBD_differenceSetDevelopment_quadraticResidues (hq : Fintype
       (Fintype.card F) ((Fintype.card F - 1) / 2) ((Fintype.card F - 3) / 4) :=
   (isDifferenceSet_quadraticResidues hq).isSymmetricBIBD_differenceSetDevelopment (by omega)
     (by omega)
+
 /-- For `Fintype.card F % 4 = 3` and `3 < Fintype.card F`, `(quadraticResidues F)` develops into a
 `((Fintype.card F - 1) / 2, (Fintype.card F - 3) / 4)`-block design on `F`. -/
 theorem isBlockDesign_differenceSetDevelopment_quadraticResidues (hq : Fintype.card F % 4 = 3)
@@ -690,6 +753,7 @@ theorem isBlockDesign_differenceSetDevelopment_quadraticResidues (hq : Fintype.c
       ((Fintype.card F - 1) / 2) ((Fintype.card F - 3) / 4) :=
   (isDifferenceSet_quadraticResidues hq).isBlockDesign_differenceSetDevelopment (by omega)
     (by omega)
+
 /-- For `Fintype.card F % 4 = 3` and `3 < Fintype.card F`, `(quadraticResidues F)` develops into a
 `((Fintype.card F - 1) / 2)`-symmetric configuration on `F`. -/
 theorem isSymmetricConfig_differenceSetDevelopment_quadraticResidues (hq : Fintype.card F % 4 = 3)
@@ -698,9 +762,11 @@ theorem isSymmetricConfig_differenceSetDevelopment_quadraticResidues (hq : Finty
       ((Fintype.card F - 1) / 2) :=
   (isDifferenceSet_quadraticResidues hq).isSymmetricConfig_differenceSetDevelopment (by omega)
     (by omega)
+
 /-- Local primality witness `Fact (Nat.Prime 7)` used to form the `Field (ZMod 7)` instance in
 `FiniteField.quadraticResidues_zmod_seven_eq_paleySevenDiffSet`. -/
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
+
 /-- In `ZMod 7`, `quadraticResidues (ZMod 7)` equals `Finset.paleySevenDiffSet = {1, 2, 4}`. -/
 theorem quadraticResidues_zmod_seven_eq_paleySevenDiffSet :
     quadraticResidues (ZMod 7) = Finset.paleySevenDiffSet := by decide
@@ -714,15 +780,18 @@ theorem mem_quadraticResidues_zmod_iff_legendreSym_eq_one {a : ℤ} :
   by_cases ha : (a : ZMod p) = 0
   · rw [ha, legendreSym, ha, quadraticChar_zero]; simp
   · rw [mem_quadraticResidues_iff, and_iff_right ha, (legendreSym.eq_one_iff p ha).symm]
+
 /-- For prime `p`, `(a : ZMod p) ∈ quadraticNonResidues (ZMod p) ↔ legendreSym p a = -1`. -/
 theorem mem_quadraticNonResidues_zmod_iff_legendreSym_eq_neg_one {a : ℤ} :
     (a : ZMod p) ∈ quadraticNonResidues (ZMod p) ↔ legendreSym p a = -1 := by
   rw [mem_quadraticNonResidues_iff, legendreSym.eq_neg_one_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨by intro h0; rw [h0] at h; exact h IsSquare.zero, h⟩⟩
+
 /-- For an odd prime `p`, `#(quadraticResidues (ZMod p)) = (p - 1) / 2`. -/
 theorem card_quadraticResidues_zmod (hp : p ≠ 2) :
     #(quadraticResidues (ZMod p)) = (p - 1) / 2 := by
   rw [card_quadraticResidues (by rw [ZMod.ringChar_zmod_n]; exact hp), ZMod.card p]
+
 /-- For an odd prime `p`, `#(quadraticNonResidues (ZMod p)) = (p - 1) / 2`. -/
 theorem card_quadraticNonResidues_zmod (hp : p ≠ 2) :
     #(quadraticNonResidues (ZMod p)) = (p - 1) / 2 := by
@@ -740,9 +809,11 @@ lemma image_addEquiv_image_add_right (φ : G ≃+ G) (D : Finset G) (g : G) :
   ext y; simp only [mem_image]; refine ⟨?_, ?_⟩
   · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩; exact ⟨φ x, ⟨x, hx, rfl⟩, (map_add φ x g).symm⟩
   · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩; exact ⟨x + g, ⟨x, hx, rfl⟩, map_add φ x g⟩
+
 /-- The identity automorphism is a multiplier of every subset `D ⊆ G`. -/
 theorem isDifferenceSetMultiplier_refl (D : Finset G) :
     IsDifferenceSetMultiplier (AddEquiv.refl G) D := ⟨0, by ext x; simp⟩
+
 /-- Composition of two difference set multipliers of `D` is a multiplier of `D`. -/
 theorem IsDifferenceSetMultiplier.trans {φ ψ : G ≃+ G} {D : Finset G}
     (hφ : IsDifferenceSetMultiplier φ D) (hψ : IsDifferenceSetMultiplier ψ D) :
@@ -750,6 +821,7 @@ theorem IsDifferenceSetMultiplier.trans {φ ψ : G ≃+ G} {D : Finset G}
   rcases hφ with ⟨g₁, hg₁⟩; rcases hψ with ⟨g₂, hg₂⟩; refine ⟨g₂ + ψ g₁, ?_⟩
   have hcomp : D.image (φ.trans ψ) = (D.image φ).image ψ := by ext x; simp
   rw [hcomp, hg₁, image_addEquiv_image_add_right, hg₂]; ext x; simp [add_assoc]
+
 /-- Inverse of a difference set multiplier of `D` is a multiplier of `D`. -/
 theorem IsDifferenceSetMultiplier.symm {φ : G ≃+ G} {D : Finset G}
     (hφ : IsDifferenceSetMultiplier φ D) : IsDifferenceSetMultiplier φ.symm D := by
@@ -763,6 +835,7 @@ theorem IsDifferenceSetMultiplier.symm {φ : G ≃+ G} {D : Finset G}
   have h2 : ((D.image (· + -(φ.symm g))).image φ).image φ.symm =
       D.image (· + -(φ.symm g)) := by ext x; simp
   rw [← h1, hinj, h2]
+
 /-- Additive subgroup of `G ≃+ G` (`AddAut G`) of difference set multipliers of `D`. -/
 def differenceSetMultiplierAddSubgroup (D : Finset G) : AddSubgroup (G ≃+ G) where
   carrier := {φ : G ≃+ G | IsDifferenceSetMultiplier φ D}
@@ -807,6 +880,7 @@ theorem IsDifferenceSetMultiplier.image_mem_differenceSetDevelopment {φ : G ≃
   rcases hφ with ⟨h, hh⟩; rcases mem_differenceSetDevelopment_iff.mp hβ with ⟨g, rfl⟩
   rw [mem_differenceSetDevelopment_iff, image_addEquiv_image_add_right, hh]
   exact ⟨h + φ g, by ext x; simp [add_assoc]⟩
+
 /-- Every multiplier of `D` permutes `D.differenceSetDevelopment`. -/
 theorem IsDifferenceSetMultiplier.image_differenceSetDevelopment_eq {φ : G ≃+ G} {D : Finset G}
     (hφ : IsDifferenceSetMultiplier φ D) :
@@ -814,6 +888,7 @@ theorem IsDifferenceSetMultiplier.image_differenceSetDevelopment_eq {φ : G ≃+
   ext β; simp only [mem_image]
   exact ⟨fun ⟨γ, hγ, h⟩ ↦ h ▸ hφ.image_mem_differenceSetDevelopment hγ,
     fun hβ ↦ ⟨β.image φ.symm, hφ.symm.image_mem_differenceSetDevelopment hβ, by ext x; simp⟩⟩
+
 /-- Permutation of `D.differenceSetDevelopment` induced by a multiplier `φ` of `D`. -/
 def IsDifferenceSetMultiplier.developmentEquiv {φ : G ≃+ G} {D : Finset G}
     (hφ : IsDifferenceSetMultiplier φ D) :
@@ -875,6 +950,7 @@ theorem existsUnique_translate_sum_eq_zero {D : Finset G} (hk : Nat.Coprime #D (
   rw [sum_image_add_right] at hg
   have hg' : AddEquiv.nsmulAddEquiv hk g = -(∑ x ∈ D, x) := eq_neg_of_add_eq_zero_right hg
   rw [← (AddEquiv.nsmulAddEquiv hk).symm_apply_apply g, hg', map_neg]
+
 /-- If `(#D).Coprime (Fintype.card G)` and `∑ x ∈ D, x = 0`, every multiplier `φ` fixes `D`. -/
 theorem IsDifferenceSetMultiplier.image_eq_self_of_sum_eq_zero {φ : G ≃+ G} {D : Finset G}
     (hφ : IsDifferenceSetMultiplier φ D) (hk : Nat.Coprime #D (Fintype.card G))
@@ -885,6 +961,7 @@ theorem IsDifferenceSetMultiplier.image_eq_self_of_sum_eq_zero {φ : G ≃+ G} {
   rw [hg, sum_image_add_right, hsum, zero_add] at hsum_img
   have hg0 : g = 0 := (AddEquiv.nsmulAddEquiv hk).injective (by simpa using hsum_img)
   rw [hg, hg0]; ext x; simp
+
 /-- **Hall's coprime fixed-translate theorem**: if `(#D).Coprime (Fintype.card G)` and `D + g` sums
 to `0`, every difference set multiplier `φ` of `D` fixes `D + g` setwise. -/
 theorem IsDifferenceSetMultiplier.image_translate_eq_of_sum_eq_zero {φ : G ≃+ G} {D : Finset G}
@@ -898,6 +975,7 @@ theorem IsDifferenceSetMultiplier.image_translate_eq_of_sum_eq_zero {φ : G ≃+
   have hk' : Nat.Coprime #(D.image (· + g)) (Fintype.card G) := by
     rwa [card_image_of_injective D (add_left_injective g)]
   exact hφ'.image_eq_self_of_sum_eq_zero hk' hsum
+
 /-- If `(#D).Coprime (Fintype.card G)`, the unique zero-sum translate `D + g` is fixed setwise by
 every difference set multiplier of `D`. -/
 theorem existsUnique_translate_fixed_by_all_multipliers {D : Finset G}
@@ -908,9 +986,11 @@ theorem existsUnique_translate_fixed_by_all_multipliers {D : Finset G}
   obtain ⟨g₀, hg₀, huniq⟩ := existsUnique_translate_sum_eq_zero hk
   exact ⟨g₀, ⟨hg₀, fun _ hφ ↦ hφ.image_translate_eq_of_sum_eq_zero hk hg₀⟩,
     fun g ⟨hg, _⟩ ↦ huniq g hg⟩
+
 /-- In `ZMod 7`, `t = 2` is a numerical multiplier of `{1, 2, 4}`. -/
 theorem isNumericalMultiplier_two_paleySevenDiffSet :
     IsNumericalMultiplier 2 paleySevenDiffSet := ⟨by decide, 0, by decide⟩
+
 /-- In `ZMod 7`, `t = 3` is not a numerical multiplier of `{1, 2, 4}`. -/
 theorem not_isNumericalMultiplier_three_paleySevenDiffSet :
     ¬ IsNumericalMultiplier 3 paleySevenDiffSet := by
@@ -928,6 +1008,7 @@ theorem image_mul_left_quadraticResidues {a : F} (ha : a ∈ quadraticResidues F
   exact ⟨fun ⟨y, hy, h⟩ ↦ h ▸ mul_mem_quadraticResidues ha hy, fun hx ↦
     ⟨a⁻¹ * x, mul_mem_quadraticResidues (inv_mem_quadraticResidues ha) hx,
       mul_inv_cancel_left₀ ha0 x⟩⟩
+
 /-- For `a ∈ quadraticResidues F`, left multiplication by `a` via `DistribMulAction.toAddEquiv₀` is
 a difference set multiplier of `quadraticResidues F`. -/
 theorem isDifferenceSetMultiplier_toAddEquiv₀_quadraticResidues {a : F}

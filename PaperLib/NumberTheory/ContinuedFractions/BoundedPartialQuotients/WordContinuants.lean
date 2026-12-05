@@ -50,51 +50,69 @@ section Words
 
 /-- A finite list `w : List ℕ` is **`A`-admissible** if `1 ≤ a ≤ A` for every `a ∈ w`. -/
 @[expose] def IsAdmissibleWord (A : ℕ) (w : List ℕ) : Prop := ∀ a ∈ w, 1 ≤ a ∧ a ≤ A
+
 theorem isAdmissibleWord_def (A : ℕ) (w : List ℕ) :
     IsAdmissibleWord A w = ∀ a ∈ w, 1 ≤ a ∧ a ≤ A := by rfl
+
 @[grind =] theorem isAdmissibleWord_iff {A : ℕ} {w : List ℕ} :
     IsAdmissibleWord A w ↔ ∀ a ∈ w, 1 ≤ a ∧ a ≤ A := by rfl
 
 /-- A finite word `w` is **canonical** if it is nonempty and its last digit is at least `2`. -/
 @[expose] def IsCanonicalWord (w : List ℕ) : Prop := ∃ u a, w = u ++ [a] ∧ 2 ≤ a
+
 theorem isCanonicalWord_def (w : List ℕ) :
     IsCanonicalWord w = ∃ u a, w = u ++ [a] ∧ 2 ≤ a := by rfl
+
 @[grind =] theorem isCanonicalWord_iff {w : List ℕ} :
     IsCanonicalWord w ↔ ∃ u a, w = u ++ [a] ∧ 2 ≤ a := by rfl
 
 /-- A finite word `w` is **canonical and `A`-admissible**. -/
 @[expose] def IsCanonicalAdmissible (A : ℕ) (w : List ℕ) : Prop :=
   IsAdmissibleWord A w ∧ IsCanonicalWord w
+
 theorem isCanonicalAdmissible_def (A : ℕ) (w : List ℕ) :
     IsCanonicalAdmissible A w = (IsAdmissibleWord A w ∧ IsCanonicalWord w) := by rfl
+
 @[simp, grind =] theorem isCanonicalAdmissible_iff {A : ℕ} {w : List ℕ} :
     IsCanonicalAdmissible A w ↔ IsAdmissibleWord A w ∧ IsCanonicalWord w := by rfl
+
 theorem isAdmissibleWord_nil (A : ℕ) : IsAdmissibleWord A [] := by simp [isAdmissibleWord_iff]
+
 theorem isAdmissibleWord_cons {A a : ℕ} {w : List ℕ} :
     IsAdmissibleWord A (a :: w) ↔ (1 ≤ a ∧ a ≤ A) ∧ IsAdmissibleWord A w := by
   simp only [isAdmissibleWord_iff, List.mem_cons, forall_eq_or_imp]
+
 theorem isAdmissibleWord_append {A : ℕ} {u v : List ℕ} :
     IsAdmissibleWord A (u ++ v) ↔ IsAdmissibleWord A u ∧ IsAdmissibleWord A v := by
   simp only [isAdmissibleWord_iff, List.mem_append]
   exact ⟨fun h ↦ ⟨fun a ha ↦ h a (Or.inl ha), fun a ha ↦ h a (Or.inr ha)⟩,
     fun ⟨hu, hv⟩ a ha ↦ ha.elim (hu a) (hv a)⟩
+
 theorem isAdmissibleWord_singleton {A a : ℕ} : IsAdmissibleWord A [a] ↔ 1 ≤ a ∧ a ≤ A := by
   simp [isAdmissibleWord_iff]
+
 theorem IsAdmissibleWord.one_le {A : ℕ} {w : List ℕ} (hw : IsAdmissibleWord A w) :
     ∀ a ∈ w, 1 ≤ a := fun a ha ↦ (hw a ha).1
+
 theorem IsAdmissibleWord.le {A : ℕ} {w : List ℕ} (hw : IsAdmissibleWord A w) :
     ∀ a ∈ w, a ≤ A := fun a ha ↦ (hw a ha).2
+
 theorem IsAdmissibleWord.take {A : ℕ} {w : List ℕ} (hw : IsAdmissibleWord A w) (k : ℕ) :
     IsAdmissibleWord A (w.take k) := fun a ha ↦ hw a (List.mem_of_mem_take ha)
+
 theorem IsAdmissibleWord.dropLast {A : ℕ} {w : List ℕ} (hw : IsAdmissibleWord A w) :
     IsAdmissibleWord A w.dropLast := fun a ha ↦ hw a (List.dropLast_subset w ha)
+
 theorem IsAdmissibleWord.mono {A B : ℕ} {w : List ℕ} (hAB : A ≤ B) (hw : IsAdmissibleWord A w) :
     IsAdmissibleWord B w := fun a ha ↦ ⟨(hw a ha).1, (hw a ha).2.trans hAB⟩
+
 theorem not_isCanonicalWord_nil : ¬IsCanonicalWord [] := by
   rintro ⟨u, a, h, _⟩
   exact List.append_ne_nil_of_right_ne_nil u (List.cons_ne_nil a []) h.symm
+
 theorem IsCanonicalWord.ne_nil {w : List ℕ} (hw : IsCanonicalWord w) : w ≠ [] :=
   fun h ↦ not_isCanonicalWord_nil (h ▸ hw)
+
 theorem isCanonicalWord_singleton {a : ℕ} : IsCanonicalWord [a] ↔ 2 ≤ a := by
   constructor
   · rintro ⟨u, b, h, hb⟩
@@ -107,20 +125,25 @@ theorem isCanonicalWord_singleton {a : ℕ} : IsCanonicalWord [a] ↔ 2 ≤ a :=
       simp at this
   · intro ha
     exact ⟨[], a, rfl, ha⟩
+
 theorem isCanonicalWord_cons {a : ℕ} {w : List ℕ} (hw : IsCanonicalWord w) :
     IsCanonicalWord (a :: w) := by
       obtain ⟨u, b, rfl, hb⟩ := hw
       exact ⟨a :: u, b, rfl, hb⟩
+
 theorem isCanonicalWord_append_right (u : List ℕ) {v : List ℕ} (hv : IsCanonicalWord v) :
     IsCanonicalWord (u ++ v) := by
   obtain ⟨r, b, rfl, hb⟩ := hv
   exact ⟨u ++ r, b, (List.append_assoc u r [b]).symm, hb⟩
+
 theorem isCanonicalAdmissible_append_right {A : ℕ} {u v : List ℕ}
     (hu : IsAdmissibleWord A u) (hv : IsCanonicalAdmissible A v) :
     IsCanonicalAdmissible A (u ++ v) :=
   ⟨isAdmissibleWord_append.mpr ⟨hu, hv.1⟩, isCanonicalWord_append_right u hv.2⟩
+
 theorem IsCanonicalAdmissible.mono {A B : ℕ} {w : List ℕ} (hAB : A ≤ B)
     (hw : IsCanonicalAdmissible A w) : IsCanonicalAdmissible B w := ⟨hw.1.mono hAB, hw.2⟩
+
 /-- Appending `2` to any `A`-admissible word (`2 ≤ A`) yields a canonical `A`-admissible word. -/
 theorem IsAdmissibleWord.concat_two {A : ℕ} {w : List ℕ} (hw : IsAdmissibleWord A w)
     (hA : 2 ≤ A) : IsCanonicalAdmissible A (w ++ [2]) :=
@@ -135,36 +158,52 @@ section WordContinuants
 
 /-- Denominator continuant `q(w) = continuant w` of a finite digit word `w`. -/
 def wordDen (w : List ℕ) : ℕ := continuant w
+
 theorem wordDen_def (w : List ℕ) : wordDen w = continuant w := by rfl
 
 /-- Previous denominator continuant `q(w⁻)` of a finite word `w`, with `wordDenPrev [] = 0`. -/
 def wordDenPrev (w : List ℕ) : ℕ := match w with | [] => 0 | _ => continuant w.dropLast
+
 theorem wordDenPrev_def (w : List ℕ) :
     wordDenPrev w = match w with | [] => 0 | _ => continuant w.dropLast := by rfl
 
 /-- Numerator continuant `p(w)` of `[0; w]`. -/
 def wordNum (w : List ℕ) : ℕ := match w with | [] => 0 | _ :: t => continuant t
+
 theorem wordNum_def (w : List ℕ) :
     wordNum w = match w with | [] => 0 | _ :: t => continuant t := by rfl
 
 /-- Previous numerator continuant `p(w⁻)` of `[0; w]`. -/
 def wordNumPrev (w : List ℕ) : ℕ :=
   match w with | [] => 1 | [_] => 0 | _ :: t => continuant t.dropLast
+
 theorem wordNumPrev_def (w : List ℕ) :
     wordNumPrev w = match w with | [] => 1 | [_] => 0 | _ :: t => continuant t.dropLast := by rfl
+
 @[simp, grind =] theorem wordDen_nil : wordDen [] = 1 := by simp [wordDen_def]
+
 @[simp, grind =] theorem wordDen_singleton (a : ℕ) : wordDen [a] = a := by simp [wordDen_def]
+
 @[grind =] theorem wordDen_pair (a b : ℕ) : wordDen [a, b] = a * b + 1 := continuant_pair a b
+
 @[simp, grind =] theorem wordDenPrev_nil : wordDenPrev [] = 0 := by rfl
+
 @[simp, grind =] theorem wordDenPrev_singleton (a : ℕ) : wordDenPrev [a] = 1 := by
   simp [wordDenPrev_def]
+
 @[simp, grind =] theorem wordDenPrev_pair (a b : ℕ) : wordDenPrev [a, b] = a := by
   simp [wordDenPrev_def]
+
 @[simp, grind =] theorem wordNum_nil : wordNum [] = 0 := by rfl
+
 @[simp, grind =] theorem wordNum_singleton (a : ℕ) : wordNum [a] = 1 := by simp [wordNum_def]
+
 @[simp, grind =] theorem wordNum_pair (a b : ℕ) : wordNum [a, b] = b := by simp [wordNum_def]
+
 @[simp, grind =] theorem wordNumPrev_nil : wordNumPrev [] = 1 := by rfl
+
 @[simp, grind =] theorem wordNumPrev_singleton (a : ℕ) : wordNumPrev [a] = 0 := by rfl
+
 @[simp, grind =] theorem wordNumPrev_pair (a b : ℕ) : wordNumPrev [a, b] = 1 := by
   simp [wordNumPrev_def]
 
@@ -186,6 +225,7 @@ theorem continuantMatrix_entries_eq_word (w : List ℕ) :
         have hnp : wordNumPrev (a :: (r ++ [z])) = continuant r := by
           simp [wordNumPrev_def, List.dropLast_append_of_ne_nil (List.cons_ne_nil z [])]
         rw [hrz, hnp, ← List.cons_append, continuantMatrix_one_one]
+
 @[simp, grind =]
 theorem wordDen_append_singleton (u : List ℕ) (a : ℕ) :
     wordDen (u ++ [a]) = a * wordDen u + wordDenPrev u := by
@@ -193,10 +233,12 @@ theorem wordDen_append_singleton (u : List ℕ) (a : ℕ) :
   rw [wordDen_def, ← continuantMatrix_zero_zero, continuantMatrix_append,
     continuantMatrix_singleton, Matrix.mul_apply, Fin.sum_univ_two, h00, h01]
   simp [mul_comm]
+
 @[simp, grind =]
 theorem wordDenPrev_append_singleton (u : List ℕ) (a : ℕ) :
     wordDenPrev (u ++ [a]) = wordDen u := by
   rw [← (continuantMatrix_entries_eq_word (u ++ [a])).2.1, continuantMatrix_zero_one, wordDen_def]
+
 @[simp, grind =]
 theorem wordNum_append_singleton (u : List ℕ) (a : ℕ) :
     wordNum (u ++ [a]) = a * wordNum u + wordNumPrev u := by
@@ -204,6 +246,7 @@ theorem wordNum_append_singleton (u : List ℕ) (a : ℕ) :
   rw [← (continuantMatrix_entries_eq_word (u ++ [a])).2.2.1, continuantMatrix_append,
     continuantMatrix_singleton, Matrix.mul_apply, Fin.sum_univ_two, h10, h11]
   simp [mul_comm]
+
 @[simp, grind =]
 theorem wordNumPrev_append_singleton (u : List ℕ) (a : ℕ) :
     wordNumPrev (u ++ [a]) = wordNum u := by
@@ -211,12 +254,17 @@ theorem wordNumPrev_append_singleton (u : List ℕ) (a : ℕ) :
   rw [← (continuantMatrix_entries_eq_word (u ++ [a])).2.2.2, continuantMatrix_append,
     continuantMatrix_singleton, Matrix.mul_apply, Fin.sum_univ_two, h10]
   simp
+
 theorem one_le_wordDen {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) : 1 ≤ wordDen w := one_le_continuant hw
+
 theorem wordDen_pos {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) : 0 < wordDen w := one_le_wordDen hw
+
 theorem wordDenPrev_le_wordDen {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) : wordDenPrev w ≤ wordDen w := by
   cases w with | nil => simp | cons a t => exact continuant_dropLast_le_continuant hw
+
 theorem wordNum_le_wordDen {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) : wordNum w ≤ wordDen w := by
   cases w with | nil => simp | cons a t => exact continuant_tail_le_continuant hw
+
 theorem wordDen_wordNum_bounds_of_isCanonicalWord {w : List ℕ}
     (hw1 : ∀ a ∈ w, 1 ≤ a) (hcan : IsCanonicalWord w) :
     2 ≤ wordDen w ∧ 1 ≤ wordNum w ∧ wordNum w < wordDen w := by
@@ -239,12 +287,15 @@ theorem wordDen_wordNum_bounds_of_isCanonicalWord {w : List ℕ}
         (List.append_ne_nil_of_right_ne_nil t (List.cons_ne_nil a []))
         fun c hc ↦ hw1 c (List.mem_cons_of_mem b hc)
   exact ⟨hq, hp1, hlt⟩
+
 theorem wordDen_mul_wordDen_le_append (u v : List ℕ) :
     wordDen u * wordDen v ≤ wordDen (u ++ v) :=
   continuant_mul_continuant_le_append (fun _ _ ↦ Nat.zero_le _) (fun _ _ ↦ Nat.zero_le _)
+
 theorem wordDen_append_le_two_mul {u v : List ℕ}
     (hu : ∀ a ∈ u, 1 ≤ a) (hv : ∀ a ∈ v, 1 ≤ a) :
     wordDen (u ++ v) ≤ 2 * (wordDen u * wordDen v) := continuant_append_le_two_mul hu hv
+
 theorem wordDen_append_singleton_le {A a : ℕ} {w : List ℕ}
     (hw : IsAdmissibleWord A w) (ha : a ≤ A) : wordDen (w ++ [a]) ≤ (A + 1) * wordDen w :=
   (continuant_concat_le_mul_add_one hw.one_le a).trans
@@ -276,20 +327,26 @@ theorem coprime_wordNum_wordDen (w : List ℕ) : Nat.Coprime (wordNum w) (wordDe
 /-- Inverse Möbius branch `φ_w(x) = (p(w) + p(w⁻) x) / (q(w) + q(w⁻) x)` associated to `w`. -/
 noncomputable def cfBranch (w : List ℕ) (x : ℝ) : ℝ :=
   ((wordNum w : ℝ) + (wordNumPrev w : ℝ) * x) / ((wordDen w : ℝ) + (wordDenPrev w : ℝ) * x)
+
 theorem cfBranch_def (w : List ℕ) (x : ℝ) :
     cfBranch w x = ((wordNum w : ℝ) + (wordNumPrev w : ℝ) * x) /
       ((wordDen w : ℝ) + (wordDenPrev w : ℝ) * x) := by rfl
+
 @[simp, grind =] theorem cfBranch_nil (x : ℝ) : cfBranch [] x = x := by simp [cfBranch_def]
+
 @[simp, grind =] theorem cfBranch_singleton (a : ℕ) (x : ℝ) :
     cfBranch [a] x = 1 / ((a : ℝ) + x) := by simp [cfBranch_def]
+
 @[simp, grind =] theorem cfBranch_zero (w : List ℕ) :
     cfBranch w 0 = (wordNum w : ℝ) / (wordDen w : ℝ) := by simp [cfBranch_def]
+
 theorem cfBranch_den_pos {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) {x : ℝ} (hx : -1 / 2 < x) :
     0 < (wordDen w : ℝ) + (wordDenPrev w : ℝ) * x := by
   have hq : (0 : ℝ) < wordDen w := Nat.cast_pos.mpr (wordDen_pos hw)
   have hqp0 : (0 : ℝ) ≤ wordDenPrev w := Nat.cast_nonneg _
   have hqple : (wordDenPrev w : ℝ) ≤ wordDen w := Nat.cast_le.mpr (wordDenPrev_le_wordDen hw)
   nlinarith [hqp0]
+
 theorem neg_half_lt_cfBranch {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) {x : ℝ} (hx : -1 / 2 < x) :
     -1 / 2 < cfBranch w x := by
   cases w with | nil => simpa using hx | cons a t =>
@@ -305,6 +362,7 @@ theorem neg_half_lt_cfBranch {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) {x : ℝ
     have hnum_pos : 0 < (wordNum (a :: t) : ℝ) + (wordNumPrev (a :: t) : ℝ) * x := by
       nlinarith [hpp0]
     nlinarith
+
 private lemma continuantMatrix_append_vec_real (u v : List ℕ) (x : ℝ) :
     ((wordDen (u ++ v) : ℝ) + (wordDenPrev (u ++ v) : ℝ) * x =
       (wordDen u : ℝ) * ((wordDen v : ℝ) + (wordDenPrev v : ℝ) * x) +
@@ -380,9 +438,11 @@ theorem hasDerivAt_cfBranch {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) {x : ℝ}
   convert hdiv using 1
   congr 1
   linear_combination -hcas
+
 theorem continuousOn_cfBranch {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) :
     ContinuousOn (cfBranch w) (Ioi (-1 / 2 : ℝ)) := fun _ hx ↦
   (hasDerivAt_cfBranch hw hx).continuousAt.continuousWithinAt
+
 theorem cfBranch_mapsTo_Icc_zero_one {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) :
     MapsTo (cfBranch w) (Icc (0 : ℝ) 1) (Icc (0 : ℝ) 1) := by
   intro x ⟨hx0, hx1⟩
@@ -398,6 +458,7 @@ theorem cfBranch_mapsTo_Icc_zero_one {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) 
         exact Nat.cast_le.mpr (continuant_tail_le_continuant
           fun c hc ↦ hw c (List.dropLast_subset (a :: b :: r) hc))
     nlinarith
+
 theorem cfBranch_injOn {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) :
     InjOn (cfBranch w) (Ioi (-1 / 2 : ℝ)) := by
   intro x hx y hy hxy
@@ -408,6 +469,7 @@ theorem cfBranch_injOn {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) :
     mul_ne_zero (cfBranch_den_pos hw hx).ne' (cfBranch_den_pos hw hy).ne'
   have hnum : (-1 : ℝ) ^ w.length * (x - y) = 0 := (div_eq_zero_iff.mp hsub.symm).resolve_right hden
   exact sub_eq_zero.mp ((mul_eq_zero.mp hnum).resolve_left (pow_ne_zero w.length (by norm_num)))
+
 theorem abs_cfBranch_sub_le {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) {x y : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
     |cfBranch w x - cfBranch w y| ≤ |x - y| / (wordDen w : ℝ) ^ 2 := by
@@ -421,6 +483,7 @@ theorem abs_cfBranch_sub_le {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) {x y : �
   rw [abs_div, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,
     abs_of_pos (mul_pos (lt_of_lt_of_le hq hdx) (lt_of_lt_of_le hq hdy))]
   exact div_le_div_of_nonneg_left (abs_nonneg _) (by positivity) (by nlinarith)
+
 theorem abs_cfBranch_sub_ge {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) {x y : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
     |x - y| / (4 * (wordDen w : ℝ) ^ 2) ≤ |cfBranch w x - cfBranch w y| := by
@@ -437,13 +500,17 @@ theorem abs_cfBranch_sub_ge {w : List ℕ} (hw : ∀ a ∈ w, 1 ≤ a) {x y : �
   rw [abs_div, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,
     abs_of_pos (mul_pos hdx_pos hdy_pos)]
   exact div_le_div_of_nonneg_left (abs_nonneg _) (mul_pos hdx_pos hdy_pos) (by nlinarith)
+
 private def wordToSeq (w : List ℕ) (c : ℕ → ℕ) (j : ℕ) : ℕ :=
   if j = 0 then 0 else if h : j - 1 < w.length then w[j - 1] else c (j - w.length)
+
 private lemma wordToSeq_lt {w : List ℕ} (c : ℕ → ℕ) {i : ℕ} (hi : i < w.length) :
     wordToSeq w c (i + 1) = w[i] := by simp [wordToSeq, hi]
+
 private lemma wordToSeq_ge {w : List ℕ} (c : ℕ → ℕ) {i : ℕ} (hi : w.length ≤ i) :
     wordToSeq w c (i + 1) = c (i + 1 - w.length) := by
   simp [wordToSeq, show ¬(i < w.length) by omega]
+
 private lemma cfDenSeq_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     cfDenSeq (wordToSeq w c) w.length = wordDen w := by
   rw [cfDenSeq_eq_continuant, wordDen_def]
@@ -451,6 +518,7 @@ private lemma cfDenSeq_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
   refine List.ext_getElem (by simp) fun i h1 _ ↦ ?_
   simp only [List.getElem_map, List.getElem_range]
   exact wordToSeq_lt c (by simpa using h1)
+
 private lemma cfDenPrev_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     cfDenPrev (wordToSeq w c) w.length = wordDenPrev w := by
   rcases w.eq_nil_or_concat with rfl | ⟨u, a, rfl⟩
@@ -464,6 +532,7 @@ private lemma cfDenPrev_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     rw [wordToSeq_lt c (by
       simp
       omega), List.getElem_append_left hi]
+
 private lemma cfNumSeqInt_zero_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     cfNumSeqInt 0 (wordToSeq w c) w.length = (wordNum w : ℤ) := by
   cases w with | nil => simp | cons a t =>
@@ -477,6 +546,7 @@ private lemma cfNumSeqInt_zero_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     rw [wordToSeq_lt c (by
       simp
       omega), List.getElem_cons_succ]
+
 private lemma cfNumZeroPrev_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
     cfNumZeroPrev (wordToSeq w c) w.length = (wordNumPrev w : ℤ) := by
   rcases w.eq_nil_or_concat with rfl | ⟨u, a, rfl⟩
@@ -489,6 +559,7 @@ private lemma cfNumZeroPrev_wordToSeq (w : List ℕ) (c : ℕ → ℕ) :
       rw [wordToSeq_lt c (by
         simp
         omega), wordToSeq_lt c hi, List.getElem_append_left hi]
+
 private lemma cfBranch_eq_cylinderParamEval (w : List ℕ) (c : ℕ → ℕ) (x : ℝ) :
     cfBranch w x = cylinderParamEval (wordToSeq w c) w.length x := by
   rw [cfBranch_def, cylinderParamEval_def, cfNumSeqInt_zero_wordToSeq, cfNumZeroPrev_wordToSeq,

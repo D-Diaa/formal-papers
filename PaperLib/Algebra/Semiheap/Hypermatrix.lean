@@ -57,12 +57,16 @@ def tripleIdx (i j k : V) : Fin 3 → V
 /-- Definitional unfolding of `tripleIdx`. -/
 theorem tripleIdx_def (i j k : V) :
     tripleIdx i j k = fun a : Fin 3 ↦ match a with | 0 => i | 1 => j | 2 => k := rfl
+
 /-- First coordinate of `tripleIdx i j k`. -/
 @[simp, grind =] theorem tripleIdx_zero (i j k : V) : tripleIdx i j k 0 = i := rfl
+
 /-- Second coordinate of `tripleIdx i j k`. -/
 @[simp, grind =] theorem tripleIdx_one (i j k : V) : tripleIdx i j k 1 = j := rfl
+
 /-- Third coordinate of `tripleIdx i j k`. -/
 @[simp, grind =] theorem tripleIdx_two (i j k : V) : tripleIdx i j k 2 = k := rfl
+
 /-- Reconstructing any `m : Fin 3 → V` from its three coordinates via `tripleIdx`. -/
 @[simp] theorem tripleIdx_self (m : Fin 3 → V) : tripleIdx (m 0) (m 1) (m 2) = m := by
   funext a; fin_cases a <;> rfl
@@ -77,6 +81,7 @@ def tripleIdxEquiv : (V × V × V) ≃ (Fin 3 → V) where
 /-- Evaluation of `tripleIdxEquiv` on a triple. -/
 @[simp, grind =] lemma tripleIdxEquiv_apply (p : V × V × V) :
     tripleIdxEquiv p = tripleIdx p.1 p.2.1 p.2.2 := rfl
+
 /-- Evaluation of `tripleIdxEquiv.symm` on a multi-index. -/
 @[simp, grind =] lemma tripleIdxEquiv_symm_apply (m : Fin 3 → V) :
     tripleIdxEquiv.symm m = (m 0, m 1, m 2) := rfl
@@ -88,24 +93,31 @@ theorem sum_tripleIdx [Fintype V] {M : Type*} [AddCommMonoid M] (f : (Fin 3 → 
 
 /-- Entry `A_{ijk}` of an order-3 hypermatrix `A : Hypermatrix 3 V R`. -/
 def tripleEntry (A : Hypermatrix 3 V R) (i j k : V) : R := A (tripleIdx i j k)
+
 /-- Definitional unfolding of `tripleEntry`. -/
 theorem tripleEntry_def (A : Hypermatrix 3 V R) (i j k : V) :
     tripleEntry A i j k = A (tripleIdx i j k) := rfl
+
 /-- Entry of the zero hypermatrix. -/
 @[simp, grind =] theorem tripleEntry_zero [Zero R] (i j k : V) :
     tripleEntry (0 : Hypermatrix 3 V R) i j k = 0 := rfl
+
 /-- Entry of the sum of two order-3 hypermatrices. -/
 @[simp, grind =] theorem tripleEntry_add [Add R] (A B : Hypermatrix 3 V R) (i j k : V) :
     tripleEntry (A + B) i j k = tripleEntry A i j k + tripleEntry B i j k := rfl
+
 /-- Entry of the negation of an order-3 hypermatrix. -/
 @[simp, grind =] theorem tripleEntry_neg [Neg R] (A : Hypermatrix 3 V R) (i j k : V) :
     tripleEntry (-A) i j k = -tripleEntry A i j k := rfl
+
 /-- Entry of the difference of two order-3 hypermatrices. -/
 @[simp, grind =] theorem tripleEntry_sub [Sub R] (A B : Hypermatrix 3 V R) (i j k : V) :
     tripleEntry (A - B) i j k = tripleEntry A i j k - tripleEntry B i j k := rfl
+
 /-- Entry of a scalar multiple of an order-3 hypermatrix. -/
 @[simp, grind =] theorem tripleEntry_smul {S : Type*} [SMul S R] (r : S)
     (A : Hypermatrix 3 V R) (i j k : V) : tripleEntry (r • A) i j k = r • tripleEntry A i j k := rfl
+
 /-- Extensionality for order-3 hypermatrices in terms of `tripleEntry`. -/
 theorem tripleExt {A B : Hypermatrix 3 V R}
     (h : ∀ i j k : V, tripleEntry A i j k = tripleEntry B i j k) : A = B :=
@@ -195,10 +207,12 @@ variable [Mul R] [AddCommMonoid R]
 def ternaryProd₁ (A B C : Hypermatrix 3 V R) : Hypermatrix 3 V R := fun idx ↦
   ∑ l : V, ∑ m : V, ∑ n : V,
     tripleEntry A (idx 0) l m * tripleEntry B n l m * tripleEntry C n (idx 1) (idx 2)
+
 /-- Definitional unfolding of `ternaryProd₁`. -/
 theorem ternaryProd₁_def (A B C : Hypermatrix 3 V R) :
     ternaryProd₁ A B C = fun idx ↦ ∑ l : V, ∑ m : V, ∑ n : V,
       tripleEntry A (idx 0) l m * tripleEntry B n l m * tripleEntry C n (idx 1) (idx 2) := rfl
+
 /-- Entrywise evaluation of `ternaryProd₁`. -/
 @[simp, grind =] theorem ternaryProd₁_apply (A B C : Hypermatrix 3 V R) (idx : Fin 3 → V) :
     ternaryProd₁ A B C idx = ∑ l : V, ∑ m : V, ∑ n : V,
@@ -209,10 +223,12 @@ theorem ternaryProd₁_def (A B C : Hypermatrix 3 V R) :
 def ternaryProd₂ (A B C : Hypermatrix 3 V R) : Hypermatrix 3 V R := fun idx ↦
   ∑ l : V, ∑ m : V, ∑ n : V,
     tripleEntry A (idx 0) l m * tripleEntry B n m l * tripleEntry C n (idx 1) (idx 2)
+
 /-- Definitional unfolding of `ternaryProd₂`. -/
 theorem ternaryProd₂_def (A B C : Hypermatrix 3 V R) :
     ternaryProd₂ A B C = fun idx ↦ ∑ l : V, ∑ m : V, ∑ n : V,
       tripleEntry A (idx 0) l m * tripleEntry B n m l * tripleEntry C n (idx 1) (idx 2) := rfl
+
 /-- Entrywise evaluation of `ternaryProd₂`. -/
 @[simp, grind =] theorem ternaryProd₂_apply (A B C : Hypermatrix 3 V R) (idx : Fin 3 → V) :
     ternaryProd₂ A B C idx = ∑ l : V, ∑ m : V, ∑ n : V,
@@ -223,10 +239,12 @@ theorem ternaryProd₂_def (A B C : Hypermatrix 3 V R) :
 def ternaryProd₃ (A B C : Hypermatrix 3 V R) : Hypermatrix 3 V R := fun idx ↦
   ∑ l : V, ∑ m : V, ∑ n : V,
     tripleEntry A (idx 0) (idx 1) l * tripleEntry B n m l * tripleEntry C m n (idx 2)
+
 /-- Definitional unfolding of `ternaryProd₃`. -/
 theorem ternaryProd₃_def (A B C : Hypermatrix 3 V R) :
     ternaryProd₃ A B C = fun idx ↦ ∑ l : V, ∑ m : V, ∑ n : V,
       tripleEntry A (idx 0) (idx 1) l * tripleEntry B n m l * tripleEntry C m n (idx 2) := rfl
+
 /-- Entrywise evaluation of `ternaryProd₃`. -/
 @[simp, grind =] theorem ternaryProd₃_apply (A B C : Hypermatrix 3 V R) (idx : Fin 3 → V) :
     ternaryProd₃ A B C idx = ∑ l : V, ∑ m : V, ∑ n : V,
@@ -237,10 +255,12 @@ theorem ternaryProd₃_def (A B C : Hypermatrix 3 V R) :
 def ternaryProd₄ (A B C : Hypermatrix 3 V R) : Hypermatrix 3 V R := fun idx ↦
   ∑ l : V, ∑ m : V, ∑ n : V,
     tripleEntry A (idx 0) (idx 1) l * tripleEntry B m n l * tripleEntry C m n (idx 2)
+
 /-- Definitional unfolding of `ternaryProd₄`. -/
 theorem ternaryProd₄_def (A B C : Hypermatrix 3 V R) :
     ternaryProd₄ A B C = fun idx ↦ ∑ l : V, ∑ m : V, ∑ n : V,
       tripleEntry A (idx 0) (idx 1) l * tripleEntry B m n l * tripleEntry C m n (idx 2) := rfl
+
 /-- Entrywise evaluation of `ternaryProd₄`. -/
 @[simp, grind =] theorem ternaryProd₄_apply (A B C : Hypermatrix 3 V R) (idx : Fin 3 → V) :
     ternaryProd₄ A B C idx = ∑ l : V, ∑ m : V, ∑ n : V,
@@ -347,62 +367,77 @@ variable [Semiring R]
 theorem ternaryProd₁_add_left (A₁ A₂ B C : Hypermatrix 3 V R) :
     ternaryProd₁ (A₁ + A₂) B C = ternaryProd₁ A₁ B C + ternaryProd₁ A₂ B C := by
   ext idx; simp [ternaryProd₁_apply, add_mul, Finset.sum_add_distrib]
+
 /-- Additivity of `ternaryProd₁` in the middle argument. -/
 theorem ternaryProd₁_add_mid (A B₁ B₂ C : Hypermatrix 3 V R) :
     ternaryProd₁ A (B₁ + B₂) C = ternaryProd₁ A B₁ C + ternaryProd₁ A B₂ C := by
   ext idx; simp [ternaryProd₁_apply, mul_add, add_mul, Finset.sum_add_distrib]
+
 /-- Additivity of `ternaryProd₁` in the third argument. -/
 theorem ternaryProd₁_add_right (A B C₁ C₂ : Hypermatrix 3 V R) :
     ternaryProd₁ A B (C₁ + C₂) = ternaryProd₁ A B C₁ + ternaryProd₁ A B C₂ := by
   ext idx; simp [ternaryProd₁_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar compatibility of `ternaryProd₁` in the first argument. -/
 theorem ternaryProd₁_smul_left (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₁ (r • A) B C = r • ternaryProd₁ A B C := by
   ext idx; simp [ternaryProd₁_apply, mul_assoc, Finset.mul_sum]
+
 /-- Additivity of `ternaryProd₂` in the first argument. -/
 theorem ternaryProd₂_add_left (A₁ A₂ B C : Hypermatrix 3 V R) :
     ternaryProd₂ (A₁ + A₂) B C = ternaryProd₂ A₁ B C + ternaryProd₂ A₂ B C := by
   ext idx; simp [ternaryProd₂_apply, add_mul, Finset.sum_add_distrib]
+
 /-- Additivity of `ternaryProd₂` in the middle argument. -/
 theorem ternaryProd₂_add_mid (A B₁ B₂ C : Hypermatrix 3 V R) :
     ternaryProd₂ A (B₁ + B₂) C = ternaryProd₂ A B₁ C + ternaryProd₂ A B₂ C := by
   ext idx; simp [ternaryProd₂_apply, mul_add, add_mul, Finset.sum_add_distrib]
+
 /-- Additivity of `ternaryProd₂` in the third argument. -/
 theorem ternaryProd₂_add_right (A B C₁ C₂ : Hypermatrix 3 V R) :
     ternaryProd₂ A B (C₁ + C₂) = ternaryProd₂ A B C₁ + ternaryProd₂ A B C₂ := by
   ext idx; simp [ternaryProd₂_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar compatibility of `ternaryProd₂` in the first argument. -/
 theorem ternaryProd₂_smul_left (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₂ (r • A) B C = r • ternaryProd₂ A B C := by
   ext idx; simp [ternaryProd₂_apply, mul_assoc, Finset.mul_sum]
+
 /-- Additivity of `ternaryProd₃` in the first argument. -/
 theorem ternaryProd₃_add_left (A₁ A₂ B C : Hypermatrix 3 V R) :
     ternaryProd₃ (A₁ + A₂) B C = ternaryProd₃ A₁ B C + ternaryProd₃ A₂ B C := by
   ext idx; simp [ternaryProd₃_apply, add_mul, Finset.sum_add_distrib]
+
 /-- Additivity of `ternaryProd₃` in the middle argument. -/
 theorem ternaryProd₃_add_mid (A B₁ B₂ C : Hypermatrix 3 V R) :
     ternaryProd₃ A (B₁ + B₂) C = ternaryProd₃ A B₁ C + ternaryProd₃ A B₂ C := by
   ext idx; simp [ternaryProd₃_apply, mul_add, add_mul, Finset.sum_add_distrib]
+
 /-- Additivity of `ternaryProd₃` in the third argument. -/
 theorem ternaryProd₃_add_right (A B C₁ C₂ : Hypermatrix 3 V R) :
     ternaryProd₃ A B (C₁ + C₂) = ternaryProd₃ A B C₁ + ternaryProd₃ A B C₂ := by
   ext idx; simp [ternaryProd₃_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar compatibility of `ternaryProd₃` in the first argument. -/
 theorem ternaryProd₃_smul_left (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₃ (r • A) B C = r • ternaryProd₃ A B C := by
   ext idx; simp [ternaryProd₃_apply, mul_assoc, Finset.mul_sum]
+
 /-- Additivity of `ternaryProd₄` in the first argument. -/
 theorem ternaryProd₄_add_left (A₁ A₂ B C : Hypermatrix 3 V R) :
     ternaryProd₄ (A₁ + A₂) B C = ternaryProd₄ A₁ B C + ternaryProd₄ A₂ B C := by
   ext idx; simp [ternaryProd₄_apply, add_mul, Finset.sum_add_distrib]
+
 /-- Additivity of `ternaryProd₄` in the middle argument. -/
 theorem ternaryProd₄_add_mid (A B₁ B₂ C : Hypermatrix 3 V R) :
     ternaryProd₄ A (B₁ + B₂) C = ternaryProd₄ A B₁ C + ternaryProd₄ A B₂ C := by
   ext idx; simp [ternaryProd₄_apply, mul_add, add_mul, Finset.sum_add_distrib]
+
 /-- Additivity of `ternaryProd₄` in the third argument. -/
 theorem ternaryProd₄_add_right (A B C₁ C₂ : Hypermatrix 3 V R) :
     ternaryProd₄ A B (C₁ + C₂) = ternaryProd₄ A B C₁ + ternaryProd₄ A B C₂ := by
   ext idx; simp [ternaryProd₄_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar compatibility of `ternaryProd₄` in the first argument. -/
 theorem ternaryProd₄_smul_left (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₄ (r • A) B C = r • ternaryProd₄ A B C := by
@@ -417,36 +452,43 @@ theorem ternaryProd₁_smul_mid (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₁ A (r • B) C = r • ternaryProd₁ A B C := by
   ext idx; simp only [ternaryProd₁_apply, tripleEntry_smul, smul_eq_mul, Pi.smul_apply,
     Finset.mul_sum]; exact sum3_congr fun _ _ _ ↦ by ring
+
 /-- Scalar compatibility of `ternaryProd₁` in the third argument. -/
 theorem ternaryProd₁_smul_right (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₁ A B (r • C) = r • ternaryProd₁ A B C := by
   ext idx; simp only [ternaryProd₁_apply, tripleEntry_smul, smul_eq_mul, Pi.smul_apply,
     Finset.mul_sum]; exact sum3_congr fun _ _ _ ↦ by ring
+
 /-- Scalar compatibility of `ternaryProd₂` in the middle argument. -/
 theorem ternaryProd₂_smul_mid (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₂ A (r • B) C = r • ternaryProd₂ A B C := by
   ext idx; simp only [ternaryProd₂_apply, tripleEntry_smul, smul_eq_mul, Pi.smul_apply,
     Finset.mul_sum]; exact sum3_congr fun _ _ _ ↦ by ring
+
 /-- Scalar compatibility of `ternaryProd₂` in the third argument. -/
 theorem ternaryProd₂_smul_right (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₂ A B (r • C) = r • ternaryProd₂ A B C := by
   ext idx; simp only [ternaryProd₂_apply, tripleEntry_smul, smul_eq_mul, Pi.smul_apply,
     Finset.mul_sum]; exact sum3_congr fun _ _ _ ↦ by ring
+
 /-- Scalar compatibility of `ternaryProd₃` in the middle argument. -/
 theorem ternaryProd₃_smul_mid (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₃ A (r • B) C = r • ternaryProd₃ A B C := by
   ext idx; simp only [ternaryProd₃_apply, tripleEntry_smul, smul_eq_mul, Pi.smul_apply,
     Finset.mul_sum]; exact sum3_congr fun _ _ _ ↦ by ring
+
 /-- Scalar compatibility of `ternaryProd₃` in the third argument. -/
 theorem ternaryProd₃_smul_right (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₃ A B (r • C) = r • ternaryProd₃ A B C := by
   ext idx; simp only [ternaryProd₃_apply, tripleEntry_smul, smul_eq_mul, Pi.smul_apply,
     Finset.mul_sum]; exact sum3_congr fun _ _ _ ↦ by ring
+
 /-- Scalar compatibility of `ternaryProd₄` in the middle argument. -/
 theorem ternaryProd₄_smul_mid (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₄ A (r • B) C = r • ternaryProd₄ A B C := by
   ext idx; simp only [ternaryProd₄_apply, tripleEntry_smul, smul_eq_mul, Pi.smul_apply,
     Finset.mul_sum]; exact sum3_congr fun _ _ _ ↦ by ring
+
 /-- Scalar compatibility of `ternaryProd₄` in the third argument. -/
 theorem ternaryProd₄_smul_right (r : R) (A B C : Hypermatrix 3 V R) :
     ternaryProd₄ A B (r • C) = r • ternaryProd₄ A B C := by
@@ -470,42 +512,60 @@ section WrapperAlgebras
 namespace HypermatrixLeftProd
 variable {V R : Type*}
 instance instZero [Zero R] : Zero (HypermatrixLeftProd V R) := ⟨⟨0⟩⟩
+
 instance instInhabited [Zero R] : Inhabited (HypermatrixLeftProd V R) := ⟨0⟩
+
 instance instAdd [Add R] : Add (HypermatrixLeftProd V R) := ⟨fun A B ↦ ⟨A.val + B.val⟩⟩
+
 instance instNeg [Neg R] : Neg (HypermatrixLeftProd V R) := ⟨fun A ↦ ⟨-A.val⟩⟩
+
 instance instSub [Sub R] : Sub (HypermatrixLeftProd V R) := ⟨fun A B ↦ ⟨A.val - B.val⟩⟩
+
 instance instSMul {S : Type*} [SMul S R] : SMul S (HypermatrixLeftProd V R) :=
   ⟨fun r A ↦ ⟨r • A.val⟩⟩
+
 @[simp, grind =] lemma val_zero [Zero R] : (0 : HypermatrixLeftProd V R).val = 0 := rfl
+
 @[simp, grind =] lemma val_add [Add R] (A B : HypermatrixLeftProd V R) :
     (A + B).val = A.val + B.val := rfl
+
 @[simp, grind =] lemma val_neg [Neg R] (A : HypermatrixLeftProd V R) : (-A).val = -A.val := rfl
+
 @[simp, grind =] lemma val_sub [Sub R] (A B : HypermatrixLeftProd V R) :
     (A - B).val = A.val - B.val := rfl
+
 @[simp, grind =] lemma val_smul {S : Type*} [SMul S R] (r : S) (A : HypermatrixLeftProd V R) :
     (r • A).val = r • A.val := rfl
+
 instance instAddCommMonoid [AddCommMonoid R] : AddCommMonoid (HypermatrixLeftProd V R) :=
   Function.Injective.addCommMonoid val (fun _ _ ↦ HypermatrixLeftProd.ext) rfl
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instAddCommGroup [AddCommGroup R] : AddCommGroup (HypermatrixLeftProd V R) :=
   Function.Injective.addCommGroup val (fun _ _ ↦ HypermatrixLeftProd.ext) rfl (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
     Module S (HypermatrixLeftProd V R) :=
   Function.Injective.module S ⟨⟨val, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ ↦ HypermatrixLeftProd.ext) (fun _ _ ↦ rfl)
+
 instance instTernar [Fintype V] [Mul R] [AddCommMonoid R] :
     Ternar (HypermatrixLeftProd V R) := ⟨fun A B C ↦ ⟨ternaryProd₁ A.val B.val C.val⟩⟩
+
 @[simp, grind =] lemma val_br [Fintype V] [Mul R] [AddCommMonoid R]
     (A B C : HypermatrixLeftProd V R) :
     (Ternar.br A B C).val = ternaryProd₁ A.val B.val C.val := rfl
+
 @[simp, grind =] lemma mk_br [Fintype V] [Mul R] [AddCommMonoid R] (A B C : Hypermatrix 3 V R) :
     Ternar.br (mk A) (mk B) (mk C) = ⟨ternaryProd₁ A B C⟩ := rfl
+
 instance instSemiheap [Fintype V] [CommSemiring R] : Semiheap (HypermatrixLeftProd V R) where
   br_assoc_left A B C F G := congrArg mk (ternaryProd₁_assoc_left A.val B.val C.val F.val G.val)
   br_assoc_right A B C F G := congrArg mk
     ((ternaryProd₁_assoc_left A.val B.val C.val F.val G.val).trans
       (ternaryProd₁_assoc_right A.val B.val C.val F.val G.val))
+
 instance instTernaryAlgebra [Fintype V] [CommSemiring R] :
     TernaryAlgebra R (HypermatrixLeftProd V R) where
   add_left' A₁ A₂ B C := congrArg mk (ternaryProd₁_add_left A₁.val A₂.val B.val C.val)
@@ -524,42 +584,60 @@ end HypermatrixLeftProd
 namespace HypermatrixLeftSwapProd
 variable {V R : Type*}
 instance instZero [Zero R] : Zero (HypermatrixLeftSwapProd V R) := ⟨⟨0⟩⟩
+
 instance instInhabited [Zero R] : Inhabited (HypermatrixLeftSwapProd V R) := ⟨0⟩
+
 instance instAdd [Add R] : Add (HypermatrixLeftSwapProd V R) := ⟨fun A B ↦ ⟨A.val + B.val⟩⟩
+
 instance instNeg [Neg R] : Neg (HypermatrixLeftSwapProd V R) := ⟨fun A ↦ ⟨-A.val⟩⟩
+
 instance instSub [Sub R] : Sub (HypermatrixLeftSwapProd V R) := ⟨fun A B ↦ ⟨A.val - B.val⟩⟩
+
 instance instSMul {S : Type*} [SMul S R] : SMul S (HypermatrixLeftSwapProd V R) :=
   ⟨fun r A ↦ ⟨r • A.val⟩⟩
+
 @[simp, grind =] lemma val_zero [Zero R] : (0 : HypermatrixLeftSwapProd V R).val = 0 := rfl
+
 @[simp, grind =] lemma val_add [Add R] (A B : HypermatrixLeftSwapProd V R) :
     (A + B).val = A.val + B.val := rfl
+
 @[simp, grind =] lemma val_neg [Neg R] (A : HypermatrixLeftSwapProd V R) : (-A).val = -A.val := rfl
+
 @[simp, grind =] lemma val_sub [Sub R] (A B : HypermatrixLeftSwapProd V R) :
     (A - B).val = A.val - B.val := rfl
+
 @[simp, grind =] lemma val_smul {S : Type*} [SMul S R] (r : S) (A : HypermatrixLeftSwapProd V R) :
     (r • A).val = r • A.val := rfl
+
 instance instAddCommMonoid [AddCommMonoid R] : AddCommMonoid (HypermatrixLeftSwapProd V R) :=
   Function.Injective.addCommMonoid val (fun _ _ ↦ HypermatrixLeftSwapProd.ext) rfl
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instAddCommGroup [AddCommGroup R] : AddCommGroup (HypermatrixLeftSwapProd V R) :=
   Function.Injective.addCommGroup val (fun _ _ ↦ HypermatrixLeftSwapProd.ext) rfl (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
     Module S (HypermatrixLeftSwapProd V R) :=
   Function.Injective.module S ⟨⟨val, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ ↦ HypermatrixLeftSwapProd.ext) (fun _ _ ↦ rfl)
+
 instance instTernar [Fintype V] [Mul R] [AddCommMonoid R] :
     Ternar (HypermatrixLeftSwapProd V R) := ⟨fun A B C ↦ ⟨ternaryProd₂ A.val B.val C.val⟩⟩
+
 @[simp, grind =] lemma val_br [Fintype V] [Mul R] [AddCommMonoid R]
     (A B C : HypermatrixLeftSwapProd V R) :
     (Ternar.br A B C).val = ternaryProd₂ A.val B.val C.val := rfl
+
 @[simp, grind =] lemma mk_br [Fintype V] [Mul R] [AddCommMonoid R] (A B C : Hypermatrix 3 V R) :
     Ternar.br (mk A) (mk B) (mk C) = ⟨ternaryProd₂ A B C⟩ := rfl
+
 instance instSemiheap [Fintype V] [CommSemiring R] : Semiheap (HypermatrixLeftSwapProd V R) where
   br_assoc_left A B C F G := congrArg mk (ternaryProd₂_assoc_left A.val B.val C.val F.val G.val)
   br_assoc_right A B C F G := congrArg mk
     ((ternaryProd₂_assoc_left A.val B.val C.val F.val G.val).trans
       (ternaryProd₂_assoc_right A.val B.val C.val F.val G.val))
+
 instance instTernaryAlgebra [Fintype V] [CommSemiring R] :
     TernaryAlgebra R (HypermatrixLeftSwapProd V R) where
   add_left' A₁ A₂ B C := congrArg mk (ternaryProd₂_add_left A₁.val A₂.val B.val C.val)
@@ -578,42 +656,60 @@ end HypermatrixLeftSwapProd
 namespace HypermatrixRightSwapProd
 variable {V R : Type*}
 instance instZero [Zero R] : Zero (HypermatrixRightSwapProd V R) := ⟨⟨0⟩⟩
+
 instance instInhabited [Zero R] : Inhabited (HypermatrixRightSwapProd V R) := ⟨0⟩
+
 instance instAdd [Add R] : Add (HypermatrixRightSwapProd V R) := ⟨fun A B ↦ ⟨A.val + B.val⟩⟩
+
 instance instNeg [Neg R] : Neg (HypermatrixRightSwapProd V R) := ⟨fun A ↦ ⟨-A.val⟩⟩
+
 instance instSub [Sub R] : Sub (HypermatrixRightSwapProd V R) := ⟨fun A B ↦ ⟨A.val - B.val⟩⟩
+
 instance instSMul {S : Type*} [SMul S R] : SMul S (HypermatrixRightSwapProd V R) :=
   ⟨fun r A ↦ ⟨r • A.val⟩⟩
+
 @[simp, grind =] lemma val_zero [Zero R] : (0 : HypermatrixRightSwapProd V R).val = 0 := rfl
+
 @[simp, grind =] lemma val_add [Add R] (A B : HypermatrixRightSwapProd V R) :
     (A + B).val = A.val + B.val := rfl
+
 @[simp, grind =] lemma val_neg [Neg R] (A : HypermatrixRightSwapProd V R) : (-A).val = -A.val := rfl
+
 @[simp, grind =] lemma val_sub [Sub R] (A B : HypermatrixRightSwapProd V R) :
     (A - B).val = A.val - B.val := rfl
+
 @[simp, grind =] lemma val_smul {S : Type*} [SMul S R] (r : S) (A : HypermatrixRightSwapProd V R) :
     (r • A).val = r • A.val := rfl
+
 instance instAddCommMonoid [AddCommMonoid R] : AddCommMonoid (HypermatrixRightSwapProd V R) :=
   Function.Injective.addCommMonoid val (fun _ _ ↦ HypermatrixRightSwapProd.ext) rfl
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instAddCommGroup [AddCommGroup R] : AddCommGroup (HypermatrixRightSwapProd V R) :=
   Function.Injective.addCommGroup val (fun _ _ ↦ HypermatrixRightSwapProd.ext) rfl (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
     Module S (HypermatrixRightSwapProd V R) :=
   Function.Injective.module S ⟨⟨val, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ ↦ HypermatrixRightSwapProd.ext) (fun _ _ ↦ rfl)
+
 instance instTernar [Fintype V] [Mul R] [AddCommMonoid R] :
     Ternar (HypermatrixRightSwapProd V R) := ⟨fun A B C ↦ ⟨ternaryProd₃ A.val B.val C.val⟩⟩
+
 @[simp, grind =] lemma val_br [Fintype V] [Mul R] [AddCommMonoid R]
     (A B C : HypermatrixRightSwapProd V R) :
     (Ternar.br A B C).val = ternaryProd₃ A.val B.val C.val := rfl
+
 @[simp, grind =] lemma mk_br [Fintype V] [Mul R] [AddCommMonoid R] (A B C : Hypermatrix 3 V R) :
     Ternar.br (mk A) (mk B) (mk C) = ⟨ternaryProd₃ A B C⟩ := rfl
+
 instance instSemiheap [Fintype V] [CommSemiring R] : Semiheap (HypermatrixRightSwapProd V R) where
   br_assoc_left A B C F G := congrArg mk (ternaryProd₃_assoc_left A.val B.val C.val F.val G.val)
   br_assoc_right A B C F G := congrArg mk
     ((ternaryProd₃_assoc_left A.val B.val C.val F.val G.val).trans
       (ternaryProd₃_assoc_right A.val B.val C.val F.val G.val))
+
 instance instTernaryAlgebra [Fintype V] [CommSemiring R] :
     TernaryAlgebra R (HypermatrixRightSwapProd V R) where
   add_left' A₁ A₂ B C := congrArg mk (ternaryProd₃_add_left A₁.val A₂.val B.val C.val)
@@ -632,42 +728,60 @@ end HypermatrixRightSwapProd
 namespace HypermatrixRightProd
 variable {V R : Type*}
 instance instZero [Zero R] : Zero (HypermatrixRightProd V R) := ⟨⟨0⟩⟩
+
 instance instInhabited [Zero R] : Inhabited (HypermatrixRightProd V R) := ⟨0⟩
+
 instance instAdd [Add R] : Add (HypermatrixRightProd V R) := ⟨fun A B ↦ ⟨A.val + B.val⟩⟩
+
 instance instNeg [Neg R] : Neg (HypermatrixRightProd V R) := ⟨fun A ↦ ⟨-A.val⟩⟩
+
 instance instSub [Sub R] : Sub (HypermatrixRightProd V R) := ⟨fun A B ↦ ⟨A.val - B.val⟩⟩
+
 instance instSMul {S : Type*} [SMul S R] : SMul S (HypermatrixRightProd V R) :=
   ⟨fun r A ↦ ⟨r • A.val⟩⟩
+
 @[simp, grind =] lemma val_zero [Zero R] : (0 : HypermatrixRightProd V R).val = 0 := rfl
+
 @[simp, grind =] lemma val_add [Add R] (A B : HypermatrixRightProd V R) :
     (A + B).val = A.val + B.val := rfl
+
 @[simp, grind =] lemma val_neg [Neg R] (A : HypermatrixRightProd V R) : (-A).val = -A.val := rfl
+
 @[simp, grind =] lemma val_sub [Sub R] (A B : HypermatrixRightProd V R) :
     (A - B).val = A.val - B.val := rfl
+
 @[simp, grind =] lemma val_smul {S : Type*} [SMul S R] (r : S) (A : HypermatrixRightProd V R) :
     (r • A).val = r • A.val := rfl
+
 instance instAddCommMonoid [AddCommMonoid R] : AddCommMonoid (HypermatrixRightProd V R) :=
   Function.Injective.addCommMonoid val (fun _ _ ↦ HypermatrixRightProd.ext) rfl
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instAddCommGroup [AddCommGroup R] : AddCommGroup (HypermatrixRightProd V R) :=
   Function.Injective.addCommGroup val (fun _ _ ↦ HypermatrixRightProd.ext) rfl (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
     Module S (HypermatrixRightProd V R) :=
   Function.Injective.module S ⟨⟨val, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ ↦ HypermatrixRightProd.ext) (fun _ _ ↦ rfl)
+
 instance instTernar [Fintype V] [Mul R] [AddCommMonoid R] :
     Ternar (HypermatrixRightProd V R) := ⟨fun A B C ↦ ⟨ternaryProd₄ A.val B.val C.val⟩⟩
+
 @[simp, grind =] lemma val_br [Fintype V] [Mul R] [AddCommMonoid R]
     (A B C : HypermatrixRightProd V R) :
     (Ternar.br A B C).val = ternaryProd₄ A.val B.val C.val := rfl
+
 @[simp, grind =] lemma mk_br [Fintype V] [Mul R] [AddCommMonoid R] (A B C : Hypermatrix 3 V R) :
     Ternar.br (mk A) (mk B) (mk C) = ⟨ternaryProd₄ A B C⟩ := rfl
+
 instance instSemiheap [Fintype V] [CommSemiring R] : Semiheap (HypermatrixRightProd V R) where
   br_assoc_left A B C F G := congrArg mk (ternaryProd₄_assoc_left A.val B.val C.val F.val G.val)
   br_assoc_right A B C F G := congrArg mk
     ((ternaryProd₄_assoc_left A.val B.val C.val F.val G.val).trans
       (ternaryProd₄_assoc_right A.val B.val C.val F.val G.val))
+
 instance instTernaryAlgebra [Fintype V] [CommSemiring R] :
     TernaryAlgebra R (HypermatrixRightProd V R) where
   add_left' A₁ A₂ B C := congrArg mk (ternaryProd₄_add_left A₁.val A₂.val B.val C.val)
@@ -1045,18 +1159,21 @@ def HypermatrixLeftProd.orthogonalEquiv (V R : Type*) [Fintype V] [DecidableEq V
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) g fun A B C ↦ by
     simp only [HypermatrixLeftProd.val_br, ← orthogonalRep_ternaryProd₁,
       Representation.inv_self_apply]
+
 /-- Right biunit transport under `HypermatrixLeftProd.orthogonalEquiv`. -/
 theorem HypermatrixLeftProd.isRightBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V]
     [DecidableEq V] [CommRing R] (g : Matrix.orthogonalGroup V R) {e : HypermatrixLeftProd V R} :
     Semiheap.IsRightBiunit (HypermatrixLeftProd.orthogonalEquiv V R g e) ↔
       Semiheap.IsRightBiunit e :=
   (HypermatrixLeftProd.orthogonalEquiv V R g).isRightBiunit_map_iff
+
 /-- Left biunit transport under `HypermatrixLeftProd.orthogonalEquiv`. -/
 theorem HypermatrixLeftProd.isLeftBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V]
     [DecidableEq V] [CommRing R] (g : Matrix.orthogonalGroup V R) {e : HypermatrixLeftProd V R} :
     Semiheap.IsLeftBiunit (HypermatrixLeftProd.orthogonalEquiv V R g e) ↔
       Semiheap.IsLeftBiunit e :=
   (HypermatrixLeftProd.orthogonalEquiv V R g).isLeftBiunit_map_iff
+
 /-- Two-sided biunit transport under `HypermatrixLeftProd.orthogonalEquiv`. -/
 theorem HypermatrixLeftProd.isBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V] [DecidableEq V]
     [CommRing R] (g : Matrix.orthogonalGroup V R) {e : HypermatrixLeftProd V R} :
@@ -1071,6 +1188,7 @@ def HypermatrixLeftSwapProd.orthogonalEquiv (V R : Type*) [Fintype V] [Decidable
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) g fun A B C ↦ by
     simp only [HypermatrixLeftSwapProd.val_br, ← orthogonalRep_ternaryProd₂,
       Representation.inv_self_apply]
+
 /-- Right biunit transport under `HypermatrixLeftSwapProd.orthogonalEquiv`. -/
 theorem HypermatrixLeftSwapProd.isRightBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V]
     [DecidableEq V] [CommRing R] (g : Matrix.orthogonalGroup V R)
@@ -1078,6 +1196,7 @@ theorem HypermatrixLeftSwapProd.isRightBiunit_orthogonalEquiv_iff {V R : Type*} 
     Semiheap.IsRightBiunit (HypermatrixLeftSwapProd.orthogonalEquiv V R g e) ↔
       Semiheap.IsRightBiunit e :=
   (HypermatrixLeftSwapProd.orthogonalEquiv V R g).isRightBiunit_map_iff
+
 /-- Left biunit transport under `HypermatrixLeftSwapProd.orthogonalEquiv`. -/
 theorem HypermatrixLeftSwapProd.isLeftBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V]
     [DecidableEq V] [CommRing R] (g : Matrix.orthogonalGroup V R)
@@ -1085,6 +1204,7 @@ theorem HypermatrixLeftSwapProd.isLeftBiunit_orthogonalEquiv_iff {V R : Type*} [
     Semiheap.IsLeftBiunit (HypermatrixLeftSwapProd.orthogonalEquiv V R g e) ↔
       Semiheap.IsLeftBiunit e :=
   (HypermatrixLeftSwapProd.orthogonalEquiv V R g).isLeftBiunit_map_iff
+
 /-- Two-sided biunit transport under `HypermatrixLeftSwapProd.orthogonalEquiv`. -/
 theorem HypermatrixLeftSwapProd.isBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V]
     [DecidableEq V] [CommRing R] (g : Matrix.orthogonalGroup V R)
@@ -1100,6 +1220,7 @@ def HypermatrixRightSwapProd.orthogonalEquiv (V R : Type*) [Fintype V] [Decidabl
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) g fun A B C ↦ by
     simp only [HypermatrixRightSwapProd.val_br, ← orthogonalRep_ternaryProd₃,
       Representation.inv_self_apply]
+
 /-- Right biunit transport under `HypermatrixRightSwapProd.orthogonalEquiv`. -/
 theorem HypermatrixRightSwapProd.isRightBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V]
     [DecidableEq V] [CommRing R] (g : Matrix.orthogonalGroup V R)
@@ -1107,6 +1228,7 @@ theorem HypermatrixRightSwapProd.isRightBiunit_orthogonalEquiv_iff {V R : Type*}
     Semiheap.IsRightBiunit (HypermatrixRightSwapProd.orthogonalEquiv V R g e) ↔
       Semiheap.IsRightBiunit e :=
   (HypermatrixRightSwapProd.orthogonalEquiv V R g).isRightBiunit_map_iff
+
 /-- Left biunit transport under `HypermatrixRightSwapProd.orthogonalEquiv`. -/
 theorem HypermatrixRightSwapProd.isLeftBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V]
     [DecidableEq V] [CommRing R] (g : Matrix.orthogonalGroup V R)
@@ -1114,6 +1236,7 @@ theorem HypermatrixRightSwapProd.isLeftBiunit_orthogonalEquiv_iff {V R : Type*} 
     Semiheap.IsLeftBiunit (HypermatrixRightSwapProd.orthogonalEquiv V R g e) ↔
       Semiheap.IsLeftBiunit e :=
   (HypermatrixRightSwapProd.orthogonalEquiv V R g).isLeftBiunit_map_iff
+
 /-- Two-sided biunit transport under `HypermatrixRightSwapProd.orthogonalEquiv`. -/
 theorem HypermatrixRightSwapProd.isBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V]
     [DecidableEq V] [CommRing R] (g : Matrix.orthogonalGroup V R)
@@ -1129,18 +1252,21 @@ def HypermatrixRightProd.orthogonalEquiv (V R : Type*) [Fintype V] [DecidableEq 
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) g fun A B C ↦ by
     simp only [HypermatrixRightProd.val_br, ← orthogonalRep_ternaryProd₄,
       Representation.inv_self_apply]
+
 /-- Right biunit transport under `HypermatrixRightProd.orthogonalEquiv`. -/
 theorem HypermatrixRightProd.isRightBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V]
     [DecidableEq V] [CommRing R] (g : Matrix.orthogonalGroup V R) {e : HypermatrixRightProd V R} :
     Semiheap.IsRightBiunit (HypermatrixRightProd.orthogonalEquiv V R g e) ↔
       Semiheap.IsRightBiunit e :=
   (HypermatrixRightProd.orthogonalEquiv V R g).isRightBiunit_map_iff
+
 /-- Left biunit transport under `HypermatrixRightProd.orthogonalEquiv`. -/
 theorem HypermatrixRightProd.isLeftBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V]
     [DecidableEq V] [CommRing R] (g : Matrix.orthogonalGroup V R) {e : HypermatrixRightProd V R} :
     Semiheap.IsLeftBiunit (HypermatrixRightProd.orthogonalEquiv V R g e) ↔
       Semiheap.IsLeftBiunit e :=
   (HypermatrixRightProd.orthogonalEquiv V R g).isLeftBiunit_map_iff
+
 /-- Two-sided biunit transport under `HypermatrixRightProd.orthogonalEquiv`. -/
 theorem HypermatrixRightProd.isBiunit_orthogonalEquiv_iff {V R : Type*} [Fintype V] [DecidableEq V]
     [CommRing R] (g : Matrix.orthogonalGroup V R) {e : HypermatrixRightProd V R} :

@@ -66,24 +66,31 @@ lemma yukawaKernel1D_def (s : ℝ) : yukawaKernel1D s = scaledYukawaKernel (2 * 
 
 /-- Value of `scaledYukawaKernel c s` at the origin: $K_{c, s}(0) = c$. -/
 lemma scaledYukawaKernel_zero (c s : ℝ) : scaledYukawaKernel c s 0 = c := by simp
+
 /-- Evenness of `scaledYukawaKernel`: $K_{c, s}(-x) = K_{c, s}(x)$. -/
 theorem scaledYukawaKernel_neg (c s x : ℝ) :
     scaledYukawaKernel c s (-x) = scaledYukawaKernel c s x := by simp [abs_neg]
+
 /-- Evenness of `yukawaKernel1D`: $k_s(-x) = k_s(x)$. -/
 theorem yukawaKernel1D_neg (s x : ℝ) : yukawaKernel1D s (-x) = yukawaKernel1D s x :=
   scaledYukawaKernel_neg (2 * s)⁻¹ s x
+
 /-- Continuity of `scaledYukawaKernel c s` on $\mathbb{R}$. -/
 theorem continuous_scaledYukawaKernel (c s : ℝ) : Continuous (scaledYukawaKernel c s) :=
   continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_abs))
+
 /-- Nonnegativity of `scaledYukawaKernel c s` when $c \ge 0$. -/
 theorem scaledYukawaKernel_nonneg {c : ℝ} (hc : 0 ≤ c) (s x : ℝ) :
     0 ≤ scaledYukawaKernel c s x := mul_nonneg hc (Real.exp_pos _).le
+
 /-- Strict positivity of `scaledYukawaKernel c s` when $c > 0$. -/
 theorem scaledYukawaKernel_pos {c : ℝ} (hc : 0 < c) (s x : ℝ) : 0 < scaledYukawaKernel c s x :=
   mul_pos hc (Real.exp_pos _)
+
 /-- Strict positivity of `yukawaKernel1D s` when $s > 0$. -/
 theorem yukawaKernel1D_pos {s : ℝ} (hs : 0 < s) (x : ℝ) : 0 < yukawaKernel1D s x :=
   scaledYukawaKernel_pos (by positivity) s x
+
 /-- Upper bound `scaledYukawaKernel c s x ≤ c` when $c \ge 0$ and $s \ge 0$. -/
 theorem scaledYukawaKernel_le_self {c s : ℝ} (hc : 0 ≤ c) (hs : 0 ≤ s) (x : ℝ) :
     scaledYukawaKernel c s x ≤ c := by
@@ -91,16 +98,19 @@ theorem scaledYukawaKernel_le_self {c s : ℝ} (hc : 0 ≤ c) (hs : 0 ≤ s) (x 
   have hexp : Real.exp (-s * |x|) ≤ 1 :=
     Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hs) (abs_nonneg x))
   nlinarith
+
 /-- Nonincreasing property of `scaledYukawaKernel c s` on $[0, \infty)$ for $c, s \ge 0$. -/
 theorem antitoneOn_Ici_scaledYukawaKernel {c s : ℝ} (hc : 0 ≤ c) (hs : 0 ≤ s) :
     AntitoneOn (scaledYukawaKernel c s) (Set.Ici (0 : ℝ)) := fun x hx y hy hxy ↦ by
   rw [scaledYukawaKernel_apply, scaledYukawaKernel_apply, abs_of_nonneg hx, abs_of_nonneg hy]
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by nlinarith)) hc
+
 /-- Strict decreasing property of `scaledYukawaKernel c s` on $[0, \infty)$ for $c, s > 0$. -/
 theorem strictAntiOn_Ici_scaledYukawaKernel {c s : ℝ} (hc : 0 < c) (hs : 0 < s) :
     StrictAntiOn (scaledYukawaKernel c s) (Set.Ici (0 : ℝ)) := fun x hx y hy hxy ↦ by
   rw [scaledYukawaKernel_apply, scaledYukawaKernel_apply, abs_of_nonneg hx, abs_of_nonneg hy]
   exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (by nlinarith)) hc
+
 /-- Strict convexity of `scaledYukawaKernel c s` on $[0, \infty)$ when $c > 0$ and $s > 0$. -/
 theorem strictConvexOn_Ici_scaledYukawaKernel {c s : ℝ} (hc : 0 < c) (hs : 0 < s) :
     StrictConvexOn ℝ (Set.Ici (0 : ℝ)) (scaledYukawaKernel c s) := by
@@ -114,6 +124,7 @@ theorem strictConvexOn_Ici_scaledYukawaKernel {c s : ℝ} (hc : 0 < c) (hs : 0 <
     simpa only [smul_eq_mul] using h1
   simp only [scaledYukawaKernel_apply, hxy0, abs_of_nonneg hx, abs_of_nonneg hy, smul_eq_mul]
   nlinarith
+
 /-- Convexity of `scaledYukawaKernel c s` on $[0, \infty)$ when $c \ge 0$ and $s \ge 0$. -/
 theorem convexOn_Ici_scaledYukawaKernel {c s : ℝ} (hc : 0 ≤ c) (hs : 0 ≤ s) :
     ConvexOn ℝ (Set.Ici (0 : ℝ)) (scaledYukawaKernel c s) := by
@@ -124,6 +135,7 @@ theorem convexOn_Ici_scaledYukawaKernel {c s : ℝ} (hc : 0 ≤ c) (hs : 0 ≤ s
     · rw [show scaledYukawaKernel c 0 = fun _ ↦ c by ext x; simp [scaledYukawaKernel]]
       exact convexOn_const c (convex_Ici 0)
     · exact (strictConvexOn_Ici_scaledYukawaKernel hc_pos hs_pos).convexOn
+
 /-- Sum of two scaled Yukawa kernels on $[0, \infty)$ is strictly convex for $c_1, c_2 \ge 0$,
 $s, r > 0$, and $(c_1, c_2) \neq (0, 0)$. -/
 theorem strictConvexOn_Ici_add_scaledYukawaKernel {c₁ c₂ s r : ℝ} (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂)
@@ -135,22 +147,26 @@ theorem strictConvexOn_Ici_add_scaledYukawaKernel {c₁ c₂ s r : ℝ} (hc₁ :
   · convert (strictConvexOn_Ici_scaledYukawaKernel (lt_of_le_of_ne hc₂ hc₂_ne.symm) hr).add_convexOn
       (convexOn_Ici_scaledYukawaKernel hc₁ hs.le) using 1
     ext x; exact add_comm _ _
+
 /-- Full-line Lebesgue integrability of `scaledYukawaKernel c s` for $s > 0$. -/
 theorem integrable_scaledYukawaKernel (c : ℝ) {s : ℝ} (hs : 0 < s) :
     Integrable (scaledYukawaKernel c s) := by
   simpa only [scaledYukawaKernel_def, neg_mul] using
     (TauCeti.integrable_exp_neg_mul_abs hs).const_mul c
+
 /-- Full-line integral of `scaledYukawaKernel c s` for $s > 0$:
 $\int_{\mathbb{R}} c e^{-s |x|}\,dx = 2 c / s$. -/
 theorem integral_scaledYukawaKernel (c : ℝ) {s : ℝ} (hs : 0 < s) :
     (∫ x : ℝ, scaledYukawaKernel c s x) = 2 * c / s := by
   simp only [scaledYukawaKernel_apply, neg_mul, integral_const_mul,
     TauCeti.integral_exp_neg_mul_abs hs]; ring
+
 /-- Full-line integral of `yukawaKernel1D s` for $s > 0$:
 $\int_{\mathbb{R}} k_s(x)\,dx = 1 / s^2$. -/
 theorem integral_yukawaKernel1D {s : ℝ} (hs : 0 < s) :
     (∫ x : ℝ, yukawaKernel1D s x) = 1 / s ^ 2 := by
   rw [yukawaKernel1D_def, integral_scaledYukawaKernel (2 * s)⁻¹ hs]; field_simp [hs.ne']
+
 /-- Closed-form interval integral of `scaledYukawaKernel c s` on $[0, L]$ for $L \ge 0$ and
 $s \neq 0$: $\int_0^L c e^{-s |x|}\,dx = c (1 - e^{-s L}) / s$. -/
 theorem intervalIntegral_scaledYukawaKernel_zero_right (c : ℝ) {s L : ℝ} (hs : s ≠ 0)
@@ -162,18 +178,21 @@ theorem intervalIntegral_scaledYukawaKernel_zero_right (c : ℝ) {s L : ℝ} (hs
   rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_comp_mul_left (f := Real.exp) (neg_ne_zero.mpr hs), integral_exp]
   simp only [smul_eq_mul, mul_zero, Real.exp_zero, inv_neg]; ring
+
 /-- Closed-form interval integral of `scaledYukawaKernel c s` on $[0, 2]$ for $s \neq 0$:
 $\int_0^2 c e^{-s |x|}\,dx = c (1 - e^{-2 s}) / s$. -/
 theorem intervalIntegral_scaledYukawaKernel_zero_two (c : ℝ) {s : ℝ} (hs : s ≠ 0) :
     (∫ x in (0 : ℝ)..2, scaledYukawaKernel c s x) = c * ((1 - Real.exp (-2 * s)) / s) := by
   simpa [mul_comm] using
     intervalIntegral_scaledYukawaKernel_zero_right c hs (by norm_num : (0 : ℝ) ≤ 2)
+
 /-- Nonnegativity of $\int_0^2 K_{c, s}(x)\,dx$ when $c \ge 0$ and $s > 0$. -/
 theorem intervalIntegral_scaledYukawaKernel_zero_two_nonneg {c s : ℝ} (hc : 0 ≤ c) (hs : 0 < s) :
     0 ≤ ∫ x in (0 : ℝ)..2, scaledYukawaKernel c s x := by
   rw [intervalIntegral_scaledYukawaKernel_zero_two c hs.ne']
   have hexp : Real.exp (-2 * s) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
   exact mul_nonneg hc (div_nonneg (by linarith) hs.le)
+
 /-- Strict positivity of $\int_0^2 K_{c, s}(x)\,dx$ when $c > 0$ and $s > 0$. -/
 theorem intervalIntegral_scaledYukawaKernel_zero_two_pos {c s : ℝ} (hc : 0 < c) (hs : 0 < s) :
     0 < ∫ x in (0 : ℝ)..2, scaledYukawaKernel c s x := by
@@ -192,6 +211,7 @@ $K_0$ if $w$ is continuous, nonnegative on $\mathbb{R}$, even ($w(-x) = w(x)$), 
 nonincreasing (`AntitoneOn`) on $[0, \infty)$. -/
 def IsEvenNonincreasingConeFun (w : ℝ → ℝ) : Prop :=
   Continuous w ∧ (∀ x : ℝ, 0 ≤ w x) ∧ (∀ x : ℝ, w (-x) = w x) ∧ AntitoneOn w (Set.Ici (0 : ℝ))
+
 /-- Equivalence characterizing `IsEvenNonincreasingConeFun w` on $\mathbb{R}$. -/
 @[simp, grind =] lemma isEvenNonincreasingConeFun_iff {w : ℝ → ℝ} : IsEvenNonincreasingConeFun w ↔
     Continuous w ∧ (∀ x : ℝ, 0 ≤ w x) ∧ (∀ x : ℝ, w (-x) = w x) ∧
@@ -382,6 +402,7 @@ lemma sub_mul_sub_reflect_nonneg {k w : ℝ → ℝ} (hk : IsEvenNonincreasingCo
       (sub_nonpos.mpr (hw.antitone_abs (by rw [← sq_le_sq]; nlinarith)))
   · exact mul_nonneg (sub_nonneg.mpr (hk.antitone_abs (by rw [← sq_le_sq]; nlinarith)))
       (sub_nonneg.mpr (hw.antitone_abs (by rw [← sq_le_sq]; nlinarith)))
+
 /-- Yukawa convolution with $c \ge 0$ and $s > 0$ preserves the even nonincreasing function cone
 $K_0$ (Benjamin–Bona–Bose / Bona–Chen cone invariance). -/
 theorem yukawaConv {w : ℝ → ℝ} (hw : IsEvenNonincreasingConeFun w) {c s : ℝ} (hc : 0 ≤ c)
@@ -443,6 +464,7 @@ theorem yukawaConv {w : ℝ → ℝ} (hw : IsEvenNonincreasingConeFun w) {c s : 
         exact integral_congr_ae (Eventually.of_forall fun y ↦ by dsimp only [k]; ring)
       rw [hsub x₁ x₂, hsub x₂ x₁]; ring
     linarith
+
 /-- Strict positivity of $K_{c, s}$ ($c, s > 0$) implies $(K_{c, s} * w)(0) = 0 \implies w = 0$
 for $w \in K_0$. -/
 lemma eq_zero_of_yukawaConv_zero_eq_zero {w : ℝ → ℝ} (hw : IsEvenNonincreasingConeFun w)
@@ -466,6 +488,7 @@ end IsEvenNonincreasingConeFun
 $(K_{c, s} * (a_{uu} u^2 + 2 a_{uv} u v + a_{vv} v^2))(x)$ on pairs of real profiles. -/
 noncomputable def quadYukawaConv (c s auu auv avv : ℝ) (u v : ℝ → ℝ) (x : ℝ) : ℝ :=
   yukawaConv c s (fun y ↦ auu * u y ^ 2 + 2 * auv * (u y * v y) + avv * v y ^ 2) x
+
 /-- Evaluation formula for the quadratic Yukawa convolution `quadYukawaConv`. -/
 @[simp, grind =] lemma quadYukawaConv_apply (c s auu auv avv : ℝ) (u v : ℝ → ℝ) (x : ℝ) :
     quadYukawaConv c s auu auv avv u v x =
@@ -543,6 +566,7 @@ lemma coupledYukawaOp_apply (c₁ s auu auv avv c₂ r buu buv bvv : ℝ) (p : (
     (p : (ℝ → ℝ) × (ℝ → ℝ)) :
     (coupledYukawaOp c₁ s auu auv avv c₂ r buu buv bvv p).2 =
       quadYukawaConv c₂ r buu buv bvv p.1 p.2 := rfl
+
 /-- Under `IsPositiveQuadYukawa` on both components, `coupledYukawaOp` preserves the product cone
 $\mathbb{K} = K_0 \times K_0$. -/
 theorem coupledYukawaOp_mem_evenNonincreasingProdCone {c₁ s auu auv avv c₂ r buu buv bvv : ℝ}
@@ -551,6 +575,7 @@ theorem coupledYukawaOp_mem_evenNonincreasingProdCone {c₁ s auu auv avv c₂ r
     coupledYukawaOp c₁ s auu auv avv c₂ r buu buv bvv p ∈ evenNonincreasingProdCone :=
   ⟨quadYukawaConv_mem_evenNonincreasingCone hp.1 hp.2,
     quadYukawaConv_mem_evenNonincreasingCone hp.1 hp.2⟩
+
 /-- Zero-coupling for `coupledYukawaOp`: if $(u, v)$ is a fixed point with `IsPositiveQuadYukawa`
 on the first component, $v \in K_0$, and $a_{vv} > 0$, then $u = 0 \implies v = 0$. -/
 theorem coupledYukawaOp_snd_eq_zero_of_fst_eq_zero {c₁ s auu auv avv c₂ r buu buv bvv : ℝ}
@@ -564,6 +589,7 @@ theorem coupledYukawaOp_snd_eq_zero_of_fst_eq_zero {c₁ s auu auv avv c₂ r bu
   rw [hu0, quadYukawaConv_apply, Pi.zero_apply, hsimpl] at h1
   have hzero := (hv.sq.smul havv.le).eq_zero_of_yukawaConv_zero_eq_zero h₁.scale_pos h₁.rate_pos h1
   ext y; exact sq_eq_zero_iff.mp ((mul_eq_zero.mp (hzero y)).resolve_left havv.ne')
+
 /-- Zero-coupling for `coupledYukawaOp`: if $(u, v)$ is a fixed point with `IsPositiveQuadYukawa`
 on the second component, $u \in K_0$, and $b_{uu} > 0$, then $v = 0 \implies u = 0$. -/
 theorem coupledYukawaOp_fst_eq_zero_of_snd_eq_zero {c₁ s auu auv avv c₂ r buu buv bvv : ℝ}
@@ -577,6 +603,7 @@ theorem coupledYukawaOp_fst_eq_zero_of_snd_eq_zero {c₁ s auu auv avv c₂ r bu
   rw [hv0, quadYukawaConv_apply, Pi.zero_apply, hsimpl] at h2
   have hzero := (hu.sq.smul hbuu.le).eq_zero_of_yukawaConv_zero_eq_zero h₂.scale_pos h₂.rate_pos h2
   ext y; exact sq_eq_zero_iff.mp ((mul_eq_zero.mp (hzero y)).resolve_left hbuu.ne')
+
 /-- Action of `coupledYukawaOp` on constant pairs $(x \mapsto X, x \mapsto Y)$ for $s, r > 0$. -/
 theorem coupledYukawaOp_const (c₁ : ℝ) {s : ℝ} (auu auv avv c₂ : ℝ) {r : ℝ} (buu buv bvv : ℝ)
     (hs : 0 < s) (hr : 0 < r) (X Y : ℝ) :
@@ -585,6 +612,7 @@ theorem coupledYukawaOp_const (c₁ : ℝ) {s : ℝ} (auu auv avv c₂ : ℝ) {r
        fun _ ↦ (2 * c₂ / r) * (buu * X ^ 2 + 2 * buv * (X * Y) + bvv * Y ^ 2)) :=
   Prod.ext (funext (quadYukawaConv_const c₁ auu auv avv hs X Y))
     (funext (quadYukawaConv_const c₂ buu buv bvv hr X Y))
+
 /-- Constant functions $(x \mapsto X, x \mapsto Y)$ form a fixed point of `coupledYukawaOp` when
 $s, r > 0$ if and only if $(X, Y)$ solves the algebraic quadratic system. -/
 theorem coupledYukawaOp_const_eq_self_iff (c₁ : ℝ) {s : ℝ} (auu auv avv c₂ : ℝ) {r : ℝ}
@@ -596,6 +624,7 @@ theorem coupledYukawaOp_const_eq_self_iff (c₁ : ℝ) {s : ℝ} (auu auv avv c�
   rw [coupledYukawaOp_const c₁ auu auv avv c₂ buu buv bvv hs hr X Y, Prod.mk.injEq]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨congr_fun h1 0, congr_fun h2 0⟩,
     fun ⟨h1, h2⟩ ↦ ⟨funext fun _ ↦ h1, funext fun _ ↦ h2⟩⟩
+
 /-- If the algebraic quadratic system has finitely many solutions $(X, Y) \in [0, \infty)^2$,
 then `coupledYukawaOp` has finitely many constant fixed points in $\mathbb{K}$. -/
 theorem finite_const_fixedPoints_of_finite_algebraic {c₁ s auu auv avv c₂ r buu buv bvv : ℝ}
@@ -609,6 +638,7 @@ theorem finite_const_fixedPoints_of_finite_algebraic {c₁ s auu auv avv c₂ r 
   rintro p ⟨hp_cone, ⟨X, Y, rfl⟩, hfp⟩
   rw [coupledYukawaOp_const_eq_self_iff c₁ auu auv avv c₂ buu buv bvv hs hr X Y] at hfp
   exact ⟨(X, Y), ⟨hp_cone.1.nonneg 0, hp_cone.2.nonneg 0, hfp.1, hfp.2⟩, rfl⟩
+
 /-- Kernel combination nonvanishing: $2 K_{c_1 a_{uv}, s} + K_{c_1 a_{vv}, s} \neq 0$ whenever
 $c_1 \neq 0$ and $2 a_{uv} + a_{vv} \neq 0$. -/
 theorem s3KernelSum_ne_zero {c₁ s auv avv : ℝ} (hc₁ : c₁ ≠ 0) (hab : 2 * auv + avv ≠ 0) :
@@ -618,12 +648,15 @@ theorem s3KernelSum_ne_zero {c₁ s auv avv : ℝ} (hc₁ : c₁ ≠ 0) (hab : 2
     congr_fun h0 0
   simp only [scaledYukawaKernel_zero] at hval
   exact (mul_eq_zero.mp (by linarith : c₁ * (2 * auv + avv) = 0)).elim hc₁ hab
+
 /-- Explicit quadratic upper bound constant $(\kappa_{uu} + \mu_{uu})^{-1} + (\kappa_{vv} +
 \mu_{vv})^{-1}$ for coupled quadratic inequalities. -/
 noncomputable def s3QuadUpperBound (κuu κvv μuu μvv : ℝ) : ℝ := (κuu + μuu)⁻¹ + (κvv + μvv)⁻¹
+
 /-- Evaluation formula for the coupled quadratic upper bound `s3QuadUpperBound`. -/
 @[simp, grind =] lemma s3QuadUpperBound_apply (κuu κvv μuu μvv : ℝ) :
     s3QuadUpperBound κuu κvv μuu μvv = (κuu + μuu)⁻¹ + (κvv + μvv)⁻¹ := rfl
+
 /-- A priori lower bound $a \le U$ from $a + \kappa_{uu} U^2 + 2 \kappa_{uv} I_{uv} +
 \kappa_{vv} V^2 \le U$ with nonnegative coefficients. -/
 theorem le_of_s3_quad_ineq {a U V Iuv κuu κuv κvv : ℝ}
@@ -631,6 +664,7 @@ theorem le_of_s3_quad_ineq {a U V Iuv κuu κuv κvv : ℝ}
     (hineq : a + κuu * U ^ 2 + 2 * κuv * Iuv + κvv * V ^ 2 ≤ U) : a ≤ U := by
   have hnonneg : 0 ≤ κuu * U ^ 2 + 2 * κuv * Iuv + κvv * V ^ 2 := by positivity
   linarith
+
 /-- A priori quadratic sum bound: if $a, I_{uv}, \kappa_{uv}, \mu_{uv} \ge 0$,
 $\kappa_{uu} + \mu_{uu} > 0$, and $\kappa_{vv} + \mu_{vv} > 0$ satisfy
 $a + \kappa_{uu} U^2 + 2 \kappa_{uv} I_{uv} + \kappa_{vv} V^2 \le U$ and
@@ -653,6 +687,7 @@ theorem s3_sq_sum_le_of_quad_ineq {a U V Iuv κuu κuv κvv μuu μuv μvv : ℝ
       field_simp [hc.ne']; ring
     linarith
   linarith [h_young (x := U) hsum_u, h_young (x := V) hsum_v]
+
 /-- Individual $U^2$ upper bound from the coupled quadratic inequalities depending only on
 $\kappa_{uu}, \kappa_{vv}, \mu_{uu}, \mu_{vv}$. -/
 theorem s3_fst_sq_le_of_quad_ineq {a U V Iuv κuu κuv κvv μuu μuv μvv : ℝ}
@@ -667,6 +702,7 @@ theorem s3_fst_sq_le_of_quad_ineq {a U V Iuv κuu κuv κvv μuu μuv μvv : ℝ
     (by linarith : (κuu + μuu) * U ^ 2 ≤ s3QuadUpperBound κuu κvv μuu μvv)
     (inv_nonneg.mpr hsum_u.le)
   rwa [inv_mul_cancel_left₀ hsum_u.ne'] at h2
+
 /-- Individual $V^2$ upper bound from the coupled quadratic inequalities depending only on
 $\kappa_{uu}, \kappa_{vv}, \mu_{uu}, \mu_{vv}$. -/
 theorem s3_snd_sq_le_of_quad_ineq {a U V Iuv κuu κuv κvv μuu μuv μvv : ℝ}
@@ -691,6 +727,7 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 /-- Frequency-space Yukawa/Bessel multiplier symbol
 $p(\xi)^{-1} = (\alpha_0 + \beta_0 \|\xi\|^2)^{-1}$. -/
 noncomputable def yukawaFourierSymbol (α₀ β₀ : ℝ) (ξ : E) : ℝ := (α₀ + β₀ * ‖ξ‖ ^ 2)⁻¹
+
 /-- Evaluation formula `yukawaFourierSymbol α₀ β₀ ξ = (α₀ + β₀ * ‖ξ‖ ^ 2)⁻¹`. -/
 @[simp, grind =] lemma yukawaFourierSymbol_apply (α₀ β₀ : ℝ) (ξ : E) :
     yukawaFourierSymbol α₀ β₀ ξ = (α₀ + β₀ * ‖ξ‖ ^ 2)⁻¹ := rfl
@@ -698,20 +735,25 @@ noncomputable def yukawaFourierSymbol (α₀ β₀ : ℝ) (ξ : E) : ℝ := (α�
 /-- Definitional equality for `yukawaFourierSymbol α₀ β₀` as a function on $E$. -/
 lemma yukawaFourierSymbol_def (α₀ β₀ : ℝ) :
     (yukawaFourierSymbol α₀ β₀ : E → ℝ) = fun ξ ↦ (α₀ + β₀ * ‖ξ‖ ^ 2)⁻¹ := rfl
+
 /-- Strict positivity of `yukawaFourierSymbol α₀ β₀ ξ` when $\alpha_0 > 0$ and $\beta_0 \ge 0$. -/
 theorem yukawaFourierSymbol_pos {α₀ β₀ : ℝ} (hα : 0 < α₀) (hβ : 0 ≤ β₀) (ξ : E) :
     0 < yukawaFourierSymbol α₀ β₀ ξ := by rw [yukawaFourierSymbol_apply]; positivity
+
 /-- Nonnegativity of `yukawaFourierSymbol α₀ β₀ ξ` when $\alpha_0 \ge 0$ and $\beta_0 \ge 0$. -/
 theorem yukawaFourierSymbol_nonneg {α₀ β₀ : ℝ} (hα : 0 ≤ α₀) (hβ : 0 ≤ β₀) (ξ : E) :
     0 ≤ yukawaFourierSymbol α₀ β₀ ξ := by rw [yukawaFourierSymbol_apply]; positivity
+
 /-- Evenness of `yukawaFourierSymbol`: $p(-\xi)^{-1} = p(\xi)^{-1}$. -/
 theorem yukawaFourierSymbol_neg (α₀ β₀ : ℝ) (ξ : E) :
     yukawaFourierSymbol α₀ β₀ (-ξ) = yukawaFourierSymbol α₀ β₀ ξ := by simp [yukawaFourierSymbol]
+
 /-- Continuity of `yukawaFourierSymbol α₀ β₀` on $E$ when $\alpha_0 > 0$ and $\beta_0 \ge 0$. -/
 theorem continuous_yukawaFourierSymbol {α₀ β₀ : ℝ} (hα : 0 < α₀) (hβ : 0 ≤ β₀) :
     Continuous (yukawaFourierSymbol α₀ β₀ : E → ℝ) :=
   (continuous_const.add (continuous_const.mul (continuous_norm.pow 2))).inv₀ fun ξ ↦
     (by positivity : 0 < α₀ + β₀ * ‖ξ‖ ^ 2).ne'
+
 /-- Quadratic Bessel-weight control for `yukawaFourierSymbol`: for $\alpha_0 > 0$ and
 $\beta_0 > 0$, $(1 + \|\xi\|^2) (\alpha_0 + \beta_0 \|\xi\|^2)^{-1} \le
 \max(\alpha_0^{-1}, \beta_0^{-1})$. -/
@@ -776,6 +818,7 @@ theorem memLp_one_add_norm_sq_rpow_mono {r s : ℝ} (hrs : r ≤ s) {p : ℝ≥0
     Real.norm_of_nonneg (Real.rpow_nonneg (by positivity) _)]
   exact mul_le_mul_of_nonneg_right
     (Real.rpow_le_rpow_of_exponent_le hbase (by linarith)) (norm_nonneg (u ξ))
+
 /-- Two-derivative frequency-space Bessel–Sobolev regularity gain for `yukawaFourierSymbol`: if
 $\alpha_0 > 0$, $\beta_0 > 0$, and $\xi \mapsto (1 + \|\xi\|^2)^{s / 2} u(\xi)$ belongs to
 $L^p(\mu; F)$, then $\xi \mapsto (1 + \|\xi\|^2)^{(s + 2) / 2} (\alpha_0 + \beta_0
@@ -802,6 +845,7 @@ theorem memLp_add_two_yukawaFourierSymbol {α₀ β₀ : ℝ} (hα : 0 < α₀) 
     _ ≤ max α₀⁻¹ β₀⁻¹ * ((1 + ‖ξ‖ ^ 2) ^ (s / 2) * ‖u ξ‖) :=
         mul_le_mul_of_nonneg_right (one_add_norm_sq_mul_yukawaFourierSymbol_le hα hβ ξ)
           (mul_nonneg (Real.rpow_nonneg hpos.le (s / 2)) (norm_nonneg (u ξ)))
+
 /-- Inductive even-order $H^{2n, p}(\mu; F)$ Bessel–Sobolev bootstrap for a coupled Yukawa
 fixed-point solution $(u, v)$. -/
 theorem memLp_two_mul_nat_of_coupled_yukawa {α₁ β₁ α₂ β₂ : ℝ}
@@ -835,6 +879,7 @@ theorem memLp_two_mul_nat_of_coupled_yukawa {α₁ β₁ α₂ β₂ : ℝ}
         fun ξ ↦ (1 + ‖ξ‖ ^ 2) ^ ((2 * (n : ℝ) + 2) / 2) •
           (yukawaFourierSymbol α₂ β₂ ξ • N₂ u v ξ) := by ext ξ; rw [hexp, congr_fun hfp₂ ξ]
     rw [hu_eq, hv_eq]; exact ⟨hstep1, hstep2⟩
+
 /-- Full $H^{\infty, p}(\mu; F)$ Bessel–Sobolev regularity bootstrap for the first component $u$
 of a coupled Yukawa fixed-point solution $(u, v)$. -/
 theorem memLp_fst_of_coupled_yukawa {α₁ β₁ α₂ β₂ : ℝ}
@@ -853,6 +898,7 @@ theorem memLp_fst_of_coupled_yukawa {α₁ β₁ α₂ β₂ : ℝ}
   obtain ⟨n, hn⟩ := exists_nat_ge s
   exact memLp_one_add_norm_sq_rpow_mono (by linarith [Nat.cast_nonneg (α := ℝ) n])
     (memLp_two_mul_nat_of_coupled_yukawa hα₁ hβ₁ hα₂ hβ₂ hfp₁ hfp₂ hN₁ hN₂ hu₀ hv₀ n).1
+
 /-- Full $H^{\infty, p}(\mu; F)$ Bessel–Sobolev regularity bootstrap for the second component $v$
 of a coupled Yukawa fixed-point solution $(u, v)$. -/
 theorem memLp_snd_of_coupled_yukawa {α₁ β₁ α₂ β₂ : ℝ}
@@ -942,6 +988,7 @@ lemma hasDerivAt_sechSqProfile (b x : ℝ) :
 lemma deriv_sechSqProfile (b x : ℝ) :
     deriv (sechSqProfile b) x = -2 * b * Real.sinh (b * x) * (Real.cosh (b * x))⁻¹ ^ 3 :=
   (hasDerivAt_sechSqProfile b x).deriv
+
 private lemma hasDerivAt_deriv_sechProfile (b x : ℝ) :
     HasDerivAt (fun t ↦ -b * Real.sinh (b * t) * (Real.cosh (b * t))⁻¹ ^ 2)
       (b ^ 2 * sechProfile b x - 2 * b ^ 2 * sechProfile b x ^ 3) x := by
@@ -960,11 +1007,13 @@ private lemma hasDerivAt_deriv_sechProfile (b x : ℝ) :
       b ^ 2 * sechProfile b x - 2 * b ^ 2 * sechProfile b x ^ 3 := by
     dsimp [sechProfile]; field_simp [hc]; linear_combination -2 * b ^ 2 * hid
   rwa [heq] at hmul
+
 /-- Second derivative identity for `sechProfile b`:
 $\frac{d^2}{dx^2} \mathrm{sech}(b x) = b^2 \mathrm{sech}(b x) - 2 b^2 \mathrm{sech}^3(b x)$. -/
 theorem deriv_deriv_sechProfile (b x : ℝ) : deriv (deriv (sechProfile b)) x =
       b ^ 2 * sechProfile b x - 2 * b ^ 2 * sechProfile b x ^ 3 := by
   rw [funext (deriv_sechProfile b)]; exact (hasDerivAt_deriv_sechProfile b x).deriv
+
 private lemma hasDerivAt_deriv_sechSqProfile (b x : ℝ) :
     HasDerivAt (fun t ↦ -2 * b * Real.sinh (b * t) * (Real.cosh (b * t))⁻¹ ^ 3)
       (4 * b ^ 2 * sechSqProfile b x - 6 * b ^ 2 * sechSqProfile b x ^ 2) x := by
@@ -980,12 +1029,14 @@ private lemma hasDerivAt_deriv_sechSqProfile (b x : ℝ) :
       4 * b ^ 2 * sechSqProfile b x - 6 * b ^ 2 * sechSqProfile b x ^ 2 := by
     dsimp [sechProfile, sechSqProfile]; field_simp [hc]; linear_combination -2 * b ^ 2 * hid
   rwa [heq] at hmul
+
 /-- Second derivative identity for `sechSqProfile b`:
 $\frac{d^2}{dx^2} \mathrm{sech}^2(b x) = 4 b^2 \mathrm{sech}^2(b x) -
 6 b^2 (\mathrm{sech}^2(b x))^2$. -/
 theorem deriv_deriv_sechSqProfile (b x : ℝ) : deriv (deriv (sechSqProfile b)) x =
       4 * b ^ 2 * sechSqProfile b x - 6 * b ^ 2 * sechSqProfile b x ^ 2 := by
   rw [funext (deriv_sechSqProfile b)]; exact (hasDerivAt_deriv_sechSqProfile b x).deriv
+
 /-- First travelling-wave ordinary differential equation for the coupled
 $\mathrm{sech}^2 / \mathrm{sech}$ ansatz $u(\xi) = A_1 \mathrm{sech}^2(b \xi)$,
 $v(\xi) = A_2 \mathrm{sech}(b \xi)$. -/
@@ -1001,6 +1052,7 @@ theorem sechSq_sech_solitary_wave_ode_fst {α cs auu avv b A₁ A₂ : ℝ}
   have hrel : sechProfile b ξ ^ 2 = sechSqProfile b ξ := rfl
   exact sub_eq_zero.mp <| by
     rw [← hrel]; linear_combination -sechProfile b ξ ^ 2 * hc1 - A₁ * sechProfile b ξ ^ 4 * hc2
+
 /-- Second travelling-wave ordinary differential equation for the coupled
 $\mathrm{sech}^2 / \mathrm{sech}$ ansatz $u(\xi) = A_1 \mathrm{sech}^2(b \xi)$,
 $v(\xi) = A_2 \mathrm{sech}(b \xi)$. -/

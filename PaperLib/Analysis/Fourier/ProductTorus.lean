@@ -66,38 +66,47 @@ noncomputable def piVarAddChar (M : ι → ℕ) [∀ i, NeZero (M i)] (m : (i : 
 theorem piVarAddChar_def (M : ι → ℕ) [∀ i, NeZero (M i)] (m : (i : ι) → ZMod (M i)) :
     (piVarAddChar M m : ((i : ι) → ZMod (M i)) → ℂ) =
       fun s ↦ ∏ i : ι, ZMod.stdAddChar (m i * s i) := by rfl
+
 /-- Pointwise evaluation formula for `ZMod.piVarAddChar`. -/
 @[simp, grind =] theorem piVarAddChar_apply (M : ι → ℕ) [∀ i, NeZero (M i)]
     (m s : (i : ι) → ZMod (M i)) : piVarAddChar M m s = ∏ i : ι, ZMod.stdAddChar (m i * s i) := by
   rfl
+
 /-- The zero frequency induces the trivial character `0` on `(i : ι) → ZMod (M i)`. -/
 @[simp] theorem piVarAddChar_zero_left (M : ι → ℕ) [∀ i, NeZero (M i)] :
     piVarAddChar M 0 = 0 := by ext s; simp
+
 /-- Every product torus character evaluates to `1` at `0`. -/
 theorem piVarAddChar_zero_right (M : ι → ℕ) [∀ i, NeZero (M i)] (m : (i : ι) → ZMod (M i)) :
     piVarAddChar M m 0 = 1 := by simp
+
 /-- Symmetry of `ZMod.piVarAddChar`: `piVarAddChar M m s = piVarAddChar M s m`. -/
 theorem piVarAddChar_symm (M : ι → ℕ) [∀ i, NeZero (M i)] (m s : (i : ι) → ZMod (M i)) :
     piVarAddChar M m s = piVarAddChar M s m := by
   simp only [piVarAddChar_apply]; exact Finset.prod_congr rfl fun i _ ↦ by rw [mul_comm]
+
 /-- Additivity of `ZMod.piVarAddChar` in the frequency argument. -/
 theorem piVarAddChar_add_left (M : ι → ℕ) [∀ i, NeZero (M i)] (m₁ m₂ : (i : ι) → ZMod (M i)) :
     piVarAddChar M (m₁ + m₂) = piVarAddChar M m₁ + piVarAddChar M m₂ := by
   ext s; simp only [AddChar.add_apply, piVarAddChar_apply, Pi.add_apply, add_mul,
     AddChar.map_add_eq_mul, Finset.prod_mul_distrib]
+
 /-- Negation equivariance of `ZMod.piVarAddChar` in the frequency argument. -/
 theorem piVarAddChar_neg_left (M : ι → ℕ) [∀ i, NeZero (M i)] (m : (i : ι) → ZMod (M i)) :
     piVarAddChar M (-m) = -piVarAddChar M m := by
   ext s; simp only [AddChar.neg_apply, piVarAddChar_apply, Pi.neg_apply, neg_mul, mul_neg]
+
 /-- Every value of `ZMod.piVarAddChar` lies on the unit circle. -/
 theorem norm_piVarAddChar (M : ι → ℕ) [∀ i, NeZero (M i)] (m s : (i : ι) → ZMod (M i)) :
     ‖piVarAddChar M m s‖ = 1 := (piVarAddChar M m).norm_apply s
+
 /-- Complex conjugation negates the frequency argument of `ZMod.piVarAddChar`. -/
 theorem star_piVarAddChar (M : ι → ℕ) [∀ i, NeZero (M i)] (m s : (i : ι) → ZMod (M i)) :
     star (piVarAddChar M m s) = piVarAddChar M (-m) s := by
   rw [RCLike.star_def, ← AddChar.inv_apply_eq_conj, ← AddChar.map_neg_eq_inv,
     piVarAddChar_apply, piVarAddChar_apply]
   exact Finset.prod_congr rfl fun i _ ↦ by simp only [Pi.neg_apply, mul_neg, neg_mul]
+
 /-- Injectivity of the frequency-to-character map `ZMod.piVarAddChar M`. -/
 theorem piVarAddChar_injective (M : ι → ℕ) [∀ i, NeZero (M i)] :
     Function.Injective (piVarAddChar M) := by
@@ -140,15 +149,18 @@ noncomputable def piVarAddCharEquiv (ι : Type*) [Fintype ι] (M : ι → ℕ) [
 theorem piVarAddCharEquiv_def (ι : Type*) [Fintype ι] (M : ι → ℕ) [∀ i, NeZero (M i)] :
     (piVarAddCharEquiv ι M :
       ((i : ι) → ZMod (M i)) → AddChar ((i : ι) → ZMod (M i)) ℂ) = piVarAddChar M := by rfl
+
 /-- Evaluation of `ZMod.piVarAddCharEquiv` agrees with `ZMod.piVarAddChar`. -/
 @[simp, grind =] theorem piVarAddCharEquiv_apply (ι : Type*) [Fintype ι] (M : ι → ℕ)
     [∀ i, NeZero (M i)] (m : (i : ι) → ZMod (M i)) :
     piVarAddCharEquiv ι M m = piVarAddChar M m := by rfl
+
 /-- Left cancellation of `(ZMod.piVarAddCharEquiv ι M).symm` on `ZMod.piVarAddChar`. -/
 @[simp] theorem piVarAddCharEquiv_symm_piVarAddChar {ι : Type*} [Fintype ι] (M : ι → ℕ)
     [∀ i, NeZero (M i)] (m : (i : ι) → ZMod (M i)) :
     (piVarAddCharEquiv ι M).symm (piVarAddChar M m) = m :=
   (piVarAddCharEquiv ι M).symm_apply_apply m
+
 /-- Right cancellation of `ZMod.piVarAddChar` on `(ZMod.piVarAddCharEquiv ι M).symm`. -/
 @[simp] theorem piVarAddChar_piVarAddCharEquiv_symm {ι : Type*} [Fintype ι] (M : ι → ℕ)
     [∀ i, NeZero (M i)] (χ : AddChar ((i : ι) → ZMod (M i)) ℂ) :
@@ -220,29 +232,35 @@ theorem piVarIDFT_def (M : ι → ℕ) [∀ i, NeZero (M i)] (g : ((i : ι) → 
 /-- The multi-axis DFT of the zero function vanishes. -/
 @[simp] theorem piVarDFT_zero (M : ι → ℕ) [∀ i, NeZero (M i)] : piVarDFT M 0 = 0 := by
   ext m; simp
+
 /-- Additivity of `ZMod.piVarDFT`. -/
 theorem piVarDFT_add (M : ι → ℕ) [∀ i, NeZero (M i)] (f g : ((i : ι) → ZMod (M i)) → ℂ) :
     piVarDFT M (f + g) = piVarDFT M f + piVarDFT M g := by
   ext m; change AddChar.dft (f + g) (piVarAddChar M m) =
     AddChar.dft f (piVarAddChar M m) + AddChar.dft g (piVarAddChar M m)
   rw [AddChar.dft_add, Pi.add_apply]
+
 /-- Complex scalar homogeneity of `ZMod.piVarDFT`. -/
 theorem piVarDFT_smul (M : ι → ℕ) [∀ i, NeZero (M i)] (c : ℂ)
     (f : ((i : ι) → ZMod (M i)) → ℂ) : piVarDFT M (c • f) = c • piVarDFT M f := by
   ext m; change AddChar.dft (c • f) (piVarAddChar M m) = c • AddChar.dft f (piVarAddChar M m)
   rw [AddChar.dft_smul, Pi.smul_apply]
+
 /-- The inverse multi-axis DFT of the zero function vanishes. -/
 @[simp] theorem piVarIDFT_zero (M : ι → ℕ) [∀ i, NeZero (M i)] : piVarIDFT M 0 = 0 := by
   ext x; simp
+
 /-- Additivity of `ZMod.piVarIDFT`. -/
 theorem piVarIDFT_add (M : ι → ℕ) [∀ i, NeZero (M i)] (g₁ g₂ : ((i : ι) → ZMod (M i)) → ℂ) :
     piVarIDFT M (g₁ + g₂) = piVarIDFT M g₁ + piVarIDFT M g₂ := by
   ext x; simp only [Pi.add_apply, piVarIDFT_apply_sum, add_mul, Finset.sum_add_distrib, mul_add]
+
 /-- Complex scalar homogeneity of `ZMod.piVarIDFT`. -/
 theorem piVarIDFT_smul (M : ι → ℕ) [∀ i, NeZero (M i)] (c : ℂ)
     (g : ((i : ι) → ZMod (M i)) → ℂ) : piVarIDFT M (c • g) = c • piVarIDFT M g := by
   ext x; simp only [Pi.smul_apply, smul_eq_mul, piVarIDFT_apply_sum, mul_assoc, ← Finset.mul_sum]
   ring
+
 /-- Exact left Fourier inversion on the product torus: `piVarIDFT M (piVarDFT M f) = f`. -/
 @[simp] theorem piVarIDFT_piVarDFT (M : ι → ℕ) [∀ i, NeZero (M i)]
     (f : ((i : ι) → ZMod (M i)) → ℂ) : piVarIDFT M (piVarDFT M f) = f := by
@@ -252,6 +270,7 @@ theorem piVarIDFT_smul (M : ι → ℕ) [∀ i, NeZero (M i)] (c : ℂ)
     ext χ; change AddChar.dft f (piVarAddChar M ((piVarAddCharEquiv ι M).symm χ)) = _
     rw [piVarAddChar_piVarAddCharEquiv_symm]
   rw [hfun, AddChar.dftInv_dft_apply]
+
 /-- Exact right Fourier inversion on the product torus: `piVarDFT M (piVarIDFT M g) = g`. -/
 @[simp] theorem piVarDFT_piVarIDFT (M : ι → ℕ) [∀ i, NeZero (M i)]
     (g : ((i : ι) → ZMod (M i)) → ℂ) : piVarDFT M (piVarIDFT M g) = g := by
@@ -275,9 +294,11 @@ noncomputable def piVarDFTLinearEquiv (M : ι → ℕ) [∀ i, NeZero (M i)] :
 theorem piVarDFTLinearEquiv_def (M : ι → ℕ) [∀ i, NeZero (M i)] :
     (piVarDFTLinearEquiv M :
       (((i : ι) → ZMod (M i)) → ℂ) → (((i : ι) → ZMod (M i)) → ℂ)) = piVarDFT M := by rfl
+
 /-- Forward evaluation of `ZMod.piVarDFTLinearEquiv` agrees with `ZMod.piVarDFT`. -/
 @[simp, grind =] theorem piVarDFTLinearEquiv_apply (M : ι → ℕ) [∀ i, NeZero (M i)]
     (f : ((i : ι) → ZMod (M i)) → ℂ) : piVarDFTLinearEquiv M f = piVarDFT M f := by rfl
+
 /-- Inverse evaluation of `ZMod.piVarDFTLinearEquiv` agrees with `ZMod.piVarIDFT`. -/
 @[simp, grind =] theorem piVarDFTLinearEquiv_symm_apply (M : ι → ℕ) [∀ i, NeZero (M i)]
     (g : ((i : ι) → ZMod (M i)) → ℂ) : (piVarDFTLinearEquiv M).symm g = piVarIDFT M g := by rfl
@@ -293,6 +314,7 @@ theorem inner_piVarDFT_eq (M : ι → ℕ) [∀ i, NeZero (M i)]
       ∑ χ : AddChar ((i : ι) → ZMod (M i)) ℂ, ⟪AddChar.dft (⇑g) χ, AddChar.dft (⇑f) χ⟫_ℂ :=
     Fintype.sum_equiv (piVarAddCharEquiv ι M).toEquiv _ _ fun _ ↦ rfl
   rw [hsum, AddChar.sum_inner_dft_eq (⇑g) (⇑f), Fintype.card_pi]; simp_rw [ZMod.card, Nat.cast_prod]
+
 /-- Norm-square Plancherel identity on `EuclideanSpace ℂ ((i : ι) → ZMod (M i))`. -/
 theorem sum_norm_piVarDFT_sq_eq (M : ι → ℕ) [∀ i, NeZero (M i)]
     (f : EuclideanSpace ℂ ((i : ι) → ZMod (M i))) :
@@ -302,22 +324,26 @@ theorem sum_norm_piVarDFT_sq_eq (M : ι → ℕ) [∀ i, NeZero (M i)]
     Fintype.sum_equiv (piVarAddCharEquiv ι M).toEquiv _ _ fun _ ↦ rfl
   rw [hsum, AddChar.sum_norm_dft_sq_eq (⇑f), EuclideanSpace.norm_sq_eq f, Fintype.card_pi]
   simp_rw [ZMod.card, Nat.cast_prod]
+
 /-- Pointwise convolution theorem for `ZMod.piVarDFT`. -/
 theorem piVarDFT_discreteConv_apply (M : ι → ℕ) [∀ i, NeZero (M i)]
     (f g : ((i : ι) → ZMod (M i)) → ℂ) (m : (i : ι) → ZMod (M i)) :
     piVarDFT M (AddChar.discreteConv f g) m = piVarDFT M f m * piVarDFT M g m :=
   AddChar.dft_discreteConv_apply f g (piVarAddChar M m)
+
 /-- Function-level convolution theorem for `ZMod.piVarDFT`. -/
 @[simp] theorem piVarDFT_discreteConv (M : ι → ℕ) [∀ i, NeZero (M i)]
     (f g : ((i : ι) → ZMod (M i)) → ℂ) :
     piVarDFT M (AddChar.discreteConv f g) = piVarDFT M f * piVarDFT M g :=
   funext (piVarDFT_discreteConv_apply M f g)
+
 /-- Inverse-transform convolution formula:
 `piVarIDFT M (piVarDFT M f * piVarDFT M g) = AddChar.discreteConv f g`. -/
 theorem piVarIDFT_piVarDFT_mul (M : ι → ℕ) [∀ i, NeZero (M i)]
     (f g : ((i : ι) → ZMod (M i)) → ℂ) :
     piVarIDFT M (piVarDFT M f * piVarDFT M g) = AddChar.discreteConv f g := by
   rw [← piVarDFT_discreteConv, piVarIDFT_piVarDFT]
+
 /-- Conjugate symmetry of `ZMod.piVarDFT` for real-valued product-torus signals. -/
 theorem piVarDFT_ofReal_neg (M : ι → ℕ) [∀ i, NeZero (M i)]
     (f : ((i : ι) → ZMod (M i)) → ℝ) (m : (i : ι) → ZMod (M i)) :
@@ -326,6 +352,7 @@ theorem piVarDFT_ofReal_neg (M : ι → ℕ) [∀ i, NeZero (M i)]
   refine Finset.sum_congr rfl fun s _ ↦ ?_
   rw [star_mul', star_star, star_piVarAddChar, neg_neg, Complex.star_def,
     Complex.conj_ofReal, mul_comm]
+
 /-- For an even real-valued signal, `ZMod.piVarDFT` equals its own complex conjugate. -/
 theorem piVarDFT_ofReal_eq_star_of_even (M : ι → ℕ) [∀ i, NeZero (M i)]
     {f : ((i : ι) → ZMod (M i)) → ℝ} (hf : Function.Even f) (m : (i : ι) → ZMod (M i)) :
@@ -336,6 +363,7 @@ theorem piVarDFT_ofReal_eq_star_of_even (M : ι → ℕ) [∀ i, NeZero (M i)]
     piVarAddChar_apply, piVarAddChar_apply]
   exact congrArg (· * (f s : ℂ)) (Finset.prod_congr rfl fun i _ ↦ by
     simp only [Pi.neg_apply, mul_neg, neg_mul])
+
 /-- For an even real-valued signal, every Fourier mode under `ZMod.piVarDFT` has zero imaginary
 part. -/
 theorem piVarDFT_ofReal_im_eq_zero_of_even (M : ι → ℕ) [∀ i, NeZero (M i)]
@@ -343,6 +371,7 @@ theorem piVarDFT_ofReal_im_eq_zero_of_even (M : ι → ℕ) [∀ i, NeZero (M i)
     (piVarDFT M (fun s ↦ (f s : ℂ)) m).im = 0 := by
   have him := congrArg Complex.im (piVarDFT_ofReal_eq_star_of_even M hf m)
   rw [Complex.star_def, Complex.conj_im] at him; linarith
+
 /-- For an even real-valued signal, `ZMod.piVarDFT` equals the complex cast of its real part. -/
 theorem piVarDFT_ofReal_eq_ofReal_re_of_even (M : ι → ℕ) [∀ i, NeZero (M i)]
     {f : ((i : ι) → ZMod (M i)) → ℝ} (hf : Function.Even f) (m : (i : ι) → ZMod (M i)) :
@@ -366,6 +395,7 @@ def axisTransform (M : ι → ℕ) (k : ι) (T : (ZMod (M k) → ℂ) → (ZMod 
 theorem axisTransform_def (M : ι → ℕ) (k : ι)
     (T : (ZMod (M k) → ℂ) → (ZMod (M k) → ℂ)) (f : ((i : ι) → ZMod (M i)) → ℂ) :
     axisTransform M k T f = fun x ↦ T (fun s ↦ f (Function.update x k s)) (x k) := by rfl
+
 /-- Pointwise evaluation formula for `ZMod.axisTransform`. -/
 @[simp, grind =] theorem axisTransform_apply (M : ι → ℕ) (k : ι)
     (T : (ZMod (M k) → ℂ) → (ZMod (M k) → ℂ)) (f : ((i : ι) → ZMod (M i)) → ℂ)
@@ -376,9 +406,11 @@ theorem axisTransform_def (M : ι → ℕ) (k : ι)
 noncomputable def axisDFT (M : ι → ℕ) [∀ i, NeZero (M i)] (k : ι) :
     (((i : ι) → ZMod (M i)) → ℂ) → (((i : ι) → ZMod (M i)) → ℂ) :=
   axisTransform M k ZMod.dft
+
 /-- Function-level definitional formula for `ZMod.axisDFT`. -/
 theorem axisDFT_def (M : ι → ℕ) [∀ i, NeZero (M i)] (k : ι) :
     axisDFT M k = axisTransform M k ZMod.dft := by rfl
+
 /-- Pointwise evaluation formula for `ZMod.axisDFT`. -/
 @[simp, grind =] theorem axisDFT_apply (M : ι → ℕ) [∀ i, NeZero (M i)] (k : ι)
     (f : ((i : ι) → ZMod (M i)) → ℂ) (x : (i : ι) → ZMod (M i)) :
@@ -388,9 +420,11 @@ theorem axisDFT_def (M : ι → ℕ) [∀ i, NeZero (M i)] (k : ι) :
 noncomputable def axisIDFT (M : ι → ℕ) [∀ i, NeZero (M i)] (k : ι) :
     (((i : ι) → ZMod (M i)) → ℂ) → (((i : ι) → ZMod (M i)) → ℂ) :=
   axisTransform M k ZMod.dft.symm
+
 /-- Function-level definitional formula for `ZMod.axisIDFT`. -/
 theorem axisIDFT_def (M : ι → ℕ) [∀ i, NeZero (M i)] (k : ι) :
     axisIDFT M k = axisTransform M k ZMod.dft.symm := by rfl
+
 /-- Pointwise evaluation formula for `ZMod.axisIDFT`. -/
 @[simp, grind =] theorem axisIDFT_apply (M : ι → ℕ) [∀ i, NeZero (M i)] (k : ι)
     (g : ((i : ι) → ZMod (M i)) → ℂ) (x : (i : ι) → ZMod (M i)) :
@@ -663,8 +697,11 @@ section Witnesses
 
 /-- Anisotropic two-axis modulus vector `![2, 3]` on `Fin 2`. -/
 @[expose] def twoThreeMod : Fin 2 → ℕ := ![2, 3]
+
 theorem twoThreeMod_def : twoThreeMod = ![2, 3] := by rfl
+
 @[simp, grind =] theorem twoThreeMod_apply (i : Fin 2) : twoThreeMod i = ![2, 3] i := by rfl
+
 /-- `NeZero` instance for every coordinate of `ZMod.twoThreeMod`. -/
 instance instNeZeroTwoThreeMod (i : Fin 2) : NeZero (twoThreeMod i) := by
   fin_cases i <;> exact ⟨by decide⟩
@@ -676,12 +713,15 @@ private def twoThreePt (a : ZMod 2) (b : ZMod 3) : (i : Fin 2) → ZMod (twoThre
 `(1, 1)` and `(1, 2)`, and `0` elsewhere. -/
 def evenWitnessTwoThree (x : (i : Fin 2) → ZMod (twoThreeMod i)) : ℝ :=
   if x 0 = 0 ∧ x 1 = 0 then 5 else if x 0 = 1 ∧ (x 1 = 1 ∨ x 1 = 2) then 2 else 0
+
 theorem evenWitnessTwoThree_def :
     evenWitnessTwoThree = fun x : (i : Fin 2) → ZMod (twoThreeMod i) ↦
       if x 0 = 0 ∧ x 1 = 0 then 5 else if x 0 = 1 ∧ (x 1 = 1 ∨ x 1 = 2) then 2 else 0 := by rfl
+
 @[simp, grind =] theorem evenWitnessTwoThree_apply (x : (i : Fin 2) → ZMod (twoThreeMod i)) :
     evenWitnessTwoThree x =
       if x 0 = 0 ∧ x 1 = 0 then 5 else if x 0 = 1 ∧ (x 1 = 1 ∨ x 1 = 2) then 2 else 0 := by rfl
+
 /-- `ZMod.evenWitnessTwoThree` is an even function on the $2 \times 3$ product torus. -/
 theorem evenWitnessTwoThree_even : Function.Even evenWitnessTwoThree := by
   intro x
@@ -690,6 +730,7 @@ theorem evenWitnessTwoThree_even : Function.Even evenWitnessTwoThree := by
   have hx1_12 : (-(x 1) = 1 ∨ -(x 1) = 2) ↔ (x 1 = 1 ∨ x 1 = 2) :=
     (by decide : ∀ a : ZMod 3, (-a = 1 ∨ -a = 2) ↔ (a = 1 ∨ a = 2)) (x 1)
   simp only [evenWitnessTwoThree_apply, Pi.neg_apply, hx0, hx1_0, hx1_12]
+
 /-- Every Fourier mode of `ZMod.evenWitnessTwoThree` under `ZMod.piVarDFT` has zero imaginary
 part. -/
 theorem piVarDFT_evenWitnessTwoThree_im (m : (i : Fin 2) → ZMod (twoThreeMod i)) :
@@ -700,8 +741,10 @@ theorem piVarDFT_evenWitnessTwoThree_im (m : (i : Fin 2) → ZMod (twoThreeMod i
 -/
 def nonEvenWitnessTwoThree (x : (i : Fin 2) → ZMod (twoThreeMod i)) : ℝ :=
   if x 0 = 1 ∧ x 1 = 1 then 1 else 0
+
 theorem nonEvenWitnessTwoThree_def : nonEvenWitnessTwoThree =
     fun x : (i : Fin 2) → ZMod (twoThreeMod i) ↦ if x 0 = 1 ∧ x 1 = 1 then 1 else 0 := by rfl
+
 @[simp, grind =] theorem nonEvenWitnessTwoThree_apply (x : (i : Fin 2) → ZMod (twoThreeMod i)) :
     nonEvenWitnessTwoThree x = if x 0 = 1 ∧ x 1 = 1 then 1 else 0 := by rfl
 
@@ -766,8 +809,10 @@ section Witnesses
 /-- Anisotropic $2 \times 3$ convolution kernel (`2` at `(0, 0)`, `-1` at `(1, 1)`). -/
 def twoThreeKernel (s : (i : Fin 2) → ZMod (ZMod.twoThreeMod i)) : ℂ :=
   if s 0 = 0 ∧ s 1 = 0 then 2 else if s 0 = 1 ∧ s 1 = 1 then -1 else 0
+
 theorem twoThreeKernel_def : twoThreeKernel = fun s : (i : Fin 2) → ZMod (ZMod.twoThreeMod i) ↦
     if s 0 = 0 ∧ s 1 = 0 then 2 else if s 0 = 1 ∧ s 1 = 1 then -1 else 0 := by rfl
+
 @[simp, grind =] theorem twoThreeKernel_apply (s : (i : Fin 2) → ZMod (ZMod.twoThreeMod i)) :
     twoThreeKernel s =
       if s 0 = 0 ∧ s 1 = 0 then 2 else if s 0 = 1 ∧ s 1 = 1 then -1 else 0 := by rfl
@@ -775,8 +820,10 @@ theorem twoThreeKernel_def : twoThreeKernel = fun s : (i : Fin 2) → ZMod (ZMod
 /-- Anisotropic $2 \times 3$ input signal (`1` at `(0, 1)`, `3` at `(1, 0)`). -/
 def twoThreeInput (s : (i : Fin 2) → ZMod (ZMod.twoThreeMod i)) : ℂ :=
   if s 0 = 0 ∧ s 1 = 1 then 1 else if s 0 = 1 ∧ s 1 = 0 then 3 else 0
+
 theorem twoThreeInput_def : twoThreeInput = fun s : (i : Fin 2) → ZMod (ZMod.twoThreeMod i) ↦
     if s 0 = 0 ∧ s 1 = 1 then 1 else if s 0 = 1 ∧ s 1 = 0 then 3 else 0 := by rfl
+
 @[simp, grind =] theorem twoThreeInput_apply (s : (i : Fin 2) → ZMod (ZMod.twoThreeMod i)) :
     twoThreeInput s =
       if s 0 = 0 ∧ s 1 = 1 then 1 else if s 0 = 1 ∧ s 1 = 0 then 3 else 0 := by rfl

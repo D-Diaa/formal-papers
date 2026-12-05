@@ -60,9 +60,11 @@ variable {V W I J : Type*}
 /-- The vertex type of a subcubic tree is finite. -/
 theorem IsSubcubicTree.finite {T : SimpleGraph I} (h : T.IsSubcubicTree) : Finite I :=
   (isSubcubicTree_iff.mp h).1
+
 /-- Every subcubic tree is a tree. -/
 theorem IsSubcubicTree.isTree {T : SimpleGraph I} (h : T.IsSubcubicTree) : T.IsTree :=
   (isSubcubicTree_iff.mp h).2.1
+
 /-- Every vertex in a subcubic tree has at most `3` neighbors. -/
 theorem IsSubcubicTree.ncard_neighborSet_le_three {T : SimpleGraph I} (h : T.IsSubcubicTree)
     (i : I) : (T.neighborSet i).ncard ≤ 3 :=
@@ -113,11 +115,13 @@ injective. -/
 @[nolint unusedArguments]
 def IsTreeLayout (_G : SimpleGraph V) (T : SimpleGraph I) (η : V → I) : Prop :=
   T.IsSubcubicTree ∧ Function.Injective η
+
 /-- Characterization of `SimpleGraph.IsTreeLayout` by subcubic treehood and injectivity. -/
 @[simp, grind =]
 theorem isTreeLayout_iff {G : SimpleGraph V} {T : SimpleGraph I} {η : V → I} :
     G.IsTreeLayout T η ↔ T.IsSubcubicTree ∧ Function.Injective η := by
   unfold IsTreeLayout; rfl
+
 /-- Definitional expansion of `SimpleGraph.IsTreeLayout`. -/
 @[nolint unusedArguments]
 lemma isTreeLayout_def (G : SimpleGraph V) (T : SimpleGraph I) (η : V → I) :
@@ -127,15 +131,19 @@ lemma isTreeLayout_def (G : SimpleGraph V) (T : SimpleGraph I) (η : V → I) :
 /-- The host tree of any tree layout is a subcubic tree. -/
 theorem IsTreeLayout.isSubcubicTree {G : SimpleGraph V} {T : SimpleGraph I} {η : V → I}
     (h : G.IsTreeLayout T η) : T.IsSubcubicTree := (isTreeLayout_iff.mp h).1
+
 /-- The host tree of any tree layout is a tree. -/
 theorem IsTreeLayout.isTree {G : SimpleGraph V} {T : SimpleGraph I} {η : V → I}
     (h : G.IsTreeLayout T η) : T.IsTree := h.isSubcubicTree.isTree
+
 /-- The vertex placement map `η` of any tree layout is injective. -/
 theorem IsTreeLayout.injective {G : SimpleGraph V} {T : SimpleGraph I} {η : V → I}
     (h : G.IsTreeLayout T η) : Function.Injective η := (isTreeLayout_iff.mp h).2
+
 /-- The host index type `I` of any tree layout is finite. -/
 theorem IsTreeLayout.finite_index {G : SimpleGraph V} {T : SimpleGraph I} {η : V → I}
     (h : G.IsTreeLayout T η) : Finite I := h.isSubcubicTree.finite
+
 /-- Any graph admitting a subcubic tree layout has a finite vertex type. -/
 theorem IsTreeLayout.finite_verts {G : SimpleGraph V} {T : SimpleGraph I} {η : V → I}
     (h : G.IsTreeLayout T η) : Finite V :=
@@ -145,11 +153,13 @@ theorem IsTreeLayout.finite_verts {G : SimpleGraph V} {T : SimpleGraph I} {η : 
 between `u` and `v` in a tree `T`. -/
 def treePathSupport {T : SimpleGraph I} (hT : T.IsTree) (u v : I) : Set I :=
   {w : I | w ∈ (hT.uniquePath u v).support}
+
 /-- Membership characterization for `SimpleGraph.treePathSupport`. -/
 @[simp, grind =]
 theorem mem_treePathSupport_iff {T : SimpleGraph I} {hT : T.IsTree} {u v w : I} :
     w ∈ treePathSupport hT u v ↔ w ∈ (hT.uniquePath u v).support := by
   unfold treePathSupport; rfl
+
 /-- Definitional expansion of `SimpleGraph.treePathSupport`. -/
 lemma treePathSupport_def {T : SimpleGraph I} (hT : T.IsTree) (u v : I) :
     treePathSupport hT u v = {w : I | w ∈ (hT.uniquePath u v).support} :=
@@ -159,10 +169,12 @@ lemma treePathSupport_def {T : SimpleGraph I} (hT : T.IsTree) (u v : I) :
 theorem start_mem_treePathSupport {T : SimpleGraph I} (hT : T.IsTree) (u v : I) :
     u ∈ treePathSupport hT u v :=
   mem_treePathSupport_iff.mpr (hT.uniquePath u v).start_mem_support
+
 /-- The ending vertex `v` belongs to `treePathSupport hT u v`. -/
 theorem end_mem_treePathSupport {T : SimpleGraph I} (hT : T.IsTree) (u v : I) :
     v ∈ treePathSupport hT u v :=
   mem_treePathSupport_iff.mpr (hT.uniquePath u v).end_mem_support
+
 /-- The tree-path support between `u` and itself is `{u}`. -/
 @[simp]
 theorem treePathSupport_self {T : SimpleGraph I} (hT : T.IsTree) (u : I) :
@@ -173,6 +185,7 @@ theorem mem_treePathSupport_comm {T : SimpleGraph I} (hT : T.IsTree) {u v w : I}
     w ∈ treePathSupport hT u v ↔ w ∈ treePathSupport hT v u := by
   rw [mem_treePathSupport_iff, mem_treePathSupport_iff, ← hT.uniquePath_reverse u v,
     Walk.support_reverse, List.mem_reverse]
+
 /-- Symmetry of `SimpleGraph.treePathSupport` in its endpoints. -/
 theorem treePathSupport_comm {T : SimpleGraph I} (hT : T.IsTree) (u v : I) :
     treePathSupport hT u v = treePathSupport hT v u :=

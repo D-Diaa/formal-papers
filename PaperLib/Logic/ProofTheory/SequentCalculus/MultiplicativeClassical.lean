@@ -49,14 +49,18 @@ def size : IntFormula α → ℕ
 
 /-- Syntactic size of a propositional variable is `1`. -/
 @[simp, grind =] lemma size_var (a : α) : (var a).size = 1 := by rfl
+
 /-- Syntactic size of `⊥` is `1`. -/
 @[simp, grind =] lemma size_bot : (bot : IntFormula α).size = 1 := by rfl
+
 /-- Syntactic size of a conjunction `φ ∧ ψ`. -/
 @[simp, grind =] lemma size_and (φ ψ : IntFormula α) : (φ.and ψ).size = φ.size + ψ.size + 1 := by
   rfl
+
 /-- Syntactic size of a disjunction `φ ∨ ψ`. -/
 @[simp, grind =] lemma size_or (φ ψ : IntFormula α) : (φ.or ψ).size = φ.size + ψ.size + 1 := by
   rfl
+
 /-- Syntactic size of an implication `φ → ψ`. -/
 @[simp, grind =] lemma size_imp (φ ψ : IntFormula α) : (φ.imp ψ).size = φ.size + ψ.size + 1 := by
   rfl
@@ -68,18 +72,23 @@ theorem size_pos (φ : IntFormula α) : 0 < φ.size := by
 /-- A formula is distinct from its conjunction with a right conjunct. -/
 lemma ne_and_left (φ ψ : IntFormula α) : φ ≠ φ.and ψ := by
   intro h; have := congrArg size h; simp at this; omega
+
 /-- A formula is distinct from its conjunction with a left conjunct. -/
 lemma ne_and_right (φ ψ : IntFormula α) : ψ ≠ φ.and ψ := by
   intro h; have := congrArg size h; simp at this; omega
+
 /-- A formula is distinct from its disjunction with a right disjunct. -/
 lemma ne_or_left (φ ψ : IntFormula α) : φ ≠ φ.or ψ := by
   intro h; have := congrArg size h; simp at this; omega
+
 /-- A formula is distinct from its disjunction with a left disjunct. -/
 lemma ne_or_right (φ ψ : IntFormula α) : ψ ≠ φ.or ψ := by
   intro h; have := congrArg size h; simp at this; omega
+
 /-- A formula is distinct from an implication with itself as antecedent. -/
 lemma ne_imp_left (φ ψ : IntFormula α) : φ ≠ φ.imp ψ := by
   intro h; have := congrArg size h; simp at this; omega
+
 /-- A formula is distinct from an implication with itself as succedent. -/
 lemma ne_imp_right (φ ψ : IntFormula α) : ψ ≠ φ.imp ψ := by
   intro h; have := congrArg size h; simp at this; omega
@@ -95,15 +104,19 @@ def subformulas [DecidableEq α] : IntFormula α → Finset (IntFormula α)
 /-- Finite subformula set of a propositional variable. -/
 @[simp, grind =] lemma subformulas_var [DecidableEq α] (a : α) :
     (var a).subformulas = {var a} := by rfl
+
 /-- Finite subformula set of `⊥`. -/
 @[simp, grind =] lemma subformulas_bot [DecidableEq α] :
     (bot : IntFormula α).subformulas = {bot} := by rfl
+
 /-- Finite subformula set of a conjunction `φ ∧ ψ`. -/
 @[simp, grind =] lemma subformulas_and [DecidableEq α] (φ ψ : IntFormula α) :
     (φ.and ψ).subformulas = insert (φ.and ψ) (φ.subformulas ∪ ψ.subformulas) := by rfl
+
 /-- Finite subformula set of a disjunction `φ ∨ ψ`. -/
 @[simp, grind =] lemma subformulas_or [DecidableEq α] (φ ψ : IntFormula α) :
     (φ.or ψ).subformulas = insert (φ.or ψ) (φ.subformulas ∪ ψ.subformulas) := by rfl
+
 /-- Finite subformula set of an implication `φ → ψ`. -/
 @[simp, grind =] lemma subformulas_imp [DecidableEq α] (φ ψ : IntFormula α) :
     (φ.imp ψ).subformulas = insert (φ.imp ψ) (φ.subformulas ∪ ψ.subformulas) := by rfl
@@ -404,32 +417,40 @@ def CLpCutDeriv.weaken {Γ Δ : Finset (IntFormula α)} (d : CLpCutDeriv Γ Δ) 
 private def clpInit {Γ Δ : Finset (IntFormula α)} (χ : IntFormula α)
     (hΓ : χ ∈ Γ) (hΔ : χ ∈ Δ) : CLpDeriv Γ Δ :=
   (CLpDeriv.init Γ Δ χ).weaken (insert_subset hΓ le_rfl) (insert_subset hΔ le_rfl)
+
 private def clpBotL {Γ Δ : Finset (IntFormula α)} (hΓ : bot ∈ Γ) : CLpDeriv Γ Δ :=
   (CLpDeriv.botL Γ Δ).weaken (insert_subset hΓ le_rfl) le_rfl
+
 private def clpBotR {Γ Δ Δ₁ : Finset (IntFormula α)} (hΔ : bot ∈ Δ)
     (d : CLpDeriv Γ Δ₁) (hΔ₁ : Δ₁ ⊆ Δ) : CLpDeriv Γ Δ :=
   (CLpDeriv.botR (d.weaken le_rfl hΔ₁)).weaken le_rfl (insert_subset hΔ le_rfl)
+
 private def clpAndL {Γ Δ Γ₁ : Finset (IntFormula α)} (α₁ β₁ : IntFormula α)
     (hΓ : α₁.and β₁ ∈ Γ) (d : CLpDeriv Γ₁ Δ) (hΓ₁ : Γ₁ ⊆ insert α₁ (insert β₁ Γ)) : CLpDeriv Γ Δ :=
   (CLpDeriv.andL α₁ β₁ (d.weaken hΓ₁ le_rfl)).weaken (insert_subset hΓ le_rfl) le_rfl
+
 private def clpAndR {Γ Δ Γ₁ Δ₁ Γ₂ Δ₂ : Finset (IntFormula α)} (α₁ β₁ : IntFormula α)
     (hΔ : α₁.and β₁ ∈ Δ) (d₁ : CLpDeriv Γ₁ Δ₁) (d₂ : CLpDeriv Γ₂ Δ₂) (hΓ₁ : Γ₁ ⊆ Γ)
     (hΓ₂ : Γ₂ ⊆ Γ) (hΔ₁ : Δ₁ ⊆ insert α₁ Δ) (hΔ₂ : Δ₂ ⊆ insert β₁ Δ) : CLpDeriv Γ Δ :=
   (CLpDeriv.andR α₁ β₁ (d₁.weaken hΓ₁ hΔ₁) (d₂.weaken hΓ₂ hΔ₂)).weaken
     (union_subset le_rfl le_rfl) (insert_subset hΔ (union_subset le_rfl le_rfl))
+
 private def clpOrL {Γ Δ Γ₁ Δ₁ Γ₂ Δ₂ : Finset (IntFormula α)} (α₁ β₁ : IntFormula α)
     (hΓ : α₁.or β₁ ∈ Γ) (d₁ : CLpDeriv Γ₁ Δ₁) (d₂ : CLpDeriv Γ₂ Δ₂) (hΓ₁ : Γ₁ ⊆ insert α₁ Γ)
     (hΓ₂ : Γ₂ ⊆ insert β₁ Γ) (hΔ₁ : Δ₁ ⊆ Δ) (hΔ₂ : Δ₂ ⊆ Δ) : CLpDeriv Γ Δ :=
   (CLpDeriv.orL α₁ β₁ (d₁.weaken hΓ₁ hΔ₁) (d₂.weaken hΓ₂ hΔ₂)).weaken
     (insert_subset hΓ (union_subset le_rfl le_rfl)) (union_subset le_rfl le_rfl)
+
 private def clpOrR {Γ Δ Δ₁ : Finset (IntFormula α)} (α₁ β₁ : IntFormula α)
     (hΔ : α₁.or β₁ ∈ Δ) (d : CLpDeriv Γ Δ₁) (hΔ₁ : Δ₁ ⊆ insert α₁ (insert β₁ Δ)) : CLpDeriv Γ Δ :=
   (CLpDeriv.orR α₁ β₁ (d.weaken le_rfl hΔ₁)).weaken le_rfl (insert_subset hΔ le_rfl)
+
 private def clpImpL {Γ Δ Γ₁ Δ₁ Γ₂ Δ₂ : Finset (IntFormula α)} (α₁ β₁ : IntFormula α)
     (hΓ : α₁.imp β₁ ∈ Γ) (d₁ : CLpDeriv Γ₁ Δ₁) (d₂ : CLpDeriv Γ₂ Δ₂) (hΓ₁ : Γ₁ ⊆ Γ)
     (hΓ₂ : Γ₂ ⊆ insert β₁ Γ) (hΔ₁ : Δ₁ ⊆ insert α₁ Δ) (hΔ₂ : Δ₂ ⊆ Δ) : CLpDeriv Γ Δ :=
   (CLpDeriv.impL α₁ β₁ (d₁.weaken hΓ₁ hΔ₁) (d₂.weaken hΓ₂ hΔ₂)).weaken
     (insert_subset hΓ (union_subset le_rfl le_rfl)) (union_subset le_rfl le_rfl)
+
 private def clpImpR {Γ Δ Γ₁ Δ₁ : Finset (IntFormula α)} (α₁ β₁ : IntFormula α)
     (hΔ : α₁.imp β₁ ∈ Δ) (d : CLpDeriv Γ₁ Δ₁)
     (hΓ₁ : Γ₁ ⊆ insert α₁ Γ) (hΔ₁ : Δ₁ ⊆ insert β₁ Δ) : CLpDeriv Γ Δ :=
@@ -441,22 +462,28 @@ private lemma erase_ins_sub {β : Type*} [DecidableEq β] (a y : β) {s t : Fins
   rcases mem_insert.mp (mem_of_mem_erase hx) with rfl | hxs
   · exact mem_insert_self x _
   · exact mem_insert_of_mem (mem_erase.mpr ⟨ne_of_mem_erase hx, h hxs⟩)
+
 private lemma erase_ins2_sub {β : Type*} [DecidableEq β] (a b y : β) {s t : Finset β}
     (h : s ⊆ t) : (insert a (insert b s)).erase y ⊆ insert a (insert b (t.erase y)) :=
   (erase_ins_sub a y le_rfl).trans (insert_subset_insert a (erase_ins_sub b y h))
+
 private lemma ins_erase_mono {β : Type*} [DecidableEq β] (z y : β) {s t : Finset β}
     (h : s ⊆ t) : insert z (s.erase y) ⊆ insert z (t.erase y) :=
   insert_subset_insert z (erase_subset_erase y h)
+
 private lemma ins_erase_ins_sub {β : Type*} [DecidableEq β] (z a y : β) {s t : Finset β}
     (h : s ⊆ t) : insert z ((insert a s).erase y) ⊆ insert a (insert z (t.erase y)) :=
   insert_subset (mem_insert_of_mem (mem_insert_self z _))
     ((erase_ins_sub a y h).trans (insert_subset_insert a (subset_insert z _)))
+
 private lemma ins_erase_self_sub {β : Type*} [DecidableEq β] (z y : β) {s t : Finset β}
     (h : s ⊆ t) : insert z ((insert z s).erase y) ⊆ insert z (t.erase y) :=
   insert_subset (mem_insert_self z _) (erase_ins_sub z y h)
+
 private lemma ins2_erase_mono {β : Type*} [DecidableEq β] (z₁ z₂ y : β) {s t : Finset β}
     (h : s ⊆ t) : insert z₁ (insert z₂ (s.erase y)) ⊆ insert z₁ (insert z₂ (t.erase y)) :=
   insert_subset_insert z₁ (insert_subset_insert z₂ (erase_subset_erase y h))
+
 private lemma ins2_erase_ins_sub {β : Type*} [DecidableEq β] (z₁ z₂ a y : β) {s t : Finset β}
     (h : s ⊆ t) :
     insert z₁ (insert z₂ ((insert a s).erase y)) ⊆
@@ -467,11 +494,13 @@ private lemma ins2_erase_ins_sub {β : Type*} [DecidableEq β] (z₁ z₂ a y : 
   · rcases mem_insert.mp (ins_erase_ins_sub z₂ a y h hx) with rfl | hx'
     · exact mem_insert_self x _
     · exact mem_insert_of_mem (mem_insert_of_mem hx')
+
 private lemma ins2_erase_self_sub {β : Type*} [DecidableEq β] (z₁ z₂ y : β) {s t : Finset β}
     (h : s ⊆ t) :
     insert z₁ (insert z₂ ((insert z₁ (insert z₂ s)).erase y)) ⊆ insert z₁ (insert z₂ (t.erase y)) :=
   insert_subset (mem_insert_self z₁ _)
     (insert_subset (mem_insert_of_mem (mem_insert_self z₂ _)) (erase_ins2_sub z₁ z₂ y h))
+
 private lemma ins_ins_sub {β : Type*} [DecidableEq β] (z a : β) {s t : Finset β}
     (h : s ⊆ t) : insert z (insert a s) ⊆ insert a (insert z t) :=
   insert_subset (mem_insert_of_mem (mem_insert_self z _))

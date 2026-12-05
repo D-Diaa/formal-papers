@@ -55,10 +55,12 @@ namespace Computability
 def IsTM2Decidable {α αΓ : Type} (ea : α → List αΓ) (L : Set α) : Prop :=
   ∃ d : α → Bool, (∀ x, x ∈ L ↔ d x = true) ∧
     Nonempty (Turing.TM2Computable ea Computability.encodeBool d)
+
 /-- Definitional unfolding of `IsTM2Decidable`. -/
 lemma isTM2Decidable_def {α αΓ : Type} (ea : α → List αΓ) (L : Set α) :
     IsTM2Decidable ea L = (∃ d : α → Bool, (∀ x, x ∈ L ↔ d x = true) ∧
       Nonempty (Turing.TM2Computable ea Computability.encodeBool d)) := by rfl
+
 /-- Equivalence characterization of `IsTM2Decidable`. -/
 @[simp, grind =] lemma isTM2Decidable_iff {α αΓ : Type} {ea : α → List αΓ} {L : Set α} :
     IsTM2Decidable ea L ↔ ∃ d : α → Bool, (∀ x, x ∈ L ↔ d x = true) ∧
@@ -81,11 +83,13 @@ theorem IsTM2Decidable.computablePred {α αΓ : Type} [Primcodable α] [Primcod
 def HasComputableKernel {α αΓ : Type} (ea : α → List αΓ) (κ : α → ℕ) (L : Set α) : Prop :=
   ∃ (K : α → α) (h : ℕ → ℕ), Computability.ComputableInPolyTime ea ea K ∧ Computable h ∧
     (∀ x, x ∈ L ↔ K x ∈ L) ∧ ∀ x, (ea (K x)).length ≤ h (κ x) ∧ κ (K x) ≤ h (κ x)
+
 /-- Definitional unfolding of `HasComputableKernel`. -/
 lemma hasComputableKernel_def {α αΓ : Type} (ea : α → List αΓ) (κ : α → ℕ) (L : Set α) :
     HasComputableKernel ea κ L = (∃ (K : α → α) (h : ℕ → ℕ),
       Computability.ComputableInPolyTime ea ea K ∧ Computable h ∧
       (∀ x, x ∈ L ↔ K x ∈ L) ∧ ∀ x, (ea (K x)).length ≤ h (κ x) ∧ κ (K x) ≤ h (κ x)) := by rfl
+
 /-- Equivalence characterization of `HasComputableKernel`. -/
 @[simp, grind =] lemma hasComputableKernel_iff {α αΓ : Type} {ea : α → List αΓ} {κ : α → ℕ}
     {L : Set α} : HasComputableKernel ea κ L ↔ ∃ (K : α → α) (h : ℕ → ℕ),
@@ -98,11 +102,15 @@ open Turing Computability StateTransition Function
 private abbrev ClockΓ (tm : FinTM2) (αΓ : Type) : tm.K ⊕ Fin 4 → Type
   | .inl k => tm.Γ k | .inr 0 => αΓ ⊕ Unit | .inr 1 => tm.Γ tm.k₀
   | .inr 2 => Unit | .inr 3 => Bool
+
 private abbrev ClockΛ (Λ : Type) (nK : ℕ) := Λ ⊕ Fin 5 ⊕ Fin nK
+
 private abbrev Clockσ (σ αΓ : Type) := σ × Option (αΓ ⊕ Unit) × Bool
+
 private def mkClockStk {tm : FinTM2} {αΓ : Type} (S : ∀ k, List (tm.Γ k)) (L₀ : List (αΓ ⊕ Unit))
     (L₁ : List (tm.Γ tm.k₀)) (L₂ : List Unit) (L₃ : List Bool) : ∀ k, List (ClockΓ tm αΓ k)
   | .inl k => S k | .inr 0 => L₀ | .inr 1 => L₁ | .inr 2 => L₂ | .inr 3 => L₃
+
 private lemma update_mkClockStk_inl {tm : FinTM2} {αΓ : Type} [DecidableEq tm.K]
     (S : ∀ k, List (tm.Γ k)) (L₀ L₁ L₂ L₃) (k : tm.K) (xs : List (tm.Γ k)) :
     update (mkClockStk (tm := tm) (αΓ := αΓ) S L₀ L₁ L₂ L₃) (.inl k) xs =
@@ -112,6 +120,7 @@ private lemma update_mkClockStk_inl {tm : FinTM2} {αΓ : Type} [DecidableEq tm.
     · subst h; simp [mkClockStk]
     · rw [update_of_ne (Sum.inl_injective.ne h)]; simp [update_of_ne h, mkClockStk]
   · rw [update_of_ne (by simp)]; fin_cases j <;> rfl
+
 private lemma update_mkClockStk_inr {tm : FinTM2} {αΓ : Type} [DecidableEq tm.K]
     (S : ∀ k, List (tm.Γ k)) (L₀ L₁ L₂ L₃) :
     (∀ xs, update (mkClockStk (tm := tm) (αΓ := αΓ) S L₀ L₁ L₂ L₃) (.inr 0) xs =
@@ -122,6 +131,7 @@ private lemma update_mkClockStk_inr {tm : FinTM2} {αΓ : Type} [DecidableEq tm.
         (.inr 3) xs = mkClockStk S L₀ L₁ L₂ xs) := by
   refine ⟨fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_⟩ <;> (funext j; rcases j with j | j <;>
     [(rw [update_of_ne (by simp)]; rfl); (fin_cases j <;> simp [mkClockStk])])
+
 private def liftClockStmt {tm : FinTM2} {αΓ : Type} {nK : ℕ} :
     TM2.Stmt tm.Γ tm.Λ tm.σ → TM2.Stmt (ClockΓ tm αΓ) (ClockΛ tm.Λ nK) (Clockσ tm.σ αΓ)
   | .push k f q => .push (.inl k) (fun s ↦ f s.1) (liftClockStmt q)
@@ -130,6 +140,7 @@ private def liftClockStmt {tm : FinTM2} {αΓ : Type} {nK : ℕ} :
   | .load a q => .load (fun s ↦ (a s.1, s.2)) (liftClockStmt q)
   | .branch c q₁ q₂ => .branch (fun s ↦ c s.1) (liftClockStmt q₁) (liftClockStmt q₂)
   | .goto l => .goto (fun s ↦ .inl (l s.1)) | .halt => .goto (fun _ ↦ .inr (.inl 2))
+
 private lemma liftClockStmt_stepAux {tm : FinTM2} {αΓ : Type} {nK : ℕ}
     (q : TM2.Stmt tm.Γ tm.Λ tm.σ) (s : Clockσ tm.σ αΓ) (S : ∀ k, List (tm.Γ k)) (L₀ L₁ L₂ L₃) :
     let c := TM2.stepAux q s.1 S; TM2.stepAux (liftClockStmt (nK := nK) q) s
@@ -142,11 +153,14 @@ private lemma liftClockStmt_stepAux {tm : FinTM2} {αΓ : Type} {nK : ℕ}
   | branch c _ _ ih₁ ih₂ =>
     dsimp only [liftClockStmt, TM2.stepAux]; cases c s.1 <;> [exact ih₂ s S; exact ih₁ s S]
   | goto _ | halt => rfl
+
 private lemma evals_one {σ : Type*} {f : σ → Option σ} {a : σ} {b : Option σ} (h : f a = b) :
     (flip bind f)^[1] (some a) = b := by simpa [flip] using h
+
 private lemma evals_step_add {σ : Type*} {f : σ → Option σ} {a b : σ} {c : Option σ} {n : ℕ}
     (h1 : f a = some b) (h2 : (flip bind f)^[n] (some b) = c) :
     (flip bind f)^[n + 1] (some a) = c := by rw [iterate_succ_apply]; simpa [flip, h1] using h2
+
 private lemma step_some_of_evals_lt {σ : Type*} {f : σ → Option σ} {a b c : σ} {j s : ℕ}
     (hjs : j < s) (hj : (flip bind f)^[j] (some a) = some b)
     (hs : (flip bind f)^[s] (some a) = some c) : (f b).isSome := by
@@ -157,6 +171,7 @@ private lemma step_some_of_evals_lt {σ : Type*} {f : σ → Option σ} {a b c :
     have h1 : (flip bind f)^[s] (some a) = (flip bind f)^[(s - j - 1) + 1] (some b) := by
       rw [← hj, ← iterate_add_apply]; congr 2; omega
     cases (hnone (s - j - 1)).symm.trans (h1.symm.trans hs)
+
 private lemma tm2_empty_tape_eq {α αΓ : Type} {ea : α → List αΓ} {d : α → Bool}
     (Md : TM2Computable ea encodeBool d) (hE : IsEmpty (Md.tm.Γ Md.tm.k₀)) (x y : α) :
     (Md.outputsFun x).steps = (Md.outputsFun y).steps ∧ d x = d y := by
@@ -171,6 +186,7 @@ private lemma tm2_empty_tape_eq {α αΓ : Type} {ea : α → List αΓ} {d : α
   have heq := congrFun (congrArg TM2.Cfg.stk (Option.some.inj (ho1.symm.trans ho2))) Md.tm.k₁
   simp only [haltList, ↓reduceDIte] at heq
   simpa [encodeBool] using congrArg (fun l ↦ l.head?.map Md.outputAlphabet.toFun) heq
+
 private lemma evals_pop_clear {tm : FinTM2} (l lNext : tm.Λ) (k : tm.K)
     (f : tm.σ → Option (tm.Γ k) → tm.σ) (c : tm.σ → Bool)
     (hm : tm.m l = .pop k f (.branch c (.goto fun _ ↦ l) (.goto fun _ ↦ lNext)))
@@ -187,6 +203,7 @@ private lemma evals_pop_clear {tm : FinTM2} (l lNext : tm.Λ) (k : tm.K)
     exact ⟨s', evals_step_add (b := ⟨some l, f s (some a), update S k xs⟩)
       (by simp only [FinTM2.step, TM2.step, hm, TM2.stepAux, hxs, List.head?_cons, List.tail_cons,
         h1, Bool.cond_true]; rfl) hs'⟩
+
 private lemma tm2_clocked_run {α αΓ : Type} [Finite αΓ] {ea : α → List αΓ} {d : α → Bool}
     (M : TM2Computable ea encodeBool d) (a₀ : M.tm.Γ M.tm.k₀) :
     ComputableInPolyTime (encodeProdList ea unaryUnit) (id : List Bool → List Bool)
@@ -823,6 +840,7 @@ open Finset
 private lemma two_mul_choose_succ_two (k : ℕ) : 2 * Nat.choose (k + 1) 2 = k * (k + 1) := by
   rw [show (k + 1).choose 2 = (k + 1) * k / 2 by simpa using Nat.choose_two_right (k + 1),
     mul_comm (k + 1) k]; exact Nat.mul_div_cancel' (Nat.even_mul_succ_self k).two_dvd
+
 private lemma card_edgeFinset_eq_induce_add_degree {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (v : V) : let _ := Classical.decEq V
     G.edgeFinset.card = (G.induce {x : V | x ≠ v}).edgeFinset.card + G.degree v := by
@@ -842,10 +860,12 @@ private lemma card_edgeFinset_eq_induce_add_degree {V : Type*} [Fintype V] (G : 
           (h ▸ Sym2.mem_mk_right a b)⟩),
           (G.induce _).mem_edgeFinset.mpr (G.mem_edgeFinset.mp heG), rfl⟩).symm
   omega
+
 private lemma card_compl_singleton {V : Type*} [Fintype V] [DecidableEq V] (v : V) :
     Fintype.card ↑({x : V | x ≠ v}) = Fintype.card V - 1 := by
   rw [show Fintype.card ↑({x : V | x ≠ v}) = Fintype.card {x : V // ¬ x = v} from rfl,
     Fintype.card_subtype_compl, Fintype.card_unique (α := {x : V // x = v})]
+
 private lemma two_mul_edgeFinset_le_of_isChordal {n : ℕ} :
     ∀ {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ},
       Fintype.card V = n → G.IsChordal → G.cliqueNum ≤ k + 1 → k ≤ n →
@@ -944,18 +964,23 @@ theorem treewidth_eq_of_isKTree {V : Type*} [Finite V] {G : SimpleGraph V} {k : 
 /-- Join combination for `WithBot ℕ` independent-set DP values. -/
 def joinIndepVal (k : ℕ) : WithBot ℕ → WithBot ℕ → WithBot ℕ
   | some a, some b => some (a + b - k) | _, _ => ⊥
+
 /-- Definitional unfolding of `joinIndepVal`. -/
 lemma joinIndepVal_def (k : ℕ) (x y : WithBot ℕ) : joinIndepVal k x y =
     match x, y with | some a, some b => some (a + b - k) | _, _ => ⊥ := by rfl
+
 /-- Value of `joinIndepVal` on two finite entries. -/
 @[simp, grind =] lemma joinIndepVal_coe (k a b : ℕ) :
     joinIndepVal k (a : WithBot ℕ) (b : WithBot ℕ) = ((a + b - k : ℕ) : WithBot ℕ) := by rfl
+
 /-- `joinIndepVal` is `⊥` when the left argument is `⊥`. -/
 @[simp, grind =] lemma joinIndepVal_bot_left (k : ℕ) (y : WithBot ℕ) :
     joinIndepVal k ⊥ y = ⊥ := by rfl
+
 /-- `joinIndepVal` is `⊥` when the right argument is `⊥`. -/
 @[simp, grind =] lemma joinIndepVal_bot_right (k : ℕ) (x : WithBot ℕ) :
     joinIndepVal k x ⊥ = ⊥ := by cases x <;> rfl
+
 private abbrev bagSub {V I : Type*} {T : SimpleGraph I} (hT : T.IsTree) (r : I) (X : I → Set V)
     (t : I) : Set V := belowBagSet hT r X t ∪ X t
 
@@ -966,6 +991,7 @@ noncomputable def niceTreeIndepDP {V I : Type*} [Fintype V] (G : SimpleGraph V) 
   (@filter (Finset V) (fun A ↦ (A : Set V) ⊆ belowBagSet hNice.isTree r X t ∪ X t ∧
     G.IsIndepSet (A : Set V) ∧ (A : Set V) ∩ X t = (S : Set V))
     (Classical.decPred _) univ).sup fun A ↦ (A.card : WithBot ℕ)
+
 /-- Definitional unfolding of `niceTreeIndepDP`. -/
 lemma niceTreeIndepDP_def {V I : Type*} [Fintype V] (G : SimpleGraph V) (T : SimpleGraph I)
     (X : I → Set V) (r : I) (hNice : G.IsNiceTreeDecomposition T X r) (t : I) (S : Finset V) :
@@ -973,12 +999,14 @@ lemma niceTreeIndepDP_def {V I : Type*} [Fintype V] (G : SimpleGraph V) (T : Sim
       (@filter (Finset V) (fun A ↦ (A : Set V) ⊆ belowBagSet hNice.isTree r X t ∪ X t ∧
         G.IsIndepSet (A : Set V) ∧ (A : Set V) ∩ X t = (S : Set V))
         (Classical.decPred _) univ).sup fun A ↦ (A.card : WithBot ℕ) := by rfl
+
 private lemma dp_le_iff {V I : Type*} [Fintype V] {G : SimpleGraph V} {T : SimpleGraph I}
     {X : I → Set V} {r : I} (hNice : G.IsNiceTreeDecomposition T X r) (t : I) (S : Finset V)
     (z : WithBot ℕ) : niceTreeIndepDP G T X r hNice t S ≤ z ↔
       ∀ A : Finset V, (A : Set V) ⊆ bagSub hNice.isTree r X t → G.IsIndepSet (A : Set V) →
         (A : Set V) ∩ X t = (S : Set V) → (A.card : WithBot ℕ) ≤ z := by
   simp only [niceTreeIndepDP, bagSub, Finset.sup_le_iff, mem_filter, mem_univ, true_and, and_imp]
+
 private lemma coe_le_dp {V I : Type*} [Fintype V] {G : SimpleGraph V} {T : SimpleGraph I}
     {X : I → Set V} {r : I} (hNice : G.IsNiceTreeDecomposition T X r) {t : I} {S A : Finset V}
     (hsub : (A : Set V) ⊆ bagSub hNice.isTree r X t) (hind : G.IsIndepSet (A : Set V))
@@ -986,6 +1014,7 @@ private lemma coe_le_dp {V I : Type*} [Fintype V] {G : SimpleGraph V} {T : Simpl
     (A.card : WithBot ℕ) ≤ niceTreeIndepDP G T X r hNice t S :=
   le_sup (f := fun B : Finset V ↦ (B.card : WithBot ℕ))
     ((@mem_filter _ _ (Classical.decPred _) _ _).mpr ⟨mem_univ A, hsub, hind, hinter⟩)
+
 private lemma exists_valid_of_dp_eq {V I : Type*} [Fintype V] {G : SimpleGraph V}
     {T : SimpleGraph I} {X : I → Set V} {r : I} (hNice : G.IsNiceTreeDecomposition T X r)
     {t : I} {S : Finset V} {n : ℕ} (h : niceTreeIndepDP G T X r hNice t S = (n : WithBot ℕ)) :
@@ -998,6 +1027,7 @@ private lemma exists_valid_of_dp_eq {V I : Type*} [Fintype V] {G : SimpleGraph V
   obtain ⟨A, hAF, hAmax⟩ := exists_mem_eq_sup F hFne (fun A ↦ (A.card : WithBot ℕ))
   rw [h] at hAmax; rcases (@mem_filter _ _ (Classical.decPred _) _ _).mp hAF with ⟨-, h1, h2, h3⟩
   exact ⟨A, h1, h2, h3, WithBot.coe_injective hAmax.symm⟩
+
 private lemma not_adj_below {V I : Type*} {G : SimpleGraph V} {T : SimpleGraph I} {X : I → Set V}
     {r t : I} (hTD : G.IsTreeDecomposition T X) {u v : V} (hu : u ∈ belowBagSet hTD.isTree r X t)
     (hv : v ∉ belowBagSet hTD.isTree r X t) (hvX : v ∉ X t) : ¬ G.Adj u v := fun hadj ↦ by

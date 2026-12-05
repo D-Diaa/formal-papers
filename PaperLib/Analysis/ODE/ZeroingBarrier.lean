@@ -91,14 +91,19 @@ namespace IsExtendedClassK
 variable {α : ℝ → ℝ}
 
 theorem injective (h : IsExtendedClassK α) : Injective α := h.strictMono.injective
+
 theorem pos_iff (h : IsExtendedClassK α) {r : ℝ} : 0 < α r ↔ 0 < r := by
   nth_rw 1 [← h.map_zero]; exact h.strictMono.lt_iff_lt
+
 theorem neg_iff (h : IsExtendedClassK α) {r : ℝ} : α r < 0 ↔ r < 0 := by
   nth_rw 1 [← h.map_zero]; exact h.strictMono.lt_iff_lt
+
 theorem eq_zero_iff (h : IsExtendedClassK α) {r : ℝ} : α r = 0 ↔ r = 0 := by
   nth_rw 1 [← h.map_zero]; exact h.injective.eq_iff
+
 theorem nonneg_iff (h : IsExtendedClassK α) {r : ℝ} : 0 ≤ α r ↔ 0 ≤ r := by
   nth_rw 1 [← h.map_zero]; exact h.strictMono.le_iff_le
+
 theorem nonpos_iff (h : IsExtendedClassK α) {r : ℝ} : α r ≤ 0 ↔ r ≤ 0 := by
   nth_rw 1 [← h.map_zero]; exact h.strictMono.le_iff_le
 end IsExtendedClassK
@@ -111,12 +116,17 @@ theorem isExtendedClassK (h : IsExtendedClassKInf α) : IsExtendedClassK α :=
   ⟨h.continuous, h.map_zero, h.strictMono⟩
 
 theorem injective (h : IsExtendedClassKInf α) : Injective α := h.strictMono.injective
+
 theorem pos_iff (h : IsExtendedClassKInf α) {r : ℝ} : 0 < α r ↔ 0 < r := h.isExtendedClassK.pos_iff
+
 theorem neg_iff (h : IsExtendedClassKInf α) {r : ℝ} : α r < 0 ↔ r < 0 := h.isExtendedClassK.neg_iff
+
 theorem eq_zero_iff (h : IsExtendedClassKInf α) {r : ℝ} : α r = 0 ↔ r = 0 :=
   h.isExtendedClassK.eq_zero_iff
+
 theorem nonneg_iff (h : IsExtendedClassKInf α) {r : ℝ} : 0 ≤ α r ↔ 0 ≤ r :=
   h.isExtendedClassK.nonneg_iff
+
 theorem nonpos_iff (h : IsExtendedClassKInf α) {r : ℝ} : α r ≤ 0 ↔ r ≤ 0 :=
   h.isExtendedClassK.nonpos_iff
 
@@ -132,15 +142,19 @@ theorem surjective (h : IsExtendedClassKInf α) : Surjective α := fun y ↦ by
 /-- Order isomorphism `ℝ ≃o ℝ` induced by an extended class-$\mathcal{K}_\infty$ function. -/
 noncomputable def toOrderIso (h : IsExtendedClassKInf α) : ℝ ≃o ℝ :=
   StrictMono.orderIsoOfSurjective α h.strictMono h.surjective
+
 @[simp, grind =] theorem toOrderIso_apply (h : IsExtendedClassKInf α) (r : ℝ) :
     h.toOrderIso r = α r := rfl
+
 @[simp] theorem toOrderIso_symm_zero (h : IsExtendedClassKInf α) : h.toOrderIso.symm 0 = 0 :=
   (h.toOrderIso.symm_apply_eq).mpr h.map_zero.symm
 
 /-- Homeomorphism `ℝ ≃ₜ ℝ` induced by an extended class-$\mathcal{K}_\infty$ function. -/
 noncomputable def toHomeomorph (h : IsExtendedClassKInf α) : ℝ ≃ₜ ℝ := h.toOrderIso.toHomeomorph
+
 @[simp, grind =] theorem toHomeomorph_apply (h : IsExtendedClassKInf α) (r : ℝ) :
     h.toHomeomorph r = α r := rfl
+
 @[simp, grind =] theorem toHomeomorph_symm_apply (h : IsExtendedClassKInf α) (r : ℝ) :
     h.toHomeomorph.symm r = h.toOrderIso.symm r := rfl
 end IsExtendedClassKInf
@@ -166,10 +180,13 @@ theorem isExtendedClassKInf_odd_pow {n : ℕ} (hn : Odd n) :
 
 /-- Odd extension of `γ : ℝ → ℝ` from `[0, ∞)` to `ℝ`: `if 0 ≤ r then γ r else -γ (-r)`. -/
 noncomputable def oddExtendClassK (γ : ℝ → ℝ) (r : ℝ) : ℝ := if 0 ≤ r then γ r else -γ (-r)
+
 theorem oddExtendClassK_def (γ : ℝ → ℝ) (r : ℝ) :
     oddExtendClassK γ r = if 0 ≤ r then γ r else -γ (-r) := rfl
+
 @[simp, grind =] theorem oddExtendClassK_of_nonneg (γ : ℝ → ℝ) {r : ℝ} (hr : 0 ≤ r) :
     oddExtendClassK γ r = γ r := ite_eq_left hr
+
 @[simp, grind =] theorem oddExtendClassK_of_neg (γ : ℝ → ℝ) {r : ℝ} (hr : r < 0) :
     oddExtendClassK γ r = -γ (-r) := ite_eq_right (not_le.mpr hr)
 
@@ -834,6 +851,7 @@ noncomputable def cbfSupremum (f : E → E) (g : E → U →L[ℝ] E) (U_adm : S
 theorem cbfSupremum_def (f : E → E) (g : E → U →L[ℝ] E) (U_adm : Set U) (h : E → ℝ) (x : E) :
     cbfSupremum f g U_adm h x =
       ⨆ u ∈ U_adm, ((fderiv ℝ h x (f x + g x u) : ℝ) : EReal) := rfl
+
 @[simp, grind =] theorem cbfSupremum_empty (f : E → E) (g : E → U →L[ℝ] E) (h : E → ℝ) (x : E) :
     cbfSupremum f g ∅ h x = ⊥ := by simp [cbfSupremum_def]
 
@@ -913,10 +931,12 @@ def IsZeroingCBFWith (f : E → E) (g : E → U →L[ℝ] E) (U_adm : Set U) (D 
     (h : E → ℝ) (α : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 1 h D ∧ IsExtendedClassKInf α ∧
     ∀ x ∈ D, ((-α (h x) : ℝ) : EReal) ≤ cbfSupremum f g U_adm h x
+
 theorem isZeroingCBFWith_def (f : E → E) (g : E → U →L[ℝ] E) (U_adm : Set U) (D : Set E)
     (h : E → ℝ) (α : ℝ → ℝ) :
     IsZeroingCBFWith f g U_adm D h α = (ContDiffOn ℝ 1 h D ∧ IsExtendedClassKInf α ∧
       ∀ x ∈ D, ((-α (h x) : ℝ) : EReal) ≤ cbfSupremum f g U_adm h x) := rfl
+
 @[simp, grind =] theorem isZeroingCBFWith_iff {f : E → E} {g : E → U →L[ℝ] E} {U_adm : Set U}
     {D : Set E} {h : E → ℝ} {α : ℝ → ℝ} :
     IsZeroingCBFWith f g U_adm D h α ↔ ContDiffOn ℝ 1 h D ∧ IsExtendedClassKInf α ∧
@@ -928,9 +948,11 @@ for all `x ∈ D`. -/
 def IsZeroingCBF (f : E → E) (g : E → U →L[ℝ] E) (U_adm : Set U) (D : Set E) (h : E → ℝ) : Prop :=
   ContDiffOn ℝ 1 h D ∧ ∃ α : ℝ → ℝ, IsExtendedClassKInf α ∧
     ∀ x ∈ D, ((-α (h x) : ℝ) : EReal) ≤ cbfSupremum f g U_adm h x
+
 theorem isZeroingCBF_def (f : E → E) (g : E → U →L[ℝ] E) (U_adm : Set U) (D : Set E) (h : E → ℝ) :
     IsZeroingCBF f g U_adm D h = (ContDiffOn ℝ 1 h D ∧ ∃ α : ℝ → ℝ, IsExtendedClassKInf α ∧
       ∀ x ∈ D, ((-α (h x) : ℝ) : EReal) ≤ cbfSupremum f g U_adm h x) := rfl
+
 @[simp, grind =] theorem isZeroingCBF_iff {f : E → E} {g : E → U →L[ℝ] E} {U_adm : Set U}
     {D : Set E} {h : E → ℝ} :
     IsZeroingCBF f g U_adm D h ↔ ContDiffOn ℝ 1 h D ∧ ∃ α : ℝ → ℝ, IsExtendedClassKInf α ∧
@@ -998,8 +1020,10 @@ variable {U ι : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
 /-- **Affine CBF-QP feasible set** `{u ∈ U_adm | ∀ i, 0 ≤ ϕ i + γ i u}`. -/
 def cbfQPFeasibleSet (U_adm : Set U) (ϕ : ι → ℝ) (γ : ι → U →L[ℝ] ℝ) : Set U :=
   {u ∈ U_adm | ∀ i, 0 ≤ ϕ i + γ i u}
+
 theorem cbfQPFeasibleSet_def (U_adm : Set U) (ϕ : ι → ℝ) (γ : ι → U →L[ℝ] ℝ) :
     cbfQPFeasibleSet U_adm ϕ γ = {u ∈ U_adm | ∀ i, 0 ≤ ϕ i + γ i u} := rfl
+
 @[simp, grind =] theorem mem_cbfQPFeasibleSet_iff {U_adm : Set U} {ϕ : ι → ℝ}
     {γ : ι → U →L[ℝ] ℝ} {u : U} :
     u ∈ cbfQPFeasibleSet U_adm ϕ γ ↔ u ∈ U_adm ∧ ∀ i, 0 ≤ ϕ i + γ i u := Iff.rfl
@@ -1102,7 +1126,9 @@ end HilbertCBFQP
 section PlanarWitness
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable def p₀ : E2 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 2)
+
 private noncomputable def p₁ : E2 →L[ℝ] ℝ := EuclideanSpace.proj (1 : Fin 2)
 
 private lemma norm_sq_eq_proj (x : E2) : ‖x‖ ^ 2 = p₀ x ^ 2 + p₁ x ^ 2 := by

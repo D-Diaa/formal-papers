@@ -37,39 +37,60 @@ section GreenClassesAndLemma
 variable {S : Type*} [Semigroup S]
 /-- Green's $\mathcal{L}$-class $L_a = \{x \in S \mid x \mathrel{\mathcal{L}} a\}$. -/
 def greenLClass (a : S) : Set S := {x | GreenL x a}
+
 lemma greenLClass_def (a : S) : greenLClass a = {x | GreenL x a} := rfl
+
 @[simp, grind =] theorem mem_greenLClass_iff {a x : S} : x ∈ greenLClass a ↔ GreenL x a := Iff.rfl
+
 /-- Green's $\mathcal{R}$-class $R_a = \{x \in S \mid x \mathrel{\mathcal{R}} a\}$. -/
 def greenRClass (a : S) : Set S := {x | GreenR x a}
+
 lemma greenRClass_def (a : S) : greenRClass a = {x | GreenR x a} := rfl
+
 @[simp, grind =] theorem mem_greenRClass_iff {a x : S} : x ∈ greenRClass a ↔ GreenR x a := Iff.rfl
+
 /-- Green's $\mathcal{H}$-class $H_a = \{x \in S \mid x \mathrel{\mathcal{H}} a\}$. -/
 def greenHClass (a : S) : Set S := {x | GreenH x a}
+
 lemma greenHClass_def (a : S) : greenHClass a = {x | GreenH x a} := rfl
+
 @[simp, grind =] theorem mem_greenHClass_iff {a x : S} : x ∈ greenHClass a ↔ GreenH x a := Iff.rfl
+
 /-- Green's $\mathcal{D}$-class $D_a = \{x \in S \mid x \mathrel{\mathcal{D}} a\}$. -/
 def greenDClass (a : S) : Set S := {x | GreenD x a}
+
 lemma greenDClass_def (a : S) : greenDClass a = {x | GreenD x a} := rfl
+
 @[simp, grind =] theorem mem_greenDClass_iff {a x : S} : x ∈ greenDClass a ↔ GreenD x a := Iff.rfl
+
 /-- Green's $\mathcal{J}$-class $J_a = \{x \in S \mid x \mathrel{\mathcal{J}} a\}$. -/
 def greenJClass (a : S) : Set S := {x | GreenJ x a}
+
 lemma greenJClass_def (a : S) : greenJClass a = {x | GreenJ x a} := rfl
+
 @[simp, grind =] theorem mem_greenJClass_iff {a x : S} : x ∈ greenJClass a ↔ GreenJ x a := Iff.rfl
+
 /-- Every element belongs to its own $\mathcal{H}$-class. -/
 theorem mem_greenHClass_self (a : S) : a ∈ greenHClass a := GreenH.refl a
+
 /-- Equal $\mathcal{H}$-classes for $\mathcal{H}$-related elements. -/
 theorem greenHClass_eq_of_greenH {a b : S} (h : GreenH a b) : greenHClass a = greenHClass b :=
   Set.ext fun _ ↦ ⟨fun hx ↦ hx.trans h, fun hx ↦ hx.trans h.symm⟩
+
 /-- Right action of `WithOne S` on `S`. -/
 def mulWithOneRight (x : S) (u : WithOne S) : S := WithOne.recOneCoe x (fun s ↦ x * s) u
+
 @[simp, grind =] theorem coe_mulWithOneRight (x : S) (u : WithOne S) :
     WithOne.coe (mulWithOneRight x u) = WithOne.coe x * u :=
   WithOne.cases_on u (mul_one _).symm fun s ↦ (WithOne.coe_mul x s).symm
+
 /-- Left action of `WithOne S` on `S`. -/
 def mulWithOneLeft (u : WithOne S) (x : S) : S := WithOne.recOneCoe x (fun s ↦ s * x) u
+
 @[simp, grind =] theorem coe_mulWithOneLeft (u : WithOne S) (x : S) :
     WithOne.coe (mulWithOneLeft u x) = u * WithOne.coe x :=
   WithOne.cases_on u (one_mul _).symm fun s ↦ (WithOne.coe_mul s x).symm
+
 /-- **Green's Lemma (right translation on $\mathcal{L}$-classes)**: bijection $L_a \simeq L_b$. -/
 def greenLClassEquiv {a b : S} {u v : WithOne S}
     (hu : WithOne.coe a * u = WithOne.coe b) (hv : WithOne.coe b * v = WithOne.coe a) :
@@ -85,15 +106,18 @@ def greenLClassEquiv {a b : S} {u v : WithOne S}
       rw [coe_mulWithOneRight, coe_mulWithOneRight, ← hs, mul_assoc s, mul_assoc s, hu', hv', hs])
   ⟨fun x ↦ ⟨mulWithOneRight x.1 u, hL x.2 hu⟩, fun y ↦ ⟨mulWithOneRight y.1 v, hL y.2 hv⟩,
     fun x ↦ Subtype.ext (hC x.2 hu hv), fun y ↦ Subtype.ext (hC y.2 hv hu)⟩
+
 @[simp, grind =] theorem coe_greenLClassEquiv {a b : S} {u v : WithOne S}
     (hu : WithOne.coe a * u = WithOne.coe b) (hv : WithOne.coe b * v = WithOne.coe a)
     (x : greenLClass a) : (greenLClassEquiv hu hv x : S) = mulWithOneRight x.1 u := rfl
+
 /-- `Semigroup.greenLClassEquiv` preserves Green's $\mathcal{R}$-relation. -/
 theorem greenR_greenLClassEquiv {a b : S} {u v : WithOne S}
     (hu : WithOne.coe a * u = WithOne.coe b) (hv : WithOne.coe b * v = WithOne.coe a)
     (x : greenLClass a) : GreenR x.1 (greenLClassEquiv hu hv x).1 :=
   ⟨⟨v, (coe_mulWithOneRight _ v).symm.trans (congrArg (WithOne.coe ∘ Subtype.val)
       ((greenLClassEquiv hu hv).left_inv x))⟩, ⟨u, (coe_mulWithOneRight x.1 u).symm⟩⟩
+
 /-- **Green's Lemma (right translation on $\mathcal{H}$-classes)**: bijection $H_a \simeq H_b$. -/
 def greenHClassEquivOfRightMul {a b : S} {u v : WithOne S}
     (hu : WithOne.coe a * u = WithOne.coe b) (hv : WithOne.coe b * v = WithOne.coe a) :
@@ -109,9 +133,11 @@ def greenHClassEquivOfRightMul {a b : S} {u v : WithOne S}
       congrArg Subtype.val (e.left_inv ⟨x.1, x.2.greenL⟩)),
     fun y ↦ Subtype.ext (show (e (e.symm ⟨y.1, y.2.greenL⟩)).1 = y.1 from
       congrArg Subtype.val (e.right_inv ⟨y.1, y.2.greenL⟩))⟩
+
 @[simp, grind =] theorem coe_greenHClassEquivOfRightMul {a b : S} {u v : WithOne S}
     (hu : WithOne.coe a * u = WithOne.coe b) (hv : WithOne.coe b * v = WithOne.coe a)
     (x : greenHClass a) : (greenHClassEquivOfRightMul hu hv x : S) = mulWithOneRight x.1 u := rfl
+
 /-- **Green's Lemma (left translation on $\mathcal{R}$-classes)**: bijection $R_a \simeq R_b$. -/
 def greenRClassEquiv {a b : S} {p q : WithOne S}
     (hp : p * WithOne.coe a = WithOne.coe b) (hq : q * WithOne.coe b = WithOne.coe a) :
@@ -128,15 +154,18 @@ def greenRClassEquiv {a b : S} {p q : WithOne S}
         hs])
   ⟨fun x ↦ ⟨mulWithOneLeft p x.1, hR x.2 hp⟩, fun y ↦ ⟨mulWithOneLeft q y.1, hR y.2 hq⟩,
     fun x ↦ Subtype.ext (hC x.2 hp hq), fun y ↦ Subtype.ext (hC y.2 hq hp)⟩
+
 @[simp, grind =] theorem coe_greenRClassEquiv {a b : S} {p q : WithOne S}
     (hp : p * WithOne.coe a = WithOne.coe b) (hq : q * WithOne.coe b = WithOne.coe a)
     (x : greenRClass a) : (greenRClassEquiv hp hq x : S) = mulWithOneLeft p x.1 := rfl
+
 /-- `Semigroup.greenRClassEquiv` preserves Green's $\mathcal{L}$-relation. -/
 theorem greenL_greenRClassEquiv {a b : S} {p q : WithOne S}
     (hp : p * WithOne.coe a = WithOne.coe b) (hq : q * WithOne.coe b = WithOne.coe a)
     (x : greenRClass a) : GreenL x.1 (greenRClassEquiv hp hq x).1 :=
   ⟨⟨q, (coe_mulWithOneLeft q _).symm.trans (congrArg (WithOne.coe ∘ Subtype.val)
       ((greenRClassEquiv hp hq).left_inv x))⟩, ⟨p, (coe_mulWithOneLeft p x.1).symm⟩⟩
+
 /-- **Green's Lemma (left translation on $\mathcal{H}$-classes)**: bijection $H_a \simeq H_b$. -/
 def greenHClassEquivOfLeftMul {a b : S} {p q : WithOne S}
     (hp : p * WithOne.coe a = WithOne.coe b) (hq : q * WithOne.coe b = WithOne.coe a) :
@@ -152,6 +181,7 @@ def greenHClassEquivOfLeftMul {a b : S} {p q : WithOne S}
       congrArg Subtype.val (e.left_inv ⟨x.1, x.2.greenR⟩)),
     fun y ↦ Subtype.ext (show (e (e.symm ⟨y.1, y.2.greenR⟩)).1 = y.1 from
       congrArg Subtype.val (e.right_inv ⟨y.1, y.2.greenR⟩))⟩
+
 @[simp, grind =] theorem coe_greenHClassEquivOfLeftMul {a b : S} {p q : WithOne S}
     (hp : p * WithOne.coe a = WithOne.coe b) (hq : q * WithOne.coe b = WithOne.coe a)
     (x : greenHClass a) : (greenHClassEquivOfLeftMul hp hq x : S) = mulWithOneLeft p x.1 := rfl
@@ -178,6 +208,7 @@ private lemma exists_idempotent_of_mul_mem_greenHClass {a x y : S}
     rwa [hey, greenHClass_eq_of_greenH hy, ← hHa] at hmem
   exact ⟨eSub.1, he_mem, congrArg Subtype.val <| ρ.injective (show ρ ⟨_, he2_mem⟩ = ρ eSub from
     Subtype.ext (by change (eSub.1 * eSub.1) * y = eSub.1 * y; rw [mul_assoc, hey, hey]))⟩
+
 /-- If $e$ is idempotent, then its $\mathcal{H}$-class $H_e$ is a subgroup set. -/
 theorem isSubgroupSet_greenHClass_of_isIdempotentElem {e : S} (he : IsIdempotentElem e) :
     IsSubgroupSet (greenHClass e) := by
@@ -199,6 +230,7 @@ theorem isSubgroupSet_greenHClass_of_isIdempotentElem {e : S} (he : IsIdempotent
     calc ySub.1 = ySub.1 * (g * zSub.1) := by rw [hgz, (hid ySub.1 ySub.2).2]
       _ = zSub.1 := by rw [← mul_assoc, hyg, (hid zSub.1 zSub.2).1]
   exact ⟨ySub.1, ySub.2, hyz ▸ hgz, hyg⟩
+
 /-- **Green's $\mathcal{H}$-class subgroup theorem**: four-way TFAE for $H_a$. -/
 theorem isSubgroupSet_greenHClass_tfae (a : S) :
     List.TFAE
@@ -212,6 +244,7 @@ theorem isSubgroupSet_greenHClass_tfae (a : S) :
   tfae_have 1 → 4 := fun ⟨e, he, he_idem⟩ ↦
     greenHClass_eq_of_greenH he ▸ isSubgroupSet_greenHClass_of_isIdempotentElem he_idem
   tfae_finish
+
 /-- Characterization of group $\mathcal{H}$-classes by $H_a^2 = H_a$. -/
 theorem isSubgroupSet_greenHClass_iff_mul_self_eq (a : S) :
     IsSubgroupSet (greenHClass a) ↔
@@ -223,11 +256,13 @@ theorem isSubgroupSet_greenHClass_iff_mul_self_eq (a : S) :
   have hiff : (∃ x ∈ greenHClass a, ∃ y ∈ greenHClass a, x * y ∈ greenHClass a) ↔
       IsSubgroupSet (greenHClass a) := (isSubgroupSet_greenHClass_tfae a).out 2 4
   exact hiff.mp ⟨x, hx, y, hy, hxy.symm ▸ mem_greenHClass_self a⟩
+
 /-- Unique idempotent in $H_e$ when $e$ is idempotent. -/
 theorem eq_of_mem_greenHClass_of_isIdempotentElem {e f : S} (he : IsIdempotentElem e)
     (hf_mem : f ∈ greenHClass e) (hf : IsIdempotentElem f) : f = e :=
   (he.mul_eq_right_of_greenRLE hf_mem.greenR.1).symm.trans
     (hf.mul_eq_left_of_greenLLE hf_mem.greenL.2)
+
 /-- Maximality of $H_e$: every subgroup subset $G$ with identity $e$ satisfies $G \subseteq H_e$. -/
 theorem subset_greenHClass_of_isSubgroupSet {G : Set S} {e : S}
     (hid : ∀ g ∈ G, e * g = g ∧ g * e = g)
@@ -235,6 +270,7 @@ theorem subset_greenHClass_of_isSubgroupSet {G : Set S} {e : S}
   let ⟨h, _, hgh, hhg⟩ := hinv g hg
   ⟨⟨⟨g, by rw [← WithOne.coe_mul, (hid g hg).2]⟩, ⟨h, by rw [← WithOne.coe_mul, hhg]⟩⟩,
     ⟨⟨g, by rw [← WithOne.coe_mul, (hid g hg).1]⟩, ⟨h, by rw [← WithOne.coe_mul, hgh]⟩⟩⟩
+
 /-- Maximality for group homomorphisms: any `f : K →ₙ* S` from a group `K` maps into $H_{f(1)}$. -/
 theorem range_subset_greenHClass_map_one {K : Type*} [Group K] (f : K →ₙ* S) :
     Set.range f ⊆ greenHClass (f 1) := by
@@ -243,6 +279,7 @@ theorem range_subset_greenHClass_map_one {K : Type*} [Group K] (f : K →ₙ* S)
       ⟨f k⁻¹, by rw [← WithOne.coe_mul, ← map_mul, inv_mul_cancel]⟩⟩,
     ⟨⟨f k, by rw [← WithOne.coe_mul, ← map_mul, one_mul]⟩,
       ⟨f k⁻¹, by rw [← WithOne.coe_mul, ← map_mul, mul_inv_cancel]⟩⟩⟩
+
 /-- Induced `Group` structure on `greenHClass e` for an idempotent $e \in S$. -/
 @[instance_reducible]
 noncomputable def greenHClassGroup {e : S} (he : IsIdempotentElem e) : Group (greenHClass e) :=
@@ -266,6 +303,7 @@ namespace IdempotentPoset
   val : S
   /-- Membership witness $x \in H_e$. -/
   mem : val ∈ greenHClass e.val
+
 /-- Canonical `Group` instance on `IdempotentPoset.MaximalSubgroup e`. -/
 noncomputable instance instGroupMaximalSubgroup (e : IdempotentPoset S) :
     Group (MaximalSubgroup e) :=
@@ -279,10 +317,13 @@ noncomputable instance instGroupMaximalSubgroup (e : IdempotentPoset S) :
     inv := fun x ↦ ⟨(g.inv ⟨x.val, x.mem⟩).1, (g.inv ⟨x.val, x.mem⟩).2⟩
     inv_mul_cancel := fun x ↦ MaximalSubgroup.ext (congrArg Subtype.val
       (g.inv_mul_cancel ⟨x.val, x.mem⟩)) }
+
 @[simp, grind =] theorem MaximalSubgroup.val_mul {e : IdempotentPoset S}
     (x y : MaximalSubgroup e) : (x * y).val = x.val * y.val := rfl
+
 @[simp, grind =] theorem MaximalSubgroup.val_one (e : IdempotentPoset S) :
     (1 : MaximalSubgroup e).val = e.val := rfl
+
 /-- Conjugation $x \mapsto d x c$ maps $H_e$ into $H_f$ under $c d = e$, $d c = f$, etc. -/
 theorem conj_mem_greenHClass {e f : IdempotentPoset S} {c d : S}
     (hcd : c * d = e.val) (hdc : d * c = f.val) (hcdc : c * d * c = c) (hdcd : d * c * d = d)
@@ -302,6 +343,7 @@ theorem conj_mem_greenHClass {e f : IdempotentPoset S} {c d : S}
       ⟨WithOne.coe (d * (x⁻¹).val * c), by rw [← WithOne.coe_mul, hprod _ _ (inv_mul_cancel x)]⟩⟩,
     ⟨⟨WithOne.coe (d * x.val * c), by rw [← WithOne.coe_mul, ← mul_assoc, ← mul_assoc, hfd]⟩,
       ⟨WithOne.coe (d * (x⁻¹).val * c), by rw [← WithOne.coe_mul, hprod _ _ (mul_inv_cancel x)]⟩⟩⟩
+
 /-- Explicit conjugation group isomorphism $H_e \simeq^* H_f$, $x \mapsto d x c$. -/
 def maximalSubgroupConjEquiv {e f : IdempotentPoset S} {c d : S}
     (hcd : c * d = e.val) (hdc : d * c = f.val) (hcdc : c * d * c = c) (hdcd : d * c * d = d) :
@@ -321,10 +363,12 @@ def maximalSubgroupConjEquiv {e f : IdempotentPoset S} {c d : S}
     calc d * (x₁.val * x₂.val) * c = d * (x₁.val * e.val) * x₂.val * c := by
           rw [e.isIdempotent.mul_eq_left_of_greenLLE x₁.mem.greenL.1]; simp only [mul_assoc]
       _ = (d * x₁.val * c) * (d * x₂.val * c) := by rw [← hcd]; simp only [mul_assoc])
+
 @[simp, grind =] theorem val_maximalSubgroupConjEquiv {e f : IdempotentPoset S} {c d : S}
     (hcd : c * d = e.val) (hdc : d * c = f.val) (hcdc : c * d * c = c) (hdcd : d * c * d = d)
     (x : MaximalSubgroup e) :
     (maximalSubgroupConjEquiv hcd hdc hcdc hdcd x).val = d * x.val * c := rfl
+
 /-- **$\mathcal{D}$-class conjugation theorem**: $e \mathrel{\mathcal{D}} f \implies
 H_e \simeq^* H_f$. -/
 theorem exists_mulEquiv_maximalSubgroup_of_greenD {e f : IdempotentPoset S}
@@ -352,9 +396,12 @@ section SubgroupElements
 variable {S : Type*} [Semigroup S]
 /-- An element $x \in S$ *belongs to a subgroup of $S$* if $x \in G$ for some `IsSubgroupSet G`. -/
 def MemSubgroup (x : S) : Prop := ∃ G : Set S, IsSubgroupSet G ∧ x ∈ G
+
 lemma memSubgroup_def (x : S) : MemSubgroup x = ∃ G : Set S, IsSubgroupSet G ∧ x ∈ G := rfl
+
 @[simp, grind =] theorem memSubgroup_iff {x : S} :
     MemSubgroup x ↔ ∃ G : Set S, IsSubgroupSet G ∧ x ∈ G := Iff.rfl
+
 /-- $x$ belongs to a subgroup of $S$ iff its $\mathcal{H}$-class $H_x$ is a subgroup set. -/
 theorem memSubgroup_iff_isSubgroupSet_greenHClass {x : S} :
     MemSubgroup x ↔ IsSubgroupSet (greenHClass x) :=
@@ -362,6 +409,7 @@ theorem memSubgroup_iff_isSubgroupSet_greenHClass {x : S} :
     greenHClass_eq_of_greenH (subset_greenHClass_of_isSubgroupSet hid hinv hxG) ▸
       isSubgroupSet_greenHClass_of_isIdempotentElem he_idem,
     fun hH ↦ ⟨greenHClass x, hH, mem_greenHClass_self x⟩⟩
+
 /-- $x$ belongs to a subgroup of $S$ iff $H_x$ contains an idempotent. -/
 theorem memSubgroup_iff_exists_idempotent_greenH {x : S} :
     MemSubgroup x ↔ ∃ e : S, GreenH x e ∧ IsIdempotentElem e := by
@@ -369,9 +417,11 @@ theorem memSubgroup_iff_exists_idempotent_greenH {x : S} :
     (isSubgroupSet_greenHClass_tfae x).out 1 4
   rw [memSubgroup_iff_isSubgroupSet_greenHClass, ← hiff]
   exact ⟨fun ⟨e, he, hid⟩ ↦ ⟨e, he.symm, hid⟩, fun ⟨e, he, hid⟩ ↦ ⟨e, he.symm, hid⟩⟩
+
 /-- Every idempotent belongs to a subgroup of $S$. -/
 theorem IsIdempotentElem.memSubgroup {e : S} (he : IsIdempotentElem e) : MemSubgroup e :=
   ⟨{e}, isSubgroupSet_singleton_of_isIdempotentElem he, rfl⟩
+
 /-- If $x$ has monogenic index $m$ and period $r$, $\{x^k \mid k \ge m\}$ is a subgroup set. -/
 theorem HasIndexPeriod.isSubgroupSet_ge {x : S} {m r : ℕ+} (h : HasIndexPeriod x m r) :
     IsSubgroupSet {y : S | ∃ k : ℕ+, m ≤ k ∧ y = ppow x k} := by
@@ -405,6 +455,7 @@ theorem HasIndexPeriod.isSubgroupSet_ge {x : S} {m r : ℕ+} (h : HasIndexPeriod
           Nat.mul_mod_right, Nat.mul_mod_right])
     exact ⟨ppow x j, ⟨j, (PNat.coe_le_coe _ _).mp (by change (m : ℕ) ≤ _ - _; omega), rfl⟩,
       hprod, by rw [ppow_comm, hprod]⟩
+
 /-- For an element with `HasIndexPeriod x m r`, $x$ belongs to a subgroup iff $m = 1$. -/
 theorem HasIndexPeriod.memSubgroup_iff_index_eq_one {x : S} {m r : ℕ+}
     (h : HasIndexPeriod x m r) : MemSubgroup x ↔ m = 1 := by
@@ -427,6 +478,7 @@ theorem HasIndexPeriod.memSubgroup_iff_index_eq_one {x : S} {m r : ℕ+}
       _ = (x * e) * ppow x r := by rw [← h_step, ppow_add, ← mul_assoc, hmr_eq_e]
       _ = ppow x (1 + r) := by rw [(hid x hxG).2, ppow_add, ppow_one]
   exact le_antisymm (h.2.1 1 r h1) ((PNat.coe_le_coe 1 m).mp m.pos)
+
 /-- In a periodic semigroup, $x$ belongs to a subgroup iff $\exists r \in \mathbb{N}_+,\,
 x^{1 + r} = x$. -/
 theorem memSubgroup_iff_exists_ppow_succ_eq_of_isPeriodic (hS : IsPeriodic S) (x : S) :
@@ -438,21 +490,28 @@ theorem memSubgroup_iff_exists_ppow_succ_eq_of_isPeriodic (hS : IsPeriodic S) (x
 end SubgroupElements
 /-- A semigroup $S$ is a *union of groups* (completely regular) if every element is in a group. -/
 def IsUnionOfGroups (S : Type*) [Semigroup S] : Prop := ∀ x : S, MemSubgroup x
+
 lemma isUnionOfGroups_def (S : Type*) [Semigroup S] :
     IsUnionOfGroups S = ∀ x : S, MemSubgroup x := rfl
+
 @[simp, grind =] theorem isUnionOfGroups_iff {S : Type*} [Semigroup S] :
     IsUnionOfGroups S ↔ ∀ x : S, MemSubgroup x := Iff.rfl
+
 /-- Every group is a union of groups. -/
 theorem Group.isUnionOfGroups (G : Type*) [Group G] : IsUnionOfGroups G := fun _ ↦
   ⟨Set.univ, Set.range_id (α := G) ▸ isSubgroupSet_range_mulHom (MulHom.id G), trivial⟩
+
 /-- Every band (semigroup of idempotents) is a union of groups. -/
 theorem isUnionOfGroups_of_forall_mul_self {S : Type*} [Semigroup S] (h : ∀ x : S, x * x = x) :
     IsUnionOfGroups S := fun x ↦ IsIdempotentElem.memSubgroup (h x)
+
 /-- A *Clifford semigroup* is an inverse semigroup whose idempotents are central. -/
 def IsCliffordSemigroup (S : Type*) [InverseSemigroup S] : Prop :=
   ∀ e : S, IsIdempotentElem e → ∀ x : S, e * x = x * e
+
 lemma isCliffordSemigroup_def (S : Type*) [InverseSemigroup S] :
     IsCliffordSemigroup S = ∀ e : S, IsIdempotentElem e → ∀ x : S, e * x = x * e := rfl
+
 @[simp, grind =] theorem isCliffordSemigroup_iff {S : Type*} [InverseSemigroup S] :
     IsCliffordSemigroup S ↔ ∀ e : S, IsIdempotentElem e → ∀ x : S, e * x = x * e := Iff.rfl
 
@@ -513,29 +572,34 @@ theorem IsCliffordSemigroup.mul_star_eq_star_mul (hC : IsCliffordSemigroup S) (x
     x * star x = star x * x :=
   ((isCliffordSemigroup_tfae S).out 1 2 :
     IsCliffordSemigroup S ↔ ∀ y : S, y * star y = star y * y).mp hC x
+
 /-- Every Clifford semigroup is a union of groups. -/
 theorem IsCliffordSemigroup.isUnionOfGroups (hC : IsCliffordSemigroup S) : IsUnionOfGroups S :=
   fun x ↦ memSubgroup_iff_exists_idempotent_greenH.mpr
     ⟨x * star x, ⟨hC.mul_star_eq_star_mul x ▸ InverseSemigroup.greenL_star_mul_self x,
       InverseSemigroup.greenR_mul_star_self x⟩, InverseSemigroup.mul_star_self_mem_idempotents x⟩
+
 /-- In a Clifford semigroup, $x \in H_e \iff x x^* = e$ for any idempotent $e$. -/
 theorem IsCliffordSemigroup.mem_greenHClass_iff (hC : IsCliffordSemigroup S) {e : S}
     (he : IsIdempotentElem e) {x : S} : x ∈ greenHClass e ↔ x * star x = e := by
   rw [Semigroup.mem_greenHClass_iff, greenH_iff, InverseSemigroup.greenL_iff_star_mul_eq,
     InverseSemigroup.greenR_iff_mul_star_eq, InverseSemigroup.star_eq_self_of_mem_idempotents he,
     he.eq, ← hC.mul_star_eq_star_mul x, and_self]
+
 /-- In a Clifford semigroup, $(x y)(x y)^* = (x x^*)(y y^*)$. -/
 theorem IsCliffordSemigroup.mul_star_mul (hC : IsCliffordSemigroup S) (x y : S) :
     (x * y) * star (x * y) = (x * star x) * (y * star y) := by
   rw [star_mul, mul_assoc, ← mul_assoc y,
     hC (y * star y) (InverseSemigroup.mul_star_self_mem_idempotents y) (star x), ← mul_assoc,
     mul_assoc]
+
 /-- In a Clifford semigroup, right multiplication by an idempotent distributes over products. -/
 theorem IsCliffordSemigroup.mul_mul_idem (hC : IsCliffordSemigroup S) {e : S}
     (he : IsIdempotentElem e) (a b : S) : a * b * e = (a * e) * (b * e) := by
   calc a * b * e = a * (b * (e * e)) := by rw [he.eq, mul_assoc]
     _ = a * ((e * b) * e) := by rw [← mul_assoc b, ← hC e he b]
     _ = (a * e) * (b * e) := by simp only [mul_assoc]
+
 /-- Connecting homomorphism $\varphi_{e, f} : H_e \to_{\mathrm{n}*} H_f$ for $f \le e$. -/
 def IsCliffordSemigroup.connectingMap (hC : IsCliffordSemigroup S)
     {e f : IdempotentPoset S} (hfe : f ≤ e) :
@@ -547,6 +611,7 @@ def IsCliffordSemigroup.connectingMap (hC : IsCliffordSemigroup S)
       IdempotentPoset.le_iff_mul_eq_left.mp hfe])⟩
   map_mul' a b := IdempotentPoset.MaximalSubgroup.ext
     (IsCliffordSemigroup.mul_mul_idem hC f.isIdempotent a.val b.val)
+
 /-- The `StrongSemilatticeBundle` of maximal subgroups $(H_e)_{e \in E(S)}$ of a Clifford
 semigroup $S$. -/
 noncomputable def IsCliffordSemigroup.strongBundle (hC : IsCliffordSemigroup S) :
@@ -558,6 +623,7 @@ noncomputable def IsCliffordSemigroup.strongBundle (hC : IsCliffordSemigroup S) 
     change (a.val * f.val) * g.val = a.val * g.val
     rw [mul_assoc, InverseSemigroup.comm_of_idempotent f.isIdempotent g.isIdempotent,
       IdempotentPoset.le_iff_mul_eq_left.mp h₂])
+
 /-- **Howie's structure theorem for Clifford semigroups**: $S \simeq^* \mathcal{S}(E(S); H_e;
 \varphi_{e,f})$ via $x \mapsto (x x^*, x)$. -/
 noncomputable def IsCliffordSemigroup.mulEquivStrongSemilattice (hC : IsCliffordSemigroup S) :
@@ -588,11 +654,14 @@ noncomputable def IsCliffordSemigroup.mulEquivStrongSemilattice (hC : IsClifford
     change x * y = (x * ((x * star x) * (y * star y))) * (y * ((x * star x) * (y * star y)))
     rw [← IsCliffordSemigroup.mul_mul_idem hC hm x y, ← hC _ hm (x * y), ← hC.mul_star_mul x y,
       InverseSemigroup.mul_star_mul_self]
+
 @[simp, grind =] theorem IsCliffordSemigroup.mulEquivStrongSemilattice_val
     (hC : IsCliffordSemigroup S) (x : S) : (hC.mulEquivStrongSemilattice x).val.val = x := rfl
+
 @[simp, grind =] theorem IsCliffordSemigroup.mulEquivStrongSemilattice_idx
     (hC : IsCliffordSemigroup S) (x : S) :
     (hC.mulEquivStrongSemilattice x).idx.val = x * star x := rfl
+
 /-- Wrapper equipping any `Group G` with its canonical `InverseSemigroup` structure `star = inv`. -/
 @[ext] structure GroupAsInverseSemigroup (G : Type*) where
   /-- Underlying group element. -/
@@ -603,14 +672,17 @@ instance instGroup (G : Type*) [Group G] : Group (GroupAsInverseSemigroup G) whe
   one := ⟨1⟩; one_mul a := GroupAsInverseSemigroup.ext (one_mul a.val)
   mul_one a := GroupAsInverseSemigroup.ext (mul_one a.val)
   inv a := ⟨a.val⁻¹⟩; inv_mul_cancel a := GroupAsInverseSemigroup.ext (inv_mul_cancel a.val)
+
 instance instInverseSemigroup (G : Type*) [Group G] :
     InverseSemigroup (GroupAsInverseSemigroup G) where
   star a := a⁻¹; star_involutive := inv_inv; star_mul := mul_inv_rev
   mul_star_mul_self a := by change a * a⁻¹ * a = a; rw [mul_inv_cancel, one_mul]
   comm_of_idempotent {e f} he hf := by
     rw [mul_left_cancel (he.trans (mul_one e).symm), mul_left_cancel (hf.trans (mul_one f).symm)]
+
 instance instNontrivial (G : Type*) [Nontrivial G] : Nontrivial (GroupAsInverseSemigroup G) :=
   let ⟨a, b, hab⟩ := exists_pair_ne G; ⟨⟨⟨a⟩, ⟨b⟩, fun h ↦ hab (congrArg val h)⟩⟩
+
 /-- Every `GroupAsInverseSemigroup G` is a Clifford semigroup. -/
 theorem isCliffordSemigroup (G : Type*) [Group G] :
     IsCliffordSemigroup (GroupAsInverseSemigroup G) :=
@@ -626,6 +698,7 @@ def StrongSemilatticeBundle.toGroupInverse {Y : Type*} [SemilatticeInf Y]
   map _ _ h := ⟨fun x ↦ ⟨B.map h x.val⟩, fun _ _ ↦ GroupAsInverseSemigroup.ext (map_mul _ _ _)⟩
   map_refl α x := GroupAsInverseSemigroup.ext (B.map_refl α x.val)
   map_comp _ _ _ h₁ h₂ x := GroupAsInverseSemigroup.ext (B.map_comp h₁ h₂ x.val)
+
 /-- Every strong semilattice of groups is a Clifford semigroup. -/
 theorem StrongSemilattice.isCliffordSemigroup_of_group {Y : Type*} [SemilatticeInf Y]
     {G : Y → Type*} [∀ α, Group (G α)] (B : StrongSemilatticeBundle Y G) :
@@ -635,6 +708,7 @@ theorem StrongSemilattice.isCliffordSemigroup_of_group {Y : Type*} [SemilatticeI
       ∀ x : StrongSemilattice B.toGroupInverse, x * star x = star x * x).mpr fun ⟨α, g⟩ ↦ by
     change (⟨α, g⟩ : StrongSemilattice B.toGroupInverse) * ⟨α, g⁻¹⟩ = ⟨α, g⁻¹⟩ * ⟨α, g⟩
     rw [StrongSemilattice.mk_mul_mk, StrongSemilattice.mk_mul_mk, mul_inv_cancel, inv_mul_cancel]
+
 /-- Clifford semigroups are invariant under multiplicative isomorphisms. -/
 theorem IsCliffordSemigroup.of_mulEquiv {T : Type*} [InverseSemigroup T]
     (hS : IsCliffordSemigroup S) (φ : S ≃* T) : IsCliffordSemigroup T := fun e he x ↦ by
@@ -655,6 +729,7 @@ private lemma exists_withOne_mul_ppow (w : S) (n : ℕ+) :
     have h1m : n = 1 + m := PNat.eq (by change (n : ℕ) = 1 + ((n : ℕ) - 1); omega)
     exact ⟨WithOne.coe (ppow w m), by rw [h1m, ppow_add, ppow_one, WithOne.coe_mul],
       by rw [h1m, ppow_add, ppow_comm, ppow_one, WithOne.coe_mul]⟩
+
 /-- **Periodic stability**: every periodic semigroup is stable. -/
 theorem isStable_of_isPeriodic (hS : IsPeriodic S) : IsStable S := fun a b ↦ by
   refine ⟨fun hJ ↦ ⟨greenRLE_mul_right a b, ?_⟩, fun hJ ↦ ⟨greenLLE_mul_left b a, ?_⟩⟩
@@ -696,9 +771,11 @@ theorem isStable_of_isPeriodic (hS : IsPeriodic S) : IsStable S := fun a b ↦ b
         ← WithOne.coe_mul, hn.eq, hiter n]
     obtain ⟨t, _, ht⟩ := exists_withOne_mul_ppow z n; rw [ht, coe_mulWithOneLeft] at hfa
     exact ⟨t * u, by simpa only [WithOne.coe_mul, mul_assoc] using hfa⟩
+
 /-- Every finite semigroup is stable. -/
 theorem isStable_of_finite [Finite S] : IsStable S :=
   isStable_of_isPeriodic (IsPeriodic.of_finite S)
+
 /-- In any stable semigroup, Green's $\mathcal{D}$ and $\mathcal{J}$ relations coincide. -/
 theorem IsStable.greenD_iff_greenJ (hSt : IsStable S) {a b : S} : GreenD a b ↔ GreenJ a b := by
   refine ⟨GreenD.greenJ, fun hJ ↦ ?_⟩
@@ -718,38 +795,48 @@ theorem IsStable.greenD_iff_greenJ (hSt : IsStable S) {a b : S} : GreenD a b ↔
     | coe u₀ =>
       have hc_mul : u₀ * b = c := WithOne.coe_inj.mp ((WithOne.coe_mul u₀ b).trans hc_eq.symm)
       exact hc_mul ▸ (hSt (a := b) (b := u₀)).2 (hc_mul.symm ▸ ⟨hcb_le, hJ.2.trans hac_le⟩)
+
 /-- Relation equality `GreenD = GreenJ` on any stable semigroup. -/
 theorem IsStable.greenD_eq_greenJ (hSt : IsStable S) : (GreenD : S → S → Prop) = GreenJ :=
   funext fun _ ↦ funext fun _ ↦ propext hSt.greenD_iff_greenJ
+
 /-- In any stable semigroup, $x \mathrel{\mathcal{J}} x^2$ implies $x \mathrel{\mathcal{R}} x^2$. -/
 theorem IsStable.greenR_mul_self (hSt : IsStable S) {x : S} (hJ : GreenJ x (x * x)) :
     GreenR x (x * x) := ((hSt (a := x) (b := x)).1 hJ.symm).symm
+
 /-- In any stable semigroup, $x \mathrel{\mathcal{J}} x^2$ implies $x \mathrel{\mathcal{L}} x^2$. -/
 theorem IsStable.greenL_mul_self (hSt : IsStable S) {x : S} (hJ : GreenJ x (x * x)) :
     GreenL x (x * x) := ((hSt (a := x) (b := x)).2 hJ.symm).symm
+
 /-- In any stable semigroup, $x \mathrel{\mathcal{J}} x^2$ implies $x \mathrel{\mathcal{H}} x^2$. -/
 theorem IsStable.greenH_mul_self (hSt : IsStable S) {x : S} (hJ : GreenJ x (x * x)) :
     GreenH x (x * x) := ⟨hSt.greenL_mul_self hJ, hSt.greenR_mul_self hJ⟩
+
 /-- In a stable semigroup, $x \mathrel{\mathcal{J}} x^2 \implies \mathrm{IsSubgroupSet}\, H_x$. -/
 theorem IsStable.isSubgroupSet_greenHClass_of_greenJ_mul_self (hSt : IsStable S) {x : S}
     (hJ : GreenJ x (x * x)) : IsSubgroupSet (greenHClass x) :=
   ((isSubgroupSet_greenHClass_tfae x).out 3 4 :
     x * x ∈ greenHClass x ↔ IsSubgroupSet (greenHClass x)).mp (hSt.greenH_mul_self hJ).symm
+
 /-- In a stable semigroup, $x \mathrel{\mathcal{J}} x^2 \implies \mathrm{MemSubgroup}\, x$. -/
 theorem IsStable.memSubgroup_of_greenJ_mul_self (hSt : IsStable S) {x : S}
     (hJ : GreenJ x (x * x)) : MemSubgroup x :=
   memSubgroup_iff_isSubgroupSet_greenHClass.mpr
     (hSt.isSubgroupSet_greenHClass_of_greenJ_mul_self hJ)
+
 /-- In a finite semigroup, $x \mathrel{\mathcal{J}} x^2 \implies \mathrm{IsSubgroupSet}\, H_x$. -/
 theorem isSubgroupSet_greenHClass_of_finite [Finite S] {x : S} (hJ : GreenJ x (x * x)) :
     IsSubgroupSet (greenHClass x) :=
   isStable_of_finite.isSubgroupSet_greenHClass_of_greenJ_mul_self hJ
+
 /-- In a finite semigroup, $x \mathrel{\mathcal{J}} x^2 \implies \mathrm{MemSubgroup}\, x$. -/
 theorem memSubgroup_of_finite_of_greenJ_mul_self [Finite S] {x : S} (hJ : GreenJ x (x * x)) :
     MemSubgroup x := isStable_of_finite.memSubgroup_of_greenJ_mul_self hJ
+
 /-- Every finite completely simple semigroup is a union of groups. -/
 theorem isUnionOfGroups_of_finite_of_isCompletelySimple [Finite S] (hCS : IsCompletelySimple S) :
     IsUnionOfGroups S := fun x ↦ memSubgroup_of_finite_of_greenJ_mul_self (hCS.isSimple x (x * x))
+
 /-- On any periodic semigroup $S$, aperiodicity is equivalent to being combinatorial. -/
 theorem IsPeriodic.isAperiodic_iff_isCombinatorial (hP : IsPeriodic S) :
     IsAperiodic S ↔ IsCombinatorial S := by
@@ -792,6 +879,7 @@ theorem InverseSemigroup.subsingleton_idempotents_of_forall_isPrimitiveIdempoten
     (by rw [mul_assoc, InverseSemigroup.comm_of_idempotent hf he, ← mul_assoc, he.eq])
     (by rw [← mul_assoc, he.eq])).symm.trans ((hP f hf).2 hef (by rw [mul_assoc, hf.eq])
       (by rw [← mul_assoc, InverseSemigroup.comm_of_idempotent hf he, mul_assoc, hf.eq]))
+
 /-- In a bisimple completely semisimple inverse semigroup, $|E(S)| \le 1$. -/
 theorem InverseSemigroup.subsingleton_idempotents_of_isBisimple_isCompletelySemisimple
     (hBi : IsBisimple S) (hCS : IsCompletelySemisimple S) :
@@ -801,6 +889,7 @@ theorem InverseSemigroup.subsingleton_idempotents_of_isBisimple_isCompletelySemi
     (by rw [mul_assoc, InverseSemigroup.comm_of_idempotent hf he, ← mul_assoc, he.eq])
     (by rw [← mul_assoc, he.eq])).symm.trans (hCS hef hf (hBi (e * f) f) (by rw [mul_assoc, hf.eq])
       (by rw [← mul_assoc, InverseSemigroup.comm_of_idempotent hf he, mul_assoc, hf.eq]))
+
 /-- In a completely simple inverse semigroup, $|E(S)| \le 1$. -/
 theorem InverseSemigroup.subsingleton_idempotents_of_isCompletelySimple
     (hCS : IsCompletelySimple S) :
@@ -837,6 +926,7 @@ theorem InverseSemigroup.subsingleton_idempotents_of_isCompletelySimple
       _ = e := by
         rw [hpe, hpp, InverseSemigroup.comm_of_idempotent hf he, mul_assoc, hf.eq, h_abs f hf]
   exact fun e₁ e₂ he₁ he₂ ↦ (h_eq_e e₁ he₁).trans (h_eq_e e₂ he₂).symm
+
 /-- A nonempty inverse semigroup with at most one idempotent forms a `Group` with inverse `star`. -/
 @[instance_reducible]
 noncomputable def InverseSemigroup.groupOfSubsingletonIdempotents [hNe : Nonempty S]
@@ -862,6 +952,7 @@ theorem exists_nontrivial_clifford_unionOfGroups_stable :
     Nontrivial G ∧ IsCliffordSemigroup G ∧ IsUnionOfGroups G ∧ IsStable G ∧ IsCompletelySimple G :=
   ⟨inferInstance, GroupAsInverseSemigroup.isCliffordSemigroup _, Group.isUnionOfGroups _,
     Group.isStable _, Group.isCompletelySimple _⟩
+
 /-- Negative `[Nontrivial]` witness: `InverseSemigroup.PartialPerm ℕ` is not Clifford. -/
 theorem not_isCliffordSemigroup_partialPerm_nat :
     ¬ IsCliffordSemigroup (InverseSemigroup.PartialPerm ℕ) := fun hC ↦ by
@@ -870,12 +961,14 @@ theorem not_isCliffordSemigroup_partialPerm_nat :
   exact InverseSemigroup.PartialPerm.id0_ne_id1
     ((InverseSemigroup.PartialPerm.ext (PEquiv.single_trans_single 0 1 0)).symm.trans
       (hN.trans (InverseSemigroup.PartialPerm.ext (PEquiv.single_trans_single 1 0 1))))
+
 /-- Negative `[Nontrivial]` witness: `Multiplicative ℕ` is not a union of groups. -/
 theorem not_isUnionOfGroups_multiplicative_nat : ¬ IsUnionOfGroups (Multiplicative ℕ) := fun hU ↦ by
   obtain ⟨e, hHe, he_idem⟩ :=
     memSubgroup_iff_exists_idempotent_greenH.mp (hU (Multiplicative.ofAdd 1))
   have h2 := congrArg Multiplicative.toAdd (isCombinatorial_multiplicative_nat hHe ▸ he_idem.eq)
   change (1 : ℕ) + 1 = 1 at h2; omega
+
 /-- Negative `[Nontrivial]` witness: `FinMonogenic 2 1` is not a union of groups. -/
 theorem not_isUnionOfGroups_finMonogenic_two_one : ¬ IsUnionOfGroups (FinMonogenic 2 1) :=
   fun hU ↦ absurd (congrArg PNat.val

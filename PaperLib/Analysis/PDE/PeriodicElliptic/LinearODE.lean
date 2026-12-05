@@ -78,8 +78,10 @@ variable {T : ℝ} {β : ℝ≥0} {E : Type*} [NormedAddCommGroup E] [NormedSpac
 
 private theorem c2_toHolder_eq (u : PeriodicC2HolderSpace T β E) : u.toHolder = u.toC1.toHolder :=
   PeriodicHolderSpace.ext fun t ↦ by simp
+
 private theorem c2_derivHolder_eq (u : PeriodicC2HolderSpace T β E) :
     u.derivHolder = u.derivC1.toHolder := PeriodicHolderSpace.ext fun t ↦ by simp
+
 private theorem c2_secondDerivHolder_eq (u : PeriodicC2HolderSpace T β E) :
     u.secondDerivHolder = u.derivC1.derivHolder :=
   PeriodicHolderSpace.ext fun t ↦ (u.hasDerivAt_deriv t).unique (by
@@ -197,9 +199,11 @@ private def plusHolder (hT : 0 < T) (hβ : β ≤ 1) (g : PeriodicHolderSpace T 
     (by change MemHolder β (plusFun T g)
         exact (holderWith_of_lipschitzWith hβ (norm_nonneg g) hM hlip).memHolder)
     (periodic_plusFun g)
+
 private theorem plusHolder_apply (hT : 0 < T) (hβ : β ≤ 1) (g : PeriodicHolderSpace T β ℝ)
     (x : ℝ) : plusHolder hT hβ g x = plusFun T g x :=
   PeriodicHolderSpace.ofBoundedContinuousFunction_apply _ _ _ x
+
 private theorem norm_plusHolder_le (hT : 0 < T) (hβ : β ≤ 1) (g : PeriodicHolderSpace T β ℝ) :
     ‖plusHolder hT hβ g‖ ≤ 3 * ‖g‖ := by
   have hM : ∀ x, ‖plusFun T g x‖ ≤ ‖g‖ := fun x ↦ by
@@ -218,6 +222,7 @@ private def plusC1 (hT : 0 < T) (hβ : β ≤ 1) (g : PeriodicHolderSpace T β �
     convert hasDerivAt_plusFun hT g x using 1
     · exact funext (plusHolder_apply hT hβ g)
     · rw [PeriodicHolderSpace.sub_apply, plusHolder_apply]⟩
+
 private theorem plusC1_apply (hT : 0 < T) (hβ : β ≤ 1) (g : PeriodicHolderSpace T β ℝ) (x : ℝ) :
     plusC1 hT hβ g x = plusFun T g x := plusHolder_apply hT hβ g x
 
@@ -252,15 +257,18 @@ def firstOrderPlusInvL (hT : 0 < T) (hβ : β ≤ 1) :
     firstOrderPlusInvL hT hβ g x =
       (Real.exp T - 1)⁻¹ * ∫ t in (0 : ℝ)..T, Real.exp t * g (x + t) := by
   exact plusC1_apply hT hβ g x
+
 /-- Operator norm bound `‖firstOrderPlusInvL hT hβ‖ ≤ 7`. -/
 theorem norm_firstOrderPlusInvL_le (hT : 0 < T) (hβ : β ≤ 1) :
     ‖firstOrderPlusInvL (T := T) (β := β) hT hβ‖ ≤ 7 :=
   LinearMap.mkContinuous_norm_le _ (by norm_num) _
+
 /-- Right-inverse ODE identity for `firstOrderPlusInvL`: `p' + p = g`. -/
 theorem derivHolder_add_toHolder_firstOrderPlusInvL (hT : 0 < T) (hβ : β ≤ 1)
     (g : PeriodicHolderSpace T β ℝ) :
     (firstOrderPlusInvL hT hβ g).derivHolder + (firstOrderPlusInvL hT hβ g).toHolder = g := by
   change (g - plusHolder hT hβ g) + plusHolder hT hβ g = g; exact sub_add_cancel g _
+
 /-- Left-inverse identity for `firstOrderPlusInvL`: `R₊(p' + p) = p`. -/
 theorem firstOrderPlusInvL_derivHolder_add_toHolder (hT : 0 < T) (hβ : β ≤ 1)
     (p : PeriodicC1HolderSpace T β ℝ) :
@@ -287,11 +295,13 @@ theorem firstOrderPlusInvL_derivHolder_add_toHolder (hT : 0 < T) (hβ : β ≤ 1
 def firstOrderMinusInvL (hT : 0 < T) (hβ : β ≤ 1) :
     PeriodicHolderSpace T β ℝ →L[ℝ] PeriodicC1HolderSpace T β ℝ :=
   PeriodicC1HolderSpace.reflectL.comp ((firstOrderPlusInvL hT hβ).comp PeriodicHolderSpace.reflectL)
+
 /-- Defining reflection factorization of `firstOrderMinusInvL`. -/
 theorem firstOrderMinusInvL_def (hT : 0 < T) (hβ : β ≤ 1) :
     firstOrderMinusInvL (T := T) (β := β) hT hβ =
       PeriodicC1HolderSpace.reflectL.comp
         ((firstOrderPlusInvL hT hβ).comp PeriodicHolderSpace.reflectL) := by rfl
+
 @[simp, grind =] theorem firstOrderMinusInvL_apply (hT : 0 < T) (hβ : β ≤ 1)
     (p : PeriodicHolderSpace T β ℝ) (x : ℝ) :
     firstOrderMinusInvL hT hβ p x =
@@ -300,6 +310,7 @@ theorem firstOrderMinusInvL_def (hT : 0 < T) (hβ : β ≤ 1) :
     PeriodicC1HolderSpace.reflectL_apply, firstOrderPlusInvL_apply]
   congr 1; refine intervalIntegral.integral_congr fun t _ ↦ ?_
   rw [PeriodicHolderSpace.reflectL_apply p (-x + t), show -(-x + t) = x - t by ring]
+
 /-- Operator norm bound `‖firstOrderMinusInvL hT hβ‖ ≤ 7`. -/
 theorem norm_firstOrderMinusInvL_le (hT : 0 < T) (hβ : β ≤ 1) :
     ‖firstOrderMinusInvL (T := T) (β := β) hT hβ‖ ≤ 7 := by
@@ -312,6 +323,7 @@ theorem norm_firstOrderMinusInvL_le (hT : 0 < T) (hβ : β ≤ 1) :
     _ ≤ 7 * ‖p‖ := by
         rw [PeriodicHolderSpace.norm_reflectL]
         exact mul_le_mul_of_nonneg_right (norm_firstOrderPlusInvL_le hT hβ) (norm_nonneg p)
+
 /-- ODE identity for `firstOrderMinusInvL`: `h - h' = p`. -/
 theorem toHolder_sub_derivHolder_firstOrderMinusInvL (hT : 0 < T) (hβ : β ≤ 1)
     (p : PeriodicHolderSpace T β ℝ) :
@@ -320,6 +332,7 @@ theorem toHolder_sub_derivHolder_firstOrderMinusInvL (hT : 0 < T) (hβ : β ≤ 
     PeriodicC1HolderSpace.toHolder_reflectL, PeriodicC1HolderSpace.derivHolder_reflectL,
     sub_neg_eq_add, add_comm, ← map_add, derivHolder_add_toHolder_firstOrderPlusInvL,
     PeriodicHolderSpace.reflectL_reflectL]
+
 /-- Left-inverse identity for `firstOrderMinusInvL`: `R₋(h - h') = h`. -/
 theorem firstOrderMinusInvL_toHolder_sub_derivHolder (hT : 0 < T) (hβ : β ≤ 1)
     (h : PeriodicC1HolderSpace T β ℝ) :
@@ -335,6 +348,7 @@ theorem firstOrderMinusInvL_toHolder_sub_derivHolder (hT : 0 < T) (hβ : β ≤ 
 private def screenedInvToC1L (hT : 0 < T) (hβ : β ≤ 1) :
     PeriodicHolderSpace T β ℝ →L[ℝ] PeriodicC1HolderSpace T β ℝ :=
   (firstOrderMinusInvL hT hβ).comp (PeriodicC1HolderSpace.toHolderL.comp (firstOrderPlusInvL hT hβ))
+
 private theorem screenedInv_compat (hT : 0 < T) (hβ : β ≤ 1) (g : PeriodicHolderSpace T β ℝ) :
     (screenedInvToC1L hT hβ g).derivHolder =
       (screenedInvToC1L hT hβ g - firstOrderPlusInvL hT hβ g).toHolder := by
@@ -364,22 +378,26 @@ def screenedPeriodicInvL (hT : 0 < T) (hβ : β ≤ 1) :
       rw [c2_secondDerivHolder_eq]
       simpa [u] using (PeriodicC1HolderSpace.derivL.comp
         (screenedInvToC1L hT hβ - firstOrderPlusInvL hT hβ)).le_opNorm g
+
 @[simp] theorem screenedPeriodicInvL_toC1 (hT : 0 < T) (hβ : β ≤ 1)
     (g : PeriodicHolderSpace T β ℝ) :
     (screenedPeriodicInvL hT hβ g).toC1 =
       firstOrderMinusInvL hT hβ (firstOrderPlusInvL hT hβ g).toHolder := by
   change screenedInvToC1L hT hβ g = _; simp [screenedInvToC1L]
+
 @[simp] theorem screenedPeriodicInvL_derivC1 (hT : 0 < T) (hβ : β ≤ 1)
     (g : PeriodicHolderSpace T β ℝ) :
     (screenedPeriodicInvL hT hβ g).derivC1 =
       firstOrderMinusInvL hT hβ (firstOrderPlusInvL hT hβ g).toHolder -
         firstOrderPlusInvL hT hβ g := by
   change screenedInvToC1L hT hβ g - firstOrderPlusInvL hT hβ g = _; simp [screenedInvToC1L]
+
 @[simp, grind =] theorem screenedPeriodicInvL_apply (hT : 0 < T) (hβ : β ≤ 1)
     (g : PeriodicHolderSpace T β ℝ) (x : ℝ) :
     screenedPeriodicInvL hT hβ g x =
       firstOrderMinusInvL hT hβ (firstOrderPlusInvL hT hβ g).toHolder x := by
   rw [← PeriodicC2HolderSpace.toC1_apply, screenedPeriodicInvL_toC1]
+
 /-- Right-inverse identity `(-∂_xx + 1) ∘ screenedPeriodicInvL = id`. -/
 theorem screenedOp_comp_screenedPeriodicInvL (hT : 0 < T) (hβ : β ≤ 1) :
     (-PeriodicC2HolderSpace.secondDerivL + PeriodicC2HolderSpace.toHolderL :
@@ -402,6 +420,7 @@ theorem screenedOp_comp_screenedPeriodicInvL (hT : 0 < T) (hβ : β ≤ 1) :
   simp only [PeriodicHolderSpace.sub_apply, PeriodicHolderSpace.add_apply,
     PeriodicC1HolderSpace.toHolder_apply] at hpt1 hpt0 hpt2
   rw [hpt2, screenedPeriodicInvL_apply]; linarith
+
 /-- Left-inverse identity `screenedPeriodicInvL ∘ (-∂_xx + 1) = id`. -/
 theorem screenedPeriodicInvL_comp_screenedOp (hT : 0 < T) (hβ : β ≤ 1) :
     (screenedPeriodicInvL hT hβ).comp
@@ -435,19 +454,24 @@ def screenedPeriodicCLE (hT : 0 < T) (hβ : β ≤ 1) :
       DFunLike.congr_fun (screenedPeriodicInvL_comp_screenedOp hT hβ) u)
     (fun g ↦ by simpa [ContinuousLinearMap.comp_apply] using
       DFunLike.congr_fun (screenedOp_comp_screenedPeriodicInvL hT hβ) g)
+
 /-- Defining forward CLM of `screenedPeriodicCLE`. -/
 theorem screenedPeriodicCLE_def (hT : 0 < T) (hβ : β ≤ 1) :
     (screenedPeriodicCLE (T := T) (β := β) hT hβ).toContinuousLinearMap =
       -PeriodicC2HolderSpace.secondDerivL + PeriodicC2HolderSpace.toHolderL := by rfl
+
 @[simp, grind =] theorem screenedPeriodicCLE_apply (hT : 0 < T) (hβ : β ≤ 1)
     (u : PeriodicC2HolderSpace T β ℝ) :
     screenedPeriodicCLE hT hβ u = -u.secondDerivHolder + u.toHolder := by simp [screenedPeriodicCLE]
+
 @[simp, grind =] theorem screenedPeriodicCLE_symm_apply (hT : 0 < T) (hβ : β ≤ 1)
     (g : PeriodicHolderSpace T β ℝ) :
     (screenedPeriodicCLE hT hβ).symm g = screenedPeriodicInvL hT hβ g := by rfl
+
 @[simp] theorem screenedPeriodicCLE_symm_toContinuousLinearMap (hT : 0 < T) (hβ : β ≤ 1) :
     (screenedPeriodicCLE (T := T) (β := β) hT hβ).symm.toContinuousLinearMap =
       screenedPeriodicInvL hT hβ := by rfl
+
 /-- Inverse characterization for `screenedPeriodicCLE`: `(1 - ∂_xx)⁻¹ g = u` iff
 `-u.secondDerivHolder + u.toHolder = g`. -/
 theorem screenedPeriodicCLE_symm_eq_iff (hT : 0 < T) (hβ : β ≤ 1)
@@ -503,6 +527,7 @@ theorem periodic_ge_of_elliptic_ge {T m : ℝ} {u u' u'' b c : ℝ → ℝ}
     (b := b) (c := c) hT (fun y ↦ by simp [hper y]) (fun y ↦ ⟨(hu y).1.neg, (hu y).2.neg⟩)
     hc (fun y ↦ by simp only [Pi.neg_apply]; linarith [hge y]) x
   simp only [Pi.neg_apply] at hneg; linarith
+
 /-- **1D periodic elliptic uniqueness**: if `u` is `T`-periodic (`0 < T`), twice differentiable,
 `c > 0` everywhere, and `-u'' + b u' + c u = 0` everywhere, then `u = 0` everywhere. -/
 theorem periodic_eq_zero_of_elliptic_eq_zero {T : ℝ} {u u' u'' b c : ℝ → ℝ}
@@ -512,6 +537,7 @@ theorem periodic_eq_zero_of_elliptic_eq_zero {T : ℝ} {u u' u'' b c : ℝ → �
   le_antisymm
     (periodic_le_of_elliptic_le hT hper hu hc (fun y ↦ by rw [heq y, zero_mul]) x)
     (periodic_ge_of_elliptic_ge hT hper hu hc (fun y ↦ by rw [heq y, zero_mul]) x)
+
 /-- **1D periodic elliptic supremum estimate**: if `0 < T`, `0 < c₀ ≤ c x` everywhere, and
 `|-u'' x + b x * u' x + c x * u x| ≤ M` everywhere, then `|u x| ≤ M / c₀` everywhere. -/
 theorem periodic_abs_le_of_elliptic_le {T c₀ M : ℝ} {u u' u'' b c : ℝ → ℝ}
@@ -540,6 +566,7 @@ theorem periodicC2_le_of_elliptic_le {T M : ℝ} {β : ℝ≥0}
     (x : ℝ) : u x ≤ M :=
   periodic_le_of_elliptic_le hT u.periodic (fun y ↦ ⟨u.hasDerivAt y, u.hasDerivAt_deriv y⟩)
     hc hle x
+
 /-- `PeriodicC2HolderSpace` minimum principle: `m c ≤ -u'' + b u' + c u` with `c > 0` implies
 `m ≤ u` everywhere. -/
 theorem periodicC2_ge_of_elliptic_ge {T m : ℝ} {β : ℝ≥0}
@@ -548,6 +575,7 @@ theorem periodicC2_ge_of_elliptic_ge {T m : ℝ} {β : ℝ≥0}
     (x : ℝ) : m ≤ u x :=
   periodic_ge_of_elliptic_ge hT u.periodic (fun y ↦ ⟨u.hasDerivAt y, u.hasDerivAt_deriv y⟩)
     hc hge x
+
 /-- `PeriodicC2HolderSpace` elliptic uniqueness: `-u'' + b u' + c u = 0` with `c > 0` implies
 `u = 0`. -/
 theorem periodicC2_eq_zero_of_elliptic_eq_zero {T : ℝ} {β : ℝ≥0}
@@ -556,6 +584,7 @@ theorem periodicC2_eq_zero_of_elliptic_eq_zero {T : ℝ} {β : ℝ≥0}
   PeriodicC2HolderSpace.ext fun x ↦
     periodic_eq_zero_of_elliptic_eq_zero hT u.periodic
       (fun y ↦ ⟨u.hasDerivAt y, u.hasDerivAt_deriv y⟩) hc heq x
+
 /-- `PeriodicC2HolderSpace` supremum estimate: `c₀ ≤ c x` (`0 < c₀`) and
 `|-u'' + b u' + c u| ≤ M` imply `|u x| ≤ M / c₀`. -/
 theorem periodicC2_abs_le_of_elliptic_le {T c₀ M : ℝ} {β : ℝ≥0}
@@ -683,6 +712,7 @@ private theorem isCompactOperator_periodicC1_toHolderL_one {T : ℝ} {E : Type*}
     PeriodicC1HolderSpace.toHolderL_apply, PeriodicC1HolderSpace.toHolder_sub,
     PeriodicHolderSpace.norm_def]
   exact (add_lt_add_of_lt_of_le hsup₀ hhold_uv).trans (by linarith)
+
 private theorem isCompactOperator_periodicC2_toC1L_of_toHolderL {T : ℝ} {β : ℝ≥0} {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (hC1 : IsCompactOperator (PeriodicC1HolderSpace.toHolderL (T := T) (β := β) (E := E))) :
@@ -729,6 +759,7 @@ private theorem isCompactOperator_periodicC2_toC1L_of_toHolderL {T : ℝ} {β : 
   have d1 : dist (PeriodicC2HolderSpace.toC1L u).derivHolder hex.choose.derivHolder < ε / 2 :=
     (dist_triangle_right _ _ y₁).trans_lt (by linarith [mem_ball.1 hy₁, mem_ball.1 hc1])
   rw [dist_eq_norm] at d0 d1; linarith
+
 /-- Compact embedding `C_T^{1,β}(ℝ, E) ↪ C_T^{0,β}(ℝ, E)` for `0 < T`, `β ≤ 1`, and proper `E`. -/
 theorem isCompactOperator_periodicC1_toHolderL {T : ℝ} {β : ℝ≥0} {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E] (hT : 0 < T) (hβ : β ≤ 1) :
@@ -736,6 +767,7 @@ theorem isCompactOperator_periodicC1_toHolderL {T : ℝ} {β : ℝ≥0} {E : Typ
   rcases lt_or_eq_of_le hβ with hlt | rfl
   · exact PeriodicC1HolderSpace.isCompactOperator_toHolderL hT hlt
   · exact isCompactOperator_periodicC1_toHolderL_one hT
+
 /-- Compact embedding `C_T^{2,β}(ℝ, E) ↪ C_T^{1,β}(ℝ, E)` for `0 < T`, `β ≤ 1`, and proper `E`. -/
 theorem isCompactOperator_periodicC2_toC1L {T : ℝ} {β : ℝ≥0} {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E] (hT : 0 < T) (hβ : β ≤ 1) :
@@ -768,11 +800,13 @@ theorem periodicEllipticOpL_def (b c : PeriodicHolderSpace T β ℝ) :
           (PeriodicC1HolderSpace.derivL.comp PeriodicC2HolderSpace.toC1L) +
         (ContinuousLinearMap.mul ℝ (PeriodicHolderSpace T β ℝ) c).comp
           PeriodicC2HolderSpace.toHolderL := by rfl
+
 @[simp, grind =] theorem periodicEllipticOpL_apply (b c : PeriodicHolderSpace T β ℝ)
     (u : PeriodicC2HolderSpace T β ℝ) :
     periodicEllipticOpL b c u =
       -u.secondDerivHolder + b * u.toC1.derivHolder + c * u.toHolder := by
   simp [periodicEllipticOpL_def]
+
 /-- Pointwise evaluation of `periodicEllipticOpL b c u` at `x : ℝ`. -/
 theorem periodicEllipticOpL_eval (b c : PeriodicHolderSpace T β ℝ)
     (u : PeriodicC2HolderSpace T β ℝ) (x : ℝ) :
@@ -784,6 +818,7 @@ private def periodicEllipticPerturbL (b c : PeriodicHolderSpace T β ℝ) :
   (ContinuousLinearMap.mul ℝ (PeriodicHolderSpace T β ℝ) b).comp PeriodicC1HolderSpace.derivL +
     (ContinuousLinearMap.mul ℝ (PeriodicHolderSpace T β ℝ) (c - 1)).comp
       PeriodicC1HolderSpace.toHolderL
+
 private theorem periodicEllipticOpL_eq_screened_add (b c : PeriodicHolderSpace T β ℝ) :
     periodicEllipticOpL b c =
       (-PeriodicC2HolderSpace.secondDerivL + PeriodicC2HolderSpace.toHolderL) +
@@ -799,6 +834,7 @@ private theorem periodicEllipticOpL_eq_screened_add (b c : PeriodicHolderSpace T
     PeriodicC2HolderSpace.toHolder_apply, PeriodicC1HolderSpace.toHolder_apply,
     PeriodicC2HolderSpace.toC1_apply, u.toC1_derivHolder_eq, PeriodicC2HolderSpace.derivC1_apply]
   ring
+
 private theorem periodicEllipticOpL_comp_screenedPeriodicInvL_eq
     (hT : 0 < T) (hβ : β ≤ 1) (b c : PeriodicHolderSpace T β ℝ) :
     (periodicEllipticOpL b c).comp (screenedPeriodicInvL hT hβ) =
@@ -816,6 +852,7 @@ theorem isCompactOperator_periodicEllipticOpL_comp_screenedPeriodicInvL_sub_one
   rw [periodicEllipticOpL_comp_screenedPeriodicInvL_eq hT hβ b c, add_sub_cancel_left]
   exact ((isCompactOperator_periodicC2_toC1L hT hβ).comp_clm
     (screenedPeriodicInvL hT hβ)).clm_comp (periodicEllipticPerturbL b c)
+
 /-- Parametrix decomposition `(periodicEllipticOpL b c).comp (screenedPeriodicInvL hT hβ) = 1 + K`
 with `K` a compact operator on `PeriodicHolderSpace T β ℝ`. -/
 theorem exists_isCompactOperator_periodicEllipticOpL_comp_screenedPeriodicInvL
@@ -827,6 +864,7 @@ theorem exists_isCompactOperator_periodicEllipticOpL_comp_screenedPeriodicInvL
     ((isCompactOperator_periodicC2_toC1L hT hβ).comp_clm
       (screenedPeriodicInvL hT hβ)).clm_comp (periodicEllipticPerturbL b c),
     periodicEllipticOpL_comp_screenedPeriodicInvL_eq hT hβ b c⟩
+
 /-- `(periodicEllipticOpL b c).comp (screenedPeriodicInvL hT hβ)` is a Fredholm operator. -/
 theorem isFredholm_periodicEllipticOpL_comp_screenedPeriodicInvL
     (hT : 0 < T) (hβ : β ≤ 1) (b c : PeriodicHolderSpace T β ℝ) :
@@ -834,6 +872,7 @@ theorem isFredholm_periodicEllipticOpL_comp_screenedPeriodicInvL
   obtain ⟨K, hK, heq⟩ :=
     exists_isCompactOperator_periodicEllipticOpL_comp_screenedPeriodicInvL hT hβ b c
   rw [heq]; exact TauCeti.isFredholm_one_add hK
+
 /-- `(periodicEllipticOpL b c).comp (screenedPeriodicInvL hT hβ)` has Fredholm index `0`. -/
 theorem index_periodicEllipticOpL_comp_screenedPeriodicInvL
     (hT : 0 < T) (hβ : β ≤ 1) (b c : PeriodicHolderSpace T β ℝ) :
@@ -841,6 +880,7 @@ theorem index_periodicEllipticOpL_comp_screenedPeriodicInvL
   obtain ⟨K, hK, heq⟩ :=
     exists_isCompactOperator_periodicEllipticOpL_comp_screenedPeriodicInvL hT hβ b c
   rw [heq]; exact ContinuousLinearMap.index_one_add_eq_zero hK
+
 /-- Every 1D periodic variable-coefficient operator `periodicEllipticOpL b c` (`0 < T`, `β ≤ 1`)
 is Fredholm. -/
 theorem isFredholm_periodicEllipticOpL (hT : 0 < T) (hβ : β ≤ 1)
@@ -854,6 +894,7 @@ theorem isFredholm_periodicEllipticOpL (hT : 0 < T) (hβ : β ≤ 1)
     ContinuousLinearMap.ext fun u ↦
       congrArg (periodicEllipticOpL b c) ((screenedPeriodicCLE hT hβ).symm_apply_apply u)
   rwa [hid] at hcomp
+
 /-- Every 1D periodic variable-coefficient operator `periodicEllipticOpL b c` (`0 < T`, `β ≤ 1`)
 has Fredholm index `0`. -/
 theorem index_periodicEllipticOpL (hT : 0 < T) (hβ : β ≤ 1)
@@ -861,12 +902,14 @@ theorem index_periodicEllipticOpL (hT : 0 < T) (hβ : β ≤ 1)
   have hidx := index_periodicEllipticOpL_comp_screenedPeriodicInvL hT hβ b c
   rwa [← screenedPeriodicCLE_symm_toContinuousLinearMap hT hβ,
     ContinuousLinearMap.index_comp_equiv] at hidx
+
 /-- Injectivity of `periodicEllipticOpL b c` when `0 < T` and `0 < c x` everywhere. -/
 theorem injective_periodicEllipticOpL (hT : 0 < T) {b c : PeriodicHolderSpace T β ℝ}
     (hc : ∀ x, 0 < c x) : Function.Injective (periodicEllipticOpL b c) := by
   refine (injective_iff_map_eq_zero _).mpr fun u hu ↦ ?_
   refine periodicC2_eq_zero_of_elliptic_eq_zero hT (b := b) hc fun x ↦ ?_
   rw [← periodicEllipticOpL_eval b c u x, hu, PeriodicHolderSpace.zero_apply]
+
 /-- Invertibility of `periodicEllipticOpL b c` (`ContinuousLinearMap.IsInvertible`) when
 `0 < T`, `β ≤ 1`, and `0 < c x` everywhere. -/
 theorem isInvertible_periodicEllipticOpL (hT : 0 < T) (hβ : β ≤ 1)
@@ -885,29 +928,35 @@ def periodicEllipticOpCLE (hT : 0 < T) (hβ : β ≤ 1) {c₀ : ℝ} (hc₀ : 0 
     isInvertible_periodicEllipticOpL hT hβ fun x ↦ hc₀.trans_le (hc x)
   ContinuousLinearEquiv.equivOfInverse (periodicEllipticOpL b c) (periodicEllipticOpL b c).inverse
     (fun u ↦ hinv.inverse_apply_self u) (fun g ↦ hinv.self_apply_inverse g)
+
 /-- Defining forward CLM of `periodicEllipticOpCLE`. -/
 theorem periodicEllipticOpCLE_def (hT : 0 < T) (hβ : β ≤ 1) {c₀ : ℝ} (hc₀ : 0 < c₀)
     (b c : PeriodicHolderSpace T β ℝ) (hc : ∀ x, c₀ ≤ c x) :
     (periodicEllipticOpCLE hT hβ hc₀ b c hc).toContinuousLinearMap = periodicEllipticOpL b c := by
   rfl
+
 @[simp, grind =] theorem periodicEllipticOpCLE_apply (hT : 0 < T) (hβ : β ≤ 1) {c₀ : ℝ}
     (hc₀ : 0 < c₀) (b c : PeriodicHolderSpace T β ℝ) (hc : ∀ x, c₀ ≤ c x)
     (u : PeriodicC2HolderSpace T β ℝ) :
     periodicEllipticOpCLE hT hβ hc₀ b c hc u = periodicEllipticOpL b c u := by rfl
+
 @[simp, grind =] theorem periodicEllipticOpCLE_symm_apply (hT : 0 < T) (hβ : β ≤ 1) {c₀ : ℝ}
     (hc₀ : 0 < c₀) (b c : PeriodicHolderSpace T β ℝ) (hc : ∀ x, c₀ ≤ c x)
     (g : PeriodicHolderSpace T β ℝ) :
     (periodicEllipticOpCLE hT hβ hc₀ b c hc).symm g = (periodicEllipticOpL b c).inverse g := by rfl
+
 @[simp] theorem periodicEllipticOpCLE_symm_toContinuousLinearMap (hT : 0 < T) (hβ : β ≤ 1)
     {c₀ : ℝ} (hc₀ : 0 < c₀) (b c : PeriodicHolderSpace T β ℝ) (hc : ∀ x, c₀ ≤ c x) :
     (periodicEllipticOpCLE hT hβ hc₀ b c hc).symm.toContinuousLinearMap =
       (periodicEllipticOpL b c).inverse := by rfl
+
 /-- Inverse characterization for `periodicEllipticOpCLE`: `L⁻¹ g = u` iff `L u = g`. -/
 theorem periodicEllipticOpCLE_symm_eq_iff (hT : 0 < T) (hβ : β ≤ 1) {c₀ : ℝ} (hc₀ : 0 < c₀)
     (b c : PeriodicHolderSpace T β ℝ) (hc : ∀ x, c₀ ≤ c x) (g : PeriodicHolderSpace T β ℝ)
     (u : PeriodicC2HolderSpace T β ℝ) :
     (periodicEllipticOpCLE hT hβ hc₀ b c hc).symm g = u ↔ periodicEllipticOpL b c u = g := by
   rw [(periodicEllipticOpCLE hT hβ hc₀ b c hc).symm_apply_eq, periodicEllipticOpCLE_apply, eq_comm]
+
 /-- Uniform supremum estimate for `(periodicEllipticOpCLE ...).symm`:
 `‖((periodicEllipticOpCLE ...).symm g).toHolder.toBoundedContinuousFunction‖ ≤
 ‖g.toBoundedContinuousFunction‖ / c₀`. -/
@@ -946,6 +995,7 @@ theorem screenedPeriodicCLE_symm_cos {β : ℝ≥0} (hβ : β ≤ 1) :
     PeriodicC2HolderSpace.smul_apply, smul_eq_mul, Nat.cast_one, one_pow, neg_smul,
     PeriodicC2HolderSpace.cosModeC2L_apply, PeriodicHolderSpace.cosModeL_apply]
   ring
+
 /-- Sharpness witness: at `b = 0, c = 0`, `PeriodicC2HolderSpace.const 1 ≠ 0` lies in the kernel
 of `periodicEllipticOpL 0 0`, showing strict positivity `0 < c₀` cannot be relaxed to `0 ≤ c₀`. -/
 theorem not_injective_periodicEllipticOpL_zero_zero {T : ℝ} {β : ℝ≥0} :
@@ -964,6 +1014,7 @@ theorem not_injective_periodicEllipticOpL_zero_zero {T : ℝ} {β : ℝ≥0} :
         funext h1, deriv_const]
     rw [periodicEllipticOpL_eval]; simp [h1 x, h2]
   exact ⟨hne, hop, fun hinj ↦ hne (hinj (hop.trans (map_zero _).symm))⟩
+
 /-- Sharpness witness for surjectivity: when `0 < T`, at `b = 0, c = 0`, the constant function `1`
 does not belong to the range of `periodicEllipticOpL 0 0`, so `periodicEllipticOpL 0 0` is not
 surjective. -/

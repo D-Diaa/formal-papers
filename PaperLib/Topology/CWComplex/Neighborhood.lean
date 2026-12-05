@@ -45,19 +45,26 @@ variable {X : Type*} [TopologicalSpace X] {C : Set X} [CWComplex C]
 
 /-- Two cells in `FacePoset C` are *adjacent* if their closed cells intersect. -/
 def Adjacent (σ₁ σ₂ : FacePoset C) : Prop := (σ₁.closedCell ∩ σ₂.closedCell).Nonempty
+
 theorem adjacent_def (σ₁ σ₂ : FacePoset C) :
     σ₁.Adjacent σ₂ ↔ (σ₁.closedCell ∩ σ₂.closedCell).Nonempty := Iff.rfl
+
 @[simp] theorem adjacent_self (σ : FacePoset C) : σ.Adjacent σ := by
   rw [adjacent_def, inter_self, closedCell_def];
     exact RelCWComplex.closedCell_nonempty σ.dim σ.index
+
 @[symm] theorem Adjacent.symm {σ₁ σ₂ : FacePoset C} (h : σ₁.Adjacent σ₂) : σ₂.Adjacent σ₁ := by
   rwa [adjacent_def, inter_comm]
+
 theorem adjacent_comm (σ₁ σ₂ : FacePoset C) : σ₁.Adjacent σ₂ ↔ σ₂.Adjacent σ₁ :=
   ⟨Adjacent.symm, Adjacent.symm⟩
+
 theorem Adjacent.mono_left {σ₁ σ₁' σ₂ : FacePoset C} (h : σ₁ ≤ σ₁') (hadj : σ₁.Adjacent σ₂) :
     σ₁'.Adjacent σ₂ := hadj.mono (inter_subset_inter_left _ (le_iff.mp h))
+
 theorem Adjacent.mono_right {σ₁ σ₂ σ₂' : FacePoset C} (h : σ₂ ≤ σ₂') (hadj : σ₁.Adjacent σ₂) :
     σ₁.Adjacent σ₂' := hadj.mono (inter_subset_inter_right _ (le_iff.mp h))
+
 theorem adjacent_of_le {σ₁ σ₂ : FacePoset C} (h : σ₁ ≤ σ₂) : σ₁.Adjacent σ₂ :=
   (adjacent_self σ₁).mono_right h
 
@@ -100,18 +107,23 @@ variable {X : Type*} [TopologicalSpace X] {C : Set X} [CWComplex C]
 
 /-- Cell membership predicate for a subcomplex `L : Subcomplex C`. -/
 def MemCell (L : Subcomplex C) (σ : FacePoset C) : Prop := σ.index ∈ L.I σ.dim
+
 theorem memCell_def (L : Subcomplex C) (σ : FacePoset C) :
     L.MemCell σ ↔ σ.index ∈ L.I σ.dim := Iff.rfl
+
 theorem MemCell.mono {L₁ L₂ : Subcomplex C} (hL : L₁ ≤ L₂) {σ : FacePoset C}
     (hσ : L₁.MemCell σ) : L₂.MemCell σ := le_iff_I_subset.mp hL σ.dim hσ
+
 theorem le_iff_memCell {L₁ L₂ : Subcomplex C} :
     L₁ ≤ L₂ ↔ ∀ σ : FacePoset C, L₁.MemCell σ → L₂.MemCell σ :=
   le_iff_I_subset.trans ⟨fun h σ hσ ↦ h σ.dim hσ, fun h n i hi ↦ h ⟨n, i⟩ hi⟩
 
 @[simp, grind =] theorem memCell_sup (L₁ L₂ : Subcomplex C) (σ : FacePoset C) :
     (L₁ ⊔ L₂).MemCell σ ↔ L₁.MemCell σ ∨ L₂.MemCell σ := Iff.rfl
+
 @[simp, grind =] theorem memCell_inf (L₁ L₂ : Subcomplex C) (σ : FacePoset C) :
     (L₁ ⊓ L₂).MemCell σ ↔ L₁.MemCell σ ∧ L₂.MemCell σ := Iff.rfl
+
 @[simp] theorem not_memCell_bot (σ : FacePoset C) : ¬ (⊥ : Subcomplex C).MemCell σ := by
   simp [memCell_def]
 
@@ -120,23 +132,28 @@ variable [T2Space X]
 
 @[simp, grind =] theorem memCell_iSup {ι : Sort*} (L : ι → Subcomplex C) (σ : FacePoset C) :
     (⨆ i, L i).MemCell σ ↔ ∃ i, (L i).MemCell σ := by simp only [memCell_def, iSup_I, mem_iUnion]
+
 @[simp] theorem memCell_top (σ : FacePoset C) : (⊤ : Subcomplex C).MemCell σ := by
   simp [memCell_def]
 
 /-- Canonical lift of a cell `σ` belonging to `L` to `FacePoset (L : Set X)`. -/
 @[reducible] def toSubcomplexFace (L : Subcomplex C) (σ : FacePoset C) (h : L.MemCell σ) :
     FacePoset (L : Set X) := ⟨σ.dim, ⟨σ.index, h⟩⟩
+
 private lemma toSubcomplexFace_congr (L : Subcomplex C) {σ τ : FacePoset C} (hστ : σ = τ)
     (hσ : L.MemCell σ) (hτ : L.MemCell τ) : L.toSubcomplexFace σ hσ = L.toSubcomplexFace τ hτ := by
   subst hστ; rfl
+
 @[grind =] theorem facePosetEmbedding_toSubcomplexFace (L : Subcomplex C)
     (σ : FacePoset C) (h : L.MemCell σ) :
     L.facePosetEmbedding (L.toSubcomplexFace σ h) = σ := by rw [facePosetEmbedding_apply]
+
 @[grind =] theorem toSubcomplexFace_facePosetEmbedding (L : Subcomplex C)
     (σ : FacePoset (L : Set X)) : L.toSubcomplexFace (L.facePosetEmbedding σ)
       (by rw [memCell_def, facePosetEmbedding_apply]; exact σ.index.2) = σ := by
   refine (toSubcomplexFace_congr L (L.facePosetEmbedding_apply σ) _ σ.index.2).trans ?_
   rcases σ with ⟨n, ⟨i, hi⟩⟩; rfl
+
 lemma memCell_facePosetEmbedding (L : Subcomplex C) (σ : FacePoset (L : Set X)) :
     L.MemCell (L.facePosetEmbedding σ) := by
   rw [memCell_def, facePosetEmbedding_apply]; exact σ.index.2
@@ -174,10 +191,13 @@ def mapSubcomplex (L : Subcomplex C) : Subcomplex (L : Set X) →o Subcomplex C 
 
 @[simp, norm_cast, grind =] theorem coe_mapSubcomplex (L : Subcomplex C)
     (E : Subcomplex (L : Set X)) : (L.mapSubcomplex E : Set X) = E := rfl
+
 @[simp, grind =] theorem mapSubcomplex_I (L : Subcomplex C) (E : Subcomplex (L : Set X)) (n : ℕ) :
     (L.mapSubcomplex E).I n = (Subtype.val : L.I n → RelCWComplex.cell C n) '' E.I n := rfl
+
 theorem mapSubcomplex_le_self (L : Subcomplex C) (E : Subcomplex (L : Set X)) :
     L.mapSubcomplex E ≤ L := E.subset_complex
+
 theorem memCell_mapSubcomplex_iff (L : Subcomplex C)
     (E : Subcomplex (L : Set X)) (ρ : FacePoset C) :
     (L.mapSubcomplex E).MemCell ρ ↔ ∃ h : L.MemCell ρ, E.MemCell (L.toSubcomplexFace ρ h) := by
@@ -214,6 +234,7 @@ section StarDef
 /-- Combinatorial closed star of a cell `σ` in `C`. -/
 def star (σ : FacePoset C) : Subcomplex C :=
   Subcomplex.closure C (⋃ (τ : FacePoset C) (_ : σ.Adjacent τ), τ.closedCell)
+
 theorem star_def (σ : FacePoset C) :
     σ.star = Subcomplex.closure C (⋃ (τ : FacePoset C) (_ : σ.Adjacent τ), τ.closedCell) := rfl
 
@@ -262,8 +283,10 @@ def star (L : Subcomplex C) : Subcomplex C :=
 def nbhd (L : Subcomplex C) : ℕ → Subcomplex C | 0 => L | n + 1 => (L.nbhd n).star
 
 @[simp, grind =] theorem nbhd_zero (L : Subcomplex C) : L.nbhd 0 = L := rfl
+
 @[simp, grind =] theorem nbhd_succ (L : Subcomplex C) (n : ℕ) :
     L.nbhd (n + 1) = (L.nbhd n).star := rfl
+
 theorem nbhd_add (L : Subcomplex C) (m n : ℕ) : L.nbhd (m + n) = (L.nbhd m).nbhd n := by
   induction n with | zero => rfl | succ n ih => rw [← add_assoc, nbhd_succ, ih, nbhd_succ]
 
@@ -279,15 +302,20 @@ theorem memCell_subcomplexStar_iff (L : Subcomplex C) (ρ : FacePoset C) :
 
 theorem le_star (L : Subcomplex C) : L ≤ L.star :=
   le_iff_memCell.mpr fun ρ hρ ↦ (memCell_subcomplexStar_iff L ρ).mpr ⟨ρ, ρ, hρ, le_rfl, le_rfl⟩
+
 theorem le_nbhd (L : Subcomplex C) (n : ℕ) : L ≤ L.nbhd n := by
   induction n with | zero => exact le_rfl | succ n ih => exact ih.trans (le_star (L.nbhd n))
+
 theorem star_mono : Monotone (star (C := C)) := fun L₁ L₂ hL ↦ le_iff_memCell.mpr fun ρ hρ ↦ by
   obtain ⟨u, τ, hu₁, huτ, hρτ⟩ := (memCell_subcomplexStar_iff L₁ ρ).mp hρ
   exact (memCell_subcomplexStar_iff L₂ ρ).mpr ⟨u, τ, hu₁.mono hL, huτ, hρτ⟩
+
 theorem nbhd_mono {L₁ L₂ : Subcomplex C} (h : L₁ ≤ L₂) (n : ℕ) : L₁.nbhd n ≤ L₂.nbhd n := by
   induction n with | zero => exact h | succ n ih => exact star_mono ih
+
 theorem nbhd_mono_nat (L : Subcomplex C) {m n : ℕ} (h : m ≤ n) : L.nbhd m ≤ L.nbhd n := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h; rw [nbhd_add]; exact le_nbhd (L.nbhd m) k
+
 @[simp, grind =] theorem star_sup (L₁ L₂ : Subcomplex C) : (L₁ ⊔ L₂).star = L₁.star ⊔ L₂.star := by
   refine le_antisymm (le_iff_memCell.mpr fun ρ hρ ↦ ?_)
     (sup_le (star_mono le_sup_left) (star_mono le_sup_right))
@@ -297,20 +325,27 @@ theorem nbhd_mono_nat (L : Subcomplex C) {m n : ℕ} (h : m ≤ n) : L.nbhd m �
       (Or.inl ((memCell_subcomplexStar_iff L₁ ρ).mpr ⟨u, τ, hu₁, huτ, hρτ⟩))
   · exact (memCell_sup L₁.star L₂.star ρ).mpr
       (Or.inr ((memCell_subcomplexStar_iff L₂ ρ).mpr ⟨u, τ, hu₂, huτ, hρτ⟩))
+
 @[simp, grind =] theorem nbhd_sup (L₁ L₂ : Subcomplex C) (n : ℕ) :
     (L₁ ⊔ L₂).nbhd n = L₁.nbhd n ⊔ L₂.nbhd n := by
   induction n with | zero => rfl | succ n ih => rw [nbhd_succ, ih, star_sup, nbhd_succ, nbhd_succ]
+
 theorem nbhd_inf_le (L₁ L₂ : Subcomplex C) (n : ℕ) : (L₁ ⊓ L₂).nbhd n ≤ L₁.nbhd n ⊓ L₂.nbhd n :=
   le_inf (nbhd_mono inf_le_left n) (nbhd_mono inf_le_right n)
+
 @[simp, grind =] theorem star_top : (⊤ : Subcomplex C).star = ⊤ := le_antisymm le_top (le_star ⊤)
+
 @[simp, grind =] theorem nbhd_top (n : ℕ) : (⊤ : Subcomplex C).nbhd n = ⊤ :=
   le_antisymm le_top (le_nbhd ⊤ n)
+
 @[simp, grind =] theorem star_bot : (⊥ : Subcomplex C).star = ⊥ := by
   refine le_antisymm (le_iff_memCell.mpr fun ρ hρ ↦ ?_) bot_le
   obtain ⟨u, _, hu, _, _⟩ := (memCell_subcomplexStar_iff ⊥ ρ).mp hρ
   exact (not_memCell_bot u hu).elim
+
 @[simp, grind =] theorem nbhd_bot (n : ℕ) : (⊥ : Subcomplex C).nbhd n = ⊥ := by
   induction n with | zero => rfl | succ n ih => rw [nbhd_succ, ih, star_bot]
+
 theorem memCell_nbhd_succ_iff (L : Subcomplex C) (n : ℕ) (ρ : FacePoset C) :
     (L.nbhd (n + 1)).MemCell ρ ↔ ∃ u z : FacePoset C, (L.nbhd n).MemCell u ∧ u ≤ z ∧ ρ ≤ z :=
   memCell_subcomplexStar_iff (L.nbhd n) ρ
@@ -328,24 +363,31 @@ variable [CWComplex.HasCellClosureProperty C]
 
 /-- Closed `k`-neighborhood `σ[k]` of a single cell `σ : FacePoset C`. -/
 def nbhd (σ : FacePoset C) (k : ℕ) : Subcomplex C := (CWComplex.closedCellSubcomplex σ).nbhd k
+
 theorem nbhd_def (σ : FacePoset C) (k : ℕ) :
     σ.nbhd k = (CWComplex.closedCellSubcomplex σ).nbhd k := rfl
+
 @[simp, grind =] theorem memCell_faceNbhd_zero_iff (σ ρ : FacePoset C) :
     (σ.nbhd 0).MemCell ρ ↔ ρ ≤ σ := by
   rw [nbhd_def, Subcomplex.nbhd_zero, CWComplex.closedCellSubcomplex_memCell_iff]
+
 theorem memCell_faceNbhd_succ_iff (σ : FacePoset C) (n : ℕ) (ρ : FacePoset C) :
     (σ.nbhd (n + 1)).MemCell ρ ↔ ∃ u z : FacePoset C, (σ.nbhd n).MemCell u ∧ u ≤ z ∧ ρ ≤ z :=
   Subcomplex.memCell_nbhd_succ_iff (CWComplex.closedCellSubcomplex σ) n ρ
+
 theorem faceNbhd_mono_face {σ₁ σ₂ : FacePoset C} (h : σ₁ ≤ σ₂) (k : ℕ) : σ₁.nbhd k ≤ σ₂.nbhd k :=
   Subcomplex.nbhd_mono (Subcomplex.le_iff_memCell.mpr fun ρ hρ ↦ by
     rw [CWComplex.closedCellSubcomplex_memCell_iff] at hρ ⊢; exact hρ.trans h) k
+
 theorem faceNbhd_mono_nat (σ : FacePoset C) {m n : ℕ} (h : m ≤ n) :
     σ.nbhd m ≤ σ.nbhd n := Subcomplex.nbhd_mono_nat (CWComplex.closedCellSubcomplex σ) h
+
 omit [T2Space X] [CWComplex.HasCellClosureProperty C] in
 /-- Recursive zig-zag chain predicate from `σ` to `ρ` of length `chain.length`. -/
 def IsZigZagChain : FacePoset C → List (FacePoset C × FacePoset C) → FacePoset C → Prop
   | σ, [], ρ => ρ ≤ σ
   | σ, (u, z) :: rest, ρ => u ≤ σ ∧ u ≤ z ∧ IsZigZagChain z rest ρ
+
 omit [T2Space X] [CWComplex.HasCellClosureProperty C] in
 private lemma isZigZagChain_append (σ : FacePoset C) (chain : List (FacePoset C × FacePoset C))
     (u z ρ : FacePoset C) : IsZigZagChain σ (chain ++ [(u, z)]) ρ ↔
@@ -408,10 +450,12 @@ variable [CWComplex.HasCellClosureProperty C]
 
 @[simp, grind =] theorem mem_kBorder_iff (L : Subcomplex C) (k : ℕ) (σ : FacePoset C) :
     σ ∈ L.kBorder k ↔ L.MemCell σ ∧ ¬ σ.nbhd k ≤ L := Iff.rfl
+
 @[simp] theorem kBorder_zero_eq_empty (L : Subcomplex C) : L.kBorder 0 = ∅ := by
   ext σ; simp only [mem_kBorder_iff, mem_empty_iff_false, iff_false, not_and, not_not]
   exact fun hσ ↦ le_iff_memCell.mpr fun ρ hρ ↦
     hσ.of_le ((FacePoset.memCell_faceNbhd_zero_iff σ ρ).mp hρ)
+
 theorem kBorder_mono_nat (L : Subcomplex C) {m n : ℕ} (h : m ≤ n) : L.kBorder m ⊆ L.kBorder n :=
   fun _ ⟨hmem, hnot⟩ ↦ ⟨hmem, fun hn ↦ hnot ((FacePoset.faceNbhd_mono_nat _ h).trans hn)⟩
 
@@ -429,6 +473,7 @@ namespace RelCWComplex.Subcomplex
 /-- Intrinsic closed `k`-neighborhood of a cell `σ` inside a subcomplex `L`. -/
 def intrinsicNbhd (L : Subcomplex C) (σ : FacePoset (L : Set X)) (k : ℕ) : Subcomplex C :=
   L.mapSubcomplex (FacePoset.nbhd σ k)
+
 theorem intrinsicNbhd_def (L : Subcomplex C) (σ : FacePoset (L : Set X)) (k : ℕ) :
     L.intrinsicNbhd σ k = L.mapSubcomplex (FacePoset.nbhd σ k) := rfl
 
@@ -544,6 +589,7 @@ theorem intrinsicNbhd_eq_of_notMem_nbhd {U W : Subcomplex C} (hUW : U ⊔ W = �
 theorem memCell_two_mul_add_one {E : Subcomplex C} (k : ℕ) {σ : FacePoset C}
     (hE : (E.nbhd k).MemCell σ) : (E.nbhd (2 * k + 1)).MemCell σ :=
   hE.mono (nbhd_mono_nat E (by omega))
+
 theorem memCell_inter_two_mul_add_one {U W : Subcomplex C} (k : ℕ) {σ : FacePoset C}
     (hU : (U.nbhd k).MemCell σ) (hW : (W.nbhd k).MemCell σ) :
     (U.nbhd (2 * k + 1) ⊓ W.nbhd (2 * k + 1)).MemCell σ :=
@@ -617,11 +663,14 @@ variable {X : Type*} [TopologicalSpace X] (C : Set X) [CWComplex C]
 variable {C}
 theorem CellPair.face_lt (p : CellPair C) : p.face < p.coface := lt_of_le_of_ne p.face_le fun h ↦ by
   have hd := congrArg RelCWComplex.FacePoset.dim h; have hdim := p.dim_eq; omega
+
 /-- Predicate asserting that a codimension-1 cell pair `p` is supported in subcomplex `L`. -/
 @[reducible] def CellPair.MemSubcomplex (p : CellPair C) (L : Subcomplex C) : Prop :=
   L.MemCell p.coface
+
 theorem CellPair.memSubcomplex_def (p : CellPair C) (L : Subcomplex C) :
     p.MemSubcomplex L ↔ L.MemCell p.coface := Iff.rfl
+
 theorem CellPair.memSubcomplex_iff [T2Space X] (p : CellPair C) (L : Subcomplex C) :
     p.MemSubcomplex L ↔ L.MemCell p.face ∧ L.MemCell p.coface :=
   ⟨fun h ↦ ⟨h.of_le p.face_le, h⟩, fun h ↦ h.2⟩
@@ -641,8 +690,10 @@ def mapCellPair (L : Subcomplex C) : CWComplex.CellPair (L : Set X) ↪ CWComple
   inj' p q h := CWComplex.CellPair.ext
     (L.facePosetEmbedding.injective (congrArg CWComplex.CellPair.face h))
     (L.facePosetEmbedding.injective (congrArg CWComplex.CellPair.coface h))
+
 @[simp, grind =] theorem mapCellPair_face (L : Subcomplex C) (p : CWComplex.CellPair (L : Set X)) :
     (L.mapCellPair p).face = L.facePosetEmbedding p.face := rfl
+
 @[simp,
   grind =] theorem mapCellPair_coface (L : Subcomplex C) (p : CWComplex.CellPair (L : Set X)) :
     (L.mapCellPair p).coface = L.facePosetEmbedding p.coface := rfl
@@ -656,10 +707,12 @@ def liftCellPair (L : Subcomplex C) (p : CWComplex.CellPair C)
     rw [← L.facePosetEmbedding.le_iff_le, facePosetEmbedding_toSubcomplexFace,
       facePosetEmbedding_toSubcomplexFace]; exact p.face_le
   dim_eq := p.dim_eq
+
 @[simp, grind =] theorem mapCellPair_liftCellPair (L : Subcomplex C)
     (p : CWComplex.CellPair C) (hp : p.MemSubcomplex L) : L.mapCellPair (L.liftCellPair p hp) = p :=
   CWComplex.CellPair.ext (L.facePosetEmbedding_toSubcomplexFace _ _)
     (L.facePosetEmbedding_toSubcomplexFace _ _)
+
 @[simp, grind =] theorem liftCellPair_mapCellPair (L : Subcomplex C)
     (p : CWComplex.CellPair (L : Set X)) :
     L.liftCellPair (L.mapCellPair p) (L.memCell_facePosetEmbedding p.coface) = p :=
@@ -688,14 +741,19 @@ variable {X : Type*} [TopologicalSpace X] (C : Set X) [CWComplex C]
   coface_inj : ∀ p ∈ pairs, ∀ q ∈ pairs, p.coface = q.coface → p = q
   /-- No cell simultaneously appears as a lower cell and a higher cell. -/
   disjoint_face_coface : ∀ p ∈ pairs, ∀ q ∈ pairs, p.face ≠ q.coface
+
 instance : SetLike (DiscreteVectorField C) (CellPair C) where
   coe V := V.pairs; coe_injective V W h := by cases V; cases W; congr
+
 @[norm_cast, grind =] theorem DiscreteVectorField.coe_pairs (V : DiscreteVectorField C) :
     (V : Set (CellPair C)) = V.pairs := rfl
+
 @[grind =] theorem DiscreteVectorField.mem_pairs (V : DiscreteVectorField C)
     (p : CellPair C) : p ∈ V ↔ p ∈ V.pairs := Iff.rfl
+
 instance : Bot (DiscreteVectorField C) where
   bot := ⟨∅, fun _ h ↦ h.elim, fun _ h ↦ h.elim, fun _ h ↦ h.elim⟩
+
 @[simp, norm_cast, grind =] theorem DiscreteVectorField.coe_bot :
     ((⊥ : DiscreteVectorField C) : Set (CellPair C)) = ∅ := rfl
 
@@ -709,8 +767,10 @@ instance : Bot (DiscreteVectorField C) where
   /-- At most one codimension-1 face of `σ` has value `≥ toFun σ`. -/
   lower_subsingleton : ∀ σ : FacePoset C,
     {ν : FacePoset C | ∃ _ : ν ≤ σ, σ.dim = ν.dim + 1 ∧ toFun σ ≤ toFun ν}.Subsingleton
+
 instance : FunLike (DiscreteMorseFunction C) (FacePoset C) ℝ where
   coe f := f.toFun; coe_injective f g h := by cases f; cases g; congr
+
 @[simp, norm_cast, grind =] theorem DiscreteMorseFunction.coe_toFun
     (f : DiscreteMorseFunction C) : (f : FacePoset C → ℝ) = f.toFun := rfl
 variable {C}
@@ -719,6 +779,7 @@ variable {C}
 def DiscreteMorseFunction.criticalCells (f : DiscreteMorseFunction C) : Set (FacePoset C) :=
   {σ : FacePoset C | (∀ τ : FacePoset C, σ ≤ τ → τ.dim = σ.dim + 1 → f σ < f τ) ∧
     (∀ ν : FacePoset C, ν ≤ σ → σ.dim = ν.dim + 1 → f ν < f σ)}
+
 theorem DiscreteMorseFunction.mem_criticalCells_iff (f : DiscreteMorseFunction C)
     (σ : FacePoset C) : σ ∈ f.criticalCells ↔
       (∀ τ : FacePoset C, σ ≤ τ → τ.dim = σ.dim + 1 → f σ < f τ) ∧
@@ -884,6 +945,7 @@ end GradientAndAcyclicity
 /-- Predicate asserting that `V` is the gradient vector field of a discrete Morse function. -/
 def IsDiscreteGradientField [T2Space X] [CWComplex.IsRegular C] (V : Set (CellPair C)) : Prop :=
   ∃ f : DiscreteMorseFunction C, (f.vectorField : Set (CellPair C)) = V
+
 theorem isDiscreteGradientField_def [T2Space X] [CWComplex.IsRegular C] (V : Set (CellPair C)) :
     IsDiscreteGradientField V ↔
       ∃ f : DiscreteMorseFunction C, (f.vectorField : Set (CellPair C)) = V := Iff.rfl
@@ -893,6 +955,7 @@ namespace DiscreteVectorField
 /-- A single step `σ ≻^V σ'` along a discrete vector field `V`. -/
 def VStep (V : DiscreteVectorField C) (σ σ' : FacePoset C) : Prop :=
   ∃ p ∈ V, p.face = σ ∧ σ' ≤ p.coface ∧ p.coface.dim = σ'.dim + 1 ∧ σ' ≠ σ
+
 theorem vStep_def (V : DiscreteVectorField C) (σ σ' : FacePoset C) : V.VStep σ σ' ↔
     ∃ p ∈ V, p.face = σ ∧ σ' ≤ p.coface ∧ p.coface.dim = σ'.dim + 1 ∧ σ' ≠ σ := Iff.rfl
 
@@ -900,6 +963,7 @@ theorem vStep_def (V : DiscreteVectorField C) (σ σ' : FacePoset C) : V.VStep �
 inductive VPath (V : DiscreteVectorField C) : FacePoset C → FacePoset C → Type _ where
   | single {σ σ' : FacePoset C} (h : V.VStep σ σ') : VPath V σ σ'
   | step {σ σ' σ'' : FacePoset C} (h : V.VStep σ σ') (rest : VPath V σ' σ'') : VPath V σ σ''
+
 /-- Concatenate two nonempty `V`-paths. -/
 def VPath.append {V : DiscreteVectorField C} {σ₁ σ₂ σ₃ : FacePoset C} :
     VPath V σ₁ σ₂ → VPath V σ₂ σ₃ → VPath V σ₁ σ₃
@@ -918,8 +982,10 @@ theorem nonempty_vPath_iff_transGen (V : DiscreteVectorField C) (σ σ' : FacePo
 
 /-- A discrete vector field `V` is *acyclic* if it has no nontrivial closed `V`-paths. -/
 def IsAcyclic (V : DiscreteVectorField C) : Prop := ∀ σ : FacePoset C, IsEmpty (VPath V σ σ)
+
 theorem isAcyclic_def (V : DiscreteVectorField C) :
     V.IsAcyclic ↔ ∀ σ : FacePoset C, IsEmpty (VPath V σ σ) := Iff.rfl
+
 theorem isAcyclic_iff_irrefl_transGen (V : DiscreteVectorField C) :
     V.IsAcyclic ↔ ∀ σ : FacePoset C, ¬ Relation.TransGen V.VStep σ σ :=
   forall_congr' fun σ ↦ isEmpty_iff.trans
@@ -967,18 +1033,24 @@ private lemma exists_periodic_of_transGen_self {α : Type*} {R : α → α → P
 
 private def FormanRel₀ (V : DiscreteVectorField C) (x y : FacePoset C) : Prop :=
   ∃ p ∈ V, p.face = y ∧ p.coface = x
+
 private def FormanRel₁ (V : DiscreteVectorField C) (x y : FacePoset C) : Prop :=
   ∃ p : CellPair C, p ∉ V ∧ p.face = x ∧ p.coface = y
+
 private def FormanRel (V : DiscreteVectorField C) (x y : FacePoset C) : Prop :=
   FormanRel₀ V x y ∨ FormanRel₁ V x y
+
 private lemma formanRel0_dim {V : DiscreteVectorField C} {x y : FacePoset C}
     (h : FormanRel₀ V x y) : x.dim = y.dim + 1 := by obtain ⟨p, _, rfl, rfl⟩ := h; exact p.dim_eq
+
 private lemma formanRel1_dim {V : DiscreteVectorField C} {x y : FacePoset C}
     (h : FormanRel₁ V x y) : y.dim = x.dim + 1 := by obtain ⟨p, _, rfl, rfl⟩ := h; exact p.dim_eq
+
 private lemma not_formanRel0_formanRel0 {V : DiscreteVectorField C} {x y z : FacePoset C}
     (h1 : FormanRel₀ V x y) (h2 : FormanRel₀ V y z) : False := by
   obtain ⟨p, hp, rfl, rfl⟩ := h1; obtain ⟨q, hq, _, hqco⟩ := h2
   exact V.disjoint_face_coface p hp q hq hqco.symm
+
 private lemma vStep_of_formanRel1_formanRel0 {V : DiscreteVectorField C} {x y z : FacePoset C}
     (h1 : FormanRel₁ V x y) (h2 : FormanRel₀ V y z) : V.VStep z x := by
   obtain ⟨q, hqV, rfl, rfl⟩ := h1; obtain ⟨p, hpV, hpface, hpco⟩ := h2

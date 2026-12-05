@@ -71,10 +71,13 @@ def completeUniformSubset (s : Set V) (r : ℕ) : Hypergraph V where
 
 @[simp] theorem completeUniformSubset_vertexSet (s : Set V) (r : ℕ) :
     V(completeUniformSubset s r) = s := by rfl
+
 @[simp] theorem completeUniformSubset_edgeSet (s : Set V) (r : ℕ) :
     E(completeUniformSubset s r) = {e : Set V | e ⊆ s ∧ e.Finite ∧ e.ncard = r} := by rfl
+
 @[grind =] theorem mem_completeUniformSubset_edgeSet_iff {s : Set V} {r : ℕ} {e : Set V} :
     e ∈ E(completeUniformSubset s r) ↔ e ⊆ s ∧ e.Finite ∧ e.ncard = r := by rfl
+
 @[simp] theorem completeUniformSubset_order (s : Set V) (r : ℕ) :
     (completeUniformSubset s r).order = s.ncard := by
   rw [order_def, completeUniformSubset_vertexSet]
@@ -157,10 +160,13 @@ def facets (K : PreAbstractSimplicialComplex ι) : Set (Finset ι) := {σ : Fins
 
 theorem facets_def (K : PreAbstractSimplicialComplex ι) :
     K.facets = {σ : Finset ι | K.IsFacet σ} := by rfl
+
 @[simp, grind =] theorem mem_facets_iff {K : PreAbstractSimplicialComplex ι} {σ : Finset ι} :
     σ ∈ K.facets ↔ K.IsFacet σ := by rfl
+
 @[simp] theorem facets_bot : (⊥ : PreAbstractSimplicialComplex ι).facets = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun _ h ↦ h.mem
+
 theorem facets_subset_faces {K : PreAbstractSimplicialComplex ι} : K.facets ⊆ K.faces :=
   fun _ h ↦ h.mem
 
@@ -205,8 +211,10 @@ def IsFreeFace (K : PreAbstractSimplicialComplex ι) (η : Finset ι) : Prop :=
 
 theorem isFreeFace_def (K : PreAbstractSimplicialComplex ι) (η : Finset ι) :
     K.IsFreeFace η ↔ η ∈ K ∧ ∃! σ : Finset ι, σ ∈ K.facets ∧ η ⊆ σ := by rfl
+
 theorem isFreeFace_iff {K : PreAbstractSimplicialComplex ι} {η : Finset ι} :
     K.IsFreeFace η ↔ η ∈ K ∧ ∃! σ : Finset ι, σ ∈ K.facets ∧ η ⊆ σ := by rfl
+
 theorem IsFreeFace.mem {K : PreAbstractSimplicialComplex ι} {η : Finset ι}
     (h : K.IsFreeFace η) : η ∈ K := (isFreeFace_iff.mp h).1
 
@@ -320,10 +328,13 @@ def facetHypergraph (K : PreAbstractSimplicialComplex ι) : Hypergraph ι where
 
 @[simp] theorem facetHypergraph_vertexSet (K : PreAbstractSimplicialComplex ι) :
     V(K.facetHypergraph) = K.vertices := by rfl
+
 @[simp] theorem facetHypergraph_edgeSet (K : PreAbstractSimplicialComplex ι) :
     E(K.facetHypergraph) = ((↑) : Finset ι → Set ι) '' K.facets := by rfl
+
 @[grind =] theorem mem_facetHypergraph_edgeSet_iff {K : PreAbstractSimplicialComplex ι}
     {e : Set ι} : e ∈ E(K.facetHypergraph) ↔ ∃ σ ∈ K.facets, (σ : Set ι) = e := by rfl
+
 @[simp] theorem facetHypergraph_bot :
     (⊥ : PreAbstractSimplicialComplex ι).facetHypergraph = ⊥ := by ext <;> simp
 
@@ -347,6 +358,7 @@ def IsTransversal (K : PreAbstractSimplicialComplex ι) (T : Set ι) : Prop :=
 
 theorem isTransversal_def (K : PreAbstractSimplicialComplex ι) (T : Set ι) :
     K.IsTransversal T ↔ K.facetHypergraph.IsVertexCover T := by rfl
+
 @[simp, grind =] theorem isTransversal_iff {K : PreAbstractSimplicialComplex ι} {T : Set ι} :
     K.IsTransversal T ↔ ∀ σ ∈ K.facets, ((σ : Set ι) ∩ T).Nonempty := by
   rw [isTransversal_def, Hypergraph.isVertexCover_iff, facetHypergraph_edgeSet]
@@ -388,6 +400,7 @@ noncomputable def transversalNum (K : PreAbstractSimplicialComplex ι) : ℕ :=
 
 theorem transversalNum_def (K : PreAbstractSimplicialComplex ι) :
     K.transversalNum = K.facetHypergraph.vertexCoverNum.toNat := by rfl
+
 @[simp] theorem transversalNum_bot : (⊥ : PreAbstractSimplicialComplex ι).transversalNum = 0 := by
   rw [transversalNum_def, facetHypergraph_bot, Hypergraph.bot_vertexCoverNum]; rfl
 
@@ -521,6 +534,7 @@ def deleteFacets (K : PreAbstractSimplicialComplex ι) (F : Set (Finset ι)) :
 
 theorem deleteFacets_def (K : PreAbstractSimplicialComplex ι) (F : Set (Finset ι)) :
     (K.deleteFacets F).faces = {τ : Finset ι | τ.Nonempty ∧ ∃ σ ∈ K.facets \ F, τ ⊆ σ} := by rfl
+
 @[simp, grind =] theorem mem_deleteFacets_iff {K : PreAbstractSimplicialComplex ι}
     {F : Set (Finset ι)} {τ : Finset ι} :
     τ ∈ K.deleteFacets F ↔ τ.Nonempty ∧ ∃ σ ∈ K.facets \ F, τ ⊆ σ := by rfl

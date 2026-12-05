@@ -91,18 +91,23 @@ theorem toNonlinearProgram_def (Q : ParametricNLP E P ιEq ιIneq) (θ : P) :
       obj := fun x ↦ Q.obj x θ
       eqCon := fun j x ↦ Q.eqCon j x θ
       ineqCon := fun i x ↦ -Q.ineqCon i x θ } := rfl
+
 @[simp, grind =] theorem toNonlinearProgram_obj (Q : ParametricNLP E P ιEq ιIneq) (θ : P) (x : E) :
     (Q.toNonlinearProgram θ).obj x = Q.obj x θ := rfl
+
 @[simp, grind =] theorem toNonlinearProgram_eqCon (Q : ParametricNLP E P ιEq ιIneq) (θ : P)
     (j : ιEq) (x : E) : (Q.toNonlinearProgram θ).eqCon j x = Q.eqCon j x θ := rfl
+
 @[simp, grind =] theorem toNonlinearProgram_ineqCon (Q : ParametricNLP E P ιEq ιIneq) (θ : P)
     (i : ιIneq) (x : E) : (Q.toNonlinearProgram θ).ineqCon i x = -Q.ineqCon i x θ := rfl
 
 /-- Primal feasibility of `x` at parameter `θ`: equalities vanish and inequalities are `≤ 0`. -/
 def IsFeasible (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) : Prop :=
   (∀ j, Q.eqCon j x θ = 0) ∧ (∀ i, Q.ineqCon i x θ ≤ 0)
+
 theorem isFeasible_def (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) :
     Q.IsFeasible x θ = ((∀ j, Q.eqCon j x θ = 0) ∧ (∀ i, Q.ineqCon i x θ ≤ 0)) := rfl
+
 @[simp, grind =] theorem isFeasible_iff (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) :
     Q.IsFeasible x θ ↔ (∀ j, Q.eqCon j x θ = 0) ∧ (∀ i, Q.ineqCon i x θ ≤ 0) := Iff.rfl
 
@@ -113,8 +118,10 @@ theorem isFeasible_iff_toNonlinearProgram (Q : ParametricNLP E P ιEq ιIneq) (x
 
 /-- The feasible set `{x | Q.IsFeasible x θ}` at parameter `θ`. -/
 def feasibleSet (Q : ParametricNLP E P ιEq ιIneq) (θ : P) : Set E := {x | Q.IsFeasible x θ}
+
 theorem feasibleSet_def (Q : ParametricNLP E P ιEq ιIneq) (θ : P) :
     Q.feasibleSet θ = {x | Q.IsFeasible x θ} := rfl
+
 @[simp, grind =] theorem mem_feasibleSet_iff (Q : ParametricNLP E P ιEq ιIneq) {x : E} {θ : P} :
     x ∈ Q.feasibleSet θ ↔ Q.IsFeasible x θ := Iff.rfl
 
@@ -126,10 +133,13 @@ theorem feasibleSet_eq_toNonlinearProgram (Q : ParametricNLP E P ιEq ιIneq) (�
 /-- Active inequality index set `{i | Q.ineqCon i x θ = 0}` at `(x, θ)`. -/
 def activeSet (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) : Set ιIneq :=
   {i | Q.ineqCon i x θ = 0}
+
 theorem activeSet_def (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) :
     Q.activeSet x θ = {i | Q.ineqCon i x θ = 0} := rfl
+
 @[simp, grind =] theorem mem_activeSet_iff (Q : ParametricNLP E P ιEq ιIneq) {x : E} {θ : P}
     {i : ιIneq} : i ∈ Q.activeSet x θ ↔ Q.ineqCon i x θ = 0 := Iff.rfl
+
 @[simp, grind =] theorem activeSet_toNonlinearProgram (Q : ParametricNLP E P ιEq ιIneq) (x : E)
     (θ : P) : (Q.toNonlinearProgram θ).activeSet x = Q.activeSet x θ := by
   ext i; simp [NonlinearProgram.mem_activeSet_iff, activeSet]
@@ -138,9 +148,11 @@ theorem activeSet_def (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) :
 def lagrangian [Fintype ιEq] [Fintype ιIneq] (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P)
     (ν : ιEq → ℝ) (lam : ιIneq → ℝ) : ℝ :=
   Q.obj x θ + (∑ j, ν j * Q.eqCon j x θ) + (∑ i, lam i * Q.ineqCon i x θ)
+
 theorem lagrangian_def [Fintype ιEq] [Fintype ιIneq] (Q : ParametricNLP E P ιEq ιIneq) :
     Q.lagrangian = fun x θ ν lam ↦
       Q.obj x θ + (∑ j, ν j * Q.eqCon j x θ) + (∑ i, lam i * Q.ineqCon i x θ) := rfl
+
 @[simp, grind =] theorem lagrangian_apply [Fintype ιEq] [Fintype ιIneq]
     (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) (ν : ιEq → ℝ) (lam : ιIneq → ℝ) :
     Q.lagrangian x θ ν lam =
@@ -168,10 +180,12 @@ def HasC2Regularity (Q : ParametricNLP E P ιEq ιIneq) (x₀ : E) (θ₀ : P) :
   ContDiffAt ℝ 2 (Function.uncurry Q.obj) (x₀, θ₀) ∧
     (∀ j, ContDiffAt ℝ 2 (Function.uncurry (Q.eqCon j)) (x₀, θ₀)) ∧
     (∀ i, ContDiffAt ℝ 2 (Function.uncurry (Q.ineqCon i)) (x₀, θ₀))
+
 theorem hasC2Regularity_def (Q : ParametricNLP E P ιEq ιIneq) (x₀ : E) (θ₀ : P) :
     Q.HasC2Regularity x₀ θ₀ = (ContDiffAt ℝ 2 (Function.uncurry Q.obj) (x₀, θ₀) ∧
       (∀ j, ContDiffAt ℝ 2 (Function.uncurry (Q.eqCon j)) (x₀, θ₀)) ∧
       (∀ i, ContDiffAt ℝ 2 (Function.uncurry (Q.ineqCon i)) (x₀, θ₀))) := rfl
+
 @[simp, grind =] theorem hasC2Regularity_iff (Q : ParametricNLP E P ιEq ιIneq) (x₀ : E) (θ₀ : P) :
     Q.HasC2Regularity x₀ θ₀ ↔ ContDiffAt ℝ 2 (Function.uncurry Q.obj) (x₀, θ₀) ∧
       (∀ j, ContDiffAt ℝ 2 (Function.uncurry (Q.eqCon j)) (x₀, θ₀)) ∧
@@ -179,9 +193,11 @@ theorem hasC2Regularity_def (Q : ParametricNLP E P ιEq ιIneq) (x₀ : E) (θ�
 
 theorem HasC2Regularity.contDiffAt_obj {Q : ParametricNLP E P ιEq ιIneq} {x₀ : E} {θ₀ : P}
     (h : Q.HasC2Regularity x₀ θ₀) : ContDiffAt ℝ 2 (Function.uncurry Q.obj) (x₀, θ₀) := h.1
+
 theorem HasC2Regularity.contDiffAt_eqCon {Q : ParametricNLP E P ιEq ιIneq} {x₀ : E} {θ₀ : P}
     (h : Q.HasC2Regularity x₀ θ₀) (j : ιEq) :
     ContDiffAt ℝ 2 (Function.uncurry (Q.eqCon j)) (x₀, θ₀) := h.2.1 j
+
 theorem HasC2Regularity.contDiffAt_ineqCon {Q : ParametricNLP E P ιEq ιIneq} {x₀ : E} {θ₀ : P}
     (h : Q.HasC2Regularity x₀ θ₀) (i : ιIneq) :
     ContDiffAt ℝ 2 (Function.uncurry (Q.ineqCon i)) (x₀, θ₀) := h.2.2 i
@@ -209,12 +225,15 @@ theorem hasC2Regularity_iff_exists_isOpen_contDiffOn [Finite ιEq] [Finite ιIne
 theorem HasC2Regularity.contDiffAt_obj_x {Q : ParametricNLP E P ιEq ιIneq} {x₀ : E} {θ₀ : P}
     (h : Q.HasC2Regularity x₀ θ₀) : ContDiffAt ℝ 2 (fun x ↦ Q.obj x θ₀) x₀ :=
   h.1.comp x₀ (contDiffAt_id.prodMk contDiffAt_const)
+
 theorem HasC2Regularity.contDiffAt_eqCon_x {Q : ParametricNLP E P ιEq ιIneq} {x₀ : E} {θ₀ : P}
     (h : Q.HasC2Regularity x₀ θ₀) (j : ιEq) : ContDiffAt ℝ 2 (fun x ↦ Q.eqCon j x θ₀) x₀ :=
   (h.2.1 j).comp x₀ (contDiffAt_id.prodMk contDiffAt_const)
+
 theorem HasC2Regularity.contDiffAt_ineqCon_x {Q : ParametricNLP E P ιEq ιIneq} {x₀ : E} {θ₀ : P}
     (h : Q.HasC2Regularity x₀ θ₀) (i : ιIneq) : ContDiffAt ℝ 2 (fun x ↦ Q.ineqCon i x θ₀) x₀ :=
   (h.2.2 i).comp x₀ (contDiffAt_id.prodMk contDiffAt_const)
+
 theorem HasC2Regularity.contDiffAt_lagrangian_x [Fintype ιEq] [Fintype ιIneq]
     {Q : ParametricNLP E P ιEq ιIneq} {x₀ : E} {θ₀ : P} (h : Q.HasC2Regularity x₀ θ₀)
     (ν : ιEq → ℝ) (lam : ιIneq → ℝ) : ContDiffAt ℝ 2 (fun x ↦ Q.lagrangian x θ₀ ν lam) x₀ :=
@@ -233,11 +252,13 @@ def IsKKT [SeminormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ιEq] [Fintype
     (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) (ν : ιEq → ℝ) (lam : ιIneq → ℝ) : Prop :=
   (∀ j, Q.eqCon j x θ = 0) ∧ (∀ i, Q.ineqCon i x θ ≤ 0) ∧ (∀ i, 0 ≤ lam i) ∧
     (∀ i, lam i * Q.ineqCon i x θ = 0) ∧ fderiv ℝ (fun y ↦ Q.lagrangian y θ ν lam) x = 0
+
 theorem isKKT_def [SeminormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ιEq] [Fintype ιIneq]
     (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) (ν : ιEq → ℝ) (lam : ιIneq → ℝ) :
     Q.IsKKT x θ ν lam = ((∀ j, Q.eqCon j x θ = 0) ∧ (∀ i, Q.ineqCon i x θ ≤ 0) ∧
       (∀ i, 0 ≤ lam i) ∧ (∀ i, lam i * Q.ineqCon i x θ = 0) ∧
       fderiv ℝ (fun y ↦ Q.lagrangian y θ ν lam) x = 0) := rfl
+
 @[simp, grind =] theorem isKKT_iff [SeminormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ιEq]
     [Fintype ιIneq] (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) (ν : ιEq → ℝ)
     (lam : ιIneq → ℝ) : Q.IsKKT x θ ν lam ↔ (∀ j, Q.eqCon j x θ = 0) ∧
@@ -248,15 +269,22 @@ section IsKKTProj
 variable [SeminormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ιEq] [Fintype ιIneq]
   {Q : ParametricNLP E P ιEq ιIneq} {x : E} {θ : P} {ν : ιEq → ℝ} {lam : ιIneq → ℝ}
 theorem IsKKT.isFeasible (h : Q.IsKKT x θ ν lam) : Q.IsFeasible x θ := ⟨h.1, h.2.1⟩
+
 theorem IsKKT.eqCon_eq_zero (h : Q.IsKKT x θ ν lam) (j : ιEq) : Q.eqCon j x θ = 0 := h.1 j
+
 theorem IsKKT.ineqCon_nonpos (h : Q.IsKKT x θ ν lam) (i : ιIneq) : Q.ineqCon i x θ ≤ 0 := h.2.1 i
+
 theorem IsKKT.lam_nonneg (h : Q.IsKKT x θ ν lam) (i : ιIneq) : 0 ≤ lam i := h.2.2.1 i
+
 theorem IsKKT.compl_slackness (h : Q.IsKKT x θ ν lam) (i : ιIneq) :
     lam i * Q.ineqCon i x θ = 0 := h.2.2.2.1 i
+
 theorem IsKKT.stationarity (h : Q.IsKKT x θ ν lam) :
     fderiv ℝ (fun y ↦ Q.lagrangian y θ ν lam) x = 0 := h.2.2.2.2
+
 theorem IsKKT.lam_eq_zero_of_ineqCon_ne_zero (h : Q.IsKKT x θ ν lam) {i : ιIneq}
     (hi : Q.ineqCon i x θ ≠ 0) : lam i = 0 := (mul_eq_zero.1 (h.compl_slackness i)).resolve_right hi
+
 theorem IsKKT.ineqCon_eq_zero_of_lam_pos (h : Q.IsKKT x θ ν lam) {i : ιIneq} (hi : 0 < lam i) :
     Q.ineqCon i x θ = 0 := (mul_eq_zero.1 (h.compl_slackness i)).resolve_left hi.ne'
 end IsKKTProj
@@ -295,10 +323,12 @@ def HasLICQ [SeminormedAddCommGroup E] [NormedSpace ℝ E] (Q : ParametricNLP E 
     (x : E) (θ : P) : Prop :=
   LinearIndependent ℝ (Sum.elim (fun j : ιEq ↦ fderiv ℝ (fun y ↦ Q.eqCon j y θ) x)
     (fun i : Q.activeSet x θ ↦ fderiv ℝ (fun y ↦ Q.ineqCon i.1 y θ) x))
+
 theorem hasLICQ_def [SeminormedAddCommGroup E] [NormedSpace ℝ E] (Q : ParametricNLP E P ιEq ιIneq)
     (x : E) (θ : P) :
     Q.HasLICQ x θ = LinearIndependent ℝ (Sum.elim (fun j : ιEq ↦ fderiv ℝ (fun y ↦ Q.eqCon j y θ) x)
       (fun i : Q.activeSet x θ ↦ fderiv ℝ (fun y ↦ Q.ineqCon i.1 y θ) x)) := rfl
+
 @[simp, grind =] theorem hasLICQ_iff [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) :
     Q.HasLICQ x θ ↔ LinearIndependent ℝ (Sum.elim (fun j : ιEq ↦ fderiv ℝ (fun y ↦ Q.eqCon j y θ) x)
@@ -364,9 +394,11 @@ theorem hasLICQ_iff_forall_sum_eq_zero [NormedAddCommGroup E] [NormedSpace ℝ E
 /-- Strict complementarity: every active inequality constraint has strictly positive multiplier. -/
 def HasStrictComplementarity (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P)
     (lam : ιIneq → ℝ) : Prop := ∀ i, Q.ineqCon i x θ = 0 → 0 < lam i
+
 theorem hasStrictComplementarity_def (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P)
     (lam : ιIneq → ℝ) :
     Q.HasStrictComplementarity x θ lam = (∀ i, Q.ineqCon i x θ = 0 → 0 < lam i) := rfl
+
 @[simp, grind =] theorem hasStrictComplementarity_iff (Q : ParametricNLP E P ιEq ιIneq) (x : E)
     (θ : P) (lam : ιIneq → ℝ) :
     Q.HasStrictComplementarity x θ lam ↔ ∀ i, Q.ineqCon i x θ = 0 → 0 < lam i := Iff.rfl
@@ -385,18 +417,21 @@ def criticalCone [SeminormedAddCommGroup E] [NormedSpace ℝ E] (Q : ParametricN
   {u : E | (∀ i, Q.ineqCon i x θ = 0 → fderiv ℝ (fun y ↦ Q.ineqCon i y θ) x u ≤ 0) ∧
     (∀ i, 0 < lam i → fderiv ℝ (fun y ↦ Q.ineqCon i y θ) x u = 0) ∧
     (∀ j, fderiv ℝ (fun y ↦ Q.eqCon j y θ) x u = 0)}
+
 theorem criticalCone_def [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) (lam : ιIneq → ℝ) :
     Q.criticalCone x θ lam =
       {u : E | (∀ i, Q.ineqCon i x θ = 0 → fderiv ℝ (fun y ↦ Q.ineqCon i y θ) x u ≤ 0) ∧
         (∀ i, 0 < lam i → fderiv ℝ (fun y ↦ Q.ineqCon i y θ) x u = 0) ∧
         (∀ j, fderiv ℝ (fun y ↦ Q.eqCon j y θ) x u = 0)} := rfl
+
 @[simp, grind =] theorem mem_criticalCone_iff [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (Q : ParametricNLP E P ιEq ιIneq) {x : E} {θ : P} {lam : ιIneq → ℝ} {u : E} :
     u ∈ Q.criticalCone x θ lam ↔
       (∀ i, Q.ineqCon i x θ = 0 → fderiv ℝ (fun y ↦ Q.ineqCon i y θ) x u ≤ 0) ∧
         (∀ i, 0 < lam i → fderiv ℝ (fun y ↦ Q.ineqCon i y θ) x u = 0) ∧
         (∀ j, fderiv ℝ (fun y ↦ Q.eqCon j y θ) x u = 0) := Iff.rfl
+
 theorem zero_mem_criticalCone [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) (lam : ιIneq → ℝ) :
     (0 : E) ∈ Q.criticalCone x θ lam := by simp [mem_criticalCone_iff]
@@ -436,10 +471,12 @@ def HasSOSC [NormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ιEq] [Fintype �
     (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) (ν : ιEq → ℝ) (lam : ιIneq → ℝ) : Prop :=
   ∀ u ∈ Q.criticalCone x θ lam, u ≠ 0 →
     0 < fderiv ℝ (fun y ↦ fderiv ℝ (fun z ↦ Q.lagrangian z θ ν lam) y) x u u
+
 theorem hasSOSC_def [NormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ιEq] [Fintype ιIneq]
     (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) (ν : ιEq → ℝ) (lam : ιIneq → ℝ) :
     Q.HasSOSC x θ ν lam = (∀ u ∈ Q.criticalCone x θ lam, u ≠ 0 →
       0 < fderiv ℝ (fun y ↦ fderiv ℝ (fun z ↦ Q.lagrangian z θ ν lam) y) x u u) := rfl
+
 @[simp, grind =] theorem hasSOSC_iff [NormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ιEq]
     [Fintype ιIneq] (Q : ParametricNLP E P ιEq ιIneq) (x : E) (θ : P) (ν : ιEq → ℝ)
     (lam : ιIneq → ℝ) :
@@ -542,12 +579,15 @@ def primalDualVecEquiv (ιX ιEq ιIneq : Type*) :
 @[simp, grind =] theorem primalDualVecEquiv_apply_inl
     (z : EuclideanSpace ℝ ιX × (ιEq → ℝ) × (ιIneq → ℝ)) (k : ιX) :
     primalDualVecEquiv ιX ιEq ιIneq z (Sum.inl k) = z.1.ofLp k := rfl
+
 @[simp, grind =] theorem primalDualVecEquiv_apply_inr_inl
     (z : EuclideanSpace ℝ ιX × (ιEq → ℝ) × (ιIneq → ℝ)) (j : ιEq) :
     primalDualVecEquiv ιX ιEq ιIneq z (Sum.inr (Sum.inl j)) = z.2.1 j := rfl
+
 @[simp, grind =] theorem primalDualVecEquiv_apply_inr_inr
     (z : EuclideanSpace ℝ ιX × (ιEq → ℝ) × (ιIneq → ℝ)) (i : ιIneq) :
     primalDualVecEquiv ιX ιEq ιIneq z (Sum.inr (Sum.inr i)) = z.2.2 i := rfl
+
 @[simp, grind =] theorem primalDualVecEquiv_symm_apply
     (w : (ιX ⊕ ιEq ⊕ ιIneq) → ℝ) :
     (primalDualVecEquiv ιX ιEq ιIneq).symm w =
@@ -564,9 +604,11 @@ variable {ιX P ιEq ιIneq : Type*} [DecidableEq ιX]
 noncomputable def eqJacX (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq)
     (x : EuclideanSpace ℝ ιX) (θ : P) : Matrix ιEq ιX ℝ :=
   Matrix.of fun j k ↦ fderiv ℝ (fun y ↦ Q.eqCon j y θ) x (EuclideanSpace.single k (1 : ℝ))
+
 theorem eqJacX_def (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq)
     (x : EuclideanSpace ℝ ιX) (θ : P) : Q.eqJacX x θ = Matrix.of fun j k ↦
       fderiv ℝ (fun y ↦ Q.eqCon j y θ) x (EuclideanSpace.single k (1 : ℝ)) := rfl
+
 @[simp, grind =] theorem eqJacX_apply (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq)
     (x : EuclideanSpace ℝ ιX) (θ : P) (j : ιEq) (k : ιX) :
     Q.eqJacX x θ j k = fderiv ℝ (fun y ↦ Q.eqCon j y θ) x (EuclideanSpace.single k (1 : ℝ)) := rfl
@@ -575,9 +617,11 @@ theorem eqJacX_def (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq)
 noncomputable def ineqJacX (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq)
     (x : EuclideanSpace ℝ ιX) (θ : P) : Matrix ιIneq ιX ℝ :=
   Matrix.of fun i k ↦ fderiv ℝ (fun y ↦ Q.ineqCon i y θ) x (EuclideanSpace.single k (1 : ℝ))
+
 theorem ineqJacX_def (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq)
     (x : EuclideanSpace ℝ ιX) (θ : P) : Q.ineqJacX x θ = Matrix.of fun i k ↦
       fderiv ℝ (fun y ↦ Q.ineqCon i y θ) x (EuclideanSpace.single k (1 : ℝ)) := rfl
+
 @[simp, grind =] theorem ineqJacX_apply (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq)
     (x : EuclideanSpace ℝ ιX) (θ : P) (i : ιIneq) (k : ιX) :
     Q.ineqJacX x θ i k =
@@ -650,10 +694,12 @@ noncomputable def kktResidualMap (Q : ParametricNLP (EuclideanSpace ℝ ιX) P �
     EuclideanSpace ℝ ιX × (ιEq → ℝ) × (ιIneq → ℝ) :=
   (∇ (fun y ↦ Q.lagrangian y θ z.2.1 z.2.2) z.1,
     fun j ↦ Q.eqCon j z.1 θ, fun i ↦ z.2.2 i * Q.ineqCon i z.1 θ)
+
 theorem kktResidualMap_def (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq)
     (z : EuclideanSpace ℝ ιX × (ιEq → ℝ) × (ιIneq → ℝ)) (θ : P) :
     Q.kktResidualMap z θ = (∇ (fun y ↦ Q.lagrangian y θ z.2.1 z.2.2) z.1,
       fun j ↦ Q.eqCon j z.1 θ, fun i ↦ z.2.2 i * Q.ineqCon i z.1 θ) := rfl
+
 @[simp, grind =] theorem kktResidualMap_apply (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq)
     (x : EuclideanSpace ℝ ιX) (ν : ιEq → ℝ) (lam : ιIneq → ℝ) (θ : P) :
     Q.kktResidualMap (x, ν, lam) θ =
@@ -713,31 +759,38 @@ theorem kktJacobianMatrix_def (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq
     (ν : ιEq → ℝ) (lam : ιIneq → ℝ) (k₁ k₂ : ιX) :
     Q.kktJacobianMatrix x θ ν lam (Sum.inl k₁) (Sum.inl k₂) =
       hessianMatrix (fun y ↦ Q.lagrangian y θ ν lam) x k₁ k₂ := rfl
+
 @[simp, grind =] theorem kktJacobianMatrix_inl_inr_inl
     (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq) (x : EuclideanSpace ℝ ιX) (θ : P)
     (ν : ιEq → ℝ) (lam : ιIneq → ℝ) (k : ιX) (j : ιEq) :
     Q.kktJacobianMatrix x θ ν lam (Sum.inl k) (Sum.inr (Sum.inl j)) = (Q.eqJacX x θ)ᵀ k j := rfl
+
 @[simp, grind =] theorem kktJacobianMatrix_inl_inr_inr
     (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq) (x : EuclideanSpace ℝ ιX) (θ : P)
     (ν : ιEq → ℝ) (lam : ιIneq → ℝ) (k : ιX) (i : ιIneq) :
     Q.kktJacobianMatrix x θ ν lam (Sum.inl k) (Sum.inr (Sum.inr i)) = (Q.ineqJacX x θ)ᵀ k i := rfl
+
 @[simp, grind =] theorem kktJacobianMatrix_inr_inl_inl
     (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq) (x : EuclideanSpace ℝ ιX) (θ : P)
     (ν : ιEq → ℝ) (lam : ιIneq → ℝ) (j : ιEq) (k : ιX) :
     Q.kktJacobianMatrix x θ ν lam (Sum.inr (Sum.inl j)) (Sum.inl k) = Q.eqJacX x θ j k := rfl
+
 @[simp, grind =] theorem kktJacobianMatrix_inr_inl_inr
     (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq) (x : EuclideanSpace ℝ ιX) (θ : P)
     (ν : ιEq → ℝ) (lam : ιIneq → ℝ) (j : ιEq) (s : ιEq ⊕ ιIneq) :
     Q.kktJacobianMatrix x θ ν lam (Sum.inr (Sum.inl j)) (Sum.inr s) = 0 := by cases s <;> rfl
+
 @[simp, grind =] theorem kktJacobianMatrix_inr_inr_inl
     (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq) (x : EuclideanSpace ℝ ιX) (θ : P)
     (ν : ιEq → ℝ) (lam : ιIneq → ℝ) (i : ιIneq) (k : ιX) :
     Q.kktJacobianMatrix x θ ν lam (Sum.inr (Sum.inr i)) (Sum.inl k) =
       lam i * Q.ineqJacX x θ i k := rfl
+
 @[simp, grind =] theorem kktJacobianMatrix_inr_inr_inr_inl
     (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq) (x : EuclideanSpace ℝ ιX) (θ : P)
     (ν : ιEq → ℝ) (lam : ιIneq → ℝ) (i : ιIneq) (j : ιEq) :
     Q.kktJacobianMatrix x θ ν lam (Sum.inr (Sum.inr i)) (Sum.inr (Sum.inl j)) = 0 := rfl
+
 @[simp, grind =] theorem kktJacobianMatrix_inr_inr_inr_inr
     (Q : ParametricNLP (EuclideanSpace ℝ ιX) P ιEq ιIneq) (x : EuclideanSpace ℝ ιX) (θ : P)
     (ν : ιEq → ℝ) (lam : ιIneq → ℝ) (i₁ i₂ : ιIneq) :
@@ -796,12 +849,14 @@ theorem kktParamJacobianMatrix_def
     Q.kktParamJacobianMatrix x θ ν lam (Sum.inl k) s =
       fderiv ℝ (fun θ' ↦ fderiv ℝ (fun y ↦ Q.lagrangian y θ' ν lam) x
         (EuclideanSpace.single k (1 : ℝ))) θ (EuclideanSpace.single s (1 : ℝ)) := rfl
+
 @[simp, grind =] theorem kktParamJacobianMatrix_inr_inl
     (Q : ParametricNLP (EuclideanSpace ℝ ιX) (EuclideanSpace ℝ ιΘ) ιEq ιIneq)
     (x : EuclideanSpace ℝ ιX) (θ : EuclideanSpace ℝ ιΘ) (ν : ιEq → ℝ) (lam : ιIneq → ℝ)
     (j : ιEq) (s : ιΘ) :
     Q.kktParamJacobianMatrix x θ ν lam (Sum.inr (Sum.inl j)) s =
       fderiv ℝ (fun θ' ↦ Q.eqCon j x θ') θ (EuclideanSpace.single s (1 : ℝ)) := rfl
+
 @[simp, grind =] theorem kktParamJacobianMatrix_inr_inr
     (Q : ParametricNLP (EuclideanSpace ℝ ιX) (EuclideanSpace ℝ ιΘ) ιEq ιIneq)
     (x : EuclideanSpace ℝ ιX) (θ : EuclideanSpace ℝ ιΘ) (ν : ιEq → ℝ) (lam : ιIneq → ℝ)

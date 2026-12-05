@@ -90,27 +90,34 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 /-- One step of subspace gradient descent on `f : E → ℝ` along `S` with step size `α`. -/
 noncomputable def subspaceGradStep (f : E → ℝ) (S : Submodule ℝ E)
     [S.HasOrthogonalProjection] (α : ℝ) (x : E) : E := x - α • S.starProjection (∇ f x)
+
 /-- Definitional unfolding of `subspaceGradStep` as an operator `E → E`. -/
 theorem subspaceGradStep_def (f : E → ℝ) (S : Submodule ℝ E) [S.HasOrthogonalProjection] (α : ℝ) :
     subspaceGradStep f S α = fun x ↦ x - α • S.starProjection (∇ f x) := by rfl
+
 /-- Definitional application equality for `subspaceGradStep`. -/
 @[grind =] theorem subspaceGradStep_apply (f : E → ℝ) (S : Submodule ℝ E)
     [S.HasOrthogonalProjection] (α : ℝ) (x : E) :
     subspaceGradStep f S α x = x - α • S.starProjection (∇ f x) := by rfl
+
 /-- A subspace gradient step with zero step size leaves `x` fixed. -/
 theorem subspaceGradStep_zero_step (f : E → ℝ) (S : Submodule ℝ E) [S.HasOrthogonalProjection]
     (x : E) : subspaceGradStep f S 0 x = x := by simp [subspaceGradStep_apply]
+
 /-- A subspace gradient step at a critical point `∇ f x = 0` leaves `x` fixed. -/
 theorem subspaceGradStep_of_gradient_eq_zero {f : E → ℝ} (S : Submodule ℝ E)
     [S.HasOrthogonalProjection] (α : ℝ) {x : E} (hx : ∇ f x = 0) :
     subspaceGradStep f S α x = x := by simp [subspaceGradStep_apply, hx]
+
 /-- A subspace gradient step along `⊥` leaves `x` fixed. -/
 theorem subspaceGradStep_bot (f : E → ℝ) (α : ℝ) (x : E) :
     subspaceGradStep f (⊥ : Submodule ℝ E) α x = x := by simp [subspaceGradStep_apply]
+
 /-- A subspace gradient step along `⊤` reduces to full gradient descent `x - α • ∇ f x`. -/
 theorem subspaceGradStep_top (f : E → ℝ) (α : ℝ) (x : E) :
     subspaceGradStep f (⊤ : Submodule ℝ E) α x = x - α • ∇ f x := by
   simp [subspaceGradStep_apply, Submodule.starProjection_top]
+
 /-- The displacement `subspaceGradStep f S α x - x` lies in `S`. -/
 theorem subspaceGradStep_sub_mem (f : E → ℝ) (S : Submodule ℝ E) [S.HasOrthogonalProjection]
     (α : ℝ) (x : E) : subspaceGradStep f S α x - x ∈ S := by
@@ -122,6 +129,7 @@ noncomputable def subspaceGradIter (f : E → ℝ) (S : ℕ → Submodule ℝ E)
     [∀ k, (S k).HasOrthogonalProjection] (α : ℕ → ℝ) (x₀ : E) : ℕ → E
   | 0 => x₀
   | k + 1 => subspaceGradStep f (S k) (α k) (subspaceGradIter f S α x₀ k)
+
 /-- Non-recursive characterization of `subspaceGradIter` via `Nat.rec`. -/
 theorem subspaceGradIter_def (f : E → ℝ) (S : ℕ → Submodule ℝ E)
     [∀ k, (S k).HasOrthogonalProjection] (α : ℕ → ℝ) (x₀ : E) (k : ℕ) :
@@ -131,13 +139,16 @@ theorem subspaceGradIter_def (f : E → ℝ) (S : ℕ → Submodule ℝ E)
   | succ k ih =>
     change subspaceGradStep f (S k) (α k) (subspaceGradIter f S α x₀ k) =
       subspaceGradStep f (S k) (α k) _; rw [ih]
+
 @[simp, grind =] theorem subspaceGradIter_zero (f : E → ℝ) (S : ℕ → Submodule ℝ E)
     [∀ k, (S k).HasOrthogonalProjection] (α : ℕ → ℝ) (x₀ : E) :
     subspaceGradIter f S α x₀ 0 = x₀ := by rfl
+
 @[simp, grind =] theorem subspaceGradIter_succ (f : E → ℝ) (S : ℕ → Submodule ℝ E)
     [∀ k, (S k).HasOrthogonalProjection] (α : ℕ → ℝ) (x₀ : E) (k : ℕ) :
     subspaceGradIter f S α x₀ (k + 1) =
       subspaceGradStep f (S k) (α k) (subspaceGradIter f S α x₀ k) := by rfl
+
 /-- The `k`-th iterate of `subspaceGradIter` depends only on indices `j < k`. -/
 theorem subspaceGradIter_congr_of_lt (f : E → ℝ) {S₁ S₂ : ℕ → Submodule ℝ E}
     [∀ j, (S₁ j).HasOrthogonalProjection] [∀ j, (S₂ j).HasOrthogonalProjection]
@@ -158,12 +169,15 @@ variable {E Θ : Type*} [AddCommGroup E] [Module ℝ E]
 /-- Extension of `θ : Fin T → Θ` via `subspaceOf` to `ℕ → Submodule ℝ E`, padding `k ≥ T` by `⊤`. -/
 def finSubspaceSeq (subspaceOf : Θ → Submodule ℝ E) {T : ℕ} (θ : Fin T → Θ) (k : ℕ) :
     Submodule ℝ E := if hk : k < T then subspaceOf (θ ⟨k, hk⟩) else ⊤
+
 /-- Definitional unfolding of `finSubspaceSeq`. -/
 theorem finSubspaceSeq_def (subspaceOf : Θ → Submodule ℝ E) {T : ℕ} (θ : Fin T → Θ) (k : ℕ) :
     finSubspaceSeq subspaceOf θ k = if hk : k < T then subspaceOf (θ ⟨k, hk⟩) else ⊤ := by rfl
+
 @[simp, grind =] theorem finSubspaceSeq_of_lt (subspaceOf : Θ → Submodule ℝ E) {T : ℕ}
     (θ : Fin T → Θ) {k : ℕ} (hk : k < T) : finSubspaceSeq subspaceOf θ k = subspaceOf (θ ⟨k, hk⟩) :=
   by simp [finSubspaceSeq_def, hk]
+
 @[simp, grind =] theorem finSubspaceSeq_of_ge (subspaceOf : Θ → Submodule ℝ E) {T : ℕ}
     (θ : Fin T → Θ) {k : ℕ} (hk : T ≤ k) : finSubspaceSeq subspaceOf θ k = ⊤ := by
   simp [finSubspaceSeq_def, Nat.not_lt.mpr hk]
@@ -679,6 +693,7 @@ for `i ∈ I`. -/
 noncomputable def coordSubspace {n : ℕ} (I : Finset (Fin n)) :
     Submodule ℝ (EuclideanSpace ℝ (Fin n)) :=
   Submodule.span ℝ ((fun i : Fin n ↦ EuclideanSpace.single i (1 : ℝ)) '' (I : Set (Fin n)))
+
 /-- Definitional unfolding of `coordSubspace`. -/
 theorem coordSubspace_def {n : ℕ} (I : Finset (Fin n)) :
     coordSubspace I =
@@ -717,6 +732,7 @@ theorem mem_coordSubspace_iff {n : ℕ} {I : Finset (Fin n)}
 
 @[simp, grind =] theorem coordSubspace_empty {n : ℕ} : coordSubspace (∅ : Finset (Fin n)) = ⊥ := by
   ext x; simp [mem_coordSubspace_iff, Submodule.mem_bot, PiLp.ext_iff]
+
 @[simp, grind =] theorem coordSubspace_univ {n : ℕ} :
     coordSubspace (Finset.univ : Finset (Fin n)) = ⊤ := by ext x; simp [mem_coordSubspace_iff]
 
@@ -823,6 +839,7 @@ theorem inv_choose_mul_sum_norm_starProjection_coordSubspace_sq {n m : ℕ}
 noncomputable def uniformCoordMeasure (n m : ℕ) : Measure (Finset (Fin n)) :=
   (Nat.choose n m : ℝ≥0∞)⁻¹ •
     ∑ I ∈ (Finset.univ : Finset (Finset (Fin n))).filter (fun I ↦ I.card = m), Measure.dirac I
+
 /-- Definitional unfolding of `uniformCoordMeasure`. -/
 theorem uniformCoordMeasure_def (n m : ℕ) :
     uniformCoordMeasure n m = (Nat.choose n m : ℝ≥0∞)⁻¹ •
@@ -903,6 +920,7 @@ theorem sum_norm_starProjection_orthonormalBasis_sq {E ι : Type*} [Fintype ι]
 noncomputable def gaussianSubspace {m n : ℕ} (A : Fin m → Fin n → ℝ) :
     Submodule ℝ (EuclideanSpace ℝ (Fin n)) :=
   Submodule.span ℝ (Set.range fun r : Fin m ↦ WithLp.toLp 2 (A r))
+
 /-- Definitional unfolding of `gaussianSubspace`. -/
 theorem gaussianSubspace_def {m n : ℕ} (A : Fin m → Fin n → ℝ) :
     gaussianSubspace A =
@@ -925,10 +943,12 @@ theorem finrank_gaussianSubspace_le {m n : ℕ} (A : Fin m → Fin n → ℝ) :
 /-- The standard i.i.d. Gaussian matrix distribution on `Fin m → Fin n → ℝ`. -/
 noncomputable def gaussianMatrixMeasure (m n : ℕ) : Measure (Fin m → Fin n → ℝ) :=
   Measure.pi fun _ : Fin m ↦ Measure.pi fun _ : Fin n ↦ gaussianReal 0 1
+
 /-- Definitional unfolding of `gaussianMatrixMeasure`. -/
 theorem gaussianMatrixMeasure_def (m n : ℕ) :
     gaussianMatrixMeasure m n =
       Measure.pi fun _ : Fin m ↦ Measure.pi fun _ : Fin n ↦ gaussianReal 0 1 := by rfl
+
 /-- `gaussianMatrixMeasure m n` is a probability measure for all `m, n : ℕ`. -/
 instance instIsProbabilityMeasureGaussianMatrixMeasure (m n : ℕ) :
     IsProbabilityMeasure (gaussianMatrixMeasure m n) := by

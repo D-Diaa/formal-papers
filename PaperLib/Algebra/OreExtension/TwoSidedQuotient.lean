@@ -63,12 +63,14 @@ variable {ρ : B ≃+* B}
 instance instFunLike : FunLike (RightSigmaDerivation ρ) B B where
   coe D := D.toAddMonoidHom
   coe_injective D E h := by cases D; cases E; congr; exact AddMonoidHom.ext (congrFun h)
+
 instance instAddMonoidHomClass : AddMonoidHomClass (RightSigmaDerivation ρ) B B where
   map_add D := D.toAddMonoidHom.map_add
   map_zero D := D.toAddMonoidHom.map_zero
 
 @[ext] theorem ext {D E : RightSigmaDerivation ρ} (h : ∀ a, D a = E a) : D = E :=
   DFunLike.ext _ _ h
+
 /-- The underlying additive homomorphism determines a right `ρ`-derivation uniquely. -/
 theorem toAddMonoidHom_injective :
     Function.Injective (toAddMonoidHom : RightSigmaDerivation ρ → (B →+ B)) :=
@@ -76,8 +78,10 @@ theorem toAddMonoidHom_injective :
 
 @[simp, grind =] theorem coe_toAddMonoidHom (D : RightSigmaDerivation ρ) :
     ⇑D.toAddMonoidHom = D := rfl
+
 @[simp, grind =] theorem map_mul (D : RightSigmaDerivation ρ) (a b : B) :
     D (a * b) = D a * ρ b + a * D b := D.map_mul' a b
+
 @[simp, grind =] theorem map_one (D : RightSigmaDerivation ρ) : D 1 = 0 := by
   have h := D.map_mul 1 1; rw [mul_one, one_mul, _root_.map_one ρ, mul_one] at h
   exact add_eq_left.mp h.symm
@@ -86,29 +90,38 @@ theorem toAddMonoidHom_injective :
 def zero (ρ : B ≃+* B) : RightSigmaDerivation ρ := ⟨0, fun _ _ ↦ by simp⟩
 
 instance instZero : Zero (RightSigmaDerivation ρ) := ⟨zero ρ⟩
+
 instance instAdd : Add (RightSigmaDerivation ρ) :=
   ⟨fun D E ↦ ⟨D.toAddMonoidHom + E.toAddMonoidHom, fun a b ↦ by
     simp only [AddMonoidHom.add_apply, coe_toAddMonoidHom, map_mul, add_mul, mul_add]; abel⟩⟩
+
 instance instNeg : Neg (RightSigmaDerivation ρ) :=
   ⟨fun D ↦ ⟨-D.toAddMonoidHom, fun a b ↦ by
     simp only [AddMonoidHom.neg_apply, coe_toAddMonoidHom, map_mul, neg_mul, mul_neg, neg_add]⟩⟩
+
 instance instSub : Sub (RightSigmaDerivation ρ) :=
   ⟨fun D E ↦ ⟨D.toAddMonoidHom - E.toAddMonoidHom, fun a b ↦ by
     simp only [AddMonoidHom.sub_apply, coe_toAddMonoidHom, map_mul, sub_mul, mul_sub]; abel⟩⟩
+
 instance instNSMul : SMul ℕ (RightSigmaDerivation ρ) :=
   ⟨fun n D ↦ ⟨n • D.toAddMonoidHom, fun a b ↦ by
     simp only [AddMonoidHom.smul_apply, coe_toAddMonoidHom, map_mul, nsmul_add, smul_mul_assoc,
       mul_smul_comm]⟩⟩
+
 instance instZSMul : SMul ℤ (RightSigmaDerivation ρ) :=
   ⟨fun n D ↦ ⟨n • D.toAddMonoidHom, fun a b ↦ by
     simp only [AddMonoidHom.smul_apply, coe_toAddMonoidHom, map_mul, zsmul_add, smul_mul_assoc,
       mul_smul_comm]⟩⟩
 
 @[simp, grind =] theorem zero_apply (a : B) : (0 : RightSigmaDerivation ρ) a = 0 := rfl
+
 @[simp, grind =] theorem zero_eq : zero ρ = (0 : RightSigmaDerivation ρ) := rfl
+
 @[simp, grind =] theorem add_apply (D E : RightSigmaDerivation ρ) (a : B) :
     (D + E) a = D a + E a := rfl
+
 @[simp, grind =] theorem neg_apply (D : RightSigmaDerivation ρ) (a : B) : (-D) a = -D a := rfl
+
 @[simp, grind =] theorem sub_apply (D E : RightSigmaDerivation ρ) (a : B) :
     (D - E) a = D a - E a := rfl
 
@@ -128,6 +141,7 @@ def leftTwist (ρ : B ≃+* B) : B →ₐ[ℤ] B where
     change ρ.symm (algebraMap ℤ B n) = algebraMap ℤ B n; rw [eq_intCast, map_intCast]
 
 @[simp, grind =] theorem leftTwist_apply (ρ : B ≃+* B) (b : B) : leftTwist ρ b = ρ.symm b := rfl
+
 theorem leftTwist_bijective (ρ : B ≃+* B) : Function.Bijective (leftTwist ρ) := ρ.symm.bijective
 
 /-- Convert a right `ρ`-derivation `D` into the left `leftTwist ρ`-derivation
@@ -147,6 +161,7 @@ def RightSigmaDerivation.toLeftSigmaDerivation {ρ : B ≃+* B} (D : RightSigmaD
 
 @[simp, grind =] theorem RightSigmaDerivation.toLeftSigmaDerivation_apply {ρ : B ≃+* B}
     (D : RightSigmaDerivation ρ) (b : B) : D.toLeftSigmaDerivation b = -D (ρ.symm b) := rfl
+
 @[simp, grind =] theorem RightSigmaDerivation.toLeftSigmaDerivation_zero {ρ : B ≃+* B} :
     (0 : RightSigmaDerivation ρ).toLeftSigmaDerivation = 0 := by ext b; simp
 
@@ -225,6 +240,7 @@ private theorem iterate_apply_iterate_symm (ρ : B ≃+* B) :
   | n + 1, a => by
     rw [Function.iterate_succ_apply, Function.iterate_succ_apply', ρ.apply_symm_apply,
       iterate_apply_iterate_symm ρ n a]
+
 omit [Algebra ℤ B] in
 private theorem iterate_ringEquiv_mul (ρ : B ≃+* B) :
     ∀ n a b, (ρ : B → B)^[n] (a * b) = (ρ : B → B)^[n] a * (ρ : B → B)^[n] b
@@ -237,25 +253,34 @@ def rightCoeff (p : RightOreExtension ρ D) (n : ℕ) : B :=
 
 theorem rightCoeff_def (p : RightOreExtension ρ D) (n : ℕ) :
     rightCoeff p n = rightCoeffLinearEquiv (k := ℤ) (leftTwist_bijective ρ) p n := rfl
+
 @[simp, grind =] theorem rightCoeff_zero (n : ℕ) :
     rightCoeff (0 : RightOreExtension ρ D) n = 0 := by simp [rightCoeff]
+
 @[simp, grind =] theorem rightCoeff_add (p q : RightOreExtension ρ D) (n : ℕ) :
     rightCoeff (p + q) n = rightCoeff p n + rightCoeff q n := by simp [rightCoeff]
+
 @[simp, grind =] theorem rightCoeff_sub (p q : RightOreExtension ρ D) (n : ℕ) :
     rightCoeff (p - q) n = rightCoeff p n - rightCoeff q n := by simp [rightCoeff]
+
 @[simp, grind =] theorem rightCoeff_neg (p : RightOreExtension ρ D) (n : ℕ) :
     rightCoeff (-p) n = -rightCoeff p n := by simp [rightCoeff]
+
 @[simp, grind =] theorem rightCoeff_mul_C (p : RightOreExtension ρ D) (a : B) (n : ℕ) :
     rightCoeff (p * C a) n = rightCoeff p n * a := by simp [rightCoeff]
+
 @[simp, grind =] theorem rightCoeff_X_pow (m n : ℕ) :
     rightCoeff ((X : RightOreExtension ρ D) ^ m) n = if m = n then 1 else 0 := by
   rw [rightCoeff, rightCoeffLinearEquiv_X_pow, Finsupp.single_apply]
+
 theorem rightCoeff_X_pow_mul_C (m : ℕ) (a : B) (n : ℕ) :
     rightCoeff ((X : RightOreExtension ρ D) ^ m * C a) n = if m = n then a else 0 := by
   rw [rightCoeff_mul_C, rightCoeff_X_pow]; split_ifs <;> simp
+
 @[simp, grind =] theorem rightCoeff_C (a : B) (n : ℕ) :
     rightCoeff (C a : RightOreExtension ρ D) n = if 0 = n then a else 0 := by
   simpa using rightCoeff_X_pow_mul_C (ρ := ρ) (D := D) 0 a n
+
 @[simp, grind =] theorem rightCoeff_X (n : ℕ) :
     rightCoeff (X : RightOreExtension ρ D) n = if 1 = n then 1 else 0 := by
   simpa using rightCoeff_X_pow (ρ := ρ) (D := D) 1 n
@@ -344,6 +369,7 @@ def IsTwoSidedMonic (f : RightOreExtension ρ D) : Prop :=
     IsTwoSidedMonic f ↔
       f.Monic ∧ ∀ p : RightOreExtension ρ D, (∃ q, p * f = f * q) ∧ (∃ q, f * p = q * f) :=
   Iff.rfl
+
 /-- Every two-sided monic Ore polynomial is monic. -/
 theorem IsTwoSidedMonic.monic {f : RightOreExtension ρ D} (hf : IsTwoSidedMonic f) : f.Monic :=
   hf.1
@@ -418,12 +444,15 @@ def quotMk (f : RightOreExtension ρ D) : RightOreExtension ρ D →+* TwoSidedQ
 theorem quotMk_def (f p : RightOreExtension ρ D) :
     quotMk f p = TwoSidedIdeal.Quotient.mk (TwoSidedIdeal.span {f}) p :=
   congrFun (TwoSidedIdeal.Quotient.coe_mkRingHom _) p
+
 theorem quotMk_surjective (f : RightOreExtension ρ D) : Function.Surjective (quotMk f) := by
   simpa only [quotMk, TwoSidedIdeal.Quotient.coe_mkRingHom] using
     TwoSidedIdeal.Quotient.mk_surjective (TwoSidedIdeal.span ({f} : Set (RightOreExtension ρ D)))
+
 @[simp, grind =] theorem quotMk_eq_zero_iff (f p : RightOreExtension ρ D) :
     quotMk f p = 0 ↔ p ∈ TwoSidedIdeal.span ({f} : Set (RightOreExtension ρ D)) := by
   rw [quotMk_def]; exact TwoSidedIdeal.Quotient.eq_zero_iff_mem
+
 @[simp, grind =] theorem quotMk_self (f : RightOreExtension ρ D) : quotMk f f = 0 :=
   (quotMk_eq_zero_iff f f).mpr (TwoSidedIdeal.subset_span (Set.mem_singleton f))
 
@@ -442,19 +471,24 @@ def quotLift (f : RightOreExtension ρ D) {S : Type*} [Ring S]
     (φ : RightOreExtension ρ D →+* S) (hφ : φ f = 0) (p : RightOreExtension ρ D) :
     quotLift f φ hφ (quotMk f p) = φ p := by
   rw [quotMk_def]; exact TwoSidedIdeal.Quotient.lift_mk _ _ _ p
+
 @[simp, grind =] theorem quotLift_comp_quotMk (f : RightOreExtension ρ D) {S : Type*} [Ring S]
     (φ : RightOreExtension ρ D →+* S) (hφ : φ f = 0) :
     (quotLift f φ hφ).comp (quotMk f) = φ := RingHom.ext fun p ↦ quotLift_quotMk f φ hφ p
+
 theorem quotRingHom_ext {f : RightOreExtension ρ D} {S : Type*} [Ring S]
     {φ ψ : TwoSidedQuotient f →+* S} (h : φ.comp (quotMk f) = ψ.comp (quotMk f)) : φ = ψ :=
   RingHom.ext fun z ↦ by obtain ⟨p, rfl⟩ := quotMk_surjective f z; exact DFunLike.congr_fun h p
 
 /-- The canonical coefficient ring homomorphism `B →+* TwoSidedQuotient f`. -/
 def baseHom (f : RightOreExtension ρ D) : B →+* TwoSidedQuotient f := (quotMk f).comp CRingHom
+
 /-- The image of the indeterminate `X` in `TwoSidedQuotient f`. -/
 def gen (f : RightOreExtension ρ D) : TwoSidedQuotient f := quotMk f X
+
 @[simp, grind =] theorem quotMk_C (f : RightOreExtension ρ D) (a : B) :
     quotMk f (C a) = baseHom f a := by simp [baseHom, CRingHom_eq_C]
+
 @[simp, grind =] theorem quotMk_X (f : RightOreExtension ρ D) : quotMk f X = gen f := rfl
 
 /-- Right Ore commutation relation in `TwoSidedQuotient f`. -/
@@ -515,16 +549,19 @@ private theorem quotRem_quotMk {f : RightOreExtension ρ D} (hf : IsTwoSidedMoni
     (p : RightOreExtension ρ D) :
     quotRem hf (quotMk f p) = modByUnit p hf.monic.isUnit_leadingCoeff := by
   rw [quotMk_eq_quotientMk]; rfl
+
 private theorem quotRem_quotMk_of_natDegree_lt {f : RightOreExtension ρ D} (hf : IsTwoSidedMonic f)
     {p : RightOreExtension ρ D} (hp : p.natDegree < f.natDegree) : quotRem hf (quotMk f p) = p := by
   rw [quotRem_quotMk]
   exact (eq_divByUnit_and_modByUnit_of_eq (s := 0) hf.monic.isUnit_leadingCoeff (by simp)
     (Or.inr hp)).2.symm
+
 private theorem quotMk_quotRem {f : RightOreExtension ρ D} (hf : IsTwoSidedMonic f)
     (z : TwoSidedQuotient f) : quotMk f (quotRem hf z) = z := by
   obtain ⟨p, rfl⟩ := quotMk_surjective f z; rw [quotRem_quotMk]
   have h := congrArg (quotMk f) (divByUnit_mul_add_modByUnit p hf.monic.isUnit_leadingCoeff)
   rw [map_add, map_mul, quotMk_self, mul_zero, zero_add] at h; exact h
+
 private theorem quotRem_eq_zero_or_natDegree_lt {f : RightOreExtension ρ D} (hf : IsTwoSidedMonic f)
     (z : TwoSidedQuotient f) : quotRem hf z = 0 ∨ (quotRem hf z).natDegree < f.natDegree := by
   obtain ⟨p, rfl⟩ := quotMk_surjective f z
@@ -562,15 +599,18 @@ def rightBasisEquiv {f : RightOreExtension ρ D} (hf : IsTwoSidedMonic f) :
 @[simp, grind =] theorem rightBasisEquiv_apply {f : RightOreExtension ρ D} (hf : IsTwoSidedMonic f)
     (c : Fin f.natDegree → B) :
     rightBasisEquiv hf c = ∑ i : Fin f.natDegree, gen f ^ (i : ℕ) * baseHom f (c i) := rfl
+
 theorem rightBasisEquiv_symm_quotMk_of_natDegree_lt {f : RightOreExtension ρ D}
     (hf : IsTwoSidedMonic f) {p : RightOreExtension ρ D} (hp : p.natDegree < f.natDegree)
     (i : Fin f.natDegree) : (rightBasisEquiv hf).symm (quotMk f p) i = rightCoeff p (i : ℕ) := by
   change rightCoeff (quotRem hf (quotMk f p)) (i : ℕ) = rightCoeff p (i : ℕ)
   rw [quotRem_quotMk_of_natDegree_lt hf hp]
+
 theorem rightBasisEquiv_mul_right {f : RightOreExtension ρ D} (hf : IsTwoSidedMonic f)
     (c : Fin f.natDegree → B) (b : B) :
     rightBasisEquiv hf (fun i ↦ c i * b) = rightBasisEquiv hf c * baseHom f b := by
   simp only [rightBasisEquiv_apply, Finset.sum_mul, map_mul, mul_assoc]
+
 @[simp, grind =] theorem rightBasisEquiv_symm_mul_baseHom {f : RightOreExtension ρ D}
     (hf : IsTwoSidedMonic f) (z : TwoSidedQuotient f) (b : B) (i : Fin f.natDegree) :
     (rightBasisEquiv hf).symm (z * baseHom f b) i = (rightBasisEquiv hf).symm z i * b :=
@@ -635,15 +675,18 @@ def leftBasisEquiv {f : RightOreExtension ρ D} (hf : IsTwoSidedMonic f) :
 @[simp, grind =] theorem leftBasisEquiv_apply {f : RightOreExtension ρ D} (hf : IsTwoSidedMonic f)
     (c : Fin f.natDegree → B) :
     leftBasisEquiv hf c = ∑ i : Fin f.natDegree, baseHom f (c i) * gen f ^ (i : ℕ) := rfl
+
 theorem leftBasisEquiv_symm_quotMk_of_natDegree_lt {f : RightOreExtension ρ D}
     (hf : IsTwoSidedMonic f) {p : RightOreExtension ρ D} (hp : p.natDegree < f.natDegree)
     (i : Fin f.natDegree) : (leftBasisEquiv hf).symm (quotMk f p) i = coeff p (i : ℕ) := by
   change coeff (quotRem hf (quotMk f p)) (i : ℕ) = coeff p (i : ℕ)
   rw [quotRem_quotMk_of_natDegree_lt hf hp]
+
 theorem leftBasisEquiv_mul_left {f : RightOreExtension ρ D} (hf : IsTwoSidedMonic f)
     (b : B) (c : Fin f.natDegree → B) :
     leftBasisEquiv hf (fun i ↦ b * c i) = baseHom f b * leftBasisEquiv hf c := by
   simp only [leftBasisEquiv_apply, Finset.mul_sum, map_mul, mul_assoc]
+
 @[simp, grind =] theorem leftBasisEquiv_symm_baseHom_mul {f : RightOreExtension ρ D}
     (hf : IsTwoSidedMonic f) (b : B) (z : TwoSidedQuotient f) (i : Fin f.natDegree) :
     (leftBasisEquiv hf).symm (baseHom f b * z) i = b * (leftBasisEquiv hf).symm z i :=
@@ -674,6 +717,7 @@ def hornerElem (f : RightOreExtension ρ D) (j : ℕ) : TwoSidedQuotient f :=
 theorem hornerElem_def (f : RightOreExtension ρ D) (j : ℕ) :
     hornerElem f j =
       ∑ k ∈ Finset.Icc (j + 1) f.natDegree, gen f ^ (k - j - 1) * baseHom f (rightCoeff f k) := rfl
+
 @[grind =] theorem hornerElem_pred {f : RightOreExtension ρ D}
     (hf : f.Monic) (hm : 0 < f.natDegree) : hornerElem f (f.natDegree - 1) = 1 := by
   rw [hornerElem_def, Nat.sub_add_cancel hm, Finset.Icc_self, Finset.sum_singleton,
@@ -719,9 +763,11 @@ def topRightCoeff : TwoSidedQuotient f →+ B :=
 theorem topRightCoeff_apply (z : TwoSidedQuotient f) :
     topRightCoeff hf hm z =
       (rightBasisEquiv hf).symm z ⟨f.natDegree - 1, Nat.sub_lt hm one_pos⟩ := rfl
+
 @[simp, grind =] theorem topRightCoeff_mul_baseHom (z : TwoSidedQuotient f) (b : B) :
     topRightCoeff hf hm (z * baseHom f b) = topRightCoeff hf hm z * b :=
   rightBasisEquiv_symm_mul_baseHom hf z b ⟨f.natDegree - 1, Nat.sub_lt hm one_pos⟩
+
 @[simp, grind =] theorem topRightCoeff_baseHom_mul (α : B) (z : TwoSidedQuotient f) :
     topRightCoeff hf hm (baseHom f α * z) =
       (ρ : B → B)^[f.natDegree - 1] α * topRightCoeff hf hm z := by
@@ -930,6 +976,7 @@ built via the `(0, 1)`-entry of a `2 × 2` upper-triangular matrix lift. -/
 
 @[simp, grind =] theorem liftDer_C (α : B) : liftDer φ g hg (C α) = 0 := by
   simp [liftDer, liftDerMatrixHom]
+
 @[simp, grind =] theorem liftDer_X : liftDer φ g hg X = g := by simp [liftDer, liftDerMatrixHom]
 
 /-- `liftDer φ g hg` satisfies the `φ`-Leibniz rule. -/
@@ -988,8 +1035,10 @@ def quotLiftDer : TwoSidedQuotient f →+ TwoSidedQuotient f :=
       liftDer (quotMk f) g (quotMk_C_mul_eq_of_baseHom f g hg) p := by
   rw [quotMk_def, ← TwoSidedIdeal.Quotient.quotientAddGroupMk_eq_mk]
   exact QuotientAddGroup.lift_mk _ _ p
+
 @[simp, grind =] theorem quotLiftDer_baseHom (α : B) :
     quotLiftDer f g hg hf0 (baseHom f α) = 0 := by rw [← quotMk_C, quotLiftDer_quotMk, liftDer_C]
+
 @[simp, grind =] theorem quotLiftDer_gen : quotLiftDer f g hg hf0 (gen f) = g := by
   rw [← quotMk_X, quotLiftDer_quotMk, liftDer_X]
 
@@ -1049,6 +1098,7 @@ def dualNegRat : DualNumber ℚ ≃+* DualNumber ℚ where
   map_add' _ _ := by ext <;> simp [sub_eq_add_neg, add_comm, add_left_comm]
 
 @[simp, grind =] theorem dualNegRat_symm : dualNegRat.symm = dualNegRat := rfl
+
 @[simp, grind =] theorem dualNegRat_eps : dualNegRat DualNumber.eps = -DualNumber.eps := by
   ext <;> simp [dualNegRat, DualNumber.eps, -DualNumber.inr_eq_smul_eps]
 

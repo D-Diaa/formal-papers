@@ -84,26 +84,32 @@ variable {M X}
 @[simp, grind =] lemma actionTotalPartialCategory_comp?_of_eq {p q : M × X} (h : q.1 • q.2 = p.2) :
     (actionTotalPartialCategory M X).comp? p q = some (p.1 * q.1, q.2) := by
   classical simp [actionTotalPartialCategory, h]
+
 /-- Value of `(actionTotalPartialCategory M X).comp? p q` when `q.1 • q.2 ≠ p.2`. -/
 @[simp, grind =] lemma actionTotalPartialCategory_comp?_of_ne {p q : M × X} (h : q.1 • q.2 ≠ p.2) :
     (actionTotalPartialCategory M X).comp? p q = none := by
   classical simp [actionTotalPartialCategory, h]
+
 /-- Composability in `actionTotalPartialCategory M X` holds iff `q.1 • q.2 = p.2`. -/
 @[simp, grind =] theorem actionTotalPartialCategory_comp_iff {p q : M × X} :
     (actionTotalPartialCategory M X).Comp p q ↔ q.1 • q.2 = p.2 := by
   rw [PartialCategory.comp_def]; classical simp [actionTotalPartialCategory]
+
 /-- Totalized composition in `actionTotalPartialCategory M X`. -/
 @[simp, grind =] theorem actionTotalPartialCategory_comp {p q : M × X}
     (h : (actionTotalPartialCategory M X).Comp p q) :
     (actionTotalPartialCategory M X).comp p q h = (p.1 * q.1, q.2) :=
   (actionTotalPartialCategory M X).comp_eq_of_comp?_eq_some
     (actionTotalPartialCategory_comp?_of_eq (actionTotalPartialCategory_comp_iff.mp h)) h
+
 /-- Domain identity in `actionTotalPartialCategory M X`. -/
 @[simp, grind =] lemma actionTotalPartialCategory_dom (p : M × X) :
     (actionTotalPartialCategory M X).dom p = (1, p.2) := by rfl
+
 /-- Range identity in `actionTotalPartialCategory M X`. -/
 @[simp, grind =] lemma actionTotalPartialCategory_ran (p : M × X) :
     (actionTotalPartialCategory M X).ran p = (1, p.1 • p.2) := by rfl
+
 /-- Identities in `actionTotalPartialCategory M X` are pairs `(1, x)`. -/
 @[simp, grind =] theorem actionTotalPartialCategory_isIdentity_iff {p : M × X} :
     (actionTotalPartialCategory M X).IsIdentity p ↔ p.1 = 1 := by
@@ -121,6 +127,7 @@ variable {M X}
 @[simp, grind =] lemma actionTotalIdentitiesEquiv_apply
     (e : (actionTotalPartialCategory M X).Identities) :
     actionTotalIdentitiesEquiv M X e = e.1.2 := by rfl
+
 /-- Inverse evaluation of `actionTotalIdentitiesEquiv`. -/
 @[simp, grind =] lemma actionTotalIdentitiesEquiv_symm_apply (x : X) :
     ((actionTotalIdentitiesEquiv M X).symm x).1 = (1, x) := by rfl
@@ -154,31 +161,37 @@ variable {G X}
 lemma actionGroupoidPartialGroupoid_mul?_of_eq {p q : G × X} (h : q.1 • q.2 = p.2) :
     (actionGroupoidPartialGroupoid G X).mul? p q = some (p.1 * q.1, q.2) := by
   rw [actionGroupoidPartialGroupoid, PartialGroupoid.ofRenaultGroupoid_mul?]; classical simp [h]
+
 /-- Value of `(actionGroupoidPartialGroupoid G X).mul? p q` when `q.1 • q.2 ≠ p.2`. -/
 lemma actionGroupoidPartialGroupoid_mul?_of_ne {p q : G × X} (h : q.1 • q.2 ≠ p.2) :
     (actionGroupoidPartialGroupoid G X).mul? p q = none := by
   rw [actionGroupoidPartialGroupoid, PartialGroupoid.ofRenaultGroupoid_mul?]; classical simp [h]
+
 /-- Composability in `actionGroupoidPartialGroupoid G X` holds iff `q.1 • q.2 = p.2`. -/
 @[simp, grind =] theorem actionGroupoidPartialGroupoid_comp_iff {p q : G × X} :
     (actionGroupoidPartialGroupoid G X).Comp p q ↔ q.1 • q.2 = p.2 := by
   rw [PartialGroupoid.comp_def, actionGroupoidPartialGroupoid,
     PartialGroupoid.ofRenaultGroupoid_mul?]; classical simp
+
 /-- Totalized product in `actionGroupoidPartialGroupoid G X`. -/
 @[simp, grind =] theorem actionGroupoidPartialGroupoid_mul {p q : G × X}
     (h : (actionGroupoidPartialGroupoid G X).Comp p q) :
     (actionGroupoidPartialGroupoid G X).mul p q h = (p.1 * q.1, q.2) :=
   (actionGroupoidPartialGroupoid G X).mul_eq_of_mul?_eq_some
     (actionGroupoidPartialGroupoid_mul?_of_eq (actionGroupoidPartialGroupoid_comp_iff.mp h)) h
+
 /-- Inversion in `actionGroupoidPartialGroupoid G X`. -/
 @[simp, grind =] lemma actionGroupoidPartialGroupoid_inv (p : G × X) :
     (actionGroupoidPartialGroupoid G X).inv p = (p.1⁻¹, p.1 • p.2) :=
   PartialGroupoid.ofRenaultGroupoid_inv _ p
+
 /-- Domain identity in `actionGroupoidPartialGroupoid G X`. -/
 @[simp, grind =] lemma actionGroupoidPartialGroupoid_dom (p : G × X) :
     (actionGroupoidPartialGroupoid G X).dom p = (1, p.2) := Option.some.inj <| by
   have h := (actionGroupoidPartialGroupoid G X).mul?_inv_self p
   rw [actionGroupoidPartialGroupoid_inv, actionGroupoidPartialGroupoid_mul?_of_eq rfl,
     inv_mul_cancel] at h; exact h.symm
+
 /-- Range identity in `actionGroupoidPartialGroupoid G X`. -/
 @[simp, grind =] lemma actionGroupoidPartialGroupoid_ran (p : G × X) :
     (actionGroupoidPartialGroupoid G X).ran p = (1, p.1 • p.2) := Option.some.inj <| by
@@ -186,6 +199,7 @@ lemma actionGroupoidPartialGroupoid_mul?_of_ne {p q : G × X} (h : q.1 • q.2 �
   rw [actionGroupoidPartialGroupoid_inv,
     actionGroupoidPartialGroupoid_mul?_of_eq (inv_smul_smul p.1 p.2), mul_inv_cancel] at h
   exact h.symm
+
 /-- Identities in `actionGroupoidPartialGroupoid G X` are pairs `(1, x)`. -/
 @[simp, grind =] theorem actionGroupoidPartialGroupoid_isIdentity_iff {p : G × X} :
     (actionGroupoidPartialGroupoid G X).IsIdentity p ↔ p.1 = 1 := by
@@ -211,6 +225,7 @@ private def actionTotalSigmaEquiv (M : Type u) (X : Type v) [Monoid M] [MulActio
     (Σ x y : ActionCategory M X, x ⟶ y) ≃ M × X :=
   Equiv.trans ⟨fun p ↦ ⟨p.1, p.2.1, p.2.2⟩, fun q ↦ ⟨q.left, q.right, q.hom⟩,
     fun _ ↦ rfl, fun _ ↦ rfl⟩ (ActionCategory.totalEquiv M X)
+
 private lemma actionTotalSigmaEquiv_apply {M : Type u} {X : Type v} [Monoid M] [MulAction M X]
     (p : Σ x y : ActionCategory M X, x ⟶ y) :
     actionTotalSigmaEquiv M X p = (p.2.2.hom, p.1.back) := by simp [actionTotalSigmaEquiv]
@@ -250,11 +265,13 @@ noncomputable def actionTotalIsoOfSmallCategory (M : Type u) (X : Type u)
         actionTotalSigmaEquiv_apply, actionTotalSigmaEquiv_apply, ActionCategory.comp_hom,
         actionTotalPartialCategory_comp?_of_eq f.map_val]⟩
   exact ⟨e, hf, PartialCategory.isHom_equiv_symm e hf⟩
+
 /-- Forward evaluation of `actionTotalIsoOfSmallCategory`. -/
 @[simp, grind =] lemma actionTotalIsoOfSmallCategory_apply (M : Type u) (X : Type u)
     [Monoid M] [MulAction M X] (p : Σ x y : ActionCategory M X, x ⟶ y) :
     actionTotalIsoOfSmallCategory M X p =
       ActionCategory.totalEquiv M X ⟨p.1, p.2.1, p.2.2⟩ := by rfl
+
 /-- Inverse evaluation of `actionTotalIsoOfSmallCategory`. -/
 @[simp, grind =] lemma actionTotalIsoOfSmallCategory_symm_apply (M : Type u) (X : Type u)
     [Monoid M] [MulAction M X] (p : M × X) :
@@ -278,6 +295,7 @@ noncomputable def actionGroupoidIsoOfCatGroupoid (G : Type u) (X : Type v)
         actionTotalSigmaEquiv_apply, actionTotalSigmaEquiv_apply, ActionCategory.comp_hom,
         actionGroupoidPartialGroupoid_mul?_of_eq f.map_val]
   exact ⟨e, hf, PartialCategory.isHom_equiv_symm e hf⟩
+
 /-- Forward evaluation of `actionGroupoidIsoOfCatGroupoid`. -/
 @[simp, grind =] lemma actionGroupoidIsoOfCatGroupoid_apply (G : Type u) (X : Type v)
     [Group G] [MulAction G X] (p : Σ x y : ActionCategory G X, x ⟶ y) :
@@ -332,10 +350,12 @@ noncomputable def actionTotalMapHom (φ : M →* N) (f : X → Y)
 @[simp, grind =] lemma actionTotalMapHom_apply (φ : M →* N) (f : X → Y)
     (hf : ∀ (m : M) (x : X), f (m • x) = φ m • f x) (p : M × X) :
     actionTotalMapHom φ f hf p = (φ p.1, f p.2) := by rfl
+
 /-- Identity equivariant pair induces `PartialCategory.Hom.id`. -/
 theorem actionTotalMapHom_id :
     actionTotalMapHom (MonoidHom.id M) id (fun _ _ ↦ rfl) =
       PartialCategory.Hom.id (actionTotalPartialCategory M X) := by ext p <;> rfl
+
 /-- Functoriality of `actionTotalMapHom` under composition of equivariant pairs. -/
 theorem actionTotalMapHom_comp {P : Type*} {Z : Type*} [Monoid P] [MulAction P Z]
     (ψ : N →* P) (g : Y → Z) (hg : ∀ (n : N) (y : Y), g (n • y) = ψ n • g y)
@@ -366,6 +386,7 @@ noncomputable def actionTotalMapStrongHom (φ : M →* N) (f : X → Y)
     (hf : ∀ (m : M) (x : X), f (m • x) = φ m • f x) (hinj : Function.Injective f) :
     (actionTotalPartialCategory M X).StrongHom (actionTotalPartialCategory N Y) :=
   ⟨Prod.map φ f, (isStrongHom_actionTotalMap_iff φ f hf).mpr hinj⟩
+
 /-- Evaluation of `actionTotalMapStrongHom`. -/
 @[simp, grind =] lemma actionTotalMapStrongHom_apply (φ : M →* N) (f : X → Y)
     (hf : ∀ (m : M) (x : X), f (m • x) = φ m • f x) (hinj : Function.Injective f) (p : M × X) :
@@ -411,16 +432,19 @@ lemma inductiveGroupoidToPartialGroupoid_mul?_of_eq {a b : I.carrier} (h : I.dom
     (inductiveGroupoidToPartialGroupoid I).mul? a b = some (I.compMul a b h) := by
   rw [inductiveGroupoidToPartialGroupoid, PartialGroupoid.ofRenaultGroupoid_mul?]
   classical simp [h]
+
 /-- Value of `(inductiveGroupoidToPartialGroupoid I).mul? a b` when `I.dom a ≠ I.ran b`. -/
 lemma inductiveGroupoidToPartialGroupoid_mul?_of_ne {a b : I.carrier} (h : I.dom a ≠ I.ran b) :
     (inductiveGroupoidToPartialGroupoid I).mul? a b = none := by
   rw [inductiveGroupoidToPartialGroupoid, PartialGroupoid.ofRenaultGroupoid_mul?]
   classical simp [h]
+
 /-- Composability in `inductiveGroupoidToPartialGroupoid I` holds iff `I.dom a = I.ran b`. -/
 @[simp, grind =] theorem inductiveGroupoidToPartialGroupoid_comp_iff {a b : I.carrier} :
     (inductiveGroupoidToPartialGroupoid I).Comp a b ↔ I.dom a = I.ran b := by
   rw [PartialGroupoid.comp_def, inductiveGroupoidToPartialGroupoid,
     PartialGroupoid.ofRenaultGroupoid_mul?]; classical simp
+
 /-- Totalized multiplication in `inductiveGroupoidToPartialGroupoid I` agrees with `I.compMul`. -/
 @[simp, grind =] theorem inductiveGroupoidToPartialGroupoid_mul {a b : I.carrier}
     (h : (inductiveGroupoidToPartialGroupoid I).Comp a b) :
@@ -429,10 +453,12 @@ lemma inductiveGroupoidToPartialGroupoid_mul?_of_ne {a b : I.carrier} (h : I.dom
   (inductiveGroupoidToPartialGroupoid I).mul_eq_of_mul?_eq_some
     (inductiveGroupoidToPartialGroupoid_mul?_of_eq
       (inductiveGroupoidToPartialGroupoid_comp_iff.mp h)) h
+
 /-- Inversion in `inductiveGroupoidToPartialGroupoid I` is `I.inv`. -/
 @[simp, grind =] lemma inductiveGroupoidToPartialGroupoid_inv (I : InductiveGroupoid.{u})
     (a : I.carrier) : (inductiveGroupoidToPartialGroupoid I).inv a = I.inv a :=
   PartialGroupoid.ofRenaultGroupoid_inv _ a
+
 /-- Domain in `inductiveGroupoidToPartialGroupoid I` is `I.dom`. -/
 @[simp, grind =] lemma inductiveGroupoidToPartialGroupoid_dom (I : InductiveGroupoid.{u})
     (a : I.carrier) : (inductiveGroupoidToPartialGroupoid I).dom a = I.dom a :=
@@ -441,6 +467,7 @@ lemma inductiveGroupoidToPartialGroupoid_mul?_of_ne {a b : I.carrier} (h : I.dom
     rw [inductiveGroupoidToPartialGroupoid_inv,
       inductiveGroupoidToPartialGroupoid_mul?_of_eq (I.dom_inv a), I.inv_compMul_self] at h
     exact h.symm
+
 /-- Range in `inductiveGroupoidToPartialGroupoid I` is `I.ran`. -/
 @[simp, grind =] lemma inductiveGroupoidToPartialGroupoid_ran (I : InductiveGroupoid.{u})
     (a : I.carrier) : (inductiveGroupoidToPartialGroupoid I).ran a = I.ran a :=
@@ -449,6 +476,7 @@ lemma inductiveGroupoidToPartialGroupoid_mul?_of_ne {a b : I.carrier} (h : I.dom
     rw [inductiveGroupoidToPartialGroupoid_inv,
       inductiveGroupoidToPartialGroupoid_mul?_of_eq (I.ran_inv a).symm, I.compMul_inv_self] at h
     exact h.symm
+
 /-- Identities in `inductiveGroupoidToPartialGroupoid I` coincide with `I.IsIdentity`. -/
 @[simp, grind =] theorem inductiveGroupoidToPartialGroupoid_isIdentity_iff {e : I.carrier} :
     (inductiveGroupoidToPartialGroupoid I).IsIdentity e ↔ I.IsIdentity e := by
@@ -458,37 +486,45 @@ lemma inductiveGroupoidToPartialGroupoid_mul?_of_ne {a b : I.carrier} (h : I.dom
 /-- Single-sorted `PartialCategory` on `I.carrier` induced by `I : InductiveGroupoid.{u}`. -/
 noncomputable def inductiveGroupoidToPartialCategory (I : InductiveGroupoid.{u}) :
     PartialCategory I.carrier := (inductiveGroupoidToPartialGroupoid I).toPartialCategory
+
 /-- Definitional unfolding of `inductiveGroupoidToPartialCategory`. -/
 lemma inductiveGroupoidToPartialCategory_def (I : InductiveGroupoid.{u}) :
     inductiveGroupoidToPartialCategory I =
       (inductiveGroupoidToPartialGroupoid I).toPartialCategory := by rfl
+
 /-- Value of `(inductiveGroupoidToPartialCategory I).comp? a b` when `I.dom a = I.ran b`. -/
 @[simp, grind =] lemma inductiveGroupoidToPartialCategory_comp?_of_eq {a b : I.carrier}
     (h : I.dom a = I.ran b) :
     (inductiveGroupoidToPartialCategory I).comp? a b = some (I.compMul a b h) :=
   inductiveGroupoidToPartialGroupoid_mul?_of_eq h
+
 /-- Value of `(inductiveGroupoidToPartialCategory I).comp? a b` when `I.dom a ≠ I.ran b`. -/
 @[simp, grind =] lemma inductiveGroupoidToPartialCategory_comp?_of_ne {a b : I.carrier}
     (h : I.dom a ≠ I.ran b) : (inductiveGroupoidToPartialCategory I).comp? a b = none :=
   inductiveGroupoidToPartialGroupoid_mul?_of_ne h
+
 /-- Composability in `inductiveGroupoidToPartialCategory I` holds iff `I.dom a = I.ran b`. -/
 @[simp, grind =] theorem inductiveGroupoidToPartialCategory_comp_iff {a b : I.carrier} :
     (inductiveGroupoidToPartialCategory I).Comp a b ↔ I.dom a = I.ran b :=
   inductiveGroupoidToPartialGroupoid_comp_iff
+
 /-- Totalized composition in `inductiveGroupoidToPartialCategory I` agrees with `I.compMul`. -/
 @[simp, grind =] theorem inductiveGroupoidToPartialCategory_comp {a b : I.carrier}
     (h : (inductiveGroupoidToPartialCategory I).Comp a b) :
     (inductiveGroupoidToPartialCategory I).comp a b h =
       I.compMul a b (inductiveGroupoidToPartialCategory_comp_iff.mp h) :=
   inductiveGroupoidToPartialGroupoid_mul h
+
 /-- Domain in `inductiveGroupoidToPartialCategory I` is `I.dom`. -/
 @[simp, grind =] lemma inductiveGroupoidToPartialCategory_dom (I : InductiveGroupoid.{u})
     (a : I.carrier) : (inductiveGroupoidToPartialCategory I).dom a = I.dom a :=
   inductiveGroupoidToPartialGroupoid_dom I a
+
 /-- Range in `inductiveGroupoidToPartialCategory I` is `I.ran`. -/
 @[simp, grind =] lemma inductiveGroupoidToPartialCategory_ran (I : InductiveGroupoid.{u})
     (a : I.carrier) : (inductiveGroupoidToPartialCategory I).ran a = I.ran a :=
   inductiveGroupoidToPartialGroupoid_ran I a
+
 /-- Identities in `inductiveGroupoidToPartialCategory I` coincide with `I.IsIdentity`. -/
 @[simp, grind =] theorem inductiveGroupoidToPartialCategory_isIdentity_iff {e : I.carrier} :
     (inductiveGroupoidToPartialCategory I).IsIdentity e ↔ I.IsIdentity e := by
@@ -521,6 +557,7 @@ section RestrictedCompositionAssoc
 theorem partialCategory_restrictedComp_assoc_iff {C : Type u} (𝒞 : PartialCategory C) (x y z : C) :
     ((𝒞.comp? y z).bind (𝒞.comp? x ·)).isSome ↔ 𝒞.dom x = 𝒞.ran y ∧ 𝒞.dom y = 𝒞.ran z := by
   rw [𝒞.comp_assoc_iff, 𝒞.comp_iff_dom_eq_ran, 𝒞.comp_iff_dom_eq_ran]
+
 /-- Exact triple restricted-composability criterion in any `PartialCategory C` (left-assoc). -/
 theorem partialCategory_restrictedComp_assoc_left_iff {C : Type u} (𝒞 : PartialCategory C)
     (x y z : C) :
@@ -686,9 +723,11 @@ noncomputable def esnToPartialCategoryIso (S : Type u) [InverseSemigroup S] :
     rw [inductiveGroupoidToPartialGroupoid_mul?_of_eq hd, Option.map_some,
       PartialGroupoid.ofInverseSemigroup_mul?_of_eq hc]; rfl
   exact ⟨e, hf, PartialCategory.isHom_equiv_symm e hf⟩
+
 /-- Forward evaluation of `esnToPartialCategoryIso`. -/
 @[simp, grind =] lemma esnToPartialCategoryIso_apply (S : Type u) [InverseSemigroup S]
     (x : ESNCarrier S) : esnToPartialCategoryIso S x = x.val := by rfl
+
 /-- Inverse evaluation of `esnToPartialCategoryIso`. -/
 @[simp, grind =] lemma esnToPartialCategoryIso_symm_apply (S : Type u) [InverseSemigroup S]
     (s : S) : (esnToPartialCategoryIso S).symm s = ⟨s⟩ := by rfl
@@ -814,6 +853,7 @@ theorem inductiveGroupoidToPartialCategory_restrict_unique_iff (I : InductiveGro
       (by simpa only [inductiveGroupoidToPartialCategory_dom] using hle) hba (by simpa using hbd),
    fun h ↦ ⟨h ▸ I.restrict_le a e _ _,
      h ▸ (inductiveGroupoidToPartialCategory_dom I _).trans (I.dom_restrict a e _ _)⟩⟩
+
 /-- Uniqueness of `I.corestrict` expressed via `inductiveGroupoidToPartialCategory I`. -/
 theorem inductiveGroupoidToPartialCategory_corestrict_unique_iff (I : InductiveGroupoid.{u})
     {a b e : I.carrier} (he : (inductiveGroupoidToPartialCategory I).IsIdentity e)
@@ -825,6 +865,7 @@ theorem inductiveGroupoidToPartialCategory_corestrict_unique_iff (I : InductiveG
       (by simpa only [inductiveGroupoidToPartialCategory_ran] using hle) hba (by simpa using hbr),
    fun h ↦ ⟨h ▸ I.corestrict_le e a _ _,
      h ▸ (inductiveGroupoidToPartialCategory_ran I _).trans (I.ran_corestrict e a _ _)⟩⟩
+
 /-- Pseudoproduct in `I` decomposes as `PartialCategory.comp` of restriction and corestriction. -/
 theorem inductiveGroupoidToPartialCategory_pseudoproduct_eq_comp (I : InductiveGroupoid.{u})
     (a b : I.carrier) :
@@ -839,6 +880,7 @@ theorem inductiveGroupoidToPartialCategory_pseudoproduct_eq_comp (I : InductiveG
       ((I.dom_restrict a _ _ _).trans (I.ran_corestrict _ b _ _).symm),
    (inductiveGroupoid_pseudoproduct_eq_compMul_restrict I a b).trans
       (inductiveGroupoidToPartialCategory_comp _).symm⟩
+
 /-- On composable pairs in `inductiveGroupoidToPartialCategory I`, `I.pseudoproduct` is `comp`. -/
 theorem inductiveGroupoidToPartialCategory_pseudoproduct_eq_comp_of_comp
     (I : InductiveGroupoid.{u}) {a b : I.carrier}
@@ -846,6 +888,7 @@ theorem inductiveGroupoidToPartialCategory_pseudoproduct_eq_comp_of_comp
     I.pseudoproduct a b = (inductiveGroupoidToPartialCategory I).comp a b hab :=
   (I.pseudoproduct_eq_compMul (inductiveGroupoidToPartialCategory_comp_iff.mp hab)).trans
     (inductiveGroupoidToPartialCategory_comp hab).symm
+
 /-- An element of `I` is an identity iff it is idempotent for `I.pseudoproduct`. -/
 theorem inductiveGroupoidToPartialCategory_isIdentity_iff_pseudoproduct
     (I : InductiveGroupoid.{u}) {e : I.carrier} :
@@ -864,6 +907,7 @@ variable {X}
 /-- Definitional unfolding of `partialPermOpPartialCategory`. -/
 lemma partialPermOpPartialCategory_def : partialPermOpPartialCategory X =
     (PartialGroupoid.ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).toPartialCategory := by rfl
+
 /-- Value of `(partialPermOpPartialCategory X).comp? f g` when `f.unop.dom = g.unop.ran`. -/
 @[simp, grind =] lemma partialPermOpPartialCategory_comp?_of_eq {f g : (PartialPerm X)ᵐᵒᵖ}
     (h : f.unop.dom = g.unop.ran) : (partialPermOpPartialCategory X).comp? f g = some (f * g) := by
@@ -871,43 +915,51 @@ lemma partialPermOpPartialCategory_def : partialPermOpPartialCategory X =
     PartialGroupoid.ofInverseSemigroup_mul?_of_eq
       (PartialGroupoid.ofInverseSemigroup_comp_iff.mp
         (PartialGroupoid.partialPermOp_comp_iff.mpr h))]
+
 /-- Value of `(partialPermOpPartialCategory X).comp? f g` when `f.unop.dom ≠ g.unop.ran`. -/
 @[simp, grind =] lemma partialPermOpPartialCategory_comp?_of_ne {f g : (PartialPerm X)ᵐᵒᵖ}
     (h : f.unop.dom ≠ g.unop.ran) : (partialPermOpPartialCategory X).comp? f g = none := by
   rw [partialPermOpPartialCategory_def, PartialGroupoid.toPartialCategory_comp?,
     (PartialGroupoid.ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).mul?_eq_none_iff]
   exact fun hc ↦ h (PartialGroupoid.partialPermOp_comp_iff.mp hc)
+
 /-- Composability in `partialPermOpPartialCategory X` holds iff `f.unop.dom = g.unop.ran`. -/
 @[simp, grind =] theorem partialPermOpPartialCategory_comp_iff {f g : (PartialPerm X)ᵐᵒᵖ} :
     (partialPermOpPartialCategory X).Comp f g ↔ f.unop.dom = g.unop.ran := by
   rw [partialPermOpPartialCategory_def, PartialGroupoid.toPartialCategory_comp_iff,
     PartialGroupoid.partialPermOp_comp_iff]
+
 /-- Totalized composition in `partialPermOpPartialCategory X` is `f * g`. -/
 @[simp, grind =] theorem partialPermOpPartialCategory_comp {f g : (PartialPerm X)ᵐᵒᵖ}
     (h : (partialPermOpPartialCategory X).Comp f g) :
     (partialPermOpPartialCategory X).comp f g h = f * g :=
   (partialPermOpPartialCategory X).comp_eq_of_comp?_eq_some
     (partialPermOpPartialCategory_comp?_of_eq (partialPermOpPartialCategory_comp_iff.mp h)) h
+
 /-- Underlying `PEquiv` of a composable product in `partialPermOpPartialCategory X`. -/
 theorem partialPermOpPartialCategory_comp_toPEquiv {f g : (PartialPerm X)ᵐᵒᵖ}
     (h : (partialPermOpPartialCategory X).Comp f g) :
     ((partialPermOpPartialCategory X).comp f g h).unop.toPEquiv =
       g.unop.toPEquiv.trans f.unop.toPEquiv := by
   rw [partialPermOpPartialCategory_comp h]; exact PartialPerm.unop_mul_toPEquiv f g
+
 /-- Domain identity in `partialPermOpPartialCategory X`. -/
 @[simp, grind =] lemma partialPermOpPartialCategory_dom (f : (PartialPerm X)ᵐᵒᵖ) :
     (partialPermOpPartialCategory X).dom f = MulOpposite.op (PartialPerm.partialId f.unop.dom) :=
   PartialGroupoid.partialPermOp_dom f
+
 /-- Range identity in `partialPermOpPartialCategory X`. -/
 @[simp, grind =] lemma partialPermOpPartialCategory_ran (f : (PartialPerm X)ᵐᵒᵖ) :
     (partialPermOpPartialCategory X).ran f = MulOpposite.op (PartialPerm.partialId f.unop.ran) :=
   PartialGroupoid.partialPermOp_ran f
+
 /-- Identities in `partialPermOpPartialCategory X` are the partial identities. -/
 theorem partialPermOpPartialCategory_isIdentity_iff {f : (PartialPerm X)ᵐᵒᵖ} :
     (partialPermOpPartialCategory X).IsIdentity f ↔
       ∃ A : Set X, f = MulOpposite.op (PartialPerm.partialId A) := by
   rw [partialPermOpPartialCategory_def, PartialGroupoid.toPartialCategory_isIdentity_iff,
     PartialGroupoid.partialPermOp_isIdentity_iff]
+
 /-- Pointwise characterization of identities in `partialPermOpPartialCategory X`. -/
 theorem partialPermOpPartialCategory_isIdentity_iff_eq {f : (PartialPerm X)ᵐᵒᵖ} :
     (partialPermOpPartialCategory X).IsIdentity f ↔ ∀ x y : X, y ∈ f.unop.toPEquiv x → y = x := by
@@ -921,11 +973,13 @@ private lemma partialPerm_single_dom {X : Type v} [DecidableEq X] (x y : X) :
   ext a; rw [PartialPerm.mem_dom_iff, Set.mem_singleton_iff]
   exact ⟨fun ⟨_, h⟩ ↦ ((PEquiv.mem_single_iff _ x _ y).mp h).1,
     fun h ↦ ⟨y, (PEquiv.mem_single_iff a x y y).mpr ⟨h, rfl⟩⟩⟩
+
 private lemma partialPerm_single_ran {X : Type v} [DecidableEq X] (x y : X) :
     ({ toPEquiv := PEquiv.single x y } : PartialPerm X).ran = {y} := by
   ext b; rw [PartialPerm.mem_ran_iff, Set.mem_singleton_iff]
   exact ⟨fun ⟨_, h⟩ ↦ ((PEquiv.mem_single_iff _ x _ y).mp h).2,
     fun h ↦ ⟨x, (PEquiv.mem_single_iff x x b y).mpr ⟨rfl, h⟩⟩⟩
+
 private lemma partialPerm_single_self_eq_partialId {X : Type v} [DecidableEq X] (x : X) :
     ({ toPEquiv := PEquiv.single x x } : PartialPerm X) = PartialPerm.partialId {x} := by
   refine PartialPerm.ext_mem_iff fun a b ↦ ?_
@@ -976,10 +1030,12 @@ noncomputable def actionTotalToPartialPermOpStrongHom (M : Type u) (X : Type v)
   (pairToPartialPermOpStrongHom X).comp
     ((pairEquivIso (actionTotalIdentitiesEquiv M X)).toStrongHom.comp
       (actionTotalPartialCategory M X).anchor)
+
 /-- Evaluation of `actionTotalToPartialPermOpStrongHom`. -/
 @[simp, grind =] theorem actionTotalToPartialPermOpStrongHom_apply (M : Type u) (X : Type v)
     [Monoid M] [MulAction M X] (p : M × X) : actionTotalToPartialPermOpStrongHom M X p =
       let _ := Classical.decEq X; MulOpposite.op ⟨PEquiv.single p.2 (p.1 • p.2)⟩ := by rfl
+
 /-- Factorization of `actionTotalToPartialPermOpStrongHom` through `PartialCategory.anchor`. -/
 theorem actionTotalToPartialPermOpStrongHom_eq_comp_anchor (M : Type u) (X : Type v)
     [Monoid M] [MulAction M X] (p : M × X) : actionTotalToPartialPermOpStrongHom M X p =
@@ -992,9 +1048,11 @@ variable {G : Type u} {X : Type v} [Group G] [MulAction G X]
 /-- Domain-restricted partial bijection in `(PartialPerm X)ᵐᵒᵖ` for `g : G` on `A : Set X`. -/
 noncomputable def restrictedActionPartialPerm (g : G) (A : Set X) : (PartialPerm X)ᵐᵒᵖ :=
   MulOpposite.op (PartialPerm.partialId A * ⟨(MulAction.toPerm g).toPEquiv⟩)
+
 /-- Definitional formula for `restrictedActionPartialPerm`. -/
 lemma restrictedActionPartialPerm_def (g : G) (A : Set X) : restrictedActionPartialPerm g A =
     MulOpposite.op (PartialPerm.partialId A * ⟨(MulAction.toPerm g).toPEquiv⟩) := by rfl
+
 /-- Graph membership characterization for `restrictedActionPartialPerm g A`. -/
 @[grind =] theorem mem_restrictedActionPartialPerm_iff (g : G) (A : Set X) {x y : X} :
     y ∈ (restrictedActionPartialPerm g A).unop.toPEquiv x ↔ x ∈ A ∧ g • x = y := by
@@ -1005,31 +1063,37 @@ lemma restrictedActionPartialPerm_def (g : G) (A : Set X) : restrictedActionPart
   rw [PartialPerm.mem_toPEquiv_partialId_iff] at hz1
   rw [Option.mem_def, Equiv.toPEquiv_apply, Option.some.injEq, MulAction.toPerm_apply] at hz2
   exact ⟨hz1.1, hz1.2 ▸ hz2⟩
+
 /-- Domain of `(restrictedActionPartialPerm g A).unop` equals `A`. -/
 @[simp, grind =] theorem dom_unop_restrictedActionPartialPerm (g : G) (A : Set X) :
     (restrictedActionPartialPerm g A).unop.dom = A := by
   ext x; simp only [PartialPerm.mem_dom_iff, mem_restrictedActionPartialPerm_iff]
   exact ⟨fun ⟨_, hxA, _⟩ ↦ hxA, fun hxA ↦ ⟨g • x, hxA, rfl⟩⟩
+
 /-- Range of `(restrictedActionPartialPerm g A).unop` equals `g • A`. -/
 @[simp, grind =] theorem ran_unop_restrictedActionPartialPerm (g : G) (A : Set X) :
     (restrictedActionPartialPerm g A).unop.ran = g • A := by
   ext y; simp only [PartialPerm.mem_ran_iff, mem_restrictedActionPartialPerm_iff, Set.mem_smul_set]
+
 /-- At `g = 1`, `restrictedActionPartialPerm 1 A` is `MulOpposite.op (PartialPerm.partialId A)`. -/
 @[simp, grind =] theorem restrictedActionPartialPerm_one (A : Set X) :
     restrictedActionPartialPerm (1 : G) A = MulOpposite.op (PartialPerm.partialId A) := by
   refine MulOpposite.unop_injective (PartialPerm.ext_mem_iff fun _ _ ↦ ?_)
   rw [mem_restrictedActionPartialPerm_iff, MulOpposite.unop_op,
     PartialPerm.mem_toPEquiv_partialId_iff, one_smul]
+
 /-- Domain identity in `partialPermOpPartialCategory X` of `restrictedActionPartialPerm g A`. -/
 @[grind =] theorem restrictedActionPartialPerm_dom (g : G) (A : Set X) :
     (partialPermOpPartialCategory X).dom (restrictedActionPartialPerm g A) =
       MulOpposite.op (PartialPerm.partialId A) := by
   rw [partialPermOpPartialCategory_dom, dom_unop_restrictedActionPartialPerm]
+
 /-- Range identity in `partialPermOpPartialCategory X` of `restrictedActionPartialPerm g A`. -/
 @[grind =] theorem restrictedActionPartialPerm_ran (g : G) (A : Set X) :
     (partialPermOpPartialCategory X).ran (restrictedActionPartialPerm g A) =
       MulOpposite.op (PartialPerm.partialId (g • A)) := by
   rw [partialPermOpPartialCategory_ran, ran_unop_restrictedActionPartialPerm]
+
 /-- Involution of `restrictedActionPartialPerm g A` in `(PartialPerm X)ᵐᵒᵖ`. -/
 @[simp, grind =] theorem star_restrictedActionPartialPerm (g : G) (A : Set X) :
     star (restrictedActionPartialPerm g A) = restrictedActionPartialPerm g⁻¹ (g • A) := by
@@ -1039,11 +1103,13 @@ lemma restrictedActionPartialPerm_def (g : G) (A : Set X) : restrictedActionPart
     Set.mem_smul_set_iff_inv_smul_mem]
   exact ⟨fun ⟨hA, h⟩ ↦ ⟨(inv_smul_eq_iff.mpr h.symm).symm ▸ hA, inv_smul_eq_iff.mpr h.symm⟩,
     fun ⟨hx, h⟩ ↦ ⟨h ▸ hx, (inv_smul_eq_iff.mp h).symm⟩⟩
+
 /-- Groupoid inversion of `restrictedActionPartialPerm g A`. -/
 @[grind =] theorem restrictedActionPartialPerm_inv (g : G) (A : Set X) :
     (PartialGroupoid.ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).inv (restrictedActionPartialPerm g A) =
       restrictedActionPartialPerm g⁻¹ (g • A) := by
   rw [PartialGroupoid.ofInverseSemigroup_inv, star_restrictedActionPartialPerm]
+
 /-- General product in `(PartialPerm X)ᵐᵒᵖ`: `(g', B) * (g, A) = (g' * g, A ∩ g⁻¹ • B)`. -/
 @[simp, grind =] theorem restrictedActionPartialPerm_mul (g' g : G) (B A : Set X) :
     restrictedActionPartialPerm g' B * restrictedActionPartialPerm g A =
@@ -1053,12 +1119,14 @@ lemma restrictedActionPartialPerm_def (g : G) (A : Set X) : restrictedActionPart
     Set.mem_inter_iff, Set.mem_smul_set_iff_inv_smul_mem, inv_inv, mul_smul]
   exact ⟨fun ⟨_, ⟨hxA, hgx⟩, hyB, hgy⟩ ↦ ⟨⟨hxA, hgx ▸ hyB⟩, hgx ▸ hgy⟩,
     fun ⟨⟨hxA, hgxB⟩, hggx⟩ ↦ ⟨g • _, ⟨hxA, rfl⟩, hgxB, hggx⟩⟩
+
 /-- Composability of domain-restricted action partial bijections holds iff `B = g • A`. -/
 @[grind =] theorem restrictedActionPartialPerm_comp_iff (g' g : G) (B A : Set X) :
     (partialPermOpPartialCategory X).Comp
         (restrictedActionPartialPerm g' B) (restrictedActionPartialPerm g A) ↔ B = g • A := by
   rw [partialPermOpPartialCategory_comp_iff, dom_unop_restrictedActionPartialPerm,
     ran_unop_restrictedActionPartialPerm]
+
 /-- Totalized composition of composable domain-restricted action partial bijections. -/
 @[grind =] theorem restrictedActionPartialPerm_comp {g' g : G} {B A : Set X}
     (h : (partialPermOpPartialCategory X).Comp
@@ -1069,6 +1137,7 @@ lemma restrictedActionPartialPerm_def (g : G) (A : Set X) : restrictedActionPart
   have hB : B = g • A := (restrictedActionPartialPerm_comp_iff g' g B A).mp h
   rw [partialPermOpPartialCategory_comp h, restrictedActionPartialPerm_mul, hB, inv_smul_smul,
     Set.inter_self]
+
 /-- Characterization of graph inclusion order for `restrictedActionPartialPerm`. -/
 theorem restrictedActionPartialPerm_le_iff (g₁ g₂ : G) (A₁ A₂ : Set X) :
     restrictedActionPartialPerm g₁ A₁ ≤ restrictedActionPartialPerm g₂ A₂ ↔
@@ -1094,6 +1163,7 @@ noncomputable def restrictedActionToPartialPermOpStrongHom :
         restrictedActionPartialPerm_comp hcomp]
     · rw [actionTotalPartialCategory_comp_iff]
       exact ((restrictedActionPartialPerm_comp_iff p.1 q.1 p.2 q.2).mp hc).symm
+
 /-- Evaluation of `restrictedActionToPartialPermOpStrongHom`. -/
 @[simp, grind =] lemma restrictedActionToPartialPermOpStrongHom_apply (p : G × Set X) :
     restrictedActionToPartialPermOpStrongHom G X p = restrictedActionPartialPerm p.1 p.2 := by rfl
@@ -1107,6 +1177,7 @@ def actionSubsetPartialOrder : PartialOrder (G × Set X) where
   le := fun p q ↦ p.1 = q.1 ∧ p.2 ⊆ q.2; le_refl := fun _ ↦ ⟨rfl, Set.Subset.rfl⟩
   le_trans := fun _ _ _ h1 h2 ↦ ⟨h1.1.trans h2.1, h1.2.trans h2.2⟩
   le_antisymm := fun _ _ h1 h2 ↦ Prod.ext h1.1 (Set.Subset.antisymm h1.2 h2.2)
+
 omit [Group G] [MulAction G X] in
 /-- Characterization of `≤` in `actionSubsetPartialOrder G X`. -/
 @[simp, grind =] lemma actionSubsetPartialOrder_le_iff (p q : G × Set X) :
@@ -1165,6 +1236,7 @@ omit [Group G] [MulAction G X] in
       fun he ↦ h (Prod.ext_iff.mp he).2.symm
     rw [inductiveGroupoidToPartialGroupoid_mul?_of_ne hi,
       actionGroupoidPartialGroupoid_mul?_of_ne h]; rfl
+
 /-- The partial category underlying `actionTransformationInductiveGroupoid G X` equals
 `actionTotalPartialCategory G (Set X)`. -/
 @[simp, grind =] theorem inductiveGroupoidToPartialCategory_actionTransformation :
@@ -1182,6 +1254,7 @@ omit [Group G] [MulAction G X] in
     (actionTransformationInductiveGroupoid G X).restrict (g, A) (1, B) he hle = (g, B) :=
   ((actionTransformationInductiveGroupoid G X).restrict_unique he hle
     (show (actionSubsetPartialOrder G X).le (g, B) (g, A) from ⟨rfl, hle.2⟩) rfl).symm
+
 /-- Corestriction in `actionTransformationInductiveGroupoid G X` pulls back `B` along `g⁻¹`. -/
 @[simp, grind =] theorem actionTransformationInductiveGroupoid_corestrict (g : G) (A B : Set X)
     (he : (actionTransformationInductiveGroupoid G X).IsIdentity ((1 : G), B))
@@ -1194,6 +1267,7 @@ omit [Group G] [MulAction G X] in
       have h' : g • x ∈ g • A := hle.2 hx
       rwa [Set.mem_smul_set_iff_inv_smul_mem, inv_smul_smul] at h'⟩)
     (show ((1 : G), g • (g⁻¹ • B)) = ((1 : G), B) from Prod.ext rfl (smul_inv_smul g B))).symm
+
 /-- Explicit pseudoproduct in `actionTransformationInductiveGroupoid G X`:
 `(g', B) ⊗ (g, A) = (g' * g, A ∩ g⁻¹ • B)`. -/
 @[simp, grind =] theorem actionTransformationInductiveGroupoid_pseudoproduct (g' g : G)
@@ -1217,12 +1291,14 @@ omit [Group G] [MulAction G X] in
     ((inductiveGroupoid_compMul_congr I _ (by
       change ((1 : G), B ∩ g • A) = (1, g • (A ∩ g⁻¹ • B))
       rw [Set.smul_set_inter, smul_inv_smul, Set.inter_comm]) hres hcor).trans rfl)
+
 /-- Multiplication of `restrictedActionPartialPerm` agrees with the ESN pseudoproduct. -/
 theorem restrictedActionPartialPerm_pseudoproduct (g' g : G) (B A : Set X) :
     restrictedActionPartialPerm g' B * restrictedActionPartialPerm g A =
       let p := (actionTransformationInductiveGroupoid G X).pseudoproduct (g', B) (g, A)
       restrictedActionPartialPerm p.1 p.2 := by
   rw [actionTransformationInductiveGroupoid_pseudoproduct, restrictedActionPartialPerm_mul]
+
 /-- `p ↦ restrictedActionPartialPerm p.1 p.2` is an inductive groupoid homomorphism into
 `PartialGroupoid.ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ`. -/
 theorem restrictedActionPartialPerm_isInductiveHom :
@@ -1258,15 +1334,18 @@ noncomputable def globalGroupoidActionToPartialCategoryHom :
   isHom' := by
     rw [partialPermOpPartialCategory_def, PartialGroupoid.toPartialCategory_isHom_iff]
     exact β.isCoveringHom_toPartialPermOp.1
+
 /-- Evaluation of `globalGroupoidActionToPartialCategoryHom`. -/
 @[simp, grind =] lemma globalGroupoidActionToPartialCategoryHom_apply (g : G) :
     globalGroupoidActionToPartialCategoryHom β g = MulOpposite.op ⟨β.act g⟩ := by rfl
+
 /-- `globalGroupoidActionToPartialCategoryHom β` satisfies the covering condition on identities. -/
 theorem globalGroupoidActionToPartialCategoryHom_covering (x : X) :
     ∃ e : G, 𝒢.toPartialCategory.IsIdentity e ∧
       x ∈ (globalGroupoidActionToPartialCategoryHom β e).unop.dom := by
   obtain ⟨e, he, hx⟩ := β.isCoveringHom_toPartialPermOp.2 x
   exact ⟨e, (PartialGroupoid.toPartialCategory_isIdentity_iff 𝒢).mpr he, hx⟩
+
 /-- `globalGroupoidActionToPartialCategoryHom β` is a strong partial category homomorphism iff
 `β.domSet` is injective on `𝒢.identities`. -/
 theorem isStrongHom_globalGroupoidActionToPartialCategoryHom_iff :
@@ -1300,6 +1379,7 @@ noncomputable def actionGroupoidGlobalAction (G : Type u) (X : Type v) [Group G]
     (fun {p q} hpq ↦ by
       have h : q.1 • q.2 = p.2 := actionGroupoidPartialGroupoid_comp_iff.mp hpq
       rw [actionGroupoidPartialGroupoid_mul hpq, ← h]; simp [mul_smul, PEquiv.single_trans_single])
+
 /-- `globalGroupoidActionToPartialCategoryHom (actionGroupoidGlobalAction G X)` recovers
 `actionTotalToPartialPermOpStrongHom G X`. -/
 @[grind =] theorem globalGroupoidActionToPartialCategoryHom_actionGroupoidGlobalAction
@@ -1307,6 +1387,7 @@ noncomputable def actionGroupoidGlobalAction (G : Type u) (X : Type v) [Group G]
     globalGroupoidActionToPartialCategoryHom (actionGroupoidGlobalAction G X) p =
       actionTotalToPartialPermOpStrongHom G X p :=
   MulOpposite.unop_injective (PartialPerm.ext_mem_iff fun _ _ ↦ Iff.rfl)
+
 /-- Domain-restricted action global groupoid action of `actionGroupoidPartialGroupoid G (Set X)`. -/
 noncomputable def restrictedActionGlobalAction (G : Type u) (X : Type v) [Group G] [MulAction G X] :
     GlobalGroupoidAction (actionGroupoidPartialGroupoid G (Set X)) X :=
@@ -1330,6 +1411,7 @@ section FinThreeWitnesses
 theorem nontrivial_perm_fin3 : Nontrivial (Equiv.Perm (Fin 3)) :=
   ⟨⟨Equiv.swap 0 1, Equiv.swap 1 2, fun h ↦ by
     have h0 := congrArg (fun f : Equiv.Perm (Fin 3) ↦ f 0) h; simp [Equiv.swap_apply_def] at h0⟩⟩
+
 /-- Positive composable witness on `Equiv.Perm (Fin 3)` acting on `Fin 3`. -/
 private theorem fin3_restrictedAction_composable_witness :
     let σ : Equiv.Perm (Fin 3) := Equiv.swap 0 2; let τ : Equiv.Perm (Fin 3) := Equiv.swap 1 2
@@ -1348,6 +1430,7 @@ private theorem fin3_restrictedAction_composable_witness :
     (partialPermOpPartialCategory_isIdentity_iff_eq.mp hid 0 1 <| by
       rw [restrictedActionPartialPerm_comp hcomp, mem_restrictedActionPartialPerm_iff]
       exact ⟨Or.inl rfl, by simp [τ, σ, Equiv.Perm.mul_apply]⟩) (by decide)⟩
+
 /-- Negative composability witness on `Equiv.Perm (Fin 3)` acting on `Fin 3`. -/
 private theorem fin3_restrictedAction_not_composable_witness :
     let σ : Equiv.Perm (Fin 3) := Equiv.swap 0 1; let τ : Equiv.Perm (Fin 3) := Equiv.swap 1 2
@@ -1359,6 +1442,7 @@ private theorem fin3_restrictedAction_not_composable_witness :
     ((restrictedActionPartialPerm_comp_iff σ τ ({0, 1} : Set (Fin 3))
       ({1, 2} : Set (Fin 3))).mp hcomp) ▸ Or.inl rfl
   rw [Set.mem_smul_set_iff_inv_smul_mem] at h0; simp [τ, Equiv.swap_apply_def] at h0
+
 /-- Strict non-commutativity of composable domain-restricted partial bijections on `Fin 3`. -/
 private theorem fin3_restrictedAction_noncomm_witness :
     let σ : Equiv.Perm (Fin 3) := Equiv.swap 0 2; let τ : Equiv.Perm (Fin 3) := Equiv.swap 1 2
@@ -1373,6 +1457,7 @@ private theorem fin3_restrictedAction_noncomm_witness :
   have h0 : (0 : Fin 3) ∈ ({0, 1} : Set (Fin 3)) ∩ σ⁻¹ • ({1, 2} : Set (Fin 3)) :=
     ⟨Or.inl rfl, by rw [Set.mem_smul_set_iff_inv_smul_mem, inv_inv]; simp [σ]⟩
   rw [hdom] at h0; exact absurd h0.1 (by decide)
+
 /-- ESN pseudoproduct intersection witness on `Equiv.Perm (Fin 3)` over `{0, 1}` vs `{1, 2}`. -/
 private theorem fin3_esn_pseudoproduct_inter_witness :
     let σ : Equiv.Perm (Fin 3) := Equiv.swap 0 1; let τ : Equiv.Perm (Fin 3) := Equiv.swap 1 2

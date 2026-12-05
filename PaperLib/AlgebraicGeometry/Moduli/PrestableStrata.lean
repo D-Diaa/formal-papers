@@ -43,38 +43,49 @@ variable {ι : Type v}
 /-- The type of half-edges `(e, i)` of `G` incident to a vertex `v`. -/
 abbrev incidentHalfEdges (G : DualGraph.{u, v} ι) (v : G.Vertex) : Type u :=
   {h : G.Edge × Fin 2 // G.endpoint h.1 h.2 = v}
+
 /-- The type of markings `a : ι` carried by a vertex `v`. -/
 abbrev markingsAt (G : DualGraph.{u, v} ι) (v : G.Vertex) : Type v := {a : ι // G.marking a = v}
+
 @[simp] theorem card_incidentHalfEdges (G : DualGraph.{u, v} ι) (v : G.Vertex) :
     Fintype.card (incidentHalfEdges G v) = G.valence v := by rw [valence_def, Fintype.card_subtype]
+
 @[simp] theorem card_markingsAt [Fintype ι] (G : DualGraph.{u, v} ι) (v : G.Vertex) :
     Fintype.card (markingsAt G v) = G.numMarkings v := by
   rw [numMarkings_def, Fintype.card_subtype]
+
 /-- Total number of special points (`valence + numMarkings`) on a vertex `v` of `G`. -/
 def specialPointCount [Fintype ι] (G : DualGraph.{u, v} ι) (v : G.Vertex) : ℕ :=
   G.valence v + G.numMarkings v
+
 /-- Unfolding equation for `specialPointCount`. -/
 lemma specialPointCount_def [Fintype ι] (G : DualGraph.{u, v} ι) (v : G.Vertex) :
     G.specialPointCount v = G.valence v + G.numMarkings v := rfl
+
 @[simp, grind =] theorem specialPointCount_eq_componentType_snd [Fintype ι]
     (G : DualGraph.{u, v} ι) (v : G.Vertex) : G.specialPointCount v = (G.componentType v).2 := rfl
+
 /-- Total number of incident half-edges plus markings equals `specialPointCount`. -/
 theorem card_incidentHalfEdges_sum_markingsAt [Fintype ι]
     (G : DualGraph.{u, v} ι) (v : G.Vertex) :
     Fintype.card (incidentHalfEdges G v ⊕ markingsAt G v) = G.specialPointCount v := by
   rw [Fintype.card_sum, card_incidentHalfEdges, card_markingsAt, specialPointCount_def]
+
 /-- Total special-point handshake identity: `∑ v, G.specialPointCount v = 2 * |E(G)| + |ι|`. -/
 theorem sum_specialPointCount [Fintype ι] (G : DualGraph.{u, v} ι) :
     ∑ v : G.Vertex, G.specialPointCount v = 2 * Fintype.card G.Edge + Fintype.card ι := by
   simp only [specialPointCount_def, Finset.sum_add_distrib, G.sum_valence, G.sum_numMarkings]
+
 /-- A dual graph `G` has arithmetic genus `0` iff all vertex genera and `G.firstBetti` are `0`. -/
 theorem arithmeticGenus_eq_zero_iff (G : DualGraph.{u, v} ι) :
     G.arithmeticGenus = 0 ↔ (∀ v : G.Vertex, G.genus v = 0) ∧ G.firstBetti = 0 := by
   rw [arithmeticGenus_def, Nat.add_eq_zero_iff, Finset.sum_eq_zero_iff]; simp
+
 /-- A connected dual graph has `G.firstBetti = 0` iff `|E(G)| + 1 = |V(G)|`. -/
 theorem firstBetti_eq_zero_iff_card_edge_add_one (G : DualGraph.{u, v} ι) :
     G.firstBetti = 0 ↔ Fintype.card G.Edge + 1 = Fintype.card G.Vertex := by
   have h := G.firstBetti_add_card_vertex; omega
+
 /-- Every edge of a tree (`G.firstBetti = 0`) joins two distinct vertices. -/
 theorem endpoint_ne_of_firstBetti_eq_zero {G : DualGraph.{u, v} ι} (hb : G.firstBetti = 0)
     (e : G.Edge) : G.endpoint e 0 ≠ G.endpoint e 1 := by
@@ -96,9 +107,11 @@ theorem endpoint_ne_of_firstBetti_eq_zero {G : DualGraph.{u, v} ι} (hb : G.firs
       rw [Nat.card_eq_fintype_card]; change Fintype.card {e' : G.Edge // e' ≠ e} ≤ _
       rw [Fintype.card_subtype_compl]; simp
   have hpos : 0 < Fintype.card G.Edge := Fintype.card_pos_iff.mpr ⟨e⟩; omega
+
 /-- A tree (`G.firstBetti = 0`) contains no self-loop edges. -/
 theorem not_isLoop_of_firstBetti_eq_zero {G : DualGraph.{u, v} ι} (hb : G.firstBetti = 0)
     (e : G.Edge) : ¬ G.IsLoop e := by rw [isLoop_iff]; exact endpoint_ne_of_firstBetti_eq_zero hb e
+
 /-- Every tree (`G.firstBetti = 0`) with at least one edge has a leaf vertex of valence `1`. -/
 theorem exists_valence_eq_one_of_firstBetti_eq_zero {G : DualGraph.{u, v} ι}
     (hb : G.firstBetti = 0) (hE : 0 < Fintype.card G.Edge) : ∃ v : G.Vertex, G.valence v = 1 := by
@@ -148,12 +161,16 @@ variable {G : DualGraph.{u, v} ι} {H : DualGraph.{u', v} ι} {K : DualGraph.{u'
 /-- Identity half-edge isomorphism on `G`. -/
 def refl (G : DualGraph.{u, v} ι) : HalfEdgeIso G G :=
   ⟨.refl _, .refl _, fun _ ↦ 1, fun _ _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp] theorem refl_vertexEquiv (G : DualGraph.{u, v} ι) :
     (refl G).vertexEquiv = .refl _ := rfl
+
 @[simp] theorem refl_edgeEquiv (G : DualGraph.{u, v} ι) :
     (refl G).edgeEquiv = .refl _ := rfl
+
 @[simp] theorem refl_branchPerm (G : DualGraph.{u, v} ι) (e : G.Edge) :
     (refl G).branchPerm e = 1 := rfl
+
 /-- Inverse of a half-edge isomorphism. -/
 def symm (f : HalfEdgeIso G H) : HalfEdgeIso H G where
   vertexEquiv := f.vertexEquiv.symm; edgeEquiv := f.edgeEquiv.symm
@@ -163,6 +180,7 @@ def symm (f : HalfEdgeIso G H) : HalfEdgeIso H G where
       ((f.branchPerm (f.edgeEquiv.symm e))⁻¹ i)).symm
   genus_vertexEquiv v := by simpa using (f.genus_vertexEquiv (f.vertexEquiv.symm v)).symm
   vertexEquiv_marking a := f.vertexEquiv.injective (by simp)
+
 /-- Composition of half-edge isomorphisms. -/
 def trans (f : HalfEdgeIso G H) (g : HalfEdgeIso H K) : HalfEdgeIso G K where
   vertexEquiv := f.vertexEquiv.trans g.vertexEquiv; edgeEquiv := f.edgeEquiv.trans g.edgeEquiv
@@ -170,17 +188,24 @@ def trans (f : HalfEdgeIso G H) (g : HalfEdgeIso H K) : HalfEdgeIso G K where
   endpoint_edgeEquiv _ _ := by simp
   genus_vertexEquiv _ := by simp
   vertexEquiv_marking _ := by simp
+
 @[simp] theorem symm_vertexEquiv (f : HalfEdgeIso G H) :
     f.symm.vertexEquiv = f.vertexEquiv.symm := rfl
+
 @[simp] theorem symm_edgeEquiv (f : HalfEdgeIso G H) : f.symm.edgeEquiv = f.edgeEquiv.symm := rfl
+
 @[simp] theorem symm_branchPerm (f : HalfEdgeIso G H) (e : H.Edge) :
     f.symm.branchPerm e = (f.branchPerm (f.edgeEquiv.symm e))⁻¹ := rfl
+
 @[simp] theorem trans_vertexEquiv (f : HalfEdgeIso G H) (g : HalfEdgeIso H K) :
     (f.trans g).vertexEquiv = f.vertexEquiv.trans g.vertexEquiv := rfl
+
 @[simp] theorem trans_edgeEquiv (f : HalfEdgeIso G H) (g : HalfEdgeIso H K) :
     (f.trans g).edgeEquiv = f.edgeEquiv.trans g.edgeEquiv := rfl
+
 @[simp] theorem trans_branchPerm (f : HalfEdgeIso G H) (g : HalfEdgeIso H K) (e : G.Edge) :
     (f.trans g).branchPerm e = g.branchPerm (f.edgeEquiv e) * f.branchPerm e := rfl
+
 /-- Forgetful map from `HalfEdgeIso G H` to `G.Iso H`. -/
 def toIso (f : HalfEdgeIso G H) : G.Iso H where
   vertexEquiv := f.vertexEquiv; edgeEquiv := f.edgeEquiv
@@ -193,22 +218,27 @@ def toIso (f : HalfEdgeIso G H) : G.Iso H where
     exacts [absurd (h0.trans h1.symm) hne, .inl ⟨h0.symm ▸ rfl, h1.symm ▸ rfl⟩,
       .inr ⟨h1.symm ▸ rfl, h0.symm ▸ rfl⟩, absurd (h0.trans h1.symm) hne]
   genus_vertexEquiv := f.genus_vertexEquiv; vertexEquiv_marking := f.vertexEquiv_marking
+
 /-- Equivalence between `HalfEdgeIso G G` and `HalfEdgeAut G`. -/
 def selfEquivAut (G : DualGraph.{u, v} ι) : HalfEdgeIso G G ≃ HalfEdgeAut G :=
   ⟨fun f ↦ ⟨f.vertexEquiv, f.edgeEquiv, f.branchPerm, f.endpoint_edgeEquiv,
     f.genus_vertexEquiv, f.vertexEquiv_marking⟩,
    fun φ ↦ ⟨φ.vertexEquiv, φ.edgeEquiv, φ.branchPerm, φ.endpoint_edgeEquiv,
     φ.genus_vertexEquiv, φ.vertexEquiv_marking⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Induced bijection on all half-edges `(G.Edge × Fin 2) ≃ (H.Edge × Fin 2)`. -/
 def halfEdgeEquiv (f : HalfEdgeIso G H) : (G.Edge × Fin 2) ≃ (H.Edge × Fin 2) :=
   ⟨fun h ↦ (f.edgeEquiv h.1, f.branchPerm h.1 h.2),
    fun h ↦ (f.edgeEquiv.symm h.1, (f.branchPerm (f.edgeEquiv.symm h.1))⁻¹ h.2),
    fun _ ↦ by ext <;> simp, fun _ ↦ by ext <;> simp⟩
+
 @[simp] theorem halfEdgeEquiv_apply (f : HalfEdgeIso G H) (e : G.Edge) (i : Fin 2) :
     f.halfEdgeEquiv (e, i) = (f.edgeEquiv e, f.branchPerm e i) := rfl
+
 @[simp] theorem halfEdgeEquiv_symm_apply (f : HalfEdgeIso G H) (e : H.Edge) (i : Fin 2) :
     f.halfEdgeEquiv.symm (e, i) =
       (f.edgeEquiv.symm e, (f.branchPerm (f.edgeEquiv.symm e))⁻¹ i) := rfl
+
 /-- Induced bijection on incident half-edges at `v`. -/
 def incidentHalfEdgesEquiv (f : HalfEdgeIso G H) (v : G.Vertex) :
     incidentHalfEdges G v ≃ incidentHalfEdges H (f.vertexEquiv v) :=
@@ -217,6 +247,7 @@ def incidentHalfEdgesEquiv (f : HalfEdgeIso G H) (v : G.Vertex) :
     (f.symm.endpoint_edgeEquiv h.1.1 h.1.2).trans (by simp [h.2])⟩,
    fun h ↦ Subtype.ext (f.halfEdgeEquiv.left_inv h.1),
    fun h ↦ Subtype.ext (f.halfEdgeEquiv.right_inv h.1)⟩
+
 /-- Induced bijection on markings at `v`. -/
 def markingsAtEquiv (f : HalfEdgeIso G H) (v : G.Vertex) :
     markingsAt G v ≃ markingsAt H (f.vertexEquiv v) :=
@@ -276,9 +307,11 @@ def glueAtVertex (G₀ : DualGraph.{u', 0} (Fin k₀)) : DualGraph.{max u u', v}
       | .inl ⟨w, hw⟩ => hreach w hw | .inr u => ⟨u, .refl⟩
     intro x y; obtain ⟨ux, hux⟩ := hR x; obtain ⟨uy, huy⟩ := hR y
     exact (hux.trans (hG₀ ux uy)).trans (hsymm huy)
+
 @[simp] theorem card_edge_glueAtVertex (G₀ : DualGraph.{u', 0} (Fin k₀)) :
     Fintype.card (glueAtVertex G v φ G₀).Edge = Fintype.card G.Edge + Fintype.card G₀.Edge :=
   Fintype.card_sum
+
 /-- Vertex count identity under vertex gluing: `|V(G')| + 1 = |V(G)| + |V(G₀)|`. -/
 theorem card_vertex_glueAtVertex (G₀ : DualGraph.{u', 0} (Fin k₀)) :
     Fintype.card (glueAtVertex G v φ G₀).Vertex + 1 =
@@ -287,11 +320,13 @@ theorem card_vertex_glueAtVertex (G₀ : DualGraph.{u', 0} (Fin k₀)) :
   change Fintype.card ({w : G.Vertex // w ≠ v} ⊕ G₀.Vertex) + 1 = _
   rw [Fintype.card_sum, Fintype.card_subtype_compl]; simp only [Fintype.card_unique]
   have hpos : 0 < Fintype.card G.Vertex := Fintype.card_pos; omega
+
 private theorem sum_subtype_ne_add {α : Type*} [Fintype α] [DecidableEq α] (v : α) (f : α → ℕ) :
     (∑ w : {w : α // w ≠ v}, f w.1) + f v = ∑ w : α, f w := by
   have h := Finset.add_sum_erase Finset.univ f (Finset.mem_univ v)
   rw [add_comm] at h; refine Eq.trans ?_ h; congr 1
   exact (Finset.sum_subtype (Finset.univ.erase v) (fun _ ↦ by simp [Finset.mem_erase]) f).symm
+
 /-- Arithmetic genus law for vertex gluing. -/
 theorem arithmeticGenus_glueAtVertex (G₀ : DualGraph.{u', 0} (Fin k₀)) :
     (glueAtVertex G v φ G₀).arithmeticGenus + G.genus v =
@@ -303,6 +338,7 @@ theorem arithmeticGenus_glueAtVertex (G₀ : DualGraph.{u', 0} (Fin k₀)) :
       (∑ w : {w : G.Vertex // w ≠ v}, G.genus w.1) + ∑ u : G₀.Vertex, G₀.genus u :=
     Fintype.sum_sum_type _
   have h2 := sum_subtype_ne_add v G.genus; omega
+
 /-- Vertex gluing respects `HalfEdgeIso` on the inner dual graph `G₀`. -/
 def glueAtVertexIsoRight {G₀ : DualGraph.{u', 0} (Fin k₀)}
     {G₀' : DualGraph.{u'', 0} (Fin k₀)} (f₀ : HalfEdgeIso G₀ G₀') :
@@ -349,6 +385,7 @@ namespace FinDualGraph
 abbrev toDualGraph {nv ne n : ℕ} (G : FinDualGraph nv ne n) : DualGraph.{0} (Fin n) where
   Vertex := Fin nv; vertexNonempty := ⟨⟨0, G.vertexPos⟩⟩; Edge := Fin ne
   endpoint := G.endpoint; genus := G.genus; marking := G.marking; connected := G.connected
+
 /-- Convert an arbitrary `DualGraph.{u, 0} (Fin n)` into a `FinDualGraph nv ne n`. -/
 def ofEquiv {n nv ne : ℕ} {G : DualGraph.{u, 0} (Fin n)}
     (eV : G.Vertex ≃ Fin nv) (eE : G.Edge ≃ Fin ne) : FinDualGraph nv ne n where
@@ -364,6 +401,7 @@ def ofEquiv {n nv ne : ℕ} {G : DualGraph.{u, 0} (Fin n)}
       (G.connected (eV.symm v) (eV.symm w)).lift (⇑eV) fun a b ⟨e, hab⟩ ↦
         ⟨eE e, by rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp⟩
     simpa using h
+
 /-- Canonical `HalfEdgeIso` between `G` and `(ofEquiv eV eE).toDualGraph`. -/
 def ofEquivIso {n nv ne : ℕ} {G : DualGraph.{u, 0} (Fin n)}
     (eV : G.Vertex ≃ Fin nv) (eE : G.Edge ≃ Fin ne) :
@@ -388,26 +426,35 @@ namespace MonomialDecoration
 /-- Zero monomial decoration on `FinDualGraph nv ne n`. -/
 instance instZero (nv ne n : ℕ) : Zero (MonomialDecoration nv ne n) :=
   ⟨⟨fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0⟩⟩
+
 @[simp] theorem zero_kappa {nv ne n : ℕ} (v : Fin nv) :
     (0 : MonomialDecoration nv ne n).kappa v = 0 := rfl
+
 @[simp] theorem zero_psiHalfEdge {nv ne n : ℕ} (h : Fin ne × Fin 2) :
     (0 : MonomialDecoration nv ne n).psiHalfEdge h = 0 := rfl
+
 @[simp] theorem zero_psiLeg {nv ne n : ℕ} (a : Fin n) :
     (0 : MonomialDecoration nv ne n).psiLeg a = 0 := rfl
+
 /-- Total $\kappa$-class codimension degree $\sum_v \sum_a a \cdot m_{v,a}$. -/
 def kappaDegree {nv ne n : ℕ} (d : MonomialDecoration nv ne n) : ℕ :=
   ∑ v : Fin nv, (d.kappa v).sum fun a m ↦ a * m
+
 /-- Unfolding equation for `MonomialDecoration.kappaDegree`. -/
 lemma kappaDegree_def {nv ne n : ℕ} (d : MonomialDecoration nv ne n) :
     d.kappaDegree = ∑ v : Fin nv, (d.kappa v).sum fun a m ↦ a * m := rfl
+
 /-- Total $\psi$-class codimension degree $\sum_h c_h + \sum_a c_a$. -/
 def psiDegree {nv ne n : ℕ} (d : MonomialDecoration nv ne n) : ℕ :=
   (∑ h : Fin ne × Fin 2, d.psiHalfEdge h) + ∑ a : Fin n, d.psiLeg a
+
 /-- Unfolding equation for `MonomialDecoration.psiDegree`. -/
 lemma psiDegree_def {nv ne n : ℕ} (d : MonomialDecoration nv ne n) :
     d.psiDegree = (∑ h : Fin ne × Fin 2, d.psiHalfEdge h) + ∑ a : Fin n, d.psiLeg a := rfl
+
 @[simp] theorem kappaDegree_zero (nv ne n : ℕ) :
     (0 : MonomialDecoration nv ne n).kappaDegree = 0 := by simp [kappaDegree_def]
+
 @[simp] theorem psiDegree_zero (nv ne n : ℕ) :
     (0 : MonomialDecoration nv ne n).psiDegree = 0 := by simp [psiDegree_def]
 end MonomialDecoration
@@ -428,9 +475,11 @@ namespace DecoratedPrestableGraph
 /-- Total codimension `ne + kappaDegree + psiDegree` of a decorated prestable graph. -/
 def codimension {g n : ℕ} (Γ : DecoratedPrestableGraph g n) : ℕ :=
   Γ.ne + Γ.decoration.kappaDegree + Γ.decoration.psiDegree
+
 /-- Unfolding equation for `DecoratedPrestableGraph.codimension`. -/
 lemma codimension_def {g n : ℕ} (Γ : DecoratedPrestableGraph g n) :
     Γ.codimension = Γ.ne + Γ.decoration.kappaDegree + Γ.decoration.psiDegree := rfl
+
 /-- Decoration-preserving half-edge isomorphism between decorated prestable graphs. -/
 @[ext]
 structure Iso {g n : ℕ} (Γ₁ Γ₂ : DecoratedPrestableGraph g n) where
@@ -450,6 +499,7 @@ variable {g n : ℕ}
 /-- Identity isomorphism of a decorated prestable graph. -/
 def refl (Γ : DecoratedPrestableGraph g n) : Γ.Iso Γ :=
   ⟨HalfEdgeIso.refl _, fun _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Inverse of a decorated prestable graph isomorphism. -/
 def symm {Γ₁ Γ₂ : DecoratedPrestableGraph g n} (f : Γ₁.Iso Γ₂) : Γ₂.Iso Γ₁ where
   toHalfEdgeIso := f.toHalfEdgeIso.symm
@@ -459,6 +509,7 @@ def symm {Γ₁ Γ₂ : DecoratedPrestableGraph g n} (f : Γ₁.Iso Γ₂) : Γ�
     simpa using (f.psiHalfEdge_edgeEquiv (f.toHalfEdgeIso.edgeEquiv.symm e)
       ((f.toHalfEdgeIso.branchPerm (f.toHalfEdgeIso.edgeEquiv.symm e))⁻¹ i)).symm
   psiLeg_eq a := (f.psiLeg_eq a).symm
+
 /-- Composition of decorated prestable graph isomorphisms. -/
 def trans {Γ₁ Γ₂ Γ₃ : DecoratedPrestableGraph g n}
     (f : Γ₁.Iso Γ₂) (h : Γ₂.Iso Γ₃) : Γ₁.Iso Γ₃ where
@@ -466,9 +517,11 @@ def trans {Γ₁ Γ₂ Γ₃ : DecoratedPrestableGraph g n}
   kappa_vertexEquiv v := by simp [h.kappa_vertexEquiv, f.kappa_vertexEquiv]
   psiHalfEdge_edgeEquiv e i := by simp [h.psiHalfEdge_edgeEquiv, f.psiHalfEdge_edgeEquiv]
   psiLeg_eq a := (h.psiLeg_eq a).trans (f.psiLeg_eq a)
+
 /-- Edge-count preservation under `DecoratedPrestableGraph.Iso`. -/
 theorem ne_eq {Γ₁ Γ₂ : DecoratedPrestableGraph g n} (f : Γ₁.Iso Γ₂) :
     Γ₁.ne = Γ₂.ne := by simpa using Fintype.card_congr f.toHalfEdgeIso.edgeEquiv
+
 /-- Codimension preservation under `DecoratedPrestableGraph.Iso`. -/
 theorem codimension_eq {Γ₁ Γ₂ : DecoratedPrestableGraph g n} (f : Γ₁.Iso Γ₂) :
     Γ₁.codimension = Γ₂.codimension := by
@@ -496,34 +549,44 @@ namespace DecoratedStratum
 /-- Quotient map sending a decorated prestable graph to its isomorphism class. -/
 def mk {g n : ℕ} (Γ : DecoratedPrestableGraph g n) : DecoratedStratum g n :=
   Quotient.mk (DecoratedPrestableGraph.instSetoid g n) Γ
+
 /-- Isomorphic decorated prestable graphs represent the same `DecoratedStratum`. -/
 theorem sound {g n : ℕ} {Γ₁ Γ₂ : DecoratedPrestableGraph g n} (f : Γ₁.Iso Γ₂) :
     mk Γ₁ = mk Γ₂ := Quotient.sound ⟨f⟩
+
 /-- Number of edges of an isomorphism class `DecoratedStratum g n`. -/
 def edgeCount {g n : ℕ} : DecoratedStratum g n → ℕ :=
   Quotient.lift (fun Γ ↦ Γ.ne) fun _ _ ⟨f⟩ ↦ f.ne_eq
+
 @[simp] theorem edgeCount_mk {g n : ℕ} (Γ : DecoratedPrestableGraph g n) :
     (mk Γ).edgeCount = Γ.ne := rfl
+
 /-- Total codimension of an isomorphism class `DecoratedStratum g n`. -/
 def codimension {g n : ℕ} : DecoratedStratum g n → ℕ :=
   Quotient.lift (fun Γ ↦ Γ.codimension) fun _ _ ⟨f⟩ ↦ f.codimension_eq
+
 @[simp] theorem codimension_mk {g n : ℕ} (Γ : DecoratedPrestableGraph g n) :
     (mk Γ).codimension = Γ.codimension := rfl
 end DecoratedStratum
 
 /-- The free `ℚ`-vector space $S_{g,n}$ spanned by decorated prestable `(g, n)`-strata. -/
 abbrev StrataSpace (g n : ℕ) : Type := DecoratedStratum g n →₀ ℚ
+
 /-- Canonical basis vector `[s] ∈ StrataSpace g n` attached to `s`. -/
 noncomputable def stratumBasis {g n : ℕ} (s : DecoratedStratum g n) : StrataSpace g n :=
   Finsupp.single s 1
+
 /-- Unfolding equation for `stratumBasis`. -/
 lemma stratumBasis_def {g n : ℕ} (s : DecoratedStratum g n) :
     stratumBasis s = Finsupp.single s 1 := rfl
+
 @[simp] theorem stratumBasis_ne_zero {g n : ℕ} (s : DecoratedStratum g n) :
     stratumBasis s ≠ 0 := by rw [stratumBasis_def]; exact Finsupp.single_ne_zero.mpr one_ne_zero
+
 /-- `stratumBasis` is injective. -/
 theorem stratumBasis_injective {g n : ℕ} : Function.Injective (@stratumBasis g n) :=
   fun _ _ h ↦ Finsupp.single_left_injective one_ne_zero h
+
 /-- The `ℚ`-subspace of `StrataSpace g n` spanned by strata with `p` edges. -/
 def strataSubspaceByEdges (g n p : ℕ) : Submodule ℚ (StrataSpace g n) where
   carrier := {x : StrataSpace g n | ∀ s, x s ≠ 0 → s.edgeCount = p}
@@ -531,25 +594,30 @@ def strataSubspaceByEdges (g n p : ℕ) : Submodule ℚ (StrataSpace g n) where
   add_mem' {x y} hx hy s hs :=
     if hxs : x s = 0 then hy s fun h ↦ hs (by simp [hxs, h]) else hx s hxs
   smul_mem' _ {x} hx s hs := hx s fun h ↦ hs (by simp [h])
+
 @[simp] theorem mem_strataSubspaceByEdges_iff {g n p : ℕ} {x : StrataSpace g n} :
     x ∈ strataSubspaceByEdges g n p ↔ ∀ s, x s ≠ 0 → s.edgeCount = p := Iff.rfl
+
 theorem stratumBasis_mem_strataSubspaceByEdges_iff {g n p : ℕ} {s : DecoratedStratum g n} :
     stratumBasis s ∈ strataSubspaceByEdges g n p ↔ s.edgeCount = p := by
   rw [mem_strataSubspaceByEdges_iff, stratumBasis_def]
   refine ⟨fun h ↦ h s (by simp), fun h t ht ↦ ?_⟩
   by_cases hts : t = s <;> [rwa [hts]; exact absurd (Finsupp.single_eq_of_ne hts) ht]
+
 private def strataSubspaceByEdgesCompl (g n p : ℕ) : Submodule ℚ (StrataSpace g n) where
   carrier := {x : StrataSpace g n | ∀ s, x s ≠ 0 → s.edgeCount ≠ p}
   zero_mem' _ hs := absurd rfl hs
   add_mem' {x y} hx hy s hs :=
     if hxs : x s = 0 then hy s fun h ↦ hs (by simp [hxs, h]) else hx s hxs
   smul_mem' _ {x} hx s hs := hx s fun h ↦ hs (by simp [h])
+
 /-- The edge-count graded subspaces `strataSubspaceByEdges g n` are independent. -/
 theorem iSupIndep_strataSubspaceByEdges (g n : ℕ) : iSupIndep (strataSubspaceByEdges g n) := by
   rw [iSupIndep_def]; intro p; rw [disjoint_iff_inf_le]; intro x ⟨hxp, hxne⟩
   have hle : (⨆ j ≠ p, strataSubspaceByEdges g n j) ≤ strataSubspaceByEdgesCompl g n p :=
     iSup₂_le fun j hjp _ hxj s hs ↦ by rw [mem_strataSubspaceByEdges_iff.mp hxj s hs]; exact hjp
   ext s; by_contra hs; exact hle hxne s hs (hxp s hs)
+
 /-- The edge-count graded subspaces `strataSubspaceByEdges g n p` span `StrataSpace g n`. -/
 theorem iSup_strataSubspaceByEdges_eq_top (g n : ℕ) :
     ⨆ p : ℕ, strataSubspaceByEdges g n p = ⊤ := by
@@ -559,6 +627,7 @@ theorem iSup_strataSubspaceByEdges_eq_top (g n : ℕ) :
     rw [stratumBasis_def, Finsupp.smul_single, smul_eq_mul, mul_one]]
   exact Submodule.smul_mem _ _
     (Submodule.mem_iSup_of_mem s.edgeCount (stratumBasis_mem_strataSubspaceByEdges_iff.mpr rfl))
+
 /-- Internal direct-sum decomposition of `StrataSpace g n` by edge count. -/
 theorem isInternal_strataSubspaceByEdges (g n : ℕ) :
     DirectSum.IsInternal (strataSubspaceByEdges g n) :=
@@ -574,13 +643,16 @@ abbrev trivialPrestableGraph (g n : ℕ) : DecoratedPrestableGraph g n where
     (fun v w ↦ by rw [Subsingleton.elim v w])
   arithmeticGenus_eq := by simp [arithmeticGenus_def, firstBetti_def]
   decoration := 0
+
 @[simp] theorem codimension_trivialPrestableGraph (g n : ℕ) :
     (trivialPrestableGraph g n).codimension = 0 := by simp [DecoratedPrestableGraph.codimension_def]
+
 theorem isStable_trivialPrestableGraph_iff {g n : ℕ} :
     (trivialPrestableGraph g n).graph.toDualGraph.IsStable ↔ 2 < 2 * g + n := by
   rw [isStable_iff_forall_componentType, Fin.forall_fin_one, componentType_def, valence_def,
     numMarkings_def]
   simp [trivialPrestableGraph]
+
 /-- Two-vertex, one-edge genus-`0` tree `D(I₁ | I₁ᶜ)`. -/
 abbrev twoVertexTreeGraph (n : ℕ) (I₁ : Finset (Fin n)) : DecoratedPrestableGraph 0 n where
   nv := 2; ne := 1
@@ -591,27 +663,34 @@ abbrev twoVertexTreeGraph (n : ℕ) (I₁ : Finset (Fin n)) : DecoratedPrestable
         .single ⟨0, .inr ⟨rfl, rfl⟩⟩, .refl])
   arithmeticGenus_eq := by simp [arithmeticGenus_def, firstBetti_def]
   decoration := 0
+
 @[simp] theorem codimension_twoVertexTreeGraph (n : ℕ) (I₁ : Finset (Fin n)) :
     (twoVertexTreeGraph n I₁).codimension = 1 := by simp [DecoratedPrestableGraph.codimension_def]
+
 /-- A two-vertex tree graph has first Betti number `0`. -/
 theorem firstBetti_twoVertexTreeGraph (n : ℕ) (I₁ : Finset (Fin n)) :
     (twoVertexTreeGraph n I₁).graph.toDualGraph.firstBetti = 0 := by simp [firstBetti_def]
+
 @[simp] theorem valence_twoVertexTreeGraph (n : ℕ) (I₁ : Finset (Fin n)) (v : Fin 2) :
     (twoVertexTreeGraph n I₁).graph.toDualGraph.valence v = 1 := by
   rw [valence_eq_sum]; change (∑ _ : Fin 1, (Finset.univ.filter fun i : Fin 2 ↦ i = v).card) = 1
   fin_cases v <;> decide
+
 @[simp] theorem numMarkings_twoVertexTreeGraph_zero (n : ℕ) (I₁ : Finset (Fin n)) :
     (twoVertexTreeGraph n I₁).graph.toDualGraph.numMarkings 0 = I₁.card := by
   rw [numMarkings_def]
   change (Finset.univ.filter fun a : Fin n ↦ (if a ∈ I₁ then (0 : Fin 2) else 1) = 0).card = _
   congr 1; ext a; by_cases ha : a ∈ I₁ <;> simp [ha]
+
 @[simp] theorem numMarkings_twoVertexTreeGraph_one (n : ℕ) (I₁ : Finset (Fin n)) :
     (twoVertexTreeGraph n I₁).graph.toDualGraph.numMarkings 1 = n - I₁.card := by
   have hsum := (twoVertexTreeGraph n I₁).graph.toDualGraph.sum_numMarkings
   change (∑ v : Fin 2, _) = Fintype.card (Fin n) at hsum
   rw [Fin.sum_univ_two, numMarkings_twoVertexTreeGraph_zero, Fintype.card_fin] at hsum; omega
+
 /-- Genus-`0` two-vertex tree $\Gamma_0$ with all `n` markings on `0` and an unmarked leaf `1`. -/
 abbrev unstableLeafGraph (n : ℕ) : DecoratedPrestableGraph 0 n := twoVertexTreeGraph n Finset.univ
+
 /-- `unstableLeafGraph n` fails semistability at the unmarked leaf vertex `1`. -/
 theorem unstableLeafGraph_not_isSemistable (n : ℕ) :
     ¬ (unstableLeafGraph n).graph.toDualGraph.IsSemistable := by
@@ -619,9 +698,11 @@ theorem unstableLeafGraph_not_isSemistable (n : ℕ) :
   rw [logCanonicalDegree_def, valence_twoVertexTreeGraph, numMarkings_twoVertexTreeGraph_one,
     Finset.card_univ, Fintype.card_fin, Nat.sub_self] at h1
   change (0 : ℤ) ≤ 2 * (0 : ℕ) - 2 + 1 + 0 at h1; omega
+
 /-- Genus-`0` two-vertex tree $\Gamma_i$ with marking `i` on `1` and all others on `0`. -/
 abbrev semistableBubbleGraph (n : ℕ) (i : Fin n) : DecoratedPrestableGraph 0 n :=
   twoVertexTreeGraph n (Finset.univ.erase i)
+
 /-- `semistableBubbleGraph n i` is semistable whenever `2 ≤ n`. -/
 theorem semistableBubbleGraph_isSemistable (n : ℕ) (i : Fin n) (hn : 2 ≤ n) :
     (semistableBubbleGraph n i).graph.toDualGraph.IsSemistable := by
@@ -630,6 +711,7 @@ theorem semistableBubbleGraph_isSemistable (n : ℕ) (i : Fin n) (hn : 2 ≤ n) 
     rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
   fin_cases v <;> [ (dsimp; rw [numMarkings_twoVertexTreeGraph_zero, hc]);
     (dsimp; rw [numMarkings_twoVertexTreeGraph_one, hc]) ] <;> omega
+
 /-- `semistableBubbleGraph n i` is not stable because vertex `1` has only two special points. -/
 theorem semistableBubbleGraph_not_isStable (n : ℕ) (i : Fin n) :
     ¬ (semistableBubbleGraph n i).graph.toDualGraph.IsStable := by
@@ -647,6 +729,7 @@ def eraseSumEquiv {nv nv₀ : ℕ} (hpos : 0 < nv) (v : Fin nv) :
   let eSub : {w : Fin nv // w ≠ v} ≃ {w : Fin ((nv - 1) + 1) // w ≠ eCast v} :=
     Equiv.subtypeEquiv eCast (fun _ ↦ eCast.injective.ne_iff.symm)
   ((eSub.trans (finSuccAboveEquiv (eCast v)).symm).sumCongr (.refl _)).trans finSumFinEquiv
+
 /-- Gluing-site equivalence `(incidentHalfEdges G v ⊕ markingsAt G v) ≃ Fin k₀`. -/
 abbrev GluingSiteEquiv {g n : ℕ} (Γ : DecoratedPrestableGraph g n)
     (v : Fin Γ.nv) (k₀ : ℕ) : Type :=
@@ -682,8 +765,10 @@ def glueAtVertex (Γ₀ : DecoratedPrestableGraph (Γ.graph.genus v) k₀) :
       psiLeg := fun a ↦ if h : Γ.graph.marking a = v then
           Γ.decoration.psiLeg a + Γ₀.decoration.psiLeg (φ (.inr ⟨a, h⟩))
         else Γ.decoration.psiLeg a }
+
 @[simp] theorem glueAtVertex_ne (Γ₀ : DecoratedPrestableGraph (Γ.graph.genus v) k₀) :
     (glueAtVertex Γ v φ Γ₀).ne = Γ.ne + Γ₀.ne := rfl
+
 private theorem sum_filter_ite_add {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p]
     (f : α → ℕ) (g : {a : α // p a} → ℕ) :
     (∑ a : α, if h : p a then f a + g ⟨a, h⟩ else f a) =
@@ -698,11 +783,13 @@ private theorem sum_filter_ite_add {α : Type*} [Fintype α] (p : α → Prop) [
     (fun _ _ _ _ h ↦ congrArg Subtype.val h)
     (fun ⟨a, ha⟩ _ ↦ ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ha⟩, rfl⟩)
     fun _ ha ↦ dite_eq_left (Finset.mem_filter.mp ha).2
+
 private theorem glueAtVertex_kappa_apply (Γ₀ : DecoratedPrestableGraph (Γ.graph.genus v) k₀)
     (x : {w : Fin Γ.nv // w ≠ v} ⊕ Fin Γ₀.nv) :
     (glueAtVertex Γ v φ Γ₀).decoration.kappa (eraseSumEquiv Γ.graph.vertexPos v x) =
       match x with | .inl w => Γ.decoration.kappa w.1 | .inr u => Γ₀.decoration.kappa u := by
   dsimp only [glueAtVertex]; rw [Equiv.symm_apply_apply]
+
 private theorem glueAtVertex_psiHalfEdge_apply
     (Γ₀ : DecoratedPrestableGraph (Γ.graph.genus v) k₀)
     (x : Fin Γ.ne ⊕ Fin Γ₀.ne) (i : Fin 2) :
@@ -713,6 +800,7 @@ private theorem glueAtVertex_psiHalfEdge_apply
         else Γ.decoration.psiHalfEdge (e, i)
       | .inr e₀ => Γ₀.decoration.psiHalfEdge (e₀, i) := by
   dsimp only [glueAtVertex]; rw [Equiv.symm_apply_apply]
+
 /-- Subtraction-free codimension law for vertex gluing:
 `(glueAtVertex Γ v φ Γ₀).codimension + deg_κ(Γ, v) = Γ.codimension + Γ₀.codimension`. -/
 theorem glueAtVertex_codimension_add (Γ₀ : DecoratedPrestableGraph (Γ.graph.genus v) k₀) :
@@ -772,11 +860,13 @@ theorem glueAtVertex_codimension_add (Γ₀ : DecoratedPrestableGraph (Γ.graph.
   have hne : (glueAtVertex Γ v φ Γ₀).ne = Γ.ne + Γ₀.ne := rfl
   rw [DecoratedPrestableGraph.codimension_def, DecoratedPrestableGraph.codimension_def,
     DecoratedPrestableGraph.codimension_def]; omega
+
 /-- When `Γ.decoration.kappa v = 0`, vertex gluing adds codimensions. -/
 theorem glueAtVertex_codimension_of_kappa_eq_zero
     (Γ₀ : DecoratedPrestableGraph (Γ.graph.genus v) k₀) (hκ : Γ.decoration.kappa v = 0) :
     (glueAtVertex Γ v φ Γ₀).codimension = Γ.codimension + Γ₀.codimension := by
   have h := glueAtVertex_codimension_add Γ v φ Γ₀; rw [hκ] at h; simpa using h
+
 /-- Vertex gluing respects `DecoratedPrestableGraph.Iso` on the inner decorated graph `Γ₀`. -/
 def glueAtVertexIso {Γ₀ Γ₀' : DecoratedPrestableGraph (Γ.graph.genus v) k₀}
     (f₀ : DecoratedPrestableGraph.Iso Γ₀ Γ₀') :
@@ -830,16 +920,20 @@ def glueAtVertexIso {Γ₀ Γ₀' : DecoratedPrestableGraph (Γ.graph.genus v) k
           ((f₀.psiHalfEdge_edgeEquiv e₀ i).trans
             (glueAtVertex_psiHalfEdge_apply Γ v φ Γ₀ (.inr e₀) i).symm))
     psiLeg_eq := fun a ↦ by dsimp only [glueAtVertex]; split_ifs <;> [rw [f₀.psiLeg_eq]; rfl] }
+
 /-- Vertex gluing descends to isomorphism classes `DecoratedStratum`. -/
 def glueAtVertexStratum : DecoratedStratum (Γ.graph.genus v) k₀ → DecoratedStratum g n :=
   Quotient.lift (fun Γ₀ ↦ DecoratedStratum.mk (glueAtVertex Γ v φ Γ₀))
     fun _ _ ⟨f₀⟩ ↦ DecoratedStratum.sound (glueAtVertexIso Γ v φ f₀)
+
 @[simp] theorem glueAtVertexStratum_mk (Γ₀ : DecoratedPrestableGraph (Γ.graph.genus v) k₀) :
     glueAtVertexStratum Γ v φ (DecoratedStratum.mk Γ₀) =
       DecoratedStratum.mk (glueAtVertex Γ v φ Γ₀) := rfl
+
 /-- The `ℚ`-linear gluing map on `StrataSpace`. -/
 noncomputable def glueAtVertexLinear : StrataSpace (Γ.graph.genus v) k₀ →ₗ[ℚ] StrataSpace g n :=
   Finsupp.lmapDomain ℚ ℚ (glueAtVertexStratum Γ v φ)
+
 @[simp] theorem glueAtVertexLinear_stratumBasis (s : DecoratedStratum (Γ.graph.genus v) k₀) :
     glueAtVertexLinear Γ v φ (stratumBasis s) = stratumBasis (glueAtVertexStratum Γ v φ s) := by
   rw [glueAtVertexLinear, stratumBasis_def, stratumBasis_def, Finsupp.lmapDomain_apply,
@@ -852,6 +946,7 @@ def trivialSpecialEquiv (g n : ℕ) : GluingSiteEquiv (trivialPrestableGraph g n
   invFun a := .inr ⟨a, rfl⟩
   left_inv | .inl h => Fin.elim0 h.1.1 | .inr _ => rfl
   right_inv _ := rfl
+
 /-- Gluing `Γ₀` into the unique vertex of `trivialPrestableGraph g n` reproduces `Γ₀`. -/
 def glueAtVertexTrivialPrestableGraphIso {g n : ℕ} (Γ₀ : DecoratedPrestableGraph g n) :
     DecoratedPrestableGraph.Iso
@@ -893,6 +988,7 @@ def glueAtVertexTrivialPrestableGraphIso {g n : ℕ} (Γ₀ : DecoratedPrestable
             (trivialSpecialEquiv g n) Γ₀ (.inr e₀) i).symm
     psiLeg_eq := fun a ↦ by
       dsimp only [glueAtVertex]; rw [dite_eq_left rfl]; simp [trivialSpecialEquiv] }
+
 /-- Gluing at `trivialPrestableGraph g n` is the identity on `StrataSpace g n`. -/
 @[simp] theorem glueAtVertexLinear_trivialPrestableGraph (g n : ℕ) :
     glueAtVertexLinear (trivialPrestableGraph g n) 0 (trivialSpecialEquiv g n) = LinearMap.id := by
@@ -904,6 +1000,7 @@ def glueAtVertexTrivialPrestableGraphIso {g n : ℕ} (Γ₀ : DecoratedPrestable
     induction s using Quotient.inductionOn with
     | h Γ₀ => exact DecoratedStratum.sound (glueAtVertexTrivialPrestableGraphIso Γ₀)
   rw [hs]
+
 /-- The `ℚ`-submodule of `StrataSpace g n` generated by seed relations `R` under all
 vertex-gluing operations. -/
 noncomputable def relationsGeneratedBy (R : ∀ g₀ k₀ : ℕ, Set (StrataSpace g₀ k₀))
@@ -912,11 +1009,13 @@ noncomputable def relationsGeneratedBy (R : ∀ g₀ k₀ : ℕ, Set (StrataSpac
     { x : StrataSpace g n | ∃ (Γ : DecoratedPrestableGraph g n) (v : Fin Γ.nv) (k₀ : ℕ)
       (φ : GluingSiteEquiv Γ v k₀) (r : StrataSpace (Γ.graph.genus v) k₀),
       r ∈ R (Γ.graph.genus v) k₀ ∧ x = glueAtVertexLinear Γ v φ r }
+
 /-- Every seed relation in `R g n` belongs to `relationsGeneratedBy R g n`. -/
 theorem subset_relationsGeneratedBy (R : ∀ g₀ k₀ : ℕ, Set (StrataSpace g₀ k₀)) (g n : ℕ) :
     R g n ⊆ (relationsGeneratedBy R g n : Set (StrataSpace g n)) := fun r hr ↦
   Submodule.subset_span ⟨trivialPrestableGraph g n, 0, n, trivialSpecialEquiv g n, r, hr,
     by rw [glueAtVertexLinear_trivialPrestableGraph, LinearMap.id_apply]⟩
+
 /-- Gluing any seed relation `r ∈ R` into a vertex `v` of `Γ` lies in `relationsGeneratedBy R`. -/
 theorem glueAtVertexLinear_mem_relationsGeneratedBy (R : ∀ g₀ k₀ : ℕ, Set (StrataSpace g₀ k₀))
     {g n : ℕ} (Γ : DecoratedPrestableGraph g n) (v : Fin Γ.nv) {k₀ : ℕ}
@@ -924,11 +1023,13 @@ theorem glueAtVertexLinear_mem_relationsGeneratedBy (R : ∀ g₀ k₀ : ℕ, Se
     (hr : r ∈ R (Γ.graph.genus v) k₀) :
     glueAtVertexLinear Γ v φ r ∈ relationsGeneratedBy R g n :=
   Submodule.subset_span ⟨Γ, v, k₀, φ, r, hr, rfl⟩
+
 /-- `relationsGeneratedBy` is monotone in the family of seed relation sets. -/
 theorem relationsGeneratedBy_mono {R₁ R₂ : ∀ g₀ k₀ : ℕ, Set (StrataSpace g₀ k₀)}
     (h : ∀ g₀ k₀, R₁ g₀ k₀ ⊆ R₂ g₀ k₀) (g n : ℕ) :
     relationsGeneratedBy R₁ g n ≤ relationsGeneratedBy R₂ g n :=
   Submodule.span_mono fun _ ⟨Γ, v, k₀, φ, r, hr, hx⟩ ↦ ⟨Γ, v, k₀, φ, r, h _ _ hr, hx⟩
+
 @[simp] theorem relationsGeneratedBy_empty (g n : ℕ) :
     relationsGeneratedBy (fun _ _ ↦ ∅) g n = ⊥ := by
   rw [relationsGeneratedBy, Submodule.span_eq_bot]
@@ -940,6 +1041,7 @@ section Witnesses
 /-- Every `StrataSpace g n` is nontrivial. -/
 instance instNontrivialStrataSpace (g n : ℕ) : Nontrivial (StrataSpace g n) :=
   ⟨⟨stratumBasis (.mk (trivialPrestableGraph g n)), 0, stratumBasis_ne_zero _⟩⟩
+
 /-- Separation of strata by edge count, genus-0 tree leaf witness, and stability vs
 semistability dichotomy on canonical 2-pointed graphs. -/
 theorem witness_prestable_strata_and_tree_leaf :
@@ -956,6 +1058,7 @@ theorem witness_prestable_strata_and_tree_leaf :
     semistableBubbleGraph_isSemistable 2 0 (by decide), semistableBubbleGraph_not_isStable 2 0,
     isStable_trivialPrestableGraph_iff.mpr (by decide)⟩
   have h2 := congrArg DecoratedStratum.edgeCount (stratumBasis_injective h); simp at h2
+
 /-- Gluing additivity witness: gluing `unstableLeafGraph 1` into vertex `1` of
 `unstableLeafGraph 2` yields a `2`-edge graph in `strataSubspaceByEdges 0 2 2` and a nontrivial
 generated relation submodule. -/

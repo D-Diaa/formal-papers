@@ -58,6 +58,7 @@ noncomputable def smoothWronskianMatrix {n : ℕ} (u : Fin n → ℝ → ℝ) (x
 
 theorem smoothWronskianMatrix_def {n : ℕ} (u : Fin n → ℝ → ℝ) (x : ℝ) :
     smoothWronskianMatrix u x = Matrix.of fun (i j : Fin n) ↦ iteratedDeriv (i : ℕ) (u j) x := rfl
+
 @[simp, grind =] theorem smoothWronskianMatrix_apply {n : ℕ} (u : Fin n → ℝ → ℝ) (x : ℝ)
     (i j : Fin n) : smoothWronskianMatrix u x i j = iteratedDeriv (i : ℕ) (u j) x := rfl
 
@@ -67,11 +68,14 @@ noncomputable def smoothWronskian {n : ℕ} (u : Fin n → ℝ → ℝ) (x : ℝ
 
 theorem smoothWronskian_def {n : ℕ} (u : Fin n → ℝ → ℝ) (x : ℝ) :
     smoothWronskian u x = Matrix.det (smoothWronskianMatrix u x) := rfl
+
 @[grind =] theorem smoothWronskian_apply {n : ℕ} (u : Fin n → ℝ → ℝ) (x : ℝ) :
     smoothWronskian u x =
       Matrix.det (Matrix.of fun (i j : Fin n) ↦ iteratedDeriv (i : ℕ) (u j) x) := rfl
+
 @[simp, grind =] theorem smoothWronskian_zero (u : Fin 0 → ℝ → ℝ) (x : ℝ) :
     smoothWronskian u x = 1 := by rw [smoothWronskian_def, Matrix.det_fin_zero]
+
 @[simp, grind =] theorem smoothWronskian_one (u : Fin 1 → ℝ → ℝ) (x : ℝ) :
     smoothWronskian u x = u 0 x := by rw [smoothWronskian_def, Matrix.det_fin_one]; simp
 
@@ -204,6 +208,7 @@ theorem hasNonvanishingWronskiansOn_def {n : ℕ} (u : Fin n → ℝ → ℝ) (S
       (∀ i x, x ∈ S → ContDiffAt ℝ ((n - 1 : ℕ)) (u i) x) ∧
         ∀ (k : ℕ) (hk : k ≤ n) x, x ∈ S →
           smoothWronskian (fun i : Fin k ↦ u ⟨i.1, lt_of_lt_of_le i.2 hk⟩) x ≠ 0 := Iff.rfl
+
 @[simp, grind =] theorem hasNonvanishingWronskiansOn_iff {n : ℕ} {u : Fin n → ℝ → ℝ} {S : Set ℝ} :
     HasNonvanishingWronskiansOn u S ↔
       (∀ i x, x ∈ S → ContDiffAt ℝ ((n - 1 : ℕ)) (u i) x) ∧
@@ -223,6 +228,7 @@ theorem isECTSystemOn_def {n : ℕ} (u : Fin n → ℝ → ℝ) (S : Set ℝ) :
       (∀ i x, x ∈ S → ContDiffAt ℝ ((n - 1 : ℕ)) (u i) x) ∧
         ∀ (k : ℕ) (hk : k ≤ n) x, x ∈ S →
           0 < smoothWronskian (fun i : Fin k ↦ u ⟨i.1, lt_of_lt_of_le i.2 hk⟩) x := Iff.rfl
+
 @[simp, grind =] theorem isECTSystemOn_iff {n : ℕ} {u : Fin n → ℝ → ℝ} {S : Set ℝ} :
     IsECTSystemOn u S ↔
       (∀ i x, x ∈ S → ContDiffAt ℝ ((n - 1 : ℕ)) (u i) x) ∧
@@ -289,6 +295,7 @@ noncomputable def quotientDerivSystem {n : ℕ} (u : Fin (n + 1) → ℝ → ℝ
 
 theorem quotientDerivSystem_def {n : ℕ} (u : Fin (n + 1) → ℝ → ℝ) :
     quotientDerivSystem u = fun j x ↦ deriv (fun t ↦ u j.succ t / u 0 t) x := rfl
+
 @[simp, grind =] theorem quotientDerivSystem_apply {n : ℕ} (u : Fin (n + 1) → ℝ → ℝ)
     (j : Fin n) (x : ℝ) : quotientDerivSystem u j x = deriv (fun t ↦ u j.succ t / u 0 t) x := rfl
 
@@ -828,14 +835,18 @@ noncomputable def ectWitnessTuple : Fin 3 → ℝ → ℝ
   | 2 => fun x ↦ 1 - 2 * x
 
 @[simp, grind =] theorem ectWitnessTuple_zero (x : ℝ) : ectWitnessTuple 0 x = x := rfl
+
 @[simp, grind =] theorem ectWitnessTuple_one (x : ℝ) : ectWitnessTuple 1 x = x ^ 2 := rfl
+
 @[simp, grind =] theorem ectWitnessTuple_two (x : ℝ) : ectWitnessTuple 2 x = 1 - 2 * x := rfl
 
 private lemma deriv_ectWitnessTuple_zero (x : ℝ) : deriv (ectWitnessTuple 0) x = 1 :=
   (hasDerivAt_id x).deriv
+
 private lemma deriv_ectWitnessTuple_one (x : ℝ) : deriv (ectWitnessTuple 1) x = 2 * x :=
   (show HasDerivAt (ectWitnessTuple 1) (2 * x) x by
     simpa [ectWitnessTuple] using hasDerivAt_pow 2 x).deriv
+
 private lemma deriv_ectWitnessTuple_two (x : ℝ) : deriv (ectWitnessTuple 2) x = -2 := by
   have h1 := (hasDerivAt_const x (1 : ℝ)).sub ((hasDerivAt_id x).const_mul (2 : ℝ))
   have hfun : ((fun _ : ℝ ↦ (1 : ℝ)) - fun y : ℝ ↦ 2 * id y) = ectWitnessTuple 2 := rfl
@@ -889,7 +900,9 @@ noncomputable def nonECTWitnessTuple : Fin 3 → ℝ → ℝ
   | 2 => fun x ↦ x ^ 2
 
 @[simp, grind =] theorem nonECTWitnessTuple_zero (x : ℝ) : nonECTWitnessTuple 0 x = 1 - 2 * x := rfl
+
 @[simp, grind =] theorem nonECTWitnessTuple_one (x : ℝ) : nonECTWitnessTuple 1 x = x := rfl
+
 @[simp, grind =] theorem nonECTWitnessTuple_two (x : ℝ) : nonECTWitnessTuple 2 x = x ^ 2 := rfl
 
 /-- `nonECTWitnessTuple` fails `HasNonvanishingWronskiansOn` on `(0, 1)` at `1 / 2`. -/

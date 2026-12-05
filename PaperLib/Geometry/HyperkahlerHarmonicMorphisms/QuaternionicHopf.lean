@@ -56,21 +56,26 @@ section Definitions
 @[expose] def quatRightCircleField (ι : Type*) [Fintype ι] :
     Π q : PiLp 2 (fun _ : ι ↦ ℍ), TangentSpace 𝓘(ℝ, PiLp 2 fun _ : ι ↦ ℍ) q :=
   fun q ↦ (NormedSpace.fromTangentSpace q).symm (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q)
+
 theorem quatRightCircleField_def (ι : Type*) [Fintype ι] (q : PiLp 2 fun _ : ι ↦ ℍ) :
     quatRightCircleField ι q =
       (NormedSpace.fromTangentSpace q).symm (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q) := rfl
+
 @[simp, grind =] theorem fromTangentSpace_quatRightCircleField (ι : Type*) [Fintype ι]
     (q : PiLp 2 fun _ : ι ↦ ℍ) : NormedSpace.fromTangentSpace q (quatRightCircleField ι q) =
       piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q :=
   (NormedSpace.fromTangentSpace q).apply_symm_apply _
+
 private lemma norm_quat_unit_i : ‖(⟨0, 1, 0, 0⟩ : ℍ)‖ = 1 := by
   rw [norm_eq_sqrt_real_inner, Quaternion.inner_self, Quaternion.normSq_def']; norm_num
+
 private lemma norm_piLpQuatRightMul_i (ι : Type*) [Fintype ι] (q : PiLp 2 fun _ : ι ↦ ℍ) :
     ‖piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q‖ = ‖q‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   simp_rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply]; refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [ofLp_piLpQuatRightMulLinearMap, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
     norm_mul, norm_quat_unit_i, mul_one]
+
 /-- The norm of `quatRightCircleField ι q` equals `‖q‖`. -/
 @[simp, grind =] theorem norm_quatRightCircleField (ι : Type*) [Fintype ι]
     (q : PiLp 2 fun _ : ι ↦ ℍ) : ‖quatRightCircleField ι q‖ = ‖q‖ := by
@@ -84,20 +89,25 @@ private lemma norm_piLpQuatRightMul_i (ι : Type*) [Fintype ι] (q : PiLp 2 fun 
   ![⟪(leftQuatHypercomplex ι).structI (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q), q⟫,
     ⟪(leftQuatHypercomplex ι).structJ (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q), q⟫,
     ⟪(leftQuatHypercomplex ι).structK (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q), q⟫]
+
 theorem quaternionicHopf_def (ι : Type*) [Fintype ι] (q : PiLp 2 fun _ : ι ↦ ℍ) :
     quaternionicHopf ι q = (1 / 2 : ℝ) • toLp 2
       ![⟪(leftQuatHypercomplex ι).structI (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q), q⟫,
         ⟪(leftQuatHypercomplex ι).structJ (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q), q⟫,
         ⟪(leftQuatHypercomplex ι).structK (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q), q⟫] := rfl
+
 @[simp, grind =] theorem quaternionicHopf_apply_zero (ι : Type*) [Fintype ι]
     (q : PiLp 2 fun _ : ι ↦ ℍ) : quaternionicHopf ι q 0 = (1 / 2 : ℝ) *
       ⟪(leftQuatHypercomplex ι).structI (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q), q⟫ := rfl
+
 @[simp, grind =] theorem quaternionicHopf_apply_one (ι : Type*) [Fintype ι]
     (q : PiLp 2 fun _ : ι ↦ ℍ) : quaternionicHopf ι q 1 = (1 / 2 : ℝ) *
       ⟪(leftQuatHypercomplex ι).structJ (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q), q⟫ := rfl
+
 @[simp, grind =] theorem quaternionicHopf_apply_two (ι : Type*) [Fintype ι]
     (q : PiLp 2 fun _ : ι ↦ ℍ) : quaternionicHopf ι q 2 = (1 / 2 : ℝ) *
       ⟪(leftQuatHypercomplex ι).structK (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q), q⟫ := rfl
+
 /-- `quaternionicHopf ι` vanishes at the origin. -/
 @[simp, grind =] theorem quaternionicHopf_zero (ι : Type*) [Fintype ι] :
     quaternionicHopf ι 0 = 0 := PiLp.ext fun r ↦ by fin_cases r <;> simp
@@ -105,8 +115,10 @@ theorem quaternionicHopf_def (ι : Type*) [Fintype ι] (q : PiLp 2 fun _ : ι �
 /-- Right circle action `q ↦ q · (cos t + sin t · i)` on `PiLp 2 (fun _ : ι ↦ ℍ)`. -/
 @[expose] def quatRightCircleAction (ι : Type*) (t : ℝ) (q : PiLp 2 fun _ : ι ↦ ℍ) :
     PiLp 2 fun _ : ι ↦ ℍ := toLp 2 fun r ↦ ofLp q r * ⟨Real.cos t, Real.sin t, 0, 0⟩
+
 theorem quatRightCircleAction_def (ι : Type*) (t : ℝ) (q : PiLp 2 fun _ : ι ↦ ℍ) :
     quatRightCircleAction ι t q = toLp 2 fun r ↦ ofLp q r * ⟨Real.cos t, Real.sin t, 0, 0⟩ := rfl
+
 @[simp, grind =] theorem ofLp_quatRightCircleAction (ι : Type*) (t : ℝ)
     (q : PiLp 2 fun _ : ι ↦ ℍ) (r : ι) :
     ofLp (quatRightCircleAction ι t q) r = ofLp q r * ⟨Real.cos t, Real.sin t, 0, 0⟩ := rfl
@@ -116,16 +128,21 @@ theorem quatRightCircleAction_def (ι : Type*) (t : ℝ) (q : PiLp 2 fun _ : ι 
 @[expose] def quaternionicHopfOne (q : ℍ) : EuclideanSpace ℝ (Fin 3) :=
   (1 / 2 : ℝ) • toLp 2 ![⟪(⟨0, 1, 0, 0⟩ : ℍ) * q * ⟨0, 1, 0, 0⟩, q⟫,
     ⟪(⟨0, 0, 1, 0⟩ : ℍ) * q * ⟨0, 1, 0, 0⟩, q⟫, ⟪(⟨0, 0, 0, 1⟩ : ℍ) * q * ⟨0, 1, 0, 0⟩, q⟫]
+
 theorem quaternionicHopfOne_def (q : ℍ) : quaternionicHopfOne q =
     (1 / 2 : ℝ) • toLp 2 ![⟪(⟨0, 1, 0, 0⟩ : ℍ) * q * ⟨0, 1, 0, 0⟩, q⟫,
       ⟪(⟨0, 0, 1, 0⟩ : ℍ) * q * ⟨0, 1, 0, 0⟩, q⟫,
       ⟪(⟨0, 0, 0, 1⟩ : ℍ) * q * ⟨0, 1, 0, 0⟩, q⟫] := rfl
+
 @[simp, grind =] theorem quaternionicHopfOne_apply_zero (q : ℍ) :
     quaternionicHopfOne q 0 = (1 / 2 : ℝ) * ⟪(⟨0, 1, 0, 0⟩ : ℍ) * q * ⟨0, 1, 0, 0⟩, q⟫ := rfl
+
 @[simp, grind =] theorem quaternionicHopfOne_apply_one (q : ℍ) :
     quaternionicHopfOne q 1 = (1 / 2 : ℝ) * ⟪(⟨0, 0, 1, 0⟩ : ℍ) * q * ⟨0, 1, 0, 0⟩, q⟫ := rfl
+
 @[simp, grind =] theorem quaternionicHopfOne_apply_two (q : ℍ) :
     quaternionicHopfOne q 2 = (1 / 2 : ℝ) * ⟪(⟨0, 0, 0, 1⟩ : ℍ) * q * ⟨0, 1, 0, 0⟩, q⟫ := rfl
+
 /-- `quaternionicHopfOne` vanishes at `0 : ℍ`. -/
 @[simp, grind =] theorem quaternionicHopfOne_zero : quaternionicHopfOne 0 = 0 :=
   PiLp.ext fun r ↦ by fin_cases r <;> simp
@@ -141,14 +158,18 @@ theorem quaternionicHopfOne_def (q : ℍ) : quaternionicHopfOne q =
   norm_map' q := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
     rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq, PiLp.inner_apply,
       Fin.sum_univ_one]; rfl
+
 @[simp, grind =] theorem piLpFinOneQuatIsometry_apply (q : PiLp 2 fun _ : Fin 1 ↦ ℍ) :
     piLpFinOneQuatIsometry q = ofLp q 0 := rfl
+
 @[simp, grind =] theorem ofLp_piLpFinOneQuatIsometry_symm (q : ℍ) (i : Fin 1) :
     ofLp (piLpFinOneQuatIsometry.symm q) i = q := rfl
+
 /-- `quaternionicHopf (Fin 1)` intertwines `quaternionicHopfOne` via `piLpFinOneQuatIsometry`. -/
 @[simp, grind =] theorem quaternionicHopf_fin_one_eq (q : PiLp 2 fun _ : Fin 1 ↦ ℍ) :
     quaternionicHopf (Fin 1) q = quaternionicHopfOne (piLpFinOneQuatIsometry q) :=
   PiLp.ext fun r ↦ by fin_cases r <;> simp [PiLp.inner_apply, mul_assoc]
+
 /-- Symmetrized evaluation `quaternionicHopf (Fin 1) (e.symm q) = quaternionicHopfOne q`. -/
 @[grind =] theorem quaternionicHopf_fin_one_symm (q : ℍ) :
     quaternionicHopf (Fin 1) (piLpFinOneQuatIsometry.symm q) = quaternionicHopfOne q := by simp
@@ -160,9 +181,11 @@ private lemma inner_quat_right_i_self (x : ℍ) : ⟪x * ⟨0, 1, 0, 0⟩, x⟫ 
   rw [Quaternion.inner_def]; simp only [QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
     QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul, Quaternion.re_star,
     Quaternion.imI_star, Quaternion.imJ_star, Quaternion.imK_star]; ring
+
 private lemma inner_piLpQuatRightMul_i_self (ι : Type*) [Fintype ι] (q : PiLp 2 fun _ : ι ↦ ℍ) :
     ⟪piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ q, q⟫ = 0 := by
   rw [PiLp.inner_apply]; exact Finset.sum_eq_zero fun r _ ↦ inner_quat_right_i_self (ofLp q r)
+
 private lemma inner_piLpQuatRightMul_i_left (ι : Type*) [Fintype ι]
     (u v : PiLp 2 fun _ : ι ↦ ℍ) : ⟪piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ u, v⟫ =
       -⟪u, piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ v⟫ := by
@@ -170,6 +193,7 @@ private lemma inner_piLpQuatRightMul_i_left (ι : Type*) [Fintype ι]
   rw [map_add, inner_add_left, inner_add_right, inner_add_right,
     inner_piLpQuatRightMul_i_self, inner_piLpQuatRightMul_i_self] at h
   linarith [real_inner_comm u (piLpQuatRightMulLinearMap ι ⟨0, 1, 0, 0⟩ v)]
+
 private lemma leviCivita_model_linear {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] (L : V →L[ℝ] V) {X : Π x : V, TangentSpace 𝓘(ℝ, V) x}
     (hXL : (X : V → V) = L) (x : V) (u : TangentSpace 𝓘(ℝ, V) x) :
@@ -181,6 +205,7 @@ private lemma leviCivita_model_linear {V : Type*} [NormedAddCommGroup V] [InnerP
     (tangentSpaceCastModel 𝓘(ℝ, V) x).symm_apply_apply u
   have hfd : fderiv ℝ (X : V → V) x = L := hXL ▸ L.fderiv
   rw [hu, hfd] at h; exact h
+
 /-- The right-circle vector field `X(q) = q · i` on `PiLp 2 (fun _ : ι ↦ ℍ)` is tri-holomorphic
 for `flatLeftQuatHypercomplex ι`. -/
 theorem isTriholomorphic_quatRightCircleField (ι : Type*) [Fintype ι] :
@@ -215,6 +240,7 @@ theorem isKillingField_quatRightCircleField (ι : Type*) [Fintype ι] :
   refine ⟨contMDiff_vectorSpace_iff_contDiff.mpr R.contDiff, fun q u ↦ ?_⟩
   rw [Manifold.inner_tangentSpace_vectorSpace, leviCivita_model_linear R hR]
   exact inner_piLpQuatRightMul_i_self ι (NormedSpace.fromTangentSpace q u)
+
 /-- `quatRightCircleField ι` (`X(q) = q · i`) is a tri-holomorphic Killing vector field on
 `(PiLp 2 (fun _ : ι ↦ ℍ), flatLeftQuatHypercomplex ι)`. -/
 theorem isTriholomorphicKilling_quatRightCircleField (ι : Type*) [Fintype ι] :
@@ -353,9 +379,11 @@ theorem quaternionicHopfOne_eq_quadratic (q : ℍ) : quaternionicHopfOne q = toL
         Quaternion.inner_def, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
         QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul, Quaternion.re_star,
         Quaternion.imI_star, Quaternion.imJ_star, Quaternion.imK_star]; ring }
+
 /-- Concrete evaluation `quaternionicHopfOne (1 + k) = (0, -1, 0)`. -/
 theorem quaternionicHopfOne_one_add_k : quaternionicHopfOne ⟨1, 0, 0, 1⟩ = toLp 2 ![0, -1, 0] := by
   rw [quaternionicHopfOne_eq_quadratic]; exact PiLp.ext fun r ↦ by fin_cases r <;> simp
+
 /-- Imaginary conjugation identity `quaternionicHopfOne q = -(1 / 2) Im(q i (star q))`. -/
 theorem quaternionicHopfOne_eq_neg_half_im (q : ℍ) : quaternionicHopfOne q = toLp 2
     ![(-1 / 2 : ℝ) * (q * ⟨0, 1, 0, 0⟩ * star q).imI,
@@ -378,6 +406,7 @@ theorem norm_quaternionicHopfOne (q : ℍ) : ‖quaternionicHopfOne q‖ = (1 / 
     quaternionicHopfOne_eq_quadratic]
   simp only [Fin.isValue, RCLike.inner_apply, conj_trivial, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]; ring
+
 /-- Exact norm law for `quaternionicHopf (Fin 1)`:
 `‖quaternionicHopf (Fin 1) q‖ = (1 / 2 : ℝ) * ‖q‖ ^ 2`. -/
 theorem norm_quaternionicHopf_fin_one (q : PiLp 2 fun _ : Fin 1 ↦ ℍ) :
@@ -420,12 +449,14 @@ theorem surjOn_quaternionicHopfOne_sphere :
         field_simp [hc_pos.ne']; ring
       · simp only [q, Fin.reduceFinMk, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
         field_simp [hc_pos.ne']; ring
+
 /-- Exact sphere image identity `quaternionicHopfOne '' S³(1) = S²(1 / 2)`. -/
 theorem image_quaternionicHopfOne_sphere : quaternionicHopfOne '' Metric.sphere (0 : ℍ) 1 =
     Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) (1 / 2) := by
   refine Set.Subset.antisymm ?_ surjOn_quaternionicHopfOne_sphere; rintro _ ⟨q, hq, rfl⟩
   rw [mem_sphere_zero_iff_norm, norm_quaternionicHopfOne, mem_sphere_zero_iff_norm.mp hq,
     one_pow, mul_one]
+
 /-- Exact sphere image identity for `quaternionicHopf (Fin 1)`. -/
 theorem image_quaternionicHopf_fin_one_sphere :
     quaternionicHopf (Fin 1) '' Metric.sphere (0 : PiLp 2 fun _ : Fin 1 ↦ ℍ) 1 =
@@ -481,6 +512,7 @@ theorem isHorizontallyWeaklyConformalWith_quaternionicHopf (ι : Type*) [Fintype
   simpa only [norm_quatRightCircleField] using
     (isCircleMomentMap_quaternionicHopf ι).isHorizontallyWeaklyConformalWith
       (isHyperkahler_flatLeftQuatHypercomplex ι).isHyperhermitian
+
 /-- Wherever `q ≠ 0`, `mfderiv (quaternionicHopf ι) q` is horizontally conformal with positive
 dilation `‖q‖` (and hence surjective). -/
 theorem isHorizontallyConformalWith_mfderiv_quaternionicHopf_of_ne_zero {ι : Type*} [Fintype ι]
@@ -491,6 +523,7 @@ theorem isHorizontallyConformalWith_mfderiv_quaternionicHopf_of_ne_zero {ι : Ty
     (isHorizontallyWeaklyConformalWith_quaternionicHopf ι).isHorizontallyWeaklyConformalWith_mfderiv
       q
   exact ContinuousLinearMap.isHorizontallyConformalWith_iff.mpr ⟨hwc, norm_pos_iff.mpr hq⟩
+
 /-- Critical-point vanishing at the origin: `mfderiv (quaternionicHopf ι) 0 = 0`, so
 `quaternionicHopf ι` is not globally `IsHorizontallyConformalWith` for any dilation `lam`. -/
 theorem mfderiv_quaternionicHopf_zero (ι : Type*) [Fintype ι] :
@@ -507,18 +540,21 @@ theorem mfderiv_quaternionicHopf_zero (ι : Type*) [Fintype ι] :
   have huniq := (hconf.isHorizontallyWeaklyConformalWith.isHorizontallyWeaklyConformalWith_mfderiv
     0).unique hwc0
   have hpos := hconf.pos 0; rw [norm_zero] at huniq; linarith
+
 /-- `quaternionicHopf ι` is a harmonic map (`τ(π_Hopf) = 0`). -/
 theorem isHarmonicMap_quaternionicHopf (ι : Type*) [Fintype ι] :
     Manifold.IsHarmonicMap 𝓘(ℝ, PiLp 2 fun _ : ι ↦ ℍ) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))
       (quaternionicHopf ι) :=
   (isCircleMomentMap_quaternionicHopf ι).isHarmonicMap (isHyperkahler_flatLeftQuatHypercomplex ι)
     (isTriholomorphic_quatRightCircleField ι)
+
 /-- `quaternionicHopf ι` is a harmonic morphism into `EuclideanSpace ℝ (Fin 3)`. -/
 theorem isHarmonicMorphism_quaternionicHopf (ι : Type*) [Fintype ι] :
     Manifold.IsHarmonicMorphism 𝓘(ℝ, PiLp 2 fun _ : ι ↦ ℍ) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))
       (quaternionicHopf ι) :=
   (isHorizontallyWeaklyConformalWith_quaternionicHopf ι).isHarmonicMorphism_of_isHarmonicMap
     (isHarmonicMap_quaternionicHopf ι)
+
 /-- Non-constancy of `quaternionicHopf ι` whenever `[Nonempty ι]`. -/
 theorem exists_ne_quaternionicHopf (ι : Type*) [Fintype ι] [Nonempty ι] :
     ∃ q : PiLp 2 (fun _ : ι ↦ ℍ), quaternionicHopf ι q ≠ quaternionicHopf ι 0 := by
@@ -540,6 +576,7 @@ private def toTangentIso {V : Type*} [NormedAddCommGroup V] [InnerProductSpace �
   { (NormedSpace.fromTangentSpace x).symm.toLinearEquiv with
     norm_map' := fun z ↦ norm_tangentSpace_vectorSpace.trans
       (congrArg norm ((NormedSpace.fromTangentSpace x).apply_symm_apply z)) }
+
 private lemma mgradient_innerSL {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] (a x : V) :
     Manifold.mgradient 𝓘(ℝ, V) (innerSL ℝ a) x = (NormedSpace.fromTangentSpace x).symm a :=
@@ -547,6 +584,7 @@ private lemma mgradient_innerSL {V : Type*} [NormedAddCommGroup V] [InnerProduct
     rw [Manifold.inner_tangentSpace_vectorSpace, (NormedSpace.fromTangentSpace x).apply_symm_apply,
       mvfderiv_eq_fderiv, ContinuousLinearMap.comp_apply, (innerSL ℝ a).fderiv,
       innerSL_apply_apply]; rfl).symm
+
 private lemma mgradient_sq_diff {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] (u v x : V) :
     Manifold.mgradient 𝓘(ℝ, V) (fun y : V ↦ ⟪u, y⟫ ^ 2 - ⟪v, y⟫ ^ 2) x =
@@ -562,6 +600,7 @@ private lemma mgradient_sq_diff {V : Type*} [NormedAddCommGroup V] [InnerProduct
     inner_sub_left, real_inner_smul_left, real_inner_smul_left, hfn, mvfderiv_eq_fderiv,
     ContinuousLinearMap.comp_apply, (hu.sub hv).fderiv, sub_apply, smul_apply, smul_apply,
     innerSL_apply_apply, innerSL_apply_apply, smul_eq_mul, smul_eq_mul]; rfl
+
 private lemma hessian_sq_diff {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] (u v x : V) (w₁ w₂ : TangentSpace 𝓘(ℝ, V) x) :
     Manifold.hessian 𝓘(ℝ, V) (fun y : V ↦ ⟪u, y⟫ ^ 2 - ⟪v, y⟫ ^ 2) x w₁ w₂ =
@@ -576,6 +615,7 @@ private lemma hessian_sq_diff {V : Type*} [NormedAddCommGroup V] [InnerProductSp
     leviCivita_model_linear L hgrad]
   simp only [L, sub_apply, smul_apply, ContinuousLinearMap.smulRight_apply, innerSL_apply_apply,
     inner_sub_left, real_inner_smul_left]; ring
+
 private lemma laplaceBeltrami_sq_diff {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] (u v x : V) :
     Manifold.laplaceBeltrami 𝓘(ℝ, V) (fun y : V ↦ ⟪u, y⟫ ^ 2 - ⟪v, y⟫ ^ 2) x =
@@ -599,18 +639,24 @@ private lemma laplaceBeltrami_sq_diff {V : Type*} [NormedAddCommGroup V] [InnerP
 yet neither horizontally weakly conformal nor a harmonic morphism. -/
 @[expose] def quatAnisotropicHarmonicMap (q : ℍ) : EuclideanSpace ℝ (Fin 3) :=
   toLp 2 ![q.re ^ 2 - q.imI ^ 2, q.imJ, q.imK]
+
 theorem quatAnisotropicHarmonicMap_def (q : ℍ) :
     quatAnisotropicHarmonicMap q = toLp 2 ![q.re ^ 2 - q.imI ^ 2, q.imJ, q.imK] := rfl
+
 @[simp, grind =] theorem quatAnisotropicHarmonicMap_apply_zero (q : ℍ) :
     quatAnisotropicHarmonicMap q 0 = q.re ^ 2 - q.imI ^ 2 := rfl
+
 @[simp, grind =] theorem quatAnisotropicHarmonicMap_apply_one (q : ℍ) :
     quatAnisotropicHarmonicMap q 1 = q.imJ := rfl
+
 @[simp, grind =] theorem quatAnisotropicHarmonicMap_apply_two (q : ℍ) :
     quatAnisotropicHarmonicMap q 2 = q.imK := rfl
+
 private lemma quat_coord_eq_inner (q : ℍ) :
     q.re = ⟪(1 : ℍ), q⟫ ∧ q.imI = ⟪(⟨0, 1, 0, 0⟩ : ℍ), q⟫ ∧
       q.imJ = ⟪(⟨0, 0, 1, 0⟩ : ℍ), q⟫ ∧ q.imK = ⟪(⟨0, 0, 0, 1⟩ : ℍ), q⟫ := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> { rw [Quaternion.inner_def]; simp }
+
 private lemma contMDiff_quatAnisotropicHarmonicMap :
     ContMDiff 𝓘(ℝ, ℍ) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) ∞ quatAnisotropicHarmonicMap := by
   refine (EuclideanSpace.equiv (Fin 3) ℝ).symm.contDiff.contMDiff.comp
@@ -628,6 +674,7 @@ private lemma contMDiff_quatAnisotropicHarmonicMap :
   · change ContMDiff 𝓘(ℝ, ℍ) 𝓘(ℝ) ∞ fun q : ℍ ↦ q.imK
     rw [show (fun q : ℍ ↦ q.imK) = innerSL ℝ (⟨0, 0, 0, 1⟩ : ℍ) from
       funext fun q ↦ (quat_coord_eq_inner q).2.2.2]; exact (innerSL ℝ _).contMDiff
+
 /-- `quatAnisotropicHarmonicMap` is a harmonic map (`τ(ψ) = 0`) on flat `ℍ`. -/
 theorem isHarmonicMap_quatAnisotropicHarmonicMap :
     Manifold.IsHarmonicMap 𝓘(ℝ, ℍ) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) quatAnisotropicHarmonicMap := by
@@ -759,14 +806,19 @@ theorem not_isHarmonicMorphism_quatAnisotropicHarmonicMap :
 and horizontal weak conformality into `EuclideanSpace ℝ (Fin 3)`. -/
 @[expose] def quatRadialQuadraticMap (q : ℍ) : EuclideanSpace ℝ (Fin 3) :=
   toLp 2 ![‖q‖ ^ 2, 0, 0]
+
 theorem quatRadialQuadraticMap_def (q : ℍ) :
     quatRadialQuadraticMap q = toLp 2 ![‖q‖ ^ 2, 0, 0] := rfl
+
 @[simp, grind =] theorem quatRadialQuadraticMap_apply_zero (q : ℍ) :
     quatRadialQuadraticMap q 0 = ‖q‖ ^ 2 := rfl
+
 @[simp, grind =] theorem quatRadialQuadraticMap_apply_one (q : ℍ) :
     quatRadialQuadraticMap q 1 = 0 := rfl
+
 @[simp, grind =] theorem quatRadialQuadraticMap_apply_two (q : ℍ) :
     quatRadialQuadraticMap q 2 = 0 := rfl
+
 /-- `quatRadialQuadraticMap` is **not** a harmonic map on `ℍ` (`Δ ρ_0 = 8 ≠ 0`). -/
 theorem not_isHarmonicMap_quatRadialQuadraticMap :
     ¬ Manifold.IsHarmonicMap 𝓘(ℝ, ℍ) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) quatRadialQuadraticMap := by
@@ -777,6 +829,7 @@ theorem not_isHarmonicMap_quatRadialQuadraticMap :
     fun y : ℍ ↦ ‖y‖ ^ 2 from funext fun y ↦ by rw [EuclideanSpace.inner_basisFun_real]; rfl,
     Manifold.laplaceBeltrami_norm_sq, Quaternion.finrank_eq_four] at hlap
   norm_num at hlap
+
 /-- `quatRadialQuadraticMap` is **not** horizontally weakly conformal into `ℝ³`. -/
 theorem not_isHorizontallyWeaklyConformal_quatRadialQuadraticMap :
     ¬ IsHorizontallyWeaklyConformal 𝓘(ℝ, ℍ) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))

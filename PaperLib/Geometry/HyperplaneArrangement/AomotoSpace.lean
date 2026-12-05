@@ -45,9 +45,11 @@ variable {K : Type*}
 
 private lemma mem_of_eq {α : Type*} {s : Finset α} {a b : α} (h : a = b) (hb : b ∈ s) : a ∈ s :=
   h ▸ hb
+
 private lemma exists_eval_ne_zero {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (H : ℙ K (Dual K V)) : ∃ w : V, H.rep w ≠ 0 := by
   by_contra h; push Not at h; exact H.rep_ne_zero (LinearMap.ext h)
+
 private lemma poly_sum_sdiff_eval {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [DecidableEq (ℙ K (Dual K V))] {α : Type*} (s : Finset α) (c : α → K)
     (T : α → Finset (ℙ K (Dual K V))) {B : Finset (ℙ K (Dual K V))} (hTB : ∀ a ∈ s, T a ⊆ B)
@@ -81,12 +83,14 @@ private noncomputable def restrictFiber {V : Type*} [Field K] [AddCommGroup V] [
     (K' : ℙ K (Dual K ↥(hyperplane H₀))) : Finset (ℙ K (Dual K V)) :=
   @Finset.filter _ (fun H ↦ ∃ h : H ≠ H₀, restrictPoint h = K') (Classical.decPred _)
     (@Finset.erase _ ord.toDecidableEq A H₀)
+
 private lemma mem_restrictFiber {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V))
     (K' : ℙ K (Dual K ↥(hyperplane H₀))) (H : ℙ K (Dual K V)) :
     H ∈ restrictFiber ord A H₀ K' ↔
       H ∈ @Finset.erase _ ord.toDecidableEq A H₀ ∧ ∃ h : H ≠ H₀, restrictPoint h = K' := by
   simp only [restrictFiber, Finset.mem_filter]
+
 private noncomputable def restrictPreMin {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V))
     (K' : ℙ K (Dual K ↥(hyperplane H₀))) : ℙ K (Dual K V) := by classical
@@ -95,6 +99,7 @@ private noncomputable def restrictPreMin {V : Type*} [Field K] [AddCommGroup V] 
     obtain ⟨H, hHA, hne, rfl⟩ := mem_restrictCentral_iff.mp hK
     exact ⟨H, (mem_restrictFiber ord A H₀ _ H).mpr ⟨Finset.mem_erase.mpr ⟨hne, hHA⟩, hne, rfl⟩⟩)
   else H₀
+
 private lemma restrictPreMin_eq {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V))
     {K' : ℙ K (Dual K ↥(hyperplane H₀))} (hK : K' ∈ restrictCentral A H₀)
@@ -109,6 +114,7 @@ private lemma restrictPreMin_eq {V : Type*} [Field K] [AddCommGroup V] [Module K
       exact ⟨H, (mem_restrictFiber ord A H₀ _ H).mpr ⟨Finset.mem_erase.mpr ⟨hne', hHA⟩, hne', rfl⟩⟩)
     else H₀) = _
   rw [dite_eq_left hK]
+
 private lemma restrictPreMin_mem_fiber {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V))
     {K' : ℙ K (Dual K ↥(hyperplane H₀))} (hK : K' ∈ restrictCentral A H₀) :
@@ -119,26 +125,31 @@ private lemma restrictPreMin_mem_fiber {V : Type*} [Field K] [AddCommGroup V] [M
     exact ⟨H, (mem_restrictFiber ord A H₀ _ H).mpr ⟨Finset.mem_erase.mpr ⟨hne', hHA⟩, hne', rfl⟩⟩
   rw [restrictPreMin_eq ord A H₀ hK hne]
   exact Finset.min'_mem _ _
+
 private lemma restrictPreMin_mem_erase {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V))
     {K' : ℙ K (Dual K ↥(hyperplane H₀))} (hK : K' ∈ restrictCentral A H₀) :
     restrictPreMin ord A H₀ K' ∈ @Finset.erase _ ord.toDecidableEq A H₀ :=
   ((mem_restrictFiber ord A H₀ K' _).mp (restrictPreMin_mem_fiber ord A H₀ hK)).1
+
 private lemma restrictPoint_restrictPreMin {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V))
     {K' : ℙ K (Dual K ↥(hyperplane H₀))} (hK : K' ∈ restrictCentral A H₀) :
     ∃ h : restrictPreMin ord A H₀ K' ≠ H₀, restrictPoint h = K' :=
   ((mem_restrictFiber ord A H₀ K' _).mp (restrictPreMin_mem_fiber ord A H₀ hK)).2
+
 private lemma restrictPoint_restrictPreMin_eq {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V))
     {K' : ℙ K (Dual K ↥(hyperplane H₀))} (hK : K' ∈ restrictCentral A H₀)
     (hne : restrictPreMin ord A H₀ K' ≠ H₀) : restrictPoint hne = K' :=
   (restrictPoint_restrictPreMin ord A H₀ hK).choose_spec
+
 private lemma restrictPoint_of_eq_restrictPreMin {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V))
     {K' : ℙ K (Dual K ↥(hyperplane H₀))} (hK : K' ∈ restrictCentral A H₀)
     {H : ℙ K (Dual K V)} (hEq : H = restrictPreMin ord A H₀ K') (hne : H ≠ H₀) :
     restrictPoint hne = K' := by subst hEq; exact restrictPoint_restrictPreMin_eq ord A H₀ hK hne
+
 private lemma restrictPreMin_le {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V))
     {H : ℙ K (Dual K V)} (hH : H ∈ @Finset.erase _ ord.toDecidableEq A H₀) (hne : H ≠ H₀) :
@@ -150,6 +161,7 @@ private lemma restrictPreMin_le {V : Type*} [Field K] [AddCommGroup V] [Module K
     (mem_restrictFiber ord A H₀ _ H).mpr ⟨hH, hne, rfl⟩
   rw [restrictPreMin_eq ord A H₀ hK ⟨H, hmem⟩]
   exact Finset.min'_le _ H hmem
+
 private lemma restrictPreMin_injOn {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V)) :
     Set.InjOn (restrictPreMin ord A H₀) (restrictCentral A H₀ : Set _) := fun K₁ h₁ K₂ h₂ heq ↦ by
@@ -174,6 +186,7 @@ private noncomputable def restrictOrder {V : Type*} [Field K] [AddCommGroup V] [
     · exact absurd (ofLex.injective h) Sum.inl_ne_inr
     · exact absurd (ofLex.injective h) Sum.inr_ne_inl
     · exact Sum.inr.inj (ofLex.injective h)
+
 private lemma restrictOrder_lt_iff {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) (H₀ : ℙ K (Dual K V))
     {K₁ K₂ : ℙ K (Dual K ↥(hyperplane H₀))}
@@ -287,6 +300,7 @@ private lemma nbc_mem_max_preMin {V : Type*} [Field K] [AddCommGroup V] [Module 
   rw [brokenCircuit_def, hmin_eq] at hX; obtain ⟨hXne, hXC⟩ := Finset.mem_erase.mp hX
   exact (Finset.mem_insert.mp hXC).elim (· ▸ hH₀S) fun hX' ↦ (Finset.mem_insert.mp hX').elim
     (absurd · hXne) (fun h ↦ (Finset.mem_singleton.mp h) ▸ hHS)
+
 private noncomputable def nbcMaxRestrictImage {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) {A S : Finset (ℙ K (Dual K V))} (hA : A.Nonempty)
     (hS : S ∈ nbcSets ord A) (hH₀S : @Finset.max' _ ord A hA ∈ S) :
@@ -294,6 +308,7 @@ private noncomputable def nbcMaxRestrictImage {V : Type*} [Field K] [AddCommGrou
   let _ := ord
   exact (S.erase (A.max' hA)).attach.image fun H ↦
     restrictPoint (nbc_mem_max_preMin ord hA hS hH₀S H.1 H.2).choose
+
 private lemma nbcMaxEquivRestrict_toFun_mem {V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (ord : LinearOrder (ℙ K (Dual K V))) {A S : Finset (ℙ K (Dual K V))} (hA : A.Nonempty)
     (hS : S ∈ nbcSets ord A) (hH₀S : @Finset.max' _ ord A hA ∈ S) :
@@ -531,6 +546,7 @@ private lemma card_nbcSets_eq_add_restrictCentral {V : Type*} [Field K] [AddComm
       ⟨⟨S.1, (Finset.mem_filter.mp S.2).1⟩, (Finset.mem_filter.mp S.2).2⟩)
     ⟨fun _ _ h ↦ Subtype.ext (congrArg (fun x ↦ x.1.1) h), fun ⟨⟨S, hS⟩, hH⟩ ↦
       ⟨⟨S, Finset.mem_filter.mpr ⟨hS, hH⟩⟩, rfl⟩⟩).trans (nbcMaxEquivRestrict ord hA))
+
 private lemma nbc_eval_erase_max_eq_zero [Field K] [Infinite K] {V : Type*} [AddCommGroup V]
     [Module K V] (ord : LinearOrder (ℙ K (Dual K V))) {A : Finset (ℙ K (Dual K V))}
     (hAne : A.Nonempty) (c : nbcSets ord A → K)
@@ -680,6 +696,7 @@ private lemma nbc_coeff_max_eq_zero [Field K] {V : Type*} [AddCommGroup V]
       · rw [dite_eq_right hK']; exact one_ne_zero
   have h0 := hd0 T''; dsimp only [d] at h0; rw [hSeq] at h0
   exact (mul_eq_zero.mp h0).resolve_right hnz
+
 private lemma nbc_eval_not_max_eq_zero [Field K] [Infinite K] {V : Type*} [AddCommGroup V]
     [Module K V] (ord : LinearOrder (ℙ K (Dual K V))) {A : Finset (ℙ K (Dual K V))}
     (hAne : A.Nonempty) (c : nbcSets ord A → K)
@@ -833,6 +850,7 @@ theorem finrank_aomotoSpace_empty [LinearOrder K] [IsStrictOrderedRing K]
     Module.finrank K (aomotoSpace (∅ : Finset (ℙ K (Dual K V)))) = 1 ∧
       Fintype.card (Chamber (∅ : Finset (ℙ K (Dual K V)))) = 1 :=
   ⟨(finrank_aomotoSpace_eq_card_chamber (K := K) ∅).trans card_chamber_empty, card_chamber_empty⟩
+
 /-- Witness: a singleton `{H}` has `finrank = 2 = Fintype.card (Chamber {H})`. -/
 theorem finrank_aomotoSpace_singleton [LinearOrder K] [IsStrictOrderedRing K]
     {V : Type*} [AddCommGroup V] [Module K V] (H : ℙ K (Dual K V)) :
@@ -840,16 +858,20 @@ theorem finrank_aomotoSpace_singleton [LinearOrder K] [IsStrictOrderedRing K]
       Fintype.card (Chamber ({H} : Finset (ℙ K (Dual K V)))) = 2 :=
   ⟨(finrank_aomotoSpace_eq_card_chamber (K := K) {H}).trans (card_chamber_singleton H),
     card_chamber_singleton H⟩
+
 private def threeLineForm : Fin 3 → Dual K (Fin 2 → K)
   | 0 => LinearMap.proj (R := K) (φ := fun _ : Fin 2 ↦ K) 0
   | 1 => LinearMap.proj (R := K) (φ := fun _ : Fin 2 ↦ K) 1
   | 2 => LinearMap.proj (R := K) (φ := fun _ : Fin 2 ↦ K) 0 +
       LinearMap.proj (R := K) (φ := fun _ : Fin 2 ↦ K) 1
+
 private lemma threeLineForm_ne_zero (i : Fin 3) : threeLineForm K i ≠ 0 := fun h ↦ by
   have h0 := LinearMap.congr_fun h ![1, 0]; have h1 := LinearMap.congr_fun h ![0, 1]
   fin_cases i <;> simp [threeLineForm] at h0 h1
+
 private def threeLinePoint (i : Fin 3) : ℙ K (Dual K (Fin 2 → K)) :=
   Projectivization.mk K (threeLineForm K i) (threeLineForm_ne_zero K i)
+
 private lemma threeLinePoint_injective : Function.Injective (threeLinePoint K) := by
   intro i j heq; obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff' K _ _ _ _).mp heq
   have h0 := LinearMap.congr_fun hc ![1, 0]; have h1 := LinearMap.congr_fun hc ![0, 1]
@@ -860,12 +882,15 @@ private lemma threeLinePoint_injective : Function.Injective (threeLinePoint K) :
       Fin.isValue, mul_one, mul_zero, add_zero, zero_add] at h0 h1 <;>
     first | rfl | exact absurd h0.symm one_ne_zero | exact absurd h1.symm one_ne_zero |
       exact absurd (h0.symm.trans h1) one_ne_zero | exact absurd (h0.symm.trans h1) zero_ne_one
+
 /-- Concrete rank-2 three-line arrangement `{x₀ = 0, x₁ = 0, x₀ + x₁ = 0}` in `Fin 2 → K`. -/
 noncomputable def threeLineArrangement : Finset (ℙ K (Dual K (Fin 2 → K))) := by
   classical exact Finset.univ.image (threeLinePoint K)
+
 @[simp] theorem card_threeLineArrangement : (threeLineArrangement K).card = 3 := by classical
   rw [threeLineArrangement, Finset.card_image_of_injective _ (threeLinePoint_injective K),
     Finset.card_univ, Fintype.card_fin]
+
 theorem isEssentialCentral_threeLineArrangement :
     IsEssentialCentral (threeLineArrangement K) := by classical
   rw [isEssentialCentral_def]; ext x
@@ -875,6 +900,7 @@ theorem isEssentialCentral_threeLineArrangement :
   have h0 := h 0; have h1 := h 1
   simp only [threeLinePoint, hyperplane_mk, LinearMap.mem_ker, threeLineForm] at h0 h1
   ext i; fin_cases i <;> [simpa using h0; simpa using h1]
+
 @[simp] theorem rank_threeLineArrangement : rank (threeLineArrangement K) = 2 := by
   simpa [Module.finrank_fin_fun] using
     (isEssentialCentral_iff_rank_eq _).mp (isEssentialCentral_threeLineArrangement K)
@@ -896,6 +922,7 @@ private lemma erase_threeLinePoint [DecidableEq (ℙ K (Dual K (Fin 2 → K)))]
       (fun h ↦ Or.inr (Fin.ext h))
   exact hm_eq.elim (fun h ↦ Or.inl (hm ▸ congrArg (threeLinePoint K) h))
     (fun h ↦ Or.inr (hm ▸ congrArg (threeLinePoint K) h))
+
 /-- Witness: `{x₀ = 0, x₁ = 0, x₀ + x₁ = 0}` is a 3-element circuit in `Fin 2 → K`. -/
 theorem isCircuit_threeLineArrangement : IsCircuit (threeLineArrangement K) := by classical
   have hnot : ¬ LinearIndependent K (fun H : threeLineArrangement K ↦ H.1.rep) := by
@@ -924,6 +951,7 @@ theorem isCircuit_threeLineArrangement : IsCircuit (threeLineArrangement K) := b
        exact linearIndependent_pair_of_ne ((threeLinePoint_injective K).ne (by decide)))
     | (rw [erase_threeLinePoint K 2 0 1 (by decide) (by decide) (by decide)]
        exact linearIndependent_pair_of_ne ((threeLinePoint_injective K).ne (by decide)))
+
 /-- Witness: `threeLineArrangement K` has `7` linearly independent subsets (every proper subset),
 strictly exceeding `Module.finrank K (aomotoSpace (threeLineArrangement K)) = 6`. -/
 theorem card_linearIndependent_subsets_threeLineArrangement
@@ -941,6 +969,7 @@ theorem card_linearIndependent_subsets_threeLineArrangement
         (Finset.ssubset_iff_subset_ne.mpr ⟨hSA, hne⟩)⟩⟩
   rw [hfilt, Finset.card_erase_of_mem (Finset.mem_powerset.mpr Finset.Subset.rfl),
     Finset.card_powerset, card_threeLineArrangement]; norm_num
+
 /-- Witness: explicit reciprocal identity `(x₀ x₁)⁻¹ = (x₀(x₀ + x₁))⁻¹ + (x₁(x₀ + x₁))⁻¹` on
 the complement of `threeLineArrangement K`. -/
 theorem threeLineArrangement_reciprocal_relation (x : centralComplement (threeLineArrangement K)) :
@@ -954,6 +983,7 @@ theorem threeLineArrangement_reciprocal_relation (x : centralComplement (threeLi
   have hx2 : x.1 0 + x.1 1 ≠ 0 := by
     simpa [threeLinePoint, hyperplane_mk, threeLineForm] using x.2 _ (hmem 2)
   field_simp; ring
+
 /-- Witness: over any linearly ordered field `K`, `threeLineArrangement K` has `6` chambers. -/
 theorem card_chamber_threeLineArrangement [LinearOrder K] [IsStrictOrderedRing K] :
     Fintype.card (Chamber (threeLineArrangement K)) = 6 := by classical
@@ -990,12 +1020,14 @@ theorem card_chamber_threeLineArrangement [LinearOrder K] [IsStrictOrderedRing K
     erase_threeLinePoint K 2 0 1 (by decide) (by decide) (by decide), hres2,
     card_chamber_eq_add_restrictCentral hmem1, her1, hres1, card_chamber_singleton,
     card_chamber_singleton, card_chamber_singleton]
+
 /-- Witness: over any linearly ordered field `K`,
 `Module.finrank K (aomotoSpace (threeLineArrangement K)) = 6`. -/
 theorem finrank_aomotoSpace_threeLineArrangement [LinearOrder K] [IsStrictOrderedRing K] :
     Module.finrank K (aomotoSpace (threeLineArrangement K)) = 6 :=
   (finrank_aomotoSpace_eq_card_chamber (threeLineArrangement K)).trans
     (card_chamber_threeLineArrangement K)
+
 /-- Concrete real witness: for the rank-2 three-line arrangement `{x₀ = 0, x₁ = 0, x₀ + x₁ = 0}`
 in `Fin 2 → ℝ`, `Module.finrank ℝ (aomotoSpace (threeLineArrangement ℝ)) = 6` and
 `Fintype.card (Chamber (threeLineArrangement ℝ)) = 6`. -/

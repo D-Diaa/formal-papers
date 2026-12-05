@@ -365,8 +365,10 @@ variable {μ : Measure X}
 def energy (Q : ClosedMarkovForm μ) (u : Q.domain) : ℝ := Q.form u u
 
 lemma energy_def (Q : ClosedMarkovForm μ) (u : Q.domain) : Q.energy u = Q.form u u := rfl
+
 @[simp, grind =] lemma energy_apply (Q : ClosedMarkovForm μ) (u : Q.domain) :
     Q.energy u = Q.form u u := rfl
+
 lemma energy_nonneg (Q : ClosedMarkovForm μ) (u : Q.domain) : 0 ≤ Q.energy u := Q.nonneg u
 
 /-- The squared form norm `Q.form u u + ‖u‖²` on `Q.domain`. -/
@@ -375,6 +377,7 @@ def formNormSq (Q : ClosedMarkovForm μ) (u : Q.domain) : ℝ :=
 
 lemma formNormSq_def (Q : ClosedMarkovForm μ) (u : Q.domain) :
     Q.formNormSq u = Q.form u u + ‖(u : Lp ℝ 2 μ)‖ ^ 2 := rfl
+
 lemma formNormSq_nonneg (Q : ClosedMarkovForm μ) (u : Q.domain) : 0 ≤ Q.formNormSq u :=
   add_nonneg (Q.nonneg u) (sq_nonneg _)
 
@@ -383,8 +386,10 @@ def formNorm (Q : ClosedMarkovForm μ) (u : Q.domain) : ℝ := Real.sqrt (Q.form
 
 lemma formNorm_def (Q : ClosedMarkovForm μ) (u : Q.domain) :
     Q.formNorm u = Real.sqrt (Q.formNormSq u) := rfl
+
 lemma formNorm_nonneg (Q : ClosedMarkovForm μ) (u : Q.domain) : 0 ≤ Q.formNorm u :=
   Real.sqrt_nonneg _
+
 @[simp, grind =] lemma formNorm_sq (Q : ClosedMarkovForm μ) (u : Q.domain) :
     Q.formNorm u ^ 2 = Q.formNormSq u := Real.sq_sqrt (Q.formNormSq_nonneg u)
 
@@ -444,9 +449,13 @@ instance : Module ℝ (FormHilbert Q) where
   add_smul _ _ _ := FormHilbert.ext (add_smul _ _ _); zero_smul _ := FormHilbert.ext (zero_smul _ _)
 
 @[simp, grind =] lemma val_zero : (0 : FormHilbert Q).val = 0 := rfl
+
 @[simp, grind =] lemma val_add (u v : FormHilbert Q) : (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] lemma val_neg (u : FormHilbert Q) : (-u).val = -u.val := rfl
+
 @[simp, grind =] lemma val_sub (u v : FormHilbert Q) : (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =] lemma val_smul (c : ℝ) (u : FormHilbert Q) : (c • u).val = c • u.val := rfl
 
 /-- The real inner product `Q.form u v + ⟪u, v⟫_{L²}` on `FormHilbert Q`. -/

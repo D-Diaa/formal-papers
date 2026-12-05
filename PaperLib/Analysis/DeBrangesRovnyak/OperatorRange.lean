@@ -132,10 +132,13 @@ public instance instSMul : SMul 𝕜 (OperatorRange A) where
   smul c x := ⟨c • x.val, Submodule.smul_mem _ c x.property⟩
 
 @[simp, grind =] public theorem val_zero : (0 : OperatorRange A).val = 0 := by rfl
+
 @[simp, grind =] public theorem val_add (x y : OperatorRange A) :
     (x + y).val = x.val + y.val := by rfl
+
 @[simp, grind =] public theorem val_smul (c : 𝕜) (x : OperatorRange A) :
     (c • x).val = c • x.val := by rfl
+
 @[simp, grind =] public theorem val_eq_zero {x : OperatorRange A} : x.val = 0 ↔ x = 0 :=
   ⟨fun h ↦ OperatorRange.ext h, fun h ↦ h ▸ rfl⟩
 
@@ -143,8 +146,10 @@ public instance instSMul : SMul 𝕜 (OperatorRange A) where
 public def ofApply (A : E →L[𝕜] F) (x : E) : OperatorRange A := ⟨A x, ⟨x, rfl⟩⟩
 
 public theorem ofApply_def (A : E →L[𝕜] F) (x : E) : ofApply A x = ⟨A x, ⟨x, rfl⟩⟩ := by rfl
+
 @[simp, grind =] public theorem val_ofApply (A : E →L[𝕜] F) (x : E) :
     (ofApply A x).val = A x := by rfl
+
 @[simp] public theorem ofApply_zero (A : E →L[𝕜] F) :
     ofApply A 0 = 0 := OperatorRange.ext (map_zero A)
 
@@ -190,6 +195,7 @@ public instance instSub : Sub (OperatorRange A) where
   sub x y := ⟨x.val - y.val, Submodule.sub_mem _ x.property y.property⟩
 
 @[simp, grind =] public theorem val_neg (x : OperatorRange A) : (-x).val = -x.val := by rfl
+
 @[simp, grind =] public theorem val_sub (x y : OperatorRange A) :
     (x - y).val = x.val - y.val := by rfl
 
@@ -211,6 +217,7 @@ public instance instAddCommGroup : AddCommGroup (OperatorRange A) where
 
 @[simp, grind =] public theorem val_nsmul (n : ℕ) (x : OperatorRange A) :
     (n • x).val = n • x.val := by rfl
+
 @[simp, grind =] public theorem val_zsmul (n : ℤ) (x : OperatorRange A) :
     (n • x).val = n • x.val := by rfl
 
@@ -347,8 +354,10 @@ public instance instInnerProductSpace (A : E →L[𝕜] F) :
 
 public theorem norm_def (A : E →L[𝕜] F) (y : OperatorRange A) :
     ‖y‖ = ‖preimageOrth A y‖ := by rfl
+
 public theorem dist_def (A : E →L[𝕜] F) (y₁ y₂ : OperatorRange A) :
     dist y₁ y₂ = dist (preimageOrth A y₁) (preimageOrth A y₂) := by rfl
+
 public theorem inner_def (A : E →L[𝕜] F) (y₁ y₂ : OperatorRange A) :
     ⟪y₁, y₂⟫_𝕜 = ⟪preimageOrth A y₁, preimageOrth A y₂⟫_𝕜 := by rfl
 
@@ -369,11 +378,14 @@ public def quotEquiv (A : E →L[𝕜] F) : ↥((A.ker)ᗮ) ≃ₗᵢ[𝕜] Oper
 
 public theorem quotEquiv_def (A : E →L[𝕜] F) (u : ↥((A.ker)ᗮ)) :
     quotEquiv A u = ⟨A u.1, ⟨u.1, rfl⟩⟩ := by rfl
+
 @[simp, grind =] public theorem quotEquiv_apply (A : E →L[𝕜] F) (u : ↥((A.ker)ᗮ)) :
     quotEquiv A u = ofApply A u.1 := by rfl
+
 /-- Ambient value of `quotEquiv A u` equals `A u.1`. -/
 @[grind =] public theorem val_quotEquiv (A : E →L[𝕜] F) (u : ↥((A.ker)ᗮ)) :
     (quotEquiv A u).val = A u.1 := by rfl
+
 @[simp, grind =] public theorem quotEquiv_symm_apply (A : E →L[𝕜] F) (y : OperatorRange A) :
     (quotEquiv A).symm y = preimageOrth A y := by rfl
 
@@ -580,8 +592,10 @@ public def equivOne : OperatorRange (1 : H →L[𝕜] H) ≃ₗᵢ[𝕜] H where
     conv_rhs => rw [hz, norm_ofApply_of_mem_orthogonal hmem]
 
 public theorem equivOne_def (z : OperatorRange (1 : H →L[𝕜] H)) : equivOne z = z.val := by rfl
+
 @[simp, grind =] public theorem equivOne_apply (z : OperatorRange (1 : H →L[𝕜] H)) :
     equivOne z = z.val := by rfl
+
 @[simp, grind =] public theorem equivOne_symm_apply (x : H) :
     (equivOne (𝕜 := 𝕜) (H := H)).symm x = ofApply (1 : H →L[𝕜] H) x := by rfl
 

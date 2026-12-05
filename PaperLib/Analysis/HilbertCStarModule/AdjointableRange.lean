@@ -652,6 +652,7 @@ noncomputable instance instInner : Inner A (RangeSpace S) where
 
 omit [StarOrderedRing A] in
 @[simp, grind =] lemma inner_def (x y : RangeSpace S) : ⟪x, y⟫_A = ⟪x.val, y.val⟫_A := rfl
+
 omit [StarOrderedRing A] in
 @[simp, grind =] lemma norm_def (x : RangeSpace S) : ‖x‖ = ‖x.val‖ := rfl
 

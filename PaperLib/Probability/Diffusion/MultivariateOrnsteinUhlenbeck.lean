@@ -65,6 +65,7 @@ private lemma intervalIntegrable_and_integral_finset_sum {α E : Type*} [NormedA
     have hk := hf k (Finset.mem_insert_self k s)
     simp_rw [Finset.sum_insert hks]
     exact ⟨hk.add hs_int, by rw [intervalIntegral.integral_add hk hs_int, hs_eq]⟩
+
 private lemma integrable_and_integral_finset_sum {α Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] [NormedSpace ℝ E] {μ : Measure Ω} (s : Finset α) {f : α → Ω → E}
     (hf : ∀ k ∈ s, Integrable (f k) μ) :
@@ -78,6 +79,7 @@ private lemma integrable_and_integral_finset_sum {α Ω E : Type*} [MeasurableSp
     have hk := hf k (Finset.mem_insert_self k s)
     simp_rw [Finset.sum_insert hks]
     exact ⟨hk.add hs_int, by rw [integral_add hk hs_int, hs_eq]⟩
+
 private lemma continuous_finset_sum' {α X E : Type*} [TopologicalSpace X] [AddCommMonoid E]
     [TopologicalSpace E] [ContinuousAdd E] (s : Finset α) {f : α → X → E}
     (hf : ∀ k ∈ s, Continuous (f k)) : Continuous fun x ↦ ∑ k ∈ s, f k x := by
@@ -98,15 +100,18 @@ private lemma commute_smul_toEuclideanCLM (M : Matrix ι ι ℝ) (s t : ℝ) :
     (t • toEuclideanCLM (𝕜 := ℝ) M) * (s • toEuclideanCLM (𝕜 := ℝ) M)
   rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul,
     Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul, mul_comm s t]
+
 private lemma exp_neg_add_toEuclideanCLM (M : Matrix ι ι ℝ) (s t : ℝ) :
     NormedSpace.exp (-(s + t) • toEuclideanCLM (𝕜 := ℝ) M) =
       NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M) *
         NormedSpace.exp (-t • toEuclideanCLM (𝕜 := ℝ) M) := by
   rw [show -(s + t) = -s + -t by ring, add_smul]
   exact NormedSpace.exp_add_of_commute (commute_smul_toEuclideanCLM M (-s) (-t))
+
 private lemma continuous_exp_neg_toEuclideanCLM (M : Matrix ι ι ℝ) :
     Continuous fun t : ℝ ↦ NormedSpace.exp (-t • toEuclideanCLM (𝕜 := ℝ) M) :=
   NormedSpace.exp_continuous.comp (continuous_neg.smul continuous_const)
+
 private lemma hasDerivAt_exp_neg_toEuclideanCLM (M : Matrix ι ι ℝ) (t : ℝ) :
     HasDerivAt (fun u : ℝ ↦ NormedSpace.exp (-u • toEuclideanCLM (𝕜 := ℝ) M))
       (-toEuclideanCLM (𝕜 := ℝ) M * NormedSpace.exp (-t • toEuclideanCLM (𝕜 := ℝ) M)) t := by
@@ -116,18 +121,22 @@ private lemma hasDerivAt_exp_neg_toEuclideanCLM (M : Matrix ι ι ℝ) (t : ℝ)
 /-- Matrix representation of the Ornstein–Uhlenbeck propagator $\exp(-t M)$. -/
 noncomputable def multivariateOUPropagator (M : Matrix ι ι ℝ) (t : ℝ) : Matrix ι ι ℝ :=
   (toEuclideanCLM (n := ι) (𝕜 := ℝ)).symm (NormedSpace.exp (-t • toEuclideanCLM (𝕜 := ℝ) M))
+
 /-- Unapplied definitional equality for `ProbabilityTheory.multivariateOUPropagator`. -/
 theorem multivariateOUPropagator_def (M : Matrix ι ι ℝ) :
     multivariateOUPropagator M = fun t ↦ (toEuclideanCLM (n := ι) (𝕜 := ℝ)).symm
       (NormedSpace.exp (-t • toEuclideanCLM (𝕜 := ℝ) M)) := by rfl
+
 /-- Operator representation of `ProbabilityTheory.multivariateOUPropagator`. -/
 @[simp, grind =] theorem toEuclideanCLM_multivariateOUPropagator (M : Matrix ι ι ℝ) (t : ℝ) :
     toEuclideanCLM (𝕜 := ℝ) (multivariateOUPropagator M t) =
       NormedSpace.exp (-t • toEuclideanCLM (𝕜 := ℝ) M) :=
   (toEuclideanCLM (n := ι) (𝕜 := ℝ)).apply_symm_apply _
+
 /-- Identity value of `ProbabilityTheory.multivariateOUPropagator` at $t = 0$. -/
 @[simp] theorem multivariateOUPropagator_zero (M : Matrix ι ι ℝ) :
     multivariateOUPropagator M 0 = 1 := by simp [multivariateOUPropagator]
+
 /-- Semigroup law $\exp(-(s + t) M) = \exp(-s M)\exp(-t M)$ for `multivariateOUPropagator`. -/
 theorem multivariateOUPropagator_add (M : Matrix ι ι ℝ) (s t : ℝ) :
     multivariateOUPropagator M (s + t) =
@@ -137,28 +146,34 @@ theorem multivariateOUPropagator_add (M : Matrix ι ι ℝ) (s t : ℝ) :
     (toEuclideanCLM (n := ι) (𝕜 := ℝ)).injective this
   rw [map_mul, toEuclideanCLM_multivariateOUPropagator, toEuclideanCLM_multivariateOUPropagator,
     toEuclideanCLM_multivariateOUPropagator, exp_neg_add_toEuclideanCLM]
+
 /-- Entrywise representation of `ProbabilityTheory.multivariateOUPropagator`. -/
 theorem multivariateOUPropagator_entry (M : Matrix ι ι ℝ) (t : ℝ) (i j : ι) :
     multivariateOUPropagator M t i j =
       (NormedSpace.exp (-t • toEuclideanCLM (𝕜 := ℝ) M) (EuclideanSpace.single j 1)) i := by
   rw [← toEuclideanCLM_multivariateOUPropagator, toEuclideanCLM_apply_apply]; simp
+
 /-- Deterministic mean trajectory $m(t, x_0)$ of the affine Ornstein–Uhlenbeck process. -/
 noncomputable def multivariateOUMean (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι)
     (t : ℝ) (x₀ : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   NormedSpace.exp (-t • toEuclideanCLM (𝕜 := ℝ) M) x₀ +
     ∫ s in (0 : ℝ)..t, NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M) b
+
 /-- Unapplied definitional equality for `ProbabilityTheory.multivariateOUMean`. -/
 theorem multivariateOUMean_def (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι) :
     multivariateOUMean M b = fun t x₀ ↦ NormedSpace.exp (-t • toEuclideanCLM (𝕜 := ℝ) M) x₀ +
       ∫ s in (0 : ℝ)..t, NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M) b := by rfl
+
 /-- Pointwise Duhamel formula for `ProbabilityTheory.multivariateOUMean`. -/
 @[simp, grind =] theorem multivariateOUMean_apply (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι)
     (t : ℝ) (x₀ : EuclideanSpace ℝ ι) :
     multivariateOUMean M b t x₀ = NormedSpace.exp (-t • toEuclideanCLM (𝕜 := ℝ) M) x₀ +
       ∫ s in (0 : ℝ)..t, NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M) b := by rfl
+
 /-- Initial condition $m(0, x_0) = x_0$ for `ProbabilityTheory.multivariateOUMean`. -/
 theorem multivariateOUMean_zero (M : Matrix ι ι ℝ) (b x₀ : EuclideanSpace ℝ ι) :
     multivariateOUMean M b 0 x₀ = x₀ := by simp [multivariateOUMean]
+
 /-- Differential equation $\frac{\mathrm{d}}{\mathrm{d}t} m(t, x_0) = -M m(t, x_0) + b$. -/
 theorem hasDerivAt_multivariateOUMean (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι)
     (t : ℝ) (x₀ : EuclideanSpace ℝ ι) :
@@ -186,6 +201,7 @@ theorem hasDerivAt_multivariateOUMean (M : Matrix ι ι ℝ) (b : EuclideanSpace
   change (-A) (NormedSpace.exp (-t • A) x₀) + NormedSpace.exp (-t • A) b =
     -(A (NormedSpace.exp (-t • A) x₀ + ∫ s in (0 : ℝ)..t, NormedSpace.exp (-s • A) b)) + b
   rw [neg_apply, map_add, neg_add, sub_eq_iff_eq_add.mp hftc.symm, neg_apply, add_assoc]
+
 /-- Affine flow semigroup identity $m(s + t, x_0) = m(t, m(s, x_0))$. -/
 theorem multivariateOUMean_add (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι)
     (s t : ℝ) (x₀ : EuclideanSpace ℝ ι) :
@@ -208,12 +224,14 @@ theorem multivariateOUMean_add (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι
   rw [hx s x₀, hpush, add_assoc, add_comm (∫ w in t..(s + t), _) (∫ u in (0 : ℝ)..t, _),
     intervalIntegral.integral_add_adjacent_intervals (μ := volume)
       (hcb.intervalIntegrable 0 t) (hcb.intervalIntegrable t (s + t))]
+
 /-- Finite-horizon Gramian covariance matrix $\Sigma_t$ ($0$ for $t < 0$). -/
 noncomputable def multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ t : ℝ) : Matrix ι ι ℝ :=
   if 0 ≤ t then Matrix.of fun i j ↦ σ₀ ^ 2 * ∫ s in (0 : ℝ)..t, ∑ k : ι,
     (NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M) (EuclideanSpace.single k 1)) i *
       (NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M) (EuclideanSpace.single k 1)) j
   else 0
+
 /-- Unapplied definitional equality for `ProbabilityTheory.multivariateOUCov`. -/
 theorem multivariateOUCov_def (M : Matrix ι ι ℝ) (σ₀ : ℝ) :
     multivariateOUCov M σ₀ = fun t ↦ if 0 ≤ t then
@@ -221,30 +239,36 @@ theorem multivariateOUCov_def (M : Matrix ι ι ℝ) (σ₀ : ℝ) :
         (NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M) (EuclideanSpace.single k 1)) i *
           (NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M) (EuclideanSpace.single k 1)) j
     else 0 := by rfl
+
 /-- Evaluation of `ProbabilityTheory.multivariateOUCov` for $t \ge 0$. -/
 theorem multivariateOUCov_of_nonneg (M : Matrix ι ι ℝ) (σ₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     multivariateOUCov M σ₀ t = Matrix.of fun i j ↦ σ₀ ^ 2 * ∫ s in (0 : ℝ)..t, ∑ k : ι,
       (NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M) (EuclideanSpace.single k 1)) i *
         (NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M) (EuclideanSpace.single k 1)) j :=
   ite_eq_left_iff.mpr fun h ↦ absurd ht h
+
 /-- Vanishing of `ProbabilityTheory.multivariateOUCov` for $t < 0$. -/
 theorem multivariateOUCov_of_neg (M : Matrix ι ι ℝ) (σ₀ : ℝ) {t : ℝ} (ht : t < 0) :
     multivariateOUCov M σ₀ t = 0 := ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr ht)
+
 /-- Vanishing of `ProbabilityTheory.multivariateOUCov` at $t = 0$. -/
 @[simp] theorem multivariateOUCov_zero (M : Matrix ι ι ℝ) (σ₀ : ℝ) :
     multivariateOUCov M σ₀ 0 = 0 := by rw [multivariateOUCov_of_nonneg M σ₀ le_rfl]; ext i j; simp
+
 /-- Vanishing of `ProbabilityTheory.multivariateOUCov` when $\sigma_0 = 0$. -/
 @[simp] theorem multivariateOUCov_zero_vol (M : Matrix ι ι ℝ) (t : ℝ) :
     multivariateOUCov M 0 t = 0 := by
   by_cases ht : 0 ≤ t
   · rw [multivariateOUCov_of_nonneg M 0 ht]; ext i j; simp
   · exact multivariateOUCov_of_neg M 0 (not_le.mp ht)
+
 /-- Entrywise Gramian integral representation of `multivariateOUCov` for $t \ge 0$. -/
 theorem multivariateOUCov_apply_of_nonneg (M : Matrix ι ι ℝ) (σ₀ : ℝ) {t : ℝ}
     (ht : 0 ≤ t) (i j : ι) :
     multivariateOUCov M σ₀ t i j = σ₀ ^ 2 * ∫ s in (0 : ℝ)..t,
       (multivariateOUPropagator M s * (multivariateOUPropagator M s)ᵀ) i j := by
   rw [multivariateOUCov_of_nonneg M σ₀ ht, Matrix.of_apply]; congr 1
+
 private lemma continuous_covIntegrand (M : Matrix ι ι ℝ) (i j : ι) :
     Continuous fun s : ℝ ↦
       (multivariateOUPropagator M s * (multivariateOUPropagator M s)ᵀ) i j := by
@@ -254,6 +278,7 @@ private lemma continuous_covIntegrand (M : Matrix ι ι ℝ) (i j : ι) :
       ((continuous_exp_neg_toEuclideanCLM M).clm_apply continuous_const)
   simp_rw [Matrix.mul_apply, Matrix.transpose_apply]
   exact continuous_finset_sum' Finset.univ fun k _ ↦ (hent i k).mul (hent j k)
+
 /-- Symmetry of `ProbabilityTheory.multivariateOUCov` for all $t \in \mathbb{R}$. -/
 theorem isSymm_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ t : ℝ) :
     (multivariateOUCov M σ₀ t).IsSymm := by
@@ -261,10 +286,12 @@ theorem isSymm_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ t : ℝ) :
   · simp only [multivariateOUCov_of_nonneg M σ₀ ht, Matrix.transpose_apply, Matrix.of_apply,
       mul_comm]
   · simp [multivariateOUCov_of_neg M σ₀ (not_le.mp ht)]
+
 private lemma isHermitian_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ t : ℝ) :
     (multivariateOUCov M σ₀ t).IsHermitian := by
   rw [Matrix.IsHermitian, conjTranspose_eq_transpose_of_trivial]
   exact isSymm_multivariateOUCov M σ₀ t
+
 private lemma norm_sq_adjoint_exp_eq (M : Matrix ι ι ℝ) (s : ℝ) (ξ : EuclideanSpace ℝ ι) :
     ‖(NormedSpace.exp (-s • toEuclideanCLM (𝕜 := ℝ) M)).adjoint ξ‖ ^ 2 = ∑ i : ι, ∑ j : ι,
       ξ i * ξ j * (multivariateOUPropagator M s * (multivariateOUPropagator M s)ᵀ) i j := by
@@ -283,6 +310,7 @@ private lemma norm_sq_adjoint_exp_eq (M : Matrix ι ι ℝ) (s : ℝ) (ξ : Eucl
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun j _ ↦ ?_
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by ring
+
 /-- Quadratic form identity for `multivariateOUCov` when $t \ge 0$. -/
 theorem dotProduct_multivariateOUCov_mulVec (M : Matrix ι ι ℝ) (σ₀ : ℝ) {t : ℝ}
     (ht : 0 ≤ t) (ξ : EuclideanSpace ℝ ι) :
@@ -298,6 +326,7 @@ theorem dotProduct_multivariateOUCov_mulVec (M : Matrix ι ι ℝ) (σ₀ : ℝ)
     ((continuous_covIntegrand M i j).const_mul (ξ i * ξ j)).intervalIntegrable 0 t).2,
     Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [intervalIntegral.integral_const_mul]; ring
+
 /-- Positive semidefiniteness of `ProbabilityTheory.multivariateOUCov`. -/
 theorem posSemidef_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ t : ℝ) :
     (multivariateOUCov M σ₀ t).PosSemidef := by
@@ -309,6 +338,7 @@ theorem posSemidef_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ t : ℝ) :
       dotProduct_multivariateOUCov_mulVec M σ₀ ht (WithLp.toLp 2 x)]
     exact mul_nonneg (sq_nonneg σ₀) (intervalIntegral.integral_nonneg ht fun _ _ ↦ sq_nonneg _)
   · rw [multivariateOUCov_of_neg M σ₀ (not_le.mp ht)]; exact Matrix.PosSemidef.zero
+
 /-- Strict positive definiteness of `multivariateOUCov` when $\sigma_0 \ne 0$ and $t > 0$. -/
 theorem posDef_multivariateOUCov_of_pos (M : Matrix ι ι ℝ) {σ₀ t : ℝ} (hσ : σ₀ ≠ 0)
     (ht : 0 < t) : (multivariateOUCov M σ₀ t).PosDef := by
@@ -331,9 +361,11 @@ theorem posDef_multivariateOUCov_of_pos (M : Matrix ι ι ℝ) {σ₀ t : ℝ} (
   rw [neg_zero, zero_smul, NormedSpace.exp_zero, ContinuousLinearMap.one_def,
     ContinuousLinearMap.adjoint_id, ContinuousLinearMap.id_apply]
   exact sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hξ)
+
 /-- Nonnegativity of $\mathrm{tr}(\Sigma_t)$ for all $t \in \mathbb{R}$. -/
 theorem trace_multivariateOUCov_nonneg (M : Matrix ι ι ℝ) (σ₀ t : ℝ) :
     0 ≤ (multivariateOUCov M σ₀ t).trace := (posSemidef_multivariateOUCov M σ₀ t).trace_nonneg
+
 /-- Differential Lyapunov equation for `multivariateOUCov` on `Ici 0`. -/
 theorem hasDerivWithinAt_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ : ℝ) {t : ℝ} (ht : 0 ≤ t)
     (i j : ι) : HasDerivWithinAt (fun u ↦ multivariateOUCov M σ₀ u i j)
@@ -402,11 +434,13 @@ theorem hasDerivWithinAt_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ : ℝ) 
   refine (hg_deriv.hasDerivWithinAt.congr hg_eq (hg_eq t ht)).congr_deriv ?_
   rw [Matrix.add_apply, hlhs, hftc]; dsimp only [G]; rw [multivariateOUPropagator_zero]
   simp only [Matrix.smul_apply, smul_eq_mul, transpose_one, mul_one]; ring
+
 /-- Interior differential Lyapunov equation for $t > 0$. -/
 theorem hasDerivAt_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ : ℝ) {t : ℝ} (ht : 0 < t) (i j : ι) :
     HasDerivAt (fun u ↦ multivariateOUCov M σ₀ u i j)
       ((-M * multivariateOUCov M σ₀ t - multivariateOUCov M σ₀ t * Mᵀ + σ₀ ^ 2 • 1) i j) t :=
   (hasDerivWithinAt_multivariateOUCov M σ₀ ht.le i j).hasDerivAt (Ici_mem_nhds ht)
+
 /-- Right-hand trace differential Lyapunov identity on $[0, \infty)$. -/
 theorem hasDerivWithinAt_trace_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ : ℝ) {t : ℝ}
     (ht : 0 ≤ t) : HasDerivWithinAt (fun u ↦ (multivariateOUCov M σ₀ u).trace)
@@ -420,11 +454,13 @@ theorem hasDerivWithinAt_trace_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ :
   change (-M * multivariateOUCov M σ₀ t - multivariateOUCov M σ₀ t * Mᵀ + σ₀ ^ 2 • 1).trace = _
   rw [Matrix.trace_add, Matrix.trace_sub, Matrix.neg_mul, Matrix.trace_neg, htr,
     Matrix.trace_smul, Matrix.trace_one, smul_eq_mul]; ring
+
 /-- Interior trace differential Lyapunov identity for $t > 0$. -/
 theorem hasDerivAt_trace_multivariateOUCov (M : Matrix ι ι ℝ) (σ₀ : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun u ↦ (multivariateOUCov M σ₀ u).trace)
       (-2 * (M * multivariateOUCov M σ₀ t).trace + (Fintype.card ι : ℝ) * σ₀ ^ 2) t :=
   (hasDerivWithinAt_trace_multivariateOUCov M σ₀ ht.le).hasDerivAt (Ici_mem_nhds ht)
+
 /-- Semigroup cocycle identity for `multivariateOUCov` when $s, t \ge 0$. -/
 theorem multivariateOUCov_add (M : Matrix ι ι ℝ) (σ₀ : ℝ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     multivariateOUCov M σ₀ (s + t) = multivariateOUCov M σ₀ t +
@@ -480,27 +516,32 @@ noncomputable def multivariateOUKernel (M : Matrix ι ι ℝ) (b : EuclideanSpac
   measurable' := measurable_multivariateGaussian.comp
     ((((NormedSpace.exp (-(max t 0) • toEuclideanCLM (𝕜 := ℝ) M)).continuous.add
       continuous_const)).prodMk continuous_const).measurable
+
 /-- Unapplied definitional equality for `ProbabilityTheory.multivariateOUKernel`. -/
 theorem multivariateOUKernel_def (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι) (σ₀ t : ℝ) :
     ⇑(multivariateOUKernel M b σ₀ t) = fun x ↦
       multivariateGaussian (multivariateOUMean M b (max t 0) x)
         (multivariateOUCov M σ₀ t) := by rfl
+
 /-- Pointwise Gaussian law of `ProbabilityTheory.multivariateOUKernel`. -/
 @[simp, grind =] theorem multivariateOUKernel_apply (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι)
     (σ₀ t : ℝ) (x : EuclideanSpace ℝ ι) :
     multivariateOUKernel M b σ₀ t x =
       multivariateGaussian (multivariateOUMean M b (max t 0) x)
         (multivariateOUCov M σ₀ t) := by rfl
+
 /-- Evaluation of `ProbabilityTheory.multivariateOUKernel` for $t \ge 0$. -/
 theorem multivariateOUKernel_of_nonneg (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι)
     (σ₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) (x : EuclideanSpace ℝ ι) :
     multivariateOUKernel M b σ₀ t x =
       multivariateGaussian (multivariateOUMean M b t x) (multivariateOUCov M σ₀ t) := by
   rw [multivariateOUKernel_apply, max_eq_left ht]
+
 /-- Markov property of `ProbabilityTheory.multivariateOUKernel`. -/
 instance instIsMarkovKernelMultivariateOUKernel (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι)
     (σ₀ t : ℝ) : IsMarkovKernel (multivariateOUKernel M b σ₀ t) :=
   ⟨fun _ ↦ by rw [multivariateOUKernel_apply]; infer_instance⟩
+
 /-- Identity transition kernel $P_0 = \mathrm{id}$ at $t = 0$. -/
 @[simp] theorem multivariateOUKernel_zero (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι) (σ₀ : ℝ) :
     multivariateOUKernel M b σ₀ 0 = Kernel.id := by
@@ -510,6 +551,7 @@ instance instIsMarkovKernelMultivariateOUKernel (M : Matrix ι ι ℝ) (b : Eucl
   apply Measure.ext_of_charFun; ext ξ
   rw [charFun_multivariateGaussian Matrix.PosSemidef.zero ξ, charFun_dirac]
   simp [real_inner_comm]
+
 /-- **Chapman–Kolmogorov semigroup property** $P_{s + t} = P_t \circ_k P_s$ for $s, t \ge 0$. -/
 theorem multivariateOUKernel_add (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι) (σ₀ : ℝ)
     {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
@@ -554,11 +596,13 @@ theorem multivariateOUKernel_add (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ 
   have hmeanC := congrArg (fun r : ℝ ↦ (r : ℂ) * Complex.I) hmean
   have hquadC := congrArg (fun r : ℝ ↦ (r : ℂ) / 2) hquad
   push_cast at hmeanC hquadC ⊢; linear_combination hmeanC - hquadC
+
 /-- First moment $\int y\,\mathrm{d}P_t(x, y) = m(t, x)$ for $t \ge 0$. -/
 theorem integral_id_multivariateOUKernel (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι)
     (σ₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) (x : EuclideanSpace ℝ ι) :
     ∫ y, y ∂(multivariateOUKernel M b σ₀ t x) = multivariateOUMean M b t x := by
   rw [multivariateOUKernel_of_nonneg M b σ₀ ht x, integral_id_multivariateGaussian]
+
 /-- Exact second moment of `multivariateOUKernel` for $t \ge 0$. -/
 theorem integral_norm_sq_multivariateOUKernel (M : Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι)
     (σ₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) (x : EuclideanSpace ℝ ι) :
@@ -583,6 +627,7 @@ theorem integral_norm_sq_multivariateOUKernel (M : Matrix ι ι ℝ) (b : Euclid
     linarith [show (∫ y : EuclideanSpace ℝ ι, ((fun z : EuclideanSpace ℝ ι ↦ z i) ^ 2) y
       ∂multivariateGaussian μ S) = ∫ y, y i ^ 2 ∂multivariateGaussian μ S from rfl]
   simp_rw [hcoord, Finset.sum_add_distrib]; rfl
+
 /-- Dimension-free centered fourth-moment bound for `multivariateGaussian`. -/
 theorem integral_norm_sub_pow_four_multivariateGaussian_le (μ : EuclideanSpace ℝ ι)
     {S : Matrix ι ι ℝ} (hS : S.PosSemidef) :
@@ -652,10 +697,12 @@ theorem integral_norm_sub_pow_four_multivariateGaussian_le (μ : EuclideanSpace 
         change ∑ i : ι, ∑ j : ι, 3 * S i i * S j j = 3 * (∑ i : ι, S i i) ^ 2
         rw [sq, Finset.sum_mul, Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
         rw [Finset.mul_sum, Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ ↦ by ring
+
 /-- Zero-mean fourth-moment bound for `multivariateGaussian`. -/
 theorem integral_norm_pow_four_multivariateGaussian_zero_le {S : Matrix ι ι ℝ}
     (hS : S.PosSemidef) : ∫ y, ‖y‖ ^ 4 ∂multivariateGaussian 0 S ≤ 3 * S.trace ^ 2 := by
   simpa using integral_norm_sub_pow_four_multivariateGaussian_le 0 hS
+
 /-- Centered fourth-moment bound for `multivariateOUKernel` ($t \ge 0$). -/
 theorem integral_norm_sub_pow_four_multivariateOUKernel_le (M : Matrix ι ι ℝ)
     (b : EuclideanSpace ℝ ι) (σ₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) (x : EuclideanSpace ℝ ι) :
@@ -663,6 +710,7 @@ theorem integral_norm_sub_pow_four_multivariateOUKernel_le (M : Matrix ι ι ℝ
       3 * (multivariateOUCov M σ₀ t).trace ^ 2 := by
   rw [multivariateOUKernel_of_nonneg M b σ₀ ht x]
   exact integral_norm_sub_pow_four_multivariateGaussian_le _ (posSemidef_multivariateOUCov M σ₀ t)
+
 /-- Uncentered fourth-moment bound for `multivariateOUKernel` ($t \ge 0$). -/
 theorem integral_norm_pow_four_multivariateOUKernel_le (M : Matrix ι ι ℝ)
     (b : EuclideanSpace ℝ ι) (σ₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) (x : EuclideanSpace ℝ ι) :
@@ -694,6 +742,7 @@ section ScalarAndCoupledSpecialization
 private lemma matrix_of_fin_one (γ : ℝ) :
     (Matrix.of fun (_ _ : Fin 1) ↦ γ) = γ • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
   ext i j; fin_cases i; fin_cases j; simp
+
 /-- Scalar-multiple drift specialization $\exp(-t (\gamma I)) = e^{-\gamma t} I$. -/
 theorem multivariateOUPropagator_smul_one {ι : Type*} [Fintype ι] [DecidableEq ι] (γ t : ℝ) :
     multivariateOUPropagator (γ • (1 : Matrix ι ι ℝ)) t = Real.exp (-γ * t) • 1 := by
@@ -703,10 +752,12 @@ theorem multivariateOUPropagator_smul_one {ι : Type*} [Fintype ι] [DecidableEq
   rw [toEuclideanCLM_multivariateOUPropagator, map_smul, map_one, map_smul, map_one, smul_smul,
     show -t * γ = -γ * t by ring, ← Algebra.algebraMap_eq_smul_one,
     ← NormedSpace.algebraMap_exp_comm, ← Real.exp_eq_exp_ℝ, Algebra.algebraMap_eq_smul_one]
+
 /-- One-dimensional specialization of `multivariateOUPropagator` on `Fin 1`. -/
 theorem multivariateOUPropagator_fin_one (γ t : ℝ) :
     multivariateOUPropagator (Matrix.of fun (_ _ : Fin 1) ↦ γ) t 0 0 = Real.exp (-γ * t) := by
   rw [matrix_of_fin_one, multivariateOUPropagator_smul_one]; simp
+
 /-- One-dimensional closed-form specialization of `multivariateOUMean` on `Fin 1`. -/
 theorem multivariateOUMean_fin_one (γ μ t : ℝ) (x₀ : EuclideanSpace ℝ (Fin 1)) :
     multivariateOUMean (Matrix.of fun (_ _ : Fin 1) ↦ γ)
@@ -740,6 +791,7 @@ theorem multivariateOUMean_fin_one (γ μ t : ℝ) (x₀ : EuclideanSpace ℝ (F
       (by fun_prop : Continuous fun s ↦ Real.exp (-γ * s) * (γ * μ)).intervalIntegrable 0 t
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s) hint]
     simp only [mul_zero, Real.exp_zero, mul_one]; ring
+
 /-- One-dimensional closed-form specialization of `multivariateOUCov` on `Fin 1`. -/
 theorem multivariateOUCov_fin_one {γ : ℝ} (hγ : γ ≠ 0) (σ₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     multivariateOUCov (Matrix.of fun (_ _ : Fin 1) ↦ γ) σ₀ t 0 0 =
@@ -760,6 +812,7 @@ theorem multivariateOUCov_fin_one {γ : ℝ} (hγ : γ ≠ 0) (σ₀ : ℝ) {t :
     (by fun_prop : Continuous fun s ↦ Real.exp (-2 * γ * s)).intervalIntegrable 0 t
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s) hint]
   simp only [mul_zero, Real.exp_zero]; ring
+
 /-- Strictly positive scalar covariance at $(\gamma, \sigma_0, t) = (1, 1, 1)$ on `Fin 1`. -/
 theorem multivariateOUCov_fin_one_pos :
     0 < multivariateOUCov (Matrix.of fun (_ _ : Fin 1) ↦ (1 : ℝ)) 1 1 0 0 := by
@@ -767,10 +820,12 @@ theorem multivariateOUCov_fin_one_pos :
   have hpos : 0 < 1 - Real.exp (-2 * (1 : ℝ) * 1) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num))
   positivity
+
 /-- Positive definiteness of `multivariateOUCov` for a coupled `Fin 2` drift. -/
 theorem posDef_multivariateOUCov_coupled_fin_two :
     (multivariateOUCov (Matrix.of fun i j : Fin 2 ↦ if i = j then (2 : ℝ) else -1) 1 1).PosDef :=
   posDef_multivariateOUCov_of_pos _ one_ne_zero zero_lt_one
+
 /-- Degeneracy contrast on `Fin 2`: when $\sigma_0 = 0$, `multivariateOUCov` is not `PosDef`. -/
 theorem not_posDef_multivariateOUCov_zero_vol_fin_two :
     ¬ (multivariateOUCov

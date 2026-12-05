@@ -1286,6 +1286,7 @@ end PochhammerContourCalculus
 section Witnesses
 
 private def witnessWeightsQ : Fin 2 → ℚ → ℚ := ![fun _ ↦ 1, fun x ↦ x + 1]
+
 private def witnessWeightsR : Fin 2 → ℝ → ℝ := ![fun _ ↦ 1, fun x ↦ x]
 
 private lemma monic_and_natDegree_quad {K : Type*} [Field K] (b c : K) :

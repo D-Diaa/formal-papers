@@ -41,6 +41,7 @@ variable {R G M : Type*} [CommRing R] [Group G] [AddCommGroup M] [Module R M]
 theorem coprime_prime_sylow_index {p : ℕ} (hp : p.Prime) (P : Sylow p G)
     [P.toSubgroup.FiniteIndex] : Nat.Coprime p P.toSubgroup.index := by
   let : Fact p.Prime := ⟨hp⟩; exact hp.coprime_iff_not_dvd.mpr P.not_dvd_index
+
 /-- If $\gcd(p, d) = 1$ and $M$ is uniformly $p$-power torsion, $\exists u \in R$ with
 $u \cdot (d \cdot m) = m$ for all $m \in M$. -/
 theorem exists_smul_eq_self_of_coprime_isPPowerTorsionModule {p d : ℕ}
@@ -56,6 +57,7 @@ theorem exists_smul_eq_self_of_coprime_isPPowerTorsionModule {p d : ℕ}
     ← Nat.cast_pow, natCast_zsmul, natCast_zsmul, hn m, zsmul_zero, add_zero,
     ← Int.cast_smul_eq_zsmul R] at hm
   exact hm.symm
+
 /-- For a finite-index Sylow $p$-subgroup $P \le G$ and uniformly $p$-power torsion $R$-module $M$,
 $[G : P]$ acts invertibly on $M$ in `Module.End R M`. -/
 theorem isUnit_index_toModuleEnd_of_sylow {p : ℕ} (hp : p.Prime) (P : Sylow p G)
@@ -67,19 +69,24 @@ theorem isUnit_index_toModuleEnd_of_sylow {p : ℕ} (hp : p.Prime) (P : Sylow p 
   · ext m; change (P.toSubgroup.index : R) • (u • m) = m
     rw [smul_comm, Nat.cast_smul_eq_nsmul, hu m]
   · ext m; change u • ((P.toSubgroup.index : R) • m) = m; rw [Nat.cast_smul_eq_nsmul, hu m]
+
 variable (R M) in
 /-- Constant-function $R$-linear embedding $M \to_R (\iota \to M)$. -/
 def sylowTransferMap (ι : Type*) : M →ₗ[R] (ι → M) := LinearMap.pi fun _ : ι ↦ LinearMap.id
+
 @[simp, grind =] lemma sylowTransferMap_apply (ι : Type*) (m : M) (q : ι) :
     sylowTransferMap R M ι m q = m := rfl
+
 variable (R M) in
 /-- Scaled summation $R$-linear map $(\iota \to M) \to_R M$. -/
 def sylowNormRetractMap (ι : Type*) [Fintype ι] (u : R) : (ι → M) →ₗ[R] M where
   toFun f := u • ∑ q : ι, f q
   map_add' _ _ := (congrArg (u • ·) Finset.sum_add_distrib).trans (smul_add u _ _)
   map_smul' r _ := (congrArg (u • ·) Finset.smul_sum.symm).trans (smul_comm u r _)
+
 @[simp, grind =] lemma sylowNormRetractMap_apply (ι : Type*) [Fintype ι] (u : R) (f : ι → M) :
     sylowNormRetractMap R M ι u f = u • ∑ q : ι, f q := rfl
+
 /-- When $u \in R$ inverts $|\iota|$ on $M$, `MulAction.sylowNormRetractMap` retracts
 `MulAction.sylowTransferMap`. -/
 theorem sylowNormRetractMap_comp_sylowTransferMap (ι : Type*) [Fintype ι] (u : R)
@@ -130,6 +137,7 @@ theorem isEquivariantRetract_sylowCoset_of_isPPowerTorsionModule [Finite G] {p :
   rw [sylowNormRetractMap_apply, sylowNormRetractMap_apply]
   simp_rw [cosetFun_smul_apply P.toSubgroup g f, ← Finset.smul_sum, ← smul_comm g u]
   congr 2; exact Equiv.sum_comp (MulAction.toPerm g⁻¹) f
+
 variable (R) in
 /-- Point-mass $R$-linear map sending $m \in M$ to the function on $G / H$ supported at $g^{-1} H$
 with value $g^{-1} \cdot m$. -/
@@ -139,9 +147,11 @@ noncomputable def cosetSingleLinearMap (H : Subgroup G) (g : G) : M →ₗ[R] (G
     by_cases h : (QuotientGroup.mk g⁻¹ : G ⧸ H) = q <;> simp [h, smul_add]
   map_smul' r m := funext fun q ↦ by
     by_cases h : (QuotientGroup.mk g⁻¹ : G ⧸ H) = q <;> simp [h, smul_comm g⁻¹ r m]
+
 @[simp, grind =] lemma cosetSingleLinearMap_apply (H : Subgroup G) (g : G) (m : M) (q : G ⧸ H) :
     cosetSingleLinearMap R H g m q =
       @ite M (QuotientGroup.mk g⁻¹ = q) (Classical.propDecidable _) (g⁻¹ • m) 0 := rfl
+
 variable (R M) in
 /-- Frobenius shearing $R$-linear map $(R[G] \otimes_R M)_H \to_R (G / H \to M)$. -/
 noncomputable def indVToCosetFun (H : Subgroup G) :
@@ -166,6 +176,7 @@ noncomputable def indVToCosetFun (H : Subgroup G) :
     rw [hlhs, hrhs, cosetSingleLinearMap_apply, cosetSingleLinearMap_apply, hmk]
     by_cases hq : (QuotientGroup.mk g⁻¹ : G ⧸ H) = q <;>
       simp [hq, Subgroup.smul_def, mul_inv_rev, mul_smul]
+
 @[simp, grind =] lemma indVToCosetFun_coinvariants_mk (H : Subgroup G) (g : G) (m : M) :
     indVToCosetFun R M H
       (Representation.Coinvariants.mk
@@ -173,6 +184,7 @@ noncomputable def indVToCosetFun (H : Subgroup G) :
           (DistribMulAction.toModuleEnd R M))
         (MonoidAlgebra.single g 1 ⊗ₜ[R] m)) = cosetSingleLinearMap R H g m := by
   simp [indVToCosetFun]
+
 variable (R M) in
 /-- Inverse Frobenius shearing map $(G / H \to M) \to_R (R[G] \otimes_R M)_H$. -/
 noncomputable def cosetFunToIndV (H : Subgroup G) [Fintype (G ⧸ H)] :
@@ -184,10 +196,12 @@ noncomputable def cosetFunToIndV (H : Subgroup G) [Fintype (G ⧸ H)] :
     simp only [Pi.add_apply, smul_add, map_add]).trans Finset.sum_add_distrib
   map_smul' r _ := (Finset.sum_congr rfl fun _ _ ↦ by
     simp only [Pi.smul_apply, smul_comm _ r, map_smul]; rfl).trans Finset.smul_sum.symm
+
 @[simp, grind =] lemma cosetFunToIndV_apply (H : Subgroup G) [Fintype (G ⧸ H)] (f : G ⧸ H → M) :
     cosetFunToIndV R M H f = ∑ q : G ⧸ H,
       Representation.IndV.mk H.subtype (DistribMulAction.toModuleEnd R M) (Quotient.out q)⁻¹
         ((Quotient.out q)⁻¹ • f q) := rfl
+
 /-- Forward-after-inverse identity for the Frobenius shearing maps on $G / H \to M$. -/
 lemma indVToCosetFun_comp_cosetFunToIndV (H : Subgroup G) [Fintype (G ⧸ H)] :
     (indVToCosetFun R M H).comp (cosetFunToIndV R M H) = LinearMap.id := by
@@ -200,6 +214,7 @@ lemma indVToCosetFun_comp_cosetFunToIndV (H : Subgroup G) [Fintype (G ⧸ H)] :
       cosetSingleLinearMap R H (Quotient.out x)⁻¹ ((Quotient.out x)⁻¹ • f x) := by
     simp [Representation.IndV.mk]
   simp_rw [hsum]; simp
+
 /-- Inverse-after-forward identity for the Frobenius shearing maps on $\mathrm{Ind}_H^G M$. -/
 lemma cosetFunToIndV_comp_indVToCosetFun (H : Subgroup G) [Fintype (G ⧸ H)] :
     (cosetFunToIndV R M H).comp (indVToCosetFun R M H) = LinearMap.id := by
@@ -226,19 +241,24 @@ lemma cosetFunToIndV_comp_indVToCosetFun (H : Subgroup G) [Fintype (G ⧸ H)] :
         (DistribMulAction.toModuleEnd R M) (MonoidAlgebra.single g (1 : R)) (h₀⁻¹ • m) h₀
   · intro q _ hq; simp [Ne.symm hq]
   · exact fun habs ↦ absurd (Finset.mem_univ _) habs
+
 variable (R M) in
 /-- Frobenius shearing $R$-linear isomorphism $(R[G] \otimes_R M|_H)_H \simeq_R (G / H \to M)$. -/
 noncomputable def indVCosetFunLinearEquiv (H : Subgroup G) [Fintype (G ⧸ H)] :
     Representation.IndV H.subtype (DistribMulAction.toModuleEnd R M) ≃ₗ[R] (G ⧸ H → M) :=
   LinearEquiv.ofLinearMap (indVToCosetFun R M H) (cosetFunToIndV R M H)
     (indVToCosetFun_comp_cosetFunToIndV H) (cosetFunToIndV_comp_indVToCosetFun H)
+
 lemma indVCosetFunLinearEquiv_def (H : Subgroup G) [Fintype (G ⧸ H)] :
     (indVCosetFunLinearEquiv R M H).toLinearMap = indVToCosetFun R M H := rfl
+
 @[simp, grind =] lemma indVCosetFunLinearEquiv_apply (H : Subgroup G) [Fintype (G ⧸ H)]
     (x : Representation.IndV H.subtype (DistribMulAction.toModuleEnd R M)) :
     indVCosetFunLinearEquiv R M H x = indVToCosetFun R M H x := rfl
+
 @[simp, grind =] lemma indVCosetFunLinearEquiv_symm_apply (H : Subgroup G) [Fintype (G ⧸ H)]
     (f : G ⧸ H → M) : (indVCosetFunLinearEquiv R M H).symm f = cosetFunToIndV R M H f := rfl
+
 /-- `MulAction.indVCosetFunLinearEquiv` is $G$-equivariant. -/
 theorem isEquivariantLinearMap_indVCosetFunLinearEquiv (H : Subgroup G) [Fintype (G ⧸ H)] :
     IsEquivariantLinearMap G (indVCosetFunLinearEquiv R M H).toLinearMap := by
@@ -269,6 +289,7 @@ theorem isEquivariantLinearMap_indVCosetFunLinearEquiv (H : Subgroup G) [Fintype
     · simp [mul_inv_rev, mul_smul, h, hq.mpr h]
     · simp [mul_inv_rev, h, mt hq.mp h]
   ext q; exact congrFun (LinearMap.congr_fun hcomm x) q
+
 /-- For a finite group $G$, Sylow $p$-subgroup $P \le G$, and uniformly $p$-power torsion
 $R[G]$-module $M$, $M$ is a $G$-equivariant $R$-linear retract of $(R[G] \otimes_R M|_P)_P$. -/
 theorem isEquivariantRetract_sylowIndV_of_isPPowerTorsionModule [Finite G] {p : ℕ} (hp : p.Prime)
@@ -281,6 +302,7 @@ theorem isEquivariantRetract_sylowIndV_of_isPPowerTorsionModule [Finite G] {p : 
   have he := isEquivariantLinearMap_indVCosetFunLinearEquiv (R := R) (M := M) P.toSubgroup
   exact (isEquivariantRetract_sylowCoset_of_isPPowerTorsionModule hp P htors).trans
     (isEquivariantRetract_iff.mpr ⟨e.symm.toLinearMap, e.toLinearMap, he.symm, he, e.comp_symm⟩)
+
 /-- If $H \le G$ has finite index and $M|_H$ is a $p$-permutation $R[H]$-module, then
 $(G / H) \to M$ is a $p$-permutation $R[G]$-module. -/
 theorem isPPermutationModule_cosetFun_of_subgroup (H : Subgroup G) [H.FiniteIndex]
@@ -292,6 +314,7 @@ theorem isPPermutationModule_cosetFun_of_subgroup (H : Subgroup G) [H.FiniteInde
   have he := isEquivariantLinearMap_indVCosetFunLinearEquiv (R := R) (M := M) H
   exact (hM.induced H).of_retract
     (isEquivariantRetract_iff.mpr ⟨e.symm.toLinearMap, e.toLinearMap, he.symm, he, e.comp_symm⟩)
+
 /-- Sylow-$p$ restriction criterion: for a finite group $G$, prime $p$, Sylow $p$-subgroup
 $P \le G$, and uniformly $p$-power torsion $R[G]$-module $M$, $M$ is a $p$-permutation
 $R[G]$-module if and only if $M|_P$ is a $p$-permutation $R[P]$-module. -/

@@ -149,15 +149,20 @@ private lemma sum_discreteSineMode_mul (m : ℕ) (i j : Fin m) :
 with `(i, j)` entry `√(2 / (m + 1)) * sin(((i + 1)(j + 1) π) / (m + 1))`. -/
 noncomputable def dstMatrix (m : ℕ) : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i j ↦ Real.sqrt (2 / ((m : ℝ) + 1)) * discreteSineMode m i j
+
 theorem dstMatrix_def (m : ℕ) : dstMatrix m = Matrix.of fun i j ↦
     Real.sqrt (2 / ((m : ℝ) + 1)) * discreteSineMode m i j := by rfl
+
 @[simp, grind =] theorem dstMatrix_apply (m : ℕ) (i j : Fin m) :
     dstMatrix m i j = Real.sqrt (2 / ((m : ℝ) + 1)) * discreteSineMode m i j := by rfl
+
 /-- `Matrix.dstMatrix m` is symmetric: `(S_m)ᵀ = S_m`. -/
 theorem isSymm_dstMatrix (m : ℕ) : (dstMatrix m).IsSymm :=
   IsSymm.ext fun i j ↦ by simp only [dstMatrix_apply, discreteSineMode_comm m i j]
+
 @[simp] theorem transpose_dstMatrix (m : ℕ) : (dstMatrix m)ᵀ = dstMatrix m :=
   (isSymm_dstMatrix m).eq
+
 theorem conjTranspose_dstMatrix (m : ℕ) : (dstMatrix m)ᴴ = dstMatrix m := by
   simp [conjTranspose_eq_transpose_of_trivial]
 
@@ -180,9 +185,11 @@ theorem conjTranspose_dstMatrix (m : ℕ) : (dstMatrix m)ᴴ = dstMatrix m := by
 theorem dstMatrix_mem_orthogonalGroup (m : ℕ) : dstMatrix m ∈ orthogonalGroup (Fin m) ℝ := by
   rw [mem_unitaryGroup_iff]
   simpa only [star_eq_conjTranspose, conjTranspose_dstMatrix] using dstMatrix_mul_self m
+
 /-- `Matrix.dstMatrix m` is invertible (`IsUnit`). -/
 theorem isUnit_dstMatrix (m : ℕ) : IsUnit (dstMatrix m) :=
   ⟨⟨dstMatrix m, dstMatrix m, dstMatrix_mul_self m, dstMatrix_mul_self m⟩, rfl⟩
+
 /-- `Matrix.dstMatrix m` is its own inverse: `(S_m)⁻¹ = S_m`. -/
 @[simp] theorem inv_dstMatrix (m : ℕ) : (dstMatrix m)⁻¹ = dstMatrix m :=
   Matrix.inv_eq_right_inv (dstMatrix_mul_self m)
@@ -190,35 +197,44 @@ theorem isUnit_dstMatrix (m : ℕ) : IsUnit (dstMatrix m) :=
 /-- Complex unitary lift `dstMatrixComplex m = (dstMatrix m).map Complex.ofReal`. -/
 noncomputable def dstMatrixComplex (m : ℕ) : Matrix (Fin m) (Fin m) ℂ :=
   (dstMatrix m).map Complex.ofReal
+
 theorem dstMatrixComplex_def (m : ℕ) :
     dstMatrixComplex m = (dstMatrix m).map Complex.ofReal := by rfl
+
 @[simp, grind =] theorem dstMatrixComplex_apply (m : ℕ) (i j : Fin m) :
     dstMatrixComplex m i j = (dstMatrix m i j : ℂ) := by rfl
+
 @[simp] theorem transpose_dstMatrixComplex (m : ℕ) : (dstMatrixComplex m)ᵀ = dstMatrixComplex m :=
   transpose_map_ofReal_of_symm (transpose_dstMatrix m)
+
 @[simp] theorem conjTranspose_dstMatrixComplex (m : ℕ) :
     (dstMatrixComplex m)ᴴ = dstMatrixComplex m :=
   conjTranspose_map_ofReal_of_symm (transpose_dstMatrix m)
+
 @[simp] theorem dstMatrixComplex_mul_self (m : ℕ) :
     dstMatrixComplex m * dstMatrixComplex m = 1 := by
   rw [dstMatrixComplex_def, ← map_ofReal_mul, dstMatrix_mul_self]
   ext i j; by_cases hij : i = j
   · subst hij; simp
   · simp [hij]
+
 /-- Unitarity of `Matrix.dstMatrixComplex m`: `(S_m^{\mathbb{C}})ᴴ * S_m^{\mathbb{C}} = 1`. -/
 theorem conjTranspose_dstMatrixComplex_mul_self (m : ℕ) :
     (dstMatrixComplex m)ᴴ * dstMatrixComplex m = 1 := by
   rw [conjTranspose_dstMatrixComplex, dstMatrixComplex_mul_self]
+
 /-- `Matrix.dstMatrixComplex m` belongs to `unitaryGroup (Fin m) ℂ`. -/
 theorem dstMatrixComplex_mem_unitaryGroup (m : ℕ) :
     dstMatrixComplex m ∈ unitaryGroup (Fin m) ℂ := by
   rw [mem_unitaryGroup_iff]
   simpa only [star_eq_conjTranspose, conjTranspose_dstMatrixComplex] using
     dstMatrixComplex_mul_self m
+
 /-- `Matrix.dstMatrixComplex m` is invertible (`IsUnit`). -/
 theorem isUnit_dstMatrixComplex (m : ℕ) : IsUnit (dstMatrixComplex m) :=
   ⟨⟨dstMatrixComplex m, dstMatrixComplex m, dstMatrixComplex_mul_self m,
     dstMatrixComplex_mul_self m⟩, rfl⟩
+
 @[simp] theorem inv_dstMatrixComplex (m : ℕ) : (dstMatrixComplex m)⁻¹ = dstMatrixComplex m :=
   Matrix.inv_eq_right_inv (dstMatrixComplex_mul_self m)
 
@@ -237,16 +253,20 @@ private lemma two_mul_halfAngle (m : ℕ) (k : Fin m) :
 /-- Exact `k`-th eigenvalue `λ_k(T_m) = 2 - 2 cos(π (k + 1) / (m + 1))` of `poissonTridiag m`. -/
 noncomputable def poissonTridiagEigenvalue (m : ℕ) : Fin m → ℝ :=
   fun k ↦ 2 - 2 * Real.cos (Real.pi * ((k.1 : ℝ) + 1) / ((m : ℝ) + 1))
+
 theorem poissonTridiagEigenvalue_def (m : ℕ) : poissonTridiagEigenvalue m =
     fun k : Fin m ↦ 2 - 2 * Real.cos (Real.pi * ((k.1 : ℝ) + 1) / ((m : ℝ) + 1)) := by rfl
+
 @[simp, grind =] theorem poissonTridiagEigenvalue_apply (m : ℕ) (k : Fin m) :
     poissonTridiagEigenvalue m k =
       2 - 2 * Real.cos (Real.pi * ((k.1 : ℝ) + 1) / ((m : ℝ) + 1)) := by rfl
+
 /-- Half-angle sine identity `poissonTridiagEigenvalue m k = 4 sin²((k+1)π / (2(m+1)))`. -/
 theorem poissonTridiagEigenvalue_eq_four_mul_sin_sq (m : ℕ) (k : Fin m) :
     poissonTridiagEigenvalue m k =
       4 * Real.sin (((k.1 + 1 : ℝ) * Real.pi) / (2 * ((m : ℝ) + 1))) ^ 2 := by
   rw [poissonTridiagEigenvalue_apply, two_mul_halfAngle, Real.cos_two_mul, Real.cos_sq']; ring
+
 /-- Every eigenvalue of `Matrix.poissonTridiag m` is strictly positive. -/
 theorem poissonTridiagEigenvalue_pos (m : ℕ) (k : Fin m) : 0 < poissonTridiagEigenvalue m k := by
   rw [poissonTridiagEigenvalue_eq_four_mul_sin_sq]
@@ -256,6 +276,7 @@ theorem poissonTridiagEigenvalue_pos (m : ℕ) (k : Fin m) : 0 < poissonTridiagE
     have hk : (k.1 : ℝ) + 1 < (m : ℝ) + 1 := by exact_mod_cast Nat.succ_lt_succ k.isLt
     nlinarith [Real.pi_pos]
   have hsin := Real.sin_pos_of_pos_of_lt_pi hpos hlt; positivity
+
 /-- Every eigenvalue of `Matrix.poissonTridiag m` is at most `4`. -/
 theorem poissonTridiagEigenvalue_le_four (m : ℕ) (k : Fin m) :
     poissonTridiagEigenvalue m k ≤ 4 := by
@@ -265,24 +286,30 @@ theorem poissonTridiagEigenvalue_le_four (m : ℕ) (k : Fin m) :
 /-- Exact `k`-th eigenvalue `μ_k(G_m) = 4 + 2 cos(π (k + 1) / (m + 1))` of `massTridiag m`. -/
 noncomputable def massTridiagEigenvalue (m : ℕ) : Fin m → ℝ :=
   fun k ↦ 4 + 2 * Real.cos (Real.pi * ((k.1 : ℝ) + 1) / ((m : ℝ) + 1))
+
 theorem massTridiagEigenvalue_def (m : ℕ) : massTridiagEigenvalue m =
     fun k : Fin m ↦ 4 + 2 * Real.cos (Real.pi * ((k.1 : ℝ) + 1) / ((m : ℝ) + 1)) := by rfl
+
 @[simp, grind =] theorem massTridiagEigenvalue_apply (m : ℕ) (k : Fin m) :
     massTridiagEigenvalue m k =
       4 + 2 * Real.cos (Real.pi * ((k.1 : ℝ) + 1) / ((m : ℝ) + 1)) := by rfl
+
 /-- Half-angle cosine identity `massTridiagEigenvalue m k = 2 + 4 cos²((k+1)π / (2(m+1)))`. -/
 theorem massTridiagEigenvalue_eq_two_add_four_mul_cos_sq (m : ℕ) (k : Fin m) :
     massTridiagEigenvalue m k =
       2 + 4 * Real.cos (((k.1 + 1 : ℝ) * Real.pi) / (2 * ((m : ℝ) + 1))) ^ 2 := by
   rw [massTridiagEigenvalue_apply, two_mul_halfAngle, Real.cos_two_mul]; ring
+
 /-- Lower eigenvalue bound `2 ≤ massTridiagEigenvalue m k`. -/
 theorem two_le_massTridiagEigenvalue (m : ℕ) (k : Fin m) : 2 ≤ massTridiagEigenvalue m k := by
   rw [massTridiagEigenvalue_eq_two_add_four_mul_cos_sq]
   linarith [sq_nonneg (Real.cos (((k.1 + 1 : ℝ) * Real.pi) / (2 * ((m : ℝ) + 1))))]
+
 /-- Upper eigenvalue bound `massTridiagEigenvalue m k ≤ 6`. -/
 theorem massTridiagEigenvalue_le_six (m : ℕ) (k : Fin m) : massTridiagEigenvalue m k ≤ 6 := by
   rw [massTridiagEigenvalue_eq_two_add_four_mul_cos_sq]
   nlinarith [Real.cos_sq_le_one (((k.1 + 1 : ℝ) * Real.pi) / (2 * ((m : ℝ) + 1)))]
+
 /-- Every eigenvalue of `Matrix.massTridiag m` is strictly positive. -/
 theorem massTridiagEigenvalue_pos (m : ℕ) (k : Fin m) : 0 < massTridiagEigenvalue m k := by
   linarith [two_le_massTridiagEigenvalue m k]
@@ -303,18 +330,21 @@ theorem poissonTridiag_mul_dstMatrix (m : ℕ) :
     poissonTridiag m * dstMatrix m = dstMatrix m * diagonal (poissonTridiagEigenvalue m) := by
   refine mul_dstMatrix_eq_dstMatrix_mul_diagonal _ _ fun k ↦ ?_
   rw [poissonTridiagEigenvalue_eq_four_mul_sin_sq]; exact mulVec_poissonTridiag_discreteSineMode m k
+
 /-- **Exact DST-I diagonalization of `Matrix.poissonTridiag`**:
 `S_m * T_m * S_m = diagonal (poissonTridiagEigenvalue m)`. -/
 theorem dstMatrix_mul_poissonTridiag_mul_dstMatrix (m : ℕ) :
     dstMatrix m * poissonTridiag m * dstMatrix m = diagonal (poissonTridiagEigenvalue m) := by
   rw [Matrix.mul_assoc, poissonTridiag_mul_dstMatrix, ← Matrix.mul_assoc, dstMatrix_mul_self,
     Matrix.one_mul]
+
 /-- Eigenvector matrix equation `G_m * S_m = S_m * diag(μ(G_m))`. -/
 theorem massTridiag_mul_dstMatrix (m : ℕ) :
     massTridiag m * dstMatrix m = dstMatrix m * diagonal (massTridiagEigenvalue m) := by
   refine mul_dstMatrix_eq_dstMatrix_mul_diagonal _ _ fun k ↦ ?_
   rw [massTridiagEigenvalue_eq_two_add_four_mul_cos_sq]
   exact mulVec_massTridiag_discreteSineMode m k
+
 /-- **Exact DST-I diagonalization of `Matrix.massTridiag`**:
 `S_m * G_m * S_m = diagonal (massTridiagEigenvalue m)`. -/
 theorem dstMatrix_mul_massTridiag_mul_dstMatrix (m : ℕ) :
@@ -333,27 +363,35 @@ noncomputable def dstMatrix2D (m : ℕ) : Matrix (Fin m × Fin m) (Fin m × Fin 
   dstMatrix m ⊗ₖ dstMatrix m
 
 theorem dstMatrix2D_def (m : ℕ) : dstMatrix2D m = dstMatrix m ⊗ₖ dstMatrix m := by rfl
+
 @[simp, grind =] theorem dstMatrix2D_apply (m : ℕ) (i j : Fin m × Fin m) :
     dstMatrix2D m i j = dstMatrix m i.1 j.1 * dstMatrix m i.2 j.2 := by rfl
+
 /-- `Matrix.dstMatrix2D m` is symmetric. -/
 theorem isSymm_dstMatrix2D (m : ℕ) : (dstMatrix2D m).IsSymm := by
   rw [IsSymm, dstMatrix2D_def, ← kroneckerMap_transpose, transpose_dstMatrix]
+
 @[simp] theorem transpose_dstMatrix2D (m : ℕ) : (dstMatrix2D m)ᵀ = dstMatrix2D m :=
   (isSymm_dstMatrix2D m).eq
+
 theorem conjTranspose_dstMatrix2D (m : ℕ) : (dstMatrix2D m)ᴴ = dstMatrix2D m := by
   simp [conjTranspose_eq_transpose_of_trivial]
+
 /-- **Exact orthogonality and involutivity of `Matrix.dstMatrix2D`**:
 `S_m^{(2D)} * S_m^{(2D)} = 1`. -/
 @[simp] theorem dstMatrix2D_mul_self (m : ℕ) : dstMatrix2D m * dstMatrix2D m = 1 := by
   rw [dstMatrix2D_def, ← mul_kronecker_mul, dstMatrix_mul_self, one_kronecker_one]
+
 /-- `Matrix.dstMatrix2D m` belongs to `orthogonalGroup (Fin m × Fin m) ℝ`. -/
 theorem dstMatrix2D_mem_orthogonalGroup (m : ℕ) :
     dstMatrix2D m ∈ orthogonalGroup (Fin m × Fin m) ℝ := by
   rw [mem_unitaryGroup_iff]
   simpa only [star_eq_conjTranspose, conjTranspose_dstMatrix2D] using dstMatrix2D_mul_self m
+
 /-- `Matrix.dstMatrix2D m` is invertible (`IsUnit`). -/
 theorem isUnit_dstMatrix2D (m : ℕ) : IsUnit (dstMatrix2D m) :=
   ⟨⟨dstMatrix2D m, dstMatrix2D m, dstMatrix2D_mul_self m, dstMatrix2D_mul_self m⟩, rfl⟩
+
 @[simp] theorem inv_dstMatrix2D (m : ℕ) : (dstMatrix2D m)⁻¹ = dstMatrix2D m :=
   Matrix.inv_eq_right_inv (dstMatrix2D_mul_self m)
 
@@ -363,36 +401,45 @@ noncomputable def dstMatrix2DComplex (m : ℕ) : Matrix (Fin m × Fin m) (Fin m 
 
 theorem dstMatrix2DComplex_def (m : ℕ) :
     dstMatrix2DComplex m = (dstMatrix2D m).map Complex.ofReal := by rfl
+
 @[simp, grind =] theorem dstMatrix2DComplex_apply (m : ℕ) (i j : Fin m × Fin m) :
     dstMatrix2DComplex m i j = (dstMatrix2D m i j : ℂ) := by rfl
+
 /-- Kronecker factorization of the complex 2D DST-I matrix. -/
 theorem dstMatrix2DComplex_eq_kronecker (m : ℕ) :
     dstMatrix2DComplex m = dstMatrixComplex m ⊗ₖ dstMatrixComplex m := by
   ext i j; simp [dstMatrix2DComplex_apply, dstMatrix2D_apply, dstMatrixComplex_apply]
+
 @[simp] theorem transpose_dstMatrix2DComplex (m : ℕ) :
     (dstMatrix2DComplex m)ᵀ = dstMatrix2DComplex m :=
   transpose_map_ofReal_of_symm (transpose_dstMatrix2D m)
+
 @[simp] theorem conjTranspose_dstMatrix2DComplex (m : ℕ) :
     (dstMatrix2DComplex m)ᴴ = dstMatrix2DComplex m :=
   conjTranspose_map_ofReal_of_symm (transpose_dstMatrix2D m)
+
 @[simp] theorem dstMatrix2DComplex_mul_self (m : ℕ) :
     dstMatrix2DComplex m * dstMatrix2DComplex m = 1 := by
   rw [dstMatrix2DComplex_eq_kronecker, ← mul_kronecker_mul, dstMatrixComplex_mul_self,
     one_kronecker_one]
+
 /-- Unitarity of `Matrix.dstMatrix2DComplex m`: `(S_m^{(2D)})ᴴ * S_m^{(2D)} = 1`. -/
 theorem conjTranspose_dstMatrix2DComplex_mul_self (m : ℕ) :
     (dstMatrix2DComplex m)ᴴ * dstMatrix2DComplex m = 1 := by
   rw [conjTranspose_dstMatrix2DComplex, dstMatrix2DComplex_mul_self]
+
 /-- `Matrix.dstMatrix2DComplex m` belongs to `unitaryGroup (Fin m × Fin m) ℂ`. -/
 theorem dstMatrix2DComplex_mem_unitaryGroup (m : ℕ) :
     dstMatrix2DComplex m ∈ unitaryGroup (Fin m × Fin m) ℂ := by
   rw [mem_unitaryGroup_iff]
   simpa only [star_eq_conjTranspose, conjTranspose_dstMatrix2DComplex] using
     dstMatrix2DComplex_mul_self m
+
 /-- `Matrix.dstMatrix2DComplex m` is invertible (`IsUnit`). -/
 theorem isUnit_dstMatrix2DComplex (m : ℕ) : IsUnit (dstMatrix2DComplex m) :=
   ⟨⟨dstMatrix2DComplex m, dstMatrix2DComplex m, dstMatrix2DComplex_mul_self m,
     dstMatrix2DComplex_mul_self m⟩, rfl⟩
+
 @[simp] theorem inv_dstMatrix2DComplex (m : ℕ) :
     (dstMatrix2DComplex m)⁻¹ = dstMatrix2DComplex m :=
   Matrix.inv_eq_right_inv (dstMatrix2DComplex_mul_self m)
@@ -405,21 +452,28 @@ section UniformGridMatrices
 
 /-- 1D uniform-grid `P_1` mass matrix `M_{m,h}^{1D} = (h / 6) • G_m` for mesh width `h`. -/
 noncomputable def p1Mass1D (m : ℕ) (h : ℝ) : Matrix (Fin m) (Fin m) ℝ := (h / 6) • massTridiag m
+
 theorem p1Mass1D_def (m : ℕ) (h : ℝ) : p1Mass1D m h = (h / 6) • massTridiag m := by rfl
+
 @[simp, grind =] theorem p1Mass1D_apply (m : ℕ) (h : ℝ) (i j : Fin m) :
     p1Mass1D m h i j = (h / 6) * massTridiag m i j := by rfl
+
 /-- Bridge to `Matrix.poissonP1Mass` at `h = 1 / (m + 1)`. -/
 theorem p1Mass1D_unitMesh (m : ℕ) : p1Mass1D m (1 / ((m : ℝ) + 1)) = poissonP1Mass m := by
   rw [p1Mass1D_def, poissonP1Mass_def]; congr 1; rw [div_div, mul_comm]
+
 theorem isSymm_p1Mass1D (m : ℕ) (h : ℝ) : (p1Mass1D m h).IsSymm := (isSymm_massTridiag m).smul _
+
 /-- `Matrix.p1Mass1D m h` is positive definite for `0 < h`. -/
 theorem posDef_p1Mass1D (m : ℕ) {h : ℝ} (hh : 0 < h) : (p1Mass1D m h).PosDef :=
   (posDef_massTridiag m).smul (by positivity)
+
 /-- `Matrix.p1Mass1D m h` is invertible whenever `h ≠ 0`. -/
 theorem isUnit_p1Mass1D (m : ℕ) {h : ℝ} (hh : h ≠ 0) : IsUnit (p1Mass1D m h) := by
   rw [p1Mass1D_def, isUnit_iff_isUnit_det, det_smul]
   exact IsUnit.mul (Ne.isUnit (pow_ne_zero _ (div_ne_zero hh (by norm_num))))
     ((isUnit_iff_isUnit_det _).mp (posDef_massTridiag m).isUnit)
+
 /-- Exact 1D DST-I diagonalization of `Matrix.p1Mass1D m h`. -/
 theorem dstMatrix_mul_p1Mass1D_mul_dstMatrix (m : ℕ) (h : ℝ) :
     dstMatrix m * p1Mass1D m h * dstMatrix m =
@@ -429,18 +483,24 @@ theorem dstMatrix_mul_p1Mass1D_mul_dstMatrix (m : ℕ) (h : ℝ) :
 
 /-- 1D uniform-grid `P_1` stiffness matrix `K_{m,h}^{1D} = h⁻¹ • T_m` for mesh width `h`. -/
 noncomputable def p1Stiffness1D (m : ℕ) (h : ℝ) : Matrix (Fin m) (Fin m) ℝ := h⁻¹ • poissonTridiag m
+
 theorem p1Stiffness1D_def (m : ℕ) (h : ℝ) : p1Stiffness1D m h = h⁻¹ • poissonTridiag m := by rfl
+
 @[simp, grind =] theorem p1Stiffness1D_apply (m : ℕ) (h : ℝ) (i j : Fin m) :
     p1Stiffness1D m h i j = h⁻¹ * poissonTridiag m i j := by rfl
+
 /-- Bridge to `Matrix.poissonP1Stiffness` at `h = 1 / (m + 1)`. -/
 theorem p1Stiffness1D_unitMesh (m : ℕ) :
     p1Stiffness1D m (1 / ((m : ℝ) + 1)) = poissonP1Stiffness m := by
   rw [p1Stiffness1D_def, poissonP1Stiffness_def, one_div, inv_inv]
+
 theorem isSymm_p1Stiffness1D (m : ℕ) (h : ℝ) : (p1Stiffness1D m h).IsSymm :=
   (isSymm_poissonTridiag m).smul _
+
 /-- `Matrix.p1Stiffness1D m h` is positive definite for `0 < h`. -/
 theorem posDef_p1Stiffness1D (m : ℕ) {h : ℝ} (hh : 0 < h) : (p1Stiffness1D m h).PosDef :=
   (posDef_poissonTridiag m).smul (inv_pos.mpr hh)
+
 /-- Exact 1D DST-I diagonalization of `Matrix.p1Stiffness1D m h`. -/
 theorem dstMatrix_mul_p1Stiffness1D_mul_dstMatrix (m : ℕ) (h : ℝ) :
     dstMatrix m * p1Stiffness1D m h * dstMatrix m =
@@ -452,9 +512,12 @@ theorem dstMatrix_mul_p1Stiffness1D_mul_dstMatrix (m : ℕ) (h : ℝ) :
 /-- 2D uniform-grid `Q_1` bilinear finite element mass matrix `M_{m,h}^{1D} ⊗ₖ M_{m,h}^{1D}`. -/
 noncomputable def q1Mass2D (m : ℕ) (h : ℝ) : Matrix (Fin m × Fin m) (Fin m × Fin m) ℝ :=
   p1Mass1D m h ⊗ₖ p1Mass1D m h
+
 theorem q1Mass2D_def (m : ℕ) (h : ℝ) : q1Mass2D m h = p1Mass1D m h ⊗ₖ p1Mass1D m h := by rfl
+
 @[simp, grind =] theorem q1Mass2D_apply (m : ℕ) (h : ℝ) (i j : Fin m × Fin m) :
     q1Mass2D m h i j = p1Mass1D m h i.1 j.1 * p1Mass1D m h i.2 j.2 := by rfl
+
 /-- `Matrix.q1Mass2D m h` is symmetric. -/
 theorem isSymm_q1Mass2D (m : ℕ) (h : ℝ) : (q1Mass2D m h).IsSymm := by
   rw [IsSymm, q1Mass2D_def, ← kroneckerMap_transpose, (isSymm_p1Mass1D m h).eq]
@@ -463,11 +526,14 @@ theorem isSymm_q1Mass2D (m : ℕ) (h : ℝ) : (q1Mass2D m h).IsSymm := by
 `(K_{m,h}^{1D} ⊗ₖ M_{m,h}^{1D}) + (M_{m,h}^{1D} ⊗ₖ K_{m,h}^{1D})`. -/
 noncomputable def q1Stiffness2D (m : ℕ) (h : ℝ) : Matrix (Fin m × Fin m) (Fin m × Fin m) ℝ :=
   (p1Stiffness1D m h ⊗ₖ p1Mass1D m h) + (p1Mass1D m h ⊗ₖ p1Stiffness1D m h)
+
 theorem q1Stiffness2D_def (m : ℕ) (h : ℝ) : q1Stiffness2D m h =
     (p1Stiffness1D m h ⊗ₖ p1Mass1D m h) + (p1Mass1D m h ⊗ₖ p1Stiffness1D m h) := by rfl
+
 @[simp, grind =] theorem q1Stiffness2D_apply (m : ℕ) (h : ℝ) (i j : Fin m × Fin m) :
     q1Stiffness2D m h i j = p1Stiffness1D m h i.1 j.1 * p1Mass1D m h i.2 j.2 +
       p1Mass1D m h i.1 j.1 * p1Stiffness1D m h i.2 j.2 := by rfl
+
 /-- `Matrix.q1Stiffness2D m h` is symmetric. -/
 theorem isSymm_q1Stiffness2D (m : ℕ) (h : ℝ) : (q1Stiffness2D m h).IsSymm := by
   rw [IsSymm, q1Stiffness2D_def, transpose_add, ← kroneckerMap_transpose, ← kroneckerMap_transpose,
@@ -476,12 +542,15 @@ theorem isSymm_q1Stiffness2D (m : ℕ) (h : ℝ) : (q1Stiffness2D m h).IsSymm :=
 /-- 2D five-point finite-difference Dirichlet Laplacian `h⁻² • ((T_m ⊗ₖ 1) + (1 ⊗ₖ T_m))`. -/
 noncomputable def laplacian2D (m : ℕ) (h : ℝ) : Matrix (Fin m × Fin m) (Fin m × Fin m) ℝ :=
   (h ^ 2)⁻¹ • ((poissonTridiag m ⊗ₖ 1) + (1 ⊗ₖ poissonTridiag m))
+
 theorem laplacian2D_def (m : ℕ) (h : ℝ) :
     laplacian2D m h = (h ^ 2)⁻¹ • ((poissonTridiag m ⊗ₖ 1) + (1 ⊗ₖ poissonTridiag m)) := by rfl
+
 @[simp, grind =] theorem laplacian2D_apply (m : ℕ) (h : ℝ) (i j : Fin m × Fin m) :
     laplacian2D m h i j =
       (h ^ 2)⁻¹ * (poissonTridiag m i.1 j.1 * (1 : Matrix (Fin m) (Fin m) ℝ) i.2 j.2 +
         (1 : Matrix (Fin m) (Fin m) ℝ) i.1 j.1 * poissonTridiag m i.2 j.2) := by rfl
+
 /-- `Matrix.laplacian2D m h` is symmetric. -/
 theorem isSymm_laplacian2D (m : ℕ) (h : ℝ) : (laplacian2D m h).IsSymm := by
   rw [IsSymm, laplacian2D_def, transpose_smul, transpose_add, ← kroneckerMap_transpose,
@@ -490,11 +559,14 @@ theorem isSymm_laplacian2D (m : ℕ) (h : ℝ) : (laplacian2D m h).IsSymm := by
 /-- Exact eigenvalue of `Matrix.q1Mass2D m h` at 2D frequency mode `k = (k₁, k₂)`. -/
 noncomputable def q1Mass2DEigenvalue (m : ℕ) (h : ℝ) : Fin m × Fin m → ℝ :=
   fun k ↦ (h / 6 * massTridiagEigenvalue m k.1) * (h / 6 * massTridiagEigenvalue m k.2)
+
 theorem q1Mass2DEigenvalue_def (m : ℕ) (h : ℝ) : q1Mass2DEigenvalue m h = fun k : Fin m × Fin m ↦
     (h / 6 * massTridiagEigenvalue m k.1) * (h / 6 * massTridiagEigenvalue m k.2) := by rfl
+
 @[simp, grind =] theorem q1Mass2DEigenvalue_apply (m : ℕ) (h : ℝ) (k : Fin m × Fin m) :
     q1Mass2DEigenvalue m h k =
       (h / 6 * massTridiagEigenvalue m k.1) * (h / 6 * massTridiagEigenvalue m k.2) := by rfl
+
 /-- Strict positivity of every eigenvalue of `Matrix.q1Mass2D m h` for `h ≠ 0`. -/
 theorem q1Mass2DEigenvalue_pos (m : ℕ) {h : ℝ} (hh : h ≠ 0) (k : Fin m × Fin m) :
     0 < q1Mass2DEigenvalue m h k := by
@@ -509,20 +581,24 @@ theorem q1Mass2DEigenvalue_pos (m : ℕ) {h : ℝ} (hh : h ≠ 0) (k : Fin m × 
 noncomputable def q1Stiffness2DEigenvalue (m : ℕ) (h : ℝ) : Fin m × Fin m → ℝ := fun k ↦
   (h⁻¹ * poissonTridiagEigenvalue m k.1) * (h / 6 * massTridiagEigenvalue m k.2) +
     (h / 6 * massTridiagEigenvalue m k.1) * (h⁻¹ * poissonTridiagEigenvalue m k.2)
+
 theorem q1Stiffness2DEigenvalue_def (m : ℕ) (h : ℝ) :
     q1Stiffness2DEigenvalue m h = fun k : Fin m × Fin m ↦
       (h⁻¹ * poissonTridiagEigenvalue m k.1) * (h / 6 * massTridiagEigenvalue m k.2) +
         (h / 6 * massTridiagEigenvalue m k.1) * (h⁻¹ * poissonTridiagEigenvalue m k.2) := by rfl
+
 @[simp, grind =] theorem q1Stiffness2DEigenvalue_apply (m : ℕ) (h : ℝ) (k : Fin m × Fin m) :
     q1Stiffness2DEigenvalue m h k =
       (h⁻¹ * poissonTridiagEigenvalue m k.1) * (h / 6 * massTridiagEigenvalue m k.2) +
         (h / 6 * massTridiagEigenvalue m k.1) * (h⁻¹ * poissonTridiagEigenvalue m k.2) := by rfl
+
 /-- Scale-invariant simplification of `q1Stiffness2DEigenvalue` when `h ≠ 0`. -/
 theorem q1Stiffness2DEigenvalue_eq_of_ne_zero (m : ℕ) {h : ℝ} (hh : h ≠ 0) (k : Fin m × Fin m) :
     q1Stiffness2DEigenvalue m h k =
       (poissonTridiagEigenvalue m k.1 * massTridiagEigenvalue m k.2 +
         massTridiagEigenvalue m k.1 * poissonTridiagEigenvalue m k.2) / 6 := by
   rw [q1Stiffness2DEigenvalue_apply]; field_simp [hh]
+
 /-- Strict positivity of every eigenvalue of `Matrix.q1Stiffness2D m h` for `h ≠ 0`. -/
 theorem q1Stiffness2DEigenvalue_pos (m : ℕ) {h : ℝ} (hh : h ≠ 0) (k : Fin m × Fin m) :
     0 < q1Stiffness2DEigenvalue m h k := by
@@ -534,12 +610,15 @@ theorem q1Stiffness2DEigenvalue_pos (m : ℕ) {h : ℝ} (hh : h ≠ 0) (k : Fin 
 /-- Exact eigenvalue of `Matrix.laplacian2D m h` at 2D frequency mode `k = (k₁, k₂)`. -/
 noncomputable def laplacian2DEigenvalue (m : ℕ) (h : ℝ) : Fin m × Fin m → ℝ :=
   fun k ↦ (h ^ 2)⁻¹ * (poissonTridiagEigenvalue m k.1 + poissonTridiagEigenvalue m k.2)
+
 theorem laplacian2DEigenvalue_def (m : ℕ) (h : ℝ) : laplacian2DEigenvalue m h =
     fun k : Fin m × Fin m ↦
       (h ^ 2)⁻¹ * (poissonTridiagEigenvalue m k.1 + poissonTridiagEigenvalue m k.2) := by rfl
+
 @[simp, grind =] theorem laplacian2DEigenvalue_apply (m : ℕ) (h : ℝ) (k : Fin m × Fin m) :
     laplacian2DEigenvalue m h k =
       (h ^ 2)⁻¹ * (poissonTridiagEigenvalue m k.1 + poissonTridiagEigenvalue m k.2) := by rfl
+
 /-- Strict positivity of every eigenvalue of `Matrix.laplacian2D m h` for `h ≠ 0`. -/
 theorem laplacian2DEigenvalue_pos (m : ℕ) {h : ℝ} (hh : h ≠ 0) (k : Fin m × Fin m) :
     0 < laplacian2DEigenvalue m h k := by
@@ -617,17 +696,21 @@ private lemma posDef_of_dstMatrix2D_mul_mul_eq_diagonal {m : ℕ}
 theorem posDef_q1Mass2D_of_ne_zero (m : ℕ) {h : ℝ} (hh : h ≠ 0) : (q1Mass2D m h).PosDef :=
   posDef_of_dstMatrix2D_mul_mul_eq_diagonal
     (dstMatrix2D_mul_q1Mass2D_mul_dstMatrix2D m h) (q1Mass2DEigenvalue_pos m hh)
+
 /-- Symmetric positive definiteness of `Matrix.q1Mass2D m h` for `0 < h`. -/
 theorem posDef_q1Mass2D (m : ℕ) {h : ℝ} (hh : 0 < h) : (q1Mass2D m h).PosDef :=
   posDef_q1Mass2D_of_ne_zero m hh.ne'
+
 /-- Symmetric positive definiteness of `Matrix.q1Stiffness2D m h` for any nonzero `h`. -/
 theorem posDef_q1Stiffness2D_of_ne_zero (m : ℕ) {h : ℝ} (hh : h ≠ 0) :
     (q1Stiffness2D m h).PosDef :=
   posDef_of_dstMatrix2D_mul_mul_eq_diagonal
     (dstMatrix2D_mul_q1Stiffness2D_mul_dstMatrix2D m h) (q1Stiffness2DEigenvalue_pos m hh)
+
 /-- Symmetric positive definiteness of `Matrix.q1Stiffness2D m h` for `0 < h`. -/
 theorem posDef_q1Stiffness2D (m : ℕ) {h : ℝ} (hh : 0 < h) : (q1Stiffness2D m h).PosDef :=
   posDef_q1Stiffness2D_of_ne_zero m hh.ne'
+
 /-- Symmetric positive definiteness of `Matrix.laplacian2D m h` for any nonzero `h`. -/
 theorem posDef_laplacian2D (m : ℕ) {h : ℝ} (hh : h ≠ 0) : (laplacian2D m h).PosDef :=
   posDef_of_dstMatrix2D_mul_mul_eq_diagonal

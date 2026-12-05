@@ -1347,16 +1347,20 @@ private lemma finTwoDiagWitness_coe :
 private lemma finTwoDiagWitness_mem_sl :
     finTwoDiagWitness ∈ specialLinearMatrixSubgroup (Fin 2) ℝ := by
   rw [mem_specialLinearMatrixSubgroup_iff, finTwoDiagWitness_coe, Matrix.det_fin_two]; norm_num
+
 private noncomputable def finTwoJ : GL (Fin 2) ℝ :=
   GeneralLinearGroup.mkOfDetNeZero !![(0 : ℝ), -1; 1, 0] (by rw [Matrix.det_fin_two]; norm_num)
+
 private lemma finTwoJ_sl : finTwoJ ∈ specialLinearMatrixSubgroup (Fin 2) ℝ := by
   rw [mem_specialLinearMatrixSubgroup_iff]; simp [finTwoJ, Matrix.det_fin_two]
+
 private lemma finTwoJ_so : ⟨finTwoJ, finTwoJ_sl⟩ ∈ slSOSubgroup 2 := by
   rw [mem_slSOSubgroup_iff, TauCeti.GLSpecialUnitary.eq_unitarySubgroup_inf_ker_det,
     Subgroup.mem_inf, MonoidHom.mem_ker, Units.ext_iff, GeneralLinearGroup.val_det_apply,
     Units.val_one, TauCeti.mem_unitarySubgroup_GL_iff]
   exact ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp [finTwoJ, Matrix.mul_apply,
     Fin.sum_univ_two], mem_specialLinearMatrixSubgroup_iff.mp finTwoJ_sl⟩
+
 private lemma rightIwasawaDiag_sq_one_of_finTwo (h : GL (Fin 2) ℝ) :
     (rightIwasawaDiag h 1) ^ 2 =
       ((h : Matrix (Fin 2) (Fin 2) ℝ) * (h : Matrix (Fin 2) (Fin 2) ℝ)ᵀ) 1 1 := by
@@ -1374,6 +1378,7 @@ private lemma rightIwasawaDiag_sq_one_of_finTwo (h : GL (Fin 2) ℝ) :
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply, Fin.sum_univ_two,
     hu'.apply_diag, hu'.isUpperTriangular (show (0 : Fin 2) < 1 by decide), ite_true,
     Fin.reduceEq, ite_false, mul_zero, zero_add, pow_two]; ring
+
 private lemma principalCharSection_finTwo_negOne_one_of_abs_det_eq_one {h : GL (Fin 2) ℝ}
     (hdet : |(h : Matrix (Fin 2) (Fin 2) ℝ).det| = 1) :
     principalCharSection 2 ![-1, 1] h =

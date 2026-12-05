@@ -37,7 +37,9 @@ section PeriodicPartition
 private def boxAnchor : Fin 3 → ℝ := ![0, 0, -(1 / 2 : ℝ)]
 
 private lemma boxAnchor_zero : boxAnchor 0 = 0 := rfl
+
 private lemma boxAnchor_one : boxAnchor 1 = 0 := rfl
+
 private lemma boxAnchor_two : boxAnchor 2 = -(1 / 2 : ℝ) := rfl
 
 private lemma mem_periodicBox_iff_div_mem_Ioo {L₁ L₂ h : ℝ}

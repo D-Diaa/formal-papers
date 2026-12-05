@@ -60,28 +60,40 @@ variable {G H K : Type*} [Group G] [Group H] [Group K]
 def conjAct (g h : G) : G := g * h * g⁻¹
 
 lemma conjAct_def : (conjAct : G → G → G) = fun g h ↦ g * h * g⁻¹ := rfl
+
 lemma conjAct_apply (g h : G) : conjAct g h = g * h * g⁻¹ := rfl
+
 @[simp, grind =] lemma conjAct_one_left (h : G) : conjAct (1 : G) h = h := by simp [conjAct_apply]
+
 @[simp, grind =] lemma conjAct_one_right (g : G) : conjAct g (1 : G) = 1 := by simp [conjAct_apply]
+
 @[simp, grind =] lemma conjAct_self (g : G) : conjAct g g = g := by simp [conjAct_apply]
+
 lemma conjAct_mul_left (g₁ g₂ h : G) : conjAct (g₁ * g₂) h = conjAct g₁ (conjAct g₂ h) := by
   simp only [conjAct_apply]; group
+
 lemma conjAct_mul_right (g h₁ h₂ : G) : conjAct g (h₁ * h₂) = conjAct g h₁ * conjAct g h₂ := by
   simp only [conjAct_apply]; group
+
 @[simp, grind =] lemma conjAct_inv_cancel (g h : G) : conjAct g⁻¹ (conjAct g h) = h := by
   simp only [conjAct_apply]; group
+
 @[simp, grind =] lemma conjAct_cancel_inv (g h : G) : conjAct g (conjAct g⁻¹ h) = h := by
   simp only [conjAct_apply]; group
+
 /-- Self-distributivity of group conjugation `conjAct`. -/
 lemma conjAct_conjAct (g h k : G) :
     conjAct g (conjAct h k) = conjAct (conjAct g h) (conjAct g k) := by
   simp only [conjAct_apply]; group
+
 /-- `conjAct g h = h` holds iff `g` and `h` commute. -/
 lemma conjAct_eq_self_iff_commute (g h : G) : conjAct g h = h ↔ Commute g h :=
   mul_inv_eq_iff_eq_mul
+
 /-- Right injectivity of `conjAct g` for every `g : G`. -/
 lemma conjAct_right_injective (g : G) : Function.Injective (conjAct g) := fun _ _ h ↦ by
   simpa only [conjAct_inv_cancel] using congrArg (conjAct g⁻¹) h
+
 @[simp, grind =] lemma map_conjAct (f : G →* H) (g h : G) :
     f (conjAct g h) = conjAct (f g) (f h) := by simp [conjAct_apply]
 
@@ -92,27 +104,34 @@ def conjClass (σ : G) : Set G := {τ : G | ∃ g : G, conjAct g σ = τ}
 
 variable (G) in
 lemma conjClass_def (σ : G) : conjClass G σ = {τ : G | ∃ g : G, conjAct g σ = τ} := rfl
+
 @[simp, grind =] lemma mem_conjClass_iff {σ τ : G} :
     τ ∈ conjClass G σ ↔ ∃ g : G, conjAct g σ = τ := Iff.rfl
+
 /-- Every element lies in its own conjugacy class. -/
 lemma self_mem_conjClass (σ : G) : σ ∈ conjClass G σ := ⟨1, conjAct_one_left σ⟩
+
 /-- Every conjugacy class is closed under left conjugation by all elements of `G`. -/
 lemma conjAct_mem_conjClass {σ τ : G} (g : G) (hτ : τ ∈ conjClass G σ) :
     conjAct g τ ∈ conjClass G σ := by
   rcases hτ with ⟨h, rfl⟩; exact ⟨g * h, conjAct_mul_left g h σ⟩
+
 variable (G) in
 @[simp] lemma conjClass_one : conjClass G (1 : G) = {1} := by
   ext τ; simp [mem_conjClass_iff, eq_comm]
+
 /-- In a commutative group, every conjugacy class is a singleton. -/
 lemma conjClass_eq_singleton_of_commGroup {A : Type*} [CommGroup A] (σ : A) :
     conjClass A σ = {σ} := by
   ext τ; simp only [mem_conjClass_iff, Set.mem_singleton_iff]
   exact ⟨fun ⟨g, hg⟩ ↦ hg ▸ (conjAct_eq_self_iff_commute g σ).mpr (Commute.all g σ),
     fun h ↦ ⟨1, by rw [conjAct_one_left, h]⟩⟩
+
 /-- Group homomorphisms carry conjugacy classes into conjugacy classes. -/
 lemma map_mem_conjClass (f : G →* H) {σ τ : G} (hτ : τ ∈ conjClass G σ) :
     f τ ∈ conjClass H (f σ) := by
   rcases hτ with ⟨g, rfl⟩; exact ⟨f g, (map_conjAct f g σ).symm⟩
+
 /-- Surjective group homomorphisms map conjugacy classes onto conjugacy classes. -/
 lemma image_conjClass_of_surjective {f : G →* H} (hf : Function.Surjective f) (σ : G) :
     f '' conjClass G σ = conjClass H (f σ) := by
@@ -148,6 +167,7 @@ instance instQuandleConjClass (σ : G) : Quandle (conjClass G σ) where
 
 @[simp, grind =] lemma coe_conjClass_act {σ : G} (x y : conjClass G σ) :
     ((x ◃ y : conjClass G σ) : G) = conjAct x.1 y.1 := rfl
+
 @[simp, grind =] lemma coe_conjClass_invAct {σ : G} (x y : conjClass G σ) :
     ((x ◃⁻¹ y : conjClass G σ) : G) = conjAct x.1⁻¹ y.1 := rfl
 
@@ -158,18 +178,23 @@ def conjClassMapHom (f : G →* H) (σ : G) : conjClass G σ →◃ conjClass H 
 
 lemma conjClassMapHom_def (f : G →* H) (σ : G) (x : conjClass G σ) :
     conjClassMapHom f σ x = ⟨f x.1, map_mem_conjClass f x.2⟩ := rfl
+
 @[simp, grind =] lemma conjClassMapHom_apply (f : G →* H) (σ : G) (x : conjClass G σ) :
     (conjClassMapHom f σ x : H) = f x.1 := rfl
+
 @[simp] lemma conjClassMapHom_id (σ : G) :
     conjClassMapHom (MonoidHom.id G) σ = ShelfHom.id (conjClass G σ) := by ext x; rfl
+
 /-- Composition law for `NicholsAlgebra.conjClassMapHom`. -/
 lemma conjClassMapHom_comp (g : H →* K) (f : G →* H) (σ : G) :
     conjClassMapHom (g.comp f) σ = (conjClassMapHom g (f σ)).comp (conjClassMapHom f σ) := by
   ext x; rfl
+
 /-- `conjClassMapHom f σ` is injective whenever `f` is injective. -/
 lemma conjClassMapHom_injective {f : G →* H} (hf : Function.Injective f) (σ : G) :
     Function.Injective (conjClassMapHom f σ) :=
   fun _ _ h ↦ Subtype.ext (hf (congrArg Subtype.val h))
+
 /-- `conjClassMapHom f σ` is surjective whenever `f` is surjective. -/
 lemma conjClassMapHom_surjective {f : G →* H} (hf : Function.Surjective f) (σ : G) :
     Function.Surjective (conjClassMapHom f σ) := fun ⟨y, hy⟩ ↦ by
@@ -182,8 +207,10 @@ def conjClassSubgroupHom (L : Subgroup G) (σ : L) : conjClass L σ →◃ conjC
 
 lemma conjClassSubgroupHom_def (L : Subgroup G) (σ : L) :
     conjClassSubgroupHom L σ = conjClassMapHom L.subtype σ := rfl
+
 @[simp, grind =] lemma conjClassSubgroupHom_apply (L : Subgroup G) (σ : L) (x : conjClass L σ) :
     (conjClassSubgroupHom L σ x : G) = x.1.1 := rfl
+
 /-- `conjClassSubgroupHom L σ` is injective. -/
 lemma conjClassSubgroupHom_injective (L : Subgroup G) (σ : L) :
     Function.Injective (conjClassSubgroupHom L σ) :=
@@ -201,9 +228,11 @@ def conjClassToConj (σ : G) : conjClass G σ →◃ Quandle.Conj G where
 variable (G) in
 lemma conjClassToConj_def (σ : G) (x : conjClass G σ) :
     conjClassToConj G σ x = (x.1 : Quandle.Conj G) := rfl
+
 variable (G) in
 @[simp, grind =] lemma conjClassToConj_apply (σ : G) (x : conjClass G σ) :
     (conjClassToConj G σ x : G) = x.1 := rfl
+
 variable (G) in
 /-- `conjClassToConj G σ` is injective. -/
 lemma conjClassToConj_injective (σ : G) :
@@ -220,11 +249,14 @@ def IsPUnipotentElem {G : Type*} [Monoid G] (p : ℕ) (u : G) : Prop :=
 
 lemma isPUnipotentElem_def {G : Type*} [Monoid G] (p : ℕ) (u : G) :
     IsPUnipotentElem p u = (IsOfFinOrder u ∧ ∃ k : ℕ, orderOf u = p ^ k) := rfl
+
 @[simp, grind =] lemma isPUnipotentElem_iff {G : Type*} [Monoid G] (p : ℕ) (u : G) :
     IsPUnipotentElem p u ↔ IsOfFinOrder u ∧ ∃ k : ℕ, orderOf u = p ^ k := Iff.rfl
+
 /-- The identity element is $p$-unipotent for every `p : ℕ`. -/
 lemma isPUnipotentElem_one {G : Type*} [Monoid G] (p : ℕ) : IsPUnipotentElem p (1 : G) :=
   ⟨IsOfFinOrder.one, 0, by simp⟩
+
 /-- For prime `p`, an element `u` of a monoid is $p$-unipotent iff `u ^ (p ^ k) = 1` for some
 `k : ℕ`. -/
 theorem isPUnipotentElem_iff_exists_pow_eq_one {G : Type*} [Monoid G] {p : ℕ} [Fact p.Prime]
@@ -234,16 +266,19 @@ theorem isPUnipotentElem_iff_exists_pow_eq_one {G : Type*} [Monoid G] {p : ℕ} 
   have hfin : IsOfFinOrder u := isOfFinOrder_iff_pow_eq_one.mpr ⟨p ^ k, pow_pos hp.pos k, hk⟩
   obtain ⟨m, _, hm⟩ := (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one hk)
   exact ⟨hfin, m, hm⟩
+
 /-- For prime `p`, monoid homomorphisms preserve $p$-unipotent elements. -/
 theorem IsPUnipotentElem.map {G H : Type*} [Monoid G] [Monoid H] {p : ℕ} [Fact p.Prime] {u : G}
     (hu : IsPUnipotentElem p u) (f : G →* H) : IsPUnipotentElem p (f u) := by
   rw [isPUnipotentElem_iff_exists_pow_eq_one] at hu ⊢
   rcases hu with ⟨k, hk⟩; exact ⟨k, by rw [← map_pow, hk, map_one]⟩
+
 /-- Multiplicative isomorphisms preserve $p$-unipotent elements for arbitrary `p : ℕ`. -/
 theorem IsPUnipotentElem.of_mulEquiv {G H : Type*} [Monoid G] [Monoid H] {p : ℕ} {u : G}
     (e : G ≃* H) (hu : IsPUnipotentElem p u) : IsPUnipotentElem p (e u) := by
   rcases hu with ⟨hfin, k, hk⟩
   exact ⟨e.toMonoidHom.isOfFinOrder hfin, k, by rw [e.orderOf_eq u, hk]⟩
+
 /-- For prime `p`, `TauCeti.pPart p x` is unconditionally $p$-unipotent for every element `x` of a
 group `G`. -/
 theorem isPUnipotentElem_pPart {G : Type*} [Group G] (p : ℕ) [Fact p.Prime] (x : G) :
@@ -252,6 +287,7 @@ theorem isPUnipotentElem_pPart {G : Type*} [Group G] (p : ℕ) [Fact p.Prime] (x
   have hord : orderOf (TauCeti.pPart p x) = p ^ (orderOf x).factorization p :=
     TauCeti.orderOf_pPart p x
   exact ⟨orderOf_pos_iff.mp (hord ▸ pow_pos hp.pos _), (orderOf x).factorization p, hord⟩
+
 /-- For prime `p`, the only element of a group that is both $p$-unipotent and $p$-regular is `1`.
 -/
 theorem eq_one_of_isPUnipotentElem_of_isPRegularElem {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
@@ -275,9 +311,12 @@ def rackSqOp (r s : G) : G := conjAct r (conjAct s (conjAct r s))
 
 lemma rackSqOp_def :
     (rackSqOp : G → G → G) = fun r s ↦ conjAct r (conjAct s (conjAct r s)) := rfl
+
 lemma rackSqOp_apply (r s : G) : rackSqOp r s = conjAct r (conjAct s (conjAct r s)) := rfl
+
 @[simp, grind =] lemma map_rackSqOp (f : G →* H) (r s : G) :
     f (rackSqOp r s) = rackSqOp (f r) (f s) := by simp only [rackSqOp_apply, map_conjAct]
+
 /-- Characterization of `rackSqOp r s ≠ s` via the group commutator square
 `(r * s) ^ 2 ≠ (s * r) ^ 2`. -/
 theorem rackSqOp_ne_self_iff_mul_sq_ne (r s : G) :
@@ -304,23 +343,31 @@ lemma isDecomposableRackSet_def (X R S : Set G) :
     IsDecomposableRackSet X R S =
       (R ⊆ X ∧ S ⊆ X ∧ R.Nonempty ∧ S.Nonempty ∧ Disjoint R S ∧
         (∀ a ∈ R ∪ S, ∀ b ∈ R, conjAct a b ∈ R) ∧ (∀ a ∈ R ∪ S, ∀ b ∈ S, conjAct a b ∈ S)) := rfl
+
 @[grind =] lemma isDecomposableRackSet_iff (X R S : Set G) :
     IsDecomposableRackSet X R S ↔
       R ⊆ X ∧ S ⊆ X ∧ R.Nonempty ∧ S.Nonempty ∧ Disjoint R S ∧
         (∀ a ∈ R ∪ S, ∀ b ∈ R, conjAct a b ∈ R) ∧ (∀ a ∈ R ∪ S, ∀ b ∈ S, conjAct a b ∈ S) :=
   Iff.rfl
+
 lemma IsDecomposableRackSet.left_subset {X R S : Set G} (h : IsDecomposableRackSet X R S) :
     R ⊆ X := h.1
+
 lemma IsDecomposableRackSet.right_subset {X R S : Set G} (h : IsDecomposableRackSet X R S) :
     S ⊆ X := h.2.1
+
 lemma IsDecomposableRackSet.left_nonempty {X R S : Set G} (h : IsDecomposableRackSet X R S) :
     R.Nonempty := h.2.2.1
+
 lemma IsDecomposableRackSet.right_nonempty {X R S : Set G} (h : IsDecomposableRackSet X R S) :
     S.Nonempty := h.2.2.2.1
+
 lemma IsDecomposableRackSet.disjoint {X R S : Set G} (h : IsDecomposableRackSet X R S) :
     Disjoint R S := h.2.2.2.2.1
+
 lemma IsDecomposableRackSet.act_left {X R S : Set G} (h : IsDecomposableRackSet X R S)
     {a b : G} (ha : a ∈ R ∪ S) (hb : b ∈ R) : conjAct a b ∈ R := h.2.2.2.2.2.1 a ha b hb
+
 lemma IsDecomposableRackSet.act_right {X R S : Set G} (h : IsDecomposableRackSet X R S)
     {a b : G} (ha : a ∈ R ∪ S) (hb : b ∈ S) : conjAct a b ∈ S := h.2.2.2.2.2.2 a ha b hb
 
@@ -341,6 +388,7 @@ lemma isTypeCRackSet_def (X : Set G) :
         (∀ s₁ ∈ S, ∀ s₂ ∈ S, ∃ g ∈ Subgroup.closure (R ∪ S), conjAct g s₁ = s₂) ∧
         (∃ r ∈ R, ∃ s ∈ S, conjAct r s ≠ s) ∧
         (2 < min R.encard S.encard ∨ 4 < max R.encard S.encard)) := rfl
+
 @[grind =] lemma isTypeCRackSet_iff (X : Set G) :
     IsTypeCRackSet X ↔
       ∃ R S : Set G, IsDecomposableRackSet X R S ∧
@@ -348,11 +396,14 @@ lemma isTypeCRackSet_def (X : Set G) :
         (∀ s₁ ∈ S, ∀ s₂ ∈ S, ∃ g ∈ Subgroup.closure (R ∪ S), conjAct g s₁ = s₂) ∧
         (∃ r ∈ R, ∃ s ∈ S, conjAct r s ≠ s) ∧
         (2 < min R.encard S.encard ∨ 4 < max R.encard S.encard) := Iff.rfl
+
 variable (G) in
 /-- The conjugacy class $\mathcal{O}_\sigma^G$ is of **type $C$**. -/
 def IsTypeCConjClass (σ : G) : Prop := IsTypeCRackSet (conjClass G σ)
+
 variable (G) in
 lemma isTypeCConjClass_def (σ : G) : IsTypeCConjClass G σ = IsTypeCRackSet (conjClass G σ) := rfl
+
 variable (G) in
 @[grind =] lemma isTypeCConjClass_iff (σ : G) :
     IsTypeCConjClass G σ ↔ IsTypeCRackSet (conjClass G σ) := Iff.rfl
@@ -365,14 +416,18 @@ def IsTypeDRackSet (X : Set G) : Prop :=
 lemma isTypeDRackSet_def (X : Set G) :
     IsTypeDRackSet X =
       (∃ R S : Set G, IsDecomposableRackSet X R S ∧ ∃ r ∈ R, ∃ s ∈ S, rackSqOp r s ≠ s) := rfl
+
 @[grind =] lemma isTypeDRackSet_iff (X : Set G) :
     IsTypeDRackSet X ↔
       ∃ R S : Set G, IsDecomposableRackSet X R S ∧ ∃ r ∈ R, ∃ s ∈ S, rackSqOp r s ≠ s := Iff.rfl
+
 variable (G) in
 /-- The conjugacy class $\mathcal{O}_\sigma^G$ is of **type $D$**. -/
 def IsTypeDConjClass (σ : G) : Prop := IsTypeDRackSet (conjClass G σ)
+
 variable (G) in
 lemma isTypeDConjClass_def (σ : G) : IsTypeDConjClass G σ = IsTypeDRackSet (conjClass G σ) := rfl
+
 variable (G) in
 @[grind =] lemma isTypeDConjClass_iff (σ : G) :
     IsTypeDConjClass G σ ↔ IsTypeDRackSet (conjClass G σ) := Iff.rfl
@@ -392,17 +447,21 @@ lemma isTypeFRackSet_def (X : Set G) :
         (∀ i, R i ⊆ X) ∧ (∀ i j, i ≠ j → Disjoint (R i) (R j)) ∧
         (∀ i j, ∀ a ∈ R i, ∀ b ∈ R j, conjAct a b ∈ R j) ∧
         (∀ i, r i ∈ R i) ∧ (∀ i j, i ≠ j → conjAct (r i) (r j) ≠ r j)) := rfl
+
 @[grind =] lemma isTypeFRackSet_iff (X : Set G) :
     IsTypeFRackSet X ↔
       ∃ (R : Fin 4 → Set G) (r : Fin 4 → G),
         (∀ i, R i ⊆ X) ∧ (∀ i j, i ≠ j → Disjoint (R i) (R j)) ∧
         (∀ i j, ∀ a ∈ R i, ∀ b ∈ R j, conjAct a b ∈ R j) ∧
         (∀ i, r i ∈ R i) ∧ (∀ i j, i ≠ j → conjAct (r i) (r j) ≠ r j) := Iff.rfl
+
 variable (G) in
 /-- The conjugacy class $\mathcal{O}_\sigma^G$ is of **type $F$**. -/
 def IsTypeFConjClass (σ : G) : Prop := IsTypeFRackSet (conjClass G σ)
+
 variable (G) in
 lemma isTypeFConjClass_def (σ : G) : IsTypeFConjClass G σ = IsTypeFRackSet (conjClass G σ) := rfl
+
 variable (G) in
 @[grind =] lemma isTypeFConjClass_iff (σ : G) :
     IsTypeFConjClass G σ ↔ IsTypeFRackSet (conjClass G σ) := Iff.rfl
@@ -412,10 +471,12 @@ variable (G) in
 type $D$, and not of type $F$. -/
 def IsKthulhuConjClass (σ : G) : Prop :=
   ¬ IsTypeCConjClass G σ ∧ ¬ IsTypeDConjClass G σ ∧ ¬ IsTypeFConjClass G σ
+
 variable (G) in
 lemma isKthulhuConjClass_def (σ : G) :
     IsKthulhuConjClass G σ =
       (¬ IsTypeCConjClass G σ ∧ ¬ IsTypeDConjClass G σ ∧ ¬ IsTypeFConjClass G σ) := rfl
+
 variable (G) in
 @[simp, grind =] lemma isKthulhuConjClass_iff (σ : G) :
     IsKthulhuConjClass G σ ↔
@@ -567,18 +628,22 @@ theorem not_isKthulhuConjClass_of_injective_shelfHom {τ : H} {σ : G}
 theorem IsTypeCConjClass.of_subgroup {L : Subgroup G} {σ : L} (hC : IsTypeCConjClass L σ) :
     IsTypeCConjClass G (σ : G) :=
   hC.of_injective_shelfHom (conjClassSubgroupHom L σ) (conjClassSubgroupHom_injective L σ)
+
 /-- Type $D$ transfers from a subgroup `L ≤ G` to the ambient group `G`. -/
 theorem IsTypeDConjClass.of_subgroup {L : Subgroup G} {σ : L} (hD : IsTypeDConjClass L σ) :
     IsTypeDConjClass G (σ : G) :=
   hD.of_injective_shelfHom (conjClassSubgroupHom L σ) (conjClassSubgroupHom_injective L σ)
+
 /-- Type $F$ transfers from a subgroup `L ≤ G` to the ambient group `G`. -/
 theorem IsTypeFConjClass.of_subgroup {L : Subgroup G} {σ : L} (hF : IsTypeFConjClass L σ) :
     IsTypeFConjClass G (σ : G) :=
   hF.of_injective_shelfHom (conjClassSubgroupHom L σ) (conjClassSubgroupHom_injective L σ)
+
 /-- Every subgroup conjugacy class inside a kthulhu conjugacy class of `G` is kthulhu. -/
 theorem IsKthulhuConjClass.subgroup {L : Subgroup G} {σ : L} (hk : IsKthulhuConjClass G (σ : G)) :
     IsKthulhuConjClass L σ :=
   ⟨fun hC ↦ hk.1 hC.of_subgroup, fun hD ↦ hk.2.1 hD.of_subgroup, fun hF ↦ hk.2.2 hF.of_subgroup⟩
+
 /-- Non-kthulhu conjugacy classes transfer from a subgroup `L ≤ G` to `G`. -/
 theorem not_isKthulhuConjClass_of_subgroup {L : Subgroup G} {σ : L}
     (hnk : ¬ IsKthulhuConjClass L σ) : ¬ IsKthulhuConjClass G (σ : G) := fun hk ↦ hnk hk.subgroup
@@ -967,8 +1032,10 @@ def dihedralPermNatWitness : (DihedralGroup 8 × DihedralGroup 8) × Equiv.Perm 
 
 lemma dihedralPermNatWitness_def :
     dihedralPermNatWitness = ((DihedralGroup.sr 0, DihedralGroup.sr 0), Equiv.swap 0 1) := rfl
+
 @[simp, grind =] lemma dihedralPermNatWitness_fst :
     dihedralPermNatWitness.1 = (DihedralGroup.sr 0, DihedralGroup.sr 0) := rfl
+
 @[simp, grind =] lemma dihedralPermNatWitness_snd :
     dihedralPermNatWitness.2 = Equiv.swap 0 1 := rfl
 

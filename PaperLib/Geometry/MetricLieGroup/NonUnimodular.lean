@@ -82,10 +82,13 @@ theorem meeksPerezMatrix_def (α β : ℝ) :
   rfl
 
 @[simp] theorem meeksPerezMatrix_zero_zero (α β : ℝ) : meeksPerezMatrix α β 0 0 = 1 + α := rfl
+
 @[simp] theorem meeksPerezMatrix_zero_one (α β : ℝ) :
     meeksPerezMatrix α β 0 1 = -(1 - α) * β := rfl
+
 @[simp] theorem meeksPerezMatrix_one_zero (α β : ℝ) :
     meeksPerezMatrix α β 1 0 = (1 + α) * β := rfl
+
 @[simp] theorem meeksPerezMatrix_one_one (α β : ℝ) : meeksPerezMatrix α β 1 1 = 1 - α := rfl
 
 /-- The trace of the Meeks--Pérez matrix is identically $2$. -/
@@ -144,8 +147,10 @@ namespace IsMeeksPerezBasis
 variable {e : OrthonormalBasis (Fin 3) ℝ L} {α β : ℝ}
 
 theorem lie_zero_one (h : IsMeeksPerezBasis e α β) : ⁅e 0, e 1⁆ = 0 := h.1
+
 theorem lie_one_two (h : IsMeeksPerezBasis e α β) :
     ⁅e 1, e 2⁆ = ((1 - α) * β) • e 0 + (α - 1) • e 1 := h.2.1
+
 theorem lie_two_zero (h : IsMeeksPerezBasis e α β) :
     ⁅e 2, e 0⁆ = (1 + α) • e 0 + ((1 + α) * β) • e 1 := h.2.2
 
@@ -996,18 +1001,23 @@ instance instNontrivial : Nontrivial (MeeksPerez3 α β) :=
   inferInstanceAs (Nontrivial (EuclideanSpace ℝ (Fin 3)))
 
 @[simp] theorem toEuclidean_zero (i : Fin 3) : (0 : MeeksPerez3 α β).toEuclidean i = 0 := rfl
+
 @[simp] theorem toEuclidean_add (u v : MeeksPerez3 α β) (i : Fin 3) :
     (u + v).toEuclidean i = u.toEuclidean i + v.toEuclidean i := rfl
+
 @[simp] theorem toEuclidean_smul (c : ℝ) (u : MeeksPerez3 α β) (i : Fin 3) :
     (c • u).toEuclidean i = c * u.toEuclidean i := rfl
+
 @[simp] theorem toEuclidean_lie_zero (u v : MeeksPerez3 α β) :
     (⁅u, v⁆ : MeeksPerez3 α β).toEuclidean 0 =
       (1 + α) * (u.toEuclidean 2 * v.toEuclidean 0 - u.toEuclidean 0 * v.toEuclidean 2) +
       (1 - α) * β * (u.toEuclidean 1 * v.toEuclidean 2 - u.toEuclidean 2 * v.toEuclidean 1) := rfl
+
 @[simp] theorem toEuclidean_lie_one (u v : MeeksPerez3 α β) :
     (⁅u, v⁆ : MeeksPerez3 α β).toEuclidean 1 =
       (1 + α) * β * (u.toEuclidean 2 * v.toEuclidean 0 - u.toEuclidean 0 * v.toEuclidean 2) +
       (α - 1) * (u.toEuclidean 1 * v.toEuclidean 2 - u.toEuclidean 2 * v.toEuclidean 1) := rfl
+
 @[simp] theorem toEuclidean_lie_two (u v : MeeksPerez3 α β) :
     (⁅u, v⁆ : MeeksPerez3 α β).toEuclidean 2 = 0 := rfl
 

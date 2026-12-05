@@ -458,6 +458,7 @@ private lemma summable_poincareInf_pos (g : GL (Fin 2) ℝ) (hg : 0 < g.val.det)
   exact Summable.of_norm_bounded ((summable_gamma0Coset_inv_sq_add_sq_sq 6).mul_left K₀)
     fun p ↦ by simpa [hM, M, gamma0CosetRep_bot_left, gamma0CosetRep_bot_right] using
       (hbd p τ le_rfl le_rfl le_rfl).1
+
 private lemma summable_poincareInf (τ : ℍ) :
     Summable (fun p : Gamma0Coset 6 ↦ poincareSeed (gamma0CosetRep p • τ)) := by
   refine (summable_subtype_and_compl (s := {p : Gamma0Coset 6 | 0 < p.c})).mp ⟨?_, ?_⟩
@@ -471,13 +472,16 @@ private lemma summable_poincareInf (τ : ℍ) :
         exacts [Gamma0Coset.ext hc hd, absurd h x.2]
       exact Subtype.ext ((h0 a).trans (h0 b).symm)⟩
     exact Summable.of_finite
+
 private lemma poincareInf_split' (g : GL (Fin 2) ℝ) (hg : 0 < g.val.det) (τ : ℍ) :
     poincareInf 6 (g • τ) = poincareSeed (g • τ) + maassPoincareSeriesInt
       (fun p : {p : Gamma0Coset 6 // 0 < p.c} ↦ gamma0CosetRep p.1) g τ :=
   poincareInf_split_of_summable 6 g τ (summable_poincareInf_pos g hg τ)
+
 private noncomputable def poincareDiff (τ : ℍ) : ℂ :=
   bruinierOnoP τ - (poincareInf 6 τ + poincareInf 6 (bruinierOnoW6 • τ) -
     poincareInf 6 (bruinierOnoW2 • τ) - poincareInf 6 (bruinierOnoW3 • τ))
+
 private lemma poincareDiff_smul_gamma0 {γ : SL(2, ℤ)} (hγ : γ ∈ CongruenceSubgroup.Gamma0 6)
     (τ : ℍ) : poincareDiff (γ • τ) = poincareDiff τ := by
   obtain ⟨γ6, hγ6, h6⟩ := exists_conj_W6_gamma0 hγ
@@ -485,6 +489,7 @@ private lemma poincareDiff_smul_gamma0 {γ : SL(2, ℤ)} (hγ : γ ∈ Congruenc
   obtain ⟨γ3, hγ3, h3⟩ := exists_conj_W3_gamma0 hγ
   simp only [poincareDiff, bruinierOnoP_smul_gamma0 hγ, poincareInf_smul_gamma0 hγ, h6,
     poincareInf_smul_gamma0 hγ6, h2, poincareInf_smul_gamma0 hγ2, h3, poincareInf_smul_gamma0 hγ3]
+
 private lemma bruinierOnoP_eq_poincareInf_signed_sum (τ : ℍ) :
     bruinierOnoP τ = poincareInf 6 τ + poincareInf 6 (bruinierOnoW6 • τ) -
       poincareInf 6 (bruinierOnoW2 • τ) - poincareInf 6 (bruinierOnoW3 • τ) := by

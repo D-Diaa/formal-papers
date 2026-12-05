@@ -67,8 +67,10 @@ def inclusion {p q : ℝ≥0∞} (hpq : p ≤ q) : lp E p →+ lp E q where
 
 theorem inclusion_def {p q : ℝ≥0∞} (hpq : p ≤ q) (u : lp E p) :
     inclusion hpq u = ⟨u, u.2.of_exponent_ge hpq⟩ := (rfl)
+
 @[simp, grind =] theorem inclusion_apply {p q : ℝ≥0∞} (hpq : p ≤ q) (u : lp E p) (i : ι) :
     inclusion hpq u i = u i := (rfl)
+
 theorem coeFn_inclusion {p q : ℝ≥0∞} (hpq : p ≤ q) (u : lp E p) : ⇑(inclusion hpq u) = u := (rfl)
 
 /-- The canonical inclusion `lp E p →+ lp E q` is injective. -/
@@ -84,6 +86,7 @@ theorem inclusion_comp {p q r : ℝ≥0∞} (hpq : p ≤ q) (hqr : q ≤ r) :
 
 @[simp] theorem inclusion_inclusion {p q r : ℝ≥0∞} (hpq : p ≤ q) (hqr : q ≤ r) (u : lp E p) :
     inclusion hqr (inclusion hpq u) = inclusion (hpq.trans hqr) u := (rfl)
+
 @[simp] theorem inclusion_single [DecidableEq ι] {p q : ℝ≥0∞} (hpq : p ≤ q) (i : ι) (x : E i) :
     inclusion hpq (lp.single p i x) = lp.single q i x := by ext j; rfl
 
@@ -115,6 +118,7 @@ variable {𝕜 ι : Type*} {E : ι → Type*} [NormedRing 𝕜]
 
 @[simp, grind =] theorem inclusionLM_apply {p q : ℝ≥0∞} (hpq : p ≤ q) (u : lp E p) :
     inclusionLM 𝕜 E hpq u = inclusion hpq u := (rfl)
+
 theorem coe_inclusionLM {p q : ℝ≥0∞} (hpq : p ≤ q) :
     ⇑(inclusionLM 𝕜 E hpq) = inclusion hpq := (rfl)
 
@@ -236,6 +240,7 @@ def powerGauge {p : ℝ≥0∞} (u : lp E p) : ℝ := if 0 < p.toReal then ‖u�
 
 theorem powerGauge_def {p : ℝ≥0∞} (u : lp E p) :
     powerGauge u = if 0 < p.toReal then ‖u‖ ^ p.toReal else ‖u‖ := (rfl)
+
 @[simp, grind =] theorem powerGauge_zero_exp (u : lp E 0) : powerGauge u = ‖u‖ := by
   simp [powerGauge]
 
@@ -714,6 +719,7 @@ def hardThreshold (β : ℝ) (u : ∀ i, E i) : ∀ i, E i := fun i ↦ if β �
 
 theorem hardThreshold_def (β : ℝ) (u : ∀ i, E i) :
     hardThreshold β u = fun i ↦ if β ≤ ‖u i‖ then u i else 0 := (rfl)
+
 @[simp, grind =] theorem hardThreshold_apply (β : ℝ) (u : ∀ i, E i) (i : ι) :
     hardThreshold β u i = if β ≤ ‖u i‖ then u i else 0 := (rfl)
 
@@ -774,6 +780,7 @@ def hardThresholdLp0 {q : ℝ≥0∞} (hq : q ≠ ∞) {β : ℝ} (hβ : 0 < β)
 theorem hardThresholdLp0_def {q : ℝ≥0∞} (hq : q ≠ ∞) {β : ℝ} (hβ : 0 < β) (u : lp E q) :
     hardThresholdLp0 hq hβ u =
       ⟨SequenceSpace.hardThreshold β u, memℓp_zero_hardThreshold hq hβ u⟩ := (rfl)
+
 @[simp, grind =] theorem hardThresholdLp0_apply {q : ℝ≥0∞} (hq : q ≠ ∞) {β : ℝ} (hβ : 0 < β)
     (u : lp E q) (i : ι) : hardThresholdLp0 hq hβ u i = SequenceSpace.hardThreshold β u i := (rfl)
 
@@ -784,6 +791,7 @@ def hardThresholdLp (p : ℝ≥0∞) {q : ℝ≥0∞} (hq : q ≠ ∞) {β : ℝ
 theorem hardThresholdLp_def (p : ℝ≥0∞) {q : ℝ≥0∞} (hq : q ≠ ∞) {β : ℝ} (hβ : 0 < β)
     (u : lp E q) :
     hardThresholdLp p hq hβ u = lp.inclusion zero_le (lp.hardThresholdLp0 hq hβ u) := (rfl)
+
 @[simp, grind =] theorem hardThresholdLp_apply (p : ℝ≥0∞) {q : ℝ≥0∞} (hq : q ≠ ∞) {β : ℝ}
     (hβ : 0 < β) (u : lp E q) (i : ι) :
     hardThresholdLp p hq hβ u i = SequenceSpace.hardThreshold β u i := (rfl)

@@ -187,15 +187,21 @@ def unitMonoidHom : G₀ →* G₁ :=
   MonoidHom.mk' 𝔾.unit 𝔾.map_mul_unit
 
 @[simp] theorem srcMonoidHom_apply (k : G₁) : 𝔾.srcMonoidHom k = 𝔾.src k := by rfl
+
 @[simp] theorem tgtMonoidHom_apply (k : G₁) : 𝔾.tgtMonoidHom k = 𝔾.tgt k := by rfl
+
 @[simp] theorem unitMonoidHom_apply (g : G₀) : 𝔾.unitMonoidHom g = 𝔾.unit g := by rfl
 
 @[simp] theorem src_one : 𝔾.src 1 = 1 := 𝔾.srcMonoidHom.map_one
+
 @[simp] theorem tgt_one : 𝔾.tgt 1 = 1 := 𝔾.tgtMonoidHom.map_one
+
 @[simp] theorem unit_one : 𝔾.unit 1 = 1 := 𝔾.unitMonoidHom.map_one
 
 @[simp] theorem src_group_inv (k : G₁) : 𝔾.src k⁻¹ = (𝔾.src k)⁻¹ := 𝔾.srcMonoidHom.map_inv k
+
 @[simp] theorem tgt_group_inv (k : G₁) : 𝔾.tgt k⁻¹ = (𝔾.tgt k)⁻¹ := 𝔾.tgtMonoidHom.map_inv k
+
 @[simp] theorem unit_group_inv (g : G₀) : 𝔾.unit g⁻¹ = (𝔾.unit g)⁻¹ := 𝔾.unitMonoidHom.map_inv g
 
 /-- Source map packaged as a `ContMDiffMonoidMorphism`. -/

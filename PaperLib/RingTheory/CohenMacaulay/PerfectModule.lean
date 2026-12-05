@@ -66,6 +66,7 @@ namespace Module
 theorem annihilator_ne_top_of_nontrivial {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M]
     [Module R M] [Nontrivial M] : Module.annihilator R M ≠ ⊤ :=
   Module.annihilator_eq_top_iff.not.mpr (not_subsingleton M)
+
 private theorem exists_nat_projectiveDimension_of_ne_top {R : Type u} [CommRing R] {M : Type v}
     [AddCommGroup M] [Module R M] [Nontrivial M]
     (hpd : projectiveDimension (ModuleCat.of R M) ≠ ⊤) :
@@ -83,6 +84,7 @@ def IsPerfect : Prop := Module.Finite R M ∧ Nontrivial M ∧
   projectiveDimension (ModuleCat.of R M) ≠ ⊤ ∧
   ((Module.annihilator R M).depth (ModuleCat.of R (Shrink.{v} R)) : WithBot ℕ∞) =
     projectiveDimension (ModuleCat.of R M)
+
 /-- Definitional unfolding of `Module.IsPerfect`. -/
 theorem isPerfect_def : IsPerfect R M = (Module.Finite R M ∧ Nontrivial M ∧
     projectiveDimension (ModuleCat.of R M) ≠ ⊤ ∧ ((Module.annihilator R M).depth
@@ -93,24 +95,31 @@ dimension, and equality of annihilator grade with projective dimension. -/
 @[grind =] theorem isPerfect_iff : IsPerfect R M ↔ Module.Finite R M ∧ Nontrivial M ∧
     projectiveDimension (ModuleCat.of R M) ≠ ⊤ ∧ ((Module.annihilator R M).depth
       (ModuleCat.of R (Shrink.{v} R)) : WithBot ℕ∞) = projectiveDimension (ModuleCat.of R M) := .rfl
+
 /-- Every perfect `R`-module is finitely generated over `R`. -/
 theorem IsPerfect.finite (h : IsPerfect R M) : Module.Finite R M := h.1
+
 /-- Every perfect `R`-module is nontrivial. -/
 theorem IsPerfect.nontrivial (h : IsPerfect R M) : Nontrivial M := h.2.1
+
 /-- Every perfect `R`-module has finite projective dimension over `R`. -/
 theorem IsPerfect.projectiveDimension_ne_top (h : IsPerfect R M) :
     projectiveDimension (ModuleCat.of R M) ≠ ⊤ := h.2.2.1
+
 /-- For a perfect `R`-module `M`, the grade of `Ann_R M` on `R` equals `pd_R M`. -/
 theorem IsPerfect.grade_eq_projectiveDimension (h : IsPerfect R M) : ((Module.annihilator R M).depth
     (ModuleCat.of R (Shrink.{v} R)) : WithBot ℕ∞) = projectiveDimension (ModuleCat.of R M) :=
   h.2.2.2
+
 /-- Every perfect `R`-module has a proper annihilator. -/
 theorem IsPerfect.annihilator_ne_top (h : IsPerfect R M) : Module.annihilator R M ≠ ⊤ :=
   have := h.nontrivial; annihilator_ne_top_of_nontrivial
+
 /-- Every perfect `R`-module has projective dimension equal to a natural number. -/
 theorem IsPerfect.exists_nat_projectiveDimension (h : IsPerfect R M) :
     ∃ g : ℕ, projectiveDimension (ModuleCat.of R M) = g :=
   have := h.nontrivial; exists_nat_projectiveDimension_of_ne_top h.projectiveDimension_ne_top
+
 /-- Subsingleton (zero) modules are not perfect. -/
 theorem not_isPerfect_of_subsingleton [Subsingleton M] : ¬ IsPerfect R M := fun h ↦
   @false_of_nontrivial_of_subsingleton M h.nontrivial ‹_›
@@ -121,6 +130,7 @@ theorem isPerfect_iff_same_univ {R : Type u} [CommRing R] {M : Type u} [AddCommG
       projectiveDimension (ModuleCat.of R M) ≠ ⊤ ∧ ((Module.annihilator R M).depth
         (ModuleCat.of R R) : WithBot ℕ∞) = projectiveDimension (ModuleCat.of R M) := by
   rw [isPerfect_iff, Ideal.depth_shrink_self]
+
 /-- Over any commutative ring `R`, `R` is a perfect `R`-module if and only if `R` is nontrivial. -/
 theorem isPerfect_self_iff {R : Type u} [CommRing R] : IsPerfect R R ↔ Nontrivial R := by
   rw [isPerfect_iff_same_univ]; refine ⟨fun h ↦ h.2.1, fun hnt ↦ ⟨inferInstance, hnt, ?_, ?_⟩⟩
@@ -146,11 +156,14 @@ section Defs
 variable {R : Type u} [CommRing R]
 /-- An ideal `I` of a commutative ring `R` is *perfect* if `R ⧸ I` is a perfect `R`-module. -/
 def IsPerfect (I : Ideal R) : Prop := Module.IsPerfect R (R ⧸ I)
+
 /-- Definitional unfolding of `Ideal.IsPerfect`. -/
 theorem isPerfect_def (I : Ideal R) : I.IsPerfect = Module.IsPerfect R (R ⧸ I) := rfl
+
 /-- An ideal `I` of `R` is perfect if and only if `R ⧸ I` is a perfect `R`-module. -/
 theorem isPerfect_iff_isPerfect_quotient {I : Ideal R} :
     I.IsPerfect ↔ Module.IsPerfect R (R ⧸ I) := Iff.rfl
+
 /-- Characterization of `Ideal.IsPerfect` as properness, finite projective dimension of `R ⧸ I`,
 and equality of grade `I.depth R` with `pd_R(R ⧸ I)`. -/
 @[grind =] theorem isPerfect_iff {I : Ideal R} :
@@ -158,17 +171,22 @@ and equality of grade `I.depth R` with `pd_R(R ⧸ I)`. -/
       (I.depth (ModuleCat.of R R) : WithBot ℕ∞) = projectiveDimension (ModuleCat.of R (R ⧸ I)) := by
   rw [isPerfect_def, Module.isPerfect_iff_same_univ, Ideal.Quotient.nontrivial_iff,
     Ideal.annihilator_quotient, and_iff_right (inferInstance : Module.Finite R (R ⧸ I))]
+
 /-- Every perfect ideal `I` of `R` is proper (`I ≠ ⊤`). -/
 theorem IsPerfect.ne_top {I : Ideal R} (h : I.IsPerfect) : I ≠ ⊤ := (isPerfect_iff.mp h).1
+
 /-- For a perfect ideal `I` of `R`, `R ⧸ I` has finite projective dimension over `R`. -/
 theorem IsPerfect.projectiveDimension_ne_top {I : Ideal R} (h : I.IsPerfect) :
     projectiveDimension (ModuleCat.of R (R ⧸ I)) ≠ ⊤ := (isPerfect_iff.mp h).2.1
+
 /-- For a perfect ideal `I` of `R`, the grade `I.depth R` equals `pd_R(R ⧸ I)`. -/
 theorem IsPerfect.grade_eq_projectiveDimension {I : Ideal R} (h : I.IsPerfect) :
     (I.depth (ModuleCat.of R R) : WithBot ℕ∞) = projectiveDimension (ModuleCat.of R (R ⧸ I)) :=
   (isPerfect_iff.mp h).2.2
+
 /-- The unit ideal `⊤` is never perfect. -/
 theorem not_isPerfect_top : ¬ (⊤ : Ideal R).IsPerfect := fun h ↦ h.ne_top rfl
+
 /-- The zero ideal `(⊥ : Ideal R)` is perfect if and only if `R` is nontrivial. -/
 theorem isPerfect_bot_iff : (⊥ : Ideal R).IsPerfect ↔ Nontrivial R := by
   rw [isPerfect_iff_isPerfect_quotient, (Submodule.quotEquivOfEqBot ⊥ rfl).isPerfect_iff,
@@ -184,6 +202,7 @@ private noncomputable def isoRestrictScalarsOfSemiLinearEquiv {R : Type u} {S : 
     M ≅ (ModuleCat.restrictScalars e.toRingHom).obj N := by
   let f := ModuleCat.semilinearMapAddEquiv e.toRingHom M N φ.toLinearMap
   have : IsIso f := (ConcreteCategory.isIso_iff_bijective f).mpr φ.bijective; exact asIso f
+
 attribute [local instance] RingHomInvPair.of_ringEquiv in
 private def quotientComapSemiLinearEquiv {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (e : R ≃+* S) (J : Ideal S) : (R ⧸ J.comap e) ≃ₛₗ[RingHomClass.toRingHom e] (S ⧸ J) :=
@@ -195,6 +214,7 @@ private def quotientComapSemiLinearEquiv {R : Type u} {S : Type v} [CommRing R] 
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
       change Ideal.Quotient.mk J (e (r * a)) = Ideal.Quotient.mk J (e r) * Ideal.Quotient.mk J (e a)
       rw [map_mul, map_mul] }
+
 attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm in
 private lemma depth_comap_self_eq {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (e : R ≃+* S) (J : Ideal S) :
@@ -220,6 +240,7 @@ private lemma depth_comap_self_eq {R : Type u} {S : Type v} [CommRing R] [CommRi
   exact forall₂_congr fun i _ ↦ (Equiv.ofBijective _
     (Functor.mapExt_bijective_of_preservesProjectiveObjects E.functor NS MS i)
       |>.subsingleton_congr.symm)
+
 attribute [local instance] RingHomInvPair.of_ringEquiv in
 /-- Pulling back an ideal along a ring isomorphism preserves perfection. -/
 theorem isPerfect_comap_iff {R : Type u} {S : Type v} [CommRing R] [CommRing S]
@@ -230,6 +251,7 @@ theorem isPerfect_comap_iff {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     ModuleCat.projectiveDimension_eq_of_semiLinearEquiv.{u, v}
       (M := ModuleCat.of R (R ⧸ J.comap e)) (N := ModuleCat.of S (S ⧸ J)) e
       (quotientComapSemiLinearEquiv e J)]
+
 /-- Pushing forward an ideal along a ring isomorphism preserves perfection. -/
 theorem isPerfect_map_iff {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (e : R ≃+* S) (I : Ideal R) : (I.map e).IsPerfect ↔ I.IsPerfect := by
@@ -276,6 +298,7 @@ theorem grade_annihilator_le_projectiveDimension {R : Type u} [CommRing R] [IsNo
       (LocalizedModule.mkLinearMap p.primeCompl (Shrink.{v} R))
       (LocalizedModule.mkLinearMap p.primeCompl R) Rp (Shrink.linearEquiv R R))] at hle
   exact (WithBot.coe_le_coe.mpr hgrade_le).trans (hab.symm.trans_le hpd_loc_le)
+
 /-- Same-universe specialization of `Module.grade_annihilator_le_projectiveDimension`. -/
 theorem grade_annihilator_self_le_projectiveDimension {R : Type u} [CommRing R] [IsNoetherianRing R]
     {M : Type u} [AddCommGroup M] [Module R M] [Module.Finite R M] [Nontrivial M]
@@ -314,6 +337,7 @@ theorem projectiveDimension_add_depth_eq_ringKrullDim (hR : Module.IsCohenMacaul
       (IsLocalRing.depth (ModuleCat.of R M) : WithBot ℕ∞) = ringKrullDim R := by
   rw [ModuleCat.projectiveDimension_add_depth_eq_depth _ hpd, hR.depth_eq,
     Module.supportDim_self_eq_ringKrullDim]
+
 omit [Small.{v} R] in
 /-- Over a Cohen–Macaulay Noetherian local ring `R`, `(Ann_R M).depth R + supportDim R M =
 ringKrullDim R` for every nonzero finitely generated `R`-module `M`. -/
@@ -322,12 +346,14 @@ theorem grade_annihilator_add_supportDim_eq_ringKrullDim (hR : Module.IsCohenMac
       Module.supportDim R M = ringKrullDim R := by
   rw [Module.supportDim_eq_ringKrullDim_quotient_annihilator]
   exact hR.depth_self_add_ringKrullDim_quotient_of_ne_top Module.annihilator_ne_top_of_nontrivial
+
 omit [Small.{v} R] [Module.Finite R M] [Nontrivial M] in
 /-- Over a Cohen–Macaulay Noetherian local ring `R`, the height and grade of `Ann_R M` coincide. -/
 theorem height_annihilator_eq_grade (hR : Module.IsCohenMacaulay R R) :
     (Module.annihilator R M).height = Ideal.depth.{u, u} (Module.annihilator R M) (.of R R) :=
   have := TauCeti.Ring.isCohenMacaulay_iff_of_isLocalRing.mpr hR
   (TauCeti.Ring.IsCohenMacaulay.grade_eq_height _).symm
+
 /-- Over a CM Noetherian local ring `R`, `((Ann_R M).height : WithBot ℕ∞) ≤ pd_R M` when `M` is
 nontrivial, finite, and `pd_R M ≠ ⊤`. -/
 theorem height_annihilator_le_projectiveDimension (hR : Module.IsCohenMacaulay R R)
@@ -335,6 +361,7 @@ theorem height_annihilator_le_projectiveDimension (hR : Module.IsCohenMacaulay R
     ((Module.annihilator R M).height : WithBot ℕ∞) ≤ projectiveDimension (ModuleCat.of R M) := by
   rw [hR.height_annihilator_eq_grade (M := M), ← Ideal.depth_shrink.{v, u}]
   exact Module.grade_annihilator_le_projectiveDimension hpd
+
 /-- **Local Cohen–Macaulay perfection equivalence.** Over a Cohen–Macaulay Noetherian local ring
 `R`, for nonzero finitely generated `M` with `pd_R M ≠ ⊤`, Cohen–Macaulayness of `M`, perfection
 of `M`, and `((Ann_R M).height : WithBot ℕ∞) = pd_R M` are equivalent. -/
@@ -353,11 +380,13 @@ theorem perfect_tfae (hR : Module.IsCohenMacaulay R R)
     rw [Module.isPerfect_iff, Ideal.depth_shrink.{v, u}, hgrade_ht]
     exact ⟨fun h ↦ h.2.2.2, fun h ↦ ⟨inferInstance, inferInstance, hpd, h⟩⟩
   tfae_finish
+
 /-- Over a CM Noetherian local ring `R`, `M` is perfect iff CM when `M` is nontrivial, finite, and
 `pd_R M ≠ ⊤`. -/
 theorem isPerfect_iff_isCohenMacaulay (hR : Module.IsCohenMacaulay R R)
     (hpd : projectiveDimension (ModuleCat.of R M) ≠ ⊤) :
     Module.IsPerfect R M ↔ Module.IsCohenMacaulay R M := (hR.perfect_tfae hpd).out 2 1
+
 /-- Over a CM Noetherian local ring `R`, `M` is perfect iff `ht(Ann M) = pd_R M` when `M` is
 nontrivial, finite, and `pd_R M ≠ ⊤`. -/
 theorem isPerfect_iff_height_annihilator_eq (hR : Module.IsCohenMacaulay R R)
@@ -376,6 +405,7 @@ theorem projectiveDimension_add_depth_eq_ringKrullDim
     (hpd : projectiveDimension (ModuleCat.of R M) ≠ ⊤) : projectiveDimension (ModuleCat.of R M) +
       (IsLocalRing.depth (ModuleCat.of R M) : WithBot ℕ∞) = ringKrullDim R :=
   (isCohenMacaulay_iff_of_isLocalRing.mp ‹_›).projectiveDimension_add_depth_eq_ringKrullDim hpd
+
 omit [Small.{v} R] in
 /-- Over a local CM ring `R`, `(Ann_R M).depth R + supportDim R M = ringKrullDim R` for every
 nontrivial finite `R`-module `M`. -/
@@ -383,12 +413,14 @@ theorem grade_annihilator_add_supportDim_eq_ringKrullDim :
     (Ideal.depth.{u, u} (Module.annihilator R M) (ModuleCat.of R R) : WithBot ℕ∞) +
       Module.supportDim R M = ringKrullDim R :=
   (isCohenMacaulay_iff_of_isLocalRing.mp ‹_›).grade_annihilator_add_supportDim_eq_ringKrullDim
+
 /-- Over a local CM ring `R`, `((Ann_R M).height : WithBot ℕ∞) ≤ pd_R M` when `M` is nontrivial,
 finite, and `pd_R M ≠ ⊤`. -/
 theorem height_annihilator_le_projectiveDimension
     (hpd : projectiveDimension (ModuleCat.of R M) ≠ ⊤) :
     ((Module.annihilator R M).height : WithBot ℕ∞) ≤ projectiveDimension (ModuleCat.of R M) :=
   (isCohenMacaulay_iff_of_isLocalRing.mp ‹_›).height_annihilator_le_projectiveDimension hpd
+
 /-- Convenience form of `Module.IsCohenMacaulay.perfect_tfae` over a local Cohen–Macaulay ring. -/
 theorem local_perfect_tfae (hpd : projectiveDimension (ModuleCat.of R M) ≠ ⊤) :
     [Module.IsCohenMacaulay R M, Module.IsPerfect R M, ((Module.annihilator R M).height :
@@ -426,6 +458,7 @@ private lemma associatedPrimes_fin_pi_subset {R : Type*} [CommRing R] {M : Type*
     rw [LinearEquiv.AssociatedPrimes.eq ((Fin.consLinearEquiv R (fun _ : Fin (k + 1) ↦ M)).symm),
       associatedPrimes.prod]
     exact Set.union_subset Set.Subset.rfl (associatedPrimes_fin_pi_subset k)
+
 private lemma associatedPrimes_quotient_annihilator_subset {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] [Module.Finite R M] :
     associatedPrimes R (R ⧸ Module.annihilator R M) ⊆ associatedPrimes R M := by
@@ -442,6 +475,7 @@ private lemma associatedPrimes_quotient_annihilator_subset {R : Type u} [CommRin
   have hemb : Function.Injective ((Module.annihilator R M).liftQ f hker.ge) :=
     LinearMap.ker_eq_bot.mp (by rw [Submodule.ker_liftQ, hker, Submodule.mkQ_map_self])
   exact (associatedPrimes.subset_of_injective hemb).trans (associatedPrimes_fin_pi_subset n)
+
 private lemma localized_prime_perfect_step {R : Type u} [CommRing R]
     [TauCeti.Ring.IsCohenMacaulay R] [Small.{v} R] {M : Type v} [AddCommGroup M] [Module R M]
     [Module.Finite R M] (hpd : projectiveDimension (ModuleCat.of R M) ≠ ⊤)
@@ -473,6 +507,7 @@ private lemma localized_prime_perfect_step {R : Type u} [CommRing R]
   have hcmRp := TauCeti.Ring.IsCohenMacaulay.isCohenMacaulay_localization p
   exact ⟨hann, hpd_eq, hpd_le, hcmRp.height_annihilator_le_projectiveDimension.{u, max u v} hpd_ne,
     (hcmRp.perfect_tfae.{u, max u v} (M := Mp) hpd_ne).out 1 3⟩
+
 private lemma height_map_atPrime_eq_of_const_minimalPrimes {R : Type u} [CommRing R] {I : Ideal R}
     {k : ℕ} (hk : ∀ q ∈ I.minimalPrimes, q.height = k) (p : Ideal R) [p.IsPrime] (hIp : I ≤ p) :
     (I.map (algebraMap R (Localization.AtPrime p))).height = k := by
@@ -492,6 +527,7 @@ private lemma height_map_atPrime_eq_of_const_minimalPrimes {R : Type u} [CommRin
   · have : P.IsPrime := hP.isPrime
     rw [IsLocalization.minimalPrimes_map p.primeCompl Rp I, Set.mem_preimage] at hP
     rw [← IsLocalization.height_under p.primeCompl P, hk _ hP]
+
 /-- **Global perfection equivalence over a Cohen–Macaulay ring.** Over a Cohen–Macaulay ring `R`,
 for nonzero finitely generated `M` with `pd_R M ≠ ⊤`, perfection of `M`, global Cohen–Macaulayness
 with height-unmixedness of `Ann_R M`, global Cohen–Macaulayness with constant height across
@@ -598,10 +634,12 @@ theorem isGloballyCohenMacaulay (h : Module.IsPerfect R M) :
   have := h.finite; have := h.nontrivial
   exact And.left <|
     ((TauCeti.Ring.IsCohenMacaulay.perfect_tfae h.projectiveDimension_ne_top).out 1 3).mp h
+
 /-- Every perfect module `M` over a Cohen–Macaulay ring `R` has no embedded associated primes. -/
 theorem associatedPrimes_eq_minimalPrimes (h : Module.IsPerfect R M) :
     associatedPrimes R M = (Module.annihilator R M).minimalPrimes :=
   h.isGloballyCohenMacaulay.associatedPrimes_eq_minimalPrimes
+
 /-- For a perfect module `M` over a Cohen–Macaulay ring `R` with `pd_R M = g`, `Ann_R M` is
 height-unmixed of height `g`. -/
 theorem isHeightUnmixed_annihilator (h : Module.IsPerfect R M) {g : ℕ}
@@ -612,6 +650,7 @@ theorem isHeightUnmixed_annihilator (h : Module.IsPerfect R M) {g : ℕ}
     ((TauCeti.Ring.IsCohenMacaulay.perfect_tfae h.projectiveDimension_ne_top).out 1 2).mp h
   have hgg' : g' = g := by exact_mod_cast hg'.symm.trans hg
   exact hgg' ▸ hunmix
+
 /-- Every associated prime `p` of a perfect module `M` over a CM ring satisfies `ht p = pd_R M`. -/
 theorem height_eq_projectiveDimension_of_mem_associatedPrimes (h : Module.IsPerfect R M)
     {p : Ideal R} (hp : p ∈ associatedPrimes R M) :
@@ -661,11 +700,13 @@ theorem isPerfect_tfae {I : Ideal R} (hI : I ≠ ⊤)
   tfae_have 1 ↔ 4 := Ideal.isPerfect_iff_isPerfect_quotient.trans
     (h14.trans (and_congr hcm (forall_congr' fun p ↦ by rw [hsupp p])))
   tfae_finish
+
 /-- For any perfect ideal `I` of a Cohen–Macaulay ring `R`, `R ⧸ I` is a Cohen–Macaulay ring. -/
 theorem IsPerfect.isCohenMacaulay_quotient {I : Ideal R} (h : I.IsPerfect) :
     TauCeti.Ring.IsCohenMacaulay (R ⧸ I) := Module.isGloballyCohenMacaulay_self_iff.mp <|
   (Module.isGloballyCohenMacaulay_restrictScalars_iff_of_surjective
     (R := R) (T := R ⧸ I) Ideal.Quotient.mk_surjective).mp h.isGloballyCohenMacaulay
+
 /-- Every perfect ideal `I` of a Cohen–Macaulay ring `R` is unmixed. -/
 theorem IsPerfect.isUnmixed {I : Ideal R} (h : I.IsPerfect) : I.IsUnmixed := by
   obtain ⟨g, hg⟩ := (h : Module.IsPerfect R (R ⧸ I)).exists_nat_projectiveDimension
@@ -724,12 +765,14 @@ private theorem hasProjectiveDimensionLE_quotient_ofList_aux (n : ℕ) :
         (N := ModuleCat.of R (Shrink.{v} (R ⧸ Ideal.ofList (r :: rs'))))
         ((Shrink.linearEquiv R (Rbar ⧸ Jbar)).trans
           (eR.symm.trans (Shrink.linearEquiv R (R ⧸ Ideal.ofList (r :: rs'))).symm)) (n + 1)
+
 /-- Over any commutative ring `R`, `Shrink.{v} (R ⧸ Ideal.ofList rs)` has `pd ≤ rs.length` when
 `rs` is weakly regular. -/
 theorem hasProjectiveDimensionLE_quotient_ofList_of_isWeaklyRegular {R : Type u} [CommRing R]
     [Small.{v} R] {rs : List R} (hreg : IsWeaklyRegular R rs) :
     HasProjectiveDimensionLE (ModuleCat.of R (Shrink.{v} (R ⧸ Ideal.ofList rs))) rs.length :=
   hasProjectiveDimensionLE_quotient_ofList_aux rs.length rfl hreg
+
 /-- Over any commutative ring `R`, `pd_R(R ⧸ Ideal.ofList rs) ≤ rs.length` when `rs` is weakly
 regular. -/
 theorem projectiveDimension_quotient_ofList_le_of_isWeaklyRegular {R : Type u} [CommRing R]
@@ -741,6 +784,7 @@ theorem projectiveDimension_quotient_ofList_le_of_isWeaklyRegular {R : Type u} [
       (M := ModuleCat.of R (Shrink.{u} (R ⧸ Ideal.ofList rs)))
       (N := ModuleCat.of R (R ⧸ Ideal.ofList rs))
       (Shrink.linearEquiv R (R ⧸ Ideal.ofList rs)) rs.length
+
 /-- Over a Noetherian ring `R`, `pd_R(R ⧸ Ideal.ofList rs) = rs.length` for `R`-regular `rs`. -/
 theorem projectiveDimension_quotient_ofList_eq_length_of_isRegular {R : Type u} [CommRing R]
     [IsNoetherianRing R] {rs : List R} (hreg : IsRegular R rs) :
@@ -753,6 +797,7 @@ theorem projectiveDimension_quotient_ofList_eq_length_of_isRegular {R : Type u} 
     (Ideal.ofList rs).length_le_depth_of_isWeaklyRegular (ModuleCat.of R R) rs
       hreg.toIsWeaklyRegular fun _ hr ↦ Ideal.subset_span hr).trans
     (Ideal.depth_self_le_projectiveDimension_quotient hI hpd_ne))
+
 /-- Over a Noetherian ring `R`, `(Ideal.ofList rs).depth R = rs.length` for `R`-regular `rs`. -/
 theorem depth_ofList_eq_length_of_isRegular {R : Type u} [CommRing R] [IsNoetherianRing R]
     {rs : List R} (hreg : IsRegular R rs) :
@@ -765,6 +810,7 @@ theorem depth_ofList_eq_length_of_isRegular {R : Type u} [CommRing R] [IsNoether
       (hpd_eq ▸ (WithBot.coe_lt_coe.mpr (ENat.natCast_lt_top rs.length)).ne)).trans_eq hpd_eq)
     ((Ideal.ofList rs).length_le_depth_of_isWeaklyRegular (ModuleCat.of R R) rs
       hreg.toIsWeaklyRegular fun _ hr ↦ Ideal.subset_span hr)
+
 /-- Over a Noetherian ring `R`, `Ideal.ofList rs` is perfect for every `R`-regular sequence `rs`. -/
 theorem isPerfect_ofList_of_isRegular {R : Type u} [CommRing R] [IsNoetherianRing R]
     {rs : List R} (hreg : IsRegular R rs) : (Ideal.ofList rs).IsPerfect := by
@@ -788,6 +834,7 @@ private lemma isPerfect_and_depth_and_pd_of_ofList_eq {R : Type u} [CommRing R] 
   rw [← ModuleCat.projectiveDimension_eq_of_linearEquiv (M := ModuleCat.of R (R ⧸ Ideal.ofList rs))
     (N := ModuleCat.of R (R ⧸ I)) (Submodule.quotEquivOfEq _ _ hof)]
   exact Ideal.projectiveDimension_quotient_ofList_eq_length_of_isRegular hreg
+
 /-- Over `ℤ`, `(2) = Ideal.span {(2 : ℤ)}` is proper and perfect with grade `1` and `pd = 1`. -/
 theorem Ideal.isPerfect_span_two_int :
     Ideal.span {(2 : ℤ)} ≠ ⊤ ∧ (Ideal.span {(2 : ℤ)}).IsPerfect ∧
@@ -809,6 +856,7 @@ theorem isPerfect_span_X_zero_X_one_rat :
     simpa using isRegular_map_X (R := ℚ) ([0, 1] : List (Fin 2)) (by decide)
   exact isPerfect_and_depth_and_pd_of_ofList_eq hreg (by
     rw [Ideal.ofList_cons, Ideal.ofList_singleton, ← Ideal.span_union, Set.singleton_union])
+
 /-- Imperfect polynomial ideal with embedded prime: over `R = ℚ[X₀, X₁]`, the proper ideal
 `J = Ideal.span {X 0 ^ 2, X 0 * X 1}` satisfies `grade_R(J, R) = ht_R(J) = 1 < 2 = pd_R(R ⧸ J)`,
 so `J` is not perfect and `R ⧸ J` is not globally Cohen–Macaulay. -/
@@ -888,16 +936,19 @@ noncomputable def quotientProdBotSpanXEquivRat : ((ℚ × Polynomial ℚ) ⧸
             sub_self])⟩)
     right_inv := fun y ↦ Prod.ext rfl Polynomial.eval_C
     map_mul' := map_mul _, map_add' := map_add _ }
+
 /-- Forward evaluation of `Ideal.quotientProdBotSpanXEquivRat` on quotient classes. -/
 @[simp, grind =] theorem quotientProdBotSpanXEquivRat_mk (x : ℚ × Polynomial ℚ) :
     quotientProdBotSpanXEquivRat (Ideal.Quotient.mk
       (Ideal.prod (⊥ : Ideal ℚ) (Ideal.span ({Polynomial.X} : Set (Polynomial ℚ)))) x) =
       (x.1, x.2.eval 0) := rfl
+
 /-- Inverse evaluation of `Ideal.quotientProdBotSpanXEquivRat` on pairs in `ℚ × ℚ`. -/
 @[simp, grind =] theorem quotientProdBotSpanXEquivRat_symm_apply (y : ℚ × ℚ) :
     quotientProdBotSpanXEquivRat.symm y = Ideal.Quotient.mk
       (Ideal.prod (⊥ : Ideal ℚ) (Ideal.span ({Polynomial.X} : Set (Polynomial ℚ))))
       (y.1, Polynomial.C y.2) := rfl
+
 /-- **Necessity of height-unmixedness in global perfection.** Over `R = ℚ × Polynomial ℚ`,
 `I = Ideal.prod ⊥ (Ideal.span {Polynomial.X})` has `R ⧸ I` globally CM over `R` with `pd = 1`,
 minimal primes `⊥ × ⊤` (`ht = 0`) and `⊤ × (X)` (`ht = 1`), and `grade = ht = 0 < 1`, so `I` is

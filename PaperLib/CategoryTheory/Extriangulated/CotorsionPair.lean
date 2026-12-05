@@ -751,6 +751,7 @@ variable {S : ExtriangulatedStructure.{w} C} {U V : ObjectProperty C}
 include h
 
 lemma isStableUnderRetracts_left : U.IsStableUnderRetracts := h.1
+
 lemma isStableUnderRetracts_right : V.IsStableUnderRetracts := h.2.1
 
 /-- Objects in `U` and `V` are mutually `E`-orthogonal. -/
@@ -891,7 +892,9 @@ variable {S : ExtriangulatedStructure.{w} C} {S₁ T U V : ObjectProperty C}
 include h
 
 lemma left_isCotorsionPair : S.IsCotorsionPair S₁ T := h.1
+
 lemma right_isCotorsionPair : S.IsCotorsionPair U V := h.2.1
+
 lemma left_le : S₁ ≤ U := h.2.2
 
 /-- In every twin cotorsion pair `((S₁, T), (U, V))`, `V ≤ T`. -/

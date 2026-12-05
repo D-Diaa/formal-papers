@@ -113,9 +113,13 @@ scoped instance : SMul ℝ (SymLie 𝕜 N) :=
     by rw [Matrix.trace_smul, X.tr, smul_zero]⟩⟩
 
 @[scoped simp] theorem val_zero : ((0 : SymLie 𝕜 N)).val = 0 := rfl
+
 @[scoped simp] theorem val_add (X Y : SymLie 𝕜 N) : (X + Y).val = X.val + Y.val := rfl
+
 @[scoped simp] theorem val_neg (X : SymLie 𝕜 N) : (-X).val = -X.val := rfl
+
 @[scoped simp] theorem val_sub (X Y : SymLie 𝕜 N) : (X - Y).val = X.val - Y.val := rfl
+
 @[scoped simp] theorem val_smul (r : ℝ) (X : SymLie 𝕜 N) :
     (r • X).val = (r : 𝕜) • X.val := rfl
 
@@ -230,9 +234,13 @@ scoped instance : SMul ℝ (SkewLie 𝕜 N) :=
     by rw [Matrix.trace_smul, A.tr, smul_zero]⟩⟩
 
 @[scoped simp] theorem val_zero : ((0 : SkewLie 𝕜 N)).val = 0 := rfl
+
 @[scoped simp] theorem val_add (A B : SkewLie 𝕜 N) : (A + B).val = A.val + B.val := rfl
+
 @[scoped simp] theorem val_neg (A : SkewLie 𝕜 N) : (-A).val = -A.val := rfl
+
 @[scoped simp] theorem val_sub (A B : SkewLie 𝕜 N) : (A - B).val = A.val - B.val := rfl
+
 @[scoped simp] theorem val_smul (r : ℝ) (A : SkewLie 𝕜 N) :
     (r • A).val = (r : 𝕜) • A.val := rfl
 

@@ -103,10 +103,13 @@ instance instFunLike : FunLike (DoublyPointedIso G o₁ x₁ H o₂ x₂) V W wh
   coe_injective _ _ h := DoublyPointedIso.ext (DFunLike.coe_injective h)
 
 @[simp] theorem coe_toIso (e : DoublyPointedIso G o₁ x₁ H o₂ x₂) (v : V) : e.toIso v = e v := rfl
+
 @[simp, grind =] theorem map_root₁ (e : DoublyPointedIso G o₁ x₁ H o₂ x₂) : e o₁ = o₂ :=
   e.map_root₁'
+
 @[simp, grind =] theorem map_root₂ (e : DoublyPointedIso G o₁ x₁ H o₂ x₂) : e x₁ = x₂ :=
   e.map_root₂'
+
 @[simp] theorem map_adj_iff (e : DoublyPointedIso G o₁ x₁ H o₂ x₂) {u v : V} :
     H.Adj (e u) (e v) ↔ G.Adj u v := e.toIso.map_adj_iff
 

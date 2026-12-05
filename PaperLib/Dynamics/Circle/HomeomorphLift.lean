@@ -44,39 +44,48 @@ strictly increasing homeomorphism $H : \mathbb{R} \to \mathbb{R}$ lifts $h$ with
 $H(x + 1) = H(x) + 1$ for all $x \in \mathbb{R}$. -/
 def HasDegPosOneLift (h : UnitAddCircle ≃ₜ UnitAddCircle) : Prop :=
   ∃ H : ℝ ≃ₜ ℝ, IsCircleMapLift H h ∧ StrictMono H ∧ ∀ x : ℝ, H (x + 1) = H x + 1
+
 /-- Definitional equality for `Dynamics.HasDegPosOneLift`. -/
 lemma hasDegPosOneLift_def (h : UnitAddCircle ≃ₜ UnitAddCircle) : HasDegPosOneLift h =
     (∃ H : ℝ ≃ₜ ℝ, IsCircleMapLift H h ∧ StrictMono H ∧ ∀ x : ℝ, H (x + 1) = H x + 1) := rfl
+
 /-- Characterization of `Dynamics.HasDegPosOneLift`. -/
 @[simp, grind =] lemma hasDegPosOneLift_iff (h : UnitAddCircle ≃ₜ UnitAddCircle) :
     HasDegPosOneLift h ↔
       ∃ H : ℝ ≃ₜ ℝ, IsCircleMapLift H h ∧ StrictMono H ∧ ∀ x : ℝ, H (x + 1) = H x + 1 := Iff.rfl
+
 /-- A circle homeomorphism $h : \mathbb{S}^1 \to \mathbb{S}^1$ admits a degree-$-1$ lift if some
 strictly decreasing homeomorphism $H : \mathbb{R} \to \mathbb{R}$ lifts $h$ with
 $H(x + 1) = H(x) - 1$ for all $x \in \mathbb{R}$. -/
 def HasDegNegOneLift (h : UnitAddCircle ≃ₜ UnitAddCircle) : Prop :=
   ∃ H : ℝ ≃ₜ ℝ, IsCircleMapLift H h ∧ StrictAnti H ∧ ∀ x : ℝ, H (x + 1) = H x - 1
+
 /-- Definitional equality for `Dynamics.HasDegNegOneLift`. -/
 lemma hasDegNegOneLift_def (h : UnitAddCircle ≃ₜ UnitAddCircle) : HasDegNegOneLift h =
     (∃ H : ℝ ≃ₜ ℝ, IsCircleMapLift H h ∧ StrictAnti H ∧ ∀ x : ℝ, H (x + 1) = H x - 1) := rfl
+
 /-- Characterization of `Dynamics.HasDegNegOneLift`. -/
 @[simp, grind =] lemma hasDegNegOneLift_iff (h : UnitAddCircle ≃ₜ UnitAddCircle) :
     HasDegNegOneLift h ↔
       ∃ H : ℝ ≃ₜ ℝ, IsCircleMapLift H h ∧ StrictAnti H ∧ ∀ x : ℝ, H (x + 1) = H x - 1 := Iff.rfl
+
 private lemma strictMono_symm_of_strictMono (H : ℝ ≃ₜ ℝ) (hsm : StrictMono H) :
     StrictMono H.symm := fun _ _ hab ↦ by
   by_contra hle; have hba := hsm.monotone (le_of_not_gt hle)
   exact hab.not_ge (by simpa only [Homeomorph.apply_symm_apply] using hba)
+
 private lemma strictAnti_symm_of_strictAnti (H : ℝ ≃ₜ ℝ) (hsa : StrictAnti H) :
     StrictAnti H.symm := fun _ _ hab ↦ by
   by_contra hle; have hba := hsa.antitone (le_of_not_gt hle)
   exact hab.not_ge (by simpa only [Homeomorph.apply_symm_apply] using hba)
+
 private lemma isCircleMapLift_symm {H : ℝ ≃ₜ ℝ} {h : UnitAddCircle ≃ₜ UnitAddCircle}
     (hL : IsCircleMapLift H h) : IsCircleMapLift H.symm h.symm := by
   refine ⟨H.symm.continuous, fun y ↦ ?_⟩
   have hy : h ((H.symm y : ℝ) : UnitAddCircle) = (y : UnitAddCircle) := by
     rw [← hL.semiconj (H.symm y), Homeomorph.apply_symm_apply]
   exact ((h.symm_apply_eq).mpr hy.symm).symm
+
 /-- `HasDegPosOneLift` is closed under homeomorphism composition `Homeomorph.trans`. -/
 theorem hasDegPosOneLift_trans {h₁ h₂ : UnitAddCircle ≃ₜ UnitAddCircle}
     (h1 : HasDegPosOneLift h₁) (h2 : HasDegPosOneLift h₂) : HasDegPosOneLift (h₁.trans h₂) := by
@@ -85,12 +94,14 @@ theorem hasDegPosOneLift_trans {h₁ h₂ : UnitAddCircle ≃ₜ UnitAddCircle}
   · change ((H₂ (H₁ x) : ℝ) : UnitAddCircle) = h₂ (h₁ (x : UnitAddCircle))
     rw [← hL₁.semiconj x, ← hL₂.semiconj (H₁ x)]
   · change H₂ (H₁ (x + 1)) = H₂ (H₁ x) + 1; rw [hper₁, hper₂]
+
 /-- `HasDegPosOneLift` is preserved by inversion `Homeomorph.symm`. -/
 theorem hasDegPosOneLift_symm {h : UnitAddCircle ≃ₜ UnitAddCircle} (hh : HasDegPosOneLift h) :
     HasDegPosOneLift h.symm := by
   rcases hh with ⟨H, hL, hsm, hper⟩
   refine ⟨H.symm, isCircleMapLift_symm hL, strictMono_symm_of_strictMono H hsm, fun y ↦ ?_⟩
   exact H.injective (by rw [Homeomorph.apply_symm_apply, hper, Homeomorph.apply_symm_apply])
+
 /-- `HasDegNegOneLift` is preserved by inversion `Homeomorph.symm`. -/
 theorem hasDegNegOneLift_symm {h : UnitAddCircle ≃ₜ UnitAddCircle} (hh : HasDegNegOneLift h) :
     HasDegNegOneLift h.symm := by
@@ -99,6 +110,7 @@ theorem hasDegNegOneLift_symm {h : UnitAddCircle ≃ₜ UnitAddCircle} (hh : Has
   apply H.injective; have hstep := hper (H.symm y - 1)
   rw [sub_add_cancel, Homeomorph.apply_symm_apply] at hstep
   rw [Homeomorph.apply_symm_apply]; linarith
+
 /-- Precomposing with negation swaps degree-$-1$ and degree-$+1$ lifts. -/
 theorem hasDegNegOneLift_iff_hasDegPosOneLift_neg_trans (h : UnitAddCircle ≃ₜ UnitAddCircle) :
     HasDegNegOneLift h ↔ HasDegPosOneLift ((Homeomorph.neg UnitAddCircle).trans h) := by
@@ -119,9 +131,11 @@ theorem hasDegNegOneLift_iff_hasDegPosOneLift_neg_trans (h : UnitAddCircle ≃�
       rwa [AddCircle.coe_neg, neg_neg] at hx
     · change G (-(x + 1)) = G (-x) - 1
       have hstep := hper (-(x + 1)); rw [show -(x + 1) + 1 = -x by ring] at hstep; linarith
+
 /-- The identity homeomorphism on `UnitAddCircle` admits a degree-$+1$ lift. -/
 theorem hasDegPosOneLift_refl : HasDegPosOneLift (Homeomorph.refl UnitAddCircle) :=
   ⟨Homeomorph.refl ℝ, ⟨continuous_id, fun _ ↦ rfl⟩, strictMono_id, fun _ ↦ rfl⟩
+
 /-- Negation on `UnitAddCircle` admits a degree-$-1$ lift. -/
 theorem hasDegNegOneLift_neg : HasDegNegOneLift (Homeomorph.neg UnitAddCircle) :=
   ⟨Homeomorph.neg ℝ,
@@ -129,6 +143,7 @@ theorem hasDegNegOneLift_neg : HasDegNegOneLift (Homeomorph.neg UnitAddCircle) :
       change ((-x : ℝ) : UnitAddCircle) = -(x : UnitAddCircle)
       exact AddCircle.coe_neg (p := (1 : ℝ))⟩,
     fun _ _ hab ↦ neg_lt_neg hab, fun x ↦ by change -(x + 1) = -x - 1; ring⟩
+
 private lemma exists_homeomorph_lift_of_isCircleMapLift {h : UnitAddCircle ≃ₜ UnitAddCircle}
     {F : ℝ → ℝ} (hF : IsCircleMapLift F h) : ∃ H : ℝ ≃ₜ ℝ, ⇑H = F := by
   have hproj : ∀ x : ℝ, h (x : UnitAddCircle) = (F x : UnitAddCircle) :=
@@ -153,6 +168,7 @@ private lemma exists_homeomorph_lift_of_isCircleMapLift {h : UnitAddCircle ≃�
   have hright : RightInverse G' F := fun y ↦ by
     have hy := hd y; dsimp only [comp_apply, id_eq] at hy; rw [hd0, add_zero] at hy; exact hy
   exact ⟨⟨⟨F, G', hleft, hright⟩, hF.continuous_lift, hG'_cont⟩, rfl⟩
+
 /-- **Lift dichotomy for circle homeomorphisms.** Every homeomorphism
 $h : \mathbb{S}^1 \to \mathbb{S}^1$ admits a degree-$+1$ or a degree-$-1$ homeomorphic lift. -/
 theorem hasDegPosOneLift_or_hasDegNegOneLift (h : UnitAddCircle ≃ₜ UnitAddCircle) :
@@ -164,6 +180,7 @@ theorem hasDegPosOneLift_or_hasDegNegOneLift (h : UnitAddCircle ≃ₜ UnitAddCi
     (fun x ↦ (hHL.semiconj x).symm) with ⟨hsm, hper⟩ | ⟨hsa, hper⟩
   · exact Or.inl ⟨H, hHL, hsm, hper⟩
   · exact Or.inr ⟨H, hHL, hsa, hper⟩
+
 /-- No circle homeomorphism simultaneously admits both a degree-$+1$ lift and a degree-$-1$ lift. -/
 theorem not_hasDegPosOneLift_and_hasDegNegOneLift (h : UnitAddCircle ≃ₜ UnitAddCircle) :
     ¬ (HasDegPosOneLift h ∧ HasDegNegOneLift h) := by
@@ -174,16 +191,20 @@ theorem not_hasDegPosOneLift_and_hasDegNegOneLift (h : UnitAddCircle ≃ₜ Unit
   have hd2 : (-1 : ℤ) = circleLiftDegree H₂ :=
     eq_circleLiftDegree_of_map_add_one fun x ↦ by simpa [sub_eq_add_neg] using hper₂ x
   omega
+
 /-- Negative witness: `Homeomorph.refl UnitAddCircle` has no degree-$-1$ lift. -/
 theorem not_hasDegNegOneLift_refl : ¬ HasDegNegOneLift (Homeomorph.refl UnitAddCircle) :=
   fun hneg ↦ not_hasDegPosOneLift_and_hasDegNegOneLift _ ⟨hasDegPosOneLift_refl, hneg⟩
+
 /-- Negative witness: `Homeomorph.neg UnitAddCircle` has no degree-$+1$ lift. -/
 theorem not_hasDegPosOneLift_neg : ¬ HasDegPosOneLift (Homeomorph.neg UnitAddCircle) :=
   fun hpos ↦ not_hasDegPosOneLift_and_hasDegNegOneLift _ ⟨hpos, hasDegNegOneLift_neg⟩
+
 /-- Nontriviality witness: the identity and negation homeomorphisms of `UnitAddCircle` differ. -/
 theorem refl_ne_neg_unitAddCircle :
     Homeomorph.refl UnitAddCircle ≠ Homeomorph.neg UnitAddCircle :=
   fun heq ↦ not_hasDegPosOneLift_neg (heq ▸ hasDegPosOneLift_refl)
+
 /-- `HasDegPosOneLift h` holds iff `h` is an orientation-preserving circle homeomorphism. -/
 theorem hasDegPosOneLift_iff_isOrientationPreservingCircleHomeo
     (h : UnitAddCircle ≃ₜ UnitAddCircle) :
@@ -203,6 +224,7 @@ theorem hasDegPosOneLift_iff_isOrientationPreservingCircleHomeo
       have hdneg : (-1 : ℤ) = circleLiftDegree H :=
         eq_circleLiftDegree_of_map_add_one fun x ↦ by simpa [sub_eq_add_neg] using hper x
       omega
+
 /-- A strictly increasing homeomorphism $H : \mathbb{R} \to \mathbb{R}$ sends $(a, b)$ onto
 $(H(a), H(b))$ for all $a, b \in \mathbb{R}$. -/
 theorem image_Ioo_of_strictMono_homeomorph (H : ℝ ≃ₜ ℝ) (hsm : StrictMono H) (a b : ℝ) :
@@ -211,6 +233,7 @@ theorem image_Ioo_of_strictMono_homeomorph (H : ℝ ≃ₜ ℝ) (hsm : StrictMon
   refine ⟨fun ⟨_, ⟨hax, hxb⟩, hx⟩ ↦ hx ▸ ⟨hsm hax, hsm hxb⟩, fun ⟨hay, hyb⟩ ↦ ?_⟩
   exact ⟨H.symm y, ⟨by simpa only [Homeomorph.symm_apply_apply] using hsymm hay,
     by simpa only [Homeomorph.symm_apply_apply] using hsymm hyb⟩, H.apply_symm_apply y⟩
+
 /-- A strictly decreasing homeomorphism $H : \mathbb{R} \to \mathbb{R}$ sends $(a, b)$ onto
 $(H(b), H(a))$ for all $a, b \in \mathbb{R}$. -/
 theorem image_Ioo_of_strictAnti_homeomorph (H : ℝ ≃ₜ ℝ) (hsa : StrictAnti H) (a b : ℝ) :
@@ -219,21 +242,25 @@ theorem image_Ioo_of_strictAnti_homeomorph (H : ℝ ≃ₜ ℝ) (hsa : StrictAnt
   refine ⟨fun ⟨_, ⟨hax, hxb⟩, hx⟩ ↦ hx ▸ ⟨hsa hxb, hsa hax⟩, fun ⟨hby, hya⟩ ↦ ?_⟩
   exact ⟨H.symm y, ⟨by simpa only [Homeomorph.symm_apply_apply] using hsymm hya,
     by simpa only [Homeomorph.symm_apply_apply] using hsymm hby⟩, H.apply_symm_apply y⟩
+
 /-- Pulling back $\{v : g(v) = 0\}$ along a continuous lift $H$ of $h$. -/
 theorem preimage_zero_of_isCircleMapLift {H : ℝ → ℝ} {h : UnitAddCircle → UnitAddCircle}
     (hH : IsCircleMapLift H h) (g : CircleC1VectorField) :
     H ⁻¹' {v : ℝ | g v = 0} = {u : ℝ | g.toCircle (h (u : UnitAddCircle)) = 0} := by
   ext u; simp only [mem_preimage, mem_ofPred_eq, ← hH.semiconj u, g.toCircle_coe]
+
 /-- Pulling back $\{v : g(v) > 0\}$ along a continuous lift $H$ of $h$. -/
 theorem preimage_pos_of_isCircleMapLift {H : ℝ → ℝ} {h : UnitAddCircle → UnitAddCircle}
     (hH : IsCircleMapLift H h) (g : CircleC1VectorField) :
     H ⁻¹' {v : ℝ | 0 < g v} = {u : ℝ | 0 < g.toCircle (h (u : UnitAddCircle))} := by
   ext u; simp only [mem_preimage, mem_ofPred_eq, ← hH.semiconj u, g.toCircle_coe]
+
 /-- Pulling back $\{v : g(v) < 0\}$ along a continuous lift $H$ of $h$. -/
 theorem preimage_neg_of_isCircleMapLift {H : ℝ → ℝ} {h : UnitAddCircle → UnitAddCircle}
     (hH : IsCircleMapLift H h) (g : CircleC1VectorField) :
     H ⁻¹' {v : ℝ | g v < 0} = {u : ℝ | g.toCircle (h (u : UnitAddCircle)) < 0} := by
   ext u; simp only [mem_preimage, mem_ofPred_eq, ← hH.semiconj u, g.toCircle_coe]
+
 /-- Image of the circle zero set of $f \in C^1(\mathbb{S}^1)$ under a circle homeomorphism $h$. -/
 theorem image_circleZeroSet_eq_symm (h : UnitAddCircle ≃ₜ UnitAddCircle)
     (f : CircleC1VectorField) :
@@ -248,40 +275,50 @@ section ClampedUnitRamp
 
 /-- The clamped unit ramp $\rho_{a, b}(w) = \max(0, \min(1, (w - a) / (b - a)))$ on $\mathbb{R}$. -/
 noncomputable def clampedUnitRamp (a b w : ℝ) : ℝ := max 0 (min 1 ((w - a) / (b - a)))
+
 /-- Definitional equality for `Dynamics.clampedUnitRamp`. -/
 lemma clampedUnitRamp_def (a b : ℝ) :
     clampedUnitRamp a b = fun w ↦ max 0 (min 1 ((w - a) / (b - a))) := rfl
+
 /-- Pointwise evaluation of `Dynamics.clampedUnitRamp`. -/
 @[simp, grind =] lemma clampedUnitRamp_apply (a b w : ℝ) :
     clampedUnitRamp a b w = max 0 (min 1 ((w - a) / (b - a))) := rfl
+
 /-- Lower bound $0 \le \rho_{a, b}(w)$ for all $a, b, w \in \mathbb{R}$. -/
 lemma clampedUnitRamp_nonneg (a b w : ℝ) : 0 ≤ clampedUnitRamp a b w := le_max_left 0 _
+
 /-- Upper bound $\rho_{a, b}(w) \le 1$ for all $a, b, w \in \mathbb{R}$. -/
 lemma clampedUnitRamp_le_one (a b w : ℝ) : clampedUnitRamp a b w ≤ 1 :=
   max_le zero_le_one (min_le_left 1 _)
+
 /-- Interval containment $\rho_{a, b}(w) \in [0, 1]$ for all $a, b, w \in \mathbb{R}$. -/
 lemma clampedUnitRamp_mem_Icc (a b w : ℝ) : clampedUnitRamp a b w ∈ Icc (0 : ℝ) 1 :=
   ⟨clampedUnitRamp_nonneg a b w, clampedUnitRamp_le_one a b w⟩
+
 /-- Whenever $a < b$ and $w \le a$, $\rho_{a, b}(w) = 0$. -/
 lemma clampedUnitRamp_eq_zero_of_le {a b w : ℝ} (hab : a < b) (hw : w ≤ a) :
     clampedUnitRamp a b w = 0 := by
   have hle : (w - a) / (b - a) ≤ 0 :=
     div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hw) (sub_pos.mpr hab).le
   rw [clampedUnitRamp_apply, min_eq_right (hle.trans zero_le_one), max_eq_left hle]
+
 /-- Whenever $a < b$ and $b \le w$, $\rho_{a, b}(w) = 1$. -/
 lemma clampedUnitRamp_eq_one_of_le {a b w : ℝ} (hab : a < b) (hw : b ≤ w) :
     clampedUnitRamp a b w = 1 := by
   have hge : 1 ≤ (w - a) / (b - a) := (one_le_div (sub_pos.mpr hab)).mpr (by linarith)
   rw [clampedUnitRamp_apply, min_eq_left hge, max_eq_right zero_le_one]
+
 /-- Whenever $a < b$ and $w \in [a, b]$, $\rho_{a, b}(w) = (w - a) / (b - a)$. -/
 lemma clampedUnitRamp_eq_div_of_mem_Icc {a b w : ℝ} (hab : a < b) (hw : w ∈ Icc a b) :
     clampedUnitRamp a b w = (w - a) / (b - a) := by
   have hpos := sub_pos.mpr hab
   rw [clampedUnitRamp_apply, min_eq_right ((div_le_one hpos).mpr (by linarith [hw.2])),
     max_eq_right (div_nonneg (sub_nonneg.mpr hw.1) hpos.le)]
+
 /-- Continuity of `clampedUnitRamp a b` on $\mathbb{R}$. -/
 lemma continuous_clampedUnitRamp (a b : ℝ) : Continuous (clampedUnitRamp a b) :=
   continuous_const.max (continuous_const.min ((continuous_id.sub continuous_const).div_const _))
+
 /-- Monotonicity of `clampedUnitRamp a b` on $\mathbb{R}$ whenever $a < b$. -/
 lemma monotone_clampedUnitRamp {a b : ℝ} (hab : a < b) : Monotone (clampedUnitRamp a b) :=
   fun _ _ huv ↦ max_le_max_left 0 (min_le_min_left 1
@@ -297,16 +334,19 @@ with $n$-tuples $x, y : \mathrm{Fin}\, n \to \mathbb{R}$ ($n \ge 1$). -/
 noncomputable def plCircleBase (x y : Fin n → ℝ) (w : ℝ) : ℝ :=
   y ⟨0, NeZero.pos n⟩ + ∑ k : Fin n, (extCircleNodes y k.succ - extCircleNodes y k.castSucc) *
     clampedUnitRamp (extCircleNodes x k.castSucc) (extCircleNodes x k.succ) w
+
 /-- Definitional equality for `Dynamics.plCircleBase`. -/
 lemma plCircleBase_def (x y : Fin n → ℝ) :
     plCircleBase x y = fun w ↦ y ⟨0, NeZero.pos n⟩ + ∑ k : Fin n,
       (extCircleNodes y k.succ - extCircleNodes y k.castSucc) *
         clampedUnitRamp (extCircleNodes x k.castSucc) (extCircleNodes x k.succ) w := rfl
+
 /-- Pointwise evaluation of `Dynamics.plCircleBase`. -/
 @[simp, grind =] lemma plCircleBase_apply (x y : Fin n → ℝ) (w : ℝ) :
     plCircleBase x y w = y ⟨0, NeZero.pos n⟩ + ∑ k : Fin n,
       (extCircleNodes y k.succ - extCircleNodes y k.castSucc) *
         clampedUnitRamp (extCircleNodes x k.castSucc) (extCircleNodes x k.succ) w := rfl
+
 /-- For every $x, y : \mathrm{Fin}\, n \to \mathbb{R}$ ($n \ge 1$), `plCircleBase x y` is
 continuous on $\mathbb{R}$. -/
 theorem continuous_plCircleBase (x y : Fin n → ℝ) : Continuous (plCircleBase x y) := by
@@ -321,6 +361,7 @@ theorem continuous_plCircleBase (x y : Fin n → ℝ) : Continuous (plCircleBase
       simp_rw [Finset.sum_insert ha]
       exact (continuous_const.mul (continuous_clampedUnitRamp _ _)).add ih
   exact hsum Finset.univ
+
 private lemma sum_extCircleNodes_sub_lt (y : Fin n → ℝ) (k : Fin n) :
     y ⟨0, NeZero.pos n⟩ + ∑ j ∈ Finset.univ.filter (· < k),
       (extCircleNodes y j.succ - extCircleNodes y j.castSucc) = extCircleNodes y k.castSucc := by
@@ -386,6 +427,7 @@ theorem plCircleBase_eq_affine_of_mem_Icc (k : Fin n) {w : ℝ}
   dsimp only [f]
   rw [clampedUnitRamp_eq_div_of_mem_Icc (hsmX (Fin.castSucc_lt_succ (i := k))) hw]
   linarith [sum_extCircleNodes_sub_lt y k]
+
 /-- `plCircleBase x y` maps every extended node $\hat{x}_m$ ($0 \le m \le n$) to $\hat{y}_m$. -/
 theorem plCircleBase_extCircleNodes (m : Fin (n + 1)) :
     plCircleBase x y (extCircleNodes x m) = extCircleNodes y m := by
@@ -403,9 +445,11 @@ theorem plCircleBase_extCircleNodes (m : Fin (n + 1)) :
       rw [hkn]; exact ⟨(hsmX (hkn ▸ Fin.castSucc_lt_succ (i := kn))).le, le_rfl⟩
     rw [plCircleBase_eq_affine_of_mem_Icc y hx hx_span kn hw, ← hkn,
       div_self (extCircleNodes_step_pos hx hx_span kn).ne', mul_one, add_sub_cancel]
+
 /-- `plCircleBase x y` maps every node $x_i$ ($0 \le i < n$) to $y_i$. -/
 theorem plCircleBase_node (i : Fin n) : plCircleBase x y (x i) = y i := by
   simpa only [extCircleNodes_castSucc] using plCircleBase_extCircleNodes y hx hx_span i.castSucc
+
 private lemma plCircleBase_add_one :
     plCircleBase x y (x ⟨0, NeZero.pos n⟩ + 1) = y ⟨0, NeZero.pos n⟩ + 1 := by
   simpa only [extCircleNodes_last] using plCircleBase_extCircleNodes y hx hx_span (Fin.last n)
@@ -451,6 +495,7 @@ theorem strictMonoOn_plCircleBase :
           exact div_lt_div_of_pos_right (sub_lt_sub_right hab _) (sub_pos.mpr hstep)
       _ ≤ ρ v := hmono (min_le_left _ _)
   linarith
+
 /-- For $w \in [x_0, x_0 + 1]$, `plCircleBase x y w ∈ [y_0, y_0 + 1]`. -/
 theorem plCircleBase_mem_Icc {w : ℝ}
     (hw : w ∈ Icc (x ⟨0, NeZero.pos n⟩) (x ⟨0, NeZero.pos n⟩ + 1)) :
@@ -458,6 +503,7 @@ theorem plCircleBase_mem_Icc {w : ℝ}
   have hmono := (strictMonoOn_plCircleBase hx hx_span hy hy_span).monotoneOn
   exact ⟨plCircleBase_node y hx hx_span ⟨0, NeZero.pos n⟩ ▸ hmono ⟨le_rfl, by linarith⟩ hw hw.1,
     plCircleBase_add_one y hx hx_span ▸ hmono hw ⟨by linarith, le_rfl⟩ hw.2⟩
+
 /-- For $w \in [x_0, x_0 + 1)$, `plCircleBase x y w ∈ [y_0, y_0 + 1)`. -/
 theorem plCircleBase_mem_Ico {w : ℝ}
     (hw : w ∈ Ico (x ⟨0, NeZero.pos n⟩) (x ⟨0, NeZero.pos n⟩ + 1)) :
@@ -465,6 +511,7 @@ theorem plCircleBase_mem_Ico {w : ℝ}
   ⟨(plCircleBase_mem_Icc hx hx_span hy hy_span ⟨hw.1, hw.2.le⟩).1,
     plCircleBase_add_one y hx hx_span ▸
       strictMonoOn_plCircleBase hx hx_span hy hy_span ⟨hw.1, hw.2.le⟩ ⟨by linarith, le_rfl⟩ hw.2⟩
+
 /-- On $[x_0, x_0 + 1]$, `plCircleBase y x` is a left inverse to `plCircleBase x y`. -/
 theorem plCircleBase_comp_symm {w : ℝ}
     (hw : w ∈ Icc (x ⟨0, NeZero.pos n⟩) (x ⟨0, NeZero.pos n⟩ + 1)) :
@@ -490,31 +537,37 @@ variable {n : ℕ} [NeZero n]
 noncomputable def plCircleLift (x y : Fin n → ℝ) (u : ℝ) : ℝ :=
   plCircleBase x y (x ⟨0, NeZero.pos n⟩ + Int.fract (u - x ⟨0, NeZero.pos n⟩)) +
     ⌊u - x ⟨0, NeZero.pos n⟩⌋
+
 /-- Definitional equality for `Dynamics.plCircleLift`. -/
 lemma plCircleLift_def (x y : Fin n → ℝ) :
     plCircleLift x y = fun u ↦
       plCircleBase x y (x ⟨0, NeZero.pos n⟩ + Int.fract (u - x ⟨0, NeZero.pos n⟩)) +
         ⌊u - x ⟨0, NeZero.pos n⟩⌋ := rfl
+
 /-- Pointwise evaluation of `Dynamics.plCircleLift`. -/
 @[simp, grind =] lemma plCircleLift_apply (x y : Fin n → ℝ) (u : ℝ) :
     plCircleLift x y u =
       plCircleBase x y (x ⟨0, NeZero.pos n⟩ + Int.fract (u - x ⟨0, NeZero.pos n⟩)) +
         ⌊u - x ⟨0, NeZero.pos n⟩⌋ := rfl
+
 private lemma add_fract_sub_mem_Ico (x : Fin n → ℝ) (u : ℝ) :
     x ⟨0, NeZero.pos n⟩ + Int.fract (u - x ⟨0, NeZero.pos n⟩) ∈
       Ico (x ⟨0, NeZero.pos n⟩) (x ⟨0, NeZero.pos n⟩ + 1) :=
   ⟨by linarith [Int.fract_nonneg (u - x ⟨0, NeZero.pos n⟩)],
     by linarith [Int.fract_lt_one (u - x ⟨0, NeZero.pos n⟩)]⟩
+
 /-- Integer shift property $L_{x, y}(u + m) = L_{x, y}(u) + m$ for all $m \in \mathbb{Z}$. -/
 theorem plCircleLift_add_int (x y : Fin n → ℝ) (u : ℝ) (m : ℤ) :
     plCircleLift x y (u + m) = plCircleLift x y u + m := by
   rw [plCircleLift_apply, plCircleLift_apply]
   have hsub : u + (m : ℝ) - x ⟨0, NeZero.pos n⟩ = (u - x ⟨0, NeZero.pos n⟩) + m := by ring
   rw [hsub, Int.fract_add_intCast, Int.floor_add_intCast]; push_cast; ring
+
 /-- Unit shift property $L_{x, y}(u + 1) = L_{x, y}(u) + 1$ for all $u \in \mathbb{R}$. -/
 theorem plCircleLift_add_one (x y : Fin n → ℝ) (u : ℝ) :
     plCircleLift x y (u + 1) = plCircleLift x y u + 1 := by
   simpa only [Int.cast_one] using plCircleLift_add_int x y u 1
+
 /-- On $[x_0, x_0 + 1)$, `plCircleLift x y` agrees unconditionally with `plCircleBase x y`. -/
 theorem plCircleLift_eq_plCircleBase_of_mem_Ico (x y : Fin n → ℝ) {u : ℝ}
     (hu : u ∈ Ico (x ⟨0, NeZero.pos n⟩) (x ⟨0, NeZero.pos n⟩ + 1)) :
@@ -537,6 +590,7 @@ theorem plCircleLift_eq_plCircleBase_of_mem_Icc {u : ℝ}
   · rw [plCircleLift_add_one, plCircleLift_eq_plCircleBase_of_mem_Ico x y ⟨le_rfl, by linarith⟩,
       plCircleBase_node y hx hx_span ⟨0, NeZero.pos n⟩, plCircleBase_add_one y hx hx_span]
   · exact plCircleLift_eq_plCircleBase_of_mem_Ico x y ⟨hu.1, hlt⟩
+
 /-- `plCircleLift x y` maps every extended node $\hat{x}_m$ ($0 \le m \le n$) to $\hat{y}_m$. -/
 theorem plCircleLift_extCircleNodes (m : Fin (n + 1)) :
     plCircleLift x y (extCircleNodes x m) = extCircleNodes y m := by
@@ -546,9 +600,11 @@ theorem plCircleLift_extCircleNodes (m : Fin (n + 1)) :
     exact ⟨hsmX.monotone (Fin.zero_le m), hsmX.monotone (Fin.le_last m)⟩
   rw [plCircleLift_eq_plCircleBase_of_mem_Icc y hx hx_span hmem,
     plCircleBase_extCircleNodes y hx hx_span m]
+
 /-- `plCircleLift x y` maps every node $x_i$ ($0 \le i < n$) to $y_i$. -/
 theorem plCircleLift_node (i : Fin n) : plCircleLift x y (x i) = y i := by
   simpa only [extCircleNodes_castSucc] using plCircleLift_extCircleNodes y hx hx_span i.castSucc
+
 /-- `plCircleLift x y` is continuous on $\mathbb{R}$. -/
 theorem continuous_plCircleLift : Continuous (plCircleLift x y) := by
   let x₀ := x ⟨0, NeZero.pos n⟩
@@ -599,6 +655,7 @@ theorem strictMono_plCircleLift : StrictMono (plCircleLift x y) := by
   · have hstep : (⌊u - x₀⌋ : ℝ) + 1 ≤ ⌊v - x₀⌋ := by exact_mod_cast Int.add_one_le_iff.mpr hlt
     linarith [(plCircleBase_mem_Ico hx hx_span hy hy_span hu_mem).2,
       (plCircleBase_mem_Ico hx hx_span hy hy_span hv_mem).1]
+
 /-- `plCircleLift y x` is the inverse of `plCircleLift x y` on $\mathbb{R}$. -/
 theorem plCircleLift_comp_symm (u : ℝ) : plCircleLift y x (plCircleLift x y u) = u := by
   set w := x ⟨0, NeZero.pos n⟩ + Int.fract (u - x ⟨0, NeZero.pos n⟩)
@@ -636,16 +693,20 @@ noncomputable def plCircleLiftHomeomorph : ℝ ≃ₜ ℝ where
   right_inv := plCircleLift_comp_symm hy hy_span hx hx_span
   continuous_toFun := continuous_plCircleLift y hx hx_span
   continuous_invFun := continuous_plCircleLift x hy hy_span
+
 /-- Definitional equality for `Dynamics.plCircleLiftHomeomorph`. -/
 lemma plCircleLiftHomeomorph_def :
     ⇑(plCircleLiftHomeomorph x y hx hx_span hy hy_span) = plCircleLift x y := rfl
+
 /-- Pointwise evaluation of `Dynamics.plCircleLiftHomeomorph`. -/
 @[simp, grind =] lemma plCircleLiftHomeomorph_apply (u : ℝ) :
     plCircleLiftHomeomorph x y hx hx_span hy hy_span u = plCircleLift x y u := rfl
+
 /-- Inverse of `plCircleLiftHomeomorph x y` is `plCircleLiftHomeomorph y x`. -/
 @[simp, grind =] lemma plCircleLiftHomeomorph_symm :
     (plCircleLiftHomeomorph x y hx hx_span hy hy_span).symm =
       plCircleLiftHomeomorph y x hy hy_span hx hx_span := rfl
+
 /-- Orientation-preserving piecewise-linear circle homeomorphism `UnitAddCircle ≃ₜ UnitAddCircle`
 interpolating cyclic node tuples $x$ and $y$ via `AddCircle.homeomorphOfLift`. -/
 noncomputable def piecewiseLinearCircleHomeomorph : UnitAddCircle ≃ₜ UnitAddCircle :=
@@ -653,6 +714,7 @@ noncomputable def piecewiseLinearCircleHomeomorph : UnitAddCircle ≃ₜ UnitAdd
   AddCircle.homeomorphOfLift (T := 1) (periodic_coe_plCircleLift x y).lift
     (strictMono_plCircleLift hx hx_span hy hy_span) (continuous_plCircleLift y hx hx_span)
     (plCircleLift_add_one x y) fun u ↦ (periodic_coe_plCircleLift x y).lift_coe u
+
 /-- Definitional equality for `Dynamics.piecewiseLinearCircleHomeomorph`. -/
 lemma piecewiseLinearCircleHomeomorph_def :
     ⇑(piecewiseLinearCircleHomeomorph x y hx hx_span hy hy_span) =
@@ -661,11 +723,13 @@ lemma piecewiseLinearCircleHomeomorph_def :
   exact AddCircle.coe_homeomorphOfLift (T := 1) (strictMono_plCircleLift hx hx_span hy hy_span)
     (continuous_plCircleLift y hx hx_span) (plCircleLift_add_one x y)
     fun u ↦ (periodic_coe_plCircleLift x y).lift_coe u
+
 /-- Evaluation of `piecewiseLinearCircleHomeomorph` on `(u : UnitAddCircle)`. -/
 @[simp, grind =] lemma piecewiseLinearCircleHomeomorph_coe (u : ℝ) :
     piecewiseLinearCircleHomeomorph x y hx hx_span hy hy_span (u : UnitAddCircle) =
       (plCircleLift x y u : UnitAddCircle) := by
   rw [piecewiseLinearCircleHomeomorph_def]; exact (periodic_coe_plCircleLift x y).lift_coe u
+
 /-- Inverse of `piecewiseLinearCircleHomeomorph x y` is `piecewiseLinearCircleHomeomorph y x`. -/
 @[simp, grind =] lemma piecewiseLinearCircleHomeomorph_symm :
     (piecewiseLinearCircleHomeomorph x y hx hx_span hy hy_span).symm =
@@ -687,24 +751,29 @@ variable (hy_span : y ⟨n - 1, Nat.sub_lt (NeZero.pos n) zero_lt_one⟩ < y ⟨
 theorem strictMono_plCircleLiftHomeomorph :
     StrictMono (plCircleLiftHomeomorph x y hx hx_span hy hy_span) :=
   strictMono_plCircleLift hx hx_span hy hy_span
+
 /-- Unit shift equivariance for `plCircleLiftHomeomorph`. -/
 theorem plCircleLiftHomeomorph_add_one (u : ℝ) :
     plCircleLiftHomeomorph x y hx hx_span hy hy_span (u + 1) =
       plCircleLiftHomeomorph x y hx hx_span hy hy_span u + 1 :=
   plCircleLift_add_one x y u
+
 /-- Integer shift equivariance for `plCircleLiftHomeomorph`. -/
 theorem plCircleLiftHomeomorph_add_int (u : ℝ) (m : ℤ) :
     plCircleLiftHomeomorph x y hx hx_span hy hy_span (u + m) =
       plCircleLiftHomeomorph x y hx hx_span hy hy_span u + m :=
   plCircleLift_add_int x y u m
+
 /-- Node interpolation for `plCircleLiftHomeomorph`: $H(x_i) = y_i$. -/
 theorem plCircleLiftHomeomorph_node (i : Fin n) :
     plCircleLiftHomeomorph x y hx hx_span hy hy_span (x i) = y i :=
   plCircleLift_node y hx hx_span i
+
 /-- Extended node interpolation for `plCircleLiftHomeomorph`: $H(\hat{x}_m) = \hat{y}_m$. -/
 theorem plCircleLiftHomeomorph_extCircleNodes (m : Fin (n + 1)) :
     plCircleLiftHomeomorph x y hx hx_span hy hy_span (extCircleNodes x m) = extCircleNodes y m :=
   plCircleLift_extCircleNodes y hx hx_span m
+
 /-- `plCircleLiftHomeomorph` maps $(\hat{x}_k, \hat{x}_{k+1})$ onto $(\hat{y}_k, \hat{y}_{k+1})$. -/
 theorem plCircleLiftHomeomorph_image_Ioo (k : Fin n) :
     plCircleLiftHomeomorph x y hx hx_span hy hy_span ''
@@ -714,17 +783,20 @@ theorem plCircleLiftHomeomorph_image_Ioo (k : Fin n) :
   rw [image_Ioo_of_strictMono_homeomorph _ hsm,
     plCircleLiftHomeomorph_extCircleNodes hx hx_span hy hy_span,
     plCircleLiftHomeomorph_extCircleNodes hx hx_span hy hy_span]
+
 /-- Circle node interpolation: `piecewiseLinearCircleHomeomorph` maps $e(x_i)$ to $e(y_i)$. -/
 theorem piecewiseLinearCircleHomeomorph_node (i : Fin n) :
     piecewiseLinearCircleHomeomorph x y hx hx_span hy hy_span (x i : UnitAddCircle) =
       (y i : UnitAddCircle) := by
   rw [piecewiseLinearCircleHomeomorph_coe, plCircleLift_node y hx hx_span i]
+
 /-- `plCircleLift x y` is a continuous lift of `piecewiseLinearCircleHomeomorph x y`. -/
 theorem isCircleMapLift_plCircleLift :
     IsCircleMapLift (plCircleLift x y)
       (piecewiseLinearCircleHomeomorph x y hx hx_span hy hy_span) :=
   ⟨continuous_plCircleLift y hx hx_span,
     fun u ↦ (piecewiseLinearCircleHomeomorph_coe x y hx hx_span hy hy_span u).symm⟩
+
 /-- `piecewiseLinearCircleHomeomorph` admits a degree-$+1$ lift. -/
 theorem hasDegPosOneLift_piecewiseLinearCircleHomeomorph :
     HasDegPosOneLift (piecewiseLinearCircleHomeomorph x y hx hx_span hy hy_span) :=
@@ -732,6 +804,7 @@ theorem hasDegPosOneLift_piecewiseLinearCircleHomeomorph :
     isCircleMapLift_plCircleLift hx hx_span hy hy_span,
     strictMono_plCircleLiftHomeomorph hx hx_span hy hy_span,
     plCircleLiftHomeomorph_add_one hx hx_span hy hy_span⟩
+
 /-- `piecewiseLinearCircleHomeomorph` is an orientation-preserving circle homeomorphism. -/
 theorem isOrientationPreservingCircleHomeo_piecewiseLinearCircleHomeomorph :
     IsOrientationPreservingCircleHomeo

@@ -141,15 +141,18 @@ theorem closedBallIsoOfAdjClosed_def (f : G ↪g H)
     (v : G.closedBallFinset x r) :
     closedBallIsoOfAdjClosed f hclosed x r v =
       ⟨f v.1, (mem_closedBallFinset_iff_of_adj_closed f hclosed).mpr v.2⟩ := rfl
+
 @[simp↓, grind =] theorem closedBallIsoOfAdjClosed_apply (f : G ↪g H)
     (hclosed : ∀ u v, H.Adj (f u) v → ∃ w, f w = v) (x : V) (r : ℕ)
     (v : G.closedBallFinset x r) :
     (closedBallIsoOfAdjClosed f hclosed x r v : W) = f v.1 := rfl
+
 /-- `PaperLib.SimpleGraph.Embedding.closedBallIsoOfAdjClosed` maps the ball center `x` to `f x`. -/
 theorem closedBallIsoOfAdjClosed_center (f : G ↪g H)
     (hclosed : ∀ u v, H.Adj (f u) v → ∃ w, f w = v) (x : V) (r : ℕ) :
     closedBallIsoOfAdjClosed f hclosed x r ⟨x, G.self_mem_closedBallFinset x r⟩ =
       ⟨f x, H.self_mem_closedBallFinset (f x) r⟩ := rfl
+
 @[simp↓, grind =] theorem closedBallIsoOfAdjClosed_symm_apply (f : G ↪g H)
     (hclosed : ∀ u v, H.Adj (f u) v → ∃ w, f w = v) (x : V) (r : ℕ) {y : V}
     (hy : f y ∈ (H.closedBallFinset (f x) r : Set W)) :
@@ -157,6 +160,7 @@ theorem closedBallIsoOfAdjClosed_center (f : G ↪g H)
   f.injective ((closedBallIsoOfAdjClosed_apply f hclosed x r _).symm.trans
     (congrArg Subtype.val
       ((closedBallIsoOfAdjClosed f hclosed x r).apply_symm_apply ⟨f y, hy⟩)))
+
 /-- The inverse of `PaperLib.SimpleGraph.Embedding.closedBallIsoOfAdjClosed` maps `f x` back to
 `x`. -/
 theorem closedBallIsoOfAdjClosed_symm_center (f : G ↪g H)
@@ -191,36 +195,48 @@ namespace FiniteGraph
 /-- Package a `SimpleGraph V` over a finite vertex type as a `FiniteGraph`. -/
 @[expose] def ofSimpleGraph {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : FiniteGraph := ⟨V, G⟩
+
 theorem ofSimpleGraph_def {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : ofSimpleGraph G = ⟨V, G⟩ := rfl
+
 /-- Number of vertices of a `FiniteGraph`. -/
 @[expose] def card (G : FiniteGraph) : ℕ := Fintype.card G.V
+
 theorem card_def (G : FiniteGraph) : G.card = Fintype.card G.V := rfl
+
 @[simp, grind =] theorem card_ofSimpleGraph {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] : (ofSimpleGraph G).card = Fintype.card V := rfl
+
 /-- Two `FiniteGraph`s are isomorphic when there is a graph isomorphism
 `G₁.graph ≃g G₂.graph`. -/
 @[expose] def IsIso (G₁ G₂ : FiniteGraph) : Prop := Nonempty (G₁.graph ≃g G₂.graph)
 
 theorem isIso_def (G₁ G₂ : FiniteGraph) :
     G₁.IsIso G₂ = Nonempty (G₁.graph ≃g G₂.graph) := rfl
+
 @[simp, grind =] theorem isIso_iff {G₁ G₂ : FiniteGraph} :
     G₁.IsIso G₂ ↔ Nonempty (G₁.graph ≃g G₂.graph) := Iff.rfl
+
 /-- Lift an explicit graph isomorphism `G₁.graph ≃g G₂.graph` to `G₁.IsIso G₂`. -/
 theorem IsIso.of_iso {G₁ G₂ : FiniteGraph} (e : G₁.graph ≃g G₂.graph) :
     G₁.IsIso G₂ := ⟨e⟩
+
 /-- Reflexivity of `PaperLib.SimpleGraph.FiniteGraph.IsIso`. -/
 @[refl] theorem IsIso.refl (G : FiniteGraph) : G.IsIso G := ⟨Iso.refl⟩
+
 /-- Symmetry of `PaperLib.SimpleGraph.FiniteGraph.IsIso`. -/
 @[symm] theorem IsIso.symm {G₁ G₂ : FiniteGraph} (h : G₁.IsIso G₂) : G₂.IsIso G₁ :=
   h.elim fun e ↦ ⟨e.symm⟩
+
 /-- Transitivity of `PaperLib.SimpleGraph.FiniteGraph.IsIso`. -/
 @[trans] theorem IsIso.trans {G₁ G₂ G₃ : FiniteGraph} (h₁ : G₁.IsIso G₂)
     (h₂ : G₂.IsIso G₃) : G₁.IsIso G₃ :=
   h₁.elim fun e₁ ↦ h₂.elim fun e₂ ↦ ⟨e₁.trans e₂⟩
+
 /-- `PaperLib.SimpleGraph.FiniteGraph.IsIso` is an equivalence relation on `FiniteGraph`. -/
 theorem IsIso.equivalence : Equivalence IsIso :=
   ⟨IsIso.refl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- Isomorphic finite graphs have equal vertex counts. -/
 theorem IsIso.card_eq {G₁ G₂ : FiniteGraph} (h : G₁.IsIso G₂) : G₁.card = G₂.card :=
   h.elim fun e ↦ e.card_eq
@@ -232,20 +248,26 @@ has degree at most `D`. -/
 
 theorem isBoundedDegree_def (D : ℕ) (G : FiniteGraph) :
     IsBoundedDegree D G = (Nonempty G.V ∧ ∀ v : G.V, G.graph.degree v ≤ D) := rfl
+
 @[grind =] theorem isBoundedDegree_iff {D : ℕ} {G : FiniteGraph} :
     IsBoundedDegree D G ↔ Nonempty G.V ∧ ∀ v : G.V, G.graph.degree v ≤ D := Iff.rfl
+
 /-- A bounded-degree `FiniteGraph` has a nonempty vertex type. -/
 theorem IsBoundedDegree.nonempty {D : ℕ} {G : FiniteGraph} (h : IsBoundedDegree D G) :
     Nonempty G.V := h.1
+
 /-- A bounded-degree `FiniteGraph` has positive cardinality. -/
 theorem IsBoundedDegree.card_pos {D : ℕ} {G : FiniteGraph} (h : IsBoundedDegree D G) :
     0 < G.card := Fintype.card_pos_iff.mpr h.1
+
 /-- Every vertex of a `D`-bounded-degree `FiniteGraph` has degree at most `D`. -/
 theorem IsBoundedDegree.degree_le {D : ℕ} {G : FiniteGraph} (h : IsBoundedDegree D G) (v : G.V) :
     G.graph.degree v ≤ D := h.2 v
+
 /-- Degree bounds are monotone upward in `D`. -/
 theorem IsBoundedDegree.mono {D₁ D₂ : ℕ} {G : FiniteGraph} (h : IsBoundedDegree D₁ G)
     (hD : D₁ ≤ D₂) : IsBoundedDegree D₂ G := ⟨h.1, fun v ↦ (h.2 v).trans hD⟩
+
 /-- Bounded degree is invariant under `FiniteGraph.IsIso`. -/
 theorem IsIso.isBoundedDegree_iff {G₁ G₂ : FiniteGraph} (hiso : G₁.IsIso G₂) (D : ℕ) :
     IsBoundedDegree D G₁ ↔ IsBoundedDegree D G₂ := by
@@ -291,15 +313,20 @@ instance instDecidableRelDisjUnionGraphAdj (G₁ G₂ : FiniteGraph) :
 
 theorem disjUnion_def (G₁ G₂ : FiniteGraph) :
     G₁.disjUnion G₂ = ⟨G₁.V ⊕ G₂.V, disjUnionGraph G₁ G₂⟩ := rfl
+
 @[simp, grind =] theorem card_disjUnion (G₁ G₂ : FiniteGraph) :
     (G₁.disjUnion G₂).card = G₁.card + G₂.card := Fintype.card_sum
+
 @[simp↓, grind =] theorem disjUnion_adj_inl_inl (G₁ G₂ : FiniteGraph) (u v : G₁.V) :
     (G₁.disjUnion G₂).graph.Adj (.inl u) (.inl v) ↔ G₁.graph.Adj u v := sum_adj_inl
+
 @[simp↓, grind =] theorem disjUnion_adj_inr_inr (G₁ G₂ : FiniteGraph) (u v : G₂.V) :
     (G₁.disjUnion G₂).graph.Adj (.inr u) (.inr v) ↔ G₂.graph.Adj u v := sum_adj_inr
+
 @[simp↓, grind .] theorem not_disjUnion_adj_inl_inr (G₁ G₂ : FiniteGraph)
     (u : G₁.V) (v : G₂.V) :
     ¬ (G₁.disjUnion G₂).graph.Adj (.inl u) (.inr v) := not_adj_sum_inl_inr u v
+
 @[simp↓, grind .] theorem not_disjUnion_adj_inr_inl (G₁ G₂ : FiniteGraph)
     (u : G₂.V) (v : G₁.V) :
     ¬ (G₁.disjUnion G₂).graph.Adj (.inr u) (.inl v) := by simp [disjUnionGraph]
@@ -333,11 +360,14 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 theorem sigma_def (G : ι → FiniteGraph) :
     FiniteGraph.sigma G = ⟨Σ i, (G i).V, sigmaGraph G⟩ := rfl
+
 @[simp, grind =] theorem card_sigma (G : ι → FiniteGraph) :
     (FiniteGraph.sigma G).card = ∑ i : ι, (G i).card := Fintype.card_sigma
+
 @[simp↓, grind =] theorem sigma_adj_mk_mk (G : ι → FiniteGraph) (i : ι) (u v : (G i).V) :
     (FiniteGraph.sigma G).graph.Adj ⟨i, u⟩ ⟨i, v⟩ ↔ (G i).graph.Adj u v :=
   ⟨fun ⟨_, hadj⟩ ↦ hadj, fun hadj ↦ ⟨rfl, hadj⟩⟩
+
 @[simp↓, grind .] theorem not_sigma_adj_of_ne (G : ι → FiniteGraph) {i j : ι} (hij : i ≠ j)
     (u : (G i).V) (v : (G j).V) :
     ¬ (FiniteGraph.sigma G).graph.Adj ⟨i, u⟩ ⟨j, v⟩ := fun ⟨h, _⟩ ↦ hij h
@@ -353,6 +383,7 @@ end Sigma
 theorem finsetDisjUnion_def {α : Type*} (S : Finset α) (G : α → FiniteGraph) :
     finsetDisjUnion S G =
       FiniteGraph.sigma fun i : Fin S.card ↦ G (S.equivFin.symm i).1 := rfl
+
 @[simp, grind =] theorem card_finsetDisjUnion {α : Type*} (S : Finset α)
     (G : α → FiniteGraph) :
     (finsetDisjUnion S G).card = ∑ x ∈ S, (G x).card := by
@@ -380,9 +411,11 @@ instance instDecidableRelReplicateGraphAdj (k : ℕ) (G : FiniteGraph) :
 
 theorem replicate_def (k : ℕ) (G : FiniteGraph) :
     replicate k G = ⟨Fin k × G.V, replicateGraph k G⟩ := rfl
+
 @[simp, grind =] theorem card_replicate (k : ℕ) (G : FiniteGraph) :
     (replicate k G).card = k * G.card := by
   rw [card_def, replicate_def]; simp [card_def]
+
 @[simp↓, grind =] theorem replicate_adj (k : ℕ) (G : FiniteGraph) (u v : Fin k × G.V) :
     (replicate k G).graph.Adj u v ↔ u.1 = v.1 ∧ G.graph.Adj u.2 v.2 := Iff.rfl
 
@@ -396,8 +429,10 @@ theorem replicate_def (k : ℕ) (G : FiniteGraph) :
 
 theorem disjUnionInlEmb_def (G₁ G₂ : FiniteGraph) (v : G₁.V) :
     disjUnionInlEmb G₁ G₂ v = .inl v := rfl
+
 @[simp↓, grind =] theorem disjUnionInlEmb_apply (G₁ G₂ : FiniteGraph) (v : G₁.V) :
     disjUnionInlEmb G₁ G₂ v = .inl v := rfl
+
 /-- `disjUnionInlEmb G₁ G₂` is adjacency-closed in `G₁.disjUnion G₂`. -/
 theorem disjUnionInlEmb_adj_closed (G₁ G₂ : FiniteGraph) :
     ∀ u v, (G₁.disjUnion G₂).graph.Adj (disjUnionInlEmb G₁ G₂ u) v →
@@ -413,8 +448,10 @@ theorem disjUnionInlEmb_adj_closed (G₁ G₂ : FiniteGraph) :
 
 theorem disjUnionInrEmb_def (G₁ G₂ : FiniteGraph) (v : G₂.V) :
     disjUnionInrEmb G₁ G₂ v = .inr v := rfl
+
 @[simp↓, grind =] theorem disjUnionInrEmb_apply (G₁ G₂ : FiniteGraph) (v : G₂.V) :
     disjUnionInrEmb G₁ G₂ v = .inr v := rfl
+
 /-- `disjUnionInrEmb G₁ G₂` is adjacency-closed in `G₁.disjUnion G₂`. -/
 theorem disjUnionInrEmb_adj_closed (G₁ G₂ : FiniteGraph) :
     ∀ u v, (G₁.disjUnion G₂).graph.Adj (disjUnionInrEmb G₁ G₂ u) v →
@@ -434,8 +471,10 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 theorem sigmaEmb_def (G : ι → FiniteGraph) (i : ι) (v : (G i).V) :
     sigmaEmb G i v = ⟨i, v⟩ := rfl
+
 @[simp↓, grind =] theorem sigmaEmb_apply (G : ι → FiniteGraph) (i : ι) (v : (G i).V) :
     sigmaEmb G i v = ⟨i, v⟩ := rfl
+
 /-- `sigmaEmb G i` is adjacency-closed in `FiniteGraph.sigma G`. -/
 theorem sigmaEmb_adj_closed (G : ι → FiniteGraph) (i : ι) :
     ∀ u v, (FiniteGraph.sigma G).graph.Adj (sigmaEmb G i u) v →
@@ -454,8 +493,10 @@ end SigmaEmb
 
 theorem replicateEmb_def (k : ℕ) (G : FiniteGraph) (i : Fin k) (v : G.V) :
     replicateEmb k G i v = (i, v) := rfl
+
 @[simp↓, grind =] theorem replicateEmb_apply (k : ℕ) (G : FiniteGraph) (i : Fin k) (v : G.V) :
     replicateEmb k G i v = (i, v) := rfl
+
 /-- `replicateEmb k G i` is adjacency-closed in `replicate k G`. -/
 theorem replicateEmb_adj_closed (k : ℕ) (G : FiniteGraph) (i : Fin k) :
     ∀ u v, (replicate k G).graph.Adj (replicateEmb k G i u) v →
@@ -467,14 +508,17 @@ theorem replicateEmb_adj_closed (k : ℕ) (G : FiniteGraph) (i : Fin k) :
 @[simp↓] theorem degree_disjUnion_inl (G₁ G₂ : FiniteGraph) (v : G₁.V) :
     (G₁.disjUnion G₂).graph.degree (.inl v) = G₁.graph.degree v :=
   Embedding.degree_eq_of_adj_closed (disjUnionInlEmb G₁ G₂) (disjUnionInlEmb_adj_closed G₁ G₂) v
+
 /-- Vertex degree is preserved under right inclusion into `G₁.disjUnion G₂`. -/
 @[simp↓] theorem degree_disjUnion_inr (G₁ G₂ : FiniteGraph) (v : G₂.V) :
     (G₁.disjUnion G₂).graph.degree (.inr v) = G₂.graph.degree v :=
   Embedding.degree_eq_of_adj_closed (disjUnionInrEmb G₁ G₂) (disjUnionInrEmb_adj_closed G₁ G₂) v
+
 /-- Vertex degree is preserved under component inclusion into `FiniteGraph.sigma G`. -/
 @[simp↓] theorem degree_sigma {ι : Type} [Fintype ι] [DecidableEq ι] (G : ι → FiniteGraph)
     (i : ι) (v : (G i).V) : (FiniteGraph.sigma G).graph.degree ⟨i, v⟩ = (G i).graph.degree v :=
   Embedding.degree_eq_of_adj_closed (sigmaEmb G i) (sigmaEmb_adj_closed G i) v
+
 /-- Vertex degree is preserved under copy inclusion into `replicate k G`. -/
 @[simp↓] theorem degree_replicate (k : ℕ) (G : FiniteGraph) (i : Fin k) (v : G.V) :
     (replicate k G).graph.degree (i, v) = G.graph.degree v :=
@@ -546,17 +590,21 @@ in `G₁.disjUnion G₂`. -/
 theorem closedBallEquivDisjUnionInl_def (G₁ G₂ : FiniteGraph) (x : G₁.V) (r : ℕ)
     (v : G₁.graph.closedBallFinset x r) :
     (G₁.closedBallEquivDisjUnionInl G₂ x r v : (G₁.disjUnion G₂).V) = .inl v.1 := rfl
+
 @[simp↓] theorem closedBallEquivDisjUnionInl_apply (G₁ G₂ : FiniteGraph) (x : G₁.V)
     (r : ℕ) (v : G₁.graph.closedBallFinset x r) :
     (G₁.closedBallEquivDisjUnionInl G₂ x r v : (G₁.disjUnion G₂).V) = .inl v.1 := rfl
+
 @[simp↓] theorem closedBallEquivDisjUnionInl_symm_apply (G₁ G₂ : FiniteGraph) (x : G₁.V)
     (r : ℕ) {y : G₁.V} (hy : (.inl y : (G₁.disjUnion G₂).V) ∈
       ((G₁.disjUnion G₂).graph.closedBallFinset (.inl x) r : Set (G₁.disjUnion G₂).V)) :
     ((G₁.closedBallEquivDisjUnionInl G₂ x r).symm ⟨.inl y, hy⟩ : G₁.V) = y := rfl
+
 /-- `closedBallEquivDisjUnionInl` sends the ball center `x` to `Sum.inl x`. -/
 theorem closedBallEquivDisjUnionInl_center (G₁ G₂ : FiniteGraph) (x : G₁.V) (r : ℕ) :
     G₁.closedBallEquivDisjUnionInl G₂ x r ⟨x, G₁.graph.self_mem_closedBallFinset x r⟩ =
       ⟨.inl x, (G₁.disjUnion G₂).graph.self_mem_closedBallFinset (.inl x) r⟩ := rfl
+
 /-- The inverse of `closedBallEquivDisjUnionInl` sends `Sum.inl x` back to `x`. -/
 theorem closedBallEquivDisjUnionInl_symm_center (G₁ G₂ : FiniteGraph) (x : G₁.V) (r : ℕ) :
     (G₁.closedBallEquivDisjUnionInl G₂ x r).symm
@@ -601,17 +649,21 @@ in `G₁.disjUnion G₂`. -/
 theorem closedBallEquivDisjUnionInr_def (G₁ G₂ : FiniteGraph) (x : G₂.V) (r : ℕ)
     (v : G₂.graph.closedBallFinset x r) :
     (G₁.closedBallEquivDisjUnionInr G₂ x r v : (G₁.disjUnion G₂).V) = .inr v.1 := rfl
+
 @[simp↓] theorem closedBallEquivDisjUnionInr_apply (G₁ G₂ : FiniteGraph) (x : G₂.V)
     (r : ℕ) (v : G₂.graph.closedBallFinset x r) :
     (G₁.closedBallEquivDisjUnionInr G₂ x r v : (G₁.disjUnion G₂).V) = .inr v.1 := rfl
+
 @[simp↓] theorem closedBallEquivDisjUnionInr_symm_apply (G₁ G₂ : FiniteGraph) (x : G₂.V)
     (r : ℕ) {y : G₂.V} (hy : (.inr y : (G₁.disjUnion G₂).V) ∈
       ((G₁.disjUnion G₂).graph.closedBallFinset (.inr x) r : Set (G₁.disjUnion G₂).V)) :
     ((G₁.closedBallEquivDisjUnionInr G₂ x r).symm ⟨.inr y, hy⟩ : G₂.V) = y := rfl
+
 /-- `closedBallEquivDisjUnionInr` sends the ball center `x` to `Sum.inr x`. -/
 theorem closedBallEquivDisjUnionInr_center (G₁ G₂ : FiniteGraph) (x : G₂.V) (r : ℕ) :
     G₁.closedBallEquivDisjUnionInr G₂ x r ⟨x, G₂.graph.self_mem_closedBallFinset x r⟩ =
       ⟨.inr x, (G₁.disjUnion G₂).graph.self_mem_closedBallFinset (.inr x) r⟩ := rfl
+
 /-- The inverse of `closedBallEquivDisjUnionInr` sends `Sum.inr x` back to `x`. -/
 theorem closedBallEquivDisjUnionInr_symm_center (G₁ G₂ : FiniteGraph) (x : G₂.V) (r : ℕ) :
     (G₁.closedBallEquivDisjUnionInr G₂ x r).symm
@@ -662,9 +714,11 @@ theorem fst_eq_of_mem_closedBall_sigma {G : ι → FiniteGraph} {i : ι} {x : (G
 theorem closedBallEquivSigma_def (G : ι → FiniteGraph) (i : ι) (x : (G i).V) (r : ℕ)
     (v : (G i).graph.closedBallFinset x r) :
     (closedBallEquivSigma G i x r v : (FiniteGraph.sigma G).V) = ⟨i, v.1⟩ := rfl
+
 @[simp↓] theorem closedBallEquivSigma_apply (G : ι → FiniteGraph) (i : ι) (x : (G i).V)
     (r : ℕ) (v : (G i).graph.closedBallFinset x r) :
     (closedBallEquivSigma G i x r v : (FiniteGraph.sigma G).V) = ⟨i, v.1⟩ := rfl
+
 @[simp↓] theorem closedBallEquivSigma_symm_apply (G : ι → FiniteGraph) (i : ι) (x : (G i).V)
     (r : ℕ) {y : (G i).V} (hy : (⟨i, y⟩ : (FiniteGraph.sigma G).V) ∈
       ((FiniteGraph.sigma G).graph.closedBallFinset ⟨i, x⟩ r : Set (FiniteGraph.sigma G).V)) :
@@ -672,10 +726,12 @@ theorem closedBallEquivSigma_def (G : ι → FiniteGraph) (i : ι) (x : (G i).V)
   have h := congrArg Subtype.val
     ((closedBallEquivSigma G i x r).apply_symm_apply ⟨⟨i, y⟩, hy⟩)
   rw [closedBallEquivSigma_apply] at h; exact eq_of_heq (Sigma.ext_iff.mp h).2
+
 /-- `closedBallEquivSigma` sends the ball center `x` to `⟨i, x⟩`. -/
 theorem closedBallEquivSigma_center (G : ι → FiniteGraph) (i : ι) (x : (G i).V) (r : ℕ) :
     closedBallEquivSigma G i x r ⟨x, (G i).graph.self_mem_closedBallFinset x r⟩ =
       ⟨⟨i, x⟩, (FiniteGraph.sigma G).graph.self_mem_closedBallFinset ⟨i, x⟩ r⟩ := rfl
+
 /-- The inverse of `closedBallEquivSigma` sends `⟨i, x⟩` back to `x`. -/
 theorem closedBallEquivSigma_symm_center (G : ι → FiniteGraph) (i : ι) (x : (G i).V) (r : ℕ) :
     (closedBallEquivSigma G i x r).symm
@@ -719,17 +775,21 @@ theorem eq_of_mem_closedBall_replicate {k : ℕ} {G : FiniteGraph} {i : Fin k} {
 theorem closedBallEquivReplicate_def (k : ℕ) (G : FiniteGraph) (i : Fin k) (x : G.V) (r : ℕ)
     (v : G.graph.closedBallFinset x r) :
     (closedBallEquivReplicate k G i x r v : (replicate k G).V) = (i, v.1) := rfl
+
 @[simp↓] theorem closedBallEquivReplicate_apply (k : ℕ) (G : FiniteGraph) (i : Fin k) (x : G.V)
     (r : ℕ) (v : G.graph.closedBallFinset x r) :
     (closedBallEquivReplicate k G i x r v : (replicate k G).V) = (i, v.1) := rfl
+
 @[simp↓] theorem closedBallEquivReplicate_symm_apply (k : ℕ) (G : FiniteGraph) (i : Fin k)
     (x : G.V) (r : ℕ) (w : (replicate k G).graph.closedBallFinset (i, x) r) :
     ((closedBallEquivReplicate k G i x r).symm w : G.V) = w.1.2 := rfl
+
 /-- `closedBallEquivReplicate` sends the ball center `x` to `(i, x)`. -/
 theorem closedBallEquivReplicate_center (k : ℕ) (G : FiniteGraph) (i : Fin k) (x : G.V)
     (r : ℕ) :
     closedBallEquivReplicate k G i x r ⟨x, G.graph.self_mem_closedBallFinset x r⟩ =
       ⟨(i, x), (replicate k G).graph.self_mem_closedBallFinset (i, x) r⟩ := rfl
+
 /-- The inverse of `closedBallEquivReplicate` sends `(i, x)` back to `x`. -/
 theorem closedBallEquivReplicate_symm_center (k : ℕ) (G : FiniteGraph) (i : Fin k) (x : G.V)
     (r : ℕ) :

@@ -270,32 +270,41 @@ structure VanLoanGSVD (m d n : ℕ) where
 /-- Dual mixing factor `Y = (X⁻¹)ᵀ` associated with a reduced Van Loan GSVD. -/
 noncomputable def VanLoanGSVD.Y {m d n : ℕ} (D : VanLoanGSVD m d n) : Matrix (Fin n) (Fin n) ℝ :=
   (D.X⁻¹)ᵀ
+
 /-- Definitional expansion of `VanLoanGSVD.Y`. -/
 theorem VanLoanGSVD.Y_def {m d n : ℕ} (D : VanLoanGSVD m d n) : D.Y = (D.X⁻¹)ᵀ := rfl
+
 @[simp, grind =] theorem VanLoanGSVD.Y_apply {m d n : ℕ} (D : VanLoanGSVD m d n) (i j : Fin n) :
     D.Y i j = D.X⁻¹ j i := rfl
+
 @[simp, grind =] theorem VanLoanGSVD.transpose_Y {m d n : ℕ} (D : VanLoanGSVD m d n) :
     D.Yᵀ = D.X⁻¹ := by rw [VanLoanGSVD.Y_def, Matrix.transpose_transpose]
 
 /-- Diagonal factor `diag(γ)` of a reduced Van Loan GSVD. -/
 def VanLoanGSVD.gammaMat {m d n : ℕ} (D : VanLoanGSVD m d n) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal D.γ
+
 /-- Definitional expansion of `VanLoanGSVD.gammaMat`. -/
 theorem VanLoanGSVD.gammaMat_def {m d n : ℕ} (D : VanLoanGSVD m d n) :
     D.gammaMat = Matrix.diagonal D.γ := rfl
+
 @[simp, grind =] theorem VanLoanGSVD.gammaMat_apply {m d n : ℕ} (D : VanLoanGSVD m d n)
     (i j : Fin n) : D.gammaMat i j = if i = j then D.γ i else 0 := Matrix.diagonal_apply D.γ i j
+
 @[simp, grind =] theorem VanLoanGSVD.transpose_gammaMat {m d n : ℕ} (D : VanLoanGSVD m d n) :
     D.gammaMatᵀ = D.gammaMat := Matrix.diagonal_transpose D.γ
 
 /-- Diagonal factor `diag(σ)` of a reduced Van Loan GSVD. -/
 def VanLoanGSVD.sigmaMat {m d n : ℕ} (D : VanLoanGSVD m d n) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal D.σ
+
 /-- Definitional expansion of `VanLoanGSVD.sigmaMat`. -/
 theorem VanLoanGSVD.sigmaMat_def {m d n : ℕ} (D : VanLoanGSVD m d n) :
     D.sigmaMat = Matrix.diagonal D.σ := rfl
+
 @[simp, grind =] theorem VanLoanGSVD.sigmaMat_apply {m d n : ℕ} (D : VanLoanGSVD m d n)
     (i j : Fin n) : D.sigmaMat i j = if i = j then D.σ i else 0 := Matrix.diagonal_apply D.σ i j
+
 @[simp, grind =] theorem VanLoanGSVD.transpose_sigmaMat {m d n : ℕ} (D : VanLoanGSVD m d n) :
     D.sigmaMatᵀ = D.sigmaMat := Matrix.diagonal_transpose D.σ
 
@@ -402,28 +411,35 @@ structure FullVanLoanGSVD (m d n : ℕ) where
 /-- Dual mixing factor `Y = (X⁻¹)ᵀ` associated with a full Van Loan GSVD. -/
 noncomputable def FullVanLoanGSVD.Y {m d n : ℕ} (D : FullVanLoanGSVD m d n) :
     Matrix (Fin n) (Fin n) ℝ := (D.X⁻¹)ᵀ
+
 /-- Definitional expansion of `FullVanLoanGSVD.Y`. -/
 theorem FullVanLoanGSVD.Y_def {m d n : ℕ} (D : FullVanLoanGSVD m d n) : D.Y = (D.X⁻¹)ᵀ := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.Y_apply {m d n : ℕ} (D : FullVanLoanGSVD m d n)
     (i j : Fin n) : D.Y i j = D.X⁻¹ j i := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.transpose_Y {m d n : ℕ} (D : FullVanLoanGSVD m d n) :
     D.Yᵀ = D.X⁻¹ := by rw [FullVanLoanGSVD.Y_def, Matrix.transpose_transpose]
 
 /-- Rectangular `m × n` diagonal matrix carrying `D.γ` on the main diagonal. -/
 def FullVanLoanGSVD.gammaRect {m d n : ℕ} (D : FullVanLoanGSVD m d n) :
     Matrix (Fin m) (Fin n) ℝ := Matrix.of fun i j ↦ if i.1 = j.1 then D.γ j else 0
+
 /-- Definitional expansion of `FullVanLoanGSVD.gammaRect`. -/
 theorem FullVanLoanGSVD.gammaRect_def {m d n : ℕ} (D : FullVanLoanGSVD m d n) :
     D.gammaRect = Matrix.of fun i j ↦ if i.1 = j.1 then D.γ j else 0 := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.gammaRect_apply {m d n : ℕ} (D : FullVanLoanGSVD m d n)
     (i : Fin m) (j : Fin n) : D.gammaRect i j = if i.1 = j.1 then D.γ j else 0 := rfl
 
 /-- Rectangular `d × n` diagonal matrix carrying `D.σ` on the main diagonal. -/
 def FullVanLoanGSVD.sigmaRect {m d n : ℕ} (D : FullVanLoanGSVD m d n) :
     Matrix (Fin d) (Fin n) ℝ := Matrix.of fun i j ↦ if i.1 = j.1 then D.σ j else 0
+
 /-- Definitional expansion of `FullVanLoanGSVD.sigmaRect`. -/
 theorem FullVanLoanGSVD.sigmaRect_def {m d n : ℕ} (D : FullVanLoanGSVD m d n) :
     D.sigmaRect = Matrix.of fun i j ↦ if i.1 = j.1 then D.σ j else 0 := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.sigmaRect_apply {m d n : ℕ} (D : FullVanLoanGSVD m d n)
     (i : Fin d) (j : Fin n) : D.sigmaRect i j = if i.1 = j.1 then D.σ j else 0 := rfl
 
@@ -459,6 +475,7 @@ theorem FullVanLoanGSVD.isFullGSVD_iff {m d n : ℕ} (D : FullVanLoanGSVD m d n)
 def FullVanLoanGSVD.toReduced {m d n : ℕ} (hnm : n ≤ m) (hnd : n ≤ d)
     (D : FullVanLoanGSVD m d n) : VanLoanGSVD m d n :=
   ⟨D.U.submatrix id (Fin.castLE hnm), D.V.submatrix id (Fin.castLE hnd), D.X, D.γ, D.σ⟩
+
 /-- Definitional expansion of `FullVanLoanGSVD.toReduced`. -/
 theorem FullVanLoanGSVD.toReduced_def {m d n : ℕ} (hnm : n ≤ m) (hnd : n ≤ d)
     (D : FullVanLoanGSVD m d n) : D.toReduced hnm hnd =
@@ -467,20 +484,27 @@ theorem FullVanLoanGSVD.toReduced_def {m d n : ℕ} (hnm : n ≤ m) (hnd : n ≤
 @[simp, grind =] theorem FullVanLoanGSVD.toReduced_U {m d n : ℕ} (hnm : n ≤ m) (hnd : n ≤ d)
     (D : FullVanLoanGSVD m d n) :
     (D.toReduced hnm hnd).U = D.U.submatrix id (Fin.castLE hnm) := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.toReduced_V {m d n : ℕ} (hnm : n ≤ m) (hnd : n ≤ d)
     (D : FullVanLoanGSVD m d n) :
     (D.toReduced hnm hnd).V = D.V.submatrix id (Fin.castLE hnd) := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.toReduced_X {m d n : ℕ} (hnm : n ≤ m) (hnd : n ≤ d)
     (D : FullVanLoanGSVD m d n) : (D.toReduced hnm hnd).X = D.X := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.toReduced_Y {m d n : ℕ} (hnm : n ≤ m) (hnd : n ≤ d)
     (D : FullVanLoanGSVD m d n) : (D.toReduced hnm hnd).Y = D.Y := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.toReduced_gamma {m d n : ℕ} (hnm : n ≤ m) (hnd : n ≤ d)
     (D : FullVanLoanGSVD m d n) : (D.toReduced hnm hnd).γ = D.γ := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.toReduced_sigma {m d n : ℕ} (hnm : n ≤ m) (hnd : n ≤ d)
     (D : FullVanLoanGSVD m d n) : (D.toReduced hnm hnd).σ = D.σ := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.toReduced_gammaMat {m d n : ℕ} (hnm : n ≤ m)
     (hnd : n ≤ d) (D : FullVanLoanGSVD m d n) :
     (D.toReduced hnm hnd).gammaMat = Matrix.diagonal D.γ := rfl
+
 @[simp, grind =] theorem FullVanLoanGSVD.toReduced_sigmaMat {m d n : ℕ} (hnm : n ≤ m)
     (hnd : n ≤ d) (D : FullVanLoanGSVD m d n) :
     (D.toReduced hnm hnd).sigmaMat = Matrix.diagonal D.σ := rfl
@@ -957,9 +981,11 @@ section TruncatedBounds
 /-- Extract the leading `k` columns (`0 .. k - 1`) of a `p × n` matrix when `k ≤ n`. -/
 def leadingCols {p n k : ℕ} (hk : k ≤ n) (M : Matrix (Fin p) (Fin n) ℝ) :
     Matrix (Fin p) (Fin k) ℝ := M.submatrix id (Fin.castLE hk)
+
 /-- Definitional expansion of `Matrix.leadingCols`. -/
 theorem leadingCols_def {p n k : ℕ} (hk : k ≤ n) (M : Matrix (Fin p) (Fin n) ℝ) :
     leadingCols hk M = M.submatrix id (Fin.castLE hk) := rfl
+
 @[simp, grind =] theorem leadingCols_apply {p n k : ℕ} (hk : k ≤ n) (M : Matrix (Fin p) (Fin n) ℝ)
     (i : Fin p) (j : Fin k) : leadingCols hk M i j = M i (Fin.castLE hk j) := rfl
 
@@ -972,9 +998,11 @@ theorem IsOrthonormalCols.leadingCols {p n k : ℕ} {Q : Matrix (Fin p) (Fin n) 
 def tailCols {p n k : ℕ} (hk : k ≤ n) (M : Matrix (Fin p) (Fin n) ℝ) :
     Matrix (Fin p) (Fin (n - k)) ℝ :=
   M.submatrix id fun j : Fin (n - k) ↦ ⟨k + j.1, by omega⟩
+
 /-- Definitional expansion of `Matrix.tailCols`. -/
 theorem tailCols_def {p n k : ℕ} (hk : k ≤ n) (M : Matrix (Fin p) (Fin n) ℝ) :
     tailCols hk M = M.submatrix id fun j : Fin (n - k) ↦ ⟨k + j.1, by omega⟩ := rfl
+
 @[simp, grind =] theorem tailCols_apply {p n k : ℕ} (hk : k ≤ n) (M : Matrix (Fin p) (Fin n) ℝ)
     (i : Fin p) (j : Fin (n - k)) : tailCols hk M i j = M i ⟨k + j.1, by omega⟩ := rfl
 
@@ -987,9 +1015,11 @@ theorem IsOrthonormalCols.tailCols {p n k : ℕ} {Q : Matrix (Fin p) (Fin n) ℝ
 /-- Leading `k × k` diagonal block of `D.gammaMat`. -/
 def VanLoanGSVD.gammaPrefix {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     Matrix (Fin k) (Fin k) ℝ := Matrix.diagonal fun i : Fin k ↦ D.γ (Fin.castLE hk i)
+
 /-- Definitional expansion of `VanLoanGSVD.gammaPrefix`. -/
 theorem VanLoanGSVD.gammaPrefix_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     D.gammaPrefix hk = Matrix.diagonal fun i : Fin k ↦ D.γ (Fin.castLE hk i) := rfl
+
 @[simp, grind =] theorem VanLoanGSVD.gammaPrefix_apply {m d n k : ℕ} (D : VanLoanGSVD m d n)
     (hk : k ≤ n) (i j : Fin k) :
     D.gammaPrefix hk i j = if i = j then D.γ (Fin.castLE hk i) else 0 :=
@@ -999,9 +1029,11 @@ theorem VanLoanGSVD.gammaPrefix_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk 
 def VanLoanGSVD.gammaTail {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     Matrix (Fin (n - k)) (Fin (n - k)) ℝ :=
   Matrix.diagonal fun i : Fin (n - k) ↦ D.γ ⟨k + i.1, by omega⟩
+
 /-- Definitional expansion of `VanLoanGSVD.gammaTail`. -/
 theorem VanLoanGSVD.gammaTail_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     D.gammaTail hk = Matrix.diagonal fun i : Fin (n - k) ↦ D.γ ⟨k + i.1, by omega⟩ := rfl
+
 @[simp, grind =] theorem VanLoanGSVD.gammaTail_apply {m d n k : ℕ} (D : VanLoanGSVD m d n)
     (hk : k ≤ n) (i j : Fin (n - k)) :
     D.gammaTail hk i j = if i = j then D.γ ⟨k + i.1, by omega⟩ else 0 :=
@@ -1010,9 +1042,11 @@ theorem VanLoanGSVD.gammaTail_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : 
 /-- Leading `k × k` diagonal block of `D.sigmaMat`. -/
 def VanLoanGSVD.sigmaPrefix {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     Matrix (Fin k) (Fin k) ℝ := Matrix.diagonal fun i : Fin k ↦ D.σ (Fin.castLE hk i)
+
 /-- Definitional expansion of `VanLoanGSVD.sigmaPrefix`. -/
 theorem VanLoanGSVD.sigmaPrefix_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     D.sigmaPrefix hk = Matrix.diagonal fun i : Fin k ↦ D.σ (Fin.castLE hk i) := rfl
+
 @[simp, grind =] theorem VanLoanGSVD.sigmaPrefix_apply {m d n k : ℕ} (D : VanLoanGSVD m d n)
     (hk : k ≤ n) (i j : Fin k) :
     D.sigmaPrefix hk i j = if i = j then D.σ (Fin.castLE hk i) else 0 :=
@@ -1022,9 +1056,11 @@ theorem VanLoanGSVD.sigmaPrefix_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk 
 def VanLoanGSVD.sigmaTail {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     Matrix (Fin (n - k)) (Fin (n - k)) ℝ :=
   Matrix.diagonal fun i : Fin (n - k) ↦ D.σ ⟨k + i.1, by omega⟩
+
 /-- Definitional expansion of `VanLoanGSVD.sigmaTail`. -/
 theorem VanLoanGSVD.sigmaTail_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     D.sigmaTail hk = Matrix.diagonal fun i : Fin (n - k) ↦ D.σ ⟨k + i.1, by omega⟩ := rfl
+
 @[simp, grind =] theorem VanLoanGSVD.sigmaTail_apply {m d n k : ℕ} (D : VanLoanGSVD m d n)
     (hk : k ≤ n) (i j : Fin (n - k)) :
     D.sigmaTail hk i j = if i = j then D.σ ⟨k + i.1, by omega⟩ else 0 :=
@@ -1034,9 +1070,11 @@ theorem VanLoanGSVD.sigmaTail_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : 
 `leadingCols hk D.U * D.gammaPrefix hk * (leadingCols hk D.Y)ᵀ`. -/
 noncomputable def VanLoanGSVD.truncApproxA {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     Matrix (Fin m) (Fin n) ℝ := leadingCols hk D.U * D.gammaPrefix hk * (leadingCols hk D.Y)ᵀ
+
 /-- Definitional expansion of `VanLoanGSVD.truncApproxA`. -/
 theorem VanLoanGSVD.truncApproxA_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     D.truncApproxA hk = leadingCols hk D.U * D.gammaPrefix hk * (leadingCols hk D.Y)ᵀ := rfl
+
 @[simp, grind =] theorem VanLoanGSVD.truncApproxA_apply {m d n k : ℕ} (D : VanLoanGSVD m d n)
     (hk : k ≤ n) (i : Fin m) (j : Fin n) :
     D.truncApproxA hk i j = ∑ l : Fin k,
@@ -1049,9 +1087,11 @@ theorem VanLoanGSVD.truncApproxA_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk
 `leadingCols hk D.V * D.sigmaPrefix hk * (leadingCols hk D.Y)ᵀ`. -/
 noncomputable def VanLoanGSVD.truncApproxB {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     Matrix (Fin d) (Fin n) ℝ := leadingCols hk D.V * D.sigmaPrefix hk * (leadingCols hk D.Y)ᵀ
+
 /-- Definitional expansion of `VanLoanGSVD.truncApproxB`. -/
 theorem VanLoanGSVD.truncApproxB_def {m d n k : ℕ} (D : VanLoanGSVD m d n) (hk : k ≤ n) :
     D.truncApproxB hk = leadingCols hk D.V * D.sigmaPrefix hk * (leadingCols hk D.Y)ᵀ := rfl
+
 @[simp, grind =] theorem VanLoanGSVD.truncApproxB_apply {m d n k : ℕ} (D : VanLoanGSVD m d n)
     (hk : k ≤ n) (i : Fin d) (j : Fin n) :
     D.truncApproxB hk i j = ∑ l : Fin k,

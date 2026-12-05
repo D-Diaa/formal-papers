@@ -252,16 +252,25 @@ structure BoolSemifield : Type where
 namespace BoolSemifield
 
 instance : Zero BoolSemifield := ⟨⟨false⟩⟩
+
 instance : One BoolSemifield := ⟨⟨true⟩⟩
+
 instance : Add BoolSemifield := ⟨fun x y ↦ ⟨x.val || y.val⟩⟩
+
 instance : Mul BoolSemifield := ⟨fun x y ↦ ⟨x.val && y.val⟩⟩
+
 instance : Inv BoolSemifield := ⟨fun x ↦ x⟩
+
 instance : Div BoolSemifield := ⟨fun x y ↦ x * y⁻¹⟩
 
 @[simp] theorem zero_val : (0 : BoolSemifield).val = false := rfl
+
 @[simp] theorem one_val : (1 : BoolSemifield).val = true := rfl
+
 @[simp] theorem add_val (x y : BoolSemifield) : (x + y).val = (x.val || y.val) := rfl
+
 @[simp] theorem mul_val (x y : BoolSemifield) : (x * y).val = (x.val && y.val) := rfl
+
 @[simp] theorem inv_eq (x : BoolSemifield) : x⁻¹ = x := rfl
 
 instance : Fintype BoolSemifield :=

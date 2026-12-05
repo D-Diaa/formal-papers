@@ -123,6 +123,7 @@ theorem card {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
   s_lt := by have := x.s_pos; have := x.s_lt; omega
 
 @[simp] theorem flip_r {p q : ℕ} (x : KacIndex p q) : x.flip.r = p - x.r := rfl
+
 @[simp] theorem flip_s {p q : ℕ} (x : KacIndex p q) : x.flip.s = q - x.s := rfl
 
 /-- Applying `KacIndex.flip` twice recovers the original index. -/

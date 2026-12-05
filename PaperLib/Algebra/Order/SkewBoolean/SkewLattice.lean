@@ -129,6 +129,7 @@ section Basic
 variable {L : Type*} [SkewLattice L]
 
 @[simp, grind =] theorem inf_self (x : L) : x ⊓ x = x := SkewLattice.skew_inf_idem x
+
 @[simp, grind =] theorem sup_self (x : L) : x ⊔ x = x := SkewLattice.skew_sup_idem x
 
 @[simp, grind =] theorem inf_inf_self_right (x y : L) : (x ⊓ y) ⊓ y = x ⊓ y := by
@@ -678,6 +679,7 @@ instance Quotient.instDistribLattice : DistribLattice (Quotient L) where
         exact (proj_eq_iff.mpr hd').trans (congrArg proj (inf_self _))
 
 @[simp, grind =] theorem proj_inf (x y : L) : proj (x ⊓ y) = proj x ⊓ proj y := rfl
+
 @[simp, grind =] theorem proj_sup (x y : L) : proj (x ⊔ y) = proj x ⊔ proj y := rfl
 
 theorem proj_le_iff {x y : L} : proj x ≤ proj y ↔ GreensD (x ⊓ y) x := Iff.rfl
@@ -742,6 +744,7 @@ instance PrincipalCone.instDistribLattice (a : L) : DistribLattice (PrincipalCon
 
 @[simp, grind =] theorem PrincipalCone.coe_inf {a : L} (u v : PrincipalCone a) :
     (u ⊓ v).1 = u.1 ⊓ v.1 := rfl
+
 @[simp, grind =] theorem PrincipalCone.coe_sup {a : L} (u v : PrincipalCone a) :
     (u ⊔ v).1 = u.1 ⊔ v.1 := rfl
 

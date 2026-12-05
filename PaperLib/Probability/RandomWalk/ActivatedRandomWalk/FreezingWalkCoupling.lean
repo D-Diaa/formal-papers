@@ -70,8 +70,10 @@ private lemma LState.eq_of_fields {a b : LState d N}
 private def lSlot (st : LState d N) (i : Fin N) : ℕ :=
   st.used (st.pos i) +
     (Finset.univ.filter fun j : Fin N ↦ j < i ∧ st.frz j = false ∧ st.pos j = st.pos i).card
+
 private def lInit (initPos : Fin N → Fin d → ℤ) : LState d N :=
   ⟨initPos, fun i ↦ decide (∀ j : Fin N, j < i → initPos j ≠ initPos i), fun _ ↦ 0⟩
+
 private def lStep (stepAt : Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool)
     (st : LState d N) : LState d N :=
   let pos' : Fin N → Fin d → ℤ := fun i ↦
@@ -82,6 +84,7 @@ private def lStep (stepAt : Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool)
       (∀ j : Fin N, j < i → st.frz j = false → pos' j ≠ pos' i)),
     fun x ↦ st.used x +
       (Finset.univ.filter fun i : Fin N ↦ st.frz i = false ∧ st.pos i = x).card⟩
+
 private def lRun (initPos : Fin N → Fin d → ℤ)
     (stepOf : ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool) : ℕ → LState d N
   | 0 => lInit initPos
@@ -90,13 +93,16 @@ private def lRun (initPos : Fin N → Fin d → ℤ)
 private lemma lStep_pos_of_frz {stepAt : Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool}
     {st : LState d N} {i : Fin N} (h : st.frz i = true) :
     (lStep stepAt st).pos i = st.pos i := by simp [lStep, h]
+
 private lemma lStep_pos_of_act {stepAt : Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool}
     {st : LState d N} {i : Fin N} (h : st.frz i = false) :
     (lStep stepAt st).pos i =
       st.pos i + latticeSignedBasis d (stepAt i (st.pos i) (lSlot st i)) := by simp [lStep, h]
+
 private lemma lStep_frz_of_frz {stepAt : Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool}
     {st : LState d N} {i : Fin N} (h : st.frz i = true) :
     (lStep stepAt st).frz i = true := by simp [lStep, h]
+
 private lemma lStep_frz_of_act {stepAt : Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool}
     {st : LState d N} {i : Fin N} (h : st.frz i = false) :
     (lStep stepAt st).frz i = decide (
@@ -122,12 +128,14 @@ private lemma rank_lt_card (S : Finset (Fin N)) {i : Fin N} (hi : i ∈ S) :
     (S.filter (· < i)).card < S.card :=
   Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.filter_subset _ _, fun h ↦ by
     rw [← h] at hi; simp at hi⟩)
+
 private lemma rank_strictMonoOn (S : Finset (Fin N)) :
     StrictMonoOn (fun i ↦ (S.filter (· < i)).card) (S : Set (Fin N)) := fun a ha b _ hab ↦
   Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨fun _ hx ↦ by
     simp only [Finset.mem_filter] at hx ⊢; exact ⟨hx.1, hx.2.trans hab⟩, fun h ↦ by
     have hmem : a ∈ S.filter (· < b) := Finset.mem_filter.mpr ⟨ha, hab⟩
     rw [← h] at hmem; simp at hmem⟩)
+
 private lemma card_filter_rank_eq (S : Finset (Fin N)) (P : ℕ → Prop) [DecidablePred P] :
     (S.filter fun i ↦ P (S.filter (· < i)).card).card =
       ((Finset.range S.card).filter P).card := by
@@ -138,11 +146,13 @@ private lemma card_filter_rank_eq (S : Finset (Fin N)) (P : ℕ → Prop) [Decid
       (by rw [Finset.card_image_of_injOn (rank_strictMonoOn S).injOn, Finset.card_range])
   rw [← himg, Finset.filter_image,
     Finset.card_image_of_injOn ((rank_strictMonoOn S).injOn.mono (Finset.filter_subset _ _))]
+
 private lemma exists_min_mem_iff (S : Finset (Fin N)) :
     (∃ i ∈ S, ∀ j ∈ S, ¬ j < i) ↔ 0 < S.card := by
   rw [Finset.card_pos]
   exact ⟨fun ⟨i, hi, _⟩ ↦ ⟨i, hi⟩,
     fun h ↦ ⟨S.min' h, Finset.min'_mem S h, fun j hj ↦ not_lt.mpr (Finset.min'_le S j hj)⟩⟩
+
 private lemma card_filter_exists_lt (S : Finset (Fin N)) :
     (S.filter fun i ↦ ∃ j ∈ S, j < i).card = S.card - 1 := by
   by_cases hne : S.Nonempty
@@ -162,10 +172,12 @@ private lemma lSlot_eq_used_add_rank (st : LState d N) {i : Fin N} {y : Fin d �
         (· < i)).card := by
   unfold lSlot; rw [hy]; congr 2; ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   tauto
+
 private lemma lRun_used_mono (initPos : Fin N → Fin d → ℤ)
     (stepOf : ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool) (x : Fin d → ℤ) :
     Monotone (fun s ↦ (lRun initPos stepOf s).used x) :=
   monotone_nat_of_le_succ fun _ ↦ Nat.le_add_right _ _
+
 private lemma lRun_siteInfNorm_pos_le {t : ℕ} {initPos : Fin N → Fin d → ℤ}
     (hinit : ∀ i, initPos i ∈ latticeBox d t)
     (stepOf : ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool) :
@@ -177,11 +189,13 @@ private lemma lRun_siteInfNorm_pos_le {t : ℕ} {initPos : Fin N → Fin d → �
     · rw [lRun, lStep_pos_of_act hf]
       exact (siteInfNorm_add_latticeSignedBasis_le _ _).trans (by omega)
     · rw [lRun, lStep_pos_of_frz hf]; omega
+
 private lemma lRun_pos_mem_box {t : ℕ} {initPos : Fin N → Fin d → ℤ}
     (hinit : ∀ i, initPos i ∈ latticeBox d t)
     (stepOf : ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool) {s : ℕ} (hs : s ≤ t) (i : Fin N) :
     (lRun initPos stepOf s).pos i ∈ latticeBox d (2 * t) :=
   mem_latticeBox_iff.mpr ((lRun_siteInfNorm_pos_le hinit stepOf s i).trans (by omega))
+
 private lemma sum_lRun_used_le (initPos : Fin N → Fin d → ℤ)
     (stepOf : ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool) (B : Finset (Fin d → ℤ)) :
     ∀ s, ∑ x ∈ B, (lRun initPos stepOf s).used x ≤ N * s
@@ -202,6 +216,7 @@ private lemma sum_lRun_used_le (initPos : Fin N → Fin d → ℤ)
         _ ≤ N := (Finset.card_filter_le _ _).trans (by simp)
     have hmul : N * (s + 1) = N * s + N := by ring
     omega
+
 private lemma lSlot_lt_used_succ (initPos : Fin N → Fin d → ℤ)
     (stepOf : ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool) (s : ℕ) {i : Fin N}
     (hact : (lRun initPos stepOf s).frz i = false) :
@@ -210,6 +225,7 @@ private lemma lSlot_lt_used_succ (initPos : Fin N → Fin d → ℤ)
   set st := lRun initPos stepOf s; rw [lSlot_eq_used_add_rank st rfl]
   exact Nat.add_lt_add_left
     (rank_lt_card _ (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hact, rfl⟩)) _
+
 private lemma lSlot_lt_M {t M : ℕ} {initPos : Fin N → Fin d → ℤ}
     (hinit : ∀ i, initPos i ∈ latticeBox d t) (hNM : N * t ≤ M)
     (stepOf : ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool)
@@ -222,6 +238,7 @@ private lemma lSlot_lt_M {t M : ℕ} {initPos : Fin N → Fin d → ℤ}
   have hle2 := sum_lRun_used_le initPos stepOf (latticeBox d (2 * t)) (s + 1)
   have hle3 : N * (s + 1) ≤ N * t := Nat.mul_le_mul_left N hs
   omega
+
 private lemma lRun_slot_inj (initPos : Fin N → Fin d → ℤ)
     (stepOf : ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool)
     {s₁ s₂ : ℕ} {i₁ i₂ : Fin N}
@@ -357,18 +374,22 @@ end LabeledCore
 
 private def swapFst {α β γ : Type*} (f : α → Option β) (W : α → γ) (D : β → γ) : α → γ :=
   fun a ↦ match f a with | some b => D b | none => W a
+
 private noncomputable def swapSnd {α β γ : Type*} (f : α → Option β) (W : α → γ) (D : β → γ) :
     β → γ := by
   classical
   exact fun b ↦ if h : ∃ a : α, f a = some b then W (Classical.choose h) else D b
+
 private lemma swapFst_of_some {α β γ : Type*} {f : α → Option β} (W : α → γ) (D : β → γ)
     {a : α} {b : β} (h : f a = some b) : swapFst f W D a = D b := by simp [swapFst, h]
+
 private lemma swapSnd_of_some {α β γ : Type*} {f : α → Option β}
     (hinj : ∀ a₁ a₂ b, f a₁ = some b → f a₂ = some b → a₁ = a₂)
     (W : α → γ) (D : β → γ) {a : α} {b : β} (h : f a = some b) :
     swapSnd f W D b = W a := by
   have hex : ∃ a' : α, f a' = some b := ⟨a, h⟩
   simp only [swapSnd, hex, ↓reduceDIte]; exact congrArg W (hinj _ _ _ (Classical.choose_spec hex) h)
+
 private lemma swapPair_involutive {α β γ : Type*} {f : α → Option β}
     (hinj : ∀ a₁ a₂ b, f a₁ = some b → f a₂ = some b → a₁ = a₂) (W : α → γ) (D : β → γ) :
     (swapFst f (swapFst f W D) (swapSnd f W D), swapSnd f (swapFst f W D) (swapSnd f W D)) =
@@ -382,7 +403,9 @@ private lemma swapPair_involutive {α β γ : Type*} {f : α → Option β}
     · simp only [swapSnd, hex, ↓reduceDIte]
 
 private abbrev WalkSpace (d N t : ℕ) := (Fin N × Fin t) → Fin d × Bool
+
 private abbrev BoxSlot (d t M : ℕ) := ↥(latticeBox d (2 * t)) × Fin M
+
 private abbrev StackSpace (d t M : ℕ) := BoxSlot d t M → Fin d × Bool
 
 section CouplingMap
@@ -395,6 +418,7 @@ private def lPartialSlot (hinit : ∀ i, initPos i ∈ latticeBox d t) (hNM : N 
     some (⟨(lRun initPos stepOf p.2.1).pos p.1, lRun_pos_mem_box hinit stepOf p.2.2.le p.1⟩,
       ⟨lSlot (lRun initPos stepOf p.2.1) p.1, lSlot_lt_M hinit hNM stepOf p.2.2 hact⟩)
   else none
+
 private lemma lPartialSlot_inj (hinit : ∀ i, initPos i ∈ latticeBox d t) (hNM : N * t ≤ M)
     (stepOf : ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool) :
     ∀ p₁ p₂ b, lPartialSlot hinit hNM stepOf p₁ = some b →
@@ -406,6 +430,7 @@ private lemma lPartialSlot_inj (hinit : ∀ i, initPos i ∈ latticeBox d t) (hN
     (congrArg (fun u : BoxSlot d t M ↦ u.1.1) hEq)
     (congrArg (fun u : BoxSlot d t M ↦ u.2.1) hEq) with ⟨hi, hs⟩
   exact Prod.ext hi (Fin.ext hs)
+
 private lemma lPartialSlot_eq_of_run_eq (hinit : ∀ i, initPos i ∈ latticeBox d t) (hNM : N * t ≤ M)
     {step₁ step₂ : ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool}
     (h : ∀ s ≤ t, lRun initPos step₁ s = lRun initPos step₂ s) :
@@ -416,13 +441,16 @@ private def wStepOf [NeZero d] (W : WalkSpace d N t) :
     ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool :=
   fun s i _ _ ↦ if hs : s < t then W (i, ⟨s, hs⟩)
     else (⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩, true)
+
 private def dStepOf [NeZero d] (D : StackSpace d t M) :
     ℕ → Fin N → (Fin d → ℤ) → ℕ → Fin d × Bool :=
   fun _ _ x k ↦ extendBoxDir d t M D x k
+
 private noncomputable def buildStack [NeZero d]
     (hinit : ∀ i, initPos i ∈ latticeBox d t) (hNM : N * t ≤ M) :
     WalkSpace d N t × StackSpace d t M → WalkSpace d N t × StackSpace d t M := fun p ↦
   let f := lPartialSlot hinit hNM (wStepOf p.1); (swapFst f p.1 p.2, swapSnd f p.1 p.2)
+
 private noncomputable def extractWalks [NeZero d]
     (hinit : ∀ i, initPos i ∈ latticeBox d t) (hNM : N * t ≤ M) :
     WalkSpace d N t × StackSpace d t M → WalkSpace d N t × StackSpace d t M := fun p ↦
@@ -443,6 +471,7 @@ private lemma buildStack_run_eq [NeZero d] (hinit : ∀ i, initPos i ∈ lattice
     simp only [hst, ↓reduceDIte]
     exact swapSnd_of_some (lPartialSlot_inj hinit hNM (wStepOf W)) W D
       (by simp [lPartialSlot, st, hact])
+
 private lemma extractWalks_run_eq [NeZero d] (hinit : ∀ i, initPos i ∈ latticeBox d t)
     (hNM : N * t ≤ M) (W : WalkSpace d N t) (D : StackSpace d t M) :
     ∀ s ≤ t, lRun initPos (wStepOf (extractWalks hinit hNM (W, D)).1) s =
@@ -456,6 +485,7 @@ private lemma extractWalks_run_eq [NeZero d] (hinit : ∀ i, initPos i ∈ latti
     have hlt := lSlot_lt_M hinit hNM (dStepOf D) hst hact
     dsimp only [dStepOf, wStepOf]; rw [extendBoxDir_apply_of_mem d t M _ hmem hlt]
     simp only [hst, ↓reduceDIte]; exact swapFst_of_some W D (by simp [lPartialSlot, st, hact])
+
 private noncomputable def couplingEquiv [NeZero d]
     (hinit : ∀ i, initPos i ∈ latticeBox d t) (hNM : N * t ≤ M) :
     (WalkSpace d N t × StackSpace d t M) ≃ (WalkSpace d N t × StackSpace d t M) where
@@ -476,9 +506,11 @@ end CouplingMap
 
 private def pathSum (d t : ℕ) (w : Fin t → Fin d × Bool) : Fin d → ℤ :=
   ∑ s : Fin t, latticeSignedBasis d (w s)
+
 private noncomputable def hitProb (d t : ℕ) (x : Fin d → ℤ) : ℝ :=
   (∑ w : Fin t → Fin d × Bool, if x + pathSum d t w = 0 then (1 : ℝ) else 0) /
     (Fintype.card (Fin t → Fin d × Bool) : ℝ)
+
 private lemma wRun_pos_eq_of_unfrozen {d N t : ℕ} [NeZero d] (initPos : Fin N → Fin d → ℤ)
     (W : WalkSpace d N t) (i : Fin N) :
     ∀ s (hs : s ≤ t), (lRun initPos (wStepOf W) s).frz i = false →
@@ -502,6 +534,7 @@ private lemma avg_pi_prod {α : Type*} [Fintype α] {N : ℕ} (h : Fin N → α 
       ∏ k : Fin N, ((∑ w : α, h k w) / (Fintype.card α : ℝ)) := by
   rw [← Fintype.prod_sum, Fintype.card_fun, Nat.cast_pow, Finset.prod_div_distrib,
     Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
 private lemma avg_pi_single {α : Type*} [Fintype α] {N : ℕ}
     (hc : (Fintype.card α : ℝ) ≠ 0) (f : α → ℝ) (i : Fin N) :
     (∑ V : Fin N → α, f (V i)) / (Fintype.card (Fin N → α) : ℝ) =
@@ -511,6 +544,7 @@ private lemma avg_pi_single {α : Type*} [Fintype α] {N : ℕ}
   rw [avg_pi_prod h, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
     Finset.prod_eq_one fun k hk ↦ by simp [h, (Finset.mem_erase.mp hk).1, div_self hc], mul_one]
   simp [h]
+
 private lemma avg_pi_pair {α : Type*} [Fintype α] {N : ℕ}
     (hc : (Fintype.card α : ℝ) ≠ 0) (f g : α → ℝ) {i j : Fin N} (hij : i ≠ j) :
     (∑ V : Fin N → α, f (V i) * g (V j)) / (Fintype.card (Fin N → α) : ℝ) =

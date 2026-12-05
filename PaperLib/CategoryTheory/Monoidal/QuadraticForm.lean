@@ -63,21 +63,27 @@ variable [HasCokernels C]
 
 /-- The second symmetric power `S²(V) := cokernel (𝟙 (V ⊗ V) - (β_ V V).hom)`. -/
 noncomputable abbrev symSquare (V : C) : C := cokernel (𝟙 (V ⊗ V) - (β_ V V).hom)
+
 /-- The canonical quotient epimorphism `V ⊗ V ⟶ S²(V)`. -/
 noncomputable abbrev symSquare.π (V : C) : V ⊗ V ⟶ symSquare V :=
   cokernel.π (𝟙 (V ⊗ V) - (β_ V V).hom)
+
 /-- Functorial action `S²(f) : S²(V) ⟶ S²(W)` induced by `f : V ⟶ W`. -/
 noncomputable def symSquareMap {V W : C} (f : V ⟶ W) : symSquare V ⟶ symSquare W :=
   cokernel.map _ _ (f ⊗ₘ f) (f ⊗ₘ f)
     (by simp [Preadditive.comp_sub, Preadditive.sub_comp, braiding_naturality])
+
 theorem symSquareMap_def {V W : C} (f : V ⟶ W) :
     symSquareMap f = cokernel.map (𝟙 (V ⊗ V) - (β_ V V).hom) (𝟙 (W ⊗ W) - (β_ W W).hom)
       (f ⊗ₘ f) (f ⊗ₘ f)
       (by simp [Preadditive.comp_sub, Preadditive.sub_comp, braiding_naturality]) := rfl
+
 @[reassoc (attr := simp)] theorem π_symSquareMap {V W : C} (f : V ⟶ W) :
     cokernel.π (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ symSquareMap f =
       (f ⊗ₘ f) ≫ cokernel.π (𝟙 (W ⊗ W) - (β_ W W).hom) := by simp [symSquareMap]
+
 @[simp] theorem symSquareMap_id (V : C) : symSquareMap (𝟙 V) = 𝟙 (symSquare V) := by ext; simp
+
 @[reassoc] theorem symSquareMap_comp {U V W : C} (f : U ⟶ V) (g : V ⟶ W) :
     symSquareMap (f ≫ g) = symSquareMap f ≫ symSquareMap g := by
   ext; simp [tensorHom_comp_tensorHom_assoc]
@@ -90,21 +96,27 @@ attribute [simp] symSquareMap_comp
 
 /-- The second exterior power `∧²(V) := cokernel (𝟙 (V ⊗ V) + (β_ V V).hom)`. -/
 noncomputable abbrev extSquare (V : C) : C := cokernel (𝟙 (V ⊗ V) + (β_ V V).hom)
+
 /-- The canonical quotient epimorphism `V ⊗ V ⟶ ∧²(V)`. -/
 noncomputable abbrev extSquare.π (V : C) : V ⊗ V ⟶ extSquare V :=
   cokernel.π (𝟙 (V ⊗ V) + (β_ V V).hom)
+
 /-- Functorial action `∧²(f) : ∧²(V) ⟶ ∧²(W)` induced by `f : V ⟶ W`. -/
 noncomputable def extSquareMap {V W : C} (f : V ⟶ W) : extSquare V ⟶ extSquare W :=
   cokernel.map _ _ (f ⊗ₘ f) (f ⊗ₘ f)
     (by simp [Preadditive.comp_add, Preadditive.add_comp, braiding_naturality])
+
 theorem extSquareMap_def {V W : C} (f : V ⟶ W) :
     extSquareMap f = cokernel.map (𝟙 (V ⊗ V) + (β_ V V).hom) (𝟙 (W ⊗ W) + (β_ W W).hom)
       (f ⊗ₘ f) (f ⊗ₘ f)
       (by simp [Preadditive.comp_add, Preadditive.add_comp, braiding_naturality]) := rfl
+
 @[reassoc (attr := simp)] theorem π_extSquareMap {V W : C} (f : V ⟶ W) :
     cokernel.π (𝟙 (V ⊗ V) + (β_ V V).hom) ≫ extSquareMap f =
       (f ⊗ₘ f) ≫ cokernel.π (𝟙 (W ⊗ W) + (β_ W W).hom) := by simp [extSquareMap]
+
 @[simp] theorem extSquareMap_id (V : C) : extSquareMap (𝟙 V) = 𝟙 (extSquare V) := by ext; simp
+
 @[reassoc] theorem extSquareMap_comp {U V W : C} (f : U ⟶ V) (g : V ⟶ W) :
     extSquareMap (f ≫ g) = extSquareMap f ≫ extSquareMap g := by
   ext; simp [tensorHom_comp_tensorHom_assoc]
@@ -122,27 +134,34 @@ variable [HasKernels C]
 
 /-- The second divided power `Γ²(V) := kernel (𝟙 (V ⊗ V) - (β_ V V).hom)`. -/
 noncomputable abbrev divSquare (V : C) : C := kernel (𝟙 (V ⊗ V) - (β_ V V).hom)
+
 /-- The canonical inclusion monomorphism `Γ²(V) ⟶ V ⊗ V`. -/
 noncomputable abbrev divSquare.ι (V : C) : divSquare V ⟶ V ⊗ V :=
   kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom)
+
 /-- Functorial action `Γ²(f) : Γ²(V) ⟶ Γ²(W)` induced by `f : V ⟶ W`. -/
 noncomputable def divSquareMap {V W : C} (f : V ⟶ W) : divSquare V ⟶ divSquare W :=
   kernel.map _ _ (f ⊗ₘ f) (f ⊗ₘ f)
     (by simp [Preadditive.comp_sub, Preadditive.sub_comp, braiding_naturality])
+
 theorem divSquareMap_def {V W : C} (f : V ⟶ W) :
     divSquareMap f = kernel.map (𝟙 (V ⊗ V) - (β_ V V).hom) (𝟙 (W ⊗ W) - (β_ W W).hom)
       (f ⊗ₘ f) (f ⊗ₘ f)
       (by simp [Preadditive.comp_sub, Preadditive.sub_comp, braiding_naturality]) := rfl
+
 @[reassoc (attr := simp)] theorem divSquareMap_ι {V W : C} (f : V ⟶ W) :
     divSquareMap f ≫ kernel.ι (𝟙 (W ⊗ W) - (β_ W W).hom) =
       kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ (f ⊗ₘ f) := by simp [divSquareMap]
+
 @[simp] theorem divSquareMap_id (V : C) : divSquareMap (𝟙 V) = 𝟙 (divSquare V) := by ext; simp
+
 @[reassoc] theorem divSquareMap_comp {U V W : C} (f : U ⟶ V) (g : V ⟶ W) :
     divSquareMap (f ≫ g) = divSquareMap f ≫ divSquareMap g := by
   ext; simp [tensorHom_comp_tensorHom]
 attribute [simp] divSquareMap_comp
 @[simp] theorem divSquareMap_zero [MonoidalPreadditive C] (V W : C) :
     divSquareMap (0 : V ⟶ W) = 0 := by ext; simp
+
 /-- The isomorphism `Γ²(V) ≅ Γ²(W)` induced by `e : V ≅ W`. -/
 @[simps] noncomputable def divSquareIso {V W : C} (e : V ≅ W) : divSquare V ≅ divSquare W where
   hom := divSquareMap e.hom; inv := divSquareMap e.inv
@@ -157,9 +176,11 @@ variable [HasKernels C] [HasCokernels C]
 /-- The canonical composite morphism `Γ²(V) ↪ V ⊗ V ↠ S²(V)`. -/
 noncomputable def divToSym (V : C) : divSquare V ⟶ symSquare V :=
   kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ cokernel.π (𝟙 (V ⊗ V) - (β_ V V).hom)
+
 theorem divToSym_def (V : C) :
     divToSym V =
       kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ cokernel.π (𝟙 (V ⊗ V) - (β_ V V).hom) := rfl
+
 @[reassoc] theorem divToSym_naturality {V W : C} (f : V ⟶ W) :
     divSquareMap f ≫ divToSym W = divToSym V ≫ symSquareMap f := by
   rw [divToSym_def, divToSym_def, divSquareMap_ι_assoc, Category.assoc, π_symSquareMap]
@@ -179,34 +200,45 @@ variable [HasKernels C]
 `kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ b = 0`. -/
 def IsAlternatingForm {V : C} (b : V ⊗ V ⟶ 𝟙_ C) : Prop :=
   kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ b = 0
+
 theorem isAlternatingForm_def {V : C} (b : V ⊗ V ⟶ 𝟙_ C) :
     IsAlternatingForm b = (kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ b = 0) := rfl
+
 @[simp, grind =] theorem isAlternatingForm_iff {V : C} (b : V ⊗ V ⟶ 𝟙_ C) :
     IsAlternatingForm b ↔ kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ b = 0 := Iff.rfl
+
 theorem isAlternatingForm_zero {V : C} : IsAlternatingForm (0 : V ⊗ V ⟶ 𝟙_ C) := by
   rw [isAlternatingForm_iff, comp_zero]
+
 theorem IsAlternatingForm.add {V : C} {b₁ b₂ : V ⊗ V ⟶ 𝟙_ C}
     (h₁ : IsAlternatingForm b₁) (h₂ : IsAlternatingForm b₂) : IsAlternatingForm (b₁ + b₂) := by
   rw [isAlternatingForm_iff, Preadditive.comp_add, h₁, h₂, add_zero]
+
 theorem IsAlternatingForm.neg {V : C} {b : V ⊗ V ⟶ 𝟙_ C} (hb : IsAlternatingForm b) :
     IsAlternatingForm (-b) := by rw [isAlternatingForm_iff, Preadditive.comp_neg, hb, neg_zero]
+
 theorem IsAlternatingForm.sub {V : C} {b₁ b₂ : V ⊗ V ⟶ 𝟙_ C}
     (h₁ : IsAlternatingForm b₁) (h₂ : IsAlternatingForm b₂) : IsAlternatingForm (b₁ - b₂) := by
   rw [sub_eq_add_neg]; exact h₁.add h₂.neg
+
 theorem IsAlternatingForm.smul {k : Type w} [Semiring k] [Linear k C] {V : C}
     {b : V ⊗ V ⟶ 𝟙_ C} (r : k) (hb : IsAlternatingForm b) : IsAlternatingForm (r • b) := by
   rw [isAlternatingForm_iff, Linear.comp_smul, hb, smul_zero]
+
 /-- Pulling back an alternating bilinear form along any morphism yields an alternating form. -/
 theorem IsAlternatingForm.pullback {V W : C} {b : V ⊗ V ⟶ 𝟙_ C}
     (hb : IsAlternatingForm b) (f : W ⟶ V) : IsAlternatingForm ((f ⊗ₘ f) ≫ b) := by
   rw [isAlternatingForm_iff, ← divSquareMap_ι_assoc, hb, comp_zero]
+
 /-- Equivalence of bilinear forms preserves the alternating property. -/
 theorem AreEquivalentForms.isAlternatingForm {V W : C} {b₁ : V ⊗ V ⟶ 𝟙_ C}
     {b₂ : W ⊗ W ⟶ 𝟙_ C} (h : AreEquivalentForms b₁ b₂) (hb₂ : IsAlternatingForm b₂) :
     IsAlternatingForm b₁ := by obtain ⟨φ, hφ⟩ := h; rw [← hφ]; exact hb₂.pullback φ.hom
+
 theorem AreEquivalentForms.isAlternatingForm_iff {V W : C} {b₁ : V ⊗ V ⟶ 𝟙_ C}
     {b₂ : W ⊗ W ⟶ 𝟙_ C} (h : AreEquivalentForms b₁ b₂) :
     IsAlternatingForm b₁ ↔ IsAlternatingForm b₂ := ⟨h.symm.isAlternatingForm, h.isAlternatingForm⟩
+
 /-- The orthogonal sum of two alternating bilinear forms is alternating. -/
 theorem IsAlternatingForm.orthSum {V W : C} [HasBinaryBiproduct V W]
     {b₁ : V ⊗ V ⟶ 𝟙_ C} {b₂ : W ⊗ W ⟶ 𝟙_ C}
@@ -232,6 +264,7 @@ noncomputable def IsSymmetricForm.desc [HasCokernels C] {V : C} {b : V ⊗ V ⟶
     (hb : IsSymmetricForm b) : symSquare V ⟶ 𝟙_ C :=
   cokernel.desc (𝟙 (V ⊗ V) - (β_ V V).hom) b <| by
     rw [Preadditive.sub_comp, Category.id_comp, (isSymmetricForm_def b).mp hb, sub_self]
+
 @[reassoc (attr := simp)] theorem IsSymmetricForm.π_desc [HasCokernels C] {V : C}
     {b : V ⊗ V ⟶ 𝟙_ C} (hb : IsSymmetricForm b) :
     cokernel.π (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ hb.desc = b := cokernel.π_desc _ _ _
@@ -350,10 +383,12 @@ noncomputable def liftOneSubBraiding (V : C) (h2 : ∀ {X Y : C} (f : X ⟶ Y), 
     V ⊗ V ⟶ divSquare V :=
   kernel.lift (𝟙 (V ⊗ V) - (β_ V V).hom) (𝟙 (V ⊗ V) - (β_ V V).hom)
     (oneSubBraiding_comp_oneSubBraiding V h2)
+
 @[reassoc (attr := simp)] theorem liftOneSubBraiding_ι (V : C)
     (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) :
     liftOneSubBraiding V h2 ≫ kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom) =
       𝟙 (V ⊗ V) - (β_ V V).hom := kernel.lift_ι _ _ _
+
 @[reassoc] theorem liftOneSubBraiding_naturality {W V : C}
     (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) (f : W ⟶ V) :
     liftOneSubBraiding W h2 ≫ divSquareMap f = (f ⊗ₘ f) ≫ liftOneSubBraiding V h2 := by
@@ -361,6 +396,7 @@ noncomputable def liftOneSubBraiding (V : C) (h2 : ∀ {X Y : C} (f : X ⟶ Y), 
     divSquareMap_ι, liftOneSubBraiding_ι, liftOneSubBraiding_ι_assoc,
     Preadditive.sub_comp, Preadditive.comp_sub, Category.id_comp, Category.comp_id,
     braiding_naturality]
+
 @[reassoc (attr := simp)] theorem kernel_ι_comp_liftOneSubBraiding (V : C)
     (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) :
     kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ liftOneSubBraiding V h2 = 0 := by
@@ -370,33 +406,42 @@ noncomputable def liftOneSubBraiding (V : C) (h2 : ∀ {X Y : C} (f : X ⟶ Y), 
 /-- The associated bilinear form `β_q : V ⊗ V ⟶ 𝟙_ C` of `q : Γ²(V) ⟶ 𝟙_ C` in char `2`. -/
 noncomputable def assocBilinForm (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0)
     {V : C} (q : divSquare V ⟶ 𝟙_ C) : V ⊗ V ⟶ 𝟙_ C := liftOneSubBraiding V h2 ≫ q
+
 theorem assocBilinForm_def (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0)
     {V : C} (q : divSquare V ⟶ 𝟙_ C) : assocBilinForm h2 q = liftOneSubBraiding V h2 ≫ q := rfl
+
 @[simp] theorem assocBilinForm_zero (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) (V : C) :
     assocBilinForm h2 (0 : divSquare V ⟶ 𝟙_ C) = 0 := by rw [assocBilinForm_def, comp_zero]
+
 theorem assocBilinForm_add (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) {V : C}
     (q₁ q₂ : divSquare V ⟶ 𝟙_ C) :
     assocBilinForm h2 (q₁ + q₂) = assocBilinForm h2 q₁ + assocBilinForm h2 q₂ := by
   rw [assocBilinForm_def, Preadditive.comp_add, assocBilinForm_def, assocBilinForm_def]
+
 @[simp] theorem assocBilinForm_neg (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) {V : C}
     (q : divSquare V ⟶ 𝟙_ C) : assocBilinForm h2 (-q) = -assocBilinForm h2 q := by
   rw [assocBilinForm_def, Preadditive.comp_neg, assocBilinForm_def]
+
 @[simp] theorem assocBilinForm_smul {k : Type w} [Semiring k] [Linear k C]
     (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) {V : C} (r : k) (q : divSquare V ⟶ 𝟙_ C) :
     assocBilinForm h2 (r • q) = r • assocBilinForm h2 q := by
   rw [assocBilinForm_def, Linear.comp_smul, assocBilinForm_def]
+
 theorem isAlternatingForm_assocBilinForm (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0)
     {V : C} (q : divSquare V ⟶ 𝟙_ C) : IsAlternatingForm (assocBilinForm h2 q) := by
   rw [isAlternatingForm_iff, assocBilinForm_def, kernel_ι_comp_liftOneSubBraiding_assoc, zero_comp]
+
 theorem isSymmetricForm_assocBilinForm (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0)
     {V : C} (q : divSquare V ⟶ 𝟙_ C) : IsSymmetricForm (assocBilinForm h2 q) :=
   (isAlternatingForm_assocBilinForm h2 q).isSymmetricForm h2
+
 /-- Restriction compatibility for `assocBilinForm`: for any `i : W ⟶ V`,
 `assocBilinForm h2 (divSquareMap i ≫ q) = (i ⊗ₘ i) ≫ assocBilinForm h2 q`. -/
 theorem assocBilinForm_pullback (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0)
     {W V : C} (i : W ⟶ V) (q : divSquare V ⟶ 𝟙_ C) :
     assocBilinForm h2 (divSquareMap i ≫ q) = (i ⊗ₘ i) ≫ assocBilinForm h2 q := by
   rw [assocBilinForm_def, liftOneSubBraiding_naturality_assoc, assocBilinForm_def]
+
 /-- Restricting any symmetric form `b` to `Γ²(V)` gives associated bilinear form `0`. -/
 theorem assocBilinForm_comp_of_isSymmetricForm (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0)
     {V : C} {b : V ⊗ V ⟶ 𝟙_ C} (hb : IsSymmetricForm b) :
@@ -415,6 +460,7 @@ noncomputable def symToDiv (V : C) (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0)
   cokernel.desc (𝟙 (V ⊗ V) - (β_ V V).hom) (liftOneSubBraiding V h2) <| by
     rw [← cancel_mono (kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom)), Category.assoc,
       liftOneSubBraiding_ι, oneSubBraiding_comp_oneSubBraiding V h2, zero_comp]
+
 @[reassoc (attr := simp)] theorem π_symToDiv (V : C)
     (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) :
     cokernel.π (𝟙 (V ⊗ V) - (β_ V V).hom) ≫ symToDiv V h2 = liftOneSubBraiding V h2 :=
@@ -469,8 +515,10 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [Symmetr
 
 /-- The categorical Frobenius twist `V^{(1)} := image (divToSym V)`. -/
 noncomputable abbrev frobTwist (V : C) : C := image (divToSym V)
+
 /-- The kernel subobject `A²(V) := kernel (divToSym V)` of `Γ²(V) ⟶ S²(V)`. -/
 noncomputable abbrev altSubSquare (V : C) : C := kernel (divToSym V)
+
 /-- The cokernel quotient object `𝐀²(V) := cokernel (divToSym V)` of `Γ²(V) ⟶ S²(V)`. -/
 noncomputable abbrev altQuotSquare (V : C) : C := cokernel (divToSym V)
 
@@ -512,6 +560,7 @@ noncomputable def altSubSquareIsoImage (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f 
       kernel.ι (divToSym V) ≫ kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom) := by
   dsimp [altSubSquareIsoImage]; rw [Category.assoc, Abelian.imageIsoImage_hom_comp_image_ι,
     kernel.lift_ι]
+
 @[reassoc (attr := simp)] theorem altSubSquareIsoImage_inv_comp_ι
     (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) (V : C) :
     (altSubSquareIsoImage h2 V).inv ≫ kernel.ι (divToSym V) ≫
@@ -550,6 +599,7 @@ noncomputable def altQuotSquareIsoCokernelDivSquare (h2 : ∀ {X Y : C} (f : X �
         (altQuotSquareIsoCokernelDivSquare h2 V).hom =
       cokernel.π (kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom)) := by
   dsimp [altQuotSquareIsoCokernelDivSquare]; rw [cokernel.π_desc, cokernel.π_desc]
+
 @[reassoc (attr := simp)] theorem π_comp_altQuotSquareIsoCokernelDivSquare_inv
     (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) (V : C) :
     cokernel.π (kernel.ι (𝟙 (V ⊗ V) - (β_ V V).hom)) ≫
@@ -638,6 +688,7 @@ noncomputable def quadFormEquivSymmetricFormOfFrobTwistZero
     (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) (V : C) (h0 : divToSym V = 0)
     (q : divSquare V ⟶ 𝟙_ C) :
     (quadFormEquivSymmetricFormOfFrobTwistZero h2 V h0 q).1 = assocBilinForm h2 q := rfl
+
 @[simp] theorem quadFormEquivSymmetricFormOfFrobTwistZero_symm_apply
     (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0) (V : C) (h0 : divToSym V = 0)
     (b : { b : V ⊗ V ⟶ 𝟙_ C // IsSymmetricForm b }) :
@@ -668,14 +719,18 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [BraidedCategory C] 
 `∃ e : V ≅ W, divSquareMap e.hom ≫ q₂ = q₁`. -/
 def AreEquivalentQuadForms {V W : C} (q₁ : divSquare V ⟶ 𝟙_ C) (q₂ : divSquare W ⟶ 𝟙_ C) :
     Prop := ∃ e : V ≅ W, divSquareMap e.hom ≫ q₂ = q₁
+
 theorem areEquivalentQuadForms_def {V W : C} (q₁ : divSquare V ⟶ 𝟙_ C)
     (q₂ : divSquare W ⟶ 𝟙_ C) :
     AreEquivalentQuadForms q₁ q₂ = (∃ e : V ≅ W, divSquareMap e.hom ≫ q₂ = q₁) := rfl
+
 @[simp, grind =] theorem areEquivalentQuadForms_iff {V W : C} (q₁ : divSquare V ⟶ 𝟙_ C)
     (q₂ : divSquare W ⟶ 𝟙_ C) :
     AreEquivalentQuadForms q₁ q₂ ↔ ∃ e : V ≅ W, divSquareMap e.hom ≫ q₂ = q₁ := Iff.rfl
+
 theorem AreEquivalentQuadForms.refl {V : C} (q : divSquare V ⟶ 𝟙_ C) :
     AreEquivalentQuadForms q q := ⟨Iso.refl V, by simp⟩
+
 theorem AreEquivalentQuadForms.symm {V W : C} {q₁ : divSquare V ⟶ 𝟙_ C}
     {q₂ : divSquare W ⟶ 𝟙_ C} (h : AreEquivalentQuadForms q₁ q₂) :
     AreEquivalentQuadForms q₂ q₁ := by
@@ -683,6 +738,7 @@ theorem AreEquivalentQuadForms.symm {V W : C} {q₁ : divSquare V ⟶ 𝟙_ C}
   exact ⟨e.symm, by
     rw [← he, Iso.symm_hom, ← divSquareMap_comp_assoc, e.inv_hom_id, divSquareMap_id,
       Category.id_comp]⟩
+
 theorem AreEquivalentQuadForms.trans {U V W : C} {q₁ : divSquare U ⟶ 𝟙_ C}
     {q₂ : divSquare V ⟶ 𝟙_ C} {q₃ : divSquare W ⟶ 𝟙_ C}
     (h₁ : AreEquivalentQuadForms q₁ q₂) (h₂ : AreEquivalentQuadForms q₂ q₃) :
@@ -694,21 +750,25 @@ theorem AreEquivalentQuadForms.trans {U V W : C} {q₁ : divSquare U ⟶ 𝟙_ C
 noncomputable def orthSumQuadForm {V W : C} [HasBinaryBiproduct V W]
     (q₁ : divSquare V ⟶ 𝟙_ C) (q₂ : divSquare W ⟶ 𝟙_ C) : divSquare (V ⊞ W) ⟶ 𝟙_ C :=
   divSquareMap biprod.fst ≫ q₁ + divSquareMap biprod.snd ≫ q₂
+
 theorem orthSumQuadForm_def {V W : C} [HasBinaryBiproduct V W]
     (q₁ : divSquare V ⟶ 𝟙_ C) (q₂ : divSquare W ⟶ 𝟙_ C) :
     orthSumQuadForm q₁ q₂ = divSquareMap biprod.fst ≫ q₁ + divSquareMap biprod.snd ≫ q₂ := rfl
+
 @[simp] theorem inl_orthSumQuadForm [MonoidalPreadditive C] {V W : C} [HasBinaryBiproduct V W]
     (q₁ : divSquare V ⟶ 𝟙_ C) (q₂ : divSquare W ⟶ 𝟙_ C) :
     divSquareMap biprod.inl ≫ orthSumQuadForm q₁ q₂ = q₁ := by
   rw [orthSumQuadForm_def, Preadditive.comp_add, ← divSquareMap_comp_assoc,
     ← divSquareMap_comp_assoc, biprod.inl_fst, biprod.inl_snd, divSquareMap_id, divSquareMap_zero,
     Category.id_comp, zero_comp, add_zero]
+
 @[simp] theorem inr_orthSumQuadForm [MonoidalPreadditive C] {V W : C} [HasBinaryBiproduct V W]
     (q₁ : divSquare V ⟶ 𝟙_ C) (q₂ : divSquare W ⟶ 𝟙_ C) :
     divSquareMap biprod.inr ≫ orthSumQuadForm q₁ q₂ = q₂ := by
   rw [orthSumQuadForm_def, Preadditive.comp_add, ← divSquareMap_comp_assoc,
     ← divSquareMap_comp_assoc, biprod.inr_fst, biprod.inr_snd, divSquareMap_id, divSquareMap_zero,
     Category.id_comp, zero_comp, zero_add]
+
 theorem AreEquivalentQuadForms.orthSum {V V' W W' : C} [HasBinaryBiproduct V W]
     [HasBinaryBiproduct V' W'] {q₁ : divSquare V ⟶ 𝟙_ C} {q₁' : divSquare V' ⟶ 𝟙_ C}
     {q₂ : divSquare W ⟶ 𝟙_ C} {q₂' : divSquare W' ⟶ 𝟙_ C}
@@ -746,6 +806,7 @@ noncomputable def bilinActQuadForm (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0)
     {V W : C} (γ : V ⊗ V ⟶ 𝟙_ C) (q : divSquare W ⟶ 𝟙_ C) : divSquare (V ⊗ W) ⟶ 𝟙_ C :=
   kernel.ι (𝟙 ((V ⊗ W) ⊗ (V ⊗ W)) - (β_ (V ⊗ W) (V ⊗ W)).hom) ≫
     tensorForm γ (assocBilinForm h2 q)
+
 theorem bilinActQuadForm_def (h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0)
     {V W : C} (γ : V ⊗ V ⟶ 𝟙_ C) (q : divSquare W ⟶ 𝟙_ C) :
     bilinActQuadForm h2 γ q =
@@ -809,17 +870,20 @@ variable {h2 : ∀ {X Y : C} (f : X ⟶ Y), f + f = 0}
 /-- Identity isometry on a non-degenerate quadratic object. -/
 @[simps] def refl (Q : NondegQuadObj C h2) : Q.Iso Q where
   iso := CategoryTheory.Iso.refl Q.obj; map_form := by simp
+
 /-- Inverse of an isometry between non-degenerate quadratic objects. -/
 @[simps] def symm {Q₁ Q₂ : NondegQuadObj C h2} (e : Q₁.Iso Q₂) : Q₂.Iso Q₁ where
   iso := e.iso.symm
   map_form := by
     rw [← e.map_form, Iso.symm_hom, ← divSquareMap_comp_assoc, e.iso.inv_hom_id, divSquareMap_id,
       Category.id_comp]
+
 /-- Composition of isometries between non-degenerate quadratic objects. -/
 @[simps] def trans {Q₁ Q₂ Q₃ : NondegQuadObj C h2} (e₁ : Q₁.Iso Q₂) (e₂ : Q₂.Iso Q₃) :
     Q₁.Iso Q₃ where
   iso := e₁.iso ≪≫ e₂.iso
   map_form := by rw [Iso.trans_hom, divSquareMap_comp_assoc, e₂.map_form, e₁.map_form]
+
 /-- Underlying bilinear isometry induced by a quadratic isometry. -/
 @[simps] noncomputable def toQuadraticObj {Q₁ Q₂ : NondegQuadObj C h2} (e : Q₁.Iso Q₂) :
     Q₁.toQuadraticObj.Iso Q₂.toQuadraticObj where
@@ -940,9 +1004,11 @@ variable (C : Type u) [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C
 
 noncomputable instance instZeroQuadIsoClass [HasZeroObject C] : Zero (QuadIsoClass C h2) :=
   ⟨QuadIsoClass.mk NondegQuadObj.zero⟩
+
 noncomputable instance instAddQuadIsoClass [HasBinaryBiproducts C] : Add (QuadIsoClass C h2) :=
   ⟨Quotient.lift₂ (fun Q₁ Q₂ ↦ QuadIsoClass.mk (Q₁.orthSum Q₂))
     (fun _ _ _ _ ⟨e₁⟩ ⟨e₂⟩ ↦ Quotient.sound ⟨e₁.orthSum e₂⟩)⟩
+
 /-- Orthogonal sum equips `QuadIsoClass C h2` with an `AddCommMonoid` structure. -/
 noncomputable instance instAddCommMonoidQuadIsoClass [HasZeroObject C] [HasBinaryBiproducts C] :
     AddCommMonoid (QuadIsoClass C h2) where
@@ -963,9 +1029,12 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C
 
 theorem mk_eq_of_iso {Q₁ Q₂ : NondegQuadObj C h2} (e : Q₁.Iso Q₂) : mk Q₁ = mk Q₂ :=
   Quotient.sound ⟨e⟩
+
 @[simp] theorem mk_eq_mk_iff {Q₁ Q₂ : NondegQuadObj C h2} :
     mk Q₁ = mk Q₂ ↔ Nonempty (Q₁.Iso Q₂) := Quotient.eq (r := NondegQuadObj.isoSetoid C h2)
+
 theorem mk_surjective : Function.Surjective (mk (C := C) (h2 := h2)) := Quotient.exists_rep
+
 @[elab_as_elim] theorem induction_on {P : QuadIsoClass C h2 → Prop} (x : QuadIsoClass C h2)
     (h : ∀ Q : NondegQuadObj C h2, P (mk Q)) : P x := Quotient.inductionOn x h
 
@@ -974,6 +1043,7 @@ variable [MonoidalPreadditive C]
 
 @[simp] theorem mk_zero [HasZeroObject C] :
     mk (NondegQuadObj.zero (C := C) (h2 := h2)) = 0 := rfl
+
 @[simp] theorem mk_orthSum [HasBinaryBiproducts C] (Q₁ Q₂ : NondegQuadObj C h2) :
     mk (Q₁.orthSum Q₂) = mk Q₁ + mk Q₂ := rfl
 
@@ -1027,6 +1097,7 @@ noncomputable def upperProjForm (K : Type u) [Field K] :
           change (u₁ 0 + u₂ 0) * v 1 = u₁ 0 * v 1 + u₂ 0 * v 1; ring
         map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by
           change (c * u 0) * v 1 = c * (u 0 * v 1); ring }
+
 theorem upperProjForm_hom_hom_tmul (K : Type u) [Field K] (u v : Fin 2 → K) :
     (upperProjForm K).hom.hom (u ⊗ₜ[K] v) = u 0 * v 1 := rfl
 
@@ -1047,6 +1118,7 @@ noncomputable def diagForm (K : Type u) [Field K] :
             (u₁ 0 * v 0 + u₁ 1 * v 1) + (u₂ 0 * v 0 + u₂ 1 * v 1); ring
         map_smul' := fun c u ↦ LinearMap.ext fun v ↦ by
           change (c * u 0) * v 0 + (c * u 1) * v 1 = c * (u 0 * v 0 + u 1 * v 1); ring }
+
 theorem diagForm_hom_hom_tmul (K : Type u) [Field K] (u v : Fin 2 → K) :
     (diagForm K).hom.hom (u ⊗ₜ[K] v) = u 0 * v 0 + u 1 * v 1 := rfl
 

@@ -65,27 +65,36 @@ variable {ι : Type*} [DecidableEq ι]
 /-- Single coordinate Gauss--Seidel update replacing coordinate `i` of `x` with `T x i`. -/
 def gaussSeidelStep (T : (ι → ℝ) → (ι → ℝ)) (i : ι) (x : ι → ℝ) : ι → ℝ :=
   Function.update x i (T x i)
+
 lemma gaussSeidelStep_def (T : (ι → ℝ) → (ι → ℝ)) (i : ι) (x : ι → ℝ) :
     gaussSeidelStep T i x = Function.update x i (T x i) := (rfl)
+
 @[simp, grind =] lemma gaussSeidelStep_apply (T : (ι → ℝ) → (ι → ℝ)) (i : ι) (x : ι → ℝ) (j : ι) :
     gaussSeidelStep T i x j = if j = i then T x i else x j := Function.update_apply x i (T x i) j
+
 lemma gaussSeidelStep_self (T : (ι → ℝ) → (ι → ℝ)) (i : ι) (x : ι → ℝ) :
     gaussSeidelStep T i x i = T x i := by simp
+
 lemma gaussSeidelStep_of_ne (T : (ι → ℝ) → (ι → ℝ)) {i j : ι} (hji : j ≠ i) (x : ι → ℝ) :
     gaussSeidelStep T i x j = x j := by simp [hji]
 
 /-- Sequential Gauss--Seidel sweep applying `gaussSeidelStep T i` in order along `order`. -/
 def gaussSeidelSweep (T : (ι → ℝ) → (ι → ℝ)) (order : List ι) (x : ι → ℝ) : ι → ℝ :=
   order.foldl (fun y i ↦ gaussSeidelStep T i y) x
+
 lemma gaussSeidelSweep_def (T : (ι → ℝ) → (ι → ℝ)) (order : List ι) (x : ι → ℝ) :
     gaussSeidelSweep T order x = order.foldl (fun y i ↦ gaussSeidelStep T i y) x := (rfl)
+
 @[simp] lemma gaussSeidelSweep_nil (T : (ι → ℝ) → (ι → ℝ)) (x : ι → ℝ) :
     gaussSeidelSweep T [] x = x := (rfl)
+
 @[simp] lemma gaussSeidelSweep_cons (T : (ι → ℝ) → (ι → ℝ)) (i : ι) (order : List ι) (x : ι → ℝ) :
     gaussSeidelSweep T (i :: order) x = gaussSeidelSweep T order (gaussSeidelStep T i x) := (rfl)
+
 lemma gaussSeidelSweep_snoc (T : (ι → ℝ) → (ι → ℝ)) (order : List ι) (i : ι) (x : ι → ℝ) :
     gaussSeidelSweep T (order ++ [i]) x = gaussSeidelStep T i (gaussSeidelSweep T order x) := by
   simp only [gaussSeidelSweep_def, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
 lemma gaussSeidelSweep_apply_of_notMem (T : (ι → ℝ) → (ι → ℝ)) {order : List ι} {i : ι}
     (hi : i ∉ order) (x : ι → ℝ) : gaussSeidelSweep T order x i = x i := by
   induction order generalizing x with
@@ -96,8 +105,10 @@ lemma gaussSeidelSweep_apply_of_notMem (T : (ι → ℝ) → (ι → ℝ)) {orde
 /-- Canonical Gauss--Seidel sweep over `Fin n` in increasing coordinate order. -/
 def gaussSeidelFin {n : ℕ} (T : (Fin n → ℝ) → (Fin n → ℝ)) : (Fin n → ℝ) → (Fin n → ℝ) :=
   gaussSeidelSweep T (List.finRange n)
+
 lemma gaussSeidelFin_def {n : ℕ} (T : (Fin n → ℝ) → (Fin n → ℝ)) :
     gaussSeidelFin T = gaussSeidelSweep T (List.finRange n) := (rfl)
+
 @[simp, grind =] lemma gaussSeidelFin_apply {n : ℕ} (T : (Fin n → ℝ) → (Fin n → ℝ))
     (x : Fin n → ℝ) : gaussSeidelFin T x = gaussSeidelSweep T (List.finRange n) x := (rfl)
 end GaussSeidelDefs
@@ -109,17 +120,21 @@ variable {ι : Type*} [DecidableEq ι]
 
 omit [DecidableEq ι] in
 private def negOp (T : (ι → ℝ) → (ι → ℝ)) (x : ι → ℝ) : ι → ℝ := -T (-x)
+
 omit [DecidableEq ι] in
 private lemma negOp_mono {T : (ι → ℝ) → (ι → ℝ)} (hT : Monotone T) : Monotone (negOp T) :=
   fun _ _ hxy ↦ neg_le_neg (hT (neg_le_neg hxy))
+
 private lemma gaussSeidelStep_negOp (T : (ι → ℝ) → (ι → ℝ)) (i : ι) (x : ι → ℝ) :
     gaussSeidelStep (negOp T) i (-x) = -gaussSeidelStep T i x := by
   ext j; by_cases hj : j = i <;> simp [hj, negOp]
+
 private lemma gaussSeidelSweep_negOp (T : (ι → ℝ) → (ι → ℝ)) (order : List ι) (x : ι → ℝ) :
     gaussSeidelSweep (negOp T) order (-x) = -gaussSeidelSweep T order x := by
   induction order generalizing x with
   | nil => rfl
   | cons i _ ih => rw [gaussSeidelSweep_cons, gaussSeidelStep_negOp, ih, gaussSeidelSweep_cons]
+
 private lemma iterate_gaussSeidelSweep_negOp (T : (ι → ℝ) → (ι → ℝ)) (order : List ι) (k : ℕ)
     (x : ι → ℝ) : (gaussSeidelSweep (negOp T) order)^[k] (-x) = -(gaussSeidelSweep T order)^[k] x :=
   Nat.recOn k rfl fun _ ih ↦ by simp only [Function.iterate_succ_apply', ih, gaussSeidelSweep_negOp]
@@ -130,10 +145,12 @@ theorem gaussSeidelStep_mono {T : (ι → ℝ) → (ι → ℝ)} (hT : Monotone 
   by_cases hj : j = i
   · subst hj; simpa only [gaussSeidelStep_self] using hT hxy j
   · simpa only [gaussSeidelStep_of_ne _ hj] using hxy j
+
 /-- Sequential Gauss--Seidel sweeps preserve pointwise monotonicity of `T`. -/
 theorem gaussSeidelSweep_mono {T : (ι → ℝ) → (ι → ℝ)} (hT : Monotone T) (order : List ι) :
     Monotone (gaussSeidelSweep T order) :=
   List.recOn order (fun _ _ h ↦ h) fun i _ ih _ _ h ↦ ih (gaussSeidelStep_mono hT i h)
+
 /-- Canonical `Fin n` Gauss--Seidel sweeps preserve pointwise monotonicity of `T`. -/
 theorem gaussSeidelFin_mono {n : ℕ} {T : (Fin n → ℝ) → (Fin n → ℝ)} (hT : Monotone T) :
     Monotone (gaussSeidelFin T) := gaussSeidelSweep_mono hT (List.finRange n)
@@ -141,11 +158,13 @@ theorem gaussSeidelFin_mono {n : ℕ} {T : (Fin n → ℝ) → (Fin n → ℝ)} 
 /-- If `T x i = x i`, updating coordinate `i` fixes `x`. -/
 theorem gaussSeidelStep_eq_self {T : (ι → ℝ) → (ι → ℝ)} {i : ι} {x : ι → ℝ} (hx : T x i = x i) :
     gaussSeidelStep T i x = x := by ext j; by_cases hj : j = i <;> simp [hj, hx]
+
 /-- Every fixed point of `T` is a fixed point of `gaussSeidelSweep T order`. -/
 theorem gaussSeidelSweep_eq_self {T : (ι → ℝ) → (ι → ℝ)} (order : List ι) {x : ι → ℝ}
     (hx : T x = x) : gaussSeidelSweep T order x = x :=
   List.recOn order rfl fun i _ ih ↦ by
     rw [gaussSeidelSweep_cons, gaussSeidelStep_eq_self (congr_fun hx i), ih]
+
 /-- Every fixed point of `T` on `Fin n → ℝ` is a fixed point of `gaussSeidelFin T`. -/
 theorem gaussSeidelFin_eq_self {n : ℕ} {T : (Fin n → ℝ) → (Fin n → ℝ)} {x : Fin n → ℝ}
     (hx : T x = x) : gaussSeidelFin T x = x := gaussSeidelSweep_eq_self (List.finRange n) hx
@@ -236,12 +255,14 @@ include hγ₀ hγ₁ hT hord
 theorem contractingWith_gaussSeidelSweep : ContractingWith (⟨γ, hγ₀⟩ : ℝ≥0)
     (gaussSeidelSweep T order) :=
   contractingWith_of_norm_sub_le hγ₀ hγ₁ (norm_gaussSeidelSweep_sub_le hγ₀ hγ₁.le hT order hord)
+
 /-- The unique fixed point of `gaussSeidelSweep T order` coincides with that of `T`. -/
 theorem gaussSeidelSweep_fixedPoint_eq {K : ℝ≥0} (hfT : ContractingWith K T) :
     (contractingWith_gaussSeidelSweep hγ₀ hγ₁ hT order hord).fixedPoint
       (gaussSeidelSweep T order) = hfT.fixedPoint T :=
   ((contractingWith_gaussSeidelSweep hγ₀ hγ₁ hT order hord).fixedPoint_unique
     (gaussSeidelSweep_eq_self order hfT.fixedPoint_isFixedPt)).symm
+
 /-- Fixed-point equivalence `gaussSeidelSweep T order x = x ↔ T x = x`. -/
 theorem gaussSeidelSweep_fixedPoint_iff (x : ι → ℝ) : gaussSeidelSweep T order x = x ↔ T x = x :=
   ⟨fun h ↦ by
@@ -249,6 +270,7 @@ theorem gaussSeidelSweep_fixedPoint_iff (x : ι → ℝ) : gaussSeidelSweep T or
     rw [(contractingWith_gaussSeidelSweep hγ₀ hγ₁ hT order hord).fixedPoint_unique h,
       gaussSeidelSweep_fixedPoint_eq hγ₀ hγ₁ hT order hord hfT]
     exact hfT.fixedPoint_isFixedPt, gaussSeidelSweep_eq_self order⟩
+
 /-- Iterates of `gaussSeidelSweep T order` converge to the fixed point of `T` from any start. -/
 theorem tendsto_iterate_gaussSeidelSweep {K : ℝ≥0} (hfT : ContractingWith K T) (x₀ : ι → ℝ) :
     Filter.Tendsto (fun n ↦ (gaussSeidelSweep T order)^[n] x₀) Filter.atTop
@@ -270,10 +292,12 @@ include hγ₀ hγ₁ hT
 /-- For `0 ≤ γ < 1`, `gaussSeidelFin T` is a `γ`-contraction on `Fin n → ℝ`. -/
 theorem contractingWith_gaussSeidelFin : ContractingWith (⟨γ, hγ₀⟩ : ℝ≥0) (gaussSeidelFin T) :=
   contractingWith_gaussSeidelSweep hγ₀ hγ₁ hT (List.finRange n) List.mem_finRange
+
 /-- The unique fixed point of `gaussSeidelFin T` coincides with that of `T`. -/
 theorem gaussSeidelFin_fixedPoint_eq {K : ℝ≥0} (hfT : ContractingWith K T) :
     (contractingWith_gaussSeidelFin hγ₀ hγ₁ hT).fixedPoint (gaussSeidelFin T) = hfT.fixedPoint T :=
   gaussSeidelSweep_fixedPoint_eq hγ₀ hγ₁ hT (List.finRange n) List.mem_finRange hfT
+
 /-- Fixed-point equivalence `gaussSeidelFin T x = x ↔ T x = x` for contractive `T`. -/
 theorem gaussSeidelFin_fixedPoint_iff (x : Fin n → ℝ) : gaussSeidelFin T x = x ↔ T x = x :=
   gaussSeidelSweep_fixedPoint_iff hγ₀ hγ₁ hT (List.finRange n) List.mem_finRange x
@@ -290,8 +314,10 @@ def coordUpdateLM (i : ι) (M : (ι → ℝ) →ₗ[ℝ] (ι → ℝ)) : (ι →
   toFun v := Function.update v i (M v i)
   map_add' _ _ := by ext j; by_cases hj : j = i <;> simp [hj]
   map_smul' _ _ := by ext j; by_cases hj : j = i <;> simp [hj]
+
 lemma coordUpdateLM_def (i : ι) (M : (ι → ℝ) →ₗ[ℝ] (ι → ℝ)) (v : ι → ℝ) :
     coordUpdateLM i M v = Function.update v i (M v i) := (rfl)
+
 @[simp, grind =] lemma coordUpdateLM_apply (i : ι) (M : (ι → ℝ) →ₗ[ℝ] (ι → ℝ)) (v : ι → ℝ)
     (j : ι) : coordUpdateLM i M v j = if j = i then M v i else v j :=
   Function.update_apply v i (M v i) j
@@ -304,11 +330,14 @@ theorem coordUpdateLM_nonneg (i : ι) {M : (ι → ℝ) →ₗ[ℝ] (ι → ℝ)
 /-- Sequential composition of coordinate-update linear maps along `ops`. -/
 def gaussSeidelLM (ops : List (ι × ((ι → ℝ) →ₗ[ℝ] (ι → ℝ)))) : (ι → ℝ) →ₗ[ℝ] (ι → ℝ) :=
   ops.foldl (fun acc p ↦ (coordUpdateLM p.1 p.2).comp acc) LinearMap.id
+
 lemma gaussSeidelLM_def (ops : List (ι × ((ι → ℝ) →ₗ[ℝ] (ι → ℝ)))) :
     gaussSeidelLM ops = ops.foldl (fun acc p ↦ (coordUpdateLM p.1 p.2).comp acc) LinearMap.id :=
   (rfl)
+
 @[simp] lemma gaussSeidelLM_nil :
     gaussSeidelLM ([] : List (ι × ((ι → ℝ) →ₗ[ℝ] (ι → ℝ)))) = LinearMap.id := (rfl)
+
 lemma gaussSeidelLM_snoc (ops : List (ι × ((ι → ℝ) →ₗ[ℝ] (ι → ℝ)))) (i : ι)
     (M : (ι → ℝ) →ₗ[ℝ] (ι → ℝ)) :
     gaussSeidelLM (ops ++ [(i, M)]) = (coordUpdateLM i M).comp (gaussSeidelLM ops) := by
@@ -357,9 +386,11 @@ private lemma linearMap_mono_of_nonneg (M : (ι → ℝ) →ₗ[ℝ] (ι → ℝ
     (hM : ∀ v : ι → ℝ, 0 ≤ v → 0 ≤ M v) {u v : ι → ℝ} (huv : u ≤ v) : M u ≤ M v := fun j ↦ by
   have hdiff : (0 : ℝ) ≤ M (v - u) j := hM (v - u) (fun k ↦ sub_nonneg.mpr (huv k)) j
   rw [map_sub, Pi.sub_apply] at hdiff; linarith
+
 omit [DecidableEq ι] in
 private lemma neg_aff_comb (α : ℝ) (u u' w : ι → ℝ) :
     -u - (1 - α) • (-u') - α • (-w) = -(u - (1 - α) • u' - α • w) := by ext _; simp; ring
+
 omit [DecidableEq ι] in
 private lemma neg_aff_comb_apply (α a b c : ℝ) :
     -a - (1 - α) * (-b) - α * (-c) = -(a - (1 - α) * b - α * c) := by ring
@@ -457,6 +488,7 @@ private lemma inf'_eq_neg_sup'_neg {A : Type*} [Fintype A] [Nonempty A] (f : A �
     Finset.univ.inf' Finset.univ_nonempty f = -Finset.univ.sup' Finset.univ_nonempty (-f) :=
   le_antisymm (le_neg.mp (Finset.sup'_le _ _ fun a _ ↦ neg_le_neg (Finset.inf'_le f (by simp))))
     (Finset.le_inf' _ _ fun a _ ↦ neg_le.mp (Finset.le_sup' (-f) (Finset.mem_univ a)))
+
 private lemma bellmanActionVal_neg {S A : Type*} [Fintype S] (P : S → A → PMF S)
     (r : S → A → ℝ) (γ : ℝ) (v : S → ℝ) (s : S) (a : A) :
     bellmanActionVal P (-r) γ (-v) s a = -bellmanActionVal P r γ v s a := by
@@ -469,8 +501,10 @@ variable {S A : Type*} [Fintype S] [Fintype A] [Nonempty A] (P : S → A → PMF
 /-- Anti-optimal state-value Bellman operator taking the minimum over $a \in A$. -/
 def antiOptBellmanOp (γ : ℝ) (v : S → ℝ) : S → ℝ :=
   fun s ↦ Finset.univ.inf' Finset.univ_nonempty (fun a ↦ bellmanActionVal P r γ v s a)
+
 lemma antiOptBellmanOp_def (γ : ℝ) (v : S → ℝ) : antiOptBellmanOp P r γ v =
     fun s ↦ Finset.univ.inf' Finset.univ_nonempty (fun a ↦ bellmanActionVal P r γ v s a) := (rfl)
+
 @[simp, grind =] lemma antiOptBellmanOp_apply (γ : ℝ) (v : S → ℝ) (s : S) :
     antiOptBellmanOp P r γ v s =
       Finset.univ.inf' Finset.univ_nonempty (fun a ↦ bellmanActionVal P r γ v s a) := (rfl)
@@ -481,32 +515,39 @@ theorem antiOptBellmanOp_eq_neg_optBellmanOp (γ : ℝ) (v : S → ℝ) :
   ext s; rw [antiOptBellmanOp_apply, Pi.neg_apply, optBellmanOp_apply, inf'_eq_neg_sup'_neg]
   exact congrArg (-Finset.univ.sup' Finset.univ_nonempty ·)
     (funext fun a ↦ (bellmanActionVal_neg P r γ v s a).symm)
+
 lemma antiOptBellmanOp_le_bellmanActionVal (γ : ℝ) (v : S → ℝ) (s : S) (a : A) :
     antiOptBellmanOp P r γ v s ≤ bellmanActionVal P r γ v s a :=
   Finset.inf'_le (fun b ↦ bellmanActionVal P r γ v s b) (Finset.mem_univ a)
+
 lemma le_antiOptBellmanOp_iff (γ : ℝ) (v w : S → ℝ) :
     w ≤ antiOptBellmanOp P r γ v ↔ ∀ s a, w s ≤ bellmanActionVal P r γ v s a :=
   ⟨fun h s a ↦ (h s).trans (antiOptBellmanOp_le_bellmanActionVal P r γ v s a),
     fun h s ↦ Finset.le_inf' Finset.univ_nonempty _ fun a _ ↦ h s a⟩
+
 lemma antiOptBellmanOp_le_policyBellmanOp (γ : ℝ) (d : S → A) (v : S → ℝ) :
     antiOptBellmanOp P r γ v ≤ policyBellmanOp P r γ d v := fun s ↦
   policyBellmanOp_apply P r γ d v s ▸ antiOptBellmanOp_le_bellmanActionVal P r γ v s (d s)
+
 /-- `antiOptBellmanOp` is bounded above by every randomized `randPolicyBellmanOp`. -/
 lemma antiOptBellmanOp_le_randPolicyBellmanOp (γ : ℝ) (π : S → PMF A) (v : S → ℝ) :
     antiOptBellmanOp P r γ v ≤ randPolicyBellmanOp P r γ π v := fun s ↦ le_of_neg_le_neg <| by
   simp only [antiOptBellmanOp_eq_neg_optBellmanOp, Pi.neg_apply, neg_neg]
   simpa [randPolicyBellmanOp_apply, bellmanActionVal_neg, Finset.sum_neg_distrib] using
     randPolicyBellmanOp_le_optBellmanOp P (-r) γ π (-v) s
+
 /-- `antiOptBellmanOp` is bounded above by `optBellmanOp`. -/
 lemma antiOptBellmanOp_le_optBellmanOp (γ : ℝ) (v : S → ℝ) :
     antiOptBellmanOp P r γ v ≤ optBellmanOp P r γ v := fun s ↦
   (antiOptBellmanOp_le_bellmanActionVal P r γ v s (Classical.arbitrary A)).trans
     (bellmanActionVal_le_optBellmanOp P r γ v s (Classical.arbitrary A))
+
 /-- For $\gamma \ge 0$, `antiOptBellmanOp` is monotone. -/
 theorem antiOptBellmanOp_mono {γ : ℝ} (hγ₀ : 0 ≤ γ) :
     Monotone (antiOptBellmanOp P r γ) := fun _ _ h ↦ by
   simpa only [antiOptBellmanOp_eq_neg_optBellmanOp] using
     neg_le_neg (optBellmanOp_mono P (-r) hγ₀ (neg_le_neg h))
+
 /-- Constant-shift equivariance for `antiOptBellmanOp`. -/
 theorem antiOptBellmanOp_add_const (γ : ℝ) (v : S → ℝ) (c : ℝ) :
     antiOptBellmanOp P r γ (v + Function.const S c) =
@@ -514,11 +555,13 @@ theorem antiOptBellmanOp_add_const (γ : ℝ) (v : S → ℝ) (c : ℝ) :
   rw [antiOptBellmanOp_eq_neg_optBellmanOp, show -(v + Function.const S c) = -v + Function.const S
     (-c) from by ext _; simp; ring, optBellmanOp_add_const, antiOptBellmanOp_eq_neg_optBellmanOp]
   ext _; simp; ring
+
 /-- Supremum-norm Lipschitz bound for `antiOptBellmanOp`. -/
 theorem norm_antiOptBellmanOp_sub_le {γ : ℝ} (hγ₀ : 0 ≤ γ) (v w : S → ℝ) :
     ‖antiOptBellmanOp P r γ v - antiOptBellmanOp P r γ w‖ ≤ γ * ‖v - w‖ := by
   simpa only [antiOptBellmanOp_eq_neg_optBellmanOp, neg_sub_neg, norm_sub_rev] using
     norm_optBellmanOp_sub_le P (-r) hγ₀ (-w) (-v)
+
 /-- For $\gamma \in [0, 1)$, `antiOptBellmanOp P r γ` is a $\gamma$-contraction on `S → ℝ`. -/
 theorem contractingWith_antiOptBellmanOp {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) :
     ContractingWith (⟨γ, hγ₀⟩ : ℝ≥0) (antiOptBellmanOp P r γ) :=
@@ -530,36 +573,45 @@ variable {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1)
 /-- Unique anti-optimal Bellman value vector for $\gamma \in [0, 1)$. -/
 def antiOptValue : S → ℝ :=
   (contractingWith_antiOptBellmanOp P r hγ₀ hγ₁).fixedPoint (antiOptBellmanOp P r γ)
+
 lemma antiOptValue_def : antiOptValue P r hγ₀ hγ₁ =
     (contractingWith_antiOptBellmanOp P r hγ₀ hγ₁).fixedPoint (antiOptBellmanOp P r γ) := (rfl)
+
 @[simp, grind =] theorem antiOptBellmanOp_antiOptValue :
     antiOptBellmanOp P r γ (antiOptValue P r hγ₀ hγ₁) = antiOptValue P r hγ₀ hγ₁ :=
   (contractingWith_antiOptBellmanOp P r hγ₀ hγ₁).fixedPoint_isFixedPt
+
 theorem antiOptValue_unique {v : S → ℝ} (hv : antiOptBellmanOp P r γ v = v) :
     v = antiOptValue P r hγ₀ hγ₁ :=
   (contractingWith_antiOptBellmanOp P r hγ₀ hγ₁).fixedPoint_unique hv
+
 /-- Negation duality linking `antiOptValue` to `optValue` on negated rewards. -/
 theorem antiOptValue_eq_neg_optValue : antiOptValue P r hγ₀ hγ₁ = -optValue P (-r) hγ₀ hγ₁ :=
   (antiOptValue_unique P r hγ₀ hγ₁ <| by
     rw [antiOptBellmanOp_eq_neg_optBellmanOp, neg_neg, optBellmanOp_optValue]).symm
+
 theorem antiOptValue_le_of_antiOptBellmanOp_le {v : S → ℝ} (hv : antiOptBellmanOp P r γ v ≤ v) :
     antiOptValue P r hγ₀ hγ₁ ≤ v :=
   antiOptValue_eq_neg_optValue P r hγ₀ hγ₁ ▸ neg_le.mp (le_optValue_of_le_optBellmanOp P (-r)
     hγ₀ hγ₁ (neg_le.mp (antiOptBellmanOp_eq_neg_optBellmanOp P r γ v ▸ hv)))
+
 theorem le_antiOptValue_of_le_antiOptBellmanOp {v : S → ℝ} (hv : v ≤ antiOptBellmanOp P r γ v) :
     v ≤ antiOptValue P r hγ₀ hγ₁ :=
   antiOptValue_eq_neg_optValue P r hγ₀ hγ₁ ▸ le_neg.mp (optValue_le_of_optBellmanOp_le P (-r)
     hγ₀ hγ₁ (le_neg.mp (antiOptBellmanOp_eq_neg_optBellmanOp P r γ v ▸ hv)))
+
 /-- Every randomized stationary policy satisfies `antiOptValue ≤ randPolicyValue`. -/
 theorem antiOptValue_le_randPolicyValue (π : S → PMF A) :
     antiOptValue P r hγ₀ hγ₁ ≤ randPolicyValue P r hγ₀ hγ₁ π :=
   le_randPolicyValue_of_le_randPolicyBellmanOp P r hγ₀ hγ₁ π
     ((antiOptBellmanOp_antiOptValue P r hγ₀ hγ₁).symm.trans_le
       (antiOptBellmanOp_le_randPolicyBellmanOp P r γ π _))
+
 /-- Every deterministic stationary policy satisfies `antiOptValue ≤ policyValue`. -/
 theorem antiOptValue_le_policyValue (d : S → A) :
     antiOptValue P r hγ₀ hγ₁ ≤ policyValue P r hγ₀ hγ₁ d :=
   randPolicyValue_pure P r hγ₀ hγ₁ d ▸ antiOptValue_le_randPolicyValue P r hγ₀ hγ₁ _
+
 /-- `antiOptValue` is bounded above by `optValue`. -/
 theorem antiOptValue_le_optValue : antiOptValue P r hγ₀ hγ₁ ≤ optValue P r hγ₀ hγ₁ :=
   (antiOptValue_le_policyValue P r hγ₀ hγ₁ (fun _ ↦ Classical.arbitrary A)).trans
@@ -574,9 +626,11 @@ variable {S A : Type*} [Fintype S] [Fintype A] [Nonempty A] (P : S → A → PMF
 def antiOptQBellmanOp (γ : ℝ) (Q : S × A → ℝ) : S × A → ℝ := fun sa ↦
   bellmanActionVal P r γ (fun s' ↦ Finset.univ.inf' Finset.univ_nonempty (fun a' ↦ Q (s', a')))
     sa.1 sa.2
+
 lemma antiOptQBellmanOp_def (γ : ℝ) (Q : S × A → ℝ) : antiOptQBellmanOp P r γ Q = fun sa ↦
     bellmanActionVal P r γ (fun s' ↦ Finset.univ.inf' Finset.univ_nonempty (fun a' ↦ Q (s', a')))
       sa.1 sa.2 := (rfl)
+
 @[simp, grind =] lemma antiOptQBellmanOp_apply (γ : ℝ) (Q : S × A → ℝ) (sa : S × A) :
     antiOptQBellmanOp P r γ Q sa = bellmanActionVal P r γ
       (fun s' ↦ Finset.univ.inf' Finset.univ_nonempty (fun a' ↦ Q (s', a'))) sa.1 sa.2 := (rfl)
@@ -586,11 +640,13 @@ theorem antiOptQBellmanOp_eq_neg_optQBellmanOp (γ : ℝ) (Q : S × A → ℝ) :
     antiOptQBellmanOp P r γ Q = -optQBellmanOp P (-r) γ (-Q) := by
   ext sa; simp only [antiOptQBellmanOp_apply, Pi.neg_apply, optQBellmanOp_apply,
     bellmanActionVal_def, mul_neg, Finset.sum_neg_distrib, inf'_eq_neg_sup'_neg]; ring
+
 lemma antiOptQBellmanOp_le_policyQBellmanOp {γ : ℝ} (hγ₀ : 0 ≤ γ) (d : S → A) (Q : S × A → ℝ) :
     antiOptQBellmanOp P r γ Q ≤ policyQBellmanOp P r γ d Q := fun sa ↦ by
   rw [antiOptQBellmanOp_apply, policyQBellmanOp_apply]
   exact bellmanActionVal_mono P r hγ₀
     (fun s' ↦ Finset.inf'_le (fun a' ↦ Q (s', a')) (Finset.mem_univ (d s'))) sa.1 sa.2
+
 /-- For $\gamma \ge 0$, `antiOptQBellmanOp` is bounded above by `randPolicyQBellmanOp`. -/
 lemma antiOptQBellmanOp_le_randPolicyQBellmanOp {γ : ℝ} (hγ₀ : 0 ≤ γ) (π : S → PMF A)
     (Q : S × A → ℝ) : antiOptQBellmanOp P r γ Q ≤ randPolicyQBellmanOp P r γ π Q := fun sa ↦ by
@@ -598,15 +654,18 @@ lemma antiOptQBellmanOp_le_randPolicyQBellmanOp {γ : ℝ} (hγ₀ : 0 ≤ γ) (
   exact neg_le.mp (le_of_eq_of_le (by simp only [Pi.neg_apply, randPolicyQBellmanOp_apply,
     bellmanActionVal_def, mul_neg, Finset.sum_neg_distrib]; ring)
       (randPolicyQBellmanOp_le_optQBellmanOp P (-r) hγ₀ π (-Q) sa))
+
 lemma antiOptQBellmanOp_le_optQBellmanOp {γ : ℝ} (hγ₀ : 0 ≤ γ) (Q : S × A → ℝ) :
     antiOptQBellmanOp P r γ Q ≤ optQBellmanOp P r γ Q :=
   (antiOptQBellmanOp_le_policyQBellmanOp P r hγ₀ (fun _ ↦ Classical.arbitrary A) Q).trans
     (policyQBellmanOp_le_optQBellmanOp P r hγ₀ (fun _ ↦ Classical.arbitrary A) Q)
+
 /-- For $\gamma \ge 0$, `antiOptQBellmanOp` is monotone. -/
 theorem antiOptQBellmanOp_mono {γ : ℝ} (hγ₀ : 0 ≤ γ) :
     Monotone (antiOptQBellmanOp P r γ) := fun _ _ hQ ↦ by
   simpa only [antiOptQBellmanOp_eq_neg_optQBellmanOp] using
     neg_le_neg (optQBellmanOp_mono P (-r) hγ₀ (neg_le_neg hQ))
+
 /-- Constant-shift equivariance for `antiOptQBellmanOp`. -/
 theorem antiOptQBellmanOp_add_const (γ : ℝ) (Q : S × A → ℝ) (c : ℝ) :
     antiOptQBellmanOp P r γ (Q + Function.const (S × A) c) =
@@ -614,11 +673,13 @@ theorem antiOptQBellmanOp_add_const (γ : ℝ) (Q : S × A → ℝ) (c : ℝ) :
   rw [antiOptQBellmanOp_eq_neg_optQBellmanOp, show -(Q + Function.const (S × A) c) = -Q +
     Function.const (S × A) (-c) from by ext _; simp; ring, optQBellmanOp_add_const,
     antiOptQBellmanOp_eq_neg_optQBellmanOp]; ext _; simp; ring
+
 /-- Supremum-norm Lipschitz bound for `antiOptQBellmanOp`. -/
 theorem norm_antiOptQBellmanOp_sub_le {γ : ℝ} (hγ₀ : 0 ≤ γ) (Q₁ Q₂ : S × A → ℝ) :
     ‖antiOptQBellmanOp P r γ Q₁ - antiOptQBellmanOp P r γ Q₂‖ ≤ γ * ‖Q₁ - Q₂‖ := by
   simpa only [antiOptQBellmanOp_eq_neg_optQBellmanOp, neg_sub_neg, norm_sub_rev] using
     norm_optQBellmanOp_sub_le P (-r) hγ₀ (-Q₂) (-Q₁)
+
 /-- For $\gamma \in [0, 1)$, `antiOptQBellmanOp P r γ` is a $\gamma$-contraction. -/
 theorem contractingWith_antiOptQBellmanOp {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) :
     ContractingWith (⟨γ, hγ₀⟩ : ℝ≥0) (antiOptQBellmanOp P r γ) :=
@@ -630,47 +691,58 @@ variable {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1)
 /-- Unique anti-optimal action-value function for $\gamma \in [0, 1)$. -/
 def antiOptQValue : S × A → ℝ :=
   (contractingWith_antiOptQBellmanOp P r hγ₀ hγ₁).fixedPoint (antiOptQBellmanOp P r γ)
+
 lemma antiOptQValue_def : antiOptQValue P r hγ₀ hγ₁ =
     (contractingWith_antiOptQBellmanOp P r hγ₀ hγ₁).fixedPoint (antiOptQBellmanOp P r γ) := (rfl)
+
 @[simp, grind =] theorem antiOptQBellmanOp_antiOptQValue :
     antiOptQBellmanOp P r γ (antiOptQValue P r hγ₀ hγ₁) = antiOptQValue P r hγ₀ hγ₁ :=
   (contractingWith_antiOptQBellmanOp P r hγ₀ hγ₁).fixedPoint_isFixedPt
+
 theorem antiOptQValue_unique {Q : S × A → ℝ} (hQ : antiOptQBellmanOp P r γ Q = Q) :
     Q = antiOptQValue P r hγ₀ hγ₁ :=
   (contractingWith_antiOptQBellmanOp P r hγ₀ hγ₁).fixedPoint_unique hQ
+
 /-- Negation duality linking `antiOptQValue` to `optQValue` on negated rewards. -/
 theorem antiOptQValue_eq_neg_optQValue :
     antiOptQValue P r hγ₀ hγ₁ = -optQValue P (-r) hγ₀ hγ₁ :=
   (antiOptQValue_unique P r hγ₀ hγ₁ <| by
     rw [antiOptQBellmanOp_eq_neg_optQBellmanOp, neg_neg, optQBellmanOp_optQValue]).symm
+
 theorem antiOptQValue_le_of_antiOptQBellmanOp_le {Q : S × A → ℝ}
     (hQ : antiOptQBellmanOp P r γ Q ≤ Q) : antiOptQValue P r hγ₀ hγ₁ ≤ Q :=
   antiOptQValue_eq_neg_optQValue P r hγ₀ hγ₁ ▸ neg_le.mp (le_optQValue_of_le_optQBellmanOp P (-r)
     hγ₀ hγ₁ (neg_le.mp (antiOptQBellmanOp_eq_neg_optQBellmanOp P r γ Q ▸ hQ)))
+
 theorem le_antiOptQValue_of_le_antiOptQBellmanOp {Q : S × A → ℝ}
     (hQ : Q ≤ antiOptQBellmanOp P r γ Q) : Q ≤ antiOptQValue P r hγ₀ hγ₁ :=
   antiOptQValue_eq_neg_optQValue P r hγ₀ hγ₁ ▸ le_neg.mp (optQValue_le_of_optQBellmanOp_le P (-r)
     hγ₀ hγ₁ (le_neg.mp (antiOptQBellmanOp_eq_neg_optQBellmanOp P r γ Q ▸ hQ)))
+
 /-- Exact $V$--$Q$ identity linking `antiOptQValue` to `antiOptValue`. -/
 theorem antiOptQValue_eq_bellmanActionVal (sa : S × A) :
     antiOptQValue P r hγ₀ hγ₁ sa = bellmanActionVal P r γ (antiOptValue P r hγ₀ hγ₁) sa.1 sa.2 := by
   simp only [antiOptQValue_eq_neg_optQValue, antiOptValue_eq_neg_optValue, Pi.neg_apply,
     optQValue_eq_bellmanActionVal, bellmanActionVal_def, mul_neg, Finset.sum_neg_distrib]; ring
+
 /-- Action-infimum identity linking `antiOptQValue` to `antiOptValue`. -/
 theorem inf'_antiOptQValue_eq_antiOptValue (s : S) :
     Finset.univ.inf' Finset.univ_nonempty (fun a ↦ antiOptQValue P r hγ₀ hγ₁ (s, a)) =
       antiOptValue P r hγ₀ hγ₁ s := by
   simp_rw [antiOptQValue_eq_bellmanActionVal P r hγ₀ hγ₁ (s, _), ← antiOptBellmanOp_apply,
     antiOptBellmanOp_antiOptValue]
+
 /-- Every randomized stationary policy satisfies `antiOptQValue ≤ randPolicyQValue`. -/
 theorem antiOptQValue_le_randPolicyQValue (π : S → PMF A) :
     antiOptQValue P r hγ₀ hγ₁ ≤ randPolicyQValue P r hγ₀ hγ₁ π := fun sa ↦ by
   rw [antiOptQValue_eq_bellmanActionVal, randPolicyQValue_eq_bellmanActionVal]
   exact bellmanActionVal_mono P r hγ₀ (antiOptValue_le_randPolicyValue P r hγ₀ hγ₁ π) sa.1 sa.2
+
 /-- Every deterministic stationary policy satisfies `antiOptQValue ≤ detPolicyQValue`. -/
 theorem antiOptQValue_le_detPolicyQValue (d : S → A) :
     antiOptQValue P r hγ₀ hγ₁ ≤ detPolicyQValue P r hγ₀ hγ₁ d :=
   randPolicyQValue_pure P r hγ₀ hγ₁ d ▸ antiOptQValue_le_randPolicyQValue P r hγ₀ hγ₁ _
+
 /-- `antiOptQValue` is bounded above by `optQValue`. -/
 theorem antiOptQValue_le_optQValue : antiOptQValue P r hγ₀ hγ₁ ≤ optQValue P r hγ₀ hγ₁ :=
   (antiOptQValue_le_detPolicyQValue P r hγ₀ hγ₁ (fun _ ↦ Classical.arbitrary A)).trans
@@ -687,9 +759,11 @@ private def pmfStepLM {X Y : Type*} [Fintype Y] (K : X → PMF Y) (γ : ℝ) (φ
   map_smul' _ _ := by
     ext; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma pmfStepLM_nonneg {X Y : Type*} [Fintype Y] (K : X → PMF Y) {γ : ℝ} (hγ₀ : 0 ≤ γ)
     (φ : Y → X) (v : X → ℝ) (hv : 0 ≤ v) : 0 ≤ pmfStepLM K γ φ v := fun _ ↦
   mul_nonneg hγ₀ (Finset.sum_nonneg fun y _ ↦ mul_nonneg ENNReal.toReal_nonneg (hv (φ y)))
+
 private lemma norm_pmfStepLM_le {X Y : Type*} [Fintype X] [Fintype Y] (K : X → PMF Y) {γ : ℝ}
     (hγ₀ : 0 ≤ γ) (φ : Y → X) (v : X → ℝ) : ‖pmfStepLM K γ φ v‖ ≤ γ * ‖v‖ :=
   (pi_norm_le_iff_of_nonneg (mul_nonneg hγ₀ (norm_nonneg v))).mpr fun x ↦ by
@@ -712,6 +786,7 @@ theorem gaussSeidelSweep_optBellmanOp_fixedPoint_eq [DecidableEq S] (order : Lis
         (gaussSeidelSweep (optBellmanOp P r γ) order) = optValue P r hγ₀ hγ₁ :=
   optValue_def P r hγ₀ hγ₁ ▸ gaussSeidelSweep_fixedPoint_eq hγ₀ hγ₁
     (norm_optBellmanOp_sub_le P r hγ₀) order hord (contractingWith_optBellmanOp P r hγ₀ hγ₁)
+
 /-- Fixed point of `gaussSeidelSweep (antiOptBellmanOp P r γ) order` equals `antiOptValue`. -/
 theorem gaussSeidelSweep_antiOptBellmanOp_fixedPoint_eq [DecidableEq S] (order : List S)
     (hord : ∀ s : S, s ∈ order) : (contractingWith_gaussSeidelSweep hγ₀ hγ₁
@@ -719,6 +794,7 @@ theorem gaussSeidelSweep_antiOptBellmanOp_fixedPoint_eq [DecidableEq S] (order :
         (gaussSeidelSweep (antiOptBellmanOp P r γ) order) = antiOptValue P r hγ₀ hγ₁ :=
   antiOptValue_def P r hγ₀ hγ₁ ▸ gaussSeidelSweep_fixedPoint_eq hγ₀ hγ₁
     (norm_antiOptBellmanOp_sub_le P r hγ₀) order hord (contractingWith_antiOptBellmanOp P r hγ₀ hγ₁)
+
 /-- Fixed point of `gaussSeidelSweep (optQBellmanOp P r γ) order` equals `optQValue`. -/
 theorem gaussSeidelSweep_optQBellmanOp_fixedPoint_eq [DecidableEq S] [DecidableEq A]
     (order : List (S × A)) (hord : ∀ sa : S × A, sa ∈ order) : (contractingWith_gaussSeidelSweep
@@ -726,6 +802,7 @@ theorem gaussSeidelSweep_optQBellmanOp_fixedPoint_eq [DecidableEq S] [DecidableE
         (gaussSeidelSweep (optQBellmanOp P r γ) order) = optQValue P r hγ₀ hγ₁ :=
   optQValue_def P r hγ₀ hγ₁ ▸ gaussSeidelSweep_fixedPoint_eq hγ₀ hγ₁
     (norm_optQBellmanOp_sub_le P r hγ₀) order hord (contractingWith_optQBellmanOp P r hγ₀ hγ₁)
+
 /-- Fixed point of `gaussSeidelSweep (antiOptQBellmanOp P r γ) order` equals `antiOptQValue`. -/
 theorem gaussSeidelSweep_antiOptQBellmanOp_fixedPoint_eq [DecidableEq S] [DecidableEq A]
     (order : List (S × A)) (hord : ∀ sa : S × A, sa ∈ order) : (contractingWith_gaussSeidelSweep
@@ -747,6 +824,7 @@ private lemma bellmanActionVal_aff_comb (γ α : ℝ) (x x' w : S → ℝ) (s : 
     simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hs]; ring
+
 private lemma aff_comb_le_of_eq_le {a b c a' b' c' α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤ 1)
     (ha : a = a') (hb : b' ≤ b) (hc : c' ≤ c) :
     a - (1 - α) * b - α * c ≤ a' - (1 - α) * b' - α * c' := by
@@ -771,6 +849,7 @@ theorem exists_gaussSeidelLM_sub_le_optBellmanOp [DecidableEq S] (order : List S
         bellmanActionVal_le_optBellmanOp P r γ (optValue P r hγ₀ hγ₁) s (d s))).trans_eq ?_⟩
   simpa only [pmfStepLM, LinearMap.coe_mk, AddHom.coe_mk, id_eq, Pi.sub_apply, Pi.smul_apply,
     smul_eq_mul] using bellmanActionVal_aff_comb P r γ α x x' (optValue P r hγ₀ hγ₁) s (d s)
+
 /-- Gauss--Seidel linear lower comparison for `antiOptBellmanOp` around `antiOptValue`. -/
 theorem exists_gaussSeidelLM_le_sub_antiOptBellmanOp [DecidableEq S] (order : List S)
     (hord : ∀ s : S, s ∈ order) {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤ 1) (u u' : S → ℝ) :
@@ -782,6 +861,7 @@ theorem exists_gaussSeidelLM_le_sub_antiOptBellmanOp [DecidableEq S] (order : Li
   exists_gaussSeidelLM_le_sub_of_neg (antiOptBellmanOp_eq_neg_optBellmanOp P r γ) order
     (exists_gaussSeidelLM_sub_le_optBellmanOp P (-r) hγ₀ hγ₁ order hord hα₀ hα₁ (-u) (-u'))
     (by rw [antiOptValue_eq_neg_optValue, neg_neg])
+
 /-- Gauss--Seidel linear upper comparison specialization for `optQBellmanOp` around `optQValue`. -/
 theorem exists_gaussSeidelLM_sub_le_optQBellmanOp [DecidableEq S] [DecidableEq A]
     (order : List (S × A)) (hord : ∀ sa : S × A, sa ∈ order) {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤ 1)
@@ -803,6 +883,7 @@ theorem exists_gaussSeidelLM_sub_le_optQBellmanOp [DecidableEq S] [DecidableEq A
     Pi.smul_apply, smul_eq_mul]
   exact bellmanActionVal_aff_comb P r γ α (fun s' ↦ x (s', d s')) (fun s' ↦ x' (s', d s'))
     (fun s' ↦ optQValue P r hγ₀ hγ₁ (s', d s')) sa.1 sa.2
+
 /-- Gauss--Seidel linear lower comparison for `antiOptQBellmanOp` around `antiOptQValue`. -/
 theorem exists_gaussSeidelLM_le_sub_antiOptQBellmanOp [DecidableEq S] [DecidableEq A]
     (order : List (S × A)) (hord : ∀ sa : S × A, sa ∈ order) {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤ 1)

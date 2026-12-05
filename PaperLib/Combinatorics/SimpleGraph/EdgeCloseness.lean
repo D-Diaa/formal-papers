@@ -119,6 +119,7 @@ theorem Iso.edgePairDist_map {G : SimpleGraph V} {H : SimpleGraph W} (f : G ≃g
 distance (`{w : V | G.edist w a < G.edist w b}.ncard`, taking `0` when infinite). -/
 noncomputable def closerVertexCard (G : SimpleGraph V) (a b : V) : ℕ :=
   {w : V | G.edist w a < G.edist w b}.ncard
+
 /-- Definitional expansion of `SimpleGraph.closerVertexCard`. -/
 theorem closerVertexCard_def (G : SimpleGraph V) (a b : V) :
     G.closerVertexCard a b = {w : V | G.edist w a < G.edist w b}.ncard := by rfl
@@ -127,15 +128,18 @@ theorem closerVertexCard_def (G : SimpleGraph V) (a b : V) :
 distance. -/
 def closerEdgeSet (G : SimpleGraph V) (a b : V) : Set G.edgeSet :=
   {e | G.edgeEDist a e.1 < G.edgeEDist b e.1}
+
 /-- Definitional expansion of `SimpleGraph.closerEdgeSet`. -/
 theorem closerEdgeSet_def (G : SimpleGraph V) (a b : V) :
     G.closerEdgeSet a b = {e | G.edgeEDist a e.1 < G.edgeEDist b e.1} := by rfl
+
 @[simp, grind =] theorem mem_closerEdgeSet (G : SimpleGraph V) (a b : V) (e : G.edgeSet) :
     e ∈ G.closerEdgeSet a b ↔ G.edgeEDist a e.1 < G.edgeEDist b e.1 := by rfl
 
 /-- The cardinality of `G.closerEdgeSet a b` (taking `0` when infinite). -/
 noncomputable def closerEdgeCard (G : SimpleGraph V) (a b : V) : ℕ :=
   (G.closerEdgeSet a b).ncard
+
 /-- Definitional expansion of `SimpleGraph.closerEdgeCard`. -/
 theorem closerEdgeCard_def (G : SimpleGraph V) (a b : V) :
     G.closerEdgeCard a b = (G.closerEdgeSet a b).ncard := by rfl
@@ -143,15 +147,18 @@ theorem closerEdgeCard_def (G : SimpleGraph V) (a b : V) :
 /-- The set of edges of `G` equidistant from `a` and `b` in extended vertex--edge distance. -/
 def equidistEdgeSet (G : SimpleGraph V) (a b : V) : Set G.edgeSet :=
   {e | G.edgeEDist a e.1 = G.edgeEDist b e.1}
+
 /-- Definitional expansion of `SimpleGraph.equidistEdgeSet`. -/
 theorem equidistEdgeSet_def (G : SimpleGraph V) (a b : V) :
     G.equidistEdgeSet a b = {e | G.edgeEDist a e.1 = G.edgeEDist b e.1} := by rfl
+
 @[simp, grind =] theorem mem_equidistEdgeSet (G : SimpleGraph V) (a b : V) (e : G.edgeSet) :
     e ∈ G.equidistEdgeSet a b ↔ G.edgeEDist a e.1 = G.edgeEDist b e.1 := by rfl
 
 /-- The cardinality of `G.equidistEdgeSet a b` (taking `0` when infinite). -/
 noncomputable def equidistEdgeCard (G : SimpleGraph V) (a b : V) : ℕ :=
   (G.equidistEdgeSet a b).ncard
+
 /-- Definitional expansion of `SimpleGraph.equidistEdgeCard`. -/
 theorem equidistEdgeCard_def (G : SimpleGraph V) (a b : V) :
     G.equidistEdgeCard a b = (G.equidistEdgeSet a b).ncard := by rfl
@@ -159,10 +166,13 @@ theorem equidistEdgeCard_def (G : SimpleGraph V) (a b : V) :
 @[simp] theorem closerVertexCard_self (G : SimpleGraph V) (a : V) :
     G.closerVertexCard a a = 0 := by
   simp [closerVertexCard_def]
+
 @[simp] theorem closerEdgeSet_self (G : SimpleGraph V) (a : V) :
     G.closerEdgeSet a a = ∅ := by ext e; simp
+
 @[simp] theorem closerEdgeCard_self (G : SimpleGraph V) (a : V) :
     G.closerEdgeCard a a = 0 := by simp [closerEdgeCard]
+
 @[simp] theorem equidistEdgeSet_self (G : SimpleGraph V) (a : V) :
     G.equidistEdgeSet a a = Set.univ := by ext e; simp
 
@@ -321,9 +331,11 @@ variable {V W : Type*}
 extended distance `i` from `a` and `j` from `b`. -/
 def edgeDistShell (G : SimpleGraph V) (a b : V) (i j : ℕ) : Set G.edgeSet :=
   {e | G.edgeEDist a e.1 = i ∧ G.edgeEDist b e.1 = j}
+
 /-- Definitional expansion of `SimpleGraph.edgeDistShell`. -/
 theorem edgeDistShell_def (G : SimpleGraph V) (a b : V) (i j : ℕ) :
     G.edgeDistShell a b i j = {e | G.edgeEDist a e.1 = i ∧ G.edgeEDist b e.1 = j} := by rfl
+
 @[simp, grind =] theorem mem_edgeDistShell (G : SimpleGraph V) (a b : V) (i j : ℕ)
     (e : G.edgeSet) :
     e ∈ G.edgeDistShell a b i j ↔ G.edgeEDist a e.1 = i ∧ G.edgeEDist b e.1 = j := by rfl
@@ -331,6 +343,7 @@ theorem edgeDistShell_def (G : SimpleGraph V) (a b : V) (i j : ℕ) :
 /-- The cardinality of `G.edgeDistShell a b i j` (taking `0` when infinite). -/
 noncomputable def edgeDistShellCard (G : SimpleGraph V) (a b : V) (i j : ℕ) : ℕ :=
   (G.edgeDistShell a b i j).ncard
+
 /-- Definitional expansion of `SimpleGraph.edgeDistShellCard`. -/
 theorem edgeDistShellCard_def (G : SimpleGraph V) (a b : V) (i j : ℕ) :
     G.edgeDistShellCard a b i j = (G.edgeDistShell a b i j).ncard := by rfl
@@ -338,10 +351,12 @@ theorem edgeDistShellCard_def (G : SimpleGraph V) (a b : V) (i j : ℕ) :
 /-- Swapping endpoints `a` and `b` swaps the shell indices `i` and `j`. -/
 theorem edgeDistShell_swap (G : SimpleGraph V) (a b : V) (i j : ℕ) :
     G.edgeDistShell b a j i = G.edgeDistShell a b i j := by ext e; simp [and_comm]
+
 /-- Swapping endpoints `a` and `b` swaps the shell cardinalities `i` and `j`. -/
 theorem edgeDistShellCard_swap (G : SimpleGraph V) (a b : V) (i j : ℕ) :
     G.edgeDistShellCard b a j i = G.edgeDistShellCard a b i j := by
   simp [edgeDistShellCard, edgeDistShell_swap]
+
 /-- Graph isomorphisms preserve `edgeDistShellCard`. -/
 @[simp] theorem Iso.edgeDistShellCard_eq {G : SimpleGraph V} {H : SimpleGraph W} (f : G ≃g H)
     (a b : V) (i j : ℕ) : H.edgeDistShellCard (f a) (f b) i j = G.edgeDistShellCard a b i j :=

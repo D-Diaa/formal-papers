@@ -241,6 +241,7 @@ theorem scaledDirichletE_mono_scale {u : Spacetime3 → Vec3} {π : Spacetime3 �
 /-! ### Local energy estimate via dilated smooth parabolic cutoffs -/
 
 private def spatialBump : ContDiffBump (0 : Vec3) := ⟨1 / 2, 3 / 4, by norm_num, by norm_num⟩
+
 private def temporalBump : ContDiffBump (0 : ℝ) := ⟨1 / 4, 3 / 4, by norm_num, by norm_num⟩
 
 private lemma exists_spatialBump_bounds :

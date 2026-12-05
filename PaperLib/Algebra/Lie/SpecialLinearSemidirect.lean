@@ -161,25 +161,35 @@ def slSubalgebra : LieSubalgebra R (SpecialLinearSemidirect ι κ R) :=
 
 /-- Definitional unfolding of `inl`. -/
 theorem inl_def : inl ι κ R = SemiDirectSum.inl (actionHom ι κ R) := by rfl
+
 /-- Definitional unfolding of `inr`. -/
 theorem inr_def : inr ι κ R = SemiDirectSum.inr (actionHom ι κ R) := by rfl
+
 /-- Definitional unfolding of `projSl`. -/
 theorem projSl_def : projSl ι κ R = SemiDirectSum.projr (actionHom ι κ R) := by rfl
+
 /-- Definitional unfolding of `projVec`. -/
 theorem projVec_def : projVec ι κ R = SemiDirectSum.projl (actionHom ι κ R) := by rfl
+
 /-- Definitional unfolding of `translationIdeal`. -/
 theorem translationIdeal_def : translationIdeal ι κ R = (projSl ι κ R).ker := by rfl
+
 /-- Definitional unfolding of `slSubalgebra`. -/
 theorem slSubalgebra_def : slSubalgebra ι κ R = (inr ι κ R).range := by rfl
 
 variable {ι κ R}
 
 @[simp, grind =] theorem inl_left (v : κ → ι → R) : (inl ι κ R v).left = v := by rfl
+
 @[simp, grind =] theorem inl_right (v : κ → ι → R) : (inl ι κ R v).right = 0 := by rfl
+
 @[simp, grind =] theorem inr_left (A : SpecialLinear.sl ι R) : (inr ι κ R A).left = 0 := by rfl
+
 @[simp, grind =] theorem inr_right (A : SpecialLinear.sl ι R) : (inr ι κ R A).right = A := by rfl
+
 @[simp, grind =] theorem projSl_apply (x : SpecialLinearSemidirect ι κ R) :
     projSl ι κ R x = x.right := by rfl
+
 @[simp, grind =] theorem projVec_apply (x : SpecialLinearSemidirect ι κ R) :
     projVec ι κ R x = x.left := by rfl
 
@@ -399,10 +409,13 @@ theorem colMatrix_apply {ι κ R : Type*} (v : κ → ι → R) (i : ι) (j : κ
 
 @[simp] theorem colMatrix_zero {ι κ R : Type*} [Zero R] : colMatrix (0 : κ → ι → R) = 0 := by
   ext i j; rfl
+
 @[simp] theorem colMatrix_add {ι κ R : Type*} [Add R] (u v : κ → ι → R) :
     colMatrix (u + v) = colMatrix u + colMatrix v := by ext i j; rfl
+
 @[simp] theorem colMatrix_sub {ι κ R : Type*} [Sub R] (u v : κ → ι → R) :
     colMatrix (u - v) = colMatrix u - colMatrix v := by ext i j; rfl
+
 @[simp] theorem colMatrix_smul {ι κ R : Type*} [SMul R R] (c : R) (v : κ → ι → R) :
     colMatrix (c • v) = c • colMatrix v := by ext i j; rfl
 

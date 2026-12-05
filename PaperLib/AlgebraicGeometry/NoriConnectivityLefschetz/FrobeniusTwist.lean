@@ -123,6 +123,7 @@ def toTwisted (B : Type u) [CommRing B] : B ≃+* Twisted B where
   map_add' _ _ := rfl
 
 @[simp] lemma toTwisted_val {B : Type u} [CommRing B] (b : B) : (toTwisted B b).val = b := rfl
+
 @[simp] lemma toTwisted_symm_mk {B : Type u} [CommRing B] (b : B) :
     (toTwisted B).symm ⟨b⟩ = b := rfl
 

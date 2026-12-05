@@ -65,15 +65,21 @@ theorem conjNegConj_def (f : ℂ → ℂ) (z : ℂ) :
   ext z; simp
 
 @[simp, grind =] theorem conjNegConj_zero : conjNegConj 0 = 0 := by ext z; simp
+
 @[simp, grind =] theorem conjNegConj_one : conjNegConj 1 = 1 := by ext z; simp
+
 @[simp, grind =] theorem conjNegConj_add (f g : ℂ → ℂ) :
     conjNegConj (f + g) = conjNegConj f + conjNegConj g := by ext z; simp
+
 @[simp, grind =] theorem conjNegConj_sub (f g : ℂ → ℂ) :
     conjNegConj (f - g) = conjNegConj f - conjNegConj g := by ext z; simp
+
 @[simp, grind =] theorem conjNegConj_neg (f : ℂ → ℂ) : conjNegConj (-f) = -conjNegConj f := by
   ext z; simp
+
 @[simp, grind =] theorem conjNegConj_mul (f g : ℂ → ℂ) :
     conjNegConj (f * g) = conjNegConj f * conjNegConj g := by ext z; simp
+
 @[simp] theorem conjNegConj_const (c : ℂ) :
     conjNegConj (fun _ ↦ c) = fun _ ↦ starRingEnd ℂ c := by ext z; simp
 
@@ -100,14 +106,20 @@ theorem conjConj_def (f : ℂ → ℂ) (z : ℂ) : conjConj f z = starRingEnd �
 @[simp, grind =] theorem conjConj_conjConj (f : ℂ → ℂ) : conjConj (conjConj f) = f := by ext z; simp
 
 @[simp, grind =] theorem conjConj_zero : conjConj 0 = 0 := by ext z; simp
+
 @[simp, grind =] theorem conjConj_one : conjConj 1 = 1 := by ext z; simp
+
 @[simp, grind =] theorem conjConj_add (f g : ℂ → ℂ) :
     conjConj (f + g) = conjConj f + conjConj g := by ext z; simp
+
 @[simp, grind =] theorem conjConj_sub (f g : ℂ → ℂ) :
     conjConj (f - g) = conjConj f - conjConj g := by ext z; simp
+
 @[simp, grind =] theorem conjConj_neg (f : ℂ → ℂ) : conjConj (-f) = -conjConj f := by ext z; simp
+
 @[simp, grind =] theorem conjConj_mul (f g : ℂ → ℂ) :
     conjConj (f * g) = conjConj f * conjConj g := by ext z; simp
+
 @[simp] theorem conjConj_const (c : ℂ) :
     conjConj (fun _ ↦ c) = fun _ ↦ starRingEnd ℂ c := by ext z; simp
 
@@ -253,6 +265,7 @@ theorem orderLE_conjConj {f : ℂ → ℂ} {A : ℝ} (h : TauCeti.OrderLE f A) :
 @[simp, grind =] theorem orderLE_conjConj_iff {f : ℂ → ℂ} {A : ℝ} :
     TauCeti.OrderLE (conjConj f) A ↔ TauCeti.OrderLE f A :=
   ⟨fun h ↦ by simpa using orderLE_conjConj h, orderLE_conjConj⟩
+
 @[simp, grind =] theorem isFiniteOrder_conjConj_iff {f : ℂ → ℂ} :
     TauCeti.IsFiniteOrder (conjConj f) ↔ TauCeti.IsFiniteOrder f := by
   simp only [TauCeti.isFiniteOrder_def, orderLE_conjConj_iff]
@@ -266,6 +279,7 @@ theorem orderLE_conjNegConj {f : ℂ → ℂ} {A : ℝ} (h : TauCeti.OrderLE f A
 @[simp, grind =] theorem orderLE_conjNegConj_iff {f : ℂ → ℂ} {A : ℝ} :
     TauCeti.OrderLE (conjNegConj f) A ↔ TauCeti.OrderLE f A :=
   ⟨fun h ↦ by simpa using orderLE_conjNegConj h, orderLE_conjNegConj⟩
+
 @[simp, grind =] theorem isFiniteOrder_conjNegConj_iff {f : ℂ → ℂ} :
     TauCeti.IsFiniteOrder (conjNegConj f) ↔ TauCeti.IsFiniteOrder f := by
   simp only [TauCeti.isFiniteOrder_def, orderLE_conjNegConj_iff]
@@ -320,6 +334,7 @@ private theorem eq_zero_or_eq_zero_of_entire_mul_eq_zero {f g : ℂ → ℂ}
     exact (mul_eq_zero.mp (hmul z)).resolve_left (hball (by simpa [Metric.mem_ball] using hz))
   exact Or.inr (funext fun z ↦ (AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero
     (fun w _ ↦ hg.analyticAt w) isPreconnected_univ (mem_univ z₀) hgev) (mem_univ z))
+
 private theorem eq_zero_of_mul_conjNegConj_eq_zero {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (h : ∀ z : ℂ, f z * conjNegConj f z = 0) : f = 0 := by
   have hrot : (fun z : ℂ ↦ f (Complex.I * z)) = 0 := by
@@ -328,6 +343,7 @@ private theorem eq_zero_of_mul_conjNegConj_eq_zero {f : ℂ → ℂ} (hf : Diffe
     have hy := h (Complex.I * y); rw [mul_conjNegConj_I_mul_ofReal] at hy
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp (Complex.ofReal_eq_zero.mp hy))
   ext w; simpa [← mul_assoc] using congrFun hrot (-Complex.I * w)
+
 private theorem analyticOrderAt_ne_top_of_entire_ne_zero {f : ℂ → ℂ}
     (hf : Differentiable ℂ f) (hf0 : f ≠ 0) (z : ℂ) : analyticOrderAt f z ≠ ⊤ := by
   obtain ⟨z₀, hz₀⟩ := Function.ne_iff.mp hf0
@@ -335,6 +351,7 @@ private theorem analyticOrderAt_ne_top_of_entire_ne_zero {f : ℂ → ℂ}
   have hm := han.meromorphicOrderAt_ne_top_of_exists_ne_zero isConnected_univ
     ⟨z₀, mem_univ z₀, hz₀⟩ (mem_univ z)
   rw [(hf.analyticAt z).meromorphicOrderAt_eq] at hm; exact fun h ↦ hm (by simp [h])
+
 private theorem exists_div_pow_origin_order {f : ℂ → ℂ} (hf : Differentiable ℂ f) (hf0 : f ≠ 0) :
     ∃ q : ℂ → ℂ, Differentiable ℂ q ∧ q 0 ≠ 0 ∧ (∀ z : ℂ, f z = z ^ analyticOrderNatAt f 0 * q z) ∧
       (∀ w : ℂ, MeromorphicOn.divisor q Set.univ w = (nonzeroZeroDivisor f w : ℤ)) ∧
@@ -396,6 +413,7 @@ private theorem exists_div_pow_origin_order {f : ℂ → ℂ} (hf : Differentiab
   filter_upwards [eventually_cobounded_le_norm 1] with z hz
   rw [one_mul, hprod z, norm_mul, norm_pow]
   exact le_mul_of_one_le_left (norm_nonneg _) (one_le_pow₀ hz)
+
 private theorem summable_nonzeroZeroDivisor_mul_norm_rpow {f : ℂ → ℂ} {A r : ℝ}
     (hf : Differentiable ℂ f) (hf0 : f ≠ 0) (hord : TauCeti.OrderLE f A) (hAr : A < r) :
     Summable (fun ρ : Function.support (nonzeroZeroDivisor f) ↦
@@ -407,6 +425,7 @@ private theorem summable_nonzeroZeroDivisor_mul_norm_rpow {f : ℂ → ℂ} {A r
       fun ρ ↦ ⟨(ρ : ℂ), fun h0 ↦ ρ.2 (by rw [hdiv]; simp [h0])⟩,
       fun _ ↦ Subtype.ext rfl, fun _ ↦ Subtype.ext rfl⟩
   exact (e.summable_iff.mpr hsum_q).congr fun ρ ↦ by dsimp [e]; rw [hdiv, Int.cast_natCast]
+
 private theorem countable_support_of_isCanonicalDivisor {D : ℂ → ℕ} (hD : IsCanonicalDivisor D) :
     Countable (Function.support D) := by
   have huniv : (Set.univ : Set (Function.support D)) =
@@ -414,6 +433,7 @@ private theorem countable_support_of_isCanonicalDivisor {D : ℂ → ℕ} (hD : 
     ext ρ; simp only [mem_univ, mem_iUnion, mem_ofPred_eq, true_iff]; exact exists_nat_ge ‖(ρ : ℂ)‖
   exact Set.countable_univ_iff.mp (huniv ▸ Set.countable_iUnion fun n ↦
     (hD.finite_support_norm_le n).countable)
+
 private theorem exists_radius_avoiding_balls {S : Type*} [Countable S] (c : S → ℂ) (ε : S → ℝ)
     (hε_nn : ∀ i, 0 ≤ ε i) (hε_sum : Summable ε) (a : ℝ) :
     ∃ R ∈ Set.Icc a (a + 2 * (∑' i, ε i) + 1),
@@ -441,6 +461,7 @@ private theorem exists_radius_avoiding_balls {S : Type*} [Countable S] (c : S �
   have hdist : ‖z - c i‖ < ε i := by simpa [Metric.mem_ball, dist_eq_norm] using hzi
   have habs : |R - ‖c i‖| < ε i := (hzR ▸ abs_norm_sub_norm_le z (c i)).trans_lt hdist
   rw [abs_sub_lt_iff] at habs; exact ⟨by linarith [habs.1], by linarith [habs.2]⟩
+
 private theorem isFiniteOrder_exp_polynomial_eval (P : Polynomial ℂ) :
     TauCeti.IsFiniteOrder (fun z : ℂ ↦ Complex.exp (P.eval z)) := by
   rw [show (fun z : ℂ ↦ Complex.exp (P.eval z)) =
@@ -449,6 +470,7 @@ private theorem isFiniteOrder_exp_polynomial_eval (P : Polynomial ℂ) :
   exact (TauCeti.OrderLE.prod (A := (P.natDegree : ℝ)) fun k hk ↦
     (TauCeti.orderLE_cexp_mul_pow (P.coeff k) k).mono
       (Nat.cast_le.mpr (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)))).isFiniteOrder
+
 private theorem exists_polynomial_canonicalProduct_factorization {f : ℂ → ℂ} {A : ℝ}
     (hf : Differentiable ℂ f) (hf0 : f ≠ 0) (hA0 : 0 ≤ A) (hord : TauCeti.OrderLE f A) :
     ∃ Q : Polynomial ℂ, Q.natDegree ≤ ⌊A⌋₊ ∧ ∀ z : ℂ, f z = z ^ analyticOrderNatAt f 0 *
@@ -536,6 +558,7 @@ private theorem exists_polynomial_canonicalProduct_factorization {f : ℂ → �
   obtain ⟨Q, hQ_deg, rfl⟩ :=
     hL_diff.exists_eq_polynomial_eval_of_isLittleO_pow (hL_O.trans_isLittleO hr_o)
   exact ⟨Q, hQ_deg, fun z ↦ by rw [hprod_q z, hL_eq (mem_univ z), mul_assoc]⟩
+
 private theorem origin_and_divisor_symm_of_mul_conjNegConj_eq {f g : ℂ → ℂ}
     (hf : Differentiable ℂ f) (hg : Differentiable ℂ g) (hf0 : f ≠ 0) (hg0 : g ≠ 0)
     (heq : ∀ z : ℂ, f z * conjNegConj f z = g z * conjNegConj g z) :
@@ -562,6 +585,7 @@ private theorem origin_and_divisor_symm_of_mul_conjNegConj_eq {f g : ℂ → ℂ
     simpa only [nonzeroZeroDivisor_eq_ite_analyticOrderNatAt hf,
       nonzeroZeroDivisor_eq_ite_analyticOrderNatAt hg, ite_eq_right hw,
       ite_eq_right (by simp [hw] : -starRingEnd ℂ w ≠ 0)] using hw_eq
+
 private theorem eq_add_conjNegConj_of_mul_exp_eq {W L₁ L₂ : ℂ → ℂ}
     (hW : Differentiable ℂ W) (hW_ne : W ≠ 0) (hL₁ : Differentiable ℂ L₁)
     (hL₂ : Differentiable ℂ L₂) (heq : ∀ z : ℂ, W z * Complex.exp (L₁ z + conjNegConj L₁ z) =
@@ -759,6 +783,7 @@ private theorem exists_norm_eq_one_eq_smul_conjNegConj_of_wronskian_eq_zero {w :
     rw [Complex.mul_conj', ← Complex.ofReal_pow] at hmul1
     nlinarith [norm_nonneg α, (by exact_mod_cast hmul1 : ‖α‖ ^ 2 = 1)]
   exact ⟨α, hnorm_α, hglob⟩
+
 private theorem phaseEquiv_symm_imp {σ : (ℂ → ℂ) → ℂ → ℂ} (hinv : Function.Involutive σ)
     (hsmul : ∀ (c : ℂ) (h : ℂ → ℂ), σ (c • h) = starRingEnd ℂ c • σ h) {h₁ h₂ : ℂ → ℂ} :
     (∃ α : ℂ, ‖α‖ = 1 ∧ (h₁ = α • h₂ ∨ h₁ = α • σ h₂)) →

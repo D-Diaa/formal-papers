@@ -798,11 +798,15 @@ variable (G μ) in
 instance instModule : Module ℂ (L1ConvAlgebra G μ) := (addEquiv G μ).module ℂ
 
 @[simp, grind =] theorem ofL1Conv_zero : (0 : L1ConvAlgebra G μ).ofL1Conv = 0 := (rfl)
+
 @[simp, grind =] theorem ofL1Conv_add (x y : L1ConvAlgebra G μ) :
     (x + y).ofL1Conv = x.ofL1Conv + y.ofL1Conv := (rfl)
+
 @[simp, grind =] theorem ofL1Conv_neg (x : L1ConvAlgebra G μ) : (-x).ofL1Conv = -x.ofL1Conv := (rfl)
+
 @[simp, grind =] theorem ofL1Conv_sub (x y : L1ConvAlgebra G μ) :
     (x - y).ofL1Conv = x.ofL1Conv - y.ofL1Conv := (rfl)
+
 @[simp, grind =] theorem ofL1Conv_smul (c : ℂ) (x : L1ConvAlgebra G μ) :
     (c • x).ofL1Conv = c • x.ofL1Conv := (rfl)
 

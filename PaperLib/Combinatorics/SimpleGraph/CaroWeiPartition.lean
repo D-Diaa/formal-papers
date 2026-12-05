@@ -52,23 +52,27 @@ lemma caroWeiMin_mem (σ : V ≃ Fin (Fintype.card V)) (S : Finset V) (hS : S.No
     caroWeiMin σ S hS ∈ S := by
   obtain ⟨y, hy, hEq⟩ := Finset.mem_image.mp (Finset.min'_mem (S.image σ) (hS.image σ))
   rw [caroWeiMin, ← hEq, Equiv.symm_apply_apply]; exact hy
+
 /-- The `σ`-minimum vertex of `S` precedes every vertex in `S` under `σ`. -/
 lemma caroWeiMin_le (σ : V ≃ Fin (Fintype.card V)) (S : Finset V) (hS : S.Nonempty)
     {y : V} (hy : y ∈ S) : σ (caroWeiMin σ S hS) ≤ σ y := by
   simpa only [caroWeiMin, Equiv.apply_symm_apply] using
     Finset.min'_le _ _ (Finset.mem_image_of_mem σ hy)
+
 /-- Characterization of the `σ`-minimum vertex of a nonempty finset `S`. -/
 lemma caroWeiMin_eq_iff (σ : V ≃ Fin (Fintype.card V)) (S : Finset V) (hS : S.Nonempty) (x : V) :
     caroWeiMin σ S hS = x ↔ x ∈ S ∧ ∀ y ∈ S, σ x ≤ σ y :=
   ⟨fun h ↦ h ▸ ⟨caroWeiMin_mem σ S hS, fun _ hy ↦ caroWeiMin_le σ S hS hy⟩,
     fun ⟨hx, hm⟩ ↦ σ.injective
       (le_antisymm (caroWeiMin_le σ S hS hx) (hm _ (caroWeiMin_mem σ S hS)))⟩
+
 /-- A vertex placed at position `0` by `σ` is the `σ`-minimum of `Finset.univ`. -/
 lemma caroWeiMin_univ_eq_of_eq_zero (σ : V ≃ Fin (Fintype.card V)) {w : V}
     (h0 : σ w = ⟨0, Fintype.card_pos_iff.mpr ⟨w⟩⟩) :
     caroWeiMin σ Finset.univ (Finset.univ_nonempty_iff.mpr ⟨w⟩) = w :=
   (caroWeiMin_eq_iff σ Finset.univ _ w).mpr
     ⟨Finset.mem_univ w, fun _ _ ↦ by rw [h0]; exact Fin.le_def.mpr (Nat.zero_le _)⟩
+
 private lemma exists_equiv_zero (v : V) :
     ∃ σ : V ≃ Fin (Fintype.card V), σ v = ⟨0, Fintype.card_pos_iff.mpr ⟨v⟩⟩ := by
   classical exact ⟨(Fintype.equivFin V).trans
@@ -103,12 +107,15 @@ termination_by S.card
 decreasing_by exact Finset.card_lt_card (caroWeiAux_ssubset G σ hS)
 
 @[simp] lemma caroWeiPivotsAux_empty : caroWeiPivotsAux G σ ∅ = [] := by rw [caroWeiPivotsAux]; simp
+
 @[simp] lemma caroWeiBlocksAux_empty : caroWeiBlocksAux G σ ∅ = [] := by rw [caroWeiBlocksAux]; simp
+
 /-- Recursive step of `SimpleGraph.caroWeiPivotsAux` on a nonempty active subset `S`. -/
 lemma caroWeiPivotsAux_of_nonempty {S : Finset V} (hS : S.Nonempty) :
     caroWeiPivotsAux G σ S =
       caroWeiMin σ S hS :: caroWeiPivotsAux G σ (S.filter (G.Adj (caroWeiMin σ S hS))) := by
   rw [caroWeiPivotsAux]; simp [hS]
+
 /-- Recursive step of `SimpleGraph.caroWeiBlocksAux` on a nonempty active subset `S`. -/
 lemma caroWeiBlocksAux_of_nonempty {S : Finset V} (hS : S.Nonempty) :
     caroWeiBlocksAux G σ S =
@@ -118,10 +125,13 @@ lemma caroWeiBlocksAux_of_nonempty {S : Finset V} (hS : S.Nonempty) :
 
 /-- The list of greedy clique pivots of `G` under vertex ordering `σ`. -/
 def caroWeiPivots : List V := caroWeiPivotsAux G σ Finset.univ
+
 /-- Definitional expansion of `SimpleGraph.caroWeiPivots`. -/
 lemma caroWeiPivots_def : caroWeiPivots G σ = caroWeiPivotsAux G σ Finset.univ := rfl
+
 /-- The list of partition blocks of `G` under vertex ordering `σ`. -/
 def caroWeiBlocks : List (Finset V) := caroWeiBlocksAux G σ Finset.univ
+
 /-- Definitional expansion of `SimpleGraph.caroWeiBlocks`. -/
 lemma caroWeiBlocks_def : caroWeiBlocks G σ = caroWeiBlocksAux G σ Finset.univ := rfl
 
@@ -387,12 +397,14 @@ section Recurrences
 
 private lemma card_coe_set {V : Type*} (T : Finset V) :
     Fintype.card ↥(T : Set V) = T.card := by simp
+
 private lemma filter_map_subtype {V : Type*} (T : Finset V) (S : Finset ↥(T : Set V))
     (p : V → Prop) [DecidablePred p] :
     (S.map ⟨Subtype.val, Subtype.val_injective⟩).filter p =
       (S.filter fun z ↦ p z.1).map ⟨Subtype.val, Subtype.val_injective⟩ := by
   ext y; simp only [Finset.mem_filter, Finset.mem_map, Function.Embedding.coeFn_mk]
   exact ⟨fun ⟨⟨z, hz, h⟩, hp⟩ ↦ ⟨z, ⟨hz, h ▸ hp⟩, h⟩, fun ⟨z, ⟨hz, hp⟩, h⟩ ↦ ⟨⟨z, hz, h⟩, h ▸ hp⟩⟩
+
 private lemma sdiff_eq_insert_sdiff_insert {α : Type*} [DecidableEq α] (A B : Finset α) {v : α}
     (hvA : v ∈ A) (hvB : v ∉ B) : A \ B = insert v (A \ insert v B) := by
   ext x; simp only [Finset.mem_sdiff, Finset.mem_insert]
@@ -404,6 +416,7 @@ variable {V : Type*} [Fintype V]
 private lemma mem_nb_symm (G : SimpleGraph V) [DecidableRel G.Adj] {a b : V}
     (h : b ∈ G.neighborFinset a) : a ∈ (G.neighborFinset b : Set V) :=
   (G.mem_neighborFinset b a).mpr ((G.mem_neighborFinset a b).mp h).symm
+
 private lemma filter_adj_eq_map_nb (G : SimpleGraph V) [DecidableRel G.Adj] (w : V) :
     Finset.univ.filter (G.Adj w) = (Finset.univ : Finset ↥(G.neighborFinset w : Set V)).map
       ⟨Subtype.val, Subtype.val_injective⟩ := by ext x; simp [SimpleGraph.mem_neighborFinset]
@@ -423,6 +436,7 @@ private lemma restrictOrderEquiv_le_iff (T : Finset V) (σ : V ≃ Fin (Fintype.
     (a b : ↥(T : Set V)) : restrictOrderEquiv T σ a ≤ restrictOrderEquiv T σ b ↔ σ a.1 ≤ σ b.1 := by
   simp only [restrictOrderEquiv, Equiv.trans_apply, Equiv.coe_fn_mk, RelIso.coe_fn_toEquiv]
   exact OrderIso.le_iff_le _
+
 private lemma restrictOrderEquiv_comp_perm [DecidableEq V] (T : Finset V)
     (σ : V ≃ Fin (Fintype.card V)) (π : Equiv.Perm ↥(T : Set V)) :
     restrictOrderEquiv T ((Equiv.Perm.ofSubtype π).trans σ) = π.trans (restrictOrderEquiv T σ) := by
@@ -450,6 +464,7 @@ private lemma caroWeiMin_induce (T : Finset V) (σ : V ≃ Fin (Fintype.card V))
     caroWeiMin_mem _ S hS, rfl⟩, fun y hy ↦ ?_⟩
   rcases Finset.mem_map.mp hy with ⟨z, hz, rfl⟩
   exact (restrictOrderEquiv_le_iff T σ _ z).mp (caroWeiMin_le _ S hS hz)
+
 private lemma caroWeiAux_map_induce (G : SimpleGraph V) [DecidableRel G.Adj]
     (T : Finset V) (σ : V ≃ Fin (Fintype.card V)) (S : Finset ↥(T : Set V)) :
     caroWeiPivotsAux G σ (S.map ⟨Subtype.val, Subtype.val_injective⟩) =
@@ -472,6 +487,7 @@ private noncomputable def firstTerm [DecidableEq V] (w : V)
     (Q : (V ≃ Fin (Fintype.card V)) → Prop) [DecidablePred Q] : ℝ :=
   (Fintype.card V : ℝ) * (((Finset.univ.filter fun σ : V ≃ Fin (Fintype.card V) ↦
     σ w = ⟨0, Fintype.card_pos_iff.mpr ⟨w⟩⟩ ∧ Q σ).card : ℝ) / ((Fintype.card V).factorial : ℝ))
+
 private lemma card_filter_partition_first [DecidableEq V] (hpos : 0 < Fintype.card V)
     (Q : (V ≃ Fin (Fintype.card V)) → Prop) [DecidablePred Q] :
     (Finset.univ.filter Q).card = ∑ w : V, (Finset.univ.filter fun σ : V ≃ Fin (Fintype.card V) ↦
@@ -481,12 +497,14 @@ private lemma card_filter_partition_first [DecidableEq V] (hpos : 0 < Fintype.ca
     exact ⟨fun hQ ↦ ⟨σ.symm ⟨0, hpos⟩, by simp, hQ⟩, fun ⟨_, _, hQ⟩ ↦ hQ⟩
   · exact fun _ _ _ _ hne ↦ Finset.disjoint_left.mpr fun σ h1 h2 ↦
       hne (σ.injective ((Finset.mem_filter.mp h1).2.1.trans (Finset.mem_filter.mp h2).2.1.symm))
+
 private lemma firstTerm_sum [DecidableEq V] (hpos : 0 < Fintype.card V)
     (Q : (V ≃ Fin (Fintype.card V)) → Prop) [DecidablePred Q] :
     (Fintype.card V : ℝ) * (((Finset.univ.filter Q).card : ℝ) /
       ((Fintype.card V).factorial : ℝ)) = ∑ w : V, firstTerm w Q := by
   simp only [firstTerm, card_filter_partition_first hpos Q, Nat.cast_sum, Finset.sum_div,
     Finset.mul_sum]
+
 private lemma card_filter_first_vertex_mul [DecidableEq V] (w : V) :
     Fintype.card V * (Finset.univ.filter fun σ : V ≃ Fin (Fintype.card V) ↦
       σ w = ⟨0, Fintype.card_pos_iff.mpr ⟨w⟩⟩).card = (Fintype.card V).factorial := by
@@ -498,6 +516,7 @@ private lemma card_filter_first_vertex_mul [DecidableEq V] (w : V) :
       left_inv := fun σ ↦ by ext x; simp, right_inv := fun σ ↦ by ext x; simp } (fun _ ↦ by simp)
   simpa [hconst, Finset.sum_const, smul_eq_mul, card_equiv_fin V] using
     (card_filter_partition_first hpos (fun _ ↦ True)).symm
+
 private lemma firstTerm_restrict [DecidableEq V] {w : V} {T : Finset V} (hw : w ∉ T)
     (P : (↥(T : Set V) ≃ Fin (Fintype.card ↥(T : Set V))) → Prop) [DecidablePred P]
     (Q : (V ≃ Fin (Fintype.card V)) → Prop) [DecidablePred Q]
@@ -545,6 +564,7 @@ private lemma firstTerm_restrict [DecidableEq V] {w : V} {T : Finset V} (hw : w 
     rw [hA]; ring : Fintype.card V * (Fw.filter fun σ ↦ P (restrictOrderEquiv T σ)).card *
       (Fintype.card ↥(T : Set V)).factorial =
         (Finset.univ.filter P).card * (Fintype.card V).factorial)
+
 private lemma firstTerm_eq_one [DecidableEq V] (w : V)
     (Q : (V ≃ Fin (Fintype.card V)) → Prop) [DecidablePred Q]
     (hQ : ∀ σ, σ w = ⟨0, Fintype.card_pos_iff.mpr ⟨w⟩⟩ → Q σ) : firstTerm w Q = 1 := by
@@ -555,6 +575,7 @@ private lemma firstTerm_eq_one [DecidableEq V] (w : V)
         exact hQ σ,
     mul_div_assoc', div_eq_one_iff_eq (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))]
   exact_mod_cast card_filter_first_vertex_mul w
+
 private lemma firstTerm_eq_zero [DecidableEq V] (w : V)
     (Q : (V ≃ Fin (Fintype.card V)) → Prop) [DecidablePred Q]
     (hQ : ∀ σ, σ w = ⟨0, Fintype.card_pos_iff.mpr ⟨w⟩⟩ → ¬ Q σ) : firstTerm w Q = 0 := by

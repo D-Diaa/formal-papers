@@ -523,6 +523,7 @@ private def encodeBoolPair (b₁ b₂ : Bool) : Fin 4 :=
   ⟨(if b₁ then 1 else 0) + (if b₂ then 2 else 0), by cases b₁ <;> cases b₂ <;> decide⟩
 
 private def decodeFst (k : Fin 4) : Bool := decide (k = 1 ∨ k = 3)
+
 private def decodeSnd (k : Fin 4) : Bool := decide (k = 2 ∨ k = 3)
 
 private lemma decodeFst_encodeBoolPair (b₁ b₂ : Bool) :

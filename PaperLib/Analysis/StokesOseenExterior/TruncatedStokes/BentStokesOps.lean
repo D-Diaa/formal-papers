@@ -7,15 +7,18 @@ public import PaperLib.Analysis.StokesOseenExterior.TruncatedStokes.ChartDiffeo
 /-!
 # Bent Half-Space Stokes Perturbation Operators and Estimates
 
-This module develops the strong $L^q$ ($1 < q < \infty$) resolvent theory for the bent
-half-space Stokes system on $\mathbb{R}^3_+$ arising from flattening a $C^{1,1}$ boundary graph
-$y_3 = \psi(y_1, y_2)$ via `chartF`.
+This module defines the bent half-space Stokes perturbation operators on $\mathbb{R}^3_+$ arising
+from flattening a $C^{1,1}$ boundary graph $y_3 = \psi(y_1, y_2)$ via `chartF`, and establishes
+their $L^q$ ($1 < q < \infty$) regularity, weak-derivative, zero-normal-trace, and contraction
+estimates.
 
-When $\|\nabla' \psi\|_\infty \le \varepsilon \le \varepsilon_0(q)$ and
-$\mathrm{Re}\,\lambda \ge \lambda_0(q, M)$ (for arbitrary imaginary part $\mathrm{Im}\,\lambda$),
-the bent perturbation operators form a $1/2$-contraction with respect to the flat half-space
-Stokes resolvent (`HalfSpaceStokes`). Picard iteration yields existence, uniqueness, a priori
-estimates, and $L^q$–$L^r$ compatibility.
+In particular, `bentStokesPerturb_props` proves $L^q$ membership, the weak gradient of
+`bentStokesDiv`, the zero-normal-trace divergence identity for `bentStokesDivPot`, and explicit
+$L^q$ bounds; `bentStokes_contraction_bound` shows that for small slope
+$\|\nabla' \psi\|_\infty \le \varepsilon \le \min(1, 1 / (48 C_{\mathrm{hs}}))$ and large
+$\mathrm{Re}\,\lambda \ge (24 C_{\mathrm{hs}} M)^2 + 1$, the weighted perturbation norms satisfy a
+$1/2$-contraction bound. The file also provides elementary $L^q$, weak-derivative, curl-free,
+Dirichlet-trace, and geometric-Cauchy limit helpers.
 -/
 
 @[expose] public section
@@ -33,9 +36,12 @@ section BentStokesDefs
 
 /-- Restricted Lebesgue measure on the upper half-space $\mathbb{R}^3_+$. -/
 noncomputable abbrev μHsB : Measure Euclid3 := volume.restrict halfSpace3
+
 /-- Real-to-$\mathbb{R}_{\ge 0}^\infty$ integrability exponent $q \mapsto \mathrm{ofReal}(q)$. -/
 abbrev pQB (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
+
 private noncomputable abbrev e3B (k : Fin 3) : Euclid3 := EuclideanSpace.single k 1
+
 private noncomputable abbrev e2B (α : Fin 2) : Euc2 := EuclideanSpace.single α 1
 
 /-- Bent Laplacian perturbation $\mathcal{L}_{\mathrm{bent}}^\psi(Dv, D^2 v)$ produced by

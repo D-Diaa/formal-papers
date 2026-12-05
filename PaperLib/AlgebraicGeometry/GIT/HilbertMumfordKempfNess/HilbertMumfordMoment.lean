@@ -186,61 +186,80 @@ variable (w : Fin n → (Fin r → ℤ))
 /-- Diagonal $(\mathbb{C}^\times)^r$-action on $\mathbb{C}^n$ with integer weights $w$. -/
 noncomputable def torusAction (t : Fin r → ℂˣ) (v : Fin n → ℂ) : Fin n → ℂ :=
   fun i => (∏ j : Fin r, (t j : ℂ) ^ (w i j)) * v i
+
 theorem torusAction_def (t : Fin r → ℂˣ) (v : Fin n → ℂ) :
     torusAction w t v = fun i => (∏ j : Fin r, (t j : ℂ) ^ (w i j)) * v i := by rfl
+
 @[simp] theorem torusAction_apply (t : Fin r → ℂˣ) (v : Fin n → ℂ) (i : Fin n) :
     torusAction w t v i = (∏ j : Fin r, (t j : ℂ) ^ (w i j)) * v i := by rfl
+
 @[simp] theorem torusAction_one (v : Fin n → ℂ) : torusAction w 1 v = v := by
   ext i; simp [torusAction_apply]
+
 theorem torusAction_mul (t₁ t₂ : Fin r → ℂˣ) (v : Fin n → ℂ) :
     torusAction w (t₁ * t₂) v = torusAction w t₁ (torusAction w t₂ v) := by
   ext i; simp only [torusAction_apply, Pi.mul_apply, Units.val_mul, ← mul_assoc]; congr 1
   rw [← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun j _ => mul_zpow (t₁ j : ℂ) (t₂ j : ℂ) (w i j)
+
 @[simp] theorem torusAction_zero (t : Fin r → ℂˣ) : torusAction w t 0 = 0 := by
   ext i; simp [torusAction_apply]
+
 theorem torusAction_add (t : Fin r → ℂˣ) (u v : Fin n → ℂ) :
     torusAction w t (u + v) = torusAction w t u + torusAction w t v := by
   ext i; simp [torusAction_apply, mul_add]
+
 theorem torusAction_smul (t : Fin r → ℂˣ) (a : ℂ) (v : Fin n → ℂ) :
     torusAction w t (a • v) = a • torusAction w t v := by ext i; simp [torusAction_apply]; ring
+
 theorem torusAction_linear (t : Fin r → ℂˣ) (a b : ℂ) (u v : Fin n → ℂ) :
     torusAction w t (a • u + b • v) = a • torusAction w t u + b • torusAction w t v := by
   rw [torusAction_add, torusAction_smul, torusAction_smul]
+
 private theorem prod_units_zpow_ne_zero (t : Fin r → ℂˣ) (χ : Fin r → ℤ) :
     (∏ j : Fin r, (t j : ℂ) ^ (χ j)) ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun j _ => zpow_ne_zero _ (Units.ne_zero (t j))
+
 /-- The orbit-invariant coordinate weight support of $v \in \mathbb{C}^n$. -/
 noncomputable def weightSupport (v : Fin n → ℂ) : Finset (Fin n) := by
   classical exact Finset.univ.filter fun i => ∀ t : Fin r → ℂˣ, torusAction w t v i ≠ 0
+
 @[simp] theorem mem_weightSupport_iff (v : Fin n → ℂ) (i : Fin n) :
     i ∈ weightSupport w v ↔ v i ≠ 0 := by
   classical
   simp only [weightSupport, Finset.mem_filter, Finset.mem_univ, true_and, torusAction_apply]
   exact ⟨fun h => by simpa using h 1, fun h t => mul_ne_zero (prod_units_zpow_ne_zero t (w i)) h⟩
+
 theorem weightSupport_nonempty_iff (v : Fin n → ℂ) : (weightSupport w v).Nonempty ↔ v ≠ 0 :=
   ⟨fun ⟨i, hi⟩ hv => by rw [mem_weightSupport_iff, hv, Pi.zero_apply] at hi; exact hi rfl,
     fun hv => by
       by_contra hne; apply hv; ext i; by_contra hvi
       exact hne ⟨i, (mem_weightSupport_iff w v i).mpr hvi⟩⟩
+
 @[simp] theorem torusAction_support (t : Fin r → ℂˣ) (v : Fin n → ℂ) :
     weightSupport w (torusAction w t v) = weightSupport w v := by
   ext i; simp only [mem_weightSupport_iff, torusAction_apply]
   exact ⟨fun h hv => h (by simp [hv]), fun h => mul_ne_zero (prod_units_zpow_ne_zero t (w i)) h⟩
+
 /-- The complex algebraic torus orbit $T \cdot v \subseteq \mathbb{C}^n$. -/
 noncomputable def torusOrbit (v : Fin n → ℂ) : Set (Fin n → ℂ) :=
   Set.range fun t => torusAction w t v
+
 theorem torusOrbit_def (v : Fin n → ℂ) :
     torusOrbit w v = Set.range fun t => torusAction w t v := by rfl
+
 @[simp] theorem mem_torusOrbit_iff (v y : Fin n → ℂ) :
     y ∈ torusOrbit w v ↔ ∃ t : Fin r → ℂˣ, torusAction w t v = y := by rfl
+
 theorem self_mem_torusOrbit (v : Fin n → ℂ) : v ∈ torusOrbit w v := ⟨1, torusAction_one w v⟩
+
 theorem torusOrbit_eq_of_mem {v u : Fin n → ℂ} (hu : u ∈ torusOrbit w v) :
     torusOrbit w u = torusOrbit w v := by
   rcases hu with ⟨t₀, rfl⟩
   ext y; refine ⟨fun ⟨t, ht⟩ => ⟨t * t₀, by dsimp only at ht ⊢; rwa [torusAction_mul]⟩,
     fun ⟨t, ht⟩ => ⟨t * t₀⁻¹, by dsimp only at ht ⊢; rw [← torusAction_mul, mul_assoc,
       inv_mul_cancel, mul_one, ht]⟩⟩
+
 /-- The stabilizer subgroup $\mathrm{Stab}_T(v) \le (\mathbb{C}^\times)^r$. -/
 def torusStabilizer (v : Fin n → ℂ) : Subgroup (Fin r → ℂˣ) where
   carrier := {t | torusAction w t v = v}
@@ -251,8 +270,10 @@ def torusStabilizer (v : Fin n → ℂ) : Subgroup (Fin r → ℂˣ) where
     calc torusAction w t⁻¹ v = torusAction w t⁻¹ (torusAction w t v) := by rw [ht]
       _ = torusAction w (t⁻¹ * t) v := by rw [← torusAction_mul]
       _ = v := by rw [inv_mul_cancel, torusAction_one]
+
 @[simp] theorem mem_torusStabilizer_iff (v : Fin n → ℂ) (t : Fin r → ℂˣ) :
     t ∈ torusStabilizer w v ↔ torusAction w t v = v := by rfl
+
 theorem mem_torusStabilizer_iff_forall_mem_support (v : Fin n → ℂ) (t : Fin r → ℂˣ) :
     t ∈ torusStabilizer w v ↔
       ∀ i ∈ weightSupport w v, (∏ j : Fin r, (t j : ℂ) ^ (w i j)) = 1 := by
@@ -262,21 +283,26 @@ theorem mem_torusStabilizer_iff_forall_mem_support (v : Fin n → ℂ) (t : Fin 
   ext i; rw [torusAction_apply]; by_cases hvi : v i = 0
   · simp [hvi]
   · rw [h i ((mem_weightSupport_iff w v i).mpr hvi), one_mul]
+
 /-- The real weight polytope $\mathrm{conv}\{w_i : v_i \neq 0\} \subseteq \mathbb{R}^r$. -/
 noncomputable def weightPolytope (v : Fin n → ℂ) : Set (Fin r → ℝ) :=
   convexHull ℝ ((fun i j => (w i j : ℝ)) '' (weightSupport w v : Set (Fin n)))
+
 theorem weightPolytope_def (v : Fin n → ℂ) :
     weightPolytope w v =
       convexHull ℝ ((fun i j => (w i j : ℝ)) '' (weightSupport w v : Set (Fin n))) := by rfl
+
 /-- The weight space $V_\chi \subseteq \mathbb{C}^n$ for $\chi : \mathrm{Fin}\,r \to \mathbb{Z}$. -/
 def torusWeightSpace (χ : Fin r → ℤ) : Submodule ℂ (Fin n → ℂ) where
   carrier := {v | ∀ t : Fin r → ℂˣ, torusAction w t v = (∏ j : Fin r, (t j : ℂ) ^ (χ j)) • v}
   zero_mem' _ := by simp
   add_mem' {_ _} hu hv t := by rw [torusAction_add, hu t, hv t, smul_add]
   smul_mem' _ {_} hv t := by rw [torusAction_smul, hv t, smul_comm]
+
 @[simp] theorem mem_torusWeightSpace_iff (χ : Fin r → ℤ) (v : Fin n → ℂ) :
     v ∈ torusWeightSpace w χ ↔
       ∀ t : Fin r → ℂˣ, torusAction w t v = (∏ j : Fin r, (t j : ℂ) ^ (χ j)) • v := by rfl
+
 private theorem eq_of_prod_zpow_eq {χ₁ χ₂ : Fin r → ℤ}
     (h : ∀ t : Fin r → ℂˣ, (∏ j : Fin r, (t j : ℂ) ^ (χ₁ j)) =
       ∏ j : Fin r, (t j : ℂ) ^ (χ₂ j)) : χ₁ = χ₂ := by
@@ -289,6 +315,7 @@ private theorem eq_of_prod_zpow_eq {χ₁ χ₂ : Fin r → ℤ}
   have hnorm : ‖(2 : ℂ) ^ (χ₁ k)‖ = ‖(2 : ℂ) ^ (χ₂ k)‖ := congrArg norm ht
   simp only [norm_zpow, Complex.norm_ofNat] at hnorm
   exact (zpow_right_strictMono₀ (by norm_num : (1 : ℝ) < 2)).injective hnorm
+
 theorem mem_torusWeightSpace_iff_support (χ : Fin r → ℤ) (v : Fin n → ℂ) :
     v ∈ torusWeightSpace w χ ↔ ∀ i : Fin n, v i ≠ 0 → w i = χ := by
   rw [mem_torusWeightSpace_iff]
@@ -298,6 +325,7 @@ theorem mem_torusWeightSpace_iff_support (χ : Fin r → ℤ) (v : Fin n → ℂ
   by_cases hvi : v i = 0
   · simp [hvi]
   · rw [h i hvi]
+
 theorem iSup_torusWeightSpace_eq_top : (⨆ χ : Fin r → ℤ, torusWeightSpace w χ) = ⊤ := by
   classical rw [eq_top_iff]; intro v _
   have hv : v = ∑ i : Fin n, Pi.single i (v i) := by ext j; simp [Finset.sum_apply, Pi.single_apply]
@@ -305,6 +333,7 @@ theorem iSup_torusWeightSpace_eq_top : (⨆ χ : Fin r → ℤ, torusWeightSpace
   rw [mem_torusWeightSpace_iff_support]; intro j hj
   have hij : j = i := by by_contra hne; exact hj (by simp [hne])
   rw [hij]
+
 theorem torusWeightSpace_iSupIndep : iSupIndep (torusWeightSpace w) := by
   rw [iSupIndep_def]; intro χ; rw [Submodule.disjoint_def]; intro v hv₁ hv₂
   let N : Submodule ℂ (Fin n → ℂ) :=
@@ -318,6 +347,7 @@ theorem torusWeightSpace_iSupIndep : iSupIndep (torusWeightSpace w) := by
       by_contra hui; exact hne ((hu i hui).symm.trans hi)
   rw [mem_torusWeightSpace_iff_support] at hv₁
   ext i; by_contra hvi; exact hvi ((hle hv₂) i (hv₁ i hvi))
+
 theorem torusWeightSpace_isInternal : DirectSum.IsInternal (torusWeightSpace w) :=
   DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top
     (torusWeightSpace_iSupIndep w) (iSup_torusWeightSpace_eq_top w)
@@ -342,34 +372,42 @@ def torusWeightPairing (r : ℕ) : (Fin r → ℤ) →ₗ[ℤ] (Fin r → ℤ) �
 \langle w_i, \lambda \rangle$. -/
 noncomputable def hilbertMumfordTorusWeight (v : Fin n → ℂ) (hv : (weightSupport w v).Nonempty)
     (lam : Fin r → ℤ) : ℤ := (weightSupport w v).inf' hv fun i => ∑ j : Fin r, w i j * lam j
+
 theorem hilbertMumfordTorusWeight_def (v : Fin n → ℂ) (hv : (weightSupport w v).Nonempty)
     (lam : Fin r → ℤ) : hilbertMumfordTorusWeight w v hv lam =
       (weightSupport w v).inf' hv fun i => ∑ j : Fin r, w i j * lam j := by rfl
+
 theorem hilbertMumfordTorusWeight_le_of_ne_zero (v : Fin n → ℂ) (hv : (weightSupport w v).Nonempty)
     (lam : Fin r → ℤ) {i : Fin n} (hi : v i ≠ 0) :
     hilbertMumfordTorusWeight w v hv lam ≤ ∑ j : Fin r, w i j * lam j := by
   rw [hilbertMumfordTorusWeight_def]; exact Finset.inf'_le _ ((mem_weightSupport_iff w v i).mpr hi)
+
 theorem hilbertMumfordTorusWeight_le_iff (v : Fin n → ℂ) (hv : (weightSupport w v).Nonempty)
     (lam : Fin r → ℤ) (k : ℤ) : hilbertMumfordTorusWeight w v hv lam ≤ k ↔
       ∃ i ∈ weightSupport w v, ∑ j : Fin r, w i j * lam j ≤ k := by
   rw [hilbertMumfordTorusWeight_def, Finset.inf'_le_iff]
+
 theorem hilbertMumfordTorusWeight_lt_iff (v : Fin n → ℂ) (hv : (weightSupport w v).Nonempty)
     (lam : Fin r → ℤ) (k : ℤ) : hilbertMumfordTorusWeight w v hv lam < k ↔
       ∃ i ∈ weightSupport w v, ∑ j : Fin r, w i j * lam j < k := by
   rw [hilbertMumfordTorusWeight_def, Finset.inf'_lt_iff]
+
 theorem le_hilbertMumfordTorusWeight_iff (v : Fin n → ℂ) (hv : (weightSupport w v).Nonempty)
     (lam : Fin r → ℤ) (k : ℤ) : k ≤ hilbertMumfordTorusWeight w v hv lam ↔
       ∀ i ∈ weightSupport w v, k ≤ ∑ j : Fin r, w i j * lam j := by
   rw [hilbertMumfordTorusWeight_def, Finset.le_inf'_iff]
+
 theorem lt_hilbertMumfordTorusWeight_iff (v : Fin n → ℂ) (hv : (weightSupport w v).Nonempty)
     (lam : Fin r → ℤ) (k : ℤ) : k < hilbertMumfordTorusWeight w v hv lam ↔
       ∀ i ∈ weightSupport w v, k < ∑ j : Fin r, w i j * lam j := by
   rw [hilbertMumfordTorusWeight_def, Finset.lt_inf'_iff]
+
 @[simp] theorem hilbertMumfordTorusWeight_zero (v : Fin n → ℂ) (hv : (weightSupport w v).Nonempty) :
     hilbertMumfordTorusWeight w v hv 0 = 0 := by
   have ⟨i, hi⟩ := hv
   exact le_antisymm ((hilbertMumfordTorusWeight_le_iff w v hv 0 0).mpr ⟨i, hi, by simp⟩)
     ((le_hilbertMumfordTorusWeight_iff w v hv 0 0).mpr fun _ _ => by simp)
+
 theorem hilbertMumfordTorusWeight_nsmul (v : Fin n → ℂ) (hv : (weightSupport w v).Nonempty)
     (c : ℕ) (lam : Fin r → ℤ) : hilbertMumfordTorusWeight w v hv (c • lam) =
       (c : ℤ) * hilbertMumfordTorusWeight w v hv lam := by
@@ -385,17 +423,20 @@ theorem hilbertMumfordTorusWeight_nsmul (v : Fin n → ℂ) (hv : (weightSupport
     exact mul_le_mul_of_nonneg_left
       (hilbertMumfordTorusWeight_le_of_ne_zero w v hv lam ((mem_weightSupport_iff w v i).mp hi))
       (Int.natCast_nonneg c)
+
 theorem hilbertMumfordTorusWeight_torusAction (t : Fin r → ℂˣ) (v : Fin n → ℂ)
     (hv : (weightSupport w v).Nonempty) (lam : Fin r → ℤ) :
     hilbertMumfordTorusWeight w (torusAction w t v) (by rwa [torusAction_support]) lam =
       hilbertMumfordTorusWeight w v hv lam := by
   simp only [hilbertMumfordTorusWeight_def]; congr 1; exact torusAction_support w t v
+
 theorem hilbertMumfordTorusWeight_eq_mumfordMinWeight (v : Fin n → ℂ)
     (hv : (weightSupport w v).Nonempty) (lam : Fin r → ℤ) :
     hilbertMumfordTorusWeight w v hv lam =
       AlgebraicGeometry.mumfordMinWeight (fun i l => ∑ j : Fin r, w i j * l j)
         (weightSupport w v) hv lam := by
   rw [hilbertMumfordTorusWeight_def, AlgebraicGeometry.mumfordMinWeight_def]
+
 theorem hilbertMumfordTorusWeight_eq_neg_hilbertMumfordWeight (v : Fin n → ℂ)
     (hv : (weightSupport w v).Nonempty) (lam : Fin r → ℤ) :
     hilbertMumfordTorusWeight w v hv lam =
@@ -407,38 +448,52 @@ theorem hilbertMumfordTorusWeight_eq_neg_hilbertMumfordWeight (v : Fin n → ℂ
 /-! ### Section 3: Kempf–Ness Potential, Moment Map, and Closed-Orbit Theorem -/
 /-- The squared Euclidean norm $\|v\|^2 = \sum_{i=1}^n |v_i|^2$ on $\mathbb{C}^n$. -/
 noncomputable def torusNormSq (v : Fin n → ℂ) : ℝ := ∑ i : Fin n, ‖v i‖ ^ 2
+
 theorem torusNormSq_def (v : Fin n → ℂ) : torusNormSq v = ∑ i : Fin n, ‖v i‖ ^ 2 := by rfl
+
 theorem torusNormSq_nonneg (v : Fin n → ℂ) : 0 ≤ torusNormSq v := by
   rw [torusNormSq_def]; exact Finset.sum_nonneg fun _ _ => sq_nonneg _
+
 @[simp] theorem torusNormSq_zero : torusNormSq (0 : Fin n → ℂ) = 0 := by simp [torusNormSq_def]
+
 /-- The log-orbit Kempf–Ness potential
 $\Phi_v(x) = \sum_{i=1}^n |v_i|^2 \exp\bigl(2 \sum_{j=1}^r w_{ij} x_j\bigr)$. -/
 noncomputable def kempfNessPotential (v : Fin n → ℂ) (x : Fin r → ℝ) : ℝ :=
   ∑ i : Fin n, ‖v i‖ ^ 2 * Real.exp (2 * ∑ j : Fin r, (w i j : ℝ) * x j)
+
 theorem kempfNessPotential_def (v : Fin n → ℂ) (x : Fin r → ℝ) :
     kempfNessPotential w v x =
       ∑ i : Fin n, ‖v i‖ ^ 2 * Real.exp (2 * ∑ j : Fin r, (w i j : ℝ) * x j) := by rfl
+
 @[simp] theorem kempfNessPotential_zero (v : Fin n → ℂ) :
     kempfNessPotential w v 0 = torusNormSq v := by simp [kempfNessPotential_def, torusNormSq_def]
+
 /-- The symplectic moment map $\mu(v)_j = \sum_{i=1}^n |v_i|^2 w_{ij}$ for $(S^1)^r$. -/
 noncomputable def torusMomentMap (v : Fin n → ℂ) : Fin r → ℝ :=
   fun j => ∑ i : Fin n, ‖v i‖ ^ 2 * (w i j : ℝ)
+
 theorem torusMomentMap_def (v : Fin n → ℂ) :
     torusMomentMap w v = fun j => ∑ i : Fin n, ‖v i‖ ^ 2 * (w i j : ℝ) := by rfl
+
 @[simp] theorem torusMomentMap_apply (v : Fin n → ℂ) (j : Fin r) :
     torusMomentMap w v j = ∑ i : Fin n, ‖v i‖ ^ 2 * (w i j : ℝ) := by rfl
+
 @[simp] theorem torusMomentMap_zero : torusMomentMap w 0 = 0 := by
   ext j; simp [torusMomentMap_apply]
+
 private noncomputable def expTorus (x : Fin r → ℝ) : Fin r → ℂˣ := fun j =>
   Units.mk0 ((Real.exp (x j) : ℝ) : ℂ) (Complex.ofReal_ne_zero.mpr (Real.exp_ne_zero (x j)))
+
 private theorem log_norm_expTorus (x : Fin r → ℝ) (j : Fin r) :
     Real.log ‖(expTorus x j : ℂ)‖ = x j := by simp [expTorus]
+
 private theorem norm_prod_units_zpow (t : Fin r → ℂˣ) (χ : Fin r → ℤ) :
     ‖∏ j : Fin r, (t j : ℂ) ^ (χ j)‖ =
       Real.exp (∑ j : Fin r, (χ j : ℝ) * Real.log ‖(t j : ℂ)‖) := by
   rw [norm_prod, Real.exp_sum]; refine Finset.prod_congr rfl fun j _ => ?_
   have hpos : 0 < ‖(t j : ℂ)‖ := norm_pos_iff.mpr (Units.ne_zero (t j))
   rw [norm_zpow, mul_comm, ← Real.rpow_def_of_pos hpos, Real.rpow_intCast]
+
 private theorem polar_prod_zpow (t : Fin r → ℂˣ) (χ : Fin r → ℤ) :
     (∏ j : Fin r, (t j : ℂ) ^ (χ j)) =
       ((Real.exp (∑ j : Fin r, (χ j : ℝ) * Real.log ‖(t j : ℂ)‖) : ℝ) : ℂ) *
@@ -453,16 +508,19 @@ private theorem polar_prod_zpow (t : Fin r → ℂˣ) (χ : Fin r → ℤ) :
   have hnz : (‖(t j : ℂ)‖ : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (Units.ne_zero (t j)))
   rw [← mul_zpow, mul_div_cancel₀ _ hnz]
+
 theorem torusNormSq_torusAction (t : Fin r → ℂˣ) (v : Fin n → ℂ) :
     torusNormSq (torusAction w t v) =
       kempfNessPotential w v (fun j => Real.log ‖(t j : ℂ)‖) := by
   rw [torusNormSq_def, kempfNessPotential_def]; refine Finset.sum_congr rfl fun i _ => ?_
   rw [torusAction_apply, norm_mul, mul_pow, norm_prod_units_zpow, ← Real.exp_nat_mul]
   push_cast; ring
+
 theorem torusNormSq_torusAction_unitary (k : Fin r → ℂˣ) (hk : ∀ j : Fin r, ‖(k j : ℂ)‖ = 1)
     (v : Fin n → ℂ) : torusNormSq (torusAction w k v) = torusNormSq v := by
   rw [torusNormSq_torusAction, show (fun j => Real.log ‖(k j : ℂ)‖) = 0 by ext j; simp [hk j],
     kempfNessPotential_zero]
+
 theorem torusMomentMap_torusAction_unitary (k : Fin r → ℂˣ) (hk : ∀ j : Fin r, ‖(k j : ℂ)‖ = 1)
     (v : Fin n → ℂ) : torusMomentMap w (torusAction w k v) = torusMomentMap w v := by
   ext j; simp only [torusMomentMap_apply, torusAction_apply, norm_mul]
@@ -470,6 +528,7 @@ theorem torusMomentMap_torusAction_unitary (k : Fin r → ℂˣ) (hk : ∀ j : F
   have hprod : ‖∏ l : Fin r, (k l : ℂ) ^ (w i l)‖ = 1 := by
     rw [norm_prod]; exact Finset.prod_eq_one fun l _ => by rw [norm_zpow, hk l, one_zpow]
   rw [hprod, one_mul]
+
 theorem convexOn_kempfNessPotential (v : Fin n → ℂ) :
     ConvexOn ℝ Set.univ (kempfNessPotential w v) := by
   refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
@@ -488,6 +547,7 @@ theorem convexOn_kempfNessPotential (v : Fin n → ℂ) :
       b * (‖v i‖ ^ 2 * Real.exp (2 * ∑ j : Fin r, (w i j : ℝ) * y j)) := by
     rw [hlin]; nlinarith [sq_nonneg ‖v i‖]
   simpa only [Finset.mul_sum] using hgoal
+
 theorem hasDerivAt_kempfNessPotential_dir (v : Fin n → ℂ) (h : Fin r → ℝ) :
     HasDerivAt (fun s : ℝ => kempfNessPotential w v (s • h))
       (2 * ∑ j : Fin r, torusMomentMap w v j * h j) 0 := by
@@ -507,6 +567,7 @@ theorem hasDerivAt_kempfNessPotential_dir (v : Fin n → ℂ) (h : Fin r → ℝ
       (2 * ∑ j : Fin r, (w i j : ℝ) * h j) 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).const_mul (2 * ∑ j : Fin r, (w i j : ℝ) * h j)
   exact (hlin.exp).const_mul (‖v i‖ ^ 2)
+
 private theorem kempfNessPotential_sub_eq (v : Fin n → ℂ) (x : Fin r → ℝ) :
     kempfNessPotential w v x - torusNormSq v - 2 * ∑ j : Fin r, torusMomentMap w v j * x j =
       ∑ i : Fin n, ‖v i‖ ^ 2 * (Real.exp (2 * ∑ j : Fin r, (w i j : ℝ) * x j) - 1 -
@@ -1236,12 +1297,17 @@ end TorusAction
 /-! ### Section 5: Concrete Non-Vacuity Witnesses -/
 /-- The 1D hyperbolic scaling weights $(1, -1)$ on $\mathbb{C}^2$. -/
 def scalingWeights1D : Fin 2 → (Fin 1 → ℤ) := ![fun _ => 1, fun _ => -1]
+
 theorem scalingWeights1D_def : scalingWeights1D = ![fun _ => 1, fun _ => -1] := by rfl
+
 /-- The 1D non-negative weights $(0, 1)$ on $\mathbb{C}^2$ (strictly semistable orbit). -/
 def semistableWeights1D : Fin 2 → (Fin 1 → ℤ) := ![fun _ => 0, fun _ => 1]
+
 theorem semistableWeights1D_def : semistableWeights1D = ![fun _ => 0, fun _ => 1] := by rfl
+
 /-- The 2D triangle simplex weights $(1, 0), (0, 1), (-1, -1)$ on $\mathbb{C}^3$. -/
 def triangleWeights2D : Fin 3 → (Fin 2 → ℤ) := ![![1, 0], ![0, 1], ![-1, -1]]
+
 theorem triangleWeights2D_def : triangleWeights2D = ![![1, 0], ![0, 1], ![-1, -1]] := by rfl
 
 /-- Stable witness for 1D scaling $(1, -1)$ at $(1, 1) \in \mathbb{C}^2$. -/

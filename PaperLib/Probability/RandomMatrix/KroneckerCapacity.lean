@@ -84,12 +84,14 @@ noncomputable def kroneckerLogDetMI {Nr Nt N M : ℕ} (ρ α : ℝ)
     (W : Matrix (Fin N) (Fin M) ℂ) : ℝ :=
   let H := (Real.sqrt α : ℂ) • (A * W * B)
   Real.log (1 + (ρ : ℂ) • (H * Hᴴ)).det.re
+
 /-- Unapplied definitional expansion of `kroneckerLogDetMI`. -/
 theorem kroneckerLogDetMI_def {Nr Nt N M : ℕ} (ρ α : ℝ)
     (A : Matrix (Fin Nr) (Fin N) ℂ) (B : Matrix (Fin M) (Fin Nt) ℂ) :
     kroneckerLogDetMI ρ α A B = fun W ↦
       let H := (Real.sqrt α : ℂ) • (A * W * B)
       Real.log (1 + (ρ : ℂ) • (H * Hᴴ)).det.re := by rfl
+
 /-- Pointwise evaluation of `kroneckerLogDetMI`. -/
 theorem kroneckerLogDetMI_apply {Nr Nt N M : ℕ} (ρ α : ℝ)
     (A : Matrix (Fin Nr) (Fin N) ℂ) (B : Matrix (Fin M) (Fin Nt) ℂ)
@@ -97,16 +99,19 @@ theorem kroneckerLogDetMI_apply {Nr Nt N M : ℕ} (ρ α : ℝ)
     kroneckerLogDetMI ρ α A B W =
       Real.log (1 + (ρ : ℂ) • (((Real.sqrt α : ℂ) • (A * W * B)) *
         ((Real.sqrt α : ℂ) • (A * W * B))ᴴ)).det.re := by rfl
+
 /-- At zero SNR `ρ = 0`, the log-determinant mutual information vanishes identically. -/
 @[simp] theorem kroneckerLogDetMI_zero_snr {Nr Nt N M : ℕ} (α : ℝ)
     (A : Matrix (Fin Nr) (Fin N) ℂ) (B : Matrix (Fin M) (Fin Nt) ℂ)
     (W : Matrix (Fin N) (Fin M) ℂ) : kroneckerLogDetMI 0 α A B W = 0 := by
   simp [kroneckerLogDetMI_apply]
+
 /-- When the left shaping matrix vanishes, `kroneckerLogDetMI` vanishes identically. -/
 @[simp] theorem kroneckerLogDetMI_zero_left {Nr Nt N M : ℕ} (ρ α : ℝ)
     (B : Matrix (Fin M) (Fin Nt) ℂ) (W : Matrix (Fin N) (Fin M) ℂ) :
     kroneckerLogDetMI ρ α (0 : Matrix (Fin Nr) (Fin N) ℂ) B W = 0 := by
   simp [kroneckerLogDetMI_apply]
+
 /-- When the right shaping matrix vanishes, `kroneckerLogDetMI` vanishes identically. -/
 @[simp] theorem kroneckerLogDetMI_zero_right {Nr Nt N M : ℕ} (ρ α : ℝ)
     (A : Matrix (Fin Nr) (Fin N) ℂ) (W : Matrix (Fin N) (Fin M) ℂ) :
@@ -372,6 +377,7 @@ private lemma gamma_lower_bound {n : ℕ} {S : Matrix (Fin n) (Fin n) ℂ}
         = (1 / K_val) * ((n : ℝ) * c_S ^ 2 / (1 + c_shift * C_S) ^ 2) := by ring
     _ ≤ (1 / K_val) * ∑ i : Fin n, (hS.isHermitian.eigenvalues i /
           (1 + c_shift * hS.isHermitian.eigenvalues i)) ^ 2 := hmul
+
 private lemma trace_resolvent_le_card_mul_norm {n : ℕ} {S : Matrix (Fin n) (Fin n) ℂ}
     (hS : S.PosSemidef) {K_val C_S b_S c_shift : ℝ} (hK_pos : 0 < K_val)
     (hnorm : ‖S‖ ≤ C_S) (hC_nn : 0 ≤ C_S) (hb : (n : ℝ) / K_val ≤ b_S) (hc_nn : 0 ≤ c_shift) :

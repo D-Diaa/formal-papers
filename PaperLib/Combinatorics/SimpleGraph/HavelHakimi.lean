@@ -50,36 +50,50 @@ section SortDesc
 
 /-- The nonincreasing rearrangement of a list `L : List ℕ`. -/
 def sortDesc (L : List ℕ) : List ℕ := (L : Multiset ℕ).sort (· ≥ ·)
+
 /-- Definitional unfolding of `SimpleGraph.sortDesc`. -/
 theorem sortDesc_def (L : List ℕ) : sortDesc L = (L : Multiset ℕ).sort (· ≥ ·) := by rw [sortDesc]
+
 private lemma coe_sortDesc (L : List ℕ) : ((sortDesc L : List ℕ) : Multiset ℕ) = L := by
   rw [sortDesc_def]; exact Multiset.sort_eq _ _
+
 /-- `sortDesc L` is a permutation of `L`. -/
 theorem sortDesc_perm (L : List ℕ) : sortDesc L ~ L := Multiset.coe_eq_coe.mp (coe_sortDesc L)
+
 @[simp, grind =] theorem length_sortDesc (L : List ℕ) :
     (sortDesc L).length = L.length := (sortDesc_perm L).length_eq
+
 /-- `sortDesc L` is sorted in nonincreasing order (`Pairwise (· ≥ ·)`). -/
 theorem pairwise_ge_sortDesc (L : List ℕ) : (sortDesc L).Pairwise (· ≥ ·) := by
   rw [sortDesc_def]; exact Multiset.pairwise_sort _ _
+
 @[simp, grind =] theorem sum_sortDesc (L : List ℕ) :
     (sortDesc L).sum = L.sum := (sortDesc_perm L).sum_eq
+
 /-- Permuted lists have identical descending sortings. -/
 theorem sortDesc_eq_of_perm {L₁ L₂ : List ℕ} (h : L₁ ~ L₂) : sortDesc L₁ = sortDesc L₂ := by
   rw [sortDesc_def, sortDesc_def, Multiset.coe_eq_coe.mpr h]
+
 @[simp] theorem mem_sortDesc {L : List ℕ} {x : ℕ} : x ∈ sortDesc L ↔ x ∈ L :=
   (sortDesc_perm L).mem_iff
+
 @[simp] theorem sortDesc_nil : sortDesc [] = [] :=
   List.length_eq_zero_iff.mp (length_sortDesc [])
+
 @[simp] theorem sortDesc_eq_nil_iff {L : List ℕ} : sortDesc L = [] ↔ L = [] := by
   simp only [← List.length_eq_zero_iff, length_sortDesc]
+
 /-- Any list already sorted nonincreasingly equals its own `sortDesc`. -/
 theorem sortDesc_eq_self_of_pairwise {L : List ℕ} (h : L.Pairwise (· ≥ ·)) : sortDesc L = L :=
   (sortDesc_perm L).eq_of_pairwise' (pairwise_ge_sortDesc L) h
+
 @[simp] theorem sortDesc_sortDesc (L : List ℕ) : sortDesc (sortDesc L) = sortDesc L :=
   sortDesc_eq_self_of_pairwise (pairwise_ge_sortDesc L)
+
 @[simp] theorem sortDesc_replicate (n c : ℕ) :
     sortDesc (List.replicate n c) = List.replicate n c :=
   sortDesc_eq_self_of_pairwise (List.pairwise_replicate.mpr (Or.inr le_rfl))
+
 /-- A list whose entries all equal `c` equals its own `sortDesc`. -/
 theorem sortDesc_const {L : List ℕ} {c : ℕ} (h : ∀ x ∈ L, x = c) : sortDesc L = L := by
   have hrep : L = List.replicate L.length c := List.eq_replicate_iff.mpr ⟨rfl, h⟩
@@ -88,28 +102,36 @@ theorem sortDesc_const {L : List ℕ} {c : ℕ} (h : ∀ x ∈ L, x = c) : sortD
 /-- The nonincreasing sorted list of values of a finite sequence `d : V → ℕ`. -/
 def sortDegreesDesc {V : Type*} [Fintype V] (d : V → ℕ) : List ℕ :=
   (Finset.univ.val.map d).sort (· ≥ ·)
+
 /-- Definitional unfolding of `SimpleGraph.sortDegreesDesc`. -/
 theorem sortDegreesDesc_def {V : Type*} [Fintype V] (d : V → ℕ) :
     sortDegreesDesc d = (Finset.univ.val.map d).sort (· ≥ ·) := by rw [sortDegreesDesc]
+
 private lemma coe_sortDegreesDesc {V : Type*} [Fintype V] (d : V → ℕ) :
     ((sortDegreesDesc d : List ℕ) : Multiset ℕ) = Finset.univ.val.map d := by
   rw [sortDegreesDesc_def]; exact Multiset.sort_eq _ _
+
 @[simp, grind =] theorem length_sortDegreesDesc {V : Type*} [Fintype V] (d : V → ℕ) :
     (sortDegreesDesc d).length = Fintype.card V := by
   rw [sortDegreesDesc_def, Multiset.length_sort, Multiset.card_map]; rfl
+
 /-- `sortDegreesDesc d` is sorted in nonincreasing order (`Pairwise (· ≥ ·)`). -/
 theorem pairwise_ge_sortDegreesDesc {V : Type*} [Fintype V] (d : V → ℕ) :
     (sortDegreesDesc d).Pairwise (· ≥ ·) := by
   rw [sortDegreesDesc_def]; exact Multiset.pairwise_sort _ _
+
 @[simp, grind =] theorem sum_sortDegreesDesc {V : Type*} [Fintype V] (d : V → ℕ) :
     (sortDegreesDesc d).sum = ∑ v, d v := by rw [← Multiset.sum_coe, coe_sortDegreesDesc]; rfl
+
 @[simp, grind =] theorem sortDegreesDesc_comp_equiv {V W : Type*} [Fintype V] [Fintype W]
     (e : W ≃ V) (d : V → ℕ) : sortDegreesDesc (d ∘ e) = sortDegreesDesc d := by
   rw [sortDegreesDesc_def, sortDegreesDesc_def, ← Multiset.map_map]
   exact congrArg (fun s ↦ (s.map d).sort (· ≥ ·)) (congrArg Finset.val (Finset.map_univ_equiv e))
+
 @[simp] theorem sortDegreesDesc_of_isEmpty {V : Type*} [Fintype V] [IsEmpty V] (d : V → ℕ) :
     sortDegreesDesc d = [] := by
   rw [← List.length_eq_zero_iff, length_sortDegreesDesc, Fintype.card_eq_zero]
+
 /-- The descending sorted list of a constant sequence `c` on `V`. -/
 theorem sortDegreesDesc_const {V : Type*} [Fintype V] (c : ℕ) :
     sortDegreesDesc (fun _ : V ↦ c) = List.replicate (Fintype.card V) c := by
@@ -117,6 +139,7 @@ theorem sortDegreesDesc_const {V : Type*} [Fintype V] (c : ℕ) :
     rw [← Multiset.coe_eq_coe, coe_sortDegreesDesc, Multiset.coe_replicate]; simp
   exact hp.eq_of_pairwise' (pairwise_ge_sortDegreesDesc _)
     (List.pairwise_replicate.mpr (Or.inr le_rfl))
+
 /-- On `Fin n`, `sortDegreesDesc d` coincides with `sortDesc (List.ofFn d)`. -/
 theorem sortDegreesDesc_eq_sortDesc_ofFn {n : ℕ} (d : Fin n → ℕ) :
     sortDegreesDesc d = sortDesc (List.ofFn d) := by
@@ -139,23 +162,30 @@ def hhStepDesc : List ℕ → List ℕ
   | (k + 1) :: rest => sortDesc ((rest.take (k + 1)).map (· - 1) ++ rest.drop (k + 1))
 
 @[simp] theorem hhStepDesc_nil : hhStepDesc [] = [] := by rw [hhStepDesc]
+
 @[simp] theorem hhStepDesc_zero_cons (rest : List ℕ) : hhStepDesc (0 :: rest) = 0 :: rest := by
   rw [hhStepDesc]
+
 @[simp] theorem hhStepDesc_succ_cons (k : ℕ) (rest : List ℕ) :
     hhStepDesc ((k + 1) :: rest) =
       sortDesc ((rest.take (k + 1)).map (· - 1) ++ rest.drop (k + 1)) := by rw [hhStepDesc]
 
 /-- One Havel–Hakimi reduction step applied to an arbitrary list `L : List ℕ`. -/
 def hhStepList (L : List ℕ) : List ℕ := hhStepDesc (sortDesc L)
+
 /-- Definitional unfolding of `SimpleGraph.hhStepList`. -/
 theorem hhStepList_def (L : List ℕ) : hhStepList L = hhStepDesc (sortDesc L) := by rw [hhStepList]
+
 /-- Permuted lists have identical Havel–Hakimi steps. -/
 theorem hhStepList_eq_of_perm {L₁ L₂ : List ℕ} (h : L₁ ~ L₂) : hhStepList L₁ = hhStepList L₂ := by
   rw [hhStepList_def, hhStepList_def, sortDesc_eq_of_perm h]
+
 @[simp] theorem hhStepList_nil : hhStepList [] = [] := by
   rw [hhStepList_def, sortDesc_nil, hhStepDesc_nil]
+
 theorem hhStepList_of_head_zero {L rest : List ℕ} (h : sortDesc L = 0 :: rest) :
     hhStepList L = 0 :: rest := by rw [hhStepList_def, h, hhStepDesc_zero_cons]
+
 theorem hhStepList_of_head_succ {L rest : List ℕ} {k : ℕ} (h : sortDesc L = (k + 1) :: rest) :
     hhStepList L = sortDesc ((rest.take (k + 1)).map (· - 1) ++ rest.drop (k + 1)) := by
   rw [hhStepList_def, h, hhStepDesc_succ_cons]
@@ -178,8 +208,10 @@ decreasing_by
 
 @[simp] theorem hhResidueList_nil : hhResidueList [] = 0 := by
   rw [hhResidueList]; split <;> simp_all
+
 theorem hhResidueList_of_head_zero {L rest : List ℕ} (h : sortDesc L = 0 :: rest) :
     hhResidueList L = L.length := by rw [hhResidueList]; split <;> simp_all
+
 theorem hhResidueList_of_head_succ {L rest : List ℕ} {k : ℕ} (h : sortDesc L = (k + 1) :: rest) :
     hhResidueList L = hhResidueList ((rest.take (k + 1)).map (· - 1) ++ rest.drop (k + 1)) := by
   rw [hhResidueList]; split <;> simp_all
@@ -200,12 +232,14 @@ theorem hhResidueList_eq_of_perm {L₁ L₂ : List ℕ} (h : L₁ ~ L₂) :
 
 @[simp] theorem hhResidueList_sortDesc (L : List ℕ) :
     hhResidueList (sortDesc L) = hhResidueList L := hhResidueList_eq_of_perm (sortDesc_perm L)
+
 @[simp] theorem hhResidueList_replicate_zero (n : ℕ) :
     hhResidueList (List.replicate n 0) = n := by
   rcases n with _ | n
   · simp
   · rw [hhResidueList_of_head_zero (by rw [sortDesc_replicate, List.replicate_succ]),
       List.length_replicate]
+
 /-- When `sortDesc L = (k + 1) :: rest`, `hhResidueList L = hhResidueList (hhStepList L)`. -/
 theorem hhResidueList_eq_hhStepList {L rest : List ℕ} {k : ℕ}
     (h : sortDesc L = (k + 1) :: rest) : hhResidueList L = hhResidueList (hhStepList L) := by
@@ -273,11 +307,14 @@ decreasing_by
   rw [hhStepList_of_head_succ h, length_sortDesc, length_hh_step_raw]; omega
 
 @[simp] theorem isHHValidList_nil : IsHHValidList [] := by rw [IsHHValidList]; split <;> simp_all
+
 theorem isHHValidList_of_head_zero {L rest : List ℕ} (h : sortDesc L = 0 :: rest) :
     IsHHValidList L := by rw [IsHHValidList]; split <;> simp_all
+
 @[simp] theorem isHHValidList_replicate_zero (n : ℕ) : IsHHValidList (List.replicate n 0) :=
   n.rec isHHValidList_nil fun n _ ↦
     isHHValidList_of_head_zero (by rw [sortDesc_replicate, List.replicate_succ])
+
 theorem isHHValidList_iff_of_head_succ {L rest : List ℕ} {k : ℕ}
     (h : sortDesc L = (k + 1) :: rest) :
     IsHHValidList L ↔
@@ -317,6 +354,7 @@ theorem isHHValidList_eq_of_perm {L₁ L₂ : List ℕ} (h : L₁ ~ L₂) :
 
 /-- A list `L : List ℕ` is graphical if `fun i : Fin L.length ↦ L[i]` is graphical. -/
 def IsGraphicalList (L : List ℕ) : Prop := IsGraphical (fun i : Fin L.length ↦ L[i])
+
 /-- Definitional unfolding of `SimpleGraph.IsGraphicalList`. -/
 theorem isGraphicalList_def (L : List ℕ) :
     IsGraphicalList L ↔ IsGraphical (fun i : Fin L.length ↦ L[i]) := by rw [IsGraphicalList]
@@ -343,6 +381,7 @@ theorem isGraphicalList_perm {L₁ L₂ : List ℕ} (h : L₁ ~ L₂) :
   obtain ⟨e, he⟩ := exists_equiv_of_perm h
   rw [isGraphicalList_def, isGraphicalList_def, show (fun i : Fin L₁.length ↦ L₁[i]) =
     (fun j : Fin L₂.length ↦ L₂[j]) ∘ e from funext fun i ↦ (he i).symm, isGraphical_comp_equiv]
+
 @[simp] theorem isGraphicalList_sortDesc (L : List ℕ) :
     IsGraphicalList (sortDesc L) ↔ IsGraphicalList L := isGraphicalList_perm (sortDesc_perm L)
 
@@ -644,27 +683,35 @@ section Residue
 
 /-- The **Havel–Hakimi residue** of a finite sequence `d : V → ℕ`. -/
 def seqResidue {V : Type*} [Fintype V] (d : V → ℕ) : ℕ := hhResidueList (sortDegreesDesc d)
+
 /-- Definitional unfolding of `SimpleGraph.seqResidue`. -/
 theorem seqResidue_def {V : Type*} [Fintype V] (d : V → ℕ) :
     seqResidue d = hhResidueList (sortDegreesDesc d) := by rw [seqResidue]
+
 /-- The **residue** $R(G)$ of a finite simple graph `G` (Fajtlowicz 1988), formulated without
 requiring `[DecidableRel G.Adj]`. -/
 noncomputable def residue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
   seqResidue fun v ↦ (G.neighborSet v).ncard
+
 /-- Definitional unfolding of `SimpleGraph.residue`. -/
 theorem residue_def {V : Type*} [Fintype V] (G : SimpleGraph V) :
     G.residue = seqResidue fun v ↦ (G.neighborSet v).ncard := by rw [residue]
+
 /-- Under decidable adjacency, `G.residue` equals `seqResidue (fun v ↦ G.degree v)`. -/
 theorem residue_eq_seqResidue_degree {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : G.residue = seqResidue fun v ↦ G.degree v := by
   simp_rw [residue_def, G.ncard_neighborSet]
+
 @[simp] theorem seqResidue_of_isEmpty {V : Type*} [Fintype V] [IsEmpty V] (d : V → ℕ) :
     seqResidue d = 0 := by rw [seqResidue_def, sortDegreesDesc_of_isEmpty, hhResidueList_nil]
+
 @[simp] theorem residue_of_isEmpty {V : Type*} [Fintype V] [IsEmpty V] (G : SimpleGraph V) :
     G.residue = 0 := seqResidue_of_isEmpty _
+
 @[simp, grind =] theorem seqResidue_comp_equiv {V W : Type*} [Fintype V] [Fintype W] (e : W ≃ V)
     (d : V → ℕ) : seqResidue (d ∘ e) = seqResidue d := by
   rw [seqResidue_def, seqResidue_def, sortDegreesDesc_comp_equiv]
+
 /-- Graph isomorphisms preserve the residue. -/
 theorem Iso.residue_eq {V W : Type*} [Fintype V] [Fintype W] {G : SimpleGraph V}
     {H : SimpleGraph W} (e : G ≃g H) : G.residue = H.residue := by
@@ -676,13 +723,16 @@ theorem Iso.residue_eq {V W : Type*} [Fintype V] [Fintype W] {G : SimpleGraph V}
         fun ⟨u, h, hu⟩ ↦ hu ▸ e.map_adj_iff.mpr h⟩
     rw [Function.comp_apply, hset, Set.ncard_image_of_injective _ e.toEquiv.injective]
   rw [residue_def, hfun, seqResidue_comp_equiv, ← residue_def]
+
 /-- `seqResidue d` never exceeds `Fintype.card V`. -/
 theorem seqResidue_le_card {V : Type*} [Fintype V] (d : V → ℕ) :
     seqResidue d ≤ Fintype.card V := by
   rw [seqResidue_def]; exact (hhResidueList_le_length _).trans_eq (length_sortDegreesDesc d)
+
 /-- `G.residue` never exceeds `Fintype.card V`. -/
 theorem residue_le_card {V : Type*} [Fintype V] (G : SimpleGraph V) :
     G.residue ≤ Fintype.card V := seqResidue_le_card _
+
 /-- On a nonempty finite type, any sequence bounded strictly below `Fintype.card V` has strictly
 positive `seqResidue`. -/
 theorem seqResidue_pos {V : Type*} [Fintype V] [Nonempty V] {d : V → ℕ}
@@ -691,23 +741,28 @@ theorem seqResidue_pos {V : Type*} [Fintype V] [Nonempty V] {d : V → ℕ}
   · rw [← List.length_pos_iff_ne_nil, length_sortDegreesDesc]; exact Fintype.card_pos
   · rw [length_sortDegreesDesc]; rw [← Multiset.mem_coe, coe_sortDegreesDesc] at hx
     rcases Multiset.mem_map.mp hx with ⟨v, _, rfl⟩; exact hd v
+
 /-- On a nonempty finite vertex type, `0 < G.residue`. -/
 theorem residue_pos {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V) : 0 < G.residue := by
   classical
   rw [residue_eq_seqResidue_degree]; exact seqResidue_pos fun v ↦ G.degree_lt_card_verts v
+
 @[simp] theorem seqResidue_zero {V : Type*} [Fintype V] :
     seqResidue (0 : V → ℕ) = Fintype.card V := by
   rw [seqResidue_def, show (0 : V → ℕ) = fun _ ↦ 0 from rfl, sortDegreesDesc_const,
     hhResidueList_replicate_zero]
+
 @[simp] theorem residue_bot {V : Type*} [Fintype V] :
     (⊥ : SimpleGraph V).residue = Fintype.card V := by
   rw [residue_def, show (fun v : V ↦ ((⊥ : SimpleGraph V).neighborSet v).ncard) = 0 from
     funext fun _ ↦ by simp, seqResidue_zero]
+
 private lemma hhResidueList_replicate_succ_self (m : ℕ) :
     hhResidueList (List.replicate (m + 1) m) = 1 :=
   m.rec (hhResidueList_replicate_zero 1) fun m ih ↦ by
     rw [hhResidueList_of_head_succ (by rw [sortDesc_replicate, List.replicate_succ])]
     simpa [List.take_replicate, List.drop_replicate, List.map_replicate] using ih
+
 @[simp] theorem residue_top_of_nonempty {V : Type*} [Fintype V] [Nonempty V] :
     (⊤ : SimpleGraph V).residue = 1 := by
   classical

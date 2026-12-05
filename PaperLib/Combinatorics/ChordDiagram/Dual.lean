@@ -57,11 +57,14 @@ namespace TauCeti
 def flagVertexFlip (k : ℕ) : PerfectMatching (Fin (2 * k) × Bool) :=
   PerfectMatching.ofInvolutive (f := fun x ↦ (x.1, !x.2))
     (fun ⟨_, _⟩ ↦ by simp) (fun ⟨_, b⟩ h ↦ by cases b <;> simp at h)
+
 @[simp, grind =] theorem flagVertexFlip_apply (k : ℕ) (p : Fin (2 * k)) (ε : Bool) :
     (flagVertexFlip k).val (p, ε) = (p, !ε) :=
   PerfectMatching.ofInvolutive_apply _ _ (p, ε)
+
 private def flagArcFlipFun (k : ℕ) (x : Fin (2 * k) × Bool) : Fin (2 * k) × Bool :=
   (if x.2 then finRotate (2 * k) x.1 else (finRotate (2 * k)).symm x.1, !x.2)
+
 /-- The boundary-arc flag involution `R(p, ε) = (p ± 1, !ε)` on `Fin (2 * k) × Bool`, advancing
 cyclically along the boundary circle when `ε = true` and reversing when `ε = false`. -/
 def flagArcFlip (k : ℕ) : PerfectMatching (Fin (2 * k) × Bool) :=
@@ -69,6 +72,7 @@ def flagArcFlip (k : ℕ) : PerfectMatching (Fin (2 * k) × Bool) :=
     (fun ⟨_, b⟩ ↦ by cases b <;> simp only [flagArcFlipFun, Bool.false_eq_true, ↓reduceIte,
       Bool.not_false, Bool.not_true, Equiv.apply_symm_apply, Equiv.symm_apply_apply])
     (fun ⟨_, b⟩ ↦ by cases b <;> simp [flagArcFlipFun])
+
 @[simp, grind =] theorem flagArcFlip_apply (k : ℕ) (p : Fin (2 * k)) (ε : Bool) :
     (flagArcFlip k).val (p, ε) =
       (if ε then finRotate (2 * k) p else (finRotate (2 * k)).symm p, !ε) :=
@@ -79,6 +83,7 @@ variable {k : ℕ}
 private def flagChordFlipFun (D : SignedChordDiagram k) (x : Fin (2 * k) × Bool) :
     Fin (2 * k) × Bool :=
   (D.matching.val x.1, if D.sign x.1 then !x.2 else x.2)
+
 /-- The chord-traversal flag involution `F_D(p, ε) = (π(p), σ(p) · (-ε))` crossing each chord
 of `D` with a side flip on untwisted chords (`sign = true`) and preserving side on twisted chords
 (`sign = false`). -/
@@ -88,29 +93,37 @@ def flagChordFlip (D : SignedChordDiagram k) : PerfectMatching (Fin (2 * k) × B
       simp only [flagChordFlipFun, D.matching.apply_apply, D.sign_matching]
       cases D.sign p <;> cases ε <;> rfl)
     (fun x h ↦ D.matching.apply_ne x.1 (congrArg Prod.fst h))
+
 @[simp, grind =] theorem flagChordFlip_apply (D : SignedChordDiagram k) (p : Fin (2 * k))
     (ε : Bool) :
     D.flagChordFlip.val (p, ε) = (D.matching.val p, if D.sign p then !ε else ε) :=
   PerfectMatching.ofInvolutive_apply _ _ (p, ε)
+
 /-- The boundary-point reached by following the circle arc from flag `st`. -/
 def arrivalPoint (k : ℕ) (st : Fin (2 * k) × Bool) : Fin (2 * k) :=
   ((flagArcFlip k).val st).1
+
 theorem arrivalPoint_def (k : ℕ) (st : Fin (2 * k) × Bool) :
     arrivalPoint k st = ((flagArcFlip k).val st).1 := by rfl
+
 @[simp, grind =] theorem arrivalPoint_apply (k : ℕ) (p : Fin (2 * k)) (ε : Bool) :
     arrivalPoint k (p, ε) = if ε then finRotate (2 * k) p else (finRotate (2 * k)).symm p := by
   rw [arrivalPoint_def, flagArcFlip_apply]
+
 /-- The one-step boundary traversal permutation `T_D = F_D * R` on flags `Fin (2 * k) × Bool`. -/
 def stepPerm (D : SignedChordDiagram k) : Equiv.Perm (Fin (2 * k) × Bool) :=
   D.flagChordFlip.val * (flagArcFlip k).val
+
 theorem stepPerm_def (D : SignedChordDiagram k) :
     D.stepPerm = D.flagChordFlip.val * (flagArcFlip k).val := by rfl
+
 @[simp, grind =] theorem stepPerm_apply (D : SignedChordDiagram k) (p : Fin (2 * k)) (ε : Bool) :
     D.stepPerm (p, ε) =
       let q := arrivalPoint k (p, ε)
       (D.matching.val q, if D.sign q then ε else !ε) := by
   change D.flagChordFlip.val ((flagArcFlip k).val (p, ε)) = _
   simp only [flagArcFlip_apply, flagChordFlip_apply, arrivalPoint_apply, Bool.not_not]
+
 /-- The chord involution `F_D` commutes with the vertex-side flip `L`. -/
 theorem flagChordFlip_comm_flagVertexFlip (D : SignedChordDiagram k) :
     D.flagChordFlip.val * (flagVertexFlip k).val =
@@ -124,6 +137,7 @@ private theorem flagVertexFlip_mul_flagArcFlip_apply (k : ℕ) (p : Fin (2 * k))
     ((flagVertexFlip k).val * (flagArcFlip k).val) (p, ε) =
       (if ε then finRotate (2 * k) p else (finRotate (2 * k)).symm p, ε) := by
   simp only [Equiv.Perm.mul_apply, flagArcFlip_apply, flagVertexFlip_apply, Bool.not_not]
+
 private theorem flagVertexFlip_mul_flagArcFlip_zpow (k : ℕ) (n : ℤ) (p : Fin (2 * k)) (ε : Bool) :
     (((flagVertexFlip k).val * (flagArcFlip k).val) ^ n) (p, ε) =
       ((if ε then (finRotate (2 * k)) ^ n else (finRotate (2 * k)) ^ (-n)) p, ε) := by
@@ -149,6 +163,7 @@ private theorem flagVertexFlip_mul_flagArcFlip_zpow (k : ℕ) (n : ℤ) (p : Fin
     · simp only [Bool.false_eq_true, ↓reduceIte, neg_add, neg_neg, zpow_add, zpow_one,
         Equiv.Perm.mul_apply]
     · simp only [↓reduceIte, zpow_add, zpow_neg_one, Equiv.Perm.mul_apply, Equiv.Perm.inv_def]
+
 /-- For `0 < k`, the product `L * R` of vertex-side and boundary-arc flips has exactly two orbits,
 corresponding to the two orientations of the boundary circle. -/
 theorem orbitCount_flagVertexFlip_mul_flagArcFlip {k : ℕ} (hk : 0 < k) :
@@ -168,6 +183,7 @@ theorem orbitCount_flagVertexFlip_mul_flagArcFlip {k : ℕ} (hk : 0 < k) :
       ⟨fun a b hab ↦ Quotient.inductionOn₂ a b (fun x y h ↦ Quotient.sound ((hsc x y).mpr h)) hab,
        fun b ↦ ⟨Quotient.mk _ (⟨0, by omega⟩, b), rfl⟩⟩
   rw [orbitCount_def, Nat.card_congr heq, Nat.card_eq_fintype_card, Fintype.card_bool]
+
 /-- A signed chord diagram is orientable iff its flag set `Fin (2 * k) × Bool` admits a
 2-coloring flipped by all three involutions `L`, `R`, and `F_D`. -/
 theorem SignedChordDiagram.isOrientable_iff_bipartite {k : ℕ} (D : SignedChordDiagram k) :
@@ -201,6 +217,7 @@ theorem SignedChordDiagram.isOrientable_iff_bipartite {k : ℕ} (D : SignedChord
     · rw [hs] at hf; simp only [Bool.false_eq_true, ↓reduceIte] at hf
       rw [hconst (D.matching.val p) true] at hf; exact absurd hf (Bool.not_ne_self _).symm
     · rfl
+
 private theorem revPerm_finRotate_apply (n : ℕ) (p : Fin n) :
     Fin.revPerm (finRotate n p) = (finRotate n).symm (Fin.revPerm p) := by
   cases n with
@@ -219,10 +236,12 @@ private theorem revPerm_finRotate_apply (n : ℕ) (p : Fin n) :
     · rw [Nat.mod_eq_of_lt (a := p.1 + 1) (by omega),
         show m - p.1 + m = (m + 1) + (m - (p.1 + 1)) by omega, Nat.add_mod_left,
         Nat.mod_eq_of_lt (by omega)]
+
 private theorem revPerm_finRotate_symm_apply (n : ℕ) (p : Fin n) :
     Fin.revPerm ((finRotate n).symm p) = finRotate n (Fin.revPerm p) := by
   have h := congrArg (finRotate n) (revPerm_finRotate_apply n ((finRotate n).symm p))
   rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h; exact h.symm
+
 /-- The flag-space bijection induced by a dihedral symmetry `g : DihedralGroup (2 * k)`:
 rotations preserve the direction flag `ε` and reflections flip it. -/
 def flagEquivDihedral {k : ℕ} (g : DihedralGroup (2 * k)) :
@@ -231,22 +250,27 @@ def flagEquivDihedral {k : ℕ} (g : DihedralGroup (2 * k)) :
   | .r i => ((finRotate (2 * k)) ^ i.val).prodCongr (Equiv.refl Bool)
   | .sr i => (Fin.revPerm * (finRotate (2 * k)) ^ i.val).prodCongr
       ⟨Bool.not, Bool.not, Bool.not_not, Bool.not_not⟩
+
 @[simp, grind =] theorem flagEquivDihedral_r_apply {k : ℕ} (i : ZMod (2 * k)) (p : Fin (2 * k))
     (ε : Bool) :
     flagEquivDihedral (DihedralGroup.r i) (p, ε) = (((finRotate (2 * k)) ^ i.val) p, ε) := by rfl
+
 @[simp, grind =] theorem flagEquivDihedral_sr_apply {k : ℕ} (i : ZMod (2 * k)) (p : Fin (2 * k))
     (ε : Bool) :
     flagEquivDihedral (DihedralGroup.sr i) (p, ε) =
       (Fin.revPerm (((finRotate (2 * k)) ^ i.val) p), !ε) := by rfl
+
 theorem flagEquivDihedral_fst {k : ℕ} (g : DihedralGroup (2 * k)) (x : Fin (2 * k) × Bool) :
     (flagEquivDihedral g x).1 = dihedralPerm (2 * k) g x.1 := by
   rcases x with ⟨p, ε⟩; cases g <;> simp [dihedralPerm_r, dihedralPerm_sr]
+
 /-- Dihedral flag symmetries commute with `flagVertexFlip`. -/
 theorem flagEquivDihedral_flagVertexFlip {k : ℕ} (g : DihedralGroup (2 * k))
     (x : Fin (2 * k) × Bool) :
     flagEquivDihedral g ((flagVertexFlip k).val x) =
       (flagVertexFlip k).val (flagEquivDihedral g x) := by
   rcases x with ⟨p, ε⟩; cases g <;> simp
+
 /-- Dihedral flag symmetries commute with `flagArcFlip`. -/
 theorem flagEquivDihedral_flagArcFlip {k : ℕ} (g : DihedralGroup (2 * k))
     (x : Fin (2 * k) × Bool) :
@@ -273,6 +297,7 @@ theorem flagEquivDihedral_flagArcFlip {k : ℕ} (g : DihedralGroup (2 * k))
         flagEquivDihedral_sr_apply, Bool.not_true, hcomm_symm, revPerm_finRotate_symm_apply]
     · simp only [flagArcFlip_apply, ↓reduceIte, Bool.not_true, flagEquivDihedral_sr_apply,
         Bool.false_eq_true, Bool.not_false, hcomm, revPerm_finRotate_apply]
+
 /-- Dihedral flag symmetries intertwine `D.flagChordFlip` with `(g • D).flagChordFlip`. -/
 theorem flagEquivDihedral_flagChordFlip {k : ℕ} (g : DihedralGroup (2 * k))
     (D : SignedChordDiagram k) (x : Fin (2 * k) × Bool) :
@@ -295,6 +320,7 @@ theorem flagEquivDihedral_flagChordFlip {k : ℕ} (g : DihedralGroup (2 * k))
     rw [dihedralPerm_sr, Equiv.Perm.mul_apply] at hs
     simp only [flagEquivDihedral_sr_apply, SignedChordDiagram.flagChordFlip_apply, hm, hs]
     cases D.sign p <;> cases ε <;> rfl
+
 /-- Dihedral flag symmetries conjugate `D.stepPerm` to `(g • D).stepPerm`. -/
 theorem flagEquivDihedral_permCongr_stepPerm {k : ℕ} (g : DihedralGroup (2 * k))
     (D : SignedChordDiagram k) :
@@ -311,10 +337,13 @@ variable {k : ℕ}
 /-- A signed chord diagram `D` is **one-cycle** when its boundary traversal has a single undirected
 component, i.e., `k = 0` or `orbitCount D.stepPerm = 2`. -/
 def IsOneCycle (D : SignedChordDiagram k) : Prop := k = 0 ∨ orbitCount D.stepPerm = 2
+
 theorem isOneCycle_iff (D : SignedChordDiagram k) :
     D.IsOneCycle ↔ k = 0 ∨ orbitCount D.stepPerm = 2 := Iff.rfl
+
 theorem isOneCycle_iff_orbitCount {D : SignedChordDiagram k} (hk : 0 < k) :
     D.IsOneCycle ↔ orbitCount D.stepPerm = 2 := by rw [isOneCycle_iff]; omega
+
 private def traceLoop (D : SignedChordDiagram k) (start cur : Fin (2 * k) × Bool) :
     ℕ → List (Fin (2 * k))
   | 0 => []
@@ -322,14 +351,18 @@ private def traceLoop (D : SignedChordDiagram k) (start cur : Fin (2 * k) × Boo
     let q := arrivalPoint k cur
     let nxt := D.stepPerm cur
     if nxt = start then [q] else q :: traceLoop D start nxt fuel
+
 /-- Computable boundary-cycle tracer: starting from `(0, true)` when `0 < k`, records
 the arrival points along the cycle of `D.stepPerm` until returning to `(0, true)`. -/
 def traceArrivals (D : SignedChordDiagram k) : List (Fin (2 * k)) :=
   if hk : 0 < k then traceLoop D (⟨0, by omega⟩, true) (⟨0, by omega⟩, true) (4 * k) else []
+
 /-- The sequence of chord labels visited along `D.traceArrivals`. -/
 def visitSequence (D : SignedChordDiagram k) : List (Fin k) := D.traceArrivals.map D.rgsCode.1
+
 theorem visitSequence_def (D : SignedChordDiagram k) :
     D.visitSequence = D.traceArrivals.map D.rgsCode.1 := by rfl
+
 private theorem traceLoop_length_le (D : SignedChordDiagram k) (start cur : Fin (2 * k) × Bool)
     (fuel : ℕ) : (traceLoop D start cur fuel).length ≤ fuel := by
   induction fuel generalizing cur with
@@ -338,11 +371,13 @@ private theorem traceLoop_length_le (D : SignedChordDiagram k) (start cur : Fin 
     simp only [traceLoop]; split_ifs
     · simp
     · simp only [List.length_cons]; have := ih (D.stepPerm cur); omega
+
 /-- The traced arrival sequence has length at most `4 * k`. -/
 theorem traceArrivals_length_le (D : SignedChordDiagram k) : D.traceArrivals.length ≤ 4 * k := by
   unfold traceArrivals; split_ifs with hk
   · exact traceLoop_length_le D _ _ (4 * k)
   · simp
+
 private theorem traceLoop_eq_of_first_return (D : SignedChordDiagram k)
     (start : Fin (2 * k) × Bool) {m : ℕ} (hret : (D.stepPerm ^ m) start = start)
     (hmin : ∀ i, 0 < i → i < m → (D.stepPerm ^ i) start ≠ start) :
@@ -367,6 +402,7 @@ private theorem traceLoop_eq_of_first_return (D : SignedChordDiagram k)
     simp only [Nat.add_zero, List.cons.injEq, true_and]
     exact List.map_congr_left fun t _ ↦ by
       simp only [Function.comp_apply, Nat.add_assoc, Nat.add_comm 1 t]
+
 private theorem fin_pow_injective {α : Type*} {σ : Equiv.Perm α} {x : α} {m : ℕ}
     (hmin : ∀ i, 0 < i → i < m → (σ ^ i) x ≠ x) :
     Function.Injective (fun i : Fin m ↦ (σ ^ i.1) x) := by
@@ -376,6 +412,7 @@ private theorem fin_pow_injective {α : Type*} {σ : Equiv.Perm α} {x : α} {m 
       rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.add_sub_of_le hlt.le, hab])
   · exact hmin (a.1 - b.1) (by omega) (by omega) ((σ ^ b.1).injective <| by
       rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.add_sub_of_le hlt.le, hab])
+
 private theorem exists_cyclePeriod {α : Type*} [Fintype α] (σ : Equiv.Perm α) (x : α) :
     ∃ m : ℕ, 0 < m ∧ m ≤ Fintype.card α ∧ (σ ^ m) x = x ∧
       ∀ i, 0 < i → i < m → (σ ^ i) x ≠ x := by
@@ -386,6 +423,7 @@ private theorem exists_cyclePeriod {α : Type*} [Fintype α] (σ : Equiv.Perm α
   have hmin : ∀ i, 0 < i → i < m → (σ ^ i) x ≠ x := fun i hi him h ↦ Nat.find_min hex him ⟨hi, h⟩
   exact ⟨m, hm.1, by simpa using Fintype.card_le_of_injective _ (fin_pow_injective hmin),
     hm.2, hmin⟩
+
 private theorem sameCycle_iff_exists_fin_pow {α : Type*} {σ : Equiv.Perm α} {x : α} {m : ℕ}
     (hm : 0 < m) (hret : (σ ^ m) x = x) (y : α) :
     σ.SameCycle x y ↔ ∃ i : Fin m, (σ ^ i.1) x = y := by
@@ -410,6 +448,7 @@ private theorem sameCycle_iff_exists_fin_pow {α : Type*} {σ : Equiv.Perm α} {
   | negSucc n =>
     exact ⟨⟨(m - (n + 1) % m) % m, Nat.mod_lt _ hm⟩,
       by rw [Int.negSucc_eq, ← Nat.cast_succ, hneg (n + 1)]⟩
+
 private theorem card_sameCycle_eq_period {α : Type*} [Fintype α] [DecidableEq α]
     {σ : Equiv.Perm α} {x : α} {m : ℕ} (hm : 0 < m) (hret : (σ ^ m) x = x)
     (hmin : ∀ i, 0 < i → i < m → (σ ^ i) x ≠ x) :
@@ -419,12 +458,14 @@ private theorem card_sameCycle_eq_period {α : Type*} [Fintype α] [DecidableEq 
     ext y; simp [sameCycle_iff_exists_fin_pow hm hret y]
   rw [hset, Finset.card_image_of_injective _ (fin_pow_injective hmin),
     Finset.card_univ, Fintype.card_fin]
+
 /-- `flagArcFlip k` preserves `D.stepPerm`-cycles. -/
 theorem sameCycle_arcFlip_iff (D : SignedChordDiagram k) (x y : Fin (2 * k) × Bool) :
     D.stepPerm.SameCycle ((flagArcFlip k).val x) ((flagArcFlip k).val y) ↔
       D.stepPerm.SameCycle x y := by
   rw [stepPerm_def]
   exact D.flagChordFlip.prop.involutive.sameCycle_apply_apply_iff (flagArcFlip k).prop.involutive
+
 private theorem cycle_disjoint_rev_and_le (D : SignedChordDiagram k) (x : Fin (2 * k) × Bool) :
     Disjoint (Finset.univ.filter fun y ↦ D.stepPerm.SameCycle x y)
       (Finset.univ.filter fun y ↦ D.stepPerm.SameCycle ((flagArcFlip k).val x) y) ∧
@@ -442,6 +483,7 @@ private theorem cycle_disjoint_rev_and_le (D : SignedChordDiagram k) (x : Fin (2
       (fun y hy ↦ ⟨(flagArcFlip k).val y, Finset.mem_filter.mpr ⟨Finset.mem_univ _,
         (sameCycle_arcFlip_iff D x y).mpr (Finset.mem_filter.mp hy).2⟩,
         (flagArcFlip k).apply_apply y⟩)⟩
+
 private theorem oneCycle_orbit_cover {D : SignedChordDiagram k} (hk : 0 < k) (hD : D.IsOneCycle)
     (start : Fin (2 * k) × Bool) :
     ∀ y, D.stepPerm.SameCycle start y ∨ D.stepPerm.SameCycle ((flagArcFlip k).val start) y := by
@@ -463,6 +505,7 @@ private theorem oneCycle_orbit_cover {D : SignedChordDiagram k} (hk : 0 < k) (hD
         Finset _) := hpair.symm ▸ Finset.mem_univ _
   simp only [Finset.mem_insert, Finset.mem_singleton, Quotient.eq] at hmem
   exact hmem.imp Equiv.Perm.SameCycle.symm Equiv.Perm.SameCycle.symm
+
 /-- For `0 < k`, a diagram is one-cycle iff the minimal return period of `start` under `D.stepPerm`
 is `2 * k`. -/
 theorem oneCycle_iff_period_eq {D : SignedChordDiagram k} (hk : 0 < k)
@@ -502,6 +545,7 @@ theorem oneCycle_iff_period_eq {D : SignedChordDiagram k} (hk : 0 < k)
         · exact Or.inr (Finset.mem_filter.mp h).2.symm
     rw [isOneCycle_iff_orbitCount hk, orbitCount_def, Nat.card_eq_fintype_card,
       ← Finset.card_univ, hq, Finset.card_pair hne]
+
 /-- On a one-cycle diagram with `0 < k`, every flag has exact return period `2 * k` under
 `D.stepPerm`, and the orbits of `start` and `R(start)` cover all `4 * k` flags. -/
 theorem oneCycle_period_eq {D : SignedChordDiagram k} (hk : 0 < k) (hD : D.IsOneCycle)
@@ -512,6 +556,7 @@ theorem oneCycle_period_eq {D : SignedChordDiagram k} (hk : 0 < k) (hD : D.IsOne
   obtain ⟨m, hm0, _, hret, hmin⟩ := exists_cyclePeriod D.stepPerm start
   have hm2k : m = 2 * k := (oneCycle_iff_period_eq hk start hm0 hret hmin).mp hD
   subst hm2k; exact ⟨hret, hmin, oneCycle_orbit_cover hk hD start⟩
+
 /-- Explicit list formula for `D.traceArrivals` on a one-cycle diagram with `0 < k`. -/
 theorem traceArrivals_eq_of_isOneCycle {D : SignedChordDiagram k} (hk : 0 < k)
     (hD : D.IsOneCycle) :
@@ -522,6 +567,7 @@ theorem traceArrivals_eq_of_isOneCycle {D : SignedChordDiagram k} (hk : 0 < k)
   unfold traceArrivals; rw [dite_eq_left hk]
   simpa only [Nat.sub_zero, pow_zero, Equiv.Perm.one_apply, Nat.zero_add] using
     traceLoop_eq_of_first_return D start hret hmin 0 (4 * k) (by omega) (by omega)
+
 /-- For `0 < k`, a signed chord diagram is one-cycle iff `traceArrivals` has length `2 * k`. -/
 theorem isOneCycle_iff_traceArrivals_length {D : SignedChordDiagram k} (hk : 0 < k) :
     D.IsOneCycle ↔ D.traceArrivals.length = 2 * k := by
@@ -536,12 +582,14 @@ theorem isOneCycle_iff_traceArrivals_length {D : SignedChordDiagram k} (hk : 0 <
       traceLoop_eq_of_first_return D start hret hmin 0 (4 * k) hm0 (by omega)
   rw [htrace, List.length_map, List.length_range]
   exact oneCycle_iff_period_eq hk start hm0 hret hmin
+
 /-- Decidability of `IsOneCycle` via computable cycle tracing. -/
 instance instDecidableIsOneCycle (D : SignedChordDiagram k) : Decidable D.IsOneCycle := by
   by_cases hk : k = 0
   · exact isTrue ((isOneCycle_iff D).mpr (Or.inl hk))
   · exact decidable_of_iff (D.traceArrivals.length = 2 * k)
       (isOneCycle_iff_traceArrivals_length (Nat.pos_of_ne_zero hk)).symm
+
 /-- For `0 < k`, `D` is one-cycle iff `D.traceArrivals` has length `2 * k` and every chord label
 occurs exactly twice in `D.visitSequence`. -/
 theorem isOneCycle_iff_visitSequence {D : SignedChordDiagram k} (hk : 0 < k) :
@@ -614,15 +662,18 @@ theorem isOneCycle_iff_visitSequence {D : SignedChordDiagram k} (hk : 0 < k) :
       List.ofFn (fun t : Fin (2 * k) ↦ D.rgsCode.1 (arrivalPoint k ((D.stepPerm ^ t.1) start))) :=
     List.ext_getElem (by simp) fun _ _ _ ↦ by simp
   rw [hofFn, List.count_ofFn, ← Finset.card_image_of_injective _ hinj, ← hCO₂_img, hCO₂_card]
+
 /-- Being one-cycle is invariant under the dihedral action on `SignedChordDiagram k`. -/
 theorem isOneCycle_smul_iff (g : DihedralGroup (2 * k)) (D : SignedChordDiagram k) :
     (g • D).IsOneCycle ↔ D.IsOneCycle := by
   rw [isOneCycle_iff, isOneCycle_iff, ← flagEquivDihedral_permCongr_stepPerm g D,
     Equiv.orbitCount_permCongr]
+
 /-- Dihedrally equivalent signed chord diagrams are simultaneously one-cycle. -/
 theorem Equivalent.isOneCycle_iff {D₁ D₂ : SignedChordDiagram k} (h : Equivalent D₁ D₂) :
     D₁.IsOneCycle ↔ D₂.IsOneCycle := by
   obtain ⟨g, rfl⟩ := (equivalent_iff D₁ D₂).mp h; exact (isOneCycle_smul_iff g D₁).symm
+
 /-- Every orientable one-cycle signed chord diagram has an even number of chords (`k = 2g`). -/
 theorem even_of_isOrientable_of_isOneCycle {D : SignedChordDiagram k} (ho : D.IsOrientable)
     (h1 : D.IsOneCycle) : Even k := by
@@ -674,6 +725,7 @@ private theorem comm_vertex_false {k : ℕ} {f : Fin (2 * k) × Bool → Fin (2 
     f (p, false) = ((f (p, true)).1, !(f (p, true)).2) := by
   have h := hcomm (p, true); simp only [flagVertexFlip_apply, Bool.not_true] at h
   rcases hfx : f (p, true) with ⟨q, b⟩; rw [hfx] at h; simpa using h
+
 private def signedChordDiagramOfFlagMatching {k : ℕ} (F : PerfectMatching (Fin (2 * k) × Bool))
     (hcomm : ∀ x, F.val ((flagVertexFlip k).val x) = (flagVertexFlip k).val (F.val x))
     (hne : ∀ p : Fin (2 * k), (F.val (p, true)).1 ≠ p) : SignedChordDiagram k := by
@@ -692,6 +744,7 @@ private def signedChordDiagramOfFlagMatching {k : ℕ} (F : PerfectMatching (Fin
     · have h2 := congrArg Prod.snd h; cases hq : (F.val (q, true)).2 <;> simp [hq] at h2 ⊢
   exact { matching := PerfectMatching.ofInvolutive hinv_fst hne
           sign := fun p ↦ !(F.val (p, true)).2, sign_matching := fun p ↦ by simp [hsign_m p] }
+
 private theorem flagChordFlip_signedChordDiagramOfFlagMatching {k : ℕ}
     (F : PerfectMatching (Fin (2 * k) × Bool))
     (hcomm : ∀ x, F.val ((flagVertexFlip k).val x) = (flagVertexFlip k).val (F.val x))
@@ -705,12 +758,14 @@ private theorem flagChordFlip_signedChordDiagramOfFlagMatching {k : ℕ}
   cases ε
   · rw [comm_vertex_false hcomm]; cases (F.val (p, true)).2 <;> rfl
   · rcases h : F.val (p, true) with ⟨q, b⟩; cases b <;> rfl
+
 private theorem finRotate_val_eq {n : ℕ} (hn : 2 ≤ n) (q : Fin n) :
     (finRotate n q).1 = (q.1 + 1) % n := by
   rcases n with _ | _ | r
   · omega
   · omega
   · rw [finRotate_apply, Fin.val_add]; rfl
+
 private theorem exists_flagEquivDihedral_eq {k : ℕ}
     (e : (Fin (2 * k) × Bool) ≃ (Fin (2 * k) × Bool))
     (hL : ∀ x, e ((flagVertexFlip k).val x) = (flagVertexFlip k).val (e x))
@@ -787,6 +842,7 @@ private theorem exists_flagEquivDihedral_eq {k : ℕ}
     cases ε
     · rw [hL_snd, htrue]; simp [flagEquivDihedral_r_apply]
     · exact htrue
+
 private theorem equivalent_of_flagEquiv {k : ℕ} {D₁ D₂ : SignedChordDiagram k}
     (e : (Fin (2 * k) × Bool) ≃ (Fin (2 * k) × Bool))
     (hL : ∀ x, e ((flagVertexFlip k).val x) = (flagVertexFlip k).val (e x))
@@ -803,6 +859,7 @@ private theorem equivalent_of_flagEquiv {k : ℕ} {D₁ D₂ : SignedChordDiagra
   · have h := congrArg (fun M : PerfectMatching _ ↦ (M.val (p, true)).2) hF_eq
     simp only [flagChordFlip_apply, Bool.not_true] at h
     cases h1 : (g • D₁).sign p <;> cases h2 : D₂.sign p <;> simp [h1, h2] at h ⊢
+
 /-- Flag bijection `φ : Fin (2 * k) × Bool ≃ Fin (2 * k) × Bool` for a one-cycle diagram `D`,
 sending `(j, true)` to `T_D^j(0, true)` and `(j, false)` to `F_D(T_D^j(0, true))`. -/
 noncomputable def dualFlagEquiv (D : SignedChordDiagram k) (hD : D.IsOneCycle) :
@@ -833,17 +890,20 @@ noncomputable def dualFlagEquiv (D : SignedChordDiagram k) (hD : D.IsOneCycle) :
     · simp only [f, Bool.false_eq_true, ↓reduceIte] at hab; exact (hnot_eq b a hab.symm).elim
     · simp only [f, ↓reduceIte] at hab; exact Prod.ext (fin_pow_injective hmin hab) rfl
   exact Equiv.ofBijective f (Finite.injective_iff_bijective.mp hinj)
+
 /-- Evaluation of `dualFlagEquiv` on `(j, true)` for `0 < k`. -/
 theorem dualFlagEquiv_apply_true {D : SignedChordDiagram k} (hk : 0 < k)
     (hD : D.IsOneCycle) (j : Fin (2 * k)) :
     dualFlagEquiv D hD (j, true) = (D.stepPerm ^ j.1) (⟨0, by omega⟩, true) := by
   unfold dualFlagEquiv; rw [dite_eq_right (by omega)]; rfl
+
 /-- Evaluation of `dualFlagEquiv` on `(j, false)` for `0 < k`. -/
 theorem dualFlagEquiv_apply_false {D : SignedChordDiagram k} (hk : 0 < k)
     (hD : D.IsOneCycle) (j : Fin (2 * k)) :
     dualFlagEquiv D hD (j, false) =
       D.flagChordFlip.val ((D.stepPerm ^ j.1) (⟨0, by omega⟩, true)) := by
   unfold dualFlagEquiv; rw [dite_eq_right (by omega)]; rfl
+
 /-- `dualFlagEquiv` intertwines `flagVertexFlip k` with `D.flagChordFlip`. -/
 theorem dualFlagEquiv_flagVertexFlip (D : SignedChordDiagram k) (hD : D.IsOneCycle)
     (x : Fin (2 * k) × Bool) :
@@ -852,6 +912,7 @@ theorem dualFlagEquiv_flagVertexFlip (D : SignedChordDiagram k) (hD : D.IsOneCyc
   · exact x.1.elim0
   rcases x with ⟨j, _ | _⟩ <;>
     simp [dualFlagEquiv_apply_true hk hD, dualFlagEquiv_apply_false hk hD]
+
 /-- `dualFlagEquiv` commutes with `flagArcFlip k`. -/
 theorem dualFlagEquiv_flagArcFlip (D : SignedChordDiagram k) (hD : D.IsOneCycle)
     (x : Fin (2 * k) × Bool) :
@@ -877,6 +938,7 @@ theorem dualFlagEquiv_flagArcFlip (D : SignedChordDiagram k) (hD : D.IsOneCycle)
     change D.flagChordFlip.val ((D.stepPerm ^ (finRotate (2 * k) j).1) start) =
       (flagArcFlip k).val ((D.stepPerm ^ j.1) start)
     rw [hrot_step j]; simp [stepPerm_def]
+
 private theorem dual_flag_comm_vertex (D : SignedChordDiagram k) (hD : D.IsOneCycle)
     (x : Fin (2 * k) × Bool) :
     (PerfectMatching.congr (dualFlagEquiv D hD).symm (flagVertexFlip k)).val
@@ -888,6 +950,7 @@ private theorem dual_flag_comm_vertex (D : SignedChordDiagram k) (hD : D.IsOneCy
   rw [dualFlagEquiv_flagVertexFlip D hD, dualFlagEquiv_flagVertexFlip D hD, Equiv.apply_symm_apply]
   simpa only [Equiv.Perm.mul_apply] using
     (DFunLike.congr_fun (flagChordFlip_comm_flagVertexFlip D) (dualFlagEquiv D hD x)).symm
+
 private theorem dual_flag_fst_ne (D : SignedChordDiagram k) (hD : D.IsOneCycle)
     (j : Fin (2 * k)) :
     ((PerfectMatching.congr (dualFlagEquiv D hD).symm (flagVertexFlip k)).val (j, true)).1 ≠ j := by
@@ -904,12 +967,14 @@ private theorem dual_flag_fst_ne (D : SignedChordDiagram k) (hD : D.IsOneCycle)
     rcases hφj : φ (j, true) with ⟨p, ε⟩
     rw [hφj, flagChordFlip_apply, flagVertexFlip_apply] at hφy
     exact D.matching.apply_ne p (congrArg Prod.fst hφy)
+
 /-- The **dual signed chord diagram** `D.dual hD` of a one-cycle signed chord diagram `D`,
 obtained by swapping `L` and `F_D` via `dualFlagEquiv D hD`. -/
 noncomputable def dual (D : SignedChordDiagram k) (hD : D.IsOneCycle) : SignedChordDiagram k :=
   signedChordDiagramOfFlagMatching
     (PerfectMatching.congr (dualFlagEquiv D hD).symm (flagVertexFlip k))
     (dual_flag_comm_vertex D hD) (dual_flag_fst_ne D hD)
+
 /-- `dualFlagEquiv D hD` intertwines `(D.dual hD).flagChordFlip` with `flagVertexFlip k`. -/
 theorem dualFlagEquiv_flagChordFlip_dual (D : SignedChordDiagram k) (hD : D.IsOneCycle)
     (x : Fin (2 * k) × Bool) :
@@ -919,6 +984,7 @@ theorem dualFlagEquiv_flagChordFlip_dual (D : SignedChordDiagram k) (hD : D.IsOn
       PerfectMatching.congr (dualFlagEquiv D hD).symm (flagVertexFlip k) :=
     flagChordFlip_signedChordDiagramOfFlagMatching _ _ _
   rw [hF, PerfectMatching.congr_val_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
+
 /-- The dual of a one-cycle signed chord diagram is again one-cycle. -/
 theorem isOneCycle_dual {D : SignedChordDiagram k} (hD : D.IsOneCycle) :
     (D.dual hD).IsOneCycle := by
@@ -932,6 +998,7 @@ theorem isOneCycle_dual {D : SignedChordDiagram k} (hD : D.IsOneCycle) :
       Equiv.Perm.mul_apply, dualFlagEquiv_flagChordFlip_dual, dualFlagEquiv_flagArcFlip]
   rw [← Equiv.orbitCount_permCongr (dualFlagEquiv D hD), hconj,
     orbitCount_flagVertexFlip_mul_flagArcFlip hk]
+
 /-- Duality is an involution up to dihedral equivalence: `(D*)* ~ D`. -/
 theorem dual_dual_equivalent {D : SignedChordDiagram k} (hD : D.IsOneCycle) :
     Equivalent ((D.dual hD).dual (isOneCycle_dual hD)) D :=
@@ -942,6 +1009,7 @@ theorem dual_dual_equivalent {D : SignedChordDiagram k} (hD : D.IsOneCycle) :
     (fun x ↦ by simp only [Equiv.trans_apply, dualFlagEquiv_flagArcFlip])
     (fun x ↦ by simp only [Equiv.trans_apply]; rw [dualFlagEquiv_flagChordFlip_dual,
       dualFlagEquiv_flagVertexFlip])
+
 /-- Duality preserves orientability. -/
 theorem isOrientable_dual_iff {D : SignedChordDiagram k} (hD : D.IsOneCycle) :
     (D.dual hD).IsOrientable ↔ D.IsOrientable := by
@@ -958,6 +1026,7 @@ theorem isOrientable_dual_iff {D : SignedChordDiagram k} (hD : D.IsOneCycle) :
       fun x ↦ by simp only [Function.comp_apply, dualFlagEquiv_flagVertexFlip, hF],
       fun x ↦ by simp only [Function.comp_apply, dualFlagEquiv_flagArcFlip, hR],
       fun x ↦ by simp only [Function.comp_apply, dualFlagEquiv_flagChordFlip_dual, hL]⟩
+
 /-- Duality respects dihedral equivalence. -/
 theorem equivalent_dual_of_equivalent {D₁ D₂ : SignedChordDiagram k}
     (h₁ : D₁.IsOneCycle) (h₂ : D₂.IsOneCycle) (heq : Equivalent D₁ D₂) :
@@ -971,20 +1040,25 @@ theorem equivalent_dual_of_equivalent {D₁ D₂ : SignedChordDiagram k}
       simp [dualFlagEquiv_flagArcFlip, flagEquivDihedral_flagArcFlip])
     (fun x ↦ (dualFlagEquiv (g • D₁) h₂).injective <| by
       simp [dualFlagEquiv_flagChordFlip_dual, flagEquivDihedral_flagVertexFlip])
+
 /-- The **canonical dual** of a one-cycle signed chord diagram. -/
 noncomputable def dualCanonical (D : SignedChordDiagram k) (hD : D.IsOneCycle) :
     SignedChordDiagram k := (D.dual hD).canonicalForm
+
 theorem dualCanonical_def (D : SignedChordDiagram k) (hD : D.IsOneCycle) :
     D.dualCanonical hD = (D.dual hD).canonicalForm := by rfl
+
 /-- `dualCanonical` is well-defined on dihedral equivalence classes. -/
 theorem dualCanonical_eq_of_equivalent {D₁ D₂ : SignedChordDiagram k}
     (h₁ : D₁.IsOneCycle) (h₂ : D₂.IsOneCycle) (heq : Equivalent D₁ D₂) :
     D₁.dualCanonical h₁ = D₂.dualCanonical h₂ :=
   (equivalent_iff_canonicalForm_eq _ _).mp (equivalent_dual_of_equivalent h₁ h₂ heq)
+
 /-- `dualCanonical` is one-cycle. -/
 theorem isOneCycle_dualCanonical {D : SignedChordDiagram k} (hD : D.IsOneCycle) :
     (D.dualCanonical hD).IsOneCycle :=
   (canonicalForm_equiv (D.dual hD)).isOneCycle_iff.mp (isOneCycle_dual hD)
+
 /-- `dualCanonical` is an involution on canonical one-cycle diagrams. -/
 theorem dualCanonical_dualCanonical {D : SignedChordDiagram k} (hD : D.IsOneCycle) :
     (D.dualCanonical hD).dualCanonical (isOneCycle_dualCanonical hD) = D.canonicalForm :=
@@ -992,6 +1066,7 @@ theorem dualCanonical_dualCanonical {D : SignedChordDiagram k} (hD : D.IsOneCycl
     (equivalent_dual_of_equivalent (isOneCycle_dualCanonical hD) (isOneCycle_dual hD)
       ((equivalence_equivalent k).symm (canonicalForm_equiv (D.dual hD))))
     (dual_dual_equivalent hD)
+
 /-- The arrival point before step `i` is the chord-mate of the base vertex of
 `dualFlagEquiv (i, true)`. -/
 theorem arrivalPoint_pred_eq_matching_dualFlag {D : SignedChordDiagram k} (hk : 0 < k)
@@ -1005,6 +1080,7 @@ theorem arrivalPoint_pred_eq_matching_dualFlag {D : SignedChordDiagram k} (hk : 
   simp only [(flagArcFlip k).apply_apply] at h1
   rw [arrivalPoint_def, h1, dualFlagEquiv_apply_true hk hD]
   rcases (D.stepPerm ^ i.1) (⟨0, by omega⟩, true) with ⟨p, ε⟩; simp only [flagChordFlip_apply]
+
 /-- Explicit visit-sequence characterization of `D.dual hD` for `0 < k`: two positions `j, j'` are
 paired by `(D.dual hD).matching` iff the `((finRotate (2 * k)).symm j)`-th and
 `((finRotate (2 * k)).symm j')`-th arrivals hit the same chord of `D`, and
@@ -1095,6 +1171,7 @@ theorem card_add_card_fixedPoints_eq_two_mul_pair_image {α : Type*} [DecidableE
           obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hP; exact Nat.add_sub_of_le Finset.card_le_two
       _ = 2 * I.card := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
   rw [h1, hfix, ← h2, hsum]
+
 /-- Integer-difference form `s = 2 * K - N` of `card_add_card_fixedPoints_eq_two_mul_pair_image`. -/
 theorem card_fixedPoints_eq_two_mul_pair_image_sub {α : Type*} [DecidableEq α]
     (S : Finset α) (f : α → α) (hf : Function.Involutive f) (hS : ∀ x ∈ S, f x ∈ S) :

@@ -104,36 +104,47 @@ theorem SingleQubitStabilizer.vec_def (s : SingleQubitStabilizer) (b : Bool) :
 /-- Amplitude of `|0⟩` on `false`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ket0_false :
     SingleQubitStabilizer.ket0.vec false = 1 := by rfl
+
 /-- Amplitude of `|0⟩` on `true`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ket0_true :
     SingleQubitStabilizer.ket0.vec true = 0 := by rfl
+
 /-- Amplitude of `|1⟩` on `false`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ket1_false :
     SingleQubitStabilizer.ket1.vec false = 0 := by rfl
+
 /-- Amplitude of `|1⟩` on `true`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ket1_true :
     SingleQubitStabilizer.ket1.vec true = 1 := by rfl
+
 /-- Amplitude of `|+⟩` on `false`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ketPlus_false :
     SingleQubitStabilizer.ketPlus.vec false = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := by rfl
+
 /-- Amplitude of `|+⟩` on `true`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ketPlus_true :
     SingleQubitStabilizer.ketPlus.vec true = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := by rfl
+
 /-- Amplitude of `|-⟩` on `false`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ketMinus_false :
     SingleQubitStabilizer.ketMinus.vec false = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := by rfl
+
 /-- Amplitude of `|-⟩` on `true`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ketMinus_true :
     SingleQubitStabilizer.ketMinus.vec true = -((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := by rfl
+
 /-- Amplitude of `|+i⟩` on `false`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ketYPlus_false :
     SingleQubitStabilizer.ketYPlus.vec false = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := by rfl
+
 /-- Amplitude of `|+i⟩` on `true`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ketYPlus_true :
     SingleQubitStabilizer.ketYPlus.vec true = Complex.I * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := by rfl
+
 /-- Amplitude of `|-i⟩` on `false`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ketYMinus_false :
     SingleQubitStabilizer.ketYMinus.vec false = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := by rfl
+
 /-- Amplitude of `|-i⟩` on `true`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.vec_ketYMinus_true :
     SingleQubitStabilizer.ketYMinus.vec true = -Complex.I * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := by rfl
@@ -151,20 +162,25 @@ theorem SingleQubitStabilizer.sum_norm_sq_vec (s : SingleQubitStabilizer) :
 noncomputable def SingleQubitStabilizer.density
     (s : SingleQubitStabilizer) : Matrix Bool Bool ℂ :=
   Matrix.pureVecDensity s.vec
+
 /-- Definitional expansion of `SingleQubitStabilizer.density`. -/
 theorem SingleQubitStabilizer.density_def (s : SingleQubitStabilizer) :
     s.density = Matrix.pureVecDensity s.vec := by rfl
+
 /-- Entrywise evaluation of `SingleQubitStabilizer.density`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.density_apply (s : SingleQubitStabilizer)
     (a b : Bool) : s.density a b = s.vec a * star (s.vec b) := by
   rw [density_def, Matrix.pureVecDensity_apply]
+
 /-- Every single-qubit stabilizer density matrix is Hermitian. -/
 theorem SingleQubitStabilizer.isHermitian_density (s : SingleQubitStabilizer) :
     s.density.IsHermitian := Matrix.pureVecDensity_isHermitian s.vec
+
 /-- Every single-qubit stabilizer density matrix has unit trace. -/
 @[simp] theorem SingleQubitStabilizer.trace_density (s : SingleQubitStabilizer) :
     s.density.trace = 1 := by
   rw [density_def, Matrix.trace_pureVecDensity, s.sum_norm_sq_vec]; simp
+
 /-- Every single-qubit stabilizer density matrix satisfies `Matrix.IsDensityMatrix`. -/
 theorem SingleQubitStabilizer.isDensityMatrix_density (s : SingleQubitStabilizer) :
     s.density.IsDensityMatrix := Matrix.isDensityMatrix_pureVecDensity s.sum_norm_sq_vec
@@ -214,19 +230,23 @@ theorem avg_density_singleQubitStabilizer :
 noncomputable def SingleQubitStabilizer.snapshot
     (s : SingleQubitStabilizer) : Matrix Bool Bool ℂ :=
   (3 : ℂ) • s.density - 1
+
 /-- Definitional expansion of `SingleQubitStabilizer.snapshot`. -/
 theorem SingleQubitStabilizer.snapshot_def (s : SingleQubitStabilizer) :
     s.snapshot = (3 : ℂ) • s.density - 1 := by rfl
+
 /-- Entrywise evaluation of `SingleQubitStabilizer.snapshot`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.snapshot_apply (s : SingleQubitStabilizer)
     (a b : Bool) : s.snapshot a b = 3 * s.density a b - (1 : Matrix Bool Bool ℂ) a b := by
   rw [snapshot_def]; rfl
+
 /-- Every single-qubit classical shadow snapshot is Hermitian. -/
 theorem SingleQubitStabilizer.isHermitian_snapshot (s : SingleQubitStabilizer) :
     s.snapshot.IsHermitian := by
   rw [Matrix.IsHermitian, snapshot_def, Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,
     Matrix.conjTranspose_one, s.isHermitian_density.eq]
   simp
+
 /-- Every single-qubit classical shadow snapshot has unit trace. -/
 @[simp] theorem SingleQubitStabilizer.trace_snapshot (s : SingleQubitStabilizer) :
     s.snapshot.trace = 1 := by
@@ -274,9 +294,11 @@ variable {V : Type*}
 /-- Tensor-product amplitude vector $\bigotimes_{v \in V} |s_v\rangle$ on `V → Bool`. -/
 noncomputable def SingleQubitStabilizer.prodVec [Fintype V]
     (s : V → SingleQubitStabilizer) : (V → Bool) → ℂ := fun x ↦ ∏ v : V, (s v).vec (x v)
+
 /-- Definitional expansion of `SingleQubitStabilizer.prodVec`. -/
 theorem SingleQubitStabilizer.prodVec_def [Fintype V] (s : V → SingleQubitStabilizer) :
     prodVec s = fun x ↦ ∏ v : V, (s v).vec (x v) := by rfl
+
 /-- Pointwise evaluation of `SingleQubitStabilizer.prodVec`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.prodVec_apply [Fintype V]
     (s : V → SingleQubitStabilizer) (x : V → Bool) :
@@ -286,9 +308,11 @@ theorem SingleQubitStabilizer.prodVec_def [Fintype V] (s : V → SingleQubitStab
 noncomputable def SingleQubitStabilizer.prodDensity [Fintype V]
     (s : V → SingleQubitStabilizer) : Matrix (V → Bool) (V → Bool) ℂ :=
   Matrix.piKronecker fun v ↦ (s v).density
+
 /-- Definitional expansion of `SingleQubitStabilizer.prodDensity`. -/
 theorem SingleQubitStabilizer.prodDensity_def [Fintype V] (s : V → SingleQubitStabilizer) :
     prodDensity s = Matrix.piKronecker fun v ↦ (s v).density := by rfl
+
 /-- Entrywise evaluation of `SingleQubitStabilizer.prodDensity`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.prodDensity_apply [Fintype V]
     (s : V → SingleQubitStabilizer) (x y : V → Bool) :
@@ -299,9 +323,11 @@ theorem SingleQubitStabilizer.prodDensity_def [Fintype V] (s : V → SingleQubit
 noncomputable def SingleQubitStabilizer.prodSnapshot [Fintype V]
     (s : V → SingleQubitStabilizer) : Matrix (V → Bool) (V → Bool) ℂ :=
   Matrix.piKronecker fun v ↦ (s v).snapshot
+
 /-- Definitional expansion of `SingleQubitStabilizer.prodSnapshot`. -/
 theorem SingleQubitStabilizer.prodSnapshot_def [Fintype V] (s : V → SingleQubitStabilizer) :
     prodSnapshot s = Matrix.piKronecker fun v ↦ (s v).snapshot := by rfl
+
 /-- Entrywise evaluation of `SingleQubitStabilizer.prodSnapshot`. -/
 @[simp, grind =] theorem SingleQubitStabilizer.prodSnapshot_apply [Fintype V]
     (s : V → SingleQubitStabilizer) (x y : V → Bool) :
@@ -478,6 +504,7 @@ noncomputable def PauliLabel.mat : PauliLabel → Matrix Bool Bool ℂ
   | .X => Matrix.of fun a b ↦ if a = b then 0 else 1
   | .Y => Matrix.of fun | false, true => -Complex.I | true, false => Complex.I | _, _ => 0
   | .Z => Matrix.of fun | false, false => 1 | true, true => -1 | _, _ => 0
+
 /-- Definitional expansion of `PauliLabel.mat`. -/
 theorem PauliLabel.mat_def (P : PauliLabel) :
     P.mat = match P with
@@ -485,30 +512,37 @@ theorem PauliLabel.mat_def (P : PauliLabel) :
       | .Y => Matrix.of fun | false, true => -Complex.I | true, false => Complex.I | _, _ => 0
       | .Z => Matrix.of fun | false, false => 1 | true, true => -1 | _, _ => 0 := by
   cases P <;> rfl
+
 /-- Entrywise evaluation of `PauliLabel.X.mat`. -/
 @[simp, grind =] theorem PauliLabel.mat_X_apply (a b : Bool) :
     PauliLabel.X.mat a b = if a = b then 0 else 1 := by cases a <;> cases b <;> rfl
+
 /-- Entrywise evaluation of `PauliLabel.Y.mat`. -/
 @[simp, grind =] theorem PauliLabel.mat_Y_apply (a b : Bool) :
     PauliLabel.Y.mat a b =
       match a, b with | false, true => -Complex.I | true, false => Complex.I | _, _ => 0 := by
   cases a <;> cases b <;> rfl
+
 /-- Entrywise evaluation of `PauliLabel.Z.mat`. -/
 @[simp, grind =] theorem PauliLabel.mat_Z_apply (a b : Bool) :
     PauliLabel.Z.mat a b =
       match a, b with | false, false => 1 | true, true => -1 | _, _ => 0 := by
   cases a <;> cases b <;> rfl
+
 /-- Every single-qubit Pauli matrix `P.mat` is Hermitian. -/
 theorem PauliLabel.isHermitian_mat (P : PauliLabel) : P.mat.IsHermitian := by
   ext a b; cases P <;> cases a <;> cases b <;> simp [Matrix.conjTranspose_apply]
+
 /-- Every single-qubit Pauli matrix is involutive: $P^2 = I_2$. -/
 @[simp] theorem PauliLabel.mat_mul_self (P : PauliLabel) : P.mat * P.mat = 1 := by
   ext a b; cases P <;> cases a <;> cases b <;> simp [Matrix.mul_apply]
+
 /-- Every single-qubit Pauli matrix belongs to `Matrix.unitaryGroup Bool ℂ`. -/
 theorem PauliLabel.mat_mem_unitaryGroup (P : PauliLabel) :
     P.mat ∈ Matrix.unitaryGroup Bool ℂ := by
   rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, P.isHermitian_mat.eq,
     P.mat_mul_self]
+
 /-- Every single-qubit Pauli matrix is traceless. -/
 @[simp] theorem PauliLabel.trace_mat (P : PauliLabel) : P.mat.trace = 0 := by
   cases P <;> simp [Matrix.trace]
@@ -517,32 +551,39 @@ theorem PauliLabel.mat_mem_unitaryGroup (P : PauliLabel) :
 noncomputable def PauliLabel.siteMat {V : Type*} [Fintype V] [DecidableEq V]
     (P : PauliLabel) (i : V) : Matrix (V → Bool) (V → Bool) ℂ :=
   Matrix.subsystemLift (α := fun _ : V ↦ Bool) i P.mat
+
 /-- Definitional expansion of `PauliLabel.siteMat`. -/
 theorem PauliLabel.siteMat_def {V : Type*} [Fintype V] [DecidableEq V]
     (P : PauliLabel) (i : V) :
     P.siteMat i = Matrix.subsystemLift (α := fun _ : V ↦ Bool) i P.mat := by rfl
+
 /-- Entrywise evaluation of `PauliLabel.siteMat`. -/
 @[simp, grind =] theorem PauliLabel.siteMat_apply {V : Type*} [Fintype V] [DecidableEq V]
     (P : PauliLabel) (i : V) (x y : V → Bool) :
     P.siteMat i x y = if ∀ j, j ≠ i → x j = y j then P.mat (x i) (y i) else 0 := by
   rw [siteMat_def, Matrix.subsystemLift_apply]
+
 /-- Every site-lifted Pauli operator is Hermitian. -/
 theorem PauliLabel.isHermitian_siteMat {V : Type*} [Fintype V] [DecidableEq V]
     (P : PauliLabel) (i : V) : (P.siteMat i).IsHermitian := P.isHermitian_mat.subsystemLift i
+
 /-- Every site-lifted Pauli operator is involutive: $P_i^2 = I$. -/
 @[simp] theorem PauliLabel.siteMat_mul_self {V : Type*} [Fintype V] [DecidableEq V]
     (P : PauliLabel) (i : V) : P.siteMat i * P.siteMat i = 1 := by
   rw [siteMat_def, ← Matrix.subsystemLift_mul, P.mat_mul_self, Matrix.subsystemLift_one]
+
 /-- Every site-lifted Pauli operator is unitary. -/
 theorem PauliLabel.siteMat_mem_unitaryGroup {V : Type*} [Fintype V] [DecidableEq V]
     (P : PauliLabel) (i : V) : P.siteMat i ∈ Matrix.unitaryGroup (V → Bool) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, (P.isHermitian_siteMat i).eq,
     P.siteMat_mul_self]
+
 /-- Every site-lifted Pauli operator is traceless. -/
 @[simp] theorem PauliLabel.trace_siteMat {V : Type*} [Fintype V] [DecidableEq V]
     (P : PauliLabel) (i : V) : (P.siteMat i).trace = 0 := by
   rw [siteMat_def, ← Matrix.trace_sitePerm i, Matrix.sitePerm_subsystemLift_self,
     Matrix.trace_kronecker, P.trace_mat, mul_zero]
+
 /-- Pauli operators acting on distinct sites commute. -/
 theorem PauliLabel.commute_siteMat_of_ne {V : Type*} [Fintype V] [DecidableEq V]
     (P Q : PauliLabel) {i j : V} (hij : i ≠ j) : Commute (P.siteMat i) (Q.siteMat j) := by
@@ -664,32 +705,41 @@ private lemma permMatrix_conj {α : Type*} [Fintype α]
 noncomputable def swapQubits {V : Type*} [DecidableEq V] (i j : V) :
     Matrix (V → Bool) (V → Bool) ℂ :=
   permMatrix fun x : V → Bool ↦ x ∘ Equiv.swap i j
+
 /-- Entrywise evaluation of `swapQubits` on matching swapped bitstrings. -/
 theorem swapQubits_apply_eq {V : Type*} [DecidableEq V] (i j : V) (x : V → Bool) :
     swapQubits i j x (x ∘ Equiv.swap i j) = 1 := permMatrix_apply_eq _ x
+
 /-- Entrywise evaluation of `swapQubits` off the permutation graph. -/
 theorem swapQubits_apply_ne {V : Type*} [DecidableEq V] (i j : V) {x y : V → Bool}
     (h : x ∘ Equiv.swap i j ≠ y) : swapQubits i j x y = 0 := permMatrix_apply_ne _ h
+
 /-- Entrywise evaluation of `swapQubits`. -/
 @[simp, grind =] theorem swapQubits_apply {V : Type*} [Fintype V] [DecidableEq V] (i j : V)
     (x y : V → Bool) : swapQubits i j x y = if x ∘ Equiv.swap i j = y then 1 else 0 :=
   permMatrix_apply_ite _ x y
+
 /-- Definitional expansion of `swapQubits` on a finite register. -/
 theorem swapQubits_def {V : Type*} [Fintype V] [DecidableEq V] (i j : V) :
     swapQubits i j = Matrix.of fun x y ↦ if x ∘ Equiv.swap i j = y then 1 else 0 := by
   ext x y; exact swapQubits_apply i j x y
+
 private lemma swapQubits_invol {V : Type*} [DecidableEq V] (i j : V) :
     Function.Involutive (fun x : V → Bool ↦ x ∘ Equiv.swap i j) := fun x ↦ by funext v; simp
+
 /-- Swapping a qubit with itself is the identity matrix. -/
 @[simp] theorem swapQubits_self {V : Type*} [Fintype V] [DecidableEq V] (i : V) :
     swapQubits i i = 1 := by
   ext x y; by_cases h : x = y <;> simp [swapQubits_apply, Matrix.one_apply, h]
+
 /-- `swapQubits i j` is Hermitian. -/
 theorem isHermitian_swapQubits {V : Type*} [DecidableEq V] (i j : V) :
     (swapQubits i j).IsHermitian := permMatrix_isHermitian _ (swapQubits_invol i j)
+
 /-- `swapQubits i j` is involutive. -/
 @[simp] theorem swapQubits_mul_self {V : Type*} [Fintype V] [DecidableEq V] (i j : V) :
     swapQubits i j * swapQubits i j = 1 := permMatrix_mul_self _ (swapQubits_invol i j)
+
 /-- `swapQubits i j` is unitary. -/
 theorem swapQubits_mem_unitaryGroup {V : Type*} [Fintype V] [DecidableEq V] (i j : V) :
     swapQubits i j ∈ Matrix.unitaryGroup (V → Bool) ℂ := by
@@ -702,36 +752,44 @@ noncomputable def swapBipartite {V : Type*} [DecidableEq V] (i : V) :
     Matrix ((V → Bool) × (V → Bool)) ((V → Bool) × (V → Bool)) ℂ :=
   permMatrix fun p : (V → Bool) × (V → Bool) ↦
     (Function.update p.1 i (p.2 i), Function.update p.2 i (p.1 i))
+
 /-- Entrywise evaluation of `swapBipartite` on matching swapped pairs. -/
 theorem swapBipartite_apply_eq {V : Type*} [DecidableEq V] (i : V)
     (p : (V → Bool) × (V → Bool)) :
     swapBipartite i p (Function.update p.1 i (p.2 i), Function.update p.2 i (p.1 i)) = 1 :=
   permMatrix_apply_eq _ p
+
 /-- Entrywise evaluation of `swapBipartite` off the permutation graph. -/
 theorem swapBipartite_apply_ne {V : Type*} [DecidableEq V] (i : V)
     {p q : (V → Bool) × (V → Bool)}
     (h : (Function.update p.1 i (p.2 i), Function.update p.2 i (p.1 i)) ≠ q) :
     swapBipartite i p q = 0 := permMatrix_apply_ne _ h
+
 /-- Entrywise evaluation of `swapBipartite`. -/
 @[simp, grind =] theorem swapBipartite_apply {V : Type*} [Fintype V] [DecidableEq V] (i : V)
     (p q : (V → Bool) × (V → Bool)) :
     swapBipartite i p q =
       if (Function.update p.1 i (p.2 i), Function.update p.2 i (p.1 i)) = q then 1 else 0 :=
   permMatrix_apply_ite _ p q
+
 /-- Definitional expansion of `swapBipartite` on a finite register. -/
 theorem swapBipartite_def {V : Type*} [Fintype V] [DecidableEq V] (i : V) :
     swapBipartite i = Matrix.of fun p q ↦
       if (Function.update p.1 i (p.2 i), Function.update p.2 i (p.1 i)) = q then 1 else 0 := by
   ext p q; exact swapBipartite_apply i p q
+
 private lemma swapBipartite_invol {V : Type*} [DecidableEq V] (i : V) :
     Function.Involutive (fun p : (V → Bool) × (V → Bool) ↦
       (Function.update p.1 i (p.2 i), Function.update p.2 i (p.1 i))) := by rintro ⟨x₁, x₂⟩; simp
+
 /-- `swapBipartite i` is Hermitian. -/
 theorem isHermitian_swapBipartite {V : Type*} [DecidableEq V] (i : V) :
     (swapBipartite i).IsHermitian := permMatrix_isHermitian _ (swapBipartite_invol i)
+
 /-- `swapBipartite i` is involutive. -/
 @[simp] theorem swapBipartite_mul_self {V : Type*} [Fintype V] [DecidableEq V] (i : V) :
     swapBipartite i * swapBipartite i = 1 := permMatrix_mul_self _ (swapBipartite_invol i)
+
 /-- `swapBipartite i` is unitary. -/
 theorem swapBipartite_mem_unitaryGroup {V : Type*} [Fintype V] [DecidableEq V] (i : V) :
     swapBipartite i ∈ Matrix.unitaryGroup ((V → Bool) × (V → Bool)) ℂ := by
@@ -743,31 +801,39 @@ theorem swapBipartite_mem_unitaryGroup {V : Type*} [Fintype V] [DecidableEq V] (
 noncomputable def swapAll (V : Type*) :
     Matrix ((V → Bool) × (V → Bool)) ((V → Bool) × (V → Bool)) ℂ :=
   permMatrix (Prod.swap : (V → Bool) × (V → Bool) → (V → Bool) × (V → Bool))
+
 /-- Entrywise evaluation of `swapAll` on swapped pairs. -/
 theorem swapAll_apply_eq (V : Type*) (p : (V → Bool) × (V → Bool)) :
     swapAll V p (Prod.swap p) = 1 := permMatrix_apply_eq Prod.swap p
+
 /-- Entrywise evaluation of `swapAll` off the permutation graph. -/
 theorem swapAll_apply_ne (V : Type*) {p q : (V → Bool) × (V → Bool)} (h : Prod.swap p ≠ q) :
     swapAll V p q = 0 := permMatrix_apply_ne Prod.swap h
+
 /-- Entrywise evaluation of `swapAll`. -/
 @[simp, grind =] theorem swapAll_apply (V : Type*) [Fintype V]
     (p q : (V → Bool) × (V → Bool)) : swapAll V p q = if Prod.swap p = q then 1 else 0 :=
   permMatrix_apply_ite Prod.swap p q
+
 /-- Definitional expansion of `swapAll` on a finite register. -/
 theorem swapAll_def (V : Type*) [Fintype V] :
     swapAll V = Matrix.of fun p q ↦ if Prod.swap p = q then 1 else 0 := by
   ext p q; exact swapAll_apply V p q
+
 /-- `swapAll V` is Hermitian. -/
 theorem isHermitian_swapAll (V : Type*) : (swapAll V).IsHermitian :=
   permMatrix_isHermitian Prod.swap fun ⟨_, _⟩ ↦ rfl
+
 /-- `swapAll V` is involutive. -/
 @[simp] theorem swapAll_mul_self (V : Type*) [Fintype V] [DecidableEq V] :
     swapAll V * swapAll V = 1 := permMatrix_mul_self Prod.swap fun ⟨_, _⟩ ↦ rfl
+
 /-- `swapAll V` is unitary. -/
 theorem swapAll_mem_unitaryGroup (V : Type*) [Fintype V] [DecidableEq V] :
     swapAll V ∈ Matrix.unitaryGroup ((V → Bool) × (V → Bool)) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose,
     (isHermitian_swapAll V).eq, swapAll_mul_self]
+
 /-- Conjugating a Kronecker product by `swapAll V` swaps its tensor factors. -/
 theorem swapAll_mul_kronecker_mul_swapAll {V : Type*} [Fintype V] [DecidableEq V]
     (A B : Matrix (V → Bool) (V → Bool) ℂ) : swapAll V * (A ⊗ₖ B) * swapAll V = B ⊗ₖ A := by

@@ -194,6 +194,7 @@ private def turnBox (cx cy : ℕ) (ix iy ox oy : Int) (dx dy : ℕ) : Fin 3 :=
   else 0
 
 private def orCol (a b : Fin 3) : Fin 3 := if a ≠ 0 then a else b
+
 private def firstNZ (l : List (Fin 3)) : Fin 3 := l.foldr orCol 0
 
 private def qWN (rev : Bool) (dx dy : ℕ) : Fin 3 :=

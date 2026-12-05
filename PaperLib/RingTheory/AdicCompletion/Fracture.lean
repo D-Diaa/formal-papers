@@ -107,16 +107,19 @@ noncomputable def localizedCompletionMap :
   IsLocalizedModule.map (.powers r) (LocalizedModule.mkLinearMap (.powers r) M)
     (LocalizedModule.mkLinearMap (.powers r) (AdicCompletion (Ideal.span {r}) M))
     (of (Ideal.span {r}) M)
+
 /-- Definitional unfolding of `PaperLib.AdicCompletion.localizedCompletionMap`. -/
 theorem localizedCompletionMap_def : localizedCompletionMap r M =
     IsLocalizedModule.map (.powers r) (LocalizedModule.mkLinearMap (.powers r) M)
       (LocalizedModule.mkLinearMap (.powers r) (AdicCompletion (Ideal.span {r}) M))
       (of (Ideal.span {r}) M) := by rfl
+
 /-- Action of `PaperLib.AdicCompletion.localizedCompletionMap` on `LocalizedModule.mk m s`. -/
 @[simp, grind =] theorem localizedCompletionMap_mk (m : M) (s : Submonoid.powers r) :
     localizedCompletionMap r M (LocalizedModule.mk m s) =
       LocalizedModule.mk (of (Ideal.span {r}) M m) s :=
   IsLocalizedModule.map_LocalizedModules (.powers r) (of (Ideal.span {r}) M) m s
+
 /-- Evaluation of `localizedCompletionMap` on `LocalizedModule.mkLinearMap`. -/
 @[grind =] theorem localizedCompletionMap_mkLinearMap (m : M) :
     localizedCompletionMap r M (LocalizedModule.mkLinearMap (.powers r) M m) =
@@ -144,9 +147,11 @@ variable {r M} in
 noncomputable def fractureIncl :
     M →ₗ[R] LocalizedModule (.powers r) M × AdicCompletion (Ideal.span {r}) M :=
   (LocalizedModule.mkLinearMap (.powers r) M).prod (of (Ideal.span {r}) M)
+
 /-- Definitional unfolding of `PaperLib.AdicCompletion.fractureIncl`. -/
 theorem fractureIncl_def : fractureIncl r M =
     (LocalizedModule.mkLinearMap (.powers r) M).prod (of (Ideal.span {r}) M) := by rfl
+
 /-- Evaluation of `PaperLib.AdicCompletion.fractureIncl` on an element `m : M`. -/
 @[simp, grind =] theorem fractureIncl_apply (m : M) : fractureIncl r M m =
     (LocalizedModule.mkLinearMap (.powers r) M m, of (Ideal.span {r}) M m) := by rfl
@@ -157,9 +162,11 @@ noncomputable def fractureDiff :
       LocalizedModule (.powers r) (AdicCompletion (Ideal.span {r}) M) :=
   (localizedCompletionMap r M).coprod
     (-LocalizedModule.mkLinearMap (.powers r) (AdicCompletion (Ideal.span {r}) M))
+
 /-- Definitional unfolding of `PaperLib.AdicCompletion.fractureDiff`. -/
 theorem fractureDiff_def : fractureDiff r M = (localizedCompletionMap r M).coprod
     (-LocalizedModule.mkLinearMap (.powers r) (AdicCompletion (Ideal.span {r}) M)) := by rfl
+
 /-- Evaluation of `PaperLib.AdicCompletion.fractureDiff` on a pair `x : M[1/r] × M̂`. -/
 @[simp, grind =] theorem fractureDiff_apply
     (x : LocalizedModule (.powers r) M × AdicCompletion (Ideal.span {r}) M) :
@@ -171,6 +178,7 @@ theorem fractureDiff_def : fractureDiff r M = (localizedCompletionMap r M).copro
 @[simp] theorem fractureDiff_comp_fractureIncl : fractureDiff r M ∘ₗ fractureIncl r M = 0 := by
   ext m; rw [LinearMap.comp_apply, fractureIncl_apply, fractureDiff_apply,
     localizedCompletionMap_mkLinearMap, sub_self, LinearMap.zero_apply]
+
 /-- Elementwise vanishing `fractureDiff r M (fractureIncl r M m) = 0`. -/
 @[grind =] theorem fractureDiff_fractureIncl (m : M) :
     fractureDiff r M (fractureIncl r M m) = 0 :=
@@ -263,20 +271,24 @@ noncomputable def fractureKerLinearEquiv (hr : IsSMulRegular M r) :
     ⟨fun _ _ hxy ↦ fractureIncl_injective hr (congrArg Subtype.val hxy), fun y ↦ by
       obtain ⟨m, hm⟩ := (exact_fractureIncl_fractureDiff hr y.val).mp y.property
       exact ⟨m, Subtype.ext hm⟩⟩
+
 /-- Definitional unfolding of `PaperLib.AdicCompletion.fractureKerLinearEquiv`. -/
 theorem fractureKerLinearEquiv_def (hr : IsSMulRegular M r) :
     (fractureKerLinearEquiv r M hr).toLinearMap = (fractureIncl r M).codRestrict
       (LinearMap.ker (fractureDiff r M))
       fun m ↦ LinearMap.mem_ker.mpr (fractureDiff_fractureIncl r M m) := by rfl
+
 /-- Evaluation of `PaperLib.AdicCompletion.fractureKerLinearEquiv` on `m : M`. -/
 @[simp, grind =] theorem fractureKerLinearEquiv_apply (hr : IsSMulRegular M r) (m : M) :
     fractureKerLinearEquiv r M hr m =
       ⟨fractureIncl r M m, LinearMap.mem_ker.mpr (fractureDiff_fractureIncl r M m)⟩ := by rfl
+
 /-- `fractureIncl` right-inverts `(fractureKerLinearEquiv r M hr).symm`. -/
 @[grind =] theorem fractureIncl_fractureKerLinearEquiv_symm (hr : IsSMulRegular M r)
     (y : LinearMap.ker (fractureDiff r M)) :
     fractureIncl r M ((fractureKerLinearEquiv r M hr).symm y) = y.val :=
   congrArg Subtype.val ((fractureKerLinearEquiv r M hr).apply_symm_apply y)
+
 /-- `(fractureKerLinearEquiv r M hr).symm` left-inverts `fractureIncl`. -/
 @[grind =] theorem fractureKerLinearEquiv_symm_fractureIncl (hr : IsSMulRegular M r) (m : M) :
     (fractureKerLinearEquiv r M hr).symm

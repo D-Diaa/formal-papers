@@ -171,9 +171,11 @@ theorem fourier_mem_trigPolySubmodule {d : ℕ} {k : ℤ} (hk : |k| ≤ (d : ℤ
 private lemma fourier_zero_eq_one :
     fourier (T := 2 * Real.pi) 0 = (1 : C(AddCircle (2 * Real.pi), ℂ)) := by
   ext x; exact fourier_zero
+
 private lemma fourier_add_eq_mul (k₁ k₂ : ℤ) :
     fourier (T := 2 * Real.pi) (k₁ + k₂) =
       fourier (T := 2 * Real.pi) k₁ * fourier (T := 2 * Real.pi) k₂ := by ext x; exact fourier_add
+
 private lemma star_fourier_eq_neg (k : ℤ) :
     star (fourier (T := 2 * Real.pi) k) = fourier (T := 2 * Real.pi) (-k) := by
   ext x; exact fourier_neg.symm
@@ -224,17 +226,20 @@ theorem star_mem_trigPolySubmodule {d : ℕ} {f : C(AddCircle (2 * Real.pi), ℂ
 private lemma fourierCoeff_continuous_zero (k : ℤ) :
     fourierCoeff (((0 : C(AddCircle (2 * Real.pi), ℂ)) : AddCircle (2 * Real.pi) → ℂ)) k = 0 := by
   rw [← fourierCoeff_toLp, map_zero, ← fourierBasis_repr, map_zero]; rfl
+
 private lemma fourierCoeff_continuous_add (f g : C(AddCircle (2 * Real.pi), ℂ)) (k : ℤ) :
     fourierCoeff (((f + g : C(AddCircle (2 * Real.pi), ℂ)) : AddCircle (2 * Real.pi) → ℂ)) k =
       fourierCoeff (f : AddCircle (2 * Real.pi) → ℂ) k +
         fourierCoeff (g : AddCircle (2 * Real.pi) → ℂ) k := by
   rw [← fourierCoeff_toLp, ← fourierCoeff_toLp, ← fourierCoeff_toLp, map_add,
     ← fourierBasis_repr, ← fourierBasis_repr, ← fourierBasis_repr, map_add]; rfl
+
 private lemma fourierCoeff_continuous_smul (c : ℂ) (f : C(AddCircle (2 * Real.pi), ℂ)) (k : ℤ) :
     fourierCoeff (((c • f : C(AddCircle (2 * Real.pi), ℂ)) : AddCircle (2 * Real.pi) → ℂ)) k =
       c * fourierCoeff (f : AddCircle (2 * Real.pi) → ℂ) k := by
   rw [← fourierCoeff_toLp, ← fourierCoeff_toLp, map_smul, ← fourierBasis_repr,
     ← fourierBasis_repr, map_smul]; rfl
+
 private lemma fourierCoeff_continuous_sub (f g : C(AddCircle (2 * Real.pi), ℂ)) (k : ℤ) :
     fourierCoeff (((f - g : C(AddCircle (2 * Real.pi), ℂ)) : AddCircle (2 * Real.pi) → ℂ)) k =
       fourierCoeff (f : AddCircle (2 * Real.pi) → ℂ) k -
@@ -355,15 +360,18 @@ theorem spectralCirculant_add (n : ℕ) (f g : C(AddCircle (2 * Real.pi), ℂ)) 
     spectralCirculant n (f + g) = spectralCirculant n f + spectralCirculant n g := by
   simp only [spectralCirculant_def, ContinuousMap.add_apply]
   rw [← diagonal_add, Matrix.mul_add, Matrix.add_mul]
+
 /-- `spectralCirculant n` preserves negation of symbols. -/
 theorem spectralCirculant_neg (n : ℕ) (f : C(AddCircle (2 * Real.pi), ℂ)) :
     spectralCirculant n (-f) = -spectralCirculant n f := by
   simp only [spectralCirculant_def, ContinuousMap.neg_apply]
   rw [← diagonal_neg, Matrix.mul_neg, Matrix.neg_mul]
+
 /-- `spectralCirculant n` preserves subtraction of symbols. -/
 theorem spectralCirculant_sub (n : ℕ) (f g : C(AddCircle (2 * Real.pi), ℂ)) :
     spectralCirculant n (f - g) = spectralCirculant n f - spectralCirculant n g := by
   rw [sub_eq_add_neg, spectralCirculant_add, spectralCirculant_neg, sub_eq_add_neg]
+
 /-- `spectralCirculant n` commutes with complex scalar multiplication. -/
 theorem spectralCirculant_smul (n : ℕ) (c : ℂ) (f : C(AddCircle (2 * Real.pi), ℂ)) :
     spectralCirculant n (c • f) = c • spectralCirculant n f := by
@@ -388,6 +396,7 @@ theorem conjTranspose_spectralCirculant (n : ℕ) (f : C(AddCircle (2 * Real.pi)
   congr 2; ext i j; by_cases hij : i = j
   · subst hij; simp
   · simp [hij, Ne.symm hij]
+
 /-- Any two spectral circulant matrices of the same positive order commute. -/
 theorem spectralCirculant_mul_comm (n : ℕ) [NeZero n] (f g : C(AddCircle (2 * Real.pi), ℂ)) :
     spectralCirculant n f * spectralCirculant n g =
@@ -420,6 +429,7 @@ noncomputable def spectralCirculantStarAlgHom (n : ℕ) [NeZero n] :
     rw [Algebra.algebraMap_eq_smul_one, spectralCirculant_smul, spectralCirculant_one,
       Algebra.algebraMap_eq_smul_one]
   map_star' f := (conjTranspose_spectralCirculant n f).symm
+
 @[simp, grind =] theorem spectralCirculantStarAlgHom_apply (n : ℕ) [NeZero n]
     (f : C(AddCircle (2 * Real.pi), ℂ)) :
     spectralCirculantStarAlgHom n f = spectralCirculant n f := by rfl
@@ -430,16 +440,21 @@ noncomputable def spectralCirculantStarAlgHom (n : ℕ) [NeZero n] :
 via `Int.natAbs` and matrix transposition for negative exponents. -/
 def cyclicShiftZpow (n : ℕ) (k : ℤ) : Matrix (Fin n) (Fin n) ℂ :=
   if 0 ≤ k then (twistedShift n (1 : ℂ)) ^ k.natAbs else ((twistedShift n (1 : ℂ))ᵀ) ^ k.natAbs
+
 theorem cyclicShiftZpow_def (n : ℕ) (k : ℤ) :
     cyclicShiftZpow n k = if 0 ≤ k then (twistedShift n (1 : ℂ)) ^ k.natAbs
       else ((twistedShift n (1 : ℂ))ᵀ) ^ k.natAbs := by rfl
+
 @[simp, grind =] theorem cyclicShiftZpow_zero (n : ℕ) : cyclicShiftZpow n 0 = 1 := by
   simp [cyclicShiftZpow_def]
+
 @[simp] theorem cyclicShiftZpow_one (n : ℕ) : cyclicShiftZpow n 1 = twistedShift n 1 := by
   simp [cyclicShiftZpow_def]
+
 /-- For a natural exponent `m : ℕ`, `cyclicShiftZpow n (m : ℤ)` is `(twistedShift n 1) ^ m`. -/
 theorem cyclicShiftZpow_natCast (n : ℕ) (m : ℕ) :
     cyclicShiftZpow n (m : ℤ) = (twistedShift n (1 : ℂ)) ^ m := by simp [cyclicShiftZpow_def]
+
 private lemma conjTranspose_twistedShift_one (n : ℕ) :
     (twistedShift n (1 : ℂ))ᴴ = (twistedShift n (1 : ℂ))ᵀ := by
   ext i j; simp only [conjTranspose_apply, transpose_apply, twistedShift_apply]; split_ifs <;> simp
@@ -474,10 +489,12 @@ of order `n`. -/
 noncomputable def fourierTruncCirculant (n : ℕ) (f : C(AddCircle (2 * Real.pi), ℂ)) :
     Matrix (Fin n) (Fin n) ℂ :=
   ∑ k ∈ diagIndices n, fourierCoeff (f : AddCircle (2 * Real.pi) → ℂ) k • cyclicShiftZpow n k
+
 theorem fourierTruncCirculant_def (n : ℕ) (f : C(AddCircle (2 * Real.pi), ℂ)) :
     fourierTruncCirculant n f =
       ∑ k ∈ diagIndices n,
         fourierCoeff (f : AddCircle (2 * Real.pi) → ℂ) k • cyclicShiftZpow n k := by rfl
+
 @[simp, grind =] theorem fourierTruncCirculant_zero_left (f : C(AddCircle (2 * Real.pi), ℂ)) :
     fourierTruncCirculant 0 f = 0 := by simp [fourierTruncCirculant_def]
 
@@ -485,9 +502,11 @@ theorem fourierTruncCirculant_def (n : ℕ) (f : C(AddCircle (2 * Real.pi), ℂ)
 elsewhere. -/
 def complexToeplitzShift (n : ℕ) (k : ℤ) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun r s : Fin n ↦ if (r : ℤ) - (s : ℤ) = k then 1 else 0
+
 theorem complexToeplitzShift_def (n : ℕ) (k : ℤ) :
     complexToeplitzShift n k = Matrix.of fun r s : Fin n ↦ if (r : ℤ) - (s : ℤ) = k then 1 else 0 :=
   by rfl
+
 @[simp, grind =] theorem complexToeplitzShift_apply (n : ℕ) (k : ℤ) (r s : Fin n) :
     complexToeplitzShift n k r s = if (r : ℤ) - (s : ℤ) = k then 1 else 0 := by rfl
 
@@ -496,14 +515,17 @@ theorem complexToeplitzShift_def (n : ℕ) (k : ℤ) :
 noncomputable def symbolToeplitz (n : ℕ) (f : C(AddCircle (2 * Real.pi), ℂ)) :
     Matrix (Fin n) (Fin n) ℂ :=
   toeplitz n (fun m : ℤ ↦ fourierCoeff (f : AddCircle (2 * Real.pi) → ℂ) (-m))
+
 theorem symbolToeplitz_def (n : ℕ) (f : C(AddCircle (2 * Real.pi), ℂ)) :
     symbolToeplitz n f =
       toeplitz n (fun m : ℤ ↦ fourierCoeff (f : AddCircle (2 * Real.pi) → ℂ) (-m)) := by rfl
+
 @[simp, grind =]
 theorem symbolToeplitz_apply (n : ℕ) (f : C(AddCircle (2 * Real.pi), ℂ)) (r s : Fin n) :
     symbolToeplitz n f r s =
       fourierCoeff (f : AddCircle (2 * Real.pi) → ℂ) ((r : ℤ) - (s : ℤ)) := by
   rw [symbolToeplitz_def, toeplitz_apply, neg_sub]
+
 /-- Every `symbolToeplitz n f` satisfies `Matrix.IsToeplitz`. -/
 theorem isToeplitz_symbolToeplitz (n : ℕ) (f : C(AddCircle (2 * Real.pi), ℂ)) :
     (symbolToeplitz n f).IsToeplitz := isToeplitz_toeplitz n _
@@ -526,9 +548,11 @@ theorem symbolToeplitz_eq_sum_diagIndices (n : ℕ) (f : C(AddCircle (2 * Real.p
 
 private noncomputable def dftUnitary (n : ℕ) [NeZero n] : unitaryGroup (Fin n) ℂ :=
   ⟨(posDFTMatrix n)ᴴ, by rw [conjTranspose_posDFTMatrix]; exact dftMatrix_mem_unitaryGroup n⟩
+
 private noncomputable def posDFTConjEquiv (n : ℕ) [NeZero n] :
     Matrix (Fin n) (Fin n) ℂ ≃⋆ₐ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
   Unitary.conjStarAlgAut ℂ (Matrix (Fin n) (Fin n) ℂ) (dftUnitary n)
+
 private lemma spectralCirculant_eq_conj_dftUnitary (n : ℕ) [NeZero n]
     (f : C(AddCircle (2 * Real.pi), ℂ)) :
     spectralCirculant n f =
@@ -538,6 +562,7 @@ private lemma spectralCirculant_eq_conj_dftUnitary (n : ℕ) [NeZero n]
   change (posDFTMatrix n)ᴴ * diagonal _ * posDFTMatrix n =
     (posDFTMatrix n)ᴴ * diagonal _ * star ((posDFTMatrix n)ᴴ)
   rw [star_eq_conjTranspose, conjTranspose_conjTranspose]
+
 private lemma spectralCirculant_eq_posDFTConjEquiv (n : ℕ) [NeZero n]
     (f : C(AddCircle (2 * Real.pi), ℂ)) :
     spectralCirculant n f =
@@ -739,16 +764,19 @@ private lemma isCyclicBanded_twistedShift_one (n : ℕ) :
   · exact absurd (cyclicDist_le_iff.mpr
       ⟨1, le_rfl, Or.inr (by rw [h2.2, Nat.mod_self, h2.1])⟩) (by omega)
   · rfl
+
 private lemma isCyclicBanded_twistedShift_one_pow (n m : ℕ) :
     IsCyclicBanded m ((twistedShift n (1 : ℂ)) ^ m) := by
   induction m with
   | zero => simpa using isCyclicBanded_one (R := ℂ) (n := n) 0
   | succ m ih => rw [pow_succ]; exact ih.mul (isCyclicBanded_twistedShift_one n)
+
 private lemma isCyclicBanded_cyclicShiftZpow (n : ℕ) (k : ℤ) :
     IsCyclicBanded k.natAbs (cyclicShiftZpow n k) := by
   rw [cyclicShiftZpow_def]; split_ifs
   · exact isCyclicBanded_twistedShift_one_pow n k.natAbs
   · rw [← transpose_pow]; exact (isCyclicBanded_twistedShift_one_pow n k.natAbs).transpose
+
 private lemma isCyclicBanded_finset_sum {ι : Type*} {n b : ℕ} (s : Finset ι)
     (M : ι → Matrix (Fin n) (Fin n) ℂ) (hM : ∀ x ∈ s, IsCyclicBanded b (M x)) :
     IsCyclicBanded b (∑ x ∈ s, M x) := by
@@ -830,6 +858,7 @@ private lemma fourier_pair_coe_eq_two_mul_cos (m : ℕ) (θ : ℝ) :
   rw [hpos, hneg, Complex.exp_mul_I, Complex.exp_mul_I]
   simp only [Complex.ofReal_neg, Complex.cos_neg, Complex.sin_neg, ← Complex.ofReal_cos,
     ← Complex.ofReal_sin]; ring
+
 private lemma truncSharpnessSymbol_coe_apply (θ : ℝ) :
     truncSharpnessSymbol (θ : AddCircle (2 * Real.pi)) =
       ((5 / 4 - (Real.cos θ - 1 / 2) ^ 2 : ℝ) : ℂ) := by
@@ -872,6 +901,7 @@ private lemma fourierCoeff_truncSharpnessSymbol (k : ℤ) :
   rcases eq_or_ne k 2 with rfl | hk2; · norm_num
   rcases eq_or_ne k (-2) with rfl | hkm2; · norm_num
   simp [hk0, hk1, hkm1, hk2, hkm2]
+
 private lemma dirichletPartialSum_two_truncSharpnessSymbol :
     AddCircle.dirichletPartialSum 2 truncSharpnessSymbol =
       (1 / 2 : ℂ) • fourier (T := 2 * Real.pi) (-1) +
@@ -880,6 +910,7 @@ private lemma dirichletPartialSum_two_truncSharpnessSymbol :
   have hset : diagIndices 2 = ({-1, 0, 1} : Finset ℤ) := by
     ext k; simp only [mem_diagIndices_iff, Finset.mem_insert, Finset.mem_singleton]; omega
   rw [AddCircle.dirichletPartialSum_def, hset]; simp [fourierCoeff_truncSharpnessSymbol, add_assoc]
+
 private lemma dirichletPartialSum_two_truncSharpnessSymbol_zero :
     AddCircle.dirichletPartialSum 2 truncSharpnessSymbol (AddCircle.fourierGridNode 2 0) =
       (3 / 2 : ℂ) := by

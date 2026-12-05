@@ -212,23 +212,33 @@ structure BipartiteSplitGraph : Type (u + 1) where
 namespace BipartiteSplitGraph
 
 theorem disjoint (S : BipartiteSplitGraph.{u}) : Disjoint S.K S.I := S.isSplitPartition.disjoint
+
 theorem union_eq_univ (S : BipartiteSplitGraph.{u}) :
     S.K ∪ S.I = Set.univ := S.isSplitPartition.union_eq_univ
+
 theorem isClique (S : BipartiteSplitGraph.{u}) : S.G.IsClique S.K := S.isSplitPartition.isClique
+
 theorem isIndepSet (S : BipartiteSplitGraph.{u}) :
     S.G.IsIndepSet S.I := S.isSplitPartition.isIndepSet
+
 theorem mem_or_mem (S : BipartiteSplitGraph.{u}) (v : S.V) :
     v ∈ S.K ∨ v ∈ S.I := S.isSplitPartition.mem_or_mem v
 
 /-- The complement `(S.V, S.Gᶜ, S.I, S.K)` of a bipartite split graph `S`. -/
 def compl (S : BipartiteSplitGraph.{u}) : BipartiteSplitGraph.{u} :=
   ⟨S.V, S.Gᶜ, S.I, S.K, S.isSplitPartition.compl⟩
+
 lemma compl_def (S : BipartiteSplitGraph.{u}) :
     S.compl = ⟨S.V, S.Gᶜ, S.I, S.K, S.isSplitPartition.compl⟩ := rfl
+
 @[simp] theorem compl_V (S : BipartiteSplitGraph.{u}) : S.compl.V = S.V := rfl
+
 @[simp] theorem compl_G (S : BipartiteSplitGraph.{u}) : S.compl.G = S.Gᶜ := rfl
+
 @[simp] theorem compl_K (S : BipartiteSplitGraph.{u}) : S.compl.K = S.I := rfl
+
 @[simp] theorem compl_I (S : BipartiteSplitGraph.{u}) : S.compl.I = S.K := rfl
+
 @[simp] theorem compl_compl (S : BipartiteSplitGraph.{u}) : S.compl.compl = S := by
   cases S; simp [compl_def]
 
@@ -242,6 +252,7 @@ structure Iso (S₁ S₂ : BipartiteSplitGraph.{u}) : Type u where
 
 @[simp] theorem Iso.mem_K_iff {S₁ S₂ : BipartiteSplitGraph.{u}} (e : S₁.Iso S₂) (v : S₁.V) :
     e.toIso v ∈ S₂.K ↔ v ∈ S₁.K := e.map_K v
+
 @[simp] theorem Iso.map_I {S₁ S₂ : BipartiteSplitGraph.{u}} (e : S₁.Iso S₂) (v : S₁.V) :
     e.toIso v ∈ S₂.I ↔ v ∈ S₁.I := by
   rw [S₂.isSplitPartition.eq_compl_right, S₁.isSplitPartition.eq_compl_right, Set.mem_compl_iff,
@@ -249,18 +260,21 @@ structure Iso (S₁ S₂ : BipartiteSplitGraph.{u}) : Type u where
 
 /-- Identity isomorphism of a bipartite split graph. -/
 def Iso.refl (S : BipartiteSplitGraph.{u}) : S.Iso S := ⟨SimpleGraph.Iso.refl, fun _ ↦ Iff.rfl⟩
+
 @[simp] theorem Iso.refl_toIso (S : BipartiteSplitGraph.{u}) :
     (Iso.refl S).toIso = SimpleGraph.Iso.refl := rfl
 
 /-- Inverse of an isomorphism of bipartite split graphs. -/
 def Iso.symm {S₁ S₂ : BipartiteSplitGraph.{u}} (e : S₁.Iso S₂) : S₂.Iso S₁ := ⟨e.toIso.symm,
   fun w ↦ by simpa only [e.toIso.apply_symm_apply] using (e.map_K (e.toIso.symm w)).symm⟩
+
 @[simp] theorem Iso.symm_toIso {S₁ S₂ : BipartiteSplitGraph.{u}} (e : S₁.Iso S₂) :
     e.symm.toIso = e.toIso.symm := rfl
 
 /-- Composition of isomorphisms of bipartite split graphs. -/
 def Iso.trans {S₁ S₂ S₃ : BipartiteSplitGraph.{u}} (e₁ : S₁.Iso S₂) (e₂ : S₂.Iso S₃) :
     S₁.Iso S₃ := ⟨e₁.toIso.trans e₂.toIso, fun v ↦ (e₂.map_K (e₁.toIso v)).trans (e₁.map_K v)⟩
+
 @[simp] theorem Iso.trans_toIso {S₁ S₂ S₃ : BipartiteSplitGraph.{u}}
     (e₁ : S₁.Iso S₂) (e₂ : S₂.Iso S₃) : (e₁.trans e₂).toIso = e₁.toIso.trans e₂.toIso := rfl
 
@@ -276,43 +290,56 @@ namespace TyshkevichDecomp
 /-- The total vertex type of a `TyshkevichDecomp`. -/
 @[reducible] def Vertex : TyshkevichDecomp.{u} → Type u
   | .base V _ => V | .cons S rest => S.V ⊕ rest.Vertex
+
 lemma vertex_def (D : TyshkevichDecomp.{u}) : D.Vertex = match D with
     | .base V _ => V | .cons S rest => S.V ⊕ rest.Vertex := by cases D <;> rfl
+
 theorem vertex_base (V : Type u) (G : SimpleGraph V) : (base V G).Vertex = V := rfl
+
 theorem vertex_cons (S : BipartiteSplitGraph.{u}) (rest : TyshkevichDecomp.{u}) :
     (cons S rest).Vertex = (S.V ⊕ rest.Vertex) := rfl
 
 /-- Evaluating a `TyshkevichDecomp` produces a `SimpleGraph` on `D.Vertex`. -/
 def eval : (D : TyshkevichDecomp.{u}) → SimpleGraph D.Vertex
   | .base _ G => G | .cons S rest => S.G.tyshkevichJoin S.K rest.eval
+
 lemma eval_def (D : TyshkevichDecomp.{u}) : D.eval = TyshkevichDecomp.rec
     (motive := fun D ↦ SimpleGraph D.Vertex) (fun _ G ↦ G) (fun S _ rEval ↦
       S.G.tyshkevichJoin S.K rEval) D := by
   induction D with | base _ _ => rfl | cons _ _ ih => simp only [eval, ih]
+
 @[simp] theorem eval_base (V : Type u) (G : SimpleGraph V) : (base V G).eval = G := rfl
+
 @[simp] theorem eval_cons (S : BipartiteSplitGraph.{u}) (rest : TyshkevichDecomp.{u}) :
     (cons S rest).eval = S.G.tyshkevichJoin S.K rest.eval := rfl
 
 /-- The number of factors in a `TyshkevichDecomp` (at least `1`). -/
 def length : TyshkevichDecomp.{u} → ℕ
   | .base _ _ => 1 | .cons _ rest => rest.length + 1
+
 lemma length_def (D : TyshkevichDecomp.{u}) : D.length = match D with
     | .base _ _ => 1 | .cons _ rest => rest.length + 1 := by cases D <;> rfl
+
 @[simp] theorem length_base (V : Type u) (G : SimpleGraph V) : (base V G).length = 1 := rfl
+
 @[simp] theorem length_cons (S : BipartiteSplitGraph.{u}) (rest : TyshkevichDecomp.{u}) :
     (cons S rest).length = rest.length + 1 := rfl
+
 theorem length_pos (D : TyshkevichDecomp.{u}) : 0 < D.length := by cases D <;> simp
 
 /-- A `TyshkevichDecomp` is *canonical* if every factor is nonempty, finite, and indecomposable. -/
 def IsCanonical : TyshkevichDecomp.{u} → Prop
   | .base V G => Nonempty V ∧ Finite V ∧ G.IsTyshkevichIndecomposable
   | .cons S rest => Nonempty S.V ∧ Finite S.V ∧ S.G.IsTyshkevichIndecomposable ∧ rest.IsCanonical
+
 lemma isCanonical_def (D : TyshkevichDecomp.{u}) : D.IsCanonical = match D with
     | .base V G => Nonempty V ∧ Finite V ∧ G.IsTyshkevichIndecomposable | .cons S rest =>
       Nonempty S.V ∧ Finite S.V ∧ S.G.IsTyshkevichIndecomposable ∧ rest.IsCanonical := by
   cases D <;> rfl
+
 @[simp] theorem isCanonical_base {V : Type u} {G : SimpleGraph V} :
     (base V G).IsCanonical ↔ Nonempty V ∧ Finite V ∧ G.IsTyshkevichIndecomposable := Iff.rfl
+
 @[simp] theorem isCanonical_cons {S : BipartiteSplitGraph.{u}} {rest : TyshkevichDecomp.{u}} :
     (cons S rest).IsCanonical ↔
       Nonempty S.V ∧ Finite S.V ∧ S.G.IsTyshkevichIndecomposable ∧ rest.IsCanonical := Iff.rfl
@@ -333,15 +360,19 @@ theorem IsCanonical.nonempty_vertex {D : TyshkevichDecomp.{u}} (hD : D.IsCanonic
 def factorVertexSets : (D : TyshkevichDecomp.{u}) → List (Set D.Vertex)
   | .base _ _ => [Set.univ]
   | .cons _ rest => (Sum.inl '' Set.univ) :: rest.factorVertexSets.map (fun A ↦ Sum.inr '' A)
+
 lemma factorVertexSets_def (D : TyshkevichDecomp.{u}) : D.factorVertexSets =
     TyshkevichDecomp.rec (motive := fun D ↦ List (Set D.Vertex)) (fun _ _ ↦ [Set.univ])
       (fun _ _ rSets ↦ (Sum.inl '' Set.univ) :: rSets.map (fun A ↦ Sum.inr '' A)) D := by
   induction D with | base _ _ => rfl | cons _ _ ih => simp only [factorVertexSets, ih]
+
 @[simp] theorem factorVertexSets_base (V : Type u) (G : SimpleGraph V) :
     (base V G).factorVertexSets = [Set.univ] := rfl
+
 @[simp] theorem factorVertexSets_cons (S : BipartiteSplitGraph.{u}) (rest : TyshkevichDecomp.{u}) :
     (cons S rest).factorVertexSets =
       (Sum.inl '' Set.univ) :: rest.factorVertexSets.map (fun A ↦ Sum.inr '' A) := rfl
+
 @[simp] theorem length_factorVertexSets (D : TyshkevichDecomp.{u}) :
     D.factorVertexSets.length = D.length := by
   induction D with | base _ _ => rfl | cons _ _ ih => simp [ih]
@@ -351,16 +382,21 @@ def Equiv : TyshkevichDecomp.{u} → TyshkevichDecomp.{u} → Prop
   | .base _ G₁, .base _ G₂ => Nonempty (G₁ ≃g G₂)
   | .cons S₁ r₁, .cons S₂ r₂ => Nonempty (S₁.Iso S₂) ∧ r₁.Equiv r₂
   | _, _ => False
+
 lemma equiv_def (D₁ D₂ : TyshkevichDecomp.{u}) : D₁.Equiv D₂ = match D₁, D₂ with
     | .base _ G₁, .base _ G₂ => Nonempty (G₁ ≃g G₂)
     | .cons S₁ r₁, .cons S₂ r₂ => Nonempty (S₁.Iso S₂) ∧ r₁.Equiv r₂ | _, _ => False := by
   cases D₁ <;> cases D₂ <;> rfl
+
 @[simp] theorem equiv_base_base {V₁ V₂ : Type u} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} :
     (base V₁ G₁).Equiv (base V₂ G₂) ↔ Nonempty (G₁ ≃g G₂) := Iff.rfl
+
 @[simp] theorem equiv_cons_cons {S₁ S₂ : BipartiteSplitGraph.{u}} {r₁ r₂ : TyshkevichDecomp.{u}} :
     (cons S₁ r₁).Equiv (cons S₂ r₂) ↔ Nonempty (S₁.Iso S₂) ∧ r₁.Equiv r₂ := Iff.rfl
+
 @[simp] theorem not_equiv_base_cons {V : Type u} {G : SimpleGraph V}
     {S : BipartiteSplitGraph.{u}} {r : TyshkevichDecomp.{u}} : ¬ (base V G).Equiv (cons S r) := id
+
 @[simp] theorem not_equiv_cons_base {S : BipartiteSplitGraph.{u}} {r : TyshkevichDecomp.{u}}
     {V : Type u} {G : SimpleGraph V} : ¬ (cons S r).Equiv (base V G) := id
 
@@ -869,36 +905,49 @@ section Witnesses
 
 /-- Canonical single-factor Tyshkevich decomposition of `pathGraph 4`. -/
 def pathFourDecomp : TyshkevichDecomp.{0} := .base (Fin 4) (pathGraph 4)
+
 lemma pathFourDecomp_def : pathFourDecomp = TyshkevichDecomp.base (Fin 4) (pathGraph 4) := rfl
+
 theorem isCanonical_pathFourDecomp :
     pathFourDecomp.IsCanonical := ⟨⟨0⟩, inferInstance, isTyshkevichIndecomposable_pathGraph_four⟩
+
 theorem length_pathFourDecomp : pathFourDecomp.length = 1 := rfl
+
 /-- Bipartite split graph structure on `pathGraph 4` with partition `({1, 2}, {0, 3})`. -/
 def pathFourSplit : BipartiteSplitGraph.{0} :=
   ⟨Fin 4, pathGraph 4, {1, 2}, {0, 3}, isSplitPartition_pathGraph_four⟩
+
 lemma pathFourSplit_def :
     pathFourSplit = ⟨Fin 4, pathGraph 4, {1, 2}, {0, 3}, isSplitPartition_pathGraph_four⟩ := rfl
+
 /-- Canonical two-factor Tyshkevich decomposition `P₄ ∘ C₄`. -/
 def pathFourCompCycleFourDecomp : TyshkevichDecomp.{0} :=
   .cons pathFourSplit (.base (Fin 4) (cycleGraph 4))
+
 lemma pathFourCompCycleFourDecomp_def : pathFourCompCycleFourDecomp =
     TyshkevichDecomp.cons pathFourSplit (.base (Fin 4) (cycleGraph 4)) := rfl
+
 theorem isCanonical_pathFourCompCycleFourDecomp : pathFourCompCycleFourDecomp.IsCanonical :=
   ⟨⟨(0 : Fin 4)⟩, inferInstanceAs (Finite (Fin 4)), isTyshkevichIndecomposable_pathGraph_four,
     ⟨0⟩, inferInstance, isTyshkevichIndecomposable_cycleGraph_four⟩
+
 theorem length_pathFourCompCycleFourDecomp : pathFourCompCycleFourDecomp.length = 2 := rfl
+
 /-- In `P₄ ∘ C₄`, `.inl 0` and `.inr 0` belong to distinct connected components of `A_4`. -/
 theorem not_reachable_alternatingFourGraph_pathFourCompCycleFour :
     ¬ pathFourCompCycleFourDecomp.eval.alternatingFourGraph.Reachable (.inl (0 : Fin 4))
       (.inr (0 : Fin 4)) :=
   not_reachable_tyshkevichJoin_inl_inr isSplitPartition_pathGraph_four (cycleGraph 4) 0 0
+
 /-- Negative witness: `.base (Fin 4) diamondGraph` is not canonical. -/
 theorem not_isCanonical_base_diamondGraph :
     ¬ (TyshkevichDecomp.base (Fin 4) diamondGraph).IsCanonical :=
   fun ⟨_, _, h⟩ ↦ h isTyshkevichDecomposable_diamondGraph
+
 /-- Split inversion witness on `pathGraph 4`. -/
 theorem isSplitPartition_splitInversion_pathGraph_four : ((pathGraph 4).splitInversion {1, 2}
     {0, 3}).IsSplitPartition {0, 3} {1, 2} := isSplitPartition_pathGraph_four.splitInversion
+
 theorem splitInversion_involutive_pathGraph_four : ((pathGraph 4).splitInversion {1, 2}
     {0, 3}).splitInversion {0, 3} {1, 2} = pathGraph 4 :=
   isSplitPartition_pathGraph_four.splitInversion_involutive

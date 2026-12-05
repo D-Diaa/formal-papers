@@ -106,6 +106,7 @@ variable {m n : Type*} [Fintype n]
 
 private noncomputable def matEucLin (A : Matrix m n ℝ) :
     EuclideanSpace ℝ n →ₗ[ℝ] EuclideanSpace ℝ m := by classical exact A.toEuclideanLin
+
 private lemma matEucLin_apply (A : Matrix m n ℝ) (x : EuclideanSpace ℝ n) :
     matEucLin A x = WithLp.toLp 2 (A *ᵥ x.ofLp) := by
   classical simp [matEucLin, Matrix.toLpLin_apply]
@@ -553,11 +554,17 @@ section Witnesses
 
 private def exMat : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if (i = 0 ∧ j = 0) ∨ (i = 1 ∧ j = 1) ∨ j = 2 then 1 else 0
+
 private noncomputable def exRhs : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun _ ↦ 1
+
 private def exW : Fin 3 → ℝ := fun j ↦ if j = 2 then 3 else 2
+
 private noncomputable def exSol : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, 1]
+
 private noncomputable def exSubopt : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 1, 0]
+
 private lemma exW_pos (j : Fin 3) : 0 < exW j := by fin_cases j <;> norm_num [exW]
+
 private lemma exW_nonneg (j : Fin 3) : 0 ≤ exW j := (exW_pos j).le
 
 private lemma exSol_feas_one : IsBoxBasisPursuitFeasible exMat exRhs 1 exSol :=
@@ -637,12 +644,16 @@ theorem exists_feasible_not_isNonnegBasisPursuitKKT_fin3 :
   exact fun htop ↦ exSubopt_not_sol_one (htop.of_le_bound le_top exSubopt_feas_one.mem_extendedBox)
 
 private def lassoW : Fin 2 → ℝ := fun j ↦ if j = 0 then 1 else 2
+
 private noncomputable def lassoB : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun i ↦ if i = 0 then 3 else -1
+
 private noncomputable def lassoY : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun j ↦ if j = 0 then 1 else 0
+
 private lemma norm_sq_fin2 (u : EuclideanSpace ℝ (Fin 2)) : ‖u‖ ^ 2 = (u 0) ^ 2 + (u 1) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [Real.norm_eq_abs, sq_abs]
+
 private lemma lassoY_val : boxWeightedLassoObj lassoW 1 lassoB 1 lassoY = 7 / 2 := by
   rw [boxWeightedLassoObj_def, norm_sq_fin2, diagWeightedL1_def, Fin.sum_univ_two]
   norm_num [lassoW, lassoB, lassoY]

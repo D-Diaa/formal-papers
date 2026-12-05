@@ -177,6 +177,7 @@ def finitelySupportedPi (G : ι → Type*) [∀ i, Group (G i)] : Subgroup (∀ 
 theorem finitelySupportedPi_def (G : ι → Type*) [∀ i, Group (G i)] :
     (finitelySupportedPi G : Set (∀ i, G i)) = {f : ∀ i, G i | {i : ι | f i ≠ 1}.Finite} :=
   Set.ext fun _ ↦ mem_finitelySupportedPi_iff
+
 private noncomputable def closureFinitelySupportedPiEquiv {G : ι → Type*} [∀ i, Group (G i)]
     (s : Set ↥(finitelySupportedPi G)) :
     let I : Set ι := ⋃ f ∈ s, {i : ι | f.1 i ≠ 1}
@@ -224,9 +225,11 @@ instance instIsLocallyFiniteFinitelySupportedPi {G : ι → Type*} [∀ i, Group
       Finite (Subgroup.closure ((fun f : ↥(finitelySupportedPi G) ↦ f.1 j.1) '' s)) :=
     fun _ ↦ TauCeti.Group.IsLocallyFinite.finite_closure _ (hs.image _)
   exact Finite.of_equiv _ (closureFinitelySupportedPiEquiv s).toEquiv.symm⟩
+
 private instance instIsNilpotentDihedralTwoPow (n : ℕ) :
     Group.IsNilpotent (DihedralGroup (2 ^ (n + 2))) :=
   (isMaximalClassPGroup_two_dihedralGroup_two_pow (m := n + 2) (by omega)).isNilpotent
+
 private instance instFiniteDihedralTwoPow (n : ℕ) : Finite (DihedralGroup (2 ^ (n + 2))) :=
   have : NeZero (2 ^ (n + 2)) := ⟨by positivity⟩; inferInstance
 
@@ -306,10 +309,12 @@ section BoundedPowerFiniteIndex
 private def leftNormedComm {M : Type*} [Group M] : ∀ k : ℕ, (Fin (k + 1) → M) → M
   | 0, s => s 0
   | k + 1, s => ⁅leftNormedComm k (s ∘ Fin.castSucc), s (Fin.last (k + 1))⁆
+
 private lemma leftNormedComm_mem_lcs {M : Type*} [Group M] :
     ∀ (k : ℕ) (s : Fin (k + 1) → M), leftNormedComm k s ∈ lowerCentralSeries (⊤ : Subgroup M) k
   | 0, s => Subgroup.lowerCentralSeries_zero (⊤ : Subgroup M) ▸ Subgroup.mem_top (s 0)
   | k + 1, _ => Subgroup.commutator_mem_commutator (leftNormedComm_mem_lcs k _) (Subgroup.mem_top _)
+
 private def gradedCommLeftHom {M : Type*} [Group M] (k : ℕ) (y : M) :
     lowerCentralSeries (⊤ : Subgroup M) k →* M ⧸ lowerCentralSeries (⊤ : Subgroup M) (k + 2) where
   toFun x := QuotientGroup.mk' (lowerCentralSeries (⊤ : Subgroup M) (k + 2)) ⁅x.1, y⁆
@@ -333,6 +338,7 @@ private def gradedCommLeftHom {M : Type*} [Group M] (k : ℕ) (y : M) :
     change QuotientGroup.mk' N ⁅x₁.1 * x₂.1, y⁆ = _
     rw [commutatorElement_mul_left_eq_conj_mul, map_mul, map_mul, map_mul, map_inv,
       hcomm.eq, mul_assoc (QuotientGroup.mk' N ⁅x₂.1, y⁆), mul_inv_cancel, mul_one, hcomm2.eq]
+
 private def gradedCommRightHom {M : Type*} [Group M] (k : ℕ) {a : M}
     (ha : a ∈ lowerCentralSeries (⊤ : Subgroup M) k) :
     M →* M ⧸ lowerCentralSeries (⊤ : Subgroup M) (k + 2) where
@@ -351,6 +357,7 @@ private def gradedCommRightHom {M : Type*} [Group M] (k : ℕ) {a : M}
     rw [commutatorElement_mul_right_eq_mul_conj, map_mul, map_mul, map_mul, map_inv,
       mul_assoc (QuotientGroup.mk' N ⁅a, y⁆), hcomm.eq,
       mul_assoc (QuotientGroup.mk' N ⁅a, y⁆), mul_inv_cancel_right]
+
 private lemma leftNormedComm_pow_mod {M : Type*} [Group M] (e : ℕ) :
     ∀ (k : ℕ) (s : Fin (k + 1) → M),
       QuotientGroup.mk' (lowerCentralSeries (⊤ : Subgroup M) (k + 1))
@@ -384,6 +391,7 @@ private lemma leftNormedComm_pow_mod {M : Type*} [Group M] (e : ℕ) :
     change QuotientGroup.mk' N ⁅u, s (Fin.last (k + 1)) ^ e⁆ =
       QuotientGroup.mk' N (⁅v, s (Fin.last (k + 1))⁆ ^ (e ^ (k + 2)))
     rw [h1, h2, h3, ← pow_mul, ← pow_succ, map_pow]
+
 private lemma lcs_le_closure_sup {M : Type*} [Group M] {S : Set M} (hgen : Subgroup.closure S = ⊤) :
     ∀ k : ℕ, lowerCentralSeries (⊤ : Subgroup M) k ≤
       Subgroup.closure (Set.range fun f : Fin (k + 1) → S ↦ leftNormedComm k (fun i ↦ (f i).1)) ⊔
@@ -425,6 +433,7 @@ private lemma lcs_le_closure_sup {M : Type*} [Group M] {S : Set M} (hgen : Subgr
     obtain ⟨z, hz, hzeq⟩ := Subgroup.mem_map.mp hmemK
     simpa [mul_inv_cancel_left] using mul_mem hz
       (Subgroup.mem_sup_right (QuotientGroup.leftRel_apply.mp (Quotient.exact' hzeq)))
+
 private lemma leftNormedComm_mem_of_forall_mem {M : Type*} [Group M] {L : Subgroup M} :
     ∀ (k : ℕ) (g : Fin (k + 1) → M), (∀ i, g i ∈ L) → leftNormedComm k g ∈ L
   | 0, g, hg => hg 0
@@ -432,6 +441,7 @@ private lemma leftNormedComm_mem_of_forall_mem {M : Type*} [Group M] {L : Subgro
     have hu := leftNormedComm_mem_of_forall_mem k (g ∘ Fin.castSucc) fun i ↦ hg i.castSucc
     simpa [leftNormedComm, commutatorElement_def] using
       mul_mem (mul_mem (mul_mem hu (hg _)) (inv_mem hu)) (inv_mem (hg _))
+
 private lemma finiteIndex_of_pow_uniform (c : ℕ) :
     ∀ {M : Type*} [Group M] [Group.IsNilpotent M],
       Group.nilpotencyClass M ≤ c → ∀ {S : Set M}, S.Finite → Subgroup.closure S = ⊤ →
@@ -555,6 +565,7 @@ variable {G : Type*} [Group G] [IsLocallyNilpotent G]
 private lemma closure_pair_nilpotent (x y : G) :
     IsNilpotent ↥(Subgroup.closure ({x, y} : Set G)) :=
   IsLocallyNilpotent.isNilpotent_closure _ ((Set.finite_singleton y).insert x)
+
 private lemma finite_closure_of_isOfFinOrder {S : Set G} (hS : S.Finite)
     (htor : ∀ s ∈ S, IsOfFinOrder s) : Finite ↥(Subgroup.closure S) :=
   let _ := IsLocallyNilpotent.isNilpotent_closure S hS
@@ -623,6 +634,7 @@ theorem isMulTorsion_iff_isLocallyFinite : IsMulTorsion G ↔ TauCeti.Group.IsLo
 theorem periodicTorsion_eq_top_iff : periodicTorsion G = ⊤ ↔ TauCeti.Group.IsLocallyFinite G :=
   (Subgroup.eq_top_iff' _).trans <|
     (forall_congr' fun _ ↦ mem_periodicTorsion_iff).trans isMulTorsion_iff_isLocallyFinite
+
 private lemma powSaturated_periodicTorsion : (periodicTorsion G).toSubmonoid.PowSaturated :=
   Submonoid.powSaturated_iff_npow.mpr fun n g hgn ↦ or_iff_not_imp_left.mpr fun hn ↦
     let ⟨m, hm, hgmn⟩ := mem_periodicTorsion_iff_exists_pow_eq_one.mp hgn

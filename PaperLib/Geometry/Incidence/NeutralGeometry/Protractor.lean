@@ -204,8 +204,10 @@ def comapAngle (e : P₁ ≃ P₂) (ang₂ : P₂ → P₂ → P₂ → ℝ) (b 
 
 lemma comapAngle_def (e : P₁ ≃ P₂) (ang₂ : P₂ → P₂ → P₂ → ℝ) :
     comapAngle e ang₂ = fun b a c ↦ ang₂ (e b) (e a) (e c) := rfl
+
 @[simp, grind =] lemma comapAngle_apply (e : P₁ ≃ P₂) (ang₂ : P₂ → P₂ → P₂ → ℝ) (b a c : P₁) :
     comapAngle e ang₂ b a c = ang₂ (e b) (e a) (e c) := rfl
+
 @[simp] lemma comapAngle_symm (e : P₁ ≃ P₂) (ang₂ : P₂ → P₂ → P₂ → ℝ) :
     comapAngle e.symm (comapAngle e ang₂) = ang₂ := by ext; simp
 
@@ -290,6 +292,7 @@ noncomputable def euclideanPlaneAngle (b a c : ℝ × ℝ) : ℝ :=
 lemma euclideanPlaneAngle_def :
     euclideanPlaneAngle = fun b a c : ℝ × ℝ ↦
       EuclideanGeometry.angle (WithLp.toLp 2 b) (WithLp.toLp 2 a) (WithLp.toLp 2 c) := rfl
+
 @[simp, grind =] lemma euclideanPlaneAngle_apply (b a c : ℝ × ℝ) :
     euclideanPlaneAngle b a c =
       EuclideanGeometry.angle (WithLp.toLp 2 b) (WithLp.toLp 2 a) (WithLp.toLp 2 c) := rfl
@@ -615,6 +618,7 @@ lemma verticalScaleEquiv_def :
 
 @[simp, grind =] lemma verticalScaleEquiv_apply (p : ℝ × ℝ) :
     verticalScaleEquiv p = (p.1, 2 * p.2) := rfl
+
 @[simp, grind =] lemma verticalScaleEquiv_symm_apply (p : ℝ × ℝ) :
     verticalScaleEquiv.symm p = (p.1, p.2 / 2) := rfl
 

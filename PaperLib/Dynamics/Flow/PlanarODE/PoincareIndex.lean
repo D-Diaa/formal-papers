@@ -225,6 +225,7 @@ private lemma sub_eq_smul_integral_deriv {γ : ℝ → ℂ} (hγ : ContDiff ℝ 
     ((Continuous.continuousOn (by fun_prop)).intervalIntegrable)
   rw [show g 1 = γ t by simp [g], show g 0 = γ s by simp [g],
     intervalIntegral.integral_smul] at hftc; exact hftc.symm
+
 private lemma continuous_range_subset_Icc_of_notMem_Ioo {φ : I → ℝ} (hφ : Continuous φ)
     {t₀ : I} {a b δ : ℝ} (hδ : 0 < δ) (h0 : φ t₀ ∈ Icc a b)
     (hlo : ∀ t, φ t ∉ Ioo (a - δ) a) (hhi : ∀ t, φ t ∉ Ioo b (b + δ)) : ∀ t, φ t ∈ Icc a b := by
@@ -241,23 +242,29 @@ private lemma continuous_range_subset_Icc_of_notMem_Ioo {φ : I → ℝ} (hφ : 
       obtain ⟨s, hs⟩ := hord.out (mem_range_self t₀) (mem_range_self t) him
       exact hhi s ⟨by linarith, by linarith⟩
     · exact hhi t ⟨hlt, hgt⟩
+
 private lemma sin_neg_of_mem_Ioo_pi_two_pi {θ : ℝ} (hθ : θ ∈ Ioo Real.pi (2 * Real.pi)) :
     Real.sin θ < 0 := by
   rw [show Real.sin θ = -Real.sin (θ - Real.pi) by rw [Real.sin_sub_pi, neg_neg], neg_lt_zero]
   exact Real.sin_pos_of_pos_of_lt_pi (by linarith [hθ.1]) (by linarith [hθ.2])
+
 private lemma sin_pos_of_mem_Ioo_two_pi_three_pi {θ : ℝ}
     (hθ : θ ∈ Ioo (2 * Real.pi) (3 * Real.pi)) : 0 < Real.sin θ := by
   rw [show Real.sin θ = Real.sin (θ - 2 * Real.pi) by
     rw [← Real.sin_add_two_pi (θ - 2 * Real.pi)]; ring_nf]
   exact Real.sin_pos_of_pos_of_lt_pi (by linarith [hθ.1]) (by linarith [hθ.2])
+
 private lemma periodic_deriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {γ : ℝ → E} {τ : ℝ} (hper : Function.Periodic γ τ) : Function.Periodic (deriv γ) τ := fun t ↦ by
   have h1 := deriv_comp_add_const γ τ t
   rw [show (fun s ↦ γ (s + τ)) = γ from funext hper] at h1; exact h1.symm
+
 private def circleUnit (z : ℂ) (hz : z ≠ 0) : Circle := ⟨z / ‖z‖, mem_sphere_zero_iff_norm.mpr (by
   rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _),
     div_self (norm_ne_zero_iff.mpr hz)])⟩
+
 private lemma coe_circleUnit (z : ℂ) (hz : z ≠ 0) : (circleUnit z hz : ℂ) = z / ‖z‖ := rfl
+
 private def circleUnitLoop {f : ℝ → ℂ} (hf : Continuous f) (hne : ∀ t, f t ≠ 0)
     (τ : ℝ) (hper : f τ = f 0) : Path (circleUnit (f 0) (hne 0)) (circleUnit (f 0) (hne 0)) where
   toFun t := circleUnit (f (t * τ)) (hne _)
@@ -266,12 +273,15 @@ private def circleUnitLoop {f : ℝ → ℂ} (hf : Continuous f) (hne : ∀ t, f
       (norm_ne_zero_iff.mpr (hne _)))).subtype_mk _
   source' := Circle.ext (by simp [coe_circleUnit])
   target' := Circle.ext (by simp [coe_circleUnit, hper])
+
 private lemma coe_circleUnitLoop {f : ℝ → ℂ} (hf : Continuous f) (hne : ∀ t, f t ≠ 0)
     (τ : ℝ) (hper : f τ = f 0) (t : I) :
     (circleUnitLoop hf hne τ hper t : ℂ) = f (t * τ) / ‖f (t * τ)‖ := rfl
+
 private def secantVec (γ : ℝ → ℂ) (τ : ℝ) (q : ℝ × ℝ) : ℂ := if q.1 < q.2 then
   if q.1 = 0 ∧ q.2 = τ then -(deriv γ 0 / ‖deriv γ 0‖) else (γ q.2 - γ q.1) / ‖γ q.2 - γ q.1‖
   else deriv γ q.2 / ‖deriv γ q.2‖
+
 private lemma secantVec_norm_and_continuousOn
     {γ : ℝ → ℂ} {τ : ℝ} (hτ : 0 < τ) (hγ : ContDiff ℝ 1 γ) (hper : Function.Periodic γ τ)
     (hinj : InjOn γ (Ico 0 τ)) (hne : ∀ t, deriv γ t ≠ 0) :
@@ -452,6 +462,7 @@ private theorem hopf_umlaufsatz_degree_pos
   refine Circle.degree_eq_of_sub_eq p (θ := fun t ↦ Θ (1, t)) (by fun_prop) (fun t ↦ ?_)
     (n := 1) (by rw [hΘ_11, hΘ_u0 1]; ring)
   rw [hΘ_exp]; exact Circle.ext (by rw [hp t, hH]; simp [mapΔ, secantVec])
+
 private lemma periodic_injOn_add_const {E : Type*} {γ : ℝ → E} {τ : ℝ} (hτ : 0 < τ)
     (hper : Function.Periodic γ τ) (hinj : InjOn γ (Ico 0 τ)) (c : ℝ) :
     InjOn (fun t ↦ γ (t + c)) (Ico 0 τ) := fun s hs t ht heq ↦ by
@@ -467,6 +478,7 @@ private lemma periodic_injOn_add_const {E : Type*} {γ : ℝ → E} {τ : ℝ} (
     have h3 : |s - t| = |(m₁ - m₂ : ℤ)| * τ := by rw [hmul, abs_mul, abs_of_pos hτ]; simp
     nlinarith
   have hm_eq : m₁ = m₂ := sub_eq_zero.mp hm0; subst hm_eq; simpa [sub_eq_zero] using hmul
+
 private lemma jordanSign_add_const {γ : ℝ → ℂ} {τ : ℝ} (hτ : 0 < τ)
     (hγ : ContDiff ℝ 1 γ) (hper : Function.Periodic γ τ) (c : ℝ) :
     TauCeti.Contour.jordanSign (fun t ↦ γ (t + c)) 0 τ = TauCeti.Contour.jordanSign γ 0 τ := by
@@ -501,6 +513,7 @@ private lemma jordanSign_add_const {γ : ℝ → ℂ} {τ : ℝ} (hτ : 0 < τ)
       ∀ z ∈ TauCeti.filledHull (γ '' uIcc 0 τ) \ (γ '' uIcc 0 τ),
         TauCeti.Contour.windingNumber γ 0 τ z = k := forall₂_congr fun z hz ↦ by rw [hwind z hz]
   rw [hcon 1, hcon (-1)]
+
 private lemma circle_degree_tangent_shift {γ : ℝ → ℂ} {τ : ℝ}
     (hγ : ContDiff ℝ 1 γ) (hper : Function.Periodic γ τ) (hne : ∀ t, deriv γ t ≠ 0)
     (c : ℝ) {u₁ u₂ : Circle} (p₁ : Path u₁ u₁) (p₂ : Path u₂ u₂)
@@ -518,6 +531,7 @@ private lemma circle_degree_tangent_shift {γ : ℝ → ℂ} {τ : ℝ}
     (fun t ↦ Circle.ext (by rw [hF, hp₂ t]; simp)) (fun s ↦ Circle.ext ?_)
   rw [hF, hF]; simp [show deriv γ (τ + s * c) = deriv γ (s * c) by
     simpa [add_comm] using periodic_deriv hper (s * c)]
+
 private lemma re_deriv_mul_jordanSign_pos_of_isMin
     {γ : ℝ → ℂ} {τ : ℝ} (hτ : 0 < τ) (hγ : ContDiff ℝ 1 γ) (hper : Function.Periodic γ τ)
     (hinj : InjOn γ (Ico 0 τ)) (hne : ∀ t, deriv γ t ≠ 0)
@@ -878,6 +892,7 @@ private lemma filledHull_subset_of_isOpen_of_convex {E : Type*} [NormedAddCommGr
     (Metric.mem_thickening_iff.mpr ⟨k, hk, by simpa [T, dist_eq_norm] using hy_dist⟩)
   rw [show x = T y by simp [T]]
   exact (convexHull_min hTK hUc) (by rw [← AffineMap.image_convexHull]; exact ⟨y, hy_hull, rfl⟩)
+
 private lemma linearMap_complex_det_eq_normSq_sub (L : ℂ →L[ℝ] ℂ) :
     let α : ℂ := (1 / 2 : ℂ) * (L 1 - Complex.I * L Complex.I)
     let β : ℂ := (1 / 2 : ℂ) * (L 1 + Complex.I * L Complex.I)
@@ -905,6 +920,7 @@ private lemma linearMap_complex_det_eq_normSq_sub (L : ℂ →L[ℝ] ℂ) :
       Matrix.cons_val_one, Complex.coe_basisOneI_repr, ContinuousLinearMap.coe_coe, h1, hI,
       Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
       Complex.sub_re, Complex.sub_im, Complex.normSq_apply]; ring
+
 private lemma windingNumber_continuousLinearMap_circleMap (L : ℂ →L[ℝ] ℂ)
     (hdet : LinearMap.det L.toLinearMap ≠ 0) {r : ℝ} (hr : 0 < r) :
     TauCeti.Contour.windingNumber (fun θ ↦ L (circleMap 0 r θ)) 0 (2 * Real.pi) 0 =
@@ -979,6 +995,7 @@ private lemma windingNumber_continuousLinearMap_circleMap (L : ℂ →L[ℝ] ℂ
         (fun _ _ ↦ circleMap_ne_center hr.ne')
         ((Complex.continuous_deriv_circleMap 0 r).intervalIntegrable _ _))),
       TauCeti.Contour.windingNumber_circleMap_center_eq_one hr.ne']
+
 private lemma exists_lower_bound_and_circle_windingNumber_of_fderiv_det_ne_zero
     {U : Set ℂ} (hU : IsOpen U) {V : ℂ → ℂ} (hV : ContDiffOn ℝ 1 V U)
     {p : ℂ} (hpU : p ∈ U) (hp0 : V p = 0) (hdet : LinearMap.det (fderiv ℝ V p).toLinearMap ≠ 0) :

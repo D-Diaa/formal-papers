@@ -85,6 +85,7 @@ def IsUndominatedLiftingFnOn (a : ι → ℕ) (b : ℕ) (C : Finset ι) (g : ℝ
     ∀ g', PaperLib.Function.IsSuperadditiveOn g' (Set.Icc 0 (b : ℝ)) →
       (∀ z ∈ Set.Icc 0 (b : ℝ), g' z ≤ liftingFn a b C z) →
       (∀ z ∈ Set.Icc 0 (b : ℝ), g z ≤ g' z) → ∀ z ∈ D, g' z = g z
+
 lemma isUndominatedLiftingFnOn_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (g : ℝ → ℝ) (D : Set ℝ) :
     IsUndominatedLiftingFnOn a b C g D =
       (PaperLib.Function.IsSuperadditiveOn g (Set.Icc 0 (b : ℝ)) ∧
@@ -92,6 +93,7 @@ lemma isUndominatedLiftingFnOn_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (g
         PaperLib.Function.IsSuperadditiveOn g' (Set.Icc 0 (b : ℝ)) →
         (∀ z ∈ Set.Icc 0 (b : ℝ), g' z ≤ liftingFn a b C z) →
         (∀ z ∈ Set.Icc 0 (b : ℝ), g z ≤ g' z) → ∀ z ∈ D, g' z = g z) := by rfl
+
 @[simp, grind =] lemma isUndominatedLiftingFnOn_iff {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     {g : ℝ → ℝ} {D : Set ℝ} :
     IsUndominatedLiftingFnOn a b C g D ↔
@@ -100,13 +102,16 @@ lemma isUndominatedLiftingFnOn_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (g
         PaperLib.Function.IsSuperadditiveOn g' (Set.Icc 0 (b : ℝ)) →
         (∀ z ∈ Set.Icc 0 (b : ℝ), g' z ≤ liftingFn a b C z) →
         (∀ z ∈ Set.Icc 0 (b : ℝ), g z ≤ g' z) → ∀ z ∈ D, g' z = g z := by rfl
+
 lemma IsUndominatedLiftingFnOn.isSuperadditiveOn {a : ι → ℕ} {b : ℕ} {C : Finset ι} {g : ℝ → ℝ}
     {D : Set ℝ} (hg : IsUndominatedLiftingFnOn a b C g D) :
     PaperLib.Function.IsSuperadditiveOn g (Set.Icc 0 (b : ℝ)) :=
   (isUndominatedLiftingFnOn_iff.mp hg).1
+
 lemma IsUndominatedLiftingFnOn.le_liftingFn {a : ι → ℕ} {b : ℕ} {C : Finset ι} {g : ℝ → ℝ}
     {D : Set ℝ} (hg : IsUndominatedLiftingFnOn a b C g D) {z : ℝ} (hz : z ∈ Set.Icc 0 (b : ℝ)) :
     g z ≤ liftingFn a b C z := (isUndominatedLiftingFnOn_iff.mp hg).2.1 z hz
+
 lemma IsUndominatedLiftingFnOn.mono {a : ι → ℕ} {b : ℕ} {C : Finset ι} {g : ℝ → ℝ}
     {D₁ D₂ : Set ℝ} (hg : IsUndominatedLiftingFnOn a b C g D₂) (hD : D₁ ⊆ D₂) :
     IsUndominatedLiftingFnOn a b C g D₁ :=
@@ -116,9 +121,11 @@ lemma IsUndominatedLiftingFnOn.mono {a : ι → ℕ} {b : ℕ} {C : Finset ι} {
 /-- `g` is **undominated** for `(a, b, C)` if it is undominated on `[0, b]`. -/
 def IsUndominatedLiftingFn (a : ι → ℕ) (b : ℕ) (C : Finset ι) (g : ℝ → ℝ) : Prop :=
   IsUndominatedLiftingFnOn a b C g (Set.Icc 0 (b : ℝ))
+
 lemma isUndominatedLiftingFn_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (g : ℝ → ℝ) :
     IsUndominatedLiftingFn a b C g = IsUndominatedLiftingFnOn a b C g (Set.Icc 0 (b : ℝ)) := by
   rfl
+
 @[simp, grind =] lemma isUndominatedLiftingFn_iff {a : ι → ℕ} {b : ℕ} {C : Finset ι} {g : ℝ → ℝ} :
     IsUndominatedLiftingFn a b C g ↔ PaperLib.Function.IsSuperadditiveOn g (Set.Icc 0 (b : ℝ)) ∧
       (∀ z ∈ Set.Icc 0 (b : ℝ), g z ≤ liftingFn a b C z) ∧ ∀ g',
@@ -126,10 +133,12 @@ lemma isUndominatedLiftingFn_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (g :
       (∀ z ∈ Set.Icc 0 (b : ℝ), g' z ≤ liftingFn a b C z) →
       (∀ z ∈ Set.Icc 0 (b : ℝ), g z ≤ g' z) →
       ∀ z ∈ Set.Icc 0 (b : ℝ), g' z = g z := by rfl
+
 lemma IsUndominatedLiftingFn.isSuperadditiveOn {a : ι → ℕ} {b : ℕ} {C : Finset ι} {g : ℝ → ℝ}
     (hg : IsUndominatedLiftingFn a b C g) :
     PaperLib.Function.IsSuperadditiveOn g (Set.Icc 0 (b : ℝ)) :=
   (isUndominatedLiftingFn_iff.mp hg).1
+
 lemma IsUndominatedLiftingFn.le_liftingFn {a : ι → ℕ} {b : ℕ} {C : Finset ι} {g : ℝ → ℝ}
     (hg : IsUndominatedLiftingFn a b C g) {z : ℝ} (hz : z ∈ Set.Icc 0 (b : ℝ)) :
     g z ≤ liftingFn a b C z := (isUndominatedLiftingFn_iff.mp hg).2.1 z hz
@@ -141,24 +150,31 @@ variable {ι : Type*}
 /-- GNS overlap parameter $\rho_h = \max(0, a_{(h+1)} - (a_{(1)} - \lambda))$. -/
 noncomputable def guRho (a : ι → ℕ) (b : ℕ) (C : Finset ι) (h : ℕ) : ℝ :=
   max 0 ((sortedWeights a C h : ℝ) - ((sortedWeights a C 0 : ℝ) - coverExcess a b C))
+
 lemma guRho_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (h : ℕ) : guRho a b C h =
     max 0 ((sortedWeights a C h : ℝ) - ((sortedWeights a C 0 : ℝ) - coverExcess a b C)) := by rfl
+
 lemma guRho_nonneg (a : ι → ℕ) (b : ℕ) (C : Finset ι) (h : ℕ) : 0 ≤ guRho a b C h :=
   guRho_def a b C h ▸ le_max_left _ _
+
 theorem guRho_zero {a : ι → ℕ} {b : ℕ} {C : Finset ι} (hC : IsCover a b C) :
     guRho a b C 0 = coverExcess a b C := by
   rw [guRho_def, sub_sub_cancel]; exact max_eq_right (coverExcess_pos hC).le
+
 theorem guRho_antitone (a : ι → ℕ) (b : ℕ) (C : Finset ι) : Antitone (guRho a b C) :=
   fun _ _ hh ↦ guRho_def a b C _ ▸ guRho_def a b C _ ▸
     max_le_max_left 0 (sub_le_sub_right (Nat.cast_le.mpr (sortedWeights_antitone a C hh)) _)
+
 theorem guRho_le_sortedWeights [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) (h : ℕ) : guRho a b C h ≤ (sortedWeights a C h : ℝ) :=
   guRho_def a b C h ▸ max_le (Nat.cast_nonneg _)
     (by linarith [coverExcess_le_sortedWeights hC hC.nonempty.card_pos])
+
 theorem guRho_eq_zero_of_le [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) {h : ℕ} (hh : C.card ≤ h) : guRho a b C h = 0 :=
   le_antisymm (by simpa [sortedWeights_eq_zero_of_le a C hh] using guRho_le_sortedWeights hC h)
     (guRho_nonneg a b C h)
+
 private lemma guRho_eq_of_pos {a : ι → ℕ} {b : ℕ} {C : Finset ι} {h : ℕ}
     (hr : 0 < guRho a b C h) : guRho a b C h =
       (sortedWeights a C h : ℝ) - ((sortedWeights a C 0 : ℝ) - coverExcess a b C) := by
@@ -168,9 +184,11 @@ private lemma guRho_eq_of_pos {a : ι → ℕ} {b : ℕ} {C : Finset ι} {h : �
 noncomputable def flatInterval (a : ι → ℕ) (b : ℕ) (C : Finset ι) (h : ℕ) : Set ℝ :=
   Set.Ioc ((prefixSum a C h : ℝ) - coverExcess a b C + guRho a b C h)
     ((prefixSum a C (h + 1) : ℝ) - coverExcess a b C)
+
 lemma flatInterval_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (h : ℕ) :
     flatInterval a b C h = Set.Ioc ((prefixSum a C h : ℝ) - coverExcess a b C + guRho a b C h)
       ((prefixSum a C (h + 1) : ℝ) - coverExcess a b C) := by rfl
+
 @[simp, grind =] lemma mem_flatInterval_iff {a : ι → ℕ} {b : ℕ} {C : Finset ι} {h : ℕ} {z : ℝ} :
     z ∈ flatInterval a b C h ↔ (prefixSum a C h : ℝ) - coverExcess a b C + guRho a b C h < z ∧
       z ≤ (prefixSum a C (h + 1) : ℝ) - coverExcess a b C := by rfl
@@ -179,12 +197,15 @@ lemma flatInterval_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (h : ℕ) :
 noncomputable def slopedInterval (a : ι → ℕ) (b : ℕ) (C : Finset ι) (h : ℕ) : Set ℝ :=
   Set.Ioc ((prefixSum a C h : ℝ) - coverExcess a b C)
     ((prefixSum a C h : ℝ) - coverExcess a b C + guRho a b C h)
+
 lemma slopedInterval_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (h : ℕ) :
     slopedInterval a b C h = Set.Ioc ((prefixSum a C h : ℝ) - coverExcess a b C)
       ((prefixSum a C h : ℝ) - coverExcess a b C + guRho a b C h) := by rfl
+
 @[simp, grind =] lemma mem_slopedInterval_iff {a : ι → ℕ} {b : ℕ} {C : Finset ι} {h : ℕ} {z : ℝ} :
     z ∈ slopedInterval a b C h ↔ (prefixSum a C h : ℝ) - coverExcess a b C < z ∧
       z ≤ (prefixSum a C h : ℝ) - coverExcess a b C + guRho a b C h := by rfl
+
 theorem slopedInterval_nonempty_iff {a : ι → ℕ} {b : ℕ} {C : Finset ι} {h : ℕ} :
     (slopedInterval a b C h).Nonempty ↔ 0 < guRho a b C h := by
   rw [slopedInterval_def, Set.nonempty_Ioc]; constructor <;> intro <;> linarith
@@ -193,6 +214,7 @@ theorem flatInterval_subset_Ioc_balas (a : ι → ℕ) (b : ℕ) (C : Finset ι)
     flatInterval a b C h ⊆ Set.Ioc ((prefixSum a C h : ℝ) - coverExcess a b C)
       ((prefixSum a C (h + 1) : ℝ) - coverExcess a b C) :=
   fun _ hz ↦ ⟨lt_of_le_of_lt (le_add_of_nonneg_right (guRho_nonneg a b C h)) hz.1, hz.2⟩
+
 theorem slopedInterval_subset_Ioc_balas [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) (h : ℕ) : slopedInterval a b C h ⊆ Set.Ioc
       ((prefixSum a C h : ℝ) - coverExcess a b C)
@@ -208,6 +230,7 @@ private lemma balas_Ioc_subset_Ioc [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {
     simpa [prefixSum_succ, prefixSum_zero] using Nat.cast_le (α := ℝ).mpr (prefixSum_mono a C h1)
   have h0 := coverExcess_le_sortedWeights hC hC.nonempty.card_pos; rw [coverExcess_def] at h0 hz
   exact ⟨by linarith [hz.1], by linarith [hz.2, Nat.cast_le (α := ℝ).mpr (prefixSum_mono a C hh)]⟩
+
 theorem flatInterval_subset_Ioc [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) {h : ℕ} (hh : h < C.card) :
     flatInterval a b C h ⊆ Set.Ioc 0 (b : ℝ) := by
@@ -217,13 +240,16 @@ theorem flatInterval_subset_Ioc [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C :
         guRho_zero hC.isCover, neg_add_cancel, coverExcess_def] at hz
       exact ⟨hz.1, by linarith [Nat.cast_le (α := ℝ).mpr (prefixSum_mono a C hh), hz.2]⟩
   · exact (flatInterval_subset_Ioc_balas a b C h).trans (balas_Ioc_subset_Ioc hC hpos hh)
+
 theorem slopedInterval_subset_Ioc [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) {h : ℕ} (h1 : 1 ≤ h) (hh : h < C.card) :
     slopedInterval a b C h ⊆ Set.Ioc 0 (b : ℝ) :=
   (slopedInterval_subset_Ioc_balas hC h).trans (balas_Ioc_subset_Ioc hC h1 hh)
+
 theorem sortedWeights_pos_of_mem [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) {k : ℕ} (hk : k < C.card) : 0 < sortedWeights a C k :=
   Nat.cast_pos.mp ((coverExcess_pos hC.isCover).trans_le (coverExcess_le_sortedWeights hC hk))
+
 theorem prefixSum_strictMonoOn [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) : StrictMonoOn (prefixSum a C) (Set.Iic C.card) :=
   fun _ _ _ hh₂ hlt ↦ have := sortedWeights_pos_of_mem hC (lt_of_lt_of_le hlt hh₂)
@@ -235,17 +261,20 @@ private lemma disjoint_balas_Ioc (a : ι → ℕ) (b : ℕ) (C : Finset ι) {h�
       (Set.Ioc ((prefixSum a C h₂ : ℝ) - coverExcess a b C)
         ((prefixSum a C (h₂ + 1) : ℝ) - coverExcess a b C)) := Set.disjoint_left.mpr fun _ h1 h2 ↦
   by linarith [Nat.cast_le (α := ℝ).mpr (prefixSum_mono a C hlt), h1.2, h2.1]
+
 theorem flatInterval_disjoint_flatInterval (a : ι → ℕ) (b : ℕ) (C : Finset ι) {h₁ h₂ : ℕ}
     (hne : h₁ ≠ h₂) : Disjoint (flatInterval a b C h₁) (flatInterval a b C h₂) := by
   wlog hlt : h₁ < h₂; · exact (this a b C hne.symm (by omega)).symm
   exact (disjoint_balas_Ioc a b C hlt).mono
     (flatInterval_subset_Ioc_balas _ _ _ _) (flatInterval_subset_Ioc_balas _ _ _ _)
+
 theorem slopedInterval_disjoint_slopedInterval [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) {h₁ h₂ : ℕ} (hne : h₁ ≠ h₂) :
     Disjoint (slopedInterval a b C h₁) (slopedInterval a b C h₂) := by
   wlog hlt : h₁ < h₂; · exact (this hC hne.symm (by omega)).symm
   exact (disjoint_balas_Ioc a b C hlt).mono
     (slopedInterval_subset_Ioc_balas hC _) (slopedInterval_subset_Ioc_balas hC _)
+
 theorem flatInterval_disjoint_slopedInterval [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) (h₁ h₂ : ℕ) :
     Disjoint (flatInterval a b C h₁) (slopedInterval a b C h₂) := by
@@ -318,6 +347,7 @@ noncomputable def gnsLiftingFn (a : ι → ℕ) (b : ℕ) (C : Finset ι) (w : �
     @dite ℝ (∃ h ∈ Finset.Ico 1 C.card, z ∈ slopedInterval a b C h) (Classical.propDecidable _)
       (fun hs ↦ (hs.choose : ℝ) - w ((prefixSum a C hs.choose : ℝ) - coverExcess a b C +
         guRho a b C hs.choose - z)) fun _ ↦ liftingFn a b C z)
+
 lemma gnsLiftingFn_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (w : ℝ → ℝ) (z : ℝ) :
     gnsLiftingFn a b C w z = @ite ℝ (z ≤ 0) (Classical.propDecidable _) 0 (@dite ℝ
       (∃ h ∈ Finset.range C.card, z ∈ flatInterval a b C h) (Classical.propDecidable _)
@@ -325,9 +355,11 @@ lemma gnsLiftingFn_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (w : ℝ → �
         z ∈ slopedInterval a b C h) (Classical.propDecidable _) (fun hs ↦ (hs.choose : ℝ) -
           w ((prefixSum a C hs.choose : ℝ) - coverExcess a b C + guRho a b C hs.choose - z))
       fun _ ↦ liftingFn a b C z) := by rfl
+
 lemma gnsLiftingFn_eq_zero_of_nonpos (a : ι → ℕ) (b : ℕ) (C : Finset ι) (w : ℝ → ℝ)
     {z : ℝ} (hz : z ≤ 0) : gnsLiftingFn a b C w z = 0 :=
   gnsLiftingFn_def a b C w z ▸ ite_eq_left_iff.mpr fun h ↦ absurd hz h
+
 @[simp] lemma gnsLiftingFn_zero (a : ι → ℕ) (b : ℕ) (C : Finset ι) (w : ℝ → ℝ) :
     gnsLiftingFn a b C w 0 = 0 := gnsLiftingFn_eq_zero_of_nonpos a b C w le_rfl
 
@@ -397,13 +429,17 @@ variable {ι : Type*}
 
 /-- Prefix sum $M_h = \sum_{i < h} (u_i + v_i)$ for a generalized step-interval sequence. -/
 def stepPrefixSum (u v : ℕ → ℝ) (h : ℕ) : ℝ := ∑ i ∈ Finset.range h, (u i + v i)
+
 lemma stepPrefixSum_def (u v : ℕ → ℝ) (h : ℕ) :
     stepPrefixSum u v h = ∑ i ∈ Finset.range h, (u i + v i) := by rfl
+
 @[simp] lemma stepPrefixSum_zero (u v : ℕ → ℝ) : stepPrefixSum u v 0 = 0 := by
   rw [stepPrefixSum_def, Finset.range_zero, Finset.sum_empty]
+
 lemma stepPrefixSum_succ (u v : ℕ → ℝ) (h : ℕ) :
     stepPrefixSum u v (h + 1) = stepPrefixSum u v h + u h + v h := by
   rw [stepPrefixSum_def, Finset.sum_range_succ, stepPrefixSum_def, add_assoc]
+
 lemma stepPrefixSum_mono {u v : ℕ → ℝ} (huv : ∀ i, 0 ≤ u i + v i) :
     Monotone (stepPrefixSum u v) := fun _ _ hh ↦ stepPrefixSum_def u v _ ▸
   stepPrefixSum_def u v _ ▸ Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hh)
@@ -417,6 +453,7 @@ noncomputable def stepLiftingFn (N : ℕ) (u v : ℕ → ℝ) (w : ℝ → ℝ) 
       z ∈ Set.Ioc (stepPrefixSum u v (h - 1) + u (h - 1)) (stepPrefixSum u v h))
       (Classical.propDecidable _) (fun hs ↦ (hs.choose : ℝ) - w (stepPrefixSum u v hs.choose - z))
       fun _ ↦ 0)
+
 lemma stepLiftingFn_def (N : ℕ) (u v : ℕ → ℝ) (w : ℝ → ℝ) (z : ℝ) :
     stepLiftingFn N u v w z = @ite ℝ (z ≤ 0) (Classical.propDecidable _) 0 (@dite ℝ
       (∃ h ∈ Finset.range N, z ∈ Set.Ioc (stepPrefixSum u v h) (stepPrefixSum u v h + u h))
@@ -424,15 +461,18 @@ lemma stepLiftingFn_def (N : ℕ) (u v : ℕ → ℝ) (w : ℝ → ℝ) (z : ℝ
         (∃ h ∈ Finset.Ico 1 N, z ∈ Set.Ioc (stepPrefixSum u v (h - 1) + u (h - 1))
           (stepPrefixSum u v h)) (Classical.propDecidable _)
         (fun hs ↦ (hs.choose : ℝ) - w (stepPrefixSum u v hs.choose - z)) fun _ ↦ 0) := by rfl
+
 lemma stepLiftingFn_eq_zero_of_nonpos (N : ℕ) (u v : ℕ → ℝ) (w : ℝ → ℝ) {z : ℝ} (hz : z ≤ 0) :
     stepLiftingFn N u v w z = 0 :=
   stepLiftingFn_def N u v w z ▸ ite_eq_left_iff.mpr fun h ↦ absurd hz h
+
 @[simp] lemma stepLiftingFn_zero (N : ℕ) (u v : ℕ → ℝ) (w : ℝ → ℝ) :
     stepLiftingFn N u v w 0 = 0 := stepLiftingFn_eq_zero_of_nonpos N u v w le_rfl
 
 private lemma stepPrefixSum_nonneg {u v : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
     (h : ℕ) : 0 ≤ stepPrefixSum u v h :=
   stepPrefixSum_zero u v ▸ stepPrefixSum_mono (fun i ↦ add_nonneg (hu i) (hv i)) (Nat.zero_le h)
+
 private lemma step_flat_disjoint {u v : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
     {h₁ h₂ : ℕ} (hne : h₁ ≠ h₂) : Disjoint (Set.Ioc (stepPrefixSum u v h₁)
       (stepPrefixSum u v h₁ + u h₁))
@@ -441,6 +481,7 @@ private lemma step_flat_disjoint {u v : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) (hv
   exact Set.disjoint_left.mpr fun _ a b ↦ by
     have hm := stepPrefixSum_mono (fun i ↦ add_nonneg (hu i) (hv i)) hlt
     rw [stepPrefixSum_succ] at hm; linarith [a.2, b.1, hv h₁]
+
 private lemma step_sloped_disjoint {u v : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
     {h₁ h₂ : ℕ} (h1 : 1 ≤ h₁) (h2 : 1 ≤ h₂) (hne : h₁ ≠ h₂) :
     Disjoint (Set.Ioc (stepPrefixSum u v (h₁ - 1) + u (h₁ - 1)) (stepPrefixSum u v h₁))
@@ -449,6 +490,7 @@ private lemma step_sloped_disjoint {u v : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) (
   exact Set.disjoint_left.mpr fun _ a b ↦ by
     have hm := stepPrefixSum_mono (fun i ↦ add_nonneg (hu i) (hv i)) (show h₁ ≤ h₂ - 1 by omega)
     linarith [a.2, b.1, hu (h₂ - 1)]
+
 private lemma step_flat_sloped_disjoint {u v : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
     {h₁ h₂ : ℕ} (h2 : 1 ≤ h₂) : Disjoint (Set.Ioc (stepPrefixSum u v h₁)
       (stepPrefixSum u v h₁ + u h₁))
@@ -468,6 +510,7 @@ theorem stepLiftingFn_eq_of_mem_flat {N : ℕ} {u v : ℕ → ℝ} (hu : ∀ i, 
     (fun k ↦ Set.Ioc (stepPrefixSum u v (k - 1) + u (k - 1)) (stepPrefixSum u v k))
     (fun k ↦ (k : ℝ) - w (stepPrefixSum u v k - z)) 0
     (lt_of_le_of_lt (stepPrefixSum_nonneg hu hv h) hz.1) (step_flat_disjoint hu hv) hh hz
+
 theorem stepLiftingFn_eq_of_mem_sloped {N : ℕ} {u v : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i)
     (hv : ∀ i, 0 ≤ v i) (w : ℝ → ℝ) {h : ℕ} (h1 : 1 ≤ h) (hh : h < N) {z : ℝ}
     (hz : z ∈ Set.Ioc (stepPrefixSum u v (h - 1) + u (h - 1)) (stepPrefixSum u v h)) :
@@ -483,6 +526,7 @@ private lemma step_sloped_arg_mem {u v : ℕ → ℝ} (hv_anti : Antitone v) {h 
     stepPrefixSum u v h - z ∈ Set.Ico 0 (v 0) := by
   have hm := stepPrefixSum_succ u v (h - 1); rw [show h - 1 + 1 = h by omega] at hm
   exact ⟨sub_nonneg.mpr hz.2, by linarith [hz.1, hv_anti (Nat.zero_le (h - 1))]⟩
+
 private lemma le_stepLiftingFn_of_lt {N : ℕ} (hN : 1 ≤ N) {u v : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i)
     (hv : ∀ i, 0 ≤ v i) (hv_anti : Antitone v) {w : ℝ → ℝ} (hw : ∀ x ∈ Set.Ico 0 (v 0), w x ≤ 1)
     {k : ℕ} {z : ℝ} (hzl : stepPrefixSum u v k < z)
@@ -497,11 +541,13 @@ private lemma le_stepLiftingFn_of_lt {N : ℕ} (hN : 1 ≤ N) {u v : ℕ → ℝ
     have : (k : ℝ) + 1 ≤ r := by
       exact_mod_cast Nat.lt_of_not_le fun hle ↦ by linarith [hM hle, hr.2]
     linarith [hw _ (step_sloped_arg_mem hv_anti hr1 hr)]
+
 private lemma stepPrefixSum_add_le {u v : ℕ → ℝ} (hu_anti : Antitone u) (hv_anti : Antitone v)
     (a b : ℕ) : stepPrefixSum u v (a + b) ≤ stepPrefixSum u v a + stepPrefixSum u v b := by
   rw [stepPrefixSum_def, Finset.sum_range_add, stepPrefixSum_def, stepPrefixSum_def]
   exact add_le_add_right (Finset.sum_le_sum fun i _ ↦
     add_le_add (hu_anti (Nat.le_add_left i a)) (hv_anti (Nat.le_add_left i a))) _
+
 private lemma stepPrefixSum_add_sub_le {u v : ℕ → ℝ} (hu_anti : Antitone u) (hv_anti : Antitone v)
     {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     stepPrefixSum u v (a + b - 1) + u 0 + v 0 ≤ stepPrefixSum u v a + stepPrefixSum u v b := by
@@ -649,6 +695,7 @@ theorem gnsLiftingFn_eq_stepLiftingFn [DecidableEq ι] {a : ι → ℕ} {b : ℕ
 /-- Standard GNS linear weight $w_{\mathrm{GNS}}(x) = x / \rho_1$. -/
 noncomputable def gnsStandardWeight (a : ι → ℕ) (b : ℕ) (C : Finset ι) (x : ℝ) : ℝ :=
   x / guRho a b C 1
+
 lemma gnsStandardWeight_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (x : ℝ) :
     gnsStandardWeight a b C x = x / guRho a b C 1 := by rfl
 

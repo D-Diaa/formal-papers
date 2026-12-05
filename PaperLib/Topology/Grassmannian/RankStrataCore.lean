@@ -68,10 +68,12 @@ theorem rankStratum_def {k d : ℕ} (W : Submodule ℝ (EuclideanSpace ℝ (Fin 
     V ∈ rankStratum W j ↔ Module.finrank ℝ
         (LinearMap.range ((starProjectionMap (ofWithGap V)).toLinearMap.domRestrict W)) = j :=
   Iff.rfl
+
 private noncomputable def restrictedSubmoduleProj {d : ℕ}
     (U₁ U₂ : Submodule ℝ (EuclideanSpace ℝ (Fin d))) : U₁ →ₗ[ℝ] U₂ where
   toFun u := ⟨U₂.starProjection u.1, Submodule.starProjection_apply_mem _ _⟩
   map_add' _ _ := Subtype.ext (map_add _ _ _); map_smul' _ _ := Subtype.ext (map_smul _ _ _)
+
 private lemma finrank_range_restrictedSubmoduleProj {d : ℕ}
     (U₁ U₂ : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
     Module.finrank ℝ (LinearMap.range (restrictedSubmoduleProj U₁ U₂)) =
@@ -84,6 +86,7 @@ private lemma finrank_range_restrictedSubmoduleProj {d : ℕ}
   exact (Submodule.equivMapOfInjective U₂.subtype (Submodule.injective_subtype U₂)
     (LinearMap.range (restrictedSubmoduleProj U₁ U₂))).finrank_eq.trans
     (congrArg (fun S : Submodule ℝ _ ↦ Module.finrank ℝ S) hrange)
+
 private lemma finrank_ker_restrictedSubmoduleProj {d : ℕ}
     (U₁ U₂ : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
     Module.finrank ℝ (LinearMap.ker (restrictedSubmoduleProj U₁ U₂)) =
@@ -98,6 +101,7 @@ private lemma finrank_ker_restrictedSubmoduleProj {d : ℕ}
   exact (Submodule.equivMapOfInjective U₁.subtype (Submodule.injective_subtype U₁)
     (LinearMap.ker (restrictedSubmoduleProj U₁ U₂))).finrank_eq.trans
     (congrArg (fun S : Submodule ℝ _ ↦ Module.finrank ℝ S) hker)
+
 private lemma ker_restrictedSubmoduleProj_eq_orthogonal_range {d : ℕ}
     (U₁ U₂ : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
     LinearMap.ker (restrictedSubmoduleProj U₁ U₂) =
@@ -193,6 +197,7 @@ private noncomputable def withGapOfSubmodule {k d : ℕ}
   toWithGap ⟨U.comap (WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).symm.toLinearMap, by
     rw [Submodule.comap_equiv_eq_map_symm, LinearEquiv.symm_symm]
     exact ((WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).finrank_map_eq U).trans hU⟩
+
 private lemma toEuclidean_ofWithGap_withGapOfSubmodule {k d : ℕ}
     (U : Submodule ℝ (EuclideanSpace ℝ (Fin d))) (hU : Module.finrank ℝ U = k) :
     (ofWithGap (withGapOfSubmodule U hU)).toEuclidean = U := by
@@ -304,6 +309,7 @@ section IsometricActionSmooth
   have h1 : (withGapMapLinearIsometryEquiv L).symm x =
       (ofWithGap.trans ((mapLinearIsometryEquiv L).toEquiv.trans toWithGap)).symm x := rfl
   rw [h1, Equiv.symm_trans_apply, Equiv.symm_trans_apply]; ext i; simp
+
 private lemma contDiff_finset_prod_aux {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {ι : Type*} (s : Finset ι) {f : ι → E → ℝ} (hf : ∀ i ∈ s, ContDiff ℝ ⊤ (f i)) :
     ContDiff ℝ ⊤ (fun x ↦ ∏ i ∈ s, f i x) := by
@@ -313,6 +319,7 @@ private lemma contDiff_finset_prod_aux {E : Type*} [NormedAddCommGroup E] [Norme
   | insert a s ha ih =>
     simp only [Finset.prod_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).mul (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma contDiff_matrix_det_aux {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {r : ℕ} (M : E → Matrix (Fin r) (Fin r) ℝ) (hM : ∀ i j, ContDiff ℝ ⊤ (fun x ↦ M x i j)) :
     ContDiff ℝ ⊤ (fun x ↦ (M x).det) := by
@@ -321,6 +328,7 @@ private lemma contDiff_matrix_det_aux {E : Type*} [NormedAddCommGroup E] [Normed
     ext x; simp [Matrix.det_apply, Units.smul_def, zsmul_eq_mul]]
   exact ContDiff.sum fun σ _ ↦
     contDiff_const.mul (contDiff_finset_prod_aux Finset.univ fun i _ ↦ hM (σ i) i)
+
 private lemma contDiff_matrix_adjugate_entry_aux {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {r : ℕ} (M : E → Matrix (Fin r) (Fin r) ℝ)
     (hM : ∀ i j, ContDiff ℝ ⊤ (fun x ↦ M x i j)) (a b : Fin r) :
@@ -334,21 +342,25 @@ private lemma contDiff_matrix_adjugate_entry_aux {E : Type*} [NormedAddCommGroup
   · rw [show (fun x : E ↦ ((M x).updateRow b (Pi.single a (1 : ℝ))) i j) =
         fun x ↦ M x i j from funext fun _ ↦ by simp [Matrix.updateRow_ne hib]]
     exact hM i j
+
 private noncomputable def isomCoordLinearEquiv {N : ℕ}
     (L : EuclideanSpace ℝ (Fin N) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin N)) :
     (Fin N → ℝ) ≃ₗ[ℝ] (Fin N → ℝ) :=
   (WithLp.linearEquiv 2 ℝ (Fin N → ℝ)).symm.trans
     (L.toLinearEquiv.trans (WithLp.linearEquiv 2 ℝ (Fin N → ℝ)))
+
 private noncomputable def isomTransTopBlock {r q : ℕ}
     (L : EuclideanSpace ℝ (Fin (r + q)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (r + q)))
     (σ τ : Equiv.Perm (Fin (r + q))) (X : Matrix (Fin r) (Fin q) ℝ) : Matrix (Fin r) (Fin r) ℝ :=
   Matrix.of fun i j ↦
     isomCoordLinearEquiv L (permLinearEquiv ℝ σ ((graphFrame X).1 i)) (τ (Fin.castAdd q j))
+
 private noncomputable def isomTransBotBlock {r q : ℕ}
     (L : EuclideanSpace ℝ (Fin (r + q)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (r + q)))
     (σ τ : Equiv.Perm (Fin (r + q))) (X : Matrix (Fin r) (Fin q) ℝ) : Matrix (Fin r) (Fin q) ℝ :=
   Matrix.of fun i k ↦
     isomCoordLinearEquiv L (permLinearEquiv ℝ σ ((graphFrame X).1 i)) (τ (Fin.natAdd r k))
+
 private lemma contDiff_isomFrame_entry {r q : ℕ}
     (L : EuclideanSpace ℝ (Fin (r + q)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (r + q)))
     (σ : Equiv.Perm (Fin (r + q))) (i : Fin r) (m : Fin (r + q)) :
@@ -370,6 +382,7 @@ private lemma contDiff_isomFrame_entry {r q : ℕ}
     change eL ((graphFrame ((frobeniusLinearIsometryEquiv r q).symm u)).1 i) m = _
     rw [hrow, map_add, Pi.add_apply]; rfl]
   exact contDiff_const.add (LinearMap.proj m ∘ₗ eL ∘ₗ rowLin).toContinuousLinearMap.contDiff
+
 private lemma isom_transition_formula {r q : ℕ}
     (L : EuclideanSpace ℝ (Fin (r + q)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (r + q)))
     (σ τ : Equiv.Perm (Fin (r + q))) {u : EuclideanSpace ℝ (Fin (r * q))}
@@ -400,6 +413,7 @@ private lemma isom_transition_formula {r q : ℕ}
   rw [withGapPermGraphChart_symm_apply, withGapMapLinearIsometryEquiv_apply,
     ofWithGap_toWithGap, withGapPermGraphChart_apply, ofWithGap_toWithGap, ← hf_span,
     permGraphChart_frameSpan τ f (hB.symm ▸ hunit), hB, hC]
+
 private lemma contDiffOn_isom_chart_trans {r q : ℕ}
     (L : EuclideanSpace ℝ (Fin (r + q)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (r + q)))
     (σ τ : Equiv.Perm (Fin (r + q))) : ContDiffOn ℝ ⊤
@@ -469,6 +483,7 @@ section AdaptedPivotChart
 
 private lemma hkd_of_feasible {k d q j : ℕ} (hfeas : q + k - d ≤ j ∧ j ≤ min q k) : k ≤ d := by
   have hj_le_q : j ≤ q := (le_min_iff.mp hfeas.2).1; omega
+
 private lemma mem_maxAtlas_conj_ball {k d : ℕ} (hkd : k ≤ d)
     (L : EuclideanSpace ℝ (Fin (k + (d - k))) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (k + (d - k))))
     (u₀ : EuclideanSpace ℝ (Fin (k * (d - k)))) :
@@ -505,10 +520,12 @@ private lemma mem_maxAtlas_conj_ball {k d : ℕ} (hkd : k ≤ d)
   · change e (e.symm ((withGapMapLinearIsometryEquiv L).symm ((withGapPermGraphChart 1).symm u))) =
       (withGapMapLinearIsometryEquiv L).symm ((withGapPermGraphChart 1).symm u)
     rw [e.apply_symm_apply]
+
 private lemma contDiffOn_of_contMDiffOn_eucl {n : ℕ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {s : Set (EuclideanSpace ℝ (Fin n))}
     (hf : ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ⊤ f s) :
     ContDiffOn ℝ ⊤ f s := by simpa using (contMDiffOn_iff.mp hf).2
+
 private lemma contDiffOn_trans_coordCharts {k d : ℕ} (hkd : k ≤ d)
     {ψ : OpenPartialHomeomorph (WithGap ℝ k d) (EuclideanSpace ℝ (Fin (k * (d - k))))}
     (hmax : (withGapIsometryEquivOfLe hkd).symm.toHomeomorph.transOpenPartialHomeomorph ψ ∈
@@ -539,6 +556,7 @@ private lemma contDiffOn_trans_coordCharts {k d : ℕ} (hkd : k ≤ d)
       ((withGapCoordChart hkd σ).target ∩ (withGapCoordChart hkd σ).symm ⁻¹' ψ.source) := by
     rw [withGapCoordChart_def]; rfl
   rw [hfn1, hset1] at h1; rw [hfn2, hset2] at h2; exact ⟨h1, h2⟩
+
 private lemma finrank_subspace_orth_compl {d : ℕ}
     (U A : Submodule ℝ (EuclideanSpace ℝ (Fin d))) (hAU : A ≤ U) :
     Module.finrank ℝ ↥(U ⊓ Aᗮ) = Module.finrank ℝ U - Module.finrank ℝ A := by
@@ -557,14 +575,17 @@ private lemma finrank_subspace_orth_compl {d : ℕ}
     (Submodule.equivMapOfInjective U.subtype (Submodule.injective_subtype U) A'ᗮ).finrank_eq.trans
       (congrArg (fun S : Submodule ℝ _ ↦ Module.finrank ℝ S) hmapOrth)
   have hsum := Submodule.finrank_add_finrank_orthogonal A'; omega
+
 private lemma permGraph_one_eq_graph_real {r q : ℕ} (Y : Matrix (Fin r) (Fin q) ℝ) :
     permGraph (1 : Equiv.Perm (Fin (r + q))) Y = graph Y := by
   apply toEuclidean_injective; ext u
   rw [permGraph_def, mem_toEuclidean, mem_permEquiv_iff, mem_toEuclidean]; simp
+
 private lemma mem_toEuclidean_graph_iff {r q : ℕ} (Y : Matrix (Fin r) (Fin q) ℝ)
     (z : EuclideanSpace ℝ (Fin (r + q))) : z ∈ (graph Y).toEuclidean ↔
       ∀ l : Fin q, z.ofLp (Fin.natAdd r l) = ∑ i : Fin r, z.ofLp (Fin.castAdd q i) * Y i l := by
   rw [mem_toEuclidean, mem_graph_iff, funext_iff]; rfl
+
 private lemma mem_orthogonal_toEuclidean_graph_iff {r q : ℕ} (Y : Matrix (Fin r) (Fin q) ℝ)
     (w : EuclideanSpace ℝ (Fin (r + q))) : w ∈ (graph Y).toEuclideanᗮ ↔
       ∀ i : Fin r, w.ofLp (Fin.castAdd q i) = - ∑ l : Fin q, Y i l * w.ofLp (Fin.natAdd r l) := by
@@ -593,13 +614,16 @@ private lemma mem_orthogonal_toEuclidean_graph_iff {r q : ℕ} (Y : Matrix (Fin 
         _ = ∑ i : Fin r, ∑ l : Fin q,
               z.ofLp (Fin.castAdd q i) * (Y i l * w.ofLp (Fin.natAdd r l)) := Finset.sum_comm
     linarith
+
 private def pivotZeroIndices (j a k m : ℕ) : Set (Fin (k * m)) :=
   {idx | j ≤ ((finProdFinEquiv.symm idx).1 : ℕ) ∧ ((finProdFinEquiv.symm idx).2 : ℕ) < a}
+
 private def pivotFlatSubspace (j a k m : ℕ) : Submodule ℝ (EuclideanSpace ℝ (Fin (k * m))) where
   carrier := {u | ∀ idx ∈ pivotZeroIndices j a k m, u.ofLp idx = 0}
   add_mem' hu hv idx hidx := by simp [hu idx hidx, hv idx hidx]
   zero_mem' _ _ := rfl
   smul_mem' c _ hu idx hidx := by simp [hu idx hidx]
+
 private lemma finrank_pivotFlatSubspace {j a k m : ℕ} (hj : j ≤ k) (ha : a ≤ m) :
     Module.finrank ℝ (pivotFlatSubspace j a k m) = k * m - a * (k - j) := by
   let S : Finset (Fin (k * m)) := Finset.univ.filter fun idx ↦
@@ -648,6 +672,7 @@ private lemma finrank_pivotFlatSubspace {j a k m : ℕ} (hj : j ≤ k) (ha : a �
   have hpart := Finset.card_sdiff_add_card_eq_card (Finset.subset_univ S)
   rw [Finset.card_univ, Fintype.card_fin, hcard_compl, Nat.mul_comm] at hpart
   rw [← hspan, finrank_span_eq_card hb_orth.linearIndependent, Fintype.card_coe]; omega
+
 private lemma orth_basis_isom_of_orthonormal {d : ℕ} {e : Fin d → EuclideanSpace ℝ (Fin d)}
     (he : Orthonormal ℝ e) : ∃ Q : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d),
       (∀ (x : EuclideanSpace ℝ (Fin d)) (i : Fin d), (Q.symm x).ofLp i = ⟪e i, x⟫_ℝ) ∧
@@ -668,6 +693,7 @@ private lemma orth_basis_isom_of_orthonormal {d : ℕ} {e : Fin d → EuclideanS
   · have hd0 : d = 0 := by omega
     subst hd0
     exact ⟨LinearIsometryEquiv.refl ℝ _, fun _ i ↦ Fin.elim0 i, fun y ↦ by ext i; exact Fin.elim0 i⟩
+
 private lemma ker_mulVecLin_eq_zero_iff {c a : ℕ} (M : Matrix (Fin c) (Fin a) ℝ) :
     Module.finrank ℝ (LinearMap.ker M.mulVecLin) = a ↔ M = 0 := by
   have hY_rn := M.mulVecLin.finrank_range_add_finrank_ker

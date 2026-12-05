@@ -279,6 +279,7 @@ private lemma fourier_apply_neg_eq (k : ℤ) (x : AddCircle T) :
 @[simp, grind =] theorem circleDirichletKernel_im (N : ℕ) (x : AddCircle T) :
     (circleDirichletKernel N x).im = 0 :=
   Complex.conj_eq_iff_im.mp (conj_circleDirichletKernel N x)
+
 /-- Coercion of the real part of `AddCircle.circleDirichletKernel` recovers the kernel value. -/
 theorem ofReal_re_circleDirichletKernel (N : ℕ) (x : AddCircle T) :
     ((circleDirichletKernel N x).re : ℂ) = circleDirichletKernel N x :=
@@ -305,6 +306,7 @@ theorem ofReal_re_circleDirichletKernel (N : ℕ) (x : AddCircle T) :
 @[simp, grind =] theorem circleFejerKernel_im (N : ℕ) (x : AddCircle T) :
     (circleFejerKernel N x).im = 0 :=
   Complex.conj_eq_iff_im.mp (conj_circleFejerKernel N x)
+
 /-- Coercion of the real part of `AddCircle.circleFejerKernel` recovers the kernel value. -/
 theorem ofReal_re_circleFejerKernel (N : ℕ) (x : AddCircle T) :
     ((circleFejerKernel N x).re : ℂ) = circleFejerKernel N x :=
@@ -342,6 +344,7 @@ theorem summable_circlePoissonKernel_term {r : ℝ} (hr : |r| < 1) (x : AddCircl
 @[simp, grind =] theorem circlePoissonKernel_im (r : ℝ) (x : AddCircle T) :
     (circlePoissonKernel r x).im = 0 :=
   Complex.conj_eq_iff_im.mp (conj_circlePoissonKernel r x)
+
 /-- Coercion of the real part of `AddCircle.circlePoissonKernel` recovers the kernel value. -/
 theorem ofReal_re_circlePoissonKernel (r : ℝ) (x : AddCircle T) :
     ((circlePoissonKernel r x).re : ℂ) = circlePoissonKernel r x :=

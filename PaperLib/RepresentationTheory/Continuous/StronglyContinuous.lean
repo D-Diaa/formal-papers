@@ -664,6 +664,7 @@ namespace CantorSignShiftGroup
 
 /-- Sign projection of `CantorSignShiftGroup.mk`. -/
 @[simp] lemma mk_sign (sign : ℤ → Bool) (shift : ℤ) : (mk sign shift).sign = sign := rfl
+
 /-- Shift projection of `CantorSignShiftGroup.mk`. -/
 @[simp] lemma mk_shift (sign : ℤ → Bool) (shift : ℤ) : (mk sign shift).shift = shift := rfl
 
@@ -680,17 +681,22 @@ instance instInv : Inv CantorSignShiftGroup where
 
 /-- Sign coordinate of `1 : CantorSignShiftGroup`. -/
 @[simp, grind =] lemma one_sign (n : ℤ) : (1 : CantorSignShiftGroup).sign n = false := rfl
+
 /-- Shift coordinate of `1 : CantorSignShiftGroup`. -/
 @[simp, grind =] lemma one_shift : (1 : CantorSignShiftGroup).shift = 0 := rfl
+
 /-- Sign coordinate of a product in `CantorSignShiftGroup`. -/
 @[simp, grind =] lemma mul_sign (g h : CantorSignShiftGroup) (n : ℤ) :
     (g * h).sign n = bne (g.sign n) (h.sign (n - g.shift)) := rfl
+
 /-- Shift coordinate of a product in `CantorSignShiftGroup`. -/
 @[simp, grind =] lemma mul_shift (g h : CantorSignShiftGroup) :
     (g * h).shift = g.shift + h.shift := rfl
+
 /-- Sign coordinate of an inverse in `CantorSignShiftGroup`. -/
 @[simp, grind =] lemma inv_sign (g : CantorSignShiftGroup) (n : ℤ) :
     g⁻¹.sign n = g.sign (n + g.shift) := rfl
+
 /-- Shift coordinate of an inverse in `CantorSignShiftGroup`. -/
 @[simp, grind =] lemma inv_shift (g : CantorSignShiftGroup) : g⁻¹.shift = -g.shift := rfl
 

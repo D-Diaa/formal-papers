@@ -110,15 +110,19 @@ variable {n : ℕ} {w : Fin n → ℝ} {Lhat Lhat' : ℝ} {f : Fin n → H → �
 
 /-- Nonnegativity of the weighted average smoothness constant. -/
 theorem IsWeightedAverageSmooth.nonneg (h : IsWeightedAverageSmooth w Lhat f g) : 0 ≤ Lhat := h.1
+
 /-- Nonnegativity of each weight in `IsWeightedAverageSmooth`. -/
 theorem IsWeightedAverageSmooth.weight_nonneg (h : IsWeightedAverageSmooth w Lhat f g)
     (i : Fin n) : 0 ≤ w i := h.2.1 i
+
 /-- Unit sum of weights in `IsWeightedAverageSmooth`. -/
 theorem IsWeightedAverageSmooth.sum_weights (h : IsWeightedAverageSmooth w Lhat f g) :
     ∑ i : Fin n, w i = 1 := h.2.2.1
+
 /-- Fréchet differentiability of each component in `IsWeightedAverageSmooth`. -/
 theorem IsWeightedAverageSmooth.hasFDerivAt (h : IsWeightedAverageSmooth w Lhat f g)
     (i : Fin n) (x : H) : HasFDerivAt (f i) (innerSL ℝ (g i x)) x := h.2.2.2.1 i x
+
 /-- Weighted mean-squared Lipschitz gradient inequality. -/
 theorem IsWeightedAverageSmooth.sum_norm_sq_le (h : IsWeightedAverageSmooth w Lhat f g)
     (x y : H) : ∑ i : Fin n, w i * ‖g i x - g i y‖ ^ 2 ≤ Lhat ^ 2 * ‖x - y‖ ^ 2 := h.2.2.2.2 x y
@@ -139,9 +143,11 @@ theorem IsWeightedAverageSmooth.mono (h : IsWeightedAverageSmooth w Lhat f g)
 
 /-- Nonnegativity of the uniform average smoothness constant. -/
 theorem IsUniformAverageSmooth.nonneg (h : IsUniformAverageSmooth Lhat f g) : 0 ≤ Lhat := h.1
+
 /-- Fréchet differentiability of each component in `IsUniformAverageSmooth`. -/
 theorem IsUniformAverageSmooth.hasFDerivAt (h : IsUniformAverageSmooth Lhat f g)
     (i : Fin n) (x : H) : HasFDerivAt (f i) (innerSL ℝ (g i x)) x := h.2.1 i x
+
 /-- Uniform mean-squared Lipschitz gradient inequality. -/
 theorem IsUniformAverageSmooth.avg_norm_sq_le (h : IsUniformAverageSmooth Lhat f g) (x y : H) :
     (n : ℝ)⁻¹ * ∑ i : Fin n, ‖g i x - g i y‖ ^ 2 ≤ Lhat ^ 2 * ‖x - y‖ ^ 2 := h.2.2 x y
@@ -260,6 +266,7 @@ variable {H : Type*} [AddCommGroup H] [Module ℝ H] {n b q S : ℕ}
 /-- Single SPIDER mini-batch recursive gradient estimator update from `(xPrev, vPrev)` to `x`. -/
 def spiderGradUpdate {n b : ℕ} (g : Fin n → H → H) (x xPrev vPrev : H) (B : Fin b → Fin n) : H :=
   vPrev + (b : ℝ)⁻¹ • ∑ r : Fin b, (g (B r) x - g (B r) xPrev)
+
 /-- Defining formula for `Optimization.spiderGradUpdate`. -/
 theorem spiderGradUpdate_def (g : Fin n → H → H) (x xPrev vPrev : H) (B : Fin b → Fin n) :
     spiderGradUpdate g x xPrev vPrev B =
@@ -274,9 +281,11 @@ def spiderInner {n b q : ℕ} (g : Fin n → H → H) (η : ℝ) (σ : Fin q →
     let xNext := prev.1 - η • prev.2
     if hk : k < q then (xNext, spiderGradUpdate g xNext prev.1 prev.2 (σ ⟨k, hk⟩))
     else (xNext, prev.2)
+
 /-- Step-`0` characterization of `Optimization.spiderInner`. -/
 @[simp, grind =] theorem spiderInner_zero (g : Fin n → H → H) (η : ℝ) (σ : Fin q → Fin b → Fin n)
     (xStart : H) : spiderInner g η σ xStart 0 = (xStart, TauCeti.finiteSumGrad g xStart) := by rfl
+
 /-- Successor formula for `Optimization.spiderInner` inside the epoch (`k < q`). -/
 @[simp, grind =] theorem spiderInner_succ_of_lt (g : Fin n → H → H) (η : ℝ)
     (σ : Fin q → Fin b → Fin n) (xStart : H) {k : ℕ} (hk : k < q) :
@@ -284,6 +293,7 @@ def spiderInner {n b q : ℕ} (g : Fin n → H → H) (η : ℝ) (σ : Fin q →
       let prev := spiderInner g η σ xStart k
       let xNext := prev.1 - η • prev.2
       (xNext, spiderGradUpdate g xNext prev.1 prev.2 (σ ⟨k, hk⟩)) := by simp [spiderInner, hk]
+
 /-- Iterate coordinate recurrence `(spiderInner ... (k + 1)).1 = x_k - η • v_k`. -/
 @[simp, grind =] theorem spiderInner_succ_fst (g : Fin n → H → H) (η : ℝ)
     (σ : Fin q → Fin b → Fin n) (xStart : H) (k : ℕ) :
@@ -297,10 +307,12 @@ def spiderEpoch {n b q : ℕ} (g : Fin n → H → H) (η : ℝ) (xStart : H)
   match q with
   | 0 => xStart
   | m + 1 => let last := spiderInner g η σ xStart m; last.1 - η • last.2
+
 /-- Defining formula for `Optimization.spiderEpoch`. -/
 theorem spiderEpoch_def (g : Fin n → H → H) (η : ℝ) (xStart : H) (σ : Fin q → Fin b → Fin n) :
     spiderEpoch g η xStart σ = (spiderInner g η σ xStart q).1 := by
   cases q with | zero => rfl | succ m => simp [spiderEpoch]
+
 /-- Epoch-`0` identity for `Optimization.spiderEpoch`. -/
 @[simp, grind =] theorem spiderEpoch_zero (g : Fin n → H → H) (η : ℝ) (xStart : H)
     (σ : Fin 0 → Fin b → Fin n) : spiderEpoch g η xStart σ = xStart := by rfl
@@ -311,9 +323,11 @@ def spiderState {n b q : ℕ} (g : Fin n → H → H) (η : ℝ) (xInit : H) :
   | 0, _ => xInit
   | S + 1, ω =>
     spiderEpoch g η (spiderState g η xInit S (fun s ↦ ω s.castSucc)) (ω (Fin.last S))
+
 /-- Initial state identity for `Optimization.spiderState`. -/
 @[simp, grind =] theorem spiderState_zero (g : Fin n → H → H) (η : ℝ) (xInit : H)
     (ω : Fin 0 → Fin q → Fin b → Fin n) : spiderState g η xInit 0 ω = xInit := by rfl
+
 /-- One-epoch transition identity for `Optimization.spiderState`. -/
 @[simp, grind =] theorem spiderState_succ (g : Fin n → H → H) (η : ℝ) (xInit : H) (S : ℕ)
     (ω : Fin (S + 1) → Fin q → Fin b → Fin n) :
@@ -325,17 +339,20 @@ def spiderIterate {n b q S : ℕ} (g : Fin n → H → H) (η : ℝ) (xInit : H)
     (ω : Fin S → Fin q → Fin b → Fin n) (s : Fin S) (k : Fin q) : H :=
   (spiderInner g η (ω s)
     (spiderState g η xInit s (fun j ↦ ω (Fin.castLT j (lt_trans j.2 s.2)))) k).1
+
 /-- Defining formula for `Optimization.spiderIterate`. -/
 theorem spiderIterate_def (g : Fin n → H → H) (η : ℝ) (xInit : H)
     (ω : Fin S → Fin q → Fin b → Fin n) (s : Fin S) (k : Fin q) :
     spiderIterate g η xInit ω s k =
       (spiderInner g η (ω s)
         (spiderState g η xInit s (fun j ↦ ω (Fin.castLT j (lt_trans j.2 s.2)))) k).1 := by rfl
+
 /-- Prefix invariance of `Optimization.spiderIterate` at `s.castSucc`. -/
 @[simp, grind =] theorem spiderIterate_castSucc (g : Fin n → H → H) (η : ℝ) (xInit : H)
     (ω : Fin (S + 1) → Fin q → Fin b → Fin n) (s : Fin S) (k : Fin q) :
     spiderIterate g η xInit ω s.castSucc k =
       spiderIterate g η xInit (fun j ↦ ω j.castSucc) s k := by rfl
+
 /-- Last-epoch formula for `Optimization.spiderIterate`. -/
 @[simp, grind =] theorem spiderIterate_last (g : Fin n → H → H) (η : ℝ) (xInit : H)
     (ω : Fin (S + 1) → Fin q → Fin b → Fin n) (k : Fin q) :
@@ -347,10 +364,12 @@ theorem spiderIterate_def (g : Fin n → H → H) (η : ℝ) (xInit : H)
 def spiderOutput {n b q S : ℕ} (g : Fin n → H → H) (η : ℝ) (xInit : H)
     (p : (Fin S × Fin q) × (Fin S → Fin q → Fin b → Fin n)) : H :=
   spiderIterate g η xInit p.2 p.1.1 p.1.2
+
 /-- Defining formula for `Optimization.spiderOutput`. -/
 theorem spiderOutput_def (g : Fin n → H → H) (η : ℝ) (xInit : H)
     (p : (Fin S × Fin q) × (Fin S → Fin q → Fin b → Fin n)) :
     spiderOutput g η xInit p = spiderIterate g η xInit p.2 p.1.1 p.1.2 := by rfl
+
 /-- Application formula for `Optimization.spiderOutput`. -/
 @[simp, grind =] theorem spiderOutput_apply (g : Fin n → H → H) (η : ℝ) (xInit : H)
     (s : Fin S) (k : Fin q) (ω : Fin S → Fin q → Fin b → Fin n) :
@@ -358,6 +377,7 @@ theorem spiderOutput_def (g : Fin n → H → H) (η : ℝ) (xInit : H)
 
 /-- Exact number of component-gradient oracle evaluations made by `S` epochs of SPIDER. -/
 def spiderOracleCalls (n b q S : ℕ) : ℕ := S * (n + 2 * b * (q - 1))
+
 /-- Defining formula for `Optimization.spiderOracleCalls`. -/
 theorem spiderOracleCalls_def (n b q S : ℕ) :
     spiderOracleCalls n b q S = S * (n + 2 * b * (q - 1)) := by rfl
@@ -374,10 +394,12 @@ def spiderInnerQueries {n b q : ℕ} (g : Fin n → H → H) (η : ℝ)
         List.ofFn (fun r : Fin b ↦ (σ ⟨k, hk⟩ r, xNext)) ++
         List.ofFn (fun r : Fin b ↦ (σ ⟨k, hk⟩ r, prev.1))
     else spiderInnerQueries g η σ xStart k
+
 /-- Step-`0` query list of `Optimization.spiderInnerQueries`. -/
 @[simp, grind =] theorem spiderInnerQueries_zero (g : Fin n → H → H) (η : ℝ)
     (σ : Fin q → Fin b → Fin n) (xStart : H) :
     spiderInnerQueries g η σ xStart 0 = List.ofFn fun i : Fin n ↦ (i, xStart) := by rfl
+
 /-- Successor formula for `Optimization.spiderInnerQueries` when `k < q`. -/
 @[simp, grind =] theorem spiderInnerQueries_succ_of_lt (g : Fin n → H → H) (η : ℝ)
     (σ : Fin q → Fin b → Fin n) (xStart : H) {k : ℕ} (hk : k < q) :
@@ -387,6 +409,7 @@ def spiderInnerQueries {n b q : ℕ} (g : Fin n → H → H) (η : ℝ)
       spiderInnerQueries g η σ xStart k ++
         List.ofFn (fun r : Fin b ↦ (σ ⟨k, hk⟩ r, xNext)) ++
         List.ofFn (fun r : Fin b ↦ (σ ⟨k, hk⟩ r, prev.1)) := by simp [spiderInnerQueries, hk]
+
 /-- Length of `spiderInnerQueries` at step `k ≤ q`. -/
 theorem spiderInnerQueries_length (g : Fin n → H → H) (η : ℝ) (σ : Fin q → Fin b → Fin n)
     (xStart : H) {k : ℕ} (hk : k ≤ q) :
@@ -402,10 +425,12 @@ theorem spiderInnerQueries_length (g : Fin n → H → H) (η : ℝ) (σ : Fin q
 def spiderEpochQueries {n b q : ℕ} (g : Fin n → H → H) (η : ℝ) (xStart : H)
     (σ : Fin q → Fin b → Fin n) : List (Fin n × H) :=
   spiderInnerQueries g η σ xStart (q - 1)
+
 /-- Defining formula for `Optimization.spiderEpochQueries`. -/
 theorem spiderEpochQueries_def (g : Fin n → H → H) (η : ℝ) (xStart : H)
     (σ : Fin q → Fin b → Fin n) :
     spiderEpochQueries g η xStart σ = spiderInnerQueries g η σ xStart (q - 1) := by rfl
+
 /-- Exact length of `spiderEpochQueries`. -/
 @[simp, grind =] theorem spiderEpochQueries_length (g : Fin n → H → H) (η : ℝ) (xStart : H)
     (σ : Fin q → Fin b → Fin n) :
@@ -420,9 +445,11 @@ def spiderQueries {n b q : ℕ} (g : Fin n → H → H) (η : ℝ) (xInit : H) :
     let ωPrev : Fin S → Fin q → Fin b → Fin n := fun s ↦ ω s.castSucc
     spiderQueries g η xInit S ωPrev ++
       spiderEpochQueries g η (spiderState g η xInit S ωPrev) (ω (Fin.last S))
+
 /-- Empty query list at `S = 0`. -/
 @[simp, grind =] theorem spiderQueries_zero (g : Fin n → H → H) (η : ℝ) (xInit : H)
     (ω : Fin 0 → Fin q → Fin b → Fin n) : spiderQueries g η xInit 0 ω = [] := by rfl
+
 /-- One-epoch query-list concatenation identity. -/
 @[simp, grind =] theorem spiderQueries_succ (g : Fin n → H → H) (η : ℝ) (xInit : H) (S : ℕ)
     (ω : Fin (S + 1) → Fin q → Fin b → Fin n) :
@@ -430,6 +457,7 @@ def spiderQueries {n b q : ℕ} (g : Fin n → H → H) (η : ℝ) (xInit : H) :
       spiderQueries g η xInit S (fun s ↦ ω s.castSucc) ++
         spiderEpochQueries g η (spiderState g η xInit S (fun s ↦ ω s.castSucc))
           (ω (Fin.last S)) := by rfl
+
 /-- Exact oracle-call count: `(spiderQueries ...).length = spiderOracleCalls n b q S`. -/
 @[simp, grind =] theorem spiderQueries_length (g : Fin n → H → H) (η : ℝ) (xInit : H)
     (S : ℕ) (ω : Fin S → Fin q → Fin b → Fin n) :
@@ -601,20 +629,24 @@ private lemma integral_uniformCount_eq_avg {α : Type*} [Fintype α] [Measurable
 /-- Uniform product measure on the finite SPIDER mini-batch tape space. -/
 def spiderMeasure (S q b n : ℕ) : Measure (Fin S → Fin q → Fin b → Fin n) :=
   ((Fintype.card (Fin S → Fin q → Fin b → Fin n) : ℝ≥0∞))⁻¹ • Measure.count
+
 /-- Defining formula for `Optimization.spiderMeasure`. -/
 theorem spiderMeasure_def (S q b n : ℕ) :
     spiderMeasure S q b n =
       ((Fintype.card (Fin S → Fin q → Fin b → Fin n) : ℝ≥0∞))⁻¹ • Measure.count := by rfl
+
 /-- Point-mass weight of `spiderMeasure S q b n`. -/
 @[simp, grind =] theorem spiderMeasure_singleton (S q b n : ℕ)
     (ω : Fin S → Fin q → Fin b → Fin n) :
     spiderMeasure S q b n {ω} = ((Fintype.card (Fin S → Fin q → Fin b → Fin n) : ℝ≥0∞))⁻¹ :=
   uniformCount_singleton ω
+
 /-- Whenever `0 < n`, `spiderMeasure S q b n` is a probability measure. -/
 theorem isProbabilityMeasure_spiderMeasure (S q b : ℕ) {n : ℕ} (hn : 0 < n) :
     IsProbabilityMeasure (spiderMeasure S q b n) :=
   isProbabilityMeasure_uniformCount
     (by simp only [Fintype.card_fun, Fintype.card_fin]; positivity)
+
 /-- Bochner integral against `spiderMeasure S q b n` equals the uniform finite average. -/
 theorem integral_spiderMeasure_eq_avg (S q b n : ℕ) (φ : (Fin S → Fin q → Fin b → Fin n) → ℝ) :
     ∫ ω, φ ω ∂spiderMeasure S q b n =
@@ -626,22 +658,26 @@ theorem integral_spiderMeasure_eq_avg (S q b n : ℕ) (φ : (Fin S → Fin q →
 def spiderOutputMeasure (S q b n : ℕ) :
     Measure ((Fin S × Fin q) × (Fin S → Fin q → Fin b → Fin n)) :=
   ((Fintype.card ((Fin S × Fin q) × (Fin S → Fin q → Fin b → Fin n)) : ℝ≥0∞))⁻¹ • Measure.count
+
 /-- Defining formula for `Optimization.spiderOutputMeasure`. -/
 theorem spiderOutputMeasure_def (S q b n : ℕ) :
     spiderOutputMeasure S q b n =
       ((Fintype.card ((Fin S × Fin q) × (Fin S → Fin q → Fin b → Fin n)) : ℝ≥0∞))⁻¹ •
         Measure.count := by rfl
+
 /-- Point-mass weight of `spiderOutputMeasure S q b n`. -/
 @[simp, grind =] theorem spiderOutputMeasure_singleton (S q b n : ℕ)
     (p : (Fin S × Fin q) × (Fin S → Fin q → Fin b → Fin n)) :
     spiderOutputMeasure S q b n {p} =
       ((Fintype.card ((Fin S × Fin q) × (Fin S → Fin q → Fin b → Fin n)) : ℝ≥0∞))⁻¹ :=
   uniformCount_singleton p
+
 /-- Whenever `0 < S`, `0 < q`, and `0 < n`, `spiderOutputMeasure` is a probability measure. -/
 theorem isProbabilityMeasure_spiderOutputMeasure {S q : ℕ} (hS : 0 < S) (hq : 0 < q) (b : ℕ)
     {n : ℕ} (hn : 0 < n) : IsProbabilityMeasure (spiderOutputMeasure S q b n) :=
   isProbabilityMeasure_uniformCount
     (by simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin]; positivity)
+
 /-- Bochner integral against `spiderOutputMeasure S q b n` equals the uniform finite average. -/
 theorem integral_spiderOutputMeasure_eq_avg (S q b n : ℕ)
     (φ : ((Fin S × Fin q) × (Fin S → Fin q → Fin b → Fin n)) → ℝ) :
@@ -1157,14 +1193,18 @@ theorem spider_exists_iterate_grad_norm_le {n b q S : ℕ} (hn : 0 < n) (hq : 0 
 
 /-- Canonical SPIDER mini-batch size and epoch length `⌈√n⌉`. -/
 def spiderBatchSize (n : ℕ) : ℕ := Nat.ceil (Real.sqrt (n : ℝ))
+
 /-- Defining formula for `Optimization.spiderBatchSize`. -/
 theorem spiderBatchSize_def (n : ℕ) : spiderBatchSize n = Nat.ceil (Real.sqrt (n : ℝ)) := by rfl
+
 /-- Positivity of `spiderBatchSize n` for `0 < n`. -/
 theorem spiderBatchSize_pos {n : ℕ} (hn : 0 < n) : 0 < spiderBatchSize n := by
   rw [spiderBatchSize_def, Nat.ceil_pos]; exact Real.sqrt_pos.2 (Nat.cast_pos.2 hn)
+
 /-- Lower bound `√n ≤ spiderBatchSize n`. -/
 theorem sqrt_le_spiderBatchSize (n : ℕ) : Real.sqrt (n : ℝ) ≤ (spiderBatchSize n : ℝ) :=
   Nat.le_ceil _
+
 /-- Upper bound `spiderBatchSize n ≤ 2 * √n` for every `0 < n`. -/
 theorem spiderBatchSize_le_two_mul_sqrt {n : ℕ} (hn : 0 < n) :
     (spiderBatchSize n : ℝ) ≤ 2 * Real.sqrt (n : ℝ) := by
@@ -1175,8 +1215,10 @@ theorem spiderBatchSize_le_two_mul_sqrt {n : ℕ} (hn : 0 < n) :
 
 /-- Canonical constant SPIDER stepsize `(2 * Lhat)⁻¹`. -/
 def spiderStepSize (Lhat : ℝ) : ℝ := (2 * Lhat)⁻¹
+
 /-- Defining formula for `Optimization.spiderStepSize`. -/
 theorem spiderStepSize_def (Lhat : ℝ) : spiderStepSize Lhat = (2 * Lhat)⁻¹ := by rfl
+
 /-- Positivity of `spiderStepSize Lhat` for `0 < Lhat`. -/
 theorem spiderStepSize_pos {Lhat : ℝ} (hL : 0 < Lhat) : 0 < spiderStepSize Lhat := by
   rw [spiderStepSize_def]; positivity
@@ -1193,10 +1235,12 @@ theorem spiderStepSize_stability {q : ℕ} (hq : 0 < q) {Lhat : ℝ} (hL : 0 < L
 /-- Canonical SPIDER epoch count `max 1 ⌈4 * Lhat * Δ / (⌈√n⌉ * ε²)⌉`. -/
 def spiderEpochs (n : ℕ) (Lhat Δ ε : ℝ) : ℕ :=
   max 1 (Nat.ceil (4 * Lhat * Δ / ((spiderBatchSize n : ℝ) * ε ^ 2)))
+
 /-- Defining formula for `Optimization.spiderEpochs`. -/
 theorem spiderEpochs_def (n : ℕ) (Lhat Δ ε : ℝ) :
     spiderEpochs n Lhat Δ ε =
       max 1 (Nat.ceil (4 * Lhat * Δ / ((spiderBatchSize n : ℝ) * ε ^ 2))) := by rfl
+
 /-- Positivity of `spiderEpochs`. -/
 theorem spiderEpochs_pos (n : ℕ) (Lhat Δ ε : ℝ) : 0 < spiderEpochs n Lhat Δ ε := by
   rw [spiderEpochs_def]; omega

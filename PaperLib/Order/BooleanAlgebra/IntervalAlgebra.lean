@@ -411,6 +411,7 @@ instance instCountable (f : ℕ → Bool) : Countable (BlockFinChain f) :=
 /-- Embedded copy of the rational component `q : ℚ` inside the `n`-th block. -/
 @[expose] def mkRat (f : ℕ → Bool) (n : ℕ) (q : ℚ) : BlockFinChain f :=
   (orderIsoSigma f).symm (toLex ⟨n, toLex (Sum.inl q)⟩)
+
 /-- Definitional unfolding of `Order.BlockFinChain.mkRat`. -/
 lemma mkRat_def (f : ℕ → Bool) (n : ℕ) (q : ℚ) :
     mkRat f n q = (orderIsoSigma f).symm (toLex ⟨n, toLex (Sum.inl q)⟩) := rfl
@@ -418,6 +419,7 @@ lemma mkRat_def (f : ℕ → Bool) (n : ℕ) (q : ℚ) :
 /-- Embedded copy of the finite tail index `i` inside the `n`-th block. -/
 @[expose] def mkFin (f : ℕ → Bool) (n : ℕ) (i : Fin (2 + cond (f n) 1 0)) : BlockFinChain f :=
   (orderIsoSigma f).symm (toLex ⟨n, toLex (Sum.inr i)⟩)
+
 /-- Definitional unfolding of `Order.BlockFinChain.mkFin`. -/
 lemma mkFin_def (f : ℕ → Bool) (n : ℕ) (i : Fin (2 + cond (f n) 1 0)) :
     mkFin f n i = (orderIsoSigma f).symm (toLex ⟨n, toLex (Sum.inr i)⟩) := rfl

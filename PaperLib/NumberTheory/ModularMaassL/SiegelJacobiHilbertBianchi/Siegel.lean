@@ -480,22 +480,29 @@ noncomputable instance : SMul ℂ (SiegelModularForm ρ Γ) where
 
 /-- Negation on Siegel modular forms. -/
 noncomputable instance : Neg (SiegelModularForm ρ Γ) where neg F := (-1 : ℂ) • F
+
 /-- Subtraction on Siegel modular forms. -/
 noncomputable instance : Sub (SiegelModularForm ρ Γ) where sub F₁ F₂ := F₁ + -F₂
+
 /-- Natural-number scalar multiplication on Siegel modular forms. -/
 noncomputable instance : SMul ℕ (SiegelModularForm ρ Γ) where smul n F := (n : ℂ) • F
+
 /-- Integer scalar multiplication on Siegel modular forms. -/
 noncomputable instance : SMul ℤ (SiegelModularForm ρ Γ) where smul n F := (n : ℂ) • F
 
 @[simp] theorem SiegelModularForm.coe_zero :
     ((0 : SiegelModularForm ρ Γ) : Matrix.SiegelUpperHalfSpace I → V) = 0 := rfl
+
 @[simp] theorem SiegelModularForm.coe_add (F₁ F₂ : SiegelModularForm ρ Γ) :
     ((F₁ + F₂ : SiegelModularForm ρ Γ) : Matrix.SiegelUpperHalfSpace I → V) = F₁ + F₂ := rfl
+
 @[simp] theorem SiegelModularForm.coe_smul (c : ℂ) (F : SiegelModularForm ρ Γ) :
     ((c • F : SiegelModularForm ρ Γ) : Matrix.SiegelUpperHalfSpace I → V) = c • ⇑F := rfl
+
 @[simp] theorem SiegelModularForm.coe_neg (F : SiegelModularForm ρ Γ) :
     ((-F : SiegelModularForm ρ Γ) : Matrix.SiegelUpperHalfSpace I → V) = -⇑F := by
   ext τ; change (-1 : ℂ) • F τ = -F τ; simp
+
 @[simp] theorem SiegelModularForm.coe_sub (F₁ F₂ : SiegelModularForm ρ Γ) :
     ((F₁ - F₂ : SiegelModularForm ρ Γ) : Matrix.SiegelUpperHalfSpace I → V) = ⇑F₁ - ⇑F₂ := by
   ext τ; change F₁ τ + (-1 : ℂ) • F₂ τ = F₁ τ - F₂ τ; simp [sub_eq_add_neg]
@@ -565,22 +572,29 @@ noncomputable instance : SMul ℂ (SiegelCuspForm ρ Γ) where
 
 /-- Negation on Siegel cusp forms. -/
 noncomputable instance : Neg (SiegelCuspForm ρ Γ) where neg F := (-1 : ℂ) • F
+
 /-- Subtraction on Siegel cusp forms. -/
 noncomputable instance : Sub (SiegelCuspForm ρ Γ) where sub F₁ F₂ := F₁ + -F₂
+
 /-- Natural-number scalar multiplication on Siegel cusp forms. -/
 noncomputable instance : SMul ℕ (SiegelCuspForm ρ Γ) where smul n F := (n : ℂ) • F
+
 /-- Integer scalar multiplication on Siegel cusp forms. -/
 noncomputable instance : SMul ℤ (SiegelCuspForm ρ Γ) where smul n F := (n : ℂ) • F
 
 @[simp] theorem SiegelCuspForm.coe_zero :
     ((0 : SiegelCuspForm ρ Γ) : Matrix.SiegelUpperHalfSpace I → V) = 0 := rfl
+
 @[simp] theorem SiegelCuspForm.coe_add (F₁ F₂ : SiegelCuspForm ρ Γ) :
     ((F₁ + F₂ : SiegelCuspForm ρ Γ) : Matrix.SiegelUpperHalfSpace I → V) = F₁ + F₂ := rfl
+
 @[simp] theorem SiegelCuspForm.coe_smul (c : ℂ) (F : SiegelCuspForm ρ Γ) :
     ((c • F : SiegelCuspForm ρ Γ) : Matrix.SiegelUpperHalfSpace I → V) = c • ⇑F := rfl
+
 @[simp] theorem SiegelCuspForm.coe_neg (F : SiegelCuspForm ρ Γ) :
     ((-F : SiegelCuspForm ρ Γ) : Matrix.SiegelUpperHalfSpace I → V) = -⇑F := by
   ext τ; change (-1 : ℂ) • F τ = -F τ; simp
+
 @[simp] theorem SiegelCuspForm.coe_sub (F₁ F₂ : SiegelCuspForm ρ Γ) :
     ((F₁ - F₂ : SiegelCuspForm ρ Γ) : Matrix.SiegelUpperHalfSpace I → V) = ⇑F₁ - ⇑F₂ := by
   ext τ; change F₁ τ + (-1 : ℂ) • F₂ τ = F₁ τ - F₂ τ; simp [sub_eq_add_neg]

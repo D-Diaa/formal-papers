@@ -31,49 +31,36 @@ import TauCeti.Analysis.Convex.SimplyConnected
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
-# Doering–Mañé Parabolic Recurrence for Class $\mathbb{K}$ Maps
+# Parabolic Recurrence Ingredients for Class $\mathbb{K}$ Maps
 
-Unconditional proof (under standard Lean axioms) of Doering–Mañé Theorem 6.1 for simply
-connected parabolic basins of class $\mathbb{K}$ maps on `OnePoint ℂ`:
+Core complex-analytic ingredients for parabolic recurrence on simply connected planar domains:
 
-* `Dynamics.doeringMane_conservative_parabolicBasin`: for any class $\mathbb{K}$ map `f` with a
-  simply connected parabolic basin `U`, holomorphic bijection `φ : ball 0 1 → U`, and conjugate
-  inner function `g : ball 0 1 → ball 0 1` satisfying `φ ∘ g = f ∘ φ` on `ball 0 1`, the radial
-  boundary extension `Complex.innerRadialMap g` is conservative with respect to
-  `Complex.unitCircleMeasure`.
+## Main results
 
-## Proof outline
-
-1. **Möbius reduction**: move the parabolic boundary fixed point $z_0 \in \partial U \cap E^c$ to
-   $0$ and a second omitted point $b \in U^c \setminus \{z_0\}$ to $\infty$, reducing to a planar
-   simply connected domain $U' \subseteq \mathbb{C} \setminus \{0\}$ with biholomorphism
-   $\varphi' \colon \mathbb{D} \to U'$ and map $F$ holomorphic at $0$ fixing $0$ with
-   $F^{[n]}|_{U'} \to 0$.
-2. **Boundary multiplier is a root of unity**:
-   - $|F'(0)| = 1$: $|F'(0)| < 1$ places $0$ in the Fatou set (contradicting $0 \in \partial U'
-     \subseteq \mathcal{J}$), while $|F'(0)| > 1$ repels every non-fixed orbit away from $0$.
-   - $F'(0)^q = 1$ for some $q \ge 1$: take a holomorphic branch $L \colon \mathbb{D} \to
-     \mathbb{C}$ of $\log \circ \varphi'$. Injectivity of $\varphi'$ makes $L$ univalent with
-     $L(\mathbb{D})$ omitting $L(u) + 2\pi \mathrm{i}$ for every $u \in \mathbb{D}$, so Koebe's
-     one-quarter theorem yields the Bloch bound $(1 - |u|^2) |L'(u)| \le 8\pi$ and hence local
-     boundedness of $L_n(w) := L(g^{[n]}(w)) - L(g^{[n]}(0))$ via Schwarz–Pick. Extracting a
-     Montel limit $\Psi$ gives $h := \exp \circ \Psi$ satisfying $h(g(w)) = F'(0) h(w)$. If
-     $F'(0)$ were not a root of unity, then $h$ is nonconstant and $h(\mathbb{D})$ contains the
-     unit circle $S^1$; Hurwitz's theorem then places a circle $\{|z| = |z_{n_k}|\}$ inside $U'$,
-     contradicting simple connectivity of $U'$ (`0 ∉ U'`).
-3. **Wide $240^\circ$ Leau–Fatou petal and BFJK $1/n$ step bound**:
-   Passing to $F^{[q]}$ and $g^{[q]}$ yields $(F^{[q]})'(0) = 1$ and a parabolic petal number
-   $\nu \ge 1$. Under $W(z) = (-\nu a z^\nu)^{-1}$, we have $W(F^{[q]}(z)) = W(z) + 1 + O(|z|)$
-   on a punctured neighborhood of $0$, so any orbit in $U'$ enters the forward-invariant
-   $240^\circ$ sector $\Omega = \{W : \lvert \arg(W - R_0) \rvert < 2\pi / 3\}$. Parametrizing
-   $\Omega$ from the right half-plane $\{0 < \mathrm{Re}\,Z\}$ via $\tau(Z) = R_0 + Z^{4/3}$
-   embeds $\{0 < \mathrm{Re}\,Z\}$ holomorphically into $\mathbb{D}$ via $(\varphi')^{-1} \circ
-   \iota \circ \tau$. Since $W_n / n \to 1$ and $W_{n+1} - W_n \to 1$, the pulled-back points
-   $Z_n = (W_n - R_0)^{3/4}$ satisfy $d_{\mathrm{RHP}}(Z_{n+1}, Z_n) \sim \frac{3}{4n} <
-   \frac{1}{n}$, so Schwarz–Pick and
-   `Complex.IsInnerFunction.conservative_innerRadialMap_of_step_bound` prove conservativity of
-   `g^[q]`, and `Complex.IsInnerFunction.conservative_innerRadialMap_iterate_iff` transfers
-   conservativity back to `g`.
+* `Dynamics.exists_pow_deriv_eq_one_of_parabolic_planar`: if $U' \subseteq \mathbb{C}$ is a simply
+  connected open set avoiding $0$, $\varphi \colon \mathbb{D} \to U'$ is a holomorphic bijection,
+  $g \colon \mathbb{D} \to \mathbb{D}$ is holomorphic, and $F$ is analytic at $0$ with $F(0) = 0$,
+  $|F'(0)| = 1$, $\varphi \circ g = F \circ \varphi$, and $\varphi(g^{[n]}(w)) \to 0$ for all
+  $w \in \mathbb{D}$, then $F'(0)^q = 1$ for some $q > 0$. The proof takes a holomorphic branch
+  $L$ of $\log \circ \varphi$, derives the Bloch bound $(1 - |u|^2)|L'(u)| \le 8\pi$ from Koebe's
+  one-quarter theorem, extracts a Montel limit $\Psi$ of $L(g^{[n]}(w)) - L(g^{[n]}(0))$ via
+  Schwarz–Pick, and rules out non-roots of unity using density of powers on $S^1$, Rouché's
+  theorem, and simple connectivity of $U'$.
+* `Dynamics.exists_petal_germs_zero`: local cofactor expansion around $0$ for a
+  tangent-to-identity analytic germ $F$ with parabolic petal number $\nu \ge 1$, giving
+  $F(uw) = uw\,q(w)$ with $\|(w^\nu q(w)^\nu)^{-1} - (w^\nu)^{-1} - 1\| \le M \|w\|$ on a small
+  punctured disk.
+* `Dynamics.wideSector` and `Dynamics.sectorParam_mem_wideSector`: the wide $240^\circ$ sector
+  $\{W \in \mathbb{C} \mid R_0 < \mathrm{Re}\,W + |\mathrm{Im}\,W| / \sqrt{3}\}$, its basic
+  geometric estimates (`Dynamics.wideSector_subset_slitPlane`,
+  `Dynamics.norm_ge_of_mem_wideSector`, `Dynamics.abs_arg_lt_two_pi_div_three_of_mem_wideSector`),
+  and its holomorphic parametrization $\tau(Z) = R_0 + \exp((4/3)\log Z)$ from
+  $\{0 < \mathrm{Re}\,Z\}$.
+* `Dynamics.domainHyperbolicDist_rhp_zero_le` and
+  `Dynamics.eventually_rhp_step_le_one_div_of_wideSector_orbit`: right half-plane hyperbolic
+  distance upper bound and the asymptotic $(3/4)/n \le 1/n$ step bound in right half-plane
+  coordinates $Z_n = \exp((3/4)\log(W_n - R_0))$ for any orbit $W_n$ in `wideSector R₀` with
+  $W_{n+1} - W_n \to 1$ and $W_n / n \to 1$.
 -/
 
 @[expose] public section

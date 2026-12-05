@@ -91,7 +91,9 @@ variable (K : Type*) {L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L] {h e 
   (t : IsSl2Triple h e f)
 
 theorem toLieHom_sl2StandardBasis_zero : t.toLieHom K (sl2StandardBasis K 0) = h := by simp
+
 theorem toLieHom_sl2StandardBasis_one : t.toLieHom K (sl2StandardBasis K 1) = e := by simp
+
 theorem toLieHom_sl2StandardBasis_two : t.toLieHom K (sl2StandardBasis K 2) = f := by simp
 
 end IsSl2Triple

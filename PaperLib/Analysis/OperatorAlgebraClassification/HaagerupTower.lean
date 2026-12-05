@@ -52,9 +52,11 @@ section UnitaryLog
 
 /-- The unit circle $S^1 = \{z \in \mathbb{C} \mid \|z\| = 1\}$. -/
 abbrev UnitCircle : Type := Metric.sphere (0 : ℂ) 1
+
 /-- Every point on `UnitCircle` has norm `1`. -/
 theorem unitCircle_norm (z : UnitCircle) : ‖z.1‖ = 1 := by
   simpa only [Metric.mem_sphere, dist_zero_right] using z.2
+
 /-- Bounded Borel branch argument $\theta(z) = \pi + \arg(-z) \in (0, 2\pi]$ on $S^1$. -/
 noncomputable def circleArgSym : BoundedBorelFunction UnitCircle :=
   BoundedBorelFunction.ofFunction (fun z : UnitCircle ↦ ((Real.pi + Complex.arg (-z.1) : ℝ) : ℂ))
@@ -64,13 +66,16 @@ noncomputable def circleArgSym : BoundedBorelFunction UnitCircle :=
     ⟨2 * Real.pi, by positivity, fun z ↦ by
       rw [Complex.norm_real, Real.norm_of_nonneg (by linarith [Complex.neg_pi_lt_arg (-z.1)])]
       linarith [Complex.arg_le_pi (-z.1)]⟩
+
 /-- Pointwise evaluation of `circleArgSym`. -/
 @[simp] theorem circleArgSym_apply (z : UnitCircle) :
     circleArgSym z = ((Real.pi + Complex.arg (-z.1) : ℝ) : ℂ) := by simp [circleArgSym]
+
 /-- Squaring map $z \mapsto z^2$ on $S^1$. -/
 def sqCircle : C(UnitCircle, UnitCircle) :=
   ⟨fun z ↦ ⟨z.1 ^ 2, by simp [unitCircle_norm z]⟩,
     (continuous_subtype_val.pow 2).subtype_mk fun z ↦ by simp [unitCircle_norm z]⟩
+
 /-- Inclusion $S^1 \hookrightarrow \mathbb{C}$ as a continuous map. -/
 def idCircle : C(UnitCircle, ℂ) := ⟨Subtype.val, continuous_subtype_val⟩
 
@@ -80,6 +85,7 @@ private theorem map_exp_K (𝕂 : Type*) [RCLike 𝕂] {𝔸 𝔹 F : Type*} [No
     f (NormedSpace.exp x) = NormedSpace.exp (f x) :=
   NormedSpace.map_exp_of_mem_ball (𝕂 := 𝕂) f hf x
     ((NormedSpace.expSeries_radius_eq_top 𝕂 𝔸).symm ▸ edist_lt_top _ _)
+
 /-- Exponential law $\exp(x + y) = \exp(x)\exp(y)$ for commuting elements in a complex Banach
 algebra. -/
 theorem exp_add_comm_C {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸]
@@ -87,12 +93,14 @@ theorem exp_add_comm_C {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸]
   NormedSpace.exp_add_of_commute_of_mem_ball (𝕂 := ℂ) h
     ((NormedSpace.expSeries_radius_eq_top ℂ 𝔸).symm ▸ edist_lt_top _ _)
     ((NormedSpace.expSeries_radius_eq_top ℂ 𝔸).symm ▸ edist_lt_top _ _)
+
 /-- Continuity of the exponential map on a complex Banach algebra. -/
 theorem exp_continuous_C {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸] :
     Continuous (NormedSpace.exp : 𝔸 → 𝔸) := by
   rw [← continuousOn_univ, ← Metric.eball_top_eq_univ (0 : 𝔸),
     ← NormedSpace.expSeries_radius_eq_top ℂ 𝔸]
   exact NormedSpace.continuousOn_exp (𝕂 := ℂ)
+
 /-- Pointwise evaluation of the exponential of a `BoundedBorelFunction`. -/
 theorem boundedBorel_exp_apply {X : Type*} [MeasurableSpace X]
     (f : BoundedBorelFunction X) (x : X) : (NormedSpace.exp f) x = Complex.exp (f x) := by
@@ -103,6 +111,7 @@ theorem boundedBorel_exp_apply {X : Type*} [MeasurableSpace X]
     rw [one_mul]; exact BoundedBorelFunction.norm_coe_le_norm g x
   rw [show (NormedSpace.exp f) x = ev (NormedSpace.exp f) from rfl,
     map_exp_K ℂ ev hev f, Complex.exp_eq_exp_ℂ]; rfl
+
 /-- The branch argument satisfies $\exp(i\,\theta(z)) = z$ in `BoundedBorelFunction UnitCircle`. -/
 theorem exp_I_circleArgSym :
     NormedSpace.exp (Complex.I • circleArgSym) = BoundedBorelFunction.ofContinuousMap idCircle := by
@@ -115,6 +124,7 @@ theorem exp_I_circleArgSym :
   rw [norm_neg, unitCircle_norm z, Complex.ofReal_one, one_mul,
     mul_comm (Complex.arg (-z.1) : ℂ) Complex.I] at hp
   rw [hp]; ring
+
 /-- Doubling identity relating $2\theta(z)$ and $\theta(z^2)$ on $S^1$. -/
 theorem circleArgSym_doubling :
     (2 : ℂ) • circleArgSym -
@@ -181,21 +191,25 @@ noncomputable def unitaryRep (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ
     C(UnitCircle, ℂ) →⋆ₐ[ℂ] (H →L[ℂ] H) :=
   cfcHomSuperset (unitary_iff_isStarNormal_and_spectrum_subset_unitary.mp hu).1
     (spectrum.subset_circle_of_unitary hu)
+
 /-- `unitaryRep u hu` sends the identity function on $S^1$ to `u`. -/
 theorem unitaryRep_idCircle (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H)) :
     unitaryRep u hu idCircle = u :=
   cfcHomSuperset_id (unitary_iff_isStarNormal_and_spectrum_subset_unitary.mp hu).1
     (spectrum.subset_circle_of_unitary hu)
+
 /-- Bounded Borel functional calculus $B(S^1) \to \mathcal{B}(H)$ attached to a unitary $u$. -/
 noncomputable def unitaryBorel (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H)) :
     BoundedBorelFunction UnitCircle →⋆ₐ[ℂ] (H →L[ℂ] H) :=
   (unitaryRep u hu).representationBorelOperator
+
 /-- `unitaryBorel` commutes with the Banach-algebra exponential map. -/
 theorem unitaryBorel_exp (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H))
     (f : BoundedBorelFunction UnitCircle) :
     unitaryBorel u hu (NormedSpace.exp f) = NormedSpace.exp (unitaryBorel u hu f) :=
   map_exp_K ℂ (unitaryBorel u hu) (AddMonoidHomClass.continuous_of_bound (unitaryBorel u hu) 1
     fun g ↦ by rw [one_mul]; exact NonUnitalStarAlgHom.norm_apply_le _ g) f
+
 /-- Composition law for the Borel functional calculus of `u ^ 2`. -/
 theorem unitaryBorel_sq (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H))
     (f : BoundedBorelFunction UnitCircle) :
@@ -250,14 +264,17 @@ theorem unitaryBorel_sq (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H))
 /-- Borel branch logarithm `unitaryLog u` in `(0, 2π]` of a unitary operator `u`. -/
 noncomputable def unitaryLog (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H)) : H →L[ℂ] H :=
   unitaryBorel u hu circleArgSym
+
 /-- Definitional unfolding of `unitaryLog`. -/
 theorem unitaryLog_def (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H)) :
     unitaryLog u hu = unitaryBorel u hu circleArgSym := rfl
+
 /-- `unitaryLog u hu` is self-adjoint. -/
 theorem unitaryLog_isSelfAdjoint (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H)) :
     IsSelfAdjoint (unitaryLog u hu) := by
   rw [IsSelfAdjoint, unitaryLog, ← map_star]
   congr 1; apply BoundedBorelFunction.coe_injective; ext z; simp [circleArgSym]
+
 /-- `unitaryLog u hu` lies in the von Neumann algebra generated by `u`. -/
 theorem unitaryLog_mem_adjoin (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H)) :
     unitaryLog u hu ∈ VonNeumannAlgebra.adjoin ({u} : Set (H →L[ℂ] H)) := by
@@ -269,6 +286,7 @@ theorem unitaryLog_mem_adjoin (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[�
         cfcHom_eq_cfc_extend (g := (0 : ℂ → ℂ))]
       exact VonNeumannAlgebra.cfc_mem _ (VonNeumannAlgebra.subset_adjoin _ rfl))).symm)
     circleArgSym).eq
+
 /-- Any operator commuting with `u` and `star u` commutes with `unitaryLog u hu`. -/
 theorem unitaryLog_commute {u B : H →L[ℂ] H} (hu : u ∈ unitary (H →L[ℂ] H))
     (hcomm : Commute B u) (hcomm_star : Commute B (star u)) : Commute B (unitaryLog u hu) := by
@@ -279,11 +297,13 @@ theorem unitaryLog_commute {u B : H →L[ℂ] H} (hu : u ∈ unitary (H →L[ℂ
     · rw [Set.mem_star, Set.mem_singleton_iff] at hS
       rw [show S = star u by rw [← star_star S, hS]]; exact hcomm_star.eq.symm
   exact ((VonNeumannAlgebra.mem_commutant_iff.mp hB) _ (unitaryLog_mem_adjoin u hu)).symm
+
 /-- Exponentiating `i • unitaryLog u hu` recovers the unitary operator `u`. -/
 theorem exp_I_unitaryLog (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H)) :
     NormedSpace.exp (Complex.I • unitaryLog u hu) = u := by
   rw [unitaryLog, ← map_smul, ← unitaryBorel_exp, exp_I_circleArgSym, unitaryBorel,
     StarAlgHom.representationBorelOperator_ofContinuousMap, unitaryRep_idCircle]
+
 /-- Doubling identity relating `2 • unitaryLog u hu` and `unitaryLog (u ^ 2)`. -/
 theorem unitaryLog_sq (u : H →L[ℂ] H) (hu : u ∈ unitary (H →L[ℂ] H)) :
     (2 : ℂ) • unitaryLog u hu - unitaryLog (u ^ 2) (pow_mem hu 2) =
@@ -306,6 +326,7 @@ theorem star_exp_smul_sa {A : H →L[ℂ] H} (hA : IsSelfAdjoint A) (z : ℂ) :
   rw [← hmap.tsum_eq]; congr 1; ext m
   simp only [Function.comp_apply, starAddEquiv_apply, star_smul, star_pow, hA.star_eq, smul_pow,
     star_inv₀, Complex.star_def, Complex.conj_natCast]
+
 /-- An operator commuting with `A` commutes with `exp (z • A)`. -/
 theorem exp_smul_comm {A B : H →L[ℂ] H} (h : Commute B A) (z : ℂ) :
     Commute B (NormedSpace.exp (z • A)) := by
@@ -320,6 +341,7 @@ theorem exp_smul_comm {A B : H →L[ℂ] H} (h : Commute B A) (z : ℂ) :
   rw [← hL.tsum_eq, ← hR.tsum_eq]; congr 1; ext m
   simp only [Function.comp_apply, ContinuousLinearMap.mul_apply', ContinuousLinearMap.flip_apply,
     Algebra.mul_smul_comm, Algebra.smul_mul_assoc, ((h.smul_right z).pow_right m).eq]
+
 /-- A von Neumann algebra `M` is closed under taking `exp (z • A)` for `A ∈ M`. -/
 theorem exp_smul_mem_vna {M : VonNeumannAlgebra H} {A : H →L[ℂ] H} (hA : A ∈ M) (z : ℂ) :
     NormedSpace.exp (z • A) ∈ M := by
@@ -395,12 +417,14 @@ theorem weakAvgOp_inner (f : ℝ → (H →L[ℂ] H)) (T : ℝ) (hT : 0 < T) (M_
     rw [LinearIsometryEquiv.apply_symm_apply]; rfl
   rw [← inner_conj_symm, h1, map_mul, map_inv₀, Complex.conj_ofReal, star_intervalIntegral]
   congr 1; exact intervalIntegral.integral_congr fun t _ ↦ inner_conj_symm _ _
+
 /-- Operator norm bound `‖weakAvgOp ...‖ ≤ M_bd`. -/
 theorem norm_weakAvgOp_le (f : ℝ → (H →L[ℂ] H)) (T : ℝ) (hT : 0 < T) (M_bd : ℝ) (hM : 0 ≤ M_bd)
     (hbd : ∀ t ∈ Set.Icc (0 : ℝ) T, ‖f t‖ ≤ M_bd)
     (hcont : ∀ ξ η : H, Continuous (fun t : ℝ ↦ ⟪ξ, f t η⟫_ℂ)) :
     ‖weakAvgOp f T hT M_bd hM hbd hcont‖ ≤ M_bd := by
   unfold weakAvgOp; exact LinearMap.mkContinuous_norm_le _ hM _
+
 /-- `weakAvgOp` stays inside a von Neumann algebra `M` when `f t ∈ M` on `[0, T]`. -/
 theorem weakAvgOp_mem {f : ℝ → (H →L[ℂ] H)} {T : ℝ} {hT : 0 < T} {M_bd : ℝ} {hM : 0 ≤ M_bd}
     {hbd : ∀ t ∈ Set.Icc (0 : ℝ) T, ‖f t‖ ≤ M_bd}
@@ -415,6 +439,7 @@ theorem weakAvgOp_mem {f : ℝ → (H →L[ℂ] H)} {T : ℝ} {hT : 0 < T} {M_bd
   rw [Set.uIcc_of_le hT.le] at ht
   rw [ContinuousLinearMap.adjoint_inner_left, ← mul_apply_eq_comp, ← mul_apply_eq_comp,
     (VonNeumannAlgebra.mem_commutant_iff.mp hB) _ (hf t ht)]
+
 /-- `weakAvgOp` preserves operator positivity when `0 ≤ f t` on `[0, T]`. -/
 theorem weakAvgOp_nonneg {f : ℝ → (H →L[ℂ] H)} {T : ℝ} {hT : 0 < T} {M_bd : ℝ} {hM : 0 ≤ M_bd}
     {hbd : ∀ t ∈ Set.Icc (0 : ℝ) T, ‖f t‖ ≤ M_bd}
@@ -450,54 +475,68 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSp
 /-- Branch logarithm $b_n = \mathrm{unitaryLog}(\lambda(2^{-n})) \in (0, 2\pi]$. -/
 noncomputable def haagerupB (n : ℕ) : HaagerupSpace K →L[ℂ] HaagerupSpace K :=
   unitaryLog (lpShift (K := K) (dyadicUnit n)) (lpShift_mem_unitary _)
+
 /-- Definitional unfolding of `haagerupB n`. -/
 theorem haagerupB_def (n : ℕ) :
     haagerupB (K := K) n =
       unitaryLog (lpShift (K := K) (dyadicUnit n)) (lpShift_mem_unitary _) := rfl
+
 /-- Scaled generator $a_n = 2^n b_n$. -/
 noncomputable def haagerupA (n : ℕ) : HaagerupSpace K →L[ℂ] HaagerupSpace K :=
   (((2 : ℝ) ^ n : ℝ) : ℂ) • haagerupB (K := K) n
+
 /-- Definitional unfolding of `haagerupA n`. -/
 theorem haagerupA_def (n : ℕ) :
     haagerupA (K := K) n = (((2 : ℝ) ^ n : ℝ) : ℂ) • haagerupB (K := K) n := rfl
+
 /-- Perturbing weight $h_n = \exp(-\tfrac{1}{2} a_n)$. -/
 noncomputable def haagerupH (n : ℕ) : HaagerupSpace K →L[ℂ] HaagerupSpace K :=
   NormedSpace.exp (((-(2⁻¹ : ℝ) : ℝ) : ℂ) • haagerupA (K := K) n)
+
 /-- Definitional unfolding of `haagerupH n`. -/
 theorem haagerupH_def (n : ℕ) :
     haagerupH (K := K) n = NormedSpace.exp (((-(2⁻¹ : ℝ) : ℝ) : ℂ) • haagerupA (K := K) n) := rfl
+
 /-- `haagerupB n` is self-adjoint. -/
 theorem haagerupB_isSelfAdjoint (n : ℕ) : IsSelfAdjoint (haagerupB (K := K) n) :=
   unitaryLog_isSelfAdjoint _ _
+
 /-- `haagerupA n` is self-adjoint. -/
 theorem haagerupA_isSelfAdjoint (n : ℕ) : IsSelfAdjoint (haagerupA (K := K) n) := by
   rw [haagerupA, IsSelfAdjoint, star_smul, Complex.star_def, Complex.conj_ofReal,
     (haagerupB_isSelfAdjoint (K := K) n).star_eq]
+
 /-- `haagerupH n` is self-adjoint. -/
 theorem haagerupH_isSelfAdjoint (n : ℕ) : IsSelfAdjoint (haagerupH (K := K) n) := by
   rw [haagerupH, IsSelfAdjoint, star_exp_smul_sa (haagerupA_isSelfAdjoint (K := K) n)]; simp
+
 /-- `haagerupB n` commutes with every constant diagonal operator `lpDiagConst T`. -/
 theorem haagerupB_comm_lpDiagConst (n : ℕ) (T : K →L[ℂ] K) :
     Commute (lpDiagConst T) (haagerupB (K := K) n) :=
   unitaryLog_commute _ (lpShift_commute_lpDiagConst _ T).symm
     (by rw [star_lpShift]; exact (lpShift_commute_lpDiagConst _ T).symm)
+
 /-- `haagerupA n` commutes with every constant diagonal operator `lpDiagConst T`. -/
 theorem haagerupA_comm_lpDiagConst (n : ℕ) (T : K →L[ℂ] K) :
     Commute (lpDiagConst T) (haagerupA (K := K) n) := (haagerupB_comm_lpDiagConst n T).smul_right _
+
 /-- `haagerupB n` commutes with every dyadic shift `lpShift g`. -/
 theorem haagerupB_comm_lpShift (n : ℕ) (g : DyadicG) :
     Commute (lpShift (K := K) g) (haagerupB (K := K) n) :=
   unitaryLog_commute _
     (by rw [Commute, SemiconjBy, ← lpShift_add, ← lpShift_add, add_comm])
     (by rw [star_lpShift, Commute, SemiconjBy, ← lpShift_add, ← lpShift_add, add_comm])
+
 /-- `haagerupA n` commutes with every dyadic shift `lpShift g`. -/
 theorem haagerupA_comm_lpShift (n : ℕ) (g : DyadicG) :
     Commute (lpShift (K := K) g) (haagerupA (K := K) n) := (haagerupB_comm_lpShift n g).smul_right _
+
 /-- The generators `haagerupA m` and `haagerupA n` commute pairwise. -/
 theorem haagerupA_comm_haagerupA (m n : ℕ) :
     Commute (haagerupA (K := K) m) (haagerupA (K := K) n) :=
   ((unitaryLog_commute _ (haagerupB_comm_lpShift m _).symm
     (by rw [star_lpShift]; exact (haagerupB_comm_lpShift m _).symm)).smul_left _).smul_right _
+
 /-- Periodicity identity $\exp(-i 2^{-n} a_n) = \lambda(-2^{-n})$. -/
 theorem exp_neg_I_haagerupA_period (n : ℕ) :
     NormedSpace.exp ((-Complex.I * (((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ)) • haagerupA (K := K) n) =
@@ -513,15 +552,18 @@ theorem exp_neg_I_haagerupA_period (n : ℕ) :
       (star Complex.I) • haagerupB (K := K) n by simp,
     ← star_exp_smul_sa (haagerupB_isSelfAdjoint (K := K) n) Complex.I]
   dsimp only [haagerupB]; rw [exp_I_unitaryLog, star_lpShift]
+
 /-- Haagerup perturbed 1-parameter unitary group $V_n(t) = e^{-i t a_n} \tilde{U}(t)$. -/
 noncomputable def haagerupV (U_mod : ℝ → (K →L[ℂ] K)) (n : ℕ) (t : ℝ) :
     HaagerupSpace K →L[ℂ] HaagerupSpace K :=
   NormedSpace.exp ((-Complex.I * (t : ℂ)) • haagerupA (K := K) n) * lpDiagConst (U_mod t)
+
 /-- Definitional unfolding of `haagerupV U_mod n t`. -/
 theorem haagerupV_def (U_mod : ℝ → (K →L[ℂ] K)) (n : ℕ) (t : ℝ) :
     haagerupV U_mod n t =
       NormedSpace.exp ((-Complex.I * (t : ℂ)) • haagerupA (K := K) n) *
         lpDiagConst (U_mod t) := rfl
+
 omit [InnerProductSpace ℂ K] [CompleteSpace K] in
 /-- Every vector in `HaagerupSpace K` is approximated in norm by finite coordinate sums. -/
 theorem exists_finset_sum_single_norm_lt (ξ : HaagerupSpace K) {ε : ℝ} (hε : 0 < ε) :
@@ -557,10 +599,12 @@ theorem haagerupA_mem_crossedVNA (n : ℕ) :
           (star_mem (lpShift_mem_crossedVNA N U_mod hU_unitary hU_star _))
     exact ((VonNeumannAlgebra.mem_commutant_iff.mp hB') _ (unitaryLog_mem_adjoin _ _)).symm
   exact (crossedVNA N U_mod hU_unitary hU_star).smul_mem hb _
+
 /-- `haagerupV U_mod n 0 = 1`. -/
 theorem haagerupV_zero (hU_zero : U_mod 0 = 1) (n : ℕ) : haagerupV U_mod n 0 = 1 := by
   simp [haagerupV, hU_zero, NormedSpace.exp_zero,
     show lpDiagConst (1 : K →L[ℂ] K) = 1 from map_one (lpDiagConstHom K)]
+
 /-- `haagerupV U_mod n` is a 1-parameter group homomorphism from `ℝ`. -/
 theorem haagerupV_add (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t) (n : ℕ) (s t : ℝ) :
     haagerupV U_mod n (s + t) = haagerupV U_mod n s * haagerupV U_mod n t := by
@@ -577,6 +621,7 @@ theorem haagerupV_add (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t
     show lpDiagConst (U_mod (s + t)) = Ds * Dt by rw [hU_add]; exact map_mul (lpDiagConstHom K) _ _,
     mul_assoc Es Et (Ds * Dt), ← mul_assoc Et Ds Dt, ← hcomm, mul_assoc Ds Et Dt,
     ← mul_assoc Es Ds (Et * Dt)]
+
 /-- Adjoint of `haagerupV U_mod n t` is `haagerupV U_mod n (-t)`. -/
 theorem haagerupV_star (hU_star : ∀ t : ℝ, star (U_mod t) = U_mod (-t)) (n : ℕ) (t : ℝ) :
     star (haagerupV U_mod n t) = haagerupV U_mod n (-t) := by
@@ -586,6 +631,7 @@ theorem haagerupV_star (hU_star : ∀ t : ℝ, star (U_mod t) = U_mod (-t)) (n :
       change star (lpDiagConstHom K _) = _; rw [← map_star, hU_star],
     show star (-Complex.I * (t : ℂ)) = -Complex.I * ((-t : ℝ) : ℂ) by simp]
   exact (exp_smul_comm (haagerupA_comm_lpDiagConst n (U_mod (-t))) _).eq
+
 /-- Every operator `haagerupV U_mod n t` is unitary. -/
 theorem haagerupV_unitary (hU_star : ∀ t : ℝ, star (U_mod t) = U_mod (-t))
     (hU_zero : U_mod 0 = 1) (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t)
@@ -593,6 +639,7 @@ theorem haagerupV_unitary (hU_star : ∀ t : ℝ, star (U_mod t) = U_mod (-t))
   rw [Unitary.mem_iff, haagerupV_star hU_star, ← haagerupV_add hU_add,
     ← haagerupV_add hU_add, neg_add_cancel, add_neg_cancel, haagerupV_zero hU_zero]
   exact ⟨rfl, rfl⟩
+
 /-- Strong continuity of the diagonal unitary family `t ↦ lpDiagConst (U_mod t)`. -/
 theorem lpDiagConst_U_cont
     (hU_unitary : ∀ t : ℝ, U_mod t * star (U_mod t) = 1 ∧ star (U_mod t) * U_mod t = 1)
@@ -633,6 +680,7 @@ theorem lpDiagConst_U_cont
       (lpDiagConst (U_mod t) η - lpDiagConst (U_mod t₀) η)) (lpDiagConst (U_mod t₀) (ξ - η)),
     norm_add_le (lpDiagConst (U_mod t) (ξ - η))
       (lpDiagConst (U_mod t) η - lpDiagConst (U_mod t₀) η)]
+
 /-- Strong continuity of Haagerup's perturbed 1-parameter group `haagerupV U_mod n`. -/
 theorem haagerupV_cont
     (hU_unitary : ∀ t : ℝ, U_mod t * star (U_mod t) = 1 ∧ star (U_mod t) * U_mod t = 1)
@@ -642,6 +690,7 @@ theorem haagerupV_cont
   exact (exp_continuous_C.comp
     ((continuous_const.mul Complex.continuous_ofReal).smul continuous_const)).clm_apply
     (lpDiagConst_U_cont hU_unitary hU_cont ξ)
+
 /-- On `crossedVNA`, conjugation by `lpDiagConst (U_mod h)` equals conjugation by `lpShift h`. -/
 theorem lpDiagConst_U_conj_eq_lpShift_conj
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t) (h : DyadicG)
@@ -702,6 +751,7 @@ theorem lpDiagConst_U_conj_eq_lpShift_conj
           lpDiagConst (U_mod (-dyadicToReal h)))) := by
         rw [← hcomm_y]; dsimp only [W]; simp only [mul_assoc]
     _ = lpShift h * y * lpShift (-h) := by rw [hU1, mul_one]
+
 /-- Conjugation by `haagerupV U_mod n` is $2^{-n}$-periodic on `crossedVNA`. -/
 theorem haagerupV_period_conj (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t) (n : ℕ)
     {y : HaagerupSpace K →L[ℂ] HaagerupSpace K}
@@ -735,10 +785,12 @@ noncomputable def haagerupSubalg (N : VonNeumannAlgebra K) (U_mod : ℝ → (K �
     VonNeumannAlgebra (HaagerupSpace K) :=
   crossedVNA N U_mod hU_unitary hU_star ⊓
     (VonNeumannAlgebra.adjoin (Set.range (haagerupV U_mod n))).commutant
+
 /-- Every stage `haagerupSubalg ... n` is contained in `crossedVNA`. -/
 theorem haagerupSubalg_le_crossedVNA (n : ℕ) :
     haagerupSubalg N U_mod hU_unitary hU_star n ≤ crossedVNA N U_mod hU_unitary hU_star :=
   inf_le_left
+
 /-- Membership characterization of `haagerupSubalg ... n` as fixed points of `haagerupV U_mod n`. -/
 theorem mem_haagerupSubalg_iff (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t) (n : ℕ)
@@ -760,6 +812,7 @@ theorem mem_haagerupSubalg_iff (hU_zero : U_mod 0 = 1)
       rw [show S = haagerupV U_mod n (-t) by rw [← star_star S, ← ht, haagerupV_star hU_star]]
       simpa only [neg_neg, mul_assoc, hinv t, mul_one] using
         congrArg (· * haagerupV U_mod n (-t)) (h (-t))
+
 /-- Monotonicity of the Haagerup tower: $M_n \le M_{n+1}$. -/
 theorem haagerupSubalg_step (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t) (n : ℕ) :
@@ -848,11 +901,13 @@ theorem haagerupSubalg_step (hU_zero : U_mod 0 = 1)
         rw [(exp_smul_comm hdiff_comm_y.symm (-Complex.I * ((-t : ℝ) : ℂ))).eq, ← mul_assoc Vt E2,
           hV_comm_exp]; simp only [mul_assoc]
     _ = y := by rw [hexp_inv, one_mul, hyV t]
+
 /-- The tower `n ↦ haagerupSubalg ... n` is monotone in `n`. -/
 theorem haagerupSubalg_mono (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t) :
     Monotone (haagerupSubalg N U_mod hU_unitary hU_star) :=
   monotone_nat_of_le_succ (haagerupSubalg_step hU_zero hU_add)
+
 /-- The perturbing weight `haagerupH n` lies in `haagerupSubalg ... n`. -/
 theorem haagerupH_mem_haagerupSubalg (hU_zero : U_mod 0 = 1)
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t) (n : ℕ) :
@@ -863,6 +918,7 @@ theorem haagerupH_mem_haagerupSubalg (hU_zero : U_mod 0 = 1)
     Commute.mul_left (exp_smul_comm (exp_smul_comm (Commute.refl _) _).symm _)
       (exp_smul_comm (haagerupA_comm_lpDiagConst n _) _)
   rw [hcomm.eq, mul_assoc, ← haagerupV_add hU_add, add_neg_cancel, haagerupV_zero hU_zero, mul_one]
+
 /-- Conjugation by `haagerupV U_mod n t` preserves `crossedVNA`. -/
 theorem haagerupV_conj_mem_crossedVNA
     (hU_add : ∀ s t : ℝ, U_mod (s + t) = U_mod s * U_mod t)
@@ -923,10 +979,12 @@ theorem haagerupExp_inner (n : ℕ) (y : HaagerupSpace K →L[ℂ] HaagerupSpace
       (((2 : ℝ)⁻¹ ^ n : ℝ)⁻¹ : ℂ) * ∫ t in (0 : ℝ)..((2 : ℝ)⁻¹ ^ n),
         ⟪ξ, (haagerupV U_mod n t * y * haagerupV U_mod n (-t)) η⟫_ℂ :=
   weakAvgOp_inner _ _ _ _ _ _ _ ξ η
+
 /-- `haagerupExp` is contractive in operator norm. -/
 theorem norm_haagerupExp_le (n : ℕ) (y : HaagerupSpace K →L[ℂ] HaagerupSpace K) :
     ‖haagerupExp U_mod hU_unitary hU_star hU_zero hU_add hU_cont n y‖ ≤ ‖y‖ :=
   norm_weakAvgOp_le _ _ _ _ _ _ _
+
 /-- `haagerupExp ... n` maps `crossedVNA` into `haagerupSubalg ... n`. -/
 theorem haagerupExp_mem_haagerupSubalg
     (hU_N : ∀ (t : ℝ) (x : K →L[ℂ] K), x ∈ N → U_mod t * x * U_mod (-t) ∈ N)
@@ -961,6 +1019,7 @@ theorem haagerupExp_mem_haagerupSubalg
       haagerupV_period_conj hU_add n hy]
   rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm ((2 : ℝ)⁻¹ ^ n) s]
   simpa [zero_add] using hper.intervalIntegral_add_eq s 0
+
 /-- `haagerupExp ... n` fixes every element of `haagerupSubalg ... n`. -/
 theorem haagerupExp_id_of_mem (n : ℕ) {y : HaagerupSpace K →L[ℂ] HaagerupSpace K}
     (hy : y ∈ haagerupSubalg N U_mod hU_unitary hU_star n) :
@@ -970,11 +1029,13 @@ theorem haagerupExp_id_of_mem (n : ℕ) {y : HaagerupSpace K →L[ℂ] HaagerupS
   rw [intervalIntegral.integral_const, sub_zero, Complex.real_smul, ← mul_assoc,
     ← Complex.ofReal_inv, ← Complex.ofReal_mul, inv_mul_cancel₀ (by positivity),
     Complex.ofReal_one, one_mul]
+
 /-- `haagerupExp ... n` is unital. -/
 theorem haagerupExp_one (n : ℕ) :
     haagerupExp U_mod hU_unitary hU_star hU_zero hU_add hU_cont n 1 = 1 :=
   haagerupExp_id_of_mem (N := (⊤ : VonNeumannAlgebra K)) n
     ((haagerupSubalg (⊤ : VonNeumannAlgebra K) U_mod hU_unitary hU_star n).one_mem)
+
 /-- `haagerupExp ... n` satisfies the bimodule property over `haagerupSubalg ... n`. -/
 theorem haagerupExp_bimodule (n : ℕ) {a b : HaagerupSpace K →L[ℂ] HaagerupSpace K}
     (ha : a ∈ haagerupSubalg N U_mod hU_unitary hU_star n)
@@ -1000,6 +1061,7 @@ theorem haagerupExp_bimodule (n : ℕ) {a b : HaagerupSpace K →L[ℂ] Haagerup
     calc haagerupV U_mod n t * (a * y * b) * haagerupV U_mod n (-t)
         = (haagerupV U_mod n t * a) * y * (b * haagerupV U_mod n (-t)) := by simp only [mul_assoc]
       _ = _ := by rw [ha_c, hb_c]; simp only [mul_assoc]]
+
 /-- `haagerupExp ... n` preserves operator positivity. -/
 theorem haagerupExp_nonneg (n : ℕ) {y : HaagerupSpace K →L[ℂ] HaagerupSpace K} (hy : 0 ≤ y) :
     0 ≤ haagerupExp U_mod hU_unitary hU_star hU_zero hU_add hU_cont n y := by
@@ -1017,6 +1079,7 @@ theorem haagerupExp_nonneg (n : ℕ) {y : HaagerupSpace K →L[ℂ] HaagerupSpac
   have hsym : ⟪y (star (haagerupV U_mod n t) ξ), star (haagerupV U_mod n t) η⟫_ℂ =
       ⟪star (haagerupV U_mod n t) ξ, y (star (haagerupV U_mod n t) η)⟫_ℂ := hy.1 _ _
   rw [hci, hsym, ← inner_conj_symm, ← hci, inner_conj_symm]
+
 /-- `haagerupExp ... n` is faithful on positive operators. -/
 theorem haagerupExp_faithful (n : ℕ) {y : HaagerupSpace K →L[ℂ] HaagerupSpace K} (hy : 0 ≤ y)
     (h0 : haagerupExp U_mod hU_unitary hU_star hU_zero hU_add hU_cont n y = 0) : y = 0 := by
@@ -1086,21 +1149,26 @@ section UnitCircleHaar
 noncomputable def circleParam (θ : ℝ) : UnitCircle :=
   ⟨Complex.exp ((θ : ℂ) * Complex.I), by
     rw [Metric.mem_sphere, dist_zero_right, Complex.norm_exp_ofReal_mul_I]⟩
+
 /-- Continuity of `circleParam`. -/
 theorem continuous_circleParam : Continuous circleParam :=
   (Complex.continuous_exp.comp (Complex.continuous_ofReal.mul continuous_const)).subtype_mk _
+
 /-- Normalized Haar probability measure on $S^1$. -/
 noncomputable def circleHaar : Measure UnitCircle :=
   ((ENNReal.ofReal (2 * Real.pi)⁻¹) •
     (volume.restrict (Set.Ioc (0 : ℝ) (2 * Real.pi)))).map circleParam
+
 /-- Total mass of `circleHaar` equals `1`. -/
 theorem circleHaar_univ : circleHaar Set.univ = 1 := by
   rw [circleHaar, Measure.map_apply continuous_circleParam.measurable MeasurableSet.univ,
     Set.preimage_univ, smul_apply, smul_eq_mul,
     Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Ioc, sub_zero,
     ← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ (by positivity), ENNReal.ofReal_one]
+
 /-- `circleHaar` is a probability measure on $S^1$. -/
 instance : IsProbabilityMeasure circleHaar := ⟨circleHaar_univ⟩
+
 /-- Integration against `circleHaar` as a normalized interval integral on $[0, 2\pi]$. -/
 theorem integral_circleHaar {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : UnitCircle → E} (hf : AEStronglyMeasurable f circleHaar) :
@@ -1113,11 +1181,14 @@ theorem integral_circleHaar {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
 noncomputable def zpowCircle (k : ℤ) : C(UnitCircle, ℂ) :=
   ⟨fun z ↦ z.1 ^ k, continuous_subtype_val.zpow₀ k fun z ↦ Or.inl fun h0 ↦ by
     have h := unitCircle_norm z; simp [h0] at h⟩
+
 /-- Pointwise evaluation of `zpowCircle k`. -/
 @[simp] theorem zpowCircle_apply (k : ℤ) (z : UnitCircle) : zpowCircle k z = z.1 ^ k := rfl
+
 /-- Multiplicative law `zpowCircle (k + l) = zpowCircle k * zpowCircle l`. -/
 theorem zpowCircle_add (k l : ℤ) : zpowCircle (k + l) = zpowCircle k * zpowCircle l := by
   ext z; exact zpow_add₀ (fun h0 ↦ by have h := unitCircle_norm z; simp [h0] at h) k l
+
 /-- Laurent polynomials $\mathrm{span}_{\mathbb{C}}\{z^k : k \in \mathbb{Z}\}$ are dense in
 $C(S^1, \mathbb{C})$. -/
 theorem dense_span_zpowCircle :
@@ -1153,6 +1224,7 @@ theorem dense_span_zpowCircle :
         (polynomialFunctions.starClosure_topologicalClosure (𝕜 := ℂ) (Metric.sphere (0 : ℂ) 1)) ▸
           StarSubalgebra.mem_top
       exact closure_minimal hcl isClosed_closure hm) f
+
 /-- Orthogonality of characters: $\int_{S^1} z^k \, d\mu_{\mathrm{Haar}} = \delta_{k,0}$. -/
 theorem integral_circleHaar_zpow (k : ℤ) :
     ∫ z, zpowCircle k z ∂circleHaar = if k = 0 then (1 : ℂ) else 0 := by
@@ -1199,6 +1271,7 @@ theorem unitaryRep_lpShift_zpow (n : ℕ) (k : ℤ) :
     induction m with
     | zero => simp [lpShift_zero]
     | succ m ih => rw [pow_succ, ih, ← lpShift_add, succ_nsmul, neg_add]
+
 /-- Diagonal spectral measure of $\lambda(2^{-n})$ on a single-site vector $\delta_g \otimes v$
 is $\|v\|^2 \cdot \mu_{\mathrm{Haar}}$ on $S^1$. -/
 theorem projValMeasure_diag_lpShift_single (n : ℕ) (g : DyadicG) (v : K) :
@@ -1323,6 +1396,7 @@ noncomputable def approxExpCircle (s : ℝ) (m : ℕ) : C(UnitCircle, ℂ) :=
       exact hamp.continuousAt.mul (Complex.continuous_exp.continuousAt.comp
         (continuousAt_const.mul (Complex.continuous_ofReal.continuousAt.comp
           (continuousAt_const.add harg))))⟩
+
 /-- The continuous cutoffs `approxExpCircle s m` converge in $L^2(\mu_{\mathrm{Haar}})$ to
 $e^{-i s \theta(z)}$. -/
 theorem tendsto_l2_approxExpCircle (s : ℝ) :

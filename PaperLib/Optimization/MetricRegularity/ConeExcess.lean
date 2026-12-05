@@ -65,10 +65,14 @@ variable {X Y : Type*}
 /-- The upper preimage (core) $G^{+1}(C) = \{x \in X \mid G(x) \subseteq C\}$ of `C : Set Y` under
 a set-valued map `G : X → Set Y`. -/
 def core (G : X → Set Y) (C : Set Y) : Set X := {x : X | G x ⊆ C}
+
 lemma core_def (G : X → Set Y) (C : Set Y) : core G C = {x : X | G x ⊆ C} := by rfl
+
 @[simp, grind =] lemma mem_core_iff {G : X → Set Y} {C : Set Y} {x : X} :
     x ∈ core G C ↔ G x ⊆ C := by rfl
+
 @[simp] lemma core_univ (G : X → Set Y) : core G Set.univ = Set.univ := by ext x; simp
+
 @[simp] lemma core_empty (G : X → Set Y) : core G ∅ = (dom G)ᶜ := by
   ext x; simp [Set.Nonempty, Set.eq_empty_iff_forall_notMem]
 
@@ -113,10 +117,13 @@ to `∅`; for `r = 0` it equals `closure S`; for `S = {z}` in a pseudometric spa
 `Metric.closedBall z r`. -/
 def closedEnlargement (S : Set Y) (r : ℝ) : Set Y :=
   {y : Y | 0 ≤ r ∧ infEDist y S ≤ ENNReal.ofReal r}
+
 lemma closedEnlargement_def (S : Set Y) (r : ℝ) :
     closedEnlargement S r = {y : Y | 0 ≤ r ∧ infEDist y S ≤ ENNReal.ofReal r} := by rfl
+
 @[simp, grind =] lemma mem_closedEnlargement_iff {S : Set Y} {r : ℝ} {y : Y} :
     y ∈ closedEnlargement S r ↔ 0 ≤ r ∧ infEDist y S ≤ ENNReal.ofReal r := by rfl
+
 @[simp] lemma closedEnlargement_empty_left (r : ℝ) : closedEnlargement (∅ : Set Y) r = ∅ := by
   ext y; simp [ENNReal.ofReal_ne_top]
 
@@ -399,8 +406,10 @@ variable {Y : Type*}
 /-- A subset `S : Set Y` is $C$-bounded (relative to `C : Set Y`) if `S \ C` is bornologically
 bounded. -/
 def IsCBounded [Bornology Y] (C S : Set Y) : Prop := Bornology.IsBounded (S \ C)
+
 lemma isCBounded_def [Bornology Y] (C S : Set Y) :
     IsCBounded C S = Bornology.IsBounded (S \ C) := by rfl
+
 @[simp, grind =] lemma isCBounded_iff [Bornology Y] {C S : Set Y} :
     IsCBounded C S ↔ Bornology.IsBounded (S \ C) := by rfl
 
@@ -428,9 +437,11 @@ for every `ε > 0`, eventually `eExcess (G p) (G p₀ + C) ≤ ENNReal.ofReal ε
 def IsHausdorffCUSCAt {P : Type*} [TopologicalSpace P] [PseudoMetricSpace Y] [Add Y]
     (G : P → Set Y) (C : Set Y) (p₀ : P) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ p in 𝓝 p₀, eExcess (G p) (G p₀ + C) ≤ ENNReal.ofReal ε
+
 lemma isHausdorffCUSCAt_def {P : Type*} [TopologicalSpace P] [PseudoMetricSpace Y] [Add Y]
     (G : P → Set Y) (C : Set Y) (p₀ : P) : IsHausdorffCUSCAt G C p₀ =
       ∀ ε : ℝ, 0 < ε → ∀ᶠ p in 𝓝 p₀, eExcess (G p) (G p₀ + C) ≤ ENNReal.ofReal ε := by rfl
+
 @[simp, grind =] lemma isHausdorffCUSCAt_iff {P : Type*} [TopologicalSpace P] [PseudoMetricSpace Y]
     [Add Y] {G : P → Set Y} {C : Set Y} {p₀ : P} : IsHausdorffCUSCAt G C p₀ ↔
       ∀ ε : ℝ, 0 < ε → ∀ᶠ p in 𝓝 p₀, eExcess (G p) (G p₀ + C) ≤ ENNReal.ofReal ε := by rfl
@@ -439,9 +450,11 @@ lemma isHausdorffCUSCAt_def {P : Type*} [TopologicalSpace P] [PseudoMetricSpace 
 $C$-USC at every point `p₀ : P`. -/
 def IsHausdorffCUSC {P : Type*} [TopologicalSpace P] [PseudoMetricSpace Y] [Add Y]
     (G : P → Set Y) (C : Set Y) : Prop := ∀ p₀ : P, IsHausdorffCUSCAt G C p₀
+
 lemma isHausdorffCUSC_def {P : Type*} [TopologicalSpace P] [PseudoMetricSpace Y] [Add Y]
     (G : P → Set Y) (C : Set Y) :
     IsHausdorffCUSC G C = ∀ p₀ : P, IsHausdorffCUSCAt G C p₀ := by rfl
+
 @[simp, grind =] lemma isHausdorffCUSC_iff {P : Type*} [TopologicalSpace P] [PseudoMetricSpace Y]
     [Add Y] {G : P → Set Y} {C : Set Y} :
     IsHausdorffCUSC G C ↔ ∀ p₀ : P, IsHausdorffCUSCAt G C p₀ := by rfl
@@ -483,9 +496,11 @@ variable {E Y : Type*} [AddCommMonoid E] [Module ℝ E] [AddCommMonoid Y] [Modul
 def IsCConcaveOn (G : E → Set Y) (C : Set Y) (A : Set E) : Prop :=
   ∀ x₁ ∈ A, ∀ x₂ ∈ A, ∀ t ∈ Set.Icc (0 : ℝ) 1,
     G (t • x₁ + (1 - t) • x₂) ⊆ t • G x₁ + (1 - t) • G x₂ + C
+
 lemma isCConcaveOn_def (G : E → Set Y) (C : Set Y) (A : Set E) :
     IsCConcaveOn G C A = (∀ x₁ ∈ A, ∀ x₂ ∈ A, ∀ t ∈ Set.Icc (0 : ℝ) 1,
       G (t • x₁ + (1 - t) • x₂) ⊆ t • G x₁ + (1 - t) • G x₂ + C) := by rfl
+
 @[simp, grind =] lemma isCConcaveOn_iff {G : E → Set Y} {C : Set Y} {A : Set E} :
     IsCConcaveOn G C A ↔ ∀ x₁ ∈ A, ∀ x₂ ∈ A, ∀ t : ℝ, 0 ≤ t → t ≤ 1 →
       G (t • x₁ + (1 - t) • x₂) ⊆ t • G x₁ + (1 - t) • G x₂ + C := by simp [IsCConcaveOn]
@@ -494,9 +509,11 @@ lemma isCConcaveOn_def (G : E → Set Y) (C : Set Y) (A : Set E) :
 `t ∈ [0, 1]`, `G (t • x₁ + (1 - t) • x₂) ⊆ t • G x₁ + (1 - t) • G x₂ + C`. -/
 def IsCConcave (G : E → Set Y) (C : Set Y) : Prop :=
   ∀ x₁ x₂ : E, ∀ t ∈ Set.Icc (0 : ℝ) 1, G (t • x₁ + (1 - t) • x₂) ⊆ t • G x₁ + (1 - t) • G x₂ + C
+
 lemma isCConcave_def (G : E → Set Y) (C : Set Y) : IsCConcave G C =
     (∀ x₁ x₂ : E, ∀ t ∈ Set.Icc (0 : ℝ) 1,
       G (t • x₁ + (1 - t) • x₂) ⊆ t • G x₁ + (1 - t) • G x₂ + C) := by rfl
+
 @[simp, grind =] lemma isCConcave_iff {G : E → Set Y} {C : Set Y} :
     IsCConcave G C ↔ ∀ x₁ x₂ : E, ∀ t : ℝ, 0 ≤ t → t ≤ 1 →
       G (t • x₁ + (1 - t) • x₂) ⊆ t • G x₁ + (1 - t) • G x₂ + C := by simp [IsCConcave]
@@ -510,10 +527,12 @@ lemma isCConcave_iff_isCConcaveOn_univ {G : E → Set Y} {C : Set Y} :
 def IsCConcaveMap (g : E → Y) (C : Set Y) : Prop :=
   ∀ x₁ x₂ : E, ∀ t ∈ Set.Icc (0 : ℝ) 1,
     g (t • x₁ + (1 - t) • x₂) ∈ t • ({g x₁} : Set Y) + (1 - t) • ({g x₂} : Set Y) + C
+
 lemma isCConcaveMap_def (g : E → Y) (C : Set Y) : IsCConcaveMap g C =
     (∀ x₁ x₂ : E, ∀ t ∈ Set.Icc (0 : ℝ) 1,
       g (t • x₁ + (1 - t) • x₂) ∈ t • ({g x₁} : Set Y) + (1 - t) • ({g x₂} : Set Y) + C) := by
   rfl
+
 @[simp, grind =] lemma isCConcaveMap_iff {g : E → Y} {C : Set Y} :
     IsCConcaveMap g C ↔ ∀ x₁ x₂ : E, ∀ t : ℝ, 0 ≤ t → t ≤ 1 →
       ∃ c ∈ C, g (t • x₁ + (1 - t) • x₂) = t • g x₁ + (1 - t) • g x₂ + c := by

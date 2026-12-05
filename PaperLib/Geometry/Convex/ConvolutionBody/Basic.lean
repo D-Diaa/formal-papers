@@ -126,33 +126,42 @@ variable {E : Type*} [AddCommGroup E] [MeasureSpace E]
 /-- The **cross covariogram** (or generalized covariogram) of two sets `K, L ⊆ E` at `z ∈ E` is
 the real-valued volume $g_{K, L}(z) = \mathrm{vol}(K \cap (z - L))$. -/
 noncomputable def crossCovariogram (K L : Set E) (z : E) : ℝ := volume.real (K ∩ (z +ᵥ (-L)))
+
 /-- Definitional unfolding of `PaperLib.Convex.crossCovariogram`. -/
 theorem crossCovariogram_def (K L : Set E) (z : E) :
     crossCovariogram K L z = volume.real (K ∩ (z +ᵥ (-L))) := by rfl
+
 /-- Pointwise Minkowski-difference form: $g_{K, L}(z) = \mathrm{vol}(K \cap (\{z\} - L))$. -/
 theorem crossCovariogram_eq_volume_real_inter_sub (K L : Set E) (z : E) :
     crossCovariogram K L z = volume.real (K ∩ (({z} : Set E) - L)) := by
   rw [crossCovariogram_def, vadd_neg_eq_singleton_sub]
+
 /-- Specializing the second argument to `-K` recovers the single-body covariogram `g_K`. -/
 @[simp, grind =] theorem crossCovariogram_neg_right (K : Set E) (z : E) :
     crossCovariogram K (-K) z = covariogram K z := by
   rw [crossCovariogram_def, neg_neg, covariogram_def]
+
 /-- Specializing both arguments to `K` recovers the autoconvolution `ω_K`. -/
 @[simp, grind =] theorem crossCovariogram_self (K : Set E) (z : E) :
     crossCovariogram K K z = autoconvolution K z := by
   rw [crossCovariogram_def, autoconvolution_eq_volume_real_inter_vadd_neg]
+
 /-- At the origin, `crossCovariogram K L 0 = volume.real (K ∩ (-L))`. -/
 @[simp, grind =] theorem crossCovariogram_zero (K L : Set E) :
     crossCovariogram K L 0 = volume.real (K ∩ (-L)) := by rw [crossCovariogram_def, zero_vadd]
+
 /-- The cross covariogram is pointwise nonnegative. -/
 theorem crossCovariogram_nonneg (K L : Set E) (z : E) : 0 ≤ crossCovariogram K L z :=
   measureReal_nonneg
+
 /-- The cross covariogram with the empty set on the left is identically zero. -/
 @[simp, grind =] theorem crossCovariogram_empty_left (L : Set E) (z : E) :
     crossCovariogram (∅ : Set E) L z = 0 := by simp [crossCovariogram_def]
+
 /-- The cross covariogram with the empty set on the right is identically zero. -/
 @[simp, grind =] theorem crossCovariogram_empty_right (K : Set E) (z : E) :
     crossCovariogram K (∅ : Set E) z = 0 := by simp [crossCovariogram_def]
+
 /-- Right-translation identity: translating `L` by `b` shifts the argument by `-b`. -/
 theorem crossCovariogram_vadd_right (b : E) (K L : Set E) (z : E) :
     crossCovariogram K (b +ᵥ L) z = crossCovariogram K L (z - b) := by
@@ -164,19 +173,23 @@ theorem crossCovariogram_eq_zero_of_notMem_add {K L : Set E} {z : E} (hz : z ∉
   have hempty : K ∩ (z +ᵥ (-L)) = ∅ := eq_empty_iff_forall_notMem.mpr fun y ⟨hyK, hyL⟩ ↦
     hz ⟨y, hyK, z - y, (mem_vadd_neg_iff_sub_mem z y L).mp hyL, add_sub_cancel y z⟩
   rw [crossCovariogram_def, hempty, measureReal_empty]
+
 /-- The algebraic support of `crossCovariogram K L` is contained in `K + L`. -/
 theorem support_crossCovariogram_subset_add (K L : Set E) :
     Function.support (crossCovariogram K L) ⊆ K + L :=
   Function.support_subset_iff'.mpr fun _ ↦ crossCovariogram_eq_zero_of_notMem_add
+
 /-- When `K` has finite measure, `crossCovariogram K L z ≤ volume.real K`. -/
 theorem crossCovariogram_le_left {K : Set E} (hK : volume K ≠ ⊤) (L : Set E) (z : E) :
     crossCovariogram K L z ≤ volume.real K := measureReal_mono inter_subset_left hK
 
 /-- The **maximum overlap** $M(K, L) = \sup_{z \in E} g_{K, L}(z)$ of two sets `K, L ⊆ E`. -/
 noncomputable def maxOverlap (K L : Set E) : ℝ := sSup (Set.range (crossCovariogram K L))
+
 /-- Definitional unfolding of `PaperLib.Convex.maxOverlap`. -/
 theorem maxOverlap_def (K L : Set E) :
     maxOverlap K L = sSup (Set.range (crossCovariogram K L)) := by rfl
+
 /-- The maximum overlap `maxOverlap K L` is always nonnegative. -/
 theorem maxOverlap_nonneg (K L : Set E) : 0 ≤ maxOverlap K L :=
   maxOverlap_def K L ▸ Real.sSup_nonneg (by rintro _ ⟨z, rfl⟩; exact crossCovariogram_nonneg K L z)
@@ -189,17 +202,20 @@ private lemma bddAbove_range_crossCovariogram_left {K : Set E} (hK : volume K �
 theorem crossCovariogram_le_maxOverlap {K : Set E} (hK : volume K ≠ ⊤) (L : Set E) (z : E) :
     crossCovariogram K L z ≤ maxOverlap K L :=
   le_csSup (bddAbove_range_crossCovariogram_left hK L) ⟨z, rfl⟩
+
 /-- When `K` has finite measure, `maxOverlap K L ≤ volume.real K`. -/
 theorem maxOverlap_le_left {K : Set E} (hK : volume K ≠ ⊤) (L : Set E) :
     maxOverlap K L ≤ volume.real K :=
   csSup_le ⟨crossCovariogram K L 0, 0, rfl⟩
     (by rintro _ ⟨z, rfl⟩; exact crossCovariogram_le_left hK L z)
+
 /-- Right-translation invariance of `maxOverlap`. -/
 @[simp, grind =] theorem maxOverlap_vadd_right (b : E) (K L : Set E) :
     maxOverlap K (b +ᵥ L) = maxOverlap K L := by
   rw [maxOverlap_def, maxOverlap_def]; congr 1; ext r
   simp only [mem_range, crossCovariogram_vadd_right]
   exact ⟨fun ⟨z, hz⟩ ↦ ⟨z - b, hz⟩, fun ⟨w, hw⟩ ↦ ⟨w + b, by rwa [add_sub_cancel_right]⟩⟩
+
 /-- For any finite-measure set `K`, `maxOverlap K (-K) = volume.real K`. -/
 @[simp, grind =] theorem maxOverlap_neg_right {K : Set E} (hK : volume K ≠ ⊤) :
     maxOverlap K (-K) = volume.real K := by
@@ -228,6 +244,7 @@ theorem crossCovariogram_vadd_left [(volume : Measure E).IsAddLeftInvariant]
     exact and_congr_right fun _ ↦ by rw [show -(-z + y) = -(-(z - a) + (-a + y)) by abel]
   rw [crossCovariogram_def, crossCovariogram_def, hset, measureReal_def, measureReal_def,
     measure_vadd_set_eq]
+
 /-- Left-translation invariance of `maxOverlap`. -/
 @[simp, grind =] theorem maxOverlap_vadd_left [(volume : Measure E).IsAddLeftInvariant]
     (a : E) (K L : Set E) : maxOverlap (a +ᵥ K) L = maxOverlap K L := by
@@ -250,6 +267,7 @@ theorem crossCovariogram_neg_neg [(volume : Measure E).IsNegInvariant] (K L : Se
     exact and_congr_right fun _ ↦ by rw [show z + y = -(-z + -y) by abel]
   rw [crossCovariogram_def, crossCovariogram_def, hset, measureReal_def, Measure.measure_neg,
     ← measureReal_def]
+
 /-- Simultaneous negation invariance of `maxOverlap`: $M(-K, -L) = M(K, L)$. -/
 @[simp, grind =] theorem maxOverlap_neg_neg [(volume : Measure E).IsNegInvariant] (K L : Set E) :
     maxOverlap (-K) (-L) = maxOverlap K L := by
@@ -297,26 +315,31 @@ theorem crossCovariogram_comm [(volume : Measure E).IsAddLeftInvariant]
       fun ⟨hzyK, hyL⟩ ↦ ⟨by rwa [sub_sub_cancel] at hyL, hzyK⟩⟩
   rw [crossCovariogram_def, crossCovariogram_def, hset, measureReal_def, measureReal_def,
     measure_vadd_set_eq, Measure.measure_neg]
+
 /-- Symmetry of `maxOverlap` under an additive left- and negation-invariant measure. -/
 theorem maxOverlap_comm [(volume : Measure E).IsAddLeftInvariant]
     [(volume : Measure E).IsNegInvariant] (K L : Set E) : maxOverlap K L = maxOverlap L K := by
   rw [maxOverlap_def, maxOverlap_def,
     show crossCovariogram K L = crossCovariogram L K from funext (crossCovariogram_comm K L)]
+
 /-- When `L` has finite measure, `crossCovariogram K L z ≤ volume.real L`. -/
 theorem crossCovariogram_le_right [(volume : Measure E).IsAddLeftInvariant]
     [(volume : Measure E).IsNegInvariant] {L : Set E} (hL : volume L ≠ ⊤) (K : Set E) (z : E) :
     crossCovariogram K L z ≤ volume.real L :=
   crossCovariogram_comm K L z ▸ crossCovariogram_le_left hL K z
+
 /-- For finite-measure sets `K` and `L`, `crossCovariogram K L z` is bounded by both volumes. -/
 theorem crossCovariogram_le_min [(volume : Measure E).IsAddLeftInvariant]
     [(volume : Measure E).IsNegInvariant] {K L : Set E}
     (hK : volume K ≠ ⊤) (hL : volume L ≠ ⊤) (z : E) :
     crossCovariogram K L z ≤ min (volume.real K) (volume.real L) :=
   le_min (crossCovariogram_le_left hK L z) (crossCovariogram_le_right hL K z)
+
 /-- When `L` has finite measure, `maxOverlap K L ≤ volume.real L`. -/
 theorem maxOverlap_le_right [(volume : Measure E).IsAddLeftInvariant]
     [(volume : Measure E).IsNegInvariant] {L : Set E} (hL : volume L ≠ ⊤) (K : Set E) :
     maxOverlap K L ≤ volume.real L := maxOverlap_comm K L ▸ maxOverlap_le_left hL K
+
 /-- For finite-measure sets `K, L`, `maxOverlap K L ≤ min (volume.real K) (volume.real L)`. -/
 theorem maxOverlap_le_min [(volume : Measure E).IsAddLeftInvariant]
     [(volume : Measure E).IsNegInvariant] {K L : Set E} (hK : volume K ≠ ⊤) (hL : volume L ≠ ⊤) :
@@ -360,6 +383,7 @@ theorem crossCovariogram_image_linearEquiv (T : E ≃ₗ[ℝ] E) (K L : Set E) (
     measureReal_def, measureReal_def]
   change (volume (⇑(T : E →ₗ[ℝ] E) '' (K ∩ (z +ᵥ (-L))))).toReal = _
   rw [Measure.addHaar_image_linearMap, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _)]
+
 /-- Positive scaling law for `crossCovariogram`: for $c > 0$,
 $g_{cK, cL}(cz) = c^{\dim E}\,g_{K, L}(z)$. -/
 theorem crossCovariogram_smul {c : ℝ} (hc : 0 < c) (K L : Set E) (z : E) :
@@ -371,6 +395,7 @@ theorem crossCovariogram_smul {c : ℝ} (hc : 0 < c) (K L : Set E) (z : E) :
   have hdet : LinearMap.det (T : E →ₗ[ℝ] E) = c ^ (Module.finrank ℝ E) := by
     change LinearMap.det (c • (LinearMap.id : E →ₗ[ℝ] E)) = _; simp
   rw [hdet, abs_of_nonneg (pow_nonneg hc.le _)]
+
 /-- Positive scaling law for `maxOverlap`: for $c > 0$, $M(cK, cL) = c^{\dim E}\,M(K, L)$. -/
 theorem maxOverlap_smul {c : ℝ} (hc : 0 < c) (K L : Set E) :
     maxOverlap (c • K) (c • L) = c ^ (Module.finrank ℝ E) * maxOverlap K L := by
@@ -584,6 +609,7 @@ theorem tsupport_crossCovariogram_eq_add {K L : Set E}
   rw [tsupport, support_crossCovariogram_eq_interior_add hK hL,
     hKL.convex.closure_interior_eq_closure_of_nonempty_interior hKL.nonempty_interior,
     hKL.isClosed.closure_eq]
+
 /-- For full-dimensional convex bodies `K, L`, `crossCovariogram K L` vanishes on
 `frontier (K + L)`. -/
 theorem crossCovariogram_eq_zero_of_mem_frontier_add {K L : Set E}
@@ -607,12 +633,14 @@ theorem exists_mem_add_crossCovariogram_eq_maxOverlap {K L : Set E}
   by_cases hz : z ∈ K + L
   · exact hz₀_max hz
   · rw [crossCovariogram_eq_zero_of_notMem_add hz]; exact crossCovariogram_nonneg K L z₀
+
 /-- For full-dimensional convex bodies `K` and `L`, `0 < maxOverlap K L`. -/
 theorem maxOverlap_pos {K L : Set E} (hK : IsConvexBody K) (hL : IsConvexBody L) :
     0 < maxOverlap K L :=
   let ⟨z, hz⟩ := (hK.add hL).nonempty_interior
   (crossCovariogram_pos_of_mem_interior_add hK hL hz).trans_le
     (crossCovariogram_le_maxOverlap hK.volume_ne_top L z)
+
 /-- Every pair of full-dimensional convex bodies `K, L` admits a translate `x₀ +ᵥ K` achieving its
 maximum overlap with `L` at the origin. -/
 theorem exists_vadd_maxOverlap_eq_zero {K L : Set E} (hK : IsConvexBody K) (hL : IsConvexBody L) :
@@ -620,6 +648,7 @@ theorem exists_vadd_maxOverlap_eq_zero {K L : Set E} (hK : IsConvexBody K) (hL :
   obtain ⟨z₀, _, hz₀⟩ := exists_mem_add_crossCovariogram_eq_maxOverlap hK hL
   exact ⟨-z₀, by rw [maxOverlap_vadd_left, crossCovariogram_vadd_left, sub_neg_eq_add, zero_add,
     hz₀]⟩
+
 /-- If full-dimensional convex bodies `K` and `L` attain `maxOverlap K L` at the origin, then
 `0 ∈ interior (K + L)`. -/
 theorem zero_mem_interior_add_of_maxOverlap_eq_zero {K L : Set E}
@@ -627,6 +656,7 @@ theorem zero_mem_interior_add_of_maxOverlap_eq_zero {K L : Set E}
     (0 : E) ∈ interior (K + L) := by
   rw [← support_crossCovariogram_eq_interior_add hK hL, Function.mem_support, ← hmax]
   exact (maxOverlap_pos hK hL).ne'
+
 /-- If full-dimensional convex bodies `K` and `L` attain `maxOverlap K L` at the origin, then
 `K ∩ (-L)` has nonempty interior. -/
 theorem nonempty_interior_inter_neg_of_maxOverlap_eq_zero {K L : Set E}
@@ -673,6 +703,7 @@ theorem concaveOn_crossCovariogram_rpow (hn : 0 < Module.finrank ℝ E) {K L : S
       volume.real C ^ ((Module.finrank ℝ E : ℝ)⁻¹) :=
     Real.rpow_le_rpow measureReal_nonneg (measureReal_mono hsub hC_fin) (by positivity)
   simpa only [one_div, smul_eq_mul, crossCovariogram_def, A, B, C] using hbm.trans hmono
+
 /-- In positive dimension, `crossCovariogram K L` is $(1/\dim E)$-concave on `K + L` for
 full-dimensional convex bodies `K` and `L`. -/
 theorem isAlphaConcaveOn_crossCovariogram (hn : 0 < Module.finrank ℝ E) {K L : Set E}
@@ -680,6 +711,7 @@ theorem isAlphaConcaveOn_crossCovariogram (hn : 0 < Module.finrank ℝ E) {K L :
     IsAlphaConcaveOn (1 / (Module.finrank ℝ E : ℝ)) (K + L) (crossCovariogram K L) :=
   isAlphaConcaveOn_of_concaveOn (by positivity) (fun z _ ↦ crossCovariogram_nonneg K L z)
     (concaveOn_crossCovariogram_rpow hn hK hL)
+
 /-- In positive dimension, `crossCovariogram K L` is globally $(1/\dim E)$-concave on `E` for
 full-dimensional convex bodies `K` and `L`. -/
 theorem isAlphaConcave_crossCovariogram (hn : 0 < Module.finrank ℝ E) {K L : Set E}
@@ -700,20 +732,25 @@ variable {E : Type*} [AddCommGroup E] [MeasureSpace E]
 the superlevel set `{z ∈ K + L | θ * maxOverlap K L ≤ crossCovariogram K L z}`. -/
 noncomputable def thetaConvolutionBody (θ : ℝ) (K L : Set E) : Set E :=
   {z ∈ K + L | θ * maxOverlap K L ≤ crossCovariogram K L z}
+
 /-- Definitional unfolding of `PaperLib.Convex.thetaConvolutionBody`. -/
 theorem thetaConvolutionBody_def (θ : ℝ) (K L : Set E) :
     thetaConvolutionBody θ K L =
       {z ∈ K + L | θ * maxOverlap K L ≤ crossCovariogram K L z} := by rfl
+
 /-- Membership characterization for `PaperLib.Convex.thetaConvolutionBody`. -/
 @[simp, grind =] theorem mem_thetaConvolutionBody_iff {θ : ℝ} {K L : Set E} {z : E} :
     z ∈ thetaConvolutionBody θ K L ↔
       z ∈ K + L ∧ θ * maxOverlap K L ≤ crossCovariogram K L z := Iff.rfl
+
 /-- Every $\theta$-convolution body `thetaConvolutionBody θ K L` is contained in `K + L`. -/
 theorem thetaConvolutionBody_subset_add (θ : ℝ) (K L : Set E) :
     thetaConvolutionBody θ K L ⊆ K + L := sep_subset _ _
+
 /-- At level `θ = 0`, the $0$-convolution body coincides with the Minkowski sum `K + L`. -/
 @[simp, grind =] theorem thetaConvolutionBody_zero (K L : Set E) :
     thetaConvolutionBody 0 K L = K + L := by ext z; simp [crossCovariogram_nonneg]
+
 /-- Antitonicity of `thetaConvolutionBody` in `θ`: if `θ₁ ≤ θ₂`, then
 $K +_{\theta_2} L \subseteq K +_{\theta_1} L$. -/
 theorem thetaConvolutionBody_anti {θ₁ θ₂ : ℝ} (hθ : θ₁ ≤ θ₂) (K L : Set E) :
@@ -752,6 +789,7 @@ theorem thetaConvolutionBody_vadd_left {E : Type*} [AddCommGroup E] [MeasureSpac
   simp only [mem_thetaConvolutionBody_iff, hadd, maxOverlap_vadd_left,
     crossCovariogram_vadd_left, mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add]
   rw [show -x + z = z - x by abel]
+
 /-- Simultaneous negation equivariance: $(-K) +_\theta (-L) = -(K +_\theta L)$. -/
 theorem thetaConvolutionBody_neg_neg {E : Type*} [AddCommGroup E] [MeasureSpace E]
     [MeasurableNeg E] [(volume : Measure E).IsNegInvariant] (θ : ℝ) (K L : Set E) :
@@ -761,6 +799,7 @@ theorem thetaConvolutionBody_neg_neg {E : Type*} [AddCommGroup E] [MeasureSpace 
   have hcov : crossCovariogram (-K) (-L) z = crossCovariogram K L (-z) := by
     simpa using crossCovariogram_neg_neg K L (-z)
   simp only [mem_thetaConvolutionBody_iff, Set.mem_neg, hadd, maxOverlap_neg_neg, hcov]
+
 /-- Commutativity of `thetaConvolutionBody` under an additive left- and negation-invariant
 measure: $K +_\theta L = L +_\theta K$. -/
 theorem thetaConvolutionBody_comm {E : Type*} [AddCommGroup E] [MeasureSpace E]
@@ -769,6 +808,7 @@ theorem thetaConvolutionBody_comm {E : Type*} [AddCommGroup E] [MeasureSpace E]
     thetaConvolutionBody θ K L = thetaConvolutionBody θ L K := by
   ext z; simp only [mem_thetaConvolutionBody_iff, add_comm K L, maxOverlap_comm K L,
     crossCovariogram_comm K L]
+
 /-- Positive homogeneity of `thetaConvolutionBody`: for $c > 0$,
 $(cK) +_\theta (cL) = c(K +_\theta L)$. -/
 theorem thetaConvolutionBody_smul_pos {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -806,6 +846,7 @@ theorem isCompact_thetaConvolutionBody {K L : Set E}
   exact hKL.isCompact.of_isClosed_subset
     (hKL.isClosed.inter (isClosed_le continuous_const hcont))
     (thetaConvolutionBody_subset_add θ K L)
+
 /-- For full-dimensional convex bodies `K` and `L`, `thetaConvolutionBody θ K L` is convex for
 every `θ : ℝ`. -/
 theorem convex_thetaConvolutionBody {K L : Set E}
@@ -820,6 +861,7 @@ theorem convex_thetaConvolutionBody {K L : Set E}
       rw [heq]; exact (hK.add hL).convex
     · exact (isAlphaConcaveOn_crossCovariogram Module.finrank_pos hK hL).convex_superlevel_ge
         (mul_pos hθ (maxOverlap_pos hK hL))
+
 /-- If full-dimensional convex bodies `K` and `L` attain `maxOverlap K L` at the origin and
 `θ ≤ 1`, then `0 ∈ thetaConvolutionBody θ K L`. -/
 theorem zero_mem_thetaConvolutionBody_of_maxOverlap_eq_zero {K L : Set E}
@@ -829,6 +871,7 @@ theorem zero_mem_thetaConvolutionBody_of_maxOverlap_eq_zero {K L : Set E}
     calc θ * maxOverlap K L ≤ 1 * maxOverlap K L :=
           mul_le_mul_of_nonneg_right hθ (maxOverlap_nonneg K L)
       _ = crossCovariogram K L 0 := by rw [one_mul, hmax]⟩
+
 /-- If full-dimensional convex bodies `K` and `L` attain `maxOverlap K L` at the origin and
 `θ < 1`, then `0 ∈ interior (thetaConvolutionBody θ K L)`. -/
 theorem zero_mem_interior_thetaConvolutionBody_of_maxOverlap_eq_zero {K L : Set E}
@@ -844,6 +887,7 @@ theorem zero_mem_interior_thetaConvolutionBody_of_maxOverlap_eq_zero {K L : Set 
     ⟨zero_mem_interior_add_of_maxOverlap_eq_zero hK hL hmax, ?_⟩
   change θ * maxOverlap K L < crossCovariogram K L 0
   rw [← hmax]; exact (mul_lt_mul_of_pos_right hθ (maxOverlap_pos hK hL)).trans_eq (one_mul _)
+
 /-- For full-dimensional convex bodies `K` and `L` and any `θ` with `0 ≤ θ` and `θ < 1`,
 `thetaConvolutionBody θ K L` is a full-dimensional convex body. -/
 theorem isConvexBody_thetaConvolutionBody {K L : Set E}
@@ -991,6 +1035,7 @@ theorem crossCovariogram_Icc_zero_one (z : ℝ) :
     _ = crossCovariogram (Icc (0 : ℝ) 1) (-Icc (0 : ℝ) 1) (z - 1) :=
         crossCovariogram_vadd_right _ _ _ _
     _ = max 0 (1 - |z - 1|) := by rw [crossCovariogram_neg_right, covariogram_Icc_zero_one]
+
 /-- The maximum overlap of `[0, 1] ⊂ ℝ` with itself equals `1`. -/
 @[simp, grind =] theorem maxOverlap_Icc_zero_one :
     maxOverlap (Icc (0 : ℝ) 1) (Icc (0 : ℝ) 1) = 1 :=
@@ -1021,6 +1066,7 @@ theorem thetaConvolutionBody_Icc_zero_one {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : 
       refine ⟨⟨by linarith [hθ_pos], by linarith [hθ_pos]⟩, ?_⟩
       have habs : |z - 1| ≤ 1 - θ := abs_le.mpr ⟨by linarith, by linarith⟩
       exact le_max_of_le_right (by linarith)
+
 /-- Sharpness of `θ < 1` in `PaperLib.Convex.isConvexBody_thetaConvolutionBody`: at `θ = 1`,
 `thetaConvolutionBody 1 [0, 1] [0, 1] = {1}` is not a full-dimensional convex body in `ℝ`. -/
 theorem not_isConvexBody_thetaConvolutionBody_one_Icc_zero_one :
@@ -1029,6 +1075,7 @@ theorem not_isConvexBody_thetaConvolutionBody_one_Icc_zero_one :
     rw [thetaConvolutionBody_Icc_zero_one ⟨zero_le_one, le_rfl⟩, show (2 : ℝ) - 1 = 1 by norm_num,
       Icc_self]
   rw [heq]; exact not_isConvexBody_singleton (1 : ℝ)
+
 /-- Sharpness of `maxOverlap K L = crossCovariogram K L 0` in
 `PaperLib.Convex.zero_mem_thetaConvolutionBody_of_maxOverlap_eq_zero`: for `K = L = [0, 1] ⊂ ℝ`,
 `0 ∉ thetaConvolutionBody (1 / 2) [0, 1] [0, 1]`. -/

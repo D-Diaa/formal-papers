@@ -1378,10 +1378,12 @@ abbrev shRoot25 : SemiHomogeneousVertex 2 5 := SphericallySymmetricVertex.root _
 
 /-- Canonical depth-`1` child of `shRoot25` in `semiHomogeneousTree 2 5`. -/
 def shChildOne25 : SemiHomogeneousVertex 2 5 := shRoot25.snoc 0 (by decide)
+
 theorem shChildOne25_def : shChildOne25 = shRoot25.snoc 0 (by decide) := rfl
 
 /-- Canonical depth-`2` child of `shChildOne25` in `semiHomogeneousTree 2 5`. -/
 def shChildTwo25 : SemiHomogeneousVertex 2 5 := shChildOne25.snoc 0 (by decide)
+
 theorem shChildTwo25_def : shChildTwo25 = shChildOne25.snoc 0 (by decide) := rfl
 
 private lemma dist_shChildOne25 : (semiHomogeneousTree 2 5).dist shRoot25 shChildOne25 = 1 := by

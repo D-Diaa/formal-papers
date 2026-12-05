@@ -138,17 +138,20 @@ variable {F B} [IsSecondKindInvolution F B]
 theorem star_algebraMap_eq (a : F) :
     star (algebraMap F B a) = algebraMap F B (IsCMField.complexConj F a) :=
   IsSecondKindInvolution.star_algebraMap a
+
 /-- Elements of the maximal real subfield $F^+$ are fixed by a second-kind involution. -/
 theorem star_algebraMap_maximalReal (a : maximalRealSubfield F) :
     star (algebraMap F B (a : F)) = algebraMap F B (a : F) := by
   rw [star_algebraMap_eq]
   congr 1
   exact (IsCMField.complexConj F).commutes a
+
 /-- A second-kind involution is `IsCMField.complexConj F`-semilinear over $F$. -/
 theorem star_smul_of_isSecondKind (a : F) (b : B) :
     star (a • b) = IsCMField.complexConj F a • star b := by
   rw [Algebra.smul_def, star_mul, star_algebraMap_eq,
     ← Algebra.commutes (IsCMField.complexConj F a) (star b), ← Algebra.smul_def]
+
 /-- A second-kind involution is $F^+$-linear. -/
 theorem star_smul_maximalReal [IsScalarTower (maximalRealSubfield F) F B]
     (a : maximalRealSubfield F) (b : B) :
@@ -165,15 +168,18 @@ noncommutative) $k$-algebra $B$. -/
 noncomputable def algTrace (k : Type u) (B : Type v) [CommRing k] [Ring B] [Algebra k B] :
     B →ₗ[k] k :=
   (LinearMap.trace k B).comp (Algebra.lmul k B).toLinearMap
+
 /-- Evaluation formula for `algTrace`. -/
 @[simp, grind =]
 theorem algTrace_apply (k : Type u) (B : Type v) [CommRing k] [Ring B] [Algebra k B] (x : B) :
     algTrace k B x = LinearMap.trace k B (Algebra.lmul k B x) := rfl
+
 /-- Cyclicity of the algebra trace: $\mathrm{Tr}_{B/k}(x y) = \mathrm{Tr}_{B/k}(y x)$. -/
 theorem algTrace_mul_comm (k : Type u) (B : Type v) [CommRing k] [Ring B] [Algebra k B]
     (x y : B) : algTrace k B (x * y) = algTrace k B (y * x) := by
   simp only [algTrace_apply, map_mul]
   exact LinearMap.trace_mul_comm k (Algebra.lmul k B x) (Algebra.lmul k B y)
+
 /-- The bilinear trace form $(x, y) \mapsto \mathrm{Tr}_{B/k}(x y)$ on a (possibly noncommutative)
 $k$-algebra $B$. -/
 @[expose]
@@ -184,10 +190,12 @@ noncomputable def algTraceForm (k : Type u) (B : Type v) [CommRing k] [Ring B] [
     (fun c x y ↦ by rw [Algebra.smul_mul_assoc, map_smul])
     (fun x y₁ y₂ ↦ by rw [mul_add, map_add])
     (fun c x y ↦ by rw [Algebra.mul_smul_comm, map_smul])
+
 /-- Evaluation formula for `algTraceForm`. -/
 @[simp, grind =]
 theorem algTraceForm_apply (k : Type u) (B : Type v) [CommRing k] [Ring B] [Algebra k B]
     (x y : B) : algTraceForm k B x y = algTrace k B (x * y) := rfl
+
 /-- Any ring involution fixes the central subfield $\mathbb{Q}$. -/
 theorem star_algebraMap_rat {B : Type v} [Ring B] [StarRing B] [Algebra ℚ B] (q : ℚ) :
     star (algebraMap ℚ B q) = algebraMap ℚ B q := by
@@ -217,6 +225,7 @@ theorem star_algebraMap_rat {B : Type v} [Ring B] [StarRing B] [Algebra ℚ B] (
         rw [← mul_assoc, hinv, one_mul]
     _ = algebraMap ℚ B (q.den : ℚ)⁻¹ * ((q.den : B) * algebraMap ℚ B q) := by rw [hs, hB']
     _ = algebraMap ℚ B q := by rw [← mul_assoc, hinv, one_mul]
+
 /-- The $\mathbb{Q}$-bilinear **Rosati trace form**
 $(x, y) \mapsto \mathrm{Tr}_{B/\mathbb{Q}}(x y^*)$. -/
 @[expose]
@@ -231,10 +240,12 @@ noncomputable def rosatiTraceForm (B : Type v) [Ring B] [StarRing B] [Algebra �
         rw [Algebra.smul_def, star_mul, star_algebraMap_rat c,
           ← Algebra.commutes c (star y), ← Algebra.smul_def]
       rw [hstar, Algebra.mul_smul_comm, map_smul])
+
 /-- Evaluation formula for `rosatiTraceForm`. -/
 @[simp, grind =]
 theorem rosatiTraceForm_apply (B : Type v) [Ring B] [StarRing B] [Algebra ℚ B] (x y : B) :
     rosatiTraceForm B x y = algTrace ℚ B (x * star y) := rfl
+
 /-- An involution `*` on a $k$-algebra $B$ is **positive** (Rosati-positive)
 if $\mathrm{Tr}_{B/k}(x x^*) > 0$ for all nonzero $x \in B$. -/
 class IsPositiveInvolution (k : Type u) (B : Type v) [Field k] [LinearOrder k]
@@ -248,6 +259,7 @@ variable (k : Type u) (B : Type v) [Field k] [LinearOrder k] [IsStrictOrderedRin
 theorem isPositiveInvolution_def :
     IsPositiveInvolution k B ↔ ∀ x : B, x ≠ 0 → 0 < algTrace k B (x * star x) :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
+
 /-- Equational characterization of `IsPositiveInvolution`. -/
 @[simp, grind =]
 theorem isPositiveInvolution_iff :
@@ -259,6 +271,7 @@ variable {B : Type v} [Ring B] [StarRing B] [Algebra ℚ B] [IsPositiveInvolutio
 /-- Strict positivity of the Rosati trace form on nonzero elements. -/
 theorem rosatiTraceForm_self_pos {x : B} (hx : x ≠ 0) : 0 < rosatiTraceForm B x x :=
   IsPositiveInvolution.trace_mul_star_pos x hx
+
 /-- Nonnegativity of the Rosati trace form on all elements. -/
 theorem rosatiTraceForm_self_nonneg (x : B) : 0 ≤ rosatiTraceForm B x x := by
   rcases eq_or_ne x 0 with rfl | hx
@@ -365,6 +378,7 @@ theorem isPelSymplecticForm_def :
       ψ.IsAlt ∧ ψ.Nondegenerate ∧
         ∀ (b : B) (x y : V), ψ (b • x) y = ψ x (star b • y) :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3⟩, fun h ↦ ⟨h.1, h.2.1, h.2.2⟩⟩
+
 /-- Equational characterization of `IsPelSymplecticForm`. -/
 @[simp, grind =]
 theorem isPelSymplecticForm_iff :
@@ -378,6 +392,7 @@ theorem altForm_self_of_isPel (B : Type u) {V : Type v} [Ring B] [StarRing B]
     [AddCommGroup V] [Module B V] [Module ℚ V] (ψ : LinearMap.BilinForm ℚ V)
     [hψ : IsPelSymplecticForm B ψ] (x : V) : ψ x x = 0 :=
   hψ.isAlt x
+
 /-- Skew-symmetry of a PEL symplectic form: $\psi(y, x) = -\psi(x, y)$. -/
 theorem altForm_skew_of_isPel (B : Type u) {V : Type v} [Ring B] [StarRing B]
     [AddCommGroup V] [Module B V] [Module ℚ V] (ψ : LinearMap.BilinForm ℚ V)
@@ -394,6 +409,7 @@ variable {B : Type u} {V : Type v} [Ring B] [StarRing B]
 theorem altForm_smul_left_of_isPel [hψ : IsPelSymplecticForm B ψ] (b : B) (x y : V) :
     ψ (b • x) y = ψ x (star b • y) :=
   hψ.star_adj b x y
+
 /-- Right $*$-adjointness of a PEL symplectic form. -/
 theorem altForm_smul_right_of_isPel [hψ : IsPelSymplecticForm B ψ] (b : B) (x y : V) :
     ψ x (b • y) = ψ (star b • x) y := by
@@ -431,10 +447,12 @@ noncomputable def traceAltForm (ψ : SkewHermitianBForm B V) : LinearMap.BilinFo
       rw [← IsScalarTower.algebraMap_smul B q y, ψ.map_smul_right',
         Algebra.algebraMap_eq_smul_one, star_smul, star_one, star_trivial,
         mul_smul_comm, mul_one, map_smul])
+
 /-- Evaluation formula for `SkewHermitianBForm.traceAltForm`. -/
 @[simp, grind =]
 theorem traceAltForm_apply (ψ : SkewHermitianBForm B V) (x y : V) :
     ψ.traceAltForm x y = algTrace ℚ B (ψ.toFun x y) := rfl
+
 /-- Alternation of `SkewHermitianBForm.traceAltForm` under a $*$-invariant trace. -/
 theorem traceAltForm_isAlt (ψ : SkewHermitianBForm B V)
     (htrace_star : ∀ z : B, algTrace ℚ B (star z) = algTrace ℚ B z) :
@@ -448,12 +466,14 @@ theorem traceAltForm_isAlt (ψ : SkewHermitianBForm B V)
   have h2 : (2 : ℚ) * ψ.traceAltForm x x = 0 := by
     rw [traceAltForm_apply]; linarith
   exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
+
 /-- $*$-adjointness of `SkewHermitianBForm.traceAltForm`. -/
 theorem traceAltForm_star_adj (ψ : SkewHermitianBForm B V) :
     ∀ (b : B) (x y : V), ψ.traceAltForm (b • x) y = ψ.traceAltForm x (star b • y) := by
   intro b x y
   rw [traceAltForm_apply, traceAltForm_apply, ψ.map_smul_left', ψ.map_smul_right', star_star]
   exact algTrace_mul_comm ℚ B b (ψ.toFun x y)
+
 /-- Nondegeneracy of `SkewHermitianBForm.traceAltForm`. -/
 theorem traceAltForm_nondegenerate (ψ : SkewHermitianBForm B V)
     (htrace : (algTraceForm ℚ B).Nondegenerate)
@@ -471,6 +491,7 @@ theorem traceAltForm_nondegenerate (ψ : SkewHermitianBForm B V)
   have hskew : ψ.traceAltForm y x = -ψ.traceAltForm x y :=
     ((ψ.traceAltForm_isAlt htrace_star).neg_eq x y).symm
   rw [hskew, hy x, neg_zero]
+
 /-- Trace pairing of a skew-Hermitian $B$-form satisfies `IsPelSymplecticForm`. -/
 theorem isPelSymplecticForm_traceAltForm (ψ : SkewHermitianBForm B V)
     (htrace : (algTraceForm ℚ B).Nondegenerate)
@@ -489,6 +510,7 @@ def leftMulRatEnd {B : Type u} {V : Type v} [Ring B]
   toFun v := b • v
   map_add' := smul_add b
   map_smul' q v := smul_comm b q v
+
 /-- Evaluation formula for `leftMulRatEnd`. -/
 @[simp, grind =]
 theorem leftMulRatEnd_apply {B : Type u} {V : Type v} [Ring B]
@@ -522,6 +544,7 @@ def pelSimilitudeGroup (R : Type w) [CommRing R] [Algebra ℚ R] :
     have hcomm := LinearMap.congr_fun (hg b) ((g.1.1 : (R ⊗[ℚ] V) ≃ₗ[R] (R ⊗[ℚ] V)).symm x)
     have h1 := congrArg (g.1.1 : (R ⊗[ℚ] V) ≃ₗ[R] (R ⊗[ℚ] V)).symm hcomm
     simpa [LinearMap.comp_apply, LinearEquiv.symm_apply_apply] using h1.symm
+
 /-- Definitional unfolding of `pelSimilitudeGroup`. -/
 theorem pelSimilitudeGroup_def (R : Type w) [CommRing R] [Algebra ℚ R] :
     (pelSimilitudeGroup B ψ R :
@@ -529,6 +552,7 @@ theorem pelSimilitudeGroup_def (R : Type w) [CommRing R] [Algebra ℚ R] :
       {g | ∀ (b : B),
         Commute ((g.1.1 : (R ⊗[ℚ] V) ≃ₗ[R] (R ⊗[ℚ] V)).toLinearMap)
           ((leftMulRatEnd (V := V) b).baseChange R)} := rfl
+
 /-- Membership characterization for `pelSimilitudeGroup`. -/
 @[simp, grind =]
 theorem mem_pelSimilitudeGroup_iff (R : Type w) [CommRing R] [Algebra ℚ R]
@@ -536,39 +560,46 @@ theorem mem_pelSimilitudeGroup_iff (R : Type w) [CommRing R] [Algebra ℚ R]
     g ∈ pelSimilitudeGroup B ψ R ↔ ∀ (b : B),
       Commute ((g.1.1 : (R ⊗[ℚ] V) ≃ₗ[R] (R ⊗[ℚ] V)).toLinearMap)
         ((leftMulRatEnd (V := V) b).baseChange R) := Iff.rfl
+
 /-- Underlying $R$-linear automorphism of $g \in G(R)$ acting on $R \otimes_{\mathbb{Q}} V$. -/
 @[expose]
 def pelEquiv (R : Type w) [CommRing R] [Algebra ℚ R] :
     pelSimilitudeGroup B ψ R →* ((R ⊗[ℚ] V) ≃ₗ[R] (R ⊗[ℚ] V)) :=
   (PaperLib.LinearMap.BilinForm.similitudeAutHom (ψ.baseChange R)).comp
     (pelSimilitudeGroup B ψ R).subtype
+
 /-- Evaluation formula for `pelEquiv`. -/
 @[grind =]
 theorem pelEquiv_apply {R : Type w} [CommRing R] [Algebra ℚ R]
     (g : pelSimilitudeGroup B ψ R) (x : R ⊗[ℚ] V) :
     pelEquiv B ψ R g x = g.1.1.1 x := rfl
+
 /-- Rational multiplier character $c : G(R) \to R^\times$. -/
 @[expose]
 def pelMultiplier (R : Type w) [CommRing R] [Algebra ℚ R] :
     pelSimilitudeGroup B ψ R →* Rˣ :=
   (PaperLib.LinearMap.BilinForm.similitudeMultiplier (ψ.baseChange R)).comp
     (pelSimilitudeGroup B ψ R).subtype
+
 /-- Evaluation formula for `pelMultiplier`. -/
 @[grind =]
 theorem pelMultiplier_apply {R : Type w} [CommRing R] [Algebra ℚ R]
     (g : pelSimilitudeGroup B ψ R) :
     pelMultiplier B ψ R g = g.1.1.2 := rfl
+
 /-- Similitude scaling law for elements of `pelSimilitudeGroup`. -/
 theorem pel_altForm_similitude {R : Type w} [CommRing R] [Algebra ℚ R]
     (g : pelSimilitudeGroup B ψ R) (x y : R ⊗[ℚ] V) :
     (ψ.baseChange R) (pelEquiv B ψ R g x) (pelEquiv B ψ R g y) =
       (pelMultiplier B ψ R g : R) * (ψ.baseChange R) x y :=
   g.1.2 x y
+
 /-- The unitary subgroup $G_1(R) = \ker(c : G(R) \to R^\times)$ of $B$-linear isometries. -/
 @[expose]
 def pelUnitGroup (R : Type w) [CommRing R] [Algebra ℚ R] :
     Subgroup (pelSimilitudeGroup B ψ R) :=
   (pelMultiplier B ψ R).ker
+
 /-- Membership characterization for `pelUnitGroup`. -/
 @[simp, grind =]
 theorem mem_pelUnitGroup_iff {R : Type w} [CommRing R] [Algebra ℚ R]

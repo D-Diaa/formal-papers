@@ -99,23 +99,29 @@ section CommutatorSubgroup
 variable {Γ : Type*} [Group Γ]
 /-- The commutator subgroup $[G, G]$ of $G \le \Gamma$, embedded inside $\Gamma$ via `G.subtype`. -/
 def commutatorSubgroup (G : Subgroup Γ) : Subgroup Γ := (_root_.commutator G).map G.subtype
+
 theorem commutatorSubgroup_def (G : Subgroup Γ) :
     G.commutatorSubgroup = (_root_.commutator G).map G.subtype := rfl
+
 @[simp, grind =] theorem mem_commutatorSubgroup_iff {G : Subgroup Γ} {x : Γ} :
     x ∈ G.commutatorSubgroup ↔ ∃ g : G, g ∈ _root_.commutator G ∧ (g : Γ) = x := mem_map
+
 /-- The embedded commutator subgroup $G'$ is contained in $G$. -/
 theorem commutatorSubgroup_le (G : Subgroup Γ) : G.commutatorSubgroup ≤ G := by
   rintro _ ⟨g, -, rfl⟩; exact g.2
+
 /-- The embedded commutator subgroup $G'$ is normal in $G$. -/
 theorem commutatorSubgroup_isNormalIn (G : Subgroup Γ) : G.commutatorSubgroup.IsNormalIn G := by
   rw [isNormalIn_iff]; refine ⟨G.commutatorSubgroup_le, fun g hgG y hy ↦ ?_⟩
   rcases mem_commutatorSubgroup_iff.mp hy with ⟨n, hn, rfl⟩
   exact mem_commutatorSubgroup_iff.mpr ⟨⟨g, hgG⟩ * n * ⟨g, hgG⟩⁻¹,
     (inferInstance : (_root_.commutator G).Normal).conj_mem n hn ⟨g, hgG⟩, rfl⟩
+
 /-- `(commutator G).map G.subtype` agrees with the subgroup commutator `⁅G, G⁆` in `Subgroup Γ`. -/
 theorem commutatorSubgroup_eq_commutator (G : Subgroup Γ) : G.commutatorSubgroup = ⁅G, G⁆ := by
   have htop : (⊤ : Subgroup G).map G.subtype = G := by ext; simp
   rw [commutatorSubgroup_def, _root_.commutator_def, map_commutator, htop]
+
 @[simp] theorem commutatorSubgroup_bot : (⊥ : Subgroup Γ).commutatorSubgroup = ⊥ := by
   rw [commutatorSubgroup_eq_commutator, commutator_bot_left]
 end CommutatorSubgroup
@@ -123,17 +129,23 @@ section DetHom
 variable {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
 /-- Restriction $\det|_G : G \to K^\times$ of `LinearEquiv.det` to $G \le \mathrm{GL}_K(V)$. -/
 noncomputable def detHom (G : Subgroup (V ≃ₗ[K] V)) : G →* Kˣ := LinearEquiv.det.comp G.subtype
+
 theorem detHom_def (G : Subgroup (V ≃ₗ[K] V)) : G.detHom = LinearEquiv.det.comp G.subtype := rfl
+
 @[simp, grind =] theorem detHom_apply (G : Subgroup (V ≃ₗ[K] V)) (g : G) :
     G.detHom g = LinearEquiv.det (g : V ≃ₗ[K] V) := rfl
+
 /-- Character $\det_{\mathrm{ab}} : G^{\mathrm{ab}} \to K^\times$ induced by `G.detHom`. -/
 noncomputable def detAbelianizationHom (G : Subgroup (V ≃ₗ[K] V)) : Group.Abelianization G →* Kˣ :=
   Group.Abelianization.lift G.detHom
+
 theorem detAbelianizationHom_def (G : Subgroup (V ≃ₗ[K] V)) :
     G.detAbelianizationHom = Group.Abelianization.lift G.detHom := rfl
+
 @[simp, grind =] theorem detAbelianizationHom_of (G : Subgroup (V ≃ₗ[K] V)) (g : G) :
     G.detAbelianizationHom (Group.Abelianization.of g) = LinearEquiv.det (g : V ≃ₗ[K] V) := by
   simp [detAbelianizationHom_def]
+
 @[simp] theorem detAbelianizationHom_comp_of (G : Subgroup (V ≃ₗ[K] V)) :
     G.detAbelianizationHom.comp Group.Abelianization.of = G.detHom := by ext; simp
 end DetHom
@@ -153,21 +165,27 @@ def rootReflectionSubgroup (G : Subgroup (V ≃ₗ[K] V)) (a : V) : Subgroup (V 
     exact ⟨G.mul_mem hg₁ hg₂, η * ξ, by rw [map_mul, rootReflection_mul]⟩
   inv_mem' := by
     rintro _ ⟨hg, ξ, rfl⟩; exact ⟨G.inv_mem hg, ξ⁻¹, by rw [map_inv, rootReflection_inv]⟩
+
 theorem rootReflectionSubgroup_def (G : Subgroup (V ≃ₗ[K] V)) (a : V) :
     (rootReflectionSubgroup G a : Set (V ≃ₗ[K] V)) =
       {g : V ≃ₗ[K] V | g ∈ G ∧ ∃ ξ : unitary K, g = rootReflection a (Unitary.toUnits ξ)} := rfl
+
 @[simp, grind =] theorem mem_rootReflectionSubgroup_iff {G : Subgroup (V ≃ₗ[K] V)} {a : V}
     {g : V ≃ₗ[K] V} : g ∈ rootReflectionSubgroup G a ↔
       g ∈ G ∧ ∃ ξ : unitary K, g = rootReflection a (Unitary.toUnits ξ) := Iff.rfl
+
 /-- Every root-reflection subgroup $R_{a, G}$ is contained in $G$. -/
 theorem rootReflectionSubgroup_le (G : Subgroup (V ≃ₗ[K] V)) (a : V) :
     rootReflectionSubgroup G a ≤ G := fun _ hg ↦ hg.1
+
 /-- Monotonicity of `rootReflectionSubgroup` with respect to subgroup inclusion. -/
 theorem rootReflectionSubgroup_mono {H G : Subgroup (V ≃ₗ[K] V)} (h : H ≤ G) (a : V) :
     rootReflectionSubgroup H a ≤ rootReflectionSubgroup G a := fun _ ⟨hgH, hξ⟩ ↦ ⟨h hgH, hξ⟩
+
 @[simp] theorem rootReflectionSubgroup_zero (G : Subgroup (V ≃ₗ[K] V)) :
     rootReflectionSubgroup G (0 : V) = ⊥ := by
   refine eq_bot_iff.mpr ?_; rintro g ⟨-, ξ, rfl⟩; rw [rootReflection_zero, Subgroup.mem_bot]
+
 @[simp] theorem rootReflectionSubgroup_bot (a : V) :
     rootReflectionSubgroup (⊥ : Subgroup (V ≃ₗ[K] V)) a = ⊥ :=
   eq_bot_iff.mpr (rootReflectionSubgroup_le ⊥ a)
@@ -181,40 +199,51 @@ theorem commute_of_mem_rootReflectionSubgroup {G : Subgroup (V ≃ₗ[K] V)} {a 
     (hg₂ : g₂ ∈ rootReflectionSubgroup G a) : Commute g₁ g₂ := by
   rcases hg₁.2 with ⟨ξ, rfl⟩; rcases hg₂.2 with ⟨η, rfl⟩
   rw [Commute, SemiconjBy, rootReflection_mul_of_comm, rootReflection_mul_of_comm, mul_comm]
+
 /-- Over a commutative star field $K$, the root-reflection subgroup $R_{a, G}$ is abelian. -/
 instance instCommGroupRootReflectionSubgroup (G : Subgroup (V ≃ₗ[K] V)) (a : V) :
     CommGroup (rootReflectionSubgroup G a) where
   mul_comm x y := Subtype.ext (commute_of_mem_rootReflectionSubgroup x.2 y.2)
+
 /-- Over a commutative star field $K$, every element of $R_{a, G}$ is unitary. -/
 theorem isUnitary_of_mem_rootReflectionSubgroup {G : Subgroup (V ≃ₗ[K] V)} {a : V}
     {g : V ≃ₗ[K] V} (hg : g ∈ rootReflectionSubgroup G a) : g.IsUnitary := by
   rcases hg.2 with ⟨ξ, rfl⟩; exact isUnitary_rootReflection_of_comm a ξ
+
 /-- Orbit-scalar subgroup $S_G(a) = \{\xi \in \mathrm{U}(K) \mid r_{a, \xi} \in G\} \le
 \mathrm{U}(K)$ along $a \in V$. -/
 noncomputable def orbitScalarSubgroup (G : Subgroup (V ≃ₗ[K] V)) (a : V) : Subgroup (unitary K) :=
   G.comap ((rootReflectionHom a).comp Unitary.toUnits)
+
 theorem orbitScalarSubgroup_def (G : Subgroup (V ≃ₗ[K] V)) (a : V) :
     orbitScalarSubgroup G a = G.comap ((rootReflectionHom a).comp Unitary.toUnits) := rfl
+
 @[simp, grind =] theorem mem_orbitScalarSubgroup_iff {G : Subgroup (V ≃ₗ[K] V)} {a : V}
     {ξ : unitary K} :
     ξ ∈ orbitScalarSubgroup G a ↔ rootReflection a (Unitary.toUnits ξ) ∈ G := Iff.rfl
+
 /-- Monotonicity of `orbitScalarSubgroup` with respect to subgroup inclusion. -/
 theorem orbitScalarSubgroup_mono {H G : Subgroup (V ≃ₗ[K] V)} (h : H ≤ G) (a : V) :
     orbitScalarSubgroup H a ≤ orbitScalarSubgroup G a := fun _ hξ ↦ h hξ
+
 /-- Surjective homomorphism $\Phi_{G, a} : S_G(a) \to R_{a, G}$ sending $\xi \mapsto r_{a, \xi}$. -/
 noncomputable def orbitScalarHom (G : Subgroup (V ≃ₗ[K] V)) (a : V) :
     orbitScalarSubgroup G a →* rootReflectionSubgroup G a where
   toFun ξ := ⟨rootReflection a (Unitary.toUnits ξ.1), ξ.2, ξ.1, rfl⟩
   map_one' := Subtype.ext (by simp)
   map_mul' _ _ := Subtype.ext (by simp [rootReflection_mul_of_comm])
+
 theorem orbitScalarHom_def (G : Subgroup (V ≃ₗ[K] V)) (a : V) (ξ : orbitScalarSubgroup G a) :
     orbitScalarHom G a ξ = ⟨rootReflection a (Unitary.toUnits ξ.1), ξ.2, ξ.1, rfl⟩ := rfl
+
 @[simp, grind =] theorem coe_orbitScalarHom_apply (G : Subgroup (V ≃ₗ[K] V)) (a : V)
     (ξ : orbitScalarSubgroup G a) :
     (orbitScalarHom G a ξ : V ≃ₗ[K] V) = rootReflection a (Unitary.toUnits ξ.1) := rfl
+
 /-- For every $a \in V$, $\Phi_{G, a} : S_G(a) \to R_{a, G}$ is surjective. -/
 theorem surjective_orbitScalarHom (G : Subgroup (V ≃ₗ[K] V)) (a : V) :
     Function.Surjective (orbitScalarHom G a) := by rintro ⟨_, hrG, ξ, rfl⟩; exact ⟨⟨ξ, hrG⟩, rfl⟩
+
 /-- Canonical isomorphism $\Phi_{G, a} : S_G(a) \simeq^* R_{a, G}$ along $a \neq 0$. -/
 noncomputable def orbitScalarMulEquiv (G : Subgroup (V ≃ₗ[K] V)) {a : V} (ha : a ≠ 0) :
     orbitScalarSubgroup G a ≃* rootReflectionSubgroup G a :=
@@ -222,15 +251,19 @@ noncomputable def orbitScalarMulEquiv (G : Subgroup (V ≃ₗ[K] V)) {a : V} (ha
     ⟨fun _ _ h ↦ Subtype.ext <| Subtype.ext <| congr_arg Units.val <|
         rootReflection_injective ha (congr_arg Subtype.val h),
       surjective_orbitScalarHom G a⟩
+
 theorem orbitScalarMulEquiv_def (G : Subgroup (V ≃ₗ[K] V)) {a : V} (ha : a ≠ 0) :
     (orbitScalarMulEquiv G ha).toMonoidHom = orbitScalarHom G a := rfl
+
 @[simp, grind =] theorem orbitScalarMulEquiv_apply (G : Subgroup (V ≃ₗ[K] V)) {a : V} (ha : a ≠ 0)
     (ξ : orbitScalarSubgroup G a) :
     (orbitScalarMulEquiv G ha ξ : V ≃ₗ[K] V) = rootReflection a (Unitary.toUnits ξ.1) := rfl
+
 @[simp, grind =] theorem orbitScalarMulEquiv_symm_apply (G : Subgroup (V ≃ₗ[K] V)) {a : V}
     (ha : a ≠ 0) (ξ : orbitScalarSubgroup G a) :
     (orbitScalarMulEquiv G ha).symm ⟨rootReflection a (Unitary.toUnits ξ.1), ξ.2, ξ.1, rfl⟩ = ξ :=
   (orbitScalarMulEquiv G ha).symm_apply_apply ξ
+
 /-- Unitary orbit invariance: for every unitary element $g \in G$, $S_G(g(a)) = S_G(a)$. -/
 theorem orbitScalarSubgroup_apply_eq {G : Subgroup (V ≃ₗ[K] V)} {g : V ≃ₗ[K] V}
     (hgG : g ∈ G) (hgU : g.IsUnitary) (a : V) :
@@ -239,6 +272,7 @@ theorem orbitScalarSubgroup_apply_eq {G : Subgroup (V ≃ₗ[K] V)} {g : V ≃�
     ← conj_rootReflection hgU a (Unitary.toUnits ξ)]
   exact ⟨fun h ↦ by simpa [mul_assoc] using G.mul_mem (G.inv_mem hgG) (G.mul_mem h hgG),
     fun h ↦ G.mul_mem (G.mul_mem hgG h) (G.inv_mem hgG)⟩
+
 /-- For $v \neq 0$ and $\xi \in \mathrm{U}(K) \setminus \{1\}$, $R_{v, \top}$ is nontrivial. -/
 theorem nontrivial_rootReflectionSubgroup_top {v : V} (hv : v ≠ 0) {ξ : unitary K} (hξ : ξ ≠ 1) :
     Nontrivial (rootReflectionSubgroup (⊤ : Subgroup (V ≃ₗ[K] V)) v) := by
@@ -246,21 +280,25 @@ theorem nontrivial_rootReflectionSubgroup_top {v : V} (hv : v ≠ 0) {ξ : unita
   have h1 : rootReflection v (Unitary.toUnits ξ) = rootReflection v 1 := by
     simpa using congr_arg Subtype.val h
   exact hξ (Subtype.ext (congr_arg Units.val (rootReflection_injective hv h1)))
+
 /-- Every finite subgroup $S_G(a)$ of unitary scalars over a field $K$ is cyclic. -/
 theorem isCyclic_orbitScalarSubgroup_of_finite (G : Subgroup (V ≃ₗ[K] V)) (a : V)
     [Finite (orbitScalarSubgroup G a)] : IsCyclic (orbitScalarSubgroup G a) :=
   isCyclic_of_injective_ringHom
     ((Units.coeHom K).comp (Unitary.toUnits.comp (orbitScalarSubgroup G a).subtype))
     fun _ _ hxy ↦ Subtype.ext (Subtype.ext hxy)
+
 /-- When $a \neq 0$ and $R_{a, G}$ is finite, the orbit-scalar subgroup $S_G(a)$ is finite. -/
 theorem finite_orbitScalarSubgroup (G : Subgroup (V ≃ₗ[K] V)) {a : V} (ha : a ≠ 0)
     [Finite (rootReflectionSubgroup G a)] : Finite (orbitScalarSubgroup G a) :=
   Finite.of_equiv _ (orbitScalarMulEquiv G ha).symm.toEquiv
+
 /-- When $a \neq 0$ and $R_{a, G}$ is finite, the orbit-scalar subgroup $S_G(a)$ is cyclic. -/
 theorem isCyclic_orbitScalarSubgroup (G : Subgroup (V ≃ₗ[K] V)) {a : V} (ha : a ≠ 0)
     [Finite (rootReflectionSubgroup G a)] : IsCyclic (orbitScalarSubgroup G a) := by
   have : Finite (orbitScalarSubgroup G a) := finite_orbitScalarSubgroup G ha
   exact isCyclic_orbitScalarSubgroup_of_finite G a
+
 /-- When $a \neq 0$ and $R_{a, G}$ is finite, the root-reflection subgroup $R_{a, G}$ is cyclic. -/
 theorem isCyclic_rootReflectionSubgroup (G : Subgroup (V ≃ₗ[K] V)) {a : V} (ha : a ≠ 0)
     [Finite (rootReflectionSubgroup G a)] : IsCyclic (rootReflectionSubgroup G a) := by
@@ -274,17 +312,21 @@ variable {K V : Type*} [Field K] [StarRing K] [AddCommGroup V] [Module K V]
 noncomputable def rootReflectionToAbelianization (G : Subgroup (V ≃ₗ[K] V)) (a : V) :
     rootReflectionSubgroup G a →* Group.Abelianization G :=
   Group.Abelianization.of.comp (Subgroup.inclusion (rootReflectionSubgroup_le G a))
+
 theorem rootReflectionToAbelianization_def (G : Subgroup (V ≃ₗ[K] V)) (a : V) :
     rootReflectionToAbelianization G a =
       Group.Abelianization.of.comp (Subgroup.inclusion (rootReflectionSubgroup_le G a)) := rfl
+
 theorem rootReflectionToAbelianization_apply (G : Subgroup (V ≃ₗ[K] V)) (a : V)
     (s : rootReflectionSubgroup G a) : rootReflectionToAbelianization G a s =
       Group.Abelianization.of ⟨s.1, rootReflectionSubgroup_le G a s.2⟩ := rfl
+
 @[simp, grind =] theorem detAbelianizationHom_rootReflectionToAbelianization
     (G : Subgroup (V ≃ₗ[K] V)) (a : V) (s : rootReflectionSubgroup G a) :
     G.detAbelianizationHom (rootReflectionToAbelianization G a s) =
       LinearEquiv.det (s : V ≃ₗ[K] V) :=
   G.detAbelianizationHom_of ⟨s.1, rootReflectionSubgroup_le G a s.2⟩
+
 /-- On finite-dimensional Hermitian $V$ with $a \neq 0$, $\varpi_{G, a}$ is injective. -/
 theorem rootReflectionToAbelianization_injective [FiniteDimensional K V]
     (G : Subgroup (V ≃ₗ[K] V)) {a : V} (ha : a ≠ 0) :
@@ -294,12 +336,14 @@ theorem rootReflectionToAbelianization_injective [FiniteDimensional K V]
   rw [detAbelianizationHom_rootReflectionToAbelianization, map_one] at hdet
   dsimp only at hdet; rw [hξ_eq, det_rootReflection ha] at hdet
   rw [hdet, rootReflection_one] at hξ_eq; exact Subtype.ext hξ_eq
+
 /-- On finite-dimensional Hermitian $V$ ($a \neq 0$), $\varpi_{G, a}$ preserves element orders. -/
 @[simp] theorem orderOf_rootReflectionToAbelianization [FiniteDimensional K V]
     (G : Subgroup (V ≃ₗ[K] V)) {a : V} (ha : a ≠ 0) (s : rootReflectionSubgroup G a) :
     orderOf (rootReflectionToAbelianization G a s) = orderOf s :=
   orderOf_injective (rootReflectionToAbelianization G a)
     (rootReflectionToAbelianization_injective G ha) s
+
 /-- In any unitary subgroup $G \le \mathrm{U}(V)$ on finite-dimensional Hermitian $V$, the
 abelianization projection preserves the order of every reflection $r \in \mathcal{R}(G)$. -/
 theorem orderOf_abelianization_of_mem_reflections [FiniteDimensional K V]
@@ -330,6 +374,7 @@ theorem reflections_commutatorSubgroup_eq_empty [FiniteDimensional K V]
   rcases hr with ⟨⟨g, hg, rfl⟩, hrefl⟩
   apply ComplexReflectionGroup.det_ne_one_of_isUnitary_of_isReflection (hG g.1 g.2) hrefl
   rw [← G.detAbelianizationHom_of g, Group.Abelianization.of_eq_one_iff.mpr hg, map_one]
+
 /-- The reflection subgroup $(G')_{\mathrm{refl}}$ of the commutator subgroup of any unitary
 subgroup $G \le \mathrm{U}(V)$ on finite-dimensional Hermitian $V$ is trivial. -/
 theorem reflectionSubgroup_commutatorSubgroup_eq_bot [FiniteDimensional K V]
@@ -347,19 +392,23 @@ g^{-1}$ of an indexed family $R : \iota \to \mathrm{Subgroup}(\mathrm{GL}_K(V))$
 def subgroupOfOrbits (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*}
     (R : ι → Subgroup (V ≃ₗ[K] V)) : Subgroup (V ≃ₗ[K] V) :=
   ⨆ (j : ι) (g : G), (R j).map (MulAut.conj (g : V ≃ₗ[K] V)).toMonoidHom
+
 theorem subgroupOfOrbits_def (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*}
     (R : ι → Subgroup (V ≃ₗ[K] V)) : subgroupOfOrbits G R =
       ⨆ (j : ι) (g : G), (R j).map (MulAut.conj (g : V ≃ₗ[K] V)).toMonoidHom := rfl
+
 /-- Every $G$-conjugate $g R_j g^{-1}$ ($g \in G$) lies in `subgroupOfOrbits G R`. -/
 theorem conj_le_subgroupOfOrbits (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*}
     (R : ι → Subgroup (V ≃ₗ[K] V)) (j : ι) {g : V ≃ₗ[K] V} (hg : g ∈ G) :
     (R j).map (MulAut.conj g).toMonoidHom ≤ subgroupOfOrbits G R :=
   le_iSup₂ (f := fun (j : ι) (g : G) ↦ (R j).map (MulAut.conj (g : V ≃ₗ[K] V)).toMonoidHom)
     j ⟨g, hg⟩
+
 /-- Each representative subgroup $R_j$ lies in `subgroupOfOrbits G R`. -/
 theorem le_subgroupOfOrbits (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*}
     (R : ι → Subgroup (V ≃ₗ[K] V)) (j : ι) : R j ≤ subgroupOfOrbits G R :=
   fun x hx ↦ conj_le_subgroupOfOrbits G R j G.one_mem ⟨x, hx, by simp⟩
+
 @[simp, grind =] theorem subgroupOfOrbits_le_iff {G H : Subgroup (V ≃ₗ[K] V)} {ι : Type*}
     {R : ι → Subgroup (V ≃ₗ[K] V)} : subgroupOfOrbits G R ≤ H ↔
       ∀ (j : ι), ∀ g ∈ G, (R j).map (MulAut.conj g).toMonoidHom ≤ H := by
@@ -375,10 +424,12 @@ noncomputable def orbitProductToAbelianization (G : Subgroup (V ≃ₗ[K] V)) {�
   toFun s := ∏ j : ι, rootReflectionToAbelianization G (a j) (s j)
   map_one' := by simp
   map_mul' _ _ := by simp [Finset.prod_mul_distrib]
+
 theorem orbitProductToAbelianization_apply (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*} [Fintype ι]
     (a : ι → V) (s : ∀ j : ι, rootReflectionSubgroup G (a j)) :
     orbitProductToAbelianization G a s = ∏ j : ι, rootReflectionToAbelianization G (a j) (s j) :=
   rfl
+
 @[simp, grind =] theorem orbitProductToAbelianization_mulSingle (G : Subgroup (V ≃ₗ[K] V))
     {ι : Type*} [Fintype ι] [DecidableEq ι] (a : ι → V) (j : ι)
     (s : rootReflectionSubgroup G (a j)) :
@@ -388,6 +439,7 @@ theorem orbitProductToAbelianization_apply (G : Subgroup (V ≃ₗ[K] V)) {ι : 
   · simp
   · intro i _ hij; simp [Pi.mulSingle_eq_of_ne hij]
   · intro hj; exact absurd (Finset.mem_univ j) hj
+
 /-- On finite-dimensional Hermitian $V$, $\Pi_{G, a}$ preserves orders on `Pi.mulSingle` ($a_j \neq
 0$). -/
 theorem orderOf_orbitProductToAbelianization_mulSingle [FiniteDimensional K V]
@@ -395,6 +447,7 @@ theorem orderOf_orbitProductToAbelianization_mulSingle [FiniteDimensional K V]
     {j : ι} (ha : a j ≠ 0) (s : rootReflectionSubgroup G (a j)) :
     orderOf (orbitProductToAbelianization G a (Pi.mulSingle j s)) = orderOf s := by
   rw [orbitProductToAbelianization_mulSingle, orderOf_rootReflectionToAbelianization G ha]
+
 /-- When $G \le \mathcal{N}_G((R_{a_j, G})_{j \in \iota})$, $\Pi_{G, a}$ is surjective. -/
 theorem surjective_orbitProductToAbelianization (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*}
     [Fintype ι] (a : ι → V)
@@ -413,26 +466,32 @@ theorem surjective_orbitProductToAbelianization (G : Subgroup (V ≃ₗ[K] V)) {
       Group.Abelianization.of_inv_mul_mul]
   rintro x -; obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
   rcases hle g.2 with ⟨g', hg', hval⟩; exact Subtype.ext hval ▸ hg'
+
 /-- $(G, a)$ has *independent orbit abelianization* if $\Pi_{G, a}$ is bijective. -/
 def HasIndependentOrbitAbelianization (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*} [Fintype ι]
     (a : ι → V) : Prop := Function.Bijective (orbitProductToAbelianization G a)
+
 @[grind =] theorem hasIndependentOrbitAbelianization_iff (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*}
     [Fintype ι] (a : ι → V) : HasIndependentOrbitAbelianization G a ↔
       Function.Bijective (orbitProductToAbelianization G a) := Iff.rfl
+
 /-- Canonical isomorphism $\Phi_{G, a}^{\mathrm{ab}} : \prod_j R_{a_j, G} \simeq^* G^{\mathrm{ab}}$
 induced under `HasIndependentOrbitAbelianization G a`. -/
 noncomputable def orbitProductMulEquivAbelianization (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*}
     [Fintype ι] (a : ι → V) (h : HasIndependentOrbitAbelianization G a) :
     (∀ j : ι, rootReflectionSubgroup G (a j)) ≃* Group.Abelianization G :=
   MulEquiv.ofBijective (orbitProductToAbelianization G a) h
+
 theorem orbitProductMulEquivAbelianization_def (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*} [Fintype ι]
     (a : ι → V) (h : HasIndependentOrbitAbelianization G a) :
     orbitProductMulEquivAbelianization G a h =
       MulEquiv.ofBijective (orbitProductToAbelianization G a) h := rfl
+
 @[simp, grind =] theorem orbitProductMulEquivAbelianization_apply (G : Subgroup (V ≃ₗ[K] V))
     {ι : Type*} [Fintype ι] (a : ι → V) (h : HasIndependentOrbitAbelianization G a)
     (s : ∀ j : ι, rootReflectionSubgroup G (a j)) :
     orbitProductMulEquivAbelianization G a h s = orbitProductToAbelianization G a s := rfl
+
 /-- On `Pi.mulSingle j s`, `orbitProductMulEquivAbelianization` gives $\varpi_{G, a_j}(s)$. -/
 theorem orbitProductMulEquivAbelianization_mulSingle (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*}
     [Fintype ι] [DecidableEq ι] (a : ι → V) (h : HasIndependentOrbitAbelianization G a)
@@ -440,6 +499,7 @@ theorem orbitProductMulEquivAbelianization_mulSingle (G : Subgroup (V ≃ₗ[K] 
     orbitProductMulEquivAbelianization G a h (Pi.mulSingle j s) =
       rootReflectionToAbelianization G (a j) s :=
   orbitProductToAbelianization_mulSingle G a j s
+
 @[simp] theorem orbitProductMulEquivAbelianization_symm_rootReflectionToAbelianization
     (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*} [Fintype ι] [DecidableEq ι] (a : ι → V)
     (h : HasIndependentOrbitAbelianization G a) (j : ι) (s : rootReflectionSubgroup G (a j)) :
@@ -447,6 +507,7 @@ theorem orbitProductMulEquivAbelianization_mulSingle (G : Subgroup (V ≃ₗ[K] 
       Pi.mulSingle j s :=
   (orbitProductMulEquivAbelianization G a h).injective <| by
     rw [MulEquiv.apply_symm_apply, orbitProductMulEquivAbelianization_mulSingle]
+
 @[simp] theorem orbitProductMulEquivAbelianization_symm_apply_of
     (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*} [Fintype ι] [DecidableEq ι] (a : ι → V)
     (h : HasIndependentOrbitAbelianization G a) (j : ι) (s : rootReflectionSubgroup G (a j)) :
@@ -454,11 +515,13 @@ theorem orbitProductMulEquivAbelianization_mulSingle (G : Subgroup (V ≃ₗ[K] 
         (Group.Abelianization.of ⟨s.1, rootReflectionSubgroup_le G (a j) s.2⟩) =
       Pi.mulSingle j s :=
   orbitProductMulEquivAbelianization_symm_rootReflectionToAbelianization G a h j s
+
 /-- Under `HasIndependentOrbitAbelianization G a`, $|G^{\mathrm{ab}}| = \prod_j |R_{a_j, G}|$. -/
 theorem natCard_abelianization_eq_prod (G : Subgroup (V ≃ₗ[K] V)) {ι : Type*} [Fintype ι]
     (a : ι → V) (h : HasIndependentOrbitAbelianization G a) :
     Nat.card (Group.Abelianization G) = ∏ j : ι, Nat.card (rootReflectionSubgroup G (a j)) := by
   rw [← Nat.card_congr (orbitProductMulEquivAbelianization G a h).toEquiv, Nat.card_pi]
+
 /-- When $(G, a)$ has independent orbit abelianization along nonzero roots $a_j \neq 0$ with finite
 $R_{a_j, G}$, $G^{\mathrm{ab}}$ is cyclic iff $\prod_j |R_{a_j, G}| = \mathrm{lcm}_j |R_{a_j, G}|$.
 -/
@@ -496,6 +559,7 @@ theorem hasIndependentOrbitAbelianization_of_orbit_hom
     · intro i _ hij; rw [rootReflectionToAbelianization_apply]; simpa using hχ_other hij (u i)
     · intro hj_mem; exact absurd (Finset.mem_univ j) hj_mem
   rw [← hj s, ← hj t, hst]
+
 /-- When $|\iota| \le 1$, $\dim_K V < \infty$, $a_j \neq 0$, and $G \le \mathcal{N}_G((R_{a_j,
 G}))$, $(G, a)$ has independent orbit abelianization. -/
 theorem hasIndependentOrbitAbelianization_of_subsingleton [FiniteDimensional K V]
@@ -509,6 +573,7 @@ theorem hasIndependentOrbitAbelianization_of_subsingleton [FiniteDimensional K V
     Finset.prod_eq_single j (fun i _ hij ↦ absurd (Subsingleton.elim i j) hij) fun hj ↦
       absurd (Finset.mem_univ j) hj
   rw [heval s, heval t] at hst; exact rootReflectionToAbelianization_injective G (ha j) hst
+
 /-- For unique $\iota$ and $v \neq 0$, $(R_{v, G}, \mathrm{const}_v)$ has independent orbit
 abelianization. -/
 theorem hasIndependentOrbitAbelianization_rootReflectionSubgroup [FiniteDimensional K V]
@@ -518,6 +583,7 @@ theorem hasIndependentOrbitAbelianization_rootReflectionSubgroup [FiniteDimensio
     (rootReflectionSubgroup G v) (fun _ : ι ↦ v) (fun _ ↦ hv) fun _ hg ↦
       le_subgroupOfOrbits (rootReflectionSubgroup G v)
         (fun _ : ι ↦ rootReflectionSubgroup (rootReflectionSubgroup G v) v) default ⟨hg, hg.2⟩
+
 /-- Any constant root family $j \mapsto v$ over a nontrivial finite index type $\iota$ fails
 `HasIndependentOrbitAbelianization` whenever $R_{v, G} \neq \bot$. -/
 theorem not_hasIndependentOrbitAbelianization_const
@@ -546,12 +612,15 @@ def covariantFixSubgroup {K V W : Type*} [Semiring K] [AddCommMonoid V] [Module 
   inv_mem' {g} hg v := by
     have hcancel : g (g⁻¹ v) = v := by change (g * g⁻¹) v = v; rw [mul_inv_cancel]; rfl
     have h := hg (g⁻¹ v); rwa [hcancel, eq_comm] at h
+
 theorem covariantFixSubgroup_def {K V W : Type*} [Semiring K] [AddCommMonoid V] [Module K V]
     (Φ : V → W) : ((covariantFixSubgroup Φ : Subgroup (V ≃ₗ[K] V)) : Set (V ≃ₗ[K] V)) =
       {g : V ≃ₗ[K] V | ∀ v, Φ (g v) = Φ v} := rfl
+
 @[simp, grind =] theorem mem_covariantFixSubgroup_iff {K V W : Type*} [Semiring K]
     [AddCommMonoid V] [Module K V] {Φ : V → W} {g : V ≃ₗ[K] V} :
     g ∈ covariantFixSubgroup Φ ↔ ∀ v, Φ (g v) = Φ v := Iff.rfl
+
 /-- If $g \in \mathrm{GL}_K(V)$ intertwines $\Phi : V \to W$ with $\rho : W \to W$ via
 $\Phi(g(v)) = \rho(\Phi(v))$, then conjugation by $g$ preserves `covariantFixSubgroup Φ`. -/
 theorem conj_mem_covariantFixSubgroup {K V W : Type*} [Semiring K] [AddCommMonoid V] [Module K V]
@@ -578,18 +647,22 @@ theorem rootReflection_scalarChar_mem_of_eq_closure
     exact (Subgroup.closure_le _).mpr fun x hxS ↦
       ⟨⟨x, hG ▸ Subgroup.subset_closure hxS⟩, hS x hxS, rfl⟩
   rcases hle g.2 with ⟨g', hg', hval⟩; exact Subtype.ext hval ▸ hg'
+
 /-- Homomorphism $G \to R_{b, G}$, $g \mapsto r_{b, \chi(g)}$, for a scalar character $\chi$. -/
 noncomputable def orbitHomOfScalarChar {G : Subgroup (V ≃ₗ[K] V)} (b : V) (χ : G →* Kˣ)
     (hχ : ∀ g : G, rootReflection b (χ g) ∈ rootReflectionSubgroup G b) :
     G →* rootReflectionSubgroup G b :=
   ((rootReflectionHom b).comp χ).codRestrict (rootReflectionSubgroup G b) hχ
+
 theorem orbitHomOfScalarChar_def {G : Subgroup (V ≃ₗ[K] V)} (b : V) (χ : G →* Kˣ)
     (hχ : ∀ g : G, rootReflection b (χ g) ∈ rootReflectionSubgroup G b) :
     orbitHomOfScalarChar b χ hχ =
       ((rootReflectionHom b).comp χ).codRestrict (rootReflectionSubgroup G b) hχ := rfl
+
 @[simp, grind =] theorem coe_orbitHomOfScalarChar_apply {G : Subgroup (V ≃ₗ[K] V)} (b : V)
     (χ : G →* Kˣ) (hχ : ∀ g : G, rootReflection b (χ g) ∈ rootReflectionSubgroup G b) (g : G) :
     (orbitHomOfScalarChar b χ hχ g : V ≃ₗ[K] V) = rootReflection b (χ g) := rfl
+
 /-- When $R_{b, G} = \langle r_{b, \xi} \rangle$ and $\chi(r_{b, \xi}) = \xi$,
 `orbitHomOfScalarChar b χ` restricts to the identity on $R_{b, G}$. -/
 theorem orbitHomOfScalarChar_self_of_zpowers {G : Subgroup (V ≃ₗ[K] V)} {b : V}
@@ -606,6 +679,7 @@ theorem orbitHomOfScalarChar_self_of_zpowers {G : Subgroup (V ≃ₗ[K] V)} {b :
       ⟨gen, rootReflectionSubgroup_le G b hgen_mem⟩ ^ k := Subtype.ext hsk.symm
   rw [hg_eq, hs_eq, map_zpow]; congr 1; apply Subtype.ext
   rw [coe_orbitHomOfScalarChar_apply, hχ_gen (rootReflectionSubgroup_le G b hgen_mem), hgen_eq]
+
 /-- When $R_{a, G} = \langle g \rangle$ and $\chi(g) = 1$, `orbitHomOfScalarChar b χ` is trivial
 on $R_{a, G}$. -/
 theorem orbitHomOfScalarChar_of_ne_of_zpowers {G : Subgroup (V ≃ₗ[K] V)} {a b : V}
@@ -625,6 +699,7 @@ theorem orbitHomOfScalarChar_of_ne_of_zpowers {G : Subgroup (V ≃ₗ[K] V)} {a 
   apply Subtype.ext
   rw [coe_orbitHomOfScalarChar_apply, hχ_gen (rootReflectionSubgroup_le G a hgen_mem),
     rootReflection_one, OneMemClass.coe_one]
+
 /-- Cyclic scalar-character criterion for independent orbit abelianization when
 $R_{a_j, G} = \langle g_j \rangle$ ($g_j = r_{a_j, \xi_j}$) and $\chi_j : G \to K^\times$ separate
 the orbit generators. -/
@@ -652,22 +727,27 @@ private lemma modReflection_complex_eq_rootReflection :
   refine LinearEquiv.ext fun v ↦ fin2_ext ?_ ?_
   · simp [inner_fin_apply, Fin.sum_univ_two]
   · simp [inner_fin_apply, Fin.sum_univ_two]; ring
+
 private lemma isUnitary_modReflection_complex : (modReflection ℂ).IsUnitary :=
   modReflection_complex_eq_rootReflection ▸ isUnitary_rootReflection_neg_one ![0, 1]
+
 /-- Every element of `dihedralG212 ℂ` is unitary on $\mathbb{C}^2$. -/
 theorem isUnitary_of_mem_dihedralG212 {g : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)}
     (hg : g ∈ dihedralG212 ℂ) : g.IsUnitary := by
   rw [dihedralG212_def] at hg; refine isUnitary_of_mem_closure ?_ hg
   rintro _ (rfl | rfl); exacts [isUnitary_shiftReflection_complex, isUnitary_modReflection_complex]
+
 /-- Positive witness for `covariantFixSubgroup`: $S$ fixes $v \mapsto v_0 v_1$ on $\mathbb{C}^2$. -/
 theorem shiftReflection_mem_covariantFixSubgroup_mul :
     shiftReflection ℂ ∈ covariantFixSubgroup fun v : Fin 2 → ℂ ↦ v 0 * v 1 :=
   mem_covariantFixSubgroup_iff.mpr fun v ↦ mul_comm (v 1) (v 0)
+
 /-- Negative witness for `covariantFixSubgroup`: $\Omega$ moves $v \mapsto v_0 v_1$ on
 $\mathbb{C}^2$. -/
 theorem modReflection_notMem_covariantFixSubgroup_mul :
     modReflection ℂ ∉ covariantFixSubgroup fun v : Fin 2 → ℂ ↦ v 0 * v 1 := fun h ↦ by
   have h1 := mem_covariantFixSubgroup_iff.mp h ![1, 1]; norm_num at h1
+
 /-- Active witness: the embedded commutator subgroup of `dihedralG212 ℂ` is nontrivial. -/
 theorem commutatorSubgroup_dihedralG212_ne_bot :
     (dihedralG212 ℂ).commutatorSubgroup ≠ ⊥ := fun hbot ↦ by
@@ -678,6 +758,7 @@ theorem commutatorSubgroup_dihedralG212_ne_bot :
   rw [hbot, Subgroup.mem_bot] at hmem
   have hv := congr_fun (DFunLike.congr_fun hmem ![1, 0]) 0
   simp [commutatorElement_def] at hv; norm_num at hv
+
 /-- Active witness: `(dihedralG212 ℂ).commutatorSubgroup` is proper and reflection-free. -/
 theorem commutatorSubgroup_dihedralG212_ne_self_and_reflections_eq_empty :
     (dihedralG212 ℂ).commutatorSubgroup ≠ dihedralG212 ℂ ∧
@@ -688,6 +769,7 @@ theorem commutatorSubgroup_dihedralG212_ne_self_and_reflections_eq_empty :
   have hs : shiftReflection ℂ ∈ (dihedralG212 ℂ).commutatorSubgroup.reflections :=
     ⟨hself.symm ▸ shiftReflection_mem_dihedralG212 ℂ, isReflection_shiftReflection_complex⟩
   rw [hrefl] at hs; exact hs
+
 private lemma det_sq_eq_one_of_mem_dihedralG212 {g : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)}
     (hg : g ∈ dihedralG212 ℂ) : (LinearEquiv.det g) ^ 2 = 1 := by
   have hle : dihedralG212 ℂ ≤ ((powMonoidHom 2).comp LinearEquiv.det).ker :=
@@ -699,6 +781,7 @@ private lemma det_sq_eq_one_of_mem_dihedralG212 {g : (Fin 2 → ℂ) ≃ₗ[ℂ]
         modReflection_complex_eq_rootReflection,
         det_rootReflection (ne_of_apply_ne (· 1) one_ne_zero)]; norm_num⟩
   exact hle hg
+
 private lemma rootReflectionSubgroup_dihedralG212_eq_zpowers {a : Fin 2 → ℂ} (ha : a ≠ 0)
     (hr : rootReflection a (-1 : ℂˣ) ∈ dihedralG212 ℂ) :
     rootReflectionSubgroup (dihedralG212 ℂ) a = Subgroup.zpowers (rootReflection a (-1 : ℂˣ)) := by
@@ -710,6 +793,7 @@ private lemma rootReflectionSubgroup_dihedralG212_eq_zpowers {a : Fin 2 → ℂ}
       (Units.val_pow_eq_pow_val (Unitary.toUnits ξ) 2 ▸ congrArg Units.val hsq) with h1 | hneg
   · rw [Units.ext (v := 1) h1, rootReflection_one]; exact Subgroup.one_mem _
   · rw [Units.ext (v := -1) hneg]; exact Subgroup.mem_zpowers _
+
 private lemma prodSign_intertwine_of_mem_dihedralG212 {g : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)}
     (hg : g ∈ dihedralG212 ℂ) :
     (∀ v : Fin 2 → ℂ, g v 0 * g v 1 = (g ![1, 1] 0 * g ![1, 1] 1) * (v 0 * v 1)) ∧
@@ -737,6 +821,7 @@ private lemma prodSign_intertwine_of_mem_dihedralG212 {g : (Fin 2 → ℂ) ≃�
     · have hsq : ((x ![1, 1] 0 * x ![1, 1] 1) * (x⁻¹ ![1, 1] 0 * x⁻¹ ![1, 1] 1)) ^ 2 = 1 := by
         rw [← h2]; norm_num
       rwa [mul_pow, ih.2, one_mul] at hsq
+
 private noncomputable def dihedralProdChar : dihedralG212 ℂ →* ℂˣ where
   toFun g := Units.mk0 (g.1 ![1, 1] 0 * g.1 ![1, 1] 1) fun h0 ↦ by
     have hsq := (prodSign_intertwine_of_mem_dihedralG212 g.2).2
@@ -746,13 +831,18 @@ private noncomputable def dihedralProdChar : dihedralG212 ℂ →* ℂˣ where
     change g.1 (h.1 ![1, 1]) 0 * g.1 (h.1 ![1, 1]) 1 =
       (g.1 ![1, 1] 0 * g.1 ![1, 1] 1) * (h.1 ![1, 1] 0 * h.1 ![1, 1] 1)
     exact (prodSign_intertwine_of_mem_dihedralG212 g.2).1 (h.1 ![1, 1])
+
 /-- Representative roots `![![1, -1], ![0, 1]]` for the two orbits of `dihedralG212 ℂ`. -/
 def dihedralOrbitRoot : Fin 2 → (Fin 2 → ℂ) := ![![1, -1], ![0, 1]]
+
 @[simp] theorem dihedralOrbitRoot_zero : dihedralOrbitRoot 0 = ![1, -1] := rfl
+
 @[simp] theorem dihedralOrbitRoot_one : dihedralOrbitRoot 1 = ![0, 1] := rfl
+
 /-- Both representative orbit roots of `dihedralG212 ℂ` are nonzero. -/
 theorem dihedralOrbitRoot_ne_zero (j : Fin 2) : dihedralOrbitRoot j ≠ 0 := by
   fin_cases j <;> [exact ne_of_apply_ne (· 0) one_ne_zero; exact ne_of_apply_ne (· 1) one_ne_zero]
+
 private lemma natCard_rootReflectionSubgroup_dihedralOrbitRoot (j : Fin 2) :
     Nat.card (rootReflectionSubgroup (dihedralG212 ℂ) (dihedralOrbitRoot j)) = 2 := by
   have hz : rootReflectionSubgroup (dihedralG212 ℂ) (dihedralOrbitRoot j) =
@@ -766,6 +856,7 @@ private lemma natCard_rootReflectionSubgroup_dihedralOrbitRoot (j : Fin 2) :
     have hv : (-1 : ℂ) = 1 := congr_arg Units.val h; norm_num at hv
   rw [hz, Nat.card_zpowers, orderOf_rootReflection (dihedralOrbitRoot_ne_zero j),
     orderOf_eq_prime h2 hne]
+
 /-- Positive multi-orbit witness: the non-abelian dihedral group $G(2, 1, 2)_{\mathbb{C}}$ on
 $\mathbb{C}^2$ satisfies `HasIndependentOrbitAbelianization` along `dihedralOrbitRoot`. -/
 theorem hasIndependentOrbitAbelianization_dihedralG212 :
@@ -817,6 +908,7 @@ theorem hasIndependentOrbitAbelianization_dihedralG212 :
     simp [modReflection_complex_eq_rootReflection, det_rootReflection ha1, inner_fin_apply,
       Fin.sum_univ_two]
   · change modReflection ℂ ![1, 1] 0 * modReflection ℂ ![1, 1] 1 = (-1 : ℂˣ); simp
+
 /-- The abelianization of `dihedralG212 ℂ` has order $4$ and is non-cyclic ($C_2 \times C_2$). -/
 theorem natCard_and_not_isCyclic_abelianization_dihedralG212 :
     Nat.card (Group.Abelianization (dihedralG212 ℂ)) = 4 ∧
@@ -835,6 +927,7 @@ theorem natCard_and_not_isCyclic_abelianization_dihedralG212 :
       dihedralOrbitRoot dihedralOrbitRoot_ne_zero hasIndependentOrbitAbelianization_dihedralG212,
       funext natCard_rootReflectionSubgroup_dihedralOrbitRoot]
     decide
+
 /-- Positive witness: $R_{(0, 1), G(2, 1, 2)}$ on $\mathbb{C}^2$ has cyclic abelianization. -/
 theorem isCyclic_abelianization_rootReflectionSubgroup_dihedralG212 :
     IsCyclic
@@ -847,6 +940,7 @@ theorem isCyclic_abelianization_rootReflectionSubgroup_dihedralG212 :
   change IsCyclic
     (Group.Abelianization (rootReflectionSubgroup (dihedralG212 ℂ) (dihedralOrbitRoot 1)))
   exact isCyclic_of_surjective Group.Abelianization.of QuotientGroup.mk_surjective
+
 /-- Negative witness: repeating `![0, 1]` across `Fin 2` on `dihedralG212 ℂ` fails
 `HasIndependentOrbitAbelianization`. -/
 theorem not_hasIndependentOrbitAbelianization_dihedralG212_const :

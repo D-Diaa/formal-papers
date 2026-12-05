@@ -486,10 +486,13 @@ private def liftOrthogonal {m : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) :
 
 @[simp] private lemma liftOrthogonal_zero_zero {m : ℕ} (U : Matrix (Fin m) (Fin m) ℝ) :
     liftOrthogonal U 0 0 = 1 := rfl
+
 @[simp] private lemma liftOrthogonal_zero_succ {m : ℕ} (U : Matrix (Fin m) (Fin m) ℝ)
     (j : Fin m) : liftOrthogonal U 0 j.succ = 0 := rfl
+
 @[simp] private lemma liftOrthogonal_succ_zero {m : ℕ} (U : Matrix (Fin m) (Fin m) ℝ)
     (i : Fin m) : liftOrthogonal U i.succ 0 = 0 := rfl
+
 @[simp] private lemma liftOrthogonal_succ_succ {m : ℕ} (U : Matrix (Fin m) (Fin m) ℝ)
     (i j : Fin m) : liftOrthogonal U i.succ j.succ = U i j := rfl
 

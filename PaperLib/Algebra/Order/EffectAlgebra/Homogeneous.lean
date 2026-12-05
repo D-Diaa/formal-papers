@@ -1453,6 +1453,7 @@ private def sixPadd : SixEffect → SixEffect → Option SixEffect
   | _, _ => none
 
 private instance : Zero SixEffect := ⟨.zero⟩
+
 private instance : One SixEffect := ⟨.one⟩
 
 @[instance_reducible]

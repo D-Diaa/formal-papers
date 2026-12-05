@@ -75,15 +75,19 @@ def gradeBy (f : M → ι) (i : ι) : Submodule K (MonoidAlgebra K M) where
 
 theorem gradeBy_def (f : M → ι) (i : ι) :
     (gradeBy K f i : Set (MonoidAlgebra K M)) = { a | ∀ m, m ∈ a.coeff.support → f m = i } := rfl
+
 @[simp, grind =] theorem mem_gradeBy_iff (f : M → ι) (i : ι) (a : MonoidAlgebra K M) :
     a ∈ gradeBy K f i ↔ ∀ m ∈ a.coeff.support, f m = i := Iff.rfl
+
 theorem mem_gradeBy_iff_support_subset (f : M → ι) (i : ι) (a : MonoidAlgebra K M) :
     a ∈ gradeBy K f i ↔ (a.coeff.support : Set M) ⊆ f ⁻¹' {i} :=
   ⟨fun h _ hm ↦ h _ hm, fun h _ hm ↦ h hm⟩
+
 variable {K} in
 theorem single_mem_gradeBy (f : M → ι) (m : M) (r : K) :
     single m r ∈ gradeBy K f (f m) :=
   fun _ hx ↦ by rw [Finset.mem_singleton.mp (Finsupp.support_single_subset hx)]
+
 variable {K} in
 theorem single_mem_gradeBy_of_eq {f : M → ι} {m : M} {i : ι} (h : f m = i) (r : K) :
     single m r ∈ gradeBy K f i := h ▸ single_mem_gradeBy f m r
@@ -116,6 +120,7 @@ noncomputable def gradeByEquivFinsupp (f : M → ι) (i : ι) :
 /-- Each graded piece `MonoidAlgebra.gradeBy K f i` is a free `K`-module. -/
 instance instFreeGradeBy (f : M → ι) (i : ι) : Module.Free K (gradeBy K f i) :=
   Module.Free.of_equiv (gradeByEquivFinsupp K f i).symm
+
 /-- The rank of `MonoidAlgebra.gradeBy K f i` equals `Nat.card (f ⁻¹' {i})`. -/
 theorem finrank_gradeBy [StrongRankCondition K] (f : M → ι) (i : ι) :
     Module.finrank K (gradeBy K f i) = Nat.card (f ⁻¹' {i}) := by
@@ -186,6 +191,7 @@ theorem decompose_gradeBy_single [DecidableEq G] (f : M →* G) (m : M) (r : K) 
       DirectSum.of (fun i ↦ gradeBy K (fun m ↦ Additive.ofMul (f m)) i) (Additive.ofMul (f m))
         ⟨single m r, single_mem_gradeBy (fun m ↦ Additive.ofMul (f m)) m r⟩ :=
   gradeByDecompose_single f m r
+
 /-- `MonoidAlgebra.gradeBy` along `f : M →* G` defines an internal direct sum decomposition. -/
 theorem isInternal_gradeBy [DecidableEq G] (f : M →* G) :
     DirectSum.IsInternal (gradeBy K (fun m ↦ Additive.ofMul (f m))) :=
@@ -199,18 +205,23 @@ variable (K : Type*) {M : Type*} [CommSemiring K]
 def grade (g : Additive M) : Submodule K (MonoidAlgebra K M) := gradeBy K Additive.ofMul g
 
 theorem grade_def (g : Additive M) : grade K g = gradeBy K Additive.ofMul g := rfl
+
 @[simp, grind =] theorem mem_grade_iff (g : Additive M) (a : MonoidAlgebra K M) :
     a ∈ grade K g ↔ ∀ m ∈ a.coeff.support, m = g.toMul := by
   simp only [grade_def, mem_gradeBy_iff]
   exact ⟨fun h m hm ↦ congrArg Additive.toMul (h m hm), fun h m hm ↦ by rw [h m hm]; rfl⟩
+
 theorem mem_grade_iff_support_subset (g : Additive M) (a : MonoidAlgebra K M) :
     a ∈ grade K g ↔ a.coeff.support ⊆ {g.toMul} := by simp [Finset.subset_iff]
+
 variable {K} in
 theorem single_mem_grade (m : M) (r : K) : single m r ∈ grade K (Additive.ofMul m) :=
   single_mem_gradeBy Additive.ofMul m r
+
 /-- Each canonical homogeneous piece `MonoidAlgebra.grade K g` is a free `K`-module. -/
 instance instFreeGrade (g : Additive M) : Module.Free K (grade K g) :=
   inferInstanceAs (Module.Free K (gradeBy K Additive.ofMul g))
+
 /-- Each canonical homogeneous piece `MonoidAlgebra.grade K g` has rank `1`. -/
 @[simp] theorem finrank_grade [StrongRankCondition K] (g : Additive M) :
     Module.finrank K (grade K g) = 1 := by
@@ -225,10 +236,12 @@ instance instGradedMonoidGrade [Monoid M] :
     SetLike.GradedMonoid (grade K : Additive M → Submodule K (MonoidAlgebra K M)) :=
   inferInstanceAs (SetLike.GradedMonoid
     (gradeBy K (fun m : M ↦ Additive.ofMul (MonoidHom.id M m))))
+
 /-- Internal `GradedAlgebra` instance on `MonoidAlgebra.grade K`. -/
 noncomputable instance instGradedAlgebraGrade [Monoid M] [DecidableEq M] :
     GradedAlgebra (grade K : Additive M → Submodule K (MonoidAlgebra K M)) :=
   inferInstanceAs (GradedAlgebra (gradeBy K (fun m : M ↦ Additive.ofMul (MonoidHom.id M m))))
+
 /-- The canonical grading `MonoidAlgebra.grade K` is an internal direct sum decomposition. -/
 theorem isInternal_grade [Monoid M] [DecidableEq M] :
     DirectSum.IsInternal (grade K : Additive M → Submodule K (MonoidAlgebra K M)) :=
@@ -244,19 +257,23 @@ def subgroupGrade (H : Subgroup G) (g : Additive G) : Submodule K (MonoidAlgebra
 
 theorem subgroupGrade_def (H : Subgroup G) (g : Additive G) :
     subgroupGrade K H g = gradeBy K (fun h : H ↦ Additive.ofMul (h : G)) g := rfl
+
 @[simp, grind =] theorem mem_subgroupGrade_iff (H : Subgroup G) (g : Additive G)
     (a : MonoidAlgebra K H) :
     a ∈ subgroupGrade K H g ↔ ∀ h ∈ a.coeff.support, (h : G) = g.toMul := by
   simp only [subgroupGrade_def, mem_gradeBy_iff]
   exact ⟨fun hx h hh ↦ congrArg Additive.toMul (hx h hh), fun hx h hh ↦ by rw [hx h hh]; rfl⟩
+
 variable {K} in
 theorem single_mem_subgroupGrade {H : Subgroup G} (h : H) (r : K) :
     single h r ∈ subgroupGrade K H (Additive.ofMul (h : G)) :=
   single_mem_gradeBy (fun x : H ↦ Additive.ofMul (x : G)) h r
+
 /-- Each homogeneous piece `MonoidAlgebra.subgroupGrade K H g` is a free `K`-module. -/
 instance instFreeSubgroupGrade (H : Subgroup G) (g : Additive G) :
     Module.Free K (subgroupGrade K H g) :=
   inferInstanceAs (Module.Free K (gradeBy K (fun h : H ↦ Additive.ofMul (h : G)) g))
+
 /-- The rank of `MonoidAlgebra.subgroupGrade K H g` is `1` if `g.toMul ∈ H` and `0` otherwise. -/
 theorem finrank_subgroupGrade [StrongRankCondition K] (H : Subgroup G) (g : Additive G)
     [Decidable (g.toMul ∈ H)] :
@@ -276,10 +293,12 @@ variable {K}
 instance instGradedMonoidSubgroupGrade (H : Subgroup G) :
     SetLike.GradedMonoid (subgroupGrade K H) :=
   inferInstanceAs (SetLike.GradedMonoid (gradeBy K (fun h : H ↦ Additive.ofMul (H.subtype h))))
+
 /-- Internal `GradedAlgebra` instance on `MonoidAlgebra.subgroupGrade K H`. -/
 noncomputable instance instGradedAlgebraSubgroupGrade [DecidableEq G] (H : Subgroup G) :
     GradedAlgebra (subgroupGrade K H) :=
   inferInstanceAs (GradedAlgebra (gradeBy K (fun h : H ↦ Additive.ofMul (H.subtype h))))
+
 /-- `MonoidAlgebra.subgroupGrade K H` is an internal direct sum decomposition of `K[H]`. -/
 theorem isInternal_subgroupGrade [DecidableEq G] (H : Subgroup G) :
     DirectSum.IsInternal (subgroupGrade K H) := DirectSum.Decomposition.isInternal _
@@ -300,13 +319,16 @@ noncomputable def grade (g : Additive G) : Submodule K (twistedMonoidAlgebra K G
 
 theorem grade_def (g : Additive G) :
     grade K (α := α) g = Submodule.span K {(of g.toMul : twistedMonoidAlgebra K G α)} := rfl
+
 @[simp, grind =] theorem mem_grade_iff (g : Additive G) (x : twistedMonoidAlgebra K G α) :
     x ∈ grade K (α := α) g ↔ ∃ r : K, r • (of g.toMul : twistedMonoidAlgebra K G α) = x :=
   Submodule.mem_span_singleton
+
 variable {K} in
 theorem of_mem_grade (g : G) :
     (of g : twistedMonoidAlgebra K G α) ∈ grade K (α := α) (Additive.ofMul g) :=
   (mem_grade_iff K (Additive.ofMul g) (of g)).mpr ⟨1, one_smul K (of g)⟩
+
 variable {K} in
 theorem smul_of_mem_grade (r : K) (g : G) :
     r • (of g : twistedMonoidAlgebra K G α) ∈ grade K (α := α) (Additive.ofMul g) :=
@@ -330,6 +352,7 @@ noncomputable def gradeLinearEquiv (g : Additive G) : K ≃ₗ[K] grade K (α :=
 /-- Each homogeneous piece `grade K g` of `twistedMonoidAlgebra K G α` is a free `K`-module. -/
 instance instFreeGrade (g : Additive G) : Module.Free K (grade K (α := α) g) :=
   Module.Free.of_equiv (gradeLinearEquiv K (α := α) g)
+
 /-- Each homogeneous piece `grade K g` of `twistedMonoidAlgebra K G α` has rank `1`. -/
 @[simp] theorem finrank_grade [StrongRankCondition K] (g : Additive G) :
     Module.finrank K (grade K (α := α) g) = 1 := by
@@ -374,6 +397,7 @@ theorem decompose_grade_of [DecidableEq G] (g : G) :
     DirectSum.decompose (grade K (α := α)) (of g) =
       DirectSum.of (fun i ↦ grade K (α := α) i) (Additive.ofMul g) ⟨of g, of_mem_grade g⟩ :=
   gradeDecompose_of K g
+
 /-- `TauCeti.TwistedMonoidAlgebra.grade K` is an internal direct sum decomposition. -/
 theorem isInternal_grade [DecidableEq G] : DirectSum.IsInternal (grade K (α := α)) :=
   DirectSum.Decomposition.isInternal _
@@ -398,8 +422,10 @@ noncomputable def gradedEquivOfCoboundary : grade K (α := β) ≃ₐᵍ[K] grad
 
 theorem gradedEquivOfCoboundary_def :
     (gradedEquivOfCoboundary α β c hc).toAlgEquiv = equivOfCoboundary α β c hc := rfl
+
 @[simp, grind =] theorem gradedEquivOfCoboundary_apply (x : twistedMonoidAlgebra K G β) :
     gradedEquivOfCoboundary α β c hc x = equivOfCoboundary α β c hc x := rfl
+
 theorem gradedEquivOfCoboundary_of (g : G) :
     gradedEquivOfCoboundary α β c hc (of g) = (c g : K) • of g := equivOfCoboundary_of α β c hc g
 end CoboundaryGraded
@@ -418,9 +444,11 @@ noncomputable def monoidAlgebraGradedEquiv :
 
 theorem monoidAlgebraGradedEquiv_def :
     (monoidAlgebraGradedEquiv K G).toAlgEquiv = monoidAlgebraEquiv K G := rfl
+
 @[simp, grind =] theorem monoidAlgebraGradedEquiv_apply
     (x : twistedMonoidAlgebra K G (1 : G → G → Kˣ)) :
     monoidAlgebraGradedEquiv K G x = monoidAlgebraEquiv K G x := rfl
+
 theorem monoidAlgebraGradedEquiv_of (g : G) :
     monoidAlgebraGradedEquiv K G (of g) = MonoidAlgebra.single g (1 : K) :=
   monoidAlgebraEquiv_of K G g
@@ -553,6 +581,7 @@ noncomputable def algHomEquivChar [Group G] : (MonoidAlgebra K G →ₐ[K] K) �
 
 @[simp, grind =] theorem coe_algHomEquivChar_apply [Group G] (f : MonoidAlgebra K G →ₐ[K] K)
     (g : G) : (algHomEquivChar f g : K) = f (single g 1) := by simp [algHomEquivChar, of_apply]
+
 @[simp, grind =] theorem algHomEquivChar_symm_single [Group G] (χ : G →* Kˣ) (g : G) (r : K) :
     algHomEquivChar.symm χ (single g r) = r * (χ g : K) := by
   simp [algHomEquivChar, smul_eq_mul]
@@ -575,8 +604,10 @@ noncomputable def fourierAlgHom [Monoid G] : MonoidAlgebra K G →ₐ[K] ((G →
 
 theorem fourierAlgHom_def [Monoid G] :
     fourierAlgHom K G = AlgHom.pi fun χ : G →* Kˣ ↦ lift K K G ((Units.coeHom K).comp χ) := rfl
+
 @[simp, grind =] theorem fourierAlgHom_single [Monoid G] (g : G) (r : K) (χ : G →* Kˣ) :
     fourierAlgHom K G (single g r) χ = r * (χ g : K) := by simp [fourierAlgHom_def, smul_eq_mul]
+
 theorem fourierAlgHom_single_one [Monoid G] (g : G) (χ : G →* Kˣ) :
     fourierAlgHom K G (single g 1) χ = (χ g : K) := by simp
 
@@ -615,6 +646,7 @@ noncomputable def charIdem (χ : G →* Kˣ) : MonoidAlgebra K G :=
 
 theorem charIdem_def (χ : G →* Kˣ) :
     charIdem (K := K) χ = ((Nat.card G : K)⁻¹) • ∑ g : G, ((χ g⁻¹ : Kˣ) : K) • single g 1 := rfl
+
 @[simp, grind =] theorem coeff_charIdem (χ : G →* Kˣ) (g : G) :
     (charIdem (K := K) χ).coeff g = (Nat.card G : K)⁻¹ * ((χ g⁻¹ : Kˣ) : K) := by
   classical
@@ -723,19 +755,24 @@ noncomputable def fourierAlgEquiv [Finite G] : MonoidAlgebra K G ≃ₐ[K] ((G �
     · ext ψ; simp [fourierAlgHom_charIdem hcard, Pi.single_apply]
 
 theorem fourierAlgEquiv_def [Finite G] : (fourierAlgEquiv K G).toAlgHom = fourierAlgHom K G := rfl
+
 @[simp, grind =] theorem fourierAlgEquiv_apply [Finite G] (x : MonoidAlgebra K G) :
     fourierAlgEquiv K G x = fourierAlgHom K G x := rfl
+
 @[simp] theorem fourierAlgEquiv_single [Finite G] (g : G) (r : K) (χ : G →* Kˣ) :
     fourierAlgEquiv K G (single g r) χ = r * (χ g : K) := fourierAlgHom_single g r χ
+
 @[simp, grind =] theorem fourierAlgEquiv_symm_apply [Fintype G] (f : (G →* Kˣ) → K) :
     (fourierAlgEquiv K G).symm f = ∑ χ : G →* Kˣ, f χ • charIdem (K := K) χ := by
   classical
   have hcard : (Nat.card G : K) ≠ 0 := natCard_ne_zero_of_hasEnoughRootsOfUnity
   apply (fourierAlgEquiv K G).injective; rw [AlgEquiv.apply_symm_apply]
   ext ψ; simp [fourierAlgEquiv_apply, fourierAlgHom_charIdem hcard, Pi.single_apply]
+
 theorem fourierAlgEquiv_charIdem [Fintype G] [DecidableEq (G →* Kˣ)] (χ : G →* Kˣ) :
     fourierAlgEquiv K G (charIdem (K := K) χ) = Pi.single χ 1 :=
   fourierAlgHom_charIdem natCard_ne_zero_of_hasEnoughRootsOfUnity χ
+
 theorem fourierAlgEquiv_symm_piSingle [Fintype G] [DecidableEq (G →* Kˣ)]
     (χ : G →* Kˣ) : (fourierAlgEquiv K G).symm (Pi.single χ 1) = charIdem (K := K) χ := by
   apply (fourierAlgEquiv K G).injective; rw [AlgEquiv.apply_symm_apply, fourierAlgEquiv_charIdem]
@@ -826,8 +863,10 @@ noncomputable def coboundaryOfAlgHom (π : twistedMonoidAlgebra K H α →ₐ[K]
 
 theorem coboundaryOfAlgHom_def (π : twistedMonoidAlgebra K H α →ₐ[K] K) (h : H) :
     coboundaryOfAlgHom π h = ((isUnit_of (k := K) (α := α) h).map π.toMonoidHom).unit := rfl
+
 @[simp, grind =] theorem coe_coboundaryOfAlgHom (π : twistedMonoidAlgebra K H α →ₐ[K] K) (h : H) :
     (coboundaryOfAlgHom π h : K) = π (of h) := IsUnit.unit_spec _
+
 @[simp] theorem coboundaryOfAlgHom_one (π : twistedMonoidAlgebra K H α →ₐ[K] K) :
     coboundaryOfAlgHom π 1 = 1 := Units.ext <| by simp
 
@@ -860,6 +899,7 @@ theorem gradedAlgEquivOfAlgHom_def [DecidableEq H] (π : twistedMonoidAlgebra K 
       (gradedEquivOfCoboundary (1 : H → H → Kˣ) α (coboundaryOfAlgHom π)
         (fun g h ↦ by simpa using coboundaryOfAlgHom_spec π g h))
       (monoidAlgebraGradedEquiv K H) := rfl
+
 @[simp, grind =] theorem gradedAlgEquivOfAlgHom_of [DecidableEq H]
     (π : twistedMonoidAlgebra K H α →ₐ[K] K) (h : H) :
     gradedAlgEquivOfAlgHom π (of h) = MonoidAlgebra.single h (π (of h)) := by

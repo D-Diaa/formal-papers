@@ -96,6 +96,7 @@ noncomputable def fin2Deg (i j : ℕ) : Fin 2 →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm ![i, j]
 
 @[simp] theorem fin2Deg_zero (i j : ℕ) : fin2Deg i j 0 = i := rfl
+
 @[simp] theorem fin2Deg_one (i j : ℕ) : fin2Deg i j 1 = j := rfl
 
 theorem fin2Deg_eq_single_add (i j : ℕ) :

@@ -52,6 +52,7 @@ noncomputable def diagEndMonoidHom : Module.End R V →* Module.End R (⨂[R] _ 
 
 @[simp, grind =] theorem diagEndMonoidHom_apply (f : Module.End R V) :
     diagEndMonoidHom R V ι f = map (fun _ : ι ↦ f) := (rfl)
+
 @[grind =] theorem diagEndMonoidHom_apply_tprod (f : Module.End R V) (m : ι → V) :
     diagEndMonoidHom R V ι f (tprod R m) = tprod R fun i ↦ f (m i) := map_tprod (fun _ : ι ↦ f) m
 section TwoModules
@@ -84,6 +85,7 @@ noncomputable def diagIntertwiningMap (f : V →ₗ[R] W) :
 
 @[simp, grind =] theorem diagIntertwiningMap_toLinearMap (ι : Type w) (f : V →ₗ[R] W) :
     (diagIntertwiningMap ι f).toLinearMap = map (fun _ : ι ↦ f) := (rfl)
+
 @[simp, grind =] theorem diagIntertwiningMap_apply (ι : Type w) (f : V →ₗ[R] W)
     (x : ⨂[R] _ : ι, V) : diagIntertwiningMap ι f x = map (fun _ : ι ↦ f) x := (rfl)
 
@@ -121,6 +123,7 @@ noncomputable abbrev DividedPowerSubmodule : Submodule k (⨂[k] _ : ι, V) :=
 
 theorem dividedPowerSubmodule_def :
     DividedPowerSubmodule k ι V = (PiTensorProduct.reindexRepresentation k V ι).invariants := (rfl)
+
 @[grind =] theorem mem_dividedPowerSubmodule_iff {v : ⨂[k] _ : ι, V} :
     v ∈ DividedPowerSubmodule k ι V ↔
       ∀ σ : Equiv.Perm ι, PiTensorProduct.reindex k (fun _ : ι ↦ V) σ v = v := by
@@ -145,6 +148,7 @@ theorem dividedPowerSubmoduleEquivHomogeneous_def [Module.Free k V] (d : ℕ) :
     dividedPowerSubmoduleEquivHomogeneous k V d =
       (DividedPowerAlgebra.symmetricTensorEquiv k V d).trans
         (LinearEquiv.ofEq _ _ (dividedPowerSubmodule_fin_eq_symmetricTensors k V d).symm) := (rfl)
+
 @[simp, grind =] theorem coe_dividedPowerSubmoduleEquivHomogeneous_apply [Module.Free k V] (d : ℕ)
     (x : DividedPowerAlgebra.homogeneousSubmodule (R := k) (M := V) d) :
     (dividedPowerSubmoduleEquivHomogeneous k V d x : ⨂[k]^d V) =
@@ -162,6 +166,7 @@ noncomputable def map (ι : Type w) (f : V →ₗ[k] W) :
 theorem map_def (ι : Type w) (f : V →ₗ[k] W) :
     map ι f = (PiTensorProduct.diagIntertwiningMap ι f).toLinearMap.restrict
       fun _ hv ↦ (PiTensorProduct.diagIntertwiningMap ι f).apply_mem_invariants hv := (rfl)
+
 @[simp, grind =] theorem coe_map_apply (ι : Type w) (f : V →ₗ[k] W)
     (x : DividedPowerSubmodule k ι V) :
     (map ι f x : ⨂[k] _ : ι, W) = PiTensorProduct.map (fun _ : ι ↦ f) x.1 := (rfl)
@@ -237,6 +242,7 @@ noncomputable def lift (f : (⨂[k] _ : ι, V) →ₗ[k] W)
 @[simp] theorem lift_comp_mk (f : (⨂[k] _ : ι, V) →ₗ[k] W)
     (hf : ∀ σ : Equiv.Perm ι, f ∘ₗ (PiTensorProduct.reindex k (fun _ : ι ↦ V) σ).toLinearMap = f) :
     lift f hf ∘ₗ mk = f := (rfl)
+
 @[simp, grind =] theorem lift_mk (f : (⨂[k] _ : ι, V) →ₗ[k] W)
     (hf : ∀ σ : Equiv.Perm ι, f ∘ₗ (PiTensorProduct.reindex k (fun _ : ι ↦ V) σ).toLinearMap = f)
     (x : ⨂[k] _ : ι, V) : lift f hf (mk x) = f x := (rfl)
@@ -260,8 +266,10 @@ theorem map_def (ι : Type w) (f : V →ₗ[k] W) :
     map ι f = Coinvariants.map (PiTensorProduct.reindexRepresentation k V ι)
       (PiTensorProduct.reindexRepresentation k W ι) (PiTensorProduct.diagIntertwiningMap ι f) :=
   (rfl)
+
 @[simp] theorem map_comp_mk (ι : Type w) (f : V →ₗ[k] W) :
     map ι f ∘ₗ mk = mk ∘ₗ PiTensorProduct.map (fun _ : ι ↦ f) := (rfl)
+
 @[simp, grind =] theorem map_mk (ι : Type w) (f : V →ₗ[k] W) (x : ⨂[k] _ : ι, V) :
     map ι f (mk x) = mk (PiTensorProduct.map (fun _ : ι ↦ f) x) := (rfl)
 
@@ -290,8 +298,10 @@ noncomputable def congr (ι : Type w) (e : V ≃ₗ[k] W) :
 
 theorem congr_def (ι : Type w) (e : V ≃ₗ[k] W) :
     (congr ι e).toLinearMap = map ι e.toLinearMap := (rfl)
+
 @[simp, grind =] theorem congr_mk (ι : Type w) (e : V ≃ₗ[k] W) (x : ⨂[k] _ : ι, V) :
     congr ι e (mk x) = mk (PiTensorProduct.map (fun _ : ι ↦ e.toLinearMap) x) := (rfl)
+
 @[simp, grind =] theorem congr_symm (ι : Type w) (e : V ≃ₗ[k] W) :
     (congr ι e).symm = congr ι e.symm := (rfl)
 end Congr
@@ -321,9 +331,11 @@ noncomputable def glGroupHom : (Module.End k V)ˣ →* (Module.End k (Coinvarian
   Units.map (endMonoidHom k ι V)
 
 theorem glGroupHom_def : glGroupHom k ι V = Units.map (endMonoidHom k ι V) := (rfl)
+
 @[simp, grind =] theorem coe_glGroupHom_apply (g : (Module.End k V)ˣ) :
     ((glGroupHom k ι V g : (Module.End k (CoinvariantSymPower k ι V))ˣ) :
         Module.End k (CoinvariantSymPower k ι V)) = map ι (g : Module.End k V) := (rfl)
+
 @[simp, grind =] theorem coe_glGroupHom_inv_apply (g : (Module.End k V)ˣ) :
     (((glGroupHom k ι V g)⁻¹ : (Module.End k (CoinvariantSymPower k ι V))ˣ) :
         Module.End k (CoinvariantSymPower k ι V)) =
@@ -337,6 +349,7 @@ noncomputable def glRepresentation :
 
 theorem glRepresentation_def : glRepresentation k ι V =
     (Units.coeHom (Module.End k (CoinvariantSymPower k ι V))).comp (glGroupHom k ι V) := (rfl)
+
 @[simp, grind =] theorem glRepresentation_apply (g : (Module.End k V)ˣ) :
     glRepresentation k ι V g = map ι (g : Module.End k V) := (rfl)
 end PlethysmActions
@@ -373,9 +386,11 @@ noncomputable def equivSymmetricPower : CoinvariantSymPower k ι V ≃ₗ[k] Sym
 theorem equivSymmetricPower_def (x : ⨂[k] _ : ι, V) :
     equivSymmetricPower k ι V (mk x) =
       PiTensorProduct.lift (SymmetricPower.tprod k (ι := ι) (M := V)) x := (rfl)
+
 @[simp, grind =] theorem equivSymmetricPower_mk_tprod (m : ι → V) :
     equivSymmetricPower k ι V (mk (⨂ₜ[k] i, m i)) = ⨂ₛ[k] i, m i := by
   rw [equivSymmetricPower_def, PiTensorProduct.lift.tprod]
+
 @[simp, grind =] theorem equivSymmetricPower_symm_tprod (m : ι → V) :
     (equivSymmetricPower k ι V).symm (⨂ₛ[k] i, m i) = mk (⨂ₜ[k] i, m i) :=
   SymmetricPower.lift_tprod _ _ m
@@ -406,9 +421,11 @@ noncomputable def finEquivSymmetricPower : CoinvariantSymPower k (Fin d) V ≃�
 
 theorem finEquivSymmetricPower_def :
     finEquivSymmetricPower k d V = equivSymmetricPower k (Fin d) V := (rfl)
+
 @[simp, grind =] theorem finEquivSymmetricPower_mk_tprod (m : Fin d → V) :
     finEquivSymmetricPower k d V (mk (⨂ₜ[k] i, m i)) = ⨂ₛ[k] i, m i :=
   equivSymmetricPower_mk_tprod m
+
 @[simp, grind =] theorem finEquivSymmetricPower_symm_tprod (m : Fin d → V) :
     (finEquivSymmetricPower k d V).symm (⨂ₛ[k] i, m i) = mk (⨂ₜ[k] i, m i) :=
   equivSymmetricPower_symm_tprod m
@@ -441,6 +458,7 @@ theorem dividedPowerEquivCoinvariantSymPower_def [Fintype ι]
     (dividedPowerEquivCoinvariantSymPower (V := V) h).toLinearMap =
       (PiTensorProduct.reindexRepresentation k V ι).invariantsToCoinvariants := by
   classical exact toLinearMap_invariantsEquivCoinvariants _ _
+
 @[simp, grind =] theorem dividedPowerEquivCoinvariantSymPower_apply [Fintype ι]
     (h : IsUnit ((Fintype.card ι).factorial : k)) (x : DividedPowerSubmodule k ι V) :
     dividedPowerEquivCoinvariantSymPower h x = CoinvariantSymPower.mk x.1 := by
@@ -478,6 +496,7 @@ noncomputable def finDividedPowerEquivCoinvariantSymPower (h : IsUnit (d.factori
 theorem finDividedPowerEquivCoinvariantSymPower_def (h : IsUnit (d.factorial : k)) :
     finDividedPowerEquivCoinvariantSymPower (V := V) h =
       dividedPowerEquivCoinvariantSymPower (by rwa [Fintype.card_fin]) := (rfl)
+
 @[simp, grind =] theorem finDividedPowerEquivCoinvariantSymPower_apply
     (h : IsUnit (d.factorial : k)) (x : DividedPowerSubmodule k (Fin d) V) :
     finDividedPowerEquivCoinvariantSymPower h x = CoinvariantSymPower.mk x.1 :=
@@ -504,6 +523,7 @@ noncomputable def finDividedPowerEquivCoinvariantSymPowerOfInvertible :
 theorem finDividedPowerEquivCoinvariantSymPowerOfInvertible_def :
     finDividedPowerEquivCoinvariantSymPowerOfInvertible k d V =
       finDividedPowerEquivCoinvariantSymPower (isUnit_of_invertible (d.factorial : k)) := (rfl)
+
 @[simp, grind =] theorem finDividedPowerEquivCoinvariantSymPowerOfInvertible_apply
     (x : DividedPowerSubmodule k (Fin d) V) :
     finDividedPowerEquivCoinvariantSymPowerOfInvertible k d V x = CoinvariantSymPower.mk x.1 :=
@@ -539,6 +559,7 @@ theorem dividedPowerEquivSymmetricPower_def [Fintype ι]
     (h : IsUnit ((Fintype.card ι).factorial : k)) :
     dividedPowerEquivSymmetricPower (V := V) h = (dividedPowerEquivCoinvariantSymPower h).trans
       (CoinvariantSymPower.equivSymmetricPower k ι V) := (rfl)
+
 @[simp, grind =] theorem dividedPowerEquivSymmetricPower_apply [Fintype ι]
     (h : IsUnit ((Fintype.card ι).factorial : k)) (x : DividedPowerSubmodule k ι V) :
     dividedPowerEquivSymmetricPower h x = SymmetricPower.mk k ι V x.1 := by
@@ -576,6 +597,7 @@ noncomputable def finDividedPowerEquivSymmetricPower (h : IsUnit (d.factorial : 
 theorem finDividedPowerEquivSymmetricPower_def (h : IsUnit (d.factorial : k)) :
     finDividedPowerEquivSymmetricPower (V := V) h =
       dividedPowerEquivSymmetricPower (by rwa [Fintype.card_fin]) := (rfl)
+
 @[simp, grind =] theorem finDividedPowerEquivSymmetricPower_apply (h : IsUnit (d.factorial : k))
     (x : DividedPowerSubmodule k (Fin d) V) :
     finDividedPowerEquivSymmetricPower h x = SymmetricPower.mk k (Fin d) V x.1 :=

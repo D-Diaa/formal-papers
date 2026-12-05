@@ -60,13 +60,16 @@ open Filter MeasureTheory Set Topology
 noncomputable def positiveOrbitTimeMap (μ ε q s : ℝ) : ℝ :=
   2 * ∫ u in lowerTurningBranch μ ε q s..upperTurningBranch μ ε q s,
     (Real.sqrt (s ^ 2 - positiveEnergyOffset μ ε q u))⁻¹
+
 theorem positiveOrbitTimeMap_def (μ ε q : ℝ) : positiveOrbitTimeMap μ ε q = fun s ↦
     2 * ∫ u in lowerTurningBranch μ ε q s..upperTurningBranch μ ε q s,
       (Real.sqrt (s ^ 2 - positiveEnergyOffset μ ε q u))⁻¹ := rfl
+
 @[simp, grind =] theorem positiveOrbitTimeMap_apply (μ ε q s : ℝ) :
     positiveOrbitTimeMap μ ε q s =
       2 * ∫ u in lowerTurningBranch μ ε q s..upperTurningBranch μ ε q s,
         (Real.sqrt (s ^ 2 - positiveEnergyOffset μ ε q u))⁻¹ := rfl
+
 theorem positiveOrbitTimeMap_eq_integral_planarPotentialU (μ ε q s : ℝ) :
     positiveOrbitTimeMap μ ε q s =
       2 * ∫ u in lowerTurningBranch μ ε q s..upperTurningBranch μ ε q s,

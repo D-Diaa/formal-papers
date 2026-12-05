@@ -337,19 +337,24 @@ theorem isSesquiPolynomial_iff {H : E → E → ℂ} :
 /-- Right normalization `H z 0 = 1` of a normalized sesqui-polynomial. -/
 theorem IsSesquiPolynomial.apply_zero_right {H : E → E → ℂ} (h : IsSesquiPolynomial H) (z : E) :
     H z 0 = 1 := h.1 z
+
 /-- Left normalization `H 0 ξ = 1` of a normalized sesqui-polynomial. -/
 theorem IsSesquiPolynomial.apply_zero_left {H : E → E → ℂ} (h : IsSesquiPolynomial H) (ξ : E) :
     H 0 ξ = 1 := h.2.1 ξ
+
 /-- Origin normalization `H 0 0 = 1` of a normalized sesqui-polynomial. -/
 theorem IsSesquiPolynomial.apply_zero_zero {H : E → E → ℂ} (h : IsSesquiPolynomial H) : H 0 0 = 1 :=
   h.apply_zero_right 0
+
 /-- Hermitian symmetry `H ξ z = conj (H z ξ)` of a normalized sesqui-polynomial. -/
 theorem IsSesquiPolynomial.conj_symm {H : E → E → ℂ} (h : IsSesquiPolynomial H) (z ξ : E) :
     H ξ z = starRingEnd ℂ (H z ξ) := h.2.2.1 z ξ
+
 /-- The diagonal values `H z z` of a normalized sesqui-polynomial have zero imaginary part. -/
 theorem IsSesquiPolynomial.im_diag_eq_zero {H : E → E → ℂ} (h : IsSesquiPolynomial H) (z : E) :
     (H z z).im = 0 := by
   have hi := congrArg Complex.im (h.conj_symm z z); simp only [conj_im] at hi; linarith
+
 /-- On the diagonal, `((H z z).re : ℂ) = H z z`. -/
 theorem IsSesquiPolynomial.ofReal_re_diag {H : E → E → ℂ} (h : IsSesquiPolynomial H) (z : E) :
     ((H z z).re : ℂ) = H z z := by apply Complex.ext <;> simp [h.im_diag_eq_zero z]

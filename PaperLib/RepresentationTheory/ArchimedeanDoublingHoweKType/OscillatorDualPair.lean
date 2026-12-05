@@ -99,10 +99,13 @@ theorem modeIsPositive_def (p q r s : ℕ) (m : ModeIndex p q r s) :
 
 @[simp, grind =] theorem modeIsPositive_inl_inl {p q r s : ℕ} (i : Fin p) (α : Fin r) :
     modeIsPositive p q r s (.inl i, .inl α) = true := by rfl
+
 @[simp, grind =] theorem modeIsPositive_inr_inr {p q r s : ℕ} (j : Fin q) (β : Fin s) :
     modeIsPositive p q r s (.inr j, .inr β) = true := by rfl
+
 @[simp, grind =] theorem modeIsPositive_inl_inr {p q r s : ℕ} (i : Fin p) (β : Fin s) :
     modeIsPositive p q r s (.inl i, .inr β) = false := by rfl
+
 @[simp, grind =] theorem modeIsPositive_inr_inl {p q r s : ℕ} (j : Fin q) (α : Fin r) :
     modeIsPositive p q r s (.inr j, .inl α) = false := by rfl
 

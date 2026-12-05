@@ -225,8 +225,10 @@ namespace BoxInterval
 
 /-- Definitional expansion of `BoxInterval.univ`. -/
 theorem univ_def : univ = ⟨none, none⟩ := rfl
+
 /-- Lower bound of `BoxInterval.univ` is `none` ($-\infty$). -/
 @[simp] theorem univ_lower : univ.lower = none := rfl
+
 /-- Upper bound of `BoxInterval.univ` is `none` ($+\infty$). -/
 @[simp] theorem univ_upper : univ.upper = none := rfl
 
@@ -284,6 +286,7 @@ theorem inter_def (I J : BoxInterval) :
 
 /-- Left split of `BoxInterval.univ` at threshold `t`. -/
 @[simp] theorem splitLeft_univ (t : ℝ) : univ.splitLeft t = ⟨none, some t⟩ := rfl
+
 /-- Right split of `BoxInterval.univ` at threshold `t`. -/
 @[simp] theorem splitRight_univ (t : ℝ) : univ.splitRight t = ⟨some t, none⟩ := rfl
 
@@ -342,14 +345,18 @@ theorem toSet_def (I : BoxInterval) :
 
 /-- Set realization of $(-\infty, +\infty)$ is `Set.univ`. -/
 @[simp] theorem toSet_none_none : (⟨none, none⟩ : BoxInterval).toSet = Set.univ := by ext x; simp
+
 /-- Set realization of `BoxInterval.univ` is `Set.univ`. -/
 @[simp] theorem toSet_univ : univ.toSet = Set.univ := by rw [univ_def, toSet_none_none]
+
 /-- Set realization of $(-\infty, u]$ is `Set.Iic u`. -/
 @[simp] theorem toSet_none_some (u : ℝ) : (⟨none, some u⟩ : BoxInterval).toSet = Iic u := by
   ext x; simp
+
 /-- Set realization of $(l, +\infty)$ is `Set.Ioi l`. -/
 @[simp] theorem toSet_some_none (l : ℝ) : (⟨some l, none⟩ : BoxInterval).toSet = Ioi l := by
   ext x; simp
+
 /-- Set realization of $(l, u]$ is `Set.Ioc l u`. -/
 @[simp] theorem toSet_some_some (l u : ℝ) : (⟨some l, some u⟩ : BoxInterval).toSet = Ioc l u := by
   ext x; simp
@@ -397,10 +404,13 @@ theorem evalLowerCdf_def (ν : Measure ℝ) (l : Option ℝ) :
 
 /-- Upper CDF evaluation at $+\infty$ is `1`. -/
 @[simp] theorem evalUpperCdf_none (ν : Measure ℝ) : evalUpperCdf ν none = 1 := rfl
+
 /-- Upper CDF evaluation at finite `u` is `cdf ν u`. -/
 @[simp] theorem evalUpperCdf_some (ν : Measure ℝ) (u : ℝ) : evalUpperCdf ν (some u) = cdf ν u := rfl
+
 /-- Lower CDF evaluation at $-\infty$ is `0`. -/
 @[simp] theorem evalLowerCdf_none (ν : Measure ℝ) : evalLowerCdf ν none = 0 := rfl
+
 /-- Lower CDF evaluation at finite `l` is `cdf ν l`. -/
 @[simp] theorem evalLowerCdf_some (ν : Measure ℝ) (l : ℝ) : evalLowerCdf ν (some l) = cdf ν l := rfl
 
@@ -557,6 +567,7 @@ namespace AxisBox
 
 /-- Definitional expansion of `AxisBox.univ`. -/
 theorem univ_def (D : ℕ) : univ D = ⟨fun _ ↦ BoxInterval.univ⟩ := rfl
+
 /-- Every coordinate of `AxisBox.univ D` is `BoxInterval.univ`. -/
 @[simp] theorem coord_univ {D : ℕ} (d : Fin D) : (AxisBox.univ D).coord d = BoxInterval.univ := rfl
 

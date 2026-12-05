@@ -182,6 +182,7 @@ def mulL2 (hs : (d : ℝ) / 2 < s) :
 theorem mulL2_def (hs : (d : ℝ) / 2 < s) (u : PeriodicBoxSobolev L s)
     (v : PeriodicBoxSobolev L 0) :
     (mulL2 hs u v).coeff = fun k ↦ ∑' m : Fin d → ℤ, u.coeff m * v.coeff (k - m) := by rfl
+
 @[simp] theorem mulL2_coeff (hs : (d : ℝ) / 2 < s) (u : PeriodicBoxSobolev L s)
     (v : PeriodicBoxSobolev L 0) (k : Fin d → ℤ) :
     (mulL2 hs u v).coeff k = ∑' m : Fin d → ℤ, u.coeff m * v.coeff (k - m) := by rfl
@@ -262,6 +263,7 @@ def mulCLM (hs : (d : ℝ) / 2 < s) :
 
 theorem mulCLM_def (hs : (d : ℝ) / 2 < s) (u v : PeriodicBoxSobolev L s) :
     mulCLM hs u v = mul hs u v := by rfl
+
 @[simp] theorem mulCLM_apply (hs : (d : ℝ) / 2 < s) (u v : PeriodicBoxSobolev L s) :
     mulCLM hs u v = mul hs u v := by rfl
 
@@ -315,40 +317,54 @@ theorem coeff_zero_im (u : RealPeriodicBoxSobolev L s) : (u.coeff 0).im = 0 := b
 end RealPeriodicBoxSobolev
 
 instance : Zero (RealPeriodicBoxSobolev L s) := ⟨⟨0, by ext k; simp⟩⟩
+
 instance : Add (RealPeriodicBoxSobolev L s) :=
   ⟨fun u v ↦ ⟨u.toComplex + v.toComplex, by rw [conj_add, u.conj_toComplex, v.conj_toComplex]⟩⟩
+
 instance : Neg (RealPeriodicBoxSobolev L s) :=
   ⟨fun u ↦ ⟨-u.toComplex, by
     ext k; rw [conj_coeff, neg_coeff, map_neg, ← conj_coeff, u.conj_toComplex, neg_coeff]⟩⟩
+
 instance : Sub (RealPeriodicBoxSobolev L s) :=
   ⟨fun u v ↦ ⟨u.toComplex - v.toComplex, by
     ext k; rw [conj_coeff, sub_coeff, map_sub, ← conj_coeff, ← conj_coeff, u.conj_toComplex,
       v.conj_toComplex, sub_coeff]⟩⟩
+
 instance : SMul ℝ (RealPeriodicBoxSobolev L s) :=
   ⟨fun r u ↦ ⟨r • u.toComplex, by
     ext k; rw [conj_coeff, real_smul_coeff, map_mul, Complex.conj_ofReal, ← conj_coeff,
       u.conj_toComplex, real_smul_coeff]⟩⟩
+
 instance : SMul ℕ (RealPeriodicBoxSobolev L s) := ⟨fun n u ↦ (n : ℝ) • u⟩
+
 instance : SMul ℤ (RealPeriodicBoxSobolev L s) := ⟨fun n u ↦ (n : ℝ) • u⟩
 
 @[simp] theorem toComplex_zero : (0 : RealPeriodicBoxSobolev L s).toComplex = 0 := by rfl
+
 @[simp] theorem toComplex_add (u v : RealPeriodicBoxSobolev L s) :
     (u + v).toComplex = u.toComplex + v.toComplex := by rfl
+
 @[simp] theorem toComplex_neg (u : RealPeriodicBoxSobolev L s) :
     (-u).toComplex = -u.toComplex := by rfl
+
 @[simp] theorem toComplex_sub (u v : RealPeriodicBoxSobolev L s) :
     (u - v).toComplex = u.toComplex - v.toComplex := by rfl
+
 @[simp] theorem toComplex_smul (r : ℝ) (u : RealPeriodicBoxSobolev L s) :
     (r • u).toComplex = r • u.toComplex := by rfl
 
 namespace RealPeriodicBoxSobolev
 @[simp] theorem zero_coeff (k : Fin d → ℤ) : (0 : RealPeriodicBoxSobolev L s).coeff k = 0 := by rfl
+
 @[simp] theorem add_coeff (u v : RealPeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (u + v).coeff k = u.coeff k + v.coeff k := by rfl
+
 @[simp] theorem neg_coeff (u : RealPeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (-u).coeff k = -u.coeff k := by rfl
+
 @[simp] theorem sub_coeff (u v : RealPeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (u - v).coeff k = u.coeff k - v.coeff k := by rfl
+
 @[simp] theorem smul_coeff (r : ℝ) (u : RealPeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (r • u).coeff k = (r : ℂ) * u.coeff k := by
   rw [coeff_def, toComplex_smul, real_smul_coeff, coeff_def]
@@ -420,6 +436,7 @@ def toComplexₗᵢ : RealPeriodicBoxSobolev L s →ₗᵢ[ℝ] PeriodicBoxSobol
   norm_map' _ := rfl
 
 theorem toComplexₗᵢ_def (u : RealPeriodicBoxSobolev L s) : toComplexₗᵢ u = u.toComplex := by rfl
+
 @[simp] theorem toComplexₗᵢ_apply (u : RealPeriodicBoxSobolev L s) :
     toComplexₗᵢ u = u.toComplex := by rfl
 
@@ -480,6 +497,7 @@ theorem realCoeffCLM_def (L : Fin d → ℝ) (s : ℝ) (k : Fin d → ℤ)
     (u : RealPeriodicBoxSobolev L s) : realCoeffCLM L s k u = u.coeff k := by
   change coeffCLM L s k u.toComplex = u.coeff k
   rw [coeffCLM_apply, RealPeriodicBoxSobolev.coeff_def]
+
 @[simp] theorem realCoeffCLM_apply (L : Fin d → ℝ) (s : ℝ) (k : Fin d → ℤ)
     (u : RealPeriodicBoxSobolev L s) : realCoeffCLM L s k u = u.coeff k :=
   realCoeffCLM_def L s k u
@@ -504,8 +522,10 @@ def realInclusion (h : t ≤ s) : RealPeriodicBoxSobolev L s →L[ℝ] RealPerio
 
 theorem realInclusion_def (h : t ≤ s) (u : RealPeriodicBoxSobolev L s) :
     (realInclusion h u).toComplex = inclusion h u.toComplex := by rfl
+
 @[simp] theorem toComplex_realInclusion (h : t ≤ s) (u : RealPeriodicBoxSobolev L s) :
     (realInclusion h u).toComplex = inclusion h u.toComplex := by rfl
+
 @[simp] theorem realInclusion_coeff (h : t ≤ s) (u : RealPeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (realInclusion h u).coeff k = u.coeff k := by
   rw [RealPeriodicBoxSobolev.coeff_def, toComplex_realInclusion, inclusion_coeff,
@@ -525,6 +545,7 @@ theorem realInclusion_injective (h : t ≤ s) : Function.Injective (realInclusio
 @[simp] theorem realInclusion_comp {r : ℝ} (h₁ : r ≤ t) (h₂ : t ≤ s)
     (u : RealPeriodicBoxSobolev L s) :
     realInclusion h₁ (realInclusion h₂ u) = realInclusion (h₁.trans h₂) u := by ext k; simp
+
 @[simp] theorem realInclusion_refl (u : RealPeriodicBoxSobolev L s) :
     realInclusion le_rfl u = u := by ext k; simp
 
@@ -536,8 +557,10 @@ def realConst (L : Fin d → ℝ) (s : ℝ) (c : ℝ) : RealPeriodicBoxSobolev L
 
 theorem realConst_def (L : Fin d → ℝ) (s : ℝ) (c : ℝ) :
     (realConst L s c).toComplex = single L s 0 (c : ℂ) := by rfl
+
 @[simp] theorem toComplex_realConst (L : Fin d → ℝ) (s : ℝ) (c : ℝ) :
     (realConst L s c).toComplex = single L s 0 (c : ℂ) := by rfl
+
 @[simp] theorem realConst_coeff (L : Fin d → ℝ) (s : ℝ) (c : ℝ) (k : Fin d → ℤ) :
     (realConst L s c).coeff k = if k = 0 then (c : ℂ) else 0 := by
   simp [RealPeriodicBoxSobolev.coeff_def]
@@ -559,13 +582,16 @@ def realCosMode (L : Fin d → ℝ) (s : ℝ) (k : Fin d → ℤ) : RealPeriodic
 theorem realCosMode_def (L : Fin d → ℝ) (s : ℝ) (k : Fin d → ℤ) :
     (realCosMode L s k).toComplex = single L s k (1 / 2 : ℂ) + single L s (-k) (1 / 2 : ℂ) := by
   rfl
+
 @[simp] theorem toComplex_realCosMode (L : Fin d → ℝ) (s : ℝ) (k : Fin d → ℤ) :
     (realCosMode L s k).toComplex = single L s k (1 / 2 : ℂ) + single L s (-k) (1 / 2 : ℂ) := by
   rfl
+
 @[simp] theorem realCosMode_coeff (L : Fin d → ℝ) (s : ℝ) (k m : Fin d → ℤ) :
     (realCosMode L s k).coeff m =
       (if m = k then (1 / 2 : ℂ) else 0) + (if m = -k then (1 / 2 : ℂ) else 0) := by
   simp [RealPeriodicBoxSobolev.coeff_def]
+
 @[simp] theorem realCosMode_neg (L : Fin d → ℝ) (s : ℝ) (k : Fin d → ℤ) :
     realCosMode L s (-k) = realCosMode L s k := by ext m; simp [add_comm]
 
@@ -580,13 +606,16 @@ def realSinMode (L : Fin d → ℝ) (s : ℝ) (k : Fin d → ℤ) : RealPeriodic
 theorem realSinMode_def (L : Fin d → ℝ) (s : ℝ) (k : Fin d → ℤ) :
     (realSinMode L s k).toComplex =
       single L s k (-Complex.I / 2) + single L s (-k) (Complex.I / 2) := by rfl
+
 @[simp] theorem toComplex_realSinMode (L : Fin d → ℝ) (s : ℝ) (k : Fin d → ℤ) :
     (realSinMode L s k).toComplex =
       single L s k (-Complex.I / 2) + single L s (-k) (Complex.I / 2) := by rfl
+
 @[simp] theorem realSinMode_coeff (L : Fin d → ℝ) (s : ℝ) (k m : Fin d → ℤ) :
     (realSinMode L s k).coeff m =
       (if m = k then -Complex.I / 2 else 0) + (if m = -k then Complex.I / 2 else 0) := by
   simp [RealPeriodicBoxSobolev.coeff_def]
+
 @[simp] theorem realSinMode_neg (L : Fin d → ℝ) (s : ℝ) (k : Fin d → ℤ) :
     realSinMode L s (-k) = -realSinMode L s k := by
   ext m; simp only [← RealPeriodicBoxSobolev.coeff_def, realSinMode_coeff, neg_neg,
@@ -629,25 +658,30 @@ theorem evalReal_periodic {a b : Fin d → ℝ} (hab : ∀ j, a j < b j) {s : �
 
 @[simp] theorem evalReal_zero (a b : Fin d → ℝ) {s : ℝ} (x : Fin d → ℝ) :
     evalReal a b (0 : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) x = 0 := by simp [evalReal_def]
+
 theorem evalReal_add (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u v : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     evalReal a b (u + v) x = evalReal a b u x + evalReal a b v x := by
   rw [evalReal_def, evalReal_def, evalReal_def, toComplex_add,
     eval_add a b hs u.toComplex v.toComplex x, Complex.add_re]
+
 theorem evalReal_sub (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u v : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     evalReal a b (u - v) x = evalReal a b u x - evalReal a b v x := by
   rw [evalReal_def, evalReal_def, evalReal_def, toComplex_sub,
     eval_sub a b hs u.toComplex v.toComplex x, Complex.sub_re]
+
 theorem evalReal_neg (a b : Fin d → ℝ) {s : ℝ}
     (u : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     evalReal a b (-u) x = -evalReal a b u x := by
   rw [evalReal_def, evalReal_def, toComplex_neg, eval_neg, Complex.neg_re]
+
 theorem evalReal_smul (a b : Fin d → ℝ) {s : ℝ} (r : ℝ)
     (u : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     evalReal a b (r • u) x = r * evalReal a b u x := by
   rw [evalReal_def, evalReal_def, toComplex_smul, ← Complex.coe_smul, eval_smul,
     Complex.re_ofReal_mul]
+
 @[simp] theorem evalReal_realInclusion (a b : Fin d → ℝ) {t s : ℝ} (h : t ≤ s)
     (u : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     evalReal a b (realInclusion h u) x = evalReal a b u x := by simp [evalReal_def]
@@ -725,19 +759,23 @@ def realEvalSupNorm (a b : Fin d → ℝ) {s : ℝ}
 theorem realEvalSupNorm_def (a b : Fin d → ℝ) {s : ℝ}
     (u : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) :
     realEvalSupNorm a b u = evalSupNorm a b u.toComplex := by rfl
+
 theorem realEvalSupNorm_eq_iSup (a b : Fin d → ℝ) {s : ℝ}
     (u : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) :
     realEvalSupNorm a b u = ⨆ x : Fin d → ℝ, |evalReal a b u x| := by
   rw [realEvalSupNorm_def, evalSupNorm_def]; congr 1; ext x
   rw [← ofReal_evalReal, Complex.norm_real, Real.norm_eq_abs]
+
 theorem realEvalSupNorm_nonneg (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) : 0 ≤ realEvalSupNorm a b u :=
   evalSupNorm_nonneg a b hs u.toComplex
+
 theorem abs_evalReal_le_realEvalSupNorm (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     |evalReal a b u x| ≤ realEvalSupNorm a b u := by
   have h := norm_eval_le_evalSupNorm a b hs u.toComplex x
   rwa [← ofReal_evalReal, Complex.norm_real, Real.norm_eq_abs] at h
+
 theorem realEvalSupNorm_le (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : RealPeriodicBoxSobolev (fun j ↦ b j - a j) s) :
     realEvalSupNorm a b u ≤ embeddingConst (fun j ↦ b j - a j) s * ‖u‖ :=
@@ -786,8 +824,10 @@ def realMul (hs : (d : ℝ) / 2 < s) :
 
 theorem realMul_def (hs : (d : ℝ) / 2 < s) (u v : RealPeriodicBoxSobolev L s) :
     (realMul hs u v).toComplex = mul hs u.toComplex v.toComplex := by rfl
+
 @[simp] theorem toComplex_realMul (hs : (d : ℝ) / 2 < s) (u v : RealPeriodicBoxSobolev L s) :
     (realMul hs u v).toComplex = mul hs u.toComplex v.toComplex := by rfl
+
 @[simp] theorem realMul_coeff (hs : (d : ℝ) / 2 < s) (u v : RealPeriodicBoxSobolev L s)
     (k : Fin d → ℤ) :
     (realMul hs u v).coeff k = ∑' m : Fin d → ℤ, u.coeff m * v.coeff (k - m) := by
@@ -796,6 +836,7 @@ theorem realMul_def (hs : (d : ℝ) / 2 < s) (u v : RealPeriodicBoxSobolev L s) 
 theorem realMul_comm (hs : (d : ℝ) / 2 < s) (u v : RealPeriodicBoxSobolev L s) :
     realMul hs u v = realMul hs v u :=
   RealPeriodicBoxSobolev.ext (mul_comm hs u.toComplex v.toComplex)
+
 theorem realMul_assoc (hs : (d : ℝ) / 2 < s) (u v w : RealPeriodicBoxSobolev L s) :
     realMul hs (realMul hs u v) w = realMul hs u (realMul hs v w) :=
   RealPeriodicBoxSobolev.ext (mul_assoc hs u.toComplex v.toComplex w.toComplex)
@@ -851,9 +892,11 @@ def realMulL2 (hs : (d : ℝ) / 2 < s) :
 theorem realMulL2_def (hs : (d : ℝ) / 2 < s) (u : RealPeriodicBoxSobolev L s)
     (v : RealPeriodicBoxSobolev L 0) :
     (realMulL2 hs u v).toComplex = mulL2 hs u.toComplex v.toComplex := by rfl
+
 @[simp] theorem toComplex_realMulL2 (hs : (d : ℝ) / 2 < s) (u : RealPeriodicBoxSobolev L s)
     (v : RealPeriodicBoxSobolev L 0) :
     (realMulL2 hs u v).toComplex = mulL2 hs u.toComplex v.toComplex := by rfl
+
 @[simp] theorem realMulL2_coeff (hs : (d : ℝ) / 2 < s) (u : RealPeriodicBoxSobolev L s)
     (v : RealPeriodicBoxSobolev L 0) (k : Fin d → ℤ) :
     (realMulL2 hs u v).coeff k = ∑' m : Fin d → ℤ, u.coeff m * v.coeff (k - m) := by rfl
@@ -896,6 +939,7 @@ def zeroMeanSubmodule (L : Fin d → ℝ) (s : ℝ) : Submodule ℝ (RealPeriodi
 
 theorem zeroMeanSubmodule_def (L : Fin d → ℝ) (s : ℝ) :
     zeroMeanSubmodule L s = LinearMap.ker (realCoeffCLM L s 0).toLinearMap := by rfl
+
 @[simp] theorem mem_zeroMeanSubmodule_iff {u : RealPeriodicBoxSobolev L s} :
     u ∈ zeroMeanSubmodule L s ↔ u.coeff 0 = 0 := by
   rw [zeroMeanSubmodule_def, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, realCoeffCLM_apply]
@@ -950,21 +994,26 @@ private def flipCoordEquiv (j : Fin d) : (Fin d → ℤ) ≃ (Fin d → ℤ) whe
 
 private theorem flipCoordEquiv_involutive (j : Fin d) (k : Fin d → ℤ) :
     flipCoordEquiv j (flipCoordEquiv j k) = k := (flipCoordEquiv j).left_inv k
+
 private theorem flipCoordEquiv_neg (j : Fin d) (k : Fin d → ℤ) :
     flipCoordEquiv j (-k) = -flipCoordEquiv j k := by
   ext i; by_cases h : i = j <;> simp [flipCoordEquiv, h]
+
 private theorem flipCoordEquiv_sub (j : Fin d) (k m : Fin d → ℤ) :
     flipCoordEquiv j (k - m) = flipCoordEquiv j k - flipCoordEquiv j m := by
   ext i; by_cases h : i = j <;> simp [flipCoordEquiv, h, sub_eq_add_neg, add_comm]
+
 private theorem freqSq_flipCoordEquiv (L : Fin d → ℝ) (j : Fin d) (k : Fin d → ℤ) :
     freqSq L (flipCoordEquiv j k) = freqSq L k := by
   rw [freqSq_def, freqSq_def]; refine Finset.sum_congr rfl fun i _ ↦ ?_
   by_cases h : i = j
   · subst h; simp [freq_def, flipCoordEquiv, neg_div]
   · simp [freq_def, flipCoordEquiv, h]
+
 private theorem normWeight_flipCoordEquiv (L : Fin d → ℝ) (s : ℝ) (j : Fin d) (k : Fin d → ℤ) :
     normWeight L s (flipCoordEquiv j k) = normWeight L s k := by
   rw [normWeight_def, normWeight_def, sobolevWeight_def, sobolevWeight_def, freqSq_flipCoordEquiv]
+
 private theorem hasSum_sq_reflect (j : Fin d) (u : RealPeriodicBoxSobolev L s) :
     HasSum (fun k ↦ (normWeight L s k * ‖u.coeff (flipCoordEquiv j k)‖) ^ 2) (‖u‖ ^ 2) := by
   have h0 : HasSum (fun k ↦ (normWeight L s k * ‖u.coeff k‖) ^ 2) (‖u‖ ^ 2) := by
@@ -1013,6 +1062,7 @@ def reflectCoord (j : Fin d) :
 
 theorem reflectCoord_def (j : Fin d) (u : RealPeriodicBoxSobolev L s) :
     (reflectCoord j u).coeff = fun k ↦ u.coeff (Function.update k j (-k j)) := by rfl
+
 @[simp] theorem reflectCoord_coeff (j : Fin d) (u : RealPeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (reflectCoord j u).coeff k = u.coeff (Function.update k j (-k j)) := by rfl
 
@@ -1022,6 +1072,7 @@ theorem reflectCoord_involutive (j : Fin d) :
 
 @[simp] theorem reflectCoord_reflectCoord (j : Fin d) (u : RealPeriodicBoxSobolev L s) :
     reflectCoord j (reflectCoord j u) = u := reflectCoord_involutive j u
+
 @[simp] theorem reflectCoord_symm (j : Fin d) :
     (reflectCoord (L := L) (s := s) j).symm = reflectCoord j := by ext u k; rfl
 
@@ -1092,6 +1143,7 @@ def evenInCoord (L : Fin d → ℝ) (s : ℝ) (j : Fin d) :
 
 theorem evenInCoord_def (L : Fin d → ℝ) (s : ℝ) (j : Fin d) :
     (evenInCoord L s j : Set (RealPeriodicBoxSobolev L s)) = {u | reflectCoord j u = u} := by rfl
+
 @[simp] theorem mem_evenInCoord_iff {j : Fin d} {u : RealPeriodicBoxSobolev L s} :
     u ∈ evenInCoord L s j ↔ reflectCoord j u = u := Iff.rfl
 
@@ -1108,6 +1160,7 @@ def oddInCoord (L : Fin d → ℝ) (s : ℝ) (j : Fin d) :
 
 theorem oddInCoord_def (L : Fin d → ℝ) (s : ℝ) (j : Fin d) :
     (oddInCoord L s j : Set (RealPeriodicBoxSobolev L s)) = {u | reflectCoord j u = -u} := by rfl
+
 @[simp] theorem mem_oddInCoord_iff {j : Fin d} {u : RealPeriodicBoxSobolev L s} :
     u ∈ oddInCoord L s j ↔ reflectCoord j u = -u := Iff.rfl
 
@@ -1123,6 +1176,7 @@ theorem isClosed_oddInCoord (L : Fin d → ℝ) (s : ℝ) (j : Fin d) :
 
 instance (j : Fin d) : CompleteSpace (evenInCoord L s j) :=
   (isClosed_evenInCoord L s j).completeSpace_coe
+
 instance (j : Fin d) : CompleteSpace (oddInCoord L s j) :=
   (isClosed_oddInCoord L s j).completeSpace_coe
 
@@ -1172,6 +1226,7 @@ theorem mem_evenInCoord_realInclusion (h : t ≤ s) (j : Fin d)
     realInclusion h u ∈ evenInCoord L t j ↔ u ∈ evenInCoord L s j := by
   rw [mem_evenInCoord_iff, mem_evenInCoord_iff, reflectCoord_realInclusion]
   exact (realInclusion_injective h).eq_iff
+
 theorem mem_oddInCoord_realInclusion (h : t ≤ s) (j : Fin d)
     {u : RealPeriodicBoxSobolev L s} :
     realInclusion h u ∈ oddInCoord L t j ↔ u ∈ oddInCoord L s j := by
@@ -1184,18 +1239,21 @@ theorem realMul_mem_evenInCoord_of_even_even (hs : (d : ℝ) / 2 < s) {j : Fin d
     realMul hs u v ∈ evenInCoord L s j := by
   rw [mem_evenInCoord_iff, reflectCoord_realMul, mem_evenInCoord_iff.1 hu,
     mem_evenInCoord_iff.1 hv]
+
 /-- Parity multiplication rule for `realMul`: odd times odd is even. -/
 theorem realMul_mem_evenInCoord_of_odd_odd (hs : (d : ℝ) / 2 < s) {j : Fin d}
     {u v : RealPeriodicBoxSobolev L s} (hu : u ∈ oddInCoord L s j) (hv : v ∈ oddInCoord L s j) :
     realMul hs u v ∈ evenInCoord L s j := by
   rw [mem_evenInCoord_iff, reflectCoord_realMul, mem_oddInCoord_iff.1 hu, mem_oddInCoord_iff.1 hv,
     map_neg, map_neg, neg_apply, neg_neg]
+
 /-- Parity multiplication rule for `realMul`: even times odd is odd. -/
 theorem realMul_mem_oddInCoord_of_even_odd (hs : (d : ℝ) / 2 < s) {j : Fin d}
     {u v : RealPeriodicBoxSobolev L s} (hu : u ∈ evenInCoord L s j) (hv : v ∈ oddInCoord L s j) :
     realMul hs u v ∈ oddInCoord L s j := by
   rw [mem_oddInCoord_iff, reflectCoord_realMul, mem_evenInCoord_iff.1 hu, mem_oddInCoord_iff.1 hv,
     map_neg]
+
 /-- Parity multiplication rule for `realMul`: odd times even is odd. -/
 theorem realMul_mem_oddInCoord_of_odd_even (hs : (d : ℝ) / 2 < s) {j : Fin d}
     {u v : RealPeriodicBoxSobolev L s} (hu : u ∈ oddInCoord L s j) (hv : v ∈ evenInCoord L s j) :
@@ -1210,6 +1268,7 @@ theorem realMulL2_mem_evenInCoord_of_even_even (hs : (d : ℝ) / 2 < s) {j : Fin
     realMulL2 hs u v ∈ evenInCoord L 0 j := by
   rw [mem_evenInCoord_iff, reflectCoord_realMulL2, mem_evenInCoord_iff.1 hu,
     mem_evenInCoord_iff.1 hv]
+
 /-- Parity multiplication rule for `realMulL2`: odd times odd is even. -/
 theorem realMulL2_mem_evenInCoord_of_odd_odd (hs : (d : ℝ) / 2 < s) {j : Fin d}
     {u : RealPeriodicBoxSobolev L s} {v : RealPeriodicBoxSobolev L 0}
@@ -1217,6 +1276,7 @@ theorem realMulL2_mem_evenInCoord_of_odd_odd (hs : (d : ℝ) / 2 < s) {j : Fin d
     realMulL2 hs u v ∈ evenInCoord L 0 j := by
   rw [mem_evenInCoord_iff, reflectCoord_realMulL2, mem_oddInCoord_iff.1 hu, mem_oddInCoord_iff.1 hv,
     map_neg, map_neg, neg_apply, neg_neg]
+
 /-- Parity multiplication rule for `realMulL2`: even times odd is odd. -/
 theorem realMulL2_mem_oddInCoord_of_even_odd (hs : (d : ℝ) / 2 < s) {j : Fin d}
     {u : RealPeriodicBoxSobolev L s} {v : RealPeriodicBoxSobolev L 0}
@@ -1224,6 +1284,7 @@ theorem realMulL2_mem_oddInCoord_of_even_odd (hs : (d : ℝ) / 2 < s) {j : Fin d
     realMulL2 hs u v ∈ oddInCoord L 0 j := by
   rw [mem_oddInCoord_iff, reflectCoord_realMulL2, mem_evenInCoord_iff.1 hu,
     mem_oddInCoord_iff.1 hv, map_neg]
+
 /-- Parity multiplication rule for `realMulL2`: odd times even is odd. -/
 theorem realMulL2_mem_oddInCoord_of_odd_even (hs : (d : ℝ) / 2 < s) {j : Fin d}
     {u : RealPeriodicBoxSobolev L s} {v : RealPeriodicBoxSobolev L 0}
@@ -1257,6 +1318,7 @@ theorem mem_oddInCoord_iff_evalReal {L : Fin d → ℝ} (hL : ∀ i, 0 < L i) (h
 private theorem flipCoord_eq_iff (j : Fin d) (m k : Fin d → ℤ) :
     (Function.update m j (-m j) = k) ↔ (m = Function.update k j (-k j)) :=
   ((flipCoordEquiv j).eq_symm_apply).symm
+
 theorem reflectCoord_realCosMode (j : Fin d) (k : Fin d → ℤ) :
     reflectCoord j (realCosMode L s k) = realCosMode L s (Function.update k j (-k j)) := by
   ext m

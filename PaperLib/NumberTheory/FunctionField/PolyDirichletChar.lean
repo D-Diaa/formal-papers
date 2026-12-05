@@ -72,8 +72,10 @@ lemma dirichletEval_def {F : Fq[X]} (χ : DirichletChar R F) (f : Fq[X]) :
 
 @[simp, grind =] lemma dirichletEval_one {F : Fq[X]} (χ : DirichletChar R F) :
     dirichletEval χ 1 = 1 := map_one _
+
 @[simp, grind =] lemma dirichletEval_mul {F : Fq[X]} (χ : DirichletChar R F) (f g : Fq[X]) :
     dirichletEval χ (f * g) = dirichletEval χ f * dirichletEval χ g := map_mul _ f g
+
 @[simp, grind =] lemma dirichletEval_pow {F : Fq[X]} (χ : DirichletChar R F) (f : Fq[X])
     (n : ℕ) : dirichletEval χ (f ^ n) = dirichletEval χ f ^ n := map_pow _ f n
 

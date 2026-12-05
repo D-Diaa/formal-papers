@@ -587,7 +587,9 @@ private lemma isNorthwest_update_erase_of_le {n : ℕ} {D : GridDiagram n} (hNW 
   · rw [Function.update_of_ne hj₁]; exact h11
 
 private def diagramBoxCount {n : ℕ} (D : GridDiagram n) : ℕ := ∑ j : Fin n, (D j).card
+
 private def diagramRowSum {n : ℕ} (D : GridDiagram n) : ℕ := ∑ j : Fin n, ∑ i ∈ D j, i.val
+
 private def diagramMeasure {n : ℕ} (D : GridDiagram n) : ℕ :=
   diagramBoxCount D * (n ^ 3 + 1) + diagramRowSum D
 

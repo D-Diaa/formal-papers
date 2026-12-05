@@ -154,6 +154,7 @@ def iterSucc : ℕ → enatOrder.Term β → enatOrder.Term β
   | k + 1, t => succTerm (iterSucc k t)
 
 @[simp, grind =] lemma iterSucc_zero (t : enatOrder.Term β) : iterSucc 0 t = t := rfl
+
 @[simp, grind =]
 lemma iterSucc_succ (k : ℕ) (t : enatOrder.Term β) :
     iterSucc (k + 1) t = succTerm (iterSucc k t) := rfl
@@ -243,7 +244,9 @@ def succ : TermNorm β → TermNorm β
   | .var k v => .var (k + 1) v
 
 @[simp, grind =] lemma succ_zero (k : ℕ) : (zero k : TermNorm β).succ = zero (k + 1) := rfl
+
 @[simp, grind =] lemma succ_top : (top : TermNorm β).succ = top := rfl
+
 @[simp, grind =] lemma succ_var (k : ℕ) (v : β) : (var k v).succ = var (k + 1) v := rfl
 
 /-- Compiles any `enatOrder.Term β` into its canonical `TermNorm β`. -/
@@ -254,8 +257,11 @@ def ofTerm : enatOrder.Term β → TermNorm β
   | @Term.func _ _ 1 .succ ts => (ofTerm (ts 0)).succ
 
 @[simp, grind =] lemma ofTerm_var (v : β) : ofTerm (.var v : enatOrder.Term β) = .var 0 v := rfl
+
 @[simp, grind =] lemma ofTerm_zeroTerm : ofTerm (zeroTerm : enatOrder.Term β) = .zero 0 := rfl
+
 @[simp, grind =] lemma ofTerm_topTerm : ofTerm (topTerm : enatOrder.Term β) = .top := rfl
+
 @[simp, grind =]
 lemma ofTerm_succTerm (t : enatOrder.Term β) : ofTerm (succTerm t) = (ofTerm t).succ := rfl
 
@@ -267,7 +273,9 @@ def toTerm : TermNorm β → enatOrder.Term β
 
 @[simp, grind =]
 lemma toTerm_zero (k : ℕ) : (TermNorm.zero k : TermNorm β).toTerm = iterSucc k zeroTerm := rfl
+
 @[simp, grind =] lemma toTerm_top : (TermNorm.top : TermNorm β).toTerm = topTerm := rfl
+
 @[simp, grind =]
 lemma toTerm_var (k : ℕ) (v : β) : (TermNorm.var k v).toTerm = iterSucc k (.var v) := rfl
 
@@ -279,7 +287,9 @@ def eval (v : β → ℕ∞) : TermNorm β → ℕ∞
 
 @[simp, grind =]
 lemma eval_zero (v : β → ℕ∞) (k : ℕ) : (TermNorm.zero k).eval v = (k : ℕ∞) := rfl
+
 @[simp, grind =] lemma eval_top (v : β → ℕ∞) : (TermNorm.top : TermNorm β).eval v = ⊤ := rfl
+
 @[simp, grind =]
 lemma eval_var (v : β → ℕ∞) (k : ℕ) (x : β) : (TermNorm.var k x).eval v = v x + (k : ℕ∞) := rfl
 
@@ -376,8 +386,10 @@ def negLe (t₁ t₂ : TermNorm β) : List (List (ENatLit β)) :=
   | .var k x => [ [.ltTop x, .le (.var (k + 1) x) t₁] ]
 
 @[simp, grind =] lemma negLe_top (t₁ : TermNorm β) : negLe t₁ .top = [] := rfl
+
 @[simp, grind =] lemma negLe_zero (t₁ : TermNorm β) (k : ℕ) :
     negLe t₁ (.zero k) = [ [.le (.zero (k + 1)) t₁] ] := rfl
+
 @[simp, grind =] lemma negLe_var (t₁ : TermNorm β) (k : ℕ) (x : β) :
     negLe t₁ (.var k x) = [ [.ltTop x, .le (.var (k + 1) x) t₁] ] := rfl
 
@@ -655,6 +667,7 @@ def mkTermNorm (k : ℕ) : Option (α ⊕ Fin n) → TermNorm (α ⊕ Fin n)
 
 @[simp, grind =]
 lemma mkTermNorm_none (k : ℕ) : mkTermNorm k (none : Option (α ⊕ Fin n)) = .zero k := rfl
+
 @[simp, grind =]
 lemma mkTermNorm_some (k : ℕ) (w : α ⊕ Fin n) : mkTermNorm k (some w) = .var k w := rfl
 
@@ -716,6 +729,7 @@ def scanFiniteClause (C : List (ENatLit (α ⊕ Fin (n + 1)))) : FiniteElimState
 
 @[simp] private lemma scanFiniteClause_nil :
     scanFiniteClause ([] : List (ENatLit (α ⊕ Fin (n + 1)))) = ⟨false, [], [], []⟩ := rfl
+
 @[simp] private lemma scanFiniteClause_cons (lit : ENatLit (α ⊕ Fin (n + 1)))
     (C : List (ENatLit (α ⊕ Fin (n + 1)))) :
     scanFiniteClause (lit :: C) = stepFiniteLit lit (scanFiniteClause C) := rfl

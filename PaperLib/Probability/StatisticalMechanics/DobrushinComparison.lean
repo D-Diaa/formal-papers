@@ -59,16 +59,20 @@ variable {I : Type*} {Ξ : I → Type*} [DecidableEq I]
 /-- Single-site oscillation $\delta_i(f) = \sup_{z, u} |f(z) - f(z^{i \leftarrow u})|$. -/
 noncomputable def finSiteOsc (f : (∀ k, Ξ k) → ℝ) (i : I) : ℝ :=
   sSup {r : ℝ | ∃ (z : ∀ k, Ξ k) (u : Ξ i), r = |f z - f (Function.update z i u)|}
+
 /-- Definitional unfolding of `finSiteOsc`. -/
 lemma finSiteOsc_def (f : (∀ k, Ξ k) → ℝ) (i : I) : finSiteOsc f i =
     sSup {r : ℝ | ∃ (z : ∀ k, Ξ k) (u : Ξ i), r = |f z - f (Function.update z i u)|} := rfl
+
 /-- Single-site oscillation is always nonnegative. -/
 theorem finSiteOsc_nonneg (f : (∀ k, Ξ k) → ℝ) (i : I) : 0 ≤ finSiteOsc f i :=
   Real.sSup_nonneg fun _ ⟨_, _, hr⟩ ↦ hr ▸ abs_nonneg _
+
 /-- Upper bound on `finSiteOsc f i` from a uniform pointwise single-site difference bound. -/
 theorem finSiteOsc_le_of_forall {f : (∀ k, Ξ k) → ℝ} {i : I} {c : ℝ} (hc : 0 ≤ c)
     (h : ∀ (z : ∀ k, Ξ k) (u : Ξ i), |f z - f (Function.update z i u)| ≤ c) :
     finSiteOsc f i ≤ c := Real.sSup_le (fun _ ⟨z, u, hr⟩ ↦ hr ▸ h z u) hc
+
 /-- Constant observables have zero single-site oscillation. -/
 @[simp] theorem finSiteOsc_const (c : ℝ) (i : I) : finSiteOsc (fun _ : ∀ k, Ξ k ↦ c) i = 0 :=
   le_antisymm (finSiteOsc_le_of_forall le_rfl fun _ _ ↦ by simp) (finSiteOsc_nonneg _ i)
@@ -79,16 +83,19 @@ private lemma bddAbove_finSiteOsc_set (f : (∀ k, Ξ k) → ℝ) (i : I) :
   convert (Set.finite_range fun p : (∀ k, Ξ k) × Ξ i ↦
     |f p.1 - f (Function.update p.1 i p.2)|).bddAbove using 1
   ext r; simp [Set.mem_range, Prod.exists, eq_comm]
+
 /-- Pointwise single-site update difference is bounded by `finSiteOsc f i`. -/
 theorem abs_sub_update_le_finSiteOsc (f : (∀ k, Ξ k) → ℝ) (i : I) (z : ∀ k, Ξ k) (u : Ξ i) :
     |f z - f (Function.update z i u)| ≤ finSiteOsc f i :=
   le_csSup (bddAbove_finSiteOsc_set f i) ⟨z, u, rfl⟩
+
 /-- Subadditivity of `finSiteOsc` under pointwise addition. -/
 theorem finSiteOsc_add_le (f g : (∀ k, Ξ k) → ℝ) (i : I) :
     finSiteOsc (f + g) i ≤ finSiteOsc f i + finSiteOsc g i :=
   finSiteOsc_le_of_forall (add_nonneg (finSiteOsc_nonneg f i) (finSiteOsc_nonneg g i)) fun z u ↦ by
     simpa only [Pi.add_apply, add_sub_add_comm] using (abs_add_le _ _).trans
       (add_le_add (abs_sub_update_le_finSiteOsc f i z u) (abs_sub_update_le_finSiteOsc g i z u))
+
 /-- Positive homogeneity of `finSiteOsc`: $\delta_i(c f) = |c|\,\delta_i(f)$. -/
 theorem finSiteOsc_smul (c : ℝ) (f : (∀ k, Ξ k) → ℝ) (i : I) :
     finSiteOsc (c • f) i = |c| * finSiteOsc f i := by
@@ -102,6 +109,7 @@ theorem finSiteOsc_smul (c : ℝ) (f : (∀ k, Ξ k) → ℝ) (i : I) :
         hcpos.le) fun z u ↦ by
           rw [le_div_iff₀' hcpos, ← abs_mul, mul_sub]
           exact abs_sub_update_le_finSiteOsc (c • f) i z u)
+
 /-- Finite-sum subadditivity of `finSiteOsc`. -/
 theorem finSiteOsc_sum_le {α : Type*} (s : Finset α) (F : α → (∀ k, Ξ k) → ℝ) (i : I) :
     finSiteOsc (∑ a ∈ s, F a) i ≤ ∑ a ∈ s, finSiteOsc (F a) i :=
@@ -123,6 +131,7 @@ theorem abs_sub_le_sum_finSiteOsc [Fintype I] [∀ k, Finite (Ξ k)]
       funext fun k ↦ by by_cases hk : k = j₀ <;> [ (subst hk; simp [patch]); simp [patch, hk] ]]
     exact (abs_sub_le _ (f (patch s)) _).trans (add_le_add
       (by rw [abs_sub_comm]; exact abs_sub_update_le_finSiteOsc f j₀ (patch s) (x j₀)) ih)
+
 /-- Boolean hypercube formula for `finSiteOsc`: maximum single-bit flip difference at site $i$. -/
 theorem finSiteOsc_bool_eq [Fintype I] (f : (I → Bool) → ℝ) (i : I) :
     finSiteOsc f i = Finset.univ.sup' Finset.univ_nonempty
@@ -150,6 +159,7 @@ variable [Fintype I] [∀ k, Fintype (Ξ k)] [∀ k, DecidableEq (Ξ k)]
     finSiteOsc (heatBathSite μ i *ᵥ f) i = 0 :=
   le_antisymm (finSiteOsc_le_of_forall le_rfl fun _ _ ↦ by simp [heatBathSite_mulVec])
     (finSiteOsc_nonneg _ i)
+
 /-- Single-site oscillation bound for the heat-bath kernel at $j \ne i$:
 $\delta_j(B_i^\mu f) \le \delta_j(f) + C^\mu_{i, j}\,\delta_i(f)$. -/
 theorem finSiteOsc_heatBathSite_of_ne {μ : (∀ k, Ξ k) → ℝ} (hμ : ∀ z, 0 < μ z)
@@ -186,18 +196,22 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 /-- Dobrushin resolvent $D = \sum_{n=0}^\infty C^n$ of $C \in \mathbb{R}^{I \times I}$. -/
 noncomputable def dobrushinResolvent (C : Matrix I I ℝ) : Matrix I I ℝ :=
   Matrix.of fun i j ↦ ∑' n : ℕ, (C ^ n) i j
+
 /-- Definitional unfolding of `dobrushinResolvent`. -/
 lemma dobrushinResolvent_def (C : Matrix I I ℝ) :
     dobrushinResolvent C = Matrix.of fun i j ↦ ∑' n : ℕ, (C ^ n) i j := rfl
+
 /-- Entrywise evaluation of `dobrushinResolvent`. -/
 @[simp, grind =] lemma dobrushinResolvent_apply (C : Matrix I I ℝ) (i j : I) :
     dobrushinResolvent C i j = ∑' n : ℕ, (C ^ n) i j := rfl
+
 private lemma pow_nonneg_of_nonneg {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) :
     ∀ (n : ℕ) (i j : I), 0 ≤ (C ^ n) i j
   | 0, i, j => by by_cases hij : i = j <;> simp [hij]
   | n + 1, i, j => by
     rw [pow_succ, Matrix.mul_apply]
     exact sum_nonneg fun k _ ↦ mul_nonneg (pow_nonneg_of_nonneg hC n i k) (hC k j)
+
 private lemma sum_pow_row_le {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) {α : ℝ}
     (hrow : ∀ i, ∑ j, C i j ≤ α) : ∀ (n : ℕ) (i : I), ∑ j, (C ^ n) i j ≤ α ^ n
   | 0, i => by simp [Matrix.one_apply]
@@ -210,27 +224,33 @@ private lemma sum_pow_row_le {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) {�
             mul_le_mul_of_nonneg_left (hrow k) (pow_nonneg_of_nonneg hC n i k)
       _ ≤ α ^ n * α := mul_le_mul_of_nonneg_right (sum_pow_row_le hC hrow n i)
           ((sum_nonneg fun j _ ↦ hC i j).trans (hrow i))
+
 private lemma summable_pow_entry {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) {α : ℝ}
     (hα : α < 1) (hrow : ∀ i, ∑ j, C i j ≤ α) (i j : I) : Summable (fun n : ℕ ↦ (C ^ n) i j) :=
   Summable.of_nonneg_of_le (fun n ↦ pow_nonneg_of_nonneg hC n i j)
     (fun n ↦ (single_le_sum (fun k _ ↦ pow_nonneg_of_nonneg hC n i k) (mem_univ j)).trans
       (sum_pow_row_le hC hrow n i))
     (summable_geometric_of_lt_one ((sum_nonneg fun k _ ↦ hC i k).trans (hrow i)) hα)
+
 /-- Every entry of `dobrushinResolvent C` is nonnegative whenever $C \ge 0$ entrywise. -/
 theorem dobrushinResolvent_nonneg {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) (i j : I) :
     0 ≤ dobrushinResolvent C i j := tsum_nonneg fun n ↦ pow_nonneg_of_nonneg hC n i j
+
 /-- `dobrushinResolvent` commutes with matrix transposition. -/
 @[simp, grind =] theorem dobrushinResolvent_transpose (C : Matrix I I ℝ) :
     dobrushinResolvent Cᵀ = (dobrushinResolvent C)ᵀ := by
   ext i j; exact tsum_congr fun n ↦ by rw [← Matrix.transpose_pow]; rfl
+
 /-- If $C$ is symmetric, then `dobrushinResolvent C` is symmetric. -/
 theorem dobrushinResolvent_symm {C : Matrix I I ℝ} (hC : C.IsSymm) :
     (dobrushinResolvent C).IsSymm := by rw [Matrix.IsSymm, ← dobrushinResolvent_transpose, hC.eq]
+
 /-- Every diagonal entry of `dobrushinResolvent C` is at least $1$ in the subcritical regime. -/
 theorem dobrushinResolvent_diag_ge_one {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) {α : ℝ}
     (hα : α < 1) (hrow : ∀ i, ∑ j, C i j ≤ α) (i : I) : 1 ≤ dobrushinResolvent C i i := by
   rw [dobrushinResolvent_apply, show (1 : ℝ) = (C ^ 0) i i by simp]
   exact (summable_pow_entry hC hα hrow i i).le_tsum 0 fun n _ ↦ pow_nonneg_of_nonneg hC n i i
+
 /-- Entrywise monotonicity of `dobrushinResolvent` for nonnegative subcritical matrices. -/
 theorem dobrushinResolvent_mono {C₁ C₂ : Matrix I I ℝ} (hC₁ : ∀ i j, 0 ≤ C₁ i j)
     (hle : ∀ i j, C₁ i j ≤ C₂ i j) {α : ℝ} (hα : α < 1) (hrow₂ : ∀ i, ∑ j, C₂ i j ≤ α) (i j : I) :
@@ -245,6 +265,7 @@ theorem dobrushinResolvent_mono {C₁ C₂ : Matrix I I ℝ} (hC₁ : ∀ i j, 0
         mul_le_mul (ih a k) (hle k b) (hC₁ k b) (pow_nonneg_of_nonneg hC₂ n a k)
   exact (summable_pow_entry hC₁ hα (fun a ↦ (sum_le_sum fun b _ ↦ hle a b).trans (hrow₂ a)) i j
     ).tsum_le_tsum (fun n ↦ hpow n i j) (summable_pow_entry hC₂ hα hrow₂ i j)
+
 /-- Left resolvent identity $(I - C)\, D = I$ when $C \ge 0$ has row sums $\le \alpha < 1$. -/
 theorem dobrushinResolvent_one_sub_mul {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) {α : ℝ}
     (hα : α < 1) (hrow : ∀ i, ∑ j, C i j ≤ α) : (1 - C) * dobrushinResolvent C = 1 := by
@@ -255,6 +276,7 @@ theorem dobrushinResolvent_one_sub_mul {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤
     exact tsum_congr fun n ↦ by rw [pow_succ', Matrix.mul_apply]
   rw [hsum, dobrushinResolvent_apply, (summable_pow_entry hC hα hrow i j).tsum_eq_zero_add,
     pow_zero]; ring
+
 /-- Right resolvent identity $D\, (I - C) = I$ when $C \ge 0$ has row sums $\le \alpha < 1$. -/
 theorem dobrushinResolvent_mul_one_sub {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) {α : ℝ}
     (hα : α < 1) (hrow : ∀ i, ∑ j, C i j ≤ α) : dobrushinResolvent C * (1 - C) = 1 := by
@@ -265,6 +287,7 @@ theorem dobrushinResolvent_mul_one_sub {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤
     exact tsum_congr fun n ↦ by rw [pow_succ, Matrix.mul_apply]
   rw [hsum, dobrushinResolvent_apply, (summable_pow_entry hC hα hrow i j).tsum_eq_zero_add,
     pow_zero]; ring
+
 /-- Row-sum bound on the Dobrushin resolvent: $\sum_k D_{i, k} \le (1 - \alpha)^{-1}$. -/
 theorem dobrushinResolvent_row_sum_le {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) {α : ℝ}
     (hα : α < 1) (hrow : ∀ i, ∑ j, C i j ≤ α) (i : I) :
@@ -277,6 +300,7 @@ theorem dobrushinResolvent_row_sum_le {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ 
   exact (Summable.of_nonneg_of_le (fun n ↦ sum_nonneg fun k _ ↦ pow_nonneg_of_nonneg hC n i k)
     (fun n ↦ sum_pow_row_le hC hrow n i) hgeom).tsum_le_tsum (fun n ↦ sum_pow_row_le hC hrow n i)
     hgeom
+
 /-- Column-sum bound on the Dobrushin resolvent when $C \ge 0$ has column sums $\le \alpha < 1$. -/
 theorem dobrushinResolvent_col_sum_le {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) {α : ℝ}
     (hα : α < 1) (hcol : ∀ j, ∑ i, C i j ≤ α) (k : I) :
@@ -295,6 +319,7 @@ private lemma isProbDist_siteCondDist_of_pos {I : Type*} {Ξ : I → Type*} [Dec
       simpa only [siteCondMass_def, Function.update_eq_self] using
         single_le_sum (fun u _ ↦ hν (Function.update z i u)) (mem_univ (z i)))
     simp only [siteCondDist_def, ← sum_div]; exact div_self hm.ne'⟩
+
 private lemma abs_sum_sub_heatBathSite_le {I : Type*} {Ξ : I → Type*} [Fintype I] [DecidableEq I]
     [∀ i, Fintype (Ξ i)] [∀ i, DecidableEq (Ξ i)] {μ ν : (∀ i, Ξ i) → ℝ}
     (hμ_pos : ∀ z, 0 < μ z) (hν_prob : IsProbDist ν) (i : I) (h : (∀ k, Ξ k) → ℝ) :
@@ -322,6 +347,7 @@ private lemma abs_sum_sub_heatBathSite_le {I : Type*} {Ξ : I → Type*} [Fintyp
       fun u₁ u₂ ↦ by
         rw [show Function.update z i u₂ = Function.update (Function.update z i u₁) i u₂ by simp]
         exact abs_sub_update_le_finSiteOsc h i (Function.update z i u₁) u₂
+
 /-- **Föllmer–Dobrushin comparison theorem**: if $\mu > 0$ has Dobrushin row sums $\le \alpha < 1$
 and $\nu$ is any probability law on $\Omega$, then
 $|\mathbb{E}_\mu[f] - \mathbb{E}_\nu[f]| \le \sum_i (D b)_i\,\delta_i(f)$ where $D = (I -
@@ -556,6 +582,7 @@ variable {V : Type*} [Fintype V]
 /-- Local effective field $m_i(\sigma) = \sum_{j \in V} J_{i, j} s(\sigma_j) + h_i$ at site $i$. -/
 noncomputable def isingLocalField (J : Matrix V V ℝ) (h : V → ℝ) (i : V) (σ : V → Bool) : ℝ :=
   ∑ j : V, J i j * isingSpin (σ j) + h i
+
 /-- Definitional unfolding of `isingLocalField`. -/
 lemma isingLocalField_def (J : Matrix V V ℝ) (h : V → ℝ) (i : V) (σ : V → Bool) :
     isingLocalField J h i σ = ∑ j : V, J i j * isingSpin (σ j) + h i := rfl
@@ -567,6 +594,7 @@ variable [DecidableEq V]
   simp only [isingLocalField_def]; congr 1
   exact sum_congr rfl fun j _ ↦ by
     by_cases hji : j = i <;> [ (subst hji; simp [hdiag]); simp [hji] ]
+
 private lemma isingHamiltonian_update_true_sub_false {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
     {i : V} (hdiag : J i i = 0) (h : V → ℝ) (σ : V → Bool) :
     -isingHamiltonian J h (Function.update σ i true) -
@@ -597,6 +625,7 @@ private lemma isingHamiltonian_update_true_sub_false {J : Matrix V V ℝ} (hJ_sy
     rw [← sum_sub_distrib]; simp_rw [← mul_sub, hd]
     rw [Fintype.sum_eq_single i (fun a ha ↦ by simp [ha])]; simp [mul_comm]
   simp only [isingHamiltonian_def, isingLocalField_def]; linarith
+
 /-- Single-site conditional probability of spin $+1$:
 $\mu_i(\top \mid \sigma_{-i}) = \frac{1 + \tanh(m_i(\sigma))}{2}$. -/
 theorem siteCondDist_isingGibbsVec_true {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
@@ -619,6 +648,7 @@ theorem siteCondDist_isingGibbsVec_true {J : Matrix V V ℝ} (hJ_symm : J.IsSymm
   rw [show Real.exp (2 * m) = Real.exp m * Real.exp m by rw [← Real.exp_add]; congr 1; ring]
   have he : Real.exp (-m) * Real.exp m = 1 := by rw [← Real.exp_add]; simp
   linear_combination 2 * Real.exp m * he
+
 /-- Single-site conditional probability of spin $-1$:
 $\mu_i(\bot \mid \sigma_{-i}) = \frac{1 - \tanh(m_i(\sigma))}{2}$. -/
 theorem siteCondDist_isingGibbsVec_false {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
@@ -627,6 +657,7 @@ theorem siteCondDist_isingGibbsVec_false {J : Matrix V V ℝ} (hJ_symm : J.IsSym
       (1 - Real.tanh (isingLocalField J h i σ)) / 2 := by
   have hsum := sum_siteCondDist (isingGibbsVec_pos 1 J h) i σ
   rw [Fintype.sum_bool, siteCondDist_isingGibbsVec_true hJ_symm hdiag h σ] at hsum; linarith
+
 /-- Single-site conditional spin expectation equals $\tanh(m_i(\sigma))$. -/
 theorem ising_cond_expect_spin_eq_tanh {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
     {i : V} (hdiag : J i i = 0) (h : V → ℝ) (σ : V → Bool) :
@@ -634,6 +665,7 @@ theorem ising_cond_expect_spin_eq_tanh {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
       Real.tanh (isingLocalField J h i σ) := by
   rw [Fintype.sum_bool, siteCondDist_isingGibbsVec_true hJ_symm hdiag h σ,
     siteCondDist_isingGibbsVec_false hJ_symm hdiag h σ, isingSpin_true, isingSpin_false]; ring
+
 /-- Single-site conditional spin variance equals $\cosh(m_i(\sigma))^{-2}$. -/
 theorem ising_cond_var_spin_eq_sech_sq {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
     {i : V} (hdiag : J i i = 0) (h : V → ℝ) (σ : V → Bool) :
@@ -647,12 +679,14 @@ theorem ising_cond_var_spin_eq_sech_sq {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
       (1 - Real.tanh m) / 2 * (-1 - Real.tanh m) ^ 2 = 1 - Real.tanh m ^ 2 by ring,
     Real.tanh_eq_sinh_div_cosh]
   field_simp [(Real.cosh_pos m).ne']; linarith [Real.cosh_sq_sub_sinh_sq m]
+
 private lemma hasDerivAt_tanh (t : ℝ) : HasDerivAt Real.tanh ((Real.cosh t)⁻¹ ^ 2) t := by
   have hdiv := (Real.hasDerivAt_sinh t).div (Real.hasDerivAt_cosh t) (Real.cosh_pos t).ne'
   rw [show Real.sinh / Real.cosh = Real.tanh from
     funext fun x ↦ (Real.tanh_eq_sinh_div_cosh x).symm] at hdiv
   refine hdiv.congr_deriv ?_
   field_simp [(Real.cosh_pos t).ne']; linarith [Real.cosh_sq_sub_sinh_sq t]
+
 private lemma abs_tanh_sub_le (x y : ℝ) : |Real.tanh x - Real.tanh y| ≤ |x - y| := by
   wlog hxy : x ≤ y generalizing x y
   · rw [abs_sub_comm, abs_sub_comm x y]; exact this y x (le_of_not_ge hxy)
@@ -667,6 +701,7 @@ private lemma abs_tanh_sub_le (x y : ℝ) : |Real.tanh x - Real.tanh y| ≤ |x -
     have := inv_le_one_of_one_le₀ (Real.one_le_cosh c)
     exact mul_le_of_le_one_left (sub_pos.mpr hlt).le
       (by nlinarith [inv_nonneg.mpr (Real.cosh_pos c).le])
+
 /-- Dobrushin interdependence bound for the unit-temperature Ising model:
 $C^{\mu_{1, J, h}}_{i, k} \le |J_{i, k}|$. -/
 theorem dobrushinMatrix_isingGibbsVec_le {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
@@ -688,6 +723,7 @@ theorem dobrushinMatrix_isingGibbsVec_le {J : Matrix V V ℝ} (hJ_symm : J.IsSym
       abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     exact (mul_le_mul_of_nonneg_left (abs_tanh_sub_le m₁ m₂) (by norm_num)).trans_eq (by
       rw [hm, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_isingSpin]; ring)
+
 /-- Entrywise Dobrushin resolvent domination for the unit-temperature Ising model. -/
 theorem dobrushinResolvent_ising_le {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
     (hJ_diag : ∀ v, J v v = 0) (h : V → ℝ) {α : ℝ} (hα : α < 1)
@@ -696,6 +732,7 @@ theorem dobrushinResolvent_ising_le {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
       dobrushinResolvent (Matrix.of fun a b ↦ |J a b|) i k :=
   dobrushinResolvent_mono (dobrushinMatrix_nonneg _)
     (fun a b ↦ dobrushinMatrix_isingGibbsVec_le hJ_symm (hJ_diag a) h b) hα hrow i k
+
 /-- Row-sum Dobrushin resolvent bound for the unit-temperature Ising model. -/
 theorem dobrushinResolvent_ising_row_sum_le {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
     (hJ_diag : ∀ v, J v v = 0) (h : V → ℝ) {α : ℝ} (hα : α < 1)
@@ -704,6 +741,7 @@ theorem dobrushinResolvent_ising_row_sum_le {J : Matrix V V ℝ} (hJ_symm : J.Is
   dobrushinResolvent_row_sum_le (dobrushinMatrix_nonneg _) hα
     (fun a ↦ (sum_le_sum fun b _ ↦ dobrushinMatrix_isingGibbsVec_le hJ_symm (hJ_diag a) h b).trans
       (hrow a)) i
+
 /-- Column-sum Dobrushin resolvent bound for the unit-temperature Ising model. -/
 theorem dobrushinResolvent_ising_col_sum_le {J : Matrix V V ℝ} (hJ_symm : J.IsSymm)
     (hJ_diag : ∀ v, J v v = 0) (h : V → ℝ) {α : ℝ} (hα : α < 1)
@@ -731,6 +769,7 @@ theorem dobrushinResolvent_coupledBoolPairDist (i j : Fin 2) :
   simp only [Matrix.mul_apply, Matrix.sub_apply, Matrix.one_apply, Fin.sum_univ_two,
     dobrushinMatrix_diag, h01, h10, C] at e00 e10 e01 e11
   norm_num at e00 e10 e01 e11; fin_cases i <;> fin_cases j <;> simp <;> linarith
+
 /-- Concrete interacting `Fin 2` Ising Dobrushin witness with coupling $1 / 4$ and zero field:
 $0 < C^\mu_{0, 1} \le 1 / 4$ and resolvent row and column sums are bounded by $4 / 3$. -/
 theorem ising_dobrushin_fin_two_witness :

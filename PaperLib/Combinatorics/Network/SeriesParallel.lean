@@ -71,8 +71,10 @@ def startNode : SPTree V Q → V
 
 @[simp, grind =] theorem startNode_leaf (u v : V) (e : Q u v) :
     (leaf u v e : SPTree V Q).startNode = u := rfl
+
 @[simp, grind =] theorem startNode_series (l r : SPTree V Q) :
     (series l r).startNode = l.startNode := rfl
+
 @[simp, grind =] theorem startNode_parallel (l r : SPTree V Q) :
     (parallel l r).startNode = l.startNode := rfl
 
@@ -84,8 +86,10 @@ def endNode : SPTree V Q → V
 
 @[simp, grind =] theorem endNode_leaf (u v : V) (e : Q u v) :
     (leaf u v e : SPTree V Q).endNode = v := rfl
+
 @[simp, grind =] theorem endNode_series (l r : SPTree V Q) :
     (series l r).endNode = r.endNode := rfl
+
 @[simp, grind =] theorem endNode_parallel (l r : SPTree V Q) :
     (parallel l r).endNode = l.endNode := rfl
 
@@ -97,8 +101,10 @@ def kind : SPTree V Q → SPNodeKind
 
 @[simp, grind =] theorem kind_leaf (u v : V) (e : Q u v) :
     (leaf u v e : SPTree V Q).kind = .q := rfl
+
 @[simp, grind =] theorem kind_series (l r : SPTree V Q) :
     (series l r).kind = .s := rfl
+
 @[simp, grind =] theorem kind_parallel (l r : SPTree V Q) :
     (parallel l r).kind = .p := rfl
 
@@ -110,8 +116,10 @@ def size : SPTree V Q → ℕ
 
 @[simp, grind =] theorem size_leaf (u v : V) (e : Q u v) :
     (leaf u v e : SPTree V Q).size = 1 := rfl
+
 @[simp, grind =] theorem size_series (l r : SPTree V Q) :
     (series l r).size = 1 + l.size + r.size := rfl
+
 @[simp, grind =] theorem size_parallel (l r : SPTree V Q) :
     (parallel l r).size = 1 + l.size + r.size := rfl
 
@@ -126,8 +134,10 @@ def vertexSet : SPTree V Q → Set V
 
 @[simp, grind =] theorem vertexSet_leaf (u v : V) (e : Q u v) :
     (leaf u v e : SPTree V Q).vertexSet = {u, v} := rfl
+
 @[simp, grind =] theorem vertexSet_series (l r : SPTree V Q) :
     (series l r).vertexSet = l.vertexSet ∪ r.vertexSet := rfl
+
 @[simp, grind =] theorem vertexSet_parallel (l r : SPTree V Q) :
     (parallel l r).vertexSet = l.vertexSet ∪ r.vertexSet := rfl
 
@@ -150,8 +160,10 @@ def arrowList : SPTree V Q → List (Σ x y : V, Q x y)
 
 @[simp, grind =] theorem arrowList_leaf (u v : V) (e : Q u v) :
     (leaf u v e : SPTree V Q).arrowList = [⟨u, v, e⟩] := rfl
+
 @[simp, grind =] theorem arrowList_series (l r : SPTree V Q) :
     (series l r).arrowList = l.arrowList ++ r.arrowList := rfl
+
 @[simp, grind =] theorem arrowList_parallel (l r : SPTree V Q) :
     (parallel l r).arrowList = l.arrowList ++ r.arrowList := rfl
 
@@ -645,14 +657,17 @@ theorem subtree?_eq_some_node {t : SPTree V Q} {p : List Bool} (hp : t.IsPos p) 
     (series l r).node (false :: p) = l.node p := by
   obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hp
   simp [node, subtree?, hs]
+
 @[simp, grind =] theorem node_series_true (l r : SPTree V Q) (p : List Bool) (hp : r.IsPos p) :
     (series l r).node (true :: p) = r.node p := by
   obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hp
   simp [node, subtree?, hs]
+
 @[simp, grind =] theorem node_parallel_false (l r : SPTree V Q) (p : List Bool) (hp : l.IsPos p) :
     (parallel l r).node (false :: p) = l.node p := by
   obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hp
   simp [node, subtree?, hs]
+
 @[simp, grind =] theorem node_parallel_true (l r : SPTree V Q) (p : List Bool) (hp : r.IsPos p) :
     (parallel l r).node (true :: p) = r.node p := by
   obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hp

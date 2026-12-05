@@ -68,14 +68,17 @@ variable (L : Language.{u, v})
   | k + 1 =>
     ⟨fun n ↦ (skolemPrefix k).Functions n ⊕ (skolemPrefix k).BoundedFormula Empty (n + 1),
       L.Relations⟩
+
 /-- Definitional unfolding of `skolemPrefix` at stage `0`. -/
 theorem skolemPrefix_zero_def :
     skolemPrefix L 0 = ⟨fun n ↦ ULift.{v} (L.Functions n), L.Relations⟩ := rfl
+
 /-- Definitional unfolding of `skolemPrefix` at stage `k + 1`. -/
 theorem skolemPrefix_succ_def (k : ℕ) :
     skolemPrefix L (k + 1) =
       ⟨fun n ↦ (skolemPrefix L k).Functions n ⊕ (skolemPrefix L k).BoundedFormula Empty (n + 1),
         L.Relations⟩ := rfl
+
 @[simp, grind =] theorem skolemPrefix_relations (k : ℕ) :
     (skolemPrefix L k).Relations = L.Relations := by cases k <;> rfl
 
@@ -93,6 +96,7 @@ inductive SkolemFunc (n : ℕ) : Type (max u v)
 @[expose] def skolemLanguage : Language.{max u v, v} where
   Functions := SkolemFunc L
   Relations := L.Relations
+
 /-- Definitional equality for `skolemLanguage`. -/
 theorem skolemLanguage_def : skolemLanguage L = ⟨SkolemFunc L, L.Relations⟩ := rfl
 
@@ -100,9 +104,11 @@ theorem skolemLanguage_def : skolemLanguage L = ⟨SkolemFunc L, L.Relations⟩ 
 @[expose] def skolemBaseHom : L →ᴸ skolemLanguage L where
   onFunction {_} f := SkolemFunc.base (ULift.up f)
   onRelation {_} R := R
+
 /-- Definitional equality for `skolemBaseHom`. -/
 theorem skolemBaseHom_def :
     skolemBaseHom L = ⟨fun {_} f ↦ SkolemFunc.base (ULift.up f), fun {_} R ↦ R⟩ := rfl
+
 /-- `skolemBaseHom L` is injective. -/
 theorem skolemBaseHom_injective : (skolemBaseHom L).Injective :=
   ⟨fun {_} _ _ h ↦ ULift.up.inj (SkolemFunc.base.inj h), fun {_} _ _ h ↦ h⟩
@@ -113,6 +119,7 @@ theorem skolemBaseHom_injective : (skolemBaseHom L).Injective :=
   | k + 1 =>
     ⟨fun {_} f ↦ Sum.elim (fun g ↦ (skolemPrefixHom k).onFunction g) (SkolemFunc.skolem k) f,
       fun {_} R ↦ R⟩
+
 @[simp, grind =] theorem skolemPrefixHom_comp_step (k : ℕ) :
     (skolemPrefixHom L (k + 1)).comp (skolemPrefixStep L k) = skolemPrefixHom L k := by
   apply LHom.funext <;> [exact funext fun _ ↦ funext fun _ ↦ rfl; cases k <;> rfl]
@@ -145,6 +152,7 @@ variable {L : Language.{u, v}}
 
 private def castPrefixRel : ∀ k {n}, (skolemLanguage L).Relations n → (skolemPrefix L k).Relations n
   | 0, _, R | _ + 1, _, R => R
+
 private theorem skolemPrefixHom_castPrefixRel (k : ℕ) {n : ℕ} (R : (skolemLanguage L).Relations n) :
     (skolemPrefixHom L k).onRelation (castPrefixRel k R) = R := by cases k <;> rfl
 
@@ -157,6 +165,7 @@ private def liftPrefixFunc {n j : ℕ} :
   | 0, h, f => Nat.le_zero.mp h ▸ f
   | k + 1, h, f => if hk : j = k + 1 then hk ▸ f else
       Sum.inl (liftPrefixFunc (Nat.le_of_lt_succ (Nat.lt_of_le_of_ne h hk)) f)
+
 private theorem skolemPrefixHom_liftPrefixFunc {n j : ℕ} :
     ∀ {k} (h : j ≤ k) (f : (skolemPrefix L j).Functions n),
       (skolemPrefixHom L k).onFunction (liftPrefixFunc h f) = (skolemPrefixHom L j).onFunction f
@@ -170,6 +179,7 @@ private def pullbackFunc {n : ℕ} :
     ∀ (f : SkolemFunc L n) k, funcStage f ≤ k → (skolemPrefix L k).Functions n
   | .base f, k, _ => liftPrefixFunc (Nat.zero_le k) f
   | .skolem _ φ, _, hk => liftPrefixFunc hk (Sum.inr φ)
+
 private theorem skolemPrefixHom_pullbackFunc {n : ℕ} (f : SkolemFunc L n) (k : ℕ)
     (hk : funcStage f ≤ k) : (skolemPrefixHom L k).onFunction (pullbackFunc f k hk) = f := by
   cases f with
@@ -179,12 +189,14 @@ private theorem skolemPrefixHom_pullbackFunc {n : ℕ} (f : SkolemFunc L n) (k :
 private def termStage {α : Type*} : (skolemLanguage L).Term α → ℕ
   | .var _ => 0
   | .func f ts => max (funcStage f) (Finset.univ.sup fun i ↦ termStage (ts i))
+
 private def pullbackTerm {α : Type*} :
     ∀ (t : (skolemLanguage L).Term α) k, termStage t ≤ k → (skolemPrefix L k).Term α
   | .var a, _, _ => .var a
   | .func f ts, k, hk => .func (pullbackFunc f k (le_trans (le_max_left _ _) hk)) fun i ↦
       pullbackTerm (ts i) k (le_trans (Finset.le_sup (f := fun j ↦ termStage (ts j))
         (Finset.mem_univ i)) (le_trans (le_max_right _ _) hk))
+
 private theorem skolemPrefixHom_pullbackTerm {α : Type*} (t : (skolemLanguage L).Term α) (k : ℕ)
     (hk : termStage t ≤ k) : (skolemPrefixHom L k).onTerm (pullbackTerm t k hk) = t := by
   induction t with
@@ -198,6 +210,7 @@ private def formulaStage {α : Type*} : ∀ {n : ℕ}, (skolemLanguage L).Bounde
   | _, .rel _ ts => Finset.univ.sup fun i ↦ termStage (ts i)
   | _, .imp φ₁ φ₂ => max (formulaStage φ₁) (formulaStage φ₂)
   | _, .all φ => formulaStage φ
+
 private def pullbackBoundedFormula {α : Type*} :
     ∀ {n : ℕ} (φ : (skolemLanguage L).BoundedFormula α n) k,
       formulaStage φ ≤ k → (skolemPrefix L k).BoundedFormula α n
@@ -209,6 +222,7 @@ private def pullbackBoundedFormula {α : Type*} :
   | _, .imp φ₁ φ₂, k, hk => .imp (pullbackBoundedFormula φ₁ k (le_trans (le_max_left _ _) hk))
       (pullbackBoundedFormula φ₂ k (le_trans (le_max_right _ _) hk))
   | _, .all φ, k, hk => .all (pullbackBoundedFormula φ k hk)
+
 private theorem skolemPrefixHom_pullbackBoundedFormula {α : Type*} :
     ∀ {n : ℕ} (φ : (skolemLanguage L).BoundedFormula α n) k (hk : formulaStage φ ≤ k),
       (skolemPrefixHom L k).onBoundedFormula (pullbackBoundedFormula φ k hk) = φ
@@ -249,6 +263,7 @@ def skolemAxiom (L : Language.{u, v}) {n : ℕ}
 /-- The theory of all canonical Skolem axioms in `skolemLanguage L`. -/
 def skolemAxioms (L : Language.{u, v}) : (skolemLanguage L).Theory :=
   Set.range fun p : (Σ n : ℕ, (skolemLanguage L).BoundedFormula Empty (n + 1)) ↦ skolemAxiom L p.2
+
 /-- Definitional equality for `skolemAxioms`. -/
 theorem skolemAxioms_def (L : Language.{u, v}) :
     skolemAxioms L = Set.range fun p :
@@ -257,6 +272,7 @@ theorem skolemAxioms_def (L : Language.{u, v}) :
 /-- The canonical Skolemization of an `L`-theory `T`. -/
 def skolemTheory (L : Language.{u, v}) (T : L.Theory) : (skolemLanguage L).Theory :=
   (skolemBaseHom L).onTheory T ∪ skolemAxioms L
+
 /-- Definitional equality for `skolemTheory`. -/
 theorem skolemTheory_def (L : Language.{u, v}) (T : L.Theory) :
     skolemTheory L T = (skolemBaseHom L).onTheory T ∪ skolemAxioms L := by rfl
@@ -443,9 +459,11 @@ variable (L : Language.{u, v}) (N : Type w) [(skolemLanguage L).Structure N]
 /-- The canonical Skolem hull of `A : Set N` in a `skolemLanguage L`-structure `N`. -/
 @[expose] def skolemHull (A : Set N) : (skolemLanguage L).Substructure N :=
   Substructure.closure (skolemLanguage L) A
+
 /-- Definitional equality for `skolemHull`. -/
 theorem skolemHull_def (A : Set N) :
     skolemHull L N A = Substructure.closure (skolemLanguage L) A := rfl
+
 @[simp] theorem subset_skolemHull (A : Set N) : A ⊆ (skolemHull L N A : Set N) :=
   Substructure.subset_closure
 
@@ -505,6 +523,7 @@ theorem skolemExpansion_elementaryHull_tarskiVaught [L.Structure N]
     [N ⊨ skolemAxioms L] (A : Set N) : L.ElementarySubstructure N :=
   ⟨(skolemBaseHom L).substructureReduct (skolemHull L N A),
     substructureReduct_isElementary_of_models_skolemAxioms (skolemHull L N A)⟩
+
 @[simp, grind =] theorem coe_skolemHullElementarySubstructure (L : Language.{u, v}) (N : Type w)
     [L.Structure N] [(skolemLanguage L).Structure N] [(skolemBaseHom L).IsExpansionOn N]
     [N ⊨ skolemAxioms L] (A : Set N) :
@@ -728,6 +747,7 @@ variable (L : Language.{u, v}) {M : Type w} [(skolemLanguage L).Structure M] {I 
 /-- The Ehrenfeucht–Mostowski hull `EM(I)` generated by `c : I → M`. -/
 @[expose] def ehrenfeuchtMostowskiHull (c : I → M) : (skolemLanguage L).Substructure M :=
   skolemHull L M (Set.range c)
+
 /-- Definitional equality for `ehrenfeuchtMostowskiHull`. -/
 theorem ehrenfeuchtMostowskiHull_def (c : I → M) :
     ehrenfeuchtMostowskiHull L c = skolemHull L M (Set.range c) := rfl
@@ -735,6 +755,7 @@ theorem ehrenfeuchtMostowskiHull_def (c : I → M) :
 /-- The `i`-th canonical generator `c i` as an element of `ehrenfeuchtMostowskiHull L c`. -/
 @[expose] def emGen (c : I → M) (i : I) : ehrenfeuchtMostowskiHull L c :=
   ⟨c i, subset_skolemHull L M (Set.range c) ⟨i, rfl⟩⟩
+
 @[simp, grind =] theorem coe_emGen (c : I → M) (i : I) : (emGen L c i : M) = c i := rfl
 
 variable [L.Structure M] [(skolemBaseHom L).IsExpansionOn M]
@@ -755,9 +776,11 @@ theorem emReduct_nonempty [M ⊨ skolemAxioms L] [Nonempty M] (c : I → M) :
 /-- The subhull `EM(B) ⊆ EM(I)` generated by `B : Set I`, viewed as a subset of `emReduct L c`. -/
 def emSubhull (c : I → M) (B : Set I) : Set (emReduct L c) :=
   {x | (x : M) ∈ skolemHull L M (c '' B)}
+
 /-- Definitional equality for `emSubhull`. -/
 theorem emSubhull_def (c : I → M) (B : Set I) :
     emSubhull L c B = {x : emReduct L c | (x : M) ∈ skolemHull L M (c '' B)} := by rfl
+
 @[simp, grind =] theorem mem_emSubhull_iff (c : I → M) (B : Set I) (x : emReduct L c) :
     x ∈ emSubhull L c B ↔ (x : M) ∈ skolemHull L M (c '' B) := by rfl
 
@@ -969,12 +992,14 @@ theorem emSkolemAutLift_unique (π : I ≃o I)
 @[simp, grind =] theorem emSkolemAutLift_refl :
     emSkolemAutLift L c hc (OrderIso.refl I) = Language.Equiv.refl (skolemLanguage L) _ :=
   (emSkolemAutLift_unique L c hc (OrderIso.refl I) (Language.Equiv.refl _ _) fun _ ↦ rfl).symm
+
 @[simp, grind =] theorem emSkolemAutLift_trans (π₁ π₂ : I ≃o I) :
     emSkolemAutLift L c hc (π₁.trans π₂) =
       (emSkolemAutLift L c hc π₂).comp (emSkolemAutLift L c hc π₁) :=
   (emSkolemAutLift_unique L c hc (π₁.trans π₂)
     ((emSkolemAutLift L c hc π₂).comp (emSkolemAutLift L c hc π₁)) fun i ↦ by
       simp [Language.Equiv.comp_apply, OrderIso.trans_apply]).symm
+
 @[simp, grind =] theorem emSkolemAutLift_symm (π : I ≃o I) :
     emSkolemAutLift L c hc π.symm = (emSkolemAutLift L c hc π).symm :=
   (emSkolemAutLift_unique L c hc π.symm (emSkolemAutLift L c hc π).symm fun i ↦
@@ -1002,12 +1027,15 @@ noncomputable def emAutLift (π : I ≃o I) : emReduct L c ≃[L] emReduct L c w
 
 @[simp, grind =] theorem emAutLift_emGen (π : I ≃o I) (i : I) :
     emAutLift L c hc π (emGen L c i) = emGen L c (π i) := emSkolemAutLift_emGen L c hc π i
+
 @[simp, grind =] theorem emAutLift_refl :
     emAutLift L c hc (OrderIso.refl I) = Language.Equiv.refl L (emReduct L c) := by
   ext x; exact congrArg Subtype.val (DFunLike.congr_fun (emSkolemAutLift_refl L c hc) x)
+
 @[simp, grind =] theorem emAutLift_trans (π₁ π₂ : I ≃o I) :
     emAutLift L c hc (π₁.trans π₂) = (emAutLift L c hc π₂).comp (emAutLift L c hc π₁) := by
   ext x; exact congrArg Subtype.val (DFunLike.congr_fun (emSkolemAutLift_trans L c hc π₁ π₂) x)
+
 @[simp, grind =] theorem emAutLift_symm (π : I ≃o I) :
     emAutLift L c hc π.symm = (emAutLift L c hc π).symm := by
   ext x; exact congrArg Subtype.val (DFunLike.congr_fun (emSkolemAutLift_symm L c hc π) x)
@@ -1032,9 +1060,11 @@ end AutLift
 /-- The Dedekind-cut profile of `f : Fin n → I` over `B : Set I`. -/
 @[expose] def cutProfile {I : Type w'} [LinearOrder I] (B : Set I) {n : ℕ} (f : Fin n → I) :
     Fin n → B → Ordering := fun j b ↦ compare (f j) b.1
+
 /-- Definitional equality for `cutProfile`. -/
 theorem cutProfile_def {I : Type w'} [LinearOrder I] (B : Set I) {n : ℕ} (f : Fin n → I) :
     cutProfile B f = fun j b ↦ compare (f j) b.1 := rfl
+
 @[simp, grind =] theorem cutProfile_apply {I : Type w'} [LinearOrder I] (B : Set I) {n : ℕ}
     (f : Fin n → I) (j : Fin n) (b : B) : cutProfile B f j b = compare (f j) b.1 := rfl
 

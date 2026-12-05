@@ -352,12 +352,16 @@ theorem isMinimalGroebnerBasis_iff :
 
 theorem IsMinimalGroebnerBasis.isGroebnerBasis (h : m.IsMinimalGroebnerBasis G I) :
     m.IsGroebnerBasis G I := h.1
+
 theorem IsMinimalGroebnerBasis.ne_zero_of_mem (h : m.IsMinimalGroebnerBasis G I)
     {g : MvPolynomial σ R} (hg : g ∈ G) : g ≠ 0 := (h.2.1 g hg).1
+
 theorem IsMinimalGroebnerBasis.leadingCoeff_eq_one (h : m.IsMinimalGroebnerBasis G I)
     {g : MvPolynomial σ R} (hg : g ∈ G) : m.leadingCoeff g = 1 := (h.2.1 g hg).2
+
 theorem IsMinimalGroebnerBasis.monic_of_mem (h : m.IsMinimalGroebnerBasis G I)
     {g : MvPolynomial σ R} (hg : g ∈ G) : m.Monic g := h.leadingCoeff_eq_one hg
+
 theorem IsMinimalGroebnerBasis.not_degree_le (h : m.IsMinimalGroebnerBasis G I)
     {g g' : MvPolynomial σ R} (hg : g ∈ G) (hg' : g' ∈ G) (hne : g ≠ g') :
     ¬ m.degree g' ≤ m.degree g := h.2.2 g hg g' hg' hne

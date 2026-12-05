@@ -828,16 +828,19 @@ namespace DyckSurfaceGroup
 
 /-- First handle generator `a` of `DyckSurfaceGroup`. -/
 def a : DyckSurfaceGroup := PresentedGroup.of .a
+
 /-- Definitional unfolding of `DyckSurfaceGroup.a`. -/
 theorem a_def : a = PresentedGroup.of .a := by rfl
 
 /-- Second handle generator `b` of `DyckSurfaceGroup`. -/
 def b : DyckSurfaceGroup := PresentedGroup.of .b
+
 /-- Definitional unfolding of `DyckSurfaceGroup.b`. -/
 theorem b_def : b = PresentedGroup.of .b := by rfl
 
 /-- Crosscap generator `c` of `DyckSurfaceGroup`. -/
 def c : DyckSurfaceGroup := PresentedGroup.of .c
+
 /-- Definitional unfolding of `DyckSurfaceGroup.c`. -/
 theorem c_def : c = PresentedGroup.of .c := by rfl
 

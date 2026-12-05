@@ -56,14 +56,17 @@ variable {N : ℕ} {dir : Fin N → Bool}
 
 @[simp, grind =] theorem valEquiv_apply (u : OrientedPathQuiver N dir) :
     (valEquiv u : Fin (N + 1)) = u.val := rfl
+
 @[simp, grind =] theorem valEquiv_symm_apply (i : Fin (N + 1)) :
     (valEquiv.symm i : OrientedPathQuiver N dir) = ⟨i⟩ := rfl
 
 instance : Fintype (OrientedPathQuiver N dir) := Fintype.ofEquiv (Fin (N + 1)) valEquiv.symm
+
 instance : LinearOrder (OrientedPathQuiver N dir) :=
   LinearOrder.lift' OrientedPathQuiver.val fun _ _ h ↦ OrientedPathQuiver.ext h
 
 @[simp] theorem le_iff (u v : OrientedPathQuiver N dir) : u ≤ v ↔ u.val ≤ v.val := Iff.rfl
+
 @[simp] theorem lt_iff (u v : OrientedPathQuiver N dir) : u < v ↔ u.val < v.val := Iff.rfl
 
 /-- Arrows of `OrientedPathQuiver N dir`. -/

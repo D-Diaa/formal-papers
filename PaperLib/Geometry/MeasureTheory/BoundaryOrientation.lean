@@ -96,6 +96,7 @@ private lemma det_cons_basis_removeNth (b : Basis (Fin (m + 1)) ℝ E) (i j : Fi
   · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hij
     exact b.det.map_eq_zero_of_eq (Fin.cons (b (j.succAbove k)) (j.removeNth b))
       (by simp [Fin.removeNth]) (Fin.succ_ne_zero k).symm
+
 private lemma eq_of_apply_removeNth_basis_eq (b : Basis (Fin (m + 1)) ℝ E)
     {ω₁ ω₂ : E [⋀^Fin m]→L[ℝ] ℝ}
     (h : ∀ j : Fin (m + 1), ω₁ (j.removeNth b) = ω₂ (j.removeNth b)) : ω₁ = ω₂ := by
@@ -118,6 +119,7 @@ private lemma eq_of_apply_removeNth_basis_eq (b : Basis (Fin (m + 1)) ℝ E)
     rw [exteriorPower.basis_apply, exteriorPower.ιMulti_family, hemb]; rfl
   rw [hbs, TauCeti.inner_alternatingFormEquiv_symm_ιMulti,
     TauCeti.inner_alternatingFormEquiv_symm_ιMulti, h j]
+
 /-- Continuous linear map sending a codimension-one continuous alternating `m`-form
 `ζ : E [⋀^Fin m]→L[ℝ] ℝ` to `∑ i : Fin (m + 1), ((-1)^i * ζ (i.removeNth b)) • b i`, representing
 `ζ` via interior multiplication `v ↦ b.continuousDet.curryLeft v`. -/
@@ -126,21 +128,25 @@ noncomputable def topFormDualVectorCLM (b : Basis (Fin (m + 1)) ℝ E) :
   ∑ i : Fin (m + 1),
     (ContinuousLinearMap.toSpanSingleton ℝ (b i)).comp
       ((-1 : ℝ) ^ (i : ℕ) • ContinuousAlternatingMap.apply ℝ E ℝ (i.removeNth b))
+
 /-- Unfolding definition of `Module.Basis.topFormDualVectorCLM`. -/
 theorem topFormDualVectorCLM_def (b : Basis (Fin (m + 1)) ℝ E) :
     b.topFormDualVectorCLM = ∑ i : Fin (m + 1), (ContinuousLinearMap.toSpanSingleton ℝ (b i)).comp
       ((-1 : ℝ) ^ (i : ℕ) • ContinuousAlternatingMap.apply ℝ E ℝ (i.removeNth b)) := rfl
+
 /-- Explicit signed basis expansion of `b.topFormDualVectorCLM ζ`. -/
 theorem topFormDualVectorCLM_apply_eq_sum (b : Basis (Fin (m + 1)) ℝ E) (ζ : E [⋀^Fin m]→L[ℝ] ℝ) :
     b.topFormDualVectorCLM ζ =
       ∑ i : Fin (m + 1), ((-1 : ℝ) ^ (i : ℕ) * ζ (i.removeNth b)) • b i := by
   simp [topFormDualVectorCLM_def, mul_smul]
+
 /-- Coordinate representation of `b.topFormDualVectorCLM ζ` in the basis `b`. -/
 @[simp, grind =] theorem repr_topFormDualVectorCLM_apply (b : Basis (Fin (m + 1)) ℝ E)
     (ζ : E [⋀^Fin m]→L[ℝ] ℝ) (i : Fin (m + 1)) :
     b.repr (b.topFormDualVectorCLM ζ) i = (-1 : ℝ) ^ (i : ℕ) * ζ (i.removeNth b) := by
   rw [topFormDualVectorCLM_apply_eq_sum, ← b.coord_apply, map_sum]
   simp [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+
 /-- **Interior-product inversion in codimension one.** Contracting `b.continuousDet` on the left
 with `b.topFormDualVectorCLM ζ` recovers `ζ` identically. -/
 @[simp, grind =] theorem continuousDet_curryLeft_topFormDualVectorCLM (b : Basis (Fin (m + 1)) ℝ E)
@@ -157,6 +163,7 @@ with `b.topFormDualVectorCLM ζ` recovers `ζ` identically. -/
     calc ((-1 : ℝ) ^ (j : ℕ) * ζ (j.removeNth b)) * (-1 : ℝ) ^ (j : ℕ)
         = ((-1 : ℝ) ^ (j : ℕ) * (-1 : ℝ) ^ (j : ℕ)) * ζ (j.removeNth b) := by ring
       _ = ζ (j.removeNth b) := by rw [← mul_pow, mul_neg_one, neg_neg, one_pow, one_mul]
+
 /-- **Uniqueness of the interior-product vector representative.** A vector `u : E` satisfies
 `b.continuousDet.curryLeft u = ζ` if and only if `u = b.topFormDualVectorCLM ζ`. -/
 theorem continuousDet_curryLeft_eq_iff (b : Basis (Fin (m + 1)) ℝ E) (u : E)
@@ -184,22 +191,27 @@ theorem continuousDet_curryLeft_eq_iff (b : Basis (Fin (m + 1)) ℝ E) (u : E)
   calc b.repr u j = ((-1 : ℝ) ^ (j : ℕ) * (-1 : ℝ) ^ (j : ℕ)) * b.repr u j := by
         rw [← mul_pow, mul_neg_one, neg_neg, one_pow, one_mul]
     _ = (-1 : ℝ) ^ (j : ℕ) * (b.repr u j * (-1 : ℝ) ^ (j : ℕ)) := by ring
+
 /-- Continuous linear map sending a test `m`-form `ζ ∈ 𝓓(Ω, E [⋀^Fin m]→L[ℝ] ℝ)` to its
 interior-product test vector field `φ ∈ 𝓓(Ω, E)` with respect to `b : Basis (Fin (m + 1)) ℝ E`. -/
 noncomputable def topFormVectorTestCLM {Ω : Opens E} (b : Basis (Fin (m + 1)) ℝ E) :
     𝓓(Ω, E [⋀^Fin m]→L[ℝ] ℝ) →L[ℝ] 𝓓(Ω, E) := postcompCLM b.topFormDualVectorCLM
+
 /-- Unfolding definition of `Module.Basis.topFormVectorTestCLM`. -/
 theorem topFormVectorTestCLM_def {Ω : Opens E} (b : Basis (Fin (m + 1)) ℝ E) :
     b.topFormVectorTestCLM (Ω := Ω) = postcompCLM b.topFormDualVectorCLM := rfl
+
 /-- Pointwise evaluation of `Module.Basis.topFormVectorTestCLM`. -/
 @[simp, grind =] theorem topFormVectorTestCLM_apply {Ω : Opens E} (b : Basis (Fin (m + 1)) ℝ E)
     (ζ : 𝓓(Ω, E [⋀^Fin m]→L[ℝ] ℝ)) (x : E) :
     b.topFormVectorTestCLM ζ x = b.topFormDualVectorCLM (ζ x) := rfl
+
 /-- Pointwise interior-product inversion for `b.topFormVectorTestCLM ζ` at `x : E`. -/
 theorem continuousDet_curryLeft_topFormVectorTestCLM {Ω : Opens E}
     (b : Basis (Fin (m + 1)) ℝ E) (ζ : 𝓓(Ω, E [⋀^Fin m]→L[ℝ] ℝ)) (x : E) :
     b.continuousDet.curryLeft (b.topFormVectorTestCLM ζ x) = ζ x :=
   b.continuousDet_curryLeft_topFormDualVectorCLM (ζ x)
+
 /-- **Top-degree Cartan exterior-derivative / divergence identity.** For every basis
 `b : Basis (Fin (m + 1)) ℝ E` and test `m`-form `ζ : 𝓓(Ω, E [⋀^Fin m]→L[ℝ] ℝ)`, evaluating
 `TestFunction.extDerivCLM ζ x` on `b` equals
@@ -310,6 +322,7 @@ private noncomputable def frameForIndex {E : Type*} [NormedAddCommGroup E] [Inne
   | _ + 1, b, k, ν =>
     let v₀ := gramSchmidtNormed ℝ (fun i ↦ b (k.succAbove i) - ⟪b (k.succAbove i), ν⟫ • ν)
     Function.update v₀ 0 (b.toBasis.det (Fin.cons ν v₀) • v₀ 0)
+
 private lemma measurable_frameForIndex {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m : ℕ}
     (b : OrthonormalBasis (Fin (m + 1)) ℝ E) (k : Fin (m + 1)) :
@@ -337,6 +350,7 @@ private lemma measurable_frameForIndex {E : Type*} [NormedAddCommGroup E] [Inner
           hdet_cont.measurable.comp hcons
       exact hdet.smul (measurable_pi_iff.mp hv₀ 0)
     · simpa [frameForIndex, hj] using measurable_pi_iff.mp hv₀ j
+
 private noncomputable def selectOrthogonalFrame {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {m : ℕ} (b : OrthonormalBasis (Fin (m + 1)) ℝ E) :
     ℕ → E → Fin m → E
@@ -345,6 +359,7 @@ private noncomputable def selectOrthogonalFrame {E : Type*} [NormedAddCommGroup 
     let k : Fin (m + 1) := ⟨min j m, by omega⟩
     have := Classical.dec (⟪ν, b k⟫ = 0)
     if ⟪ν, b k⟫ = 0 then selectOrthogonalFrame b j ν else frameForIndex b k ν
+
 private lemma measurable_selectOrthogonalFrame {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {m : ℕ}
     (b : OrthonormalBasis (Fin (m + 1)) ℝ E) :
@@ -354,6 +369,7 @@ private lemma measurable_selectOrthogonalFrame {E : Type*} [NormedAddCommGroup E
     dsimp [selectOrthogonalFrame]
     refine Measurable.ite ?_ (measurable_selectOrthogonalFrame b j) (measurable_frameForIndex b _)
     exact (measurableSet_singleton (0 : ℝ)).preimage (measurable_id.inner measurable_const)
+
 private lemma exists_frameForIndex_of_unit {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {m : ℕ} (b : OrthonormalBasis (Fin (m + 1)) ℝ E)
     {ν : E} (hν : ‖ν‖ = 1) :
@@ -378,6 +394,7 @@ private lemma exists_frameForIndex_of_unit {E : Type*} [NormedAddCommGroup E]
   refine hex (m + 1) le_rfl ?_
   by_contra! h0; have hsum := b.sum_sq_inner_left ν
   simp [show ∀ l : Fin (m + 1), ⟪ν, b l⟫ = 0 from fun l ↦ h0 l l.2, hν] at hsum
+
 private lemma linearIndependent_proj_succAbove {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {m : ℕ} (b : OrthonormalBasis (Fin (m + 1)) ℝ E)
     {ν : E} {k : Fin (m + 1)} (hk : ⟪ν, b k⟫ ≠ 0) :
@@ -398,6 +415,7 @@ private lemma linearIndependent_proj_succAbove {E : Type*} [NormedAddCommGroup E
   rw [(mul_eq_zero.mp hcoeff_k.symm).resolve_right hk, zero_smul] at hsum
   exact Fintype.linearIndependent_iff.mp
     (b.toBasis.linearIndependent.comp k.succAbove k.succAbove_right_injective) c hsum
+
 private lemma orthonormal_cons_of_orthogonal {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {m : ℕ} {ν : E} (hν : ‖ν‖ = 1) {v : Fin m → E}
     (hv : Orthonormal ℝ v) (hv_orth : ∀ i, v i ∈ (ℝ ∙ ν)ᗮ) : Orthonormal ℝ (Fin.cons ν v) := by
@@ -408,6 +426,7 @@ private lemma orthonormal_cons_of_orthogonal {E : Type*} [NormedAddCommGroup E]
       Submodule.mem_orthogonal_singleton_iff_inner_right.mp (hv_orth j')]
   · simp [Fin.succ_ne_zero i', Submodule.mem_orthogonal_singleton_iff_inner_left.mp (hv_orth i')]
   · simpa [Fin.succ_inj] using orthonormal_iff_ite.mp hv i' j'
+
 private lemma det_cons_unit_orthonormal {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {m : ℕ} (b : OrthonormalBasis (Fin (m + 1)) ℝ E) {ν : E}
     (hν : ‖ν‖ = 1) {v : Fin m → E} (hv : Orthonormal ℝ v) (hv_orth : ∀ i, v i ∈ (ℝ ∙ ν)ᗮ) :
@@ -419,6 +438,7 @@ private lemma det_cons_unit_orthonormal {E : Type*} [NormedAddCommGroup E]
     (Basis.mk horth.linearIndependent (horth.linearIndependent.span_eq_top_of_card_eq_finrank
       (by rw [Fintype.card_fin, hdim])).ge) (by simpa using horth)
   simpa [f] using b.det_to_matrix_orthonormalBasis_real f
+
 private lemma frameForIndex_spec {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {m : ℕ} (b : OrthonormalBasis (Fin (m + 1)) ℝ E) {k : Fin (m + 1)} {ν : E}
     (hν : ‖ν‖ = 1) (hk : ⟪ν, b k⟫ ≠ 0) :
@@ -475,6 +495,7 @@ selected orthonormal basis `v(x)` of `(ℝ ∙ outerNormal volume Ω s x)ᗮ` wh
     (reducedBoundary volume Ω s).indicator fun x ↦
       exteriorPower.ιMulti ℝ m (selectOrthogonalFrame b₀ (m + 1) (outerNormalBorel volume Ω s x))
   else 0
+
 private lemma reducedBoundaryOrientation_eq {m : ℕ} (o : Orientation ℝ E (Fin (m + 1)))
     (Ω : Opens E) (s : Set E) :
     reducedBoundaryOrientation o Ω s = if h : finrank ℝ E = m + 1 then
@@ -482,6 +503,7 @@ private lemma reducedBoundaryOrientation_eq {m : ℕ} (o : Orientation ℝ E (Fi
       (reducedBoundary volume Ω s).indicator fun x ↦
         exteriorPower.ιMulti ℝ m (selectOrthogonalFrame b₀ (m + 1) (outerNormalBorel volume Ω s x))
     else 0 := rfl
+
 /-- **Borel measurable boundary orientation sign.** Equal to `1` whenever `1 ≤ m` (where the
 orthonormal tangent frame in `(ℝ ∙ ν_s(x))ᗮ` already absorbs the orientation sign) and equal to
 `b₀.toBasis.det ![outerNormal volume Ω s x] ∈ {1, -1}` when `m = 0` (`Module.finrank ℝ E = 1`),
@@ -494,6 +516,7 @@ vanishing outside `reducedBoundary volume Ω s` or when `Module.finrank ℝ E �
       b₀.toBasis.det (Fin.cons (outerNormalBorel volume Ω s x)
         (selectOrthogonalFrame b₀ (m + 1) (outerNormalBorel volume Ω s x)))
   else 0
+
 private lemma reducedBoundarySign_eq {m : ℕ} (o : Orientation ℝ E (Fin (m + 1)))
     (Ω : Opens E) (s : Set E) :
     reducedBoundarySign o Ω s = if h : finrank ℝ E = m + 1 then
@@ -502,26 +525,31 @@ private lemma reducedBoundarySign_eq {m : ℕ} (o : Orientation ℝ E (Fin (m + 
         b₀.toBasis.det (Fin.cons (outerNormalBorel volume Ω s x)
           (selectOrthogonalFrame b₀ (m + 1) (outerNormalBorel volume Ω s x)))
     else 0 := rfl
+
 /-- Vanishing of `reducedBoundaryOrientation` when `Module.finrank ℝ E ≠ m + 1`. -/
 @[simp, grind =] theorem reducedBoundaryOrientation_of_finrank_ne {m : ℕ}
     (o : Orientation ℝ E (Fin (m + 1))) (Ω : Opens E) (s : Set E)
     (h : finrank ℝ E ≠ m + 1) (x : E) : reducedBoundaryOrientation o Ω s x = 0 := by
   simp [reducedBoundaryOrientation_eq, h]
+
 /-- Vanishing of `reducedBoundaryOrientation` outside `reducedBoundary volume Ω s`. -/
 @[simp, grind =] theorem reducedBoundaryOrientation_of_notMem {m : ℕ}
     (o : Orientation ℝ E (Fin (m + 1))) (Ω : Opens E) (s : Set E) {x : E}
     (hx : x ∉ reducedBoundary volume Ω s) : reducedBoundaryOrientation o Ω s x = 0 := by
   rw [reducedBoundaryOrientation_eq]; split_ifs <;> simp [hx]
+
 /-- Vanishing of `reducedBoundarySign` when `Module.finrank ℝ E ≠ m + 1`. -/
 @[simp, grind =] theorem reducedBoundarySign_of_finrank_ne {m : ℕ}
     (o : Orientation ℝ E (Fin (m + 1))) (Ω : Opens E) (s : Set E)
     (h : finrank ℝ E ≠ m + 1) (x : E) : reducedBoundarySign o Ω s x = 0 := by
   simp [reducedBoundarySign_eq, h]
+
 /-- Vanishing of `reducedBoundarySign` outside `reducedBoundary volume Ω s`. -/
 @[simp, grind =] theorem reducedBoundarySign_of_notMem {m : ℕ}
     (o : Orientation ℝ E (Fin (m + 1))) (Ω : Opens E) (s : Set E) {x : E}
     (hx : x ∉ reducedBoundary volume Ω s) : reducedBoundarySign o Ω s x = 0 := by
   rw [reducedBoundarySign_eq]; split_ifs <;> simp [hx]
+
 /-- **Borel measurability of `reducedBoundaryOrientation`** (read through the canonical normed dual
 linear equivalence `exteriorPower.formDualEquiv ℝ E m`). -/
 @[fun_prop] theorem measurable_formDualEquiv_reducedBoundaryOrientation {m : ℕ}
@@ -545,6 +573,7 @@ linear equivalence `exteriorPower.formDualEquiv ℝ E m`). -/
       ext x; by_cases hx : x ∈ reducedBoundary volume Ω s <;> simp [hx]
     rw [heq]; exact hmap.indicator measurableSet_reducedBoundary_measurability
   · simp only [Pi.zero_apply, map_zero]; exact measurable_const
+
 /-- **Borel measurability of `reducedBoundaryOrientation`** with respect to any Borel measurable
 space structure on `⋀[ℝ]^m E`. -/
 theorem measurable_reducedBoundaryOrientation {m : ℕ} [MeasurableSpace (⋀[ℝ]^m E)]
@@ -557,6 +586,7 @@ theorem measurable_reducedBoundaryOrientation {m : ℕ} [MeasurableSpace (⋀[�
   rw [heq]
   exact (exteriorPower.formDualEquiv ℝ E m).toContinuousLinearEquiv.symm.continuous.measurable.comp
     (measurable_formDualEquiv_reducedBoundaryOrientation o Ω s)
+
 /-- **Borel measurability of `reducedBoundarySign`.** -/
 @[fun_prop] theorem measurable_reducedBoundarySign {m : ℕ}
     (o : Orientation ℝ E (Fin (m + 1))) (Ω : Opens E) (s : Set E) :
@@ -580,6 +610,7 @@ theorem measurable_reducedBoundaryOrientation {m : ℕ} [MeasurableSpace (⋀[�
         hdet_cont.measurable.comp hcons
     exact hdet.indicator measurableSet_reducedBoundary_measurability
   · exact measurable_const
+
 /-- **Pointwise orthonormal-frame characterization of `reducedBoundaryOrientation` and
 `reducedBoundarySign` across all dimensions `m ≥ 0`.** When `Module.finrank ℝ E = m + 1`, at *every*
 point `x ∈ reducedBoundary volume Ω s`, `reducedBoundarySign o Ω s x ∈ ({1, -1} : Set ℝ)` (equal to
@@ -622,6 +653,7 @@ theorem exists_orthonormal_reducedBoundaryOrientation {m : ℕ}
   rw [OrthonormalBasis.same_orientation_iff_det_eq_det.mpr (hb.trans hb₀_or.symm), ← hθ_eq]
   refine ⟨rfl, ?_⟩
   rcases hpm with h1 | hneg1 <;> [simp [h1]; simp [hneg1]]
+
 /-- **Pointwise positively oriented orthonormal-frame characterization for `1 ≤ m` (`2 ≤ dim E`).**
 When `Module.finrank ℝ E = m + 1` and `1 ≤ m`, at *every* `x ∈ reducedBoundary volume Ω s`,
 `reducedBoundarySign o Ω s x = 1` and there exists an orthonormal `m`-tuple `v : Fin m → E` in
@@ -639,24 +671,28 @@ theorem exists_orthonormal_reducedBoundaryOrientation_of_one_le {m : ℕ} (hm : 
   obtain ⟨_, hm1, v, hv_on, hv_orth, hξ, hb_all⟩ :=
     exists_orthonormal_reducedBoundaryOrientation o h hx
   exact ⟨hm1 hm, v, hv_on, hv_orth, hξ, fun b hb ↦ (hb_all b hb).1.trans (hm1 hm)⟩
+
 /-- When `1 ≤ m`, `reducedBoundarySign` equals `1` on `reducedBoundary volume Ω s`. -/
 @[simp] theorem reducedBoundarySign_eq_one_of_one_le {m : ℕ} (hm : 1 ≤ m)
     (o : Orientation ℝ E (Fin (m + 1))) (h : finrank ℝ E = m + 1)
     {Ω : Opens E} {s : Set E} {x : E} (hx : x ∈ reducedBoundary volume Ω s) :
     reducedBoundarySign o Ω s x = 1 :=
   (exists_orthonormal_reducedBoundaryOrientation_of_one_le hm o h hx).1
+
 /-- On `reducedBoundary volume Ω s`, `reducedBoundarySign` takes values in `({1, -1} : Set ℝ)`. -/
 theorem reducedBoundarySign_mem_pair {m : ℕ} (o : Orientation ℝ E (Fin (m + 1)))
     (h : finrank ℝ E = m + 1) {Ω : Opens E} {s : Set E} {x : E}
     (hx : x ∈ reducedBoundary volume Ω s) :
     reducedBoundarySign o Ω s x ∈ ({1, -1} : Set ℝ) :=
   (exists_orthonormal_reducedBoundaryOrientation o h hx).1
+
 /-- On `reducedBoundary volume Ω s`, `|reducedBoundarySign o Ω s x| = 1`. -/
 @[simp] theorem abs_reducedBoundarySign {m : ℕ} (o : Orientation ℝ E (Fin (m + 1)))
     (h : finrank ℝ E = m + 1) {Ω : Opens E} {s : Set E} {x : E}
     (hx : x ∈ reducedBoundary volume Ω s) : |reducedBoundarySign o Ω s x| = 1 := by
   rcases (exists_orthonormal_reducedBoundaryOrientation o h hx).1 with h1 | hneg1 <;>
     [simp [h1]; simp [hneg1]]
+
 /-- At every point `x : E`, `reducedBoundarySign o Ω s x` is integer-valued (`∈ {0, 1, -1} ⊆ ℤ`). -/
 theorem exists_int_reducedBoundarySign {m : ℕ} (o : Orientation ℝ E (Fin (m + 1)))
     (Ω : Opens E) (s : Set E) (x : E) : ∃ z : ℤ, reducedBoundarySign o Ω s x = z := by
@@ -667,6 +703,7 @@ theorem exists_int_reducedBoundarySign {m : ℕ} (o : Orientation ℝ E (Fin (m 
       · exact ⟨-1, by simp [hneg1]⟩
     · exact ⟨0, by simp [hx]⟩
   · exact ⟨0, by simp [h]⟩
+
 /-- Unit Hilbert norm of `reducedBoundaryOrientation` on `reducedBoundary volume Ω s`. -/
 @[simp] theorem norm_reducedBoundaryOrientation {m : ℕ} (o : Orientation ℝ E (Fin (m + 1)))
     (h : finrank ℝ E = m + 1) {Ω : Opens E} {s : Set E} {x : E}
@@ -676,6 +713,7 @@ theorem exists_int_reducedBoundarySign {m : ℕ} (o : Orientation ℝ E (Fin (m 
   rw [Matrix.gram_eq_one_iff_orthonormal.mpr hv_on, Matrix.det_one] at hsq
   exact (sq_eq_one_iff.mp hsq).resolve_right
     (by linarith [norm_nonneg (exteriorPower.ιMulti ℝ m v)])
+
 /-- Unit dual-comass norm of
 `exteriorPower.formDualEquiv ℝ E m (reducedBoundaryOrientation o Ω s x)` on
 `reducedBoundary volume Ω s`. -/
@@ -728,6 +766,7 @@ theorem HasLocallyFinitePerimeterOn.integral_extDerivCLM_eq_integral_reducedBoun
     exists_orthonormal_reducedBoundaryOrientation o hdim hy
   rw [hξ, b.formDualEquiv_ιMulti_eq_det_mul_inner (ζ y) (norm_outerNormal hy) hv_orth,
     ← mul_assoc, (hb_det b hb).2, one_mul]; rfl
+
 /-- Domain-restricted `(Ω : Set E) ∩ s` variant of
 `HasLocallyFinitePerimeterOn.integral_extDerivCLM_eq_integral_reducedBoundaryOrientation`. -/
 theorem HasLocallyFinitePerimeterOn.integral_inter_extDerivCLM_eq_reducedBoundaryOrientation
@@ -746,6 +785,7 @@ theorem HasLocallyFinitePerimeterOn.integral_inter_extDerivCLM_eq_reducedBoundar
         hx (ζ.tsupport_subset (tsupport_extDerivCLM_subset ζ hmem))
       simp [h0]
   rw [hsupp_eq, hs.integral_extDerivCLM_eq_integral_reducedBoundaryOrientation o b hb ζ]
+
 /-- **Oriented Gauss–Green differential-form identity for `1 ≤ m` (`2 ≤ dim E`, unit multiplicity
 `1`).** Whenever `1 ≤ m`, `reducedBoundarySign` equals `1` on `reducedBoundary volume Ω s`, giving
 `∫ x in s, (extDerivCLM ζ x) b = ∫ y in ∂*(s; Ω), ⟨ξ(y), ζ(y)⟩ ∂μHE[m]`. -/
@@ -760,6 +800,7 @@ theorem HasLocallyFinitePerimeterOn.integral_extDerivCLM_eq_reducedBoundaryOrien
   rw [hs.integral_extDerivCLM_eq_integral_reducedBoundaryOrientation o b hb ζ]
   refine setIntegral_congr_fun measurableSet_reducedBoundary_measurability fun y hy ↦ ?_
   rw [reducedBoundarySign_eq_one_of_one_le hm o hdim hy, one_mul]
+
 /-- Domain-restricted `(Ω : Set E) ∩ s` variant of
 `HasLocallyFinitePerimeterOn.integral_extDerivCLM_eq_reducedBoundaryOrientation_of_one_le`. -/
 theorem HasLocallyFinitePerimeterOn.integral_inter_extDerivCLM_eq_reducedBoundaryOrientation_one_le

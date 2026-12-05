@@ -61,50 +61,63 @@ $\mathrm{SL}_2(R)$. -/
 def sl2RootPos (x : R) : SpecialLinearGroup (Fin 2) R :=
   ⟨Matrix.of fun i j ↦ if i = 0 then (if j = 0 then 1 else x) else (if j = 0 then 0 else 1),
     by simp [Matrix.det_fin_two]⟩
+
 /-- Underlying matrix of `sl2RootPos x`. -/
 theorem sl2RootPos_def (x : R) : (sl2RootPos x : Matrix (Fin 2) (Fin 2) R) =
     Matrix.of fun i j ↦ if i = 0 then (if j = 0 then 1 else x) else (if j = 0 then 0 else 1) := rfl
+
 /-- Matrix entries of `sl2RootPos x`. -/
 @[simp, grind =] theorem coe_sl2RootPos_apply (x : R) (i j : Fin 2) :
     (sl2RootPos x : Matrix (Fin 2) (Fin 2) R) i j =
       if i = 0 then (if j = 0 then 1 else x) else (if j = 0 then 0 else 1) := rfl
+
 /-- The lower unipotent root matrix $\begin{pmatrix} 1 & 0 \\ x & 1 \end{pmatrix}$ in
 $\mathrm{SL}_2(R)$. -/
 def sl2RootNeg (x : R) : SpecialLinearGroup (Fin 2) R :=
   ⟨Matrix.of fun i j ↦ if i = 0 then (if j = 0 then 1 else 0) else (if j = 0 then x else 1),
     by simp [Matrix.det_fin_two]⟩
+
 /-- Underlying matrix of `sl2RootNeg x`. -/
 theorem sl2RootNeg_def (x : R) : (sl2RootNeg x : Matrix (Fin 2) (Fin 2) R) =
     Matrix.of fun i j ↦ if i = 0 then (if j = 0 then 1 else 0) else (if j = 0 then x else 1) := rfl
+
 /-- Matrix entries of `sl2RootNeg x`. -/
 @[simp, grind =] theorem coe_sl2RootNeg_apply (x : R) (i j : Fin 2) :
     (sl2RootNeg x : Matrix (Fin 2) (Fin 2) R) i j =
       if i = 0 then (if j = 0 then 1 else 0) else (if j = 0 then x else 1) := rfl
+
 /-- `sl2RootPos 0` is the identity matrix in $\mathrm{SL}_2(R)$. -/
 @[simp, grind =] theorem sl2RootPos_zero : sl2RootPos (0 : R) = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- `sl2RootNeg 0` is the identity matrix in $\mathrm{SL}_2(R)$. -/
 @[simp, grind =] theorem sl2RootNeg_zero : sl2RootNeg (0 : R) = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- Multiplication of upper unipotent root matrices adds their off-diagonal entries. -/
 @[simp, grind =] theorem sl2RootPos_mul (x y : R) :
     sl2RootPos x * sl2RootPos y = sl2RootPos (x + y) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
+
 /-- Multiplication of lower unipotent root matrices adds their off-diagonal entries. -/
 @[simp, grind =] theorem sl2RootNeg_mul (x y : R) :
     sl2RootNeg x * sl2RootNeg y = sl2RootNeg (x + y) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
+
 /-- The inverse of `sl2RootPos x` is `sl2RootPos (-x)`. -/
 @[simp, grind =] theorem sl2RootPos_inv (x : R) : (sl2RootPos x)⁻¹ = sl2RootPos (-x) :=
   mul_eq_one_iff_inv_eq.mp (by rw [sl2RootPos_mul, add_neg_cancel, sl2RootPos_zero])
+
 /-- The inverse of `sl2RootNeg x` is `sl2RootNeg (-x)`. -/
 @[simp, grind =] theorem sl2RootNeg_inv (x : R) : (sl2RootNeg x)⁻¹ = sl2RootNeg (-x) :=
   mul_eq_one_iff_inv_eq.mp (by rw [sl2RootNeg_mul, add_neg_cancel, sl2RootNeg_zero])
+
 /-- `sl2RootPos` is injective over any commutative ring `R`. -/
 theorem sl2RootPos_injective : Function.Injective (sl2RootPos (R := R)) := fun _ _ h ↦ by
   simpa using congr_arg (fun g : SpecialLinearGroup (Fin 2) R ↦ g.1 0 1) h
+
 /-- `sl2RootNeg` is injective over any commutative ring `R`. -/
 theorem sl2RootNeg_injective : Function.Injective (sl2RootNeg (R := R)) := fun _ _ h ↦ by
   simpa using congr_arg (fun g : SpecialLinearGroup (Fin 2) R ↦ g.1 1 0) h
@@ -115,29 +128,36 @@ def sl2RootPosHom : Multiplicative R →* SpecialLinearGroup (Fin 2) R where
   toFun x := sl2RootPos (Multiplicative.toAdd x)
   map_one' := sl2RootPos_zero
   map_mul' _ _ := (sl2RootPos_mul _ _).symm
+
 variable (R) in
 /-- Underlying function of the positive root homomorphism `sl2RootPosHom R`. -/
 theorem sl2RootPosHom_def :
     ⇑(sl2RootPosHom R) = fun x : Multiplicative R ↦ sl2RootPos (Multiplicative.toAdd x) := rfl
+
 /-- Evaluation of `sl2RootPosHom R` at `x : Multiplicative R`. -/
 @[simp, grind =] theorem sl2RootPosHom_apply (x : Multiplicative R) :
     sl2RootPosHom R x = sl2RootPos (Multiplicative.toAdd x) := rfl
+
 /-- The positive root homomorphism `sl2RootPosHom R` is injective. -/
 theorem sl2RootPosHom_injective : Function.Injective (sl2RootPosHom R) :=
   sl2RootPos_injective.comp Multiplicative.toAdd.injective
+
 variable (R) in
 /-- Additive root homomorphism `Multiplicative R →* SL₂(R)` sending `x` to `sl2RootNeg x`. -/
 def sl2RootNegHom : Multiplicative R →* SpecialLinearGroup (Fin 2) R where
   toFun x := sl2RootNeg (Multiplicative.toAdd x)
   map_one' := sl2RootNeg_zero
   map_mul' _ _ := (sl2RootNeg_mul _ _).symm
+
 variable (R) in
 /-- Underlying function of the negative root homomorphism `sl2RootNegHom R`. -/
 theorem sl2RootNegHom_def :
     ⇑(sl2RootNegHom R) = fun x : Multiplicative R ↦ sl2RootNeg (Multiplicative.toAdd x) := rfl
+
 /-- Evaluation of `sl2RootNegHom R` at `x : Multiplicative R`. -/
 @[simp, grind =] theorem sl2RootNegHom_apply (x : Multiplicative R) :
     sl2RootNegHom R x = sl2RootNeg (Multiplicative.toAdd x) := rfl
+
 /-- The negative root homomorphism `sl2RootNegHom R` is injective. -/
 theorem sl2RootNegHom_injective : Function.Injective (sl2RootNegHom R) :=
   sl2RootNeg_injective.comp Multiplicative.toAdd.injective
@@ -150,19 +170,23 @@ def sl2CommMatrix (x y : R) : SpecialLinearGroup (Fin 2) R :=
       if i = 0 then (if j = 0 then 1 - x * y else x * y ^ 2)
       else (if j = 0 then -(x ^ 2 * y) else 1 + x * y + x ^ 2 * y ^ 2),
     by simp [Matrix.det_fin_two]; ring⟩
+
 /-- Underlying matrix of `sl2CommMatrix x y`. -/
 theorem sl2CommMatrix_def (x y : R) :
     (sl2CommMatrix x y : Matrix (Fin 2) (Fin 2) R) = Matrix.of fun i j ↦
       if i = 0 then (if j = 0 then 1 - x * y else x * y ^ 2)
       else (if j = 0 then -(x ^ 2 * y) else 1 + x * y + x ^ 2 * y ^ 2) := rfl
+
 /-- Matrix entries of `sl2CommMatrix x y`. -/
 @[simp, grind =] theorem coe_sl2CommMatrix_apply (x y : R) (i j : Fin 2) :
     (sl2CommMatrix x y : Matrix (Fin 2) (Fin 2) R) i j =
       if i = 0 then (if j = 0 then 1 - x * y else x * y ^ 2)
       else (if j = 0 then -(x ^ 2 * y) else 1 + x * y + x ^ 2 * y ^ 2) := rfl
+
 /-- `sl2CommMatrix 0 y` is the identity matrix in $\mathrm{SL}_2(R)$. -/
 @[simp, grind =] theorem sl2CommMatrix_zero_left (y : R) : sl2CommMatrix 0 y = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- `sl2CommMatrix x 0` is the identity matrix in $\mathrm{SL}_2(R)$. -/
 @[simp, grind =] theorem sl2CommMatrix_zero_right (x : R) : sl2CommMatrix x 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -184,47 +208,60 @@ variable {k : Type*} [CommRing k]
 /-- Positive affine root element $u_{\alpha + m}(c) = U_+(c t^m)$ in $\mathrm{SL}_2(k((t)))$. -/
 noncomputable def sl2AffineRootPos (m : ℤ) (c : k) : SpecialLinearGroup (Fin 2) (LaurentSeries k) :=
   sl2RootPos (HahnSeries.single m c)
+
 /-- Definitional unfolding of `sl2AffineRootPos m c`. -/
 theorem sl2AffineRootPos_def (m : ℤ) (c : k) :
     sl2AffineRootPos m c = sl2RootPos (HahnSeries.single m c) := rfl
+
 /-- Negative affine root element $u_{-\alpha + m}(c) = U_-(c t^m)$ in $\mathrm{SL}_2(k((t)))$. -/
 noncomputable def sl2AffineRootNeg (m : ℤ) (c : k) : SpecialLinearGroup (Fin 2) (LaurentSeries k) :=
   sl2RootNeg (HahnSeries.single m c)
+
 /-- Definitional unfolding of `sl2AffineRootNeg m c`. -/
 theorem sl2AffineRootNeg_def (m : ℤ) (c : k) :
     sl2AffineRootNeg m c = sl2RootNeg (HahnSeries.single m c) := rfl
+
 /-- `sl2AffineRootPos m 0` is the identity matrix in $\mathrm{SL}_2(k((t)))$. -/
 @[simp, grind =] theorem sl2AffineRootPos_zero (m : ℤ) : sl2AffineRootPos m (0 : k) = 1 := by
   simp [sl2AffineRootPos_def]
+
 /-- `sl2AffineRootNeg m 0` is the identity matrix in $\mathrm{SL}_2(k((t)))$. -/
 @[simp, grind =] theorem sl2AffineRootNeg_zero (m : ℤ) : sl2AffineRootNeg m (0 : k) = 1 := by
   simp [sl2AffineRootNeg_def]
+
 /-- Multiplication of positive affine root elements of equal degree adds coefficients. -/
 @[simp, grind =] theorem sl2AffineRootPos_mul (m : ℤ) (c₁ c₂ : k) :
     sl2AffineRootPos m c₁ * sl2AffineRootPos m c₂ = sl2AffineRootPos m (c₁ + c₂) := by
   simp [sl2AffineRootPos_def]
+
 /-- Multiplication of negative affine root elements of equal degree adds coefficients. -/
 @[simp, grind =] theorem sl2AffineRootNeg_mul (m : ℤ) (c₁ c₂ : k) :
     sl2AffineRootNeg m c₁ * sl2AffineRootNeg m c₂ = sl2AffineRootNeg m (c₁ + c₂) := by
   simp [sl2AffineRootNeg_def]
+
 /-- The inverse of `sl2AffineRootPos m c` is `sl2AffineRootPos m (-c)`. -/
 @[simp, grind =] theorem sl2AffineRootPos_inv (m : ℤ) (c : k) :
     (sl2AffineRootPos m c)⁻¹ = sl2AffineRootPos m (-c) := by simp [sl2AffineRootPos_def]
+
 /-- The inverse of `sl2AffineRootNeg m c` is `sl2AffineRootNeg m (-c)`. -/
 @[simp, grind =] theorem sl2AffineRootNeg_inv (m : ℤ) (c : k) :
     (sl2AffineRootNeg m c)⁻¹ = sl2AffineRootNeg m (-c) := by simp [sl2AffineRootNeg_def]
+
 /-- `sl2AffineRootPos m` is injective for every degree `m : ℤ`. -/
 theorem sl2AffineRootPos_injective (m : ℤ) : Function.Injective (sl2AffineRootPos (k := k) m) :=
   sl2RootPos_injective.comp (HahnSeries.single_injective m)
+
 /-- `sl2AffineRootNeg m` is injective for every degree `m : ℤ`. -/
 theorem sl2AffineRootNeg_injective (m : ℤ) : Function.Injective (sl2AffineRootNeg (k := k) m) :=
   sl2RootNeg_injective.comp (HahnSeries.single_injective m)
+
 /-- Affine rank-one Chevalley--Steinberg commutator formula in $\mathrm{SL}_2(k((t)))$:
 `⁅sl2AffineRootNeg m a, sl2AffineRootPos n b⁆ = sl2CommMatrix (a t^m) (b t^n)`. -/
 theorem commutator_sl2AffineRootNeg_sl2AffineRootPos (m n : ℤ) (a b : k) :
     ⁅sl2AffineRootNeg m a, sl2AffineRootPos n b⁆ =
       sl2CommMatrix (HahnSeries.single m a) (HahnSeries.single n b) :=
   commutator_sl2RootNeg_sl2RootPos (HahnSeries.single m a) (HahnSeries.single n b)
+
 /-- Integrality of the affine rank-one commutator: whenever $m + n \ge 0$, $m + 2 n \ge 0$, and
 $2 m + n \ge 0$, every entry of `⁅sl2AffineRootNeg m a, sl2AffineRootPos n b⁆` belongs to
 `HahnSeries.nonnegSubring ℤ k`. -/
@@ -257,17 +294,21 @@ variable {ι : Type*}
 /-- Moy--Prasad ceiling exponent $\lceil r - \mathrm{wt}(i) \rceil \in \mathbb{Z}$ for a rational
 weight profile `wt : ι → ℚ` and filtration level `r : ℚ`. -/
 def moyPrasadExp (wt : ι → ℚ) (r : ℚ) (i : ι) : ℤ := Int.ceil (r - wt i)
+
 /-- Definitional unfolding of `moyPrasadExp wt r i`. -/
 theorem moyPrasadExp_def (wt : ι → ℚ) (r : ℚ) (i : ι) :
     moyPrasadExp wt r i = Int.ceil (r - wt i) := rfl
+
 /-- Shifting the filtration level by `1` increases `moyPrasadExp` by `1`. -/
 @[simp, grind =] theorem moyPrasadExp_add_one (wt : ι → ℚ) (r : ℚ) (i : ι) :
     moyPrasadExp wt (r + 1) i = moyPrasadExp wt r i + 1 := by
   rw [moyPrasadExp_def, moyPrasadExp_def,
     show r + 1 - wt i = (r - wt i) + (1 : ℤ) by ring, Int.ceil_add_intCast]
+
 /-- Monotonicity of `moyPrasadExp` in the filtration parameter `r : ℚ`. -/
 theorem moyPrasadExp_mono (wt : ι → ℚ) {r₁ r₂ : ℚ} (hr : r₁ ≤ r₂) (i : ι) :
     moyPrasadExp wt r₁ i ≤ moyPrasadExp wt r₂ i := Int.ceil_mono (sub_le_sub_right hr (wt i))
+
 /-- For the zero weight profile, `moyPrasadExp 0 r i` equals `Int.ceil r`. -/
 @[simp, grind =] theorem moyPrasadExp_zero_wt (r : ℚ) (i : ι) :
     moyPrasadExp (0 : ι → ℚ) r i = Int.ceil r := by simp [moyPrasadExp_def]
@@ -300,12 +341,14 @@ noncomputable def moyPrasadLattice (wt : ι → ℚ) (r : ℚ) :
     change HahnSeries.single (-moyPrasadExp wt r i) (1 : k) * ((a : LaurentSeries k) * v i) ∈
       HahnSeries.nonnegSubring ℤ k
     rw [mul_left_comm]; exact mul_mem a.2 (hv i)
+
 variable (k) in
 /-- Underlying set of `moyPrasadLattice k wt r`. -/
 theorem moyPrasadLattice_def (wt : ι → ℚ) (r : ℚ) :
     (moyPrasadLattice k wt r : Set (ι → LaurentSeries k)) =
       {v | ∀ i, HahnSeries.single (-moyPrasadExp wt r i) (1 : k) * v i ∈
         HahnSeries.nonnegSubring ℤ k} := rfl
+
 /-- Membership characterization of `moyPrasadLattice k wt r`. -/
 @[grind =] theorem mem_moyPrasadLattice_iff {wt : ι → ℚ} {r : ℚ} {v : ι → LaurentSeries k} :
     v ∈ moyPrasadLattice k wt r ↔
@@ -382,6 +425,7 @@ noncomputable def moyPrasadAutSubgroup (wt : ι → ℚ) :
         rw [mul_inv_rev, Units.val_mul, ← Matrix.mulVec_mulVec]; exact hh.2 r _ (hg.2 r v hv)⟩
   one_mem' := ⟨fun _ _ hv ↦ by simpa using hv, fun _ _ hv ↦ by simpa using hv⟩
   inv_mem' hg := ⟨hg.2, fun r v hv ↦ by simpa using hg.1 r v hv⟩
+
 variable (k) in
 /-- Underlying set of `moyPrasadAutSubgroup k wt`. -/
 theorem moyPrasadAutSubgroup_def (wt : ι → ℚ) :
@@ -391,6 +435,7 @@ theorem moyPrasadAutSubgroup_def (wt : ι → ℚ) :
           (g : Matrix ι ι (LaurentSeries k)).mulVec v ∈ moyPrasadLattice k wt r) ∧
         (∀ r : ℚ, ∀ v ∈ moyPrasadLattice k wt r,
           (↑g⁻¹ : Matrix ι ι (LaurentSeries k)).mulVec v ∈ moyPrasadLattice k wt r)} := rfl
+
 /-- Membership characterization of `moyPrasadAutSubgroup k wt`. -/
 @[grind =] theorem mem_moyPrasadAutSubgroup_iff {wt : ι → ℚ}
     {g : GeneralLinearGroup ι (LaurentSeries k)} :
@@ -556,11 +601,13 @@ def posParabolicGL (deg : ι → ℤ) : Subgroup (GeneralLinearGroup ι A) where
   inv_mem' {g} hg := by
     exact fun _ _ hij ↦ gl_blockTriangular_inv (b := fun i ↦ -deg i)
       (fun _ _ h' ↦ hg _ _ (neg_lt_neg_iff.mp h')) (neg_lt_neg_iff.mpr hij)
+
 variable (A) in
 /-- Underlying set of `posParabolicGL A deg`. -/
 theorem posParabolicGL_def (deg : ι → ℤ) :
     (posParabolicGL A deg : Set (GeneralLinearGroup ι A)) =
       {g : GeneralLinearGroup ι A | ∀ i j, deg i < deg j → (g : Matrix ι ι A) i j = 0} := rfl
+
 /-- Membership characterization of `posParabolicGL A deg`. -/
 @[grind =] theorem mem_posParabolicGL_iff {deg : ι → ℤ} {g : GeneralLinearGroup ι A} :
     g ∈ posParabolicGL A deg ↔ ∀ i j, deg i < deg j → (g : Matrix ι ι A) i j = 0 := Iff.rfl
@@ -610,6 +657,7 @@ def negUnipotentGL (deg : ι → ℤ) : Subgroup (GeneralLinearGroup ι A) where
         simp [hg.1 m j (hij ▸ hgt), hne]
     simp only [hterm, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Matrix.one_apply] at hprod
     exact hprod
+
 variable (A) in
 /-- Underlying set of `negUnipotentGL A deg`. -/
 theorem negUnipotentGL_def (deg : ι → ℤ) :
@@ -617,6 +665,7 @@ theorem negUnipotentGL_def (deg : ι → ℤ) :
       {g : GeneralLinearGroup ι A |
         (∀ i j, deg j < deg i → (g : Matrix ι ι A) i j = 0) ∧
         (∀ i j, deg i = deg j → (g : Matrix ι ι A) i j = if i = j then 1 else 0)} := rfl
+
 /-- Membership characterization of `negUnipotentGL A deg`. -/
 @[grind =] theorem mem_negUnipotentGL_iff {deg : ι → ℤ} {g : GeneralLinearGroup ι A} :
     g ∈ negUnipotentGL A deg ↔
@@ -630,12 +679,14 @@ U_{\mathrm{GL}_\iota}(-\mathrm{deg})(A) \cdot P_{\mathrm{GL}_\iota}(\mathrm{deg}
 def dynamicBigCellGL (deg : ι → ℤ) : Set (GeneralLinearGroup ι A) :=
   (negUnipotentGL A deg : Set (GeneralLinearGroup ι A)) *
     (posParabolicGL A deg : Set (GeneralLinearGroup ι A))
+
 variable (A) in
 /-- Definitional unfolding of `dynamicBigCellGL A deg` as `U(-deg) * P(deg)`. -/
 theorem dynamicBigCellGL_def (deg : ι → ℤ) :
     dynamicBigCellGL A deg =
       (negUnipotentGL A deg : Set (GeneralLinearGroup ι A)) *
         (posParabolicGL A deg : Set (GeneralLinearGroup ι A)) := rfl
+
 /-- Membership characterization of `dynamicBigCellGL A deg`. -/
 @[grind =] theorem mem_dynamicBigCellGL_iff {deg : ι → ℤ} {g : GeneralLinearGroup ι A} :
     g ∈ dynamicBigCellGL A deg ↔
@@ -692,6 +743,7 @@ theorem det_eq_of_mem_negUnipotentGL_mul {deg : ι → ℤ} {g u p : GeneralLine
     (hu : u ∈ negUnipotentGL A deg) (hg : g = u * p) :
     (g : Matrix ι ι A).det = (p : Matrix ι ι A).det := by
   rw [hg, Units.val_mul, Matrix.det_mul, det_eq_one_of_mem_negUnipotentGL hu, one_mul]
+
 /-- Determinant invariance along big-cell factorizations $g = u p$ with $u$ unipotent and $p$
 parabolic. -/
 theorem det_posParabolic_eq_of_mul {deg : ι → ℤ} {g : GeneralLinearGroup ι A}
@@ -699,6 +751,7 @@ theorem det_posParabolic_eq_of_mul {deg : ι → ℤ} {g : GeneralLinearGroup ι
     (hg : g = (u : GeneralLinearGroup ι A) * p) :
     (g : Matrix ι ι A).det = ((p : GeneralLinearGroup ι A) : Matrix ι ι A).det :=
   det_eq_of_mem_negUnipotentGL_mul u.2 hg
+
 /-- Block-diagonal determinant product formula for elements of `posParabolicGL A deg`. -/
 theorem det_posParabolicGL {deg : ι → ℤ} {p : GeneralLinearGroup ι A}
     (hp : p ∈ posParabolicGL A deg) :
@@ -720,11 +773,13 @@ def lineStabilizerGL (i₀ : ι) : Subgroup (GeneralLinearGroup ι A) where
   inv_mem' {g} hg := by
     exact (lineStabilizer_iff_blockTriangular i₀ _).mpr
       (gl_blockTriangular_inv ((lineStabilizer_iff_blockTriangular i₀ _).mp hg))
+
 variable (A) in
 /-- Underlying set of `lineStabilizerGL A i₀`. -/
 theorem lineStabilizerGL_def (i₀ : ι) :
     (lineStabilizerGL A i₀ : Set (GeneralLinearGroup ι A)) =
       {g : GeneralLinearGroup ι A | ∀ i, i ≠ i₀ → (g : Matrix ι ι A) i i₀ = 0} := rfl
+
 /-- Membership characterization of `lineStabilizerGL A i₀`. -/
 @[grind =] theorem mem_lineStabilizerGL_iff {i₀ : ι} {g : GeneralLinearGroup ι A} :
     g ∈ lineStabilizerGL A i₀ ↔ ∀ i, i ≠ i₀ → (g : Matrix ι ι A) i i₀ = 0 := Iff.rfl

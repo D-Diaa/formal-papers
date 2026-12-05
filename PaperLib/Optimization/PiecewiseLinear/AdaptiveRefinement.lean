@@ -140,15 +140,18 @@ theorem subdivideCell_def {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : Fin 
         P.pts k₀.castSucc + ((j.val - k₀.val : ℕ) : ℝ) *
           ((P.pts k₀.succ - P.pts k₀.castSucc) / ((L : ℝ) + 1))
       else P.pts ⟨j.val - L, by omega⟩ := rfl
+
 /-- Cell count of `subdivideCell P k₀ L hL`. -/
 @[simp, grind =]
 theorem subdivideCell_n {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : Fin P.n)
     (L : ℕ) (hL : 0 < L) : (subdivideCell P k₀ L hL).n = P.n + L := rfl
+
 /-- Left nodes (`j ≤ k₀`) are preserved by `subdivideCell`. -/
 theorem subdivideCell_pts_left {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : Fin P.n)
     {L : ℕ} (hL : 0 < L) {j : Fin (P.n + L + 1)} (hj : j.val ≤ k₀.val) :
     (subdivideCell P k₀ L hL).pts j = P.pts ⟨j.val, by omega⟩ := by
   rw [subdivideCell_def]; simp only [hj, ↓reduceDIte]
+
 /-- Interior nodes (`k₀ < j ≤ k₀ + L`) inserted by `subdivideCell` are equidistant across cell
 `k₀`. -/
 theorem subdivideCell_pts_mid {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : Fin P.n)
@@ -157,6 +160,7 @@ theorem subdivideCell_pts_mid {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : 
     (subdivideCell P k₀ L hL).pts j = P.pts k₀.castSucc + ((j.val - k₀.val : ℕ) : ℝ) *
       ((P.pts k₀.succ - P.pts k₀.castSucc) / ((L : ℝ) + 1)) := by
   rw [subdivideCell_def]; simp only [not_le.mpr hj1, ↓reduceDIte, hj2]
+
 /-- Right nodes (`k₀ + L < j`) shift index by `L` and preserve `P.pts`. -/
 theorem subdivideCell_pts_right {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : Fin P.n)
     {L : ℕ} (hL : 0 < L) {j : Fin (P.n + L + 1)} (hj : k₀.val + L < j.val) :
@@ -164,6 +168,7 @@ theorem subdivideCell_pts_right {a b : ℝ} (P : IntervalSubdivision a b) (k₀ 
   have h1 : ¬ j.val ≤ k₀.val := by omega
   have h2 : ¬ j.val ≤ k₀.val + L := not_le.mpr hj
   rw [subdivideCell_def]; simp only [h1, ↓reduceDIte, h2]
+
 /-- Left cells (`k < k₀`) keep their original lengths under `subdivideCell`. -/
 theorem subdivideCell_cell_len_left {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : Fin P.n)
     {L : ℕ} (hL : 0 < L) {k : Fin (P.n + L)} (hk : k.val < k₀.val) :
@@ -173,6 +178,7 @@ theorem subdivideCell_cell_len_left {a b : ℝ} (P : IntervalSubdivision a b) (k
   rw [subdivideCell_pts_left P k₀ hL (by rw [Fin.val_succ]; omega),
     subdivideCell_pts_left P k₀ hL (by rw [Fin.val_castSucc]; exact hk.le)]
   rfl
+
 /-- Each of the `L + 1` subcells `k₀, ..., k₀ + L` produced by `subdivideCell` has length
 `(P.pts k₀.succ - P.pts k₀.castSucc) / (L + 1 : ℝ)`. -/
 theorem subdivideCell_cell_len_mid {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : Fin P.n)
@@ -203,6 +209,7 @@ theorem subdivideCell_cell_len_mid {a b : ℝ} (P : IntervalSubdivision a b) (k�
       have hL1 : ((L : ℝ) + 1) ≠ 0 := by positivity
       rw [hidx, hlast, Nat.add_sub_cancel_left, mul_div_cancel₀ _ hL1, add_sub_cancel]
   rw [hleft, hright]; ring
+
 /-- Right cells (`k₀ + L < k`) keep their original shifted lengths under `subdivideCell`. -/
 theorem subdivideCell_cell_len_right {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : Fin P.n)
     {L : ℕ} (hL : 0 < L) {k : Fin (P.n + L)} (hk : k₀.val + L < k.val) :
@@ -212,6 +219,7 @@ theorem subdivideCell_cell_len_right {a b : ℝ} (P : IntervalSubdivision a b) (
   rw [subdivideCell_pts_right P k₀ hL (by rw [Fin.val_succ]; omega),
     subdivideCell_pts_right P k₀ hL (by rw [Fin.val_castSucc]; exact hk)]
   congr 1; exact congrArg P.pts (Fin.ext (by simp only [Fin.val_succ]; omega))
+
 /-- `subdivideCell` preserves strict monotonicity of breakpoints. -/
 theorem subdivideCell_strictMono {a b : ℝ} {P : IntervalSubdivision a b}
     (hstrict : StrictMono P.pts) (k₀ : Fin P.n) (L : ℕ) (hL : 0 < L) :
@@ -232,6 +240,7 @@ theorem subdivideCell_strictMono {a b : ℝ} {P : IntervalSubdivision a b}
       change 0 < (subdivideCell P k₀ L hL).pts (⟨j.val, hj_lt⟩ : Fin (P.n + L)).succ -
         (subdivideCell P k₀ L hL).pts (⟨j.val, hj_lt⟩ : Fin (P.n + L)).castSucc
       rw [hlen]; exact sub_pos.mpr (hstrict (Fin.castSucc_lt_succ (i := ⟨j.val - L, by omega⟩)))
+
 /-- Every node `P.pts i` of `P` remains a node of `subdivideCell P k₀ L hL`. -/
 theorem subdivideCell_node_subset {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : Fin P.n)
     (L : ℕ) (hL : 0 < L) (i : Fin (P.n + 1)) :
@@ -241,6 +250,7 @@ theorem subdivideCell_node_subset {a b : ℝ} (P : IntervalSubdivision a b) (k�
   · refine ⟨⟨i.val + L, by omega⟩, ?_⟩
     rw [subdivideCell_pts_right P k₀ hL (by simp only; omega)]
     exact congrArg P.pts (Fin.ext (by simp))
+
 /-- Set-range version of `subdivideCell_node_subset`. -/
 theorem range_pts_subset_subdivideCell {a b : ℝ} (P : IntervalSubdivision a b) (k₀ : Fin P.n)
     (L : ℕ) (hL : 0 < L) : Set.range P.pts ⊆ Set.range (subdivideCell P k₀ L hL).pts := by
@@ -511,6 +521,7 @@ def IsAdaptiveRefinementStep {N : ℕ} {Aux : Type*} {a b : Fin N → ℝ}
     (∃ i : Fin N, ε < |D i (t i) - d_pw i|) ∧ ∀ i : Fin N,
       (ε < |D i (t i) - d_pw i| → P' i = subdivideCell (P i) (k i) L hL) ∧
       (|D i (t i) - d_pw i| ≤ ε → P' i = P i)
+
 /-- Definitional unfolding lemma for `IsAdaptiveRefinementStep`. -/
 theorem isAdaptiveRefinementStep_def {N : ℕ} {Aux : Type*} {a b : Fin N → ℝ}
     (D : Fin N → ℝ → ℝ) (C : Set ((Fin N → ℝ) × (Fin N → ℝ) × Aux)) (ε : ℝ)
@@ -522,6 +533,7 @@ theorem isAdaptiveRefinementStep_def {N : ℕ} {Aux : Type*} {a b : Fin N → �
         (∃ i : Fin N, ε < |D i (t i) - d_pw i|) ∧ ∀ i : Fin N,
           (ε < |D i (t i) - d_pw i| → P' i = subdivideCell (P i) (k i) L hL) ∧
           (|D i (t i) - d_pw i| ≤ ε → P' i = P i)) := rfl
+
 /-- Characterization of `IsAdaptiveRefinementStep`. -/
 theorem isAdaptiveRefinementStep_iff {N : ℕ} {Aux : Type*} {a b : Fin N → ℝ}
     (D : Fin N → ℝ → ℝ) (C : Set ((Fin N → ℝ) × (Fin N → ℝ) × Aux)) (ε : ℝ)
@@ -533,6 +545,7 @@ theorem isAdaptiveRefinementStep_iff {N : ℕ} {Aux : Type*} {a b : Fin N → �
         (∃ i : Fin N, ε < |D i (t i) - d_pw i|) ∧ ∀ i : Fin N,
           (ε < |D i (t i) - d_pw i| → P' i = subdivideCell (P i) (k i) L hL) ∧
           (|D i (t i) - d_pw i| ≤ ε → P' i = P i) := Iff.rfl
+
 /-- Explicit potential step bound for any adaptive PWL refinement chain given a positive cell-length
 modulus `δ > 0` below which every cell `[c, d] ⊆ [a i, b i]` has total envelope error at most `ε`.
 -/

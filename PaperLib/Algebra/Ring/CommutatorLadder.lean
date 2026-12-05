@@ -852,6 +852,7 @@ theorem threeArmSharp_d_mul_u_mul_d (a : Fin 3) :
 private theorem threeArmSharp_u_mul_d_zero :
     threeArmSharpU 0 * threeArmSharpD 0 = Matrix.single 0 1 1 - Matrix.single 2 3 1 := by
   simp [sub_eq_add_neg, mul_add, add_mul]
+
 private theorem threeArmSharp_u_mul_d_one :
     threeArmSharpU 1 * threeArmSharpD 1 = Matrix.single 1 3 1 + Matrix.single 0 2 1 := by
   simp [mul_add, add_mul]

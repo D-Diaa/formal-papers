@@ -23,8 +23,7 @@ import TauCeti.MeasureTheory.Integral.SchurTest
 Proves Rösler's product formula for `Complex.dunklKernel1D` against `Real.dunklTranslateKernel`,
 and constructs the pointwise Dunkl translation operator `MeasureTheory.dunklTranslateFun`, proving
 its commutativity, eigenfunction identity on `Complex.dunklKernel1D`, support propagation,
-$L^\infty$ bound, uniform $L^p(\mu_k)$ boundedness (`≤ 4`) for all `1 ≤ p ≤ ∞`, and intertwining
-with `MeasureTheory.dunklIntegral1D`.
+$L^\infty$ bound, and uniform $L^p(\mu_k)$ boundedness (`≤ 4`) for all `1 ≤ p ≤ ∞`.
 
 ## Main declarations
 
@@ -34,10 +33,9 @@ with `MeasureTheory.dunklIntegral1D`.
   `MeasureTheory.dunklTranslateFun_zero_left`, `MeasureTheory.dunklTranslateFun_zero_right`,
   `MeasureTheory.dunklTranslateFun_neg_one_half`, `MeasureTheory.dunklTranslateFun_comm`,
   `MeasureTheory.dunklTranslateFun_dunklKernel1D`, `MeasureTheory.dunklTranslateFun_support_subset`,
-  `MeasureTheory.norm_dunklTranslateFun_le_of_bdd`, `MeasureTheory.eLpNorm_dunklTranslateFun_le`,
-  `MeasureTheory.dunklIntegral1D_dunklTranslateFun`: pointwise Dunkl translation operator,
-  eigenfunction identity on `Complex.dunklKernel1D`, support propagation, $L^\infty$ bound,
-  uniform $L^p(\mu_k)$ boundedness (`≤ 4`) for all `1 ≤ p ≤ ∞`, and Fourier-Dunkl intertwining.
+  `MeasureTheory.norm_dunklTranslateFun_le_of_bdd`, `MeasureTheory.eLpNorm_dunklTranslateFun_le`:
+  pointwise Dunkl translation operator, eigenfunction identity on `Complex.dunklKernel1D`, support
+  propagation, $L^\infty$ bound, and uniform $L^p(\mu_k)$ boundedness (`≤ 4`) for all `1 ≤ p ≤ ∞`.
 -/
 
 public section

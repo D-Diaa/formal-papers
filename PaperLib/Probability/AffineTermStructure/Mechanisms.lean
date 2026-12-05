@@ -173,9 +173,13 @@ def zero : CBIParams where
 instance : Inhabited CBIParams := ⟨zero⟩
 
 @[simp, grind =] lemma zero_diffCoeff : zero.diffCoeff = 0 := rfl
+
 @[simp, grind =] lemma zero_linDrift : zero.linDrift = 0 := rfl
+
 @[simp, grind =] lemma zero_immDrift : zero.immDrift = 0 := rfl
+
 @[simp, grind =] lemma zero_immMeasure : zero.immMeasure = 0 := rfl
+
 @[simp, grind =] lemma zero_branchMeasure : zero.branchMeasure = 0 := rfl
 
 /-- Deterministic affine CBI parameter tuple $(0, a, b, 0, 0)$ for $a \in \mathbb{R}$ and
@@ -193,12 +197,16 @@ def deterministic (a b : ℝ) (hb : 0 ≤ b) : CBIParams where
 
 @[simp, grind =] lemma deterministic_diffCoeff (a b : ℝ) (hb : 0 ≤ b) :
     (deterministic a b hb).diffCoeff = 0 := rfl
+
 @[simp, grind =] lemma deterministic_linDrift (a b : ℝ) (hb : 0 ≤ b) :
     (deterministic a b hb).linDrift = a := rfl
+
 @[simp, grind =] lemma deterministic_immDrift (a b : ℝ) (hb : 0 ≤ b) :
     (deterministic a b hb).immDrift = b := rfl
+
 @[simp, grind =] lemma deterministic_immMeasure (a b : ℝ) (hb : 0 ≤ b) :
     (deterministic a b hb).immMeasure = 0 := rfl
+
 @[simp, grind =] lemma deterministic_branchMeasure (a b : ℝ) (hb : 0 ≤ b) :
     (deterministic a b hb).branchMeasure = 0 := rfl
 
@@ -217,12 +225,16 @@ def cir (c a b : ℝ) (hc : 0 ≤ c) (hb : 0 ≤ b) : CBIParams where
 
 @[simp, grind =] lemma cir_diffCoeff (c a b : ℝ) (hc : 0 ≤ c) (hb : 0 ≤ b) :
     (cir c a b hc hb).diffCoeff = c := rfl
+
 @[simp, grind =] lemma cir_linDrift (c a b : ℝ) (hc : 0 ≤ c) (hb : 0 ≤ b) :
     (cir c a b hc hb).linDrift = a := rfl
+
 @[simp, grind =] lemma cir_immDrift (c a b : ℝ) (hc : 0 ≤ c) (hb : 0 ≤ b) :
     (cir c a b hc hb).immDrift = b := rfl
+
 @[simp, grind =] lemma cir_immMeasure (c a b : ℝ) (hc : 0 ≤ c) (hb : 0 ≤ b) :
     (cir c a b hc hb).immMeasure = 0 := rfl
+
 @[simp, grind =] lemma cir_branchMeasure (c a b : ℝ) (hc : 0 ≤ c) (hb : 0 ≤ b) :
     (cir c a b hc hb).branchMeasure = 0 := rfl
 

@@ -490,9 +490,13 @@ end TauCeti
 namespace lp
 
 private abbrev CubeIdx : Type := Σ p : ℕ × ℕ, (Fin (p.2 + 1) → ℤˣ)
+
 private abbrev CubeSpace : Type := lp (fun p : ℕ × ℕ ↦ PiLp 4 (fun _ : Fin (p.2 + 1) → ℤˣ ↦ ℝ)) 4
+
 private abbrev HilbInf : Type := lp (fun p : ℕ × ℕ ↦ PiLp 2 (fun _ : Fin (p.2 + 1) ↦ ℝ)) 4
+
 private abbrev HilbSeq : Type := lp (fun k : ℕ ↦ PiLp 2 (fun _ : Fin (k + 1) ↦ ℝ)) 4
+
 private abbrev BlockIdx : Type := Σ k : ℕ, Fin (k + 1)
 
 private instance : Infinite CubeIdx :=

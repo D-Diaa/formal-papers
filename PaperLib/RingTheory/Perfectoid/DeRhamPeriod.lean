@@ -338,6 +338,7 @@ theorem fontaineThetaDeRham_of (z : Localization.Away (p : WittVector p (PreTilt
     fontaineThetaDeRham R p (AdicCompletion.of (RingHom.ker (fontaineThetaInvertP R p)) _ z) =
       fontaineThetaInvertP R p z :=
   RingHom.kerLift_mk (fontaineThetaInvertP R p) z
+
 /-- `fontaineThetaDeRham R p` agrees with `fontaineThetaInvertP R p` on `algebraMap`. -/
 @[simp, grind =]
 theorem fontaineThetaDeRham_algebraMap (z : Localization.Away (p : WittVector p (PreTilt R p))) :

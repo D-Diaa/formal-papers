@@ -58,39 +58,50 @@ variable {K : Type*} {Γ₀ : Type*} [Field K] [LinearOrderedCommGroupWithZero �
 
 /-- Closed valuative ball around `a` of radius `γ` with respect to `v`. -/
 def closedBall (v : Valuation K Γ₀) (a : K) (γ : Γ₀) : Set K := {x : K | v (x - a) ≤ γ}
+
 /-- Definition unfolding lemma for `closedBall`. -/
 theorem closedBall_def (v : Valuation K Γ₀) (a : K) (γ : Γ₀) :
     closedBall v a γ = {x : K | v (x - a) ≤ γ} := by rfl
+
 /-- Membership characterization for `closedBall`. -/
 @[simp] theorem mem_closedBall_iff {v : Valuation K Γ₀} {a x : K} {γ : Γ₀} :
     x ∈ closedBall v a γ ↔ v (x - a) ≤ γ := by rfl
+
 /-- Every closed ball contains its center. -/
 theorem center_mem_closedBall (v : Valuation K Γ₀) (a : K) (γ : Γ₀) :
     a ∈ closedBall v a γ := by simp
+
 /-- Every closed ball is nonempty. -/
 theorem closedBall_nonempty (v : Valuation K Γ₀) (a : K) (γ : Γ₀) :
     (closedBall v a γ).Nonempty := ⟨a, center_mem_closedBall v a γ⟩
+
 /-- A closed ball of radius `0` is a singleton. -/
 @[simp] theorem closedBall_zero_eq_singleton (v : Valuation K Γ₀) (a : K) :
     closedBall v a 0 = {a} := by ext x; simp [sub_eq_zero]
 
 /-- Open valuative ball around `a` of radius `γ` with respect to `v`. -/
 def openBall (v : Valuation K Γ₀) (a : K) (γ : Γ₀) : Set K := {x : K | v (x - a) < γ}
+
 /-- Definition unfolding lemma for `openBall`. -/
 theorem openBall_def (v : Valuation K Γ₀) (a : K) (γ : Γ₀) :
     openBall v a γ = {x : K | v (x - a) < γ} := by rfl
+
 /-- Membership characterization for `openBall`. -/
 @[simp] theorem mem_openBall_iff {v : Valuation K Γ₀} {a x : K} {γ : Γ₀} :
     x ∈ openBall v a γ ↔ v (x - a) < γ := by rfl
+
 /-- An open ball of positive radius contains its center. -/
 theorem center_mem_openBall (v : Valuation K Γ₀) (a : K) {γ : Γ₀} (hγ : 0 < γ) :
     a ∈ openBall v a γ := by simpa using hγ
+
 /-- An open ball of positive radius is nonempty. -/
 theorem openBall_nonempty (v : Valuation K Γ₀) (a : K) {γ : Γ₀} (hγ : 0 < γ) :
     (openBall v a γ).Nonempty := ⟨a, center_mem_openBall v a hγ⟩
+
 /-- An open ball of radius `0` is empty. -/
 @[simp] theorem openBall_zero_eq_empty (v : Valuation K Γ₀) (a : K) :
     openBall v a 0 = ∅ := by ext x; simp
+
 /-- Every open ball is contained in the closed ball of the same center and radius. -/
 theorem openBall_subset_closedBall (v : Valuation K Γ₀) (a : K) (γ : Γ₀) :
     openBall v a γ ⊆ closedBall v a γ := fun _ hx ↦ le_of_lt hx
@@ -112,22 +123,28 @@ closed balls `closedBall v a γ`, and positive-radius open balls `openBall v a �
 def IsValuativeBall (v : Valuation K Γ₀) (S : Set K) : Prop :=
   S = Set.univ ∨ (∃ a : K, S = {a}) ∨ (∃ (a : K) (γ : Γ₀), S = closedBall v a γ) ∨
     (∃ (a : K) (γ : Γ₀), 0 < γ ∧ S = openBall v a γ)
+
 /-- Definition unfolding lemma for `IsValuativeBall`. -/
 theorem isValuativeBall_def (v : Valuation K Γ₀) (S : Set K) :
     IsValuativeBall v S = (S = Set.univ ∨ (∃ a : K, S = {a}) ∨
       (∃ (a : K) (γ : Γ₀), S = closedBall v a γ) ∨
       (∃ (a : K) (γ : Γ₀), 0 < γ ∧ S = openBall v a γ)) := by rfl
+
 /-- `Set.univ` is a valuative ball. -/
 @[simp] theorem isValuativeBall_univ (v : Valuation K Γ₀) : IsValuativeBall v Set.univ := Or.inl rfl
+
 /-- Singletons `{a}` are valuative balls. -/
 @[simp] theorem isValuativeBall_singleton (v : Valuation K Γ₀) (a : K) : IsValuativeBall v {a} :=
   Or.inr (Or.inl ⟨a, rfl⟩)
+
 /-- Closed balls are valuative balls. -/
 @[simp] theorem isValuativeBall_closedBall (v : Valuation K Γ₀) (a : K) (γ : Γ₀) :
     IsValuativeBall v (closedBall v a γ) := Or.inr (Or.inr (Or.inl ⟨a, γ, rfl⟩))
+
 /-- Positive-radius open balls are valuative balls. -/
 theorem isValuativeBall_openBall (v : Valuation K Γ₀) (a : K) {γ : Γ₀} (hγ : 0 < γ) :
     IsValuativeBall v (openBall v a γ) := Or.inr (Or.inr (Or.inr ⟨a, γ, hγ, rfl⟩))
+
 /-- Every valuative ball is nonempty. -/
 theorem IsValuativeBall.nonempty {v : Valuation K Γ₀} {S : Set K} (hS : IsValuativeBall v S) :
     S.Nonempty := by
@@ -189,12 +206,14 @@ def NoFiniteProperSubballCover (v : Valuation K Γ₀) : Prop :=
   ∀ (B : Set K), IsValuativeBall v B →
     ∀ (ℋ : Finset (Set K)), (∀ H ∈ ℋ, IsValuativeBall v H) →
       (∀ H ∈ ℋ, H ⊂ B) → ¬ (B ⊆ ⋃ H ∈ ℋ, H)
+
 /-- Definition unfolding lemma for `NoFiniteProperSubballCover`. -/
 theorem noFiniteProperSubballCover_def (v : Valuation K Γ₀) :
     NoFiniteProperSubballCover v =
       (∀ (B : Set K), IsValuativeBall v B →
         ∀ (ℋ : Finset (Set K)), (∀ H ∈ ℋ, IsValuativeBall v H) →
           (∀ H ∈ ℋ, H ⊂ B) → ¬ (B ⊆ ⋃ H ∈ ℋ, H)) := by rfl
+
 /-- Pointwise existence form of `NoFiniteProperSubballCover`. -/
 theorem noFiniteProperSubballCover_iff_exists_notMem (v : Valuation K Γ₀) :
     NoFiniteProperSubballCover v ↔
@@ -401,23 +420,29 @@ structure ValuedSwissCheese (v : Valuation K Γ₀) where
 theorem valuedSwissCheese_ext_iff {v : Valuation K Γ₀} {S₁ S₂ : ValuedSwissCheese v} :
     S₁ = S₂ ↔ S₁.outer = S₂.outer ∧ S₁.holes = S₂.holes :=
   ⟨fun h ↦ by subst h; exact ⟨rfl, rfl⟩, fun ⟨ho, hh⟩ ↦ ValuedSwissCheese.ext ho hh⟩
+
 /-- Underlying subset of `K` represented by a `ValuedSwissCheese`. -/
 def ValuedSwissCheese.toSet {v : Valuation K Γ₀} (S : ValuedSwissCheese v) : Set K :=
   S.outer \ ⋃ H ∈ S.holes, H
+
 /-- Unfolding lemma for `ValuedSwissCheese.toSet`. -/
 theorem ValuedSwissCheese.toSet_def {v : Valuation K Γ₀} (S : ValuedSwissCheese v) :
     S.toSet = S.outer \ ⋃ H ∈ S.holes, H := by rfl
+
 /-- Membership characterization for `ValuedSwissCheese.toSet`. -/
 @[simp] theorem ValuedSwissCheese.mem_toSet_iff {v : Valuation K Γ₀} {S : ValuedSwissCheese v}
     {x : K} : x ∈ S.toSet ↔ x ∈ S.outer ∧ ∀ H ∈ S.holes, x ∉ H := by
   simp [ValuedSwissCheese.toSet_def]
+
 /-- A Swiss cheese is a subset of its outer ball. -/
 theorem ValuedSwissCheese.toSet_subset_outer {v : Valuation K Γ₀} (S : ValuedSwissCheese v) :
     S.toSet ⊆ S.outer := fun _ hx ↦ (ValuedSwissCheese.mem_toSet_iff.mp hx).1
+
 /-- Every hole of a Swiss cheese is disjoint from `S.toSet`. -/
 theorem ValuedSwissCheese.hole_disjoint_toSet {v : Valuation K Γ₀} (S : ValuedSwissCheese v)
     {H : Set K} (hH : H ∈ S.holes) : Disjoint H S.toSet :=
   Set.disjoint_left.mpr fun _ hxH hxS ↦ (ValuedSwissCheese.mem_toSet_iff.mp hxS).2 H hH hxH
+
 /-- Under the non-covering property, every `ValuedSwissCheese` is nonempty. -/
 theorem ValuedSwissCheese.toSet_nonempty {v : Valuation K Γ₀}
     (hnc : NoFiniteProperSubballCover v) (S : ValuedSwissCheese v) : S.toSet.Nonempty :=
@@ -429,10 +454,13 @@ def ValuedSwissCheese.ofBall {v : Valuation K Γ₀} (B : Set K) (hB : IsValuati
     ValuedSwissCheese v :=
   { outer := B, outer_isBall := hB, holes := ∅,
     holes_isBall := by simp, holes_ssubset := by simp, holes_pairwiseDisjoint := by simp }
+
 @[simp] theorem ValuedSwissCheese.outer_ofBall {v : Valuation K Γ₀} {B : Set K}
     (hB : IsValuativeBall v B) : (ValuedSwissCheese.ofBall B hB).outer = B := by rfl
+
 @[simp] theorem ValuedSwissCheese.holes_ofBall {v : Valuation K Γ₀} {B : Set K}
     (hB : IsValuativeBall v B) : (ValuedSwissCheese.ofBall B hB).holes = ∅ := by rfl
+
 @[simp] theorem ValuedSwissCheese.toSet_ofBall {v : Valuation K Γ₀} {B : Set K}
     (hB : IsValuativeBall v B) : (ValuedSwissCheese.ofBall B hB).toSet = B := by ext x; simp
 
@@ -443,29 +471,36 @@ inductive IsBallBoolComb (v : Valuation K Γ₀) : Set K → Prop
   | compl {E : Set K} : IsBallBoolComb v E → IsBallBoolComb v Eᶜ
   | union {E₁ E₂ : Set K} : IsBallBoolComb v E₁ → IsBallBoolComb v E₂ →
       IsBallBoolComb v (E₁ ∪ E₂)
+
 /-- `Set.univ` lies in `IsBallBoolComb`. -/
 @[simp] theorem isBallBoolComb_univ (v : Valuation K Γ₀) : IsBallBoolComb v Set.univ :=
   IsBallBoolComb.ball (isValuativeBall_univ v)
+
 /-- Singletons lie in `IsBallBoolComb`. -/
 @[simp] theorem isBallBoolComb_singleton (v : Valuation K Γ₀) (a : K) : IsBallBoolComb v {a} :=
   IsBallBoolComb.ball (isValuativeBall_singleton v a)
+
 /-- Closed balls lie in `IsBallBoolComb`. -/
 @[simp] theorem isBallBoolComb_closedBall (v : Valuation K Γ₀) (a : K) (γ : Γ₀) :
     IsBallBoolComb v (closedBall v a γ) := IsBallBoolComb.ball (isValuativeBall_closedBall v a γ)
+
 /-- All open balls lie in `IsBallBoolComb` (including `γ = 0`, which is empty). -/
 @[simp] theorem isBallBoolComb_openBall (v : Valuation K Γ₀) (a : K) (γ : Γ₀) :
     IsBallBoolComb v (openBall v a γ) := by
   rcases eq_or_lt_of_le (zero_le : (0 : Γ₀) ≤ γ) with hγ | hγ
   · rw [← hγ, openBall_zero_eq_empty]; exact IsBallBoolComb.empty
   · exact IsBallBoolComb.ball (isValuativeBall_openBall v a hγ)
+
 /-- `IsBallBoolComb` is closed under intersections. -/
 theorem IsBallBoolComb.inter {v : Valuation K Γ₀} {E₁ E₂ : Set K}
     (h₁ : IsBallBoolComb v E₁) (h₂ : IsBallBoolComb v E₂) : IsBallBoolComb v (E₁ ∩ E₂) :=
   (show E₁ ∩ E₂ = (E₁ᶜ ∪ E₂ᶜ)ᶜ by ext x; simp) ▸ (h₁.compl.union h₂.compl).compl
+
 /-- `IsBallBoolComb` is closed under set differences. -/
 theorem IsBallBoolComb.sdiff {v : Valuation K Γ₀} {E₁ E₂ : Set K}
     (h₁ : IsBallBoolComb v E₁) (h₂ : IsBallBoolComb v E₂) : IsBallBoolComb v (E₁ \ E₂) :=
   h₁.inter h₂.compl
+
 /-- `IsBallBoolComb` is closed under finite unions. -/
 theorem IsBallBoolComb.biUnion {ι : Type*} {v : Valuation K Γ₀} (s : Finset ι)
     {f : ι → Set K} (hf : ∀ i ∈ s, IsBallBoolComb v (f i)) :
@@ -477,12 +512,14 @@ theorem IsBallBoolComb.biUnion {ι : Type*} {v : Valuation K Γ₀} (s : Finset 
     rw [show (⋃ i ∈ insert a s, f i) = f a ∪ ⋃ i ∈ s, f i by ext x; simp [Finset.mem_insert]]
     exact IsBallBoolComb.union (hf a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 /-- `IsBallBoolComb` is closed under finite intersections. -/
 theorem IsBallBoolComb.biInter {ι : Type*} {v : Valuation K Γ₀} (s : Finset ι)
     {f : ι → Set K} (hf : ∀ i ∈ s, IsBallBoolComb v (f i)) :
     IsBallBoolComb v (⋂ i ∈ s, f i) :=
   (show (⋂ i ∈ s, f i) = (⋃ i ∈ s, (f i)ᶜ)ᶜ by ext x; simp) ▸
     (IsBallBoolComb.biUnion s fun i hi ↦ (hf i hi).compl).compl
+
 /-- Every `ValuedSwissCheese` lies in `IsBallBoolComb`. -/
 theorem IsBallBoolComb.swissCheese {v : Valuation K Γ₀} (S : ValuedSwissCheese v) :
     IsBallBoolComb v S.toSet := S.toSet_def ▸ (IsBallBoolComb.ball S.outer_isBall).sdiff
@@ -495,12 +532,14 @@ def IsCanonicalSwissCheeseDecomp (v : Valuation K Γ₀) (E : Set K)
   E = (⋃ S ∈ 𝒞, S.toSet) ∧
     (𝒞 : Set (ValuedSwissCheese v)).Pairwise (fun S₁ S₂ ↦ Disjoint S₁.toSet S₂.toSet) ∧
     ∀ S₁ ∈ 𝒞, ∀ S₂ ∈ 𝒞, S₁.outer ∉ S₂.holes
+
 /-- Unfolding lemma for `IsCanonicalSwissCheeseDecomp`. -/
 theorem isCanonicalSwissCheeseDecomp_def (v : Valuation K Γ₀) (E : Set K)
     (𝒞 : Finset (ValuedSwissCheese v)) :
     IsCanonicalSwissCheeseDecomp v E 𝒞 = (E = (⋃ S ∈ 𝒞, S.toSet) ∧
       (𝒞 : Set (ValuedSwissCheese v)).Pairwise (fun S₁ S₂ ↦ Disjoint S₁.toSet S₂.toSet) ∧
       ∀ S₁ ∈ 𝒞, ∀ S₂ ∈ 𝒞, S₁.outer ∉ S₂.holes) := by rfl
+
 /-- Characterization lemma for `IsCanonicalSwissCheeseDecomp`. -/
 theorem isCanonicalSwissCheeseDecomp_iff {v : Valuation K Γ₀} {E : Set K}
     {𝒞 : Finset (ValuedSwissCheese v)} :
@@ -1259,6 +1298,7 @@ theorem acvfPoly_valLt_mem_ballBoolComb [IsAlgClosed K] (v : Valuation K Γ₀) 
     IsBallBoolComb v {x : K | v (P.eval x) < v (Q.eval x)} :=
   (show ({x : K | v (Q.eval x) ≤ v (P.eval x)})ᶜ = {x : K | v (P.eval x) < v (Q.eval x)} by
     ext x; simp) ▸ (acvfPoly_valLe_mem_ballBoolComb v Q P).compl
+
 /-- **ACVF Univariate $C$-Minimality (`=`)**: over any algebraically closed valued field `(K, v)`,
 `{x : K | v (P.eval x) = v (Q.eval x)}` lies in `IsBallBoolComb v`. -/
 theorem acvfPoly_valEq_mem_ballBoolComb [IsAlgClosed K] (v : Valuation K Γ₀) (P Q : K[X]) :
@@ -1266,6 +1306,7 @@ theorem acvfPoly_valEq_mem_ballBoolComb [IsAlgClosed K] (v : Valuation K Γ₀) 
   (show {x : K | v (P.eval x) ≤ v (Q.eval x)} ∩ {x : K | v (Q.eval x) ≤ v (P.eval x)} =
       {x : K | v (P.eval x) = v (Q.eval x)} by ext x; simp [le_antisymm_iff]) ▸
     (acvfPoly_valLe_mem_ballBoolComb v P Q).inter (acvfPoly_valLe_mem_ballBoolComb v Q P)
+
 /-- **ACVF Polynomial Swiss-Cheese Decomposition (`≤`)**: every set
 `{x : K | v (P.eval x) ≤ v (Q.eval x)}` over an algebraically closed valued field admits a unique
 canonical Swiss-cheese decomposition. -/
@@ -1273,6 +1314,7 @@ theorem acvfPoly_valLe_canonicalSwissCheese_decomp [IsAlgClosed K] (v : Valuatio
     (P Q : K[X]) : ∃! 𝒞 : Finset (ValuedSwissCheese v),
       IsCanonicalSwissCheeseDecomp v {x : K | v (P.eval x) ≤ v (Q.eval x)} 𝒞 :=
   hollyTheorem_canonicalSwissCheese_decomp_of_isAlgClosed v (acvfPoly_valLe_mem_ballBoolComb v P Q)
+
 /-- **ACVF Polynomial Swiss-Cheese Decomposition (`<`)**: every set
 `{x : K | v (P.eval x) < v (Q.eval x)}` over an algebraically closed valued field admits a unique
 canonical Swiss-cheese decomposition. -/
@@ -1280,6 +1322,7 @@ theorem acvfPoly_valLt_canonicalSwissCheese_decomp [IsAlgClosed K] (v : Valuatio
     (P Q : K[X]) : ∃! 𝒞 : Finset (ValuedSwissCheese v),
       IsCanonicalSwissCheeseDecomp v {x : K | v (P.eval x) < v (Q.eval x)} 𝒞 :=
   hollyTheorem_canonicalSwissCheese_decomp_of_isAlgClosed v (acvfPoly_valLt_mem_ballBoolComb v P Q)
+
 /-- **ACVF Polynomial Swiss-Cheese Decomposition (`=`)**: every set
 `{x : K | v (P.eval x) = v (Q.eval x)}` over an algebraically closed valued field admits a unique
 canonical Swiss-cheese decomposition. -/

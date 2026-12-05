@@ -387,9 +387,13 @@ instance instNormedSpace : NormedSpace ℝ (ExtrapolationPre S) where
     rw [map_smul, norm_smul]
 
 @[simp] theorem toBase_zero : (0 : ExtrapolationPre S).toBase = 0 := rfl
+
 @[simp] theorem toBase_add (x y : ExtrapolationPre S) : (x + y).toBase = x.toBase + y.toBase := rfl
+
 @[simp] theorem toBase_neg (x : ExtrapolationPre S) : (-x).toBase = -x.toBase := rfl
+
 @[simp] theorem toBase_sub (x y : ExtrapolationPre S) : (x - y).toBase = x.toBase - y.toBase := rfl
+
 @[simp] theorem toBase_smul (c : ℝ) (x : ExtrapolationPre S) :
     (c • x).toBase = c • x.toBase := rfl
 

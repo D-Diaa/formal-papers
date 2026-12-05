@@ -106,10 +106,13 @@ section ConesAndPolytopes
 variable {d : ℕ}
 
 private def intToReal (u : Fin d → ℤ) : Fin d → ℝ := fun i ↦ (u i : ℝ)
+
 private def intToRat (u : Fin d → ℤ) : Fin d → ℚ := fun i ↦ (u i : ℚ)
+
 private def ratToReal (r : Fin d → ℚ) : Fin d → ℝ := fun i ↦ (r i : ℝ)
 
 private lemma intToReal_zero : intToReal (0 : Fin d → ℤ) = 0 := by ext i; simp [intToReal]
+
 private lemma intToReal_add (u v : Fin d → ℤ) :
     intToReal (u + v) = intToReal u + intToReal v := by ext i; simp [intToReal]
 
@@ -361,7 +364,9 @@ section PrimitiveFacets
 variable {d : ℕ}
 
 private def dotInt (a w : Fin d → ℤ) : ℤ := ∑ i : Fin d, a i * w i
+
 private def dotRat (a : Fin d → ℤ) (r : Fin d → ℚ) : ℚ := ∑ i : Fin d, (a i : ℚ) * r i
+
 private def dotReal (a : Fin d → ℤ) (x : Fin d → ℝ) : ℝ := ∑ i : Fin d, (a i : ℝ) * x i
 
 private lemma dotReal_add (a : Fin d → ℤ) (x y : Fin d → ℝ) :

@@ -318,9 +318,12 @@ namespace IsShiftedRealSectorial
 variable {A : X →ₗ.[ℝ] X} {a ω : ℝ}
 
 lemma nonneg (hA : A.IsShiftedRealSectorial a ω) : 0 ≤ ω := hA.2.2.nonneg
+
 lemma lt_pi_div_two (hA : A.IsShiftedRealSectorial a ω) : ω < Real.pi / 2 := hA.1
+
 lemma zero_mem_resolventSet (hA : A.IsShiftedRealSectorial a ω) :
     (0 : ℂ) ∈ (A.complexify.subScalar (-(a : ℂ))).resolventSet := hA.2.1
+
 lemma isSectorialOfAngle (hA : A.IsShiftedRealSectorial a ω) :
     (A.complexify.subScalar (-(a : ℂ))).IsSectorialOfAngle ω := hA.2.2
 

@@ -475,14 +475,19 @@ variable [Ring R] [PartialOrder R] [StarRing R] [AddLeftMono R]
 
 theorem PosSemidef.marginalAB [Fintype γ] {ρ : Matrix (α × β × γ) (α × β × γ) R}
     (hρ : ρ.PosSemidef) : ρ.marginalAB.PosSemidef := (hρ.submatrix _).partialTraceRight
+
 theorem PosSemidef.marginalAC [Fintype β] {ρ : Matrix (α × β × γ) (α × β × γ) R}
     (hρ : ρ.PosSemidef) : ρ.marginalAC.PosSemidef := (hρ.submatrix _).partialTraceRight
+
 theorem PosSemidef.marginalBC [Fintype α] {ρ : Matrix (α × β × γ) (α × β × γ) R}
     (hρ : ρ.PosSemidef) : ρ.marginalBC.PosSemidef := hρ.partialTraceLeft
+
 theorem PosSemidef.marginalA [Fintype β] [Fintype γ] {ρ : Matrix (α × β × γ) (α × β × γ) R}
     (hρ : ρ.PosSemidef) : ρ.marginalA.PosSemidef := hρ.partialTraceRight
+
 theorem PosSemidef.marginalB [Fintype α] [Fintype γ] {ρ : Matrix (α × β × γ) (α × β × γ) R}
     (hρ : ρ.PosSemidef) : ρ.marginalB.PosSemidef := hρ.partialTraceLeft.partialTraceRight
+
 theorem PosSemidef.marginalC [Fintype α] [Fintype β] {ρ : Matrix (α × β × γ) (α × β × γ) R}
     (hρ : ρ.PosSemidef) : ρ.marginalC.PosSemidef := hρ.partialTraceLeft.partialTraceLeft
 
@@ -495,18 +500,23 @@ variable [RCLike 𝕜] [Fintype α] [Fintype β] [Fintype γ]
 theorem IsDensityMatrix.marginalAB {ρ : Matrix (α × β × γ) (α × β × γ) 𝕜}
     (hρ : ρ.IsDensityMatrix) : ρ.marginalAB.IsDensityMatrix :=
   isDensityMatrix_iff.mpr ⟨hρ.posSemidef.marginalAB, (trace_marginalAB ρ).trans hρ.trace⟩
+
 theorem IsDensityMatrix.marginalAC {ρ : Matrix (α × β × γ) (α × β × γ) 𝕜}
     (hρ : ρ.IsDensityMatrix) : ρ.marginalAC.IsDensityMatrix :=
   isDensityMatrix_iff.mpr ⟨hρ.posSemidef.marginalAC, (trace_marginalAC ρ).trans hρ.trace⟩
+
 theorem IsDensityMatrix.marginalBC {ρ : Matrix (α × β × γ) (α × β × γ) 𝕜}
     (hρ : ρ.IsDensityMatrix) : ρ.marginalBC.IsDensityMatrix :=
   isDensityMatrix_iff.mpr ⟨hρ.posSemidef.marginalBC, (trace_marginalBC ρ).trans hρ.trace⟩
+
 theorem IsDensityMatrix.marginalA {ρ : Matrix (α × β × γ) (α × β × γ) 𝕜}
     (hρ : ρ.IsDensityMatrix) : ρ.marginalA.IsDensityMatrix :=
   isDensityMatrix_iff.mpr ⟨hρ.posSemidef.marginalA, (trace_marginalA ρ).trans hρ.trace⟩
+
 theorem IsDensityMatrix.marginalB {ρ : Matrix (α × β × γ) (α × β × γ) 𝕜}
     (hρ : ρ.IsDensityMatrix) : ρ.marginalB.IsDensityMatrix :=
   isDensityMatrix_iff.mpr ⟨hρ.posSemidef.marginalB, (trace_marginalB ρ).trans hρ.trace⟩
+
 theorem IsDensityMatrix.marginalC {ρ : Matrix (α × β × γ) (α × β × γ) 𝕜}
     (hρ : ρ.IsDensityMatrix) : ρ.marginalC.IsDensityMatrix :=
   isDensityMatrix_iff.mpr ⟨hρ.posSemidef.marginalC, (trace_marginalC ρ).trans hρ.trace⟩

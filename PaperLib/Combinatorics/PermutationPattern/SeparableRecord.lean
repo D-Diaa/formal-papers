@@ -96,6 +96,7 @@ open _root_.PatternPerm
 /-- Number `c(S_n^sep, stat; k)` of separable permutations `π` of size `n` with `stat π = k`. -/
 @[expose] def sepStatCount (stat : PatternPerm → ℕ) (n k : ℕ) : ℕ :=
   ((separablePermsOfSize n).filter (fun π ↦ stat π = k)).card
+
 theorem sepStatCount_def (stat : PatternPerm → ℕ) (n k : ℕ) :
     sepStatCount stat n k = ((separablePermsOfSize n).filter (fun π ↦ stat π = k)).card := rfl
 
@@ -103,6 +104,7 @@ theorem sepStatCount_def (stat : PatternPerm → ℕ) (n k : ℕ) :
 `stat π = k`. -/
 @[expose] def irrSepStatCount (stat : PatternPerm → ℕ) (n k : ℕ) : ℕ :=
   ((irrSeparablePermsOfSize n).filter (fun π ↦ stat π = k)).card
+
 theorem irrSepStatCount_def (stat : PatternPerm → ℕ) (n k : ℕ) :
     irrSepStatCount stat n k =
       ((irrSeparablePermsOfSize n).filter (fun π ↦ stat π = k)).card := rfl
@@ -111,6 +113,7 @@ theorem irrSepStatCount_def (stat : PatternPerm → ℕ) (n k : ℕ) :
 `stat π = k`. -/
 @[expose] def redSepStatCount (stat : PatternPerm → ℕ) (n k : ℕ) : ℕ :=
   ((redSeparablePermsOfSize n).filter (fun π ↦ stat π = k)).card
+
 theorem redSepStatCount_def (stat : PatternPerm → ℕ) (n k : ℕ) :
     redSepStatCount stat n k =
       ((redSeparablePermsOfSize n).filter (fun π ↦ stat π = k)).card := rfl

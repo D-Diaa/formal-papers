@@ -145,6 +145,7 @@ def IsSparseMomentFeasible (k : ℕ) (I : ι → Finset σ) {J : ι → Type*}
   (∀ a j, (localizingMatrix (k - polyHalfDegree (g a j)) (g a j) (L a)).PosSemidef) ∧
   (∀ a, L a 1 = 1) ∧ (∀ a b (p_a : MvPolynomial (I a) ℝ) (p_b : MvPolynomial (I b) ℝ),
     p_a.totalDegree ≤ 2 * k → cliqueLift I a p_a = cliqueLift I b p_b → L a p_a = L b p_b)
+
 theorem isSparseMomentFeasible_def (k : ℕ) (I : ι → Finset σ) {J : ι → Type*}
     (g : ∀ a, J a → MvPolynomial (I a) ℝ) (L : ∀ a, MvPolynomial (I a) ℝ →ₗ[ℝ] ℝ) :
     IsSparseMomentFeasible k I g L =
@@ -153,6 +154,7 @@ theorem isSparseMomentFeasible_def (k : ℕ) (I : ι → Finset σ) {J : ι → 
        (∀ a, L a 1 = 1) ∧ (∀ a b (p_a : MvPolynomial (I a) ℝ) (p_b : MvPolynomial (I b) ℝ),
          p_a.totalDegree ≤ 2 * k → cliqueLift I a p_a = cliqueLift I b p_b →
            L a p_a = L b p_b)) := rfl
+
 @[simp, grind =] theorem isSparseMomentFeasible_iff {k : ℕ} {I : ι → Finset σ}
     {J : ι → Type*} {g : ∀ a, J a → MvPolynomial (I a) ℝ}
     {L : ∀ a, MvPolynomial (I a) ℝ →ₗ[ℝ] ℝ} : IsSparseMomentFeasible k I g L ↔
@@ -168,6 +170,7 @@ noncomputable def sparseMomentVal [Fintype ι] (k : ℕ) (I : ι → Finset σ)
     (f_a : ∀ a, MvPolynomial (I a) ℝ) : ℝ :=
   sInf {r : ℝ | ∃ L : ∀ a, MvPolynomial (I a) ℝ →ₗ[ℝ] ℝ,
     IsSparseMomentFeasible k I g L ∧ r = ∑ a, L a (f_a a)}
+
 theorem sparseMomentVal_def [Fintype ι] (k : ℕ) (I : ι → Finset σ) {J : ι → Type*}
     (g : ∀ a, J a → MvPolynomial (I a) ℝ) (f_a : ∀ a, MvPolynomial (I a) ℝ) :
     sparseMomentVal k I g f_a = sInf {r : ℝ | ∃ L : ∀ a, MvPolynomial (I a) ℝ →ₗ[ℝ] ℝ,
@@ -180,11 +183,13 @@ def IsSparseSOSFeasible [Fintype ι] {J : ι → Type*} [∀ a, Fintype (J a)] (
   ∃ p : ∀ a, MvPolynomial (I a) ℝ,
     (∀ a, MvPolynomial.MemTruncatedQuadraticModule (2 * k) (g a) (p a)) ∧
     ∑ a, cliqueLift I a (f_a a) - C lam = ∑ a, cliqueLift I a (p a)
+
 theorem isSparseSOSFeasible_def [Fintype ι] {J : ι → Type*} [∀ a, Fintype (J a)] (k : ℕ)
     (I : ι → Finset σ) (g : ∀ a, J a → MvPolynomial (I a) ℝ) (f_a : ∀ a, MvPolynomial (I a) ℝ)
     (lam : ℝ) : IsSparseSOSFeasible k I g f_a lam = (∃ p : ∀ a, MvPolynomial (I a) ℝ,
       (∀ a, MvPolynomial.MemTruncatedQuadraticModule (2 * k) (g a) (p a)) ∧
       ∑ a, cliqueLift I a (f_a a) - C lam = ∑ a, cliqueLift I a (p a)) := rfl
+
 @[simp, grind =] theorem isSparseSOSFeasible_iff [Fintype ι] {J : ι → Type*} [∀ a, Fintype (J a)]
     {k : ℕ} {I : ι → Finset σ} {g : ∀ a, J a → MvPolynomial (I a) ℝ}
     {f_a : ∀ a, MvPolynomial (I a) ℝ} {lam : ℝ} : IsSparseSOSFeasible k I g f_a lam ↔
@@ -216,6 +221,7 @@ theorem isSparseSOSFeasible_iff_boundedDegreeSOS [Fintype ι] {J : ι → Type*}
 noncomputable def sparseSOSVal [Fintype ι] {J : ι → Type*} [∀ a, Fintype (J a)] (k : ℕ)
     (I : ι → Finset σ) (g : ∀ a, J a → MvPolynomial (I a) ℝ) (f_a : ∀ a, MvPolynomial (I a) ℝ) :
     ℝ := sSup {lam : ℝ | IsSparseSOSFeasible k I g f_a lam}
+
 theorem sparseSOSVal_def [Fintype ι] {J : ι → Type*} [∀ a, Fintype (J a)] (k : ℕ)
     (I : ι → Finset σ) (g : ∀ a, J a → MvPolynomial (I a) ℝ) (f_a : ∀ a, MvPolynomial (I a) ℝ) :
     sparseSOSVal k I g f_a = sSup {lam : ℝ | IsSparseSOSFeasible k I g f_a lam} := rfl
@@ -224,6 +230,7 @@ theorem sparseSOSVal_def [Fintype ι] {J : ι → Type*} [∀ a, Fintype (J a)] 
 noncomputable def sparseOptVal [Fintype ι] (I : ι → Finset σ) {J : ι → Type*}
     (g : ∀ a, J a → MvPolynomial (I a) ℝ) (f_a : ∀ a, MvPolynomial (I a) ℝ) : ℝ :=
   sInf {r : ℝ | ∃ x ∈ sparseFeasible I g, r = eval x (∑ a, cliqueLift I a (f_a a))}
+
 theorem sparseOptVal_def [Fintype ι] (I : ι → Finset σ) {J : ι → Type*}
     (g : ∀ a, J a → MvPolynomial (I a) ℝ) (f_a : ∀ a, MvPolynomial (I a) ℝ) : sparseOptVal I g f_a =
       sInf {r : ℝ | ∃ x ∈ sparseFeasible I g, r = eval x (∑ a, cliqueLift I a (f_a a))} := rfl
@@ -234,11 +241,13 @@ def IsSparseEqMomentFeasible (k : ℕ) (I : ι → Finset σ) {J H : ι → Type
     (L : ∀ a, MvPolynomial (I a) ℝ →ₗ[ℝ] ℝ) : Prop :=
   IsSparseMomentFeasible k I g L ∧ ∀ a e (p : MvPolynomial (I a) ℝ),
     p.totalDegree + (h a e).totalDegree ≤ 2 * k → L a (p * h a e) = 0
+
 theorem isSparseEqMomentFeasible_def (k : ℕ) (I : ι → Finset σ) {J H : ι → Type*}
     (g : ∀ a, J a → MvPolynomial (I a) ℝ) (h : ∀ a, H a → MvPolynomial (I a) ℝ)
     (L : ∀ a, MvPolynomial (I a) ℝ →ₗ[ℝ] ℝ) : IsSparseEqMomentFeasible k I g h L =
       (IsSparseMomentFeasible k I g L ∧ ∀ a e (p : MvPolynomial (I a) ℝ),
         p.totalDegree + (h a e).totalDegree ≤ 2 * k → L a (p * h a e) = 0) := rfl
+
 @[simp, grind =] theorem isSparseEqMomentFeasible_iff {k : ℕ} {I : ι → Finset σ}
     {J H : ι → Type*} {g : ∀ a, J a → MvPolynomial (I a) ℝ}
     {h : ∀ a, H a → MvPolynomial (I a) ℝ} {L : ∀ a, MvPolynomial (I a) ℝ →ₗ[ℝ] ℝ} :
@@ -252,6 +261,7 @@ noncomputable def sparseEqMomentVal [Fintype ι] (k : ℕ) (I : ι → Finset σ
     (h : ∀ a, H a → MvPolynomial (I a) ℝ) (f_a : ∀ a, MvPolynomial (I a) ℝ) : ℝ :=
   sInf {r : ℝ | ∃ L : ∀ a, MvPolynomial (I a) ℝ →ₗ[ℝ] ℝ,
     IsSparseEqMomentFeasible k I g h L ∧ r = ∑ a, L a (f_a a)}
+
 theorem sparseEqMomentVal_def [Fintype ι] (k : ℕ) (I : ι → Finset σ) {J H : ι → Type*}
     (g : ∀ a, J a → MvPolynomial (I a) ℝ) (h : ∀ a, H a → MvPolynomial (I a) ℝ)
     (f_a : ∀ a, MvPolynomial (I a) ℝ) : sparseEqMomentVal k I g h f_a =
@@ -266,6 +276,7 @@ def IsSparseEqSOSFeasible [Fintype ι] {J H : ι → Type*} [∀ a, Fintype (J a
     (∀ a, MvPolynomial.MemTruncatedQuadraticModule (2 * k) (g a) (p a)) ∧
     (∀ a e, (τ a e * h a e).totalDegree ≤ 2 * k) ∧
     ∑ a, cliqueLift I a (f_a a) - C lam = ∑ a, cliqueLift I a (p a + ∑ e, τ a e * h a e)
+
 theorem isSparseEqSOSFeasible_def [Fintype ι] {J H : ι → Type*} [∀ a, Fintype (J a)]
     [∀ a, Fintype (H a)] (k : ℕ) (I : ι → Finset σ) (g : ∀ a, J a → MvPolynomial (I a) ℝ)
     (h : ∀ a, H a → MvPolynomial (I a) ℝ) (f_a : ∀ a, MvPolynomial (I a) ℝ) (lam : ℝ) :
@@ -274,6 +285,7 @@ theorem isSparseEqSOSFeasible_def [Fintype ι] {J H : ι → Type*} [∀ a, Fint
       (∀ a, MvPolynomial.MemTruncatedQuadraticModule (2 * k) (g a) (p a)) ∧
       (∀ a e, (τ a e * h a e).totalDegree ≤ 2 * k) ∧
       ∑ a, cliqueLift I a (f_a a) - C lam = ∑ a, cliqueLift I a (p a + ∑ e, τ a e * h a e)) := rfl
+
 @[simp, grind =] theorem isSparseEqSOSFeasible_iff [Fintype ι] {J H : ι → Type*}
     [∀ a, Fintype (J a)] [∀ a, Fintype (H a)] {k : ℕ} {I : ι → Finset σ}
     {g : ∀ a, J a → MvPolynomial (I a) ℝ} {h : ∀ a, H a → MvPolynomial (I a) ℝ}
@@ -289,6 +301,7 @@ noncomputable def sparseEqSOSVal [Fintype ι] {J H : ι → Type*} [∀ a, Finty
     [∀ a, Fintype (H a)] (k : ℕ) (I : ι → Finset σ) (g : ∀ a, J a → MvPolynomial (I a) ℝ)
     (h : ∀ a, H a → MvPolynomial (I a) ℝ) (f_a : ∀ a, MvPolynomial (I a) ℝ) : ℝ :=
   sSup {lam : ℝ | IsSparseEqSOSFeasible k I g h f_a lam}
+
 theorem sparseEqSOSVal_def [Fintype ι] {J H : ι → Type*} [∀ a, Fintype (J a)] [∀ a, Fintype (H a)]
     (k : ℕ) (I : ι → Finset σ) (g : ∀ a, J a → MvPolynomial (I a) ℝ)
     (h : ∀ a, H a → MvPolynomial (I a) ℝ) (f_a : ∀ a, MvPolynomial (I a) ℝ) :
@@ -299,6 +312,7 @@ noncomputable def sparseEqOptVal [Fintype ι] (I : ι → Finset σ) {J H : ι �
     (g : ∀ a, J a → MvPolynomial (I a) ℝ) (h : ∀ a, H a → MvPolynomial (I a) ℝ)
     (f_a : ∀ a, MvPolynomial (I a) ℝ) : ℝ :=
   sInf {r : ℝ | ∃ x ∈ sparseEqFeasible I g h, r = eval x (∑ a, cliqueLift I a (f_a a))}
+
 theorem sparseEqOptVal_def [Fintype ι] (I : ι → Finset σ) {J H : ι → Type*}
     (g : ∀ a, J a → MvPolynomial (I a) ℝ) (h : ∀ a, H a → MvPolynomial (I a) ℝ)
     (f_a : ∀ a, MvPolynomial (I a) ℝ) : sparseEqOptVal I g h f_a =

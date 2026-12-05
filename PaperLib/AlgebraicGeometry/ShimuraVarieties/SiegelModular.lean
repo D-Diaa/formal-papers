@@ -47,19 +47,25 @@ namespace Matrix
 
 private lemma map_ofReal_add {m n : Type*} (M N : Matrix m n ℝ) :
     (M + N).map Complex.ofReal = M.map Complex.ofReal + N.map Complex.ofReal := by ext; simp
+
 private lemma map_ofReal_sub {m n : Type*} (M N : Matrix m n ℝ) :
     (M - N).map Complex.ofReal = M.map Complex.ofReal - N.map Complex.ofReal := by ext; simp
+
 private lemma map_ofReal_zero {m n : Type*} :
     (0 : Matrix m n ℝ).map Complex.ofReal = (0 : Matrix m n ℂ) := by ext; simp
+
 private lemma map_ofReal_one {I : Type*} [DecidableEq I] :
     (1 : Matrix I I ℝ).map Complex.ofReal = (1 : Matrix I I ℂ) := by
   ext i j; rcases eq_or_ne i j with rfl | hij; · simp
   · simp [hij]
+
 private lemma map_ofReal_mul {m n p : Type*} [Fintype n] (M : Matrix m n ℝ) (N : Matrix n p ℝ) :
     (M * N).map Complex.ofReal = M.map Complex.ofReal * N.map Complex.ofReal := by
   ext; simp [Matrix.mul_apply]
+
 private lemma conjTranspose_map_ofReal {m n : Type*} (M : Matrix m n ℝ) :
     (M.map Complex.ofReal)ᴴ = (M.map Complex.ofReal)ᵀ := by ext; simp
+
 private lemma matrix_sub_map_conj {m n : Type*} (M : Matrix m n ℂ) :
     M - M.map (starRingEnd ℂ) = (2 * Complex.I) • (M.map Complex.im).map Complex.ofReal := by
   ext i j; apply Complex.ext; · simp
@@ -99,12 +105,14 @@ private lemma fromBlocks_mul_toBlocks (g₁ g₂ : Matrix (I ⊕ I) (I ⊕ I) �
       (g₁.toBlocks₂₁ * g₂.toBlocks₁₁ + g₁.toBlocks₂₂ * g₂.toBlocks₂₁)
       (g₁.toBlocks₂₁ * g₂.toBlocks₁₂ + g₁.toBlocks₂₂ * g₂.toBlocks₂₂) := by
   conv_lhs => rw [← g₁.fromBlocks_toBlocks, ← g₂.fromBlocks_toBlocks, fromBlocks_multiply]
+
 private lemma siegelNumer_mul_eq (g₁ g₂ : Matrix (I ⊕ I) (I ⊕ I) ℝ) (τ : Matrix I I ℂ) :
     (g₁ * g₂).siegelNumer τ = g₁.toBlocks₁₁.map Complex.ofReal * g₂.siegelNumer τ +
       g₁.toBlocks₁₂.map Complex.ofReal * g₂.siegelDenom τ := by
   rw [fromBlocks_mul_toBlocks, siegelNumer_fromBlocks, siegelNumer_def, siegelDenom_def,
     map_ofReal_add, map_ofReal_add, map_ofReal_mul, map_ofReal_mul, map_ofReal_mul, map_ofReal_mul]
   noncomm_ring
+
 private lemma siegelDenom_mul_eq (g₁ g₂ : Matrix (I ⊕ I) (I ⊕ I) ℝ) (τ : Matrix I I ℂ) :
     (g₁ * g₂).siegelDenom τ = g₁.toBlocks₂₁.map Complex.ofReal * g₂.siegelNumer τ +
       g₁.toBlocks₂₂.map Complex.ofReal * g₂.siegelDenom τ := by
@@ -129,6 +137,7 @@ private lemma posDef_re_star_dotProduct_pos {Y : Matrix I I ℝ} (hY : Y.PosDef)
       (hY.posSemidef.dotProduct_mulVec_nonneg v)
   · exact add_pos_of_nonneg_of_pos (hY.posSemidef.dotProduct_mulVec_nonneg u)
       (hY.dotProduct_mulVec_pos hv)
+
 private lemma star_dotProduct_conjTranspose_mul_mulVec (P Q : Matrix I I ℂ) (v : I → ℂ) :
     star v ⬝ᵥ ((Pᴴ * Q) *ᵥ v) = star (P *ᵥ v) ⬝ᵥ (Q *ᵥ v) := by
   rw [← mulVec_mulVec, dotProduct_mulVec, ← star_mulVec]
@@ -668,6 +677,7 @@ theorem smul_imagOne_eq_imagOne_iff_transpose_mul_self (g : TauCeti.GLSymplectic
 
 private noncomputable def blocksToComplex (M : Matrix (I ⊕ I) (I ⊕ I) ℝ) : Matrix I I ℂ :=
   M.toBlocks₁₁.map Complex.ofReal + Complex.I • M.toBlocks₂₁.map Complex.ofReal
+
 private lemma realify_blocksToComplex_of_mem_stabilizer {g : TauCeti.GLSymplectic I ℝ}
     (hg : g ∈ MulAction.stabilizer (TauCeti.GLSymplectic I ℝ) (imagOne : SiegelUpperHalfSpace I)) :
     (blocksToComplex ((g : GL (I ⊕ I) ℝ) : Matrix (I ⊕ I) (I ⊕ I) ℝ)).realify =
@@ -763,6 +773,7 @@ variable (I) in
 private noncomputable def glIntEquivAutLattice :
     GL (I ⊕ I) ℤ ≃* (Lattice I ≃ₗ[ℤ] Lattice I) :=
   Matrix.GeneralLinearGroup.toLin.trans (LinearMap.GeneralLinearGroup.generalLinearEquiv ℤ _)
+
 private lemma mem_isometryGroup_riemannForm_iff_glSymplectic (γ : GL (I ⊕ I) ℤ) :
     glIntEquivAutLattice I γ ∈ LinearMap.BilinForm.isometryGroup (riemannForm I) ↔
       γ ∈ GLSymplectic I ℤ := by
@@ -819,6 +830,7 @@ private lemma integralMapToComplex_toLin'_intMatrix (M : Matrix (I ⊕ I) (I ⊕
   rw [hx]; ext k
   simpa only [latticeToComplex_apply, Int.coe_castRingHom] using
     RingHom.map_mulVec (Int.castRingHom ℂ) M x k
+
 private lemma map_int_mulVec_siegelGraphMap (γ : GLSymplectic I ℤ) (τ : Matrix I I ℂ) (v : I → ℂ) :
     (((γ : GL (I ⊕ I) ℤ) : Matrix (I ⊕ I) (I ⊕ I) ℤ).map (Int.castRingHom ℂ)) *ᵥ
         siegelGraphMap τ v =

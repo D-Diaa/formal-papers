@@ -92,8 +92,10 @@ def tribeAllTrue (w : ℕ) (r : Fin (2 ^ w)) (x : TribesIdx w → Bool) : Bool :
 
 lemma tribeAllTrue_def (w : ℕ) (r : Fin (2 ^ w)) (x : TribesIdx w → Bool) :
     tribeAllTrue w r x = decide (∀ c : Fin w, x (r, c) = true) := rfl
+
 @[simp, grind =] lemma tribeAllTrue_eq_true_iff {w : ℕ} {r : Fin (2 ^ w)} {x : TribesIdx w → Bool} :
     tribeAllTrue w r x = true ↔ ∀ c : Fin w, x (r, c) = true := decide_eq_true_iff
+
 lemma tribeAllTrue_eq_false_iff {w : ℕ} {r : Fin (2 ^ w)} {x : TribesIdx w → Bool} :
     tribeAllTrue w r x = false ↔ ∃ c : Fin w, x (r, c) = false := by simp [tribeAllTrue_def]
 
@@ -104,14 +106,18 @@ def tribesBool (w : ℕ) (x : TribesIdx w → Bool) : Bool :=
 
 lemma tribesBool_def (w : ℕ) (x : TribesIdx w → Bool) :
     tribesBool w x = decide (∃ r : Fin (2 ^ w), tribeAllTrue w r x = true) := rfl
+
 lemma tribesBool_eq_true_iff_exists_tribeAllTrue {w : ℕ} {x : TribesIdx w → Bool} :
     tribesBool w x = true ↔ ∃ r : Fin (2 ^ w), tribeAllTrue w r x = true := decide_eq_true_iff
+
 @[simp, grind =] lemma tribesBool_eq_true_iff {w : ℕ} {x : TribesIdx w → Bool} :
     tribesBool w x = true ↔ ∃ r : Fin (2 ^ w), ∀ c : Fin w, x (r, c) = true := by
   simp [tribesBool_def]
+
 lemma tribesBool_eq_false_iff {w : ℕ} {x : TribesIdx w → Bool} :
     tribesBool w x = false ↔ ∀ r : Fin (2 ^ w), tribeAllTrue w r x = false := by
   rw [tribesBool_def, decide_eq_false_iff_not]; push Not; simp only [Bool.not_eq_true]
+
 lemma tribesBool_eq_false_iff_forall_exists {w : ℕ} {x : TribesIdx w → Bool} :
     tribesBool w x = false ↔ ∀ r : Fin (2 ^ w), ∃ c : Fin w, x (r, c) = false := by
   simp_rw [tribesBool_eq_false_iff, tribeAllTrue_eq_false_iff]
@@ -156,15 +162,19 @@ def tribesFun (w : ℕ) (x : TribesIdx w → Bool) : ℝ :=
 
 lemma tribesFun_def (w : ℕ) (x : TribesIdx w → Bool) :
     tribesFun w x = CommunicationComplexity.boolSign (tribesBool w x) := rfl
+
 lemma tribesFun_eq_neg_one_iff_tribesBool {w : ℕ} {x : TribesIdx w → Bool} :
     tribesFun w x = -1 ↔ tribesBool w x = true := by
   rw [tribesFun_def]; cases tribesBool w x <;> norm_num
+
 lemma tribesFun_eq_one_iff_tribesBool {w : ℕ} {x : TribesIdx w → Bool} :
     tribesFun w x = 1 ↔ tribesBool w x = false := by
   rw [tribesFun_def]; cases tribesBool w x <;> norm_num
+
 lemma tribesFun_eq_neg_one_iff {w : ℕ} {x : TribesIdx w → Bool} :
     tribesFun w x = -1 ↔ ∃ r : Fin (2 ^ w), ∀ c : Fin w, x (r, c) = true :=
   tribesFun_eq_neg_one_iff_tribesBool.trans tribesBool_eq_true_iff
+
 lemma tribesFun_eq_one_iff {w : ℕ} {x : TribesIdx w → Bool} :
     tribesFun w x = 1 ↔ ∀ r : Fin (2 ^ w), ∃ c : Fin w, x (r, c) = false :=
   tribesFun_eq_one_iff_tribesBool.trans tribesBool_eq_false_iff_forall_exists
@@ -705,12 +715,15 @@ theorem not_hasFourierDegreeLE_one_tribesFun {w : ℕ} (hw : 1 ≤ w) :
 @[simp, grind =] lemma tribesBool_const_true (w : ℕ) :
     tribesBool w (fun _ : TribesIdx w ↦ true) = true :=
   tribesBool_eq_true_iff.mpr ⟨⟨0, by positivity⟩, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma tribesFun_const_true (w : ℕ) :
     tribesFun w (fun _ : TribesIdx w ↦ true) = -1 := by
   rw [tribesFun_def, tribesBool_const_true, boolSign_true]
+
 lemma tribesBool_const_false {w : ℕ} (hw : 1 ≤ w) :
     tribesBool w (fun _ : TribesIdx w ↦ false) = false :=
   tribesBool_eq_false_iff_forall_exists.mpr fun _ ↦ ⟨⟨0, hw⟩, rfl⟩
+
 lemma tribesFun_const_false {w : ℕ} (hw : 1 ≤ w) :
     tribesFun w (fun _ : TribesIdx w ↦ false) = 1 := by
   rw [tribesFun_def, tribesBool_const_false hw, boolSign_false]

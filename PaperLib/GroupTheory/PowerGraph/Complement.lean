@@ -121,8 +121,10 @@ variable (G) in
 /-- The **cycle** of a group `G` (O'Bryant–Patrick–Smithline–Wepsic, 1992): the set of elements
 `g : G` such that `Subgroup.closure ({g, x} : Set G)` is cyclic for every `x : G`. -/
 def cyc : Set G := {g : G | ∀ x : G, IsCyclic (Subgroup.closure ({g, x} : Set G))}
+
 variable (G) in
 lemma cyc_def : cyc G = {g : G | ∀ x : G, IsCyclic (Subgroup.closure ({g, x} : Set G))} := rfl
+
 @[simp, grind =] theorem mem_cyc_iff {g : G} :
     g ∈ cyc G ↔ ∀ x : G, IsCyclic (Subgroup.closure ({g, x} : Set G)) := Iff.rfl
 
@@ -201,9 +203,11 @@ variable {G : Type*} [Group G]
 variable (G) in
 /-- The set of all maximal cyclic subgroups of a group `G`. -/
 def maximalCyclicSubgroups : Set (Subgroup G) := {M : Subgroup G | IsMaximalCyclicSubgroup M}
+
 variable (G) in
 lemma maximalCyclicSubgroups_def :
     maximalCyclicSubgroups G = {M : Subgroup G | IsMaximalCyclicSubgroup M} := rfl
+
 @[simp, grind =] theorem mem_maximalCyclicSubgroups_iff {M : Subgroup G} :
     M ∈ maximalCyclicSubgroups G ↔ IsMaximalCyclicSubgroup M := Iff.rfl
 
@@ -232,9 +236,11 @@ theorem ncard_maximalCyclicSubgroups_eq_one_iff_isCyclic [Finite G] :
 /-- The set of all maximal cyclic subgroups of `G` whose underlying carrier contains `S`. -/
 def maximalCyclicSubgroupsContaining (S : Set G) : Set (Subgroup G) :=
   {M : Subgroup G | IsMaximalCyclicSubgroup M ∧ S ⊆ (M : Set G)}
+
 lemma maximalCyclicSubgroupsContaining_def (S : Set G) :
     maximalCyclicSubgroupsContaining S =
       {M : Subgroup G | IsMaximalCyclicSubgroup M ∧ S ⊆ (M : Set G)} := rfl
+
 @[simp, grind =] theorem mem_maximalCyclicSubgroupsContaining_iff {S : Set G} {M : Subgroup G} :
     M ∈ maximalCyclicSubgroupsContaining S ↔ IsMaximalCyclicSubgroup M ∧ S ⊆ (M : Set G) := Iff.rfl
 
@@ -276,8 +282,10 @@ variable {G : Type*} [Group G]
 /-- An element `g : G` is **non-isolated in the power graph complement** `(Group.powerGraph G)ᶜ`
 if there exists `h : G` adjacent to `g` in `(Group.powerGraph G)ᶜ`. -/
 def IsNonIsolatedInPowerGraphCompl (g : G) : Prop := ∃ h : G, ((powerGraph G)ᶜ).Adj g h
+
 lemma isNonIsolatedInPowerGraphCompl_def {g : G} :
     IsNonIsolatedInPowerGraphCompl g ↔ ∃ h : G, ((powerGraph G)ᶜ).Adj g h := Iff.rfl
+
 @[simp, grind =] theorem isNonIsolatedInPowerGraphCompl_iff {g : G} :
     IsNonIsolatedInPowerGraphCompl g ↔
       ∃ h : G, g ≠ h ∧ g ∉ Subgroup.zpowers h ∧ h ∉ Subgroup.zpowers g := by
@@ -327,12 +335,14 @@ def nonIsolatedPowerGraphCompl : SimpleGraph {g : G // IsNonIsolatedInPowerGraph
   Adj x y := x.1 ≠ y.1 ∧ x.1 ∉ Subgroup.zpowers y.1 ∧ y.1 ∉ Subgroup.zpowers x.1
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2, h.2.1⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 variable (G) in
 lemma nonIsolatedPowerGraphCompl_def :
     nonIsolatedPowerGraphCompl G =
       { Adj := fun x y ↦ x.1 ≠ y.1 ∧ x.1 ∉ Subgroup.zpowers y.1 ∧ y.1 ∉ Subgroup.zpowers x.1
         symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2, h.2.1⟩⟩
         loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := rfl
+
 @[simp, grind =] theorem nonIsolatedPowerGraphCompl_adj
     {x y : {g : G // IsNonIsolatedInPowerGraphCompl g}} :
     (nonIsolatedPowerGraphCompl G).Adj x y ↔
@@ -354,10 +364,12 @@ def nonIsolatedPowerGraphComplInduceIso :
     simp only [SimpleGraph.compl_adj, powerGraph_adj, nonIsolatedPowerGraphCompl_adj,
       not_and, not_or]
     exact ⟨fun ⟨hne, himp⟩ ↦ ⟨hne, himp hne⟩, fun ⟨hne, h1, h2⟩ ↦ ⟨hne, fun _ ↦ ⟨h1, h2⟩⟩⟩
+
 @[simp, grind =] theorem nonIsolatedPowerGraphComplInduceIso_apply_val
     (x : {g : G // IsNonIsolatedInPowerGraphCompl g}) :
     ((nonIsolatedPowerGraphComplInduceIso G x :
       {g : G | IsNonIsolatedInPowerGraphCompl g}) : G) = x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedPowerGraphComplInduceIso_symm_apply_val
     (y : {g : G | IsNonIsolatedInPowerGraphCompl g}) :
     ((nonIsolatedPowerGraphComplInduceIso G).symm y : G) = y.1 := rfl
@@ -397,19 +409,25 @@ def nonIsolatedPowerGraphComplIso (e : G ≃* H) :
   map_rel_iff' := by
     intro x y
     simp [Group.nonIsolatedPowerGraphCompl_adj, e.injective.eq_iff, mem_zpowers_map_iff']
+
 lemma nonIsolatedPowerGraphComplIso_def (e : G ≃* H)
     (x : {g : G // Group.IsNonIsolatedInPowerGraphCompl g}) :
     (e.nonIsolatedPowerGraphComplIso x : H) = e x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedPowerGraphComplIso_apply_val (e : G ≃* H)
     (x : {g : G // Group.IsNonIsolatedInPowerGraphCompl g}) :
     (e.nonIsolatedPowerGraphComplIso x : H) = e x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedPowerGraphComplIso_symm_apply_val (e : G ≃* H)
     (y : {h : H // Group.IsNonIsolatedInPowerGraphCompl h}) :
     (e.nonIsolatedPowerGraphComplIso.symm y : G) = e.symm y.1 := rfl
+
 @[simp] theorem nonIsolatedPowerGraphComplIso_refl :
     (MulEquiv.refl G).nonIsolatedPowerGraphComplIso = SimpleGraph.Iso.refl := rfl
+
 @[simp] theorem nonIsolatedPowerGraphComplIso_symm (e : G ≃* H) :
     e.symm.nonIsolatedPowerGraphComplIso = e.nonIsolatedPowerGraphComplIso.symm := rfl
+
 @[simp] theorem nonIsolatedPowerGraphComplIso_trans (e₁ : G ≃* H) (e₂ : H ≃* K) :
     (e₁.trans e₂).nonIsolatedPowerGraphComplIso =
       e₁.nonIsolatedPowerGraphComplIso.trans e₂.nonIsolatedPowerGraphComplIso := rfl
@@ -487,8 +505,10 @@ variable {G : Type*} [Group G]
 `(Group.enhancedPowerGraph G)ᶜ`. -/
 def IsNonIsolatedInEnhancedPowerGraphCompl (g : G) : Prop :=
   ∃ h : G, ((enhancedPowerGraph G)ᶜ).Adj g h
+
 lemma isNonIsolatedInEnhancedPowerGraphCompl_def {g : G} :
     IsNonIsolatedInEnhancedPowerGraphCompl g ↔ ∃ h : G, ((enhancedPowerGraph G)ᶜ).Adj g h := Iff.rfl
+
 @[simp, grind =] theorem isNonIsolatedInEnhancedPowerGraphCompl_iff {g : G} :
     IsNonIsolatedInEnhancedPowerGraphCompl g ↔
       ∃ h : G, g ≠ h ∧ ¬ ∃ z : G, g ∈ Subgroup.zpowers z ∧ h ∈ Subgroup.zpowers z := by
@@ -547,6 +567,7 @@ def nonIsolatedEnhancedPowerGraphCompl :
   Adj x y := x.1 ≠ y.1 ∧ ¬ ∃ z : G, x.1 ∈ Subgroup.zpowers z ∧ y.1 ∈ Subgroup.zpowers z
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, fun ⟨z, hy, hx⟩ ↦ h ⟨z, hx, hy⟩⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 variable (G) in
 lemma nonIsolatedEnhancedPowerGraphCompl_def :
     nonIsolatedEnhancedPowerGraphCompl G =
@@ -554,6 +575,7 @@ lemma nonIsolatedEnhancedPowerGraphCompl_def :
           x.1 ≠ y.1 ∧ ¬ ∃ z : G, x.1 ∈ Subgroup.zpowers z ∧ y.1 ∈ Subgroup.zpowers z
         symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, fun ⟨z, hy, hx⟩ ↦ h ⟨z, hx, hy⟩⟩⟩
         loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := rfl
+
 @[simp, grind =] theorem nonIsolatedEnhancedPowerGraphCompl_adj
     {x y : {g : G // IsNonIsolatedInEnhancedPowerGraphCompl g}} :
     (nonIsolatedEnhancedPowerGraphCompl G).Adj x y ↔
@@ -592,10 +614,12 @@ def nonIsolatedEnhancedPowerGraphComplInduceIso :
     simp only [SimpleGraph.compl_adj, enhancedPowerGraph_adj,
       nonIsolatedEnhancedPowerGraphCompl_adj, not_and]
     exact ⟨fun ⟨hne, h⟩ ↦ ⟨hne, h hne⟩, fun ⟨hne, h⟩ ↦ ⟨hne, fun _ ↦ h⟩⟩
+
 @[simp, grind =] theorem nonIsolatedEnhancedPowerGraphComplInduceIso_apply_val
     (x : {g : G // IsNonIsolatedInEnhancedPowerGraphCompl g}) :
     ((nonIsolatedEnhancedPowerGraphComplInduceIso G x :
       {g : G | IsNonIsolatedInEnhancedPowerGraphCompl g}) : G) = x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedEnhancedPowerGraphComplInduceIso_symm_apply_val
     (y : {g : G | IsNonIsolatedInEnhancedPowerGraphCompl g}) :
     ((nonIsolatedEnhancedPowerGraphComplInduceIso G).symm y : G) = y.1 := rfl
@@ -615,9 +639,11 @@ def nonIsolatedEnhancedPowerGraphComplCycComplIso :
     simp only [SimpleGraph.compl_adj, enhancedPowerGraph_adj,
       nonIsolatedEnhancedPowerGraphCompl_adj, not_and]
     exact ⟨fun ⟨hne, h⟩ ↦ ⟨hne, h hne⟩, fun ⟨hne, h⟩ ↦ ⟨hne, fun _ ↦ h⟩⟩
+
 @[simp, grind =] theorem nonIsolatedEnhancedPowerGraphComplCycComplIso_apply_val
     (x : {g : G // IsNonIsolatedInEnhancedPowerGraphCompl g}) :
     ((nonIsolatedEnhancedPowerGraphComplCycComplIso G x : ↑(cyc G)ᶜ) : G) = x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedEnhancedPowerGraphComplCycComplIso_symm_apply_val
     (y : ↑(cyc G)ᶜ) :
     ((nonIsolatedEnhancedPowerGraphComplCycComplIso G).symm y : G) = y.1 := rfl
@@ -649,20 +675,26 @@ def nonIsolatedEnhancedPowerGraphComplIso (e : G ≃* H) :
     rw [Group.nonIsolatedEnhancedPowerGraphCompl_adj_iff_not_isCyclic_closure,
       Group.nonIsolatedEnhancedPowerGraphCompl_adj_iff_not_isCyclic_closure]
     exact not_congr (isCyclic_closure_pair_map_iff e x.1 y.1)
+
 lemma nonIsolatedEnhancedPowerGraphComplIso_def (e : G ≃* H)
     (x : {g : G // Group.IsNonIsolatedInEnhancedPowerGraphCompl g}) :
     (e.nonIsolatedEnhancedPowerGraphComplIso x : H) = e x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedEnhancedPowerGraphComplIso_apply_val (e : G ≃* H)
     (x : {g : G // Group.IsNonIsolatedInEnhancedPowerGraphCompl g}) :
     (e.nonIsolatedEnhancedPowerGraphComplIso x : H) = e x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedEnhancedPowerGraphComplIso_symm_apply_val (e : G ≃* H)
     (y : {h : H // Group.IsNonIsolatedInEnhancedPowerGraphCompl h}) :
     (e.nonIsolatedEnhancedPowerGraphComplIso.symm y : G) = e.symm y.1 := rfl
+
 @[simp] theorem nonIsolatedEnhancedPowerGraphComplIso_refl :
     (MulEquiv.refl G).nonIsolatedEnhancedPowerGraphComplIso = SimpleGraph.Iso.refl := rfl
+
 @[simp] theorem nonIsolatedEnhancedPowerGraphComplIso_symm (e : G ≃* H) :
     e.symm.nonIsolatedEnhancedPowerGraphComplIso =
       e.nonIsolatedEnhancedPowerGraphComplIso.symm := rfl
+
 @[simp] theorem nonIsolatedEnhancedPowerGraphComplIso_trans (e₁ : G ≃* H) (e₂ : H ≃* K) :
     (e₁.trans e₂).nonIsolatedEnhancedPowerGraphComplIso =
       e₁.nonIsolatedEnhancedPowerGraphComplIso.trans
@@ -778,12 +810,15 @@ def nonIsolatedEnhancedPowerGraphComplIsoOfIsPGroup (hp : p.Prime) (hG : IsPGrou
         not_and, not_or]
       exact ⟨fun ⟨hne, h1', h2'⟩ ↦ ⟨hne, fun _ ↦ ⟨h1', h2'⟩⟩, fun ⟨hne, h⟩ ↦ ⟨hne, h hne⟩⟩
     rw [Equiv.coe_fn_mk, h2, h1, enhancedPowerGraph_eq_powerGraph_of_isPGroup hp hG]
+
 lemma nonIsolatedEnhancedPowerGraphComplIsoOfIsPGroup_def (hp : p.Prime) (hG : IsPGroup p G)
     (x : {g : G // IsNonIsolatedInEnhancedPowerGraphCompl g}) :
     (nonIsolatedEnhancedPowerGraphComplIsoOfIsPGroup hp hG x : G) = x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedEnhancedPowerGraphComplIsoOfIsPGroup_apply_val (hp : p.Prime)
     (hG : IsPGroup p G) (x : {g : G // IsNonIsolatedInEnhancedPowerGraphCompl g}) :
     (nonIsolatedEnhancedPowerGraphComplIsoOfIsPGroup hp hG x : G) = x.1 := rfl
+
 @[simp, grind =] theorem nonIsolatedEnhancedPowerGraphComplIsoOfIsPGroup_symm_apply_val
     (hp : p.Prime) (hG : IsPGroup p G) (y : {g : G // IsNonIsolatedInPowerGraphCompl g}) :
     ((nonIsolatedEnhancedPowerGraphComplIsoOfIsPGroup hp hG).symm y : G) = y.1 := rfl

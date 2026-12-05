@@ -659,18 +659,23 @@ variable {B R : Type*} [CommRing R] (Φ : MvPowerSeries B R) (η : Matrix B B R)
 
 /-- Zero element of `QuantumCohomology Φ η b₀`. -/
 instance instZero : Zero (QuantumCohomology Φ η b₀) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity `e_{b₀}` of `QuantumCohomology Φ η b₀`. -/
 noncomputable instance instOne [DecidableEq B] : One (QuantumCohomology Φ η b₀) :=
   ⟨⟨Pi.single b₀ 1⟩⟩
+
 /-- Coordinatewise addition on `QuantumCohomology Φ η b₀`. -/
 noncomputable instance instAdd : Add (QuantumCohomology Φ η b₀) :=
   ⟨fun u v ↦ ⟨u.toVec + v.toVec⟩⟩
+
 /-- Coordinatewise negation on `QuantumCohomology Φ η b₀`. -/
 noncomputable instance instNeg : Neg (QuantumCohomology Φ η b₀) :=
   ⟨fun u ↦ ⟨-u.toVec⟩⟩
+
 /-- Coordinatewise subtraction on `QuantumCohomology Φ η b₀`. -/
 noncomputable instance instSub : Sub (QuantumCohomology Φ η b₀) :=
   ⟨fun u v ↦ ⟨u.toVec - v.toVec⟩⟩
+
 /-- Scalar multiplication by `MvPowerSeries B R` on `QuantumCohomology Φ η b₀`. -/
 noncomputable instance instSMul : SMul (MvPowerSeries B R) (QuantumCohomology Φ η b₀) :=
   ⟨fun c u ↦ ⟨c • u.toVec⟩⟩

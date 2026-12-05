@@ -718,8 +718,10 @@ theorem eventually_isSpectralCycle_of_isCollectivelyCompact {ι : Type*} {l : Fi
 private def cycleLength' (C : Cycle) : ℝ :=
   ∑ γ ∈ FreeAbelianGroup.support C,
     |(FreeAbelianGroup.coeff γ C : ℝ)| * ∫ t in Ι γ.a γ.b, ‖deriv γ t‖
+
 private lemma cycleLength'_nonneg (C : Cycle) : 0 ≤ cycleLength' C := Finset.sum_nonneg fun _ _ ↦
   mul_nonneg (abs_nonneg _) (MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _)
+
 private lemma norm_two_pi_I_inv' : ‖(2 * (Real.pi : ℂ) * Complex.I)⁻¹‖ = (2 * Real.pi)⁻¹ := by
   rw [norm_inv, norm_mul, norm_mul, Complex.norm_ofNat, Complex.norm_real,
     Real.norm_of_nonneg Real.pi_pos.le, Complex.norm_I, mul_one]
@@ -1345,9 +1347,12 @@ end ResolventStability
 section Witnesses
 
 private def l2BasisVec (k : ℕ) : lp (fun _ : ℕ ↦ ℂ) 2 := lp.single 2 k (1 : ℂ)
+
 private lemma l2BasisVec_norm (k : ℕ) : ‖l2BasisVec k‖ = 1 := by simp [l2BasisVec, lp.norm_single]
+
 private lemma inner_l2BasisVec (k : ℕ) (x : lp (fun _ : ℕ ↦ ℂ) 2) :
     inner ℂ (l2BasisVec k) x = x k := by simp [l2BasisVec, lp.inner_single_left]
+
 private lemma norm_apply_l2_le (x : lp (fun _ : ℕ ↦ ℂ) 2) (k : ℕ) : ‖x k‖ ≤ ‖x‖ :=
   (norm_inner_le_norm (l2BasisVec k) x).trans_eq' (by rw [inner_l2BasisVec]) |>.trans_eq
     (by rw [l2BasisVec_norm, one_mul])

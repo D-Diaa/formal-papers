@@ -44,6 +44,7 @@ theorem finrank_barFunctor_obj_of_mem (K : Type u) [Field K] {a : NNReal} {b : E
     {s : NNReal} (hs : s ∈ barInterval a b) :
     Module.finrank K ((barFunctor K a b).obj s) = 1 := by
   rw [barFunctor_def, (intervalModuleObjLinearEquiv K hs).finrank_eq, Module.finrank_self]
+
 /-- Outside `[a, b)`, the stalk of `barFunctor K a b` has `K`-dimension `0`. -/
 theorem finrank_barFunctor_obj_of_notMem (K : Type u) [Field K] {a : NNReal} {b : ENNReal}
     {s : NNReal} (hs : s ∉ barInterval a b) :
@@ -52,20 +53,24 @@ theorem finrank_barFunctor_obj_of_notMem (K : Type u) [Field K] {a : NNReal} {b 
   have : Subsingleton ((intervalModule K (barInterval a b)).obj s) :=
     subsingleton_intervalModule_obj_of_notMem K hs
   exact Module.finrank_zero_of_subsingleton
+
 /-- `barFunctor K a b` is a zero object if and only if `b ≤ (a : ENNReal)`. -/
 @[simp] theorem isZero_barFunctor_iff (K : Type u) [Field K] (a : NNReal) (b : ENNReal) :
     IsZero (barFunctor K a b) ↔ b ≤ (a : ENNReal) := by
   rw [barFunctor_def, isZero_intervalModule_iff, barInterval_eq_empty_iff]
+
 /-- `barModule K a b` is a zero object in `TamePersistenceModule K` iff `b ≤ (a : ENNReal)`. -/
 @[simp] theorem isZero_barModule_iff (K : Type u) [Field K] (a : NNReal) (b : ENNReal) :
     IsZero (barModule K a b) ↔ b ≤ (a : ENNReal) :=
   ⟨fun h ↦ (isZero_barFunctor_iff K a b).mp ((tamePersistenceProperty K).ι.map_isZero h),
     fun h ↦ IsZero.of_full_of_faithful_of_isZero (tamePersistenceProperty K).ι _
       ((isZero_barFunctor_iff K a b).mpr h)⟩
+
 /-- Canonical isomorphism `barModule K a b ≅ 0` whenever `b ≤ (a : ENNReal)`. -/
 noncomputable def barModuleIsoZero (K : Type u) [Field K] {a : NNReal} {b : ENNReal}
     (hba : b ≤ (a : ENNReal)) : barModule K a b ≅ 0 :=
   ((isZero_barModule_iff K a b).mpr hba).isoZero
+
 /-- Explicit ring isomorphism `End (barModule K a b) ≃+* K` for `(a : ENNReal) < b`. -/
 noncomputable def barModuleEndRingEquiv (K : Type u) [Field K] {a : NNReal} {b : ENNReal}
     (hab : (a : ENNReal) < b) : End (barModule K a b) ≃+* K :=
@@ -75,6 +80,7 @@ noncomputable def barModuleEndRingEquiv (K : Type u) [Field K] {a : NNReal} {b :
      map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl } :
     End (barModule K a b) ≃+* End (barFunctor K a b)).trans
       (intervalModuleEndCommRingEquiv K (isPosetConnected_barInterval hab))
+
 /-- Evaluation of `CategoryTheory.barModuleEndRingEquiv` on `η` at `s ∈ barInterval a b`. -/
 lemma barModuleEndRingEquiv_apply_of_mem (K : Type u) [Field K] {a : NNReal} {b : ENNReal}
     (hab : (a : ENNReal) < b) (η : End (barModule K a b)) {s : NNReal}
@@ -82,6 +88,7 @@ lemma barModuleEndRingEquiv_apply_of_mem (K : Type u) [Field K] {a : NNReal} {b 
     barModuleEndRingEquiv K hab η = intervalModuleEndScalar K hs (End.of η.asHom.hom) :=
   intervalModuleEndCommRingEquiv_apply_of_mem K (isPosetConnected_barInterval hab)
     (End.of η.asHom.hom) hs
+
 /-- Underlying natural transformation of `(barModuleEndRingEquiv K hab).symm c`. -/
 @[simp] lemma barModuleEndRingEquiv_symm_apply_hom (K : Type u) [Field K] {a : NNReal} {b : ENNReal}
     (hab : (a : ENNReal) < b) (c : K) :
@@ -89,10 +96,12 @@ lemma barModuleEndRingEquiv_apply_of_mem (K : Type u) [Field K] {a : NNReal} {b 
       (intervalModuleEndFromOpposite K (barInterval a b) (MulOpposite.op c)).asHom := by
   change ((intervalModuleEndCommRingEquiv K (isPosetConnected_barInterval hab)).symm c).asHom = _
   rw [intervalModuleEndCommRingEquiv_symm_apply]
+
 /-- For `(a : ENNReal) < b`, the endomorphism ring `End (barModule K a b)` is a local ring. -/
 theorem isLocalRing_end_barModule (K : Type u) [Field K] {a : NNReal} {b : ENNReal}
     (hab : (a : ENNReal) < b) : IsLocalRing (End (barModule K a b)) :=
   (barModuleEndRingEquiv K hab).symm.isLocalRing
+
 /-- Every nondegenerate bar `barModule K a b` (`↑a < b`) is indecomposable. -/
 theorem indecomposable_barModule (K : Type u) [Field K] {a : NNReal} {b : ENNReal}
     (hab : (a : ENNReal) < b) : Indecomposable (barModule K a b) := by

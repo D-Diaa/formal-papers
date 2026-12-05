@@ -104,6 +104,7 @@ end PlanarOperators
 section PlanarHelpers
 
 private noncomputable def e0 : Euc2 := EuclideanSpace.single 0 (1 : ℝ)
+
 private noncomputable def e1 : Euc2 := EuclideanSpace.single 1 (1 : ℝ)
 
 private lemma vec2_eq_smul_basis (a b : ℝ) : (!₂[a, b] : Euc2) = a • e0 + b • e1 := by
@@ -246,7 +247,9 @@ theorem sphereMean2D_def (g : Euc2 → ℝ) (x : Euc2) (ρ : ℝ) :
   rw [sphereMean2D_def]; simp; field_simp [Real.pi_ne_zero]
 
 private noncomputable def eVec (θ : ℝ) : Euc2 := !₂[Real.cos θ, Real.sin θ]
+
 private noncomputable def ePerp (θ : ℝ) : Euc2 := !₂[-Real.sin θ, Real.cos θ]
+
 private lemma eVec_def (θ : ℝ) : eVec θ = !₂[Real.cos θ, Real.sin θ] := rfl
 
 private lemma contDiff_eVec {n : WithTop ℕ∞} : ContDiff ℝ n eVec :=

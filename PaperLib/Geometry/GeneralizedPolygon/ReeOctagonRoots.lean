@@ -56,8 +56,11 @@ open Matrix Matrix.GeneralLinearGroup
 section SparseCharTwoMatrices
 
 private abbrev Mon4 := ℕ × ℕ × ℕ × ℕ
+
 private abbrev Poly4 := List Mon4
+
 private abbrev SRow := List (Fin 26 × Poly4)
+
 private abbrev SMat := List SRow
 
 private def listGetD : List SRow → ℕ → SRow
@@ -135,10 +138,15 @@ private def matMul (M N : SMat) : SMat :=
     (rowAt M i).foldl (fun acc (k, p) ↦ rowAdd acc (rowScale p (rowAt N k))) []
 
 private def pOne : Poly4 := [(0, 0, 0, 0)]
+
 private def pV0 : Poly4 := [(1, 0, 0, 0)]
+
 private def pV1 : Poly4 := [(0, 1, 0, 0)]
+
 private def pV2 : Poly4 := [(0, 0, 1, 0)]
+
 private def pV3 : Poly4 := [(0, 0, 0, 1)]
+
 private def pMon (e₀ e₁ e₂ e₃ : ℕ) : Poly4 := [(e₀, e₁, e₂, e₃)]
 
 private def matEq (M N : SMat) : Bool :=
@@ -661,7 +669,9 @@ private lemma evalSMat_smatW2 {A : Type*} [CommRing A] [Algebra (ZMod 2) A]
     weylWordPoint_cons, weylWordPoint_nil, mul_one, Subgroup.coe_mul, Units.val_mul]
 
 private def smatConj (W M : SMat) : SMat := matMul (matMul W M) W
+
 private def smatWeylRoot12 (p : Poly4) : SMat := smatConj smatSW1 (smatRaise 2 p)
+
 private def smatWeylRoot21 (p : Poly4) : SMat := smatConj smatSW2 (smatRaise 1 p)
 
 private lemma evalSMat_smatWeylRoot12 {A : Type*} [CommRing A] [Algebra (ZMod 2) A]
@@ -688,13 +698,19 @@ private def smatRootZero (pa pb pta ptb : Poly4) : SMat :=
     (smatWeylRoot21 ptb)
 
 private def smatRootSeven (pt ptt : Poly4) : SMat := matMul (smatRaise 0 ptt) (smatRaise 3 pt)
+
 private def smatRootOne (pt ptt : Poly4) : SMat := smatConj smatW1 (smatRootSeven pt ptt)
+
 private def smatRootSix (pa pb pta ptb : Poly4) : SMat :=
   smatConj smatW2 (smatRootZero pa pb pta ptb)
+
 private def smatRootFive (pt ptt : Poly4) : SMat := smatConj smatW2 (smatRootOne pt ptt)
+
 private def smatRootTwo (pa pb pta ptb : Poly4) : SMat :=
   smatConj smatW1 (smatRootSix pa pb pta ptb)
+
 private def smatRootThree (pt ptt : Poly4) : SMat := smatConj smatW1 (smatRootFive pt ptt)
+
 private def smatRootFour (pa pb pta ptb : Poly4) : SMat :=
   smatConj smatW2 (smatRootTwo pa pb pta ptb)
 
@@ -774,12 +790,19 @@ private lemma evalSMat_smatRootFour {A : Type*} [CommRing A] [Algebra (ZMod 2) A
     Subgroup.coe_mul, Units.val_mul]
 
 private def smatR0 (a b : Poly4) : SMat := smatRootZero a b (polyTheta a) (polyTheta b)
+
 private def smatR1 (t : Poly4) : SMat := smatRootOne t (polyTheta t)
+
 private def smatR2 (a b : Poly4) : SMat := smatRootTwo a b (polyTheta a) (polyTheta b)
+
 private def smatR3 (t : Poly4) : SMat := smatRootThree t (polyTheta t)
+
 private def smatR4 (a b : Poly4) : SMat := smatRootFour a b (polyTheta a) (polyTheta b)
+
 private def smatR5 (t : Poly4) : SMat := smatRootFive t (polyTheta t)
+
 private def smatR6 (a b : Poly4) : SMat := smatRootSix a b (polyTheta a) (polyTheta b)
+
 private def smatR7 (t : Poly4) : SMat := smatRootSeven t (polyTheta t)
 
 private lemma evalSMat_smatR0 {A : Type*} [CommRing A] [Algebra (ZMod 2) A]

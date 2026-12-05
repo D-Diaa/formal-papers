@@ -959,6 +959,7 @@ theorem card_oddAtMostTwiceOfCard_zero_right {m : ℕ} (hm : 0 < m) :
   rw [oddAtMostTwiceOfCard_zero_right hm, Finset.card_empty]
 
 private def peelOnes (s : Multiset ℕ) : Multiset ℕ := (s.filter (· ≠ 1)).map (· - 2)
+
 private def unpeelOnes (r : ℕ) (t : Multiset ℕ) : Multiset ℕ :=
   Multiset.replicate r 1 + t.map (· + 2)
 

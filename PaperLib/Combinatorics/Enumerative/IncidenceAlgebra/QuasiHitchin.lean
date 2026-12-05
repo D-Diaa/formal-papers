@@ -531,6 +531,7 @@ theorem isGradeBounded_globalInvariant_iff {fR : IncidenceAlgebra R[X] α}
   have hrec : unitriangularInv (gradeReflect fR) * globalInvariant fR F = F := by
     rw [globalInvariant_def, ← mul_assoc, hfR_uni.gradeReflect.unitriangularInv_mul, one_mul]
   rw [← hrec]; exact hfR_bd.gradeReflect.unitriangularInv.mul h
+
 /-- Given right and left KLS functions $f_R, f_L$ of $\kappa$, $W(f_R, F)$ is grade-palindromic if
 and only if $M(f_L, F)$ is grade-palindromic. -/
 theorem isGradePalindromic_globalInvariant_iff_klsMultiplicity [DecidableEq α]
@@ -557,6 +558,7 @@ theorem isGradePalindromic_globalInvariant_iff_klsMultiplicity [DecidableEq α]
           globalInvariant_eq_zFunction_mul_klsMultiplicity hfL.isUnitriangular fR F
   · rw [globalInvariant_eq_zFunction_mul_klsMultiplicity hfL.isUnitriangular]
     exact hZ_pal.mul hH
+
 /-- Given right and left KLS functions $f_R, f_L$ of $\kappa$, $F$ is quasi-Hitchin relative to
 $\kappa$ if and only if $W(f_R, F)$ is grade-palindromic. -/
 theorem isQuasiHitchin_iff_isGradePalindromic_globalInvariant
@@ -565,6 +567,7 @@ theorem isQuasiHitchin_iff_isGradePalindromic_globalInvariant
   classical
   exact (isQuasiHitchin_iff_isGradePalindromic_klsMultiplicity hfL).trans
     (isGradePalindromic_globalInvariant_iff_klsMultiplicity hfR hfL).symm
+
 /-- *Ngô-type pure-support rigidity*: for any left KLS function $f_L$ of $\kappa$ and unitriangular
 $F$, $F$ is quasi-Hitchin with strict half-rank degree if and only if $F = f_L$. -/
 theorem isQuasiHitchin_and_hasStrictHalfRankDegree_iff_eq {κ fL F : IncidenceAlgebra R[X] α}
@@ -573,6 +576,7 @@ theorem isQuasiHitchin_and_hasStrictHalfRankDegree_iff_eq {κ fL F : IncidenceAl
   ⟨fun ⟨hQH, hHalf⟩ ↦
     (isLeftKLS_iff.2 ⟨hQH.isGradeBounded, hF_uni, hHalf, hQH.gradeReflect_eq⟩).unique hfL,
     by rintro rfl; exact ⟨hfL.isQuasiHitchin, hfL.hasStrictHalfRankDegree⟩⟩
+
 /-- For unitriangular $f_R$, $W(f_R, F) = Z(f_R, f_L)$ if and only if $F = f_L$. -/
 theorem globalInvariant_eq_zFunction_iff_eq {fR : IncidenceAlgebra R[X] α}
     (hfR : IsUnitriangular fR) {fL F : IncidenceAlgebra R[X] α} :
@@ -581,6 +585,7 @@ theorem globalInvariant_eq_zFunction_iff_eq {fR : IncidenceAlgebra R[X] α}
   classical
   apply eq_of_unitriangular_mul_eq hfR.gradeReflect
   rwa [← globalInvariant_def, ← zFunction_def]
+
 /-- Four-way pure-support rigidity equivalence for any unitriangular $F \in I(\alpha, R[X])$
 relative to right and left KLS functions $f_R, f_L$ of $\kappa$. -/
 theorem quasiHitchin_pureSupport_tfae [DecidableEq α] {κ fR fL F : IncidenceAlgebra R[X] α}
@@ -604,6 +609,7 @@ theorem IsGradeLefschetz.one [DecidableEq α] : IsGradeLefschetz (1 : IncidenceA
   intro a b _; rw [_root_.IncidenceAlgebra.one_apply]; split_ifs with heq
   · subst heq; rw [relRank_self]; exact IsLefschetzAt.one_zero
   · exact IsLefschetzAt.zero (d := relRank a b)
+
 /-- Grade-Lefschetz elements are closed under addition. -/
 theorem IsGradeLefschetz.add {H₁ H₂ : IncidenceAlgebra R[X] α}
     (h₁ : IsGradeLefschetz H₁) (h₂ : IsGradeLefschetz H₂) : IsGradeLefschetz (H₁ + H₂) :=
@@ -649,6 +655,7 @@ theorem IsGradeLefschetz.mul {H₁ H₂ : IncidenceAlgebra R[X] α}
   refine IsLefschetzAt.sum fun z hz ↦ ?_
   obtain ⟨haz, hzb⟩ := mem_Icc.1 hz
   rw [← relRank_add_relRank haz hzb]; exact (h₁ haz).mul (h₂ hzb)
+
 /-- Projective quasi-Hitchin elements relative to $\kappa$ are closed under addition. -/
 theorem IsProjectiveQuasiHitchin.add {κ F₁ F₂ : IncidenceAlgebra R[X] α}
     (h₁ : IsProjectiveQuasiHitchin κ F₁) (h₂ : IsProjectiveQuasiHitchin κ F₂) :
@@ -656,6 +663,7 @@ theorem IsProjectiveQuasiHitchin.add {κ F₁ F₂ : IncidenceAlgebra R[X] α}
   obtain ⟨fL₁, H₁, hfL₁, hH₁, rfl⟩ := h₁
   obtain ⟨fL₂, H₂, hfL₂, hH₂, rfl⟩ := h₂
   exact ⟨fL₁, H₁ + H₂, hfL₁, hH₁.add hH₂, by rw [hfL₂.unique hfL₁, mul_add]⟩
+
 /-- Projective quasi-Hitchin elements are closed under right convolution with grade-Lefschetz
 elements. -/
 theorem IsProjectiveQuasiHitchin.mul_isGradeLefschetz {κ F H' : IncidenceAlgebra R[X] α}
@@ -664,6 +672,7 @@ theorem IsProjectiveQuasiHitchin.mul_isGradeLefschetz {κ F H' : IncidenceAlgebr
   classical
   obtain ⟨fL, H, hfL, hH, rfl⟩ := hF
   exact ⟨fL, H * H', hfL, hH.mul hH', mul_assoc fL H H'⟩
+
 /-- *Global Hard Lefschetz Pushforward*: if $f_L$ is a left KLS function of $\kappa$ with
 grade-Lefschetz $Z(f_R, f_L)$, then $W(f_R, F)$ is grade-Lefschetz for every projective
 quasi-Hitchin $F$. -/
@@ -675,6 +684,7 @@ theorem IsProjectiveQuasiHitchin.isGradeLefschetz_globalInvariant
   obtain ⟨fL', H, hfL', hH, rfl⟩ := hF
   rw [hfL'.unique hfL, globalInvariant_def, ← mul_assoc, ← zFunction_def]
   exact hz.mul hH
+
 /-- Under Global Hard Lefschetz hypotheses, $W(f_R, F)(a, b)$ is palindromic at `relRank a b` for
 all $a \le b$. -/
 theorem IsProjectiveQuasiHitchin.isPalindromicAt_globalInvariant
@@ -682,6 +692,7 @@ theorem IsProjectiveQuasiHitchin.isPalindromicAt_globalInvariant
     (hz : IsGradeLefschetz (zFunction fR fL)) (hF : IsProjectiveQuasiHitchin κ F)
     {a b : α} (hab : a ≤ b) : IsPalindromicAt (relRank a b) (globalInvariant fR F a b) :=
   ((hF.isGradeLefschetz_globalInvariant hfL hz).isLefschetzAt hab).isPalindromicAt
+
 /-- Under Global Hard Lefschetz hypotheses, every coefficient of $W(f_R, F)(a, b)$ is
 nonnegative. -/
 theorem IsProjectiveQuasiHitchin.coeff_globalInvariant_nonneg
@@ -689,6 +700,7 @@ theorem IsProjectiveQuasiHitchin.coeff_globalInvariant_nonneg
     (hz : IsGradeLefschetz (zFunction fR fL)) (hF : IsProjectiveQuasiHitchin κ F)
     (a b : α) (k : ℕ) : 0 ≤ (globalInvariant fR F a b).coeff k :=
   (hF.isGradeLefschetz_globalInvariant hfL hz).coeff_nonneg a b k
+
 /-- Under Global Hard Lefschetz hypotheses, $\lfloor \mathrm{relRank}(a, b) / 2 \rfloor$ is a mode
 of $W(f_R, F)(a, b)$ on `Fin (relRank a b + 1)` for all $a \le b$. -/
 theorem IsProjectiveQuasiHitchin.isModeOfFin_half_globalInvariant
@@ -706,6 +718,7 @@ end ProjectiveQuasiHitchinHardLefschetz
 section FinThreeSeparation
 
 private lemma relRank_zero_two_finThree : relRank (0 : Fin 3) 2 = 2 := by simp
+
 private lemma finThree_le_cases (P : Fin 3 → Fin 3 → Prop)
     (h00 : P 0 0) (h01 : P 0 1) (h02 : P 0 2) (h11 : P 1 1) (h12 : P 1 2) (h22 : P 2 2)
     {i j : Fin 3} (hij : i ≤ j) : P i j := by
@@ -721,10 +734,13 @@ private noncomputable def finThreeCorner (p : ℤ[X]) : IncidenceAlgebra ℤ[X] 
     | ⟨0, _⟩, ⟨0, _⟩ | ⟨0, _⟩, ⟨1, _⟩ | ⟨0, _⟩, ⟨2, _⟩
     | ⟨1, _⟩, ⟨0, _⟩ | ⟨1, _⟩, ⟨1, _⟩ | ⟨1, _⟩, ⟨2, _⟩
     | ⟨2, _⟩, ⟨0, _⟩ | ⟨2, _⟩, ⟨1, _⟩ | ⟨2, _⟩, ⟨2, _⟩ => simp at hij ⊢
+
 @[simp] private lemma finThreeCorner_apply (p : ℤ[X]) (i j : Fin 3) :
     finThreeCorner p i j = if i = j then 1 else if i = 0 ∧ j = 2 then p else 0 := rfl
+
 private lemma isUnitriangular_finThreeCorner (p : ℤ[X]) : IsUnitriangular (finThreeCorner p) :=
   isUnitriangular_iff.2 fun _ ↦ by simp
+
 private lemma isGradeLefschetz_finThreeCorner {p : ℤ[X]} (hp : IsLefschetzAt 2 p) :
     IsGradeLefschetz (finThreeCorner p) := by
   have hdiag (a : Fin 3) : IsLefschetzAt (relRank a a) (finThreeCorner p a a) := by
@@ -739,6 +755,7 @@ private lemma isGradeLefschetz_finThreeCorner {p : ℤ[X]} (hp : IsLefschetzAt 2
       relRank_zero_two_finThree]; exact hp
   · rw [finThreeCorner_apply, ite_eq_right (by decide), ite_eq_right (by decide)]
     exact IsLefschetzAt.zero _
+
 private lemma isGradePalindromic_finThreeCorner {p : ℤ[X]} (hp : IsPalindromicAt 2 p) :
     IsGradePalindromic (finThreeCorner p) := by
   have h02 : finThreeCorner p 0 2 = p := by simp
@@ -751,6 +768,7 @@ private lemma isGradePalindromic_finThreeCorner {p : ℤ[X]} (hp : IsPalindromic
         (by simp) (by simp)
         (by rw [gradeReflect_apply, h02, relRank_zero_two_finThree]; exact hp.reflect_eq)
         (by simp) (by simp) (by simp) hij⟩
+
 private lemma rankZeta_mul_zeta_finThree :
     rankZeta ℤ (Fin 3) * (zeta ℤ[X] : IncidenceAlgebra ℤ[X] (Fin 3)) =
       zeta ℤ[X] * rankZeta ℤ (Fin 3) := by
@@ -770,6 +788,7 @@ private lemma rankZeta_mul_zeta_finThree :
       (show Icc (0 : Fin 3) 2 = {0, 1, 2} by decide)]; simp; ring
   · rw [_root_.IncidenceAlgebra.mul_apply, _root_.IncidenceAlgebra.mul_apply,
       (show Icc (1 : Fin 3) 2 = {1, 2} by decide)]; simp [add_comm]
+
 /-- On `Fin 3` over `ℤ`, $\zeta$ is the unique left KLS function of `charKernel ℤ (Fin 3)`. -/
 theorem isLeftKLS_zeta_charKernel_finThree : IsLeftKLS (charKernel ℤ (Fin 3)) (zeta ℤ[X]) := by
   refine isLeftKLS_iff.2 ⟨IsGradeBounded.zeta, IsUnitriangular.zeta,
@@ -780,20 +799,24 @@ theorem isLeftKLS_zeta_charKernel_finThree : IsLeftKLS (charKernel ℤ (Fin 3)) 
     _ = mu ℤ[X] * (rankZeta ℤ (Fin 3) * zeta ℤ[X]) := by
       rw [mul_assoc, rankZeta_mul_zeta_finThree]
     _ = charKernel ℤ (Fin 3) * zeta ℤ[X] := by rw [← mul_assoc, ← charKernel_def]
+
 /-- On `Fin 3` over `ℤ`, the top-interval entry $Z(\zeta, \zeta)(0, 2)$ equals $1 + X + X^2$. -/
 theorem zFunction_zeta_finThree_zero_two :
     zFunction (zeta ℤ[X] : IncidenceAlgebra ℤ[X] (Fin 3)) (zeta ℤ[X]) 0 2 =
       1 + Polynomial.X + Polynomial.X ^ 2 := by
   rw [zFunction_zeta_eq_rankZeta_mul, _root_.IncidenceAlgebra.mul_apply,
     (show Icc (0 : Fin 3) 2 = {0, 1, 2} by decide)]; simp; ring
+
 /-- On `Fin 3` over `ℤ`, $\zeta$ is projective quasi-Hitchin relative to $\chi_{\mathrm{char}}$. -/
 theorem isProjectiveQuasiHitchin_zeta_finThree :
     IsProjectiveQuasiHitchin (charKernel ℤ (Fin 3)) (zeta ℤ[X]) :=
   isLeftKLS_zeta_charKernel_finThree.isProjectiveQuasiHitchin_self
+
 /-- On `Fin 3` over `ℤ`, $\zeta$ has pure KLS multiplicity $M(\zeta, \zeta) = 1$. -/
 theorem klsMultiplicity_zeta_finThree :
     klsMultiplicity (zeta ℤ[X] : IncidenceAlgebra ℤ[X] (Fin 3)) (zeta ℤ[X]) = 1 :=
   IsUnitriangular.zeta.klsMultiplicity_self
+
 /-- Peak multiplicity witness on `Fin 3` over `ℤ`: $1$ on diagonal, $1 + 2 X + X^2$ at $(0, 2)$. -/
 noncomputable def finThreePeakMultiplicity : IncidenceAlgebra ℤ[X] (Fin 3) :=
   finThreeCorner (1 + 2 * Polynomial.X + Polynomial.X ^ 2)
@@ -891,15 +914,18 @@ lemma finThreeValleyElement_def :
 lemma finThreeValleyElement_apply (i j : Fin 3) :
     finThreeValleyElement i j = ∑ z ∈ Icc i j, zeta ℤ[X] i z * finThreeValleyMultiplicity z j := by
   rw [finThreeValleyElement_def, _root_.IncidenceAlgebra.mul_apply]
+
 /-- `PaperLib.IncidenceAlgebra.finThreeValleyMultiplicity` is grade-palindromic on `Fin 3` over
 `ℤ`. -/
 theorem isGradePalindromic_finThreeValleyMultiplicity :
     IsGradePalindromic finThreeValleyMultiplicity :=
   isGradePalindromic_finThreeCorner PaperLib.Polynomial.isPalindromicAt_two_one_add_X_sq
+
 /-- `PaperLib.IncidenceAlgebra.finThreeValleyElement` is unitriangular. -/
 theorem isUnitriangular_finThreeValleyElement : IsUnitriangular finThreeValleyElement := by
   rw [finThreeValleyElement_def, finThreeValleyMultiplicity]
   exact IsUnitriangular.zeta.mul (isUnitriangular_finThreeCorner _)
+
 /-- Every polynomial coefficient of every entry of `finThreeValleyElement` is nonnegative. -/
 theorem coeff_finThreeValleyElement_nonneg (i j : Fin 3) (k : ℕ) :
     0 ≤ (finThreeValleyElement i j).coeff k := by
@@ -910,6 +936,7 @@ theorem coeff_finThreeValleyElement_nonneg (i j : Fin 3) (k : ℕ) :
   · rw [Polynomial.coeff_one]; split_ifs <;> omega
   · exact PaperLib.Polynomial.coeff_nonneg_one_add_X_sq k
   · simp
+
 /-- `PaperLib.IncidenceAlgebra.finThreeValleyElement` is quasi-Hitchin relative to
 `charKernel ℤ (Fin 3)`. -/
 theorem isQuasiHitchin_finThreeValleyElement :
@@ -917,6 +944,7 @@ theorem isQuasiHitchin_finThreeValleyElement :
   rw [finThreeValleyElement_def]
   exact isLeftKLS_zeta_charKernel_finThree.isQuasiHitchin.mul_isGradePalindromic
     isGradePalindromic_finThreeValleyMultiplicity
+
 private lemma not_isGradeLefschetz_finThreeValleyMultiplicity :
     ¬ IsGradeLefschetz finThreeValleyMultiplicity := by
   intro h
@@ -924,6 +952,7 @@ private lemma not_isGradeLefschetz_finThreeValleyMultiplicity :
   rw [relRank_zero_two_finThree, finThreeValleyMultiplicity_apply,
     ite_eq_right (by decide), ite_eq_left ⟨rfl, rfl⟩] at h02
   exact PaperLib.Polynomial.not_isLefschetzAt_two_one_add_X_sq h02
+
 /-- `finThreeValleyElement` is not projective quasi-Hitchin relative to `charKernel ℤ (Fin 3)`. -/
 theorem not_isProjectiveQuasiHitchin_finThreeValleyElement :
     ¬ IsProjectiveQuasiHitchin (charKernel ℤ (Fin 3)) finThreeValleyElement := by
@@ -932,12 +961,15 @@ theorem not_isProjectiveQuasiHitchin_finThreeValleyElement :
     isLeftKLS_zeta_charKernel_finThree).1 h
   rw [finThreeValleyElement_def, IsUnitriangular.zeta.klsMultiplicity_mul_self] at hlef
   exact not_isGradeLefschetz_finThreeValleyMultiplicity hlef
+
 /-- The multiplicative identity $1 \in I(\mathrm{Fin}\, 3, \mathbb{Z}[X])$ is grade-Lefschetz. -/
 theorem isGradeLefschetz_one_finThree :
     IsGradeLefschetz (1 : IncidenceAlgebra ℤ[X] (Fin 3)) := IsGradeLefschetz.one
+
 /-- The multiplicative identity $1 \in I(\mathrm{Fin}\, 3, \mathbb{Z}[X])$ is unitriangular. -/
 theorem isUnitriangular_one_finThree :
     IsUnitriangular (1 : IncidenceAlgebra ℤ[X] (Fin 3)) := IsUnitriangular.one
+
 /-- The identity $1 \in I(\mathrm{Fin}\, 3, \mathbb{Z}[X])$ is not quasi-Hitchin. -/
 theorem not_isQuasiHitchin_charKernel_one_finThree :
     ¬ IsQuasiHitchin (charKernel ℤ (Fin 3)) 1 := by
@@ -947,21 +979,25 @@ theorem not_isQuasiHitchin_charKernel_one_finThree :
       isLeftKLS_zeta_charKernel_finThree IsUnitriangular.one).1 ⟨h, HasStrictHalfRankDegree.one⟩
   have h01 := congrArg (fun p : ℤ[X] ↦ p.coeff 0) (congrFun (DFunLike.congr_fun heq 0) 1)
   simp at h01
+
 /-- The identity $1 \in I(\mathrm{Fin}\, 3, \mathbb{Z}[X])$ is not projective quasi-Hitchin. -/
 theorem not_isProjectiveQuasiHitchin_charKernel_one_finThree :
     ¬ IsProjectiveQuasiHitchin (charKernel ℤ (Fin 3)) 1 :=
   fun h ↦ not_isQuasiHitchin_charKernel_one_finThree h.isQuasiHitchin
+
 /-- Positive and negative separation witness for `IsGradeLefschetz` on `Fin 3` over `ℤ`. -/
 theorem exists_isGradeLefschetz_and_not_finThree :
     ∃ H₁ H₂ : IncidenceAlgebra ℤ[X] (Fin 3), IsGradeLefschetz H₁ ∧ ¬ IsGradeLefschetz H₂ :=
   ⟨finThreePeakMultiplicity, finThreeValleyMultiplicity,
     isGradeLefschetz_finThreePeakMultiplicity, not_isGradeLefschetz_finThreeValleyMultiplicity⟩
+
 /-- Positive and negative separation witness for `IsQuasiHitchin` on `Fin 3` over `ℤ`. -/
 theorem exists_isQuasiHitchin_and_not_finThree :
     ∃ F₁ F₂ : IncidenceAlgebra ℤ[X] (Fin 3),
       IsQuasiHitchin (charKernel ℤ (Fin 3)) F₁ ∧ ¬ IsQuasiHitchin (charKernel ℤ (Fin 3)) F₂ :=
   ⟨finThreeValleyElement, 1,
     isQuasiHitchin_finThreeValleyElement, not_isQuasiHitchin_charKernel_one_finThree⟩
+
 /-- Positive and negative separation witness for `IsProjectiveQuasiHitchin` on `Fin 3` over `ℤ`. -/
 theorem exists_isProjectiveQuasiHitchin_and_not_finThree :
     ∃ F₁ F₂ : IncidenceAlgebra ℤ[X] (Fin 3),

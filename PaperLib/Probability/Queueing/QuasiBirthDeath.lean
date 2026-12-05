@@ -47,27 +47,34 @@ variable {Φ : Type*} (B A₀ A₁ A₂ : Matrix Φ Φ ℝ)
 @[expose] def qbdGen (x y : ℕ × Φ) : ℝ :=
   if x.1 = 0 ∧ y.1 = 0 then B x.2 y.2 else if y.1 = x.1 + 1 then A₀ x.2 y.2
   else if x.1 = y.1 then A₁ x.2 y.2 else if x.1 = y.1 + 1 then A₂ x.2 y.2 else 0
+
 lemma qbdGen_def (x y : ℕ × Φ) : qbdGen B A₀ A₁ A₂ x y =
     if x.1 = 0 ∧ y.1 = 0 then B x.2 y.2 else if y.1 = x.1 + 1 then A₀ x.2 y.2
     else if x.1 = y.1 then A₁ x.2 y.2 else if x.1 = y.1 + 1 then A₂ x.2 y.2 else 0 := rfl
+
 @[simp, grind =] lemma qbdGen_zero_zero (i j : Φ) : qbdGen B A₀ A₁ A₂ (0, i) (0, j) = B i j := by
   simp only [qbdGen_def, and_self, ↓reduceIte]
+
 @[simp, grind =] lemma qbdGen_succ_succ (n : ℕ) (i j : Φ) :
     qbdGen B A₀ A₁ A₂ (n + 1, i) (n + 1, j) = A₁ i j := by
   simp only [qbdGen_def, Nat.succ_ne_zero, false_and, ↓reduceIte, show n + 1 ≠ n + 1 + 1 by omega]
+
 @[simp, grind =] lemma qbdGen_up (n : ℕ) (i j : Φ) :
     qbdGen B A₀ A₁ A₂ (n, i) (n + 1, j) = A₀ i j := by
   simp only [qbdGen_def, Nat.succ_ne_zero, and_false, ↓reduceIte]
+
 @[simp, grind =] lemma qbdGen_down (n : ℕ) (i j : Φ) :
     qbdGen B A₀ A₁ A₂ (n + 1, i) (n, j) = A₂ i j := by
   simp only [qbdGen_def, Nat.succ_ne_zero, false_and, ↓reduceIte,
     show n ≠ n + 1 + 1 by omega, show n + 1 ≠ n by omega]
+
 /-- Entries of `ProbabilityTheory.qbdGen` vanish whenever $|n - m| > 1$. -/
 @[grind =] lemma qbdGen_zero_of_abs_gt_one {n m : ℕ} (hnm : 1 < |(n : ℤ) - (m : ℤ)|) (i j : Φ) :
     qbdGen B A₀ A₁ A₂ (n, i) (m, j) = 0 := by
   rw [lt_abs] at hnm
   simp only [qbdGen_def, show ¬ (n = 0 ∧ m = 0) by omega, show m ≠ n + 1 by omega,
     show n ≠ m by omega, show n ≠ m + 1 by omega, ↓reduceIte]
+
 /-- Off-diagonal nonnegativity of `ProbabilityTheory.qbdGen`. -/
 theorem qbdGen_nonneg_of_ne {B A₀ A₁ A₂ : Matrix Φ Φ ℝ} (hB : ∀ i j, i ≠ j → 0 ≤ B i j)
     (hA₀ : ∀ i j, 0 ≤ A₀ i j) (hA₁ : ∀ i j, i ≠ j → 0 ≤ A₁ i j) (hA₂ : ∀ i j, 0 ≤ A₂ i j)
@@ -97,6 +104,7 @@ theorem hasSum_qbdGen_right_zero [Fintype Φ] (B A₀ A₁ A₂ : Matrix Φ Φ �
   rw [sum_pair (by omega)] at hs
   simpa only [qbdGen_zero_zero, qbdGen_up, mulVec, dotProduct, Matrix.add_apply, Pi.one_apply,
     mul_one, sum_add_distrib] using hs
+
 /-- Row sum of `ProbabilityTheory.qbdGen` from an interior level `n + 1`. -/
 theorem hasSum_qbdGen_right_succ [Fintype Φ] (B A₀ A₁ A₂ : Matrix Φ Φ ℝ) (n : ℕ) (i : Φ) :
     HasSum (qbdGen B A₀ A₁ A₂ (n + 1, i)) (((A₀ + A₁ + A₂) *ᵥ (1 : Φ → ℝ)) i) := by
@@ -108,6 +116,7 @@ theorem hasSum_qbdGen_right_succ [Fintype Φ] (B A₀ A₁ A₂ : Matrix Φ Φ �
     sum_pair (by omega), ← add_assoc] at hs
   simpa only [qbdGen_up, qbdGen_succ_succ, qbdGen_down, mulVec, dotProduct, Matrix.add_apply,
     Pi.one_apply, mul_one, sum_add_distrib] using hs
+
 /-- **Row-Sum Conservativity**: $(B + A_0)\mathbf{1} = 0$ and $(A_0 + A_1 + A_2)\mathbf{1} = 0$
 imply every row of `qbdGen` sums to $0$. -/
 theorem hasSum_qbdGen_right_of_conservative [Fintype Φ] {B A₀ A₁ A₂ : Matrix Φ Φ ℝ}
@@ -128,6 +137,7 @@ theorem fromBlocks_zero_pow {ι₁ ι₂ : Type*} [Fintype ι₁] [DecidableEq �
   | succ k ih =>
     rw [pow_succ, pow_succ, pow_succ, ih, fromBlocks_multiply]
     simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
+
 /-- Blockwise inverse of an invertible heterogeneous block-diagonal matrix on `ι₁ ⊕ ι₂`. -/
 theorem fromBlocks_zero_inv {ι₁ ι₂ : Type*} [Fintype ι₁] [DecidableEq ι₁]
     [Fintype ι₂] [DecidableEq ι₂] {M₁ : Matrix ι₁ ι₁ ℝ} {M₂ : Matrix ι₂ ι₂ ℝ}
@@ -145,19 +155,26 @@ variable {ι : Type*} (A₁P BMu BLam A₁N MP MN : Matrix ι ι ℝ)
 /-- Boundary block $\begin{pmatrix} A_1^+ & B_\mu \\ B_\lambda & A_1^- \end{pmatrix}$ on
 $\iota \oplus \iota$, specializing `Matrix.fromBlocks` to symmetric two-region phase spaces. -/
 @[expose] def twoRegionB : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ := Matrix.fromBlocks A₁P BMu BLam A₁N
+
 lemma twoRegionB_def : twoRegionB A₁P BMu BLam A₁N = Matrix.fromBlocks A₁P BMu BLam A₁N := rfl
+
 @[simp, grind =] lemma twoRegionB_inl_inl (i j : ι) :
     twoRegionB A₁P BMu BLam A₁N (Sum.inl i) (Sum.inl j) = A₁P i j := rfl
+
 @[simp, grind =] lemma twoRegionB_inl_inr (i j : ι) :
     twoRegionB A₁P BMu BLam A₁N (Sum.inl i) (Sum.inr j) = BMu i j := rfl
+
 @[simp, grind =] lemma twoRegionB_inr_inl (i j : ι) :
     twoRegionB A₁P BMu BLam A₁N (Sum.inr i) (Sum.inl j) = BLam i j := rfl
+
 @[simp, grind =] lemma twoRegionB_inr_inr (i j : ι) :
     twoRegionB A₁P BMu BLam A₁N (Sum.inr i) (Sum.inr j) = A₁N i j := rfl
+
 @[simp, grind =] lemma twoRegionB_vecMul [Fintype ι] (vP vN : ι → ℝ) :
     Sum.elim vP vN ᵥ* twoRegionB A₁P BMu BLam A₁N =
       Sum.elim (vP ᵥ* A₁P + vN ᵥ* BLam) (vP ᵥ* BMu + vN ᵥ* A₁N) := by
   ext x; rcases x with j | j <;> simp [twoRegionB_def, vecMul, dotProduct]
+
 @[simp, grind =] lemma twoRegionB_mulVec [Fintype ι] (vP vN : ι → ℝ) :
     twoRegionB A₁P BMu BLam A₁N *ᵥ Sum.elim vP vN =
       Sum.elim (A₁P *ᵥ vP + BMu *ᵥ vN) (BLam *ᵥ vP + A₁N *ᵥ vN) := by
@@ -166,64 +183,88 @@ lemma twoRegionB_def : twoRegionB A₁P BMu BLam A₁N = Matrix.fromBlocks A₁P
 /-- Block-diagonal matrix $\mathrm{diag}(M^+, M^-)$ on $\iota \oplus \iota$, specializing
 `Matrix.fromBlocks` to symmetric two-region phase spaces. -/
 @[expose] def twoRegionBlockDiag : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ := Matrix.fromBlocks MP 0 0 MN
+
 lemma twoRegionBlockDiag_def : twoRegionBlockDiag MP MN = Matrix.fromBlocks MP 0 0 MN := rfl
+
 @[simp, grind =] lemma twoRegionBlockDiag_inl_inl (i j : ι) :
     twoRegionBlockDiag MP MN (Sum.inl i) (Sum.inl j) = MP i j := rfl
+
 @[simp, grind =] lemma twoRegionBlockDiag_inl_inr (i j : ι) :
     twoRegionBlockDiag MP MN (Sum.inl i) (Sum.inr j) = 0 := rfl
+
 @[simp, grind =] lemma twoRegionBlockDiag_inr_inl (i j : ι) :
     twoRegionBlockDiag MP MN (Sum.inr i) (Sum.inl j) = 0 := rfl
+
 @[simp, grind =] lemma twoRegionBlockDiag_inr_inr (i j : ι) :
     twoRegionBlockDiag MP MN (Sum.inr i) (Sum.inr j) = MN i j := rfl
+
 @[simp, grind =] lemma twoRegionBlockDiag_inj {M₁ M₂ N₁ N₂ : Matrix ι ι ℝ} :
     twoRegionBlockDiag M₁ N₁ = twoRegionBlockDiag M₂ N₂ ↔ M₁ = M₂ ∧ N₁ = N₂ := by
   simp only [twoRegionBlockDiag_def, fromBlocks_inj, true_and]
+
 @[simp, grind =] lemma twoRegionBlockDiag_zero :
     twoRegionBlockDiag (0 : Matrix ι ι ℝ) (0 : Matrix ι ι ℝ) = 0 := fromBlocks_zero
+
 @[simp, grind =] lemma twoRegionBlockDiag_one [DecidableEq ι] :
     twoRegionBlockDiag (1 : Matrix ι ι ℝ) (1 : Matrix ι ι ℝ) = 1 := fromBlocks_one
+
 @[simp, grind =] lemma twoRegionBlockDiag_add (M₁ M₂ N₁ N₂ : Matrix ι ι ℝ) :
     twoRegionBlockDiag M₁ N₁ + twoRegionBlockDiag M₂ N₂ =
       twoRegionBlockDiag (M₁ + M₂) (N₁ + N₂) := by simp [twoRegionBlockDiag_def, fromBlocks_add]
+
 @[simp, grind =] lemma twoRegionBlockDiag_sub (M₁ M₂ N₁ N₂ : Matrix ι ι ℝ) :
     twoRegionBlockDiag M₁ N₁ - twoRegionBlockDiag M₂ N₂ =
       twoRegionBlockDiag (M₁ - M₂) (N₁ - N₂) := by
   simp [sub_eq_add_neg, twoRegionBlockDiag_def, fromBlocks_neg, fromBlocks_add]
+
 @[simp, grind =] lemma twoRegionBlockDiag_mul [Fintype ι] (M₁ M₂ N₁ N₂ : Matrix ι ι ℝ) :
     twoRegionBlockDiag M₁ N₁ * twoRegionBlockDiag M₂ N₂ =
       twoRegionBlockDiag (M₁ * M₂) (N₁ * N₂) := by
   simp [twoRegionBlockDiag_def, fromBlocks_multiply]
+
 @[simp, grind =] lemma twoRegionBlockDiag_pow [Fintype ι] [DecidableEq ι] (k : ℕ) :
     twoRegionBlockDiag MP MN ^ k = twoRegionBlockDiag (MP ^ k) (MN ^ k) :=
   fromBlocks_zero_pow MP MN k
+
 /-- A two-region block-diagonal matrix is invertible iff both diagonal blocks are. -/
 @[simp, grind =] theorem twoRegionBlockDiag_isUnit_iff [Fintype ι] [DecidableEq ι] :
     IsUnit (twoRegionBlockDiag MP MN) ↔ IsUnit MP ∧ IsUnit MN := Matrix.isUnit_fromBlocks_zero₁₂
+
 /-- Blockwise inverse of an invertible two-region block-diagonal matrix. -/
 theorem twoRegionBlockDiag_inv [Fintype ι] [DecidableEq ι] {MP MN : Matrix ι ι ℝ}
     (hP : IsUnit MP) (hN : IsUnit MN) :
     (twoRegionBlockDiag MP MN)⁻¹ = twoRegionBlockDiag MP⁻¹ MN⁻¹ :=
   fromBlocks_zero_inv hP hN
+
 @[simp, grind =] lemma twoRegionBlockDiag_vecMul [Fintype ι] (vP vN : ι → ℝ) :
     Sum.elim vP vN ᵥ* twoRegionBlockDiag MP MN = Sum.elim (vP ᵥ* MP) (vN ᵥ* MN) := by
   ext x; rcases x with j | j <;> simp [twoRegionBlockDiag_def, vecMul, dotProduct]
+
 @[simp, grind =] lemma twoRegionBlockDiag_mulVec [Fintype ι] (vP vN : ι → ℝ) :
     twoRegionBlockDiag MP MN *ᵥ Sum.elim vP vN = Sum.elim (MP *ᵥ vP) (MN *ᵥ vN) := by
   ext x; rcases x with i | i <;> simp [twoRegionBlockDiag_def, mulVec, dotProduct]
 
 /-- Indicator vector $\mathbf{1}_+$ of the positive region on $\iota \oplus \iota$. -/
 @[expose] def twoRegionPosInd (ι : Type*) : ι ⊕ ι → ℝ := Sum.elim (1 : ι → ℝ) (0 : ι → ℝ)
+
 /-- Indicator vector $\mathbf{1}_-$ of the negative region on $\iota \oplus \iota$. -/
 @[expose] def twoRegionNegInd (ι : Type*) : ι ⊕ ι → ℝ := Sum.elim (0 : ι → ℝ) (1 : ι → ℝ)
+
 @[simp, grind =] lemma twoRegionPosInd_inl (i : ι) : twoRegionPosInd ι (Sum.inl i) = 1 := rfl
+
 @[simp, grind =] lemma twoRegionPosInd_inr (i : ι) : twoRegionPosInd ι (Sum.inr i) = 0 := rfl
+
 @[simp, grind =] lemma twoRegionNegInd_inl (i : ι) : twoRegionNegInd ι (Sum.inl i) = 0 := rfl
+
 @[simp, grind =] lemma twoRegionNegInd_inr (i : ι) : twoRegionNegInd ι (Sum.inr i) = 1 := rfl
+
 @[simp, grind =] lemma twoRegionPosInd_add_twoRegionNegInd :
     twoRegionPosInd ι + twoRegionNegInd ι = (1 : ι ⊕ ι → ℝ) := by
   ext x; rcases x with i | i <;> simp
+
 @[simp, grind =] lemma dotProduct_twoRegionPosInd [Fintype ι] (vP vN : ι → ℝ) :
     Sum.elim vP vN ⬝ᵥ twoRegionPosInd ι = vP ⬝ᵥ (1 : ι → ℝ) := by simp [dotProduct]
+
 @[simp, grind =] lemma dotProduct_twoRegionNegInd [Fintype ι] (vP vN : ι → ℝ) :
     Sum.elim vP vN ⬝ᵥ twoRegionNegInd ι = vN ⬝ᵥ (1 : ι → ℝ) := by simp [dotProduct]
 end TwoRegionBlocks
@@ -232,9 +273,12 @@ section AuxUDefs
 variable {Φ : Type*} [Fintype Φ]
 /-- Auxiliary censored generator $U_R = A_1 + R A_2$ determined by the rate matrix $R$. -/
 @[expose] def qbdAuxUOfR (A₁ A₂ R : Matrix Φ Φ ℝ) : Matrix Φ Φ ℝ := A₁ + R * A₂
+
 lemma qbdAuxUOfR_def (A₁ A₂ R : Matrix Φ Φ ℝ) : qbdAuxUOfR A₁ A₂ R = A₁ + R * A₂ := rfl
+
 /-- Auxiliary censored generator $U_G = A_1 + A_0 G$ determined by the first-passage matrix $G$. -/
 @[expose] def qbdAuxUOfG (A₀ A₁ G : Matrix Φ Φ ℝ) : Matrix Φ Φ ℝ := A₁ + A₀ * G
+
 lemma qbdAuxUOfG_def (A₀ A₁ G : Matrix Φ Φ ℝ) : qbdAuxUOfG A₀ A₁ G = A₁ + A₀ * G := rfl
 end AuxUDefs
 
@@ -245,12 +289,15 @@ variable {Φ : Type*} [Fintype Φ] [DecidableEq Φ]
 This predicate asserts only the quadratic matrix equation itself, not entrywise nonnegativity or
 minimality of $R$. -/
 @[expose] def IsRateMatrix (A₀ A₁ A₂ R : Matrix Φ Φ ℝ) : Prop := A₀ + R * A₁ + R ^ 2 * A₂ = 0
+
 @[simp, grind =] lemma isRateMatrix_iff {A₀ A₁ A₂ R : Matrix Φ Φ ℝ} :
     IsRateMatrix A₀ A₁ A₂ R ↔ A₀ + R * A₁ + R ^ 2 * A₂ = 0 := Iff.rfl
+
 /-- Algebraic dual quadratic equation $A_2 + A_1 G + A_0 G^2 = 0$ for the first-passage matrix $G$.
 This predicate asserts only the quadratic matrix equation itself, not entrywise nonnegativity,
 stochasticity, or minimality of $G$. -/
 @[expose] def IsDualMatrixG (A₀ A₁ A₂ G : Matrix Φ Φ ℝ) : Prop := A₂ + A₁ * G + A₀ * G ^ 2 = 0
+
 @[simp, grind =] lemma isDualMatrixG_iff {A₀ A₁ A₂ G : Matrix Φ Φ ℝ} :
     IsDualMatrixG A₀ A₁ A₂ G ↔ A₂ + A₁ * G + A₀ * G ^ 2 = 0 := Iff.rfl
 
@@ -262,6 +309,7 @@ theorem isRateMatrix_iff_isDualMatrixG_transpose (A₀ A₁ A₂ R : Matrix Φ �
       congr_arg Matrix.transpose h
   · simpa only [transpose_add, transpose_mul, transpose_pow, transpose_transpose,
       transpose_zero] using congr_arg Matrix.transpose h
+
 /-- Heterogeneous block-diagonal characterization of `IsRateMatrix` on `ι₁ ⊕ ι₂`. -/
 theorem isRateMatrix_fromBlocks_zero_iff {ι₁ ι₂ : Type*} [Fintype ι₁] [DecidableEq ι₁]
     [Fintype ι₂] [DecidableEq ι₂]
@@ -272,6 +320,7 @@ theorem isRateMatrix_fromBlocks_zero_iff {ι₁ ι₂ : Type*} [Fintype ι₁] [
   simp only [isRateMatrix_iff, fromBlocks_zero_pow, fromBlocks_multiply, Matrix.mul_zero,
     Matrix.zero_mul, add_zero, zero_add, fromBlocks_add, ← fromBlocks_zero, fromBlocks_inj,
     true_and]
+
 /-- Heterogeneous block-diagonal characterization of `IsDualMatrixG` on `ι₁ ⊕ ι₂`. -/
 theorem isDualMatrixG_fromBlocks_zero_iff {ι₁ ι₂ : Type*} [Fintype ι₁] [DecidableEq ι₁]
     [Fintype ι₂] [DecidableEq ι₂]
@@ -282,6 +331,7 @@ theorem isDualMatrixG_fromBlocks_zero_iff {ι₁ ι₂ : Type*} [Fintype ι₁] 
   simp only [isDualMatrixG_iff, fromBlocks_zero_pow, fromBlocks_multiply, Matrix.mul_zero,
     Matrix.zero_mul, add_zero, zero_add, fromBlocks_add, ← fromBlocks_zero, fromBlocks_inj,
     true_and]
+
 /-- Two-region block-diagonal characterization of `IsRateMatrix`. -/
 theorem isRateMatrix_twoRegionBlockDiag_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A₀P A₁P A₂P RP A₀N A₁N A₂N RN : Matrix ι ι ℝ) :
@@ -289,6 +339,7 @@ theorem isRateMatrix_twoRegionBlockDiag_iff {ι : Type*} [Fintype ι] [Decidable
       (twoRegionBlockDiag A₂P A₂N) (twoRegionBlockDiag RP RN) ↔
       IsRateMatrix A₀P A₁P A₂P RP ∧ IsRateMatrix A₀N A₁N A₂N RN :=
   isRateMatrix_fromBlocks_zero_iff A₀P A₁P A₂P RP A₀N A₁N A₂N RN
+
 /-- Two-region block-diagonal characterization of `IsDualMatrixG`. -/
 theorem isDualMatrixG_twoRegionBlockDiag_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A₀P A₁P A₂P GP A₀N A₁N A₂N GN : Matrix ι ι ℝ) :
@@ -296,6 +347,7 @@ theorem isDualMatrixG_twoRegionBlockDiag_iff {ι : Type*} [Fintype ι] [Decidabl
       (twoRegionBlockDiag A₂P A₂N) (twoRegionBlockDiag GP GN) ↔
       IsDualMatrixG A₀P A₁P A₂P GP ∧ IsDualMatrixG A₀N A₁N A₂N GN :=
   isDualMatrixG_fromBlocks_zero_iff A₀P A₁P A₂P GP A₀N A₁N A₂N GN
+
 /-- Bridge to $M/\mathrm{Hypo}/1/\infty$: transpose of `hypoRateMatrix` satisfies `IsRateMatrix`. -/
 theorem isRateMatrix_hypoRateMatrix_transpose {J : ℕ} [NeZero J] {lam : ℝ} {μ : Fin J → ℝ}
     (h : IsHypoQueueUnderloaded lam μ) :
@@ -306,12 +358,16 @@ theorem isRateMatrix_hypoRateMatrix_transpose {J : ℕ} [NeZero J] {lam : ℝ} {
 /-- Matrix-geometric level vector $\alpha(n, j) = (\alpha_0 R^n)_j$ on $\mathbb{N} \times \Phi$. -/
 @[expose] def qbdMatrixGeomVec (α₀ : Φ → ℝ) (R : Matrix Φ Φ ℝ) (x : ℕ × Φ) : ℝ :=
   (α₀ ᵥ* R ^ x.1) x.2
+
 lemma qbdMatrixGeomVec_def (α₀ : Φ → ℝ) (R : Matrix Φ Φ ℝ) (x : ℕ × Φ) :
     qbdMatrixGeomVec α₀ R x = (α₀ ᵥ* R ^ x.1) x.2 := rfl
+
 @[simp, grind =] lemma qbdMatrixGeomVec_zero (α₀ : Φ → ℝ) (R : Matrix Φ Φ ℝ) (j : Φ) :
     qbdMatrixGeomVec α₀ R (0, j) = α₀ j := by simp only [qbdMatrixGeomVec_def, pow_zero, vecMul_one]
+
 @[simp, grind =] lemma qbdMatrixGeomVec_succ (α₀ : Φ → ℝ) (R : Matrix Φ Φ ℝ) (n : ℕ) (j : Φ) :
     qbdMatrixGeomVec α₀ R (n + 1, j) = (α₀ ᵥ* R ^ (n + 1)) j := rfl
+
 /-- Boundary-level balance $\alpha_0 B + (\alpha_0 R) A_2 = 0$ in terms of `qbdMatrixGeomVec`. -/
 theorem qbdMatrixGeomVec_balance_zero {B A₂ R : Matrix Φ Φ ℝ} {α₀ : Φ → ℝ}
     (hbound : α₀ ᵥ* (B + R * A₂) = 0) :
@@ -322,6 +378,7 @@ theorem qbdMatrixGeomVec_balance_zero {B A₂ R : Matrix Φ Φ ℝ} {α₀ : Φ 
   have h1 : (fun i ↦ qbdMatrixGeomVec α₀ R (1, i)) = α₀ ᵥ* R := by
     ext i; simp only [qbdMatrixGeomVec_def, pow_one]
   rw [h0, h1, vecMul_vecMul, ← vecMul_add]; exact hbound
+
 /-- Interior-level balance $(\alpha_0 R^n) A_0 + (\alpha_0 R^{n+1}) A_1 + (\alpha_0 R^{n+2}) A_2
 = 0$. -/
 theorem qbdMatrixGeomVec_balance_succ {A₀ A₁ A₂ R : Matrix Φ Φ ℝ} (hR : IsRateMatrix A₀ A₁ A₂ R)
@@ -374,6 +431,7 @@ theorem hasSum_qbdMatrixGeomVec_dotProduct {R U : Matrix Φ Φ ℝ} (hr : R.real
   have hpow := Matrix.hasSum_pow_of_realSpectralRadius_lt_one hr hRU
   simpa only [vecMul, dotProduct] using hasSum_sum fun j _ ↦
     (hasSum_sum fun i _ ↦ (Pi.hasSum.mp (Pi.hasSum.mp hpow i) j).mul_left (α₀ i)).mul_right (v j)
+
 /-- Nonnegative specialization of `ProbabilityTheory.hasSum_qbdMatrixGeomVec_dotProduct`. -/
 theorem hasSum_qbdMatrixGeomVec_dotProduct_of_nonneg {R U : Matrix Φ Φ ℝ} (hR : ∀ i j, 0 ≤ R i j)
     (hRU : (1 - R) * U = 1) (hU : ∀ i j, 0 ≤ U i j) (α₀ v : Φ → ℝ) :
@@ -387,6 +445,7 @@ variable {A₀ A₁ A₂ R G W : Matrix Φ Φ ℝ}
 theorem IsRateMatrix.add_mul_qbdAuxUOfR (hR : IsRateMatrix A₀ A₁ A₂ R) :
     A₀ + R * qbdAuxUOfR A₁ A₂ R = 0 := by
   rw [qbdAuxUOfR_def, Matrix.mul_add, ← Matrix.mul_assoc, ← sq, ← add_assoc]; exact hR
+
 /-- If `IsRateMatrix A₀ A₁ A₂ R` and $(-U_R) W = I$, then $R = A_0 W$. -/
 theorem IsRateMatrix.eq_mul_of_neg_qbdAuxUOfR_mul_eq_one (hR : IsRateMatrix A₀ A₁ A₂ R)
     (hW : (-qbdAuxUOfR A₁ A₂ R) * W = 1) : R = A₀ * W := by
@@ -395,19 +454,23 @@ theorem IsRateMatrix.eq_mul_of_neg_qbdAuxUOfR_mul_eq_one (hR : IsRateMatrix A₀
     exact neg_eq_iff_add_eq_zero.mpr (by rw [add_comm]; exact hR.add_mul_qbdAuxUOfR)
   calc R = R * ((-qbdAuxUOfR A₁ A₂ R) * W) := by rw [hW, Matrix.mul_one]
     _ = A₀ * W := by rw [← Matrix.mul_assoc, h1]
+
 /-- If `IsRateMatrix A₀ A₁ A₂ R` and $W (-U_R) = I$, then $R = A_0 W$. -/
 theorem IsRateMatrix.eq_mul_of_mul_neg_qbdAuxUOfR_eq_one (hR : IsRateMatrix A₀ A₁ A₂ R)
     (hW : W * (-qbdAuxUOfR A₁ A₂ R) = 1) : R = A₀ * W :=
   hR.eq_mul_of_neg_qbdAuxUOfR_mul_eq_one (mul_eq_one_comm.mp hW)
+
 /-- Explicit inverse form $R = A_0 (-U_R)^{-1}$ when $-U_R$ is a unit. -/
 theorem IsRateMatrix.eq_mul_inv_neg_qbdAuxUOfR (hR : IsRateMatrix A₀ A₁ A₂ R)
     (hu : IsUnit (-qbdAuxUOfR A₁ A₂ R)) : R = A₀ * (-qbdAuxUOfR A₁ A₂ R)⁻¹ :=
   hR.eq_mul_of_neg_qbdAuxUOfR_mul_eq_one
     (Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hu))
+
 /-- Factored dual identity $U_G G + A_2 = 0$ where $U_G = A_1 + A_0 G$. -/
 theorem IsDualMatrixG.qbdAuxUOfG_mul_add (hG : IsDualMatrixG A₀ A₁ A₂ G) :
     qbdAuxUOfG A₀ A₁ G * G + A₂ = 0 := by
   rw [qbdAuxUOfG_def, Matrix.add_mul, Matrix.mul_assoc, ← sq, add_comm, ← add_assoc]; exact hG
+
 /-- If `IsDualMatrixG A₀ A₁ A₂ G` and $W (-U_G) = I$, then $G = W A_2$. -/
 theorem IsDualMatrixG.eq_mul_of_mul_neg_qbdAuxUOfG_eq_one (hG : IsDualMatrixG A₀ A₁ A₂ G)
     (hW : W * (-qbdAuxUOfG A₀ A₁ G) = 1) : G = W * A₂ := by
@@ -415,15 +478,18 @@ theorem IsDualMatrixG.eq_mul_of_mul_neg_qbdAuxUOfG_eq_one (hG : IsDualMatrixG A�
     rw [Matrix.neg_mul]; exact neg_eq_iff_add_eq_zero.mpr hG.qbdAuxUOfG_mul_add
   calc G = (W * (-qbdAuxUOfG A₀ A₁ G)) * G := by rw [hW, Matrix.one_mul]
     _ = W * A₂ := by rw [Matrix.mul_assoc, h1]
+
 /-- If `IsDualMatrixG A₀ A₁ A₂ G` and $(-U_G) W = I$, then $G = W A_2$. -/
 theorem IsDualMatrixG.eq_mul_of_neg_qbdAuxUOfG_mul_eq_one (hG : IsDualMatrixG A₀ A₁ A₂ G)
     (hW : (-qbdAuxUOfG A₀ A₁ G) * W = 1) : G = W * A₂ :=
   hG.eq_mul_of_mul_neg_qbdAuxUOfG_eq_one (mul_eq_one_comm.mp hW)
+
 /-- Explicit inverse form $G = (-U_G)^{-1} A_2$ when $-U_G$ is a unit. -/
 theorem IsDualMatrixG.eq_inv_neg_qbdAuxUOfG_mul (hG : IsDualMatrixG A₀ A₁ A₂ G)
     (hu : IsUnit (-qbdAuxUOfG A₀ A₁ G)) : G = (-qbdAuxUOfG A₀ A₁ G)⁻¹ * A₂ :=
   hG.eq_mul_of_mul_neg_qbdAuxUOfG_eq_one
     (Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hu))
+
 /-- **Algebraic $G \to R$ Duality Bridge**: given `IsDualMatrixG A₀ A₁ A₂ G` and $W (-U_G) = I$,
 $R = A_0 W$ satisfies $G = W A_2$, $U_R = U_G$, and `IsRateMatrix A₀ A₁ A₂ R`. -/
 theorem isRateMatrix_of_isDualMatrixG (hG : IsDualMatrixG A₀ A₁ A₂ G)
@@ -438,6 +504,7 @@ theorem isRateMatrix_of_isDualMatrixG (hG : IsDualMatrixG A₀ A₁ A₂ G)
       = A₀ + (A₀ * W) * qbdAuxUOfR A₁ A₂ (A₀ * W) := by
         rw [qbdAuxUOfR_def, Matrix.mul_add, ← Matrix.mul_assoc, ← sq, add_assoc]
     _ = 0 := by rw [hU, Matrix.mul_assoc, hWU, Matrix.mul_neg, Matrix.mul_one, add_neg_cancel]
+
 /-- **Algebraic $R \to G$ Duality Bridge**: given `IsRateMatrix A₀ A₁ A₂ R` and $(-U_R) W = I$,
 $G = W A_2$ satisfies $R = A_0 W$, $U_G = U_R$, and `IsDualMatrixG A₀ A₁ A₂ G`. -/
 theorem isDualMatrixG_of_isRateMatrix (hR : IsRateMatrix A₀ A₁ A₂ R)
@@ -461,11 +528,14 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Total region mass $\alpha_0 (I - R)^{-1} \mathbf{1}$ of a single block-diagonal region. -/
 @[expose] noncomputable def subBlockMass (α₀ : ι → ℝ) (R : Matrix ι ι ℝ) : ℝ :=
   (α₀ ᵥ* (1 - R)⁻¹) ⬝ᵥ (1 : ι → ℝ)
+
 lemma subBlockMass_def (α₀ : ι → ℝ) (R : Matrix ι ι ℝ) :
     subBlockMass α₀ R = (α₀ ᵥ* (1 - R)⁻¹) ⬝ᵥ (1 : ι → ℝ) := rfl
+
 @[simp, grind =] lemma subBlockMass_smul (c : ℝ) (α₀ : ι → ℝ) (R : Matrix ι ι ℝ) :
     subBlockMass (c • α₀) R = c * subBlockMass α₀ R := by
   simp only [subBlockMass_def, smul_vecMul, smul_dotProduct, smul_eq_mul]
+
 /-- Total mass decomposition for a heterogeneous block-diagonal rate matrix
 `Matrix.fromBlocks R₁ 0 0 R₂` on `ι₁ ⊕ ι₂`. -/
 theorem fromBlocks_zero_totalMass_eq {ι₁ ι₂ : Type*} [Fintype ι₁] [DecidableEq ι₁]
@@ -482,9 +552,11 @@ theorem fromBlocks_zero_totalMass_eq {ι₁ ι₂ : Type*} [Fintype ι₁] [Deci
     ext x; rcases x with j | j <;> simp [vecMul, dotProduct]
   rw [hsub, fromBlocks_zero_inv h₁ h₂, hvec]
   simp [dotProduct, subBlockMass_def]
+
 /-- Normalized positive-region stationary mass ratio $m_+ / (m_+ + m_-)$. -/
 @[expose] noncomputable def subBlockRatio (α₀P α₀N : ι → ℝ) (RP RN : Matrix ι ι ℝ) : ℝ :=
   subBlockMass α₀P RP / (subBlockMass α₀P RP + subBlockMass α₀N RN)
+
 lemma subBlockRatio_def (α₀P α₀N : ι → ℝ) (RP RN : Matrix ι ι ℝ) :
     subBlockRatio α₀P α₀N RP RN =
       subBlockMass α₀P RP / (subBlockMass α₀P RP + subBlockMass α₀N RN) := rfl
@@ -496,18 +568,21 @@ theorem twoRegion_posMass_eq (hP : IsUnit (1 - RP)) (hN : IsUnit (1 - RN)) (α�
       subBlockMass α₀P RP := by
   rw [← twoRegionBlockDiag_one, twoRegionBlockDiag_sub, twoRegionBlockDiag_inv hP hN,
     twoRegionBlockDiag_vecMul, dotProduct_twoRegionPosInd, subBlockMass_def]
+
 /-- Negative-region mass for a block-diagonal rate matrix $R = \mathrm{diag}(R^+, R^-)$. -/
 theorem twoRegion_negMass_eq (hP : IsUnit (1 - RP)) (hN : IsUnit (1 - RN)) (α₀P α₀N : ι → ℝ) :
     (Sum.elim α₀P α₀N ᵥ* (1 - twoRegionBlockDiag RP RN)⁻¹) ⬝ᵥ twoRegionNegInd ι =
       subBlockMass α₀N RN := by
   rw [← twoRegionBlockDiag_one, twoRegionBlockDiag_sub, twoRegionBlockDiag_inv hP hN,
     twoRegionBlockDiag_vecMul, dotProduct_twoRegionNegInd, subBlockMass_def]
+
 /-- Total mass decomposition for a block-diagonal rate matrix $R = \mathrm{diag}(R^+, R^-)$. -/
 theorem twoRegion_totalMass_eq (hP : IsUnit (1 - RP)) (hN : IsUnit (1 - RN)) (α₀P α₀N : ι → ℝ) :
     (Sum.elim α₀P α₀N ᵥ* (1 - twoRegionBlockDiag RP RN)⁻¹) ⬝ᵥ (1 : ι ⊕ ι → ℝ) =
       subBlockMass α₀P RP + subBlockMass α₀N RN := by
   rw [← twoRegionPosInd_add_twoRegionNegInd, dotProduct_add,
     twoRegion_posMass_eq hP hN, twoRegion_negMass_eq hP hN]
+
 /-- Under total normalization, positive-region mass equals `subBlockRatio`. -/
 theorem twoRegion_posMass_eq_subBlockRatio (hP : IsUnit (1 - RP)) (hN : IsUnit (1 - RN))
     {α₀P α₀N : ι → ℝ}
@@ -526,11 +601,13 @@ variable {α₀P α₀N : ι → ℝ} {RP RN : Matrix ι ι ℝ}
 theorem subBlockRatio_eq_one_div_one_add (hpos : subBlockMass α₀P RP ≠ 0) :
     subBlockRatio α₀P α₀N RP RN = 1 / (1 + subBlockMass α₀N RN / subBlockMass α₀P RP) := by
   rw [subBlockRatio_def]; field_simp [hpos]
+
 /-- Complement identity $1 - m_+ / (m_+ + m_-) = m_- / (m_+ + m_-)$ when $m_+ + m_- \ne 0$. -/
 theorem one_sub_subBlockRatio_eq (htot : subBlockMass α₀P RP + subBlockMass α₀N RN ≠ 0) :
     1 - subBlockRatio α₀P α₀N RP RN =
       subBlockMass α₀N RN / (subBlockMass α₀P RP + subBlockMass α₀N RN) := by
   rw [subBlockRatio_def]; field_simp [htot]; ring
+
 /-- Heavy-traffic expansion identity $1 - m_+ / (m_+ + m_-) = r / (1 + r)$ with $r = m_- / m_+$. -/
 theorem one_sub_subBlockRatio_eq_div (hpos : subBlockMass α₀P RP ≠ 0)
     (htot : subBlockMass α₀P RP + subBlockMass α₀N RN ≠ 0) : 1 - subBlockRatio α₀P α₀N RP RN =
@@ -547,9 +624,12 @@ section RankOneProj
 variable {Φ : Type*}
 /-- Rank-one outer product matrix $v \otimes u$ with entries $(v \otimes u)_{ij} = v_i u_j$. -/
 @[expose] def rankOneProj (v u : Φ → ℝ) : Matrix Φ Φ ℝ := Matrix.vecMulVec v u
+
 lemma rankOneProj_def (v u : Φ → ℝ) : rankOneProj v u = Matrix.vecMulVec v u := rfl
+
 @[simp, grind =] lemma rankOneProj_apply (v u : Φ → ℝ) (i j : Φ) :
     rankOneProj v u i j = v i * u j := rfl
+
 /-- Squaring a rank-one outer product scales it by the inner product $u \cdot v$. -/
 theorem rankOneProj_mul_rankOneProj [Fintype Φ] (v u : Φ → ℝ) :
     rankOneProj v u * rankOneProj v u = (u ⬝ᵥ v) • rankOneProj v u := by
@@ -558,6 +638,7 @@ theorem rankOneProj_mul_rankOneProj [Fintype Φ] (v u : Φ → ℝ) :
   calc ∑ k : Φ, (v i * u k) * (v k * u j)
       = (v i * u j) * ∑ k : Φ, u k * v k := by rw [mul_sum]; exact sum_congr rfl fun k _ ↦ by ring
     _ = (∑ k : Φ, u k * v k) * (v i * u j) := mul_comm _ _
+
 /-- Idempotence of `ProbabilityTheory.rankOneProj` when $u \cdot v = 1$. -/
 theorem rankOneProj_mul_self_of_dotProduct_eq_one [Fintype Φ] {v u : Φ → ℝ} (huv : u ⬝ᵥ v = 1) :
     rankOneProj v u * rankOneProj v u = rankOneProj v u := by
@@ -576,19 +657,23 @@ theorem one_sub_smul_rankOneProj_mul (huv : u ⬝ᵥ v = 1) (hη : η ≠ 1) :
   simp only [mul_add, sub_mul, Matrix.one_mul, Matrix.mul_one, smul_mul_assoc, mul_smul_comm,
     Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, hmul]
   field_simp [h1]; ring
+
 /-- Left resolvent identity for a rank-one projection. -/
 theorem one_add_smul_rankOneProj_mul (huv : u ⬝ᵥ v = 1) (hη : η ≠ 1) :
     (1 + (η / (1 - η)) • rankOneProj v u) * (1 - η • rankOneProj v u) = 1 :=
   mul_eq_one_comm.mp (one_sub_smul_rankOneProj_mul huv hη)
+
 /-- Invertibility of $I - \eta (v \otimes u)$ for $u \cdot v = 1$ and $\eta \ne 1$. -/
 theorem isUnit_one_sub_smul_rankOneProj (huv : u ⬝ᵥ v = 1) (hη : η ≠ 1) :
     IsUnit (1 - η • rankOneProj v u) :=
   isUnit_iff_exists.mpr ⟨_, one_sub_smul_rankOneProj_mul huv hη,
     one_add_smul_rankOneProj_mul huv hη⟩
+
 /-- Explicit inverse $(I - \eta (v \otimes u))^{-1} = I + \frac{\eta}{1 - \eta} (v \otimes u)$. -/
 theorem inv_one_sub_smul_rankOneProj (huv : u ⬝ᵥ v = 1) (hη : η ≠ 1) :
     (1 - η • rankOneProj v u)⁻¹ = 1 + (η / (1 - η)) • rankOneProj v u :=
   Matrix.inv_eq_right_inv (one_sub_smul_rankOneProj_mul huv hη)
+
 /-- Singular-part form $(I - \eta (v \otimes u))^{-1} = (I - v \otimes u) +
 (1 - \eta)^{-1} (v \otimes u)$. -/
 theorem inv_one_sub_smul_rankOneProj_eq_add (huv : u ⬝ᵥ v = 1) (hη : η ≠ 1) :
@@ -675,6 +760,7 @@ theorem hasDerivAt_matrix_inv {A : ℝ → Matrix Φ Φ ℝ} {A' : Matrix Φ Φ 
       _ = t⁻¹ • ((A (s₀ + t))⁻¹ - (A s₀)⁻¹) := by rw [neg_sub]
   simpa only [Matrix.neg_apply, Matrix.mul_apply, Matrix.smul_apply, Matrix.sub_apply,
     smul_eq_mul] using congr_fun (congr_fun hid i) j
+
 /-- **Matrix Resolvent Derivative**: $s \mapsto (I - R(s))^{-1}$ has derivative
 $(I - R(s_0))^{-1} R' (I - R(s_0))^{-1}$ when `IsUnit (1 - R s₀)`. -/
 theorem hasDerivAt_inv_one_sub {R : ℝ → Matrix Φ Φ ℝ} {R' : Matrix Φ Φ ℝ} {s₀ : ℝ}
@@ -684,6 +770,7 @@ theorem hasDerivAt_inv_one_sub {R : ℝ → Matrix Φ Φ ℝ} {R' : Matrix Φ Φ
     rw [hasDerivAt_matrix_iff_entrywise] at hR ⊢
     exact fun i j ↦ (hR i j).const_sub ((1 : Matrix Φ Φ ℝ) i j)
   simpa only [Matrix.neg_mul, Matrix.mul_neg, neg_neg] using hasDerivAt_matrix_inv hsub hu
+
 /-- Derivative of the matrix-geometric functional $s \mapsto (\alpha_0(s)(I - R(s))^{-1}) \cdot v$.
 -/
 theorem hasDerivAt_vecMul_inv_one_sub_dotProduct {α₀ : ℝ → (Φ → ℝ)} {α₀' : Φ → ℝ}
@@ -692,6 +779,7 @@ theorem hasDerivAt_vecMul_inv_one_sub_dotProduct {α₀ : ℝ → (Φ → ℝ)} 
     HasDerivAt (fun s ↦ (α₀ s ᵥ* (1 - R s)⁻¹) ⬝ᵥ v) ((α₀' ᵥ* (1 - R s₀)⁻¹) ⬝ᵥ v +
       (α₀ s₀ ᵥ* ((1 - R s₀)⁻¹ * R' * (1 - R s₀)⁻¹)) ⬝ᵥ v) s₀ :=
   hasDerivAt_vecMul_matrix_dotProduct hα (hasDerivAt_inv_one_sub hR hu) v
+
 /-- **Normalization Derivative Identity**: if $(\alpha_0(s)(I - R(s))^{-1}) \cdot \mathbf{1} = 1$
 near $s_0$, then the derivative vanishes at $s_0$. -/
 theorem vecMul_inv_one_sub_dotProduct_deriv_eq_zero {α₀ : ℝ → (Φ → ℝ)} {α₀' : Φ → ℝ}
@@ -709,7 +797,9 @@ section LrMidDef
 variable {Φ : Type*} [Fintype Φ]
 /-- Auxiliary LR cross-product matrix $M = H L + L H$. -/
 @[expose] def lrMid (H L : Matrix Φ Φ ℝ) : Matrix Φ Φ ℝ := H * L + L * H
+
 lemma lrMid_def (H L : Matrix Φ Φ ℝ) : lrMid H L = H * L + L * H := rfl
+
 private lemma mat_mul_nonneg {A B : Matrix Φ Φ ℝ} (hA : ∀ i j, 0 ≤ A i j)
     (hB : ∀ i j, 0 ≤ B i j) (i j : Φ) : 0 ≤ (A * B) i j :=
   sum_nonneg fun k _ ↦ mul_nonneg (hA i k) (hB k j)
@@ -722,47 +812,69 @@ section LrDefs
 variable (A₀ A₁ A₂ B₀ B₂ : Matrix Φ Φ ℝ)
 /-- Continuous-time LR initialization $(B_0, B_2) = ((-A_1)^{-1} A_0, (-A_1)^{-1} A_2)$. -/
 @[expose] noncomputable def lrInit : Matrix Φ Φ ℝ × Matrix Φ Φ ℝ := ((-A₁)⁻¹ * A₀, (-A₁)⁻¹ * A₂)
+
 lemma lrInit_def : lrInit A₀ A₁ A₂ = ((-A₁)⁻¹ * A₀, (-A₁)⁻¹ * A₂) := rfl
+
 @[simp, grind =] lemma lrInit_fst : (lrInit A₀ A₁ A₂).1 = (-A₁)⁻¹ * A₀ := rfl
+
 @[simp, grind =] lemma lrInit_snd : (lrInit A₀ A₁ A₂).2 = (-A₁)⁻¹ * A₂ := rfl
+
 /-- Single LR doubling step $(H, L) \mapsto ((I - M)^{-1} H^2, (I - M)^{-1} L^2)$. -/
 @[expose] noncomputable def lrStep (p : Matrix Φ Φ ℝ × Matrix Φ Φ ℝ) :
     Matrix Φ Φ ℝ × Matrix Φ Φ ℝ :=
   ((1 - lrMid p.1 p.2)⁻¹ * p.1 ^ 2, (1 - lrMid p.1 p.2)⁻¹ * p.2 ^ 2)
+
 lemma lrStep_def (H L : Matrix Φ Φ ℝ) :
     lrStep (H, L) = ((1 - lrMid H L)⁻¹ * H ^ 2, (1 - lrMid H L)⁻¹ * L ^ 2) := rfl
+
 /-- Sequence of LR matrix pairs $(H_k, L_k)$ starting from $(B_0, B_2)$. -/
 @[expose] noncomputable def lrSeq : ℕ → Matrix Φ Φ ℝ × Matrix Φ Φ ℝ
   | 0 => (B₀, B₂)
   | k + 1 => lrStep (lrSeq k)
+
 @[simp, grind =] lemma lrSeq_zero : lrSeq B₀ B₂ 0 = (B₀, B₂) := rfl
+
 @[simp, grind =] lemma lrSeq_succ (k : ℕ) : lrSeq B₀ B₂ (k + 1) = lrStep (lrSeq B₀ B₂ k) := rfl
+
 /-- Upward LR iterate $H_k$. -/
 @[expose] noncomputable def lrH (k : ℕ) : Matrix Φ Φ ℝ := (lrSeq B₀ B₂ k).1
+
 /-- Downward LR iterate $L_k$. -/
 @[expose] noncomputable def lrL (k : ℕ) : Matrix Φ Φ ℝ := (lrSeq B₀ B₂ k).2
+
 /-- Cross-product LR iterate $M_k = H_k L_k + L_k H_k$. -/
 @[expose] noncomputable def lrM (k : ℕ) : Matrix Φ Φ ℝ := lrMid (lrH B₀ B₂ k) (lrL B₀ B₂ k)
+
 @[simp, grind =] lemma lrH_zero : lrH B₀ B₂ 0 = B₀ := rfl
+
 @[simp, grind =] lemma lrL_zero : lrL B₀ B₂ 0 = B₂ := rfl
+
 @[simp, grind =] lemma lrM_apply (k : ℕ) :
     lrM B₀ B₂ k = lrH B₀ B₂ k * lrL B₀ B₂ k + lrL B₀ B₂ k * lrH B₀ B₂ k := rfl
+
 @[simp, grind =] lemma lrH_succ (k : ℕ) :
     lrH B₀ B₂ (k + 1) = (1 - lrM B₀ B₂ k)⁻¹ * lrH B₀ B₂ k ^ 2 := rfl
+
 @[simp, grind =] lemma lrL_succ (k : ℕ) :
     lrL B₀ B₂ (k + 1) = (1 - lrM B₀ B₂ k)⁻¹ * lrL B₀ B₂ k ^ 2 := rfl
+
 /-- Running product $T_n = H_0 H_1 \cdots H_n$ in the logarithmic reduction algorithm. -/
 @[expose] noncomputable def lrProdT : ℕ → Matrix Φ Φ ℝ
   | 0 => B₀
   | k + 1 => lrProdT k * lrH B₀ B₂ (k + 1)
+
 @[simp, grind =] lemma lrProdT_zero : lrProdT B₀ B₂ 0 = B₀ := rfl
+
 @[simp, grind =] lemma lrProdT_succ (k : ℕ) :
     lrProdT B₀ B₂ (k + 1) = lrProdT B₀ B₂ k * lrH B₀ B₂ (k + 1) := rfl
+
 /-- Partial-sum LR approximant $G_n = L_0 + \sum_{k=0}^{n-1} T_k L_{k+1}$ to $G$. -/
 @[expose] noncomputable def lrPartialSumG : ℕ → Matrix Φ Φ ℝ
   | 0 => B₂
   | k + 1 => lrPartialSumG k + lrProdT B₀ B₂ k * lrL B₀ B₂ (k + 1)
+
 @[simp, grind =] lemma lrPartialSumG_zero : lrPartialSumG B₀ B₂ 0 = B₂ := rfl
+
 @[simp, grind =] lemma lrPartialSumG_succ (k : ℕ) :
     lrPartialSumG B₀ B₂ (k + 1) = lrPartialSumG B₀ B₂ k + lrProdT B₀ B₂ k * lrL B₀ B₂ (k + 1) := rfl
 end LrDefs
@@ -773,6 +885,7 @@ theorem lrPartialSumG_eq_sum (B₀ B₂ : Matrix Φ Φ ℝ) (n : ℕ) :
   induction n with
   | zero => simp only [lrPartialSumG_zero, range_zero, sum_empty, add_zero]
   | succ k ih => rw [lrPartialSumG_succ, ih, sum_range_succ, add_assoc]
+
 /-- Continuous-time reduction: `IsDualMatrixG A₀ A₁ A₂ G` and `IsUnit (-A₁)` imply
 $G = B_2 + B_0 G^2$. -/
 theorem eq_add_mul_sq_of_isDualMatrixG {A₀ A₁ A₂ G : Matrix Φ Φ ℝ}
@@ -784,6 +897,7 @@ theorem eq_add_mul_sq_of_isDualMatrixG {A₀ A₁ A₂ G : Matrix Φ Φ ℝ}
   calc G = ((-A₁)⁻¹ * (-A₁)) * G := by rw [hmul, Matrix.one_mul]
     _ = (lrInit A₀ A₁ A₂).2 + (lrInit A₀ A₁ A₂).1 * G ^ 2 := by
         rw [Matrix.mul_assoc, h1, Matrix.mul_add, ← Matrix.mul_assoc, lrInit_fst, lrInit_snd]
+
 /-- **Single-Step LR Doubling Identity**: $X = L + H X^2$ implies
 $X^2 = L' + H' (X^2)^2$ when $I - (H L + L H)$ is a unit. -/
 theorem lrStep_quadratic_invariant {H L X : Matrix Φ Φ ℝ}
@@ -807,6 +921,7 @@ theorem lrStep_quadratic_invariant {H L X : Matrix Φ Φ ℝ}
   calc X ^ 2 = ((1 - lrMid H L)⁻¹ * (1 - lrMid H L)) * X ^ 2 := by rw [hinv, Matrix.one_mul]
     _ = (lrStep (H, L)).2 + (lrStep (H, L)).1 * (X ^ 2) ^ 2 := by
         rw [Matrix.mul_assoc, hfactor, Matrix.mul_add, ← Matrix.mul_assoc, lrStep_def]
+
 /-- **Inductive LR Doubling Invariant**: $G^{2^n} = L_n + H_n G^{2^{n+1}}$. -/
 theorem lrSeq_quadratic_invariant {B₀ B₂ G : Matrix Φ Φ ℝ} (hG : G = B₂ + B₀ * G ^ 2) :
     ∀ n : ℕ, (∀ j < n, IsUnit (1 - lrM B₀ B₂ j)) →
@@ -819,6 +934,7 @@ theorem lrSeq_quadratic_invariant {B₀ B₂ G : Matrix Φ Φ ℝ} (hG : G = B�
       have hstep := lrStep_quadratic_invariant (by rwa [hpow1] : G ^ (2 ^ k) =
         lrL B₀ B₂ k + lrH B₀ B₂ k * (G ^ (2 ^ k)) ^ 2) (hu k (Nat.lt_succ_self k))
       rw [hpow1, hpow2] at hstep; simpa only [lrL_succ, lrH_succ, lrStep_def, lrM] using hstep
+
 /-- **Exact LR Telescoping Residual**: $G - G_n = T_n G^{2^{n+1}}$. -/
 theorem sub_lrPartialSumG_eq {B₀ B₂ G : Matrix Φ Φ ℝ} (hG : G = B₂ + B₀ * G ^ 2) :
     ∀ n : ℕ, (∀ j < n, IsUnit (1 - lrM B₀ B₂ j)) →
@@ -831,6 +947,7 @@ theorem sub_lrPartialSumG_eq {B₀ B₂ G : Matrix Φ Φ ℝ} (hG : G = B₂ + B
       have hinv := lrSeq_quadratic_invariant hG (k + 1) hu
       rw [lrPartialSumG_succ, lrProdT_succ, sub_add_eq_sub_sub, ih, hinv, Matrix.mul_add,
         Matrix.mul_assoc]; abel
+
 /-- **Continuous-Time LR Residual Theorem**: for `IsDualMatrixG A₀ A₁ A₂ G` with `IsUnit (-A₁)`,
 $G - G_n = T_n G^{2^{n+1}}$. -/
 theorem sub_lrPartialSumG_eq_of_isDualMatrixG {A₀ A₁ A₂ G : Matrix Φ Φ ℝ}
@@ -856,6 +973,7 @@ theorem lrH_and_lrL_nonneg (hB₀ : ∀ i j, 0 ≤ B₀ i j) (hB₂ : ∀ i j, 0
       have hr := hres k (Nat.lt_succ_self k)
       exact ⟨fun i j ↦ mat_mul_nonneg hr (mat_pow_nonneg hHk 2) i j,
         fun i j ↦ mat_mul_nonneg hr (mat_pow_nonneg hLk 2) i j⟩
+
 /-- Entrywise nonnegativity of the running product $T_n = H_0 \cdots H_n$. -/
 theorem lrProdT_nonneg (hB₀ : ∀ i j, 0 ≤ B₀ i j) (hB₂ : ∀ i j, 0 ≤ B₂ i j) :
     ∀ n : ℕ, (∀ j < n, ∀ i k, 0 ≤ (1 - lrM B₀ B₂ j)⁻¹ i k) → ∀ i j, 0 ≤ lrProdT B₀ B₂ n i j
@@ -863,6 +981,7 @@ theorem lrProdT_nonneg (hB₀ : ∀ i j, 0 ≤ B₀ i j) (hB₂ : ∀ i j, 0 ≤
   | k + 1, hres => fun i j ↦
       mat_mul_nonneg (lrProdT_nonneg hB₀ hB₂ k fun j hj ↦ hres j (Nat.lt_succ_of_lt hj))
         (lrH_and_lrL_nonneg hB₀ hB₂ (k + 1) hres).1 i j
+
 /-- Stepwise entrywise monotonicity $G_k \le G_{k+1}$ of `ProbabilityTheory.lrPartialSumG`. -/
 theorem lrPartialSumG_mono_step (hB₀ : ∀ i j, 0 ≤ B₀ i j) (hB₂ : ∀ i j, 0 ≤ B₂ i j) (k : ℕ)
     (hres : ∀ j < k + 1, ∀ i l, 0 ≤ (1 - lrM B₀ B₂ j)⁻¹ i l) (i j : Φ) :
@@ -870,6 +989,7 @@ theorem lrPartialSumG_mono_step (hB₀ : ∀ i j, 0 ≤ B₀ i j) (hB₂ : ∀ i
   rw [lrPartialSumG_succ, Matrix.add_apply]
   linarith [mat_mul_nonneg (lrProdT_nonneg hB₀ hB₂ k fun j hj ↦ hres j (Nat.lt_succ_of_lt hj))
     (lrH_and_lrL_nonneg hB₀ hB₂ (k + 1) hres).2 i j]
+
 /-- Entrywise nonnegativity of `ProbabilityTheory.lrPartialSumG`. -/
 theorem lrPartialSumG_nonneg (hB₀ : ∀ i j, 0 ≤ B₀ i j) (hB₂ : ∀ i j, 0 ≤ B₂ i j) :
     ∀ n : ℕ, (∀ j < n, ∀ i k, 0 ≤ (1 - lrM B₀ B₂ j)⁻¹ i k) → ∀ i j, 0 ≤ lrPartialSumG B₀ B₂ n i j
@@ -877,6 +997,7 @@ theorem lrPartialSumG_nonneg (hB₀ : ∀ i j, 0 ≤ B₀ i j) (hB₂ : ∀ i j,
   | k + 1, hres => fun i j ↦
       (lrPartialSumG_nonneg hB₀ hB₂ k (fun j hj ↦ hres j (Nat.lt_succ_of_lt hj)) i j).trans
         (lrPartialSumG_mono_step hB₀ hB₂ k hres i j)
+
 /-- **Upper Bound by Any Nonnegative Solution**: $G_n \le G$ entrywise. -/
 theorem lrPartialSumG_le_of_nonneg {G : Matrix Φ Φ ℝ} (hG : G = B₂ + B₀ * G ^ 2)
     (hGnn : ∀ i j, 0 ≤ G i j) (hB₀ : ∀ i j, 0 ≤ B₀ i j) (hB₂ : ∀ i j, 0 ≤ B₂ i j) (n : ℕ)
@@ -892,20 +1013,28 @@ end LogarithmicReduction
 
 section ConcreteWitnesses
 private abbrev D1 (a : ℝ) : Matrix (Fin 1) (Fin 1) ℝ := diagonal ![a]
+
 private lemma diag1_one : (1 : Matrix (Fin 1) (Fin 1) ℝ) = D1 1 := by
   ext i j; fin_cases i; fin_cases j; simp [D1]
+
 private lemma diag1_add (a b : ℝ) : D1 a + D1 b = D1 (a + b) := by
   ext i j; simp [D1, Fin.eq_zero i, Fin.eq_zero j]
+
 private lemma diag1_sub (a b : ℝ) : D1 a - D1 b = D1 (a - b) := by
   ext i j; simp [D1, Fin.eq_zero i, Fin.eq_zero j]
+
 private lemma diag1_mul (a b : ℝ) : D1 a * D1 b = D1 (a * b) := by
   ext i j; simp [D1, Fin.eq_zero i, Fin.eq_zero j, Matrix.mul_apply]
+
 private lemma diag1_sq (a : ℝ) : D1 a ^ 2 = D1 (a ^ 2) := by rw [sq, diag1_mul, sq]
+
 private lemma diag1_inv {a : ℝ} (ha : a ≠ 0) : (D1 a)⁻¹ = D1 a⁻¹ :=
   Matrix.inv_eq_right_inv (by rw [diag1_mul, mul_inv_cancel₀ ha, ← diag1_one])
+
 private lemma one_sub_diag_fin2 (a b : ℝ) :
     (1 : Matrix (Fin 2) (Fin 2) ℝ) - diagonal ![a, b] = diagonal ![1 - a, 1 - b] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 private lemma inv_diagonal_fin2 {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
     (diagonal ![a, b] : Matrix (Fin 2) (Fin 2) ℝ)⁻¹ = diagonal ![a⁻¹, b⁻¹] :=
   Matrix.inv_eq_right_inv (by ext i j; fin_cases i <;> fin_cases j <;>
@@ -921,6 +1050,7 @@ theorem isRateMatrix_birthDeath_fin1 {lam μ : ℝ} (hμ : μ ≠ 0) :
     ext i j; fin_cases i; fin_cases j; simp; field_simp [hμ]; ring
   · rw [qbdAuxUOfR_def, diag1_mul, diag1_add]
     ext i j; fin_cases i; fin_cases j; simp; field_simp [hμ]; ring
+
 /-- Scalar `Fin 1` birth--death specialization: $G = [1]$ and $U_G = [-\mu]$. -/
 theorem isDualMatrixG_birthDeath_fin1 (lam μ : ℝ) :
     IsDualMatrixG (diagonal ![lam]) (diagonal ![-(lam + μ)]) (diagonal ![μ]) 1 ∧
@@ -929,6 +1059,7 @@ theorem isDualMatrixG_birthDeath_fin1 (lam μ : ℝ) :
   · rw [isDualMatrixG_iff, one_pow, Matrix.mul_one, Matrix.mul_one, diag1_add, diag1_add]
     ext i j; fin_cases i; fin_cases j; simp
   · rw [qbdAuxUOfG_def, Matrix.mul_one, diag1_add]; ext i j; fin_cases i; fin_cases j; simp
+
 /-- Explicit LR iterates for scalar $M/M/1$ ($\lambda = 1, \mu = 2$, $B_0 = [1/3]$, $B_2 = [2/3]$):
 $G_0 = [2/3]$, $G_1 = [14/15]$, $G_2 = [254/255]$, with residuals $1/3, 1/15, 1/255$. -/
 theorem lrPartialSumG_birthDeath_fin1_iterates :
@@ -960,28 +1091,33 @@ theorem lrPartialSumG_birthDeath_fin1_iterates :
   exact ⟨hG0, hG1, hG2, by simp only [Matrix.sub_apply, Matrix.one_apply_eq]; linarith,
     by simp only [Matrix.sub_apply, Matrix.one_apply_eq]; linarith,
     by simp only [Matrix.sub_apply, Matrix.one_apply_eq]; linarith⟩
+
 /-- Non-vacuous `[Nontrivial]` `Fin 2` witness for `ProbabilityTheory.IsRateMatrix`. -/
 theorem exists_isRateMatrix_fin2 :
     ∃ (A₀ A₁ A₂ R : Matrix (Fin 2) (Fin 2) ℝ), IsRateMatrix A₀ A₁ A₂ R ∧ R 0 0 ≠ R 1 1 :=
   ⟨diagonal ![1, 1], diagonal ![-3, -4], diagonal ![2, 3], diagonal ![1 / 2, 1 / 3],
     by rw [isRateMatrix_iff]; ext i j; fin_cases i <;> fin_cases j <;> simp [sq] <;> norm_num,
     by norm_num⟩
+
 /-- Negative `[Nontrivial]` `Fin 2` witness for `ProbabilityTheory.IsRateMatrix`. -/
 theorem exists_not_isRateMatrix_fin2 :
     ∃ (A₀ A₁ A₂ R : Matrix (Fin 2) (Fin 2) ℝ), ¬ IsRateMatrix A₀ A₁ A₂ R :=
   ⟨diagonal ![1, 1], diagonal ![-3, -4], diagonal ![2, 3], 0, fun h ↦ by
     have h0 := congr_fun (congr_fun (isRateMatrix_iff.mp h) 0) 0; simp at h0⟩
+
 /-- Non-vacuous `[Nontrivial]` `Fin 2` witness for `ProbabilityTheory.IsDualMatrixG`. -/
 theorem exists_isDualMatrixG_fin2 :
     ∃ (A₀ A₁ A₂ G : Matrix (Fin 2) (Fin 2) ℝ), IsDualMatrixG A₀ A₁ A₂ G ∧ A₂ 0 0 ≠ A₂ 1 1 :=
   ⟨diagonal ![1, 1], diagonal ![-3, -4], diagonal ![2, 3], 1,
     by rw [isDualMatrixG_iff]; ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num,
     by norm_num⟩
+
 /-- Negative `[Nontrivial]` `Fin 2` witness for `ProbabilityTheory.IsDualMatrixG`. -/
 theorem exists_not_isDualMatrixG_fin2 :
     ∃ (A₀ A₁ A₂ G : Matrix (Fin 2) (Fin 2) ℝ), ¬ IsDualMatrixG A₀ A₁ A₂ G :=
   ⟨diagonal ![1, 1], diagonal ![-3, -4], diagonal ![2, 3], 0, fun h ↦ by
     have h0 := congr_fun (congr_fun (isDualMatrixG_iff.mp h) 0) 0; simp at h0⟩
+
 /-- Concrete `[Nontrivial]` `Fin 2` witness for `ProbabilityTheory.subBlockRatio` ($= 42 / 73$). -/
 theorem subBlockRatio_fin2_witness :
     subBlockRatio (1 : Fin 2 → ℝ) (1 : Fin 2 → ℝ)
@@ -991,6 +1127,7 @@ theorem subBlockRatio_fin2_witness :
     inv_diagonal_fin2 (by norm_num) (by norm_num), inv_diagonal_fin2 (by norm_num) (by norm_num)]
   simp only [vecMul, dotProduct, Pi.one_apply, one_mul, mul_one, Fin.sum_univ_two,
     diagonal_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]; norm_num
+
 /-- Concrete `[Nontrivial]` `Fin 2` witness for `ProbabilityTheory.hasDerivAt_inv_one_sub`: for
 $R(s) = \mathrm{diag}(s/2, s/3)$ at $s_0 = 1$, derivative is $\mathrm{diag}(2, 3/4)$. -/
 theorem hasDerivAt_inv_one_sub_fin2_witness :

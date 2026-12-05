@@ -599,7 +599,10 @@ theorem abs_log_localShiftDensity_add_blockDiv0_le_rigid {N a K : ℕ}
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h3 (sq_nonneg δ₁)) zero_le_two
   linarith [h0, hb1, hb2, hb3]
 
-/-! ### 3. `KL` bound via `BlockIBP` and `LocalizedBlock` -/
+/-! ### 3. Explicit `KL` bound via `BlockIBP` and `LocalizedBlock`
+
+Establishes `kl_localShiftDensity_le`, a `KL` bound parameterized by a pointwise error `E_pt` on
+the rigid box and a bad-event probability `p_bad`. -/
 
 theorem kl_localShiftDensity_le {N a K : ℕ} (ha : 1 ≤ a) (hN_lt : a + K < N)
     {Δ₀ d₁ d₂ δ₁ E₀ C_wall E_pt p_bad : ℝ}

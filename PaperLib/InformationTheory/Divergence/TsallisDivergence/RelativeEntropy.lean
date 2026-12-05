@@ -160,9 +160,11 @@ theorem IsProbDensity.integral_abs_eq_one {p : Ω → ℝ} (hp : IsProbDensity �
 nonnegative elements of `Lp ℝ 1 μ` with unit integral. -/
 @[expose] def probDensitySimplex (μ : Measure Ω) : Set (MeasureTheory.Lp ℝ 1 μ) :=
   {f | (∀ᵐ x ∂μ, 0 ≤ f x) ∧ ∫ x, (f x : ℝ) ∂μ = 1}
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.probDensitySimplex`. -/
 theorem probDensitySimplex_def (μ : Measure Ω) :
     probDensitySimplex μ = {f | (∀ᵐ x ∂μ, 0 ≤ f x) ∧ ∫ x, (f x : ℝ) ∂μ = 1} := rfl
+
 @[grind =] theorem mem_probDensitySimplex_iff {f : MeasureTheory.Lp ℝ 1 μ} :
     f ∈ probDensitySimplex μ ↔ (∀ᵐ x ∂μ, 0 ≤ f x) ∧ ∫ x, (f x : ℝ) ∂μ = 1 := Iff.rfl
 
@@ -185,17 +187,22 @@ theorem isProbDensity_of_mem_probDensitySimplex {f : MeasureTheory.Lp ℝ 1 μ}
 /-- Density-level absolute continuity $p \ll_\mu q$: for $\mu$-almost every $x$, $q(x) = 0$ implies
 $p(x) = 0$. -/
 @[expose] def IsDensityAC (μ : Measure Ω) (p q : Ω → ℝ) : Prop := ∀ᵐ x ∂μ, q x = 0 → p x = 0
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.IsDensityAC`. -/
 theorem isDensityAC_def (μ : Measure Ω) (p q : Ω → ℝ) :
     IsDensityAC μ p q ↔ ∀ᵐ x ∂μ, q x = 0 → p x = 0 := Iff.rfl
+
 @[grind =] theorem isDensityAC_iff {p q : Ω → ℝ} :
     IsDensityAC μ p q ↔ ∀ᵐ x ∂μ, q x = 0 → p x = 0 := Iff.rfl
+
 /-- Density-level absolute continuity is reflexive. -/
 @[refl] theorem IsDensityAC.refl (μ : Measure Ω) (p : Ω → ℝ) : IsDensityAC μ p p :=
   ae_of_all μ fun _ h ↦ h
+
 /-- Density-level absolute continuity is transitive. -/
 theorem IsDensityAC.trans {p q w : Ω → ℝ} (hpq : IsDensityAC μ p q) (hqw : IsDensityAC μ q w) :
     IsDensityAC μ p w := by filter_upwards [hpq, hqw] with _ h₁ h₂ hw₀ using h₁ (h₂ hw₀)
+
 /-- Density-level absolute continuity respects `μ`-almost-everywhere equality in both arguments. -/
 theorem IsDensityAC.congr_ae {p₁ p₂ q₁ q₂ : Ω → ℝ} (h : IsDensityAC μ p₁ q₁)
     (hp : p₁ =ᵐ[μ] p₂) (hq : q₁ =ᵐ[μ] q₂) : IsDensityAC μ p₂ q₂ := by
@@ -210,22 +217,27 @@ theorem isDensityAC_of_ae_le_mul {p q : Ω → ℝ} {M : ℝ} (hp : ∀ᵐ x ∂
 \int p(x) \ln_r(p(x) / q(x))\,\mathrm{d}\mu(x)$ of real order $r \in \mathbb{R}$. -/
 def densityTsallisDiv (μ : Measure Ω) (r : ℝ) (p q : Ω → ℝ) : ℝ :=
   ∫ x, p x * tsallisLog r (p x / q x) ∂μ
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.densityTsallisDiv`. -/
 theorem densityTsallisDiv_def (μ : Measure Ω) (r : ℝ) (p q : Ω → ℝ) :
     densityTsallisDiv μ r p q = ∫ x, p x * tsallisLog r (p x / q x) ∂μ := by rfl
+
 @[simp, grind =] theorem densityTsallisDiv_self (μ : Measure Ω) (r : ℝ) (p : Ω → ℝ) :
     densityTsallisDiv μ r p p = 0 := by
   rw [densityTsallisDiv_def]
   have hzero : (fun x ↦ p x * tsallisLog r (p x / p x)) = fun _ ↦ (0 : ℝ) := by
     ext x; by_cases hp : p x = 0 <;> simp [hp]
   rw [hzero, integral_zero]
+
 @[simp, grind =] theorem densityTsallisDiv_one (μ : Measure Ω) (p q : Ω → ℝ) :
     densityTsallisDiv μ 1 p q = ∫ x, p x * Real.log (p x / q x) ∂μ := by
   simp [densityTsallisDiv_def]
+
 /-- At $r = 1$, `densityTsallisDiv` agrees with `InformationTheory.densityRelEntropy`. -/
 theorem densityTsallisDiv_one_eq_densityRelEntropy (μ : Measure Ω) (p q : Ω → ℝ) :
     densityTsallisDiv μ 1 p q = densityRelEntropy μ p q := by
   rw [densityTsallisDiv_one, densityRelEntropy_def]
+
 /-- `densityTsallisDiv` respects `μ`-almost-everywhere equality of densities. -/
 theorem densityTsallisDiv_congr_ae {r : ℝ} {p₁ p₂ q₁ q₂ : Ω → ℝ}
     (hp : p₁ =ᵐ[μ] p₂) (hq : q₁ =ᵐ[μ] q₂) :
@@ -240,12 +252,14 @@ def condDensityTsallisDiv {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [Measura
     (μ₁ : Measure Ω₁) (μ₂ : Measure Ω₂) (r : ℝ)
     (pCond : Ω₁ → Ω₂ → ℝ) (qV : Ω₁ → ℝ) (pZ : Ω₂ → ℝ) : ℝ :=
   ∫ z, pZ z * densityTsallisDiv μ₁ r (fun v ↦ pCond v z) qV ∂μ₂
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.condDensityTsallisDiv`. -/
 theorem condDensityTsallisDiv_def {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
     (μ₁ : Measure Ω₁) (μ₂ : Measure Ω₂) (r : ℝ)
     (pCond : Ω₁ → Ω₂ → ℝ) (qV : Ω₁ → ℝ) (pZ : Ω₂ → ℝ) :
     condDensityTsallisDiv μ₁ μ₂ r pCond qV pZ =
       ∫ z, pZ z * densityTsallisDiv μ₁ r (fun v ↦ pCond v z) qV ∂μ₂ := by rfl
+
 @[simp, grind =] theorem condDensityTsallisDiv_self {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁]
     [MeasurableSpace Ω₂] (μ₁ : Measure Ω₁) (μ₂ : Measure Ω₂) (r : ℝ) (qV : Ω₁ → ℝ) (pZ : Ω₂ → ℝ) :
     condDensityTsallisDiv μ₁ μ₂ r (fun v _ ↦ qV v) qV pZ = 0 := by simp [condDensityTsallisDiv_def]
@@ -254,12 +268,15 @@ theorem condDensityTsallisDiv_def {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] 
 p(x)(p(x)/q(x))^{r - 1} / (1 + (r - 1) D_r(p \Vert q))$ of order $r \in \mathbb{R}$. -/
 def escortDensity (μ : Measure Ω) (r : ℝ) (p q : Ω → ℝ) (x : Ω) : ℝ :=
   p x * (p x / q x) ^ (r - 1) / (1 + (r - 1) * densityTsallisDiv μ r p q)
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.escortDensity`. -/
 theorem escortDensity_def (μ : Measure Ω) (r : ℝ) (p q : Ω → ℝ) (x : Ω) :
     escortDensity μ r p q x =
       p x * (p x / q x) ^ (r - 1) / (1 + (r - 1) * densityTsallisDiv μ r p q) := by rfl
+
 @[simp, grind =] theorem escortDensity_one (μ : Measure Ω) (p q : Ω → ℝ) (x : Ω) :
     escortDensity μ 1 p q x = p x := by simp [escortDensity_def]
+
 @[simp, grind =] theorem escortDensity_self (μ : Measure Ω) (r : ℝ) (p : Ω → ℝ) (x : Ω) :
     escortDensity μ r p p x = p x := by
   rw [escortDensity_def, densityTsallisDiv_self, mul_zero, add_zero, div_one]

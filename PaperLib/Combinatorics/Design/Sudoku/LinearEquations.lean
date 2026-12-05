@@ -98,8 +98,10 @@ lemma mul_add_lt_mul_of_lt {i j l n : ℕ} (hi : i < l) (hj : j < n) : i * n + j
 
 private lemma div_mul_add_self_of_lt {i j n : ℕ} (hj : j < n) : (i * n + j) / n = i := by
   rw [mul_comm i n, Nat.mul_add_div (Nat.zero_lt_of_lt hj), Nat.div_eq_of_lt hj, add_zero]
+
 private lemma mod_mul_add_self_of_lt {i j n : ℕ} (hj : j < n) : (i * n + j) % n = j := by
   rw [mul_comm i n, Nat.mul_add_mod, Nat.mod_eq_of_lt hj]
+
 private lemma block_coord_inj {q₁ s₁ q₂ s₂ l : ℕ} (hs₁ : s₁ < l) (hs₂ : s₂ < l)
     (h : q₁ * l + s₁ = q₂ * l + s₂) : q₁ = q₂ ∧ s₁ = s₂ := by
   have hl : 0 < l := Nat.zero_lt_of_lt hs₁
@@ -135,9 +137,11 @@ theorem gridFlattenEquiv_def (n : ℕ) : gridFlattenEquiv n =
           rw [mul_comm i.1 n, Nat.mul_add_mod, Nat.mod_eq_of_lt j.2]
       right_inv := fun k ↦ by
         ext; dsimp only; rw [mul_comm (k.1 / n) n]; exact Nat.div_add_mod k.1 n } := by rfl
+
 /-- Evaluating `gridFlattenEquiv n` at `p : Fin n × Fin n`. -/
 @[simp, grind =] theorem gridFlattenEquiv_apply (n : ℕ) (p : Fin n × Fin n) :
     gridFlattenEquiv n p = ⟨p.1.1 * n + p.2.1, mul_add_lt_mul_of_lt p.1.2 p.2.2⟩ := by rfl
+
 /-- Evaluating `(gridFlattenEquiv n).symm` at `k : Fin (n * n)`. -/
 @[simp, grind =] theorem gridFlattenEquiv_symm_apply (n : ℕ) (k : Fin (n * n)) :
     (gridFlattenEquiv n).symm k = (⟨k.1 / n, Nat.div_lt_of_lt_mul k.2⟩,
@@ -165,10 +169,12 @@ theorem gridFlattenLinearEquiv_def (n : ℕ) (R : Type*) [Semiring R] :
             ((gridFlattenEquiv n).left_inv (i, j))
         right_inv := fun x ↦ by ext k; exact congrArg x ((gridFlattenEquiv n).right_inv k) } := by
   rfl
+
 /-- Evaluating `gridFlattenLinearEquiv n R A` at `k : Fin (n * n)`. -/
 @[simp, grind =] theorem gridFlattenLinearEquiv_apply (n : ℕ) (R : Type*) [Semiring R]
     (A : Fin n → Fin n → R) (k : Fin (n * n)) : gridFlattenLinearEquiv n R A k =
       A ((gridFlattenEquiv n).symm k).1 ((gridFlattenEquiv n).symm k).2 := by rfl
+
 /-- Evaluating `(gridFlattenLinearEquiv n R).symm x` at `(i, j)`. -/
 @[simp, grind =] theorem gridFlattenLinearEquiv_symm_apply (n : ℕ) (R : Type*) [Semiring R]
     (x : Fin (n * n) → R) (i j : Fin n) :
@@ -177,10 +183,12 @@ theorem gridFlattenLinearEquiv_def (n : ℕ) (R : Type*) [Semiring R] :
 private lemma sum_gridFlatten {n : ℕ} {R : Type*} [AddCommMonoid R] (f : Fin (n * n) → R) :
     (∑ k : Fin (n * n), f k) = ∑ i : Fin n, ∑ j : Fin n, f (gridFlattenEquiv n (i, j)) := by
   rw [← (gridFlattenEquiv n).sum_comp, Fintype.sum_prod_type]
+
 private lemma gridFlattenLinearEquiv_apply_flatten (n : ℕ) (R : Type*) [Semiring R]
     (A : Fin n → Fin n → R) (p : Fin n × Fin n) :
     gridFlattenLinearEquiv n R A (gridFlattenEquiv n p) = A p.1 p.2 :=
   congrArg (fun q : Fin n × Fin n ↦ A q.1 q.2) ((gridFlattenEquiv n).left_inv p)
+
 private lemma sum_gridFlatten_col {n : ℕ} {R : Type*} [CommRing R] (f : Fin (n * n) → R)
     (j : Fin n) (hf : ∀ i' j' : Fin n, f (gridFlattenEquiv n (i', j')) = if j' = j then 1 else 0)
     (A : Fin n → Fin n → R) :
@@ -189,6 +197,7 @@ private lemma sum_gridFlatten_col {n : ℕ} {R : Type*} [CommRing R] (f : Fin (n
   refine Finset.sum_congr rfl fun i _ ↦ (Fintype.sum_eq_single j fun j' hj' ↦ ?_).trans ?_
   · simp only [hf, hj', ↓reduceIte, zero_mul]
   · simp only [hf, ↓reduceIte, one_mul, gridFlattenLinearEquiv_apply_flatten]
+
 private lemma sum_gridFlatten_row {n : ℕ} {R : Type*} [CommRing R] (f : Fin (n * n) → R)
     (i : Fin n) (hf : ∀ i' j' : Fin n, f (gridFlattenEquiv n (i', j')) = if i' = i then 1 else 0)
     (A : Fin n → Fin n → R) :
@@ -210,20 +219,24 @@ def latinUnitMatrix (n : ℕ) (R : Type*) [Zero R] [One R] :
     Matrix (Fin (2 * n)) (Fin (n * n)) R :=
   Matrix.of fun r k ↦ if r.1 < n then (if k.1 % n = r.1 then 1 else 0)
     else if k.1 / n = r.1 - n then 1 else 0
+
 /-- Definitional unfolding of `latinUnitMatrix`. -/
 theorem latinUnitMatrix_def (n : ℕ) (R : Type*) [Zero R] [One R] : latinUnitMatrix n R =
     Matrix.of fun r k ↦ if r.1 < n then (if k.1 % n = r.1 then 1 else 0)
       else if k.1 / n = r.1 - n then 1 else 0 := by rfl
+
 /-- Entrywise evaluation of `latinUnitMatrix n R`. -/
 theorem latinUnitMatrix_apply (n : ℕ) (R : Type*) [Zero R] [One R]
     (r : Fin (2 * n)) (k : Fin (n * n)) : latinUnitMatrix n R r k =
       if r.1 < n then (if k.1 % n = r.1 then 1 else 0)
       else if k.1 / n = r.1 - n then 1 else 0 := by rfl
+
 /-- Column-equation row entry of `latinUnitMatrix n R` for column index `j : Fin n`. -/
 @[simp, grind =] theorem latinUnitMatrix_col_apply (n : ℕ) (R : Type*) [Zero R] [One R]
     (j : Fin n) (k : Fin (n * n)) :
     latinUnitMatrix n R ⟨j.1, by omega⟩ k = if k.1 % n = j.1 then 1 else 0 := by
   rw [latinUnitMatrix_apply]; dsimp only; simp [j.2]
+
 /-- Row-equation row entry of `latinUnitMatrix n R` for row index `i : Fin n`. -/
 @[simp, grind =] theorem latinUnitMatrix_row_apply (n : ℕ) (R : Type*) [Zero R] [One R]
     (i : Fin n) (k : Fin (n * n)) :
@@ -234,9 +247,11 @@ theorem latinUnitMatrix_apply (n : ℕ) (R : Type*) [Zero R] [One R]
 /-- Constant right-hand side vector `(unitSymbolSum n : R)` of length `2 * n`. -/
 def latinUnitRhs (n : ℕ) (R : Type*) [CommRing R] : Fin (2 * n) → R :=
   fun _ ↦ (unitSymbolSum n : R)
+
 /-- Definitional unfolding of `latinUnitRhs`. -/
 theorem latinUnitRhs_def (n : ℕ) (R : Type*) [CommRing R] :
     latinUnitRhs n R = fun _ ↦ (unitSymbolSum n : R) := by rfl
+
 /-- Evaluating `latinUnitRhs n R` at `r : Fin (2 * n)`. -/
 @[simp, grind =] theorem latinUnitRhs_apply (n : ℕ) (R : Type*) [CommRing R] (r : Fin (2 * n)) :
     latinUnitRhs n R r = (unitSymbolSum n : R) := by rfl
@@ -280,12 +295,14 @@ def sudokuUnitMatrix (l m : ℕ) (R : Type*) [Zero R] [One R] :
     if r.1 < n then (if k.1 % n = r.1 then 1 else 0)
     else if r.1 < 2 * n then (if k.1 / n = r.1 - n then 1 else 0)
     else if ((k.1 / n) / l) * l + (k.1 % n) / m = r.1 - 2 * n then 1 else 0
+
 /-- Definitional unfolding of `sudokuUnitMatrix`. -/
 theorem sudokuUnitMatrix_def (l m : ℕ) (R : Type*) [Zero R] [One R] : sudokuUnitMatrix l m R =
     Matrix.of fun r k ↦ let n := l * m
       if r.1 < n then (if k.1 % n = r.1 then 1 else 0)
       else if r.1 < 2 * n then (if k.1 / n = r.1 - n then 1 else 0)
       else if ((k.1 / n) / l) * l + (k.1 % n) / m = r.1 - 2 * n then 1 else 0 := by rfl
+
 /-- Entrywise evaluation of `sudokuUnitMatrix l m R`. -/
 theorem sudokuUnitMatrix_apply (l m : ℕ) (R : Type*) [Zero R] [One R]
     (r : Fin (3 * (l * m))) (k : Fin ((l * m) * (l * m))) : sudokuUnitMatrix l m R r k =
@@ -293,11 +310,13 @@ theorem sudokuUnitMatrix_apply (l m : ℕ) (R : Type*) [Zero R] [One R]
       if r.1 < n then (if k.1 % n = r.1 then 1 else 0)
       else if r.1 < 2 * n then (if k.1 / n = r.1 - n then 1 else 0)
       else if ((k.1 / n) / l) * l + (k.1 % n) / m = r.1 - 2 * n then 1 else 0 := by rfl
+
 /-- Column-equation row entry of `sudokuUnitMatrix l m R` for column index `j : Fin (l * m)`. -/
 @[simp, grind =] theorem sudokuUnitMatrix_col_apply (l m : ℕ) (R : Type*) [Zero R] [One R]
     (j : Fin (l * m)) (k : Fin ((l * m) * (l * m))) :
     sudokuUnitMatrix l m R ⟨j.1, by omega⟩ k = if k.1 % (l * m) = j.1 then 1 else 0 := by
   rw [sudokuUnitMatrix_apply]; dsimp only; simp [j.2]
+
 /-- Row-equation row entry of `sudokuUnitMatrix l m R` for row index `i : Fin (l * m)`. -/
 @[simp, grind =] theorem sudokuUnitMatrix_row_apply (l m : ℕ) (R : Type*) [Zero R] [One R]
     (i : Fin (l * m)) (k : Fin ((l * m) * (l * m))) :
@@ -306,6 +325,7 @@ theorem sudokuUnitMatrix_apply (l m : ℕ) (R : Type*) [Zero R] [One R]
   rw [sudokuUnitMatrix_apply]; dsimp only
   rw [ite_eq_right (show ¬ (l * m + i.1 < l * m) by omega),
     ite_eq_left (show l * m + i.1 < 2 * (l * m) by omega), Nat.add_sub_cancel_left]
+
 /-- Block-equation row entry of `sudokuUnitMatrix l m R` for block index `b : Fin (l * m)`. -/
 @[simp, grind =] theorem sudokuUnitMatrix_block_apply (l m : ℕ) (R : Type*) [Zero R] [One R]
     (b : Fin (l * m)) (k : Fin ((l * m) * (l * m))) :
@@ -318,9 +338,11 @@ theorem sudokuUnitMatrix_apply (l m : ℕ) (R : Type*) [Zero R] [One R]
 /-- Constant right-hand side vector `(unitSymbolSum (l * m) : R)` of length `3 * (l * m)`. -/
 def sudokuUnitRhs (l m : ℕ) (R : Type*) [CommRing R] : Fin (3 * (l * m)) → R :=
   fun _ ↦ (unitSymbolSum (l * m) : R)
+
 /-- Definitional unfolding of `sudokuUnitRhs`. -/
 theorem sudokuUnitRhs_def (l m : ℕ) (R : Type*) [CommRing R] :
     sudokuUnitRhs l m R = fun _ ↦ (unitSymbolSum (l * m) : R) := by rfl
+
 /-- Evaluating `sudokuUnitRhs l m R` at `r : Fin (3 * (l * m))`. -/
 @[simp, grind =] theorem sudokuUnitRhs_apply (l m : ℕ) (R : Type*) [CommRing R]
     (r : Fin (3 * (l * m))) : sudokuUnitRhs l m R r = (unitSymbolSum (l * m) : R) := by rfl
@@ -401,10 +423,12 @@ section SubmatricesAndAugmented
 def unknownColumnSubmatrix {M n : ℕ} {R : Type*} (A : Matrix (Fin M) (Fin (n * n)) R)
     (U : Finset (Fin n × Fin n)) : Matrix (Fin M) U R :=
   A.submatrix id (fun u ↦ gridFlattenEquiv n u.1)
+
 /-- Definitional unfolding of `unknownColumnSubmatrix`. -/
 theorem unknownColumnSubmatrix_def {M n : ℕ} {R : Type*} (A : Matrix (Fin M) (Fin (n * n)) R)
     (U : Finset (Fin n × Fin n)) :
     unknownColumnSubmatrix A U = A.submatrix id (fun u ↦ gridFlattenEquiv n u.1) := by rfl
+
 /-- Entrywise evaluation of `unknownColumnSubmatrix A U`. -/
 @[simp, grind =] theorem unknownColumnSubmatrix_apply {M n : ℕ} {R : Type*}
     (A : Matrix (Fin M) (Fin (n * n)) R) (U : Finset (Fin n × Fin n)) (r : Fin M) (u : U) :
@@ -416,16 +440,19 @@ def augmentedSystemMatrix {M n : ℕ} {R : Type*} [Zero R] [One R]
     Matrix (Fin M ⊕ {q : Fin n × Fin n // q ∉ U}) (Fin (n * n)) R :=
   Matrix.of (Sum.elim A fun (q : {q : Fin n × Fin n // q ∉ U}) (k : Fin (n * n)) ↦
     if k = gridFlattenEquiv n q.1 then 1 else 0)
+
 /-- Definitional unfolding of `augmentedSystemMatrix`. -/
 theorem augmentedSystemMatrix_def {M n : ℕ} {R : Type*} [Zero R] [One R]
     (A : Matrix (Fin M) (Fin (n * n)) R) (U : Finset (Fin n × Fin n)) :
     augmentedSystemMatrix A U =
       Matrix.of (Sum.elim A fun (q : {q : Fin n × Fin n // q ∉ U}) (k : Fin (n * n)) ↦
         if k = gridFlattenEquiv n q.1 then 1 else 0) := by rfl
+
 /-- Top-block entry of `augmentedSystemMatrix A U`. -/
 @[simp, grind =] theorem augmentedSystemMatrix_inl_apply {M n : ℕ} {R : Type*} [Zero R] [One R]
     (A : Matrix (Fin M) (Fin (n * n)) R) (U : Finset (Fin n × Fin n))
     (r : Fin M) (k : Fin (n * n)) : augmentedSystemMatrix A U (Sum.inl r) k = A r k := by rfl
+
 /-- Bottom-block entry of `augmentedSystemMatrix A U` for `q ∉ U`. -/
 @[simp, grind =] theorem augmentedSystemMatrix_inr_apply {M n : ℕ} {R : Type*} [Zero R] [One R]
     (A : Matrix (Fin M) (Fin (n * n)) R) (U : Finset (Fin n × Fin n))
@@ -465,6 +492,7 @@ private lemma rank_map_algebraMap {m n R : Type*} [Finite m] [Fintype n]
         ((Submodule.finrank_mono le_top).trans_eq (finrank_top K _))
     rw [Fintype.card_fin] at hcard
     exact hcard
+
 private lemma rank_fromBlocks_zero_one_field {M : ℕ} {K U F : Type*}
     [Fintype K] [Fintype U] [DecidableEq K] [Field F] (B : Matrix (Fin M) U F) :
     (Matrix.fromBlocks B (0 : Matrix (Fin M) K F) 0 (1 : Matrix K K F)).rank =
@@ -484,6 +512,7 @@ private lemma rank_fromBlocks_zero_one_field {M : ℕ} {K U F : Type*}
       left_inv := fun z ↦ by ext (r | q) <;> rfl, right_inv := fun y ↦ by ext <;> rfl }
   rw [Matrix.rank, Matrix.rank, LinearEquiv.finrank_eq ψ, Module.finrank_prod,
     Module.finrank_fintype_fun_eq_card]
+
 private lemma rank_fromBlocks_zero_one {M : ℕ} {K U R : Type*}
     [Fintype K] [Fintype U] [DecidableEq K] [CommRing R] [IsDomain R]
     (B : Matrix (Fin M) U R) :
@@ -566,18 +595,22 @@ section PivotsAndRanks
 /-- Canonical pivot-unknown set `U_Latin(n)` of cells `(i, j)` with `i = 0` or `j = 0`. -/
 def latinPivotUnknowns (n : ℕ) : Finset (Fin n × Fin n) :=
   Finset.univ.filter fun p : Fin n × Fin n ↦ p.1.1 = 0 ∨ p.2.1 = 0
+
 /-- Definitional unfolding of `latinPivotUnknowns`. -/
 theorem latinPivotUnknowns_def (n : ℕ) : latinPivotUnknowns n =
     Finset.univ.filter fun p : Fin n × Fin n ↦ p.1.1 = 0 ∨ p.2.1 = 0 := by rfl
+
 /-- Membership characterization for `latinPivotUnknowns n`. -/
 @[simp, grind =] theorem mem_latinPivotUnknowns (n : ℕ) (p : Fin n × Fin n) :
     p ∈ latinPivotUnknowns n ↔ p.1.1 = 0 ∨ p.2.1 = 0 := by simp [latinPivotUnknowns_def]
 
 private def latinColPivot {n : ℕ} (hn : 0 < n) (j : Fin n) : latinPivotUnknowns n :=
   ⟨(⟨0, hn⟩, j), (mem_latinPivotUnknowns n _).2 (Or.inl rfl)⟩
+
 private def latinRowPivot {n : ℕ} (hn : 0 < n) (i : Fin (n - 1)) : latinPivotUnknowns n :=
   ⟨(⟨i.1 + 1, Nat.add_lt_of_lt_sub i.2⟩, ⟨0, hn⟩),
     (mem_latinPivotUnknowns n _).2 (Or.inr rfl)⟩
+
 private def latinPivotEquiv {n : ℕ} (hn : 0 < n) :
     Fin n ⊕ Fin (n - 1) ≃ latinPivotUnknowns n where
   toFun := Sum.elim (latinColPivot hn) (latinRowPivot hn)
@@ -605,10 +638,12 @@ theorem card_latinPivotUnknowns (n : ℕ) (hn : 0 < n) :
 def sudokuPivotUnknowns (l m : ℕ) : Finset (Fin (l * m) × Fin (l * m)) :=
   Finset.univ.filter fun p : Fin (l * m) × Fin (l * m) ↦
     p.1.1 = 0 ∨ p.2.1 = 0 ∨ (p.1.1 % l = 0 ∧ p.2.1 % m = 0)
+
 /-- Definitional unfolding of `sudokuPivotUnknowns`. -/
 theorem sudokuPivotUnknowns_def (l m : ℕ) : sudokuPivotUnknowns l m =
     Finset.univ.filter fun p : Fin (l * m) × Fin (l * m) ↦
       p.1.1 = 0 ∨ p.2.1 = 0 ∨ (p.1.1 % l = 0 ∧ p.2.1 % m = 0) := by rfl
+
 /-- Membership characterization for `sudokuPivotUnknowns l m`. -/
 @[simp, grind =] theorem mem_sudokuPivotUnknowns (l m : ℕ) (p : Fin (l * m) × Fin (l * m)) :
     p ∈ sudokuPivotUnknowns l m ↔
@@ -618,16 +653,19 @@ theorem sudokuPivotUnknowns_def (l m : ℕ) : sudokuPivotUnknowns l m =
 private def sudokuColPivot {l m : ℕ} (hl : 0 < l) (hm : 0 < m)
     (j : Fin (l * m)) : sudokuPivotUnknowns l m :=
   ⟨(⟨0, Nat.mul_pos hl hm⟩, j), (mem_sudokuPivotUnknowns l m _).2 (Or.inl rfl)⟩
+
 private def sudokuRowPivot {l m : ℕ} (hl : 0 < l) (hm : 0 < m)
     (i : Fin (l * m - 1)) : sudokuPivotUnknowns l m :=
   ⟨(⟨i.1 + 1, Nat.add_lt_of_lt_sub i.2⟩, ⟨0, Nat.mul_pos hl hm⟩),
     (mem_sudokuPivotUnknowns l m _).2 (Or.inr (Or.inl rfl))⟩
+
 private def sudokuBlkPivot {l m : ℕ} (hl : 0 < l) (hm : 0 < m)
     (q : Fin (m - 1)) (s : Fin (l - 1)) : sudokuPivotUnknowns l m :=
   ⟨(⟨(q.1 + 1) * l, Nat.mul_comm m l ▸ Nat.mul_lt_mul_of_pos_right (Nat.add_lt_of_lt_sub q.2) hl⟩,
     ⟨(s.1 + 1) * m, Nat.mul_lt_mul_of_pos_right (Nat.add_lt_of_lt_sub s.2) hm⟩),
     (mem_sudokuPivotUnknowns l m _).2
       (Or.inr (Or.inr ⟨Nat.mul_mod_left _ _, Nat.mul_mod_left _ _⟩))⟩
+
 private lemma one_lt_of_mem_sudokuPivotUnknowns {l m : ℕ} (hl : 0 < l) (hm : 0 < m)
     {i j : Fin (l * m)} (hu : (i, j) ∈ sudokuPivotUnknowns l m) (hi : i.1 ≠ 0) (hj : j.1 ≠ 0) :
     1 < m ∧ 1 < l := by
@@ -639,6 +677,7 @@ private lemma one_lt_of_mem_sudokuPivotUnknowns {l m : ℕ} (hl : 0 < l) (hm : 0
       subst hm_eq; rw [Nat.mod_eq_of_lt (by simpa using i.isLt)] at hm1; exact hi hm1
     · by_contra hle; have hl_eq : l = 1 := by omega
       subst hl_eq; rw [Nat.mod_eq_of_lt (by simpa using j.isLt)] at hm2; exact hj hm2
+
 private def sudokuPivotEquiv {l m : ℕ} (hl : 0 < l) (hm : 0 < m) :
     Fin (l * m) ⊕ Fin (l * m - 1) ⊕ (Fin (m - 1) × Fin (l - 1)) ≃
       sudokuPivotUnknowns l m where
@@ -706,6 +745,7 @@ private lemma det_pivotSubmatrix_eq_one {M n : ℕ} {R : Type*} [CommRing R]
     Subtype.ext ((gridFlattenEquiv n).injective (Fin.ext h))
   rw [Matrix.BlockTriangular.det_eq_prod_diag (show P.BlockTriangular _ from hbelow) hb]
   exact Finset.prod_eq_one fun u _ ↦ hdiag u
+
 private lemma rank_unknownColumnSubmatrix_of_pivot {M n : ℕ} {R : Type*}
     [CommRing R] [IsDomain R] (B : Matrix (Fin M) (Fin (n * n)) R)
     (U : Finset (Fin n × Fin n)) (pivRow : U → Fin M)
@@ -720,6 +760,7 @@ private lemma rank_unknownColumnSubmatrix_of_pivot {M n : ℕ} {R : Type*}
     _ = ((unknownColumnSubmatrix B U).submatrix pivRow id).rank := rfl
     _ ≤ (unknownColumnSubmatrix B U).rank :=
       Matrix.rank_submatrix_le (unknownColumnSubmatrix B U) pivRow id
+
 private lemma rank_of_pivot {M n : ℕ} {R : Type*} [CommRing R] [IsDomain R]
     (B : Matrix (Fin M) (Fin (n * n)) R) (U : Finset (Fin n × Fin n))
     (pivRow : U → Fin M) (E : Matrix (Fin M) U R)
@@ -732,6 +773,7 @@ private lemma rank_of_pivot {M n : ℕ} {R : Type*} [CommRing R] [IsDomain R]
     _ ≤ (B.submatrix pivRow id).rank := Matrix.rank_mul_le_right E _
     _ ≤ Fintype.card U := Matrix.rank_le_card_height (B.submatrix pivRow id)
     _ = U.card := Fintype.card_coe U
+
 private lemma existsUnique_solution_of_pivot {M n : ℕ} {R : Type*} [CommRing R]
     (B : Matrix (Fin M) (Fin (n * n)) R) (U : Finset (Fin n × Fin n))
     (pivRow : U → Fin M) (E : Matrix (Fin M) U R)
@@ -780,16 +822,21 @@ private lemma existsUnique_solution_of_pivot {M n : ℕ} {R : Type*} [CommRing R
     ext i j; by_cases hij : (i, j) ∈ U
     · have h1 := congrFun hx ⟨(i, j), hij⟩; dsimp only at h1; simp [A₀, hij, h1]
     · simp [A₀, hij, hAg (i, j) hij]
+
 private def ind (P : Prop) [Decidable P] (R : Type*) [Zero R] [One R] : R :=
   if P then 1 else 0
+
 @[simp] private lemma ind_def (P : Prop) [Decidable P] (R : Type*) [Zero R] [One R] :
     ind P R = if P then 1 else 0 := rfl
+
 private lemma sum_fin_ite_eq {n a : ℕ} (ha : a < n) (R : Type*) [Semiring R] :
     (∑ j : Fin n, if j.1 = a then (1 : R) else 0) = 1 :=
   (Fintype.sum_eq_single ⟨a, ha⟩ fun j hj ↦ by simp [Fin.val_ne_of_ne hj]).trans (by simp)
+
 private lemma sum_fin_ite_eq' {n a : ℕ} (ha : a < n) (R : Type*) [Semiring R] :
     (∑ j : Fin n, if a = j.1 then (1 : R) else 0) = 1 := by
   simpa [eq_comm] using sum_fin_ite_eq ha R
+
 private lemma sum_fin_pred_ite_eq {n a : ℕ} (ha : a < n) (R : Type*) [Ring R] :
     (∑ i : Fin (n - 1), if i.1 + 1 = a then (1 : R) else 0) = 1 - ind (a = 0) R := by
   by_cases ha0 : a = 0
@@ -799,6 +846,7 @@ private lemma sum_fin_pred_ite_eq {n a : ℕ} (ha : a < n) (R : Type*) [Ring R] 
       · simp [show i.1 + 1 ≠ a from fun h ↦ Fin.val_ne_of_ne hi (by dsimp; omega)]
       · simp [Nat.sub_add_cancel (Nat.pos_of_ne_zero ha0)]
     rw [h1]; simp [ha0]
+
 private lemma sum_fin_pred_ite_eq' {n a : ℕ} (ha : a < n) (R : Type*) [Ring R] :
     (∑ i : Fin (n - 1), if a = i.1 + 1 then (1 : R) else 0) = 1 - ind (a = 0) R := by
   simpa [eq_comm] using sum_fin_pred_ite_eq ha R
@@ -808,15 +856,18 @@ private lemma sum_fin_pred_ite_eq' {n a : ℕ} (ha : a < n) (R : Type*) [Ring R]
 private def latinPivotRow (n : ℕ) (u : latinPivotUnknowns n) : Fin (2 * n) :=
   if u.1.1.1 = 0 then ⟨u.1.2.1, by have := u.1.2.2; omega⟩
   else ⟨n + u.1.1.1, by have := u.1.1.2; omega⟩
+
 private def latinDepMatrix (n : ℕ) (R : Type*) [CommRing R] :
     Matrix (Fin (2 * n)) (latinPivotUnknowns n) R :=
   Matrix.of fun r u ↦
     if u.1.1.1 = 0 then (if r.1 < n then ind (u.1.2.1 = r.1) R else ind (r.1 - n = 0) R)
     else if r.1 < n then 0 else if r.1 - n = 0 then -1 else ind (u.1.1.1 = r.1 - n) R
+
 private lemma sum_latinPivotUnknowns_coe {n : ℕ} (hn : 0 < n) {R : Type*} [AddCommMonoid R]
     (g : latinPivotUnknowns n → R) : (∑ u : latinPivotUnknowns n, g u) =
       (∑ j : Fin n, g (latinColPivot hn j)) + ∑ i : Fin (n - 1), g (latinRowPivot hn i) := by
   rw [← (latinPivotEquiv hn).sum_comp, Fintype.sum_sum_type]; rfl
+
 private lemma det_latinPivotSubmatrix (n : ℕ) (R : Type*) [CommRing R] :
     ((latinUnitMatrix n R).submatrix (latinPivotRow n)
       (fun u ↦ gridFlattenEquiv n u.1)).det = 1 := by
@@ -833,22 +884,27 @@ private lemma det_latinPivotSubmatrix (n : ℕ) (R : Type*) [CommRing R] :
       rw [latinUnitMatrix_row_apply, gridFlattenEquiv_apply, div_mul_add_self_of_lt v.1.2.2]
       simp [show v.1.1.1 ≠ u.1.1.1 from
         fun heq ↦ by rw [hu2, add_zero] at hlt'; rw [heq] at hlt'; omega]
+
 private lemma latinUnitMatrix_pivotRow_col {n : ℕ} (hn : 0 < n) (R : Type*) [Zero R] [One R]
     (j : Fin n) (k : Fin (n * n)) :
     latinUnitMatrix n R (latinPivotRow n (latinColPivot hn j)) k =
       if k.1 % n = j.1 then 1 else 0 := latinUnitMatrix_col_apply n R j k
+
 private lemma latinUnitMatrix_pivotRow_row {n : ℕ} (hn : 0 < n) (R : Type*) [Zero R] [One R]
     (i : Fin (n - 1)) (k : Fin (n * n)) :
     latinUnitMatrix n R (latinPivotRow n (latinRowPivot hn i)) k =
       if k.1 / n = i.1 + 1 then 1 else 0 :=
   latinUnitMatrix_row_apply n R ⟨i.1 + 1, Nat.add_lt_of_lt_sub i.2⟩ k
+
 @[simp] private lemma latinDepMatrix_col {n : ℕ} (hn : 0 < n) (R : Type*) [CommRing R]
     (r : Fin (2 * n)) (j : Fin n) : latinDepMatrix n R r (latinColPivot hn j) =
       if r.1 < n then ind (j.1 = r.1) R else ind (r.1 - n = 0) R := rfl
+
 @[simp] private lemma latinDepMatrix_row {n : ℕ} (hn : 0 < n) (R : Type*) [CommRing R]
     (r : Fin (2 * n)) (i : Fin (n - 1)) : latinDepMatrix n R r (latinRowPivot hn i) =
       if r.1 < n then 0 else if r.1 - n = 0 then -1 else ind (i.1 + 1 = r.1 - n) R := by
   dsimp only [latinDepMatrix, latinRowPivot, Matrix.of_apply]; simp
+
 private lemma latinUnitMatrix_eq_dep_mul (n : ℕ) (hn : 0 < n) (R : Type*) [CommRing R] :
     latinUnitMatrix n R =
       latinDepMatrix n R * (latinUnitMatrix n R).submatrix (latinPivotRow n) id := by
@@ -873,6 +929,7 @@ private lemma latinUnitMatrix_eq_dep_mul (n : ℕ) (hn : 0 < n) (R : Type*) [Com
         dsimp only; simp [heq, latinUnitMatrix_apply, hr]
       · intro i hi
         simp [show i.1 + 1 ≠ r.1 - n from fun h ↦ Fin.val_ne_of_ne hi (by dsimp; omega)]
+
 private lemma sum_latinDepMatrix_row (n : ℕ) (hn : 0 < n) (R : Type*) [CommRing R]
     (r : Fin (2 * n)) : (∑ u : latinPivotUnknowns n, latinDepMatrix n R r u) = 1 := by
   rw [sum_latinPivotUnknowns_coe hn]; simp only [latinDepMatrix_col, latinDepMatrix_row]
@@ -917,11 +974,13 @@ private lemma div_mul_add_div_lt {i j l m : ℕ} (hi : i < l * m) (hj : j < l * 
     (i / l) * l + j / m < l * m :=
   Nat.mul_comm m l ▸
     mul_add_lt_mul_of_lt (Nat.div_lt_of_lt_mul hi) (Nat.div_lt_of_lt_mul (Nat.mul_comm l m ▸ hj))
+
 private def sudokuPivotRow (l m : ℕ) (u : sudokuPivotUnknowns l m) : Fin (3 * (l * m)) :=
   if u.1.1.1 = 0 then ⟨u.1.2.1, by have := u.1.2.2; omega⟩
   else if u.1.2.1 = 0 then ⟨l * m + u.1.1.1, by have := u.1.1.2; omega⟩
   else ⟨2 * (l * m) + ((u.1.1.1 / l) * l + u.1.2.1 / m), by
     have := div_mul_add_div_lt u.1.1.2 u.1.2.2; omega⟩
+
 private def sudokuDepMatrix (l m : ℕ) (R : Type*) [CommRing R] :
     Matrix (Fin (3 * (l * m))) (sudokuPivotUnknowns l m) R :=
   Matrix.of fun r u ↦
@@ -935,6 +994,7 @@ private def sudokuDepMatrix (l m : ℕ) (R : Type*) [CommRing R] :
       else ind (s = 0) R * ind (u.1.1.1 / l = q) R - ind (q = 0) R * ind (s = 0) R
     else if r.1 < 2 * n then 0
       else (ind (u.1.1.1 / l = q) R - ind (q = 0) R) * (ind (u.1.2.1 / m = s) R - ind (s = 0) R)
+
 private lemma sum_sudokuPivotUnknowns_coe {l m : ℕ} (hl : 0 < l) (hm : 0 < m)
     {R : Type*} [AddCommMonoid R] (g : sudokuPivotUnknowns l m → R) :
     (∑ u : sudokuPivotUnknowns l m, g u) =
@@ -943,6 +1003,7 @@ private lemma sum_sudokuPivotUnknowns_coe {l m : ℕ} (hl : 0 < l) (hm : 0 < m)
         ∑ q : Fin (m - 1), ∑ s : Fin (l - 1), g (sudokuBlkPivot hl hm q s) := by
   rw [← (sudokuPivotEquiv hl hm).sum_comp, Fintype.sum_sum_type, Fintype.sum_sum_type,
     Fintype.sum_prod_type, add_assoc]; rfl
+
 private lemma det_sudokuPivotSubmatrix (l m : ℕ) (R : Type*) [CommRing R] :
     ((sudokuUnitMatrix l m R).submatrix (sudokuPivotRow l m)
       (fun u ↦ gridFlattenEquiv (l * m) u.1)).det = 1 := by
@@ -984,6 +1045,7 @@ private lemma det_sudokuPivotSubmatrix (l m : ℕ) (R : Type*) [CommRing R] :
             (Nat.div_mul_le_self v.1.2.1 m).trans_eq' (by rw [← hu2_eq, ← hdiv2, mul_comm])
           have hle_prod := Nat.add_le_add (Nat.mul_le_mul_right (l * m) hle1) hle2; omega
         simp [hne]
+
 private lemma sum_fin_mul_div_eq {l m s : ℕ} (hs : s < l) (hm : 0 < m) (R : Type*) [Semiring R] :
     (∑ j : Fin (l * m), if j.1 / m = s then (1 : R) else 0) = (m : R) := by
   let e : Fin l × Fin m ≃ Fin (l * m) :=
@@ -1001,6 +1063,7 @@ private lemma sum_fin_mul_div_eq {l m s : ℕ} (hs : s < l) (hm : 0 < m) (R : Ty
   rw [Finset.sum_congr rfl fun a _ ↦ hinner a, Fintype.sum_eq_single ⟨s, hs⟩]
   · simp
   · intro a ha; simp [Fin.val_ne_of_ne ha]
+
 private lemma sum_fin_mul_pred_div_eq {l m q : ℕ} (hl : 0 < l) (hm : 0 < m)
     (hq : q < m) (R : Type*) [CommRing R] :
     (∑ i : Fin (l * m - 1), if (i.1 + 1) / l = q then (1 : R) else 0) =
@@ -1013,15 +1076,18 @@ private lemma sum_fin_mul_pred_div_eq {l m q : ℕ} (hl : 0 < l) (hm : 0 < m)
   have h0 : (if (e2 0).1 / l = q then (1 : R) else 0) = ind (q = 0) R := by
     rw [show (e2 0).1 = 0 from rfl, Nat.zero_div]; simp [eq_comm]
   rw [h0] at hfull; exact eq_sub_of_add_eq' (by simpa [e2] using hfull)
+
 private lemma sudokuUnitMatrix_pivotRow_col {l m : ℕ} (hl : 0 < l) (hm : 0 < m)
     (R : Type*) [Zero R] [One R] (j : Fin (l * m)) (k : Fin ((l * m) * (l * m))) :
     sudokuUnitMatrix l m R (sudokuPivotRow l m (sudokuColPivot hl hm j)) k =
       if k.1 % (l * m) = j.1 then 1 else 0 := sudokuUnitMatrix_col_apply l m R j k
+
 private lemma sudokuUnitMatrix_pivotRow_row {l m : ℕ} (hl : 0 < l) (hm : 0 < m)
     (R : Type*) [Zero R] [One R] (i : Fin (l * m - 1)) (k : Fin ((l * m) * (l * m))) :
     sudokuUnitMatrix l m R (sudokuPivotRow l m (sudokuRowPivot hl hm i)) k =
       if k.1 / (l * m) = i.1 + 1 then 1 else 0 :=
   sudokuUnitMatrix_row_apply l m R ⟨i.1 + 1, Nat.add_lt_of_lt_sub i.2⟩ k
+
 private lemma sudokuUnitMatrix_pivotRow_blk {l m : ℕ} (hl : 0 < l) (hm : 0 < m)
     (R : Type*) [Zero R] [One R] (q : Fin (m - 1)) (s : Fin (l - 1))
     (k : Fin ((l * m) * (l * m))) :
@@ -1040,6 +1106,7 @@ private lemma sudokuUnitMatrix_pivotRow_blk {l m : ℕ} (hl : 0 < l) (hm : 0 < m
       Nat.mul_ne_zero (Nat.succ_ne_zero _) hm.ne', Nat.mul_div_cancel _ hl,
       Nat.mul_div_cancel _ hm]
   rw [hr_eq, sudokuUnitMatrix_block_apply l m R ⟨(q.1 + 1) * l + (s.1 + 1), hb_lt⟩]
+
 @[simp] private lemma sudokuDepMatrix_col {l m : ℕ} (hl : 0 < l) (hm : 0 < m) (R : Type*)
     [CommRing R] (r : Fin (3 * (l * m))) (j : Fin (l * m)) :
     sudokuDepMatrix l m R r (sudokuColPivot hl hm j) =
@@ -1047,6 +1114,7 @@ private lemma sudokuUnitMatrix_pivotRow_blk {l m : ℕ} (hl : 0 < l) (hm : 0 < m
       else if r.1 < 2 * (l * m) then ind (r.1 - l * m = 0) R
       else ind ((r.1 - 2 * (l * m)) / l = 0) R *
         ind (j.1 / m = (r.1 - 2 * (l * m)) % l) R := rfl
+
 @[simp] private lemma sudokuDepMatrix_row {l m : ℕ} (hl : 0 < l) (hm : 0 < m) (R : Type*)
     [CommRing R] (r : Fin (3 * (l * m))) (i : Fin (l * m - 1)) :
     sudokuDepMatrix l m R r (sudokuRowPivot hl hm i) =
@@ -1056,6 +1124,7 @@ private lemma sudokuUnitMatrix_pivotRow_blk {l m : ℕ} (hl : 0 < l) (hm : 0 < m
           ind ((i.1 + 1) / l = (r.1 - 2 * (l * m)) / l) R -
         ind ((r.1 - 2 * (l * m)) / l = 0) R * ind ((r.1 - 2 * (l * m)) % l = 0) R := by
   dsimp only [sudokuDepMatrix, sudokuRowPivot, Matrix.of_apply]; simp
+
 @[simp] private lemma sudokuDepMatrix_blk {l m : ℕ} (hl : 0 < l) (hm : 0 < m) (R : Type*)
     [CommRing R] (r : Fin (3 * (l * m))) (q : Fin (m - 1)) (s : Fin (l - 1)) :
     sudokuDepMatrix l m R r (sudokuBlkPivot hl hm q s) =
@@ -1065,6 +1134,7 @@ private lemma sudokuUnitMatrix_pivotRow_blk {l m : ℕ} (hl : 0 < l) (hm : 0 < m
   simp [sudokuDepMatrix, sudokuBlkPivot, Nat.mul_ne_zero (Nat.succ_ne_zero _) hl.ne',
     Nat.mul_ne_zero (Nat.succ_ne_zero _) hm.ne', Nat.mul_div_cancel _ hl,
     Nat.mul_div_cancel _ hm]
+
 private lemma sum_blk_pivot_match {l m q s q₀ s₀ : ℕ} (hq₀ : q₀ < m) (hs₀ : s₀ < l)
     (R : Type*) [CommRing R] :
     (∑ q' : Fin (m - 1), ∑ s' : Fin (l - 1),
@@ -1104,6 +1174,7 @@ private lemma sum_blk_pivot_match {l m q s q₀ s₀ : ℕ} (hq₀ : q₀ < m) (
       have hne : ¬ (q₀ * l + s₀ = (q'.1 + 1) * l + (s'.1 + 1)) := by
         rw [hp_eq]; rintro ⟨h1, _⟩; exact Fin.val_ne_of_ne hq' (by dsimp; omega)
       simp [hne]
+
 private lemma sudoku_block_ring_id {R : Type*} [CommRing R] (q s q₀ s₀ : ℕ) :
     (if q₀ = q ∧ s₀ = s then (1 : R) else 0) =
       ind (q = 0) R * ind (s₀ = s) R +
@@ -1114,6 +1185,7 @@ private lemma sudoku_block_ring_id {R : Type*} [CommRing R] (q s q₀ s₀ : ℕ
   by_cases hq : q = 0 <;> by_cases hs : s = 0 <;> by_cases hq₀ : q₀ = 0 <;>
     by_cases hs₀ : s₀ = 0 <;> by_cases h1 : q₀ = q <;> by_cases h2 : s₀ = s <;>
     simp_all [eq_comm]
+
 private lemma sum_sudoku_rowPivot_match {l m q s : ℕ} (hl : 0 < l) (hm : 0 < m)
     (k : Fin ((l * m) * (l * m))) (R : Type*) [CommRing R] :
     (∑ i : Fin (l * m - 1),
@@ -1135,6 +1207,7 @@ private lemma sum_sudoku_rowPivot_match {l m q s : ℕ} (hl : 0 < l) (hm : 0 < m
     · intro i hi
       simp [show k.1 / (l * m) ≠ i.1 + 1 from
         fun h ↦ Fin.val_ne_of_ne hi (by have := Nat.mul_pos hl hm; dsimp; omega)]
+
 private lemma sudokuUnitMatrix_eq_dep_mul (l m : ℕ) (hl : 0 < l) (hm : 0 < m)
     (R : Type*) [CommRing R] :
     sudokuUnitMatrix l m R =
@@ -1185,6 +1258,7 @@ private lemma sudokuUnitMatrix_eq_dep_mul (l m : ℕ) (hl : 0 < l) (hm : 0 < m)
       dsimp only [q, s, q₀, s₀, b] at hcol_sum hblk_eq ⊢
       rw [hcol_sum, sum_sudoku_rowPivot_match hl hm k R, sum_blk_pivot_match hq₀_lt hs₀_lt R]
       simp_rw [hblk_eq]; exact sudoku_block_ring_id q s q₀ s₀
+
 private lemma sum_fin_pred_sub_ind {m q : ℕ} (hq : q < m) (R : Type*) [CommRing R] :
     (∑ q' : Fin (m - 1), (ind (q'.1 + 1 = q) R - ind (q = 0) R)) =
       1 - (m : R) * ind (q = 0) R := by
@@ -1192,6 +1266,7 @@ private lemma sum_fin_pred_sub_ind {m q : ℕ} (hq : q < m) (R : Type*) [CommRin
       from by simp only [ind_def]; exact sum_fin_pred_ite_eq hq R,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     Nat.cast_pred (Nat.zero_lt_of_lt hq)]; ring
+
 private lemma sum_sudokuDepMatrix_row (l m : ℕ) (hl : 0 < l) (hm : 0 < m)
     (R : Type*) [CommRing R] (r : Fin (3 * (l * m))) :
     (∑ u : sudokuPivotUnknowns l m, sudokuDepMatrix l m R r u) = 1 := by

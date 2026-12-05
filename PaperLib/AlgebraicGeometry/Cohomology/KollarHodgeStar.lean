@@ -124,11 +124,14 @@ def smulSmoothForm {k : ℕ} (g : M → ℂ) (hg : ContMDiff 𝓘(ℝ, E) 𝓘(�
 
 private lemma stdRealVec_eval {d : ℕ} (a r : Fin d) :
     stdRealVec d a r = (Pi.single a (1 : ℂ) : Fin d → ℂ) r := rfl
+
 private lemma stdImagVec_eval {d : ℕ} (a r : Fin d) :
     stdImagVec d a r = (Pi.single a Complex.I : Fin d → ℂ) r := rfl
+
 private lemma stdRealBasisVec_even {d : ℕ} (r : Fin (2 * d)) (hr : r.1 % 2 = 0) :
     stdRealBasisVec d r = stdRealVec d ⟨r.1 / 2, by omega⟩ := by
   change (if r.1 % 2 = 0 then stdRealVec d ⟨r.1 / 2, by omega⟩ else _) = _; simp [hr]
+
 private lemma stdRealBasisVec_odd {d : ℕ} (r : Fin (2 * d)) (hr : r.1 % 2 ≠ 0) :
     stdRealBasisVec d r = stdImagVec d ⟨r.1 / 2, by omega⟩ := by
   change (if r.1 % 2 = 0 then _ else stdImagVec d ⟨r.1 / 2, by omega⟩) = _; simp [hr]

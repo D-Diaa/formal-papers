@@ -130,14 +130,20 @@ def encodeCode : BTermCode → ℕ
   | event c args => 5 * Nat.pair c (Encodable.encode args) + 6
 
 @[simp, grind =] theorem encodeCode_bot : encodeCode bot = 0 := by rfl
+
 @[simp, grind =] theorem encodeCode_top : encodeCode top = 1 := by rfl
+
 @[simp, grind =] theorem encodeCode_spec (j : ℕ) : encodeCode (spec j) = 5 * j + 2 := by rfl
+
 @[simp, grind =] theorem encodeCode_compl (t : BTermCode) :
     encodeCode (compl t) = 5 * encodeCode t + 3 := by rfl
+
 @[simp, grind =] theorem encodeCode_sup (t₁ t₂ : BTermCode) :
     encodeCode (sup t₁ t₂) = 5 * Nat.pair (encodeCode t₁) (encodeCode t₂) + 4 := by rfl
+
 @[simp, grind =] theorem encodeCode_inf (t₁ t₂ : BTermCode) :
     encodeCode (inf t₁ t₂) = 5 * Nat.pair (encodeCode t₁) (encodeCode t₂) + 5 := by rfl
+
 @[simp, grind =] theorem encodeCode_event (c : ℕ) (args : List ℕ) :
     encodeCode (event c args) = 5 * Nat.pair c (Encodable.encode args) + 6 := by rfl
 
@@ -229,6 +235,7 @@ instance instDenumerable : Denumerable BTermCode :=
 
 @[simp, grind =] theorem encode_eq_encodeCode (t : BTermCode) :
     Encodable.encode t = encodeCode t := by rfl
+
 @[simp, grind =] theorem ofNat_eq_ofNatCode (n : ℕ) :
     Denumerable.ofNat BTermCode n = ofNatCode n := by rfl
 
@@ -393,21 +400,27 @@ noncomputable def evalBTerm (P : Presentation M μ) (decodeF : ℕ → Σ n : �
 @[simp, grind =] theorem evalBTerm_spec (P : Presentation M μ)
     (decodeF : ℕ → Σ n : ℕ, L.Formula (Fin n)) (j : ℕ) :
     P.evalBTerm decodeF (.spec j) = P.bSpecial j := by rfl
+
 @[simp, grind =] theorem evalBTerm_bot (P : Presentation M μ)
     (decodeF : ℕ → Σ n : ℕ, L.Formula (Fin n)) :
     P.evalBTerm decodeF .bot = ⊥ := by rfl
+
 @[simp, grind =] theorem evalBTerm_top (P : Presentation M μ)
     (decodeF : ℕ → Σ n : ℕ, L.Formula (Fin n)) :
     P.evalBTerm decodeF .top = ⊤ := by rfl
+
 @[simp, grind =] theorem evalBTerm_compl (P : Presentation M μ)
     (decodeF : ℕ → Σ n : ℕ, L.Formula (Fin n)) (t : BTermCode) :
     P.evalBTerm decodeF (.compl t) = (P.evalBTerm decodeF t)ᶜ := by rfl
+
 @[simp, grind =] theorem evalBTerm_sup (P : Presentation M μ)
     (decodeF : ℕ → Σ n : ℕ, L.Formula (Fin n)) (t₁ t₂ : BTermCode) :
     P.evalBTerm decodeF (.sup t₁ t₂) = P.evalBTerm decodeF t₁ ⊔ P.evalBTerm decodeF t₂ := by rfl
+
 @[simp, grind =] theorem evalBTerm_inf (P : Presentation M μ)
     (decodeF : ℕ → Σ n : ℕ, L.Formula (Fin n)) (t₁ t₂ : BTermCode) :
     P.evalBTerm decodeF (.inf t₁ t₂) = P.evalBTerm decodeF t₁ ⊓ P.evalBTerm decodeF t₂ := by rfl
+
 @[simp, grind =] theorem evalBTerm_event (P : Presentation M μ)
     (decodeF : ℕ → Σ n : ℕ, L.Formula (Fin n)) (c : ℕ) (args : List ℕ) :
     P.evalBTerm decodeF (.event c args) =
@@ -861,6 +874,7 @@ def transportFiberMap (P : Presentation M μ) (τ : Ω → (M ≃[L] M))
 @[simp, grind =] theorem transportFiberMap_kSpecial (P : Presentation M μ) (τ : Ω → (M ≃[L] M))
     (hτ : ∀ a : M, Measurable (fun ω ↦ τ ω a)) (i : ℕ) :
     (P.transportFiberMap τ hτ).kSpecial i = RandomVar.fiberMap μ τ hτ (P.kSpecial i) := by rfl
+
 @[simp, grind =] theorem transportFiberMap_bSpecial (P : Presentation M μ) (τ : Ω → (M ≃[L] M))
     (hτ : ∀ a : M, Measurable (fun ω ↦ τ ω a)) (j : ℕ) :
     (P.transportFiberMap τ hτ).bSpecial j = P.bSpecial j := by rfl
@@ -949,6 +963,7 @@ def transportAEIso (P : Presentation M μ₁) (e : MeasurePreservingAEIso μ₁ 
 @[simp, grind =] theorem transportAEIso_kSpecial (P : Presentation M μ₁)
     (e : MeasurePreservingAEIso μ₁ μ₂) (i : ℕ) :
     (P.transportAEIso e).kSpecial i = e.mapRandomVar M (P.kSpecial i) := by rfl
+
 @[simp, grind =] theorem transportAEIso_bSpecial (P : Presentation M μ₁)
     (e : MeasurePreservingAEIso μ₁ μ₂) (j : ℕ) :
     (P.transportAEIso e).bSpecial j = e.mapMeasureAlgebra (P.bSpecial j) := by rfl

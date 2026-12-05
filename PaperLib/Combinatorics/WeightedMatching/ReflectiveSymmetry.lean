@@ -67,12 +67,16 @@ def reflectSymm : (V_pos ⊕ Fin (2 * w) ⊕ V_pos) ≃ (V_pos ⊕ Fin (2 * w) �
 
 @[simp] theorem reflectSymm_inl (v : V_pos) :
     (reflectSymm (.inl v) : V_pos ⊕ Fin (2 * w) ⊕ V_pos) = .inr (.inr v) := rfl
+
 @[simp] theorem reflectSymm_axis (k : Fin (2 * w)) :
     (reflectSymm (.inr (.inl k)) : V_pos ⊕ Fin (2 * w) ⊕ V_pos) = .inr (.inl k) := rfl
+
 @[simp] theorem reflectSymm_inr (v : V_pos) :
     (reflectSymm (.inr (.inr v)) : V_pos ⊕ Fin (2 * w) ⊕ V_pos) = .inl v := rfl
+
 @[simp] theorem reflectSymm_symm :
     (reflectSymm (V_pos := V_pos) (w := w)).symm = reflectSymm := rfl
+
 @[simp] theorem reflectSymm_apply_apply (x : V_pos ⊕ Fin (2 * w) ⊕ V_pos) :
     reflectSymm (reflectSymm x) = x := by rcases x with v | (k | v) <;> rfl
 
@@ -130,6 +134,7 @@ def keepReducedEdge (ε : Fin w → Bool) :
 theorem keepReducedEdge_symm (ε : Fin w → Bool) (x y : V_pos ⊕ Fin (2 * w) ⊕ V_pos) :
     keepReducedEdge ε x y = keepReducedEdge ε y x := by
   rcases x with u | (m | u) <;> rcases y with v | (n | v) <;> rfl
+
 @[simp] theorem keepReducedEdge_self (ε : Fin w → Bool) (x : V_pos ⊕ Fin (2 * w) ⊕ V_pos) :
     keepReducedEdge ε x x = true := by rcases x with u | (m | u) <;> rfl
 
@@ -181,60 +186,72 @@ theorem reducedEdgeWeight_weight [CommSemiring R]
 @[simp] theorem reducedEdgeWeight_weight_inl_inl [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (u v : V_pos) :
     (reducedEdgeWeight wgt ε).weight (.inl u) (.inl v) = wgt.weight (.inl u) (.inl v) := rfl
+
 @[simp] theorem reducedEdgeWeight_weight_inr_inr [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (u v : V_pos) :
     (reducedEdgeWeight wgt ε).weight (.inr (.inr u)) (.inr (.inr v)) =
       wgt.weight (.inr (.inr u)) (.inr (.inr v)) := rfl
+
 @[simp] theorem reducedEdgeWeight_weight_inl_inr [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (u v : V_pos) :
     (reducedEdgeWeight wgt ε).weight (.inl u) (.inr (.inr v)) =
       wgt.weight (.inl u) (.inr (.inr v)) := rfl
+
 @[simp] theorem reducedEdgeWeight_weight_inr_inl [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (u v : V_pos) :
     (reducedEdgeWeight wgt ε).weight (.inr (.inr u)) (.inl v) =
       wgt.weight (.inr (.inr u)) (.inl v) := rfl
+
 @[simp] theorem reducedEdgeWeight_weight_axis_axis [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (k₁ k₂ : Fin (2 * w)) :
     (reducedEdgeWeight wgt ε).weight (.inr (.inl k₁)) (.inr (.inl k₂)) =
       wgt.weight (.inr (.inl k₁)) (.inr (.inl k₂)) := rfl
+
 @[simp] theorem reducedEdgeWeight_weight_even_inl [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (k : Fin w) (v : V_pos) :
     (reducedEdgeWeight wgt ε).weight (.inr (.inl ⟨2 * k.1, by omega⟩)) (.inl v) =
       if ε k then wgt.weight (.inr (.inl ⟨2 * k.1, by omega⟩)) (.inl v) else 0 := by
   rw [reducedEdgeWeight_weight, keepReducedEdge_even_inl]
+
 @[simp] theorem reducedEdgeWeight_weight_inl_even [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (v : V_pos) (k : Fin w) :
     (reducedEdgeWeight wgt ε).weight (.inl v) (.inr (.inl ⟨2 * k.1, by omega⟩)) =
       if ε k then wgt.weight (.inl v) (.inr (.inl ⟨2 * k.1, by omega⟩)) else 0 := by
   rw [(reducedEdgeWeight wgt ε).weight_symm, wgt.weight_symm]
   exact reducedEdgeWeight_weight_even_inl wgt ε k v
+
 @[simp] theorem reducedEdgeWeight_weight_even_inr [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (k : Fin w) (v : V_pos) :
     (reducedEdgeWeight wgt ε).weight (.inr (.inl ⟨2 * k.1, by omega⟩)) (.inr (.inr v)) =
       if ε k then 0 else wgt.weight (.inr (.inl ⟨2 * k.1, by omega⟩)) (.inr (.inr v)) := by
   rw [reducedEdgeWeight_weight, keepReducedEdge_even_inr]; cases ε k <;> rfl
+
 @[simp] theorem reducedEdgeWeight_weight_inr_even [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (v : V_pos) (k : Fin w) :
     (reducedEdgeWeight wgt ε).weight (.inr (.inr v)) (.inr (.inl ⟨2 * k.1, by omega⟩)) =
       if ε k then 0 else wgt.weight (.inr (.inr v)) (.inr (.inl ⟨2 * k.1, by omega⟩)) := by
   rw [(reducedEdgeWeight wgt ε).weight_symm, wgt.weight_symm]
   exact reducedEdgeWeight_weight_even_inr wgt ε k v
+
 @[simp] theorem reducedEdgeWeight_weight_odd_inl [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (k : Fin w) (v : V_pos) :
     (reducedEdgeWeight wgt ε).weight (.inr (.inl ⟨2 * k.1 + 1, by omega⟩)) (.inl v) =
       wgt.weight (.inr (.inl ⟨2 * k.1 + 1, by omega⟩)) (.inl v) := by
   rw [reducedEdgeWeight_weight, keepReducedEdge_odd_inl]; rfl
+
 @[simp] theorem reducedEdgeWeight_weight_inl_odd [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (v : V_pos) (k : Fin w) :
     (reducedEdgeWeight wgt ε).weight (.inl v) (.inr (.inl ⟨2 * k.1 + 1, by omega⟩)) =
       wgt.weight (.inl v) (.inr (.inl ⟨2 * k.1 + 1, by omega⟩)) := by
   rw [(reducedEdgeWeight wgt ε).weight_symm, wgt.weight_symm]
   exact reducedEdgeWeight_weight_odd_inl wgt ε k v
+
 @[simp] theorem reducedEdgeWeight_weight_odd_inr [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (k : Fin w) (v : V_pos) :
     (reducedEdgeWeight wgt ε).weight (.inr (.inl ⟨2 * k.1 + 1, by omega⟩)) (.inr (.inr v)) =
       wgt.weight (.inr (.inl ⟨2 * k.1 + 1, by omega⟩)) (.inr (.inr v)) := by
   rw [reducedEdgeWeight_weight, keepReducedEdge_odd_inr]; rfl
+
 @[simp] theorem reducedEdgeWeight_weight_inr_odd [CommSemiring R]
     (wgt : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R) (ε : Fin w → Bool) (v : V_pos) (k : Fin w) :
     (reducedEdgeWeight wgt ε).weight (.inr (.inr v)) (.inr (.inl ⟨2 * k.1 + 1, by omega⟩)) =
@@ -256,6 +273,7 @@ def upperEmbed : (V_pos ⊕ Fin (2 * w)) ↪ (V_pos ⊕ Fin (2 * w) ⊕ V_pos) w
 
 @[simp] theorem upperEmbed_inl (v : V_pos) :
     (upperEmbed (.inl v) : V_pos ⊕ Fin (2 * w) ⊕ V_pos) = .inl v := rfl
+
 @[simp] theorem upperEmbed_inr (k : Fin (2 * w)) :
     (upperEmbed (.inr k) : V_pos ⊕ Fin (2 * w) ⊕ V_pos) = .inr (.inl k) := rfl
 
@@ -345,6 +363,7 @@ theorem hasUpperHalfPlaneEmbedding_of_segments [CommSemiring R]
           (Subtype.ext (hinj (hz.trans (PaperLib.SimpleGraph.segParam_one (pos u) (pos z)).symm)))
       · exact hvert u v z huv hzu hzv
           (hz ▸ PaperLib.SimpleGraph.segParam_mem_segment (pos u) (pos v) ⟨t.2.1, t.2.2⟩)
+
 private noncomputable def walkPlanePath [CommSemiring R]
     {weight : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R}
     (pos : (V_pos ⊕ Fin (2 * w)) ↪ EuclideanSpace ℝ (Fin 2))
@@ -357,6 +376,7 @@ private noncomputable def walkPlanePath [CommSemiring R]
   | u, _, .cons (v := m) hadj p' => Path.trans
       ⟨⟨γ u m, hcont u m hadj⟩, hsrc u m hadj, htgt u m hadj⟩
       (walkPlanePath pos γ hcont hsrc htgt p')
+
 private lemma walkPlanePath_mem_spec [CommSemiring R]
     {weight : EdgeWeight (V_pos ⊕ Fin (2 * w) ⊕ V_pos) R}
     (pos : (V_pos ⊕ Fin (2 * w)) ↪ EuclideanSpace ℝ (Fin 2))

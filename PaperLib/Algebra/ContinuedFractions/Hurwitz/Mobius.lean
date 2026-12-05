@@ -77,19 +77,27 @@ open scoped ENNReal
 
 private lemma one_lt_sqrt_two : (1 : ℝ) < Real.sqrt 2 := by
   rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+
 private lemma sqrt_two_pos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma inv_sqrt_two_lt_one : 1 / Real.sqrt 2 < 1 :=
   (div_lt_one sqrt_two_pos).mpr one_lt_sqrt_two
+
 private lemma one_sub_inv_sqrt_two_pos : 0 < 1 - 1 / Real.sqrt 2 := sub_pos.mpr inv_sqrt_two_lt_one
+
 private lemma one_add_inv_sqrt_two_pos : 0 < 1 + 1 / Real.sqrt 2 := by positivity
+
 private lemma one_add_inv_sqrt_two_lt_two : 1 + 1 / Real.sqrt 2 < 2 := by
   linarith [inv_sqrt_two_lt_one]
+
 private lemma inv_one_add_inv_sqrt_two : (1 + 1 / Real.sqrt 2)⁻¹ = 2 - Real.sqrt 2 := by
   refine inv_eq_of_mul_eq_one_right ?_
   field_simp [sqrt_two_pos.ne']; nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+
 private lemma inv_one_sub_inv_sqrt_two : (1 - 1 / Real.sqrt 2)⁻¹ = 2 + Real.sqrt 2 := by
   refine inv_eq_of_mul_eq_one_right ?_
   field_simp [sqrt_two_pos.ne']; nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+
 private lemma cassini_toComplex (n : ℕ) (a : Fin n → GaussianInt) :
     (prefixDen n a : ℂ) * (prefixPrevNum n a : ℂ) -
       (prefixPrevDen n a : ℂ) * (prefixNum n a : ℂ) = (-1 : ℂ) ^ n := by
@@ -113,12 +121,15 @@ theorem norm_le_inv_sqrt_two_of_mem_closure_square {z : ℂ} (hz : z ∈ closure
       Complex.normSq_apply]
     linarith [sq z.re, sq z.im]
   nlinarith [norm_nonneg z, div_nonneg zero_le_one (Real.sqrt_nonneg 2)]
+
 /-- Every point of `closure square` has norm strictly less than `1`. -/
 theorem norm_lt_one_of_mem_closure_square {z : ℂ} (hz : z ∈ closure square) : ‖z‖ < 1 :=
   (norm_le_inv_sqrt_two_of_mem_closure_square hz).trans_lt inv_sqrt_two_lt_one
+
 /-- `closure square` is contained in the open unit disk `Metric.ball 0 1`. -/
 theorem closure_square_subset_ball : closure square ⊆ Metric.ball (0 : ℂ) 1 := fun _ hz ↦ by
   rw [Metric.mem_ball, dist_zero_right]; exact norm_lt_one_of_mem_closure_square hz
+
 /-- `square` is contained in the open unit disk `Metric.ball 0 1`. -/
 theorem square_subset_ball : square ⊆ Metric.ball (0 : ℂ) 1 :=
   subset_closure.trans closure_square_subset_ball
@@ -135,21 +146,26 @@ theorem invBranch_def (n : ℕ) (a : Fin n → GaussianInt) (z : ℂ) :
     invBranch n a z =
       ((prefixPrevNum n a : ℂ) * z + (prefixNum n a : ℂ)) /
         ((prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ)) := rfl
+
 @[simp, grind =] theorem invBranch_zero (a : Fin 0 → GaussianInt) (z : ℂ) :
     invBranch 0 a z = z := by
   rw [invBranch_def, prefixPrevNum_zero, prefixNum_zero, prefixPrevDen_zero, prefixDen_zero]
   simp [GaussianInt.toComplex_zero, GaussianInt.toComplex_one]
+
 /-- Single-digit inverse branch evaluation `invBranch 1 a z = (z + a 0)⁻¹`. -/
 theorem invBranch_one_apply (a : Fin 1 → GaussianInt) (z : ℂ) :
     invBranch 1 a z = (z + (a 0 : ℂ))⁻¹ := by
   rw [invBranch_def, prefixPrevNum_one, prefixNum_one, prefixPrevDen_one, prefixDen_one]
   simp [GaussianInt.toComplex_zero, GaussianInt.toComplex_one]
+
 @[simp, grind =] theorem invBranch_one (b : GaussianInt) (z : ℂ) :
     invBranch 1 ![b] z = (z + (b : ℂ))⁻¹ := by simpa using invBranch_one_apply ![b] z
+
 /-- Evaluating `invBranch n a` at `0` recovers the convergent ratio `pₙ(a) / qₙ(a)`. -/
 theorem invBranch_apply_zero (n : ℕ) (a : Fin n → GaussianInt) :
     invBranch n a 0 = (prefixNum n a : ℂ) / (prefixDen n a : ℂ) := by
   rw [invBranch_def, mul_zero, zero_add, mul_zero, zero_add]
+
 /-- Composition recurrence for appending a digit `b`: whenever `z + b ≠ 0`,
 `invBranch (n + 1) (Fin.snoc a b) z = invBranch n a (z + b)⁻¹`. -/
 theorem invBranch_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) {z : ℂ}
@@ -165,6 +181,7 @@ theorem invBranch_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) {
       (z + (b : ℂ)) * ((prefixPrevDen n a : ℂ) * (z + (b : ℂ))⁻¹ + (prefixDen n a : ℂ)) := by
     field_simp [hz]; ring
   rw [hnum, hden, mul_div_mul_left _ _ hz]
+
 /-- Reconstruction bridge: for `z ∈ square` with `∀ k < n, rem z k ≠ 0`, applying `invBranch n`
 of the positive-index digits of `z` to `rem z n` recovers `z`. -/
 theorem invBranch_rem_eq_self {z : ℂ} (hz : z ∈ square) {n : ℕ} (h : ∀ k < n, rem z k ≠ 0) :
@@ -181,10 +198,12 @@ theorem prefixDen_ne_zero_of_norm_lt {n : ℕ} {a : Fin n → GaussianInt}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) : prefixDen n a ≠ 0 := by
   intro h0; rw [h0, GaussianInt.toComplex_zero, norm_zero] at hq
   exact hq.not_ge (norm_nonneg _)
+
 /-- Strict denominator growth `‖qₙ₋₁‖ < ‖qₙ‖` implies `0 < ‖(qₙ : ℂ)‖`. -/
 theorem norm_prefixDen_pos_of_norm_lt {n : ℕ} {a : Fin n → GaussianInt}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) : 0 < ‖(prefixDen n a : ℂ)‖ :=
   lt_of_le_of_lt (norm_nonneg _) hq
+
 /-- Whenever `‖qₙ₋₁‖ < ‖qₙ‖`, `qₙ₋₁ * z + qₙ ≠ 0` on the closed unit disk `‖z‖ ≤ 1`. -/
 theorem denom_ne_zero_of_norm_le_one {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) (hz : ‖z‖ ≤ 1) :
@@ -193,26 +212,31 @@ theorem denom_ne_zero_of_norm_le_one {n : ℕ} {a : Fin n → GaussianInt} {z : 
     rw [norm_mul]
     exact (mul_le_mul_of_nonneg_left hz (norm_nonneg _)).trans_lt (by rwa [mul_one])
   intro h0; rw [eq_neg_of_add_eq_zero_left h0, norm_neg] at hlt; exact lt_irrefl _ hlt
+
 /-- Whenever `‖qₙ₋₁‖ < ‖qₙ‖` and `‖z‖ < 1`, `qₙ₋₁ * z + qₙ ≠ 0`. -/
 theorem denom_ne_zero_of_norm_lt_one {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) (hz : ‖z‖ < 1) :
     (prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ) ≠ 0 :=
   denom_ne_zero_of_norm_le_one hq hz.le
+
 /-- Whenever `‖qₙ₋₁‖ < ‖qₙ‖` and `z ∈ Metric.ball 0 1`, `qₙ₋₁ * z + qₙ ≠ 0`. -/
 theorem denom_ne_zero_of_mem_ball {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     (prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ) ≠ 0 :=
   denom_ne_zero_of_norm_lt_one hq (by simpa [Metric.mem_ball] using hz)
+
 /-- Whenever `‖qₙ₋₁‖ < ‖qₙ‖` and `z ∈ closure square`, `qₙ₋₁ * z + qₙ ≠ 0`. -/
 theorem denom_ne_zero_of_mem_closure_square {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) (hz : z ∈ closure square) :
     (prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ) ≠ 0 :=
   denom_ne_zero_of_norm_lt_one hq (norm_lt_one_of_mem_closure_square hz)
+
 /-- Whenever `‖qₙ₋₁‖ < ‖qₙ‖` and `z ∈ square`, `qₙ₋₁ * z + qₙ ≠ 0`. -/
 theorem denom_ne_zero_of_mem_square {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) (hz : z ∈ square) :
     (prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ) ≠ 0 :=
   denom_ne_zero_of_mem_closure_square hq (subset_closure hz)
+
 /-- General lower norm bound `(1 - ‖z‖) * ‖qₙ‖ ≤ ‖qₙ₋₁ * z + qₙ‖` whenever `‖qₙ₋₁‖ ≤ ‖qₙ‖`. -/
 theorem one_sub_norm_mul_le_norm_denom {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ ≤ ‖(prefixDen n a : ℂ)‖) :
@@ -221,6 +245,7 @@ theorem one_sub_norm_mul_le_norm_denom {n : ℕ} {a : Fin n → GaussianInt} {z 
     ((prefixPrevDen n a : ℂ) * z)
   rw [add_sub_cancel_left, norm_mul] at htri
   have := mul_le_mul_of_nonneg_right hq (norm_nonneg z); linarith
+
 /-- General upper norm bound `‖qₙ₋₁ * z + qₙ‖ ≤ (1 + ‖z‖) * ‖qₙ‖` whenever `‖qₙ₋₁‖ ≤ ‖qₙ‖`. -/
 theorem norm_denom_le_one_add_norm_mul {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ ≤ ‖(prefixDen n a : ℂ)‖) :
@@ -228,6 +253,7 @@ theorem norm_denom_le_one_add_norm_mul {n : ℕ} {a : Fin n → GaussianInt} {z 
   have htri := norm_add_le ((prefixPrevDen n a : ℂ) * z) (prefixDen n a : ℂ)
   rw [norm_mul] at htri
   have := mul_le_mul_of_nonneg_right hq (norm_nonneg z); linarith
+
 /-- Lower denominator bound `(1 - 1 / √2) * ‖qₙ‖ ≤ ‖qₙ₋₁ * z + qₙ‖` on `‖z‖ ≤ 1 / √2`. -/
 theorem one_sub_inv_sqrt_two_mul_le_norm_denom {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ ≤ ‖(prefixDen n a : ℂ)‖) (hz : ‖z‖ ≤ 1 / Real.sqrt 2) :
@@ -235,6 +261,7 @@ theorem one_sub_inv_sqrt_two_mul_le_norm_denom {n : ℕ} {a : Fin n → Gaussian
       ‖(prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ)‖ :=
   (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)).trans
     (one_sub_norm_mul_le_norm_denom hq)
+
 /-- Upper denominator bound `‖qₙ₋₁ * z + qₙ‖ ≤ (1 + 1 / √2) * ‖qₙ‖` on `‖z‖ ≤ 1 / √2`. -/
 theorem norm_denom_le_one_add_inv_sqrt_two_mul {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ ≤ ‖(prefixDen n a : ℂ)‖) (hz : ‖z‖ ≤ 1 / Real.sqrt 2) :
@@ -242,12 +269,14 @@ theorem norm_denom_le_one_add_inv_sqrt_two_mul {n : ℕ} {a : Fin n → Gaussian
       (1 + 1 / Real.sqrt 2) * ‖(prefixDen n a : ℂ)‖ :=
   (norm_denom_le_one_add_norm_mul hq).trans
     (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _))
+
 /-- Strict upper denominator bound `‖qₙ₋₁ * z + qₙ‖ < 2 * ‖qₙ‖` on `‖z‖ ≤ 1 / √2`. -/
 theorem norm_denom_lt_two_mul {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) (hz : ‖z‖ ≤ 1 / Real.sqrt 2) :
     ‖(prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ)‖ < 2 * ‖(prefixDen n a : ℂ)‖ :=
   (norm_denom_le_one_add_inv_sqrt_two_mul hq.le hz).trans_lt
     (mul_lt_mul_of_pos_right one_add_inv_sqrt_two_lt_two (norm_prefixDen_pos_of_norm_lt hq))
+
 /-- Two-sided normalized ratio bounds `1 - 1/√2 ≤ ‖(qₙ₋₁ / qₙ) * z + 1‖ ≤ 1 + 1/√2 < 2` on
 `‖z‖ ≤ 1 / √2`. -/
 theorem norm_denRatio_mul_add_one_bounds {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
@@ -314,17 +343,20 @@ theorem injOn_invBranch_of_denom_ne_zero {n : ℕ} {a : Fin n → GaussianInt} {
   rcases hsub with hnum | hden
   · exact sub_eq_zero.mp ((mul_eq_zero.mp hnum).resolve_left (pow_ne_zero n (by norm_num)))
   · exact absurd hden (mul_ne_zero (hS z₁ hz₁) (hS z₂ hz₂))
+
 /-- `invBranch n a` is injective on the closed unit disk `Metric.closedBall 0 1`. -/
 theorem injOn_invBranch_closedBall {n : ℕ} {a : Fin n → GaussianInt}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) :
     Set.InjOn (invBranch n a) (Metric.closedBall (0 : ℂ) 1) :=
   injOn_invBranch_of_denom_ne_zero fun _ hz ↦
     denom_ne_zero_of_norm_le_one hq (by simpa [Metric.mem_closedBall] using hz)
+
 /-- `invBranch n a` is injective on the open unit disk `Metric.ball 0 1`. -/
 theorem injOn_invBranch_ball {n : ℕ} {a : Fin n → GaussianInt}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) :
     Set.InjOn (invBranch n a) (Metric.ball (0 : ℂ) 1) :=
   (injOn_invBranch_closedBall hq).mono Metric.ball_subset_closedBall
+
 /-- `invBranch n a` is injective on `square`. -/
 theorem injOn_invBranch_square {n : ℕ} {a : Fin n → GaussianInt}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) :
@@ -437,15 +469,18 @@ theorem deriv_invBranch {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     deriv (invBranch n a) z =
       (-1 : ℂ) ^ n / ((prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ)) ^ 2 :=
   (hasDerivAt_invBranch hden).deriv
+
 /-- Complex differentiability of `invBranch n a` at any point where the denominator is nonzero. -/
 theorem differentiableAt_invBranch {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hden : (prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ) ≠ 0) :
     DifferentiableAt ℂ (invBranch n a) z := (hasDerivAt_invBranch hden).differentiableAt
+
 /-- `invBranch n a` is holomorphic on `Metric.ball 0 1` whenever `‖qₙ₋₁‖ < ‖qₙ‖`. -/
 theorem differentiableOn_invBranch_ball {n : ℕ} {a : Fin n → GaussianInt}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) :
     DifferentiableOn ℂ (invBranch n a) (Metric.ball (0 : ℂ) 1) :=
   fun _ hz ↦ (differentiableAt_invBranch (denom_ne_zero_of_mem_ball hq hz)).differentiableWithinAt
+
 /-- `invBranch n a` is continuous on the closed unit disk `Metric.closedBall 0 1`. -/
 theorem continuousOn_invBranch_closedBall {n : ℕ} {a : Fin n → GaussianInt}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) :
@@ -453,6 +488,7 @@ theorem continuousOn_invBranch_closedBall {n : ℕ} {a : Fin n → GaussianInt}
   fun _ hz ↦ (differentiableAt_invBranch
     (denom_ne_zero_of_norm_le_one hq (by simpa [Metric.mem_closedBall] using hz))).continuousAt
       |>.continuousWithinAt
+
 /-- `invBranch n a` is continuous on `square`. -/
 theorem continuousOn_invBranch_square {n : ℕ} {a : Fin n → GaussianInt}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) :
@@ -468,6 +504,7 @@ theorem hasFDerivAt_invBranch_real {n : ℕ} {a : Fin n → GaussianInt} {z : �
         ((-1 : ℂ) ^ n / ((prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ)) ^ 2)).restrictScalars
           ℝ) z :=
   (hasDerivAt_invBranch hden).hasFDerivAt.restrictScalars ℝ
+
 /-- Formula for `fderiv ℝ (invBranch n a) z` whenever `qₙ₋₁ * z + qₙ ≠ 0`. -/
 theorem fderiv_invBranch_real {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hden : (prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ) ≠ 0) :
@@ -482,18 +519,21 @@ private lemma det_smulRight_invBranch_deriv (n : ℕ) (d : ℂ) :
       ((-1 : ℂ) ^ n / d ^ 2)).restrictScalars ℝ).det = (‖d‖ ^ 4)⁻¹ := by
   rw [ContinuousLinearMap.det_restrictScalars_smulRight_one, norm_div, norm_pow, norm_neg,
     norm_one, one_pow, norm_pow, one_div, inv_pow, ← pow_mul]
+
 /-- The real Jacobian determinant of `invBranch n a` equals `(‖qₙ₋₁ * z + qₙ‖ ^ 4)⁻¹`. -/
 theorem det_fderiv_invBranch_real_eq {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hden : (prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ) ≠ 0) :
     (fderiv ℝ (invBranch n a) z).det =
       (‖(prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ)‖ ^ 4)⁻¹ := by
   rw [fderiv_invBranch_real hden, det_smulRight_invBranch_deriv]
+
 /-- The real Jacobian determinant of `invBranch n a` equals `‖deriv (invBranch n a) z‖ ^ 2`. -/
 theorem det_fderiv_invBranch_real_eq_norm_deriv_sq {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hden : (prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ) ≠ 0) :
     (fderiv ℝ (invBranch n a) z).det = ‖deriv (invBranch n a) z‖ ^ 2 := by
   rw [fderiv_invBranch_real hden, ContinuousLinearMap.det_restrictScalars_smulRight_one,
     deriv_invBranch hden]
+
 /-- **Absolute real Jacobian determinant** of `invBranch n a`:
 `|(fderiv ℝ (invBranch n a) z).det| = (‖qₙ₋₁ * z + qₙ‖ ^ 4)⁻¹`. -/
 theorem det_fderiv_invBranch_real {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
@@ -501,6 +541,7 @@ theorem det_fderiv_invBranch_real {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ
     |(fderiv ℝ (invBranch n a) z).det| =
       (‖(prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ)‖ ^ 4)⁻¹ := by
   rw [det_fderiv_invBranch_real_eq hden, abs_of_nonneg (by positivity)]
+
 /-- Integer-power form of the absolute real Jacobian determinant:
 `|(fderiv ℝ (invBranch n a) z).det| = ‖qₙ₋₁ * z + qₙ‖ ^ (-4 : ℤ)`. -/
 theorem det_fderiv_invBranch_real_zpow {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
@@ -514,18 +555,23 @@ theorem det_fderiv_invBranch_real_zpow {n : ℕ} {a : Fin n → GaussianInt} {z 
 /-- Lower area-distortion constant $\alpha_- = (1 + 1/\sqrt{2})^{-4} = (2 - \sqrt{2})^4
 = 68 - 48\sqrt{2} > 1/16$. -/
 noncomputable def distortionLowerConst : ℝ := ((1 + 1 / Real.sqrt 2) ^ 4)⁻¹
+
 /-- Upper area-distortion constant $\alpha_+ = (1 - 1/\sqrt{2})^{-4} = (2 + \sqrt{2})^4
 = 68 + 48\sqrt{2}$. -/
 noncomputable def distortionUpperConst : ℝ := ((1 - 1 / Real.sqrt 2) ^ 4)⁻¹
 
 theorem distortionLowerConst_def : distortionLowerConst = ((1 + 1 / Real.sqrt 2) ^ 4)⁻¹ := rfl
+
 theorem distortionUpperConst_def : distortionUpperConst = ((1 - 1 / Real.sqrt 2) ^ 4)⁻¹ := rfl
+
 /-- Closed form `distortionLowerConst = (2 - √2) ^ 4`. -/
 theorem distortionLowerConst_eq_pow : distortionLowerConst = (2 - Real.sqrt 2) ^ 4 := by
   rw [distortionLowerConst_def, ← inv_pow, inv_one_add_inv_sqrt_two]
+
 /-- Closed form `distortionUpperConst = (2 + √2) ^ 4`. -/
 theorem distortionUpperConst_eq_pow : distortionUpperConst = (2 + Real.sqrt 2) ^ 4 := by
   rw [distortionUpperConst_def, ← inv_pow, inv_one_sub_inv_sqrt_two]
+
 /-- Expanded radical form `distortionLowerConst = 68 - 48 * √2`. -/
 theorem distortionLowerConst_eq_sub : distortionLowerConst = 68 - 48 * Real.sqrt 2 := by
   rw [distortionLowerConst_eq_pow]
@@ -533,6 +579,7 @@ theorem distortionLowerConst_eq_sub : distortionLowerConst = 68 - 48 * Real.sqrt
   calc (2 - Real.sqrt 2) ^ 4 = ((2 - Real.sqrt 2) ^ 2) ^ 2 := by ring
     _ = (6 - 4 * Real.sqrt 2) ^ 2 := by congr 1; nlinarith [hsq]
     _ = 68 - 48 * Real.sqrt 2 := by nlinarith [hsq]
+
 /-- Expanded radical form `distortionUpperConst = 68 + 48 * √2`. -/
 theorem distortionUpperConst_eq_add : distortionUpperConst = 68 + 48 * Real.sqrt 2 := by
   rw [distortionUpperConst_eq_pow]
@@ -540,21 +587,26 @@ theorem distortionUpperConst_eq_add : distortionUpperConst = 68 + 48 * Real.sqrt
   calc (2 + Real.sqrt 2) ^ 4 = ((2 + Real.sqrt 2) ^ 2) ^ 2 := by ring
     _ = (6 + 4 * Real.sqrt 2) ^ 2 := by congr 1; nlinarith [hsq]
     _ = 68 + 48 * Real.sqrt 2 := by nlinarith [hsq]
+
 /-- Positivity of `distortionLowerConst`. -/
 theorem distortionLowerConst_pos : 0 < distortionLowerConst := by
   rw [distortionLowerConst_def]; exact inv_pos.mpr (pow_pos one_add_inv_sqrt_two_pos 4)
+
 /-- Positivity of `distortionUpperConst`. -/
 theorem distortionUpperConst_pos : 0 < distortionUpperConst := by
   rw [distortionUpperConst_def]; exact inv_pos.mpr (pow_pos one_sub_inv_sqrt_two_pos 4)
+
 /-- Comparison with the coarser constant $2^{-4} = 1/16$: `1 / 16 < distortionLowerConst`. -/
 theorem inv_sixteen_lt_distortionLowerConst : (1 / 16 : ℝ) < distortionLowerConst := by
   rw [distortionLowerConst_def, show (1 / 16 : ℝ) = ((2 : ℝ) ^ 4)⁻¹ by norm_num]
   exact inv_strictAnti₀ (pow_pos one_add_inv_sqrt_two_pos 4)
     (pow_lt_pow_left₀ one_add_inv_sqrt_two_lt_two one_add_inv_sqrt_two_pos.le (by decide))
+
 /-- `distortionLowerConst < 1`. -/
 theorem distortionLowerConst_lt_one : distortionLowerConst < 1 := by
   rw [distortionLowerConst_def, inv_lt_one_iff₀]
   exact Or.inr (one_lt_pow₀ (by linarith [div_pos zero_lt_one sqrt_two_pos]) (by decide))
+
 /-- `1 < distortionUpperConst`. -/
 theorem one_lt_distortionUpperConst : 1 < distortionUpperConst := by
   rw [distortionUpperConst_def, one_lt_inv_iff₀]
@@ -573,6 +625,7 @@ theorem distortionLowerConst_div_le_inv_norm_denom_pow_four {n : ℕ} {a : Fin n
   rw [distortionLowerConst_def, div_eq_mul_inv, ← mul_inv, ← mul_pow]
   exact inv_anti₀ (pow_pos hden_pos 4)
     (pow_le_pow_left₀ hden_pos.le (norm_denom_le_one_add_inv_sqrt_two_mul hq.le hz) 4)
+
 /-- Pointwise upper Jacobian distortion bound on `‖z‖ ≤ 1 / √2`. -/
 theorem inv_norm_denom_pow_four_le_distortionUpperConst_div {n : ℕ} {a : Fin n → GaussianInt}
     {z : ℂ} (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖)
@@ -584,6 +637,7 @@ theorem inv_norm_denom_pow_four_le_distortionUpperConst_div {n : ℕ} {a : Fin n
   rw [distortionUpperConst_def, div_eq_mul_inv, ← mul_inv, ← mul_pow]
   exact inv_anti₀ (pow_pos hcpos 4)
     (pow_le_pow_left₀ hcpos.le (one_sub_inv_sqrt_two_mul_le_norm_denom hq.le hz) 4)
+
 /-- Pointwise two-sided bound on `|(fderiv ℝ (invBranch n a) z).det|` for `‖z‖ ≤ 1 / √2`. -/
 theorem abs_det_fderiv_invBranch_bounds {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖) (hz : ‖z‖ ≤ 1 / Real.sqrt 2) :
@@ -600,10 +654,12 @@ private noncomputable def invBranchFDerivReal (n : ℕ) (a : Fin n → GaussianI
     ℂ →L[ℝ] ℂ :=
   (ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ)
     ((-1 : ℂ) ^ n / ((prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ)) ^ 2)).restrictScalars ℝ
+
 private lemma abs_det_invBranchFDerivReal (n : ℕ) (a : Fin n → GaussianInt) (z : ℂ) :
     |(invBranchFDerivReal n a z).det| =
       (‖(prefixPrevDen n a : ℂ) * z + (prefixDen n a : ℂ)‖ ^ 4)⁻¹ := by
   rw [invBranchFDerivReal, det_smulRight_invBranch_deriv, abs_of_nonneg (by positivity)]
+
 private lemma hasFDerivWithinAt_invBranch_of_subset_closedBall {n : ℕ} {a : Fin n → GaussianInt}
     {S : Set ℂ} (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖)
     (hS : S ⊆ Metric.closedBall (0 : ℂ) 1) :
@@ -611,8 +667,10 @@ private lemma hasFDerivWithinAt_invBranch_of_subset_closedBall {n : ℕ} {a : Fi
   (hasFDerivAt_invBranch_real
     (denom_ne_zero_of_norm_le_one hq (by simpa [Metric.mem_closedBall] using hS hz)))
       |>.hasFDerivWithinAt
+
 private lemma square_subset_closedBall_one : square ⊆ Metric.closedBall (0 : ℂ) 1 :=
   square_subset_ball.trans Metric.ball_subset_closedBall
+
 private lemma volume_lt_top_of_subset_square {S : Set ℂ} (hS : S ⊆ square) :
     MeasureTheory.volume S < ⊤ :=
   (measure_mono hS).trans_lt (by rw [volume_square]; exact ENNReal.one_lt_top)
@@ -625,12 +683,14 @@ theorem measurableSet_image_invBranch_of_subset_closedBall {n : ℕ} {a : Fin n 
   MeasureTheory.measurable_image_of_fderivWithin hS_meas
     (hasFDerivWithinAt_invBranch_of_subset_closedBall hq hS)
     ((injOn_invBranch_closedBall hq).mono hS)
+
 /-- Any measurable subset `S ⊆ square` has measurable image `invBranch n a '' S`. -/
 theorem measurableSet_image_invBranch {n : ℕ} {a : Fin n → GaussianInt} {S : Set ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖)
     (hS_meas : MeasurableSet S) (hS : S ⊆ square) : MeasurableSet (invBranch n a '' S) :=
   measurableSet_image_invBranch_of_subset_closedBall hq hS_meas
     (hS.trans square_subset_closedBall_one)
+
 /-- **Exact `lintegral` change-of-variables formula** on any measurable subset `S ⊆ square` for
 an arbitrary `g : ℂ → ℝ≥0∞`. -/
 theorem lintegral_image_invBranch {n : ℕ} {a : Fin n → GaussianInt} {S : Set ℂ}
@@ -645,6 +705,7 @@ theorem lintegral_image_invBranch {n : ℕ} {a : Fin n → GaussianInt} {S : Set
     MeasureTheory.lintegral_image_eq_lintegral_abs_det_fderiv_mul volume hS_meas
       (hasFDerivWithinAt_invBranch_of_subset_closedBall hq hS1)
       ((injOn_invBranch_closedBall hq).mono hS1) g
+
 /-- **Exact Lebesgue measure formula** on any measurable subset `S ⊆ square`:
 `volume (invBranch n a '' S) = ∫⁻ z in S, ENNReal.ofReal ((‖qₙ₋₁ z + qₙ‖ ^ 4)⁻¹)`. -/
 theorem volume_image_invBranch {n : ℕ} {a : Fin n → GaussianInt} {S : Set ℂ}
@@ -657,6 +718,7 @@ theorem volume_image_invBranch {n : ℕ} {a : Fin n → GaussianInt} {S : Set �
     (MeasureTheory.lintegral_abs_det_fderiv_eq_addHaar_image volume hS_meas
       (hasFDerivWithinAt_invBranch_of_subset_closedBall hq hS1)
       ((injOn_invBranch_closedBall hq).mono hS1)).symm
+
 /-- **Exact Bochner integral change-of-variables formula** on any measurable subset `S ⊆ square`. -/
 theorem integral_image_invBranch {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {n : ℕ} {a : Fin n → GaussianInt} {S : Set ℂ}
@@ -670,6 +732,7 @@ theorem integral_image_invBranch {F : Type*} [NormedAddCommGroup F] [NormedSpace
     MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul volume hS_meas
       (hasFDerivWithinAt_invBranch_of_subset_closedBall hq hS1)
       ((injOn_invBranch_closedBall hq).mono hS1) g
+
 /-- **Lower uniform area distortion** on any measurable subset `S ⊆ square`. -/
 theorem distortionLowerConst_mul_volume_le_volume_image_invBranch
     {n : ℕ} {a : Fin n → GaussianInt} {S : Set ℂ}
@@ -681,6 +744,7 @@ theorem distortionLowerConst_mul_volume_le_volume_image_invBranch
   exact setLIntegral_mono' hS_meas fun z hz ↦
     ENNReal.ofReal_le_ofReal (distortionLowerConst_div_le_inv_norm_denom_pow_four hq
       (by simpa [one_div] using norm_le_inv_sqrt_two_of_mem_square (hS hz)))
+
 /-- **Upper uniform area distortion** on any measurable subset `S ⊆ square`. -/
 theorem volume_image_invBranch_le_distortionUpperConst_mul_volume
     {n : ℕ} {a : Fin n → GaussianInt} {S : Set ℂ}
@@ -693,6 +757,7 @@ theorem volume_image_invBranch_le_distortionUpperConst_mul_volume
   exact setLIntegral_mono' hS_meas fun z hz ↦
     ENNReal.ofReal_le_ofReal (inv_norm_denom_pow_four_le_distortionUpperConst_div hq
       (by simpa [one_div] using norm_le_inv_sqrt_two_of_mem_square (hS hz)))
+
 /-- Finiteness guard: for any measurable `S ⊆ square`, `volume (invBranch n a '' S) < ⊤`. -/
 theorem volume_image_invBranch_lt_top {n : ℕ} {a : Fin n → GaussianInt} {S : Set ℂ}
     (hq : ‖(prefixPrevDen n a : ℂ)‖ < ‖(prefixDen n a : ℂ)‖)
@@ -700,6 +765,7 @@ theorem volume_image_invBranch_lt_top {n : ℕ} {a : Fin n → GaussianInt} {S :
     MeasureTheory.volume (invBranch n a '' S) < ⊤ :=
   (volume_image_invBranch_le_distortionUpperConst_mul_volume hq hS_meas hS).trans_lt
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (volume_lt_top_of_subset_square hS))
+
 /-- **Real-valued lower uniform area distortion** on any measurable subset `S ⊆ square`. -/
 theorem distortionLowerConst_mul_volume_real_le_volume_real_image_invBranch
     {n : ℕ} {a : Fin n → GaussianInt} {S : Set ℂ}
@@ -712,6 +778,7 @@ theorem distortionLowerConst_mul_volume_real_le_volume_real_image_invBranch
   rw [ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (div_nonneg distortionLowerConst_pos.le (by positivity))] at hle
   simpa [Measure.real, mul_div_right_comm] using hle
+
 /-- **Real-valued upper uniform area distortion** on any measurable subset `S ⊆ square`. -/
 theorem volume_real_image_invBranch_le_distortionUpperConst_mul_volume_real
     {n : ℕ} {a : Fin n → GaussianInt} {S : Set ℂ}
@@ -731,12 +798,14 @@ theorem volume_real_image_invBranch_le_distortionUpperConst_mul_volume_real
 /-- Concrete evaluation witness: `invBranch 1 ![⟨3, 0⟩] 0 = 1 / 3`. -/
 theorem invBranch_one_three_zero : invBranch 1 ![⟨3, 0⟩] 0 = (1 : ℂ) / 3 := by
   rw [invBranch_one, zero_add]; norm_num [GaussianInt.toComplex_def]
+
 /-- Concrete derivative witness: `deriv (invBranch 1 ![⟨3, 0⟩]) 0 = -(1 / 9)`. -/
 theorem deriv_invBranch_one_three_zero : deriv (invBranch 1 ![⟨3, 0⟩]) 0 = -((1 : ℂ) / 9) := by
   have hden : (prefixPrevDen 1 ![⟨3, 0⟩] : ℂ) * 0 + (prefixDen 1 ![⟨3, 0⟩] : ℂ) ≠ 0 := by
     rw [prefixPrevDen_one, prefixDen_one, mul_zero, zero_add]; norm_num [GaussianInt.toComplex_def]
   rw [deriv_invBranch hden, prefixPrevDen_one, prefixDen_one]
   norm_num [GaussianInt.toComplex_def]
+
 /-- Concrete real Jacobian determinant witness: at `a = ![3]`, `z = 0`,
 `|(fderiv ℝ (invBranch 1 ![⟨3, 0⟩]) 0).det| = 1 / 81`. -/
 theorem det_fderiv_invBranch_one_three_zero :
@@ -747,6 +816,7 @@ theorem det_fderiv_invBranch_one_three_zero :
     zero_add]
   have h3 : ((⟨3, 0⟩ : GaussianInt) : ℂ) = (3 : ℂ) := by norm_num [GaussianInt.toComplex_def]
   change (‖((⟨3, 0⟩ : GaussianInt) : ℂ)‖ ^ 4)⁻¹ = (1 : ℝ) / 81; rw [h3]; norm_num
+
 /-- Sign-sharpness witness for the partial-fraction decomposition: replacing `(-1)^(n + 1)` by
 `(-1)^n` gives `-1 / 3 ≠ 1 / 3` at `n = 1`, `a = ![⟨3, 0⟩]`, `z = 0`. -/
 theorem erratum_partial_fraction_sign_witness :
@@ -757,6 +827,7 @@ theorem erratum_partial_fraction_sign_witness :
           ((prefixPrevDen 1 a : ℂ) * ((prefixPrevDen 1 a : ℂ) * 0 + (prefixDen 1 a : ℂ))) := by
   intro a; rw [invBranch_one_three_zero, prefixPrevNum_one, prefixPrevDen_one, prefixDen_one]
   norm_num [a, GaussianInt.toComplex_def]
+
 /-- Sign-sharpness witness for the complex derivative: replacing `(-1)^n` by `(-1)^(n + 1)` gives
 `+1 / 9 ≠ -1 / 9` at `n = 1`, `a = ![⟨3, 0⟩]`, `z = 0`. -/
 theorem erratum_deriv_sign_witness :
@@ -765,6 +836,7 @@ theorem erratum_deriv_sign_witness :
       (-1 : ℂ) ^ (1 + 1) / ((prefixPrevDen 1 a : ℂ) * 0 + (prefixDen 1 a : ℂ)) ^ 2 := by
   intro a; rw [deriv_invBranch_one_three_zero, prefixPrevDen_one, prefixDen_one]
   norm_num [a, GaussianInt.toComplex_def]
+
 /-- Two-step witness at `a = ![⟨3, 0⟩, ⟨-2, 0⟩]`, `z = 0`: `invBranch 2 a 0 = 2 / 5`,
 `deriv (invBranch 2 a) 0 = 1 / 25`, and `‖q₁‖ < ‖q₂‖`. -/
 theorem invBranch_two_witness :
@@ -789,6 +861,7 @@ theorem invBranch_two_witness :
     have h3 : ((⟨3, 0⟩ : GaussianInt) : ℂ) = (3 : ℂ) := by norm_num [GaussianInt.toComplex_def]
     have hm5 : ((⟨-5, 0⟩ : GaussianInt) : ℂ) = (-5 : ℂ) := by norm_num [GaussianInt.toComplex_def]
     rw [h3, hm5]; norm_num
+
 /-- Non-vacuity witness for area distortion: at `n = 0`, `invBranch 0 ![]` is the identity and
 preserves `volume square = 1`. -/
 theorem volume_image_invBranch_zero_square :

@@ -66,7 +66,9 @@ namespace PaperLib.ProbabilityTheory
 section DefiningToChartBridge
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev eM (m : ℕ) : Euc (m + 1) := EuclideanSpace.single (Fin.last m) (1 : ℝ)
+
 private lemma smul_bound_holder_on {E V : Type*} [NormedAddCommGroup E] [NormedAddCommGroup V]
   [NormedSpace ℝ V] {S : Set E} {c : E → ℝ} {v : E → V} {Mc Kc Mv Kv α : ℝ} (hMc : 0 ≤ Mc) (hc_bd :
   ∀ x ∈ S, |c x| ≤ Mc) (hc_h : ∀ x ∈ S, ∀ y ∈ S, ‖c x - c y‖ ≤ Kc * ‖x - y‖ ^ α) (hv_bd : ∀ x ∈ S,
@@ -85,6 +87,7 @@ private lemma smul_bound_holder_on {E V : Type*} [NormedAddCommGroup E] [NormedA
         hy) (hv_bd x hx) (norm_nonneg _) ((norm_nonneg _).trans (hc_h x hx y hy))) (mul_le_mul
         (by rw [Real.norm_eq_abs]; exact hc_bd y hy) (hv_h x hx y hy) (norm_nonneg _) hMc)
       _ = (Kc * Mv + Mc * Kv) * ‖x - y‖ ^ α := by ring
+
 private lemma smulRight_bound_holder_on {E U W : Type*} [NormedAddCommGroup E] [NormedAddCommGroup
   U] [NormedSpace ℝ U] [NormedAddCommGroup W] [NormedSpace ℝ W] {S : Set E} {ℓ : E → (U →L[ℝ] ℝ)}
   {v : E → W} {Mℓ Kℓ Mv Kv α : ℝ} (hMℓ : 0 ≤ Mℓ) (hℓ_bd : ∀ x ∈ S, ‖ℓ x‖ ≤ Mℓ) (hℓ_h : ∀ x ∈ S, ∀ y
@@ -108,6 +111,7 @@ private lemma smulRight_bound_holder_on {E U W : Type*} [NormedAddCommGroup E] [
         hy) (hv_bd x hx) (norm_nonneg _) ((norm_nonneg _).trans (hℓ_h x hx y hy))) (mul_le_mul
         (hℓ_bd y hy) (hv_h x hx y hy) (norm_nonneg _) hMℓ)
       _ = (Kℓ * Mv + Mℓ * Kv) * ‖x - y‖ ^ α := by ring
+
 private lemma holder_on_small_ball_of_lip {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup
   F] {R K α : ℝ} (hR : R ≤ 1 / 2) (hK : 0 ≤ K) (hα : 0 ≤ α ∧ α ≤ 1) {f : E → F} (hlip : ∀ x ∈ ball
   (0 : E) R, ∀ y ∈ ball (0 : E) R, ‖f x - f y‖ ≤ K * ‖x - y‖) : ∀ x ∈ ball (0 : E) R, ∀ y ∈ ball (0
@@ -125,6 +129,7 @@ private lemma holder_on_small_ball_of_lip {E F : Type*} [NormedAddCommGroup E] [
       _ = K * ‖x - y‖ ^ (1 : ℝ) := by rw [Real.rpow_one]
       _ ≤ K * ‖x - y‖ ^ α := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_ge hpos hle1
         hα.2) hK
+
 private lemma holder_global_of_ball_zero_out {E F : Type*} [NormedAddCommGroup E]
   [NormedAddCommGroup F] {r₁ r₂ : ℝ} (M K : ℝ) {α : ℝ} (hr : r₁ < r₂) (hM : 0 ≤ M) (hK : 0 ≤ K)
   (hα0 : 0 ≤ α) {g : E → F} (hzero : ∀ x, x ∉ closedBall (0 : E) r₁ → g x = 0) (hbd : ∀ x ∈ ball (0
@@ -164,6 +169,7 @@ private lemma holder_global_of_ball_zero_out {E F : Type*} [NormedAddCommGroup E
         (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg (norm_nonneg _) _))
     · rw [norm_sub_rev, norm_sub_rev x y]; exact hout hy
   · exact hout hx
+
 private def splitJoinZeroCLM (m : ℕ) : Euc m →L[ℝ] Euc (m + 1) := LinearMap.mkContinuous
     { toFun := fun y' ↦ @euclideanSplitJoin (m + 1) y' 0
       map_add' := fun a b ↦ by
@@ -176,8 +182,10 @@ private def splitJoinZeroCLM (m : ℕ) : Euc m →L[ℝ] Euc (m + 1) := LinearMa
       rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_euclideanSplitJoin (Nat.succ_pos m)
         y' 0]
       linarith
+
 private lemma norm_splitJoinZeroCLM_le (m : ℕ) : ‖splitJoinZeroCLM m‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 private lemma splitJoin_eq_add_smul_eLast (m : ℕ) (y' : Euc m) (t : ℝ) : @euclideanSplitJoin (m +
   1) y' t = splitJoinZeroCLM m y' + t • eM m := by
   ext i
@@ -185,11 +193,13 @@ private lemma splitJoin_eq_add_smul_eLast (m : ℕ) (y' : Euc m) (t : ℝ) : @eu
   · simp [splitJoinZeroCLM, euclideanSplitJoin_apply]
   · have hlt : i.1 < m := Nat.lt_of_le_of_ne (Nat.le_of_lt_succ i.isLt) (fun h ↦ hne (Fin.ext h))
     simp [splitJoinZeroCLM, euclideanSplitJoin_apply, hlt, hne]
+
 private lemma inner_single_last_eq_verticalCoord (m : ℕ) (v : Euc (m + 1)) : ⟪eM m, v⟫_ℝ =
   verticalCoord v := by
   rw [EuclideanSpace.inner_single_left, starRingEnd_apply, star_one, one_mul,
     verticalCoord_apply_of_pos (Nat.succ_pos m)]
   rfl
+
 private lemma exists_smooth_cutoff_fin (m : ℕ) {a b : ℝ} (ha : 0 < a) (hab : a < b) : ∃ (η : Euc m
   → ℝ) (Bη : ℝ), ContDiff ℝ ∞ η ∧ 1 ≤ Bη ∧ (∀ y', 0 ≤ η y' ∧ η y' ≤ 1) ∧ (∀ y' ∈ closedBall (0 :
   Euc m) a, η y' = 1) ∧ (∀ y', y' ∉ closedBall (0 : Euc m) b → η y' = 0) ∧ (∀ y', ‖fderiv ℝ η y'‖ ≤
@@ -228,6 +238,7 @@ private lemma exists_smooth_cutoff_fin (m : ℕ) {a b : ℝ} (ha : 0 < a) (hab :
   · exact convex_univ.norm_image_sub_le_of_norm_fderiv_le
       (fun z _ ↦ hfd2_cd.differentiable one_ne_zero z)
       (fun z _ ↦ hB3_le z) (mem_univ y) (mem_univ x)
+
 private lemma exists_implicit_root_c2 {m : ℕ} {δ₁ : ℝ} (hδ₁_pos : 0 < δ₁) (hδ₁_le : δ₁ ≤ 1 / 8) {F
   : Euc (m + 1) → ℝ} (hF_cd : ContDiff ℝ 2 F) (hF0 : F 0 = 0) (hF_em_ge : ∀ y ∈ ball (0 : Euc (m +
   1)) (3 * δ₁), 5 / 8 ≤ fderiv ℝ F y (eM m)) (hF_J₀_le : ∀ y ∈ ball (0 : Euc (m + 1)) (3 * δ₁),
@@ -383,6 +394,7 @@ private lemma exists_implicit_root_c2 {m : ℕ} {δ₁ : ℝ} (hδ₁_pos : 0 < 
     calc fderiv ℝ ψ₀ y' v' = -((fderiv ℝ F (G y')) (J₀ v')) / fderiv ℝ F (G y') e_m := by
           rw [eq_div_iff hu_pos.ne']; linarith
       _ = -(fderiv ℝ F (G y') e_m)⁻¹ * (fderiv ℝ F (G y')) (J₀ v') := by ring
+
 private lemma implicit_root_c2_jet_bounds {m : ℕ} {δ₁ M₀ : ℝ} (hM₀_one : 1 ≤ M₀) {F : Euc (m + 1) →
   ℝ} (hF_cd : ContDiff ℝ 2 F) (hF_em_ge : ∀ y ∈ ball (0 : Euc (m + 1)) (3 * δ₁), 5 / 8 ≤ fderiv ℝ F
   y (eM m)) (hF_J₀_le : ∀ y ∈ ball (0 : Euc (m + 1)) (3 * δ₁), ‖(fderiv ℝ F y).comp
@@ -499,6 +511,7 @@ private lemma implicit_root_c2_jet_bounds {m : ℕ} {δ₁ M₀ : ℝ} (hM₀_on
     hq).symm).differentiableOn one_ne_zero w hw).differentiableAt (isOpen_ball.mem_nhds hw))
     hψ₀_fd2_bd hb ha
   exact ⟨hG_hasFDeriv, hψ₀_fd_bd, hG_fd_bd, hG_lip, hψ₀_lip, hψ₀_fd2_eq, hψ₀_fd2_bd, hψ₀_fd1_lip⟩
+
 private lemma implicit_root_c2_holder_bounds {m : ℕ} {δ₁ M₀ α : ℝ} (_hδ₁_pos : 0 < δ₁) (hδ₁_le : δ₁
   ≤ 1 / 8) (hM₀_one : 1 ≤ M₀) (hα : 0 < α ∧ α < 1) {F : Euc (m + 1) → ℝ} (hF_cd : ContDiff ℝ 2 F)
   (_hF_fd0_norm : ‖fderiv ℝ F 0‖ ≤ 1) (_hF_fd_near : ∀ y ∈ ball (0 : Euc (m + 1)) (3 * δ₁),
@@ -658,10 +671,12 @@ private lemma implicit_root_c2_holder_bounds {m : ℕ} {δ₁ M₀ α : ℝ} (_h
             (mul_nonneg (sq_nonneg M₀) (Real.rpow_nonneg (norm_nonneg _) _))
       _ = (200 * M₀ ^ 2) * ‖a - b‖ ^ α := by ring
   exact ((norm_add_le _ _).trans (add_le_add hb1 hb2)).trans hcoef
+
 private def cutoffProfileM1 (δ₁ Bη M₀ α : ℝ) : ℝ :=
   let M_prod2 := 10 * M₀ + 3 * Bη
   let K_prod2 := 200 * M₀ ^ 2 + 30 * M₀ * Bη + 4 * Bη
   max (1 + 2 * Bη + M_prod2) (max K_prod2 (2 * M_prod2 * (2 * δ₁ - 3 / 2 * δ₁)⁻¹ ^ α))
+
 private lemma cutoff_profile_c2_holder_bounds {m : ℕ} {δ₁ Bη M₀ α : ℝ} (hδ₁_pos : 0 < δ₁) (hδ₁_le :
   δ₁ ≤ 1 / 8) (hBη_one : 1 ≤ Bη) (hM₀_one : 1 ≤ M₀) (hα : 0 < α ∧ α < 1) {η ψ₀ : Euc m → ℝ} (hη_cd
   : ContDiff ℝ ∞ η) (hη_01 : ∀ y', 0 ≤ η y' ∧ η y' ≤ 1) (hη_zero : ∀ y', y' ∉ closedBall (0 : Euc
@@ -996,10 +1011,12 @@ end DefiningToChartBridge
 section ConormalChartTransfer
 
 private abbrev EucT (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private lemma continuous_verticalCoord_succ (m : ℕ) : Continuous (verticalCoord (n := m + 1)) := by
   rw [show (verticalCoord (n := m + 1)) = ⇑(verticalCLM m) from funext fun y ↦ (verticalCLM_apply m
     y).symm]
   exact (verticalCLM m).continuous
+
 private lemma measurePreserving_vertReflect_neg_pos_local (m : ℕ) (r : ℝ) : MeasurePreserving
   (scrVertRefl m) (volume.restrict (ball (0 : EucT (m + 1)) r ∩ {y | verticalCoord y < 0}))
   (volume.restrict (ball (0 : EucT (m + 1)) r ∩ {y | 0 < verticalCoord y})) := by
@@ -1214,6 +1231,7 @@ theorem exists_symmetrized_pushforward_cpt {m : ℕ} {θ : ℝ} {Ω : Set (Eucli
     rw [ContinuousLinearMap.adjoint_inner_left, gradient, gradient,
       InnerProductSpace.toDual_symm_apply, InnerProductSpace.toDual_symm_apply, hfd_comp,
       ContinuousLinearMap.comp_apply]
+
 private lemma exists_evenExtend_halfSpace_local {m : ℕ} (u_half : W1p volume ⟨{y : EucT (m + 1) | 0
   < verticalCoord y}, isOpen_lt continuous_const (continuous_verticalCoord_succ m)⟩ 2) : ∃ u_ext :
   W1p volume (⊤ : Opens (EucT (m + 1))) 2, (∀ᵐ y ∂volume, W1p.value u_ext y = {w : EucT (m + 1) | 0
@@ -1296,6 +1314,7 @@ private lemma exists_evenExtend_halfSpace_local {m : ℕ} (u_half : W1p volume �
           LinearIsometryEquiv.coe_toAffineIsometryEquiv, (scrSplitEq m).apply_symm_apply]
         exact congrArg (W1p.gradient u_half) (hsp2 y)
       · rw [indicator_of_notMem (mt (hmem2 y).mp hyH), indicator_of_notMem hyH, map_zero]
+
 private lemma exists_localized_pullback_unbounded {m : ℕ} {θ : ℝ} {Ω : Set (EucT (m + 1))} (hΩ :
   IsOpen Ω) {z : EucT (m + 1)} (χ : ConormalChart m θ Ω z) (u : W1p volume ⟨Ω, hΩ⟩ 2) : ∃ u_half :
   W1p volume ⟨{y : EucT (m + 1) | 0 < verticalCoord y}, isOpen_lt continuous_const

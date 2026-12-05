@@ -336,19 +336,24 @@ namespace AddGroup
 section BenchmarksAndStructure
 
 private lemma zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
+
 /-- Positive benchmark: `ZMod 2` is a Boolean additive group. -/
 theorem isBooleanAddGroup_zmod_two : IsBooleanAddGroup (ZMod 2) :=
   isBooleanAddGroup_iff.mpr fun g ↦ by rcases zmod_two_eq_zero_or_one g with rfl | rfl <;> decide
+
 /-- Positive benchmark: any product `ι → ZMod 2` is a Boolean additive group. -/
 theorem isBooleanAddGroup_pi_zmod_two (ι : Type*) : IsBooleanAddGroup (ι → ZMod 2) :=
   IsBooleanAddGroup.pi fun _ ↦ isBooleanAddGroup_zmod_two
+
 /-- Positive benchmark: any finitely supported direct sum `ι →₀ ZMod 2` is a Boolean additive
 group. -/
 theorem isBooleanAddGroup_finsupp_zmod_two (ι : Type*) : IsBooleanAddGroup (ι →₀ ZMod 2) :=
   (isBooleanAddGroup_pi_zmod_two ι).of_injective (f := Finsupp.coeFnAddHom) DFunLike.coe_injective
+
 /-- Negative benchmark: `ZMod 3` is not a Boolean additive group. -/
 theorem not_isBooleanAddGroup_zmod_three : ¬ IsBooleanAddGroup (ZMod 3) := by
   rw [isBooleanAddGroup_iff]; exact fun h ↦ absurd (h 1) (by decide)
+
 /-- Negative benchmark: `ℤ` is not a Boolean additive group. -/
 theorem not_isBooleanAddGroup_int : ¬ IsBooleanAddGroup ℤ := by
   rw [isBooleanAddGroup_iff_add_self_eq_zero]
@@ -471,6 +476,7 @@ theorem IsBooleanAddGroup.nonempty_addEquiv_finsupp_ord_toType_iff_infinite {B :
     simpa [Fintype.card_finset, hcard_ord] using
       Fintype.card_congr (e.toEquiv.trans (finsuppZModTwoEquivFinset (#B).ord.ToType))
   exact (Nat.lt_two_pow_self (n := Fintype.card B)).ne hcard_eq
+
 /-- Every countable Boolean additive group embeds via an injective additive homomorphism into the
 countable direct sum `ℕ →₀ ZMod 2`. -/
 theorem IsBooleanAddGroup.exists_injective_addMonoidHom_finsupp_nat_zmod_two {B : Type*}
@@ -483,6 +489,7 @@ theorem IsBooleanAddGroup.exists_injective_addMonoidHom_finsupp_nat_zmod_two {B 
   obtain ⟨ι, hι⟩ := exists_injective_nat E
   exact ⟨(Finsupp.mapDomain.addMonoidHom ι).comp φ.toAddMonoidHom,
     (Finsupp.mapDomain_injective hι).comp φ.injective⟩
+
 /-- Every countable Boolean additive group embeds via an injective additive homomorphism into the
 countable product `ℕ → ZMod 2`. -/
 theorem IsBooleanAddGroup.exists_injective_addMonoidHom_pi_nat_zmod_two {B : Type*}
@@ -535,10 +542,14 @@ theorem exists_openSubgroup_isBooleanGroup (G : Type*) [Group G] [TopologicalSpa
   exact ⟨⟨H, hHo⟩, Group.isBooleanGroup_iff.mpr fun b ↦ Subtype.ext (hsqH b.2)⟩
 
 private def IndiscreteZMod3 : Type := Multiplicative (ZMod 3)
+
 private instance : Group IndiscreteZMod3 := inferInstanceAs (Group (Multiplicative (ZMod 3)))
+
 private instance : Fintype IndiscreteZMod3 := inferInstanceAs (Fintype (Multiplicative (ZMod 3)))
+
 private instance : Nontrivial IndiscreteZMod3 :=
   inferInstanceAs (Nontrivial (Multiplicative (ZMod 3)))
+
 private instance : TopologicalSpace IndiscreteZMod3 where
   IsOpen U := U = ∅ ∨ U = Set.univ
   isOpen_univ := Or.inr rfl

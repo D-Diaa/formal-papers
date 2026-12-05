@@ -979,12 +979,11 @@ private lemma psl2_div_ne_360_of_ge_eleven {q : ℕ} (hq : 11 ≤ q) :
     Nat.mul_le_mul hq (Nat.sub_le_sub_right (Nat.pow_le_pow_left hq 2) 1)
   nlinarith
 
-/-- Under standard Lean axioms, hypothesis-sharpness counterexample for
-`Group.isThompsonMinimalSimpleFamily_of_isMinimalSimple` (dropping `IsMinimalSimple` to
-`IsNonabelianSimple`): $A_6$ (order $360$) is finite and nonabelian simple, is not minimal simple
-(containing a proper subgroup isomorphic to $A_5$), does not belong to
-`Group.IsThompsonMinimalSimpleFamily`, and yet belongs to `Group.IsThompsonNGroupFamily` (via
-$A_6 \cong \mathrm{PSL}_2(\mathbb{F}_9)$). -/
+/-- Hypothesis-sharpness counterexample for `Group.ThompsonMinimalSimpleClassificationStatement`
+(weakening `IsMinimalSimple` to `IsNonabelianSimple`): $A_6$ (order $360$) is finite and
+nonabelian simple, is not minimal simple (containing a proper subgroup isomorphic to $A_5$), does
+not belong to `Group.IsThompsonMinimalSimpleFamily`, and yet belongs to
+`Group.IsThompsonNGroupFamily` (via $A_6 \cong \mathrm{PSL}_2(\mathbb{F}_9)$). -/
 theorem alternatingGroup.not_isMinimalSimple_and_not_isThompsonMinimalSimple_fin_six :
     Finite (alternatingGroup (Fin 6)) ∧
       Group.IsNonabelianSimple (alternatingGroup (Fin 6)) ∧
@@ -1055,9 +1054,8 @@ theorem alternatingGroup.not_isMinimalSimple_and_not_isThompsonMinimalSimple_fin
   exact ⟨inferInstance, hns, hnot_min, hnot_fam,
     ⟨.alternating 6 (by decide), Or.inl (Or.inr (Or.inl rfl)), ⟨MulEquiv.refl _⟩⟩⟩
 
-/-- Under standard Lean axioms, hypothesis-sharpness counterexample for
-`Group.isThompsonNGroupFamily_of_isNGroup`
-(dropping `IsNonabelianSimple` to `IsSimpleGroup`):
+/-- Hypothesis-sharpness counterexample for `Group.ThompsonNGroupClassificationStatement`
+(weakening `IsNonabelianSimple` to `IsSimpleGroup`):
 $\mathrm{Multiplicative}(\mathbb{Z}/2\mathbb{Z})$ is finite, simple, and an $N$-group, is not
 nonabelian simple, and does not belong to `Group.IsThompsonNGroupFamily`. -/
 theorem Group.isNGroup_and_not_isThompsonNGroupFamily_multiplicative_zmod_two :
@@ -1087,8 +1085,7 @@ theorem FreeGroup.infinite_and_not_isThompsonNGroupFamily_fin_two :
     fun h ↦ hinf.not_finite h.finite
   exact ⟨hinf, hnsolv, hnotN, fun h ↦ hnotN h.isThompsonNGroupFamily⟩
 
-/-- Under standard Lean axioms, hypothesis-sharpness counterexample for
-`Group.isThompsonNGroupFamily_of_isNGroup`
+/-- Hypothesis-sharpness counterexample for `Group.ThompsonNGroupClassificationStatement`
 (dropping `IsNGroup` while retaining finiteness and nonabelian simplicity): $A_8$ is finite and
 nonabelian simple, is not an $N$-group (the $3$-cycle $(5\,6\,7)$ generates a nontrivial solvable
 subgroup whose normalizer contains a copy of $A_5$ acting on $\{0, 1, 2, 3, 4\}$), and its order
@@ -1163,7 +1160,7 @@ theorem alternatingGroup.not_isNGroup_and_expectedOrder_ne_fin_eight :
 
 end StandardAxiomsWitnesses
 
-/-! ### 4. Canonical Thompson megatheorems and unconditional corollaries -/
+/-! ### 4. Family-membership refutations -/
 
 section ThompsonMegatheorems
 

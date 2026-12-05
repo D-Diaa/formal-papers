@@ -87,11 +87,14 @@ def toMultilinearMap (T : (∀ i : Fin d, X i) → K) :
 @[simp] theorem toMultilinearMap_apply (T : (∀ i : Fin d, X i) → K) (x : ∀ i, X i → K) :
     toMultilinearMap T x = ∑ idx : ∀ i, X i, T idx * ∏ i : Fin d, x i (idx i) := by
   unfold toMultilinearMap; rfl
+
 @[simp] theorem toMultilinearMap_zero :
     toMultilinearMap (0 : (∀ i : Fin d, X i) → K) = 0 := by ext x; simp
+
 @[simp] theorem toMultilinearMap_add (S T : (∀ i : Fin d, X i) → K) :
     toMultilinearMap (S + T) = toMultilinearMap S + toMultilinearMap T := by
   ext x; simp [add_mul, Finset.sum_add_distrib]
+
 @[simp] theorem toMultilinearMap_smul (c : K) (T : (∀ i : Fin d, X i) → K) :
     toMultilinearMap (c • T) = c • toMultilinearMap T := by
   ext x; simp [mul_assoc, Finset.mul_sum]
@@ -131,8 +134,10 @@ noncomputable def tensorMultilinearEquiv :
   toFun := toMultilinearMap; map_add' := toMultilinearMap_add; map_smul' := toMultilinearMap_smul
   invFun := ofMultilinearMap; left_inv := ofMultilinearMap_toMultilinearMap
   right_inv := toMultilinearMap_ofMultilinearMap
+
 @[simp] theorem tensorMultilinearEquiv_apply (T : (∀ i : Fin d, X i) → K) :
     tensorMultilinearEquiv T = toMultilinearMap T := by unfold tensorMultilinearEquiv; rfl
+
 @[simp] theorem tensorMultilinearEquiv_symm_apply
     (m : MultilinearMap (RingHom.id K) (fun i ↦ X i → K) K) :
     tensorMultilinearEquiv.symm m = ofMultilinearMap m := by unfold tensorMultilinearEquiv; rfl
@@ -144,18 +149,22 @@ variable [CommSemiring K] {X : Fin (d + 1) → Type v}
 /-- First-coordinate contraction of an order-`(d + 1)` tensor `T` against `u : X 0 → K`. -/
 def contractFirst [Fintype (X 0)] (T : (∀ i : Fin (d + 1), X i) → K) (u : X 0 → K) :
     (∀ i : Fin d, X i.succ) → K := fun y ↦ ∑ x₀ : X 0, u x₀ * T (Fin.cons x₀ y)
+
 @[simp] theorem contractFirst_apply [Fintype (X 0)] (T : (∀ i : Fin (d + 1), X i) → K)
     (u : X 0 → K) (y : ∀ i : Fin d, X i.succ) :
     contractFirst T u y = ∑ x₀ : X 0, u x₀ * T (Fin.cons x₀ y) := by unfold contractFirst; rfl
+
 /-- First-coordinate contraction is additive in the tensor argument. -/
 theorem contractFirst_add_left [Fintype (X 0)] (S T : (∀ i : Fin (d + 1), X i) → K) (u : X 0 → K) :
     contractFirst (S + T) u = contractFirst S u + contractFirst T u := funext fun _ ↦ by
   simp [contractFirst_apply, mul_add, Finset.sum_add_distrib]
+
 /-- First-coordinate contraction is homogeneous in the tensor argument. -/
 theorem contractFirst_smul_left [Fintype (X 0)] (c : K) (T : (∀ i : Fin (d + 1), X i) → K)
     (u : X 0 → K) : contractFirst (c • T) u = c • contractFirst T u := funext fun _ ↦ by
   simp only [contractFirst_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Contracting `T` in coordinate `0` against `u` evaluates its multilinear form at `u`. -/
 theorem toMultilinearMap_contractFirst [∀ i, Fintype (X i)] (T : (∀ i : Fin (d + 1), X i) → K)
     (u : X 0 → K) (x : ∀ i : Fin d, X i.succ → K) :
@@ -183,14 +192,17 @@ def subTensorMerge (z : ∀ j : Fin I.card, X (I.orderIsoOfFin rfl j)) : ∀ i :
     cast (congrArg (fun p : I ↦ X p.1) ((I.orderIsoOfFin rfl).apply_symm_apply ⟨i, hi⟩))
       (z ((I.orderIsoOfFin rfl).symm ⟨i, hi⟩))
   else y ⟨i, Finset.mem_compl.mpr hi⟩
+
 @[simp] theorem subTensorMerge_orderEmb (z : ∀ j : Fin I.card, X (I.orderIsoOfFin rfl j))
     (j : Fin I.card) : subTensorMerge I y z (I.orderEmbOfFin rfl j) = z j := by
   unfold subTensorMerge; rw [dite_eq_left (Finset.orderEmbOfFin_mem I rfl j)]
   exact cast_eq_iff_heq.mpr (congr_arg_heq z ((I.orderIsoOfFin rfl).symm_apply_apply j))
+
 /-- Evaluation of `subTensorMerge` on coordinates in `I` via `I.orderIsoOfFin`. -/
 theorem subTensorMerge_orderIso (z : ∀ j : Fin I.card, X (I.orderIsoOfFin rfl j))
     (j : Fin I.card) : subTensorMerge I y z (I.orderIsoOfFin rfl j) = z j := by
   simpa only [Finset.coe_orderIsoOfFin_apply] using subTensorMerge_orderEmb I y z j
+
 @[simp] theorem subTensorMerge_compl (z : ∀ j : Fin I.card, X (I.orderIsoOfFin rfl j)) (i : ↥Iᶜ) :
     subTensorMerge I y z i.1 = y i := by
   unfold subTensorMerge; rw [dite_eq_right (Finset.mem_compl.mp i.2)]
@@ -199,13 +211,16 @@ theorem subTensorMerge_orderIso (z : ∀ j : Fin I.card, X (I.orderIsoOfFin rfl 
 def subTensorSlice (T : (∀ i : Fin d, X i) → K) (I : Finset (Fin d))
     (y : ∀ i : ↥Iᶜ, X i) : (∀ j : Fin I.card, X (I.orderIsoOfFin rfl j)) → K :=
   fun z ↦ T (subTensorMerge I y z)
+
 @[simp] theorem subTensorSlice_apply (T : (∀ i : Fin d, X i) → K)
     (z : ∀ j : Fin I.card, X (I.orderIsoOfFin rfl j)) :
     subTensorSlice T I y z = T (subTensorMerge I y z) := by unfold subTensorSlice; rfl
+
 /-- Taking a subtensor slice is additive in the tensor. -/
 theorem subTensorSlice_add [Add K] (S T : (∀ i : Fin d, X i) → K) :
     subTensorSlice (S + T) I y = subTensorSlice S I y + subTensorSlice T I y := funext fun _ ↦ by
   simp only [subTensorSlice_apply, Pi.add_apply]
+
 /-- Taking a subtensor slice commutes with scalar multiplication. -/
 theorem subTensorSlice_smul [SMul K K] (c : K) (T : (∀ i : Fin d, X i) → K) :
     subTensorSlice (c • T) I y = c • subTensorSlice T I y := funext fun _ ↦ by
@@ -275,18 +290,21 @@ theorem hasPartitionRankLe_fin_iff (hd : 2 ≤ d) {k : ℕ} {T : (∀ i : Fin d,
 /-- `T` has *tensor rank one* if it is a pure product `∏ i, a i (x i)`. -/
 def IsTensorRankOne (T : (∀ i : Fin d, X i) → K) : Prop :=
   ∃ a : ∀ i : Fin d, X i → K, ∀ x, T x = ∏ i : Fin d, a i (x i)
+
 theorem isTensorRankOne_iff {T : (∀ i : Fin d, X i) → K} :
     IsTensorRankOne T ↔ ∃ a : ∀ i : Fin d, X i → K, ∀ x, T x = ∏ i : Fin d, a i (x i) := Iff.rfl
 
 /-- `T` has tensor rank at most `k` if it is a sum of `k` tensor-rank-one tensors. -/
 def HasTensorRankLe (k : ℕ) (T : (∀ i : Fin d, X i) → K) : Prop :=
   ∃ f : Fin k → (∀ i : Fin d, X i) → K, (∀ j, IsTensorRankOne (f j)) ∧ T = ∑ j, f j
+
 theorem hasTensorRankLe_iff {k : ℕ} {T : (∀ i : Fin d, X i) → K} :
     HasTensorRankLe k T ↔
       ∃ f : Fin k → (∀ i : Fin d, X i) → K, (∀ j, IsTensorRankOne (f j)) ∧ T = ∑ j, f j := Iff.rfl
 
 /-- The *tensor rank* of `T`, the least `k : ℕ` with `HasTensorRankLe k T`. -/
 noncomputable def tensorRank (T : (∀ i : Fin d, X i) → K) : ℕ := sInf {k | HasTensorRankLe k T}
+
 theorem tensorRank_def (T : (∀ i : Fin d, X i) → K) :
     tensorRank T = sInf {k | HasTensorRankLe k T} := by unfold tensorRank; rfl
 end RankDefs
@@ -296,17 +314,20 @@ end RankDefs
 private lemma isTensorRankOne_zero {d : ℕ} {K : Type u} [CommSemiring K] {X : Fin d → Type v}
     (hd : 1 ≤ d) : IsTensorRankOne (0 : (∀ i : Fin d, X i) → K) :=
   ⟨fun _ _ ↦ 0, fun _ ↦ by simp [zero_pow (by omega : d ≠ 0)]⟩
+
 private lemma isPartitionRankOne_smul {d : ℕ} {K : Type u} [CommSemiring K] {X : Fin d → Type v}
     (c : K) {T : (∀ i : Fin d, X i) → K} (h : Function.IsPartitionRankOne T) :
     Function.IsPartitionRankOne (c • T) := by
   obtain ⟨I, hne, hp, a, b, hT⟩ := isPartitionRankOne_fin_iff.mp h
   exact isPartitionRankOne_fin_iff.mpr ⟨I, hne, hp, c • a, b, fun _ ↦ by simp [hT, mul_assoc]⟩
+
 private lemma isTensorRankOne_smul {d : ℕ} {K : Type u} [CommSemiring K] {X : Fin d → Type v}
     (hd : 1 ≤ d) (c : K) {T : (∀ i : Fin d, X i) → K} (h : IsTensorRankOne T) :
     IsTensorRankOne (c • T) := by
   obtain ⟨a, hT⟩ := h; let i0 : Fin d := ⟨0, hd⟩
   refine ⟨fun i y ↦ (if i = i0 then c else 1) * a i y, fun x ↦ ?_⟩
   rw [Pi.smul_apply, smul_eq_mul, hT x, Finset.prod_mul_distrib]; simp [i0]
+
 private lemma isPartitionRankOne_comp_perm {d : ℕ} {K : Type u} [CommSemiring K]
     {X : Fin d → Type v} {Y : Fin d → Type w} (σ : Equiv.Perm (Fin d))
     (g : ∀ i, Y (σ i) → X i) {T : (∀ i : Fin d, X i) → K} (h : Function.IsPartitionRankOne T) :
@@ -321,6 +342,7 @@ private lemma isPartitionRankOne_comp_perm {d : ℕ} {K : Type u} [CommSemiring 
     fun v ↦ b (fun i ↦ g i.1 (v ⟨σ i.1, Finset.mem_compl.mpr (by
       simpa [I'] using Finset.mem_compl.mp i.2)⟩)),
     fun y ↦ hT (fun i ↦ g i (y (σ i)))⟩
+
 private lemma isPartitionRankOne_of_isTensorRankOne {d : ℕ} {K : Type u} [CommSemiring K]
     {X : Fin d → Type v} (hd : 2 ≤ d) {T : (∀ i : Fin d, X i) → K} (h : IsTensorRankOne T) :
     Function.IsPartitionRankOne T := by
@@ -329,6 +351,7 @@ private lemma isPartitionRankOne_of_isTensorRankOne {d : ℕ} {K : Type u} [Comm
     fun u ↦ ∏ i : I, a i.1 (u i), fun v ↦ ∏ i : ↥Iᶜ, a i.1 (v i), fun x ↦ ?_⟩
   dsimp only; rw [hT x, Finset.prod_coe_sort I (fun i ↦ a i (x i)),
     Finset.prod_coe_sort Iᶜ (fun i ↦ a i (x i)), Finset.prod_mul_prod_compl]
+
 private lemma hasRankLe_add {α : Type*} [AddCommMonoid α] {P : α → Prop} {k l : ℕ} {S T : α}
     (hS : ∃ f : Fin k → α, (∀ j, P (f j)) ∧ S = ∑ j, f j)
     (hT : ∃ g : Fin l → α, (∀ j, P (g j)) ∧ T = ∑ j, g j) :
@@ -336,17 +359,20 @@ private lemma hasRankLe_add {α : Type*} [AddCommMonoid α] {P : α → Prop} {k
   obtain ⟨f, hfP, rfl⟩ := hS; obtain ⟨g, hgP, rfl⟩ := hT
   exact ⟨Fin.addCases f g, fun j ↦ Fin.addCases (by simpa using hfP) (by simpa using hgP) j,
     by rw [Fin.sum_univ_add]; simp⟩
+
 private lemma hasRankLe_mono {α : Type*} [AddCommMonoid α] {P : α → Prop} (h0 : P 0)
     {k l : ℕ} (hkl : k ≤ l) {T : α} (hT : ∃ f : Fin k → α, (∀ j, P (f j)) ∧ T = ∑ j, f j) :
     ∃ g : Fin l → α, (∀ j, P (g j)) ∧ T = ∑ j, g j := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hkl
   simpa using hasRankLe_add hT (T := (0 : α)) ⟨fun _ : Fin m ↦ 0, fun _ ↦ h0, by simp⟩
+
 private lemma sInf_rank_map_le {α β : Type*} [AddCommMonoid α] [AddCommMonoid β]
     {P : α → Prop} {Q : β → Prop} (φ : α → β)
     (hsum : ∀ {k} (f : Fin k → α), φ (∑ j, f j) = ∑ j, φ (f j)) (hP : ∀ x, P x → Q (φ x))
     {x : α} {k : ℕ} (hx : ∃ f : Fin k → α, (∀ j, P (f j)) ∧ x = ∑ j, f j) :
     sInf {m | ∃ g : Fin m → β, (∀ j, Q (g j)) ∧ φ x = ∑ j, g j} ≤ k := by
   obtain ⟨f, hf, rfl⟩ := hx; exact Nat.sInf_le ⟨fun j ↦ φ (f j), fun j ↦ hP _ (hf j), hsum f⟩
+
 private lemma rank_sum_le_of_subadd {α : Type*} [AddCommMonoid α] {ι : Type w} (r : α → ℕ)
     (h0 : r 0 = 0) (hadd : ∀ a b, r (a + b) ≤ r a + r b) (s : Finset ι) (f : ι → α) :
     r (∑ a ∈ s, f a) ≤ ∑ a ∈ s, r (f a) := by
@@ -356,6 +382,7 @@ private lemma rank_sum_le_of_subadd {α : Type*} [AddCommMonoid α] {ι : Type w
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact (hadd _ _).trans (Nat.add_le_add_left ih _)
+
 private lemma isPartitionRankOne_two_iff_isTensorRankOne {K : Type u} [CommSemiring K]
     {X : Fin 2 → Type v} (T : (∀ i : Fin 2, X i) → K) :
     Function.IsPartitionRankOne T ↔ IsTensorRankOne T := by
@@ -389,6 +416,7 @@ private lemma isPartitionRankOne_two_iff_isTensorRankOne {K : Type u} [CommSemir
       (Fin.cons (fun z ↦ a (fun i ↦ cast (congrArg X (hq i).symm) z)) finZeroElim), fun x ↦ by
       rw [hT x, Fin.prod_univ_two, mul_comm]
       simpa [mul_comm] using mk ({1} : Finset (Fin 2)) hq hp a b x⟩
+
 private lemma matrix_rank_add_le {K : Type u} [Field K] {m : Type v} {n : Type w}
     [Fintype n] (A B : Matrix m n K) : (A + B).rank ≤ A.rank + B.rank := by
   have hle : LinearMap.range (A + B).mulVecLin ≤
@@ -400,6 +428,7 @@ private lemma matrix_rank_add_le {K : Type u} [Field K] {m : Type v} {n : Type w
   have _ : Module.Finite K (↥(LinearMap.range A.mulVecLin ⊔ LinearMap.range B.mulVecLin)) :=
     Submodule.finite_sup _ _
   exact (Submodule.finrank_mono hle).trans (Submodule.finrank_add_le_finrank_add_finrank _ _)
+
 private lemma exists_linIndep_fin {K : Type u} [Field K] {ι : Type v} [Finite ι]
     {V : Type*} [AddCommGroup V] [Module K V] (v : ι → V) :
     ∃ g : Fin (Module.finrank K (Submodule.span K (Set.range v))) → ι,
@@ -410,6 +439,7 @@ private lemma exists_linIndep_fin {K : Type u} [Field K] {ι : Type v} [Finite �
   have _ : Fintype κ := Fintype.ofInjective g0 hg0_inj
   let e := (Fintype.equivFinOfCardEq (by rw [← finrank_span_eq_card hg0_li, hg0_span])).symm
   exact ⟨g0 ∘ e, hg0_inj.comp e.injective, hg0_li.comp e e.injective⟩
+
 private lemma exists_submatrix_det_ne_zero {K : Type u} [Field K]
     {m n : Type v} [Finite m] [Fintype n] (A : Matrix m n K) :
     ∃ (f : Fin A.rank → m) (g : Fin A.rank → n),
@@ -443,6 +473,7 @@ variable {d : ℕ} {K : Type u} {X : Fin d → Type v}
 
 @[simp] theorem tensorRank_zero [CommSemiring K] : tensorRank (0 : (∀ i : Fin d, X i) → K) = 0 :=
   Nat.eq_zero_of_le_zero (Nat.sInf_le ⟨Fin.elim0, fun j ↦ Fin.elim0 j, by simp⟩)
+
 /-- A tensor-rank-one tensor has tensor rank at most `1`. -/
 theorem tensorRank_of_isTensorRankOne [CommSemiring K] {T : (∀ i : Fin d, X i) → K}
     (h : IsTensorRankOne T) : tensorRank T ≤ 1 := Nat.sInf_le ⟨fun _ ↦ T, fun _ ↦ h, by simp⟩
@@ -467,35 +498,42 @@ theorem hasTensorRankLe_of_fintype (hd : 1 ≤ d) (T : (∀ i : Fin d, X i) → 
   · intro idx _ hne; obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [Ne.symm hi])
   · exact fun h ↦ (h (Finset.mem_univ x)).elim
+
 /-- `tensorRank T` is achieved by a representation of length `tensorRank T`. -/
 theorem hasTensorRankLe_tensorRank (hd : 1 ≤ d) (T : (∀ i : Fin d, X i) → K) :
     HasTensorRankLe (tensorRank T) T := by
   obtain ⟨k, hk⟩ := hasTensorRankLe_of_fintype hd T
   exact Nat.sInf_mem (⟨k, hk⟩ : {m | HasTensorRankLe m T}.Nonempty)
+
 /-- For finite domains and `1 ≤ d`, `tensorRank T ≤ k` holds iff `HasTensorRankLe k T`. -/
 theorem tensorRank_le_iff (hd : 1 ≤ d) {k : ℕ} {T : (∀ i : Fin d, X i) → K} :
     tensorRank T ≤ k ↔ HasTensorRankLe k T :=
   ⟨fun h ↦ hasRankLe_mono (isTensorRankOne_zero hd) h (hasTensorRankLe_tensorRank hd T),
     fun h ↦ Nat.sInf_le h⟩
+
 /-- Tensor rank is subadditive. -/
 theorem tensorRank_add_le (hd : 1 ≤ d) (S T : (∀ i : Fin d, X i) → K) :
     tensorRank (S + T) ≤ tensorRank S + tensorRank T :=
   Nat.sInf_le (hasRankLe_add (hasTensorRankLe_tensorRank hd S) (hasTensorRankLe_tensorRank hd T))
+
 /-- Scaling a tensor does not increase its tensor rank. -/
 theorem tensorRank_smul_le (hd : 1 ≤ d) (c : K) (T : (∀ i : Fin d, X i) → K) :
     tensorRank (c • T) ≤ tensorRank T :=
   sInf_rank_map_le (c • ·) (fun _ ↦ Finset.smul_sum) (fun _ ↦ isTensorRankOne_smul hd c)
     (hasTensorRankLe_tensorRank hd T)
+
 /-- Tensor rank of a finite sum is at most the sum of tensor ranks. -/
 theorem tensorRank_sum_le (hd : 1 ≤ d) {ι : Type w} (s : Finset ι)
     (f : ι → (∀ i : Fin d, X i) → K) : tensorRank (∑ a ∈ s, f a) ≤ ∑ a ∈ s, tensorRank (f a) :=
   rank_sum_le_of_subadd tensorRank tensorRank_zero (tensorRank_add_le hd) s f
+
 /-- Pulling back a tensor along coordinate maps does not increase tensor rank. -/
 theorem tensorRank_pullback_le (hd : 1 ≤ d) {Y : Fin d → Type w} (g : ∀ i, Y i → X i)
     (T : (∀ i : Fin d, X i) → K) : tensorRank (fun y ↦ T (fun i ↦ g i (y i))) ≤ tensorRank T :=
   sInf_rank_map_le (fun (S : (∀ i, X i) → K) (y : ∀ i, Y i) ↦ S (fun i ↦ g i (y i)))
     (fun _ ↦ funext fun _ ↦ by rw [Finset.sum_apply, Finset.sum_apply])
     (fun _ ⟨a, hS⟩ ↦ ⟨fun i y ↦ a i (g i y), fun _ ↦ hS _⟩) (hasTensorRankLe_tensorRank hd T)
+
 /-- Taking a nonempty subtensor slice does not increase tensor rank. -/
 theorem tensorRank_subTensorSlice_le (T : (∀ i : Fin d, X i) → K) (I : Finset (Fin d))
     (hI : I.Nonempty) (y : ∀ i : ↥Iᶜ, X i) : tensorRank (subTensorSlice T I y) ≤ tensorRank T := by
@@ -656,8 +694,10 @@ variable {d : ℕ} {K : Type u} {α : Type v}
 /-- `V : (Fin d → α) → K` is *diagonally supported* if it vanishes on every injective tuple. -/
 def IsDiagSupported [Zero K] (V : (Fin d → α) → K) : Prop :=
   ∀ x : Fin d → α, Function.Injective x → V x = 0
+
 theorem isDiagSupported_iff [Zero K] {V : (Fin d → α) → K} :
     IsDiagSupported V ↔ ∀ x : Fin d → α, Function.Injective x → V x = 0 := Iff.rfl
+
 @[simp] theorem isDiagSupported_zero [Zero K] :
     IsDiagSupported (0 : (Fin d → α) → K) := fun _ _ ↦ rfl
 
@@ -668,17 +708,21 @@ variable [CommSemiring K]
 supported `V`. -/
 noncomputable def essentialPartitionRank (T : (Fin d → α) → K) : ℕ :=
   sInf {k | ∃ V, IsDiagSupported V ∧ Function.partitionRank (T + V) = k}
+
 theorem essentialPartitionRank_def (T : (Fin d → α) → K) :
     essentialPartitionRank T =
       sInf {k | ∃ V, IsDiagSupported V ∧ Function.partitionRank (T + V) = k} := by
   unfold essentialPartitionRank; rfl
+
 private lemma essential_set_nonempty (T : (Fin d → α) → K) :
     {m | ∃ V, IsDiagSupported V ∧ Function.partitionRank (T + V) = m}.Nonempty :=
   ⟨Function.partitionRank T, 0, isDiagSupported_zero, by simp⟩
+
 /-- Essential partition rank is bounded above by partition rank. -/
 theorem essentialPartitionRank_le_partitionRank (T : (Fin d → α) → K) :
     essentialPartitionRank T ≤ Function.partitionRank T := by
   rw [essentialPartitionRank_def]; exact Nat.sInf_le ⟨0, isDiagSupported_zero, by simp⟩
+
 /-- `essentialPartitionRank T ≤ k` iff some `V` with `IsDiagSupported V` has
 `Function.partitionRank (T + V) ≤ k`. -/
 theorem essentialPartitionRank_le_iff {T : (Fin d → α) → K} {k : ℕ} :
@@ -693,20 +737,24 @@ theorem essentialPartitionRank_le_iff {T : (Fin d → α) → K} {k : ℕ} :
 noncomputable def disjointPartitionRank (T : (Fin d → α) → K) : ℕ :=
   sSup {k | ∃ X : Fin d → Finset α, Pairwise (Disjoint on X) ∧
     Function.partitionRank (fun x : ∀ i, X i ↦ T (fun i ↦ (x i).1)) = k}
+
 theorem disjointPartitionRank_def (T : (Fin d → α) → K) :
     disjointPartitionRank T =
       sSup {k | ∃ X : Fin d → Finset α, Pairwise (Disjoint on X) ∧
         Function.partitionRank (fun x : ∀ i, X i ↦ T (fun i ↦ (x i).1)) = k} := by
   unfold disjointPartitionRank; rfl
+
 private lemma disjoint_set_nonempty (T : (Fin d → α) → K) :
     {k | ∃ X : Fin d → Finset α, Pairwise (Disjoint on X) ∧
       Function.partitionRank (fun x : ∀ i, X i ↦ T (fun i ↦ (x i).1)) = k}.Nonempty :=
   ⟨_, fun _ ↦ ∅, fun _ _ _ ↦ disjoint_empty_left _, rfl⟩
+
 private lemma disjoint_set_bddAbove [Finite α] (T : (Fin d → α) → K) :
     BddAbove {k | ∃ X : Fin d → Finset α, Pairwise (Disjoint on X) ∧
       Function.partitionRank (fun x : ∀ i, X i ↦ T (fun i ↦ (x i).1)) = k} :=
   ⟨Function.partitionRank T, fun _ ⟨X, _, hEq⟩ ↦
     hEq ▸ Function.partitionRank_comp_le T (fun i (u : ↥(X i)) ↦ u.1)⟩
+
 /-- Disjoint partition rank is bounded above by essential partition rank. -/
 theorem disjointPartitionRank_le_essentialPartitionRank [Finite α] (T : (Fin d → α) → K) :
     disjointPartitionRank T ≤ essentialPartitionRank T := by
@@ -721,6 +769,7 @@ theorem disjointPartitionRank_le_essentialPartitionRank [Finite α] (T : (Fin d 
     simp [hV _ hinj]
   rw [← hX, hrestr, ← hEq]
   exact Function.partitionRank_comp_le (T + V) (fun i (u : ↥(X i)) ↦ u.1)
+
 /-- `k ≤ disjointPartitionRank T` iff some pairwise disjoint `X : Fin d → Finset α` gives
 restriction partition rank at least `k`. -/
 theorem le_disjointPartitionRank_iff [Finite α] {T : (Fin d → α) → K} {k : ℕ} :

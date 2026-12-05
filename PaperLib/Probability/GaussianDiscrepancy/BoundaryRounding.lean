@@ -6,18 +6,19 @@ import Mathlib.LinearAlgebra.Determinant
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
-# Separation-Oracle Ellipsoid Nearest-Cube Projection and Boundary Rounding
+# Separation Oracles, Boundary Rounding, and the Löwner–John Half-Ball Step
 
 Building on `PaperLib.Probability.GaussianDiscrepancy.CubeProjection`, this module formalizes
-the algorithmic convex-optimization and rounding components of constructive Gaussian discrepancy
+three convex-optimization and rounding components for constructive Gaussian discrepancy
 minimization:
 
 1. **Separation oracles (`ProbabilityTheory.SeparationOracle`,
    `ProbabilityTheory.canonicalSeparationOracle`,
    `ProbabilityTheory.polytopeSeparationOracle`)**: abstract separation oracle interface for a set
-   $K \subseteq \mathbb{R}^n$, together with the canonical Hilbert-projection oracle for any
-   nonempty closed convex set and an explicit constraint-scanning oracle for symmetric-slab
-   polytopes $\bigcap_{i \in I} \{|\langle v_i, x \rangle| \le \lambda_i\}$.
+   $K \subseteq \mathbb{R}^n$ (closed under positive scaling and nonvanishing diagonal pullbacks),
+   together with the canonical Hilbert-projection oracle for any nonempty closed convex set and an
+   explicit constraint-scanning oracle for symmetric-slab polytopes
+   $\bigcap_{i \in I} \{|\langle v_i, x \rangle| \le \lambda_i\}$.
 2. **Coordinate boundary rounding and Minkowski-gauge perturbation
    (`ProbabilityTheory.roundCoord`, `ProbabilityTheory.roundNearCube`,
    `ProbabilityTheory.gauge_roundNearCube_le`,
@@ -25,12 +26,12 @@ minimization:
    accuracy $\eta \in (0, 1)$ to $\pm 1$, preserves all $\pm 1$ coordinates of $y^*$, bounds
    $\mathrm{gauge}_K(\bar y) \le 1 + (n + 1) \eta / r$, and proves exact membership
    $\bar y \in K \cap [-1, 1]^n$ when $y^* \in (1 - (n + 1)\eta / r) K \cap [-1, 1]^n$.
-3. **Central-cut half-ball ellipsoid method (`ProbabilityTheory.lownerJohnHalfBallEquiv`,
-   `ProbabilityTheory.ellipsoidNearestCube`, `ProbabilityTheory.ellipsoidQueryCount`,
-   `ProbabilityTheory.ellipsoidNearestCube_spec`)**: oracle-only algorithm (receiving solely the
-   query function `qfn`, never $K$) finding $\tilde y \in K \cap [-1, 1]^n$ within Euclidean
-   distance $\eta$ of $y^*(x^*)$ in at most
-   $O\bigl(n^2 (\log n + \log(1 / \eta) + \log R + \log(1 / r))\bigr)$ separation queries.
+3. **Löwner–John half-ball step (`ProbabilityTheory.lownerJohnHalfBallEquiv`,
+   `ProbabilityTheory.lownerJohnHalfBallEquiv_encloses`,
+   `ProbabilityTheory.det_lownerJohnHalfBallEquiv_le`)**: explicit rank-one linear equivalence
+   $M_u$ enclosing the unit half-ball $\{z \in \overline{B}(0, 1) : \langle u, z \rangle \le 0\}$
+   around $-(n + 1)^{-1} u$ for $n \ge 2$, with determinant contraction
+   $0 < \det M_u \le \exp(-1 / (2(n + 1)))$.
 
 ## Main declarations
 
@@ -44,11 +45,10 @@ minimization:
   `ProbabilityTheory.roundNearCube_mem_of_shrunk`: boundary rounding and Minkowski-gauge error
   analysis.
 - `ProbabilityTheory.lownerJohnHalfBallEquiv`,
-  `ProbabilityTheory.det_lownerJohnHalfBallEquiv_le`: Löwner–John half-ball rank-one update and
-  exponential determinant contraction $\det M_u \le \exp(-1 / (2(n + 1)))$.
-- `ProbabilityTheory.ellipsoidQueryBudget`, `ProbabilityTheory.ellipsoidNearestCube`,
-  `ProbabilityTheory.ellipsoidQueryCount`, `ProbabilityTheory.ellipsoidNearestCube_spec`:
-  polynomial-query ellipsoid projection onto $K \cap [-1, 1]^n$.
+  `ProbabilityTheory.lownerJohnHalfBallEquiv_encloses`,
+  `ProbabilityTheory.det_lownerJohnHalfBallEquiv_le`: Löwner–John half-ball rank-one update,
+  half-ball enclosure, and exponential determinant contraction
+  $0 < \det M_u \le \exp(-1 / (2(n + 1)))$.
 -/
 
 public section
@@ -518,7 +518,7 @@ theorem roundNearCube_mem_of_shrunk {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin 
 
 end Rounding
 
-/-! ### Section 3: Löwner–John Half-Ball Step and Central-Cut Ellipsoid Method -/
+/-! ### Section 3: Löwner–John Half-Ball Step -/
 
 section Ellipsoid
 

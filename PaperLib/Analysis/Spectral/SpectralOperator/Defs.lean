@@ -77,26 +77,32 @@ variable {X Y Z H H' H'' : Type*} [MeasurableSpace X] [MeasurableSpace Y] [Measu
 @[ext] theorem ext {E₁ E₂ : ResolutionOfIdentity X H}
     (h : ∀ (B : Set X) (hB : MeasurableSet B), E₁.proj B hB = E₂.proj B hB) : E₁ = E₂ := by
   cases E₁; cases E₂; congr; funext B hB; exact h B hB
+
 /-- Proof irrelevance of the measurability witness in `E.proj`. -/
 theorem proj_congr (E : ResolutionOfIdentity X H) {B₁ B₂ : Set X} (h : B₁ = B₂)
     (h₁ : MeasurableSet B₁) (h₂ : MeasurableSet B₂) : E.proj B₁ h₁ = E.proj B₂ h₂ := by
   subst h; rfl
+
 @[simp] theorem proj_idem (E : ResolutionOfIdentity X H) (B : Set X) (hB : MeasurableSet B) :
     E.proj B hB * E.proj B hB = E.proj B hB := by
   rw [E.proj_inter B B hB hB]; exact E.proj_congr (Set.inter_self B) _ _
+
 /-- Projections of a resolution of the identity commute pairwise. -/
 theorem proj_mul_comm (E : ResolutionOfIdentity X H) (B₁ B₂ : Set X) (hB₁ : MeasurableSet B₁)
     (hB₂ : MeasurableSet B₂) : E.proj B₁ hB₁ * E.proj B₂ hB₂ = E.proj B₂ hB₂ * E.proj B₁ hB₁ := by
   rw [E.proj_inter, E.proj_inter]; exact E.proj_congr (Set.inter_comm B₁ B₂) _ _
+
 @[simp] theorem proj_disjoint_mul_eq_zero (E : ResolutionOfIdentity X H) {B₁ B₂ : Set X}
     (hB₁ : MeasurableSet B₁) (hB₂ : MeasurableSet B₂) (hd : Disjoint B₁ B₂) :
     E.proj B₁ hB₁ * E.proj B₂ hB₂ = 0 := by
   rw [E.proj_inter, E.proj_congr hd.inter_eq _ MeasurableSet.empty, E.proj_empty]
+
 /-- If `B₁ ⊆ B₂`, then `E(B₁) * E(B₂) = E(B₁)`. -/
 theorem proj_mul_eq_left_of_subset (E : ResolutionOfIdentity X H) {B₁ B₂ : Set X} (hsub : B₁ ⊆ B₂)
     (hB₁ : MeasurableSet B₁) (hB₂ : MeasurableSet B₂) :
     E.proj B₁ hB₁ * E.proj B₂ hB₂ = E.proj B₁ hB₁ := by
   rw [E.proj_inter]; exact E.proj_congr (Set.inter_eq_left.mpr hsub) _ _
+
 /-- If `B₁ ⊆ B₂`, then `E(B₂) * E(B₁) = E(B₁)`. -/
 theorem proj_mul_eq_right_of_subset (E : ResolutionOfIdentity X H) {B₁ B₂ : Set X} (hsub : B₁ ⊆ B₂)
     (hB₁ : MeasurableSet B₁) (hB₂ : MeasurableSet B₂) :
@@ -169,11 +175,14 @@ def conj (E : ResolutionOfIdentity X H) (L : H ≃L[ℂ] H') : ResolutionOfIdent
 
 @[simp] theorem conj_proj (E : ResolutionOfIdentity X H) (L : H ≃L[ℂ] H') (B : Set X)
     (hB : MeasurableSet B) : (E.conj L).proj B hB = L.conjContinuousAlgEquiv (E.proj B hB) := rfl
+
 @[simp] theorem conj_refl (E : ResolutionOfIdentity X H) :
     E.conj (ContinuousLinearEquiv.refl ℂ H) = E := by ext B hB; simp
+
 @[simp] theorem conj_trans (E : ResolutionOfIdentity X H) (L₁ : H ≃L[ℂ] H') (L₂ : H' ≃L[ℂ] H'') :
     (E.conj L₁).conj L₂ = E.conj (L₁.trans L₂) := by
   ext B hB; simp [ContinuousLinearEquiv.conjContinuousAlgEquiv_trans]
+
 /-- Pushforward of a resolution of the identity along a measurable map. -/
 def map (E : ResolutionOfIdentity X H) (f : X → Y) (hf : Measurable f) :
     ResolutionOfIdentity Y H where
@@ -186,13 +195,17 @@ def map (E : ResolutionOfIdentity X H) (f : X → Y) (hf : Measurable f) :
   hasSum_proj B hB hd ξ := by
     simpa only [Set.preimage_iUnion] using E.hasSum_proj (fun n ↦ f ⁻¹' B n)
       (fun n ↦ hf (hB n)) (fun i j hij ↦ (hd hij).preimage f) ξ
+
 @[simp] theorem map_proj (E : ResolutionOfIdentity X H) (f : X → Y) (hf : Measurable f) (B : Set Y)
     (hB : MeasurableSet B) : (E.map f hf).proj B hB = E.proj (f ⁻¹' B) (hf hB) := rfl
+
 @[simp] theorem map_id (E : ResolutionOfIdentity X H) : E.map id measurable_id = E := by
   ext B hB; simp
+
 @[simp] theorem map_map (E : ResolutionOfIdentity X H) (f : X → Y) (g : Y → Z) (hf : Measurable f)
     (hg : Measurable g) : (E.map f hf).map g hg = E.map (g ∘ f) (hg.comp hf) := by
   ext B hB; simp [Set.preimage_comp]
+
 /-- Canonical coercion of a projection-valued measure to a `ResolutionOfIdentity`. -/
 def ofProjValMeasure (P : ProjValMeasure X H) : ResolutionOfIdentity X H where
   proj := P.proj; proj_empty := P.proj_empty
@@ -200,6 +213,7 @@ def ofProjValMeasure (P : ProjValMeasure X H) : ResolutionOfIdentity X H where
   proj_inter := P.proj_inter
   norm_bounded := ⟨1, zero_le_one, fun B hB ↦ (P.isStarProjection_proj B hB).norm_le⟩
   hasSum_proj _ hB hd ξ := P.hasSum_proj_of_pairwise_disjoint hB hd ξ
+
 @[simp] theorem ofProjValMeasure_proj (P : ProjValMeasure X H) (B : Set X)
     (hB : MeasurableSet B) : (ofProjValMeasure P).proj B hB = P.proj B hB := rfl
 
@@ -214,25 +228,31 @@ variable {X H : Type*} [MeasurableSpace X]
 
 private def partitionAtom (F : Finset {B : Set X // MeasurableSet B}) (σ : F → Bool) : Set X :=
   ⋂ b : F, if σ b then (b.1 : Set X) else (b.1 : Set X)ᶜ
+
 private lemma measurableSet_partitionAtom (F : Finset {B : Set X // MeasurableSet B})
     (σ : F → Bool) : MeasurableSet (partitionAtom F σ) :=
   MeasurableSet.iInter fun b ↦ by cases σ b <;> simp [b.1.2]
+
 private lemma pairwise_disjoint_partitionAtom (F : Finset {B : Set X // MeasurableSet B}) :
     Pairwise (Disjoint on partitionAtom F) := fun σ τ hne ↦ by
   have hne' : ∃ b : F, σ b ≠ τ b := by by_contra h; push Not at h; exact hne (funext h)
   obtain ⟨b, _⟩ := hne'; refine Set.disjoint_left.mpr fun x hxσ hxτ ↦ ?_
   have h1 := (Set.mem_iInter.mp hxσ) b; have h2 := (Set.mem_iInter.mp hxτ) b
   cases hσ : σ b <;> cases hτ : τ b <;> simp_all
+
 private lemma iUnion_partitionAtom (F : Finset {B : Set X // MeasurableSet B}) :
     (⋃ σ : F → Bool, partitionAtom F σ) = Set.univ := by
   classical
   ext x; simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
   exact ⟨fun b ↦ decide (x ∈ (b.1 : Set X)), Set.mem_iInter.mpr fun b ↦ by
     by_cases hx : x ∈ (b.1 : Set X) <;> simp [hx]⟩
+
 private def rSign {ι : Type*} (ω : ι → Bool) (i : ι) : ℂ := if ω i then 1 else -1
+
 private def rOp (E : ResolutionOfIdentity X H) {ι : Type*} [Fintype ι]
     (A : ι → Set X) (hA : ∀ i, MeasurableSet (A i)) (ω : ι → Bool) : H →L[ℂ] H :=
   ∑ i : ι, rSign ω i • E.proj (A i) (hA i)
+
 private lemma norm_rOp_le (E : ResolutionOfIdentity X H) {ι : Type*} [Fintype ι]
     (A : ι → Set X) (hA : ∀ i, MeasurableSet (A i)) (hd : Pairwise (Disjoint on A))
     {M : ℝ} (hb : ∀ B hB, ‖E.proj B hB‖ ≤ M) (ω : ι → Bool) : ‖rOp E A hA ω‖ ≤ 2 * M := by
@@ -250,6 +270,7 @@ private lemma norm_rOp_le (E : ResolutionOfIdentity X H) {ι : Type*} [Fintype �
       (Finset.sum_congr rfl fun i hi ↦ by simp [rSign, (Finset.mem_filter.mp hi).2])
   rw [hsplit]
   exact (norm_sub_le _ _).trans <| (add_le_add (hb _ _) (hb _ _)).trans_eq (two_mul M).symm
+
 private lemma rOp_mul_self (E : ResolutionOfIdentity X H) {ι : Type*} [Fintype ι]
     (A : ι → Set X) (hA : ∀ i, MeasurableSet (A i)) (hd : Pairwise (Disjoint on A))
     (hcov : (⋃ i, A i) = Set.univ) (ω : ι → Bool) : rOp E A hA ω * rOp E A hA ω = 1 := by
@@ -262,6 +283,7 @@ private lemma rOp_mul_self (E : ResolutionOfIdentity X H) {ι : Type*} [Fintype 
     · intro j _ hij; rw [E.proj_disjoint_mul_eq_zero (hA i) (hA j) (hd hij.symm), smul_zero]
     · intro hi; exact (hi (Finset.mem_univ i)).elim
   rw [Finset.sum_congr rfl fun i _ ↦ hdiag i]; exact E.sum_proj_eq_one A hA hd hcov
+
 private lemma rSign_ortho {ι : Type*} [Fintype ι] [DecidableEq ι] (i j : ι) :
     (∑ ω : ι → Bool, rSign ω i * rSign ω j) =
       if i = j then (Fintype.card (ι → Bool) : ℂ) else 0 := by
@@ -341,14 +363,18 @@ private lemma partition_quad_bounds (E : ResolutionOfIdentity X H) {ι : Type*} 
         Finset.sum_le_sum fun ω _ ↦ (by ring : (2 * M)⁻¹ ^ 2 * ‖ξ‖ ^ 2 = ((2 * M)⁻¹ * ‖ξ‖) ^ 2) ▸
           pow_le_pow_left₀ (by positivity) (hlow ω ξ) 2
     exact (le_inv_mul_iff₀ hNpos).mpr <| by simpa [mul_assoc, mul_comm N _] using hsum_ge
+
 private def wermerFilter : Ultrafilter (Finset {B : Set X // MeasurableSet B}) :=
   Ultrafilter.of Filter.atTop
+
 private def wermerApprox (E : ResolutionOfIdentity X H)
     (F : Finset {B : Set X // MeasurableSet B}) (ξ η : H) : ℂ :=
   ∑ σ : F → Bool, ⟪E.proj (partitionAtom F σ) (measurableSet_partitionAtom F σ) ξ,
     E.proj (partitionAtom F σ) (measurableSet_partitionAtom F σ) η⟫_ℂ
+
 private def wermerFormVal (E : ResolutionOfIdentity X H) (ξ η : H) : ℂ :=
   limUnder (wermerFilter (X := X) : Filter _) fun F ↦ wermerApprox E F ξ η
+
 private lemma tendsto_wermerFormVal (E : ResolutionOfIdentity X H) (ξ η : H) :
     Tendsto (fun F ↦ wermerApprox E F ξ η) (wermerFilter (X := X) : Filter _)
       (𝓝 (wermerFormVal E ξ η)) := by
@@ -364,6 +390,7 @@ private lemma tendsto_wermerFormVal (E : ResolutionOfIdentity X H) (ξ η : H) :
         exact (partition_quad_bounds E (partitionAtom F) (measurableSet_partitionAtom F)
           (pairwise_disjoint_partitionAtom F) (iUnion_partitionAtom F) hM' hb' ξ η).1)
   exact _root_.tendsto_nhds_limUnder ⟨z, hz⟩
+
 private lemma wermerApprox_comm_proj (E : ResolutionOfIdentity X H)
     {F : Finset {B : Set X // MeasurableSet B}} {B : Set X} {hB : MeasurableSet B}
     (hmem : (⟨B, hB⟩ : {B : Set X // MeasurableSet B}) ∈ F) (ξ η : H) :
@@ -380,11 +407,13 @@ private lemma wermerApprox_comm_proj (E : ResolutionOfIdentity X H)
   · have heq := E.proj_mul_eq_left_of_subset (fun x hx ↦ by simpa [hσ] using hm x hx)
       (measurableSet_partitionAtom F σ) hB
     rw [← mul_apply_eq_comp, heq, ← mul_apply_eq_comp, heq]
+
 private lemma wermerFormVal_eq_of_eq (E : ResolutionOfIdentity X H) {ξ η : H}
     {g : Finset {B : Set X // MeasurableSet B} → ℂ} {z : ℂ}
     (h : (fun F ↦ wermerApprox E F ξ η) = g)
     (hg : Tendsto g (wermerFilter (X := X) : Filter _) (𝓝 z)) : wermerFormVal E ξ η = z :=
   tendsto_nhds_unique (tendsto_wermerFormVal E ξ η) (h ▸ hg)
+
 private def wermerBilin (E : ResolutionOfIdentity X H) : H →L⋆[ℂ] H →L[ℂ] ℂ :=
   let M' : ℝ := max (Classical.choose E.norm_bounded) 1
   have hM' : 0 < M' := lt_of_lt_of_le zero_lt_one (le_max_right _ 1)
@@ -500,6 +529,7 @@ theorem exists_equiv_projValMeasure (E : ResolutionOfIdentity X H) :
   refine ⟨L, P, fun B hB ↦ ?_⟩
   change E.proj B hB = L.symm.toContinuousLinearMap * Pproj B hB * L.toContinuousLinearMap
   dsimp [Pproj]; ext ξ; simp
+
 /-- Equivalence form of Wermer--Mackey: `L * E(B) * L⁻¹ = P(B)`. -/
 theorem exists_equiv_projValMeasure' (E : ResolutionOfIdentity X H) :
     ∃ (L : H ≃L[ℂ] H) (P : ProjValMeasure X H), ∀ (B : Set X) (hB : MeasurableSet B),
@@ -518,16 +548,19 @@ def integral (E : ResolutionOfIdentity X H) : BoundedBorelFunction X →ₐ[ℂ]
   let L := E.exists_equiv_projValMeasure.choose
   let P := E.exists_equiv_projValMeasure.choose_spec.choose
   L.symm.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom.comp P.integral.toAlgHom
+
 @[simp] theorem integral_indicator (E : ResolutionOfIdentity X H) {B : Set X}
     (hB : MeasurableSet B) : E.integral (BoundedBorelFunction.indicator B hB 1) = E.proj B hB := by
   dsimp only [integral]; simp only [AlgHom.comp_apply, StarAlgHom.coe_toAlgHom,
     ProjValMeasure.integral_indicator]
   rw [E.exists_equiv_projValMeasure.choose_spec.choose_spec B hB]; rfl
+
 /-- The Dunford bounded Borel integral is continuous in the supremum norm on symbols. -/
 theorem continuous_integral (E : ResolutionOfIdentity X H) : Continuous E.integral := by
   dsimp only [integral]
   exact E.exists_equiv_projValMeasure.choose.symm.conjContinuousAlgEquiv.continuous.comp
     E.exists_equiv_projValMeasure.choose_spec.choose.continuous_integral
+
 /-- The integral of a simple symbol against `E` is the finite combination of fibre projections. -/
 theorem integral_ofSimpleFunc (E : ResolutionOfIdentity X H) (s : MeasureTheory.SimpleFunc X ℂ) :
     E.integral (BoundedBorelFunction.ofSimpleFunc s) =
@@ -537,6 +570,7 @@ theorem integral_ofSimpleFunc (E : ResolutionOfIdentity X H) (s : MeasureTheory.
   exact Finset.sum_congr rfl fun c _ ↦ by
     rw [E.exists_equiv_projValMeasure.choose_spec.choose_spec (s ⁻¹' {c}) (s.measurableSet_fiber c)]
     rfl
+
 /-- Uniqueness of the Dunford bounded Borel integral: any continuous `ℂ`-algebra homomorphism from
 `BoundedBorelFunction X` sending indicators to `E.proj` equals `E.integral`. -/
 theorem eq_integral_of_continuous (E : ResolutionOfIdentity X H)
@@ -554,6 +588,7 @@ theorem eq_integral_of_continuous (E : ResolutionOfIdentity X H)
     rw [BoundedBorelFunction.ofSimpleFunc_piecewise_const_zero, map_smul, map_smul,
       hind B hB, E.integral_indicator hB]
   | add _ hs₁ hs₂ => rw [map_add, map_add, map_add, hs₁, hs₂]
+
 /-- Uniform operator-norm bound for the Dunford bounded Borel integral. -/
 theorem exists_norm_integral_le (E : ResolutionOfIdentity X H) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f : BoundedBorelFunction X, ‖E.integral f‖ ≤ C * ‖f‖ := by
@@ -566,6 +601,7 @@ theorem exists_norm_integral_le (E : ResolutionOfIdentity X H) :
   exact (ContinuousLinearMap.opNorm_comp_le _ _).trans <| (mul_le_mul_of_nonneg_left
     ((ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_right hf (norm_nonneg _)))
     (norm_nonneg _)).trans_eq (by ring)
+
 /-- An operator commutes with every Dunford Borel integral iff it commutes with every `E.proj`. -/
 theorem forall_commute_integral_iff (E : ResolutionOfIdentity X H) (A : H →L[ℂ] H) :
     (∀ f, Commute A (E.integral f)) ↔
@@ -575,12 +611,14 @@ theorem forall_commute_integral_iff (E : ResolutionOfIdentity X H) (A : H →L[�
     (continuous_const.mul E.continuous_integral) (E.continuous_integral.mul continuous_const))
     fun s ↦ ?_
   rw [E.integral_ofSimpleFunc]; exact Commute.sum_right _ _ _ fun c _ ↦ (h _ _).smul_right c
+
 @[simp] theorem conj_integral (E : ResolutionOfIdentity X H) (L : H ≃L[ℂ] H')
     (f : BoundedBorelFunction X) :
     (E.conj L).integral f = L.conjContinuousAlgEquiv (E.integral f) :=
   DFunLike.congr_fun ((E.conj L).eq_integral_of_continuous
     (Φ := L.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom.comp E.integral)
     (L.conjContinuousAlgEquiv.continuous.comp E.continuous_integral) fun B hB ↦ by simp).symm f
+
 /-- Change of variables for the Dunford bounded Borel integral under measurable pushforward. -/
 theorem integral_map (E : ResolutionOfIdentity X H) (κ : X → Y) (hκ : Measurable κ)
     (f : BoundedBorelFunction Y) :
@@ -619,11 +657,13 @@ def boundedCoordBorel (R : ℝ) : BoundedBorelFunction ℂ :=
       measurable_id measurable_const)
     ⟨max R 0, le_max_right R 0, fun z ↦ by
       split_ifs with hz; exacts [hz.trans (le_max_left R 0), by simp]⟩
+
 theorem boundedCoordBorel_def (R : ℝ) :
     boundedCoordBorel R = BoundedBorelFunction.ofFunction (fun z : ℂ ↦ if ‖z‖ ≤ R then z else 0)
       (Measurable.ite (measurableSet_le continuous_norm.measurable measurable_const)
         measurable_id measurable_const) ⟨max R 0, le_max_right R 0, fun z ↦ by
           split_ifs with hz; exacts [hz.trans (le_max_left R 0), by simp]⟩ := rfl
+
 @[simp, grind =] theorem boundedCoordBorel_apply (R : ℝ) (z : ℂ) :
     boundedCoordBorel R z = if ‖z‖ ≤ R then z else 0 :=
   BoundedBorelFunction.ofFunction_apply _ _ _ z
@@ -637,10 +677,12 @@ def IsScalarTypeSpectral (S : H →L[ℂ] H) : Prop :=
   ∃ (E : ResolutionOfIdentity ℂ H) (R : ℝ), 0 ≤ R ∧
     E.proj {z : ℂ | R < ‖z‖} (isOpen_lt continuous_const continuous_norm).measurableSet = 0 ∧
     S = E.integral (boundedCoordBorel R)
+
 theorem isScalarTypeSpectral_def (S : H →L[ℂ] H) :
     S.IsScalarTypeSpectral ↔ ∃ (E : ResolutionOfIdentity ℂ H) (R : ℝ), 0 ≤ R ∧
       E.proj {z : ℂ | R < ‖z‖} (isOpen_lt continuous_const continuous_norm).measurableSet = 0 ∧
       S = E.integral (boundedCoordBorel R) := Iff.rfl
+
 @[simp, grind =] theorem isScalarTypeSpectral_iff {S : H →L[ℂ] H} :
     S.IsScalarTypeSpectral ↔ ∃ (E : ResolutionOfIdentity ℂ H) (R : ℝ), 0 ≤ R ∧
       E.proj {z : ℂ | R < ‖z‖} (isOpen_lt continuous_const continuous_norm).measurableSet = 0 ∧
@@ -744,21 +786,26 @@ theorem IsScalarTypeSpectral.hilbertTensor_mapL {H₁ H₂ : Type*}
 `U = S + Q₀` with `S` scalar-type spectral, `Q₀` quasinilpotent, and `Commute S Q₀`. -/
 def IsSpectralOperator (U : H →L[ℂ] H) : Prop :=
   ∃ S Q₀ : H →L[ℂ] H, S.IsScalarTypeSpectral ∧ IsQuasinilpotent Q₀ ∧ Commute S Q₀ ∧ U = S + Q₀
+
 theorem isSpectralOperator_def (U : H →L[ℂ] H) :
     U.IsSpectralOperator ↔ ∃ S Q₀ : H →L[ℂ] H,
       S.IsScalarTypeSpectral ∧ IsQuasinilpotent Q₀ ∧ Commute S Q₀ ∧ U = S + Q₀ := Iff.rfl
+
 @[simp, grind =] theorem isSpectralOperator_iff {U : H →L[ℂ] H} :
     U.IsSpectralOperator ↔ ∃ S Q₀ : H →L[ℂ] H,
       S.IsScalarTypeSpectral ∧ IsQuasinilpotent Q₀ ∧ Commute S Q₀ ∧ U = S + Q₀ := Iff.rfl
+
 /-- Every scalar-type spectral operator is a spectral operator. -/
 theorem IsScalarTypeSpectral.isSpectralOperator {S : H →L[ℂ] H} (hS : S.IsScalarTypeSpectral) :
     S.IsSpectralOperator :=
   ⟨S, 0, hS, isQuasinilpotent_zero, Commute.zero_right S, (add_zero S).symm⟩
+
 /-- Every quasinilpotent operator is a spectral operator. -/
 theorem isSpectralOperator_of_isQuasinilpotent {Q₀ : H →L[ℂ] H} (hQ : IsQuasinilpotent Q₀) :
     Q₀.IsSpectralOperator :=
   ⟨0, Q₀, isScalarTypeSpectral_of_isStarNormal (0 : H →L[ℂ] H),
     hQ, Commute.zero_left Q₀, (zero_add Q₀).symm⟩
+
 omit [CompleteSpace H] [CompleteSpace H'] in
 private lemma isQuasinilpotent_conjContinuousAlgEquiv {Q₀ : H →L[ℂ] H} (hQ : IsQuasinilpotent Q₀)
     (L : H ≃L[ℂ] H') : IsQuasinilpotent (L.conjContinuousAlgEquiv Q₀) := by
@@ -767,12 +814,14 @@ private lemma isQuasinilpotent_conjContinuousAlgEquiv {Q₀ : H →L[ℂ] H} (hQ
   rw [← map_pow, ContinuousLinearEquiv.conjContinuousAlgEquiv_apply]
   exact (opNorm_comp_le _ _).trans <|
     (mul_le_mul_of_nonneg_left (opNorm_comp_le _ _) (norm_nonneg _)).trans_eq (by ring)
+
 /-- Similarity invariance of `IsSpectralOperator` across a topological linear equivalence. -/
 theorem IsSpectralOperator.conjContinuousAlgEquiv {U : H →L[ℂ] H} (hU : U.IsSpectralOperator)
     (L : H ≃L[ℂ] H') : (L.conjContinuousAlgEquiv U).IsSpectralOperator := by
   obtain ⟨S, Q₀, hS, hQ, hcomm, rfl⟩ := hU
   exact ⟨L.conjContinuousAlgEquiv S, L.conjContinuousAlgEquiv Q₀, hS.conjContinuousAlgEquiv L,
     isQuasinilpotent_conjContinuousAlgEquiv hQ L, hcomm.map L.conjContinuousAlgEquiv, map_add _ _ _⟩
+
 /-- Similarity invariance of `IsSpectralOperator` on `H`. -/
 theorem IsSpectralOperator.conj_equiv {U : H →L[ℂ] H} (hU : U.IsSpectralOperator)
     (L : H ≃L[ℂ] H) :
@@ -780,6 +829,7 @@ theorem IsSpectralOperator.conj_equiv {U : H →L[ℂ] H} (hU : U.IsSpectralOper
   (show L.toContinuousLinearMap * U * L.symm.toContinuousLinearMap =
       L.conjContinuousAlgEquiv U from ContinuousLinearMap.ext fun ξ ↦ by simp) ▸
     hU.conjContinuousAlgEquiv L
+
 private lemma isUnit_add_of_commute_of_isQuasinilpotent {A : Type*} [NormedRing A] [CompleteSpace A]
     {a b : A} (hcomm : Commute a b) (ha : IsUnit a) (hb : IsQuasinilpotent b) : IsUnit (a + b) := by
   obtain ⟨u, rfl⟩ := ha
@@ -788,6 +838,7 @@ private lemma isUnit_add_of_commute_of_isQuasinilpotent {A : Type*} [NormedRing 
       (hcomm.units_inv_left.isQuasinilpotent_mul_right hb).neg.isUnit_one_sub
   exact (by rw [mul_add, mul_one, ← mul_assoc, u.mul_inv, one_mul] :
     (u : A) * (1 + (↑u⁻¹ : A) * b) = (u : A) + b) ▸ u.isUnit.mul h1
+
 /-- Adding a commuting quasinilpotent operator preserves the complex spectrum. -/
 theorem spectrum_add_eq_left_of_isQuasinilpotent {S Q₀ : H →L[ℂ] H}
     (hcomm : Commute S Q₀) (hQ : IsQuasinilpotent Q₀) : spectrum ℂ (S + Q₀) = spectrum ℂ S := by
@@ -799,12 +850,14 @@ theorem spectrum_add_eq_left_of_isQuasinilpotent {S Q₀ : H →L[ℂ] H}
       abel]
     exact isUnit_add_of_commute_of_isQuasinilpotent
       (((Algebra.commute_algebraMap_left z Q₀).sub_left hcomm).neg_right) h hQ.neg
+
 /-- **Fuglede transfer**: an operator commuting with a normal operator `N₀` commutes with every
 projection of `N₀.spectralPVM`. -/
 theorem commute_spectralPVM_proj_of_isStarNormal {N₀ Q' : H →L[ℂ] H} [IsStarNormal N₀]
     (hcomm : Commute N₀ Q') (B : Set (spectrum ℂ N₀)) (hB : MeasurableSet B) :
     Commute (N₀.spectralPVM.proj B hB) Q' :=
   ((N₀.forall_commute_spectralPVM_proj_iff Q').2 hcomm.symm B hB).symm
+
 /-- **Hilbert Tensor Product Closure (Right Spectral)**: if `A` is scalar-type spectral and `B`
 is a Dunford spectral operator, then `HilbertTensor.mapL A B` is a Dunford spectral operator. -/
 theorem IsSpectralOperator.hilbertTensor_mapL {H₁ H₂ : Type*}
@@ -831,6 +884,7 @@ theorem IsSpectralOperator.hilbertTensor_mapL {H₁ H₂ : Type*}
         rw [hpow, one_mul]; exact (HilbertTensor.norm_mapL_le _ _).trans
           (mul_le_of_le_one_left (norm_nonneg _) ContinuousLinearMap.norm_id_le)))
   · rw [Commute, SemiconjBy, ← HilbertTensor.mapL_mul, ← HilbertTensor.mapL_mul, hcomm.eq]
+
 /-- **Hilbert Tensor Product Closure (Unitary Left Factor)**: tensoring a unitary operator on `H₁`
 with a Dunford spectral operator on `H₂` yields a Dunford spectral operator. -/
 theorem IsSpectralOperator.hilbertTensor_mapL_of_mem_unitary {H₁ H₂ : Type*}
@@ -840,6 +894,7 @@ theorem IsSpectralOperator.hilbertTensor_mapL_of_mem_unitary {H₁ H₂ : Type*}
     (hA : A ∈ unitary (H₁ →L[ℂ] H₁)) (hB : B.IsSpectralOperator) :
     (HilbertTensor.mapL A B).IsSpectralOperator :=
   hB.hilbertTensor_mapL (isScalarTypeSpectral_of_mem_unitary hA)
+
 /-- **Hilbert Tensor Product Closure (Left Spectral)**: if `A` is a Dunford spectral operator and
 `B` is scalar-type spectral, then `HilbertTensor.mapL A B` is a Dunford spectral operator. -/
 theorem IsSpectralOperator.hilbertTensor_mapL_left {H₁ H₂ : Type*}
@@ -866,27 +921,34 @@ def jordanOneOpFin2 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (F
     { toFun := fun x ↦ WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then x 0 + x 1 else x 1
       map_add' := fun x y ↦ by ext i; fin_cases i <;> simp; ring
       map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp; ring }
+
 theorem jordanOneOpFin2_def :
     jordanOneOpFin2 = LinearMap.toContinuousLinearMap
       { toFun := fun x ↦ WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then x 0 + x 1 else x 1
         map_add' := fun x y ↦ by ext i; fin_cases i <;> simp; ring
         map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp; ring } := rfl
+
 @[simp] theorem jordanOneOpFin2_apply_zero (x : EuclideanSpace ℂ (Fin 2)) :
     jordanOneOpFin2 x 0 = x 0 + x 1 := by rw [jordanOneOpFin2]; rfl
+
 @[simp] theorem jordanOneOpFin2_apply_one (x : EuclideanSpace ℂ (Fin 2)) :
     jordanOneOpFin2 x 1 = x 1 := by rw [jordanOneOpFin2]; rfl
+
 private lemma isQuasinilpotent_jordanOneOpFin2_sub_one :
     IsQuasinilpotent (jordanOneOpFin2 - (1 : EuclideanSpace ℂ (Fin 2) →L[ℂ] _)) :=
   IsNilpotent.isQuasinilpotent ⟨2, by
     ext x i; rw [pow_two, mul_apply_eq_comp]; fin_cases i <;> simp⟩
+
 /-- Active positive witness on `EuclideanSpace ℂ (Fin 2)`: the identity is scalar-type spectral. -/
 theorem isScalarTypeSpectral_one_fin2 :
     (1 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)).IsScalarTypeSpectral :=
   isScalarTypeSpectral_of_isStarNormal (1 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
+
 /-- The $2 \times 2$ Jordan block `jordanOneOpFin2` is a Dunford spectral operator. -/
 theorem isSpectralOperator_jordanOneOpFin2 : jordanOneOpFin2.IsSpectralOperator :=
   ⟨1, jordanOneOpFin2 - 1, isScalarTypeSpectral_one_fin2,
     isQuasinilpotent_jordanOneOpFin2_sub_one, Commute.one_left _, by simp⟩
+
 /-- The $2 \times 2$ Jordan block `jordanOneOpFin2` is not scalar-type spectral. -/
 theorem not_isScalarTypeSpectral_jordanOneOpFin2 : ¬ jordanOneOpFin2.IsScalarTypeSpectral := by
   intro hS

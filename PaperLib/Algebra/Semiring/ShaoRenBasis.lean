@@ -78,10 +78,15 @@ theorem SixElem.Carrier_def : SixElem.Carrier = fun
     | .l2 => L2 | .r2 => R2 | .m2 => M2 | .d2 => D2 | .n2 => N2 | .t2 => T2 := rfl
 
 @[simp] theorem SixElem.Carrier_l2 : SixElem.Carrier .l2 = L2 := rfl
+
 @[simp] theorem SixElem.Carrier_r2 : SixElem.Carrier .r2 = R2 := rfl
+
 @[simp] theorem SixElem.Carrier_m2 : SixElem.Carrier .m2 = M2 := rfl
+
 @[simp] theorem SixElem.Carrier_d2 : SixElem.Carrier .d2 = D2 := rfl
+
 @[simp] theorem SixElem.Carrier_n2 : SixElem.Carrier .n2 = N2 := rfl
+
 @[simp] theorem SixElem.Carrier_t2 : SixElem.Carrier .t2 = T2 := rfl
 
 instance instAddIdempSemiringSixElemCarrier : (s : SixElem) → AddIdempSemiring s.Carrier

@@ -16,19 +16,20 @@ import Mathlib.Tactic.Linarith
 This module develops proper (containment-free) circular-arc representations and graphs on top of
 `PaperLib.Combinatorics.SimpleGraph.CircularArc` and
 `PaperLib.Combinatorics.SimpleGraph.IntervalGraph.Domination`, together with natural unit-interval
-graphs (NUIGs) and Roberts' containment-free interval characterization.
+graphs (NUIGs).
 
 ## Main declarations
 
 - `SimpleGraph.IsProperCircularArcRepr`, `SimpleGraph.IsProperCircularArcGraphOn`,
   `SimpleGraph.IsProperCircularArcGraph`: containment-free circular-arc representations and graphs
-  on a `CircularOrder` `S` and on `Real.Angle`, with hereditary and isomorphism closure, lifted-arc
-  characterization `SimpleGraph.isProperCircularArcGraph_iff_exists_liftedArc`, and the
-  containment-free arc lifting theorem.
-- `SimpleGraph.IsNaturalUnitIntervalOrder`: the NUIG condition on a simple graph on `Fin n`
-  (whenever `i < k < j` and `G.Adj i j`, both `G.Adj i k` and `G.Adj k j` hold), with
-  monotone-interval characterization and unit-interval equivalence
-  `SimpleGraph.IsUnitIntervalGraph.exists_iso_naturalUnitIntervalOrder`.
+  on a `CircularOrder` `S` and on `Real.Angle`, with hereditary and isomorphism closure and the
+  lifted-arc characterization `SimpleGraph.isProperCircularArcGraph_iff_exists_liftedArc`.
+- `SimpleGraph.IsNaturalUnitIntervalOrder`: the NUIG ordering condition on a simple graph on
+  `Fin n` (whenever `i < k < j` and `G.Adj i j`, both `G.Adj i k` and `G.Adj k j` hold),
+  together with `SimpleGraph.isNaturalUnitIntervalOrder_of_monotone_intervals` (closed-interval
+  graphs with nondecreasing endpoints satisfy the NUIG condition) and
+  `SimpleGraph.IsUnitIntervalGraph.exists_iso_naturalUnitIntervalOrder` (every finite
+  unit-interval graph is isomorphic to a NUIG).
 - Positive and negative witnesses: `SimpleGraph.isProperCircularArcGraph_completeGraph`,
   `SimpleGraph.isProperCircularArcGraph_cycleGraph`,
   `SimpleGraph.IsUnitIntervalGraph.isProperCircularArcGraph`, and the separation witness

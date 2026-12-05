@@ -69,6 +69,7 @@ private theorem memℓp_multiplier {L : Fin d → ℝ} {s t : ℝ} {m : (Fin d �
   exact (by ring : normWeight L t k * (‖m k‖ * ‖u.coeff k‖) =
       (‖m k‖ * normWeight L t k) * ‖u.coeff k‖).trans_le
     ((mul_le_mul_of_nonneg_right (hm k) (norm_nonneg _)).trans_eq (by ring))
+
 private theorem norm_multiplier_aux_le {L : Fin d → ℝ} {s t : ℝ} {m : (Fin d → ℤ) → ℂ} {C : ℝ}
     (hC : 0 ≤ C) (hm : ∀ k, ‖m k‖ * normWeight L t k ≤ C * normWeight L s k)
     (u : PeriodicBoxSobolev L s) :
@@ -104,19 +105,23 @@ def multiplierCLM (L : Fin d → ℝ) (s t : ℝ) (m : (Fin d → ℤ) → ℂ) 
 theorem multiplierCLM_def (L : Fin d → ℝ) (s t : ℝ) (m : (Fin d → ℤ) → ℂ) (C : ℝ) (hC : 0 ≤ C)
     (hm : ∀ k, ‖m k‖ * normWeight L t k ≤ C * normWeight L s k) (u : PeriodicBoxSobolev L s) :
     (multiplierCLM L s t m C hC hm u).coeff = fun k ↦ m k * u.coeff k := by rfl
+
 @[simp, grind =] theorem multiplierCLM_coeff (L : Fin d → ℝ) (s t : ℝ) (m : (Fin d → ℤ) → ℂ)
     (C : ℝ) (hC : 0 ≤ C) (hm : ∀ k, ‖m k‖ * normWeight L t k ≤ C * normWeight L s k)
     (u : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (multiplierCLM L s t m C hC hm u).coeff k = m k * u.coeff k := by rfl
+
 /-- Sobolev norm bound `‖T_m u‖_{Hᵗ} ≤ C * ‖u‖_{Hˢ}` for `multiplierCLM`. -/
 theorem norm_multiplierCLM_le (L : Fin d → ℝ) (s t : ℝ) (m : (Fin d → ℤ) → ℂ) (C : ℝ) (hC : 0 ≤ C)
     (hm : ∀ k, ‖m k‖ * normWeight L t k ≤ C * normWeight L s k) (u : PeriodicBoxSobolev L s) :
     ‖multiplierCLM L s t m C hC hm u‖ ≤ C * ‖u‖ := norm_multiplier_aux_le hC hm u
+
 /-- Operator norm bound `‖T_m‖ ≤ C` for `multiplierCLM`. -/
 theorem opNorm_multiplierCLM_le (L : Fin d → ℝ) (s t : ℝ) (m : (Fin d → ℤ) → ℂ) (C : ℝ)
     (hC : 0 ≤ C) (hm : ∀ k, ‖m k‖ * normWeight L t k ≤ C * normWeight L s k) :
     ‖multiplierCLM L s t m C hC hm‖ ≤ C :=
   ContinuousLinearMap.opNorm_le_bound _ hC (norm_multiplierCLM_le L s t m C hC hm)
+
 /-- Diagonal Fourier multipliers with the same symbol `m` commute with canonical inclusions. -/
 theorem inclusion_multiplierCLM (L : Fin d → ℝ) {s s' t t' : ℝ} (hs : s' ≤ s) (ht : t' ≤ t)
     (m : (Fin d → ℤ) → ℂ) (C C' : ℝ) (hC : 0 ≤ C) (hC' : 0 ≤ C')
@@ -124,6 +129,7 @@ theorem inclusion_multiplierCLM (L : Fin d → ℝ) {s s' t t' : ℝ} (hs : s' �
     (hm' : ∀ k, ‖m k‖ * normWeight L t' k ≤ C' * normWeight L s' k) (u : PeriodicBoxSobolev L s) :
     inclusion ht (multiplierCLM L s t m C hC hm u) =
       multiplierCLM L s' t' m C' hC' hm' (inclusion hs u) := by ext k; simp
+
 /-- Every diagonal Fourier multiplier commutes with the free Schrödinger group `schrodinger`. -/
 theorem schrodinger_multiplierCLM (L : Fin d → ℝ) (s t τ : ℝ) (m : (Fin d → ℤ) → ℂ) (C : ℝ)
     (hC : 0 ≤ C) (hm : ∀ k, ‖m k‖ * normWeight L t k ≤ C * normWeight L s k)
@@ -147,6 +153,7 @@ private theorem normWeight_add_one (L : Fin d → ℝ) (s : ℝ) (k : Fin d → 
 /-- Coordinate partial differentiation commutes with conjugation: `conj (∂_j u) = ∂_j (conj u)`. -/
 theorem conj_partialDeriv (L : Fin d → ℝ) (j : Fin d) (s : ℝ) (u : PeriodicBoxSobolev L (s + 1)) :
     conj (partialDeriv L j s u) = partialDeriv L j s (conj u) := by ext k; simp [freq_neg]
+
 /-- The free Schrödinger group `schrodinger` commutes with `partialDeriv`. -/
 theorem schrodinger_partialDeriv (L : Fin d → ℝ) (j : Fin d) (s t : ℝ)
     (u : PeriodicBoxSobolev L (s + 1)) : schrodinger L s t (partialDeriv L j s u) =
@@ -225,18 +232,22 @@ def fracNegLaplacian (L : Fin d → ℝ) {s t r : ℝ} (hr : 0 ≤ r) (hst : t +
 theorem fracNegLaplacian_def (L : Fin d → ℝ) {s t r : ℝ} (hr : 0 ≤ r) (hst : t + r ≤ s)
     (u : PeriodicBoxSobolev L s) : (fracNegLaplacian L hr hst u).coeff =
       fun k ↦ (((freqSq L k) ^ (r / 2) : ℝ) : ℂ) * u.coeff k := by rfl
+
 @[simp, grind =] theorem fracNegLaplacian_coeff (L : Fin d → ℝ) {s t r : ℝ} (hr : 0 ≤ r)
     (hst : t + r ≤ s) (u : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (fracNegLaplacian L hr hst u).coeff k = (((freqSq L k) ^ (r / 2) : ℝ) : ℂ) * u.coeff k := by rfl
+
 /-- The fractional negative Laplacian `(-Δ)^{r/2} : Hˢ → Hᵗ` (`t + r ≤ s`) is a contraction. -/
 theorem norm_fracNegLaplacian_le (L : Fin d → ℝ) {s t r : ℝ} (hr : 0 ≤ r) (hst : t + r ≤ s)
     (u : PeriodicBoxSobolev L s) : ‖fracNegLaplacian L hr hst u‖ ≤ ‖u‖ :=
   (norm_multiplierCLM_le L s t _ 1 zero_le_one (fracNegLaplacian_symbol_bound L hr hst) u).trans_eq
     (one_mul ‖u‖)
+
 /-- `fracNegLaplacian` commutes with complex conjugation `conj`. -/
 theorem conj_fracNegLaplacian (L : Fin d → ℝ) {s t r : ℝ} (hr : 0 ≤ r) (hst : t + r ≤ s)
     (u : PeriodicBoxSobolev L s) :
     conj (fracNegLaplacian L hr hst u) = fracNegLaplacian L hr hst (conj u) := by ext k; simp
+
 /-- At `r = 2`, `fracNegLaplacian` coincides with `negLaplacian`. -/
 theorem negLaplacian_eq_fracNegLaplacian (L : Fin d → ℝ) (s : ℝ) :
     negLaplacian L s = fracNegLaplacian L zero_le_two (le_rfl : s + 2 ≤ s + 2) := by
@@ -258,24 +269,30 @@ def absGrad (L : Fin d → ℝ) (s : ℝ) :
 
 theorem absGrad_def (L : Fin d → ℝ) (s : ℝ) (u : PeriodicBoxSobolev L (s + 1)) :
     (absGrad L s u).coeff = fun k ↦ (Real.sqrt (freqSq L k) : ℂ) * u.coeff k := by rfl
+
 @[simp, grind =] theorem absGrad_coeff (L : Fin d → ℝ) (s : ℝ) (u : PeriodicBoxSobolev L (s + 1))
     (k : Fin d → ℤ) : (absGrad L s u).coeff k = (Real.sqrt (freqSq L k) : ℂ) * u.coeff k := by rfl
+
 /-- `absGrad` equals `fracNegLaplacian` at exponent `r = 1`. -/
 theorem absGrad_eq_fracNegLaplacian (L : Fin d → ℝ) (s : ℝ) :
     absGrad L s = fracNegLaplacian L zero_le_one (le_rfl : s + 1 ≤ s + 1) := by
   ext u k; simp only [absGrad_coeff, fracNegLaplacian_coeff, Real.sqrt_eq_rpow]
+
 /-- `absGrad L s : H^{s+1} → Hˢ` is a contraction. -/
 theorem norm_absGrad_le (L : Fin d → ℝ) (s : ℝ) (u : PeriodicBoxSobolev L (s + 1)) :
     ‖absGrad L s u‖ ≤ ‖u‖ :=
   (norm_multiplierCLM_le L (s + 1) s _ 1 zero_le_one (absGrad_symbol_bound L s) u).trans_eq
     (one_mul ‖u‖)
+
 /-- `absGrad` commutes with complex conjugation `conj`. -/
 theorem conj_absGrad (L : Fin d → ℝ) (s : ℝ) (u : PeriodicBoxSobolev L (s + 1)) :
     conj (absGrad L s u) = absGrad L s (conj u) := by ext k; simp
+
 /-- Canonical Sobolev inclusions commute with `absGrad`. -/
 theorem inclusion_absGrad (L : Fin d → ℝ) {t s : ℝ} (h : t ≤ s) (u : PeriodicBoxSobolev L (s + 1)) :
     inclusion h (absGrad L s u) = absGrad L t (inclusion (by linarith : t + 1 ≤ s + 1) u) := by
   ext k; simp
+
 /-- The free Schrödinger group `schrodinger` commutes with `absGrad`. -/
 theorem schrodinger_absGrad (L : Fin d → ℝ) (s t : ℝ) (u : PeriodicBoxSobolev L (s + 1)) :
     schrodinger L s t (absGrad L s u) = absGrad L s (schrodinger L (s + 1) t u) := by
@@ -289,11 +306,14 @@ def splitSobolevNorm (L : Fin d → ℝ) {r : ℝ} (hr : 0 ≤ r) (u : PeriodicB
 theorem splitSobolevNorm_def (L : Fin d → ℝ) {r : ℝ} (hr : 0 ≤ r) (u : PeriodicBoxSobolev L r) :
     splitSobolevNorm L hr u = Real.sqrt (‖inclusion hr u‖ ^ 2 +
       ‖fracNegLaplacian L hr (by linarith : 0 + r ≤ r) u‖ ^ 2) := by rfl
+
 @[simp, grind =] theorem splitSobolevNorm_zero (L : Fin d → ℝ) {r : ℝ} (hr : 0 ≤ r) :
     splitSobolevNorm L hr 0 = 0 := by simp [splitSobolevNorm_def]
+
 /-- `splitSobolevNorm L hr u` is nonnegative. -/
 theorem splitSobolevNorm_nonneg (L : Fin d → ℝ) {r : ℝ} (hr : 0 ≤ r)
     (u : PeriodicBoxSobolev L r) : 0 ≤ splitSobolevNorm L hr u := Real.sqrt_nonneg _
+
 /-- Parseval series representation of `splitSobolevNorm L hr u ^ 2`. -/
 theorem hasSum_splitSobolevNorm_sq (L : Fin d → ℝ) {r : ℝ} (hr : 0 ≤ r)
     (u : PeriodicBoxSobolev L r) :
@@ -372,6 +392,7 @@ theorem phiSeries_one_mul_I_eq_integral (θ : ℝ) :
   refine intervalIntegral.integral_congr fun σ _ ↦ ?_
   simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_smul,
     ← Complex.exp_eq_exp_ℂ, Complex.real_smul, Complex.ofReal_mul]; congr 1; ring
+
 /-- Uniform bound `‖φ₁(iθ)‖ ≤ 1` along the imaginary axis (`θ : ℝ`). -/
 theorem norm_phiSeries_one_mul_I_le (θ : ℝ) :
     ‖NumericalAnalysis.phiSeries 1 (Complex.I * (θ : ℂ))‖ ≤ 1 := by
@@ -379,6 +400,7 @@ theorem norm_phiSeries_one_mul_I_le (θ : ℝ) :
   simpa using intervalIntegral.norm_integral_le_of_norm_le_const (C := 1)
     (f := fun σ : ℝ ↦ Complex.exp (Complex.I * ((θ * σ : ℝ) : ℂ))) (a := 0) (b := 1)
     fun σ _ ↦ by rw [_root_.mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I]
+
 /-- Oscillatory integral `phiSeries 2 (I * θ) = ∫ σ in 0..1, (1 - σ) * exp(I * (θ * σ))`. -/
 theorem phiSeries_two_mul_I_eq_integral (θ : ℝ) :
     NumericalAnalysis.phiSeries 2 (Complex.I * (θ : ℂ)) =
@@ -387,6 +409,7 @@ theorem phiSeries_two_mul_I_eq_integral (θ : ℝ) :
   refine intervalIntegral.integral_congr fun σ _ ↦ ?_
   simp only [pow_one, Nat.factorial_one, Nat.cast_one, div_one, ← Complex.exp_eq_exp_ℂ,
     Complex.real_smul, Complex.ofReal_mul]; congr 2; ring
+
 /-- Uniform bound `‖φ₂(iθ)‖ ≤ 1 / 2` along the imaginary axis (`θ : ℝ`). -/
 theorem norm_phiSeries_two_mul_I_le (θ : ℝ) :
     ‖NumericalAnalysis.phiSeries 2 (Complex.I * (θ : ℂ))‖ ≤ 1 / 2 := by
@@ -454,22 +477,27 @@ def phiDelta1 (L : Fin d → ℝ) (s : ℝ) (η : ℝ) :
 theorem phiDelta1_def (L : Fin d → ℝ) (s η : ℝ) (u : PeriodicBoxSobolev L s) :
     (phiDelta1 L s η u).coeff = fun k ↦
       NumericalAnalysis.phiSeries 1 (-Complex.I * ((η * freqSq L k : ℝ) : ℂ)) * u.coeff k := by rfl
+
 @[simp, grind =] theorem phiDelta1_coeff (L : Fin d → ℝ) (s η : ℝ) (u : PeriodicBoxSobolev L s)
     (k : Fin d → ℤ) : (phiDelta1 L s η u).coeff k =
       NumericalAnalysis.phiSeries 1 (-Complex.I * ((η * freqSq L k : ℝ) : ℂ)) * u.coeff k := by rfl
+
 /-- Contraction bound `‖φ₁(iηΔ) u‖ ≤ ‖u‖` on `PeriodicBoxSobolev L s`. -/
 theorem norm_phiDelta1_le (L : Fin d → ℝ) (s η : ℝ) (u : PeriodicBoxSobolev L s) :
     ‖phiDelta1 L s η u‖ ≤ ‖u‖ :=
   (norm_multiplierCLM_le L s s _ 1 zero_le_one
     (self_symbol_bound (norm_phiDelta1_sym_le L η)) u).trans_eq (one_mul ‖u‖)
+
 /-- Canonical Sobolev inclusions commute with `phiDelta1`. -/
 theorem inclusion_phiDelta1 (L : Fin d → ℝ) {t s : ℝ} (h : t ≤ s) (η : ℝ)
     (u : PeriodicBoxSobolev L s) :
     inclusion h (phiDelta1 L s η u) = phiDelta1 L t η (inclusion h u) := by ext k; simp
+
 /-- The free Schrödinger group `schrodinger` commutes with `phiDelta1`. -/
 theorem schrodinger_phiDelta1 (L : Fin d → ℝ) (s τ η : ℝ) (u : PeriodicBoxSobolev L s) :
     schrodinger L s τ (phiDelta1 L s η u) = phiDelta1 L s η (schrodinger L s τ u) := by
   ext k; simp [mul_left_comm]
+
 /-- Coordinate partial derivatives commute with `phiDelta1`. -/
 theorem partialDeriv_phiDelta1 (L : Fin d → ℝ) (j : Fin d) (s η : ℝ)
     (u : PeriodicBoxSobolev L (s + 1)) :
@@ -493,22 +521,27 @@ def phiDelta2 (L : Fin d → ℝ) (s : ℝ) (η : ℝ) :
 theorem phiDelta2_def (L : Fin d → ℝ) (s η : ℝ) (u : PeriodicBoxSobolev L s) :
     (phiDelta2 L s η u).coeff = fun k ↦
       NumericalAnalysis.phiSeries 2 (-Complex.I * ((η * freqSq L k : ℝ) : ℂ)) * u.coeff k := by rfl
+
 @[simp, grind =] theorem phiDelta2_coeff (L : Fin d → ℝ) (s η : ℝ) (u : PeriodicBoxSobolev L s)
     (k : Fin d → ℤ) : (phiDelta2 L s η u).coeff k =
       NumericalAnalysis.phiSeries 2 (-Complex.I * ((η * freqSq L k : ℝ) : ℂ)) * u.coeff k := by rfl
+
 /-- Sharp operator bound `‖φ₂(iηΔ) u‖ ≤ (1 / 2) * ‖u‖` on `PeriodicBoxSobolev L s`. -/
 theorem norm_phiDelta2_le (L : Fin d → ℝ) (s η : ℝ) (u : PeriodicBoxSobolev L s) :
     ‖phiDelta2 L s η u‖ ≤ (1 / 2) * ‖u‖ :=
   norm_multiplierCLM_le L s s _ (1 / 2) (by norm_num)
     (self_symbol_bound (norm_phiDelta2_sym_le L η)) u
+
 /-- Canonical Sobolev inclusions commute with `phiDelta2`. -/
 theorem inclusion_phiDelta2 (L : Fin d → ℝ) {t s : ℝ} (h : t ≤ s) (η : ℝ)
     (u : PeriodicBoxSobolev L s) :
     inclusion h (phiDelta2 L s η u) = phiDelta2 L t η (inclusion h u) := by ext k; simp
+
 /-- The free Schrödinger group `schrodinger` commutes with `phiDelta2`. -/
 theorem schrodinger_phiDelta2 (L : Fin d → ℝ) (s τ η : ℝ) (u : PeriodicBoxSobolev L s) :
     schrodinger L s τ (phiDelta2 L s η u) = phiDelta2 L s η (schrodinger L s τ u) := by
   ext k; simp [mul_left_comm]
+
 /-- Coordinate partial derivatives commute with `phiDelta2`. -/
 theorem partialDeriv_phiDelta2 (L : Fin d → ℝ) (j : Fin d) (s η : ℝ)
     (u : PeriodicBoxSobolev L (s + 1)) :
@@ -613,22 +646,27 @@ def phiAbsGrad1 (L : Fin d → ℝ) (s : ℝ) (η : ℝ) :
 theorem phiAbsGrad1_def (L : Fin d → ℝ) (s η : ℝ) (u : PeriodicBoxSobolev L s) :
     (phiAbsGrad1 L s η u).coeff = fun k ↦ NumericalAnalysis.phiSeries 1
       (Complex.I * ((η * Real.sqrt (freqSq L k) : ℝ) : ℂ)) * u.coeff k := by rfl
+
 @[simp, grind =] theorem phiAbsGrad1_coeff (L : Fin d → ℝ) (s η : ℝ) (u : PeriodicBoxSobolev L s)
     (k : Fin d → ℤ) : (phiAbsGrad1 L s η u).coeff k = NumericalAnalysis.phiSeries 1
       (Complex.I * ((η * Real.sqrt (freqSq L k) : ℝ) : ℂ)) * u.coeff k := by rfl
+
 /-- Contraction bound `‖φ₁(iη|∇|) u‖ ≤ ‖u‖` on `PeriodicBoxSobolev L s`. -/
 theorem norm_phiAbsGrad1_le (L : Fin d → ℝ) (s η : ℝ) (u : PeriodicBoxSobolev L s) :
     ‖phiAbsGrad1 L s η u‖ ≤ ‖u‖ :=
   (norm_multiplierCLM_le L s s _ 1 zero_le_one
     (self_symbol_bound fun _ ↦ norm_phiSeries_one_mul_I_le _) u).trans_eq (one_mul ‖u‖)
+
 /-- Canonical Sobolev inclusions commute with `phiAbsGrad1`. -/
 theorem inclusion_phiAbsGrad1 (L : Fin d → ℝ) {t s : ℝ} (h : t ≤ s) (η : ℝ)
     (u : PeriodicBoxSobolev L s) :
     inclusion h (phiAbsGrad1 L s η u) = phiAbsGrad1 L t η (inclusion h u) := by ext k; simp
+
 /-- The free Schrödinger group `schrodinger` commutes with `phiAbsGrad1`. -/
 theorem schrodinger_phiAbsGrad1 (L : Fin d → ℝ) (s τ η : ℝ) (u : PeriodicBoxSobolev L s) :
     schrodinger L s τ (phiAbsGrad1 L s η u) = phiAbsGrad1 L s η (schrodinger L s τ u) := by
   ext k; simp [mul_left_comm]
+
 /-- Coordinate partial derivatives commute with `phiAbsGrad1`. -/
 theorem partialDeriv_phiAbsGrad1 (L : Fin d → ℝ) (j : Fin d) (s η : ℝ)
     (u : PeriodicBoxSobolev L (s + 1)) :
@@ -649,6 +687,7 @@ private theorem two_pi_div_maxLen_sq_le_freqSq (L : Fin d → ℝ) {k : Fin d �
       (safeLen_pos (L j)) (le_maxLen L j)
   refine ⟨hLmax, (pow_le_pow_left₀ (by positivity) hfreq 2).trans ?_⟩
   rw [sq_abs, freqSq_def]; exact Finset.single_le_sum (fun i _ ↦ sq_nonneg _) (Finset.mem_univ j)
+
 private theorem mul_phiSeries_one_mul_I_eq {τ μ : ℝ} (hτ : τ ≠ 0) (hμ : μ ≠ 0) :
     (τ : ℂ) * NumericalAnalysis.phiSeries 1 (Complex.I * ((τ * μ : ℝ) : ℂ)) =
       (Complex.exp (Complex.I * ((τ * μ : ℝ) : ℂ)) - 1) / (Complex.I * (μ : ℂ)) := by
@@ -660,6 +699,7 @@ private theorem mul_phiSeries_one_mul_I_eq {τ μ : ℝ} (hτ : τ ≠ 0) (hμ :
   have hμC : (μ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hμ
   have hIC : Complex.I ≠ 0 := Complex.I_ne_zero
   push_cast; field_simp
+
 private theorem tauPhiAbsGrad1_symbol_bound (L : Fin d → ℝ) (s τ : ℝ) (k : Fin d → ℤ) :
     ‖(τ : ℂ) * NumericalAnalysis.phiSeries 1
         (Complex.I * ((τ * Real.sqrt (freqSq L k) : ℝ) : ℂ))‖ * normWeight L s k ≤
@@ -692,6 +732,7 @@ private theorem tauPhiAbsGrad1_symbol_bound (L : Fin d → ℝ) (s τ : ℝ) (k 
         refine mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (add_le_add_right ?_ 1)) zero_le_two
         rw [hμ_sq]; exact (one_div_le_one_div_of_le (pow_pos hbase_pos 2) hfreqSq).trans_eq
           (by field_simp [hLmax.ne', Real.pi_pos.ne'])
+
 /-- One-derivative smoothing operator `τ φ₁(iτ|∇|) : H^{s-1}(Ω) →L[ℂ] Hˢ(Ω)`, multiplying mode `k`
 by `(τ : ℂ) * phiSeries 1 (I * (τ * √(freqSq L k)))`. -/
 def tauPhiAbsGrad1 (L : Fin d → ℝ) (s : ℝ) (τ : ℝ) :
@@ -701,23 +742,28 @@ def tauPhiAbsGrad1 (L : Fin d → ℝ) (s : ℝ) (τ : ℝ) :
       (Complex.I * ((τ * Real.sqrt (freqSq L k) : ℝ) : ℂ)))
     (max |τ| (2 * Real.sqrt (1 + (maxLen L / (2 * Real.pi)) ^ 2)))
     ((abs_nonneg τ).trans (le_max_left _ _)) (tauPhiAbsGrad1_symbol_bound L s τ)
+
 theorem tauPhiAbsGrad1_def (L : Fin d → ℝ) (s τ : ℝ) (w : PeriodicBoxSobolev L (s - 1)) :
     (tauPhiAbsGrad1 L s τ w).coeff = fun k ↦ (τ : ℂ) * NumericalAnalysis.phiSeries 1
       (Complex.I * ((τ * Real.sqrt (freqSq L k) : ℝ) : ℂ)) * w.coeff k := by rfl
+
 @[simp, grind =] theorem tauPhiAbsGrad1_coeff (L : Fin d → ℝ) (s τ : ℝ)
     (w : PeriodicBoxSobolev L (s - 1)) (k : Fin d → ℤ) : (tauPhiAbsGrad1 L s τ w).coeff k =
       (τ : ℂ) * NumericalAnalysis.phiSeries 1
         (Complex.I * ((τ * Real.sqrt (freqSq L k) : ℝ) : ℂ)) * w.coeff k := by rfl
+
 /-- Compatibility of `tauPhiAbsGrad1` with `phiAbsGrad1` upon including `Hˢ → H^{s-1}`. -/
 theorem inclusion_tauPhiAbsGrad1 (L : Fin d → ℝ) (s τ : ℝ) (w : PeriodicBoxSobolev L (s - 1)) :
     inclusion (by linarith : s - 1 ≤ s) (tauPhiAbsGrad1 L s τ w) =
       (τ : ℂ) • phiAbsGrad1 L (s - 1) τ w := by ext k; simp [_root_.mul_assoc]
+
 /-- Uniform `H^{s-1} → Hˢ` smoothing bound for `tauPhiAbsGrad1` whenever `|τ| ≤ τ₀`. -/
 theorem norm_tauPhiAbsGrad1_le (L : Fin d → ℝ) (s : ℝ) {τ τ₀ : ℝ} (hτ : |τ| ≤ τ₀)
     (w : PeriodicBoxSobolev L (s - 1)) : ‖tauPhiAbsGrad1 L s τ w‖ ≤
       max τ₀ (2 * Real.sqrt (1 + (maxLen L / (2 * Real.pi)) ^ 2)) * ‖w‖ :=
   (norm_multiplierCLM_le L (s - 1) s _ _ _ (tauPhiAbsGrad1_symbol_bound L s τ) w).trans
     (mul_le_mul_of_nonneg_right (max_le_max_right _ hτ) (norm_nonneg w))
+
 private theorem sub_phiAbsGrad1_symbol_bound (L : Fin d → ℝ) (s τ : ℝ) (k : Fin d → ℤ) :
     ‖(1 : ℂ) - NumericalAnalysis.phiSeries 1
         (Complex.I * ((τ * Real.sqrt (freqSq L k) : ℝ) : ℂ))‖ * normWeight L s k ≤
@@ -728,6 +774,7 @@ private theorem sub_phiAbsGrad1_symbol_bound (L : Fin d → ℝ) (s τ : ℝ) (k
   rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
   exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (le_add_of_nonneg_left zero_le_one))
     (abs_nonneg τ)
+
 /-- First-order consistency bound `‖(I - φ₁(iτ|∇|)) w‖_{Hˢ} ≤ |τ| * ‖w‖_{H^{s+1}}`. -/
 theorem norm_sub_phiAbsGrad1_le (L : Fin d → ℝ) (s τ : ℝ) (w : PeriodicBoxSobolev L (s + 1)) :
     ‖inclusion (by linarith : s ≤ s + 1) w -

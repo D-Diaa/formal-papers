@@ -352,7 +352,9 @@ private def sqApproxNet (a₀ δ d₂ s₀ : ℝ) : ANN :=
   ANN.mk 1 1 (ANNChain.cons L₁ (ANNChain.single L₂))
 
 private lemma inDim_sqApproxNet (a₀ δ d₂ s₀ : ℝ) : (sqApproxNet a₀ δ d₂ s₀).inDim = 1 := rfl
+
 private lemma outDim_sqApproxNet (a₀ δ d₂ s₀ : ℝ) : (sqApproxNet a₀ δ d₂ s₀).outDim = 1 := rfl
+
 private lemma length_sqApproxNet (a₀ δ d₂ s₀ : ℝ) : (sqApproxNet a₀ δ d₂ s₀).length = 2 := rfl
 
 private lemma hasPosDims_sqApproxNet (a₀ δ d₂ s₀ : ℝ) : (sqApproxNet a₀ δ d₂ s₀).HasPosDims := by

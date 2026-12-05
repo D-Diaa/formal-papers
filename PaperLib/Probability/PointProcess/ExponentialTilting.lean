@@ -67,38 +67,46 @@ variable {Ω X : Type*} [MeasurableSpace X]
 /-- Potential-tilted intensity measure `Λ^{\langle g \rangle}` with density `x ↦ exp(-g x)`. -/
 def potentialTiltedIntensity (Λ : Measure X) (g : X → ℝ≥0∞) : Measure X :=
   Λ.withDensity (fun x ↦ (ENNReal.expNeg (g x) : ℝ≥0∞))
+
 /-- Defining equation for `ProbabilityTheory.potentialTiltedIntensity`. -/
 theorem potentialTiltedIntensity_def (Λ : Measure X) (g : X → ℝ≥0∞) :
     potentialTiltedIntensity Λ g = Λ.withDensity (fun x ↦ (ENNReal.expNeg (g x) : ℝ≥0∞)) := (rfl)
+
 /-- Set evaluation of `potentialTiltedIntensity Λ g` on a measurable set `B`. -/
 @[simp, grind =] theorem potentialTiltedIntensity_apply (Λ : Measure X) (g : X → ℝ≥0∞) {B : Set X}
     (hB : MeasurableSet B) :
     potentialTiltedIntensity Λ g B = ∫⁻ x in B, (ENNReal.expNeg (g x) : ℝ≥0∞) ∂Λ :=
   withDensity_apply _ hB
+
 /-- Zero potential leaves the intensity measure `Λ` unchanged. -/
 @[simp, grind =] theorem potentialTiltedIntensity_zero (Λ : Measure X) :
     potentialTiltedIntensity Λ 0 = Λ := by ext B hB; simp [hB]
+
 /-- Potential tilting preserves the zero intensity measure. -/
 @[simp, grind =] theorem potentialTiltedIntensity_zero_measure (g : X → ℝ≥0∞) :
     potentialTiltedIntensity (0 : Measure X) g = 0 := by simp [potentialTiltedIntensity_def]
+
 /-- Lebesgue integration against `potentialTiltedIntensity Λ g` for measurable `g, f : X → ℝ≥0∞`. -/
 theorem lintegral_potentialTiltedIntensity (Λ : Measure X) {g f : X → ℝ≥0∞}
     (hg : Measurable g) (hf : Measurable f) :
     ∫⁻ x, f x ∂potentialTiltedIntensity Λ g = ∫⁻ x, (ENNReal.expNeg (g x) : ℝ≥0∞) * f x ∂Λ :=
   lintegral_withDensity_eq_lintegral_mul Λ
     (measurable_coe_nnreal_ennreal.comp (ENNReal.measurable_expNeg.comp hg)) hf
+
 /-- Potential-tilted likelihood weight `W_g(ω)`, equal to
 `exp(∫⁻ (1 - exp(-g)) ∂Λ) * exp(-∫⁻ g ∂N ω)` when `∫⁻ (1 - exp(-g)) ∂Λ ≠ ⊤`, and `0` otherwise. -/
 def potentialTiltedWeight (N : Ω → Measure X) (Λ : Measure X) (g : X → ℝ≥0∞) (ω : Ω) : ℝ≥0∞ :=
   if (∫⁻ x, (1 - (ENNReal.expNeg (g x) : ℝ≥0∞)) ∂Λ) = ⊤ then 0
   else ENNReal.ofReal (Real.exp (∫⁻ x, (1 - (ENNReal.expNeg (g x) : ℝ≥0∞)) ∂Λ).toReal) *
     (ENNReal.expNeg (∫⁻ x, g x ∂N ω) : ℝ≥0∞)
+
 /-- Defining equation for `ProbabilityTheory.potentialTiltedWeight`. -/
 theorem potentialTiltedWeight_def (N : Ω → Measure X) (Λ : Measure X) (g : X → ℝ≥0∞) :
     potentialTiltedWeight N Λ g = fun ω ↦
       if (∫⁻ x, (1 - (ENNReal.expNeg (g x) : ℝ≥0∞)) ∂Λ) = ⊤ then 0
       else ENNReal.ofReal (Real.exp (∫⁻ x, (1 - (ENNReal.expNeg (g x) : ℝ≥0∞)) ∂Λ).toReal) *
         (ENNReal.expNeg (∫⁻ x, g x ∂N ω) : ℝ≥0∞) := (rfl)
+
 /-- Pointwise evaluation of `potentialTiltedWeight N Λ g` at `ω : Ω`. -/
 @[simp, grind =] theorem potentialTiltedWeight_apply (N : Ω → Measure X) (Λ : Measure X)
     (g : X → ℝ≥0∞) (ω : Ω) :
@@ -106,6 +114,7 @@ theorem potentialTiltedWeight_def (N : Ω → Measure X) (Λ : Measure X) (g : X
       if (∫⁻ x, (1 - (ENNReal.expNeg (g x) : ℝ≥0∞)) ∂Λ) = ⊤ then 0
       else ENNReal.ofReal (Real.exp (∫⁻ x, (1 - (ENNReal.expNeg (g x) : ℝ≥0∞)) ∂Λ).toReal) *
         (ENNReal.expNeg (∫⁻ x, g x ∂N ω) : ℝ≥0∞) := (rfl)
+
 /-- Explicit evaluation of `potentialTiltedWeight` when the normalization integral is finite. -/
 theorem potentialTiltedWeight_of_ne_top (N : Ω → Measure X) {Λ : Measure X} {g : X → ℝ≥0∞}
     (hg_fin : (∫⁻ x, (1 - (ENNReal.expNeg (g x) : ℝ≥0∞)) ∂Λ) ≠ ⊤) (ω : Ω) :
@@ -113,13 +122,16 @@ theorem potentialTiltedWeight_of_ne_top (N : Ω → Measure X) {Λ : Measure X} 
       ENNReal.ofReal (Real.exp (∫⁻ x, (1 - (ENNReal.expNeg (g x) : ℝ≥0∞)) ∂Λ).toReal) *
         (ENNReal.expNeg (∫⁻ x, g x ∂N ω) : ℝ≥0∞) := by
   rw [potentialTiltedWeight_apply, ite_eq_right_iff.mpr fun h ↦ False.elim (hg_fin h)]
+
 /-- Explicit evaluation of `potentialTiltedWeight` when the normalization integral is infinite. -/
 theorem potentialTiltedWeight_of_eq_top (N : Ω → Measure X) {Λ : Measure X} {g : X → ℝ≥0∞}
     (hg_top : (∫⁻ x, (1 - (ENNReal.expNeg (g x) : ℝ≥0∞)) ∂Λ) = ⊤) (ω : Ω) :
     potentialTiltedWeight N Λ g ω = 0 := by simp [hg_top]
+
 /-- Zero potential gives constant likelihood weight `1`. -/
 @[simp, grind =] theorem potentialTiltedWeight_zero (N : Ω → Measure X) (Λ : Measure X) :
     potentialTiltedWeight N Λ 0 = 1 := by ext ω; simp
+
 /-- Void-conditioning specialization of `potentialTiltedWeight` at `A.indicator (fun _ ↦ ⊤)`. -/
 theorem potentialTiltedWeight_indicator_top (N : Ω → Measure X) (Λ : Measure X)
     {A : Set X} (hA : MeasurableSet A) (hA_fin : Λ A ≠ ⊤) (ω : Ω) :
@@ -131,6 +143,7 @@ theorem potentialTiltedWeight_indicator_top (N : Ω → Measure X) (Λ : Measure
     ite_eq_right_iff.mpr fun h ↦ False.elim (hA_fin h), lintegral_indicator_const hA,
     ← measureReal_def]
   by_cases h0 : N ω A = 0 <;> simp [h0]
+
 /-- Tilting `Λ` by `A.indicator (fun _ ↦ ⊤)` restricts `Λ` to `Aᶜ`. -/
 theorem potentialTiltedIntensity_indicator_top (Λ : Measure X) {A : Set X} (hA : MeasurableSet A) :
     potentialTiltedIntensity Λ (A.indicator fun _ ↦ (⊤ : ℝ≥0∞)) = Λ.restrict Aᶜ := by
@@ -148,25 +161,31 @@ variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
   · exact funext (potentialTiltedWeight_of_eq_top N htop) ▸ measurable_const
   · exact funext (potentialTiltedWeight_of_ne_top N htop) ▸
       measurable_const.mul (Measure.measurable_expNeg_lintegral hN hg)
+
 /-- Potential-tilted sample-space measure `P.withDensity (potentialTiltedWeight N Λ g)`. -/
 def potentialTiltedMeasure (P : Measure Ω) (N : Ω → Measure X) (Λ : Measure X)
     (g : X → ℝ≥0∞) : Measure Ω := P.withDensity (potentialTiltedWeight N Λ g)
+
 /-- Defining equation for `ProbabilityTheory.potentialTiltedMeasure`. -/
 theorem potentialTiltedMeasure_def (P : Measure Ω) (N : Ω → Measure X) (Λ : Measure X)
     (g : X → ℝ≥0∞) :
     potentialTiltedMeasure P N Λ g = P.withDensity (potentialTiltedWeight N Λ g) := (rfl)
+
 /-- Set evaluation of `potentialTiltedMeasure P N Λ g` on a measurable event `E`. -/
 @[simp, grind =] theorem potentialTiltedMeasure_apply (P : Measure Ω) (N : Ω → Measure X)
     (Λ : Measure X) (g : X → ℝ≥0∞) {E : Set Ω} (hE : MeasurableSet E) :
     potentialTiltedMeasure P N Λ g E = ∫⁻ ω in E, potentialTiltedWeight N Λ g ω ∂P :=
   withDensity_apply _ hE
+
 /-- Zero potential leaves the sample-space measure `P` unchanged. -/
 @[simp, grind =] theorem potentialTiltedMeasure_zero (P : Measure Ω) (N : Ω → Measure X)
     (Λ : Measure X) : potentialTiltedMeasure P N Λ 0 = P := by ext E hE; simp [hE]
+
 /-- Potential tilting preserves the zero sample-space measure. -/
 @[simp, grind =] theorem potentialTiltedMeasure_zero_measure (N : Ω → Measure X) (Λ : Measure X)
     (g : X → ℝ≥0∞) : potentialTiltedMeasure (0 : Measure Ω) N Λ g = 0 := by
   simp [potentialTiltedMeasure_def]
+
 /-- Void-conditioning specialization of `potentialTiltedMeasure` as a scaled restriction. -/
 theorem potentialTiltedMeasure_indicator_top_eq_smul_restrict
     (P : Measure Ω) {N : Ω → Measure X} (hN : Measurable N) (Λ : Measure X)
@@ -188,41 +207,52 @@ variable {Ω X : Type*} [MeasurableSpace X]
 /-- Set-tilted intensity measure `Λ^{a, A}` with density `x ↦ exp(-a * 1_A(x))` for any `a : ℝ`. -/
 def poissonTiltedIntensity (Λ : Measure X) (a : ℝ) (A : Set X) : Measure X :=
   Λ.withDensity (fun x ↦ ENNReal.ofReal (Real.exp (-a * A.indicator 1 x)))
+
 /-- Defining equation for `ProbabilityTheory.poissonTiltedIntensity`. -/
 theorem poissonTiltedIntensity_def (Λ : Measure X) (a : ℝ) (A : Set X) :
     poissonTiltedIntensity Λ a A =
       Λ.withDensity (fun x ↦ ENNReal.ofReal (Real.exp (-a * A.indicator 1 x))) := (rfl)
+
 /-- Set evaluation of `poissonTiltedIntensity Λ a A` on a measurable set `B`. -/
 @[simp, grind =] theorem poissonTiltedIntensity_apply (Λ : Measure X) (a : ℝ) (A : Set X)
     {B : Set X} (hB : MeasurableSet B) : poissonTiltedIntensity Λ a A B =
       ∫⁻ x in B, ENNReal.ofReal (Real.exp (-a * A.indicator 1 x)) ∂Λ := withDensity_apply _ hB
+
 /-- Zero tilt parameter `a = 0` leaves the intensity measure `Λ` unchanged. -/
 @[simp, grind =] theorem poissonTiltedIntensity_zero (Λ : Measure X) (A : Set X) :
     poissonTiltedIntensity Λ 0 A = Λ := by ext B hB; simp [hB]
+
 /-- Tilting on the empty window `∅` leaves the intensity measure `Λ` unchanged. -/
 @[simp, grind =] theorem poissonTiltedIntensity_empty (Λ : Measure X) (a : ℝ) :
     poissonTiltedIntensity Λ a ∅ = Λ := by ext B hB; simp [hB]
+
 /-- Set-tilted Radon–Nikodym density
 `Z_{a, A}(ω) = exp((∫ x, (1 - exp(-(a * 1_A(x)))) ∂Λ) - a * (N ω).real A)` on `Ω`. -/
 def poissonTiltedDensity (N : Ω → Measure X) (Λ : Measure X) (a : ℝ) (A : Set X) (ω : Ω) : ℝ :=
   Real.exp ((∫ x, (1 - Real.exp (-(a * A.indicator 1 x))) ∂Λ) - a * (N ω).real A)
+
 /-- Defining equation for `ProbabilityTheory.poissonTiltedDensity`. -/
 theorem poissonTiltedDensity_def (N : Ω → Measure X) (Λ : Measure X) (a : ℝ) (A : Set X) :
     poissonTiltedDensity N Λ a A = fun ω ↦
       Real.exp ((∫ x, (1 - Real.exp (-(a * A.indicator 1 x))) ∂Λ) - a * (N ω).real A) := (rfl)
+
 /-- Pointwise evaluation of `poissonTiltedDensity N Λ a A` at `ω : Ω`. -/
 @[simp, grind =] theorem poissonTiltedDensity_apply (N : Ω → Measure X) (Λ : Measure X) (a : ℝ)
     (A : Set X) (ω : Ω) : poissonTiltedDensity N Λ a A ω =
       Real.exp ((∫ x, (1 - Real.exp (-(a * A.indicator 1 x))) ∂Λ) - a * (N ω).real A) := (rfl)
+
 /-- `poissonTiltedDensity N Λ a A ω` is strictly positive for all `ω : Ω` and all `a : ℝ`. -/
 theorem poissonTiltedDensity_pos (N : Ω → Measure X) (Λ : Measure X) (a : ℝ) (A : Set X) (ω : Ω) :
     0 < poissonTiltedDensity N Λ a A ω := Real.exp_pos _
+
 /-- Zero tilt parameter `a = 0` gives constant Radon–Nikodym density `1`. -/
 @[simp, grind =] theorem poissonTiltedDensity_zero (N : Ω → Measure X) (Λ : Measure X) (A : Set X) :
     poissonTiltedDensity N Λ 0 A = 1 := by ext ω; simp
+
 /-- Tilting on the empty window `∅` gives constant Radon–Nikodym density `1`. -/
 @[simp, grind =] theorem poissonTiltedDensity_empty (N : Ω → Measure X) (Λ : Measure X) (a : ℝ) :
     poissonTiltedDensity N Λ a ∅ = 1 := by ext ω; simp
+
 /-- Explicit evaluation of `poissonTiltedDensity` on measurable `A` via `(1 - exp(-a)) * Λ.real A`
 (representing the convergent normalization integral when `Λ A ≠ ⊤`). -/
 theorem poissonTiltedDensity_eq_of_lt_top (N : Ω → Measure X) {Λ : Measure X} (a : ℝ)
@@ -232,6 +262,7 @@ theorem poissonTiltedDensity_eq_of_lt_top (N : Ω → Measure X) {Λ : Measure X
   have hpt : (fun x ↦ 1 - Real.exp (-(a * A.indicator 1 x))) =
       A.indicator (fun _ ↦ 1 - Real.exp (-a)) := by ext x; by_cases hx : x ∈ A <;> simp [hx]
   rw [poissonTiltedDensity_apply, hpt, integral_indicator_const _ hA, smul_eq_mul, mul_comm]
+
 /-- Bochner integration against `poissonTiltedIntensity Λ a A` for `a : ℝ` and measurable `A`. -/
 theorem integral_poissonTiltedIntensity {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (Λ : Measure X) (a : ℝ) {A : Set X} (hA : MeasurableSet A) (f : X → E) :
@@ -242,6 +273,7 @@ theorem integral_poissonTiltedIntensity {E : Type*} [NormedAddCommGroup E] [Norm
     integral_withDensity_eq_integral_toReal_smul hmeas (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   exact integral_congr_ae (ae_of_all _ fun x ↦ by
     dsimp only; rw [ENNReal.toReal_ofReal (Real.exp_nonneg _)])
+
 /-- For **all** `a : ℝ` (both `a ≥ 0` and `a < 0`), `f : X → E` is integrable against
 `poissonTiltedIntensity Λ a A` iff `Λ`-integrable. -/
 theorem integrable_poissonTiltedIntensity_iff {E : Type*} [NormedAddCommGroup E]
@@ -284,6 +316,7 @@ theorem integrable_poissonTiltedIntensity_iff {E : Type*} [NormedAddCommGroup E]
     rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) ENNReal.toReal_nonneg),
       ENNReal.toReal_ofReal (Real.exp_nonneg _), mul_comm]
     exact mul_le_mul_of_nonneg_right (by by_cases hx : x ∈ A <;> simp [hx]) (norm_nonneg _)
+
 /-- Finiteness of measurable sets is preserved in both directions by `poissonTiltedIntensity`. -/
 theorem poissonTiltedIntensity_ne_top_iff {Λ : Measure X} {a : ℝ} {A B : Set X}
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
@@ -302,24 +335,30 @@ variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
 def poissonTiltedProb (P : Measure Ω) (N : Ω → Measure X) (Λ : Measure X)
     (a : ℝ) (A : Set X) : Measure Ω :=
   P.withDensity (fun ω ↦ ENNReal.ofReal (poissonTiltedDensity N Λ a A ω))
+
 /-- Defining equation for `ProbabilityTheory.poissonTiltedProb`. -/
 theorem poissonTiltedProb_def (P : Measure Ω) (N : Ω → Measure X) (Λ : Measure X)
     (a : ℝ) (A : Set X) : poissonTiltedProb P N Λ a A =
       P.withDensity (fun ω ↦ ENNReal.ofReal (poissonTiltedDensity N Λ a A ω)) := (rfl)
+
 /-- Set evaluation of `poissonTiltedProb P N Λ a A` on a measurable event `E`. -/
 @[simp, grind =] theorem poissonTiltedProb_apply (P : Measure Ω) (N : Ω → Measure X) (Λ : Measure X)
     (a : ℝ) (A : Set X) {E : Set Ω} (hE : MeasurableSet E) : poissonTiltedProb P N Λ a A E =
       ∫⁻ ω in E, ENNReal.ofReal (poissonTiltedDensity N Λ a A ω) ∂P := withDensity_apply _ hE
+
 /-- Zero tilt parameter `a = 0` leaves the sample-space measure `P` unchanged. -/
 @[simp, grind =] theorem poissonTiltedProb_zero (P : Measure Ω) (N : Ω → Measure X) (Λ : Measure X)
     (A : Set X) : poissonTiltedProb P N Λ 0 A = P := by ext E hE; simp [hE]
+
 /-- Tilting on the empty window `∅` leaves the sample-space measure `P` unchanged. -/
 @[simp, grind =] theorem poissonTiltedProb_empty (P : Measure Ω) (N : Ω → Measure X) (Λ : Measure X)
     (a : ℝ) : poissonTiltedProb P N Λ a ∅ = P := by ext E hE; simp [hE]
+
 /-- Measurability of `poissonTiltedDensity N Λ a A` whenever `ω ↦ (N ω).real A` is measurable. -/
 @[fun_prop] theorem measurable_poissonTiltedDensity {N : Ω → Measure X} {Λ : Measure X} {a : ℝ}
     {A : Set X} (hA_meas : Measurable fun ω ↦ (N ω).real A) :
     Measurable (poissonTiltedDensity N Λ a A) := (measurable_const.sub (hA_meas.const_mul a)).exp
+
 /-- Mutual absolute continuity of `poissonTiltedProb P N Λ a A` and `P` for all `a : ℝ`. -/
 theorem ae_poissonTiltedProb_iff {P : Measure Ω} {N : Ω → Measure X} {Λ : Measure X}
     {a : ℝ} {A : Set X} (hA_meas : Measurable fun ω ↦ (N ω).real A) {p : Ω → Prop} :
@@ -348,17 +387,20 @@ private lemma one_sub_expNeg_add (a b : ℝ≥0∞) :
   exact congrArg ENNReal.ofNNReal <| NNReal.eq <| by
     simp only [NNReal.coe_add, NNReal.coe_mul, NNReal.coe_sub ha1, NNReal.coe_sub hb1,
       NNReal.coe_sub (hab.trans ha1), NNReal.coe_one]; ring
+
 private lemma ofReal_exp_real_mul_expNeg (x : ℝ≥0) :
     ENNReal.ofReal (Real.exp x) * ((Real.exp (-(x : ℝ))).toNNReal : ℝ≥0∞) = 1 := by
   change ((Real.exp x).toNNReal : ℝ≥0∞) * ((Real.exp (-(x : ℝ))).toNNReal : ℝ≥0∞) = 1
   rw [← ENNReal.coe_mul, ← Real.toNNReal_mul (Real.exp_nonneg _), ← Real.exp_add,
     add_neg_cancel, Real.exp_zero, Real.toNNReal_one, ENNReal.coe_one]
+
 private lemma ofReal_exp_toReal_mul_expNeg_add {c r : ℝ≥0∞} (hc : c ≠ ⊤) :
     ENNReal.ofReal (Real.exp c.toReal) * (ENNReal.expNeg (c + r) : ℝ≥0∞) =
       (ENNReal.expNeg r : ℝ≥0∞) := by
   lift c to ℝ≥0 using hc
   rw [ENNReal.expNeg_add, ENNReal.coe_mul, ← mul_assoc, ENNReal.coe_toReal, ENNReal.expNeg_coe,
     ofReal_exp_real_mul_expNeg, one_mul]
+
 /-- **Laplace functional of an extended potential-tilted Poisson random measure** (without
 `[SigmaFinite Λ]`): when `∫⁻ x, (1 - expNeg (g x)) ∂Λ ≠ ⊤`, the Laplace functional of `N` under
 `potentialTiltedMeasure P N Λ g` matches that of `potentialTiltedIntensity Λ g`. -/
@@ -387,6 +429,7 @@ theorem IsPoissonRandomMeasure.laplaceFunctional_potentialTiltedMeasure
   simp_rw [Pi.add_apply, one_sub_expNeg_add]
   rw [lintegral_add_left hm1, ← lintegral_potentialTiltedIntensity Λ hg hm2]
   exact ofReal_exp_toReal_mul_expNeg_add hg_fin
+
 /-- Under `∫⁻ x, (1 - expNeg (g x)) ∂Λ ≠ ⊤`, `potentialTiltedMeasure P N Λ g` is a probability
 measure on `Ω`. -/
 theorem IsPoissonRandomMeasure.isProbabilityMeasure_potentialTiltedMeasure
@@ -396,6 +439,7 @@ theorem IsPoissonRandomMeasure.isProbabilityMeasure_potentialTiltedMeasure
   constructor
   rw [← Measure.laplaceFunctional_zero_test (potentialTiltedMeasure P N Λ g) N,
     h.laplaceFunctional_potentialTiltedMeasure hg hg_fin (f := 0) measurable_const]; simp
+
 /-- **Closure of Poisson random measures under extended nonnegative potential tilting** (without
 `[SigmaFinite Λ]`): if `g : X → ℝ≥0∞` is measurable and `∫⁻ x, (1 - expNeg (g x)) ∂Λ ≠ ⊤`, then `N`
 under `potentialTiltedMeasure P N Λ g` is Poisson with intensity `potentialTiltedIntensity Λ g`. -/
@@ -405,6 +449,7 @@ theorem IsPoissonRandomMeasure.potentialTilted
     IsPoissonRandomMeasure (potentialTiltedMeasure P N Λ g) N (potentialTiltedIntensity Λ g) :=
   isPoissonRandomMeasure_of_laplaceFunctional h.measurable
     fun _ hf ↦ h.laplaceFunctional_potentialTiltedMeasure hg hg_fin hf
+
 private lemma lintegral_one_sub_expNeg_ofReal_ne_top {φ : X → ℝ} (hφ : Measurable φ)
     (hφ0 : ∀ x, 0 ≤ φ x) (hφ_int : Integrable (fun x ↦ min ‖φ x‖ 1) Λ) :
     (∫⁻ x, (1 - (ENNReal.expNeg (ENNReal.ofReal (φ x)) : ℝ≥0∞)) ∂Λ) ≠ ⊤ := by
@@ -416,6 +461,7 @@ private lemma lintegral_one_sub_expNeg_ofReal_ne_top {φ : X → ℝ} (hφ : Mea
   change 1 - (ENNReal.expNeg (Real.toNNReal (φ x) : ℝ≥0∞) : ℝ≥0∞) = _
   rw [ENNReal.expNeg_coe, ENNReal.ofReal_sub _ (Real.exp_nonneg _), ENNReal.ofReal_one]
   simp [Real.coe_toNNReal (φ x) (hφ0 x), ENNReal.ofReal]
+
 /-- **Kingman-potential specialization (probability measure)** under `0 ≤ φ x` and
 `Integrable (fun x ↦ min ‖φ x‖ 1) Λ`. -/
 theorem IsPoissonRandomMeasure.isProbabilityMeasure_potentialTiltedMeasure_ofReal
@@ -424,6 +470,7 @@ theorem IsPoissonRandomMeasure.isProbabilityMeasure_potentialTiltedMeasure_ofRea
     IsProbabilityMeasure (potentialTiltedMeasure P N Λ (fun x ↦ ENNReal.ofReal (φ x))) :=
   h.isProbabilityMeasure_potentialTiltedMeasure hφ.ennreal_ofReal
     (lintegral_one_sub_expNeg_ofReal_ne_top hφ hφ0 hφ_int)
+
 /-- **Kingman-potential specialization (Poisson closure)**: tilting by `x ↦ ENNReal.ofReal (φ x)`
 under `0 ≤ φ x` and `Integrable (fun x ↦ min ‖φ x‖ 1) Λ` yields intensity `e^{-φ(x)} Λ(dx)`. -/
 theorem IsPoissonRandomMeasure.potentialTilted_ofReal
@@ -440,11 +487,13 @@ theorem IsPoissonRandomMeasure.potentialTilted_ofReal
     change (ENNReal.expNeg (Real.toNNReal (φ x) : ℝ≥0∞) : ℝ≥0∞) = _
     rw [ENNReal.expNeg_coe, Real.coe_toNNReal (φ x) (hφ0 x), ENNReal.ofReal]
   exact hInt ▸ htilt
+
 /-- Void event probability `P {ω | N ω A = 0} = ENNReal.expNeg (Λ A)` for measurable `A`. -/
 theorem IsPoissonRandomMeasure.measure_void_eq_expNeg
     (h : IsPoissonRandomMeasure P N Λ) {A : Set X} (hA : MeasurableSet A) :
     P {ω | N ω A = 0} = (ENNReal.expNeg (Λ A) : ℝ≥0∞) := by
   rw [← Measure.voidProb_def, h.voidProb_eq hA]
+
 /-- **Identification of `∞`-indicator tilting with conditional probability `P[|{ω | N ω A = 0}]`**
 when `A` is measurable with `Λ A ≠ ⊤`. -/
 theorem IsPoissonRandomMeasure.potentialTiltedMeasure_indicator_top_eq_cond
@@ -456,6 +505,7 @@ theorem IsPoissonRandomMeasure.potentialTiltedMeasure_indicator_top_eq_cond
   rw [measureReal_def, ← ENNReal.coe_toNNReal_eq_toReal,
     (ENNReal.coe_toNNReal hA_fin).symm, ENNReal.expNeg_coe]
   exact ofReal_exp_real_mul_expNeg (Λ A).toNNReal
+
 /-- For any measurable `A` with `Λ A ≠ ⊤`, `P[|{ω | N ω A = 0}]` is a probability measure. -/
 theorem IsPoissonRandomMeasure.isProbabilityMeasure_cond_void
     (h : IsPoissonRandomMeasure P N Λ) {A : Set X} (hA : MeasurableSet A) (hA_fin : Λ A ≠ ⊤) :
@@ -463,6 +513,7 @@ theorem IsPoissonRandomMeasure.isProbabilityMeasure_cond_void
   let := h.isProbabilityMeasure
   exact cond_isProbabilityMeasure ((h.measure_void_eq_expNeg hA).symm ▸
     ENNReal.coe_ne_zero.mpr (ENNReal.expNeg_eq_zero_iff.not.mpr hA_fin))
+
 /-- **Closure of Poisson random measures under void conditioning** (without `[SigmaFinite Λ]`):
 conditioning `P` on `{ω | N ω A = 0}` when `Λ A ≠ ⊤` yields intensity `Λ.restrict Aᶜ`. -/
 theorem IsPoissonRandomMeasure.cond_void
@@ -485,6 +536,7 @@ private lemma measurable_exp_neg_mass_mul_expNeg (a : ℝ) {f : X → ℝ≥0∞
   (((ENNReal.measurable_toReal.comp
     (Measure.measurable_coe (MeasurableSet.univ : MeasurableSet (univ : Set X)))).const_mul
     (-a)).exp.ennreal_ofReal).mul (Measure.measurable_expNeg_lintegral measurable_id hf)
+
 private lemma lintegral_exp_neg_mass_finitePoissonLaw
     (r : ℝ≥0) (Q : Measure X) [IsProbabilityMeasure Q] (a : ℝ) {f : X → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ ξ, ENNReal.ofReal (Real.exp (-a * ξ.real univ)) *
@@ -545,6 +597,7 @@ private lemma lintegral_exp_neg_mass_finitePoissonLaw
   rw [ENNReal.coe_toNNReal_eq_toReal, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (Real.exp_nonneg _), ENNReal.toReal_mul, ENNReal.coe_toReal,
     ENNReal.toReal_sub_of_le hb ENNReal.one_ne_top, ENNReal.toReal_one]; ring
+
 private lemma lintegral_exp_neg_measureReal_restrict
     (h : IsPoissonRandomMeasure P N Λ) (a : ℝ) {A : Set X} (hA : MeasurableSet A)
     (hA_fin : Λ A ≠ ⊤) {f : X → ℝ≥0∞} (hf : Measurable f) :
@@ -583,11 +636,13 @@ private lemma lintegral_exp_neg_measureReal_restrict
   rw [← heq]
   simpa only [μ, measureReal_def, Measure.restrict_apply MeasurableSet.univ, univ_inter]
     using hmap.symm
+
 /-- Measurability of `ω ↦ (N ω).real B` for any Poisson random measure `N` and measurable `B`. -/
 theorem IsPoissonRandomMeasure.measurable_measureReal
     (h : IsPoissonRandomMeasure P N Λ) {B : Set X} (hB : MeasurableSet B) :
     Measurable fun ω ↦ (N ω).real B :=
   ENNReal.measurable_toReal.comp ((Measure.measurable_coe hB).comp h.measurable)
+
 /-- **All-sign exponential moment of a finite-intensity set count**: for **all** `a : ℝ` (both
 `a ≥ 0` and `a < 0`) and measurable `A` with `Λ A ≠ ⊤`, `ω ↦ exp(-a * (N ω).real A)` is
 `P`-integrable. -/
@@ -602,6 +657,7 @@ theorem IsPoissonRandomMeasure.integrable_exp_neg_mul_measureReal
   simp only [lintegral_const, zero_mul, ENNReal.expNeg_zero, ENNReal.coe_one, mul_one, tsub_self,
     mul_zero] at hlin
   exact hlin ▸ ENNReal.ofReal_lt_top
+
 /-- **All-sign moment-generating / Laplace transform of a finite-intensity set count**: for **all**
 `a : ℝ` (both `a ≥ 0` and `a < 0`) and measurable `A` with `Λ A ≠ ⊤`,
 `∫ ω, exp(-a * (N ω).real A) ∂P = exp(-(1 - exp(-a)) * Λ.real A)`. -/
@@ -618,6 +674,7 @@ theorem IsPoissonRandomMeasure.integral_exp_neg_mul_measureReal
   have htr := congrArg ENNReal.toReal hlin
   rwa [ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ Real.exp_nonneg _),
     ENNReal.toReal_ofReal (Real.exp_nonneg _)] at htr
+
 /-- Integrability of `poissonTiltedDensity N Λ a A` under `P` for all `a : ℝ` when `Λ A ≠ ⊤`. -/
 theorem IsPoissonRandomMeasure.integrable_poissonTiltedDensity
     (h : IsPoissonRandomMeasure P N Λ) (a : ℝ) {A : Set X}
@@ -627,6 +684,7 @@ theorem IsPoissonRandomMeasure.integrable_poissonTiltedDensity
       fun ω ↦ Real.exp ((1 - Real.exp (-a)) * Λ.real A) * Real.exp (-a * (N ω).real A) := by
     ext ω; rw [poissonTiltedDensity_eq_of_lt_top N a hA ω, sub_eq_add_neg, Real.exp_add, neg_mul]
   exact heq ▸ (h.integrable_exp_neg_mul_measureReal a hA hA_fin).const_mul _
+
 /-- **Normalization of the all-sign set-tilted Radon–Nikodym density**: for **all** `a : ℝ` and
 measurable `A` with `Λ A ≠ ⊤`, `∫ ω, poissonTiltedDensity N Λ a A ω ∂P = 1`. -/
 theorem IsPoissonRandomMeasure.integral_poissonTiltedDensity_eq_one
@@ -639,6 +697,7 @@ theorem IsPoissonRandomMeasure.integral_poissonTiltedDensity_eq_one
   rw [heq, integral_const_mul, h.integral_exp_neg_mul_measureReal a hA hA_fin, ← Real.exp_add,
     show (1 - Real.exp (-a)) * Λ.real A + -(1 - Real.exp (-a)) * Λ.real A = 0 by ring,
     Real.exp_zero]
+
 /-- For **all** `a : ℝ` and measurable `A` with `Λ A ≠ ⊤`, `poissonTiltedProb P N Λ a A` is a
 probability measure on `Ω`. -/
 theorem IsPoissonRandomMeasure.isProbabilityMeasure_poissonTiltedProb
@@ -650,11 +709,13 @@ theorem IsPoissonRandomMeasure.isProbabilityMeasure_poissonTiltedProb
     ← ofReal_integral_eq_lintegral_ofReal (h.integrable_poissonTiltedDensity a hA hA_fin)
       (ae_of_all _ fun ω ↦ (poissonTiltedDensity_pos N Λ a A ω).le),
     h.integral_poissonTiltedDensity_eq_one a hA hA_fin, ENNReal.ofReal_one]
+
 /-- Mutual absolute continuity of `poissonTiltedProb P N Λ a A` and `P` for all `a : ℝ`. -/
 theorem IsPoissonRandomMeasure.ae_poissonTiltedProb_iff
     (h : IsPoissonRandomMeasure P N Λ) (a : ℝ) {A : Set X} (hA : MeasurableSet A) {p : Ω → Prop} :
     (∀ᵐ ω ∂poissonTiltedProb P N Λ a A, p ω) ↔ ∀ᵐ ω ∂P, p ω :=
   ProbabilityTheory.ae_poissonTiltedProb_iff (h.measurable_measureReal hA)
+
 /-- Bochner integration under `poissonTiltedProb P N Λ a A` for any `a : ℝ` and measurable `A`. -/
 theorem IsPoissonRandomMeasure.integral_poissonTiltedProb
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -666,6 +727,7 @@ theorem IsPoissonRandomMeasure.integral_poissonTiltedProb
     integral_withDensity_eq_integral_toReal_smul hmeas (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   exact integral_congr_ae (ae_of_all _ fun ω ↦ by
     dsimp only; rw [ENNReal.toReal_ofReal (poissonTiltedDensity_pos N Λ a A ω).le])
+
 /-- **Laplace functional of an all-sign set-tilted Poisson random measure** (without
 `[SigmaFinite Λ]`): for **all** `a : ℝ`, measurable `A` with `Λ A ≠ ⊤`, and measurable
 `f : X → ℝ≥0∞`, `(poissonTiltedProb P N Λ a A).laplaceFunctional N f` matches that of
@@ -729,6 +791,7 @@ theorem IsPoissonRandomMeasure.laplaceFunctional_poissonTiltedProb
   exact congrArg₂ (· + ·)
     (setLIntegral_congr_fun hA fun x hx ↦ by simp [Pi.mul_apply, hx])
     (setLIntegral_congr_fun hA.compl fun x (hx : x ∉ A) ↦ by simp [Pi.mul_apply, hx])
+
 /-- **Closure of Poisson random measures under all-sign finite-window set-count tilting** (without
 `[SigmaFinite Λ]`): for **all** `a : ℝ` (allowing both `a ≥ 0` and `a < 0`) and measurable `A` with
 `Λ A ≠ ⊤`, `N` under `poissonTiltedProb P N Λ a A` is Poisson with intensity
@@ -739,6 +802,7 @@ theorem IsPoissonRandomMeasure.poissonTilted
     IsPoissonRandomMeasure (poissonTiltedProb P N Λ a A) N (poissonTiltedIntensity Λ a A) :=
   isPoissonRandomMeasure_of_laplaceFunctional h.measurable
     fun _ hf ↦ h.laplaceFunctional_poissonTiltedProb a hA hA_fin hf
+
 /-- **Tilted right-half-plane complex Campbell formula** across **all** `a : ℝ` under `Λ A ≠ ⊤`,
 `0 ≤ (F x).re`, and `Integrable (fun x ↦ min ‖F x‖ 1) Λ`. -/
 theorem IsPoissonRandomMeasure.complex_campbell_poissonTiltedProb_eq
@@ -750,6 +814,7 @@ theorem IsPoissonRandomMeasure.complex_campbell_poissonTiltedProb_eq
       Complex.exp (∫ x, (Complex.exp (-F x) - 1) ∂poissonTiltedIntensity Λ a A) :=
   (h.poissonTilted a hA hA_fin).complex_campbell_eq hF hF_re
     ((integrable_poissonTiltedIntensity_iff hA).mpr hF_int)
+
 /-- Explicit `Λ`-integral form of `complex_campbell_poissonTiltedProb_eq` matching
 `exp(∫ exp(-a * 1_A(x)) * (exp(-F x) - 1) ∂Λ)` for **all** `a : ℝ`. -/
 theorem IsPoissonRandomMeasure.complex_campbell_poissonTiltedProb_exp_eq
@@ -762,6 +827,7 @@ theorem IsPoissonRandomMeasure.complex_campbell_poissonTiltedProb_exp_eq
   rw [h.complex_campbell_poissonTiltedProb_eq a hA hA_fin hF hF_re hF_int,
     integral_poissonTiltedIntensity Λ a hA]
   simp_rw [Complex.real_smul]
+
 /-- **Tilted real Bochner Laplace functional** for **all** `a : ℝ` and nonnegative measurable `f`
 with `Integrable (fun x ↦ min |f x| 1) Λ`. -/
 theorem IsPoissonRandomMeasure.laplace_poissonTiltedProb_eq_neg
@@ -772,6 +838,7 @@ theorem IsPoissonRandomMeasure.laplace_poissonTiltedProb_eq_neg
       Real.exp (- ∫ x, (1 - Real.exp (-f x)) ∂poissonTiltedIntensity Λ a A) :=
   (h.poissonTilted a hA hA_fin).laplace_eq_neg hf hf0
     ((integrable_poissonTiltedIntensity_iff hA).mpr hf_int)
+
 /-- **Tilted characteristic functional** for **all** `a : ℝ`, `t : ℝ`, and measurable `f : X → ℝ`
 with `Integrable (fun x ↦ min |f x| 1) Λ`. -/
 theorem IsPoissonRandomMeasure.charFun_integral_poissonTiltedProb_eq
@@ -784,6 +851,7 @@ theorem IsPoissonRandomMeasure.charFun_integral_poissonTiltedProb_eq
         ∂poissonTiltedIntensity Λ a A) :=
   (h.poissonTilted a hA hA_fin).charFun_integral_eq hf
     ((integrable_poissonTiltedIntensity_iff hA).mpr hf_int) t
+
 /-- Unit-frequency (`t = 1`) tilted characteristic functional across **all** `a : ℝ`. -/
 theorem IsPoissonRandomMeasure.real_campbell_poissonTiltedProb_eq
     (h : IsPoissonRandomMeasure P N Λ) (a : ℝ) {A : Set X}
@@ -794,6 +862,7 @@ theorem IsPoissonRandomMeasure.real_campbell_poissonTiltedProb_eq
         ∂poissonTiltedIntensity Λ a A) :=
   (h.poissonTilted a hA hA_fin).real_campbell_eq hf
     ((integrable_poissonTiltedIntensity_iff hA).mpr hf_int)
+
 /-- **Pairwise-disjoint set-count Laplace product formula** for any Poisson random measure and
 nonnegative coefficients `t_j ≥ 0`. -/
 theorem IsPoissonRandomMeasure.integral_exp_neg_sum_measureReal_disjoint_prod {ι : Type*}
@@ -825,6 +894,7 @@ theorem IsPoissonRandomMeasure.integral_exp_neg_sum_measureReal_disjoint_prod {�
     ← Finset.sum_neg_distrib, Real.exp_sum] at hcamp
   refine (Complex.ofReal_injective hcamp).trans (Finset.prod_congr rfl fun j hj ↦ ?_)
   rw [integral_indicator_const _ (hB_meas j hj), smul_eq_mul]; congr 1; ring
+
 /-- **Pairwise-disjoint set-count Laplace factorization into marginal expectations**. -/
 theorem IsPoissonRandomMeasure.integral_exp_neg_sum_measureReal_disjoint {ι : Type*}
     (h : IsPoissonRandomMeasure P N Λ) (s : Finset ι) {B : ι → Set X}
@@ -835,6 +905,7 @@ theorem IsPoissonRandomMeasure.integral_exp_neg_sum_measureReal_disjoint {ι : T
   rw [h.integral_exp_neg_sum_measureReal_disjoint_prod s hB_meas hB_disj hB_fin ht]
   exact Finset.prod_congr rfl fun j hj ↦
     (h.integral_exp_neg_mul_measureReal (t j) (hB_meas j hj) (hB_fin j hj)).symm
+
 /-- **Tilted pairwise-disjoint set-count Laplace factorization** across **all** `a : ℝ` when
 `Λ A ≠ ⊤`, `(B_j)_{j ∈ s}` are pairwise disjoint measurable sets with `Λ (B_j) ≠ ⊤`, and
 `t_j ≥ 0`. -/
@@ -859,6 +930,7 @@ theorem isProbabilityMeasure_poissonTiltedProb_neg_log_two_Icc :
         (-Real.log 2) (Icc 0 1)) :=
   (isPoissonRandomMeasure_poissonLaw (volume : Measure ℝ)).isProbabilityMeasure_poissonTiltedProb
     (-Real.log 2) measurableSet_Icc measure_Icc_lt_top.ne
+
 /-- Under the upward tilt `a = -Real.log 2 < 0` on `Icc (0 : ℝ) 1`, `id` on `Measure ℝ` is a
 Poisson random measure with intensity `poissonTiltedIntensity volume (-Real.log 2) (Icc 0 1)`. -/
 theorem isPoissonRandomMeasure_poissonTiltedProb_neg_log_two_Icc :
@@ -868,6 +940,7 @@ theorem isPoissonRandomMeasure_poissonTiltedProb_neg_log_two_Icc :
       id (poissonTiltedIntensity (volume : Measure ℝ) (-Real.log 2) (Icc 0 1)) :=
   (isPoissonRandomMeasure_poissonLaw (volume : Measure ℝ)).poissonTilted
     (-Real.log 2) measurableSet_Icc measure_Icc_lt_top.ne
+
 private lemma integral_measureReal_eq_of_id_poisson {P : Measure (Measure ℝ)} {Λ : Measure ℝ}
     (hpois : IsPoissonRandomMeasure P id Λ) {A : Set ℝ} (hA : MeasurableSet A)
     (hA_fin : Λ A ≠ ⊤) : ∫ μ : Measure ℝ, μ.real A ∂P = Λ.real A := by
@@ -877,6 +950,7 @@ private lemma integral_measureReal_eq_of_id_poisson {P : Measure (Measure ℝ)} 
   have h1 : (fun μ : Measure ℝ ↦ μ.real A) = fun μ ↦ ∫ x, g x ∂id μ := by
     ext μ; exact (integral_indicator_one hA).symm
   rw [h1, hpois.integral_integral_eq hg hint, integral_indicator_one hA]
+
 /-- Under the untilted unit-rate Poisson law `(volume : Measure ℝ).poissonLaw`, the expected count
 on `Icc (0 : ℝ) 1` equals `1`. -/
 theorem integral_measureReal_Icc_poissonLaw :
@@ -884,6 +958,7 @@ theorem integral_measureReal_Icc_poissonLaw :
   rw [integral_measureReal_eq_of_id_poisson (isPoissonRandomMeasure_poissonLaw (volume : Measure ℝ))
     measurableSet_Icc measure_Icc_lt_top.ne]
   simp [Real.volume_real_Icc_of_le zero_le_one]
+
 /-- Under the negative tilt `a = -Real.log 2 < 0` on `Icc (0 : ℝ) 1`, the expected count on
 `Icc (0 : ℝ) 1` doubles strictly to `2`. -/
 theorem integral_measureReal_Icc_poissonTiltedProb_neg_log_two :
@@ -901,6 +976,7 @@ theorem integral_measureReal_Icc_poissonTiltedProb_neg_log_two :
   rw [integral_measureReal_eq_of_id_poisson isPoissonRandomMeasure_poissonTiltedProb_neg_log_two_Icc
     measurableSet_Icc (hmass ▸ ENNReal.ofNat_ne_top), measureReal_def, hmass]
   norm_num
+
 /-- Combined **strict upward rate-shift witness** on `(ℝ, ℬ(ℝ))` at `a = -Real.log 2 < 0` on
 `A = Icc 0 1`: the tilted law is a probability measure under which `id` is a Poisson random measure
 whose expected count on `[0, 1]` equals `2 ≠ 1`. -/

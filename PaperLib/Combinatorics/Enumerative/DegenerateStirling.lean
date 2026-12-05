@@ -171,6 +171,7 @@ theorem degenerateDescPochhammer_def (lam : A) (n : ℕ) :
 
 @[simp, grind =] theorem degenerateDescPochhammer_zero_left (n : ℕ) :
     degenerateDescPochhammer A 0 n = X ^ n := by simp [degenerateDescPochhammer_def]
+
 @[simp, grind =] theorem degenerateDescPochhammer_one_left (n : ℕ) :
     degenerateDescPochhammer A 1 n = descPochhammer A n := by
   induction n with
@@ -183,25 +184,31 @@ variable {A}
 
 @[simp, grind =] theorem degenerateDescPochhammer_zero (lam : A) :
     degenerateDescPochhammer A lam 0 = 1 := by simp [degenerateDescPochhammer_def]
+
 /-- Successor recurrence $(X)_{n + 1, \lambda} = (X)_{n, \lambda} (X - n\lambda)$ in $A[X]$. -/
 theorem degenerateDescPochhammer_succ (lam : A) (n : ℕ) :
     degenerateDescPochhammer A lam (n + 1) =
       degenerateDescPochhammer A lam n * (X - C ((n : A) * lam)) := by
   simp [degenerateDescPochhammer_def, Finset.prod_range_succ]
+
 @[simp, grind =] theorem degenerateDescPochhammer_one (lam : A) :
     degenerateDescPochhammer A lam 1 = X := by simp [degenerateDescPochhammer_succ]
+
 /-- Degree-2 evaluation $(X)_{2, \lambda} = X (X - \lambda)$ in $A[X]$. -/
 theorem degenerateDescPochhammer_two (lam : A) :
     degenerateDescPochhammer A lam 2 = X * (X - C lam) := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, degenerateDescPochhammer_succ]; simp
+
 @[simp, grind =] theorem eval_degenerateDescPochhammer (lam x : A) (n : ℕ) :
     (degenerateDescPochhammer A lam n).eval x = degenerateDescFactorial lam x n := by
   simp [degenerateDescPochhammer_def, degenerateDescFactorial_def, Polynomial.eval_prod]
+
 @[simp] theorem aeval_degenerateDescPochhammer {B : Type*} [CommRing B] [Algebra A B]
     (lam : A) (x : B) (n : ℕ) :
     aeval x (degenerateDescPochhammer A lam n) =
       degenerateDescFactorial (algebraMap A B lam) x n := by
   simp [degenerateDescPochhammer_def, degenerateDescFactorial_def, map_prod]
+
 @[simp] theorem map_degenerateDescPochhammer {B : Type*} [CommRing B] (f : A →+* B)
     (lam : A) (n : ℕ) :
     (degenerateDescPochhammer A lam n).map f = degenerateDescPochhammer B (f lam) n := by
@@ -211,6 +218,7 @@ theorem degenerateDescPochhammer_two (lam : A) :
 theorem monic_degenerateDescPochhammer (lam : A) (n : ℕ) :
     (degenerateDescPochhammer A lam n).Monic :=
   Polynomial.monic_prod_of_monic _ _ fun _ _ ↦ Polynomial.monic_X_sub_C _
+
 @[simp] theorem natDegree_degenerateDescPochhammer [Nontrivial A] (lam : A) (n : ℕ) :
     (degenerateDescPochhammer A lam n).natDegree = n := by
   induction n with
@@ -237,25 +245,32 @@ def degenerateStirlingFirst (lam : A) (n k : ℕ) : A :=
 /-- Unfolding identity for `degenerateStirlingFirst`. -/
 theorem degenerateStirlingFirst_def (lam : A) (n k : ℕ) :
     degenerateStirlingFirst lam n k = (Nat.signedStirlingFirst n k : A) * lam ^ (n - k) := rfl
+
 /-- Base value $S_{1, \lambda}(0, 0) = 1$ (specializing `degenerateStirlingFirst_self`). -/
 theorem degenerateStirlingFirst_zero_zero (lam : A) : degenerateStirlingFirst lam 0 0 = 1 := by
   simp [degenerateStirlingFirst_def]
+
 @[simp, grind =] theorem degenerateStirlingFirst_zero_succ (lam : A) (k : ℕ) :
     degenerateStirlingFirst lam 0 (k + 1) = 0 := by simp [degenerateStirlingFirst_def]
+
 @[simp, grind =] theorem degenerateStirlingFirst_succ_zero (lam : A) (n : ℕ) :
     degenerateStirlingFirst lam (n + 1) 0 = 0 := by simp [degenerateStirlingFirst_def]
+
 @[simp, grind =] theorem degenerateStirlingFirst_self (lam : A) (n : ℕ) :
     degenerateStirlingFirst lam n n = 1 := by simp [degenerateStirlingFirst_def]
+
 /-- Degenerate Stirling numbers of the first kind vanish above the main diagonal ($n < k$). -/
 theorem degenerateStirlingFirst_eq_zero_of_lt (lam : A) {n k : ℕ} (h : n < k) :
     degenerateStirlingFirst lam n k = 0 := by
   simp [degenerateStirlingFirst_def, Nat.signedStirlingFirst_eq_zero_of_lt h]
+
 @[simp, grind =] theorem degenerateStirlingFirst_zero_left (n k : ℕ) :
     degenerateStirlingFirst (0 : A) n k = if n = k then 1 else 0 := by
   rcases lt_trichotomy n k with hlt | rfl | hgt
   · simp [degenerateStirlingFirst_eq_zero_of_lt (0 : A) hlt, hlt.ne]
   · simp
   · simp [degenerateStirlingFirst_def, zero_pow (by omega : n - k ≠ 0), hgt.ne']
+
 @[simp, grind =] theorem degenerateStirlingFirst_one_left (n k : ℕ) :
     degenerateStirlingFirst (1 : A) n k = (Nat.signedStirlingFirst n k : A) := by
   simp [degenerateStirlingFirst_def]
@@ -349,6 +364,7 @@ theorem daeheeNumber_def (n : ℕ) :
     daeheeNumber n = (-1 : ℚ) ^ n * (n.factorial : ℚ) / (n + 1 : ℚ) := rfl
 
 @[simp, grind =] theorem daeheeNumber_zero : daeheeNumber 0 = 1 := by norm_num [daeheeNumber_def]
+
 @[simp, grind =] theorem daeheeNumber_one : daeheeNumber 1 = -1 / 2 := by
   norm_num [daeheeNumber_def]
 
@@ -455,15 +471,19 @@ theorem centralFactorialSecond_def (m r : ℕ) :
 /-- Base value $T(0, 0) = 1$. -/
 theorem centralFactorialSecond_zero_zero : centralFactorialSecond 0 0 = 1 := by
   norm_num [centralFactorialSecond_def]
+
 @[simp, grind =] theorem centralFactorialSecond_zero_right (m : ℕ) :
     centralFactorialSecond m 0 = if m = 0 then 1 else 0 := by
   cases m <;> norm_num [centralFactorialSecond_def]
+
 /-- Small evaluation $T(2, 1) = 0$. -/
 theorem centralFactorialSecond_two_one : centralFactorialSecond 2 1 = 0 := by
   norm_num [centralFactorialSecond_def, Finset.sum_range_succ]
+
 /-- Small evaluation $T(3, 1) = 1 / 4$. -/
 theorem centralFactorialSecond_three_one : centralFactorialSecond 3 1 = 1 / 4 := by
   norm_num [centralFactorialSecond_def, Finset.sum_range_succ]
+
 /-- Small evaluation $T(4, 2) = 1$. -/
 theorem centralFactorialSecond_four_two : centralFactorialSecond 4 2 = 1 := by
   norm_num [centralFactorialSecond_def, Finset.sum_range_succ, Nat.factorial]
@@ -561,13 +581,16 @@ variable {R}
 theorem centralFactorialSecondSeries_def (r : ℕ) :
     centralFactorialSecondSeries R r =
       PowerSeries.mk fun m ↦ algebraMap ℚ R (centralFactorialSecond m r / (m.factorial : ℚ)) := rfl
+
 @[simp, grind =] theorem coeff_centralFactorialSecondSeries (r m : ℕ) :
     coeff m (centralFactorialSecondSeries R r) =
       algebraMap ℚ R (centralFactorialSecond m r / (m.factorial : ℚ)) := coeff_mk _ _
+
 @[simp] theorem map_centralFactorialSecondSeries {S : Type*} [CommRing S] [Algebra ℚ S]
     (f : R →+* S) (r : ℕ) :
     map f (centralFactorialSecondSeries R r) = centralFactorialSecondSeries S r := by
   ext m; simp [RingHom.map_rat_algebraMap]
+
 @[simp] theorem centralFactorialSecondSeries_zero : centralFactorialSecondSeries R 0 = 1 := by
   ext m; cases m <;> simp
 
@@ -704,18 +727,23 @@ noncomputable def degLog (lam : R) : R⟦X⟧ :=
 /-- Unfolding identity for `PowerSeries.degLog`. -/
 theorem degLog_def (lam : R) :
     degLog lam = PowerSeries.X * PowerSeries.rescale lam (PowerSeries.daehee R) := rfl
+
 @[simp, grind =] theorem coeff_degLog_zero (lam : R) : coeff 0 (degLog lam) = 0 := by
   simp [degLog_def]
+
 @[simp, grind =] theorem coeff_degLog_succ (lam : R) (n : ℕ) :
     coeff (n + 1) (degLog lam) = (-lam) ^ n * algebraMap ℚ R (1 / (n + 1 : ℚ)) := by
   rw [degLog_def, coeff_succ_X_mul, coeff_rescale, coeff_daehee, daeheeNumber_div_factorial]
   have h1 : ((-1 : ℚ) ^ n / (n + 1 : ℚ)) = (-1 : ℚ) ^ n * (1 / (n + 1 : ℚ)) := by ring
   rw [h1, map_mul, map_pow, map_neg, map_one, ← mul_assoc, neg_eq_neg_one_mul lam, mul_pow,
     mul_comm (lam ^ n)]
+
 @[simp] theorem constantCoeff_degLog (lam : R) : constantCoeff (degLog lam) = 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_degLog_zero]
+
 @[simp] theorem degLog_zero : degLog (0 : R) = X := by
   ext n; rcases n with _ | (_ | n) <;> simp [coeff_X]
+
 /-- Ring homomorphisms between commutative $\mathbb{Q}$-algebras preserve `degLog`. -/
 @[simp] theorem map_degLog {S : Type*} [CommRing S] [Algebra ℚ S] (f : R →+* S) (lam : R) :
     map f (degLog lam) = degLog (f lam) := by ext n; cases n <;> simp [RingHom.map_rat_algebraMap]
@@ -743,13 +771,17 @@ noncomputable def degenerateExp (lam x t : ℝ) : ℝ :=
 theorem degenerateExp_def (lam x t : ℝ) :
     Real.degenerateExp lam x t =
       if lam = 0 then Real.exp (x * t) else (1 + lam * t) ^ (x / lam) := rfl
+
 @[simp, grind =] theorem degenerateExp_zero_left (x t : ℝ) :
     Real.degenerateExp 0 x t = Real.exp (x * t) := by simp [degenerateExp_def]
+
 /-- Evaluation formula $e_\lambda^x(t) = (1 + \lambda t)^{x / \lambda}$ for $\lambda \neq 0$. -/
 theorem degenerateExp_of_ne_zero {lam : ℝ} (hlam : lam ≠ 0) (x t : ℝ) :
     Real.degenerateExp lam x t = (1 + lam * t) ^ (x / lam) := by simp [degenerateExp_def, hlam]
+
 @[simp, grind =] theorem degenerateExp_zero_right (lam t : ℝ) : Real.degenerateExp lam 0 t = 1 := by
   by_cases h : lam = 0 <;> simp [degenerateExp_def, h]
+
 @[simp, grind =] theorem degenerateExp_zero_arg (lam x : ℝ) : Real.degenerateExp lam x 0 = 1 := by
   by_cases h : lam = 0 <;> simp [degenerateExp_def, h]
 

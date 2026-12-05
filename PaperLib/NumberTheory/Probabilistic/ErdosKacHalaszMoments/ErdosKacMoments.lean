@@ -58,22 +58,28 @@ namespace NumberTheory.ChakravalaErdosKac
 /-- Centered prime divisibility indicator `1_{p ∣ n} - 1 / p`. -/
 @[expose] noncomputable def centeredPrimeIndicator (p n : ℕ) : ℝ :=
   (if p ∣ n then (1 : ℝ) else 0) - (p : ℝ)⁻¹
+
 /-- Definitional unfolding of `centeredPrimeIndicator`. -/
 theorem centeredPrimeIndicator_def : centeredPrimeIndicator =
     fun p n : ℕ ↦ (if p ∣ n then (1 : ℝ) else 0) - (p : ℝ)⁻¹ := rfl
+
 /-- Applied unfolding of `centeredPrimeIndicator`. -/
 @[grind =] theorem centeredPrimeIndicator_apply (p n : ℕ) :
     centeredPrimeIndicator p n = (if p ∣ n then (1 : ℝ) else 0) - (p : ℝ)⁻¹ := rfl
+
 /-- Evaluation of `centeredPrimeIndicator p` at `0`. -/
 @[simp, grind =] theorem centeredPrimeIndicator_zero_right (p : ℕ) :
     centeredPrimeIndicator p 0 = 1 - (p : ℝ)⁻¹ := by simp [centeredPrimeIndicator_apply]
+
 /-- Evaluation of `centeredPrimeIndicator p` at `1` for `p ≠ 1`. -/
 @[simp, grind =] theorem centeredPrimeIndicator_one_right {p : ℕ} (hp : p ≠ 1) :
     centeredPrimeIndicator p 1 = -(p : ℝ)⁻¹ := by simp [centeredPrimeIndicator_apply, hp]
+
 /-- Periodicity `centeredPrimeIndicator p (n + p) = centeredPrimeIndicator p n`. -/
 theorem centeredPrimeIndicator_add_self (p n : ℕ) :
     centeredPrimeIndicator p (n + p) = centeredPrimeIndicator p n := by
   simp [centeredPrimeIndicator_apply, Nat.dvd_add_self_right]
+
 /-- Uniform bound `|centeredPrimeIndicator p n| ≤ 1` for `1 ≤ p`. -/
 theorem abs_centeredPrimeIndicator_le_one {p : ℕ} (hp : 1 ≤ p) (n : ℕ) :
     |centeredPrimeIndicator p n| ≤ 1 := by
@@ -84,21 +90,27 @@ theorem abs_centeredPrimeIndicator_le_one {p : ℕ} (hp : 1 ≤ p) (n : ℕ) :
 /-- Local prime moment `(1/p) * (1 - 1/p)^k + (1 - 1/p) * (-1/p)^k`. -/
 @[expose] noncomputable def localPrimeMoment (p k : ℕ) : ℝ :=
   (p : ℝ)⁻¹ * (1 - (p : ℝ)⁻¹) ^ k + (1 - (p : ℝ)⁻¹) * (-(p : ℝ)⁻¹) ^ k
+
 /-- Definitional unfolding of `localPrimeMoment`. -/
 theorem localPrimeMoment_def : localPrimeMoment = fun p k : ℕ ↦
     (p : ℝ)⁻¹ * (1 - (p : ℝ)⁻¹) ^ k + (1 - (p : ℝ)⁻¹) * (-(p : ℝ)⁻¹) ^ k := rfl
+
 /-- Applied unfolding of `localPrimeMoment`. -/
 @[grind =] theorem localPrimeMoment_apply (p k : ℕ) : localPrimeMoment p k =
     (p : ℝ)⁻¹ * (1 - (p : ℝ)⁻¹) ^ k + (1 - (p : ℝ)⁻¹) * (-(p : ℝ)⁻¹) ^ k := rfl
+
 /-- Zeroth local prime moment equals `1`. -/
 @[simp, grind =] theorem localPrimeMoment_zero (p : ℕ) : localPrimeMoment p 0 = 1 := by
   simp [localPrimeMoment_apply]
+
 /-- First local prime moment vanishes. -/
 @[simp, grind =] theorem localPrimeMoment_one (p : ℕ) : localPrimeMoment p 1 = 0 := by
   rw [localPrimeMoment_apply]; ring
+
 /-- Second local prime moment equals `p⁻¹ - (p⁻¹)^2`. -/
 @[simp, grind =] theorem localPrimeMoment_two (p : ℕ) :
     localPrimeMoment p 2 = (p : ℝ)⁻¹ - (p : ℝ)⁻¹ ^ 2 := by rw [localPrimeMoment_apply]; ring
+
 /-- Uniform upper bound `|localPrimeMoment p k| ≤ 2 * p⁻¹` for `1 ≤ k`. -/
 theorem abs_localPrimeMoment_le_two_div {p k : ℕ} (hk : 1 ≤ k) :
     |localPrimeMoment p k| ≤ 2 * (p : ℝ)⁻¹ := by
@@ -116,6 +128,7 @@ theorem abs_localPrimeMoment_le_two_div {p k : ℕ} (hk : 1 ≤ k) :
       rw [abs_mul, abs_pow, abs_neg, abs_of_nonneg h0]
       exact (mul_le_mul ha (pow_le_one₀ h0 h1) (by positivity) zero_le_one).trans_eq
         (one_mul 1)))) h0).trans_eq (by ring)
+
 /-- Bounds `0 ≤ localPrimeMoment p 2 ≤ 1 / 2` for any prime `p`. -/
 theorem localPrimeMoment_two_bounds {p : ℕ} (hp : p.Prime) :
     0 ≤ localPrimeMoment p 2 ∧ localPrimeMoment p 2 ≤ 1 / 2 := by
@@ -127,17 +140,22 @@ theorem localPrimeMoment_two_bounds {p : ℕ} (hp : p.Prime) :
 /-- The Granville–Soundararajan prime cutoff `z(x) = x ^ (1 / log (log (log x)))`. -/
 @[expose] noncomputable def granvilleCutoff (x : ℝ) : ℝ :=
   x ^ (1 / Real.log (Real.log (Real.log x)))
+
 /-- Definitional unfolding of `granvilleCutoff`. -/
 theorem granvilleCutoff_def :
     granvilleCutoff = fun x : ℝ ↦ x ^ (1 / Real.log (Real.log (Real.log x))) := rfl
+
 /-- Applied unfolding of `granvilleCutoff`. -/
 @[simp, grind =] theorem granvilleCutoff_apply (x : ℝ) :
     granvilleCutoff x = x ^ (1 / Real.log (Real.log (Real.log x))) := rfl
+
 private lemma tendsto_log_log_real : Tendsto (fun x : ℝ ↦ Real.log (Real.log x)) atTop atTop :=
   Real.tendsto_log_atTop.comp Real.tendsto_log_atTop
+
 private lemma tendsto_log_log_log_real :
     Tendsto (fun x : ℝ ↦ Real.log (Real.log (Real.log x))) atTop atTop :=
   Real.tendsto_log_atTop.comp tendsto_log_log_real
+
 private lemma tendsto_rpow_inv_of_le_log3 {ψ : ℝ → ℝ} (hψ0 : ∀ᶠ x in atTop, 0 < ψ x)
     (hψle : ∀ᶠ x in atTop, ψ x ≤ Real.log (Real.log (Real.log x))) :
     Tendsto (fun x : ℝ ↦ x ^ (1 / ψ x)) atTop atTop := by
@@ -156,6 +174,7 @@ private lemma tendsto_rpow_inv_of_le_log3 {ψ : ℝ → ℝ} (hψ0 : ∀ᶠ x in
       rw [div_eq_div_iff two_ne_zero (mul_ne_zero two_ne_zero (Real.sqrt_pos.mpr hL).ne')]
       nlinarith [Real.mul_self_sqrt hL.le]]
   exact div_le_div_of_nonneg_left hL.le hψp hLLL
+
 private lemma tendsto_rpow_inv_pow_div_atTop {ψ : ℝ → ℝ} (hψ : Tendsto ψ atTop atTop) (k : ℕ) :
     Tendsto (fun x : ℝ ↦ (x ^ (1 / ψ x)) ^ k / x) atTop (𝓝 0) := by
   refine squeeze_zero' ((eventually_gt_atTop (0 : ℝ)).mono fun x hx ↦
@@ -173,10 +192,12 @@ private lemma tendsto_rpow_inv_pow_div_atTop {ψ : ℝ → ℝ} (hψ : Tendsto �
     linarith [(le_max_left _ _).trans hψk]
   refine (div_le_div_of_nonneg_right hpow hx0.le).trans_eq ?_
   rw [div_eq_div_iff hx0.ne' (Real.sqrt_pos.mpr hx0).ne']; nlinarith [Real.mul_self_sqrt hx0.le]
+
 /-- `granvilleCutoff x → ∞` as `x → ∞`. -/
 theorem granvilleCutoff_tendsto_atTop : Tendsto granvilleCutoff atTop atTop :=
   tendsto_rpow_inv_of_le_log3 (tendsto_log_log_log_real.eventually_gt_atTop 0)
     (Eventually.of_forall fun _ ↦ le_rfl)
+
 /-- For every fixed `k : ℕ`, `granvilleCutoff x ^ k / x → 0` as `x → ∞`. -/
 theorem granvilleCutoff_pow_div_tendsto_zero (k : ℕ) :
     Tendsto (fun x : ℝ ↦ granvilleCutoff x ^ k / x) atTop (𝓝 0) :=
@@ -185,27 +206,34 @@ theorem granvilleCutoff_pow_div_tendsto_zero (k : ℕ) :
 /-- Truncated centered additive model `∑_{p ≤ z} c(p) * (1_{p ∣ n} - 1/p)`. -/
 @[expose] noncomputable def truncatedCenteredModel (c : ℕ → ℝ) (z : ℝ) (n : ℕ) : ℝ :=
   ∑ p ∈ Nat.primesLE ⌊z⌋₊, c p * centeredPrimeIndicator p n
+
 /-- Definitional unfolding of `truncatedCenteredModel`. -/
 theorem truncatedCenteredModel_def : truncatedCenteredModel = fun (c : ℕ → ℝ) (z : ℝ) (n : ℕ) ↦
     ∑ p ∈ Nat.primesLE ⌊z⌋₊, c p * centeredPrimeIndicator p n := rfl
+
 /-- Applied unfolding of `truncatedCenteredModel`. -/
 @[grind =] theorem truncatedCenteredModel_apply (c : ℕ → ℝ) (z : ℝ) (n : ℕ) :
     truncatedCenteredModel c z n = ∑ p ∈ Nat.primesLE ⌊z⌋₊, c p * centeredPrimeIndicator p n := rfl
+
 /-- Zero weights give `0` for `truncatedCenteredModel`. -/
 @[simp, grind =] theorem truncatedCenteredModel_zero_left (z : ℝ) (n : ℕ) :
     truncatedCenteredModel (fun _ ↦ 0) z n = 0 := by simp [truncatedCenteredModel_apply]
+
 /-- At cutoff `z = 0`, `truncatedCenteredModel c 0 n = 0`. -/
 @[simp, grind =] theorem truncatedCenteredModel_zero_right (c : ℕ → ℝ) (n : ℕ) :
     truncatedCenteredModel c 0 n = 0 := by simp [truncatedCenteredModel_apply]
+
 /-- Additivity of `truncatedCenteredModel` in the prime weights `c`. -/
 theorem truncatedCenteredModel_add (c₁ c₂ : ℕ → ℝ) (z : ℝ) (n : ℕ) :
     truncatedCenteredModel (fun p ↦ c₁ p + c₂ p) z n =
       truncatedCenteredModel c₁ z n + truncatedCenteredModel c₂ z n := by
   simp only [truncatedCenteredModel_apply, add_mul, sum_add_distrib]
+
 /-- Scalar homogeneity of `truncatedCenteredModel`. -/
 theorem truncatedCenteredModel_smul (a : ℝ) (c : ℕ → ℝ) (z : ℝ) (n : ℕ) :
     truncatedCenteredModel (fun p ↦ a * c p) z n = a * truncatedCenteredModel c z n := by
   simp only [truncatedCenteredModel_apply, mul_assoc, ← mul_sum]
+
 /-- Expression of `truncatedCenteredModel c z n` via `n.primeFactors`. -/
 theorem truncatedCenteredModel_eq_sum_primeFactors (c : ℕ → ℝ) {z : ℝ} (hz : 0 ≤ z) {n : ℕ}
     (hn : 1 ≤ n) : truncatedCenteredModel c z n =
@@ -220,6 +248,7 @@ theorem truncatedCenteredModel_eq_sum_primeFactors (c : ℕ → ℝ) {z : ℝ} (
   rw [truncatedCenteredModel_apply, hfilt, sum_filter, ← sum_sub_distrib]
   exact sum_congr rfl fun p _ ↦ by
     rw [centeredPrimeIndicator_apply]; split_ifs <;> [ring; simp [div_eq_mul_inv]]
+
 /-- Specialization of `truncatedCenteredModel` at unit prime weights `c ≡ 1`. -/
 theorem truncatedCenteredModel_one_weights_eq {z : ℝ} (hz : 0 ≤ z) {n : ℕ} (hn : 1 ≤ n) :
     truncatedCenteredModel (fun _ ↦ 1) z n =
@@ -230,25 +259,32 @@ theorem truncatedCenteredModel_one_weights_eq {z : ℝ} (hz : 0 ≤ z) {n : ℕ}
 /-- Model variance `∑_{p ≤ z} c(p)^2 * localPrimeMoment p 2`. -/
 @[expose] noncomputable def primeModelVariance (c : ℕ → ℝ) (z : ℝ) : ℝ :=
   ∑ p ∈ Nat.primesLE ⌊z⌋₊, (c p) ^ 2 * localPrimeMoment p 2
+
 /-- Definitional unfolding of `primeModelVariance`. -/
 theorem primeModelVariance_def : primeModelVariance = fun (c : ℕ → ℝ) (z : ℝ) ↦
     ∑ p ∈ Nat.primesLE ⌊z⌋₊, (c p) ^ 2 * localPrimeMoment p 2 := rfl
+
 /-- Applied unfolding of `primeModelVariance`. -/
 @[simp, grind =] theorem primeModelVariance_apply (c : ℕ → ℝ) (z : ℝ) :
     primeModelVariance c z = ∑ p ∈ Nat.primesLE ⌊z⌋₊, (c p) ^ 2 * localPrimeMoment p 2 := rfl
+
 /-- Nonnegativity of `primeModelVariance c z`. -/
 theorem primeModelVariance_nonneg (c : ℕ → ℝ) (z : ℝ) : 0 ≤ primeModelVariance c z :=
   sum_nonneg fun p hp ↦
     mul_nonneg (sq_nonneg (c p)) (localPrimeMoment_two_bounds (Nat.mem_primesLE.mp hp).2).1
+
 /-- Classical prime-reciprocal variance `∑_{p ≤ x} c(p)^2 / p`. -/
 @[expose] noncomputable def primeSumVariance (c : ℕ → ℝ) (x : ℝ) : ℝ :=
   ∑ p ∈ Nat.primesLE ⌊x⌋₊, (c p) ^ 2 / (p : ℝ)
+
 /-- Definitional unfolding of `primeSumVariance`. -/
 theorem primeSumVariance_def : primeSumVariance = fun (c : ℕ → ℝ) (x : ℝ) ↦
     ∑ p ∈ Nat.primesLE ⌊x⌋₊, (c p) ^ 2 / (p : ℝ) := rfl
+
 /-- Applied unfolding of `primeSumVariance`. -/
 @[simp, grind =] theorem primeSumVariance_apply (c : ℕ → ℝ) (x : ℝ) :
     primeSumVariance c x = ∑ p ∈ Nat.primesLE ⌊x⌋₊, (c p) ^ 2 / (p : ℝ) := rfl
+
 private lemma sum_primesLE_inv_sq_le_one (N : ℕ) : ∑ p ∈ Nat.primesLE N, ((p : ℝ) ^ 2)⁻¹ ≤ 1 := by
   have hIcc (M : ℕ) : ∑ k ∈ Icc 2 M, ((k : ℝ) ^ 2)⁻¹ ≤ 1 - ((max M 1 : ℕ) : ℝ)⁻¹ := by
     induction M with | zero => simp | succ M ih =>
@@ -265,6 +301,7 @@ private lemma sum_primesLE_inv_sq_le_one (N : ℕ) : ∑ p ∈ Nat.primesLE N, (
   exact (sum_le_sum_of_subset_of_nonneg (fun p hp ↦
     mem_Icc.mpr ⟨(Nat.mem_primesLE.mp hp).2.two_le, (Nat.mem_primesLE.mp hp).1⟩)
     fun _ _ _ ↦ by positivity).trans ((hIcc N).trans (sub_le_self _ (by positivity)))
+
 /-- Difference bound `0 ≤ primeSumVariance c z - primeModelVariance c z ≤ 1` when `|c p| ≤ 1`. -/
 theorem primeSumVariance_sub_primeModelVariance_le {c : ℕ → ℝ}
     (hc : ∀ p : ℕ, p.Prime → |c p| ≤ 1) (z : ℝ) :
@@ -288,24 +325,29 @@ theorem primeSumVariance_sub_primeModelVariance_le {c : ℕ → ℝ}
     simp only [Measure.map_apply (measurable_of_countable f) MeasurableSet.univ,
       Set.preimage_univ, Measure.uniformOfFinset_apply, Set.mem_univ, filter_true]
     exact ENNReal.div_self hne (ENNReal.natCast_ne_top _)⟩⟩
+
 /-- Definitional coercion of `uniformNatProbMeasure f N` to `Measure ℝ`. -/
 theorem coe_uniformNatProbMeasure_def (f : ℕ → ℝ) (N : ℕ) : (uniformNatProbMeasure f N :
     Measure ℝ) = (Measure.uniformOfFinset (Finset.Icc 1 (max N 1))).map f := rfl
+
 /-- Coercion of `uniformNatProbMeasure f N` to `Measure ℝ` for `1 ≤ N`. -/
 @[simp] theorem coe_uniformNatProbMeasure_of_pos (f : ℕ → ℝ) {N : ℕ} (hN : 1 ≤ N) :
     (uniformNatProbMeasure f N : Measure ℝ) = (uniformOn (Finset.Icc 1 N : Set ℕ)).map f := by
   rw [coe_uniformNatProbMeasure_def, max_eq_left hN, uniformOn_coe_finset_eq_uniformOfFinset]
+
 /-- Integrability of any function `h : ℝ → ℝ` against `uniformNatProbMeasure f N`. -/
 theorem integrable_uniformNatProbMeasure (f : ℕ → ℝ) (N : ℕ) (h : ℝ → ℝ) :
     Integrable h (uniformNatProbMeasure f N : Measure ℝ) := by
   rw [coe_uniformNatProbMeasure_def, ← uniformOn_coe_finset_eq_uniformOfFinset]
   exact integrable_map_uniformOn_finset (Icc 1 (max N 1)) f h
+
 /-- Bochner integral against `uniformNatProbMeasure f N` for `1 ≤ N`. -/
 theorem integral_uniformNatProbMeasure {f : ℕ → ℝ} {N : ℕ} (hN : 1 ≤ N) (h : ℝ → ℝ) :
     ∫ x : ℝ, h x ∂(uniformNatProbMeasure f N : Measure ℝ) =
       (N : ℝ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, h (f n) := by
   rw [coe_uniformNatProbMeasure_of_pos f hN,
     integral_map_uniformOn_finset (Icc 1 N) f h, Nat.card_Icc, smul_eq_mul]; simp
+
 /-- Cumulative distribution function of `uniformNatProbMeasure f N` for `1 ≤ N`. -/
 theorem cdf_uniformNatProbMeasure {f : ℕ → ℝ} {N : ℕ} (hN : 1 ≤ N) (a : ℝ) :
     ProbabilityTheory.cdf (uniformNatProbMeasure f N : Measure ℝ) a =
@@ -313,6 +355,7 @@ theorem cdf_uniformNatProbMeasure {f : ℕ → ℝ} {N : ℕ} (hN : 1 ≤ N) (a 
   classical
   rw [coe_uniformNatProbMeasure_of_pos f hN,
     cdf_map_uniformOn_finset (Icc 1 N) ⟨1, mem_Icc.mpr ⟨le_rfl, hN⟩⟩ f a, Nat.card_Icc]; simp
+
 /-- Characteristic function of `uniformNatProbMeasure f N` for `1 ≤ N`. -/
 theorem charFun_uniformNatProbMeasure {f : ℕ → ℝ} {N : ℕ} (hN : 1 ≤ N) (t : ℝ) :
     MeasureTheory.charFun (uniformNatProbMeasure f N : Measure ℝ) t =

@@ -74,9 +74,11 @@ noncomputable def nodalExpansion {ι X : Type*} [Fintype ι]
 /-- Definitional unfolding of `nodalExpansion`. -/
 theorem nodalExpansion_def {ι X : Type*} [Fintype ι] (u : ι → ℝ) (φ : ι → X → ℝ) (x : X) :
     nodalExpansion u φ x = ∑ i, u i * φ i x := by rfl
+
 @[grind =] theorem nodalExpansion_apply {ι X : Type*} [Fintype ι]
     (u : ι → ℝ) (φ : ι → X → ℝ) (x : X) :
     nodalExpansion u φ x = ∑ i, u i * φ i x := by rfl
+
 @[simp] theorem nodalExpansion_zero {ι X : Type*} [Fintype ι] (φ : ι → X → ℝ) (x : X) :
     nodalExpansion (0 : ι → ℝ) φ x = 0 := by simp [nodalExpansion_def]
 
@@ -183,12 +185,15 @@ noncomputable def discontinuousAdvectionFlux {d : ℕ}
 theorem discontinuousAdvectionFlux_def {d : ℕ} (u₀ : EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     discontinuousAdvectionFlux u₀ f x = f x • u₀ := by rfl
+
 @[grind =] theorem discontinuousAdvectionFlux_apply {d : ℕ} (u₀ : EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     discontinuousAdvectionFlux u₀ f x = f x • u₀ := by rfl
+
 @[simp] theorem discontinuousAdvectionFlux_zero_right {d : ℕ}
     (u₀ : EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d)) :
     discontinuousAdvectionFlux u₀ 0 x = 0 := by simp [discontinuousAdvectionFlux_def]
+
 @[simp] theorem discontinuousAdvectionFlux_zero_left {d : ℕ}
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     discontinuousAdvectionFlux (0 : EuclideanSpace ℝ (Fin d)) f x = 0 := by
@@ -330,6 +335,7 @@ noncomputable def polyAdvectionFlux {d : ℕ}
 /-- Definitional unfolding of `polyAdvectionFlux`. -/
 theorem polyAdvectionFlux_def {d : ℕ} (u₀ : Fin d → ℝ) (f : MvPolynomial (Fin d) ℝ) :
     polyAdvectionFlux u₀ f = fun r ↦ u₀ r • f := by rfl
+
 @[simp, grind =] theorem polyAdvectionFlux_apply {d : ℕ}
     (u₀ : Fin d → ℝ) (f : MvPolynomial (Fin d) ℝ) (r : Fin d) :
     polyAdvectionFlux u₀ f r = u₀ r • f := by rfl
@@ -364,10 +370,12 @@ theorem correctedPolyFlux_def {ι : Type*} [Fintype ι] {d : ℕ}
     (FD : Fin d → MvPolynomial (Fin d) ℝ) (c : ι → ℝ)
     (g : ι → Fin d → MvPolynomial (Fin d) ℝ) :
     correctedPolyFlux FD c g = FD + ∑ i, c i • g i := by rfl
+
 @[grind =] theorem correctedPolyFlux_apply {ι : Type*} [Fintype ι] {d : ℕ}
     (FD : Fin d → MvPolynomial (Fin d) ℝ) (c : ι → ℝ)
     (g : ι → Fin d → MvPolynomial (Fin d) ℝ) (r : Fin d) :
     correctedPolyFlux FD c g r = FD r + ∑ i, c i • g i r := by simp [correctedPolyFlux_def]
+
 @[simp] theorem correctedPolyFlux_zero_coeff {ι : Type*} [Fintype ι] {d : ℕ}
     (FD : Fin d → MvPolynomial (Fin d) ℝ) (g : ι → Fin d → MvPolynomial (Fin d) ℝ) :
     correctedPolyFlux FD 0 g = FD := by simp [correctedPolyFlux_def]
@@ -420,6 +428,7 @@ noncomputable def upwindInterfaceFlux (un fMinus fPlus : ℝ) : ℝ :=
 /-- Definitional unfolding of `upwindInterfaceFlux`. -/
 theorem upwindInterfaceFlux_def (un fMinus fPlus : ℝ) :
     upwindInterfaceFlux un fMinus fPlus = if 0 < un then un * fMinus else un * fPlus := by rfl
+
 @[grind =] theorem upwindInterfaceFlux_apply (un fMinus fPlus : ℝ) :
     upwindInterfaceFlux un fMinus fPlus = if 0 < un then un * fMinus else un * fPlus := by rfl
 
@@ -436,9 +445,11 @@ theorem upwindInterfaceFlux_of_nonpos {un : ℝ} (h : un ≤ 0) (fMinus fPlus : 
   split_ifs with hpos
   · exact absurd hpos (not_lt.mpr h)
   · rfl
+
 /-- Zero-speed vanishing of the scalar upwind interface flux: `F^I(0, f⁻, f⁺) = 0`. -/
 @[simp] theorem upwindInterfaceFlux_zero (fMinus fPlus : ℝ) :
     upwindInterfaceFlux 0 fMinus fPlus = 0 := by simp [upwindInterfaceFlux_def]
+
 /-- Consistency of the scalar upwind interface flux: `F^I(u_n, f, f) = u_n * f`. -/
 @[simp] theorem upwindInterfaceFlux_same (un f : ℝ) :
     upwindInterfaceFlux un f f = un * f := by rw [upwindInterfaceFlux_def]; split_ifs <;> rfl
@@ -535,21 +546,26 @@ section HuynhRadau1D
 private lemma eval_one_legendre (n : ℕ) : (Polynomial.jacobiPoly ℝ 0 0 n).eval 1 = 1 := by
   rw [Polynomial.eval_one_jacobiPoly, zero_add, Ring.choose_natCast, Nat.choose_self,
     Nat.cast_one]
+
 private lemma eval_neg_one_legendre (n : ℕ) :
     (Polynomial.jacobiPoly ℝ 0 0 n).eval (-1) = (-1 : ℝ) ^ n := by
   rw [Polynomial.eval_neg_one_jacobiPoly, zero_add, Ring.choose_natCast, Nat.choose_self,
     Nat.cast_one, mul_one]
+
 private lemma natDegree_legendre (n : ℕ) : (Polynomial.jacobiPoly ℝ 0 0 n).natDegree = n :=
   Polynomial.natDegree_jacobiPoly 0 0 n fun k _ ↦ by positivity
+
 private lemma integral_legendre_mul_poly_eq_zero (n : ℕ) {q : ℝ[X]}
     (hq : q.degree < (n : WithBot ℕ)) :
     ∫ x in (-1 : ℝ)..1, (Polynomial.jacobiPoly ℝ 0 0 n).eval x * q.eval x = 0 := by
   have h := Polynomial.integral_jacobiWeight_mul_poly_eq_zero (α := 0) (β := 0)
     (by norm_num) (by norm_num) n hq
   simpa [mul_comm] using h
+
 private lemma poly_mul_integrable (P Q : ℝ[X]) :
     IntervalIntegrable (fun x ↦ P.eval x * Q.eval x) volume (-1) 1 :=
   (P.continuous.mul Q.continuous).intervalIntegrable (-1) 1
+
 private lemma integral_poly_derivative (P : ℝ[X]) :
     ∫ x in (-1 : ℝ)..1, P.derivative.eval x = P.eval 1 - P.eval (-1) :=
   intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ P.hasDerivAt x)
@@ -743,6 +759,7 @@ theorem correctedPolyFlux1D_def (p : ℕ) (FD : Polynomial ℝ) (FIL FIR : ℝ) 
     correctedPolyFlux1D p FD FIL FIR =
       FD + Polynomial.C (FIL - (-FD.eval (-1))) * huynhLeftCorrection p +
         Polynomial.C (FIR - FD.eval 1) * huynhRightCorrection p := by rfl
+
 /-- Right-endpoint evaluation `(correctedPolyFlux1D p FD FIL FIR).eval 1 = FIR`. -/
 @[simp] theorem eval_one_correctedPolyFlux1D (p : ℕ) (FD : Polynomial ℝ) (FIL FIR : ℝ) :
     (correctedPolyFlux1D p FD FIL FIR).eval 1 = FIR := by simp [correctedPolyFlux1D_def]

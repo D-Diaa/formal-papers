@@ -36,9 +36,11 @@ section DimerModel
 /-- Matching weight $\prod_{b \in \iota} \nu(b, \sigma(b))$ of a perfect matching `σ`. -/
 def dimerMatchingWeight {ι : Type*} [Fintype ι] (ν : ι → ι → ℝ) (σ : Equiv.Perm ι) : ℝ :=
   ∏ b : ι, ν b (σ b)
+
 /-- Definitional unfolding of `dimerMatchingWeight`. -/
 theorem dimerMatchingWeight_def {ι : Type*} [Fintype ι] (ν : ι → ι → ℝ) (σ : Equiv.Perm ι) :
     dimerMatchingWeight ν σ = ∏ b : ι, ν b (σ b) := by rfl
+
 /-- Nonnegative edge weights produce nonnegative matching weights. -/
 theorem dimerMatchingWeight_nonneg {ι : Type*} [Fintype ι] {ν : ι → ι → ℝ}
     (hν : ∀ b w, 0 ≤ ν b w) (σ : Equiv.Perm ι) : 0 ≤ dimerMatchingWeight ν σ :=
@@ -48,10 +50,12 @@ theorem dimerMatchingWeight_nonneg {ι : Type*} [Fintype ι] {ν : ι → ι →
 def restrictedKasteleyn {ι : Type*} [DecidableEq ι] (K : Matrix ι ι ℂ)
     (coll : Finset (ι × ι)) : Matrix ι ι ℂ :=
   Matrix.of fun b w ↦ if (b, w) ∈ coll then K b w else 0
+
 /-- Definitional unfolding of `restrictedKasteleyn`. -/
 theorem restrictedKasteleyn_def {ι : Type*} [DecidableEq ι] (K : Matrix ι ι ℂ)
     (coll : Finset (ι × ι)) :
     restrictedKasteleyn K coll = Matrix.of fun b w ↦ if (b, w) ∈ coll then K b w else 0 := by rfl
+
 /-- Entrywise evaluation of `restrictedKasteleyn`. -/
 @[simp] theorem restrictedKasteleyn_apply {ι : Type*} [DecidableEq ι] (K : Matrix ι ι ℂ)
     (coll : Finset (ι × ι)) (b w : ι) :
@@ -62,6 +66,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Partition function $Z(\nu) = \sum_{\sigma \in S(\iota)} \prod_b \nu(b, \sigma(b))$. -/
 def dimerPartitionFunction (ν : ι → ι → ℝ) : ℝ :=
   ∑ σ : Equiv.Perm ι, dimerMatchingWeight ν σ
+
 /-- Definitional unfolding of `dimerPartitionFunction`. -/
 theorem dimerPartitionFunction_def (ν : ι → ι → ℝ) :
     dimerPartitionFunction ν = ∑ σ : Equiv.Perm ι, dimerMatchingWeight ν σ := by rfl
@@ -69,6 +74,7 @@ theorem dimerPartitionFunction_def (ν : ι → ι → ℝ) :
 /-- Probability weight of a single perfect matching `σ` under edge weights `ν`. -/
 noncomputable def dimerMatchingProb (ν : ι → ι → ℝ) (σ : Equiv.Perm ι) : ℝ :=
   dimerMatchingWeight ν σ / dimerPartitionFunction ν
+
 /-- Definitional unfolding of `dimerMatchingProb`. -/
 theorem dimerMatchingProb_def (ν : ι → ι → ℝ) (σ : Equiv.Perm ι) :
     dimerMatchingProb ν σ = dimerMatchingWeight ν σ / dimerPartitionFunction ν := by rfl
@@ -76,6 +82,7 @@ theorem dimerMatchingProb_def (ν : ι → ι → ℝ) (σ : Equiv.Perm ι) :
 /-- Probability of an event `P` on perfect matchings under edge weights `ν`. -/
 noncomputable def dimerEventProb (ν : ι → ι → ℝ) (P : Equiv.Perm ι → Prop) [DecidablePred P] : ℝ :=
   (∑ σ ∈ Finset.univ.filter P, dimerMatchingWeight ν σ) / dimerPartitionFunction ν
+
 /-- Definitional unfolding of `dimerEventProb`. -/
 theorem dimerEventProb_def (ν : ι → ι → ℝ) (P : Equiv.Perm ι → Prop) [DecidablePred P] :
     dimerEventProb ν P =
@@ -114,10 +121,12 @@ equals `exp (I * Φ₀)` times the dimer matching weight of `σ`. -/
 def HasKasteleynPhase (ν : ι → ι → ℝ) (K : Matrix ι ι ℂ) (Φ₀ : ℝ) : Prop :=
   ∀ σ : Equiv.Perm ι, (Equiv.Perm.sign σ : ℂ) * ∏ b : ι, K b (σ b) =
     Complex.exp (Complex.I * Φ₀) * (dimerMatchingWeight ν σ : ℂ)
+
 /-- Definitional unfolding of `HasKasteleynPhase`. -/
 theorem hasKasteleynPhase_def (ν : ι → ι → ℝ) (K : Matrix ι ι ℂ) (Φ₀ : ℝ) :
     HasKasteleynPhase ν K Φ₀ = (∀ σ : Equiv.Perm ι, (Equiv.Perm.sign σ : ℂ) * ∏ b : ι, K b (σ b) =
       Complex.exp (Complex.I * Φ₀) * (dimerMatchingWeight ν σ : ℂ)) := by rfl
+
 /-- Equivalence form of `HasKasteleynPhase`. -/
 @[simp] theorem hasKasteleynPhase_iff {ν : ι → ι → ℝ} {K : Matrix ι ι ℂ} {Φ₀ : ℝ} :
     HasKasteleynPhase ν K Φ₀ ↔ ∀ σ : Equiv.Perm ι, (Equiv.Perm.sign σ : ℂ) * ∏ b : ι, K b (σ b) =
@@ -342,9 +351,11 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Dimer correlation kernel `K_coll * K⁻¹` associated to `K` and an edge collection `coll`. -/
 noncomputable def dimerCorrelationKernel (K : Matrix ι ι ℂ)
     (coll : Finset (ι × ι)) : Matrix ι ι ℂ := restrictedKasteleyn K coll * K⁻¹
+
 /-- Definitional unfolding of `dimerCorrelationKernel`. -/
 theorem dimerCorrelationKernel_def (K : Matrix ι ι ℂ) (coll : Finset (ι × ι)) :
     dimerCorrelationKernel K coll = restrictedKasteleyn K coll * K⁻¹ := by rfl
+
 /-- Entrywise evaluation of `dimerCorrelationKernel`. -/
 @[simp] theorem dimerCorrelationKernel_apply (K : Matrix ι ι ℂ)
     (coll : Finset (ι × ι)) (b b' : ι) :
@@ -492,11 +503,13 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Probability that a random perfect matching contains exactly `k` edges from `coll`. -/
 noncomputable def dimerCountProb (ν : ι → ι → ℝ) (coll : Finset (ι × ι)) (k : ℕ) : ℝ :=
   dimerEventProb ν (fun σ ↦ (Finset.univ.filter fun b : ι ↦ (b, σ b) ∈ coll).card = k)
+
 /-- Definitional unfolding of `dimerCountProb`. -/
 theorem dimerCountProb_def (ν : ι → ι → ℝ) (coll : Finset (ι × ι)) (k : ℕ) :
     dimerCountProb ν coll k =
       dimerEventProb ν (fun σ ↦ (Finset.univ.filter fun b : ι ↦ (b, σ b) ∈ coll).card = k) := by
   rfl
+
 /-- Each count probability `dimerCountProb ν coll k` is nonnegative for nonnegative weights. -/
 theorem dimerCountProb_nonneg {ν : ι → ι → ℝ} (hν : ∀ b w, 0 ≤ ν b w)
     (coll : Finset (ι × ι)) (k : ℕ) : 0 ≤ dimerCountProb ν coll k := dimerEventProb_nonneg hν _
@@ -514,6 +527,7 @@ theorem sum_dimerCountProb_eq_one {ν : ι → ι → ℝ} (hZ : dimerPartitionF
 /-- Modified characteristic polynomial `det (1 + (t - 1) • dimerCorrelationKernel K coll)`. -/
 noncomputable def modifiedCharpoly (K : Matrix ι ι ℂ) (coll : Finset (ι × ι)) (t : ℂ) : ℂ :=
   (1 + (t - 1) • dimerCorrelationKernel K coll).det
+
 /-- Definitional unfolding of `modifiedCharpoly`. -/
 theorem modifiedCharpoly_def (K : Matrix ι ι ℂ) (coll : Finset (ι × ι)) (t : ℂ) :
     modifiedCharpoly K coll t = (1 + (t - 1) • dimerCorrelationKernel K coll).det := by rfl
@@ -721,8 +735,10 @@ section ExampleFinTwo
 
 /-- Kasteleyn matrix `!![1, 1; -1, 1]` for the unit-weight `2 × 2` bipartite square graph. -/
 def kasteleynFinTwo : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 1; -1, 1]
+
 /-- Definitional unfolding of `kasteleynFinTwo`. -/
 theorem kasteleynFinTwo_def : kasteleynFinTwo = !![(1 : ℂ), 1; -1, 1] := by rfl
+
 /-- Entrywise evaluation of `kasteleynFinTwo`. -/
 @[simp] theorem kasteleynFinTwo_apply (i j : Fin 2) :
     kasteleynFinTwo i j = !![(1 : ℂ), 1; -1, 1] i j := by rfl

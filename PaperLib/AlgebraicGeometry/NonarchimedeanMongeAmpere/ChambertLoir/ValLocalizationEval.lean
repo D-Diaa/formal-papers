@@ -13,12 +13,26 @@ import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Pullback
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
 
 /-!
-# Evaluation of `valSnapperSheaf` at Top Special-Fiber Components
+# Splitting `valSnapperSheaf` over Top Special-Fiber Points
 
-Decomposes `𝒬 = 𝒪_𝒳 / π 𝒪_𝒳` at the top-dimensional special-fiber points `M_top`,
-establishes cohomological lifting of global sections from `𝒳_s` to `𝒳` for high very-ample
-twists, proves the composition-series lower bound and exact evaluation formula
-`valSnapperSheaf(𝒬_ξ, ℒs) = (-log ‖π‖) * mult(ξ) * specialFiberPtSnapper(ξ, ℒs)`.
+Defines the finite set `topSpecialFiberPoints` of top-dimensional special-fiber points of a proper
+flat `Spec K°`-model `(𝒳, j)` of an integral proper `K`-variety `X`, constructs isolating global
+sections of powers of a very ample invertible sheaf at these points, and splits `valSnapperSheaf`
+of `𝒬 = 𝒪_𝒳 / π 𝒪_𝒳` into a sum over `topSpecialFiberPoints`.
+
+## Main definitions and results
+
+* `topSpecialFiberPoints`: the finite set of top-dimensional special-fiber points of `𝒳`.
+* `topologicalKrullDim_lt_of_miss_topSpecialFiberPoints`: closed subsets of the special fiber
+  missing `topSpecialFiberPoints` have topological Krull dimension strictly less than `dim_K X`.
+* `exists_isolating_section_of_kill_pow_of_isVeryAmple`,
+  `exists_isolating_section_of_isVeryAmple`: isolating global sections of powers of a very ample
+  invertible sheaf separating a top special-fiber point from the others.
+* `valSnapperSheaf_biprod`, `valSnapperSheaf_biproduct`: additivity of `valSnapperSheaf` over
+  finite biproducts.
+* `valSnapperSheaf_biproduct_split_core`,
+  `valSnapperSheaf_quotient_eq_sum_topSpecialFiberPoints`: decomposition of `valSnapperSheaf`
+  into a sum over `topSpecialFiberPoints` of localized image components.
 -/
 
 public section

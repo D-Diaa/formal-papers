@@ -163,12 +163,14 @@ def secondBlock : strataDerivations R V₁ V₂ →ₗ[R] (V₂ →ₗ[R] V₂) 
 
 @[simp, grind =] theorem coe_firstBlock_apply (φ : strataDerivations R V₁ V₂) (x : V₁) :
     (firstBlock φ x : L) = φ.1 x.1 := by rfl
+
 @[simp, grind =] theorem coe_secondBlock_apply (φ : strataDerivations R V₁ V₂) (z : V₂) :
     (secondBlock φ z : L) = φ.1 z.1 := by rfl
 
 /-- `firstBlock` respects the commutator Lie bracket of derivations. -/
 theorem firstBlock_lie (φ ψ : strataDerivations R V₁ V₂) :
     firstBlock ⁅φ, ψ⁆ = ⁅firstBlock φ, firstBlock ψ⁆ := by ext; rfl
+
 /-- `secondBlock` respects the commutator Lie bracket of derivations. -/
 theorem secondBlock_lie (φ ψ : strataDerivations R V₁ V₂) :
     secondBlock ⁅φ, ψ⁆ = ⁅secondBlock φ, secondBlock ψ⁆ := by ext; rfl
@@ -308,6 +310,7 @@ def labelBlock : strataPreservingDerivations R D c →ₗ[R] ((C →₀ R) →�
 /-- Definitional evaluation of `vertexBlock`. -/
 theorem vertexBlock_def (φ : strataPreservingDerivations R D c) (x : V →₀ R) :
     vertexBlock φ x = (φ.1 (vertex R D c x)).vertexPart := by rfl
+
 /-- Definitional evaluation of `labelBlock`. -/
 theorem labelBlock_def (φ : strataPreservingDerivations R D c) (z : C →₀ R) :
     labelBlock φ z = (φ.1 (label R D c z)).labelPart := by rfl
@@ -329,6 +332,7 @@ theorem labelBlock_def (φ : strataPreservingDerivations R D c) (z : C →₀ R)
 @[simp, grind =] theorem apply_genVertex (φ : strataPreservingDerivations R D c) (v : V) :
     φ.1 (genVertex R D c v) = vertex R D c (vertexBlock φ (Finsupp.single v 1)) := by
   rw [genVertex_def, apply_vertex]
+
 @[simp, grind =] theorem apply_genLabel (φ : strataPreservingDerivations R D c) (k : C) :
     φ.1 (genLabel R D c k) = label R D c (labelBlock φ (Finsupp.single k 1)) := by
   rw [genLabel_def, apply_label]
@@ -343,6 +347,7 @@ theorem apply_eq (φ : strataPreservingDerivations R D c) (x : GraphLie R D c) :
 @[simp, grind =] theorem apply_vertexPart (φ : strataPreservingDerivations R D c)
     (x : GraphLie R D c) : (φ.1 x).vertexPart = vertexBlock φ x.vertexPart := by
   rw [apply_eq, add_vertexPart, vertex_vertexPart, label_vertexPart, add_zero]
+
 @[simp, grind =] theorem apply_labelPart (φ : strataPreservingDerivations R D c)
     (x : GraphLie R D c) : (φ.1 x).labelPart = labelBlock φ x.labelPart := by
   rw [apply_eq, add_labelPart, vertex_labelPart, label_labelPart, zero_add]
@@ -410,12 +415,14 @@ variable (R D c)
 /-- `vertexBlock` bundled as a morphism of `R`-Lie algebras into `Module.End R (V →₀ R)`. -/
 def vertexBlockLieHom : strataPreservingDerivations R D c →ₗ⁅R⁆ Module.End R (V →₀ R) :=
   { vertexBlock with map_lie' := fun {_ _} ↦ vertexBlock_lie _ _ }
+
 /-- `labelBlock` bundled as a morphism of `R`-Lie algebras into `Module.End R (C →₀ R)`. -/
 def labelBlockLieHom : strataPreservingDerivations R D c →ₗ⁅R⁆ Module.End R (C →₀ R) :=
   { labelBlock with map_lie' := fun {_ _} ↦ labelBlock_lie _ _ }
 
 @[simp] theorem vertexBlockLieHom_toLinearMap :
     (vertexBlockLieHom R D c).toLinearMap = vertexBlock := by rfl
+
 @[simp] theorem labelBlockLieHom_toLinearMap :
     (labelBlockLieHom R D c).toLinearMap = labelBlock := by rfl
 end BlockLieHoms
@@ -726,6 +733,7 @@ def strataPreservingDerivationsEquiv :
     (strataPreservingDerivationsEquiv R D c φ :
       ((V →₀ R) →ₗ[R] (V →₀ R)) × ((C →₀ R) →ₗ[R] (C →₀ R))) =
       (vertexBlock φ, labelBlock φ) := by rfl
+
 @[simp, grind =] theorem strataPreservingDerivationsEquiv_symm_apply
     (p : compatibleBlockSubmodule R D c) :
     (strataPreservingDerivationsEquiv R D c).symm p =
@@ -744,6 +752,7 @@ def strataPreservingDerivationsLieEquiv :
     (strataPreservingDerivationsLieEquiv R D c φ :
       ((V →₀ R) →ₗ[R] (V →₀ R)) × ((C →₀ R) →ₗ[R] (C →₀ R))) =
       (vertexBlock φ, labelBlock φ) := by rfl
+
 @[simp, grind =] theorem strataPreservingDerivationsLieEquiv_symm_apply
     (p : compatibleBlockSubmodule R D c) :
     (strataPreservingDerivationsLieEquiv R D c).symm p =
@@ -785,18 +794,21 @@ variable {R D c}
       ((V → R) →ₗ[R] (V → R)) × ((C → R) →ₗ[R] (C → R))).1 =
       (Finsupp.linearEquivFunOnFinite R R V).arrowCongr
         (Finsupp.linearEquivFunOnFinite R R V) (vertexBlock φ) := by rfl
+
 @[simp] theorem coe_strataPreservingDerivationsPiEquiv_apply_snd
     (φ : strataPreservingDerivations R D c) :
     (strataPreservingDerivationsPiEquiv R D c φ :
       ((V → R) →ₗ[R] (V → R)) × ((C → R) →ₗ[R] (C → R))).2 =
       (Finsupp.linearEquivFunOnFinite R R C).arrowCongr
         (Finsupp.linearEquivFunOnFinite R R C) (labelBlock φ) := by rfl
+
 @[simp] theorem vertexBlock_strataPreservingDerivationsPiEquiv_symm
     (p : compatiblePiSubmodule R D c) :
     (Finsupp.linearEquivFunOnFinite R R V).arrowCongr (Finsupp.linearEquivFunOnFinite R R V)
       (vertexBlock ((strataPreservingDerivationsPiEquiv R D c).symm p)) = p.1.1 :=
   congrArg Prod.fst (congrArg Subtype.val
     ((strataPreservingDerivationsPiEquiv R D c).apply_symm_apply p))
+
 @[simp] theorem labelBlock_strataPreservingDerivationsPiEquiv_symm
     (p : compatiblePiSubmodule R D c) :
     (Finsupp.linearEquivFunOnFinite R R C).arrowCongr (Finsupp.linearEquivFunOnFinite R R C)
@@ -833,6 +845,7 @@ def finsuppEndEquivMatrix (R V : Type*) [CommRing R] [Fintype V] :
 @[simp, grind =] theorem finsuppEndEquivMatrix_apply {R V : Type*} [CommRing R] [Fintype V]
     (f : (V →₀ R) →ₗ[R] (V →₀ R)) (i j : V) :
     finsuppEndEquivMatrix R V f i j = f (Finsupp.single j 1) i := by rfl
+
 @[simp, grind =] theorem finsuppEndEquivMatrix_symm_apply {R V : Type*} [CommRing R] [Fintype V]
     (M : Matrix V V R) (x : V →₀ R) (i : V) :
     (finsuppEndEquivMatrix R V).symm M x i = ∑ j : V, M i j * x j := by rfl
@@ -841,6 +854,7 @@ def finsuppEndEquivMatrix (R V : Type*) [CommRing R] [Fintype V] :
 def vertexMatrix {R V C : Type*} [CommRing R] [Fintype V] {D : Digraph V} {c : V → V → C} :
     strataPreservingDerivations R D c →ₗ[R] Matrix V V R :=
   (finsuppEndEquivMatrix R V).toLinearMap.comp vertexBlock
+
 /-- Label-block matrix representation of a strata-preserving derivation for finite `C`. -/
 def labelMatrix {R V C : Type*} [CommRing R] [Fintype C] {D : Digraph V} {c : V → V → C} :
     strataPreservingDerivations R D c →ₗ[R] Matrix C C R :=
@@ -849,6 +863,7 @@ def labelMatrix {R V C : Type*} [CommRing R] [Fintype C] {D : Digraph V} {c : V 
 @[simp, grind =] theorem vertexMatrix_apply {R V C : Type*} [CommRing R] [Fintype V]
     {D : Digraph V} {c : V → V → C} (φ : strataPreservingDerivations R D c) (i j : V) :
     vertexMatrix φ i j = vertexBlock φ (Finsupp.single j 1) i := by rfl
+
 @[simp, grind =] theorem labelMatrix_apply {R V C : Type*} [CommRing R] [Fintype C]
     {D : Digraph V} {c : V → V → C} (φ : strataPreservingDerivations R D c) (k l : C) :
     labelMatrix φ k l = labelBlock φ (Finsupp.single l 1) k := by rfl
@@ -941,11 +956,13 @@ def strataPreservingDerivationsMatrixEquiv :
     (φ : strataPreservingDerivations R D c) :
     (strataPreservingDerivationsMatrixEquiv R D c φ : Matrix V V R × Matrix C C R) =
       (vertexMatrix φ, labelMatrix φ) := by rfl
+
 @[simp, grind =] theorem vertexMatrix_strataPreservingDerivationsMatrixEquiv_symm
     (p : compatibleMatrixSubmodule R D c) :
     vertexMatrix ((strataPreservingDerivationsMatrixEquiv R D c).symm p) = p.1.1 :=
   congrArg Prod.fst (congrArg Subtype.val
     ((strataPreservingDerivationsMatrixEquiv R D c).apply_symm_apply p))
+
 @[simp, grind =] theorem labelMatrix_strataPreservingDerivationsMatrixEquiv_symm
     (p : compatibleMatrixSubmodule R D c) :
     labelMatrix ((strataPreservingDerivationsMatrixEquiv R D c).symm p) = p.1.2 :=
@@ -962,11 +979,13 @@ section HeisenbergWitness
 /-- The oriented single-edge digraph `0 → 1` on `Fin 2`, whose `GraphLie` over `R` with a single
 label in `Unit` is the 3-dimensional Heisenberg Lie algebra. -/
 def heisenbergDigraph : Digraph (Fin 2) where Adj u v := u = 0 ∧ v = 1
+
 /-- The unique constant `Unit`-valued edge labeling on `Fin 2`. -/
 def heisenbergLabel : Fin 2 → Fin 2 → Unit := fun _ _ ↦ ()
 
 @[simp, grind =] theorem heisenbergDigraph_adj (u v : Fin 2) :
     heisenbergDigraph.Adj u v ↔ u = 0 ∧ v = 1 := by rfl
+
 @[simp, grind =] theorem heisenbergLabel_apply (u v : Fin 2) :
     heisenbergLabel u v = () := by rfl
 
@@ -1028,10 +1047,12 @@ def heisenbergStrataDerivEquivMatrix :
 @[simp, grind =] theorem heisenbergStrataDerivEquivMatrix_apply
     (φ : strataPreservingDerivations R heisenbergDigraph heisenbergLabel) :
     heisenbergStrataDerivEquivMatrix R φ = vertexMatrix φ := by rfl
+
 @[simp, grind =] theorem vertexMatrix_heisenbergStrataDerivEquivMatrix_symm
     (M : Matrix (Fin 2) (Fin 2) R) :
     vertexMatrix ((heisenbergStrataDerivEquivMatrix R).symm M) = M :=
   (heisenbergStrataDerivEquivMatrix R).apply_symm_apply M
+
 /-- On the Heisenberg graph, the central label-block scalar of
 `(heisenbergStrataDerivEquivMatrix R).symm M` is the trace `M 0 0 + M 1 1`. -/
 theorem labelMatrix_heisenbergStrataDerivEquivMatrix_symm
@@ -1048,6 +1069,7 @@ theorem labelMatrix_heisenbergStrataDerivEquivMatrix_symm
 instance instModuleFreeHeisenbergStrataDeriv :
     Module.Free R (strataPreservingDerivations R heisenbergDigraph heisenbergLabel) :=
   Module.Free.of_equiv (heisenbergStrataDerivEquivMatrix R).symm
+
 /-- `strataPreservingDerivations` on the Heisenberg graph is finitely generated over `R`. -/
 instance instModuleFiniteHeisenbergStrataDeriv :
     Module.Finite R (strataPreservingDerivations R heisenbergDigraph heisenbergLabel) :=

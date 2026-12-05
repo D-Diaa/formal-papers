@@ -304,16 +304,19 @@ lemma IsNuclearCStarAlgebra.of_starAlgEquiv {A B : Type*} [CStarAlgebra A] [Part
     [StarOrderedRing A] [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (hA : IsNuclearCStarAlgebra A) (e : A ≃⋆ₐ[ℂ] B) : IsNuclearCStarAlgebra B :=
   e.isNuclearCStarAlgebra_iff.mp hA
+
 /-- Nuclearity of unital $C^*$-algebras is invariant under unital $*$-algebra isomorphisms. -/
 lemma isNuclearCStarAlgebra_congr {A B : Type*} [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (e : A ≃⋆ₐ[ℂ] B) : IsNuclearCStarAlgebra A ↔ IsNuclearCStarAlgebra B :=
   e.isNuclearCStarAlgebra_iff
+
 /-- `HasUnitalCPAP` is preserved under unital $*$-algebra isomorphisms. -/
 lemma HasUnitalCPAP.of_starAlgEquiv {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
     (hA : HasUnitalCPAP A) (e : A ≃⋆ₐ[ℂ] B) : HasUnitalCPAP B :=
   isNuclearCStarAlgebra_iff_hasUnitalCPAP.mp
     ((isNuclearCStarAlgebra_iff_hasUnitalCPAP.mpr hA).of_starAlgEquiv e)
+
 /-- `HasUnitalCPAP` is invariant under unital $*$-algebra isomorphisms. -/
 lemma hasUnitalCPAP_congr {A B : Type*} [CStarAlgebra A] [CStarAlgebra B] (e : A ≃⋆ₐ[ℂ] B) :
     HasUnitalCPAP A ↔ HasUnitalCPAP B :=
@@ -323,15 +326,19 @@ lemma hasUnitalCPAP_congr {A B : Type*} [CStarAlgebra A] [CStarAlgebra B] (e : A
 theorem isNuclearCStarAlgebra_of_subsingleton (A : Type*) [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] [Subsingleton A] : IsNuclearCStarAlgebra A :=
   isNuclearCStarAlgebra_iff_hasUnitalCPAP.mpr (hasUnitalCPAP_of_subsingleton A)
+
 /-- `PUnit` equipped with any unital $C^*$-algebra structure is nuclear. -/
 theorem isNuclearCStarAlgebra_punit.{u} [CStarAlgebra PUnit.{u + 1}] [PartialOrder PUnit.{u + 1}]
     [StarOrderedRing PUnit.{u + 1}] : IsNuclearCStarAlgebra PUnit.{u + 1} :=
   isNuclearCStarAlgebra_of_subsingleton PUnit.{u + 1}
+
 /-- Every finite-dimensional complex matrix $C^*$-algebra $M_k(\mathbb{C})$ is nuclear. -/
 theorem isNuclearCStarAlgebra_cstarMatrix_complex (k : ℕ) :
     IsNuclearCStarAlgebra (CStarMatrix (Fin k) (Fin k) ℂ) := inferInstance
+
 /-- $\mathbb{C}$ is a nuclear unital $C^*$-algebra. -/
 theorem isNuclearCStarAlgebra_complex : IsNuclearCStarAlgebra ℂ := inferInstance
+
 /-- For every $n \in \mathbb{N}$, the matrix ultraproduct along the principal ultrafilter `pure n`
 is $*$-isomorphic to $M_{n+1}(\mathbb{C})$ and hence nuclear. -/
 theorem isNuclearCStarAlgebra_matrixUltraproduct_pure (n : ℕ) :
@@ -407,20 +414,25 @@ universe u
 subsystem if it contains $1 \in A$ and is closed under `star`. -/
 def IsOperatorSubsystem {A : Type*} [CStarAlgebra A] (E : Submodule ℂ A) : Prop :=
   (1 : A) ∈ E ∧ ∀ a ∈ E, star a ∈ E
+
 /-- Definitional unfolding of `CStarAlgebra.IsOperatorSubsystem`. -/
 theorem isOperatorSubsystem_def {A : Type*} [CStarAlgebra A] (E : Submodule ℂ A) :
     IsOperatorSubsystem E = ((1 : A) ∈ E ∧ ∀ a ∈ E, star a ∈ E) := rfl
+
 /-- Characterization of `CStarAlgebra.IsOperatorSubsystem` by membership of `1` and `star`. -/
 @[simp, grind =] theorem isOperatorSubsystem_iff {A : Type*} [CStarAlgebra A] {E : Submodule ℂ A} :
     IsOperatorSubsystem E ↔ (1 : A) ∈ E ∧ ∀ a ∈ E, star a ∈ E := Iff.rfl
 
 lemma IsOperatorSubsystem.one_mem {A : Type*} [CStarAlgebra A] {E : Submodule ℂ A}
     (hE : IsOperatorSubsystem E) : (1 : A) ∈ E := hE.1
+
 lemma IsOperatorSubsystem.star_mem {A : Type*} [CStarAlgebra A] {E : Submodule ℂ A}
     (hE : IsOperatorSubsystem E) {a : A} (ha : a ∈ E) : star a ∈ E := hE.2 a ha
+
 /-- The whole algebra $A$ is an operator subsystem of $A$. -/
 lemma isOperatorSubsystem_top (A : Type*) [CStarAlgebra A] :
     IsOperatorSubsystem (⊤ : Submodule ℂ A) := ⟨Submodule.mem_top, fun _ _ ↦ Submodule.mem_top⟩
+
 /-- The zero subspace $\bot \subseteq \mathbb{C}$ is not an operator subsystem. -/
 lemma not_isOperatorSubsystem_bot_complex : ¬ IsOperatorSubsystem (⊥ : Submodule ℂ ℂ) :=
   fun h ↦ one_ne_zero (show (1 : ℂ) = 0 from h.one_mem)
@@ -434,6 +446,7 @@ def IsLocalCCPLift {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B] [CStarAlgeb
   (∀ e : E, π (ψ e) = φ e) ∧ (∀ e : E, ‖ψ e‖ ≤ ‖(e : A)‖) ∧
     (∀ ⦃_ : PartialOrder A⦄ [StarOrderedRing A] ⦃_ : PartialOrder B⦄ [StarOrderedRing B]
       (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) E), 0 ≤ M.map Subtype.val → 0 ≤ M.map ψ)
+
 /-- Definitional unfolding of `CStarAlgebra.IsLocalCCPLift`. -/
 theorem isLocalCCPLift_def {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B] [CStarAlgebra C]
     (π : B →⋆ₐ[ℂ] C) (φ : UCPMap A C) (E : Submodule ℂ A) (ψ : E →ₗ[ℂ] B) :
@@ -441,6 +454,7 @@ theorem isLocalCCPLift_def {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B] [CS
       ((∀ e : E, π (ψ e) = φ e) ∧ (∀ e : E, ‖ψ e‖ ≤ ‖(e : A)‖) ∧
         (∀ ⦃_ : PartialOrder A⦄ [StarOrderedRing A] ⦃_ : PartialOrder B⦄ [StarOrderedRing B]
           (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) E), 0 ≤ M.map Subtype.val → 0 ≤ M.map ψ)) := rfl
+
 /-- Characterization of `CStarAlgebra.IsLocalCCPLift` by lifting, contraction, and positivity. -/
 @[simp, grind =] theorem isLocalCCPLift_iff {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B]
     [CStarAlgebra C] {π : B →⋆ₐ[ℂ] C} {φ : UCPMap A C} {E : Submodule ℂ A} {ψ : E →ₗ[ℂ] B} :
@@ -453,9 +467,11 @@ theorem isLocalCCPLift_def {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B] [CS
 lemma IsLocalCCPLift.map_lift {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B] [CStarAlgebra C]
     {π : B →⋆ₐ[ℂ] C} {φ : UCPMap A C} {E : Submodule ℂ A} {ψ : E →ₗ[ℂ] B}
     (h : IsLocalCCPLift π φ E ψ) (e : E) : π (ψ e) = φ e := h.1 e
+
 lemma IsLocalCCPLift.norm_apply_le {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B]
     [CStarAlgebra C] {π : B →⋆ₐ[ℂ] C} {φ : UCPMap A C} {E : Submodule ℂ A} {ψ : E →ₗ[ℂ] B}
     (h : IsLocalCCPLift π φ E ψ) (e : E) : ‖ψ e‖ ≤ ‖(e : A)‖ := h.2.1 e
+
 lemma IsLocalCCPLift.map_cstarMatrix_nonneg {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B]
     [CStarAlgebra C] {π : B →⋆ₐ[ℂ] C} {φ : UCPMap A C} {E : Submodule ℂ A} {ψ : E →ₗ[ℂ] B}
     (h : IsLocalCCPLift π φ E ψ) [PartialOrder A] [StarOrderedRing A]
@@ -472,6 +488,7 @@ lemma IsLocalCCPLift.of_ccpMap {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B]
   rw [show M.map (Ψ.toContinuousLinearMap.toLinearMap.comp E.subtype) =
     (M.map Subtype.val).map Ψ from by ext i j; rfl]
   exact Ψ.map_cstarMatrix_nonneg k (M.map Subtype.val) hM
+
 /-- Restricting any global unital completely positive lift `Ψ : UCPMap A B` of `φ` along `π`
 yields a local c.c.p. lift on every subspace $E \subseteq A$. -/
 lemma IsLocalCCPLift.of_ucpMap {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B] [CStarAlgebra C]
@@ -489,12 +506,14 @@ def HasLLP (A : Type u) [CStarAlgebra A] : Prop :=
   ∀ (B C : Type u) [CStarAlgebra B] [CStarAlgebra C] (π : B →⋆ₐ[ℂ] C), Function.Surjective π →
     ∀ (φ : UCPMap A C) (E : Submodule ℂ A), IsOperatorSubsystem E → FiniteDimensional ℂ E →
       ∃ ψ : E →ₗ[ℂ] B, IsLocalCCPLift π φ E ψ
+
 /-- Definitional unfolding of `CStarAlgebra.HasLLP`. -/
 theorem hasLLP_def (A : Type u) [CStarAlgebra A] :
     HasLLP A = ∀ (B C : Type u) [CStarAlgebra B] [CStarAlgebra C] (π : B →⋆ₐ[ℂ] C),
       Function.Surjective π → ∀ (φ : UCPMap A C) (E : Submodule ℂ A),
         IsOperatorSubsystem E → FiniteDimensional ℂ E →
         ∃ ψ : E →ₗ[ℂ] B, IsLocalCCPLift π φ E ψ := rfl
+
 /-- Characterization of `CStarAlgebra.HasLLP` via local c.c.p. lifts on finite-dimensional operator
 subsystems. -/
 @[simp, grind =] theorem hasLLP_iff {A : Type u} [CStarAlgebra A] :
@@ -900,9 +919,11 @@ universe u
 has both the weak expectation property (WEP) and the local lifting property (LLP). -/
 def IsWeakQWEPWitness (A : Type u) [CStarAlgebra A] : Prop :=
   ¬ IsNuclearCStarAlgebra A ∧ HasWEP A ∧ HasLLP A
+
 /-- Definitional unfolding of `CStarAlgebra.IsWeakQWEPWitness`. -/
 theorem isWeakQWEPWitness_def (A : Type u) [CStarAlgebra A] :
     IsWeakQWEPWitness A = (¬ IsNuclearCStarAlgebra A ∧ HasWEP A ∧ HasLLP A) := rfl
+
 /-- Characterization of `CStarAlgebra.IsWeakQWEPWitness` by non-nuclearity, WEP, and LLP. -/
 @[simp, grind =] theorem isWeakQWEPWitness_iff {A : Type u} [CStarAlgebra A] :
     IsWeakQWEPWitness A ↔ ¬ IsNuclearCStarAlgebra A ∧ HasWEP A ∧ HasLLP A := Iff.rfl
@@ -910,10 +931,13 @@ theorem isWeakQWEPWitness_def (A : Type u) [CStarAlgebra A] :
 lemma IsWeakQWEPWitness.not_isNuclear {A : Type u} [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] (h : IsWeakQWEPWitness A) : ¬ IsNuclearCStarAlgebra A :=
   fun hA ↦ h.1 ((isNuclearCStarAlgebra_congr_order _ _ _ _).mp hA)
+
 lemma IsWeakQWEPWitness.hasWEP {A : Type u} [CStarAlgebra A]
     (h : IsWeakQWEPWitness A) : HasWEP A := h.2.1
+
 lemma IsWeakQWEPWitness.hasLLP {A : Type u} [CStarAlgebra A]
     (h : IsWeakQWEPWitness A) : HasLLP A := h.2.2
+
 lemma IsWeakQWEPWitness.hasQWEP {A : Type u} [CStarAlgebra A]
     (h : IsWeakQWEPWitness A) : HasQWEP A := h.2.1.hasQWEP
 
@@ -921,6 +945,7 @@ lemma IsWeakQWEPWitness.hasQWEP {A : Type u} [CStarAlgebra A]
 lemma IsWeakQWEPWitness.of_starAlgEquiv {A B : Type u} [CStarAlgebra A] [CStarAlgebra B]
     (hA : IsWeakQWEPWitness A) (e : A ≃⋆ₐ[ℂ] B) : IsWeakQWEPWitness B :=
   ⟨fun hB ↦ hA.1 (hB.of_starAlgEquiv e.symm), hA.2.1.of_starAlgEquiv e, hA.2.2.of_starAlgEquiv e⟩
+
 /-- `IsWeakQWEPWitness` is invariant under unital $*$-algebra isomorphisms. -/
 lemma isWeakQWEPWitness_congr {A B : Type u} [CStarAlgebra A] [CStarAlgebra B]
     (e : A ≃⋆ₐ[ℂ] B) : IsWeakQWEPWitness A ↔ IsWeakQWEPWitness B :=
@@ -929,9 +954,11 @@ lemma isWeakQWEPWitness_congr {A B : Type u} [CStarAlgebra A] [CStarAlgebra B]
 /-- **Kirchberg's Weak QWEP Conjecture**: there exists a non-nuclear unital $C^*$-algebra having
 both the weak expectation property (WEP) and the local lifting property (LLP). -/
 def WeakQWEPConjecture : Prop := ∃ (A : Type u) (_ : CStarAlgebra A), IsWeakQWEPWitness A
+
 /-- Definitional unfolding of `CStarAlgebra.WeakQWEPConjecture`. -/
 theorem weakQWEPConjecture_def :
     WeakQWEPConjecture.{u} = ∃ (A : Type u) (_ : CStarAlgebra A), IsWeakQWEPWitness A := rfl
+
 /-- Characterization of `CStarAlgebra.WeakQWEPConjecture`. -/
 @[simp, grind =] theorem weakQWEPConjecture_iff :
     WeakQWEPConjecture.{u} ↔ ∃ (A : Type u) (_ : CStarAlgebra A), IsWeakQWEPWitness A := Iff.rfl
@@ -943,18 +970,22 @@ lemma IsWeakQWEPWitness.weakQWEPConjecture {A : Type u} [CStarAlgebra A]
 theorem not_isWeakQWEPWitness_of_isNuclear {A : Type u} [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] (hA : IsNuclearCStarAlgebra A) : ¬ IsWeakQWEPWitness A :=
   fun h ↦ h.not_isNuclear hA
+
 /-- No subsingleton unital $C^*$-algebra witnesses the weak QWEP conjecture. -/
 lemma not_isWeakQWEPWitness_of_subsingleton (A : Type u) [CStarAlgebra A] [Subsingleton A] :
     ¬ IsWeakQWEPWitness A :=
   not_isWeakQWEPWitness_of_isNuclear (isNuclearCStarAlgebra_of_subsingleton A)
+
 /-- $\mathbb{C}$ is not a witness to the weak QWEP conjecture. -/
 lemma not_isWeakQWEPWitness_complex : ¬ IsWeakQWEPWitness ℂ :=
   not_isWeakQWEPWitness_of_isNuclear isNuclearCStarAlgebra_complex
+
 /-- No finite-dimensional complex matrix algebra $M_k(\mathbb{C})$ witnesses the weak QWEP
 conjecture. -/
 lemma not_isWeakQWEPWitness_cstarMatrix_complex (k : ℕ) :
     ¬ IsWeakQWEPWitness (CStarMatrix (Fin k) (Fin k) ℂ) :=
   not_isWeakQWEPWitness_of_isNuclear (isNuclearCStarAlgebra_cstarMatrix_complex k)
+
 /-- No principal-ultrafilter matrix ultraproduct witnesses the weak QWEP conjecture. -/
 theorem not_isWeakQWEPWitness_matrixUltraproduct_pure (n : ℕ) :
     ¬ IsWeakQWEPWitness (MatrixUltraproduct (pure n)) :=

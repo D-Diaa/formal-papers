@@ -62,6 +62,7 @@ section PullbackStalk
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (Scheme.Etale.forget Y) (Functor.corepresentableByEquiv
       ((Over.mapPullbackAdj f).corepresentableBy (Over.mk s))).symm
+
 /-- Explicit left-component formula for `(smallEtaleBaseChangeFiberIso f s).inv.app U u`. -/
 lemma smallEtaleBaseChangeFiberIso_inv_app_left {X Y : Scheme.{u}} (f : X ⟶ Y) {Ω : Type u}
     [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X) (U : Y.Etale)
@@ -82,18 +83,21 @@ lemma smallEtaleBaseChangeFiberIso_inv_app_left {X Y : Scheme.{u}} (f : X ⟶ Y)
   rw [h1, Over.comp_left, Category.assoc, h2]
   exact congrArg CommaMorphism.left
     (((Over.mapPullbackAdj f).homEquiv (Over.mk s) ((Scheme.Etale.forget Y).obj U)).left_inv u)
+
 private def elementsEquivOfFiberIso {C : Type*} [Category* C] {F G : C ⥤ Type u} (e : F ≅ G) :
     F.Elements ≌ G.Elements where
   functor := NatTrans.mapElements e.hom
   inverse := NatTrans.mapElements e.inv
   unitIso := NatIso.ofComponents (fun a ↦ Functor.Elements.isoMk (.refl a.1) (by simp))
   counitIso := NatIso.ofComponents (fun b ↦ Functor.Elements.isoMk (.refl b.1) (by simp))
+
 private lemma initiallySmall_baseChangeFiber {X Y : Scheme.{u}} (f : X ⟶ Y) {Ω : Type u}
     [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X) :
     InitiallySmall.{u} (f.smallEtaleBaseChange ⋙ (Scheme.pointSmallEtale s).fiber).Elements :=
   let eqv := elementsEquivOfFiberIso (smallEtaleBaseChangeFiberIso f s).symm
   have : eqv.functor.IsLeftAdjoint := eqv.toAdjunction.isLeftAdjoint
   initiallySmall_of_initial_of_initiallySmall eqv.functor
+
 /-- Transparent geometric stalk isomorphism `f^*_ét ⋙ etaleStalk Λ s ≅ etaleStalk Λ (s ≫ f)`
 for étale sheaves of `Λ`-modules. -/
 def smallEtalePullbackStalkIsoMod {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Type u) [CommRing Λ]
@@ -114,6 +118,7 @@ def smallEtalePullbackStalkIsoMod {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Type u)
     ⟨ptIso.hom.sheafFiber, ptIso.inv.sheafFiber,
       by rw [← GrothendieckTopology.Point.Hom.sheafFiber_comp, ptIso.inv_hom_id]; simp,
       by rw [← GrothendieckTopology.Point.Hom.sheafFiber_comp, ptIso.hom_inv_id]; simp⟩
+
 /-- Universal germ formula for the adjunction mate along `smallEtalePullbackStalkIsoMod`. -/
 theorem toPresheafFiber_smallEtalePullbackStalkIsoMod_inv_comp_map {X Y : Scheme.{u}} (f : X ⟶ Y)
     (Λ : Type u) [CommRing Λ] {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X)
@@ -226,6 +231,7 @@ sheafification. -/
       (isIso_sheafificationAdjunction_counit _))
     (fun g ↦ (sheafificationAdjunction Y.smallEtaleTopology (ModuleCat.{u} Λ)).counit.naturality
       ((f.smallEtalePushforward (ModuleCat.{u} Λ)).map g))
+
 /-- Lax monoidal structure on `f.smallEtalePushforward (ModuleCat.{u} Λ)` for any morphism
 $f : X \to Y$. -/
 scoped instance instLaxMonoidalSmallEtalePushforwardMod {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -293,6 +299,7 @@ scoped instance instLaxMonoidalSmallEtalePushforwardMod {X Y : Scheme.{u}} (f : 
         ← Category.assoc (F.obj A ◁ Functor.LaxMonoidal.ε F),
         ← Functor.LaxMonoidal.right_unitality, tensorHom_id, rightUnitor_naturality_assoc,
         Iso.inv_hom_id_app, Category.comp_id] }
+
 private lemma toPresheafFiber_ε_sheafToPresheaf {S : Scheme.{u}} (Λ : Type u) [CommRing Λ]
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S) (U : S.Etale)
     (u : (Scheme.pointSmallEtale s).fiber.obj U) :
@@ -330,6 +337,7 @@ private lemma toPresheafFiber_ε_sheafToPresheaf {S : Scheme.{u}} (Λ : Type u) 
     (Functor.OplaxMonoidal.η L)) h2).trans ?_)
   rw [Category.assoc, ← Φ.sheafFiber.map_comp, Functor.Monoidal.ε_η, Φ.sheafFiber.map_id,
     Category.comp_id]
+
 private lemma toPresheafFiber_μ_sheafToPresheaf {S : Scheme.{u}} (Λ : Type u) [CommRing Λ]
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S) (U : S.Etale)
     (u : (Scheme.pointSmallEtale s).fiber.obj U)
@@ -400,6 +408,7 @@ private lemma toPresheafFiber_μ_sheafToPresheaf {S : Scheme.{u}} (Λ : Type u) 
       ((congrArg (_ ≫ ·) hmid).trans ((Category.assoc _ _ _).symm.trans
         ((congrArg (· ≫ Functor.LaxMonoidal.μ Φ.sheafFiber F₁ F₂) hcan).trans
           (Category.id_comp _))))))))
+
 /-- Compatibility of `sheafToPresheaf` monoidal unit with small étale pushforward. -/
 lemma ε_sheafToPresheaf_comp_pushforward {X Y : Scheme.{u}} (f : X ⟶ Y)
     (Λ : Type u) [CommRing Λ] (U : Y.Etale) :
@@ -450,6 +459,7 @@ lemma ε_sheafToPresheaf_comp_pushforward {X Y : Scheme.{u}} (f : X ⟶ Y)
       ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hnat).trans
         ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) htri).trans (Category.comp_id _)))))))
   simpa [Fpre, Functor.LaxMonoidal.comp_ε, Category.id_comp] using congrArg (fun τ ↦ τ.app (op U)) h
+
 private lemma μ_sheafToPresheaf_comp_pushforward {X Y : Scheme.{u}} (f : X ⟶ Y)
     (Λ : Type u) [CommRing Λ] (U : Y.Etale)
     (A B : Sheaf X.smallEtaleTopology (ModuleCat.{u} Λ)) :
@@ -502,6 +512,7 @@ private lemma μ_sheafToPresheaf_comp_pushforward {X Y : Scheme.{u}} (f : X ⟶ 
       ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hnat).trans
         ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) htri).trans (Category.comp_id _)))))))
   exact (congrArg (fun τ ↦ τ.app (op U)) h).trans (by rw [Functor.LaxMonoidal.comp_μ])
+
 /-- Pushforward component on étale sections `U` for `smallEtaleMuModPushforwardHom`. -/
 @[expose] def smallEtaleMuModPushforwardApp {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) [NeZero n]
     (U : Y.Etaleᵒᵖ) :
@@ -522,6 +533,7 @@ private lemma μ_sheafToPresheaf_comp_pushforward {X Y : Scheme.{u}} (f : X ⟶ 
         change φ (c • x') = c • φ x'
         conv_lhs => rw [zmodLift_eq_natCast c, Nat.cast_smul_eq_nsmul, map_nsmul]
         conv_rhs => rw [zmodLift_eq_natCast c, Nat.cast_smul_eq_nsmul] }
+
 /-- Pushforward morphism $\mu_n \to f_* \mu_n$ in
 `Sheaf Y.smallEtaleTopology (ModuleCat (ZModLift n))`. -/
 @[expose] def smallEtaleMuModPushforwardHom {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) [NeZero n] :
@@ -535,6 +547,7 @@ private lemma μ_sheafToPresheaf_comp_pushforward {X Y : Scheme.{u}} (f : X ⟶ 
         exact congrArg (fun φ : _ →+* _ ↦ φ x'.toMul.1.1)
           (congrArg CommRingCat.Hom.hom
             (f.smallEtaleStructureSheafPushforwardHom.hom.naturality h)) }
+
 private lemma etaleStalk_smallEtaleMuModPullbackHom {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
     [NeZero n] (hnY : IsUnit (n : Γ(Y, ⊤))) {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (s : Spec (.of Ω) ⟶ X) :
@@ -577,6 +590,7 @@ private lemma etaleStalk_smallEtaleMuModPullbackHom {X Y : Scheme.{u}} (f : X �
     smallEtaleBaseChangeFiberIso_inv_app_left f s U u
   have htop := congrArg (fun g : Spec (.of Ω) ⟶ U.left ↦ g.appTop ζ.toMul.1.1) hcomp
   rw [Scheme.Hom.comp_appTop] at htop; exact congrArg (Scheme.ΓSpecIso (.of Ω)).hom htop
+
 /-- Pullback isomorphism $f^* \mu_n \cong \mu_n$ in `Mod (ZModLift n)` when
 $n \in \Gamma(Y, \top)^\times$. -/
 def smallEtaleMuModPullbackIso {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) [NeZero n]
@@ -595,12 +609,14 @@ def smallEtaleMuModPullbackIso {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) [NeZer
       IsIso.of_isIso_comp_left ((smallEtalePullbackStalkIsoMod f (ZModLift n) s).inv.app _) _
     exact IsIso.of_isIso_comp_right _ (etaleStalkMuIso s n (isUnit_natCast_of_hom f hnY)).hom
   @asIso _ _ _ _ φ hφ
+
 /-- Explicit formula for `(smallEtaleMuModPullbackIso f n hnY).hom`. -/
 @[simp] lemma smallEtaleMuModPullbackIso_hom {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) [NeZero n]
     (hnY : IsUnit (n : Γ(Y, ⊤))) :
     (smallEtaleMuModPullbackIso f n hnY).hom =
       ((f.smallEtaleAdjunction (ModuleCat.{u} (ZModLift n))).homEquiv _ _).symm
         (smallEtaleMuModPushforwardHom f n) := by rfl
+
 /-- Geometric stalk identification for `smallEtaleMuModPullbackIso`. -/
 lemma etaleStalk_smallEtaleMuModPullbackIso {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) [NeZero n]
     (hnY : IsUnit (n : Γ(Y, ⊤))) {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X) :
@@ -609,6 +625,7 @@ lemma etaleStalk_smallEtaleMuModPullbackIso {X Y : Scheme.{u}} (f : X ⟶ Y) (n 
       (etaleStalkMuIso s n (isUnit_natCast_of_hom f hnY)).hom =
     (etaleStalkMuIso (s ≫ f) n hnY).hom :=
   etaleStalk_smallEtaleMuModPullbackHom f n hnY s
+
 /-- Geometric stalk identification for the unit comparison `η` of `f^*_ét`. -/
 lemma etaleStalk_smallEtalePullback_η {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Type u) [CommRing Λ]
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X) :
@@ -631,6 +648,7 @@ lemma etaleStalk_smallEtalePullback_η {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Ty
       ((Category.assoc _ _ _).symm.trans
         ((congrArg (· ≫ _) (ε_sheafToPresheaf_comp_pushforward f Λ U)).trans
           (toPresheafFiber_ε_sheafToPresheaf Λ s (f.smallEtaleBaseChange.obj U) _)))))
+
 /-- Geometric stalk identification for the tensor comparison `δ` of `f^*_ét`. -/
 lemma etaleStalk_smallEtalePullback_δ {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Type u) [CommRing Λ]
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X)
@@ -746,6 +764,7 @@ lemma etaleStalk_smallEtalePullback_δ {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Ty
     (F₁.obj.map g₁.1.op x₁ ⊗ₜ[Λ] F₂.obj.map g₂.1.op x₂)
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
     ModuleCat.MonoidalCategory.tensorHom_tmul] at h1; exact h1
+
 /-- Strong monoidality of `f.smallEtalePullback (ModuleCat.{u} Λ)` via geometric stalks. -/
 scoped instance instMonoidalSmallEtalePullbackMod {X Y : Scheme.{u}} (f : X ⟶ Y)
     (Λ : Type u) [CommRing Λ] : (f.smallEtalePullback (ModuleCat.{u} Λ)).Monoidal :=
@@ -775,6 +794,7 @@ scoped instance instMonoidalSmallEtalePullbackMod {X Y : Scheme.{u}} (f : X ⟶ 
         IsIso.of_isIso_comp_left (Functor.LaxMonoidal.μ (etaleStalk Λ (s ≫ f)) F₁ F₂) _
       exact IsIso.of_isIso_comp_left ((smallEtalePullbackStalkIsoMod f Λ s).inv.app (F₁ ⊗ F₂)) _
   Functor.Monoidal.ofOplaxMonoidal (f.smallEtalePullback (ModuleCat.{u} Λ))
+
 /-- Pullback of a sheaf tensor power along any morphism $f : X \to Y$. -/
 @[expose] def smallEtalePullbackSheafTensorPowerIso {X Y : Scheme.{u}} (f : X ⟶ Y)
     {Λ : Type u} [CommRing Λ] (F : Sheaf Y.smallEtaleTopology (ModuleCat.{u} Λ)) :
@@ -785,12 +805,14 @@ scoped instance instMonoidalSmallEtalePullbackMod {X Y : Scheme.{u}} (f : X ⟶ 
       (Functor.Monoidal.μIso (f.smallEtalePullback (ModuleCat.{u} Λ))
         (sheafTensorPower F k) F).symm ≪≫
       whiskerRightIso (smallEtalePullbackSheafTensorPowerIso f F k) _
+
 /-- Functoriality of `sheafTensorPower` on an isomorphism of sheaves. -/
 @[expose] def sheafTensorPowerMapIso {S : Scheme.{u}} {Λ : Type u} [CommRing Λ]
     {F G : Sheaf S.smallEtaleTopology (ModuleCat.{u} Λ)} (e : F ≅ G) :
     ∀ k : ℕ, sheafTensorPower F k ≅ sheafTensorPower G k
   | 0 => Iso.refl _
   | k + 1 => tensorIso (sheafTensorPowerMapIso e k) e
+
 /-- Pullback isomorphism $f^* \mu_n^{\otimes i} \cong \mu_n^{\otimes i}$ for all $i \in \mathbb{Z}$
 and any morphism $f : X \to Y$ when $n \in \Gamma(Y, \top)^\times$. -/
 @[expose] def smallEtaleTateTwistModPullbackIso {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) [NeZero n]
@@ -799,12 +821,14 @@ and any morphism $f : X \to Y$ when $n \in \Gamma(Y, \top)^\times$. -/
         (smallEtaleTateTwistMod Y n i) ≅ smallEtaleTateTwistMod X n i :=
   smallEtalePullbackSheafTensorPowerIso f (smallEtaleMuMod Y n) (tateTwistExponent n i) ≪≫
     sheafTensorPowerMapIso (smallEtaleMuModPullbackIso f n hnY) (tateTwistExponent n i)
+
 /-- Value of `smallEtaleTateTwistModPullbackIso` at twist $0$. -/
 @[simp] lemma smallEtaleTateTwistModPullbackIso_zero_hom {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
     [NeZero n] (hnY : IsUnit (n : Γ(Y, ⊤))) :
     (smallEtaleTateTwistModPullbackIso f n hnY 0).hom =
       (Functor.Monoidal.εIso (f.smallEtalePullback (ModuleCat.{u} (ZModLift n)))).inv :=
   Category.comp_id _
+
 /-- Value of `smallEtaleTateTwistModPullbackIso` at twist $1$. -/
 lemma smallEtaleTateTwistModPullbackIso_one_hom {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
     [NeZero n] (hnY : IsUnit (n : Γ(Y, ⊤))) :
@@ -813,6 +837,7 @@ lemma smallEtaleTateTwistModPullbackIso_one_hom {X Y : Scheme.{u}} (f : X ⟶ Y)
         (𝟙_ _) (smallEtaleMuMod Y n)).inv ≫
         ((Functor.Monoidal.εIso (f.smallEtalePullback (ModuleCat.{u} (ZModLift n)))).inv ▷ _) ≫
         (𝟙 _ ⊗ₘ (smallEtaleMuModPullbackIso f n hnY).hom) := rfl
+
 /-- Compatibility of `smallEtaleMuModPushforwardHom` with forgetting module structure. -/
 lemma smallEtaleMuModPushforwardHom_forget {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) [NeZero n] :
     (sheafCompose Y.smallEtaleTopology
@@ -821,6 +846,7 @@ lemma smallEtaleMuModPushforwardHom_forget {X Y : Scheme.{u}} (f : X ⟶ Y) (n :
       (f.smallEtalePushforward AddCommGrpCat.{u}).map (smallEtaleMuModForgetIso X n).hom =
     (smallEtaleMuModForgetIso Y n).hom ≫ smallEtaleMuPushforwardHom f n := by
   ext U x; rfl
+
 private lemma eq_of_forall_etaleStalk_eq {S : Scheme.{u}} {Λ : Type u} [CommRing Λ]
     {F G : Sheaf S.smallEtaleTopology (ModuleCat.{u} Λ)} {φ ψ : F ⟶ G}
     (h : ∀ (Ω : Type u) [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S),
@@ -834,6 +860,7 @@ private lemma eq_of_forall_etaleStalk_eq {S : Scheme.{u}} {Λ : Type u} [CommRin
       (Over.homMk q rfl)) x
   simp only [ConcreteCategory.comp_apply] at h1 h2
   exact h1.symm.trans ((ConcreteCategory.congr_hom (h Ω (q ≫ U.unop.hom)) _).trans h2)
+
 private lemma etaleStalk_smallEtalePullbackSheafTensorPowerIso {X Y : Scheme.{u}} (f : X ⟶ Y)
     (Λ : Type u) [CommRing Λ] {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X)
     (F : Sheaf Y.smallEtaleTopology (ModuleCat.{u} Λ)) : ∀ k : ℕ,
@@ -883,6 +910,7 @@ private lemma etaleStalk_smallEtalePullbackSheafTensorPowerIso {X Y : Scheme.{u}
       rw [hδ', Functor.Monoidal.μIso_hom, ← Functor.LaxMonoidal.μ_natural_left_assoc,
         ← Functor.Monoidal.μIso_hom, Iso.hom_inv_id_assoc]
       simp only [← tensorHom_id, tensorHom_comp_tensorHom, Category.id_comp]; rw [ih]; rfl
+
 private lemma etaleStalk_sheafTensorPowerMapIso {S : Scheme.{u}} (Λ : Type u) [CommRing Λ]
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S)
     {F G : Sheaf S.smallEtaleTopology (ModuleCat.{u} Λ)} (e : F ≅ G) : ∀ k : ℕ,
@@ -908,6 +936,7 @@ private lemma etaleStalk_sheafTensorPowerMapIso {S : Scheme.{u}} (Λ : Type u) [
         ← Functor.Monoidal.μIso_hom, Iso.hom_inv_id_assoc, Iso.hom_inv_id_assoc]
       rw [← tensorHom_id, ← tensorHom_id, tensorHom_comp_tensorHom, Category.comp_id, ih,
         ← Category.id_comp ((etaleStalk Λ s).map e.hom), ← tensorHom_comp_tensorHom]; rfl
+
 private lemma moduleTensorPowerMapIso_diag' {Λ : Type u} [CommRing Λ] {M N : ModuleCat.{u} Λ}
     (e : M ≅ N) (x : M) : ∀ k : ℕ,
     (moduleTensorPowerMapIso e k).hom (moduleTensorPowerDiag x k) =
@@ -916,6 +945,7 @@ private lemma moduleTensorPowerMapIso_diag' {Λ : Type u} [CommRing Λ] {M N : M
   | k + 1 => by
       change ((moduleTensorPowerMapIso e k).hom (moduleTensorPowerDiag x k)) ⊗ₜ[Λ] (e.hom x) = _
       rw [moduleTensorPowerMapIso_diag' e x k]; rfl
+
 private lemma moduleTensorPower_eq_smul_diag {Λ : Type u} [CommRing Λ] {M : ModuleCat.{u} Λ}
     (m₀ : M) (hM : ∀ y : M, ∃ c : Λ, y = c • m₀) :
     ∀ (k : ℕ) (x : moduleTensorPower M k), ∃ c : Λ, x = c • moduleTensorPowerDiag m₀ k
@@ -929,6 +959,7 @@ private lemma moduleTensorPower_eq_smul_diag {Λ : Type u} [CommRing Λ] {M : Mo
           exact ⟨c₁ * c₂, TensorProduct.smul_tmul_smul c₁ c₂ _ _⟩)
           (fun _ _ ⟨c₁, h₁⟩ ⟨c₂, h₂⟩ ↦ ⟨c₁ + c₂, by rw [h₁, h₂, add_smul]⟩)
       exact h x
+
 private lemma rootsOfUnity_eq_smul {Ω : Type u} [Field Ω] (n : ℕ) [NeZero n]
     (ζ : rootsOfUnity n Ω) (hζ : IsPrimitiveRoot (ζ.1 : Ω) n) :
     let _ := rootsOfUnityZModModule Ω n
@@ -944,6 +975,7 @@ private lemma rootsOfUnity_eq_smul {Ω : Type u} [Field Ω] (n : ℕ) [NeZero n]
     have hc : (ULift.up (m : ZMod n) : ZModLift n) = (m : ZModLift n) := rfl
     rw [hc, Nat.cast_smul_eq_nsmul, toMul_nsmul]; rfl
   rw [hsm]; simpa [SubmonoidClass.coe_pow, Units.val_pow_eq_pow_val] using hm.symm
+
 private lemma etaleStalk_sheafTensorPowerAddIso_diag {S : Scheme.{u}} {Λ : Type u} [CommRing Λ]
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S)
     (F : Sheaf S.smallEtaleTopology (ModuleCat.{u} Λ)) (x : (etaleStalk Λ s).obj F) (a : ℕ) :
@@ -1058,6 +1090,7 @@ private lemma etaleStalk_sheafTensorPowerAddIso_diag {S : Scheme.{u}} {Λ : Type
         rw [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.associator_inv_apply,
           ModuleCat.MonoidalCategory.whiskerRight_apply]
       exact h1.trans (congrArg (· ⊗ₜ[Λ] x) ih)
+
 private def etaleStalkMuPowIso {S : Scheme.{u}} (n : ℕ) [NeZero n] (hn : IsUnit (n : Γ(S, ⊤)))
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S) (k : ℕ) :
     let _ := rootsOfUnityZModModule Ω n
@@ -1065,6 +1098,7 @@ private def etaleStalkMuPowIso {S : Scheme.{u}} (n : ℕ) [NeZero n] (hn : IsUni
       moduleTensorPower (ModuleCat.of (ZModLift n) (Additive (rootsOfUnity n Ω))) k :=
   etaleStalkSheafTensorPowerIso s (smallEtaleMuMod S n) k ≪≫
     moduleTensorPowerMapIso (etaleStalkMuIso s n hn) k
+
 private lemma etaleStalk_muPowAddIso_diag {S : Scheme.{u}} (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S)
     (ζ : rootsOfUnity n Ω) (a b : ℕ) :
@@ -1116,6 +1150,7 @@ private lemma etaleStalk_muPowAddIso_diag {S : Scheme.{u}} (n : ℕ) [NeZero n]
     moduleTensorPowerMapIso_diag']
   exact congrArg (moduleTensorPowerDiag · (a + b))
     ((ConcreteCategory.comp_apply e1.inv e1.hom _).symm.trans (by rw [e1.inv_hom_id]; rfl))
+
 private lemma etaleStalk_sheafTensorPowerTotientCancel_inv_diag {S : Scheme.{u}} (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S)
     (ζ : rootsOfUnity n Ω) (hζ : IsPrimitiveRoot (ζ.1 : Ω) n) (m : ℕ) : ∀ q : ℕ,
@@ -1225,6 +1260,7 @@ private lemma etaleStalk_sheafTensorPowerTotientCancel_inv_diag {S : Scheme.{u}}
             (etaleStalk (ZModLift n) s).map (eqToIso (by rw [hk.symm])).inv ≫
             (etaleStalkMuPowIso n hn s (m + (q + 1) * Nat.totient n)).hom)) _).trans ?_
       rw [ConcreteCategory.comp_apply, ih]; exact hcast hk.symm
+
 private lemma etaleStalk_sheafTensorPowerTotientCancel_diag {S : Scheme.{u}} (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S)
     (ζ : rootsOfUnity n Ω) (hζ : IsPrimitiveRoot (ζ.1 : Ω) n) (m q : ℕ) :
@@ -1246,6 +1282,7 @@ private lemma etaleStalk_sheafTensorPowerTotientCancel_diag {S : Scheme.{u}} (n 
       (etaleStalkMuPowIso n hn s m).hom) = 𝟙 _ := by
     simp [Category.assoc, ← Functor.map_comp_assoc]
   rw [← hinv, ← ConcreteCategory.comp_apply, hid]; rfl
+
 private lemma etaleStalk_smallEtaleTateTwistModAddIso_gen {S : Scheme.{u}} (n : ℕ) [NeZero n]
     (hn : IsUnit (n : Γ(S, ⊤))) {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S)
     (ζ : rootsOfUnity n Ω) (hζ : IsPrimitiveRoot (ζ.1 : Ω) n) (i j : ℤ) :
@@ -1309,6 +1346,7 @@ private lemma etaleStalk_smallEtaleTateTwistModAddIso_gen {S : Scheme.{u}} (n : 
             (tateTwistQuotient i j)).hom ≫
         (etaleStalkMuPowIso n hn s (tateTwistExponent n (i + j))).hom)) _).trans ?_
   rw [ConcreteCategory.comp_apply, hcast hexp]; exact hcan
+
 private lemma etaleStalk_smallEtaleTateTwistModPullbackIso {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)
     [NeZero n] (hnY : IsUnit (n : Γ(Y, ⊤))) {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (s : Spec (.of Ω) ⟶ X) (i : ℤ) :
@@ -1352,6 +1390,7 @@ private lemma etaleStalk_smallEtaleTateTwistModPullbackIso {X Y : Scheme.{u}} (f
       (tateTwistExponent n i)).hom ≫ (moduleTensorPowerMapIso g (tateTwistExponent n i)).hom)
     (Iso.ext ?_)
   simpa [Category.assoc] using etaleStalk_smallEtaleMuModPullbackIso f n hnY s
+
 /-- Compatibility of `smallEtaleTateTwistModPullbackIso` with the additive law
 `smallEtaleTateTwistModAddIso`. -/
 theorem smallEtaleTateTwistModPullbackIso_add {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) [NeZero n]

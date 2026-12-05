@@ -269,9 +269,12 @@ theorem ext {u v : ComplexInductiveTensor E F}
 
 @[simp] theorem equiv_apply (u : ComplexInductiveTensor E F) :
     equiv E F u = u.toTensorProduct := rfl
+
 @[simp] theorem equiv_symm_apply (z : E ⊗[ℂ] F) : (equiv E F).symm z = ⟨z⟩ := rfl
+
 @[simp] theorem mk_add (u v : E ⊗[ℂ] F) :
     (mk (u + v) : ComplexInductiveTensor E F) = mk u + mk v := rfl
+
 @[simp] theorem mk_smul (c : ℂ) (u : E ⊗[ℂ] F) :
     (mk (c • u) : ComplexInductiveTensor E F) = c • mk u := rfl
 

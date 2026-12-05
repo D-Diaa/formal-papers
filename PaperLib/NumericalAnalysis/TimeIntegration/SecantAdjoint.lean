@@ -69,14 +69,19 @@ section SecantPointModule
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- Affine secant combination `s • y + (1 - s) • Y` joining `Y` at `s = 0` to `y` at `s = 1`. -/
 def secantPoint (y Y : E) (s : ℝ) : E := s • y + (1 - s) • Y
+
 /-- Definitional formula for `secantPoint`. -/
 theorem secantPoint_def (y Y : E) (s : ℝ) : secantPoint y Y s = s • y + (1 - s) • Y := rfl
+
 @[simp, grind =] theorem secantPoint_zero (y Y : E) : secantPoint y Y 0 = Y := by
   simp [secantPoint_def]
+
 @[simp, grind =] theorem secantPoint_one (y Y : E) : secantPoint y Y 1 = y := by
   simp [secantPoint_def]
+
 @[simp, grind =] theorem secantPoint_self (Y : E) (s : ℝ) : secantPoint Y Y s = Y := by
   rw [secantPoint_def, ← add_smul, add_sub_cancel, one_smul]
+
 @[simp, grind =] theorem secantPoint_sub_right (y Y : E) (s : ℝ) :
     secantPoint y Y s - Y = s • (y - Y) := by
   rw [secantPoint_def, sub_smul, one_smul, smul_sub]; abel
@@ -89,12 +94,14 @@ theorem norm_secantPoint_sub_right_le (y Y : E) {s : ℝ} (hs : s ∈ Set.Icc (0
     ‖secantPoint y Y s - Y‖ ≤ ‖y - Y‖ := by
   rw [secantPoint_sub_right, norm_smul, Real.norm_of_nonneg hs.1]
   exact mul_le_of_le_one_left (norm_nonneg _) hs.2
+
 /-- Derivative of `s ↦ secantPoint y Y s` with respect to `s` equals `y - Y`. -/
 theorem hasDerivAt_secantPoint (y Y : E) (s : ℝ) : HasDerivAt (secantPoint y Y) (y - Y) s := by
   have h1 : HasDerivAt (fun r : ℝ ↦ r • y) y s := by simpa using (hasDerivAt_id s).smul_const y
   have h2 : HasDerivAt (fun r : ℝ ↦ (1 - r) • Y) (-Y) s := by
     simpa using ((hasDerivAt_id s).const_sub (1 : ℝ)).smul_const Y
   rw [sub_eq_add_neg]; exact h1.add h2
+
 /-- Continuity of the secant parametrization `s ↦ secantPoint y Y s`. -/
 theorem continuous_secantPoint (y Y : E) : Continuous (secantPoint y Y) := by
   rw [show secantPoint y Y = fun s : ℝ ↦ s • y + (1 - s) • Y from rfl]; fun_prop
@@ -106,6 +113,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Integral-averaged Fréchet secant operator `∫ s in 0..1, fderiv ℝ f (secantPoint y Y s)`. -/
 noncomputable def secantFDeriv (f : E → F) (y Y : E) : E →L[ℝ] F :=
   ∫ s in (0 : ℝ)..1, fderiv ℝ f (secantPoint y Y s)
+
 /-- Definitional formula for `secantFDeriv`. -/
 theorem secantFDeriv_def (f : E → F) (y Y : E) :
     secantFDeriv f y Y = ∫ s in (0 : ℝ)..1, fderiv ℝ f (secantPoint y Y s) := rfl
@@ -114,10 +122,12 @@ section CompleteTarget
 variable [CompleteSpace F]
 @[simp, grind =] theorem secantFDeriv_self (f : E → F) (Y : E) :
     secantFDeriv f Y Y = fderiv ℝ f Y := by simp [secantFDeriv_def]
+
 /-- Exact recovery of the linear part `L` of an affine map `x ↦ L x + c` by `secantFDeriv`. -/
 theorem secantFDeriv_affine (L : E →L[ℝ] F) (c : F) (y Y : E) :
     secantFDeriv (fun x ↦ L x + c) y Y = L := by
   simp [secantFDeriv_def, fun x ↦ (L.hasFDerivAt (x := x) |>.add_const c).fderiv]
+
 /-- Localized secant FTC along `s ↦ secantPoint y Y s` for `s ∈ [0, 1]`. -/
 theorem secantFDeriv_apply_sub {f : E → F} {y Y : E}
     (hdiff : ∀ s ∈ Set.Icc (0 : ℝ) 1, DifferentiableAt ℝ f (secantPoint y Y s))
@@ -136,6 +146,7 @@ theorem secantFDeriv_apply_sub {f : E → F} {y Y : E}
     (μ := volume) zero_le_one
   rw [heval, intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint_ap,
     secantPoint_one, secantPoint_zero]
+
 /-- Global `C^1` corollary of the secant fundamental theorem of calculus. -/
 theorem secantFDeriv_apply_sub_of_contDiff {f : E → F} (hf : ContDiff ℝ 1 f) (y Y : E) :
     secantFDeriv f y Y (y - Y) = f y - f Y :=
@@ -150,19 +161,24 @@ variable {E₁ E₂ F : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
 /-- Partial Fréchet secant operator in the first variable along the joint secant segment. -/
 noncomputable def secantFDerivFst (φ : E₁ → E₂ → F) (y Y : E₁) (z Z : E₂) : E₁ →L[ℝ] F :=
   ∫ s in (0 : ℝ)..1, fderiv ℝ (fun u ↦ φ u (secantPoint z Z s)) (secantPoint y Y s)
+
 /-- Definitional formula for `secantFDerivFst`. -/
 theorem secantFDerivFst_def (φ : E₁ → E₂ → F) (y Y : E₁) (z Z : E₂) :
     secantFDerivFst φ y Y z Z =
       ∫ s in (0 : ℝ)..1, fderiv ℝ (fun u ↦ φ u (secantPoint z Z s)) (secantPoint y Y s) := rfl
+
 /-- Partial Fréchet secant operator in the second variable along the joint secant segment. -/
 noncomputable def secantFDerivSnd (φ : E₁ → E₂ → F) (y Y : E₁) (z Z : E₂) : E₂ →L[ℝ] F :=
   ∫ s in (0 : ℝ)..1, fderiv ℝ (fun v ↦ φ (secantPoint y Y s) v) (secantPoint z Z s)
+
 /-- Definitional formula for `secantFDerivSnd`. -/
 theorem secantFDerivSnd_def (φ : E₁ → E₂ → F) (y Y : E₁) (z Z : E₂) :
     secantFDerivSnd φ y Y z Z =
       ∫ s in (0 : ℝ)..1, fderiv ℝ (fun v ↦ φ (secantPoint y Y s) v) (secantPoint z Z s) := rfl
+
 @[simp] theorem secantFDerivFst_const_snd (g : E₁ → F) (y Y : E₁) (z Z : E₂) :
     secantFDerivFst (fun u (_ : E₂) ↦ g u) y Y z Z = secantFDeriv g y Y := rfl
+
 @[simp] theorem secantFDerivSnd_const_snd (g : E₁ → F) (y Y : E₁) (z Z : E₂) :
     secantFDerivSnd (fun u (_ : E₂) ↦ g u) y Y z Z = 0 := by simp [secantFDerivSnd_def]
 
@@ -186,20 +202,24 @@ section CompleteTarget
 variable [CompleteSpace F]
 @[simp, grind =] theorem secantFDerivFst_self (φ : E₁ → E₂ → F) (Y : E₁) (Z : E₂) :
     secantFDerivFst φ Y Y Z Z = fderiv ℝ (fun u ↦ φ u Z) Y := by simp [secantFDerivFst_def]
+
 @[simp, grind =] theorem secantFDerivSnd_self (φ : E₁ → E₂ → F) (Y : E₁) (Z : E₂) :
     secantFDerivSnd φ Y Y Z Z = fderiv ℝ (fun v ↦ φ Y v) Z := by simp [secantFDerivSnd_def]
+
 /-- Exact recovery of `L₁` from a jointly affine map `(u, v) ↦ L₁ u + L₂ v + c`. -/
 theorem secantFDerivFst_affine (L₁ : E₁ →L[ℝ] F) (L₂ : E₂ →L[ℝ] F) (c : F)
     (y Y : E₁) (z Z : E₂) : secantFDerivFst (fun u v ↦ L₁ u + L₂ v + c) y Y z Z = L₁ := by
   have hf : ∀ (u : E₁) (v : E₂), fderiv ℝ (fun u' ↦ L₁ u' + L₂ v + c) u = L₁ := fun _ v ↦ by
     simpa only [add_assoc] using (L₁.hasFDerivAt.add_const (L₂ v + c)).fderiv
   simp [secantFDerivFst_def, hf]
+
 /-- Exact recovery of `L₂` from a jointly affine map `(u, v) ↦ L₁ u + L₂ v + c`. -/
 theorem secantFDerivSnd_affine (L₁ : E₁ →L[ℝ] F) (L₂ : E₂ →L[ℝ] F) (c : F)
     (y Y : E₁) (z Z : E₂) : secantFDerivSnd (fun u v ↦ L₁ u + L₂ v + c) y Y z Z = L₂ := by
   have hf : ∀ (u : E₁) (v : E₂), fderiv ℝ (fun v' ↦ L₁ u + L₂ v' + c) v = L₂ := fun u _ ↦
     ((L₂.hasFDerivAt.const_add (L₁ u)).add_const c).fderiv
   simp [secantFDerivSnd_def, hf]
+
 /-- Localized two-variable secant fundamental theorem of calculus decomposing `φ y z - φ Y Z`. -/
 theorem secantFDerivFst_add_secantFDerivSnd_apply_sub {φ : E₁ → E₂ → F} {y Y : E₁} {z Z : E₂}
     (hdiff : ∀ s ∈ Set.Icc (0 : ℝ) 1,
@@ -248,6 +268,7 @@ theorem secantFDerivFst_add_secantFDerivSnd_apply_sub {φ : E₁ → E₂ → F}
       (fun s _ ↦ by rw [← (D s).map_add]; simp), ← hP]
   exact secantFDeriv_apply_sub (fun s hs ↦ by rw [hpt]; exact hdiff s hs)
     (by simp_rw [hpt]; exact hcont)
+
 /-- Global `C^1` corollary of the two-variable secant fundamental theorem of calculus. -/
 theorem secantFDerivFst_add_secantFDerivSnd_apply_sub_of_contDiff {φ : E₁ → E₂ → F}
     (hφ : ContDiff ℝ 1 (Function.uncurry φ)) (y Y : E₁) (z Z : E₂) :
@@ -265,23 +286,27 @@ end PartialSecantFDeriv
 theorem isUnit_adjoint_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (A : H →L[ℝ] H) : IsUnit (ContinuousLinearMap.adjoint A) ↔ IsUnit A := by
   simpa only [ContinuousLinearMap.star_eq_adjoint] using isUnit_star (a := A)
+
 /-- The Hilbert adjoint commutes with `Ring.inverse` on a real Hilbert space. -/
 theorem adjoint_ringInverse {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (A : H →L[ℝ] H) :
     ContinuousLinearMap.adjoint (Ring.inverse A) =
       Ring.inverse (ContinuousLinearMap.adjoint A) := by
   simpa only [ContinuousLinearMap.star_eq_adjoint] using (Ring.inverse_star A).symm
+
 /-- On a finite-dimensional real normed space, `A : H →L[ℝ] H` is invertible iff `det A ≠ 0`. -/
 theorem isUnit_clm_iff_det_ne_zero {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     [FiniteDimensional ℝ H] (A : H →L[ℝ] H) : IsUnit A ↔ LinearMap.det A.toLinearMap ≠ 0 := by
   rw [ContinuousLinearMap.isUnit_iff_isUnit_toLinearMap, LinearMap.isUnit_iff_isUnit_det,
     isUnit_iff_ne_zero]
+
 /-- Openness of invertible bounded operators on a Banach space. -/
 theorem exists_pos_isUnit_of_norm_sub_lt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] {A : E →L[ℝ] E} (hA : IsUnit A) :
     ∃ δ > 0, ∀ B : E →L[ℝ] E, ‖B - A‖ < δ → IsUnit B := by
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp Units.isOpen A hA
   exact ⟨δ, hδ, fun B hB ↦ hball (by rwa [Metric.mem_ball, dist_eq_norm])⟩
+
 /-- Uniform small-perturbation invertibility stability along a compact interval `[a, b]`. -/
 theorem exists_pos_forall_mem_Icc_isUnit_of_norm_sub_lt {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] {a b : ℝ} {A : ℝ → E →L[ℝ] E}
@@ -406,15 +431,19 @@ variable {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [NormedSpace ℝ H₁]
 /-- Oblique projector `I - B ∘ (A ∘ B)⁻¹ ∘ A` onto `ker A` along `ran B`. -/
 noncomputable def obliqueProjector (A : H₁ →L[ℝ] H₂) (B : H₂ →L[ℝ] H₁) : H₁ →L[ℝ] H₁ :=
   ContinuousLinearMap.id ℝ H₁ - B.comp ((Ring.inverse (A.comp B)).comp A)
+
 /-- Definitional formula for `obliqueProjector`. -/
 theorem obliqueProjector_def (A : H₁ →L[ℝ] H₂) (B : H₂ →L[ℝ] H₁) :
     obliqueProjector A B =
       ContinuousLinearMap.id ℝ H₁ - B.comp ((Ring.inverse (A.comp B)).comp A) := rfl
+
 @[simp, grind =] theorem obliqueProjector_apply (A : H₁ →L[ℝ] H₂) (B : H₂ →L[ℝ] H₁) (v : H₁) :
     obliqueProjector A B v = v - B (Ring.inverse (A.comp B) (A v)) := rfl
+
 /-- Vectors in `ker A` are fixed pointwise by `obliqueProjector A B`. -/
 theorem obliqueProjector_apply_eq_self_of_apply_eq_zero {A : H₁ →L[ℝ] H₂} {B : H₂ →L[ℝ] H₁}
     {v : H₁} (hv : A v = 0) : obliqueProjector A B v = v := by simp [hv]
+
 /-- When `A ∘ B` is invertible, `obliqueProjector A B` annihilates `ran B` (`P ∘ B = 0`). -/
 theorem obliqueProjector_comp_right {A : H₁ →L[ℝ] H₂} {B : H₂ →L[ℝ] H₁}
     (hAB : IsUnit (A.comp B)) : (obliqueProjector A B).comp B = 0 := by
@@ -422,6 +451,7 @@ theorem obliqueProjector_comp_right {A : H₁ →L[ℝ] H₂} {B : H₂ →L[ℝ
     Ring.inverse_mul_cancel (A.comp B) hAB
   simp only [obliqueProjector_def, ContinuousLinearMap.sub_comp, ContinuousLinearMap.id_comp,
     ContinuousLinearMap.comp_assoc, hinv, ContinuousLinearMap.comp_id, sub_self]
+
 /-- When `A ∘ B` is invertible, `obliqueProjector A B` maps into `ker A` (`A ∘ P = 0`). -/
 theorem comp_obliqueProjector_left {A : H₁ →L[ℝ] H₂} {B : H₂ →L[ℝ] H₁}
     (hAB : IsUnit (A.comp B)) : A.comp (obliqueProjector A B) = 0 := by
@@ -429,6 +459,7 @@ theorem comp_obliqueProjector_left {A : H₁ →L[ℝ] H₂} {B : H₂ →L[ℝ]
     Ring.mul_inverse_cancel (A.comp B) hAB
   simp only [obliqueProjector_def, ContinuousLinearMap.comp_sub, ContinuousLinearMap.comp_id,
     ← ContinuousLinearMap.comp_assoc, hinv, ContinuousLinearMap.id_comp, sub_self]
+
 /-- Idempotence `P ∘ P = P` of `obliqueProjector A B` when `A ∘ B` is invertible. -/
 theorem obliqueProjector_idem {A : H₁ →L[ℝ] H₂} {B : H₂ →L[ℝ] H₁} (hAB : IsUnit (A.comp B)) :
     (obliqueProjector A B).comp (obliqueProjector A B) = obliqueProjector A B := by
@@ -448,12 +479,14 @@ theorem adjoint_obliqueProjector (A : H₁ →L[ℝ] H₂) (B : H₂ →L[ℝ] H
   rw [obliqueProjector_def, obliqueProjector_def, map_sub, ContinuousLinearMap.adjoint_id,
     ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_comp, adjoint_ringInverse,
     ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.comp_assoc]
+
 /-- When `A ∘ B` is invertible, `adjoint B` annihilates `ran (adjoint (obliqueProjector A B))`. -/
 theorem adjoint_comp_adjoint_obliqueProjector {A : H₁ →L[ℝ] H₂} {B : H₂ →L[ℝ] H₁}
     (hAB : IsUnit (A.comp B)) :
     (ContinuousLinearMap.adjoint B).comp
         (ContinuousLinearMap.adjoint (obliqueProjector A B)) = 0 := by
   rw [← ContinuousLinearMap.adjoint_comp, obliqueProjector_comp_right hAB, map_zero]
+
 /-- Explicit inner-product pairing formula for `adjoint (obliqueProjector A B)` isolating `A e`. -/
 theorem inner_adjoint_obliqueProjector_apply (A : H₁ →L[ℝ] H₂) (B : H₂ →L[ℝ] H₁) (w e : H₁) :
     inner ℝ (ContinuousLinearMap.adjoint (obliqueProjector A B) w) e =
@@ -471,44 +504,54 @@ section L2TimeInner
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- Space-time $L^2(a, b; H)$ pairing `∫ t in a..b, inner ℝ (u t) (v t)`. -/
 noncomputable def l2TimeInner (a b : ℝ) (u v : ℝ → H) : ℝ := ∫ t in a..b, inner ℝ (u t) (v t)
+
 /-- Definitional formula for `l2TimeInner`. -/
 theorem l2TimeInner_def (a b : ℝ) (u v : ℝ → H) :
     l2TimeInner a b u v = ∫ t in a..b, inner ℝ (u t) (v t) := rfl
+
 /-- Symmetry of `l2TimeInner` over a real inner product space. -/
 theorem l2TimeInner_comm (a b : ℝ) (u v : ℝ → H) : l2TimeInner a b u v = l2TimeInner a b v u := by
   simp_rw [l2TimeInner_def, real_inner_comm]
+
 @[simp, grind =] theorem l2TimeInner_zero_left (a b : ℝ) (v : ℝ → H) :
     l2TimeInner a b (fun _ ↦ 0) v = 0 := by simp [l2TimeInner_def]
+
 @[simp, grind =] theorem l2TimeInner_zero_right (a b : ℝ) (u : ℝ → H) :
     l2TimeInner a b u (fun _ ↦ 0) = 0 := by simp [l2TimeInner_def]
+
 /-- Additivity of `l2TimeInner` in its left argument under interval integrability. -/
 theorem l2TimeInner_add_left {a b : ℝ} {u₁ u₂ v : ℝ → H}
     (h₁ : IntervalIntegrable (fun t ↦ inner ℝ (u₁ t) (v t)) volume a b)
     (h₂ : IntervalIntegrable (fun t ↦ inner ℝ (u₂ t) (v t)) volume a b) :
     l2TimeInner a b (fun t ↦ u₁ t + u₂ t) v = l2TimeInner a b u₁ v + l2TimeInner a b u₂ v := by
   simp_rw [l2TimeInner_def, inner_add_left]; exact intervalIntegral.integral_add h₁ h₂
+
 /-- Additivity of `l2TimeInner` in its right argument under interval integrability. -/
 theorem l2TimeInner_add_right {a b : ℝ} {u v₁ v₂ : ℝ → H}
     (h₁ : IntervalIntegrable (fun t ↦ inner ℝ (u t) (v₁ t)) volume a b)
     (h₂ : IntervalIntegrable (fun t ↦ inner ℝ (u t) (v₂ t)) volume a b) :
     l2TimeInner a b u (fun t ↦ v₁ t + v₂ t) = l2TimeInner a b u v₁ + l2TimeInner a b u v₂ := by
   simp_rw [l2TimeInner_def, inner_add_right]; exact intervalIntegral.integral_add h₁ h₂
+
 /-- Linearity of `l2TimeInner` under subtraction in its left argument. -/
 theorem l2TimeInner_sub_left {a b : ℝ} {u₁ u₂ v : ℝ → H}
     (h₁ : IntervalIntegrable (fun t ↦ inner ℝ (u₁ t) (v t)) volume a b)
     (h₂ : IntervalIntegrable (fun t ↦ inner ℝ (u₂ t) (v t)) volume a b) :
     l2TimeInner a b (fun t ↦ u₁ t - u₂ t) v = l2TimeInner a b u₁ v - l2TimeInner a b u₂ v := by
   simp_rw [l2TimeInner_def, inner_sub_left]; exact intervalIntegral.integral_sub h₁ h₂
+
 /-- Linearity of `l2TimeInner` under subtraction in its right argument. -/
 theorem l2TimeInner_sub_right {a b : ℝ} {u v₁ v₂ : ℝ → H}
     (h₁ : IntervalIntegrable (fun t ↦ inner ℝ (u t) (v₁ t)) volume a b)
     (h₂ : IntervalIntegrable (fun t ↦ inner ℝ (u t) (v₂ t)) volume a b) :
     l2TimeInner a b u (fun t ↦ v₁ t - v₂ t) = l2TimeInner a b u v₁ - l2TimeInner a b u v₂ := by
   simp_rw [l2TimeInner_def, inner_sub_right]; exact intervalIntegral.integral_sub h₁ h₂
+
 /-- Negation in the left argument of `l2TimeInner`. -/
 theorem l2TimeInner_neg_left (a b : ℝ) (u v : ℝ → H) :
     l2TimeInner a b (fun t ↦ -u t) v = -l2TimeInner a b u v := by
   simp_rw [l2TimeInner_def, inner_neg_left, intervalIntegral.integral_neg]
+
 /-- Negation in the right argument of `l2TimeInner`. -/
 theorem l2TimeInner_neg_right (a b : ℝ) (u v : ℝ → H) :
     l2TimeInner a b u (fun t ↦ -v t) = -l2TimeInner a b u v := by
@@ -607,17 +650,22 @@ theorem l2TimeInner_adjoint_apply {H₁ H₂ : Type*} [NormedAddCommGroup H₁] 
 
 /-- Uniform grid node `t₀ + k * ((T - t₀) / N)` partitioning `[t₀, T]` into `N` equal steps. -/
 noncomputable def uniformNode (t₀ T : ℝ) (N : ℕ) (k : ℕ) : ℝ := t₀ + (k : ℝ) * ((T - t₀) / (N : ℝ))
+
 /-- Definitional formula for `uniformNode`. -/
 theorem uniformNode_def (t₀ T : ℝ) (N k : ℕ) :
     uniformNode t₀ T N k = t₀ + (k : ℝ) * ((T - t₀) / (N : ℝ)) := rfl
+
 @[simp, grind =] theorem uniformNode_zero (t₀ T : ℝ) (N : ℕ) : uniformNode t₀ T N 0 = t₀ := by
   simp [uniformNode_def]
+
 @[simp, grind =] theorem uniformNode_self (t₀ T : ℝ) {N : ℕ} (hN : N ≠ 0) :
     uniformNode t₀ T N N = T := by
   rw [uniformNode_def, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hN), add_sub_cancel]
+
 @[simp, grind =] theorem uniformNode_succ_sub (t₀ T : ℝ) (N k : ℕ) :
     uniformNode t₀ T N (k + 1) - uniformNode t₀ T N k = (T - t₀) / (N : ℝ) := by
   rw [uniformNode_def, uniformNode_def]; push_cast; ring
+
 /-- Strict monotonicity of `k ↦ uniformNode t₀ T N k` on `Fin (N + 1)` when `t₀ < T` and `0 < N`. -/
 theorem strictMono_uniformNode {t₀ T : ℝ} {N : ℕ} (ht : t₀ < T) (hN : 0 < N) :
     StrictMono (fun k : Fin (N + 1) ↦ uniformNode t₀ T N k) := fun i j hij ↦ by
@@ -638,8 +686,10 @@ noncomputable def piecewiseLinearInterp {N : ℕ} (nodes : Fin (N + 1) → ℝ)
     else vals (Fin.last m).castSucc +
       ((t - nodes (Fin.last m).castSucc) / (nodes (Fin.last (m + 1)) - nodes (Fin.last m).castSucc))
         • (vals (Fin.last (m + 1)) - vals (Fin.last m).castSucc)
+
 @[simp, grind =] theorem piecewiseLinearInterp_zero (nodes : Fin 1 → ℝ) (vals : Fin 1 → E) (t : ℝ) :
     piecewiseLinearInterp nodes vals t = vals 0 := rfl
+
 /-- One-step recursive unfolding of `piecewiseLinearInterp` at `N = m + 1`. -/
 theorem piecewiseLinearInterp_succ {m : ℕ} (nodes : Fin (m + 2) → ℝ)
     (vals : Fin (m + 2) → E) (t : ℝ) :
@@ -650,6 +700,7 @@ theorem piecewiseLinearInterp_succ {m : ℕ} (nodes : Fin (m + 2) → ℝ)
         ((t - nodes (Fin.last m).castSucc) /
           (nodes (Fin.last (m + 1)) - nodes (Fin.last m).castSucc)) •
           (vals (Fin.last (m + 1)) - vals (Fin.last m).castSucc) := rfl
+
 /-- Exact nodal interpolation property `piecewiseLinearInterp nodes vals (nodes k) = vals k`. -/
 theorem piecewiseLinearInterp_apply_node {N : ℕ} {nodes : Fin (N + 1) → ℝ}
     (hmono : StrictMono nodes) (vals : Fin (N + 1) → E) (k : Fin (N + 1)) :
@@ -684,6 +735,7 @@ theorem continuous_piecewiseLinearInterp {N : ℕ} {nodes : Fin (N + 1) → ℝ}
     rintro t rfl
     simpa [Function.comp_apply] using
       piecewiseLinearInterp_apply_node hmono' (vals ∘ Fin.castSucc) (Fin.last m)
+
 /-- Constant derivative of `piecewiseLinearInterp` on each open subinterval
 `(nodes k.castSucc, nodes k.succ)`. -/
 theorem hasDerivAt_piecewiseLinearInterp_of_mem_Ioo {N : ℕ} {nodes : Fin (N + 1) → ℝ}
@@ -762,7 +814,9 @@ theorem l2TimeInner_neg_deriv_sub_piecewiseLinearInterp {H : Type*} [NormedAddCo
 /-! ### 5. Non-Vacuity & Hypothesis-Sharpness Witnesses -/
 
 private noncomputable def witnessE0 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+
 private noncomputable def witnessE1 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 1 1
+
 private noncomputable def witnessU0 : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 1
 
 /-- Concrete witness on `EuclideanSpace ℝ (Fin 2)` exhibiting (1) a smooth nonlinear `f` and

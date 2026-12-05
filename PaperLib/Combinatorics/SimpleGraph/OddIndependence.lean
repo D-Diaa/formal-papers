@@ -56,9 +56,12 @@ def square (G : SimpleGraph V) : SimpleGraph V where
 
 lemma square_def (G : SimpleGraph V) :
     G.square.Adj = fun u v ↦ u ≠ v ∧ (G.Adj u v ∨ ∃ w, G.Adj u w ∧ G.Adj w v) := rfl
+
 @[simp, grind =] lemma square_adj_iff (G : SimpleGraph V) (u v : V) :
     G.square.Adj u v ↔ u ≠ v ∧ (G.Adj u v ∨ ∃ w, G.Adj u w ∧ G.Adj w v) := Iff.rfl
+
 lemma le_square (G : SimpleGraph V) : G ≤ G.square := fun _ _ h ↦ ⟨h.ne, Or.inl h⟩
+
 lemma square_eq_top_iff (G : SimpleGraph V) :
     G.square = ⊤ ↔ ∀ ⦃u v : V⦄, u ≠ v → G.Adj u v ∨ ∃ w, G.Adj u w ∧ G.Adj w v := by
   simp only [SimpleGraph.ext_iff, funext_iff, eq_iff_iff, square_adj_iff, top_adj]
@@ -93,6 +96,7 @@ def IsClawFree (G : SimpleGraph V) : Prop := ∀ v, G.IndepSetFreeOn (G.neighbor
 
 lemma isClawFree_def (G : SimpleGraph V) :
     G.IsClawFree = ∀ v, G.IndepSetFreeOn (G.neighborSet v) 3 := rfl
+
 @[simp, grind =] lemma isClawFree_iff (G : SimpleGraph V) :
     G.IsClawFree ↔ ∀ v (t : Finset V), (t : Set V) ⊆ G.neighborSet v → ¬ G.IsNIndepSet 3 t :=
   Iff.rfl
@@ -171,15 +175,19 @@ def IsOddIndepSet (G : SimpleGraph V) (S : Set V) : Prop :=
 lemma isOddIndepSet_def (G : SimpleGraph V) (S : Set V) :
     G.IsOddIndepSet S =
       (G.IsIndepSet S ∧ ∀ v ∉ S, G.neighborSet v ∩ S = ∅ ∨ Odd (G.neighborSet v ∩ S).ncard) := rfl
+
 @[grind =] lemma isOddIndepSet_iff (G : SimpleGraph V) (S : Set V) :
     G.IsOddIndepSet S ↔
       G.IsIndepSet S ∧ ∀ v ∉ S, G.neighborSet v ∩ S = ∅ ∨ Odd (G.neighborSet v ∩ S).ncard :=
   Iff.rfl
+
 lemma IsOddIndepSet.isIndepSet {G : SimpleGraph V} {S : Set V} (hS : G.IsOddIndepSet S) :
     G.IsIndepSet S := hS.1
+
 lemma IsOddIndepSet.eq_empty_or_odd_ncard {G : SimpleGraph V} {S : Set V}
     (hS : G.IsOddIndepSet S) {v : V} (hv : v ∉ S) :
     G.neighborSet v ∩ S = ∅ ∨ Odd (G.neighborSet v ∩ S).ncard := hS.2 v hv
+
 lemma IsOddIndepSet.odd_ncard_of_nonempty {G : SimpleGraph V} {S : Set V}
     (hS : G.IsOddIndepSet S) {v : V} (hv : v ∉ S) (hne : (G.neighborSet v ∩ S).Nonempty) :
     Odd (G.neighborSet v ∩ S).ncard := (hS.2 v hv).resolve_left hne.ne_empty
@@ -199,8 +207,10 @@ lemma isOddIndepSet_iff_nonempty_imp (G : SimpleGraph V) (S : Set V) :
       G.IsIndepSet S ∧ ∀ v ∉ S, (G.neighborSet v ∩ S).Nonempty → Odd (G.neighborSet v ∩ S).ncard :=
   and_congr_right fun _ ↦ forall₂_congr fun _ _ ↦ by
     rw [or_iff_not_imp_left, ← ne_eq, ← Set.nonempty_iff_ne_empty]
+
 @[simp] lemma isOddIndepSet_empty (G : SimpleGraph V) : G.IsOddIndepSet ∅ :=
   ⟨Set.pairwise_empty _, fun _ _ ↦ Or.inl (Set.inter_empty _)⟩
+
 @[simp] lemma isOddIndepSet_singleton (G : SimpleGraph V) (v : V) : G.IsOddIndepSet {v} := by
   refine ⟨Set.pairwise_singleton v _, fun u _ ↦ ?_⟩
   by_cases hadj : G.Adj u v
@@ -213,6 +223,7 @@ lemma IsIndepSet.isOddIndepSet_of_subsingleton_neighborSet_inter {G : SimpleGrap
     G.IsOddIndepSet S :=
   ⟨hS, fun v hv ↦ (hsub v hv).eq_empty_or_singleton.elim Or.inl
     fun ⟨_, hx⟩ ↦ Or.inr (by rw [hx, Set.ncard_singleton]; exact odd_one)⟩
+
 lemma IsIndepSet.isOddIndepSet_of_ncard_neighborSet_inter_le_one {G : SimpleGraph V} {S : Set V}
     (hS : G.IsIndepSet S) (hfin : ∀ v ∉ S, (G.neighborSet v ∩ S).Finite)
     (hle : ∀ v ∉ S, (G.neighborSet v ∩ S).ncard ≤ 1) : G.IsOddIndepSet S :=
@@ -278,36 +289,47 @@ noncomputable def oddIndepNumber (G : SimpleGraph V) : ℕ := G.oddIndepNumberEN
 
 lemma oddIndepNumberENat_def (G : SimpleGraph V) :
     G.oddIndepNumberENat = ⨆ (S : Set V) (_ : G.IsOddIndepSet S), S.encard := rfl
+
 lemma oddIndepNumber_def (G : SimpleGraph V) : G.oddIndepNumber = G.oddIndepNumberENat.toNat := rfl
+
 lemma le_oddIndepNumberENat_of_isOddIndepSet {G : SimpleGraph V} {S : Set V}
     (hS : G.IsOddIndepSet S) : S.encard ≤ G.oddIndepNumberENat := le_iSup₂_of_le S hS le_rfl
+
 lemma oddIndepNumberENat_le_iff {G : SimpleGraph V} {n : ℕ∞} :
     G.oddIndepNumberENat ≤ n ↔ ∀ S, G.IsOddIndepSet S → S.encard ≤ n := by
   simp [oddIndepNumberENat_def]
+
 lemma one_le_oddIndepNumberENat [Nonempty V] (G : SimpleGraph V) : 1 ≤ G.oddIndepNumberENat := by
   obtain ⟨v⟩ := ‹Nonempty V›
   simpa using G.le_oddIndepNumberENat_of_isOddIndepSet (G.isOddIndepSet_singleton v)
+
 lemma oddIndepNumberENat_eq_one_iff_subsingleton [Nonempty V] (G : SimpleGraph V) :
     G.oddIndepNumberENat = 1 ↔ ∀ S, G.IsOddIndepSet S → S.Subsingleton := by
   rw [le_antisymm_iff, and_iff_left G.one_le_oddIndepNumberENat, oddIndepNumberENat_le_iff]
   exact forall₂_congr fun _ _ ↦ Set.encard_le_one_iff_subsingleton
+
 lemma oddIndepNumberENat_ne_top [Finite V] (G : SimpleGraph V) : G.oddIndepNumberENat ≠ ⊤ :=
   ne_top_of_le_ne_top (Set.finite_univ (α := V)).encard_lt_top.ne
     (oddIndepNumberENat_le_iff.mpr fun S _ ↦ Set.encard_le_encard (Set.subset_univ S))
+
 lemma coe_oddIndepNumber_eq_oddIndepNumberENat [Finite V] (G : SimpleGraph V) :
     (G.oddIndepNumber : ℕ∞) = G.oddIndepNumberENat := ENat.natCast_toNat G.oddIndepNumberENat_ne_top
+
 lemma IsOddIndepSet.ncard_le_oddIndepNumber [Finite V] {G : SimpleGraph V} {S : Set V}
     (hS : G.IsOddIndepSet S) : S.ncard ≤ G.oddIndepNumber := by
   rw [← ENat.natCast_le_natCast, G.coe_oddIndepNumber_eq_oddIndepNumberENat,
     (Set.toFinite S).cast_ncard_eq]
   exact G.le_oddIndepNumberENat_of_isOddIndepSet hS
+
 lemma one_le_oddIndepNumber [Finite V] [Nonempty V] (G : SimpleGraph V) : 1 ≤ G.oddIndepNumber := by
   rw [← ENat.natCast_le_natCast, Nat.cast_one, G.coe_oddIndepNumber_eq_oddIndepNumberENat]
   exact G.one_le_oddIndepNumberENat
+
 lemma oddIndepNumber_eq_one_iff [Finite V] [Nonempty V] (G : SimpleGraph V) :
     G.oddIndepNumber = 1 ↔ ∀ S, G.IsOddIndepSet S → S.Subsingleton := by
   rw [← ENat.natCast_inj (a := G.oddIndepNumber) (b := 1), Nat.cast_one,
     G.coe_oddIndepNumber_eq_oddIndepNumberENat, G.oddIndepNumberENat_eq_one_iff_subsingleton]
+
 lemma Iso.oddIndepNumberENat_eq {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.oddIndepNumberENat = H.oddIndepNumberENat :=
   le_antisymm
@@ -317,6 +339,7 @@ lemma Iso.oddIndepNumberENat_eq {G : SimpleGraph V} {H : SimpleGraph W} (e : G �
     (oddIndepNumberENat_le_iff.mpr fun T hT ↦ by
       rw [← e.symm.injective.encard_image T]
       exact G.le_oddIndepNumberENat_of_isOddIndepSet (e.symm.isOddIndepSet_image hT))
+
 lemma Iso.oddIndepNumber_eq {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.oddIndepNumber = H.oddIndepNumber := by
   rw [oddIndepNumber_def, oddIndepNumber_def, e.oddIndepNumberENat_eq]
@@ -360,6 +383,7 @@ theorem oddIndepNumber_eq_one_of_forall_finite_of_forall_not_infinite [Nonempty 
 lemma IsIndepSet.subsingleton_neighborSet_inter_of_square {G : SimpleGraph V} {S : Set V}
     (hS : G.square.IsIndepSet S) (v : V) : (G.neighborSet v ∩ S).Subsingleton := fun _ hx _ hy ↦
   by_contra fun hxy ↦ hS hx.2 hy.2 hxy ⟨hxy, Or.inr ⟨v, hx.1.symm, hy.1⟩⟩
+
 lemma IsIndepSet.isOddIndepSet_of_square {G : SimpleGraph V} {S : Set V}
     (hS : G.square.IsIndepSet S) : G.IsOddIndepSet S :=
   IsIndepSet.isOddIndepSet_of_subsingleton_neighborSet_inter
@@ -421,20 +445,25 @@ lemma isStrongOddColoring_def (G : SimpleGraph V) {α : Type*} (c : V → α) :
     G.IsStrongOddColoring c = ((∀ ⦃u v⦄, G.Adj u v → c u ≠ c v) ∧
       ∀ v a, (G.neighborSet v ∩ c ⁻¹' {a}).Nonempty → Odd (G.neighborSet v ∩ c ⁻¹' {a}).ncard) :=
   rfl
+
 @[simp, grind =] lemma isStrongOddColoring_iff (G : SimpleGraph V) {α : Type*} (c : V → α) :
     G.IsStrongOddColoring c ↔ (∀ ⦃u v⦄, G.Adj u v → c u ≠ c v) ∧
       ∀ v a, (G.neighborSet v ∩ c ⁻¹' {a}).Nonempty → Odd (G.neighborSet v ∩ c ⁻¹' {a}).ncard :=
   Iff.rfl
+
 lemma IsStrongOddColoring.adj_ne {G : SimpleGraph V} {α : Type*} {c : V → α}
     (hc : G.IsStrongOddColoring c) {u v : V} (h : G.Adj u v) : c u ≠ c v := hc.1 h
+
 lemma IsStrongOddColoring.of_injective (G : SimpleGraph V) {α : Type*} {c : V → α}
     (hinj : Function.Injective c) : G.IsStrongOddColoring c :=
   ⟨fun _ _ h ↦ hinj.ne h.ne, fun v a ⟨u, hu⟩ ↦ by
     have heq : G.neighborSet v ∩ c ⁻¹' {a} = {u} :=
       Set.ext fun _ ↦ ⟨fun hw ↦ hinj (hw.2.trans hu.2.symm), fun hw ↦ hw ▸ hu⟩
     rw [heq, Set.ncard_singleton]; exact odd_one⟩
+
 lemma isStrongOddColoring_id (G : SimpleGraph V) : G.IsStrongOddColoring id :=
   IsStrongOddColoring.of_injective G Function.injective_id
+
 lemma IsStrongOddColoring.isOddIndepSet_preimage_singleton {G : SimpleGraph V} {α : Type*}
     {c : V → α} (hc : G.IsStrongOddColoring c) (a : α) : G.IsOddIndepSet (c ⁻¹' {a}) :=
   ⟨fun _ hu _ hv _ hadj ↦ hc.adj_ne hadj (hu.trans hv.symm), fun v _ ↦
@@ -471,22 +500,28 @@ noncomputable def strongOddChromaticNumber (G : SimpleGraph V) : ℕ :=
 lemma strongOddChromaticNumberENat_def (G : SimpleGraph V) :
     G.strongOddChromaticNumberENat =
       ⨅ (n : ℕ) (_ : ∃ c : V → Fin n, G.IsStrongOddColoring c), (n : ℕ∞) := rfl
+
 lemma strongOddChromaticNumber_def (G : SimpleGraph V) :
     G.strongOddChromaticNumber = G.strongOddChromaticNumberENat.toNat := rfl
+
 lemma strongOddChromaticNumberENat_le_of_isStrongOddColoring {G : SimpleGraph V} {n : ℕ}
     {c : V → Fin n} (hc : G.IsStrongOddColoring c) : G.strongOddChromaticNumberENat ≤ n :=
   iInf₂_le n ⟨c, hc⟩
+
 lemma strongOddChromaticNumberENat_le_card [Fintype V] (G : SimpleGraph V) :
     G.strongOddChromaticNumberENat ≤ Fintype.card V :=
   G.strongOddChromaticNumberENat_le_of_isStrongOddColoring
     (IsStrongOddColoring.of_injective G (Fintype.equivFin V).injective)
+
 lemma strongOddChromaticNumberENat_ne_top [Finite V] (G : SimpleGraph V) :
     G.strongOddChromaticNumberENat ≠ ⊤ := by
   cases nonempty_fintype V
   exact ne_top_of_le_ne_top (ENat.natCast_ne_top _) G.strongOddChromaticNumberENat_le_card
+
 lemma coe_strongOddChromaticNumber_eq_strongOddChromaticNumberENat [Finite V] (G : SimpleGraph V) :
     (G.strongOddChromaticNumber : ℕ∞) = G.strongOddChromaticNumberENat :=
   ENat.natCast_toNat G.strongOddChromaticNumberENat_ne_top
+
 lemma strongOddChromaticNumber_le_card [Fintype V] (G : SimpleGraph V) :
     G.strongOddChromaticNumber ≤ Fintype.card V := by
   rw [← ENat.natCast_le_natCast, G.coe_strongOddChromaticNumber_eq_strongOddChromaticNumberENat]
@@ -527,6 +562,7 @@ theorem strongOddChromaticNumber_eq_card_of_oddIndepNumber_le_one [Fintype V] {G
   le_antisymm G.strongOddChromaticNumber_le_card <|
     (G.card_le_oddIndepNumber_mul_strongOddChromaticNumber.trans
       (Nat.mul_le_mul_right _ h)).trans_eq (one_mul _)
+
 /-- A finite graph with $\alpha_{\mathrm{od}}(G) = 1$ satisfies $\chi_{\mathrm{so}}(G) = |V(G)|$. -/
 theorem strongOddChromaticNumber_eq_card_of_oddIndepNumber_eq_one [Fintype V] {G : SimpleGraph V}
     (h : G.oddIndepNumber = 1) : G.strongOddChromaticNumber = Fintype.card V :=
@@ -590,9 +626,11 @@ lemma Iso.strongOddChromaticNumberENat_eq {G : SimpleGraph V} {H : SimpleGraph W
   refine iInf_congr fun n ↦ iInf_congr_Prop
     ⟨fun ⟨c, hc⟩ ↦ ⟨c ∘ e.symm, (e.symm.isStrongOddColoring_comp_iff c).mpr hc⟩,
       fun ⟨c, hc⟩ ↦ ⟨c ∘ e, (e.isStrongOddColoring_comp_iff c).mpr hc⟩⟩ fun _ ↦ rfl
+
 lemma Iso.strongOddChromaticNumber_eq {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.strongOddChromaticNumber = H.strongOddChromaticNumber := by
   rw [strongOddChromaticNumber_def, strongOddChromaticNumber_def, e.strongOddChromaticNumberENat_eq]
+
 lemma not_isStrongOddColoring_fin_of_infinite_isClique {G : SimpleGraph V} {K : Set V}
     (hK : G.IsClique K) (hinf : K.Infinite) (n : ℕ) (c : V → Fin n) :
     ¬ G.IsStrongOddColoring c := fun hc ↦
@@ -624,10 +662,12 @@ lemma isForbiddenPair_def (G : SimpleGraph V) (x y : V) :
     G.IsForbiddenPair x y = (x ≠ y ∧ ¬ G.Adj x y ∧
       ∃ z, G.Adj x z ∧ G.Adj y z ∧
         G.closedNeighborSet z ⊆ G.closedNeighborSet x ∪ G.closedNeighborSet y) := rfl
+
 @[simp, grind =] lemma isForbiddenPair_iff (G : SimpleGraph V) (x y : V) :
     G.IsForbiddenPair x y ↔ x ≠ y ∧ ¬ G.Adj x y ∧
       ∃ z, G.Adj x z ∧ G.Adj y z ∧
         G.closedNeighborSet z ⊆ G.closedNeighborSet x ∪ G.closedNeighborSet y := Iff.rfl
+
 lemma IsForbiddenPair.symm {G : SimpleGraph V} {x y : V} (h : G.IsForbiddenPair x y) :
     G.IsForbiddenPair y x :=
   let ⟨hne, hnadj, z, hxz, hyz, hsub⟩ := h
@@ -647,11 +687,13 @@ lemma isForcingPair_def (G : SimpleGraph V) (x y : V) :
       ∃ z w, G.Adj x z ∧ G.Adj y z ∧
         G.closedNeighborSet z \ (G.closedNeighborSet x ∪ G.closedNeighborSet y) = {w} ∧
         (G.Adj w x ∨ G.Adj w y ∨ G.IsForbiddenPair w x ∨ G.IsForbiddenPair w y)) := rfl
+
 @[simp, grind =] lemma isForcingPair_iff (G : SimpleGraph V) (x y : V) :
     G.IsForcingPair x y ↔ x ≠ y ∧ ¬ G.Adj x y ∧
       ∃ z w, G.Adj x z ∧ G.Adj y z ∧
         G.closedNeighborSet z \ (G.closedNeighborSet x ∪ G.closedNeighborSet y) = {w} ∧
         (G.Adj w x ∨ G.Adj w y ∨ G.IsForbiddenPair w x ∨ G.IsForbiddenPair w y) := Iff.rfl
+
 lemma IsForcingPair.symm {G : SimpleGraph V} {x y : V} (h : G.IsForcingPair x y) :
     G.IsForcingPair y x :=
   let ⟨hne, hnadj, z, w, hxz, hyz, hdiff, hcond⟩ := h
@@ -704,22 +746,26 @@ lemma not_isForbiddenPair_of_nonempty_diff {G : SimpleGraph V} {x y : V}
       (G.closedNeighborSet z \ (G.closedNeighborSet x ∪ G.closedNeighborSet y)).Nonempty) :
     ¬ G.IsForbiddenPair x y := fun ⟨_, _, z, hxz, hyz, hsub⟩ ↦
   let ⟨_, hu1, hu2⟩ := h z hxz hyz; hu2 (hsub hu1)
+
 lemma not_isForbiddenPair_of_two_le_ncard_diff {G : SimpleGraph V} {x y : V}
     (h : ∀ z, G.Adj x z → G.Adj y z →
       2 ≤ (G.closedNeighborSet z \ (G.closedNeighborSet x ∪ G.closedNeighborSet y)).ncard) :
     ¬ G.IsForbiddenPair x y :=
   not_isForbiddenPair_of_nonempty_diff fun z hxz hyz ↦
     Set.nonempty_of_ncard_ne_zero (by have := h z hxz hyz; omega)
+
 lemma not_isForbiddenPair_of_infinite_diff {G : SimpleGraph V} {x y : V}
     (h : ∀ z, G.Adj x z → G.Adj y z →
       (G.closedNeighborSet z \ (G.closedNeighborSet x ∪ G.closedNeighborSet y)).Infinite) :
     ¬ G.IsForbiddenPair x y :=
   not_isForbiddenPair_of_nonempty_diff fun z hxz hyz ↦ (h z hxz hyz).nonempty
+
 lemma not_isForcingPair_of_two_le_ncard_diff {G : SimpleGraph V} {x y : V}
     (h : ∀ z, G.Adj x z → G.Adj y z →
       2 ≤ (G.closedNeighborSet z \ (G.closedNeighborSet x ∪ G.closedNeighborSet y)).ncard) :
     ¬ G.IsForcingPair x y := fun ⟨_, _, z, _, hxz, hyz, hdiff, _⟩ ↦ by
   have hle := h z hxz hyz; rw [hdiff, Set.ncard_singleton] at hle; omega
+
 lemma not_isForcingPair_of_infinite_diff {G : SimpleGraph V} {x y : V}
     (h : ∀ z, G.Adj x z → G.Adj y z →
       (G.closedNeighborSet z \ (G.closedNeighborSet x ∪ G.closedNeighborSet y)).Infinite) :
@@ -736,6 +782,7 @@ private def pathThreeGraph : SimpleGraph (Fin 3) where
   Adj u v := (u = 1 ∧ v ≠ 1) ∨ (v = 1 ∧ u ≠ 1)
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨fun _ h ↦ h.elim (fun ha ↦ ha.2 ha.1) (fun ha ↦ ha.2 ha.1)⟩
+
 private def clawGraph : SimpleGraph (Fin 4) where
   Adj u v := (u = 0 ∧ v ≠ 0) ∨ (v = 0 ∧ u ≠ 0)
   symm := ⟨fun _ _ h ↦ h.symm⟩
@@ -749,6 +796,7 @@ def forcingWitnessGraph : SimpleGraph (Fin 5) where
     (u = 4 ∧ v = 0) ∨ (u = 0 ∧ v = 4)
   symm := ⟨fun u v ↦ by fin_cases u <;> fin_cases v <;> decide⟩
   loopless := ⟨fun u ↦ by fin_cases u <;> decide⟩
+
 lemma forcingWitnessGraph_adj_iff (u v : Fin 5) :
     forcingWitnessGraph.Adj u v ↔
       (u = 0 ∧ v = 2) ∨ (u = 2 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) ∨
@@ -760,6 +808,7 @@ theorem exists_isOddIndepSet_nontrivial :
     ∃ (G : SimpleGraph (Fin 2)) (S : Set (Fin 2)), S.Nontrivial ∧ G.IsOddIndepSet S :=
   ⟨⊥, Set.univ, ⟨0, trivial, 1, trivial, by decide⟩,
     ⟨fun _ _ _ _ _ h ↦ h, fun _ hv ↦ absurd (Set.mem_univ _) hv⟩⟩
+
 /-- Negative witness for `IsOddIndepSet`: leaves `{0, 2}` of $P_3$ are independent but not odd
 independent. -/
 theorem exists_not_isOddIndepSet_nontrivial :
@@ -777,6 +826,7 @@ theorem exists_not_isOddIndepSet_nontrivial :
 theorem exists_isStrongOddColoring_nontrivial :
     ∃ (G : SimpleGraph (Fin 2)) (c : Fin 2 → Fin 2), G.IsStrongOddColoring c :=
   ⟨⊤, id, isStrongOddColoring_id ⊤⟩
+
 /-- Negative witness for `IsStrongOddColoring` on `Fin 2`. -/
 theorem exists_not_isStrongOddColoring_nontrivial :
     ∃ (G : SimpleGraph (Fin 2)) (c : Fin 2 → Fin 1), ¬ G.IsStrongOddColoring c :=
@@ -788,6 +838,7 @@ theorem exists_isClawFree_nontrivial : ∃ G : SimpleGraph (Fin 4), G.IsClawFree
     have hle : t.card ≤ 1 := Finset.card_le_one.mpr fun _ ha _ hb ↦
       by_contra fun hab ↦ hnt.1 ha hb hab hab
     rw [hnt.2] at hle; omega⟩
+
 /-- Negative witness for `IsClawFree`: the claw $K_{1,3}$ on `Fin 4` is not claw-free. -/
 theorem exists_not_isClawFree_nontrivial : ∃ G : SimpleGraph (Fin 4), ¬ G.IsClawFree :=
   ⟨clawGraph, fun hcf ↦ hcf 0 (t := {1, 2, 3})
@@ -801,6 +852,7 @@ theorem exists_isForbiddenPair_nontrivial :
   ⟨pathThreeGraph, 0, 2, by decide, by simp [pathThreeGraph], 1,
     by simp [pathThreeGraph], by simp [pathThreeGraph], fun u _ ↦ by
       fin_cases u <;> simp [mem_closedNeighborSet, pathThreeGraph]⟩
+
 /-- Negative witness for `IsForbiddenPair` on `Fin 3`. -/
 theorem exists_not_isForbiddenPair_nontrivial :
     ∃ (G : SimpleGraph (Fin 3)) (x y : Fin 3), x ≠ y ∧ ¬ G.Adj x y ∧ ¬ G.IsForbiddenPair x y :=
@@ -816,15 +868,18 @@ theorem forcingWitnessGraph_isForcingPair : forcingWitnessGraph.IsForcingPair 0 
     by simp [forcingWitnessGraph_adj_iff], by simp [forcingWitnessGraph_adj_iff], ?_,
     Or.inr (Or.inr (Or.inl hforb))⟩
   ext u; fin_cases u <;> simp [mem_closedNeighborSet, forcingWitnessGraph_adj_iff]
+
 /-- In `forcingWitnessGraph`, `(0, 1)` is not a forbidden pair. -/
 theorem forcingWitnessGraph_not_isForbiddenPair : ¬ forcingWitnessGraph.IsForbiddenPair 0 1 :=
   not_isForbiddenPair_of_nonempty_diff fun z h0z h1z ↦ by
     have hz : z = 2 := by fin_cases z <;> simp [forcingWitnessGraph_adj_iff] at h0z h1z ⊢
     exact ⟨3, by subst hz; simp [mem_closedNeighborSet, forcingWitnessGraph_adj_iff]⟩
+
 /-- Positive witness for `IsForcingPair` on `Fin 5`. -/
 theorem exists_isForcingPair_nontrivial :
     ∃ (G : SimpleGraph (Fin 5)) (x y : Fin 5), G.IsForcingPair x y :=
   ⟨forcingWitnessGraph, 0, 1, forcingWitnessGraph_isForcingPair⟩
+
 /-- Negative witness for `IsForcingPair` on `Fin 3`. -/
 theorem exists_not_isForcingPair_nontrivial :
     ∃ (G : SimpleGraph (Fin 3)) (x y : Fin 3), x ≠ y ∧ ¬ G.Adj x y ∧ ¬ G.IsForcingPair x y :=

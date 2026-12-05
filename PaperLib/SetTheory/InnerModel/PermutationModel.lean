@@ -66,36 +66,48 @@ def pointwiseStab (G : Type*) [Group G] {X : Type*} [MulAction G X] (s : Set X) 
   mul_mem' {g h} hg hh x hx := by rw [mul_smul, hh x hx, hg x hx]
   one_mem' x _ := one_smul G x
   inv_mem' {_} hg x hx := inv_smul_eq_iff.2 (hg x hx).symm
+
 theorem pointwiseStab_def (G : Type*) [Group G] {X : Type*} [MulAction G X] (s : Set X) :
     (pointwiseStab G s : Set G) = {g : G | ∀ x ∈ s, g • x = x} := by unfold pointwiseStab; rfl
+
 theorem mem_pointwiseStab_iff {G : Type*} [Group G] {X : Type*} [MulAction G X]
     {s : Set X} {g : G} : g ∈ pointwiseStab G s ↔ ∀ x ∈ s, g • x = x := by
   unfold pointwiseStab; rfl
+
 theorem pointwiseStab_anti (G : Type*) [Group G] {X : Type*} [MulAction G X] :
     Antitone (pointwiseStab G (X := X)) := fun _ _ hst _ hg ↦
   mem_pointwiseStab_iff.2 fun y hy ↦ (mem_pointwiseStab_iff.1 hg) y (hst hy)
+
 @[simp] theorem pointwiseStab_empty (G : Type*) [Group G] {X : Type*} [MulAction G X] :
     pointwiseStab G (∅ : Set X) = ⊤ := by ext; simp [mem_pointwiseStab_iff]
+
 @[simp] theorem pointwiseStab_union (G : Type*) [Group G] {X : Type*} [MulAction G X]
     (s t : Set X) : pointwiseStab G (s ∪ t) = pointwiseStab G s ⊓ pointwiseStab G t := by
   ext g; simp [mem_pointwiseStab_iff, or_imp, forall_and]
+
 /-- The subgroup of `G` fixing every atom in `a : Finset A` pointwise. -/
 def finPointwiseStab (G : Type*) [Group G] {A : Type*} [MulAction G A] (a : Finset A) :
     Subgroup G := pointwiseStab G (a : Set A)
+
 theorem finPointwiseStab_def (G : Type*) [Group G] {A : Type*} [MulAction G A] (a : Finset A) :
     finPointwiseStab G a = pointwiseStab G (a : Set A) := by unfold finPointwiseStab; rfl
+
 theorem mem_finPointwiseStab_iff {G : Type*} [Group G] {A : Type*} [MulAction G A]
     {a : Finset A} {g : G} : g ∈ finPointwiseStab G a ↔ ∀ x ∈ a, g • x = x := by
   rw [finPointwiseStab_def, mem_pointwiseStab_iff]; rfl
+
 theorem finPointwiseStab_anti (G : Type*) [Group G] {A : Type*} [MulAction G A] :
     Antitone (finPointwiseStab G (A := A)) := fun _ _ hab _ hg ↦
   mem_finPointwiseStab_iff.2 fun x hx ↦ (mem_finPointwiseStab_iff.1 hg) x (hab hx)
+
 @[simp] theorem finPointwiseStab_empty (G : Type*) [Group G] {A : Type*} [MulAction G A] :
     finPointwiseStab G (∅ : Finset A) = ⊤ := by ext; simp [mem_finPointwiseStab_iff]
+
 @[simp] theorem finPointwiseStab_union (G : Type*) [Group G] {A : Type*} [MulAction G A]
     [DecidableEq A] (a b : Finset A) :
     finPointwiseStab G (a ∪ b) = finPointwiseStab G a ⊓ finPointwiseStab G b := by
   ext g; simp [mem_finPointwiseStab_iff, or_imp, forall_and]
+
 /-- Conjugation law for finite pointwise stabilizers under `G`-translation of the support. -/
 theorem finPointwiseStab_image_smul {G : Type*} [Group G] {A : Type*} [MulAction G A]
     (g : G) (a : Finset A) :
@@ -116,10 +128,12 @@ variable (G) in
 /-- Finite-support predicate on `ZFASet.{u} A` under the action of `G`. -/
 def HasFiniteSupport (x : ZFASet.{u} A) : Prop :=
   ∃ a : Finset A, ∀ g ∈ finPointwiseStab G a, ZFASet.act g x = x
+
 variable (G) in
 theorem hasFiniteSupport_def (x : ZFASet.{u} A) :
     x.HasFiniteSupport G ↔ ∃ a : Finset A, ∀ g ∈ finPointwiseStab G a, ZFASet.act g x = x := by
   unfold HasFiniteSupport; rfl
+
 @[simp] theorem hasFiniteSupport_act_iff (g : G) (x : ZFASet.{u} A) :
     (ZFASet.act g x).HasFiniteSupport G ↔ x.HasFiniteSupport G := by
   have aux : ∀ {h : G} {y : ZFASet.{u} A},
@@ -131,6 +145,7 @@ theorem hasFiniteSupport_def (x : ZFASet.{u} A) :
     simp only [← ZFASet.act_mul, mul_assoc, inv_mul_cancel, mul_one]
     rw [ZFASet.act_mul, ha k hk']
   exact ⟨fun h ↦ by simpa using aux (h := g⁻¹) h, aux⟩
+
 private theorem exists_common_finSupport {s : Finset (ZFASet.{u} A)}
     (hs : ∀ y ∈ s, y.HasFiniteSupport G) :
     ∃ a : Finset A, ∀ y ∈ s, ∀ g ∈ finPointwiseStab G a, ZFASet.act g y = y := by
@@ -143,21 +158,26 @@ private theorem exists_common_finSupport {s : Finset (ZFASet.{u} A)}
     refine ⟨ax ∪ as, fun y hy g hg ↦ ?_⟩
     rw [finPointwiseStab_union] at hg
     exact (Finset.mem_insert.1 hy).elim (fun h ↦ h ▸ hax g hg.1) (fun h ↦ has y h g hg.2)
+
 variable (G) in
 /-- Hereditary symmetry of `x : ZFASet.{u} A` with respect to finite atom supports under `G`. -/
 def IsHereditarilySymmetric : ZFASet.{u} A → Prop :=
   (mem_wf A).fix fun x ih ↦ x.HasFiniteSupport G ∧ ∀ y (hy : y ∈ x), ih y hy
+
 variable (G) in
 theorem isHereditarilySymmetric_iff {x : ZFASet.{u} A} :
     x.IsHereditarilySymmetric G ↔
       x.HasFiniteSupport G ∧ ∀ y ∈ x, y.IsHereditarilySymmetric G := by
   rw [IsHereditarilySymmetric, WellFounded.fix_eq]
+
 theorem IsHereditarilySymmetric.hasFiniteSupport {x : ZFASet.{u} A}
     (hx : x.IsHereditarilySymmetric G) : x.HasFiniteSupport G :=
   ((isHereditarilySymmetric_iff G).1 hx).1
+
 theorem IsHereditarilySymmetric.of_mem {x y : ZFASet.{u} A}
     (hx : x.IsHereditarilySymmetric G) (hy : y ∈ x) : y.IsHereditarilySymmetric G :=
   ((isHereditarilySymmetric_iff G).1 hx).2 y hy
+
 private theorem IsHereditarilySymmetric.act {x : ZFASet.{u} A}
     (hx : x.IsHereditarilySymmetric G) (g : G) :
     (ZFASet.act g x).IsHereditarilySymmetric G := by
@@ -165,9 +185,11 @@ private theorem IsHereditarilySymmetric.act {x : ZFASet.{u} A}
   rw [isHereditarilySymmetric_iff] at hx ⊢
   exact ⟨(hasFiniteSupport_act_iff g x).2 hx.1, fun y hy ↦ by
     rw [mem_act_iff] at hy; simpa using ih (ZFASet.act g⁻¹ y) hy (hx.2 _ hy) g⟩
+
 @[simp] theorem isHereditarilySymmetric_act_iff (g : G) (x : ZFASet.{u} A) :
     (ZFASet.act g x).IsHereditarilySymmetric G ↔ x.IsHereditarilySymmetric G :=
   ⟨fun h ↦ by simpa using h.act g⁻¹, fun h ↦ h.act g⟩
+
 variable (G) in
 /-- Every pure set embedded in `ZFASet.{u} A` is hereditarily symmetric (with empty
   support). -/
@@ -179,6 +201,7 @@ theorem isHereditarilySymmetric_ofZFSet (z : ZFSet.{u}) :
   rintro ⟨z, rfl⟩; rw [isHereditarilySymmetric_iff]
   refine ⟨⟨(∅ : Finset A), fun g _ ↦ act_ofZFSet g z⟩, fun y hy ↦ ?_⟩
   obtain ⟨w, _, rfl⟩ := mem_ofZFSet_iff.1 hy; exact ih _ hy ⟨w, rfl⟩
+
 /-- Any finite ZFA set whose elements are hereditarily symmetric is hereditarily symmetric. -/
 theorem isHereditarilySymmetric_ofFinset {s : Finset (ZFASet.{u} A)}
     (hs : ∀ y ∈ s, y.IsHereditarilySymmetric G) : (ofFinset s).IsHereditarilySymmetric G := by
@@ -200,51 +223,71 @@ variable {G : Type*} {A : Type u} [Group G] [MulAction G A]
 
 /-- Underlying ZFA object of an element of `PermModel G A`. -/
 noncomputable def val (X : PermModel G A) : ZFASet.{u} A := Subtype.val X
+
 /-- Hereditary symmetry proof carried by `X : PermModel G A`. -/
 theorem prop (X : PermModel G A) : X.val.IsHereditarilySymmetric G := X.2
+
 /-- Construct an element of `PermModel G A` from `x : ZFASet.{u} A` and its symmetry proof. -/
 noncomputable def mk (x : ZFASet.{u} A) (hx : x.IsHereditarilySymmetric G) : PermModel G A :=
   ⟨x, hx⟩
+
 @[simp] theorem val_mk (x : ZFASet.{u} A) (hx : x.IsHereditarilySymmetric G) :
     (mk x hx).val = x := by unfold val mk; rfl
+
 /-- Canonical coercion from `PermModel G A` to the ambient `ZFASet.{u} A`. -/
 noncomputable instance instCoeOut : CoeOut (PermModel G A) (ZFASet.{u} A) := ⟨PermModel.val⟩
+
 @[ext] theorem ext {X Y : PermModel G A} (h : X.val = Y.val) : X = Y := by
   unfold PermModel at X Y; exact Subtype.ext h
+
 theorem val_injective : Function.Injective (PermModel.val (G := G) (A := A)) := fun _ _ ↦ ext
+
 /-- Membership predicate `PermModel.Mem X Y` (`Y ∈ X`), inherited from `ZFASet.{u} A`. -/
 protected def Mem (X Y : PermModel G A) : Prop := Y.val ∈ X.val
+
 /-- Membership in `PermModel G A`, inherited from `ZFASet.{u} A`. -/
 noncomputable instance instMembership : Membership (PermModel G A) (PermModel G A) :=
   ⟨PermModel.Mem⟩
+
 theorem mem_iff_val_mem {X Y : PermModel G A} : Y ∈ X ↔ Y.val ∈ X.val := by
   change PermModel.Mem X Y ↔ Y.val ∈ X.val; unfold PermModel.Mem; rfl
+
 /-- Atom predicate inside `PermModel G A`. -/
 def IsAtom (X : PermModel G A) : Prop := X.val.IsAtom
+
 /-- Set predicate inside `PermModel G A`. -/
 def IsSet (X : PermModel G A) : Prop := X.val.IsSet
+
 theorem isAtom_def {X : PermModel G A} : X.IsAtom ↔ X.val.IsAtom := by unfold IsAtom; rfl
+
 theorem isSet_def {X : PermModel G A} : X.IsSet ↔ X.val.IsSet := by unfold IsSet; rfl
+
 theorem isAtom_or_isSet (X : PermModel G A) : X.IsAtom ∨ X.IsSet := ZFASet.isAtom_or_isSet X.val
+
 theorem not_isAtom_and_isSet (X : PermModel G A) : ¬ (X.IsAtom ∧ X.IsSet) :=
   fun ⟨ha, hs⟩ ↦ ZFASet.isSet_iff_not_isAtom.mp (isSet_def.mp hs) (isAtom_def.mp ha)
+
 /-- Internal extensionality for sets in `PermModel G A`. -/
 theorem IsSet.ext {X Y : PermModel G A} (hX : X.IsSet) (hY : Y.IsSet)
     (h : ∀ Z : PermModel G A, Z ∈ X ↔ Z ∈ Y) : X = Y :=
   PermModel.ext <| ZFASet.ext_of_isSet hX hY fun z ↦
     ⟨fun hz ↦ mem_iff_val_mem.1 ((h (mk z (X.prop.of_mem hz))).1 (by simp [mem_iff_val_mem, hz])),
      fun hz ↦ mem_iff_val_mem.1 ((h (mk z (Y.prop.of_mem hz))).2 (by simp [mem_iff_val_mem, hz]))⟩
+
 /-- Well-foundedness of membership on `PermModel G A`. -/
 theorem mem_wf : WellFounded (· ∈ · : PermModel G A → PermModel G A → Prop) :=
   InvImage.wf PermModel.val (ZFASet.mem_wf A)
+
 /-- The subtype of elements of any `X : PermModel G A` is `u`-small. -/
 instance small_elts (X : PermModel G A) : Small.{u} {Y : PermModel G A // Y ∈ X} :=
   small_of_injective (β := {y : ZFASet.{u} A // y ∈ X.val})
     (f := fun Y ↦ ⟨Y.1.val, mem_iff_val_mem.1 Y.2⟩) fun _ _ h ↦
     Subtype.ext (PermModel.ext (congrArg (fun z : {y : ZFASet.{u} A // y ∈ X.val} ↦ z.1) h))
+
 /-- Scalar multiplication of `G` on `PermModel G A`. -/
 protected noncomputable def smul (g : G) (X : PermModel G A) : PermModel G A :=
   mk (ZFASet.act g X.val) ((ZFASet.isHereditarilySymmetric_act_iff g X.val).2 X.prop)
+
 /-- Induced action of `G` by `∈`-automorphisms of `PermModel G A`. -/
 noncomputable instance instMulAction : MulAction G (PermModel G A) where
   smul := PermModel.smul
@@ -252,37 +295,47 @@ noncomputable instance instMulAction : MulAction G (PermModel G A) where
   mul_smul g h X := PermModel.ext (by
     change (PermModel.smul (g * h) X).val = (PermModel.smul g (PermModel.smul h X)).val
     simp [PermModel.smul])
+
 @[simp] theorem val_smul (g : G) (X : PermModel G A) : (g • X).val = ZFASet.act g X.val := by
   change (PermModel.smul g X).val = ZFASet.act g X.val; unfold PermModel.smul; simp
+
 @[simp] theorem mem_smul_iff {g : G} {X Y : PermModel G A} : Y ∈ g • X ↔ g⁻¹ • Y ∈ X := by
   rw [mem_iff_val_mem, mem_iff_val_mem, val_smul, val_smul, ZFASet.mem_act_iff]
+
 @[simp] theorem isAtom_smul_iff (g : G) (X : PermModel G A) : (g • X).IsAtom ↔ X.IsAtom := by
   rw [isAtom_def, isAtom_def, val_smul, ZFASet.isAtom_act_iff]
+
 @[simp] theorem isSet_smul_iff (g : G) (X : PermModel G A) : (g • X).IsSet ↔ X.IsSet := by
   rw [isSet_def, isSet_def, val_smul, ZFASet.isSet_act_iff]
+
 theorem mem_stabilizer_iff_act {g : G} {X : PermModel G A} :
     g ∈ MulAction.stabilizer G X ↔ ZFASet.act g X.val = X.val := by
   simp [MulAction.mem_stabilizer_iff, PermModel.ext_iff]
+
 theorem exists_finPointwiseStab_le_stabilizer (X : PermModel G A) :
     ∃ a : Finset A, finPointwiseStab G a ≤ MulAction.stabilizer G X := by
   obtain ⟨a, ha⟩ := (ZFASet.hasFiniteSupport_def G X.val).1 X.prop.hasFiniteSupport
   exact ⟨a, fun g hg ↦ mem_stabilizer_iff_act.2 (ha g hg)⟩
+
 private theorem exists_common_support (X Y : PermModel G A) :
     ∃ a : Finset A, finPointwiseStab G a ≤ MulAction.stabilizer G X ⊓ MulAction.stabilizer G Y := by
   classical
   obtain ⟨aX, haX⟩ := exists_finPointwiseStab_le_stabilizer X
   obtain ⟨aY, haY⟩ := exists_finPointwiseStab_le_stabilizer Y
   exact ⟨aX ∪ aY, (finPointwiseStab_union G aX aY).le.trans (inf_le_inf haX haY)⟩
+
 theorem smul_mem_of_mem_stabilizer {g : G} {X x : PermModel G A}
     (hg : g ∈ MulAction.stabilizer G X) (hx : x ∈ X) : g • x ∈ X := by
   have hgx : g • x ∈ g • X := by simpa using hx
   rwa [show g • X = X from hg] at hgx
+
 private theorem forall_act_eq_of_act_mem {H : Subgroup G} {s : ZFASet.{u} A}
     (hs : s.IsSet) (hclosed : ∀ g ∈ H, ∀ z ∈ s, ZFASet.act g z ∈ s) :
     ∀ g ∈ H, ZFASet.act g s = s :=
   fun g hg ↦ ZFASet.ext_of_isSet ((ZFASet.isSet_act_iff g s).2 hs) hs fun y ↦
     ⟨fun hy ↦ by simpa using hclosed g hg (ZFASet.act g⁻¹ y) (ZFASet.mem_act_iff.1 hy),
      fun hy ↦ ZFASet.mem_act_iff.2 (hclosed g⁻¹ (H.inv_mem hg) y hy)⟩
+
 private noncomputable def mkSymSet {ι : Type u} (F : ι → PermModel G A) {a : Finset A}
     (hperm : ∀ g ∈ finPointwiseStab G a, ∀ i : ι, ∃ j : ι, F j = g • F i) : PermModel G A :=
   mk (ZFASet.mkSet ι fun i ↦ (F i).val) <| (ZFASet.isHereditarilySymmetric_iff G).2
@@ -290,13 +343,16 @@ private noncomputable def mkSymSet {ι : Type u} (F : ι → PermModel G A) {a :
        obtain ⟨i, rfl⟩ := ZFASet.mem_mkSet_iff.1 hz; obtain ⟨j, hj⟩ := hperm g hg i
        exact ZFASet.mem_mkSet_iff.2 ⟨j, by rw [hj, val_smul]⟩⟩,
      fun _ hz ↦ let ⟨i, hi⟩ := ZFASet.mem_mkSet_iff.1 hz; hi ▸ (F i).prop⟩
+
 private theorem isSet_mkSymSet {ι : Type u} (F : ι → PermModel G A) {a : Finset A}
     (hperm : ∀ g ∈ finPointwiseStab G a, ∀ i : ι, ∃ j : ι, F j = g • F i) :
     (mkSymSet F hperm).IsSet := by rw [isSet_def]; unfold mkSymSet; simp
+
 private theorem mem_mkSymSet_iff {ι : Type u} {F : ι → PermModel G A} {a : Finset A}
     {hperm : ∀ g ∈ finPointwiseStab G a, ∀ i : ι, ∃ j : ι, F j = g • F i} {Z : PermModel G A} :
     Z ∈ mkSymSet F hperm ↔ ∃ i : ι, F i = Z := by
   rw [mem_iff_val_mem]; unfold mkSymSet; simp [ZFASet.mem_mkSet_iff, PermModel.ext_iff]
+
 private noncomputable def liftUnary (F : ZFASet.{u} A → ZFASet.{u} A)
     (hact : ∀ (g : G) (x : ZFASet.{u} A), ZFASet.act g (F x) = F (ZFASet.act g x))
     (hmem : ∀ (X : PermModel G A) {z : ZFASet.{u} A}, z ∈ F X.val → z.IsHereditarilySymmetric G)
@@ -304,6 +360,7 @@ private noncomputable def liftUnary (F : ZFASet.{u} A → ZFASet.{u} A)
   mk (F X.val) <| (ZFASet.isHereditarilySymmetric_iff G).2
     ⟨let ⟨a, ha⟩ := (ZFASet.hasFiniteSupport_def G X.val).1 X.prop.hasFiniteSupport
      ⟨a, fun g hg ↦ by rw [hact, ha g hg]⟩, fun _ hz ↦ hmem X hz⟩
+
 private noncomputable def liftBinary (F : ZFASet.{u} A → ZFASet.{u} A → ZFASet.{u} A)
     (hact : ∀ (g : G) (x y : ZFASet.{u} A),
       ZFASet.act g (F x y) = F (ZFASet.act g x) (ZFASet.act g y))
@@ -325,11 +382,16 @@ noncomputable def atom : A ↪ PermModel G A where
        rw [ZFASet.act_atom, (mem_finPointwiseStab_iff.1 hg) b (Finset.mem_singleton_self b)]⟩,
      fun _ hy ↦ False.elim (ZFASet.notMem_atom b _ hy)⟩
   inj' _ _ h := ZFASet.atom_injective (by simpa [val_mk] using congrArg PermModel.val h)
+
 @[simp] theorem val_atom (b : A) : (atom b : PermModel G A).val = ZFASet.atom b := val_mk _ _
+
 @[simp] theorem isAtom_atom (b : A) : (atom b : PermModel G A).IsAtom := by simp [isAtom_def]
+
 @[simp] theorem not_isSet_atom (b : A) : ¬ (atom b : PermModel G A).IsSet := by simp [isSet_def]
+
 @[simp] theorem notMem_atom (Y : PermModel G A) (b : A) : Y ∉ (atom b : PermModel G A) := by
   simp [mem_iff_val_mem]
+
 @[simp] theorem smul_atom (g : G) (b : A) : g • (atom b : PermModel G A) = atom (g • b) :=
   ext (by simp)
 
@@ -338,112 +400,164 @@ noncomputable def atoms : PermModel G A :=
   mk ZFASet.atoms <| (ZFASet.isHereditarilySymmetric_iff G).2
     ⟨⟨(∅ : Finset A), fun g _ ↦ ZFASet.act_atoms g⟩,
      fun _ hy ↦ let ⟨b, hb⟩ := ZFASet.mem_atoms_iff.1 hy; hb ▸ (atom b : PermModel G A).prop⟩
+
 @[simp] theorem val_atoms : (atoms : PermModel G A).val = ZFASet.atoms := val_mk _ _
+
 @[simp] theorem isSet_atoms : (atoms : PermModel G A).IsSet := by simp [isSet_def]
+
 theorem mem_atoms_iff {X : PermModel G A} :
     X ∈ (atoms : PermModel G A) ↔ ∃ b : A, X = atom b := by
   simp [mem_iff_val_mem, ZFASet.mem_atoms_iff, PermModel.ext_iff]
+
 @[simp] theorem smul_atoms (g : G) : g • (atoms : PermModel G A) = atoms := ext (by simp)
+
 /-- The internal empty set in `PermModel G A`. -/
 noncomputable def empty : PermModel G A :=
   mk ∅ <| (ZFASet.isHereditarilySymmetric_iff G).2
     ⟨⟨(∅ : Finset A), fun g _ ↦ ZFASet.act_empty g⟩,
      fun _ hy ↦ False.elim (ZFASet.notMem_empty _ hy)⟩
+
 /-- `EmptyCollection` instance on `PermModel G A`. -/
 noncomputable instance instEmptyCollection : EmptyCollection (PermModel G A) := ⟨empty⟩
+
 @[simp] theorem val_empty : (∅ : PermModel G A).val = ∅ := val_mk _ _
+
 @[simp] theorem isSet_empty : (∅ : PermModel G A).IsSet := by simp [isSet_def]
+
 @[simp] theorem notMem_empty (X : PermModel G A) : X ∉ (∅ : PermModel G A) := by
   simp [mem_iff_val_mem]
+
 @[simp] theorem smul_empty (g : G) : g • (∅ : PermModel G A) = ∅ := ext (by simp)
+
 /-- Singleton set in `PermModel G A`. -/
 noncomputable def singleton (X : PermModel G A) : PermModel G A :=
   liftUnary ZFASet.singleton ZFASet.act_singleton
     (fun Y _ hz ↦ ZFASet.mem_singleton_iff.1 hz ▸ Y.prop) X
+
 @[simp] theorem val_singleton (X : PermModel G A) : (singleton X).val = ZFASet.singleton X.val :=
   val_mk _ _
+
 @[simp] theorem isSet_singleton (X : PermModel G A) : (singleton X).IsSet := by simp [isSet_def]
+
 @[simp] theorem mem_singleton_iff {Z X : PermModel G A} : Z ∈ singleton X ↔ Z = X := by
   simp [mem_iff_val_mem, PermModel.ext_iff]
+
 @[simp] theorem smul_singleton (g : G) (X : PermModel G A) : g • singleton X = singleton (g • X) :=
   ext (by rw [val_smul, val_singleton, val_singleton, val_smul, ZFASet.act_singleton])
+
 /-- Unordered pair in `PermModel G A`. -/
 noncomputable def upair (X Y : PermModel G A) : PermModel G A :=
   liftBinary ZFASet.upair ZFASet.act_upair
     (fun U V _ hz ↦ (ZFASet.mem_upair_iff.1 hz).elim (fun h ↦ h ▸ U.prop) (fun h ↦ h ▸ V.prop)) X Y
+
 @[simp] theorem val_upair (X Y : PermModel G A) : (upair X Y).val = ZFASet.upair X.val Y.val :=
   val_mk _ _
+
 @[simp] theorem isSet_upair (X Y : PermModel G A) : (upair X Y).IsSet := by simp [isSet_def]
+
 @[simp] theorem mem_upair_iff {Z X Y : PermModel G A} : Z ∈ upair X Y ↔ Z = X ∨ Z = Y := by
   simp [mem_iff_val_mem, PermModel.ext_iff]
+
 @[simp] theorem smul_upair (g : G) (X Y : PermModel G A) : g • upair X Y = upair (g • X) (g • Y) :=
   ext (by rw [val_smul, val_upair, val_upair, val_smul, val_smul, ZFASet.act_upair])
+
 /-- Kuratowski ordered pair in `PermModel G A`. -/
 noncomputable def pair (X Y : PermModel G A) : PermModel G A := upair (singleton X) (upair X Y)
+
 @[simp] theorem val_pair (X Y : PermModel G A) : (pair X Y).val = ZFASet.pair X.val Y.val := by
   unfold pair; simp [ZFASet.pair_def]
+
 @[simp] theorem isSet_pair (X Y : PermModel G A) : (pair X Y).IsSet := by simp [isSet_def]
+
 @[simp] theorem pair_inj {X₁ Y₁ X₂ Y₂ : PermModel G A} :
     pair X₁ Y₁ = pair X₂ Y₂ ↔ X₁ = X₂ ∧ Y₁ = Y₂ := by simp [PermModel.ext_iff]
+
 @[simp] theorem smul_pair (g : G) (X Y : PermModel G A) : g • pair X Y = pair (g • X) (g • Y) :=
   ext (by simp)
+
 /-- Arbitrary union `⋃ X` in `PermModel G A`. -/
 noncomputable def sUnion (X : PermModel G A) : PermModel G A :=
   liftUnary ZFASet.sUnion ZFASet.act_sUnion
     (fun Y _ hz ↦ let ⟨_, hy, hzy⟩ := ZFASet.mem_sUnion_iff.1 hz; (Y.prop.of_mem hy).of_mem hzy) X
+
 @[simp] theorem val_sUnion (X : PermModel G A) : (sUnion X).val = ZFASet.sUnion X.val := val_mk _ _
+
 @[simp] theorem isSet_sUnion (X : PermModel G A) : (sUnion X).IsSet := by simp [isSet_def]
+
 theorem mem_sUnion_iff {Z X : PermModel G A} : Z ∈ sUnion X ↔ ∃ Y ∈ X, Z ∈ Y := by
   rw [mem_iff_val_mem, val_sUnion, ZFASet.mem_sUnion_iff]
   exact ⟨fun ⟨y, hy, hzy⟩ ↦ ⟨mk y (X.prop.of_mem hy),
       by rwa [mem_iff_val_mem, val_mk], by rwa [mem_iff_val_mem, val_mk]⟩,
     fun ⟨Y, hY, hZY⟩ ↦ ⟨Y.val, hY, hZY⟩⟩
+
 @[simp] theorem smul_sUnion (g : G) (X : PermModel G A) : g • sUnion X = sUnion (g • X) :=
   ext (by simp)
+
 /-- Binary union in `PermModel G A`. -/
 noncomputable def union (X Y : PermModel G A) : PermModel G A :=
   liftBinary (· ∪ ·) ZFASet.act_union
     (fun U V _ hz ↦ (ZFASet.mem_union_iff.1 hz).elim U.prop.of_mem V.prop.of_mem) X Y
+
 /-- `Union` instance on `PermModel G A`. -/
 noncomputable instance instUnion : Union (PermModel G A) := ⟨union⟩
+
 @[simp] theorem val_union (X Y : PermModel G A) : (X ∪ Y).val = X.val ∪ Y.val := val_mk _ _
+
 @[simp] theorem isSet_union (X Y : PermModel G A) : (X ∪ Y).IsSet := by simp [isSet_def]
+
 @[simp] theorem mem_union_iff {Z X Y : PermModel G A} : Z ∈ X ∪ Y ↔ Z ∈ X ∨ Z ∈ Y := by
   simp [mem_iff_val_mem]
+
 @[simp] theorem smul_union (g : G) (X Y : PermModel G A) : g • (X ∪ Y) = g • X ∪ g • Y :=
   ext (by simp)
+
 /-- Binary intersection in `PermModel G A`. -/
 noncomputable def inter (X Y : PermModel G A) : PermModel G A :=
   liftBinary (· ∩ ·) ZFASet.act_inter
     (fun U _ _ hz ↦ U.prop.of_mem (ZFASet.mem_inter_iff.1 hz).1) X Y
+
 /-- `Inter` instance on `PermModel G A`. -/
 noncomputable instance instInter : Inter (PermModel G A) := ⟨inter⟩
+
 @[simp] theorem val_inter (X Y : PermModel G A) : (X ∩ Y).val = X.val ∩ Y.val := val_mk _ _
+
 @[simp] theorem isSet_inter (X Y : PermModel G A) : (X ∩ Y).IsSet := by simp [isSet_def]
+
 @[simp] theorem mem_inter_iff {Z X Y : PermModel G A} : Z ∈ X ∩ Y ↔ Z ∈ X ∧ Z ∈ Y := by
   simp [mem_iff_val_mem]
+
 @[simp] theorem smul_inter (g : G) (X Y : PermModel G A) : g • (X ∩ Y) = g • X ∩ g • Y :=
   ext (by simp)
+
 /-- Set difference in `PermModel G A`. -/
 noncomputable def sdiff (X Y : PermModel G A) : PermModel G A :=
   liftBinary (· \ ·) ZFASet.act_sdiff
     (fun U _ _ hz ↦ U.prop.of_mem (ZFASet.mem_sdiff_iff.1 hz).1) X Y
+
 /-- `SDiff` instance on `PermModel G A`. -/
 noncomputable instance instSDiff : SDiff (PermModel G A) := ⟨sdiff⟩
+
 @[simp] theorem val_sdiff (X Y : PermModel G A) : (X \ Y).val = X.val \ Y.val := val_mk _ _
+
 @[simp] theorem isSet_sdiff (X Y : PermModel G A) : (X \ Y).IsSet := by simp [isSet_def]
+
 @[simp] theorem mem_sdiff_iff {Z X Y : PermModel G A} : Z ∈ X \ Y ↔ Z ∈ X ∧ Z ∉ Y := by
   simp [mem_iff_val_mem]
+
 @[simp] theorem smul_sdiff (g : G) (X Y : PermModel G A) : g • (X \ Y) = g • X \ g • Y :=
   ext (by simp)
+
 /-- Cartesian product in `PermModel G A`. -/
 noncomputable def prod (X Y : PermModel G A) : PermModel G A :=
   liftBinary ZFASet.prod ZFASet.act_prod (fun U V _ hz ↦ by
     obtain ⟨u, hu, v, hv, rfl⟩ := ZFASet.mem_prod_iff.1 hz
     simpa using (pair (mk u (U.prop.of_mem hu)) (mk v (V.prop.of_mem hv))).prop) X Y
+
 @[simp] theorem val_prod (X Y : PermModel G A) : (prod X Y).val = ZFASet.prod X.val Y.val :=
   val_mk _ _
+
 @[simp] theorem isSet_prod (X Y : PermModel G A) : (prod X Y).IsSet := by simp [isSet_def]
+
 theorem mem_prod_iff {Z X Y : PermModel G A} :
     Z ∈ prod X Y ↔ ∃ u ∈ X, ∃ v ∈ Y, Z = pair u v := by
   rw [mem_iff_val_mem, val_prod, ZFASet.mem_prod_iff]
@@ -451,44 +565,58 @@ theorem mem_prod_iff {Z X Y : PermModel G A} :
   rintro ⟨u, hu, v, hv, hz⟩
   exact ⟨mk u (X.prop.of_mem hu), by rwa [mem_iff_val_mem, val_mk],
     mk v (Y.prop.of_mem hv), by rwa [mem_iff_val_mem, val_mk], ext (by simpa using hz)⟩
+
 theorem pair_mem_prod_iff {u v X Y : PermModel G A} :
     pair u v ∈ prod X Y ↔ u ∈ X ∧ v ∈ Y := by
   simp [mem_iff_val_mem, ZFASet.pair_mem_prod_iff]
+
 @[simp] theorem smul_prod (g : G) (X Y : PermModel G A) : g • prod X Y = prod (g • X) (g • Y) :=
   ext (by simp)
+
 /-- Canonical embedding of pure von Neumann ordinals into `PermModel G A`. -/
 noncomputable def ofOrdinal : Ordinal.{u} ↪ PermModel G A where
   toFun α := mk (ZFASet.ofOrdinal α) (by
     rw [ZFASet.ofOrdinal_def]; exact ZFASet.isHereditarilySymmetric_ofZFSet G α.toZFSet)
   inj' _ _ h := (ZFASet.ofOrdinal (A := A)).injective (by simpa [val_mk] using congrArg val h)
+
 @[simp] theorem val_ofOrdinal (α : Ordinal.{u}) :
     (ofOrdinal α : PermModel G A).val = ZFASet.ofOrdinal α := val_mk _ _
+
 @[simp] theorem isSet_ofOrdinal (α : Ordinal.{u}) : (ofOrdinal α : PermModel G A).IsSet := by
   simp [isSet_def]
+
 @[simp] theorem ofOrdinal_mem_ofOrdinal_iff {α β : Ordinal.{u}} :
     (ofOrdinal α : PermModel G A) ∈ (ofOrdinal β : PermModel G A) ↔ α < β := by
   simp [mem_iff_val_mem]
+
 theorem mem_ofOrdinal_iff {X : PermModel G A} {α : Ordinal.{u}} :
     X ∈ (ofOrdinal α : PermModel G A) ↔ ∃ β < α, X = ofOrdinal β := by
   simp [mem_iff_val_mem, ZFASet.mem_ofOrdinal_iff, PermModel.ext_iff]
+
 @[simp] theorem smul_ofOrdinal (g : G) (α : Ordinal.{u}) :
     g • (ofOrdinal α : PermModel G A) = ofOrdinal α := ext (by simp)
+
 /-- Realize a `Finset (PermModel G A)` as an internal set in `PermModel G A`. -/
 noncomputable def ofFinset (s : Finset (PermModel G A)) : PermModel G A :=
   mk (ZFASet.ofFinset (s.map ⟨PermModel.val, val_injective⟩))
     (ZFASet.isHereditarilySymmetric_ofFinset fun _ hy ↦ by
       obtain ⟨Y, _, rfl⟩ := Finset.mem_map.1 hy; exact Y.prop)
+
 @[simp] theorem val_ofFinset (s : Finset (PermModel G A)) :
     (ofFinset s).val = ZFASet.ofFinset (s.map ⟨PermModel.val, val_injective⟩) := val_mk _ _
+
 @[simp] theorem isSet_ofFinset (s : Finset (PermModel G A)) : (ofFinset s).IsSet := by
   simp [isSet_def]
+
 @[simp] theorem mem_ofFinset_iff {s : Finset (PermModel G A)} {Z : PermModel G A} :
     Z ∈ ofFinset s ↔ Z ∈ s := by
   rw [mem_iff_val_mem, val_ofFinset, ZFASet.mem_ofFinset_iff, Finset.mem_map]
   exact ⟨fun ⟨Y, hY, h⟩ ↦ val_injective h ▸ hY, fun hZ ↦ ⟨Z, hZ, rfl⟩⟩
+
 @[simp] theorem ofFinset_inj {s₁ s₂ : Finset (PermModel G A)} :
     ofFinset s₁ = ofFinset s₂ ↔ s₁ = s₂ :=
   ⟨fun h ↦ Finset.ext fun Z ↦ by rw [← mem_ofFinset_iff, h, mem_ofFinset_iff], congrArg ofFinset⟩
+
 /-- Internal powerset `{Y ∈ PermModel G A | Y.IsSet ∧ ∀ Z ∈ Y, Z ∈ X}` in `PermModel G A`. -/
 noncomputable def powersetPerm (X : PermModel G A) : PermModel G A :=
   mk (ZFASet.sep (ZFASet.powerset X.val) (ZFASet.IsHereditarilySymmetric G)) <|
@@ -501,8 +629,10 @@ noncomputable def powersetPerm (X : PermModel G A) : PermModel G A :=
            exact (ZFASet.act_mem_act_iff (g := g)).2 hzp
          exact ZFASet.mem_sep_iff.2 ⟨hgp, (ZFASet.isHereditarilySymmetric_act_iff g z).2 hzs⟩⟩,
        fun _ hz ↦ (ZFASet.mem_sep_iff.1 hz).2⟩
+
 @[simp] theorem isSet_powersetPerm (X : PermModel G A) : (powersetPerm X).IsSet := by
   rw [isSet_def]; unfold powersetPerm; simp
+
 theorem mem_powersetPerm_iff {Y X : PermModel G A} :
     Y ∈ powersetPerm X ↔ Y.IsSet ∧ ∀ Z ∈ Y, Z ∈ X := by
   rw [mem_iff_val_mem, isSet_def]; unfold powersetPerm
@@ -510,6 +640,7 @@ theorem mem_powersetPerm_iff {Y X : PermModel G A} :
   exact ⟨fun ⟨⟨hY, hsub⟩, _⟩ ↦ ⟨hY, fun Z hZ ↦ hsub Z.val (mem_iff_val_mem.1 hZ)⟩,
     fun ⟨hY, hsub⟩ ↦ ⟨⟨hY, fun w hw ↦ mem_iff_val_mem.1
       (hsub (mk w (Y.prop.of_mem hw)) (by simp [mem_iff_val_mem, hw]))⟩, Y.prop⟩⟩
+
 /-- Separation in `PermModel G A` by any predicate invariant under a finite pointwise stabilizer. -/
 noncomputable def sepPerm (X : PermModel G A) (p : PermModel G A → Prop) {a : Finset A}
     (hp : ∀ g ∈ finPointwiseStab G a, ∀ Z : PermModel G A, Z ∈ X → (p (g • Z) ↔ p Z)) :
@@ -530,9 +661,11 @@ noncomputable def sepPerm (X : PermModel G A) (p : PermModel G A → Prop) {a : 
          have hmk : mk (ZFASet.act g z) hgzs = g • mk z hzs := ext (by simp)
          exact hmk ▸ (hp g hg.2 (mk z hzs) (by simp [mem_iff_val_mem, hzX])).2 hpz,
        fun _ hz ↦ X.prop.of_mem (ZFASet.mem_sep_iff.1 hz).1⟩
+
 @[simp] theorem isSet_sepPerm (X : PermModel G A) (p : PermModel G A → Prop) {a : Finset A}
     (hp : ∀ g ∈ finPointwiseStab G a, ∀ Z : PermModel G A, Z ∈ X → (p (g • Z) ↔ p Z)) :
     (sepPerm X p hp).IsSet := by rw [isSet_def]; unfold sepPerm; simp
+
 @[simp] theorem mem_sepPerm_iff {Z X : PermModel G A} {p : PermModel G A → Prop} {a : Finset A}
     {hp : ∀ g ∈ finPointwiseStab G a, ∀ W : PermModel G A, W ∈ X → (p (g • W) ↔ p W)} :
     Z ∈ sepPerm X p hp ↔ Z ∈ X ∧ p Z := by
@@ -540,6 +673,7 @@ noncomputable def sepPerm (X : PermModel G A) (p : PermModel G A → Prop) {a : 
   have hmk : ∀ hz : Z.val.IsHereditarilySymmetric G, mk Z.val hz = Z := fun hz ↦ ext (val_mk _ hz)
   exact ⟨fun ⟨hZX, hz, hpZ⟩ ↦ ⟨hZX, hmk hz ▸ hpZ⟩,
     fun ⟨hZX, hpZ⟩ ↦ ⟨hZX, Z.prop, (hmk Z.prop).symm ▸ hpZ⟩⟩
+
 private instance small_suborbit (U : Subgroup G) (B : PermModel G A) :
     Small.{u} {Z : PermModel G A // ∃ u ∈ U, u • B = Z} := by
   classical
@@ -552,6 +686,7 @@ private instance small_suborbit (U : Subgroup G) (B : PermModel G A) :
   apply Subtype.ext; rw [← (Classical.choose_spec Z₁.2).2, ← (Classical.choose_spec Z₂.2).2]
   calc u₁ • B = u₂ • ((u₂⁻¹ * u₁) • B) := by simp [mul_smul]
     _ = u₂ • B := by rw [show (u₂⁻¹ * u₁) • B = B from haB hstab]
+
 /-- Internal orbit set `{u • B | u ∈ U}` in `PermModel G A` for any subgroup `U ≤ G` containing
 `finPointwiseStab G a` for some `a : Finset A`. -/
 noncomputable def orbitPerm (U : Subgroup G) {a : Finset A} (hU : finPointwiseStab G a ≤ U)
@@ -562,8 +697,10 @@ noncomputable def orbitPerm (U : Subgroup G) {a : Finset A} (hU : finPointwiseSt
     let W : {Z : PermModel G A // ∃ u ∈ U, u • B = Z} :=
       ⟨(g * u) • B, g * u, U.mul_mem (hU hg) huU, rfl⟩
     exact ⟨equivShrink _ W, by simp [W, mul_smul, huB]⟩
+
 @[simp] theorem isSet_orbitPerm (U : Subgroup G) {a : Finset A} (hU : finPointwiseStab G a ≤ U)
     (B : PermModel G A) : (orbitPerm U hU B).IsSet := isSet_mkSymSet _ _
+
 theorem mem_orbitPerm_iff {U : Subgroup G} {a : Finset A} {hU : finPointwiseStab G a ≤ U}
     {B Z : PermModel G A} : Z ∈ orbitPerm U hU B ↔ ∃ u ∈ U, u • B = Z := by
   unfold orbitPerm; rw [mem_mkSymSet_iff]
@@ -577,15 +714,19 @@ noncomputable def finSubsets (X : PermModel G A) : PermModel G A :=
   liftUnary ZFASet.finSubsets ZFASet.act_finSubsets
     (fun Y _ hz ↦ let ⟨_, hs, h⟩ := ZFASet.mem_finSubsets_iff.1 hz
       h ▸ ZFASet.isHereditarilySymmetric_ofFinset fun y hy ↦ Y.prop.of_mem (hs y hy)) X
+
 @[simp] theorem val_finSubsets (X : PermModel G A) :
     (finSubsets X).val = ZFASet.finSubsets X.val := val_mk _ _
+
 /-- Absolute bounded finite-subsets constructor `[X]^{≤ n}` in `PermModel G A`. -/
 noncomputable def finSubsetsLe (X : PermModel G A) (n : ℕ) : PermModel G A :=
   liftUnary (fun x ↦ ZFASet.finSubsetsLe x n) (fun g x ↦ ZFASet.act_finSubsetsLe g x n)
     (fun Y _ hz ↦ let ⟨_, _, hs, h⟩ := ZFASet.mem_finSubsetsLe_iff.1 hz
       h ▸ ZFASet.isHereditarilySymmetric_ofFinset fun y hy ↦ Y.prop.of_mem (hs y hy)) X
+
 @[simp] theorem val_finSubsetsLe (X : PermModel G A) (n : ℕ) :
     (finSubsetsLe X n).val = ZFASet.finSubsetsLe X.val n := val_mk _ _
+
 private theorem isHereditarilySymmetric_hfStage (X : PermModel G A) :
     ∀ n : ℕ, (ZFASet.hfStage X.val n).IsHereditarilySymmetric G
   | 0 => (liftUnary (fun x ↦ ZFASet.hfStage x 0) (fun g x ↦ ZFASet.act_hfStage g x 0)
@@ -593,16 +734,20 @@ private theorem isHereditarilySymmetric_hfStage (X : PermModel G A) :
   | n + 1 => by
       let S : PermModel G A := mk (ZFASet.hfStage X.val n) (isHereditarilySymmetric_hfStage X n)
       simpa [S, ZFASet.hfStage_succ] using (S ∪ finSubsets S).prop
+
 /-- Absolute finite stage `HF_n(X)` in `PermModel G A`. -/
 noncomputable def hfStage (X : PermModel G A) (n : ℕ) : PermModel G A :=
   mk (ZFASet.hfStage X.val n) (isHereditarilySymmetric_hfStage X n)
+
 @[simp] theorem val_hfStage (X : PermModel G A) (n : ℕ) :
     (hfStage X n).val = ZFASet.hfStage X.val n := val_mk _ _
+
 /-- Absolute hereditarily finite hierarchy `HF(X)` in `PermModel G A`. -/
 noncomputable def hereditarilyFinite (X : PermModel G A) : PermModel G A :=
   liftUnary ZFASet.hereditarilyFinite ZFASet.act_hereditarilyFinite
     (fun Y _ hz ↦ let ⟨n, hn⟩ := ZFASet.mem_hereditarilyFinite_iff.1 hz
       (isHereditarilySymmetric_hfStage Y n).of_mem hn) X
+
 @[simp] theorem val_hereditarilyFinite (X : PermModel G A) :
     (hereditarilyFinite X).val = ZFASet.hereditarilyFinite X.val := val_mk _ _
 
@@ -612,10 +757,12 @@ noncomputable def hereditarilyFinite (X : PermModel G A) : PermModel G A :=
 def IsInternalFunc (f X Y : PermModel G A) : Prop :=
   f.IsSet ∧ (∀ p ∈ f, ∃ x ∈ X, ∃ y ∈ Y, p = pair x y) ∧
     ∀ x ∈ X, ∃! y : PermModel G A, y ∈ Y ∧ pair x y ∈ f
+
 /-- Predicate asserting that `f : PermModel G A` is an internal injection from `X` into `Y`. -/
 def IsInternalInj (f X Y : PermModel G A) : Prop :=
   IsInternalFunc f X Y ∧
     ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ y ∈ Y, pair x₁ y ∈ f → pair x₂ y ∈ f → x₁ = x₂
+
 /-- Build an internal function graph in `PermModel G A` from a `finPointwiseStab G a`-equivariant
 Lean function `φ : {x // x ∈ X} → {y // y ∈ Y}`. -/
 noncomputable def mkInternalFunc (X Y : PermModel G A) {a : Finset A}
@@ -628,6 +775,7 @@ noncomputable def mkInternalFunc (X Y : PermModel G A) {a : Finset A}
     let x := (equivShrink {x // x ∈ X}).symm i
     let gx : {x // x ∈ X} := ⟨g • x.1, smul_mem_of_mem_stabilizer (ha hg).1 x.2⟩
     exact ⟨equivShrink _ gx, by simp [x, gx, smul_pair, ← hφ g hg x]⟩
+
 theorem pair_mem_mkInternalFunc_iff {X Y : PermModel G A} {a : Finset A}
     {ha : finPointwiseStab G a ≤ MulAction.stabilizer G X ⊓ MulAction.stabilizer G Y}
     {φ : {x // x ∈ X} → {y // y ∈ Y}}
@@ -638,6 +786,7 @@ theorem pair_mem_mkInternalFunc_iff {X Y : PermModel G A} {a : Finset A}
   unfold mkInternalFunc; rw [mem_mkSymSet_iff]
   refine ⟨fun ⟨i, hi⟩ ↦ ?_, fun ⟨hx, hy⟩ ↦ ⟨equivShrink _ ⟨x, hx⟩, by simp [hy]⟩⟩
   obtain ⟨rfl, rfl⟩ := pair_inj.1 hi; exact ⟨((equivShrink {x // x ∈ X}).symm i).2, rfl⟩
+
 theorem isInternalFunc_mkInternalFunc (X Y : PermModel G A) {a : Finset A}
     (ha : finPointwiseStab G a ≤ MulAction.stabilizer G X ⊓ MulAction.stabilizer G Y)
     (φ : {x // x ∈ X} → {y // y ∈ Y})
@@ -649,6 +798,7 @@ theorem isInternalFunc_mkInternalFunc (X Y : PermModel G A) {a : Finset A}
       fun y ⟨_, hpy⟩ ↦ (pair_mem_mkInternalFunc_iff.1 hpy).2.symm⟩⟩
   unfold mkInternalFunc at hp; obtain ⟨i, rfl⟩ := mem_mkSymSet_iff.1 hp
   let u := (equivShrink {x // x ∈ X}).symm i; exact ⟨u.1, u.2, (φ u).1, (φ u).2, rfl⟩
+
 theorem isInternalInj_mkInternalFunc_iff {X Y : PermModel G A} {a : Finset A}
     {ha : finPointwiseStab G a ≤ MulAction.stabilizer G X ⊓ MulAction.stabilizer G Y}
     {φ : {x // x ∈ X} → {y // y ∈ Y}}
@@ -661,6 +811,7 @@ theorem isInternalInj_mkInternalFunc_iff {X Y : PermModel G A} {a : Finset A}
    fun hinj ↦ ⟨isInternalFunc_mkInternalFunc X Y ha φ hφ, fun _ _ _ _ _ _ hp₁ hp₂ ↦
       congrArg Subtype.val (hinj (Subtype.ext ((pair_mem_mkInternalFunc_iff.1 hp₁).2.trans
         (pair_mem_mkInternalFunc_iff.1 hp₂).2.symm)))⟩⟩
+
 private theorem extract_equivariant_map {f X Y : PermModel G A} (hf : IsInternalFunc f X Y) :
     ∃ (a : Finset A)
       (ha : finPointwiseStab G a ≤ MulAction.stabilizer G X ⊓ MulAction.stabilizer G Y)
@@ -684,6 +835,7 @@ private theorem extract_equivariant_map {f X Y : PermModel G A} (hf : IsInternal
   exact (Classical.choose_spec (huniq (g • x.1)
     (smul_mem_of_mem_stabilizer (ha hg).1 x.2))).2 (g • (φ x).1)
     ⟨smul_mem_of_mem_stabilizer (ha hg).2 (φ x).2, hgmem⟩
+
 /-- Bridge characterizing internal functions `X → Y` via `finPointwiseStab G a`-equivariant maps. -/
 theorem exists_isInternalFunc_iff {X Y : PermModel G A} :
     (∃ f : PermModel G A, IsInternalFunc f X Y) ↔
@@ -695,6 +847,7 @@ theorem exists_isInternalFunc_iff {X Y : PermModel G A} :
   refine ⟨fun ⟨_, hf⟩ ↦ ?_, fun ⟨a, ha, φ, hφ⟩ ↦
     ⟨mkInternalFunc X Y ha φ hφ, isInternalFunc_mkInternalFunc X Y ha φ hφ⟩⟩
   obtain ⟨a, ha, φ, _, hφ⟩ := extract_equivariant_map hf; exact ⟨a, ha, φ, hφ⟩
+
 /-- Bridge characterizing internal injections `X ↪ Y` via injective subgroup-equivariant maps. -/
 theorem exists_isInternalInj_iff {X Y : PermModel G A} :
     (∃ f : PermModel G A, IsInternalInj f X Y) ↔
@@ -708,9 +861,11 @@ theorem exists_isInternalInj_iff {X Y : PermModel G A} :
   obtain ⟨a, ha, φ, hmem, hφ⟩ := extract_equivariant_map hf
   refine ⟨a, ha, φ, fun x₁ x₂ h ↦ Subtype.ext ?_, hφ⟩
   exact hinj x₁.1 x₁.2 x₂.1 x₂.2 (φ x₁).1 (φ x₁).2 (hmem x₁) (congrArg Subtype.val h ▸ hmem x₂)
+
 /-- Predicate asserting that `X : PermModel G A` is internally well-orderable. -/
 def IsWellOrderable (X : PermModel G A) : Prop :=
   X.IsSet ∧ ∃ (α : Ordinal.{u}) (f : PermModel G A), IsInternalInj f X (ofOrdinal α)
+
 /-- Jech's characterization of well-orderability in Fraenkel-Mostowski permutation models. -/
 theorem isWellOrderable_iff_exists_finPointwiseStab_le {X : PermModel G A} :
     IsWellOrderable X ↔
@@ -741,10 +896,12 @@ theorem isWellOrderable_iff_exists_finPointwiseStab_le {X : PermModel G A} :
       have hgx : g • x.1 = x.1 := ha₀ x.1 x.2 ((finPointwiseStab_union G a₀ aX ▸ hg).1)
       simp [φ, show (⟨g • x.1, _⟩ : {x // x ∈ X}) = x from Subtype.ext hgx]⟩
     exact ⟨α, f, hf⟩
+
 theorem IsWellOrderable.subset {X Y : PermModel G A} (hY : IsWellOrderable Y) (hX : X.IsSet)
     (hsub : ∀ x ∈ X, x ∈ Y) : IsWellOrderable X :=
   let ⟨_, a, ha⟩ := isWellOrderable_iff_exists_finPointwiseStab_le.1 hY
   isWellOrderable_iff_exists_finPointwiseStab_le.2 ⟨hX, a, fun x hx ↦ ha x (hsub x hx)⟩
+
 theorem IsWellOrderable.union {X Y : PermModel G A} (hX : IsWellOrderable X)
     (hY : IsWellOrderable Y) : IsWellOrderable (X ∪ Y) := by
   classical
@@ -754,6 +911,7 @@ theorem IsWellOrderable.union {X Y : PermModel G A} (hX : IsWellOrderable X)
   rw [finPointwiseStab_union]
   exact (mem_union_iff.1 hz).elim (fun h ↦ inf_le_left.trans (haX z h))
     (fun h ↦ inf_le_right.trans (haY z h))
+
 theorem isWellOrderable_of_isFiniteSet {X : PermModel G A} (hX : X.val.IsFiniteSet) :
     IsWellOrderable X := by
   obtain ⟨s, hs⟩ := ZFASet.isFiniteSet_iff_exists_finset.1 hX
@@ -763,21 +921,26 @@ theorem isWellOrderable_of_isFiniteSet {X : PermModel G A} (hX : X.val.IsFiniteS
     ⟨isSet_def.2 (hs ▸ ZFASet.isSet_ofFinset s), a, fun x hx g hg ↦ ?_⟩
   rw [mem_stabilizer_iff_act]
   exact ha x.val (ZFASet.mem_ofFinset_iff.1 (hs ▸ mem_iff_val_mem.1 hx)) g hg
+
 @[simp] theorem isWellOrderable_ofOrdinal (α : Ordinal.{u}) :
     IsWellOrderable (ofOrdinal α : PermModel G A) :=
   isWellOrderable_iff_exists_finPointwiseStab_le.2 ⟨isSet_ofOrdinal α, ∅, fun _ hx g _ ↦
     let ⟨β, _, hβ⟩ := mem_ofOrdinal_iff.1 hx; hβ ▸ smul_ofOrdinal g β⟩
+
 @[simp] theorem isWellOrderable_empty : IsWellOrderable (∅ : PermModel G A) :=
   isWellOrderable_iff_exists_finPointwiseStab_le.2
     ⟨isSet_empty, ∅, fun x hx ↦ False.elim (notMem_empty x hx)⟩
+
 /-- Predicate asserting that `Y : PermModel G A` is a global ordinal-indexed support set. -/
 def IsSupportSet (Y : PermModel G A) : Prop :=
   Y.IsSet ∧ ∀ X : PermModel G A, X.IsSet →
     ∃ (α : Ordinal.{u}) (f : PermModel G A), IsInternalInj f X (prod Y (ofOrdinal α))
+
 theorem isSupportSet_def (Y : PermModel G A) :
     IsSupportSet Y ↔ Y.IsSet ∧ ∀ X : PermModel G A, X.IsSet →
       ∃ (α : Ordinal.{u}) (f : PermModel G A), IsInternalInj f X (prod Y (ofOrdinal α)) := by
   unfold IsSupportSet; rfl
+
 /-- In the Fraenkel permutation model over `A = ℕ` under `G = Equiv.Perm ℕ`, `atoms` is not
 internally well-orderable, whereas `∅` is internally well-orderable. -/
 theorem not_isWellOrderable_atoms_nat :

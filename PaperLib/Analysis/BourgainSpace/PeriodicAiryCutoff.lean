@@ -71,10 +71,12 @@ private theorem ofReal_rpow_two {x : ℝ} (hx : 0 ≤ x) :
 $\widehat{\mathbf{1}_{[0, T]}}(\tau) = \int_0^T e^{-i t \tau}\,dt$. -/
 def sincIntervalKernel (T τ : ℝ) : ℂ :=
   ∫ t in Set.Icc (0 : ℝ) T, Complex.exp (-Complex.I * (t : ℂ) * (τ : ℂ))
+
 /-- Explicit lambda definition of `sincIntervalKernel T`. -/
 theorem sincIntervalKernel_def (T : ℝ) :
     sincIntervalKernel T = fun τ : ℝ ↦
       ∫ t in Set.Icc (0 : ℝ) T, Complex.exp (-Complex.I * (t : ℂ) * (τ : ℂ)) := by rfl
+
 /-- Pointwise evaluation of `sincIntervalKernel T τ`. -/
 @[grind =] theorem sincIntervalKernel_apply (T τ : ℝ) :
     sincIntervalKernel T τ =
@@ -82,8 +84,10 @@ theorem sincIntervalKernel_def (T : ℝ) :
 
 /-- Fourier transform of the unit-interval indicator $\mathbf{1}_{[0, 1]}$. -/
 def sincKernel (τ : ℝ) : ℂ := sincIntervalKernel 1 τ
+
 /-- Explicit lambda definition of `sincKernel`. -/
 theorem sincKernel_def : sincKernel = fun τ : ℝ ↦ sincIntervalKernel 1 τ := by rfl
+
 /-- Evaluation of `sincKernel` as `sincIntervalKernel 1`. -/
 @[simp, grind =] theorem sincKernel_apply (τ : ℝ) : sincKernel τ = sincIntervalKernel 1 τ := by rfl
 
@@ -624,9 +628,11 @@ private theorem exists_periodicXsbENorm_cutoffIndicatorRaw_le {b : ℝ} (hb0 : 0
 
 private def cutoffIndicatorConst {b : ℝ} (hb0 : 0 ≤ b) (hb : b < 1 / 2) : ℝ :=
   (exists_periodicXsbENorm_cutoffIndicatorRaw_le hb0 hb).choose
+
 private theorem cutoffIndicatorConst_pos {b : ℝ} (hb0 : 0 ≤ b) (hb : b < 1 / 2) :
     0 < cutoffIndicatorConst hb0 hb :=
   (exists_periodicXsbENorm_cutoffIndicatorRaw_le hb0 hb).choose_spec.1
+
 private theorem periodicXsbENorm_cutoffIndicatorRaw_le {b : ℝ} (hb0 : 0 ≤ b) (hb : b < 1 / 2)
     (α L s T : ℝ) (hT0 : 0 ≤ T) (hT1 : T ≤ 1) (u : PeriodicXsb α L s (1 / 2)) :
     periodicXsbENorm α L s b (cutoffIndicatorRaw T u.fourier) ≤

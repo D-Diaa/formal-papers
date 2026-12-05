@@ -55,10 +55,12 @@ section Comparability
 constants `c₁, c₂ > 0` such that `c₁ * g x ≤ f x ≤ c₂ * g x` for all `x ∈ S`. -/
 def IsComparableOn {α : Type*} (S : Set α) (f g : α → ℝ) : Prop :=
   ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ x ∈ S, c₁ * g x ≤ f x ∧ f x ≤ c₂ * g x
+
 /-- Explicit unfolding of `Complex.IsComparableOn`. -/
 theorem isComparableOn_def {α : Type*} (S : Set α) (f g : α → ℝ) :
     IsComparableOn S f g =
       ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ x ∈ S, c₁ * g x ≤ f x ∧ f x ≤ c₂ * g x := rfl
+
 /-- Characterization of `IsComparableOn`. -/
 @[simp, grind =] theorem isComparableOn_iff {α : Type*} {S : Set α} {f g : α → ℝ} :
     IsComparableOn S f g ↔
@@ -103,12 +105,14 @@ and cuts out `Ω ∩ U = {z ∈ U | r z < 0}` and `frontier Ω ∩ U = {z ∈ U 
 def IsDefiningFunctionAt (Ω : Set E) (p : E) (U : Set E) (r : E → ℝ) : Prop :=
   IsOpen U ∧ p ∈ frontier Ω ∧ p ∈ U ∧ ContDiffOn ℝ 2 r U ∧
     Ω ∩ U = {z ∈ U | r z < 0} ∧ frontier Ω ∩ U = {z ∈ U | r z = 0} ∧ fderiv ℝ r p ≠ 0
+
 /-- Explicit unfolding of `Complex.IsDefiningFunctionAt`. -/
 theorem isDefiningFunctionAt_def (Ω : Set E) (p : E) (U : Set E) (r : E → ℝ) :
     IsDefiningFunctionAt Ω p U r =
       (IsOpen U ∧ p ∈ frontier Ω ∧ p ∈ U ∧ ContDiffOn ℝ 2 r U ∧
         Ω ∩ U = {z ∈ U | r z < 0} ∧ frontier Ω ∩ U = {z ∈ U | r z = 0} ∧
         fderiv ℝ r p ≠ 0) := rfl
+
 /-- Characterization of `IsDefiningFunctionAt`. -/
 @[simp, grind =] theorem isDefiningFunctionAt_iff {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ} :
     IsDefiningFunctionAt Ω p U r ↔
@@ -119,36 +123,46 @@ theorem isDefiningFunctionAt_def (Ω : Set E) (p : E) (U : Set E) (r : E → ℝ
 /-- The neighborhood `U` of a local defining function is open. -/
 theorem IsDefiningFunctionAt.isOpen {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) : IsOpen U := h.1
+
 /-- The base point `p` of a local defining function lies on `frontier Ω`. -/
 theorem IsDefiningFunctionAt.mem_frontier {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) : p ∈ frontier Ω := h.2.1
+
 /-- The base point `p` belongs to the defining-function neighborhood `U`. -/
 theorem IsDefiningFunctionAt.mem_nhd {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) : p ∈ U := h.2.2.1
+
 /-- A local defining function `r` is `C²` over `ℝ` on `U`. -/
 theorem IsDefiningFunctionAt.contDiffOn {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) : ContDiffOn ℝ 2 r U := h.2.2.2.1
+
 /-- Inside `U`, `Ω` is the strict sublevel set `{z ∈ U | r z < 0}`. -/
 theorem IsDefiningFunctionAt.inter_eq {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) : Ω ∩ U = {z ∈ U | r z < 0} := h.2.2.2.2.1
+
 /-- Inside `U`, `frontier Ω` is the zero locus `{z ∈ U | r z = 0}`. -/
 theorem IsDefiningFunctionAt.frontier_inter_eq {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) : frontier Ω ∩ U = {z ∈ U | r z = 0} := h.2.2.2.2.2.1
+
 /-- The real Fréchet derivative of a local defining function is nonzero at `p`. -/
 theorem IsDefiningFunctionAt.fderiv_ne_zero {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) : fderiv ℝ r p ≠ 0 := h.2.2.2.2.2.2
+
 /-- For `z ∈ U`, membership `z ∈ Ω` is equivalent to `r z < 0`. -/
 theorem IsDefiningFunctionAt.mem_inter_iff {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) {z : E} (hz : z ∈ U) : z ∈ Ω ↔ r z < 0 := by
   simpa [hz] using Set.ext_iff.mp h.inter_eq z
+
 /-- For `z ∈ U`, membership `z ∈ frontier Ω` is equivalent to `r z = 0`. -/
 theorem IsDefiningFunctionAt.mem_frontier_iff {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) {z : E} (hz : z ∈ U) : z ∈ frontier Ω ↔ r z = 0 := by
   simpa [hz] using Set.ext_iff.mp h.frontier_inter_eq z
+
 /-- A local defining function vanishes at its base boundary point `p`. -/
 theorem IsDefiningFunctionAt.apply_eq_zero {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) : r p = 0 :=
   (h.mem_frontier_iff h.mem_nhd).mp h.mem_frontier
+
 /-- A local defining function `r` is real-differentiable at `p`. -/
 theorem IsDefiningFunctionAt.differentiableAt {Ω : Set E} {p : E} {U : Set E} {r : E → ℝ}
     (h : IsDefiningFunctionAt Ω p U r) : DifferentiableAt ℝ r p :=
@@ -172,16 +186,19 @@ admits an open neighborhood `U ∋ p` and a real-analytic function `r : E → �
 def HasRealAnalyticBoundary (Ω : Set E) : Prop :=
   IsOpen Ω ∧ ∀ p ∈ frontier Ω, ∃ (U : Set E) (r : E → ℝ),
     IsOpen U ∧ p ∈ U ∧ AnalyticOnNhd ℝ r U ∧ fderiv ℝ r p ≠ 0 ∧ Ω ∩ U = {z ∈ U | r z < 0}
+
 /-- Explicit unfolding of `Complex.HasRealAnalyticBoundary`. -/
 theorem hasRealAnalyticBoundary_def (Ω : Set E) :
     HasRealAnalyticBoundary Ω = (IsOpen Ω ∧ ∀ p ∈ frontier Ω, ∃ (U : Set E) (r : E → ℝ),
       IsOpen U ∧ p ∈ U ∧ AnalyticOnNhd ℝ r U ∧ fderiv ℝ r p ≠ 0 ∧
         Ω ∩ U = {z ∈ U | r z < 0}) := rfl
+
 /-- Characterization of `HasRealAnalyticBoundary`. -/
 @[simp, grind =] theorem hasRealAnalyticBoundary_iff {Ω : Set E} :
     HasRealAnalyticBoundary Ω ↔ IsOpen Ω ∧ ∀ p ∈ frontier Ω, ∃ (U : Set E) (r : E → ℝ),
       IsOpen U ∧ p ∈ U ∧ AnalyticOnNhd ℝ r U ∧ fderiv ℝ r p ≠ 0 ∧
         Ω ∩ U = {z ∈ U | r z < 0} := Iff.rfl
+
 /-- A domain with a real-analytic boundary is open. -/
 theorem HasRealAnalyticBoundary.isOpen {Ω : Set E} (h : HasRealAnalyticBoundary Ω) : IsOpen Ω :=
   h.1
@@ -272,6 +289,7 @@ def HasDAngeloOneTypeAtMost (Ω : Set E) (p : E) (Δ : ℝ) : Prop :=
     ∀ γ : ℂ → E, AnalyticAt ℂ γ 0 → γ 0 = p → analyticOrderAt (fun ζ ↦ γ ζ - p) 0 ≠ ⊤ →
       ∀ k : ℕ, Asymptotics.IsBigO (𝓝 (0 : ℂ)) (r ∘ γ) (fun ζ : ℂ ↦ ‖ζ‖ ^ k) →
         (k : ℝ) ≤ Δ * (analyticOrderNatAt (fun ζ ↦ γ ζ - p) 0 : ℝ)
+
 /-- Explicit unfolding of `Complex.HasDAngeloOneTypeAtMost`. -/
 theorem hasDAngeloOneTypeAtMost_def (Ω : Set E) (p : E) (Δ : ℝ) :
     HasDAngeloOneTypeAtMost Ω p Δ =
@@ -279,6 +297,7 @@ theorem hasDAngeloOneTypeAtMost_def (Ω : Set E) (p : E) (Δ : ℝ) :
         ∀ γ : ℂ → E, AnalyticAt ℂ γ 0 → γ 0 = p → analyticOrderAt (fun ζ ↦ γ ζ - p) 0 ≠ ⊤ →
           ∀ k : ℕ, Asymptotics.IsBigO (𝓝 (0 : ℂ)) (r ∘ γ) (fun ζ : ℂ ↦ ‖ζ‖ ^ k) →
             (k : ℝ) ≤ Δ * (analyticOrderNatAt (fun ζ ↦ γ ζ - p) 0 : ℝ) := rfl
+
 /-- Characterization of `HasDAngeloOneTypeAtMost`. -/
 @[simp, grind =] theorem hasDAngeloOneTypeAtMost_iff {Ω : Set E} {p : E} {Δ : ℝ} :
     HasDAngeloOneTypeAtMost Ω p Δ ↔
@@ -300,11 +319,13 @@ theorem HasDAngeloOneTypeAtMost.mono {Ω : Set E} {p : E} {Δ₁ Δ₂ : ℝ}
 def IsDAngeloType (Ω : Set E) (Δ : ℝ) : Prop :=
   (frontier Ω).Nonempty ∧ (∀ p ∈ frontier Ω, HasDAngeloOneTypeAtMost Ω p Δ) ∧
     (∀ Δ' : ℝ, (∀ p ∈ frontier Ω, HasDAngeloOneTypeAtMost Ω p Δ') → Δ ≤ Δ')
+
 /-- Explicit unfolding of `Complex.IsDAngeloType`. -/
 theorem isDAngeloType_def (Ω : Set E) (Δ : ℝ) :
     IsDAngeloType Ω Δ = ((frontier Ω).Nonempty ∧
       (∀ p ∈ frontier Ω, HasDAngeloOneTypeAtMost Ω p Δ) ∧
       (∀ Δ' : ℝ, (∀ p ∈ frontier Ω, HasDAngeloOneTypeAtMost Ω p Δ') → Δ ≤ Δ')) := rfl
+
 /-- Characterization of `IsDAngeloType`. -/
 @[simp, grind =] theorem isDAngeloType_iff {Ω : Set E} {Δ : ℝ} :
     IsDAngeloType Ω Δ ↔ (frontier Ω).Nonempty ∧
@@ -314,12 +335,15 @@ theorem isDAngeloType_def (Ω : Set E) (Δ : ℝ) :
 /-- A domain of D'Angelo `1`-type `Δ` has nonempty boundary. -/
 theorem IsDAngeloType.frontier_nonempty {Ω : Set E} {Δ : ℝ} (h : IsDAngeloType Ω Δ) :
     (frontier Ω).Nonempty := h.1
+
 /-- Every boundary point of a domain of D'Angelo `1`-type `Δ` has `1`-type at most `Δ`. -/
 theorem IsDAngeloType.le_at {Ω : Set E} {Δ : ℝ} (h : IsDAngeloType Ω Δ) {p : E}
     (hp : p ∈ frontier Ω) : HasDAngeloOneTypeAtMost Ω p Δ := h.2.1 p hp
+
 /-- `IsDAngeloType Ω Δ` is the least uniform upper bound on boundary D'Angelo `1`-types. -/
 theorem IsDAngeloType.le_of_forall {Ω : Set E} {Δ Δ' : ℝ} (h : IsDAngeloType Ω Δ)
     (h' : ∀ p ∈ frontier Ω, HasDAngeloOneTypeAtMost Ω p Δ') : Δ ≤ Δ' := h.2.2 Δ' h'
+
 /-- Uniqueness of the sharp global D'Angelo `1`-type. -/
 theorem IsDAngeloType.unique {Ω : Set E} {Δ₁ Δ₂ : ℝ}
     (h₁ : IsDAngeloType Ω Δ₁) (h₂ : IsDAngeloType Ω Δ₂) : Δ₁ = Δ₂ :=
@@ -329,10 +353,12 @@ theorem IsDAngeloType.unique {Ω : Set E} {Δ₁ Δ₂ : ℝ}
 pseudoconvex (`Complex.IsPseudoconvex`), and has real-analytic boundary. -/
 def IsBoundedRealAnalyticPseudoconvexDomain (Ω : Set E) : Prop :=
   Ω.Nonempty ∧ Bornology.IsBounded Ω ∧ IsPseudoconvex Ω ∧ HasRealAnalyticBoundary Ω
+
 /-- Explicit unfolding of `Complex.IsBoundedRealAnalyticPseudoconvexDomain`. -/
 theorem isBoundedRealAnalyticPseudoconvexDomain_def (Ω : Set E) :
     IsBoundedRealAnalyticPseudoconvexDomain Ω =
       (Ω.Nonempty ∧ Bornology.IsBounded Ω ∧ IsPseudoconvex Ω ∧ HasRealAnalyticBoundary Ω) := rfl
+
 /-- Characterization of `IsBoundedRealAnalyticPseudoconvexDomain`. -/
 @[simp, grind =] theorem isBoundedRealAnalyticPseudoconvexDomain_iff {Ω : Set E} :
     IsBoundedRealAnalyticPseudoconvexDomain Ω ↔
@@ -341,18 +367,23 @@ theorem isBoundedRealAnalyticPseudoconvexDomain_def (Ω : Set E) :
 /-- A bounded real-analytic pseudoconvex domain is nonempty. -/
 theorem IsBoundedRealAnalyticPseudoconvexDomain.nonempty {Ω : Set E}
     (hΩ : IsBoundedRealAnalyticPseudoconvexDomain Ω) : Ω.Nonempty := hΩ.1
+
 /-- A bounded real-analytic pseudoconvex domain is bounded. -/
 theorem IsBoundedRealAnalyticPseudoconvexDomain.isBounded {Ω : Set E}
     (hΩ : IsBoundedRealAnalyticPseudoconvexDomain Ω) : Bornology.IsBounded Ω := hΩ.2.1
+
 /-- A bounded real-analytic pseudoconvex domain is pseudoconvex. -/
 theorem IsBoundedRealAnalyticPseudoconvexDomain.isPseudoconvex {Ω : Set E}
     (hΩ : IsBoundedRealAnalyticPseudoconvexDomain Ω) : IsPseudoconvex Ω := hΩ.2.2.1
+
 /-- A bounded real-analytic pseudoconvex domain has a real-analytic boundary. -/
 theorem IsBoundedRealAnalyticPseudoconvexDomain.hasRealAnalyticBoundary {Ω : Set E}
     (hΩ : IsBoundedRealAnalyticPseudoconvexDomain Ω) : HasRealAnalyticBoundary Ω := hΩ.2.2.2
+
 /-- A bounded real-analytic pseudoconvex domain is open. -/
 theorem IsBoundedRealAnalyticPseudoconvexDomain.isOpen {Ω : Set E}
     (hΩ : IsBoundedRealAnalyticPseudoconvexDomain Ω) : IsOpen Ω := hΩ.isPseudoconvex.isOpen
+
 /-- On a proper complex normed space, every bounded real-analytic pseudoconvex domain has compact
 closure. -/
 theorem IsBoundedRealAnalyticPseudoconvexDomain.isCompact_closure [ProperSpace E] {Ω : Set E}
@@ -363,10 +394,12 @@ theorem IsBoundedRealAnalyticPseudoconvexDomain.isCompact_closure [ProperSpace E
 `Δ` if it is a bounded real-analytic pseudoconvex domain and satisfies `IsDAngeloType Ω Δ`. -/
 def IsBoundedRealAnalyticFiniteTypeDomain (Ω : Set E) (Δ : ℝ) : Prop :=
   IsBoundedRealAnalyticPseudoconvexDomain Ω ∧ IsDAngeloType Ω Δ
+
 /-- Explicit unfolding of `Complex.IsBoundedRealAnalyticFiniteTypeDomain`. -/
 theorem isBoundedRealAnalyticFiniteTypeDomain_def (Ω : Set E) (Δ : ℝ) :
     IsBoundedRealAnalyticFiniteTypeDomain Ω Δ =
       (IsBoundedRealAnalyticPseudoconvexDomain Ω ∧ IsDAngeloType Ω Δ) := rfl
+
 /-- Characterization of `IsBoundedRealAnalyticFiniteTypeDomain`. -/
 @[simp, grind =] theorem isBoundedRealAnalyticFiniteTypeDomain_iff {Ω : Set E} {Δ : ℝ} :
     IsBoundedRealAnalyticFiniteTypeDomain Ω Δ ↔
@@ -376,25 +409,32 @@ theorem isBoundedRealAnalyticFiniteTypeDomain_def (Ω : Set E) (Δ : ℝ) :
 theorem IsBoundedRealAnalyticFiniteTypeDomain.toPseudoconvex {Ω : Set E} {Δ : ℝ}
     (hΩ : IsBoundedRealAnalyticFiniteTypeDomain Ω Δ) :
     IsBoundedRealAnalyticPseudoconvexDomain Ω := hΩ.1
+
 /-- Extract `IsDAngeloType Ω Δ` from `IsBoundedRealAnalyticFiniteTypeDomain Ω Δ`. -/
 theorem IsBoundedRealAnalyticFiniteTypeDomain.isDAngeloType {Ω : Set E} {Δ : ℝ}
     (hΩ : IsBoundedRealAnalyticFiniteTypeDomain Ω Δ) : IsDAngeloType Ω Δ := hΩ.2
+
 /-- A bounded real-analytic finite-type domain is nonempty. -/
 theorem IsBoundedRealAnalyticFiniteTypeDomain.nonempty {Ω : Set E} {Δ : ℝ}
     (hΩ : IsBoundedRealAnalyticFiniteTypeDomain Ω Δ) : Ω.Nonempty := hΩ.1.nonempty
+
 /-- A bounded real-analytic finite-type domain is bounded. -/
 theorem IsBoundedRealAnalyticFiniteTypeDomain.isBounded {Ω : Set E} {Δ : ℝ}
     (hΩ : IsBoundedRealAnalyticFiniteTypeDomain Ω Δ) : Bornology.IsBounded Ω := hΩ.1.isBounded
+
 /-- A bounded real-analytic finite-type domain is open. -/
 theorem IsBoundedRealAnalyticFiniteTypeDomain.isOpen {Ω : Set E} {Δ : ℝ}
     (hΩ : IsBoundedRealAnalyticFiniteTypeDomain Ω Δ) : IsOpen Ω := hΩ.1.isOpen
+
 /-- A bounded real-analytic finite-type domain is pseudoconvex. -/
 theorem IsBoundedRealAnalyticFiniteTypeDomain.isPseudoconvex {Ω : Set E} {Δ : ℝ}
     (hΩ : IsBoundedRealAnalyticFiniteTypeDomain Ω Δ) : IsPseudoconvex Ω := hΩ.1.isPseudoconvex
+
 /-- A bounded real-analytic finite-type domain has a real-analytic boundary. -/
 theorem IsBoundedRealAnalyticFiniteTypeDomain.hasRealAnalyticBoundary {Ω : Set E} {Δ : ℝ}
     (hΩ : IsBoundedRealAnalyticFiniteTypeDomain Ω Δ) : HasRealAnalyticBoundary Ω :=
   hΩ.1.hasRealAnalyticBoundary
+
 /-- The closure of a bounded real-analytic finite-type domain is compact in a proper space. -/
 theorem IsBoundedRealAnalyticFiniteTypeDomain.isCompact_closure [ProperSpace E] {Ω : Set E}
     {Δ : ℝ} (hΩ : IsBoundedRealAnalyticFiniteTypeDomain Ω Δ) : IsCompact (closure Ω) :=
@@ -410,31 +450,40 @@ section NormalSplitAndSiegel
 the `0`-th (normal) coordinate. -/
 def euclideanTail {m : ℕ} (w : EuclideanSpace ℂ (Fin (m + 1))) : EuclideanSpace ℂ (Fin m) :=
   WithLp.toLp 2 (fun i : Fin m ↦ w.ofLp i.succ)
+
 /-- Explicit unfolding of `Complex.euclideanTail`. -/
 theorem euclideanTail_def {m : ℕ} (w : EuclideanSpace ℂ (Fin (m + 1))) :
     euclideanTail w = WithLp.toLp 2 (fun i : Fin m ↦ w.ofLp i.succ) := rfl
+
 /-- Coordinate `i` of `euclideanTail w` is `w.ofLp i.succ`. -/
 @[simp, grind =] theorem euclideanTail_apply {m : ℕ} (w : EuclideanSpace ℂ (Fin (m + 1)))
     (i : Fin m) : (euclideanTail w).ofLp i = w.ofLp i.succ := rfl
+
 /-- `euclideanTail` maps `0` to `0`. -/
 @[simp, grind =] theorem euclideanTail_zero {m : ℕ} :
     euclideanTail (0 : EuclideanSpace ℂ (Fin (m + 1))) = 0 := by ext i; rfl
+
 /-- Additivity of `euclideanTail`. -/
 @[simp, grind =] theorem euclideanTail_add {m : ℕ} (u v : EuclideanSpace ℂ (Fin (m + 1))) :
     euclideanTail (u + v) = euclideanTail u + euclideanTail v := by ext i; rfl
+
 /-- `euclideanTail` preserves subtraction. -/
 @[simp, grind =] theorem euclideanTail_sub {m : ℕ} (u v : EuclideanSpace ℂ (Fin (m + 1))) :
     euclideanTail (u - v) = euclideanTail u - euclideanTail v := by ext i; rfl
+
 /-- `euclideanTail` preserves negation. -/
 @[simp, grind =] theorem euclideanTail_neg {m : ℕ} (w : EuclideanSpace ℂ (Fin (m + 1))) :
     euclideanTail (-w) = -euclideanTail w := by ext i; rfl
+
 /-- Complex scalar homogeneity of `euclideanTail`. -/
 @[simp, grind =] theorem euclideanTail_smul {m : ℕ} (c : ℂ) (w : EuclideanSpace ℂ (Fin (m + 1))) :
     euclideanTail (c • w) = c • euclideanTail w := by ext i; rfl
+
 /-- `euclideanTail` kills the normal coordinate basis vector `EuclideanSpace.single 0 c`. -/
 @[simp, grind =] theorem euclideanTail_single_zero {m : ℕ} (c : ℂ) :
     euclideanTail (EuclideanSpace.single (0 : Fin (m + 1)) c) = 0 := by
   ext i; simp [euclideanTail_apply, Fin.succ_ne_zero]
+
 /-- `euclideanTail` shifts a tangential basis vector `single i.succ c` to `single i c`. -/
 @[simp, grind =] theorem euclideanTail_single_succ {m : ℕ} (i : Fin m) (c : ℂ) :
     euclideanTail (EuclideanSpace.single i.succ c) = EuclideanSpace.single i c := by
@@ -464,27 +513,34 @@ noncomputable def normalSplitCLE (m : ℕ) :
   ContinuousLinearEquiv.equivOfInverse fwd inv
     (fun z ↦ by ext j; refine Fin.cases rfl (fun i ↦ ?_) j; simp [fwd, inv])
     (fun q ↦ Prod.ext rfl (by ext i; simp [fwd, inv]))
+
 /-- Explicit unfolding of `Complex.normalSplitCLE`. -/
 theorem normalSplitCLE_def (m : ℕ) (z : EuclideanSpace ℂ (Fin (m + 1))) :
     normalSplitCLE m z = (z.ofLp 0, euclideanTail z) := rfl
+
 /-- Evaluation of `normalSplitCLE m` as `(z.ofLp 0, euclideanTail z)`. -/
 @[simp, grind =] theorem normalSplitCLE_apply (m : ℕ) (z : EuclideanSpace ℂ (Fin (m + 1))) :
     normalSplitCLE m z = (z.ofLp 0, euclideanTail z) := rfl
+
 /-- Coordinatewise evaluation of `(Complex.normalSplitCLE m).symm`. -/
 theorem normalSplitCLE_symm_apply (m : ℕ) (q : ℂ × EuclideanSpace ℂ (Fin m)) (j : Fin (m + 1)) :
     ((normalSplitCLE m).symm q).ofLp j = Fin.cases q.1 (fun i ↦ q.2.ofLp i) j := by
   refine Fin.cases rfl (fun i ↦ ?_) j; simp [normalSplitCLE]
+
 /-- The `0`-th coordinate of `(normalSplitCLE m).symm q` is `q.1`. -/
 @[simp, grind =] theorem normalSplitCLE_symm_ofLp_zero (m : ℕ)
     (q : ℂ × EuclideanSpace ℂ (Fin m)) : ((normalSplitCLE m).symm q).ofLp 0 = q.1 := rfl
+
 /-- The `i.succ`-th coordinate of `(normalSplitCLE m).symm q` is `q.2.ofLp i`. -/
 @[simp, grind =] theorem normalSplitCLE_symm_ofLp_succ (m : ℕ)
     (q : ℂ × EuclideanSpace ℂ (Fin m)) (i : Fin m) :
     ((normalSplitCLE m).symm q).ofLp i.succ = q.2.ofLp i := by simp [normalSplitCLE]
+
 /-- `euclideanTail` of `(normalSplitCLE m).symm q` recovers `q.2`. -/
 @[simp, grind =] theorem euclideanTail_normalSplitCLE_symm (m : ℕ)
     (q : ℂ × EuclideanSpace ℂ (Fin m)) : euclideanTail ((normalSplitCLE m).symm q) = q.2 := by
   ext i; simp
+
 /-- Pythagorean norm identity for `Complex.normalSplitCLE`. -/
 theorem norm_sq_normalSplitCLE (m : ℕ) (z : EuclideanSpace ℂ (Fin (m + 1))) :
     ‖(normalSplitCLE m z).1‖ ^ 2 + ‖(normalSplitCLE m z).2‖ ^ 2 = ‖z‖ ^ 2 := by
@@ -496,20 +552,24 @@ with scale parameter `A : ℝ` and tangential barrier `F : EuclideanSpace ℂ (F
 noncomputable def normalSupportFn {m : ℕ} (A : ℝ) (F : EuclideanSpace ℂ (Fin m) → ℝ)
     (p z : EuclideanSpace ℂ (Fin (m + 1))) : ℂ :=
   (p.ofLp 0 - z.ofLp 0) - ((A * F (euclideanTail (p - z)) : ℝ) : ℂ)
+
 /-- Explicit unfolding of `Complex.normalSupportFn`. -/
 theorem normalSupportFn_def {m : ℕ} (A : ℝ) (F : EuclideanSpace ℂ (Fin m) → ℝ)
     (p z : EuclideanSpace ℂ (Fin (m + 1))) :
     normalSupportFn A F p z =
       (p.ofLp 0 - z.ofLp 0) - ((A * F (euclideanTail (p - z)) : ℝ) : ℂ) := rfl
+
 /-- Explicit formula for `normalSupportFn A F p z`. -/
 @[simp, grind =] theorem normalSupportFn_apply {m : ℕ} (A : ℝ) (F : EuclideanSpace ℂ (Fin m) → ℝ)
     (p z : EuclideanSpace ℂ (Fin (m + 1))) :
     normalSupportFn A F p z =
       (p.ofLp 0 - z.ofLp 0) - ((A * F (euclideanTail (p - z)) : ℝ) : ℂ) := rfl
+
 /-- When `F 0 = 0`, `normalSupportFn A F p p = 0`. -/
 theorem normalSupportFn_self {m : ℕ} (A : ℝ) {F : EuclideanSpace ℂ (Fin m) → ℝ} (hF0 : F 0 = 0)
     (p : EuclideanSpace ℂ (Fin (m + 1))) : normalSupportFn A F p p = 0 := by
   simp [normalSupportFn, hF0]
+
 /-- Real part of `Complex.normalSupportFn`. -/
 @[grind =] theorem re_normalSupportFn {m : ℕ} (A : ℝ) (F : EuclideanSpace ℂ (Fin m) → ℝ)
     (p z : EuclideanSpace ℂ (Fin (m + 1))) :
@@ -519,12 +579,15 @@ theorem normalSupportFn_self {m : ℕ} (A : ℝ) {F : EuclideanSpace ℂ (Fin m)
 /-- The **Siegel paraboloid** `{z ∈ ℂ^{n+1} | (z_0).re + ∑ i : Fin n, ‖z_{i+1}‖ ^ 2 < 0}`. -/
 def siegelParaboloid (n : ℕ) : Set (EuclideanSpace ℂ (Fin (n + 1))) :=
   {z | (z.ofLp 0).re + ∑ i : Fin n, ‖z.ofLp i.succ‖ ^ 2 < 0}
+
 /-- Explicit unfolding of `Complex.siegelParaboloid`. -/
 theorem siegelParaboloid_def (n : ℕ) :
     siegelParaboloid n = {z | (z.ofLp 0).re + ∑ i : Fin n, ‖z.ofLp i.succ‖ ^ 2 < 0} := rfl
+
 /-- Membership characterization for `siegelParaboloid n`. -/
 @[simp, grind =] theorem mem_siegelParaboloid_iff {n : ℕ} {z : EuclideanSpace ℂ (Fin (n + 1))} :
     z ∈ siegelParaboloid n ↔ (z.ofLp 0).re + ∑ i : Fin n, ‖z.ofLp i.succ‖ ^ 2 < 0 := Iff.rfl
+
 /-- Membership characterization of `Complex.siegelParaboloid` in terms of
 `Complex.euclideanTail`. -/
 theorem mem_siegelParaboloid_iff_euclideanTail {n : ℕ} {z : EuclideanSpace ℂ (Fin (n + 1))} :
@@ -572,14 +635,17 @@ open neighborhood `U ∋ p` if `p ∈ frontier Ω_star` and `(closure Ω \ {p}) 
 def IsBoundaryBumpingAt (Ω : Set E) (p : E) (U Ω_star : Set E) : Prop :=
   p ∈ frontier Ω ∧ IsOpen U ∧ p ∈ U ∧ IsPseudoconvex Ω_star ∧ p ∈ frontier Ω_star ∧
     (closure Ω \ {p}) ∩ U ⊆ Ω_star
+
 /-- Explicit unfolding of `Complex.IsBoundaryBumpingAt`. -/
 theorem isBoundaryBumpingAt_def (Ω : Set E) (p : E) (U Ω_star : Set E) :
     IsBoundaryBumpingAt Ω p U Ω_star = (p ∈ frontier Ω ∧ IsOpen U ∧ p ∈ U ∧
       IsPseudoconvex Ω_star ∧ p ∈ frontier Ω_star ∧ (closure Ω \ {p}) ∩ U ⊆ Ω_star) := rfl
+
 /-- Characterization of `IsBoundaryBumpingAt`. -/
 @[simp, grind =] theorem isBoundaryBumpingAt_iff {Ω : Set E} {p : E} {U Ω_star : Set E} :
     IsBoundaryBumpingAt Ω p U Ω_star ↔ p ∈ frontier Ω ∧ IsOpen U ∧ p ∈ U ∧
       IsPseudoconvex Ω_star ∧ p ∈ frontier Ω_star ∧ (closure Ω \ {p}) ∩ U ⊆ Ω_star := Iff.rfl
+
 /-- Shrinking the neighborhood `U` of a boundary bumping preserves `Complex.IsBoundaryBumpingAt`. -/
 theorem IsBoundaryBumpingAt.shrink_nhd {Ω : Set E} {p : E} {U U' Ω_star : Set E}
     (h : IsBoundaryBumpingAt Ω p U Ω_star) (hU' : IsOpen U') (hpU' : p ∈ U') (hsub : U' ⊆ U) :
@@ -590,9 +656,11 @@ theorem IsBoundaryBumpingAt.shrink_nhd {Ω : Set E} {p : E} {U U' Ω_star : Set 
 bumping `(U, Ω_star)` at `p`. -/
 def IsLocallyBumpableAt (Ω : Set E) (p : E) : Prop :=
   ∃ U Ω_star : Set E, IsBoundaryBumpingAt Ω p U Ω_star
+
 /-- Explicit unfolding of `Complex.IsLocallyBumpableAt`. -/
 theorem isLocallyBumpableAt_def (Ω : Set E) (p : E) :
     IsLocallyBumpableAt Ω p = ∃ U Ω_star : Set E, IsBoundaryBumpingAt Ω p U Ω_star := rfl
+
 /-- Characterization of `IsLocallyBumpableAt`. -/
 @[simp, grind =] theorem isLocallyBumpableAt_iff {Ω : Set E} {p : E} :
     IsLocallyBumpableAt Ω p ↔ ∃ U Ω_star : Set E, IsBoundaryBumpingAt Ω p U Ω_star := Iff.rfl
@@ -604,24 +672,29 @@ def HasLocalSupportBumpingAt (Ω : Set E) (p : E) (U Ω_star : Set E) (Φ : E �
   IsBoundaryBumpingAt Ω p U Ω_star ∧
     IsComparableOn (frontier Ω ∩ U) (fun q ↦ ‖Φ q‖) (fun q ↦ infDist q (frontier Ω_star)) ∧
     {z ∈ closure Ω_star ∩ U | Φ z = 0} = {p}
+
 /-- Explicit unfolding of `Complex.HasLocalSupportBumpingAt`. -/
 theorem hasLocalSupportBumpingAt_def (Ω : Set E) (p : E) (U Ω_star : Set E) (Φ : E → ℂ) :
     HasLocalSupportBumpingAt Ω p U Ω_star Φ = (IsBoundaryBumpingAt Ω p U Ω_star ∧
       IsComparableOn (frontier Ω ∩ U) (fun q ↦ ‖Φ q‖) (fun q ↦ infDist q (frontier Ω_star)) ∧
       {z ∈ closure Ω_star ∩ U | Φ z = 0} = {p}) := rfl
+
 /-- Characterization of `HasLocalSupportBumpingAt`. -/
 @[simp, grind =] theorem hasLocalSupportBumpingAt_iff {Ω : Set E} {p : E} {U Ω_star : Set E}
     {Φ : E → ℂ} : HasLocalSupportBumpingAt Ω p U Ω_star Φ ↔ IsBoundaryBumpingAt Ω p U Ω_star ∧
       IsComparableOn (frontier Ω ∩ U) (fun q ↦ ‖Φ q‖) (fun q ↦ infDist q (frontier Ω_star)) ∧
       {z ∈ closure Ω_star ∩ U | Φ z = 0} = {p} := Iff.rfl
+
 /-- Extract `IsBoundaryBumpingAt` from `HasLocalSupportBumpingAt`. -/
 theorem HasLocalSupportBumpingAt.isBoundaryBumpingAt {Ω : Set E} {p : E} {U Ω_star : Set E}
     {Φ : E → ℂ} (h : HasLocalSupportBumpingAt Ω p U Ω_star Φ) :
     IsBoundaryBumpingAt Ω p U Ω_star := h.1
+
 /-- Local support bumping at `p` implies `IsLocallyBumpableAt Ω p`. -/
 theorem HasLocalSupportBumpingAt.isLocallyBumpableAt {Ω : Set E} {p : E} {U Ω_star : Set E}
     {Φ : E → ℂ} (h : HasLocalSupportBumpingAt Ω p U Ω_star Φ) :
     IsLocallyBumpableAt Ω p := ⟨U, Ω_star, h.1⟩
+
 /-- Shrinking the neighborhood `U` preserves `Complex.HasLocalSupportBumpingAt`. -/
 theorem HasLocalSupportBumpingAt.shrink_nhd {Ω : Set E} {p : E} {U U' Ω_star : Set E} {Φ : E → ℂ}
     (h : HasLocalSupportBumpingAt Ω p U Ω_star Φ) (hU' : IsOpen U') (hpU' : p ∈ U')
@@ -637,11 +710,13 @@ theorem HasLocalSupportBumpingAt.shrink_nhd {Ω : Set E} {p : E} {U U' Ω_star :
 /-- Global uniform local support bumping across `frontier Ω`. -/
 def HasUniformLocalSupportBumping (Ω : Set E) : Prop :=
   ∀ p ∈ frontier Ω, ∃ (U Ω_star : Set E) (Φ : E → ℂ), HasLocalSupportBumpingAt Ω p U Ω_star Φ
+
 /-- Explicit unfolding of `Complex.HasUniformLocalSupportBumping`. -/
 theorem hasUniformLocalSupportBumping_def (Ω : Set E) :
     HasUniformLocalSupportBumping Ω =
       ∀ p ∈ frontier Ω, ∃ (U Ω_star : Set E) (Φ : E → ℂ),
         HasLocalSupportBumpingAt Ω p U Ω_star Φ := rfl
+
 /-- Characterization of `HasUniformLocalSupportBumping`. -/
 @[simp, grind =] theorem hasUniformLocalSupportBumping_iff {Ω : Set E} :
     HasUniformLocalSupportBumping Ω ↔
@@ -657,12 +732,14 @@ def HasIntermediateSupportBumpingAt (Ω : Set E) (p : E) (U Ω_half Ω_star : Se
   HasLocalSupportBumpingAt Ω p U Ω_star Φ ∧ IsBoundaryBumpingAt Ω p U Ω_half ∧
     Ω_half ⊆ Ω_star ∧ IsComparableOn (frontier Ω ∩ U)
       (fun q ↦ infDist q (frontier Ω_half)) (fun q ↦ infDist q (frontier Ω_star))
+
 /-- Explicit unfolding of `Complex.HasIntermediateSupportBumpingAt`. -/
 theorem hasIntermediateSupportBumpingAt_def (Ω : Set E) (p : E) (U Ω_half Ω_star : Set E)
     (Φ : E → ℂ) : HasIntermediateSupportBumpingAt Ω p U Ω_half Ω_star Φ =
       (HasLocalSupportBumpingAt Ω p U Ω_star Φ ∧ IsBoundaryBumpingAt Ω p U Ω_half ∧
         Ω_half ⊆ Ω_star ∧ IsComparableOn (frontier Ω ∩ U)
           (fun q ↦ infDist q (frontier Ω_half)) (fun q ↦ infDist q (frontier Ω_star))) := rfl
+
 /-- Characterization of `HasIntermediateSupportBumpingAt`. -/
 @[simp, grind =] theorem hasIntermediateSupportBumpingAt_iff {Ω : Set E} {p : E}
     {U Ω_half Ω_star : Set E} {Φ : E → ℂ} :
@@ -670,17 +747,20 @@ theorem hasIntermediateSupportBumpingAt_def (Ω : Set E) (p : E) (U Ω_half Ω_s
       HasLocalSupportBumpingAt Ω p U Ω_star Φ ∧ IsBoundaryBumpingAt Ω p U Ω_half ∧
         Ω_half ⊆ Ω_star ∧ IsComparableOn (frontier Ω ∩ U)
           (fun q ↦ infDist q (frontier Ω_half)) (fun q ↦ infDist q (frontier Ω_star)) := Iff.rfl
+
 /-- Extract `HasLocalSupportBumpingAt` from `HasIntermediateSupportBumpingAt`. -/
 theorem HasIntermediateSupportBumpingAt.hasLocalSupportBumpingAt {Ω : Set E} {p : E}
     {U Ω_half Ω_star : Set E} {Φ : E → ℂ}
     (h : HasIntermediateSupportBumpingAt Ω p U Ω_half Ω_star Φ) :
     HasLocalSupportBumpingAt Ω p U Ω_star Φ := h.1
+
 /-- Derived comparability `‖Φ q‖ ≍ infDist q (frontier Ω_half)` on `frontier Ω ∩ U`. -/
 theorem HasIntermediateSupportBumpingAt.isComparableOn_norm_infDist_half {Ω : Set E} {p : E}
     {U Ω_half Ω_star : Set E} {Φ : E → ℂ}
     (h : HasIntermediateSupportBumpingAt Ω p U Ω_half Ω_star Φ) :
     IsComparableOn (frontier Ω ∩ U) (fun q ↦ ‖Φ q‖) (fun q ↦ infDist q (frontier Ω_half)) :=
   h.1.2.1.trans h.2.2.2.symm
+
 /-- Shrinking the neighborhood `U` preserves `Complex.HasIntermediateSupportBumpingAt`. -/
 theorem HasIntermediateSupportBumpingAt.shrink_nhd {Ω : Set E} {p : E}
     {U U' Ω_half Ω_star : Set E} {Φ : E → ℂ}
@@ -693,16 +773,19 @@ theorem HasIntermediateSupportBumpingAt.shrink_nhd {Ω : Set E} {p : E}
 def HasUniformIntermediateSupportBumping (Ω : Set E) : Prop :=
   ∀ p ∈ frontier Ω, ∃ (U Ω_half Ω_star : Set E) (Φ : E → ℂ),
     HasIntermediateSupportBumpingAt Ω p U Ω_half Ω_star Φ
+
 /-- Explicit unfolding of `Complex.HasUniformIntermediateSupportBumping`. -/
 theorem hasUniformIntermediateSupportBumping_def (Ω : Set E) :
     HasUniformIntermediateSupportBumping Ω =
       ∀ p ∈ frontier Ω, ∃ (U Ω_half Ω_star : Set E) (Φ : E → ℂ),
         HasIntermediateSupportBumpingAt Ω p U Ω_half Ω_star Φ := rfl
+
 /-- Characterization of `HasUniformIntermediateSupportBumping`. -/
 @[simp, grind =] theorem hasUniformIntermediateSupportBumping_iff {Ω : Set E} :
     HasUniformIntermediateSupportBumping Ω ↔
       ∀ p ∈ frontier Ω, ∃ (U Ω_half Ω_star : Set E) (Φ : E → ℂ),
         HasIntermediateSupportBumpingAt Ω p U Ω_half Ω_star Φ := Iff.rfl
+
 /-- Uniform intermediate support bumping implies uniform local support bumping. -/
 theorem HasUniformIntermediateSupportBumping.hasUniformLocalSupportBumping {Ω : Set E}
     (h : HasUniformIntermediateSupportBumping Ω) : HasUniformLocalSupportBumping Ω := fun p hp ↦ by

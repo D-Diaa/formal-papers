@@ -97,11 +97,15 @@ def IsCaterpillar (G : SimpleGraph V) : Prop := G.IsTree ∧ G.IsCaterpillarFore
 
 lemma isCaterpillar_def (G : SimpleGraph V) :
     G.IsCaterpillar = (G.IsTree ∧ G.IsCaterpillarForest) := rfl
+
 @[simp, grind =] lemma isCaterpillar_iff (G : SimpleGraph V) :
     G.IsCaterpillar ↔ G.IsTree ∧ G.IsCaterpillarForest := Iff.rfl
+
 lemma IsCaterpillar.isTree {G : SimpleGraph V} (h : G.IsCaterpillar) : G.IsTree := h.1
+
 lemma IsCaterpillar.isCaterpillarForest {G : SimpleGraph V} (h : G.IsCaterpillar) :
     G.IsCaterpillarForest := h.2
+
 lemma IsCaterpillar.isAcyclic {G : SimpleGraph V} (h : G.IsCaterpillar) : G.IsAcyclic :=
   h.1.isAcyclic
 

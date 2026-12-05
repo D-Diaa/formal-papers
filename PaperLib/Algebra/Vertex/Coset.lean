@@ -718,13 +718,18 @@ instance instModule : Module R (BranchingSpace hU W W_U) where
   zero_smul _ := ext_apply fun _ ↦ zero_smul R _
 
 @[simp, grind =] theorem zero_apply (x : N) : (0 : BranchingSpace hU W W_U) x = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (φ ψ : BranchingSpace hU W W_U) (x : N) :
     (φ + ψ) x = φ x + ψ x := by rfl
+
 @[simp, grind =] theorem neg_apply (φ : BranchingSpace hU W W_U) (x : N) : (-φ) x = -φ x := rfl
+
 @[simp, grind =] theorem sub_apply (φ ψ : BranchingSpace hU W W_U) (x : N) :
     (φ - ψ) x = φ x - ψ x := by rfl
+
 @[simp, grind =] theorem smul_apply (r : R) (φ : BranchingSpace hU W W_U) (x : N) :
     (r • φ) x = r • φ x := by rfl
+
 @[simp, grind =] theorem zsmul_apply (k : ℤ) (φ : BranchingSpace hU W W_U) (x : N) :
     (k • φ) x = k • φ x := by rfl
 
@@ -736,6 +741,7 @@ def toHomEquiv : BranchingSpace hU W W_U ≃
 
 @[simp, grind =] theorem toHomEquiv_apply (φ : BranchingSpace hU W W_U) :
     toHomEquiv φ = φ.toHom := by rfl
+
 @[simp, grind =] theorem toHomEquiv_symm_apply
     (f : PaperLib.Algebra.Vertex.FormalVertexModuleHom W_U (W.comap hU.subtypeHom)) :
     toHomEquiv.symm f = ⟨f⟩ := by rfl

@@ -60,9 +60,11 @@ section LeftSchutzenberger
 variable {S : Type*} [Semigroup S]
 
 private lemma mulWithOneLeft_one (x : S) : mulWithOneLeft (1 : WithOne S) x = x := rfl
+
 private lemma mulWithOneLeft_mul (u v : WithOne S) (x : S) :
     mulWithOneLeft u (mulWithOneLeft v x) = mulWithOneLeft (u * v) x :=
   WithOne.coe_inj.mp (by rw [coe_mulWithOneLeft, coe_mulWithOneLeft, coe_mulWithOneLeft, mul_assoc])
+
 private lemma mulWithOneLeft_mulWithOneRight (u : WithOne S) (x : S) (v : WithOne S) :
     mulWithOneRight (mulWithOneLeft u x) v = mulWithOneLeft u (mulWithOneRight x v) :=
   WithOne.coe_inj.mp (by simp only [coe_mulWithOneRight, coe_mulWithOneLeft, mul_assoc])
@@ -70,12 +72,15 @@ private lemma mulWithOneLeft_mulWithOneRight (u : WithOne S) (x : S) (v : WithOn
 /-- The left Schützenberger stabilizer $P_L(H_a) = \{u \in S^1 \mid u H_a = H_a\}$. -/
 def leftSchutzenbergerStab (a : S) : Set (WithOne S) :=
   {u | (fun x ↦ mulWithOneLeft u x) '' greenHClass a = greenHClass a}
+
 lemma leftSchutzenbergerStab_def (a : S) :
     leftSchutzenbergerStab a =
       {u | (fun x ↦ mulWithOneLeft u x) '' greenHClass a = greenHClass a} := rfl
+
 @[simp, grind =] theorem mem_leftSchutzenbergerStab_iff {a : S} {u : WithOne S} :
     u ∈ leftSchutzenbergerStab a ↔
       (fun x ↦ mulWithOneLeft u x) '' greenHClass a = greenHClass a := Iff.rfl
+
 /-- $u \in P_L(H_a)$ iff $u H_a \cap H_a \ne \emptyset$. -/
 theorem mem_leftSchutzenbergerStab_iff_exists {a : S} {u : WithOne S} :
     u ∈ leftSchutzenbergerStab a ↔ ∃ x ∈ greenHClass a, mulWithOneLeft u x ∈ greenHClass a := by
@@ -94,16 +99,19 @@ theorem mem_leftSchutzenbergerStab_iff_exists {a : S} {u : WithOne S} :
     · exact ⟨(e.symm ⟨y, hHux.symm.subset hy⟩).1,
         hHx.subset (e.symm ⟨y, hHux.symm.subset hy⟩).2,
         congrArg Subtype.val (e.apply_symm_apply ⟨y, hHux.symm.subset hy⟩)⟩
+
 /-- $u \in P_L(H_a)$ iff $u a \in H_a$. -/
 theorem mem_leftSchutzenbergerStab_iff_mulWithOneLeft_mem {a : S} {u : WithOne S} :
     u ∈ leftSchutzenbergerStab a ↔ mulWithOneLeft u a ∈ greenHClass a :=
   ⟨fun hu ↦ hu ▸ Set.mem_image_of_mem _ (mem_greenHClass_self a),
     fun ha ↦ mem_leftSchutzenbergerStab_iff_exists.mpr ⟨a, mem_greenHClass_self a, ha⟩⟩
+
 /-- Left multiplication by $u \in P_L(H_a)$ preserves membership in $H_a$. -/
 theorem mulWithOneLeft_mem_greenHClass_of_mem {a x : S} {u : WithOne S}
     (hu : u ∈ leftSchutzenbergerStab a) (hx : x ∈ greenHClass a) :
     mulWithOneLeft u x ∈ greenHClass a :=
   hu ▸ Set.mem_image_of_mem _ hx
+
 /-- The left Schützenberger stabilizer $P_L(H_a)$ as a `Submonoid` of $S^1$. -/
 def leftSchutzenbergerSubmonoid (a : S) : Submonoid (WithOne S) where
   carrier := leftSchutzenbergerStab a
@@ -113,15 +121,19 @@ def leftSchutzenbergerSubmonoid (a : S) : Submonoid (WithOne S) where
     rw [← mulWithOneLeft_mul]
     exact mulWithOneLeft_mem_greenHClass_of_mem hu
       (mem_leftSchutzenbergerStab_iff_mulWithOneLeft_mem.mp hv))
+
 @[simp, grind =] theorem mem_leftSchutzenbergerSubmonoid_iff {a : S} {u : WithOne S} :
     u ∈ leftSchutzenbergerSubmonoid a ↔ u ∈ leftSchutzenbergerStab a := Iff.rfl
+
 @[simp] theorem coe_leftSchutzenbergerSubmonoid (a : S) :
     (leftSchutzenbergerSubmonoid a : Set (WithOne S)) = leftSchutzenbergerStab a := rfl
+
 /-- Any left stabilizer element $u \in P_L(H_a)$ admits a left return multiplier $v \in S^1$ with
 $v (u a) = a$. -/
 theorem exists_left_inv_of_mem_leftSchutzenbergerStab {a : S} (u : leftSchutzenbergerStab a) :
     ∃ v : WithOne S, v * WithOne.coe (mulWithOneLeft u.1 a) = WithOne.coe a :=
   (mem_leftSchutzenbergerStab_iff_mulWithOneLeft_mem.mp u.2).greenL.2
+
 /-- Left translation permutation $\lambda_u \in \mathrm{Perm}(H_a)$ induced by
 $u \in P_L(H_a)$. -/
 noncomputable def leftSchutzenbergerPerm (a : S) (u : leftSchutzenbergerStab a) :
@@ -137,12 +149,15 @@ noncomputable def leftSchutzenbergerPerm (a : S) (u : leftSchutzenbergerStab a) 
     right_inv := fun y ↦ Subtype.ext
       (show (e (e.symm ⟨y.1, hEq.symm.subset y.2⟩)).1 = y.1 from
         congrArg Subtype.val (e.apply_symm_apply ⟨y.1, hEq.symm.subset y.2⟩)) }
+
 @[simp, grind =] theorem coe_leftSchutzenbergerPerm_apply (a : S) (u : leftSchutzenbergerStab a)
     (x : greenHClass a) :
     ((leftSchutzenbergerPerm a u x : greenHClass a) : S) = mulWithOneLeft u.1 x.1 := rfl
+
 @[simp] theorem leftSchutzenbergerPerm_one (a : S) :
     leftSchutzenbergerPerm a ⟨1, (leftSchutzenbergerSubmonoid a).one_mem⟩ = 1 :=
   Equiv.ext fun x ↦ Subtype.ext (by rw [coe_leftSchutzenbergerPerm_apply, mulWithOneLeft_one]; rfl)
+
 @[simp] theorem leftSchutzenbergerPerm_mul (a : S) (u v : leftSchutzenbergerSubmonoid a) :
     leftSchutzenbergerPerm a
         ⟨(u : WithOne S) * (v : WithOne S), (leftSchutzenbergerSubmonoid a).mul_mem u.2 v.2⟩ =
@@ -150,11 +165,13 @@ noncomputable def leftSchutzenbergerPerm (a : S) (u : leftSchutzenbergerStab a) 
   Equiv.ext fun x ↦ Subtype.ext (by
     rw [Equiv.Perm.mul_apply, coe_leftSchutzenbergerPerm_apply, coe_leftSchutzenbergerPerm_apply,
       coe_leftSchutzenbergerPerm_apply, mulWithOneLeft_mul])
+
 @[simp] theorem mulWithOneLeft_coe_leftSchutzenbergerPerm_symm (a : S)
     (u : leftSchutzenbergerStab a) (x : greenHClass a) :
     mulWithOneLeft u.1 ((leftSchutzenbergerPerm a u).symm x).1 = x.1 := by
   simpa only [coe_leftSchutzenbergerPerm_apply] using
     congrArg Subtype.val ((leftSchutzenbergerPerm a u).apply_symm_apply x)
+
 /-- The left Schützenberger group $\Lambda(H_a) = \{\lambda_u \mid u \in P_L(H_a)\} \le
 \mathrm{Perm}(H_a)$. -/
 noncomputable def LeftSchutzenbergerGroup (a : S) : Subgroup (Equiv.Perm (greenHClass a)) where
@@ -178,10 +195,12 @@ noncomputable def LeftSchutzenbergerGroup (a : S) : Subgroup (Equiv.Perm (greenH
     exact WithOne.coe_inj.mp (by
       rw [coe_mulWithOneLeft, coe_mulWithOneLeft, ← hs, ← mul_assoc u.1, ← mul_assoc v,
         ← coe_mulWithOneLeft u.1 a, hv, hs]; rfl)
+
 theorem mem_leftSchutzenbergerGroup_iff {a : S}
     {g : Equiv.Perm (greenHClass a)} :
     g ∈ LeftSchutzenbergerGroup a ↔
       ∃ u : leftSchutzenbergerStab a, leftSchutzenbergerPerm a u = g := Iff.rfl
+
 /-- Canonical surjective monoid homomorphism $P_L(H_a) \to^* \Lambda(H_a)$. -/
 noncomputable def leftSchutzenbergerPermHom (a : S) :
     leftSchutzenbergerSubmonoid a →* LeftSchutzenbergerGroup a where
@@ -191,14 +210,17 @@ noncomputable def leftSchutzenbergerPermHom (a : S) :
     change leftSchutzenbergerPerm a ⟨(u * v).1, (u * v).2⟩ =
       leftSchutzenbergerPerm a ⟨u.1, u.2⟩ * leftSchutzenbergerPerm a ⟨v.1, v.2⟩
     simpa only [Submonoid.coe_mul] using leftSchutzenbergerPerm_mul a u v)
+
 @[simp, grind =] theorem coe_leftSchutzenbergerPermHom (a : S) (u : leftSchutzenbergerSubmonoid a) :
     (leftSchutzenbergerPermHom a u : Equiv.Perm (greenHClass a)) =
       leftSchutzenbergerPerm a ⟨u.1, u.2⟩ := rfl
+
 /-- `Semigroup.leftSchutzenbergerPermHom` is surjective onto `Semigroup.LeftSchutzenbergerGroup`.
 -/
 theorem leftSchutzenbergerPermHom_surjective (a : S) :
     Function.Surjective (leftSchutzenbergerPermHom a) := by
   rintro ⟨_, ⟨u, rfl⟩⟩; exact ⟨⟨u.1, u.2⟩, rfl⟩
+
 /-- Left and right Schützenberger translation permutations commute on $H_a$. -/
 theorem leftSchutzenbergerPerm_comm_schutzenbergerPerm (a : S) (u : leftSchutzenbergerStab a)
     (v : schutzenbergerStab a) (x : greenHClass a) :
@@ -208,6 +230,7 @@ theorem leftSchutzenbergerPerm_comm_schutzenbergerPerm (a : S) (u : leftSchutzen
     rw [coe_leftSchutzenbergerPerm_apply, coe_schutzenbergerPerm_apply,
       coe_schutzenbergerPerm_apply, coe_leftSchutzenbergerPerm_apply,
       mulWithOneLeft_mulWithOneRight])
+
 /-- The actions of $\Lambda(H_a)$ and $\Gamma(H_a)$ on $H_a$ commute. -/
 theorem leftSchutzenbergerGroup_comm_schutzenbergerGroup {a : S}
     (g : LeftSchutzenbergerGroup a) (r : SchutzenbergerGroup a) (x : greenHClass a) :
@@ -215,6 +238,7 @@ theorem leftSchutzenbergerGroup_comm_schutzenbergerGroup {a : S}
   obtain ⟨u, hu⟩ := g.2; obtain ⟨v, hv⟩ := r.2
   rw [← hu, ← hv, MulOpposite.unop_op]
   exact leftSchutzenbergerPerm_comm_schutzenbergerPerm a u v x
+
 /-- Evaluation at any $x \in H_a$ is injective on $\Lambda(H_a)$. -/
 theorem leftSchutzenbergerGroup_apply_injective {a : S} (x : greenHClass a) :
     Function.Injective (fun g : LeftSchutzenbergerGroup a ↦ g.1 x) := by
@@ -231,6 +255,7 @@ theorem leftSchutzenbergerGroup_apply_injective {a : S} (x : greenHClass a) :
   rw [coe_leftSchutzenbergerPerm_apply, coe_leftSchutzenbergerPerm_apply]
   exact WithOne.coe_inj.mp (by
     rw [coe_mulWithOneLeft, coe_mulWithOneLeft, ← hs, ← mul_assoc, ← mul_assoc, hux])
+
 /-- $\Lambda(H_a)$ acts simply transitively on $H_a$. -/
 theorem existsUnique_leftSchutzenbergerGroup_apply {a : S} (x y : greenHClass a) :
     ∃! g : LeftSchutzenbergerGroup a, g.1 x = y := by
@@ -244,25 +269,31 @@ theorem existsUnique_leftSchutzenbergerGroup_apply {a : S} (x y : greenHClass a)
     rw [coe_leftSchutzenbergerPerm_apply]
     exact WithOne.coe_inj.mp ((coe_mulWithOneLeft u x.1).trans hu))
   exact ⟨g, hxy, fun g' hg' ↦ leftSchutzenbergerGroup_apply_injective x (hg'.trans hxy.symm)⟩
+
 /-- Unique element $\lambda_{h, y} \in \Lambda(H_a)$ mapping $h$ to $y$. -/
 noncomputable def leftSchutzenbergerElt {a : S} (h y : greenHClass a) :
     LeftSchutzenbergerGroup a :=
   Classical.choose (existsUnique_leftSchutzenbergerGroup_apply h y).exists
+
 @[simp, grind =] theorem leftSchutzenbergerElt_apply {a : S} (h y : greenHClass a) :
     (leftSchutzenbergerElt h y).1 h = y :=
   Classical.choose_spec (existsUnique_leftSchutzenbergerGroup_apply h y).exists
+
 /-- Uniqueness characterization of `Semigroup.leftSchutzenbergerElt`. -/
 theorem leftSchutzenbergerElt_eq_of_apply_eq {a : S} {h y : greenHClass a}
     {g : LeftSchutzenbergerGroup a} (hg : g.1 h = y) : g = leftSchutzenbergerElt h y :=
   leftSchutzenbergerGroup_apply_injective h (hg.trans (leftSchutzenbergerElt_apply h y).symm)
+
 @[simp] theorem leftSchutzenbergerElt_self {a : S} (h : greenHClass a) :
     leftSchutzenbergerElt h h = 1 :=
   (leftSchutzenbergerElt_eq_of_apply_eq (g := 1) rfl).symm
+
 /-- Injectivity of $y \mapsto \lambda_{h, y}$. -/
 theorem leftSchutzenbergerElt_injective {a : S} (h : greenHClass a) :
     Function.Injective (leftSchutzenbergerElt h) := fun x y hxy ↦ by
   have hx := leftSchutzenbergerElt_apply h x
   rw [hxy] at hx; exact hx.symm.trans (leftSchutzenbergerElt_apply h y)
+
 /-- Canonical basepoint isomorphism $\Lambda(H_a) \simeq^* \Gamma(H_a)$ sending $g \in \Lambda(H_a)$
 to the unique $r \in \Gamma(H_a)$ with $r^{\mathrm{unop}}(a) = g(a)$. -/
 noncomputable def leftSchutzenbergerGroupMulEquivRight (a : S) :
@@ -280,11 +311,13 @@ noncomputable def leftSchutzenbergerGroupMulEquivRight (a : S) :
           (schutzenbergerElt ha (g₂.1 ha)).1)) ha = (g₁ * g₂).1 ha
       rw [MulOpposite.unop_mul, Equiv.Perm.mul_apply, schutzenbergerElt_apply,
         ← leftSchutzenbergerGroup_comm_schutzenbergerGroup g₁, schutzenbergerElt_apply]; rfl }
+
 @[simp, grind =] theorem leftSchutzenbergerGroupMulEquivRight_apply_unop (a : S)
     (g : LeftSchutzenbergerGroup a) :
     (leftSchutzenbergerGroupMulEquivRight a g).1.unop ⟨a, mem_greenHClass_self a⟩ =
       g.1 ⟨a, mem_greenHClass_self a⟩ :=
   schutzenbergerElt_apply ⟨a, mem_greenHClass_self a⟩ (g.1 ⟨a, mem_greenHClass_self a⟩)
+
 @[simp, grind =] theorem leftSchutzenbergerGroupMulEquivRight_symm_apply (a : S)
     (r : SchutzenbergerGroup a) :
     ((leftSchutzenbergerGroupMulEquivRight a).symm r).1 ⟨a, mem_greenHClass_self a⟩ =
@@ -411,6 +444,7 @@ theorem greenL_iff_exists_unit_mul {x y : M} :
     have hba : b * a = 1 := mul_right_cancel (b := y) (by rw [mul_assoc, ha, hb, one_mul])
     exact ⟨⟨b, a, hba, hab⟩, hb.symm⟩
   · exact ⟨⟨(u⁻¹ : Mˣ), by rw [hu, ← mul_assoc, Units.inv_mul, one_mul]⟩, ⟨u, hu.symm⟩⟩
+
 /-- In a right cancellative monoid $M$, the $\mathcal{L}$-class of $x$ is $M^\times x$. -/
 theorem greenLClass_eq_image_units (x : M) :
     Semigroup.greenLClass x = (fun u : Mˣ ↦ (u : M) * x) '' Set.univ := by
@@ -421,6 +455,7 @@ theorem greenLClass_eq_image_units (x : M) :
     exact ⟨u, Set.mem_univ _, hu.symm⟩
   · obtain ⟨u, _, hu⟩ := h
     exact (greenL_iff_exists_unit_mul.mpr ⟨u, hu.symm⟩).symm
+
 /-- In a right cancellative monoid $M$, a product is a unit iff both factors are units (so
 $M \setminus M^\times$ is a two-sided ideal). -/
 theorem isUnit_mul_iff_of_isRightCancelMul {x y : M} :
@@ -436,14 +471,17 @@ theorem isUnit_mul_iff_of_isRightCancelMul {x y : M} :
     mul_right_cancel (b := y) (by rw [mul_assoc, mul_assoc, hwxy, mul_one, one_mul])
   exact ⟨⟨⟨x, y * (u⁻¹ : Mˣ), hx_right, hx_left⟩, rfl⟩,
     ⟨⟨y, (u⁻¹ : Mˣ) * x, hy_right, hy_left⟩, rfl⟩⟩
+
 /-- If a subset $X$ generates a right cancellative monoid $M$, then $X \cap M^\times$ generates
 $M^\times$ as a monoid. -/
 theorem units_closure_inter_of_isRightCancelMul {X : Set M} (hX : Submonoid.closure X = ⊤) :
     Submonoid.closure (Units.val ⁻¹' X : Set Mˣ) = ⊤ :=
   units_closure_inter_of_isUnit_mul (fun _ _ ↦ isUnit_mul_iff_of_isRightCancelMul.mp) hX
+
 /-- The group of units of a finitely generated right cancellative monoid is finitely generated. -/
 theorem group_fg_units_of_isRightCancelMul [Monoid.FG M] : Group.FG Mˣ :=
   group_fg_units_of_closure (fun _ hX ↦ units_closure_inter_of_isRightCancelMul hX)
+
 /-- Every element of $\Lambda(H_x)$ in a right cancellative monoid acts at $x$ by left
 multiplication by a unit. -/
 theorem exists_unit_mul_of_leftSchutzenbergerGroup (x : M)
@@ -452,6 +490,7 @@ theorem exists_unit_mul_of_leftSchutzenbergerGroup (x : M)
   obtain ⟨u, hu⟩ := greenL_iff_exists_unit_mul.mp
     (g.1 ⟨x, Semigroup.mem_greenHClass_self x⟩).2.greenL.symm
   exact ⟨u, hu.symm⟩
+
 /-- Canonical injective group homomorphism $\Lambda(H_x) \to^* M^\times$ for a right cancellative
 monoid $M$, sending $g \in \Lambda(H_x)$ to the unique unit $u \in M^\times$ with $u x = g(x)$. -/
 noncomputable def schutzenbergerGroupToUnitsOfRightCancel (x : M) :
@@ -484,12 +523,14 @@ noncomputable def schutzenbergerGroupToUnitsOfRightCancel (x : M) :
       rw [← hu₂, ← mul_assoc, Units.val_mul]
     exact Units.ext (mul_right_cancel (b := x) (by
       rw [Classical.choose_spec (exists_unit_mul_of_leftSchutzenbergerGroup x (g₁ * g₂)), hact]))
+
 /-- Evaluation identity for `Monoid.schutzenbergerGroupToUnitsOfRightCancel` at $x$. -/
 @[simp, grind =] theorem coe_schutzenbergerGroupToUnitsOfRightCancel_mul (x : M)
     (g : Semigroup.LeftSchutzenbergerGroup x) :
     (schutzenbergerGroupToUnitsOfRightCancel x g : M) * x =
       (g.1 ⟨x, Semigroup.mem_greenHClass_self x⟩).1 :=
   Classical.choose_spec (exists_unit_mul_of_leftSchutzenbergerGroup x g)
+
 /-- `Monoid.schutzenbergerGroupToUnitsOfRightCancel` is injective. -/
 theorem schutzenbergerGroupToUnitsOfRightCancel_injective (x : M) :
     Function.Injective (schutzenbergerGroupToUnitsOfRightCancel x) := fun g₁ g₂ h ↦
@@ -497,6 +538,7 @@ theorem schutzenbergerGroupToUnitsOfRightCancel_injective (x : M) :
     (Subtype.ext (by
       rw [← coe_schutzenbergerGroupToUnitsOfRightCancel_mul x g₁,
         ← coe_schutzenbergerGroupToUnitsOfRightCancel_mul x g₂, h]))
+
 /-- Range characterization in terms of Green's $\mathcal{R}$-relation:
 $u \in \mathrm{im}(\Lambda(H_x) \to^* M^\times) \iff u x \mathrel{\mathcal{R}} x$. -/
 theorem mem_range_schutzenbergerGroupToUnitsOfRightCancel_iff_greenR (x : M) (u : Mˣ) :
@@ -512,6 +554,7 @@ theorem mem_range_schutzenbergerGroupToUnitsOfRightCancel_iff_greenR (x : M) (u 
     refine ⟨⟨Semigroup.leftSchutzenbergerPerm x ⟨(u : M), hu_stab⟩,
         ⟨⟨(u : M), hu_stab⟩, rfl⟩⟩, Units.ext (mul_right_cancel (b := x) (by
       rw [coe_schutzenbergerGroupToUnitsOfRightCancel_mul]; rfl))⟩
+
 /-- Explicit existential characterization of the range of
 `Monoid.schutzenbergerGroupToUnitsOfRightCancel`:
 $u$ lies in the image iff $\exists p, q \in M,\; u x = x p \land x p q = x$. -/
@@ -522,6 +565,7 @@ theorem mem_range_schutzenbergerGroupToUnitsOfRightCancel_iff (x : M) (u : Mˣ) 
     Semigroup.greenR_monoid_iff]
   refine ⟨fun ⟨⟨p, hp⟩, ⟨q, hq⟩⟩ ↦ ⟨p, q, hp.symm, by rwa [hp]⟩,
     fun ⟨p, q, hp, hq⟩ ↦ ⟨⟨p, hp.symm⟩, ⟨q, by rwa [hp]⟩⟩⟩
+
 /-- For a right cancellative monoid $M$, the Schützenberger group $\Gamma(H_x)$ is isomorphic to
 the subgroup $\{u \in M^\times \mid u x \mathrel{\mathcal{R}} x\} \le M^\times$. -/
 noncomputable def schutzenbergerGroupMulEquivSubgroupUnitsOfRightCancel (x : M) :
@@ -529,6 +573,7 @@ noncomputable def schutzenbergerGroupMulEquivSubgroupUnitsOfRightCancel (x : M) 
       (schutzenbergerGroupToUnitsOfRightCancel x).range :=
   (Semigroup.leftSchutzenbergerGroupMulEquivRight x).symm.trans
     (MonoidHom.ofInjective (schutzenbergerGroupToUnitsOfRightCancel_injective x))
+
 /-- Action identity for `Monoid.schutzenbergerGroupMulEquivSubgroupUnitsOfRightCancel`. -/
 @[simp, grind =] theorem coe_schutzenbergerGroupEquivUnits_rc_mul (x : M)
     (r : Semigroup.SchutzenbergerGroup x) :
@@ -555,6 +600,7 @@ theorem greenR_iff_exists_mul_unit {x y : M} :
     have hab : a * b = 1 := mul_left_cancel (a := y) (by rw [← mul_assoc, ha, hb, mul_one])
     exact ⟨⟨b, a, hba, hab⟩, hb.symm⟩
   · exact ⟨⟨(u⁻¹ : Mˣ), by rw [hu, mul_assoc, Units.mul_inv, mul_one]⟩, ⟨u, hu.symm⟩⟩
+
 /-- In a left cancellative monoid $M$, the $\mathcal{R}$-class of $x$ is $x M^\times$. -/
 theorem greenRClass_eq_image_units (x : M) :
     Semigroup.greenRClass x = (fun u : Mˣ ↦ x * (u : M)) '' Set.univ := by
@@ -565,6 +611,7 @@ theorem greenRClass_eq_image_units (x : M) :
     exact ⟨u, Set.mem_univ _, hu.symm⟩
   · obtain ⟨u, _, hu⟩ := h
     exact (greenR_iff_exists_mul_unit.mpr ⟨u, hu.symm⟩).symm
+
 /-- In a left cancellative monoid $M$, a product is a unit iff both factors are units (so
 $M \setminus M^\times$ is a two-sided ideal). -/
 theorem isUnit_mul_iff_of_isLeftCancelMul {x y : M} :
@@ -580,14 +627,17 @@ theorem isUnit_mul_iff_of_isLeftCancelMul {x y : M} :
     mul_left_cancel (a := x) (by rw [← mul_assoc, ← mul_assoc, hxyw, one_mul, mul_one])
   exact ⟨⟨⟨x, y * (u⁻¹ : Mˣ), hx_right, hx_left⟩, rfl⟩,
     ⟨⟨y, (u⁻¹ : Mˣ) * x, hy_right, hy_left⟩, rfl⟩⟩
+
 /-- If a subset $X$ generates a left cancellative monoid $M$, then $X \cap M^\times$ generates
 $M^\times$ as a monoid. -/
 theorem units_closure_inter_of_isLeftCancelMul {X : Set M} (hX : Submonoid.closure X = ⊤) :
     Submonoid.closure (Units.val ⁻¹' X : Set Mˣ) = ⊤ :=
   units_closure_inter_of_isUnit_mul (fun _ _ ↦ isUnit_mul_iff_of_isLeftCancelMul.mp) hX
+
 /-- The group of units of a finitely generated left cancellative monoid is finitely generated. -/
 theorem group_fg_units_of_isLeftCancelMul [Monoid.FG M] : Group.FG Mˣ :=
   group_fg_units_of_closure (fun _ hX ↦ units_closure_inter_of_isLeftCancelMul hX)
+
 /-- Every element of $\Gamma(H_x)$ in a left cancellative monoid acts at $x$ by right
 multiplication by a unit. -/
 theorem exists_mul_unit_of_schutzenbergerGroup (x : M)
@@ -596,6 +646,7 @@ theorem exists_mul_unit_of_schutzenbergerGroup (x : M)
   obtain ⟨u, hu⟩ := greenR_iff_exists_mul_unit.mp
     (r.1.unop ⟨x, Semigroup.mem_greenHClass_self x⟩).2.greenR.symm
   exact ⟨u, hu.symm⟩
+
 /-- Canonical injective group homomorphism $\Gamma(H_x) \to^* M^\times$ for a left cancellative
 monoid $M$, sending $r \in \Gamma(H_x)$ to the unique unit $u \in M^\times$ with
 $x u = r^{\mathrm{unop}}(x)$. -/
@@ -632,12 +683,14 @@ noncomputable def schutzenbergerGroupToUnitsOfLeftCancel (x : M) :
       rw [← hu₁, mul_assoc, Units.val_mul]
     exact Units.ext (mul_left_cancel (a := x) (by
       rw [Classical.choose_spec (exists_mul_unit_of_schutzenbergerGroup x (r₁ * r₂)), hact]))
+
 /-- Evaluation identity for `Monoid.schutzenbergerGroupToUnitsOfLeftCancel` at $x$. -/
 @[simp, grind =] theorem mul_coe_schutzenbergerGroupToUnitsOfLeftCancel (x : M)
     (r : Semigroup.SchutzenbergerGroup x) :
     x * (schutzenbergerGroupToUnitsOfLeftCancel x r : M) =
       (r.1.unop ⟨x, Semigroup.mem_greenHClass_self x⟩).1 :=
   Classical.choose_spec (exists_mul_unit_of_schutzenbergerGroup x r)
+
 /-- `Monoid.schutzenbergerGroupToUnitsOfLeftCancel` is injective. -/
 theorem schutzenbergerGroupToUnitsOfLeftCancel_injective (x : M) :
     Function.Injective (schutzenbergerGroupToUnitsOfLeftCancel x) := fun r₁ r₂ h ↦
@@ -645,6 +698,7 @@ theorem schutzenbergerGroupToUnitsOfLeftCancel_injective (x : M) :
     (Subtype.ext (by
       rw [← mul_coe_schutzenbergerGroupToUnitsOfLeftCancel x r₁,
         ← mul_coe_schutzenbergerGroupToUnitsOfLeftCancel x r₂, h]))
+
 /-- Range characterization in terms of Green's $\mathcal{L}$-relation:
 $u \in \mathrm{im}(\Gamma(H_x) \to^* M^\times) \iff x u \mathrel{\mathcal{L}} x$. -/
 theorem mem_range_schutzenbergerGroupToUnitsOfLeftCancel_iff_greenL (x : M) (u : Mˣ) :
@@ -660,6 +714,7 @@ theorem mem_range_schutzenbergerGroupToUnitsOfLeftCancel_iff_greenL (x : M) (u :
     refine ⟨⟨MulOpposite.op (Semigroup.schutzenbergerPerm x ⟨(u : M), hu_stab⟩),
         ⟨⟨(u : M), hu_stab⟩, rfl⟩⟩, Units.ext (mul_left_cancel (a := x) (by
       rw [mul_coe_schutzenbergerGroupToUnitsOfLeftCancel]; rfl))⟩
+
 /-- Explicit existential characterization of the range of
 `Monoid.schutzenbergerGroupToUnitsOfLeftCancel`:
 $u$ lies in the image iff $\exists p, q \in M,\; x u = p x \land q p x = x$. -/
@@ -670,12 +725,14 @@ theorem mem_range_schutzenbergerGroupToUnitsOfLeftCancel_iff (x : M) (u : Mˣ) :
     Semigroup.greenL_monoid_iff]
   refine ⟨fun ⟨⟨p, hp⟩, ⟨q, hq⟩⟩ ↦ ⟨p, q, hp.symm, by rw [mul_assoc, hp, hq]⟩,
     fun ⟨p, q, hp, hq⟩ ↦ ⟨⟨p, hp.symm⟩, ⟨q, by rw [hp, ← mul_assoc, hq]⟩⟩⟩
+
 /-- For a left cancellative monoid $M$, the Schützenberger group $\Gamma(H_x)$ is isomorphic to
 the subgroup $\{u \in M^\times \mid x u \mathrel{\mathcal{L}} x\} \le M^\times$. -/
 noncomputable def schutzenbergerGroupMulEquivSubgroupUnitsOfLeftCancel (x : M) :
     Semigroup.SchutzenbergerGroup x ≃*
       (schutzenbergerGroupToUnitsOfLeftCancel x).range :=
   MonoidHom.ofInjective (schutzenbergerGroupToUnitsOfLeftCancel_injective x)
+
 /-- Action identity for `Monoid.schutzenbergerGroupMulEquivSubgroupUnitsOfLeftCancel`. -/
 @[simp, grind =] theorem mul_coe_schutzenbergerGroupEquivUnits_lc (x : M)
     (r : Semigroup.SchutzenbergerGroup x) :
@@ -696,6 +753,7 @@ theorem greenHClass_eq_inter_units (x : M) :
   ext y
   rw [Set.mem_inter_iff, ← greenLClass_eq_image_units x, ← greenRClass_eq_image_units x]
   exact Iff.rfl
+
 /-- In a two-sided cancellative monoid $M$, the $\mathcal{D}$-class of $x$ is the double coset
 $M^\times x M^\times$. -/
 theorem greenDClass_eq_units_mul_units (x : M) :
@@ -717,10 +775,13 @@ variable {M G : Type*} [Monoid M] [Group G]
 /-- Image of the group of units $M^\times$ under a monoid homomorphism $\iota : M \to^* G$, as a
 `Subgroup G`. -/
 def unitsImageSubgroup (ι : M →* G) : Subgroup G := (ι.comp (Units.coeHom M)).range
+
 lemma unitsImageSubgroup_def (ι : M →* G) :
     unitsImageSubgroup ι = (ι.comp (Units.coeHom M)).range := rfl
+
 @[simp, grind =] theorem mem_unitsImageSubgroup_iff {ι : M →* G} {g : G} :
     g ∈ unitsImageSubgroup ι ↔ ∃ u : Mˣ, ι (u : M) = g := Iff.rfl
+
 /-- Explicit membership characterization of the conjugate-intersection subgroup
 $\iota(M^\times) \cap \iota(x)^{-1} \iota(M^\times) \iota(x) \le G$. -/
 theorem mem_unitsImageSubgroup_inf_conj_iff (ι : M →* G) (x : M) {g : G} :
@@ -731,6 +792,7 @@ theorem mem_unitsImageSubgroup_inf_conj_iff (ι : M →* G) (x : M) {g : G} :
     inv_mul_cancel_left, inv_mul_cancel, mul_one]⟩, ?_⟩
   rintro ⟨u, hu, rfl⟩
   simpa only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one] using hu
+
 /-- A monoid admitting an injective monoid homomorphism into a group is two-sided cancellative. -/
 theorem isCancelMul_of_injective_group (ι : M →* G) (hι : Function.Injective ι) :
     IsCancelMul M :=
@@ -738,6 +800,7 @@ theorem isCancelMul_of_injective_group (ι : M →* G) (hι : Function.Injective
       rw [← map_mul, ← map_mul]; exact congrArg ι h))
     mul_right_cancel := fun a b c h ↦ hι (mul_right_cancel (b := ι a) (by
       rw [← map_mul, ← map_mul]; exact congrArg ι h)) }
+
 /-- For a monoid $M$ embedding via $\iota : M \to^* G$ into a group $G$, the Schützenberger group
 $\Gamma(H_x)$ is isomorphic to $\iota(M^\times) \cap \iota(x)^{-1} \iota(M^\times) \iota(x)$. -/
 noncomputable def schutzenbergerGroupMulEquivConjInter (ι : M →* G) (hι : Function.Injective ι)
@@ -773,6 +836,7 @@ noncomputable def schutzenbergerGroupMulEquivConjInter (ι : M →* G) (hι : Fu
       exact ⟨r, by change ι (schutzenbergerGroupToUnitsOfLeftCancel x r : M) = ι (v : M)
                    rw [hr]⟩
   exact (MonoidHom.ofInjective hφ_inj).trans (MulEquiv.subgroupCongr hrange)
+
 @[simp, grind =] theorem mul_coe_schutzenbergerGroupMulEquivConjInter (ι : M →* G)
     (hι : Function.Injective ι) (x : M) (r : Semigroup.SchutzenbergerGroup x) :
     ι x * (schutzenbergerGroupMulEquivConjInter ι hι x r : G) =
@@ -815,6 +879,7 @@ theorem mem_rightUnitSubmonoid_inverseHull_iff
     Semigroup.plus_eq_one_of_isRightCancelMul]
   have hx_mem : x ∈ leftIdeal (1 : M) := ⟨x, (mul_one x).symm⟩
   simp only [hx_mem, true_and, Option.mem_def, Option.mem_def.mp hxa, Option.some.injEq, eq_comm]
+
 variable (M) in
 /-- The right-unit submonoid $R_1(\Sigma(M))$ of the inverse hull of a right cancellative monoid
 $M$ coincides with the image of $\theta_{\Sigma} : M \to^* \Sigma(M)$. -/
@@ -822,6 +887,7 @@ theorem rightUnitSubmonoid_inverseHull_eq_mrange :
     Monoid.rightUnitSubmonoid (InverseHull (Semigroup.isLeftAmple_of_isRightCancelMul M)) =
       MonoidHom.mrange (thetaHullMonoidHom (Semigroup.isLeftAmple_of_isRightCancelMul M)) :=
   Submonoid.ext fun _ ↦ mem_rightUnitSubmonoid_inverseHull_iff
+
 variable (M) in
 /-- Canonical monoid isomorphism $M \simeq^* R_1(\Sigma(M))$ between a right cancellative monoid
 $M$ and the right-unit submonoid of its inverse hull $\Sigma(M)$. -/
@@ -836,10 +902,12 @@ noncomputable def mulEquivRightUnitSubmonoidInverseHull :
     ⟨fun _ _ h ↦ thetaHullMonoidHom_injective _ (congrArg Subtype.val h),
       fun ⟨_, hf⟩ ↦ let ⟨a, ha⟩ := mem_rightUnitSubmonoid_inverseHull_iff.mp hf
         ⟨a, Subtype.ext ha⟩⟩
+
 @[simp, grind =] theorem coe_mulEquivRightUnitSubmonoidInverseHull_apply (a : M) :
     ((mulEquivRightUnitSubmonoidInverseHull M a :
         InverseHull (Semigroup.isLeftAmple_of_isRightCancelMul M))) =
       thetaHullMonoidHom (Semigroup.isLeftAmple_of_isRightCancelMul M) a := rfl
+
 @[simp, grind =] theorem thetaHullMonoidHom_mulEquivRightUnitSubmonoidInverseHull_symm
     (f : Monoid.rightUnitSubmonoid
       (InverseHull (Semigroup.isLeftAmple_of_isRightCancelMul M))) :
@@ -865,9 +933,11 @@ def unitsMulEquivRightUnitSubmonoidUnits (M : Type*) [Monoid M] :
   left_inv _ := Units.ext rfl
   right_inv _ := Units.ext (Subtype.ext rfl)
   map_mul' _ _ := Units.ext (Subtype.ext rfl)
+
 @[simp, grind =] theorem coe_unitsMulEquivRightUnitSubmonoidUnits_apply {M : Type*} [Monoid M]
     (u : Mˣ) :
     (((unitsMulEquivRightUnitSubmonoidUnits M u : rightUnitSubmonoid M) : M)) = (u : M) := rfl
+
 @[simp, grind =] theorem coe_unitsMulEquivRightUnitSubmonoidUnits_symm_apply {M : Type*} [Monoid M]
     (v : (rightUnitSubmonoid M)ˣ) :
     ((unitsMulEquivRightUnitSubmonoidUnits M).symm v : M) = (v : rightUnitSubmonoid M).1 := rfl
@@ -885,6 +955,7 @@ theorem subsingleton_leftSchutzenbergerGroup_multiplicative_nat :
   have h1 := Semigroup.subsingleton_schutzenbergerGroup_multiplicative_nat_one.1
   let e := Semigroup.leftSchutzenbergerGroupMulEquivRight (ofAdd (1 : ℕ))
   exact e.injective (h1.elim (e g₁) (e g₂))
+
 /-- On `Multiplicative ℤ`, the left Schützenberger group of `ofAdd 1` is nontrivial (and embeds
 into `(Multiplicative ℤ)ˣ`). -/
 theorem nontrivial_leftSchutzenbergerGroup_multiplicative_int :
@@ -896,6 +967,7 @@ theorem nontrivial_leftSchutzenbergerGroup_multiplicative_int :
   refine ⟨⟨g, 1, fun h ↦ ?_⟩⟩
   rw [h, map_one] at hg
   have h1 : (1 : ℤ) = 0 := congrArg (toAdd ∘ Units.val) hg.symm; omega
+
 /-- On `Multiplicative ℤ`, the unit group is finitely generated and the unit group of the
 right-unit submonoid is nontrivial. -/
 theorem exists_nontrivial_fg_units_rightUnitSubmonoid :
@@ -907,6 +979,7 @@ theorem exists_nontrivial_fg_units_rightUnitSubmonoid :
   let e := unitsMulEquivRightUnitSubmonoidUnits (Multiplicative ℤ)
   refine ⟨⟨e u, e 1, fun h ↦ ?_⟩⟩
   have h1 : (1 : ℤ) = 0 := congrArg (toAdd ∘ Units.val) (e.injective h); omega
+
 /-- On `Multiplicative ℤ` via the identity homomorphism, the conjugate-intersection subgroup in
 `Monoid.schutzenbergerGroupMulEquivConjInter` is nontrivial. -/
 theorem nontrivial_unitsImageSubgroup_inf_conj_int :
@@ -919,6 +992,7 @@ theorem nontrivial_unitsImageSubgroup_inf_conj_int :
   let eL := Semigroup.leftSchutzenbergerGroupMulEquivRight (ofAdd (1 : ℤ))
   obtain ⟨g₁, g₂, hne⟩ := nontrivial_leftSchutzenbergerGroup_multiplicative_int
   exact ⟨⟨e (eL g₁), e (eL g₂), fun h ↦ hne (eL.injective (e.injective h))⟩⟩
+
 /-- Concrete `[Nontrivial]` witness for `LeftAmple.mulEquivRightUnitSubmonoidInverseHull` on
 `Multiplicative ℕ`. -/
 theorem nontrivial_rightUnitSubmonoid_inverseHull_mulNat :
@@ -927,6 +1001,7 @@ theorem nontrivial_rightUnitSubmonoid_inverseHull_mulNat :
   let e := LeftAmple.mulEquivRightUnitSubmonoidInverseHull (Multiplicative ℕ)
   refine ⟨⟨e (ofAdd 0), e (ofAdd 1), fun h ↦ ?_⟩⟩
   have h01 : (0 : ℕ) = 1 := congrArg toAdd (e.injective h); omega
+
 /-- Negative `[Nontrivial]` sharpness witness on `Semigroup.BicyclicMonoid`: `p * q = 1` is a
 unit, yet neither `p` nor `q` is a unit, demonstrating that right (and left) cancellativity is
 essential in `Monoid.isUnit_mul_iff_of_isRightCancelMul` and
@@ -952,6 +1027,7 @@ theorem isUnit_p_mul_q_and_not_isUnit_bicyclic :
             rw [← hu, mul_assoc]
         _ = p := by rw [Units.mul_inv, mul_one]
     exact q_mul_p_ne_one (by rw [← hvu, ← hu, Units.mul_inv])
+
 /-- Negative `[Nontrivial]` witness: `Semigroup.BicyclicMonoid` is neither right cancellative nor
 left cancellative. -/
 theorem not_isRightCancelMul_and_not_isLeftCancelMul_bicyclic :

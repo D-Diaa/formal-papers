@@ -35,6 +35,7 @@ variable {S A : Type*} [Fintype A]
 
 /-- Single-stage Shannon action entropy $H(\pi(\cdot \mid s))$ of policy $\pi$ at state $s$. -/
 def mdpStateEntropy (π : S → PMF A) (s : S) : ℝ := ∑ a : A, Real.negMulLog (π s a).toReal
+
 lemma mdpStateEntropy_def (π : S → PMF A) (s : S) :
     mdpStateEntropy π s = ∑ a : A, Real.negMulLog (π s a).toReal := (rfl)
 
@@ -106,6 +107,7 @@ theorem randPolicyValue_sub (r₁ r₂ : S → A → ℝ) (hγ₀ : 0 ≤ γ) (h
 /-- Expected discounted infinite-horizon cost $V^\pi(\rho) = \sum_s \rho(s) V^\pi_c(s)$. -/
 def mdpCostValue (c : S → A → ℝ) (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) (π : S → PMF A) (ρ : PMF S) : ℝ :=
   ∑ s : S, (ρ s).toReal * randPolicyValue P c hγ₀ hγ₁ π s
+
 lemma mdpCostValue_def (c : S → A → ℝ) (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) (π : S → PMF A) (ρ : PMF S) :
     mdpCostValue P c hγ₀ hγ₁ π ρ =
       ∑ s : S, (ρ s).toReal * randPolicyValue P c hγ₀ hγ₁ π s := (rfl)
@@ -113,6 +115,7 @@ lemma mdpCostValue_def (c : S → A → ℝ) (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 
 /-- Discounted cumulative policy entropy $\mathbb{H}(\rho, \pi)$ starting from $\rho$. -/
 def mdpDiscountedEntropy (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) (π : S → PMF A) (ρ : PMF S) : ℝ :=
   ∑ s : S, (ρ s).toReal * randPolicyValue P (fun s' _ ↦ mdpStateEntropy π s') hγ₀ hγ₁ π s
+
 lemma mdpDiscountedEntropy_def (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) (π : S → PMF A) (ρ : PMF S) :
     mdpDiscountedEntropy P hγ₀ hγ₁ π ρ = ∑ s : S,
       (ρ s).toReal * randPolicyValue P (fun s' _ ↦ mdpStateEntropy π s') hγ₀ hγ₁ π s := (rfl)
@@ -135,6 +138,7 @@ variable (c : S → A → ℝ) (τ : ℝ) (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1)
 \tau\,\mathbb{H}(\rho, \pi)$. -/
 def mdpRegCostValue (π : S → PMF A) (ρ : PMF S) : ℝ :=
   mdpCostValue P c hγ₀ hγ₁ π ρ - τ * mdpDiscountedEntropy P hγ₀ hγ₁ π ρ
+
 lemma mdpRegCostValue_def (π : S → PMF A) (ρ : PMF S) :
     mdpRegCostValue P c τ hγ₀ hγ₁ π ρ =
       mdpCostValue P c hγ₀ hγ₁ π ρ - τ * mdpDiscountedEntropy P hγ₀ hγ₁ π ρ := (rfl)
@@ -142,6 +146,7 @@ lemma mdpRegCostValue_def (π : S → PMF A) (ρ : PMF S) :
 /-- Statewise entropy-regularized discounted cost vector $V^\pi_\tau(s)$. -/
 def mdpRegCostVec (π : S → PMF A) : S → ℝ :=
   randPolicyValue P (fun s' a ↦ c s' a - τ * mdpStateEntropy π s') hγ₀ hγ₁ π
+
 lemma mdpRegCostVec_def (π : S → PMF A) : mdpRegCostVec P c τ hγ₀ hγ₁ π =
     randPolicyValue P (fun s' a ↦ c s' a - τ * mdpStateEntropy π s') hγ₀ hγ₁ π := (rfl)
 
@@ -197,8 +202,10 @@ variable [Fintype A] [Nonempty A]
 /-- Tabular softmax policy $\pi_\theta(a \mid s) = \exp(\theta(s, a)) / \sum_b \exp(\theta(s, b))$
 parameterized by $\theta \in \mathbb{R}^{S \times A}$. -/
 def softmaxPolicy (θ : EuclideanSpace ℝ (S × A)) (s : S) : PMF A := gibbsPMF 1 (fun a ↦ θ (s, a))
+
 lemma softmaxPolicy_def (θ : EuclideanSpace ℝ (S × A)) (s : S) :
     softmaxPolicy θ s = gibbsPMF 1 (fun a ↦ θ (s, a)) := (rfl)
+
 @[grind =]
 lemma softmaxPolicy_apply (θ : EuclideanSpace ℝ (S × A)) (s : S) (a : A) :
     softmaxPolicy θ s a = ENNReal.ofReal (gibbsWeight 1 (fun b ↦ θ (s, b)) a) :=
@@ -245,8 +252,10 @@ end SoftmaxOps
 /-- Logarithmic escort-to-softmax map $\theta_p(w)_{(s, a)} = p \log |w(s, a)|$. -/
 def escortLogits (p : ℝ) (w : EuclideanSpace ℝ (S × A)) : EuclideanSpace ℝ (S × A) :=
   WithLp.toLp 2 fun sa ↦ p * Real.log |w sa|
+
 lemma escortLogits_def (p : ℝ) (w : EuclideanSpace ℝ (S × A)) :
     escortLogits p w = WithLp.toLp 2 fun sa ↦ p * Real.log |w sa| := (rfl)
+
 @[simp, grind =]
 lemma escortLogits_apply (p : ℝ) (w : EuclideanSpace ℝ (S × A)) (sa : S × A) :
     escortLogits p w sa = p * Real.log |w sa| := (rfl)
@@ -264,8 +273,10 @@ theorem toReal_softmaxPolicy_escortLogits [Fintype A] [Nonempty A] (p : ℝ)
 /-- Continuous lift $w_p(\theta)_{(s, a)} = \exp(\theta(s, a) / p)$ into escort parameters. -/
 def escortFromLogits (p : ℝ) (θ : EuclideanSpace ℝ (S × A)) : EuclideanSpace ℝ (S × A) :=
   WithLp.toLp 2 fun sa ↦ Real.exp (θ sa / p)
+
 lemma escortFromLogits_def (p : ℝ) (θ : EuclideanSpace ℝ (S × A)) :
     escortFromLogits p θ = WithLp.toLp 2 fun sa ↦ Real.exp (θ sa / p) := (rfl)
+
 @[simp, grind =]
 lemma escortFromLogits_apply (p : ℝ) (θ : EuclideanSpace ℝ (S × A)) (sa : S × A) :
     escortFromLogits p θ sa = Real.exp (θ sa / p) := (rfl)
@@ -299,8 +310,10 @@ variable {S A : Type*} [Fintype A]
 /-- Per-state arithmetic mean $\bar{\theta}(s) = |A|^{-1} \sum_a \theta(s, a)$ of logits. -/
 def rowMeanLogits (θ : EuclideanSpace ℝ (S × A)) (s : S) : ℝ :=
   (Fintype.card A : ℝ)⁻¹ * ∑ a : A, θ (s, a)
+
 lemma rowMeanLogits_def (θ : EuclideanSpace ℝ (S × A)) :
     rowMeanLogits θ = fun s ↦ (Fintype.card A : ℝ)⁻¹ * ∑ a : A, θ (s, a) := (rfl)
+
 @[simp, grind =]
 lemma rowMeanLogits_apply (θ : EuclideanSpace ℝ (S × A)) (s : S) :
     rowMeanLogits θ s = (Fintype.card A : ℝ)⁻¹ * ∑ a : A, θ (s, a) := (rfl)
@@ -320,8 +333,10 @@ variable [Fintype S]
 /-- Orthogonal row-centering projection $(P_0 \theta)(s, a) = \theta(s, a) - \bar{\theta}(s)$. -/
 def rowCenterLogits : EuclideanSpace ℝ (S × A) →L[ℝ] EuclideanSpace ℝ (S × A) :=
   (rowCenterLogitsLM (S := S) (A := A)).toContinuousLinearMap
+
 lemma rowCenterLogits_def (θ : EuclideanSpace ℝ (S × A)) :
     rowCenterLogits θ = WithLp.toLp 2 fun sa : S × A ↦ θ sa - rowMeanLogits θ sa.1 := (rfl)
+
 @[simp, grind =]
 lemma rowCenterLogits_apply (θ : EuclideanSpace ℝ (S × A)) (sa : S × A) :
     rowCenterLogits θ sa = θ sa - rowMeanLogits θ sa.1 := (rfl)
@@ -501,6 +516,7 @@ $\theta^\star_\tau = P_0\bigl(Q^\star_{\mathrm{rew}} / \tau\bigr)$ for temperatu
 def softmaxOptLogits : EuclideanSpace ℝ (S × A) :=
   rowCenterLogits (WithLp.toLp 2 fun sa ↦
     bellmanActionVal P (-c) γ (softOptValue P (-c) hγ₀ hγ₁ hτ) sa.1 sa.2 / τ)
+
 lemma softmaxOptLogits_def :
     softmaxOptLogits P c hγ₀ hγ₁ hτ = rowCenterLogits (WithLp.toLp 2 fun sa ↦
       bellmanActionVal P (-c) γ (softOptValue P (-c) hγ₀ hγ₁ hτ) sa.1 sa.2 / τ) := (rfl)
@@ -587,6 +603,7 @@ variable (c : S → A → ℝ) {γ : ℝ} (τ : ℝ) (hγ₀ : 0 ≤ γ) (hγ₁
 /-- State-action expected cost-to-go $Q^\pi_\tau(s, a)$ associated with `mdpRegCostVec`. -/
 def mdpRegActionCost (π : S → PMF A) (s : S) (a : A) : ℝ :=
   bellmanActionVal P c γ (mdpRegCostVec P c τ hγ₀ hγ₁ π) s a
+
 lemma mdpRegActionCost_def (π : S → PMF A) (s : S) (a : A) :
     mdpRegActionCost P c τ hγ₀ hγ₁ π s a =
       bellmanActionVal P c γ (mdpRegCostVec P c τ hγ₀ hγ₁ π) s a := (rfl)
@@ -596,6 +613,7 @@ V^\pi_\tau(s)$. -/
 def mdpRegAdvantage (π : S → PMF A) (s : S) (a : A) : ℝ :=
   mdpRegActionCost P c τ hγ₀ hγ₁ π s a + τ * Real.log (π s a).toReal -
     mdpRegCostVec P c τ hγ₀ hγ₁ π s
+
 lemma mdpRegAdvantage_def (π : S → PMF A) (s : S) (a : A) :
     mdpRegAdvantage P c τ hγ₀ hγ₁ π s a = mdpRegActionCost P c τ hγ₀ hγ₁ π s a +
       τ * Real.log (π s a).toReal - mdpRegCostVec P c τ hγ₀ hγ₁ π s := (rfl)
@@ -658,6 +676,7 @@ variable {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) (ρ : PMF S) (π : S �
 /-- Normalized discounted state-visitation $d^\pi_\rho(s) = (1 - \gamma)\,\rho_\pi(s)$. -/
 def mdpStateVisitation (s : S) : ℝ :=
   (1 - γ) * stateOccupancy P hγ₀ hγ₁ (fun s' ↦ (ρ s').toReal) π s
+
 lemma mdpStateVisitation_def (s : S) : mdpStateVisitation P hγ₀ hγ₁ ρ π s =
     (1 - γ) * stateOccupancy P hγ₀ hγ₁ (fun s' ↦ (ρ s').toReal) π s := (rfl)
 
@@ -698,11 +717,13 @@ def softmaxRegGrad (θ : EuclideanSpace ℝ (S × A)) : EuclideanSpace ℝ (S ×
     (1 - γ)⁻¹ * mdpStateVisitation P hγ₀ hγ₁ ρ (softmaxPolicy θ) sa.1 *
       (softmaxPolicy θ sa.1 sa.2).toReal *
       mdpRegAdvantage P c τ hγ₀ hγ₁ (softmaxPolicy θ) sa.1 sa.2
+
 lemma softmaxRegGrad_def (θ : EuclideanSpace ℝ (S × A)) :
     softmaxRegGrad P c τ hγ₀ hγ₁ ρ θ = WithLp.toLp 2 fun sa : S × A ↦
       (1 - γ)⁻¹ * mdpStateVisitation P hγ₀ hγ₁ ρ (softmaxPolicy θ) sa.1 *
         (softmaxPolicy θ sa.1 sa.2).toReal *
         mdpRegAdvantage P c τ hγ₀ hγ₁ (softmaxPolicy θ) sa.1 sa.2 := (rfl)
+
 @[simp, grind =]
 lemma softmaxRegGrad_apply (θ : EuclideanSpace ℝ (S × A)) (sa : S × A) :
     softmaxRegGrad P c τ hγ₀ hγ₁ ρ θ sa =

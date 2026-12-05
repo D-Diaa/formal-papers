@@ -417,6 +417,7 @@ noncomputable def dimensionStateUnimodularEquivDualCone {n : ℕ}
   rw [dimensionStateUnimodularEquivDualCone, Equiv.symm_trans_apply, Equiv.symm_trans_apply,
     DimensionState.congr_symm_apply, unimodularSimplicialOrderAddMonoidIso_symm_toCone,
     dimensionStateSimplicialEquivWeightSeq_symm_apply, unimodularWeightSeqEquivDualCone_symm_zero]
+
 /-- When `0 < n`, every `A_k ∈ GL (Fin n) ℤ` is nonnegative, and `u₀ ∈ ℤ_{>0}^n`,
 `WithCone (unimodularUnionCone A hA)` admits a normalized state via Cantor's theorem. -/
 theorem nonempty_dimensionState_unimodular {n : ℕ} (hn : 0 < n)
@@ -490,6 +491,7 @@ theorem nonempty_dimensionState_unimodular {n : ℕ} (hn : 0 < n)
   rw [Set.mem_iInter] at hw
   exact ⟨(dimensionStateUnimodularEquivDualCone A hA u₀).symm
     ⟨w, mem_unimodularDualConeInter_iff.mpr fun k i ↦ (hw k).1 i, (hw 0).2⟩⟩
+
 /-- Cantor nonemptiness of `{w ∈ K*(A) | ⟨w, u₀⟩ = 1}` for `0 < n`, `A_k ≥ 0`, `u₀ ∈ ℤ_{>0}^n`. -/
 theorem nonempty_dualConeInter_normalized {n : ℕ} (hn : 0 < n)
     {A : ℕ → Matrix.GeneralLinearGroup (Fin n) ℤ} (hA : ∀ k i j, 0 ≤ (A k).1 i j)
@@ -499,6 +501,7 @@ theorem nonempty_dualConeInter_normalized {n : ℕ} (hn : 0 < n)
   obtain ⟨s⟩ := nonempty_dimensionState_unimodular hn hA hu₀
   exact ⟨(dimensionStateUnimodularEquivDualCone A hA u₀ s).1,
     (dimensionStateUnimodularEquivDualCone A hA u₀ s).2⟩
+
 /-- Single-ray characterization of unique normalized states on `WithCone (unimodularUnionCone A hA)`
 with `u₀ ∈ ℤ_{>0}^n`. -/
 theorem existsUnique_dimensionState_unimodular_iff_dualConeInter_eq_ray {n : ℕ}
@@ -549,6 +552,7 @@ theorem existsUnique_dimensionState_unimodular_iff_dualConeInter_eq_ray {n : ℕ
       rw [← hw_u, Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ ↦ by simp [Pi.smul_apply, smul_eq_mul, mul_assoc]
     exact Subtype.ext (congrArg (· • v) (eq_one_div_of_mul_eq_one_left hc))
+
 /-- Single-ray characterization of `Order.stateSpace` subsingleton on `unimodularUnionCone`. -/
 theorem stateSpace_unimodular_subsingleton_iff_dualConeInter_eq_ray {n : ℕ} (hn : 0 < n)
     (A : ℕ → Matrix.GeneralLinearGroup (Fin n) ℤ) (hA : ∀ k i j, 0 ≤ (A k).1 i j)
@@ -563,12 +567,14 @@ theorem stateSpace_unimodular_subsingleton_iff_dualConeInter_eq_ray {n : ℕ} (h
     fun ⟨s, _, huniq⟩ f₁ hf₁ f₂ hf₂ ↦ congrArg Subtype.val
       (E.symm.injective ((huniq (E.symm ⟨f₁, hf₁⟩) rfl).trans
         (huniq (E.symm ⟨f₂, hf₂⟩) rfl).symm))⟩
+
 /-- The symmetric hyperbolic unimodular matrix `((2, 1), (1, 1)) ∈ GL (Fin 2) ℤ`. -/
 def hyperbolicUnimodularMatrix : Matrix.GeneralLinearGroup (Fin 2) ℤ where
   val := Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 0 then 2 else 1
   inv := Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then 2 else -1
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Underlying integer matrix of `Order.hyperbolicUnimodularMatrix`. -/
 @[simp] theorem hyperbolicUnimodularMatrix_val :
     hyperbolicUnimodularMatrix.1 =
@@ -725,6 +731,7 @@ noncomputable def hyperbolicUnimodularWeightSeq :
 @[simp] theorem hyperbolicUnimodularWeightSeq_apply (k : ℕ) :
     hyperbolicUnimodularWeightSeq.1 k =
       ((3 + Real.sqrt 5) / 2)⁻¹ ^ (k + 1) • ![(1 + Real.sqrt 5) / 2, 1] := rfl
+
 /-- The stationary hyperbolic unimodular cone `(ℤ², ⋃_k A^{-k}(ℤ_+²), (1, 1))` admits a unique
 normalized state. -/
 theorem existsUnique_dimensionState_hyperbolicUnimodular :
@@ -736,6 +743,7 @@ theorem existsUnique_dimensionState_hyperbolicUnimodular :
     (fun i ↦ by fin_cases i <;> decide)]
   exact ⟨![(1 + Real.sqrt 5) / 2, 1], fun h0 ↦ by have h1 := congrFun h0 1; norm_num at h1,
     unimodularDualConeInter_hyperbolic_eq_ray⟩
+
 /-- Explicit singleton formula for `Order.stateSpace` of the stationary hyperbolic unimodular cone
 at `u₀ = (1, 1)`. -/
 theorem stateSpace_hyperbolicUnimodular_eq_singleton :

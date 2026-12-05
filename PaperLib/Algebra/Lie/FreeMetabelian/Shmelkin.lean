@@ -73,21 +73,35 @@ section Instances
 variable {R X : Type*} [CommRing R]
 
 instance : Zero (ShmelkinWreath R X) := ⟨⟨0, 0⟩⟩
+
 instance : Inhabited (ShmelkinWreath R X) := ⟨0⟩
+
 instance : Add (ShmelkinWreath R X) := ⟨fun a b ↦ ⟨a.yPart + b.yPart, a.tPart + b.tPart⟩⟩
+
 instance : Neg (ShmelkinWreath R X) := ⟨fun a ↦ ⟨-a.yPart, -a.tPart⟩⟩
+
 instance : Sub (ShmelkinWreath R X) := ⟨fun a b ↦ ⟨a.yPart - b.yPart, a.tPart - b.tPart⟩⟩
+
 instance : SMul R (ShmelkinWreath R X) := ⟨fun r a ↦ ⟨r • a.yPart, r • a.tPart⟩⟩
 
 @[simp] theorem zero_yPart : (0 : ShmelkinWreath R X).yPart = 0 := rfl
+
 @[simp] theorem zero_tPart : (0 : ShmelkinWreath R X).tPart = 0 := rfl
+
 @[simp] theorem add_yPart (a b : ShmelkinWreath R X) : (a + b).yPart = a.yPart + b.yPart := rfl
+
 @[simp] theorem add_tPart (a b : ShmelkinWreath R X) : (a + b).tPart = a.tPart + b.tPart := rfl
+
 @[simp] theorem neg_yPart (a : ShmelkinWreath R X) : (-a).yPart = -a.yPart := rfl
+
 @[simp] theorem neg_tPart (a : ShmelkinWreath R X) : (-a).tPart = -a.tPart := rfl
+
 @[simp] theorem sub_yPart (a b : ShmelkinWreath R X) : (a - b).yPart = a.yPart - b.yPart := rfl
+
 @[simp] theorem sub_tPart (a b : ShmelkinWreath R X) : (a - b).tPart = a.tPart - b.tPart := rfl
+
 @[simp] theorem smul_yPart (r : R) (a : ShmelkinWreath R X) : (r • a).yPart = r • a.yPart := rfl
+
 @[simp] theorem smul_tPart (r : R) (a : ShmelkinWreath R X) : (r • a).tPart = r • a.tPart := rfl
 
 instance : AddCommGroup (ShmelkinWreath R X) where
@@ -200,8 +214,11 @@ def ofT (x : X) : ShmelkinWreath R X := ⟨0, Finsupp.single x 1⟩
 def gen (x : X) : ShmelkinWreath R X := ofY x + ofT x
 
 @[simp] theorem ofY_yPart (x : X) : (ofY x : ShmelkinWreath R X).yPart = Finsupp.single x 1 := rfl
+
 @[simp] theorem ofY_tPart (x : X) : (ofY x : ShmelkinWreath R X).tPart = 0 := rfl
+
 @[simp] theorem ofT_yPart (x : X) : (ofT x : ShmelkinWreath R X).yPart = 0 := rfl
+
 @[simp] theorem ofT_tPart (x : X) : (ofT x : ShmelkinWreath R X).tPart = Finsupp.single x 1 := rfl
 
 @[simp] theorem gen_yPart (x : X) : (gen x : ShmelkinWreath R X).yPart = Finsupp.single x 1 := by

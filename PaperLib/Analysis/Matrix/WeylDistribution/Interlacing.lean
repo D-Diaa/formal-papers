@@ -163,9 +163,12 @@ private lemma abs_sum_lip_sub_le_of_shift {f₁ f₂ τ₁ τ₂ : ℕ → ℝ} 
   exact (abs_add_le _ _).trans (by linarith)
 
 private def realClamp (R₀ t : ℝ) : ℝ := max (-R₀) (min t R₀)
+
 private lemma realClamp_mono (R₀ : ℝ) : Monotone (realClamp R₀) := fun _ _ h ↦
   max_le_max_left (-R₀) (min_le_min_right R₀ h)
+
 private lemma le_realClamp (R₀ t : ℝ) : -R₀ ≤ realClamp R₀ t := le_max_left _ _
+
 private lemma realClamp_le {R₀ : ℝ} (hR₀ : 0 ≤ R₀) (t : ℝ) : realClamp R₀ t ≤ R₀ :=
   max_le (by linarith) (min_le_right _ _)
 

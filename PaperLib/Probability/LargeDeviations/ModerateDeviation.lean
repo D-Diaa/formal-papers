@@ -1245,8 +1245,10 @@ def nonuniformBoolWeights (b : Bool) : ℝ := if b then 1 / 3 else 2 / 3
 /-- Definitional expansion of `nonuniformBoolWeights`. -/
 theorem nonuniformBoolWeights_def (b : Bool) :
     nonuniformBoolWeights b = if b then 1 / 3 else 2 / 3 := rfl
+
 /-- Evaluation of `nonuniformBoolWeights` on `true`. -/
 @[simp] theorem nonuniformBoolWeights_true : nonuniformBoolWeights true = 1 / 3 := rfl
+
 /-- Evaluation of `nonuniformBoolWeights` on `false`. -/
 @[simp] theorem nonuniformBoolWeights_false : nonuniformBoolWeights false = 2 / 3 := rfl
 

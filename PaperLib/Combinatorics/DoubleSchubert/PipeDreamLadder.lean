@@ -277,11 +277,13 @@ def LadderStep {n : ℕ} (D₁ D₂ : PipeDream n) (k : ℕ) : Prop :=
 
 /-- A simple ladder move (ladder move of order $0$). -/
 def SimpleLadderStep {n : ℕ} (D₁ D₂ : PipeDream n) : Prop := LadderStep D₁ D₂ 0
+
 theorem simpleLadderStep_def {n : ℕ} (D₁ D₂ : PipeDream n) :
     SimpleLadderStep D₁ D₂ ↔ LadderStep D₁ D₂ 0 := Iff.rfl
 
 /-- A ladder move of arbitrary order $k \ge 0$. -/
 def LadderMove {n : ℕ} (D₁ D₂ : PipeDream n) : Prop := ∃ k, LadderStep D₁ D₂ k
+
 @[simp, grind =] theorem ladderMove_iff {n : ℕ} {D₁ D₂ : PipeDream n} :
     LadderMove D₁ D₂ ↔ ∃ k, LadderStep D₁ D₂ k := Iff.rfl
 

@@ -96,22 +96,28 @@ theorem isScatterLoss_iff (ρ : ℝ → ℝ) :
 
 /-- The Gaussian scatter loss function `ρ_Gauss(t) = t`. -/
 def gaussScatterLoss (t : ℝ) : ℝ := t
+
 /-- Definitional equation for `ProbabilityTheory.gaussScatterLoss`. -/
 theorem gaussScatterLoss_def : gaussScatterLoss = fun t ↦ t := by rfl
+
 /-- Evaluation of `ProbabilityTheory.gaussScatterLoss`. -/
 @[simp, grind =] theorem gaussScatterLoss_apply (t : ℝ) : gaussScatterLoss t = t := by rfl
 
 /-- The Gaussian scatter weight function `u_Gauss(t) = 1`. -/
 def gaussScatterWeight (_t : ℝ) : ℝ := 1
+
 /-- Definitional equation for `ProbabilityTheory.gaussScatterWeight`. -/
 theorem gaussScatterWeight_def : gaussScatterWeight = fun _ ↦ 1 := by rfl
+
 /-- Evaluation of `ProbabilityTheory.gaussScatterWeight`. -/
 @[simp, grind =] theorem gaussScatterWeight_apply (t : ℝ) : gaussScatterWeight t = 1 := by rfl
 
 /-- The Gaussian `ψ`-function `ψ_Gauss(t) = t * u_Gauss(t) = t`. -/
 def gaussScatterPsi (t : ℝ) : ℝ := t
+
 /-- Definitional equation for `ProbabilityTheory.gaussScatterPsi`. -/
 theorem gaussScatterPsi_def : gaussScatterPsi = fun t ↦ t := by rfl
+
 /-- Evaluation of `ProbabilityTheory.gaussScatterPsi`. -/
 @[simp, grind =] theorem gaussScatterPsi_apply (t : ℝ) : gaussScatterPsi t = t := by rfl
 
@@ -140,13 +146,16 @@ theorem gaussScatterWeight_bdd : ∀ t : ℝ, 0 ≤ t → |gaussScatterWeight t|
 `t` for `t ≤ c ^ 2` and `c ^ 2 * (Real.log (t / c ^ 2) + 1)` for `t > c ^ 2`. -/
 def huberScatterLoss (c t : ℝ) : ℝ :=
   if t ≤ c ^ 2 then t else c ^ 2 * (Real.log (t / c ^ 2) + 1)
+
 /-- Definitional equation for `ProbabilityTheory.huberScatterLoss`. -/
 theorem huberScatterLoss_def (c t : ℝ) :
     huberScatterLoss c t =
       if t ≤ c ^ 2 then t else c ^ 2 * (Real.log (t / c ^ 2) + 1) := by rfl
+
 /-- Evaluation of `huberScatterLoss` on the quadratic region `t ≤ c ^ 2`. -/
 @[simp] theorem huberScatterLoss_of_le {c t : ℝ} (h : t ≤ c ^ 2) :
     huberScatterLoss c t = t := by simp [huberScatterLoss_def, h]
+
 /-- Evaluation of `huberScatterLoss` on the logarithmic tail `c ^ 2 < t`. -/
 @[simp] theorem huberScatterLoss_of_gt {c t : ℝ} (h : c ^ 2 < t) :
     huberScatterLoss c t = c ^ 2 * (Real.log (t / c ^ 2) + 1) := by
@@ -154,12 +163,15 @@ theorem huberScatterLoss_def (c t : ℝ) :
 
 /-- The Huber scatter weight function: `1` for `t ≤ c ^ 2` and `c ^ 2 / t` for `t > c ^ 2`. -/
 def huberScatterWeight (c t : ℝ) : ℝ := if t ≤ c ^ 2 then 1 else c ^ 2 / t
+
 /-- Definitional equation for `ProbabilityTheory.huberScatterWeight`. -/
 theorem huberScatterWeight_def (c t : ℝ) :
     huberScatterWeight c t = if t ≤ c ^ 2 then 1 else c ^ 2 / t := by rfl
+
 /-- Evaluation of `huberScatterWeight` on `t ≤ c ^ 2`. -/
 @[simp] theorem huberScatterWeight_of_le {c t : ℝ} (h : t ≤ c ^ 2) :
     huberScatterWeight c t = 1 := by simp [huberScatterWeight_def, h]
+
 /-- Evaluation of `huberScatterWeight` on `c ^ 2 < t`. -/
 @[simp] theorem huberScatterWeight_of_gt {c t : ℝ} (h : c ^ 2 < t) :
     huberScatterWeight c t = c ^ 2 / t := by simp [huberScatterWeight_def, h.not_ge]
@@ -327,27 +339,33 @@ theorem huberScatterWeight_bdd {c : ℝ} (hc : 0 < c) :
 /-- The multivariate-$t$ (MVT) scatter loss with dimension `N` and degrees of freedom `ν`:
 `((ν + 2 * N) / 2) * Real.log (ν + 2 * t)`. -/
 def mvtScatterLoss (N : ℕ) (ν t : ℝ) : ℝ := ((ν + 2 * N) / 2) * Real.log (ν + 2 * t)
+
 /-- Definitional equation for `ProbabilityTheory.mvtScatterLoss`. -/
 theorem mvtScatterLoss_def (N : ℕ) (ν t : ℝ) :
     mvtScatterLoss N ν t = ((ν + 2 * N) / 2) * Real.log (ν + 2 * t) := by rfl
+
 /-- Evaluation of `ProbabilityTheory.mvtScatterLoss`. -/
 @[simp, grind =] theorem mvtScatterLoss_apply (N : ℕ) (ν t : ℝ) :
     mvtScatterLoss N ν t = ((ν + 2 * N) / 2) * Real.log (ν + 2 * t) := by rfl
 
 /-- The MVT scatter weight function `u_MVT(t; ν) = (ν + 2 * N) / (ν + 2 * t)`. -/
 def mvtScatterWeight (N : ℕ) (ν t : ℝ) : ℝ := (ν + 2 * N) / (ν + 2 * t)
+
 /-- Definitional equation for `ProbabilityTheory.mvtScatterWeight`. -/
 theorem mvtScatterWeight_def (N : ℕ) (ν t : ℝ) :
     mvtScatterWeight N ν t = (ν + 2 * N) / (ν + 2 * t) := by rfl
+
 /-- Evaluation of `ProbabilityTheory.mvtScatterWeight`. -/
 @[simp, grind =] theorem mvtScatterWeight_apply (N : ℕ) (ν t : ℝ) :
     mvtScatterWeight N ν t = (ν + 2 * N) / (ν + 2 * t) := by rfl
 
 /-- The MVT `ψ`-function `ψ_MVT(t; ν) = t * ((ν + 2 * N) / (ν + 2 * t))`. -/
 def mvtScatterPsi (N : ℕ) (ν t : ℝ) : ℝ := t * ((ν + 2 * N) / (ν + 2 * t))
+
 /-- Definitional equation for `ProbabilityTheory.mvtScatterPsi`. -/
 theorem mvtScatterPsi_def (N : ℕ) (ν t : ℝ) :
     mvtScatterPsi N ν t = t * ((ν + 2 * N) / (ν + 2 * t)) := by rfl
+
 /-- Evaluation of `ProbabilityTheory.mvtScatterPsi`. -/
 @[simp, grind =] theorem mvtScatterPsi_apply (N : ℕ) (ν t : ℝ) :
     mvtScatterPsi N ν t = t * ((ν + 2 * N) / (ν + 2 * t)) := by rfl
@@ -437,25 +455,31 @@ theorem mvtScatterWeight_bdd (N : ℕ) {ν : ℝ} (hν : 0 < ν) (t : ℝ) (ht :
 
 /-- The Tyler scatter loss function `ρ_Tyler(t) = N * Real.log t`. -/
 def tylerScatterLoss (N : ℕ) (t : ℝ) : ℝ := (N : ℝ) * Real.log t
+
 /-- Definitional equation for `ProbabilityTheory.tylerScatterLoss`. -/
 theorem tylerScatterLoss_def (N : ℕ) (t : ℝ) :
     tylerScatterLoss N t = (N : ℝ) * Real.log t := by rfl
+
 /-- Evaluation of `ProbabilityTheory.tylerScatterLoss`. -/
 @[simp, grind =] theorem tylerScatterLoss_apply (N : ℕ) (t : ℝ) :
     tylerScatterLoss N t = (N : ℝ) * Real.log t := by rfl
 
 /-- The Tyler scatter weight function `u_Tyler(t) = N / t`. -/
 def tylerScatterWeight (N : ℕ) (t : ℝ) : ℝ := (N : ℝ) / t
+
 /-- Definitional equation for `ProbabilityTheory.tylerScatterWeight`. -/
 theorem tylerScatterWeight_def (N : ℕ) (t : ℝ) : tylerScatterWeight N t = (N : ℝ) / t := by rfl
+
 /-- Evaluation of `ProbabilityTheory.tylerScatterWeight`. -/
 @[simp, grind =] theorem tylerScatterWeight_apply (N : ℕ) (t : ℝ) :
     tylerScatterWeight N t = (N : ℝ) / t := by rfl
 
 /-- The Tyler `ψ`-function `ψ_Tyler(t) = N`. -/
 def tylerScatterPsi (N : ℕ) (_t : ℝ) : ℝ := (N : ℝ)
+
 /-- Definitional equation for `ProbabilityTheory.tylerScatterPsi`. -/
 theorem tylerScatterPsi_def (N : ℕ) (t : ℝ) : tylerScatterPsi N t = (N : ℝ) := by rfl
+
 /-- Evaluation of `ProbabilityTheory.tylerScatterPsi`. -/
 @[simp, grind =] theorem tylerScatterPsi_apply (N : ℕ) (t : ℝ) :
     tylerScatterPsi N t = (N : ℝ) := by rfl

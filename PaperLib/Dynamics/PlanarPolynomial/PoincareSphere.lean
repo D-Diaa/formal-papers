@@ -120,15 +120,19 @@ section SphereGeometry
 
 @[simp] theorem poincareNorthLift_zero (p : ℝ × ℝ) :
     poincareNorthLift p 0 = p.1 / Real.sqrt (p.1 ^ 2 + p.2 ^ 2 + 1) := rfl
+
 @[simp] theorem poincareNorthLift_one (p : ℝ × ℝ) :
     poincareNorthLift p 1 = p.2 / Real.sqrt (p.1 ^ 2 + p.2 ^ 2 + 1) := rfl
+
 @[simp] theorem poincareNorthLift_two (p : ℝ × ℝ) :
     poincareNorthLift p 2 = 1 / Real.sqrt (p.1 ^ 2 + p.2 ^ 2 + 1) := rfl
 
 @[simp] theorem poincareSouthLift_zero (p : ℝ × ℝ) :
     poincareSouthLift p 0 = -p.1 / Real.sqrt (p.1 ^ 2 + p.2 ^ 2 + 1) := rfl
+
 @[simp] theorem poincareSouthLift_one (p : ℝ × ℝ) :
     poincareSouthLift p 1 = -p.2 / Real.sqrt (p.1 ^ 2 + p.2 ^ 2 + 1) := rfl
+
 @[simp] theorem poincareSouthLift_two (p : ℝ × ℝ) :
     poincareSouthLift p 2 = -1 / Real.sqrt (p.1 ^ 2 + p.2 ^ 2 + 1) := rfl
 

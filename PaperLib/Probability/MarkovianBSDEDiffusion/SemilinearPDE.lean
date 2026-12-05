@@ -61,12 +61,14 @@ noncomputable def bsdeVolGrad (σ u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ := 
 
 /-- Definitional equality for `bsdeVolGrad`. -/
 lemma bsdeVolGrad_def (σ u : ℝ → ℝ → ℝ) : bsdeVolGrad σ u = fun t x ↦ σ t x * deriv (u t) x := rfl
+
 /-- Pointwise evaluation of `bsdeVolGrad` at $(t, x)$. -/
 @[simp, grind =] lemma bsdeVolGrad_apply (σ u : ℝ → ℝ → ℝ) (t x : ℝ) :
     bsdeVolGrad σ u t x = σ t x * deriv (u t) x := rfl
 
 /-- Zero volatility yields identically zero BSDE volatility gradient. -/
 @[simp] lemma bsdeVolGrad_zero_left (u : ℝ → ℝ → ℝ) : bsdeVolGrad 0 u = 0 := by ext t x; simp
+
 /-- The zero profile has identically zero BSDE volatility gradient. -/
 @[simp] lemma bsdeVolGrad_zero_right (σ : ℝ → ℝ → ℝ) : bsdeVolGrad σ 0 = 0 := by
   have hd : deriv (0 : ℝ → ℝ) = 0 := funext fun _ ↦ deriv_const _ (0 : ℝ)
@@ -127,6 +129,7 @@ lemma bsdeSemilinearResidual_def (b σ : ℝ → ℝ → ℝ) (g : ℝ → ℝ �
     bsdeSemilinearResidual b σ g u = fun t x ↦
       deriv (fun s ↦ u s x) t + itoGenerator (b t) (σ t) (u t) x +
         g t x (u t x) (bsdeVolGrad σ u t x) := rfl
+
 /-- Pointwise evaluation of `bsdeSemilinearResidual` at $(t, x)$. -/
 @[simp, grind =] lemma bsdeSemilinearResidual_apply (b σ : ℝ → ℝ → ℝ) (g : ℝ → ℝ → ℝ → ℝ → ℝ)
     (u : ℝ → ℝ → ℝ) (t x : ℝ) :
@@ -158,6 +161,7 @@ def SolvesBSDESemilinearAt (b σ : ℝ → ℝ → ℝ) (g : ℝ → ℝ → ℝ
 /-- Definitional equality for `SolvesBSDESemilinearAt`. -/
 lemma solvesBSDESemilinearAt_def (b σ : ℝ → ℝ → ℝ) (g : ℝ → ℝ → ℝ → ℝ → ℝ) (u : ℝ → ℝ → ℝ)
     (t x : ℝ) : SolvesBSDESemilinearAt b σ g u t x = (bsdeSemilinearResidual b σ g u t x = 0) := rfl
+
 /-- Pointwise characterization of `SolvesBSDESemilinearAt`. -/
 @[simp, grind =] lemma solvesBSDESemilinearAt_iff {b σ : ℝ → ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ → ℝ}
     {u : ℝ → ℝ → ℝ} {t x : ℝ} :
@@ -184,6 +188,7 @@ lemma isClassicalBSDESolution_def (b σ : ℝ → ℝ → ℝ) (g : ℝ → ℝ 
       (∀ ⦃t⦄, t ∈ Ioo 0 T → ∀ x, DifferentiableAt ℝ (fun s ↦ u s x) t) ∧
       (∀ ⦃t⦄, t ∈ Ioo 0 T → ∀ x, bsdeSemilinearResidual b σ g u t x = 0) ∧
       (∀ x, u T x = Φ x)) := rfl
+
 /-- Characterization of `IsClassicalBSDESolution`. -/
 @[simp, grind =] lemma isClassicalBSDESolution_iff {b σ : ℝ → ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ → ℝ}
     {Φ : ℝ → ℝ} {T : ℝ} {u : ℝ → ℝ → ℝ} :
@@ -213,6 +218,7 @@ lemma isClassicalBSDESubsolution_def (b σ : ℝ → ℝ → ℝ) (g : ℝ → �
       (∀ ⦃t⦄, t ∈ Ioo 0 T → ∀ x, DifferentiableAt ℝ (fun s ↦ u s x) t) ∧
       (∀ ⦃t⦄, t ∈ Ioo 0 T → ∀ x, 0 ≤ bsdeSemilinearResidual b σ g u t x) ∧
       (∀ x, u T x ≤ Φ x)) := rfl
+
 /-- Characterization of `IsClassicalBSDESubsolution`. -/
 @[simp, grind =] lemma isClassicalBSDESubsolution_iff {b σ : ℝ → ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ → ℝ}
     {Φ : ℝ → ℝ} {T : ℝ} {u : ℝ → ℝ → ℝ} :
@@ -242,6 +248,7 @@ lemma isClassicalBSDESupersolution_def (b σ : ℝ → ℝ → ℝ) (g : ℝ →
       (∀ ⦃t⦄, t ∈ Ioo 0 T → ∀ x, DifferentiableAt ℝ (fun s ↦ u s x) t) ∧
       (∀ ⦃t⦄, t ∈ Ioo 0 T → ∀ x, bsdeSemilinearResidual b σ g u t x ≤ 0) ∧
       (∀ x, Φ x ≤ u T x)) := rfl
+
 /-- Characterization of `IsClassicalBSDESupersolution`. -/
 @[simp, grind =] lemma isClassicalBSDESupersolution_iff {b σ : ℝ → ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ → ℝ}
     {Φ : ℝ → ℝ} {T : ℝ} {u : ℝ → ℝ → ℝ} :
@@ -258,21 +265,27 @@ variable {b σ : ℝ → ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ → ℝ} 
 
 /-- The maturity horizon $T$ is strictly positive. -/
 lemma horizon_pos (h : IsClassicalBSDESolution b σ g Φ T u) : 0 < T := h.1
+
 /-- Joint continuity of $u$ on $[0, T] \times \mathbb{R}$. -/
 lemma continuousOn (h : IsClassicalBSDESolution b σ g Φ T u) :
     ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ) := h.2.1
+
 /-- Spatial $C^2$ regularity of $u(t, \cdot)$ for $t \in (0, T)$. -/
 lemma contDiffAt_space (h : IsClassicalBSDESolution b σ g Φ T u) ⦃t : ℝ⦄ (ht : t ∈ Ioo 0 T)
     (x : ℝ) : ContDiffAt ℝ 2 (u t) x := h.2.2.1 ht x
+
 /-- Temporal differentiability of $s \mapsto u(s, x)$ at $t \in (0, T)$. -/
 lemma differentiableAt_time (h : IsClassicalBSDESolution b σ g Φ T u) ⦃t : ℝ⦄ (ht : t ∈ Ioo 0 T)
     (x : ℝ) : DifferentiableAt ℝ (fun s ↦ u s x) t := h.2.2.2.1 ht x
+
 /-- Vanishing of the semilinear BSDE residual on $(0, T) \times \mathbb{R}$. -/
 lemma residual_eq_zero (h : IsClassicalBSDESolution b σ g Φ T u) ⦃t : ℝ⦄ (ht : t ∈ Ioo 0 T)
     (x : ℝ) : bsdeSemilinearResidual b σ g u t x = 0 := h.2.2.2.2.1 ht x
+
 /-- Pointwise semilinear PDE satisfaction on $(0, T) \times \mathbb{R}$. -/
 lemma solvesAt (h : IsClassicalBSDESolution b σ g Φ T u) ⦃t : ℝ⦄ (ht : t ∈ Ioo 0 T)
     (x : ℝ) : SolvesBSDESemilinearAt b σ g u t x := h.residual_eq_zero ht x
+
 /-- Terminal trace condition $u(T, x) = \Phi(x)$ for all $x \in \mathbb{R}$. -/
 lemma terminal_eq (h : IsClassicalBSDESolution b σ g Φ T u) (x : ℝ) : u T x = Φ x := h.2.2.2.2.2 x
 
@@ -296,18 +309,23 @@ variable {b σ : ℝ → ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ → ℝ} 
 
 /-- The maturity horizon $T$ is strictly positive. -/
 lemma horizon_pos (h : IsClassicalBSDESubsolution b σ g Φ T u) : 0 < T := h.1
+
 /-- Joint continuity of the subsolution $u$ on $[0, T] \times \mathbb{R}$. -/
 lemma continuousOn (h : IsClassicalBSDESubsolution b σ g Φ T u) :
     ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ) := h.2.1
+
 /-- Spatial $C^2$ regularity of $u(t, \cdot)$ for $t \in (0, T)$. -/
 lemma contDiffAt_space (h : IsClassicalBSDESubsolution b σ g Φ T u) ⦃t : ℝ⦄ (ht : t ∈ Ioo 0 T)
     (x : ℝ) : ContDiffAt ℝ 2 (u t) x := h.2.2.1 ht x
+
 /-- Temporal differentiability of $s \mapsto u(s, x)$ at $t \in (0, T)$. -/
 lemma differentiableAt_time (h : IsClassicalBSDESubsolution b σ g Φ T u) ⦃t : ℝ⦄ (ht : t ∈ Ioo 0 T)
     (x : ℝ) : DifferentiableAt ℝ (fun s ↦ u s x) t := h.2.2.2.1 ht x
+
 /-- Nonnegativity of the semilinear BSDE residual on $(0, T) \times \mathbb{R}$. -/
 lemma residual_nonneg (h : IsClassicalBSDESubsolution b σ g Φ T u) ⦃t : ℝ⦄ (ht : t ∈ Ioo 0 T)
     (x : ℝ) : 0 ≤ bsdeSemilinearResidual b σ g u t x := h.2.2.2.2.1 ht x
+
 /-- Terminal subsolution inequality $u(T, x) \le \Phi(x)$ for all $x \in \mathbb{R}$. -/
 lemma terminal_le (h : IsClassicalBSDESubsolution b σ g Φ T u) (x : ℝ) : u T x ≤ Φ x :=
   h.2.2.2.2.2 x
@@ -320,18 +338,23 @@ variable {b σ : ℝ → ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ → ℝ} 
 
 /-- The maturity horizon $T$ is strictly positive. -/
 lemma horizon_pos (h : IsClassicalBSDESupersolution b σ g Φ T u) : 0 < T := h.1
+
 /-- Joint continuity of the supersolution $u$ on $[0, T] \times \mathbb{R}$. -/
 lemma continuousOn (h : IsClassicalBSDESupersolution b σ g Φ T u) :
     ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ) := h.2.1
+
 /-- Spatial $C^2$ regularity of $u(t, \cdot)$ for $t \in (0, T)$. -/
 lemma contDiffAt_space (h : IsClassicalBSDESupersolution b σ g Φ T u) ⦃t : ℝ⦄ (ht : t ∈ Ioo 0 T)
     (x : ℝ) : ContDiffAt ℝ 2 (u t) x := h.2.2.1 ht x
+
 /-- Temporal differentiability of $s \mapsto u(s, x)$ at $t \in (0, T)$. -/
 lemma differentiableAt_time (h : IsClassicalBSDESupersolution b σ g Φ T u) ⦃t : ℝ⦄
     (ht : t ∈ Ioo 0 T) (x : ℝ) : DifferentiableAt ℝ (fun s ↦ u s x) t := h.2.2.2.1 ht x
+
 /-- Nonpositivity of the semilinear BSDE residual on $(0, T) \times \mathbb{R}$. -/
 lemma residual_nonpos (h : IsClassicalBSDESupersolution b σ g Φ T u) ⦃t : ℝ⦄ (ht : t ∈ Ioo 0 T)
     (x : ℝ) : bsdeSemilinearResidual b σ g u t x ≤ 0 := h.2.2.2.2.1 ht x
+
 /-- Terminal supersolution inequality $\Phi(x) \le u(T, x)$ for all $x \in \mathbb{R}$. -/
 lemma terminal_ge (h : IsClassicalBSDESupersolution b σ g Φ T u) (x : ℝ) : Φ x ≤ u T x :=
   h.2.2.2.2.2 x
@@ -369,6 +392,7 @@ noncomputable def bsdeDiscountProfile (ρ T : ℝ) (u : ℝ → ℝ → ℝ) (t 
 /-- Definitional equality for `bsdeDiscountProfile`. -/
 lemma bsdeDiscountProfile_def (ρ T : ℝ) (u : ℝ → ℝ → ℝ) :
     bsdeDiscountProfile ρ T u = fun t x ↦ Real.exp (-ρ * (T - t)) * u t x := rfl
+
 /-- Pointwise evaluation of `bsdeDiscountProfile` at $(t, x)$. -/
 @[simp, grind =] lemma bsdeDiscountProfile_apply (ρ T : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
     bsdeDiscountProfile ρ T u t x = Real.exp (-ρ * (T - t)) * u t x := rfl
@@ -376,6 +400,7 @@ lemma bsdeDiscountProfile_def (ρ T : ℝ) (u : ℝ → ℝ → ℝ) :
 /-- Zero discount rate leaves a BSDE profile unchanged. -/
 @[simp] lemma bsdeDiscountProfile_zero_rate (T : ℝ) (u : ℝ → ℝ → ℝ) :
     bsdeDiscountProfile 0 T u = u := by ext t x; simp
+
 /-- At maturity $t = T$, exponential discounting leaves the profile value unchanged. -/
 lemma bsdeDiscountProfile_at_maturity (ρ T : ℝ) (u : ℝ → ℝ → ℝ) (x : ℝ) :
     bsdeDiscountProfile ρ T u T x = u T x := by simp
@@ -399,6 +424,7 @@ noncomputable def bsdeDiscountDriver (ρ T : ℝ) (g : ℝ → ℝ → ℝ → �
 lemma bsdeDiscountDriver_def (ρ T : ℝ) (g : ℝ → ℝ → ℝ → ℝ → ℝ) :
     bsdeDiscountDriver ρ T g = fun t x y z ↦ Real.exp (-ρ * (T - t)) *
       g t x (Real.exp (ρ * (T - t)) * y) (Real.exp (ρ * (T - t)) * z) - ρ * y := rfl
+
 /-- Pointwise evaluation of `bsdeDiscountDriver` at $(t, x, y, z)$. -/
 @[simp, grind =] lemma bsdeDiscountDriver_apply (ρ T : ℝ) (g : ℝ → ℝ → ℝ → ℝ → ℝ) (t x y z : ℝ) :
     bsdeDiscountDriver ρ T g t x y z = Real.exp (-ρ * (T - t)) *
@@ -701,6 +727,7 @@ noncomputable def quadraticBSDEDriver (θ : ℝ) (c : ℝ → ℝ → ℝ) (t x 
 /-- Definitional equality for `quadraticBSDEDriver`. -/
 lemma quadraticBSDEDriver_def (θ : ℝ) (c : ℝ → ℝ → ℝ) :
     quadraticBSDEDriver θ c = fun t x _ z ↦ c t x + (θ / 2) * z ^ 2 := rfl
+
 /-- Pointwise evaluation of `quadraticBSDEDriver` at $(t, x, y, z)$. -/
 @[simp, grind =] lemma quadraticBSDEDriver_apply (θ : ℝ) (c : ℝ → ℝ → ℝ) (t x y z : ℝ) :
     quadraticBSDEDriver θ c t x y z = c t x + (θ / 2) * z ^ 2 := rfl
@@ -717,6 +744,7 @@ def kobylanskiLinearDriver (θ : ℝ) (c : ℝ → ℝ → ℝ) (t x v : ℝ) : 
 /-- Definitional equality for `kobylanskiLinearDriver`. -/
 lemma kobylanskiLinearDriver_def (θ : ℝ) (c : ℝ → ℝ → ℝ) :
     kobylanskiLinearDriver θ c = fun t x v _ ↦ θ * c t x * v := rfl
+
 /-- Pointwise evaluation of `kobylanskiLinearDriver` at $(t, x, v, w)$. -/
 @[simp, grind =] lemma kobylanskiLinearDriver_apply (θ : ℝ) (c : ℝ → ℝ → ℝ) (t x v w : ℝ) :
     kobylanskiLinearDriver θ c t x v w = θ * c t x * v := rfl
@@ -733,6 +761,7 @@ noncomputable def kobylanskiExpTransform (θ : ℝ) (u : ℝ → ℝ → ℝ) (t
 /-- Definitional equality for `kobylanskiExpTransform`. -/
 lemma kobylanskiExpTransform_def (θ : ℝ) (u : ℝ → ℝ → ℝ) :
     kobylanskiExpTransform θ u = fun t x ↦ Real.exp (θ * u t x) := rfl
+
 /-- Pointwise evaluation of `kobylanskiExpTransform` at $(t, x)$. -/
 @[simp, grind =] lemma kobylanskiExpTransform_apply (θ : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
     kobylanskiExpTransform θ u t x = Real.exp (θ * u t x) := rfl
@@ -749,6 +778,7 @@ noncomputable def kobylanskiLogTransform (θ : ℝ) (v : ℝ → ℝ → ℝ) (t
 /-- Definitional equality for `kobylanskiLogTransform`. -/
 lemma kobylanskiLogTransform_def (θ : ℝ) (v : ℝ → ℝ → ℝ) :
     kobylanskiLogTransform θ v = fun t x ↦ θ⁻¹ * Real.log (v t x) := rfl
+
 /-- Pointwise evaluation of `kobylanskiLogTransform` at $(t, x)$. -/
 @[simp, grind =] lemma kobylanskiLogTransform_apply (θ : ℝ) (v : ℝ → ℝ → ℝ) (t x : ℝ) :
     kobylanskiLogTransform θ v t x = θ⁻¹ * Real.log (v t x) := rfl
@@ -768,6 +798,7 @@ $\mathcal{L}_\theta(\mathcal{E}_\theta(u)) = u$ for every space-time profile $u$
     (u : ℝ → ℝ → ℝ) : kobylanskiLogTransform θ (kobylanskiExpTransform θ u) = u := by
   ext t x; rw [kobylanskiLogTransform_apply, kobylanskiExpTransform_apply, Real.log_exp,
     inv_mul_cancel_left₀ hθ]
+
 /-- Pointwise left-inverse law $\mathcal{L}_\theta(\mathcal{E}_\theta(u))(t, x) = u(t, x)$ for
 $\theta \ne 0$. -/
 @[grind =] lemma kobylanskiLogTransform_kobylanskiExpTransform_apply {θ : ℝ} (hθ : θ ≠ 0)
@@ -938,6 +969,7 @@ noncomputable def quadraticBSDEAffineWave (b₀ σ₀ c₀ θ α γ₀ T t x : �
 lemma quadraticBSDEAffineWave_def (b₀ σ₀ c₀ θ α γ₀ T : ℝ) :
     quadraticBSDEAffineWave b₀ σ₀ c₀ θ α γ₀ T = fun t x ↦
       γ₀ + α * x + (α * b₀ + c₀ + (θ / 2) * α ^ 2 * σ₀ ^ 2) * (T - t) := rfl
+
 /-- Pointwise evaluation of `quadraticBSDEAffineWave` at $(t, x)$. -/
 @[simp, grind =] lemma quadraticBSDEAffineWave_apply (b₀ σ₀ c₀ θ α γ₀ T t x : ℝ) :
     quadraticBSDEAffineWave b₀ σ₀ c₀ θ α γ₀ T t x =

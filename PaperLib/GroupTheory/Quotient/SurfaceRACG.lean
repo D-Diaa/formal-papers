@@ -45,6 +45,7 @@ noncomputable def racgCongr (e : Γ ≃g Δ) :
     (Δ.racgLift (fun w ↦ Γ.racgSimple (e.symm w)) (fun w ↦ Γ.racgSimple_mul_self (e.symm w))
       fun h ↦ Γ.commute_racgSimple_of_adj (e.symm.map_adj_iff.mpr h))
     (Γ.racg_hom_ext fun v ↦ by simp) (Δ.racg_hom_ext fun w ↦ by simp)
+
 /-- Definitional unfolding of `SimpleGraph.racgCongr`. -/
 theorem racgCongr_def (e : Γ ≃g Δ) : racgCongr e = MonoidHom.toMulEquiv
     (Γ.racgLift (fun v ↦ Δ.racgSimple (e v)) (fun v ↦ Δ.racgSimple_mul_self (e v))
@@ -52,18 +53,22 @@ theorem racgCongr_def (e : Γ ≃g Δ) : racgCongr e = MonoidHom.toMulEquiv
     (Δ.racgLift (fun w ↦ Γ.racgSimple (e.symm w)) (fun w ↦ Γ.racgSimple_mul_self (e.symm w))
       fun h ↦ Γ.commute_racgSimple_of_adj (e.symm.map_adj_iff.mpr h))
     (Γ.racg_hom_ext fun v ↦ by simp) (Δ.racg_hom_ext fun w ↦ by simp) := by rfl
+
 /-- Evaluating `SimpleGraph.racgCongr e` on a Coxeter generator `Γ.racgSimple v`. -/
 @[simp, grind =] theorem racgCongr_racgSimple (e : Γ ≃g Δ) (v : V) :
     racgCongr e (Γ.racgSimple v) = Δ.racgSimple (e v) := by
   exact Γ.racgLift_racgSimple _ _ (fun h ↦ Δ.commute_racgSimple_of_adj (e.map_adj_iff.mpr h)) v
+
 /-- Evaluating `(SimpleGraph.racgCongr e).symm` on a Coxeter generator `Δ.racgSimple w`. -/
 @[simp, grind =] theorem racgCongr_symm_racgSimple (e : Γ ≃g Δ) (w : W) :
     (racgCongr e).symm (Δ.racgSimple w) = Γ.racgSimple (e.symm w) := by
   exact Δ.racgLift_racgSimple _ _ (fun h ↦ Γ.commute_racgSimple_of_adj (e.symm.map_adj_iff.mpr h)) w
+
 /-- The identity graph isomorphism induces the identity automorphism on `W(Γ)`. -/
 @[simp, grind =] theorem racgCongr_refl :
     racgCongr (Iso.refl : Γ ≃g Γ) = MulEquiv.refl Γ.RightAngledCoxeterGroup :=
   MulEquiv.toMonoidHom_injective (Γ.racg_hom_ext fun v ↦ by simp)
+
 /-- Composition of graph isomorphisms induces composition of right-angled Coxeter isomorphisms. -/
 theorem racgCongr_trans (e₁ : Γ ≃g Δ) (e₂ : Δ ≃g Ω) :
     racgCongr (e₁.trans e₂) = (racgCongr e₁).trans (racgCongr e₂) :=
@@ -77,17 +82,20 @@ class Group.EmbedsInFiniteRACG (G : Type u) [Group G] : Prop where
   /-- Existence of a finite simple graph `Γ` and an injective homomorphism `G →* W(Γ)`. -/
   exists_injective : ∃ (V : Type) (_ : Finite V) (Γ : SimpleGraph V)
     (f : G →* Γ.RightAngledCoxeterGroup), Function.Injective f
+
 /-- Unfolding characterization of `Group.EmbedsInFiniteRACG`. -/
 @[simp, grind =] theorem Group.embedsInFiniteRACG_iff (G : Type u) [Group G] :
     Group.EmbedsInFiniteRACG G ↔ ∃ (V : Type) (_ : Finite V) (Γ : SimpleGraph V)
       (f : G →* Γ.RightAngledCoxeterGroup), Function.Injective f :=
   ⟨(·.exists_injective), fun h ↦ ⟨h⟩⟩
+
 /-- Any injective `G →* W(Γ)` on a finite `V` in any universe witnesses `EmbedsInFiniteRACG G`. -/
 theorem Group.EmbedsInFiniteRACG.of_injective_racg {G : Type u} [Group G] {V : Type v} [Finite V]
     {Γ : SimpleGraph V} (f : G →* Γ.RightAngledCoxeterGroup) (hf : Function.Injective f) :
     Group.EmbedsInFiniteRACG G := let iso := (SimpleGraph.Iso.comap (Finite.equivFin V).symm Γ).symm
   ⟨⟨Fin (Nat.card V), inferInstance, _, (SimpleGraph.racgCongr iso).toMonoidHom.comp f,
     (SimpleGraph.racgCongr iso).injective.comp hf⟩⟩
+
 /-- `G` embeds into a finite RACG iff it embeds into `W(Γ)` for some `Γ : SimpleGraph (Fin n)`. -/
 theorem Group.embedsInFiniteRACG_iff_exists_fin (G : Type u) [Group G] :
     Group.EmbedsInFiniteRACG G ↔ ∃ (n : ℕ) (Γ : SimpleGraph (Fin n))
@@ -96,6 +104,7 @@ theorem Group.embedsInFiniteRACG_iff_exists_fin (G : Type u) [Group G] :
   let iso := (SimpleGraph.Iso.comap (Finite.equivFin V).symm Γ).symm
   exact ⟨Nat.card V, _, (SimpleGraph.racgCongr iso).toMonoidHom.comp f,
     (SimpleGraph.racgCongr iso).injective.comp hf⟩
+
 /-- Universe-polymorphic characterization of `Group.EmbedsInFiniteRACG` in any universe `v`. -/
 theorem Group.embedsInFiniteRACG_iff_univ (G : Type u) [Group G] :
     Group.EmbedsInFiniteRACG G ↔ ∃ (V : Type v) (_ : Finite V) (Γ : SimpleGraph V)
@@ -111,6 +120,7 @@ namespace SimpleGraph
 instance instEmbedsInFiniteRACGRightAngledCoxeterGroup {V : Type*} [Finite V]
     (Γ : SimpleGraph V) : Group.EmbedsInFiniteRACG Γ.RightAngledCoxeterGroup :=
   .of_injective_racg (MonoidHom.id _) Function.injective_id
+
 /-- Every right-angled Artin group on a finite simple graph embeds into a finite RACG. -/
 instance instEmbedsInFiniteRACGRightAngledArtinGroup {V : Type*} [Finite V]
     (Γ : SimpleGraph V) : Group.EmbedsInFiniteRACG Γ.RightAngledArtinGroup :=
@@ -121,32 +131,39 @@ theorem Group.EmbedsInFiniteRACG.of_injective {G H : Type*} [Group G] [Group H]
     [Group.EmbedsInFiniteRACG H] (f : G →* H) (hf : Function.Injective f) :
     Group.EmbedsInFiniteRACG G := let ⟨V, hV, Γ, g, hg⟩ := exists_injective (G := H)
   ⟨⟨V, hV, Γ, g.comp f, hg.comp hf⟩⟩
+
 /-- Embeddability into a finite right-angled Coxeter group is invariant under group isomorphism. -/
 theorem MulEquiv.embedsInFiniteRACG_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     Group.EmbedsInFiniteRACG G ↔ Group.EmbedsInFiniteRACG H :=
   ⟨fun _ ↦ .of_injective e.symm.toMonoidHom e.symm.injective,
    fun _ ↦ .of_injective e.toMonoidHom e.injective⟩
+
 /-- Every group that embeds into a finite right-angled Coxeter group is residually finite. -/
 theorem Group.EmbedsInFiniteRACG.residuallyFinite {G : Type*} [Group G]
     [Group.EmbedsInFiniteRACG G] : Group.ResiduallyFinite G :=
   let ⟨_, _, _, f, hf⟩ := exists_injective (G := G); .of_injective (f := f) hf
+
 /-- Every finitely generated group embedding into a finite right-angled Coxeter group is Hopfian. -/
 theorem Group.EmbedsInFiniteRACG.isHopfian {G : Type*} [Group G] [Group.FG G]
     [Group.EmbedsInFiniteRACG G] : Group.IsHopfian G := by
   have := residuallyFinite (G := G); exact inferInstance
+
 /-- Homomorphism `Multiplicative ℤ →* W(⊥_{Fin 2})` sending `ofAdd n` to `(s_1 * s_0) ^ n`. -/
 noncomputable def Group.multiplicativeIntToEdgelessFinTwoRACG :
     Multiplicative ℤ →* (⊥ : SimpleGraph (Fin 2)).RightAngledCoxeterGroup :=
   zpowersHom _ ((⊥ : SimpleGraph (Fin 2)).racgSimple 1 * (⊥ : SimpleGraph (Fin 2)).racgSimple 0)
+
 /-- Definitional unfolding of `Group.multiplicativeIntToEdgelessFinTwoRACG`. -/
 theorem Group.multiplicativeIntToEdgelessFinTwoRACG_def :
     Group.multiplicativeIntToEdgelessFinTwoRACG = zpowersHom _
       ((⊥ : SimpleGraph (Fin 2)).racgSimple 1 * (⊥ : SimpleGraph (Fin 2)).racgSimple 0) := by rfl
+
 /-- Evaluating `Group.multiplicativeIntToEdgelessFinTwoRACG` on `Multiplicative.ofAdd n`. -/
 @[simp, grind =] theorem Group.multiplicativeIntToEdgelessFinTwoRACG_ofAdd (n : ℤ) :
     Group.multiplicativeIntToEdgelessFinTwoRACG (.ofAdd n) =
       ((⊥ : SimpleGraph (Fin 2)).racgSimple 1 *
         (⊥ : SimpleGraph (Fin 2)).racgSimple 0) ^ n := by rfl
+
 /-- `Group.multiplicativeIntToEdgelessFinTwoRACG` is injective (`s_1 * s_0` has infinite order). -/
 theorem Group.multiplicativeIntToEdgelessFinTwoRACG_injective :
     Function.Injective Group.multiplicativeIntToEdgelessFinTwoRACG := by
@@ -177,22 +194,28 @@ variable {G : Type*} [Group G] (αx αy : G →* G)
 /-- Action of `(b₁, b₂) ∈ Bool × Bool` on `G` generated by `αx, αy : G →* G`. -/
 def kleinFourAction (b₁ b₂ : Bool) : G →* G := match b₁, b₂ with
   | false, false => .id G | true, false => αx | false, true => αy | true, true => αx.comp αy
+
 /-- Definitional unfolding of `Group.kleinFourAction`. -/
 theorem kleinFourAction_def (b₁ b₂ : Bool) : kleinFourAction αx αy b₁ b₂ = match b₁, b₂ with
   | false, false => .id G | true, false => αx | false, true => αy | true, true => αx.comp αy := by
   rfl
+
 /-- Evaluating `Group.kleinFourAction αx αy false false` acts as the identity. -/
 @[simp, grind =] theorem kleinFourAction_false_false (g : G) :
     kleinFourAction αx αy false false g = g := by rfl
+
 /-- Evaluating `Group.kleinFourAction αx αy true false` applies `αx`. -/
 @[simp, grind =] theorem kleinFourAction_true_false (g : G) :
     kleinFourAction αx αy true false g = αx g := by rfl
+
 /-- Evaluating `Group.kleinFourAction αx αy false true` applies `αy`. -/
 @[simp, grind =] theorem kleinFourAction_false_true (g : G) :
     kleinFourAction αx αy false true g = αy g := by rfl
+
 /-- Evaluating `Group.kleinFourAction αx αy true true` applies `αx ∘ αy`. -/
 @[simp, grind =] theorem kleinFourAction_true_true (g : G) :
     kleinFourAction αx αy true true g = αx (αy g) := by rfl
+
 /-- Composition law for `Group.kleinFourAction` under commuting involutive endomorphisms. -/
 theorem kleinFourAction_comp {αx αy : G →* G} (hαx : αx.comp αx = MonoidHom.id G)
     (hαy : αy.comp αy = MonoidHom.id G) (hcomm : αx.comp αy = αy.comp αx) (b₁ c₁ b₂ c₂ : Bool) :
@@ -218,6 +241,7 @@ private lemma kleinFourAction_involutive {αx αy : G →* G} (hαx : αx.comp �
     (hαy : αy.comp αy = MonoidHom.id G) (hcomm : αx.comp αy = αy.comp αx) (b₁ b₂ : Bool) (x : G) :
     kleinFourAction αx αy b₁ b₂ (kleinFourAction αx αy b₁ b₂ x) = x := by
   simpa [Bool.xor_self] using DFunLike.congr_fun (kleinFourAction_comp hαx hαy hcomm b₁ b₂ b₁ b₂) x
+
 /-- Semidirect permutation `π(h, b₁, b₂)` on `G × Bool × Bool` for commuting involutions. -/
 def kleinFourPerm (h : G) (b₁ b₂ : Bool) : Equiv.Perm (G × Bool × Bool) where
   toFun p := (h * kleinFourAction αx αy b₁ b₂ p.1, Bool.xor b₁ p.2.1, Bool.xor b₂ p.2.2)
@@ -228,17 +252,21 @@ def kleinFourPerm (h : G) (b₁ b₂ : Bool) : Equiv.Perm (G × Bool × Bool) wh
   right_inv := fun ⟨g, c₁, c₂⟩ ↦ Prod.ext
     (by dsimp only; rw [kleinFourAction_involutive hαx hαy hcomm, mul_inv_cancel_left])
     (Prod.ext (by cases b₁ <;> cases c₁ <;> rfl) (by cases b₂ <;> cases c₂ <;> rfl))
+
 /-- Pointwise unfolding of `Group.kleinFourPerm`. -/
 theorem kleinFourPerm_def (h : G) (b₁ b₂ : Bool) (p : G × Bool × Bool) :
     kleinFourPerm αx αy hαx hαy hcomm h b₁ b₂ p =
       (h * kleinFourAction αx αy b₁ b₂ p.1, Bool.xor b₁ p.2.1, Bool.xor b₂ p.2.2) := by rfl
+
 /-- Evaluating `Group.kleinFourPerm` on a triple `(g, c₁, c₂)`. -/
 @[simp, grind =] theorem kleinFourPerm_apply (h g : G) (b₁ b₂ c₁ c₂ : Bool) :
     kleinFourPerm αx αy hαx hαy hcomm h b₁ b₂ (g, c₁, c₂) =
       (h * kleinFourAction αx αy b₁ b₂ g, Bool.xor b₁ c₁, Bool.xor b₂ c₂) := by rfl
+
 /-- `Group.kleinFourPerm` at `(1, false, false)` is the identity permutation. -/
 @[simp, grind =] theorem kleinFourPerm_one :
     kleinFourPerm αx αy hαx hαy hcomm 1 false false = 1 := by ext ⟨g, c₁, c₂⟩ <;> simp
+
 /-- Semidirect multiplication formula for `Group.kleinFourPerm`. -/
 theorem kleinFourPerm_mul (h₁ : G) (b₁ c₁ : Bool) (h₂ : G) (b₂ c₂ : Bool) :
     kleinFourPerm αx αy hαx hαy hcomm h₁ b₁ c₁ * kleinFourPerm αx αy hαx hαy hcomm h₂ b₂ c₂ =
@@ -248,28 +276,34 @@ theorem kleinFourPerm_mul (h₁ : G) (b₁ c₁ : Bool) (h₂ : G) (b₂ c₂ : 
   · rw [← MonoidHom.comp_apply, kleinFourAction_comp hαx hαy hcomm]
   · cases b₁ <;> cases b₂ <;> cases d₁ <;> rfl
   · cases c₁ <;> cases c₂ <;> cases d₂ <;> rfl
+
 private lemma kleinFourPerm_mul_self_eq_one {h : G} {b₁ b₂ : Bool}
     (hh : h * kleinFourAction αx αy b₁ b₂ h = 1) :
     kleinFourPerm αx αy hαx hαy hcomm h b₁ b₂ * kleinFourPerm αx αy hαx hαy hcomm h b₁ b₂ = 1 := by
   rw [kleinFourPerm_mul, hh, Bool.xor_self, Bool.xor_self, kleinFourPerm_one]
+
 private lemma kleinFourPerm_commute {h₁ : G} {b₁ c₁ : Bool} {h₂ : G} {b₂ c₂ : Bool}
     (h : h₁ * kleinFourAction αx αy b₁ c₁ h₂ = h₂ * kleinFourAction αx αy b₂ c₂ h₁) :
     Commute (kleinFourPerm αx αy hαx hαy hcomm h₁ b₁ c₁)
       (kleinFourPerm αx αy hαx hαy hcomm h₂ b₂ c₂) := by
   rw [commute_iff_eq, kleinFourPerm_mul, kleinFourPerm_mul, h, Bool.xor_comm b₁ b₂,
     Bool.xor_comm c₁ c₂]
+
 /-- Left-regular homomorphism `G →* Equiv.Perm (G × Bool × Bool)` via `g ↦ π(g, false, false)`. -/
 def kleinFourLeftReg : G →* Equiv.Perm (G × Bool × Bool) where
   toFun g := kleinFourPerm αx αy hαx hαy hcomm g false false
   map_one' := kleinFourPerm_one αx αy hαx hαy hcomm
   map_mul' _ _ := by rw [kleinFourPerm_mul]; rfl
+
 /-- Definitional unfolding of `Group.kleinFourLeftReg`. -/
 theorem kleinFourLeftReg_def (g : G) : kleinFourLeftReg αx αy hαx hαy hcomm g =
     kleinFourPerm αx αy hαx hαy hcomm g false false := by rfl
+
 /-- Evaluating `Group.kleinFourLeftReg` on `(x, c₁, c₂)` multiplies `x` on the left by `g`. -/
 @[simp, grind =] theorem kleinFourLeftReg_apply (g x : G) (c₁ c₂ : Bool) :
     kleinFourLeftReg αx αy hαx hαy hcomm g (x, c₁, c₂) = (g * x, c₁, c₂) := by
   simp [kleinFourLeftReg]
+
 /-- The left-regular homomorphism `Group.kleinFourLeftReg` is injective. -/
 theorem kleinFourLeftReg_injective : Function.Injective (kleinFourLeftReg αx αy hαx hαy hcomm) :=
   fun _ _ h ↦ by simpa using congrArg Prod.fst (Equiv.Perm.ext_iff.mp h (1, false, false))
@@ -296,6 +330,7 @@ def endomorphismLift (f : FreeGroup S →* FreeGroup S)
     have hlift : FreeGroup.lift (fun s ↦ PresentedGroup.mk rels (f (FreeGroup.of s))) =
         (PresentedGroup.mk rels).comp f := FreeGroup.ext_hom _ _ fun _ ↦ FreeGroup.lift_apply_of
     intro r hr; rw [hlift, MonoidHom.comp_apply]; exact hf r hr
+
 /-- Definitional unfolding of `PresentedGroup.endomorphismLift`. -/
 theorem endomorphismLift_def (f : FreeGroup S →* FreeGroup S)
     (hf : ∀ r ∈ rels, PresentedGroup.mk rels (f r) = 1) : endomorphismLift f hf =
@@ -303,20 +338,24 @@ theorem endomorphismLift_def (f : FreeGroup S →* FreeGroup S)
         have hlift : FreeGroup.lift (fun s ↦ PresentedGroup.mk rels (f (FreeGroup.of s))) =
             (PresentedGroup.mk rels).comp f := FreeGroup.ext_hom _ _ fun _ ↦ FreeGroup.lift_apply_of
         intro r hr; rw [hlift, MonoidHom.comp_apply]; exact hf r hr) := by rfl
+
 /-- Evaluating `PresentedGroup.endomorphismLift f hf` on a generator `of s`. -/
 @[simp, grind =] theorem endomorphismLift_of (f : FreeGroup S →* FreeGroup S)
     (hf : ∀ r ∈ rels, PresentedGroup.mk rels (f r) = 1) (s : S) :
     endomorphismLift f hf (.of s) = .mk rels (f (.of s)) := PresentedGroup.toGroup.of _
+
 /-- Intertwining identity `(endomorphismLift f hf).comp (mk rels) = (mk rels).comp f`. -/
 @[simp, grind =] theorem endomorphismLift_comp_mk (f : FreeGroup S →* FreeGroup S)
     (hf : ∀ r ∈ rels, PresentedGroup.mk rels (f r) = 1) :
     (endomorphismLift f hf).comp (PresentedGroup.mk rels) = (PresentedGroup.mk rels).comp f :=
   FreeGroup.ext_hom _ _ fun s ↦ endomorphismLift_of f hf s
+
 /-- Evaluating `PresentedGroup.endomorphismLift f hf` on `PresentedGroup.mk rels w`. -/
 @[simp, grind =] theorem endomorphismLift_mk (f : FreeGroup S →* FreeGroup S)
     (hf : ∀ r ∈ rels, PresentedGroup.mk rels (f r) = 1) (w : FreeGroup S) :
     endomorphismLift f hf (PresentedGroup.mk rels w) = PresentedGroup.mk rels (f w) :=
   DFunLike.congr_fun (endomorphismLift_comp_mk f hf) w
+
 /-- Uniqueness of `PresentedGroup.endomorphismLift` intertwining `PresentedGroup.mk rels`. -/
 theorem endomorphismLift_unique {f : FreeGroup S →* FreeGroup S}
     (hf : ∀ r ∈ rels, PresentedGroup.mk rels (f r) = 1)
@@ -324,12 +363,14 @@ theorem endomorphismLift_unique {f : FreeGroup S →* FreeGroup S}
     (hg : g.comp (PresentedGroup.mk rels) = (PresentedGroup.mk rels).comp f) :
     g = endomorphismLift f hf := (MonoidHom.cancel_right (PresentedGroup.mk_surjective rels)).mp
     (hg.trans (endomorphismLift_comp_mk f hf).symm)
+
 /-- Existence and uniqueness of the descended endomorphism on `PresentedGroup rels`. -/
 theorem existsUnique_endomorphismLift (f : FreeGroup S →* FreeGroup S)
     (hf : ∀ r ∈ rels, PresentedGroup.mk rels (f r) = 1) :
     ∃! g : PresentedGroup rels →* PresentedGroup rels,
       g.comp (PresentedGroup.mk rels) = (PresentedGroup.mk rels).comp f :=
   ⟨endomorphismLift f hf, endomorphismLift_comp_mk f hf, fun _ hg ↦ endomorphismLift_unique hf hg⟩
+
 /-- An involutive relation-preserving endomorphism of `FreeGroup S` descends to an involution. -/
 theorem endomorphismLift_comp_self {f : FreeGroup S →* FreeGroup S}
     (hf : ∀ r ∈ rels, PresentedGroup.mk rels (f r) = 1)
@@ -338,6 +379,7 @@ theorem endomorphismLift_comp_self {f : FreeGroup S →* FreeGroup S}
   (MonoidHom.cancel_right (PresentedGroup.mk_surjective rels)).mp <| by
     rw [MonoidHom.comp_assoc, endomorphismLift_comp_mk, ← MonoidHom.comp_assoc,
       endomorphismLift_comp_mk, MonoidHom.comp_assoc, hinv, MonoidHom.comp_id, MonoidHom.id_comp]
+
 /-- Commuting relation-preserving endomorphisms descend to commuting endomorphisms. -/
 theorem endomorphismLift_comm {fx fy : FreeGroup S →* FreeGroup S}
     (hfx : ∀ r ∈ rels, PresentedGroup.mk rels (fx r) = 1)
@@ -357,17 +399,22 @@ noncomputable def toEdgelessBoolRACG (A : Type*) :
     FreeGroup A →* (⊥ : SimpleGraph (A × Bool)).RightAngledCoxeterGroup :=
   FreeGroup.lift fun a ↦ (⊥ : SimpleGraph (A × Bool)).racgSimple (a, true) *
     (⊥ : SimpleGraph (A × Bool)).racgSimple (a, false)
+
 /-- Definitional unfolding of `FreeGroup.toEdgelessBoolRACG`. -/
 theorem toEdgelessBoolRACG_def (A : Type*) : toEdgelessBoolRACG A = FreeGroup.lift fun a ↦
     (⊥ : SimpleGraph (A × Bool)).racgSimple (a, true) *
       (⊥ : SimpleGraph (A × Bool)).racgSimple (a, false) := by rfl
+
 /-- Evaluating `FreeGroup.toEdgelessBoolRACG A` on a generator `FreeGroup.of a`. -/
 @[simp, grind =] theorem toEdgelessBoolRACG_of (A : Type*) (a : A) :
     toEdgelessBoolRACG A (FreeGroup.of a) = (⊥ : SimpleGraph (A × Bool)).racgSimple (a, true) *
       (⊥ : SimpleGraph (A × Bool)).racgSimple (a, false) := FreeGroup.lift_apply_of
+
 private def freeInvEnd (A : Type*) : FreeGroup A →* FreeGroup A := FreeGroup.lift fun a ↦ (.of a)⁻¹
+
 @[simp] private lemma freeInvEnd_of (A : Type*) (a : A) :
     freeInvEnd A (FreeGroup.of a) = (FreeGroup.of a)⁻¹ := FreeGroup.lift_apply_of
+
 /-- For any type `A`, `FreeGroup.toEdgelessBoolRACG A` is injective. -/
 theorem toEdgelessBoolRACG_injective (A : Type*) : Function.Injective (toEdgelessBoolRACG A) := by
   have hαx : (freeInvEnd A).comp (freeInvEnd A) = .id _ := FreeGroup.ext_hom _ _ fun a ↦ by simp
@@ -383,6 +430,7 @@ theorem toEdgelessBoolRACG_injective (A : Type*) : Function.Injective (toEdgeles
   rw [MonoidHom.comp_apply, toEdgelessBoolRACG_of, MonoidHom.map_mul,
     SimpleGraph.racgLift_racgSimple, SimpleGraph.racgLift_racgSimple]
   dsimp only [ρ]; rw [Group.kleinFourPerm_mul]; simp [Group.kleinFourLeftReg_def]
+
 /-- Every free group on a finite generating type embeds into a finite right-angled Coxeter group. -/
 instance instEmbedsInFiniteRACG {A : Type*} [Finite A] : Group.EmbedsInFiniteRACG (FreeGroup A) :=
   .of_injective_racg (toEdgelessBoolRACG A) (toEdgelessBoolRACG_injective A)
@@ -402,38 +450,48 @@ private lemma list_ofFn_prod_mul_inv_telescope {G : Type*} [Group G] : ∀ (n : 
     have ih := list_ofFn_prod_mul_inv_telescope n fun j : Fin (n + 1) ↦ T j.castSucc
     rw [List.ofFn_succ', List.prod_concat]; simp only [Fin.castSucc_zero] at ih
     simp only [Fin.succ_castSucc, ih, Fin.succ_last]; simp [mul_assoc]
+
 private lemma list_ofFn_prod_inv_mul_telescope {G : Type*} [Group G] (n : ℕ) (T : Fin (n + 1) → G) :
     (List.ofFn fun m : Fin n ↦ (T m.castSucc)⁻¹ * T m.succ).prod = (T 0)⁻¹ * T (Fin.last n) := by
   simpa using list_ofFn_prod_mul_inv_telescope n fun j ↦ (T j)⁻¹
+
 private def prefixProd {M : Type*} [Monoid M] {n : ℕ} (f : Fin n → M) : ℕ → M
   | 0 => 1 | m + 1 => prefixProd f m * if hm : m < n then f ⟨m, hm⟩ else 1
+
 private lemma prefixProd_castSucc {M : Type*} [Monoid M] {n : ℕ} (f : Fin (n + 1) → M) :
     ∀ {m : ℕ}, m ≤ n → prefixProd f m = prefixProd (fun i : Fin n ↦ f i.castSucc) m
   | 0, _ => rfl | m + 1, hm => by
     have hlt : m < n := Nat.lt_of_succ_le hm
     simp only [prefixProd, hlt, Nat.lt_succ_of_lt hlt, ↓reduceDIte,
       prefixProd_castSucc f (Nat.le_of_lt hlt)]; rfl
+
 private lemma prefixProd_self_eq_ofFn_prod {M : Type*} [Monoid M] :
     ∀ {n : ℕ} (f : Fin n → M), prefixProd f n = (List.ofFn f).prod
   | 0, _ => by simp [prefixProd] | n + 1, f => by
     rw [List.ofFn_succ', List.prod_concat]; simp only [prefixProd, Nat.lt_succ_self, ↓reduceDIte,
       prefixProd_castSucc f le_rfl, prefixProd_self_eq_ofFn_prod]; rfl
+
 private lemma fg_presentedGroup_of_finite {S : Type*} [Finite S] (rels : Set (FreeGroup S)) :
     Group.FG (PresentedGroup rels) := Group.fg_iff.mpr
   ⟨Set.range PresentedGroup.of, PresentedGroup.closure_range_of rels, Set.finite_range _⟩
+
 private def natParity : ℕ → Bool | 0 => false | m + 1 => !natParity m
+
 private lemma xor_natParity_true (m : ℕ) : Bool.xor (natParity m) true = natParity (m + 1) := by
   simp only [natParity]; cases natParity m <;> rfl
+
 /-- Vertex type `{z} ⊔ {w_0, …, w_k}` of `Λ_k` for `S⁻(k, 0)`. -/
 inductive NonorientableRACGVertex (k : ℕ) : Type
   /-- The central reflection vertex `z`. -/ | z : NonorientableRACGVertex k
   /-- The path vertex `w_j` (`0 ≤ j ≤ k`). -/ | w (j : Fin (k + 1)) : NonorientableRACGVertex k
   deriving DecidableEq
+
 /-- The vertex type `NonorientableRACGVertex k` is finite. -/
 instance instFiniteNonorientableRACGVertex (k : ℕ) : Finite (NonorientableRACGVertex k) :=
   .of_equiv (Unit ⊕ Fin (k + 1))
     { toFun := fun | .inl () => .z | .inr j => .w j, invFun := fun | .z => .inl () | .w j => .inr j
       left_inv := by rintro (_ | _) <;> rfl, right_inv := by rintro (_ | _) <;> rfl }
+
 /-- Finite simple graph `Λ_k` on `NonorientableRACGVertex k`. -/
 def nonorientableRACGGraph (k : ℕ) : SimpleGraph (NonorientableRACGVertex k) where
   Adj x y := match x, y with
@@ -441,17 +499,21 @@ def nonorientableRACGGraph (k : ℕ) : SimpleGraph (NonorientableRACGVertex k) w
     | .w i, .w j => (i : ℕ) + 1 = (j : ℕ) ∨ (j : ℕ) + 1 = (i : ℕ) | .z, .z => False
   symm := ⟨by rintro (_ | i) (_ | j) h <;> first | exact h | exact h.symm⟩
   loopless := ⟨fun | .z, h => h | .w _, h => by omega⟩
+
 /-- Definitional unfolding of adjacency in `TauCeti.SurfaceGroup.nonorientableRACGGraph k`. -/
 theorem nonorientableRACGGraph_def (k : ℕ) (x y : NonorientableRACGVertex k) :
     (nonorientableRACGGraph k).Adj x y ↔ match x, y with
       | .z, .w j | .w j, .z => j = 0 ∨ j = Fin.last k
       | .w i, .w j => (i : ℕ) + 1 = (j : ℕ) ∨ (j : ℕ) + 1 = (i : ℕ) | .z, .z => False := Iff.rfl
+
 /-- Adjacency between `z` and `w j` in `nonorientableRACGGraph k` holds iff `j = 0` or `j = k`. -/
 @[simp, grind =] theorem nonorientableRACGGraph_adj_z_w (k : ℕ) (j : Fin (k + 1)) :
     (nonorientableRACGGraph k).Adj .z (.w j) ↔ j = 0 ∨ j = Fin.last k := Iff.rfl
+
 /-- Adjacency between `w j` and `z` in `nonorientableRACGGraph k` holds iff `j = 0` or `j = k`. -/
 @[simp, grind =] theorem nonorientableRACGGraph_adj_w_z (k : ℕ) (j : Fin (k + 1)) :
     (nonorientableRACGGraph k).Adj (.w j) .z ↔ j = 0 ∨ j = Fin.last k := Iff.rfl
+
 /-- Two path vertices `w i` and `w j` are adjacent in `nonorientableRACGGraph k` iff their indices
 differ by `1`. -/
 @[simp, grind =] theorem nonorientableRACGGraph_adj_w_w (k : ℕ) (i j : Fin (k + 1)) :
@@ -477,34 +539,45 @@ theorem nonorientableWord_racg_eq_one (k : ℕ) :
     rw [← mul_assoc (s (.w m.succ)), hc]; simp [mul_assoc]
   rw [nonorientableWord_def, List.ofFn_zero, List.prod_nil, mul_one, hfn,
     list_ofFn_prod_mul_inv_telescope, hT (Or.inl rfl), hT (Or.inr rfl), inv_one, mul_one]
+
 /-- Homomorphism `S⁻(k, 0) →* W(Λ_k)` sending `c_m` to `s_{w_m} * s_z * s_{w_{m+1}}`. -/
 noncomputable def toRACGHom (k : ℕ) :
     Nonorientable k 0 →* (nonorientableRACGGraph k).RightAngledCoxeterGroup := lift
   (fun m ↦ (nonorientableRACGGraph k).racgSimple (.w m.castSucc) *
     (nonorientableRACGGraph k).racgSimple .z * (nonorientableRACGGraph k).racgSimple (.w m.succ))
   Fin.elim0 (nonorientableWord_racg_eq_one k)
+
 /-- Definitional unfolding of `TauCeti.SurfaceGroup.Nonorientable.toRACGHom`. -/
 theorem toRACGHom_def (k : ℕ) : toRACGHom k = lift
     (fun m ↦ (nonorientableRACGGraph k).racgSimple (.w m.castSucc) *
       (nonorientableRACGGraph k).racgSimple .z * (nonorientableRACGGraph k).racgSimple (.w m.succ))
     Fin.elim0 (nonorientableWord_racg_eq_one k) := by rfl
+
 /-- Evaluating `TauCeti.SurfaceGroup.Nonorientable.toRACGHom k` on the generator `c k 0 m`. -/
 @[simp, grind =] theorem toRACGHom_c (k : ℕ) (m : Fin k) :
     toRACGHom k (c k 0 m) = (nonorientableRACGGraph k).racgSimple (.w m.castSucc) *
       (nonorientableRACGGraph k).racgSimple .z *
       (nonorientableRACGGraph k).racgSimple (.w m.succ) := lift_c _ _ _ m
+
 private def nonorientableR (k : ℕ) : ℕ → Nonorientable k 0 := prefixProd fun i ↦ c k 0 i ^ 2
+
 private def nonorientableP (k : ℕ) : ℕ → Nonorientable k 0 := prefixProd fun i ↦ c k 0 i
+
 @[simp] private lemma nonorientableR_zero (k : ℕ) : nonorientableR k 0 = 1 := rfl
+
 @[simp] private lemma nonorientableP_zero (k : ℕ) : nonorientableP k 0 = 1 := rfl
+
 private lemma nonorientableR_step (k : ℕ) {m : ℕ} (hm : m < k) : nonorientableR k (m + 1) =
     nonorientableR k m * c k 0 ⟨m, hm⟩ ^ 2 := by simp [nonorientableR, prefixProd, hm]
+
 private lemma nonorientableP_step (k : ℕ) {m : ℕ} (hm : m < k) : nonorientableP k (m + 1) =
     nonorientableP k m * c k 0 ⟨m, hm⟩ := by simp [nonorientableP, prefixProd, hm]
+
 private lemma nonorientableR_self (k : ℕ) : nonorientableR k k = 1 := by
   have hw := nonorientableWord_c_peripheral k 0
   rw [nonorientableWord_def, List.ofFn_zero, List.prod_nil, mul_one] at hw
   exact (prefixProd_self_eq_ofFn_prod _).trans hw
+
 private def nonorientableAlphaX (k : ℕ) : Nonorientable k 0 →* Nonorientable k 0 :=
   lift (fun m ↦ nonorientableR k m * (c k 0 m)⁻¹ * (nonorientableR k m)⁻¹) Fin.elim0 <| by
     have hfn : (fun m : Fin k ↦ (nonorientableR k m * (c k 0 m)⁻¹ * (nonorientableR k m)⁻¹) ^ 2) =
@@ -513,6 +586,7 @@ private def nonorientableAlphaX (k : ℕ) : Nonorientable k 0 →* Nonorientable
     rw [nonorientableWord_def, List.ofFn_zero, List.prod_nil, mul_one, hfn,
       list_ofFn_prod_mul_inv_telescope k fun j ↦ nonorientableR k j, Fin.val_zero, Fin.val_last,
       nonorientableR_zero, nonorientableR_self, inv_one, mul_one]
+
 private def nonorientableAlphaY (k : ℕ) : Nonorientable k 0 →* Nonorientable k 0 := lift
   (fun m ↦ if natParity m then
       nonorientableP k m * (nonorientableR k m)⁻¹ * (c k 0 m)⁻¹ * (nonorientableP k m)⁻¹
@@ -530,13 +604,16 @@ private def nonorientableAlphaY (k : ℕ) : Nonorientable k 0 →* Nonorientable
       dsimp only [U]; rw [Fin.val_last, nonorientableR_self]; cases natParity k <;> simp
     rw [nonorientableWord_def, List.ofFn_zero, List.prod_nil, mul_one, hfn,
       list_ofFn_prod_inv_mul_telescope, show U 0 = 1 by simp [U, natParity], hUk, inv_one, mul_one]
+
 @[simp] private lemma nonorientableAlphaX_c (k : ℕ) (m : Fin k) : nonorientableAlphaX k (c k 0 m) =
     nonorientableR k m * (c k 0 m)⁻¹ * (nonorientableR k m)⁻¹ := lift_c _ _ _ m
+
 @[simp] private lemma nonorientableAlphaY_c (k : ℕ) (m : Fin k) : nonorientableAlphaY k (c k 0 m) =
     if natParity m then
       nonorientableP k m * (nonorientableR k m)⁻¹ * (c k 0 m)⁻¹ * (nonorientableP k m)⁻¹
     else nonorientableP k m * nonorientableR k m * c k 0 m *
       (nonorientableP k m)⁻¹ := lift_c _ _ _ m
+
 private lemma nonorientableAlpha_R_P (k : ℕ) : ∀ {m : ℕ}, m ≤ k →
     nonorientableAlphaX k (nonorientableR k m) = (nonorientableR k m)⁻¹ ∧
     nonorientableAlphaX k (nonorientableP k m) = nonorientableP k m * (nonorientableR k m)⁻¹ ∧
@@ -554,6 +631,7 @@ private lemma nonorientableAlpha_R_P (k : ℕ) : ∀ {m : ℕ}, m ≤ k →
          cases hpar : natParity m <;> simp [natParity, hpar, sq, mul_assoc],
       by rw [hP, hR, map_mul, map_pow, hyR, nonorientableAlphaY_c]
          cases hpar : natParity m <;> simp [natParity, hpar, sq, mul_assoc]⟩
+
 /-- For every `k : ℕ`, `TauCeti.SurfaceGroup.Nonorientable.toRACGHom k` is injective. -/
 theorem toRACGHom_injective (k : ℕ) : Function.Injective (toRACGHom k) := by
   have hαx : (nonorientableAlphaX k).comp (nonorientableAlphaX k) = .id _ := hom_ext
@@ -604,6 +682,7 @@ theorem toRACGHom_injective (k : ℕ) : Function.Injective (toRACGHom k) := by
     xor_natParity_true, Group.kleinFourPerm_mul, Bool.xor_self, Bool.xor_self,
     hact_Pinv (Nat.succ_le_of_lt m.isLt), nonorientableP_step k m.isLt, inv_mul_cancel_left,
     Group.kleinFourLeftReg_def]
+
 /-- Every non-orientable surface group `S⁻(k, m)` is finitely generated. -/
 instance instGroupFGNonorientable (k m : ℕ) : Group.FG (Nonorientable k m) := by
   have : Finite (NonorientableGenerator k m) := .of_equiv (Fin k ⊕ Fin m)
@@ -611,13 +690,16 @@ instance instGroupFGNonorientable (k m : ℕ) : Group.FG (Nonorientable k m) := 
       invFun := fun | .c i => .inl i | .peripheral j => .inr j
       left_inv := by rintro (_ | _) <;> rfl, right_inv := by rintro (_ | _) <;> rfl }
   exact fg_presentedGroup_of_finite _
+
 /-- Every closed non-orientable surface group `S⁻(k, 0)` embeds into a finite RACG. -/
 instance instEmbedsInFiniteRACGNonorientableZero (k : ℕ) :
     Group.EmbedsInFiniteRACG (Nonorientable k 0) :=
   .of_injective_racg (toRACGHom k) (toRACGHom_injective k)
+
 /-- Every closed non-orientable surface group `S⁻(k, 0)` is residually finite. -/
 instance instResiduallyFiniteNonorientableZero (k : ℕ) :
     Group.ResiduallyFinite (Nonorientable k 0) := Group.EmbedsInFiniteRACG.residuallyFinite
+
 /-- Every closed non-orientable surface group `S⁻(k, 0)` is Hopfian. -/
 instance instIsHopfianNonorientableZero (k : ℕ) :
     Group.IsHopfian (Nonorientable k 0) := inferInstance
@@ -637,6 +719,7 @@ inductive OrientableRACGVertex (g : ℕ) : Type
   /-- The handle vertex `u_m` (`0 ≤ m < g`). -/ | u (m : Fin g) : OrientableRACGVertex g
   /-- The handle bridge vertex `p_m` (`0 ≤ m < g`). -/ | p (m : Fin g) : OrientableRACGVertex g
   deriving DecidableEq
+
 /-- The vertex type `OrientableRACGVertex g` is finite. -/
 instance instFiniteOrientableRACGVertex (g : ℕ) : Finite (OrientableRACGVertex g) :=
   .of_equiv (Bool ⊕ (Fin g ⊕ Fin g))
@@ -644,6 +727,7 @@ instance instFiniteOrientableRACGVertex (g : ℕ) : Finite (OrientableRACGVertex
       invFun | .v0 => .inl false | .v1 => .inl true | .u m => .inr (.inl m) | .p m => .inr (.inr m)
       left_inv := by rintro ((_ | _) | (_ | _)) <;> rfl
       right_inv := by rintro (_ | _ | _ | _) <;> rfl }
+
 /-- Finite simple graph `Δ_g` on `OrientableRACGVertex g`. -/
 def orientableRACGGraph (g : ℕ) : SimpleGraph (OrientableRACGVertex g) where
   Adj x y := match x, y with
@@ -652,6 +736,7 @@ def orientableRACGGraph (g : ℕ) : SimpleGraph (OrientableRACGVertex g) where
     | .u m, .p n | .p n, .u m => (m : ℕ) = (n : ℕ) ∨ (m : ℕ) = (n : ℕ) + 1 | _, _ => False
   symm := ⟨by rintro (_ | _ | m | n) (_ | _ | m' | n') h <;> exact h⟩
   loopless := ⟨by rintro (_ | _ | m | n) h <;> exact h⟩
+
 /-- Definitional unfolding of adjacency in `TauCeti.SurfaceGroup.orientableRACGGraph g`. -/
 theorem orientableRACGGraph_def (g : ℕ) (x y : OrientableRACGVertex g) :
     (orientableRACGGraph g).Adj x y ↔ match x, y with
@@ -659,29 +744,37 @@ theorem orientableRACGGraph_def (g : ℕ) (x y : OrientableRACGVertex g) :
       | .v1, .u m | .u m, .v1 => (m : ℕ) = 0
       | .u m, .p n | .p n, .u m => (m : ℕ) = (n : ℕ) ∨ (m : ℕ) = (n : ℕ) + 1
       | _, _ => False := Iff.rfl
+
 /-- The reflection vertices `v0` and `v1` are adjacent in `orientableRACGGraph g`. -/
 @[simp] theorem orientableRACGGraph_adj_v0_v1 (g : ℕ) :
     (orientableRACGGraph g).Adj .v0 .v1 := trivial
+
 /-- Adjacency between `v0` and `p n` in `orientableRACGGraph g` holds iff `n + 1 = g`. -/
 @[simp, grind =] theorem orientableRACGGraph_adj_v0_p (g : ℕ) (n : Fin g) :
     (orientableRACGGraph g).Adj .v0 (.p n) ↔ (n : ℕ) + 1 = g := Iff.rfl
+
 /-- Adjacency between `v1` and `u m` in `orientableRACGGraph g` holds iff `m = 0`. -/
 @[simp, grind =] theorem orientableRACGGraph_adj_v1_u (g : ℕ) (m : Fin g) :
     (orientableRACGGraph g).Adj .v1 (.u m) ↔ (m : ℕ) = 0 := Iff.rfl
+
 /-- Adjacency between `u m` and `p n` in `orientableRACGGraph g` holds iff `m = n` or
 `m = n + 1`. -/
 @[simp, grind =] theorem orientableRACGGraph_adj_u_p (g : ℕ) (m n : Fin g) :
     (orientableRACGGraph g).Adj (.u m) (.p n) ↔ (m : ℕ) = (n : ℕ) ∨ (m : ℕ) = (n : ℕ) + 1 := Iff.rfl
+
 /-- Element `Q_j ∈ W(Δ_g)` (`0 ≤ j ≤ g`) with `Q_0 = 1` and `Q_{i+1} = s_{v_1} s_{p_i}`. -/
 noncomputable def orientableRACGQ (g : ℕ) (j : Fin (g + 1)) :
     (orientableRACGGraph g).RightAngledCoxeterGroup := Fin.cases 1
   (fun i ↦ (orientableRACGGraph g).racgSimple .v1 * (orientableRACGGraph g).racgSimple (.p i)) j
+
 /-- Definitional unfolding of `TauCeti.SurfaceGroup.orientableRACGQ`. -/
 theorem orientableRACGQ_def (g : ℕ) (j : Fin (g + 1)) :
     orientableRACGQ g j = Fin.cases 1 (fun i ↦ (orientableRACGGraph g).racgSimple .v1 *
       (orientableRACGGraph g).racgSimple (.p i)) j := by rfl
+
 /-- The initial element `TauCeti.SurfaceGroup.orientableRACGQ g 0` equals `1`. -/
 @[simp, grind =] theorem orientableRACGQ_zero (g : ℕ) : orientableRACGQ g 0 = 1 := by rfl
+
 /-- Evaluating `TauCeti.SurfaceGroup.orientableRACGQ g` at `i.succ` yields `s_{v_1} * s_{p_i}`. -/
 @[simp, grind =] theorem orientableRACGQ_succ (g : ℕ) (i : Fin g) : orientableRACGQ g i.succ =
     (orientableRACGGraph g).racgSimple .v1 * (orientableRACGGraph g).racgSimple (.p i) := by rfl
@@ -723,6 +816,7 @@ theorem orientableWord_racg_eq_one (g : ℕ) : orientableWord
       ← mul_assoc ((orientableRACGGraph g).racgSimple (.u m)), hc]; simp [s, mul_assoc]
   rw [orientableWord_def, List.ofFn_zero, List.prod_nil, mul_one, hfn,
     list_ofFn_prod_mul_inv_telescope, show T 0 = 1 by simp [T, Q, s], hTg, inv_one, mul_one]
+
 /-- Homomorphism `S⁺(g, 0) →* W(Δ_g)` on generators `a_m` and `b_m`. -/
 noncomputable def toRACGHom (g : ℕ) :
     Orientable g 0 →* (orientableRACGGraph g).RightAngledCoxeterGroup := lift
@@ -730,34 +824,45 @@ noncomputable def toRACGHom (g : ℕ) :
     (orientableRACGGraph g).racgSimple (.u m) * (orientableRACGQ g m.castSucc)⁻¹)⁻¹)
   (fun m ↦ (orientableRACGQ g m.succ * (orientableRACGQ g m.castSucc)⁻¹)⁻¹)
   Fin.elim0 (orientableWord_racg_eq_one g)
+
 /-- Definitional unfolding of `TauCeti.SurfaceGroup.Orientable.toRACGHom`. -/
 theorem toRACGHom_def (g : ℕ) : toRACGHom g = lift (fun m ↦ (orientableRACGQ g m.castSucc *
       (orientableRACGGraph g).racgSimple .v0 * (orientableRACGGraph g).racgSimple (.u m) *
       (orientableRACGQ g m.castSucc)⁻¹)⁻¹)
     (fun m ↦ (orientableRACGQ g m.succ * (orientableRACGQ g m.castSucc)⁻¹)⁻¹)
     Fin.elim0 (orientableWord_racg_eq_one g) := by rfl
+
 /-- Evaluating `TauCeti.SurfaceGroup.Orientable.toRACGHom g` on the generator `a g 0 m`. -/
 @[simp, grind =] theorem toRACGHom_a (g : ℕ) (m : Fin g) : toRACGHom g (a g 0 m) =
     (orientableRACGQ g m.castSucc * (orientableRACGGraph g).racgSimple .v0 *
       (orientableRACGGraph g).racgSimple (.u m) *
       (orientableRACGQ g m.castSucc)⁻¹)⁻¹ := lift_a _ _ _ _ m
+
 /-- Evaluating `TauCeti.SurfaceGroup.Orientable.toRACGHom g` on the generator `b g 0 m`. -/
 @[simp, grind =] theorem toRACGHom_b (g : ℕ) (m : Fin g) : toRACGHom g (b g 0 m) =
     (orientableRACGQ g m.succ * (orientableRACGQ g m.castSucc)⁻¹)⁻¹ := lift_b _ _ _ _ m
+
 private def orientableC (g : ℕ) : ℕ → Orientable g 0 :=
   prefixProd fun i ↦ (a g 0 i)⁻¹ * (b g 0 i)⁻¹ * a g 0 i * b g 0 i
+
 private def orientableB (g : ℕ) : ℕ → Orientable g 0 := prefixProd fun i ↦ b g 0 i
+
 @[simp] private lemma orientableC_zero (g : ℕ) : orientableC g 0 = 1 := rfl
+
 @[simp] private lemma orientableB_zero (g : ℕ) : orientableB g 0 = 1 := rfl
+
 private lemma orientableC_step (g : ℕ) {m : ℕ} (hm : m < g) : orientableC g (m + 1) =
     orientableC g m * ((a g 0 ⟨m, hm⟩)⁻¹ * (b g 0 ⟨m, hm⟩)⁻¹ * a g 0 ⟨m, hm⟩ * b g 0 ⟨m, hm⟩) := by
   simp [orientableC, prefixProd, hm]
+
 private lemma orientableB_step (g : ℕ) {m : ℕ} (hm : m < g) :
     orientableB g (m + 1) = orientableB g m * b g 0 ⟨m, hm⟩ := by simp [orientableB, prefixProd, hm]
+
 private lemma orientableC_self (g : ℕ) : orientableC g g = 1 := by
   have hw := orientableWord_a_b_peripheral g 0
   rw [orientableWord_def, List.ofFn_zero, List.prod_nil, mul_one] at hw
   exact (prefixProd_self_eq_ofFn_prod _).trans hw
+
 private def orientableAlphaX (g : ℕ) : Orientable g 0 →* Orientable g 0 :=
   lift (fun m ↦ orientableC g m * (a g 0 m)⁻¹ * (orientableC g m)⁻¹)
     (fun m ↦ orientableC g m * b g 0 m * (orientableC g ((m : ℕ) + 1))⁻¹) Fin.elim0 <| by
@@ -770,6 +875,7 @@ private def orientableAlphaX (g : ℕ) : Orientable g 0 →* Orientable g 0 :=
     rw [orientableWord_def, List.ofFn_zero, List.prod_nil, mul_one, hfn,
       list_ofFn_prod_mul_inv_telescope g fun j ↦ orientableC g j, Fin.val_zero, Fin.val_last,
       orientableC_zero, orientableC_self, inv_one, mul_one]
+
 private def orientableAlphaY (g : ℕ) : Orientable g 0 →* Orientable g 0 :=
   lift (fun m ↦ orientableB g m * a g 0 m * (orientableC g m)⁻¹ * (orientableB g m)⁻¹)
     (fun m ↦ orientableB g m * (b g 0 m)⁻¹ * (orientableB g m)⁻¹) Fin.elim0 <| by
@@ -785,14 +891,19 @@ private def orientableAlphaY (g : ℕ) : Orientable g 0 →* Orientable g 0 :=
     rw [orientableWord_def, List.ofFn_zero, List.prod_nil, mul_one, hfn,
       list_ofFn_prod_inv_mul_telescope]; dsimp only [V]
     rw [Fin.val_zero, Fin.val_last, orientableB_zero, orientableC_zero, orientableC_self]; simp
+
 @[simp] private lemma orientableAlphaX_a (g : ℕ) (m : Fin g) : orientableAlphaX g (a g 0 m) =
     orientableC g m * (a g 0 m)⁻¹ * (orientableC g m)⁻¹ := lift_a _ _ _ _ m
+
 @[simp] private lemma orientableAlphaX_b (g : ℕ) (m : Fin g) : orientableAlphaX g (b g 0 m) =
     orientableC g m * b g 0 m * (orientableC g ((m : ℕ) + 1))⁻¹ := lift_b _ _ _ _ m
+
 @[simp] private lemma orientableAlphaY_a (g : ℕ) (m : Fin g) : orientableAlphaY g (a g 0 m) =
     orientableB g m * a g 0 m * (orientableC g m)⁻¹ * (orientableB g m)⁻¹ := lift_a _ _ _ _ m
+
 @[simp] private lemma orientableAlphaY_b (g : ℕ) (m : Fin g) : orientableAlphaY g (b g 0 m) =
     orientableB g m * (b g 0 m)⁻¹ * (orientableB g m)⁻¹ := lift_b _ _ _ _ m
+
 private lemma orientableAlpha_C_B (g : ℕ) : ∀ {m : ℕ}, m ≤ g →
     orientableAlphaX g (orientableC g m) = (orientableC g m)⁻¹ ∧
     orientableAlphaX g (orientableB g m) = orientableB g m * (orientableC g m)⁻¹ ∧
@@ -809,6 +920,7 @@ private lemma orientableAlpha_C_B (g : ℕ) : ∀ {m : ℕ}, m ≤ g →
       by rw [hB, map_mul, hyB, orientableAlphaY_b]; simp [mul_assoc],
       by rw [hC, hB, map_mul, map_mul, map_mul, map_mul, map_inv, map_inv, hyC,
         orientableAlphaY_a, orientableAlphaY_b]; simp [mul_assoc]⟩
+
 /-- For every `g : ℕ`, `TauCeti.SurfaceGroup.Orientable.toRACGHom g` is injective. -/
 theorem toRACGHom_injective (g : ℕ) : Function.Injective (toRACGHom g) := by
   have hαx : (orientableAlphaX g).comp (orientableAlphaX g) = MonoidHom.id _ := hom_ext
@@ -881,6 +993,7 @@ theorem toRACGHom_injective (g : ℕ) : Function.Injective (toRACGHom g) := by
   · simp only [MonoidHom.comp_apply, toRACGHom_b, map_inv, map_mul]
     rw [hQ, hQ, Fin.val_succ, Fin.val_castSucc, ← map_inv, ← MonoidHom.map_mul, ← map_inv]
     congr 1; simp [orientableB_step g m.isLt, mul_assoc]
+
 /-- Every orientable surface group `S⁺(g, m)` is finitely generated. -/
 instance instGroupFGOrientable (g m : ℕ) : Group.FG (Orientable g m) := by
   have : Finite (OrientableGenerator g m) := .of_equiv ((Fin g ⊕ Fin g) ⊕ Fin m)
@@ -888,12 +1001,15 @@ instance instGroupFGOrientable (g m : ℕ) : Group.FG (Orientable g m) := by
       invFun | .a i => .inl (.inl i) | .b i => .inl (.inr i) | .peripheral j => .inr j
       left_inv := by rintro ((_ | _) | _) <;> rfl, right_inv := by rintro (_ | _ | _) <;> rfl }
   exact fg_presentedGroup_of_finite _
+
 /-- Every closed orientable surface group `S⁺(g, 0)` embeds into a finite RACG. -/
 instance instEmbedsInFiniteRACGOrientableZero (g : ℕ) : Group.EmbedsInFiniteRACG (Orientable g 0) :=
   .of_injective_racg (toRACGHom g) (toRACGHom_injective g)
+
 /-- Every closed orientable surface group `S⁺(g, 0)` is residually finite. -/
 instance instResiduallyFiniteOrientableZero (g : ℕ) : Group.ResiduallyFinite (Orientable g 0) :=
   Group.EmbedsInFiniteRACG.residuallyFinite
+
 /-- Every closed orientable surface group `S⁺(g, 0)` is Hopfian. -/
 instance instIsHopfianOrientableZero (g : ℕ) : Group.IsHopfian (Orientable g 0) := inferInstance
 end Orientable
@@ -907,16 +1023,20 @@ def sigmaGraph {ι : Type*} {V : ι → Type*} (Γ : ∀ i, SimpleGraph (V i)) :
   Adj x y := ∃ h : x.1 = y.1, (Γ x.1).Adj x.2 (h ▸ y.2)
   symm := ⟨by rintro ⟨i, u⟩ ⟨j, v⟩ ⟨h, hadj⟩; dsimp only at h hadj; subst h; exact ⟨rfl, hadj.symm⟩⟩
   loopless := ⟨by rintro ⟨i, u⟩ ⟨_, hadj⟩; exact (Γ i).loopless.irrefl u hadj⟩
+
 /-- Definitional unfolding of adjacency in `SimpleGraph.sigmaGraph Γ`. -/
 theorem sigmaGraph_def {ι : Type*} {V : ι → Type*} (Γ : ∀ i, SimpleGraph (V i)) (x y : Σ i, V i) :
     (sigmaGraph Γ).Adj x y ↔ ∃ h : x.1 = y.1, (Γ x.1).Adj x.2 (h ▸ y.2) := Iff.rfl
+
 /-- Two vertices in the same component `i` are adjacent in `sigmaGraph Γ` iff adjacent in `Γ i`. -/
 @[simp, grind =] theorem sigmaGraph_adj_mk_self {ι : Type*} {V : ι → Type*}
     (Γ : ∀ i, SimpleGraph (V i)) {i : ι} {u v : V i} :
     (sigmaGraph Γ).Adj ⟨i, u⟩ ⟨i, v⟩ ↔ (Γ i).Adj u v := ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨rfl, h⟩⟩
+
 /-- Vertices in distinct components of `SimpleGraph.sigmaGraph Γ` are non-adjacent. -/
 theorem sigmaGraph_not_adj_of_ne {ι : Type*} {V : ι → Type*} (Γ : ∀ i, SimpleGraph (V i))
     {x y : Σ i, V i} (hne : x.1 ≠ y.1) : ¬ (sigmaGraph Γ).Adj x y := fun ⟨h, _⟩ ↦ hne h
+
 private lemma coprodI_of_racgSimple_comm {ι : Type*} {V : ι → Type*} (Γ : ∀ i, SimpleGraph (V i))
     {x y : Σ i, V i} (hadj : (sigmaGraph Γ).Adj x y) : Commute
     (Monoid.CoprodI.of (M := fun i ↦ (Γ i).RightAngledCoxeterGroup) ((Γ x.1).racgSimple x.2))
@@ -924,6 +1044,7 @@ private lemma coprodI_of_racgSimple_comm {ι : Type*} {V : ι → Type*} (Γ : �
   rcases x with ⟨i, u⟩; rcases y with ⟨j, v⟩; obtain ⟨h, hij⟩ := (sigmaGraph_def Γ _ _).mp hadj
   dsimp only at h hij; subst h; exact ((Γ i).commute_racgSimple_of_adj hij).map
     (Monoid.CoprodI.of (M := fun k ↦ (Γ k).RightAngledCoxeterGroup))
+
 /-- Canonical group isomorphism `Asterisk_i W(Γ_i) ≃* W(∐_i Γ_i)`. -/
 noncomputable def coprodIRACGEquiv {ι : Type*} {V : ι → Type*} (Γ : ∀ i, SimpleGraph (V i)) :
     Monoid.CoprodI (fun i ↦ (Γ i).RightAngledCoxeterGroup) ≃*
@@ -939,18 +1060,21 @@ noncomputable def coprodIRACGEquiv {ι : Type*} {V : ι → Type*} (Γ : ∀ i, 
         MonoidHom.id_apply]) ((sigmaGraph Γ).racg_hom_ext fun ⟨i, u⟩ ↦ by
       rw [MonoidHom.comp_apply, SimpleGraph.racgLift_racgSimple, Monoid.CoprodI.lift_of,
         SimpleGraph.racgLift_racgSimple, MonoidHom.id_apply])
+
 /-- Pointwise unfolding of `SimpleGraph.coprodIRACGEquiv`. -/
 theorem coprodIRACGEquiv_def {ι : Type*} {V : ι → Type*} (Γ : ∀ i, SimpleGraph (V i))
     (x : Monoid.CoprodI (fun i ↦ (Γ i).RightAngledCoxeterGroup)) : coprodIRACGEquiv Γ x =
       Monoid.CoprodI.lift (fun i ↦ (Γ i).racgLift (fun u ↦ (sigmaGraph Γ).racgSimple ⟨i, u⟩)
         (fun u ↦ (sigmaGraph Γ).racgSimple_mul_self ⟨i, u⟩) fun h ↦
           (sigmaGraph Γ).commute_racgSimple_of_adj ((sigmaGraph_adj_mk_self Γ).mpr h)) x := by rfl
+
 /-- Evaluating `SimpleGraph.coprodIRACGEquiv Γ` on an embedded Coxeter generator. -/
 @[simp, grind =] theorem coprodIRACGEquiv_of_racgSimple {ι : Type*} {V : ι → Type*}
     (Γ : ∀ i, SimpleGraph (V i)) (i : ι) (u : V i) :
     coprodIRACGEquiv Γ (Monoid.CoprodI.of (M := fun j ↦ (Γ j).RightAngledCoxeterGroup)
       ((Γ i).racgSimple u)) = (sigmaGraph Γ).racgSimple ⟨i, u⟩ := by
   rw [coprodIRACGEquiv_def, Monoid.CoprodI.lift_of, SimpleGraph.racgLift_racgSimple]
+
 /-- Evaluating `(SimpleGraph.coprodIRACGEquiv Γ).symm` on a generator of `W(sigmaGraph Γ)`. -/
 @[simp, grind =] theorem coprodIRACGEquiv_symm_racgSimple {ι : Type*} {V : ι → Type*}
     (Γ : ∀ i, SimpleGraph (V i)) (i : ι) (u : V i) :
@@ -965,6 +1089,7 @@ instance instEmbedsInFiniteRACG {ι : Type*} [Finite ι] (M : ι → Type*) [∀
   choose V hV Γ f hf using fun i ↦ Group.EmbedsInFiniteRACG.exists_injective (G := M i)
   exact .of_injective_racg ((SimpleGraph.coprodIRACGEquiv Γ).toMonoidHom.comp (map f))
     ((SimpleGraph.coprodIRACGEquiv Γ).injective.comp (map_injective hf))
+
 /-- Finite-index free products of finitely generated groups in `EmbedsInFiniteRACG` are Hopfian. -/
 theorem isHopfian_of_embedsInFiniteRACG {ι : Type*} [Finite ι] (M : ι → Type*) [∀ i, Group (M i)]
     [∀ i, Group.FG (M i)] [∀ i, Group.EmbedsInFiniteRACG (M i)] : Group.IsHopfian (CoprodI M) :=
@@ -978,10 +1103,12 @@ instance instEmbedsInFiniteRACG (G H : Type*) [Group G] [Group H]
   have : ∀ b : Bool, Group.EmbedsInFiniteRACG (boolFamily G H b) := fun b ↦ by
     cases b <;> exact (MulEquiv.embedsInFiniteRACG_iff MulEquiv.ulift).mpr inferInstance
   exact (MulEquiv.embedsInFiniteRACG_iff (mulEquivCoprodIBool G H)).mpr inferInstance
+
 /-- Binary free products of finitely generated groups embedding into finite RACGs are Hopfian. -/
 theorem isHopfian_of_embedsInFiniteRACG (G H : Type*) [Group G] [Group H]
     [Group.FG G] [Group.FG H] [Group.EmbedsInFiniteRACG G] [Group.EmbedsInFiniteRACG H] :
     Group.IsHopfian (Coprod G H) := Group.EmbedsInFiniteRACG.isHopfian
+
 /-- For any finite family `(S i)` of groups each isomorphic to `S⁺(g, 0)`, `S⁻(k, 0)`, or
 `Multiplicative (ZMod 2)` and any finite type `A`, the free product `(Asterisk_i S_i) * F_A` embeds
 into a finite right-angled Coxeter group and is residually finite and Hopfian. -/

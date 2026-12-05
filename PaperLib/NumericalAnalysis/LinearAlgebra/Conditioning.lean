@@ -55,6 +55,7 @@ noncomputable def linearResidual (A : Matrix m n 𝕜) (b : EuclideanSpace 𝕜 
 /-- Definitional expansion of `Matrix.linearResidual`. -/
 theorem linearResidual_def (A : Matrix m n 𝕜) (b : EuclideanSpace 𝕜 m) (x : EuclideanSpace 𝕜 n) :
     A.linearResidual b x = b - A.toEuclideanLin x := by rfl
+
 /-- Underlying coordinate function of `Matrix.linearResidual`. -/
 @[simp, grind =] theorem ofLp_linearResidual (A : Matrix m n 𝕜) (b : EuclideanSpace 𝕜 m)
     (x : EuclideanSpace 𝕜 n) : (A.linearResidual b x).ofLp = b.ofLp - A *ᵥ x.ofLp := by rfl

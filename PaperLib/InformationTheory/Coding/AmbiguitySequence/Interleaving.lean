@@ -341,8 +341,8 @@ private lemma sum_fin_prod_eq_sum_range {M N : ℕ} [NeZero M] (F : Fin (N * M) 
     (fun k ↦ ∑ r : Fin N, F (finProdFinEquiv (r, Fin.ofNat M k))) M
 
 /-- **Periodic interleaved ambiguity identity**: for `τ = M * τ₁ + τ₂` (`0 ≤ τ₂ < M`), the
-periodic cross-ambiguity function of two interleaved sequences decomposes into two column sums
-at inner delays `τ₁` and `τ₁ + 1`. -/
+periodic cross-ambiguity function of `interleaveSeq a b` and `interleaveSeq a c` decomposes into
+two column sums at inner delays `τ₁` and `τ₁ + 1`. -/
 theorem periodicAF_interleaveSeq {M N : ℕ} [NeZero M] [NeZero N]
     (a : Fin M → Fin N → ℂ) (b c : Fin M → ℂ) (τ₁ : ℤ) {τ₂ : ℕ} (hτ₂ : τ₂ < M) (v : ℤ) :
     periodicAF (interleaveSeq a b) (interleaveSeq a c) ((M : ℤ) * τ₁ + τ₂) v =
@@ -476,8 +476,8 @@ private lemma aperiodicAF_interleave_term2 {M N : ℕ} [NeZero M] [NeZero N]
   · rw [mul_zero]
 
 /-- **Aperiodic interleaved ambiguity identity**: for `τ = M * τ₁ + τ₂` (`0 ≤ τ₂ < M`), the
-aperiodic cross-ambiguity function of two interleaved sequences decomposes into two column sums
-at inner delays `τ₁` and `τ₁ + 1`. -/
+aperiodic cross-ambiguity function of `interleaveSeq a b` and `interleaveSeq a c` decomposes into
+two column sums at inner delays `τ₁` and `τ₁ + 1`. -/
 theorem aperiodicAF_interleaveSeq {M N : ℕ} [NeZero M] [NeZero N]
     (a : Fin M → Fin N → ℂ) (b c : Fin M → ℂ) (τ₁ : ℤ) {τ₂ : ℕ} (hτ₂ : τ₂ < M) (v : ℤ) :
     aperiodicAF (interleaveSeq a b) (interleaveSeq a c) ((M : ℤ) * τ₁ + τ₂) v =

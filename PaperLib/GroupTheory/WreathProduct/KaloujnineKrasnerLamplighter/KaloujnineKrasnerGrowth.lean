@@ -63,9 +63,11 @@ open SemidirectProduct RestrictedWreathProduct
 /-- Restricted permutational wreath product `A ≀_X H := (⨁_{x ∈ X} A) ⋊ H`. -/
 abbrev restrictedWreathGroup (A : Type u) (H : Type v) (X : Type w) [Group A] [Group H]
     [MulAction H X] := RestrictedWreathProduct A H X
+
 /-- Unrestricted permutational wreath product `A Wr_X H := (X → A) ⋊ H`. -/
 abbrev unrestrictedWreathGroup (A : Type u) (H : Type v) (X : Type w) [Group A] [Group H]
     [MulAction H X] := TauCeti.PermutationWreathProduct A H X
+
 /-- Standard restricted wreath product `A ≀ H := A ≀_H H` under left multiplication. -/
 abbrev standardRestrictedWreathGroup (A : Type u) (H : Type v) [Group A] [Group H] :=
   StandardRestrictedWreathProduct A H
@@ -73,63 +75,82 @@ variable {A : Type u} {H : Type v} {X : Type w} [Group A] [Group H] [MulAction H
 theorem restrictedWreathGroup_mul_left_apply (w₁ w₂ : restrictedWreathGroup A H X) (x : X) :
     ((w₁ * w₂).left : X → A) x = (w₁.left : X → A) x * (w₂.left : X → A) (w₁.right⁻¹ • x) :=
   mul_left_apply w₁ w₂ x
+
 theorem restrictedWreathGroup_mul_right (w₁ w₂ : restrictedWreathGroup A H X) :
     (w₁ * w₂).right = w₁.right * w₂.right := mul_right w₁ w₂
+
 theorem restrictedWreathGroup_inv_left_apply (w : restrictedWreathGroup A H X) (x : X) :
     (w⁻¹.left : X → A) x = ((w.left : X → A) (w.right • x))⁻¹ := inv_left_apply w x
+
 theorem restrictedWreathGroup_inv_right (w : restrictedWreathGroup A H X) :
     w⁻¹.right = w.right⁻¹ := inv_right w
+
 theorem unrestrictedWreathGroup_mul_left (w₁ w₂ : unrestrictedWreathGroup A H X) (x : X) :
     (w₁ * w₂).left x = w₁.left x * w₂.left (w₁.right⁻¹ • x) :=
   TauCeti.PermutationWreathProduct.mul_left w₁ w₂ x
+
 theorem unrestrictedWreathGroup_mul_right (w₁ w₂ : unrestrictedWreathGroup A H X) :
     (w₁ * w₂).right = w₁.right * w₂.right := mul_right w₁ w₂
+
 theorem unrestrictedWreathGroup_inv_left (w : unrestrictedWreathGroup A H X) (x : X) :
     w⁻¹.left x = (w.left (w.right • x))⁻¹ := TauCeti.PermutationWreathProduct.inv_left w x
+
 theorem unrestrictedWreathGroup_inv_right (w : unrestrictedWreathGroup A H X) :
     w⁻¹.right = w.right⁻¹ := inv_right w
+
 /-- Canonical inclusion of the restricted wreath product into the unrestricted wreath product. -/
 abbrev restrictedToUnrestrictedHom :
     restrictedWreathGroup A H X →* unrestrictedWreathGroup A H X :=
   toPermutationWreathProduct
+
 theorem restrictedToUnrestrictedHom_left (w : restrictedWreathGroup A H X) :
     (restrictedToUnrestrictedHom w).left = (w.left : X → A) := toPermutationWreathProduct_left w
+
 theorem restrictedToUnrestrictedHom_right (w : restrictedWreathGroup A H X) :
     (restrictedToUnrestrictedHom w).right = w.right := toPermutationWreathProduct_right w
+
 theorem restrictedToUnrestrictedHom_injective : Function.Injective
     (restrictedToUnrestrictedHom : restrictedWreathGroup A H X → unrestrictedWreathGroup A H X) :=
   toPermutationWreathProduct_injective
+
 /-- For finite `X`, the restricted and unrestricted wreath products are canonically
 isomorphic. -/
 abbrev restrictedEquivUnrestricted [Finite X] :
     restrictedWreathGroup A H X ≃* unrestrictedWreathGroup A H X := equivPermutationWreathProduct
+
 theorem restrictedEquivUnrestricted_left [Finite X] (w : restrictedWreathGroup A H X) :
     (restrictedEquivUnrestricted w).left = (w.left : X → A) :=
   equivPermutationWreathProduct_left w
+
 theorem restrictedEquivUnrestricted_right [Finite X] (w : restrictedWreathGroup A H X) :
     (restrictedEquivUnrestricted w).right = w.right :=
   equivPermutationWreathProduct_right w
+
 @[simp] theorem restrictedEquivUnrestricted_symm_left [Finite X]
     (w : unrestrictedWreathGroup A H X) :
     (((restrictedEquivUnrestricted (A := A) (H := H) (X := X)).symm w).left : X → A) = w.left :=
   (equivPermutationWreathProduct_left _).symm.trans
     (congrArg SemidirectProduct.left (equivPermutationWreathProduct.apply_symm_apply w))
+
 @[simp] theorem restrictedEquivUnrestricted_symm_right [Finite X]
     (w : unrestrictedWreathGroup A H X) :
     ((restrictedEquivUnrestricted (A := A) (H := H) (X := X)).symm w).right = w.right :=
   (equivPermutationWreathProduct_right _).symm.trans
     (congrArg SemidirectProduct.right (equivPermutationWreathProduct.apply_symm_apply w))
+
 theorem restrictedEquivUnrestricted_toMonoidHom [Finite X] :
     (restrictedEquivUnrestricted (A := A) (H := H) (X := X)).toMonoidHom =
       restrictedToUnrestrictedHom :=
   MonoidHom.ext fun w ↦ SemidirectProduct.ext
     ((equivPermutationWreathProduct_left w).trans (toPermutationWreathProduct_left w).symm)
     ((equivPermutationWreathProduct_right w).trans (toPermutationWreathProduct_right w).symm)
+
 theorem restrictedToUnrestrictedHom_bijective_of_finite [Finite X] : Function.Bijective
     (restrictedToUnrestrictedHom : restrictedWreathGroup A H X →
       unrestrictedWreathGroup A H X) := by
   rw [← restrictedEquivUnrestricted_toMonoidHom (A := A) (H := H) (X := X)]
   exact (restrictedEquivUnrestricted (A := A) (H := H) (X := X)).bijective
+
 /-- Over infinite `X` with nontrivial `A`, `restrictedToUnrestrictedHom` is not surjective. -/
 theorem not_surjective_restrictedToUnrestrictedHom [Nontrivial A] [Infinite X] :
     ¬ Function.Surjective
@@ -151,6 +172,7 @@ theorem kaloujnineKrasner_universalExtension_embedding {N : Type u} {G : Type v}
     ∃ φ : G →* unrestrictedWreathGroup N Q Q, Function.Injective φ ∧
       SemidirectProduct.rightHom.comp φ = S.rightHom ∧ ∀ n : N, (φ (S.inl n)).right = 1 :=
   kaloujnineKrasner_extension_embedding S
+
 /-- Normal-subgroup form of the Kaloujnine–Krasner embedding theorem. -/
 theorem kaloujnineKrasner_normalSubgroup_embedding {G : Type u} [Group G]
     (N : Subgroup G) [N.Normal] :
@@ -160,6 +182,7 @@ theorem kaloujnineKrasner_normalSubgroup_embedding {G : Type u} [Group G]
     rightHom_comp_kaloujnineKrasnerSubgroup N, fun n ↦
     (DFunLike.congr_fun (rightHom_comp_kaloujnineKrasnerSubgroup N) (n : G)).trans
       ((QuotientGroup.eq_one_iff (n : G)).mpr n.2)⟩
+
 /-- Regular-wreath-product form of the Kaloujnine–Krasner embedding theorem. -/
 theorem kaloujnineKrasner_regularWreath_embedding {G : Type u} [Group G]
     (N : Subgroup G) [N.Normal] :
@@ -170,6 +193,7 @@ theorem kaloujnineKrasner_regularWreath_embedding {G : Type u} [Group G]
   exact ⟨e.toMonoidHom.comp φ, e.injective.comp hinj,
     MonoidHom.ext fun g ↦ (regularWreathProdMulEquiv_right _).trans (DFunLike.congr_fun hcomp g),
     fun n ↦ (regularWreathProdMulEquiv_right _).trans (hker n)⟩
+
 /-- **Sharpness of unrestricted wreath products in Kaloujnine–Krasner**: for nontrivial `N` and
 infinite `Q`, `kaloujnineKrasnerSubgroup K` on `N × Q` (`K = ker(snd)`) does not factor through
 `restrictedToUnrestrictedHom`. -/
@@ -212,6 +236,7 @@ theorem not_factor_kaloujnineKrasnerSubgroup_restricted {N : Type u} {Q : Type v
     simpa [mul_assoc] using (congrArg (fun x : K ↦ (((ψ g).left : ((N × Q) ⧸ K) → K) q)⁻¹ * x *
       ((ψ g).left : ((N × Q) ⧸ K) → K) q) hconj)
   exact Set.infinite_univ (hsupp_univ ▸ (ψ e).left.mulSupport_finite)
+
 private def iteratedCpWreathEquivIteratedCyclic (p : ℕ) [Fact p.Prime] :
     (k : ℕ) → IteratedCpWreath p k ≃* PaperLib.PermutationWreathProduct.iteratedCyclicWreath p k
   | 0 => MulEquiv.refl PUnit
@@ -225,6 +250,7 @@ private def iteratedCpWreathEquivIteratedCyclic (p : ℕ) [Fact p.Prime] :
       right_inv := fun _ ↦ SemidirectProduct.ext (funext fun _ ↦ e.apply_symm_apply _) rfl
       map_mul' := fun w₁ w₂ ↦ SemidirectProduct.ext
         (funext fun x ↦ map_mul e (w₁.left x) (w₂.left (w₁.right⁻¹ • x))) rfl }
+
 private theorem nilpotencyClass_congr {G₁ : Type u} {G₂ : Type v} [Group G₁] [Group G₂]
     (e : G₁ ≃* G₂) : Group.nilpotencyClass G₁ = Group.nilpotencyClass G₂ := by
   by_cases h₁ : Group.IsNilpotent G₁
@@ -233,22 +259,28 @@ private theorem nilpotencyClass_congr {G₁ : Type u} {G₂ : Type v} [Group G�
       (Group.nilpotencyClass_le_of_surjective e.toMonoidHom e.surjective)
   · have h₂ : ¬ Group.IsNilpotent G₂ := fun _ ↦ h₁ (Group.nilpotent_of_mulEquiv e.symm)
     rw [Group.nilpotencyClass_of_not_nilpotent h₁, Group.nilpotencyClass_of_not_nilpotent h₂]
+
 theorem sylow_perm_pow_nonempty_mulEquiv_iteratedCpWreath (p : ℕ) [Fact p.Prime] (k : ℕ)
     (P : Sylow p (Equiv.Perm (Fin (p ^ k)))) : Nonempty (P ≃* IteratedCpWreath p k) :=
   ⟨(Sylow.equiv P (iteratedCpWreathSylow p k)).trans (iteratedCpWreathMulEquivSylow p k).symm⟩
+
 theorem iteratedCpWreath_card_eq (p : ℕ) [Fact p.Prime] (k : ℕ) :
     Nat.card (IteratedCpWreath p k) = p ^ (∑ i ∈ Finset.range k, p ^ i) := iteratedCpWreath_card p k
+
 theorem sylow_perm_pow_card_eq (p : ℕ) [Fact p.Prime] (k : ℕ)
     (P : Sylow p (Equiv.Perm (Fin (p ^ k)))) : Nat.card P = p ^ (∑ i ∈ Finset.range k, p ^ i) :=
   let ⟨e⟩ := sylow_perm_pow_nonempty_mulEquiv_iteratedCpWreath p k P
   (Nat.card_congr e.toEquiv).trans (iteratedCpWreath_card_eq p k)
+
 theorem iteratedCpWreath_isNilpotent (p : ℕ) [Fact p.Prime] (k : ℕ) :
     Group.IsNilpotent (IteratedCpWreath p k) :=
   Group.nilpotent_of_mulEquiv (iteratedCpWreathEquivIteratedCyclic p k).symm
+
 theorem iteratedCpWreath_nilpotencyClass (p : ℕ) [Fact p.Prime] {k : ℕ} (hk : 1 ≤ k) :
     Group.nilpotencyClass (IteratedCpWreath p k) = p ^ (k - 1) :=
   (nilpotencyClass_congr (iteratedCpWreathEquivIteratedCyclic p k)).trans
     (PaperLib.PermutationWreathProduct.nilpotencyClass_iteratedCyclicWreath hk)
+
 theorem sylow_perm_pow_nilpotencyClass (p : ℕ) [Fact p.Prime] {k : ℕ} (hk : 1 ≤ k)
     (P : Sylow p (Equiv.Perm (Fin (p ^ k)))) : Group.nilpotencyClass P = p ^ (k - 1) :=
   PaperLib.PermutationWreathProduct.nilpotencyClass_sylow_perm_pow hk (Nat.card_fin (p ^ k)) P
@@ -288,17 +320,20 @@ private lemma derivedSeries_unrestrictedWreath_eq_bot {A : Type u} {H : Type v} 
         rw [← Nat.add_assoc, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ,
           Subgroup.map_commutator]; exact Subgroup.commutator_mono ih ih
   exact le_antisymm ((hle dA).trans (by rw [hKdA, Subgroup.map_bot])) bot_le
+
 private lemma derivedSeries_eq_bot_of_injective {G₁ : Type u} {G₂ : Type v} [Group G₁] [Group G₂]
     {f : G₁ →* G₂} (hf : Function.Injective f) {n : ℕ} (h₂ : Subgroup.derivedSeries G₂ n = ⊥) :
     Subgroup.derivedSeries G₁ n = ⊥ := eq_bot_iff.mpr fun x hx ↦ Subgroup.mem_bot.mpr <|
   hf (by rw [map_one]; exact Subgroup.mem_bot.mp (h₂ ▸
     Subgroup.map_derivedSeries_le_derivedSeries f n ⟨x, hx, rfl⟩))
+
 theorem unrestrictedWreathGroup_isSolvable {A : Type u} {H : Type v} {X : Type w}
     [Group A] [Group H] [MulAction H X] [Group.IsSolvable A] [Group.IsSolvable H] :
     Group.IsSolvable (unrestrictedWreathGroup A H X) :=
   let ⟨dA, hdA⟩ := Group.IsSolvable.solvable (G := A)
   let ⟨dH, hdH⟩ := Group.IsSolvable.solvable (G := H)
   ⟨⟨dH + dA, derivedSeries_unrestrictedWreath_eq_bot hdA hdH⟩⟩
+
 theorem unrestrictedWreathGroup_derivedLength_le {A : Type u} {H : Type v} {X : Type w}
     [Group A] [Group H] [MulAction H X] [Group.IsSolvable A] [Group.IsSolvable H] :
     Group.derivedLength (unrestrictedWreathGroup A H X) ≤
@@ -307,12 +342,14 @@ theorem unrestrictedWreathGroup_derivedLength_le {A : Type u} {H : Type v} {X : 
   rw [Group.derivedLength_le_iff, Nat.add_comm]
   exact derivedSeries_unrestrictedWreath_eq_bot Group.derivedSeries_derivedLength_eq_bot
     Group.derivedSeries_derivedLength_eq_bot
+
 theorem restrictedWreathGroup_isSolvable {A : Type u} {H : Type v} {X : Type w}
     [Group A] [Group H] [MulAction H X] [Group.IsSolvable A] [Group.IsSolvable H] :
     Group.IsSolvable (restrictedWreathGroup A H X) :=
   let _ : Group.IsSolvable (unrestrictedWreathGroup A H X) := unrestrictedWreathGroup_isSolvable
   let ⟨n, hn⟩ := Group.IsSolvable.solvable (G := unrestrictedWreathGroup A H X)
   ⟨⟨n, derivedSeries_eq_bot_of_injective restrictedToUnrestrictedHom_injective hn⟩⟩
+
 theorem restrictedWreathGroup_derivedLength_le {A : Type u} {H : Type v} {X : Type w}
     [Group A] [Group H] [MulAction H X] [Group.IsSolvable A] [Group.IsSolvable H] :
     Group.derivedLength (restrictedWreathGroup A H X) ≤
@@ -322,6 +359,7 @@ theorem restrictedWreathGroup_derivedLength_le {A : Type u} {H : Type v} {X : Ty
   exact Group.derivedLength_le_iff.mpr (derivedSeries_eq_bot_of_injective
     restrictedToUnrestrictedHom_injective
     (Group.derivedLength_le_iff.mp unrestrictedWreathGroup_derivedLength_le))
+
 /-- **Exact Derived Length of Standard Restricted Wreath Products**. -/
 theorem standardRestrictedWreathGroup_derivedLength_add_one {A : Type u} {H : Type v}
     [Group A] [Group H] [Group.IsSolvable A] [IsMulCommutative H] [Nontrivial H] :
@@ -375,6 +413,7 @@ theorem standardRestrictedWreathGroup_derivedLength_add_one {A : Type u} {H : Ty
   have hA_le_k : Group.derivedLength A ≤ k := Group.derivedLength_le_iff.mpr (by
     rw [← Subgroup.map_derivedSeries_eq heval_surj k, hD1_bot, Subgroup.map_bot])
   change Group.derivedLength W = Group.derivedLength A + 1; omega
+
 /-- **Exact Derived Length of Unrestricted Standard Wreath Products**. -/
 theorem unrestrictedWreathGroup_derivedLength_add_one {A : Type u} {H : Type v}
     [Group A] [Group H] [Group.IsSolvable A] [IsMulCommutative H] [Nontrivial H] :
@@ -423,10 +462,14 @@ theorem center_standardRestrictedWreathGroup_eq_bot_of_infinite {A : Type u} {H 
         by ext h; simp [hconst h, hne]) ▸ z.left.mulSupport_finite)
     exact RestrictedBase.ext fun h ↦ (hconst h).trans h1
   exact Subgroup.mem_bot.mpr (SemidirectProduct.ext hzl hzr)
+
 private def zmodDiff {q : ℕ} (f : ZMod q → ℤ) : ZMod q → ℤ := fun i ↦ f i - f (i - 1)
+
 private def zmodSum {q : ℕ} [NeZero q] (f : ZMod q → ℤ) : ℤ := ∑ i : ZMod q, f i
+
 private def zmodPreimage {q : ℕ} [NeZero q] (f : ZMod q → ℤ) : ZMod q → ℤ :=
   fun i ↦ ∑ j : ZMod q, (j.val : ℤ) * f (i + 1 + j)
+
 private lemma zmodDiff_iterate_preimage {q : ℕ} [NeZero q] (n : ℕ) (f : ZMod q → ℤ)
     (hf : zmodSum f = 0) : zmodDiff^[n] (zmodPreimage^[n] f) = fun i ↦ ((q ^ n : ℕ) : ℤ) * f i := by
   have hsmul : ∀ (k : ℕ) (m : ℤ) (g : ZMod q → ℤ),
@@ -481,6 +524,7 @@ private lemma zmodDiff_iterate_preimage {q : ℕ} [NeZero q] (n : ℕ) (f : ZMod
     rw [Function.iterate_succ_apply (f := zmodDiff),
       Function.iterate_succ_apply' (f := zmodPreimage), hdiff_pre _ (hsum n), hsmul, ih]
     ext i; push_cast [pow_succ]; ring
+
 private lemma pow_prime_pow_eq_one_of_nilpotent_wreath {A : Type u} {H : Type v}
     [Group A] [Group H] [Finite H] (hNil : Group.IsNilpotent (standardRestrictedWreathGroup A H))
     {q : ℕ} (hq : q.Prime) (hq_dvd : q ∣ Nat.card H) :
@@ -556,9 +600,11 @@ private lemma pow_prime_pow_eq_one_of_nilpotent_wreath {A : Type u} {H : Type v}
   change (baseMap (fun i ↦ ((q ^ c : ℕ) : ℤ) * f₀ i) : H → A) (h ^ (0 : ZMod q).val) = 1 at hcoord
   rw [hbm_pow (fun i ↦ ((q ^ c : ℕ) : ℤ) * f₀ i) 0] at hcoord
   simp only [f₀, ↓reduceIte, mul_one, zpow_natCast] at hcoord; exact hcoord
+
 private def HasPCentralFiltration (p : ℕ) (G : Type*) [Group G] : Prop :=
   ∃ (c : ℕ) (F : ℕ → Subgroup G), 1 ≤ c ∧ F 0 = ⊤ ∧ F c = ⊥ ∧ (∀ r, (F r).Normal) ∧
     (∀ r < c, ⁅F r, ⊤⁆ ≤ F (r + 1)) ∧ (∀ r < c, ∀ g ∈ F r, g ^ p ∈ F (r + 1))
+
 private lemma hasPCentralFiltration_of_injective {p : ℕ} {G₁ : Type u} {G₂ : Type v}
     [Group G₁] [Group G₂] (φ : G₁ →* G₂) (hφ : Function.Injective φ)
     (h₂ : HasPCentralFiltration p G₂) : HasPCentralFiltration p G₁ := by
@@ -571,6 +617,7 @@ private lemma hasPCentralFiltration_of_injective {p : ℕ} {G₁ : Type u} {G₂
   change φ ⁅x, y⁆ ∈ F (r + 1); rw [show φ ⁅x, y⁆ = ⁅φ x, φ y⁆ by simp [commutatorElement_def]]
   exact hFcomm r hr (Subgroup.commutator_mem_commutator (Subgroup.mem_comap.mp hx)
     (Subgroup.mem_top _))
+
 private lemma isNilpotent_of_hasPCentralFiltration {p : ℕ} {G : Type*} [Group G]
     (hF : HasPCentralFiltration p G) : Group.IsNilpotent G := by
   obtain ⟨c, F, _, hF0, hFc, _, hFcomm, _⟩ := hF; rw [Subgroup.nilpotent_iff_lowerCentralSeries]
@@ -582,6 +629,7 @@ private lemma isNilpotent_of_hasPCentralFiltration {p : ℕ} {G : Type*} [Group 
       exact (Subgroup.commutator_mono (ih (Nat.le_of_succ_le hm)) le_rfl).trans
         (hFcomm m (Nat.lt_of_succ_le hm))
   exact ⟨c, le_antisymm ((hle c le_rfl).trans hFc.le) bot_le⟩
+
 private lemma hasPCentralFiltration_of_nilpotent_pow {p : ℕ} {A : Type u} [Group A]
     (hNil : Group.IsNilpotent A) {e : ℕ} (he : ∀ a : A, a ^ (p ^ e) = 1) :
     HasPCentralFiltration p A := by
@@ -682,6 +730,7 @@ private lemma hasPCentralFiltration_of_nilpotent_pow {p : ℕ} {A : Type u} [Gro
       fun m hm ↦ by rw [hF_succ m hm]; simp only [F, hm, ↓reduceIte]; exact hG_comm _ _,
       fun m hm a ha ↦ by
         rw [hF_succ m hm]; simp only [F, hm, ↓reduceIte] at ha; exact hG_pow _ _ a ha⟩
+
 private noncomputable def primeOrderMulEquivZMod {Q : Type v} [Group Q] [Finite Q] {p : ℕ}
     [hp : Fact p.Prime] (hcard : Nat.card Q = p) : Q ≃* Multiplicative (ZMod p) := by
   classical
@@ -704,6 +753,7 @@ private noncomputable def primeOrderMulEquivZMod {Q : Type v} [Group Q] [Finite 
   exact (MulEquiv.ofBijective φ ((Fintype.bijective_iff_injective_and_card φ).mpr ⟨hinj, by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card,
       Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, hcard]⟩)).symm
+
 private lemma exists_pCentralFiltration_unrestrictedWreath_step {A : Type u} {H : Type v}
     [Group A] [Group H] (N : Subgroup H) [N.Normal] :
     ∃ φ : unrestrictedWreathGroup A H H →*
@@ -760,6 +810,7 @@ private lemma exists_pCentralFiltration_unrestrictedWreath_step {A : Type u} {H 
   let eAssoc := (GroupTheory.InverseWreathCohom.wreathProdAssoc A N (H ⧸ N) N (H ⧸ N)).symm
   exact ⟨eAssoc.toMonoidHom.comp (ι.comp eIdx.toMonoidHom),
     eAssoc.injective.comp (hι_inj.comp eIdx.injective)⟩
+
 private lemma exists_pCentralFiltration_unrestrictedWreath {p : ℕ} [hp : Fact p.Prime]
     {A : Type u} [Group A] (hFA : HasPCentralFiltration p A) :
     ∀ (k : ℕ) {H : Type v} [Group H] [Finite H],
@@ -812,6 +863,7 @@ private lemma exists_pCentralFiltration_unrestrictedWreath {p : ℕ} [hp : Fact 
     obtain ⟨φ, hφ⟩ := exists_pCentralFiltration_unrestrictedWreath_step (A := A) N
     exact hasPCentralFiltration_of_injective (eTop.toMonoidHom.comp φ) (eTop.injective.comp hφ)
       ⟨p * c₁, F', Nat.mul_pos hp.out.pos hc₁, hF'0, hF'c, hF'norm, hF'comm, hF'pow⟩
+
 /-- **Baumslag's (1959) Nilpotency Criterion for Standard Restricted Wreath Products**. -/
 theorem wreathProduct_isNilpotent_iff_baumslag {A : Type u} {H : Type v}
     [Group A] [Group H] [Nontrivial A] [Nontrivial H] :
@@ -852,6 +904,7 @@ theorem wreathProduct_isNilpotent_iff_baumslag {A : Type u} {H : Type v}
       isNilpotent_of_hasPCentralFiltration (exists_pCentralFiltration_unrestrictedWreath
         (hasPCentralFiltration_of_nilpotent_pow hNilA he) k hk)
     exact Group.nilpotent_of_mulEquiv (restrictedEquivUnrestricted (A := A) (H := H) (X := H)).symm
+
 /-- **Baumslag's (1959) Nilpotency Criterion for Unrestricted Standard Wreath Products**. -/
 theorem unrestrictedWreathProduct_isNilpotent_iff_baumslag {A : Type u} {H : Type v}
     [Group A] [Group H] [Nontrivial A] [Nontrivial H] :
@@ -865,6 +918,7 @@ theorem unrestrictedWreathProduct_isNilpotent_iff_baumslag {A : Type u} {H : Typ
   have _ : Group.IsNilpotent (standardRestrictedWreathGroup A H) :=
     wreathProduct_isNilpotent_iff_baumslag.mpr ⟨p, hp, hNilA, hPA, he, hFinH, hPH⟩
   exact Group.nilpotent_of_mulEquiv (restrictedEquivUnrestricted (A := A) (H := H) (X := H))
+
 /-- Positive witness: `(ℤ/4ℤ) ≀ (ℤ/2ℤ)` is nilpotent. -/
 theorem baumslag_witness_nilpotent_zmod4_zmod2 : Group.IsNilpotent
       (standardRestrictedWreathGroup (Multiplicative (ZMod 4)) (Multiplicative (ZMod 2))) := by
@@ -877,6 +931,7 @@ theorem baumslag_witness_nilpotent_zmod4_zmod2 : Group.IsNilpotent
     (by change (2 ^ 1 : ℕ) • h.toAdd = 0; generalize h.toAdd = x; fin_cases x <;> decide)
   exact ⟨2, Nat.prime_two, inferInstance, isPGroup_iff_pow_pow_eq_one.mpr fun a ↦ ⟨2, h4 a⟩,
     ⟨2, h4⟩, inferInstance, isPGroup_iff_pow_pow_eq_one.mpr fun h ↦ ⟨1, h2 h⟩⟩
+
 /-- Negative sharpness witness: `ℤ ≀ (ℤ/2ℤ)` is not nilpotent. -/
 theorem baumslag_sharpness_not_nilpotent_int_zmod2 : ¬ Group.IsNilpotent
     (standardRestrictedWreathGroup (Multiplicative ℤ) (Multiplicative (ZMod 2))) := fun hNil ↦ by
@@ -884,6 +939,7 @@ theorem baumslag_sharpness_not_nilpotent_int_zmod2 : ¬ Group.IsNilpotent
   obtain ⟨k, hk⟩ := isPGroup_iff_pow_pow_eq_one.mp hPA (Multiplicative.ofAdd (1 : ℤ))
   exact pow_ne_zero k hp.ne_zero (Int.natCast_eq_zero.mp
     (by simpa using congrArg Multiplicative.toAdd hk))
+
 /-- Negative sharpness witness: `(ℤ/2ℤ) ≀ (ℤ/3ℤ)` is not nilpotent (`2 ≠ 3`). -/
 theorem baumslag_sharpness_not_nilpotent_zmod2_zmod3 : ¬ Group.IsNilpotent
     (standardRestrictedWreathGroup (Multiplicative (ZMod 2)) (Multiplicative (ZMod 3))) := by
@@ -897,6 +953,7 @@ theorem baumslag_sharpness_not_nilpotent_zmod2_zmod3 : ¬ Group.IsNilpotent
   have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp
     (hkH ▸ dvd_pow_self p (by intro h0; rw [h0, pow_zero] at hkH; omega))
   omega
+
 /-- Negative sharpness witness: `(ℤ/2ℤ) ≀ ℤ` is not nilpotent (`ℤ` is infinite). -/
 theorem baumslag_sharpness_not_nilpotent_zmod2_int : ¬ Group.IsNilpotent
     (standardRestrictedWreathGroup (Multiplicative (ZMod 2)) (Multiplicative ℤ)) := fun hNil ↦
@@ -907,26 +964,36 @@ end BaumslagCriterion
 section Lamplighter
 open scoped Pointwise commutatorElement
 private abbrev Z2 := Multiplicative (ZMod 2)
+
 private abbrev MZ := Multiplicative ℤ
+
 private abbrev Lamplighter := standardRestrictedWreathGroup Z2 MZ
+
 private noncomputable def lampGen : Lamplighter :=
   RestrictedWreathProduct.single (1 : MZ) (Multiplicative.ofAdd (1 : ZMod 2))
+
 private def shiftGen : Lamplighter := SemidirectProduct.inr (Multiplicative.ofAdd (1 : ℤ))
+
 private noncomputable def lampAt (i : ℤ) : Lamplighter :=
   RestrictedWreathProduct.single (Multiplicative.ofAdd i) (Multiplicative.ofAdd (1 : ZMod 2))
+
 private lemma zmod2_eq_zero_or_one : ∀ u : ZMod 2, u = 0 ∨ u = 1
   | ⟨0, _⟩ => Or.inl rfl | ⟨1, _⟩ => Or.inr rfl
+
 private lemma lampGen_sq : lampGen ^ 2 = 1 := by
   rw [lampGen, ← map_pow, show (Multiplicative.ofAdd (1 : ZMod 2)) ^ 2 = 1 from
     Multiplicative.toAdd.injective (by decide), map_one]
+
 private lemma shiftGen_zpow_conj_lampGen (i : ℤ) :
     shiftGen ^ i * lampGen * shiftGen ^ (-i) = lampAt i := by
   rw [zpow_neg, show shiftGen ^ i = SemidirectProduct.inr (Multiplicative.ofAdd i) by
     rw [shiftGen, ← map_zpow]; exact congrArg _ (Multiplicative.toAdd.injective (by simp)),
     lampGen, RestrictedWreathProduct.inr_conj_single, smul_eq_mul, mul_one, lampAt]
+
 private lemma commute_lampAt (i j : ℤ) : Commute (lampAt i) (lampAt j) :=
   if h : i = j then h ▸ Commute.refl _ else RestrictedWreathProduct.commute_single_of_ne
     (fun heq ↦ h (Multiplicative.ofAdd.injective heq)) _ _
+
 private lemma lamplighter_gen_a_sq :
     (PresentedGroup.of (rels := PresentedGroup.lamplighterRelators) (0 : Fin 2)) ^ 2 = 1 := by
   have h1 : PresentedGroup.mk PresentedGroup.lamplighterRelators
@@ -934,6 +1001,7 @@ private lemma lamplighter_gen_a_sq :
     (QuotientGroup.eq_one_iff _).mpr
       (Subgroup.subset_normalClosure (PresentedGroup.mem_lamplighterRelators_iff.mpr (Or.inl rfl)))
   simpa [PresentedGroup.of] using h1
+
 private lemma lamplighter_conj_comm (i j : ℤ) :
     let a := PresentedGroup.of (rels := PresentedGroup.lamplighterRelators) (0 : Fin 2)
     let b := PresentedGroup.of (rels := PresentedGroup.lamplighterRelators) (1 : Fin 2)
@@ -965,6 +1033,7 @@ private lemma lamplighter_conj_comm (i j : ℤ) :
   · exact hstep h
   · exact Commute.refl _
   · exact (hstep h).symm
+
 private noncomputable def lamplighterToWreath :
     PresentedGroup PresentedGroup.lamplighterRelators →* Lamplighter :=
   PresentedGroup.toGroup (f := fun i : Fin 2 ↦ if i = 0 then lampGen else shiftGen) <| by
@@ -981,6 +1050,7 @@ private noncomputable def lamplighterToWreath :
         rwa [zpow_natCast, zpow_neg, zpow_natCast] at h
       rw [hshift, show lampGen = lampAt 0 from rfl]
       exact commutatorElement_eq_one_iff_mul_comm.mpr (commute_lampAt 0 k).eq
+
 private noncomputable def wreathToLamplighter :
     Lamplighter →* PresentedGroup PresentedGroup.lamplighterRelators :=
   by
@@ -1013,8 +1083,10 @@ private noncomputable def wreathToLamplighter :
       change b ^ γ.toAdd * (if x.toAdd = 0 then 1 else ai i) * (b ^ γ.toAdd)⁻¹ =
         if x.toAdd = 0 then 1 else ai (γ • i)
       split_ifs <;> [group; (simp only [ai, smul_eq_mul, toAdd_mul, zpow_add, zpow_neg]; group)]
+
 private lemma lamplighterToWreath_of_zero :
     lamplighterToWreath (PresentedGroup.of (0 : Fin 2)) = lampGen := by simp [lamplighterToWreath]
+
 private lemma lamplighterToWreath_of_one :
     lamplighterToWreath (PresentedGroup.of (1 : Fin 2)) = shiftGen := by simp [lamplighterToWreath]
 
@@ -1114,8 +1186,10 @@ theorem lamplighterGroup_not_isFinitelyPresented : ¬ Group.IsFinitelyPresented
       (standardRestrictedWreathGroup (Multiplicative (ZMod 2)) (Multiplicative ℤ)) := fun _ ↦
   PresentedGroup.not_isFinitelyPresented_lamplighterRelators
     (Group.IsFinitelyPresented.equiv lamplighterPresentedMulEquiv.symm)
+
 private noncomputable def lampBoolWord (w : List Bool) : Lamplighter :=
   (w.map fun b ↦ cond b (lampGen * shiftGen) shiftGen).prod
+
 private lemma lampBoolWord_injective : Function.Injective lampBoolWord := by
   have hstep_r : ∀ b : Bool, (cond b (lampGen * shiftGen) shiftGen).right =
       Multiplicative.ofAdd (1 : ℤ) := fun b ↦ by
@@ -1174,6 +1248,7 @@ private lemma lampBoolWord_injective : Function.Injective lampBoolWord := by
         · exact False.elim ((by decide : (1 : ZMod 2) ≠ 0) (congrArg Multiplicative.toAdd hcoord))
       subst hb; simp only [lampBoolWord, List.map_cons, List.prod_cons] at h
       exact congrArg (List.cons b₁) (ih (mul_left_cancel h))
+
 private lemma card_symmUnit_pow_ge_two_pow {S : Set Lamplighter} (hSfin : S.Finite) {k : ℕ}
     (hu : lampGen * shiftGen ∈ Group.symmUnit S ^ k) (hv : shiftGen ∈ Group.symmUnit S ^ k)
     (n : ℕ) : 2 ^ n ≤ Nat.card ↥(Group.symmUnit S ^ (k * n)) := by
@@ -1194,6 +1269,7 @@ private lemma card_symmUnit_pow_ge_two_pow {S : Set Lamplighter} (hSfin : S.Fini
   simpa [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] using
     Nat.card_le_card_of_injective emb fun _ _ h ↦
       List.ofFn_injective (lampBoolWord_injective (congrArg Subtype.val h))
+
 /-- **Explicit Exponential Growth Bound for the Lamplighter Group**: on `S₀ = {a * t, t}`,
 `S₀` generates `L` and `2 ^ n ≤ Nat.card ↥(Group.symmUnit S₀ ^ n)` for all `n`. -/
 theorem lamplighterGroup_wordGrowth_ge_two_pow (n : ℕ) :

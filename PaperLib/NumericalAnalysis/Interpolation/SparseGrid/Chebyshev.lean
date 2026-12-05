@@ -94,9 +94,12 @@ theorem ccNodeSet_def (i : ℕ) :
           classical
           exact (Finset.univ : Finset (Fin (2 ^ (k + 1) + 1))).image
             (Polynomial.Chebyshev.clenshawCurtisNode (2 ^ (k + 1)))) := rfl
+
 @[simp, grind =] theorem ccNodeSet_zero : ccNodeSet 0 = ∅ := rfl
+
 /-- Explicit level-$1$ Clenshaw–Curtis nodal set $\mathcal{N}_1 = \{0\}$. -/
 @[simp, grind =] theorem ccNodeSet_one : ccNodeSet 1 = {0} := rfl
+
 /-- Pattern unfolding of `PaperLib.SparseGrid.ccNodeSet` at level $k + 2$. -/
 theorem ccNodeSet_add_two (k : ℕ) :
     ccNodeSet (k + 2) = (by
@@ -216,20 +219,26 @@ theorem ccNodeSet_ssubset_succ {k : ℕ} (hk : 1 ≤ k) : ccNodeSet k ⊂ ccNode
 /-- Univariate Clenshaw–Curtis hierarchical nodal increments $\mathcal{A}_i$. -/
 @[expose] noncomputable def ccHierarchicalSet (i : ℕ) : Finset ℝ := by
   classical exact hierarchicalDelta ccNodeSet i
+
 theorem ccHierarchicalSet_def (i : ℕ) :
     ccHierarchicalSet i = (by classical exact hierarchicalDelta ccNodeSet i) := rfl
+
 @[simp, grind =] theorem ccHierarchicalSet_zero : ccHierarchicalSet 0 = ∅ := rfl
+
 /-- Explicit level-$1$ hierarchical nodal set $\mathcal{A}_1 = \{0\}$. -/
 @[simp, grind =] theorem ccHierarchicalSet_one : ccHierarchicalSet 1 = {0} := rfl
+
 /-- Pairwise disjointness of Clenshaw–Curtis hierarchical nodal increments. -/
 theorem disjoint_ccHierarchicalSet {i j : ℕ} (hne : i ≠ j) :
     Disjoint (ccHierarchicalSet i) (ccHierarchicalSet j) := by
   classical exact disjoint_hierarchicalDelta ccNodeSet_subset_succ hne
+
 /-- Disjoint hierarchical partition $\bigsqcup_{k=1}^i \mathcal{A}_k = \mathcal{N}_i$
 ($i \ge 1$). -/
 theorem biUnion_Icc_ccHierarchicalSet {i : ℕ} (hi : 1 ≤ i) :
     (by classical exact (Finset.Icc 1 i).biUnion ccHierarchicalSet) = ccNodeSet i := by
   classical exact biUnion_Icc_hierarchicalDelta ccNodeSet_subset_succ hi
+
 /-- Exact cardinality $|\mathcal{A}_i| = \bar{m}(i)$ for every $i \in \mathbb{N}$. -/
 @[simp, grind =]
 theorem card_ccHierarchicalSet (i : ℕ) : (ccHierarchicalSet i).card = clenshawCurtisDelta i := by
@@ -316,6 +325,7 @@ theorem ccHierarchicalSet_three :
       let i := Nat.log 2 (k + 2) + 2
       let r := (k + 3) - clenshawCurtisCount (i - 1)
       Real.cos (((2 * r + 1 : ℕ) : ℝ) * Real.pi / (2 ^ (i - 1) : ℕ))
+
 theorem ccHierNodeSeq_def (n : ℕ) :
     ccHierNodeSeq n = match n with
       | 0 => 0 | 1 => 1 | 2 => -1
@@ -323,8 +333,11 @@ theorem ccHierNodeSeq_def (n : ℕ) :
           let i := Nat.log 2 (k + 2) + 2
           let r := (k + 3) - clenshawCurtisCount (i - 1)
           Real.cos (((2 * r + 1 : ℕ) : ℝ) * Real.pi / (2 ^ (i - 1) : ℕ)) := rfl
+
 @[simp, grind =] theorem ccHierNodeSeq_zero : ccHierNodeSeq 0 = 0 := rfl
+
 @[simp, grind =] theorem ccHierNodeSeq_one : ccHierNodeSeq 1 = 1 := rfl
+
 @[simp, grind =] theorem ccHierNodeSeq_two : ccHierNodeSeq 2 = -1 := rfl
 
 /-- Block-offset evaluation formula for `PaperLib.SparseGrid.ccHierNodeSeq`: for $i \ge 3$ and
@@ -430,6 +443,7 @@ $[-1, 1]^d$. -/
 @[expose] noncomputable def ccSmolyakGrid (d κ : ℕ) : Finset (Fin d → ℝ) := by
   classical
   exact (smolyakOneIdxSet d κ).biUnion (fun i ↦ Fintype.piFinset fun j ↦ ccNodeSet (i j))
+
 theorem ccSmolyakGrid_def (d κ : ℕ) :
     ccSmolyakGrid d κ = (by
       classical
@@ -439,18 +453,24 @@ theorem ccSmolyakGrid_def (d κ : ℕ) :
 /-- The indexed Clenshaw–Curtis sparse grid point $\boldsymbol{\xi}_\nu \in [-1, 1]^d$. -/
 @[expose] noncomputable def ccSmolyakNode {d : ℕ} (ν : Fin d → ℕ) : Fin d → ℝ :=
   fun j ↦ ccHierNodeSeq (ν j)
+
 theorem ccSmolyakNode_def {d : ℕ} (ν : Fin d → ℕ) :
     ccSmolyakNode ν = fun j ↦ ccHierNodeSeq (ν j) := rfl
+
 @[simp, grind =] theorem ccSmolyakNode_apply {d : ℕ} (ν : Fin d → ℕ) (j : Fin d) :
     ccSmolyakNode ν j = ccHierNodeSeq (ν j) := rfl
+
 @[simp, grind =] theorem ccSmolyakNode_zero (d : ℕ) : ccSmolyakNode (0 : Fin d → ℕ) = 0 := by
   funext j; simp
+
 /-- Coordinatewise injectivity of `PaperLib.SparseGrid.ccSmolyakNode` on $\mathbb{N}^d$. -/
 theorem injective_ccSmolyakNode (d : ℕ) : Function.Injective (ccSmolyakNode (d := d)) :=
   fun _ _ h ↦ funext fun j ↦ injective_ccHierNodeSeq (congr_fun h j)
+
 /-- Every coordinate of `PaperLib.SparseGrid.ccSmolyakNode` lies in $[-1, 1]$. -/
 theorem ccSmolyakNode_mem_Icc {d : ℕ} (ν : Fin d → ℕ) (j : Fin d) :
     ccSmolyakNode ν j ∈ Set.Icc (-1 : ℝ) 1 := ccHierNodeSeq_mem_Icc (ν j)
+
 /-- Every point of `PaperLib.SparseGrid.ccSmolyakGrid` has coordinates in $[-1, 1]$. -/
 theorem ccSmolyakGrid_subset_Icc {d κ : ℕ} {x : Fin d → ℝ} (hx : x ∈ ccSmolyakGrid d κ)
     (j : Fin d) : x j ∈ Set.Icc (-1 : ℝ) 1 := by
@@ -489,6 +509,7 @@ theorem ccSmolyakGrid_eq_lowerGrid (d κ : ℕ) :
 theorem ccSmolyakNode_mem_ccSmolyakGrid {d κ : ℕ} {ν : Fin d → ℕ}
     (hν : ν ∈ smolyakPolyIdxSet d κ) : ccSmolyakNode ν ∈ ccSmolyakGrid d κ := by
   rw [ccSmolyakGrid_eq_lowerGrid, LowerGrid.mem_lowerGrid]; exact ⟨ν, hν, rfl⟩
+
 /-- The origin $0 \in \mathbb{R}^d$ belongs to `PaperLib.SparseGrid.ccSmolyakGrid` for all
 $d, \kappa$. -/
 theorem zero_mem_ccSmolyakGrid (d κ : ℕ) : (0 : Fin d → ℝ) ∈ ccSmolyakGrid d κ := by
@@ -503,12 +524,15 @@ $\nu \mapsto \boldsymbol{\xi}_\nu$. -/
       fun ⟨x, hx⟩ ↦ by
         rw [ccSmolyakGrid_eq_lowerGrid, LowerGrid.mem_lowerGrid] at hx
         obtain ⟨ν, hν, hνx⟩ := hx; exact ⟨⟨ν, hν⟩, Subtype.ext hνx⟩⟩
+
 @[simp, grind =] theorem coe_smolyakPolyIdxEquivGrid_apply {d κ : ℕ} (ν : smolyakPolyIdxSet d κ) :
     (smolyakPolyIdxEquivGrid d κ ν : Fin d → ℝ) = ccSmolyakNode ν.1 := rfl
+
 @[simp, grind =] theorem ccSmolyakNode_smolyakPolyIdxEquivGrid_symm {d κ : ℕ}
     (x : ccSmolyakGrid d κ) :
     ccSmolyakNode ((smolyakPolyIdxEquivGrid d κ).symm x).1 = (x : Fin d → ℝ) :=
   congr_arg Subtype.val ((smolyakPolyIdxEquivGrid d κ).apply_symm_apply x)
+
 /-- Exact cardinality $|\mathcal{H}_{d, \kappa}| = N(d, \kappa)$. -/
 @[simp, grind =] theorem card_ccSmolyakGrid (d κ : ℕ) :
     (ccSmolyakGrid d κ).card = smolyakPointCount d κ := by
@@ -652,6 +676,7 @@ for any finite lower set $A \subset \mathbb{N}^d$. -/
           fun ⟨_, _, ⟨α, hα, hsub⟩, hp⟩ ↦ ⟨α, hα, (congr_arg Subtype.val hsub).trans hp⟩⟩
       rw [himg, ← Submodule.map_span] at hq
       rcases hq with ⟨y, hy, hyq⟩; exact Subtype.ext hyq ▸ hy)
+
 @[simp, grind =]
 theorem coe_mvChebyshevPolySpaceBasis_apply {d : ℕ} {A : Finset (Fin d → ℕ)}
     (hA : LowerGrid.IsLowerFinset A) (α : A) :
@@ -709,9 +734,11 @@ $M_{\nu, \alpha} = \Psi_\alpha(\boldsymbol{\xi}_\nu)$. -/
     Matrix (smolyakPolyIdxSet d κ) (smolyakPolyIdxSet d κ) ℝ :=
   Matrix.of fun ν α ↦
     MvPolynomial.eval (ccSmolyakNode ν.1) (Polynomial.Chebyshev.mvChebyshev ℝ α.1)
+
 theorem collocationMatrix_def (d κ : ℕ) :
     collocationMatrix d κ = Matrix.of fun ν α ↦
       MvPolynomial.eval (ccSmolyakNode ν.1) (Polynomial.Chebyshev.mvChebyshev ℝ α.1) := rfl
+
 @[simp, grind =] theorem collocationMatrix_apply {d κ : ℕ} (ν α : smolyakPolyIdxSet d κ) :
     collocationMatrix d κ ν α =
       MvPolynomial.eval (ccSmolyakNode ν.1) (Polynomial.Chebyshev.mvChebyshev ℝ α.1) := rfl
@@ -722,15 +749,18 @@ theorem collocationMatrix_def (d κ : ℕ) :
   Matrix.of fun ν α ↦
     MvPolynomial.eval (ccSmolyakNode ν.1)
       (MvPolynomial.pderiv i (Polynomial.Chebyshev.mvChebyshev ℝ α.1))
+
 theorem derivCollocationMatrix_def (d κ : ℕ) (i : Fin d) :
     derivCollocationMatrix d κ i = Matrix.of fun ν α ↦
       MvPolynomial.eval (ccSmolyakNode ν.1)
         (MvPolynomial.pderiv i (Polynomial.Chebyshev.mvChebyshev ℝ α.1)) := rfl
+
 @[simp, grind =]
 theorem derivCollocationMatrix_apply {d κ : ℕ} (i : Fin d) (ν α : smolyakPolyIdxSet d κ) :
     derivCollocationMatrix d κ i ν α =
       MvPolynomial.eval (ccSmolyakNode ν.1)
         (MvPolynomial.pderiv i (Polynomial.Chebyshev.mvChebyshev ℝ α.1)) := rfl
+
 /-- Analytic 1D directional derivative representation of
 `PaperLib.SparseGrid.derivCollocationMatrix` entries. -/
 theorem derivCollocationMatrix_apply_eq_deriv {d κ : ℕ} (i : Fin d)
@@ -747,11 +777,13 @@ theorem derivCollocationMatrix_apply_eq_deriv {d κ : ℕ} (i : Fin d)
   classical
   exact LowerGrid.lowerInterpPoly (fun _ : Fin d ↦ ccHierNodeSeq) (smolyakPolyIdxSet d κ)
     (fun x ↦ if x = ccSmolyakNode β.1 then 1 else 0)
+
 theorem smolyakLagrangeBasis_def {d κ : ℕ} (β : smolyakPolyIdxSet d κ) :
     smolyakLagrangeBasis β = (by
       classical
       exact LowerGrid.lowerInterpPoly (fun _ : Fin d ↦ ccHierNodeSeq) (smolyakPolyIdxSet d κ)
         (fun x ↦ if x = ccSmolyakNode β.1 then 1 else 0)) := rfl
+
 /-- Every cardinal Lagrange basis polynomial `PaperLib.SparseGrid.smolyakLagrangeBasis` belongs to
 $\Pi_{\mathcal{P}_{d, \kappa}}$. -/
 theorem smolyakLagrangeBasis_mem_polySpace {d κ : ℕ} (β : smolyakPolyIdxSet d κ) :
@@ -759,6 +791,7 @@ theorem smolyakLagrangeBasis_mem_polySpace {d κ : ℕ} (β : smolyakPolyIdxSet 
   classical
   exact LowerGrid.lowerInterpPoly_mem_polySpace (fun _ : Fin d ↦ ccHierNodeSeq)
     (isLowerFinset_smolyakPolyIdxSet d κ) _
+
 @[simp, grind =]
 theorem eval_smolyakLagrangeBasis_node {d κ : ℕ} (β ν : smolyakPolyIdxSet d κ) :
     MvPolynomial.eval (ccSmolyakNode ν.1) (smolyakLagrangeBasis β) =
@@ -798,10 +831,12 @@ theorem eq_sum_eval_smul_smolyakLagrangeBasis {d κ : ℕ} {q : MvPolynomial (Fi
     Matrix (smolyakPolyIdxSet d κ) (smolyakPolyIdxSet d κ) ℝ :=
   Matrix.of fun ν β ↦
     MvPolynomial.eval (ccSmolyakNode ν.1) (MvPolynomial.pderiv i (smolyakLagrangeBasis β))
+
 theorem nodalDiffMatrix_def (d κ : ℕ) (i : Fin d) :
     nodalDiffMatrix d κ i = Matrix.of fun ν β ↦
       MvPolynomial.eval (ccSmolyakNode ν.1)
         (MvPolynomial.pderiv i (smolyakLagrangeBasis β)) := rfl
+
 @[simp, grind =] theorem nodalDiffMatrix_apply {d κ : ℕ} (i : Fin d) (ν β : smolyakPolyIdxSet d κ) :
     nodalDiffMatrix d κ i ν β =
       MvPolynomial.eval (ccSmolyakNode ν.1) (MvPolynomial.pderiv i (smolyakLagrangeBasis β)) := rfl
@@ -945,8 +980,10 @@ theorem collocationMatrix_ne_one {d κ : ℕ} (hd : 1 ≤ d) (hκ : 1 ≤ κ) :
 $\prod_{i=1}^d [L_i, U_i]$ via $\phi_i(\hat{x}_i) = \frac{U_i - L_i}{2}(\hat{x}_i + 1) + L_i$. -/
 @[expose] noncomputable def affineBoxToReal {d : ℕ} (L U xhat : Fin d → ℝ) : Fin d → ℝ :=
   fun i ↦ (U i - L i) / 2 * (xhat i + 1) + L i
+
 theorem affineBoxToReal_def {d : ℕ} (L U xhat : Fin d → ℝ) :
     affineBoxToReal L U xhat = fun i ↦ (U i - L i) / 2 * (xhat i + 1) + L i := rfl
+
 @[simp, grind =] theorem affineBoxToReal_apply {d : ℕ} (L U xhat : Fin d → ℝ) (i : Fin d) :
     affineBoxToReal L U xhat i = (U i - L i) / 2 * (xhat i + 1) + L i := rfl
 
@@ -954,8 +991,10 @@ theorem affineBoxToReal_def {d : ℕ} (L U xhat : Fin d → ℝ) :
 $\phi_i^{-1}(x_i) = \frac{2(x_i - L_i)}{U_i - L_i} - 1$. -/
 @[expose] noncomputable def affineRealToBox {d : ℕ} (L U x : Fin d → ℝ) : Fin d → ℝ :=
   fun i ↦ 2 * (x i - L i) / (U i - L i) - 1
+
 theorem affineRealToBox_def {d : ℕ} (L U x : Fin d → ℝ) :
     affineRealToBox L U x = fun i ↦ 2 * (x i - L i) / (U i - L i) - 1 := rfl
+
 @[simp, grind =] theorem affineRealToBox_apply {d : ℕ} (L U x : Fin d → ℝ) (i : Fin d) :
     affineRealToBox L U x i = 2 * (x i - L i) / (U i - L i) - 1 := rfl
 
@@ -964,6 +1003,7 @@ theorem affineRealToBox_affineBoxToReal {d : ℕ} {L U : Fin d → ℝ} (hLU : �
     (xhat : Fin d → ℝ) : affineRealToBox L U (affineBoxToReal L U xhat) = xhat := by
   funext i; have hne : U i - L i ≠ 0 := sub_ne_zero.mpr (hLU i).ne'
   simp only [affineRealToBox_apply, affineBoxToReal_apply]; field_simp; ring
+
 @[simp, grind =]
 theorem affineBoxToReal_affineRealToBox {d : ℕ} {L U : Fin d → ℝ} (hLU : ∀ i : Fin d, L i < U i)
     (x : Fin d → ℝ) : affineBoxToReal L U (affineRealToBox L U x) = x := by
@@ -980,9 +1020,11 @@ for all $i$. -/
   invFun := affineRealToBox L U
   left_inv := affineRealToBox_affineBoxToReal hLU
   right_inv := affineBoxToReal_affineRealToBox hLU
+
 @[simp, grind =] theorem affineBoxEquiv_apply {d : ℕ} {L U : Fin d → ℝ}
     (hLU : ∀ i : Fin d, L i < U i) (xhat : Fin d → ℝ) :
     affineBoxEquiv hLU xhat = affineBoxToReal L U xhat := rfl
+
 @[simp, grind =] theorem affineBoxEquiv_symm_apply {d : ℕ} {L U : Fin d → ℝ}
     (hLU : ∀ i : Fin d, L i < U i) (x : Fin d → ℝ) :
     (affineBoxEquiv hLU).symm x = affineRealToBox L U x := rfl
@@ -992,6 +1034,7 @@ $(L + U) / 2$. -/
 theorem affineBoxToReal_zero {d : ℕ} (L U : Fin d → ℝ) :
     affineBoxToReal L U 0 = fun i ↦ (L i + U i) / 2 := by
   funext i; simp only [affineBoxToReal_apply, Pi.zero_apply]; ring
+
 /-- On the centered box $[x_0 - r, x_0 + r]$, `PaperLib.SparseGrid.affineBoxToReal` maps $0$ to
 $x_0$. -/
 theorem affineBoxToReal_sub_add_zero {d : ℕ} (x₀ r : Fin d → ℝ) :
@@ -1018,11 +1061,14 @@ $\tilde{\boldsymbol{\xi}}_\nu = \phi(\boldsymbol{\xi}_\nu)$ in $\prod_{i=1}^d [L
 @[expose] noncomputable def rescaledSmolyakNode {d : ℕ} (L U : Fin d → ℝ) (ν : Fin d → ℕ) :
     Fin d → ℝ :=
   affineBoxToReal L U (ccSmolyakNode ν)
+
 theorem rescaledSmolyakNode_def {d : ℕ} (L U : Fin d → ℝ) (ν : Fin d → ℕ) :
     rescaledSmolyakNode L U ν = affineBoxToReal L U (ccSmolyakNode ν) := rfl
+
 @[simp, grind =] theorem rescaledSmolyakNode_apply {d : ℕ} (L U : Fin d → ℝ) (ν : Fin d → ℕ)
     (i : Fin d) : rescaledSmolyakNode L U ν i = (U i - L i) / 2 * (ccSmolyakNode ν i + 1) + L i :=
   rfl
+
 /-- Every coordinate $i$ of `PaperLib.SparseGrid.rescaledSmolyakNode` lies in $[L_i, U_i]$ when
 $L_i < U_i$. -/
 theorem rescaledSmolyakNode_mem_Icc {d : ℕ} {L U : Fin d → ℝ} (hLU : ∀ i : Fin d, L i < U i)
@@ -1034,9 +1080,11 @@ $\widetilde{\Psi}_\alpha(x) = \Psi_\alpha(\phi^{-1}(x))$ on $\mathbb{R}^d$. -/
 @[expose] noncomputable def rescaledChebyshevFun {d : ℕ} (L U : Fin d → ℝ) (α : Fin d → ℕ)
     (x : Fin d → ℝ) : ℝ :=
   MvPolynomial.eval (affineRealToBox L U x) (Polynomial.Chebyshev.mvChebyshev ℝ α)
+
 theorem rescaledChebyshevFun_def {d : ℕ} (L U : Fin d → ℝ) (α : Fin d → ℕ) (x : Fin d → ℝ) :
     rescaledChebyshevFun L U α x =
       MvPolynomial.eval (affineRealToBox L U x) (Polynomial.Chebyshev.mvChebyshev ℝ α) := rfl
+
 @[simp, grind =]
 theorem rescaledChebyshevFun_apply {d : ℕ} (L U : Fin d → ℝ) (α : Fin d → ℕ) (x : Fin d → ℝ) :
     rescaledChebyshevFun L U α x =
@@ -1047,9 +1095,11 @@ theorem rescaledChebyshevFun_apply {d : ℕ} (L U : Fin d → ℝ) (α : Fin d �
 @[expose] noncomputable def rescaledCollocationMatrix (d κ : ℕ) (L U : Fin d → ℝ) :
     Matrix (smolyakPolyIdxSet d κ) (smolyakPolyIdxSet d κ) ℝ :=
   Matrix.of fun ν α ↦ rescaledChebyshevFun L U α.1 (rescaledSmolyakNode L U ν.1)
+
 theorem rescaledCollocationMatrix_def (d κ : ℕ) (L U : Fin d → ℝ) :
     rescaledCollocationMatrix d κ L U =
       Matrix.of fun ν α ↦ rescaledChebyshevFun L U α.1 (rescaledSmolyakNode L U ν.1) := rfl
+
 @[simp, grind =] theorem rescaledCollocationMatrix_apply {d κ : ℕ} (L U : Fin d → ℝ)
     (ν α : smolyakPolyIdxSet d κ) : rescaledCollocationMatrix d κ L U ν α =
       rescaledChebyshevFun L U α.1 (rescaledSmolyakNode L U ν.1) := rfl
@@ -1062,11 +1112,13 @@ $\prod_{i=1}^d [L_i, U_i]$. -/
     deriv (fun s : ℝ ↦
       rescaledChebyshevFun L U α.1 (Function.update (rescaledSmolyakNode L U ν.1) i s))
       (rescaledSmolyakNode L U ν.1 i)
+
 theorem rescaledDerivCollocationMatrix_def (d κ : ℕ) (L U : Fin d → ℝ) (i : Fin d) :
     rescaledDerivCollocationMatrix d κ L U i = Matrix.of fun ν α ↦
       deriv (fun s : ℝ ↦
         rescaledChebyshevFun L U α.1 (Function.update (rescaledSmolyakNode L U ν.1) i s))
         (rescaledSmolyakNode L U ν.1 i) := rfl
+
 @[simp, grind =] theorem rescaledDerivCollocationMatrix_apply {d κ : ℕ} (L U : Fin d → ℝ)
     (i : Fin d) (ν α : smolyakPolyIdxSet d κ) : rescaledDerivCollocationMatrix d κ L U i ν α =
       deriv (fun s : ℝ ↦

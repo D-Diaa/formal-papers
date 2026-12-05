@@ -72,6 +72,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C] [HasFin
     HomotopyCategory.Bounded (additiveClosure T).FullSubcategory :=
   (HomotopyCategory.Bounded.singleFunctor (additiveClosure T).FullSubcategory 0).obj
     (additiveClosureSelfObj T)
+
 theorem additiveClosureSingleZeroObj_def (T : C) :
     additiveClosureSingleZeroObj T = (HomotopyCategory.Bounded.singleFunctor
       (additiveClosure T).FullSubcategory 0).obj (additiveClosureSelfObj T) := rfl
@@ -150,11 +151,13 @@ instance instAdditiveFunctor {T : C} (real : TiltingRealization T) : real.functo
   (RingEquiv.ofBijective (real.functor.mapEndAlgHom ℤ (additiveClosureSingleZeroObj T)).toRingHom
     (real.functor.mapEndAlgHom_bijective ℤ _ real.map_end_bijective)).trans
     (real.singleZeroIso.conjAlgEquiv ℤ).toRingEquiv
+
 theorem endRingEquiv_def {T : C} (real : TiltingRealization T) :
     real.endRingEquiv = (RingEquiv.ofBijective
       (real.functor.mapEndAlgHom ℤ (additiveClosureSingleZeroObj T)).toRingHom
       (real.functor.mapEndAlgHom_bijective ℤ _ real.map_end_bijective)).trans
       (real.singleZeroIso.conjAlgEquiv ℤ).toRingEquiv := rfl
+
 @[simp, grind =] theorem endRingEquiv_apply_asHom {T : C} (real : TiltingRealization T)
     (f : End (additiveClosureSingleZeroObj T)) :
     (real.endRingEquiv f).asHom =
@@ -172,12 +175,14 @@ tilting realization `real` over a commutative semiring `R`. -/
   (AlgEquiv.ofBijective (real.functor.mapEndAlgHom R (additiveClosureSingleZeroObj T))
     (real.functor.mapEndAlgHom_bijective R _ real.map_end_bijective)).trans
     (real.singleZeroIso.conjAlgEquiv R)
+
 theorem endAlgEquiv_def (R : Type w) [CommSemiring R] [Linear R C] {T : C}
     (real : TiltingRealization T) [real.functor.Linear R] :
     real.endAlgEquiv R = (AlgEquiv.ofBijective
       (real.functor.mapEndAlgHom R (additiveClosureSingleZeroObj T))
       (real.functor.mapEndAlgHom_bijective R _ real.map_end_bijective)).trans
       (real.singleZeroIso.conjAlgEquiv R) := rfl
+
 @[simp, grind =] theorem endAlgEquiv_apply_asHom (R : Type w) [CommSemiring R] [Linear R C] {T : C}
     (real : TiltingRealization T) [real.functor.Linear R]
     (f : End (additiveClosureSingleZeroObj T)) :
@@ -187,6 +192,7 @@ theorem endAlgEquiv_def (R : Type w) [CommSemiring R] [Linear R C] {T : C}
   change (real.singleZeroIso.conjAlgEquiv R
       (real.functor.mapEndAlgHom R (additiveClosureSingleZeroObj T) f)).asHom = _
   rw [Iso.conjAlgEquiv_apply, Iso.conj_apply_asHom, Functor.mapEndAlgHom_asHom]
+
 @[simp, grind =] theorem endAlgEquiv_toRingEquiv (R : Type w) [CommSemiring R] [Linear R C] {T : C}
     (real : TiltingRealization T) [real.functor.Linear R] :
     (real.endAlgEquiv R).toRingEquiv = real.endRingEquiv := by
@@ -217,21 +223,27 @@ variable {R : Type w} [CommSemiring R] {A : Type u} [Ring A] [Algebra R A]
 /-- `E.eqv.functor` is additive. -/
 instance instAdditiveFunctor (E : DerivedMoritaEquivalence R A B) : E.eqv.functor.Additive :=
   inferInstance
+
 /-- `E.eqv.inverse` is additive. -/
 instance instAdditiveInverse (E : DerivedMoritaEquivalence R A B) : E.eqv.inverse.Additive :=
   E.eqv.inverse_additive
+
 /-- `E.eqv.inverse` commutes with `ℤ`-shifts via the canonical mate. -/
 noncomputable instance instCommShiftInverse (E : DerivedMoritaEquivalence R A B) :
     E.eqv.inverse.CommShift ℤ := E.eqv.commShiftInverse ℤ
+
 /-- `E.eqv` commutes with `ℤ`-shifts as an equivalence. -/
 instance instCommShiftEquivalence (E : DerivedMoritaEquivalence R A B) : E.eqv.CommShift ℤ :=
   E.eqv.commShift_of_functor ℤ
+
 /-- `E.eqv` is a triangulated equivalence. -/
 instance instIsTriangulatedEquivalence (E : DerivedMoritaEquivalence R A B) :
     E.eqv.IsTriangulated := Equivalence.IsTriangulated.mk' E.eqv inferInstance
+
 /-- `E.eqv.inverse` is a triangulated functor. -/
 instance instIsTriangulatedInverse (E : DerivedMoritaEquivalence R A B) :
     E.eqv.inverse.IsTriangulated := inferInstance
+
 /-- `E.eqv.inverse` is `R`-linear. -/
 instance instLinearInverse (E : DerivedMoritaEquivalence R A B) : E.eqv.inverse.Linear R :=
   E.eqv.inverseLinear R
@@ -243,9 +255,11 @@ over `R`* (`A ≃_{der, R} B`) if there exists an `R`-linear derived Morita equi
 @[expose] def IsDerivedMoritaEquivalent (R : Type w) [CommSemiring R]
     (A : Type u) [Ring A] [Algebra R A] (B : Type u') [Ring B] [Algebra R B] : Prop :=
   Nonempty (DerivedMoritaEquivalence R A B)
+
 theorem isDerivedMoritaEquivalent_def (R : Type w) [CommSemiring R]
     (A : Type u) [Ring A] [Algebra R A] (B : Type u') [Ring B] [Algebra R B] :
     IsDerivedMoritaEquivalent R A B = Nonempty (DerivedMoritaEquivalence R A B) := rfl
+
 /-- `IsDerivedMoritaEquivalent R A B` holds iff `DerivedMoritaEquivalence R A B` is nonempty. -/
 @[simp low, grind =] theorem isDerivedMoritaEquivalent_iff (R : Type w) [CommSemiring R]
     (A : Type u) [Ring A] [Algebra R A] (B : Type u') [Ring B] [Algebra R B] :
@@ -284,6 +298,7 @@ noncomputable def fullyFaithful {T : C} (hT : IsPretilting T)
 /-- When `T` is pretilting, `real.functor` is full. -/
 theorem full {T : C} (hT : IsPretilting T) (real : TiltingRealization T) :
     real.functor.Full := (real.fullyFaithful hT).full
+
 /-- When `T` is pretilting, `real.functor` is faithful. -/
 theorem faithful {T : C} (hT : IsPretilting T) (real : TiltingRealization T) :
     real.functor.Faithful := (real.fullyFaithful hT).faithful

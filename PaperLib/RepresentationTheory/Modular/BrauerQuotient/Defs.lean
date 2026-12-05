@@ -42,6 +42,7 @@ variable {G : Type*} [Group G]
 /-- Image of a finite subgroup $P \le G$ under any group endomorphism $f : G \to^* G$ is finite. -/
 instance instFiniteSubgroupMapEnd (f : G →* G) (P : Subgroup G) [Finite P] :
     Finite (Subgroup.map f P) := Finite.of_surjective (f.subgroupMap P) (f.subgroupMap_surjective P)
+
 /-- Conjugating a finite subgroup $P \le G$ by $g \in G$ produces a finite subgroup $g P g^{-1}$. -/
 instance instFiniteConjPointwiseSMul (g : G) (P : Subgroup G) [Finite P] :
     Finite (MulAut.conj g • P : Subgroup G) :=
@@ -58,24 +59,31 @@ variable {R G M N K : Type*} [Semiring R] [Monoid G] [AddCommMonoid M] [Module R
 variable (G) in
 /-- An $R$-linear map $f : M \to_R N$ is $G$-equivariant if $f(g \cdot m) = g \cdot f(m)$. -/
 def IsEquivariantLinearMap (f : M →ₗ[R] N) : Prop := ∀ (g : G) (m : M), f (g • m) = g • f m
+
 @[simp, grind =] lemma isEquivariantLinearMap_iff {f : M →ₗ[R] N} :
     IsEquivariantLinearMap G f ↔ ∀ (g : G) (m : M), f (g • m) = g • f m := Iff.rfl
+
 /-- Equivalence between `MulAction.IsEquivariantLinearMap` and `MulAction.IsEquivariant`. -/
 lemma isEquivariantLinearMap_iff_isEquivariant {f : M →ₗ[R] N} :
     IsEquivariantLinearMap G f ↔ IsEquivariant G (f : M → N) := Iff.rfl
+
 /-- The identity $R$-linear map on $M$ is $G$-equivariant. -/
 lemma isEquivariantLinearMap_id : IsEquivariantLinearMap G (LinearMap.id : M →ₗ[R] M) :=
   fun _ _ ↦ rfl
+
 /-- Composition preserves $G$-equivariant $R$-linear maps. -/
 lemma IsEquivariantLinearMap.comp {g : N →ₗ[R] K} {f : M →ₗ[R] N}
     (hg : IsEquivariantLinearMap G g) (hf : IsEquivariantLinearMap G f) :
     IsEquivariantLinearMap G (g.comp f) := fun x m ↦ by simp [hf x m, hg x (f m)]
+
 /-- The zero $R$-linear map is $G$-equivariant. -/
 lemma IsEquivariantLinearMap.zero : IsEquivariantLinearMap G (0 : M →ₗ[R] N) := fun _ _ ↦ by simp
+
 /-- Pointwise sum of two $G$-equivariant $R$-linear maps is $G$-equivariant. -/
 lemma IsEquivariantLinearMap.add {f₁ f₂ : M →ₗ[R] N} (h₁ : IsEquivariantLinearMap G f₁)
     (h₂ : IsEquivariantLinearMap G f₂) : IsEquivariantLinearMap G (f₁ + f₂) :=
   fun g m ↦ by simp [h₁ g m, h₂ g m]
+
 /-- Inverse of a $G$-equivariant $R$-linear equivalence is $G$-equivariant. -/
 lemma IsEquivariantLinearMap.symm {e : M ≃ₗ[R] N} (he : IsEquivariantLinearMap G e.toLinearMap) :
     IsEquivariantLinearMap G e.symm.toLinearMap :=
@@ -86,12 +94,15 @@ variable (R G M N) in
 $G$-equivariant $R$-linear maps $i : M \to_R N$ and $r : N \to_R M$. -/
 def IsEquivariantRetract : Prop := ∃ (i : M →ₗ[R] N) (r : N →ₗ[R] M),
   IsEquivariantLinearMap G i ∧ IsEquivariantLinearMap G r ∧ r.comp i = LinearMap.id
+
 @[simp, grind =] lemma isEquivariantRetract_iff :
     IsEquivariantRetract R G M N ↔ ∃ (i : M →ₗ[R] N) (r : N →ₗ[R] M),
       IsEquivariantLinearMap G i ∧ IsEquivariantLinearMap G r ∧ r.comp i = LinearMap.id := Iff.rfl
+
 /-- Every $R[G]$-module is a $G$-equivariant $R$-linear retract of itself. -/
 lemma IsEquivariantRetract.refl : IsEquivariantRetract R G M M :=
   ⟨LinearMap.id, LinearMap.id, isEquivariantLinearMap_id, isEquivariantLinearMap_id, rfl⟩
+
 /-- Transitivity of $G$-equivariant $R$-linear retracts. -/
 theorem IsEquivariantRetract.trans (hMN : IsEquivariantRetract R G M N)
     (hNK : IsEquivariantRetract R G N K) : IsEquivariantRetract R G M K := by
@@ -168,15 +179,20 @@ def fixedPointsSubmodule (P : Subgroup G) : Submodule R M where
   add_mem' {a b} ha hb u := (smul_add (u : G) a b).trans (congrArg₂ (· + ·) (ha u) (hb u))
   zero_mem' u := smul_zero (u : G)
   smul_mem' r {a} ha u := (smul_comm (u : G) r a).trans (congrArg (r • ·) (ha u))
+
 lemma fixedPointsSubmodule_def (P : Subgroup G) :
     (fixedPointsSubmodule R M P : Set M) = {m : M | ∀ u : P, (u : G) • m = m} := rfl
+
 @[simp, grind =] lemma mem_fixedPointsSubmodule_iff {P : Subgroup G} {m : M} :
     m ∈ fixedPointsSubmodule R M P ↔ ∀ u : P, (u : G) • m = m := Iff.rfl
+
 @[simp, grind =] lemma coe_fixedPointsSubmodule (P : Subgroup G) :
     (fixedPointsSubmodule R M P : Set M) = fixedPoints P M := rfl
+
 /-- The fixed submodule of the trivial subgroup $\bot \le G$ is $\top$. -/
 @[simp, grind =] lemma fixedPointsSubmodule_bot : fixedPointsSubmodule R M (⊥ : Subgroup G) = ⊤ :=
   eq_top_iff.mpr fun m _ ⟨u, hu⟩ ↦ by rcases Subgroup.mem_bot.mp hu with rfl; exact one_smul G m
+
 /-- Subgroup inclusion reverses inclusion of fixed submodules: $P \le Q \implies M^Q \le M^P$. -/
 lemma fixedPointsSubmodule_antitone : Antitone (fixedPointsSubmodule R M (G := G)) :=
   fun _ _ hPQ _ hm u ↦ hm ⟨u.1, hPQ u.2⟩
@@ -205,10 +221,12 @@ noncomputable def subgroupRelativeTraceMap (P Q : Subgroup G) [Fintype (P ⧸ Q.
     smul_add ((Quotient.out q : P) : G) (m₁ : M) (m₂ : M)).trans Finset.sum_add_distrib
   map_smul' r m := Subtype.ext <| (Finset.sum_congr rfl fun q _ ↦
     smul_comm ((Quotient.out q : P) : G) r (m : M)).trans Finset.smul_sum.symm
+
 @[simp, grind =] lemma subgroupRelativeTraceMap_coe_apply (P Q : Subgroup G)
     [Fintype (P ⧸ Q.subgroupOf P)] (m : fixedPointsSubmodule R M Q) :
     (subgroupRelativeTraceMap R M P Q m : M) =
       ∑ q : P ⧸ Q.subgroupOf P, ((Quotient.out q : P) : G) • (m : M) := rfl
+
 /-- The relative trace map $\mathrm{Tr}_P^P : M^P \to_R M^P$ from $P$ to itself is the identity. -/
 @[simp, grind =] lemma subgroupRelativeTraceMap_self (P : Subgroup G)
     [Fintype (P ⧸ P.subgroupOf P)] : subgroupRelativeTraceMap R M P P = LinearMap.id := by
@@ -217,6 +235,7 @@ noncomputable def subgroupRelativeTraceMap (P Q : Subgroup G) [Fintype (P ⧸ Q.
     exact QuotientGroup.eq.mpr (Subgroup.mem_subgroupOf.mpr (x⁻¹ * 1).2)⟩
   rw [LinearMap.id_apply, subgroupRelativeTraceMap_coe_apply, Finset.univ_unique,
     Finset.sum_singleton]; exact m.2 _
+
 /-- Transversal independence of $\mathrm{Tr}_Q^P$: for any section $s : P / (Q \cap P) \to P$
 with $\pi(s(q)) = q$, $\mathrm{Tr}_Q^P(m) = \sum_{q \in P / (Q \cap P)} s(q) \cdot m$. -/
 theorem subgroupRelativeTraceMap_coe_eq_sum_of_section (P Q : Subgroup G)
@@ -234,10 +253,12 @@ noncomputable def properSubgroupTraceSubmodule : Submodule R (fixedPointsSubmodu
   ⨆ (Q : Subgroup G) (_ : Q < P),
     have : Fintype (P ⧸ Q.subgroupOf P) := Fintype.ofFinite _
     LinearMap.range (subgroupRelativeTraceMap R M P Q)
+
 lemma properSubgroupTraceSubmodule_def : properSubgroupTraceSubmodule R M P =
     ⨆ (Q : Subgroup G) (_ : Q < P),
       have : Fintype (P ⧸ Q.subgroupOf P) := Fintype.ofFinite _
       LinearMap.range (subgroupRelativeTraceMap R M P Q) := rfl
+
 /-- For $Q < P$, $\mathrm{Tr}_Q^P(m)$ lies in `MulAction.properSubgroupTraceSubmodule`. -/
 lemma subgroupRelativeTraceMap_mem_properSubgroupTraceSubmodule {Q : Subgroup G}
     [Fintype (P ⧸ Q.subgroupOf P)] (hQP : Q < P) (m : fixedPointsSubmodule R M Q) :
@@ -249,12 +270,15 @@ variable (R M) in
 /-- Embedded proper subgroup trace submodule $M_{<P}^P \le M$ via $M^P \hookrightarrow M$. -/
 noncomputable def relativeTraceSumSubmodule : Submodule R M :=
   (properSubgroupTraceSubmodule R M P).map (fixedPointsSubmodule R M P).subtype
+
 lemma relativeTraceSumSubmodule_def : relativeTraceSumSubmodule R M P =
     (properSubgroupTraceSubmodule R M P).map (fixedPointsSubmodule R M P).subtype := rfl
+
 @[simp, grind =] lemma mem_relativeTraceSumSubmodule_iff (m : M) :
     m ∈ relativeTraceSumSubmodule R M P ↔ ∃ hm : m ∈ fixedPointsSubmodule R M P,
       (⟨m, hm⟩ : fixedPointsSubmodule R M P) ∈ properSubgroupTraceSubmodule R M P :=
   ⟨fun ⟨⟨_, hx⟩, hmem, rfl⟩ ↦ ⟨hx, hmem⟩, fun ⟨hm, hmem⟩ ↦ ⟨⟨m, hm⟩, hmem, rfl⟩⟩
+
 /-- The proper subgroup trace submodule $M_{<P}^P$ is contained in $M^P$. -/
 lemma relativeTraceSumSubmodule_le_fixedPointsSubmodule :
     relativeTraceSumSubmodule R M P ≤ fixedPointsSubmodule R M P := by
@@ -264,13 +288,16 @@ variable (R M) in
 /-- Intrinsic Brauer quotient $M(P) = M^P / \sum_{Q < P} \mathrm{im}(\mathrm{Tr}_Q^P)$. -/
 abbrev IntrinsicBrauerQuotient : Type _ :=
   (fixedPointsSubmodule R M P) ⧸ properSubgroupTraceSubmodule R M P
+
 variable (R M) in
 /-- Canonical surjective $R$-linear projection $\pi_P : M^P \to_R M(P)$. -/
 noncomputable def intrinsicBrauerQuotientMk :
     fixedPointsSubmodule R M P →ₗ[R] IntrinsicBrauerQuotient R M P :=
   (properSubgroupTraceSubmodule R M P).mkQ
+
 lemma intrinsicBrauerQuotientMk_def :
     intrinsicBrauerQuotientMk R M P = (properSubgroupTraceSubmodule R M P).mkQ := rfl
+
 @[simp, grind =] lemma intrinsicBrauerQuotientMk_apply (m : fixedPointsSubmodule R M P) :
     intrinsicBrauerQuotientMk R M P m = Submodule.Quotient.mk m := rfl
 end FiniteBrauerConstruction
@@ -278,6 +305,7 @@ end FiniteBrauerConstruction
 @[simp, grind =] theorem properSubgroupTraceSubmodule_bot :
     properSubgroupTraceSubmodule R M (⊥ : Subgroup G) = ⊥ :=
   eq_bot_iff.mpr (iSup₂_le fun _ hQ ↦ (not_lt_bot hQ).elim)
+
 @[simp, grind =] theorem relativeTraceSumSubmodule_bot :
     relativeTraceSumSubmodule R M (⊥ : Subgroup G) = ⊥ := by
   rw [relativeTraceSumSubmodule_def, properSubgroupTraceSubmodule_bot, Submodule.map_bot]

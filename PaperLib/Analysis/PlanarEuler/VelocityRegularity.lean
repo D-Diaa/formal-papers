@@ -92,7 +92,9 @@ theorem planarCurl_smul {u : ℂ → ℂ} {x : ℂ} (c : ℝ) (hu : Differentiab
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero, sub_zero]; ring
 
 private def mulCLM (a : ℂ) : ℂ →L[ℝ] ℂ := ContinuousLinearMap.mul ℝ ℂ a
+
 private def mulConjCLM (a : ℂ) : ℂ →L[ℝ] ℂ := (mulCLM a).comp (Complex.conjCLE : ℂ →L[ℝ] ℂ)
+
 private def mulConjHom : ℂ →L[ℝ] (ℂ →L[ℝ] ℂ) :=
   LinearMap.mkContinuous
     { toFun := mulConjCLM
@@ -102,6 +104,7 @@ private def mulConjHom : ℂ →L[ℝ] (ℂ →L[ℝ] ℂ) :=
       simp [mulConjCLM, mulCLM]
 
 private lemma mulCLM_apply (a h : ℂ) : mulCLM a h = a * h := rfl
+
 private lemma mulConjCLM_apply (a h : ℂ) : mulConjCLM a h = a * starRingEnd ℂ h := rfl
 
 /-- The rigid-rotation vector field `x ↦ -((I / 2) * (x - x₀))` is divergence-free and satisfies
@@ -429,11 +432,14 @@ theorem integral_directKernel_ball (x₀ : ℂ) {r : ℝ} (hr : 0 < r)
 
 private def directKernel (x y : ℂ) : ℂ :=
   -((Complex.I / (2 * Real.pi : ℂ)) * (starRingEnd ℂ (x - y))⁻¹)
+
 private def reflKernel (x y : ℂ) : ℂ :=
   (Complex.I / (2 * Real.pi : ℂ)) *
     ((y - Complex.I) / ((y - Complex.I) * starRingEnd ℂ (x - Complex.I) - 1))
+
 private def directDerivCoeff (x y : ℂ) : ℂ :=
   (Complex.I / (2 * Real.pi : ℂ)) * ((starRingEnd ℂ (x - y)) ^ 2)⁻¹
+
 private def reflDerivCoeff (x y : ℂ) : ℂ :=
   -((Complex.I / (2 * Real.pi : ℂ)) *
     ((y - Complex.I) ^ 2 / ((y - Complex.I) * starRingEnd ℂ (x - Complex.I) - 1) ^ 2))

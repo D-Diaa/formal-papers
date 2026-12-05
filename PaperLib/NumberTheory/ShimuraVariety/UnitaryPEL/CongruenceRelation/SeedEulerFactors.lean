@@ -8,29 +8,24 @@ module
 public import PaperLib.NumberTheory.ShimuraVariety.UnitaryPEL.Eigenspace.PolarizedConjugateDuality
 
 /-!
-# Local Euler Factors, Reversed Eichler–Shimura Polynomials & Unramified Semisimple Rigidity
+# Local Euler Factors & Reversed Eichler–Shimura Polynomials
 
-Canonical textbook local $L$-factor, reversed characteristic-polynomial, functional-equation,
-inertial-invariant, and local unramified semisimple rigidity package for cohomological Galois
-representations arising from unitary PEL Shimura varieties, proved under standard Lean axioms
-(`propext`, `Classical.choice`, `Quot.sound`).
+Local Euler factor polynomials `det (1 - X • M)`, reversed Eichler–Shimura polynomials,
+functoriality under direct sums, character twists, and polarized conjugate-self-dual
+representations, together with subgroup-invariant subspaces `V^H`.
 
 ## Main definitions
 
-* `PaperLib.SeedEulerFactors.eulerPoly`: local Euler factor polynomial
-  `det (1 - X • M)` of a square matrix `M` over any commutative ring `R`.
-* `PaperLib.SeedEulerFactors.eichlerShimuraEulerPoly`: canonical reversed degree-`a`
-  Eichler–Shimura local Euler polynomial
-  `∑_{j = 0}^a (-1)^j q^{j(j-1)/2} t_j X^j`.
-* `PaperLib.SeedEulerFactors.fixedSubmodule`,
-  `PaperLib.SeedEulerFactors.inertialInvariants`,
-  `PaperLib.SeedEulerFactors.localRamificationDrop`: subgroup-invariant subspace `V^H`,
-  inertial-invariant subspace `V^{I_A}`, and local conductor ramification drop
-  `dim V - dim V^{I_A}`.
+* `PaperLib.SeedEulerFactors.eulerPoly`: local Euler factor polynomial `det (1 - X • M)` of a
+  square matrix `M` over any commutative ring `R`.
+* `PaperLib.SeedEulerFactors.eichlerShimuraEulerPoly`: reversed degree-`a` Eichler–Shimura local
+  Euler polynomial `∑_{j = 0}^a (-1)^j q^{j(j-1)/2} t_j X^j`.
+* `PaperLib.SeedEulerFactors.fixedSubmodule`: subgroup-invariant subspace `V^H` of vectors in
+  `N → K` fixed by a subgroup `H ≤ G` under `ρ : G →* GL N K`.
 
 ## Main results
 
-* **Section 1 (Reversed characteristic polynomials & Eichler–Shimura Euler factors)**:
+* **Section 1 (Local Euler polynomials & reversed Eichler–Shimura polynomials)**:
   * `eulerPoly_eq_reflect_charpoly`, `eulerPoly_eq_reverse_charpoly`, `reflect_eulerPoly`,
     `natDegree_eulerPoly_le`, `coeff_eulerPoly_zero`, `eval_eulerPoly_zero`,
     `coeff_eulerPoly_one`, `coeff_eulerPoly_card`, `eulerPoly_map`, `eulerPoly_conj`,
@@ -38,34 +33,15 @@ representations arising from unitary PEL Shimura varieties, proved under standar
     `isRoot_eulerPoly_inv_iff`, `eulerPoly_eq_prod_roots_of_isAlgClosed`.
   * `coeff_eichlerShimuraEulerPoly`, `coeff_eichlerShimuraEulerPoly_zero`,
     `eval_eichlerShimuraEulerPoly_zero`, `natDegree_eichlerShimuraEulerPoly_le`,
-    `map_eichlerShimuraEulerPoly`, `reflect_eichlerShimuraHeckePoly_eq_eulerPoly`,
-    `reverse_eichlerShimuraHeckePoly_eq_eulerPoly`, `reflect_eichlerShimuraEulerPoly`,
-    `eval_eichlerShimuraEulerPoly_eq_heckePolyEval`, `eichlerShimuraEulerPoly_eq_prod_one_sub`,
-    `eulerPoly_eq_eichlerShimuraEulerPoly_iff`,
-    `eulerPoly_eq_map_eichlerShimuraEulerPoly_of_charpoly_eq`,
-    `card_eq_and_eulerPoly_eq_of_localGlobalSeedCompat`.
-* **Section 2 (Direct sums, character & cyclotomic Tate twists, and conjugate-self-dual
-  functional equations)**:
+    `map_eichlerShimuraEulerPoly`.
+* **Section 2 (Direct sums, character twists & conjugate-self-dual functional equations)**:
   * `eulerPoly_fromBlocks_zero₂₁`, `eulerPoly_directSumRep`.
-  * `eulerPoly_smul`, `eulerPoly_twistRep`, `eulerPoly_twistByChar`,
-    `eichlerShimuraEulerPoly_comp_C_mul_X`, `eulerPoly_twistRep_eichlerShimura`,
-    `eulerPoly_cyclotomicTwist_neg`, `eulerPoly_cyclotomicTwist_pos`,
-    `eulerPoly_cyclotomicTwist_neg_eichlerShimura`.
+  * `eulerPoly_smul`, `eulerPoly_twistRep`, `eichlerShimuraEulerPoly_comp_C_mul_X`,
+    `eulerPoly_twistRep_eichlerShimura`.
   * `eulerPoly_dualRep`, `eulerPoly_conjRep_of_isConjugateSelfDual`,
-    `eval_eulerPoly_conjRep_functionalEq`, `eichlerShimuraEulerPoly_dual_functionalEq`,
-    `eulerPoly_conjRep_eichlerShimura_of_isConjugateSelfDual`,
-    `eulerPoly_conjRep_map_eichlerShimura_of_isConjugateSelfDual`.
-* **Section 3 (Inertial invariants, local conductors, Frobenius-lift independence, unramified
-  semisimple rigidity & concrete non-vacuity witness)**:
-  * `mem_fixedSubmodule_iff`, `mem_inertialInvariants_iff`, `fixedSubmodule_eq_top_iff`,
-    `inertialInvariants_eq_top_iff_unramified`, `localRamificationDrop_eq_zero_iff_unramified`,
-    `inertialInvariants_eq_top_of_isGoodAt`, `apply_eq_of_isFrob_of_unramified`,
-    `eulerPoly_eq_of_isFrob_of_unramified`, `eulerPoly_eq_of_isFrob_of_isGoodAt`,
-    `inertialInvariants_and_satake_inv_roots_of_localGlobalSeedCompat`,
-    `inertialInvariants_and_eulerPoly_of_heckeTower_safe`.
-  * `unramified_semisimple_iso_iff_eulerPoly_eq`,
-    `unramified_semisimple_continuous_iso_iff_eulerPoly_eq`.
-  (A private rank-`2` polarized unramified witness over `ℂ` at `q = 5` is verified internally.)
+    `eval_eulerPoly_conjRep_functionalEq`.
+* **Section 3 (Subgroup-invariant subspaces)**:
+  * `mem_fixedSubmodule_iff`, `fixedSubmodule_eq_top_iff`.
 
 ## Relation to the literature
 
@@ -475,7 +451,7 @@ lemma map_eichlerShimuraEulerPoly {R S : Type*} [Ring R] [Ring S] (φ : R →+* 
 
 end EulerPolynomials
 
-/-! ## Section 2: Direct Sums, Twists, Tate Twists & Conjugate-Self-Dual Functional Equations -/
+/-! ## Section 2: Direct Sums, Character Twists & Conjugate-Self-Dual Functional Equations -/
 
 section FunctorialEulerFactors
 
@@ -620,7 +596,7 @@ theorem eval_eulerPoly_conjRep_functionalEq {K G N : Type*} [Field K] [Group G] 
 
 end FunctorialEulerFactors
 
-/-! ## Section 3: Inertial Invariants, Local Conductors & Unramified Semisimple Rigidity -/
+/-! ## Section 3: Subgroup-Invariant Subspaces -/
 
 section InertialInvariantsAndRigidity
 

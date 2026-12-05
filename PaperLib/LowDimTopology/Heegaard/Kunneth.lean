@@ -47,11 +47,13 @@ section AlgebraicKunneth
 private theorem zmodTwo_add_self {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x : M) :
     x + x = 0 := by
   rw [← one_smul (ZMod 2) x, ← add_smul, (by decide : (1 : ZMod 2) + 1 = 0), zero_smul]
+
 private theorem zmodTwo_neg_eq {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x : M) : -x = x :=
   (eq_neg_of_add_eq_zero_left (zmodTwo_add_self x)).symm
 
 private abbrev endoHomology {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (d : V →ₗ[ZMod 2] V) :=
   LinearMap.ker d ⧸ (LinearMap.range d).comap (LinearMap.ker d).subtype
+
 private noncomputable def endoHomologyMk {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (d : V →ₗ[ZMod 2] V) : LinearMap.ker d →ₗ[ZMod 2] endoHomology d :=
   ((LinearMap.range d).comap (LinearMap.ker d).subtype).mkQ
@@ -122,6 +124,7 @@ variable {V₁ V₂ : Type*} [AddCommGroup V₁] [Module (ZMod 2) V₁]
 private noncomputable def leibnizEndo (d₁ : V₁ →ₗ[ZMod 2] V₁) (d₂ : V₂ →ₗ[ZMod 2] V₂) :
     (V₁ ⊗[ZMod 2] V₂) →ₗ[ZMod 2] (V₁ ⊗[ZMod 2] V₂) :=
   TensorProduct.map d₁ LinearMap.id + TensorProduct.map LinearMap.id d₂
+
 private theorem leibnizEndo_tmul (d₁ : V₁ →ₗ[ZMod 2] V₁) (d₂ : V₂ →ₗ[ZMod 2] V₂)
     (v₁ : V₁) (v₂ : V₂) : leibnizEndo d₁ d₂ (v₁ ⊗ₜ v₂) = d₁ v₁ ⊗ₜ v₂ + v₁ ⊗ₜ d₂ v₂ := rfl
 

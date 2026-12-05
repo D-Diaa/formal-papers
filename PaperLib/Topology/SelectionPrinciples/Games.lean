@@ -130,10 +130,12 @@ counterplay $b : \mathbb{N} \to \alpha$ by Bob satisfies $\{b_n : n \in \mathbb{
 \mathcal{B}$. -/
 def IsWinning (σ : SingleGameAliceStrategy 𝒜) (ℬ : Set (Set α)) : Prop :=
   ∀ b : ℕ → α, (∀ n, b n ∈ σ.move (List.ofFn (fun i : Fin n ↦ b i))) → Set.range b ∉ ℬ
+
 theorem isWinning_def (σ : SingleGameAliceStrategy 𝒜) (ℬ : Set (Set α)) :
     σ.IsWinning ℬ =
       (∀ b : ℕ → α, (∀ n, b n ∈ σ.move (List.ofFn (fun i : Fin n ↦ b i))) → Set.range b ∉ ℬ) := by
   rfl
+
 @[simp, grind =] theorem isWinning_iff {σ : SingleGameAliceStrategy 𝒜} :
     σ.IsWinning ℬ ↔
       ∀ b : ℕ → α, (∀ n, b n ∈ σ.move (List.ofFn (fun i : Fin n ↦ b i))) → Set.range b ∉ ℬ := by
@@ -144,8 +146,10 @@ end SingleGameAliceStrategy
 /-- Alice wins $G_1(\mathcal{A}, \mathcal{B})$ if she possesses a winning strategy. -/
 def AliceWinsSingleGame (𝒜 ℬ : Set (Set α)) : Prop :=
   ∃ σ : SingleGameAliceStrategy 𝒜, σ.IsWinning ℬ
+
 theorem aliceWinsSingleGame_def (𝒜 ℬ : Set (Set α)) :
     AliceWinsSingleGame 𝒜 ℬ = ∃ σ : SingleGameAliceStrategy 𝒜, σ.IsWinning ℬ := by rfl
+
 @[simp, grind =] theorem aliceWinsSingleGame_iff :
     AliceWinsSingleGame 𝒜 ℬ ↔ ∃ σ : SingleGameAliceStrategy 𝒜, σ.IsWinning ℬ := by rfl
 
@@ -174,10 +178,12 @@ def IsWinning (τ : SingleGameBobStrategy α) (𝒜 ℬ : Set (Set α)) : Prop :
   𝒜.Nonempty ∧ ∀ A : ℕ → Set α, (∀ n, A n ∈ 𝒜) →
     (∀ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i)) ∈ A n) ∧
       Set.range (fun n ↦ τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))) ∈ ℬ
+
 theorem isWinning_def (τ : SingleGameBobStrategy α) (𝒜 ℬ : Set (Set α)) :
     τ.IsWinning 𝒜 ℬ = (𝒜.Nonempty ∧ ∀ A : ℕ → Set α, (∀ n, A n ∈ 𝒜) →
       (∀ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i)) ∈ A n) ∧
         Set.range (fun n ↦ τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))) ∈ ℬ) := by rfl
+
 @[simp, grind =] theorem isWinning_iff {τ : SingleGameBobStrategy α} :
     τ.IsWinning 𝒜 ℬ ↔ 𝒜.Nonempty ∧ ∀ A : ℕ → Set α, (∀ n, A n ∈ 𝒜) →
       (∀ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i)) ∈ A n) ∧
@@ -197,8 +203,10 @@ end SingleGameBobStrategy
 /-- Bob wins $G_1(\mathcal{A}, \mathcal{B})$ if he possesses a winning strategy. -/
 def BobWinsSingleGame (𝒜 ℬ : Set (Set α)) : Prop :=
   ∃ τ : SingleGameBobStrategy α, τ.IsWinning 𝒜 ℬ
+
 theorem bobWinsSingleGame_def (𝒜 ℬ : Set (Set α)) :
     BobWinsSingleGame 𝒜 ℬ = ∃ τ : SingleGameBobStrategy α, τ.IsWinning 𝒜 ℬ := by rfl
+
 @[simp, grind =] theorem bobWinsSingleGame_iff :
     BobWinsSingleGame 𝒜 ℬ ↔ ∃ τ : SingleGameBobStrategy α, τ.IsWinning 𝒜 ℬ := by rfl
 
@@ -215,8 +223,10 @@ theorem BobWinsSingleGame.mono_right (h : BobWinsSingleGame 𝒜 ℬ) (hℬ : �
 /-- $G_1(\mathcal{A}, \mathcal{B})$ is *indeterminate* if neither player has a winning strategy. -/
 def IsSingleGameIndeterminate (𝒜 ℬ : Set (Set α)) : Prop :=
   ¬ AliceWinsSingleGame 𝒜 ℬ ∧ ¬ BobWinsSingleGame 𝒜 ℬ
+
 theorem isSingleGameIndeterminate_def (𝒜 ℬ : Set (Set α)) :
     IsSingleGameIndeterminate 𝒜 ℬ = (¬ AliceWinsSingleGame 𝒜 ℬ ∧ ¬ BobWinsSingleGame 𝒜 ℬ) := by rfl
+
 @[simp, grind =] theorem isSingleGameIndeterminate_iff :
     IsSingleGameIndeterminate 𝒜 ℬ ↔ ¬ AliceWinsSingleGame 𝒜 ℬ ∧ ¬ BobWinsSingleGame 𝒜 ℬ := by rfl
 
@@ -256,10 +266,12 @@ $\bigcup_{n \in \mathbb{N}} B_n \notin \mathcal{B}$. -/
 def IsWinning (σ : FinGameAliceStrategy 𝒜) (ℬ : Set (Set α)) : Prop :=
   ∀ B : ℕ → Set α,
     (∀ n, B n ⊆ σ.move (List.ofFn (fun i : Fin n ↦ B i)) ∧ (B n).Finite) → (⋃ n, B n) ∉ ℬ
+
 theorem isWinning_def (σ : FinGameAliceStrategy 𝒜) (ℬ : Set (Set α)) :
     σ.IsWinning ℬ = (∀ B : ℕ → Set α,
       (∀ n, B n ⊆ σ.move (List.ofFn (fun i : Fin n ↦ B i)) ∧ (B n).Finite) →
         (⋃ n, B n) ∉ ℬ) := by rfl
+
 @[simp, grind =] theorem isWinning_iff {σ : FinGameAliceStrategy 𝒜} :
     σ.IsWinning ℬ ↔ ∀ B : ℕ → Set α,
       (∀ n, B n ⊆ σ.move (List.ofFn (fun i : Fin n ↦ B i)) ∧ (B n).Finite) →
@@ -270,8 +282,10 @@ end FinGameAliceStrategy
 /-- Alice wins $G_{\mathrm{fin}}(\mathcal{A}, \mathcal{B})$ if she possesses a winning strategy. -/
 def AliceWinsFinGame (𝒜 ℬ : Set (Set α)) : Prop :=
   ∃ σ : FinGameAliceStrategy 𝒜, σ.IsWinning ℬ
+
 theorem aliceWinsFinGame_def (𝒜 ℬ : Set (Set α)) :
     AliceWinsFinGame 𝒜 ℬ = ∃ σ : FinGameAliceStrategy 𝒜, σ.IsWinning ℬ := by rfl
+
 @[simp, grind =] theorem aliceWinsFinGame_iff :
     AliceWinsFinGame 𝒜 ℬ ↔ ∃ σ : FinGameAliceStrategy 𝒜, σ.IsWinning ℬ := by rfl
 
@@ -302,11 +316,13 @@ def IsWinning (τ : FinGameBobStrategy α) (𝒜 ℬ : Set (Set α)) : Prop :=
     (∀ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i)) ⊆ A n ∧
       (τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))).Finite) ∧
       (⋃ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))) ∈ ℬ
+
 theorem isWinning_def (τ : FinGameBobStrategy α) (𝒜 ℬ : Set (Set α)) :
     τ.IsWinning 𝒜 ℬ = (𝒜.Nonempty ∧ ∀ A : ℕ → Set α, (∀ n, A n ∈ 𝒜) →
       (∀ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i)) ⊆ A n ∧
         (τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))).Finite) ∧
         (⋃ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))) ∈ ℬ) := by rfl
+
 @[simp, grind =] theorem isWinning_iff {τ : FinGameBobStrategy α} :
     τ.IsWinning 𝒜 ℬ ↔ 𝒜.Nonempty ∧ ∀ A : ℕ → Set α, (∀ n, A n ∈ 𝒜) →
       (∀ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i)) ⊆ A n ∧
@@ -328,8 +344,10 @@ end FinGameBobStrategy
 /-- Bob wins $G_{\mathrm{fin}}(\mathcal{A}, \mathcal{B})$ if he possesses a winning strategy. -/
 def BobWinsFinGame (𝒜 ℬ : Set (Set α)) : Prop :=
   ∃ τ : FinGameBobStrategy α, τ.IsWinning 𝒜 ℬ
+
 theorem bobWinsFinGame_def (𝒜 ℬ : Set (Set α)) :
     BobWinsFinGame 𝒜 ℬ = ∃ τ : FinGameBobStrategy α, τ.IsWinning 𝒜 ℬ := by rfl
+
 @[simp, grind =] theorem bobWinsFinGame_iff :
     BobWinsFinGame 𝒜 ℬ ↔ ∃ τ : FinGameBobStrategy α, τ.IsWinning 𝒜 ℬ := by rfl
 
@@ -346,8 +364,10 @@ theorem BobWinsFinGame.mono_right (h : BobWinsFinGame 𝒜 ℬ) (hℬ : ℬ ⊆ 
 strategy. -/
 def IsFinGameIndeterminate (𝒜 ℬ : Set (Set α)) : Prop :=
   ¬ AliceWinsFinGame 𝒜 ℬ ∧ ¬ BobWinsFinGame 𝒜 ℬ
+
 theorem isFinGameIndeterminate_def (𝒜 ℬ : Set (Set α)) :
     IsFinGameIndeterminate 𝒜 ℬ = (¬ AliceWinsFinGame 𝒜 ℬ ∧ ¬ BobWinsFinGame 𝒜 ℬ) := by rfl
+
 @[simp, grind =] theorem isFinGameIndeterminate_iff :
     IsFinGameIndeterminate 𝒜 ℬ ↔ ¬ AliceWinsFinGame 𝒜 ℬ ∧ ¬ BobWinsFinGame 𝒜 ℬ := by rfl
 
@@ -389,10 +409,12 @@ def IsWinning (σ : CardGameAliceStrategy 𝒜) (ℬ : Set (Set α)) (k : ℕ) :
   ∀ B : ℕ → Set α,
     (∀ n, B n ⊆ σ.move (List.ofFn (fun i : Fin n ↦ B i)) ∧ (B n).Finite ∧ (B n).ncard = k) →
       (⋃ n, B n) ∉ ℬ
+
 theorem isWinning_def (σ : CardGameAliceStrategy 𝒜) (ℬ : Set (Set α)) (k : ℕ) :
     σ.IsWinning ℬ k = (∀ B : ℕ → Set α,
       (∀ n, B n ⊆ σ.move (List.ofFn (fun i : Fin n ↦ B i)) ∧ (B n).Finite ∧ (B n).ncard = k) →
         (⋃ n, B n) ∉ ℬ) := by rfl
+
 @[simp, grind =] theorem isWinning_iff {σ : CardGameAliceStrategy 𝒜} :
     σ.IsWinning ℬ k ↔ ∀ B : ℕ → Set α,
       (∀ n, B n ⊆ σ.move (List.ofFn (fun i : Fin n ↦ B i)) ∧ (B n).Finite ∧ (B n).ncard = k) →
@@ -403,8 +425,10 @@ end CardGameAliceStrategy
 /-- Alice wins $G_k(\mathcal{A}, \mathcal{B})$ if she possesses a winning strategy for $k$. -/
 def AliceWinsCardGame (𝒜 ℬ : Set (Set α)) (k : ℕ) : Prop :=
   ∃ σ : CardGameAliceStrategy 𝒜, σ.IsWinning ℬ k
+
 theorem aliceWinsCardGame_def (𝒜 ℬ : Set (Set α)) (k : ℕ) :
     AliceWinsCardGame 𝒜 ℬ k = ∃ σ : CardGameAliceStrategy 𝒜, σ.IsWinning ℬ k := by rfl
+
 @[simp, grind =] theorem aliceWinsCardGame_iff :
     AliceWinsCardGame 𝒜 ℬ k ↔ ∃ σ : CardGameAliceStrategy 𝒜, σ.IsWinning ℬ k := by rfl
 
@@ -436,12 +460,14 @@ def IsWinning (τ : CardGameBobStrategy α) (𝒜 ℬ : Set (Set α)) (k : ℕ) 
       (τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))).Finite ∧
       (τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))).ncard = k) ∧
       (⋃ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))) ∈ ℬ
+
 theorem isWinning_def (τ : CardGameBobStrategy α) (𝒜 ℬ : Set (Set α)) (k : ℕ) :
     τ.IsWinning 𝒜 ℬ k = (𝒜.Nonempty ∧ ∀ A : ℕ → Set α, (∀ n, A n ∈ 𝒜) →
       (∀ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i)) ⊆ A n ∧
         (τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))).Finite ∧
         (τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))).ncard = k) ∧
         (⋃ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i))) ∈ ℬ) := by rfl
+
 @[simp, grind =] theorem isWinning_iff {τ : CardGameBobStrategy α} :
     τ.IsWinning 𝒜 ℬ k ↔ 𝒜.Nonempty ∧ ∀ A : ℕ → Set α, (∀ n, A n ∈ 𝒜) →
       (∀ n, τ.move (List.ofFn (fun i : Fin (n + 1) ↦ A i)) ⊆ A n ∧
@@ -464,8 +490,10 @@ end CardGameBobStrategy
 /-- Bob wins $G_k(\mathcal{A}, \mathcal{B})$ if he possesses a winning strategy for $k$. -/
 def BobWinsCardGame (𝒜 ℬ : Set (Set α)) (k : ℕ) : Prop :=
   ∃ τ : CardGameBobStrategy α, τ.IsWinning 𝒜 ℬ k
+
 theorem bobWinsCardGame_def (𝒜 ℬ : Set (Set α)) (k : ℕ) :
     BobWinsCardGame 𝒜 ℬ k = ∃ τ : CardGameBobStrategy α, τ.IsWinning 𝒜 ℬ k := by rfl
+
 @[simp, grind =] theorem bobWinsCardGame_iff :
     BobWinsCardGame 𝒜 ℬ k ↔ ∃ τ : CardGameBobStrategy α, τ.IsWinning 𝒜 ℬ k := by rfl
 
@@ -481,8 +509,10 @@ theorem BobWinsCardGame.mono_right (h : BobWinsCardGame 𝒜 ℬ k) (hℬ : ℬ 
 /-- $G_k(\mathcal{A}, \mathcal{B})$ is *indeterminate* if neither player has a winning strategy. -/
 def IsCardGameIndeterminate (𝒜 ℬ : Set (Set α)) (k : ℕ) : Prop :=
   ¬ AliceWinsCardGame 𝒜 ℬ k ∧ ¬ BobWinsCardGame 𝒜 ℬ k
+
 theorem isCardGameIndeterminate_def (𝒜 ℬ : Set (Set α)) (k : ℕ) :
     IsCardGameIndeterminate 𝒜 ℬ k = (¬ AliceWinsCardGame 𝒜 ℬ k ∧ ¬ BobWinsCardGame 𝒜 ℬ k) := by rfl
+
 @[simp, grind =] theorem isCardGameIndeterminate_iff :
     IsCardGameIndeterminate 𝒜 ℬ k ↔ ¬ AliceWinsCardGame 𝒜 ℬ k ∧ ¬ BobWinsCardGame 𝒜 ℬ k := by rfl
 
@@ -834,8 +864,10 @@ section DualityAndWitnesses
 is equivalent to Player II winning the second game, and Player I winning the second game is
 equivalent to Player II winning the first game. -/
 def AreDualGameOutcomes (A₁ B₁ A₂ B₂ : Prop) : Prop := (A₁ ↔ B₂) ∧ (A₂ ↔ B₁)
+
 theorem areDualGameOutcomes_def (A₁ B₁ A₂ B₂ : Prop) :
     AreDualGameOutcomes A₁ B₁ A₂ B₂ = ((A₁ ↔ B₂) ∧ (A₂ ↔ B₁)) := by rfl
+
 @[simp, grind =] theorem areDualGameOutcomes_iff {A₁ B₁ A₂ B₂ : Prop} :
     AreDualGameOutcomes A₁ B₁ A₂ B₂ ↔ (A₁ ↔ B₂) ∧ (A₂ ↔ B₁) := by rfl
 

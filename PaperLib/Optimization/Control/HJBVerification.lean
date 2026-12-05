@@ -60,8 +60,10 @@ variable {H U : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 `hjbHamiltonian f L Ω t x p = sSup ((fun u ↦ -inner ℝ p (f t x u) - L t x u) '' Ω)`. -/
 noncomputable def hjbHamiltonian (f : ℝ → H → U → H) (L : ℝ → H → U → ℝ) (Ω : Set U)
     (t : ℝ) (x p : H) : ℝ := sSup ((fun u ↦ -inner ℝ p (f t x u) - L t x u) '' Ω)
+
 lemma hjbHamiltonian_def (f : ℝ → H → U → H) (L : ℝ → H → U → ℝ) (Ω : Set U) :
     hjbHamiltonian f L Ω = fun t x p ↦ sSup ((fun u ↦ -inner ℝ p (f t x u) - L t x u) '' Ω) := rfl
+
 @[simp, grind =] lemma hjbHamiltonian_apply (f : ℝ → H → U → H) (L : ℝ → H → U → ℝ) (Ω : Set U)
     (t : ℝ) (x p : H) :
     hjbHamiltonian f L Ω t x p = sSup ((fun u ↦ -inner ℝ p (f t x u) - L t x u) '' Ω) := rfl
@@ -71,10 +73,12 @@ maximizes `v ↦ -inner ℝ p (f t x v) - L t x v` on `Ω`. -/
 def IsHJBMaximizer (f : ℝ → H → U → H) (L : ℝ → H → U → ℝ) (Ω : Set U)
     (t : ℝ) (x p : H) (u : U) : Prop :=
   u ∈ Ω ∧ IsMaxOn (fun v ↦ -inner ℝ p (f t x v) - L t x v) Ω u
+
 lemma isHJBMaximizer_def (f : ℝ → H → U → H) (L : ℝ → H → U → ℝ) (Ω : Set U)
     (t : ℝ) (x p : H) (u : U) :
     IsHJBMaximizer f L Ω t x p u =
       (u ∈ Ω ∧ IsMaxOn (fun v ↦ -inner ℝ p (f t x v) - L t x v) Ω u) := rfl
+
 @[simp, grind =] lemma isHJBMaximizer_iff {f : ℝ → H → U → H} {L : ℝ → H → U → ℝ} {Ω : Set U}
     {t : ℝ} {x p : H} {u : U} :
     IsHJBMaximizer f L Ω t x p u ↔
@@ -721,6 +725,7 @@ noncomputable def quadHJBValue (α T : ℝ) (y : EuclideanSpace ℝ (Fin 2))
 
 lemma quadHJBValue_def (α T : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
     quadHJBValue α T y = fun t x ↦ (α / (2 * (1 + α * (T - t)))) * ‖x - y‖ ^ 2 := rfl
+
 @[simp, grind =] lemma quadHJBValue_apply (α T : ℝ) (y : EuclideanSpace ℝ (Fin 2))
     (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     quadHJBValue α T y t x = (α / (2 * (1 + α * (T - t)))) * ‖x - y‖ ^ 2 := rfl
@@ -729,9 +734,11 @@ lemma quadHJBValue_def (α T : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :
 `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def quadHJBState (α t₀ T : ℝ) (x₀ y : EuclideanSpace ℝ (Fin 2)) (s : ℝ) :
     EuclideanSpace ℝ (Fin 2) := y + ((1 + α * (T - s)) / (1 + α * (T - t₀))) • (x₀ - y)
+
 lemma quadHJBState_def (α t₀ T : ℝ) (x₀ y : EuclideanSpace ℝ (Fin 2)) :
     quadHJBState α t₀ T x₀ y =
       fun s ↦ y + ((1 + α * (T - s)) / (1 + α * (T - t₀))) • (x₀ - y) := rfl
+
 @[simp, grind =] lemma quadHJBState_apply (α t₀ T : ℝ) (x₀ y : EuclideanSpace ℝ (Fin 2)) (s : ℝ) :
     quadHJBState α t₀ T x₀ y s = y + ((1 + α * (T - s)) / (1 + α * (T - t₀))) • (x₀ - y) := rfl
 
@@ -739,8 +746,10 @@ lemma quadHJBState_def (α t₀ T : ℝ) (x₀ y : EuclideanSpace ℝ (Fin 2)) :
 on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def quadHJBControl (α t₀ T : ℝ) (x₀ y : EuclideanSpace ℝ (Fin 2)) (_s : ℝ) :
     EuclideanSpace ℝ (Fin 2) := -(α / (1 + α * (T - t₀))) • (x₀ - y)
+
 lemma quadHJBControl_def (α t₀ T : ℝ) (x₀ y : EuclideanSpace ℝ (Fin 2)) :
     quadHJBControl α t₀ T x₀ y = fun _ ↦ -(α / (1 + α * (T - t₀))) • (x₀ - y) := rfl
+
 @[simp, grind =] lemma quadHJBControl_apply (α t₀ T : ℝ) (x₀ y : EuclideanSpace ℝ (Fin 2)) (s : ℝ) :
     quadHJBControl α t₀ T x₀ y s = -(α / (1 + α * (T - t₀))) • (x₀ - y) := rfl
 

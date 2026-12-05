@@ -80,6 +80,7 @@ theorem isMulCommutative_quotient_subgroupOf_succ (hF : IsStronglyCentralFiltrat
 /-- The $m$-th graded piece $\mathrm{gr}_m^F(G) = (F_m / F_{m + 1})_{\mathrm{add}}$. -/
 @[expose] def GradedPiece (_hF : IsStronglyCentralFiltration F) (m : ℕ) : Type _ :=
   Additive (↥(F m) ⧸ (F (m + 1)).subgroupOf (F m))
+
 /-- Definitional unfolding of `PaperLib.Subgroup.IsStronglyCentralFiltration.GradedPiece`. -/
 theorem gradedPiece_def (hF : IsStronglyCentralFiltration F) (m : ℕ) :
     hF.GradedPiece m = Additive (↥(F m) ⧸ (F (m + 1)).subgroupOf (F m)) := rfl
@@ -96,25 +97,31 @@ def gradedSymbol (hF : IsStronglyCentralFiltration F) (m : ℕ) (x : ↥(F m)) :
 /-- Definitional unfolding of `PaperLib.Subgroup.IsStronglyCentralFiltration.gradedSymbol`. -/
 theorem gradedSymbol_def (hF : IsStronglyCentralFiltration F) (m : ℕ) (x : ↥(F m)) :
     hF.gradedSymbol m x = Additive.ofMul (QuotientGroup.mk x) := by rw [gradedSymbol]
+
 @[simp, grind =] theorem gradedSymbol_one (hF : IsStronglyCentralFiltration F) (m : ℕ) :
     hF.gradedSymbol m 1 = 0 := by let _ := hF.normal_subgroupOf_succ m; rw [gradedSymbol_def]; rfl
+
 @[simp, grind =] theorem gradedSymbol_mul (hF : IsStronglyCentralFiltration F) (m : ℕ)
     (x y : ↥(F m)) : hF.gradedSymbol m (x * y) = hF.gradedSymbol m x + hF.gradedSymbol m y := by
   let _ := hF.normal_subgroupOf_succ m
   rw [gradedSymbol_def, gradedSymbol_def, gradedSymbol_def]; rfl
+
 @[simp, grind =] theorem gradedSymbol_inv (hF : IsStronglyCentralFiltration F) (m : ℕ)
     (x : ↥(F m)) : hF.gradedSymbol m x⁻¹ = -hF.gradedSymbol m x := by
   let _ := hF.normal_subgroupOf_succ m; rw [gradedSymbol_def, gradedSymbol_def]; rfl
+
 @[simp, grind =] theorem gradedSymbol_pow (hF : IsStronglyCentralFiltration F) (m : ℕ)
     (x : ↥(F m)) (k : ℕ) : hF.gradedSymbol m (x ^ k) = k • hF.gradedSymbol m x := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, gradedSymbol_mul, ih, succ_nsmul]
+
 @[simp, grind =] theorem gradedSymbol_zpow (hF : IsStronglyCentralFiltration F) (m : ℕ)
     (x : ↥(F m)) (k : ℤ) : hF.gradedSymbol m (x ^ k) = k • hF.gradedSymbol m x := by
   cases k with
   | ofNat k => simp
   | negSucc k => simp [negSucc_zsmul]
+
 @[simp, grind =] theorem gradedSymbol_eq_zero_iff (hF : IsStronglyCentralFiltration F) (m : ℕ)
     (x : ↥(F m)) : hF.gradedSymbol m x = 0 ↔ (x : G) ∈ F (m + 1) := by
   let _ := hF.normal_subgroupOf_succ m; rw [gradedSymbol_def]
@@ -146,6 +153,7 @@ def gradedSymbolHom (hF : IsStronglyCentralFiltration F) (m : ℕ) :
 theorem gradedSymbolHom_def (hF : IsStronglyCentralFiltration F) (m : ℕ) (x : ↥(F m)) :
     hF.gradedSymbolHom m x = Multiplicative.ofAdd (hF.gradedSymbol m x) := by
   rw [gradedSymbolHom]; rfl
+
 @[simp, grind =] theorem toAdd_gradedSymbolHom (hF : IsStronglyCentralFiltration F) (m : ℕ)
     (x : ↥(F m)) : Multiplicative.toAdd (hF.gradedSymbolHom m x) = hF.gradedSymbol m x := by
   rw [gradedSymbolHom_def, toAdd_ofAdd]
@@ -160,6 +168,7 @@ theorem subsingleton_gradedPiece_iff (hF : IsStronglyCentralFiltration F) (m : �
   obtain ⟨y, rfl⟩ := hF.gradedSymbol_surjective m v
   exact ((hF.gradedSymbol_eq_zero_iff m x).mpr (heq ▸ x.2)).trans
     ((hF.gradedSymbol_eq_zero_iff m y).mpr (heq ▸ y.2)).symm
+
 private def gradedPieceCongrAdd (hF : IsStronglyCentralFiltration F) {a b : ℕ} (hab : a = b) :
     hF.GradedPiece a ≃+ hF.GradedPiece b := hab ▸ AddEquiv.refl (hF.GradedPiece a)
 
@@ -173,15 +182,19 @@ theorem gradedPieceCongr_def (hF : IsStronglyCentralFiltration F) {a b : ℕ} (h
     (u : hF.GradedPiece a) :
     hF.gradedPieceCongr hab u = cast (congrArg hF.GradedPiece hab) u := by
   subst hab; rw [gradedPieceCongr, gradedPieceCongrAdd]; rfl
+
 @[simp, grind =] theorem gradedPieceCongr_rfl (hF : IsStronglyCentralFiltration F) (a : ℕ)
     (u : hF.GradedPiece a) : hF.gradedPieceCongr rfl u = u := by rw [gradedPieceCongr_def, cast_eq]
+
 @[simp, grind =] theorem gradedPieceCongr_symm (hF : IsStronglyCentralFiltration F) {a b : ℕ}
     (hab : a = b) : (hF.gradedPieceCongr hab).symm = hF.gradedPieceCongr hab.symm := by
   subst hab; ext u; rw [LinearEquiv.symm_apply_eq, gradedPieceCongr_rfl, gradedPieceCongr_rfl]
+
 @[simp, grind =] theorem gradedPieceCongr_trans (hF : IsStronglyCentralFiltration F) {a b c : ℕ}
     (hab : a = b) (hbc : b = c) (u : hF.GradedPiece a) :
     hF.gradedPieceCongr hbc (hF.gradedPieceCongr hab u) =
       hF.gradedPieceCongr (hab.trans hbc) u := by subst hab; subst hbc; simp
+
 @[simp, grind =] theorem gradedPieceCongr_gradedSymbol (hF : IsStronglyCentralFiltration F)
     {a b : ℕ} (hab : a = b) (x : ↥(F a)) :
     hF.gradedPieceCongr hab (hF.gradedSymbol a x) = hF.gradedSymbol b ⟨(x : G), hab ▸ x.2⟩ := by
@@ -222,6 +235,7 @@ def gradedLof (hF : IsStronglyCentralFiltration F) (m : ℕ) :
 /-- Definitional unfolding of `PaperLib.Subgroup.IsStronglyCentralFiltration.gradedLof`. -/
 theorem gradedLof_def (hF : IsStronglyCentralFiltration F) (m : ℕ) :
     hF.gradedLof m = DirectSum.lof ℤ ℕ hF.GradedPiece m := by rw [gradedLof]
+
 @[simp, grind =] theorem gradedLof_apply (hF : IsStronglyCentralFiltration F) (m : ℕ)
     (u : hF.GradedPiece m) : hF.gradedLof m u = hF.gradedOf m u := by
   rw [gradedLof, gradedOf]; exact DirectSum.lof_eq_of ℤ ℕ hF.GradedPiece m u
@@ -237,6 +251,7 @@ protected theorem induction_on {hF : IsStronglyCentralFiltration F}
 /-- Injectivity of $\iota_m^F : \mathrm{gr}_m^F(G) \hookrightarrow \mathrm{gr}^F(G)$. -/
 theorem gradedOf_injective (hF : IsStronglyCentralFiltration F) (m : ℕ) :
     Function.Injective (hF.gradedOf m) := by rw [gradedOf]; exact DirectSum.of_injective m
+
 @[simp, grind =] theorem gradedOf_gradedPieceCongr (hF : IsStronglyCentralFiltration F) {a b : ℕ}
     (hab : a = b) (u : hF.GradedPiece a) :
     hF.gradedOf b (hF.gradedPieceCongr hab u) = hF.gradedOf a u := by subst hab; simp
@@ -347,6 +362,7 @@ theorem gradedSymbol_commutatorElement_congr (hF : IsStronglyCentralFiltration F
   refine hl.symm.trans (Eq.trans ?_ (hr.symm.trans ?_))
   · congr 1; ext; rw [hx₂]
   · congr 1; ext; rw [hy₂]
+
 private def bracketRightAux (hF : IsStronglyCentralFiltration F) (m n : ℕ) (x : ↥(F m)) :
     ↥(F n) →* Multiplicative (hF.GradedPiece (m + n + 1)) where
   toFun y := Multiplicative.ofAdd
@@ -354,6 +370,7 @@ private def bracketRightAux (hF : IsStronglyCentralFiltration F) (m n : ℕ) (x 
   map_one' := by rw [← ofAdd_zero]; congr 1; rw [gradedSymbol_eq_zero_iff]; simp
   map_mul' y y' := by
     rw [← ofAdd_add]; congr 1; exact hF.gradedSymbol_commutatorElement_mul_right m n x y y'
+
 private def bracketRight (hF : IsStronglyCentralFiltration F) (m n : ℕ) (x : ↥(F m)) :
     hF.GradedPiece n →+ hF.GradedPiece (m + n + 1) :=
   let _ := hF.normal_subgroupOf_succ n
@@ -365,11 +382,13 @@ private def bracketRight (hF : IsStronglyCentralFiltration F) (m n : ℕ) (x : �
       rw [← ofAdd_zero]; congr 1; rw [gradedSymbol_eq_zero_iff]
       exact (hF.2.1 (by omega : m + n + 2 ≤ m + (n + 1) + 1))
         (hF.commutatorElement_mem_add_one x.2 (mem_subgroupOf.mp hy))
+
 private lemma bracketRight_gradedSymbol (hF : IsStronglyCentralFiltration F) (m n : ℕ)
     (x : ↥(F m)) (y : ↥(F n)) :
     bracketRight hF m n x (hF.gradedSymbol n y) =
       hF.gradedSymbol (m + n + 1) ⟨⁅(x : G), (y : G)⁆, hF.commutatorElement_mem_add_one x.2 y.2⟩ :=
   by rw [gradedSymbol_def]; rfl
+
 private def bracketLeftAux (hF : IsStronglyCentralFiltration F) (m n : ℕ) :
     ↥(F m) →* Multiplicative (hF.GradedPiece n →+ hF.GradedPiece (m + n + 1)) where
   toFun x := Multiplicative.ofAdd (bracketRight hF m n x)
@@ -403,16 +422,19 @@ def gradedBracketBilin (hF : IsStronglyCentralFiltration F) (m n : ℕ) :
     (fun u₁ u₂ v ↦ by rw [map_add, AddMonoidHom.add_apply])
     (fun c u v ↦ by rw [map_zsmul, AddMonoidHom.zsmul_apply])
     (fun u v₁ v₂ ↦ map_add _ v₁ v₂) (fun c u v ↦ map_zsmul _ c v)
+
 /-- Definitional unfolding of `PaperLib.Subgroup.IsStronglyCentralFiltration.gradedBracketBilin`. -/
 theorem gradedBracketBilin_def (hF : IsStronglyCentralFiltration F) (m n : ℕ)
     (u : hF.GradedPiece m) (v : hF.GradedPiece n) :
     hF.gradedBracketBilin m n u v = hF.gradedBracketAdd m n u v := by rw [gradedBracketBilin]; rfl
+
 @[simp, grind =] theorem gradedBracketBilin_gradedSymbol (hF : IsStronglyCentralFiltration F)
     (m n : ℕ) (x : ↥(F m)) (y : ↥(F n)) :
     hF.gradedBracketBilin m n (hF.gradedSymbol m x) (hF.gradedSymbol n y) =
       hF.gradedSymbol (m + n + 1) ⟨⁅(x : G), (y : G)⁆, hF.commutatorElement_mem_add_one x.2 y.2⟩ :=
   by rw [gradedBracketBilin_def, gradedBracketAdd, gradedSymbol_def hF m x]; exact
     bracketRight_gradedSymbol hF m n x y
+
 @[simp, grind =] theorem gradedBracketAdd_apply (hF : IsStronglyCentralFiltration F) (m n : ℕ)
     (u : hF.GradedPiece m) (v : hF.GradedPiece n) :
     hF.gradedBracketAdd m n u v = hF.gradedBracketBilin m n u v :=
@@ -458,11 +480,13 @@ private lemma gradedBracketBilin_swap_eq (hF : IsStronglyCentralFiltration F) (m
   have h := congrArg (hF.gradedPieceCongr (by omega : m + n + 1 = n + m + 1))
     (hF.gradedBracketBilin_swap m n u v)
   simpa only [gradedPieceCongr_trans, gradedPieceCongr_rfl, map_neg] using h
+
 private lemma gradedPieceCongr_gradedBracketBilin_left (hF : IsStronglyCentralFiltration F)
     {a b c : ℕ} (hab : a = b) (u : hF.GradedPiece a) (v : hF.GradedPiece c) :
     hF.gradedBracketBilin b c (hF.gradedPieceCongr hab u) v =
       hF.gradedPieceCongr (congrArg (· + c + 1) hab) (hF.gradedBracketBilin a c u v) := by
   subst hab; simp
+
 private lemma hallWitt_term_eval (hF : IsStronglyCentralFiltration F) {a b c d : ℕ}
     (hd : (a + b + 1) + c + 1 = d) (x : ↥(F a)) (y : ↥(F b)) (z : ↥(F c)) :
     hF.gradedSymbol d ⟨(x : G) * ⁅⁅(x : G)⁻¹, (y : G)⁆, (z : G)⁆ * (x : G)⁻¹,
@@ -539,6 +563,7 @@ def associatedGradedBracket (hF : IsStronglyCentralFiltration F) :
 instance instBracketAssociatedGraded (hF : IsStronglyCentralFiltration F) :
     Bracket hF.AssociatedGraded hF.AssociatedGraded where
   bracket x y := hF.associatedGradedBracket x y
+
 @[simp, grind =] theorem associatedGradedBracket_apply (hF : IsStronglyCentralFiltration F)
     (x y : hF.AssociatedGraded) : hF.associatedGradedBracket x y = ⁅x, y⁆ := rfl
 
@@ -568,6 +593,7 @@ theorem lie_mem_range_gradedLof (hF : IsStronglyCentralFiltration F) (m n : ℕ)
     (u : hF.GradedPiece m) (v : hF.GradedPiece n) :
     ⁅hF.gradedLof m u, hF.gradedLof n v⁆ ∈ LinearMap.range (hF.gradedLof (m + n + 1)) :=
   ⟨hF.gradedBracketBilin m n u v, by simp⟩
+
 private lemma associatedGradedBracket_swap (hF : IsStronglyCentralFiltration F)
     (x y : hF.AssociatedGraded) :
     hF.associatedGradedBracket y x = -hF.associatedGradedBracket x y := by
@@ -648,6 +674,7 @@ def gradedPieceMap (hF : IsStronglyCentralFiltration F) (hF' : IsStronglyCentral
       change Multiplicative.ofAdd (hF'.gradedSymbol m ⟨φ x, hφ m (mem_map_of_mem φ x.2)⟩) = 1
       rw [← ofAdd_zero]; congr 1; rw [gradedSymbol_eq_zero_iff]
       exact hφ (m + 1) (mem_map_of_mem φ (mem_subgroupOf.mp hx))).toIntLinearMap
+
 @[simp, grind =] theorem gradedPieceMap_gradedSymbol (hF : IsStronglyCentralFiltration F)
     (hF' : IsStronglyCentralFiltration F') (φ : G →* H) (hφ : ∀ m, (F m).map φ ≤ F' m)
     (m : ℕ) (x : ↥(F m)) :
@@ -666,6 +693,7 @@ theorem gradedPieceMap_gradedBracketBilin (hF : IsStronglyCentralFiltration F)
   obtain ⟨y, rfl⟩ := hF.gradedSymbol_surjective n v
   simp only [gradedBracketBilin_gradedSymbol, gradedPieceMap_gradedSymbol]
   congr 1; ext; exact map_commutatorElement φ (x : G) (y : G)
+
 @[simp, grind =] theorem gradedPieceMap_id (hF : IsStronglyCentralFiltration F) (m : ℕ) :
     gradedPieceMap hF hF (MonoidHom.id G) (fun k ↦ by simp) m = LinearMap.id := by
   ext u; obtain ⟨x, rfl⟩ := hF.gradedSymbol_surjective m u; simp
@@ -679,10 +707,12 @@ theorem gradedPieceMap_comp (hF : IsStronglyCentralFiltration F)
         (fun k ↦ by rw [← Subgroup.map_map]; exact (map_mono (hφ k)).trans (hψ k)) m =
       (gradedPieceMap hF' hF'' ψ hψ m).comp (gradedPieceMap hF hF' φ hφ m) := by
   ext u; obtain ⟨x, rfl⟩ := hF.gradedSymbol_surjective m u; simp
+
 private def associatedGradedLinearMap (hF : IsStronglyCentralFiltration F)
     (hF' : IsStronglyCentralFiltration F') (φ : G →* H) (hφ : ∀ m, (F m).map φ ≤ F' m) :
     hF.AssociatedGraded →ₗ[ℤ] hF'.AssociatedGraded :=
   DirectSum.lmap fun m ↦ gradedPieceMap hF hF' φ hφ m
+
 private lemma associatedGradedLinearMap_gradedOf (hF : IsStronglyCentralFiltration F)
     (hF' : IsStronglyCentralFiltration F') (φ : G →* H) (hφ : ∀ m, (F m).map φ ≤ F' m)
     (m : ℕ) (u : hF.GradedPiece m) :
@@ -710,6 +740,7 @@ def associatedGradedLieHom (hF : IsStronglyCentralFiltration F)
         rw [gradedOf_lie_gradedOf, associatedGradedLinearMap_gradedOf,
           associatedGradedLinearMap_gradedOf, associatedGradedLinearMap_gradedOf,
           gradedOf_lie_gradedOf, gradedPieceMap_gradedBracketBilin]
+
 /-- Definitional unfolding of
 `PaperLib.Subgroup.IsStronglyCentralFiltration.associatedGradedLieHom`. -/
 theorem associatedGradedLieHom_def (hF : IsStronglyCentralFiltration F)
@@ -717,12 +748,14 @@ theorem associatedGradedLieHom_def (hF : IsStronglyCentralFiltration F)
     (x : hF.AssociatedGraded) : associatedGradedLieHom hF hF' φ hφ x =
       DirectSum.lmap (fun m ↦ gradedPieceMap hF hF' φ hφ m) x := by
   rw [associatedGradedLieHom]; rfl
+
 @[simp, grind =] theorem associatedGradedLieHom_gradedOf (hF : IsStronglyCentralFiltration F)
     (hF' : IsStronglyCentralFiltration F') (φ : G →* H) (hφ : ∀ m, (F m).map φ ≤ F' m)
     (m : ℕ) (u : hF.GradedPiece m) :
     associatedGradedLieHom hF hF' φ hφ (hF.gradedOf m u) =
       hF'.gradedOf m (gradedPieceMap hF hF' φ hφ m u) :=
   associatedGradedLinearMap_gradedOf hF hF' φ hφ m u
+
 /-- Evaluation of `associatedGradedLieHom` on `gradedOf (gradedSymbol x)`. -/
 @[grind =] theorem associatedGradedLieHom_gradedSymbol (hF : IsStronglyCentralFiltration F)
     (hF' : IsStronglyCentralFiltration F') (φ : G →* H) (hφ : ∀ m, (F m).map φ ≤ F' m)
@@ -767,6 +800,7 @@ namespace Group
 \gamma_{m + 1}(G))_{\mathrm{add}}$. -/
 @[expose] def LowerCentralLieRing (G : Type*) [Group G] : Type _ :=
   (isStronglyCentralFiltration_lowerCentralSeries (G := G)).AssociatedGraded
+
 /-- Definitional unfolding of `Group.LowerCentralLieRing`. -/
 theorem lowerCentralLieRing_def (G : Type*) [Group G] : LowerCentralLieRing G =
     (isStronglyCentralFiltration_lowerCentralSeries (G := G)).AssociatedGraded := rfl
@@ -802,6 +836,7 @@ theorem lowerCentralLieOf_def (G : Type*) [Group G] (m : ℕ) :
 theorem lowerCentralLieOf_injective (G : Type*) [Group G] (m : ℕ) :
     Function.Injective (lowerCentralLieOf G m) :=
   (isStronglyCentralFiltration_lowerCentralSeries (G := G)).gradedOf_injective m
+
 @[simp, grind =] theorem lowerCentralLieOf_lie (G : Type*) [Group G] (m n : ℕ)
     (x : ↥((⊤ : Subgroup G).lowerCentralSeries m))
     (y : ↥((⊤ : Subgroup G).lowerCentralSeries n)) :
@@ -815,6 +850,7 @@ theorem lowerCentralLieOf_injective (G : Type*) [Group G] (m : ℕ) :
             (isStronglyCentralFiltration_lowerCentralSeries (G := G)).commutatorElement_mem_add_one
               x.2 y.2⟩) :=
   (isStronglyCentralFiltration_lowerCentralSeries (G := G)).gradedOf_gradedSymbol_lie m n x y
+
 private def lowerCentralQuotientZeroMulEquiv (G : Type*) [Group G] :
     let _ := (isStronglyCentralFiltration_lowerCentralSeries
       (G := G)).commGroupQuotientSubgroupOfSucc 0
@@ -848,16 +884,19 @@ def lowerCentralGradedPieceZeroEquiv (G : Type*) [Group G] :
   let _ := (isStronglyCentralFiltration_lowerCentralSeries
     (G := G)).commGroupQuotientSubgroupOfSucc 0
   (lowerCentralQuotientZeroMulEquiv G).toAdditive.toIntLinearEquiv
+
 @[simp, grind =] theorem lowerCentralGradedPieceZeroEquiv_gradedSymbol (G : Type*) [Group G]
     (x : ↥((⊤ : Subgroup G).lowerCentralSeries 0)) :
     lowerCentralGradedPieceZeroEquiv G
         ((isStronglyCentralFiltration_lowerCentralSeries (G := G)).gradedSymbol 0 x) =
       Additive.ofMul (Group.Abelianization.of (x : G)) := by
   rw [lowerCentralGradedPieceZeroEquiv, IsStronglyCentralFiltration.gradedSymbol_def]; rfl
+
 @[simp, grind =] theorem lowerCentralGradedPieceZeroEquiv_symm_of (G : Type*) [Group G] (g : G) :
     (lowerCentralGradedPieceZeroEquiv G).symm (Additive.ofMul (Group.Abelianization.of g)) =
       (isStronglyCentralFiltration_lowerCentralSeries (G := G)).gradedSymbol 0 ⟨g, by simp⟩ := by
   rw [lowerCentralGradedPieceZeroEquiv, IsStronglyCentralFiltration.gradedSymbol_def]; rfl
+
 private lemma lowerCentralSeries_eq_one_of_one_eq_two {G : Type*} [Group G]
     (h12 : (⊤ : Subgroup G).lowerCentralSeries 1 = (⊤ : Subgroup G).lowerCentralSeries 2)
     {k : ℕ} (hk : 1 ≤ k) :

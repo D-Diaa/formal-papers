@@ -219,6 +219,7 @@ def discreteTorusTranslateIso (d N : ℕ) (z : Fin d → ZMod N) :
 
 @[simp, grind =] theorem discreteTorusTranslateIso_apply (d N : ℕ) (z x : Fin d → ZMod N) :
     discreteTorusTranslateIso d N z x = x + z := rfl
+
 @[simp, grind =] theorem discreteTorusTranslateIso_symm_apply (d N : ℕ) (z x : Fin d → ZMod N) :
     (discreteTorusTranslateIso d N z).symm x = x - z :=
   sub_eq_add_neg x z ▸ rfl
@@ -231,6 +232,7 @@ def discreteTorusNegIso (d N : ℕ) :
 
 @[simp, grind =] theorem discreteTorusNegIso_apply (d N : ℕ) (x : Fin d → ZMod N) :
     discreteTorusNegIso d N x = -x := rfl
+
 @[simp, grind =] theorem discreteTorusNegIso_symm_apply (d N : ℕ) (x : Fin d → ZMod N) :
     (discreteTorusNegIso d N).symm x = -x := rfl
 
@@ -246,6 +248,7 @@ def discreteTorusPermIso (d N : ℕ) (σ : Fin d ≃ Fin d) :
 
 @[simp, grind =] theorem discreteTorusPermIso_apply (d N : ℕ) (σ : Fin d ≃ Fin d)
     (x : Fin d → ZMod N) : discreteTorusPermIso d N σ x = x ∘ σ := rfl
+
 @[simp, grind =] theorem discreteTorusPermIso_symm_apply (d N : ℕ) (σ : Fin d ≃ Fin d)
     (x : Fin d → ZMod N) : (discreteTorusPermIso d N σ).symm x = x ∘ σ.symm := rfl
 
@@ -344,6 +347,7 @@ theorem discreteTorusNeighborEquiv_def {d N : ℕ} (hN : 3 ≤ N) (x : Fin d →
     (x : Fin d → ZMod N) (i : Fin d) (b : Bool) :
     ((discreteTorusNeighborEquiv hN x (i, b) : (discreteTorusGraph d N).neighborSet x) :
       Fin d → ZMod N) = Function.update x i (x i + if b then 1 else -1) := rfl
+
 /-- Inverse evaluation of `SimpleGraph.discreteTorusNeighborEquiv` on signed coordinate steps. -/
 @[simp, grind =] theorem discreteTorusNeighborEquiv_symm_apply {d N : ℕ} (hN : 3 ≤ N)
     (x : Fin d → ZMod N) (i : Fin d) (b : Bool)
@@ -352,11 +356,13 @@ theorem discreteTorusNeighborEquiv_def {d N : ℕ} (hN : 3 ≤ N) (x : Fin d →
     (discreteTorusNeighborEquiv hN x).symm
       ⟨Function.update x i (x i + if b then 1 else -1), hmem⟩ = (i, b) :=
   (discreteTorusNeighborEquiv hN x).symm_apply_apply (i, b)
+
 /-- When `3 ≤ N`, every vertex of `discreteTorusGraph d N` has degree `2 * d`. -/
 theorem discreteTorusGraph_degree_of_three_le {d N : ℕ} [NeZero N] (hN : 3 ≤ N)
     (x : Fin d → ZMod N) : (discreteTorusGraph d N).degree x = 2 * d := by
   rw [← card_neighborSet_eq_degree, ← Fintype.card_congr (discreteTorusNeighborEquiv hN x),
     Fintype.card_prod, Fintype.card_fin, Fintype.card_bool, mul_comm]
+
 /-- When `3 ≤ N`, `discreteTorusGraph d N` is regular of degree `2 * d`. -/
 theorem isRegularOfDegree_discreteTorusGraph {d N : ℕ} [NeZero N] (hN : 3 ≤ N) :
     (discreteTorusGraph d N).IsRegularOfDegree (2 * d) :=
@@ -385,14 +391,17 @@ theorem discreteTorusGraph_degree_two (d : ℕ) (x : Fin d → ZMod 2) :
         change Function.update x i (x i + 1) = Function.update x i (x i + s)
         rcases hs with rfl | rfl <;> [rfl; rw [h1m1]]⟩
   rw [← card_neighborSet_eq_degree, ← Fintype.card_congr e, Fintype.card_fin]
+
 /-- `discreteTorusGraph d 2` is regular of degree `d`. -/
 theorem isRegularOfDegree_discreteTorusGraph_two (d : ℕ) :
     (discreteTorusGraph d 2).IsRegularOfDegree d := discreteTorusGraph_degree_two d
+
 /-- Hypothesis-sharpness witness: for `1 ≤ d`, `discreteTorusGraph d 2` is not regular of degree
 `2 * d`. -/
 theorem not_isRegularOfDegree_two_mul_discreteTorusGraph_two {d : ℕ} (hd : 1 ≤ d) :
     ¬ (discreteTorusGraph d 2).IsRegularOfDegree (2 * d) := fun hreg ↦ by
   have h0 := hreg 0; rw [discreteTorusGraph_degree_two] at h0; omega
+
 /-- At modulus `N = 1`, `Fin d → ZMod 1` is a singleton and every vertex has degree `0`. -/
 theorem discreteTorusGraph_degree_one (d : ℕ) (x : Fin d → ZMod 1) :
     (discreteTorusGraph d 1).degree x = 0 := degree_eq_zero_of_subsingleton x
@@ -440,23 +449,28 @@ theorem connected_discreteTorusGraph (d N : ℕ) [NeZero N] :
 @[simp] theorem discreteTorusGraph_dist_add_right (d N : ℕ) (x y z : Fin d → ZMod N) :
     (discreteTorusGraph d N).dist (x + z) (y + z) = (discreteTorusGraph d N).dist x y :=
   (discreteTorusTranslateIso d N z).dist_eq x y
+
 /-- Graph distance on `discreteTorusGraph d N` depends only on the difference `x - y`. -/
 theorem discreteTorusGraph_dist_eq_dist_sub_zero (d N : ℕ) (x y : Fin d → ZMod N) :
     (discreteTorusGraph d N).dist x y = (discreteTorusGraph d N).dist (x - y) 0 := by
   simpa [sub_eq_add_neg] using (discreteTorusGraph_dist_add_right d N x y (-y)).symm
+
 /-- Negation invariance of graph distance on `discreteTorusGraph d N`. -/
 @[simp] theorem discreteTorusGraph_dist_neg (d N : ℕ) (x y : Fin d → ZMod N) :
     (discreteTorusGraph d N).dist (-x) (-y) = (discreteTorusGraph d N).dist x y :=
   (discreteTorusNegIso d N).dist_eq x y
+
 /-- Coordinate-permutation invariance of graph distance on `discreteTorusGraph d N`. -/
 @[simp] theorem discreteTorusGraph_dist_comp_equiv {d N : ℕ} (σ : Fin d ≃ Fin d)
     (x y : Fin d → ZMod N) :
     (discreteTorusGraph d N).dist (x ∘ σ) (y ∘ σ) = (discreteTorusGraph d N).dist x y :=
   (discreteTorusPermIso d N σ).dist_eq x y
+
 /-- For `[NeZero N]`, graph distance on `discreteTorusGraph d N` vanishes iff `x = y`. -/
 theorem discreteTorusGraph_dist_eq_zero_iff {d N : ℕ} [NeZero N] (x y : Fin d → ZMod N) :
     (discreteTorusGraph d N).dist x y = 0 ↔ x = y :=
   (connected_discreteTorusGraph d N).dist_eq_zero_iff
+
 /-- For `2 ≤ N`, every standard coordinate unit vector `Pi.single i 1` lies at graph distance `1`
 from the origin in `discreteTorusGraph d N`. -/
 theorem discreteTorusGraph_dist_zero_single_one {d N : ℕ} (hN : 2 ≤ N) (i : Fin d) :
@@ -478,30 +492,38 @@ section TorusSrwAndDirichlet
 to each edge of `SimpleGraph.discreteTorusGraph d N` and `0` to non-edges. -/
 def torusSrwRate (d N : ℕ) (x y : Fin d → ZMod N) : ℝ :=
   if (SimpleGraph.discreteTorusGraph d N).Adj x y then (1 / 2 : ℝ) else 0
+
 /-- Function-level definitional formula for `ProbabilityTheory.torusSrwRate`. -/
 theorem torusSrwRate_def (d N : ℕ) :
     torusSrwRate d N =
       fun x y ↦ if (SimpleGraph.discreteTorusGraph d N).Adj x y then (1 / 2 : ℝ) else 0 := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.torusSrwRate`. -/
 @[simp, grind =] theorem torusSrwRate_apply (d N : ℕ) (x y : Fin d → ZMod N) :
     torusSrwRate d N x y =
       if (SimpleGraph.discreteTorusGraph d N).Adj x y then (1 / 2 : ℝ) else 0 := rfl
+
 /-- Symmetry of `torusSrwRate d N`. -/
 theorem torusSrwRate_symm (d N : ℕ) (x y : Fin d → ZMod N) :
     torusSrwRate d N x y = torusSrwRate d N y x := by
   simp only [torusSrwRate_apply, SimpleGraph.adj_comm]
+
 /-- Diagonal entries of `torusSrwRate d N` vanish. -/
 theorem torusSrwRate_self (d N : ℕ) (x : Fin d → ZMod N) : torusSrwRate d N x x = 0 := by simp
+
 /-- Pointwise nonnegativity of `torusSrwRate d N`. -/
 theorem torusSrwRate_nonneg (d N : ℕ) (x y : Fin d → ZMod N) : 0 ≤ torusSrwRate d N x y := by
   rw [torusSrwRate_apply]; split_ifs <;> norm_num
+
 /-- `torusSrwRate d N` has nonnegative off-diagonal entries. -/
 theorem hasNonnegOffDiag_torusSrwRate (d N : ℕ) : HasNonnegOffDiag (torusSrwRate d N) :=
   hasNonnegOffDiag_of_nonneg (torusSrwRate_nonneg d N)
+
 /-- Right translation invariance of `torusSrwRate d N`. -/
 theorem torusSrwRate_add_right (d N : ℕ) (x y z : Fin d → ZMod N) :
     torusSrwRate d N (x + z) (y + z) = torusSrwRate d N x y := by
   simp only [torusSrwRate_apply, SimpleGraph.discreteTorusGraph_adj_add_right]
+
 /-- Negation invariance of `torusSrwRate d N`. -/
 theorem torusSrwRate_neg (d N : ℕ) (x y : Fin d → ZMod N) :
     torusSrwRate d N (-x) (-y) = torusSrwRate d N x y := by
@@ -655,11 +677,13 @@ theorem hasDerivAt_heatKernelMatrix_torusSrwRate_zero (x : Fin d → ZMod N) (t 
       heatKernelMatrix (torusSrwRate d N) t x y :=
   heatKernelMatrix_equiv (torusSrwRate d N) (Equiv.addRight z)
     (fun u v ↦ torusSrwRate_add_right d N u v z) t x y
+
 /-- Reduction of `heatKernelMatrix (torusSrwRate d N) t x y` to `x - y` and `0`. -/
 theorem heatKernelMatrix_torusSrwRate_eq_sub_zero (t : ℝ) (x y : Fin d → ZMod N) :
     heatKernelMatrix (torusSrwRate d N) t x y =
       heatKernelMatrix (torusSrwRate d N) t (x - y) 0 := by
   simpa [sub_eq_add_neg] using (heatKernelMatrix_torusSrwRate_add_right t x y (-y)).symm
+
 /-- Negation invariance of `heatKernelMatrix (torusSrwRate d N) t`. -/
 @[simp] theorem heatKernelMatrix_torusSrwRate_neg (t : ℝ) (x y : Fin d → ZMod N) :
     heatKernelMatrix (torusSrwRate d N) t (-x) (-y) =
@@ -671,19 +695,24 @@ end FiniteTorusSrw
 
 /-- The uniform probability distribution `x ↦ (N ^ d)⁻¹` on `Fin d → ZMod N`. -/
 def torusUniform (d N : ℕ) : (Fin d → ZMod N) → ℝ := fun _ ↦ ((N : ℝ) ^ d)⁻¹
+
 /-- Function-level definitional formula for `ProbabilityTheory.torusUniform`. -/
 theorem torusUniform_def (d N : ℕ) :
     torusUniform d N = fun _ : Fin d → ZMod N ↦ ((N : ℝ) ^ d)⁻¹ := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.torusUniform`. -/
 @[simp, grind =] theorem torusUniform_apply (d N : ℕ) (x : Fin d → ZMod N) :
     torusUniform d N x = ((N : ℝ) ^ d)⁻¹ := rfl
+
 /-- Strict positivity of `torusUniform d N x` for `[NeZero N]`. -/
 theorem torusUniform_pos {d N : ℕ} [NeZero N] (x : Fin d → ZMod N) :
     0 < torusUniform d N x :=
   (torusUniform_apply d N x).symm ▸ inv_pos.mpr (pow_pos (Nat.cast_pos.mpr (NeZero.pos N)) d)
+
 /-- Nonvanishing of `torusUniform d N x` for `[NeZero N]`. -/
 theorem torusUniform_ne_zero {d N : ℕ} [NeZero N] (x : Fin d → ZMod N) :
     torusUniform d N x ≠ 0 := (torusUniform_pos x).ne'
+
 /-- For `[NeZero N]`, `torusUniform d N` is a probability distribution on `Fin d → ZMod N`. -/
 theorem isProbDist_torusUniform (d N : ℕ) [NeZero N] : IsProbDist (torusUniform d N) := by
   have hpos : (0 : ℝ) < (N : ℝ) ^ d := pow_pos (Nat.cast_pos.mpr (NeZero.pos N)) d
@@ -695,27 +724,33 @@ def torusDirichletForm (d N : ℕ) [NeZero N] (ψ : (Fin d → ZMod N) → ℝ) 
   (1 / (4 * (N : ℝ) ^ d)) *
     ∑ x : Fin d → ZMod N,
       ∑ y ∈ (SimpleGraph.discreteTorusGraph d N).neighborFinset x, (ψ x - ψ y) ^ 2
+
 /-- Definitional expansion of `ProbabilityTheory.torusDirichletForm`. -/
 theorem torusDirichletForm_def (d N : ℕ) [NeZero N] (ψ : (Fin d → ZMod N) → ℝ) :
     torusDirichletForm d N ψ =
       (1 / (4 * (N : ℝ) ^ d)) *
         ∑ x : Fin d → ZMod N,
           ∑ y ∈ (SimpleGraph.discreteTorusGraph d N).neighborFinset x, (ψ x - ψ y) ^ 2 := rfl
+
 /-- Nonnegativity of `torusDirichletForm d N ψ`. -/
 theorem torusDirichletForm_nonneg (d N : ℕ) [NeZero N] (ψ : (Fin d → ZMod N) → ℝ) :
     0 ≤ torusDirichletForm d N ψ :=
   (torusDirichletForm_def d N ψ).symm ▸ mul_nonneg (by positivity)
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- `torusDirichletForm` vanishes on constant observables. -/
 @[simp] theorem torusDirichletForm_const (d N : ℕ) [NeZero N] (c : ℝ) :
     torusDirichletForm d N (fun _ ↦ c) = 0 := by simp [torusDirichletForm_def]
+
 /-- `torusDirichletForm` vanishes at `0`. -/
 @[simp, grind =] theorem torusDirichletForm_zero (d N : ℕ) [NeZero N] :
     torusDirichletForm d N 0 = 0 := by simp [torusDirichletForm_def]
+
 /-- Adding a constant leaves `torusDirichletForm` unchanged. -/
 theorem torusDirichletForm_add_const (d N : ℕ) [NeZero N] (ψ : (Fin d → ZMod N) → ℝ) (c : ℝ) :
     torusDirichletForm d N (fun x ↦ ψ x + c) = torusDirichletForm d N ψ := by
   simp [torusDirichletForm_def, add_sub_add_right_eq_sub]
+
 /-- Subtracting a constant leaves `torusDirichletForm` unchanged. -/
 theorem torusDirichletForm_sub_const (d N : ℕ) [NeZero N] (ψ : (Fin d → ZMod N) → ℝ) (c : ℝ) :
     torusDirichletForm d N (fun x ↦ ψ x - c) = torusDirichletForm d N ψ := by

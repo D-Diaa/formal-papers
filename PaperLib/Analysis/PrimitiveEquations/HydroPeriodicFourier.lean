@@ -108,7 +108,9 @@ section BasicModeProps
 variable {L₁ L₂ h : ℝ}
 
 @[simp] theorem boxPeriod_zero : boxPeriod L₁ L₂ h 0 = L₁ := rfl
+
 @[simp] theorem boxPeriod_one : boxPeriod L₁ L₂ h 1 = L₂ := rfl
+
 @[simp] theorem boxPeriod_two : boxPeriod L₁ L₂ h 2 = 2 * h := rfl
 
 theorem boxPeriod_pos (hL₁ : 0 < L₁) (hL₂ : 0 < L₂) (hh : 0 < h) (j : Fin 3) :
@@ -157,7 +159,9 @@ theorem modeWeight_ge_one (s : ℕ) (k : Mode3) : 1 ≤ modeWeight L₁ L₂ h s
   simp [modeWeight]
 
 @[simp] theorem modeVertReflect_zero (k : Mode3) : modeVertReflect k 0 = k 0 := rfl
+
 @[simp] theorem modeVertReflect_one (k : Mode3) : modeVertReflect k 1 = k 1 := rfl
+
 @[simp] theorem modeVertReflect_two (k : Mode3) : modeVertReflect k 2 = -k 2 := rfl
 
 @[simp] theorem modeVertReflect_invol (k : Mode3) : modeVertReflect (modeVertReflect k) = k := by
@@ -171,7 +175,9 @@ theorem modeWeight_ge_one (s : ℕ) (k : Mode3) : 1 ≤ modeWeight L₁ L₂ h s
   simp [modeFreqSq, Fin.sum_univ_three, modeFreq, modeVertReflect, neg_div]
 
 @[simp] theorem boxShift_zero (m : Mode3) : boxShift L₁ L₂ h m 0 = (m 0 : ℝ) * L₁ := rfl
+
 @[simp] theorem boxShift_one (m : Mode3) : boxShift L₁ L₂ h m 1 = (m 1 : ℝ) * L₂ := rfl
+
 @[simp] theorem boxShift_two (m : Mode3) : boxShift L₁ L₂ h m 2 = (m 2 : ℝ) * (2 * h) := rfl
 
 theorem boxShift_apply (m : Mode3) (j : Fin 3) :
@@ -332,7 +338,9 @@ private def boxScaleLinearEquiv {L₁ L₂ h : ℝ} (hL₁ : 0 < L₁) (hL₂ : 
 private def boxScaleAnchor : Fin 3 → ℝ := ![0, 0, -(1 / 2 : ℝ)]
 
 private lemma boxScaleAnchor_zero : boxScaleAnchor 0 = 0 := rfl
+
 private lemma boxScaleAnchor_one : boxScaleAnchor 1 = 0 := rfl
+
 private lemma boxScaleAnchor_two : boxScaleAnchor 2 = -(1 / 2 : ℝ) := rfl
 
 private def unitBoxIoc : Set (Fin 3 → ℝ) :=

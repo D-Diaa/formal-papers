@@ -54,7 +54,7 @@ namespace PaperLib.GaloisRepresentation.ModularNewform.ModularCuspCompletion
 
 universe u
 
-/-! ### 2. Formal Completion at Infinity and Regularity of the Special Fiber -/
+/-! ### 2. Formal Completion at Infinity -/
 
 section FormalCompletion
 
@@ -1449,7 +1449,7 @@ theorem y1InfRingTensorPowerSeriesEquiv_tmul_one (ζ : V) (h4 : 4 ≤ L) (hLV : 
   (exists_y1InfRing_tensor_powerSeries_equiv ζ h4 hLV hζ hAlg).choose_spec f
 
 /-- Product-of-power-series presentation of the formal completion at infinity:
-`V⟦X⟧ ⊗[V[X]] Y1InfRing V K₁ L ≃ₐ[V] (ι → V⟦X⟧)` for a finite type `ι`. -/
+`V⟦X⟧ ⊗[V[X]] Y1InfRing V K₁ L ≃+* (ι → V⟦X⟧)` compatible with `V` for a finite type `ι`. -/
 theorem exists_y1InfRing_tensor_powerSeries_equiv_pi (ζ : V) (h4 : 4 ≤ L) (hLV : IsUnit (L : V))
     (hζ : IsPrimitiveRoot ζ L) [IsDomain (Y1CoordRing K₁ L)]
     [Algebra V[X] (Y1InfRing V K₁ L)]

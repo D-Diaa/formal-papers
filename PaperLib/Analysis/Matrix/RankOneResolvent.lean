@@ -111,12 +111,14 @@ private lemma matrix_inv_neg (A : Matrix n n ℝ) : (-A)⁻¹ = -A⁻¹ := by
 
 /-- The `(x, x)` diagonal entry `(B - z • 1)⁻¹ x x` of the matrix resolvent of `B` at `z`. -/
 noncomputable def diagResolventEntry (B : Matrix n n ℝ) (x : n) (z : ℝ) : ℝ := (B - z • 1)⁻¹ x x
+
 theorem diagResolventEntry_def (B : Matrix n n ℝ) (x : n) (z : ℝ) :
     diagResolventEntry B x z = (B - z • 1)⁻¹ x x := by rfl
 
 /-- The rank-one secular coupling function `-(diagResolventEntry B x z)⁻¹` at site `x`. -/
 noncomputable def secularCoupling (B : Matrix n n ℝ) (x : n) (z : ℝ) : ℝ :=
   -(diagResolventEntry B x z)⁻¹
+
 theorem secularCoupling_def (B : Matrix n n ℝ) (x : n) (z : ℝ) :
     secularCoupling B x z = -(diagResolventEntry B x z)⁻¹ := by rfl
 
@@ -130,6 +132,7 @@ theorem inv_sub_diag_inv_eq_secularCoupling (B : Matrix n n ℝ) (x : n) (z : �
 /-- The `x`-th column `(B - z • 1)⁻¹ *ᵥ Pi.single x 1` of the resolvent in `EuclideanSpace ℝ n`. -/
 noncomputable def resolventColVec (B : Matrix n n ℝ) (x : n) (z : ℝ) : EuclideanSpace ℝ n :=
   WithLp.toLp 2 ((B - z • 1)⁻¹ *ᵥ Pi.single x 1)
+
 theorem resolventColVec_def (B : Matrix n n ℝ) (x : n) (z : ℝ) :
     resolventColVec B x z = WithLp.toLp 2 ((B - z • 1)⁻¹ *ᵥ Pi.single x 1) := by rfl
 
@@ -158,6 +161,7 @@ noncomputable def resolventUnitVec (B : Matrix n n ℝ) (x : n) (z : ℝ) :
     · simp
     · rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_norm,
         inv_mul_cancel₀ (norm_ne_zero_iff.mpr h)]⟩
+
 theorem resolventUnitVec_def (B : Matrix n n ℝ) (x : n) (z : ℝ) :
     (resolventUnitVec B x z : EuclideanSpace ℝ n) =
       if resolventColVec B x z = 0 then EuclideanSpace.single x (1 : ℝ)
@@ -181,6 +185,7 @@ theorem sum_sq_resolventUnitVec (B : Matrix n n ℝ) (x : n) (z : ℝ) :
 /-- Regular secular set `{z : ℝ | IsUnit (B - z • 1) ∧ diagResolventEntry B x z ≠ 0}`. -/
 def secularRegSet (B : Matrix n n ℝ) (x : n) : Set ℝ :=
   {z : ℝ | IsUnit (B - z • 1) ∧ diagResolventEntry B x z ≠ 0}
+
 theorem secularRegSet_def (B : Matrix n n ℝ) (x : n) :
     secularRegSet B x = {z : ℝ | IsUnit (B - z • 1) ∧ diagResolventEntry B x z ≠ 0} := by rfl
 
@@ -574,6 +579,7 @@ section SharpnessCounterexamples
 /-- Symmetric `3 × 3` witness with `secularCoupling B 2 0 ≠ 1` when `B - 0 • 1` is singular. -/
 noncomputable def singularResolventWitness : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![(0 : ℝ), 0, 0], ![0, 1, 1], ![0, 1, 0]]
+
 theorem singularResolventWitness_def :
     singularResolventWitness = Matrix.of ![![(0 : ℝ), 0, 0], ![0, 1, 1], ![0, 1, 0]] := by rfl
 
@@ -588,6 +594,7 @@ noncomputable def singularResolventWitnessVec : Metric.sphere (0 : EuclideanSpac
         Real.norm_eq_abs, sq_abs]; norm_num
     rw [← Real.sqrt_sq (norm_nonneg _), hsq,
       inv_mul_cancel₀ (Real.sqrt_ne_zero'.mpr (by positivity))]⟩
+
 theorem singularResolventWitnessVec_def :
     (singularResolventWitnessVec : EuclideanSpace ℝ (Fin 3)) =
       (Real.sqrt 2)⁻¹ • WithLp.toLp 2 ![(0 : ℝ), 1, -1] := by rfl
@@ -628,6 +635,7 @@ theorem secularCoupling_singularResolventWitness_ne_one :
 /-- Non-diagonal `2 × 2` symmetric witness for the `-1` sign branch `resolventUnitVec = -φ`. -/
 noncomputable def signAmbiguityWitness : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![(0 : ℝ), 1 / 10], ![1 / 10, 1 / 2]]
+
 theorem signAmbiguityWitness_def :
     signAmbiguityWitness = Matrix.of ![![(0 : ℝ), 1 / 10], ![1 / 10, 1 / 2]] := by rfl
 
@@ -645,6 +653,7 @@ noncomputable def signAmbiguityWitnessVec : Metric.sphere (0 : EuclideanSpace �
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Real.norm_eq_abs, sq_abs]; norm_num
     rw [← Real.sqrt_sq (norm_nonneg _), hsq,
       inv_mul_cancel₀ (Real.sqrt_ne_zero'.mpr (by positivity))]⟩
+
 theorem signAmbiguityWitnessVec_def :
     (signAmbiguityWitnessVec : EuclideanSpace ℝ (Fin 2)) =
       (Real.sqrt 2)⁻¹ • WithLp.toLp 2 ![(1 : ℝ), -1] := by rfl

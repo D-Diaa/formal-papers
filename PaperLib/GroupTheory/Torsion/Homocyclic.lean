@@ -52,10 +52,12 @@ namespace AddCommGroup
 every $x \in A$ and every $x \in A[p]$ satisfies $p^{m - 1} \cdot y = x$ for some $y \in A$. -/
 def HasConstantSocleHeight (A : Type*) [AddCommGroup A] (p m : ℕ) : Prop :=
   (∀ x : A, p ^ m • x = 0) ∧ ∀ x ∈ AddCommGroup.pSocle A p, ∃ y : A, p ^ (m - 1) • y = x
+
 /-- Definitional unfolding of `AddCommGroup.HasConstantSocleHeight A p m`. -/
 lemma hasConstantSocleHeight_def (A : Type*) [AddCommGroup A] (p m : ℕ) :
     HasConstantSocleHeight A p m = ((∀ x : A, p ^ m • x = 0) ∧
       ∀ x ∈ AddCommGroup.pSocle A p, ∃ y : A, p ^ (m - 1) • y = x) := rfl
+
 /-- An additive commutative group $A$ has constant socle height $(p, m)$ if and only if
 $p^m \cdot x = 0$ for all $x \in A$ and every element of $A[p]$ lifts along $p^{m - 1}$. -/
 @[simp, grind =] lemma hasConstantSocleHeight_iff {A : Type*} [AddCommGroup A] {p m : ℕ} :
@@ -65,23 +67,28 @@ $p^m \cdot x = 0$ for all $x \in A$ and every element of $A[p]$ lifts along $p^{
 /-- Every element of a group of constant socle height $(p, m)$ is annihilated by $p^m$. -/
 theorem HasConstantSocleHeight.pow_nsmul_eq_zero {A : Type*} [AddCommGroup A] {p m : ℕ}
     (h : HasConstantSocleHeight A p m) (x : A) : p ^ m • x = 0 := h.1 x
+
 /-- Every $p$-socle element of a group of constant socle height $(p, m)$ lifts along $p^{m - 1}$. -/
 theorem HasConstantSocleHeight.exists_pow_pred_nsmul_eq {A : Type*} [AddCommGroup A] {p m : ℕ}
     (h : HasConstantSocleHeight A p m) {x : A} (hx : x ∈ AddCommGroup.pSocle A p) :
     ∃ y : A, p ^ (m - 1) • y = x := h.2 x hx
+
 /-- Every group of constant socle height $(p, m)$ is an additive $p$-group. -/
 theorem HasConstantSocleHeight.isAddPGroup {A : Type*} [AddCommGroup A] {p m : ℕ}
     (h : HasConstantSocleHeight A p m) : IsAddPGroup p A := fun x ↦ ⟨m, h.1 x⟩
+
 /-- Every subsingleton additive commutative group has constant socle height $(p, m)$. -/
 theorem hasConstantSocleHeight_of_subsingleton (A : Type*) [AddCommGroup A] [Subsingleton A]
     (p m : ℕ) : HasConstantSocleHeight A p m :=
   ⟨fun _ ↦ Subsingleton.elim _ _, fun _ _ ↦ ⟨0, Subsingleton.elim _ _⟩⟩
+
 /-- Constant socle height $(p, 0)$ holds if and only if $A$ is a subsingleton. -/
 theorem hasConstantSocleHeight_zero_iff {A : Type*} [AddCommGroup A] {p : ℕ} :
     HasConstantSocleHeight A p 0 ↔ Subsingleton A := by
   refine ⟨fun h ↦ subsingleton_of_forall_eq 0 fun x ↦ ?_, fun _ ↦
     hasConstantSocleHeight_of_subsingleton A p 0⟩
   simpa using h.1 x
+
 /-- Constant socle height $(p, 1)$ holds if and only if $p \cdot x = 0$ for every $x \in A$. -/
 theorem hasConstantSocleHeight_one_iff {A : Type*} [AddCommGroup A] {p : ℕ} :
     HasConstantSocleHeight A p 1 ↔ ∀ x : A, p • x = 0 := by simp
@@ -93,34 +100,41 @@ def zmodEvalHom {A : Type*} [AddCommGroup A] {N : ℕ} (hN : ∀ x : A, N • x 
     ZMod N →+ A :=
   ZMod.lift N ⟨zmultiplesHom A a, (zmultiplesHom_apply A a (N : ℤ)).trans
     ((natCast_zsmul a N).trans (hN a))⟩
+
 /-- Definitional unfolding of `AddCommGroup.zmodEvalHom` via `ZMod.lift`. -/
 lemma zmodEvalHom_def {A : Type*} [AddCommGroup A] {N : ℕ} (hN : ∀ x : A, N • x = 0) (a : A) :
     zmodEvalHom hN a = ZMod.lift N ⟨zmultiplesHom A a, (zmultiplesHom_apply A a (N : ℤ)).trans
       ((natCast_zsmul a N).trans (hN a))⟩ := rfl
+
 /-- Evaluation of `AddCommGroup.zmodEvalHom` on an integer cast $k \in \mathbb{Z}$. -/
 @[simp, grind =] lemma zmodEvalHom_intCast {A : Type*} [AddCommGroup A] {N : ℕ}
     (hN : ∀ x : A, N • x = 0) (a : A) (k : ℤ) : zmodEvalHom hN a (k : ZMod N) = k • a := by
   rw [zmodEvalHom_def, ZMod.lift_coe, zmultiplesHom_apply]
+
 /-- Evaluation of `AddCommGroup.zmodEvalHom` on a natural-number cast $k \in \mathbb{N}$. -/
 @[simp, grind =] lemma zmodEvalHom_natCast {A : Type*} [AddCommGroup A] {N : ℕ}
     (hN : ∀ x : A, N • x = 0) (a : A) (k : ℕ) : zmodEvalHom hN a (k : ZMod N) = k • a := by
   rw [← Int.cast_natCast k, zmodEvalHom_intCast, natCast_zsmul]
+
 /-- Evaluation of `AddCommGroup.zmodEvalHom` at $1 \in \mathbb{Z}/N\mathbb{Z}$. -/
 @[simp, grind =] lemma zmodEvalHom_one {A : Type*} [AddCommGroup A] {N : ℕ}
     (hN : ∀ x : A, N • x = 0) (a : A) : zmodEvalHom hN a 1 = a := by
   simpa using zmodEvalHom_natCast hN a 1
+
 /-- For $N \ne 0$, `AddCommGroup.zmodEvalHom` evaluates at $c \in \mathbb{Z}/N\mathbb{Z}$ as
 `c.val • a`. -/
 theorem zmodEvalHom_eq_val_nsmul {A : Type*} [AddCommGroup A] {N : ℕ} [NeZero N]
     (hN : ∀ x : A, N • x = 0) (a : A) (c : ZMod N) : zmodEvalHom hN a c = c.val • a := by
   conv_lhs => rw [← ZMod.natCast_zmod_val c]
   exact zmodEvalHom_natCast hN a c.val
+
 /-- When $A$ carries a $(\mathbb{Z}/N\mathbb{Z})$-module structure, `AddCommGroup.zmodEvalHom`
 agrees with scalar multiplication $c \mapsto c \cdot a$. -/
 theorem zmodEvalHom_eq_smul {A : Type*} [AddCommGroup A] {N : ℕ} [Module (ZMod N) A]
     (hN : ∀ x : A, N • x = 0) (a : A) (c : ZMod N) : zmodEvalHom hN a c = c • a := by
   obtain ⟨k, rfl⟩ := ZMod.intCast_surjective c
   rw [zmodEvalHom_intCast, Int.cast_smul_eq_zsmul]
+
 /-- Uniqueness of `AddCommGroup.zmodEvalHom`: any additive homomorphism
 $f : \mathbb{Z}/N\mathbb{Z} \to^+ A$ sending $1$ to $a$ equals `zmodEvalHom hN a`. -/
 theorem eq_zmodEvalHom_of_apply_one {A : Type*} [AddCommGroup A] {N : ℕ}
@@ -128,6 +142,7 @@ theorem eq_zmodEvalHom_of_apply_one {A : Type*} [AddCommGroup A] {N : ℕ}
   ext x; obtain ⟨k, rfl⟩ := ZMod.intCast_surjective x
   have hk1 : (k : ZMod N) = k • (1 : ZMod N) := by simp
   rw [zmodEvalHom_intCast, hk1, map_zsmul, hf]
+
 /-- An additive homomorphism $f : \mathbb{Z}/N\mathbb{Z} \to^+ A$ equals `zmodEvalHom hN a` if and
 only if $f(k \bmod N) = k \cdot a$ for every $k \in \mathbb{N}$. -/
 theorem eq_zmodEvalHom_iff {A : Type*} [AddCommGroup A] {N : ℕ} (hN : ∀ x : A, N • x = 0)
@@ -139,15 +154,18 @@ theorem eq_zmodEvalHom_iff {A : Type*} [AddCommGroup A] {N : ℕ} (hN : ∀ x : 
 $(\mathbb{Z}/N\mathbb{Z})$-module structure. -/
 def zmodEvalLinearMap {A : Type*} [AddCommGroup A] {N : ℕ} [Module (ZMod N) A]
     (hN : ∀ x : A, N • x = 0) (a : A) : ZMod N →ₗ[ZMod N] A := (zmodEvalHom hN a).toZModLinearMap N
+
 /-- Definitional unfolding of `AddCommGroup.zmodEvalLinearMap`. -/
 lemma zmodEvalLinearMap_def {A : Type*} [AddCommGroup A] {N : ℕ} [Module (ZMod N) A]
     (hN : ∀ x : A, N • x = 0) (a : A) :
     zmodEvalLinearMap hN a = (zmodEvalHom hN a).toZModLinearMap N := rfl
+
 /-- Coercing `AddCommGroup.zmodEvalLinearMap` to a function agrees with
 `AddCommGroup.zmodEvalHom`. -/
 @[simp, grind =] lemma coe_zmodEvalLinearMap {A : Type*} [AddCommGroup A] {N : ℕ}
     [Module (ZMod N) A] (hN : ∀ x : A, N • x = 0) (a : A) :
     ⇑(zmodEvalLinearMap hN a) = zmodEvalHom hN a := rfl
+
 /-- The underlying additive homomorphism of `AddCommGroup.zmodEvalLinearMap` is
 `AddCommGroup.zmodEvalHom`. -/
 @[simp, grind =] lemma zmodEvalLinearMap_toAddMonoidHom {A : Type*} [AddCommGroup A] {N : ℕ}
@@ -162,27 +180,32 @@ noncomputable def modularEvalHom {ι A : Type*} [AddCommGroup A] {N : ℕ}
     (hN : ∀ x : A, N • x = 0) (g : ι → A) : (⨁ _ : ι, ZMod N) →+ A :=
   let _ : DecidableEq ι := Classical.decEq ι
   DirectSum.toAddMonoid fun i ↦ zmodEvalHom hN (g i)
+
 /-- Definitional unfolding of `AddCommGroup.modularEvalHom`. -/
 lemma modularEvalHom_def {ι A : Type*} [AddCommGroup A] {N : ℕ} (hN : ∀ x : A, N • x = 0)
     (g : ι → A) : modularEvalHom hN g = (let _ : DecidableEq ι := Classical.decEq ι
       DirectSum.toAddMonoid fun i ↦ zmodEvalHom hN (g i)) := rfl
+
 /-- Under `[DecidableEq ι]`, `AddCommGroup.modularEvalHom` coincides with
 `DirectSum.toAddMonoid`. -/
 theorem modularEvalHom_eq_toAddMonoid {ι A : Type*} [inst : DecidableEq ι] [AddCommGroup A]
     {N : ℕ} (hN : ∀ x : A, N • x = 0) (g : ι → A) :
     modularEvalHom hN g = DirectSum.toAddMonoid fun i ↦ zmodEvalHom hN (g i) := by
   rw [modularEvalHom_def]; congr!
+
 /-- Evaluation of `AddCommGroup.modularEvalHom` on a single-coordinate element `DirectSum.of`. -/
 @[simp, grind =] lemma modularEvalHom_of {ι A : Type*} [DecidableEq ι] [AddCommGroup A] {N : ℕ}
     (hN : ∀ x : A, N • x = 0) (g : ι → A) (i : ι) (c : ZMod N) :
     modularEvalHom hN g (DirectSum.of (fun _ : ι ↦ ZMod N) i c) = zmodEvalHom hN (g i) c := by
   rw [modularEvalHom_eq_toAddMonoid, DirectSum.toAddMonoid_of]
+
 /-- Precomposing `AddCommGroup.modularEvalHom` with the $i$-th summand inclusion `DirectSum.of`
 yields `AddCommGroup.zmodEvalHom hN (g i)`. -/
 @[simp, grind =] lemma modularEvalHom_comp_of {ι A : Type*} [DecidableEq ι] [AddCommGroup A]
     {N : ℕ} (hN : ∀ x : A, N • x = 0) (g : ι → A) (i : ι) :
     (modularEvalHom hN g).comp (DirectSum.of (fun _ : ι ↦ ZMod N) i) = zmodEvalHom hN (g i) :=
   AddMonoidHom.ext fun c ↦ modularEvalHom_of hN g i c
+
 /-- Explicit finite-support summation formula for `AddCommGroup.modularEvalHom`. -/
 theorem modularEvalHom_apply {ι A : Type*} [DecidableEq ι] [AddCommGroup A] {N : ℕ}
     [∀ c : ZMod N, Decidable (c ≠ 0)] (hN : ∀ x : A, N • x = 0) (g : ι → A)
@@ -192,6 +215,7 @@ theorem modularEvalHom_apply {ι A : Type*} [DecidableEq ι] [AddCommGroup A] {N
     (DFinsupp.sum_single (f := x)).symm
   conv_lhs => rw [hx, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ modularEvalHom_of hN g i (x i)
+
 /-- For $N \ne 0$, `AddCommGroup.modularEvalHom` evaluates as $\sum_{i \in \mathrm{supp}(x)}
 (x_i).\mathrm{val} \cdot g_i$. -/
 theorem modularEvalHom_apply_eq_sum_val_nsmul {ι A : Type*} [DecidableEq ι] [AddCommGroup A]
@@ -199,6 +223,7 @@ theorem modularEvalHom_apply_eq_sum_val_nsmul {ι A : Type*} [DecidableEq ι] [A
     (x : ⨁ _ : ι, ZMod N) : modularEvalHom hN g x = ∑ i ∈ x.support, (x i).val • g i := by
   rw [modularEvalHom_apply]
   exact Finset.sum_congr rfl fun i _ ↦ zmodEvalHom_eq_val_nsmul hN (g i) (x i)
+
 /-- Universal uniqueness of `AddCommGroup.modularEvalHom`: an additive homomorphism
 $f : \bigoplus_{i \in \iota} (\mathbb{Z}/N\mathbb{Z}) \to^+ A$ equals `modularEvalHom hN g` if and
 only if $f(e_i(1)) = g_i$ for every $i \in \iota$. -/
@@ -214,20 +239,24 @@ $(\mathbb{Z}/N\mathbb{Z})$-module structure. -/
 noncomputable def modularEvalLinearMap {ι A : Type*} [AddCommGroup A] {N : ℕ} [Module (ZMod N) A]
     (hN : ∀ x : A, N • x = 0) (g : ι → A) : (⨁ _ : ι, ZMod N) →ₗ[ZMod N] A :=
   (modularEvalHom hN g).toZModLinearMap N
+
 /-- Definitional unfolding of `AddCommGroup.modularEvalLinearMap`. -/
 lemma modularEvalLinearMap_def {ι A : Type*} [AddCommGroup A] {N : ℕ} [Module (ZMod N) A]
     (hN : ∀ x : A, N • x = 0) (g : ι → A) :
     modularEvalLinearMap hN g = (modularEvalHom hN g).toZModLinearMap N := rfl
+
 /-- Coercing `AddCommGroup.modularEvalLinearMap` to a function agrees with
 `AddCommGroup.modularEvalHom`. -/
 @[simp, grind =] lemma coe_modularEvalLinearMap {ι A : Type*} [AddCommGroup A] {N : ℕ}
     [Module (ZMod N) A] (hN : ∀ x : A, N • x = 0) (g : ι → A) :
     ⇑(modularEvalLinearMap hN g) = modularEvalHom hN g := rfl
+
 /-- The underlying additive homomorphism of `AddCommGroup.modularEvalLinearMap` is
 `AddCommGroup.modularEvalHom`. -/
 @[simp, grind =] lemma modularEvalLinearMap_toAddMonoidHom {ι A : Type*} [AddCommGroup A] {N : ℕ}
     [Module (ZMod N) A] (hN : ∀ x : A, N • x = 0) (g : ι → A) :
     (modularEvalLinearMap hN g).toAddMonoidHom = modularEvalHom hN g := rfl
+
 /-- Evaluation of `AddCommGroup.modularEvalLinearMap` on a single-coordinate basis element
 `DirectSum.lof (ZMod N) ι (fun _ ↦ ZMod N) i c`. -/
 theorem modularEvalLinearMap_lof {ι A : Type*} [DecidableEq ι] [AddCommGroup A] {N : ℕ}
@@ -246,6 +275,7 @@ section HomocyclicElementOrders
 @[simp, grind =]
 theorem DirectSum.nsmul_zmod_eq_zero {ι : Type*} (n : ℕ) (x : ⨁ _ : ι, ZMod n) : n • x = 0 := by
   rw [← Nat.cast_smul_eq_nsmul (ZMod n), ZMod.natCast_self, zero_smul]
+
 /-- Every homocyclic group $\bigoplus_{i \in \iota} (\mathbb{Z}/p^m\mathbb{Z})$ is an additive
 $p$-group. -/
 theorem DirectSum.isAddPGroup_zmod_pow (ι : Type*) (p m : ℕ) :
@@ -268,6 +298,7 @@ theorem DirectSum.addOrderOf_of_zmod_prime_pow_sub {ι : Type*} [DecidableEq ι]
       p ^ k :=
   (addOrderOf_injective (DirectSum.of (fun _ : ι ↦ ZMod (p ^ m)) i) (DirectSum.of_injective i)
     _).trans (ZMod.addOrderOf_prime_pow_sub hp hk)
+
 /-- For prime $p$ and $k \le m$, the single-coordinate element $e_i(p^{m - k})$ in
 $\bigoplus_{i \in \iota} (\mathbb{Z}/p^m\mathbb{Z})$ has extended additive order $p^k$. -/
 theorem DirectSum.extAddOrderOf_of_zmod_prime_pow_sub {ι : Type*} [DecidableEq ι] (i : ι)
@@ -305,6 +336,7 @@ theorem AddCommGroup.HasConstantSocleHeight.map_addEquiv {A B : Type*} [AddCommG
     rw [← map_nsmul, AddCommGroup.mem_pSocle_iff.mp hy, map_zero]
   obtain ⟨x, hx⟩ := hA.2 (e.symm y) hpy
   exact ⟨e x, by rw [← map_nsmul, hx, e.apply_symm_apply]⟩
+
 /-- Constant socle height $(p, m)$ is invariant under additive isomorphism. -/
 theorem AddCommGroup.hasConstantSocleHeight_congr {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (e : A ≃+ B) {p m : ℕ} :
@@ -327,6 +359,7 @@ satisfies $p^{m - 1} \cdot y = c$ for some $y \in \mathbb{Z}/p^m\mathbb{Z}$. -/
 theorem ZMod.exists_pow_pred_nsmul_eq_of_nsmul_eq_zero {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m)
     {c : ZMod (p ^ m)} (hc : p • c = 0) : ∃ y : ZMod (p ^ m), p ^ (m - 1) • y = c :=
   ⟨((c.val / p ^ (m - 1) : ℕ) : ZMod (p ^ m)), zmod_pow_pred_nsmul_val_div hp hm hc⟩
+
 /-- Whenever $p$ is prime and $m \ge 1$, the cyclic group $\mathbb{Z}/p^m\mathbb{Z}$ has constant
 socle height $(p, m)$. -/
 theorem AddCommGroup.hasConstantSocleHeight_zmod_prime_pow {p m : ℕ} (hp : p.Prime)
@@ -334,6 +367,7 @@ theorem AddCommGroup.hasConstantSocleHeight_zmod_prime_pow {p m : ℕ} (hp : p.P
   ⟨fun x ↦ by rw [← Nat.cast_smul_eq_nsmul (ZMod (p ^ m)), ZMod.natCast_self, zero_smul],
     fun _ hx ↦ ZMod.exists_pow_pred_nsmul_eq_of_nsmul_eq_zero hp hm
       (AddCommGroup.mem_pSocle_iff.mp hx)⟩
+
 /-- Whenever $p$ is prime and $m \ge 1$, the homocyclic group
 $\bigoplus_{i \in \iota} (\mathbb{Z}/p^m\mathbb{Z})$ has constant socle height $(p, m)$. -/
 theorem AddCommGroup.hasConstantSocleHeight_directSum_zmod_prime_pow (ι : Type*) {p m : ℕ}
@@ -359,6 +393,7 @@ theorem AddCommGroup.hasConstantSocleHeight_fin_two_zmod_four :
   have h0 := DFunLike.congr_fun h 0
   rw [DFinsupp.zero_apply, DirectSum.of_eq_same] at h0
   exact (by decide : (0 : ZMod 4) ≠ 1) h0
+
 /-- Explicit negative witness: $(\mathbb{Z}/4\mathbb{Z}) \times (\mathbb{Z}/2\mathbb{Z})$ is a
 nontrivial $4$-torsion group failing constant socle height $(2, 2)$. -/
 theorem AddCommGroup.not_hasConstantSocleHeight_zmod_four_prod_zmod_two :
@@ -371,6 +406,7 @@ theorem AddCommGroup.not_hasConstantSocleHeight_zmod_four_prod_zmod_two :
   have hb2 : (2 : ℕ) • b = (1 : ZMod 2) := congrArg Prod.snd hb
   have hb0 : ∀ z : ZMod 2, (2 : ℕ) • z = 0 := by decide
   exact one_ne_zero (hb2.symm.trans (hb0 b))
+
 /-- Non-vacuity witness: there exists a nontrivial additive commutative group of constant socle
 height $(2, 2)$. -/
 theorem AddCommGroup.exists_nontrivial_hasConstantSocleHeight :
@@ -378,6 +414,7 @@ theorem AddCommGroup.exists_nontrivial_hasConstantSocleHeight :
       AddCommGroup.HasConstantSocleHeight A 2 2 :=
   let ⟨hnt, hA⟩ := AddCommGroup.hasConstantSocleHeight_fin_two_zmod_four
   ⟨⨁ _ : Fin 2, ZMod 4, inferInstance, hnt, hA⟩
+
 /-- Non-tautology witness: there exists a nontrivial $4$-torsion additive commutative group failing
 constant socle height $(2, 2)$. -/
 theorem AddCommGroup.exists_nontrivial_not_hasConstantSocleHeight :
@@ -511,6 +548,7 @@ noncomputable def homocyclicAddEquivOfSocleBasis {ι A : Type*} [AddCommGroup A]
     (hg : ∀ i, p ^ (m - 1) • g i = (b i : A)) : (⨁ _ : ι, ZMod (p ^ m)) ≃+ A :=
   AddEquiv.ofBijective (modularEvalHom hbound g)
     (modularEvalHom_bijective_of_basis hp hbound b hg)
+
 /-- Definitional unfolding of `AddCommGroup.homocyclicAddEquivOfSocleBasis`. -/
 lemma homocyclicAddEquivOfSocleBasis_def {ι A : Type*} [AddCommGroup A] {p m : ℕ}
     (hp : p.Prime) (hbound : ∀ x : A, p ^ m • x = 0)
@@ -519,6 +557,7 @@ lemma homocyclicAddEquivOfSocleBasis_def {ι A : Type*} [AddCommGroup A] {p m : 
     homocyclicAddEquivOfSocleBasis hp hbound b hg =
       AddEquiv.ofBijective (modularEvalHom hbound g)
         (modularEvalHom_bijective_of_basis hp hbound b hg) := rfl
+
 /-- Evaluation of `AddCommGroup.homocyclicAddEquivOfSocleBasis` agrees with
 `AddCommGroup.modularEvalHom`. -/
 theorem homocyclicAddEquivOfSocleBasis_apply {ι A : Type*} [AddCommGroup A] {p m : ℕ}
@@ -526,6 +565,7 @@ theorem homocyclicAddEquivOfSocleBasis_apply {ι A : Type*} [AddCommGroup A] {p 
     (b : Module.Basis ι (ZMod p) (AddCommGroup.pSocle A p)) {g : ι → A}
     (hg : ∀ i, p ^ (m - 1) • g i = (b i : A)) (x : ⨁ _ : ι, ZMod (p ^ m)) :
     homocyclicAddEquivOfSocleBasis hp hbound b hg x = modularEvalHom hbound g x := rfl
+
 /-- Evaluation of `AddCommGroup.homocyclicAddEquivOfSocleBasis` on a single-coordinate element
 `DirectSum.of`. -/
 @[simp, grind =] lemma homocyclicAddEquivOfSocleBasis_of {ι A : Type*} [DecidableEq ι]
@@ -535,6 +575,7 @@ theorem homocyclicAddEquivOfSocleBasis_apply {ι A : Type*} [AddCommGroup A] {p 
     homocyclicAddEquivOfSocleBasis hp hbound b hg
         (DirectSum.of (fun _ : ι ↦ ZMod (p ^ m)) i c) = zmodEvalHom hbound (g i) c :=
   modularEvalHom_of hbound g i c
+
 /-- The inverse of `AddCommGroup.homocyclicAddEquivOfSocleBasis` maps each lift $g_i$ to the
 single-coordinate generator $e_i(1)$. -/
 theorem homocyclicAddEquivOfSocleBasis_symm_apply_gen {ι A : Type*} [DecidableEq ι]
@@ -552,12 +593,14 @@ noncomputable def HasConstantSocleHeight.socleBasisLift {A : Type*} [AddCommGrou
     [Fact p.Prime] (hA : HasConstantSocleHeight A p m) (i : HomocyclicSocleIndex A p) : A :=
   Classical.choose (hA.2 (Module.Basis.ofVectorSpace (ZMod p) (pSocle A p) i).1
     (Module.Basis.ofVectorSpace (ZMod p) (pSocle A p) i).2)
+
 /-- Definitional unfolding of `HasConstantSocleHeight.socleBasisLift`. -/
 lemma HasConstantSocleHeight.socleBasisLift_def {A : Type*} [AddCommGroup A] {p m : ℕ}
     [Fact p.Prime] (hA : HasConstantSocleHeight A p m) (i : HomocyclicSocleIndex A p) :
     hA.socleBasisLift i =
       Classical.choose (hA.2 (Module.Basis.ofVectorSpace (ZMod p) (pSocle A p) i).1
         (Module.Basis.ofVectorSpace (ZMod p) (pSocle A p) i).2) := rfl
+
 /-- Multiplying `HasConstantSocleHeight.socleBasisLift i` by $p^{m - 1}$ recovers the $i$-th
 canonical basis vector of the $p$-socle $A[p]$. -/
 @[simp, grind =] lemma HasConstantSocleHeight.pow_pred_nsmul_socleBasisLift {A : Type*}
@@ -576,18 +619,21 @@ noncomputable def HasConstantSocleHeight.homocyclicAddEquiv {A : Type*} [AddComm
     (⨁ _ : HomocyclicSocleIndex A p, ZMod (p ^ m)) ≃+ A :=
   homocyclicAddEquivOfSocleBasis (Fact.out : p.Prime) hA.1
     (Module.Basis.ofVectorSpace (ZMod p) (pSocle A p)) hA.pow_pred_nsmul_socleBasisLift
+
 /-- Definitional unfolding of `HasConstantSocleHeight.homocyclicAddEquiv`. -/
 lemma HasConstantSocleHeight.homocyclicAddEquiv_def {A : Type*} [AddCommGroup A] {p m : ℕ}
     [Fact p.Prime] (hA : HasConstantSocleHeight A p m) :
     hA.homocyclicAddEquiv =
       homocyclicAddEquivOfSocleBasis (Fact.out : p.Prime) hA.1
         (Module.Basis.ofVectorSpace (ZMod p) (pSocle A p)) hA.pow_pred_nsmul_socleBasisLift := rfl
+
 /-- Evaluation of `HasConstantSocleHeight.homocyclicAddEquiv` agrees with
 `AddCommGroup.modularEvalHom` on `socleBasisLift`. -/
 theorem HasConstantSocleHeight.homocyclicAddEquiv_apply {A : Type*} [AddCommGroup A] {p m : ℕ}
     [Fact p.Prime] (hA : HasConstantSocleHeight A p m)
     (x : ⨁ _ : HomocyclicSocleIndex A p, ZMod (p ^ m)) :
     hA.homocyclicAddEquiv x = modularEvalHom hA.1 hA.socleBasisLift x := rfl
+
 /-- Evaluation of `HasConstantSocleHeight.homocyclicAddEquiv` on a single-coordinate element
 `DirectSum.of`. -/
 @[simp, grind =] lemma HasConstantSocleHeight.homocyclicAddEquiv_of {A : Type*} [AddCommGroup A]
@@ -598,6 +644,7 @@ theorem HasConstantSocleHeight.homocyclicAddEquiv_apply {A : Type*} [AddCommGrou
       zmodEvalHom hA.1 (hA.socleBasisLift i) c :=
   homocyclicAddEquivOfSocleBasis_of (Fact.out : p.Prime) hA.1
     (Module.Basis.ofVectorSpace (ZMod p) (pSocle A p)) hA.pow_pred_nsmul_socleBasisLift i c
+
 /-- The inverse of `HasConstantSocleHeight.homocyclicAddEquiv` maps `socleBasisLift i` to the
 single-coordinate generator $e_i(1)$. -/
 @[simp, grind =] lemma HasConstantSocleHeight.homocyclicAddEquiv_symm_socleBasisLift {A : Type*}
@@ -607,12 +654,14 @@ single-coordinate generator $e_i(1)$. -/
       DirectSum.of (fun _ : HomocyclicSocleIndex A p ↦ ZMod (p ^ m)) i 1 :=
   homocyclicAddEquivOfSocleBasis_symm_apply_gen (Fact.out : p.Prime) hA.1
     (Module.Basis.ofVectorSpace (ZMod p) (pSocle A p)) hA.pow_pred_nsmul_socleBasisLift i
+
 /-- Existential form of the homocyclic isomorphism over `HomocyclicSocleIndex A p` for a group $A$
 of constant socle height $(p, m)$ ($p$ prime). -/
 theorem HasConstantSocleHeight.nonempty_homocyclicAddEquiv {A : Type*} [AddCommGroup A] {p m : ℕ}
     [Fact p.Prime] (hA : HasConstantSocleHeight A p m) :
     Nonempty ((⨁ _ : HomocyclicSocleIndex A p, ZMod (p ^ m)) ≃+ A) :=
   ⟨hA.homocyclicAddEquiv⟩
+
 /-- Every additive commutative group $A$ of constant socle height $(p, m)$ ($p$ prime) is
 isomorphic to $\bigoplus_{i \in \iota} (\mathbb{Z}/p^m\mathbb{Z})$ indexed by a
 $(\mathbb{Z}/p\mathbb{Z})$-basis $\iota$ of $A[p]$. -/
@@ -623,6 +672,7 @@ theorem HasConstantSocleHeight.exists_basis_addEquiv_directSum_zmod.{u} {A : Typ
   let _ : Fact p.Prime := ⟨hp⟩
   exact ⟨HomocyclicSocleIndex A p, Module.Basis.ofVectorSpace (ZMod p) (pSocle A p),
     ⟨hA.homocyclicAddEquiv⟩⟩
+
 /-- For prime $p$ and $m \ge 1$, an additive commutative group $A$ has constant socle height
 $(p, m)$ if and only if $A$ is isomorphic to a homocyclic group
 $\bigoplus_{i \in \iota} (\mathbb{Z}/p^m\mathbb{Z})$. -/
@@ -670,12 +720,14 @@ theorem Module.Baer.directSum_zmod (ι : Type*) (N : ℕ) [NeZero N] :
   have hs : (⟨s * d, hr⟩ : Ideal.span ({d} : Set (ZMod N))) = s • ⟨d, hd⟩ :=
     Subtype.ext (by simp [smul_eq_mul])
   rw [hs, map_smul, LinearMap.toSpanSingleton_apply, mul_smul, hdy]
+
 /-- Every free $(\mathbb{Z}/N\mathbb{Z})$-module $\bigoplus_{i \in \iota} (\mathbb{Z}/N\mathbb{Z})$
 with $N \ge 1$ satisfies Baer's criterion over $\mathbb{Z}/N\mathbb{Z}$. -/
 theorem Module.Baer.directSum_zmod_of_one_le (ι : Type*) {N : ℕ} (hN : 1 ≤ N) :
     Module.Baer (ZMod N) (⨁ _ : ι, ZMod N) :=
   have : NeZero N := ⟨by omega⟩
   Module.Baer.directSum_zmod ι N
+
 /-- Every free $(\mathbb{Z}/N\mathbb{Z})$-module $\bigoplus_{i \in \iota} (\mathbb{Z}/N\mathbb{Z})$
 with $N \ne 0$ is an injective $(\mathbb{Z}/N\mathbb{Z})$-module. -/
 theorem Module.injective_directSum_zmod (ι : Type*) (N : ℕ) [NeZero N] :
@@ -701,6 +753,7 @@ theorem AddCommGroup.exists_retraction_modularEvalHom_of_linearIndependent {ι A
     (Module.Baer.directSum_zmod ι (p ^ m)).extension_property
       (Φ.toZModLinearMap (p ^ m)) hΦ_inj LinearMap.id
   exact ⟨π_lin.toAddMonoidHom, fun x ↦ LinearMap.congr_fun hπ_comp x⟩
+
 private def retractionSplitAddEquiv {F A : Type*} [AddCommGroup F] [AddCommGroup A]
     (Φ : F →+ A) (π : A →+ F) (hπΦ : ∀ x : F, π (Φ x) = x) : A ≃+ F × π.ker where
   toFun a := (π a, ⟨a - Φ (π a), by rw [AddMonoidHom.mem_ker, map_sub, hπΦ, sub_self]⟩)
@@ -711,6 +764,7 @@ private def retractionSplitAddEquiv {F A : Type*} [AddCommGroup F] [AddCommGroup
     · dsimp only; rw [map_add, hπΦ, p.2.2, add_zero]
     · dsimp only; rw [map_add, hπΦ, p.2.2, add_zero, add_sub_cancel_left]
   map_add' a b := Prod.ext (map_add π a b) (Subtype.ext (by simp [map_add]; abel))
+
 private noncomputable def directSumProdAddEquivSum {ι₁ ι₂ : Type*} [DecidableEq ι₁]
     [DecidableEq ι₂] (β : ι₁ ⊕ ι₂ → Type*) [∀ k, AddCommMonoid (β k)] :
     ((⨁ i : ι₁, β (Sum.inl i)) × (⨁ j : ι₂, β (Sum.inr j))) ≃+ (⨁ k : ι₁ ⊕ ι₂, β k) := by

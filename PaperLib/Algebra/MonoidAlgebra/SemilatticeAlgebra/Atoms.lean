@@ -239,6 +239,7 @@ variable {L : Type*} [Lattice L] [BoundedOrder L]
 
 /-- The supremum `⋁ x = x.support.sup id` in `L` of the finite support of `x : V(L)`. -/
 def supSupport (x : SemilatticeAlgebra (ZMod 2) L) : L := x.support.sup id
+
 lemma supSupport_def (x : SemilatticeAlgebra (ZMod 2) L) : supSupport x = x.support.sup id := by rfl
 
 @[simp, grind =] theorem supSupport_zero :
@@ -510,8 +511,10 @@ noncomputable def atomEquiv : L ≃ {a : SemilatticeAlgebra (ZMod 2) L // IsAtom
 
 variable (L) in
 lemma atomEquiv_def (l : L) : atomEquiv L l = ⟨latticeAtom l, isAtom_latticeAtom l⟩ := by rfl
+
 @[simp, grind =] theorem coe_atomEquiv_apply (l : L) :
     (atomEquiv L l : SemilatticeAlgebra (ZMod 2) L) = latticeAtom l := by rfl
+
 @[simp, grind =] theorem atomEquiv_symm_apply
     (a : {a : SemilatticeAlgebra (ZMod 2) L // IsAtom a}) :
     (atomEquiv L).symm a = supSupport a.1 := by rfl
@@ -579,8 +582,10 @@ theorem atomCoord_eq_zero_iff_mul_eq_zero {l : L} {x : SemilatticeAlgebra (ZMod 
 
 /-- The hyperplane sublattice `P_l(L) = {x ∈ V(L) | |x|_l = 0}`. -/
 def paritySublattice (l : L) : Set (SemilatticeAlgebra (ZMod 2) L) := {x | atomCoord l x = 0}
+
 lemma paritySublattice_def (l : L) :
     paritySublattice l = {x : SemilatticeAlgebra (ZMod 2) L | atomCoord l x = 0} := by rfl
+
 @[simp, grind =] theorem mem_paritySublattice_iff {l : L} {x : SemilatticeAlgebra (ZMod 2) L} :
     x ∈ paritySublattice l ↔ atomCoord l x = 0 := by rfl
 

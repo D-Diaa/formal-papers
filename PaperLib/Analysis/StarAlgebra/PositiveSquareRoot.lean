@@ -151,9 +151,12 @@ instance instAddCommGroup : AddCommGroup (CommBicommutant hS) where
   sub_eq_add_neg _ _ := CommBicommutant.ext (sub_eq_add_neg _ _)
 
 @[simp, grind =] theorem val_zero : (0 : CommBicommutant hS).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (x y : CommBicommutant hS) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg (x : CommBicommutant hS) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub (x y : CommBicommutant hS) :
     (x - y).val = x.val - y.val := rfl
 
@@ -179,8 +182,10 @@ instance instCommRing : CommRing (CommBicommutant hS) where
   mul_comm x y := CommBicommutant.ext (commute_of_mem_bicommutant hS x.mem y.mem)
 
 @[simp, grind =] theorem val_one : (1 : CommBicommutant hS).val = 1 := rfl
+
 @[simp, grind =] theorem val_mul (x y : CommBicommutant hS) :
     (x * y).val = x.val * y.val := rfl
+
 @[simp, grind =] theorem val_pow (x : CommBicommutant hS) (n : ℕ) :
     (x ^ n).val = x.val ^ n := rfl
 

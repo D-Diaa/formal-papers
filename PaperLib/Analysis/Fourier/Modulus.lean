@@ -167,6 +167,7 @@ theorem circleConv_add_right_of_continuous_left {k : AddCircle T → ℂ} {f₁ 
   ext x; simp only [circleConv_apply, Pi.add_apply, smul_add]
   exact integral_add (integrable_circleConv_slice_of_continuous_left hk hf₁ x)
     (integrable_circleConv_slice_of_continuous_left hk hf₂ x)
+
 /-- Periodic convolution against a continuous kernel is subtractive in Haar-integrable arguments. -/
 theorem circleConv_sub_right_of_continuous_left {k : AddCircle T → ℂ} {f₁ f₂ : AddCircle T → E}
     (hk : Continuous k) (hf₁ : Integrable f₁ haarAddCircle) (hf₂ : Integrable f₂ haarAddCircle) :

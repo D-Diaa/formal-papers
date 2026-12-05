@@ -52,36 +52,45 @@ attribute [local instance high] instHasSheafifySmallEtaleAddCommGrpCat
   instHasExtSheafOpensAddCommGrpCat instAddCommGroupSheafHBC
 private lemma isUnit_nat_mapLiftBC {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S) {n : ℕ}
     (hn : IsUnit (n : R)) : IsUnit (n : S) := by simpa only [map_natCast] using hn.map φ
+
 private lemma bijective_of_comp_eqLiftBC {X Y Z : Type*} {f : X → Y} {g : Y → Z} {h : X → Z}
     (heq : g ∘ f = h) (hf : Function.Bijective f) (hh : Function.Bijective h) :
     Function.Bijective g :=
   ⟨fun b₁ b₂ hb ↦ let ⟨_, h₁⟩ := hf.2 b₁; let ⟨_, h₂⟩ := hf.2 b₂; h₁ ▸ h₂ ▸ congrArg f
     (hh.1 (by rw [← heq, Function.comp_apply, Function.comp_apply, h₁, h₂, hb])),
    fun c ↦ let ⟨a, ha⟩ := hh.2 c; ⟨f a, (congrFun heq a).trans ha⟩⟩
+
 private lemma torsionFree_of_inj_nsmulLiftBC {G : Type u} [AddCommGroup G] {n : ℕ}
     (h : Function.Injective (n • · : G → G)) (x : G) (hx : n • x = 0) : x = 0 :=
   h (hx.trans (smul_zero n).symm)
+
 private def pbMuLiftBC {X Y : Scheme.{u}} (f : X ⟶ Y) (n r q : ℕ) :
     (smallEtaleMuTensor Y n r).H q →+ (smallEtaleMuTensor X n r).H q :=
   smallEtaleMuTensorCohomologyPullback f n r q
+
 private def pbGmLiftBC {X Y : Scheme.{u}} (f : X ⟶ Y) (q : ℕ) :
     Y.smallEtaleGm.H q →+ X.smallEtaleGm.H q := smallEtaleGmCohomologyPullback f q
+
 private def muH0LiftBC {R : Type u} [CommRing R] {X : Scheme.{u}} (π : X ⟶ Spec (.of R)) (n r : ℕ) :
     muTensorGroup R n r →+ (smallEtaleMuTensor X n r).H 0 := muTensorToH0 π n r
+
 private lemma muH0_bijLiftBC (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ) :
     Function.Bijective (muH0LiftBC (projectiveLine A ↘ Spec (.of A)) n r) :=
   muTensorToH0_projectiveLine_bijective A hn r
+
 private lemma muH0_pbLiftBC {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {X Y : Scheme.{u}} (f : X ⟶ Y) (πX : X ⟶ Spec (.of S)) (πY : Y ⟶ Spec (.of R))
     (hsq : f ≫ πY = πX ≫ Spec.map (CommRingCat.ofHom φ)) (n r : ℕ) (a : muTensorGroup R n r) :
     pbMuLiftBC f n r 0 (muH0LiftBC πY n r a) = muH0LiftBC πX n r (muTensorGroupMap φ n r a) :=
   muTensorToH0_pullback φ f πX πY hsq n r a
+
 private lemma pb_bij_subLiftBC {X Y : Scheme.{u}} (f : X ⟶ Y) (n r q : ℕ)
     (hY : Subsingleton ((smallEtaleMuTensor Y n r).H q))
     (hX : Subsingleton ((smallEtaleMuTensor X n r).H q)) :
     Function.Bijective (pbMuLiftBC f n r q) :=
   ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦ ⟨0, Subsingleton.elim _ _⟩⟩
+
 private lemma square_comm_of_surjLiftBC {A B C D E F G H : Type*} {pA : E → A} {pB : F → B}
     {pC : G → C} {pD : H → D} {fAB : A → B} {fAC : A → C} {fBD : B → D} {fCD : C → D}
     {gEF : E → F} {gEG : E → G} {gFH : F → H} {gGH : G → H} (hpA : Function.Surjective pA)
@@ -89,6 +98,7 @@ private lemma square_comm_of_surjLiftBC {A B C D E F G H : Type*} {pA : E → A}
     (h3 : ∀ e, fAC (pA e) = pC (gEG e)) (h4 : ∀ g, fCD (pC g) = pD (gGH g))
     (hbot : ∀ e, gFH (gEF e) = gGH (gEG e)) (x : A) : fBD (fAB x) = fCD (fAC x) := by
   obtain ⟨e, rfl⟩ := hpA x; rw [h1, h2, h3, h4, hbot]
+
 private lemma sheafH_iso_bijectiveLiftBC {X : Scheme.{u}}
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (f : F ⟶ G) [IsIso f] (q : ℕ) :
     Function.Bijective (Sheaf.H.map f q) :=
@@ -96,6 +106,7 @@ private lemma sheafH_iso_bijectiveLiftBC {X : Scheme.{u}}
     (Sheaf.H.map_comp_apply f (inv f) x).symm.trans (IsIso.hom_inv_id f ▸ Sheaf.H.map_id_apply x),
     fun y ↦ (Sheaf.H.map_comp_apply (inv f) f y).symm.trans
       (IsIso.inv_hom_id f ▸ Sheaf.H.map_id_apply y)⟩
+
 private lemma muTensorGroupMap_bijectiveBC {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     (n : ℕ) (hbij : Function.Bijective (restrictRootsOfUnity φ n)) :
     ∀ r : ℕ, Function.Bijective (muTensorGroupMap φ n r)
@@ -113,6 +124,7 @@ private lemma muTensorGroupMap_bijectiveBC {R S : Type u} [CommRing R] [CommRing
         rw [show (muTensorGroupMap φ n (t + 2) : _ → _) = e from
           funext fun x ↦ LinearMap.congr_fun heq x]; exact e.bijective
     go s
+
 private lemma isSepClosed_residueField_fieldLiftBC (k : Type u) [Field k] [IsSepClosed k] :
     IsSepClosed (IsLocalRing.ResidueField k) :=
   let e : k ≃+* IsLocalRing.ResidueField k := RingEquiv.ofBijective (IsLocalRing.residue k)
@@ -122,10 +134,12 @@ private lemma isSepClosed_residueField_fieldLiftBC (k : Type u) [Field k] [IsSep
       IsSepClosed.splits_domain (p.map e.symm.toRingHom) hp.map
     rwa [Polynomial.map_map, RingEquiv.toRingHom_eq_coe, RingEquiv.toRingHom_eq_coe,
       RingEquiv.comp_symm, Polynomial.map_id] at hsp⟩
+
 private def pbMuEquivLiftBC {X Y : Scheme.{u}} (f : X ⟶ Y) (n r q : ℕ)
     (hb : Function.Bijective (pbMuLiftBC f n r q)) :
     (smallEtaleMuTensor Y n r).H q ≃+ (smallEtaleMuTensor X n r).H q :=
   AddEquiv.ofBijective (pbMuLiftBC f n r q) hb
+
 private lemma pbMuEquivLiftBC_apply {X Y : Scheme.{u}} (f : X ⟶ Y) (n r q : ℕ)
     (hb : Function.Bijective (pbMuLiftBC f n r q)) (x : (smallEtaleMuTensor Y n r).H q) :
     pbMuEquivLiftBC f n r q hb x = pbMuLiftBC f n r q x := rfl
@@ -133,16 +147,19 @@ private lemma pbMuEquivLiftBC_apply {X Y : Scheme.{u}} (f : X ⟶ Y) (n r q : �
 section SpecializationEquivsAndNaturality
 private def gmH1SymmTransLiftBC {X Y : Scheme.{u}} (e1 : ℤ ≃+ X.smallEtaleGm.H 1)
     (e2 : ℤ ≃+ Y.smallEtaleGm.H 1) : X.smallEtaleGm.H 1 ≃+ Y.smallEtaleGm.H 1 := e1.symm.trans e2
+
 private lemma gmH1SymmTrans_apply_oneBC {X Y : Scheme.{u}} (e1 : ℤ ≃+ X.smallEtaleGm.H 1)
     (e2 : ℤ ≃+ Y.smallEtaleGm.H 1) {a : X.smallEtaleGm.H 1} {b : Y.smallEtaleGm.H 1}
     (ha : e1 1 = a) (hb : e2 1 = b) : gmH1SymmTransLiftBC e1 e2 a = b := by
   change e2 (e1.symm a) = b; rw [← ha, e1.symm_apply_apply, hb]
+
 /-- **Unconditional closed-fiber `H¹_ét(ℙ¹_A, 𝔾_m) ≃+ H¹_ét(ℙ¹_k, 𝔾_m)`** over local `A`. -/
 def projLineClosedFiberEtaleH1GmEquiv (A : Type u) [CommRing A] [IsLocalRing A] :
     (projectiveLine A).smallEtaleGm.H 1 ≃+
       (projectiveLine (IsLocalRing.ResidueField A)).smallEtaleGm.H 1 :=
   gmH1SymmTransLiftBC (projLineEtaleH1GmEquivInt A)
     (projLineEtaleH1GmEquivInt (IsLocalRing.ResidueField A))
+
 /-- Evaluation of `projLineClosedFiberEtaleH1GmEquiv` as closed-fiber restriction. -/
 @[simp] theorem projLineClosedFiberEtaleH1GmEquiv_apply (A : Type u) [CommRing A] [IsLocalRing A]
     (x : (projectiveLine A).smallEtaleGm.H 1) :
@@ -152,6 +169,7 @@ def projLineClosedFiberEtaleH1GmEquiv (A : Type u) [CommRing A] [IsLocalRing A] 
   exact (congrArg (projLineEtaleH1GmEquivInt (IsLocalRing.ResidueField A))
     ((projLineEtaleH1GmEquivInt A).symm_apply_apply m)).trans
     (projLineEtaleH1GmEquivInt_pullback (IsLocalRing.residue A) m).symm
+
 /-- `projLineClosedFiberEtaleH1GmEquiv` maps `twistingEtaleClass A` to `twistingEtaleClass k`. -/
 theorem projLineClosedFiberEtaleH1GmEquiv_twisting (A : Type u) [CommRing A] [IsLocalRing A] :
     projLineClosedFiberEtaleH1GmEquiv A (twistingEtaleClass A) =
@@ -159,6 +177,7 @@ theorem projLineClosedFiberEtaleH1GmEquiv_twisting (A : Type u) [CommRing A] [Is
   gmH1SymmTrans_apply_oneBC (projLineEtaleH1GmEquivInt A)
     (projLineEtaleH1GmEquivInt (IsLocalRing.ResidueField A))
     (projLineEtaleH1GmEquivInt_one A) (projLineEtaleH1GmEquivInt_one _)
+
 private theorem projLineSpecH0_bijBC (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ) :
     Function.Bijective (pbMuLiftBC (projectiveLineClosedFiber A) n r 0) :=
@@ -169,12 +188,14 @@ private theorem projLineSpecH0_bijBC (A : Type u) [CommRing A] [HenselianLocalRi
     (muH0_bijLiftBC A hn r) ((muH0_bijLiftBC (IsLocalRing.ResidueField A)
       (isUnit_nat_mapLiftBC (IsLocalRing.residue A) hn) r).comp
       (muTensorGroupResidueEquiv A hn r).bijective)
+
 /-- **Unconditional degree-`0` base change** `H⁰(ℙ¹_A, μ_n^{⊗ r}) ≃+ H⁰(ℙ¹_k, μ_n^{⊗ r})`. -/
 def projLineSpecH0Equiv (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ) :
     (smallEtaleMuTensor (projectiveLine A) n r).H 0 ≃+
       (smallEtaleMuTensor (projectiveLine (IsLocalRing.ResidueField A)) n r).H 0 :=
   pbMuEquivLiftBC (projectiveLineClosedFiber A) n r 0 (projLineSpecH0_bijBC A hn r)
+
 /-- Evaluation of `projLineSpecH0Equiv` as closed-fiber restriction. -/
 @[simp] theorem projLineSpecH0Equiv_apply (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ)
@@ -182,17 +203,20 @@ def projLineSpecH0Equiv (A : Type u) [CommRing A] [HenselianLocalRing A]
     projLineSpecH0Equiv A hn r x =
       smallEtaleMuTensorCohomologyPullback (projectiveLineClosedFiber A) n r 0 x :=
   pbMuEquivLiftBC_apply (projectiveLineClosedFiber A) n r 0 _ x
+
 private theorem projLineSpecH1_bijBC (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ) :
     Function.Bijective (pbMuLiftBC (projectiveLineClosedFiber A) n r 1) := by
   let k := IsLocalRing.ResidueField A; have := isSepClosed_residueField_fieldLiftBC k
   exact pb_bij_subLiftBC _ n r 1 (subsingleton_projLine_H1_muTensor_uncond A hn r)
     (subsingleton_projLine_H1_muTensor_uncond k (isUnit_nat_mapLiftBC (IsLocalRing.residue A) hn) r)
+
 private theorem projLineSpecH2_bijBC (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ)
     (hTors : ∀ x : (projectiveLine A).smallEtaleGm.H 2, n • x = 0 → x = 0) :
     Function.Bijective (pbMuLiftBC (projectiveLineClosedFiber A) n r 2) :=
   (projLineSpecH2_bijective_iff_H2Gm_nTorsionFree A hn r).mpr hTors
+
 /-- **Degree-`2` proper base change equivalence** under `H²_ét(ℙ¹_A, 𝔾_m)[n] = 0` alone. -/
 def projLineSpecH2Equiv (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ)
@@ -200,6 +224,7 @@ def projLineSpecH2Equiv (A : Type u) [CommRing A] [HenselianLocalRing A]
     (smallEtaleMuTensor (projectiveLine A) n r).H 2 ≃+
       (smallEtaleMuTensor (projectiveLine (IsLocalRing.ResidueField A)) n r).H 2 :=
   pbMuEquivLiftBC (projectiveLineClosedFiber A) n r 2 (projLineSpecH2_bijBC A hn r hTors)
+
 /-- Evaluation of `projLineSpecH2Equiv` as closed-fiber restriction. -/
 @[simp] theorem projLineSpecH2Equiv_apply (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ)
@@ -208,8 +233,10 @@ def projLineSpecH2Equiv (A : Type u) [CommRing A] [HenselianLocalRing A]
     projLineSpecH2Equiv A hn r hTors x =
       smallEtaleMuTensorCohomologyPullback (projectiveLineClosedFiber A) n r 2 x :=
   pbMuEquivLiftBC_apply (projectiveLineClosedFiber A) n r 2 _ x
+
 private lemma nat_cases4LiftBC {P : ℕ → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2)
     (h3 : ∀ d, P (d + 3)) : ∀ q, P q | 0 => h0 | 1 => h1 | 2 => h2 | d + 3 => h3 d
+
 private theorem projLineSpecHAll_bijBC (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r q : ℕ)
     (hDiv : ∀ d, Function.Bijective (fun x : (projectiveLine A).smallEtaleGm.H (d + 2) ↦ n • x)) :
@@ -247,6 +274,7 @@ private theorem projLineSpecHAll_bijBC (A : Type u) [CommRing A] [HenselianLocal
   exact pb_bij_subLiftBC _ n r (d + 3)
     ((subsingleton_projLine_H_add_three_muTensor_iff A hn r d).mpr ⟨(hDiv d).2, (hDiv (d + 1)).1⟩)
     (sheafH_iso_bijectiveLiftBC eSh.inv (d + 3)).1.subsingleton
+
 /-- **All-degree proper base change** assuming bijectivity of `n • ·` on `H^{d+2}(ℙ¹_A, 𝔾_m)`. -/
 def projLineSpecHAllEquiv (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r q : ℕ)
@@ -254,6 +282,7 @@ def projLineSpecHAllEquiv (A : Type u) [CommRing A] [HenselianLocalRing A]
     (smallEtaleMuTensor (projectiveLine A) n r).H q ≃+
       (smallEtaleMuTensor (projectiveLine (IsLocalRing.ResidueField A)) n r).H q :=
   pbMuEquivLiftBC (projectiveLineClosedFiber A) n r q (projLineSpecHAll_bijBC A hn r q hDiv)
+
 /-- Evaluation of `projLineSpecHAllEquiv` as closed-fiber restriction. -/
 @[simp] theorem projLineSpecHAllEquiv_apply (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r q : ℕ)
@@ -262,6 +291,7 @@ def projLineSpecHAllEquiv (A : Type u) [CommRing A] [HenselianLocalRing A]
     projLineSpecHAllEquiv A hn r q hDiv x =
       smallEtaleMuTensorCohomologyPullback (projectiveLineClosedFiber A) n r q x :=
   pbMuEquivLiftBC_apply (projectiveLineClosedFiber A) n r q _ x
+
 private lemma projLineSpecH0_pb_localHomW {A B : Type u} [CommRing A] [CommRing B]
     [HenselianLocalRing A] [HenselianLocalRing B] [IsSepClosed (IsLocalRing.ResidueField A)]
     (φ : A →+* B) [IsLocalHom φ] {n : ℕ}
@@ -278,6 +308,7 @@ private lemma projLineSpecH0_pb_localHomW {A B : Type u} [CommRing A] [CommRing 
     (muH0_pbLiftBC (IsLocalRing.ResidueField.map φ) _ _ _ (projectiveLineMap_comp_over _) n r)
     (fun a ↦ by
       rw [← AddMonoidHom.comp_apply, ← muTensorGroupMap_comp, hres, muTensorGroupMap_comp]; rfl) x
+
 /-- **Unconditional local-homomorphism compatibility of `projLineSpecH0Equiv`**. -/
 theorem projLineSpecH0_localHom_comm {A B : Type u} [CommRing A] [CommRing B]
     [HenselianLocalRing A] [HenselianLocalRing B] [IsSepClosed (IsLocalRing.ResidueField A)]
@@ -287,6 +318,7 @@ theorem projLineSpecH0_localHom_comm {A B : Type u} [CommRing A] [CommRing B]
         (smallEtaleMuTensorCohomologyPullback (projectiveLineMap φ) n r 0 x) =
       smallEtaleMuTensorCohomologyPullback (projectiveLineMap (IsLocalRing.ResidueField.map φ)) n r
         0 (projLineSpecH0Equiv A hnA r x) := projLineSpecH0_pb_localHomW φ hnA r x
+
 /-- **Unconditional modulus-reduction compatibility** of `projLineSpecH0Equiv` for `m ∣ m'`. -/
 theorem projLineSpecH0_modulus_comm (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {m m' : ℕ} (hd : m ∣ m') (hm' : IsUnit (m' : A))
@@ -368,6 +400,7 @@ theorem isEquivalence_finiteEtaleScheme_pullback_closedPoint (A : Type u) [CommR
   have : G.IsEquivalence := Functor.isEquivalence_trans _ _
   have : F.IsEquivalence := Functor.isEquivalence_of_iso eComp.symm
   exact Functor.isEquivalence_of_comp_left (spec (.of A)) _
+
 private def overSpecIsoOfAlgEquivBC {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra A C] (e : B ≃ₐ[A] C) :
     Over.mk (Spec.algebraMap A B) ≅ Over.mk (Spec.algebraMap A C) :=
@@ -379,6 +412,7 @@ private def overSpecIsoOfAlgEquivBC {A B C : Type u} [CommRing A] [CommRing B] [
       exact congrArg Spec.map (CommRingCat.hom_ext <| RingHom.ext fun x ↦ e.apply_symm_apply x)⟩
     (by dsimp only [Over.mk_hom]; rw [Spec.algebraMap, Spec.algebraMap, ← Spec.map_comp]
         exact congrArg Spec.map (CommRingCat.hom_ext <| RingHom.ext fun a ↦ e.symm.commutes a))
+
 /-- **Splitting of finite étale schemes over a strictly Henselian local ring (Stacks `04GG`)**. -/
 theorem exists_finiteEtaleScheme_iso_specFin_of_strictlyHenselian (A : Type u) [CommRing A]
     [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A)]
@@ -389,6 +423,7 @@ theorem exists_finiteEtaleScheme_iso_specFin_of_strictlyHenselian (A : Type u) [
   obtain ⟨m, ⟨eAlg⟩⟩ := Algebra.IsFiniteSplit.nonempty_algEquiv_fun A B.unop.obj
   exact ⟨m, ⟨((finiteEtaleSchemeProperty (Spec (.of A))).ι.mapIso eB.symm) ≪≫
     eqToIso (spec_obj_obj (.of A) B) ≪≫ overSpecIsoOfAlgEquivBC eAlg⟩⟩
+
 /-- **Splitting of Kummer covers over a strictly Henselian local base** (`n` copies of `Spec A`). -/
 theorem kummerCover_splits_of_strictlyHenselian (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] (t : Aˣ) (n : ℕ) (hn : IsUnit (n : A)) :
@@ -401,6 +436,7 @@ theorem kummerCover_splits_of_strictlyHenselian (A : Type u) [CommRing A] [Hense
     have h2 := eAlg.toLinearEquiv.finrank_eq; rw [Module.finrank_pi, Fintype.card_fin] at h2
     exact h2.symm.trans (TauCeti.standardTameCover_free A (t : A) n hnPos).2
   subst hmn; rw [kummerCover_def, spec_obj_obj]; exact ⟨overSpecIsoOfAlgEquivBC eAlg⟩
+
 /-- **Triviality of `π₁^ét(Spec A)` over a strictly Henselian local ring (SGA 1 Exposé V)**. -/
 theorem subsingleton_aut_fiber_spec_of_strictlyHenselian (A : Type u) [CommRing A]
     [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A)] :
@@ -461,6 +497,7 @@ private lemma exists_strictHensel_of_noethLocalBC {R₁ A : Type u} [CommRing R�
   obtain ⟨fLift, hfLoc⟩ := TauCeti.StrictHenselization.exists_isLocalHom_lift R₁ (Ω := Ω) (S := A)
   exact ⟨_, inferInstance, hNoeth, inferInstance, inferInstance, algebraMap R₁ _, fLift.toRingHom,
     ⟨fun a ha ↦ hfLoc.map_nonunit a ha⟩, RingHom.ext fun x ↦ fLift.commutes x⟩
+
 private lemma exists_noetherian_strictHensel_of_subalgebra_fg {A : Type u} [CommRing A]
     [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A)] (A₀ : Subalgebra ℤ A)
     (hA₀fg : A₀.FG) {n : ℕ} (hn : IsUnit (n : A)) :
@@ -499,6 +536,7 @@ private lemma exists_noetherian_strictHensel_of_subalgebra_fg {A : Type u} [Comm
     isUnit_nat_mapLiftBC j (isUnit_nat_mapLiftBC (algebraMap A₁ R₁) hInvA₁), RingHom.ext fun x ↦
       (RingHom.congr_fun hψj _).trans <| IsLocalization.lift_eq (M := p₁.primeCompl) (S := R₁) hU
         (Subalgebra.inclusion hle x)⟩
+
 private theorem descent_cohom_bijBC {A' A : Type u} [CommRing A'] [CommRing A]
     [HenselianLocalRing A'] [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A')]
     [IsSepClosed (IsLocalRing.ResidueField A)] (ψ : A' →+* A) {n : ℕ} (hnA' : IsUnit (n : A'))
@@ -526,6 +564,7 @@ private theorem descent_cohom_bijBC {A' A : Type u} [CommRing A'] [CommRing A]
       ((muH0_bijLiftBC A hn r).comp (muTensorGroupMap_bijectiveBC ψ n hbijμ r)),
     fun r ↦ pb_bij_subLiftBC _ n r 1 (subsingleton_projLine_H1_muTensor_uncond A' hnA' r)
       (subsingleton_projLine_H1_muTensor_uncond A hn r)⟩
+
 /-- **Noetherian strict-Henselization descent of finite data on `ℙ¹_A` (Stacks `06LJ`, `08HQ`)**. -/
 theorem exists_noetherian_strictlyHenselian_descent_finset (A : Type u) [CommRing A]
     [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ}
@@ -547,6 +586,7 @@ theorem exists_noetherian_strictlyHenselian_descent_finset (A : Type u) [CommRin
   exact ⟨A', inferInstance, inferInstance, inferInstance, inferInstance, ψ, hfLoc, hnA',
     fun a ha ↦ ⟨ι ⟨a, Algebra.subset_adjoin (Finset.mem_coe.mpr ha)⟩, RingHom.congr_fun hcomp _⟩,
     descent_cohom_bijBC ψ hnA' hn⟩
+
 /-- **Noetherian descent of finite étale algebras (Stacks `00U2`, `06LJ`, `08HQ`)**. -/
 theorem exists_noetherian_strictlyHenselian_descent_finiteEtale (A : Type u) [CommRing A]
     [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ}
@@ -568,14 +608,17 @@ theorem exists_noetherian_strictlyHenselian_descent_finiteEtale (A : Type u) [Co
   exact ⟨A', inferInstance, inferInstance, inferInstance, inferInstance, ψ,
     A' ⊗[A₀] B₀, inferInstance, inferInstance, hfLoc, hnA', inferInstance, inferInstance,
     ⟨e₀.trans (Algebra.TensorProduct.cancelBaseChange A₀ A' A A B₀).symm⟩⟩
+
 /-- Canonical isomorphism `ℙ¹_R ≅ projSpaceOver (Spec R) 2`. -/
 @[expose] def projectiveLineIsoProjSpaceOver (R : Type u) [CommRing R] :
     projectiveLine R ≅ projSpaceOver (Spec (.of R)) 2 := projSpaceOverSpecIso R 2
+
 /-- `projectiveLineIsoProjSpaceOver R` commutes with the canonical projections to `Spec R`. -/
 @[reassoc (attr := simp)] theorem projectiveLineIsoProjSpaceOver_proj (R : Type u) [CommRing R] :
     (projectiveLineIsoProjSpaceOver R).hom ≫ projSpaceOverProj (Spec (.of R)) 2 =
       (projectiveLine R ↘ Spec (.of R)) :=
   (projSpaceOverSpecIso_hom_proj R 2).trans (TauCeti.SymmetricAlgebra.over_eq_projToSpec _ _).symm
+
 /-- **Filtered-colimit compatibility for `ℙ¹` étale cohomology (SGA 4 VII §5.8; `09YQ`)**. -/
 @[expose] def projLineEtaleCohomologyFilteredColimitIso {J : Type u} [SmallCategory J]
     [IsFiltered J] (R : J ⥤ CommRingCat.{u}) (c : Cocone R) (hc : IsColimit c)
@@ -626,6 +669,7 @@ theorem strictlyHenselian_powerSeries_of_isAlgClosed (K : Type u) [Field K] [IsA
   exact ⟨inferInstance, inferInstance, fun hF ↦ (PowerSeries.isUnit_iff_constantCoeff.mp
     (isUnit_iff_exists_inv.mpr (hF.mul_inv_cancel PowerSeries.X_ne_zero))).ne_zero
     PowerSeries.constantCoeff_X⟩
+
 private lemma ground_cohom_witnessBC (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] (h2 : IsUnit ((2 : ℕ) : A)) (hneg : (-1 : A) ≠ 1) :
     (projLineEtaleH1GmEquivInt A 1 ≠ 0) ∧ Nontrivial (((projectiveLine A).smallEtaleMu 2).H 0) ∧
@@ -648,6 +692,7 @@ private lemma ground_cohom_witnessBC (A : Type u) [CommRing A] [HenselianLocalRi
     @Function.Injective.nontrivial (muTensorGroup A 2 0) _
       ⟨⟨1⟩, ⟨0⟩, fun h ↦ (by decide : (1 : ZMod 2) ≠ 0) (congrArg ULift.down h)⟩ _
       ((sheafH_iso_bijectiveLiftBC iso.hom 2).1.comp (chernTwistMap_injective_uncond A h2 0))⟩
+
 /-- **Ground witness (`dim = 0`, `A = ℂ`)**: `H¹(𝔾_m) ≠ 0`, `H⁰/H²` nontrivial, `H¹ = 0`. -/
 theorem ground_projLineSpecLift_complex :
     have h2 : IsUnit ((2 : ℕ) : ℂ) := isUnit_iff_ne_zero.mpr (by norm_num)
@@ -659,6 +704,7 @@ theorem ground_projLineSpecLift_complex :
   have : IsSepClosed (IsLocalRing.ResidueField ℂ) := isSepClosed_residueField_fieldLiftBC ℂ
   have ⟨h1, h0, h1m, h2m⟩ := ground_cohom_witnessBC ℂ h2 (by norm_num)
   exact ⟨h1, h0, h1m, h2m, chernTwistMap_bijective_of_isSepClosed ℂ h2 0⟩
+
 /-- **Ground witness (`dim ≥ 1`, `A = ℂ⟦T⟧`)**: non-field strictly Henselian local base witness. -/
 theorem ground_projLineSpecLift_powerSeries_complex :
     let A := PowerSeries ℂ
@@ -685,6 +731,7 @@ theorem ground_projLineSpecLift_powerSeries_complex :
     properBaseChangeProjectiveLine_zero_bijective A h2 1, h1m, h2m,
     subsingleton_spec_H_succ_of_strictlyHenselian A (Spec (.of A)).smallEtaleGm 0,
     subsingleton_spec_H_succ_of_strictlyHenselian A ((Spec (.of A)).smallEtaleMu 2) 0⟩
+
 /-- **Sharpness (dropping strict Henselianity, `A = ℚ`)**: `H¹_ét(ℙ¹_ℚ, μ_2)` is nontrivial. -/
 theorem sharpness_projLine_H1_mu2_rat_nontrivial :
     IsLocalRing ℚ ∧ IsUnit ((2 : ℕ) : ℚ) ∧
@@ -699,6 +746,7 @@ theorem sharpness_projLine_H1_mu2_rat_nontrivial :
       map_neg, map_one] using congrArg (fun u : Γ(projectiveLine ℚ, ⊤)ˣ ↦
         (projectiveLineGlobalSectionsEquiv ℚ).symm u.val) hv
   linarith [sq_nonneg q]
+
 private lemma sharpness_char2_genBC (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] (u : Aˣ) (hnsq : ∀ f : A, f ^ 2 ≠ u.val)
     (hred : ∀ a : A, a ^ 2 = 1 → a = 1) :
@@ -740,6 +788,7 @@ private lemma sharpness_char2_genBC (A : Type u) [CommRing A] [HenselianLocalRin
         change ((Scheme.ΓSpecIso (.of A)).inv ≫ (Scheme.ΓSpecIso (.of A)).hom) _ = _
         rw [Iso.inv_hom_id]; rfl)
   exact ⟨hSubH0, hNotEpi⟩
+
 /-- **Sharpness (dropping invertibility of `n`, `n = 2` over `k⟦T⟧` in char `2`)**. -/
 theorem sharpness_noninvertible_two_powerSeries_char2 :
     let K := AlgebraicClosure (ZMod 2); let A := PowerSeries K

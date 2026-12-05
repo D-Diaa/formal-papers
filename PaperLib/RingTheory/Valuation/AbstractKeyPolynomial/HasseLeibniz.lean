@@ -194,7 +194,9 @@ def trivial (b n : ℕ) : HasseLeibnizPartition b n :=
   mk' b [] (Nat.zero_le n) (by simp) List.Pairwise.nil (by simp)
 
 @[simp, grind =] theorem trivial_b0 (b n : ℕ) : (trivial b n).b0 = b := rfl
+
 @[simp, grind =] theorem trivial_posOrders (b n : ℕ) : (trivial b n).posOrders = [] := rfl
+
 @[simp, grind =] theorem trivial_len (b n : ℕ) : (trivial b n).len = 0 := rfl
 
 /-- `HasseLeibnizPartition b n` is always inhabited by `trivial b n`. -/

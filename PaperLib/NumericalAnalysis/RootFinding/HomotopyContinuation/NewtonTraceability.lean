@@ -68,6 +68,7 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Operator-level Newton update `Φ(x) = x - J⁻¹(x) F(x)` on a real normed space `E`. -/
 def newtonOpStep (F : E → V) (Jinv : E → (V →L[ℝ] E)) (x : E) : E := x - Jinv x (F x)
+
 theorem newtonOpStep_def (F : E → V) (Jinv : E → (V →L[ℝ] E)) (x : E) :
     newtonOpStep F Jinv x = x - Jinv x (F x) := by rfl
 
@@ -85,10 +86,13 @@ theorem newtonOpStep_eq_self_iff {F : E → V} {Jinv : E → (V →L[ℝ] E)} {x
 def newtonOpIter (F : E → V) (Jinv : E → (V →L[ℝ] E)) (x₀ : E) : ℕ → E
   | 0 => x₀
   | n + 1 => newtonOpStep F Jinv (newtonOpIter F Jinv x₀ n)
+
 @[simp, grind =] theorem newtonOpIter_zero (F : E → V) (Jinv : E → (V →L[ℝ] E)) (x₀ : E) :
     newtonOpIter F Jinv x₀ 0 = x₀ := by rfl
+
 @[simp, grind =] theorem newtonOpIter_succ (F : E → V) (Jinv : E → (V →L[ℝ] E)) (x₀ : E) (n : ℕ) :
     newtonOpIter F Jinv x₀ (n + 1) = newtonOpStep F Jinv (newtonOpIter F Jinv x₀ n) := by rfl
+
 theorem newtonOpIter_def (F : E → V) (Jinv : E → (V →L[ℝ] E)) (x₀ : E) (n : ℕ) :
     newtonOpIter F Jinv x₀ n = (newtonOpStep F Jinv)^[n] x₀ := by
   induction n with
@@ -105,9 +109,11 @@ theorem newtonOpIter_of_root {F : E → V} (Jinv : E → (V →L[ℝ] E)) {xStar
 /-- Predicate asserting that `newtonOpIter F Jinv x₀` converges to a root `F xStar = 0`. -/
 def ConvergesNewtonOpToRoot (F : E → V) (Jinv : E → (V →L[ℝ] E)) (x₀ : E) : Prop :=
   ∃ xStar : E, F xStar = 0 ∧ Tendsto (newtonOpIter F Jinv x₀) atTop (nhds xStar)
+
 theorem convergesNewtonOpToRoot_def (F : E → V) (Jinv : E → (V →L[ℝ] E)) (x₀ : E) :
     ConvergesNewtonOpToRoot F Jinv x₀ =
       ∃ xStar : E, F xStar = 0 ∧ Tendsto (newtonOpIter F Jinv x₀) atTop (nhds xStar) := by rfl
+
 @[grind =] theorem convergesNewtonOpToRoot_iff {F : E → V} {Jinv : E → (V →L[ℝ] E)}
     {x₀ : E} : ConvergesNewtonOpToRoot F Jinv x₀ ↔
       ∃ xStar : E, F xStar = 0 ∧ Tendsto (newtonOpIter F Jinv x₀) atTop (nhds xStar) := Iff.rfl
@@ -192,6 +198,7 @@ section ScalarNewton
 
 /-- One-dimensional scalar Newton update `N_g(x) = x - g(x) / g'(x)` on `ℝ`. -/
 def scalarNewtonStep (g : ℝ → ℝ) (x : ℝ) : ℝ := x - g x / deriv g x
+
 theorem scalarNewtonStep_def (g : ℝ → ℝ) (x : ℝ) :
     scalarNewtonStep g x = x - g x / deriv g x := by rfl
 
@@ -214,10 +221,13 @@ theorem scalarNewtonStep_eq_self_iff {g : ℝ → ℝ} {x : ℝ} (hderiv : deriv
 def scalarNewtonIter (g : ℝ → ℝ) (x₀ : ℝ) : ℕ → ℝ
   | 0 => x₀
   | n + 1 => scalarNewtonStep g (scalarNewtonIter g x₀ n)
+
 @[simp, grind =] theorem scalarNewtonIter_zero (g : ℝ → ℝ) (x₀ : ℝ) :
     scalarNewtonIter g x₀ 0 = x₀ := by rfl
+
 @[simp, grind =] theorem scalarNewtonIter_succ (g : ℝ → ℝ) (x₀ : ℝ) (n : ℕ) :
     scalarNewtonIter g x₀ (n + 1) = scalarNewtonStep g (scalarNewtonIter g x₀ n) := by rfl
+
 theorem scalarNewtonIter_def (g : ℝ → ℝ) (x₀ : ℝ) (n : ℕ) :
     scalarNewtonIter g x₀ n = (scalarNewtonStep g)^[n] x₀ := by
   induction n with
@@ -234,9 +244,11 @@ theorem scalarNewtonIter_of_root {g : ℝ → ℝ} {xStar : ℝ} (hroot : g xSta
 /-- Predicate asserting that `scalarNewtonIter g x₀` converges to a root `g xStar = 0`. -/
 def ConvergesScalarNewtonToRoot (g : ℝ → ℝ) (x₀ : ℝ) : Prop :=
   ∃ xStar : ℝ, g xStar = 0 ∧ Tendsto (scalarNewtonIter g x₀) atTop (nhds xStar)
+
 theorem convergesScalarNewtonToRoot_def (g : ℝ → ℝ) (x₀ : ℝ) :
     ConvergesScalarNewtonToRoot g x₀ =
       ∃ xStar : ℝ, g xStar = 0 ∧ Tendsto (scalarNewtonIter g x₀) atTop (nhds xStar) := by rfl
+
 @[grind =] theorem convergesScalarNewtonToRoot_iff {g : ℝ → ℝ} {x₀ : ℝ} :
     ConvergesScalarNewtonToRoot g x₀ ↔
       ∃ xStar : ℝ, g xStar = 0 ∧ Tendsto (scalarNewtonIter g x₀) atTop (nhds xStar) := Iff.rfl
@@ -255,13 +267,16 @@ section TraceabilityRadius
 /-- Admissible predictor step set `𝒜(s) = {r ∈ [0, rMax] | ∀ γ ∈ (0, r], conv γ}`. -/
 def admissibleStepSet (conv : ℝ → Prop) (rMax : ℝ) : Set ℝ :=
   {r : ℝ | r ∈ Icc 0 rMax ∧ ∀ γ ∈ Ioc 0 r, conv γ}
+
 theorem admissibleStepSet_def (conv : ℝ → Prop) (rMax : ℝ) :
     admissibleStepSet conv rMax = {r : ℝ | r ∈ Icc 0 rMax ∧ ∀ γ ∈ Ioc 0 r, conv γ} := by rfl
+
 @[simp, grind =] theorem mem_admissibleStepSet {conv : ℝ → Prop} {rMax r : ℝ} :
     r ∈ admissibleStepSet conv rMax ↔ r ∈ Icc 0 rMax ∧ ∀ γ ∈ Ioc 0 r, conv γ := Iff.rfl
 
 /-- Longest admissible predictor step size `r(s) = sup 𝒜(s)`. -/
 def maxPredictorStep (conv : ℝ → Prop) (rMax : ℝ) : ℝ := sSup (admissibleStepSet conv rMax)
+
 theorem maxPredictorStep_def (conv : ℝ → Prop) (rMax : ℝ) :
     maxPredictorStep conv rMax = sSup (admissibleStepSet conv rMax) := by rfl
 
@@ -347,28 +362,35 @@ theorem isGreatest_admissibleStepSet_of_conv_rMax {conv : ℝ → Prop} {rMax : 
 
 /-- Unsigned normalized convergence measure `r̃(s) = r * |λ̇| / λ`. -/
 def normalizedConvMetric (r lam lamDot : ℝ) : ℝ := r * |lamDot| / lam
+
 theorem normalizedConvMetric_def (r lam lamDot : ℝ) :
     normalizedConvMetric r lam lamDot = r * |lamDot| / lam := by rfl
+
 @[simp, grind =] theorem normalizedConvMetric_zero_left (lam lamDot : ℝ) :
     normalizedConvMetric 0 lam lamDot = 0 := by simp [normalizedConvMetric_def]
 
 /-- Orientation-signed convergence metric `-r * λ̇ / λ` along branches traced toward `λ = 0`. -/
 def signedConvMetric (r lam lamDot : ℝ) : ℝ := -r * lamDot / lam
+
 theorem signedConvMetric_def (r lam lamDot : ℝ) :
     signedConvMetric r lam lamDot = -r * lamDot / lam := by rfl
+
 @[simp, grind =] theorem signedConvMetric_zero_left (lam lamDot : ℝ) :
     signedConvMetric 0 lam lamDot = 0 := by simp [signedConvMetric_def]
 
 /-- Un-negated literal ratio `r * λ̇ / λ` (negative along decreasing-`λ` branches `λ > 0 > λ̇`). -/
 def literalConvRatio (r lam lamDot : ℝ) : ℝ := r * lamDot / lam
+
 theorem literalConvRatio_def (r lam lamDot : ℝ) :
     literalConvRatio r lam lamDot = r * lamDot / lam := by rfl
+
 @[simp, grind =] theorem literalConvRatio_zero_left (lam lamDot : ℝ) :
     literalConvRatio 0 lam lamDot = 0 := by simp [literalConvRatio_def]
 
 private lemma target_horizon_pos {lam lamDot : ℝ} (hlam : 0 < lam) (hlamDot : lamDot < 0) :
     0 < -lam / lamDot := by
   rw [show -lam / lamDot = lam / (-lamDot) by ring]; exact div_pos hlam (neg_pos.mpr hlamDot)
+
 private lemma add_target_horizon_mul_eq_zero {lam lamDot : ℝ} (hlamDot : lamDot ≠ 0) :
     lam + (-lam / lamDot) * lamDot = 0 := by rw [div_mul_cancel₀ (-lam) hlamDot, add_neg_cancel]
 
@@ -657,13 +679,18 @@ section SShapedCounterexample
 /-- Canonical smooth S-shaped strictly increasing scalar flux witness `g_S(x) = x / √(1 + x²)`,
 with unique root `0`, inflection point `0`, and Newton map `N_{g_S}(x) = -x³`. -/
 def sShapedFluxWitness (x : ℝ) : ℝ := x / Real.sqrt (1 + x ^ 2)
+
 theorem sShapedFluxWitness_def (x : ℝ) :
     sShapedFluxWitness x = x / Real.sqrt (1 + x ^ 2) := by rfl
+
 private lemma one_add_sq_pos (x : ℝ) : 0 < 1 + x ^ 2 := by positivity
+
 private lemma sqrt_one_add_sq_pos (x : ℝ) : 0 < Real.sqrt (1 + x ^ 2) :=
   Real.sqrt_pos.mpr (one_add_sq_pos x)
+
 @[simp, grind =] theorem sShapedFluxWitness_zero : sShapedFluxWitness 0 = 0 := by
   simp [sShapedFluxWitness_def]
+
 @[simp, grind =] theorem sShapedFluxWitness_neg (x : ℝ) :
     sShapedFluxWitness (-x) = -sShapedFluxWitness x := by
   rw [sShapedFluxWitness_def, sShapedFluxWitness_def]; ring_nf
@@ -816,13 +843,17 @@ section DampedCorrector
 
 /-- Appleyard maximum-step chopping `chop_{dMax}(δ) = max(-dMax, min(dMax, δ))`. -/
 def chopStep (dMax delta : ℝ) : ℝ := max (-dMax) (min dMax delta)
+
 theorem chopStep_def (dMax delta : ℝ) :
     chopStep dMax delta = max (-dMax) (min dMax delta) := by rfl
+
 @[simp, grind =] theorem chopStep_zero_left (delta : ℝ) : chopStep 0 delta = 0 := by
   simp [chopStep_def]
+
 @[simp, grind =] theorem chopStep_eq_self_of_abs_le {dMax delta : ℝ} (h : |delta| ≤ dMax) :
     chopStep dMax delta = delta := by
   rcases abs_le.mp h with ⟨hlo, hhi⟩; rw [chopStep_def, min_eq_right hhi, max_eq_right hlo]
+
 @[grind =] theorem chopStep_zero_right {dMax : ℝ} (hd : 0 ≤ dMax) : chopStep dMax 0 = 0 :=
   chopStep_eq_self_of_abs_le (by simpa using hd)
 
@@ -882,19 +913,25 @@ theorem mul_chopStep_pos {dMax delta : ℝ} (hd : 0 < dMax) (hdelta : delta ≠ 
 
 /-- Interval projection (box clamping) `Π_{[a, b]}(y) = max(a, min(b, y))` onto `[a, b]`. -/
 def clampInterval (a b y : ℝ) : ℝ := max a (min b y)
+
 theorem clampInterval_def (a b y : ℝ) : clampInterval a b y = max a (min b y) := by rfl
+
 @[simp, grind =] theorem clampInterval_self (a y : ℝ) : clampInterval a a y = a := by
   simp [clampInterval_def]
+
 @[simp, grind =] theorem clampInterval_eq_self_of_mem {a b y : ℝ} (hy : y ∈ Icc a b) :
     clampInterval a b y = y := by rw [clampInterval_def, min_eq_right hy.2, max_eq_right hy.1]
+
 @[grind =] theorem clampInterval_left {a b : ℝ} (hab : a ≤ b) : clampInterval a b a = a :=
   clampInterval_eq_self_of_mem ⟨le_rfl, hab⟩
+
 @[grind =] theorem clampInterval_right {a b : ℝ} (hab : a ≤ b) : clampInterval a b b = b :=
   clampInterval_eq_self_of_mem ⟨hab, le_rfl⟩
 
 /-- When `a ≤ b`, `clampInterval a b y` always belongs to `[a, b]`. -/
 theorem clampInterval_mem_Icc {a b : ℝ} (hab : a ≤ b) (y : ℝ) :
     clampInterval a b y ∈ Icc a b := ⟨le_max_left _ _, max_le hab (min_le_left _ _)⟩
+
 @[simp, grind =] theorem clampInterval_idem {a b : ℝ} (hab : a ≤ b) (y : ℝ) :
     clampInterval a b (clampInterval a b y) = clampInterval a b y :=
   clampInterval_eq_self_of_mem (clampInterval_mem_Icc hab y)
@@ -934,8 +971,10 @@ theorem abs_clampInterval_sub_le_of_mem {a b xStar : ℝ} (hxStar : xStar ∈ Ic
 
 /-- Safeguarded corrector update `x⁺ = Π_{[a, b]}(x + chop_{dMax}(δ))`. -/
 def safeguardedUpdate (a b dMax x delta : ℝ) : ℝ := clampInterval a b (x + chopStep dMax delta)
+
 theorem safeguardedUpdate_def (a b dMax x delta : ℝ) :
     safeguardedUpdate a b dMax x delta = clampInterval a b (x + chopStep dMax delta) := by rfl
+
 @[simp, grind =] theorem safeguardedUpdate_zero_delta {a b dMax x : ℝ} (hd : 0 ≤ dMax)
     (hx : x ∈ Icc a b) : safeguardedUpdate a b dMax x 0 = x := by
   rw [safeguardedUpdate_def, chopStep_zero_right hd, add_zero, clampInterval_eq_self_of_mem hx]

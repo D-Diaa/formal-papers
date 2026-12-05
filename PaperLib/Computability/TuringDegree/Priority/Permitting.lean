@@ -135,12 +135,15 @@ theorem permitsVia_iff :
 /-- Logical characterization of `Permits`. -/
 theorem permits_iff :
     Permits C A ↔ ∀ s, ∀ x ∈ fresh A s, ∃ y ∈ fresh C s, y ≤ x := by rfl
+
 /-- Permitting via `f` from stage `0` simplifies to `PermitsVia C A f`. -/
 @[simp] theorem permitsViaFrom_zero_iff : PermitsViaFrom C A f 0 ↔ PermitsVia C A f := by
   simp only [permitsViaFrom_iff, permitsVia_iff, zero_le, forall_const]
+
 /-- Global bounded permitting `PermitsVia C A f` is equivalent to `PermitsViaFrom C A f 0`. -/
 theorem permitsVia_iff_permitsViaFrom_zero : PermitsVia C A f ↔ PermitsViaFrom C A f 0 :=
   permitsViaFrom_zero_iff.symm
+
 /-- Permitting via `id` simplifies to direct permitting `Permits C A`. -/
 @[simp] theorem permitsVia_id_iff : PermitsVia C A id ↔ Permits C A := by rfl
 
@@ -174,17 +177,22 @@ theorem PermitsVia.permitsViaFrom (h : PermitsVia C A f) (s₀ : ℕ) : PermitsV
 /-- Direct permitting implies bounded permitting via any function dominating `id`. -/
 theorem Permits.permitsVia_of_id_le (h : Permits C A) (hf : ∀ x, x ≤ f x) : PermitsVia C A f :=
   (permits_iff_permitsVia_id.mp h).mono_bound hf
+
 /-- Direct permitting implies bounded permitting via `id`. -/
 theorem Permits.permitsVia_id (h : Permits C A) : PermitsVia C A id :=
   permits_iff_permitsVia_id.mp h
+
 /-- Direct permitting implies bounded permitting via `id` from every stage `s₀`. -/
 theorem Permits.permitsViaFrom_id (h : Permits C A) (s₀ : ℕ) : PermitsViaFrom C A id s₀ :=
   h.permitsVia_id.permitsViaFrom s₀
+
 /-- Every finite-stage sequence directly permits itself. -/
 @[simp] theorem permits_self (A : ℕ → Finset ℕ) : Permits A A :=
   permits_iff.mpr fun _ x hx ↦ ⟨x, hx, le_rfl⟩
+
 /-- Every finite-stage sequence permits itself via `id`. -/
 theorem permitsVia_id_self (A : ℕ → Finset ℕ) : PermitsVia A A id := (permits_self A).permitsVia_id
+
 /-- Every finite-stage sequence permits itself via `id` from any stage `s₀`. -/
 theorem permitsViaFrom_id_self (A : ℕ → Finset ℕ) (s₀ : ℕ) : PermitsViaFrom A A id s₀ :=
   (permitsVia_id_self A).permitsViaFrom s₀
@@ -206,10 +214,12 @@ theorem permits_of_forall_fresh_eq_empty (h : ∀ s, fresh A s = ∅) : Permits 
 @[simp] theorem permitsViaFrom_const (C : ℕ → Finset ℕ) (S : Finset ℕ) (f : ℕ → ℕ) (s₀ : ℕ) :
     PermitsViaFrom C (fun _ ↦ S) f s₀ :=
   permitsViaFrom_of_forall_fresh_eq_empty fun _ _ ↦ by ext x; simp
+
 /-- Every sequence `C` permits a constant finite-set sequence via `f`. -/
 @[simp] theorem permitsVia_const (C : ℕ → Finset ℕ) (S : Finset ℕ) (f : ℕ → ℕ) :
     PermitsVia C (fun _ ↦ S) f :=
   permitsVia_iff_permitsViaFrom_zero.mpr (permitsViaFrom_const C S f 0)
+
 /-- Every sequence `C` directly permits a constant finite-set sequence. -/
 @[simp] theorem permits_const (C : ℕ → Finset ℕ) (S : Finset ℕ) : Permits C (fun _ ↦ S) :=
   permits_iff_permitsVia_id.mpr (permitsVia_const C S id)
@@ -477,15 +487,18 @@ theorem PermitsViaFrom.mem_iff_mem_stageLimit (h : PermitsViaFrom C A f s₀)
 theorem PermitsVia.mem_iff_mem_of_le (h : PermitsVia C A f) (hA : Monotone A) (hC : Monotone C)
     {s t x : ℕ} (hst : s ≤ t) (hprefix : ∀ y ≤ f x, y ∈ C s ↔ y ∈ C t) : x ∈ A s ↔ x ∈ A t :=
   (h.permitsViaFrom 0).mem_iff_mem_of_le hA hC (Nat.zero_le s) hst hprefix
+
 /-- Limit prefix settlement transfer under `PermitsVia C A f`. -/
 theorem PermitsVia.mem_iff_mem_stageLimit (h : PermitsVia C A f) (hA : Monotone A)
     (hC : Monotone C) {s x : ℕ} (hprefix : ∀ y ≤ f x, y ∈ C s ↔ y ∈ stageLimit C) :
     x ∈ A s ↔ x ∈ stageLimit A :=
   (h.permitsViaFrom 0).mem_iff_mem_stageLimit hA hC (Nat.zero_le s) hprefix
+
 /-- Stage-to-stage prefix settlement transfer under direct permitting `Permits C A`. -/
 theorem Permits.mem_iff_mem_of_le (h : Permits C A) (hA : Monotone A) (hC : Monotone C)
     {s t x : ℕ} (hst : s ≤ t) (hprefix : ∀ y ≤ x, y ∈ C s ↔ y ∈ C t) : x ∈ A s ↔ x ∈ A t :=
   h.permitsVia_id.mem_iff_mem_of_le hA hC hst hprefix
+
 /-- Limit prefix settlement transfer under direct permitting `Permits C A`. -/
 theorem Permits.mem_iff_mem_stageLimit (h : Permits C A) (hA : Monotone A) (hC : Monotone C)
     {s x : ℕ} (hprefix : ∀ y ≤ x, y ∈ C s ↔ y ∈ stageLimit C) : x ∈ A s ↔ x ∈ stageLimit A :=

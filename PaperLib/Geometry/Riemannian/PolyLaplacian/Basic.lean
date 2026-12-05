@@ -700,6 +700,7 @@ def PreSobolevHp0 (Ω : Opens M) (_p : ℕ) : Type _ := SmoothCompactSupport I �
 
 instance (Ω : Opens M) (p : ℕ) : AddCommGroup (PreSobolevHp0 I Ω p) :=
   inferInstanceAs (AddCommGroup (SmoothCompactSupport I Ω))
+
 instance (Ω : Opens M) (p : ℕ) : Module ℝ (PreSobolevHp0 I Ω p) :=
   inferInstanceAs (Module ℝ (SmoothCompactSupport I Ω))
 
@@ -709,10 +710,12 @@ variable {I} {Ω : Opens M} {p : ℕ}
 
 /-- Identification of `SmoothCompactSupport I Ω` with `PreSobolevHp0 I Ω p`. -/
 def toPre : SmoothCompactSupport I Ω ≃ₗ[ℝ] PreSobolevHp0 I Ω p := LinearEquiv.refl ℝ _
+
 /-- Identification of `PreSobolevHp0 I Ω p` with `SmoothCompactSupport I Ω`. -/
 def ofPre : PreSobolevHp0 I Ω p ≃ₗ[ℝ] SmoothCompactSupport I Ω := toPre.symm
 
 @[simp] lemma toPre_ofPre (u : PreSobolevHp0 I Ω p) : toPre (ofPre u) = u := (rfl)
+
 @[simp] lemma ofPre_toPre (u : SmoothCompactSupport I Ω) : ofPre (toPre (p := p) u) = u := (rfl)
 
 variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [MeasurableSpace M] [BorelSpace M]
@@ -736,6 +739,7 @@ abbrev preInner : PreInnerProductSpace.Core ℝ (PreSobolevHp0 I Ω p) where
 
 instance : SeminormedAddCommGroup (PreSobolevHp0 I Ω p) :=
   InnerProductSpace.Core.toSeminormedAddCommGroup (c := preInner)
+
 instance : InnerProductSpace ℝ (PreSobolevHp0 I Ω p) := InnerProductSpace.ofCore preInner
 
 lemma inner_toPre (u v : SmoothCompactSupport I Ω) :

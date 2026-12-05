@@ -296,41 +296,51 @@ theorem continuousRealMulCLM_ae (μ : Measure Ω) (g : C(Ω, ℝ)) (f : Lp ℂ 2
 @[simp, grind =] theorem continuousRealMulCLM_zero (μ : Measure Ω) :
     continuousRealMulCLM μ (0 : C(Ω, ℝ)) = 0 := by
   rw [continuousRealMulCLM_def, continuousRealToLpTop_zero, Lp.multiplicationOperator_zero]
+
 @[simp, grind =] theorem continuousRealMulCLM_add (μ : Measure Ω) (g₁ g₂ : C(Ω, ℝ)) :
     continuousRealMulCLM μ (g₁ + g₂) = continuousRealMulCLM μ g₁ + continuousRealMulCLM μ g₂ := by
   rw [continuousRealMulCLM_def, continuousRealToLpTop_add, Lp.multiplicationOperator_add]; rfl
+
 @[simp, grind =] theorem continuousRealMulCLM_smul (μ : Measure Ω) (c : ℝ) (g : C(Ω, ℝ)) :
     continuousRealMulCLM μ (c • g) = (c : ℂ) • continuousRealMulCLM μ g := by
   rw [continuousRealMulCLM_def, continuousRealToLpTop_smul, Lp.multiplicationOperator_smul]; rfl
+
 @[simp, grind =] theorem continuousRealMulCLM_sub (μ : Measure Ω) (g₁ g₂ : C(Ω, ℝ)) :
     continuousRealMulCLM μ (g₁ - g₂) = continuousRealMulCLM μ g₁ - continuousRealMulCLM μ g₂ := by
   rw [sub_eq_add_neg, show -g₂ = (-1 : ℝ) • g₂ by simp, continuousRealMulCLM_add,
     continuousRealMulCLM_smul]; simp [sub_eq_add_neg]
+
 @[simp, grind =] theorem continuousRealMulCLM_const (μ : Measure Ω) (c : ℝ) :
     continuousRealMulCLM μ (ContinuousMap.const Ω c) =
       (c : ℂ) • ContinuousLinearMap.id ℂ (Lp ℂ 2 μ) :=
   continuousRealMulCLM_def μ _ ▸
     Lp.multiplicationOperator_of_ae_eq_const (coeFn_continuousRealToLpTop μ _)
+
 /-- Composing continuous real multiplication operators multiplies their symbols. -/
 theorem continuousRealMulCLM_comp (μ : Measure Ω) (g₁ g₂ : C(Ω, ℝ)) :
     continuousRealMulCLM μ g₁ ∘L continuousRealMulCLM μ g₂ = continuousRealMulCLM μ (g₁ * g₂) := by
   rw [continuousRealMulCLM_def, continuousRealMulCLM_def, continuousRealMulCLM_def,
     Lp.multiplicationOperator_comp_multiplicationOperator, continuousRealToLpTop_mul]
+
 /-- Continuous real multiplication operators commute pairwise. -/
 theorem commute_continuousRealMulCLM (μ : Measure Ω) (g₁ g₂ : C(Ω, ℝ)) :
     Commute (continuousRealMulCLM μ g₁) (continuousRealMulCLM μ g₂) :=
   Lp.commute_multiplicationOperator (continuousRealToLpTop μ g₁) (continuousRealToLpTop μ g₂)
+
 @[simp, grind =] theorem adjoint_continuousRealMulCLM (μ : Measure Ω) (g : C(Ω, ℝ)) :
     (continuousRealMulCLM μ g).adjoint = continuousRealMulCLM μ g := by
   rw [continuousRealMulCLM_def, Lp.adjoint_multiplicationOperator, star_continuousRealToLpTop]
+
 /-- Every continuous real multiplication operator is self-adjoint. -/
 theorem isSelfAdjoint_continuousRealMulCLM (μ : Measure Ω) (g : C(Ω, ℝ)) :
     IsSelfAdjoint (continuousRealMulCLM μ g) := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff', adjoint_continuousRealMulCLM]
+
 /-- Operator-norm upper bound `‖continuousRealMulCLM μ g‖ ≤ ‖g‖`. -/
 theorem norm_continuousRealMulCLM_le (μ : Measure Ω) (g : C(Ω, ℝ)) :
     ‖continuousRealMulCLM μ g‖ ≤ ‖g‖ :=
   (Lp.norm_multiplicationOperator_le _).trans (norm_continuousRealToLpTop_le μ g)
+
 /-- On a $\sigma$-finite open-positive measure space, `‖continuousRealMulCLM μ g‖ = ‖g‖`. -/
 theorem norm_continuousRealMulCLM_eq (μ : Measure Ω) [SigmaFinite μ] [μ.IsOpenPosMeasure]
     (g : C(Ω, ℝ)) : ‖continuousRealMulCLM μ g‖ = ‖g‖ := by
@@ -515,10 +525,12 @@ variable {𝕜 Ω₁ Ω₂ : Type*} [RCLike 𝕜] [TopologicalSpace Ω₁] [Topo
 /-- Hermitian-transpose continuous kernel $k^\dagger(y, x) = \overline{k(x, y)}$. -/
 def adjointContinuousKernel (k : C(Ω₁ × Ω₂, 𝕜)) : C(Ω₂ × Ω₁, 𝕜) :=
   ⟨fun q ↦ star (k q.swap), continuous_star.comp (k.continuous.comp continuous_swap)⟩
+
 /-- Definitional unfolding of `adjointContinuousKernel`. -/
 theorem adjointContinuousKernel_def (k : C(Ω₁ × Ω₂, 𝕜)) :
     adjointContinuousKernel k =
       ⟨fun q ↦ star (k q.swap), continuous_star.comp (k.continuous.comp continuous_swap)⟩ := by rfl
+
 @[simp, grind =] theorem adjointContinuousKernel_apply (k : C(Ω₁ × Ω₂, 𝕜)) (y : Ω₂) (x : Ω₁) :
     adjointContinuousKernel k (y, x) = star (k (x, y)) := by rfl
 
@@ -536,11 +548,13 @@ $L^2(\nu_1 \otimes \nu_2; \mathbb{K})$ on compact finite-measure spaces. -/
 def continuousKernelToL2 (k : C(Ω₁ × Ω₂, 𝕜)) : Lp 𝕜 2 (ν₁.prod ν₂) :=
   (MemLp.of_bound k.continuous.aestronglyMeasurable ‖k‖
     (.of_forall fun p ↦ ContinuousMap.norm_coe_le_norm k p)).toLp k
+
 /-- Definitional unfolding of `continuousKernelToL2`. -/
 theorem continuousKernelToL2_def (k : C(Ω₁ × Ω₂, 𝕜)) :
     continuousKernelToL2 ν₁ ν₂ k =
       (MemLp.of_bound k.continuous.aestronglyMeasurable ‖k‖
         (.of_forall fun p ↦ ContinuousMap.norm_coe_le_norm k p)).toLp k := by rfl
+
 /-- Almost-everywhere representative of `continuousKernelToL2 ν₁ ν₂ k`. -/
 theorem coeFn_continuousKernelToL2 (k : C(Ω₁ × Ω₂, 𝕜)) :
     (continuousKernelToL2 ν₁ ν₂ k : Ω₁ × Ω₂ → 𝕜) =ᵐ[ν₁.prod ν₂] k := MemLp.coeFn_toLp _
@@ -549,6 +563,7 @@ theorem coeFn_continuousKernelToL2 (k : C(Ω₁ × Ω₂, 𝕜)) :
     continuousKernelToL2 (𝕜 := 𝕜) ν₁ ν₂ (0 : C(Ω₁ × Ω₂, 𝕜)) = 0 := Lp.ext <| by
   filter_upwards [coeFn_continuousKernelToL2 ν₁ ν₂ (0 : C(Ω₁ × Ω₂, 𝕜)),
     Lp.coeFn_zero 𝕜 2 (ν₁.prod ν₂)] with p hp hz; rw [hp, hz]; rfl
+
 @[simp, grind =] theorem continuousKernelToL2_add (k₁ k₂ : C(Ω₁ × Ω₂, 𝕜)) :
     continuousKernelToL2 ν₁ ν₂ (k₁ + k₂) =
       continuousKernelToL2 ν₁ ν₂ k₁ + continuousKernelToL2 ν₁ ν₂ k₂ := Lp.ext <| by
@@ -556,11 +571,13 @@ theorem coeFn_continuousKernelToL2 (k : C(Ω₁ × Ω₂, 𝕜)) :
     coeFn_continuousKernelToL2 ν₁ ν₂ k₂,
     Lp.coeFn_add (continuousKernelToL2 ν₁ ν₂ k₁) (continuousKernelToL2 ν₁ ν₂ k₂)]
     with p h12 h1 h2 ha; rw [h12, ha, Pi.add_apply, h1, h2]; rfl
+
 @[simp, grind =] theorem continuousKernelToL2_smul (c : 𝕜) (k : C(Ω₁ × Ω₂, 𝕜)) :
     continuousKernelToL2 ν₁ ν₂ (c • k) = c • continuousKernelToL2 ν₁ ν₂ k := Lp.ext <| by
   filter_upwards [coeFn_continuousKernelToL2 ν₁ ν₂ (c • k), coeFn_continuousKernelToL2 ν₁ ν₂ k,
     Lp.coeFn_smul c (continuousKernelToL2 ν₁ ν₂ k)] with p hck hk hs
   rw [hck, hs, Pi.smul_apply, hk]; rfl
+
 @[simp, grind =] theorem continuousKernelToL2_sub (k₁ k₂ : C(Ω₁ × Ω₂, 𝕜)) :
     continuousKernelToL2 ν₁ ν₂ (k₁ - k₂) =
       continuousKernelToL2 ν₁ ν₂ k₁ - continuousKernelToL2 ν₁ ν₂ k₂ := by
@@ -583,23 +600,29 @@ theorem coeFn_continuousKernelToL2 (k : C(Ω₁ × Ω₂, 𝕜)) :
 $k \in C(\Omega_1 \times \Omega_2, \mathbb{K})$ on compact finite-measure spaces. -/
 def continuousKernelCLM (k : C(Ω₁ × Ω₂, 𝕜)) : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₁ :=
   hilbertSchmidtIntegralCLM (continuousKernelToL2 ν₁ ν₂ k)
+
 /-- Definitional unfolding of `continuousKernelCLM`. -/
 theorem continuousKernelCLM_def (k : C(Ω₁ × Ω₂, 𝕜)) :
     continuousKernelCLM ν₁ ν₂ k = hilbertSchmidtIntegralCLM (continuousKernelToL2 ν₁ ν₂ k) := by rfl
+
 @[simp, grind =] theorem continuousKernelCLM_zero :
     continuousKernelCLM (𝕜 := 𝕜) ν₁ ν₂ (0 : C(Ω₁ × Ω₂, 𝕜)) = 0 := by
   rw [continuousKernelCLM_def, continuousKernelToL2_zero, map_zero]
+
 @[simp, grind =] theorem continuousKernelCLM_add (k₁ k₂ : C(Ω₁ × Ω₂, 𝕜)) :
     continuousKernelCLM ν₁ ν₂ (k₁ + k₂) =
       continuousKernelCLM ν₁ ν₂ k₁ + continuousKernelCLM ν₁ ν₂ k₂ := by
   rw [continuousKernelCLM_def, continuousKernelToL2_add, map_add]; rfl
+
 @[simp, grind =] theorem continuousKernelCLM_smul (c : 𝕜) (k : C(Ω₁ × Ω₂, 𝕜)) :
     continuousKernelCLM ν₁ ν₂ (c • k) = c • continuousKernelCLM ν₁ ν₂ k := by
   rw [continuousKernelCLM_def, continuousKernelToL2_smul, map_smul]; rfl
+
 @[simp, grind =] theorem continuousKernelCLM_sub (k₁ k₂ : C(Ω₁ × Ω₂, 𝕜)) :
     continuousKernelCLM ν₁ ν₂ (k₁ - k₂) =
       continuousKernelCLM ν₁ ν₂ k₁ - continuousKernelCLM ν₁ ν₂ k₂ := by
   rw [continuousKernelCLM_def, continuousKernelToL2_sub, map_sub]; rfl
+
 /-- Almost-everywhere integral representation of `continuousKernelCLM`. -/
 theorem coeFn_continuousKernelCLM (k : C(Ω₁ × Ω₂, 𝕜)) (u : Lp 𝕜 2 ν₂) :
     (continuousKernelCLM ν₁ ν₂ k u : Ω₁ → 𝕜) =ᵐ[ν₁] fun x ↦ ∫ y, k (x, y) * u y ∂ν₂ := by
@@ -608,10 +631,12 @@ theorem coeFn_continuousKernelCLM (k : C(Ω₁ × Ω₂, 𝕜)) (u : Lp 𝕜 2 �
   rw [continuousKernelCLM_def]
   change hilbertSchmidtIntegralCLM (continuousKernelToL2 ν₁ ν₂ k) u x = _
   rw [hx]; exact integral_congr_ae (hkx.mono fun y hy ↦ by dsimp only; rw [hy])
+
 /-- Every continuous-kernel integral operator on compact finite-measure spaces is compact. -/
 theorem isCompactOperator_continuousKernelCLM (k : C(Ω₁ × Ω₂, 𝕜)) :
     IsCompactOperator (continuousKernelCLM ν₁ ν₂ k) :=
   isCompactOperator_hilbertSchmidtIntegralCLM (continuousKernelToL2 ν₁ ν₂ k)
+
 @[simp, grind =] theorem adjoint_continuousKernelCLM [OpensMeasurableSpace (Ω₂ × Ω₁)]
     (k : C(Ω₁ × Ω₂, 𝕜)) :
     (continuousKernelCLM ν₁ ν₂ k).adjoint =
@@ -803,6 +828,7 @@ $T = K_1 \mathbin{\widehat{\otimes}} I + I \mathbin{\widehat{\otimes}} K_2$. -/
 def partialSumCLM (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
     Lp 𝕜 2 (ν₁.prod ν₂) →L[𝕜] Lp 𝕜 2 (ν₁.prod ν₂) :=
   partialLeftCLM ν₂ K₁ + partialRightCLM ν₁ K₂
+
 /-- Definitional unfolding of `partialSumCLM`. -/
 theorem partialSumCLM_def (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
     partialSumCLM K₁ K₂ = partialLeftCLM ν₂ K₁ + partialRightCLM ν₁ K₂ := by rfl
@@ -814,6 +840,7 @@ theorem partialSumCLM_def (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) (K
     (HilbertTensor.mapL K₁ (.id 𝕜 _) ((HilbertTensor.fubiniIsometry 𝕜 ν₁ ν₂).symm
       (Lp.prodMul f g))) = _
   simp
+
 @[simp, grind =] theorem partialRightCLM_prodMul (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂)
     (f : Lp 𝕜 2 ν₁) (g : Lp 𝕜 2 ν₂) :
     partialRightCLM ν₁ K₂ (Lp.prodMul f g) = Lp.prodMul f (K₂ g) := by
@@ -821,14 +848,17 @@ theorem partialSumCLM_def (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) (K
     (HilbertTensor.mapL (.id 𝕜 _) K₂ ((HilbertTensor.fubiniIsometry 𝕜 ν₁ ν₂).symm
       (Lp.prodMul f g))) = _
   simp
+
 @[simp, grind =] theorem partialSumCLM_prodMul (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁)
     (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) (f : Lp 𝕜 2 ν₁) (g : Lp 𝕜 2 ν₂) :
     partialSumCLM K₁ K₂ (Lp.prodMul f g) = Lp.prodMul (K₁ f) g + Lp.prodMul f (K₂ g) := by
   simp [partialSumCLM_def]
+
 theorem inner_partialLeftCLM_prodMul (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁)
     (f₁ f₂ : Lp 𝕜 2 ν₁) (g₁ g₂ : Lp 𝕜 2 ν₂) :
     ⟪Lp.prodMul f₁ g₁, partialLeftCLM ν₂ K₁ (Lp.prodMul f₂ g₂)⟫_𝕜 = ⟪f₁, K₁ f₂⟫_𝕜 * ⟪g₁, g₂⟫_𝕜 := by
   rw [partialLeftCLM_prodMul, MeasureTheory.Lp.inner_prodMul]
+
 theorem inner_partialRightCLM_prodMul (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂)
     (f₁ f₂ : Lp 𝕜 2 ν₁) (g₁ g₂ : Lp 𝕜 2 ν₂) :
     ⟪Lp.prodMul f₁ g₁, partialRightCLM ν₁ K₂ (Lp.prodMul f₂ g₂)⟫_𝕜 =
@@ -838,41 +868,53 @@ theorem inner_partialRightCLM_prodMul (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜
 @[simp, grind =] theorem partialLeftCLM_zero :
     partialLeftCLM (𝕜 := 𝕜) (ν₁ := ν₁) ν₂ (0 : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) = 0 :=
   prodMul_hom_ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem partialRightCLM_zero :
     partialRightCLM (𝕜 := 𝕜) (ν₂ := ν₂) ν₁ (0 : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) = 0 :=
   prodMul_hom_ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem partialLeftCLM_id :
     partialLeftCLM (𝕜 := 𝕜) (ν₁ := ν₁) ν₂ (.id 𝕜 (Lp 𝕜 2 ν₁)) = .id 𝕜 _ :=
   prodMul_hom_ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem partialRightCLM_id :
     partialRightCLM (𝕜 := 𝕜) (ν₂ := ν₂) ν₁ (.id 𝕜 (Lp 𝕜 2 ν₂)) = .id 𝕜 _ :=
   prodMul_hom_ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem partialLeftCLM_add (K₁ K₁' : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) :
     partialLeftCLM ν₂ (K₁ + K₁') = partialLeftCLM ν₂ K₁ + partialLeftCLM ν₂ K₁' :=
   prodMul_hom_ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem partialRightCLM_add (K₂ K₂' : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
     partialRightCLM ν₁ (K₂ + K₂') = partialRightCLM ν₁ K₂ + partialRightCLM ν₁ K₂' :=
   prodMul_hom_ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem partialLeftCLM_smul (c : 𝕜) (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) :
     partialLeftCLM ν₂ (c • K₁) = c • partialLeftCLM ν₂ K₁ :=
   prodMul_hom_ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem partialRightCLM_smul (c : 𝕜) (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
     partialRightCLM ν₁ (c • K₂) = c • partialRightCLM ν₁ K₂ :=
   prodMul_hom_ext fun _ _ ↦ by simp
+
 @[simp, grind =] theorem partialLeftCLM_sub (K₁ K₁' : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) :
     partialLeftCLM ν₂ (K₁ - K₁') = partialLeftCLM ν₂ K₁ - partialLeftCLM ν₂ K₁' := by
   rw [sub_eq_add_neg, show -K₁' = (-1 : 𝕜) • K₁' by simp, partialLeftCLM_add,
     partialLeftCLM_smul]; simp [sub_eq_add_neg]
+
 @[simp, grind =] theorem partialRightCLM_sub (K₂ K₂' : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
     partialRightCLM ν₁ (K₂ - K₂') = partialRightCLM ν₁ K₂ - partialRightCLM ν₁ K₂' := by
   rw [sub_eq_add_neg, show -K₂' = (-1 : 𝕜) • K₂' by simp, partialRightCLM_add,
     partialRightCLM_smul]; simp [sub_eq_add_neg]
+
 theorem partialLeftCLM_comp (K₁ K₁' : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) :
     partialLeftCLM ν₂ (K₁ ∘L K₁') = partialLeftCLM ν₂ K₁ ∘L partialLeftCLM ν₂ K₁' :=
   prodMul_hom_ext fun _ _ ↦ by simp
+
 theorem partialRightCLM_comp (K₂ K₂' : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
     partialRightCLM ν₁ (K₂ ∘L K₂') = partialRightCLM ν₁ K₂ ∘L partialRightCLM ν₁ K₂' :=
   prodMul_hom_ext fun _ _ ↦ by simp
+
 /-- Left and right partial operators commute: $[K_1 \otimes I, I \otimes K_2] = 0$. -/
 theorem commute_partialLeftCLM_partialRightCLM
     (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
@@ -883,21 +925,26 @@ theorem commute_partialLeftCLM_partialRightCLM
     (partialLeftCLM ν₂ K₁).adjoint = partialLeftCLM ν₂ K₁.adjoint := by
   rw [partialLeftCLM_def, partialLeftCLM_def, adjoint_conj_fubini,
     HilbertTensor.adjoint_mapL_id_right]
+
 @[simp, grind =] theorem adjoint_partialRightCLM (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
     (partialRightCLM ν₁ K₂).adjoint = partialRightCLM ν₁ K₂.adjoint := by
   rw [partialRightCLM_def, partialRightCLM_def, adjoint_conj_fubini,
     HilbertTensor.adjoint_mapL_id_left]
+
 @[simp, grind =] theorem adjoint_partialSumCLM (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁)
     (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
     (partialSumCLM K₁ K₂).adjoint = partialSumCLM K₁.adjoint K₂.adjoint := by
   rw [partialSumCLM_def, map_add, adjoint_partialLeftCLM, adjoint_partialRightCLM,
     partialSumCLM_def]
+
 theorem isSelfAdjoint_partialLeftCLM {K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁}
     (hK₁ : IsSelfAdjoint K₁) : IsSelfAdjoint (partialLeftCLM ν₂ K₁) := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff', adjoint_partialLeftCLM, hK₁.adjoint_eq]
+
 theorem isSelfAdjoint_partialRightCLM {K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂}
     (hK₂ : IsSelfAdjoint K₂) : IsSelfAdjoint (partialRightCLM ν₁ K₂) := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff', adjoint_partialRightCLM, hK₂.adjoint_eq]
+
 theorem isSelfAdjoint_partialSumCLM {K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁}
     {K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂} (hK₁ : IsSelfAdjoint K₁) (hK₂ : IsSelfAdjoint K₂) :
     IsSelfAdjoint (partialSumCLM K₁ K₂) := by
@@ -910,6 +957,7 @@ theorem norm_partialLeftCLM_le (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν�
     simpa only [mul_one] using
       mul_le_mul_of_nonneg_left (ContinuousLinearMap.norm_id_le (𝕜 := 𝕜) (E := Lp 𝕜 2 ν₂))
         (norm_nonneg K₁)
+
 /-- Operator-norm bound `‖partialRightCLM ν₁ K₂‖ ≤ ‖K₂‖`. -/
 theorem norm_partialRightCLM_le (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
     ‖partialRightCLM ν₁ K₂‖ ≤ ‖K₂‖ :=
@@ -928,6 +976,7 @@ theorem conj_fubiniIsometry_partialLeftCLM (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp
     change (HilbertTensor.fubiniIsometry 𝕜 ν₁ ν₂).symm
       (partialLeftCLM ν₂ K₁ (HilbertTensor.fubiniIsometry 𝕜 ν₁ ν₂ (HilbertTensor.tmul 𝕜 f g))) = _
     simp
+
 /-- Conjugating `partialRightCLM ν₁ K₂` by `fubiniIsometry` recovers `mapL id K₂`. -/
 theorem conj_fubiniIsometry_partialRightCLM (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
     (HilbertTensor.fubiniIsometry 𝕜 ν₁ ν₂).symm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
@@ -938,6 +987,7 @@ theorem conj_fubiniIsometry_partialRightCLM (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] L
     change (HilbertTensor.fubiniIsometry 𝕜 ν₁ ν₂).symm
       (partialRightCLM ν₁ K₂ (HilbertTensor.fubiniIsometry 𝕜 ν₁ ν₂ (HilbertTensor.tmul 𝕜 f g))) = _
     simp
+
 /-- Conjugating `partialSumCLM K₁ K₂` by `fubiniIsometry` recovers `mapL K₁ id + mapL id K₂`. -/
 theorem conj_fubiniIsometry_partialSumCLM
     (K₁ : Lp 𝕜 2 ν₁ →L[𝕜] Lp 𝕜 2 ν₁) (K₂ : Lp 𝕜 2 ν₂ →L[𝕜] Lp 𝕜 2 ν₂) :
@@ -1098,17 +1148,22 @@ private theorem memLp_liftFst (g : Lp ℂ ∞ ν₁) : MemLp (fun p : Ω₁ × �
   memLp_top_of_bound (Lp.aestronglyMeasurable g).comp_fst ‖g‖
     ((Measure.quasiMeasurePreserving_fst (μ := ν₁) (ν := ν₂)).tendsto_ae.eventually
       (Lp.ae_norm_le_norm_top g))
+
 private theorem memLp_liftSnd (h : Lp ℂ ∞ ν₂) : MemLp (fun p : Ω₁ × Ω₂ ↦ h p.2) ∞ (ν₁.prod ν₂) :=
   memLp_top_of_bound (Lp.aestronglyMeasurable h).comp_snd ‖h‖
     ((Measure.quasiMeasurePreserving_snd (μ := ν₁) (ν := ν₂)).tendsto_ae.eventually
       (Lp.ae_norm_le_norm_top h))
+
 private noncomputable def liftFstLpTop (g : Lp ℂ ∞ ν₁) : Lp ℂ ∞ (ν₁.prod ν₂) :=
   (memLp_liftFst ν₁ ν₂ g).toLp _
+
 private noncomputable def liftSndLpTop (h : Lp ℂ ∞ ν₂) : Lp ℂ ∞ (ν₁.prod ν₂) :=
   (memLp_liftSnd ν₁ ν₂ h).toLp _
+
 private theorem coeFn_liftFstLpTop (g : Lp ℂ ∞ ν₁) :
     (liftFstLpTop ν₁ ν₂ g : Ω₁ × Ω₂ → ℂ) =ᵐ[ν₁.prod ν₂] fun p ↦ g p.1 :=
   (memLp_liftFst ν₁ ν₂ g).coeFn_toLp
+
 private theorem coeFn_liftSndLpTop (h : Lp ℂ ∞ ν₂) :
     (liftSndLpTop ν₁ ν₂ h : Ω₁ × Ω₂ → ℂ) =ᵐ[ν₁.prod ν₂] fun p ↦ h p.2 :=
   (memLp_liftSnd ν₁ ν₂ h).coeFn_toLp
@@ -1119,6 +1174,7 @@ variable [SigmaFinite ν₁] [SigmaFinite ν₂]
 $L^2(\nu_1 \otimes \nu_2; \mathbb{C})$ for $g \in L^\infty(\nu_1; \mathbb{C})$. -/
 def fiberMulLeftCLM (g : Lp ℂ ∞ ν₁) : Lp ℂ 2 (ν₁.prod ν₂) →L[ℂ] Lp ℂ 2 (ν₁.prod ν₂) :=
   partialLeftCLM ν₂ (Lp.multiplicationOperator g)
+
 /-- Definitional unfolding of `fiberMulLeftCLM`. -/
 theorem fiberMulLeftCLM_def (g : Lp ℂ ∞ ν₁) :
     fiberMulLeftCLM ν₁ ν₂ g = partialLeftCLM ν₂ (Lp.multiplicationOperator g) := by rfl
@@ -1127,6 +1183,7 @@ theorem fiberMulLeftCLM_def (g : Lp ℂ ∞ ν₁) :
 $L^2(\nu_1 \otimes \nu_2; \mathbb{C})$ for $h \in L^\infty(\nu_2; \mathbb{C})$. -/
 def fiberMulRightCLM (h : Lp ℂ ∞ ν₂) : Lp ℂ 2 (ν₁.prod ν₂) →L[ℂ] Lp ℂ 2 (ν₁.prod ν₂) :=
   partialRightCLM ν₁ (Lp.multiplicationOperator h)
+
 /-- Definitional unfolding of `fiberMulRightCLM`. -/
 theorem fiberMulRightCLM_def (h : Lp ℂ ∞ ν₂) :
     fiberMulRightCLM ν₁ ν₂ h = partialRightCLM ν₁ (Lp.multiplicationOperator h) := by rfl
@@ -1177,6 +1234,7 @@ theorem fiberMulRightCLM_ae (h : Lp ℂ ∞ ν₂) (F : Lp ℂ 2 (ν₁.prod ν�
     (fiberMulLeftCLM ν₁ ν₂ g).adjoint = fiberMulLeftCLM ν₁ ν₂ (star g) := by
   rw [fiberMulLeftCLM_def, adjoint_partialLeftCLM, Lp.adjoint_multiplicationOperator,
     fiberMulLeftCLM_def]
+
 @[simp, grind =] theorem adjoint_fiberMulRightCLM (h : Lp ℂ ∞ ν₂) :
     (fiberMulRightCLM ν₁ ν₂ h).adjoint = fiberMulRightCLM ν₁ ν₂ (star h) := by
   rw [fiberMulRightCLM_def, adjoint_partialRightCLM, Lp.adjoint_multiplicationOperator,
@@ -1190,6 +1248,7 @@ variable [TopologicalSpace Ω₁] [CompactSpace Ω₁] [TopologicalSpace Ω₂] 
 def channelLeftCLM (k₀ : C(Ω₁ × Ω₂, ℝ)) (K₁ : Lp ℂ 2 ν₁ →L[ℂ] Lp ℂ 2 ν₁) :
     Lp ℂ 2 (ν₁.prod ν₂) →L[ℂ] Lp ℂ 2 (ν₁.prod ν₂) :=
   continuousRealMulCLM (ν₁.prod ν₂) k₀ - partialLeftCLM ν₂ K₁
+
 /-- Definitional unfolding of `channelLeftCLM`. -/
 theorem channelLeftCLM_def (k₀ : C(Ω₁ × Ω₂, ℝ)) (K₁ : Lp ℂ 2 ν₁ →L[ℂ] Lp ℂ 2 ν₁) :
     channelLeftCLM ν₁ ν₂ k₀ K₁ =
@@ -1199,6 +1258,7 @@ theorem channelLeftCLM_def (k₀ : C(Ω₁ × Ω₂, ℝ)) (K₁ : Lp ℂ 2 ν�
 def channelRightCLM (k₀ : C(Ω₁ × Ω₂, ℝ)) (K₂ : Lp ℂ 2 ν₂ →L[ℂ] Lp ℂ 2 ν₂) :
     Lp ℂ 2 (ν₁.prod ν₂) →L[ℂ] Lp ℂ 2 (ν₁.prod ν₂) :=
   continuousRealMulCLM (ν₁.prod ν₂) k₀ - partialRightCLM ν₁ K₂
+
 /-- Definitional unfolding of `channelRightCLM`. -/
 theorem channelRightCLM_def (k₀ : C(Ω₁ × Ω₂, ℝ)) (K₂ : Lp ℂ 2 ν₂ →L[ℂ] Lp ℂ 2 ν₂) :
     channelRightCLM ν₁ ν₂ k₀ K₂ =
@@ -1210,6 +1270,7 @@ def threeParticleModelCLM (k₀ : C(Ω₁ × Ω₂, ℝ))
     (K₁ : Lp ℂ 2 ν₁ →L[ℂ] Lp ℂ 2 ν₁) (K₂ : Lp ℂ 2 ν₂ →L[ℂ] Lp ℂ 2 ν₂) :
     Lp ℂ 2 (ν₁.prod ν₂) →L[ℂ] Lp ℂ 2 (ν₁.prod ν₂) :=
   continuousRealMulCLM (ν₁.prod ν₂) k₀ - partialSumCLM K₁ K₂
+
 /-- Definitional unfolding of `threeParticleModelCLM`. -/
 theorem threeParticleModelCLM_def (k₀ : C(Ω₁ × Ω₂, ℝ))
     (K₁ : Lp ℂ 2 ν₁ →L[ℂ] Lp ℂ 2 ν₁) (K₂ : Lp ℂ 2 ν₂ →L[ℂ] Lp ℂ 2 ν₂) :
@@ -1221,17 +1282,20 @@ theorem commute_continuousRealMulCLM_fiberMulLeftCLM (k₀ : C(Ω₁ × Ω₂, �
     Commute (continuousRealMulCLM (ν₁.prod ν₂) k₀) (fiberMulLeftCLM ν₁ ν₂ g) := by
   rw [continuousRealMulCLM_def, fiberMulLeftCLM_eq_multiplicationOperator]
   exact Lp.commute_multiplicationOperator _ _
+
 /-- `continuousRealMulCLM` commutes with `fiberMulRightCLM`. -/
 theorem commute_continuousRealMulCLM_fiberMulRightCLM (k₀ : C(Ω₁ × Ω₂, ℝ)) (h : Lp ℂ ∞ ν₂) :
     Commute (continuousRealMulCLM (ν₁.prod ν₂) k₀) (fiberMulRightCLM ν₁ ν₂ h) := by
   rw [continuousRealMulCLM_def, fiberMulRightCLM_eq_multiplicationOperator]
   exact Lp.commute_multiplicationOperator _ _
+
 /-- The left channel operator commutes with right fiber multiplications. -/
 theorem commute_channelLeftCLM_fiberMulRightCLM (k₀ : C(Ω₁ × Ω₂, ℝ))
     (K₁ : Lp ℂ 2 ν₁ →L[ℂ] Lp ℂ 2 ν₁) (h : Lp ℂ ∞ ν₂) :
     Commute (channelLeftCLM ν₁ ν₂ k₀ K₁) (fiberMulRightCLM ν₁ ν₂ h) :=
   (commute_continuousRealMulCLM_fiberMulRightCLM ν₁ ν₂ k₀ h).sub_left
     (commute_partialLeftCLM_partialRightCLM K₁ (Lp.multiplicationOperator h))
+
 /-- The right channel operator commutes with left fiber multiplications. -/
 theorem commute_channelRightCLM_fiberMulLeftCLM (k₀ : C(Ω₁ × Ω₂, ℝ))
     (K₂ : Lp ℂ 2 ν₂ →L[ℂ] Lp ℂ 2 ν₂) (g : Lp ℂ ∞ ν₁) :
@@ -1244,11 +1308,13 @@ theorem commute_channelRightCLM_fiberMulLeftCLM (k₀ : C(Ω₁ × Ω₂, ℝ))
     (channelLeftCLM ν₁ ν₂ k₀ K₁).adjoint = channelLeftCLM ν₁ ν₂ k₀ K₁.adjoint := by
   rw [channelLeftCLM_def, map_sub, adjoint_continuousRealMulCLM, adjoint_partialLeftCLM,
     channelLeftCLM_def]
+
 @[simp, grind =] theorem adjoint_channelRightCLM (k₀ : C(Ω₁ × Ω₂, ℝ))
     (K₂ : Lp ℂ 2 ν₂ →L[ℂ] Lp ℂ 2 ν₂) :
     (channelRightCLM ν₁ ν₂ k₀ K₂).adjoint = channelRightCLM ν₁ ν₂ k₀ K₂.adjoint := by
   rw [channelRightCLM_def, map_sub, adjoint_continuousRealMulCLM, adjoint_partialRightCLM,
     channelRightCLM_def]
+
 @[simp, grind =] theorem adjoint_threeParticleModelCLM (k₀ : C(Ω₁ × Ω₂, ℝ))
     (K₁ : Lp ℂ 2 ν₁ →L[ℂ] Lp ℂ 2 ν₁) (K₂ : Lp ℂ 2 ν₂ →L[ℂ] Lp ℂ 2 ν₂) :
     (threeParticleModelCLM ν₁ ν₂ k₀ K₁ K₂).adjoint =
@@ -1259,9 +1325,11 @@ theorem commute_channelRightCLM_fiberMulLeftCLM (k₀ : C(Ω₁ × Ω₂, ℝ))
 theorem isSelfAdjoint_channelLeftCLM (k₀ : C(Ω₁ × Ω₂, ℝ)) {K₁ : Lp ℂ 2 ν₁ →L[ℂ] Lp ℂ 2 ν₁}
     (hK₁ : IsSelfAdjoint K₁) : IsSelfAdjoint (channelLeftCLM ν₁ ν₂ k₀ K₁) := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff', adjoint_channelLeftCLM, hK₁.adjoint_eq]
+
 theorem isSelfAdjoint_channelRightCLM (k₀ : C(Ω₁ × Ω₂, ℝ)) {K₂ : Lp ℂ 2 ν₂ →L[ℂ] Lp ℂ 2 ν₂}
     (hK₂ : IsSelfAdjoint K₂) : IsSelfAdjoint (channelRightCLM ν₁ ν₂ k₀ K₂) := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff', adjoint_channelRightCLM, hK₂.adjoint_eq]
+
 theorem isSelfAdjoint_threeParticleModelCLM (k₀ : C(Ω₁ × Ω₂, ℝ))
     {K₁ : Lp ℂ 2 ν₁ →L[ℂ] Lp ℂ 2 ν₁} {K₂ : Lp ℂ 2 ν₂ →L[ℂ] Lp ℂ 2 ν₂}
     (hK₁ : IsSelfAdjoint K₁) (hK₂ : IsSelfAdjoint K₂) :

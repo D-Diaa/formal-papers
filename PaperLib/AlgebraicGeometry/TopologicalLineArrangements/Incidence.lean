@@ -624,6 +624,7 @@ theorem pointCountOfMultiplicity_ncard_eq_zero_of_not_isPencil {𝒜 : Set (Set 
   rw [pointCountOfMultiplicity_def, hemp, Set.ncard_empty]
 
 private abbrev VertElem (𝒜 : Set (Set X)) := ↥(vertices 𝒜)
+
 private abbrev LineElem (𝒜 : Set (Set X)) := ↥𝒜
 
 private local instance instMembershipVertLine (𝒜 : Set (Set X)) :

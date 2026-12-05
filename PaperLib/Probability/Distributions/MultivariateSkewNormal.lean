@@ -51,15 +51,19 @@ variable {ι : Type*} [DecidableEq ι]
 /-- Diagonal matrix of marginal standard deviations `diag(√(Ω i i))` of `Ω`. -/
 def multivariateSkewNormalScale (Ω : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   Matrix.diagonal fun i ↦ √(Ω i i)
+
 /-- Definitional unfolding of `multivariateSkewNormalScale`. -/
 theorem multivariateSkewNormalScale_def (Ω : Matrix ι ι ℝ) :
     multivariateSkewNormalScale Ω = Matrix.diagonal fun i ↦ √(Ω i i) := by rfl
+
 /-- Diagonal entries of `multivariateSkewNormalScale Ω` equal `√(Ω i i)`. -/
 @[simp] theorem multivariateSkewNormalScale_apply_same (Ω : Matrix ι ι ℝ) (i : ι) :
     multivariateSkewNormalScale Ω i i = √(Ω i i) := by simp [multivariateSkewNormalScale]
+
 /-- Off-diagonal entries of `multivariateSkewNormalScale Ω` vanish. -/
 @[simp] theorem multivariateSkewNormalScale_apply_ne (Ω : Matrix ι ι ℝ) {i j : ι} (h : i ≠ j) :
     multivariateSkewNormalScale Ω i j = 0 := by simp [multivariateSkewNormalScale, h]
+
 /-- When `Ω` has unit diagonal, `multivariateSkewNormalScale Ω` is the identity matrix. -/
 @[simp] theorem multivariateSkewNormalScale_of_diag_one {Ω : Matrix ι ι ℝ} (h : ∀ i, Ω i i = 1) :
     multivariateSkewNormalScale Ω = 1 := by
@@ -76,6 +80,7 @@ private theorem posSemidef_vecMulVec_self (b : ι → ℝ) : (Matrix.vecMulVec b
   rw [sq, Finsupp.sum_mul]; refine Finsupp.sum_congr fun i _ ↦ ?_
   rw [Finsupp.mul_sum]; refine Finsupp.sum_congr fun j _ ↦ ?_
   simp only [Matrix.vecMulVec_apply, star_trivial]; ring
+
 /-- Adding `Matrix.vecMulVec b b` to a positive-definite real matrix preserves `Matrix.PosDef`. -/
 theorem posDef_add_vecMulVec {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.PosDef) (b : ι → ℝ) :
     (Ψ + Matrix.vecMulVec b b).PosDef := hΨ.add_posSemidef (posSemidef_vecMulVec_self b)
@@ -87,58 +92,70 @@ def multivariateSkewNormalPDFReal (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι �
   classical
   exact if Ω.PosDef then 2 * multivariateGaussianPDFReal ξ Ω x *
     cdf (gaussianReal 0 1) ⟪α, (multivariateSkewNormalScale Ω)⁻¹.toEuclideanLin (x - ξ)⟫ else 0
+
 /-- `ℝ≥0∞`-valued probability density function of the multivariate skew-normal distribution. -/
 def multivariateSkewNormalPDF (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι ι ℝ)
     (α x : EuclideanSpace ℝ ι) : ℝ≥0∞ := ENNReal.ofReal (multivariateSkewNormalPDFReal ξ Ω α x)
+
 /-- Borel measure of the multivariate skew-normal distribution on `EuclideanSpace ℝ ι`. -/
 def multivariateSkewNormalMeasure (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι ι ℝ)
     (α : EuclideanSpace ℝ ι) : Measure (EuclideanSpace ℝ ι) :=
   volume.withDensity (multivariateSkewNormalPDF ξ Ω α)
+
 /-- Definitional unfolding of `multivariateSkewNormalPDFReal`. -/
 theorem multivariateSkewNormalPDFReal_def (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι ι ℝ)
     (α x : EuclideanSpace ℝ ι) : multivariateSkewNormalPDFReal ξ Ω α x =
       @ite ℝ Ω.PosDef (Classical.propDecidable _) (2 * multivariateGaussianPDFReal ξ Ω x *
         cdf (gaussianReal 0 1) ⟪α, (multivariateSkewNormalScale Ω)⁻¹.toEuclideanLin (x - ξ)⟫)
       0 := by rfl
+
 /-- Definitional unfolding of `multivariateSkewNormalPDF`. -/
 theorem multivariateSkewNormalPDF_def (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι ι ℝ)
     (α x : EuclideanSpace ℝ ι) : multivariateSkewNormalPDF ξ Ω α x =
       ENNReal.ofReal (multivariateSkewNormalPDFReal ξ Ω α x) := by rfl
+
 /-- Definitional unfolding of `multivariateSkewNormalMeasure`. -/
 theorem multivariateSkewNormalMeasure_def (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι ι ℝ)
     (α : EuclideanSpace ℝ ι) : multivariateSkewNormalMeasure ξ Ω α =
       volume.withDensity (multivariateSkewNormalPDF ξ Ω α) := by rfl
+
 /-- At positive-definite `Ω`, `multivariateSkewNormalPDFReal` unfolds to `2 * φ_Ω * Φ(...)`. -/
 @[simp] theorem multivariateSkewNormalPDFReal_of_posDef {Ω : Matrix ι ι ℝ} (hΩ : Ω.PosDef)
     (ξ α x : EuclideanSpace ℝ ι) :
     multivariateSkewNormalPDFReal ξ Ω α x = 2 * multivariateGaussianPDFReal ξ Ω x *
       cdf (gaussianReal 0 1) ⟪α, (multivariateSkewNormalScale Ω)⁻¹.toEuclideanLin (x - ξ)⟫ := by
   classical exact ite_eq_left_iff.mpr fun h ↦ absurd hΩ h
+
 /-- Outside the positive-definite cone, `multivariateSkewNormalPDFReal` vanishes. -/
 @[simp] theorem multivariateSkewNormalPDFReal_of_not_posDef {Ω : Matrix ι ι ℝ} (hΩ : ¬ Ω.PosDef)
     (ξ α x : EuclideanSpace ℝ ι) : multivariateSkewNormalPDFReal ξ Ω α x = 0 := by
   classical exact ite_eq_right_iff.mpr fun h ↦ absurd h hΩ
+
 /-- At positive-definite `Ω` with unit diagonal, the marginal scale factor simplifies to `1`. -/
 theorem multivariateSkewNormalPDFReal_of_posDef_of_diag_one {Ω : Matrix ι ι ℝ} (hΩ : Ω.PosDef)
     (hdiag : ∀ i, Ω i i = 1) (ξ α x : EuclideanSpace ℝ ι) :
     multivariateSkewNormalPDFReal ξ Ω α x =
       2 * multivariateGaussianPDFReal ξ Ω x * cdf (gaussianReal 0 1) ⟪α, x - ξ⟫ := by
   simp [hΩ, multivariateSkewNormalScale_of_diag_one hdiag]
+
 /-- At positive-definite `Ω`, `multivariateSkewNormalPDF` is the `ENNReal` lift of the density. -/
 @[simp] theorem multivariateSkewNormalPDF_of_posDef {Ω : Matrix ι ι ℝ} (hΩ : Ω.PosDef)
     (ξ α x : EuclideanSpace ℝ ι) :
     multivariateSkewNormalPDF ξ Ω α x = ENNReal.ofReal (2 * multivariateGaussianPDFReal ξ Ω x *
       cdf (gaussianReal 0 1) ⟪α, (multivariateSkewNormalScale Ω)⁻¹.toEuclideanLin (x - ξ)⟫) := by
   rw [multivariateSkewNormalPDF_def, multivariateSkewNormalPDFReal_of_posDef hΩ]
+
 /-- Outside the positive-definite cone, `multivariateSkewNormalPDF` vanishes. -/
 @[simp] theorem multivariateSkewNormalPDF_of_not_posDef {Ω : Matrix ι ι ℝ} (hΩ : ¬ Ω.PosDef)
     (ξ α x : EuclideanSpace ℝ ι) : multivariateSkewNormalPDF ξ Ω α x = 0 := by
   simp [multivariateSkewNormalPDF_def, hΩ]
+
 /-- Outside the positive-definite cone, `multivariateSkewNormalMeasure` is the zero measure. -/
 @[simp] theorem multivariateSkewNormalMeasure_of_not_posDef {Ω : Matrix ι ι ℝ} (hΩ : ¬ Ω.PosDef)
     (ξ α : EuclideanSpace ℝ ι) : multivariateSkewNormalMeasure ξ Ω α = 0 := by
   have h0 := funext (multivariateSkewNormalPDF_of_not_posDef hΩ ξ α)
   simp [multivariateSkewNormalMeasure_def, h0]
+
 /-- The real multivariate skew-normal density is everywhere nonnegative for all parameters. -/
 theorem multivariateSkewNormalPDFReal_nonneg (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι ι ℝ)
     (α x : EuclideanSpace ℝ ι) : 0 ≤ multivariateSkewNormalPDFReal ξ Ω α x := by
@@ -148,6 +165,7 @@ theorem multivariateSkewNormalPDFReal_nonneg (ξ : EuclideanSpace ℝ ι) (Ω : 
       ⟪α, (multivariateSkewNormalScale Ω)⁻¹.toEuclideanLin (x - ξ)⟫
     rw [multivariateSkewNormalPDFReal_of_posDef hΩ]; positivity
   · simp [hΩ]
+
 /-- When `Ω` is positive definite, `multivariateSkewNormalPDFReal ξ Ω α` is strictly positive. -/
 theorem multivariateSkewNormalPDFReal_pos {Ω : Matrix ι ι ℝ} (hΩ : Ω.PosDef)
     (ξ α x : EuclideanSpace ℝ ι) : 0 < multivariateSkewNormalPDFReal ξ Ω α x := by
@@ -155,11 +173,13 @@ theorem multivariateSkewNormalPDFReal_pos {Ω : Matrix ι ι ℝ} (hΩ : Ω.PosD
   have := cdf_gaussianReal_pos 0 one_ne_zero
     ⟪α, (multivariateSkewNormalScale Ω)⁻¹.toEuclideanLin (x - ξ)⟫
   rw [multivariateSkewNormalPDFReal_of_posDef hΩ]; positivity
+
 /-- `ENNReal.toReal` recovers `multivariateSkewNormalPDFReal` from `multivariateSkewNormalPDF`. -/
 @[simp] theorem toReal_multivariateSkewNormalPDF (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι ι ℝ)
     (α x : EuclideanSpace ℝ ι) :
     (multivariateSkewNormalPDF ξ Ω α x).toReal = multivariateSkewNormalPDFReal ξ Ω α x :=
   ENNReal.toReal_ofReal (multivariateSkewNormalPDFReal_nonneg ξ Ω α x)
+
 /-- The real-valued multivariate skew-normal density is Borel measurable. -/
 @[fun_prop] theorem measurable_multivariateSkewNormalPDFReal (ξ : EuclideanSpace ℝ ι)
     (Ω : Matrix ι ι ℝ) (α : EuclideanSpace ℝ ι) :
@@ -172,6 +192,7 @@ theorem multivariateSkewNormalPDFReal_pos {Ω : Matrix ι ι ℝ} (hΩ : Ω.PosD
     exact (measurable_const.mul (measurable_multivariateGaussianPDFReal ξ Ω)).mul
       ((monotone_cdf (gaussianReal 0 1)).measurable.comp hlin.measurable)
   · rw [funext (multivariateSkewNormalPDFReal_of_not_posDef hΩ ξ α)]; exact measurable_const
+
 /-- The `ℝ≥0∞`-valued multivariate skew-normal density is Borel measurable. -/
 @[fun_prop] theorem measurable_multivariateSkewNormalPDF (ξ : EuclideanSpace ℝ ι)
     (Ω : Matrix ι ι ℝ) (α : EuclideanSpace ℝ ι) : Measurable (multivariateSkewNormalPDF ξ Ω α) :=
@@ -183,6 +204,7 @@ private theorem integrable_multivariateGaussianPDFReal_of_posDef {Ω : Matrix ι
   have hwd := multivariateGaussian_eq_withDensity hΩ ξ; rw [multivariateGaussianPDF_def] at hwd
   exact integrable_of_eq_withDensity hwd (measurable_multivariateGaussianPDFReal ξ Ω).aemeasurable
     (Filter.Eventually.of_forall (multivariateGaussianPDFReal_nonneg ξ Ω))
+
 private theorem integral_multivariateGaussianPDFReal_of_posDef {Ω : Matrix ι ι ℝ}
     (hΩ : Ω.PosDef) (ξ : EuclideanSpace ℝ ι) : ∫ x, multivariateGaussianPDFReal ξ Ω x = 1 := by
   have h := measureReal_withDensity_ofReal
@@ -190,6 +212,7 @@ private theorem integral_multivariateGaussianPDFReal_of_posDef {Ω : Matrix ι �
     (integrable_multivariateGaussianPDFReal_of_posDef hΩ ξ).aemeasurable.restrict
   rw [Measure.restrict_univ, ← multivariateGaussianPDF_def,
     ← multivariateGaussian_eq_withDensity hΩ ξ, probReal_univ] at h; exact h.symm
+
 /-- `multivariateSkewNormalPDFReal ξ Ω α` is Lebesgue integrable on `EuclideanSpace ℝ ι`. -/
 theorem integrable_multivariateSkewNormalPDFReal (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι ι ℝ)
     (α : EuclideanSpace ℝ ι) : Integrable (multivariateSkewNormalPDFReal ξ Ω α) := by
@@ -202,6 +225,7 @@ theorem integrable_multivariateSkewNormalPDFReal (ξ : EuclideanSpace ℝ ι) (�
     exact mul_le_of_le_one_right
       (mul_nonneg zero_le_two (multivariateGaussianPDFReal_nonneg ξ Ω x)) (cdf_le_one _ _)
   · rw [funext (multivariateSkewNormalPDFReal_of_not_posDef hΩ ξ α)]; exact integrable_zero _ _ _
+
 /-- For positive-definite `Ω`, `multivariateSkewNormalPDFReal ξ Ω α` integrates to `1`. -/
 theorem integral_multivariateSkewNormalPDFReal {Ω : Matrix ι ι ℝ} (hΩ : Ω.PosDef)
     (ξ α : EuclideanSpace ℝ ι) : ∫ x, multivariateSkewNormalPDFReal ξ Ω α x = 1 := by
@@ -219,6 +243,7 @@ theorem integral_multivariateSkewNormalPDFReal {Ω : Matrix ι ι ℝ} (hΩ : Ω
         rw [← integral_add hg hg.comp_neg]; simp_rw [hsum]; exact integral_const_mul 2 _
       _ = 2 := by rw [integral_multivariateGaussianPDFReal_of_posDef hΩ 0, mul_one]
   linarith
+
 /-- Evaluation of `multivariateSkewNormalMeasure` on a measurable set via the real density. -/
 theorem multivariateSkewNormalMeasure_apply (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι ι ℝ)
     (α : EuclideanSpace ℝ ι) {A : Set (EuclideanSpace ℝ ι)} (hA : MeasurableSet A) :
@@ -228,34 +253,40 @@ theorem multivariateSkewNormalMeasure_apply (ξ : EuclideanSpace ℝ ι) (Ω : M
   exact (ofReal_integral_eq_lintegral_ofReal
     (integrable_multivariateSkewNormalPDFReal ξ Ω α).integrableOn
     (Filter.Eventually.of_forall (multivariateSkewNormalPDFReal_nonneg ξ Ω α))).symm
+
 /-- For positive-definite `Ω`, `multivariateSkewNormalMeasure ξ Ω α` is a probability measure. -/
 theorem isProbabilityMeasure_multivariateSkewNormalMeasure {Ω : Matrix ι ι ℝ} (hΩ : Ω.PosDef)
     (ξ α : EuclideanSpace ℝ ι) : IsProbabilityMeasure (multivariateSkewNormalMeasure ξ Ω α) :=
   ⟨by rw [multivariateSkewNormalMeasure_apply ξ Ω α MeasurableSet.univ, Measure.restrict_univ,
     integral_multivariateSkewNormalPDFReal hΩ ξ α, ENNReal.ofReal_one]⟩
+
 /-- A random vector with law `multivariateSkewNormalMeasure ξ Ω α` has a Lebesgue density. -/
 theorem hasPDF_of_hasLaw_multivariateSkewNormalMeasure {Ω₀ : Type*} [MeasurableSpace Ω₀]
     {P : Measure Ω₀} {X : Ω₀ → EuclideanSpace ℝ ι} {ξ : EuclideanSpace ℝ ι} {Ω : Matrix ι ι ℝ}
     {α : EuclideanSpace ℝ ι} (hX : HasLaw X (multivariateSkewNormalMeasure ξ Ω α) P) :
     HasPDF X P :=
   hasPDF_of_hasLaw_withDensity (measurable_multivariateSkewNormalPDF ξ Ω α).aemeasurable hX
+
 /-- If `X` has law `multivariateSkewNormalMeasure ξ Ω α`, its `pdf` is the skew-normal density. -/
 theorem pdf_eq_multivariateSkewNormalPDF_of_hasLaw {Ω₀ : Type*} [MeasurableSpace Ω₀]
     {P : Measure Ω₀} {X : Ω₀ → EuclideanSpace ℝ ι} {ξ : EuclideanSpace ℝ ι} {Ω : Matrix ι ι ℝ}
     {α : EuclideanSpace ℝ ι} (hX : HasLaw X (multivariateSkewNormalMeasure ξ Ω α) P) :
     pdf X P =ᵐ[volume] multivariateSkewNormalPDF ξ Ω α :=
   pdf_eq_of_hasLaw_withDensity (measurable_multivariateSkewNormalPDF ξ Ω α).aemeasurable hX
+
 /-- Radon–Nikodym derivative of `multivariateSkewNormalMeasure ξ Ω α` against Lebesgue measure. -/
 theorem rnDeriv_multivariateSkewNormalMeasure (ξ : EuclideanSpace ℝ ι) (Ω : Matrix ι ι ℝ)
     (α : EuclideanSpace ℝ ι) : (multivariateSkewNormalMeasure ξ Ω α).rnDeriv volume =ᵐ[volume]
       multivariateSkewNormalPDF ξ Ω α :=
   Measure.rnDeriv_withDensity volume (measurable_multivariateSkewNormalPDF ξ Ω α)
+
 /-- At zero slant (`α = 0`) and positive-definite `Ω`, the density equals `φ_{ξ, Ω}`. -/
 theorem multivariateSkewNormalPDFReal_zero_shape {Ω : Matrix ι ι ℝ} (hΩ : Ω.PosDef)
     (ξ x : EuclideanSpace ℝ ι) :
     multivariateSkewNormalPDFReal ξ Ω 0 x = multivariateGaussianPDFReal ξ Ω x := by
   rw [multivariateSkewNormalPDFReal_of_posDef hΩ, inner_zero_left,
     cdf_gaussianReal_self 0 one_ne_zero]; ring
+
 /-- At `α = 0` and positive-definite `Ω`, the measure equals `multivariateGaussian ξ Ω`. -/
 theorem multivariateSkewNormalMeasure_zero_shape {Ω : Matrix ι ι ℝ} (hΩ : Ω.PosDef)
     (ξ : EuclideanSpace ℝ ι) :
@@ -270,18 +301,22 @@ theorem multivariateSkewNormalMeasure_zero_shape {Ω : Matrix ι ι ℝ} (hΩ : 
 private theorem inner_toEuclideanLin_symm {S : Matrix ι ι ℝ} (hS : S.IsHermitian)
     (x y : EuclideanSpace ℝ ι) : ⟪S.toEuclideanLin x, y⟫ = ⟪x, S.toEuclideanLin y⟫ := by
   rw [← LinearMap.adjoint_inner_right, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hS.eq]
+
 private theorem inner_inv_posDef_nonneg {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.PosDef)
     (b : EuclideanSpace ℝ ι) : 0 ≤ ⟪b, Ψ⁻¹.toEuclideanLin b⟫ := by
   simpa [PiLp.inner_apply, Matrix.toLpLin_apply, dotProduct, mul_comm] using
     hΨ.inv.posSemidef.dotProduct_mulVec_nonneg b.ofLp
+
 private theorem one_add_inner_inv_pos {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.PosDef)
     (b : EuclideanSpace ℝ ι) : 0 < 1 + ⟪b, Ψ⁻¹.toEuclideanLin b⟫ :=
   add_pos_of_pos_of_nonneg zero_lt_one (inner_inv_posDef_nonneg hΨ b)
+
 private theorem toEuclideanLin_vecMulVec (u v x : EuclideanSpace ℝ ι) :
     (Matrix.vecMulVec u.ofLp v.ofLp).toEuclideanLin x = ⟪v, x⟫ • u := by
   ext i; simp only [Matrix.toLpLin_apply, Matrix.vecMulVec_apply, Matrix.mulVec, dotProduct,
     PiLp.inner_apply, PiLp.smul_apply, smul_eq_mul, RCLike.inner_apply, RCLike.conj_to_real]
   rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun j _ ↦ by ring
+
 private theorem toEuclideanLin_mul_inv {A : Matrix ι ι ℝ} (hA : 0 < A.det)
     (x : EuclideanSpace ℝ ι) : A.toEuclideanLin (A⁻¹.toEuclideanLin x) = x := by
   have hmul : A * A⁻¹ = 1 := Matrix.mul_nonsing_inv A (isUnit_iff_ne_zero.mpr hA.ne')
@@ -310,6 +345,7 @@ theorem inv_add_vecMulVec_posDef {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.PosDef) (b : 
     toEuclideanLin_vecMulVec, inner_sub_right, inner_smul_right, hbu]
   simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   rw [show ⟪b, u⟫ = κ - 1 by simp [κ]]; field_simp [hκ]; ring
+
 /-- Action of `(Ψ + b bᵀ)⁻¹` on the update vector `b`. -/
 theorem toEuclideanLin_inv_add_vecMulVec_self {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.PosDef)
     (b : EuclideanSpace ℝ ι) : (Ψ + Matrix.vecMulVec b.ofLp b.ofLp)⁻¹.toEuclideanLin b =
@@ -321,6 +357,7 @@ theorem toEuclideanLin_inv_add_vecMulVec_self {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.
     map_smul Matrix.toEuclideanLin, LinearMap.sub_apply, LinearMap.smul_apply,
     toEuclideanLin_vecMulVec, smul_smul, show ⟪u, b⟫ = κ - 1 by rw [real_inner_comm]; simp [κ, u]]
   ext i; simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]; field_simp [hκ]; ring
+
 /-- Complement identity `1 - ⟪b, (Ψ + b bᵀ)⁻¹ b⟫ = (1 + ⟪b, Ψ⁻¹ b⟫)⁻¹`. -/
 theorem one_sub_inner_inv_add_vecMulVec {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.PosDef)
     (b : EuclideanSpace ℝ ι) : 1 - ⟪b, (Ψ + Matrix.vecMulVec b.ofLp b.ofLp)⁻¹.toEuclideanLin b⟫ =
@@ -328,10 +365,12 @@ theorem one_sub_inner_inv_add_vecMulVec {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.PosDef
   set κ : ℝ := 1 + ⟪b, Ψ⁻¹.toEuclideanLin b⟫; have hκ : κ ≠ 0 := (one_add_inner_inv_pos hΨ b).ne'
   rw [toEuclideanLin_inv_add_vecMulVec_self hΨ b, inner_smul_right,
     show ⟪b, Ψ⁻¹.toEuclideanLin b⟫ = κ - 1 by simp [κ]]; field_simp [hκ]; ring
+
 /-- For positive-definite `Ψ`, the quadratic form `⟪b, (Ψ + b bᵀ)⁻¹ b⟫` is strictly below `1`. -/
 theorem inner_inv_add_vecMulVec_lt_one {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.PosDef)
     (b : EuclideanSpace ℝ ι) : ⟪b, (Ψ + Matrix.vecMulVec b.ofLp b.ofLp)⁻¹.toEuclideanLin b⟫ < 1 :=
   by linarith [inv_pos.mpr (one_add_inner_inv_pos hΨ b), one_sub_inner_inv_add_vecMulVec hΨ b]
+
 /-- **Matrix determinant lemma**: `det(Ψ + b bᵀ) = det(Ψ) * (1 + ⟪b, Ψ⁻¹ b⟫)`. -/
 theorem det_add_vecMulVec_posDef {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.PosDef) (b : EuclideanSpace ℝ ι) :
     (Ψ + Matrix.vecMulVec b.ofLp b.ofLp).det = Ψ.det * (1 + ⟪b, Ψ⁻¹.toEuclideanLin b⟫) := by
@@ -358,6 +397,7 @@ private theorem inner_scale_toEuclideanLin_inv_scale {Ω : Matrix ι ι ℝ} (h�
     rw [multivariateSkewNormalScale_def, Matrix.det_diagonal]
     exact Finset.prod_pos fun i _ ↦ Real.sqrt_pos.mpr hΩ.diag_pos
   rw [inner_toEuclideanLin_symm hsymm, toEuclideanLin_mul_inv hdet w]
+
 private theorem gaussianPDFReal_mul_multivariateGaussianPDFReal_abs {Ψ : Matrix ι ι ℝ}
     (hΨ : Ψ.PosDef) (ξ b x : EuclideanSpace ℝ ι) (z : ℝ) :
     gaussianPDFReal 0 1 z * multivariateGaussianPDFReal (ξ + |z| • b) Ψ x =
@@ -408,6 +448,7 @@ private theorem gaussianPDFReal_mul_multivariateGaussianPDFReal_abs {Ψ : Matrix
     sub_zero, show x - ξ = w from rfl]
   rw [hsqrt_mul, hdet, mul_mul_mul_comm, mul_mul_mul_comm _ (Real.exp _), ← Real.exp_add,
     ← Real.exp_add, hexp_eq]; ring
+
 private theorem lintegral_gaussianPDF_mul_multivariateGaussianPDF_abs {Ψ : Matrix ι ι ℝ}
     (hΨ : Ψ.PosDef) (ξ b x : EuclideanSpace ℝ ι) :
     ∫⁻ z, gaussianPDF 0 1 z * multivariateGaussianPDF (ξ + |z| • b) Ψ x =
@@ -447,6 +488,7 @@ private theorem lintegral_gaussianPDF_mul_multivariateGaussianPDF_abs {Ψ : Matr
       div_eq_inv_mul]
   rw [show (vnn : ℝ) = v from rfl, hinner, show Ψ + Matrix.vecMulVec b.ofLp b.ofLp = Ω from rfl]
   ring
+
 /-- **Azzalini's half-normal additive convolution theorem** (measure pushforward form). -/
 theorem map_foldedNormal_prod_multivariateGaussian_eq_multivariateSkewNormalMeasure
     {Ψ : Matrix ι ι ℝ} (hΨ : Ψ.PosDef) (ξ b : EuclideanSpace ℝ ι) :
@@ -493,6 +535,7 @@ theorem map_foldedNormal_prod_multivariateGaussian_eq_multivariateSkewNormalMeas
     (((measurable_gaussianPDF 0 1).comp measurable_fst).mul hmeas_joint).aemeasurable]
   exact setLIntegral_congr_fun hA fun x _ ↦
     lintegral_gaussianPDF_mul_multivariateGaussianPDF_abs hΨ ξ b x
+
 /-- **Azzalini's half-normal convolution theorem** for independent random variables. -/
 theorem hasLaw_multivariateSkewNormalMeasure_of_indepFun {Ω₀ : Type*} [MeasurableSpace Ω₀]
     {P : Measure Ω₀} {X₂ : Ω₀ → ℝ} {U : Ω₀ → EuclideanSpace ℝ ι} {Ψ : Matrix ι ι ℝ}
@@ -507,6 +550,7 @@ theorem hasLaw_multivariateSkewNormalMeasure_of_indepFun {Ω₀ : Type*} [Measur
   (HasLaw.mk (by fun_prop)
     (map_foldedNormal_prod_multivariateGaussian_eq_multivariateSkewNormalMeasure hΨ ξ b)).fun_comp
     (hindep.hasLaw_prod hX₂ hU)
+
 /-- **Unit-diagonal specialization** of Azzalini's half-normal convolution theorem. -/
 theorem hasLaw_multivariateSkewNormalMeasure_of_indepFun_of_diag_one {Ω₀ : Type*}
     [MeasurableSpace Ω₀] {P : Measure Ω₀} {X₂ : Ω₀ → ℝ} {U : Ω₀ → EuclideanSpace ℝ ι}
@@ -573,6 +617,7 @@ theorem multivariateSkewNormalMeasure_fin_two_witness :
   have hfun_eq := MeasureTheory.continuous_eq_of_withDensity_ofReal_eq hcont_sn hcont_g
     (multivariateSkewNormalPDFReal_nonneg 0 Ω α) (multivariateGaussianPDFReal_nonneg 0 Ω) heq
   linarith [congrFun hfun_eq e₀, congrFun hfun_eq (-e₀), hg_even e₀]
+
 /-- Boundary sharpness on `Fin 2`: `0` is not positive definite and yields the zero measure. -/
 theorem multivariateSkewNormalMeasure_fin_two_zero_sharpness (ξ α : EuclideanSpace ℝ (Fin 2)) :
     ¬ (0 : Matrix (Fin 2) (Fin 2) ℝ).PosDef ∧ multivariateSkewNormalMeasure ξ 0 α = 0 ∧

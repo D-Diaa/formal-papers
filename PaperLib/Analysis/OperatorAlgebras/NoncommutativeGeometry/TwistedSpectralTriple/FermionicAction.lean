@@ -77,24 +77,30 @@ private theorem inner_conj_smul_left (J : H ≃ₗᵢ⋆[ℂ] H) (c : ℂ) (x v 
 
 /-- The untwisted fermionic bilinear pairing `⟪J x, D y⟫_ℂ` of a bounded operator `D`. -/
 def fermionicBilin (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) (x y : H) : ℂ := ⟪J x, D y⟫_ℂ
+
 /-- Definitional formula for `fermionicBilin`. -/
 theorem fermionicBilin_def (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) (x y : H) :
     fermionicBilin J D x y = ⟪J x, D y⟫_ℂ := by rfl
+
 /-- Evaluation formula `fermionicBilin J D x y = ⟪J x, D y⟫_ℂ`. -/
 @[simp, grind =] theorem fermionicBilin_apply (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) (x y : H) :
     fermionicBilin J D x y = ⟪J x, D y⟫_ℂ := by rfl
+
 /-- Left additivity of `fermionicBilin`. -/
 theorem fermionicBilin_add_left (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) (x₁ x₂ y : H) :
     fermionicBilin J D (x₁ + x₂) y = fermionicBilin J D x₁ y + fermionicBilin J D x₂ y := by
   simp [inner_add_left]
+
 /-- Complex linearity of `fermionicBilin` in its first argument. -/
 theorem fermionicBilin_smul_left (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) (c : ℂ) (x y : H) :
     fermionicBilin J D (c • x) y = c * fermionicBilin J D x y :=
   inner_conj_smul_left J c x (D y)
+
 /-- Right additivity of `fermionicBilin`. -/
 theorem fermionicBilin_add_right (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) (x y₁ y₂ : H) :
     fermionicBilin J D x (y₁ + y₂) = fermionicBilin J D x y₁ + fermionicBilin J D x y₂ := by
   simp [inner_add_right]
+
 /-- Complex linearity of `fermionicBilin` in its second argument. -/
 theorem fermionicBilin_smul_right (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) (c : ℂ) (x y : H) :
     fermionicBilin J D x (c • y) = c * fermionicBilin J D x y := by
@@ -108,9 +114,11 @@ def fermionicBilinForm (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) : H →�
       map_smul' := fun c ↦ fermionicBilin_smul_right J D c x }
   map_add' x₁ x₂ := by ext y; exact fermionicBilin_add_left J D x₁ x₂ y
   map_smul' c x := by ext y; exact fermionicBilin_smul_left J D c x y
+
 /-- Definitional formula for `fermionicBilinForm`. -/
 theorem fermionicBilinForm_def (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) (x y : H) :
     fermionicBilinForm J D x y = fermionicBilin J D x y := by rfl
+
 /-- Evaluation formula `fermionicBilinForm J D x y = ⟪J x, D y⟫_ℂ`. -/
 @[simp, grind =] theorem fermionicBilinForm_apply (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H)
     (x y : H) : fermionicBilinForm J D x y = ⟪J x, D y⟫_ℂ := by rfl
@@ -118,36 +126,45 @@ theorem fermionicBilinForm_def (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) (
 /-- The twisted fermionic bilinear pairing `⟪J x, R (D y)⟫_ℂ` induced by `R : H →L[ℂ] H`. -/
 def twistedFermionicBilin (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H) (x y : H) : ℂ :=
   ⟪J x, R (D y)⟫_ℂ
+
 /-- Definitional formula for `twistedFermionicBilin`. -/
 theorem twistedFermionicBilin_def (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H) (x y : H) :
     twistedFermionicBilin J R D x y = ⟪J x, R (D y)⟫_ℂ := by rfl
+
 /-- Evaluation formula `twistedFermionicBilin J R D x y = ⟪J x, R (D y)⟫_ℂ`. -/
 @[simp, grind =] theorem twistedFermionicBilin_apply (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H)
     (x y : H) : twistedFermionicBilin J R D x y = ⟪J x, R (D y)⟫_ℂ := by rfl
+
 /-- Expression of `twistedFermionicBilin` in terms of `kreinInner R`. -/
 theorem twistedFermionicBilin_eq_kreinInner (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H) (x y : H) :
     twistedFermionicBilin J R D x y = kreinInner R (J x) (D y) := by
   rw [twistedFermionicBilin_apply, kreinInner_apply]
+
 /-- Expression of `twistedFermionicBilin` as `fermionicBilin J (R * D)`. -/
 theorem twistedFermionicBilin_eq_fermionicBilin (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H) (x y : H) :
     twistedFermionicBilin J R D x y = fermionicBilin J (R * D) x y := by rfl
+
 /-- When `R = 1`, `twistedFermionicBilin` reduces to `fermionicBilin`. -/
 theorem twistedFermionicBilin_one (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →L[ℂ] H) (x y : H) :
     twistedFermionicBilin J 1 D x y = fermionicBilin J D x y := by simp
+
 /-- Left additivity of `twistedFermionicBilin`. -/
 theorem twistedFermionicBilin_add_left (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H) (x₁ x₂ y : H) :
     twistedFermionicBilin J R D (x₁ + x₂) y =
       twistedFermionicBilin J R D x₁ y + twistedFermionicBilin J R D x₂ y := by
   simp [inner_add_left]
+
 /-- Complex linearity of `twistedFermionicBilin` in its first argument. -/
 theorem twistedFermionicBilin_smul_left (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H) (c : ℂ) (x y : H) :
     twistedFermionicBilin J R D (c • x) y = c * twistedFermionicBilin J R D x y :=
   inner_conj_smul_left J c x (R (D y))
+
 /-- Right additivity of `twistedFermionicBilin`. -/
 theorem twistedFermionicBilin_add_right (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H) (x y₁ y₂ : H) :
     twistedFermionicBilin J R D x (y₁ + y₂) =
       twistedFermionicBilin J R D x y₁ + twistedFermionicBilin J R D x y₂ := by
   simp [inner_add_right]
+
 /-- Complex linearity of `twistedFermionicBilin` in its second argument. -/
 theorem twistedFermionicBilin_smul_right (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H) (c : ℂ) (x y : H) :
     twistedFermionicBilin J R D x (c • y) = c * twistedFermionicBilin J R D x y := by
@@ -161,9 +178,11 @@ def twistedFermionicBilinForm (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H) 
       map_smul' := fun c ↦ twistedFermionicBilin_smul_right J R D c x }
   map_add' x₁ x₂ := by ext y; exact twistedFermionicBilin_add_left J R D x₁ x₂ y
   map_smul' c x := by ext y; exact twistedFermionicBilin_smul_left J R D c x y
+
 /-- Definitional formula for `twistedFermionicBilinForm`. -/
 theorem twistedFermionicBilinForm_def (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H) (x y : H) :
     twistedFermionicBilinForm J R D x y = twistedFermionicBilin J R D x y := by rfl
+
 /-- Evaluation formula `twistedFermionicBilinForm J R D x y = ⟪J x, R (D y)⟫_ℂ`. -/
 @[simp, grind =] theorem twistedFermionicBilinForm_apply (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[ℂ] H)
     (x y : H) : twistedFermionicBilinForm J R D x y = ⟪J x, R (D y)⟫_ℂ := by rfl
@@ -172,29 +191,35 @@ theorem twistedFermionicBilinForm_def (J : H ≃ₗᵢ⋆[ℂ] H) (R D : H →L[
 operator `D : H →ₗ.[ℂ] H`. -/
 def domainFermionicBilin (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →ₗ.[ℂ] H) (x y : D.domain) : ℂ :=
   ⟪J (x : H), D y⟫_ℂ
+
 /-- Definitional formula for `domainFermionicBilin`. -/
 theorem domainFermionicBilin_def (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →ₗ.[ℂ] H) (x y : D.domain) :
     domainFermionicBilin J D x y = ⟪J (x : H), D y⟫_ℂ := by rfl
+
 /-- Evaluation formula `domainFermionicBilin J D x y = ⟪J (x : H), D y⟫_ℂ`. -/
 @[simp, grind =] theorem domainFermionicBilin_apply (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →ₗ.[ℂ] H)
     (x y : D.domain) : domainFermionicBilin J D x y = ⟪J (x : H), D y⟫_ℂ := by rfl
+
 /-- Left additivity of `domainFermionicBilin`. -/
 theorem domainFermionicBilin_add_left (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →ₗ.[ℂ] H)
     (x₁ x₂ y : D.domain) :
     domainFermionicBilin J D (x₁ + x₂) y =
       domainFermionicBilin J D x₁ y + domainFermionicBilin J D x₂ y := by
   simp [inner_add_left]
+
 /-- Complex linearity of `domainFermionicBilin` in its first argument. -/
 theorem domainFermionicBilin_smul_left (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →ₗ.[ℂ] H) (c : ℂ)
     (x y : D.domain) :
     domainFermionicBilin J D (c • x) y = c * domainFermionicBilin J D x y :=
   inner_conj_smul_left J c (x : H) (D y)
+
 /-- Right additivity of `domainFermionicBilin`. -/
 theorem domainFermionicBilin_add_right (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →ₗ.[ℂ] H)
     (x y₁ y₂ : D.domain) :
     domainFermionicBilin J D x (y₁ + y₂) =
       domainFermionicBilin J D x y₁ + domainFermionicBilin J D x y₂ := by
   simp [D.map_add, inner_add_right]
+
 /-- Complex linearity of `domainFermionicBilin` in its second argument. -/
 theorem domainFermionicBilin_smul_right (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →ₗ.[ℂ] H) (c : ℂ)
     (x y : D.domain) :
@@ -210,9 +235,11 @@ def domainFermionicBilinForm (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →ₗ.[ℂ] H) 
       map_smul' := fun c ↦ domainFermionicBilin_smul_right J D c x }
   map_add' x₁ x₂ := by ext y; exact domainFermionicBilin_add_left J D x₁ x₂ y
   map_smul' c x := by ext y; exact domainFermionicBilin_smul_left J D c x y
+
 /-- Evaluation formula for `domainFermionicBilinForm`. -/
 @[simp, grind =] theorem domainFermionicBilinForm_apply (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →ₗ.[ℂ] H)
     (x y : D.domain) : domainFermionicBilinForm J D x y = ⟪J (x : H), D y⟫_ℂ := by rfl
+
 /-- Reduction of `domainFermionicBilin` on `(D₀ : H →ₗ[ℂ] H).toPMap ⊤` to `fermionicBilin`. -/
 theorem domainFermionicBilin_toPMap_top (J : H ≃ₗᵢ⋆[ℂ] H) (D₀ : H →L[ℂ] H)
     (x y : ((D₀ : H →ₗ[ℂ] H).toPMap ⊤).domain) :
@@ -224,40 +251,48 @@ operator `D : H →ₗ.[ℂ] H` and bounded operator `R : H →L[ℂ] H`. -/
 def domainTwistedFermionicBilin (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H) (D : H →ₗ.[ℂ] H)
     (x y : D.domain) : ℂ :=
   ⟪J (x : H), R (D y)⟫_ℂ
+
 /-- Definitional formula for `domainTwistedFermionicBilin`. -/
 theorem domainTwistedFermionicBilin_def (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H) (D : H →ₗ.[ℂ] H)
     (x y : D.domain) : domainTwistedFermionicBilin J R D x y = ⟪J (x : H), R (D y)⟫_ℂ := by
   rfl
+
 /-- Evaluation formula `domainTwistedFermionicBilin J R D x y = ⟪J (x : H), R (D y)⟫_ℂ`. -/
 @[simp, grind =] theorem domainTwistedFermionicBilin_apply (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H)
     (D : H →ₗ.[ℂ] H) (x y : D.domain) :
     domainTwistedFermionicBilin J R D x y = ⟪J (x : H), R (D y)⟫_ℂ := by rfl
+
 /-- Expression of `domainTwistedFermionicBilin` via `kreinInner R`. -/
 theorem domainTwistedFermionicBilin_eq_kreinInner (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H)
     (D : H →ₗ.[ℂ] H) (x y : D.domain) :
     domainTwistedFermionicBilin J R D x y = kreinInner R (J (x : H)) (D y) := by
   rw [domainTwistedFermionicBilin_apply, kreinInner_apply]
+
 /-- When `R = 1`, `domainTwistedFermionicBilin` reduces to `domainFermionicBilin`. -/
 theorem domainTwistedFermionicBilin_one (J : H ≃ₗᵢ⋆[ℂ] H) (D : H →ₗ.[ℂ] H)
     (x y : D.domain) : domainTwistedFermionicBilin J 1 D x y = domainFermionicBilin J D x y := by
   simp
+
 /-- Left additivity of `domainTwistedFermionicBilin`. -/
 theorem domainTwistedFermionicBilin_add_left (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H)
     (D : H →ₗ.[ℂ] H) (x₁ x₂ y : D.domain) :
     domainTwistedFermionicBilin J R D (x₁ + x₂) y =
       domainTwistedFermionicBilin J R D x₁ y + domainTwistedFermionicBilin J R D x₂ y := by
   simp [inner_add_left]
+
 /-- Complex linearity of `domainTwistedFermionicBilin` in its first argument. -/
 theorem domainTwistedFermionicBilin_smul_left (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H)
     (D : H →ₗ.[ℂ] H) (c : ℂ) (x y : D.domain) :
     domainTwistedFermionicBilin J R D (c • x) y = c * domainTwistedFermionicBilin J R D x y :=
   inner_conj_smul_left J c (x : H) (R (D y))
+
 /-- Right additivity of `domainTwistedFermionicBilin`. -/
 theorem domainTwistedFermionicBilin_add_right (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H)
     (D : H →ₗ.[ℂ] H) (x y₁ y₂ : D.domain) :
     domainTwistedFermionicBilin J R D x (y₁ + y₂) =
       domainTwistedFermionicBilin J R D x y₁ + domainTwistedFermionicBilin J R D x y₂ := by
   simp [D.map_add, inner_add_right]
+
 /-- Complex linearity of `domainTwistedFermionicBilin` in its second argument. -/
 theorem domainTwistedFermionicBilin_smul_right (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H)
     (D : H →ₗ.[ℂ] H) (c : ℂ) (x y : D.domain) :
@@ -273,10 +308,12 @@ def domainTwistedFermionicBilinForm (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ]
       map_smul' := fun c ↦ domainTwistedFermionicBilin_smul_right J R D c x }
   map_add' x₁ x₂ := by ext y; exact domainTwistedFermionicBilin_add_left J R D x₁ x₂ y
   map_smul' c x := by ext y; exact domainTwistedFermionicBilin_smul_left J R D c x y
+
 /-- Evaluation formula for `domainTwistedFermionicBilinForm`. -/
 @[simp, grind =] theorem domainTwistedFermionicBilinForm_apply (J : H ≃ₗᵢ⋆[ℂ] H)
     (R : H →L[ℂ] H) (D : H →ₗ.[ℂ] H) (x y : D.domain) :
     domainTwistedFermionicBilinForm J R D x y = ⟪J (x : H), R (D y)⟫_ℂ := by rfl
+
 /-- Reduction of `domainTwistedFermionicBilin` on `(D₀ : H →ₗ[ℂ] H).toPMap ⊤` to
 `twistedFermionicBilin`. -/
 theorem domainTwistedFermionicBilin_toPMap_top (J : H ≃ₗᵢ⋆[ℂ] H) (R D₀ : H →L[ℂ] H)
@@ -290,11 +327,13 @@ theorem domainTwistedFermionicBilin_toPMap_top (J : H ≃ₗᵢ⋆[ℂ] H) (R D�
 def fixedTwistedFermionicBilin (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H) (D : H →ₗ.[ℂ] H)
     (x y : ↥(D.domain ⊓ fixedSubspace R)) : ℂ :=
   domainTwistedFermionicBilin J R D ⟨x.1, x.2.1⟩ ⟨y.1, y.2.1⟩
+
 /-- Definitional formula for `fixedTwistedFermionicBilin`. -/
 theorem fixedTwistedFermionicBilin_def (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H) (D : H →ₗ.[ℂ] H)
     (x y : ↥(D.domain ⊓ fixedSubspace R)) :
     fixedTwistedFermionicBilin J R D x y =
       domainTwistedFermionicBilin J R D ⟨x.1, x.2.1⟩ ⟨y.1, y.2.1⟩ := by rfl
+
 /-- Evaluation formula for `fixedTwistedFermionicBilin`. -/
 @[simp, grind =] theorem fixedTwistedFermionicBilin_apply (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H)
     (D : H →ₗ.[ℂ] H) (x y : ↥(D.domain ⊓ fixedSubspace R)) :
@@ -306,6 +345,7 @@ def fixedTwistedFermionicBilinForm (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] 
     ↥(D.domain ⊓ fixedSubspace R) →ₗ[ℂ] ↥(D.domain ⊓ fixedSubspace R) →ₗ[ℂ] ℂ :=
   (domainTwistedFermionicBilinForm J R D).compl₁₂
     (Submodule.inclusion inf_le_left) (Submodule.inclusion inf_le_left)
+
 /-- Evaluation formula for `fixedTwistedFermionicBilinForm`. -/
 @[simp, grind =] theorem fixedTwistedFermionicBilinForm_apply (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] H)
     (D : H →ₗ.[ℂ] H) (x y : ↥(D.domain ⊓ fixedSubspace R)) :
@@ -316,6 +356,7 @@ def fixedTwistedFermionicBilinForm (J : H ≃ₗᵢ⋆[ℂ] H) (R : H →L[ℂ] 
 def chiralFermionicBilinForm (J : H ≃ₗᵢ⋆[ℂ] H) (Γ D : H →L[ℂ] H) :
     fixedSubspace Γ →ₗ[ℂ] fixedSubspace Γ →ₗ[ℂ] ℂ :=
   (fermionicBilinForm J D).domRestrict₁₂ (fixedSubspace Γ) (fixedSubspace Γ)
+
 /-- Evaluation formula for `chiralFermionicBilinForm`. -/
 @[simp, grind =] theorem chiralFermionicBilinForm_apply (J : H ≃ₗᵢ⋆[ℂ] H) (Γ D : H →L[ℂ] H)
     (x y : fixedSubspace Γ) :
@@ -327,6 +368,7 @@ def domainChiralFermionicBilinForm (J : H ≃ₗᵢ⋆[ℂ] H) (Γ : H →L[ℂ]
     ↥(D.domain ⊓ fixedSubspace Γ) →ₗ[ℂ] ↥(D.domain ⊓ fixedSubspace Γ) →ₗ[ℂ] ℂ :=
   (domainFermionicBilinForm J D).compl₁₂
     (Submodule.inclusion inf_le_left) (Submodule.inclusion inf_le_left)
+
 /-- Evaluation formula for `domainChiralFermionicBilinForm`. -/
 @[simp, grind =] theorem domainChiralFermionicBilinForm_apply (J : H ≃ₗᵢ⋆[ℂ] H)
     (Γ : H →L[ℂ] H) (D : H →ₗ.[ℂ] H) (x y : ↥(D.domain ⊓ fixedSubspace Γ)) :
@@ -341,6 +383,7 @@ def domainEigenspaceFermionicBilinForm (J : H ≃ₗᵢ⋆[ℂ] H) (Γ : H →L[
       ↥(D.domain ⊓ LinearMap.ker ((Γ : H →ₗ[ℂ] H) - μ • 1)) →ₗ[ℂ] ℂ :=
   (domainFermionicBilinForm J D).compl₁₂
     (Submodule.inclusion inf_le_left) (Submodule.inclusion inf_le_left)
+
 /-- Evaluation formula for `domainEigenspaceFermionicBilinForm`. -/
 @[simp, grind =] theorem domainEigenspaceFermionicBilinForm_apply (J : H ≃ₗᵢ⋆[ℂ] H)
     (Γ : H →L[ℂ] H) (μ : ℂ) (D : H →ₗ.[ℂ] H)
@@ -939,6 +982,7 @@ section SharpnessWitnesses
 open TauCeti
 
 private abbrev E2 := EuclideanSpace ℂ (Fin 2)
+
 private def toE2CLM : Matrix (Fin 2) (Fin 2) ℂ ≃⋆ₐ[ℂ] E2 →L[ℂ] E2 := Matrix.toEuclideanCLM
 
 private theorem toE2CLM_apply (M : Matrix (Fin 2) (Fin 2) ℂ) (v : E2) (i : Fin 2) :
@@ -1092,6 +1136,7 @@ theorem exists_twistedFermionicBilin_not_antisymm_fin_two :
     ⟨e₀, e₀, hnot_anti⟩⟩
 
 private abbrev E4 := EuclideanSpace ℂ (Fin 4)
+
 private def toE4CLM : Matrix (Fin 4) (Fin 4) ℂ ≃⋆ₐ[ℂ] E4 →L[ℂ] E4 := Matrix.toEuclideanCLM
 
 private theorem toE4CLM_apply (M : Matrix (Fin 4) (Fin 4) ℂ) (v : E4) (i : Fin 4) :

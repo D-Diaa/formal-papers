@@ -42,8 +42,11 @@ open AlgebraicGeometry Filter Function Metric Polynomial Set Topology IsDiscrete
 namespace PaperLib.AlgebraicGeometry
 
 private abbrev MP2 := MvPolynomial (Fin 2) ℂ
+
 private abbrev PS := PowerSeries ℂ
+
 private noncomputable abbrev X₂ (i : Fin 2) : MP2 := MvPolynomial.X i
+
 private noncomputable abbrev C₂ (a : ℂ) : MP2 := MvPolynomial.C a
 
 /-! ### 3. Power Series DVR, Taylor Homomorphism, and Bivariate Truncation -/

@@ -820,107 +820,145 @@ theorem substBound_or {k : ℕ} (φ₁ φ₂ : SOLFPFormula L α P n)
 
 @[simp] theorem substPredHom_falsum (σ : ∀ {k}, P k → SOLFPFormula L α Q k) :
     substPredHom σ (.falsum : SOLFPFormula L α P n) = .falsum := rfl
+
 @[simp] theorem substPredHom_equal (σ : ∀ {k}, P k → SOLFPFormula L α Q k)
     (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     substPredHom σ (SOLFPFormula.equal (P := P) t₁ t₂) = SOLFPFormula.equal t₁ t₂ := rfl
+
 @[simp] theorem substPredHom_rel (σ : ∀ {k}, P k → SOLFPFormula L α Q k) {l : ℕ}
     (r : L.Relations l) (ts : Fin l → L.Term (α ⊕ Fin n)) :
     substPredHom σ (SOLFPFormula.rel (P := P) r ts) = SOLFPFormula.rel r ts := rfl
+
 @[simp] theorem substPredHom_predVar (σ : ∀ {k}, P k → SOLFPFormula L α Q k) {l : ℕ}
     (X : P l) (ts : Fin l → L.Term (α ⊕ Fin n)) :
     substPredHom σ (SOLFPFormula.predVar X ts) = (σ X).substBound ts := rfl
+
 @[simp] theorem substPredHom_imp (σ : ∀ {k}, P k → SOLFPFormula L α Q k)
     (φ₁ φ₂ : SOLFPFormula L α P n) :
     substPredHom σ (φ₁.imp φ₂) = (substPredHom σ φ₁).imp (substPredHom σ φ₂) := rfl
+
 @[simp] theorem substPredHom_neg (σ : ∀ {k}, P k → SOLFPFormula L α Q k)
     (φ : SOLFPFormula L α P n) :
     substPredHom σ φ.neg = (substPredHom σ φ).neg := rfl
+
 @[simp] theorem substPredHom_and (σ : ∀ {k}, P k → SOLFPFormula L α Q k)
     (φ₁ φ₂ : SOLFPFormula L α P n) :
     substPredHom σ (φ₁.and φ₂) = (substPredHom σ φ₁).and (substPredHom σ φ₂) := rfl
+
 @[simp] theorem substPredHom_or (σ : ∀ {k}, P k → SOLFPFormula L α Q k)
     (φ₁ φ₂ : SOLFPFormula L α P n) :
     substPredHom σ (φ₁.or φ₂) = (substPredHom σ φ₁).or (substPredHom σ φ₂) := rfl
+
 @[simp] theorem substPredHom_all (σ : ∀ {k}, P k → SOLFPFormula L α Q k)
     (φ : SOLFPFormula L α P (n + 1)) :
     substPredHom σ φ.all = (substPredHom σ φ).all := rfl
+
 @[simp] theorem substPred_simVar {m : ℕ} {ks : Fin m → ℕ} (j : Fin m)
     (ts : Fin (ks j) → L.Term (α ⊕ Fin n)) (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     (SOLFPFormula.predVar (simVar (P := P) j) ts).substPred χ = (χ j).substBound ts := rfl
+
 @[simp] theorem substPred_inl {m : ℕ} {ks : Fin m → ℕ} {l : ℕ} (p : P l)
     (ts : Fin l → L.Term (α ⊕ Fin n)) (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     (SOLFPFormula.predVar (Sum.inl p : SimPred P ks l) ts).substPred χ =
       SOLFPFormula.predVar p ts := by dsimp [substPred, substPredHom, substBound]
+
 @[simp] theorem substPred_falsum {m : ℕ} {ks : Fin m → ℕ}
     (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     (.falsum : SOLFPFormula L α (SimPred P ks) n).substPred χ = .falsum := rfl
+
 @[simp] theorem substPred_equal {m : ℕ} {ks : Fin m → ℕ} (t₁ t₂ : L.Term (α ⊕ Fin n))
     (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     (SOLFPFormula.equal (P := SimPred P ks) t₁ t₂).substPred χ = SOLFPFormula.equal t₁ t₂ := rfl
+
 @[simp] theorem substPred_rel {m : ℕ} {ks : Fin m → ℕ} {l : ℕ} (r : L.Relations l)
     (ts : Fin l → L.Term (α ⊕ Fin n)) (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     (SOLFPFormula.rel (P := SimPred P ks) r ts).substPred χ = SOLFPFormula.rel r ts := rfl
+
 @[simp] theorem substPred_imp {m : ℕ} {ks : Fin m → ℕ}
     (φ₁ φ₂ : SOLFPFormula L α (SimPred P ks) n) (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     (φ₁.imp φ₂).substPred χ = (φ₁.substPred χ).imp (φ₂.substPred χ) := rfl
+
 @[simp] theorem substPred_neg {m : ℕ} {ks : Fin m → ℕ}
     (φ : SOLFPFormula L α (SimPred P ks) n) (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     φ.neg.substPred χ = (φ.substPred χ).neg := rfl
+
 @[simp] theorem substPred_and {m : ℕ} {ks : Fin m → ℕ}
     (φ₁ φ₂ : SOLFPFormula L α (SimPred P ks) n) (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     (φ₁.and φ₂).substPred χ = (φ₁.substPred χ).and (φ₂.substPred χ) := rfl
+
 @[simp] theorem substPred_or {m : ℕ} {ks : Fin m → ℕ}
     (φ₁ φ₂ : SOLFPFormula L α (SimPred P ks) n) (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     (φ₁.or φ₂).substPred χ = (φ₁.substPred χ).or (φ₂.substPred χ) := rfl
+
 @[simp] theorem substPred_all {m : ℕ} {ks : Fin m → ℕ}
     (φ : SOLFPFormula L α (SimPred P ks) (n + 1)) (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     φ.all.substPred χ = (φ.substPred χ).all := rfl
+
 @[simp] theorem substPred_ex {m : ℕ} {ks : Fin m → ℕ}
     (φ : SOLFPFormula L α (SimPred P ks) (n + 1)) (χ : ∀ i : Fin m, SOLFPFormula L α P (ks i)) :
     φ.ex.substPred χ = (φ.substPred χ).ex := rfl
+
 @[simp] theorem isFO_neg (φ : SOLFPFormula L α P n) : φ.neg.IsFO ↔ φ.IsFO := by simp [neg, IsFO]
+
 @[simp] theorem isFO_top : (top : SOLFPFormula L α P n).IsFO ↔ True := by simp [top, neg, IsFO]
+
 @[simp] theorem isFO_and (φ₁ φ₂ : SOLFPFormula L α P n) :
     (φ₁.and φ₂).IsFO ↔ φ₁.IsFO ∧ φ₂.IsFO := by simp [and, IsFO]
+
 @[simp] theorem isFO_or (φ₁ φ₂ : SOLFPFormula L α P n) :
     (φ₁.or φ₂).IsFO ↔ φ₁.IsFO ∧ φ₂.IsFO := by simp [or, IsFO]
+
 @[simp] theorem isFO_iff (φ₁ φ₂ : SOLFPFormula L α P n) :
     (φ₁.iff φ₂).IsFO ↔ φ₁.IsFO ∧ φ₂.IsFO := by simp [SOLFPFormula.iff, IsFO, and_comm]
+
 @[simp] theorem isFO_ex (φ : SOLFPFormula L α P (n + 1)) :
     φ.ex.IsFO ↔ φ.IsFO := by simp [ex, IsFO]
+
 @[simp] theorem isFO_conjList (φs : List (SOLFPFormula L α P n)) :
     (conjList φs).IsFO ↔ ∀ φ ∈ φs, φ.IsFO := by
   induction φs with
   | nil => simp
   | cons φ φs ih => simp [ih]
+
 @[simp] theorem isFO_disjList (φs : List (SOLFPFormula L α P n)) :
     (disjList φs).IsFO ↔ ∀ φ ∈ φs, φ.IsFO := by
   induction φs with
   | nil => simp [IsFO]
   | cons φ φs ih => simp [ih]
+
 @[simp] theorem isFO_alls : ∀ {n : ℕ} (k : ℕ) (φ : SOLFPFormula L α P (n + k)),
     (alls k φ).IsFO ↔ φ.IsFO
   | _, 0, _ => Iff.rfl
   | _, k + 1, φ => isFO_alls k φ.all
+
 @[simp] theorem isFO_exs : ∀ {n : ℕ} (k : ℕ) (φ : SOLFPFormula L α P (n + k)),
     (exs k φ).IsFO ↔ φ.IsFO
   | _, 0, _ => Iff.rfl
   | _, k + 1, φ => (isFO_exs k φ.ex).trans (isFO_ex φ)
+
 @[simp] theorem dualPred_falsum : (.falsum : SOLFPFormula L α P n).dualPred = .falsum := rfl
+
 @[simp] theorem dualPred_equal (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     (SOLFPFormula.equal (P := P) t₁ t₂).dualPred = SOLFPFormula.equal t₁ t₂ := rfl
+
 @[simp] theorem dualPred_rel {l : ℕ} (r : L.Relations l) (ts : Fin l → L.Term (α ⊕ Fin n)) :
     (SOLFPFormula.rel (P := P) r ts).dualPred = SOLFPFormula.rel r ts := rfl
+
 @[simp] theorem dualPred_predVar {l : ℕ} (X : P l) (ts : Fin l → L.Term (α ⊕ Fin n)) :
     (SOLFPFormula.predVar X ts).dualPred = (SOLFPFormula.predVar X ts).neg := rfl
+
 @[simp] theorem dualPred_imp (φ₁ φ₂ : SOLFPFormula L α P n) :
     (φ₁.imp φ₂).dualPred = φ₁.dualPred.imp φ₂.dualPred := rfl
+
 @[simp] theorem dualPred_neg (φ : SOLFPFormula L α P n) :
     φ.neg.dualPred = φ.dualPred.neg := rfl
+
 @[simp] theorem dualPred_and (φ₁ φ₂ : SOLFPFormula L α P n) :
     (φ₁.and φ₂).dualPred = φ₁.dualPred.and φ₂.dualPred := rfl
+
 @[simp] theorem dualPred_or (φ₁ φ₂ : SOLFPFormula L α P n) :
     (φ₁.or φ₂).dualPred = φ₁.dualPred.or φ₂.dualPred := rfl
+
 @[simp] theorem dualPred_all (φ : SOLFPFormula L α P (n + 1)) :
     φ.all.dualPred = φ.dualPred.all := rfl
 

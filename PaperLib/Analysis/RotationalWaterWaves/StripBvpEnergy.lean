@@ -381,8 +381,8 @@ lemma norm_stripProjCoeff_le {Ω : ℝ → ℝ}
     _ = (Cφ / m₁) * (‖n₁‖ + ‖stripFreq lam σ k‖ * ‖m₂‖) := by ring
 
 /-- General complex Picone–Poincaré energy estimate for the 1D strip system with arbitrary
-orthogonal `u` and general right-hand side `f₂` in the `w'` equation. Used simultaneously for
-uniqueness, low-frequency resolvent bounds, and operator-norm continuity in `k`. -/
+orthogonal `u` and general right-hand side `f₂` in the `w'` equation. Used for homogeneous
+uniqueness and low-frequency a priori bounds. -/
 theorem stripBvp_general_energy_bound {Ω : ℝ → ℝ} (hΩ : ContinuousOn Ω (Icc (0 : ℝ) 1))
     {s lam m₀ M₀ cφ Cφ : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s)
     (hm₀ : 0 < m₀) (hcφ : 0 < cφ) (hCφ : cφ ≤ Cφ)
@@ -860,7 +860,7 @@ theorem stripBvpSol_eq_zero_of_hom {Ω : ℝ → ℝ} (hΩ : ContinuousOn Ω (Ic
   have hw0 : ‖w p‖ ≤ 0 := by simpa using hbd.2 p hp
   exact ⟨norm_le_zero_iff.mp hu0, norm_le_zero_iff.mp hw0⟩
 
-/-- Low-frequency uniform $L^\infty$ resolvent bound (Regime I: $2\pi\lambda|k| \le K_0$). -/
+/-- Low-frequency uniform $L^\infty$ a priori bound (Regime I: $2\pi\lambda|k| \le K_0$). -/
 theorem stripBvpSol_linf_low_freq {Ω : ℝ → ℝ} (hΩ : ContinuousOn Ω (Icc (0 : ℝ) 1))
     {s lam m₀ M₀ cφ Cφ m₁ K₀ : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s)
     (hm₀ : 0 < m₀) (hcφ : 0 < cφ) (hCφ : cφ ≤ Cφ) (hm₁ : 0 < m₁) (hK₀ : 1 ≤ K₀)

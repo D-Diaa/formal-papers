@@ -76,6 +76,7 @@ def shiftMap (N : SModule.{u}) {k₁ k₂ : ℕ}
           (N.map (SegalGammaOp.smashMap f (𝟙 (SegalGammaOp.mk ℓ₁))) x)
       rw [← N.map_comp, ← N.map_comp, ← SegalGammaOp.smashMap_comp, ← SegalGammaOp.smashMap_comp,
         Category.id_comp, Category.comp_id, Category.id_comp, Category.comp_id])
+
 /-- Levelwise evaluation of `SModule.shiftMap`. -/
 @[simp, grind =] lemma shiftMap_app (N : SModule.{u}) {k₁ k₂ : ℕ}
     (f : SegalGammaOp.mk k₁ ⟶ SegalGammaOp.mk k₂) (ℓ : ℕ) (x : (N.shift k₁).obj ℓ) :
@@ -105,12 +106,15 @@ $\mathbb{S}$-modules. -/
 def Hom.shift {N₁ N₂ : SModule.{u}} (ψ : N₁ ⟶ N₂) (k : ℕ) : N₁.shift k ⟶ N₂.shift k :=
   homMk (fun ℓ ↦ ψ.app (k * ℓ)) (fun ℓ ↦ app_zero ψ (k * ℓ))
     (fun g x ↦ naturality ψ (SegalGammaOp.smashMap (𝟙 (SegalGammaOp.mk k)) g) x)
+
 /-- Levelwise evaluation of `SModule.Hom.shift`. -/
 @[simp, grind =] lemma Hom.shift_app {N₁ N₂ : SModule.{u}} (ψ : N₁ ⟶ N₂) (k ℓ : ℕ)
     (x : (N₁.shift k).obj ℓ) : (Hom.shift ψ k).app ℓ x = ψ.app (k * ℓ) x := rfl
+
 /-- `SModule.Hom.shift` sends the identity morphism to the identity on the shifted module. -/
 @[simp, grind =] lemma Hom.shift_id (N : SModule.{u}) (k : ℕ) :
     Hom.shift (𝟙 N) k = 𝟙 (N.shift k) := hom_ext fun _ _ ↦ rfl
+
 /-- `SModule.Hom.shift` preserves composition of $\mathbb{S}$-module morphisms. -/
 @[simp, grind =] lemma Hom.shift_comp {N₁ N₂ N₃ : SModule.{u}} (ψ₁ : N₁ ⟶ N₂) (ψ₂ : N₂ ⟶ N₃)
     (k : ℕ) : Hom.shift (ψ₁ ≫ ψ₂) k = Hom.shift ψ₁ k ≫ Hom.shift ψ₂ k := hom_ext fun _ _ ↦ rfl
@@ -148,10 +152,12 @@ def shiftOneIso (N : SModule.{u}) : N.shift 1 ≅ N where
     change N.map (SegalGammaOp.smashLeftUnitor (SegalGammaOp.mk ℓ)).hom
         (N.map (SegalGammaOp.smashLeftUnitor (SegalGammaOp.mk ℓ)).inv x) = x
     rw [← N.map_comp, Iso.inv_hom_id, N.map_id]
+
 /-- Levelwise forward action of `SModule.shiftOneIso`. -/
 @[simp, grind =] lemma shiftOneIso_hom_app (N : SModule.{u}) (ℓ : ℕ) (x : (N.shift 1).obj ℓ) :
     N.shiftOneIso.hom.app ℓ x =
       N.map (SegalGammaOp.smashLeftUnitor (SegalGammaOp.mk ℓ)).hom x := rfl
+
 /-- Levelwise inverse action of `SModule.shiftOneIso`. -/
 @[simp, grind =] lemma shiftOneIso_inv_app (N : SModule.{u}) (ℓ : ℕ) (x : N.obj ℓ) :
     N.shiftOneIso.inv.app ℓ x =
@@ -190,6 +196,7 @@ def internalHomMap {M₁ M₂ N₁ N₂ : SModule.{u}} (f : M₂ ⟶ M₁) (g : 
         N₂.map (SegalGammaOp.smashMap h (𝟙 (SegalGammaOp.mk ℓ)))
           (g.app (k₁ * ℓ) (φ.app ℓ (f.app ℓ x)))
       exact naturality g (SegalGammaOp.smashMap h (𝟙 (SegalGammaOp.mk ℓ))) _)
+
 /-- Levelwise evaluation of `SModule.internalHomMap`. -/
 @[simp, grind =] lemma internalHomMap_app {M₁ M₂ N₁ N₂ : SModule.{u}} (f : M₂ ⟶ M₁) (g : N₁ ⟶ N₂)
     (k : ℕ) (φ : (internalHom M₁ N₁).obj k) :
@@ -215,12 +222,15 @@ instance instCategory : Category.{v} (GammaObj C) where
   Hom F G := F.toFunctor ⟶ G.toFunctor
   id F := 𝟙 F.toFunctor
   comp η θ := η ≫ θ
+
 /-- Extensionality for morphisms in `GammaObj` by componentwise equality. -/
 @[ext] lemma hom_ext {F G : GammaObj C} {η θ : F ⟶ G}
     (h : ∀ X : SegalGammaOp, η.app X = θ.app X) : η = θ := NatTrans.ext (funext h)
+
 /-- Componentwise evaluation of the identity morphism in `GammaObj`. -/
 @[simp, grind =] lemma id_app (F : GammaObj C) (X : SegalGammaOp) :
     (𝟙 F : F ⟶ F).app X = 𝟙 (F.toFunctor.obj X) := rfl
+
 /-- Componentwise evaluation of a composite morphism in `GammaObj`. -/
 @[simp, grind =] lemma comp_app {F G H : GammaObj C} (η : F ⟶ G) (θ : G ⟶ H) (X : SegalGammaOp) :
     (η ≫ θ).app X = η.app X ≫ θ.app X := rfl
@@ -233,11 +243,13 @@ noncomputable def zeroHom (F G : GammaObj C) : F ⟶ G where
   naturality _ _ _ := by
     simp only [← Category.assoc, ← F.toFunctor.map_comp, SegalGammaOp.comp_zeroHom]
     rw [Category.assoc]; congr 1; exact F.isZero_zero.eq_of_src _ _
+
 /-- Componentwise evaluation of `GammaObj.zeroHom`. -/
 @[simp] lemma zeroHom_app (F G : GammaObj C) (X : SegalGammaOp) :
     (zeroHom F G).app X =
       F.toFunctor.map (SegalGammaOp.zeroHom X (SegalGammaOp.mk 0)) ≫
         F.isZero_zero.to_ (G.toFunctor.obj X) := rfl
+
 /-- Postcomposing `GammaObj.zeroHom` with any morphism yields `GammaObj.zeroHom`. -/
 @[simp] lemma zeroHom_comp {F G H : GammaObj C} (η : G ⟶ H) :
     zeroHom F G ≫ η = zeroHom F H :=
@@ -250,6 +262,7 @@ noncomputable def zeroHom (F G : GammaObj C) : F ⟶ G where
 def shift (G : GammaObj C) (k : ℕ) : GammaObj C where
   toFunctor := SegalGammaOp.smashLeft (SegalGammaOp.mk k) ⋙ G.toFunctor
   isZero_zero := G.isZero_zero
+
 /-- Underlying functor of `GammaObj.shift`. -/
 @[simp, grind =] lemma shift_toFunctor (G : GammaObj C) (k : ℕ) :
     (G.shift k).toFunctor = SegalGammaOp.smashLeft (SegalGammaOp.mk k) ⋙ G.toFunctor := rfl
@@ -258,10 +271,12 @@ def shift (G : GammaObj C) (k : ℕ) : GammaObj C where
 def shiftMap (G : GammaObj C) {k₁ k₂ : ℕ}
     (f : SegalGammaOp.mk k₁ ⟶ SegalGammaOp.mk k₂) : G.shift k₁ ⟶ G.shift k₂ :=
   Functor.whiskerRight (SegalGammaOp.smashLeftNatTrans f) G.toFunctor
+
 /-- Componentwise evaluation of `GammaObj.shiftMap`. -/
 @[simp, grind =] lemma shiftMap_app (G : GammaObj C) {k₁ k₂ : ℕ}
     (f : SegalGammaOp.mk k₁ ⟶ SegalGammaOp.mk k₂) (X : SegalGammaOp) :
     (G.shiftMap f).app X = G.toFunctor.map ((SegalGammaOp.smashLeftNatTrans f).app X) := rfl
+
 /-- `GammaObj.shiftMap` sends the identity morphism to the identity on the shifted object. -/
 @[simp, grind =] lemma shiftMap_id (G : GammaObj C) (k : ℕ) :
     G.shiftMap (𝟙 (SegalGammaOp.mk k)) = 𝟙 (G.shift k) :=
@@ -269,6 +284,7 @@ def shiftMap (G : GammaObj C) {k₁ k₂ : ℕ}
     rw [shiftMap_app, SegalGammaOp.smashLeftNatTrans_id, NatTrans.id_app, G.toFunctor.map_id,
       id_app]
     rfl
+
 /-- `GammaObj.shiftMap` preserves composition of morphisms in $\Gamma^{\mathrm{op}}$. -/
 @[simp, grind =] lemma shiftMap_comp (G : GammaObj C) {k₁ k₂ k₃ : ℕ}
     (f : SegalGammaOp.mk k₁ ⟶ SegalGammaOp.mk k₂)
@@ -298,12 +314,15 @@ noncomputable def gammaInternalHom {C : Type u} [Category.{v} C]
   map_zero _ := GammaObj.zeroHom_comp _
   map_id k η := by rw [G.shiftMap_id, Category.comp_id]
   map_comp f g η := by rw [G.shiftMap_comp, Category.assoc]
+
 /-- Level-$k$ carrier of `gammaInternalHom` is the hom type $F \longrightarrow G(k_+ \wedge -)$. -/
 @[simp, grind =] lemma gammaInternalHom_obj {C : Type u} [Category.{v} C] (F G : GammaObj C)
     (k : ℕ) : (gammaInternalHom F G).obj k = (F ⟶ G.shift k) := rfl
+
 /-- Level-$k$ basepoint of `gammaInternalHom` is `GammaObj.zeroHom`. -/
 @[simp, grind =] lemma gammaInternalHom_zero {C : Type u} [Category.{v} C] (F G : GammaObj C)
     (k : ℕ) : (gammaInternalHom F G).zero k = GammaObj.zeroHom F (G.shift k) := rfl
+
 /-- Functorial action of `gammaInternalHom` acts by postcomposition with `GammaObj.shiftMap`. -/
 @[simp, grind =] lemma gammaInternalHom_map {C : Type u} [Category.{v} C] (F G : GammaObj C)
     {k₁ k₂ : ℕ} (f : SegalGammaOp.mk k₁ ⟶ SegalGammaOp.mk k₂) (η : (gammaInternalHom F G).obj k₁) :
@@ -333,18 +352,23 @@ theorem abs_cast_int_le_one (a : SignType) : |(a : ℤ)| ≤ 1 := by
 /-- Pointed action of `SignType` ($\{-1, 0, 1\}$) on any additive commutative group via
 $c \mapsto (c : \mathbb{Z}) \cdot x$. -/
 def act {A : Type*} [AddCommGroup A] (c : SignType) (x : A) : A := (c : ℤ) • x
+
 /-- Definitional unfolding of `SignType.act`. -/
 lemma act_def {A : Type*} [AddCommGroup A] (c : SignType) (x : A) :
     act c x = (c : ℤ) • x := rfl
+
 /-- Acting by $0 \in \{-1, 0, 1\}$ annihilates every element. -/
 @[simp, grind =] lemma act_zero_left {A : Type*} [AddCommGroup A] (x : A) : act 0 x = 0 :=
   zero_smul ℤ x
+
 /-- Acting by $1 \in \{-1, 0, 1\}$ is the identity. -/
 @[simp, grind =] lemma act_one_left {A : Type*} [AddCommGroup A] (x : A) : act 1 x = x :=
   one_smul ℤ x
+
 /-- Acting by $-1 \in \{-1, 0, 1\}$ is additive negation. -/
 @[simp, grind =] lemma act_negOne_left {A : Type*} [AddCommGroup A] (x : A) :
     act (-1) x = -x := neg_one_smul ℤ x
+
 /-- Every sign element fixes the additive identity $0$. -/
 @[simp, grind =] lemma act_zero_right {A : Type*} [AddCommGroup A] (c : SignType) :
     act c (0 : A) = 0 := smul_zero (c : ℤ)
@@ -374,16 +398,22 @@ def equivZModThree : SignType ≃* ZMod 3 where
     | .zero, .zero | .zero, .pos | .zero, .neg
     | .pos, .zero | .pos, .pos | .pos, .neg
     | .neg, .zero | .neg, .pos | .neg, .neg => rfl
+
 /-- `SignType.equivZModThree` maps $0$ to $0 \in \mathbb{Z}/3\mathbb{Z}$. -/
 @[simp, grind =] lemma equivZModThree_zero : equivZModThree 0 = 0 := rfl
+
 /-- `SignType.equivZModThree` maps $1$ to $1 \in \mathbb{Z}/3\mathbb{Z}$. -/
 @[grind =] lemma equivZModThree_one : equivZModThree 1 = 1 := rfl
+
 /-- `SignType.equivZModThree` maps $-1$ to $2 \in \mathbb{Z}/3\mathbb{Z}$. -/
 @[simp, grind =] lemma equivZModThree_negOne : equivZModThree (-1) = 2 := rfl
+
 /-- The inverse of `SignType.equivZModThree` maps $0 \in \mathbb{Z}/3\mathbb{Z}$ to $0$. -/
 @[simp, grind =] lemma equivZModThree_symm_zero : equivZModThree.symm 0 = 0 := rfl
+
 /-- The inverse of `SignType.equivZModThree` maps $1 \in \mathbb{Z}/3\mathbb{Z}$ to $1$. -/
 @[grind =] lemma equivZModThree_symm_one : equivZModThree.symm 1 = 1 := rfl
+
 /-- The inverse of `SignType.equivZModThree` maps $2 \in \mathbb{Z}/3\mathbb{Z}$ to $-1$. -/
 @[simp, grind =] lemma equivZModThree_symm_two : equivZModThree.symm 2 = -1 := rfl
 
@@ -416,14 +446,18 @@ def mkSign {k : ℕ} (c : SignType) (i : Fin (k + 1)) : SpmElem k :=
     | SignType.zero => zero
     | SignType.pos => pos j
     | SignType.neg => neg j) i
+
 /-- `SpmElem.mkSign` with sign $0$ collapses to `SpmElem.zero`. -/
 @[simp, grind =] lemma mkSign_zero_left {k : ℕ} (i : Fin (k + 1)) : mkSign 0 i = zero :=
   Fin.cases rfl (fun _ ↦ rfl) i
+
 /-- `SpmElem.mkSign` at basepoint $0 \in k_+$ collapses to `SpmElem.zero`. -/
 @[simp, grind =] lemma mkSign_zero_right {k : ℕ} (c : SignType) :
     mkSign c (0 : Fin (k + 1)) = zero := rfl
+
 /-- `SpmElem.mkSign` at sign $1$ and $j + 1$ produces `SpmElem.pos`. -/
 @[simp, grind =] lemma mkSign_one_succ {k : ℕ} (j : Fin k) : mkSign 1 j.succ = pos j := rfl
+
 /-- `SpmElem.mkSign` at sign $-1$ and $j + 1$ produces `SpmElem.neg`. -/
 @[simp, grind =] lemma mkSign_negOne_succ {k : ℕ} (j : Fin k) : mkSign (-1) j.succ = neg j := rfl
 
@@ -434,15 +468,20 @@ lemma exists_mkSign {k : ℕ} (w : SpmElem k) : ∃ (c : SignType) (i : Fin (k +
 /-- Sign-flipping involution on $\mathbb{S}[\pm 1](k_+)$ swapping `SpmElem.pos` and
 `SpmElem.neg`. -/
 def negMap {k : ℕ} : SpmElem k → SpmElem k | zero => zero | pos i => neg i | neg i => pos i
+
 /-- `SpmElem.negMap` fixes `SpmElem.zero`. -/
 @[simp, grind =] lemma negMap_zero {k : ℕ} : negMap (zero : SpmElem k) = zero := rfl
+
 /-- `SpmElem.negMap` sends `SpmElem.pos` to `SpmElem.neg`. -/
 @[simp, grind =] lemma negMap_pos {k : ℕ} (i : Fin k) : negMap (pos i) = neg i := rfl
+
 /-- `SpmElem.negMap` sends `SpmElem.neg` to `SpmElem.pos`. -/
 @[simp, grind =] lemma negMap_neg {k : ℕ} (i : Fin k) : negMap (neg i) = pos i := rfl
+
 /-- `SpmElem.negMap` is an involution. -/
 @[simp, grind =] lemma negMap_negMap {k : ℕ} (x : SpmElem k) : negMap (negMap x) = x := by
   cases x <;> rfl
+
 /-- `SpmElem.negMap` negates the sign argument of `SpmElem.mkSign`. -/
 @[simp, grind =] lemma negMap_mkSign {k : ℕ} (c : SignType) (i : Fin (k + 1)) :
     negMap (mkSign c i) = mkSign (-c) i :=
@@ -454,27 +493,34 @@ def map {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) : SpmElem 
   | zero => zero
   | pos i => mkSign 1 (f i.succ)
   | neg i => mkSign (-1) (f i.succ)
+
 /-- `SpmElem.map` preserves `SpmElem.zero`. -/
 @[simp, grind =] lemma map_zero {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) :
     map f zero = zero := rfl
+
 /-- Evaluation of `SpmElem.map` on a positive generator. -/
 @[simp, grind =] lemma map_pos {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (i : Fin k) :
     map f (pos i) = mkSign 1 (f i.succ) := rfl
+
 /-- Evaluation of `SpmElem.map` on a negative generator. -/
 @[simp, grind =] lemma map_neg {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (i : Fin k) :
     map f (neg i) = mkSign (-1) (f i.succ) := rfl
+
 /-- Compatibility of `SpmElem.map` with `SpmElem.mkSign`. -/
 @[simp, grind =] lemma map_mkSign {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ)
     (c : SignType) (i : Fin (k + 1)) : map f (mkSign c i) = mkSign c (f i) :=
   Fin.cases (by simp)
     (fun _ ↦ by cases c with | zero => simp | pos => simp | neg => simp) i
+
 /-- `SpmElem.map` along the identity morphism in $\Gamma^{\mathrm{op}}$ is the identity. -/
 @[simp, grind =] lemma map_id (k : ℕ) (x : SpmElem k) : map (𝟙 (SegalGammaOp.mk k)) x = x := by
   obtain ⟨c, i, rfl⟩ := exists_mkSign x; simp
+
 /-- `SpmElem.map` preserves composition of morphisms in $\Gamma^{\mathrm{op}}$. -/
 @[simp, grind =] lemma map_comp {k ℓ m : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ)
     (g : SegalGammaOp.mk ℓ ⟶ SegalGammaOp.mk m) (x : SpmElem k) :
     map (f ≫ g) x = map g (map f x) := by obtain ⟨c, i, rfl⟩ := exists_mkSign x; simp
+
 /-- `SpmElem.negMap` commutes with `SpmElem.map`. -/
 @[simp, grind =] lemma negMap_map {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ)
     (x : SpmElem k) : negMap (map f x) = map f (negMap x) := by
@@ -553,11 +599,14 @@ def smul (M : SpmModule.{u}) : SignType → (M.toSModule ⟶ M.toSModule)
   | SignType.zero => SModule.zeroHom M.toSModule M.toSModule
   | SignType.pos => 𝟙 M.toSModule
   | SignType.neg => M.neg
+
 /-- `SpmModule.smul` at $0$ is the zero endomorphism. -/
 @[simp, grind =] lemma smul_zero (M : SpmModule.{u}) :
     M.smul 0 = SModule.zeroHom M.toSModule M.toSModule := rfl
+
 /-- `SpmModule.smul` at $1$ is the identity endomorphism. -/
 @[simp, grind =] lemma smul_one (M : SpmModule.{u}) : M.smul 1 = 𝟙 M.toSModule := rfl
+
 /-- `SpmModule.smul` at $-1$ is the negation endomorphism `SpmModule.neg`. -/
 @[simp, grind =] lemma smul_negOne (M : SpmModule.{u}) : M.smul (-1) = M.neg := rfl
 
@@ -580,11 +629,13 @@ def smashAct (M : SpmModule.{u}) {k ℓ : ℕ} (w : SpmElem k) (x : M.obj ℓ) :
   | SpmElem.neg i =>
     M.map ((SegalGammaOp.smashLeftUnitor (SegalGammaOp.mk ℓ)).inv ≫
       SegalGammaOp.smashMap (SegalGammaOp.coordIncl k i) (𝟙 (SegalGammaOp.mk ℓ))) (M.neg.app ℓ x)
+
 /-- Evaluation of `SpmModule.smashAct` on a positive generator `SpmElem.pos`. -/
 @[simp, grind =] lemma smashAct_pos (M : SpmModule.{u}) {k ℓ : ℕ} (i : Fin k) (x : M.obj ℓ) :
     M.smashAct (SpmElem.pos i) x =
       M.map ((SegalGammaOp.smashLeftUnitor (SegalGammaOp.mk ℓ)).inv ≫
         SegalGammaOp.smashMap (SegalGammaOp.coordIncl k i) (𝟙 (SegalGammaOp.mk ℓ))) x := rfl
+
 /-- Evaluation of `SpmModule.smashAct` on a negative generator `SpmElem.neg`. -/
 @[simp, grind =] lemma smashAct_neg (M : SpmModule.{u}) {k ℓ : ℕ} (i : Fin k) (x : M.obj ℓ) :
     M.smashAct (SpmElem.neg i) x =
@@ -658,15 +709,18 @@ def homMk {M N : SpmModule.{u}} (toHom : M.toSModule ⟶ N.toSModule)
     (map_neg : ∀ (k : ℕ) (x : M.obj k),
       toHom.app k (M.neg.app k x) = N.neg.app k (toHom.app k x)) : M ⟶ N :=
   ⟨toHom, SModule.hom_ext map_neg⟩
+
 /-- Extensionality for $\mathbb{S}[\pm 1]$-module morphisms by levelwise evaluation. -/
 @[ext] lemma hom_ext {M N : SpmModule.{u}} {φ ψ : M ⟶ N}
     (h : ∀ (k : ℕ) (x : M.obj k), φ.toHom.app k x = ψ.toHom.app k x) : φ = ψ :=
   Hom.ext (SModule.hom_ext h)
+
 /-- Underlying $\mathbb{S}$-module morphism of `SpmModule.homMk`. -/
 @[simp, grind =] lemma homMk_toHom {M N : SpmModule.{u}} (toHom : M.toSModule ⟶ N.toSModule)
     (map_neg : ∀ (k : ℕ) (x : M.obj k),
       toHom.app k (M.neg.app k x) = N.neg.app k (toHom.app k x)) :
     (homMk toHom map_neg).toHom = toHom := rfl
+
 /-- Every $\mathbb{S}[\pm 1]$-module morphism commutes with negation at every arity. -/
 @[simp, grind =] lemma map_neg {M N : SpmModule.{u}} (φ : M ⟶ N) (k : ℕ) (x : M.obj k) :
     φ.toHom.app k (M.neg.app k x) = N.neg.app k (φ.toHom.app k x) :=
@@ -676,8 +730,10 @@ def homMk {M N : SpmModule.{u}} (toHom : M.toSModule ⟶ N.toSModule)
 @[simp, grind =] lemma map_smul {M N : SpmModule.{u}} (φ : M ⟶ N) (c : SignType) (k : ℕ)
     (x : M.obj k) : φ.toHom.app k ((M.smul c).app k x) = (N.smul c).app k (φ.toHom.app k x) := by
   cases c with | zero => simp | pos => simp | neg => simp
+
 /-- Underlying $\mathbb{S}$-module morphism of the identity in `SpmModule`. -/
 @[simp, grind =] lemma id_toHom (M : SpmModule.{u}) : (𝟙 M : M ⟶ M).toHom = 𝟙 M.toSModule := rfl
+
 /-- Underlying $\mathbb{S}$-module morphism of a composite in `SpmModule`. -/
 @[simp, grind =] lemma comp_toHom {M N P : SpmModule.{u}} (φ : M ⟶ N) (ψ : N ⟶ P) :
     (φ ≫ ψ).toHom = φ.toHom ≫ ψ.toHom := rfl
@@ -716,6 +772,7 @@ instance instHasZeroObject : Limits.HasZeroObject SpmModule.{u} := ⟨⟨zeroObj
     (SModule.snd M.toSModule N.toSModule ≫ N.neg)
   neg_comp_neg := SModule.hom_ext fun k p ↦ Prod.ext (M.neg_app_neg_app k p.1)
     (N.neg_app_neg_app k p.2)
+
 /-- Negation in a binary product of $\mathbb{S}[\pm 1]$-modules acts componentwise. -/
 @[simp, grind =] lemma prod_neg_app (M N : SpmModule.{u}) (k : ℕ) (p : M.obj k × N.obj k) :
     (prod M N).neg.app k p = (M.neg.app k p.1, N.neg.app k p.2) := rfl
@@ -732,9 +789,11 @@ instance instHasZeroObject : Limits.HasZeroObject SpmModule.{u} := ⟨⟨zeroObj
 $\mathbb{S}[\pm 1]$-module morphisms. -/
 @[simps! toHom] def prodLift {P M N : SpmModule.{u}} (φ : P ⟶ M) (ψ : P ⟶ N) : P ⟶ prod M N :=
   homMk (SModule.prodLift φ.toHom ψ.toHom) (fun k x ↦ Prod.ext (map_neg φ k x) (map_neg ψ k x))
+
 /-- Postcomposing `SpmModule.prodLift` with `SpmModule.fst` recovers the first factor. -/
 @[simp, grind =] lemma prodLift_fst {P M N : SpmModule.{u}} (φ : P ⟶ M) (ψ : P ⟶ N) :
     prodLift φ ψ ≫ fst M N = φ := hom_ext fun _ _ ↦ rfl
+
 /-- Postcomposing `SpmModule.prodLift` with `SpmModule.snd` recovers the second factor. -/
 @[simp, grind =] lemma prodLift_snd {P M N : SpmModule.{u}} (φ : P ⟶ M) (ψ : P ⟶ N) :
     prodLift φ ψ ≫ snd M N = ψ := hom_ext fun _ _ ↦ rfl
@@ -754,6 +813,7 @@ $\mathbb{S}[\pm 1]$-module when the target $N$ is an $\mathbb{S}[\pm 1]$-module.
   neg := SModule.internalHomMap (𝟙 M) N.neg
   neg_comp_neg := SModule.hom_ext fun k (φ : M ⟶ N.toSModule.shift k) ↦
     SModule.hom_ext fun ℓ x ↦ N.neg_app_neg_app (k * ℓ) (φ.app ℓ x)
+
 /-- Negation on `SpmModule.internalHom` acts by postcomposition with shifted negation. -/
 @[simp, grind =] lemma internalHom_neg_app (M : SModule.{u}) (N : SpmModule.{u}) (k : ℕ)
     (φ : (internalHom M N).obj k) :
@@ -795,6 +855,7 @@ instance instPartialOrder : PartialOrder (SubSpmModule M) where
   le_refl _ _ _ hx := hx
   le_trans _ _ _ h₁₂ h₂₃ k _ hx := h₂₃ k (h₁₂ k hx)
   le_antisymm _ _ h₁₂ h₂₁ := SubSpmModule.ext (funext fun k ↦ Set.Subset.antisymm (h₁₂ k) (h₂₁ k))
+
 /-- Characterization of inclusion of sub-$\mathbb{S}[\pm 1]$-modules by levelwise subsets. -/
 @[simp, grind =] lemma le_iff {S₁ S₂ : SubSpmModule M} :
     S₁ ≤ S₂ ↔ ∀ k : ℕ, S₁.carrier k ⊆ S₂.carrier k := Iff.rfl
@@ -818,6 +879,7 @@ instance instPartialOrder : PartialOrder (SubSpmModule M) where
     (fun k ↦ Subtype.ext (SModule.app_zero M.neg k))
     (fun f x ↦ Subtype.ext (SModule.naturality M.neg f x.1))
   neg_comp_neg := SModule.hom_ext fun k x ↦ Subtype.ext (M.neg_app_neg_app k x.1)
+
 /-- Underlying value of negation in `SubSpmModule.toSpmModule`. -/
 @[simp, grind =] lemma toSpmModule_neg_coe (S : SubSpmModule M) (k : ℕ) (x : S.toSpmModule.obj k) :
     (S.toSpmModule.neg.app k x).1 = M.neg.app k x.1 := rfl
@@ -847,6 +909,7 @@ def comap (φ : M ⟶ N) (T : SubSpmModule N) : SubSpmModule M where
   neg_mem' {k x} hx := by
     change φ.toHom.app k (M.neg.app k x) ∈ T.carrier k
     rw [SpmModule.map_neg]; exact T.neg_mem hx
+
 /-- Membership criterion for `SubSpmModule.comap`. -/
 @[simp, grind =] lemma mem_comap_iff (φ : M ⟶ N) (T : SubSpmModule N) {k : ℕ} {x : M.obj k} :
     x ∈ (T.comap φ).carrier k ↔ φ.toHom.app k x ∈ T.carrier k := Iff.rfl
@@ -856,6 +919,7 @@ def map (φ : M ⟶ N) (S : SubSpmModule M) : SubSpmModule N where
   toSubSModule := S.toSubSModule.map φ.toHom
   neg_mem' := by
     rintro k _ ⟨x, hx, rfl⟩; exact ⟨M.neg.app k x, S.neg_mem hx, SpmModule.map_neg φ k x⟩
+
 /-- Membership criterion for `SubSpmModule.map`. -/
 @[simp, grind =] lemma mem_map_iff (φ : M ⟶ N) (S : SubSpmModule M) {k : ℕ} {y : N.obj k} :
     y ∈ (S.map φ).carrier k ↔ ∃ x ∈ S.carrier k, φ.toHom.app k x = y := Iff.rfl
@@ -864,6 +928,7 @@ def map (φ : M ⟶ N) (S : SubSpmModule M) : SubSpmModule N where
 def prod (S₁ : SubSpmModule M) (S₂ : SubSpmModule N) : SubSpmModule (M.prod N) where
   toSubSModule := S₁.toSubSModule.prod S₂.toSubSModule
   neg_mem' hp := ⟨S₁.neg_mem hp.1, S₂.neg_mem hp.2⟩
+
 /-- Membership criterion for `SubSpmModule.prod`. -/
 @[simp, grind =] lemma mem_prod_iff (S₁ : SubSpmModule M) (S₂ : SubSpmModule N) {k : ℕ}
     {p : M.obj k × N.obj k} :
@@ -893,16 +958,20 @@ variable {M N : SpmModule.{u}}
 
 /-- Kernel sub-$\mathbb{S}[\pm 1]$-module $\ker(\phi) \subseteq M$ of $\phi$. -/
 def ker (φ : M ⟶ N) : SubSpmModule M := (SubSpmModule.botSub N).comap φ
+
 /-- Definitional unfolding of `SpmModule.Hom.ker`. -/
 lemma ker_def (φ : M ⟶ N) : ker φ = (SubSpmModule.botSub N).comap φ := rfl
+
 /-- Pointwise membership characterization of `SpmModule.Hom.ker`. -/
 @[simp, grind =] lemma mem_ker_iff (φ : M ⟶ N) {k : ℕ} {x : M.obj k} :
     x ∈ (ker φ).carrier k ↔ φ.toHom.app k x = N.zero k := Iff.rfl
 
 /-- Image (range) sub-$\mathbb{S}[\pm 1]$-module $\mathrm{im}(\phi) \subseteq N$ of $\phi$. -/
 def range (φ : M ⟶ N) : SubSpmModule N := (SubSpmModule.topSub M).map φ
+
 /-- Definitional unfolding of `SpmModule.Hom.range`. -/
 lemma range_def (φ : M ⟶ N) : range φ = (SubSpmModule.topSub M).map φ := rfl
+
 /-- Pointwise membership characterization of `SpmModule.Hom.range`. -/
 @[simp, grind =] lemma mem_range_iff (φ : M ⟶ N) {k : ℕ} {y : N.obj k} :
     y ∈ (range φ).carrier k ↔ ∃ x : M.obj k, φ.toHom.app k x = y :=
@@ -915,13 +984,16 @@ $\Gamma\mathcal{C}$. -/
 def GammaObj.shiftHom {C : Type u} [Category.{v} C] {G₁ G₂ : GammaObj C}
     (θ : G₁ ⟶ G₂) (k : ℕ) : G₁.shift k ⟶ G₂.shift k :=
   Functor.whiskerLeft (SegalGammaOp.smashLeft (SegalGammaOp.mk k)) θ
+
 /-- Componentwise evaluation of `GammaObj.shiftHom`. -/
 @[simp, grind =] lemma GammaObj.shiftHom_app {C : Type u} [Category.{v} C] {G₁ G₂ : GammaObj C}
     (θ : G₁ ⟶ G₂) (k : ℕ) (X : SegalGammaOp) :
     (GammaObj.shiftHom θ k).app X = θ.app (SegalGammaOp.smash (SegalGammaOp.mk k) X) := rfl
+
 /-- `GammaObj.shiftHom` sends the identity morphism to the identity on the shifted object. -/
 @[simp, grind =] lemma GammaObj.shiftHom_id {C : Type u} [Category.{v} C] (G : GammaObj C)
     (k : ℕ) : GammaObj.shiftHom (𝟙 G) k = 𝟙 (G.shift k) := GammaObj.hom_ext fun _ ↦ rfl
+
 /-- `GammaObj.shiftHom` preserves composition of morphisms in $\Gamma\mathcal{C}$. -/
 @[simp, grind =] lemma GammaObj.shiftHom_comp {C : Type u} [Category.{v} C] {G₁ G₂ G₃ : GammaObj C}
     (θ₁ : G₁ ⟶ G₂) (θ₂ : G₂ ⟶ G₃) (k : ℕ) :
@@ -944,10 +1016,12 @@ noncomputable def gammaInternalHomSpm {C : Type u} [Category.{v} C]
   neg_comp_neg := SModule.hom_ext fun k (η : F ⟶ G.shift k) ↦ by
     change (η ≫ GammaObj.shiftHom ν k) ≫ GammaObj.shiftHom ν k = η
     rw [Category.assoc, ← GammaObj.shiftHom_comp, hν, GammaObj.shiftHom_id, Category.comp_id]
+
 /-- Underlying $\mathbb{S}$-module of `gammaInternalHomSpm` is `gammaInternalHom`. -/
 @[simp, grind =] lemma gammaInternalHomSpm_toSModule {C : Type u} [Category.{v} C]
     (F G : GammaObj C) (ν : G ⟶ G) (hν : ν ≫ ν = 𝟙 G) :
     (gammaInternalHomSpm F G ν hν).toSModule = gammaInternalHom F G := rfl
+
 /-- Levelwise negation on `gammaInternalHomSpm` acts by postcomposition with shifted $\nu$. -/
 @[simp, grind =] lemma gammaInternalHomSpm_neg_app {C : Type u} [Category.{v} C]
     (F G : GammaObj C) (ν : G ⟶ G) (hν : ν ≫ ν = 𝟙 G) (k : ℕ)

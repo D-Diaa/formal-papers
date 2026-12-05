@@ -55,8 +55,10 @@ variable {G : Type*} [Group G] {ι : Type*} (N : ι → Subgroup G) [∀ i, (N i
 
 /-- Canonical product homomorphism `G →* ∀ i, G ⧸ N i` sending `g` to `(g : G ⧸ N i)`. -/
 def piMk' : G →* ∀ i, G ⧸ N i := MonoidHom.pi fun i ↦ mk' (N i)
+
 /-- Definitional unfolding of `QuotientGroup.piMk'`. -/
 theorem piMk'_def : piMk' N = MonoidHom.pi (fun i ↦ mk' (N i)) := rfl
+
 /-- Evaluating `QuotientGroup.piMk' N` at `g` and coordinate `i` yields `(g : G ⧸ N i)`. -/
 @[simp, grind =] theorem piMk'_apply (g : G) (i : ι) : piMk' N g i = (g : G ⧸ N i) := rfl
 
@@ -67,9 +69,11 @@ theorem piMk'_def : piMk' N = MonoidHom.pi (fun i ↦ mk' (N i)) := rfl
 /-- Injective group homomorphism `G ⧸ (⨅ i, N i) →* ∀ i, G ⧸ N i` descending `piMk' N`. -/
 def piLiftMk : G ⧸ (⨅ i, N i) →* ∀ i, G ⧸ N i :=
   lift (⨅ i, N i) (piMk' N) fun _ hg ↦ (ker_piMk' N).symm ▸ hg
+
 /-- Definitional unfolding of `QuotientGroup.piLiftMk`. -/
 theorem piLiftMk_def :
     piLiftMk N = lift (⨅ i, N i) (piMk' N) (fun _ hg ↦ (ker_piMk' N).symm ▸ hg) := rfl
+
 /-- Evaluating `QuotientGroup.piLiftMk N` on a coset `(g : G ⧸ (⨅ i, N i))`. -/
 @[simp, grind =] theorem piLiftMk_mk (g : G) :
     piLiftMk N (g : G ⧸ (⨅ i, N i)) = piMk' N g := rfl
@@ -81,13 +85,16 @@ theorem piLiftMk_injective : Function.Injective (piLiftMk N) :=
 /-- Canonical group isomorphism between `G ⧸ (⨅ i, N i)` and `(piMk' N).range`. -/
 noncomputable def quotientiInfMulEquivRangePiMk : G ⧸ (⨅ i, N i) ≃* (piMk' N).range :=
   (quotientMulEquivOfEq (ker_piMk' N).symm).trans (quotientKerEquivRange (piMk' N))
+
 /-- Definitional unfolding of `QuotientGroup.quotientiInfMulEquivRangePiMk`. -/
 theorem quotientiInfMulEquivRangePiMk_def :
     quotientiInfMulEquivRangePiMk N =
       (quotientMulEquivOfEq (ker_piMk' N).symm).trans (quotientKerEquivRange (piMk' N)) := rfl
+
 /-- Evaluating `QuotientGroup.quotientiInfMulEquivRangePiMk N` on a coset representative `g`. -/
 @[simp, grind =] theorem coe_quotientiInfMulEquivRangePiMk_mk (g : G) :
     (quotientiInfMulEquivRangePiMk N (g : G ⧸ (⨅ i, N i)) : ∀ i, G ⧸ N i) = piMk' N g := rfl
+
 /-- Evaluating the inverse of `QuotientGroup.quotientiInfMulEquivRangePiMk N` on `piMk' N g`. -/
 @[simp] theorem quotientiInfMulEquivRangePiMk_symm_apply (g : G) :
     (quotientiInfMulEquivRangePiMk N).symm ⟨piMk' N g, g, rfl⟩ = (g : G ⧸ (⨅ i, N i)) :=
@@ -124,9 +131,11 @@ noncomputable def quotientInfMulEquivProdOfSupEqTop (hMN : M ⊔ N = ⊤) :
     G ⧸ (M ⊓ N) ≃* (G ⧸ M) × (G ⧸ N) :=
   liftEquiv (M ⊓ N) (surjective_prodMk'_iff_sup_eq_top.mpr hMN)
     (by rw [MonoidHom.ker_prod, ker_mk', ker_mk'])
+
 /-- Evaluating `QuotientGroup.quotientInfMulEquivProdOfSupEqTop` on a coset `(g : G ⧸ (M ⊓ N))`. -/
 @[simp, grind =] theorem quotientInfMulEquivProdOfSupEqTop_mk (hMN : M ⊔ N = ⊤) (g : G) :
     quotientInfMulEquivProdOfSupEqTop hMN (g : G ⧸ (M ⊓ N)) = ((g : G ⧸ M), (g : G ⧸ N)) := rfl
+
 /-- Evaluating the inverse of `QuotientGroup.quotientInfMulEquivProdOfSupEqTop` on a diagonal pair
 of cosets. -/
 @[simp] theorem quotientInfMulEquivProdOfSupEqTop_symm_apply (hMN : M ⊔ N = ⊤) (g : G) :
@@ -181,11 +190,13 @@ noncomputable def quotientiInfMulEquivPiOfForallSupInfEqTop
     (hN : ∀ i, N i ⊔ (⨅ (j : ι) (_ : j ≠ i), N j) = ⊤) :
     G ⧸ (⨅ i, N i) ≃* ∀ i, G ⧸ N i :=
   liftEquiv (⨅ i, N i) (surjective_piMk'_iff_forall_sup_iInf_eq_top.mpr hN) (ker_piMk' N).symm
+
 /-- Evaluating `QuotientGroup.quotientiInfMulEquivPiOfForallSupInfEqTop` on a coset
 `(g : G ⧸ (⨅ i, N i))`. -/
 @[simp, grind =] theorem quotientiInfMulEquivPiOfForallSupInfEqTop_mk
     (hN : ∀ i, N i ⊔ (⨅ (j : ι) (_ : j ≠ i), N j) = ⊤) (g : G) :
     quotientiInfMulEquivPiOfForallSupInfEqTop hN (g : G ⧸ (⨅ i, N i)) = piMk' N g := rfl
+
 /-- Evaluating the inverse of `QuotientGroup.quotientiInfMulEquivPiOfForallSupInfEqTop` on
 `piMk' N g`. -/
 @[simp] theorem quotientiInfMulEquivPiOfForallSupInfEqTop_symm_apply
@@ -203,16 +214,20 @@ def kleinFourSubgroups : Fin 3 → Subgroup (Multiplicative (ZMod 2 × ZMod 2))
   | 1 => (AddMonoidHom.fst (ZMod 2) (ZMod 2)).toMultiplicative.ker
   | 2 => (AddMonoidHom.fst (ZMod 2) (ZMod 2) -
       AddMonoidHom.snd (ZMod 2) (ZMod 2)).toMultiplicative.ker
+
 /-- Membership criterion for `QuotientGroup.kleinFourSubgroups 0` (`C₂ × {1}`). -/
 @[simp] theorem mem_kleinFourSubgroups_zero {g : Multiplicative (ZMod 2 × ZMod 2)} :
     g ∈ kleinFourSubgroups 0 ↔ (Multiplicative.toAdd g).2 = 0 := Iff.rfl
+
 /-- Membership criterion for `QuotientGroup.kleinFourSubgroups 1` (`{1} × C₂`). -/
 @[simp] theorem mem_kleinFourSubgroups_one {g : Multiplicative (ZMod 2 × ZMod 2)} :
     g ∈ kleinFourSubgroups 1 ↔ (Multiplicative.toAdd g).1 = 0 := Iff.rfl
+
 /-- Membership criterion for `QuotientGroup.kleinFourSubgroups 2` (the diagonal subgroup). -/
 @[simp] theorem mem_kleinFourSubgroups_two {g : Multiplicative (ZMod 2 × ZMod 2)} :
     g ∈ kleinFourSubgroups 2 ↔ (Multiplicative.toAdd g).1 = (Multiplicative.toAdd g).2 := by
   change (Multiplicative.toAdd g).1 - (Multiplicative.toAdd g).2 = 0 ↔ _; exact sub_eq_zero
+
 private lemma kleinFourSubgroups_sup_of_lt {i j : Fin 3} (hij : i < j) :
     kleinFourSubgroups i ⊔ kleinFourSubgroups j = ⊤ := by
   fin_cases i <;> fin_cases j <;> try exact absurd hij (by decide)
@@ -331,9 +346,11 @@ variable {G H : Type*} [Group G] [Group H] (M : Subgroup G) [M.Normal] (N : Subg
 
 /-- Goursat's fibered-product subgroup `{(g, h) ∈ G × H | e (mk g) = mk h} ≤ G × H`. -/
 def goursatSubgroup : Subgroup (G × H) := e.toMonoidHom.graph.comap ((mk' M).prodMap (mk' N))
+
 /-- Definitional unfolding of `QuotientGroup.goursatSubgroup`. -/
 theorem goursatSubgroup_def :
     goursatSubgroup M N e = e.toMonoidHom.graph.comap ((mk' M).prodMap (mk' N)) := rfl
+
 /-- Membership criterion for `QuotientGroup.goursatSubgroup M N e`. -/
 @[simp, grind =] theorem mem_goursatSubgroup_iff {M : Subgroup G} [M.Normal] {N : Subgroup H}
     [N.Normal] {e : G ⧸ M ≃* H ⧸ N} {p : G × H} :
@@ -393,9 +410,11 @@ def goursatQuotientHom [IsMulCommutative (G ⧸ M)] : G × H →* H ⧸ N where
   map_mul' p₁ p₂ := by
     have := e.surjective.isMulCommutative
     simp only [Prod.fst_mul, Prod.snd_mul, mk_mul, map_mul, mul_inv_rev]; ac_rfl
+
 /-- Evaluating `QuotientGroup.goursatQuotientHom M N e` on `p : G × H`. -/
 @[simp, grind =] theorem goursatQuotientHom_apply [IsMulCommutative (G ⧸ M)] (p : G × H) :
     goursatQuotientHom M N e p = (e (p.1 : G ⧸ M))⁻¹ * (p.2 : H ⧸ N) := rfl
+
 /-- The kernel of `QuotientGroup.goursatQuotientHom M N e` is `goursatSubgroup M N e`. -/
 @[simp] theorem ker_goursatQuotientHom [IsMulCommutative (G ⧸ M)] :
     (goursatQuotientHom M N e).ker = goursatSubgroup M N e := by
@@ -440,11 +459,13 @@ def quotientGoursatSubgroupMulEquiv [IsMulCommutative (G ⧸ M)] :
       rw [inv_one, one_mul, mul_inv_rev, inv_inv, mk_mul, mk_mul, mk_inv, hh₀,
         mul_comm' (h : H ⧸ N)⁻¹, inv_mul_cancel_right])
     (MonoidHom.ext fun q ↦ by obtain ⟨h, rfl⟩ := mk_surjective q; simp)
+
 /-- Evaluating `QuotientGroup.quotientGoursatSubgroupMulEquiv` on a coset of `p : G × H`. -/
 @[simp, grind =] theorem quotientGoursatSubgroupMulEquiv_mk [IsMulCommutative (G ⧸ M)]
     (p : G × H) :
     quotientGoursatSubgroupMulEquiv M N e (p : (G × H) ⧸ goursatSubgroup M N e) =
       (e (p.1 : G ⧸ M))⁻¹ * (p.2 : H ⧸ N) := rfl
+
 /-- Evaluating the inverse of `QuotientGroup.quotientGoursatSubgroupMulEquiv` on a coset of `h`. -/
 @[simp, grind =] theorem quotientGoursatSubgroupMulEquiv_symm_mk [IsMulCommutative (G ⧸ M)]
     (h : H) :
@@ -463,6 +484,7 @@ surjective. -/
 def IsSubdirectEmbedding {G : Type*} [Group G] {ι : Type*} {Q : ι → Type*} [∀ i, Group (Q i)]
     (e : G →* ∀ i, Q i) : Prop :=
   Function.Injective e ∧ ∀ i, Function.Surjective ((Pi.evalMonoidHom Q i).comp e)
+
 /-- Definitional characterization of `MonoidHom.IsSubdirectEmbedding`. -/
 @[simp, grind =] theorem isSubdirectEmbedding_iff {G : Type*} [Group G] {ι : Type*}
     {Q : ι → Type*} [∀ i, Group (Q i)] {e : G →* ∀ i, Q i} :
@@ -505,13 +527,16 @@ variable {G : Type*} [Group G]
 variable (G) in
 /-- The *monolith* of a group `G` is the intersection of all nontrivial normal subgroups of `G`. -/
 def monolith : Subgroup G := ⨅ (N : Subgroup G) (_ : N.Normal) (_ : N ≠ ⊥), N
+
 variable (G) in
 /-- Definitional unfolding of `Group.monolith`. -/
 theorem monolith_def : monolith G = ⨅ (N : Subgroup G) (_ : N.Normal) (_ : N ≠ ⊥), N := rfl
+
 /-- Membership criterion for `Group.monolith G`. -/
 theorem mem_monolith_iff {g : G} :
     g ∈ monolith G ↔ ∀ N : Subgroup G, N.Normal → N ≠ ⊥ → g ∈ N := by
   simp [monolith_def, Subgroup.mem_iInf]
+
 /-- Order characterization of subgroups contained in `Group.monolith G`. -/
 theorem le_monolith_iff {H : Subgroup G} :
     H ≤ monolith G ↔ ∀ N : Subgroup G, N.Normal → N ≠ ⊥ → H ≤ N := by simp [monolith_def]
@@ -519,6 +544,7 @@ theorem le_monolith_iff {H : Subgroup G} :
 /-- `Group.monolith G` is contained in every nontrivial normal subgroup `N` of `G`. -/
 theorem monolith_le_of_normal_ne_bot {N : Subgroup G} [hN : N.Normal] (hne : N ≠ ⊥) :
     monolith G ≤ N := le_monolith_iff.mp le_rfl N hN hne
+
 private lemma map_monolith_mulEquiv_le {H : Type*} [Group H] (e : G ≃* H) :
     (monolith G).map e.toMonoidHom ≤ monolith H := by
   rw [le_monolith_iff]; intro M hM hne; rw [Subgroup.map_le_iff_le_comap]
@@ -536,15 +562,18 @@ private lemma map_monolith_mulEquiv_le {H : Type*} [Group H] (e : G ≃* H) :
         rw [Subgroup.map_map]
         ext y; simp
     _ ≤ (monolith G).map (e : G →* H) := Subgroup.map_mono (map_monolith_mulEquiv_le e.symm)
+
 variable (G) in
 /-- The monolith `Group.monolith G` is a characteristic subgroup of `G`. -/
 instance instCharacteristicMonolith : (monolith G).Characteristic :=
   Subgroup.characteristic_iff_map_eq.mpr fun ϕ ↦ map_monolith_mulEquiv ϕ
+
 variable (G) in
 /-- A group `G` is *monolithic* (or *subdirectly irreducible*) if `Group.monolith G ≠ ⊥`. -/
 class IsMonolithic : Prop where
   /-- The intersection of all nontrivial normal subgroups of `G` is nontrivial. -/
   monolith_ne_bot : monolith G ≠ ⊥
+
 variable (G) in
 /-- Definitional characterization of `Group.IsMonolithic`. -/
 theorem isMonolithic_iff : IsMonolithic G ↔ monolith G ≠ ⊥ :=
@@ -712,6 +741,7 @@ theorem exists_maximal_normal_notMem {K : Subgroup G} [hK : K.Normal] {g : G} (h
   obtain ⟨hmem, hne⟩ := mem_monolith_quotient_of_maximal_normal_notMem hmax
   exact ⟨M, hM_norm, hmax, hKM, hmax.prop.2.2,
     isMonolithic_quotient_of_maximal_normal_notMem hmax, hmem, hne⟩
+
 variable (G) in
 /-- Index type of normal subgroups `M ⊴ G` whose quotient `G ⧸ M` is monolithic. -/
 def MonolithicQuotientIndex : Type _ :=
@@ -724,6 +754,7 @@ instance instNormalValMonolithicQuotientIndex (M : MonolithicQuotientIndex G) : 
 /-- Every quotient `G ⧸ M.1` (`M : Group.MonolithicQuotientIndex G`) is monolithic. -/
 instance instIsMonolithicQuotientMonolithicQuotientIndex (M : MonolithicQuotientIndex G) :
     IsMonolithic (G ⧸ M.1) := M.2.choose_spec
+
 variable (G) in
 /-- Intersection of all normal subgroups `M` of `G` with monolithic quotient `G ⧸ M` equals `⊥`. -/
 @[simp] theorem iInf_monolithicQuotientIndex :
@@ -732,18 +763,22 @@ variable (G) in
   have hg_not_bot : g ∉ (⊥ : Subgroup G) := by rwa [Subgroup.mem_bot]
   obtain ⟨M, hM_norm, -, -, hgM, hM_mono, -, -⟩ := exists_maximal_normal_notMem hg_not_bot
   exact hgM (Subgroup.mem_iInf.mp hg ⟨M, hM_norm, hM_mono⟩)
+
 variable (G) in
 /-- Canonical Birkhoff homomorphism `G →* ∀ M : MonolithicQuotientIndex G, G ⧸ M.1`. -/
 def birkhoffSubdirectHom : G →* ∀ M : MonolithicQuotientIndex G, G ⧸ M.1 :=
   QuotientGroup.piMk' fun M : MonolithicQuotientIndex G ↦ M.1
+
 variable (G) in
 /-- Definitional unfolding of `Group.birkhoffSubdirectHom`. -/
 theorem birkhoffSubdirectHom_def :
     birkhoffSubdirectHom G = QuotientGroup.piMk' (fun M : MonolithicQuotientIndex G ↦ M.1) := rfl
+
 variable (G) in
 /-- Evaluating `Group.birkhoffSubdirectHom G` at `g` and index `M` gives `(g : G ⧸ M.1)`. -/
 @[simp, grind =] theorem birkhoffSubdirectHom_apply (g : G) (M : MonolithicQuotientIndex G) :
     birkhoffSubdirectHom G g M = (g : G ⧸ M.1) := rfl
+
 variable (G) in
 /-- Birkhoff's subdirect representation theorem: `Group.birkhoffSubdirectHom G` is a subdirect
 embedding of `G` into the product of its monolithic quotients. -/

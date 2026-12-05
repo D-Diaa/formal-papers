@@ -570,22 +570,26 @@ theorem isEdgeConnected_two_sup_toSubgraph_of_isTrail {G : SimpleGraph V} {H' : 
 
 private noncomputable def distFromSet (D : Digraph V) (S : Set V) (w : V) : ℕ∞ :=
   ⨅ (h : V) (_ : h ∈ S), D.edist h w
+
 private noncomputable def distToSet (D : Digraph V) (S : Set V) (w : V) : ℕ∞ :=
   ⨅ (h : V) (_ : h ∈ S), D.edist w h
 
 private lemma distFromSet_anti {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) (S : Set V) (w : V) :
     distFromSet D₂ S w ≤ distFromSet D₁ S w := iInf₂_mono fun h _ ↦ Digraph.edist_anti hle h w
+
 private lemma distToSet_anti {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) (S : Set V) (w : V) :
     distToSet D₂ S w ≤ distToSet D₁ S w := iInf₂_mono fun h _ ↦ Digraph.edist_anti hle w h
 
 private lemma distFromSet_eq_zero_of_mem {D : Digraph V} {S : Set V} {w : V} (hw : w ∈ S) :
     distFromSet D S w = 0 := nonpos_iff_eq_zero.mp ((iInf₂_le w hw).trans_eq (D.edist_self w))
+
 private lemma distToSet_eq_zero_of_mem {D : Digraph V} {S : Set V} {w : V} (hw : w ∈ S) :
     distToSet D S w = 0 := nonpos_iff_eq_zero.mp ((iInf₂_le w hw).trans_eq (D.edist_self w))
 
 private lemma one_le_distFromSet_of_notMem {D : Digraph V} {S : Set V} {w : V} (hw : w ∉ S) :
     1 ≤ distFromSet D S w :=
   le_iInf₂ fun _ hh ↦ Order.one_le_iff_pos.mpr (D.edist_pos_of_ne fun heq ↦ hw (heq ▸ hh))
+
 private lemma one_le_distToSet_of_notMem {D : Digraph V} {S : Set V} {w : V} (hw : w ∉ S) :
     1 ≤ distToSet D S w :=
   le_iInf₂ fun _ hh ↦ Order.one_le_iff_pos.mpr (D.edist_pos_of_ne fun heq ↦ hw (heq.symm ▸ hh))
@@ -594,6 +598,7 @@ private lemma exists_eq_distFromSet (D : Digraph V) {S : Set V} (hS : S.Nonempty
     ∃ h ∈ S, D.edist h w = distFromSet D S w :=
   let ⟨⟨h, hh⟩, heq⟩ := have := hS.to_subtype; ENat.exists_eq_iInf fun x : S ↦ D.edist x.1 w
   ⟨h, hh, heq.trans (by simp [distFromSet, iInf_subtype])⟩
+
 private lemma exists_eq_distToSet (D : Digraph V) {S : Set V} (hS : S.Nonempty) (w : V) :
     ∃ h ∈ S, D.edist w h = distToSet D S w :=
   let ⟨⟨h, hh⟩, heq⟩ := have := hS.to_subtype; ENat.exists_eq_iInf fun x : S ↦ D.edist w x.1
@@ -603,6 +608,7 @@ private lemma distFromSet_triangle (D : Digraph V) {S : Set V} (hS : S.Nonempty)
     (u w : V) : distFromSet D S w ≤ distFromSet D S u + D.edist u w := by
   obtain ⟨h, hh, heq⟩ := exists_eq_distFromSet D hS u
   exact heq ▸ (iInf₂_le h hh).trans (D.edist_triangle h u w)
+
 private lemma distToSet_triangle (D : Digraph V) {S : Set V} (hS : S.Nonempty)
     (u w : V) : distToSet D S u ≤ D.edist u w + distToSet D S w := by
   obtain ⟨h, hh, heq⟩ := exists_eq_distToSet D hS w

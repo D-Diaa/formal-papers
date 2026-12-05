@@ -104,96 +104,118 @@ noncomputable def inverseCyclotomic (n : ℕ) (R : Type*) [CommRing R] : R[X] :=
 /-- Definitional unfolding of `Polynomial.inverseCyclotomic` over `n.properDivisors`. -/
 theorem inverseCyclotomic_def (n : ℕ) (R : Type*) [CommRing R] :
     inverseCyclotomic n R = ∏ d ∈ n.properDivisors, cyclotomic d R := by rfl
+
 /-- At $n = 0$, the inverse cyclotomic polynomial equals $1$. -/
 @[simp, grind =] theorem inverseCyclotomic_zero (R : Type*) [CommRing R] :
     inverseCyclotomic 0 R = 1 := by simp [inverseCyclotomic_def]
+
 /-- At $n = 1$, the inverse cyclotomic polynomial equals $1$. -/
 @[simp, grind =] theorem inverseCyclotomic_one (R : Type*) [CommRing R] :
     inverseCyclotomic 1 R = 1 := by simp [inverseCyclotomic_def]
+
 /-- For a prime $p$, the inverse cyclotomic polynomial is $\Psi_p(X) = X - 1$. -/
 theorem inverseCyclotomic_of_prime {p : ℕ} (hp : p.Prime) (R : Type*) [CommRing R] :
     inverseCyclotomic p R = X - 1 := by
   rw [inverseCyclotomic_def, hp.properDivisors, Finset.prod_singleton, cyclotomic_one]
+
 /-- Typeclass-indexed `simp` form of $\Psi_p(X) = X - 1$ for a prime $p$. -/
 @[simp, grind =] theorem inverseCyclotomic_prime (p : ℕ) (R : Type*) [CommRing R]
     [hp : Fact p.Prime] : inverseCyclotomic p R = X - 1 :=
   inverseCyclotomic_of_prime hp.out R
+
 /-- At $n = 2$, $\Psi_2(X) = X - 1$. -/
 theorem inverseCyclotomic_two (R : Type*) [CommRing R] : inverseCyclotomic 2 R = X - 1 :=
   inverseCyclotomic_of_prime Nat.prime_two R
+
 /-- At $n = 3$, $\Psi_3(X) = X - 1$. -/
 theorem inverseCyclotomic_three (R : Type*) [CommRing R] : inverseCyclotomic 3 R = X - 1 :=
   inverseCyclotomic_of_prime Nat.prime_three R
+
 /-- For any prime $p$ and $k \in \mathbb{N}$, $\Psi_{p^{k+1}}(X) = X^{p^k} - 1$. -/
 theorem inverseCyclotomic_prime_pow_succ {p : ℕ} (hp : p.Prime) (k : ℕ)
     (R : Type*) [CommRing R] : inverseCyclotomic (p ^ (k + 1)) R = X ^ (p ^ k) - 1 := by
   rw [inverseCyclotomic_def, properDivisors_prime_pow_succ hp k,
     prod_cyclotomic_eq_X_pow_sub_one (pow_pos hp.pos k) R]
+
 /-- Ring homomorphisms commute with `Polynomial.inverseCyclotomic`. -/
 @[simp, grind =] theorem map_inverseCyclotomic (n : ℕ) {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) : map f (inverseCyclotomic n R) = inverseCyclotomic n S := by
   rw [inverseCyclotomic_def, inverseCyclotomic_def, Polynomial.map_prod]
   exact Finset.prod_congr rfl fun d _ ↦ map_cyclotomic d f
+
 /-- Mapping $\Psi_n \in \mathbb{Z}[X]$ along `Int.castRingHom R` recovers $\Psi_n$ over $R$. -/
 theorem map_int_inverseCyclotomic (n : ℕ) (R : Type*) [CommRing R] :
     map (Int.castRingHom R) (inverseCyclotomic n ℤ) = inverseCyclotomic n R :=
   map_inverseCyclotomic n (Int.castRingHom R)
+
 /-- Complementary factorization $\Psi_n(X)\,\Phi_n(X) = X^n - 1$ for $n > 0$. -/
 theorem inverseCyclotomic_mul_cyclotomic {n : ℕ} (hn : 0 < n) (R : Type*) [CommRing R] :
     inverseCyclotomic n R * cyclotomic n R = X ^ n - 1 := by
   rw [← prod_cyclotomic_eq_X_pow_sub_one hn R, ← Nat.cons_self_properDivisors hn.ne',
     Finset.prod_cons, mul_comm, inverseCyclotomic_def]
+
 /-- Commuted complementary factorization $\Phi_n(X)\,\Psi_n(X) = X^n - 1$ for $n > 0$. -/
 theorem cyclotomic_mul_inverseCyclotomic {n : ℕ} (hn : 0 < n) (R : Type*) [CommRing R] :
     cyclotomic n R * inverseCyclotomic n R = X ^ n - 1 := by
   rw [mul_comm, inverseCyclotomic_mul_cyclotomic hn R]
+
 /-- Every inverse cyclotomic polynomial $\Psi_n(X)$ divides $X^n - 1$. -/
 theorem inverseCyclotomic_dvd_X_pow_sub_one (n : ℕ) (R : Type*) [CommRing R] :
     inverseCyclotomic n R ∣ X ^ n - 1 := by
   rcases eq_or_ne n 0 with rfl | hn
   · simp
   · exact ⟨cyclotomic n R, (inverseCyclotomic_mul_cyclotomic (Nat.pos_of_ne_zero hn) R).symm⟩
+
 /-- For any proper divisor $d$ of $n$, $\Phi_d(X)$ divides $\Psi_n(X)$. -/
 theorem cyclotomic_dvd_inverseCyclotomic {d n : ℕ} (hd : d ∈ n.properDivisors)
     (R : Type*) [CommRing R] : cyclotomic d R ∣ inverseCyclotomic n R := by
   rw [inverseCyclotomic_def]; exact Finset.dvd_prod_of_mem _ hd
+
 /-- If $m \mid n$ and $m \ne n$ with $n > 0$, then $X^m - 1$ divides $\Psi_n(X)$. -/
 theorem X_pow_sub_one_dvd_inverseCyclotomic {n m : ℕ} (hn : 0 < n) (hm : m ∣ n) (hmn : m ≠ n)
     (R : Type*) [CommRing R] : X ^ m - 1 ∣ inverseCyclotomic n R := by
   rw [inverseCyclotomic_def]; exact X_pow_sub_one_dvd_prod_cyclotomic R hn hm hmn
+
 /-- Every inverse cyclotomic polynomial is monic. -/
 theorem monic_inverseCyclotomic (n : ℕ) (R : Type*) [CommRing R] :
     (inverseCyclotomic n R).Monic := by
   rw [inverseCyclotomic_def]; exact monic_prod_of_monic _ _ fun d _ ↦ cyclotomic.monic d R
+
 /-- Over a nontrivial commutative ring, $\Psi_n(X) \ne 0$. -/
 theorem inverseCyclotomic_ne_zero (n : ℕ) (R : Type*) [CommRing R] [Nontrivial R] :
     inverseCyclotomic n R ≠ 0 := (monic_inverseCyclotomic n R).ne_zero
+
 /-- Quotient representation $\Psi_n(X) = (X^n - 1) /_{\mathrm{m}} \Phi_n(X)$ for $n > 0$. -/
 theorem inverseCyclotomic_eq_X_pow_sub_one_div {n : ℕ} (hn : 0 < n) (R : Type*) [CommRing R] :
     inverseCyclotomic n R = (X ^ n - 1) /ₘ cyclotomic n R := by
   rw [← cyclotomic_mul_inverseCyclotomic hn R,
     mul_divByMonic_cancel_left _ (cyclotomic.monic n R)]
+
 /-- Quotient representation $\Phi_n(X) = (X^n - 1) /_{\mathrm{m}} \Psi_n(X)$ for $n > 0$. -/
 theorem cyclotomic_eq_X_pow_sub_one_div_inverseCyclotomic {n : ℕ} (hn : 0 < n)
     (R : Type*) [CommRing R] : cyclotomic n R = (X ^ n - 1) /ₘ inverseCyclotomic n R := by
   rw [← inverseCyclotomic_mul_cyclotomic hn R,
     mul_divByMonic_cancel_left _ (monic_inverseCyclotomic n R)]
+
 /-- Over a nontrivial commutative ring, $\deg(\Psi_n) = n - \varphi(n)$ for $n > 0$. -/
 @[simp, grind =] theorem natDegree_inverseCyclotomic {n : ℕ} (hn : 0 < n)
     (R : Type*) [CommRing R] [Nontrivial R] :
     (inverseCyclotomic n R).natDegree = n - n.totient := by
   rw [inverseCyclotomic_eq_X_pow_sub_one_div hn R, natDegree_divByMonic _ (cyclotomic.monic n R),
     show (X ^ n - 1 : R[X]) = X ^ n - C 1 by simp, natDegree_X_pow_sub_C, natDegree_cyclotomic]
+
 /-- Degree of $\Psi_n(X)$ in `WithBot ℕ` over a nontrivial commutative ring for $n > 0$. -/
 theorem degree_inverseCyclotomic {n : ℕ} (hn : 0 < n) (R : Type*) [CommRing R] [Nontrivial R] :
     (inverseCyclotomic n R).degree = ((n - n.totient : ℕ) : WithBot ℕ) := by
   rw [degree_eq_natDegree (inverseCyclotomic_ne_zero n R), natDegree_inverseCyclotomic hn R]
+
 /-- For $n > 1$, $\Psi_n(1) = 0$ since $\Phi_1(X) = X - 1$ divides $\Psi_n(X)$. -/
 @[simp, grind =] theorem eval_one_inverseCyclotomic_of_one_lt {n : ℕ} (hn : 1 < n)
     (R : Type*) [CommRing R] : (inverseCyclotomic n R).eval 1 = 0 := by
   have h1 : 1 ∈ n.properDivisors := Nat.mem_properDivisors.mpr ⟨one_dvd n, hn⟩
   obtain ⟨q, hq⟩ := cyclotomic_dvd_inverseCyclotomic h1 R
   rw [hq, eval_mul, cyclotomic_one, eval_sub, eval_X, eval_one, sub_self, zero_mul]
+
 /-- At $n = 6$, Moree's inverse cyclotomic polynomial is $\Psi_6(X) = X^4 + X^3 - X - 1$. -/
 theorem inverseCyclotomic_six (R : Type*) [CommRing R] :
     inverseCyclotomic 6 R = X ^ 4 + X ^ 3 - X - 1 := by
@@ -529,18 +551,22 @@ theorem X_pow_sub_one_mul_cyclotomic_dvd_X_pow_mul_sub_one {R : Type*} [CommRing
 $A_{m,d,t}(X) = (-X^d\,(X^{m t} - 1)) /_{\mathrm{m}} ((X^d - 1)\,\Phi_m(X))$. -/
 noncomputable def dresdenNondivLeft (R : Type*) [CommRing R] (m d t : ℕ) : R[X] :=
   (-X ^ d * (X ^ (m * t) - 1)) /ₘ ((X ^ d - 1) * cyclotomic m R)
+
 /-- Definitional unfolding of `Polynomial.dresdenNondivLeft`. -/
 theorem dresdenNondivLeft_def (R : Type*) [CommRing R] (m d t : ℕ) :
     dresdenNondivLeft R m d t =
       (-X ^ d * (X ^ (m * t) - 1)) /ₘ ((X ^ d - 1) * cyclotomic m R) := by rfl
+
 /-- Right Bézout cofactor in Dresden's non-divisible regime over a commutative ring $R$:
 $B_{n,d,s}(X) = (X^{n s} - 1) /_{\mathrm{m}} ((X^d - 1)\,\Phi_n(X))$. -/
 noncomputable def dresdenNondivRight (R : Type*) [CommRing R] (n d s : ℕ) : R[X] :=
   (X ^ (n * s) - 1) /ₘ ((X ^ d - 1) * cyclotomic n R)
+
 /-- Definitional unfolding of `Polynomial.dresdenNondivRight`. -/
 theorem dresdenNondivRight_def (R : Type*) [CommRing R] (n d s : ℕ) :
     dresdenNondivRight R n d s =
       (X ^ (n * s) - 1) /ₘ ((X ^ d - 1) * cyclotomic n R) := by rfl
+
 /-- Ring homomorphisms commute with `Polynomial.dresdenNondivLeft` when $d > 0$. -/
 @[simp, grind =] theorem map_dresdenNondivLeft {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (m : ℕ) {d : ℕ} (hd : 0 < d) (t : ℕ) :
@@ -548,6 +574,7 @@ theorem dresdenNondivRight_def (R : Type*) [CommRing R] (n d s : ℕ) :
   rw [dresdenNondivLeft_def, dresdenNondivLeft_def,
     map_divByMonic f (monic_X_pow_sub_one_mul_cyclotomic hd m)]
   simp [map_cyclotomic]
+
 /-- Ring homomorphisms commute with `Polynomial.dresdenNondivRight` when $d > 0$. -/
 @[simp, grind =] theorem map_dresdenNondivRight {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (n : ℕ) {d : ℕ} (hd : 0 < d) (s : ℕ) :
@@ -555,6 +582,7 @@ theorem dresdenNondivRight_def (R : Type*) [CommRing R] (n d s : ℕ) :
   rw [dresdenNondivRight_def, dresdenNondivRight_def,
     map_divByMonic f (monic_X_pow_sub_one_mul_cyclotomic hd n)]
   simp [map_cyclotomic]
+
 /-- Numerator recovery for `Polynomial.dresdenNondivLeft` ($d \mid m$, $d < m$). -/
 theorem X_pow_sub_one_mul_cyclotomic_mul_dresdenNondivLeft {R : Type*} [CommRing R]
     {m d : ℕ} (hd : d ∈ m.properDivisors) (t : ℕ) :
@@ -563,6 +591,7 @@ theorem X_pow_sub_one_mul_cyclotomic_mul_dresdenNondivLeft {R : Type*} [CommRing
   exact mul_divByMonic_of_dvd
     (monic_X_pow_sub_one_mul_cyclotomic (Nat.pos_of_mem_properDivisors hd) m)
     ((X_pow_sub_one_mul_cyclotomic_dvd_X_pow_mul_sub_one hd t).mul_left (-X ^ d))
+
 /-- Numerator recovery for `Polynomial.dresdenNondivRight` ($d \mid n$, $d < n$). -/
 theorem X_pow_sub_one_mul_cyclotomic_mul_dresdenNondivRight {R : Type*} [CommRing R]
     {n d : ℕ} (hd : d ∈ n.properDivisors) (s : ℕ) :

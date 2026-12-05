@@ -507,10 +507,13 @@ def MultiWeakCtx.hasHole : MultiWeakCtx V → Bool
 
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.hasHole_hole :
     (MultiWeakCtx.hole : MultiWeakCtx V).hasHole = true := by rfl
+
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.hasHole_const (t : Term V) :
     (MultiWeakCtx.const t).hasHole = false := by rfl
+
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.hasHole_app (C₁ C₂ : MultiWeakCtx V) :
     (MultiWeakCtx.app C₁ C₂).hasHole = (C₁.hasHole || C₂.hasHole) := by rfl
+
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.hasHole_esub (C₁ : MultiWeakCtx V) (x : V)
     (C₂ : MultiWeakCtx V) : (MultiWeakCtx.esub C₁ x C₂).hasHole = (C₁.hasHole || C₂.hasHole) := by
   rfl
@@ -524,10 +527,13 @@ def MultiWeakCtx.plug : MultiWeakCtx V → Term V → Term V
 
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.plug_hole (s : Term V) :
     (MultiWeakCtx.hole : MultiWeakCtx V).plug s = s := by rfl
+
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.plug_const (t s : Term V) :
     (MultiWeakCtx.const t).plug s = t := by rfl
+
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.plug_app (C₁ C₂ : MultiWeakCtx V) (s : Term V) :
     (MultiWeakCtx.app C₁ C₂).plug s = .app (C₁.plug s) (C₂.plug s) := by rfl
+
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.plug_esub (C₁ : MultiWeakCtx V) (x : V)
     (C₂ : MultiWeakCtx V) (s : Term V) :
     (MultiWeakCtx.esub C₁ x C₂).plug s = .esub (C₁.plug s) x (C₂.plug s) := by rfl
@@ -542,10 +548,13 @@ def MultiWeakCtx.capturedVars : MultiWeakCtx V → Finset V
 
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.capturedVars_hole :
     (MultiWeakCtx.hole : MultiWeakCtx V).capturedVars = ∅ := by rfl
+
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.capturedVars_const (t : Term V) :
     (MultiWeakCtx.const t).capturedVars = ∅ := by rfl
+
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.capturedVars_app (C₁ C₂ : MultiWeakCtx V) :
     (MultiWeakCtx.app C₁ C₂).capturedVars = C₁.capturedVars ∪ C₂.capturedVars := by rfl
+
 omit [Infinite V] in @[simp] theorem MultiWeakCtx.capturedVars_esub (C₁ : MultiWeakCtx V) (x : V)
     (C₂ : MultiWeakCtx V) : (MultiWeakCtx.esub C₁ x C₂).capturedVars =
       (if C₁.hasHole then insert x C₁.capturedVars else ∅) ∪ C₂.capturedVars := by rfl
@@ -570,8 +579,10 @@ def WeakCtx.toMultiWeakCtx : WeakCtx V → MultiWeakCtx V
 
 omit [Infinite V] in @[simp] theorem WeakCtx.hasHole_toMultiWeakCtx (W : WeakCtx V) :
     W.toMultiWeakCtx.hasHole = true := by induction W <;> simp [WeakCtx.toMultiWeakCtx, *]
+
 omit [Infinite V] in @[simp] theorem WeakCtx.plug_toMultiWeakCtx (W : WeakCtx V) (t : Term V) :
     W.toMultiWeakCtx.plug t = W.plug t := by induction W <;> simp [WeakCtx.toMultiWeakCtx, *]
+
 omit [Infinite V] in @[simp] theorem WeakCtx.capturedVars_toMultiWeakCtx (W : WeakCtx V) :
     W.toMultiWeakCtx.capturedVars = W.capturedVars := by
   induction W <;> simp [WeakCtx.toMultiWeakCtx, *]

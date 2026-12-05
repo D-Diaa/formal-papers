@@ -37,11 +37,8 @@ to Mathlib's Fréchet `gradient`.
   `Optimization.linkRemainder_def`, `Optimization.linkRemainder_zero`,
   `Optimization.deriv_linkRemainder`, `Optimization.deriv_linkRemainder_zero`,
   `Optimization.convexOn_linkRemainder`, `Optimization.linkRemainder_nonneg`,
-  `Optimization.abs_sub_le_of_abs_deriv_le`,
-  `Optimization.abs_deriv_linkRemainder_le_of_Icc`, `Optimization.abs_deriv_linkRemainder_le`,
-  `Optimization.linkRemainder_add_le_quadratic_of_Icc`,
-  `Optimization.linkRemainder_add_le_quadratic`,
-  `Optimization.linkRemainder_le_half_mul_sq_of_Icc`, `Optimization.linkRemainder_le_half_mul_sq`.
+  `Optimization.abs_sub_le_of_abs_deriv_le`, `Optimization.abs_deriv_linkRemainder_le`,
+  `Optimization.linkRemainder_add_le_quadratic`, `Optimization.linkRemainder_le_half_mul_sq`.
 -/
 
 open scoped InnerProductSpace Topology

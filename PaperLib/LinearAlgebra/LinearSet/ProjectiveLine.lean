@@ -681,6 +681,7 @@ end RankUniqueness
 section Witnesses
 
 private abbrev GF4 := GaloisField 2 2
+
 private abbrev GF16 := GaloisField 2 4
 
 private noncomputable def frobSqGF4 : GF4 →ₗ[ZMod 2] GF4 where

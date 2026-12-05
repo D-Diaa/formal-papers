@@ -1127,6 +1127,7 @@ theorem cyclicProdAugToSingle₀_quasiIso : QuasiIso (cyclicProdAugToSingle₀ k
         | succ d =>
           exact (HomologicalComplex.isZero_single_obj_X _ _ _ _ (by simp)).eq_of_src _ _) }
   exact quasiIso_of_comp_right (hφφ' := he.quasiIso_hom)
+
 /-- Free projective resolution `P_•(C) ⊗ B_•(H)` of `Rep.trivial k (C × H) k`
 (`\label{thm:sct-cpr-resolution}`). -/
 @[expose] def cyclicProdResolution : ProjectiveResolution (Rep.trivial k (C × H) k) where
@@ -1134,9 +1135,11 @@ theorem cyclicProdAugToSingle₀_quasiIso : QuasiIso (cyclicProdAugToSingle₀ k
   projective n := (inferInstance : Projective (free k (C × H) (ProdIdx H n)))
   π := cyclicProdAugToSingle₀ k g H
   quasiIso := cyclicProdAugToSingle₀_quasiIso k g hg H
+
 theorem cyclicProdResolution_π_f_zero :
     (cyclicProdResolution k g hg H).π.f 0 = cyclicProdAug k C H :=
   ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
+
 @[simp] theorem cyclicProdResolution_complex_d (d : ℕ) :
     (cyclicProdResolution k g hg H).complex.d (d + 1) d = prodDiff k g H d :=
   ChainComplex.of_d (fun d ↦ free k (C × H) (ProdIdx H d)) (prodDiff k g H) d

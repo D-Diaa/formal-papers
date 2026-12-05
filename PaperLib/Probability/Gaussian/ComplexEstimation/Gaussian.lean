@@ -79,27 +79,34 @@ vector `(n ⊕ n) → ℝ`. -/
 /-- Left-block (`Sum.inl`) evaluation of `complexPiEquiv`. -/
 @[simp, grind =] lemma complexPiEquiv_apply_inl (n : Type*) (z : n → ℂ) (i : n) :
     complexPiEquiv n z (Sum.inl i) = (z i).re := by rfl
+
 /-- Right-block (`Sum.inr`) evaluation of `complexPiEquiv`. -/
 @[simp, grind =] lemma complexPiEquiv_apply_inr (n : Type*) (z : n → ℂ) (i : n) :
     complexPiEquiv n z (Sum.inr i) = (z i).im := by rfl
+
 /-- Coordinate evaluation of `(complexPiEquiv n).symm`. -/
 @[simp, grind =] lemma complexPiEquiv_symm_apply (n : Type*) (u : (n ⊕ n) → ℝ) (i : n) :
     (complexPiEquiv n).symm u i = ⟨u (Sum.inl i), u (Sum.inr i)⟩ := by rfl
+
 /-- `complexPiEquiv` sends `0` to `0`. -/
 @[simp] lemma complexPiEquiv_zero (n : Type*) : complexPiEquiv n 0 = 0 := by
   ext s; rcases s with i | i <;> rfl
+
 /-- `complexPiEquiv` preserves vector addition. -/
 @[simp] lemma complexPiEquiv_add (n : Type*) (z₁ z₂ : n → ℂ) :
     complexPiEquiv n (z₁ + z₂) = complexPiEquiv n z₁ + complexPiEquiv n z₂ := by
   ext s; rcases s with i | i <;> simp
+
 /-- `complexPiEquiv` preserves vector subtraction. -/
 @[simp] lemma complexPiEquiv_sub (n : Type*) (z₁ z₂ : n → ℂ) :
     complexPiEquiv n (z₁ - z₂) = complexPiEquiv n z₁ - complexPiEquiv n z₂ := by
   ext s; rcases s with i | i <;> simp
+
 /-- `complexPiEquiv` preserves negation. -/
 @[simp] lemma complexPiEquiv_neg (n : Type*) (z : n → ℂ) :
     complexPiEquiv n (-z) = -complexPiEquiv n z := by
   ext s; rcases s with i | i <;> simp
+
 /-- `complexPiEquiv` preserves real scalar multiplication. -/
 @[simp] lemma complexPiEquiv_smul_real (n : Type*) (r : ℝ) (z : n → ℂ) :
     complexPiEquiv n (r • z) = r • complexPiEquiv n z := by
@@ -124,6 +131,7 @@ vector `(n ⊕ n) → ℝ`. -/
 /-- Underlying function of `complexPiMeasurableEquiv n`. -/
 @[simp] lemma coe_complexPiMeasurableEquiv (n : Type*) :
     ⇑(complexPiMeasurableEquiv n) = complexPiEquiv n := by rfl
+
 /-- Underlying inverse function of `complexPiMeasurableEquiv n`. -/
 @[simp] lemma coe_complexPiMeasurableEquiv_symm (n : Type*) :
     ⇑(complexPiMeasurableEquiv n).symm = (complexPiEquiv n).symm := by rfl
@@ -137,6 +145,7 @@ def complexPiRealLinearEquiv (n : Type*) : (n → ℂ) ≃ₗ[ℝ] ((n ⊕ n) �
 /-- Underlying function of `complexPiRealLinearEquiv n`. -/
 @[simp] lemma coe_complexPiRealLinearEquiv (n : Type*) :
     ⇑(complexPiRealLinearEquiv n) = complexPiEquiv n := by rfl
+
 /-- Underlying inverse function of `complexPiRealLinearEquiv n`. -/
 @[simp] lemma coe_complexPiRealLinearEquiv_symm (n : Type*) :
     ⇑(complexPiRealLinearEquiv n).symm = (complexPiEquiv n).symm := by rfl
@@ -160,6 +169,7 @@ def complexPiContinuousLinearEquiv (n : Type*) : (n → ℂ) ≃L[ℝ] ((n ⊕ n
 /-- Underlying function of `complexPiContinuousLinearEquiv n`. -/
 @[simp] lemma coe_complexPiContinuousLinearEquiv (n : Type*) :
     ⇑(complexPiContinuousLinearEquiv n) = complexPiEquiv n := by rfl
+
 /-- Underlying inverse function of `complexPiContinuousLinearEquiv n`. -/
 @[simp] lemma coe_complexPiContinuousLinearEquiv_symm (n : Type*) :
     ⇑(complexPiContinuousLinearEquiv n).symm = (complexPiEquiv n).symm := by rfl
@@ -169,19 +179,24 @@ def realifyMean {n : Type*} (μ : n → ℂ) : (n ⊕ n) → ℝ := complexPiEqu
 
 /-- Definitional formula for `realifyMean`. -/
 lemma realifyMean_def {n : Type*} (μ : n → ℂ) : realifyMean μ = complexPiEquiv n μ := by rfl
+
 /-- Left-block (`Sum.inl`) evaluation of `realifyMean`. -/
 @[simp, grind =] lemma realifyMean_apply_inl {n : Type*} (μ : n → ℂ) (i : n) :
     realifyMean μ (Sum.inl i) = (μ i).re := by rfl
+
 /-- Right-block (`Sum.inr`) evaluation of `realifyMean`. -/
 @[simp, grind =] lemma realifyMean_apply_inr {n : Type*} (μ : n → ℂ) (i : n) :
     realifyMean μ (Sum.inr i) = (μ i).im := by rfl
+
 /-- `realifyMean` of the zero vector is zero. -/
 @[simp] lemma realifyMean_zero (n : Type*) : realifyMean (0 : n → ℂ) = 0 := by
   exact complexPiEquiv_zero n
+
 /-- `realifyMean` preserves vector addition. -/
 @[simp] lemma realifyMean_add {n : Type*} (μ₁ μ₂ : n → ℂ) :
     realifyMean (μ₁ + μ₂) = realifyMean μ₁ + realifyMean μ₂ := by
   exact complexPiEquiv_add n μ₁ μ₂
+
 /-- `realifyMean` preserves vector subtraction. -/
 @[simp] lemma realifyMean_sub {n : Type*} (μ₁ μ₂ : n → ℂ) :
     realifyMean (μ₁ - μ₂) = realifyMean μ₁ - realifyMean μ₂ := by
@@ -198,37 +213,47 @@ lemma realifyMatrix_def {m n : Type*} (A : Matrix m n ℂ) :
     realifyMatrix A =
       Matrix.fromBlocks (A.map Complex.re) (-(A.map Complex.im))
         (A.map Complex.im) (A.map Complex.re) := by rfl
+
 /-- Top-left block entry of `realifyMatrix A`. -/
 @[simp, grind =] lemma realifyMatrix_apply₁₁ {m n : Type*} (A : Matrix m n ℂ) (i : m) (j : n) :
     realifyMatrix A (Sum.inl i) (Sum.inl j) = (A i j).re := by rfl
+
 /-- Top-right block entry of `realifyMatrix A`. -/
 @[simp, grind =] lemma realifyMatrix_apply₁₂ {m n : Type*} (A : Matrix m n ℂ) (i : m) (j : n) :
     realifyMatrix A (Sum.inl i) (Sum.inr j) = -(A i j).im := by rfl
+
 /-- Bottom-left block entry of `realifyMatrix A`. -/
 @[simp, grind =] lemma realifyMatrix_apply₂₁ {m n : Type*} (A : Matrix m n ℂ) (i : m) (j : n) :
     realifyMatrix A (Sum.inr i) (Sum.inl j) = (A i j).im := by rfl
+
 /-- Bottom-right block entry of `realifyMatrix A`. -/
 @[simp, grind =] lemma realifyMatrix_apply₂₂ {m n : Type*} (A : Matrix m n ℂ) (i : m) (j : n) :
     realifyMatrix A (Sum.inr i) (Sum.inr j) = (A i j).re := by rfl
+
 /-- `realifyMatrix` sends the zero matrix to zero. -/
 @[simp] lemma realifyMatrix_zero (m n : Type*) : realifyMatrix (0 : Matrix m n ℂ) = 0 := by
   ext (i | i) (j | j) <;> simp
+
 /-- `realifyMatrix` sends the identity matrix to the identity matrix. -/
 @[simp] lemma realifyMatrix_one (n : Type*) [DecidableEq n] :
     realifyMatrix (1 : Matrix n n ℂ) = 1 := by
   ext (i | i) (j | j) <;> simp [Matrix.one_apply, apply_ite Complex.re, apply_ite Complex.im]
+
 /-- `realifyMatrix` preserves matrix addition. -/
 @[simp] lemma realifyMatrix_add {m n : Type*} (A B : Matrix m n ℂ) :
     realifyMatrix (A + B) = realifyMatrix A + realifyMatrix B := by
   ext (i | i) (j | j) <;> simp [add_comm]
+
 /-- `realifyMatrix` preserves negation. -/
 @[simp] lemma realifyMatrix_neg {m n : Type*} (A : Matrix m n ℂ) :
     realifyMatrix (-A) = -realifyMatrix A := by
   ext (i | i) (j | j) <;> simp
+
 /-- `realifyMatrix` preserves matrix subtraction. -/
 @[simp] lemma realifyMatrix_sub {m n : Type*} (A B : Matrix m n ℂ) :
     realifyMatrix (A - B) = realifyMatrix A - realifyMatrix B := by
   rw [sub_eq_add_neg, realifyMatrix_add, realifyMatrix_neg, sub_eq_add_neg]
+
 /-- `realifyMatrix` preserves real scalar multiplication. -/
 @[simp] lemma realifyMatrix_smul_real {m n : Type*} (r : ℝ) (A : Matrix m n ℂ) :
     realifyMatrix (r • A) = r • realifyMatrix A := by
@@ -245,18 +270,23 @@ noncomputable def realifyCovMatrix {n : Type*} (S : Matrix n n ℂ) :
 /-- Definitional formula for `realifyCovMatrix`. -/
 lemma realifyCovMatrix_def {n : Type*} (S : Matrix n n ℂ) :
     realifyCovMatrix S = (1 / 2 : ℝ) • realifyMatrix S := by rfl
+
 /-- Top-left block entry of `realifyCovMatrix S`. -/
 @[simp, grind =] lemma realifyCovMatrix_apply₁₁ {n : Type*} (S : Matrix n n ℂ) (i j : n) :
     realifyCovMatrix S (Sum.inl i) (Sum.inl j) = (1 / 2 : ℝ) * (S i j).re := by rfl
+
 /-- Top-right block entry of `realifyCovMatrix S`. -/
 @[simp, grind =] lemma realifyCovMatrix_apply₁₂ {n : Type*} (S : Matrix n n ℂ) (i j : n) :
     realifyCovMatrix S (Sum.inl i) (Sum.inr j) = (1 / 2 : ℝ) * -(S i j).im := by rfl
+
 /-- Bottom-left block entry of `realifyCovMatrix S`. -/
 @[simp, grind =] lemma realifyCovMatrix_apply₂₁ {n : Type*} (S : Matrix n n ℂ) (i j : n) :
     realifyCovMatrix S (Sum.inr i) (Sum.inl j) = (1 / 2 : ℝ) * (S i j).im := by rfl
+
 /-- Bottom-right block entry of `realifyCovMatrix S`. -/
 @[simp, grind =] lemma realifyCovMatrix_apply₂₂ {n : Type*} (S : Matrix n n ℂ) (i j : n) :
     realifyCovMatrix S (Sum.inr i) (Sum.inr j) = (1 / 2 : ℝ) * (S i j).re := by rfl
+
 /-- `realifyCovMatrix` sends the zero matrix to zero. -/
 @[simp] lemma realifyCovMatrix_zero (n : Type*) :
     realifyCovMatrix (0 : Matrix n n ℂ) = 0 := by simp [realifyCovMatrix_def]

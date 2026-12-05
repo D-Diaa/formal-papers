@@ -162,18 +162,24 @@ private lemma clockBoolOut_head_true {K : Type} [DecidableEq K] {Γ : K → Type
     exact ⟨s + 1, Nat.succ_le_succ hs, c', by rw [Function.iterate_succ_apply]; exact he, hh, ho⟩
 
 private abbrev ClkK (K : Type) := K ⊕ Fin 4
+
 private abbrev ClkΛ (Λ : Type) (nK : ℕ) := Λ ⊕ (Fin 4 ⊕ Fin (nK + 1))
+
 private abbrev clkΓ {K : Type} (Γ : K → Type) (αΓ : Type) : ClkK K → Type
   | .inl k => Γ k | .inr 0 => αΓ ⊕ Unit | .inr 1 => αΓ | .inr 2 => Unit | .inr 3 => Bool
+
 private abbrev ClkScr (αΓ : Type) := Option ((αΓ ⊕ Unit) ⊕ Bool)
+
 private def clkStk {K : Type} {Γ : K → Type} {αΓ : Type} (ms : ∀ k : K, List (Γ k))
     (u₀ : List (αΓ ⊕ Unit)) (xr : List αΓ) (fuel : ℕ) (out : List Bool) :
     ∀ k', List (clkΓ Γ αΓ k')
   | .inl k => ms k | .inr 0 => u₀ | .inr 1 => xr | .inr 2 => List.replicate fuel () | .inr 3 => out
+
 private def clkCfg {K : Type} {Γ : K → Type} {Λ σ αΓ : Type} {nK : ℕ} (l : Option (ClkΛ Λ nK))
     (v : σ) (ms : ∀ k : K, List (Γ k)) (u₀ : List (αΓ ⊕ Unit)) (xr : List αΓ) (fuel : ℕ)
     (out : List Bool) : TM2.Cfg (clkΓ Γ αΓ) (ClkΛ Λ nK) (σ × ClkScr αΓ) :=
   ⟨l, (v, none), clkStk ms u₀ xr fuel out⟩
+
 private def liftClk {K : Type} {Γ : K → Type} {Λ σ αΓ : Type} {nK : ℕ} :
     TM2.Stmt Γ Λ σ → TM2.Stmt (clkΓ Γ αΓ) (ClkΛ Λ nK) (σ × ClkScr αΓ)
   | .push k f q => .push (.inl k) (fun s ↦ f s.1) (liftClk q)
@@ -645,8 +651,10 @@ private def pushLookup {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Typ
 
 private abbrev RawS (tm : FinTM2) : Type :=
   (tm.Γ tm.k₀) ⊕ (Σ l : tm.Λ, Fin (pushCnt (tm.m l)) × tm.σ)
+
 private instance instFintypeRawS (tm : FinTM2) : Fintype (RawS tm) := by
   let _ := tm.ΛFin; let _ := tm.σFin; let _ := tm.Γk₀Fin; infer_instance
+
 private def evalRawS (tm : FinTM2) (k : tm.K) : RawS tm → Option (tm.Γ k)
   | .inl a => let _ := tm.kDecidableEq; if h : tm.k₀ = k then some (h ▸ a) else none
   | .inr ⟨l, idx, s⟩ => let _ := tm.kDecidableEq; pushLookup k (tm.m l) idx s

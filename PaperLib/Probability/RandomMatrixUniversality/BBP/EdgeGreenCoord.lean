@@ -257,7 +257,7 @@ private lemma regularity_edgeCutoff_deriv_coord {p n : ℕ}
 
 end HigherDerivRegularity
 
-/-! ### Section 2: Unified single-coordinate fifth-order bound and finite-`n` comparison -/
+/-! ### Section 2: Unified single-coordinate fifth-order bound -/
 
 section FiniteNComparison
 

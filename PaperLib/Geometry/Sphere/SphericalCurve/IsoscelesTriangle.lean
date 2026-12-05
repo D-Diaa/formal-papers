@@ -47,38 +47,49 @@ open scoped RealInnerProductSpace Topology
 namespace PaperLib.InnerProductGeometry
 private lemma eq_of_sq_eq_nonneg {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x ^ 2 = y ^ 2) :
     x = y := by nlinarith
+
 private lemma one_add_cos_eq_two_mul_cos_half_sq (θ : ℝ) : 1 + cos θ = 2 * cos (θ / 2) ^ 2 := by
   have h := cos_two_mul (θ / 2); rw [mul_div_cancel₀ _ two_ne_zero] at h; linarith
+
 private lemma one_sub_cos_eq_two_mul_sin_half_sq (θ : ℝ) : 1 - cos θ = 2 * sin (θ / 2) ^ 2 := by
   have h := cos_two_mul' (θ / 2); rw [mul_div_cancel₀ _ two_ne_zero] at h
   linarith [sin_sq_add_cos_sq (θ / 2)]
+
 private lemma cos_half_lt_one {θ : ℝ} (h₀ : 0 < θ) (hπ : θ < π) : cos (θ / 2) < 1 := by
   rw [← cos_zero]
   exact strictAntiOn_cos ⟨le_rfl, pi_pos.le⟩ ⟨by linarith, by linarith⟩ (by linarith)
+
 private lemma neg_one_lt_cos_of_mem_Ico {θ : ℝ} (h₀ : 0 ≤ θ) (hπ : θ < π) : -1 < cos θ := by
   rw [← cos_pi]; exact strictAntiOn_cos ⟨h₀, hπ.le⟩ ⟨pi_pos.le, le_rfl⟩ hπ
+
 private lemma le_pi_div_two_iff_cos_nonneg {θ : ℝ} (hθ₀ : 0 ≤ θ) (hθπ : θ ≤ π) :
     θ ≤ π / 2 ↔ 0 ≤ cos θ := by
   refine ⟨fun h ↦ cos_nonneg_of_mem_Icc ⟨by linarith [pi_pos], h⟩, fun h ↦ ?_⟩
   by_contra hgt; push Not at hgt
   have hlt := strictAntiOn_cos ⟨by positivity, by linarith [pi_pos]⟩ ⟨hθ₀, hθπ⟩ hgt
   rw [cos_pi_div_two] at hlt; linarith
+
 private lemma norm_unit_sphere3 (X : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) : ‖X.1‖ = 1 :=
   mem_sphere_zero_iff_norm.mp X.2
+
 private lemma inner_self_unit (X : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     ⟪X.1, X.1⟫ = 1 := by rw [real_inner_self_eq_norm_sq, norm_unit_sphere3 X, one_pow]
+
 private lemma inner_unit_sphere3 (X Y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     ⟪X.1, Y.1⟫ = cos (angle X.1 Y.1) := by
   rw [cos_angle, norm_unit_sphere3 X, norm_unit_sphere3 Y, one_mul, div_one]
+
 private lemma inner_sub_inner_smul (X Y Z : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     ⟪Y.1 - ⟪X.1, Y.1⟫ • X.1, Z.1 - ⟪X.1, Z.1⟫ • X.1⟫ = ⟪Y.1, Z.1⟫ - ⟪X.1, Y.1⟫ * ⟪X.1, Z.1⟫ := by
   simp only [inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right,
     inner_self_unit]; rw [real_inner_comm Y.1 X.1, real_inner_comm Z.1 X.1]; ring
+
 private lemma norm_sub_inner_smul (X Y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     ‖Y.1 - ⟪X.1, Y.1⟫ • X.1‖ = sin (angle X.1 Y.1) :=
   eq_of_sq_eq_nonneg (norm_nonneg _) (sin_angle_nonneg _ _) <| by
     rw [← real_inner_self_eq_norm_sq, inner_sub_inner_smul, inner_self_unit, inner_unit_sphere3]
     linarith [sin_sq_add_cos_sq (angle X.1 Y.1)]
+
 private lemma angle_bounds_of_pair_li {u v : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hli : LinearIndependent ℝ ![u.1, v.1]) :
     0 < sin (angle u.1 v.1) ∧ 0 < angle u.1 v.1 ∧ angle u.1 v.1 < π := by
@@ -88,6 +99,7 @@ private lemma angle_bounds_of_pair_li {u v : Metric.sphere (0 : EuclideanSpace �
     exact norm_pos_iff.mpr (EuclideanSpace.cross_ne_zero_iff_linearIndependent.mpr hli)
   exact ⟨hs, lt_of_le_of_ne (angle_nonneg _ _) fun h ↦ by simp [← h] at hs,
     lt_of_le_of_ne (angle_le_pi _ _) fun h ↦ by simp [h] at hs⟩
+
 private lemma pair_li_of_triple_li {u v w : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hli : LinearIndependent ℝ ![u.1, v.1, w.1]) : LinearIndependent ℝ ![u.1, v.1] := by
   convert hli.comp ![0, 1] (by decide) using 1; ext i; fin_cases i <;> rfl
@@ -193,8 +205,10 @@ end Leg
 section UnitSphere
 private noncomputable def midpointVec (A B : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     EuclideanSpace ℝ (Fin 3) := (‖A.1 + B.1‖)⁻¹ • (A.1 + B.1)
+
 private noncomputable def chordUnitVec (A B : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     EuclideanSpace ℝ (Fin 3) := (‖B.1 - A.1‖)⁻¹ • (B.1 - A.1)
+
 private noncomputable def isoscelesApexVec
     (A B : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) (α s : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   (cos (isoscelesSphericalLeg (angle A.1 B.1) α) / cos (angle A.1 B.1 / 2)) • midpointVec A B +
@@ -239,6 +253,7 @@ theorem isoscelesSphericalApexNeg_def (A B : Metric.sphere (0 : EuclideanSpace �
       let v := (cos (isoscelesSphericalLeg d α) / cos (d / 2)) • M -
         (tan (d / 2) / tan (α / 2)) • (M.cross U)
       if hv : ‖v‖ = 1 then ⟨v, mem_sphere_zero_iff_norm.mpr hv⟩ else A := rfl
+
 private lemma norm_add_base {A B : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1} :
     ‖A.1 + B.1‖ = 2 * cos (angle A.1 B.1 / 2) :=
   eq_of_sq_eq_nonneg (norm_nonneg _) (mul_nonneg two_pos.le (cos_nonneg_of_mem_Icc
@@ -246,6 +261,7 @@ private lemma norm_add_base {A B : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)
     rw [← real_inner_self_eq_norm_sq, inner_add_left, inner_add_right, inner_add_right,
       inner_self_unit A, inner_self_unit B, real_inner_comm A.1 B.1, inner_unit_sphere3 A B]
     linarith [one_add_cos_eq_two_mul_cos_half_sq (angle A.1 B.1)]
+
 private lemma norm_sub_base {A B : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1} :
     ‖B.1 - A.1‖ = 2 * sin (angle A.1 B.1 / 2) :=
   eq_of_sq_eq_nonneg (norm_nonneg _) (mul_nonneg two_pos.le (sin_nonneg_of_nonneg_of_le_pi
@@ -253,6 +269,7 @@ private lemma norm_sub_base {A B : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)
     rw [← real_inner_self_eq_norm_sq, inner_sub_left, inner_sub_right, inner_sub_right,
       inner_self_unit A, inner_self_unit B, real_inner_comm A.1 B.1, inner_unit_sphere3 A B]
     linarith [one_sub_cos_eq_two_mul_sin_half_sq (angle A.1 B.1)]
+
 private lemma midpoint_frame_orthonormal {A B : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hd₀ : 0 < angle A.1 B.1) (hdπ : angle A.1 B.1 < π) :
     let M := midpointVec A B; let U := chordUnitVec A B; let N := M.cross U
@@ -294,6 +311,7 @@ private lemma midpoint_frame_orthonormal {A B : Metric.sphere (0 : EuclideanSpac
     rw [hsin2]; change _ = _; module
   exact ⟨hM, hU, hN, hMU, EuclideanSpace.inner_self_cross M U,
     EuclideanSpace.inner_cross_self M U, hA_eq, hB_eq, hcross⟩
+
 private lemma frame_expand {M U N v : EuclideanSpace ℝ (Fin 3)} (hM : ‖M‖ = 1) (hU : ‖U‖ = 1)
     (hN : ‖N‖ = 1) (hMU : ⟪M, U⟫ = 0) (hMN : ⟪M, N⟫ = 0) (hUN : ⟪U, N⟫ = 0) :
     v = ⟪M, v⟫ • M + ⟪U, v⟫ • U + ⟪N, v⟫ • N := by
@@ -317,6 +335,7 @@ private lemma frame_expand {M U N v : EuclideanSpace ℝ (Fin 3)} (hM : ‖M‖ 
       real_inner_smul_right, hMM, hUU, hNN, hMU, hMN, hUN, hUM, hNM, hNU] <;> ring
   rw [horth.linearIndependent.span_eq_top_of_card_eq_finrank (by simp),
     Submodule.top_orthogonal_eq_bot, Submodule.mem_bot] at hw; exact sub_eq_zero.mp hw
+
 private lemma norm_sq_lincomb_MN {M N : EuclideanSpace ℝ (Fin 3)} (hM : ‖M‖ = 1) (hN : ‖N‖ = 1)
     (hMN : ⟪M, N⟫ = 0) (x y : ℝ) : ‖x • M + y • N‖ ^ 2 = x ^ 2 + y ^ 2 := by
   have hNM : ⟪N, M⟫ = 0 := by rw [real_inner_comm, hMN]
@@ -324,12 +343,14 @@ private lemma norm_sq_lincomb_MN {M N : EuclideanSpace ℝ (Fin 3)} (hM : ‖M�
     real_inner_smul_left, real_inner_smul_left, real_inner_smul_left, real_inner_smul_left,
     real_inner_smul_right, real_inner_smul_right, real_inner_smul_right, real_inner_smul_right,
     real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, hM, hN, hMN, hNM]; ring
+
 private lemma inner_base_lincomb {M U N : EuclideanSpace ℝ (Fin 3)} (hM : ‖M‖ = 1)
     (hMU : ⟪M, U⟫ = 0) (hMN : ⟪M, N⟫ = 0) (hUN : ⟪U, N⟫ = 0) (c s x y : ℝ) :
     ⟪c • M + s • U, x • M + y • N⟫ = c * x := by
   have hUM : ⟪U, M⟫ = 0 := by rw [real_inner_comm, hMU]
   simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
     real_inner_self_eq_norm_sq, hM, hMN, hUN, hUM]; ring
+
 private lemma tangent_cos_pos_of_isosc {A B C : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hli : LinearIndependent ℝ ![A.1, B.1, C.1]) (hisosc : angle A.1 C.1 = angle B.1 C.1) :
     let d := angle A.1 B.1; let M := midpointVec A B; let N := M.cross (chordUnitVec A B)
@@ -390,6 +411,7 @@ private lemma tangent_cos_pos_of_isosc {A B C : Metric.sphere (0 : EuclideanSpac
     rw [sphericalAngle_def, cos_angle, hprod, inner_sub_inner_smul C B A,
       real_inner_comm A.1 B.1, inner_unit_sphere3 A B, hCB_val, hCA_val]; ring
   exact ⟨hC_exp, hxy_sq, hy_ne, hAC_val, hBC_val, hbase_iff, hcos_apex, h1mp2_pos⟩
+
 private lemma isosceles_trig_alg {d α : ℝ} (hd₀ : 0 < d) (hdα : d ≤ α) (hαπ : α < π) :
     (cos (isoscelesSphericalLeg d α) / cos (d / 2)) ^ 2 + (tan (d / 2) / tan (α / 2)) ^ 2 = 1 ∧
     (cos d - cos (isoscelesSphericalLeg d α) ^ 2) /
@@ -411,6 +433,7 @@ private lemma isosceles_trig_alg {d α : ℝ} (hd₀ : 0 < d) (hdα : d ≤ α) 
   · have hcd : cos d = 1 - 2 * sin (d / 2) ^ 2 := by linarith [one_sub_cos_eq_two_mul_sin_half_sq d]
     have hcα : cos α = 1 - 2 * sin (α / 2) ^ 2 := by linarith [one_sub_cos_eq_two_mul_sin_half_sq α]
     rw [hcb2, hcd, hcα]; field_simp [hsα_pos.ne', hsd_pos.ne']; ring
+
 private lemma norm_isoscelesApexVec_eq_one {A B : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hd₀ : 0 < angle A.1 B.1) {α : ℝ} (hdα : angle A.1 B.1 ≤ α) (hαπ : α < π)
     {s : ℝ} (hs : s ^ 2 = 1) : ‖isoscelesApexVec A B α s‖ = 1 := by
@@ -418,6 +441,7 @@ private lemma norm_isoscelesApexVec_eq_one {A B : Metric.sphere (0 : EuclideanSp
   refine eq_of_sq_eq_nonneg (norm_nonneg _) zero_le_one ?_; dsimp [isoscelesApexVec]
   rw [norm_sq_lincomb_MN hM hN hMN, mul_pow, hs, one_mul, (isosceles_trig_alg hd₀ hdα hαπ).1,
     one_pow]
+
 private lemma sphere_dite_coe {E : Type*} [NormedAddCommGroup E] (A : Metric.sphere (0 : E) 1)
     {v : E} (hv : ‖v‖ = 1) : (if h : ‖v‖ = 1 then (⟨v, mem_sphere_zero_iff_norm.mpr h⟩ :
       Metric.sphere (0 : E) 1) else A).1 = v := by split_ifs; rfl
@@ -447,6 +471,7 @@ theorem coe_isoscelesSphericalApexNeg {A B : Metric.sphere (0 : EuclideanSpace �
   have hv := norm_isoscelesApexVec_eq_one hd₀ hdα hαπ (s := -1) (by norm_num)
   rw [isoscelesSphericalApexNeg_def]; dsimp only; apply sphere_dite_coe A
   simpa [isoscelesApexVec, midpointVec, chordUnitVec, sub_eq_add_neg] using hv
+
 private lemma isoscelesApex_core {A B C : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hd₀ : 0 < angle A.1 B.1) {α : ℝ} (hdα : angle A.1 B.1 ≤ α) (hαπ : α < π)
     {s : ℝ} (hs : s ^ 2 = 1) (hC : C.1 = isoscelesApexVec A B α s) :
@@ -551,6 +576,7 @@ theorem isoscelesSphericalApexPos_ne_neg {A B : Metric.sphere (0 : EuclideanSpac
     (hd₀ : 0 < angle A.1 B.1) {α : ℝ} (hdα : angle A.1 B.1 ≤ α) (hαπ : α < π) :
     isoscelesSphericalApexPos A B α ≠ isoscelesSphericalApexNeg A B α :=
   (isoscelesSphericalApex_spec hd₀ hdα hαπ).2.2.2.2.2.2.2.2.2.2.2.2.2
+
 private lemma isosceles_angle_ge_base {A B C : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hli : LinearIndependent ℝ ![A.1, B.1, C.1]) (hisosc : angle A.1 C.1 = angle B.1 C.1) :
     angle A.1 B.1 ≤ sphericalAngle B C A ∧ 0 < sphericalAngle B C A ∧ sphericalAngle B C A < π := by
@@ -644,6 +670,7 @@ private lemma linearIndependent_smul_fin3 {c : ℝ} (hc : c ≠ 0) {u v w : Eucl
     ext i j; fin_cases i <;> rfl
   rw [hcomp]
   exact LinearMap.linearIndependent_iff _ (LinearMap.ker_eq_bot.mpr (smul_right_injective _ hc))
+
 private lemma angle_unitSphereRadial_symm_eq {K : ℝ} (hK : 0 < K)
     (X Y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) K⁻¹) :
     angle ((Homeomorph.unitSphereRadial (EuclideanSpace ℝ (Fin 3)) (inv_pos.mpr hK)).symm X).1
@@ -652,6 +679,7 @@ private lemma angle_unitSphereRadial_symm_eq {K : ℝ} (hK : 0 < K)
   rw [Metric.sphericalDist_apply, Homeomorph.coe_unitSphereRadial_symm_apply,
     Homeomorph.coe_unitSphereRadial_symm_apply, inv_inv, angle_smul_smul hK.ne', ← mul_assoc,
     mul_inv_cancel₀ hK.ne', one_mul]
+
 private lemma li_unitSphereRadial_iff {K : ℝ} (hK : 0 < K)
     (A B C : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) K⁻¹) :
     let u := (Homeomorph.unitSphereRadial (EuclideanSpace ℝ (Fin 3)) (inv_pos.mpr hK)).symm
@@ -659,6 +687,7 @@ private lemma li_unitSphereRadial_iff {K : ℝ} (hK : 0 < K)
   dsimp only; rw [Homeomorph.coe_unitSphereRadial_symm_apply,
     Homeomorph.coe_unitSphereRadial_symm_apply, Homeomorph.coe_unitSphereRadial_symm_apply,
     inv_inv, linearIndependent_smul_fin3 hK.ne']
+
 private lemma tripleProd_unitSphereRadial {K : ℝ} (hK : 0 < K)
     (A B : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) K⁻¹)
     (v : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :

@@ -49,6 +49,7 @@ variable (R : Type w) {E : Type u} [CommRing R] [Quiver.{v} E]
 /-- Basis element `x_e` in `pathAlgebra R (Symmetrify E)` for a real arrow `e : u ⟶ v` of `E`. -/
 noncomputable def doubledRealArrow {u v : E} (e : u ⟶ v) : pathAlgebra R (Symmetrify E) :=
   ofArrow (Symmetrify.of.map e)
+
 /-- Explicit unfolding formula for `doubledRealArrow`. -/
 theorem doubledRealArrow_def {u v : E} (e : u ⟶ v) :
     doubledRealArrow R e = ofArrow (Symmetrify.of.map e) := by rw [doubledRealArrow]
@@ -56,6 +57,7 @@ theorem doubledRealArrow_def {u v : E} (e : u ⟶ v) :
 /-- Basis element `y_e = x_{e*}` in `pathAlgebra R (Symmetrify E)` for the reverse of `e`. -/
 noncomputable def doubledGhostArrow {u v : E} (e : u ⟶ v) : pathAlgebra R (Symmetrify E) :=
   ofArrow (Quiver.reverse (Symmetrify.of.map e))
+
 /-- Explicit unfolding formula for `doubledGhostArrow`. -/
 theorem doubledGhostArrow_def {u v : E} (e : u ⟶ v) :
     doubledGhostArrow R e = ofArrow (Quiver.reverse (Symmetrify.of.map e)) := by
@@ -72,26 +74,33 @@ private theorem ofArrow_symmetrify_eq {i j : Symmetrify E} (b : i ⟶ j) :
 @[simp, grind =] theorem doubledVertexIdempotent_mul_self (v : E) :
     doubledVertexIdempotent R v * doubledVertexIdempotent R v = doubledVertexIdempotent R v := by
   rw [doubledVertexIdempotent_def, vertexIdempotent_mul_self]
+
 @[simp, grind =] theorem doubledVertexIdempotent_mul_of_ne {u v : E} (h : u ≠ v) :
     doubledVertexIdempotent R u * doubledVertexIdempotent R v = 0 := by
   rw [doubledVertexIdempotent_def, doubledVertexIdempotent_def]
   exact vertexIdempotent_mul_vertexIdempotent_of_ne (u := Symmetrify.of.obj u)
     (v := Symmetrify.of.obj v) h
+
 @[simp, grind =] theorem doubledVertexIdempotent_mul_doubledRealArrow {u v : E} (e : u ⟶ v) :
     doubledVertexIdempotent R v * doubledRealArrow R e = doubledRealArrow R e := by
   rw [doubledVertexIdempotent_def, doubledRealArrow_def, vertexIdempotent_mul_ofArrow_self]
+
 @[simp, grind =] theorem doubledRealArrow_mul_doubledVertexIdempotent {u v : E} (e : u ⟶ v) :
     doubledRealArrow R e * doubledVertexIdempotent R u = doubledRealArrow R e := by
   rw [doubledVertexIdempotent_def, doubledRealArrow_def, ofArrow_mul_vertexIdempotent_self]
+
 @[simp, grind =] theorem doubledVertexIdempotent_mul_doubledGhostArrow {u v : E} (e : u ⟶ v) :
     doubledVertexIdempotent R u * doubledGhostArrow R e = doubledGhostArrow R e := by
   rw [doubledVertexIdempotent_def, doubledGhostArrow_def, vertexIdempotent_mul_ofArrow_self]
+
 @[simp, grind =] theorem doubledGhostArrow_mul_doubledVertexIdempotent {u v : E} (e : u ⟶ v) :
     doubledGhostArrow R e * doubledVertexIdempotent R v = doubledGhostArrow R e := by
   rw [doubledVertexIdempotent_def, doubledGhostArrow_def, ofArrow_mul_vertexIdempotent_self]
+
 @[simp] theorem doubledRealArrow_mul_doubledGhostArrow_self {u v : E} (e : u ⟶ v) :
     doubledRealArrow R e * doubledGhostArrow R e = headBacktrackElem R e := by
   rw [doubledRealArrow_def, doubledGhostArrow_def, ofArrow_mul_ofArrow_reverse_eq_headBacktrackElem]
+
 @[simp] theorem doubledGhostArrow_mul_doubledRealArrow_self {u v : E} (e : u ⟶ v) :
     doubledGhostArrow R e * doubledRealArrow R e = tailBacktrackElem R e := by
   rw [doubledRealArrow_def, doubledGhostArrow_def, ofArrow_reverse_mul_ofArrow_eq_tailBacktrackElem]
@@ -99,6 +108,7 @@ private theorem ofArrow_symmetrify_eq {i j : Symmetrify E} (b : i ⟶ j) :
 /-- Diagonal CK1 relator `x_e y_e - p_v` in `pathAlgebra R (Symmetrify E)` for `e : u ⟶ v`. -/
 noncomputable def ckOneDiagRelator {u v : E} (e : u ⟶ v) : pathAlgebra R (Symmetrify E) :=
   headBacktrackElem R e - doubledVertexIdempotent R v
+
 /-- Explicit unfolding formula for `ckOneDiagRelator`. -/
 theorem ckOneDiagRelator_def {u v : E} (e : u ⟶ v) :
     ckOneDiagRelator R e = headBacktrackElem R e - doubledVertexIdempotent R v := by
@@ -108,6 +118,7 @@ theorem ckOneDiagRelator_def {u v : E} (e : u ⟶ v) :
 `f : u ⟶ v'`. -/
 noncomputable def ckOneOffDiagRelator {u v v' : E} (e : u ⟶ v) (f : u ⟶ v') :
     pathAlgebra R (Symmetrify E) := doubledRealArrow R e * doubledGhostArrow R f
+
 /-- Explicit unfolding formula for `ckOneOffDiagRelator`. -/
 theorem ckOneOffDiagRelator_def {u v v' : E} (e : u ⟶ v) (f : u ⟶ v') :
     ckOneOffDiagRelator R e f = doubledRealArrow R e * doubledGhostArrow R f := by
@@ -139,6 +150,7 @@ def ckRelatorSet : Set (pathAlgebra R (Symmetrify E)) :=
     (∃ (u v v' : E) (e : u ⟶ v) (f : u ⟶ v'),
       (⟨v, e⟩ : Quiver.Star u) ≠ ⟨v', f⟩ ∧ r = ckOneOffDiagRelator R e f) ∨
     (∃ (u : E) (hu : Quiver.IsRegularVertex u), r = ckTwoRelator R u hu)}
+
 /-- Explicit set-comprehension unfolding of `ckRelatorSet`. -/
 theorem ckRelatorSet_def :
     ckRelatorSet R E =
@@ -147,6 +159,7 @@ theorem ckRelatorSet_def :
           (⟨v, e⟩ : Quiver.Star u) ≠ ⟨v', f⟩ ∧ r = ckOneOffDiagRelator R e f) ∨
         (∃ (u : E) (hu : Quiver.IsRegularVertex u), r = ckTwoRelator R u hu)} := by
   rw [ckRelatorSet]
+
 @[simp, grind =] theorem mem_ckRelatorSet_iff {r : pathAlgebra R (Symmetrify E)} :
     r ∈ ckRelatorSet R E ↔
       (∃ (u v : E) (e : u ⟶ v), r = ckOneDiagRelator R e) ∨
@@ -159,6 +172,7 @@ theorem ckRelatorSet_def :
 `ckRelatorSet R E`. -/
 noncomputable def leavittIdeal : TwoSidedIdeal (pathAlgebra R (Symmetrify E)) :=
   TwoSidedIdeal.span (ckRelatorSet R E)
+
 /-- Explicit unfolding formula for `leavittIdeal`. -/
 theorem leavittIdeal_def : leavittIdeal R E = TwoSidedIdeal.span (ckRelatorSet R E) := by
   rw [leavittIdeal]
@@ -168,12 +182,14 @@ theorem ckOneDiagRelator_mem_leavittIdeal {u v : E} (e : u ⟶ v) :
     ckOneDiagRelator R e ∈ leavittIdeal R E := by
   rw [leavittIdeal_def]
   exact TwoSidedIdeal.subset_span ((mem_ckRelatorSet_iff R E).mpr (Or.inl ⟨u, v, e, rfl⟩))
+
 /-- Every off-diagonal CK1 relator for distinct outgoing arrows belongs to `leavittIdeal R E`. -/
 theorem ckOneOffDiagRelator_mem_leavittIdeal {u v v' : E} (e : u ⟶ v) (f : u ⟶ v')
     (h : (⟨v, e⟩ : Quiver.Star u) ≠ ⟨v', f⟩) : ckOneOffDiagRelator R e f ∈ leavittIdeal R E := by
   rw [leavittIdeal_def]
   exact TwoSidedIdeal.subset_span
     ((mem_ckRelatorSet_iff R E).mpr (Or.inr (Or.inl ⟨u, v, v', e, f, h, rfl⟩)))
+
 /-- Every regular-vertex CK2 relator `ckTwoRelator R u hu` belongs to `leavittIdeal R E`. -/
 theorem ckTwoRelator_mem_leavittIdeal (u : E) (hu : Quiver.IsRegularVertex u) :
     ckTwoRelator R u hu ∈ leavittIdeal R E := by
@@ -199,15 +215,19 @@ variable (R : Type w) (E : Type u) [CommRing R] [Quiver.{v} E] [Finite E]
 leavittPathAlgebra R E`. -/
 noncomputable def mk : pathAlgebra R (Symmetrify E) →ₐ[R] leavittPathAlgebra R E :=
   Ideal.Quotient.mkₐ R (leavittIdeal R E).asIdeal
+
 /-- Explicit evaluation formula for `LeavittPathAlgebra.mk` as `Ideal.Quotient.mk`. -/
 theorem mk_apply (x : pathAlgebra R (Symmetrify E)) :
     mk R E x = Ideal.Quotient.mk (leavittIdeal R E).asIdeal x := by
   rw [mk, Ideal.Quotient.mkₐ_eq_mk]
+
 /-- The canonical quotient projection `LeavittPathAlgebra.mk R E` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk R E) := Ideal.Quotient.mk_surjective
+
 @[simp, grind =] theorem mk_eq_zero_iff {x : pathAlgebra R (Symmetrify E)} :
     mk R E x = 0 ↔ x ∈ leavittIdeal R E := by
   rw [mk_apply, Ideal.Quotient.eq_zero_iff_mem, TwoSidedIdeal.mem_asIdeal]
+
 @[simp] theorem ker_mk_eq_leavittIdeal : TwoSidedIdeal.ker (mk R E) = leavittIdeal R E := by
   ext x; exact (TwoSidedIdeal.mem_ker (mk R E)).trans (mk_eq_zero_iff R E)
 
@@ -215,12 +235,14 @@ variable {E}
 
 /-- Canonical vertex idempotent `p̄_v` in `leavittPathAlgebra R E`. -/
 noncomputable def vertex (v : E) : leavittPathAlgebra R E := mk R E (doubledVertexIdempotent R v)
+
 /-- Explicit unfolding formula for `LeavittPathAlgebra.vertex`. -/
 theorem vertex_def (v : E) : vertex R v = mk R E (doubledVertexIdempotent R v) := by rw [vertex]
 
 /-- Canonical real-arrow generator `x̄_e` in `leavittPathAlgebra R E` for `e : u ⟶ v`. -/
 noncomputable def realArrow {u v : E} (e : u ⟶ v) : leavittPathAlgebra R E :=
   mk R E (doubledRealArrow R e)
+
 /-- Explicit unfolding formula for `LeavittPathAlgebra.realArrow`. -/
 theorem realArrow_def {u v : E} (e : u ⟶ v) : realArrow R e = mk R E (doubledRealArrow R e) := by
   rw [realArrow]
@@ -228,17 +250,21 @@ theorem realArrow_def {u v : E} (e : u ⟶ v) : realArrow R e = mk R E (doubledR
 /-- Canonical ghost-arrow generator `ȳ_e` in `leavittPathAlgebra R E` for `e : u ⟶ v`. -/
 noncomputable def ghostArrow {u v : E} (e : u ⟶ v) : leavittPathAlgebra R E :=
   mk R E (doubledGhostArrow R e)
+
 /-- Explicit unfolding formula for `LeavittPathAlgebra.ghostArrow`. -/
 theorem ghostArrow_def {u v : E} (e : u ⟶ v) :
     ghostArrow R e = mk R E (doubledGhostArrow R e) := by rw [ghostArrow]
 
 @[simp, grind =] theorem mk_doubledVertexIdempotent (v : E) :
     mk R E (doubledVertexIdempotent R v) = vertex R v := (vertex_def R v).symm
+
 @[simp, grind =] theorem mk_vertexIdempotent (v : Symmetrify E) :
     mk R E (vertexIdempotent R v) = vertex R (show E from v) := by
   rw [vertex_def, doubledVertexIdempotent_def]; rfl
+
 @[simp, grind =] theorem mk_doubledRealArrow {u v : E} (e : u ⟶ v) :
     mk R E (doubledRealArrow R e) = realArrow R e := (realArrow_def R e).symm
+
 @[simp, grind =] theorem mk_doubledGhostArrow {u v : E} (e : u ⟶ v) :
     mk R E (doubledGhostArrow R e) = ghostArrow R e := (ghostArrow_def R e).symm
 
@@ -253,6 +279,7 @@ private theorem mk_ofArrow_symmetrify {i j : Symmetrify E} (b : i ⟶ j) :
     mk R E (headBacktrackElem R e) = vertex R v := by
   have h0 := (mk_eq_zero_iff R E).mpr (ckOneDiagRelator_mem_leavittIdeal R E e)
   rwa [ckOneDiagRelator_def, map_sub, mk_doubledVertexIdempotent, sub_eq_zero] at h0
+
 @[simp] theorem mk_tailBacktrackElem {u v : E} (e : u ⟶ v) :
     mk R E (tailBacktrackElem R e) = ghostArrow R e * realArrow R e := by
   rw [← doubledGhostArrow_mul_doubledRealArrow_self, map_mul, mk_doubledGhostArrow,
@@ -260,8 +287,10 @@ private theorem mk_ofArrow_symmetrify {i j : Symmetrify E} (b : i ⟶ j) :
 
 @[simp, grind =] theorem vertex_mul_self (v : E) : vertex R v * vertex R v = vertex R v := by
   rw [vertex_def, ← map_mul, doubledVertexIdempotent_mul_self]
+
 /-- Every canonical vertex generator `vertex R v` in `leavittPathAlgebra R E` is idempotent. -/
 theorem isIdempotentElem_vertex (v : E) : IsIdempotentElem (vertex R v) := vertex_mul_self R v
+
 @[simp, grind =] theorem vertex_mul_vertex_of_ne {u v : E} (h : u ≠ v) :
     vertex R u * vertex R v = 0 := by
   rw [vertex_def, vertex_def, ← map_mul, doubledVertexIdempotent_mul_of_ne R h, map_zero]
@@ -287,15 +316,19 @@ variable (R : Type w) {E : Type u} [CommRing R] [Quiver.{v} E] [Finite E]
 @[simp, grind =] theorem vertex_mul_realArrow {u v : E} (e : u ⟶ v) :
     vertex R v * realArrow R e = realArrow R e := by
   rw [vertex_def, realArrow_def, ← map_mul, doubledVertexIdempotent_mul_doubledRealArrow]
+
 @[simp, grind =] theorem realArrow_mul_vertex {u v : E} (e : u ⟶ v) :
     realArrow R e * vertex R u = realArrow R e := by
   rw [vertex_def, realArrow_def, ← map_mul, doubledRealArrow_mul_doubledVertexIdempotent]
+
 @[simp, grind =] theorem vertex_mul_ghostArrow {u v : E} (e : u ⟶ v) :
     vertex R u * ghostArrow R e = ghostArrow R e := by
   rw [vertex_def, ghostArrow_def, ← map_mul, doubledVertexIdempotent_mul_doubledGhostArrow]
+
 @[simp, grind =] theorem ghostArrow_mul_vertex {u v : E} (e : u ⟶ v) :
     ghostArrow R e * vertex R v = ghostArrow R e := by
   rw [vertex_def, ghostArrow_def, ← map_mul, doubledGhostArrow_mul_doubledVertexIdempotent]
+
 @[simp, grind =] theorem realArrow_mul_ghostArrow_self {u v : E} (e : u ⟶ v) :
     realArrow R e * ghostArrow R e = vertex R v := by
   rw [realArrow_def, ghostArrow_def, ← map_mul, doubledRealArrow_mul_doubledGhostArrow_self,
@@ -336,8 +369,10 @@ noncomputable def canonicalCKFamily : CuntzKriegerFamily E (leavittPathAlgebra R
 
 @[simp, grind =] theorem canonicalCKFamily_vertex (v : E) :
     (canonicalCKFamily R E).vertex v = vertex R v := by rw [canonicalCKFamily]
+
 @[simp, grind =] theorem canonicalCKFamily_realArrow {u v : E} (e : u ⟶ v) :
     (canonicalCKFamily R E).realArrow e = realArrow R e := by rw [canonicalCKFamily]
+
 @[simp, grind =] theorem canonicalCKFamily_ghostArrow {u v : E} (e : u ⟶ v) :
     (canonicalCKFamily R E).ghostArrow e = ghostArrow R e := by rw [canonicalCKFamily]
 
@@ -431,6 +466,7 @@ variable {E} {A : Type z} [Semiring A] [Algebra R A]
 
 private def doubledVertexEval (C : CuntzKriegerFamily E A) (v : Symmetrify E) : A :=
   C.vertex (show E from v)
+
 private def doubledArrowEval (C : CuntzKriegerFamily E A) {i j : Symmetrify E} (b : i ⟶ j) : A :=
   Sum.elim (fun e : (show E from i) ⟶ (show E from j) ↦ C.realArrow e)
     (fun e : (show E from j) ⟶ (show E from i) ↦ C.ghostArrow e) b
@@ -438,6 +474,7 @@ private def doubledArrowEval (C : CuntzKriegerFamily E A) {i j : Symmetrify E} (
 private theorem doubledArrowEval_hl (C : CuntzKriegerFamily E A) {i j : Symmetrify E}
     (b : i ⟶ j) : doubledVertexEval C j * doubledArrowEval C b = doubledArrowEval C b := by
   rcases b with e | e <;> [exact C.vertex_mul_realArrow e; exact C.vertex_mul_ghostArrow e]
+
 private theorem doubledArrowEval_hr (C : CuntzKriegerFamily E A) {i j : Symmetrify E}
     (b : i ⟶ j) : doubledArrowEval C b * doubledVertexEval C i = doubledArrowEval C b := by
   rcases b with e | e <;> [exact C.realArrow_mul_vertex e; exact C.ghostArrow_mul_vertex e]
@@ -504,9 +541,11 @@ private theorem lift_mk (C : CuntzKriegerFamily E A) (x : pathAlgebra R (Symmetr
 @[simp, grind =] theorem lift_vertex (C : CuntzKriegerFamily E A) (v : E) :
     lift R C (vertex R v) = C.vertex v := by
   rw [vertex_def, lift_mk, liftDoubledAlgHom_doubledVertexIdempotent]
+
 @[simp, grind =] theorem lift_realArrow (C : CuntzKriegerFamily E A) {u v : E} (e : u ⟶ v) :
     lift R C (realArrow R e) = C.realArrow e := by
   rw [realArrow_def, lift_mk, liftDoubledAlgHom_doubledRealArrow]
+
 @[simp, grind =] theorem lift_ghostArrow (C : CuntzKriegerFamily E A) {u v : E} (e : u ⟶ v) :
     lift R C (ghostArrow R e) = C.ghostArrow e := by
   rw [ghostArrow_def, lift_mk, liftDoubledAlgHom_doubledGhostArrow]
@@ -524,6 +563,7 @@ theorem lift_unique (C : CuntzKriegerFamily E A) (φ : leavittPathAlgebra R E �
     lift R (canonicalCKFamily R E) = AlgHom.id R (leavittPathAlgebra R E) :=
   (lift_unique R (canonicalCKFamily R E) (AlgHom.id R _)
     (fun _ ↦ by simp) (fun _ ↦ by simp) (fun _ ↦ by simp)).symm
+
 @[simp] theorem map_canonicalCKFamily (φ : leavittPathAlgebra R E →ₐ[R] A) :
     lift R ((canonicalCKFamily R E).map φ) = φ :=
   (lift_unique R _ φ (fun _ ↦ by simp) (fun _ ↦ by simp) (fun _ ↦ by simp)).symm
@@ -540,6 +580,7 @@ noncomputable def liftEquiv (A : Type z) [Semiring A] [Algebra R A] :
 
 @[simp] theorem liftEquiv_apply {A : Type z} [Semiring A] [Algebra R A]
     (C : CuntzKriegerFamily E A) : liftEquiv R E A C = lift R C := by rw [liftEquiv]; rfl
+
 @[simp] theorem liftEquiv_symm_apply {A : Type z} [Semiring A] [Algebra R A]
     (φ : leavittPathAlgebra R E →ₐ[R] A) :
     (liftEquiv R E A).symm φ = (canonicalCKFamily R E).map φ := by rw [liftEquiv]; rfl

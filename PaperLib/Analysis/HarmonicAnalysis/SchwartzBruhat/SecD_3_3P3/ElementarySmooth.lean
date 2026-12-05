@@ -264,12 +264,16 @@ instance instSMulInt : SMul ℤ (SmoothElementary r F) where
 
 @[simp] theorem zero_apply (p : UnitAddTorus (Fin r) × F) :
     (0 : SmoothElementary r F) p = 0 := rfl
+
 @[simp] theorem add_apply (f g : SmoothElementary r F) (p : UnitAddTorus (Fin r) × F) :
     (f + g) p = f p + g p := rfl
+
 @[simp] theorem neg_apply (f : SmoothElementary r F) (p : UnitAddTorus (Fin r) × F) :
     (-f) p = -(f p) := rfl
+
 @[simp] theorem sub_apply (f g : SmoothElementary r F) (p : UnitAddTorus (Fin r) × F) :
     (f - g) p = f p - g p := rfl
+
 @[simp] theorem smul_apply {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ]
     (c : R) (f : SmoothElementary r F) (p : UnitAddTorus (Fin r) × F) :
     (c • f) p = c • f p := rfl

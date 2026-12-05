@@ -81,6 +81,7 @@ def actUnsigned (g : Bool) (b : B35) : B35 := (actSigned g b).2
 
 @[simp] theorem actSigned_d (g : Bool) (a : B7) : actSigned g (.d a) = (true, .d (genPerm g a)) :=
   rfl
+
 @[simp] theorem starSign_actUnsigned (g : Bool) (b : B35) :
     starSign (actUnsigned g b) = starSign b := by cases b <;> rfl
 
@@ -109,12 +110,15 @@ def mapComb (f : B35 → Bool × B35) : Comb → Comb
       .c3 (bxnor s1 u1.1) m1 u1.2 (bxnor s2 u2.1) m2 u2.2 (bxnor s3 u3.1) m3 u3.2
 
 @[simp] theorem mapComb_c0 (f : B35 → Bool × B35) : mapComb f .c0 = .c0 := rfl
+
 @[simp] theorem mapComb_c1 (f : B35 → Bool × B35) (s1 : Bool) (m1 : Nat) (b1 : B35) :
     mapComb f (.c1 s1 m1 b1) = .c1 (bxnor s1 (f b1).1) m1 (f b1).2 := rfl
+
 @[simp] theorem mapComb_c2 (f : B35 → Bool × B35) (s1 : Bool) (m1 : Nat) (b1 : B35)
     (s2 : Bool) (m2 : Nat) (b2 : B35) :
     mapComb f (.c2 s1 m1 b1 s2 m2 b2) =
       .c2 (bxnor s1 (f b1).1) m1 (f b1).2 (bxnor s2 (f b2).1) m2 (f b2).2 := rfl
+
 @[simp] theorem mapComb_c3 (f : B35 → Bool × B35) (s1 : Bool) (m1 : Nat) (b1 : B35)
     (s2 : Bool) (m2 : Nat) (b2 : B35) (s3 : Bool) (m3 : Nat) (b3 : B35) :
     mapComb f (.c3 s1 m1 b1 s2 m2 b2 s3 m3 b3) =
@@ -191,12 +195,14 @@ theorem evalCombZ_mapComb_mul2 (g : Bool) (a b : B35) :
   have h := List.all_eq_true.mp
     (List.all_eq_true.mp (List.all_eq_true.mp actMul_all g hg) a (mem_allB35 a)) b (mem_allB35 b)
   rw [← evalCombZ_scaleComb]; exact evalCombZ_eq_of_eqCombPerm h
+
 /-- Unsigned action of a generator word `wd : List Bool` (`[]` = identity, `g :: wd` = `g ∘ wd`). -/
 def actWord : List Bool → B35 → B35
   | [], b => b
   | g :: wd, b => actUnsigned g (actWord wd b)
 
 @[simp] theorem actWord_nil (b : B35) : actWord [] b = b := rfl
+
 @[simp] theorem actWord_cons (g : Bool) (wd : List Bool) (b : B35) :
     actWord (g :: wd) b = actUnsigned g (actWord wd b) := rfl
 
@@ -322,12 +328,15 @@ def addCombK (ps : Bool) (ms : Nat) (c : Comb) (k : Kont) : Kont :=
           (addOneK (bxnor ps s3) (Nat.mul ms m3) b3 k))
 
 @[simp] theorem addCombK_c0 (ps : Bool) (ms : Nat) (k : Kont) : addCombK ps ms .c0 k = k := rfl
+
 @[simp] theorem addCombK_c1 (ps : Bool) (ms : Nat) (s1 : Bool) (m1 : Nat) (b1 : B35) (k : Kont) :
     addCombK ps ms (.c1 s1 m1 b1) k = addOneK (bxnor ps s1) (ms * m1) b1 k := rfl
+
 @[simp] theorem addCombK_c2 (ps : Bool) (ms : Nat) (s1 : Bool) (m1 : Nat) (b1 : B35)
     (s2 : Bool) (m2 : Nat) (b2 : B35) (k : Kont) :
     addCombK ps ms (.c2 s1 m1 b1 s2 m2 b2) k =
       addOneK (bxnor ps s1) (ms * m1) b1 (addOneK (bxnor ps s2) (ms * m2) b2 k) := rfl
+
 @[simp] theorem addCombK_c3 (ps : Bool) (ms : Nat) (s1 : Bool) (m1 : Nat) (b1 : B35)
     (s2 : Bool) (m2 : Nat) (b2 : B35) (s3 : Bool) (m3 : Nat) (b3 : B35) (k : Kont) :
     addCombK ps ms (.c3 s1 m1 b1 s2 m2 b2 s3 m3 b3) k =
@@ -350,14 +359,17 @@ def addMulLeftK (ps : Bool) (ms : Nat) (c : Comb) (b : B35) (k : Kont) : Kont :=
 
 @[simp] theorem addMulLeftK_c0 (ps : Bool) (ms : Nat) (b : B35) (k : Kont) :
     addMulLeftK ps ms .c0 b k = k := rfl
+
 @[simp] theorem addMulLeftK_c1 (ps : Bool) (ms : Nat) (s1 : Bool) (m1 : Nat) (a1 b : B35)
     (k : Kont) :
     addMulLeftK ps ms (.c1 s1 m1 a1) b k = addCombK (bxnor ps s1) (ms * m1) (mul2 a1 b) k := rfl
+
 @[simp] theorem addMulLeftK_c2 (ps : Bool) (ms : Nat) (s1 : Bool) (m1 : Nat) (a1 : B35)
     (s2 : Bool) (m2 : Nat) (a2 b : B35) (k : Kont) :
     addMulLeftK ps ms (.c2 s1 m1 a1 s2 m2 a2) b k =
       addCombK (bxnor ps s1) (ms * m1) (mul2 a1 b)
         (addCombK (bxnor ps s2) (ms * m2) (mul2 a2 b) k) := rfl
+
 @[simp] theorem addMulLeftK_c3 (ps : Bool) (ms : Nat) (s1 : Bool) (m1 : Nat) (a1 : B35)
     (s2 : Bool) (m2 : Nat) (a2 : B35) (s3 : Bool) (m3 : Nat) (a3 b : B35) (k : Kont) :
     addMulLeftK ps ms (.c3 s1 m1 a1 s2 m2 a2 s3 m3 a3) b k =
@@ -407,15 +419,18 @@ def addLeftOfMulLeftK (z : B35) (ps : Bool) (ms : Nat) (c : Comb) (b : B35) (k :
 
 @[simp] theorem addLeftOfMulLeftK_c0 (z : B35) (ps : Bool) (ms : Nat) (b : B35) (k : Kont) :
     addLeftOfMulLeftK z ps ms .c0 b k = k := rfl
+
 @[simp] theorem addLeftOfMulLeftK_c1 (z : B35) (ps : Bool) (ms : Nat) (s1 : Bool) (m1 : Nat)
     (a1 b : B35) (k : Kont) :
     addLeftOfMulLeftK z ps ms (.c1 s1 m1 a1) b k =
       addLeftOfOneMulK z (bxnor ps s1) (ms * m1) a1 b k := rfl
+
 @[simp] theorem addLeftOfMulLeftK_c2 (z : B35) (ps : Bool) (ms : Nat) (s1 : Bool) (m1 : Nat)
     (a1 : B35) (s2 : Bool) (m2 : Nat) (a2 b : B35) (k : Kont) :
     addLeftOfMulLeftK z ps ms (.c2 s1 m1 a1 s2 m2 a2) b k =
       addLeftOfOneMulK z (bxnor ps s1) (ms * m1) a1 b
         (addLeftOfOneMulK z (bxnor ps s2) (ms * m2) a2 b k) := rfl
+
 @[simp] theorem addLeftOfMulLeftK_c3 (z : B35) (ps : Bool) (ms : Nat) (s1 : Bool) (m1 : Nat)
     (a1 : B35) (s2 : Bool) (m2 : Nat) (a2 : B35) (s3 : Bool) (m3 : Nat) (a3 b : B35) (k : Kont) :
     addLeftOfMulLeftK z ps ms (.c3 s1 m1 a1 s2 m2 a2 s3 m3 a3) b k =
@@ -454,15 +469,18 @@ def addTripleWCombK (xy : Comb) (x y : B35) (sx_neg sy : Bool) (c : Comb) (k : K
 
 @[simp] theorem addTripleWCombK_c0 (xy : Comb) (x y : B35) (sx_neg sy : Bool) (k : Kont) :
     addTripleWCombK xy x y sx_neg sy .c0 k = k := rfl
+
 @[simp] theorem addTripleWCombK_c1 (xy : Comb) (x y : B35) (sx_neg sy s1 : Bool) (m1 : Nat)
     (w1 : B35) (k : Kont) :
     addTripleWCombK xy x y sx_neg sy (.c1 s1 m1 w1) k =
       addTripleWK xy x y sx_neg sy (bnot2 s1) m1 w1 k := rfl
+
 @[simp] theorem addTripleWCombK_c2 (xy : Comb) (x y : B35) (sx_neg sy s1 : Bool) (m1 : Nat)
     (w1 : B35) (s2 : Bool) (m2 : Nat) (w2 : B35) (k : Kont) :
     addTripleWCombK xy x y sx_neg sy (.c2 s1 m1 w1 s2 m2 w2) k =
       addTripleWK xy x y sx_neg sy (bnot2 s1) m1 w1
         (addTripleWK xy x y sx_neg sy (bnot2 s2) m2 w2 k) := rfl
+
 @[simp] theorem addTripleWCombK_c3 (xy : Comb) (x y : B35) (sx_neg sy s1 : Bool) (m1 : Nat)
     (w1 : B35) (s2 : Bool) (m2 : Nat) (w2 : B35) (s3 : Bool) (m3 : Nat) (w3 : B35) (k : Kont) :
     addTripleWCombK xy x y sx_neg sy (.c3 s1 m1 w1 s2 m2 w2 s3 m3 w3) k =
@@ -501,13 +519,16 @@ def addTripleXCombK (y w : B35) (sy : Bool) (wy c : Comb) (k : Kont) : Kont :=
 
 @[simp] theorem addTripleXCombK_c0 (y w : B35) (sy : Bool) (wy : Comb) (k : Kont) :
     addTripleXCombK y w sy wy .c0 k = k := rfl
+
 @[simp] theorem addTripleXCombK_c1 (y w : B35) (sy : Bool) (wy : Comb) (s1 : Bool) (m1 : Nat)
     (x1 : B35) (k : Kont) :
     addTripleXCombK y w sy wy (.c1 s1 m1 x1) k = addTripleX1K y w sy wy s1 m1 x1 k := rfl
+
 @[simp] theorem addTripleXCombK_c2 (y w : B35) (sy : Bool) (wy : Comb) (s1 : Bool) (m1 : Nat)
     (x1 : B35) (s2 : Bool) (m2 : Nat) (x2 : B35) (k : Kont) :
     addTripleXCombK y w sy wy (.c2 s1 m1 x1 s2 m2 x2) k =
       addTripleX1K y w sy wy s1 m1 x1 (addTripleX1K y w sy wy s2 m2 x2 k) := rfl
+
 @[simp] theorem addTripleXCombK_c3 (y w : B35) (sy : Bool) (wy : Comb) (s1 : Bool) (m1 : Nat)
     (x1 : B35) (s2 : Bool) (m2 : Nat) (x2 : B35) (s3 : Bool) (m3 : Nat) (x3 : B35) (k : Kont) :
     addTripleXCombK y w sy wy (.c3 s1 m1 x1 s2 m2 x2 s3 m3 x3) k =
@@ -545,14 +566,17 @@ def addTripleYCombK (sz : Bool) (x w : B35) (sx_neg : Bool) (wx c : Comb) (k : K
 
 @[simp] theorem addTripleYCombK_c0 (sz : Bool) (x w : B35) (sx_neg : Bool) (wx : Comb) (k : Kont) :
     addTripleYCombK sz x w sx_neg wx .c0 k = k := rfl
+
 @[simp] theorem addTripleYCombK_c1 (sz : Bool) (x w : B35) (sx_neg : Bool) (wx : Comb) (s1 : Bool)
     (m1 : Nat) (y1 : B35) (k : Kont) :
     addTripleYCombK sz x w sx_neg wx (.c1 s1 m1 y1) k = addTripleY1K sz x w sx_neg wx s1 m1 y1 k :=
   rfl
+
 @[simp] theorem addTripleYCombK_c2 (sz : Bool) (x w : B35) (sx_neg : Bool) (wx : Comb) (s1 : Bool)
     (m1 : Nat) (y1 : B35) (s2 : Bool) (m2 : Nat) (y2 : B35) (k : Kont) :
     addTripleYCombK sz x w sx_neg wx (.c2 s1 m1 y1 s2 m2 y2) k =
       addTripleY1K sz x w sx_neg wx s1 m1 y1 (addTripleY1K sz x w sx_neg wx s2 m2 y2 k) := rfl
+
 @[simp] theorem addTripleYCombK_c3 (sz : Bool) (x w : B35) (sx_neg : Bool) (wx : Comb) (s1 : Bool)
     (m1 : Nat) (y1 : B35) (s2 : Bool) (m2 : Nat) (y2 : B35) (s3 : Bool) (m3 : Nat) (y3 : B35)
     (k : Kont) :
@@ -591,37 +615,64 @@ public section
 namespace StructurableAlgebra.SmirnovBasis
 
 private def baseB : Nat := 0x100000
+
 private def powB2 : Nat := 0x10000000000
+
 private def powB3 : Nat := 0x1000000000000000
+
 private def powB4 : Nat := 0x100000000000000000000
+
 private def powB5 : Nat := 0x10000000000000000000000000
+
 private def powB6 : Nat := 0x1000000000000000000000000000000
+
 private def powB7 : Nat := 0x100000000000000000000000000000000000
+
 private def powB8 : Nat := 0x10000000000000000000000000000000000000000
+
 private def powB9 : Nat := 0x1000000000000000000000000000000000000000000000
+
 private def powB10 : Nat := 0x100000000000000000000000000000000000000000000000000
+
 private def powB11 : Nat := 0x10000000000000000000000000000000000000000000000000000000
+
 private def powB12 : Nat := 0x1000000000000000000000000000000000000000000000000000000000000
+
 private def powB13 : Nat := 0x100000000000000000000000000000000000000000000000000000000000000000
+
 private def powB14 : Nat :=
   0x10000000000000000000000000000000000000000000000000000000000000000000000
+
 private def powB15 : Nat :=
   0x1000000000000000000000000000000000000000000000000000000000000000000000000000
 
 
 private def u0t : Nat := 0x10000000000000000000000000000000000000000000000000000000000000000000001
+
 private def u0f : Nat := 0x10000000000000000000000000000000000000000000000000000000000000000100000
+
 private def u1t : Nat := 0x10000000000000000000000000000000000000000000000000000000000010000000000
+
 private def u1f : Nat := 0x10000000000000000000000000000000000000000000000000000001000000000000000
+
 private def u2t : Nat := 0x10000000000000000000000000000000000000000000000000100000000000000000000
+
 private def u2f : Nat := 0x10000000000000000000000000000000000000000000010000000000000000000000000
+
 private def u3t : Nat := 0x10000000000000000000000000000000000000001000000000000000000000000000000
+
 private def u3f : Nat := 0x10000000000000000000000000000000000100000000000000000000000000000000000
+
 private def u4t : Nat := 0x10000000000000000000000000000010000000000000000000000000000000000000000
+
 private def u4f : Nat := 0x10000000000000000000000001000000000000000000000000000000000000000000000
+
 private def u5t : Nat := 0x10000000000000000000100000000000000000000000000000000000000000000000000
+
 private def u5f : Nat := 0x10000000000000010000000000000000000000000000000000000000000000000000000
+
 private def u6t : Nat := 0x10000000001000000000000000000000000000000000000000000000000000000000000
+
 private def u6f : Nat := 0x10000100000000000000000000000000000000000000000000000000000000000000000
 
 private def slotUnit : B7 → Bool → Nat
@@ -629,6 +680,7 @@ private def slotUnit : B7 → Bool → Nat
   | .e2, true => u2t | .e2, false => u2f | .e3, true => u3t | .e3, false => u3f
   | .e4, true => u4t | .e4, false => u4f | .e5, true => u5t | .e5, false => u5f
   | .e6, true => u6t | .e6, false => u6f
+
 private def powSlot : B7 → Bool → Nat
   | .e0, true => 1 | .e0, false => baseB | .e1, true => powB2 | .e1, false => powB3
   | .e2, true => powB4 | .e2, false => powB5 | .e3, true => powB6 | .e3, false => powB7
@@ -663,6 +715,7 @@ private theorem flat15_eq_horner15 (p0 n0 p1 n1 p2 n2 p3 n3 p4 n4 p5 n5 p6 n6 to
     fold_horner (Q := powB6) rfl, fold_horner (Q := powB5) rfl,
     fold_horner (Q := powB4) rfl, fold_horner (Q := powB3) rfl,
     fold_horner (Q := powB2) rfl]
+
 private theorem baseB_pos : 0 < baseB := by decide
 
 private theorem powB15_eq :
@@ -685,6 +738,7 @@ private def checkPairs : Nat → Nat → Bool
   | k + 1, v =>
     let v1 := Nat.div v baseB
     band2 (Nat.beq (Nat.mod v baseB) (Nat.mod v1 baseB)) (checkPairs k (Nat.div v1 baseB))
+
 private theorem checkPairs_step {k p n r : Nat} (hp : p < baseB) (hn : n < baseB)
     (h : checkPairs (k + 1) (p + baseB * (n + baseB * r)) = true) :
     Nat.beq p n = true ∧ checkPairs k r = true := by
@@ -742,19 +796,25 @@ private theorem finishPacked_congr {u v W : Nat} (huv : u = v)
 noncomputable section
 
 private def slotB7T (a : B7) : Nat := @B7.rec (fun _ ↦ Nat) u0t u1t u2t u3t u4t u5t u6t a
+
 private def slotB7F (a : B7) : Nat := @B7.rec (fun _ ↦ Nat) u0f u1f u2f u3f u4f u5f u6f a
+
 private def slotP21T (p : P21) : Nat :=
   @P21.rec (fun _ ↦ Nat) u0t u0t u0t u0t u0t u0t u1t u1t u1t u1t u1t
     u2t u2t u2t u2t u3t u3t u3t u4t u4t u5t p
+
 private def slotP21F (p : P21) : Nat :=
   @P21.rec (fun _ ↦ Nat) u0f u0f u0f u0f u0f u0f u1f u1f u1f u1f u1f
     u2f u2f u2f u2f u3f u3f u3f u4f u4f u5f p
 
 private def bnotR (a : Bool) : Bool := @Bool.rec (fun _ ↦ Bool) true false a
+
 private def bxnorR (a b : Bool) : Bool :=
   @Bool.rec (fun _ ↦ Bool) (@Bool.rec (fun _ ↦ Bool) true false b) b a
+
 private def starSignR (b : B35) : Bool :=
   @B35.rec (fun _ ↦ Bool) (fun _ ↦ false) (fun _ ↦ true) (fun _ ↦ true) b
+
 private def wAddOneR (sgn : Bool) (m : Nat) (b : B35) : Nat :=
   Nat.mul (@Bool.rec (fun _ ↦ Nat) (@B35.rec (fun _ ↦ Nat) slotB7F slotB7F slotP21F b)
     (@B35.rec (fun _ ↦ Nat) slotB7T slotB7T slotP21T b) sgn) m
@@ -889,8 +949,11 @@ private def fastCheckQuad (z x y : B35) (sx_neg sy : Bool) (xy : Comb)
 end
 
 private theorem bnotR_eq (a : Bool) : bnotR a = bnot2 a := by cases a <;> rfl
+
 private theorem bxnorR_eq (a b : Bool) : bxnorR a b = bxnor a b := by cases a <;> cases b <;> rfl
+
 private theorem starSignR_eq (b : B35) : starSignR b = starSign b := by cases b <;> rfl
+
 private theorem withCombB_eq (c : Comb) (k : Comb → Bool) : withCombB c k = k c := by
   cases c <;> rfl
 
@@ -1243,9 +1306,13 @@ private def canonBundle : List TTree × List TTree × TTree × List TTree :=
    [t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30])
 
 private def treesS : List TTree := canonBundle.1
+
 private def treesD : List TTree := canonBundle.2.1
+
 private def tree15 : TTree := canonBundle.2.2.1
+
 private def treesO : List TTree := canonBundle.2.2.2
+
 private def canonTrees : List TTree := treesS ++ treesD ++ (tree15 :: treesO)
 
 /-- Membership predicate for the $431$ canonical orbit representatives of `B35 × B35 × B35`. -/

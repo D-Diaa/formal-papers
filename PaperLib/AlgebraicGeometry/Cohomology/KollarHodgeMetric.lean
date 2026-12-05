@@ -389,23 +389,29 @@ private theorem typeForm_ext {U : Opens M} {p q : ℕ}
 private theorem typeForm_add_apply {U : Opens M} {p q : ℕ}
     (φ ψ : (ofComplexManifold E U).typeForms (F := ℂ) p q) (x : U) (v : Fin (p + q) → E) :
     (φ + ψ).1.1 x v = φ.1.1 x v + ψ.1.1 x v := rfl
+
 private theorem typeForm_sub_apply {U : Opens M} {p q : ℕ}
     (φ ψ : (ofComplexManifold E U).typeForms (F := ℂ) p q) (x : U) (v : Fin (p + q) → E) :
     (φ - ψ).1.1 x v = φ.1.1 x v - ψ.1.1 x v := rfl
+
 private theorem typeForm_neg_apply {U : Opens M} {p q : ℕ}
     (φ : (ofComplexManifold E U).typeForms (F := ℂ) p q) (x : U) (v : Fin (p + q) → E) :
     (-φ).1.1 x v = -(φ.1.1 x v) := rfl
+
 private theorem typeForm_smul_apply {U : Opens M} {p q : ℕ} (c : ℂ)
     (φ : (ofComplexManifold E U).typeForms (F := ℂ) p q) (x : U) (v : Fin (p + q) → E) :
     (c • φ).1.1 x v = c * φ.1.1 x v := rfl
+
 private theorem typeForm_ext' {U : Opens M} {p q : ℕ}
     {φ ψ : (ofComplexManifold E U).typeForms (F := ℂ) p q}
     (h : ∀ (x : U) (v : Fin (p + q) → TangentSpace 𝓘(ℝ, E) x), φ.1.1 x v = ψ.1.1 x v) : φ = ψ :=
   Subtype.ext <| Subtype.ext <| funext fun x ↦ ContinuousAlternatingMap.ext (h x)
+
 private theorem typeForm_add_apply' {U : Opens M} {p q : ℕ}
     (φ ψ : (ofComplexManifold E U).typeForms (F := ℂ) p q) (x : U)
     (v : Fin (p + q) → TangentSpace 𝓘(ℝ, E) x) :
     (φ + ψ).1.1 x v = φ.1.1 x v + ψ.1.1 x v := rfl
+
 private theorem typeForm_smul_apply' {U : Opens M} {p q : ℕ} (c : ℂ)
     (φ : (ofComplexManifold E U).typeForms (F := ℂ) p q) (x : U)
     (v : Fin (p + q) → TangentSpace 𝓘(ℝ, E) x) :

@@ -401,8 +401,11 @@ theorem raneyBallotPaths_card_eq_choose_div (n : ℕ) :
   rw [← raneyBallotPaths_card_mul_succ n, Nat.mul_div_cancel_left _ (Nat.succ_pos n)]
 
 private def stepToInt : DyckStep → ℤ | .U => 1 | .D => -1
+
 private def intToStep (z : ℤ) : DyckStep := if z = 1 then .U else .D
+
 private lemma intToStep_stepToInt (s : DyckStep) : intToStep (stepToInt s) = s := by cases s <;> rfl
+
 private lemma stepToInt_intToStep {z : ℤ} (hz : z = 1 ∨ z = -1) :
     stepToInt (intToStep z) = z := by rcases hz with rfl | rfl <;> rfl
 

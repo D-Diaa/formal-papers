@@ -51,12 +51,15 @@ private lemma encard_eq_natCast_iff {α : Type*} {s : Set α} {n : ℕ} :
   ⟨fun h ↦ ⟨Set.encard_ne_top_iff.mp (h ▸ ENat.natCast_ne_top n),
       by rw [Set.ncard_def, h, ENat.toNat_natCast]⟩,
    fun ⟨hfin, hn⟩ ↦ by rw [← hn, hfin.encard_eq_coe]; rfl⟩
+
 private lemma rat_le_of_ceil_toNat_le (q : ℚ) {s : ℕ} (h : ⌈q⌉.toNat ≤ s) : q ≤ (s : ℚ) :=
   (Int.le_ceil q).trans <| by exact_mod_cast (Int.self_le_toNat _).trans (Int.ofNat_le.mpr h)
+
 private lemma mul_gt_of_ceil_toNat (a : ℚ) {b : ℚ} (hb : 0 < b) {s : ℕ}
     (h : ⌈a / b⌉.toNat + 1 ≤ s) : a < (s : ℚ) * b :=
   (div_lt_iff₀ hb).mp <| ((Int.le_ceil _).trans (by exact_mod_cast Int.self_le_toNat _)).trans_lt
     (by exact_mod_cast (by omega : ⌈a / b⌉.toNat < s) : (⌈a / b⌉.toNat : ℚ) < (s : ℚ))
+
 private lemma rat_den_eq_one_iff_exists_int {q : ℚ} : q.den = 1 ↔ ∃ z : ℤ, (z : ℚ) = q :=
   ⟨fun h ↦ ⟨q.num, (Rat.den_eq_one_iff q).mp h⟩, fun ⟨z, hz⟩ ↦ by subst hz; simp⟩
 
@@ -69,8 +72,10 @@ section Explicit
 variable (A : Matrix ι κ ℚ) (b c : ι → ℚ) (s : ℕ)
 /-- The $s$-th shifted rational polyhedron $\{x \in \mathbb{Q}^\kappa : A x \le s b + c\}$. -/
 def shiftedPolytope : Set (κ → ℚ) := {x | ∀ i, ∑ j, A i j * x j ≤ (s : ℚ) * b i + c i}
+
 theorem shiftedPolytope_def :
     shiftedPolytope A b c s = {x | ∀ i, ∑ j, A i j * x j ≤ (s : ℚ) * b i + c i} := rfl
+
 /-- Every shifted rational polyhedron `shiftedPolytope A b c s` is convex over `ℚ`. -/
 theorem convex_shiftedPolytope : Convex ℚ (shiftedPolytope A b c s) :=
     fun x hx y hy u v hu hv huv i ↦ by
@@ -80,16 +85,23 @@ theorem convex_shiftedPolytope : Convex ℚ (shiftedPolytope A b c s) :=
   linarith [add_le_add (mul_le_mul_of_nonneg_left (hx i) hu) (mul_le_mul_of_nonneg_left (hy i) hv),
     show u * ((s : ℚ) * b i + c i) + v * ((s : ℚ) * b i + c i) = (s : ℚ) * b i + c i by
       rw [← add_mul, huv, one_mul]]
+
 /-- Integer lattice points in `shiftedPolytope A b c s`. -/
 def shiftedLatticeSet : Set (κ → ℤ) := {z | (fun j ↦ (z j : ℚ)) ∈ shiftedPolytope A b c s}
+
 theorem shiftedLatticeSet_def :
     shiftedLatticeSet A b c s = {z | (fun j ↦ (z j : ℚ)) ∈ shiftedPolytope A b c s} := rfl
+
 /-- Extended natural cardinality (`ENat`) of `shiftedLatticeSet A b c s` (`⊤` when infinite). -/
 noncomputable def shiftedCountENat : ENat := (shiftedLatticeSet A b c s).encard
+
 theorem shiftedCountENat_def : shiftedCountENat A b c s = (shiftedLatticeSet A b c s).encard := rfl
+
 /-- Natural cardinality (`Set.ncard`) of `shiftedLatticeSet A b c s` (`0` if infinite). -/
 noncomputable def shiftedCount : ℕ := (shiftedLatticeSet A b c s).ncard
+
 theorem shiftedCount_def : shiftedCount A b c s = (shiftedLatticeSet A b c s).ncard := rfl
+
 /-- `shiftedCount A b c s` equals `(shiftedCountENat A b c s).toNat`. -/
 theorem shiftedCount_eq_toNat_shiftedCountENat :
     shiftedCount A b c s = (shiftedCountENat A b c s).toNat := rfl
@@ -98,14 +110,18 @@ section Implicit
 variable {A : Matrix ι κ ℚ} {b c : ι → ℚ} {s : ℕ}
 @[simp, grind =] lemma mem_shiftedPolytope_iff {x : κ → ℚ} :
     x ∈ shiftedPolytope A b c s ↔ ∀ i, ∑ j, A i j * x j ≤ (s : ℚ) * b i + c i := Iff.rfl
+
 @[simp, grind =] lemma mem_shiftedLatticeSet_iff {z : κ → ℤ} :
     z ∈ shiftedLatticeSet A b c s ↔ ∀ i, ∑ j, A i j * (z j : ℚ) ≤ (s : ℚ) * b i + c i := Iff.rfl
+
 /-- On a finite `shiftedLatticeSet`, `shiftedCountENat` equals `(shiftedCount : ENat)`. -/
 theorem shiftedCountENat_eq_coe_of_finite (hfin : (shiftedLatticeSet A b c s).Finite) :
     shiftedCountENat A b c s = (shiftedCount A b c s : ENat) := hfin.encard_eq_coe
+
 /-- `shiftedCountENat A b c s = n` iff the lattice set is finite with `shiftedCount = n`. -/
 theorem shiftedCountENat_eq_coe_iff {n : ℕ} : shiftedCountENat A b c s = (n : ENat) ↔
     (shiftedLatticeSet A b c s).Finite ∧ shiftedCount A b c s = n := encard_eq_natCast_iff
+
 /-- `shiftedCountENat A b c s = ⊤` iff `shiftedLatticeSet A b c s` is infinite. -/
 theorem shiftedCountENat_eq_top_iff :
     shiftedCountENat A b c s = ⊤ ↔ (shiftedLatticeSet A b c s).Infinite := Set.encard_eq_top_iff
@@ -130,10 +146,12 @@ theorem latticeSet_eq_shiftedLatticeSet_of_pos (A : Matrix ι κ ℚ) (b : ι �
     rw [show ∑ j, (A i j : ℝ) * ((z j : ℝ) / (s : ℝ)) = (∑ j, (A i j : ℝ) * (z j : ℝ)) / (s : ℝ)
       by rw [div_eq_mul_inv, Finset.sum_mul]; exact Finset.sum_congr rfl fun j _ ↦ by ring]
     exact (div_le_iff₀ hsR).mpr (by simpa [mul_comm] using hri)
+
 /-- For `s > 0`, `ehrCount` of `{x | A x ≤ b}` equals `shiftedCount A b 0 s`. -/
 theorem ehrCount_eq_shiftedCount_of_pos (A : Matrix ι κ ℚ) (b : ι → ℚ) {s : ℕ} (hs : 0 < s) :
     ehrCount {x : κ → ℝ | ∀ i, ∑ j, (A i j : ℝ) * x j ≤ (b i : ℝ)} s = shiftedCount A b 0 s := by
   rw [ehrCount_def, shiftedCount_def, latticeSet_eq_shiftedLatticeSet_of_pos A b hs]
+
 /-- If `P = {x : κ → ℝ | A x ≤ b}` is nonempty and bounded, `shiftedLatticeSet A b 0 0 = {0}`. -/
 theorem shiftedLatticeSet_zero_eq_singleton_of_isBounded {A : Matrix ι κ ℚ} {b : ι → ℚ}
     (hne : ({x : κ → ℝ | ∀ i, ∑ j, (A i j : ℝ) * x j ≤ (b i : ℝ)}).Nonempty)
@@ -162,6 +180,7 @@ theorem shiftedLatticeSet_zero_eq_singleton_of_isBounded {A : Matrix ι κ ℚ} 
     rwa [abs_mul, abs_of_nonneg ht] at h
   have hge1 : (1 : ℝ) ≤ |(z j₀ : ℝ)| := by exact_mod_cast Int.one_le_abs hj₀
   linarith [le_mul_of_one_le_right ht hge1, le_max_left R 0]
+
 /-- For nonempty bounded `P = {x | A x ≤ b}`, `latticeSet P s = shiftedLatticeSet A b 0 s` for all
 `s : ℕ` (including `s = 0`). -/
 theorem latticeSet_eq_shiftedLatticeSet_of_isBounded {A : Matrix ι κ ℚ} {b : ι → ℚ}
@@ -173,6 +192,7 @@ theorem latticeSet_eq_shiftedLatticeSet_of_isBounded {A : Matrix ι κ ℚ} {b :
     (fun h ↦ by rw [h, latticeSet_zero_of_nonempty hne,
       shiftedLatticeSet_zero_eq_singleton_of_isBounded hne hbdd])
     (latticeSet_eq_shiftedLatticeSet_of_pos A b)
+
 /-- For nonempty bounded `P = {x | A x ≤ b}`, `ehrCount P s = shiftedCount A b 0 s` for all `s`. -/
 theorem ehrCount_eq_shiftedCount_of_isBounded {A : Matrix ι κ ℚ} {b : ι → ℚ}
     (hne : ({x : κ → ℝ | ∀ i, ∑ j, (A i j : ℝ) * x j ≤ (b i : ℝ)}).Nonempty)
@@ -189,8 +209,10 @@ section Explicit1D
 variable (a b c : Fin n → ℚ) (s : ℕ)
 /-- A 1D shifted rational polytope `{x : ℚ | ∀ i, a i * x ≤ s * b i + c i}`. -/
 def shiftedPolytope1D : Set ℚ := {x : ℚ | ∀ i, a i * x ≤ (s : ℚ) * b i + c i}
+
 theorem shiftedPolytope1D_def :
     shiftedPolytope1D a b c s = {x : ℚ | ∀ i, a i * x ≤ (s : ℚ) * b i + c i} := rfl
+
 /-- Every one-dimensional shifted rational polytope is convex over `ℚ`. -/
 theorem convex_shiftedPolytope1D : Convex ℚ (shiftedPolytope1D a b c s) :=
     fun x hx y hy u v hu hv huv i ↦ by
@@ -199,17 +221,24 @@ theorem convex_shiftedPolytope1D : Convex ℚ (shiftedPolytope1D a b c s) :=
     show u * ((s : ℚ) * b i + c i) + v * ((s : ℚ) * b i + c i) = (s : ℚ) * b i + c i by
       rw [← add_mul, huv, one_mul],
     show a i * (u * x + v * y) = u * (a i * x) + v * (a i * y) by ring]
+
 /-- Integer lattice points in `shiftedPolytope1D a b c s`. -/
 def shiftedLatticeSet1D : Set ℤ := {z : ℤ | (z : ℚ) ∈ shiftedPolytope1D a b c s}
+
 theorem shiftedLatticeSet1D_def :
     shiftedLatticeSet1D a b c s = {z : ℤ | (z : ℚ) ∈ shiftedPolytope1D a b c s} := rfl
+
 /-- Extended natural cardinality (`ENat`) of `shiftedLatticeSet1D a b c s`. -/
 noncomputable def shiftedCountENat1D : ENat := (shiftedLatticeSet1D a b c s).encard
+
 theorem shiftedCountENat1D_def :
     shiftedCountENat1D a b c s = (shiftedLatticeSet1D a b c s).encard := rfl
+
 /-- Natural cardinality (`Set.ncard`) of `shiftedLatticeSet1D a b c s`. -/
 noncomputable def shiftedCount1D : ℕ := (shiftedLatticeSet1D a b c s).ncard
+
 theorem shiftedCount1D_def : shiftedCount1D a b c s = (shiftedLatticeSet1D a b c s).ncard := rfl
+
 /-- `shiftedCount1D a b c s` equals `(shiftedCountENat1D a b c s).toNat`. -/
 theorem shiftedCount1D_eq_toNat_shiftedCountENat1D :
     shiftedCount1D a b c s = (shiftedCountENat1D a b c s).toNat := rfl
@@ -222,11 +251,14 @@ def shiftedPolytope1DEquiv :
   invFun v := ⟨v.1 default, fun i ↦ by simpa [Fintype.sum_unique] using v.2 i⟩
   left_inv _ := rfl
   right_inv v := Subtype.ext (funext fun j ↦ by rw [Unique.eq_default j])
+
 @[simp] lemma shiftedPolytope1DEquiv_apply (x : shiftedPolytope1D a b c s) (j : κ) :
     (shiftedPolytope1DEquiv (κ := κ) a b c s x).1 j = x.1 := rfl
+
 @[simp] lemma shiftedPolytope1DEquiv_symm_apply
     (v : shiftedPolytope (Matrix.of fun i (_ : κ) ↦ a i) b c s) :
     ((shiftedPolytope1DEquiv (κ := κ) a b c s).symm v).1 = v.1 default := rfl
+
 /-- Explicit equivalence between `shiftedLatticeSet1D` and `shiftedLatticeSet` over `[Unique κ]`. -/
 def shiftedLatticeSet1DEquiv :
     shiftedLatticeSet1D a b c s ≃ shiftedLatticeSet (Matrix.of fun i (_ : κ) ↦ a i) b c s where
@@ -234,16 +266,20 @@ def shiftedLatticeSet1DEquiv :
   invFun v := ⟨v.1 default, fun i ↦ by simpa [Fintype.sum_unique] using v.2 i⟩
   left_inv _ := rfl
   right_inv v := Subtype.ext (funext fun j ↦ by rw [Unique.eq_default j])
+
 @[simp] lemma shiftedLatticeSet1DEquiv_apply (z : shiftedLatticeSet1D a b c s) (j : κ) :
     (shiftedLatticeSet1DEquiv (κ := κ) a b c s z).1 j = z.1 := rfl
+
 @[simp] lemma shiftedLatticeSet1DEquiv_symm_apply
     (v : shiftedLatticeSet (Matrix.of fun i (_ : κ) ↦ a i) b c s) :
     ((shiftedLatticeSet1DEquiv (κ := κ) a b c s).symm v).1 = v.1 default := rfl
+
 /-- `shiftedCountENat1D` equals `shiftedCountENat` over any one-element type `κ`. -/
 theorem shiftedCountENat1D_eq_unique :
     shiftedCountENat1D a b c s = shiftedCountENat (Matrix.of fun i (_ : κ) ↦ a i) b c s := by
   rw [shiftedCountENat1D_def, shiftedCountENat_def, ← ENat.card_coe_set_eq, ← ENat.card_coe_set_eq]
   exact ENat.card_congr (shiftedLatticeSet1DEquiv (κ := κ) a b c s)
+
 /-- `shiftedCount1D` equals `shiftedCount` over any one-element type `κ`. -/
 theorem shiftedCount1D_eq_unique :
     shiftedCount1D a b c s = shiftedCount (Matrix.of fun i (_ : κ) ↦ a i) b c s := by
@@ -254,14 +290,17 @@ end UniqueBridge
 theorem shiftedCountENat1D_eq_unit :
     shiftedCountENat1D a b c s = shiftedCountENat (Matrix.of fun i (_ : Unit) ↦ a i) b c s :=
   shiftedCountENat1D_eq_unique (κ := Unit) a b c s
+
 /-- `shiftedCountENat1D` equals `shiftedCountENat` specialized to `κ = Fin 1`. -/
 theorem shiftedCountENat1D_eq_finOne :
     shiftedCountENat1D a b c s = shiftedCountENat (Matrix.of fun i (_ : Fin 1) ↦ a i) b c s :=
   shiftedCountENat1D_eq_unique (κ := Fin 1) a b c s
+
 /-- `shiftedCount1D` equals `shiftedCount` specialized to `κ = Unit`. -/
 theorem shiftedCount1D_eq_unit :
     shiftedCount1D a b c s = shiftedCount (Matrix.of fun i (_ : Unit) ↦ a i) b c s :=
   shiftedCount1D_eq_unique (κ := Unit) a b c s
+
 /-- `shiftedCount1D` equals `shiftedCount` specialized to `κ = Fin 1`. -/
 theorem shiftedCount1D_eq_finOne :
     shiftedCount1D a b c s = shiftedCount (Matrix.of fun i (_ : Fin 1) ↦ a i) b c s :=
@@ -271,14 +310,18 @@ section Implicit1D
 variable {a b c : Fin n → ℚ} {s : ℕ}
 @[simp, grind =] lemma mem_shiftedPolytope1D_iff {x : ℚ} :
     x ∈ shiftedPolytope1D a b c s ↔ ∀ i, a i * x ≤ (s : ℚ) * b i + c i := Iff.rfl
+
 @[simp, grind =] lemma mem_shiftedLatticeSet1D_iff {z : ℤ} :
     z ∈ shiftedLatticeSet1D a b c s ↔ ∀ i, a i * (z : ℚ) ≤ (s : ℚ) * b i + c i := Iff.rfl
+
 /-- On a finite `shiftedLatticeSet1D`, `shiftedCountENat1D` equals `(shiftedCount1D : ENat)`. -/
 theorem shiftedCountENat1D_eq_coe_of_finite (hfin : (shiftedLatticeSet1D a b c s).Finite) :
     shiftedCountENat1D a b c s = (shiftedCount1D a b c s : ENat) := hfin.encard_eq_coe
+
 /-- `shiftedCountENat1D a b c s = m` iff the lattice set is finite with `shiftedCount1D = m`. -/
 theorem shiftedCountENat1D_eq_coe_iff {m : ℕ} : shiftedCountENat1D a b c s = (m : ENat) ↔
     (shiftedLatticeSet1D a b c s).Finite ∧ shiftedCount1D a b c s = m := encard_eq_natCast_iff
+
 /-- `shiftedCountENat1D a b c s = ⊤` iff `shiftedLatticeSet1D a b c s` is infinite. -/
 theorem shiftedCountENat1D_eq_top_iff :
     shiftedCountENat1D a b c s = ⊤ ↔ (shiftedLatticeSet1D a b c s).Infinite := Set.encard_eq_top_iff
@@ -286,49 +329,63 @@ end Implicit1D
 
 /-- Integer lattice points in the closed rational interval `[lo, hi]`. -/
 def ratIccLatticeSet (lo hi : ℚ) : Set ℤ := {z : ℤ | lo ≤ (z : ℚ) ∧ (z : ℚ) ≤ hi}
+
 theorem ratIccLatticeSet_def (lo hi : ℚ) :
     ratIccLatticeSet lo hi = {z : ℤ | lo ≤ (z : ℚ) ∧ (z : ℚ) ≤ hi} := rfl
+
 @[simp, grind =] lemma mem_ratIccLatticeSet_iff {lo hi : ℚ} {z : ℤ} :
     z ∈ ratIccLatticeSet lo hi ↔ lo ≤ (z : ℚ) ∧ (z : ℚ) ≤ hi := Iff.rfl
+
 /-- The lattice points in `[lo, hi]` equal the integer interval `Set.Icc ⌈lo⌉ ⌊hi⌋`. -/
 theorem ratIccLatticeSet_eq_Icc (lo hi : ℚ) : ratIccLatticeSet lo hi = Set.Icc ⌈lo⌉ ⌊hi⌋ := by
   ext z; simp only [mem_ratIccLatticeSet_iff, Set.mem_Icc, Int.ceil_le, Int.le_floor]
+
 /-- Every closed rational interval `[lo, hi]` contains finitely many integer lattice points. -/
 theorem finite_ratIccLatticeSet (lo hi : ℚ) : (ratIccLatticeSet lo hi).Finite :=
   ratIccLatticeSet_eq_Icc lo hi ▸ Set.finite_Icc ⌈lo⌉ ⌊hi⌋
+
 /-- Number of integer lattice points in the closed rational interval `[lo, hi]`. -/
 noncomputable def ratIccCount (lo hi : ℚ) : ℕ := (ratIccLatticeSet lo hi).ncard
+
 theorem ratIccCount_def (lo hi : ℚ) : ratIccCount lo hi = (ratIccLatticeSet lo hi).ncard := rfl
+
 /-- Exact floor-ceiling formula `ratIccCount lo hi = (⌊hi⌋ - ⌈lo⌉ + 1).toNat`. -/
 theorem ratIccCount_eq_toNat (lo hi : ℚ) : ratIccCount lo hi = (⌊hi⌋ - ⌈lo⌉ + 1).toNat := by
   rw [ratIccCount_def, ratIccLatticeSet_eq_Icc, ← Finset.coe_Icc, Set.ncard_coe_finset,
     Int.card_Icc]; congr 1; ring
+
 /-- Signed integer form `ratIccCount lo hi = max 0 (⌊hi⌋ - ⌈lo⌉ + 1)`. -/
 theorem ratIccCount_intCast_eq (lo hi : ℚ) : (ratIccCount lo hi : ℤ) = max 0 (⌊hi⌋ - ⌈lo⌉ + 1) := by
   rw [ratIccCount_eq_toNat, Int.toNat_eq_max, max_comm]
+
 /-- When `lo ≤ hi`, `⌈lo⌉ ≤ ⌊hi⌋ + 1` holds unconditionally, giving `⌊hi⌋ - ⌈lo⌉ + 1`. -/
 theorem ratIccCount_intCast_of_le {lo hi : ℚ} (h : lo ≤ hi) :
     (ratIccCount lo hi : ℤ) = ⌊hi⌋ - ⌈lo⌉ + 1 := by
   have : ⌈lo⌉ ≤ ⌊hi⌋ + 1 := Int.ceil_le.mpr <| by
     exact_mod_cast (h.trans_lt (Int.lt_floor_add_one hi)).le
   rw [ratIccCount_intCast_eq, max_eq_right (by omega)]
+
 /-- When `⌈lo⌉ ≤ ⌊hi⌋`, `(ratIccCount lo hi : ℤ) = ⌊hi⌋ - ⌈lo⌉ + 1`. -/
 theorem ratIccCount_intCast_of_ceil_le_floor {lo hi : ℚ} (h : ⌈lo⌉ ≤ ⌊hi⌋) :
     (ratIccCount lo hi : ℤ) = ⌊hi⌋ - ⌈lo⌉ + 1 := by
   rw [ratIccCount_intCast_eq, max_eq_right (by omega)]
+
 /-- Empty interval count: `hi < lo → ratIccCount lo hi = 0`. -/
 theorem ratIccCount_eq_zero_of_lt {lo hi : ℚ} (h : hi < lo) : ratIccCount lo hi = 0 := by
   rw [ratIccCount_def, show ratIccLatticeSet lo hi = ∅ from Set.eq_empty_iff_forall_notMem.mpr
     fun z hz ↦ (hz.2.trans_lt h).not_ge hz.1, Set.ncard_empty]
+
 /-- Monotonicity of `ratIccCount` under interval inclusion `[lo, hi] ⊆ [lo', hi']`. -/
 theorem ratIccCount_mono {lo lo' hi hi' : ℚ} (hlo : lo' ≤ lo) (hhi : hi ≤ hi') :
     ratIccCount lo hi ≤ ratIccCount lo' hi' :=
   Set.ncard_le_ncard (fun _ hz ↦ ⟨hlo.trans hz.1, hz.2.trans hhi⟩) (finite_ratIccLatticeSet lo' hi')
+
 /-- Integer shift invariance: translating both endpoints by `k : ℤ` preserves `ratIccCount`. -/
 theorem ratIccCount_add_intCast (lo hi : ℚ) (k : ℤ) :
     ratIccCount (lo + (k : ℚ)) (hi + (k : ℚ)) = ratIccCount lo hi := by
   rw [ratIccCount_eq_toNat, ratIccCount_eq_toNat, Int.floor_add_intCast, Int.ceil_add_intCast]
   congr 1; ring
+
 /-- One-variable real Ehrhart bridge: for `lo ≤ hi` in `ℚ` and every `s : ℕ` (including `s = 0`),
 `ehrCount {x : Fin 1 → ℝ | lo ≤ x 0 ∧ x 0 ≤ hi} s = ratIccCount (s * lo) (s * hi)`. -/
 theorem ehrCount_ratIcc {lo hi : ℚ} (h : lo ≤ hi) (s : ℕ) :
@@ -353,6 +410,7 @@ theorem ehrCount_ratIcc {lo hi : ℚ} (h : lo ≤ hi) (s : ℕ) :
         right_inv := fun _ ↦ rfl }
     rw [ehrCount_def, ratIccCount_def, ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
     exact Nat.card_congr e
+
 /-- Singleton interval count: `ratIccCount q q` is `1` if `q.den = 1` (`q ∈ ℤ`) else `0`. -/
 theorem ratIccCount_self (q : ℚ) : ratIccCount q q = if q.den = 1 then 1 else 0 := by
   split_ifs with h
@@ -360,9 +418,11 @@ theorem ratIccCount_self (q : ℚ) : ratIccCount q q = if q.den = 1 then 1 else 
     norm_num
   · rw [ratIccCount_def, show ratIccLatticeSet q q = ∅ from Set.eq_empty_iff_forall_notMem.mpr
       fun z hz ↦ h (rat_den_eq_one_iff_exists_int.mpr ⟨z, le_antisymm hz.2 hz.1⟩), Set.ncard_empty]
+
 /-- `ratIccCount q q = 1` iff `q` is an integer. -/
 theorem ratIccCount_self_eq_one_iff {q : ℚ} : ratIccCount q q = 1 ↔ ∃ z : ℤ, (z : ℚ) = q := by
   rw [ratIccCount_self, ← rat_den_eq_one_iff_exists_int]; split_ifs <;> simp_all
+
 /-- Half-integer singleton count: `ratIccCount (s / 2) (s / 2)` is `1` iff `Even s`. -/
 theorem ratIccCount_self_half (s : ℕ) :
     ratIccCount ((s : ℚ) / 2) ((s : ℚ) / 2) = if Even s then 1 else 0 := by
@@ -372,15 +432,18 @@ theorem ratIccCount_self_half (s : ℕ) :
         have : 2 * z = (s : ℤ) := by exact_mod_cast (by linarith : (2 * z : ℚ) = (s : ℚ))
         omega⟩, fun ⟨k, hk⟩ ↦ ⟨k, by rw [Int.cast_natCast, hk]; push_cast; ring⟩⟩
   rw [ratIccCount_self]; split_ifs <;> simp_all
+
 private lemma shiftedCount1D_eq_zero_of_empty {a b c : Fin n → ℚ} {s : ℕ}
     (h : shiftedPolytope1D a b c s = ∅) : shiftedCount1D a b c s = 0 := by
   rw [shiftedCount1D_def, show shiftedLatticeSet1D a b c s = ∅ from
     Set.eq_empty_iff_forall_notMem.mpr fun z hz ↦ by
       have : (z : ℚ) ∈ shiftedPolytope1D a b c s := hz; rwa [h] at this, Set.ncard_empty]
+
 private lemma shiftedLatticeSet1D_eq_ratIcc_of_Icc {a b c : Fin n → ℚ} {s : ℕ} {lo hi : ℚ}
     (h : shiftedPolytope1D a b c s = Set.Icc lo hi) :
     shiftedLatticeSet1D a b c s = ratIccLatticeSet lo hi := by
   ext z; rw [shiftedLatticeSet1D_def, Set.mem_ofPred_eq, h, Set.mem_Icc, mem_ratIccLatticeSet_iff]
+
 private lemma shiftedCount1D_eq_ratIccCount_of_Icc {a b c : Fin n → ℚ} {s : ℕ} {lo hi : ℚ}
     (h : shiftedPolytope1D a b c s = Set.Icc lo hi) :
     shiftedCount1D a b c s = ratIccCount lo hi := by
@@ -400,6 +463,7 @@ private lemma exists_eventually_le_pair (m₁ d₁ m₂ d₂ : ℚ) :
       (fun _ ↦ ⟨0, Or.inr fun _ _ ↦ by linarith⟩)
   · exact ⟨⌈(d₂ - d₁) / (m₁ - m₂)⌉.toNat, Or.inr fun s hs ↦ by
       linarith [(div_le_iff₀ (sub_pos.mpr hgt)).mp (rat_le_of_ceil_toNat_le _ hs)]⟩
+
 private lemma exists_eventually_min_affine {α : Type*} (S : Finset α) (hS : S.Nonempty)
     (m d : α → ℚ) :
     ∃ i₀ ∈ S, ∃ s₀ : ℕ, ∀ s ≥ s₀, ∀ i ∈ S, (s : ℚ) * m i₀ + d i₀ ≤ (s : ℚ) * m i + d i := by
@@ -417,6 +481,7 @@ private lemma exists_eventually_min_affine {α : Type*} (S : Finset α) (hS : S.
       · exact ⟨i₀, Finset.mem_insert_of_mem hi₀, max s₁ s₂, fun s hs i hi ↦
           (Finset.mem_insert.mp hi).elim (fun e ↦ e ▸ hge s (le_of_max_le_right hs)) fun hiS ↦
             hs₁ s (le_of_max_le_left hs) i hiS⟩
+
 private lemma shiftedPolytope1D_eq_Icc_of_pos_neg {n : ℕ} (a b c : Fin n → ℚ) {sZ : ℕ}
     (hsZ : ∀ s ≥ sZ, ∀ i : Fin n, a i = 0 → 0 ≤ (s : ℚ) * b i + c i)
     (hpos : (Finset.univ.filter fun i ↦ 0 < a i).Nonempty)
@@ -445,6 +510,7 @@ private lemma shiftedPolytope1D_eq_Icc_of_pos_neg {n : ℕ} (a b c : Fin n → �
       (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hpi⟩)
     linarith [(le_div_iff₀ hpi).mp (by rw [← hdiv hpi.ne']; exact hxU.trans hb :
       x ≤ ((s : ℚ) * b i + c i) / a i)]
+
 private lemma infinite_of_all_nonpos {n : ℕ} (a b c : Fin n → ℚ) {s : ℕ}
     (hnonpos : ∀ i, a i ≤ 0) (hz : ∀ i, a i = 0 → 0 ≤ (s : ℚ) * b i + c i) :
     (shiftedLatticeSet1D a b c s).Infinite := by
@@ -458,6 +524,7 @@ private lemma infinite_of_all_nonpos {n : ℕ} (a b c : Fin n → ℚ) {s : ℕ}
         (Finset.mem_univ i)
     linarith [(div_le_iff_of_neg hni).mp (hle.trans (by exact_mod_cast hzm : (M : ℚ) ≤ (z : ℚ)))]
   · rw [hzi, zero_mul]; exact hz i hzi
+
 /-- Asymptotic trichotomy for any 1D shifted rational polytope: for sufficiently large `s`,
 `shiftedPolytope1D a b c s` is either (1) empty, (2) infinite in `ℤ`, or (3) a nonempty closed
 rational interval `[s * bL + cL, s * bU + cU]` with `bL ≤ bU`. -/
@@ -512,6 +579,7 @@ theorem shiftedPolytope1D_trichotomy {n : ℕ} (a b c : Fin n → ℚ) :
           rintro _ ⟨z, hz, rfl⟩ i; simpa [mul_neg] using hz i)
     · exact Or.inr (Or.inl ⟨sZ, fun s hs ↦ infinite_of_all_nonpos a b c (fun i ↦ not_lt.mp fun h ↦
         hpos ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, h⟩⟩) (hsZ s hs)⟩)
+
 /-- If `shiftedLatticeSet1D a b c s` is finite for all `s ≥ s₁`, then `shiftedPolytope1D a b c s`
 is either eventually empty or eventually a nonempty closed interval `[s * bL + cL, s * bU + cU]`. -/
 theorem exists_eventually_empty_or_Icc_of_finite {n : ℕ} {a b c : Fin n → ℚ} {s₁ : ℕ}
@@ -523,6 +591,7 @@ theorem exists_eventually_empty_or_Icc_of_finite {n : ℕ} {a b c : Fin n → �
   (shiftedPolytope1D_trichotomy a b c).elim Or.inl fun h ↦ h.elim
     (fun ⟨s₀, hinf⟩ ↦ absurd (hfin (max s₀ s₁) (le_max_right _ _))
       (hinf (max s₀ s₁) (le_max_left _ _))) Or.inr
+
 /-- For `lo ≤ hi`, `ratIccCount lo hi` differs from the interval length `hi - lo` by at most `1`. -/
 theorem abs_ratIccCount_sub_length_le_one {lo hi : ℚ} (h : lo ≤ hi) :
     |(ratIccCount lo hi : ℚ) - (hi - lo)| ≤ 1 := by
@@ -530,6 +599,7 @@ theorem abs_ratIccCount_sub_length_le_one {lo hi : ℚ} (h : lo ≤ hi) :
     exact_mod_cast ratIccCount_intCast_of_le h, abs_le]
   exact ⟨by linarith [Int.lt_floor_add_one hi, Int.ceil_lt_add_one lo],
     by linarith [Int.floor_le hi, Int.le_ceil lo]⟩
+
 /-- Linear growth approximation: when `bL ≤ bU`, `ratIccCount (s * bL + cL) (s * bU + cU)` differs
 from `(bU - bL) * s` by at most `|cU - cL| + 1` for every `s : ℕ`. -/
 theorem abs_ratIccCount_sub_linear_le {bL bU : ℚ} (h : bL ≤ bU) (cL cU : ℚ) (s : ℕ) :
@@ -544,6 +614,7 @@ theorem abs_ratIccCount_sub_linear_le {bL bU : ℚ} (h : bL ≤ bU) (cL cU : ℚ
   · rw [ratIccCount_eq_zero_of_lt (not_le.mp hle), Nat.cast_zero, zero_sub, abs_neg,
       abs_of_nonneg (mul_nonneg (sub_nonneg.mpr h) (Nat.cast_nonneg s))]
     linarith [show cL - cU ≤ |cU - cL| by rw [abs_sub_comm]; exact le_abs_self _, not_le.mp hle]
+
 /-- Exact slope identification: if `f : ℕ → ℕ` has linear growth `L > 0` with bounded error `M`
 and eventually matches `shiftedCountENat1D a b c`, then `shiftedPolytope1D a b c` eventually
 equals a nonempty closed interval `[s * bL + cL, s * bU + cU]` with `bU - bL = L`. -/
@@ -594,6 +665,7 @@ theorem ratIccCount_shift_normalize (bL bU cL cU : ℚ) (s : ℕ) :
         by push_cast; ring,
       show (s : ℚ) * (bU - (⌊bL⌋ : ℚ)) + cU = ((s : ℚ) * bU + cU) + ((-(s : ℤ) * ⌊bL⌋ : ℤ) : ℚ)
         by push_cast; ring, ratIccCount_add_intCast]
+
 /-- Unit-bounded upward step: when `0 ≤ bL` and `bU ≤ 1`, `ratIccCount` rises by at most `1`. -/
 theorem ratIccCount_succ_le_add_one {bL bU : ℚ} (hL : 0 ≤ bL) (hU : bU ≤ 1) (cL cU : ℚ) (s : ℕ) :
     ratIccCount (((s + 1 : ℕ) : ℚ) * bL + cL) (((s + 1 : ℕ) : ℚ) * bU + cU) ≤
@@ -603,6 +675,7 @@ theorem ratIccCount_succ_le_add_one {bL bU : ℚ} (hL : 0 ≤ bL) (hU : bU ≤ 1
   have h2 : ⌊((s + 1 : ℕ) : ℚ) * bU + cU⌋ ≤ ⌊(s : ℚ) * bU + cU⌋ + 1 := by
     rw [← Int.floor_add_one]; exact Int.floor_mono (by push_cast; linarith)
   rw [ratIccCount_eq_toNat, ratIccCount_eq_toNat]; omega
+
 /-- Monotonicity step: when `bL ≤ 1` and `1 ≤ bU`, `ratIccCount` is nondecreasing. -/
 theorem ratIccCount_le_succ {bL bU : ℚ} (hL : bL ≤ 1) (hU : 1 ≤ bU) (cL cU : ℚ) (s : ℕ) :
     ratIccCount ((s : ℚ) * bL + cL) ((s : ℚ) * bU + cU) ≤
@@ -612,6 +685,7 @@ theorem ratIccCount_le_succ {bL bU : ℚ} (hL : bL ≤ 1) (hU : 1 ≤ bU) (cL cU
   have h2 : ⌊(s : ℚ) * bU + cU⌋ + 1 ≤ ⌊((s + 1 : ℕ) : ℚ) * bU + cU⌋ := by
     rw [← Int.floor_add_one]; exact Int.floor_mono (by push_cast; linarith)
   rw [ratIccCount_eq_toNat, ratIccCount_eq_toNat]; omega
+
 /-- Universal step-size dichotomy for any moving rational interval `[s * bL + cL, s * bU + cU]`:
 either every step increases the count by at most `1`, or the count is nondecreasing. -/
 theorem ratIccCount_step_dichotomy (bL bU cL cU : ℚ) :
@@ -628,6 +702,7 @@ theorem ratIccCount_step_dichotomy (bL bU cL cU : ℚ) :
       rw [← ratIccCount_shift_normalize bL bU cL cU (s + 1),
         ← ratIccCount_shift_normalize bL bU cL cU s]
       exact ratIccCount_le_succ (by linarith [Int.lt_floor_add_one bL]) hU.le cL cU s)
+
 /-- **Generalized Kahle–Michałek jump-and-drop obstruction**: if `f : ℕ → ℕ` has both infinitely
 many upward jumps of size `≥ 2` and infinitely many strict drops, then `f` cannot eventually agree
 with `shiftedCountENat1D a b c` for any 1D shifted rational polytope (no slope or linear-growth
@@ -653,11 +728,13 @@ theorem not_eventually_shiftedCountENat1D_of_jump_and_drop {f : ℕ → ℕ}
       have := hstep s; rw [hcount s hs, hcount (s + 1) (le_trans hs (Nat.le_succ s))] at this; omega
     · obtain ⟨s, hs, hd⟩ := hdrop (max s₀ s₁)
       have := hmono s; rw [hcount s hs, hcount (s + 1) (le_trans hs (Nat.le_succ s))] at this; omega
+
 /-- Global (`∀ s`) corollary of `not_eventually_shiftedCountENat1D_of_jump_and_drop`. -/
 theorem not_shiftedCountENat1D_of_jump_and_drop {f : ℕ → ℕ}
     (hjump : ∀ N : ℕ, ∃ s ≥ N, f s + 2 ≤ f (s + 1)) (hdrop : ∀ N : ℕ, ∃ s ≥ N, f (s + 1) < f s)
     {n : ℕ} (a b c : Fin n → ℚ) : ¬ (∀ s : ℕ, shiftedCountENat1D a b c s = (f s : ENat)) :=
   fun h ↦ not_eventually_shiftedCountENat1D_of_jump_and_drop hjump hdrop a b c 0 fun s _ ↦ h s
+
 /-- Finite-lattice-set (`shiftedCount1D`) corollary of the jump-and-drop obstruction. -/
 theorem not_eventually_shiftedCount1D_of_jump_and_drop {f : ℕ → ℕ}
     (hjump : ∀ N : ℕ, ∃ s ≥ N, f s + 2 ≤ f (s + 1)) (hdrop : ∀ N : ℕ, ∃ s ≥ N, f (s + 1) < f s)
@@ -665,6 +742,7 @@ theorem not_eventually_shiftedCount1D_of_jump_and_drop {f : ℕ → ℕ}
     ¬ (∀ s ≥ s₁, shiftedCount1D a b c s = f s) :=
   fun h ↦ not_eventually_shiftedCountENat1D_of_jump_and_drop hjump hdrop a b c s₁ fun s hs ↦ by
     rw [shiftedCountENat1D_eq_coe_of_finite (hfin s hs), h s hs]
+
 /-- **Slope-`≥ 1` drop-only obstruction**: if `f : ℕ → ℕ` has linear growth of slope `L ≥ 1` with
 bounded error and infinitely many strict drops, then `f` cannot eventually agree with
 `shiftedCountENat1D a b c` (no jump hypothesis is required). -/
@@ -686,33 +764,42 @@ end Obstructions
 section QuasiPolyReciprocity
 /-- Integer lattice points in the open rational interval `(lo, hi)`. -/
 def ratIooLatticeSet (lo hi : ℚ) : Set ℤ := {z : ℤ | lo < (z : ℚ) ∧ (z : ℚ) < hi}
+
 theorem ratIooLatticeSet_def (lo hi : ℚ) :
     ratIooLatticeSet lo hi = {z : ℤ | lo < (z : ℚ) ∧ (z : ℚ) < hi} := rfl
+
 @[simp, grind =] lemma mem_ratIooLatticeSet_iff {lo hi : ℚ} {z : ℤ} :
     z ∈ ratIooLatticeSet lo hi ↔ lo < (z : ℚ) ∧ (z : ℚ) < hi := Iff.rfl
+
 /-- The lattice points in `(lo, hi)` equal the integer interval `Set.Icc (⌊lo⌋ + 1) (⌈hi⌉ - 1)`. -/
 theorem ratIooLatticeSet_eq_Icc (lo hi : ℚ) :
     ratIooLatticeSet lo hi = Set.Icc (⌊lo⌋ + 1) (⌈hi⌉ - 1) := by
   ext z; simp only [mem_ratIooLatticeSet_iff, Set.mem_Icc]
   exact and_congr (by rw [← Int.floor_lt]; omega) (by rw [← Int.lt_ceil]; omega)
+
 /-- Every open rational interval `(lo, hi)` contains finitely many integer lattice points. -/
 theorem finite_ratIooLatticeSet (lo hi : ℚ) : (ratIooLatticeSet lo hi).Finite := by
   rw [ratIooLatticeSet_eq_Icc]; exact Set.finite_Icc _ _
+
 /-- When `lo < hi`, the number of integers in `(lo, hi)` equals `⌈hi⌉ - ⌊lo⌋ - 1`. -/
 theorem ratIooLatticeSet_ncard_intCast {lo hi : ℚ} (h : lo < hi) :
     ((ratIooLatticeSet lo hi).ncard : ℤ) = ⌈hi⌉ - ⌊lo⌋ - 1 := by
   rw [ratIooLatticeSet_eq_Icc, ← Finset.coe_Icc, Set.ncard_coe_finset, Int.card_Icc]
   have : ⌊lo⌋ < ⌈hi⌉ := by exact_mod_cast (Int.floor_le lo).trans_lt (h.trans_le (Int.le_ceil hi))
   rw [Int.toNat_of_nonneg (by omega)]; omega
+
 /-- Integer-extended 1D rational Ehrhart quasi-polynomial `s ↦ ⌊s * hi⌋ - ⌈s * lo⌉ + 1`. -/
 def ratIccQuasiPoly (lo hi : ℚ) (s : ℤ) : ℤ := ⌊(s : ℚ) * hi⌋ - ⌈(s : ℚ) * lo⌉ + 1
+
 theorem ratIccQuasiPoly_def (lo hi : ℚ) (s : ℤ) :
     ratIccQuasiPoly lo hi s = ⌊(s : ℚ) * hi⌋ - ⌈(s : ℚ) * lo⌉ + 1 := rfl
+
 /-- On nonnegative integers, `ratIccQuasiPoly lo hi s` matches `ratIccCount (s * lo) (s * hi)`. -/
 theorem ratIccQuasiPoly_natCast {lo hi : ℚ} (h : lo ≤ hi) (s : ℕ) :
     ratIccQuasiPoly lo hi (s : ℤ) = (ratIccCount ((s : ℚ) * lo) ((s : ℚ) * hi) : ℤ) := by
   rw [ratIccQuasiPoly_def, Int.cast_natCast,
     ratIccCount_intCast_of_le (mul_le_mul_of_nonneg_left h (Nat.cast_nonneg s))]
+
 /-- In dimension `0` (`lo = hi`), `ratIccQuasiPoly q q s` is `1` if `((s : ℚ) * q).den = 1`
 (equivalently `s * q ∈ ℤ`) and `0` otherwise. -/
 theorem ratIccQuasiPoly_self_eq_ite (q : ℚ) (s : ℤ) :
@@ -725,25 +812,30 @@ theorem ratIccQuasiPoly_self_eq_ite (q : ℚ) (s : ℤ) :
     have : ⌈(s : ℚ) * q⌉ ≤ ⌊(s : ℚ) * q⌋ + 1 :=
       Int.ceil_le.mpr (by exact_mod_cast (Int.lt_floor_add_one ((s : ℚ) * q)).le)
     omega
+
 /-- `ratIccQuasiPoly q q s = 1` iff `(s : ℚ) * q` is an integer. -/
 theorem ratIccQuasiPoly_self_eq_one_iff {q : ℚ} {s : ℤ} :
     ratIccQuasiPoly q q s = 1 ↔ (s : ℚ) * q ∈ Set.range ((↑) : ℤ → ℚ) := by
   rw [ratIccQuasiPoly_self_eq_ite, Set.mem_range, ← rat_den_eq_one_iff_exists_int]
   split_ifs <;> simp_all
+
 /-- Dimension-0 evenness: `ratIccQuasiPoly q q (-s) = ratIccQuasiPoly q q s`. -/
 theorem ratIccQuasiPoly_self_neg (q : ℚ) (s : ℤ) :
     ratIccQuasiPoly q q (-s) = ratIccQuasiPoly q q s := by
   simp only [ratIccQuasiPoly_def, Int.cast_neg, neg_mul, Int.floor_neg, Int.ceil_neg]; ring
+
 /-- Reflection identity: `-ratIccQuasiPoly lo hi (-s) = ⌈s * hi⌉ - ⌊s * lo⌋ - 1`. -/
 theorem neg_ratIccQuasiPoly_neg (lo hi : ℚ) (s : ℤ) :
     -ratIccQuasiPoly lo hi (-s) = ⌈(s : ℚ) * hi⌉ - ⌊(s : ℚ) * lo⌋ - 1 := by
   simp only [ratIccQuasiPoly_def, Int.cast_neg, neg_mul, Int.floor_neg, Int.ceil_neg]; ring
+
 /-- **1D Ehrhart–Macdonald reciprocity**: for `lo < hi` and `s > 0`, `-ratIccQuasiPoly lo hi (-s)`
 counts the strict interior lattice points in `(s * lo, s * hi)`. -/
 theorem neg_ratIccQuasiPoly_neg_eq_ratIoo {lo hi : ℚ} (h : lo < hi) {s : ℤ} (hs : 0 < s) :
     -ratIccQuasiPoly lo hi (-s) = ((ratIooLatticeSet ((s : ℚ) * lo) ((s : ℚ) * hi)).ncard : ℤ) := by
   rw [neg_ratIccQuasiPoly_neg,
     ratIooLatticeSet_ncard_intCast (mul_lt_mul_of_pos_left h (by exact_mod_cast hs))]
+
 /-- Dimension-1 reciprocity bounds: `0 ≤ -ratIccQuasiPoly lo hi (-s) ≤ ratIccQuasiPoly lo hi s`. -/
 theorem neg_ratIccQuasiPoly_neg_bounds {lo hi : ℚ} (h : lo < hi) {s : ℤ} (hs : 0 < s) :
     0 ≤ -ratIccQuasiPoly lo hi (-s) ∧ -ratIccQuasiPoly lo hi (-s) ≤ ratIccQuasiPoly lo hi s := by
@@ -751,6 +843,7 @@ theorem neg_ratIccQuasiPoly_neg_bounds {lo hi : ℚ} (h : lo < hi) {s : ℤ} (hs
     ← ratIccCount_intCast_of_le (mul_le_mul_of_nonneg_left h.le (by exact_mod_cast hs.le))]
   exact ⟨Int.natCast_nonneg _, Int.ofNat_le.mpr <|
     Set.ncard_le_ncard (fun _ hz ↦ ⟨hz.1.le, hz.2.le⟩) (finite_ratIccLatticeSet _ _)⟩
+
 /-- Universal reciprocity magnitude bound: for `lo ≤ hi` and `0 ≤ s`,
 `|ratIccQuasiPoly lo hi (-s)| ≤ ratIccQuasiPoly lo hi s`. -/
 theorem abs_ratIccQuasiPoly_neg_le {lo hi : ℚ} (h : lo ≤ hi) {s : ℤ} (hs : 0 ≤ s) :
@@ -762,16 +855,20 @@ theorem abs_ratIccQuasiPoly_neg_le {lo hi : ℚ} (h : lo ≤ hi) {s : ℤ} (hs :
         rw [ratIccQuasiPoly_self_eq_ite]; split_ifs <;> norm_num)]
     · obtain ⟨h0, hle⟩ := neg_ratIccQuasiPoly_neg_bounds hlt hpos
       rwa [abs_of_nonpos (by omega)]
+
 /-- Canonical residue of `s : ℤ` modulo a positive natural `T` as an element of `Fin T`. -/
 def intModFin (s : ℤ) {T : ℕ} (hT : 0 < T) : Fin T :=
   ⟨(s % (T : ℤ)).toNat, by
     have hpos : (0 : ℤ) < (T : ℤ) := Nat.cast_pos.mpr hT
     have := Int.emod_nonneg s hpos.ne'; have := Int.emod_lt_of_pos s hpos; omega⟩
+
 @[simp, grind =] lemma intModFin_val (s : ℤ) {T : ℕ} (hT : 0 < T) :
     (intModFin s hT).val = (s % (T : ℤ)).toNat := rfl
+
 @[simp] lemma intModFin_natCast (s : ℕ) {T : ℕ} (hT : 0 < T) :
     intModFin (s : ℤ) hT = ⟨s % T, Nat.mod_lt s hT⟩ :=
   Fin.ext (by rw [intModFin_val, ← Int.natCast_emod, Int.toNat_natCast])
+
 private lemma mul_eq_intCast_of_den_dvd {q : ℚ} {T : ℕ} (hdvd : q.den ∣ T) :
     ∃ K : ℤ, (K : ℚ) = (T : ℚ) * q :=
   ⟨((T / q.den : ℕ) : ℤ) * q.num, by
@@ -780,15 +877,18 @@ private lemma mul_eq_intCast_of_den_dvd {q : ℚ} {T : ℕ} (hdvd : q.den ∣ T)
       exact mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr q.den_ne_zero)
     rw [Int.cast_mul, Int.cast_natCast, ← hnum, ← mul_assoc, ← Nat.cast_mul,
       Nat.div_mul_cancel hdvd]⟩
+
 /-- Explicit constituent linear polynomial for residue `r : Fin T` of `[lo, hi]`. -/
 noncomputable def ratIccConstituent (lo hi : ℚ) (T : ℕ) (r : Fin T) : ℚ[X] :=
   Polynomial.C (hi - lo) * Polynomial.X +
     Polynomial.C ((((⌊(r.val : ℚ) * hi⌋ : ℚ) - (r.val : ℚ) * hi) -
       ((⌈(r.val : ℚ) * lo⌉ : ℚ) - (r.val : ℚ) * lo)) + 1)
+
 theorem ratIccConstituent_def (lo hi : ℚ) (T : ℕ) (r : Fin T) :
     ratIccConstituent lo hi T r = Polynomial.C (hi - lo) * Polynomial.X +
       Polynomial.C ((((⌊(r.val : ℚ) * hi⌋ : ℚ) - (r.val : ℚ) * hi) -
         ((⌈(r.val : ℚ) * lo⌉ : ℚ) - (r.val : ℚ) * lo)) + 1) := rfl
+
 /-- When `0 < T` and `lo.den, hi.den ∣ T`, evaluating `ratIccConstituent` at `intModFin s hT`
 recovers `ratIccQuasiPoly lo hi s` for every integer `s : ℤ`. -/
 theorem eval_ratIccConstituent_int {lo hi : ℚ} {T : ℕ} (hT : 0 < T)
@@ -812,12 +912,14 @@ theorem eval_ratIccConstituent_int {lo hi : ℚ} {T : ℕ} (hT : 0 < T)
   simp only [ratIccConstituent_def, ratIccQuasiPoly_def, Polynomial.eval_add, Polynomial.eval_mul,
     Polynomial.eval_C, Polynomial.eval_X, hrQ, hfloor, hceil]
   push_cast; rw [hKhi, hKlo, hs_eq]; ring
+
 private lemma eval_ratIccConstituent_nat {lo hi : ℚ} (h : lo ≤ hi) {T : ℕ} (hT : 0 < T)
     (hlo : lo.den ∣ T) (hhi : hi.den ∣ T) (s : ℕ) :
     (ratIccCount ((s : ℚ) * lo) ((s : ℚ) * hi) : ℚ) =
       (ratIccConstituent lo hi T ⟨s % T, Nat.mod_lt s hT⟩).eval (s : ℚ) := by
   have hev := eval_ratIccConstituent_int hT hlo hhi (s : ℤ)
   rw [intModFin_natCast, ratIccQuasiPoly_natCast h s] at hev; simpa using hev.symm
+
 /-- **1D rational Ehrhart quasi-polynomiality**: `s ↦ ratIccCount (s * lo) (s * hi)` is a
 quasi-polynomial of period `Nat.lcm lo.den hi.den`. -/
 theorem isQuasiPolynomialOfPeriod_ratIccCount {lo hi : ℚ} (h : lo ≤ hi) :
@@ -826,10 +928,12 @@ theorem isQuasiPolynomialOfPeriod_ratIccCount {lo hi : ℚ} (h : lo ≤ hi) :
   ⟨Nat.lcm_pos lo.den_pos hi.den_pos, ratIccConstituent lo hi _,
     eval_ratIccConstituent_nat h (Nat.lcm_pos lo.den_pos hi.den_pos)
       (Nat.dvd_lcm_left _ _) (Nat.dvd_lcm_right _ _)⟩
+
 /-- Corollary: `s ↦ (ratIccCount (s * lo) (s * hi) : ℚ)` is a quasi-polynomial. -/
 theorem isQuasiPolynomial_ratIccCount {lo hi : ℚ} (h : lo ≤ hi) :
     IsQuasiPolynomial ℚ (fun s : ℕ ↦ (ratIccCount ((s : ℚ) * lo) ((s : ℚ) * hi) : ℚ)) :=
   (isQuasiPolynomialOfPeriod_ratIccCount h).isQuasiPolynomial
+
 /-- **Constituent-evaluation uniqueness bridge**: if `P : Fin T → ℚ[X]` (`T > 0`) eventually agrees
 with `s ↦ ratIccCount (s * lo) (s * hi)` for `s ≥ N`, then evaluating `P` at `intModFin s hT`
 recovers `ratIccQuasiPoly lo hi s` for every integer `s : ℤ`. -/
@@ -858,6 +962,7 @@ theorem constituent_eval_eq_ratIccQuasiPoly {lo hi : ℚ} (h : lo ≤ hi) {T N :
   rw [show intModFin s hT = ⟨rM.val % T, Nat.mod_lt _ hT⟩ from Fin.ext hmod_eq.symm,
     show P ⟨rM.val % T, Nat.mod_lt _ hT⟩ = ratIccConstituent lo hi M rM from congrFun hPQ rM]
   exact eval_ratIccConstituent_int hM hlo hhi s
+
 /-- Negative-integer reciprocity bound for arbitrary constituent polynomials: if `P : Fin T → ℚ[X]`
 eventually matches `ratIccCount (s * lo) (s * hi)` (`lo ≤ hi`), then for every `s : ℕ`,
 `|(P (intModFin (-s) hT)).eval (-s)| ≤ ratIccCount (s * lo) (s * hi)`. -/
@@ -882,6 +987,7 @@ theorem ehrCount_unitInterval_nat (N s : ℕ) :
   simp only [Rat.cast_zero, Rat.cast_natCast, mul_zero] at hbridge
   rw [hbridge, ratIccCount_eq_toNat, show (s : ℚ) * (N : ℚ) = ((N * s : ℕ) : ℚ) by
     push_cast; ring, Int.floor_natCast, Int.ceil_zero, sub_zero]; omega
+
 /-- Direct linear-on-multiples Vergne rescaling along period `T`: if `f (m * T) = a * (m * T) + 1`
 for all `m : ℕ` (`0 < T`), then `0 ≤ a`, `1 ≤ f T`, `a * T = (f T - 1 : ℕ)`, and
 `f (T * s) = ehrCount [0, a * T] s` for all `s : ℕ`. -/
@@ -903,6 +1009,7 @@ theorem vergne_rescaling_linear {f : ℕ → ℕ} {T : ℕ} (hT : 0 < T) {a : �
     ehrCount_unitInterval_nat, mul_comm T s]
   exact_mod_cast (by rw [hf s, Nat.cast_mul, Nat.cast_add, Nat.cast_mul, hN, Nat.cast_one]; ring :
     (f (s * T) : ℚ) = (((f T - 1) * s + 1 : ℕ) : ℚ))
+
 /-- **Vergne's rescaling along period `T`**: if `f 0 = 1` and `f` agrees with `P : Fin T → ℚ[X]`
 with `(P 0).natDegree ≤ 1`, then `1 ≤ f T`, `(P 0).coeff 1 * T = f T - 1`, and
 `f (T * s) = ehrCount [0, f T - 1] s` for all `s : ℕ`. -/
@@ -926,6 +1033,7 @@ theorem vergne_rescaling_period {f : ℕ → ℕ} {T : ℕ} (hT : 0 < T) (P : Fi
   refine ⟨hfT_ge, hN.symm, fun s ↦ ?_⟩
   have hR : ((p.coeff 1 * (T : ℚ) : ℚ) : ℝ) = ((f T - 1 : ℕ) : ℝ) := by exact_mod_cast hN.symm
   simpa [hR] using hehr s
+
 /-- Vergne's rescaling with `k := T * a.den`: `0 < k`, `a * k ∈ ℕ`, and
 `f (k * s) = ehrCount [0, a * k] s` for all `s : ℕ`. -/
 theorem vergne_rescaling_mul_den {f : ℕ → ℕ} {T : ℕ} (hT : 0 < T) {a : ℚ}
@@ -945,19 +1053,31 @@ end VergneRescaling
 section Witnesses
 /-- Coefficient vector representing `[1/5, s/3 + 1/5]` with `n = 2`. -/
 def shiftedWitnessA : Fin 2 → ℚ := fun i ↦ if i = 0 then -1 else 1
+
 theorem shiftedWitnessA_def : shiftedWitnessA = fun i ↦ if i = 0 then -1 else 1 := rfl
+
 @[simp, grind =] lemma shiftedWitnessA_zero : shiftedWitnessA 0 = -1 := rfl
+
 @[simp, grind =] lemma shiftedWitnessA_one : shiftedWitnessA 1 = 1 := rfl
+
 /-- Dilation-slope vector representing `[1/5, s/3 + 1/5]` with `n = 2`. -/
 def shiftedWitnessB : Fin 2 → ℚ := fun i ↦ if i = 0 then 0 else 1 / 3
+
 theorem shiftedWitnessB_def : shiftedWitnessB = fun i ↦ if i = 0 then 0 else 1 / 3 := rfl
+
 @[simp, grind =] lemma shiftedWitnessB_zero : shiftedWitnessB 0 = 0 := rfl
+
 @[simp, grind =] lemma shiftedWitnessB_one : shiftedWitnessB 1 = 1 / 3 := rfl
+
 /-- Constant-shift vector representing `[1/5, s/3 + 1/5]` with `n = 2`. -/
 def shiftedWitnessC : Fin 2 → ℚ := fun i ↦ if i = 0 then -1 / 5 else 1 / 5
+
 theorem shiftedWitnessC_def : shiftedWitnessC = fun i ↦ if i = 0 then -1 / 5 else 1 / 5 := rfl
+
 @[simp, grind =] lemma shiftedWitnessC_zero : shiftedWitnessC 0 = -1 / 5 := rfl
+
 @[simp, grind =] lemma shiftedWitnessC_one : shiftedWitnessC 1 = 1 / 5 := rfl
+
 /-- Positive witness: `[1/5, s/3 + 1/5]` is represented as `shiftedPolytope1D` with `n = 2`. -/
 theorem shiftedWitness1D_eq_Icc (s : ℕ) :
     shiftedPolytope1D shiftedWitnessA shiftedWitnessB shiftedWitnessC s =
@@ -966,6 +1086,7 @@ theorem shiftedWitness1D_eq_Icc (s : ℕ) :
     shiftedWitnessA_zero, shiftedWitnessA_one, shiftedWitnessB_zero, shiftedWitnessB_one,
     shiftedWitnessC_zero, shiftedWitnessC_one]
   norm_num; intro _; rw [mul_one_div]
+
 /-- Extended lattice-point count of `[1/5, s/3 + 1/5]` equals `ratIccCount`. -/
 theorem shiftedWitness1D_countENat (s : ℕ) :
     shiftedCountENat1D shiftedWitnessA shiftedWitnessB shiftedWitnessC s =
@@ -973,6 +1094,7 @@ theorem shiftedWitness1D_countENat (s : ℕ) :
   have hset := shiftedLatticeSet1D_eq_ratIcc_of_Icc (shiftedWitness1D_eq_Icc s)
   rw [shiftedCountENat1D_eq_coe_of_finite (hset ▸ finite_ratIccLatticeSet _ _),
     shiftedCount1D_eq_ratIccCount_of_Icc (shiftedWitness1D_eq_Icc s)]
+
 /-- Concrete evaluation of the positive witness: `0` at `s = 0` and `1` at `s = 3`. -/
 theorem shiftedWitness1D_values :
     shiftedCount1D shiftedWitnessA shiftedWitnessB shiftedWitnessC 0 = 0 ∧
@@ -982,6 +1104,7 @@ theorem shiftedWitness1D_values :
     ratIccCount_eq_toNat, show ⌈(1 / 5 : ℚ)⌉ = 1 from Int.ceil_eq_iff.mpr (by norm_num),
     show ⌊((0 : ℕ) : ℚ) / 3 + 1 / 5⌋ = 0 from Int.floor_eq_iff.mpr (by norm_num),
     show ⌊((3 : ℕ) : ℚ) / 3 + 1 / 5⌋ = 1 from Int.floor_eq_iff.mpr (by norm_num)]; norm_num
+
 /-- Negative witness (`0 < L < 1`): `f s = s / 3 + (if Even s then 1 else 0)` has infinitely many
 drops (`6m + 4`) and jumps of size `2` (`6m + 5`), so it has no 1D shifted representation. -/
 theorem not_eventually_shiftedCountENat1D_ex {n : ℕ} (a b c : Fin n → ℚ) (s₁ : ℕ) :
@@ -993,6 +1116,7 @@ theorem not_eventually_shiftedCountENat1D_ex {n : ℕ} (a b c : Fin n → ℚ) (
     (fun N ↦ ⟨6 * N + 4, by omega, by
       simp only [show Even (6 * N + 4) from ⟨3 * N + 2, by omega⟩, ↓reduceIte,
         show ¬ Even (6 * N + 4 + 1) by rw [Nat.even_iff]; omega]; omega⟩) a b c s₁
+
 /-- Negative witness (`L = 1`): `g s = s + (if Even s then 2 else 0)` has slope `1` and infinitely
 many strict drops, illustrating `not_eventually_shiftedCountENat1D_of_slope_ge_one`. -/
 theorem not_eventually_shiftedCountENat1D_slope_one_ex {n : ℕ} (a b c : Fin n → ℚ) (s₁ : ℕ) :
@@ -1002,6 +1126,7 @@ theorem not_eventually_shiftedCountENat1D_slope_one_ex {n : ℕ} (a b c : Fin n 
     (fun N ↦ ⟨2 * N, by omega, by
       simp only [show Even (2 * N) from ⟨N, by omega⟩, ↓reduceIte,
         show ¬ Even (2 * N + 1) by rw [Nat.even_iff]; omega]; omega⟩) a b c s₁
+
 /-- Although `f s = s / 3 + (if Even s then 1 else 0)` admits no 1D shifted rational polytope
 representation, rescaling by period `6` yields the lattice Ehrhart polynomial of `[0, 2]`. -/
 theorem vergne_rescaling_witness (s : ℕ) :

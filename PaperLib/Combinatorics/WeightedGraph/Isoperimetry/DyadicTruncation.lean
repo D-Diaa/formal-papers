@@ -51,7 +51,9 @@ variable {X : Type*}
 
 /-- Lower dyadic level set $U_k(f) = \{x \in X \mid |f(x)| < 2^k\}$ at scale $k \in \mathbb{Z}$. -/
 def dyadicLowerSet (f : X → ℝ) (k : ℤ) : Set X := {x | |f x| < (2 : ℝ) ^ k}
+
 lemma dyadicLowerSet_def (f : X → ℝ) (k : ℤ) : dyadicLowerSet f k = {x | |f x| < (2 : ℝ) ^ k} := rfl
+
 @[simp, grind =] lemma mem_dyadicLowerSet_iff {f : X → ℝ} {k : ℤ} {x : X} :
     x ∈ dyadicLowerSet f k ↔ |f x| < (2 : ℝ) ^ k := Iff.rfl
 
@@ -59,16 +61,20 @@ lemma dyadicLowerSet_def (f : X → ℝ) (k : ℤ) : dyadicLowerSet f k = {x | |
 $k \in \mathbb{Z}$. -/
 def dyadicShellSet (f : X → ℝ) (k : ℤ) : Set X :=
   {x | (2 : ℝ) ^ k ≤ |f x| ∧ |f x| < (2 : ℝ) ^ (k + 1)}
+
 lemma dyadicShellSet_def (f : X → ℝ) (k : ℤ) :
     dyadicShellSet f k = {x | (2 : ℝ) ^ k ≤ |f x| ∧ |f x| < (2 : ℝ) ^ (k + 1)} := rfl
+
 @[simp, grind =] lemma mem_dyadicShellSet_iff {f : X → ℝ} {k : ℤ} {x : X} :
     x ∈ dyadicShellSet f k ↔ (2 : ℝ) ^ k ≤ |f x| ∧ |f x| < (2 : ℝ) ^ (k + 1) := Iff.rfl
 
 /-- The upper dyadic superlevel set $W_k(f) = \{x \in X \mid 2^{k + 1} \le |f(x)|\}$ at scale
 $k \in \mathbb{Z}$. -/
 def dyadicUpperSet (f : X → ℝ) (k : ℤ) : Set X := {x | (2 : ℝ) ^ (k + 1) ≤ |f x|}
+
 lemma dyadicUpperSet_def (f : X → ℝ) (k : ℤ) :
     dyadicUpperSet f k = {x | (2 : ℝ) ^ (k + 1) ≤ |f x|} := rfl
+
 @[simp, grind =] lemma mem_dyadicUpperSet_iff {f : X → ℝ} {k : ℤ} {x : X} :
     x ∈ dyadicUpperSet f k ↔ (2 : ℝ) ^ (k + 1) ≤ |f x| := Iff.rfl
 
@@ -76,12 +82,15 @@ lemma dyadicUpperSet_def (f : X → ℝ) (k : ℤ) :
 of $f \in C_c(X)$. -/
 noncomputable def dyadicShellFinset (f : X →₀ ℝ) (k : ℤ) : Finset X :=
   f.support.filter fun x ↦ (2 : ℝ) ^ k ≤ |f x| ∧ |f x| < (2 : ℝ) ^ (k + 1)
+
 lemma dyadicShellFinset_def (f : X →₀ ℝ) (k : ℤ) : dyadicShellFinset f k =
     f.support.filter fun x ↦ (2 : ℝ) ^ k ≤ |f x| ∧ |f x| < (2 : ℝ) ^ (k + 1) := rfl
+
 @[simp, grind =] lemma mem_dyadicShellFinset_iff {f : X →₀ ℝ} {k : ℤ} {x : X} :
     x ∈ dyadicShellFinset f k ↔ (2 : ℝ) ^ k ≤ |f x| ∧ |f x| < (2 : ℝ) ^ (k + 1) := by
   rw [dyadicShellFinset_def, Finset.mem_filter, Finsupp.mem_support_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨abs_pos.mp (lt_of_lt_of_le (by positivity) h.1), h⟩⟩
+
 @[simp] lemma coe_dyadicShellFinset (f : X →₀ ℝ) (k : ℤ) :
     (dyadicShellFinset f k : Set X) = dyadicShellSet f k := by ext x; simp
 
@@ -89,12 +98,15 @@ lemma dyadicShellFinset_def (f : X →₀ ℝ) (k : ℤ) : dyadicShellFinset f k
 $W_k(f) = \{x \in \mathrm{supp}(f) \mid 2^{k + 1} \le |f(x)|\}$ of $f \in C_c(X)$. -/
 noncomputable def dyadicUpperFinset (f : X →₀ ℝ) (k : ℤ) : Finset X :=
   f.support.filter fun x ↦ (2 : ℝ) ^ (k + 1) ≤ |f x|
+
 lemma dyadicUpperFinset_def (f : X →₀ ℝ) (k : ℤ) :
     dyadicUpperFinset f k = f.support.filter fun x ↦ (2 : ℝ) ^ (k + 1) ≤ |f x| := rfl
+
 @[simp, grind =] lemma mem_dyadicUpperFinset_iff {f : X →₀ ℝ} {k : ℤ} {x : X} :
     x ∈ dyadicUpperFinset f k ↔ (2 : ℝ) ^ (k + 1) ≤ |f x| := by
   rw [dyadicUpperFinset_def, Finset.mem_filter, Finsupp.mem_support_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨abs_pos.mp (lt_of_lt_of_le (by positivity) h), h⟩⟩
+
 @[simp] lemma coe_dyadicUpperFinset (f : X →₀ ℝ) (k : ℤ) :
     (dyadicUpperFinset f k : Set X) = dyadicUpperSet f k := by ext x; simp
 
@@ -109,17 +121,21 @@ theorem dyadicLowerSet_union_dyadicShellSet_union_dyadicUpperSet (f : X → ℝ)
 lemma disjoint_dyadicLowerSet_dyadicShellSet (f : X → ℝ) (k : ℤ) :
     Disjoint (dyadicLowerSet f k) (dyadicShellSet f k) :=
   Set.disjoint_left.mpr fun _ h1 h2 ↦ not_le_of_gt h1 h2.1
+
 lemma disjoint_dyadicLowerSet_dyadicUpperSet (f : X → ℝ) (k : ℤ) :
     Disjoint (dyadicLowerSet f k) (dyadicUpperSet f k) :=
   Set.disjoint_left.mpr fun _ h1 h2 ↦
     not_le_of_gt (h1.trans (zpow_lt_zpow_right₀ (one_lt_two (α := ℝ)) (lt_add_one k))) h2
+
 lemma disjoint_dyadicShellSet_dyadicUpperSet (f : X → ℝ) (k : ℤ) :
     Disjoint (dyadicShellSet f k) (dyadicUpperSet f k) :=
   Set.disjoint_left.mpr fun _ h1 h2 ↦ not_le_of_gt h1.2 h2
+
 lemma dyadicUpperSet_subset_pred (f : X → ℝ) (k : ℤ) :
     dyadicUpperSet f k ⊆ dyadicUpperSet f (k - 1) := fun _ hx ↦ by
   rw [mem_dyadicUpperSet_iff, sub_add_cancel]
   exact (zpow_le_zpow_right₀ one_le_two (le_add_of_nonneg_right zero_le_one)).trans hx
+
 lemma dyadicUpperFinset_subset_pred (f : X →₀ ℝ) (k : ℤ) :
     dyadicUpperFinset f k ⊆ dyadicUpperFinset f (k - 1) := by
   rw [← Finset.coe_subset, coe_dyadicUpperFinset, coe_dyadicUpperFinset]
@@ -129,11 +145,14 @@ lemma dyadicUpperFinset_subset_pred (f : X →₀ ℝ) (k : ℤ) :
 theorem dyadicShellSet_eq_sdiff (f : X → ℝ) (k : ℤ) :
     dyadicShellSet f k = dyadicUpperSet f (k - 1) \ dyadicUpperSet f k := by
   ext x; simp [mem_dyadicShellSet_iff, mem_dyadicUpperSet_iff, sub_add_cancel]
+
 lemma dyadicShellFinset_eq_sdiff [DecidableEq X] (f : X →₀ ℝ) (k : ℤ) :
     dyadicShellFinset f k = dyadicUpperFinset f (k - 1) \ dyadicUpperFinset f k := by
   ext x; simp [mem_dyadicShellFinset_iff, mem_dyadicUpperFinset_iff, sub_add_cancel]
+
 lemma dyadicShellFinset_subset_support (f : X →₀ ℝ) (k : ℤ) :
     dyadicShellFinset f k ⊆ f.support := Finset.filter_subset _ _
+
 lemma dyadicUpperFinset_subset_support (f : X →₀ ℝ) (k : ℤ) :
     dyadicUpperFinset f k ⊆ f.support := Finset.filter_subset _ _
 
@@ -165,16 +184,21 @@ noncomputable def dyadicTrunc (f : X →₀ ℝ) (k : ℤ) : X →₀ ℝ :=
   f.mapRange (fun y ↦ min (max (|y| - (2 : ℝ) ^ k) 0) ((2 : ℝ) ^ k)) (by
     have hk : 0 ≤ (2 : ℝ) ^ k := by positivity
     rw [abs_zero, zero_sub, max_eq_right (neg_nonpos.mpr hk), min_eq_left hk])
+
 lemma dyadicTrunc_def (f : X →₀ ℝ) (k : ℤ) :
     dyadicTrunc f k = f.mapRange (fun y ↦ min (max (|y| - (2 : ℝ) ^ k) 0) ((2 : ℝ) ^ k)) (by
       have hk : 0 ≤ (2 : ℝ) ^ k := by positivity
       rw [abs_zero, zero_sub, max_eq_right (neg_nonpos.mpr hk), min_eq_left hk]) := rfl
+
 @[simp, grind =] lemma dyadicTrunc_apply (f : X →₀ ℝ) (k : ℤ) (x : X) :
     dyadicTrunc f k x = min (max (|f x| - (2 : ℝ) ^ k) 0) ((2 : ℝ) ^ k) := Finsupp.mapRange_apply
+
 @[simp, grind =] lemma dyadicTrunc_zero (k : ℤ) : dyadicTrunc (0 : X →₀ ℝ) k = 0 :=
   Finsupp.mapRange_zero
+
 lemma dyadicTrunc_nonneg (f : X →₀ ℝ) (k : ℤ) (x : X) : 0 ≤ dyadicTrunc f k x := by
   rw [dyadicTrunc_apply]; exact le_min (le_max_right _ _) (by positivity)
+
 lemma dyadicTrunc_le (f : X →₀ ℝ) (k : ℤ) (x : X) : dyadicTrunc f k x ≤ (2 : ℝ) ^ k := by
   rw [dyadicTrunc_apply]; exact min_le_right _ _
 
@@ -378,6 +402,7 @@ $h_{b, 0}(f) = \frac{1}{2} \sum_{(x, y) \in X \times X} b(x, y) (f(y) - f(x))^2$
 $f \in C_c(X)$. -/
 noncomputable def finsuppDirichletEnergy (b : X → X → ℝ) (f : X →₀ ℝ) : ℝ :=
   (1 / 2) * ∑' q : X × X, b q.1 q.2 * (f q.2 - f q.1) ^ 2
+
 lemma finsuppDirichletEnergy_def (b : X → X → ℝ) (f : X →₀ ℝ) :
     finsuppDirichletEnergy b f = (1 / 2) * ∑' q : X × X, b q.1 q.2 * (f q.2 - f q.1) ^ 2 := rfl
 
@@ -391,9 +416,11 @@ theorem finsuppDirichletEnergy_eq_schrodingerForm (b : X → X → ℝ) (f : X �
 
 @[simp, grind =] lemma finsuppDirichletEnergy_zero (b : X → X → ℝ) :
     finsuppDirichletEnergy b (0 : X →₀ ℝ) = 0 := by simp [finsuppDirichletEnergy_def]
+
 lemma finsuppDirichletEnergy_nonneg {b : X → X → ℝ} (hb : IsGraphWeight b) (f : X →₀ ℝ) :
     0 ≤ finsuppDirichletEnergy b f :=
   mul_nonneg (by norm_num) (tsum_nonneg fun q ↦ mul_nonneg (hb.nonneg q.1 q.2) (sq_nonneg _))
+
 lemma two_mul_finsuppDirichletEnergy (b : X → X → ℝ) (f : X →₀ ℝ) :
     2 * finsuppDirichletEnergy b f = ∑' q : X × X, b q.1 q.2 * (f q.2 - f q.1) ^ 2 := by
   rw [finsuppDirichletEnergy_def]; ring

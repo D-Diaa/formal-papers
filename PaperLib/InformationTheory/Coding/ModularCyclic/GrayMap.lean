@@ -58,19 +58,25 @@ theorem zmodSqModP_eq_castHom (p : ℕ) [NeZero p] (x : ZMod (p ^ 2)) :
   rw [zmodSqModP_eq_natCast_val, ZMod.castHom_apply, ZMod.cast_eq_val]
 
 @[simp, grind =] theorem zmodSqModP_zero (p : ℕ) : zmodSqModP p 0 = 0 := by simp [zmodSqModP_def]
+
 @[simp, grind =] theorem zmodSqModP_one (p : ℕ) [NeZero p] : zmodSqModP p 1 = 1 := by
   rw [zmodSqModP_eq_castHom, map_one]
+
 @[simp, grind =] theorem zmodSqModP_add (p : ℕ) [NeZero p] (x y : ZMod (p ^ 2)) :
     zmodSqModP p (x + y) = zmodSqModP p x + zmodSqModP p y := by
   simp only [zmodSqModP_eq_castHom, map_add]
+
 @[simp, grind =] theorem zmodSqModP_neg (p : ℕ) [NeZero p] (x : ZMod (p ^ 2)) :
     zmodSqModP p (-x) = -zmodSqModP p x := by simp only [zmodSqModP_eq_castHom, map_neg]
+
 @[simp, grind =] theorem zmodSqModP_sub (p : ℕ) [NeZero p] (x y : ZMod (p ^ 2)) :
     zmodSqModP p (x - y) = zmodSqModP p x - zmodSqModP p y := by
   simp only [zmodSqModP_eq_castHom, map_sub]
+
 @[simp, grind =] theorem zmodSqModP_mul (p : ℕ) [NeZero p] (x y : ZMod (p ^ 2)) :
     zmodSqModP p (x * y) = zmodSqModP p x * zmodSqModP p y := by
   simp only [zmodSqModP_eq_castHom, map_mul]
+
 @[simp, grind =] theorem zmodSqModP_natCast (p : ℕ) [NeZero p] (n : ℕ) :
     zmodSqModP p (n : ZMod (p ^ 2)) = (n : ZMod p) := by rw [zmodSqModP_eq_castHom, map_natCast]
 
@@ -121,6 +127,7 @@ theorem zmodSqLiftP_natCast (p n : ℕ) :
 @[simp, grind =] theorem zmodSqLiftP_neg (p : ℕ) [NeZero p] (a : ZMod p) :
     zmodSqLiftP p (-a) = -zmodSqLiftP p a := by
   rw [eq_neg_iff_add_eq_zero, ← zmodSqLiftP_add, neg_add_cancel, zmodSqLiftP_zero]
+
 @[simp, grind =] theorem zmodSqLiftP_sub (p : ℕ) [NeZero p] (a b : ZMod p) :
     zmodSqLiftP p (a - b) = zmodSqLiftP p a - zmodSqLiftP p b := by
   rw [sub_eq_add_neg, zmodSqLiftP_add, zmodSqLiftP_neg, sub_eq_add_neg]
@@ -223,8 +230,10 @@ theorem zmodSqHomWeight_eq_ite_mem_span (p : ℕ) [NeZero p] (x : ZMod (p ^ 2))
 
 @[simp, grind =] theorem zmodSqHomWeight_zero (p : ℕ) : zmodSqHomWeight p 0 = 0 := by
   simp [zmodSqHomWeight_def]
+
 @[simp, grind =] theorem zmodSqHomWeight_neg (p : ℕ) [NeZero p] (x : ZMod (p ^ 2)) :
     zmodSqHomWeight p (-x) = zmodSqHomWeight p x := by simp [zmodSqHomWeight_def, neg_eq_zero]
+
 @[simp, grind =] theorem zmodSqHomWeight_eq_zero_iff (p : ℕ) [Fact p.Prime] {x : ZMod (p ^ 2)} :
     zmodSqHomWeight p x = 0 ↔ x = 0 := by
   have hp : 2 ≤ p := (Fact.out : p.Prime).two_le
@@ -240,6 +249,7 @@ theorem wordHomWeight_def (p : ℕ) {ι : Type*} [Fintype ι] (u : ι → ZMod (
 
 @[simp, grind =] theorem wordHomWeight_zero (p : ℕ) {ι : Type*} [Fintype ι] :
     wordHomWeight p (0 : ι → ZMod (p ^ 2)) = 0 := by simp [wordHomWeight_def]
+
 @[simp, grind =] theorem wordHomWeight_neg (p : ℕ) [NeZero p] {ι : Type*} [Fintype ι]
     (u : ι → ZMod (p ^ 2)) : wordHomWeight p (-u) = wordHomWeight p u := by simp [wordHomWeight_def]
 
@@ -254,6 +264,7 @@ theorem wordHomDist_def (p : ℕ) {ι : Type*} [Fintype ι] (u v : ι → ZMod (
 /-- Homogeneous distance from a word to itself is `0`. -/
 @[simp, grind =] theorem wordHomDist_self (p : ℕ) {ι : Type*} [Fintype ι] (u : ι → ZMod (p ^ 2)) :
     wordHomDist p u u = 0 := by simp [wordHomDist_def]
+
 @[simp, grind =] theorem wordHomDist_zero_right (p : ℕ) {ι : Type*} [Fintype ι]
     (u : ι → ZMod (p ^ 2)) : wordHomDist p u 0 = wordHomWeight p u := by simp [wordHomDist_def]
 
@@ -272,6 +283,7 @@ theorem zmodSqGray_def (p : ℕ) (θ : ZMod (p ^ 2)) :
 
 @[simp, grind =] theorem zmodSqGray_apply (p : ℕ) (θ : ZMod (p ^ 2)) (j : Fin p) :
     zmodSqGray p θ j = zmodSqQuotP p θ + zmodSqModP p θ * (j.val : ZMod p) := rfl
+
 @[simp, grind =] theorem zmodSqGray_zero (p : ℕ) : zmodSqGray p 0 = 0 := by
   ext j; simp [zmodSqGray_apply]
 
@@ -291,6 +303,7 @@ theorem wordGrayMap_def (p : ℕ) (ι : Type*) (u : ι → ZMod (p ^ 2)) :
 
 @[simp, grind =] theorem wordGrayMap_apply (p : ℕ) (ι : Type*) (u : ι → ZMod (p ^ 2))
     (ij : ι × Fin p) : wordGrayMap p ι u ij = zmodSqGray p (u ij.1) ij.2 := rfl
+
 @[simp, grind =] theorem wordGrayMap_zero (p : ℕ) (ι : Type*) : wordGrayMap p ι 0 = 0 := by
   ext ij; simp [wordGrayMap_apply]
 

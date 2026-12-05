@@ -360,6 +360,7 @@ def delPezzoMinusOneFinset (r : ℕ) : Finset (ℤ × (Fin r → ℤ)) :=
       delPezzoSupportSlice r 6 5 (-1) (-1)) ∪
     (((Finset.univ : Finset (Fin r)).powersetCard 8).biUnion fun _ ↦
       delPezzoSupportSlice r 1 6 (-2) (-1))
+
 /-- Definitional unfolding of `delPezzoMinusOneFinset r` into its seven degree slices. -/
 theorem delPezzoMinusOneFinset_def (r : ℕ) :
     delPezzoMinusOneFinset r =
@@ -503,6 +504,7 @@ def delPezzoRootFinset (r : ℕ) : Finset (ℤ × (Fin r → ℤ)) :=
       (Finset.univ.erase i).image fun j ↦ (0, Pi.single i 1 - Pi.single j 1)) ∪
     delPezzoSupportSlice r 3 1 0 (-1) ∪ delPezzoSupportSlice r 6 2 0 (-1) ∪
     delPezzoPointedSlice r 8 3 (-1)
+
 /-- Definitional unfolding of `delPezzoRootFinset r` into its seven degree slices. -/
 theorem delPezzoRootFinset_def (r : ℕ) :
     delPezzoRootFinset r =
@@ -747,11 +749,13 @@ in $\mathbb{I}_{1, 9}$ ($m \in \mathbb{Z}$). -/
 def eichlerMinusOneNine (m : ℤ) : ℤ × (Fin 9 → ℤ) :=
   delPezzoExceptional 9 0 + m • (delPezzoExceptional 9 0 - delPezzoExceptional 9 8) -
     (m ^ 2 + m) • delPezzoCanonical 9
+
 /-- Definitional unfolding of `eichlerMinusOneNine m`. -/
 theorem eichlerMinusOneNine_def (m : ℤ) :
     eichlerMinusOneNine m =
       delPezzoExceptional 9 0 + m • (delPezzoExceptional 9 0 - delPezzoExceptional 9 8) -
         (m ^ 2 + m) • delPezzoCanonical 9 := rfl
+
 /-- The degree coordinate of `eichlerMinusOneNine m` equals $3(m^2 + m)$. -/
 @[simp, grind =] theorem eichlerMinusOneNine_fst (m : ℤ) :
     (eichlerMinusOneNine m).1 = 3 * (m ^ 2 + m) := by

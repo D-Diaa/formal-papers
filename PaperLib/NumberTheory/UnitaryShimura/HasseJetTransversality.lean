@@ -238,13 +238,13 @@ theorem originEval_serreTateDeriv_iterHasseMatrix_succ_eq_zero {σ R ι : Type*}
 
 end UniversalSpecializationAndVerschiebungJet
 
-/-! ### Part 2: Unified Corank-1 Unitary Hasse--Witt Jet Transversality -/
+/-! ### Part 2: Corank-1 Matrix Jet Transversality on Fin r × Fin s Coordinates -/
 
 section UnitaryCorankOneTransversality
 
-/-- **Unitary Corank-$1$ Differential Characterizations**: on signature-$(r, s)$ Serre--Tate
-coordinates, nonvanishing of `originEval (unitarySerreTateDeriv r s a b M.det)` is equivalent both
-to nonvanishing of `adjugateTracePairing (originEvalMatrix M) (serreTateMatrixJet (a, b) M)` and to
+/-- Differential characterizations on `UnitarySerreTateIdx r s`-indexed formal power-series
+matrices: nonvanishing of `originEval (unitarySerreTateDeriv r s a b M.det)` is equivalent both to
+nonvanishing of `adjugateTracePairing (originEvalMatrix M) (serreTateMatrixJet (a, b) M)` and to
 nonvanishing of the linear Taylor coefficient `MvPowerSeries.coeff (Finsupp.single (a, b) 1) M.det`.
 -/
 theorem unitaryCorankOne_jet_ne_zero_iff {r s : ℕ} {R ι : Type*} [CommRing R]
@@ -302,13 +302,13 @@ theorem unitaryCorankOne_augIdeal_and_adjugate_of_transverse {r s : ℕ} {R ι :
     exact (unitaryCorankOne_jet_ne_zero_iff a b M).2.mp hjet hcf0
   exact ⟨hadj, hmem, hnotSq, not_X_sq_dvd_det_of_adjugateTracePairing_ne_zero hpair⟩
 
-/-- **Unitary Corank-$1$ Kodaira--Spencer Bilinear Factorization with Weight-$(p - 1)$ Gauge
-Covariance**: over any field $k$ of characteristic $p$, if $M_0 \in M_\iota(k)$ satisfies
-$\det M_0 = 0$ and $\mathrm{adj}(M_0) \ne 0$, there exist nonzero vectors $v, w \in k^\iota$ in
-$\ker(M_0)$ and $\ker(M_0^T)$ with $\mathrm{adj}(M_0) = v w^T$ such that for every unitary family
-$M$ with $\mathrm{ev}_0(M) = M_0$, every $(a, b)$, and every formal gauge $g$,
-$\mathrm{ev}_0(D_{a,b}(\det(g \cdot_V M))) = \det(\mathrm{ev}_0 g)^{p - 1} \cdot
-(w \bullet (\mathrm{ev}_0(D_{a,b} M) *_{\mathrm{v}} v))$. -/
+/-- **Corank-$1$ Adjugate Bilinear Factorization with Weight-$(p - 1)$ Verschiebung Covariance**:
+over any field $k$ of characteristic $p$, if $M_0 \in M_\iota(k)$ satisfies $\det M_0 = 0$ and
+$\mathrm{adj}(M_0) \ne 0$, there exist nonzero vectors $v, w \in k^\iota$ in $\ker(M_0)$ and
+$\ker(M_0^T)$ with $\mathrm{adj}(M_0) = v w^T$ such that for every power-series matrix $M$ indexed
+by `UnitarySerreTateIdx r s` with $\mathrm{ev}_0(M) = M_0$, every $(a, b)$, and every
+$g \in \mathrm{GL}_\iota(k[\![ X ]\!])$, $\mathrm{ev}_0(D_{a,b}(\det(g \cdot_V M))) =$
+$\det(\mathrm{ev}_0 g)^{p - 1} \cdot (w \bullet (\mathrm{ev}_0(D_{a,b} M) *_{\mathrm{v}} v))$. -/
 theorem unitaryCorankOne_kodairaSpencer_verschiebung_factorization {r s : ℕ} {k ι : Type*}
     [Field k] (p : ℕ) [CharP k p] [Fact p.Prime] [Fintype ι] [DecidableEq ι]
     {M₀ : Matrix ι ι k} (hdet : M₀.det = 0) (hadj : M₀.adjugate ≠ 0) :
@@ -361,7 +361,7 @@ theorem unitaryCorankOne_anchored_isUnit_jet_iff_transverse {r s : ℕ} {R m k :
 
 end UnitaryCorankOneTransversality
 
-/-! ### Part 3: Goldring--Koskivirta Rank-m, Corank-c Strata Hasse & Order-c Taylor Jets -/
+/-! ### Part 3: Anchored Block Schur Series & Order-c Mixed Taylor Jets -/
 
 section GoldringKoskivirtaOrderCStrataJets
 
@@ -629,25 +629,24 @@ theorem originEval_serreTateMultiDeriv_strataHasseSeries_upperParabolic
 
 end GoldringKoskivirtaOrderCStrataJets
 
-/-! ### Part 4: Master Unitary Signature (r, s) and (1, 1), (2, 1), (2, 2) Headline Syntheses -/
+/-! ### Part 4: Block Jet Transversality & Concrete (1, 1), (2, 1), (2, 2) Witnesses -/
 
 section UnitarySignatureMasterSynthesis
 
 local instance instFactPrimeThreeHJT : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFiveHJT : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeSevenHJT : Fact (Nat.Prime 7) := ⟨by decide⟩
 
-/-- **Unified Unitary Signature-$(r, s)$ Rank-$m$, Corank-$|k|$ Hasse Jet Transversality Theorem**:
-for any anchored unitary block deformation $M = \mathrm{fromBlocks}\,A\,B\,C\,D$ over a
-characteristic-$p$ ring $R$ whose diagonal Schur entries $(S_{a, a})_{a \in k}$ have a transverse
-Serre--Tate jet along $\iota : k \to \mathrm{UnitarySerreTateIdx}\,r\,s$ (`[Nontrivial R]`):
+/-- **Order-$|k|$ Anchored Block Jet Transversality Theorem**: for any anchored block power-series
+matrix $M = \mathrm{fromBlocks}\,A\,B\,C\,D$ over a nontrivial characteristic-$p$ ring $R$, indexed
+by `UnitarySerreTateIdx r s`, whose diagonal Schur entries $(S_{a, a})_{a \in k}$ satisfy
+`IsTransverseSerreTateJet` along $\iota : k \to \mathrm{UnitarySerreTateIdx}\,r\,s$:
 1. $\iota$ is injective and the sliced cotangent map on $(S_{a, a})_{a \in k}$ is bijective with
    augmentation-square separation,
-2. `M.det` vanishes in all multi-index degrees $< |k|$,
-3. if `strataSchurMatrix A B C D` is column-sliced along $\iota$, the mixed order-$|k|$
-   Serre--Tate jet of `M.det` equals `(originEvalMatrix A).det` times the sliced Schur tangent
-   determinant, and
-4. unit invertibility of the mixed order-$|k|$ strata jet is invariant under all two-sided
+2. `M.det` vanishes in all multi-index degrees $< |k|$, and
+3. unit invertibility of the mixed order-$|k|$ strata jet is invariant under all two-sided
    Frobenius-Levi gauges $(P_1, Q_1, P_2, Q_2)$. -/
 theorem unitaryStrataHasse_orderC_transversality {r s : ℕ} {R m k : Type*}
     [CommRing R] [Nontrivial R] (p : ℕ) [CharP R p] [Fact p.Prime]
@@ -685,10 +684,12 @@ theorem unitaryStrataHasse_orderC_transversality {r s : ℕ} {R m k : Type*}
     fun _ hlt ↦ coeff_det_fromBlocks_eq_zero_of_anchored_of_degree_lt hanch hlt,
     fun P₁ Q₁ P₂ Q₂ ↦ isUnit_mixedJet_strataHasseSeries_leviFrobGauge_iff p P₁ Q₁ P₂ Q₂ hι hanch⟩
 
-/-- **Master Unitary Signature-$(1, 1)$ Headline Synthesis**: over $\mathbb{Z}/p\mathbb{Z}$, the
-torus-anchored non-diagonal block family `sig11TorusBlockMatrix p` satisfies anchored Schur
-factorization, transverse cotangent regularity, unit unitary Hasse--Witt jet, vanishing of all
-higher iterated Hasse--Witt jets $M^{[m + 1]}$ ($m \ge 1$), and Verschiebung gauge invariance. -/
+/-- Concrete `(1, 1)`-indexed power-series matrix witness over $\mathbb{Z}/p\mathbb{Z}$: the
+explicit block matrix `sig11TorusBlockMatrix p` is an anchored block (`IsAnchoredStrataBlock`), has
+`(0, 0)`-derivative of its determinant equal to `1` at the origin, has determinant outside the
+square of the augmentation ideal, has vanishing first-order jet for all higher iterates
+`iterHasseMatrix p (m + 1)` ($m \ge 1$), and preserves unit invertibility of its `(0, 0)`-jet under
+all `verschiebungConj p g` transformations. -/
 theorem unitarySignature11_headline_synthesis (p : ℕ) [Fact p.Prime] :
     IsAnchoredStrataBlock (sig11TorusAnchor p) (sig11TorusAnchor p) 1 (sig11TorusAnchor p) ∧
       originEval (unitarySerreTateDeriv 1 1 0 0 (sig11TorusBlockMatrix p).det) = 1 ∧
@@ -715,10 +716,11 @@ theorem unitarySignature11_headline_synthesis (p : ℕ) [Fact p.Prime] :
       ← unitarySerreTateDeriv_def, hcot.2.1]
     exact isUnit_one
 
-/-- **Master Picard Signature-$(2, 1)$ Headline Synthesis**: over $\mathbb{Z}/p\mathbb{Z}$, Picard
-unitary deformations inhabit both corank-$1$ (transverse along both coordinate rays $(0, 0)$ and
-$(1, 0)$) and corank-$2$ (vanishing first-order global Hasse jets with unit mixed order-$2$
-Serre--Tate jet $= 1$). -/
+/-- Concrete `(2, 1)`-indexed power-series matrix witnesses over $\mathbb{Z}/p\mathbb{Z}$:
+`sig21CoupledBlockMatrix p` has `(0, 0)` and `(1, 0)` first-order determinant derivatives equal to
+`1` at the origin, while `sig21CorankTwoBlockMatrix p` has vanishing first-order determinant
+derivatives along both `(a, 0)` coordinates and mixed order-$2$ derivative along `sig21CoordSlice`
+equal to `1` at the origin. -/
 theorem unitarySignature21_headline_synthesis (p : ℕ) [Fact p.Prime] :
     originEval (unitarySerreTateDeriv 2 1 0 0 (sig21CoupledBlockMatrix p).det) = 1 ∧
       originEval (unitarySerreTateDeriv 2 1 1 0 (sig21CoupledBlockMatrix p).det) = 1 ∧
@@ -733,12 +735,13 @@ theorem unitarySignature21_headline_synthesis (p : ℕ) [Fact p.Prime] :
   apply originEval_serreTateDeriv_det_fromBlocks_eq_zero_of_two_le_corank (a, 0) hc2.1
   rw [Fintype.card_fin]
 
-/-- **Master Unitary Signature-$(2, 2)$ Headline Synthesis**: over $\mathbb{Z}/p\mathbb{Z}$ (and
-explicitly at $p = 3$ and $p = 5$), the $4 \times 4$ deformation `sig22FullBlockMatrix p` has
-universal polynomial specialization `evalFormalMatrixAlgHom (sig22GenericLinearMatrix p)
-(universalHasseDet 2 _) = strataHasseSeries ...`, vanishing first-order unitary Hasse--Witt
-derivatives across all $4$ coordinates, bijective diagonal cotangent map, and unit mixed order-$2$
-Serre--Tate jet $= 1$ invariant under all formal Frobenius-Levi gauges. -/
+/-- Concrete `(2, 2)`-indexed power-series matrix witness over $\mathbb{Z}/p\mathbb{Z}$: for
+`sig22FullBlockMatrix p`, specializing `universalHasseDet 2 (ZMod p)` along
+`sig22GenericLinearMatrix p` yields `strataHasseSeries (sig22BlockAnchor p) (sig22BlockAnchor p) 1
+(1 + sig22GenericLinearMatrix p)`, all four first-order determinant derivatives vanish at the
+origin, the mixed order-$2$ derivative along `sig22DiagSlice` equals `1` at the origin, and unit
+invertibility of the mixed order-$2$ strata jet is preserved under all two-sided Frobenius-Levi
+gauges. -/
 theorem unitarySignature22_headline_synthesis (p : ℕ) [Fact p.Prime] :
     evalFormalMatrixAlgHom (sig22GenericLinearMatrix p) (universalHasseDet 2 (ZMod p)) =
         strataHasseSeries (sig22BlockAnchor p) (sig22BlockAnchor p) 1
@@ -783,8 +786,11 @@ end UnitarySignatureMasterSynthesis
 section CrossPillarIgusaAndCorankSynthesis
 
 local instance instFactPrimeThreeIgusa : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFiveIgusa : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeSevenIgusa : Fact (Nat.Prime 7) := ⟨by decide⟩
+
 local instance instCharPFq25Igusa : CharP Fq25Carrier 5 := by
   refine ⟨fun n ↦ ?_⟩
   have hcast : (n : Fq25Carrier) = QuadraticAlgebra.C (n : ZMod 5) := by

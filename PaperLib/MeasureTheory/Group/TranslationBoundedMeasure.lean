@@ -102,16 +102,20 @@ private lemma bddAbove_Icc_sub {Λ₁ Λ₂ : C_c(G, ℝ) →ₗ[ℝ] ℝ}
 /-- The real part functional `C_c(G, ℝ) →ₗ[ℝ] ℝ` of a complex Radon measure. -/
 def RadonComplexMeasure.re (μ : RadonComplexMeasure G) : C_c(G, ℝ) →ₗ[ℝ] ℝ :=
   Complex.reCLM.toLinearMap.comp μ.toFun
+
 theorem RadonComplexMeasure.re_def (μ : RadonComplexMeasure G) :
     μ.re = Complex.reCLM.toLinearMap.comp μ.toFun := by dsimp [RadonComplexMeasure.re]
+
 @[simp, grind =] theorem RadonComplexMeasure.re_apply (μ : RadonComplexMeasure G)
     (f : C_c(G, ℝ)) : μ.re f = (μ.toFun f).re := by dsimp [RadonComplexMeasure.re]
 
 /-- The imaginary part functional `C_c(G, ℝ) →ₗ[ℝ] ℝ` of a complex Radon measure. -/
 def RadonComplexMeasure.im (μ : RadonComplexMeasure G) : C_c(G, ℝ) →ₗ[ℝ] ℝ :=
   Complex.imCLM.toLinearMap.comp μ.toFun
+
 theorem RadonComplexMeasure.im_def (μ : RadonComplexMeasure G) :
     μ.im = Complex.imCLM.toLinearMap.comp μ.toFun := by dsimp [RadonComplexMeasure.im]
+
 @[simp, grind =] theorem RadonComplexMeasure.im_apply (μ : RadonComplexMeasure G)
     (f : C_c(G, ℝ)) : μ.im f = (μ.toFun f).im := by dsimp [RadonComplexMeasure.im]
 
@@ -123,6 +127,7 @@ def RadonComplexMeasure.ofRealLinear (Λr Λi : C_c(G, ℝ) →ₗ[ℝ] ℝ)
              map_smul' := fun _ _ ↦ Complex.ext (by simp) (by simp) }
   orderBounded_re := hr
   orderBounded_im := hi
+
 theorem RadonComplexMeasure.ofRealLinear_def (Λr Λi : C_c(G, ℝ) →ₗ[ℝ] ℝ)
     (hr : ∀ f : C_c(G, ℝ), BddAbove (Λr '' Icc 0 f))
     (hi : ∀ f : C_c(G, ℝ), BddAbove (Λi '' Icc 0 f)) :
@@ -130,6 +135,7 @@ theorem RadonComplexMeasure.ofRealLinear_def (Λr Λi : C_c(G, ℝ) →ₗ[ℝ] 
       { toFun := fun f ↦ ⟨Λr f, Λi f⟩, map_add' := fun _ _ ↦ Complex.ext (by simp) (by simp),
         map_smul' := fun _ _ ↦ Complex.ext (by simp) (by simp) } := by
   dsimp [RadonComplexMeasure.ofRealLinear]
+
 @[simp, grind =] theorem RadonComplexMeasure.ofRealLinear_apply (Λr Λi : C_c(G, ℝ) →ₗ[ℝ] ℝ)
     (hr : ∀ f : C_c(G, ℝ), BddAbove (Λr '' Icc 0 f))
     (hi : ∀ f : C_c(G, ℝ), BddAbove (Λi '' Icc 0 f)) (f : C_c(G, ℝ)) :
@@ -139,16 +145,19 @@ theorem RadonComplexMeasure.ofRealLinear_def (Λr Λi : C_c(G, ℝ) →ₗ[ℝ] 
 instance : Zero (RadonComplexMeasure G) where
   zero := { toFun := 0, orderBounded_re := fun _ ↦ ⟨0, by rintro _ ⟨_, _, rfl⟩; simp⟩,
             orderBounded_im := fun _ ↦ ⟨0, by rintro _ ⟨_, _, rfl⟩; simp⟩ }
+
 instance : Add (RadonComplexMeasure G) where
   add μ ν :=
     { toFun := μ.toFun + ν.toFun
       orderBounded_re := fun f ↦ by exact bddAbove_Icc_add μ.orderBounded_re ν.orderBounded_re f
       orderBounded_im := fun f ↦ by exact bddAbove_Icc_add μ.orderBounded_im ν.orderBounded_im f }
+
 instance : Neg (RadonComplexMeasure G) where
   neg μ :=
     { toFun := -μ.toFun
       orderBounded_re := fun f ↦ by exact bddAbove_Icc_neg (Λ := μ.re) μ.orderBounded_re f
       orderBounded_im := fun f ↦ by exact bddAbove_Icc_neg (Λ := μ.im) μ.orderBounded_im f }
+
 instance : Sub (RadonComplexMeasure G) where
   sub μ ν :=
     { toFun := μ.toFun - ν.toFun
@@ -156,6 +165,7 @@ instance : Sub (RadonComplexMeasure G) where
         exact bddAbove_Icc_sub (Λ₁ := μ.re) (Λ₂ := ν.re) μ.orderBounded_re ν.orderBounded_re f
       orderBounded_im := fun f ↦ by
         exact bddAbove_Icc_sub (Λ₁ := μ.im) (Λ₂ := ν.im) μ.orderBounded_im ν.orderBounded_im f }
+
 instance : SMul ℂ (RadonComplexMeasure G) where
   smul c μ :=
     { toFun := { toFun := fun f ↦ c * μ.toFun f, map_add' := fun _ _ ↦ by simp [mul_add]
@@ -170,6 +180,7 @@ instance : SMul ℂ (RadonComplexMeasure G) where
         simpa [Complex.mul_im, add_comm] using bddAbove_Icc_add
           (bddAbove_Icc_smul_real (Λ := μ.re) μ.orderBounded_re c.im)
           (bddAbove_Icc_smul_real (Λ := μ.im) μ.orderBounded_im c.re) f }
+
 instance : Star (RadonComplexMeasure G) where
   star μ :=
     { toFun := { toFun := fun f ↦ star (μ.toFun f), map_add' := fun _ _ ↦ by simp,
@@ -179,14 +190,19 @@ instance : Star (RadonComplexMeasure G) where
 
 @[simp, grind =] theorem RadonComplexMeasure.toFun_zero (f : C_c(G, ℝ)) :
     (0 : RadonComplexMeasure G).toFun f = 0 := rfl
+
 @[simp, grind =] theorem RadonComplexMeasure.toFun_add (μ ν : RadonComplexMeasure G)
     (f : C_c(G, ℝ)) : (μ + ν).toFun f = μ.toFun f + ν.toFun f := rfl
+
 @[simp, grind =] theorem RadonComplexMeasure.toFun_neg (μ : RadonComplexMeasure G)
     (f : C_c(G, ℝ)) : (-μ).toFun f = -μ.toFun f := rfl
+
 @[simp, grind =] theorem RadonComplexMeasure.toFun_sub (μ ν : RadonComplexMeasure G)
     (f : C_c(G, ℝ)) : (μ - ν).toFun f = μ.toFun f - ν.toFun f := rfl
+
 @[simp, grind =] theorem RadonComplexMeasure.toFun_smul (c : ℂ) (μ : RadonComplexMeasure G)
     (f : C_c(G, ℝ)) : (c • μ).toFun f = c * μ.toFun f := rfl
+
 @[simp, grind =] theorem RadonComplexMeasure.toFun_star (μ : RadonComplexMeasure G)
     (f : C_c(G, ℝ)) : (star μ).toFun f = star (μ.toFun f) := rfl
 
@@ -219,7 +235,9 @@ instance : Module ℂ (RadonComplexMeasure G) where
   zero_smul _ := by ext f; simp
 
 instance : InvolutiveStar (RadonComplexMeasure G) := ⟨fun _ ↦ by ext f; simp⟩
+
 instance : StarAddMonoid (RadonComplexMeasure G) := ⟨fun _ _ ↦ by ext f; simp⟩
+
 instance : StarModule ℂ (RadonComplexMeasure G) := ⟨fun _ _ ↦ by ext f; simp⟩
 
 private lemma tsupport_smul_cc {α : Type*} [TopologicalSpace α] (c : ℝ) (f : C_c(α, ℝ)) :
@@ -326,6 +344,7 @@ def RadonComplexMeasure.ofMeasure [MeasurableSpace G] [OpensMeasurableSpace G]
     rintro _ ⟨g, hg, rfl⟩
     simpa using integral_mono g.integrable f.integrable (le_def.1 hg.2)⟩
   orderBounded_im := fun _ ↦ ⟨0, by rintro _ ⟨_, _, rfl⟩; simp⟩
+
 @[simp, grind =] theorem RadonComplexMeasure.ofMeasure_apply [MeasurableSpace G]
     [OpensMeasurableSpace G] (ρ : Measure G) [IsFiniteMeasureOnCompacts ρ] (f : C_c(G, ℝ)) :
     (RadonComplexMeasure.ofMeasure ρ).toFun f = ((∫ x, f x ∂ρ : ℝ) : ℂ) := by
@@ -337,8 +356,10 @@ def RadonComplexMeasure.dirac (x : G) : RadonComplexMeasure G where
              map_smul' := fun _ _ ↦ by simp [Complex.real_smul] }
   orderBounded_re := fun f ↦ ⟨f x, by rintro _ ⟨g, hg, rfl⟩; simpa using hg.2 x⟩
   orderBounded_im := fun _ ↦ ⟨0, by rintro _ ⟨_, _, rfl⟩; simp⟩
+
 @[simp, grind =] theorem RadonComplexMeasure.dirac_apply (x : G) (f : C_c(G, ℝ)) :
     (RadonComplexMeasure.dirac x).toFun f = (f x : ℂ) := by dsimp [RadonComplexMeasure.dirac]
+
 theorem RadonComplexMeasure.ofMeasure_dirac [MeasurableSpace G] [OpensMeasurableSpace G]
     [MeasurableSingletonClass G] (x : G) :
     RadonComplexMeasure.ofMeasure (Measure.dirac x) = RadonComplexMeasure.dirac x := by ext f; simp
@@ -346,17 +367,21 @@ theorem RadonComplexMeasure.ofMeasure_dirac [MeasurableSpace G] [OpensMeasurable
 /-! ### 2. Complex integration on `C_c(G, ℂ)` and total variation -/
 
 private def reProjMap : C(ℂ, ℝ) := ⟨Complex.re, Complex.continuous_re⟩
+
 private def imProjMap : C(ℂ, ℝ) := ⟨Complex.im, Complex.continuous_im⟩
+
 private def ofRealContMap : C(ℝ, ℂ) := ⟨Complex.ofReal, Complex.continuous_ofReal⟩
 
 /-- Embed a real-valued `f : C_c(G, ℝ)` into `C_c(G, ℂ)`. -/
 def ofRealCc (f : C_c(G, ℝ)) : C_c(G, ℂ) := f.compLeft ofRealContMap
+
 @[simp, grind =] theorem ofRealCc_apply (f : C_c(G, ℝ)) (x : G) : ofRealCc f x = (f x : ℂ) :=
   compLeft_apply rfl f x
 
 /-- Integration of `f : C_c(G, ℂ)` against a complex Radon measure `μ`. -/
 def RadonComplexMeasure.integralC (μ : RadonComplexMeasure G) (f : C_c(G, ℂ)) : ℂ :=
   μ.toFun (f.compLeft reProjMap) + Complex.I * μ.toFun (f.compLeft imProjMap)
+
 theorem RadonComplexMeasure.integralC_def (μ : RadonComplexMeasure G) (f : C_c(G, ℂ)) :
     μ.integralC f = μ.toFun (f.compLeft ⟨Complex.re, Complex.continuous_re⟩) +
       Complex.I * μ.toFun (f.compLeft ⟨Complex.im, Complex.continuous_im⟩) := by
@@ -368,12 +393,14 @@ theorem RadonComplexMeasure.integralC_def (μ : RadonComplexMeasure G) (f : C_c(
   rw [show (ofRealCc f).compLeft reProjMap = f from by ext x; simp [reProjMap, compLeft_apply],
     show (ofRealCc f).compLeft imProjMap = 0 from by ext x; simp [imProjMap, compLeft_apply],
     μ.toFun.map_zero, mul_zero, add_zero]
+
 @[simp, grind =] theorem RadonComplexMeasure.integralC_zero (μ : RadonComplexMeasure G) :
     μ.integralC 0 = 0 := by
   dsimp [RadonComplexMeasure.integralC]
   rw [show (0 : C_c(G, ℂ)).compLeft reProjMap = 0 from by ext x; simp [reProjMap, compLeft_apply],
     show (0 : C_c(G, ℂ)).compLeft imProjMap = 0 from by ext x; simp [imProjMap, compLeft_apply],
     μ.toFun.map_zero, mul_zero, add_zero]
+
 theorem RadonComplexMeasure.integralC_add (μ : RadonComplexMeasure G) (f g : C_c(G, ℂ)) :
     μ.integralC (f + g) = μ.integralC f + μ.integralC g := by
   dsimp [RadonComplexMeasure.integralC]
@@ -382,6 +409,7 @@ theorem RadonComplexMeasure.integralC_add (μ : RadonComplexMeasure G) (f g : C_
     show (f + g).compLeft imProjMap = f.compLeft imProjMap + g.compLeft imProjMap from by
       ext x; simp [imProjMap, compLeft_apply],
     μ.toFun.map_add, μ.toFun.map_add]; ring
+
 theorem RadonComplexMeasure.integralC_smul (μ : RadonComplexMeasure G) (c : ℂ) (f : C_c(G, ℂ)) :
     μ.integralC (c • f) = c * μ.integralC f := by
   dsimp [RadonComplexMeasure.integralC]
@@ -395,18 +423,22 @@ theorem RadonComplexMeasure.integralC_smul (μ : RadonComplexMeasure G) (c : ℂ
     μ.toFun.map_smul]
   simp only [Complex.real_smul]; conv_rhs => rw [← Complex.re_add_im c]
   ring_nf; rw [Complex.I_sq]; ring
+
 @[simp] theorem RadonComplexMeasure.integralC_neg (μ : RadonComplexMeasure G) (f : C_c(G, ℂ)) :
     μ.integralC (-f) = -μ.integralC f := by
   rw [← neg_one_smul ℂ f, μ.integralC_smul, neg_one_mul]
+
 theorem RadonComplexMeasure.integralC_sub (μ : RadonComplexMeasure G) (f g : C_c(G, ℂ)) :
     μ.integralC (f - g) = μ.integralC f - μ.integralC g := by
   rw [sub_eq_add_neg, μ.integralC_add, μ.integralC_neg, sub_eq_add_neg]
+
 @[simp] theorem RadonComplexMeasure.integralC_dirac (x : G) (f : C_c(G, ℂ)) :
     (RadonComplexMeasure.dirac x).integralC f = f x := by
   dsimp [RadonComplexMeasure.integralC]
   rw [RadonComplexMeasure.dirac_apply, RadonComplexMeasure.dirac_apply,
     compLeft_apply rfl f x, compLeft_apply rfl f x, mul_comm Complex.I]
   exact Complex.re_add_im (f x)
+
 @[simp] theorem RadonComplexMeasure.integralC_ofMeasure [MeasurableSpace G]
     [OpensMeasurableSpace G] (ρ : Measure G) [IsFiniteMeasureOnCompacts ρ] (f : C_c(G, ℂ)) :
     (RadonComplexMeasure.ofMeasure ρ).integralC f = ∫ x, f x ∂ρ := by
@@ -418,15 +450,19 @@ theorem RadonComplexMeasure.integralC_sub (μ : RadonComplexMeasure G) (f g : C_
     Complex.reCLM.integral_comp_comm f.integrable,
     Complex.imCLM.integral_comp_comm f.integrable, mul_comm Complex.I]
   exact Complex.re_add_im (∫ x, f x ∂ρ)
+
 theorem RadonComplexMeasure.integralC_add_measure (μ ν : RadonComplexMeasure G) (f : C_c(G, ℂ)) :
     (μ + ν).integralC f = μ.integralC f + ν.integralC f := by
   dsimp [RadonComplexMeasure.integralC]; ring
+
 theorem RadonComplexMeasure.integralC_neg_measure (μ : RadonComplexMeasure G) (f : C_c(G, ℂ)) :
     (-μ).integralC f = -μ.integralC f := by
   dsimp [RadonComplexMeasure.integralC]; ring
+
 theorem RadonComplexMeasure.integralC_smul_measure (c : ℂ) (μ : RadonComplexMeasure G)
     (f : C_c(G, ℂ)) : (c • μ).integralC f = c * μ.integralC f := by
   dsimp [RadonComplexMeasure.integralC]; ring
+
 theorem RadonComplexMeasure.integralC_star_measure (μ : RadonComplexMeasure G) (f : C_c(G, ℂ)) :
     (star μ).integralC f = star (μ.integralC (star f)) := by
   dsimp [RadonComplexMeasure.integralC]
@@ -443,12 +479,15 @@ variable [T2Space G] [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G]
 /-- The positive real Jordan component of `μ`. -/
 def RadonComplexMeasure.rePosMeasure (μ : RadonComplexMeasure G) : Measure G :=
   RealRMK.rieszMeasure (TauCeti.RealRMK.posPart μ.re μ.orderBounded_re)
+
 /-- The negative real Jordan component of `μ`. -/
 def RadonComplexMeasure.reNegMeasure (μ : RadonComplexMeasure G) : Measure G :=
   RealRMK.rieszMeasure (TauCeti.RealRMK.negPart μ.re μ.orderBounded_re)
+
 /-- The positive imaginary Jordan component of `μ`. -/
 def RadonComplexMeasure.imPosMeasure (μ : RadonComplexMeasure G) : Measure G :=
   RealRMK.rieszMeasure (TauCeti.RealRMK.posPart μ.im μ.orderBounded_im)
+
 /-- The negative imaginary Jordan component of `μ`. -/
 def RadonComplexMeasure.imNegMeasure (μ : RadonComplexMeasure G) : Measure G :=
   RealRMK.rieszMeasure (TauCeti.RealRMK.negPart μ.im μ.orderBounded_im)
@@ -670,14 +709,18 @@ private lemma regular_dirac (x : G) : (Measure.dirac x).Regular where
 compact Hausdorff Borel space. -/
 def RadonComplexMeasure.totalVariation (μ : RadonComplexMeasure G) : Measure G :=
   RealRMK.rieszMeasure μ.totalVarFunctional
+
 theorem RadonComplexMeasure.totalVariation_def (μ : RadonComplexMeasure G) :
     μ.totalVariation = RealRMK.rieszMeasure μ.totalVarFunctional := by
   dsimp [RadonComplexMeasure.totalVariation]
+
 instance RadonComplexMeasure.instRegularTotalVariation (μ : RadonComplexMeasure G) :
     μ.totalVariation.Regular := by rw [RadonComplexMeasure.totalVariation_def]; infer_instance
+
 @[simp] theorem RadonComplexMeasure.integral_totalVariation (μ : RadonComplexMeasure G)
     (f : C_c(G, ℝ)) : ∫ x, f x ∂μ.totalVariation = μ.totalVarFunctional f := by
   rw [RadonComplexMeasure.totalVariation_def, RealRMK.integral_rieszMeasure]
+
 theorem RadonComplexMeasure.norm_integralC_le_integral_totalVariation (μ : RadonComplexMeasure G)
     (g : C_c(G, ℂ)) : ‖μ.integralC g‖ ≤ ∫ x, ‖g x‖ ∂μ.totalVariation := by
   calc ‖μ.integralC g‖ ≤ μ.totalVarFunctional (g.compLeft ⟨norm, continuous_norm⟩) :=
@@ -686,6 +729,7 @@ theorem RadonComplexMeasure.norm_integralC_le_integral_totalVariation (μ : Rado
       (μ.integral_totalVariation _).symm
     _ = ∫ x, ‖g x‖ ∂μ.totalVariation :=
       integral_congr_ae (Filter.Eventually.of_forall fun x ↦ compLeft_apply norm_zero g x)
+
 theorem RadonComplexMeasure.norm_toFun_le_integral_totalVariation (μ : RadonComplexMeasure G)
     (f : C_c(G, ℝ)) : ‖μ.toFun f‖ ≤ ∫ x, |f x| ∂μ.totalVariation := by
   simpa [ofRealCc_apply] using μ.norm_integralC_le_integral_totalVariation (ofRealCc f)
@@ -827,19 +871,25 @@ def leftShiftCc {E : Type*} [TopologicalSpace E] [Zero E] (t : G) (f : C_c(G, E)
 
 @[simp, grind =] theorem leftShiftCc_apply {E : Type*} [TopologicalSpace E] [Zero E] (t : G)
     (f : C_c(G, E)) (s : G) : leftShiftCc t f s = f (t⁻¹ * s) := by dsimp [leftShiftCc]; rfl
+
 @[simp] theorem leftShiftCc_zero {E : Type*} [TopologicalSpace E] [AddCommMonoid E] (t : G) :
     leftShiftCc t (0 : C_c(G, E)) = 0 := by ext s; simp
+
 @[simp] theorem leftShiftCc_add {E : Type*} [TopologicalSpace E] [AddCommGroup E]
     [IsTopologicalAddGroup E] (t : G) (f g : C_c(G, E)) :
     leftShiftCc t (f + g) = leftShiftCc t f + leftShiftCc t g := by ext s; simp
+
 @[simp] theorem leftShiftCc_sub {E : Type*} [TopologicalSpace E] [AddCommGroup E]
     [IsTopologicalAddGroup E] (t : G) (f g : C_c(G, E)) :
     leftShiftCc t (f - g) = leftShiftCc t f - leftShiftCc t g := by ext s; simp
+
 @[simp] theorem leftShiftCc_smul {𝕜 E : Type*} [Semiring 𝕜] [TopologicalSpace E]
     [AddCommMonoid E] [Module 𝕜 E] [ContinuousConstSMul 𝕜 E] (t : G) (c : 𝕜) (f : C_c(G, E)) :
     leftShiftCc t (c • f) = c • leftShiftCc t f := by ext s; simp
+
 @[simp] theorem leftShiftCc_one {E : Type*} [TopologicalSpace E] [Zero E] (f : C_c(G, E)) :
     leftShiftCc (1 : G) f = f := by ext s; simp
+
 theorem leftShiftCc_mul {E : Type*} [TopologicalSpace E] [Zero E] (t₁ t₂ : G) (f : C_c(G, E)) :
     leftShiftCc (t₁ * t₂) f = leftShiftCc t₁ (leftShiftCc t₂ f) := by
   ext s; simp [mul_inv_rev, mul_assoc]
@@ -944,20 +994,25 @@ theorem RadonComplexMeasure.smul_totalVariation_apply [T2Space G] [LocallyCompac
 `(μ * φ)(t) = ∫ s, φ (t * s⁻¹) dμ(s)`. -/
 def measureConvolution (μ : RadonComplexMeasure G) (φ : C_c(G, ℂ)) (t : G) : ℂ :=
   μ.integralC (leftShiftCc t (reflectCc φ))
+
 theorem measureConvolution_def (μ : RadonComplexMeasure G) (φ : C_c(G, ℂ)) (t : G) :
     measureConvolution μ φ t = μ.integralC (leftShiftCc t (reflectCc φ)) := by
   dsimp [measureConvolution]
+
 @[simp, grind =] theorem measureConvolution_apply (μ : RadonComplexMeasure G) (φ : C_c(G, ℂ))
     (t : G) : measureConvolution μ φ t = μ.integralC (leftShiftCc t (reflectCc φ)) := by
   dsimp [measureConvolution]
 
 /-- Evaluation at the identity `ν ↦ (ν * φ)(1) = ∫ φ (s⁻¹) dν(s)`. -/
 def evalConv (φ : C_c(G, ℂ)) (μ : RadonComplexMeasure G) : ℂ := measureConvolution μ φ 1
+
 theorem evalConv_def (φ : C_c(G, ℂ)) (μ : RadonComplexMeasure G) :
     evalConv φ μ = μ.integralC (reflectCc φ) := by dsimp [evalConv, measureConvolution]; simp
+
 @[simp, grind =] theorem evalConv_smul (φ : C_c(G, ℂ)) (t : G) (μ : RadonComplexMeasure G) :
     evalConv φ (t • μ) = measureConvolution μ φ t := by
   rw [evalConv_def, RadonComplexMeasure.smul_integralC, measureConvolution_def]
+
 theorem continuous_evalConv (φ : C_c(G, ℂ)) : Continuous (evalConv φ) := by
   simpa [funext (evalConv_def φ)] using RadonComplexMeasure.continuous_integralC (reflectCc φ)
 

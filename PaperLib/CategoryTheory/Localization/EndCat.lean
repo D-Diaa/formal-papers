@@ -121,6 +121,7 @@ def forget : EndCat C ⥤ C where
   map f := f.hom
 
 @[simp] lemma forget_obj (X : EndCat C) : (forget (C := C)).obj X = X.obj := rfl
+
 @[simp] lemma forget_map {X Y : EndCat C} (f : X ⟶ Y) : (forget (C := C)).map f = f.hom := rfl
 
 /-- `EndCat.forget` is faithful. -/
@@ -198,6 +199,7 @@ def toEnd (X : EndCat C) : End X.obj := End.of X.endo
 def ofEnd {X : C} (f : End X) : EndCat C := of X f.asHom
 
 @[simp] lemma ofEnd_obj {X : C} (f : End X) : (ofEnd f).obj = X := rfl
+
 @[simp] lemma ofEnd_endo {X : C} (f : End X) : (ofEnd f).endo = f.asHom := rfl
 
 /-- Powers in `CategoryTheory.End X.obj` coincide with `EndCat.endoPow`. -/
@@ -359,11 +361,16 @@ def punitIdEnd : EndCat (Type 0) := EndCat.of PUnit (𝟙 PUnit)
 def boolIdEnd : EndCat (Type 0) := EndCat.of Bool (𝟙 Bool)
 
 @[simp] lemma boolConstFalseEnd_obj : boolConstFalseEnd.obj = Bool := rfl
+
 @[simp] lemma boolConstFalseEnd_endo :
     boolConstFalseEnd.endo = TypeCat.ofHom (fun _ ↦ false) := rfl
+
 @[simp] lemma punitIdEnd_obj : punitIdEnd.obj = PUnit := rfl
+
 @[simp] lemma punitIdEnd_endo : punitIdEnd.endo = 𝟙 PUnit := rfl
+
 @[simp] lemma boolIdEnd_obj : boolIdEnd.obj = Bool := rfl
+
 @[simp] lemma boolIdEnd_endo : boolIdEnd.endo = 𝟙 Bool := rfl
 
 /-- `(Bool, const false)` and `(PUnit, id)` are shift equivalent in `EndCat (Type 0)` with lag

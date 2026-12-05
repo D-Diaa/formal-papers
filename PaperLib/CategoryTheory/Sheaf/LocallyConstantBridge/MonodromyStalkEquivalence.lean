@@ -72,6 +72,7 @@ variable (X : TopCat.{u}) (R : Type u) [Ring R] (M : ModuleCat.{u} R)
 
 theorem locallyConstantModulePresheaf_obj (U : (Opens X)ᵒᵖ) :
     (locallyConstantModulePresheaf X R M).obj U = ModuleCat.of R (LocallyConstant U.unop M) := rfl
+
 variable {X R M} in
 @[simp] theorem locallyConstantModulePresheaf_map_apply {U V : (Opens X)ᵒᵖ} (i : U ⟶ V)
     (f : LocallyConstant U.unop M) :
@@ -106,6 +107,7 @@ theorem isSheaf_locallyConstantModulePresheaf :
 /-- The sheaf of `R`-modules of locally constant `M`-valued functions on `X`. -/
 @[expose] def locallyConstantModuleSheaf : X.Sheaf (ModuleCat.{u} R) :=
   ⟨locallyConstantModulePresheaf X R M, isSheaf_locallyConstantModulePresheaf X R M⟩
+
 theorem locallyConstantModuleSheaf_presheaf :
     (locallyConstantModuleSheaf X R M).presheaf = locallyConstantModulePresheaf X R M := rfl
 
@@ -120,9 +122,11 @@ end LocallyConstantModuleSheafObj
       naturality := fun {_ _} _ ↦ by ext f; rfl }
   map_id _ := by ext U f; rfl
   map_comp _ _ := by ext U f; rfl
+
 theorem locallyConstantModuleSheafFunctor_obj (X : TopCat.{u}) (R : Type u) [Ring R]
     (M : ModuleCat.{u} R) :
     (locallyConstantModuleSheafFunctor X R).obj M = locallyConstantModuleSheaf X R M := rfl
+
 @[simp] theorem locallyConstantModuleSheafFunctor_map_hom_app_apply {X : TopCat.{u}}
     {R : Type u} [Ring R] {M N : ModuleCat.{u} R} (φ : M ⟶ N) (U : (Opens X)ᵒᵖ)
     (f : LocallyConstant U.unop M) :
@@ -139,12 +143,14 @@ private theorem locallyConstant_exists_open_const {X : TopCat.{u}} {M : Type u} 
   refine ⟨⟨Subtype.val '' V, U.isOpen.isOpenMap_subtype_val _ hV⟩,
     by rintro _ ⟨y, _, rfl⟩; exact y.2, ⟨⟨x, hx⟩, hxV, rfl⟩, ?_⟩
   rintro ⟨_, z, hz, rfl⟩; exact hVs z hz
+
 private def locallyConstantModuleStalkEval (x : X) :
     (locallyConstantModuleSheaf X R M).presheaf.stalk x ⟶ M :=
   colimit.desc ((OpenNhds.inclusion x).op ⋙ locallyConstantModulePresheaf X R M)
     { pt := M
       ι := { app := fun U ↦ ModuleCat.ofHom (LocallyConstant.evalₗ R ⟨x, U.unop.2⟩)
              naturality := fun _ _ _ ↦ by ext; rfl } }
+
 /-- The germ at `x` of a locally constant section `f` on `U` equals the germ of the global
 constant function with value `f ⟨x, hx⟩`. -/
 theorem locallyConstantSheaf_germ_eq_const (x : X) (U : Opens X) (hx : x ∈ U)
@@ -159,6 +165,7 @@ theorem locallyConstantSheaf_germ_eq_const (x : X) (U : Opens X) (hx : x ∈ U)
   exact (TopCat.Presheaf.germ_res_apply (locallyConstantModulePresheaf X R M)
     (homOfLE hWU) x hxW f).symm.trans <| (congrArg ((locallyConstantModulePresheaf X R M).germ W
       x hxW) he).trans (TopCat.Presheaf.germ_res_apply _ (homOfLE (le_top : W ≤ ⊤)) x hxW _)
+
 /-- Evaluation at `x` identifies the stalk of `locallyConstantModuleSheaf X R M` at `x` with
 `M`. Its inverse maps `m : M` to the germ of `LocallyConstant.const ⊤ m`. -/
 def locallyConstantSheafStalkIso (x : X) :
@@ -178,16 +185,19 @@ def locallyConstantSheafStalkIso (x : X) :
   inv_hom_id := by
     ext m; exact ConcreteCategory.congr_hom (colimit.ι_desc (F := (OpenNhds.inclusion x).op ⋙
       locallyConstantModulePresheaf X R M) _ (op ⟨⊤, trivial⟩)) (LocallyConstant.const _ m)
+
 @[simp] theorem locallyConstantSheaf_stalk_iso_hom_germ (x : X) (U : Opens X) (hx : x ∈ U)
     (f : LocallyConstant U M) :
     (locallyConstantSheafStalkIso X R M x).hom
       ((locallyConstantModuleSheaf X R M).presheaf.germ U x hx f) = f ⟨x, hx⟩ :=
   ConcreteCategory.congr_hom (colimit.ι_desc
     (F := (OpenNhds.inclusion x).op ⋙ locallyConstantModulePresheaf X R M) _ (op ⟨U, hx⟩)) f
+
 @[simp] theorem locallyConstantSheaf_stalk_iso_inv_apply (x : X) (m : M) :
     (locallyConstantSheafStalkIso X R M x).inv m =
       (locallyConstantModuleSheaf X R M).presheaf.germ ⊤ x trivial
         (LocallyConstant.const (⊤ : Opens X) m) := by rfl
+
 @[simp] theorem locallyConstantSheaf_germ_eq_iff (x : X) {U V : Opens X} (hxU : x ∈ U)
     (hxV : x ∈ V) (f : LocallyConstant U M) (g : LocallyConstant V M) :
     (locallyConstantModuleSheaf X R M).presheaf.germ U x hxU f =
@@ -199,6 +209,7 @@ def locallyConstantSheafStalkIso (x : X) :
     ((congrArg (fun m : M ↦ (locallyConstantModuleSheaf X R M).presheaf.germ ⊤ x trivial
       (LocallyConstant.const (⊤ : Opens X) m)) h).trans
         (locallyConstantSheaf_germ_eq_const X R M x V hxV g).symm)⟩
+
 variable {M} in
 /-- Naturality of `locallyConstantSheafStalkIso` in the coefficient module `M`. -/
 @[reassoc (attr := simp)]
@@ -211,6 +222,7 @@ theorem locallyConstantSheaf_stalk_iso_naturality {N : ModuleCat.{u} R} (φ : M 
   erw [TopCat.Presheaf.stalkFunctor_map_germ_assoc]; ext f
   exact (locallyConstantSheaf_stalk_iso_hom_germ X R N x U hx _).trans
     (congrArg φ (locallyConstantSheaf_stalk_iso_hom_germ X R M x U hx f).symm)
+
 variable {M} in
 /-- Naturality of the inverse of `locallyConstantSheafStalkIso` in `M`. -/
 @[reassoc (attr := simp)]
@@ -232,6 +244,7 @@ private def locallyConstantCommRingStalkEval (x : X) :
     { pt := CommRingCat.of R
       ι := { app := fun U ↦ CommRingCat.ofHom (LocallyConstant.evalRingHom ⟨x, U.unop.2⟩)
              naturality := fun _ _ _ ↦ by ext; rfl } }
+
 /-- Evaluation identifies the `CommRingCat` stalk of `TopCat.locallyConstantSheaf X R` at `x`
 with `CommRingCat.of R`. -/
 def locallyConstantSheafCommRingStalkIso (x : X) :
@@ -257,16 +270,19 @@ def locallyConstantSheafCommRingStalkIso (x : X) :
   inv_hom_id := by
     ext r; exact ConcreteCategory.congr_hom (colimit.ι_desc (F := (OpenNhds.inclusion x).op ⋙
       TopCat.locallyConstantPresheaf X R) _ (op ⟨⊤, trivial⟩)) (LocallyConstant.const _ r)
+
 @[simp] theorem locallyConstantSheaf_commRing_stalk_iso_hom_germ (x : X) (U : Opens X)
     (hx : x ∈ U) (f : LocallyConstant U R) :
     (locallyConstantSheafCommRingStalkIso X R x).hom
       ((TopCat.locallyConstantSheaf X R).presheaf.germ U x hx f) = f ⟨x, hx⟩ :=
   ConcreteCategory.congr_hom (colimit.ι_desc
     (F := (OpenNhds.inclusion x).op ⋙ TopCat.locallyConstantPresheaf X R) _ (op ⟨U, hx⟩)) f
+
 @[simp] theorem locallyConstantSheaf_commRing_stalk_iso_inv_apply (x : X) (r : R) :
     (locallyConstantSheafCommRingStalkIso X R x).inv r =
       (TopCat.locallyConstantSheaf X R).presheaf.germ ⊤ x trivial
         (LocallyConstant.const (⊤ : Opens X) r) := by rfl
+
 /-- Compatibility between `locallyConstantSheafCommRingStalkIso` and `TauCeti`'s
 `TopCat.locallyConstantRingCatStalkIso` via forgetting commutativity. -/
 theorem locallyConstantSheaf_commRing_stalk_iso_forget₂ (x : X) :
@@ -390,6 +406,7 @@ def openEmbeddingSheafPullbackStalkIso {C : Type*} [Category.{u} C]
       (openEmbeddingSheafPullbackStalkIso hj F u).hom =
     F.presheaf.germ (hj.functor.obj V) (j u) (Set.mem_image_of_mem j hu) :=
   openEmbeddingStalkHom_germ hj F u V hu
+
 @[reassoc (attr := simp)] theorem IsLocallyConstantModuleSheaf_openEmbedding_stalkIso_inv_germ
     {C : Type*} [Category.{u} C] [HasColimits C] {U Y : TopCat.{u}} {j : U ⟶ Y}
     (hj : IsOpenEmbedding j) (F : Y.Sheaf C) (u : U) (W : Opens Y) (hW : j u ∈ W) :
@@ -416,6 +433,7 @@ theorem locallyConstantModuleSheaf_openEmbeddingIso_hom_hom_app_apply
     (show LocallyConstant V.unop M from
         (locallyConstantModuleSheafOpenEmbeddingIso hj R M).hom.hom.app V f) v =
       f ⟨j v.1, Set.mem_image_of_mem j v.2⟩ := by rfl
+
 theorem locallyConstantModuleSheaf_openEmbeddingIso_inv_hom_app_apply
     {U Y : TopCat.{u}} {j : U ⟶ Y} (hj : IsOpenEmbedding j) (R : Type u) [Ring R]
     (M : ModuleCat.{u} R) (V : (Opens U)ᵒᵖ)
@@ -439,6 +457,7 @@ theorem IsLocallyConstantModuleSheaf_def {X : TopCat.{u}} {R : Type u} [Ring R]
       ∀ x : X, ∃ (U : Opens X) (_ : x ∈ U) (M : ModuleCat.{u} R),
         Nonempty ((U.isOpenEmbedding.sheafPullback (ModuleCat.{u} R)).obj F ≅
           locallyConstantModuleSheaf (TopCat.of U) R M) := Iff.rfl
+
 /-- Equivalence of `IsLocallyConstantModuleSheaf` with using `TopCat.Sheaf.pullback`. -/
 theorem IsLocallyConstantModuleSheaf_iff_pullback {X : TopCat.{u}} {R : Type u} [Ring R]
     (F : X.Sheaf (ModuleCat.{u} R)) :
@@ -449,15 +468,18 @@ theorem IsLocallyConstantModuleSheaf_iff_pullback {X : TopCat.{u}} {R : Type u} 
   forall_congr' fun _ ↦ exists_congr fun U ↦ exists_congr fun _ ↦ exists_congr fun _ ↦
     ⟨fun ⟨e⟩ ↦ ⟨(U.isOpenEmbedding.sheafPullbackIso (ModuleCat.{u} R)).app F ≪≫ e⟩,
      fun ⟨e⟩ ↦ ⟨((U.isOpenEmbedding.sheafPullbackIso (ModuleCat.{u} R)).app F).symm ≪≫ e⟩⟩
+
 theorem IsLocallyConstantModuleSheaf.of_iso {X : TopCat.{u}} {R : Type u} [Ring R]
     {F G : X.Sheaf (ModuleCat.{u} R)} (e : F ≅ G) (hF : IsLocallyConstantModuleSheaf F) :
     IsLocallyConstantModuleSheaf G := fun x ↦
   let ⟨U, hx, M, ⟨iso⟩⟩ := hF x
   ⟨U, hx, M, ⟨(U.isOpenEmbedding.sheafPullback (ModuleCat.{u} R)).mapIso e.symm ≪≫ iso⟩⟩
+
 theorem IsLocallyConstantModuleSheaf_congr {X : TopCat.{u}} {R : Type u} [Ring R]
     {F G : X.Sheaf (ModuleCat.{u} R)} (e : F ≅ G) :
     IsLocallyConstantModuleSheaf F ↔ IsLocallyConstantModuleSheaf G :=
   ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 theorem IsLocallyConstantModuleSheaf_locallyConstantModuleSheaf (X : TopCat.{u}) (R : Type u)
     [Ring R] (M : ModuleCat.{u} R) :
     IsLocallyConstantModuleSheaf (locallyConstantModuleSheaf X R M) := fun _ ↦
@@ -476,6 +498,7 @@ def IsLocallyConstantModuleSheaf.stalkIsoOfTrivialization {X : TopCat.{u}} {R : 
     (TopCat.Presheaf.stalkFunctor (ModuleCat.{u} R) ux).mapIso
       ((TopCat.Sheaf.forget (ModuleCat.{u} R) ((Opens.toTopCat X).obj U)).mapIso e') ≪≫
     locallyConstantSheafStalkIso ((Opens.toTopCat X).obj U) R M ux
+
 /-- Two points in the same trivializing open `U` of `F` have isomorphic stalks. -/
 def IsLocallyConstantModuleSheaf.stalkIsoCongrOfTrivialization {X : TopCat.{u}} {R : Type u}
     [Ring R] {F : X.Sheaf (ModuleCat.{u} R)} {U : Opens X} {x y : X} (hx : x ∈ U) (hy : y ∈ U)
@@ -494,10 +517,12 @@ def locallyConstantSheafConnectedOpenEvalIso (X : TopCat.{u}) (R : Type u) [Ring
     { toFun := LocallyConstant.evalₗ R ⟨x, hx⟩, invFun := LocallyConstant.const V
       left_inv := fun f ↦ by ext y; exact (f.apply_eq_of_preconnectedSpace y ⟨x, hx⟩).symm
       right_inv := fun _ ↦ rfl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp] theorem locallyConstantSheaf_connectedOpen_evalIso_hom_apply (X : TopCat.{u}) (R : Type u)
     [Ring R] (M : ModuleCat.{u} R) (V : Opens X) [PreconnectedSpace V] (x : X) (hx : x ∈ V)
     (f : LocallyConstant V M) :
     (locallyConstantSheafConnectedOpenEvalIso X R M V x hx).hom f = f ⟨x, hx⟩ := by rfl
+
 @[simp] theorem locallyConstantSheaf_connectedOpen_evalIso_inv_apply (X : TopCat.{u}) (R : Type u)
     [Ring R] (M : ModuleCat.{u} R) (V : Opens X) [PreconnectedSpace V] (x : X) (hx : x ∈ V)
     (m : M) :
@@ -580,20 +605,24 @@ def locallyConstantModuleSheafComap (f : X ⟶ Y) (R : Type u) [Ring R] (M : Mod
     { app := fun _ ↦ ModuleCat.ofHom (LocallyConstant.comapₗ R
         ⟨fun x ↦ ⟨f x.1, x.2⟩, (f.hom.continuous.comp continuous_subtype_val).subtype_mk _⟩)
       naturality := fun {_ _} _ ↦ by ext g; rfl }
+
 theorem locallyConstantModuleSheafComap_hom_app_apply (f : X ⟶ Y) (R : Type u) [Ring R]
     (M : ModuleCat.{u} R) (U : (Opens Y)ᵒᵖ) (g : LocallyConstant U.unop M)
     (x : (Opens.map f).obj U.unop) :
     (show LocallyConstant ↥((Opens.map f).obj U.unop) M from
         (locallyConstantModuleSheafComap f R M).hom.app U g) x = g ⟨f x.1, x.2⟩ := by rfl
+
 @[simp] theorem locallyConstantModuleSheafComap_id (X : TopCat.{u}) (R : Type u) [Ring R]
     (M : ModuleCat.{u} R) :
     locallyConstantModuleSheafComap (𝟙 X) R M = 𝟙 (locallyConstantModuleSheaf X R M) := by
   ext U g; rfl
+
 @[simp] theorem locallyConstantModuleSheafComap_comp (f : X ⟶ Y) (g : Y ⟶ Z) (R : Type u)
     [Ring R] (M : ModuleCat.{u} R) :
     locallyConstantModuleSheafComap (f ≫ g) R M = locallyConstantModuleSheafComap g R M ≫
       (TopCat.Sheaf.pushforward (ModuleCat.{u} R) g).map
         (locallyConstantModuleSheafComap f R M) := by ext U s; rfl
+
 /-- Naturality of `locallyConstantModuleSheafComap` in the coefficient module `M`. -/
 @[reassoc]
 theorem locallyConstantModuleSheafComap_naturality (f : X ⟶ Y) (R : Type u) [Ring R]
@@ -624,6 +653,7 @@ theorem locallyConstantSheaf_stalkPushforward_comap (f : X ⟶ Y) (R : Type u) [
   erw [TopCat.Presheaf.stalkFunctor_map_germ_apply, TopCat.Presheaf.stalkPushforward_germ_apply,
     locallyConstantSheaf_stalk_iso_hom_germ, locallyConstantSheaf_stalk_iso_hom_germ]
   exact locallyConstantModuleSheafComap_hom_app_apply f R M (op U) s ⟨x, hx⟩
+
 @[reassoc]
 theorem locallyConstantSheaf_stalkPushforward_comap_hom_inv (f : X ⟶ Y) (R : Type u) [Ring R]
     (M : ModuleCat.{u} R) (x : X) :
@@ -663,6 +693,7 @@ theorem IsLocallyConstantModuleSheaf.sheafPullback {U Y : TopCat.{u}} {j : U ⟶
       rw [← F.obj.map_comp, ← F.obj.map_comp]; exact congrArg F.obj.map (Subsingleton.elim _ _))
   refine ⟨V, hjuW, M, ⟨hcompIso ≪≫ (hjVW.sheafPullback (ModuleCat.{u} R)).mapIso eW' ≪≫
     locallyConstantModuleSheafOpenEmbeddingIso hjVW R M⟩⟩
+
 /-- Restricting a locally constant module sheaf along an open embedding `j : U ⟶ Y` via
 `TopCat.Sheaf.pullback` preserves `IsLocallyConstantModuleSheaf`. -/
 theorem IsLocallyConstantModuleSheaf.pullback_of_isOpenEmbedding {U Y : TopCat.{u}} {j : U ⟶ Y}
@@ -670,6 +701,7 @@ theorem IsLocallyConstantModuleSheaf.pullback_of_isOpenEmbedding {U Y : TopCat.{
     (hF : IsLocallyConstantModuleSheaf F) :
     IsLocallyConstantModuleSheaf ((TopCat.Sheaf.pullback (ModuleCat.{u} R) j).obj F) :=
   (hF.sheafPullback hj).of_iso ((hj.sheafPullbackIso (ModuleCat.{u} R)).app F).symm
+
 /-- Restricting any `ModuleCat R`-sheaf along an open embedding `j : U ⟶ Y` via
 `TopCat.Sheaf.pullback` preserves stalks. -/
 def openEmbeddingPullbackStalkIso {U Y : TopCat.{u}} {j : U ⟶ Y}
@@ -678,6 +710,7 @@ def openEmbeddingPullbackStalkIso {U Y : TopCat.{u}} {j : U ⟶ Y}
   (TopCat.Presheaf.stalkFunctor (ModuleCat.{u} R) u).mapIso ((TopCat.Sheaf.forget (ModuleCat.{u} R)
     U).mapIso ((hj.sheafPullbackIso (ModuleCat.{u} R)).app F)) ≪≫
     openEmbeddingSheafPullbackStalkIso hj F u
+
 /-- Naturality of `stalkPushforward` for morphisms of `locallyConstantModuleSheaf`. -/
 theorem locallyConstantModuleSheaf_stalkPushforward_naturality (f : X ⟶ Y) (R : Type u) [Ring R]
     {M N : ModuleCat.{u} R} (φ : M ⟶ N) (x : X) :
@@ -702,16 +735,20 @@ section ConstantSheafAdjunction
     X.Sheaf (ModuleCat.{u} R) ⥤ ModuleCat.{u} R where
   obj F := F.presheaf.obj (op ⊤)
   map φ := φ.hom.app (op ⊤)
+
 theorem locallyConstantGlobalSectionsFunctor_obj (X : TopCat.{u}) (R : Type u) [Ring R]
     (F : X.Sheaf (ModuleCat.{u} R)) :
     (locallyConstantGlobalSectionsFunctor X R).obj F = F.presheaf.obj (op ⊤) := rfl
+
 @[simp] theorem locallyConstantGlobalSectionsFunctor_map (X : TopCat.{u}) (R : Type u) [Ring R]
     {F G : X.Sheaf (ModuleCat.{u} R)} (φ : F ⟶ G) :
     (locallyConstantGlobalSectionsFunctor X R).map φ = φ.hom.app (op ⊤) := rfl
+
 private def locallyConstantAdjFiberOpen {X : TopCat.{u}} {M : Type u} {U : Opens X}
     (s : LocallyConstant U M) (m : M) : Opens X :=
   ⟨Subtype.val '' (s ⁻¹' {m}),
     U.isOpen.isOpenMap_subtype_val _ (s.isLocallyConstant.isOpen_fiber m)⟩
+
 private def locallyConstantAdjGlue {X : TopCat.{u}} {R : Type u} [Ring R] {M : ModuleCat.{u} R}
     (F : X.Sheaf (ModuleCat.{u} R)) (φ : M ⟶ F.presheaf.obj (op ⊤)) (U : Opens X)
     (s : LocallyConstant U M) :
@@ -731,6 +768,7 @@ private def locallyConstantAdjGlue {X : TopCat.{u}} {R : Type u} [Ring R] {M : M
     (fun m ↦ homOfLE (by rintro _ ⟨y, _, rfl⟩; exact y.2))
     (fun x hx ↦ Opens.mem_iSup.mpr ⟨s ⟨x, hx⟩, ⟨x, hx⟩, rfl, rfl⟩) sf hcomp
   exact ⟨hex.choose, hex.choose_spec.1⟩
+
 private theorem locallyConstantAdjGlue_germ {X : TopCat.{u}} {R : Type u} [Ring R]
     {M : ModuleCat.{u} R} (F : X.Sheaf (ModuleCat.{u} R)) (φ : M ⟶ F.presheaf.obj (op ⊤))
     (U : Opens X) (s : LocallyConstant U M) (x : X) (hx : x ∈ U) :
@@ -739,6 +777,7 @@ private theorem locallyConstantAdjGlue_germ {X : TopCat.{u}} {R : Type u} [Ring 
   have hxV : x ∈ locallyConstantAdjFiberOpen s (s ⟨x, hx⟩) := ⟨⟨x, hx⟩, rfl, rfl⟩
   have h := congrArg (F.presheaf.germ _ x hxV) ((locallyConstantAdjGlue F φ U s).2 (s ⟨x, hx⟩))
   rwa [F.presheaf.germ_res_apply, F.presheaf.germ_res_apply] at h
+
 private def locallyConstantAdjHomEquiv (X : TopCat.{u}) (R : Type u) [Ring R]
     (M : ModuleCat.{u} R) (F : X.Sheaf (ModuleCat.{u} R)) :
     (locallyConstantModuleSheaf X R M ⟶ F) ≃ (M ⟶ F.presheaf.obj (op ⊤)) where
@@ -801,12 +840,14 @@ def locallyConstantModuleSheafAdjunction (X : TopCat.{u}) (R : Type u) [Ring R] 
         erw [locallyConstantAdjGlue_germ F (f ≫ φ) U.unop t x hx,
           locallyConstantAdjGlue_germ F φ U.unop (t.map f.hom) x hx]; rfl
       homEquiv_naturality_right := fun _ _ ↦ by ext m; rfl }
+
 theorem locallyConstantModuleSheafAdjunction_homEquiv_apply (X : TopCat.{u}) (R : Type u)
     [Ring R] (M : ModuleCat.{u} R) (F : X.Sheaf (ModuleCat.{u} R))
     (α : locallyConstantModuleSheaf X R M ⟶ F) :
     (locallyConstantModuleSheafAdjunction X R).homEquiv M F α =
       ModuleCat.ofHom (LocallyConstant.constₗ R) ≫ α.hom.app (op ⊤) := by
   rw [locallyConstantModuleSheafAdjunction, Adjunction.mkOfHomEquiv_homEquiv]; rfl
+
 theorem locallyConstantModuleSheafAdjunction_homEquiv_symm_const (X : TopCat.{u})
     (R : Type u) [Ring R] (M : ModuleCat.{u} R) (F : X.Sheaf (ModuleCat.{u} R))
     (φ : M ⟶ F.presheaf.obj (op ⊤)) (U : Opens X) (m : M) :
@@ -815,11 +856,13 @@ theorem locallyConstantModuleSheafAdjunction_homEquiv_symm_const (X : TopCat.{u}
   rw [locallyConstantModuleSheafAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
   refine TopCat.Presheaf.section_ext F U _ _ fun x hx ↦ ?_
   erw [locallyConstantAdjGlue_germ, F.presheaf.germ_res_apply]; rfl
+
 theorem locallyConstantModuleSheafAdjunction_unit_app_apply (X : TopCat.{u}) (R : Type u)
     [Ring R] (M : ModuleCat.{u} R) (m : M) :
     (locallyConstantModuleSheafAdjunction X R).unit.app M m =
       LocallyConstant.const (⊤ : Opens X) m := by
   rw [locallyConstantModuleSheafAdjunction, Adjunction.mkOfHomEquiv_unit_app]; rfl
+
 theorem locallyConstantModuleSheafAdjunction_counit_app_const (X : TopCat.{u}) (R : Type u)
     [Ring R] (F : X.Sheaf (ModuleCat.{u} R)) (U : Opens X) (s : F.presheaf.obj (op ⊤)) :
     ((locallyConstantModuleSheafAdjunction X R).counit.app F).hom.app (op U)
@@ -827,6 +870,7 @@ theorem locallyConstantModuleSheafAdjunction_counit_app_const (X : TopCat.{u}) (
   rw [locallyConstantModuleSheafAdjunction, Adjunction.mkOfHomEquiv_counit_app]
   refine TopCat.Presheaf.section_ext F U _ _ fun x hx ↦ ?_
   erw [locallyConstantAdjGlue_germ, F.presheaf.germ_res_apply]; rfl
+
 theorem locallyConstantModuleSheafAdjunction_counit_app_top_const (X : TopCat.{u})
     (R : Type u) [Ring R] (F : X.Sheaf (ModuleCat.{u} R)) (s : F.presheaf.obj (op ⊤)) :
     ((locallyConstantModuleSheafAdjunction X R).counit.app F).hom.app (op ⊤)
@@ -852,14 +896,17 @@ theorem locallyConstantModuleSheaf_unit_app_isIso (X : TopCat.{u}) [ConnectedSpa
     rw [locallyConstantModuleSheafAdjunction_unit_app_apply]
     exact (t.comap ⟨fun y ↦ ⟨y, trivial⟩, Continuous.subtype_mk continuous_id _⟩
       ).apply_eq_of_preconnectedSpace x₀ x.1
+
 theorem locallyConstantModuleSheaf_unit_isIso (X : TopCat.{u}) [ConnectedSpace X]
     (R : Type u) [Ring R] : IsIso (locallyConstantModuleSheafAdjunction X R).unit :=
   @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ (locallyConstantModuleSheaf_unit_app_isIso X R)
+
 /-- On a connected space `X`, `locallyConstantModuleSheafFunctor X R` is fully faithful. -/
 def locallyConstantModuleSheafFunctorFullyFaithful (X : TopCat.{u}) [ConnectedSpace X]
     (R : Type u) [Ring R] : (locallyConstantModuleSheafFunctor X R).FullyFaithful :=
   have := locallyConstantModuleSheaf_unit_isIso X R
   (locallyConstantModuleSheafAdjunction X R).fullyFaithfulLOfIsIsoUnit
+
 /-- On a connected space `X`, global sections of `locallyConstantModuleSheaf X R M` are
 canonically isomorphic to `M`. -/
 def locallyConstantModuleSheafGlobalSectionsIso (X : TopCat.{u}) [ConnectedSpace X]
@@ -885,16 +932,19 @@ def locallyConstantModuleSheafLocallyConnectedEquiv (X : TopCat.{u}) [LocallyCon
   right_inv _ := funext fun c ↦ by obtain ⟨_, rfl⟩ := ConnectedComponents.surjective_coe c; rfl
   map_add' _ _ := funext fun c ↦ by obtain ⟨_, rfl⟩ := ConnectedComponents.surjective_coe c; rfl
   map_smul' _ _ := funext fun c ↦ by obtain ⟨_, rfl⟩ := ConnectedComponents.surjective_coe c; rfl
+
 @[simp] theorem locallyConstantModuleSheaf_locallyConnected_equiv_apply (X : TopCat.{u})
     [LocallyConnectedSpace X] (R : Type u) [Ring R] (M : ModuleCat.{u} R) (U : Opens X)
     (f : LocallyConstant U M) (x : U) :
     locallyConstantModuleSheafLocallyConnectedEquiv X R M U f (ConnectedComponents.mk x) =
       f x := by rfl
+
 @[simp] theorem locallyConstantModuleSheaf_locallyConnected_equiv_symm_apply (X : TopCat.{u})
     [LocallyConnectedSpace X] (R : Type u) [Ring R] (M : ModuleCat.{u} R) (U : Opens X)
     (g : ConnectedComponents U → M) (x : U) :
     (locallyConstantModuleSheafLocallyConnectedEquiv X R M U).symm g x =
       g (ConnectedComponents.mk x) := by rfl
+
 /-- `ModuleCat` isomorphism identifying `Γ(U, locallyConstantModuleSheaf X R M)` with
 `ConnectedComponents U → M` on a locally connected space `X`. -/
 def locallyConstantModuleSheafLocallyConnectedIso (X : TopCat.{u}) [LocallyConnectedSpace X]
@@ -902,6 +952,7 @@ def locallyConstantModuleSheafLocallyConnectedIso (X : TopCat.{u}) [LocallyConne
     (locallyConstantModuleSheaf X R M).presheaf.obj (op U) ≅
       ModuleCat.of R (ConnectedComponents U → M) :=
   (locallyConstantModuleSheafLocallyConnectedEquiv X R M U).toModuleIso
+
 /-- On a preconnected open `U ∋ x`, the germ map gives an explicit isomorphism
 `Γ(U, locallyConstantModuleSheaf X R M) ≅ (locallyConstantModuleSheaf X R M).presheaf.stalk x`. -/
 noncomputable def locallyConstantSheafConnectedOpenGermIso (X : TopCat.{u}) (R : Type u)
@@ -936,31 +987,40 @@ section at `e`. -/
 @[expose] def deckActionSectionOpen (e : E) : Opens (TopCat.of X) :=
   ⟨(hp.isLocalHomeomorph.localInverseAt e).source,
     (hp.isLocalHomeomorph.localInverseAt e).open_source⟩
+
 private abbrev DeckBaseOpen (e : E) :=
   (Opens.toTopCat (TopCat.of X)).obj (deckActionSectionOpen hp e)
+
 private abbrev deckImageOpen (e : E) (V : Opens (DeckBaseOpen hp e)) : Opens (TopCat.of X) :=
   (deckActionSectionOpen hp e).isOpenEmbedding.functor.obj V
+
 private abbrev DeckPre (e : E) (V : Opens (DeckBaseOpen hp e)) :=
   ↥(p ⁻¹' (deckImageOpen hp e V : Set X))
+
 private lemma deckOpen_le_sectionOpen (e : E) (V : Opens (DeckBaseOpen hp e)) :
     deckImageOpen hp e V ≤ deckActionSectionOpen hp e := by rintro _ ⟨v, _, rfl⟩; exact v.2
+
 private lemma deckLocalSection_mem {e : E} (V : Opens (DeckBaseOpen hp e)) (v : V) :
     hp.isLocalHomeomorph.localInverseAt e v.1.1 ∈ p ⁻¹' (deckImageOpen hp e V : Set X) := by
   rw [Set.mem_preimage, hp.isLocalHomeomorph.apply_localInverseAt_of_mem v.1.2]
   exact ⟨v.1, v.2, rfl⟩
+
 private def deckLocalSection {e : E} (V : Opens (DeckBaseOpen hp e)) : C(V, DeckPre hp e V) :=
   ⟨fun v ↦ ⟨hp.isLocalHomeomorph.localInverseAt e v.1.1, deckLocalSection_mem hp V v⟩,
     Continuous.subtype_mk ((hp.isLocalHomeomorph.localInverseAt e).continuousOn.comp_continuous
       (continuous_subtype_val.comp continuous_subtype_val) fun v ↦ v.1.2) _⟩
+
 private noncomputable def deckShift {e : E} {V : Opens (DeckBaseOpen hp e)}
     (y : DeckPre hp e V) : G :=
   hp.fiberEquivGroup
     ⟨hp.isLocalHomeomorph.localInverseAt e (p y.1),
       hp.isLocalHomeomorph.apply_localInverseAt_of_mem (deckOpen_le_sectionOpen hp e V y.2)⟩
     ⟨y.1, rfl⟩
+
 private lemma deckShift_smul {e : E} {V : Opens (DeckBaseOpen hp e)} (y : DeckPre hp e V) :
     deckShift hp y • hp.isLocalHomeomorph.localInverseAt e (p y.1) = y.1 :=
   hp.fiberEquivGroup_smul_self _
+
 private lemma deckShift_smul_arg {e : E} {V : Opens (DeckBaseOpen hp e)} (g : G)
     (y : DeckPre hp e V) :
     deckShift hp ⟨g • y.1, by rw [Set.mem_preimage, hp.map_smul]; exact y.2⟩ =
@@ -968,6 +1028,7 @@ private lemma deckShift_smul_arg {e : E} {V : Opens (DeckBaseOpen hp e)} (g : G)
   refine (hp.fiberEquivGroup_eq_iff _ _ _).mpr ?_
   change g • y.1 = (g * deckShift hp y) • hp.isLocalHomeomorph.localInverseAt e (p (g • y.1))
   rw [hp.map_smul, mul_smul, deckShift_smul]
+
 private lemma isLocallyConstant_deckShift {e : E} (V : Opens (DeckBaseOpen hp e)) :
     IsLocallyConstant (deckShift hp (e := e) (V := V)) := by
   refine (IsLocallyConstant.iff_exists_open _).mpr fun y₀ ↦ ?_
@@ -988,6 +1049,7 @@ private lemma isLocallyConstant_deckShift {e : E} (V : Opens (DeckBaseOpen hp e)
     change (deckShift hp y * (deckShift hp y₀)⁻¹) •
       (deckShift hp y₀ • hp.isLocalHomeomorph.localInverseAt e (p y.1)) = y.1
     rw [← mul_smul, inv_mul_cancel_right, deckShift_smul]
+
 private lemma mem_preimage_openImage_mem {e : E} {V : Opens (DeckBaseOpen hp e)}
     {y : DeckPre hp e V} :
     (⟨p y.1, deckOpen_le_sectionOpen hp e V y.2⟩ : deckActionSectionOpen hp e) ∈ V := by
@@ -1010,6 +1072,7 @@ include hp ρ
   add_mem' {f₁ f₂} h₁ h₂ g y := (congrArg₂ (· + ·) (h₁ g y) (h₂ g y)).trans (map_add _ _ _).symm
   zero_mem' g _ := (map_zero (ρ g)).symm
   smul_mem' r {_} hf g y := (congrArg (r • ·) (hf g y)).trans (map_smul (ρ g) r _).symm
+
 /-- The presheaf on `TopCat.of X` whose sections over `U` are `G`-equivariant locally constant
 `M`-valued functions on `p ⁻¹' U`. -/
 @[expose] def deckAssociatedPresheaf : (TopCat.of X).Presheaf (ModuleCat.{u} R) where
@@ -1020,9 +1083,11 @@ include hp ρ
       map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   map_id _ := by ext; rfl
   map_comp _ _ := by ext; rfl
+
 theorem deckAssociatedPresheaf_obj (U : (Opens (TopCat.of X))ᵒᵖ) :
     (deckAssociatedPresheaf hp ρ).obj U =
       ModuleCat.of R (deckActionEquivariantSubmodule hp ρ U.unop) := rfl
+
 @[simp] theorem deckAssociatedPresheaf_map_apply {U V : (Opens (TopCat.of X))ᵒᵖ} (i : U ⟶ V)
     (f : deckActionEquivariantSubmodule hp ρ U.unop) (y : ↥(p ⁻¹' (V.unop : Set X))) :
     ((deckAssociatedPresheaf hp ρ).map i f).1 y = f.1 ⟨y.1, i.unop.le y.2⟩ := rfl
@@ -1064,6 +1129,7 @@ theorem isSheaf_deckAssociatedPresheaf : (deckAssociatedPresheaf hp ρ).IsSheaf 
 quotient covering `hp : IsQuotientCoveringMap p G`. -/
 @[expose] def deckAssociatedSheaf : (TopCat.of X).Sheaf (ModuleCat.{u} R) :=
   ⟨deckAssociatedPresheaf hp ρ, isSheaf_deckAssociatedPresheaf hp ρ⟩
+
 theorem deckAssociatedSheaf_presheaf :
     (deckAssociatedSheaf hp ρ).presheaf = deckAssociatedPresheaf hp ρ := rfl
 
@@ -1105,6 +1171,7 @@ def deckAssociatedSheafLocalTriv (e : E) :
     (fun V ↦ (deckLocalTrivSectionEquiv hp ρ e V.unop).toModuleIso)
     fun {_ _} _ ↦ ModuleCat.hom_ext <| LinearMap.ext fun _ ↦ LocallyConstant.ext fun _ ↦ by
       rw [Topology.IsOpenEmbedding.sheafPullback_obj_obj_map]; exact rfl)
+
 /-- Every sheaf associated to a deck-group representation on a quotient covering is locally
 constant: `IsLocallyConstantModuleSheaf (deckAssociatedSheaf hp ρ)`. -/
 theorem isLocallyConstant_deckAssociatedSheaf :
@@ -1112,12 +1179,14 @@ theorem isLocallyConstant_deckAssociatedSheaf :
   obtain ⟨e, rfl⟩ := hp.surjective x
   exact ⟨deckActionSectionOpen hp e, hp.isLocalHomeomorph.apply_self_mem_localInverseAt_source,
     ModuleCat.of R M, ⟨deckAssociatedSheafLocalTriv hp ρ e⟩⟩
+
 /-- Choosing a lift `e : E` over `p e : X` identifies `(deckAssociatedSheaf hp ρ)_x` with
 `ModuleCat.of R M`. -/
 def deckAssociatedSheafStalkIso (e : E) :
     (deckAssociatedSheaf hp ρ).presheaf.stalk (p e) ≅ ModuleCat.of R M :=
   IsLocallyConstantModuleSheaf.stalkIsoOfTrivialization
     hp.isLocalHomeomorph.apply_self_mem_localInverseAt_source (deckAssociatedSheafLocalTriv hp ρ e)
+
 @[simp] theorem deckAssociatedSheaf_stalk_iso_hom_germ (e : E) (W : Opens (TopCat.of X))
     (hW : p e ∈ W) (f : deckActionEquivariantSubmodule hp ρ W) :
     (deckAssociatedSheafStalkIso hp ρ e).hom
@@ -1145,11 +1214,13 @@ def deckAssociatedSheafStalkIso (e : E) :
   refine hval.trans ?_; dsimp only [e', deckAssociatedSheafLocalTriv]
   change f.1 ⟨hp.isLocalHomeomorph.localInverseAt e (p e), _⟩ = f.1 ⟨e, hW⟩
   exact congrArg f.1 (Subtype.ext hp.isLocalHomeomorph.localInverseAt_apply_self)
+
 omit hp ρ in
 @[reassoc] private lemma germ_eqToIso_stalk {C : Type*} [Category.{u} C] [HasColimits C]
     {X : TopCat.{u}} (F : X.Presheaf C) {x y : X} (h : x = y) (W : Opens X) (hx : x ∈ W)
     (hy : y ∈ W) : F.germ W x hx ≫ (eqToIso (congrArg F.stalk h)).hom = F.germ W y hy := by
   cases h; simp
+
 /-- Changing the lift from `e` to `g • e` twists `deckAssociatedSheafStalkIso` by `ρ g`. -/
 theorem deckAssociatedSheaf_stalk_iso_smul (e : E) (g : G) :
     (eqToIso (congrArg (deckAssociatedSheaf hp ρ).presheaf.stalk (hp.map_smul g))).hom ≫
@@ -1162,6 +1233,7 @@ theorem deckAssociatedSheaf_stalk_iso_smul (e : E) (g : G) :
   exact (congrArg (ρ g) (deckAssociatedSheaf_stalk_iso_hom_germ hp ρ e W heW f)).trans
     ((f.2 g ⟨e, heW⟩).symm.trans
       (deckAssociatedSheaf_stalk_iso_hom_germ hp ρ (g • e) W hW f).symm)
+
 omit [Group G] [MulAction G E] hp ρ in
 private theorem preconnected_preimage_top [PreconnectedSpace E] :
     PreconnectedSpace ↥(p ⁻¹' ((⊤ : Opens (TopCat.of X)) : Set X)) := by
@@ -1242,6 +1314,7 @@ def deckActionGlobalSectionsFixedPointsEquiv [PreconnectedSpace E] [Nonempty E]
     (deckAssociatedSheaf hp ρ).presheaf.obj (op ⊤) ≃ₗ[R] ρ.invariants :=
   (deckActionGlobalSectionsFixedSubmoduleEquiv hp ρ).trans
     (LinearEquiv.ofEq _ _ (SetLike.ext fun _ ↦ (Representation.mem_invariants ρ _).symm))
+
 /-- `ModuleCat` isomorphism identifying global sections `(deckAssociatedSheaf hp ρ)(⊤)`
 over a connected (or preconnected nonempty) cover with `ρ.invariants`. -/
 def deckActionGlobalSectionsFixedPoints [PreconnectedSpace E] [Nonempty E]
@@ -1249,12 +1322,14 @@ def deckActionGlobalSectionsFixedPoints [PreconnectedSpace E] [Nonempty E]
     (ρ : Representation R G M) :
     (deckAssociatedSheaf hp ρ).presheaf.obj (op ⊤) ≅ ModuleCat.of R ρ.invariants :=
   (deckActionGlobalSectionsFixedPointsEquiv hp ρ).toModuleIso
+
 theorem deckAction_globalSections_fixedPoints_hom_apply_coe [PreconnectedSpace E]
     [Nonempty E] {R : Type u} [CommRing R] {M : Type u} [AddCommGroup M] [Module R M]
     (ρ : Representation R G M) (f : deckActionEquivariantSubmodule hp ρ ⊤) (e : E) :
     ((deckActionGlobalSectionsFixedPoints hp ρ).hom f : M) = f.1 ⟨e, trivial⟩ := by
   have _ := preconnected_preimage_top (p := p)
   exact f.1.apply_eq_of_preconnectedSpace ⟨Classical.arbitrary E, trivial⟩ ⟨e, trivial⟩
+
 theorem deckAction_globalSections_fixedPoints_inv_apply [PreconnectedSpace E]
     [Nonempty E] {R : Type u} [CommRing R] {M : Type u} [AddCommGroup M] [Module R M]
     (ρ : Representation R G M) (m : ρ.invariants)
@@ -1274,11 +1349,13 @@ def deckAssociatedSheafMap {R : Type u} [Ring R] {M N : Type u} [AddCommGroup M]
           map_smul' := fun _ _ ↦ Subtype.ext (LocallyConstant.ext fun _ ↦
             map_smul φ.toLinearMap _ _) }
       naturality := fun {_ _} _ ↦ by ext; rfl }
+
 @[simp] theorem deckAssociatedSheafMap_id {R : Type u} [Ring R] {M : Type u} [AddCommGroup M]
     [Module R M] (ρ : Representation R G M) :
     deckAssociatedSheafMap hp (Representation.IntertwiningMap.id ρ) =
       𝟙 (deckAssociatedSheaf hp ρ) := by
   ext U f; exact Subtype.ext (LocallyConstant.ext fun _ ↦ rfl)
+
 @[simp] theorem deckAssociatedSheafMap_comp {R : Type u} [Ring R] {M N P : Type u}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P]
     {ρ : Representation R G M} {σ : Representation R G N} {τ : Representation R G P}
@@ -1286,6 +1363,7 @@ def deckAssociatedSheafMap {R : Type u} [Ring R] {M N : Type u} [AddCommGroup M]
     deckAssociatedSheafMap hp (ψ.comp φ) =
       deckAssociatedSheafMap hp φ ≫ deckAssociatedSheafMap hp ψ := by
   ext U f; exact Subtype.ext (LocallyConstant.ext fun _ ↦ rfl)
+
 /-- Compatibility of `deckActionGlobalSectionsFixedPoints` with equivariant linear maps. -/
 theorem deckAction_globalSections_fixedPoints_naturality [PreconnectedSpace E] [Nonempty E]
     {R : Type u} [CommRing R] {M N : Type u} [AddCommGroup M] [Module R M]
@@ -1328,6 +1406,7 @@ private noncomputable def deckWitnessSignRep : Representation ℤ ℤˣ ℤ wher
   map_one' := by ext; simp
   map_mul' u v := LinearMap.ext fun m ↦ by
     change ((u * v : ℤˣ) : ℤ) • m = (u : ℤ) • ((v : ℤ) • m); rw [Units.val_mul, mul_smul]
+
 private def deckWitnessReflRep : Representation ℤ ℤˣ (ℤ × ℤ) where
   toFun u := if u = 1 then 1 else
     { toFun := fun p ↦ (p.2, p.1), map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }

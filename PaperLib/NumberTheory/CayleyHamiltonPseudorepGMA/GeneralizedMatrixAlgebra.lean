@@ -618,23 +618,33 @@ theorem blockMul_apply {i j k : Fin r} (X : Matrix (Fin (d i)) (Fin (d j)) (S.mo
     blockMul X Y a c = ∑ b : Fin (d j), S.mul (X a b) (Y b c) := by rfl
 
 instance instZero : Zero S.BlockMatrix := ⟨⟨fun _ _ ↦ 0⟩⟩
+
 instance instAdd : Add S.BlockMatrix := ⟨fun x y ↦ ⟨fun i j ↦ x.entry i j + y.entry i j⟩⟩
+
 instance instNeg : Neg S.BlockMatrix := ⟨fun x ↦ ⟨fun i j ↦ -x.entry i j⟩⟩
+
 instance instSub : Sub S.BlockMatrix := ⟨fun x y ↦ ⟨fun i j ↦ x.entry i j - y.entry i j⟩⟩
+
 instance instSMul : SMul A S.BlockMatrix := ⟨fun a x ↦ ⟨fun i j ↦ a • x.entry i j⟩⟩
+
 instance instOne : One S.BlockMatrix :=
   ⟨⟨fun i j ↦ if h : i = j then
     h ▸ Matrix.diagonal (fun _ : Fin (d i) ↦ (S.diagEquiv i).symm 1) else 0⟩⟩
+
 instance instMul : Mul S.BlockMatrix :=
   ⟨fun x y ↦ ⟨fun i k ↦ ∑ j : Fin r, blockMul (x.entry i j) (y.entry j k)⟩⟩
 
 @[simp, grind =] theorem zero_entry (i j : Fin r) : (0 : S.BlockMatrix).entry i j = 0 := by rfl
+
 @[simp, grind =] theorem add_entry (x y : S.BlockMatrix) (i j : Fin r) :
     (x + y).entry i j = x.entry i j + y.entry i j := by rfl
+
 @[simp, grind =] theorem neg_entry (x : S.BlockMatrix) (i j : Fin r) :
     (-x).entry i j = -x.entry i j := by rfl
+
 @[simp, grind =] theorem sub_entry (x y : S.BlockMatrix) (i j : Fin r) :
     (x - y).entry i j = x.entry i j - y.entry i j := by rfl
+
 @[simp, grind =] theorem smul_entry (a : A) (x : S.BlockMatrix) (i j : Fin r) :
     (a • x).entry i j = a • x.entry i j := by rfl
 

@@ -37,27 +37,34 @@ local notation "Euc(" n ")" => EuclideanSpace ℝ (Fin n)
 
 private lemma cont_ofLp {d : ℕ} (i : Fin d) : Continuous fun v : Euc(d) ↦ v.ofLp i :=
   (EuclideanSpace.proj i : Euc(d) →L[ℝ] ℝ).continuous
+
 private lemma eq_sum_single {α : Type*} {d : ℕ} (f : α → Euc(d)) :
     f = fun x ↦ ∑ i : Fin d, (f x).ofLp i • EuclideanSpace.single i (1 : ℝ) := by
   ext x j; simp [EuclideanSpace.single, Pi.single_apply]
+
 private lemma norm_sq_eq_sum_sq {d : ℕ} (v : Euc(d)) : ‖v‖ ^ 2 = ∑ i : Fin d, (v.ofLp i) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]; exact sum_congr rfl fun _ _ ↦ by simp [sq_abs]
+
 private lemma memLp_ofLp {α : Type*} [MeasurableSpace α] {μ : Measure α} {d : ℕ}
     {f : α → Euc(d)} (hf : MemLp f 2 μ) (i : Fin d) : MemLp (fun x ↦ (f x).ofLp i) 2 μ :=
   (EuclideanSpace.proj i : Euc(d) →L[ℝ] ℝ).comp_memLp' hf
+
 private lemma sqrt_pow_eq {x : ℝ} (hx : 0 ≤ x) : ∀ n : ℕ, Real.sqrt (x ^ n) = (Real.sqrt x) ^ n
   | 0 => by simp | m + 1 => by rw [pow_succ, Real.sqrt_mul (pow_nonneg hx m), sqrt_pow_eq hx m,
     pow_succ]
+
 private lemma sum_int_le {α ι : Type*} [Fintype ι] [MeasurableSpace α] {μ : Measure α}
     {f : ι → α → ℝ} {w : α → ℝ} {C : ℝ} (hf : ∀ i, Integrable (f i) μ) (hw : Integrable w μ)
     (hle : ∀ x, ∑ i : ι, f i x ≤ C * w x) : ∑ i : ι, ∫ x, f i x ∂μ ≤ C * ∫ x, w x ∂μ := by
   rw [← integral_finsetSum univ fun i _ ↦ hf i, ← integral_const_mul]
   exact integral_mono_ae (integrable_finsetSum univ fun i _ ↦ hf i) (hw.const_mul C)
     (.of_forall hle)
+
 private lemma tendsto_eLp_le {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     {μ : Measure α} {f : ℕ → α → E} {u : ℕ → ℝ≥0∞} (hu : Tendsto u atTop (𝓝 0))
     (hle : ∀ m, eLpNorm (f m) 2 μ ≤ u m) : Tendsto (fun m ↦ eLpNorm (f m) 2 μ) atTop (𝓝 0) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hu (fun _ ↦ zero_le) hle
+
 private lemma ae_int_cont {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
     {P : Measure Ω} [IsProbabilityMeasure P] {H : ℝ≥0 → Ω → ℝ} (hH : BrownianIntegrable ℱ P H) :
     ∀ᵐ ω ∂P, (∀ T : ℝ≥0, IntegrableOn (fun s ↦ H s ω) (Ioc 0 T) nnvolume) ∧
@@ -68,6 +75,7 @@ private lemma ae_int_cont {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtrat
     ∀ᵐ ω ∂P, IntegrableOn (fun s ↦ H s ω) (Ioc 0 (n : ℝ≥0)) nnvolume)] with ω hω
   have hint (T : ℝ≥0) := let ⟨n, hn⟩ := exists_nat_ge T; (hω n).mono_set (Ioc_subset_Ioc_right hn)
   exact ⟨hint, continuous_integral_Ioc_of_forall_integrable hint⟩
+
 private lemma memLp_int_Ioc_le {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
     {P : Measure Ω} [IsProbabilityMeasure P] {H : ℝ≥0 → Ω → ℝ} (hH : BrownianIntegrable ℱ P H)
     (t : ℝ≥0) : MemLp (fun ω ↦ ∫ s in Ioc 0 t, H s ω ∂nnvolume) 2 P ∧
@@ -95,6 +103,7 @@ private lemma memLp_int_Ioc_le {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Fi
     (integral_mono_ae hsq (hsq_i.const_mul _) hae).trans_eq ?_⟩
   rw [integral_const_mul]; simp only [← timeMeasure_eq_nnvolume_restrict]
   rw [integral_prod_symm _ hsq_p]
+
 private lemma ito_sub {κ Ω : Type*} [Fintype κ] {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
     {B : κ → ℝ≥0 → Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P]
     {hB : ∀ k : κ, IsFilteredPreBrownianReal ℱ (B k) P} {X Y : ℝ≥0 → Ω → ℝ} {X₀ Y₀ : Ω → ℝ}
@@ -133,12 +142,16 @@ variable (hB : ∀ k : κ, IsFilteredPreBrownianReal ℱ (B k) P) (b : Euc(d) �
 private def picardNext (X : ℝ≥0 → Ω → Euc(d)) (t : ℝ≥0) (ω : Ω) : Euc(d) :=
   WithLp.toLp 2 fun i ↦ (ξ₀ ω).ofLp i + (∫ s in Ioc 0 t, (b (X s ω)).ofLp i ∂nnvolume) +
     ∑ k : κ, (hB k).itoIntegral (fun s ω' ↦ σ (X s ω') i k) t ω
+
 private def picardIter : ℕ → ℝ≥0 → Ω → Euc(d)
   | 0 => fun _ ω ↦ ξ₀ ω | n + 1 => picardNext hB b σ ξ₀ (picardIter n)
+
 private def picardDiff (n : ℕ) (t : ℝ≥0) (ω : Ω) : Euc(d) :=
   picardIter hB b σ ξ₀ (n + 1) t ω - picardIter hB b σ ξ₀ n t ω
+
 private def picardLimit (t : ℝ≥0) (ω : Ω) : Euc(d) :=
   WithLp.toLp 2 fun i ↦ limUnder atTop fun n ↦ (picardIter hB b σ ξ₀ n t ω).ofLp i
+
 private lemma iter_eq_sum (m : ℕ) (t : ℝ≥0) (ω : Ω) :
     picardIter hB b σ ξ₀ m t ω = ξ₀ ω + ∑ n ∈ range m, picardDiff hB b σ ξ₀ n t ω := by
   induction m with
@@ -147,11 +160,13 @@ private lemma iter_eq_sum (m : ℕ) (t : ℝ≥0) (ω : Ω) :
 end Ops
 private def coordSupSq (Z : ℝ≥0 → Ω → Euc(d)) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∑ i : Fin d, (sSup ((fun s ↦ |(Z s ω).ofLp i|) '' Icc 0 t)) ^ 2
+
 private lemma norm_sq_le_supSq {Z : ℝ≥0 → Ω → Euc(d)} {t s : ℝ≥0} {ω : Ω}
     (hcont : Continuous (fun u ↦ Z u ω)) (hs : s ∈ Icc 0 t) : ‖Z s ω‖ ^ 2 ≤ coordSupSq Z t ω := by
   rw [norm_sq_eq_sum_sq]; refine sum_le_sum fun i _ ↦ ?_; rw [← sq_abs ((Z s ω).ofLp i)]
   exact pow_le_pow_left₀ (abs_nonneg _)
     (le_csSup (isCompact_Icc.image ((cont_ofLp i).comp hcont).abs).bddAbove ⟨s, hs, rfl⟩) 2
+
 private lemma bi_comp_gp [IsProbabilityMeasure P] {X : ℝ≥0 → Ω → Euc(d)} (hX : GoodProcess ℱ P X)
     {g : Euc(d) → ℝ} {L : ℝ} (hg : ∀ x y, |g x - g y| ≤ L * ‖x - y‖) :
     BrownianIntegrable ℱ P (fun t ω ↦ g (X t ω)) := by
@@ -215,6 +230,7 @@ private lemma ito_picardNext {X : ℝ≥0 → Ω → Euc(d)} (hX : GoodProcess �
     fun t ↦ ((memLp_ofLp hξ₀_lp i).add (memLp_int_Ioc_le hbi_b t).1).add
       (memLp_finsetSum univ fun k _ ↦ (hB k).memLp_itoIntegral (hB_cont k) (hbi_σ k) t),
     hbi_b, hbi_σ, fun _ ↦ EventuallyEq.rfl⟩
+
 private lemma gp_iter (n : ℕ) : GoodProcess ℱ P (picardIter hB b σ ξ₀ n) := by
   induction n with
   | zero => exact ⟨StronglyAdapted.isStronglyPredictable_of_continuous
@@ -240,6 +256,7 @@ private lemma gp_iter (n : ℕ) : GoodProcess ℱ P (picardIter hB b σ ξ₀ n)
       simp_rw [norm_sq_eq_sum_sq]; exact (integral_finsetSum univ fun i _ ↦
         ((hp i).memLp_X t).integrable_sq).trans_le
           (sum_le_sum fun i _ ↦ (hp i).integral_sq_le_of_le hB_cont ht)
+
 private lemma diff_fac_bound (T : ℝ≥0) : ∃ C_T K_T : ℝ, 0 ≤ C_T ∧ 0 ≤ K_T ∧ ∀ n : ℕ, ∀ t ≤ T,
       (∀ i : Fin d, MemLp (fun ω ↦
         sSup ((fun s ↦ |(picardDiff hB b σ ξ₀ n s ω).ofLp i|) '' Icc 0 t)) 2 P) ∧
@@ -339,6 +356,7 @@ private lemma diff_fac_bound (T : ℝ≥0) : ∃ C_T K_T : ℝ, 0 ≤ C_T ∧ 0 
     have hm1 : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
     have hmf : (m.factorial : ℝ) ≠ 0 := by positivity
     field_simp
+
 private lemma ae_unif_iter (T : ℝ≥0) : ∀ᵐ ω ∂P, TendstoUniformlyOn (fun m t ↦
     picardIter hB b σ ξ₀ m t ω) (fun t ↦ picardLimit hB b σ ξ₀ t ω) atTop (Icc 0 T) := by
   let X := picardIter hB b σ ξ₀; let Δ := picardDiff hB b σ ξ₀
@@ -384,6 +402,7 @@ private lemma ae_unif_iter (T : ℝ≥0) : ∀ᵐ ω ∂P, TendstoUniformlyOn (f
     (congrArg (fun v : Euc(d) ↦ v.ofLp i) (iter_eq_sum hB b σ ξ₀ m t ω)).symm] at htu
   exact htu.congr_right fun t ht ↦ by ext i; exact (((cont_ofLp i).tendsto _).comp
     (htu.tendsto_at ht)).limUnder_eq.symm
+
 private lemma picardLimit_props : GoodProcess ℱ P (picardLimit hB b σ ξ₀) ∧
     (∀ t : ℝ≥0, Tendsto (fun m ↦ eLpNorm (fun ω ↦ picardIter hB b σ ξ₀ m t ω -
       picardLimit hB b σ ξ₀ t ω) 2 P) atTop (𝓝 0)) ∧

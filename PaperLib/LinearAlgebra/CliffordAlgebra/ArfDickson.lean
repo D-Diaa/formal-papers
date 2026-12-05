@@ -53,8 +53,10 @@ variable {R M : Type*} [CommRing R] [CharP R 2] [AddCommGroup M] [Module R M]
 
 private lemma char2_two_zero {A : Type*} [Ring A] [Algebra R A] : (2 : A) = 0 := by
   rw [← map_ofNat (algebraMap R A) 2, CharTwo.two_eq_zero, map_zero]
+
 private lemma char2_neg_eq {A : Type*} [Ring A] [Algebra R A] (x : A) : -x = x :=
   neg_eq_iff_add_eq_zero.mpr (by rw [← two_mul, char2_two_zero (R := R), zero_mul])
+
 private lemma char2_sub_eq_add {A : Type*} [Ring A] [Algebra R A] (x y : A) : x - y = x + y := by
   rw [sub_eq_add_neg, char2_neg_eq (R := R)]
 

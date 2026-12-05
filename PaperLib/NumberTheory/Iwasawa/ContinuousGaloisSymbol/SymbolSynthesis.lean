@@ -97,12 +97,14 @@ def tateGaloisSymbol (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (m : F)) :
     (kummerCupSymbHom F m hm (MuTensorTwo F m) (muTensorTwoPairing F m) muTensorTwoPairing_smul)
     fun _ _ hab ↦ kummerCupSymb_eq_zero_of_add_eq_one F m hm (MuTensorTwo F m)
       (muTensorTwoPairing F m) muTensorTwoPairing_smul hab
+
 /-- On `{a, b}`, `tateGaloisSymbol` evaluates to `(a, b)_{F, m}` in `H²(G_F, μ_m^{⊗2})`. -/
 @[simp] theorem tateGaloisSymbol_milnorSymb (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (m : F))
     (a b : Fˣ) :
     tateGaloisSymbol F m hm (milnorSymb F a b) =
       kummerCupSymb F m hm (MuTensorTwo F m) (muTensorTwoPairing F m) muTensorTwoPairing_smul
         a b := rfl
+
 /-- Explicit `(1, 1)` cup-product evaluation of `tateGaloisSymbol` on `milnorSymb F a b`. -/
 theorem tateGaloisSymbol_milnorSymb_eq_explicitCup11 (F : Type u) [Field F] (m : ℕ)
     (hm : IsUnit (m : F)) (a b : Fˣ) :
@@ -113,11 +115,13 @@ theorem tateGaloisSymbol_milnorSymb_eq_explicitCup11 (F : Type u) [Field F] (m :
         (TauCeti.kummerMap F m hm a).toAdd (TauCeti.kummerMap F m hm b).toAdd :=
   kummerCupSymb_eq_explicitCup11 F m hm (MuTensorTwo F m) (muTensorTwoPairing F m)
     muTensorTwoPairing_smul a b
+
 /-- Every cohomology class in `H²(G_F, μ_m^{⊗2})` is annihilated by `m`. -/
 @[simp] theorem nsmul_H2_muTensorTwo_eq_zero (F : Type u) [Field F] (m : ℕ)
     (c : TauCeti.ContCohomology.H2 (TauCeti.AbsoluteGaloisGroup F) (MuTensorTwo F m)) :
     m • c = 0 :=
   TauCeti.ContCohomology.nsmul_H2_eq_zero (nsmul_muTensorTwo_eq_zero m) c
+
 /-- Scoped `ZMod m`-module structure on `H²(G_F, μ_m^{⊗2})` induced by `m`-torsion annihilation. -/
 scoped instance instModuleZModH2MuTensorTwo (F : Type u) [Field F] (m : ℕ) :
     Module (ZMod m)
@@ -135,10 +139,12 @@ theorem tateGaloisSymbol_nsmul_self (F : Type u) [Field F] (m : ℕ) (hm : IsUni
         muTensorTwoPairing_smul a b]
   · intro x y hx hy
     rw [smul_add, map_add, hx, hy, add_zero]
+
 /-- Left `m`-th power annihilation of `tateGaloisSymbol`: `{a ^ m, b}` maps to `0`. -/
 theorem tateGaloisSymbol_pow_self_left (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (m : F))
     (a b : Fˣ) : tateGaloisSymbol F m hm (milnorSymb F (a ^ m) b) = 0 := by
   rw [milnorSymb_pow_left, tateGaloisSymbol_nsmul_self]
+
 /-- Right `m`-th power annihilation of `tateGaloisSymbol`: `{a, b ^ m}` maps to `0`. -/
 theorem tateGaloisSymbol_pow_self_right (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (m : F))
     (a b : Fˣ) : tateGaloisSymbol F m hm (milnorSymb F a (b ^ m)) = 0 := by
@@ -156,12 +162,14 @@ def tateGaloisSymbolMod (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (m : F)) :
     (fun _ _ hab ↦ kummerCupSymb_eq_zero_of_add_eq_one F m hm (MuTensorTwo F m)
       (muTensorTwoPairing F m) muTensorTwoPairing_smul hab)
     (nsmul_H2_muTensorTwo_eq_zero F m)
+
 /-- On `{a, b}_m`, `tateGaloisSymbolMod F m hm` evaluates to `(a, b)_{F, m}`. -/
 @[simp] theorem tateGaloisSymbolMod_milnorSymbMod (F : Type u) [Field F] (m : ℕ)
     (hm : IsUnit (m : F)) (a b : Fˣ) :
     tateGaloisSymbolMod F m hm (milnorSymbMod F m a b) =
       kummerCupSymb F m hm (MuTensorTwo F m) (muTensorTwoPairing F m) muTensorTwoPairing_smul
         a b := rfl
+
 /-- Pointwise factorization of `tateGaloisSymbol` through `milnorK2ToMod F m`. -/
 @[simp] theorem tateGaloisSymbolMod_milnorK2ToMod (F : Type u) [Field F] (m : ℕ)
     (hm : IsUnit (m : F)) (z : MilnorK2 F) :
@@ -172,6 +180,7 @@ theorem tateGaloisSymbolMod_comp_milnorK2ToMod (F : Type u) [Field F] (m : ℕ)
     (hm : IsUnit (m : F)) :
     (tateGaloisSymbolMod F m hm).comp (milnorK2ToMod F m) = tateGaloisSymbol F m hm :=
   MilnorK2.hom_ext.mpr fun _ _ ↦ rfl
+
 /-- Uniqueness of `tateGaloisSymbol` from its values on Milnor symbols `{a, b}`. -/
 theorem tateGaloisSymbol_unique {F : Type u} [Field F] {m : ℕ} (hm : IsUnit (m : F))
     (f : MilnorK2 F →+
@@ -200,9 +209,11 @@ def tateGaloisSymbolModLinear (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (m :
     MilnorK2Mod F m →ₗ[ZMod m]
       TauCeti.ContCohomology.H2 (TauCeti.AbsoluteGaloisGroup F) (MuTensorTwo F m) :=
   (tateGaloisSymbolMod F m hm).toZModLinearMap m
+
 @[simp] theorem tateGaloisSymbolModLinear_apply (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (m : F))
     (x : MilnorK2Mod F m) :
     tateGaloisSymbolModLinear F m hm x = tateGaloisSymbolMod F m hm x := rfl
+
 /-- Evaluation of `tateGaloisSymbolModLinear` on `milnorSymbMod F m a b`. -/
 theorem tateGaloisSymbolModLinear_milnorSymbMod (F : Type u) [Field F] (m : ℕ)
     (hm : IsUnit (m : F)) (a b : Fˣ) :
@@ -225,15 +236,18 @@ def tateGaloisSymbolPrimePowLinear (F : Type u) [Field F] (ℓ n : ℕ) (hℓ : 
     MilnorK2Mod F (ℓ ^ n) →ₗ[ZMod (ℓ ^ n)]
       TauCeti.ContCohomology.H2 (TauCeti.AbsoluteGaloisGroup F) (MuTensorTwo F (ℓ ^ n)) :=
   tateGaloisSymbolModLinear F (ℓ ^ n) (isUnit_natCast_pow_of_isUnit hℓ n)
+
 @[simp] theorem tateGaloisSymbolPrimePow_milnorK2ToMod (F : Type u) [Field F] (ℓ n : ℕ)
     (hℓ : IsUnit (ℓ : F)) (z : MilnorK2 F) :
     tateGaloisSymbolPrimePow F ℓ n hℓ (milnorK2ToMod F (ℓ ^ n) z) =
       tateGaloisSymbol F (ℓ ^ n) (isUnit_natCast_pow_of_isUnit hℓ n) z := rfl
+
 @[simp] theorem tateGaloisSymbolPrimePow_milnorSymbMod (F : Type u) [Field F] (ℓ n : ℕ)
     (hℓ : IsUnit (ℓ : F)) (a b : Fˣ) :
     tateGaloisSymbolPrimePow F ℓ n hℓ (milnorSymbMod F (ℓ ^ n) a b) =
       kummerCupSymb F (ℓ ^ n) (isUnit_natCast_pow_of_isUnit hℓ n) (MuTensorTwo F (ℓ ^ n))
         (muTensorTwoPairing F (ℓ ^ n)) muTensorTwoPairing_smul a b := rfl
+
 /-- At level `n = 0` (`ℓ ^ 0 = 1`), `tateGaloisSymbolPrimePow F ℓ 0 hℓ` vanishes identically. -/
 theorem tateGaloisSymbolPrimePow_zero (F : Type u) [Field F] (ℓ : ℕ) (hℓ : IsUnit (ℓ : F))
     (x : MilnorK2Mod F (ℓ ^ 0)) : tateGaloisSymbolPrimePow F ℓ 0 hℓ x = 0 := by
@@ -271,12 +285,14 @@ theorem tateGaloisSymbolMod_normUnits_eq_zero {F : Type u} [Field F] (m : ℕ) (
     tateGaloisSymbolMod F m hm (milnorSymbMod F m a (TauCeti.Algebra.normUnits F c)) = 0 := by
   rw [← milnorK2ToMod_milnorSymb, tateGaloisSymbolMod_milnorK2ToMod]
   exact tateGaloisSymbol_normUnits_eq_zero m hm σ hβ c
+
 /-- At odd exponents `m`, `tateGaloisSymbol F m hm` annihilates every diagonal symbol `{a, a}`. -/
 theorem tateGaloisSymbol_self_eq_zero_of_odd {F : Type u} [Field F] {m : ℕ} (hm : IsUnit (m : F))
     (hodd : Odd m) (a : Fˣ) : tateGaloisSymbol F m hm (milnorSymb F a a) = 0 := by
   rw [tateGaloisSymbol_milnorSymb]
   exact kummerCupSymb_self_eq_zero_of_odd F m hm (MuTensorTwo F m) (muTensorTwoPairing F m)
     muTensorTwoPairing_smul hodd a
+
 /-- At odd exponents `m`, `tateGaloisSymbolMod F m hm` annihilates every diagonal `{a, a}_m`. -/
 theorem tateGaloisSymbolMod_self_eq_zero_of_odd {F : Type u} [Field F] {m : ℕ}
     (hm : IsUnit (m : F)) (hodd : Odd m) (a : Fˣ) :
@@ -293,6 +309,7 @@ section TowerCoherenceAndPadicChern
 theorem isUnit_of_dvd_natCast {F : Type u} [Field F] {d m : ℕ} (h : d ∣ m) (hm : IsUnit (m : F)) :
     IsUnit (d : F) :=
   isUnit_of_dvd_unit (Nat.cast_dvd_cast h) hm
+
 private theorem cgs_kummerCupSymb_eq_towerLevel (F : Type u) [Field F] (m : ℕ)
     (hm : IsUnit (m : F))
     (P : Type v) [AddCommGroup P] [TopologicalSpace P] [DiscreteTopology P]
@@ -348,12 +365,14 @@ theorem explicitCoeff2_tateGaloisSymbolMod_of_dvd (F : Type u) [Field F] {d m : 
   rw [tateGaloisSymbolMod_milnorK2ToMod, milnorK2ModTransition_milnorK2ToMod,
     tateGaloisSymbolMod_milnorK2ToMod]
   exact explicitCoeff2_tateGaloisSymbol_of_dvd F h hm hd z
+
 /-- Bundled `G_F`-equivariant single-step transition
 $\mu_{\ell^{n+1}}^{\otimes 2} \to \mu_{\ell^n}^{\otimes 2}$ in the $\ell$-power tower. -/
 @[expose]
 def muTensorTwoPrimePowStepHom (F : Type u) [Field F] (ℓ n : ℕ) :
     MuTensorTwo F (ℓ ^ (n + 1)) →+[TauCeti.AbsoluteGaloisGroup F] MuTensorTwo F (ℓ ^ n) :=
   muTensorTwoTransitionHom F (Nat.pow_dvd_pow ℓ n.le_succ)
+
 @[simp] theorem muTensorTwoPrimePowStepHom_apply (F : Type u) [Field F] (ℓ n : ℕ)
     (z : MuTensorTwo F (ℓ ^ (n + 1))) :
     muTensorTwoPrimePowStepHom F ℓ n z = muTensorTwoPrimePowTransition F ℓ n.le_succ z := rfl
@@ -392,6 +411,7 @@ def padicTateChernHom (F : Type u) [Field F] (ℓ : ℕ) (hℓ : IsUnit (ℓ : F
     map_zero (tateGaloisSymbol F (ℓ ^ n) (isUnit_natCast_pow_of_isUnit hℓ n))
   map_add' y z := ProjectiveH2Tower.ext_eval fun n ↦
     map_add (tateGaloisSymbol F (ℓ ^ n) (isUnit_natCast_pow_of_isUnit hℓ n)) y z
+
 /-- Level-`n` evaluation of `padicTateChernHom` recovers `tateGaloisSymbol` at `ℓ ^ n`. -/
 theorem eval_padicTateChernHom_eq_tateGaloisSymbol (F : Type u) [Field F] (ℓ : ℕ)
     (hℓ : IsUnit (ℓ : F)) (n : ℕ) (z : MilnorK2 F) :
@@ -404,12 +424,14 @@ theorem eval_padicTateChernHom_eq_tateGaloisSymbol (F : Type u) [Field F] (ℓ :
     (n : ℕ) (z : MilnorK2 F) :
     ProjectiveH2Tower.eval n (padicTateChernHom F ℓ hℓ z) =
       tateGaloisSymbolPrimePow F ℓ n hℓ (milnorK2ToMod F (ℓ ^ n) z) := rfl
+
 /-- Level-$n$ evaluation of `padicTateChernHom` on a Milnor symbol `{a, b}`. -/
 @[simp] theorem eval_padicTateChernHom_milnorSymb (F : Type u) [Field F] (ℓ : ℕ)
     (hℓ : IsUnit (ℓ : F)) (n : ℕ) (a b : Fˣ) :
     ProjectiveH2Tower.eval n (padicTateChernHom F ℓ hℓ (milnorSymb F a b)) =
       kummerCupSymb F (ℓ ^ n) (isUnit_natCast_pow_of_isUnit hℓ n) (MuTensorTwo F (ℓ ^ n))
         (muTensorTwoPairing F (ℓ ^ n)) muTensorTwoPairing_smul a b := rfl
+
 /-- Uniqueness of `padicTateChernHom` from its level-$n$ projections on Milnor symbols. -/
 theorem padicTateChernHom_unique {F : Type u} [Field F] {ℓ : ℕ} (hℓ : IsUnit (ℓ : F))
     (f : MilnorK2 F →+ MuTensorTwoH2Tower F ℓ)
@@ -419,6 +441,7 @@ theorem padicTateChernHom_unique {F : Type u} [Field F] {ℓ : ℕ} (hℓ : IsUn
     f = padicTateChernHom F ℓ hℓ :=
   MilnorK2.hom_ext.mpr fun a b ↦ ProjectiveH2Tower.ext_eval fun n ↦ by
     rw [hf n a b, eval_padicTateChernHom, milnorK2ToMod_milnorSymb]
+
 /-- Right $\mathbb{Z}_\ell$-scalar action on `MilnorK2 F ⊗[ℤ] ℤ_[ℓ]`, transported along
 `TensorProduct.comm ℤ (MilnorK2 F) ℤ_[ℓ]` so `a • (z ⊗ₜ c) = z ⊗ₜ (a * c)`. -/
 scoped instance instSMulPadicIntTensorMilnorK2 (F : Type u) [Field F] (ℓ : ℕ)
@@ -426,6 +449,7 @@ scoped instance instSMulPadicIntTensorMilnorK2 (F : Type u) [Field F] (ℓ : ℕ
   smul a x :=
     (TensorProduct.comm ℤ (MilnorK2 F) ℤ_[ℓ]).symm
       (a • TensorProduct.comm ℤ (MilnorK2 F) ℤ_[ℓ] x)
+
 /-- Scoped right $\mathbb{Z}_\ell$-module structure on `MilnorK2 F ⊗[ℤ] ℤ_[ℓ]`. -/
 scoped instance instModulePadicIntTensorMilnorK2 (F : Type u) [Field F] (ℓ : ℕ)
     [Fact (Nat.Prime ℓ)] : Module ℤ_[ℓ] (TensorProduct ℤ (MilnorK2 F) ℤ_[ℓ]) :=
@@ -435,6 +459,7 @@ scoped instance instModulePadicIntTensorMilnorK2 (F : Type u) [Field F] (ℓ : �
         ((TensorProduct.comm ℤ (MilnorK2 F) ℤ_[ℓ]).symm
           (a • TensorProduct.comm ℤ (MilnorK2 F) ℤ_[ℓ] x)) = _
       exact (TensorProduct.comm ℤ (MilnorK2 F) ℤ_[ℓ]).apply_symm_apply _
+
 /-- Explicit right $\mathbb{Z}_\ell$-scalar action on pure tensors in `MilnorK2 F ⊗[ℤ] ℤ_[ℓ]`:
 `a • (z ⊗ₜ[ℤ] c) = z ⊗ₜ[ℤ] (a * c)`. -/
 @[simp] theorem padicInt_smul_tmul_milnorK2 (F : Type u) [Field F] (ℓ : ℕ) [Fact (Nat.Prime ℓ)]
@@ -474,10 +499,12 @@ def padicTateChernLinear (F : Type u) [Field F] (ℓ : ℕ) [Fact (Nat.Prime ℓ
       intro z c
       rw [padicInt_smul_tmul_milnorK2, TensorProduct.lift.tmul, TensorProduct.lift.tmul]
       exact mul_smul a c (padicTateChernHom F ℓ hℓ z) }
+
 /-- On `z ⊗ₜ[ℤ] c`, `padicTateChernLinear` evaluates to `c • padicTateChernHom F ℓ hℓ z`. -/
 @[simp] theorem padicTateChernLinear_tmul (F : Type u) [Field F] (ℓ : ℕ) [Fact (Nat.Prime ℓ)]
     (hℓ : IsUnit (ℓ : F)) (z : MilnorK2 F) (c : ℤ_[ℓ]) :
     padicTateChernLinear F ℓ hℓ (z ⊗ₜ[ℤ] c) = c • padicTateChernHom F ℓ hℓ z := rfl
+
 /-- Level-`n` evaluation of `padicTateChernLinear` on `z ⊗ₜ[ℤ] c`. -/
 theorem eval_padicTateChernLinear_tmul (F : Type u) [Field F] (ℓ : ℕ) [Fact (Nat.Prime ℓ)]
     (hℓ : IsUnit (ℓ : F)) (n : ℕ) (z : MilnorK2 F) (c : ℤ_[ℓ]) :
@@ -485,6 +512,7 @@ theorem eval_padicTateChernLinear_tmul (F : Type u) [Field F] (ℓ : ℕ) [Fact 
       (PadicInt.toZModPow n c).val •
         tateGaloisSymbolPrimePow F ℓ n hℓ (milnorK2ToMod F (ℓ ^ n) z) := by
   rw [padicTateChernLinear_tmul, ProjectiveH2Tower.eval_smul, eval_padicTateChernHom]
+
 /-- Uniqueness of `padicTateChernLinear` from its values on `z ⊗ₜ[ℤ] 1`. -/
 theorem padicTateChernLinear_unique {F : Type u} [Field F] {ℓ : ℕ} [Fact (Nat.Prime ℓ)]
     (hℓ : IsUnit (ℓ : F))
@@ -511,6 +539,7 @@ local instance instCgsLocallyCompactAbsoluteGaloisGroup (F : Type u) [Field F] :
   have _hwlc : WeaklyLocallyCompactSpace (TauCeti.AbsoluteGaloisGroup F) :=
     ⟨fun _ ↦ ⟨Set.univ, isCompact_univ, Filter.univ_mem⟩⟩
   WeaklyLocallyCompactSpace.locallyCompactSpace
+
 /-- Any natural number `m` invertible in a field `F` satisfies `NeZero m`. -/
 theorem neZero_of_isUnit_natCast {F : Type u} [Field F] {m : ℕ} (hm : IsUnit (m : F)) :
     NeZero m := by
@@ -554,15 +583,18 @@ def tateUntwistedKummerSymbolMod (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (
     MilnorK2Mod F m →+
       TauCeti.ContCohomology.H2 (TauCeti.AbsoluteGaloisGroup F) (TauCeti.KummerCoeff F m) :=
   (muTensorTwoZetaH2Equiv F m hm hζ₀).toAddMonoidHom.comp (tateGaloisSymbolMod F m hm)
+
 @[simp] theorem tateUntwistedKummerSymbolMod_apply (F : Type u) [Field F] (m : ℕ)
     (hm : IsUnit (m : F)) {ζ₀ : F} (hζ₀ : IsPrimitiveRoot ζ₀ m) (x : MilnorK2Mod F m) :
     tateUntwistedKummerSymbolMod F m hm hζ₀ x =
       muTensorTwoZetaH2Equiv F m hm hζ₀ (tateGaloisSymbolMod F m hm x) := rfl
+
 /-- Kernel agreement between `tateUntwistedKummerSymbolMod` and `tateGaloisSymbolMod`. -/
 theorem tateUntwistedKummerSymbolMod_eq_zero_iff (F : Type u) [Field F] (m : ℕ)
     (hm : IsUnit (m : F)) {ζ₀ : F} (hζ₀ : IsPrimitiveRoot ζ₀ m) (x : MilnorK2Mod F m) :
     tateUntwistedKummerSymbolMod F m hm hζ₀ x = 0 ↔ tateGaloisSymbolMod F m hm x = 0 :=
   (muTensorTwoZetaH2Equiv F m hm hζ₀).map_eq_zero_iff
+
 /-- Explicit Kummer-to-Brauer embedding `H²(G_F, μ_m) →+ Additive (BrauerGroup F)` induced by
 `TauCeti.h2KummerToUnits F m` and `(TauCeti.brauerCohomologyEquiv F).symm`. -/
 @[expose]
@@ -573,6 +605,7 @@ def kummerH2ToBrauerHom (F : Type u) [Field F] (m : ℕ) :
     ((TauCeti.h2KummerToUnits F m).hom.toAddMonoidHom.comp
       (TauCeti.ContCohomology.explicitH2AddEquivContinuousCohomology
         (TauCeti.AbsoluteGaloisGroup F) (TauCeti.KummerCoeff F m)).toAddMonoidHom)
+
 /-- `kummerH2ToBrauerHom F m` is injective whenever `m` is invertible in `F` (by Hilbert 90). -/
 theorem kummerH2ToBrauerHom_injective (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (m : F)) :
     Function.Injective (kummerH2ToBrauerHom F m) :=
@@ -580,6 +613,7 @@ theorem kummerH2ToBrauerHom_injective (F : Type u) [Field F] (m : ℕ) (hm : IsU
     ((TauCeti.h2KummerToUnits_injective hm).comp
       (TauCeti.ContCohomology.explicitH2AddEquivContinuousCohomology
         (TauCeti.AbsoluteGaloisGroup F) (TauCeti.KummerCoeff F m)).injective)
+
 /-- Every image of `kummerH2ToBrauerHom F m` when `IsUnit (m : F)` lies in the `m`-torsion of
 `Additive (BrauerGroup F)` (`m • b = 0`), by `TauCeti.h2KummerToUnits_range`. -/
 theorem nsmul_kummerH2ToBrauerHom_eq_zero (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (m : F))
@@ -603,6 +637,7 @@ def tateUntwistedBrauerSymbolMod (F : Type u) [Field F] (m : ℕ) (hm : IsUnit (
     {ζ₀ : F} (hζ₀ : IsPrimitiveRoot ζ₀ m) :
     MilnorK2Mod F m →+ Additive (BrauerGroup.{u, u} F) :=
   (kummerH2ToBrauerHom F m).comp (tateUntwistedKummerSymbolMod F m hm hζ₀)
+
 @[simp] theorem tateUntwistedBrauerSymbolMod_apply (F : Type u) [Field F] (m : ℕ)
     (hm : IsUnit (m : F)) {ζ₀ : F} (hζ₀ : IsPrimitiveRoot ζ₀ m) (x : MilnorK2Mod F m) :
     tateUntwistedBrauerSymbolMod F m hm hζ₀ x =
@@ -614,6 +649,7 @@ theorem nsmul_tateUntwistedBrauerSymbolMod_eq_zero (F : Type u) [Field F] (m : �
     (hm : IsUnit (m : F)) {ζ₀ : F} (hζ₀ : IsPrimitiveRoot ζ₀ m) (x : MilnorK2Mod F m) :
     m • tateUntwistedBrauerSymbolMod F m hm hζ₀ x = 0 :=
   nsmul_kummerH2ToBrauerHom_eq_zero F m hm (tateUntwistedKummerSymbolMod F m hm hζ₀ x)
+
 /-- Multiplicative Brauer $m$-torsion form: `(tateUntwistedBrauerSymbolMod F m hm hζ₀ x).toMul ^ m`
 is the trivial Brauer class `1` in `BrauerGroup F`. -/
 theorem toMul_tateUntwistedBrauerSymbolMod_pow (F : Type u) [Field F] (m : ℕ)
@@ -629,6 +665,7 @@ theorem tateUntwistedBrauerSymbolMod_eq_zero_iff (F : Type u) [Field F] (m : ℕ
   rw [tateUntwistedBrauerSymbolMod_apply,
     map_eq_zero_iff (kummerH2ToBrauerHom F m) (kummerH2ToBrauerHom_injective F m hm),
     tateUntwistedKummerSymbolMod_eq_zero_iff]
+
 /-- Injectivity equivalence between `tateUntwistedBrauerSymbolMod` and `tateGaloisSymbolMod`. -/
 theorem tateUntwistedBrauerSymbolMod_injective_iff (F : Type u) [Field F] (m : ℕ)
     (hm : IsUnit (m : F)) {ζ₀ : F} (hζ₀ : IsPrimitiveRoot ζ₀ m) :
@@ -655,22 +692,26 @@ def muTensorTwoMapFromKummer {F : Type u} [Field F] {E : Type v} [Field E] (m : 
       (fun x y₁ y₂ ↦ by rw [map_add, map_add])
       (fun c x y ↦ by rw [ZMod.map_smul f c y, muTensorTwoPairing_zmod_smul_right]))
     ).toAddMonoidHom
+
 @[simp] theorem muTensorTwoMapFromKummer_pairing {F : Type u} [Field F] {E : Type v} [Field E]
     (m : ℕ) (f : TauCeti.KummerCoeff F m →+ TauCeti.KummerCoeff E m)
     (x y : TauCeti.KummerCoeff F m) :
     muTensorTwoMapFromKummer m f (muTensorTwoPairing F m x y) =
       muTensorTwoPairing E m (f x) (f y) := rfl
+
 /-- Coefficient transport `MuTensorTwo F m →+ MuTensorTwo E m` for Galois restriction along an
 $F$-embedding `σ : E →ₐ[F] SeparableClosure F`. -/
 @[expose]
 def muTensorTwoResCoeff (F : Type u) [Field F] (E : Type v) [Field E] [Algebra F E] (m : ℕ)
     (σ : E →ₐ[F] SeparableClosure F) : MuTensorTwo F m →+ MuTensorTwo E m :=
   muTensorTwoMapFromKummer m (TauCeti.kummerCoeffMap F m E σ)
+
 @[simp] theorem muTensorTwoResCoeff_pairing (F : Type u) [Field F] (E : Type v) [Field E]
     [Algebra F E] (m : ℕ) (σ : E →ₐ[F] SeparableClosure F) (x y : TauCeti.KummerCoeff F m) :
     muTensorTwoResCoeff F E m σ (muTensorTwoPairing F m x y) =
       muTensorTwoPairing E m (TauCeti.kummerCoeffMap F m E σ x)
         (TauCeti.kummerCoeffMap F m E σ y) := rfl
+
 @[elab_as_elim]
 private theorem cgs_muTensor_elim {F : Type*} [Field F] {m : ℕ}
     {motive : MuTensorTwo F m → Prop} (z : MuTensorTwo F m)
@@ -678,6 +719,7 @@ private theorem cgs_muTensor_elim {F : Type*} [Field F] {m : ℕ}
     (add : ∀ z₁ z₂ : MuTensorTwo F m, motive z₁ → motive z₂ → motive (z₁ + z₂)) :
     motive z :=
   MuTensorTwo.inductionOn z pairing add
+
 /-- Equivariance of `muTensorTwoResCoeff` along `absoluteGaloisGroupEquivFixingSubgroup F E σ`. -/
 theorem muTensorTwoResCoeff_smul (F : Type u) [Field F] (E : Type v) [Field E] [Algebra F E]
     (m : ℕ) (σ : E →ₐ[F] SeparableClosure F) (g : TauCeti.AbsoluteGaloisGroup E)
@@ -695,6 +737,7 @@ theorem muTensorTwoResCoeff_smul (F : Type u) [Field F] (E : Type v) [Field E] [
     ← muTensorTwoPairing_smul]
   exact congrArg₂ (fun u v ↦ muTensorTwoPairing E m u v)
     (TauCeti.kummerCoeffMap_smul F m E σ g x) (TauCeti.kummerCoeffMap_smul F m E σ g y)
+
 /-- `muTensorTwoResCoeff` commutes with divisibility transitions `muTensorTwoTransition`. -/
 theorem muTensorTwoTransition_muTensorTwoResCoeff (F : Type u) [Field F] (E : Type v) [Field E]
     [Algebra F E] {d m : ℕ} (h : d ∣ m) (σ : E →ₐ[F] SeparableClosure F) (z : MuTensorTwo F m) :
@@ -753,17 +796,20 @@ theorem muTensorTwoH2Res_tateGaloisSymbolMod (F : Type u) [Field F] (E : Type v)
   rw [tateGaloisSymbolMod_milnorK2ToMod, MilnorK2Mod.map_milnorK2ToMod,
     tateGaloisSymbolMod_milnorK2ToMod]
   exact muTensorTwoH2Res_tateGaloisSymbol F E m hm σ z
+
 /-- Coefficient transport `MuTensorTwo E m →+ MuTensorTwo F m` for Galois corestriction along
 `σ : E →ₐ[F] SeparableClosure F`. -/
 @[expose]
 def muTensorTwoCorCoeff (F : Type u) [Field F] (E : Type v) [Field E] [Algebra F E] (m : ℕ)
     (σ : E →ₐ[F] SeparableClosure F) : MuTensorTwo E m →+ MuTensorTwo F m :=
   muTensorTwoMapFromKummer m (TauCeti.kummerCoeffMapSymm F m E σ)
+
 @[simp] theorem muTensorTwoCorCoeff_pairing (F : Type u) [Field F] (E : Type v) [Field E]
     [Algebra F E] (m : ℕ) (σ : E →ₐ[F] SeparableClosure F) (x y : TauCeti.KummerCoeff E m) :
     muTensorTwoCorCoeff F E m σ (muTensorTwoPairing E m x y) =
       muTensorTwoPairing F m (TauCeti.kummerCoeffMapSymm F m E σ x)
         (TauCeti.kummerCoeffMapSymm F m E σ y) := rfl
+
 /-- Equivariance of `muTensorTwoCorCoeff` along
 `(absoluteGaloisGroupEquivFixingSubgroup F E σ).symm`. -/
 theorem muTensorTwoCorCoeff_smul (F : Type u) [Field F] (E : Type v) [Field E] [Algebra F E]
@@ -783,6 +829,7 @@ theorem muTensorTwoCorCoeff_smul (F : Type u) [Field F] (E : Type v) [Field E] [
   rw [← muTensorTwoPairing_smul]
   exact congrArg₂ (fun u v ↦ muTensorTwoPairing F m u v)
     (TauCeti.kummerCoeffMapSymm_smul F m E σ h x) (TauCeti.kummerCoeffMapSymm_smul F m E σ h y)
+
 /-- `muTensorTwoCorCoeff` commutes with divisibility transitions `muTensorTwoTransition`. -/
 theorem muTensorTwoTransition_muTensorTwoCorCoeff (F : Type u) [Field F] (E : Type v) [Field E]
     [Algebra F E] {d m : ℕ} (h : d ∣ m) (σ : E →ₐ[F] SeparableClosure F) (z : MuTensorTwo E m) :
@@ -897,6 +944,7 @@ theorem muTensorTwoTowerCorLinear_padicTateChernHom (F : Type u) [Field F] (E : 
       padicTateChernHom F ℓ hℓ (milnorSymb F a (TauCeti.Algebra.normUnits F c)) :=
   ProjectiveH2Tower.ext_eval fun n ↦
     muTensorTwoH2Cor_tateGaloisSymbol F E (ℓ ^ n) (isUnit_natCast_pow_of_isUnit hℓ n) σ a c
+
 /-- Coefficient base-change `MuTensorTwo F m →+ MuTensorTwo L m` along an arbitrary extension of
 separable closures `τ : SeparableClosure F →ₐ[F] SeparableClosure L`. -/
 @[expose]
@@ -904,12 +952,14 @@ def muTensorTwoBaseChangeCoeff {F : Type u} [Field F] {L : Type w} [Field L] [Al
     (m : ℕ) (τ : SeparableClosure F →ₐ[F] SeparableClosure L) :
     MuTensorTwo F m →+ MuTensorTwo L m :=
   muTensorTwoMapFromKummer m (TauCeti.kummerCoeffBaseChange m τ)
+
 @[simp] theorem muTensorTwoBaseChangeCoeff_pairing {F : Type u} [Field F] {L : Type w} [Field L]
     [Algebra F L] (m : ℕ) (τ : SeparableClosure F →ₐ[F] SeparableClosure L)
     (x y : TauCeti.KummerCoeff F m) :
     muTensorTwoBaseChangeCoeff m τ (muTensorTwoPairing F m x y) =
       muTensorTwoPairing L m (TauCeti.kummerCoeffBaseChange m τ x)
         (TauCeti.kummerCoeffBaseChange m τ y) := rfl
+
 /-- Equivariance of `muTensorTwoBaseChangeCoeff` along `TauCeti.absoluteGaloisGroupMap τ`. -/
 theorem muTensorTwoBaseChangeCoeff_smul {F : Type u} [Field F] {L : Type w} [Field L] [Algebra F L]
     (m : ℕ) (τ : SeparableClosure F →ₐ[F] SeparableClosure L) (g : TauCeti.AbsoluteGaloisGroup L)
@@ -969,6 +1019,7 @@ theorem isPrimitiveRoot_neg_one_two (F : Type u) [Field F] [Invertible (2 : F)] 
   · rw [hodd.neg_one_pow] at hl
     have h2 : (2 : F) = 0 := by linear_combination -hl
     exact absurd h2 (isUnit_of_invertible (2 : F)).ne_zero
+
 private theorem cgs_muTensorTwoZetaCoeff_two_eq_mu2NegOne (F : Type u) [Field F]
     [Invertible (2 : F)] :
     muTensorTwoZetaCoeff F 2
@@ -978,6 +1029,7 @@ private theorem cgs_muTensorTwoZetaCoeff_two_eq_mu2NegOne (F : Type u) [Field F]
   refine Additive.toMul.injective (Subtype.ext (Units.ext ?_))
   rw [coe_toMul_muTensorTwoZetaCoeff, TauCeti.toMul_mu2NegOne, Units.val_neg, Units.val_one,
     map_neg, map_one]
+
 private theorem cgs_muTensorTwoZetaEquiv_two_pairing (F : Type u) [Field F] [Invertible (2 : F)]
     (x y : TauCeti.KummerCoeff F 2) :
     muTensorTwoZetaEquiv F 2
@@ -994,6 +1046,7 @@ private theorem cgs_muTensorTwoZetaEquiv_two_pairing (F : Type u) [Field F] [Inv
     · rw [map_zero, map_zero, map_zero]
     · rw [← cgs_muTensorTwoZetaCoeff_two_eq_mu2NegOne F, muTensorTwoZetaEquiv_zeta_pairing_left,
         cgs_muTensorTwoZetaCoeff_two_eq_mu2NegOne F, mu2MulPairing_mu2NegOne_mu2NegOne]
+
 /-- Canonical mod-$2$ cohomology untwisting
 $H^2(G_F, \mu_2^{\otimes 2}) \xrightarrow{\sim} H^2(G_F, \mu_2)$ at $\zeta_0 = -1$. -/
 @[expose]
@@ -1001,6 +1054,7 @@ def muTensorTwoTwoH2Equiv (F : Type u) [Field F] [Invertible (2 : F)] :
     TauCeti.ContCohomology.H2 (TauCeti.AbsoluteGaloisGroup F) (MuTensorTwo F 2) ≃+
       TauCeti.ContCohomology.H2 (TauCeti.AbsoluteGaloisGroup F) (TauCeti.KummerCoeff F 2) :=
   muTensorTwoZetaH2Equiv F 2 (isUnit_of_invertible (2 : F)) (isPrimitiveRoot_neg_one_two F)
+
 /-- `muTensorTwoTwoH2Equiv F` transports `tateGaloisSymbolMod F 2 hm {a, b}_2` directly to
 `kummerCupSymb F 2 hm (KummerCoeff F 2) (mu2MulPairing F) (mu2MulPairing_smul F) a b`. -/
 theorem muTensorTwoTwoH2Equiv_tateGaloisSymbolMod (F : Type u) [Field F] [Invertible (2 : F)]
@@ -1062,12 +1116,14 @@ theorem tateGaloisSymbolMod_real_two_injective
   rcases hclass with rfl | rfl
   · rfl
   · exact absurd hx (tateGaloisSymbolMod_real_two_neg_one_ne_zero hm)
+
 private theorem cgs_real_mem_twoTorsion (b : BrauerGroup.{0, 0} ℝ) :
     b ∈ TauCeti.BrauerGroup.twoTorsion ℝ := by
   rw [TauCeti.BrauerGroup.mem_twoTorsion]
   rcases TauCeti.Quaternion.eq_one_or_eq_mk b with rfl | rfl
   · exact one_pow 2
   · rw [← orderOf_dvd_iff_pow_eq_one, TauCeti.Quaternion.orderOf_mk_eq_two]
+
 private def cgs_h2RealMuTensorTwoEquivZMod2 :
     TauCeti.ContCohomology.H2 (TauCeti.AbsoluteGaloisGroup ℝ) (MuTensorTwo ℝ 2) ≃+ ZMod 2 := by
   let _inv2 : Invertible (2 : ℝ) := invertibleOfNonzero two_ne_zero
@@ -1124,9 +1180,11 @@ def tateGaloisSymbolModRealTwoEquiv (hm : IsUnit ((2 : ℕ) : ℝ) := two_ne_zer
     MilnorK2Mod ℝ 2 ≃+
       TauCeti.ContCohomology.H2 (TauCeti.AbsoluteGaloisGroup ℝ) (MuTensorTwo ℝ 2) :=
   AddEquiv.ofBijective (tateGaloisSymbolMod ℝ 2 hm) (tateGaloisSymbolMod_real_two_bijective hm)
+
 @[simp] theorem tateGaloisSymbolModRealTwoEquiv_apply (hm : IsUnit ((2 : ℕ) : ℝ))
     (x : MilnorK2Mod ℝ 2) :
     tateGaloisSymbolModRealTwoEquiv hm x = tateGaloisSymbolMod ℝ 2 hm x := rfl
+
 /-- Exact agreement of the kernels of `realHilbertSignMod2` and `tateGaloisSymbolMod ℝ 2`. -/
 theorem realHilbertSignMod2_eq_zero_iff_tateGaloisSymbolMod_eq_zero
     (hm : IsUnit ((2 : ℕ) : ℝ) := two_ne_zero.isUnit) (x : MilnorK2Mod ℝ 2) :
@@ -1143,12 +1201,14 @@ theorem tateGaloisSymbolMod_rat_two_neg_one_ne_zero
   let _inv2 : Invertible (2 : ℚ) := invertibleOfNonzero two_ne_zero
   rw [Ne, ← (muTensorTwoTwoH2Equiv ℚ).map_eq_zero_iff, muTensorTwoTwoH2Equiv_tateGaloisSymbolMod]
   exact kummerCupSymb_rat_two_neg_one_neg_one_ne_zero hm
+
 /-- Integral non-vanishing over `ℚ` at `m = 2`:
 `tateGaloisSymbol ℚ 2 hm (milnorSymb ℚ (-1) (-1)) ≠ 0`. -/
 theorem tateGaloisSymbol_rat_two_neg_one_ne_zero
     (hm : IsUnit ((2 : ℕ) : ℚ) := two_ne_zero.isUnit) :
     tateGaloisSymbol ℚ 2 hm (milnorSymb ℚ (-1) (-1)) ≠ 0 :=
   tateGaloisSymbolMod_rat_two_neg_one_ne_zero hm
+
 private theorem cgs_tateGaloisSymbol_eq_zero_congr {F : Type u} [Field F] {m₁ m₂ : ℕ}
     (h : m₁ = m₂) (hm₁ : IsUnit (m₁ : F)) (z : MilnorK2 F) :
     tateGaloisSymbol F m₁ hm₁ z = 0 ↔ tateGaloisSymbol F m₂ (h ▸ hm₁) z = 0 := by
@@ -1189,11 +1249,13 @@ section SharpnessSuite
   have _hne : NeZero m := neZero_of_isUnit_natCast hm
   have hsub : Subsingleton (MilnorK2Mod F m) := subsingleton_milnorK2Mod_of_isAlgClosed F m
   rw [hsub.elim x 0, map_zero]
+
 /-- Integral vanishing of `tateGaloisSymbol` over any algebraically closed field `F`. -/
 @[simp] theorem tateGaloisSymbol_eq_zero_of_isAlgClosed (F : Type u) [Field F] [IsAlgClosed F]
     (m : ℕ) (hm : IsUnit (m : F)) (z : MilnorK2 F) : tateGaloisSymbol F m hm z = 0 := by
   rw [← tateGaloisSymbolMod_milnorK2ToMod]
   exact tateGaloisSymbolMod_eq_zero_of_isAlgClosed F m hm (milnorK2ToMod F m z)
+
 /-- Identical vanishing of `padicTateChernHom` over any algebraically closed field `F`. -/
 @[simp] theorem padicTateChernHom_eq_zero_of_isAlgClosed (F : Type u) [Field F] [IsAlgClosed F]
     (ℓ : ℕ) (hℓ : IsUnit (ℓ : F)) (z : MilnorK2 F) : padicTateChernHom F ℓ hℓ z = 0 :=
@@ -1230,6 +1292,7 @@ theorem tateGaloisSymbolMod_odd_neg_one_eq_zero (F : Type u) [Field F] {m : ℕ}
     (hm : IsUnit (m : F)) (hodd : Odd m) :
     tateGaloisSymbolMod F m hm (milnorSymbMod F m (-1) (-1)) = 0 :=
   tateGaloisSymbolMod_self_eq_zero_of_odd hm hodd (-1)
+
 /-- Concrete odd-exponent vanishing at `m = 3` over `ℚ`:
 `tateGaloisSymbolMod ℚ 3 hm3 (milnorSymbMod ℚ 3 (-1) (-1)) = 0`. -/
 theorem tateGaloisSymbolMod_rat_three_neg_one_eq_zero

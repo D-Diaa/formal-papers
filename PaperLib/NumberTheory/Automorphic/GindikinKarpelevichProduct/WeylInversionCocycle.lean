@@ -1067,25 +1067,32 @@ theorem normalized_twoKTypeIntertwining_mul {ι M N : Type*} [Fintype ι]
 /-- Pinned simply connected integral root pairing of type `A₁` (`SL₂`). -/
 abbrev sl2RootPairing : RootPairing (Fin (1 * (1 + 1))) ℤ (Fin 1 → ℤ) (Fin 1 → ℤ) :=
   TauCeti.DynkinType.typeASimplyConnectedRootDatum 1
+
 /-- Bourbaki base of `sl2RootPairing` (`A₁`). -/
 def sl2Base : sl2RootPairing.Base := TauCeti.DynkinType.typeASimplyConnectedBase 1
+
 /-- Unique simple reflection `s₀` of `sl2RootPairing`. -/
 noncomputable def sl2SimpleRefl : sl2RootPairing.weylGroup :=
   RootPairing.weylGroup.ofIdx sl2RootPairing (TauCeti.DynkinType.typeASimpleIndex 1 0)
+
 /-- Explicit longest element `w₀ = s₀` of `sl2RootPairing`. -/
 noncomputable def sl2Longest : sl2RootPairing.weylGroup := sl2SimpleRefl
 
 /-- Pinned simply connected integral root pairing of type `A₂` (`SL₃`). -/
 abbrev sl3RootPairing : RootPairing (Fin (2 * (2 + 1))) ℤ (Fin 2 → ℤ) (Fin 2 → ℤ) :=
   TauCeti.DynkinType.typeASimplyConnectedRootDatum 2
+
 /-- Bourbaki base of `sl3RootPairing` (`A₂`). -/
 def sl3Base : sl3RootPairing.Base := TauCeti.DynkinType.typeASimplyConnectedBase 2
+
 /-- First simple reflection `s₀` of `sl3RootPairing`. -/
 noncomputable def sl3Refl0 : sl3RootPairing.weylGroup :=
   RootPairing.weylGroup.ofIdx sl3RootPairing (TauCeti.DynkinType.typeASimpleIndex 2 0)
+
 /-- Second simple reflection `s₁` of `sl3RootPairing`. -/
 noncomputable def sl3Refl1 : sl3RootPairing.weylGroup :=
   RootPairing.weylGroup.ofIdx sl3RootPairing (TauCeti.DynkinType.typeASimpleIndex 2 1)
+
 /-- Explicit longest element `w₀ = s₀ * s₁ * s₀` of `sl3RootPairing`. -/
 noncomputable def sl3Longest : sl3RootPairing.weylGroup := sl3Refl0 * sl3Refl1 * sl3Refl0
 

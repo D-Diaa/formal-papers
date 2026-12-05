@@ -65,12 +65,16 @@ def gradForm (grad : E →L[ℝ] G) : E →L[ℝ] E →L[ℝ] ℝ :=
 theorem gradForm_def (grad : E →L[ℝ] G) : gradForm grad =
     ((compL ℝ E G ℝ).flip grad).comp
       ((innerSL ℝ : G →L[ℝ] G →L[ℝ] ℝ).comp grad) := rfl
+
 @[simp, grind =] theorem gradForm_apply (grad : E →L[ℝ] G) (u v : E) :
     gradForm grad u v = ⟪grad u, grad v⟫_ℝ := rfl
+
 theorem gradForm_symm (grad : E →L[ℝ] G) (u v : E) : gradForm grad u v = gradForm grad v u :=
   real_inner_comm (grad v) (grad u)
+
 theorem gradForm_self (grad : E →L[ℝ] G) (u : E) : gradForm grad u u = ‖grad u‖ ^ 2 :=
   real_inner_self_eq_norm_sq (grad u)
+
 theorem gradForm_self_nonneg (grad : E →L[ℝ] G) (u : E) : 0 ≤ gradForm grad u u :=
   real_inner_self_nonneg
 
@@ -99,8 +103,10 @@ def compKerTrace (r : T →L[ℝ] TC) (γ : E →L[ℝ] T) : (r.comp γ).ker →
 
 theorem compKerTrace_def (r : T →L[ℝ] TC) (γ : E →L[ℝ] T) :
     compKerTrace r γ = (γ.comp (r.comp γ).ker.subtypeL).codRestrict r.ker fun v ↦ v.2 := rfl
+
 @[grind =] theorem coe_compKerTrace_apply (r : T →L[ℝ] TC) (γ : E →L[ℝ] T)
     (v : (r.comp γ).ker) : ((compKerTrace r γ v : r.ker) : T) = γ v := rfl
+
 /-- Operator-norm bound `‖compKerTrace r γ‖ ≤ ‖γ‖`. -/
 theorem opNorm_compKerTrace_le (r : T →L[ℝ] TC) (γ : E →L[ℝ] T) :
     ‖compKerTrace r γ‖ ≤ ‖γ‖ :=
@@ -114,6 +120,7 @@ def meanAugmentedGradForm (grad : E →L[ℝ] G) (γ : E →L[ℝ] T) (r : T →
 theorem meanAugmentedGradForm_def (grad : E →L[ℝ] G) (γ : E →L[ℝ] T) (r : T →L[ℝ] TC)
     (m : TC →L[ℝ] ℝ) : meanAugmentedGradForm grad γ r m =
       gradForm grad + (m.comp (r.comp γ)).smulRight (m.comp (r.comp γ)) := rfl
+
 @[simp, grind =] theorem meanAugmentedGradForm_apply (grad : E →L[ℝ] G) (γ : E →L[ℝ] T)
     (r : T →L[ℝ] TC) (m : TC →L[ℝ] ℝ) (u v : E) : meanAugmentedGradForm grad γ r m u v =
       ⟪grad u, grad v⟫_ℝ + m (r (γ u)) * m (r (γ v)) := by simp [meanAugmentedGradForm_def]
@@ -126,6 +133,7 @@ def HasWeakLaplacian (grad : E →L[ℝ] G) (γ : E →L[ℝ] T) (u : E)
 @[grind =] theorem hasWeakLaplacian_iff (grad : E →L[ℝ] G) (γ : E →L[ℝ] T) (u : E)
     (f : StrongDual ℝ E) :
     HasWeakLaplacian grad γ u f ↔ ∀ v ∈ γ.ker, ⟪grad u, grad v⟫_ℝ = f v := Iff.rfl
+
 theorem hasWeakLaplacian_zero (grad : E →L[ℝ] G) (γ : E →L[ℝ] T) :
     HasWeakLaplacian grad γ 0 0 := fun _ _ ↦ by simp
 
@@ -135,13 +143,16 @@ theorem HasWeakLaplacian.add {u₁ u₂ : E} {f₁ f₂ : StrongDual ℝ E}
     (h₁ : HasWeakLaplacian grad γ u₁ f₁) (h₂ : HasWeakLaplacian grad γ u₂ f₂) :
     HasWeakLaplacian grad γ (u₁ + u₂) (f₁ + f₂) :=
   fun v hv ↦ by simp only [map_add, inner_add_left, _root_.add_apply, h₁ v hv, h₂ v hv]
+
 theorem HasWeakLaplacian.neg {u : E} {f : StrongDual ℝ E} (h : HasWeakLaplacian grad γ u f) :
     HasWeakLaplacian grad γ (-u) (-f) :=
   fun v hv ↦ by simp only [map_neg, inner_neg_left, _root_.neg_apply, h v hv]
+
 theorem HasWeakLaplacian.sub {u₁ u₂ : E} {f₁ f₂ : StrongDual ℝ E}
     (h₁ : HasWeakLaplacian grad γ u₁ f₁) (h₂ : HasWeakLaplacian grad γ u₂ f₂) :
     HasWeakLaplacian grad γ (u₁ - u₂) (f₁ - f₂) :=
   fun v hv ↦ by simp only [map_sub, inner_sub_left, _root_.sub_apply, h₁ v hv, h₂ v hv]
+
 theorem HasWeakLaplacian.smul (c : ℝ) {u : E} {f : StrongDual ℝ E}
     (h : HasWeakLaplacian grad γ u f) : HasWeakLaplacian grad γ (c • u) (c • f) :=
   fun v hv ↦ by simp only [map_smul, real_inner_smul_left, _root_.smul_apply, smul_eq_mul, h v hv]
@@ -172,12 +183,14 @@ def IsMixedWeakSolution (grad : E →L[ℝ] G) (γ : E →L[ℝ] T) (rS : T →L
     (rS : T →L[ℝ] TS) (f : StrongDual ℝ E) (φ : TS) (ψ : StrongDual ℝ rS.ker) (u : E) :
     IsMixedWeakSolution grad γ rS f φ ψ u ↔ rS (γ u) = φ ∧
       ∀ v (hv : v ∈ (rS.comp γ).ker), ⟪grad u, grad v⟫_ℝ = f v + ψ ⟨γ v, hv⟩ := Iff.rfl
+
 theorem isMixedWeakSolution_iff_forall_ker (grad : E →L[ℝ] G) (γ : E →L[ℝ] T)
     (rS : T →L[ℝ] TS) (f : StrongDual ℝ E) (φ : TS) (ψ : StrongDual ℝ rS.ker) (u : E) :
     IsMixedWeakSolution grad γ rS f φ ψ u ↔ rS (γ u) = φ ∧
       ∀ v : (rS.comp γ).ker, ⟪grad u, grad (v : E)⟫_ℝ = f v + ψ ⟨γ v, v.2⟩ :=
   ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, fun v ↦ h2 v v.2⟩,
     fun ⟨h1, h2⟩ ↦ ⟨h1, fun v hv ↦ h2 ⟨v, hv⟩⟩⟩
+
 theorem isMixedWeakSolution_zero (grad : E →L[ℝ] G) (γ : E →L[ℝ] T) (rS : T →L[ℝ] TS) :
     IsMixedWeakSolution grad γ rS 0 0 0 0 := ⟨by simp, fun _ _ ↦ by simp⟩
 
@@ -190,6 +203,7 @@ theorem IsMixedWeakSolution.add {f₁ f₂ : StrongDual ℝ E} {φ₁ φ₂ : TS
     IsMixedWeakSolution grad γ rS (f₁ + f₂) (φ₁ + φ₂) (ψ₁ + ψ₂) (u₁ + u₂) :=
   ⟨by simp [map_add, h₁.1, h₂.1], fun v hv ↦ by
     simp only [map_add, inner_add_left, _root_.add_apply, h₁.2 v hv, h₂.2 v hv]; ring⟩
+
 theorem IsMixedWeakSolution.sub {f₁ f₂ : StrongDual ℝ E} {φ₁ φ₂ : TS}
     {ψ₁ ψ₂ : StrongDual ℝ rS.ker} {u₁ u₂ : E}
     (h₁ : IsMixedWeakSolution grad γ rS f₁ φ₁ ψ₁ u₁)
@@ -197,11 +211,13 @@ theorem IsMixedWeakSolution.sub {f₁ f₂ : StrongDual ℝ E} {φ₁ φ₂ : TS
     IsMixedWeakSolution grad γ rS (f₁ - f₂) (φ₁ - φ₂) (ψ₁ - ψ₂) (u₁ - u₂) :=
   ⟨by simp [map_sub, h₁.1, h₂.1], fun v hv ↦ by
     simp only [map_sub, inner_sub_left, _root_.sub_apply, h₁.2 v hv, h₂.2 v hv]; ring⟩
+
 theorem IsMixedWeakSolution.smul (c : ℝ) {f : StrongDual ℝ E} {φ : TS}
     {ψ : StrongDual ℝ rS.ker} {u : E} (h : IsMixedWeakSolution grad γ rS f φ ψ u) :
     IsMixedWeakSolution grad γ rS (c • f) (c • φ) (c • ψ) (c • u) :=
   ⟨by simp [map_smul, h.1], fun v hv ↦ by
     simp only [map_smul, real_inner_smul_left, _root_.smul_apply, smul_eq_mul, h.2 v hv]; ring⟩
+
 /-- A mixed weak solution satisfies the interior weak Laplacian equation on `γ.ker`. -/
 theorem IsMixedWeakSolution.hasWeakLaplacian {f : StrongDual ℝ E} {φ : TS}
     {ψ : StrongDual ℝ rS.ker} {u : E} (h : IsMixedWeakSolution grad γ rS f φ ψ u) :
@@ -258,8 +274,10 @@ def mixedHarmonicLift : TS →L[ℝ] E := hS.harmonicLift (hrS.comp hγ)
 
 theorem mixedHarmonicLift_def :
     mixedHarmonicLift hS hrS hγ = hS.harmonicLift (hrS.comp hγ) := rfl
+
 @[simp, grind =] theorem trace_mixedHarmonicLift (φ : TS) :
     rS (γ (mixedHarmonicLift hS hrS hγ φ)) = φ := hS.trace_harmonicLift (hrS.comp hγ) φ
+
 @[simp] theorem apply_mixedHarmonicLift_zeroTrace (φ : TS) (v : (rS.comp γ).ker) :
     ⟪grad (mixedHarmonicLift hS hrS hγ φ), grad v⟫_ℝ = 0 :=
   hS.apply_harmonicLift_zeroTrace (hrS.comp hγ) φ v
@@ -277,6 +295,7 @@ def mixedWeakSolver (f : StrongDual ℝ E) (φ : TS) (ψ : StrongDual ℝ rS.ker
 theorem mixedWeakSolver_def (f : StrongDual ℝ E) (φ : TS) (ψ : StrongDual ℝ rS.ker) :
     mixedWeakSolver hS hrS hγ f φ ψ =
       mixedHarmonicLift hS hrS hγ φ + (mixedZeroDirichletSolver hS (f, ψ) : E) := rfl
+
 @[simp, grind =] theorem mixedWeakSolverL_apply (f : StrongDual ℝ E) (φ : TS)
     (ψ : StrongDual ℝ rS.ker) :
     mixedWeakSolverL hS hrS hγ (f, φ, ψ) = mixedWeakSolver hS hrS hγ f φ ψ := rfl
@@ -321,6 +340,7 @@ theorem existsUnique_isMixedWeakSolution (f : StrongDual ℝ E) (φ : TS)
 
 @[simp] theorem mixedWeakSolver_zero : mixedWeakSolver hS hrS hγ 0 0 0 = 0 := by
   rw [← mixedWeakSolverL_apply]; exact map_zero _
+
 theorem mixedWeakSolver_add (f₁ f₂ : StrongDual ℝ E) (φ₁ φ₂ : TS)
     (ψ₁ ψ₂ : StrongDual ℝ rS.ker) :
     mixedWeakSolver hS hrS hγ (f₁ + f₂) (φ₁ + φ₂) (ψ₁ + ψ₂) =
@@ -328,6 +348,7 @@ theorem mixedWeakSolver_add (f₁ f₂ : StrongDual ℝ E) (φ₁ φ₂ : TS)
         mixedWeakSolver hS hrS hγ f₂ φ₂ ψ₂ := by
   rw [mixedWeakSolver_def, ← Prod.mk_add_mk, map_add, map_add, Submodule.coe_add]
   simp only [mixedWeakSolver_def]; abel
+
 theorem mixedWeakSolver_sub (f₁ f₂ : StrongDual ℝ E) (φ₁ φ₂ : TS)
     (ψ₁ ψ₂ : StrongDual ℝ rS.ker) :
     mixedWeakSolver hS hrS hγ (f₁ - f₂) (φ₁ - φ₂) (ψ₁ - ψ₂) =
@@ -335,10 +356,12 @@ theorem mixedWeakSolver_sub (f₁ f₂ : StrongDual ℝ E) (φ₁ φ₂ : TS)
         mixedWeakSolver hS hrS hγ f₂ φ₂ ψ₂ := by
   rw [mixedWeakSolver_def, ← Prod.mk_sub_mk, map_sub, map_sub, Submodule.coe_sub]
   simp only [mixedWeakSolver_def]; abel
+
 theorem mixedWeakSolver_smul (c : ℝ) (f : StrongDual ℝ E) (φ : TS)
     (ψ : StrongDual ℝ rS.ker) : mixedWeakSolver hS hrS hγ (c • f) (c • φ) (c • ψ) =
       c • mixedWeakSolver hS hrS hγ f φ ψ := by
   simp only [mixedWeakSolver_def, ← Prod.smul_mk, map_smul, SetLike.val_smul, smul_add]
+
 /-- Affine superposition decomposition of `mixedWeakSolver`. -/
 theorem mixedWeakSolver_decomp (f : StrongDual ℝ E) (φ : TS) (ψ : StrongDual ℝ rS.ker) :
     mixedWeakSolver hS hrS hγ f φ ψ = mixedWeakSolver hS hrS hγ f 0 0 +
@@ -383,6 +406,7 @@ def weakNormalDeriv (u : E) (f : StrongDual ℝ E) : StrongDual ℝ T :=
 
 theorem weakNormalDeriv_def (u : E) (f : StrongDual ℝ E) :
     weakNormalDeriv h0 hγ u f = (gradForm grad u - f).comp (h0.harmonicLift hγ) := rfl
+
 @[simp, grind =] theorem weakNormalDeriv_apply (u : E) (f : StrongDual ℝ E) (φ : T) :
     weakNormalDeriv h0 hγ u f φ =
       ⟪grad u, grad (h0.harmonicLift hγ φ)⟫_ℝ - f (h0.harmonicLift hγ φ) := rfl
@@ -396,18 +420,22 @@ theorem weakNormalDeriv_apply_trace {u : E} {f : StrongDual ℝ E}
   simp only [map_sub, inner_sub_right] at hv; rw [weakNormalDeriv_apply]; linarith
 
 @[simp] theorem weakNormalDeriv_zero : weakNormalDeriv h0 hγ 0 0 = 0 := by ext φ; simp
+
 theorem weakNormalDeriv_add (u₁ u₂ : E) (f₁ f₂ : StrongDual ℝ E) :
     weakNormalDeriv h0 hγ (u₁ + u₂) (f₁ + f₂) =
       weakNormalDeriv h0 hγ u₁ f₁ + weakNormalDeriv h0 hγ u₂ f₂ := by
   ext φ; simp only [weakNormalDeriv_apply, map_add, inner_add_left, _root_.add_apply]; ring
+
 theorem weakNormalDeriv_sub (u₁ u₂ : E) (f₁ f₂ : StrongDual ℝ E) :
     weakNormalDeriv h0 hγ (u₁ - u₂) (f₁ - f₂) =
       weakNormalDeriv h0 hγ u₁ f₁ - weakNormalDeriv h0 hγ u₂ f₂ := by
   ext φ; simp only [weakNormalDeriv_apply, map_sub, inner_sub_left, _root_.sub_apply]; ring
+
 theorem weakNormalDeriv_smul (c : ℝ) (u : E) (f : StrongDual ℝ E) :
     weakNormalDeriv h0 hγ (c • u) (c • f) = c • weakNormalDeriv h0 hγ u f := by
   ext φ; simp only [weakNormalDeriv_apply, map_smul, real_inner_smul_left,
     _root_.smul_apply, smul_eq_mul]; ring
+
 /-- Dual norm bound on `weakNormalDeriv h0 hγ u f`. -/
 theorem opNorm_weakNormalDeriv_le (u : E) (f : StrongDual ℝ E) :
     ‖weakNormalDeriv h0 hγ u f‖ ≤
@@ -417,6 +445,7 @@ theorem opNorm_weakNormalDeriv_le (u : E) (f : StrongDual ℝ E) :
       (mul_le_mul_of_nonneg_right (opNorm_gradForm_le grad) (norm_nonneg u))
   exact (opNorm_comp_le _ _).trans
     (mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans (by gcongr)) (norm_nonneg _))
+
 /-- Dual norm bound on `weakNormalDeriv h0 hγ u 0` for harmonic functions. -/
 theorem opNorm_weakNormalDeriv_zero_le (u : E) :
     ‖weakNormalDeriv h0 hγ u 0‖ ≤ ‖grad‖ ^ 2 * ‖h0.harmonicLift hγ‖ * ‖u‖ := by
@@ -434,21 +463,27 @@ def weakNormalDerivOn (u : E) (f : StrongDual ℝ E) : StrongDual ℝ rCompl.ker
 theorem weakNormalDerivOn_def (u : E) (f : StrongDual ℝ E) :
     weakNormalDerivOn rCompl h0 hγ u f =
       (weakNormalDeriv h0 hγ u f).comp rCompl.ker.subtypeL := rfl
+
 @[simp, grind =] theorem weakNormalDerivOn_apply (u : E) (f : StrongDual ℝ E) (φ : rCompl.ker) :
     weakNormalDerivOn rCompl h0 hγ u f φ = weakNormalDeriv h0 hγ u f φ := rfl
+
 @[simp] theorem weakNormalDerivOn_zero :
     weakNormalDerivOn rCompl h0 hγ 0 0 = 0 := by ext φ; simp
+
 theorem weakNormalDerivOn_add (u₁ u₂ : E) (f₁ f₂ : StrongDual ℝ E) :
     weakNormalDerivOn rCompl h0 hγ (u₁ + u₂) (f₁ + f₂) =
       weakNormalDerivOn rCompl h0 hγ u₁ f₁ + weakNormalDerivOn rCompl h0 hγ u₂ f₂ := by
   ext φ; simp [weakNormalDeriv_add]
+
 theorem weakNormalDerivOn_sub (u₁ u₂ : E) (f₁ f₂ : StrongDual ℝ E) :
     weakNormalDerivOn rCompl h0 hγ (u₁ - u₂) (f₁ - f₂) =
       weakNormalDerivOn rCompl h0 hγ u₁ f₁ - weakNormalDerivOn rCompl h0 hγ u₂ f₂ := by
   ext φ; simp [weakNormalDeriv_sub]
+
 theorem weakNormalDerivOn_smul (c : ℝ) (u : E) (f : StrongDual ℝ E) :
     weakNormalDerivOn rCompl h0 hγ (c • u) (c • f) =
       c • weakNormalDerivOn rCompl h0 hγ u f := by ext φ; simp [weakNormalDeriv_smul]
+
 /-- Dual norm bound on the restricted normal derivative `weakNormalDerivOn`. -/
 theorem opNorm_weakNormalDerivOn_le (u : E) (f : StrongDual ℝ E) :
     ‖weakNormalDerivOn rCompl h0 hγ u f‖ ≤ ‖weakNormalDeriv h0 hγ u f‖ :=
@@ -542,11 +577,16 @@ section InducedInstances
 variable {Φ : X →L[ℝ] H} {hΦ : ∃ c > 0, ∀ x : X, c * ‖x‖ ≤ ‖Φ x‖}
 
 @[simp] theorem val_zero : ((0 : InducedHilbertSpace Φ hΦ).val) = 0 := rfl
+
 @[simp] theorem val_add (u v : InducedHilbertSpace Φ hΦ) : (u + v).val = u.val + v.val := rfl
+
 @[simp] theorem val_neg (u : InducedHilbertSpace Φ hΦ) : (-u).val = -u.val := rfl
+
 @[simp] theorem val_sub (u v : InducedHilbertSpace Φ hΦ) : (u - v).val = u.val - v.val := rfl
+
 @[simp] theorem val_smul (c : ℝ) (u : InducedHilbertSpace Φ hΦ) :
     (c • u).val = c • u.val := rfl
+
 @[simp] theorem toAmbientLinear_apply (u : InducedHilbertSpace Φ hΦ) :
     toAmbientLinear Φ hΦ u = Φ u.val := rfl
 
@@ -562,11 +602,13 @@ theorem toAmbientLinear_injective : Function.Injective (toAmbientLinear Φ hΦ) 
 instance : NormedAddCommGroup (InducedHilbertSpace Φ hΦ) :=
   fast_instance% NormedAddCommGroup.induced (InducedHilbertSpace Φ hΦ) H
     (toAmbientLinear Φ hΦ) toAmbientLinear_injective
+
 /-- Induced real `InnerProductSpace` structure pulled back along `toAmbientLinear Φ hΦ`. -/
 instance : InnerProductSpace ℝ (InducedHilbertSpace Φ hΦ) :=
   fast_instance% InnerProductSpace.induced (toAmbientLinear Φ hΦ)
 
 @[simp] theorem norm_eq (u : InducedHilbertSpace Φ hΦ) : ‖u‖ = ‖Φ u.val‖ := rfl
+
 @[simp] theorem inner_eq (u v : InducedHilbertSpace Φ hΦ) :
     ⟪u, v⟫_ℝ = ⟪Φ u.val, Φ v.val⟫_ℝ := rfl
 end InducedInstances
@@ -594,11 +636,15 @@ section InducedAPI
 variable {Φ : X →L[ℝ] H} {hΦ : ∃ c > 0, ∀ x : X, c * ‖x‖ ≤ ‖Φ x‖}
 
 @[simp] theorem toEnergy_apply_val (x : X) : (toEnergy Φ hΦ x).val = x := rfl
+
 @[simp] theorem toEnergy_symm_apply (u : InducedHilbertSpace Φ hΦ) :
     (toEnergy Φ hΦ).symm u = u.val := rfl
+
 theorem norm_toEnergy (x : X) : ‖toEnergy Φ hΦ x‖ = ‖Φ x‖ := rfl
+
 theorem inner_toEnergy (x y : X) :
     ⟪toEnergy Φ hΦ x, toEnergy Φ hΦ y⟫_ℝ = ⟪Φ x, Φ y⟫_ℝ := rfl
+
 @[simp] theorem toAmbientIsometry_apply (u : InducedHilbertSpace Φ hΦ) :
     toAmbientIsometry Φ hΦ u = Φ u.val := rfl
 
@@ -649,14 +695,18 @@ def neumannHarmonicLift : StrongDual ℝ rS.ker →L[ℝ] E :=
 
 theorem neumannHarmonicLift_def : neumannHarmonicLift hS = (rS.comp γ).ker.subtypeL.comp
     ((mixedZeroDirichletSolver hS).comp (inr ℝ (StrongDual ℝ E) (StrongDual ℝ rS.ker))) := rfl
+
 theorem neumannHarmonicLift_mem_ker (ψ : StrongDual ℝ rS.ker) :
     neumannHarmonicLift hS ψ ∈ (rS.comp γ).ker := (mixedZeroDirichletSolver hS (0, ψ)).2
+
 @[simp] theorem trace_neumannHarmonicLift (ψ : StrongDual ℝ rS.ker) :
     rS (γ (neumannHarmonicLift hS ψ)) = 0 := neumannHarmonicLift_mem_ker hS ψ
+
 theorem neumannHarmonicLift_eq_mixedWeakSolver [CompleteSpace TS] (hrS : Function.Surjective rS)
     (hγ : Function.Surjective γ) (ψ : StrongDual ℝ rS.ker) :
     neumannHarmonicLift hS ψ = mixedWeakSolver hS hrS hγ 0 0 ψ := by
   rw [neumannHarmonicLift_def, mixedWeakSolver_def, map_zero, zero_add]; rfl
+
 /-- Variational flux identity for `neumannHarmonicLift hS ψ` against `(rS.comp γ).ker`. -/
 @[grind =] theorem neumannHarmonicLift_inner (ψ : StrongDual ℝ rS.ker) {v : E}
     (hv : v ∈ (rS.comp γ).ker) :
@@ -726,10 +776,13 @@ def h00HarmonicLift : rCompl.ker →L[ℝ] E := (h0.harmonicLift hγ).comp rComp
 
 theorem h00HarmonicLift_def :
     h00HarmonicLift h0 hγ rCompl = (h0.harmonicLift hγ).comp rCompl.ker.subtypeL := rfl
+
 @[simp, grind =] theorem h00HarmonicLift_apply (φ : rCompl.ker) :
     h00HarmonicLift h0 hγ rCompl φ = h0.harmonicLift hγ φ := rfl
+
 @[grind =] theorem trace_h00HarmonicLift (φ : rCompl.ker) :
     γ (h00HarmonicLift h0 hγ rCompl φ) = φ := h0.trace_harmonicLift hγ (φ : T)
+
 theorem h00HarmonicLift_mem_ker (φ : rCompl.ker) :
     h00HarmonicLift h0 hγ rCompl φ ∈ (rCompl.comp γ).ker := by
   rw [LinearMap.mem_ker, coe_coe, comp_apply, trace_h00HarmonicLift]
@@ -778,10 +831,12 @@ def mixedEnergyMap : TS →L[ℝ] WithLp 2 (G × ℝ) :=
 
 @[simp, grind =] theorem mixedEnergyMap_apply (φ : TS) : mixedEnergyMap hS hrS hγ mS φ =
     WithLp.toLp 2 (grad (mixedHarmonicLift hS hrS hγ φ), mS φ) := rfl
+
 theorem mixedEnergyMap_norm (φ : TS) : ‖mixedEnergyMap hS hrS hγ mS φ‖ =
     Real.sqrt (‖grad (mixedHarmonicLift hS hrS hγ φ)‖ ^ 2 + (mS φ) ^ 2) := by
   rw [mixedEnergyMap_apply, ← Real.sqrt_sq (norm_nonneg _), WithLp.prod_norm_sq_eq_of_L2]
   simp [Real.norm_eq_abs, sq_abs]
+
 theorem mixedEnergyMap_inner (φ₁ φ₂ : TS) :
     ⟪mixedEnergyMap hS hrS hγ mS φ₁, mixedEnergyMap hS hrS hγ mS φ₂⟫_ℝ =
       ⟪grad (mixedHarmonicLift hS hrS hγ φ₁),
@@ -825,6 +880,7 @@ def planeDiffGrad : WithLp 2 (ℝ × ℝ) →L[ℝ] ℝ :=
 
 theorem planeDiffGrad_def :
     planeDiffGrad = WithLp.fstL 2 ℝ ℝ ℝ - WithLp.sndL 2 ℝ ℝ ℝ := rfl
+
 @[simp, grind =] theorem planeDiffGrad_apply (u : WithLp 2 (ℝ × ℝ)) :
     planeDiffGrad u = u.fst - u.snd := rfl
 
@@ -832,8 +888,10 @@ theorem planeDiffGrad_def :
 def planeSndTrace : WithLp 2 (ℝ × ℝ) →L[ℝ] ℝ := WithLp.sndL 2 ℝ ℝ ℝ
 
 theorem planeSndTrace_def : planeSndTrace = WithLp.sndL 2 ℝ ℝ ℝ := rfl
+
 @[simp, grind =] theorem planeSndTrace_apply (u : WithLp 2 (ℝ × ℝ)) :
     planeSndTrace u = u.snd := rfl
+
 /-- Surjectivity of `planeSndTrace`. -/
 theorem planeSndTrace_surjective : Function.Surjective planeSndTrace := fun r ↦
   ⟨WithLp.toLp 2 (0, r), rfl⟩

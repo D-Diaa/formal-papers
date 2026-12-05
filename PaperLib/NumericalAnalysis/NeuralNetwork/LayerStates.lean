@@ -388,8 +388,11 @@ def id (d : ℕ) : AffineVecBound d d where
   biasU := 0
 
 @[simp, grind =] lemma id_matL (d : ℕ) : (id d).matL = 1 := by rfl
+
 @[simp, grind =] lemma id_matU (d : ℕ) : (id d).matU = 1 := by rfl
+
 @[simp, grind =] lemma id_biasL (d : ℕ) : (id d).biasL = 0 := by rfl
+
 @[simp, grind =] lemma id_biasU (d : ℕ) : (id d).biasU = 0 := by rfl
 
 @[simp, grind =]

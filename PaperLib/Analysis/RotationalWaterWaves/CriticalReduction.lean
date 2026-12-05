@@ -187,9 +187,11 @@ theorem abs_expWeight_mul_le_sqrt {ν : ℝ} (hν : 0 < ν) (q₀ : ℝ) {f g : 
 /-- Center amplitude $A(q)$ of a Dubreil–Jacotin height solution $h$ relative to $H(\cdot; s)$. -/
 noncomputable def waveAmp (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (q : ℝ) : ℝ :=
   centerAmp Ω s (fun x p ↦ h x p - laminarHeightProfile Ω s p) q
+
 /-- Definitional function formula for `waveAmp`. -/
 lemma waveAmp_def (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) :
     waveAmp Ω s h = centerAmp Ω s (fun x p ↦ h x p - laminarHeightProfile Ω s p) := rfl
+
 /-- Pointwise evaluation of `waveAmp`. -/
 @[simp, grind =] lemma waveAmp_apply (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (q : ℝ) :
     waveAmp Ω s h q = centerAmp Ω s (fun x p ↦ h x p - laminarHeightProfile Ω s p) q := rfl
@@ -198,10 +200,12 @@ lemma waveAmp_def (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) :
 solution $h$. -/
 noncomputable def waveMomentum (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (q : ℝ) : ℝ :=
   centerMomentum Ω s (fun x p ↦ stripDerivQ h x p / stripDerivP h x p) q
+
 /-- Definitional function formula for `waveMomentum`. -/
 lemma waveMomentum_def (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) :
     waveMomentum Ω s h = centerMomentum Ω s (fun x p ↦ stripDerivQ h x p / stripDerivP h x p) :=
   rfl
+
 /-- Pointwise evaluation of `waveMomentum`. -/
 @[simp, grind =] lemma waveMomentum_apply (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (q : ℝ) :
     waveMomentum Ω s h q =
@@ -217,6 +221,7 @@ noncomputable def waveTransverseEnergy (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ →
       ((stripDerivP h q p - laminarDerivProfile Ω s p) -
         waveAmp Ω s h q * ((laminarDerivProfile Ω s p) ^ 3 / laminarDispersionIntegral Ω s)) ^ 2 /
         (laminarDerivProfile Ω s p) ^ 3)
+
 /-- Definitional function formula for `waveTransverseEnergy`. -/
 lemma waveTransverseEnergy_def (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) :
     waveTransverseEnergy Ω s h = fun q ↦
@@ -229,6 +234,7 @@ lemma waveTransverseEnergy_def (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ →
             waveAmp Ω s h q *
               ((laminarDerivProfile Ω s p) ^ 3 / laminarDispersionIntegral Ω s)) ^ 2 /
             (laminarDerivProfile Ω s p) ^ 3) := rfl
+
 /-- Pointwise evaluation of `waveTransverseEnergy`. -/
 @[simp, grind =] lemma waveTransverseEnergy_apply (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (q : ℝ) :
     waveTransverseEnergy Ω s h q =
@@ -483,6 +489,7 @@ noncomputable def waveAmpError (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ →
     criticalMode Ω s p *
       (stripDerivQ h q p * (stripDerivP h q p - laminarDerivProfile Ω s p) /
         (stripDerivP h q p * laminarDerivProfile Ω s p))
+
 /-- Definitional function formula for `waveAmpError`. -/
 lemma waveAmpError_def (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) :
     waveAmpError Ω s h = fun q ↦
@@ -490,6 +497,7 @@ lemma waveAmpError_def (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) :
         criticalMode Ω s p *
           (stripDerivQ h q p * (stripDerivP h q p - laminarDerivProfile Ω s p) /
             (stripDerivP h q p * laminarDerivProfile Ω s p)) := rfl
+
 /-- Pointwise evaluation of `waveAmpError`. -/
 @[simp, grind =] lemma waveAmpError_apply (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (q : ℝ) :
     waveAmpError Ω s h q =
@@ -508,6 +516,7 @@ noncomputable def waveMomError (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ →
         (djQuadFlux Ω s p (stripDerivQ h q p) (stripDerivP h q p - laminarDerivProfile Ω s p) -
           (3 / 2 : ℝ) * waveAmp Ω s h q ^ 2 *
             ((laminarDerivProfile Ω s p) ^ 2 / (laminarDispersionIntegral Ω s) ^ 2))
+
 /-- Definitional function formula for `waveMomError`. -/
 lemma waveMomError_def (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) :
     waveMomError Ω s h = fun q ↦
@@ -519,6 +528,7 @@ lemma waveMomError_def (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) :
               (stripDerivP h q p - laminarDerivProfile Ω s p) -
               (3 / 2 : ℝ) * waveAmp Ω s h q ^ 2 *
                 ((laminarDerivProfile Ω s p) ^ 2 / (laminarDispersionIntegral Ω s) ^ 2)) := rfl
+
 /-- Pointwise evaluation of `waveMomError`. -/
 @[simp, grind =] lemma waveMomError_apply (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (q : ℝ) :
     waveMomError Ω s h q =

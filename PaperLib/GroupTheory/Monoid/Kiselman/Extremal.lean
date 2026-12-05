@@ -86,6 +86,7 @@ private lemma append_eq_append_split {x₁ y₁ x₂ y₂ : List α} (h : x₁ +
     | cons b bs =>
       simp only [List.cons_append, List.cons.injEq] at h
       rcases ih h.2 (Nat.le_of_succ_le_succ hle) with ⟨m, rfl, rfl⟩; exact ⟨m, by simp [h.1], rfl⟩
+
 private lemma split_of_mem {i : α} :
     ∀ {L : List α}, i ∈ L → ∃ p q : List α, L = p ++ i :: q ∧ i ∉ p
   | [], h => absurd h List.not_mem_nil
@@ -95,6 +96,7 @@ private lemma split_of_mem {i : α} :
     · subst hai; exact ⟨[], tl, rfl, List.not_mem_nil⟩
     · rcases split_of_mem ((List.mem_cons.mp h).resolve_left (Ne.symm hai)) with ⟨p, q, rfl, hp⟩
       exact ⟨a :: p, q, rfl, fun hm ↦ (List.mem_cons.mp hm).elim (fun hia ↦ hai hia.symm) hp⟩
+
 private lemma split_two_of_two_le_count [DecidableEq α] {i : α} {L : List α}
     (h : 2 ≤ L.count i) : ∃ p u q : List α, L = p ++ i :: (u ++ i :: q) := by
   rcases split_of_mem (List.count_pos_iff.mp (by omega : 0 < L.count i)) with ⟨p, rest, rfl, hp⟩
@@ -102,6 +104,7 @@ private lemma split_two_of_two_le_count [DecidableEq α] {i : α} {L : List α}
   have hrest : 1 ≤ rest.count i := by
     simp only [List.count_append, List.count_cons_self, hp0, zero_add] at h; omega
   rcases split_of_mem (List.count_pos_iff.mp hrest) with ⟨u, q, rfl, _⟩; exact ⟨p, u, q, rfl⟩
+
 private lemma exists_mul_of_mul_of_mem_of_count_le_one [DecidableEq α] {i : α}
     {w : FreeMonoid α} (hmem : i ∈ w.toList) (hcnt : w.toList.count i ≤ 1) :
     ∃ w₁ w₂ : FreeMonoid α,
@@ -115,6 +118,7 @@ private lemma exists_mul_of_mul_of_mem_of_count_le_one [DecidableEq α] {i : α}
     List.count_eq_zero.mp hq0⟩
   simpa only [FreeMonoid.toList_mul, FreeMonoid.toList_ofList, FreeMonoid.toList_of,
     List.cons_append, List.nil_append, List.append_assoc] using hL
+
 private lemma first_mem_split (i : α) :
     ∀ (s q : List α), ∃ z₀ rest : List α,
       s ++ i :: q = z₀ ++ i :: rest ∧ (∀ x ∈ z₀, x ∈ s ∧ x ≠ i)
@@ -127,6 +131,7 @@ private lemma first_mem_split (i : α) :
       refine ⟨a :: z₀', rest, by simpa only [List.cons_append] using congr_arg (a :: ·) hEq, ?_⟩
       intro x hx; rcases List.mem_cons.mp hx with rfl | hxtl
       exacts [⟨List.mem_cons_self, hai⟩, ⟨List.mem_cons_of_mem a (hz₀' x hxtl).1, (hz₀' x hxtl).2⟩]
+
 private lemma count_map_of_injective {β : Type*} [DecidableEq α] [DecidableEq β]
     (f : α → β) (hf : Function.Injective f) :
     ∀ (L : List α) (a : α), (L.map f).count (f a) = L.count a
@@ -136,6 +141,7 @@ private lemma count_map_of_injective {β : Type*} [DecidableEq α] [DecidableEq 
     · subst hba; simp [count_map_of_injective f hf tl b]
     · rw [List.map_cons, List.count_cons_of_ne fun h ↦ hba (hf h),
         List.count_cons_of_ne hba, count_map_of_injective f hf tl a]
+
 private lemma eq_of_append_cons_eq_of_not_mem {a : α} {x₁ x₂ y₁ y₂ : List α}
     (hx₁ : a ∉ x₁) (hx₂ : a ∉ x₂) (h : x₁ ++ a :: x₂ = y₁ ++ a :: y₂) : x₁ = y₁ := by
   rcases lt_trichotomy x₁.length y₁.length with hlt | heq | hgt
@@ -232,11 +238,13 @@ private lemma count_le_two_pow_of_card_filter_lt_le :
       have h0 : (w.toList.toFinset.filter (· < i)).card ≤ n := by change S.card ≤ n; simp [hempty]
       exact (count_le_two_pow_of_card_filter_lt_le n hw i h0).trans
         (Nat.pow_le_pow_right (by omega) (Nat.le_succ n))
+
 /-- **Exponential predecessor multiplicity bound**: in any canonical word `w : FreeMonoid α`, each
 letter `i : α` occurs at most `2 ^ |{k ∈ supp(w) | k < i}|` times. -/
 theorem count_le_two_pow_card_filter_lt {w : FreeMonoid α} (hw : IsCanonicalWord w) (i : α) :
     w.toList.count i ≤ 2 ^ (w.toList.toFinset.filter (· < i)).card :=
   count_le_two_pow_of_card_filter_lt_le _ hw i le_rfl
+
 /-- **Exponential successor multiplicity bound**: in any canonical word `w : FreeMonoid α`, each
 letter `i : α` occurs at most `2 ^ |{j ∈ supp(w) | i < j}|` times. -/
 theorem count_le_two_pow_card_filter_gt {w : FreeMonoid α} (hw : IsCanonicalWord w) (i : α) :
@@ -307,6 +315,7 @@ theorem count_top_le_one [OrderTop α] {w : FreeMonoid α} (hw : IsCanonicalWord
 private def listsLeLength (s : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => listsLeLength s n ∪ s.biUnion fun a ↦ (listsLeLength s n).image (a :: ·)
+
 private lemma mem_listsLeLength {s : Finset α} (hs : ∀ a : α, a ∈ s) :
     ∀ (n : ℕ) (L : List α), L.length ≤ n → L ∈ listsLeLength s n
   | 0, _, h => Finset.mem_singleton.mpr (List.length_eq_zero_iff.mp (Nat.le_zero.mp h))
@@ -328,6 +337,7 @@ theorem count_le_two_pow_card_lt {w : FreeMonoid α} (hw : IsCanonicalWord w) (i
   (count_le_two_pow_card_filter_lt hw i).trans (Nat.pow_le_pow_right (by omega)
     (Finset.card_le_card fun k hk ↦
       Finset.mem_filter.mpr ⟨Finset.mem_univ k, (Finset.mem_filter.mp hk).2⟩))
+
 /-- Over a finite linearly ordered alphabet `α`, each letter `i` occurs at most
 `2 ^ |{j : α | i < j}|` times in any canonical word `w`. -/
 theorem count_le_two_pow_card_gt {w : FreeMonoid α} (hw : IsCanonicalWord w) (i : α) :
@@ -335,6 +345,7 @@ theorem count_le_two_pow_card_gt {w : FreeMonoid α} (hw : IsCanonicalWord w) (i
   (count_le_two_pow_card_filter_gt hw i).trans (Nat.pow_le_pow_right (by omega)
     (Finset.card_le_card fun j hj ↦
       Finset.mem_filter.mpr ⟨Finset.mem_univ j, (Finset.mem_filter.mp hj).2⟩))
+
 /-- Over a finite linearly ordered alphabet `α`, each letter `i` occurs at most
 `2 ^ min (|{k | k < i}|) (|{j | i < j}|)` times in any canonical word `w`. -/
 theorem count_le_two_pow_min_card {w : FreeMonoid α} (hw : IsCanonicalWord w) (i : α) :
@@ -343,6 +354,7 @@ theorem count_le_two_pow_min_card {w : FreeMonoid α} (hw : IsCanonicalWord w) (
   rcases le_total (Finset.univ.filter (· < i)).card (Finset.univ.filter (i < ·)).card with h | h
   · rw [min_eq_left h]; exact count_le_two_pow_card_lt hw i
   · rw [min_eq_right h]; exact count_le_two_pow_card_gt hw i
+
 private lemma list_length_eq_sum_count (L : List α) : L.length = ∑ i : α, L.count i := by
   induction L with
   | nil => simp
@@ -353,6 +365,7 @@ private lemma list_length_eq_sum_count (L : List α) : L.length = ∑ i : α, L.
       · simp [Ne.symm hia, hia]
     simp only [List.length_cons, ih, hcnt, Finset.sum_add_distrib, Finset.sum_ite_eq',
       Finset.mem_univ, ↓reduceIte]
+
 /-- Uniform length bound on canonical words over a finite linearly ordered alphabet `α`. -/
 theorem length_le_sum_two_pow_min {w : FreeMonoid α} (hw : IsCanonicalWord w) :
     w.toList.length ≤
@@ -373,20 +386,24 @@ theorem finite_canonicalSubtype {α : Type u} [LinearOrder α] [Finite α] :
         mem_listsLeLength Finset.mem_univ B w.1.toList (length_le_sum_two_pow_min w.2),
         FreeMonoid.ofList_toList w.1⟩)⟩
   exact @Finite.of_fintype _ ft
+
 /-- `Fintype` instance on the subtype `{w : FreeMonoid α // IsCanonicalWord w}` of canonical words
 over a finite linearly ordered alphabet `α`. -/
 noncomputable instance instFintypeCanonicalSubtype {α : Type u} [LinearOrder α] [Fintype α] :
     Fintype {w : FreeMonoid α // IsCanonicalWord w} :=
   @Fintype.ofFinite _ (@finite_canonicalSubtype α _ (Finite.of_fintype α))
+
 /-- **Finiteness of `KiselmanMonoid α`** for any finite linearly ordered alphabet `α`. -/
 noncomputable instance instFintype {α : Type u} [LinearOrder α] [Fintype α] :
     Fintype (KiselmanMonoid α) :=
   Fintype.ofEquiv {w : FreeMonoid α // IsCanonicalWord w} canonicalEquiv
+
 /-- The cardinality of `KiselmanMonoid α` equals the number of canonical words over `α`. -/
 theorem card_eq_card_canonical (α : Type u) [LinearOrder α] [Fintype α] :
     Fintype.card (KiselmanMonoid α) =
       Fintype.card {w : FreeMonoid α // IsCanonicalWord (α := α) w} :=
   (Fintype.card_congr canonicalEquiv).symm
+
 /-- `Finite` instance on `KiselmanMonoid α` for any finite linearly ordered alphabet `α`. -/
 @[expose] instance instFinite {α : Type u} [LinearOrder α] [Finite α] :
     Finite (KiselmanMonoid α) :=
@@ -401,6 +418,7 @@ private lemma card_filter_lt_fin {n : ℕ} (i : Fin n) :
     ext x; simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_filter, emb, Fin.lt_def]
     exact ⟨fun ⟨k, hkx⟩ ↦ hkx ▸ k.2, fun hx ↦ ⟨⟨x.1, hx⟩, rfl⟩⟩
   rw [← himg, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+
 private lemma card_filter_gt_fin {n : ℕ} (i : Fin n) :
     ((Finset.univ : Finset (Fin n)).filter (i < ·)).card = n - 1 - (i : ℕ) := by
   let revEmb : Fin n ↪ Fin n := ⟨Fin.rev, Fin.rev_injective⟩
@@ -411,16 +429,19 @@ private lemma card_filter_gt_fin {n : ℕ} (i : Fin n) :
     refine ⟨fun ⟨a, hai, hax⟩ ↦ hax ▸ Fin.rev_lt_rev.mpr hai, fun hx ↦ ⟨x.rev, ?_, x.rev_rev⟩⟩
     simpa only [Fin.rev_rev] using (Fin.rev_lt_rev.mpr hx : i.rev.rev < x.rev)
   rw [← Finset.card_map revEmb, himg, card_filter_lt_fin, Fin.val_rev]; omega
+
 /-- On `FreeMonoid (Fin n)`, each letter `i : Fin n` occurs at most `2 ^ (i : ℕ)` times in any
 canonical word `w`. -/
 theorem count_le_two_pow_val {n : ℕ} {w : FreeMonoid (Fin n)} (hw : IsCanonicalWord w)
     (i : Fin n) : w.toList.count i ≤ 2 ^ (i : ℕ) := by
   simpa only [card_filter_lt_fin] using count_le_two_pow_card_lt hw i
+
 /-- On `FreeMonoid (Fin n)`, each letter `i : Fin n` occurs at most `2 ^ (n - 1 - (i : ℕ))` times
 in any canonical word `w`. -/
 theorem count_le_two_pow_sub {n : ℕ} {w : FreeMonoid (Fin n)} (hw : IsCanonicalWord w)
     (i : Fin n) : w.toList.count i ≤ 2 ^ (n - 1 - (i : ℕ)) := by
   simpa only [card_filter_gt_fin] using count_le_two_pow_card_gt hw i
+
 /-- Combined rank-`n` letter-multiplicity bound `count i ≤ 2 ^ min i (n - 1 - i)` for canonical
 words in `FreeMonoid (Fin n)`. -/
 theorem count_le_two_pow_min_fin {n : ℕ} {w : FreeMonoid (Fin n)} (hw : IsCanonicalWord w)
@@ -704,6 +725,7 @@ variable {α : Type u} [LinearOrder α] [OrderBot α]
 
 private def HasLeftDelPrefix (i : α) (z : FreeMonoid α) : Prop :=
   ∃ z₀ z' : FreeMonoid α, z = z₀ * FreeMonoid.of i * z' ∧ ∀ a ∈ z₀.toList, i < a
+
 private lemma isCanonicalWord_mul_bot_mul_of_cross {A B : FreeMonoid α}
     (hA : IsCanonicalWord A) (hB : IsCanonicalWord B)
     (hA_bot : (⊥ : α) ∉ A.toList) (hB_bot : (⊥ : α) ∉ B.toList)
@@ -759,6 +781,7 @@ private lemma isCanonicalWord_mul_bot_mul_of_cross {A B : FreeMonoid α}
               simpa only [FreeMonoid.toList_mul, FreeMonoid.toList_of, FreeMonoid.toList_ofList,
                 hmidL, List.cons_append, List.nil_append, List.append_assoc] using hAL)
           exact isCanonicalWord_iff.mp hA r p s (FreeMonoid.ofList rem') hA_eq
+
 private lemma can_of_mul_and_head_of_hasLeftDelPrefix {i : α} {z : FreeMonoid α}
     (hz : IsCanonicalWord z) (hiz : IsCanonicalWord (FreeMonoid.of i * FreeMonoid.of ⊥ * z))
     (hdel : HasLeftDelPrefix i z) :
@@ -783,6 +806,7 @@ private lemma can_of_mul_and_head_of_hasLeftDelPrefix {i : α} {z : FreeMonoid �
   · simp only [FreeMonoid.toList_mul, FreeMonoid.toList_of, hp, List.cons_append,
       List.head?_cons, ne_eq, Option.some.injEq]
     exact ne_of_gt (hz₀ c (hp ▸ List.mem_cons_self))
+
 private lemma isCanonicalWord_of_mul_of_not_hasLeftDelPrefix {i : α} {z : FreeMonoid α}
     (hz : IsCanonicalWord z) (hiz : IsCanonicalWord (FreeMonoid.of i * FreeMonoid.of ⊥ * z))
     (hndel : ¬ HasLeftDelPrefix i z) : IsCanonicalWord (FreeMonoid.of i * z) := by
@@ -817,6 +841,7 @@ private lemma isCanonicalWord_of_mul_of_not_hasLeftDelPrefix {i : α} {z : FreeM
         simpa only [FreeMonoid.toList_mul, FreeMonoid.toList_ofList, FreeMonoid.toList_of,
           List.cons_append, List.nil_append, List.append_assoc] using hL.2)
     exact isCanonicalWord_iff.mp hz r (FreeMonoid.ofList p') s q hz_eq
+
 private lemma isCanonicalWord_mul_bot_can_of_mul {w' z : FreeMonoid α} {i : α}
     (hw'i : IsCanonicalWord (w' * FreeMonoid.of i)) (hz : IsCanonicalWord z)
     (hw'_bot : (⊥ : α) ∉ w'.toList) (hz_bot : (⊥ : α) ∉ z.toList) (hi_ne : i ≠ ⊥)
@@ -894,6 +919,7 @@ private lemma isCanonicalWord_mul_bot_can_of_mul {w' z : FreeMonoid α} {i : α}
       · exact Or.inr (Or.inl rfl)
       · subst j; exact absurd hrj not_lt_bot
       · exact Or.inr (Or.inr hjs₂')
+
 private lemma eq_of_can_of_mul_eq {i : α} {u v : FreeMonoid α}
     (hu : IsCanonicalWord u) (hv : IsCanonicalWord v)
     (hiu : IsCanonicalWord (FreeMonoid.of i * FreeMonoid.of ⊥ * u))
@@ -964,6 +990,7 @@ theorem eq_of_mk_mul_eq_of_isCanonicalWord_bot {u v w : FreeMonoid α}
   have hw_eq : FreeMonoid.ofList w.toList = w := FreeMonoid.ofList_toList w
   exact hmain w.toList hu hv (hw_eq.symm ▸ hw) hu_bot hv_bot hw_bot
     (hw_eq.symm ▸ hwu) (hw_eq.symm ▸ hwv) (hw_eq.symm ▸ heq)
+
 /-- Contrapositive form of extremal-letter erasure cancellation: distinct canonical words `u ≠ v`
 avoiding `⊥` with `w * FreeMonoid.of ⊥ * u` and `w * FreeMonoid.of ⊥ * v` canonical satisfy
 `mk (w * u) ≠ mk (w * v)`. -/

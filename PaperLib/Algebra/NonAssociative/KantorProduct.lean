@@ -302,20 +302,31 @@ theorem val_ofVal (x : A) : (ofVal x : KantorSquare u).val = x := rfl
 theorem ofVal_val (x : KantorSquare u) : ofVal x.val = x := rfl
 
 instance [Zero A] : Zero (KantorSquare u) := ⟨ofVal 0⟩
+
 instance [Inhabited A] : Inhabited (KantorSquare u) := ⟨ofVal default⟩
+
 instance [Add A] : Add (KantorSquare u) := ⟨fun x y ↦ ofVal (x.val + y.val)⟩
+
 instance [Neg A] : Neg (KantorSquare u) := ⟨fun x ↦ ofVal (-x.val)⟩
+
 instance [Sub A] : Sub (KantorSquare u) := ⟨fun x y ↦ ofVal (x.val - y.val)⟩
+
 instance {S : Type*} [SMul S A] : SMul S (KantorSquare u) := ⟨fun r x ↦ ofVal (r • x.val)⟩
+
 instance [NonUnitalNonAssocRing A] : Mul (KantorSquare u) :=
   ⟨fun x y ↦ ofVal (kantorSquareMul u x.val y.val)⟩
 
 @[simp] theorem zero_val [Zero A] : (0 : KantorSquare u).val = 0 := rfl
+
 @[simp] theorem add_val [Add A] (x y : KantorSquare u) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem neg_val [Neg A] (x : KantorSquare u) : (-x).val = -x.val := rfl
+
 @[simp] theorem sub_val [Sub A] (x y : KantorSquare u) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem smul_val {S : Type*} [SMul S A] (r : S) (x : KantorSquare u) :
     (r • x).val = r • x.val := rfl
+
 @[simp] theorem mul_val [NonUnitalNonAssocRing A] (x y : KantorSquare u) :
     (x * y).val = kantorSquareMul u x.val y.val := rfl
 

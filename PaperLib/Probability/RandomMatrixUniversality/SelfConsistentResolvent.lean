@@ -47,12 +47,15 @@ namespace ProbabilityTheory
 /-! ### Semicircle quadratic residual and spectral stability -/
 /-- Semicircle quadratic residual `v * (w * w) + (z - a) * w + 1` of centre `a` and variance `v`. -/
 def semicircleResidual (a : ℝ) (v : ℝ≥0) (z w : ℂ) : ℂ := (v : ℂ) * (w * w) + (z - a) * w + 1
+
 /-- Definitional expansion of `ProbabilityTheory.semicircleResidual`. -/
 theorem semicircleResidual_def (a : ℝ) (v : ℝ≥0) (z w : ℂ) :
     semicircleResidual a v z w = (v : ℂ) * (w * w) + (z - a) * w + 1 := (rfl)
+
 /-- At zero variance `v = 0`, `semicircleResidual a 0 z w` reduces to `(z - a) * w + 1`. -/
 @[simp, grind =] theorem semicircleResidual_zero_var (a : ℝ) (z w : ℂ) :
     semicircleResidual a 0 z w = (z - a) * w + 1 := by simp [semicircleResidual_def]
+
 /-- At `w = 0`, `semicircleResidual a v z 0` evaluates to `1`. -/
 @[simp, grind =] theorem semicircleResidual_zero_right (a : ℝ) (v : ℝ≥0) (z : ℂ) :
     semicircleResidual a v z 0 = 1 := by simp [semicircleResidual_def]
@@ -60,19 +63,24 @@ theorem semicircleResidual_def (a : ℝ) (v : ℝ≥0) (z w : ℂ) :
 /-- Spectral stability denominator `2 * v * m_{a,v}(z) + (z - a)` of the semicircle equation. -/
 def semicircleStabilityDenom (a : ℝ) (v : ℝ≥0) (z : ℂ) : ℂ :=
   2 * (v : ℂ) * resolventTransform (semicircleReal a v) z + (z - a)
+
 /-- Definitional expansion of `ProbabilityTheory.semicircleStabilityDenom`. -/
 theorem semicircleStabilityDenom_def (a : ℝ) (v : ℝ≥0) (z : ℂ) :
     semicircleStabilityDenom a v z =
       2 * (v : ℂ) * resolventTransform (semicircleReal a v) z + (z - a) := (rfl)
+
 /-- At zero variance `v = 0`, `semicircleStabilityDenom a 0 z` reduces to `z - a`. -/
 @[simp, grind =] theorem semicircleStabilityDenom_zero_var (a : ℝ) (z : ℂ) :
     semicircleStabilityDenom a 0 z = z - a := by simp [semicircleStabilityDenom_def]
+
 /-- Second (unstable, lower-half-plane) root `(v * m_{a,v}(z))⁻¹` of the semicircle equation. -/
 def semicircleUnstableRoot (a : ℝ) (v : ℝ≥0) (z : ℂ) : ℂ :=
   ((v : ℂ) * resolventTransform (semicircleReal a v) z)⁻¹
+
 /-- Definitional expansion of `ProbabilityTheory.semicircleUnstableRoot`. -/
 theorem semicircleUnstableRoot_def (a : ℝ) (v : ℝ≥0) (z : ℂ) :
     semicircleUnstableRoot a v z = ((v : ℂ) * resolventTransform (semicircleReal a v) z)⁻¹ := (rfl)
+
 /-- At zero variance `v = 0`, `semicircleUnstableRoot a 0 z` evaluates to `0`. -/
 @[simp, grind =] theorem semicircleUnstableRoot_zero_var (a : ℝ) (z : ℂ) :
     semicircleUnstableRoot a 0 z = 0 := by simp [semicircleUnstableRoot_def]
@@ -83,12 +91,14 @@ variable {a : ℝ} {v : ℝ≥0} {z w : ℂ}
     semicircleResidual a v z (resolventTransform (semicircleReal a v) z) = 0 := by
   rw [semicircleResidual_def]; refine resolventTransform_semicircleReal_quadratic_eq_zero ?_
   rintro ⟨x, -, rfl⟩; exact hz.ne' (by simp)
+
 /-- Exact discriminant square `(semicircleStabilityDenom a v z) ^ 2 = (z - a) ^ 2 - 4 v`. -/
 theorem semicircleStabilityDenom_sq (hz : 0 < z.im) :
     semicircleStabilityDenom a v z ^ 2 = (z - a) ^ 2 - 4 * (v : ℂ) := by
   have hm := semicircleResidual_at_resolventTransform (a := a) (v := v) hz
   rw [semicircleResidual_def] at hm; rw [semicircleStabilityDenom_def]
   linear_combination 4 * (v : ℂ) * hm
+
 private lemma sub_sq_sub_four_mul_ne_zero (hz : 0 < z.im) : (z - a) ^ 2 - 4 * (v : ℂ) ≠ 0 := by
   intro h; have hsq : (z - a) ^ 2 = ((4 * (v : ℝ) : ℝ) : ℂ) := by push_cast; linear_combination h
   have him0 : ((z - a) ^ 2).im = 0 := by rw [hsq, ofReal_im]
@@ -98,19 +108,23 @@ private lemma sub_sq_sub_four_mul_ne_zero (hz : 0 < z.im) : (z - a) ^ 2 - 4 * (v
     have hre_rhs : ((z - a) ^ 2).re = 4 * (v : ℝ) := by rw [hsq, ofReal_re]
     nlinarith [v.coe_nonneg, sq_pos_of_pos hz]
   · exact hz.ne' him
+
 /-- Norm of `semicircleStabilityDenom a v z` in the upper half-plane. -/
 theorem norm_semicircleStabilityDenom (hz : 0 < z.im) :
     ‖semicircleStabilityDenom a v z‖ = Real.sqrt ‖(z - a) ^ 2 - 4 * (v : ℂ)‖ := by
   have hsq : ‖semicircleStabilityDenom a v z‖ ^ 2 = ‖(z - a) ^ 2 - 4 * (v : ℂ)‖ := by
     rw [← norm_pow, semicircleStabilityDenom_sq hz]
   exact ((Real.sqrt_eq_iff_eq_sq (norm_nonneg _) (norm_nonneg _)).mpr hsq.symm).symm
+
 /-- Strict positivity of `‖semicircleStabilityDenom a v z‖` in the upper half-plane. -/
 theorem norm_semicircleStabilityDenom_pos (hz : 0 < z.im) : 0 < ‖semicircleStabilityDenom a v z‖ :=
   (norm_semicircleStabilityDenom hz).symm ▸
     Real.sqrt_pos.mpr (norm_pos_iff.mpr (sub_sq_sub_four_mul_ne_zero hz))
+
 /-- Nonvanishing of `semicircleStabilityDenom a v z` in the upper half-plane. -/
 theorem semicircleStabilityDenom_ne_zero (hz : 0 < z.im) : semicircleStabilityDenom a v z ≠ 0 :=
   norm_pos_iff.mp (norm_semicircleStabilityDenom_pos hz)
+
 /-- Exact factorization of `semicircleResidual a v z w` around `m_{a,v}(z)` for `0 < z.im`. -/
 theorem semicircleResidual_eq_sub_mul (hz : 0 < z.im) (w : ℂ) :
     semicircleResidual a v z w = (w - resolventTransform (semicircleReal a v) z) *
@@ -118,12 +132,14 @@ theorem semicircleResidual_eq_sub_mul (hz : 0 < z.im) (w : ℂ) :
         (v : ℂ) * (w - resolventTransform (semicircleReal a v) z)) := by
   have hm := semicircleResidual_at_resolventTransform (a := a) (v := v) hz
   rw [semicircleResidual_def] at hm ⊢; rw [semicircleStabilityDenom_def]; linear_combination hm
+
 /-- In the upper half-plane, the semicircle Stieltjes transform is nonzero. -/
 theorem resolventTransform_semicircleReal_ne_zero (hz : 0 < z.im) :
     resolventTransform (semicircleReal a v) z ≠ 0 := fun h0 ↦ by
   have him := im_resolventTransform_pos (μ := semicircleReal a v)
     (IsProbabilityMeasure.ne_zero _) hz
   simp [h0] at him
+
 /-- For `0 < v` and `0 < z.im`, `semicircleUnstableRoot a v z` has negative imaginary part. -/
 theorem im_semicircleUnstableRoot_neg (hv : 0 < v) (hz : 0 < z.im) :
     (semicircleUnstableRoot a v z).im < 0 := by
@@ -134,6 +150,7 @@ theorem im_semicircleUnstableRoot_neg (hv : 0 < v) (hz : 0 < z.im) :
     mul_ne_zero (ofReal_ne_zero.mpr hv_pos.ne') (resolventTransform_semicircleReal_ne_zero hz)
   rw [semicircleUnstableRoot_def, inv_im, im_ofReal_mul]
   exact div_neg_of_neg_of_pos (neg_neg_of_pos (mul_pos hv_pos hm_im)) (normSq_pos.mpr hvm_ne)
+
 /-- Two-root factorization of `semicircleResidual a v z w` for `0 < v` and `0 < z.im`. -/
 theorem semicircleResidual_eq_mul_sub_unstableRoot (hv : 0 < v) (hz : 0 < z.im) (w : ℂ) :
     semicircleResidual a v z w = (v : ℂ) * (w - resolventTransform (semicircleReal a v) z) *
@@ -149,10 +166,12 @@ theorem semicircleResidual_eq_mul_sub_unstableRoot (hv : 0 < v) (hz : 0 < z.im) 
       (v : ℂ) * (w - semicircleUnstableRoot a v z) from
       mul_left_cancel₀ hm_ne (by rw [semicircleUnstableRoot_def]; linear_combination hm + hvm_inv)]
   ring
+
 /-- At `semicircleUnstableRoot a v z`, the residual vanishes for `0 < v` and `0 < z.im`. -/
 @[simp, grind =] theorem semicircleResidual_at_unstableRoot (hv : 0 < v) (hz : 0 < z.im) :
     semicircleResidual a v z (semicircleUnstableRoot a v z) = 0 := by
   rw [semicircleResidual_eq_mul_sub_unstableRoot hv hz, sub_self, mul_zero]
+
 /-- Lower bound on `Im (semicircleStabilityDenom a v z + v * (w - m_{a,v}(z)))` for `0 ≤ w.im`. -/
 theorem im_le_im_semicircleStabilityDenom_add (hz : 0 < z.im) (hw : 0 ≤ w.im) :
     z.im ≤ (semicircleStabilityDenom a v z +
@@ -163,6 +182,7 @@ theorem im_le_im_semicircleStabilityDenom_add (hz : 0 < z.im) (hw : 0 ≤ w.im) 
       (v : ℂ) * w + (v : ℂ) * m + (z - a) by rw [semicircleStabilityDenom_def]; ring,
     add_im, add_im, im_ofReal_mul, im_ofReal_mul, sub_im, ofReal_im, sub_zero]
   nlinarith [mul_nonneg v.coe_nonneg hw, mul_nonneg v.coe_nonneg hm_im.le]
+
 /-- Macroscopic upper-half-plane stability `‖w - m_{a,v}(z)‖ ≤ ‖semicircleResidual‖ / z.im`. -/
 theorem norm_sub_resolventTransform_semicircleReal_le_div_im (hz : 0 < z.im) (hw : 0 ≤ w.im) :
     ‖w - resolventTransform (semicircleReal a v) z‖ ≤ ‖semicircleResidual a v z w‖ / z.im := by
@@ -172,6 +192,7 @@ theorem norm_sub_resolventTransform_semicircleReal_le_div_im (hz : 0 < z.im) (hw
   exact mul_le_mul_of_nonneg_left
     ((im_le_im_semicircleStabilityDenom_add hz hw).trans
       ((le_abs_self S.im).trans (abs_im_le_norm S))) (norm_nonneg _)
+
 /-- Local discriminant stability when `v * ‖w - m_{a,v}(z)‖ ≤ ‖semicircleStabilityDenom‖ / 2`. -/
 theorem norm_sub_resolventTransform_semicircleReal_le_two_mul_div (hz : 0 < z.im)
     (hw : (v : ℝ) * ‖w - resolventTransform (semicircleReal a v) z‖ ≤
@@ -186,6 +207,7 @@ theorem norm_sub_resolventTransform_semicircleReal_le_two_mul_div (hz : 0 < z.im
     rw [semicircleResidual_eq_sub_mul hz w, norm_mul]
     exact mul_le_mul_of_nonneg_left (by linarith) (norm_nonneg _)
   rw [le_div_iff₀ (norm_semicircleStabilityDenom_pos hz)]; linarith
+
 /-- Root-selection dichotomy for `0 < v` and `0 < z.im`. -/
 theorem min_norm_sub_semicircleReal_roots_le_sqrt (hv : 0 < v) (hz : 0 < z.im) (w : ℂ) :
     min ‖w - resolventTransform (semicircleReal a v) z‖ ‖w - semicircleUnstableRoot a v z‖ ≤
@@ -212,17 +234,20 @@ def schurFluctuation (A : Matrix n n ℂ) (v : ℝ≥0) (z : ℂ) (i : n) : ℂ 
   A i i - (star (fun a : {a // a ≠ i} ↦ A a i) ⬝ᵥ
     (((A.submatrix (↑) (↑) : Matrix {a // a ≠ i} {a // a ≠ i} ℂ) - z • 1)⁻¹ *ᵥ
       fun a : {a // a ≠ i} ↦ A a i) - (v : ℂ) * (((Fintype.card n : ℂ)⁻¹) * (A - z • 1)⁻¹.trace))
+
 /-- Definitional expansion of `Matrix.schurFluctuation`. -/
 theorem schurFluctuation_def (A : Matrix n n ℂ) (v : ℝ≥0) (z : ℂ) (i : n) :
     schurFluctuation A v z i = A i i - (star (fun a : {a // a ≠ i} ↦ A a i) ⬝ᵥ
       (((A.submatrix (↑) (↑) : Matrix {a // a ≠ i} {a // a ≠ i} ℂ) - z • 1)⁻¹ *ᵥ
         fun a : {a // a ≠ i} ↦ A a i) -
       (v : ℂ) * (((Fintype.card n : ℂ)⁻¹) * (A - z • 1)⁻¹.trace)) := (rfl)
+
 /-- At zero variance `v = 0`, `schurFluctuation A 0 z i` drops the trace subtraction term. -/
 @[simp, grind =] theorem schurFluctuation_zero_var (A : Matrix n n ℂ) (z : ℂ) (i : n) :
     schurFluctuation A 0 z i = A i i - star (fun a : {a // a ≠ i} ↦ A a i) ⬝ᵥ
       (((A.submatrix (↑) (↑) : Matrix {a // a ≠ i} {a // a ≠ i} ℂ) - z • 1)⁻¹ *ᵥ
         fun a : {a // a ≠ i} ↦ A a i) := by simp [schurFluctuation_def]
+
 /-- For the zero matrix `A = 0`, `schurFluctuation 0 v z i` reduces to the normalized trace term. -/
 @[simp, grind =] theorem schurFluctuation_zero_matrix (v : ℝ≥0) (z : ℂ) (i : n) :
     schurFluctuation (0 : Matrix n n ℂ) v z i =
@@ -241,15 +266,19 @@ section LeaveOneOutTrace
 open scoped InnerProductSpace Matrix.Norms.L2Operator
 variable {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
 private abbrev MinorIdx (n : Type*) (i : n) : Type _ := {a : n // a ≠ i}
+
 private abbrev pMinor (A : Matrix n n ℂ) (i : n) : Matrix (MinorIdx n i) (MinorIdx n i) ℂ :=
   A.submatrix (↑) (↑)
+
 private abbrev minorCol (A : Matrix n n ℂ) (i : n) : MinorIdx n i → ℂ := fun a ↦ A a i
+
 private lemma sum_compl_singleton_add {M : Type*} [AddCommMonoid M] (i : n) (f : n → M) :
     f i + ∑ j : MinorIdx n i, f j.1 = ∑ x, f x := by
   rw [← Finset.add_sum_erase Finset.univ f (Finset.mem_univ i)]
   exact congrArg (f i + ·) (Finset.sum_bij (fun (j : MinorIdx n i) _ ↦ j.1)
     (fun j _ ↦ Finset.mem_erase.mpr ⟨j.2, Finset.mem_univ _⟩) (fun _ _ _ _ h ↦ Subtype.ext h)
     (fun b hb ↦ ⟨⟨b, (Finset.mem_erase.mp hb).1⟩, Finset.mem_univ _, rfl⟩) (fun _ _ ↦ rfl))
+
 private lemma minor_offDiag_row_eq {R A' : Matrix n n ℂ} {i : n}
     {R' : Matrix (MinorIdx n i) (MinorIdx n i) ℂ} {aᵢ : MinorIdx n i → ℂ}
     (hinv_right : pMinor A' i * R' = 1) (hmul_left : R * A' = 1)
@@ -265,6 +294,7 @@ private lemma minor_offDiag_row_eq {R A' : Matrix n n ℂ} {i : n}
         rw [hinv_right, vecMul_one]
     _ = ((fun l ↦ R i l.1) ᵥ* pMinor A' i) ᵥ* R' := (vecMul_vecMul _ _ _).symm
     _ = -(R i i • (star aᵢ ᵥ* R')) := by rw [hsys, neg_vecMul, smul_vecMul]
+
 private lemma minor_block_col_eq {R A' : Matrix n n ℂ} {i : n}
     {R' : Matrix (MinorIdx n i) (MinorIdx n i) ℂ} {aᵢ : MinorIdx n i → ℂ} (k : MinorIdx n i)
     (hinv_left : R' * pMinor A' i = 1) (hmul_right : A' * R = 1)
@@ -285,6 +315,7 @@ private lemma minor_block_col_eq {R A' : Matrix n n ℂ} {i : n}
   calc (fun l : MinorIdx n i ↦ R l.1 k.1) = R' *ᵥ (pMinor A' i *ᵥ (fun l ↦ R l.1 k.1)) := by
         rw [mulVec_mulVec, hinv_left, one_mulVec]
     _ = (fun l ↦ R' l k) - R i k.1 • (R' *ᵥ aᵢ) := by rw [hsys, mulVec_sub, mulVec_smul, hone_col]
+
 /-- Complementary block entry identity for `R = (A - z • 1)⁻¹` away from index `i`. -/
 theorem inv_sub_smul_one_apply_minor (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) (i : n)
     (j k : {a // a ≠ i}) :
@@ -313,6 +344,7 @@ theorem inv_sub_smul_one_apply_minor (hA : A.IsHermitian) {z : ℂ} (hz : z.im �
   change (A - z • 1)⁻¹ j.1 k.1 = (pMinor A i - z • 1)⁻¹ j k + (A - z • 1)⁻¹ i i *
     (((pMinor A i - z • 1)⁻¹ *ᵥ minorCol A i) j * (star (minorCol A i) ᵥ* (pMinor A i - z • 1)⁻¹) k)
   rw [hj, hk]; ring
+
 /-- Exact Schur trace-difference formula `R.trace - R⁽ⁱ⁾.trace = R i i * (1 + aᵢᴴ (R⁽ⁱ⁾)² aᵢ)`. -/
 theorem trace_inv_sub_smul_one_sub_minor (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) (i : n) :
     (A - z • 1)⁻¹.trace -
@@ -336,6 +368,7 @@ theorem trace_inv_sub_smul_one_sub_minor (hA : A.IsHermitian) {z : ℂ} (hz : z.
   rw [htr]; simp only [hdiag, Finset.sum_add_distrib, ← Finset.mul_sum, hquad]
   change R i i + (R'.trace + R i i * (star (minorCol A i) ⬝ᵥ ((R' * R') *ᵥ minorCol A i))) -
     R'.trace = _; ring
+
 private lemma sum_norm_mulVec_sq_ofReal {m : Type*} [Fintype m] (M : Matrix m m ℂ) (v : m → ℂ) :
     ((∑ j, ‖(M *ᵥ v) j‖ ^ 2 : ℝ) : ℂ) = star v ⬝ᵥ ((Mᴴ * M) *ᵥ v) := by
   calc ((∑ j, ‖(M *ᵥ v) j‖ ^ 2 : ℝ) : ℂ) = ∑ j, star ((M *ᵥ v) j) * (M *ᵥ v) j := by
@@ -343,6 +376,7 @@ private lemma sum_norm_mulVec_sq_ofReal {m : Type*} [Fintype m] (M : Matrix m m 
           rw [Complex.star_def, Complex.conj_mul', Complex.ofReal_pow]
     _ = star v ⬝ᵥ ((Mᴴ * M) *ᵥ v) := by
         change star (M *ᵥ v) ⬝ᵥ (M *ᵥ v) = _; rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec]
+
 /-- Norm symmetry `∑ j, ‖((A - z • 1)⁻¹ᴴ *ᵥ v) j‖ ^ 2 = ∑ j, ‖((A - z • 1)⁻¹ *ᵥ v) j‖ ^ 2`. -/
 theorem sum_norm_conjTranspose_inv_sub_smul_one_mulVec_sq (hA : A.IsHermitian) {z : ℂ}
     (hz : z.im ≠ 0) (v : n → ℂ) :
@@ -362,6 +396,7 @@ theorem sum_norm_conjTranspose_inv_sub_smul_one_mulVec_sq (hA : A.IsHermitian) {
   apply ofReal_injective
   rw [sum_norm_mulVec_sq_ofReal Rᴴ v, conjTranspose_conjTranspose, sum_norm_mulVec_sq_ofReal R v,
     hcomm]
+
 /-- Quadratic Ward identity `Im (star v ⬝ᵥ ((A - z • 1)⁻¹ *ᵥ v)) = Im z * ∑ j, ‖(R *ᵥ v) j‖ ^ 2`. -/
 theorem im_star_dotProduct_inv_sub_smul_one_mulVec (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0)
     (v : n → ℂ) :
@@ -386,6 +421,7 @@ theorem im_star_dotProduct_inv_sub_smul_one_mulVec (hA : A.IsHermitian) {z : ℂ
   have him := congrArg Complex.im hquad
   simp only [sub_im, conj_im, mul_assoc, mul_im, ofReal_re, ofReal_im, I_re, I_im] at him
   linarith
+
 /-- Imaginary part `(-(R i i)⁻¹).im = z.im * (1 + ∑ j, ‖(R⁽ⁱ⁾ *ᵥ aᵢ) j‖ ^ 2)` for `z.im ≠ 0`. -/
 theorem im_neg_inv_inv_sub_smul_one_apply_self (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0)
     (i : n) :
@@ -401,6 +437,7 @@ theorem im_neg_inv_inv_sub_smul_one_apply_self (hA : A.IsHermitian) {z : ℂ} (h
       z - A i i + star (minorCol A i) ⬝ᵥ ((pMinor A i - z • 1)⁻¹ *ᵥ minorCol A i) by
     rw [hA.inv_inv_sub_smul_one_apply_self (by simpa using hz) i]; ring,
     add_im, sub_im, hAii_im, sub_zero, hward]; ring
+
 private lemma norm_star_dotProduct_sq_inv_sub_smul_one_mulVec_le {m : Type*} [Fintype m]
     [DecidableEq m] {B : Matrix m m ℂ} (hB : B.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) (v : m → ℂ) :
     ‖star v ⬝ᵥ (((B - z • 1)⁻¹ * (B - z • 1)⁻¹) *ᵥ v)‖ ≤ ∑ j, ‖((B - z • 1)⁻¹ *ᵥ v) j‖ ^ 2 := by
@@ -415,6 +452,7 @@ private lemma norm_star_dotProduct_sq_inv_sub_smul_one_mulVec_le {m : Type*} [Fi
   have hny : ‖y‖ ^ 2 = ∑ j, ‖(R *ᵥ v) j‖ ^ 2 := EuclideanSpace.norm_sq_eq y
   have hxy_eq : ‖x‖ = ‖y‖ := by nlinarith [hnx.trans hny.symm, norm_nonneg x, norm_nonneg y]
   rw [← hinner]; exact (norm_inner_le_norm x y).trans_eq (by rw [hxy_eq, ← sq, hny])
+
 /-- Triangle + Cauchy–Schwarz upper bound on `‖1 + aᵢᴴ (R⁽ⁱ⁾)² aᵢ‖`. -/
 theorem norm_one_add_star_dotProduct_minor_sq_le (hA : A.IsHermitian) {z : ℂ} (hz : z.im ≠ 0)
     (i : n) :
@@ -427,6 +465,7 @@ theorem norm_one_add_star_dotProduct_minor_sq_le (hA : A.IsHermitian) {z : ℂ} 
   refine (norm_add_le 1 _).trans ?_; rw [norm_one]
   exact add_le_add_right (norm_star_dotProduct_sq_inv_sub_smul_one_mulVec_le
     (hA.submatrix ((↑) : MinorIdx n i → n)) hz (minorCol A i)) 1
+
 /-- Sharp rank-one Cauchy interlacing bound `‖R.trace - R⁽ⁱ⁾.trace‖ ≤ (z.im)⁻¹` for `0 < z.im`. -/
 theorem norm_trace_inv_sub_smul_one_sub_minor_le (hA : A.IsHermitian) {z : ℂ} (hz : 0 < z.im)
     (i : n) :
@@ -447,6 +486,7 @@ theorem norm_trace_inv_sub_smul_one_sub_minor_le (hA : A.IsHermitian) {z : ℂ} 
   exact (mul_le_mul hRii_le (hA.norm_one_add_star_dotProduct_minor_sq_le hz.ne' i)
     (norm_nonneg _) (inv_nonneg.mpr (mul_pos hz hS_pos).le)).trans_eq
     (by rw [mul_inv, mul_assoc, inv_mul_cancel₀ hS_pos.ne', mul_one])
+
 /-- Normalized leave-one-out trace bound `‖(card n)⁻¹ * R⁽ⁱ⁾.trace - m_A‖ ≤ (card n * z.im)⁻¹`. -/
 theorem norm_normalized_minor_trace_sub_le (hA : A.IsHermitian) {z : ℂ} (hz : 0 < z.im) (i : n) :
     ‖((Fintype.card n : ℂ)⁻¹) *
@@ -455,6 +495,7 @@ theorem norm_normalized_minor_trace_sub_le (hA : A.IsHermitian) {z : ℂ} (hz : 
   rw [← mul_sub, norm_mul, norm_inv, Complex.norm_natCast, norm_sub_rev, mul_inv]
   exact mul_le_mul_of_nonneg_left (hA.norm_trace_inv_sub_smul_one_sub_minor_le hz i)
     (inv_nonneg.mpr (Nat.cast_nonneg _))
+
 /-- Spectral-measure form of the normalized leave-one-out trace bound for `[Nonempty n]`. -/
 theorem norm_normalized_minor_trace_sub_resolventTransform_spectralMeasure_le [Nonempty n]
     (hA : A.IsHermitian) {z : ℂ} (hz : 0 < z.im) (i : n) :
@@ -465,6 +506,7 @@ theorem norm_normalized_minor_trace_sub_resolventTransform_spectralMeasure_le [N
   rw [Matrix.resolventTransform_spectralMeasure A hA
     (hA.notMem_spectrum_of_im_ne_zero (by simpa using hz.ne'))]
   exact hA.norm_normalized_minor_trace_sub_le hz i
+
 /-- Diagonal resolvent entry in terms of `Matrix.schurFluctuation` for `z.im ≠ 0`. -/
 theorem inv_sub_smul_one_apply_self_eq_schurFluctuation (hA : A.IsHermitian) (v : ℝ≥0) {z : ℂ}
     (hz : z.im ≠ 0) (i : n) :
@@ -472,6 +514,7 @@ theorem inv_sub_smul_one_apply_self_eq_schurFluctuation (hA : A.IsHermitian) (v 
       (v : ℂ) * (((Fintype.card n : ℂ)⁻¹) * (A - z • 1)⁻¹.trace))⁻¹ := by
   rw [hA.inv_sub_smul_one_apply_self_eq (by simpa using hz) i, Matrix.schurFluctuation_def]
   congr 1; ring
+
 /-- Exact self-consistent semicircle residual identity for Hermitian `A` on `[Nonempty n]`. -/
 theorem semicircleResidual_normalized_trace_eq [Nonempty n] (hA : A.IsHermitian) (v : ℝ≥0)
     {z : ℂ} (hz : z.im ≠ 0) :
@@ -507,6 +550,7 @@ theorem semicircleResidual_normalized_trace_eq [Nonempty n] (hA : A.IsHermitian)
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
   have hmA_def : (Fintype.card n : ℂ)⁻¹ * (A - z • 1)⁻¹.trace = mA := rfl
   linear_combination -hcard_inv - ((v : ℂ) * mA + z) * hmA_def
+
 /-- Upper bound `‖semicircleResidual 0 v z m_A‖ ≤ (card n * z.im)⁻¹ * ∑ i, ‖schurFluctuation‖`. -/
 theorem norm_semicircleResidual_normalized_trace_le [Nonempty n] (hA : A.IsHermitian) (v : ℝ≥0)
     {z : ℂ} (hz : 0 < z.im) :
@@ -524,6 +568,7 @@ theorem norm_semicircleResidual_normalized_trace_le [Nonempty n] (hA : A.IsHermi
         exact mul_le_mul_of_nonneg_left ((Matrix.norm_apply_le_l2_opNorm _ i i).trans hop)
           (norm_nonneg _)
     _ = (z.im)⁻¹ * ∑ i, ‖A.schurFluctuation v z i‖ := by rw [← Finset.sum_mul, mul_comm]
+
 /-- Spectral-measure formulation of `semicircleResidual_normalized_trace_eq` for `z.im ≠ 0`. -/
 theorem semicircleResidual_resolventTransform_spectralMeasure_eq [Nonempty n] (hA : A.IsHermitian)
     (v : ℝ≥0) {z : ℂ} (hz : z.im ≠ 0) :
@@ -533,6 +578,7 @@ theorem semicircleResidual_resolventTransform_spectralMeasure_eq [Nonempty n] (h
   rw [Matrix.resolventTransform_spectralMeasure A hA
     (hA.notMem_spectrum_of_im_ne_zero (by simpa using hz))]
   exact hA.semicircleResidual_normalized_trace_eq v hz
+
 /-- Active `Fin 2` witness for Hermitian Schur leave-one-out trace interlacing and self-consistent
 semicircle residual bounds on `A = 1` at `z = I`. -/
 theorem exists_schur_leave_one_out_fin_two :
@@ -559,12 +605,15 @@ variable {Ω m : Type*} [Fintype m]
 /-- Full random quadratic form `∑ j, ∑ k, star (ξ j ω) * M j k * ξ k ω`. -/
 def randomQuadForm (M : Matrix m m ℂ) (ξ : m → Ω → ℂ) (ω : Ω) : ℂ :=
   ∑ j, ∑ k, star (ξ j ω) * M j k * ξ k ω
+
 /-- Definitional expansion of `ProbabilityTheory.randomQuadForm`. -/
 theorem randomQuadForm_def (M : Matrix m m ℂ) (ξ : m → Ω → ℂ) (ω : Ω) :
     randomQuadForm M ξ ω = ∑ j, ∑ k, star (ξ j ω) * M j k * ξ k ω := (rfl)
+
 /-- The random quadratic form of the zero matrix vanishes identically. -/
 @[simp, grind =] theorem randomQuadForm_zero_left (ξ : m → Ω → ℂ) (ω : Ω) :
     randomQuadForm (0 : Matrix m m ℂ) ξ ω = 0 := by simp [randomQuadForm_def]
+
 /-- The random quadratic form of the zero vector vanishes identically. -/
 @[simp, grind =] theorem randomQuadForm_zero_right (M : Matrix m m ℂ) (ω : Ω) :
     randomQuadForm M (0 : m → Ω → ℂ) ω = 0 := by simp [randomQuadForm_def]
@@ -573,15 +622,19 @@ variable [DecidableEq m]
 /-- Off-diagonal quadratic form `∑ j, ∑ k ∈ Finset.univ.erase j, star (ξ j ω) * M j k * ξ k ω`. -/
 def offDiagQuadForm (M : Matrix m m ℂ) (ξ : m → Ω → ℂ) (ω : Ω) : ℂ :=
   ∑ j, ∑ k ∈ Finset.univ.erase j, star (ξ j ω) * M j k * ξ k ω
+
 /-- Definitional expansion of `ProbabilityTheory.offDiagQuadForm`. -/
 theorem offDiagQuadForm_def (M : Matrix m m ℂ) (ξ : m → Ω → ℂ) (ω : Ω) :
     offDiagQuadForm M ξ ω = ∑ j, ∑ k ∈ Finset.univ.erase j, star (ξ j ω) * M j k * ξ k ω := (rfl)
+
 /-- The off-diagonal quadratic form of the zero matrix vanishes identically. -/
 @[simp, grind =] theorem offDiagQuadForm_zero_left (ξ : m → Ω → ℂ) (ω : Ω) :
     offDiagQuadForm (0 : Matrix m m ℂ) ξ ω = 0 := by simp [offDiagQuadForm_def]
+
 /-- The off-diagonal quadratic form of the zero vector vanishes identically. -/
 @[simp, grind =] theorem offDiagQuadForm_zero_right (M : Matrix m m ℂ) (ω : Ω) :
     offDiagQuadForm M (0 : m → Ω → ℂ) ω = 0 := by simp [offDiagQuadForm_def]
+
 /-- Decomposition of `randomQuadForm` into its diagonal sum and `offDiagQuadForm`. -/
 theorem randomQuadForm_eq_sum_diag_add_offDiagQuadForm (M : Matrix m m ℂ) (ξ : m → Ω → ℂ)
     (ω : Ω) :
@@ -598,6 +651,7 @@ private lemma memLp_two_mul_of_memLp_four {f g : Ω → ℂ} (hf : MemLp f 4 P) 
     MemLp (fun ω ↦ f ω * g ω) 2 P := by
   let : ENNReal.HolderTriple 4 4 2 := .of_toReal (by norm_num [Real.holderTriple_iff])
   exact hf.fun_mul hg
+
 private lemma memLp_two_quad_entry (M : Matrix m m ℂ) {ξ : m → Ω → ℂ}
     (h4 : ∀ j, MemLp (ξ j) 4 P) (j k : m) :
     MemLp (fun ω ↦ star (ξ j ω) * M j k * ξ k ω) 2 P := by
@@ -605,12 +659,15 @@ private lemma memLp_two_quad_entry (M : Matrix m m ℂ) {ξ : m → Ω → ℂ}
     (memLp_two_mul_of_memLp_four (h4 j).star (h4 k)).const_mul (M j k)
   rwa [show (fun ω ↦ M j k * (star (ξ j ω) * ξ k ω)) =
     fun ω ↦ star (ξ j ω) * M j k * ξ k ω from funext fun _ ↦ by ring] at hconst
+
 private lemma integrable_mul_of_memLp_two {f g : Ω → ℂ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
     Integrable (fun ω ↦ f ω * g ω) P :=
   memLp_one_iff_integrable.mp (hf.fun_mul hg : MemLp (fun ω ↦ f ω * g ω) 1 P)
+
 private lemma integral_star_eq_zero {f : Ω → ℂ} (hf : ∫ ω, f ω ∂P = 0) :
     ∫ ω, star (f ω) ∂P = 0 := by
   simpa [Complex.star_def, hf] using (integral_conj (f := f) (μ := P))
+
 private lemma integral_offDiag_entry_eq_zero (M : Matrix m m ℂ) {ξ : m → Ω → ℂ}
     (hindep : iIndepFun ξ P) (hmean : ∀ j, ∫ ω, ξ j ω ∂P = 0) (h4 : ∀ j, MemLp (ξ j) 4 P)
     {j k : m} (hjk : k ≠ j) : ∫ ω, star (ξ j ω) * M j k * ξ k ω ∂P = 0 := by
@@ -621,6 +678,7 @@ private lemma integral_offDiag_entry_eq_zero (M : Matrix m m ℂ) {ξ : m → Ω
       (h4 k).aestronglyMeasurable, integral_star_eq_zero (hmean j), zero_mul]
   rw [show (fun ω ↦ star (ξ j ω) * M j k * ξ k ω) = fun ω ↦ M j k * (star (ξ j ω) * ξ k ω) from
     funext fun _ ↦ by ring, integral_const_mul, hprod0, mul_zero]
+
 private lemma integral_triple_isolated {ξ : m → Ω → ℂ} (hindep : iIndepFun ξ P)
     (h4 : ∀ j, MemLp (ξ j) 4 P) {a b c r : m} (har : r ≠ a) (hbr : r ≠ b) (hcr : r ≠ c)
     {g₁ g₂ g₃ g₄ : ℂ → ℂ} (hg₁ : Measurable g₁) (hg₂ : Measurable g₂) (hg₃ : Measurable g₃)
@@ -643,6 +701,7 @@ private lemma integral_triple_isolated {ξ : m → Ω → ℂ} (hindep : iIndepF
       (fun ω ↦ g₄ (ξ r ω)) P := by
     simpa [Function.comp_def, φ, ψ] using hind_tuple.comp hφ hψ
   rw [hind_prod.integral_fun_mul_eq_mul_integral ((ha₁.mul ha₂).mul ha₃) ha₄, h0, mul_zero]
+
 private lemma integral_fourfold_zero_of_unpaired {ξ : m → Ω → ℂ}
     (hindep : iIndepFun ξ P) (hmean : ∀ j, ∫ ω, ξ j ω ∂P = 0) (h4 : ∀ j, MemLp (ξ j) 4 P)
     {j k j' k' : m} (hj'k' : k' ≠ j')
@@ -675,6 +734,7 @@ private lemma integral_fourfold_zero_of_unpaired {ξ : m → Ω → ℂ}
         (g₁ := star) (g₂ := id) (g₃ := star) (g₄ := id) hindep h4
         hj'j hj'k hj'k'.symm
         hmc measurable_id hmc measurable_id (has j) (ha k) (has k') (ha j') (hmean j')
+
 private lemma integral_same_pair {ξ : m → Ω → ℂ} {σSq : ℝ} (hindep : iIndepFun ξ P)
     (hvar : ∀ j, ∫ ω, ‖ξ j ω‖ ^ 2 ∂P = σSq) (h4 : ∀ j, MemLp (ξ j) 4 P) {j k : m} (hjk : k ≠ j) :
     ∫ ω, (star (ξ j ω) * ξ k ω) * (ξ j ω * star (ξ k ω)) ∂P = ((σSq ^ 2 : ℝ) : ℂ) := by
@@ -691,6 +751,7 @@ private lemma integral_same_pair {ξ : m → Ω → ℂ} {σSq : ℝ} (hindep : 
           ((‖ξ j ω‖ ^ 2 : ℝ) : ℂ) * hnorm_sq (ξ k ω),
     hind_sq.integral_fun_mul_eq_mul_integral (haesm j) (haesm k),
     integral_complex_ofReal, integral_complex_ofReal, hvar j, hvar k]; push_cast; ring
+
 private lemma norm_integral_swap_pair_le {ξ : m → Ω → ℂ} {σSq : ℝ} (hindep : iIndepFun ξ P)
     (hvar : ∀ j, ∫ ω, ‖ξ j ω‖ ^ 2 ∂P = σSq) (h4 : ∀ j, MemLp (ξ j) 4 P) {j k : m} (hjk : k ≠ j) :
     ‖∫ ω, (star (ξ j ω) * ξ k ω) * (ξ k ω * star (ξ j ω)) ∂P‖ ≤ σSq ^ 2 := by
@@ -708,11 +769,13 @@ private lemma norm_integral_swap_pair_le {ξ : m → Ω → ℂ} {σSq : ℝ} (h
     hind_sq.integral_fun_mul_eq_mul_integral ((h4 j).star.aestronglyMeasurable.pow 2)
       ((h4 k).aestronglyMeasurable.pow 2), norm_mul]
   exact (mul_le_mul hbj hbk (norm_nonneg _) ((norm_nonneg _).trans hbj)).trans_eq (sq σSq).symm
+
 /-- Under `MemLp (ξ j) 4 P`, `randomQuadForm M ξ` belongs to `L²(P)`. -/
 theorem memLp_randomQuadForm [Fintype m] (M : Matrix m m ℂ) {ξ : m → Ω → ℂ}
     (h4 : ∀ j, MemLp (ξ j) 4 P) : MemLp (randomQuadForm M ξ) 2 P :=
   memLp_finsetSum Finset.univ fun j _ ↦
     memLp_finsetSum Finset.univ fun k _ ↦ memLp_two_quad_entry M h4 j k
+
 /-- Under `MemLp (ξ j) 4 P`, `offDiagQuadForm M ξ` belongs to `L²(P)`. -/
 theorem memLp_offDiagQuadForm [Fintype m] [DecidableEq m] (M : Matrix m m ℂ) {ξ : m → Ω → ℂ}
     (h4 : ∀ j, MemLp (ξ j) 4 P) : MemLp (offDiagQuadForm M ξ) 2 P :=
@@ -731,6 +794,7 @@ variable [DecidableEq m]
 theorem integrable_offDiagQuadForm [IsFiniteMeasure P] (M : Matrix m m ℂ) {ξ : m → Ω → ℂ}
     (h4 : ∀ j, MemLp (ξ j) 4 P) : Integrable (offDiagQuadForm M ξ) P :=
   (memLp_offDiagQuadForm M h4).integrable one_le_two
+
 /-- Centered mutually independent `L⁴` variables give `∫ ω, offDiagQuadForm M ξ ω ∂P = 0`. -/
 theorem integral_offDiagQuadForm (M : Matrix m m ℂ) {ξ : m → Ω → ℂ}
     (hindep : iIndepFun ξ P) (hmean : ∀ j, ∫ ω, ξ j ω ∂P = 0) (h4 : ∀ j, MemLp (ξ j) 4 P) :
@@ -778,6 +842,7 @@ private lemma sum_offDiag_filter {M : Type*} [AddCommMonoid M] (f : m × m → M
     Finset.sum_filter, Finset.sum_product]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [← Finset.sum_filter, show Finset.univ.filter (· ≠ j) = Finset.univ.erase j by ext; simp]
+
 /-- Second-moment (variance) upper bound for `offDiagQuadForm` in centered independent `L⁴`
 variables with common second moment `σSq`. -/
 theorem integral_norm_offDiagQuadForm_sq_le (M : Matrix m m ℂ) {ξ : m → Ω → ℂ} {σSq : ℝ}
@@ -877,12 +942,14 @@ theorem exists_semicircle_stability_witness :
     (im_resolventTransform_pos (IsProbabilityMeasure.ne_zero _) hz).le, ?_,
     semicircleResidual_at_resolventTransform hz, im_semicircleUnstableRoot_neg zero_lt_one hz⟩
   rw [sub_self, norm_zero, mul_zero]; exact div_nonneg (norm_nonneg _) zero_le_two
+
 /-- Non-tautology witness where `semicircleResidual a v z w ≠ 0` in the upper half-plane. -/
 theorem exists_semicircleResidual_ne_zero :
     ∃ (a : ℝ) (v : ℝ≥0) (z w : ℂ),
       0 < v ∧ 0 < z.im ∧ 0 ≤ w.im ∧ semicircleResidual a v z w ≠ 0 := by
   refine ⟨0, 1, I, 0, zero_lt_one, by simp, le_rfl, ?_⟩
   rw [semicircleResidual_zero_right]; exact one_ne_zero
+
 /-- Active `Fin 2` witness on `(Fin 2 → Bool)` for off-diagonal random quadratic-form expectation
 and variance bounds with `σSq = 1` and nonzero off-diagonal matrix `M`. -/
 theorem exists_offDiagQuadForm_variance_fin_two :

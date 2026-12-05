@@ -56,23 +56,29 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
   [IsManifold I 2 M]
 /-- The `k`-th **de Rham Betti number** `b_k(M) = dim_ℝ H^k_dR(M)` of a `C²` manifold `M`. -/
 def deRhamBetti (k : ℕ) : ℕ := Module.finrank ℝ (deRhamCohomology I M k)
+
 /-- Definitional unfolding of `TauCeti.deRhamBetti`. -/
 theorem deRhamBetti_def (k : ℕ) : deRhamBetti I M k = finrank ℝ (deRhamCohomology I M k) := by rfl
+
 /-- Above `dim E`, every de Rham Betti number vanishes. -/
 theorem deRhamBetti_eq_zero_of_lt [FiniteDimensional ℝ E] {k : ℕ} (hk : Module.finrank ℝ E < k) :
     deRhamBetti I M k = 0 := by
   let _ := subsingleton_deRhamCohomology_of_finrank_lt I M hk; exact finrank_zero_of_subsingleton
+
 /-- The **de Rham Euler characteristic** `χ_dR(M) = ∑_{k=0}^{dim E} (-1)^k b_k(M)`. -/
 def deRhamEulerChar : ℤ :=
   ∑ k ∈ Finset.range (Module.finrank ℝ E + 1), (-1 : ℤ) ^ k * (deRhamBetti I M k : ℤ)
+
 /-- Definitional unfolding of `TauCeti.deRhamEulerChar`. -/
 theorem deRhamEulerChar_def : deRhamEulerChar I M =
     ∑ k ∈ Finset.range (Module.finrank ℝ E + 1), (-1 : ℤ) ^ k * (deRhamBetti I M k : ℤ) := by rfl
+
 private theorem deRhamEulerChar_eq_sum_of_le [FiniteDimensional ℝ E] {N : ℕ}
     (hN : finrank ℝ E ≤ N) :
     deRhamEulerChar I M = ∑ k ∈ Finset.range (N + 1), (-1 : ℤ) ^ k * (deRhamBetti I M k : ℤ) :=
   Finset.sum_subset (Finset.range_mono (by omega)) fun k _ hk ↦ by
     simp [deRhamBetti_eq_zero_of_lt I M (k := k) (by rw [Finset.mem_range] at hk; omega)]
+
 /-- **Diffeomorphism invariance of the de Rham Euler characteristic**. -/
 theorem deRhamEulerChar_eq_of_diffeomorph [FiniteDimensional ℝ E]
     {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
@@ -83,6 +89,7 @@ theorem deRhamEulerChar_eq_of_diffeomorph [FiniteDimensional ℝ E]
     deRhamEulerChar_eq_sum_of_le I' M' (le_max_right (finrank ℝ E) _)]
   exact Finset.sum_congr rfl fun k _ ↦ by
     rw [deRhamBetti_def, deRhamBetti_def, (deRhamCohomology.equivOfDiffeomorph Φ k).finrank_eq]
+
 private theorem deRhamCohomology_map_zero_eq_id [PreconnectedSpace M] (f : M → M)
     (hf : ContMDiff I I ∞ f) : deRhamCohomology.map (I := I) (I' := I) f hf 0 = LinearMap.id := by
   ext c; obtain ⟨r, rfl⟩ := deRhamCohomology.exists_eq_const c
@@ -97,10 +104,12 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 def deRhamLefschetzNumber (f : M → M) (hf : ContMDiff I I ∞ f) : ℝ :=
   ∑ k ∈ Finset.range (Module.finrank ℝ E + 1),
     (-1 : ℝ) ^ k * LinearMap.trace ℝ _ (deRhamCohomology.map f hf k)
+
 /-- Definitional unfolding of `TauCeti.deRhamLefschetzNumber`. -/
 theorem deRhamLefschetzNumber_def (f : M → M) (hf : ContMDiff I I ∞ f) :
     deRhamLefschetzNumber I f hf = ∑ k ∈ Finset.range (Module.finrank ℝ E + 1),
       (-1 : ℝ) ^ k * LinearMap.trace ℝ _ (deRhamCohomology.map f hf k) := by rfl
+
 /-- When all de Rham cohomology groups are finite-dimensional, `L_dR(id) = χ_dR(M)`. -/
 theorem deRhamLefschetzNumber_id
     [∀ k, FiniteDimensional ℝ (deRhamCohomology I M k)] :
@@ -118,6 +127,7 @@ theorem deRhamEulerChar_normedSpace : deRhamEulerChar 𝓘(ℝ, E) E = 1 := by
     let _ := subsingleton_deRhamCohomology_normedSpace E j
     simp [deRhamBetti_def, Module.finrank_zero_of_subsingleton]) (by simp)]
   simp [deRhamBetti_def, finrank_deRhamCohomology_zero 𝓘(ℝ, E) E]
+
 /-- Any smooth self-map of a real normed space has de Rham Lefschetz number `1`. -/
 theorem deRhamLefschetzNumber_normedSpace (f : E → E) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ f) :
     deRhamLefschetzNumber 𝓘(ℝ, E) f hf = 1 := by
@@ -142,14 +152,17 @@ theorem deRhamEulerChar_sphere (hn : 1 ≤ n) :
         simp [deRhamBetti_def, finrank_deRhamCohomology_sphere (E := E) (n := n) (by omega) k, hk],
     Finset.sum_pair (by omega : (0 : ℕ) ≠ n)]
   simp [deRhamBetti_def, finrank_deRhamCohomology_sphere (E := E) (n := n) (by omega)]
+
 /-- Every positive even-dimensional sphere `Sⁿ` has de Rham Euler characteristic `2`. -/
 theorem deRhamEulerChar_sphere_even (hn : 1 ≤ n) (heven : Even n) :
     deRhamEulerChar (𝓡 n) (Metric.sphere (0 : E) 1) = 2 := by
   rw [deRhamEulerChar_sphere (E := E) hn, heven.neg_one_pow]; norm_num
+
 /-- Every odd-dimensional sphere `Sⁿ` has de Rham Euler characteristic `0`. -/
 theorem deRhamEulerChar_sphere_odd (hodd : Odd n) :
     deRhamEulerChar (𝓡 n) (Metric.sphere (0 : E) 1) = 0 := by
   rw [deRhamEulerChar_sphere (E := E) (by have := hodd.pos; omega), hodd.neg_one_pow]; norm_num
+
 /-- For `n ≥ 1`, the identity map on `Sⁿ` has de Rham Lefschetz number `1 + (-1)^n`. -/
 theorem deRhamLefschetzNumber_sphere_id (hn : 1 ≤ n) :
     deRhamLefschetzNumber (𝓡 n) (id : Metric.sphere (0 : E) 1 → Metric.sphere (0 : E) 1)
@@ -172,14 +185,17 @@ private def circleDiffeomorphSphere : Circle ≃ₘ⟮𝓡 1, 𝓡 1⟯ Metric.s
   toFun z := ⟨z.1, z.2⟩; invFun z := ⟨z.1, z.2⟩; left_inv _ := rfl; right_inv _ := rfl
   contMDiff_toFun := contMDiff_coe_sphere.codRestrict_sphere _
   contMDiff_invFun := contMDiff_coe_sphere.codRestrict_sphere _
+
 /-- The unit circle `S¹` has de Rham Euler characteristic `0`. -/
 theorem deRhamEulerChar_circle : deRhamEulerChar (𝓡 1) Circle = 0 := by
   rw [deRhamEulerChar_eq_of_diffeomorph (𝓡 1) Circle circleDiffeomorphSphere,
     deRhamEulerChar_sphere (E := ℂ) (n := 1) le_rfl]; norm_num
+
 /-- The antipodal map `z ↦ -z` on `Circle` is smooth. -/
 theorem contMDiff_circle_neg : ContMDiff (𝓡 1) (𝓡 1) ∞ (fun z : Circle ↦ -z) := by
   rw [show (fun z : Circle ↦ -z) = fun z : Circle ↦ (-1 : Circle) * z from funext fun _ ↦ by
     ext; simp]; exact contMDiff_mul_left (I := 𝓡 1) (G := Circle) (n := ∞)
+
 private theorem deRhamLefschetzNumber_circle_of_clm (f : Circle → Circle)
     (hf : ContMDiff (𝓡 1) (𝓡 1) ∞ f) (L : ℂ →L[ℝ] ℂ) (c : ℝ)
     (hL : ∀ z : Circle, (f z : ℂ) = L (z : ℂ)) (hplane : ∀ z w : ℂ,
@@ -214,11 +230,13 @@ private theorem deRhamLefschetzNumber_circle_of_clm (f : Circle → Circle)
   rw [deRhamLefschetzNumber_def, finrank_euclideanSpace_fin, Finset.sum_range_succ,
     Finset.sum_range_one, deRhamCohomology_map_zero_eq_id (𝓡 1) Circle f hf, hmap1,
     LinearMap.trace_id, map_smul, LinearMap.trace_id, h0, h1]; simp [sub_eq_add_neg]
+
 /-- Group inversion `z ↦ z⁻¹` on `Circle` has de Rham Lefschetz number `2`. -/
 theorem deRhamLefschetzNumber_circle_inv (hf : ContMDiff (𝓡 1) (𝓡 1) ∞ (·⁻¹ : Circle → Circle)) :
     deRhamLefschetzNumber (𝓡 1) (·⁻¹ : Circle → Circle) hf = 2 := by
   rw [deRhamLefschetzNumber_circle_of_clm _ hf Complex.conjCLE.toContinuousLinearMap (-1)
     Circle.coe_inv_eq_conj (fun z w ↦ by simp; ring)]; norm_num
+
 /-- The antipodal map `z ↦ -z` on `Circle` has de Rham Lefschetz number `0`. -/
 theorem deRhamLefschetzNumber_circle_neg (hf : ContMDiff (𝓡 1) (𝓡 1) ∞ (fun z : Circle ↦ -z)) :
     deRhamLefschetzNumber (𝓡 1) (fun z : Circle ↦ -z) hf = 0 := by
@@ -230,16 +248,21 @@ end CircleLefschetz
 
 section ChernGaussBonnetAlgebra
 private def pairEven {r : ℕ} (a : Fin r) : Fin (2 * r) := ⟨2 * a.1, by omega⟩
+
 private def pairOdd {r : ℕ} (a : Fin r) : Fin (2 * r) := ⟨2 * a.1 + 1, by omega⟩
+
 private def pairEquiv (r : ℕ) : Fin r × Fin 2 ≃ Fin (2 * r) :=
   finProdFinEquiv.trans (finCongr (Nat.mul_comm r 2))
+
 private theorem pairEquiv_apply {r : ℕ} (a : Fin r) :
     pairEquiv r (a, 0) = pairEven a ∧ pairEquiv r (a, 1) = pairOdd a :=
   ⟨Fin.ext (by simp [pairEquiv, pairEven, mul_comm]),
     Fin.ext (by simp [pairEquiv, pairOdd, mul_comm, add_comm])⟩
+
 private theorem sign_sq {α : Type*} [Fintype α] [DecidableEq α] (σ : Equiv.Perm α) :
     (Equiv.Perm.sign σ : ℝ) * (Equiv.Perm.sign σ : ℝ) = 1 := by
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
+
 private def pairProdMultilinear {V : Type*} [AddCommGroup V] [Module ℝ V] {r : ℕ}
     (B : Fin r → V →ₗ[ℝ] V →ₗ[ℝ] ℝ) : (Fin (2 * r) → V) →ₘₗ[ℝ] ℝ :=
   let F (v : Fin (2 * r) → V) (a : Fin r) : ℝ := B a (v (pairEven a)) (v (pairOdd a))
@@ -267,6 +290,7 @@ private def pairProdMultilinear {V : Type*} [AddCommGroup V] [Module ℝ V] {r :
   { toFun := fun v ↦ ∏ a, F v a
     map_update_add' := fun v i x y ↦ by obtain ⟨L, hL⟩ := hsplit v i; simp [hL]
     map_update_smul' := fun v i c x ↦ by obtain ⟨L, hL⟩ := hsplit v i; simp [hL] }
+
 private theorem orthogonal_transition_matrix {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] {n : ℕ} (e f : OrthonormalBasis (Fin n) ℝ V) :
     let A := e.toBasis.toMatrix f
@@ -283,6 +307,7 @@ private theorem orthogonal_transition_matrix {V : Type*} [NormedAddCommGroup V]
     exact Finset.sum_congr rfl fun k _ ↦ by
       rw [Finset.sum_eq_single k (fun _ _ h ↦ by simp [h]) (by simp)]; simp [mul_comm]
   exact ⟨hAtA, mul_eq_one_comm.mp hAtA, hf⟩
+
 private theorem sum_perm_constant_curvature_kernel (r : ℕ) :
     (∑ ρ : Equiv.Perm (Fin (2 * r)), (Equiv.Perm.sign ρ : ℝ) * ∏ a : Fin r,
       ((if ρ (pairOdd a) = pairOdd a then (1 : ℝ) else 0) *
@@ -340,6 +365,7 @@ def chernGaussBonnetDensity (r : ℕ) (hdim : Module.finrank ℝ E = 2 * r) (x :
       (Equiv.Perm.sign τ : ℝ) * ∏ a : Fin r, ⟪(leviCivitaConnection I M).curvatureTensor x
         (e (τ ⟨2 * a.1, by omega⟩)) (e (τ ⟨2 * a.1 + 1, by omega⟩))
         (e (σ ⟨2 * a.1 + 1, by omega⟩)), e (σ ⟨2 * a.1, by omega⟩)⟫_ℝ
+
 /-- Definitional unfolding of `TauCeti.chernGaussBonnetDensity`. -/
 theorem chernGaussBonnetDensity_def (r : ℕ) (hdim : Module.finrank ℝ E = 2 * r) (x : M) :
     chernGaussBonnetDensity I M r hdim x =
@@ -350,6 +376,7 @@ theorem chernGaussBonnetDensity_def (r : ℕ) (hdim : Module.finrank ℝ E = 2 *
           (Equiv.Perm.sign τ : ℝ) * ∏ a : Fin r, ⟪(leviCivitaConnection I M).curvatureTensor x
             (e (τ ⟨2 * a.1, by omega⟩)) (e (τ ⟨2 * a.1 + 1, by omega⟩))
             (e (σ ⟨2 * a.1 + 1, by omega⟩)), e (σ ⟨2 * a.1, by omega⟩)⟫_ℝ := by rfl
+
 /-- **`O(2r)`-invariance of `chernGaussBonnetDensity`**: holds in any orthonormal basis `e`. -/
 theorem chernGaussBonnetDensity_eq_of_orthonormalBasis (r : ℕ)
     (hdim : Module.finrank ℝ E = 2 * r) (x : M)
@@ -401,9 +428,11 @@ theorem chernGaussBonnetDensity_eq_of_orthonormalBasis (r : ℕ)
     simpa [D, Module.Basis.det_apply] using h, one_mul] at hstep
   rw [chernGaussBonnetDensity_def]
   exact congrArg ((1 / ((2 : ℝ) ^ (3 * r) * Real.pi ^ r * (r.factorial : ℝ))) * ·) hstep.symm
+
 /-- In dimension `0` (`r = 0`), `chernGaussBonnetDensity` equals `1`. -/
 theorem chernGaussBonnetDensity_zero (hdim : Module.finrank ℝ E = 2 * 0) (x : M) :
     chernGaussBonnetDensity I M 0 hdim x = 1 := by rw [chernGaussBonnetDensity_def]; simp
+
 /-- In dimension `2` (`r = 1`), `chernGaussBonnetDensity` equals `Scal(x) / (4π)`. -/
 theorem chernGaussBonnetDensity_one (hdim : Module.finrank ℝ E = 2 * 1) (x : M) :
     chernGaussBonnetDensity I M 1 hdim x =
@@ -436,6 +465,7 @@ theorem chernGaussBonnetDensity_one (hdim : Module.finrank ℝ E = 2 * 1) (x : M
     Equiv.swap_apply_left, Equiv.swap_apply_right, Nat.factorial_one, Nat.cast_one, mul_one,
     pow_one]; rw [show (leviCivitaConnection I M).scalarCurvature x = C.scalarCurvature x from rfl,
     hscal, h10 (e 1) (e 0), hswap2, ← h01]; ring
+
 /-- **Chern–Gauss–Bonnet density under constant sectional curvature**:
 `R_x(u, v) w = c (⟪v, w⟫ u - ⟪u, w⟫ v)` implies `e_CGB(x) = c^r (2r)! / (2^{2r} π^r r!)`. -/
 theorem chernGaussBonnetDensity_of_hasConstantSectionalCurvature (r : ℕ)
@@ -475,6 +505,7 @@ theorem chernGaussBonnetDensity_of_hasConstantSectionalCurvature (r : ℕ)
     nsmul_eq_mul, show (2 : ℝ) ^ (3 * r) = (2 : ℝ) ^ (2 * r) * (2 : ℝ) ^ r by
       rw [← pow_add]; congr 1; omega]
   field_simp [pow_ne_zero r (two_ne_zero : (2 : ℝ) ≠ 0)]
+
 /-- For `1 ≤ r`, vanishing of the curvature tensor at `x` implies `e_CGB(x) = 0`. -/
 theorem chernGaussBonnetDensity_eq_zero_of_curvatureTensor_eq_zero {r : ℕ} (hr : 1 ≤ r)
     (hdim : Module.finrank ℝ E = 2 * r) {x : M}
@@ -495,12 +526,14 @@ theorem chernGaussBonnetDensity_sphere (r : ℕ) [Fact (Module.finrank ℝ E = 2
   simpa using chernGaussBonnetDensity_of_hasConstantSectionalCurvature (𝓡 (2 * r))
     (Metric.sphere (0 : E) 1) r (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2 * r)) x 1
     fun _ _ _ ↦ by rw [curvatureTensor_sphere, one_smul]
+
 /-- On the unit round `2`-sphere `S²`, `e_CGB(x) = 1 / (2π)`. -/
 theorem chernGaussBonnetDensity_sphere_two [Fact (Module.finrank ℝ E = 2 * 1 + 1)]
     (x : Metric.sphere (0 : E) 1) :
     chernGaussBonnetDensity (𝓡 2) (Metric.sphere (0 : E) 1) 1
       (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2)) x = 1 / (2 * Real.pi) := by
   rw [chernGaussBonnetDensity_sphere (E := E) 1 x]; norm_num [Nat.factorial]; ring
+
 /-- On the unit round `4`-sphere `S⁴`, `e_CGB(x) = 3 / (4π²)`. -/
 theorem chernGaussBonnetDensity_sphere_four [Fact (Module.finrank ℝ E = 2 * 2 + 1)]
     (x : Metric.sphere (0 : E) 1) :
@@ -517,6 +550,7 @@ theorem chernGaussBonnetDensity_normedSpace_eq_zero {r : ℕ} (hr : 1 ≤ r)
     chernGaussBonnetDensity 𝓘(ℝ, E) E r hdim x = 0 :=
   chernGaussBonnetDensity_eq_zero_of_curvatureTensor_eq_zero 𝓘(ℝ, E) E hr hdim
     (TauCeti.Manifold.curvatureTensor_leviCivitaConnection_model_space x)
+
 /-- **Non-compact CGB sharpness witness**: `∫_E e_CGB dV = 0 ≠ 1 = χ_dR(E)` on flat `ℝ^{2r}`. -/
 theorem integral_chernGaussBonnetDensity_normedSpace_ne_deRhamEulerChar
     [MeasurableSpace E] [BorelSpace E]
@@ -534,13 +568,16 @@ section ExteriorAlgebraHelpers
 /-- The **top-degree exterior coefficient** functional extracting `e⁰ ∧ ⋯ ∧ e^{n-1}`. -/
 def topExteriorCoeff (n : ℕ) : ExteriorAlgebra ℝ (Fin n → ℝ) →ₗ[ℝ] ℝ :=
   (Pi.basisFun ℝ (Fin n)).ExteriorAlgebra.coord Finset.univ
+
 /-- Definitional unfolding of `TauCeti.topExteriorCoeff`. -/
 theorem topExteriorCoeff_def (n : ℕ) :
     topExteriorCoeff n = (Pi.basisFun ℝ (Fin n)).ExteriorAlgebra.coord Finset.univ := by rfl
+
 private theorem topExteriorCoeff_basis (n : ℕ) (s : Finset (Fin n)) :
     topExteriorCoeff n ((Pi.basisFun ℝ (Fin n)).ExteriorAlgebra s) =
       if s = Finset.univ then 1 else 0 := by
   rw [topExteriorCoeff_def, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, eq_comm]
+
 private theorem topExteriorCoeff_one (n : ℕ) :
     topExteriorCoeff n (1 : ExteriorAlgebra ℝ (Fin n → ℝ)) = if n = 0 then 1 else 0 := by
   rw [show (1 : ExteriorAlgebra ℝ (Fin n → ℝ)) = (Pi.basisFun ℝ (Fin n)).ExteriorAlgebra ∅ by
@@ -550,6 +587,7 @@ private theorem topExteriorCoeff_one (n : ℕ) :
   · simp
   · simp [hn, show (∅ : Finset (Fin n)) ≠ Finset.univ from
       fun h ↦ hn (by simpa using (congrArg Finset.card h).symm)]
+
 private theorem basis_exteriorAlgebra_univ (n : ℕ) :
     (Pi.basisFun ℝ (Fin n)).ExteriorAlgebra Finset.univ =
       ExteriorAlgebra.ιMulti ℝ n (Pi.basisFun ℝ (Fin n)) := by
@@ -563,6 +601,7 @@ private theorem basis_exteriorAlgebra_univ (n : ℕ) :
   exact congrArg (Pi.basisFun ℝ (Fin n)) (Fin.ext ((Finset.sum_eq_sum_iff_of_le
     (fun j (_ : j ∈ Finset.univ) ↦ show j.1 ≤ (e j).1 from e.strictMono.id_le j)).mp
       hsum i (Finset.mem_univ i)).symm)
+
 private theorem topExteriorCoeff_map {n : ℕ} (f : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))
     (x : ExteriorAlgebra ℝ (Fin n → ℝ)) :
     topExteriorCoeff n (ExteriorAlgebra.map f x) = LinearMap.det f * topExteriorCoeff n x := by
@@ -591,6 +630,7 @@ private theorem topExteriorCoeff_map {n : ℕ} (f : (Fin n → ℝ) →ₗ[ℝ] 
   rw [← b.ExteriorAlgebra.sum_repr x, map_sum, map_sum, map_sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun s _ ↦ by
     rw [map_smul, map_smul, map_smul, hbasis s, smul_eq_mul, smul_eq_mul]; ring
+
 private theorem trace_conj_map_algebraMap {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (hAAt : A * Aᵀ = 1) (B : Matrix (Fin n) (Fin n) (ExteriorAlgebra ℝ (Fin n → ℝ))) :
     Matrix.trace ((A.map (algebraMap ℝ _))ᵀ * B * A.map (algebraMap ℝ _)) = Matrix.trace B := by
@@ -603,6 +643,7 @@ private theorem trace_conj_map_algebraMap {n : ℕ} (A : Matrix (Fin n) (Fin n) 
       simp only [P, Matrix.map_apply, Matrix.transpose_apply]
       rw [mul_assoc, ← Algebra.commutes (A j i), ← mul_assoc, ← map_mul],
     hAAt, Finset.sum_eq_single j (fun _ _ h ↦ by simp [h]) (by simp)]; simp
+
 private theorem pow_conj_of_mul_eq_one {n : ℕ} {R : Type*} [Ring R]
     {P B : Matrix (Fin n) (Fin n) R} (hPPt : P * Pᵀ = 1) (hPtP : Pᵀ * P = 1) :
     ∀ m : ℕ, (Pᵀ * B * P) ^ m = Pᵀ * B ^ m * P
@@ -610,6 +651,7 @@ private theorem pow_conj_of_mul_eq_one {n : ℕ} {R : Type*} [Ring R]
   | m + 1 => by
     rw [pow_succ, pow_succ, pow_conj_of_mul_eq_one hPPt hPtP m]; simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc P Pᵀ, hPPt, Matrix.one_mul]
+
 private theorem coeff_two_logOf_of_coeff_one_zero (Q : PowerSeries ℚ)
     (h0 : PowerSeries.constantCoeff Q = 1) (h1 : PowerSeries.coeff 1 Q = 0) :
     PowerSeries.coeff 2 (PowerSeries.logOf Q) = PowerSeries.coeff 2 Q := by
@@ -623,6 +665,7 @@ private theorem coeff_two_logOf_of_coeff_one_zero (Q : PowerSeries ℚ)
     Finset.sum_cons, Finset.sum_map, Finset.sum_singleton, PowerSeries.coeff_logDeriv,
     PowerSeries.coeff_derivative, h1, hlog1, zero_mul, mul_zero, zero_add] at hc1
   norm_num [h0] at hc1; linarith
+
 private theorem sum_sum_comm {α β γ δ M : Type*} [Fintype α] [Fintype β] [Fintype γ] [Fintype δ]
     [AddCommMonoid M] (F : α → β → γ → δ → M) :
     (∑ a, ∑ b, ∑ c, ∑ d, F a b c d) = ∑ c, ∑ d, ∑ a, ∑ b, F a b c d :=
@@ -644,6 +687,7 @@ def curvatureTwoFormMatrix {n : ℕ} (x : M) (e : OrthonormalBasis (Fin n) ℝ (
   Matrix.of fun p q ↦ (1 / 2 : ℝ) • ∑ a : Fin n, ∑ b : Fin n,
     ⟪(leviCivitaConnection I M).curvatureTensor x (e a) (e b) (e q), e p⟫_ℝ •
       (ExteriorAlgebra.ι ℝ (Pi.single a (1 : ℝ)) * ExteriorAlgebra.ι ℝ (Pi.single b (1 : ℝ)))
+
 /-- Definitional unfolding of `TauCeti.curvatureTwoFormMatrix`. -/
 theorem curvatureTwoFormMatrix_def {n : ℕ} (x : M)
     (e : OrthonormalBasis (Fin n) ℝ (TangentSpace I x)) :
@@ -651,6 +695,7 @@ theorem curvatureTwoFormMatrix_def {n : ℕ} (x : M)
       ⟪(leviCivitaConnection I M).curvatureTensor x (e a) (e b) (e q), e p⟫_ℝ •
         (ExteriorAlgebra.ι ℝ (Pi.single a (1 : ℝ)) *
           ExteriorAlgebra.ι ℝ (Pi.single b (1 : ℝ))) := by rfl
+
 /-- Entrywise evaluation of `TauCeti.curvatureTwoFormMatrix`. -/
 @[simp, grind =]
 theorem curvatureTwoFormMatrix_apply {n : ℕ} (x : M)
@@ -659,6 +704,7 @@ theorem curvatureTwoFormMatrix_apply {n : ℕ} (x : M)
       ⟪(leviCivitaConnection I M).curvatureTensor x (e a) (e b) (e q), e p⟫_ℝ •
         (ExteriorAlgebra.ι ℝ (Pi.single a (1 : ℝ)) *
           ExteriorAlgebra.ι ℝ (Pi.single b (1 : ℝ))) := by rfl
+
 /-- The **Chern–Weil characteristic genus form** attached to `Q : PowerSeries ℚ` and `Ω`. -/
 def chernWeilGenusForm (k : ℕ) (Q : PowerSeries ℚ)
     (Ω : Matrix (Fin (4 * k)) (Fin (4 * k)) (ExteriorAlgebra ℝ (Fin (4 * k) → ℝ))) :
@@ -666,6 +712,7 @@ def chernWeilGenusForm (k : ℕ) (Q : PowerSeries ℚ)
   ∑ m ∈ Finset.range (k + 1), ((m.factorial : ℝ)⁻¹) • (∑ j ∈ Finset.Icc 1 k,
     ((PowerSeries.coeff (2 * j) (PowerSeries.logOf Q) : ℚ) : ℝ) •
       (((-1 : ℝ) ^ j / (2 * (2 * Real.pi) ^ (2 * j))) • Matrix.trace (Ω ^ (2 * j)))) ^ m
+
 /-- Definitional unfolding of `TauCeti.chernWeilGenusForm`. -/
 theorem chernWeilGenusForm_def (k : ℕ) (Q : PowerSeries ℚ)
     (Ω : Matrix (Fin (4 * k)) (Fin (4 * k)) (ExteriorAlgebra ℝ (Fin (4 * k) → ℝ))) :
@@ -673,6 +720,7 @@ theorem chernWeilGenusForm_def (k : ℕ) (Q : PowerSeries ℚ)
       (∑ j ∈ Finset.Icc 1 k, ((PowerSeries.coeff (2 * j) (PowerSeries.logOf Q) : ℚ) : ℝ) •
         (((-1 : ℝ) ^ j / (2 * (2 * Real.pi) ^ (2 * j))) • Matrix.trace (Ω ^ (2 * j)))) ^ m := by
   rfl
+
 private def posOrthonormalBasis (k : ℕ) (hdim : Module.finrank ℝ E = 4 * k)
     (o : Manifold.Orientation I M (Fin (4 * k))) (x : M) :
     OrthonormalBasis (Fin (4 * k)) ℝ (TangentSpace I x) :=
@@ -680,6 +728,7 @@ private def posOrthonormalBasis (k : ℕ) (hdim : Module.finrank ℝ E = 4 * k)
     (finCongr ((TauCeti.finrank_tangentSpace (I := I) x).trans hdim))
   if hk : 0 < k then let _ : Nonempty (Fin (4 * k)) := ⟨⟨0, by omega⟩⟩
     b.adjustToOrientation (o.orientationAt x) else b
+
 /-- The **Chern–Weil characteristic genus density** of an oriented Riemannian `4k`-manifold. -/
 def chernWeilGenusDensity (k : ℕ) (hdim : Module.finrank ℝ E = 4 * k)
     (o : Manifold.Orientation I M (Fin (4 * k))) (Q : PowerSeries ℚ) (x : M) : ℝ :=
@@ -688,6 +737,7 @@ def chernWeilGenusDensity (k : ℕ) (hdim : Module.finrank ℝ E = 4 * k)
   let e := if hk : 0 < k then let _ : Nonempty (Fin (4 * k)) := ⟨⟨0, by omega⟩⟩
     b.adjustToOrientation (o.orientationAt x) else b
   topExteriorCoeff (4 * k) (chernWeilGenusForm k Q (curvatureTwoFormMatrix I M x e))
+
 /-- Definitional unfolding of `TauCeti.chernWeilGenusDensity`. -/
 theorem chernWeilGenusDensity_def (k : ℕ) (hdim : Module.finrank ℝ E = 4 * k)
     (o : Manifold.Orientation I M (Fin (4 * k))) (Q : PowerSeries ℚ) (x : M) :
@@ -697,22 +747,27 @@ theorem chernWeilGenusDensity_def (k : ℕ) (hdim : Module.finrank ℝ E = 4 * k
       let e := if hk : 0 < k then let _ : Nonempty (Fin (4 * k)) := ⟨⟨0, by omega⟩⟩
         b.adjustToOrientation (o.orientationAt x) else b
       topExteriorCoeff (4 * k) (chernWeilGenusForm k Q (curvatureTwoFormMatrix I M x e)) := by rfl
+
 /-- The **Hirzebruch `L`-genus density** of an oriented Riemannian `4k`-manifold. -/
 def hirzebruchLDensity (k : ℕ) (hdim : Module.finrank ℝ E = 4 * k)
     (o : Manifold.Orientation I M (Fin (4 * k))) (x : M) : ℝ :=
   chernWeilGenusDensity I M k hdim o (hirzebruchLSeries ℚ) x
+
 /-- Definitional unfolding of `TauCeti.hirzebruchLDensity`. -/
 theorem hirzebruchLDensity_def (k : ℕ) (hdim : Module.finrank ℝ E = 4 * k)
     (o : Manifold.Orientation I M (Fin (4 * k))) (x : M) : hirzebruchLDensity I M k hdim o x =
     chernWeilGenusDensity I M k hdim o (hirzebruchLSeries ℚ) x := by rfl
+
 /-- The **Atiyah–Singer `Â`-genus density** of an oriented Riemannian `4k`-manifold. -/
 def aHatDensity (k : ℕ) (hdim : Module.finrank ℝ E = 4 * k)
     (o : Manifold.Orientation I M (Fin (4 * k))) (x : M) : ℝ :=
   chernWeilGenusDensity I M k hdim o (aHatSeries ℚ) x
+
 /-- Definitional unfolding of `TauCeti.aHatDensity`. -/
 theorem aHatDensity_def (k : ℕ) (hdim : Module.finrank ℝ E = 4 * k)
     (o : Manifold.Orientation I M (Fin (4 * k))) (x : M) :
     aHatDensity I M k hdim o x = chernWeilGenusDensity I M k hdim o (aHatSeries ℚ) x := by rfl
+
 /-- The **first Pontryagin density** `p_1(x)` on an oriented Riemannian `4`-manifold. -/
 def firstPontryaginDensity (hdim : Module.finrank ℝ E = 4)
     (o : Manifold.Orientation I M (Fin 4)) (x : M) : ℝ :=
@@ -720,6 +775,7 @@ def firstPontryaginDensity (hdim : Module.finrank ℝ E = 4)
     ((TauCeti.finrank_tangentSpace (I := I) x).trans hdim))).adjustToOrientation (o.orientationAt x)
   topExteriorCoeff 4
     (-(1 / (8 * Real.pi ^ 2)) • Matrix.trace ((curvatureTwoFormMatrix I M x e) ^ 2))
+
 /-- Definitional unfolding of `TauCeti.firstPontryaginDensity`. -/
 theorem firstPontryaginDensity_def (hdim : Module.finrank ℝ E = 4)
     (o : Manifold.Orientation I M (Fin 4)) (x : M) : firstPontryaginDensity I M hdim o x =
@@ -728,6 +784,7 @@ theorem firstPontryaginDensity_def (hdim : Module.finrank ℝ E = 4)
           (o.orientationAt x)
       topExteriorCoeff 4
         (-(1 / (8 * Real.pi ^ 2)) • Matrix.trace ((curvatureTwoFormMatrix I M x e) ^ 2)) := by rfl
+
 private theorem curvatureTwoFormMatrix_changeBasis {n : ℕ} (x : M)
     (e f : OrthonormalBasis (Fin n) ℝ (TangentSpace I x)) :
     let A := e.toBasis.toMatrix f; let Φ := ExteriorAlgebra.map (Matrix.mulVecLin Aᵀ)
@@ -767,6 +824,7 @@ private theorem curvatureTwoFormMatrix_changeBasis {n : ℕ} (x : M)
     map_sum, map_smul]
   refine Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Algebra.smul_def, mul_comm (A l q), map_mul, mul_assoc, Algebra.commutes (A l q), mul_assoc]
+
 private theorem trace_curvatureTwoFormMatrix_pow_changeBasis {n : ℕ} (x : M)
     (e f : OrthonormalBasis (Fin n) ℝ (TangentSpace I x)) (m : ℕ) :
     Matrix.trace ((curvatureTwoFormMatrix I M x f) ^ m) =
@@ -786,6 +844,7 @@ private theorem trace_curvatureTwoFormMatrix_pow_changeBasis {n : ℕ} (x : M)
     pow_conj_of_mul_eq_one (by simpa [Matrix.transpose_map] using hmap hAAt)
       (by simpa [Matrix.transpose_map] using hmap hAtA) m,
     trace_conj_map_algebraMap A hAAt, hpow]; simp [Matrix.trace, map_sum]
+
 private theorem topExteriorCoeff_chernWeilGenusForm_changeBasis {k : ℕ} (x : M) (Q : PowerSeries ℚ)
     (e f : OrthonormalBasis (Fin (4 * k)) ℝ (TangentSpace I x)) :
     topExteriorCoeff (4 * k) (chernWeilGenusForm k Q (curvatureTwoFormMatrix I M x f)) =
@@ -800,6 +859,7 @@ private theorem topExteriorCoeff_chernWeilGenusForm_changeBasis {k : ℕ} (x : M
         rw [trace_curvatureTwoFormMatrix_pow_changeBasis I M x e f (2 * j)],
     topExteriorCoeff_map, show Matrix.mulVecLin Aᵀ = Matrix.toLin' Aᵀ from rfl,
     LinearMap.det_toLin', Matrix.det_transpose]
+
 omit [T2Space M] [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] in
 private theorem riemannianVolumeForm_posOrthonormalBasis {k : ℕ} (hk : 1 ≤ k)
     (hdim : Module.finrank ℝ E = 4 * k) (o : Manifold.Orientation I M (Fin (4 * k))) (x : M) :
@@ -808,6 +868,7 @@ private theorem riemannianVolumeForm_posOrthonormalBasis {k : ℕ} (hk : 1 ≤ k
   let _ : Nonempty (Fin (4 * k)) := ⟨⟨0, by omega⟩⟩
   exact riemannianVolumeForm_apply_orthonormal o x _
     (OrthonormalBasis.orientation_adjustToOrientation _ _)
+
 omit [T2Space M] [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] in
 private theorem det_transition_of_riemannianVolumeForm {m : ℕ}
     (o : Manifold.Orientation I M (Fin m)) (x : M)
@@ -815,6 +876,7 @@ private theorem det_transition_of_riemannianVolumeForm {m : ℕ}
     riemannianVolumeForm o x f = (e.toBasis.toMatrix f).det * riemannianVolumeForm o x e := by
   have h := ContinuousAlternatingMap.apply_eq_det_mul (riemannianVolumeForm o x) e.toBasis f
   rw [OrthonormalBasis.coe_toBasis, Basis.det_apply] at h; rw [h, mul_comm]
+
 /-- **`SO(4k)`-invariance of Chern–Weil characteristic genus densities**. -/
 theorem chernWeilGenusDensity_eq_of_posOrthonormalBasis (k : ℕ)
     (hdim : Module.finrank ℝ E = 4 * k) (o : Manifold.Orientation I M (Fin (4 * k)))
@@ -829,6 +891,7 @@ theorem chernWeilGenusDensity_eq_of_posOrthonormalBasis (k : ℕ)
     rw [he, riemannianVolumeForm_posOrthonormalBasis I M (by omega : 1 ≤ k) hdim o x,
       mul_one] at hdet
     rw [topExteriorCoeff_chernWeilGenusForm_changeBasis I M x Q e₀ e, ← hdet, one_mul]
+
 /-- **Orientation reversal law**: for `1 ≤ k`, reversing `o` negates `chernWeilGenusDensity`. -/
 theorem chernWeilGenusDensity_neg_orientation {k : ℕ} (hk : 1 ≤ k)
     (hdim : Module.finrank ℝ E = 4 * k) (o : Manifold.Orientation I M (Fin (4 * k)))
@@ -845,16 +908,19 @@ theorem chernWeilGenusDensity_neg_orientation {k : ℕ} (hk : 1 ≤ k)
   change topExteriorCoeff (4 * k) (chernWeilGenusForm k Q (curvatureTwoFormMatrix I M x f)) =
     -topExteriorCoeff (4 * k) (chernWeilGenusForm k Q (curvatureTwoFormMatrix I M x e))
   rw [topExteriorCoeff_chernWeilGenusForm_changeBasis I M x Q e f, ← hdet, neg_one_mul]
+
 /-- For `1 ≤ k`, reversing orientation negates `hirzebruchLDensity`. -/
 theorem hirzebruchLDensity_neg_orientation {k : ℕ} (hk : 1 ≤ k)
     (hdim : Module.finrank ℝ E = 4 * k) (o : Manifold.Orientation I M (Fin (4 * k))) (x : M) :
     hirzebruchLDensity I M k hdim (-o) x = -hirzebruchLDensity I M k hdim o x :=
   chernWeilGenusDensity_neg_orientation I M hk hdim o (hirzebruchLSeries ℚ) x
+
 /-- For `1 ≤ k`, reversing orientation negates `aHatDensity`. -/
 theorem aHatDensity_neg_orientation {k : ℕ} (hk : 1 ≤ k)
     (hdim : Module.finrank ℝ E = 4 * k) (o : Manifold.Orientation I M (Fin (4 * k))) (x : M) :
     aHatDensity I M k hdim (-o) x = -aHatDensity I M k hdim o x :=
   chernWeilGenusDensity_neg_orientation I M hk hdim o (aHatSeries ℚ) x
+
 private theorem chernWeilGenusForm_one_topExteriorCoeff (Q : PowerSeries ℚ)
     (Ω : Matrix (Fin 4) (Fin 4) (ExteriorAlgebra ℝ (Fin 4 → ℝ))) :
     topExteriorCoeff 4 (chernWeilGenusForm 1 Q Ω) =
@@ -865,6 +931,7 @@ private theorem chernWeilGenusForm_one_topExteriorCoeff (Q : PowerSeries ℚ)
     Nat.factorial_one, Nat.cast_one, inv_one, one_smul, pow_zero, pow_one, map_add,
     topExteriorCoeff_one 4, show (4 : ℕ) ≠ 0 by decide, ite_false, zero_add,
     show Finset.Icc 1 1 = {1} by decide, Finset.sum_singleton, map_smul, smul_eq_mul]; congr 2; ring
+
 private theorem chernWeilGenusDensity_one_eq_mul (hdim : Module.finrank ℝ E = 4)
     (o : Manifold.Orientation I M (Fin 4)) (Q : PowerSeries ℚ)
     (h0 : PowerSeries.constantCoeff Q = 1) (h1 : PowerSeries.coeff 1 Q = 0) (x : M) :
@@ -873,6 +940,7 @@ private theorem chernWeilGenusDensity_one_eq_mul (hdim : Module.finrank ℝ E = 
   rw [chernWeilGenusDensity_def, firstPontryaginDensity_def]
   simp only [show (0 : ℕ) < 1 by decide, dite_true]
   rw [chernWeilGenusForm_one_topExteriorCoeff, coeff_two_logOf_of_coeff_one_zero Q h0 h1]
+
 /-- In dimension `4`, the Hirzebruch `L`-genus density equals `(1 / 3) * p_1`. -/
 theorem hirzebruchLDensity_one (hdim : Module.finrank ℝ E = 4)
     (o : Manifold.Orientation I M (Fin 4)) (x : M) :
@@ -880,17 +948,20 @@ theorem hirzebruchLDensity_one (hdim : Module.finrank ℝ E = 4)
   rw [hirzebruchLDensity_def, chernWeilGenusDensity_one_eq_mul I M hdim o _
     (constantCoeff_hirzebruchLSeries ℚ) (coeff_hirzebruchLSeries_of_odd ℚ odd_one),
     coeff_two_hirzebruchLSeries]; norm_num
+
 /-- In dimension `4`, the `Â`-genus density equals `-(1 / 24) * p_1`. -/
 theorem aHatDensity_one (hdim : Module.finrank ℝ E = 4)
     (o : Manifold.Orientation I M (Fin 4)) (x : M) :
     aHatDensity I M 1 hdim o x = -(1 / 24 : ℝ) * firstPontryaginDensity I M hdim o x := by
   rw [aHatDensity_def, chernWeilGenusDensity_one_eq_mul I M hdim o _ (constantCoeff_aHatSeries ℚ)
     (coeff_aHatSeries_of_odd ℚ odd_one), coeff_two_aHatSeries]; norm_num
+
 /-- In dimension `4`, the Hirzebruch `L`-genus and `Â`-genus densities satisfy `L_1 = -8 Â_1`. -/
 theorem hirzebruchLDensity_eq_neg_eight_mul_aHatDensity_one (hdim : Module.finrank ℝ E = 4)
     (o : Manifold.Orientation I M (Fin 4)) (x : M) :
     hirzebruchLDensity I M 1 hdim o x = -8 * aHatDensity I M 1 hdim o x := by
   rw [hirzebruchLDensity_one, aHatDensity_one]; ring
+
 /-- **`SO(4)`-invariance of the first Pontryagin density**. -/
 theorem firstPontryaginDensity_eq_of_posOrthonormalBasis (hdim : Module.finrank ℝ E = 4)
     (o : Manifold.Orientation I M (Fin 4)) (x : M)
@@ -903,12 +974,14 @@ theorem firstPontryaginDensity_eq_of_posOrthonormalBasis (hdim : Module.finrank 
     coeff_two_logOf_of_coeff_one_zero _ (constantCoeff_hirzebruchLSeries ℚ)
       (coeff_hirzebruchLSeries_of_odd ℚ odd_one), coeff_two_hirzebruchLSeries,
     show ((algebraMap ℚ ℚ (1 / 3) : ℚ) : ℝ) = 1 / 3 by norm_num] at hL; linarith
+
 /-- Reversing orientation on an oriented `4`-manifold negates `firstPontryaginDensity`. -/
 theorem firstPontryaginDensity_neg_orientation (hdim : Module.finrank ℝ E = 4)
     (o : Manifold.Orientation I M (Fin 4)) (x : M) :
     firstPontryaginDensity I M hdim (-o) x = -firstPontryaginDensity I M hdim o x := by
   have h := hirzebruchLDensity_neg_orientation I M le_rfl hdim o x
   rw [hirzebruchLDensity_one, hirzebruchLDensity_one] at h; linarith
+
 /-- **Constant sectional curvature vanishing**: `Ω² = 0` implies `chernWeilGenusDensity = 0`. -/
 theorem chernWeilGenusDensity_eq_zero_of_hasConstantSectionalCurvature {k : ℕ} (hk : 1 ≤ k)
     (hdim : Module.finrank ℝ E = 4 * k) (o : Manifold.Orientation I M (Fin (4 * k)))
@@ -948,6 +1021,7 @@ theorem chernWeilGenusDensity_eq_zero_of_hasConstantSectionalCurvature {k : ℕ}
       rw [pow_mul Ω 2 j, hsq, zero_pow (by omega : j ≠ 0), Matrix.trace_zero, smul_zero, smul_zero],
     Finset.sum_eq_single 0 (fun _ _ hm ↦ by simp [zero_pow hm]) (by simp)]
   simp [topExteriorCoeff_one (4 * k), show 4 * k ≠ 0 by omega]
+
 /-- For `1 ≤ k`, flat curvature at `x` implies `chernWeilGenusDensity = 0` at `x`. -/
 theorem chernWeilGenusDensity_eq_zero_of_curvatureTensor_eq_zero {k : ℕ} (hk : 1 ≤ k)
     (hdim : Module.finrank ℝ E = 4 * k) (o : Manifold.Orientation I M (Fin (4 * k)))
@@ -969,6 +1043,7 @@ theorem hirzebruchLDensity_sphere_eq_zero (hk : 1 ≤ k) :
   chernWeilGenusDensity_eq_zero_of_hasConstantSectionalCurvature (𝓡 (4 * k))
     (Metric.sphere (0 : E) 1) hk (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 4 * k))
     o (hirzebruchLSeries ℚ) x 1 fun _ _ _ ↦ by rw [curvatureTensor_sphere, one_smul]
+
 /-- On any oriented unit round sphere `S^{4k}` (`1 ≤ k`), `aHatDensity = 0`. -/
 theorem aHatDensity_sphere_eq_zero (hk : 1 ≤ k) :
     aHatDensity (𝓡 (4 * k)) (Metric.sphere (0 : E) 1) k

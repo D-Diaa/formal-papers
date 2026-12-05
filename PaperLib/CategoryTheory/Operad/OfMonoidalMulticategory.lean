@@ -54,6 +54,7 @@ namespace OfMonoidal
 open MonoidalCategory PlanarMulticategory
 
 @[simp] lemma as_of {C : Type u} (X : C) : (of X).as = X := rfl
+
 @[simp] lemma of_as {C : Type u} (X : OfMonoidal C) : of X.as = X := rfl
 
 /-- Underlying list of objects in `C` associated to a list of objects in `OfMonoidal C`. -/

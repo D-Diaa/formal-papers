@@ -66,7 +66,9 @@ namespace Quadrature
 section MomentBounds
 
 private abbrev lagNode := gaussLaguerreNode 0
+
 private abbrev lagWt := gaussLaguerreWeight 0 (neg_lt_zero.mpr one_pos)
+
 private abbrev lagExpWt := gaussLaguerreExpWeight 0 (neg_lt_zero.mpr one_pos)
 
 private lemma filter_length_add_not {α : Type*} (p : α → Bool) :
@@ -388,6 +390,7 @@ private lemma continuous_expCutoff (M : ℝ) : Continuous (expCutoff M) :=
   continuous_const.max (continuous_const.min (continuous_const.sub continuous_id))
 
 private lemma expCutoff_nonneg (M x : ℝ) : 0 ≤ expCutoff M x := le_max_left _ _
+
 private lemma expCutoff_le_one (M x : ℝ) : expCutoff M x ≤ 1 := max_le zero_le_one (min_le_left _ _)
 
 private lemma expCutoff_eq_one_of_le {M x : ℝ} (hx : x ≤ M) : expCutoff M x = 1 := by

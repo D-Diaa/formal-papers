@@ -59,6 +59,7 @@ namespace TauCeti.PDE
 section LocalHelpers
 
 private abbrev Amb (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Tang (n : ℕ) := EuclideanSpace ℝ (Fin (n - 1))
 
 /-- Continuous linear map version of `tangentialCoord`. -/

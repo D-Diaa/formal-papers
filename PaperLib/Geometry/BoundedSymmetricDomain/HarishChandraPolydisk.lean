@@ -76,6 +76,7 @@ theorem IsTotallyGeodesicHolomorphicMapOn.comp {E₁ E₂ E₃ : Type*} [NormedA
     rw [holomorphicSecondFundForm_def, Function.comp_apply, hcd z hz u, hcd z hz v,
       hcd z hz (kahlerChristoffel g₁ z u v), TauCeti.fderiv_fderiv_comp_apply (hGc z hz) (hFc z hz),
       eq_sub_of_add_eq (sub_eq_zero.mp h0F), eq_sub_of_add_eq (sub_eq_zero.mp h0G), map_sub]; abel
+
 private noncomputable def piLpSingleCLM {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → Type*}
     [∀ k, NormedAddCommGroup (E k)] [∀ k, NormedSpace ℂ (E k)] (j : ι) : E j →L[ℂ] PiLp 2 E :=
   LinearMap.mkContinuous
@@ -84,6 +85,7 @@ private noncomputable def piLpSingleCLM {ι : Type*} [Fintype ι] [DecidableEq �
       map_smul' := fun c x ↦ PiLp.ext fun k ↦
         if hk : k = j then by subst hk; simp else by simp [hk] }
     1 fun x ↦ by simp [PiLp.norm_single]
+
 /-- Coordinate factor inclusion `PiLp.single 2 j` (`lam j = 1`) is a totally geodesic holomorphic
 embedding into `scaledProductMetric D lam`. -/
 theorem isTotallyGeodesicHolomorphicMapOn_piLp_single {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -111,17 +113,23 @@ theorem isTotallyGeodesicHolomorphicMapOn_piLp_single {ι : Type*} [Fintype ι] 
     refine sub_eq_zero.mpr (PiLp.ext fun k ↦ ?_)
     rw [kahlerChristoffel_scaledProductMetric_apply D hlam (hM hx)]
     if hk : k = j then subst hk; simp [S, piLpSingleCLM] else simp [S, piLpSingleCLM, hk]
+
 /-- Linear minimal-disk map `ζ ↦ ζ • e` associated with a vector `e : E`. -/
 def minimalDiskEmbedding {E : Type*} [SMul ℂ E] (e : E) (ζ : ℂ) : E := ζ • e
+
 theorem minimalDiskEmbedding_def {E : Type*} [SMul ℂ E] (e : E) (ζ : ℂ) :
     minimalDiskEmbedding e ζ = ζ • e := by rfl
+
 @[simp, grind =] theorem minimalDiskEmbedding_apply {E : Type*} [SMul ℂ E] (e : E) (ζ : ℂ) :
     minimalDiskEmbedding e ζ = ζ • e := by rfl
+
 /-- Constant family `fun _ : Fin n ↦ unitDiskHarishChandraDomain` modeling the standard polydisk. -/
 noncomputable def standardPolydiskHarishChandraFamily (n : ℕ) :
     Fin n → HarishChandraDomain ℂ := fun _ ↦ unitDiskHarishChandraDomain
+
 theorem standardPolydiskHarishChandraFamily_def (n : ℕ) :
     standardPolydiskHarishChandraFamily n = fun _ ↦ unitDiskHarishChandraDomain := by rfl
+
 @[simp] theorem standardPolydiskHarishChandraFamily_apply (n : ℕ) (i : Fin n) :
     standardPolydiskHarishChandraFamily n i = unitDiskHarishChandraDomain := by rfl
 
@@ -139,10 +147,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDim
 /-- Linear polydisk frame map `ζ ↦ ∑ i, ζ i • e i` for `e : Fin D.rank → E`. -/
 noncomputable def polydiskFrameEmbedding (e : Fin D.rank → E)
     (ζ : PiLp 2 fun _ : Fin D.rank ↦ ℂ) : E := ∑ i, ζ i • e i
+
 theorem polydiskFrameEmbedding_def (e : Fin D.rank → E) (ζ : PiLp 2 fun _ : Fin D.rank ↦ ℂ) :
     D.polydiskFrameEmbedding e ζ = ∑ i, ζ i • e i := by rfl
+
 @[simp, grind =] theorem polydiskFrameEmbedding_apply (e : Fin D.rank → E)
     (ζ : PiLp 2 fun _ : Fin D.rank ↦ ℂ) : D.polydiskFrameEmbedding e ζ = ∑ i, ζ i • e i := by rfl
+
 private lemma isUnitTripotent_of_pairwise_isBoxOrthogonal {v : Fin D.rank → E}
     (hnorm : ∀ i, ‖v i‖ = 1) (horth : Pairwise fun i j ↦ D.jordan.IsBoxOrthogonal (v i) (v j))
     (i₀ : Fin D.rank) : D.jordan.IsUnitTripotent (v i₀) := by
@@ -215,6 +226,7 @@ private lemma isUnitTripotent_of_pairwise_isBoxOrthogonal {v : Fin D.rank → E}
     exact hn
   rw [hv_single, hs1, ofReal_one, one_smul]
   exact hf i₀ (a_nz i₀)
+
 private lemma isHolomorphicIsometryOn_polydiskFrameEmbedding {e : Fin D.rank → E}
     (he : ∀ i, D.jordan.IsUnitTripotent (e i))
     (horth : ∀ i j, i ≠ j → D.jordan.IsBoxOrthogonal (e i) (e j)) :
@@ -257,6 +269,7 @@ private lemma isHolomorphicIsometryOn_polydiskFrameEmbedding {e : Fin D.rank →
   rw [scaledProductMetric_def, congr($(TauCeti.leviForm_congr_of_eventuallyEq hev) u v),
     TauCeti.leviForm_comp_apply hcd (L.contDiff.contDiffAt.of_le le_top), L.fderiv,
     ← hL_coe, L.fderiv, D.kahlerMetric_def]
+
 /-- **Maximal polydisk total geodesy**: for any maximal orthogonal unit-tripotent frame `e`,
 `D.polydiskFrameEmbedding e` is a totally geodesic holomorphic embedding of the standard polydisk
 into `(D.domain, D.kahlerMetric)`. -/
@@ -423,6 +436,7 @@ theorem isTotallyGeodesicHolomorphicMapOn_polydiskFrameEmbedding {e : Fin D.rank
   change holomorphicSecondFundForm (scaledProductMetric fam lam) D.kahlerMetric
     (D.polydiskFrameEmbedding e) z u v = 0
   rw [hexp u, hexp v]; exact hsum_l Finset.univ
+
 /-- **Minimal-disk total geodesy**: for any unit tripotent `e₀` of `D.jordan`,
 `minimalDiskEmbedding e₀` embeds `(ball 0 1, unitDiskHarishChandraDomain.kahlerMetric)` totally
 geodesically into `(D.domain, D.kahlerMetric)`. -/
@@ -467,16 +481,19 @@ private lemma toMatrixTwo_triple (X Y Z : Mat2) : toMatrixTwo (matrixTwoJordanTr
     Matrix.ext fun i j ↦ (toMatrixTwo_apply W i j).symm
   ext r s; have h := congrFun (congrFun (matrixTwoJordanTriple_triple_matrix X Y Z) r) s
   rwa [hm X, hm Y, hm Z, hm (matrixTwoJordanTriple.triple X Y Z)] at h
+
 private lemma tr_conj_mul_self_mat2 (Z : Mat2) : ((toMatrixTwo Z)ᴴ * toMatrixTwo Z).trace = ((‖Z‖ ^
     2 : ℝ) : ℂ) := by
   rw [← inner_eq_trace_conjTranspose_mul_toMatrixTwo, inner_self_eq_norm_sq_to_K,
     RCLike.ofReal_eq_complex_ofReal, ofReal_pow]
+
 private lemma eq_zero_of_conj_mul_self_trace_zero {M : SqMat2} (h : (Mᴴ * M).trace = 0) : M = 0 :=
     by
   have hn := tr_conj_mul_self_mat2 (toMatrixTwo.symm M)
   rw [toMatrixTwo_toMatrixTwo_symm, h] at hn
   simpa using congrArg toMatrixTwo
     (norm_eq_zero.mp (sq_eq_zero_iff.mp (ofReal_injective (hn.symm.trans ofReal_zero.symm))))
+
 private lemma mat2_tripotent_cube {E₀ : Mat2} (hE : matrixTwoJordanTriple.IsUnitTripotent E₀) :
     toMatrixTwo E₀ * (toMatrixTwo E₀)ᴴ * toMatrixTwo E₀ = toMatrixTwo E₀ ∧ (toMatrixTwo E₀ *
     (toMatrixTwo E₀)ᴴ).trace = 1 := by
@@ -484,6 +501,7 @@ private lemma mat2_tripotent_cube {E₀ : Mat2} (hE : matrixTwoJordanTriple.IsUn
   rw [toMatrixTwo_triple, map_smul, ← two_smul ℂ] at ht
   refine ⟨(smul_right_inj two_ne_zero).mp ht, ?_⟩
   rw [Matrix.trace_mul_comm, tr_conj_mul_self_mat2, hE.norm_eq_one]; simp
+
 private lemma mat2_orthog_props {E₁ E₂ : Mat2} (hE₁ : matrixTwoJordanTriple.IsUnitTripotent E₁)
     (hE₂ : matrixTwoJordanTriple.IsUnitTripotent E₂) (horth : matrixTwoJordanTriple.IsBoxOrthogonal
     E₁ E₂) : let A := toMatrixTwo E₁; let B := toMatrixTwo E₂
@@ -534,6 +552,7 @@ private lemma mat2_orthog_props {E₁ E₂ : Mat2} (hE₁ : matrixTwoJordanTripl
   have hD0 : D = 0 := eq_zero_of_conj_mul_self_trace_zero <| by
     rw [hDH, hD2]; simp [D, htrA, htrB, Matrix.trace_one]; norm_num
   exact (sub_eq_zero.mp hD0).symm
+
 private lemma det_left_right_mul_sqMat2 (P Q : SqMat2) :
     LinearMap.det
       ({ toFun := fun Z : Mat2 ↦ toMatrixTwo.symm (P * toMatrixTwo Z * Q)
@@ -552,6 +571,7 @@ private lemma det_left_right_mul_sqMat2 (P Q : SqMat2) :
         EuclideanSpace.basisFun_repr, Matrix.mul_apply, Fin.sum_univ_two]
   rw [show _ = LinearMap.det L from rfl, ← LinearMap.det_toMatrix b, hm, Matrix.det_kronecker,
     Fintype.card_fin, Matrix.det_transpose]
+
 private lemma genericNorm_sum_mat2 (e : Fin 2 → Mat2) (he : ∀ i,
     matrixTwoJordanTriple.IsUnitTripotent (e i)) (horth : ∀ i j, i ≠ j →
     matrixTwoJordanTriple.IsBoxOrthogonal (e i) (e j)) (ζ η : Fin 2 → ℂ) : matrixTwoGenericNorm (∑
@@ -590,6 +610,7 @@ private lemma genericNorm_sum_mat2 (e : Fin 2 → Mat2) (he : ∀ i,
   simp only [smul_eq_mul, mul_one, Nat.cast_ofNat] at hch; dsimp only [c₀, c₁] at hch
   rw [matrixTwoGenericNorm_def, hMeq, Fin.prod_univ_two]
   exact (mul_right_inj' (two_ne_zero' ℂ)).mp (by linear_combination hch)
+
 private lemma exists_spectral_frame_mat2 (Z : Mat2) : ∃ (e : Fin 2 → Mat2) (s : Fin 2 → ℝ), (∀ i,
     matrixTwoJordanTriple.IsUnitTripotent (e i)) ∧ (∀ i j, i ≠ j →
     matrixTwoJordanTriple.IsBoxOrthogonal (e i) (e j)) ∧ (∀ i, 0 ≤ s i) ∧ Z = ∑ i, (s i : ℂ) • e i
@@ -677,6 +698,7 @@ private lemma exists_spectral_frame_mat2 (Z : Mat2) : ∃ (e : Fin 2 → Mat2) (
     · by_contra hge; push Not at hge
       linarith [hpr, mul_nonpos_of_nonneg_of_nonpos
         (by nlinarith [hs1] : 0 ≤ 1 - s 0 ^ 2) (by nlinarith [hs1] : 1 - s 1 ^ 2 ≤ 0)]
+
 private lemma norm_det_fderiv_matrixTwoMobius_sq (A : Mat2) (hA : A ∈ matrixTwoBall) :
     ‖LinearMap.det (fderiv ℂ (matrixTwoMobius A) A).toLinearMap‖ ^ 2 = ((matrixTwoGenericNorm A
     A).re) ^ (-((2 + 2 : ℕ) : ℝ)) := by
@@ -819,6 +841,7 @@ private lemma norm_det_fderiv_matrixTwoMobius_sq (A : Mat2) (hA : A ∈ matrixTw
     rw [re_matrixTwoGenericNorm_self]; exact hA_det
   rw [hdetL, norm_pow, norm_inv, norm_real, Real.norm_of_nonneg hre_pos.le, ← pow_mul, inv_pow,
     show ((2 + 2 : ℕ) : ℝ) = (4 : ℕ) by norm_num, Real.rpow_neg hre_pos.le, Real.rpow_natCast]
+
 /-- Classical rank-`2` Harish-Chandra bounded symmetric domain $D^{\mathrm{I}}_{2,2}$ on
 `EuclideanSpace ℂ (Fin 2 × Fin 2)`, with `rank = 2`, `peirceDim = 2`, and `genus = 4`. -/
 noncomputable def matrixTwoHarishChandraDomain :
@@ -866,32 +889,43 @@ noncomputable def matrixTwoHarishChandraDomain :
       funext fun W ↦ by simp [matrixTwoPotential_def, re_matrixTwoGenericNorm_self]]
     exact leviForm_matrixTwoPotential_matrixTwoMobius hA hZ U V
   norm_det_fderiv_symmetry_sq := norm_det_fderiv_matrixTwoMobius_sq
+
 @[simp] theorem matrixTwoHarishChandraDomain_jordan : matrixTwoHarishChandraDomain.jordan =
     matrixTwoJordanTriple := by rfl
+
 @[simp] theorem matrixTwoHarishChandraDomain_domain : matrixTwoHarishChandraDomain.domain =
     matrixTwoBall := by rfl
+
 @[simp] theorem matrixTwoHarishChandraDomain_rank : matrixTwoHarishChandraDomain.rank = 2 := by rfl
+
 @[simp] theorem matrixTwoHarishChandraDomain_genericNorm :
     matrixTwoHarishChandraDomain.genericNorm = matrixTwoGenericNorm := by rfl
+
 @[simp] theorem matrixTwoHarishChandraDomain_peirceDim : matrixTwoHarishChandraDomain.peirceDim = 2
     := by rfl
+
 @[simp] theorem matrixTwoHarishChandraDomain_genus : matrixTwoHarishChandraDomain.genus = 4 := by
   rw [HarishChandraDomain.genus_def, matrixTwoHarishChandraDomain_peirceDim]
+
 @[simp] theorem matrixTwoHarishChandraDomain_symmetry :
     matrixTwoHarishChandraDomain.symmetry = matrixTwoMobius := by rfl
+
 private lemma vecMulVec_mul (p q r s : Fin 2 → ℂ) : Matrix.vecMulVec p q * Matrix.vecMulVec r s =
     (q ⬝ᵥ r) • Matrix.vecMulVec p s := by
   ext i j; simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.smul_apply, dotProduct,
     smul_eq_mul, Fin.sum_univ_two]; ring
+
 private lemma conjTranspose_vecMulVec (p q : Fin 2 → ℂ) : (Matrix.vecMulVec p q)ᴴ =
     Matrix.vecMulVec (star q) (star p) := by
   ext i j; simp [Matrix.vecMulVec_apply, mul_comm]
+
 private lemma vecMulVec_ne_zero {p q : Fin 2 → ℂ} (hp : p ≠ 0) (hq : q ≠ 0) : Matrix.vecMulVec p q
     ≠ 0 := by
   have hep : ∃ r, p r ≠ 0 := by by_contra h; push Not at h; exact hp (funext h)
   have heq : ∃ c, q c ≠ 0 := by by_contra h; push Not at h; exact hq (funext h)
   obtain ⟨r, hr⟩ := hep; obtain ⟨c, hc⟩ := heq; intro h0
   exact mul_ne_zero hr hc (by simpa [Matrix.vecMulVec_apply] using congrFun (congrFun h0 r) c)
+
 private lemma exists_unit_vec_of_proj {P : SqMat2} (hPH : Pᴴ = P) (hP2 : P * P = P) (htr : P.trace
     = 1) : ∃ u : Fin 2 → ℂ, P = Matrix.vecMulVec u (star u) ∧ star u ⬝ᵥ u = 1 := by
   have hex_col : ∃ c : Fin 2, (fun r ↦ P r c) ≠ 0 := by
@@ -934,6 +968,7 @@ private lemma exists_unit_vec_of_proj {P : SqMat2} (hPH : Pᴴ = P) (hP2 : P * P
       rw [Matrix.conjTranspose_sub, hPH, hRH, sub_mul, mul_sub, mul_sub, hP2, hPR, hRP, hR2]; abel
     rw [hsq, Matrix.trace_sub, htr, htrR, sub_self]
   exact ⟨u, sub_eq_zero.mp hdiff, hu_dot⟩
+
 private lemma rank_one_svd_of_unitTripotent {E₀ : Mat2} (hE : matrixTwoJordanTriple.IsUnitTripotent
     E₀) : ∃ u w : Fin 2 → ℂ, toMatrixTwo E₀ = Matrix.vecMulVec u w ∧ toMatrixTwo E₀ * (toMatrixTwo
     E₀)ᴴ = Matrix.vecMulVec u (star u) ∧ star u ⬝ᵥ u = 1 ∧ w ⬝ᵥ star w = 1 ∧ u ≠ 0 := by
@@ -952,6 +987,7 @@ private lemma rank_one_svd_of_unitTripotent {E₀ : Mat2} (hE : matrixTwoJordanT
     exact sub_eq_zero.mp
       ((smul_eq_zero.mp h).resolve_right (vecMulVec_ne_zero hu_ne (star_ne_zero.mpr hu_ne)))
   exact ⟨u, w, hA_eq, hPA_eq, hu, hw, hu_ne⟩
+
 /-- The rank-`2` contractive matrix domain `matrixTwoHarishChandraDomain` is irreducible. -/
 theorem isIrreducible_matrixTwoHarishChandraDomain : matrixTwoHarishChandraDomain.IsIrreducible :=
     by

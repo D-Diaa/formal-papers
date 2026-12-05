@@ -56,6 +56,7 @@ namespace PaperLib.LieIntegration
 open TauCeti
 attribute [local instance] TauCeti.normedAlgebraRatOfReal
 private theorem le_infty_one : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω) := WithTop.coe_le_coe.mpr le_top
+
 private theorem le_infty_two : (2 : ℕ∞ω) ≤ (∞ : ℕ∞ω) := WithTop.coe_le_coe.mpr le_top
 
 /-! ### 1. Smooth Parameter Dependence of Complete Linear Families -/
@@ -1400,14 +1401,17 @@ fields. -/
   toFun A p := -(A p)
   map_add' A B := by funext p; change -(A p + B p) = -(A p) + -(B p); abel
   map_smul' c A := by funext p; change -(c • A p) = c • -(A p); exact (smul_neg c (A p)).symm
+
 /-- Unfolding formula for `planarAffineAction`. -/
 theorem planarAffineAction_apply (A : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) (p : ℝ × ℝ) :
     planarAffineAction A p = -(A p) := rfl
+
 /-- Every vector field in the image of `planarAffineAction` is smooth on `ℝ × ℝ`. -/
 theorem contMDiff_planarAffineAction (A : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) (n : ℕ∞ω) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) (𝓘(ℝ, ℝ × ℝ)).tangent n
       (fun p : ℝ × ℝ ↦ (⟨p, planarAffineAction A p⟩ : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ))) :=
   contMDiff_vectorSpace_iff_contDiff.mpr (-A).contDiff
+
 /-- Every vector field in the image of `planarAffineAction` is complete on `ℝ × ℝ`. -/
 theorem isCompleteVectorField_planarAffineAction (A : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) :
     IsCompleteVectorField (I := 𝓘(ℝ, ℝ × ℝ)) (planarAffineAction A) := by
@@ -1417,6 +1421,7 @@ theorem isCompleteVectorField_planarAffineAction (A : (ℝ × ℝ) →L[ℝ] (�
       ((ContinuousLinearMap.apply ℝ (ℝ × ℝ) p).hasFDerivAt)
       (hasDerivAt_exp_smul_const' (-A) t)).hasFDerivAt.hasMFDerivAt).congr_mfderiv
       (ContinuousLinearMap.ext fun _ ↦ rfl)⟩
+
 /-- `planarAffineAction` preserves the manifold Lie bracket on `ℝ × ℝ`. -/
 theorem planarAffineAction_mlieBracket (A B : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) (p : ℝ × ℝ) :
     let _ : LieRing ((ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) := LieRing.ofAssociativeRing
@@ -1428,6 +1433,7 @@ theorem planarAffineAction_mlieBracket (A B : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ
   rw [VectorField.mlieBracket_continuousLinearMap_model_space (-A) (-B) p]
   change -B (-A p) - -A (-B p) = -((A * B - B * A) p)
   simp only [sub_apply, mul_apply_eq_comp, map_neg]; abel
+
 /-- **Concrete non-abelian witness on `ℝ × ℝ`**: the planar vertical shear generator
 `E₁ : (x, y) ↦ (0, -x)` (`planarAffineAction E₁ = x ∂_y`) and vertical scaling generator
 `E₂ : (x, y) ↦ (0, -y)` (`planarAffineAction E₂ = y ∂_y`) satisfy `⁅E₁, E₂⁆ = E₁ ≠ 0`, and near

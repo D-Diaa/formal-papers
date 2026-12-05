@@ -114,8 +114,10 @@ variable {X : Type*}
 numerator $f : X \to \mathbb{R}$, denominator $g : X \to \mathbb{R}$, and trial ratio parameter
 $r \in \mathbb{R}$. -/
 def dinkelbachObj (f g : X → ℝ) (r : ℝ) (x : X) : ℝ := f x - r * g x
+
 theorem dinkelbachObj_def (f g : X → ℝ) (r : ℝ) :
     dinkelbachObj f g r = fun x ↦ f x - r * g x := by rfl
+
 @[simp, grind =] theorem dinkelbachObj_apply (f g : X → ℝ) (r : ℝ) (x : X) :
     dinkelbachObj f g r x = f x - r * g x := by rfl
 
@@ -185,10 +187,13 @@ theorem isMinOn_div_iff_isMinOn_dinkelbachObj {f g : X → ℝ} {K : Set X}
 $F(r) = \inf_{x \in K} (f(x) - r g(x))$ over a feasible set $K \subseteq X$. -/
 noncomputable def dinkelbachVal (f g : X → ℝ) (K : Set X) (r : ℝ) : ℝ :=
   sInf (dinkelbachObj f g r '' K)
+
 theorem dinkelbachVal_def (f g : X → ℝ) (K : Set X) (r : ℝ) :
     dinkelbachVal f g K r = sInf (dinkelbachObj f g r '' K) := by rfl
+
 @[simp, grind =] theorem dinkelbachVal_empty (f g : X → ℝ) (r : ℝ) :
     dinkelbachVal f g (∅ : Set X) r = 0 := by simp [dinkelbachVal_def]
+
 @[simp, grind =] theorem dinkelbachVal_singleton (f g : X → ℝ) (x : X) (r : ℝ) :
     dinkelbachVal f g {x} r = f x - r * g x := by simp [dinkelbachVal_def]
 
@@ -566,10 +571,12 @@ is not required to belong to $K$. -/
 def IsDinkelbachSeq (K : Set X) (f g : X → ℝ) (x : ℕ → X) (r : ℕ → ℝ) : Prop :=
   ∀ k, x (k + 1) ∈ K ∧ IsMinOn (dinkelbachObj f g (r k)) K (x (k + 1)) ∧
     r (k + 1) = f (x (k + 1)) / g (x (k + 1))
+
 theorem isDinkelbachSeq_def (K : Set X) (f g : X → ℝ) (x : ℕ → X) (r : ℕ → ℝ) :
     IsDinkelbachSeq K f g x r =
       (∀ k, x (k + 1) ∈ K ∧ IsMinOn (dinkelbachObj f g (r k)) K (x (k + 1)) ∧
         r (k + 1) = f (x (k + 1)) / g (x (k + 1))) := by rfl
+
 theorem isDinkelbachSeq_iff {K : Set X} {f g : X → ℝ} {x : ℕ → X} {r : ℕ → ℝ} :
     IsDinkelbachSeq K f g x r ↔
       ∀ k, x (k + 1) ∈ K ∧ IsMinOn (dinkelbachObj f g (r k)) K (x (k + 1)) ∧

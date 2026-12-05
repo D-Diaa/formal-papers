@@ -84,6 +84,7 @@ def Path.stepLabels : ∀ {s t : S} {acts : List Act}, TS.Path s t acts → List
 
 @[simp, grind =] theorem Path.stepLabels_nil (s : S) :
     (Path.nil s : TS.Path s s []).stepLabels = [] := rfl
+
 @[simp, grind =] theorem Path.stepLabels_cons {s t u : S} (a : Act) {acts : List Act}
     (h : (s, t) ∈ TS.trans a) (p : TS.Path t u acts) :
     (Path.cons a h p).stepLabels = TS.label t :: p.stepLabels := rfl
@@ -95,15 +96,20 @@ def Path.trace {s t : S} {acts : List Act} (p : TS.Path s t acts) : List (Set AP
 /-- Definitional unfolding of `LabelledTS.Path.trace`. -/
 lemma Path.trace_def {s t : S} {acts : List Act} (p : TS.Path s t acts) :
     p.trace = TS.label s :: p.stepLabels := rfl
+
 @[simp, grind =] theorem Path.trace_nil (s : S) :
     (Path.nil s : TS.Path s s []).trace = [TS.label s] := rfl
+
 @[simp, grind =] theorem Path.trace_cons {s t u : S} (a : Act) {acts : List Act}
     (h : (s, t) ∈ TS.trans a) (p : TS.Path t u acts) :
     (Path.cons a h p).trace = TS.label s :: p.trace := rfl
+
 @[simp, grind =] theorem Path.length_stepLabels {s t : S} {acts : List Act}
     (p : TS.Path s t acts) : p.stepLabels.length = acts.length := by induction p <;> simp [*]
+
 @[simp, grind =] theorem Path.length_trace {s t : S} {acts : List Act} (p : TS.Path s t acts) :
     p.trace.length = acts.length + 1 := by simp [Path.trace]
+
 @[simp] theorem Path.trace_ne_nil {s t : S} {acts : List Act} (p : TS.Path s t acts) :
     p.trace ≠ [] := by simp [Path.trace]
 
@@ -114,24 +120,32 @@ def Path.states : ∀ {s t : S} {acts : List Act}, TS.Path s t acts → List S
 
 /-- Definitional unfolding of `LabelledTS.Path.states` on `nil`. -/
 lemma Path.states_def (s : S) : (Path.nil s : TS.Path s s []).states = [s] := rfl
+
 @[simp, grind =] theorem Path.states_nil (s : S) :
     (Path.nil s : TS.Path s s []).states = [s] := rfl
+
 @[simp, grind =] theorem Path.states_cons {s t u : S} (a : Act) {acts : List Act}
     (h : (s, t) ∈ TS.trans a) (p : TS.Path t u acts) :
     (Path.cons a h p).states = s :: p.states := rfl
+
 @[simp, grind =] theorem Path.length_states {s t : S} {acts : List Act} (p : TS.Path s t acts) :
     p.states.length = acts.length + 1 := by induction p <;> simp [*]
+
 @[simp] theorem Path.states_ne_nil {s t : S} {acts : List Act} (p : TS.Path s t acts) :
     p.states ≠ [] := by cases p <;> simp
+
 @[simp] theorem Path.target_mem_states {s t : S} {acts : List Act} (p : TS.Path s t acts) :
     t ∈ p.states := by induction p <;> simp [*]
+
 @[simp, grind =] theorem Path.map_label_states {s t : S} {acts : List Act}
     (p : TS.Path s t acts) : p.states.map TS.label = p.trace := by induction p <;> simp [*]
+
 @[simp] theorem Path.getLast_states {s t : S} {acts : List Act} (p : TS.Path s t acts) :
     p.states.getLast p.states_ne_nil = t := by
   induction p with
   | nil _ => rfl
   | cons _ _ p' ih => simp [List.getLast_cons p'.states_ne_nil, ih]
+
 @[simp] theorem Path.trace_getLast {s t : S} {acts : List Act} (p : TS.Path s t acts) :
     p.trace.getLast p.trace_ne_nil = TS.label t := by
   induction p with
@@ -146,12 +160,15 @@ def Path.append {s t u : S} {acts₁ acts₂ : List Act} :
 
 @[simp, grind =] theorem Path.append_nil_left {s t : S} {acts : List Act} (p : TS.Path s t acts) :
     (Path.nil s).append p = p := rfl
+
 @[simp, grind =] theorem Path.append_cons {s t u v : S} (a : Act) {acts₁ acts₂ : List Act}
     (h : (s, t) ∈ TS.trans a) (p : TS.Path t u acts₁) (q : TS.Path u v acts₂) :
     (Path.cons a h p).append q = Path.cons a h (p.append q) := rfl
+
 @[simp, grind =] theorem Path.stepLabels_append {s t u : S} {acts₁ acts₂ : List Act}
     (p : TS.Path s t acts₁) (q : TS.Path t u acts₂) :
     (p.append q).stepLabels = p.stepLabels ++ q.stepLabels := by induction p <;> simp [*]
+
 @[simp, grind =] theorem Path.trace_append {s t u : S} {acts₁ acts₂ : List Act}
     (p : TS.Path s t acts₁) (q : TS.Path t u acts₂) :
     (p.append q).trace = p.trace ++ q.stepLabels := by simp [Path.trace]
@@ -180,9 +197,11 @@ def tracesFin : Set (List (Set AP)) :=
 /-- Definitional unfolding of `LabelledTS.tracesFin`. -/
 lemma tracesFin_def : TS.tracesFin =
     {w | ∃ s ∈ TS.init, ∃ t : S, ∃ acts : List Act, ∃ p : TS.Path s t acts, p.trace = w} := rfl
+
 theorem mem_tracesFin_iff {w : List (Set AP)} :
     w ∈ TS.tracesFin ↔
       ∃ s ∈ TS.init, ∃ t : S, ∃ acts : List Act, ∃ p : TS.Path s t acts, p.trace = w := Iff.rfl
+
 /-- Every finite trace of `TS` is nonempty. -/
 theorem mem_tracesFin_ne_nil {w : List (Set AP)} (hw : w ∈ TS.tracesFin) : w ≠ [] := by
   rcases hw with ⟨_, _, _, _, p, rfl⟩; exact p.trace_ne_nil
@@ -199,6 +218,7 @@ def Reachable (t : S) : Prop := ∃ s ∈ TS.init, ∃ acts : List Act, Nonempty
 /-- Definitional unfolding of `LabelledTS.Reachable`. -/
 lemma reachable_def (t : S) :
     TS.Reachable t = (∃ s ∈ TS.init, ∃ acts : List Act, Nonempty (TS.Path s t acts)) := rfl
+
 theorem reachable_iff {t : S} :
     TS.Reachable t ↔ ∃ s ∈ TS.init, ∃ acts : List Act, Nonempty (TS.Path s t acts) := Iff.rfl
 
@@ -274,10 +294,12 @@ lemma prodNFA_def (TS : LabelledTS S Act AP) (A : NFA (Set AP) Q) :
     {a : Act} {x y : S × Q} :
     (x, y) ∈ (TS.prodNFA A).trans a ↔
       (x.1, y.1) ∈ TS.trans a ∧ y.2 ∈ A.step x.2 (TS.label y.1) := Iff.rfl
+
 @[simp, grind =] theorem mem_prodNFA_init_iff (TS : LabelledTS S Act AP) (A : NFA (Set AP) Q)
     {x : S × Q} :
     x ∈ (TS.prodNFA A).init ↔
       x.1 ∈ TS.init ∧ ∃ q₀ ∈ A.start, x.2 ∈ A.step q₀ (TS.label x.1) := Iff.rfl
+
 @[simp, grind =] theorem prodNFA_label (TS : LabelledTS S Act AP) (A : NFA (Set AP) Q)
     (x : S × Q) : (TS.prodNFA A).label x = {x.2} := rfl
 
@@ -467,13 +489,17 @@ lemma invariantViolation_def (inv : Set AP → Prop) :
 
 @[simp, grind =] theorem invariantViolation_start (inv : Set AP → Prop) :
     (invariantViolation inv).start = {false} := rfl
+
 @[simp, grind =] theorem invariantViolation_accept (inv : Set AP → Prop) :
     (invariantViolation inv).accept = {true} := rfl
+
 @[simp, grind =] theorem invariantViolation_step_true (inv : Set AP → Prop) (a : Set AP) :
     (invariantViolation inv).step true a = {true} := rfl
+
 @[simp, grind =] theorem invariantViolation_step_false_of_pos (inv : Set AP → Prop)
     {a : Set AP} (ha : inv a) : (invariantViolation inv).step false a = {false} :=
   invStep_false_of_pos inv {true} ha
+
 @[simp, grind =] theorem invariantViolation_step_false_of_neg (inv : Set AP → Prop)
     {a : Set AP} (ha : ¬ inv a) : (invariantViolation inv).step false a = {true} :=
   invStep_false_of_neg inv {true} ha
@@ -510,13 +536,17 @@ lemma invariantFirstViolation_def (inv : Set AP → Prop) :
 
 @[simp, grind =] theorem invariantFirstViolation_start (inv : Set AP → Prop) :
     (invariantFirstViolation inv).start = {false} := rfl
+
 @[simp, grind =] theorem invariantFirstViolation_accept (inv : Set AP → Prop) :
     (invariantFirstViolation inv).accept = {true} := rfl
+
 @[simp, grind =] theorem invariantFirstViolation_step_true (inv : Set AP → Prop) (a : Set AP) :
     (invariantFirstViolation inv).step true a = ∅ := rfl
+
 @[simp, grind =] theorem invariantFirstViolation_step_false_of_pos (inv : Set AP → Prop)
     {a : Set AP} (ha : inv a) : (invariantFirstViolation inv).step false a = {false} :=
   invStep_false_of_pos inv ∅ ha
+
 @[simp, grind =] theorem invariantFirstViolation_step_false_of_neg (inv : Set AP → Prop)
     {a : Set AP} (ha : ¬ inv a) : (invariantFirstViolation inv).step false a = {true} :=
   invStep_false_of_neg inv ∅ ha
@@ -603,20 +633,28 @@ lemma isStateFormula_def (φ : Formula AP) :
 
 @[simp, grind =] theorem isStateFormula_top : (Formula.top : Formula AP).IsStateFormula ↔ True :=
   Iff.rfl
+
 @[simp, grind =] theorem isStateFormula_bot : (Formula.bot : Formula AP).IsStateFormula ↔ True :=
   Iff.rfl
+
 @[simp, grind =] theorem isStateFormula_atom (p : AP) : (Formula.atom p).IsStateFormula ↔ True :=
   Iff.rfl
+
 @[simp, grind =] theorem isStateFormula_and (φ ψ : Formula AP) :
     (φ.and ψ).IsStateFormula ↔ φ.IsStateFormula ∧ ψ.IsStateFormula := Iff.rfl
+
 @[simp, grind =] theorem isStateFormula_or (φ ψ : Formula AP) :
     (φ.or ψ).IsStateFormula ↔ φ.IsStateFormula ∧ ψ.IsStateFormula := Iff.rfl
+
 @[simp, grind =] theorem isStateFormula_neg (φ : Formula AP) :
     φ.neg.IsStateFormula ↔ φ.IsStateFormula := Iff.rfl
+
 @[simp, grind =] theorem isStateFormula_next (φ : Formula AP) :
     φ.next.IsStateFormula ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isStateFormula_untilOp (φ ψ : Formula AP) :
     (φ.untilOp ψ).IsStateFormula ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isStateFormula_imp (φ ψ : Formula AP) :
     (φ.imp ψ).IsStateFormula ↔ φ.IsStateFormula ∧ ψ.IsStateFormula := Iff.rfl
 

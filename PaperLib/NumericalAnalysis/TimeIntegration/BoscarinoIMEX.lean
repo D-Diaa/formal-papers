@@ -164,35 +164,49 @@ lemma bpr2Tableau_def :
 
 @[simp, grind =] lemma bpr2Tableau_implicit_matrix_zero_zero :
     bpr2Tableau.implicit.matrix 0 0 = 1 - bpr2Eta := rfl
+
 @[simp, grind =] lemma bpr2Tableau_implicit_matrix_zero_one :
     bpr2Tableau.implicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr2Tableau_implicit_matrix_one_zero :
     bpr2Tableau.implicit.matrix 1 0 = bpr2Eta - bpr2Delta := rfl
+
 @[simp, grind =] lemma bpr2Tableau_implicit_matrix_one_one :
     bpr2Tableau.implicit.matrix 1 1 = bpr2Delta := rfl
+
 @[simp, grind =] lemma bpr2Tableau_implicit_weights_zero :
     bpr2Tableau.implicit.weights 0 = 1 / 2 := rfl
+
 @[simp, grind =] lemma bpr2Tableau_implicit_weights_one :
     bpr2Tableau.implicit.weights 1 = 1 / 2 := rfl
+
 @[simp, grind =] lemma bpr2Tableau_implicit_nodes_zero :
     bpr2Tableau.implicit.nodes 0 = 1 - bpr2Eta := rfl
+
 @[simp, grind =] lemma bpr2Tableau_implicit_nodes_one :
     bpr2Tableau.implicit.nodes 1 = bpr2Eta := rfl
 
 @[simp, grind =] lemma bpr2Tableau_explicit_matrix_zero_zero :
     bpr2Tableau.explicit.matrix 0 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr2Tableau_explicit_matrix_zero_one :
     bpr2Tableau.explicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr2Tableau_explicit_matrix_one_zero :
     bpr2Tableau.explicit.matrix 1 0 = 1 := rfl
+
 @[simp, grind =] lemma bpr2Tableau_explicit_matrix_one_one :
     bpr2Tableau.explicit.matrix 1 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr2Tableau_explicit_weights_zero :
     bpr2Tableau.explicit.weights 0 = 1 / 2 := rfl
+
 @[simp, grind =] lemma bpr2Tableau_explicit_weights_one :
     bpr2Tableau.explicit.weights 1 = 1 / 2 := rfl
+
 @[simp, grind =] lemma bpr2Tableau_explicit_nodes_zero :
     bpr2Tableau.explicit.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr2Tableau_explicit_nodes_one :
     bpr2Tableau.explicit.nodes 1 = 1 := rfl
 
@@ -427,93 +441,133 @@ lemma bpr3Tableau_def :
 
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_zero_one :
     bpr3Tableau.implicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_zero_two :
     bpr3Tableau.implicit.matrix 0 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_zero_three :
     bpr3Tableau.implicit.matrix 0 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_one_zero :
     bpr3Tableau.implicit.matrix 1 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_one_two :
     bpr3Tableau.implicit.matrix 1 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_one_three :
     bpr3Tableau.implicit.matrix 1 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_two_zero :
     bpr3Tableau.implicit.matrix 2 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_two_one :
     bpr3Tableau.implicit.matrix 2 1 = (1 - bpr3Gamma) / 2 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_two_three :
     bpr3Tableau.implicit.matrix 2 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_three_zero :
     bpr3Tableau.implicit.matrix 3 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_three_one :
     bpr3Tableau.implicit.matrix 3 1 = (-6 * bpr3Gamma ^ 2 + 16 * bpr3Gamma - 1) / 4 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_matrix_three_two :
     bpr3Tableau.implicit.matrix 3 2 = (6 * bpr3Gamma ^ 2 - 20 * bpr3Gamma + 5) / 4 := rfl
 
 @[simp, grind =] lemma bpr3Tableau_implicit_weights_zero :
     bpr3Tableau.implicit.weights 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_weights_one :
     bpr3Tableau.implicit.weights 1 = (-6 * bpr3Gamma ^ 2 + 16 * bpr3Gamma - 1) / 4 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_weights_two :
     bpr3Tableau.implicit.weights 2 = (6 * bpr3Gamma ^ 2 - 20 * bpr3Gamma + 5) / 4 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_weights_three :
     bpr3Tableau.implicit.weights 3 = bpr3Gamma := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_nodes_zero :
     bpr3Tableau.implicit.nodes 0 = bpr3Gamma := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_nodes_one :
     bpr3Tableau.implicit.nodes 1 = bpr3Gamma := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_nodes_two :
     bpr3Tableau.implicit.nodes 2 = (1 + bpr3Gamma) / 2 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_implicit_nodes_three :
     bpr3Tableau.implicit.nodes 3 = 1 := rfl
 
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_zero_zero :
     bpr3Tableau.explicit.matrix 0 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_zero_one :
     bpr3Tableau.explicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_zero_two :
     bpr3Tableau.explicit.matrix 0 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_zero_three :
     bpr3Tableau.explicit.matrix 0 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_one_zero :
     bpr3Tableau.explicit.matrix 1 0 = bpr3Gamma := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_one_one :
     bpr3Tableau.explicit.matrix 1 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_one_two :
     bpr3Tableau.explicit.matrix 1 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_one_three :
     bpr3Tableau.explicit.matrix 1 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_two_zero :
     bpr3Tableau.explicit.matrix 2 0 = (-8 + 35 * bpr3Gamma - 12 * bpr3Gamma ^ 2) / 4 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_two_one :
     bpr3Tableau.explicit.matrix 2 1 = (10 - 33 * bpr3Gamma + 12 * bpr3Gamma ^ 2) / 4 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_two_two :
     bpr3Tableau.explicit.matrix 2 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_two_three :
     bpr3Tableau.explicit.matrix 2 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_three_zero :
     bpr3Tableau.explicit.matrix 3 0 = (41 - 84 * bpr3Gamma + 30 * bpr3Gamma ^ 2) / 16 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_three_one :
     bpr3Tableau.explicit.matrix 3 1 = (-65 + 212 * bpr3Gamma - 78 * bpr3Gamma ^ 2) / 16 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_three_two :
     bpr3Tableau.explicit.matrix 3 2 = (5 - 16 * bpr3Gamma + 6 * bpr3Gamma ^ 2) / 2 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_matrix_three_three :
     bpr3Tableau.explicit.matrix 3 3 = 0 := rfl
 
 @[simp, grind =] lemma bpr3Tableau_explicit_weights_zero :
     bpr3Tableau.explicit.weights 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_weights_one :
     bpr3Tableau.explicit.weights 1 = (-6 * bpr3Gamma ^ 2 + 16 * bpr3Gamma - 1) / 4 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_weights_two :
     bpr3Tableau.explicit.weights 2 = (6 * bpr3Gamma ^ 2 - 20 * bpr3Gamma + 5) / 4 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_weights_three :
     bpr3Tableau.explicit.weights 3 = bpr3Gamma := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_nodes_zero :
     bpr3Tableau.explicit.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_nodes_one :
     bpr3Tableau.explicit.nodes 1 = bpr3Gamma := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_nodes_two :
     bpr3Tableau.explicit.nodes 2 = (1 + bpr3Gamma) / 2 := rfl
+
 @[simp, grind =] lemma bpr3Tableau_explicit_nodes_three :
     bpr3Tableau.explicit.nodes 3 = 1 := rfl
 
@@ -744,101 +798,145 @@ lemma bpr3ApproxTableau_def :
 
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_zero_zero :
     bpr3ApproxTableau.implicit.matrix 0 0 = 0.435866521508 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_zero_one :
     bpr3ApproxTableau.implicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_zero_two :
     bpr3ApproxTableau.implicit.matrix 0 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_zero_three :
     bpr3ApproxTableau.implicit.matrix 0 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_one_zero :
     bpr3ApproxTableau.implicit.matrix 1 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_one_one :
     bpr3ApproxTableau.implicit.matrix 1 1 = 0.435866521508 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_one_two :
     bpr3ApproxTableau.implicit.matrix 1 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_one_three :
     bpr3ApproxTableau.implicit.matrix 1 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_two_zero :
     bpr3ApproxTableau.implicit.matrix 2 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_two_one :
     bpr3ApproxTableau.implicit.matrix 2 1 = 0.282066739246 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_two_two :
     bpr3ApproxTableau.implicit.matrix 2 2 = 0.435866521508 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_two_three :
     bpr3ApproxTableau.implicit.matrix 2 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_three_zero :
     bpr3ApproxTableau.implicit.matrix 3 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_three_one :
     bpr3ApproxTableau.implicit.matrix 3 1 = 1.208496649176 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_three_two :
     bpr3ApproxTableau.implicit.matrix 3 2 = -0.644363170684 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_matrix_three_three :
     bpr3ApproxTableau.implicit.matrix 3 3 = 0.435866521508 := rfl
 
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_weights_zero :
     bpr3ApproxTableau.implicit.weights 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_weights_one :
     bpr3ApproxTableau.implicit.weights 1 = 1.208496649176 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_weights_two :
     bpr3ApproxTableau.implicit.weights 2 = -0.644363170684 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_weights_three :
     bpr3ApproxTableau.implicit.weights 3 = 0.435866521508 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_nodes_zero :
     bpr3ApproxTableau.implicit.nodes 0 = 0.435866521508 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_nodes_one :
     bpr3ApproxTableau.implicit.nodes 1 = 0.435866521508 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_nodes_two :
     bpr3ApproxTableau.implicit.nodes 2 = 0.717933260754 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_implicit_nodes_three :
     bpr3ApproxTableau.implicit.nodes 3 = 1 := rfl
 
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_zero_zero :
     bpr3ApproxTableau.explicit.matrix 0 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_zero_one :
     bpr3ApproxTableau.explicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_zero_two :
     bpr3ApproxTableau.explicit.matrix 0 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_zero_three :
     bpr3ApproxTableau.explicit.matrix 0 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_one_zero :
     bpr3ApproxTableau.explicit.matrix 1 0 = 0.435866521508 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_one_one :
     bpr3ApproxTableau.explicit.matrix 1 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_one_two :
     bpr3ApproxTableau.explicit.matrix 1 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_one_three :
     bpr3ApproxTableau.explicit.matrix 1 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_two_zero :
     bpr3ApproxTableau.explicit.matrix 2 0 = 1.243893189483 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_two_one :
     bpr3ApproxTableau.explicit.matrix 2 1 = -0.525959928729 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_two_two :
     bpr3ApproxTableau.explicit.matrix 2 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_two_three :
     bpr3ApproxTableau.explicit.matrix 2 3 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_three_zero :
     bpr3ApproxTableau.explicit.matrix 3 0 = 0.630412558153 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_three_one :
     bpr3ApproxTableau.explicit.matrix 3 1 = 0.786580740199 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_three_two :
     bpr3ApproxTableau.explicit.matrix 3 2 = -0.416993298352 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_matrix_three_three :
     bpr3ApproxTableau.explicit.matrix 3 3 = 0 := rfl
 
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_weights_zero :
     bpr3ApproxTableau.explicit.weights 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_weights_one :
     bpr3ApproxTableau.explicit.weights 1 = 1.208496649176 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_weights_two :
     bpr3ApproxTableau.explicit.weights 2 = -0.644363170684 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_weights_three :
     bpr3ApproxTableau.explicit.weights 3 = 0.435866521508 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_nodes_zero :
     bpr3ApproxTableau.explicit.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_nodes_one :
     bpr3ApproxTableau.explicit.nodes 1 = 0.435866521508 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_nodes_two :
     bpr3ApproxTableau.explicit.nodes 2 = 0.717933260754 := rfl
+
 @[simp, grind =] lemma bpr3ApproxTableau_explicit_nodes_three :
     bpr3ApproxTableau.explicit.nodes 3 = 1 := rfl
 

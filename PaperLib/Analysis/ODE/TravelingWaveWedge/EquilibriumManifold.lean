@@ -50,21 +50,29 @@ open _root_.ODE
 section Linearization
 
 private abbrev E4 := ℝ × ℝ × ℝ × ℝ
+
 private abbrev E3 := ℝ × ℝ × ℝ
 
 private def projX : E4 →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ × ℝ)
+
 private def projY : E4 →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ × ℝ))
+
 private def projW : E4 →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ ℝ).comp
     ((ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ × ℝ)))
+
 private def projZ : E4 →L[ℝ] ℝ :=
   (ContinuousLinearMap.snd ℝ ℝ ℝ).comp
     ((ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ × ℝ)))
+
 private def pi3CLM : E4 →L[ℝ] E3 := projX.prod (projW.prod projZ)
+
 private def proj3X : E3 →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)
+
 private def proj3W : E3 →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
+
 private def proj3Z : E3 →L[ℝ] ℝ :=
   (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
 
@@ -147,17 +155,24 @@ end Linearization
 section SpectralSplitting
 
 private def mu1 (c α : ℝ) : ℝ := (c ^ 2 - Real.sqrt (c ^ 4 + 4 * c ^ 2 * α)) / 2
+
 private def mu2 (c α : ℝ) : ℝ := (c ^ 2 + Real.sqrt (c ^ 4 + 4 * c ^ 2 * α)) / 2
+
 private def lamMinus (c d γ : ℝ) : ℝ := (c ^ 2 - Real.sqrt (c ^ 4 - 4 * d * c ^ 2 * γ)) / (2 * d)
+
 private def lamPlus (c d γ : ℝ) : ℝ := (c ^ 2 + Real.sqrt (c ^ 4 - 4 * d * c ^ 2 * γ)) / (2 * d)
+
 private def denomD (c d α γ : ℝ) : ℝ := mu1 c α ^ 2 - (c ^ 2 / d) * mu1 c α + (c ^ 2 / d) * γ
+
 private def coeffA3 (c d α β γ : ℝ) : ℝ := β * c ^ 2 * mu1 c α / denomD c d α γ
+
 private def coeffA4 (c d α β γ : ℝ) : ℝ := -(β * c ^ 4) / (d * denomD c d α γ)
 
 private def stableCovector (c d α β γ : ℝ) (ξ : E4) : ℝ :=
   (-mu1 c α) * ξ.1 + c ^ 2 * ξ.2.1 + coeffA3 c d α β γ * ξ.2.2.1 + coeffA4 c d α β γ * ξ.2.2.2
 
 private def stableEigenvector (c α : ℝ) : E4 := (c ^ 2, c ^ 2 - mu1 c α, 0, 0)
+
 private def unstableEigenvector1 (c α : ℝ) : E4 := (c ^ 2, c ^ 2 - mu2 c α, 0, 0)
 
 private def vMapCLM (c d α β γ : ℝ) : E3 →L[ℝ] E4 :=
@@ -428,18 +443,24 @@ end SpectralSplitting
 section LyapunovConfinement
 
 private def eigCoordPlus (c d γ : ℝ) (wz : ℝ × ℝ) : ℝ := lamPlus c d γ * wz.2 - γ * wz.1
+
 private def eigCoordMinus (c d γ : ℝ) (wz : ℝ × ℝ) : ℝ := lamMinus c d γ * wz.2 - γ * wz.1
+
 private def couplingBPlus (c d α β γ : ℝ) : ℝ :=
   (coeffA3 c d α β γ * lamMinus c d γ / γ + coeffA4 c d α β γ) /
     (lamPlus c d γ - lamMinus c d γ)
+
 private def couplingBMinus (c d α β γ : ℝ) : ℝ :=
   -(coeffA3 c d α β γ * lamPlus c d γ / γ + coeffA4 c d α β γ) /
     (lamPlus c d γ - lamMinus c d γ)
+
 private def lyapWeight (c d α β γ : ℝ) : ℝ :=
   1 + 2 * (couplingBPlus c d α β γ ^ 2 + couplingBMinus c d α β γ ^ 2) /
     (mu2 c α * lamMinus c d γ)
+
 private def lyapFun (c d α β γ : ℝ) (q : E3) : ℝ :=
   q.1 ^ 2 + lyapWeight c d α β γ * (eigCoordPlus c d γ q.2 ^ 2 + eigCoordMinus c d γ q.2 ^ 2)
+
 private def lyapGrad (c d α β γ : ℝ) (q dq : E3) : ℝ :=
   2 * q.1 * dq.1 + 2 * lyapWeight c d α β γ *
     (eigCoordPlus c d γ q.2 * eigCoordPlus c d γ dq.2 +

@@ -59,12 +59,16 @@ variable {V : Type*}
 support `σ`. -/
 def openSimplex (T : AbstractSimplicialComplex V) (σ : Finset V) : Set T.Realization :=
   {x : T.Realization | x.1.support = σ}
+
 lemma openSimplex_def (T : AbstractSimplicialComplex V) (σ : Finset V) :
     openSimplex T σ = {x : T.Realization | x.1.support = σ} := rfl
+
 @[simp, grind =] lemma mem_openSimplex_iff {T : AbstractSimplicialComplex V} {σ : Finset V}
     {x : T.Realization} : x ∈ openSimplex T σ ↔ x.1.support = σ := Iff.rfl
+
 lemma openSimplex_subset_closedSimplex (T : AbstractSimplicialComplex V) (σ : Finset V) :
     openSimplex T σ ⊆ closedSimplex T σ := fun _ hx ↦ hx.subset
+
 lemma disjoint_openSimplex_of_ne (T : AbstractSimplicialComplex V) {σ τ : Finset V} (h : σ ≠ τ) :
     Disjoint (openSimplex T σ) (openSimplex T τ) :=
   Set.disjoint_left.mpr fun _ hxσ hxτ ↦ h (hxσ.symm.trans hxτ)
@@ -73,8 +77,10 @@ lemma disjoint_openSimplex_of_ne (T : AbstractSimplicialComplex V) {σ τ : Fins
 -/
 def closedStar (T : AbstractSimplicialComplex V) (i : V) : Set T.Realization :=
   {x : T.Realization | ∃ σ ∈ T, i ∈ σ ∧ x.1.support ⊆ σ}
+
 lemma closedStar_def (T : AbstractSimplicialComplex V) (i : V) :
     closedStar T i = {x : T.Realization | ∃ σ ∈ T, i ∈ σ ∧ x.1.support ⊆ σ} := rfl
+
 @[simp, grind =] lemma mem_closedStar_iff {T : AbstractSimplicialComplex V} {i : V}
     {x : T.Realization} : x ∈ closedStar T i ↔ ∃ σ ∈ T, i ∈ σ ∧ x.1.support ⊆ σ := Iff.rfl
 
@@ -82,8 +88,10 @@ lemma closedStar_def (T : AbstractSimplicialComplex V) (i : V) :
 positive barycentric coordinate at `i`. -/
 def openStar (T : AbstractSimplicialComplex V) (i : V) : Set T.Realization :=
   {x : T.Realization | 0 < x.1 i}
+
 lemma openStar_def (T : AbstractSimplicialComplex V) (i : V) :
     openStar T i = {x : T.Realization | 0 < x.1 i} := rfl
+
 @[simp, grind =] lemma mem_openStar_iff {T : AbstractSimplicialComplex V} {i : V}
     {x : T.Realization} : x ∈ openStar T i ↔ 0 < x.1 i := Iff.rfl
 
@@ -102,6 +110,7 @@ theorem openStar_subset_closedStar (T : AbstractSimplicialComplex V) (i : V) :
 
 lemma vertex_mem_openStar (T : AbstractSimplicialComplex V) (i : V) :
     T.vertex i ∈ openStar T i := by simp [openStar_def]
+
 lemma vertex_mem_closedStar (T : AbstractSimplicialComplex V) (i : V) :
     T.vertex i ∈ closedStar T i := openStar_subset_closedStar T i (vertex_mem_openStar T i)
 
@@ -202,10 +211,13 @@ variable {T : AbstractSimplicialComplex V} {φ : T.Realization → E}
 
 lemma IsGeodesicEmbedding.isEmbedding (hφ : IsGeodesicEmbedding T φ) :
     Topology.IsEmbedding φ := hφ.1
+
 lemma IsGeodesicEmbedding.continuous (hφ : IsGeodesicEmbedding T φ) : Continuous φ :=
   hφ.1.continuous
+
 lemma IsGeodesicEmbedding.injective (hφ : IsGeodesicEmbedding T φ) : Function.Injective φ :=
   hφ.1.injective
+
 lemma IsGeodesicEmbedding.image_closedSimplex_edge (hφ : IsGeodesicEmbedding T φ)
     {i j : V} {σ : Finset V} (hij : i ≠ j) (hσ : σ ∈ T) (hσ_eq : (σ : Set V) = {i, j}) :
     φ '' closedSimplex T σ = segment ℝ (φ (T.vertex i)) (φ (T.vertex j)) :=
@@ -225,15 +237,19 @@ lemma IsGeodesicEmbedding.image_closedSimplex_of_adj [DecidableEq V]
 /-- A surjective geodesic embedding `φ : T.Realization → E`. -/
 def IsGeodesicHomeomorphism (T : AbstractSimplicialComplex V) (φ : T.Realization → E) : Prop :=
   IsGeodesicEmbedding T φ ∧ Function.Surjective φ
+
 lemma isGeodesicHomeomorphism_def (T : AbstractSimplicialComplex V) (φ : T.Realization → E) :
     IsGeodesicHomeomorphism T φ ↔ IsGeodesicEmbedding T φ ∧ Function.Surjective φ := Iff.rfl
+
 @[simp, grind =] lemma isGeodesicHomeomorphism_iff :
     IsGeodesicHomeomorphism T φ ↔ IsGeodesicEmbedding T φ ∧ Function.Surjective φ := Iff.rfl
 
 lemma IsGeodesicHomeomorphism.isGeodesicEmbedding (hφ : IsGeodesicHomeomorphism T φ) :
     IsGeodesicEmbedding T φ := hφ.1
+
 lemma IsGeodesicHomeomorphism.surjective (hφ : IsGeodesicHomeomorphism T φ) :
     Function.Surjective φ := hφ.2
+
 lemma IsGeodesicHomeomorphism.bijective (hφ : IsGeodesicHomeomorphism T φ) :
     Function.Bijective φ := ⟨hφ.1.injective, hφ.2⟩
 
@@ -244,11 +260,14 @@ noncomputable def IsGeodesicHomeomorphism.toHomeomorph (hφ : IsGeodesicHomeomor
 
 @[simp, grind =] lemma IsGeodesicHomeomorphism.coe_toHomeomorph
     (hφ : IsGeodesicHomeomorphism T φ) : (hφ.toHomeomorph : T.Realization → E) = φ := rfl
+
 @[simp, grind =] lemma IsGeodesicHomeomorphism.toHomeomorph_apply
     (hφ : IsGeodesicHomeomorphism T φ) (x : T.Realization) : hφ.toHomeomorph x = φ x := rfl
+
 lemma IsGeodesicHomeomorphism.toHomeomorph_symm_apply_apply
     (hφ : IsGeodesicHomeomorphism T φ) (x : T.Realization) : hφ.toHomeomorph.symm (φ x) = x :=
   hφ.toHomeomorph.symm_apply_apply x
+
 lemma IsGeodesicHomeomorphism.apply_toHomeomorph_symm_apply
     (hφ : IsGeodesicHomeomorphism T φ) (y : E) : φ (hφ.toHomeomorph.symm y) = y :=
   hφ.toHomeomorph.apply_symm_apply y
@@ -259,18 +278,23 @@ end GeodesicEmbeddingAPI
 noncomputable def inducedMetric {E : Type*} [SeminormedAddCommGroup E]
     (T : AbstractSimplicialComplex V) (φ : T.Realization → E) (i j : V) : ℝ :=
   ‖φ (T.vertex i) - φ (T.vertex j)‖
+
 lemma inducedMetric_def {E : Type*} [SeminormedAddCommGroup E]
     (T : AbstractSimplicialComplex V) (φ : T.Realization → E) :
     inducedMetric T φ = fun i j ↦ ‖φ (T.vertex i) - φ (T.vertex j)‖ := rfl
+
 @[simp, grind =] lemma inducedMetric_apply {E : Type*} [SeminormedAddCommGroup E]
     (T : AbstractSimplicialComplex V) (φ : T.Realization → E) (i j : V) :
     inducedMetric T φ i j = ‖φ (T.vertex i) - φ (T.vertex j)‖ := rfl
+
 lemma inducedMetric_symm {E : Type*} [SeminormedAddCommGroup E]
     (T : AbstractSimplicialComplex V) (φ : T.Realization → E) (i j : V) :
     inducedMetric T φ i j = inducedMetric T φ j i := norm_sub_rev _ _
+
 lemma inducedMetric_self {E : Type*} [SeminormedAddCommGroup E]
     (T : AbstractSimplicialComplex V) (φ : T.Realization → E) (i : V) :
     inducedMetric T φ i i = 0 := by simp [inducedMetric_apply]
+
 lemma inducedMetric_nonneg {E : Type*} [SeminormedAddCommGroup E]
     (T : AbstractSimplicialComplex V) (φ : T.Realization → E) (i j : V) :
     0 ≤ inducedMetric T φ i j := norm_nonneg _

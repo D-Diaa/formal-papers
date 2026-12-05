@@ -296,12 +296,16 @@ instance instModule {m : ℕ} : Module ℝ (SmoothMatrixLoop m) where
 
 @[simp, grind =] theorem zero_apply {m : ℕ} (θ : ℝ) :
     (0 : SmoothMatrixLoop m) θ = 0 := by rfl
+
 @[simp, grind =] theorem add_apply {m : ℕ} (A B : SmoothMatrixLoop m) (θ : ℝ) :
     (A + B) θ = A θ + B θ := by rfl
+
 @[simp, grind =] theorem neg_apply {m : ℕ} (A : SmoothMatrixLoop m) (θ : ℝ) :
     (-A) θ = -A θ := by rfl
+
 @[simp, grind =] theorem sub_apply {m : ℕ} (A B : SmoothMatrixLoop m) (θ : ℝ) :
     (A - B) θ = A θ - B θ := by rfl
+
 @[simp, grind =] theorem smul_apply {m : ℕ} (r : ℝ) (A : SmoothMatrixLoop m) (θ : ℝ) :
     (r • A) θ = r • A θ := by rfl
 
@@ -485,8 +489,10 @@ noncomputable instance instGroup {m : ℕ} : Group (SmoothMatrixLoopGroup m) whe
 
 @[simp, grind =] theorem one_apply {m : ℕ} (θ : ℝ) :
     (1 : SmoothMatrixLoopGroup m) θ = 1 := by rfl
+
 @[simp, grind =] theorem mul_apply {m : ℕ} (g h : SmoothMatrixLoopGroup m) (θ : ℝ) :
     (g * h) θ = g θ * h θ := by rfl
+
 @[simp, grind =] theorem inv_apply {m : ℕ} (g : SmoothMatrixLoopGroup m) (θ : ℝ) :
     g⁻¹ θ = (g θ)⁻¹ := by rfl
 
@@ -708,10 +714,13 @@ structure SmoothKacMoody (m : ℕ) where
 namespace SmoothKacMoody
 
 instance instZero {m : ℕ} : Zero (SmoothKacMoody m) := ⟨⟨0, 0⟩⟩
+
 instance instAdd {m : ℕ} : Add (SmoothKacMoody m) :=
   ⟨fun x y ↦ ⟨x.loop + y.loop, x.central + y.central⟩⟩
+
 instance instNeg {m : ℕ} : Neg (SmoothKacMoody m) :=
   ⟨fun x ↦ ⟨-x.loop, -x.central⟩⟩
+
 instance instSub {m : ℕ} : Sub (SmoothKacMoody m) :=
   ⟨fun x y ↦ ⟨x.loop - y.loop, x.central - y.central⟩⟩
 

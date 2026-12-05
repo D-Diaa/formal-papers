@@ -68,42 +68,57 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 /-- Borel sub-probability measures on `EuclideanSpace ℝ (Fin d)`. -/
 abbrev SubProbMeasure (d : ℕ) : Type :=
   { μ : Measure (EuclideanSpace ℝ (Fin d)) // μ Set.univ ≤ 1 }
+
 /-- Borel probability measures on `EuclideanSpace ℝ (Fin d)` as a subtype of `SubProbMeasure d`. -/
 abbrev ProbMeasure (d : ℕ) : Type := { μ : SubProbMeasure d // μ.1 Set.univ = 1 }
+
 /-- Every sub-probability measure on `EuclideanSpace ℝ (Fin d)` is finite. -/
 instance instIsFiniteMeasureSubProb (μ : SubProbMeasure d) : IsFiniteMeasure μ.1 :=
   ⟨lt_of_le_of_lt μ.2 ENNReal.one_lt_top⟩
+
 /-- Every element of `ProbMeasure d` is a probability measure. -/
 instance instIsProbabilityMeasureProb (μ : ProbMeasure d) : IsProbabilityMeasure μ.1.1 := ⟨μ.2⟩
 
 /-- Total real mass `(μ.1 Set.univ).toReal` of a sub-probability measure. -/
 def mass (μ : SubProbMeasure d) : ℝ := (μ.1 Set.univ).toReal
+
 lemma mass_def (μ : SubProbMeasure d) : mass μ = (μ.1 Set.univ).toReal := rfl
+
 lemma mass_nonneg (μ : SubProbMeasure d) : 0 ≤ mass μ := ENNReal.toReal_nonneg
+
 lemma mass_le_one (μ : SubProbMeasure d) : mass μ ≤ 1 := by
   simpa [mass_def] using ENNReal.toReal_mono ENNReal.one_ne_top μ.2
+
 @[simp, grind =] lemma mass_eq_zero_iff (μ : SubProbMeasure d) : mass μ = 0 ↔ μ.1 = 0 := by
   rw [mass_def, ENNReal.toReal_eq_zero_iff]
   simp [measure_ne_top μ.1 Set.univ, Measure.measure_univ_eq_zero]
+
 @[simp, grind =] lemma mass_pos_iff (μ : SubProbMeasure d) : 0 < mass μ ↔ μ.1 ≠ 0 := by
   rw [lt_iff_le_and_ne, and_iff_right (mass_nonneg μ), ne_comm, Ne, mass_eq_zero_iff]
+
 @[simp, grind =] lemma mass_prob (μ : ProbMeasure d) : mass μ.1 = 1 := by simp [mass_def, μ.2]
 
 /-- Pushforward of a Borel measure on `EuclideanSpace ℝ (Fin d)` by translation `x ↦ a + x`. -/
 def translate (a : E) (μ : Measure E) : Measure E := Measure.map (fun x ↦ a + x) μ
+
 lemma translate_def (a : E) (μ : Measure E) : translate a μ = Measure.map (fun x ↦ a + x) μ := rfl
+
 @[simp, grind =] lemma translate_zero (μ : Measure E) : translate 0 μ = μ := by
   simp [translate_def]
+
 @[simp, grind =] lemma translate_add (a b : E) (μ : Measure E) :
     translate a (translate b μ) = translate (a + b) μ := by
   rw [translate_def, translate_def, translate_def, Measure.map_map (by fun_prop) (by fun_prop)]
   congr 1; funext x; exact (add_assoc a b x).symm
+
 @[simp, grind =] lemma translate_univ (a : E) (μ : Measure E) :
     translate a μ Set.univ = μ Set.univ := by
   rw [translate_def, Measure.map_apply (by fun_prop) MeasurableSet.univ, Set.preimage_univ]
+
 /-- Translation preserves finiteness of measures. -/
 instance instIsFiniteMeasureTranslate (a : E) (μ : Measure E) [IsFiniteMeasure μ] :
     IsFiniteMeasure (translate a μ) := ⟨by rw [translate_univ]; exact measure_lt_top μ Set.univ⟩
+
 /-- Change of variables for integrals against a translated measure. -/
 lemma integral_translate {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (a : E) (μ : Measure E) (f : E → F) : ∫ x, f x ∂(translate a μ) = ∫ x, f (a + x) ∂μ :=
@@ -112,13 +127,17 @@ lemma integral_translate {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- Translation action on `SubProbMeasure d`. -/
 def translateSubProb (a : E) (μ : SubProbMeasure d) : SubProbMeasure d :=
   ⟨translate a μ.1, by rw [translate_univ]; exact μ.2⟩
+
 lemma translateSubProb_def (a : E) (μ : SubProbMeasure d) :
     (translateSubProb a μ).1 = translate a μ.1 := rfl
+
 @[simp, grind =] lemma translateSubProb_zero (μ : SubProbMeasure d) : translateSubProb 0 μ = μ :=
   Subtype.ext (translate_zero μ.1)
+
 @[simp, grind =] lemma translateSubProb_add (a b : E) (μ : SubProbMeasure d) :
     translateSubProb a (translateSubProb b μ) = translateSubProb (a + b) μ :=
   Subtype.ext (translate_add a b μ.1)
+
 @[simp, grind =] lemma mass_translateSubProb (a : E) (μ : SubProbMeasure d) :
     mass (translateSubProb a μ) = mass μ := by simp [mass_def, translateSubProb_def]
 
@@ -129,54 +148,73 @@ def subProbOrbitSetoid (d : ℕ) : Setoid (SubProbMeasure d) where
     ⟨fun μ ↦ ⟨0, translateSubProb_zero μ⟩,
      fun ⟨a, ha⟩ ↦ ⟨-a, by rw [← ha, translateSubProb_add, neg_add_cancel, translateSubProb_zero]⟩,
      fun ⟨a, ha⟩ ⟨b, hb⟩ ↦ ⟨b + a, by rw [← translateSubProb_add, ha, hb]⟩⟩
+
 /-- Quotient space of sub-probability measures on `EuclideanSpace ℝ (Fin d)` modulo translations. -/
 def SubProbOrbit (d : ℕ) : Type := Quotient (subProbOrbitSetoid d)
+
 /-- Canonical projection from `SubProbMeasure d` to `SubProbOrbit d`. -/
 def toSubProbOrbit (μ : SubProbMeasure d) : SubProbOrbit d := Quotient.mk (subProbOrbitSetoid d) μ
+
 @[simp, grind =] lemma toSubProbOrbit_eq_iff {μ ν : SubProbMeasure d} :
     toSubProbOrbit μ = toSubProbOrbit ν ↔ ∃ a : E, translateSubProb a μ = ν :=
   Quotient.eq (r := subProbOrbitSetoid d)
+
 /-- Total mass of a sub-probability translation orbit. -/
 def SubProbOrbit.mass (o : SubProbOrbit d) : ℝ :=
   Quotient.liftOn o EuclideanOrbitComp.mass fun _ _ ⟨a, ha⟩ ↦ by rw [← ha, mass_translateSubProb]
+
 @[simp, grind =] lemma SubProbOrbit.mass_toSubProbOrbit (μ : SubProbMeasure d) :
     (toSubProbOrbit μ).mass = EuclideanOrbitComp.mass μ := rfl
+
 /-- Chosen representative sub-probability measure of an orbit. -/
 def SubProbOrbit.rep (o : SubProbOrbit d) : SubProbMeasure d := Quotient.out o
+
 @[simp, grind =] lemma SubProbOrbit.toSubProbOrbit_rep (o : SubProbOrbit d) :
     toSubProbOrbit o.rep = o := Quotient.out_eq o
+
 @[simp, grind =] lemma SubProbOrbit.mass_rep (o : SubProbOrbit d) :
     EuclideanOrbitComp.mass o.rep = o.mass := by
   rw [← SubProbOrbit.mass_toSubProbOrbit, SubProbOrbit.toSubProbOrbit_rep]
 
 /-- Quotient space of probability measures on `EuclideanSpace ℝ (Fin d)` modulo translations. -/
 abbrev ProbOrbit (d : ℕ) : Type := { o : SubProbOrbit d // o.mass = 1 }
+
 /-- Canonical projection from `ProbMeasure d` to `ProbOrbit d`. -/
 def toProbOrbit (μ : ProbMeasure d) : ProbOrbit d := ⟨toSubProbOrbit μ.1, mass_prob μ⟩
+
 @[simp, grind =] lemma toProbOrbit_eq_iff {μ ν : ProbMeasure d} :
     toProbOrbit μ = toProbOrbit ν ↔ ∃ a : E, translateSubProb a μ.1 = ν.1 := by
   simp [toProbOrbit, Subtype.ext_iff]
+
 /-- Chosen representative probability measure of a probability orbit. -/
 def ProbOrbit.rep (p : ProbOrbit d) : ProbMeasure d :=
   ⟨p.1.rep, (ENNReal.toReal_eq_one_iff _).mp (by rw [← mass_def, p.1.mass_rep, p.2])⟩
 
 /-- Nonzero sub-probability translation orbits (`0 < o.mass ≤ 1`). -/
 abbrev NonzeroSubProbOrbit (d : ℕ) : Type := { o : SubProbOrbit d // 0 < o.mass }
+
 /-- Total mass of a nonzero sub-probability orbit. -/
 def NonzeroSubProbOrbit.mass (o : NonzeroSubProbOrbit d) : ℝ := o.1.mass
+
 /-- Chosen representative sub-probability measure of a nonzero orbit. -/
 def NonzeroSubProbOrbit.rep (o : NonzeroSubProbOrbit d) : SubProbMeasure d := o.1.rep
+
 lemma NonzeroSubProbOrbit.mass_pos (o : NonzeroSubProbOrbit d) : 0 < o.mass := o.2
+
 lemma NonzeroSubProbOrbit.mass_le_one (o : NonzeroSubProbOrbit d) : o.mass ≤ 1 := by
   simpa [NonzeroSubProbOrbit.mass, SubProbOrbit.mass_rep] using
     EuclideanOrbitComp.mass_le_one o.1.rep
+
 @[simp, grind =] lemma NonzeroSubProbOrbit.mass_rep (o : NonzeroSubProbOrbit d) :
     EuclideanOrbitComp.mass o.rep = o.mass := SubProbOrbit.mass_rep o.1
+
 /-- Canonical injection of a probability orbit into `NonzeroSubProbOrbit d`. -/
 def ProbOrbit.toNonzeroOrbit (p : ProbOrbit d) : NonzeroSubProbOrbit d :=
   ⟨p.1, by rw [p.2]; exact zero_lt_one⟩
+
 @[simp, grind =] lemma ProbOrbit.mass_toNonzeroOrbit (p : ProbOrbit d) :
     p.toNonzeroOrbit.mass = 1 := p.2
+
 lemma ProbOrbit.toNonzeroOrbit_injective :
     Function.Injective (ProbOrbit.toNonzeroOrbit (d := d)) := fun _ _ h ↦
   Subtype.ext (by simpa [ProbOrbit.toNonzeroOrbit] using congrArg Subtype.val h)
@@ -248,20 +286,26 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 /-- Embeds `(k - 1)` difference coordinates into a `k`-tuple anchored at `0` in coordinate `0`. -/
 def embedDiff (hk : 1 ≤ k) (y : Fin (k - 1) → E) : Fin k → E :=
   fun i ↦ if h : i.1 = 0 then 0 else y ⟨i.1 - 1, by omega⟩
+
 /-- Extracts the `(k - 1)` difference coordinates `j ↦ x (j + 1) - x 0` of a `k`-tuple. -/
 def diffCoords (hk : 1 ≤ k) (x : Fin k → E) : Fin (k - 1) → E :=
   fun j ↦ x ⟨j.1 + 1, by omega⟩ - x ⟨0, hk⟩
+
 lemma continuous_embedDiff (hk : 1 ≤ k) : Continuous (embedDiff (d := d) hk) := by
   refine continuous_pi fun i ↦ ?_
   by_cases h : i.1 = 0
   · simpa [embedDiff, h] using continuous_const
   · simpa [embedDiff, h] using continuous_apply (⟨i.1 - 1, by omega⟩ : Fin (k - 1))
+
 lemma continuous_diffCoords (hk : 1 ≤ k) : Continuous (diffCoords (d := d) hk) :=
   continuous_pi fun _ ↦ (continuous_apply _).sub (continuous_apply _)
+
 @[simp, grind =] lemma diffCoords_embedDiff (hk : 1 ≤ k) (y : Fin (k - 1) → E) :
     diffCoords hk (embedDiff hk y) = y := by ext j; simp [diffCoords, embedDiff]
+
 @[simp] lemma diffCoords_translate (hk : 1 ≤ k) (a : E) (x : Fin k → E) :
     diffCoords hk (fun i ↦ a + x i) = diffCoords hk x := by ext j; simp [diffCoords]
+
 lemma embedDiff_diffCoords (hk : 1 ≤ k) (x : Fin k → E) :
     embedDiff hk (diffCoords hk x) = fun i ↦ (-x ⟨0, hk⟩) + x i := by
   ext i; by_cases h : i.1 = 0
@@ -297,6 +341,7 @@ lemma EuclidDiagC0.apply_eq_embedDiff_diffCoords (f : EuclidDiagC0 d k) (hk : 1 
 def EuclidDiagC0.toC0 (hk : 1 ≤ k) (f : EuclidDiagC0 d k) : C₀(Fin (k - 1) → E, ℝ) :=
   ⟨⟨fun y ↦ f (embedDiff hk y), f.continuous_toFun.comp (continuous_embedDiff hk)⟩,
     f.zero_at_infty hk⟩
+
 /-- Constructs an `EuclidDiagC0 d k` test function from `g ∈ C₀((ℝ^d)^(k-1), ℝ)` (`1 ≤ k`). -/
 def EuclidDiagC0.ofC0 (hk : 1 ≤ k) (g : C₀(Fin (k - 1) → E, ℝ)) : EuclidDiagC0 d k where
   toFun x := g (diffCoords hk x)
@@ -306,17 +351,21 @@ def EuclidDiagC0.ofC0 (hk : 1 ≤ k) (g : C₀(Fin (k - 1) → E, ℝ)) : Euclid
     have hfun : (fun y ↦ g (diffCoords hk (embedDiff hk' y))) = g := by
       ext y; simp [diffCoords_embedDiff]
     rw [hfun]; exact g.zero_at_infty'
+
 @[simp, grind =] lemma EuclidDiagC0.ofC0_apply (hk : 1 ≤ k) (g : C₀(Fin (k - 1) → E, ℝ))
     (x : Fin k → E) : EuclidDiagC0.ofC0 hk g x = g (diffCoords hk x) := rfl
+
 @[simp, grind =] lemma EuclidDiagC0.toC0_apply (hk : 1 ≤ k) (f : EuclidDiagC0 d k)
     (y : Fin (k - 1) → E) : f.toC0 hk y = f (embedDiff hk y) := rfl
 
 /-- Uniform supremum norm of `f : EuclidDiagC0 d k`. -/
 def EuclidDiagC0.supNorm (f : EuclidDiagC0 d k) : ℝ :=
   if hk : 1 ≤ k then ‖(f.toC0 hk).toBCF‖ else |f (fun _ ↦ 0)|
+
 lemma EuclidDiagC0.supNorm_nonneg (f : EuclidDiagC0 d k) : 0 ≤ f.supNorm := by
   unfold EuclidDiagC0.supNorm; split_ifs; · exact norm_nonneg _
   · exact abs_nonneg _
+
 lemma EuclidDiagC0.abs_apply_le_supNorm (f : EuclidDiagC0 d k) (x : Fin k → E) :
     |f x| ≤ f.supNorm := by
   unfold EuclidDiagC0.supNorm; split_ifs with hk
@@ -330,6 +379,7 @@ def EuclidDiagC0.toBCF (f : EuclidDiagC0 d k) : (Fin k → E) →ᵇ ℝ :=
   BoundedContinuousFunction.mkOfBound ⟨f, f.continuous_toFun⟩ (2 * f.supNorm) fun x y ↦ by
     change |f x - f y| ≤ 2 * f.supNorm
     linarith [abs_sub (f x) (f y), f.abs_apply_le_supNorm x, f.abs_apply_le_supNorm y]
+
 @[simp, grind =] lemma EuclidDiagC0.toBCF_apply (f : EuclidDiagC0 d k) (x : Fin k → E) :
     f.toBCF x = f x := rfl
 
@@ -361,6 +411,7 @@ lemma EuclidDiagC0.exists_radius_abs_lt (f : EuclidDiagC0 d k) (hk : 2 ≤ k) {�
 /-- Evaluation of `f : EuclidDiagC0 d k` against the `k`-fold product measure `μ^⊗k`. -/
 def evalSubProb (f : EuclidDiagC0 d k) (μ : SubProbMeasure d) : ℝ :=
   ∫ x : Fin k → E, f x ∂(Measure.pi fun _ : Fin k ↦ μ.1)
+
 lemma evalSubProb_def (f : EuclidDiagC0 d k) (μ : SubProbMeasure d) :
     evalSubProb f μ = ∫ x : Fin k → E, f x ∂(Measure.pi fun _ : Fin k ↦ μ.1) := rfl
 
@@ -408,6 +459,7 @@ lemma evalSubProb_eq_of_toSubProbOrbit_eq (f : EuclidDiagC0 d k) {μ ν : SubPro
 /-- Evaluation of a test function `f : EuclidDiagC0 d k` on `ξ : EuclideanOrbitComp d`. -/
 def evalEuclidComp (f : EuclidDiagC0 d k) (ξ : EuclideanOrbitComp d) : ℝ :=
   ∑' o : NonzeroSubProbOrbit d, (ξ.mult o : ℝ) * evalSubProb f o.rep
+
 lemma evalEuclidComp_def (f : EuclidDiagC0 d k) (ξ : EuclideanOrbitComp d) :
     evalEuclidComp f ξ = ∑' o : NonzeroSubProbOrbit d, (ξ.mult o : ℝ) * evalSubProb f o.rep := rfl
 
@@ -483,6 +535,7 @@ structure EuclidDenseTestSeq (d : ℕ) where
 
 /-- Supremum norm `(T.f r).supNorm` of the `r`-th test function in `T`. -/
 def EuclidDenseTestSeq.supNorm (T : EuclidDenseTestSeq d) (r : ℕ) : ℝ := (T.f r).supNorm
+
 lemma EuclidDenseTestSeq.supNorm_nonneg (T : EuclidDenseTestSeq d) (r : ℕ) : 0 ≤ T.supNorm r :=
   (T.f r).supNorm_nonneg
 
@@ -535,6 +588,7 @@ theorem exists_euclidDenseTestSeq (d : ℕ) : Nonempty (EuclidDenseTestSeq d) :=
 def euclidMVDist (T : EuclidDenseTestSeq d) (ξ ξ' : EuclideanOrbitComp d) : ℝ :=
   ∑' r : ℕ, (1 / 2 ^ (r + 1) : ℝ) * (1 / (1 + T.supNorm r)) *
     |evalEuclidComp (T.f r) ξ - evalEuclidComp (T.f r) ξ'|
+
 lemma euclidMVDist_def (T : EuclidDenseTestSeq d) (ξ ξ' : EuclideanOrbitComp d) :
     euclidMVDist T ξ ξ' = ∑' r : ℕ, (1 / 2 ^ (r + 1) : ℝ) * (1 / (1 + T.supNorm r)) *
       |evalEuclidComp (T.f r) ξ - evalEuclidComp (T.f r) ξ'| := rfl
@@ -565,8 +619,10 @@ lemma summable_euclidMVDist (T : EuclidDenseTestSeq d) (ξ ξ' : EuclideanOrbitC
 
 @[simp, grind =] lemma euclidMVDist_self (T : EuclidDenseTestSeq d) (ξ : EuclideanOrbitComp d) :
     euclidMVDist T ξ ξ = 0 := by simp [euclidMVDist_def]
+
 lemma euclidMVDist_nonneg (T : EuclidDenseTestSeq d) (ξ ξ' : EuclideanOrbitComp d) :
     0 ≤ euclidMVDist T ξ ξ' := tsum_nonneg (euclidMVDist_term_nonneg T ξ ξ')
+
 lemma euclidMVDist_comm (T : EuclidDenseTestSeq d) (ξ ξ' : EuclideanOrbitComp d) :
     euclidMVDist T ξ ξ' = euclidMVDist T ξ' ξ := by simp only [euclidMVDist_def, abs_sub_comm]
 

@@ -46,21 +46,28 @@ private lemma tendsto_div_two_pow_zero (a : ℝ) :
     (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 2⁻¹) (by norm_num)).const_mul a
 
 private def gridTime (T n k : ℕ) : ℝ≥0 := ((k * T : ℕ) : ℝ≥0) / ((2 ^ n : ℕ) : ℝ≥0)
+
 private lemma gridTime_zero (T n : ℕ) : gridTime T n 0 = 0 := by simp [gridTime]
+
 private lemma gridTime_top (T n : ℕ) : gridTime T n (2 ^ n) = (T : ℝ≥0) := by
   simp only [gridTime, Nat.cast_mul]; exact mul_div_cancel_left₀ (T : ℝ≥0) (by positivity)
+
 private lemma gridTime_coe (T n k : ℕ) :
     (gridTime T n k : ℝ) = (k : ℝ) * (T : ℝ) / (2 ^ n : ℝ) := by simp [gridTime]
+
 private lemma gridTime_mono (T n : ℕ) : Monotone (gridTime T n) := fun _ _ hij ↦
   div_le_div_of_nonneg_right (Nat.cast_le.mpr (Nat.mul_le_mul_right T hij)) (by positivity)
+
 private lemma gridTime_sub_succ (T n k : ℕ) :
     (gridTime T n (k + 1) : ℝ) - (gridTime T n k : ℝ) = (T : ℝ) / (2 ^ n : ℝ) := by
   simp only [gridTime_coe, Nat.cast_add, Nat.cast_one]; ring
+
 private lemma gridTime_le_T {T n k : ℕ} (hk : k ≤ 2 ^ n) : gridTime T n k ≤ (T : ℝ≥0) :=
   (gridTime_mono T n hk).trans_eq (gridTime_top T n)
 
 private def gridAlive (τ : Ω → WithTop ℝ≥0) (T n k : ℕ) : Set Ω :=
   {ω | (gridTime T n k : WithTop ℝ≥0) < τ ω}
+
 private lemma measurableSet_gridAlive {τ : Ω → WithTop ℝ≥0} (hτ : IsStoppingTime ℱ τ)
     (T n k : ℕ) : MeasurableSet[ℱ (gridTime T n k)] (gridAlive τ T n k) := by
   rw [show gridAlive τ T n k = {ω | τ ω ≤ (gridTime T n k : WithTop ℝ≥0)}ᶜ by
@@ -129,13 +136,16 @@ private lemma measurable_eval_gridIdx {τ : Ω → WithTop ℝ≥0} (hτ : IsSto
 
 private def cappedTime (τ : Ω → WithTop ℝ≥0) (T : ℕ) (ω : Ω) : ℝ≥0 :=
   match τ ω with | (r : ℝ≥0) => min r (T : ℝ≥0) | ⊤ => (T : ℝ≥0)
+
 private lemma cappedTime_le_T (τ : Ω → WithTop ℝ≥0) (T : ℕ) (ω : Ω) :
     cappedTime τ T ω ≤ (T : ℝ≥0) := by cases h : τ ω <;> simp [cappedTime, h]
+
 private lemma cappedTime_coe_le_tau (τ : Ω → WithTop ℝ≥0) (T : ℕ) (ω : Ω) :
     (cappedTime τ T ω : WithTop ℝ≥0) ≤ τ ω := by
   cases h : τ ω with
   | top => exact le_top
   | coe r => simp only [cappedTime, h]; exact WithTop.coe_le_coe.mpr (min_le_left r _)
+
 private lemma cappedTime_le_gridTime_gridIdx (τ : Ω → WithTop ℝ≥0) (T n : ℕ) (ω : Ω) :
     cappedTime τ T ω ≤ gridTime T n (gridIdx τ T n ω) := by
   obtain ⟨hidx, hiff⟩ := gridIdx_spec τ T n ω
@@ -148,6 +158,7 @@ private lemma cappedTime_le_gridTime_gridIdx (τ : Ω → WithTop ℝ≥0) (T n 
     | coe r =>
       rw [h, WithTop.coe_le_coe] at hle; simp only [cappedTime, h]
       exact (min_le_left r _).trans hle
+
 private lemma tendsto_gridTime_gridIdx (τ : Ω → WithTop ℝ≥0) (T : ℕ) (ω : Ω) :
     Tendsto (fun n ↦ gridTime T n (gridIdx τ T n ω)) atTop (𝓝[≥] cappedTime τ T ω) := by
   rw [tendsto_nhdsWithin_iff]
@@ -171,6 +182,7 @@ private lemma tendsto_gridTime_gridIdx (τ : Ω → WithTop ℝ≥0) (T : ℕ) (
     rw [hj]; linarith [gridTime_sub_succ T n j, NNReal.coe_le_coe.mpr hj_le]
 
 private def floorIdx (T n : ℕ) (u : ℝ) : ℕ := Nat.floor (u * (2 ^ n : ℝ) / (T : ℝ))
+
 private lemma measurable_floorIdx (T n : ℕ) : Measurable (floorIdx T n) :=
   (show Monotone (Nat.floor : ℝ → ℕ) from fun _ _ h ↦ Nat.floor_mono h).measurable.comp
     ((measurable_id.mul_const _).div_const _)
@@ -525,16 +537,20 @@ private def gridStopTerm (α delta : ℝ) (Y : ℝ≥0 → Ω → ℝ) (τ : Ω 
     (T n : ℕ) (ω : Ω) : ℝ :=
   Real.exp (-α * (gridTime T n (gridIdx τ T n ω) : ℝ)) * delta *
     Y (gridTime T n (gridIdx τ T n ω)) ω ^ 2
+
 private def capStopTerm (α delta : ℝ) (Y : ℝ≥0 → Ω → ℝ) (τ : Ω → WithTop ℝ≥0)
     (T : ℕ) (ω : Ω) : ℝ :=
   Real.exp (-α * (cappedTime τ T ω : ℝ)) * delta * Y (cappedTime τ T ω) ω ^ 2
+
 private def tailStopTerm (α delta : ℝ) (Y : ℝ≥0 → Ω → ℝ) (τ : Ω → WithTop ℝ≥0)
     (T : ℕ) (ω : Ω) : ℝ :=
   if ((T : ℝ≥0) : WithTop ℝ≥0) < τ ω then
     Real.exp (-α * (T : ℝ)) * delta * Y (T : ℝ≥0) ω ^ 2 else 0
+
 private def runCapVal (α lam : ℝ) (Y : ℝ≥0 → Ω → ℝ) (τ : Ω → WithTop ℝ≥0)
     (T : ℕ) (ω : Ω) : ℝ :=
   (runningQuadraticCostENNReal α lam Y (cappedTime τ T ω : WithTop ℝ≥0) ω).toReal
+
 private def remTerm (α lam delta : ℝ) (Y : ℝ≥0 → Ω → ℝ)
     (ξPos ξNeg : Ω → StieltjesFunction ℝ≥0) (τ : Ω → WithTop ℝ≥0) (T n : ℕ) (ω : Ω) : ℝ :=
   |gridStopTerm α delta Y τ T n ω - capStopTerm α delta Y τ T ω| + tailStopTerm α delta Y τ T ω +

@@ -103,9 +103,11 @@ section TwoPointTaylor
 /-- Weighted two-point evaluation `wPlus * f (x + δPlus) + wMinus * f (x - δMinus)` around `x`. -/
 def weightedTwoPointCombination (wPlus wMinus : ℝ) (f : ℝ → ℝ) (x δPlus δMinus : ℝ) : ℝ :=
   wPlus * f (x + δPlus) + wMinus * f (x - δMinus)
+
 lemma weightedTwoPointCombination_def (wPlus wMinus : ℝ) (f : ℝ → ℝ) :
     weightedTwoPointCombination wPlus wMinus f =
       fun x δPlus δMinus ↦ wPlus * f (x + δPlus) + wMinus * f (x - δMinus) := rfl
+
 @[simp, grind =] lemma weightedTwoPointCombination_apply (wPlus wMinus : ℝ) (f : ℝ → ℝ)
     (x δPlus δMinus : ℝ) :
     weightedTwoPointCombination wPlus wMinus f x δPlus δMinus =
@@ -116,10 +118,12 @@ order `3` at `x + δPlus` and `x - δMinus`. -/
 def weightedTwoPointTaylor3 (wPlus wMinus : ℝ) (f : ℝ → ℝ) (x δPlus δMinus : ℝ) : ℝ :=
   wPlus * taylorWithinEval f 3 Set.univ x (x + δPlus) +
     wMinus * taylorWithinEval f 3 Set.univ x (x - δMinus)
+
 lemma weightedTwoPointTaylor3_def (wPlus wMinus : ℝ) (f : ℝ → ℝ) :
     weightedTwoPointTaylor3 wPlus wMinus f = fun x δPlus δMinus ↦
       wPlus * taylorWithinEval f 3 Set.univ x (x + δPlus) +
         wMinus * taylorWithinEval f 3 Set.univ x (x - δMinus) := rfl
+
 @[simp, grind =] lemma weightedTwoPointTaylor3_apply (wPlus wMinus : ℝ) (f : ℝ → ℝ)
     (x δPlus δMinus : ℝ) :
     weightedTwoPointTaylor3 wPlus wMinus f x δPlus δMinus =
@@ -288,18 +292,23 @@ section DisplacementOperator
 `T_{dt, ν, x, s}(δ) = √(2 * dt * ν(x + s * δ))`, typically used with `s = 1` or `s = -1`. -/
 def diffusiveDisplacementOp (dt : ℝ) (ν : ℝ → ℝ) (x s δ : ℝ) : ℝ :=
   Real.sqrt (2 * dt * ν (x + s * δ))
+
 lemma diffusiveDisplacementOp_def (dt : ℝ) (ν : ℝ → ℝ) (x s : ℝ) :
     diffusiveDisplacementOp dt ν x s = fun δ ↦ Real.sqrt (2 * dt * ν (x + s * δ)) := rfl
+
 @[simp, grind =] lemma diffusiveDisplacementOp_apply (dt : ℝ) (ν : ℝ → ℝ) (x s δ : ℝ) :
     diffusiveDisplacementOp dt ν x s δ = Real.sqrt (2 * dt * ν (x + s * δ)) := rfl
 
 /-- Forward (`s = 1`) diffusive displacement operator `δ ↦ √(2 * dt * ν(x + δ))`. -/
 def diffusiveDisplacementOpPlus (dt : ℝ) (ν : ℝ → ℝ) (x δ : ℝ) : ℝ :=
   diffusiveDisplacementOp dt ν x 1 δ
+
 lemma diffusiveDisplacementOpPlus_def (dt : ℝ) (ν : ℝ → ℝ) (x : ℝ) :
     diffusiveDisplacementOpPlus dt ν x = diffusiveDisplacementOp dt ν x 1 := rfl
+
 lemma diffusiveDisplacementOpPlus_eq_diffusiveDisplacementOp (dt : ℝ) (ν : ℝ → ℝ) (x δ : ℝ) :
     diffusiveDisplacementOpPlus dt ν x δ = diffusiveDisplacementOp dt ν x 1 δ := rfl
+
 @[simp, grind =] lemma diffusiveDisplacementOpPlus_apply (dt : ℝ) (ν : ℝ → ℝ) (x δ : ℝ) :
     diffusiveDisplacementOpPlus dt ν x δ = Real.sqrt (2 * dt * ν (x + δ)) := by
   simp [diffusiveDisplacementOpPlus_eq_diffusiveDisplacementOp]
@@ -307,10 +316,13 @@ lemma diffusiveDisplacementOpPlus_eq_diffusiveDisplacementOp (dt : ℝ) (ν : �
 /-- Backward (`s = -1`) diffusive displacement operator `δ ↦ √(2 * dt * ν(x - δ))`. -/
 def diffusiveDisplacementOpMinus (dt : ℝ) (ν : ℝ → ℝ) (x δ : ℝ) : ℝ :=
   diffusiveDisplacementOp dt ν x (-1) δ
+
 lemma diffusiveDisplacementOpMinus_def (dt : ℝ) (ν : ℝ → ℝ) (x : ℝ) :
     diffusiveDisplacementOpMinus dt ν x = diffusiveDisplacementOp dt ν x (-1) := rfl
+
 lemma diffusiveDisplacementOpMinus_eq_diffusiveDisplacementOp (dt : ℝ) (ν : ℝ → ℝ) (x δ : ℝ) :
     diffusiveDisplacementOpMinus dt ν x δ = diffusiveDisplacementOp dt ν x (-1) δ := rfl
+
 @[simp, grind =] lemma diffusiveDisplacementOpMinus_apply (dt : ℝ) (ν : ℝ → ℝ) (x δ : ℝ) :
     diffusiveDisplacementOpMinus dt ν x δ = Real.sqrt (2 * dt * ν (x - δ)) := by
   simp [diffusiveDisplacementOpMinus_eq_diffusiveDisplacementOp, sub_eq_add_neg]
@@ -318,9 +330,11 @@ lemma diffusiveDisplacementOpMinus_eq_diffusiveDisplacementOp (dt : ℝ) (ν : �
 /-- The diffusive displacement operator is always nonnegative. -/
 theorem diffusiveDisplacementOp_nonneg (dt : ℝ) (ν : ℝ → ℝ) (x s δ : ℝ) :
     0 ≤ diffusiveDisplacementOp dt ν x s δ := Real.sqrt_nonneg _
+
 /-- At zero time step `dt = 0`, `diffusiveDisplacementOp` vanishes identically. -/
 theorem diffusiveDisplacementOp_zero_dt (ν : ℝ → ℝ) (x s δ : ℝ) :
     diffusiveDisplacementOp 0 ν x s δ = 0 := by simp [diffusiveDisplacementOp]
+
 /-- Evaluating `diffusiveDisplacementOp` at `δ = 0` yields the initial guess
 `√(2 * dt * ν x)`. -/
 theorem diffusiveDisplacementOp_zero_arg (dt : ℝ) (ν : ℝ → ℝ) (x s : ℝ) :
@@ -862,22 +876,26 @@ diffusivity `ν y = 1 + (y - 1) ^ 2` at `dt = 1 / 2`, `x = 0`, `s = 1`, `δ = 1`
 theorem isImplicitDiffusiveDisplacement_witness_pos :
     IsImplicitDiffusiveDisplacement (1 / 2) (fun y : ℝ ↦ 1 + (y - 1) ^ 2) 0 1 1 := by
   rw [isImplicitDiffusiveDisplacement_iff]; norm_num
+
 /-- Non-degenerate negative witness: `δ = 2` fails `IsImplicitDiffusiveDisplacement` at
 `dt = 1 / 2`, `ν = fun _ ↦ 1`, `x = 0`, `s = 1`. -/
 theorem not_isImplicitDiffusiveDisplacement_witness_ne :
     ¬ IsImplicitDiffusiveDisplacement (1 / 2) (fun _ : ℝ ↦ 1) 0 1 2 := by
   rw [isImplicitDiffusiveDisplacement_iff]; norm_num
+
 /-- Domain-guard negative witness: `ν = fun _ ↦ -1` at `δ = 0` satisfies
 `Real.sqrt (2 * 1 * (-1)) = 0 = δ`, yet fails `IsImplicitDiffusiveDisplacement`. -/
 theorem not_isImplicitDiffusiveDisplacement_witness_neg_diffusivity :
     ¬ IsImplicitDiffusiveDisplacement 1 (fun _ : ℝ ↦ -1) 0 1 0 := by
   rw [isImplicitDiffusiveDisplacement_iff]; norm_num
+
 /-- Non-uniqueness witness when contraction fails (`L ≥ 1`): for `ν y = 2 * y` and `dt = 1 / 2`,
 both `δ = 0` and `δ = 2` satisfy `IsImplicitDiffusiveDisplacement`. -/
 theorem isImplicitDiffusiveDisplacement_nonunique_witness :
     IsImplicitDiffusiveDisplacement (1 / 2) (fun y : ℝ ↦ 2 * y) 0 1 0 ∧
       IsImplicitDiffusiveDisplacement (1 / 2) (fun y : ℝ ↦ 2 * y) 0 1 2 := by
   rw [isImplicitDiffusiveDisplacement_iff, isImplicitDiffusiveDisplacement_iff]; norm_num
+
 /-- Combined nontrivial positive and negative separation witness for
 `IsImplicitDiffusiveDisplacement` on `ℝ`. -/
 theorem exists_isImplicitDiffusiveDisplacement_and_not :
@@ -898,6 +916,7 @@ private lemma abs_sub_le_of_abs_deriv_le {f : ℝ → ℝ} {M : ℝ}
   simpa only [Real.norm_eq_abs] using convex_univ.norm_image_sub_le_of_norm_deriv_le
     (fun y _ ↦ hf y) (fun y _ ↦ by simpa only [Real.norm_eq_abs] using hM y)
     (Set.mem_univ b) (Set.mem_univ a)
+
 private lemma abs_sub_linearTaylor_le {ν : ℝ → ℝ} {x y M2 : ℝ}
     (hν : ∀ t ∈ Set.uIcc x y, ContDiffAt ℝ 2 ν t)
     (hM : ∀ t ∈ Set.uIoo x y, |iteratedDeriv 2 ν t| ≤ M2) :

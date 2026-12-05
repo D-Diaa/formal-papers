@@ -50,15 +50,18 @@ noncomputable def modTwoReduction [Fintype ι] (Λ : (ι → ℤ) →ₗ[ℤ] (�
   map_smul' _ _ := by
     ext j; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Definitional unfolding of `LinearMap.modTwoReduction` on coordinates. -/
 lemma modTwoReduction_def [Fintype ι] (Λ : (ι → ℤ) →ₗ[ℤ] (κ → ℤ)) (u : ι → ZMod 2) (j : κ) :
     Λ.modTwoReduction u j =
       ∑ i : ι, Int.castRingHom (ZMod 2) (Λ (Pi.classicalSingle i 1) j) * u i := rfl
+
 /-- Evaluating `Λ.modTwoReduction` on a standard basis vector reduces `Λ (e_i)` modulo `2`. -/
 @[simp, grind =] theorem modTwoReduction_classicalSingle [Fintype ι] (Λ : (ι → ℤ) →ₗ[ℤ] (κ → ℤ))
     (i : ι) (j : κ) : Λ.modTwoReduction (Pi.classicalSingle i 1) j =
       Int.castRingHom (ZMod 2) (Λ (Pi.classicalSingle i 1) j) := by
   rw [modTwoReduction_def, Finset.sum_eq_single i] <;> simp_all
+
 /-- Mod-$2$ reduction of the identity map on `ι → ℤ` is the identity map on `ι → ZMod 2`. -/
 @[simp] theorem modTwoReduction_id [Fintype ι] :
     (LinearMap.id : (ι → ℤ) →ₗ[ℤ] (ι → ℤ)).modTwoReduction = LinearMap.id :=
@@ -106,26 +109,33 @@ variable {ι κ R : Type*} [Semiring R]
 /-- Davis--Januszkiewicz (D--J) equivalence: `Λ₁, Λ₂` differ by an automorphism of `R^κ`. -/
 def IsDJEquiv (Λ₁ Λ₂ : (ι → R) →ₗ[R] (κ → R)) : Prop :=
   ∃ e : (κ → R) ≃ₗ[R] (κ → R), e.toLinearMap.comp Λ₁ = Λ₂
+
 /-- Definitional unfolding of `LinearMap.IsDJEquiv`. -/
 lemma isDJEquiv_def (Λ₁ Λ₂ : (ι → R) →ₗ[R] (κ → R)) :
     Λ₁.IsDJEquiv Λ₂ = ∃ e : (κ → R) ≃ₗ[R] (κ → R), e.toLinearMap.comp Λ₁ = Λ₂ := rfl
+
 /-- Characterization of `LinearMap.IsDJEquiv` via a codomain linear automorphism. -/
 @[grind =] theorem isDJEquiv_iff {Λ₁ Λ₂ : (ι → R) →ₗ[R] (κ → R)} :
     Λ₁.IsDJEquiv Λ₂ ↔ ∃ e : (κ → R) ≃ₗ[R] (κ → R), e.toLinearMap.comp Λ₁ = Λ₂ := Iff.rfl
+
 /-- Reflexivity of Davis--Januszkiewicz equivalence. -/
 theorem IsDJEquiv.refl (Λ : (ι → R) →ₗ[R] (κ → R)) : Λ.IsDJEquiv Λ :=
   ⟨LinearEquiv.refl R (κ → R), LinearMap.id_comp Λ⟩
+
 /-- Symmetry of Davis--Januszkiewicz equivalence. -/
 theorem IsDJEquiv.symm {Λ₁ Λ₂ : (ι → R) →ₗ[R] (κ → R)} (h : Λ₁.IsDJEquiv Λ₂) :
     Λ₂.IsDJEquiv Λ₁ := let ⟨e, he⟩ := h; ⟨e.symm, LinearMap.ext fun _ ↦ by simp [← he]⟩
+
 /-- Transitivity of Davis--Januszkiewicz equivalence. -/
 theorem IsDJEquiv.trans {Λ₁ Λ₂ Λ₃ : (ι → R) →ₗ[R] (κ → R)}
     (h₁₂ : Λ₁.IsDJEquiv Λ₂) (h₂₃ : Λ₂.IsDJEquiv Λ₃) : Λ₁.IsDJEquiv Λ₃ :=
   let ⟨e₁, h₁⟩ := h₁₂; let ⟨e₂, h₂⟩ := h₂₃
   ⟨e₁.trans e₂, LinearMap.ext fun _ ↦ by simp [← h₂, ← h₁]⟩
+
 /-- Davis--Januszkiewicz equivalence is an equivalence relation on `(ι → R) →ₗ[R] (κ → R)`. -/
 theorem equivalence_isDJEquiv : Equivalence (IsDJEquiv (ι := ι) (κ := κ) (R := R)) :=
   ⟨IsDJEquiv.refl, IsDJEquiv.symm, IsDJEquiv.trans⟩
+
 /-- D--J equivalent maps have the same unimodular splitting property on any lower set `F`. -/
 theorem IsDJEquiv.isUnimodularlySplit_iff {Λ₁ Λ₂ : (ι → R) →ₗ[R] (κ → R)}
     (h : Λ₁.IsDJEquiv Λ₂) (F : LowerSet (Set ι)) :
@@ -161,9 +171,11 @@ variable {ι : Type*}
 /-- `K` is `n`-toric-colorable if it admits a unimodularly split map `(ι → ℤ) →ₗ[ℤ] (Fin n → ℤ)`. -/
 def IsToricColorable (K : PreAbstractSimplicialComplex ι) (n : ℕ) : Prop :=
   ∃ Λ : (ι → ℤ) →ₗ[ℤ] (Fin n → ℤ), K.IsUnimodularlySplit Λ
+
 /-- Definitional unfolding of `PreAbstractSimplicialComplex.IsToricColorable`. -/
 lemma isToricColorable_def (K : PreAbstractSimplicialComplex ι) (n : ℕ) :
     K.IsToricColorable n = ∃ Λ : (ι → ℤ) →ₗ[ℤ] (Fin n → ℤ), K.IsUnimodularlySplit Λ := rfl
+
 /-- Characterization of `n`-toric colorability via an integral unimodularly split map. -/
 @[grind =] theorem isToricColorable_iff {K : PreAbstractSimplicialComplex ι} {n : ℕ} :
     K.IsToricColorable n ↔ ∃ Λ : (ι → ℤ) →ₗ[ℤ] (Fin n → ℤ), K.IsUnimodularlySplit Λ := Iff.rfl
@@ -171,10 +183,12 @@ lemma isToricColorable_def (K : PreAbstractSimplicialComplex ι) (n : ℕ) :
 /-- `K` is mod-$2$ `n`-colorable if it admits a unimodularly split map into `Fin n → ZMod 2`. -/
 def IsMod2Colorable (K : PreAbstractSimplicialComplex ι) (n : ℕ) : Prop :=
   ∃ Λ : (ι → ZMod 2) →ₗ[ZMod 2] (Fin n → ZMod 2), K.IsUnimodularlySplit Λ
+
 /-- Definitional unfolding of `PreAbstractSimplicialComplex.IsMod2Colorable`. -/
 lemma isMod2Colorable_def (K : PreAbstractSimplicialComplex ι) (n : ℕ) :
     K.IsMod2Colorable n =
       ∃ Λ : (ι → ZMod 2) →ₗ[ZMod 2] (Fin n → ZMod 2), K.IsUnimodularlySplit Λ := rfl
+
 /-- Characterization of mod-$2$ `n`-colorability via a `ZMod 2`-linear unimodularly split map. -/
 @[grind =] theorem isMod2Colorable_iff {K : PreAbstractSimplicialComplex ι} {n : ℕ} :
     K.IsMod2Colorable n ↔
@@ -194,26 +208,32 @@ theorem IsUnimodularlySplit.modTwoReduction [Fintype ι] {κ : Type*} [Finite κ
     {K : PreAbstractSimplicialComplex ι} {Λ : (ι → ℤ) →ₗ[ℤ] (κ → ℤ)}
     (hΛ : K.IsUnimodularlySplit Λ) : K.IsUnimodularlySplit Λ.modTwoReduction :=
   LinearMap.IsUnimodularlySplit.modTwoReduction hΛ
+
 /-- Every finite-vertex `n`-toric-colorable complex is mod-$2$ `n`-colorable. -/
 theorem IsToricColorable.isMod2Colorable [Finite ι] {K : PreAbstractSimplicialComplex ι} {n : ℕ}
     (hK : K.IsToricColorable n) : K.IsMod2Colorable n := by
   cases nonempty_fintype ι; obtain ⟨Λ, hΛ⟩ := hK; exact ⟨Λ.modTwoReduction, hΛ.modTwoReduction⟩
+
 /-- Antitonicity of `n`-toric colorability under subcomplex inclusion `K₁ ≤ K₂`. -/
 theorem IsToricColorable.mono {K₁ K₂ : PreAbstractSimplicialComplex ι} {n : ℕ}
     (hK : K₁ ≤ K₂) (h : K₂.IsToricColorable n) : K₁.IsToricColorable n :=
   let ⟨Λ, hΛ⟩ := h; ⟨Λ, hΛ.mono (faceIdeal_mono hK)⟩
+
 /-- Antitonicity of mod-$2$ `n`-colorability under subcomplex inclusion `K₁ ≤ K₂`. -/
 theorem IsMod2Colorable.mono {K₁ K₂ : PreAbstractSimplicialComplex ι} {n : ℕ}
     (hK : K₁ ≤ K₂) (h : K₂.IsMod2Colorable n) : K₁.IsMod2Colorable n :=
   let ⟨Λ, hΛ⟩ := h; ⟨Λ, hΛ.mono (faceIdeal_mono hK)⟩
+
 /-- Every face of an `n`-toric-colorable complex has cardinality at most `n`. -/
 theorem IsToricColorable.card_le {K : PreAbstractSimplicialComplex ι} {n : ℕ}
     (h : K.IsToricColorable n) {σ : Finset ι} (hσ : σ ∈ K) : σ.card ≤ n :=
   let ⟨_, hΛ⟩ := h; by simpa using hΛ.card_le σ (K.coe_mem_faceIdeal_iff.mpr (Or.inr hσ))
+
 /-- Every face of a mod-$2$ `n`-colorable complex has cardinality at most `n`. -/
 theorem IsMod2Colorable.card_le {K : PreAbstractSimplicialComplex ι} {n : ℕ}
     (h : K.IsMod2Colorable n) {σ : Finset ι} (hσ : σ ∈ K) : σ.card ≤ n :=
   let ⟨_, hΛ⟩ := h; by simpa using hΛ.card_le σ (K.coe_mem_faceIdeal_iff.mpr (Or.inr hσ))
+
 /-- Unimodular splitting on a complex `K` is invariant under D--J equivalence. -/
 theorem isUnimodularlySplit_congr_djEquiv {κ R : Type*} [Semiring R]
     {K : PreAbstractSimplicialComplex ι} {Λ₁ Λ₂ : (ι → R) →ₗ[R] (κ → R)}
@@ -287,6 +307,7 @@ theorem isToricColorable_map_equiv_iff {α β : Type*} [DecidableEq β]
     (K : PreAbstractSimplicialComplex α) (e : α ≃ β) (n : ℕ) :
     (K.map e).IsToricColorable n ↔ K.IsToricColorable n :=
   exists_isUnimodularlySplit_map_equiv_iff (R := ℤ) K e n
+
 /-- Relabeling invariance of mod-$2$ `n`-colorability along a vertex bijection `e : α ≃ β`. -/
 theorem isMod2Colorable_map_equiv_iff {α β : Type*} [DecidableEq β]
     (K : PreAbstractSimplicialComplex α) (e : α ≃ β) (n : ℕ) :
@@ -303,64 +324,84 @@ variable {n p : ℕ} (M : Matrix (Fin n) (Fin p) (ZMod 2))
 
 /-- Standard binary characteristic matrix `[I_n | M]`. -/
 def stdCharMatrix : Matrix (Fin n) (Fin n ⊕ Fin p) (ZMod 2) := Matrix.fromCols 1 M
+
 /-- Definitional unfolding of `Matrix.stdCharMatrix`. -/
 lemma stdCharMatrix_def : stdCharMatrix M = Matrix.fromCols 1 M := rfl
+
 /-- Left identity-block entries of `Matrix.stdCharMatrix M`. -/
 @[simp, grind =] lemma stdCharMatrix_apply_inl (i j : Fin n) :
     stdCharMatrix M i (Sum.inl j) = (1 : Matrix (Fin n) (Fin n) (ZMod 2)) i j := rfl
+
 /-- Right block entries of `Matrix.stdCharMatrix M`. -/
 @[simp, grind =] lemma stdCharMatrix_apply_inr (i : Fin n) (k : Fin p) :
     stdCharMatrix M i (Sum.inr k) = M i k := rfl
+
 /-- Standard binary characteristic linear map induced by `stdCharMatrix M`. -/
 def stdCharMap : ((Fin n ⊕ Fin p) → ZMod 2) →ₗ[ZMod 2] (Fin n → ZMod 2) :=
   (stdCharMatrix M).mulVecLin
+
 /-- Definitional unfolding of `Matrix.stdCharMap`. -/
 lemma stdCharMap_def : stdCharMap M = (stdCharMatrix M).mulVecLin := rfl
+
 /-- Evaluation of `Matrix.stdCharMap M` as matrix-vector multiplication. -/
 lemma stdCharMap_apply (u : Fin n ⊕ Fin p → ZMod 2) :
     stdCharMap M u = (stdCharMatrix M).mulVec u := rfl
+
 /-- `Matrix.stdCharMap M` sends the `x`-th basis vector to the `x`-th column of `[I_n | M]`. -/
 @[simp, grind =] theorem stdCharMap_classicalSingle (x : Fin n ⊕ Fin p) :
     stdCharMap M (Pi.classicalSingle x 1) = (stdCharMatrix M)ᵀ x := by
   ext i; rw [stdCharMap_apply, Matrix.mulVec, dotProduct, transpose_apply, Finset.sum_eq_single x]
     <;> simp_all
+
 /-- Dual characteristic matrix `[M ; I_p]`. -/
 def dualCharMatrix : Matrix (Fin n ⊕ Fin p) (Fin p) (ZMod 2) := Matrix.fromRows M 1
+
 /-- Definitional unfolding of `Matrix.dualCharMatrix`. -/
 lemma dualCharMatrix_def : dualCharMatrix M = Matrix.fromRows M 1 := rfl
+
 /-- Top block entries of `Matrix.dualCharMatrix M`. -/
 @[simp, grind =] lemma dualCharMatrix_apply_inl (i : Fin n) (k : Fin p) :
     dualCharMatrix M (Sum.inl i) k = M i k := rfl
+
 /-- Bottom identity-block entries of `Matrix.dualCharMatrix M`. -/
 @[simp, grind =] lemma dualCharMatrix_apply_inr (k l : Fin p) :
     dualCharMatrix M (Sum.inr k) l = (1 : Matrix (Fin p) (Fin p) (ZMod 2)) k l := rfl
+
 /-- Orthogonality `[I_n | M] * [M ; I_p] = 0` over `ZMod 2`. -/
 @[simp] theorem stdCharMatrix_mul_dualCharMatrix : stdCharMatrix M * dualCharMatrix M = 0 := by
   rw [stdCharMatrix_def, dualCharMatrix_def, Matrix.fromCols_mul_fromRows, Matrix.one_mul,
     Matrix.mul_one]
   ext i k; simp only [Matrix.add_apply, Matrix.zero_apply]
   have h2 : (2 : ZMod 2) = 0 := rfl; rw [← two_mul, h2, zero_mul]
+
 /-- Binary vector matroid of columns of `[I_n | M]` on `Fin n ⊕ Fin p`. -/
 def charBinaryMatroid : Matroid (Fin n ⊕ Fin p) :=
   Matroid.vectorMatroid (ZMod 2) (fun j ↦ (stdCharMatrix M)ᵀ j) Set.univ
+
 /-- Definitional unfolding of `Matrix.charBinaryMatroid`. -/
 lemma charBinaryMatroid_def : charBinaryMatroid M =
     Matroid.vectorMatroid (ZMod 2) (fun j ↦ (stdCharMatrix M)ᵀ j) Set.univ := rfl
+
 /-- The ground set of `Matrix.charBinaryMatroid M` is `Set.univ`. -/
 @[simp, grind =] lemma charBinaryMatroid_ground : (charBinaryMatroid M).E = Set.univ := rfl
+
 /-- Independence in `charBinaryMatroid M` is linear independence of the indexed columns. -/
 @[simp, grind =] lemma charBinaryMatroid_indep_iff {I : Set (Fin n ⊕ Fin p)} :
     (charBinaryMatroid M).Indep I ↔
       LinearIndependent (ZMod 2) (fun x : I ↦ (stdCharMatrix M)ᵀ x.1) := by
   rw [charBinaryMatroid_def, Matroid.vectorMatroid_indep_iff, and_iff_right (Set.subset_univ I)]
+
 /-- Binary vector matroid of rows of `[M ; I_p]` on `Fin n ⊕ Fin p`. -/
 def dualBinaryMatroid : Matroid (Fin n ⊕ Fin p) :=
   Matroid.vectorMatroid (ZMod 2) (fun j ↦ dualCharMatrix M j) Set.univ
+
 /-- Definitional unfolding of `Matrix.dualBinaryMatroid`. -/
 lemma dualBinaryMatroid_def : dualBinaryMatroid M =
     Matroid.vectorMatroid (ZMod 2) (fun j ↦ dualCharMatrix M j) Set.univ := rfl
+
 /-- The ground set of `Matrix.dualBinaryMatroid M` is `Set.univ`. -/
 @[simp, grind =] lemma dualBinaryMatroid_ground : (dualBinaryMatroid M).E = Set.univ := rfl
+
 /-- Independence in `dualBinaryMatroid M` is linear independence of the indexed rows. -/
 @[simp, grind =] lemma dualBinaryMatroid_indep_iff {I : Set (Fin n ⊕ Fin p)} :
     (dualBinaryMatroid M).Indep I ↔
@@ -507,6 +548,7 @@ theorem isUnimodularlySplit_stdCharMap_iff_indep_char {n p : ℕ}
       fun hmem ↦ by
         simpa [Matrix.stdCharMap_classicalSingle] using
           (Matrix.charBinaryMatroid_indep_iff M).mp (h σ hmem)⟩
+
 /-- **Linear Matroid Characterization of Binary Characteristic Maps**: `K` is unimodularly split
 by `Matrix.stdCharMap M` iff every face is independent in `(Matrix.dualBinaryMatroid M)✶`. -/
 theorem isUnimodularlySplit_stdCharMap_iff_indep_dual {n p : ℕ}
@@ -525,12 +567,15 @@ variable {n p : ℕ}
 /-- `M` is an *injective dual characteristic matrix* (IDCM) if `dualCharMatrix M` is injective. -/
 def IsIDCMMatrix (M : Matrix (Fin n) (Fin p) (ZMod 2)) : Prop :=
   Function.Injective (dualCharMatrix M)
+
 /-- Definitional unfolding of `Matrix.IsIDCMMatrix`. -/
 lemma isIDCMMatrix_def (M : Matrix (Fin n) (Fin p) (ZMod 2)) :
     IsIDCMMatrix M = Function.Injective (dualCharMatrix M) := rfl
+
 /-- Characterization of `Matrix.IsIDCMMatrix M` as injectivity of `Matrix.dualCharMatrix M`. -/
 @[grind =] theorem isIDCMMatrix_iff {M : Matrix (Fin n) (Fin p) (ZMod 2)} :
     IsIDCMMatrix M ↔ Function.Injective (dualCharMatrix M) := Iff.rfl
+
 /-- Row-level characterization of `Matrix.IsIDCMMatrix`. -/
 theorem isIDCMMatrix_iff_rows {M : Matrix (Fin n) (Fin p) (ZMod 2)} :
     IsIDCMMatrix M ↔ Function.Injective M ∧
@@ -542,28 +587,36 @@ theorem isIDCMMatrix_iff_rows {M : Matrix (Fin n) (Fin p) (ZMod 2)} :
   · exact False.elim (hdisj i₁ k₂ hxy)
   · exact False.elim (hdisj i₂ k₁ hxy.symm)
   · refine congrArg Sum.inr ?_; by_contra hne; have h1 := congrFun hxy k₁; simp [Ne.symm hne] at h1
+
 /-- `M` is a *nonzero IDCM matrix* if it is IDCM and has no zero row. -/
 def IsNonzeroIDCMMatrix (M : Matrix (Fin n) (Fin p) (ZMod 2)) : Prop :=
   Function.Injective (dualCharMatrix M) ∧ ∀ i : Fin n, M i ≠ 0
+
 /-- Definitional unfolding of `Matrix.IsNonzeroIDCMMatrix`. -/
 lemma isNonzeroIDCMMatrix_def (M : Matrix (Fin n) (Fin p) (ZMod 2)) :
     IsNonzeroIDCMMatrix M = (Function.Injective (dualCharMatrix M) ∧ ∀ i : Fin n, M i ≠ 0) := rfl
+
 /-- Characterization of `IsNonzeroIDCMMatrix M` as `IsIDCMMatrix M` with no zero row. -/
 @[grind =] theorem isNonzeroIDCMMatrix_iff {M : Matrix (Fin n) (Fin p) (ZMod 2)} :
     IsNonzeroIDCMMatrix M ↔ IsIDCMMatrix M ∧ ∀ i : Fin n, M i ≠ 0 := Iff.rfl
+
 /-- Every nonzero IDCM matrix is an IDCM matrix. -/
 theorem IsNonzeroIDCMMatrix.isIDCMMatrix {M : Matrix (Fin n) (Fin p) (ZMod 2)}
     (h : IsNonzeroIDCMMatrix M) : IsIDCMMatrix M := h.1
+
 /-- $\mathfrak{S}_n \times \mathfrak{S}_p$-action permuting rows and columns of `M`. -/
 def idcmPermAct (s : Equiv.Perm (Fin n)) (t : Equiv.Perm (Fin p))
     (M : Matrix (Fin n) (Fin p) (ZMod 2)) : Matrix (Fin n) (Fin p) (ZMod 2) := M.submatrix s t
+
 /-- Definitional unfolding of `Matrix.idcmPermAct`. -/
 lemma idcmPermAct_def (s : Equiv.Perm (Fin n)) (t : Equiv.Perm (Fin p))
     (M : Matrix (Fin n) (Fin p) (ZMod 2)) : idcmPermAct s t M = M.submatrix s t := rfl
+
 /-- Entrywise evaluation of `Matrix.idcmPermAct`. -/
 @[simp, grind =] lemma idcmPermAct_apply (s : Equiv.Perm (Fin n)) (t : Equiv.Perm (Fin p))
     (M : Matrix (Fin n) (Fin p) (ZMod 2)) (i : Fin n) (k : Fin p) :
     idcmPermAct s t M i k = M (s i) (t k) := rfl
+
 /-- The identity pair `(1, 1)` acts trivially under `Matrix.idcmPermAct`. -/
 @[simp] lemma idcmPermAct_one_one (M : Matrix (Fin n) (Fin p) (ZMod 2)) :
     idcmPermAct 1 1 M = M := rfl
@@ -579,15 +632,18 @@ theorem isIDCMMatrix_idcmPermAct_iff : IsIDCMMatrix (idcmPermAct s t M) ↔ IsID
                             exact congrFun hxy (t k))),
     fun h x y hxy ↦ (Equiv.sumCongr s t).injective (h (funext fun k ↦ by
       have hk := congrFun hxy (t.symm k); rw [hrow, hrow] at hk; simpa using hk))⟩
+
 /-- The $\mathfrak{S}_n \times \mathfrak{S}_p$-action `idcmPermAct` preserves `IsIDCMMatrix`. -/
 theorem IsIDCMMatrix.idcmPermAct {M : Matrix (Fin n) (Fin p) (ZMod 2)} (h : IsIDCMMatrix M) :
     IsIDCMMatrix (idcmPermAct s t M) := (isIDCMMatrix_idcmPermAct_iff s t M).mpr h
+
 /-- `Matrix.idcmPermAct` preserves `IsNonzeroIDCMMatrix` in both directions. -/
 theorem isNonzeroIDCMMatrix_idcmPermAct_iff :
     IsNonzeroIDCMMatrix (idcmPermAct s t M) ↔ IsNonzeroIDCMMatrix M := by
   rw [isNonzeroIDCMMatrix_iff, isNonzeroIDCMMatrix_iff, isIDCMMatrix_idcmPermAct_iff]
   exact and_congr_right fun _ ↦ ⟨fun h i h0 ↦ h (s.symm i) (by ext k; simp [h0]),
     fun h i h0 ↦ h (s i) (by ext k; simpa using congrFun h0 (t.symm k))⟩
+
 /-- The $\mathfrak{S}_n \times \mathfrak{S}_p$-action preserves `IsNonzeroIDCMMatrix`. -/
 theorem IsNonzeroIDCMMatrix.idcmPermAct {M : Matrix (Fin n) (Fin p) (ZMod 2)}
     (h : IsNonzeroIDCMMatrix M) : IsNonzeroIDCMMatrix (idcmPermAct s t M) :=
@@ -620,14 +676,17 @@ def charBinaryMatroidIdcmPermActIso :
         simp [e]
     rw [← linearIndependent_equiv eI, hfun]
     exact (LinearMap.linearIndependent_iff φ.toLinearMap (LinearEquiv.ker φ)).symm
+
 /-- Underlying vertex bijection of `Matrix.charBinaryMatroidIdcmPermActIso`. -/
 @[grind =] lemma charBinaryMatroidIdcmPermActIso_toEquiv_val (x : (charBinaryMatroid M).E) :
     ((charBinaryMatroidIdcmPermActIso s t M).toEquiv x).1 = Equiv.sumCongr s.symm t.symm x.1 := rfl
+
 /-- Matrices in the same $\mathfrak{S}_n \times \mathfrak{S}_p$-orbit induce isomorphic binary
 characteristic matroids. -/
 theorem charBinaryMatroid_idcmPermAct_iso :
     Nonempty ((charBinaryMatroid M).Iso (charBinaryMatroid (idcmPermAct s t M))) :=
   ⟨charBinaryMatroidIdcmPermActIso s t M⟩
+
 /-- Matrices in the same $\mathfrak{S}_n \times \mathfrak{S}_p$-orbit induce isomorphic dual
 binary matroids. -/
 theorem dualBinaryMatroid_idcmPermAct_iso :
@@ -651,12 +710,15 @@ def sumCharMap : (α ⊕ β → R) →ₗ[R] (κ₁ ⊕ κ₂ → R) where
     ext (j | j) <;> [exact congrFun (map_add Λ₁ _ _) j; exact congrFun (map_add Λ₂ _ _) j]
   map_smul' c _ := by
     ext (j | j) <;> [exact congrFun (map_smul Λ₁ c _) j; exact congrFun (map_smul Λ₂ c _) j]
+
 /-- Definitional unfolding of `LinearMap.sumCharMap`. -/
 lemma sumCharMap_def (u : α ⊕ β → R) :
     sumCharMap Λ₁ Λ₂ u = Sum.elim (Λ₁ (u ∘ Sum.inl)) (Λ₂ (u ∘ Sum.inr)) := rfl
+
 /-- Left-summand coordinate evaluation of `LinearMap.sumCharMap`. -/
 @[simp, grind =] lemma sumCharMap_apply_inl (u : α ⊕ β → R) (j : κ₁) :
     sumCharMap Λ₁ Λ₂ u (Sum.inl j) = Λ₁ (u ∘ Sum.inl) j := rfl
+
 /-- Right-summand coordinate evaluation of `LinearMap.sumCharMap`. -/
 @[simp, grind =] lemma sumCharMap_apply_inr (u : α ⊕ β → R) (j : κ₂) :
     sumCharMap Λ₁ Λ₂ u (Sum.inr j) = Λ₂ (u ∘ Sum.inr) j := rfl
@@ -670,13 +732,16 @@ variable {ι κ R : Type*} [CommRing R] (Λ : (ι → R) →ₗ[R] (κ → R)) (
 noncomputable def linkProjCharMap : (ι → R) →ₗ[R] LinearMap.ker φ :=
   (LinearMap.id - LinearMap.smulRight φ (Λ (Pi.classicalSingle v 1))).codRestrict
     (LinearMap.ker φ) (fun y ↦ by rw [LinearMap.mem_ker]; simp [map_sub, map_smul, hφ]) |>.comp Λ
+
 /-- Definitional unfolding of `LinearMap.linkProjCharMap` in the ambient codomain. -/
 lemma linkProjCharMap_def (u : ι → R) :
     (linkProjCharMap Λ v φ hφ u).1 = Λ u - φ (Λ u) • Λ (Pi.classicalSingle v 1) := rfl
+
 /-- Coercion of `LinearMap.linkProjCharMap Λ v φ hφ u` into `κ → R`. -/
 @[simp, grind =] lemma coe_linkProjCharMap_apply (u : ι → R) :
     ((linkProjCharMap Λ v φ hφ u : LinearMap.ker φ) : κ → R) =
       Λ u - φ (Λ u) • Λ (Pi.classicalSingle v 1) := rfl
+
 /-- `LinearMap.linkProjCharMap` annihilates the distinguished basis vector `e_v`. -/
 @[simp] lemma linkProjCharMap_classicalSingle_self :
     linkProjCharMap Λ v φ hφ (Pi.classicalSingle v 1) = 0 := by
@@ -702,18 +767,22 @@ noncomputable def wedgeCharMap : (Option ι → R) →ₗ[R] (Fin (m + 2) → R)
       (fun j ↦ congrFun (map_smul Λ₁ c _) j.succ)) k
     exact congrFun ((congrArg Λ₂ (funext fun i ↦ by by_cases h : i = v <;> simp [h])).trans
       (map_smul Λ₂ c _)) 0
+
 /-- Definitional unfolding of `LinearMap.wedgeCharMap`. -/
 lemma wedgeCharMap_def (u : Option ι → R) :
     wedgeCharMap v Λ₁ Λ₂ u = Fin.cons (Λ₁ (fun i ↦ u (some i)) 0)
       (Fin.cons (Λ₂ (fun i ↦ @ite _ (i = v) (Classical.propDecidable _) (u none) (u (some i))) 0)
         (fun j : Fin m ↦ Λ₁ (fun i ↦ u (some i)) j.succ)) := rfl
+
 /-- Coordinate `0` of `LinearMap.wedgeCharMap v Λ₁ Λ₂`. -/
 @[simp, grind =] lemma wedgeCharMap_apply_zero (u : Option ι → R) :
     wedgeCharMap v Λ₁ Λ₂ u 0 = Λ₁ (fun i ↦ u (some i)) 0 := rfl
+
 /-- Coordinate `1` of `LinearMap.wedgeCharMap v Λ₁ Λ₂`. -/
 @[simp, grind =] lemma wedgeCharMap_apply_one (u : Option ι → R) :
     wedgeCharMap v Λ₁ Λ₂ u 1 =
       Λ₂ (fun i ↦ @ite _ (i = v) (Classical.propDecidable _) (u none) (u (some i))) 0 := rfl
+
 /-- Higher coordinates `j + 2` of `LinearMap.wedgeCharMap v Λ₁ Λ₂`. -/
 @[simp, grind =] lemma wedgeCharMap_apply_succ_succ (u : Option ι → R) (j : Fin m) :
     wedgeCharMap v Λ₁ Λ₂ u j.succ.succ = Λ₁ (fun i ↦ u (some i)) j.succ := rfl
@@ -721,6 +790,7 @@ lemma wedgeCharMap_def (u : Option ι → R) :
 /-- Canonical self-wedge characteristic map `λ ∧_v λ` on `Option ι → R`. -/
 noncomputable def canonicalWedgeCharMap (Λ : (ι → R) →ₗ[R] (Fin (m + 1) → R)) :
     (Option ι → R) →ₗ[R] (Fin (m + 2) → R) := wedgeCharMap v Λ Λ
+
 /-- Definitional unfolding of `LinearMap.canonicalWedgeCharMap`. -/
 @[simp, grind =] lemma canonicalWedgeCharMap_def (Λ : (ι → R) →ₗ[R] (Fin (m + 1) → R)) :
     canonicalWedgeCharMap v Λ = wedgeCharMap v Λ Λ := rfl
@@ -788,6 +858,7 @@ theorem IsToricColorable.join {α β : Type*} {K : PreAbstractSimplicialComplex 
     {L : PreAbstractSimplicialComplex β} {n₁ n₂ : ℕ}
     (hK : K.IsToricColorable n₁) (hL : L.IsToricColorable n₂) :
     (K.join L).IsToricColorable (n₁ + n₂) := exists_isUnimodularlySplit_join hK hL
+
 /-- Mod-$2$ colorability is subadditive under simplicial joins. -/
 theorem IsMod2Colorable.join {α β : Type*} {K : PreAbstractSimplicialComplex α}
     {L : PreAbstractSimplicialComplex β} {n₁ n₂ : ℕ}
@@ -880,6 +951,7 @@ theorem IsToricColorable.link_singleton {ι : Type*} [DecidableEq ι]
     (hv : ({v} : Finset ι) ∈ K) (hK : K.IsToricColorable (n + 1)) :
     (K.link {v}).IsToricColorable n :=
   let ⟨_, hΛ⟩ := hK; exists_isUnimodularlySplit_link_singleton hΛ hv
+
 /-- If `{v} ∈ K` and `K` is mod-$2$ `(n + 1)`-colorable, then `K.link {v}` is mod-$2$
 `n`-colorable. -/
 theorem IsMod2Colorable.link_singleton {ι : Type*} [DecidableEq ι]
@@ -1046,18 +1118,21 @@ def IsOptimalPartition (K : PreAbstractSimplicialComplex ι) (Λ : (ι → ℤ) 
   (P : Set (Finset ι)).PairwiseDisjoint id ∧ (∀ σ ∈ P, K.IsMinimalNonFace σ) ∧
   (∀ v, ({v} : Finset ι) ∈ K → ∃ σ ∈ P, v ∈ σ) ∧ (∀ σ ∈ P, ∀ v ∈ σ, ({v} : Finset ι) ∈ K) ∧
   ∀ σ ∈ P, ∑ i ∈ σ, Λ (Pi.classicalSingle i 1) = 0
+
 /-- Definitional unfolding of `PreAbstractSimplicialComplex.IsOptimalPartition`. -/
 lemma isOptimalPartition_def (K : PreAbstractSimplicialComplex ι) (Λ : (ι → ℤ) →ₗ[ℤ] (κ → ℤ))
     (P : Finset (Finset ι)) : K.IsOptimalPartition Λ P =
       ((P : Set (Finset ι)).PairwiseDisjoint id ∧ (∀ σ ∈ P, K.IsMinimalNonFace σ) ∧
        (∀ v, ({v} : Finset ι) ∈ K → ∃ σ ∈ P, v ∈ σ) ∧ (∀ σ ∈ P, ∀ v ∈ σ, ({v} : Finset ι) ∈ K) ∧
        ∀ σ ∈ P, ∑ i ∈ σ, Λ (Pi.classicalSingle i 1) = 0) := rfl
+
 /-- Characterization of `PreAbstractSimplicialComplex.IsOptimalPartition`. -/
 @[grind =] theorem isOptimalPartition_iff {K : PreAbstractSimplicialComplex ι}
     {Λ : (ι → ℤ) →ₗ[ℤ] (κ → ℤ)} {P : Finset (Finset ι)} : K.IsOptimalPartition Λ P ↔
       (P : Set (Finset ι)).PairwiseDisjoint id ∧ (∀ σ ∈ P, K.IsMinimalNonFace σ) ∧
       (∀ v, ({v} : Finset ι) ∈ K → ∃ σ ∈ P, v ∈ σ) ∧ (∀ σ ∈ P, ∀ v ∈ σ, ({v} : Finset ι) ∈ K) ∧
       ∀ σ ∈ P, ∑ i ∈ σ, Λ (Pi.classicalSingle i 1) = 0 := Iff.rfl
+
 /-- A *weakly optimal partition* for `(K, Λ)` over `ZMod 2` partitions the vertices of `K` into
 minimal non-faces on which the columns of `Λ` sum to `0` mod $2$. -/
 def IsWeaklyOptimalPartition (K : PreAbstractSimplicialComplex ι)
@@ -1065,6 +1140,7 @@ def IsWeaklyOptimalPartition (K : PreAbstractSimplicialComplex ι)
   (P : Set (Finset ι)).PairwiseDisjoint id ∧ (∀ σ ∈ P, K.IsMinimalNonFace σ) ∧
   (∀ v, ({v} : Finset ι) ∈ K → ∃ σ ∈ P, v ∈ σ) ∧ (∀ σ ∈ P, ∀ v ∈ σ, ({v} : Finset ι) ∈ K) ∧
   ∀ σ ∈ P, ∑ i ∈ σ, Λ (Pi.classicalSingle i 1) = 0
+
 /-- Definitional unfolding of `PreAbstractSimplicialComplex.IsWeaklyOptimalPartition`. -/
 lemma isWeaklyOptimalPartition_def (K : PreAbstractSimplicialComplex ι)
     (Λ : (ι → ZMod 2) →ₗ[ZMod 2] (κ → ZMod 2)) (P : Finset (Finset ι)) :
@@ -1072,6 +1148,7 @@ lemma isWeaklyOptimalPartition_def (K : PreAbstractSimplicialComplex ι)
       ((P : Set (Finset ι)).PairwiseDisjoint id ∧ (∀ σ ∈ P, K.IsMinimalNonFace σ) ∧
        (∀ v, ({v} : Finset ι) ∈ K → ∃ σ ∈ P, v ∈ σ) ∧ (∀ σ ∈ P, ∀ v ∈ σ, ({v} : Finset ι) ∈ K) ∧
        ∀ σ ∈ P, ∑ i ∈ σ, Λ (Pi.classicalSingle i 1) = 0) := rfl
+
 /-- Characterization of `PreAbstractSimplicialComplex.IsWeaklyOptimalPartition`. -/
 @[grind =] theorem isWeaklyOptimalPartition_iff {K : PreAbstractSimplicialComplex ι}
     {Λ : (ι → ZMod 2) →ₗ[ZMod 2] (κ → ZMod 2)} {P : Finset (Finset ι)} :
@@ -1079,6 +1156,7 @@ lemma isWeaklyOptimalPartition_def (K : PreAbstractSimplicialComplex ι)
       (P : Set (Finset ι)).PairwiseDisjoint id ∧ (∀ σ ∈ P, K.IsMinimalNonFace σ) ∧
       (∀ v, ({v} : Finset ι) ∈ K → ∃ σ ∈ P, v ∈ σ) ∧ (∀ σ ∈ P, ∀ v ∈ σ, ({v} : Finset ι) ∈ K) ∧
       ∀ σ ∈ P, ∑ i ∈ σ, Λ (Pi.classicalSingle i 1) = 0 := Iff.rfl
+
 /-- Every optimal partition for `Λ` yields a weakly optimal partition for `Λ.modTwoReduction`. -/
 theorem IsOptimalPartition.isWeaklyOptimalPartition [Fintype ι]
     {K : PreAbstractSimplicialComplex ι} {Λ : (ι → ℤ) →ₗ[ℤ] (κ → ℤ)} {P : Finset (Finset ι)}
@@ -1097,12 +1175,14 @@ private lemma sum_comp_equiv_eq_zero_iff {ι κ R : Type*} [Semiring R]
   have hsum : ∑ i ∈ σ, (e.toLinearMap.comp Λ) (Pi.classicalSingle i 1) =
       e (∑ i ∈ σ, Λ (Pi.classicalSingle i 1)) := by rw [map_sum]; rfl
   rw [hsum, map_eq_zero_iff e e.injective]
+
 /-- D--J equivalent integral characteristic maps have the exact same optimal partitions. -/
 theorem IsDJEquiv.isOptimalPartition_iff {ι κ : Type*} {Λ₁ Λ₂ : (ι → ℤ) →ₗ[ℤ] (κ → ℤ)}
     (h : Λ₁.IsDJEquiv Λ₂) (K : PreAbstractSimplicialComplex ι) (P : Finset (Finset ι)) :
     K.IsOptimalPartition Λ₁ P ↔ K.IsOptimalPartition Λ₂ P :=
   let ⟨e, he⟩ := h; he ▸ and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
     and_congr_right fun _ ↦ forall₂_congr fun σ _ ↦ (sum_comp_equiv_eq_zero_iff e Λ₁ σ).symm
+
 /-- D--J equivalent mod-$2$ characteristic maps have the exact same weakly optimal partitions. -/
 theorem IsDJEquiv.isWeaklyOptimalPartition_iff {ι κ : Type*}
     {Λ₁ Λ₂ : (ι → ZMod 2) →ₗ[ZMod 2] (κ → ZMod 2)} (h : Λ₁.IsDJEquiv Λ₂)
@@ -1120,10 +1200,12 @@ section DCMWitnesses
 `IsNonzeroIDCMMatrix` on nontrivial `Fin` types. -/
 def idcmWitnessMatrix : Matrix (Fin 2) (Fin 3) (ZMod 2) :=
   Matrix.of fun i k ↦ if i = 0 then (if k = 2 then 0 else 1) else (if k = 0 then 0 else 1)
+
 /-- Entrywise evaluation of `Matrix.idcmWitnessMatrix`. -/
 @[simp, grind =] lemma idcmWitnessMatrix_def (i : Fin 2) (k : Fin 3) :
     idcmWitnessMatrix i k =
       if i = 0 then (if k = 2 then 0 else 1) else (if k = 0 then 0 else 1) := rfl
+
 /-- `Matrix.idcmWitnessMatrix` is a concrete nonzero IDCM matrix over `ZMod 2`. -/
 theorem isNonzeroIDCMMatrix_idcmWitnessMatrix : IsNonzeroIDCMMatrix idcmWitnessMatrix := by
   rw [isNonzeroIDCMMatrix_iff, isIDCMMatrix_iff_rows]
@@ -1134,21 +1216,26 @@ theorem isNonzeroIDCMMatrix_idcmWitnessMatrix : IsNonzeroIDCMMatrix idcmWitnessM
             | exact absurd (congrFun h 2) (by decide)
   · fin_cases i <;>
       first | exact absurd (congrFun h 0) (by decide) | exact absurd (congrFun h 1) (by decide)
+
 /-- Non-vacuity witness: there exists a `2 × 3` IDCM matrix over `ZMod 2`. -/
 theorem exists_isIDCMMatrix_fin_two_three :
     ∃ M : Matrix (Fin 2) (Fin 3) (ZMod 2), IsIDCMMatrix M :=
   ⟨idcmWitnessMatrix, isNonzeroIDCMMatrix_idcmWitnessMatrix.isIDCMMatrix⟩
+
 /-- Negative witness: the `2 × 2` identity matrix over `ZMod 2` is not an IDCM matrix. -/
 theorem not_isIDCMMatrix_one_fin_two : ¬ IsIDCMMatrix (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)) :=
   fun hinj ↦ Sum.inl_ne_inr (hinj (show dualCharMatrix (1 : Matrix (Fin 2) (Fin 2) (ZMod 2))
     (Sum.inl 0) = dualCharMatrix (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)) (Sum.inr 0) by ext k; rfl))
+
 /-- Concrete `2 × 2` matrix with rows `(1, 1)` and `(0, 0)`, witnessing `IsIDCMMatrix` without
 `IsNonzeroIDCMMatrix`. -/
 def zeroRowIdcmWitnessMatrix : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
   Matrix.of fun i _ ↦ if i = 0 then 1 else 0
+
 /-- Entrywise evaluation of `Matrix.zeroRowIdcmWitnessMatrix`. -/
 @[simp, grind =] lemma zeroRowIdcmWitnessMatrix_def (i j : Fin 2) :
     zeroRowIdcmWitnessMatrix i j = if i = 0 then 1 else 0 := rfl
+
 /-- `zeroRowIdcmWitnessMatrix` separates `IsIDCMMatrix` from `IsNonzeroIDCMMatrix`. -/
 theorem isIDCMMatrix_and_not_isNonzeroIDCMMatrix_zeroRowIdcmWitnessMatrix :
     IsIDCMMatrix zeroRowIdcmWitnessMatrix ∧ ¬ IsNonzeroIDCMMatrix zeroRowIdcmWitnessMatrix := by
@@ -1157,6 +1244,7 @@ theorem isIDCMMatrix_and_not_isNonzeroIDCMMatrix_zeroRowIdcmWitnessMatrix :
   · fin_cases i₁ <;> fin_cases i₂ <;> first | rfl | exact absurd (congrFun h 0) (by decide)
   · fin_cases i <;> fin_cases k <;>
       first | exact absurd (congrFun h 0) (by decide) | exact absurd (congrFun h 1) (by decide)
+
 /-- Concrete entry evaluations of `stdCharMatrix` and `dualCharMatrix` on `idcmWitnessMatrix`. -/
 theorem stdCharMatrix_and_dualCharMatrix_witness :
     stdCharMatrix idcmWitnessMatrix 0 (Sum.inr 0) = 1 ∧
@@ -1173,10 +1261,12 @@ open TopologicalSpace (cp2StdCharMap)
 theorem isToricColorable_simplexBoundaryUniv_fin_three :
     IsToricColorable (simplexBoundaryUniv (Fin 3)).toPreAbstractSimplicialComplex 2 :=
   ⟨cp2StdCharMap, TopologicalSpace.isUnimodularlySplit_cp2StdCharMap⟩
+
 /-- Positive witness: the boundary of the `2`-simplex on `Fin 3` is mod-$2$ `2`-colorable. -/
 theorem isMod2Colorable_simplexBoundaryUniv_fin_three :
     IsMod2Colorable (simplexBoundaryUniv (Fin 3)).toPreAbstractSimplicialComplex 2 :=
   isToricColorable_simplexBoundaryUniv_fin_three.isMod2Colorable
+
 /-- Negative witness: the boundary of the `2`-simplex on `Fin 3` is not mod-$2$ `1`-colorable. -/
 theorem not_isMod2Colorable_simplexBoundaryUniv_fin_three_one :
     ¬ IsMod2Colorable (simplexBoundaryUniv (Fin 3)).toPreAbstractSimplicialComplex 1 := by
@@ -1188,10 +1278,12 @@ theorem not_isMod2Colorable_simplexBoundaryUniv_fin_three_one :
     refine ⟨by simp, Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ _, fun hu ↦ ?_⟩⟩
     have h2 : (2 : Fin 3) ∈ ({0, 1} : Finset (Fin 3)) := hu.symm ▸ Finset.mem_univ 2; simp at h2
   have hle := h.card_le hmem; simp at hle
+
 /-- Negative witness: the boundary of the `2`-simplex on `Fin 3` is not `1`-toric-colorable. -/
 theorem not_isToricColorable_simplexBoundaryUniv_fin_three_one :
     ¬ IsToricColorable (simplexBoundaryUniv (Fin 3)).toPreAbstractSimplicialComplex 1 :=
   fun h ↦ not_isMod2Colorable_simplexBoundaryUniv_fin_three_one h.isMod2Colorable
+
 /-- Positive witness: `{Finset.univ}` is an optimal partition for the standard $\mathbb{C}P^2$
 characteristic map on the `2`-simplex boundary. -/
 theorem isOptimalPartition_cp2StdCharMap_univ :
@@ -1206,12 +1298,14 @@ theorem isOptimalPartition_cp2StdCharMap_univ :
   · rw [Finset.mem_singleton.mp hσ]; ext j
     rw [Finset.sum_apply, Fin.sum_univ_three, Pi.zero_apply]
     fin_cases j <;> simp [Pi.classicalSingle_eq_single]
+
 /-- Positive witness: `{Finset.univ}` is a weakly optimal partition for the mod-$2$ reduction of
 `cp2StdCharMap` on the `2`-simplex boundary. -/
 theorem isWeaklyOptimalPartition_cp2StdCharMap_modTwo_univ :
     IsWeaklyOptimalPartition (simplexBoundaryUniv (Fin 3)).toPreAbstractSimplicialComplex
       cp2StdCharMap.modTwoReduction {Finset.univ} :=
   isOptimalPartition_cp2StdCharMap_univ.isWeaklyOptimalPartition
+
 /-- Negative witness: the empty family is not an optimal partition for `cp2StdCharMap` on the
 `2`-simplex boundary. -/
 theorem not_isOptimalPartition_cp2StdCharMap_empty :
@@ -1219,6 +1313,7 @@ theorem not_isOptimalPartition_cp2StdCharMap_empty :
       cp2StdCharMap ∅ :=
   fun h ↦ let ⟨σ, hσ, _⟩ := h.2.2.1 0 ((simplexBoundaryUniv (Fin 3)).singleton_mem 0)
     Finset.notMem_empty σ hσ
+
 /-- Negative witness: the empty family is not a weakly optimal partition for the mod-$2$
 reduction of `cp2StdCharMap` on the `2`-simplex boundary. -/
 theorem not_isWeaklyOptimalPartition_cp2StdCharMap_modTwo_empty :
@@ -1226,6 +1321,7 @@ theorem not_isWeaklyOptimalPartition_cp2StdCharMap_modTwo_empty :
       cp2StdCharMap.modTwoReduction ∅ :=
   fun h ↦ let ⟨σ, hσ, _⟩ := h.2.2.1 0 ((simplexBoundaryUniv (Fin 3)).singleton_mem 0)
     Finset.notMem_empty σ hσ
+
 /-- Negative witness: the zero map is not D--J equivalent to `cp2StdCharMap`. -/
 theorem not_isDJEquiv_zero_cp2StdCharMap :
     ¬ LinearMap.IsDJEquiv (0 : (Fin 3 → ℤ) →ₗ[ℤ] (Fin 2 → ℤ)) cp2StdCharMap := by

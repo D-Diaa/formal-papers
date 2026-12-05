@@ -28,14 +28,20 @@ namespace PaperLib.EuclideanGeometry
 open scoped Real InnerProductSpace
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private lemma r2_ext {x y : R2} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
   ext i; fin_cases i <;> assumption
+
 private lemma r2_inner (u v : R2) : inner ℝ u v = u 0 * v 0 + u 1 * v 1 := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]; simp [dotProduct, Fin.sum_univ_two, mul_comm]
+
 private lemma r2_norm_sq (u : R2) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, r2_inner]; ring
+
 private def mkR2 (x y : ℝ) : R2 := WithLp.toLp 2 ![x, y]
+
 @[simp] private lemma mkR2_zero (x y : ℝ) : mkR2 x y 0 = x := rfl
+
 @[simp] private lemma mkR2_one (x y : ℝ) : mkR2 x y 1 = y := rfl
 
 private lemma affineIndependent_triple_of_det_ne_zero {p q r : R2}

@@ -664,12 +664,16 @@ lemma explicitMidpointTableau_def : explicitMidpointTableau =
 
 @[simp, grind =] lemma explicitMidpointTableau_matrix_one_zero :
     explicitMidpointTableau.matrix 1 0 = 1 / 2 := rfl
+
 @[simp, grind =] lemma explicitMidpointTableau_weights_zero :
     explicitMidpointTableau.weights 0 = 0 := rfl
+
 @[simp, grind =] lemma explicitMidpointTableau_weights_one :
     explicitMidpointTableau.weights 1 = 1 := rfl
+
 @[simp, grind =] lemma explicitMidpointTableau_nodes_zero :
     explicitMidpointTableau.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma explicitMidpointTableau_nodes_one :
     explicitMidpointTableau.nodes 1 = 1 / 2 := rfl
 
@@ -708,14 +712,23 @@ lemma heunRK3Tableau_def : heunRK3Tableau =
 
 @[simp, grind =] lemma heunRK3Tableau_matrix_of_le {i j : Fin 3} (hij : i ≤ j) :
     heunRK3Tableau.matrix i j = 0 := by fin_cases i <;> fin_cases j <;> simp_all [heunRK3Tableau]
+
 @[simp, grind =] lemma heunRK3Tableau_matrix_one_zero : heunRK3Tableau.matrix 1 0 = 1 / 3 := rfl
+
 @[simp, grind =] lemma heunRK3Tableau_matrix_two_zero : heunRK3Tableau.matrix 2 0 = 0 := rfl
+
 @[simp, grind =] lemma heunRK3Tableau_matrix_two_one : heunRK3Tableau.matrix 2 1 = 2 / 3 := rfl
+
 @[simp, grind =] lemma heunRK3Tableau_weights_zero : heunRK3Tableau.weights 0 = 1 / 4 := rfl
+
 @[simp, grind =] lemma heunRK3Tableau_weights_one : heunRK3Tableau.weights 1 = 0 := rfl
+
 @[simp, grind =] lemma heunRK3Tableau_weights_two : heunRK3Tableau.weights 2 = 3 / 4 := rfl
+
 @[simp, grind =] lemma heunRK3Tableau_nodes_zero : heunRK3Tableau.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma heunRK3Tableau_nodes_one : heunRK3Tableau.nodes 1 = 1 / 3 := rfl
+
 @[simp, grind =] lemma heunRK3Tableau_nodes_two : heunRK3Tableau.nodes 2 = 2 / 3 := rfl
 
 /-- Heun's 3-stage RK3 tableau is explicit. -/

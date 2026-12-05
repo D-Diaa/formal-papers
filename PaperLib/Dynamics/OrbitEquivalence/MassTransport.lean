@@ -69,16 +69,19 @@ private lemma measurable_indicator_of_subtype {X α : Type*} [MeasurableSpace X]
   by_cases h0 : (0 : α) ∈ U
   · simpa [h0] using hs.compl
   · simp [h0]
+
 private lemma PartialBorelEquiv.measurable_on_subset_source {X : Type*} [MeasurableSpace X]
     {E : Setoid X} (θ : PartialBorelEquiv E) {D : Set X} (hD : D ⊆ θ.source) :
     Measurable (fun x : D ↦ θ x.1) :=
   θ.measurable_toFun.comp (f := fun x : D ↦ (⟨x.1, hD x.2⟩ : θ.source))
     (Measurable.subtype_mk measurable_subtype_coe)
+
 private lemma PartialBorelEquiv.measurable_inv_on_subset_target {X : Type*} [MeasurableSpace X]
     {E : Setoid X} (θ : PartialBorelEquiv E) {D : Set X} (hD : D ⊆ θ.target) :
     Measurable (fun y : D ↦ θ.symm y.1) :=
   θ.measurable_invFun.comp (f := fun y : D ↦ (⟨y.1, hD y.2⟩ : θ.target))
     (Measurable.subtype_mk measurable_subtype_coe)
+
 private lemma measurableSet_source_inter_eq {X : Type*} [MeasurableSpace X] [MeasurableEq X]
     {E₁ E₂ : Setoid X} (θ₁ : PartialBorelEquiv E₁) (θ₂ : PartialBorelEquiv E₂) :
     MeasurableSet {x : X | x ∈ θ₁.source ∧ x ∈ θ₂.source ∧ θ₁ x = θ₂ x} := by
@@ -252,6 +255,7 @@ private lemma tsum_equivClass_eq_finset_sum {X α : Type*} [AddCommMonoid α] [T
   exact Finset.sum_nbij (fun y ↦ y.1) (fun y _ ↦ (hfin x).mem_toFinset.2 y.2)
     (fun _ _ _ _ h ↦ Subtype.ext h)
     (fun y hy ↦ ⟨⟨y, (hfin x).mem_toFinset.1 hy⟩, Finset.mem_univ _, rfl⟩) (fun _ _ ↦ rfl)
+
 private lemma tsum_equivClass_left_eq_finset_sum {X α : Type*} [AddCommMonoid α]
     [TopologicalSpace α] {E : Setoid X} (hfin : ∀ x : X, {y : X | E x y}.Finite)
     (y : X) (f : X → α) :
@@ -263,16 +267,19 @@ section MassTransportCBER
 variable {X : Type*} [MeasurableSpace X]
 private def disjointSlice {E : Setoid X} (θ : ℕ → PartialBorelEquiv E) (n : ℕ) : Set X :=
   (θ n).source \ ⋃ m : Fin n, {x : X | x ∈ (θ n).source ∧ x ∈ (θ m.1).source ∧ θ n x = θ m.1 x}
+
 private lemma measurableSet_disjointSlice [MeasurableEq X] {E : Setoid X}
     (θ : ℕ → PartialBorelEquiv E) (n : ℕ) : MeasurableSet (disjointSlice θ n) :=
   (θ n).measurableSet_source.diff
     (MeasurableSet.iUnion fun m : Fin n ↦ measurableSet_source_inter_eq (θ n) (θ m.1))
+
 private lemma eq_of_mem_disjointSlice_eq {E : Setoid X} (θ : ℕ → PartialBorelEquiv E)
     {n₁ n₂ : ℕ} {x : X} (h₁ : x ∈ disjointSlice θ n₁) (h₂ : x ∈ disjointSlice θ n₂)
     (heq : θ n₁ x = θ n₂ x) : n₁ = n₂ := by
   by_contra hne; rcases lt_or_gt_of_ne hne with hlt | hgt
   · exact h₂.2 (mem_iUnion.2 ⟨⟨n₁, hlt⟩, h₂.1, h₁.1, heq.symm⟩)
   · exact h₁.2 (mem_iUnion.2 ⟨⟨n₂, hgt⟩, h₁.1, h₂.1, heq⟩)
+
 private lemma tsum_out_eq_tsum_indicator {α : Type*} [AddCommMonoid α] [TopologicalSpace α]
     {E : Setoid X} (θ : ℕ → PartialBorelEquiv E)
     (hcov : ∀ x y, E x y ↔ ∃ n : ℕ, x ∈ (θ n).source ∧ θ n x = y) (K : X × X → α) (x : X) :
@@ -291,6 +298,7 @@ private lemma tsum_out_eq_tsum_indicator {α : Type*} [AddCommMonoid α] [Topolo
   rw [← e.tsum_eq (fun y ↦ K (x, y.1))]; change ∑' n : s, K (x, θ n.1 x) = _
   rw [tsum_subtype s (fun n ↦ K (x, θ n x))]
   exact tsum_congr fun n ↦ by by_cases hx : x ∈ disjointSlice θ n <;> simp [s, hx]
+
 private lemma tsum_in_eq_tsum_indicator {α : Type*} [AddCommMonoid α] [TopologicalSpace α]
     {E : Setoid X} (θ : ℕ → PartialBorelEquiv E)
     (hcov : ∀ x y, E x y ↔ ∃ n : ℕ, x ∈ (θ n).source ∧ θ n x = y) (K : X × X → α) (y : X) :
@@ -321,11 +329,13 @@ private lemma tsum_in_eq_tsum_indicator {α : Type*} [AddCommMonoid α] [Topolog
   by_cases hy : y ∈ θ n '' disjointSlice θ n
   · rw [indicator_of_mem (show n ∈ s from hy), indicator_of_mem hy]
   · rw [indicator_of_notMem (show n ∉ s from hy), indicator_of_notMem hy]
+
 private lemma measurable_out_term [MeasurableEq X] {E : Setoid X} (θ : ℕ → PartialBorelEquiv E)
     {K : X × X → ℝ≥0∞} (hK : Measurable K) (n : ℕ) :
     Measurable (fun x ↦ (disjointSlice θ n).indicator (fun z ↦ K (z, θ n z)) x) :=
   measurable_indicator_of_subtype (measurableSet_disjointSlice θ n)
     (hK.comp (measurable_subtype_coe.prodMk ((θ n).measurable_on_subset_source sdiff_subset)))
+
 private lemma measurable_in_term [MeasurableEq X] {E : Setoid X} (θ : ℕ → PartialBorelEquiv E)
     {K : X × X → ℝ≥0∞} (hK : Measurable K) (n : ℕ) :
     Measurable (fun y ↦ (θ n '' disjointSlice θ n).indicator (fun z ↦ K ((θ n).symm z, z)) y) :=
@@ -352,6 +362,7 @@ theorem lintegral_tsum_massTransport [MeasurableEq X] {E : Setoid X} {ν : Measu
   rw [lintegral_indicator hD, lintegral_indicator
     ((θ n).measurableSet_image_of_subset_source hD sdiff_subset)]
   exact (hmp.partialBorelEquiv (θ n)).lintegral_pair_eq hD sdiff_subset hK
+
 private lemma integral_tsum_nonneg_eq_toReal {ι : X → Type*} {ν : Measure X}
     {f : ∀ x, ι x → ℝ} (hf_nonneg : ∀ x i, 0 ≤ f x i)
     (hmeas : Measurable (fun x ↦ ∑' i : ι x, ENNReal.ofReal (f x i)))
@@ -373,6 +384,7 @@ private lemma integral_tsum_nonneg_eq_toReal {ι : X → Type*} {ν : Measure X}
   rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun x ↦ tsum_nonneg (hf_nonneg x)) haesm]
   congr 1; refine lintegral_congr_ae ?_
   filter_upwards [hae_eq, hae_ne_top] with x hxeq hxt; rw [hxeq, ENNReal.ofReal_toReal hxt]
+
 private lemma integral_tsum_signed_eq {ι : X → Type*} {ν : Measure X} {f : ∀ x, ι x → ℝ}
     (hmeas_pos : Measurable (fun x ↦ ∑' i : ι x, ENNReal.ofReal (max (f x i) 0)))
     (hmeas_neg : Measurable (fun x ↦ ∑' i : ι x, ENNReal.ofReal (max (-f x i) 0)))
@@ -492,9 +504,11 @@ variable {X I : Type*} [MeasurableSpace X]
 partial Borel bijections on `X`. -/
 def ofPartialBorelFamily (φ : I → PartialBorelEquiv (⊤ : Setoid X)) : Setoid X :=
   Relation.EqvGen.setoid (fun x y ↦ ∃ i : I, x ∈ (φ i).source ∧ φ i x = y)
+
 theorem ofPartialBorelFamily_def (φ : I → PartialBorelEquiv (⊤ : Setoid X)) :
     ofPartialBorelFamily φ =
       Relation.EqvGen.setoid (fun x y ↦ ∃ i : I, x ∈ (φ i).source ∧ φ i x = y) := rfl
+
 @[simp] theorem ofPartialBorelFamily_apply (φ : I → PartialBorelEquiv (⊤ : Setoid X)) (x y : X) :
     ofPartialBorelFamily φ x y ↔
       Relation.EqvGen (fun u v ↦ ∃ i : I, u ∈ (φ i).source ∧ φ i u = v) x y := Iff.rfl
@@ -509,14 +523,17 @@ theorem ofPartialBorelFamily_iff_reflTransGen (φ : I → PartialBorelEquiv (⊤
   eqvGen_iff_reflTransGen_of_symm (by
     rintro u v ⟨i, hu, rfl⟩; obtain ⟨j, hv, hj⟩ := hsym i (φ i u) ((φ i).map_source hu)
     exact ⟨j, hv, hj.trans ((φ i).left_inv hu)⟩) x y
+
 private def stepEquiv (φ : I → PartialBorelEquiv (⊤ : Setoid X)) :
     I ⊕ I → PartialBorelEquiv (⊤ : Setoid X)
   | Sum.inl i => φ i
   | Sum.inr i => (φ i).symm
+
 private def wordEquiv (φ : I → PartialBorelEquiv (⊤ : Setoid X)) :
     List (I ⊕ I) → PartialBorelEquiv (⊤ : Setoid X)
   | [] => PartialBorelEquiv.refl ⊤
   | a :: w => (stepEquiv φ a).trans (wordEquiv φ w)
+
 private lemma wordEquiv_append (φ : I → PartialBorelEquiv (⊤ : Setoid X))
     (w₁ w₂ : List (I ⊕ I)) :
     (wordEquiv φ (w₁ ++ w₂)).source =
@@ -528,6 +545,7 @@ private lemma wordEquiv_append (φ : I → PartialBorelEquiv (⊤ : Setoid X))
     refine ⟨by ext x; simp only [List.cons_append, wordEquiv, PartialBorelEquiv.source_trans,
       PartialBorelEquiv.trans_apply, mem_inter_iff, mem_preimage, ih.1]; tauto,
       fun x ↦ by simp only [List.cons_append, wordEquiv, PartialBorelEquiv.trans_apply, ih.2]⟩
+
 private lemma wordEquiv_reverse_swap (φ : I → PartialBorelEquiv (⊤ : Setoid X))
     (w : List (I ⊕ I)) {x y : X} (hx : x ∈ (wordEquiv φ w).source) (hxy : wordEquiv φ w x = y) :
     y ∈ (wordEquiv φ (w.reverse.map Sum.swap)).source ∧
@@ -547,6 +565,7 @@ private lemma wordEquiv_reverse_swap (φ : I → PartialBorelEquiv (⊤ : Setoid
       exact ⟨(stepEquiv φ a).map_source hx.1, trivial⟩
     · simp only [hwy, wordEquiv, PartialBorelEquiv.trans_apply, PartialBorelEquiv.refl_apply, hswap]
       exact (stepEquiv φ a).left_inv hx.1
+
 private lemma wordEquiv_rel (φ : I → PartialBorelEquiv (⊤ : Setoid X)) (w : List (I ⊕ I))
     {x : X} (hx : x ∈ (wordEquiv φ w).source) :
     ofPartialBorelFamily φ x (wordEquiv φ w x) := by
@@ -561,6 +580,7 @@ private lemma wordEquiv_rel (φ : I → PartialBorelEquiv (⊤ : Setoid X)) (w :
       | inr i => exact Relation.EqvGen.symm _ _ (Relation.EqvGen.rel ((φ i).symm x) x
           ⟨i, (φ i).map_target hx.1, (φ i).right_inv hx.1⟩)
     exact Relation.EqvGen.trans _ _ _ hstep (ih hx.2)
+
 private lemma wordEquiv_isMeasurePreserving {ν : Measure X}
     (φ : I → PartialBorelEquiv (⊤ : Setoid X)) (hmp : ∀ i, (φ i).IsMeasurePreserving ν)
     (w : List (I ⊕ I)) : (wordEquiv φ w).IsMeasurePreserving ν := by
@@ -717,11 +737,14 @@ def PartialBorelEquiv.ofSMulRestrict (g : G) {P : Set X} (hP : MeasurableSet P) 
 @[simp, grind =] theorem PartialBorelEquiv.source_ofSMulRestrict (g : G) {P : Set X}
     (hP : MeasurableSet P) :
     (PartialBorelEquiv.ofSMulRestrict g hP).source = P ∩ (fun x ↦ g • x) ⁻¹' P := rfl
+
 @[simp, grind =] theorem PartialBorelEquiv.target_ofSMulRestrict (g : G) {P : Set X}
     (hP : MeasurableSet P) :
     (PartialBorelEquiv.ofSMulRestrict g hP).target = P ∩ (fun x ↦ g⁻¹ • x) ⁻¹' P := rfl
+
 @[simp, grind =] theorem PartialBorelEquiv.ofSMulRestrict_apply (g : G) {P : Set X}
     (hP : MeasurableSet P) (x : X) : PartialBorelEquiv.ofSMulRestrict g hP x = g • x := rfl
+
 @[simp, grind =] theorem PartialBorelEquiv.symm_ofSMulRestrict_apply (g : G) {P : Set X}
     (hP : MeasurableSet P) (x : X) :
     (PartialBorelEquiv.ofSMulRestrict g hP).symm x = g⁻¹ • x := rfl
@@ -862,9 +885,11 @@ theorem PartialBorelEquiv.inter_image_eq_fixed_iff {X : Type*} [MeasurableSpace 
     · rintro ⟨hyA, x, hx, rfl⟩; have hfix := h x hx hyA
       exact ⟨⟨hyA, hfix.symm ▸ hx.2⟩, by simp [hfix]⟩
     · rintro ⟨⟨hyA, hyS⟩, hfix⟩; exact ⟨hyA, y, ⟨hyA, hyS⟩, hfix⟩
+
 private lemma measurableEmbedding_iterate {X : Type*} [MeasurableSpace X] {f : X → X}
     (hf : MeasurableEmbedding f) (n : ℕ) : MeasurableEmbedding f^[n] :=
   Nat.rec MeasurableEmbedding.id (fun _ ih ↦ by simpa only [iterate_succ] using ih.comp hf) n
+
 private lemma pairwise_disjoint_sum_elim {X ι₁ ι₂ : Type*} {P₁ : ι₁ → Set X} {P₂ : ι₂ → Set X}
     {U₁ U₂ : Set X} (h₁ : Pairwise (Disjoint on P₁)) (h₂ : Pairwise (Disjoint on P₂))
     (hs₁ : ∀ i, P₁ i ⊆ U₁) (hs₂ : ∀ j, P₂ j ⊆ U₂) (hU : Disjoint U₁ U₂) :
@@ -874,8 +899,10 @@ private lemma pairwise_disjoint_sum_elim {X ι₁ ι₂ : Type*} {P₁ : ι₁ �
   · exact hU.mono (hs₁ i₁) (hs₂ j₂)
   · exact hU.symm.mono (hs₂ j₁) (hs₁ i₂)
   · exact h₂ fun h ↦ hne (congrArg Sum.inr h)
+
 private lemma iUnion_sum_elim {X ι₁ ι₂ : Type*} (P₁ : ι₁ → Set X) (P₂ : ι₂ → Set X) :
     (⋃ k : ι₁ ⊕ ι₂, Sum.elim P₁ P₂ k) = (⋃ i, P₁ i) ∪ (⋃ j, P₂ j) := by ext x; simp [Sum.exists]
+
 private lemma measurable_cantorToIcc : Measurable cantorToIcc :=
   measurable_of_tendsto_metrizable
     (f := fun N b ↦ ∑ n ∈ Finset.range N, (if b n then (1 : ℝ) else 0) / (3 : ℝ) ^ (n + 1))
@@ -884,8 +911,10 @@ private lemma measurable_cantorToIcc : Measurable cantorToIcc :=
         (measurable_pi_apply n)).div measurable_const)
     (tendsto_pi_nhds.2 fun b ↦ by
       simpa only [cantorToIcc_def] using (summable_cantorToIcc_term b).hasSum.tendsto_sum_nat)
+
 private def cycleColor (p m : ℕ) : Fin 3 :=
   if m = p - 1 ∧ p % 2 = 1 then 2 else if m % 2 = 0 then 0 else 1
+
 private lemma cycleColor_ne_next {p m : ℕ} (hp : 2 ≤ p) (hm : m < p) :
     cycleColor p m ≠ cycleColor p ((m + 1) % p) := by
   dsimp only [cycleColor]; by_cases hlast : m = p - 1
@@ -895,6 +924,7 @@ private lemma cycleColor_ne_next {p m : ℕ} (hp : 2 ≤ p) (hm : m < p) :
     · simp [hodd, show m % 2 = 1 by omega]
   · have hmod : (m + 1) % p = m + 1 := Nat.mod_eq_of_lt (by omega)
     rw [hmod]; split_ifs <;> first | decide | omega
+
 private lemma exists_partition_periodic_three {Z : Type*} [MeasurableSpace Z]
     [MeasurableSpace.CountablySeparated Z] (T : Z ≃ᵐ Z) :
     ∃ A : Fin 3 → Set Z, (∀ c, MeasurableSet (A c)) ∧ Pairwise (Disjoint on A) ∧

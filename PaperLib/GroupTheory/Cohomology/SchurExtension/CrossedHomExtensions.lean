@@ -129,8 +129,11 @@ instance instCommGroup : CommGroup (CrossedHom G A) where
   div_eq_mul_inv _ _ := ext fun _ ↦ div_eq_mul_inv _ _
 
 @[simp] theorem mul_apply (f₁ f₂ : CrossedHom G A) (g : G) : (f₁ * f₂) g = f₁ g * f₂ g := (rfl)
+
 @[simp] theorem one_apply (g : G) : (1 : CrossedHom G A) g = 1 := (rfl)
+
 @[simp] theorem inv_apply (f : CrossedHom G A) (g : G) : f⁻¹ g = (f g)⁻¹ := (rfl)
+
 @[simp] theorem div_apply (f₁ f₂ : CrossedHom G A) (g : G) : (f₁ / f₂) g = f₁ g / f₂ g := (rfl)
 
 @[simp] theorem pow_apply (f : CrossedHom G A) (n : ℕ) (g : G) : (f ^ n) g = f g ^ n := by

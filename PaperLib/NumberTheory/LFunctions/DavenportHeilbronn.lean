@@ -598,9 +598,13 @@ theorem coeff_def (n : ℕ) :
     coeff n = match n % 5 with | 1 => 1 | 2 => kappa | 3 => -kappa | 4 => -1 | _ => 0 := (rfl)
 
 @[simp, grind =] theorem coeff_zero : coeff 0 = 0 := (rfl)
+
 @[simp, grind =] theorem coeff_one : coeff 1 = 1 := (rfl)
+
 @[simp, grind =] theorem coeff_two : coeff 2 = kappa := (rfl)
+
 @[simp, grind =] theorem coeff_three : coeff 3 = -kappa := (rfl)
+
 @[simp, grind =] theorem coeff_four : coeff 4 = -1 := (rfl)
 
 @[simp]

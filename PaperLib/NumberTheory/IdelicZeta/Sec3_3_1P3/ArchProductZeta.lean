@@ -27,25 +27,20 @@ import TauCeti.NumberTheory.NumberField.Global.Adeles.Basic
 import TauCeti.NumberTheory.NumberField.Global.Places.Connected
 
 /-!
-# Archimedean Product Zeta Integrals, Fourier Duality, and Vertical Strip Bounds
+# Archimedean Product Zeta Integrals and Fourier Duality
 
 For a number field `F` and a unitary `S`-local character `χ : SLocalUnitaryChar F S_f`, this
 module develops the archimedean product zeta integral `archProductZeta χ φ s` on the canonical
 archimedean Schwartz space `ArchSLocalTestFn F = 𝓢(mixedSpace F, ℂ)`, together with:
 
 * Pure-tensor construction `archPureTensor`, archimedean self-dual Fourier transform
-  `archFourierCLM` / `archFourier`, Fourier inversion `archFourier_archFourier_apply`, and the
-  canonical eigen-Schwartz Gaussian `archGaussian`.
+  `archFourierCLM` / `archFourier`, Fourier inversion (`archFourier_archFourier_apply`),
+  factorization on pure tensors (`archFourier_archPureTensor`), and the canonical eigen-Schwartz
+  Gaussian `archGaussian` (`archFourier_archGaussian`).
 * Consistency of `archZetaWeight` with `SLocalChar` (`archZetaWeight_ringEquiv_mixedSpace_units`),
-  product factorization on `archPureTensor`, and explicit evaluation `archEulerFactor χ s` on
-  `archGaussian χ`.
-* Arbitrary-`φ` integrability, holomorphicity on `Re s > 0`, Euler differential operators
-  (`exists_eulerOp_archProductZeta`), and uniform vertical strip Schwartz decay
-  (`exists_strip_schwartz_archProductZeta`).
-* Tate's Fubini pairing symmetry (`archProductZeta_mul_fourier_eq`), entire continuation
-  `archZetaDivEuler`, the global functional equation `archZetaDivEuler_functional_eq`, and the
-  vertical-strip derivative bound `exists_strip_schwartz_mul_exp_archZetaDivEuler` via Cauchy's
-  closed-ball estimate.
+  product factorization on `archPureTensor` (`archProductZeta_archPureTensor`), and explicit
+  evaluation `archEulerFactor χ s` on `archGaussian χ` for `0 < s.re`
+  (`archProductZeta_archGaussian`).
 -/
 
 public section

@@ -68,44 +68,57 @@ namespace Matrix
 section PrivateHelpers
 
 private def clampIcc (a b s : ℝ) : ℝ := max a (min s b)
+
 private lemma continuous_clampIcc (a b : ℝ) : Continuous (clampIcc a b) :=
   continuous_const.max (continuous_id.min continuous_const)
+
 private lemma clampIcc_mem {a b : ℝ} (hab : a ≤ b) (s : ℝ) : clampIcc a b s ∈ Icc a b :=
   ⟨le_max_left _ _, max_le hab (min_le_right _ _)⟩
+
 private lemma clampIcc_eq {a b s : ℝ} (hs : s ∈ Icc a b) : clampIcc a b s = s := by
   simp only [clampIcc, min_eq_left hs.2, max_eq_right hs.1]
+
 private lemma dotProduct_mulVec_symm {n : Type*} [Fintype n] {M : Matrix n n ℝ} (hM : M.IsSymm)
     (x y : n → ℝ) : x ⬝ᵥ (M *ᵥ y) = y ⬝ᵥ (M *ᵥ x) := by
   rw [dotProduct_mulVec, ← hM.eq, vecMul_transpose, dotProduct_comm, hM.eq]
+
 private lemma transpose_mulVec_dotProduct {n m : Type*} [Fintype n] [Fintype m]
     (M : Matrix n m ℝ) (x : n → ℝ) (y : m → ℝ) : Mᵀ *ᵥ x ⬝ᵥ y = x ⬝ᵥ (M *ᵥ y) := by
   rw [dotProduct_mulVec, ← vecMul_transpose, transpose_transpose]
+
 private lemma posDef_quad_nonneg {m : Type*} [Fintype m] {R : Matrix m m ℝ}
     (hR : R.PosDef) (v : m → ℝ) : 0 ≤ v ⬝ᵥ (R *ᵥ v) := by
   simpa only [star_trivial] using hR.posSemidef.dotProduct_mulVec_nonneg v
+
 private lemma posDef_quad_eq_zero_iff {m : Type*} [Fintype m] {R : Matrix m m ℝ}
     (hR : R.PosDef) (v : m → ℝ) : v ⬝ᵥ (R *ᵥ v) = 0 ↔ v = 0 :=
   ⟨fun h ↦ hR.mulVec_injective
     (by simpa using hR.posSemidef.dotProduct_mulVec_zero_iff.mp (by simpa using h)),
     fun h ↦ by simp [h]⟩
+
 private lemma isSymm_mul_mul_transpose {n m : Type*} [Fintype m] (M : Matrix n m ℝ)
     {S : Matrix m m ℝ} (hS : S.IsSymm) : (M * S * Mᵀ).IsSymm := by
   rw [IsSymm, transpose_mul, transpose_mul, transpose_transpose, hS.eq, Matrix.mul_assoc]
+
 private lemma posSemidef_mul_mul_transpose {n m : Type*} [Finite n] [Fintype m] (M : Matrix n m ℝ)
     {S : Matrix m m ℝ} (hS : S.PosSemidef) : (M * S * Mᵀ).PosSemidef := by
   rw [← conjTranspose_eq_transpose_of_trivial]; exact hS.mul_mul_conjTranspose_same M
+
 private lemma continuousOn_matrix_mul {X l m n : Type*} [TopologicalSpace X] [Fintype m]
     {A : X → Matrix l m ℝ} {B : X → Matrix m n ℝ} {s : Set X}
     (hA : ContinuousOn A s) (hB : ContinuousOn B s) : ContinuousOn (fun t ↦ A t * B t) s :=
   (continuous_fst.matrix_mul continuous_snd).comp_continuousOn (hA.prodMk hB)
+
 private lemma continuousOn_matrix_mulVec {X m n : Type*} [TopologicalSpace X] [Fintype n]
     {A : X → Matrix m n ℝ} {v : X → n → ℝ} {s : Set X}
     (hA : ContinuousOn A s) (hv : ContinuousOn v s) : ContinuousOn (fun t ↦ A t *ᵥ v t) s :=
   (continuous_fst.matrix_mulVec continuous_snd).comp_continuousOn (hA.prodMk hv)
+
 private lemma continuousOn_dotProduct {X n : Type*} [TopologicalSpace X] [Fintype n]
     {u v : X → n → ℝ} {s : Set X}
     (hu : ContinuousOn u s) (hv : ContinuousOn v s) : ContinuousOn (fun t ↦ u t ⬝ᵥ v t) s :=
   (continuous_fst.dotProduct continuous_snd).comp_continuousOn (hu.prodMk hv)
+
 private lemma continuousOn_matrix_inv_of_isUnit {X m : Type*} [TopologicalSpace X]
     [Fintype m] [DecidableEq m] {R : X → Matrix m m ℝ} {s : Set X}
     (hR : ContinuousOn R s) (hunit : ∀ t ∈ s, IsUnit (R t)) :
@@ -114,6 +127,7 @@ private lemma continuousOn_matrix_inv_of_isUnit {X m : Type*} [TopologicalSpace 
     simpa only [Ring.inverse_eq_inv'] using continuousAt_inv₀
       (isUnit_iff_ne_zero.mp ((isUnit_iff_isUnit_det _).mp (hunit t ht))))).continuousWithinAt.comp
     (hR t ht) (fun _ _ ↦ mem_univ _)
+
 private lemma continuous_matrix_inv_of_isUnit {X m : Type*} [TopologicalSpace X]
     [Fintype m] [DecidableEq m] {R : X → Matrix m m ℝ}
     (hR : Continuous R) (hunit : ∀ t, IsUnit (R t)) : Continuous (fun t ↦ (R t)⁻¹) :=
@@ -121,6 +135,7 @@ private lemma continuous_matrix_inv_of_isUnit {X m : Type*} [TopologicalSpace X]
     (continuousAt_matrix_inv (R t) (by
       simpa only [Ring.inverse_eq_inv'] using continuousAt_inv₀
         (isUnit_iff_ne_zero.mp ((isUnit_iff_isUnit_det _).mp (hunit t))))).comp hR.continuousAt
+
 private lemma hasDerivWithinAt_dotProduct {n : Type*} [Fintype n] {f g : ℝ → n → ℝ}
     {df dg : n → ℝ} {s : Set ℝ} {t : ℝ}
     (hf : HasDerivWithinAt f df s t) (hg : HasDerivWithinAt g dg s t) :
@@ -128,6 +143,7 @@ private lemma hasDerivWithinAt_dotProduct {n : Type*} [Fintype n] {f g : ℝ →
   simpa only [dotProduct, Pi.mul_apply, Finset.sum_add_distrib] using
     HasDerivWithinAt.fun_sum fun i _ ↦
       (hasDerivWithinAt_pi.mp hf i).mul (hasDerivWithinAt_pi.mp hg i)
+
 private lemma hasDerivWithinAt_quadForm_curve {n : Type*} [Fintype n] {z : ℝ → n → ℝ}
     {dz : n → ℝ} {P : ℝ → Matrix n n ℝ} {dP : Matrix n n ℝ} {s : Set ℝ} {t : ℝ}
     (hPsymm : (P t).IsSymm) (hz : HasDerivWithinAt z dz s t) (hP : HasDerivWithinAt P dP s t) :
@@ -142,11 +158,13 @@ private lemma hasDerivWithinAt_quadForm_curve {n : Type*} [Fintype n] {z : ℝ �
             (hasDerivWithinAt_pi.mp hz j)
   convert hasDerivWithinAt_dotProduct hz hPz using 1
   rw [dotProduct_add, dotProduct_mulVec_symm hPsymm (z t) dz]; ring
+
 private lemma isSelfAdjoint_toEuclideanCLM_iff {n : Type*} [Fintype n] [DecidableEq n]
     (M : Matrix n n ℝ) : IsSelfAdjoint (toEuclideanCLM (n := n) (𝕜 := ℝ) M) ↔ M.IsSymm := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff', adjoint_toEuclideanCLM,
     conjTranspose_eq_transpose_of_trivial]
   exact ⟨fun h ↦ (toEuclideanCLM (n := n) (𝕜 := ℝ)).injective h, fun h ↦ congrArg _ h⟩
+
 private lemma nonneg_toEuclideanCLM_iff {n : Type*} [Fintype n] [DecidableEq n]
     (M : Matrix n n ℝ) :
     (0 : EuclideanSpace ℝ n →L[ℝ] EuclideanSpace ℝ n) ≤ toEuclideanCLM (n := n) (𝕜 := ℝ) M ↔
@@ -161,6 +179,7 @@ private lemma nonneg_toEuclideanCLM_iff {n : Type*} [Fintype n] [DecidableEq n]
   · rw [ContinuousLinearMap.reApplyInnerSelf_apply, RCLike.re_to_real, real_inner_comm,
       inner_toEuclideanCLM]
     simpa only [star_trivial] using h x.ofLp
+
 private lemma hasDerivWithinAt_toEuclideanCLM {n : Type*} [Fintype n] [DecidableEq n]
     {P : ℝ → Matrix n n ℝ} {dP : Matrix n n ℝ} {s : Set ℝ} {t : ℝ}
     (hP : HasDerivWithinAt P dP s t) :
@@ -170,6 +189,7 @@ private lemma hasDerivWithinAt_toEuclideanCLM {n : Type*} [Fintype n] [Decidable
   let L : Matrix n n ℝ →L[ℝ] (EuclideanSpace ℝ n →L[ℝ] EuclideanSpace ℝ n) :=
     (toEuclideanCLM (n := n) (𝕜 := ℝ)).toAlgEquiv.toLinearEquiv.toLinearMap.toContinuousLinearMap
   exact L.hasFDerivAt.comp_hasDerivWithinAt t hP
+
 private lemma continuousOn_rev_transpose_toEuclideanCLM {ι : Type*} [Fintype ι] [DecidableEq ι]
     {t₀ t_f : ℝ} {A : ℝ → Matrix ι ι ℝ} (hA : ContinuousOn A (Icc t₀ t_f)) :
     ContinuousOn (fun τ ↦ toEuclideanCLM (n := ι) (𝕜 := ℝ) (A (t_f - τ))ᵀ)
@@ -178,6 +198,7 @@ private lemma continuousOn_rev_transpose_toEuclideanCLM {ι : Type*} [Fintype ι
     continuous_id.matrix_transpose.comp_continuousOn <|
       hA.comp (continuous_const.sub continuous_id).continuousOn
         fun _ hu ↦ ⟨by linarith [hu.2], by linarith [hu.1]⟩
+
 private lemma continuousOn_rev_B_Rinv_Bt_toEuclideanCLM {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] {t₀ t_f : ℝ} {B : ℝ → Matrix ι κ ℝ} {R : ℝ → Matrix κ κ ℝ}
     (hB : ContinuousOn B (Icc t₀ t_f)) (hR : ContinuousOn R (Icc t₀ t_f))

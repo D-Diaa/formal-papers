@@ -85,11 +85,13 @@ variable [IsManifold I ∞ M] [IsManifold J ∞ N]
 def IsPseudoIsometricImmersion (gM : ContMDiffNondegenerateMetric (I := I) (M := M))
     (gN : ContMDiffNondegenerateMetric (I := J) (M := N)) (f : C^∞⟮I, M; J, N⟯) : Prop :=
   ∀ (x : M) (u v : TangentSpace I x), gN (f x) (mfderiv I J f x u) (mfderiv I J f x v) = gM x u v
+
 theorem isPseudoIsometricImmersion_def
     (gM : ContMDiffNondegenerateMetric (I := I) (M := M))
     (gN : ContMDiffNondegenerateMetric (I := J) (M := N)) (f : C^∞⟮I, M; J, N⟯) :
     IsPseudoIsometricImmersion gM gN f ↔ ∀ (x : M) (u v : TangentSpace I x),
       gN (f x) (mfderiv I J f x u) (mfderiv I J f x v) = gM x u v := Iff.rfl
+
 @[grind =] theorem isPseudoIsometricImmersion_iff
     (gM : ContMDiffNondegenerateMetric (I := I) (M := M))
     (gN : ContMDiffNondegenerateMetric (I := J) (M := N)) (f : C^∞⟮I, M; J, N⟯) :
@@ -113,24 +115,31 @@ variable [IsManifold J ∞ N] (gN : ContMDiffNondegenerateMetric (I := J) (M := 
 /-- Pointwise normality: `w ∈ T_{f x} N` is normal when `gN`-orthogonal to `df_x(T_x M)`. -/
 def IsNormalAt (x : M) (w : TangentSpace J (f x)) : Prop :=
   ∀ v : TangentSpace I x, gN (f x) w (mfderiv I J f x v) = 0
+
 theorem isNormalAt_def (x : M) (w : TangentSpace J (f x)) :
     IsNormalAt gN f x w ↔ ∀ v : TangentSpace I x, gN (f x) w (mfderiv I J f x v) = 0 := Iff.rfl
+
 @[simp, grind =] theorem isNormalAt_iff (x : M) (w : TangentSpace J (f x)) :
     IsNormalAt gN f x w ↔ ∀ v : TangentSpace I x, gN (f x) w (mfderiv I J f x v) = 0 := Iff.rfl
 
 /-- A section `V` of `f *ᵖ TN` is a **normal section** if `V x` is normal at every `x : M`. -/
 def IsNormalSection (V : Π x : M, ((f : M → N) *ᵖ (TangentSpace J)) x) : Prop :=
   ∀ x : M, IsNormalAt gN f x (V x)
+
 theorem isNormalSection_def (V : Π x : M, ((f : M → N) *ᵖ (TangentSpace J)) x) :
     IsNormalSection gN f V ↔ ∀ x : M, IsNormalAt gN f x (V x) := Iff.rfl
+
 @[simp, grind =] theorem isNormalSection_iff (V : Π x : M, ((f : M → N) *ᵖ (TangentSpace J)) x) :
     IsNormalSection gN f V ↔ ∀ x : M, IsNormalAt gN f x (V x) := Iff.rfl
+
 /-- Sum of two normal vectors at `x` is normal at `x`. -/
 theorem isNormalAt_add {x : M} {w₁ w₂ : TangentSpace J (f x)} (h₁ : IsNormalAt gN f x w₁)
     (h₂ : IsNormalAt gN f x w₂) : IsNormalAt gN f x (w₁ + w₂) := fun v ↦ by simp [h₁ v, h₂ v]
+
 /-- Difference of two normal vectors at `x` is normal at `x`. -/
 theorem isNormalAt_sub {x : M} {w₁ w₂ : TangentSpace J (f x)} (h₁ : IsNormalAt gN f x w₁)
     (h₂ : IsNormalAt gN f x w₂) : IsNormalAt gN f x (w₁ - w₂) := fun v ↦ by simp [h₁ v, h₂ v]
+
 /-- Scalar multiple of a normal vector at `x` is normal at `x`. -/
 theorem isNormalAt_smul {x : M} (c : ℝ) {w : TangentSpace J (f x)} (h : IsNormalAt gN f x w) :
     IsNormalAt gN f x (c • w) := fun v ↦ by simp [h v]
@@ -139,8 +148,10 @@ end NormalPred
 /-- The **pushforward vector field** `y ↦ df_y(Y y)` along `f`, as a section of `f *ᵖ TN`. -/
 def pushforwardVec (f : C^∞⟮I, M; J, N⟯) (Y : Π x : M, TangentSpace I x) :
     Π x : M, ((f : M → N) *ᵖ (TangentSpace J)) x := fun x ↦ mfderiv I J f x (Y x)
+
 theorem pushforwardVec_def (f : C^∞⟮I, M; J, N⟯)
     (Y : Π x : M, TangentSpace I x) (x : M) : pushforwardVec f Y x = mfderiv I J f x (Y x) := by rfl
+
 @[simp, grind =] theorem pushforwardVec_apply (f : C^∞⟮I, M; J, N⟯)
     (Y : Π x : M, TangentSpace I x) (x : M) : pushforwardVec f Y x = mfderiv I J f x (Y x) := by rfl
 
@@ -196,34 +207,40 @@ variable {EM HM M EN HN N : Type*}
 `gM x (tanPull gM gN f x w) v = gN (f x) w (df_x v)`. -/
 def tanPull (x : M) (w : TangentSpace J (f x)) : TangentSpace I x :=
   gM.sharp x ((gN (f x) w).comp (mfderiv I J f x)).toLinearMap
+
 theorem tanPull_def (x : M) (w : TangentSpace J (f x)) :
     tanPull gM gN f x w = gM.sharp x ((gN (f x) w).comp (mfderiv I J f x)).toLinearMap := by rfl
 
 /-- The **tangential projection** `tanProj gM gN f x w = df_x (tanPull gM gN f x w)`. -/
 def tanProj (x : M) (w : TangentSpace J (f x)) : TangentSpace J (f x) :=
   mfderiv I J f x (tanPull gM gN f x w)
+
 theorem tanProj_def (x : M) (w : TangentSpace J (f x)) :
     tanProj gM gN f x w = mfderiv I J f x (tanPull gM gN f x w) := by rfl
 
 /-- The **normal projection** `norProj gM gN f x w = w - tanProj gM gN f x w`. -/
 def norProj (x : M) (w : TangentSpace J (f x)) : TangentSpace J (f x) := w - tanProj gM gN f x w
+
 theorem norProj_def (x : M) (w : TangentSpace J (f x)) :
     norProj gM gN f x w = w - tanProj gM gN f x w := by rfl
 
 @[simp, grind =] theorem gM_tanPull (x : M) (w : TangentSpace J (f x)) (v : TangentSpace I x) :
     gM x (tanPull gM gN f x w) v = gN (f x) w (mfderiv I J f x v) := by
   rw [tanPull_def, gM.apply_sharp_apply]; rfl
+
 /-- Metric characterization of `tanPull` via nondegeneracy of `gM`. -/
 theorem tanPull_eq_iff (x : M) (w : TangentSpace J (f x)) (u : TangentSpace I x) :
     tanPull gM gN f x w = u ↔
       ∀ v : TangentSpace I x, gN (f x) w (mfderiv I J f x v) = gM x u v := by
   rw [eq_comm, tanPull_def, gM.eq_sharp_iff]; exact forall_congr' fun _ ↦ eq_comm
+
 @[simp, grind =] theorem tanProj_add_norProj (x : M) (w : TangentSpace J (f x)) :
     tanProj gM gN f x w + norProj gM gN f x w = w := by rw [norProj_def, add_sub_cancel]
 
 /-- Continuous linear map bundling `tanPull` at `x`. -/
 def tanPullCLM (x : M) : TangentSpace J (f x) →L[ℝ] TangentSpace I x :=
   (gM x).inverse.comp ((ContinuousLinearMap.precomp ℝ (mfderiv I J f x)).comp (gN (f x)))
+
 @[simp] theorem tanPullCLM_apply (x : M) (w : TangentSpace J (f x)) :
     tanPullCLM gM gN f x w = tanPull gM gN f x w := by
   change (gM x).inverse ((gN (f x) w).comp (mfderiv I J f x)) = tanPull gM gN f x w
@@ -231,33 +248,43 @@ def tanPullCLM (x : M) : TangentSpace J (f x) →L[ℝ] TangentSpace I x :=
 
 @[simp] theorem tanPull_zero (x : M) : tanPull gM gN f x 0 = 0 := by
   rw [← tanPullCLM_apply, map_zero]
+
 @[simp] theorem tanPull_add (x : M) (w₁ w₂ : TangentSpace J (f x)) :
     tanPull gM gN f x (w₁ + w₂) = tanPull gM gN f x w₁ + tanPull gM gN f x w₂ := by
   simp only [← tanPullCLM_apply, map_add]
+
 @[simp] theorem tanPull_sub (x : M) (w₁ w₂ : TangentSpace J (f x)) :
     tanPull gM gN f x (w₁ - w₂) = tanPull gM gN f x w₁ - tanPull gM gN f x w₂ := by
   simp only [← tanPullCLM_apply, map_sub]
+
 @[simp] theorem tanPull_smul (x : M) (c : ℝ) (w : TangentSpace J (f x)) :
     tanPull gM gN f x (c • w) = c • tanPull gM gN f x w := by
   simp only [← tanPullCLM_apply, map_smul]
+
 @[simp] theorem norProj_zero (x : M) : norProj gM gN f x 0 = 0 := by simp [norProj_def, tanProj_def]
+
 @[simp] theorem norProj_add (x : M) (w₁ w₂ : TangentSpace J (f x)) :
     norProj gM gN f x (w₁ + w₂) = norProj gM gN f x w₁ + norProj gM gN f x w₂ := by
   simp only [norProj_def, tanProj_def, tanPull_add, map_add]; abel
+
 @[simp] theorem norProj_sub (x : M) (w₁ w₂ : TangentSpace J (f x)) :
     norProj gM gN f x (w₁ - w₂) = norProj gM gN f x w₁ - norProj gM gN f x w₂ := by
   simp only [norProj_def, tanProj_def, tanPull_sub, map_sub]; abel
+
 @[simp] theorem norProj_smul (x : M) (c : ℝ) (w : TangentSpace J (f x)) :
     norProj gM gN f x (c • w) = c • norProj gM gN f x w := by
   simp only [norProj_def, tanProj_def, tanPull_smul, map_smul, smul_sub]
+
 /-- Tangential pullback vanishes on any vector normal at `x`. -/
 theorem tanPull_of_isNormalAt {x : M} {w : TangentSpace J (f x)}
     (hw : IsNormalAt gN f x w) : tanPull gM gN f x w = 0 :=
   (tanPull_eq_iff gM gN f x w 0).2 fun v ↦ by rw [hw v, map_zero, zero_apply]
+
 /-- Tangential projection vanishes on any vector normal at `x`. -/
 theorem tanProj_of_isNormalAt {x : M} {w : TangentSpace J (f x)}
     (hw : IsNormalAt gN f x w) : tanProj gM gN f x w = 0 := by
   rw [tanProj_def, tanPull_of_isNormalAt gM gN f hw, map_zero]
+
 /-- Normal projection fixes any vector normal at `x`. -/
 theorem norProj_of_isNormalAt {x : M} {w : TangentSpace J (f x)}
     (hw : IsNormalAt gN f x w) : norProj gM gN f x w = w := by
@@ -307,14 +334,18 @@ private def pbEquiv (x : M) : ((f : M → N) *ᵖ (TangentSpace J)) x ≃L[ℝ] 
   toFun w := w; invFun w := w; left_inv _ := rfl; right_inv _ := rfl
   map_add' _ _ := rfl; map_smul' _ _ := rfl
   continuous_toFun := continuous_id; continuous_invFun := continuous_id
+
 private lemma norProj_pb_add (x : M) (a b : ((f : M → N) *ᵖ (TangentSpace J)) x) :
     norProj gM gN f x (a + b) = norProj gM gN f x a + norProj gM gN f x b :=
   norProj_add gM gN f x a b
+
 private lemma norProj_pb_sub (x : M) (a b : ((f : M → N) *ᵖ (TangentSpace J)) x) :
     norProj gM gN f x (a - b) = norProj gM gN f x a - norProj gM gN f x b :=
   norProj_sub gM gN f x a b
+
 private lemma norProj_pb_smul (x : M) (c : ℝ) (a : ((f : M → N) *ᵖ (TangentSpace J)) x) :
     norProj gM gN f x (c • a) = c • norProj gM gN f x a := norProj_smul gM gN f x c a
+
 private lemma tanPull_pb_sub (x : M) (a b : ((f : M → N) *ᵖ (TangentSpace J)) x) :
     tanPull gM gN f x (a - b) = tanPull gM gN f x a - tanPull gM gN f x b :=
   tanPull_sub gM gN f x a b
@@ -324,23 +355,29 @@ variable {gM gN f}
 @[simp, grind =] theorem tanPull_mfderiv (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (u : TangentSpace I x) : tanPull gM gN f x (mfderiv I J f x u) = u :=
   (tanPull_eq_iff gM gN f x _ u).2 fun v ↦ hf x u v
+
 @[simp, grind =] theorem tanProj_mfderiv (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (u : TangentSpace I x) : tanProj gM gN f x (mfderiv I J f x u) = mfderiv I J f x u := by
   rw [tanProj_def, tanPull_mfderiv hf]
+
 @[simp, grind =] theorem norProj_mfderiv (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (u : TangentSpace I x) : norProj gM gN f x (mfderiv I J f x u) = 0 := by
   rw [norProj_def, tanProj_mfderiv hf, sub_self]
+
 /-- For any pseudo-isometric immersion, `norProj` maps every ambient tangent vector into the
 normal space at `x`. -/
 theorem isNormalAt_norProj (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (w : TangentSpace J (f x)) : IsNormalAt gN f x (norProj gM gN f x w) := fun v ↦ by
   rw [norProj_def, tanProj_def, map_sub, sub_apply, hf x, gM_tanPull, sub_self]
+
 @[simp, grind =] theorem gN_norProj_mfderiv (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (w : TangentSpace J (f x)) (v : TangentSpace I x) :
     gN (f x) (norProj gM gN f x w) (mfderiv I J f x v) = 0 := isNormalAt_norProj hf x w v
+
 @[simp] theorem norProj_norProj (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (w : TangentSpace J (f x)) : norProj gM gN f x (norProj gM gN f x w) = norProj gM gN f x w :=
   norProj_of_isNormalAt gM gN f (isNormalAt_norProj hf x w)
+
 /-- Two ambient tangent vectors at `f x` coincide when their tangential pullbacks and normal
 projections agree. -/
 theorem eq_of_tanPull_eq_of_norProj_eq {x : M} {w₁ w₂ : TangentSpace J (f x)}
@@ -694,6 +731,7 @@ theorem inducedConn_leviCivitaConnection_eq (hf : IsPseudoIsometricImmersion gM 
 /-- The **vector-valued second fundamental form** `secondFundForm cov gM gN f x u v ∈ T_{f x} N`. -/
 def secondFundForm (x : M) (u v : TangentSpace I x) : TangentSpace J (f x) :=
   norProj gM gN f x ((cov.pullback I f) (pushforwardVec f (FiberBundle.extend EM v)) x u)
+
 theorem secondFundForm_def (x : M) (u v : TangentSpace I x) :
     secondFundForm cov gM gN f x u v =
       norProj gM gN f x ((cov.pullback I f) (pushforwardVec f (FiberBundle.extend EM v)) x u) :=
@@ -823,6 +861,7 @@ def secondFundFormBilin (hf : IsPseudoIsometricImmersion gM gN f) (x : M) :
   LinearMap.mk₂ ℝ (secondFundForm cov gM gN f x) (secondFundForm_add_left cov gM gN f x)
     (secondFundForm_smul_left cov gM gN f x) (secondFundForm_add_right cov gM gN f hf x)
     (fun c u v ↦ secondFundForm_smul_right cov gM gN f hf x c u v)
+
 @[simp, grind =] theorem secondFundFormBilin_apply (hf : IsPseudoIsometricImmersion gM gN f)
     (x : M) (u v : TangentSpace I x) :
     secondFundFormBilin cov gM gN f hf x u v = secondFundForm cov gM gN f x u v := by rfl
@@ -893,17 +932,20 @@ characterized by
 def submanifoldShapeOp (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (V : TangentSpace J (f x)) (u : TangentSpace I x) : TangentSpace I x :=
   gM.sharp x (((gN (f x)).toBilinForm.flip V).comp (secondFundFormBilin cov gM gN f hf x u))
+
 theorem submanifoldShapeOp_def (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (V : TangentSpace J (f x)) (u : TangentSpace I x) :
     submanifoldShapeOp cov gM gN f hf x V u =
       gM.sharp x (((gN (f x)).toBilinForm.flip V).comp (secondFundFormBilin cov gM gN f hf x u)) :=
   by rfl
+
 @[simp, grind =]
 theorem gM_submanifoldShapeOp_eq_gN_secondFundForm (hf : IsPseudoIsometricImmersion gM gN f)
     (x : M) (V : TangentSpace J (f x)) (u w : TangentSpace I x) :
     gM x (submanifoldShapeOp cov gM gN f hf x V u) w =
       gN (f x) (secondFundForm cov gM gN f x u w) V := by
   rw [submanifoldShapeOp_def, gM.apply_sharp_apply]; rfl
+
 /-- Metric characterization of `submanifoldShapeOp` via nondegeneracy of `gM`. -/
 theorem submanifoldShapeOp_eq_iff (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (V : TangentSpace J (f x)) (u z : TangentSpace I x) :
@@ -915,6 +957,7 @@ theorem submanifoldShapeOp_eq_iff (hf : IsPseudoIsometricImmersion gM gN f) (x :
 theorem submanifoldShapeOp_zero_left (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (u : TangentSpace I x) : submanifoldShapeOp cov gM gN f hf x 0 u = 0 :=
   (submanifoldShapeOp_eq_iff cov gM gN f hf x 0 u 0).2 fun _ ↦ by simp
+
 @[simp]
 theorem submanifoldShapeOp_add_left (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (V₁ V₂ : TangentSpace J (f x)) (u : TangentSpace I x) :
@@ -922,6 +965,7 @@ theorem submanifoldShapeOp_add_left (hf : IsPseudoIsometricImmersion gM gN f) (x
       submanifoldShapeOp cov gM gN f hf x V₁ u + submanifoldShapeOp cov gM gN f hf x V₂ u :=
   (submanifoldShapeOp_eq_iff cov gM gN f hf x _ u _).2 fun w ↦ by
     simp [gM_submanifoldShapeOp_eq_gN_secondFundForm]
+
 @[simp]
 theorem submanifoldShapeOp_smul_left (hf : IsPseudoIsometricImmersion gM gN f) (x : M) (c : ℝ)
     (V : TangentSpace J (f x)) (u : TangentSpace I x) :
@@ -929,6 +973,7 @@ theorem submanifoldShapeOp_smul_left (hf : IsPseudoIsometricImmersion gM gN f) (
       c • submanifoldShapeOp cov gM gN f hf x V u :=
   (submanifoldShapeOp_eq_iff cov gM gN f hf x _ u _).2 fun w ↦ by
     simp [gM_submanifoldShapeOp_eq_gN_secondFundForm]
+
 @[simp]
 theorem submanifoldShapeOp_add_right (hf : IsPseudoIsometricImmersion gM gN f) (x : M)
     (V : TangentSpace J (f x)) (u₁ u₂ : TangentSpace I x) :
@@ -936,6 +981,7 @@ theorem submanifoldShapeOp_add_right (hf : IsPseudoIsometricImmersion gM gN f) (
       submanifoldShapeOp cov gM gN f hf x V u₁ + submanifoldShapeOp cov gM gN f hf x V u₂ :=
   (submanifoldShapeOp_eq_iff cov gM gN f hf x V _ _).2 fun w ↦ by
     simp [secondFundForm_add_left, gM_submanifoldShapeOp_eq_gN_secondFundForm]
+
 @[simp]
 theorem submanifoldShapeOp_smul_right (hf : IsPseudoIsometricImmersion gM gN f) (x : M) (c : ℝ)
     (V : TangentSpace J (f x)) (u : TangentSpace I x) :
@@ -943,6 +989,7 @@ theorem submanifoldShapeOp_smul_right (hf : IsPseudoIsometricImmersion gM gN f) 
       c • submanifoldShapeOp cov gM gN f hf x V u :=
   (submanifoldShapeOp_eq_iff cov gM gN f hf x V _ _).2 fun w ↦ by
     simp [secondFundForm_smul_left, gM_submanifoldShapeOp_eq_gN_secondFundForm]
+
 /-- Shape operators of two ambient connections coincide whenever their second fundamental forms at
 `x` coincide. -/
 theorem submanifoldShapeOp_eq_of_secondFundForm_eq
@@ -957,17 +1004,21 @@ theorem submanifoldShapeOp_eq_of_secondFundForm_eq
 /-- The **normal connection** `normalConn cov gM gN f V x u = norProj ((f^* ∇)_u V)`. -/
 def normalConn (V : Π x : M, TangentSpace J (f x)) (x : M) (u : TangentSpace I x) :
     TangentSpace J (f x) := norProj gM gN f x ((cov.pullback I f) V x u)
+
 theorem normalConn_def (V : Π x : M, TangentSpace J (f x)) (x : M)
     (u : TangentSpace I x) :
     normalConn cov gM gN f V x u = norProj gM gN f x ((cov.pullback I f) V x u) := by rfl
+
 @[simp, grind =] theorem normalConn_apply (V : Π x : M, TangentSpace J (f x)) (x : M)
     (u : TangentSpace I x) :
     normalConn cov gM gN f V x u = norProj gM gN f x ((cov.pullback I f) V x u) := by rfl
+
 /-- Additivity of `normalConn` in the differentiating tangent direction. -/
 theorem normalConn_add_dir (V : Π x : M, TangentSpace J (f x)) (x : M) (u₁ u₂ : TangentSpace I x) :
     normalConn cov gM gN f V x (u₁ + u₂) =
       normalConn cov gM gN f V x u₁ + normalConn cov gM gN f V x u₂ := by
   rw [normalConn_def, normalConn_def, normalConn_def, map_add, norProj_pb_add]
+
 /-- Scalar homogeneity of `normalConn` in the differentiating tangent direction. -/
 theorem normalConn_smul_dir (V : Π x : M, TangentSpace J (f x)) (x : M) (c : ℝ)
     (u : TangentSpace I x) :
@@ -1071,6 +1122,7 @@ theorem pullback_normal_eq_neg_submanifoldShapeOp_add_normalConn
 def meanCurvature (hf : IsPseudoIsometricImmersion gM gN f) (x : M) : TangentSpace J (f x) :=
   (1 / (Module.finrank ℝ EM : ℝ)) •
     (gM x).toBilinForm.metricContract (gM.nondegenerate x) (secondFundFormBilin cov gM gN f hf x)
+
 theorem meanCurvature_def (hf : IsPseudoIsometricImmersion gM gN f) (x : M) :
     meanCurvature cov gM gN f hf x = (1 / (Module.finrank ℝ EM : ℝ)) •
       (gM x).toBilinForm.metricContract (gM.nondegenerate x)
@@ -1097,16 +1149,20 @@ theorem isNormalAt_meanCurvature (hf : IsPseudoIsometricImmersion gM gN f) (x : 
 /-- An immersion is **totally geodesic** for `cov` if `secondFundForm` vanishes identically. -/
 def IsTotallyGeodesic : Prop :=
   ∀ (x : M) (u v : TangentSpace I x), secondFundForm cov gM gN f x u v = 0
+
 theorem isTotallyGeodesic_def : IsTotallyGeodesic cov gM gN f ↔
     ∀ (x : M) (u v : TangentSpace I x), secondFundForm cov gM gN f x u v = 0 := Iff.rfl
+
 @[simp, grind =] theorem isTotallyGeodesic_iff : IsTotallyGeodesic cov gM gN f ↔
     ∀ (x : M) (u v : TangentSpace I x), secondFundForm cov gM gN f x u v = 0 := Iff.rfl
 
 /-- An immersion is **minimal** for `cov` if `meanCurvature` vanishes identically. -/
 def IsMinimal (hf : IsPseudoIsometricImmersion gM gN f) : Prop :=
   ∀ x : M, meanCurvature cov gM gN f hf x = 0
+
 theorem isMinimal_def (hf : IsPseudoIsometricImmersion gM gN f) :
     IsMinimal cov gM gN f hf ↔ ∀ x : M, meanCurvature cov gM gN f hf x = 0 := Iff.rfl
+
 @[simp, grind =] theorem isMinimal_iff (hf : IsPseudoIsometricImmersion gM gN f) :
     IsMinimal cov gM gN f hf ↔ ∀ x : M, meanCurvature cov gM gN f hf x = 0 := Iff.rfl
 
@@ -1114,9 +1170,11 @@ theorem isMinimal_def (hf : IsPseudoIsometricImmersion gM gN f) :
 def IsTotallyUmbilical (hf : IsPseudoIsometricImmersion gM gN f) : Prop :=
   ∀ (x : M) (u v : TangentSpace I x),
     secondFundForm cov gM gN f x u v = gM x u v • meanCurvature cov gM gN f hf x
+
 theorem isTotallyUmbilical_def (hf : IsPseudoIsometricImmersion gM gN f) :
     IsTotallyUmbilical cov gM gN f hf ↔ ∀ (x : M) (u v : TangentSpace I x),
       secondFundForm cov gM gN f x u v = gM x u v • meanCurvature cov gM gN f hf x := Iff.rfl
+
 @[simp, grind =] theorem isTotallyUmbilical_iff (hf : IsPseudoIsometricImmersion gM gN f) :
     IsTotallyUmbilical cov gM gN f hf ↔ ∀ (x : M) (u v : TangentSpace I x),
       secondFundForm cov gM gN f x u v = gM x u v • meanCurvature cov gM gN f hf x := Iff.rfl
@@ -1127,10 +1185,12 @@ theorem isMinimal_of_isTotallyGeodesic (hf : IsPseudoIsometricImmersion gM gN f)
   rw [meanCurvature_def, LinearMap.BilinForm.metricContract_eq_sum_dualBasis _ (gM.nondegenerate x)
     _ (Module.finBasis ℝ (TangentSpace I x))]
   simp only [secondFundFormBilin_apply]; rw [Finset.sum_eq_zero fun i _ ↦ htg x _ _, smul_zero]
+
 /-- Every totally geodesic pseudo-isometric immersion is totally umbilical. -/
 theorem isTotallyUmbilical_of_isTotallyGeodesic (hf : IsPseudoIsometricImmersion gM gN f)
     (htg : IsTotallyGeodesic cov gM gN f) : IsTotallyUmbilical cov gM gN f hf := fun x u v ↦ by
   rw [htg x u v, isMinimal_of_isTotallyGeodesic cov gM gN f hf htg x, smul_zero]
+
 /-- Two ambient connections with identical second fundamental form at `x` have identical mean
 curvature vector at `x`. -/
 theorem meanCurvature_eq_of_secondFundForm_eq
@@ -1141,6 +1201,7 @@ theorem meanCurvature_eq_of_secondFundForm_eq
   have hB : secondFundFormBilin cov₁ gM gN f hf x = secondFundFormBilin cov₂ gM gN f hf x := by
     ext u v; exact hσ u v
   rw [meanCurvature_def, meanCurvature_def, hB]
+
 /-- Two ambient connections with identical second fundamental form define equivalent `IsMinimal`
 predicates. -/
 theorem isMinimal_iff_of_secondFundForm_eq
@@ -1149,6 +1210,7 @@ theorem isMinimal_iff_of_secondFundForm_eq
     (hσ : ∀ x u v, secondFundForm cov₁ gM gN f x u v = secondFundForm cov₂ gM gN f x u v) :
     IsMinimal cov₁ gM gN f hf ↔ IsMinimal cov₂ gM gN f hf :=
   forall_congr' fun x ↦ by rw [meanCurvature_eq_of_secondFundForm_eq gM gN f hf (hσ x)]
+
 /-- Two ambient connections with identical second fundamental form define equivalent
 `IsTotallyUmbilical` predicates. -/
 theorem isTotallyUmbilical_iff_of_secondFundForm_eq

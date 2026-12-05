@@ -54,16 +54,19 @@ over `K` if every `x : X` admits an affine open `U ∋ x` and an `AlgebraicChart
 def IsNormalCrossings (D : X.IdealSheafData) : Prop :=
   ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧ Nonempty (AlgebraicChart K
     (((Scheme.ΓSpecIso (.of K)).inv ≫ (X ↘ Spec (.of K)).appLE ⊤ U.1 le_top).hom) (D.ideal U))
+
 /-- Definitional unfolding of `Scheme.IdealSheafData.IsNormalCrossings`. -/
 theorem isNormalCrossings_def (D : X.IdealSheafData) :
     D.IsNormalCrossings K = ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧ Nonempty (AlgebraicChart K
       (((Scheme.ΓSpecIso (.of K)).inv ≫ (X ↘ Spec (.of K)).appLE ⊤ U.1 le_top).hom) (D.ideal U)) :=
   by rfl
+
 /-- Characterization of `Scheme.IdealSheafData.IsNormalCrossings`. -/
 @[grind =] theorem isNormalCrossings_iff (D : X.IdealSheafData) :
     D.IsNormalCrossings K ↔ ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧ Nonempty (AlgebraicChart K
       (((Scheme.ΓSpecIso (.of K)).inv ≫ (X ↘ Spec (.of K)).appLE ⊤ U.1 le_top).hom) (D.ideal U)) :=
   Iff.rfl
+
 /-- Characterization of `D.IsNormalCrossings K` via `Scheme.baseRingToStructurePresheaf K`. -/
 theorem isNormalCrossings_iff_baseRingToStructurePresheaf (D : X.IdealSheafData) :
     D.IsNormalCrossings K ↔ ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧
@@ -92,12 +95,14 @@ theorem IsNormalCrossings.exists_algebraicChart_le {D : X.IdealSheafData}
       ← X.baseRingToStructurePresheaf_app_eq_appLE K, ← CommRingCat.hom_comp,
       ← (X.baseRingToStructurePresheaf K).naturality]; rfl
   exact ⟨U', hrW, hxr, ⟨hσ ▸ c.map res het (D.map_ideal_basicOpen U r)⟩⟩
+
 /-- Every algebraic normal crossings divisor over `K` is an effective Cartier divisor. -/
 theorem IsNormalCrossings.isEffectiveCartier {D : X.IdealSheafData}
     (hD : D.IsNormalCrossings K) : D.IsEffectiveCartier := by
   rw [isEffectiveCartier_iff]; intro x; obtain ⟨U, hxU, ⟨c⟩⟩ := hD x
   exact ⟨U, hxU, c.generator, (isRegular_iff_mem_nonZeroDivisors.mpr
     c.generator_mem_nonZeroDivisors).isSMulRegular, c.ideal_eq_span_generator⟩
+
 /-- The closed subscheme `D.subscheme` of an algebraic normal crossings divisor is reduced. -/
 theorem IsNormalCrossings.isReduced_subscheme {D : X.IdealSheafData}
     (hD : D.IsNormalCrossings K) : IsReduced D.subscheme := by
@@ -109,10 +114,12 @@ theorem IsNormalCrossings.isReduced_subscheme {D : X.IdealSheafData}
     rw [← CommRingCat.hom_comp, X.presheaf.germ_res]
   rw [D.map_radical_ideal_germ V x hxV, hgerm, ← Ideal.map_map, D.map_ideal' (homOfLE hUV).op,
     ← D.map_radical_ideal_germ U x hxU, Ideal.radical_eq_iff.mpr c.isRadical]
+
 /-- Every algebraic normal crossings divisor is radical (`D.radical = D`). -/
 theorem IsNormalCrossings.radical_eq {D : X.IdealSheafData}
     (hD : D.IsNormalCrossings K) : D.radical = D :=
   D.isReduced_subscheme_iff_radical_eq.mp hD.isReduced_subscheme
+
 /-- Any `K`-scheme carrying an algebraic normal crossings divisor over `K` is smooth over `K`. -/
 theorem IsNormalCrossings.smooth_over {D : X.IdealSheafData}
     (hD : D.IsNormalCrossings K) : Smooth (X ↘ Spec (.of K)) := by
@@ -132,10 +139,12 @@ theorem IsNormalCrossings.smooth_over {D : X.IdealSheafData}
       ((Scheme.ΓSpecIso (.of K)).inv ((Scheme.ΓSpecIso (.of K)).hom z))
     rw [Iso.hom_inv_id_apply]
   rw [heq]; exact (RingHom.isStandardSmooth_respectsIso.right _ e.symm hK).smooth
+
 /-- Any `K`-scheme carrying an algebraic normal crossings divisor over `K` is regular. -/
 theorem IsNormalCrossings.isRegular {D : X.IdealSheafData}
     (hD : D.IsNormalCrossings K) : IsRegular X :=
   have := hD.smooth_over; IsRegular.of_smooth (X ↘ Spec (.of K))
+
 variable (K) in
 /-- On a scheme `X` smooth over `Spec (.of K)`, `⊤` is an algebraic normal crossings divisor. -/
 theorem isNormalCrossings_top_of_smooth [Smooth (X ↘ Spec (.of K))] :
@@ -167,11 +176,13 @@ theorem isNormalCrossings_top_of_smooth [Smooth (X ↘ Spec (.of K))] :
       ← (X.baseRingToStructurePresheaf K).naturality]; rfl
   rw [hcomp] at hstd'; obtain ⟨m, φ, hφC, hφ⟩ := hstd'.exists_etale_mvPolynomial
   exact ⟨U', hxr, ⟨⟨m, 0, Nat.zero_le m, φ, hφC, hφ, by simp⟩⟩⟩
+
 variable (K) in
 /-- `⊤ : X.IdealSheafData` is normal crossings over `K` iff `X` is smooth over `Spec (.of K)`. -/
 @[simp, grind =] theorem isNormalCrossings_top_iff :
     (⊤ : X.IdealSheafData).IsNormalCrossings K ↔ Smooth (X ↘ Spec (.of K)) :=
   ⟨fun h ↦ h.smooth_over, fun _ ↦ isNormalCrossings_top_of_smooth K⟩
+
 /-- **Étale permanence**: pulling back along an étale `K`-morphism preserves normal crossings. -/
 theorem IsNormalCrossings.comap_of_etale {X' : Scheme.{u}} [Scheme.Over X' (Spec (.of K))]
     {D : X.IdealSheafData} (hD : D.IsNormalCrossings K) (g : X' ⟶ X) [g.IsOver (Spec (.of K))]
@@ -193,6 +204,7 @@ theorem IsNormalCrossings.comap_of_etale {X' : Scheme.{u}} [Scheme.Over X' (Spec
     exact (ConcreteCategory.congr_hom
       ((X'.baseRingToStructurePresheaf K).naturality (homOfLE hVU).op) a).symm
   exact ⟨V', hxV, ⟨hσ ▸ c.map _ het (D.ideal_comap_of_le g U V' hVU).symm⟩⟩
+
 /-- **Open-immersion permanence**: open immersions preserve algebraic normal crossings divisors. -/
 theorem IsNormalCrossings.comap_of_isOpenImmersion {X' : Scheme.{u}}
     [Scheme.Over X' (Spec (.of K))] {D : X.IdealSheafData} (hD : D.IsNormalCrossings K)
@@ -210,6 +222,7 @@ class IsLogResolution (K : Type u) [Field K] {X Y : Scheme.{u}}
     extends IsPrincipalization I f where
   /-- The reduced pullback `(I.comap f).radical` is normal crossings over `K`. -/
   isNormalCrossings_radical_comap : (I.comap f).radical.IsNormalCrossings K
+
 /-- Characterization of `IsLogResolution` in terms of `IsPrincipalization` and normal crossings of
 the reduced pullback. -/
 @[simp, grind =] theorem isLogResolution_iff (K : Type u) [Field K] {X Y : Scheme.{u}}
@@ -218,6 +231,7 @@ the reduced pullback. -/
     IsLogResolution K I f ↔ IsPrincipalization I f ∧ (I.comap f).radical.IsNormalCrossings K :=
   ⟨fun h ↦ ⟨h.toIsPrincipalization, h.isNormalCrossings_radical_comap⟩,
     fun ⟨hp, hnc⟩ ↦ { toIsPrincipalization := hp, isNormalCrossings_radical_comap := hnc }⟩
+
 /-- For `Y` smooth over `Spec (.of K)`, `IsLogResolution K ⊤ f` iff `IsStrongResolution f`. -/
 theorem isLogResolution_top_iff (K : Type u) [Field K] {X Y : Scheme.{u}}
     [Scheme.Over X (Spec (.of K))] [Scheme.Over Y (Spec (.of K))] [Smooth (Y ↘ Spec (.of K))]
@@ -226,12 +240,14 @@ theorem isLogResolution_top_iff (K : Type u) [Field K] {X Y : Scheme.{u}}
   rw [isLogResolution_iff, isPrincipalization_top_iff, Scheme.IdealSheafData.comap_top,
     Scheme.IdealSheafData.radical_top, Scheme.IdealSheafData.isNormalCrossings_top_iff]
   exact and_iff_left ‹_›
+
 /-- Restricting an `S`-morphism `f : Y ⟶ X` to `W : X.Opens` produces an `S`-morphism `f ∣_ W`. -/
 instance instIsOverMorphismRestrict {S X Y : Scheme.{u}} [Scheme.Over X S] [Scheme.Over Y S]
     (f : Y ⟶ X) [f.IsOver S] (W : X.Opens) : (f ∣_ W).IsOver S where
   comp_over := by
     rw [← Scheme.Opens.ι_comp_over, morphismRestrict_ι_assoc, CategoryTheory.comp_over,
       Scheme.Opens.ι_comp_over]
+
 /-- Pulling back the radical of an ideal sheaf along an open immersion commutes with taking
 radicals. -/
 theorem comap_radical_of_isOpenImmersion {X Y : Scheme.{u}} (I : Y.IdealSheafData)
@@ -240,6 +256,7 @@ theorem comap_radical_of_isOpenImmersion {X Y : Scheme.{u}} (I : Y.IdealSheafDat
   rw [Scheme.IdealSheafData.radical_ideal, Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion,
     Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion, Scheme.IdealSheafData.radical_ideal,
     Ideal.comap_radical]
+
 /-- Restricting a principalization `f` of `I` to `W` with `f ∣_ W` birational principalizes
 `I.comap W.ι`. -/
 theorem IsPrincipalization.morphismRestrict {X Y : Scheme.{u}} {I : X.IdealSheafData}
@@ -262,6 +279,7 @@ theorem IsPrincipalization.morphismRestrict {X Y : Scheme.{u}} {I : X.IdealSheaf
         (morphismRestrictRestrict f W V)).mpr ((MorphismProperty.isomorphisms.iff _).mpr
           (IsPrincipalization.isIso_morphismRestrict_of_subset_regularLocus_diff_support
             (I := I) (f := f) (W.ι ''ᵁ V) hV')))
+
 /-- **Open-subscheme restriction of log resolutions**: if `f` is a log resolution of `(X, I)` over
 `K` and `f ∣_ W` is birational, then `f ∣_ W` is a log resolution of `(W, I.comap W.ι)` over `K`. -/
 theorem IsLogResolution.morphismRestrict (K : Type u) [Field K] {X Y : Scheme.{u}}
@@ -294,16 +312,20 @@ variable (K : Type u) [Field K] {n r s : ℕ}
 /-- Coordinate boundary ideal `D_{n, s} = (∏_{m < s} X_m)` in `MvPolynomial (Fin n) K`. -/
 noncomputable def coordBoundaryIdeal (hs : s ≤ n) : Ideal (MvPolynomial (Fin n) K) :=
   Ideal.span {∏ m : Fin s, MvPolynomial.X (Fin.castLE hs m)}
+
 /-- Definitional unfolding of `coordBoundaryIdeal`. -/
 theorem coordBoundaryIdeal_def (hs : s ≤ n) :
     coordBoundaryIdeal K hs = Ideal.span {∏ m : Fin s, MvPolynomial.X (Fin.castLE hs m)} := by rfl
+
 /-- Coordinate center ideal `I_{n, r} = (X_0, …, X_{r - 1})` in `MvPolynomial (Fin n) K`. -/
 noncomputable def coordCenterIdeal (hr : r ≤ n) : Ideal (MvPolynomial (Fin n) K) :=
   Ideal.span (Set.range fun j : Fin r ↦ MvPolynomial.X (Fin.castLE hr j))
+
 /-- Definitional unfolding of `coordCenterIdeal`. -/
 theorem coordCenterIdeal_def (hr : r ≤ n) :
     coordCenterIdeal K hr =
       Ideal.span (Set.range fun j : Fin r ↦ MvPolynomial.X (Fin.castLE hr j)) := by rfl
+
 private noncomputable def coordBlowupForwardGen (hr : r ≤ n) (i₀ : Fin r) (k : Fin n) :
     (coordCenterIdeal K hr).affineBlowup (MvPolynomial.X (R := K) (Fin.castLE hr i₀))
       (Localization.Away (MvPolynomial.X (R := K) (Fin.castLE hr i₀))) :=
@@ -313,12 +335,14 @@ private noncomputable def coordBlowupForwardGen (hr : r ≤ n) (i₀ : Fin r) (k
     else ⟨divBy (MvPolynomial.X k) (MvPolynomial.X (Fin.castLE hr i₀)),
       Ideal.divBy_mem_affineBlowup (Ideal.subset_span ⟨⟨k.1, hk⟩, rfl⟩)⟩
   else algebraMap (MvPolynomial (Fin n) K) _ (MvPolynomial.X k)
+
 private noncomputable def coordBlowupBaseSubst (hr : r ≤ n) (i₀ : Fin r) (k : Fin n) :
     MvPolynomial (Fin n) K :=
   if (k : ℕ) < r then
     if k = Fin.castLE hr i₀ then MvPolynomial.X (Fin.castLE hr i₀)
     else MvPolynomial.X (Fin.castLE hr i₀) * MvPolynomial.X k
   else MvPolynomial.X k
+
 private lemma fwd_comp_subst (hr : r ≤ n) (i₀ : Fin r) :
     (MvPolynomial.aeval (coordBlowupForwardGen K hr i₀)).comp
         (MvPolynomial.aeval (coordBlowupBaseSubst K hr i₀)) =
@@ -336,6 +360,7 @@ private lemma fwd_comp_subst (hr : r ≤ n) (i₀ : Fin r) :
     rw [hx₀]; simp only [coordBlowupForwardGen, hkr, hki, ↓reduceDIte]
     ext; exact algebraMap_mul_divBy _ _
   · rw [MvPolynomial.aeval_X]; simp [coordBlowupForwardGen, hkr]
+
 private lemma coordBlowupAlgEquiv_bijective (hr : r ≤ n) (i₀ : Fin r) :
     Function.Bijective (MvPolynomial.aeval (coordBlowupForwardGen K hr i₀) :
       MvPolynomial (Fin n) K →ₐ[K]
@@ -410,6 +435,7 @@ noncomputable def coordBlowupAlgEquiv (hr : r ≤ n) (i₀ : Fin r) :
       (coordCenterIdeal K hr).affineBlowup (MvPolynomial.X (R := K) (Fin.castLE hr i₀))
         (Localization.Away (MvPolynomial.X (R := K) (Fin.castLE hr i₀))) :=
   AlgEquiv.ofBijective _ (coordBlowupAlgEquiv_bijective K hr i₀)
+
 /-- Explicit evaluation of `coordBlowupAlgEquiv` on every variable `X k` (`k : Fin n`). -/
 theorem coordBlowupAlgEquiv_apply_X (hr : r ≤ n) (i₀ : Fin r) (k : Fin n) :
     coordBlowupAlgEquiv K hr i₀ (MvPolynomial.X k) =
@@ -422,11 +448,13 @@ theorem coordBlowupAlgEquiv_apply_X (hr : r ≤ n) (i₀ : Fin r) (k : Fin n) :
       else algebraMap (MvPolynomial (Fin n) K) _ (MvPolynomial.X k) := by
   change MvPolynomial.aeval (coordBlowupForwardGen K hr i₀) (MvPolynomial.X k) = _
   rw [MvPolynomial.aeval_X]; rfl
+
 /-- Evaluation of `coordBlowupAlgEquiv` on the distinguished chart variable `X i₀`. -/
 @[simp] theorem coordBlowupAlgEquiv_apply_X_eq_of_eq (hr : r ≤ n) (i₀ : Fin r) :
     coordBlowupAlgEquiv K hr i₀ (MvPolynomial.X (Fin.castLE hr i₀)) =
       algebraMap (MvPolynomial (Fin n) K) _ (MvPolynomial.X (Fin.castLE hr i₀)) := by
   rw [coordBlowupAlgEquiv_apply_X]; simp [i₀.2]
+
 /-- Evaluation of `coordBlowupAlgEquiv` on a center variable `X j` (`j < r`, `j ≠ i₀`). -/
 theorem coordBlowupAlgEquiv_apply_X_eq_divBy (hr : r ≤ n) (i₀ j : Fin r) (hj : j ≠ i₀) :
     coordBlowupAlgEquiv K hr i₀ (MvPolynomial.X (Fin.castLE hr j)) =
@@ -434,11 +462,13 @@ theorem coordBlowupAlgEquiv_apply_X_eq_divBy (hr : r ≤ n) (i₀ j : Fin r) (hj
         Ideal.divBy_mem_affineBlowup (coordCenterIdeal_def K hr ▸ Ideal.subset_span ⟨j, rfl⟩)⟩ := by
   have hjne : Fin.castLE hr j ≠ Fin.castLE hr i₀ := fun h ↦ hj (Fin.castLE_injective hr h)
   rw [coordBlowupAlgEquiv_apply_X]; simp [j.2, hjne]
+
 /-- Evaluation of `coordBlowupAlgEquiv` on a non-center variable `X k` (`r ≤ k < n`). -/
 theorem coordBlowupAlgEquiv_apply_X_eq_of_not_lt (hr : r ≤ n) (i₀ : Fin r) {k : Fin n}
     (hk : ¬ (k : ℕ) < r) : coordBlowupAlgEquiv K hr i₀ (MvPolynomial.X k) =
       algebraMap (MvPolynomial (Fin n) K) _ (MvPolynomial.X k) := by
   rw [coordBlowupAlgEquiv_apply_X]; simp [hk]
+
 /-- Inverse evaluation of `coordBlowupAlgEquiv` on the distinguished chart variable `X i₀`. -/
 @[simp] theorem coordBlowupAlgEquiv_symm_algebraMap_X_self (hr : r ≤ n) (i₀ : Fin r) :
     (coordBlowupAlgEquiv K hr i₀).symm
@@ -446,6 +476,7 @@ theorem coordBlowupAlgEquiv_apply_X_eq_of_not_lt (hr : r ≤ n) (i₀ : Fin r) {
       MvPolynomial.X (Fin.castLE hr i₀) :=
   (coordBlowupAlgEquiv K hr i₀).symm_apply_eq.mpr
     (coordBlowupAlgEquiv_apply_X_eq_of_eq K hr i₀).symm
+
 /-- Inverse evaluation of `coordBlowupAlgEquiv` on the Rees generator `X j / X i₀` (`j ≠ i₀`). -/
 theorem coordBlowupAlgEquiv_symm_divBy_X (hr : r ≤ n) (i₀ j : Fin r) (hj : j ≠ i₀) :
     (coordBlowupAlgEquiv K hr i₀).symm
@@ -454,16 +485,19 @@ theorem coordBlowupAlgEquiv_symm_divBy_X (hr : r ≤ n) (i₀ j : Fin r) (hj : j
       MvPolynomial.X (Fin.castLE hr j) :=
   (coordBlowupAlgEquiv K hr i₀).symm_apply_eq.mpr
     (coordBlowupAlgEquiv_apply_X_eq_divBy K hr i₀ j hj).symm
+
 /-- Inverse evaluation of `coordBlowupAlgEquiv` on an unblown-up variable `X k` (`r ≤ k < n`). -/
 theorem coordBlowupAlgEquiv_symm_algebraMap_X_of_not_lt (hr : r ≤ n) (i₀ : Fin r) {k : Fin n}
     (hk : ¬ (k : ℕ) < r) : (coordBlowupAlgEquiv K hr i₀).symm
         (algebraMap (MvPolynomial (Fin n) K) _ (MvPolynomial.X k)) = MvPolynomial.X k :=
   (coordBlowupAlgEquiv K hr i₀).symm_apply_eq.mpr
     (coordBlowupAlgEquiv_apply_X_eq_of_not_lt K hr i₀ hk).symm
+
 private noncomputable def coordBlowupTargetPoly (hr : r ≤ n) (hs : s ≤ n) (i₀ : Fin r) :
     MvPolynomial (Fin n) K :=
   if (i₀ : ℕ) < s then ∏ m : Fin s, MvPolynomial.X (Fin.castLE hs m)
   else (∏ m : Fin s, MvPolynomial.X (Fin.castLE hs m)) * MvPolynomial.X (Fin.castLE hr i₀)
+
 private lemma squarefree_coordBlowupTargetPoly (hr : r ≤ n) (hs : s ≤ n) (i₀ : Fin r) :
     Squarefree (coordBlowupTargetPoly K hr hs i₀) := by
   classical
@@ -481,6 +515,7 @@ private lemma squarefree_coordBlowupTargetPoly (hr : r ≤ n) (hs : s ≤ n) (i�
         (∏ m : Fin s, MvPolynomial.X (Fin.castLE hs m)) * MvPolynomial.X (Fin.castLE hr i₀) by
           rw [Fin.prod_univ_castSucc]; simp [f]) ▸
       TauCeti.MvPolynomial.squarefree_prod_X_of_injective hf Finset.univ
+
 private lemma radical_coordBlowupSubst_span (hr : r ≤ n) (hs : s ≤ n) (i₀ : Fin r) :
     (Ideal.span {(∏ m : Fin s, coordBlowupBaseSubst K hr i₀ (Fin.castLE hs m)) *
       MvPolynomial.X (Fin.castLE hr i₀)}).radical =
@@ -524,11 +559,13 @@ private lemma radical_coordBlowupSubst_span (hr : r ≤ n) (hs : s ≤ n) (i₀ 
   exact le_antisymm ((Ideal.radical_eq_iff.mpr hrad) ▸ Ideal.radical_mono
       ((Ideal.span_singleton_le_iff_mem _).mpr (Ideal.mem_span_singleton.mpr hqp)))
     ((Ideal.span_singleton_le_iff_mem _).mpr ⟨s + 2, Ideal.mem_span_singleton.mpr hpq⟩)
+
 private noncomputable def coordBlowupChartAut (hr : r ≤ n) (i₀ : Fin r) :
     MvPolynomial (Fin n) K ≃ₐ[K] MvPolynomial (Fin n) K :=
   if his : (i₀ : ℕ) < s then AlgEquiv.refl
   else MvPolynomial.renameEquiv K
     (Equiv.swap (⟨s, by have := i₀.2; omega⟩ : Fin n) (Fin.castLE hr i₀))
+
 private lemma prod_X_cast_fin {a b : ℕ} (hab : a = b) (ha : a ≤ n) (hb : b ≤ n) :
     (∏ i : Fin a, MvPolynomial.X (R := K) (Fin.castLE ha i)) =
       ∏ i : Fin b, MvPolynomial.X (R := K) (Fin.castLE hb i) :=
@@ -536,6 +573,7 @@ private lemma prod_X_cast_fin {a b : ℕ} (hab : a = b) (ha : a ≤ n) (hb : b �
     (fun x _ y _ h ↦ Fin.ext (by simpa using congrArg Fin.val h))
     (fun y _ ↦ ⟨Fin.cast hab.symm y, Finset.mem_univ _, by ext; simp⟩)
     fun _ _ ↦ congrArg MvPolynomial.X (Fin.ext rfl)
+
 private lemma coordBlowupChartAut_prod (hr : r ≤ n) (hs : s ≤ n) (i₀ : Fin r)
     (hle : (if (i₀ : ℕ) < s then s else s + 1) ≤ n) :
     coordBlowupChartAut K (s := s) hr i₀
@@ -553,6 +591,7 @@ private lemma coordBlowupChartAut_prod (hr : r ≤ n) (hs : s ≤ n) (i₀ : Fin
         (fun h ↦ his (congrArg Fin.val h ▸ m.2))
     · rw [show Fin.castLE hs1 (Fin.last s) = ⟨s, by have := i₀.2; omega⟩ by ext; rfl,
         Equiv.swap_apply_left]
+
 private lemma coordBlowup_radical_ideal_eq (hr : r ≤ n) (hs : s ≤ n) (i₀ : Fin r) :
     (((coordBoundaryIdeal K hs) * (coordCenterIdeal K hr)).map
       (algebraMap (MvPolynomial (Fin n) K)
@@ -615,12 +654,15 @@ noncomputable def coordBlowupAlgebraicChart (hr : r ≤ n) (hs : s ≤ n) (i₀ 
     rw [coordBlowup_radical_ideal_eq]; congr 1; congr 1
     change _ = coordBlowupAlgEquiv K hr i₀ (coordBlowupChartAut K (s := s) hr i₀ _)
     rw [coordBlowupChartAut_prod]
+
 /-- The ambient dimension of `coordBlowupAlgebraicChart` is `n`. -/
 @[simp] theorem coordBlowupAlgebraicChart_n (hr : r ≤ n) (hs : s ≤ n) (i₀ : Fin r) :
     (coordBlowupAlgebraicChart K hr hs i₀).n = n := by rfl
+
 /-- The boundary rank of `coordBlowupAlgebraicChart` is `s` when `i₀ < s` and `s + 1` otherwise. -/
 @[simp] theorem coordBlowupAlgebraicChart_r (hr : r ≤ n) (hs : s ≤ n) (i₀ : Fin r) :
     (coordBlowupAlgebraicChart K hr hs i₀).r = if (i₀ : ℕ) < s then s else s + 1 := by rfl
+
 /-- Evaluation of `(coordBlowupAlgebraicChart K hr hs i₀).coord` on `p`. -/
 theorem coordBlowupAlgebraicChart_coord_apply (hr : r ≤ n) (hs : s ≤ n) (i₀ : Fin r)
     (p : MvPolynomial (Fin (coordBlowupAlgebraicChart K hr hs i₀).n) K) :
@@ -670,6 +712,7 @@ private lemma localOrder_le_one_of_algebraicChart_prime
     ENat.natCast_add_one_le_iff.mpr (not_le.mp hnot_le)
   rw [Ideal.natCast_le_localOrder_iff, hmap_eq] at h2
   exact δ.algebraMap_notMem_maximalIdeal_sq hδ_notMem (h2 hi₀)
+
 private lemma orderAt_le_one_of_isNormalCrossings_of_isPrime_stalkIdeal
     {K : Type u} [Field K] {X : Scheme.{u}} [Scheme.Over X (Spec (.of K))]
     {D : X.IdealSheafData} (hD : D.IsNormalCrossings K) (x : X)
@@ -693,10 +736,12 @@ noncomputable def affinePlanePrincipalIdealSheafRat (f : MvPolynomial (Fin 2) �
     (Spec (.of (MvPolynomial (Fin 2) ℚ))).IdealSheafData :=
   Scheme.IdealSheafData.ofIdealTop
     ((Ideal.span {f}).map (Scheme.ΓSpecIso (.of (MvPolynomial (Fin 2) ℚ))).inv.hom)
+
 /-- Definitional unfolding of `affinePlanePrincipalIdealSheafRat`. -/
 theorem affinePlanePrincipalIdealSheafRat_def (f : MvPolynomial (Fin 2) ℚ) :
     affinePlanePrincipalIdealSheafRat f = Scheme.IdealSheafData.ofIdealTop
       ((Ideal.span {f}).map (Scheme.ΓSpecIso (.of (MvPolynomial (Fin 2) ℚ))).inv.hom) := by rfl
+
 /-- The global-section ideal of `affinePlanePrincipalIdealSheafRat f` on `⊤` is the image of `(f)`
 under `ΓSpecIso.inv`. -/
 @[simp] theorem ideal_top_affinePlanePrincipalIdealSheafRat (f : MvPolynomial (Fin 2) ℚ) :
@@ -705,6 +750,7 @@ under `ΓSpecIso.inv`. -/
       (Ideal.span {f}).map (Scheme.ΓSpecIso (.of (MvPolynomial (Fin 2) ℚ))).inv.hom := by
   simp only [affinePlanePrincipalIdealSheafRat_def, Scheme.IdealSheafData.ofIdealTop_ideal,
     homOfLE_refl, op_id, CategoryTheory.Functor.map_id, CommRingCat.hom_id, Ideal.map_id]
+
 private lemma isEffectiveCartier_affinePlanePrincipalIdealSheafRat_of_ne_zero
     {f : MvPolynomial (Fin 2) ℚ} (hf : f ≠ 0) :
     (affinePlanePrincipalIdealSheafRat f).IsEffectiveCartier := by
@@ -739,11 +785,13 @@ theorem isNormalCrossings_coordCross_affinePlaneRat :
       simp [Utop, Scheme.Hom.appTop, Scheme.Hom.app_eq_appLE], ← Scheme.ΓSpecIso_inv_naturality]
     rfl
   exact ⟨hσ ▸ (modelAlgebraicChart ℚ 2 2 le_rfl).map φ het hideal.symm⟩
+
 /-- The doubled coordinate axis `(X 0 ^ 2)` on `𝔸²_ℚ` is an effective Cartier divisor. -/
 theorem isEffectiveCartier_doubledAxis_affinePlaneRat :
     (affinePlanePrincipalIdealSheafRat (MvPolynomial.X 0 ^ 2)).IsEffectiveCartier :=
   isEffectiveCartier_affinePlanePrincipalIdealSheafRat_of_ne_zero
     (pow_ne_zero 2 (MvPolynomial.X_ne_zero 0))
+
 /-- The closed subscheme cut out by `(X 0 ^ 2)` on `𝔸²_ℚ` is not reduced. -/
 theorem not_isReduced_subscheme_doubledAxis_affinePlaneRat :
     ¬ IsReduced (affinePlanePrincipalIdealSheafRat (MvPolynomial.X 0 ^ 2)).subscheme := by
@@ -761,10 +809,12 @@ theorem not_isReduced_subscheme_doubledAxis_affinePlaneRat :
     MvPolynomial.X (R := ℚ) (0 : Fin 2) ∈ Ideal.span {MvPolynomial.X (R := ℚ) (0 : Fin 2) ^ 2})
   exact MvPolynomial.prime_X.not_isUnit (IsUnit.of_mul_eq_one q
     (mul_left_cancel₀ (MvPolynomial.X_ne_zero (0 : Fin 2)) (by linear_combination -hq)))
+
 /-- **Doubled axis negative witness on `𝔸²_ℚ`**: `(X 0 ^ 2)` is not normal crossings over `ℚ`. -/
 theorem not_isNormalCrossings_doubledAxis_affinePlaneRat :
     ¬ (affinePlanePrincipalIdealSheafRat (MvPolynomial.X 0 ^ 2)).IsNormalCrossings ℚ :=
   fun h ↦ not_isReduced_subscheme_doubledAxis_affinePlaneRat h.isReduced_subscheme
+
 private lemma prime_cuspidal_mvPoly :
     Prime (MvPolynomial.X 1 ^ 2 - MvPolynomial.X 0 ^ 3 : MvPolynomial (Fin 2) ℚ) := by
   let f : Polynomial (Polynomial ℚ) :=
@@ -791,6 +841,7 @@ theorem isEffectiveCartier_cuspidalCubic_affinePlaneRat :
     (affinePlanePrincipalIdealSheafRat
       (MvPolynomial.X 1 ^ 2 - MvPolynomial.X 0 ^ 3)).IsEffectiveCartier :=
   isEffectiveCartier_affinePlanePrincipalIdealSheafRat_of_ne_zero prime_cuspidal_mvPoly.ne_zero
+
 /-- The closed subscheme of the cuspidal cubic `(X 1 ^ 2 - X 0 ^ 3)` on `𝔸²_ℚ` is reduced. -/
 theorem isReduced_subscheme_cuspidalCubic_affinePlaneRat :
     IsReduced (affinePlanePrincipalIdealSheafRat
@@ -807,6 +858,7 @@ theorem isReduced_subscheme_cuspidalCubic_affinePlaneRat :
     ← Ideal.comap_radical, Ideal.radical_eq_iff.mpr
       ((Ideal.span_singleton_prime prime_cuspidal_mvPoly.ne_zero).mpr
         prime_cuspidal_mvPoly).isRadical]
+
 private noncomputable def originPrimePlaneRat :
     PrimeSpectrum (CommRingCat.of (MvPolynomial (Fin 2) ℚ)) :=
   ⟨RingHom.ker (MvPolynomial.constantCoeff : MvPolynomial (Fin 2) ℚ →+* ℚ), RingHom.ker_isPrime _⟩
@@ -883,6 +935,7 @@ theorem exists_nontrivial_isNormalCrossings :
     have hc := congrArg MvPolynomial.constantCoeff hq; simp at hc
   exact ⟨Spec (.of (MvPolynomial (Fin 2) ℚ)), inferInstance, D, nontrivial_affinePlaneRat, hne_top,
     isNormalCrossings_coordCross_affinePlaneRat⟩
+
 /-- Negative non-vacuity witness for `Scheme.IdealSheafData.IsNormalCrossings`. -/
 theorem exists_nontrivial_isEffectiveCartier_isReduced_not_isNormalCrossings :
     ∃ (X : Scheme.{0}) (_ : X.Over (Spec (.of ℚ))) (D : X.IdealSheafData),
@@ -894,6 +947,7 @@ theorem exists_nontrivial_isEffectiveCartier_isReduced_not_isNormalCrossings :
     isEffectiveCartier_cuspidalCubic_affinePlaneRat,
     isReduced_subscheme_cuspidalCubic_affinePlaneRat,
     not_isNormalCrossings_cuspidalCubic_affinePlaneRat⟩
+
 /-- Positive non-vacuity witness for `IsLogResolution`. -/
 theorem exists_nontrivial_isLogResolution :
     ∃ (X Y : Scheme.{0}) (_ : X.Over (Spec (.of ℚ))) (_ : Y.Over (Spec (.of ℚ)))
@@ -905,6 +959,7 @@ theorem exists_nontrivial_isLogResolution :
     { toIsPrincipalization := isPrincipalization_id_of_isEffectiveCartier hnc.isEffectiveCartier
       isNormalCrossings_radical_comap := by
         rw [Scheme.IdealSheafData.comap_id, hnc.radical_eq]; exact hnc }⟩
+
 /-- Negative non-vacuity witness for `IsLogResolution`. -/
 theorem exists_nontrivial_isPrincipalization_not_isLogResolution :
     ∃ (X : Scheme.{0}) (_ : X.Over (Spec (.of ℚ))) (D : X.IdealSheafData)

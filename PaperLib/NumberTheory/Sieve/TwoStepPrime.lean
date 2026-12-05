@@ -36,59 +36,77 @@ namespace Nat
 /-- Predicate that $p$ is prime, $k p + r > 0$ in $\mathbb{Z}$, and $|k p + r|$ is prime. -/
 def IsTwoStepPrime (k : ℕ) (r : ℤ) (p : ℕ) : Prop :=
   p.Prime ∧ 0 < (k : ℤ) * p + r ∧ ((k : ℤ) * p + r).natAbs.Prime
+
 /-- Logical characterization of `Nat.IsTwoStepPrime`. -/
 @[simp, grind =] lemma isTwoStepPrime_iff {k : ℕ} {r : ℤ} {p : ℕ} :
     IsTwoStepPrime k r p ↔ p.Prime ∧ 0 < (k : ℤ) * p + r ∧ ((k : ℤ) * p + r).natAbs.Prime :=
   Iff.rfl
+
 /-- Decidability of `Nat.IsTwoStepPrime` for every $k \in \mathbb{N}$ and $r \in \mathbb{Z}$. -/
 instance instDecidablePredIsTwoStepPrime (k : ℕ) (r : ℤ) : DecidablePred (IsTwoStepPrime k r) :=
   fun _ ↦ decidable_of_iff _ isTwoStepPrime_iff.symm
+
 /-- Zero is never a $(k, r)$-two-step prime. -/
 lemma not_isTwoStepPrime_zero (k : ℕ) (r : ℤ) : ¬ IsTwoStepPrime k r 0 := by
   simp [Nat.not_prime_zero]
+
 /-- One is never a $(k, r)$-two-step prime. -/
 lemma not_isTwoStepPrime_one (k : ℕ) (r : ℤ) : ¬ IsTwoStepPrime k r 1 := by
   simp [Nat.not_prime_one]
+
 /-- Positive witness for `Nat.IsTwoStepPrime`: $p = 3$ and $1 \cdot 3 + 2 = 5$ are both prime. -/
 theorem isTwoStepPrime_one_two_three : IsTwoStepPrime 1 2 3 := by
   rw [isTwoStepPrime_iff]; exact ⟨Nat.prime_three, by norm_num, by decide⟩
+
 /-- Negative witness for `Nat.IsTwoStepPrime`: $p = 7$ has composite image $1 \cdot 7 + 2 = 9$. -/
 theorem not_isTwoStepPrime_one_two_seven : ¬ IsTwoStepPrime 1 2 7 := by
   rw [isTwoStepPrime_iff]; decide
+
 /-- Existential positive witness for `Nat.IsTwoStepPrime` on $\mathbb{N}$ at $(k, r) = (1, 2)$. -/
 theorem exists_isTwoStepPrime_one_two : ∃ p, IsTwoStepPrime 1 2 p :=
   ⟨3, isTwoStepPrime_one_two_three⟩
+
 /-- Existential negative witness for `Nat.IsTwoStepPrime` on $\mathbb{N}$ at $(k, r) = (1, 2)$. -/
 theorem exists_not_isTwoStepPrime_one_two : ∃ p, ¬ IsTwoStepPrime 1 2 p :=
   ⟨7, not_isTwoStepPrime_one_two_seven⟩
+
 /-- Existential positive witness for `Nat.IsTwoStepPrime`. -/
 theorem exists_isTwoStepPrime : ∃ k r p, IsTwoStepPrime k r p :=
   ⟨1, 2, 3, isTwoStepPrime_one_two_three⟩
+
 /-- Existential negative witness for `Nat.IsTwoStepPrime`. -/
 theorem exists_not_isTwoStepPrime : ∃ k r p, ¬ IsTwoStepPrime k r p :=
   ⟨1, 2, 7, not_isTwoStepPrime_one_two_seven⟩
+
 /-- Counting function $\pi_{k, r}(y)$ of $(k, r)$-two-step primes in $(0, \lfloor y \rfloor_+]$. -/
 noncomputable def twoStepPrimeCount (k : ℕ) (r : ℤ) (y : ℝ) : ℕ :=
   ((Ioc 0 ⌊y⌋₊).filter (IsTwoStepPrime k r)).card
+
 /-- Definitional unfolding of `Nat.twoStepPrimeCount`. -/
 lemma twoStepPrimeCount_def (k : ℕ) (r : ℤ) (y : ℝ) :
     twoStepPrimeCount k r y = ((Ioc 0 ⌊y⌋₊).filter (IsTwoStepPrime k r)).card := rfl
+
 /-- At $y = 0$, `Nat.twoStepPrimeCount` vanishes. -/
 @[simp, grind =] lemma twoStepPrimeCount_zero (k : ℕ) (r : ℤ) : twoStepPrimeCount k r 0 = 0 := by
   simp [twoStepPrimeCount_def]
+
 /-- For nonpositive cutoffs $y \le 0$, `Nat.twoStepPrimeCount` vanishes. -/
 lemma twoStepPrimeCount_of_nonpos (k : ℕ) (r : ℤ) {y : ℝ} (hy : y ≤ 0) :
     twoStepPrimeCount k r y = 0 := by rw [twoStepPrimeCount_def, Nat.floor_of_nonpos hy]; simp
+
 /-- Sifting product $P_{k, r}(z) = \prod_{1 \le q \le z,\; q\text{ prime},\; q \nmid 2 k |r|} q$. -/
 def twoStepSiftingProd (k : ℕ) (r : ℤ) (z : ℕ) : ℕ :=
   ∏ p ∈ (Icc 1 z).filter (fun p : ℕ ↦ p.Prime ∧ ¬ p ∣ 2 * k * r.natAbs), p
+
 /-- Definitional unfolding of `Nat.twoStepSiftingProd`. -/
 lemma twoStepSiftingProd_def (k : ℕ) (r : ℤ) (z : ℕ) :
     twoStepSiftingProd k r z =
       ∏ p ∈ (Icc 1 z).filter (fun p : ℕ ↦ p.Prime ∧ ¬ p ∣ 2 * k * r.natAbs), p := rfl
+
 /-- At sifting level $z = 0$, `Nat.twoStepSiftingProd` equals $1$. -/
 @[simp, grind =] lemma twoStepSiftingProd_zero (k : ℕ) (r : ℤ) : twoStepSiftingProd k r 0 = 1 := by
   simp [twoStepSiftingProd_def]
+
 /-- Every $(k, r)$-two-step prime up to $y$ makes $n$ and $k n + r$ take positive prime values,
 bounding `Nat.twoStepPrimeCount` by `Int.linearFormsPrimeCount`. -/
 theorem twoStepPrimeCount_le_linearFormsPrimeCount (k : ℕ) (r : ℤ) (y : ℝ) :
@@ -101,6 +119,7 @@ theorem twoStepPrimeCount_le_linearFormsPrimeCount (k : ℕ) (r : ℤ) (y : ℝ)
   rw [Int.mem_primeLinearFormsFinset_iff, Fin.forall_fin_one]
   exact ⟨⟨hpr.one_le, (mem_Ioc.mp hI).2⟩, hpr,
     ⟨((k : ℤ) * p + r).natAbs, hq_pr, (Int.natAbs_of_nonneg hpos.le).symm⟩⟩
+
 /-- Being a product of distinct primes, `Nat.twoStepSiftingProd` is squarefree. -/
 theorem squarefree_twoStepSiftingProd (k : ℕ) (r : ℤ) (z : ℕ) :
     Squarefree (twoStepSiftingProd k r z) :=
@@ -108,21 +127,25 @@ theorem squarefree_twoStepSiftingProd (k : ℕ) (r : ℤ) (z : ℕ) :
     (fun _ hp _ hq hne ↦ Nat.coprime_iff_isRelPrime.mp
       ((Nat.coprime_primes (mem_filter.mp hp).2.1 (mem_filter.mp hq).2.1).mpr hne))
     (fun _ hp ↦ (mem_filter.mp hp).2.1.squarefree)
+
 private lemma not_dvd_two_mul_mul_natAbs_of_prime_dvd {z k p : ℕ} {r : ℤ}
     (hp : p.Prime) (hpP : p ∣ twoStepSiftingProd k r z) : ¬ p ∣ 2 * k * r.natAbs := by
   rw [twoStepSiftingProd_def] at hpP
   rcases (hp.prime.dvd_finsetProd_iff id).mp hpP with ⟨q, hqS, hpq⟩
   exact ((mem_filter.mp hqS).2.1.dvd_iff_eq hp.ne_one).mp hpq |>.symm ▸ (mem_filter.mp hqS).2.2
+
 /-- Every prime divisor $p$ of `Nat.twoStepSiftingProd` satisfies $p \ge 3$. -/
 theorem three_le_of_prime_dvd_twoStepSiftingProd {z k p : ℕ} {r : ℤ}
     (hp : p.Prime) (hpP : p ∣ twoStepSiftingProd k r z) : 3 ≤ p := by
   have hnotE := not_dvd_two_mul_mul_natAbs_of_prime_dvd hp hpP
   have hp_ne2 : p ≠ 2 := fun h2 ↦ hnotE ⟨k * r.natAbs, by rw [h2]; ring⟩
   have hp2 := hp.two_le; omega
+
 /-- No prime divisor $p$ of `Nat.twoStepSiftingProd` divides $k$. -/
 theorem not_dvd_left_of_prime_dvd_twoStepSiftingProd {z k p : ℕ} {r : ℤ}
     (hp : p.Prime) (hpP : p ∣ twoStepSiftingProd k r z) : ¬ p ∣ k := fun ⟨c, hc⟩ ↦
   not_dvd_two_mul_mul_natAbs_of_prime_dvd hp hpP ⟨2 * c * r.natAbs, by rw [hc]; ring⟩
+
 /-- No prime divisor $p$ of `Nat.twoStepSiftingProd` divides $|r|$. -/
 theorem not_dvd_natAbs_of_prime_dvd_twoStepSiftingProd {z k p : ℕ} {r : ℤ}
     (hp : p.Prime) (hpP : p ∣ twoStepSiftingProd k r z) : ¬ p ∣ r.natAbs := fun ⟨c, hc⟩ ↦
@@ -388,6 +411,7 @@ theorem linearFormSolutionCount_two_pos_of_dvd {z k p : ℕ} {r : ℤ} (hp : p.P
   rw [linearFormSolutionCount_two_eq_two_of_prime hp
     (Nat.not_dvd_left_of_prime_dvd_twoStepSiftingProd hp hpP)
     (Nat.not_dvd_natAbs_of_prime_dvd_twoStepSiftingProd hp hpP)]; decide
+
 /-- Strict upper bound $\rho(p) < p$ for every prime divisor $p$ of `Nat.twoStepSiftingProd`. -/
 theorem linearFormSolutionCount_two_lt_of_dvd {z k p : ℕ} {r : ℤ} (hp : p.Prime)
     (hpP : p ∣ Nat.twoStepSiftingProd k r z) :
@@ -456,6 +480,7 @@ noncomputable def twoStep (k : ℕ) (r : ℤ) (y : ℝ) (z : ℕ) : BoundingSiev
     y (Nat.twoStepSiftingProd k r z) (Nat.squarefree_twoStepSiftingProd k r z)
     (fun _ hp hpP ↦ Int.linearFormSolutionCount_two_pos_of_dvd hp hpP)
     (fun _ hp hpP ↦ Int.linearFormSolutionCount_two_lt_of_dvd hp hpP)
+
 /-- Definitional unfolding of `BoundingSieve.twoStep`. -/
 lemma twoStep_def (k : ℕ) (r : ℤ) (y : ℝ) (z : ℕ) :
     twoStep k r y z =
@@ -463,19 +488,23 @@ lemma twoStep_def (k : ℕ) (r : ℤ) (y : ℝ) (z : ℕ) :
         y (Nat.twoStepSiftingProd k r z) (Nat.squarefree_twoStepSiftingProd k r z)
         (fun _ hp hpP ↦ Int.linearFormSolutionCount_two_pos_of_dvd hp hpP)
         (fun _ hp hpP ↦ Int.linearFormSolutionCount_two_lt_of_dvd hp hpP) := rfl
+
 /-- Sifting product of `BoundingSieve.twoStep`. -/
 @[simp, grind =] lemma twoStep_prodPrimes (k : ℕ) (r : ℤ) (y : ℝ) (z : ℕ) :
     (twoStep k r y z).prodPrimes = Nat.twoStepSiftingProd k r z := by
   rw [twoStep_def, Int.linearFormsBoundingSieve_prodPrimes]
+
 /-- Total mass of `BoundingSieve.twoStep`. -/
 @[simp, grind =] lemma twoStep_totalMass (k : ℕ) (r : ℤ) (y : ℝ) (z : ℕ) :
     (twoStep k r y z).totalMass = max y 0 := by
   rw [twoStep_def, Int.linearFormsBoundingSieve_totalMass]
+
 /-- Multiplicative local density of `BoundingSieve.twoStep`. -/
 @[simp, grind =] lemma twoStep_nu (k : ℕ) (r : ℤ) (y : ℝ) (z : ℕ) :
     (twoStep k r y z).nu =
       Int.linearFormNu 2 (Fin.cons 1 (fun _ ↦ (k : ℤ))) (Fin.cons 0 (fun _ ↦ r)) := by
   rw [twoStep_def, Int.linearFormsBoundingSieve_nu]
+
 /-- Sifted sum of `BoundingSieve.twoStep`. -/
 @[simp, grind =] lemma twoStep_siftedSum (k : ℕ) (r : ℤ) (y : ℝ) (z : ℕ) :
     (twoStep k r y z).siftedSum =

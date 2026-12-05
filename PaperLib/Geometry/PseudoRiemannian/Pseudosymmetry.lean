@@ -67,38 +67,49 @@ theorem endoDeriv04_def (A : V →ₗ[R] V) (Z : V →ₗ[R] V →ₗ[R] V →�
         Z.compr₂ ((LinearMap.llcomp R V V (V →ₗ[R] R)).flip A) -
         Z.compr₂ (LinearMap.llcomp R V (V →ₗ[R] R) (V →ₗ[R] R)
           ((LinearMap.llcomp R V V R).flip A)) := by rfl
+
 @[simp, grind =] theorem endoDeriv04_apply (A : V →ₗ[R] V)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) (u₁ u₂ u₃ u₄ : V) :
     endoDeriv04 A Z u₁ u₂ u₃ u₄ =
       -Z (A u₁) u₂ u₃ u₄ - Z u₁ (A u₂) u₃ u₄ - Z u₁ u₂ (A u₃) u₄ - Z u₁ u₂ u₃ (A u₄) := by rfl
+
 @[simp, grind =] theorem endoDeriv04_zero_left (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     endoDeriv04 (0 : V →ₗ[R] V) Z = 0 := by ext; simp
+
 @[simp, grind =] theorem endoDeriv04_zero_right (A : V →ₗ[R] V) :
     endoDeriv04 A (0 : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) = 0 := by ext; simp
+
 @[simp, grind =] theorem endoDeriv04_neg_left (A : V →ₗ[R] V)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     endoDeriv04 (-A) Z = -endoDeriv04 A Z := by ext; simp; ring
+
 @[simp, grind =] theorem endoDeriv04_neg_right (A : V →ₗ[R] V)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     endoDeriv04 A (-Z) = -endoDeriv04 A Z := by ext; simp; ring
+
 /-- Left additivity of `endoDeriv04`. -/
 theorem endoDeriv04_add_left (A₁ A₂ : V →ₗ[R] V) (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     endoDeriv04 (A₁ + A₂) Z = endoDeriv04 A₁ Z + endoDeriv04 A₂ Z := by ext; simp; ring
+
 /-- Right additivity of `endoDeriv04`. -/
 theorem endoDeriv04_add_right (A : V →ₗ[R] V)
     (Z₁ Z₂ : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     endoDeriv04 A (Z₁ + Z₂) = endoDeriv04 A Z₁ + endoDeriv04 A Z₂ := by ext; simp; ring
+
 /-- Left subtraction law for `endoDeriv04`. -/
 theorem endoDeriv04_sub_left (A₁ A₂ : V →ₗ[R] V) (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     endoDeriv04 (A₁ - A₂) Z = endoDeriv04 A₁ Z - endoDeriv04 A₂ Z := by ext; simp; ring
+
 /-- Right subtraction law for `endoDeriv04`. -/
 theorem endoDeriv04_sub_right (A : V →ₗ[R] V)
     (Z₁ Z₂ : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     endoDeriv04 A (Z₁ - Z₂) = endoDeriv04 A Z₁ - endoDeriv04 A Z₂ := by ext; simp; ring
+
 @[simp, grind =] theorem endoDeriv04_smul_left (c : R) (A : V →ₗ[R] V)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     endoDeriv04 (c • A) Z = c • endoDeriv04 A Z := by
   ext; simp only [endoDeriv04_apply, LinearMap.smul_apply, map_smul, smul_eq_mul]; ring
+
 @[simp, grind =] theorem endoDeriv04_smul_right (c : R) (A : V →ₗ[R] V)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     endoDeriv04 A (c • Z) = c • endoDeriv04 A Z := by
@@ -143,6 +154,7 @@ def tachibana04 (ν : BilinForm R V) (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V 
 
 theorem tachibana04_def (ν : BilinForm R V) (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) (x y : V) :
     ν.tachibana04 Z x y = LinearMap.endoDeriv04 (ν.wedgeEndo x y) Z := by rfl
+
 @[simp, grind =] theorem tachibana04_apply (ν : BilinForm R V)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) (x y u₁ u₂ u₃ u₄ : V) :
     ν.tachibana04 Z x y u₁ u₂ u₃ u₄ =
@@ -152,27 +164,33 @@ theorem tachibana04_def (ν : BilinForm R V) (Z : V →ₗ[R] V →ₗ[R] V →�
         (ν x u₄ * Z u₁ u₂ u₃ y - ν y u₄ * Z u₁ u₂ u₃ x) := by
   simp only [tachibana04_def, LinearMap.endoDeriv04_apply, wedgeEndo_apply, map_sub, map_smul,
     LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]; ring
+
 @[simp, grind =] theorem tachibana04_self (ν : BilinForm R V)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) (x : V) :
     ν.tachibana04 Z x x = 0 := by
   rw [tachibana04_def, wedgeEndo_self, LinearMap.endoDeriv04_zero_left]
+
 /-- Skew-symmetry of `tachibana04` in `x` and `y`. -/
 theorem tachibana04_swap (ν : BilinForm R V)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) (x y : V) :
     ν.tachibana04 Z y x = -ν.tachibana04 Z x y := by
   rw [tachibana04_def, wedgeEndo_swap, LinearMap.endoDeriv04_neg_left, ← tachibana04_def]
+
 @[simp, grind =] theorem tachibana04_zero_right (ν : BilinForm R V) (x y : V) :
     ν.tachibana04 0 x y = 0 := by rw [tachibana04_def, LinearMap.endoDeriv04_zero_right]
+
 /-- Additivity of `tachibana04` in the `(0, 4)` tensor `Z`. -/
 theorem tachibana04_add_right (ν : BilinForm R V)
     (Z₁ Z₂ : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) (x y : V) :
     ν.tachibana04 (Z₁ + Z₂) x y = ν.tachibana04 Z₁ x y + ν.tachibana04 Z₂ x y := by
   rw [tachibana04_def, LinearMap.endoDeriv04_add_right, ← tachibana04_def, ← tachibana04_def]
+
 /-- Subtraction law of `tachibana04` in the `(0, 4)` tensor `Z`. -/
 theorem tachibana04_sub_right (ν : BilinForm R V)
     (Z₁ Z₂ : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) (x y : V) :
     ν.tachibana04 (Z₁ - Z₂) x y = ν.tachibana04 Z₁ x y - ν.tachibana04 Z₂ x y := by
   rw [tachibana04_def, LinearMap.endoDeriv04_sub_right, ← tachibana04_def, ← tachibana04_def]
+
 @[simp, grind =] theorem tachibana04_smul_right (ν : BilinForm R V) (c : R)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) (x y : V) :
     ν.tachibana04 (c • Z) x y = c • ν.tachibana04 Z x y := by
@@ -209,10 +227,12 @@ theorem isPseudosymmetric04_def (ν : BilinForm R V) (I : V →ₗ[R] V →ₗ[R
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) (L : R) :
     ν.IsPseudosymmetric04 I Z L ↔
       ∀ x y : V, LinearMap.endoDeriv04 (I x y) Z = L • ν.tachibana04 Z x y := by rfl
+
 @[simp, grind =] theorem isPseudosymmetric04_iff (ν : BilinForm R V)
     (I : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) (L : R) :
     ν.IsPseudosymmetric04 I Z L ↔
       ∀ x y : V, LinearMap.endoDeriv04 (I x y) Z = L • ν.tachibana04 Z x y := by rfl
+
 /-- The zero `(0, 4)` tensor is `(0, 4)`-pseudosymmetric for every `ν`, `I`, and `L`. -/
 theorem isPseudosymmetric04_zero (ν : BilinForm R V) (I : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (L : R) :
     ν.IsPseudosymmetric04 I 0 L := fun _ _ ↦ by simp
@@ -246,6 +266,7 @@ def IsCompatibleEndo04 (L : V →ₗ[R] V) (Z : V →ₗ[R] V →ₗ[R] V →ₗ
 theorem isCompatibleEndo04_def (L : V →ₗ[R] V) (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     IsCompatibleEndo04 L Z ↔
       ∀ u₁ w u₂ u₃ : V, Z (L u₁) w u₂ u₃ + Z (L u₂) w u₃ u₁ + Z (L u₃) w u₁ u₂ = 0 := by rfl
+
 @[simp, grind =] theorem isCompatibleEndo04_iff (L : V →ₗ[R] V)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     IsCompatibleEndo04 L Z ↔
@@ -259,6 +280,7 @@ def IsFirstPairCompatibleEndo04 (L : V →ₗ[R] V) (Z : V →ₗ[R] V →ₗ[R]
 theorem isFirstPairCompatibleEndo04_def (L : V →ₗ[R] V) (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     IsFirstPairCompatibleEndo04 L Z ↔
       ∀ u₁ w u₂ u₃ : V, Z u₂ u₃ (L u₁) w + Z u₃ u₁ (L u₂) w + Z u₁ u₂ (L u₃) w = 0 := by rfl
+
 @[simp, grind =] theorem isFirstPairCompatibleEndo04_iff (L : V →ₗ[R] V)
     (Z : V →ₗ[R] V →ₗ[R] V →ₗ[R] V →ₗ[R] R) :
     IsFirstPairCompatibleEndo04 L Z ↔
@@ -306,6 +328,7 @@ theorem concircularEndo_def (x : M) :
           ((Module.finrank ℝ (TangentSpace I x) : ℝ) *
             ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 1))) •
           (g x).toBilinForm.wedgeEndoBilin := by rfl
+
 /-- Explicit wedge-endomorphism formula for `concircularEndo`. -/
 theorem concircularEndo_apply (x : M) (u v w : TangentSpace I x) :
     g.concircularEndo cov x u v w =
@@ -335,6 +358,7 @@ theorem concircularTensor_def (x : M) :
           (2 * (Module.finrank ℝ (TangentSpace I x) : ℝ) *
             ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 1))) •
           kulkarniNomizu (g x).toBilinForm (g x).toBilinForm := by rfl
+
 @[simp, grind =] theorem concircularTensor_apply (x : M) (u v w z : TangentSpace I x) :
     g.concircularTensor cov x u v w z =
       g.riemannTensor cov x u v w z -
@@ -434,11 +458,13 @@ theorem conharmonicTensor_def (x : M) :
       g.riemannTensor cov x -
         ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 2)⁻¹ •
           kulkarniNomizu (cov.ricciTensor x) (g x).toBilinForm := by rfl
+
 @[simp, grind =] theorem conharmonicTensor_apply (x : M) (u v w z : TangentSpace I x) :
     g.conharmonicTensor cov x u v w z =
       g.riemannTensor cov x u v w z -
         ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 2)⁻¹ *
           kulkarniNomizu (cov.ricciTensor x) (g x).toBilinForm u v w z := by rfl
+
 @[simp] theorem conharmonicTensor_eq_zero_of_curvatureTensor_eq_zero (x : M)
     (h : cov.curvatureTensor x = 0) : g.conharmonicTensor cov x = 0 := by ext; simp [h]
 
@@ -493,6 +519,7 @@ def conharmonicEndo (x : M) :
 theorem conharmonicEndo_def (x : M) (u v w : TangentSpace I x) :
     g.conharmonicEndo cov x u v w =
       (g x).toBilinForm.metricSharp (g.nondegenerate x) (g.conharmonicTensor cov x u v w) := by rfl
+
 @[simp, grind =] theorem apply_conharmonicEndo_eq_conharmonicTensor (x : M)
     (u v w z : TangentSpace I x) :
     g x (g.conharmonicEndo cov x u v w) z = g.conharmonicTensor cov x u v w z := by
@@ -544,9 +571,11 @@ theorem projectiveTensor_def (x : M) :
       LinearMap.mk₂ ℝ (fun u v ↦ (g x).toBilinForm.compLeft (cov.projectiveCurvature x u v))
         (fun _ _ _ ↦ by ext; simp) (fun _ _ _ ↦ by ext; simp)
         (fun _ _ _ ↦ by ext; simp) (fun _ _ _ ↦ by ext; simp) := by rfl
+
 /-- Pairing `cov.projectiveCurvature` against `g x` yields `g.projectiveTensor cov x`. -/
 theorem apply_projectiveCurvature_eq_projectiveTensor (x : M) (u v w z : TangentSpace I x) :
     g x (cov.projectiveCurvature x u v w) z = g.projectiveTensor cov x u v w z := by rfl
+
 @[simp, grind =] theorem projectiveTensor_apply (x : M) (u v w z : TangentSpace I x) :
     g.projectiveTensor cov x u v w z =
       g.riemannTensor cov x u v w z -
@@ -805,15 +834,19 @@ def ricciPower : ℕ → (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)
 
 @[simp, grind =] theorem ricciPower_zero (x : M) :
     g.ricciPower cov 0 x = (g x).toBilinForm := by rfl
+
 @[simp, grind =] theorem ricciPower_one (x : M) :
     g.ricciPower cov 1 x = cov.ricciTensor x := by rfl
+
 @[simp, grind =] theorem ricciPower_succ_succ (k : ℕ) (x : M) :
     g.ricciPower cov (k + 2) x =
       LinearMap.BilinForm.compRight (g.ricciPower cov (k + 1) x) (g.ricciOp cov x) := by rfl
+
 /-- Explicit formula for `ricciPower 2`: `S^2 = Ric.compRight Q`. -/
 theorem ricciPower_two (x : M) :
     g.ricciPower cov 2 x =
       LinearMap.BilinForm.compRight (cov.ricciTensor x) (g.ricciOp cov x) := by rfl
+
 /-- Evaluation of `ricciPower 2`: `S^2(u, v) = g(Q u, Q v)`. -/
 theorem ricciPower_two_apply (x : M) (u v : TangentSpace I x) :
     g.ricciPower cov 2 x u v = g x (g.ricciOp cov x u) (g.ricciOp cov x v) :=
@@ -826,6 +859,7 @@ def IsEin2 : Prop :=
 
 theorem isEin2_def : g.IsEin2 cov ↔ ∃ c₁ c₂ : M → ℝ, ∀ x : M,
     c₁ x • (g x).toBilinForm + c₂ x • cov.ricciTensor x + g.ricciPower cov 2 x = 0 := by rfl
+
 @[simp, grind =] theorem isEin2_iff : g.IsEin2 cov ↔ ∃ c₁ c₂ : M → ℝ, ∀ x : M,
     c₁ x • (g x).toBilinForm + c₂ x • cov.ricciTensor x + g.ricciPower cov 2 x = 0 := by rfl
 
@@ -842,6 +876,7 @@ theorem isRoterType_def : g.IsRoterType cov ↔ ∃ b₁ b₂ b₃ : M → ℝ, 
       b₁ x • kulkarniNomizu (cov.ricciTensor x) (cov.ricciTensor x) +
         b₂ x • kulkarniNomizu (g x).toBilinForm (cov.ricciTensor x) +
         b₃ x • kulkarniNomizu (g x).toBilinForm (g x).toBilinForm := by rfl
+
 @[simp, grind =] theorem isRoterType_iff : g.IsRoterType cov ↔ ∃ b₁ b₂ b₃ : M → ℝ, ∀ x : M,
     g.riemannTensor cov x =
       b₁ x • kulkarniNomizu (cov.ricciTensor x) (cov.ricciTensor x) +
@@ -868,6 +903,7 @@ theorem isGeneralizedRoterType_def :
           b₄ x • kulkarniNomizu (cov.ricciTensor x) (cov.ricciTensor x) +
           b₅ x • kulkarniNomizu (g x).toBilinForm (cov.ricciTensor x) +
           b₆ x • kulkarniNomizu (g x).toBilinForm (g x).toBilinForm := by rfl
+
 @[simp, grind =] theorem isGeneralizedRoterType_iff :
     g.IsGeneralizedRoterType cov ↔ ∃ b₁ b₂ b₃ b₄ b₅ b₆ : M → ℝ, ∀ x : M,
       g.riemannTensor cov x =
@@ -885,6 +921,7 @@ def IsMQuasiEinstein (m : ℕ) : Prop :=
 
 theorem isMQuasiEinstein_def (m : ℕ) : g.IsMQuasiEinstein cov m ↔ ∃ α : M → ℝ, ∀ x : M,
     Module.finrank ℝ (LinearMap.range (cov.ricciTensor x - α x • (g x).toBilinForm)) = m := by rfl
+
 @[simp, grind =] theorem isMQuasiEinstein_iff (m : ℕ) :
     g.IsMQuasiEinstein cov m ↔ ∃ α : M → ℝ, ∀ x : M,
       Module.finrank ℝ (LinearMap.range (cov.ricciTensor x - α x • (g x).toBilinForm)) = m := by
@@ -898,6 +935,7 @@ def IsQuasiEinstein : Prop :=
 theorem isQuasiEinstein_def : g.IsQuasiEinstein cov ↔
     ∃ α β : M → ℝ, ∃ Γ : (x : M) → TangentSpace I x →ₗ[ℝ] ℝ,
       ∀ x : M, cov.ricciTensor x = α x • (g x).toBilinForm + β x • (Γ x).smulRight (Γ x) := by rfl
+
 @[simp, grind =] theorem isQuasiEinstein_iff : g.IsQuasiEinstein cov ↔
     ∃ α β : M → ℝ, ∃ Γ : (x : M) → TangentSpace I x →ₗ[ℝ] ℝ,
       ∀ x : M, cov.ricciTensor x = α x • (g x).toBilinForm + β x • (Γ x).smulRight (Γ x) := by rfl
@@ -919,6 +957,7 @@ theorem isChakiGeneralizedQuasiEinstein_def : g.IsChakiGeneralizedQuasiEinstein 
       ∀ x : M, cov.ricciTensor x =
         α x • (g x).toBilinForm + β x • (Θ x).smulRight (Θ x) +
           γ x • ((Θ x).smulRight (Ω x) + (Ω x).smulRight (Θ x)) := by rfl
+
 @[simp, grind =] theorem isChakiGeneralizedQuasiEinstein_iff :
     g.IsChakiGeneralizedQuasiEinstein cov ↔
       ∃ α β γ : M → ℝ, ∃ Θ Ω : (x : M) → TangentSpace I x →ₗ[ℝ] ℝ,
@@ -944,6 +983,7 @@ theorem isOrthogonalGeneralizedQuasiEinstein_def : g.IsOrthogonalGeneralizedQuas
       ∀ x : M, cov.ricciTensor x =
         α x • (g x).toBilinForm + β x • (Θ x).smulRight (Θ x) + γ x • (Ω x).smulRight (Ω x) := by
   rfl
+
 @[simp, grind =] theorem isOrthogonalGeneralizedQuasiEinstein_iff :
     g.IsOrthogonalGeneralizedQuasiEinstein cov ↔
       ∃ α β γ : M → ℝ, ∃ Θ Ω : (x : M) → TangentSpace I x →ₗ[ℝ] ℝ,
@@ -1047,6 +1087,7 @@ theorem isCompatibleBilin04_def (ν : (x : M) → LinearMap.BilinForm ℝ (Tange
       TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℝ) :
     g.IsCompatibleBilin04 ν Z ↔ ∀ x : M, LinearMap.BilinForm.IsCompatibleEndo04
       ((g x).toBilinForm.metricOp (g.nondegenerate x) (ν x)) (Z x) := by rfl
+
 @[simp, grind =] theorem isCompatibleBilin04_iff
     (ν : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x))
     (Z : (x : M) → TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ]
@@ -1066,6 +1107,7 @@ theorem isFirstPairCompatibleBilin04_def (ν : (x : M) → LinearMap.BilinForm �
       TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℝ) :
     g.IsFirstPairCompatibleBilin04 ν Z ↔ ∀ x : M, LinearMap.BilinForm.IsFirstPairCompatibleEndo04
       ((g x).toBilinForm.metricOp (g.nondegenerate x) (ν x)) (Z x) := by rfl
+
 @[simp, grind =] theorem isFirstPairCompatibleBilin04_iff
     (ν : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x))
     (Z : (x : M) → TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ]

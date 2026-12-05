@@ -65,13 +65,16 @@ covering* of `G` if its union equals `G` and omitting any `j ∈ s` fails to cov
 def IsIrredundantLeftCosetCover (s : Finset ι) (H : ι → Subgroup G) (g : ι → G) : Prop :=
   (⋃ i ∈ s, g i • (H i : Set G) = Set.univ) ∧
     ∀ j ∈ s, (⋃ (i ∈ s) (_ : i ≠ j), g i • (H i : Set G)) ≠ Set.univ
+
 @[to_additive] theorem isIrredundantLeftCosetCover_def (s : Finset ι) (H : ι → Subgroup G)
     (g : ι → G) : IsIrredundantLeftCosetCover s H g = ((⋃ i ∈ s, g i • (H i : Set G) = Set.univ) ∧
       ∀ j ∈ s, (⋃ (i ∈ s) (_ : i ≠ j), g i • (H i : Set G)) ≠ Set.univ) := (rfl)
+
 @[to_additive (attr := simp, grind =)] theorem isIrredundantLeftCosetCover_iff {s : Finset ι}
     {H : ι → Subgroup G} {g : ι → G} : IsIrredundantLeftCosetCover s H g ↔
       (⋃ i ∈ s, g i • (H i : Set G) = Set.univ) ∧
         ∀ j ∈ s, (⋃ (i ∈ s) (_ : i ≠ j), g i • (H i : Set G)) ≠ Set.univ := Iff.rfl
+
 /-- Characterization of `Subgroup.IsIrredundantLeftCosetCover` via `Finset.erase`. -/
 @[to_additive] theorem isIrredundantLeftCosetCover_iff_erase [DecidableEq ι] {s : Finset ι}
     {H : ι → Subgroup G} {g : ι → G} : IsIrredundantLeftCosetCover s H g ↔
@@ -81,6 +84,7 @@ def IsIrredundantLeftCosetCover (s : Finset ι) (H : ι → Subgroup G) (g : ι 
   have h : (⋃ i ∈ s.erase j, g i • (H i : Set G)) = ⋃ (i ∈ s) (_ : i ≠ j), g i • (H i : Set G) := by
     ext x; simp only [Set.mem_iUnion, Finset.mem_erase]; tauto
   rw [h]
+
 /-- Reindexing along `e : κ ↪ ι` preserves irredundant left-coset coverings. -/
 @[to_additive] theorem isIrredundantLeftCosetCover_map (e : κ ↪ ι) {s : Finset κ}
     {H : ι → Subgroup G} {g : ι → G} : IsIrredundantLeftCosetCover (s.map e) H g ↔
@@ -97,10 +101,12 @@ def IsIrredundantLeftCosetCover (s : Finset ι) (H : ι → Subgroup G) (g : ι 
       fun ⟨a, ha, hne, hx⟩ ↦ ⟨e a, ⟨a, ha, rfl⟩, e.injective.ne hne, hx⟩⟩
   refine and_congr (by rw [hu]) ⟨fun h j hj ↦ by rw [← hne j]; exact h (e j) ⟨j, hj, rfl⟩,
     fun h j ⟨k, hk, hkj⟩ ↦ by subst hkj; rw [hne k]; exact h k hk⟩
+
 /-- Reindexing along an equivalence `e : κ ≃ ι` preserves irredundant left-coset coverings. -/
 @[to_additive] theorem isIrredundantLeftCosetCover_equiv (e : κ ≃ ι) {s : Finset κ}
     {H : ι → Subgroup G} {g : ι → G} : IsIrredundantLeftCosetCover (s.map e.toEmbedding) H g ↔
       IsIrredundantLeftCosetCover s (H ∘ e) (g ∘ e) := isIrredundantLeftCosetCover_map e.toEmbedding
+
 /-- Left translation of coset representatives by `x : G` preserves irredundant coverings. -/
 @[to_additive] theorem isIrredundantLeftCosetCover_mul_left (x : G) {s : Finset ι}
     {H : ι → Subgroup G} {g : ι → G} :
@@ -115,6 +121,7 @@ def IsIrredundantLeftCosetCover (s : Finset ι) (H : ι → Subgroup G) (g : ι 
     fun f ↦ by ext y; simp only [Set.mem_iUnion]; tauto
   rw [hpair (fun i ↦ (x * g i) • (H i : Set G)), hpair (fun i ↦ g i • (H i : Set G))]
   exact hcov fun i ↦ i ∈ s ∧ i ≠ j
+
 /-- A finite left-coset family `(g i • H i)_{i ∈ s}` is a *disjoint left-coset covering* of `G` if
 its union equals `G` and the cosets are pairwise disjoint on `s`. -/
 @[to_additive /-- A finite left-coset family `(g i +ᵥ H i)_{i ∈ s}` is a *disjoint left-coset
@@ -122,13 +129,16 @@ covering* of `G` if its union equals `G` and the cosets are pairwise disjoint on
 def IsDisjointLeftCosetCover (s : Finset ι) (H : ι → Subgroup G) (g : ι → G) : Prop :=
   (⋃ i ∈ s, g i • (H i : Set G) = Set.univ) ∧
     (s : Set ι).PairwiseDisjoint (fun i ↦ g i • (H i : Set G))
+
 @[to_additive] theorem isDisjointLeftCosetCover_def (s : Finset ι) (H : ι → Subgroup G)
     (g : ι → G) : IsDisjointLeftCosetCover s H g = ((⋃ i ∈ s, g i • (H i : Set G) = Set.univ) ∧
       (s : Set ι).PairwiseDisjoint (fun i ↦ g i • (H i : Set G))) := (rfl)
+
 @[to_additive (attr := simp, grind =)] theorem isDisjointLeftCosetCover_iff {s : Finset ι}
     {H : ι → Subgroup G} {g : ι → G} : IsDisjointLeftCosetCover s H g ↔
       (⋃ i ∈ s, g i • (H i : Set G) = Set.univ) ∧
         (s : Set ι).PairwiseDisjoint (fun i ↦ g i • (H i : Set G)) := Iff.rfl
+
 /-- Reindexing along `e : κ ↪ ι` preserves disjoint left-coset coverings. -/
 @[to_additive] theorem isDisjointLeftCosetCover_map (e : κ ↪ ι) {s : Finset κ}
     {H : ι → Subgroup G} {g : ι → G} :
@@ -143,10 +153,12 @@ def IsDisjointLeftCosetCover (s : Finset ι) (H : ι → Subgroup G) (g : ι →
     exact Set.mem_iUnion₂.mpr ⟨e a, Finset.mem_map.mpr ⟨a, ha, rfl⟩, hx⟩
   · rcases Finset.mem_map.mp hi with ⟨a, ha, rfl⟩
     rcases Finset.mem_map.mp hj with ⟨b, hb, rfl⟩; exact h ha hb (ne_of_apply_ne e hij)
+
 /-- Reindexing along an equivalence `e : κ ≃ ι` preserves disjoint left-coset coverings. -/
 @[to_additive] theorem isDisjointLeftCosetCover_equiv (e : κ ≃ ι) {s : Finset κ}
     {H : ι → Subgroup G} {g : ι → G} : IsDisjointLeftCosetCover (s.map e.toEmbedding) H g ↔
       IsDisjointLeftCosetCover s (H ∘ e) (g ∘ e) := isDisjointLeftCosetCover_map e.toEmbedding
+
 /-- Left translation of coset representatives by `x : G` preserves disjoint coverings. -/
 @[to_additive] theorem isDisjointLeftCosetCover_mul_left (x : G) {s : Finset ι}
     {H : ι → Subgroup G} {g : ι → G} :
@@ -163,16 +175,19 @@ def IsDisjointLeftCosetCover (s : Finset ι) (H : ι → Subgroup G) (g : ι →
   refine ⟨fun h y ↦ h (x * y) |> fun ⟨i, hs, hi⟩ ↦ ⟨i, hs, (hmem i y).mp hi⟩,
     fun h y ↦ h (x⁻¹ * y) |> fun ⟨i, hs, hi⟩ ↦ ⟨i, hs, ?_⟩⟩
   have hxy := (hmem i (x⁻¹ * y)).mpr hi; rwa [mul_inv_cancel_left] at hxy
+
 /-- Every irredundant left-coset covering is indexed by a nonempty `Finset`. -/
 @[to_additive] theorem IsIrredundantLeftCosetCover.nonempty {s : Finset ι} {H : ι → Subgroup G}
     {g : ι → G} (h : IsIrredundantLeftCosetCover s H g) : s.Nonempty := by
   by_contra hne; rw [Finset.not_nonempty_iff_eq_empty] at hne; subst hne
   exact Set.empty_ne_univ (by simpa using h.1)
+
 /-- Every disjoint left-coset covering is indexed by a nonempty `Finset`. -/
 @[to_additive] theorem IsDisjointLeftCosetCover.nonempty {s : Finset ι} {H : ι → Subgroup G}
     {g : ι → G} (h : IsDisjointLeftCosetCover s H g) : s.Nonempty := by
   by_contra hne; rw [Finset.not_nonempty_iff_eq_empty] at hne; subst hne
   exact Set.empty_ne_univ (by simpa using h.1)
+
 /-- A singleton family `{i₀}` forms a disjoint left-coset covering of `G` iff `H i₀ = ⊤`. -/
 @[to_additive] theorem isDisjointLeftCosetCover_singleton_iff {i₀ : ι}
     {H : ι → Subgroup G} {g : ι → G} : IsDisjointLeftCosetCover {i₀} H g ↔ H i₀ = ⊤ := by
@@ -199,6 +214,7 @@ variable {G ι : Type*} [Group G]
       obtain ⟨j, hj, hcov⟩ := hirr hcovers
       obtain ⟨t, ht, ht_irr⟩ := ih (s.erase j).card (hn ▸ Finset.card_erase_lt_of_mem hj) hcov rfl
       exact ⟨t, ht.trans (Finset.erase_subset j s), ht_irr⟩
+
 /-- Every disjoint left-coset covering of `G` is irredundant. -/
 @[to_additive] theorem IsDisjointLeftCosetCover.isIrredundantLeftCosetCover {s : Finset ι}
     {H : ι → Subgroup G} {g : ι → G} (h : IsDisjointLeftCosetCover s H g) :
@@ -207,6 +223,7 @@ variable {G ι : Type*} [Group G]
   obtain ⟨i, hi, hmem⟩ := Set.mem_iUnion₂.mp (hcov ▸ Set.mem_univ (g j))
   obtain ⟨hij, hgi⟩ := Set.mem_iUnion.mp hmem
   exact Set.disjoint_left.mp (h.2 hi hj hij) hgi ⟨1, (H j).one_mem, mul_one (g j)⟩
+
 /-- **B. H. Neumann's Irredundancy Finiteness Theorem**: in an irredundant finite left-coset
 covering of `G`, every `H j` (`j ∈ s`) has finite index in `G`. -/
 @[to_additive] theorem IsIrredundantLeftCosetCover.finiteIndex {s : Finset ι} {H : ι → Subgroup G}
@@ -218,20 +235,24 @@ covering of `G`, every `H j` (`j ∈ s`) has finite index in `G`. -/
   obtain ⟨i, hi_filt, hxi⟩ := Set.mem_iUnion₂.mp hx
   obtain ⟨hi_s, hi_fin⟩ := Finset.mem_filter.mp hi_filt
   exact Set.mem_iUnion₂.mpr ⟨i, hi_s, Set.mem_iUnion.mpr ⟨fun heq ↦ hj_inf (heq ▸ hi_fin), hxi⟩⟩
+
 /-- Every subgroup `H j` (`j ∈ s`) in a disjoint finite left-coset covering of `G` has finite
 index. -/
 @[to_additive] theorem IsDisjointLeftCosetCover.finiteIndex {s : Finset ι} {H : ι → Subgroup G}
     {g : ι → G} (h : IsDisjointLeftCosetCover s H g) {j : ι} (hj : j ∈ s) : (H j).FiniteIndex :=
   h.isIrredundantLeftCosetCover.finiteIndex hj
+
 /-- The intersection `⨅ i ∈ s, H i` of an irredundant covering has finite index in `G`. -/
 @[to_additive] theorem IsIrredundantLeftCosetCover.finiteIndex_biInf {s : Finset ι}
     {H : ι → Subgroup G} {g : ι → G} (h : IsIrredundantLeftCosetCover s H g) :
     (⨅ i ∈ s, H i).FiniteIndex := finiteIndex_iInf' _ fun _ hi ↦ h.finiteIndex hi
+
 /-- The intersection `⨅ i ∈ s, (H i).normalCore` in an irredundant covering has finite index. -/
 theorem IsIrredundantLeftCosetCover.finiteIndex_biInf_normalCore {s : Finset ι} {H : ι → Subgroup G}
     {g : ι → G} (h : IsIrredundantLeftCosetCover s H g) :
     (⨅ i ∈ s, (H i).normalCore).FiniteIndex :=
   finiteIndex_iInf' _ fun i hi ↦ have : (H i).FiniteIndex := h.finiteIndex hi; inferInstance
+
 /-- **Intersection-coset separation**: for `D = ⨅ i ∈ s, H i`, every `j ∈ s` in an irredundant
 covering admits `x • D ⊆ g j • H j` disjoint from `g i • H i` for all `i ∈ s`, `i ≠ j`. -/
 @[to_additive] theorem IsIrredundantLeftCosetCover.exists_coset_subset_and_disjoint {s : Finset ι}
@@ -253,6 +274,7 @@ covering admits `x • D ⊆ g j • H j` disjoint from `g i • H i` for all `i
       have hmul := (H i).mul_mem hyH ((H i).inv_mem ((iInf₂_le i hi : (⨅ k ∈ s, H k) ≤ H i) hyD))
       rwa [mul_inv_rev, inv_inv, mul_assoc, mul_inv_cancel_left] at hmul
     exact hx_not (Set.mem_iUnion₂.mpr ⟨i, hi, Set.mem_iUnion.mpr ⟨hij, hx_mem⟩⟩)
+
 /-- The number of cosets in an irredundant covering is at most `(⨅ i ∈ s, H i).index`. -/
 @[to_additive] theorem IsIrredundantLeftCosetCover.card_le_index_biInf {s : Finset ι}
     {H : ι → Subgroup G} {g : ι → G} (h : IsIrredundantLeftCosetCover s H g) :
@@ -272,6 +294,7 @@ covering admits `x • D ⊆ g j • H j` disjoint from `g i • H i` for all `i
   calc s.card = Fintype.card s := (Fintype.card_coe s).symm
     _ ≤ Fintype.card (G ⧸ D) := Fintype.card_le_of_injective _ hinj
     _ = D.index := by rw [index_eq_card, Nat.card_eq_fintype_card]
+
 /-- In an irredundant left-coset covering of size `2 ≤ s.card`, every subgroup `H j` is proper. -/
 @[to_additive] theorem IsIrredundantLeftCosetCover.ne_top {s : Finset ι} {H : ι → Subgroup G}
     {g : ι → G} (h : IsIrredundantLeftCosetCover s H g) (hs : 2 ≤ s.card) {j : ι} (hj : j ∈ s) :
@@ -281,12 +304,14 @@ covering admits `x • D ⊆ g j • H j` disjoint from `g i • H i` for all `i
   refine h.2 k hk (Set.eq_univ_iff_forall.mpr fun x ↦ ?_)
   refine Set.mem_iUnion₂.mpr ⟨j, hj, Set.mem_iUnion.mpr ⟨hkj.symm, ?_⟩⟩
   rw [htop]; exact ⟨(g j)⁻¹ * x, trivial, mul_inv_cancel_left (g j) x⟩
+
 /-- In an irredundant left-coset covering of size `2 ≤ s.card`, every subgroup has index `≥ 2`. -/
 @[to_additive] theorem IsIrredundantLeftCosetCover.two_le_index {s : Finset ι} {H : ι → Subgroup G}
     {g : ι → G} (h : IsIrredundantLeftCosetCover s H g) (hs : 2 ≤ s.card) {j : ι} (hj : j ∈ s) :
     2 ≤ (H j).index := by
   have h0 := (h.finiteIndex hj).index_ne_zero
   have h1 := mt index_eq_one.mp (h.ne_top hs hj); omega
+
 /-- In a disjoint left-coset covering of size `2 ≤ s.card`, every subgroup has index `≥ 2`. -/
 @[to_additive] theorem IsDisjointLeftCosetCover.two_le_index {s : Finset ι} {H : ι → Subgroup G}
     {g : ι → G} (h : IsDisjointLeftCosetCover s H g) (hs : 2 ≤ s.card) {j : ι} (hj : j ∈ s) :
@@ -338,6 +363,7 @@ variable {G ι : Type*} [Group G]
     · obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
       obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (h x); refine Finset.mem_biUnion.mpr ⟨i, hi, ?_⟩
       simp only [A, hi, ↓reduceDIte, Finset.mem_filter, Finset.mem_univ, true_and, hmk]; exact hxi
+
 /-- **Harmonic subdensity bound**: pairwise disjoint left cosets of finite-index subgroups satisfy
 `∑ i ∈ s, ((H i).index : ℚ)⁻¹ ≤ 1`. -/
 @[to_additive sum_inv_index_le_one_of_pairwiseDisjoint]
@@ -349,6 +375,7 @@ theorem sum_inv_index_le_one_of_pairwiseDisjoint {s : Finset ι} {H : ι → Sub
   obtain ⟨n, hn_le, hsum, _⟩ := sum_inv_index_mul_index_biInf_eq_card hfin hdisj
   refine le_of_mul_le_mul_right ?_ (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hD.index_ne_zero))
   rw [hsum, one_mul, Nat.cast_le]; exact hn_le
+
 /-- For pairwise disjoint left cosets of finite-index subgroups, `∑ i ∈ s, ((H i).index : ℚ)⁻¹ = 1`
 iff the cosets cover `G`. -/
 @[to_additive sum_inv_index_eq_one_iff_iUnion_eq_univ_of_pairwiseDisjoint]
@@ -360,6 +387,7 @@ theorem sum_inv_index_eq_one_iff_iUnion_eq_univ_of_pairwiseDisjoint {s : Finset 
   obtain ⟨n, _, hsum, hiff⟩ := sum_inv_index_mul_index_biInf_eq_card hfin hdisj
   have hD_ne : ((⨅ i ∈ s, H i).index : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hD.index_ne_zero
   rw [← mul_left_inj' hD_ne, hsum, one_mul, Nat.cast_inj, hiff]
+
 /-- In every disjoint finite left-coset covering of `G`, the reciprocals of the subgroup indices
 sum to `1`. -/
 @[to_additive sum_inv_index_eq_one]
@@ -368,6 +396,7 @@ theorem IsDisjointLeftCosetCover.sum_inv_index_eq_one {s : Finset ι}
     ∑ i ∈ s, ((H i).index : ℚ)⁻¹ = 1 :=
   (sum_inv_index_eq_one_iff_iUnion_eq_univ_of_pairwiseDisjoint
     (fun _ hi ↦ h.finiteIndex hi) h.2).mpr h.1
+
 /-- **Unfiltered exactness criterion**: a finite left-coset covering `hcovers` of `G` is disjoint
 on all of `s` iff every `H i` (`i ∈ s`) has finite index and `∑ i ∈ s, ((H i).index : ℚ)⁻¹ = 1`. -/
 @[to_additive isDisjointLeftCosetCover_iff_finiteIndex_and_sum_inv_index_eq_one]
@@ -380,6 +409,7 @@ theorem isDisjointLeftCosetCover_iff_finiteIndex_and_sum_inv_index_eq_one
     fun ⟨hfin, hsum⟩ ↦ ⟨hcovers, ?_⟩⟩
   have hdisj := pairwiseDisjoint_leftCoset_cover_of_sum_inv_index_eq_one hcovers hsum
   rwa [Finset.filter_eq_self.mpr hfin] at hdisj
+
 @[to_additive] private lemma preimage_mk'_smul_map {N H : Subgroup G} [N.Normal] (hNH : N ≤ H)
     (a : G) : QuotientGroup.mk' N ⁻¹'
       (QuotientGroup.mk' N a • ((H.map (QuotientGroup.mk' N) : Subgroup (G ⧸ N)) : Set (G ⧸ N))) =
@@ -391,6 +421,7 @@ theorem isDisjointLeftCosetCover_iff_finiteIndex_and_sum_inv_index_eq_one
     rw [MonoidHom.mem_ker, map_mul, map_inv, hyx, inv_mul_cancel]
   rw [QuotientGroup.ker_mk'] at hker
   have hmul := H.mul_mem hy (hNH hker); rwa [mul_inv_cancel_left] at hmul
+
 /-- **Normal-quotient descent for irredundant coverings**: when `N` is normal and `N ≤ H i` on `s`,
 irredundancy is preserved and reflected along `QuotientGroup.mk' N : G →* G ⧸ N`. -/
 @[to_additive] theorem isIrredundantLeftCosetCover_map_mk'_iff {N : Subgroup G} [N.Normal]
@@ -413,6 +444,7 @@ irredundancy is preserved and reflected along `QuotientGroup.mk' N : G →* G �
   have hright : (⋃ (i ∈ s) (_ : i ≠ j), g i • (H i : Set G)) =
       ⋃ (i) (_ : i ∈ s ∧ i ≠ j), g i • (H i : Set G) := by ext x; simp only [Set.mem_iUnion]; tauto
   rw [hleft, hright]; exact hcov (fun i ↦ i ∈ s ∧ i ≠ j) fun i hi ↦ hNH i hi.1
+
 /-- **Normal-quotient descent for disjoint coverings**: when `N` is normal and `N ≤ H i` on `s`,
 disjoint coverings are preserved and reflected along `QuotientGroup.mk' N : G →* G ⧸ N`. -/
 @[to_additive] theorem isDisjointLeftCosetCover_map_mk'_iff {N : Subgroup G} [N.Normal]
@@ -435,6 +467,7 @@ disjoint coverings are preserved and reflected along `QuotientGroup.mk' N : G �
     have hxi : x ∈ g i • (H i : Set G) := preimage_mk'_smul_map (hNH i hi) (g i) ▸ hqi
     have hxj : x ∈ g j • (H j : Set G) := preimage_mk'_smul_map (hNH j hj) (g j) ▸ hqj
     exact Set.disjoint_left.mp (hdisj hi hj hij) hxi hxj
+
 /-- When `N` is normal and `N ≤ H`, `(H.map (QuotientGroup.mk' N)).index = H.index`. -/
 @[to_additive] theorem index_map_mk'_eq_index_of_le {N H : Subgroup G} [N.Normal] (hNH : N ≤ H) :
     (H.map (QuotientGroup.mk' N)).index = H.index := by
@@ -454,6 +487,7 @@ private lemma sum_div_eq_of_sum_inv_eq_one {s : Finset ι} {d : ι → ℕ} {L :
             (by exact_mod_cast Nat.div_mul_cancel (hd_dvd i hi))
     _ = (L : ℚ) * ∑ i ∈ s, (d i : ℚ)⁻¹ := (Finset.mul_sum _ _ _).symm
     _ = (L : ℚ) := by rw [hsum, mul_one]
+
 /-- **Universal maximal prime-part multiplicity**: in any disjoint left-coset covering of `G`, if a
 prime `p` divides `(H i₀).index` and `i₀ ∈ s` maximizes `ordProj[p] (H i).index` on `s`, then
 `ordProj[p] (H j).index = ordProj[p] (H i₀).index` for some `j ∈ s`, `j ≠ i₀`. -/
@@ -492,6 +526,7 @@ prime `p` divides `(H i₀).index` and `i₀ ∈ s` maximizes `ordProj[p] (H i).
       Finsupp.tsub_apply]; omega
   rw [← hsum_nat, ← Finset.add_sum_erase s (fun i ↦ L / (H i).index) hi₀] at hpe_L
   exact hpe_not_i₀ ((Nat.dvd_add_left hpe_erase).mp hpe_L)
+
 /-- **`p`-power Herzog–Schönheim multiplicity theorem**: in a disjoint covering of size `2 ≤ s.card`
 with `(H i).index = p ^ k_i`, the maximum index `M` satisfies `p ≤ M` and
 `p ∣ (s.filter fun i ↦ (H i).index = M).card`. -/
@@ -527,6 +562,7 @@ theorem IsDisjointLeftCosetCover.le_and_dvd_card_filter_index_eq_max_of_prime_po
   rw [h_eq] at hsum_nat
   exact ⟨hk ▸ Nat.le_self_pow hk_pos.ne' p,
     (Nat.dvd_add_left hp_lt).mp (hsum_nat.symm ▸ hk ▸ dvd_pow_self p hk_pos.ne')⟩
+
 /-- Under `le_and_dvd_card_filter_index_eq_max_of_prime_pow`, at least `p` indices attain `M`. -/
 @[to_additive prime_le_card_filter_index_eq_max_of_prime_pow]
 theorem IsDisjointLeftCosetCover.prime_le_card_filter_index_eq_max_of_prime_pow
@@ -537,6 +573,7 @@ theorem IsDisjointLeftCosetCover.prime_le_card_filter_index_eq_max_of_prime_pow
   have hdvd := (h.le_and_dvd_card_filter_index_eq_max_of_prime_pow hs hp hppow hM_mem hM_max).2
   rcases hM_mem with ⟨i₀, hi₀, hi₀M⟩
   exact Nat.le_of_dvd (Finset.card_pos.mpr ⟨i₀, Finset.mem_filter.mpr ⟨hi₀, hi₀M⟩⟩) hdvd
+
 /-- Under `le_and_dvd_card_filter_index_eq_max_of_prime_pow`, at least `2` indices attain `M`. -/
 @[to_additive two_le_card_filter_index_eq_max_of_prime_pow]
 theorem IsDisjointLeftCosetCover.two_le_card_filter_index_eq_max_of_prime_pow
@@ -545,6 +582,7 @@ theorem IsDisjointLeftCosetCover.two_le_card_filter_index_eq_max_of_prime_pow
     (hM_mem : ∃ i₀ ∈ s, (H i₀).index = M) (hM_max : ∀ i ∈ s, (H i).index ≤ M) :
     2 ≤ (s.filter fun i ↦ (H i).index = M).card :=
   hp.two_le.trans (h.prime_le_card_filter_index_eq_max_of_prime_pow hs hp hppow hM_mem hM_max)
+
 /-- In a disjoint covering of size `2 ≤ s.card` with `p`-power indices, `(H ·).index` is not
 injective on `s`. -/
 @[to_additive not_injOn_index_of_prime_pow]
@@ -560,11 +598,13 @@ theorem IsDisjointLeftCosetCover.not_injOn_index_of_prime_pow {s : Finset ι}
   rcases Finset.mem_filter.mp hj₁ with ⟨hj₁_s, hj₁_eq⟩
   rcases Finset.mem_filter.mp hj₂ with ⟨hj₂_s, hj₂_eq⟩
   exact hj_ne (hinj hj₁_s hj₂_s (hj₁_eq.trans hj₂_eq.symm))
+
 /-- Every subgroup of a finite `p`-group has `p`-power index. -/
 theorem index_eq_pow_of_isPGroup {p : ℕ} [Fact p.Prime] [Finite G] (hG : IsPGroup p G)
     (K : Subgroup G) : ∃ k : ℕ, K.index = p ^ k := by
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hG
   obtain ⟨k, _, hk⟩ := (Nat.dvd_prime_pow Fact.out).mp (hn ▸ K.index_dvd_card); exact ⟨k, hk⟩
+
 /-- **Herzog–Schönheim multiplicity theorem for finite `p`-groups**: in any disjoint covering of
 size `2 ≤ s.card` of a finite `p`-group, the maximum index `M` satisfies `p ≤ M` and
 `p ∣ (s.filter fun i ↦ (H i).index = M).card`. -/
@@ -575,6 +615,7 @@ theorem IsDisjointLeftCosetCover.le_and_dvd_card_filter_index_eq_max_of_isPGroup
     p ≤ M ∧ p ∣ (s.filter fun i ↦ (H i).index = M).card :=
   h.le_and_dvd_card_filter_index_eq_max_of_prime_pow hs Fact.out
     (fun i _ ↦ index_eq_pow_of_isPGroup hG (H i)) hM_mem hM_max
+
 /-- In any disjoint covering of size `2 ≤ s.card` of a finite `p`-group, subgroup indices are not
 pairwise distinct on `s`. -/
 theorem IsDisjointLeftCosetCover.not_injOn_index_of_isPGroup {p : ℕ} [Fact p.Prime] [Finite G]
@@ -592,6 +633,7 @@ private lemma geom_sum_pow_div_eq_zero {M m : ℕ} {ζ : ℂ} (hdvd : m ∣ M) (
   have hmul : (∑ q ∈ Finset.range (M / m), (ζ ^ m) ^ q) * (ζ ^ m - 1) = 0 := by
     rw [geom_sum_mul, ← pow_mul, Nat.mul_div_cancel' hdvd, hζM, sub_self]
   exact (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr hζm)
+
 private lemma exists_ne_and_dvd_of_mod_partition {s : Finset ι} {r m : ι → ℕ}
     (hm_pos : ∀ i ∈ s, 0 < m i) (hr_lt : ∀ i ∈ s, r i < m i)
     (hcov : ∀ n : ℕ, ∃ i ∈ s, n % m i = r i)
@@ -651,11 +693,13 @@ private lemma exists_ne_and_dvd_of_mod_partition {s : Finset ι} {r m : ι → �
   simp only [d, dvd_refl, ↓reduceIte] at htotal
   exact mul_ne_zero (pow_ne_zero _ (Complex.exp_ne_zero _))
     (Nat.cast_ne_zero.mpr (Nat.div_pos (Nat.le_of_dvd hM_pos hd_dvd_M) (hm_pos i₀ hi₀)).ne') htotal
+
 @[to_additive] private def zpowPreimageAddSubgroup (z : G) (K : Subgroup G) : AddSubgroup ℤ where
   carrier := {n : ℤ | z ^ n ∈ K}
   zero_mem' := by simp [K.one_mem]
   add_mem' {a b} ha hb := by change z ^ (a + b) ∈ K; rw [zpow_add]; exact K.mul_mem ha hb
   neg_mem' {a} ha := by change z ^ (-a) ∈ K; rw [zpow_neg]; exact K.inv_mem ha
+
 @[to_additive] private theorem exists_mod_characterization {z : G} {K : Subgroup G} [K.FiniteIndex]
     (hmul : (zpowers z : Set G) * (K : Set G) = Set.univ) (a : G) :
     0 < K.index ∧ ∃ r < K.index, ∀ n : ℕ, (z ^ (n : ℤ) ∈ a • (K : Set G) ↔ n % K.index = r) := by
@@ -691,6 +735,7 @@ private lemma exists_ne_and_dvd_of_mod_partition {s : Finset ι} {r m : ι → �
     rw [K.mul_mem_cancel_left (K.inv_mem hh₀), sub_eq_add_neg, add_comm, zpow_add, zpow_neg]
   rw [hcoset, hL_eq, Int.mem_zmultiples_iff, ← Int.modEq_iff_dvd, eq_comm (a := n % K.index),
     Int.ModEq, ← Int.natCast_emod, ← hr_cast, Nat.cast_inj]
+
 /-- **Co-cyclic Mirsky–Newman–Davenport–Rado divisibility theorem**: if `(g i • H i)_{i ∈ s}` is a
 disjoint left-coset covering of `G` and `∃ z : G, (zpowers z : Set G) * (⨅ i ∈ s, H i) = Set.univ`,
 then for every `i₀ ∈ s` with `2 ≤ (H i₀).index`, `(H i₀).index ∣ (H j).index` for some `j ∈ s`,
@@ -720,6 +765,7 @@ then for every `i₀ ∈ s` with `2 ≤ (H i₀).index`, `(H i₀).index ∣ (H 
     exact ⟨i, hi, ((hr i hi).2.2 n).mp hzi⟩
   · exact Set.disjoint_left.mp (h.2 hi hj hij)
       (((hr i hi).2.2 n).mpr hni) (((hr j hj).2.2 n).mpr hnj)
+
 /-- **Co-cyclic maximum-index multiplicity**: under the co-cyclic hypothesis and `2 ≤ s.card`, any
 `i₀ ∈ s` maximizing `(H i).index` shares its index with some `j ∈ s`, `j ≠ i₀`. -/
 @[to_additive] theorem IsDisjointLeftCosetCover.exists_ne_and_index_eq_of_max {s : Finset ι}
@@ -730,6 +776,7 @@ then for every `i₀ ∈ s` with `2 ≤ (H i₀).index`, `(H i₀).index ∣ (H 
   obtain ⟨j, hj, hne, hdvd⟩ := h.exists_ne_and_dvd_index hcyc hi₀ (h.two_le_index hs hi₀)
   have hj_pos : 0 < (H j).index := Nat.pos_of_ne_zero (h.finiteIndex hj).index_ne_zero
   exact ⟨j, hj, hne, le_antisymm (hmax j hj) (Nat.le_of_dvd hj_pos hdvd)⟩
+
 /-- **Co-cyclic Mirsky–Newman–Herzog–Schönheim theorem**: under the co-cyclic hypothesis and
 `2 ≤ s.card`, the subgroup indices `(H i).index` are not pairwise distinct on `s`. -/
 @[to_additive] theorem IsDisjointLeftCosetCover.not_injOn_index {s : Finset ι} {H : ι → Subgroup G}
@@ -740,10 +787,12 @@ then for every `i₀ ∈ s` with `2 ≤ (H i₀).index`, `(H i₀).index ∣ (H 
   obtain ⟨i₀, hi₀, hmax⟩ := s.exists_max_image (fun i ↦ (H i).index) h.nonempty
   obtain ⟨j, hj, hne, heq⟩ := h.exists_ne_and_index_eq_of_max hcyc hs hi₀ hmax
   exact hne (hinj hj hi₀ heq)
+
 @[to_additive] private lemma exists_zpowers_mul_eq_univ_of_isCyclic [IsCyclic G] (D : Subgroup G) :
     ∃ z : G, (zpowers z : Set G) * (D : Set G) = Set.univ := by
   obtain ⟨z, hz⟩ := IsCyclic.exists_generator (α := G)
   exact ⟨z, Set.eq_univ_iff_forall.mpr fun x ↦ Set.mem_mul.mpr ⟨x, hz x, 1, D.one_mem, mul_one x⟩⟩
+
 /-- **Cyclic Mirsky–Newman–Davenport–Rado divisibility theorem**: in any cyclic group `G`, for any
 disjoint covering and `i₀ ∈ s` with `2 ≤ (H i₀).index`, `(H i₀).index ∣ (H j).index` for some
 `j ∈ s`, `j ≠ i₀`. -/
@@ -751,6 +800,7 @@ disjoint covering and `i₀ ∈ s` with `2 ≤ (H i₀).index`, `(H i₀).index 
     {s : Finset ι} {H : ι → Subgroup G} {g : ι → G} (h : IsDisjointLeftCosetCover s H g) {i₀ : ι}
     (hi₀ : i₀ ∈ s) (hd : 2 ≤ (H i₀).index) : ∃ j ∈ s, j ≠ i₀ ∧ (H i₀).index ∣ (H j).index :=
   h.exists_ne_and_dvd_index (exists_zpowers_mul_eq_univ_of_isCyclic _) hi₀ hd
+
 /-- **Cyclic maximum-index multiplicity**: in any cyclic group `G`, for any disjoint covering of
 size `2 ≤ s.card`, any `i₀ ∈ s` maximizing `(H i).index` shares its index with some `j ∈ s`,
 `j ≠ i₀`. -/
@@ -760,6 +810,7 @@ size `2 ≤ s.card`, any `i₀ ∈ s` maximizing `(H i).index` shares its index 
     (hmax : ∀ i ∈ s, (H i).index ≤ (H i₀).index) :
     ∃ j ∈ s, j ≠ i₀ ∧ (H j).index = (H i₀).index :=
   h.exists_ne_and_index_eq_of_max (exists_zpowers_mul_eq_univ_of_isCyclic _) hs hi₀ hmax
+
 /-- **Cyclic Mirsky–Newman–Herzog–Schönheim theorem**: in any cyclic group `G` (finite or infinite),
 no disjoint left-coset covering of size `2 ≤ s.card` has pairwise distinct subgroup indices. -/
 @[to_additive] theorem IsDisjointLeftCosetCover.not_injOn_index_of_isCyclic [IsCyclic G]
@@ -784,6 +835,7 @@ def kleinFourCoverSubgroup : Fin 3 → AddSubgroup (ZMod 2 × ZMod 2)
   | 2 => { carrier := {x | x.1 = x.2}, zero_mem' := rfl,
            add_mem' := fun {a b} (ha : a.1 = a.2) (hb : b.1 = b.2) ↦ by simp [ha, hb],
            neg_mem' := fun {a} (ha : a.1 = a.2) ↦ by simp [ha] }
+
 /-- Each subgroup in `AddSubgroup.kleinFourCoverSubgroup` has index `2` in `ZMod 2 × ZMod 2`. -/
 theorem index_kleinFourCoverSubgroup (i : Fin 3) : (kleinFourCoverSubgroup i).index = 2 := by
   have h4 : Nat.card (ZMod 2 × ZMod 2) = 4 := by
@@ -798,6 +850,7 @@ theorem index_kleinFourCoverSubgroup (i : Fin 3) : (kleinFourCoverSubgroup i).in
   have h2 : Nat.card (kleinFourCoverSubgroup i) = 2 := by
     rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, hset, Set.ncard_pair hne]
   have hmul := (kleinFourCoverSubgroup i).index_mul_card; rw [h2, h4] at hmul; omega
+
 /-- The three index-`2` subgroups of `ZMod 2 × ZMod 2` form an irredundant coset covering. -/
 theorem isIrredundantLeftCosetCover_kleinFour :
     IsIrredundantLeftCosetCover Finset.univ kleinFourCoverSubgroup (fun _ ↦ 0) := by
@@ -815,6 +868,7 @@ theorem isIrredundantLeftCosetCover_kleinFour :
     | 0, 0 | 1, 1 | 2, 2 => exact hne rfl
     | 0, 1 | 0, 2 | 1, 0 | 2, 0 | 2, 1 => exact one_ne_zero (hxi : (1 : ZMod 2) = 0)
     | 1, 2 => exact zero_ne_one (hxi : (0 : ZMod 2) = 1)
+
 /-- The Klein four-group `3`-subgroup covering is not pairwise disjoint (all three share `0`). -/
 theorem not_isDisjointLeftCosetCover_kleinFour :
     ¬ IsDisjointLeftCosetCover Finset.univ kleinFourCoverSubgroup (fun _ ↦ 0) := by
@@ -827,10 +881,12 @@ theorem not_isDisjointLeftCosetCover_kleinFour :
       (kleinFourCoverSubgroup 1 : Set (ZMod 2 × ZMod 2)) := by
     rw [zero_vadd]; exact (kleinFourCoverSubgroup 1).zero_mem
   exact Set.disjoint_left.mp h01 h0 h1
+
 /-- The reciprocal-index sum of `AddSubgroup.kleinFourCoverSubgroup` equals `3 / 2`. -/
 theorem sum_inv_index_kleinFourCoverSubgroup :
     (∑ i : Fin 3, ((kleinFourCoverSubgroup i).index : ℚ)⁻¹) = 3 / 2 := by
   simp only [index_kleinFourCoverSubgroup]; norm_num [Fin.sum_univ_three]
+
 /-- **Divisibility asymmetry witness on `ℤ`**: on `ℤ = 2ℤ ⊔ (1 + 4ℤ) ⊔ (3 + 4ℤ)` with indices
 `(2, 4, 4)`, `(H 0).index = 2 ∣ 4 = (H 1).index`, whereas no `j ≠ 0` has `(H j).index ∣ 2`. -/
 theorem not_forall_exists_ne_index_dvd_self_int :
@@ -866,6 +922,7 @@ namespace Subgroup
 section DihedralFourWitness
 private def isEvenDihedralFour : DihedralGroup 4 → Bool
   | .r i | .sr i => decide (i = 0 ∨ i = 2)
+
 private def dihedralFourEvenSubgroup : Subgroup (DihedralGroup 4) where
   carrier := {g | isEvenDihedralFour g = true}
   one_mem' := rfl
@@ -877,13 +934,16 @@ private def dihedralFourEvenSubgroup : Subgroup (DihedralGroup 4) where
   inv_mem' {a} ha := by
     change isEvenDihedralFour a⁻¹ = true
     cases a with | r i => revert i ha; decide | sr i => revert i ha; decide
+
 /-- Subgroup family on `DihedralGroup 4` (`D_4`, order `8`) with `H 0 = {1, r^2, s, r^2 s}` of
 index `2` and non-normal subgroups `H 1 = H 2 = ⟨s⟩` of index `4`. -/
 def dihedralFourCoverSubgroup : Fin 3 → Subgroup (DihedralGroup 4)
   | 0 => dihedralFourEvenSubgroup | 1 | 2 => zpowers (DihedralGroup.sr 0)
+
 /-- Coset representatives `(1, r, r^3)` for `dihedralFourCoverSubgroup` on `DihedralGroup 4`. -/
 def dihedralFourCoverRep : Fin 3 → DihedralGroup 4
   | 0 => 1 | 1 => DihedralGroup.r 1 | 2 => DihedralGroup.r 3
+
 /-- The index-`4` reflection subgroup `dihedralFourCoverSubgroup 1 = ⟨sr 0⟩` is not normal in
 `DihedralGroup 4`. -/
 theorem not_normal_dihedralFourCoverSubgroup_one : ¬ (dihedralFourCoverSubgroup 1).Normal := by
@@ -891,6 +951,7 @@ theorem not_normal_dihedralFourCoverSubgroup_one : ¬ (dihedralFourCoverSubgroup
   have hconj := TauCeti.mem_zpowers_dihedralSr_iff.mp
     (hN.conj_mem _ (mem_zpowers (DihedralGroup.sr 0)) (DihedralGroup.r 1))
   revert hconj; decide
+
 /-- Subgroup indices `(2, 4, 4)` of `Subgroup.dihedralFourCoverSubgroup` in `DihedralGroup 4`. -/
 theorem index_dihedralFourCoverSubgroup (i : Fin 3) :
     (dihedralFourCoverSubgroup i).index = if i = 0 then 2 else 4 := by
@@ -914,10 +975,12 @@ theorem index_dihedralFourCoverSubgroup (i : Fin 3) :
     have hsub : Nat.card (zpowers (DihedralGroup.sr 0 : DihedralGroup 4)) = 2 := by
       rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, hset, Set.ncard_pair (by decide)]
     simp only [dihedralFourCoverSubgroup] at hmul ⊢; rw [hsub, hcard8] at hmul; simp; omega
+
 private def inCosetDihedralFour : Fin 3 → DihedralGroup 4 → Bool
   | 0, .r i | 0, .sr i => decide (i = 0 ∨ i = 2)
   | 1, .r i | 2, .sr i => decide (i = 1)
   | 1, .sr i | 2, .r i => decide (i = 3)
+
 private theorem mem_dihedralFour_coset_iff (i : Fin 3) (x : DihedralGroup 4) :
     x ∈ dihedralFourCoverRep i • (dihedralFourCoverSubgroup i : Set (DihedralGroup 4)) ↔
       inCosetDihedralFour i x = true := by
@@ -932,6 +995,7 @@ private theorem mem_dihedralFour_coset_iff (i : Fin 3) (x : DihedralGroup 4) :
     change (DihedralGroup.r 3)⁻¹ * x ∈ zpowers (DihedralGroup.sr 0) ↔ inCosetDihedralFour 2 x = true
     rw [TauCeti.mem_zpowers_dihedralSr_iff]
     cases x with | r j => revert j; decide | sr j => revert j; decide
+
 /-- Non-normal `2`-group witness: `DihedralGroup 4 = H_0 ⊔ r H_1 ⊔ r^3 H_2` is a disjoint
 left-coset covering of the non-abelian `2`-group of order `8`. -/
 theorem isDisjointLeftCosetCover_dihedralFour :
@@ -944,6 +1008,7 @@ theorem isDisjointLeftCosetCover_dihedralFour :
     cases x with
     | r k => revert i j k hij hxi hxj; decide
     | sr k => revert i j k hij hxi hxj; decide
+
 /-- In `Subgroup.dihedralFourCoverSubgroup`, the maximum subgroup index `4` occurs with
 multiplicity `2` (divisible by `p = 2`). -/
 theorem card_filter_index_eq_four_dihedralFour :

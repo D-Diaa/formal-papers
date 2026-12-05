@@ -72,22 +72,27 @@ variable {F : Type*} [Field F]
 
 /-- The monic **annihilator polynomial** `h_S(X) = ∏ a ∈ S, (X - C a)` of `S : Finset F`. -/
 def annihilatorPoly (S : Finset F) : F[X] := ∏ a ∈ S, (Polynomial.X - Polynomial.C a)
+
 /-- Explicit product formula for `annihilatorPoly`. -/
 theorem annihilatorPoly_def (S : Finset F) :
     annihilatorPoly S = ∏ a ∈ S, (Polynomial.X - Polynomial.C a) := (rfl)
+
 /-- `annihilatorPoly S` coincides with Mathlib's `Lagrange.nodal S id`. -/
 theorem annihilatorPoly_eq_nodal (S : Finset F) : annihilatorPoly S = Lagrange.nodal S id := (rfl)
 
 @[simp, grind =]
 theorem annihilatorPoly_empty : annihilatorPoly (∅ : Finset F) = 1 := Finset.prod_empty
+
 /-- Inserting a fresh root `a ∉ S` multiplies `annihilatorPoly S` by `X - C a`. -/
 theorem annihilatorPoly_insert [DecidableEq F] {a : F} {S : Finset F} (ha : a ∉ S) :
     annihilatorPoly (insert a S) = (Polynomial.X - Polynomial.C a) * annihilatorPoly S :=
   Finset.prod_insert ha
+
 /-- Factoring out `a ∈ S` splits `annihilatorPoly S` into `(X - C a)` times the erased product. -/
 theorem annihilatorPoly_eq_mul_erase [DecidableEq F] {a : F} {S : Finset F} (ha : a ∈ S) :
     annihilatorPoly S = (Polynomial.X - Polynomial.C a) * annihilatorPoly (S.erase a) := by
   rw [annihilatorPoly_def, annihilatorPoly_def, ← Finset.mul_prod_erase S _ ha]
+
 /-- The annihilator polynomial of a disjoint union factors as the product of the annihilators. -/
 theorem annihilatorPoly_union [DecidableEq F] {S₁ S₂ : Finset F} (h : Disjoint S₁ S₂) :
     annihilatorPoly (S₁ ∪ S₂) = annihilatorPoly S₁ * annihilatorPoly S₂ := by
@@ -95,11 +100,14 @@ theorem annihilatorPoly_union [DecidableEq F] {S₁ S₂ : Finset F} (h : Disjoi
 
 /-- Every annihilator polynomial `annihilatorPoly S` is monic. -/
 theorem monic_annihilatorPoly (S : Finset F) : (annihilatorPoly S).Monic := Lagrange.nodal_monic
+
 /-- Every annihilator polynomial `annihilatorPoly S` over a field is nonzero. -/
 theorem annihilatorPoly_ne_zero (S : Finset F) : annihilatorPoly S ≠ 0 := Lagrange.nodal_ne_zero
+
 @[simp]
 theorem natDegree_annihilatorPoly (S : Finset F) :
     (annihilatorPoly S).natDegree = S.card := Lagrange.natDegree_nodal
+
 @[simp]
 theorem degree_annihilatorPoly (S : Finset F) :
     (annihilatorPoly S).degree = S.card := Lagrange.degree_nodal
@@ -108,10 +116,12 @@ theorem degree_annihilatorPoly (S : Finset F) :
 @[grind =]
 theorem eval_annihilatorPoly (S : Finset F) (x : F) :
     (annihilatorPoly S).eval x = ∏ a ∈ S, (x - a) := Lagrange.eval_nodal
+
 @[simp, grind =]
 theorem eval_annihilatorPoly_eq_zero_iff {S : Finset F} {x : F} :
     (annihilatorPoly S).eval x = 0 ↔ x ∈ S := by
   rw [eval_annihilatorPoly, Finset.prod_eq_zero_iff]; simp [sub_eq_zero]
+
 /-- Evaluating `annihilatorPoly S` outside `S` yields a nonzero field element. -/
 theorem eval_annihilatorPoly_ne_zero_of_notMem {S : Finset F} {x : F} (hx : x ∉ S) :
     (annihilatorPoly S).eval x ≠ 0 := mt eval_annihilatorPoly_eq_zero_iff.mp hx
@@ -190,6 +200,7 @@ structure IsGoodPoly {κ : Type*} (B : κ → Finset F) (r : ℕ) (g : F[X]) : P
   pairwiseDisjoint : Pairwise fun i j ↦ Disjoint (B i) (B j)
   /-- `g` takes a constant evaluation value on every block `B i`. -/
   const_on_block : ∀ i : κ, ∀ x ∈ B i, ∀ y ∈ B i, g.eval x = g.eval y
+
 @[grind =]
 theorem isGoodPoly_iff {κ : Type*} {B : κ → Finset F} {r : ℕ} {g : F[X]} :
     IsGoodPoly B r g ↔ g.natDegree = r + 1 ∧ (∀ i : κ, (B i).card = r + 1) ∧
@@ -202,21 +213,26 @@ namespace IsGoodPoly
 theorem nonempty_block {κ : Type*} {B : κ → Finset F} {r : ℕ} {g : F[X]}
     (hg : IsGoodPoly B r g) (i : κ) : (B i).Nonempty :=
   Finset.card_pos.mp (by rw [hg.card_block i]; omega)
+
 /-- Pulling a block family back along an injective map `f : κ' → κ` preserves `IsGoodPoly`. -/
 theorem comp_injective {κ κ' : Type*} {B : κ → Finset F} {r : ℕ} {g : F[X]}
     (hg : IsGoodPoly B r g) {f : κ' → κ} (hf : Function.Injective f) : IsGoodPoly (B ∘ f) r g :=
   ⟨hg.natDegree_eq, fun i ↦ hg.card_block (f i), fun _ _ hij ↦ hg.pairwiseDisjoint (hf.ne hij),
     fun i x hx y hy ↦ hg.const_on_block (f i) x hx y hy⟩
+
 /-- The constant value `g(B_i) ∈ F` attained by a good polynomial `g` on block `B i`. -/
 def blockVal {κ : Type*} {B : κ → Finset F} {r : ℕ} {g : F[X]}
     (hg : IsGoodPoly B r g) (i : κ) : F := g.eval (hg.nonempty_block i).choose
+
 /-- Defining formula for `IsGoodPoly.blockVal`. -/
 theorem blockVal_def {κ : Type*} {B : κ → Finset F} {r : ℕ} {g : F[X]}
     (hg : IsGoodPoly B r g) (i : κ) : hg.blockVal i = g.eval (hg.nonempty_block i).choose := (rfl)
+
 /-- On any element `x ∈ B i`, `hg.blockVal i` equals `g.eval x`. -/
 theorem blockVal_eq_eval {κ : Type*} {B : κ → Finset F} {r : ℕ} {g : F[X]}
     (hg : IsGoodPoly B r g) {i : κ} {x : F} (hx : x ∈ B i) : hg.blockVal i = g.eval x :=
   hg.const_on_block i _ (hg.nonempty_block i).choose_spec x hx
+
 @[simp, grind =]
 theorem blockVal_comp_injective {κ κ' : Type*} {B : κ → Finset F} {r : ℕ} {g : F[X]}
     (hg : IsGoodPoly B r g) {f : κ' → κ} (hf : Function.Injective f) (i : κ') :
@@ -429,6 +445,7 @@ end SubgroupCosetGoodPolynomials
 /-- The `(s, t)`-th **Tamo–Barg basis polynomial** `X ^ s * g ^ t` (`s : Fin r`, `t : Fin k`). -/
 def goodPolyBasisPoly {r k : ℕ} (g : F[X]) (p : Fin r × Fin k) : F[X] :=
   Polynomial.X ^ (p.1 : ℕ) * g ^ (p.2 : ℕ)
+
 /-- Explicit formula for `goodPolyBasisPoly`. -/
 theorem goodPolyBasisPoly_def {r k : ℕ} (g : F[X]) (p : Fin r × Fin k) :
     goodPolyBasisPoly g p = Polynomial.X ^ (p.1 : ℕ) * g ^ (p.2 : ℕ) := (rfl)
@@ -442,9 +459,11 @@ theorem eval_goodPolyBasisPoly {r k : ℕ} (g : F[X]) (p : Fin r × Fin k) (x : 
 `Span_F {X ^ s * g ^ t | s < r, t < k} ≤ F[X]`. -/
 def goodPolySubmodule (g : F[X]) (k r : ℕ) : Submodule F F[X] :=
   Submodule.span F (Set.range (goodPolyBasisPoly g : Fin r × Fin k → F[X]))
+
 /-- Defining span equation for `goodPolySubmodule`. -/
 theorem goodPolySubmodule_def (g : F[X]) (k r : ℕ) : goodPolySubmodule g k r =
     Submodule.span F (Set.range (goodPolyBasisPoly g : Fin r × Fin k → F[X])) := (rfl)
+
 /-- Every generator `goodPolyBasisPoly g p` belongs to `goodPolySubmodule g k r`. -/
 theorem goodPolyBasisPoly_mem_goodPolySubmodule {k r : ℕ} (g : F[X]) (p : Fin r × Fin k) :
     goodPolyBasisPoly g p ∈ goodPolySubmodule g k r := Submodule.subset_span ⟨p, rfl⟩
@@ -452,6 +471,7 @@ theorem goodPolyBasisPoly_mem_goodPolySubmodule {k r : ℕ} (g : F[X]) (p : Fin 
 @[simp]
 theorem goodPolySubmodule_zero_left (g : F[X]) (r : ℕ) : goodPolySubmodule g 0 r = ⊥ := by
   rw [goodPolySubmodule_def, Set.range_eq_empty, Submodule.span_empty]
+
 @[simp]
 theorem goodPolySubmodule_zero_right (g : F[X]) (k : ℕ) : goodPolySubmodule g k 0 = ⊥ := by
   rw [goodPolySubmodule_def, Set.range_eq_empty, Submodule.span_empty]
@@ -513,10 +533,12 @@ theorem linearIndependent_goodPolyBasisPoly {g : F[X]} {r : ℕ} (hg : g.natDegr
 def goodPolyBasis {g : F[X]} {r : ℕ} (hg : g.natDegree = r + 1) (k : ℕ) :
     Module.Basis (Fin r × Fin k) F (goodPolySubmodule g k r) :=
   Module.Basis.span (linearIndependent_goodPolyBasisPoly hg k)
+
 @[simp, grind =]
 theorem coe_goodPolyBasis_apply {g : F[X]} {r : ℕ} (hg : g.natDegree = r + 1) (k : ℕ)
     (p : Fin r × Fin k) : (goodPolyBasis hg k p : F[X]) = goodPolyBasisPoly g p :=
   Module.Basis.coe_span_apply (linearIndependent_goodPolyBasisPoly hg k) p
+
 @[simp]
 theorem finrank_goodPolySubmodule {g : F[X]} {r : ℕ} (hg : g.natDegree = r + 1) (k : ℕ) :
     Module.finrank F (goodPolySubmodule g k r) = r * k := by
@@ -610,9 +632,11 @@ variable {F : Type*} [Field F]
 /-- The **bivariate evaluation vector** `(x ^ s * g(x) ^ t)_{(s, t) ∈ Fin r × Fin k}` at `x : F`. -/
 def goodPolyEvalVec (g : F[X]) (k r : ℕ) (x : F) : Fin r × Fin k → F :=
   fun p ↦ x ^ (p.1 : ℕ) * (g.eval x) ^ (p.2 : ℕ)
+
 /-- Explicit function formula for `goodPolyEvalVec`. -/
 theorem goodPolyEvalVec_def (g : F[X]) (k r : ℕ) (x : F) :
     goodPolyEvalVec g k r x = fun p ↦ x ^ (p.1 : ℕ) * (g.eval x) ^ (p.2 : ℕ) := (rfl)
+
 @[simp, grind =]
 theorem goodPolyEvalVec_apply (g : F[X]) (k r : ℕ) (x : F) (p : Fin r × Fin k) :
     goodPolyEvalVec g k r x p = x ^ (p.1 : ℕ) * (g.eval x) ^ (p.2 : ℕ) := (rfl)
@@ -688,9 +712,11 @@ column is `goodPolyEvalVec g k r (a i j)`. -/
 def goodPolyEvalMatrix (g : F[X]) (k r : ℕ) (a : Fin k → Fin r → F) :
     Matrix (Fin r × Fin k) (Fin r × Fin k) F :=
   Matrix.of fun p q ↦ goodPolyEvalVec g k r (a q.2 q.1) p
+
 /-- Explicit constructor equation for `goodPolyEvalMatrix`. -/
 theorem goodPolyEvalMatrix_def (g : F[X]) (k r : ℕ) (a : Fin k → Fin r → F) :
     goodPolyEvalMatrix g k r a = Matrix.of fun p q ↦ goodPolyEvalVec g k r (a q.2 q.1) p := (rfl)
+
 @[simp, grind =]
 theorem goodPolyEvalMatrix_apply (g : F[X]) (k r : ℕ) (a : Fin k → Fin r → F)
     (p q : Fin r × Fin k) :
@@ -808,10 +834,12 @@ theorem IsGoodPoly.isUnit_goodPolyEvalMatrix {k r : ℕ} {B : Fin k → Finset F
 def blockVandermondeMatrix {k r : ℕ} (a : Fin k → Fin r → F) (g_val : Fin k → F) :
     Matrix (Fin (k - 1) × Fin r) (Fin k × Fin r) F :=
   Matrix.of fun ts ij ↦ (g_val ij.1) ^ (ts.1 : ℕ) * (a ij.1 ij.2) ^ (ts.2 : ℕ)
+
 /-- Explicit constructor equation for `blockVandermondeMatrix`. -/
 theorem blockVandermondeMatrix_def {k r : ℕ} (a : Fin k → Fin r → F) (g_val : Fin k → F) :
     blockVandermondeMatrix a g_val =
       Matrix.of fun ts ij ↦ (g_val ij.1) ^ (ts.1 : ℕ) * (a ij.1 ij.2) ^ (ts.2 : ℕ) := (rfl)
+
 @[simp, grind =]
 theorem blockVandermondeMatrix_apply {k r : ℕ} (a : Fin k → Fin r → F) (g_val : Fin k → F)
     (ts : Fin (k - 1) × Fin r) (ij : Fin k × Fin r) :
@@ -825,12 +853,14 @@ def blockVandermondeInvCol [DecidableEq F] {k r : ℕ} (a : Fin k → Fin r → 
   Matrix.of fun ij s' ↦
     ((annihilatorPoly ((Finset.univ.image g_val).erase (g_val ij.1))).eval (g_val ij.1))⁻¹ *
       (Matrix.of fun s j : Fin r ↦ (a ij.1 j) ^ (s : ℕ))⁻¹ ij.2 s'
+
 /-- Explicit constructor equation for `blockVandermondeInvCol`. -/
 theorem blockVandermondeInvCol_def [DecidableEq F] {k r : ℕ} (a : Fin k → Fin r → F)
     (g_val : Fin k → F) :
     blockVandermondeInvCol a g_val = Matrix.of fun ij s' ↦
       ((annihilatorPoly ((Finset.univ.image g_val).erase (g_val ij.1))).eval (g_val ij.1))⁻¹ *
         (Matrix.of fun s j : Fin r ↦ (a ij.1 j) ^ (s : ℕ))⁻¹ ij.2 s' := (rfl)
+
 @[simp, grind =]
 theorem blockVandermondeInvCol_apply [DecidableEq F] {k r : ℕ} (a : Fin k → Fin r → F)
     (g_val : Fin k → F) (ij : Fin k × Fin r) (s' : Fin r) :
@@ -900,12 +930,14 @@ def tamoBargEvalLinearMap (α : ι → F) (v : ι → Fˣ) (g : F[X]) (k r : ℕ
   toFun f idx := (v idx : F) * f.1.eval (α idx)
   map_add' _ _ := by ext idx; simp [mul_add]
   map_smul' _ _ := by ext idx; simp [mul_left_comm]
+
 /-- Explicit linear-map constructor equation for `tamoBargEvalLinearMap`. -/
 theorem tamoBargEvalLinearMap_def (α : ι → F) (v : ι → Fˣ) (g : F[X]) (k r : ℕ) :
     tamoBargEvalLinearMap α v g k r =
       { toFun := fun f idx ↦ (v idx : F) * f.1.eval (α idx)
         map_add' := fun _ _ ↦ by ext idx; simp [mul_add]
         map_smul' := fun _ _ ↦ by ext idx; simp [mul_left_comm] } := (rfl)
+
 @[simp, grind =]
 theorem tamoBargEvalLinearMap_apply (α : ι → F) (v : ι → Fˣ) (g : F[X]) (k r : ℕ)
     (f : goodPolySubmodule g k r) (idx : ι) :
@@ -915,6 +947,7 @@ theorem tamoBargEvalLinearMap_apply (α : ι → F) (v : ι → Fˣ) (g : F[X]) 
 (specializing at `v = 1` to the unweighted Tamo–Barg evaluation code). -/
 def tamoBargCode (α : ι → F) (v : ι → Fˣ) (g : F[X]) (k r : ℕ) : LinearCode F ι :=
   LinearMap.range (tamoBargEvalLinearMap α v g k r)
+
 /-- `tamoBargCode α v g k r` is the range of `tamoBargEvalLinearMap α v g k r`. -/
 theorem tamoBargCode_def (α : ι → F) (v : ι → Fˣ) (g : F[X]) (k r : ℕ) :
     tamoBargCode α v g k r = LinearMap.range (tamoBargEvalLinearMap α v g k r) := (rfl)
@@ -1011,11 +1044,13 @@ def tamoBargEncodingEquiv {α : ι → F} (hα : Function.Injective α) (v : ι 
     goodPolySubmodule g k r ≃ₗ[F] tamoBargCode α v g k r :=
   LinearEquiv.ofInjective (tamoBargEvalLinearMap α v g k r)
     (injective_tamoBargEvalLinearMap hα v hg hn)
+
 @[simp]
 theorem coe_tamoBargEncodingEquiv_apply {α : ι → F} (hα : Function.Injective α) (v : ι → Fˣ)
     {g : F[X]} {k r : ℕ} (hg : g.natDegree = r + 1) (hn : k * (r + 1) ≤ Fintype.card ι)
     (f : goodPolySubmodule g k r) :
     (tamoBargEncodingEquiv hα v hg hn f : ι → F) = tamoBargEvalLinearMap α v g k r f := (rfl)
+
 @[simp]
 theorem tamoBargEvalLinearMap_tamoBargEncodingEquiv_symm {α : ι → F} (hα : Function.Injective α)
     (v : ι → Fˣ) {g : F[X]} {k r : ℕ} (hg : g.natDegree = r + 1)
@@ -1092,6 +1127,7 @@ local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
 def zmodSevenGoodBlock : Fin 2 → Finset (ZMod 7)
   | 0 => {1, 2, 4}
   | 1 => {3, 6, 5}
+
 /-- Defining equation for `zmodSevenGoodBlock`. -/
 theorem zmodSevenGoodBlock_def (i : Fin 2) :
     zmodSevenGoodBlock i = match i with | 0 => {1, 2, 4} | 1 => {3, 6, 5} := (rfl)

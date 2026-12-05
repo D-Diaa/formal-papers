@@ -154,6 +154,7 @@ end NatGroupoidHom
 namespace SymmetricGroupoid
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := rfl
+
 @[simp] theorem mk_len (x : SymmetricGroupoid) : mk x.len = x := rfl
 
 instance groupoid : Groupoid.{0} SymmetricGroupoid where
@@ -169,12 +170,16 @@ instance groupoid : Groupoid.{0} SymmetricGroupoid where
 
 /-- Construct a self-morphism `mk n ⟶ mk n` from a permutation `σ : Equiv.Perm (Fin (n + 1))`. -/
 @[expose] def mkHom {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) : mk n ⟶ mk n := ⟨rfl, σ⟩
+
 @[simp] theorem mkHom_id (n : ℕ) : mkHom (1 : Equiv.Perm (Fin (n + 1))) = 𝟙 (mk n) := rfl
+
 @[simp] theorem mkHom_comp {n : ℕ} (σ τ : Equiv.Perm (Fin (n + 1))) :
     mkHom σ ≫ mkHom τ = mkHom (τ * σ) := rfl
+
 @[simp] theorem mkHom_inv {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) :
     CategoryTheory.inv (mkHom σ) = mkHom σ⁻¹ := by
   apply IsIso.inv_eq_of_hom_inv_id; simp
+
 @[simp] theorem comp_val_self {n : ℕ} (f g : mk n ⟶ mk n) :
     (f ≫ g).val = g.val * f.val := by
   cases f with | mk hf a =>
@@ -195,6 +200,7 @@ end SymmetricGroupoid
 namespace SymmetricPosGroupoid
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := rfl
+
 @[simp] theorem mk_len (x : SymmetricPosGroupoid) : mk x.len = x := rfl
 
 instance groupoid : Groupoid.{0} SymmetricPosGroupoid where
@@ -210,9 +216,12 @@ instance groupoid : Groupoid.{0} SymmetricPosGroupoid where
 
 /-- Construct a self-morphism `mk n ⟶ mk n` from `σ ∈ SymmetricPosSubgroup n`. -/
 @[expose] def mkHom {n : ℕ} (σ : SymmetricPosSubgroup n) : mk n ⟶ mk n := ⟨rfl, σ⟩
+
 @[simp] theorem mkHom_id (n : ℕ) : mkHom (1 : SymmetricPosSubgroup n) = 𝟙 (mk n) := rfl
+
 @[simp] theorem mkHom_comp {n : ℕ} (σ τ : SymmetricPosSubgroup n) :
     mkHom σ ≫ mkHom τ = mkHom (τ * σ) := rfl
+
 @[simp] theorem mkHom_inv {n : ℕ} (σ : SymmetricPosSubgroup n) :
     CategoryTheory.inv (mkHom σ) = mkHom σ⁻¹ := by
   apply IsIso.inv_eq_of_hom_inv_id; simp
@@ -240,6 +249,7 @@ end SymmetricPosGroupoid
 namespace HyperoctahedralGroupoid
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := rfl
+
 @[simp] theorem mk_len (x : HyperoctahedralGroupoid) : mk x.len = x := rfl
 
 instance groupoid : Groupoid.{0} HyperoctahedralGroupoid where
@@ -255,12 +265,16 @@ instance groupoid : Groupoid.{0} HyperoctahedralGroupoid where
 
 /-- Construct a self-morphism `mk n ⟶ mk n` from `g : Hyperoctahedral (n + 1)`. -/
 @[expose] def mkHom {n : ℕ} (g : Hyperoctahedral (n + 1)) : mk n ⟶ mk n := ⟨rfl, g⟩
+
 @[simp] theorem mkHom_id (n : ℕ) : mkHom (1 : Hyperoctahedral (n + 1)) = 𝟙 (mk n) := rfl
+
 @[simp] theorem mkHom_comp {n : ℕ} (g h : Hyperoctahedral (n + 1)) :
     mkHom g ≫ mkHom h = mkHom (h * g) := rfl
+
 @[simp] theorem mkHom_inv {n : ℕ} (g : Hyperoctahedral (n + 1)) :
     CategoryTheory.inv (mkHom g) = mkHom g⁻¹ := by
   apply IsIso.inv_eq_of_hom_inv_id; simp
+
 @[simp] theorem comp_val_self {n : ℕ} (f g : mk n ⟶ mk n) :
     (f ≫ g).val = g.val * f.val := by
   cases f with | mk hf a =>
@@ -281,6 +295,7 @@ end HyperoctahedralGroupoid
 namespace HyperoctahedralPosGroupoid
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := rfl
+
 @[simp] theorem mk_len (x : HyperoctahedralPosGroupoid) : mk x.len = x := rfl
 
 instance groupoid : Groupoid.{0} HyperoctahedralPosGroupoid where
@@ -296,9 +311,12 @@ instance groupoid : Groupoid.{0} HyperoctahedralPosGroupoid where
 
 /-- Construct a self-morphism `mk n ⟶ mk n` from `g ∈ HyperoctahedralPosSubgroup n`. -/
 @[expose] def mkHom {n : ℕ} (g : HyperoctahedralPosSubgroup n) : mk n ⟶ mk n := ⟨rfl, g⟩
+
 @[simp] theorem mkHom_id (n : ℕ) : mkHom (1 : HyperoctahedralPosSubgroup n) = 𝟙 (mk n) := rfl
+
 @[simp] theorem mkHom_comp {n : ℕ} (g h : HyperoctahedralPosSubgroup n) :
     mkHom g ≫ mkHom h = mkHom (h * g) := rfl
+
 @[simp] theorem mkHom_inv {n : ℕ} (g : HyperoctahedralPosSubgroup n) :
     CategoryTheory.inv (mkHom g) = mkHom g⁻¹ := by
   apply IsIso.inv_eq_of_hom_inv_id; simp
@@ -491,6 +509,7 @@ fibers. -/
 namespace NonCommSetCat
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := rfl
+
 @[simp] theorem mk_len (x : NonCommSetCat) : mk x.len = x := rfl
 
 /-- A morphism `X ⟶ Y` in `NonCommSetCat` (`F(as)`): a map `toFun : Fin (X.len + 1) →
@@ -508,11 +527,15 @@ structure Hom (X Y : NonCommSetCat) : Type where
 /-- Strict total order relation within each fiber. -/
 abbrev Hom.lt {X Y : NonCommSetCat} (f : Hom X Y) :
     Fin (X.len + 1) → Fin (X.len + 1) → Prop := f.fiberOrder.1
+
 theorem Hom.lt_same {X Y : NonCommSetCat} (f : Hom X Y) {j₁ j₂} (h : f.lt j₁ j₂) :
     f.toFun j₁ = f.toFun j₂ := f.fiberOrder.2.1 h
+
 theorem Hom.lt_irrefl {X Y : NonCommSetCat} (f : Hom X Y) (j) : ¬ f.lt j j := f.fiberOrder.2.2.1 j
+
 theorem Hom.lt_trans {X Y : NonCommSetCat} (f : Hom X Y) {j₁ j₂ j₃}
     (h₁ : f.lt j₁ j₂) (h₂ : f.lt j₂ j₃) : f.lt j₁ j₃ := f.fiberOrder.2.2.2.1 h₁ h₂
+
 theorem Hom.lt_total {X Y : NonCommSetCat} (f : Hom X Y) {j₁ j₂}
     (h : f.toFun j₁ = f.toFun j₂) (hne : j₁ ≠ j₂) : f.lt j₁ j₂ ∨ f.lt j₂ j₁ :=
   f.fiberOrder.2.2.2.2 h hne
@@ -574,10 +597,13 @@ instance smallCategory : SmallCategory.{0} NonCommSetCat where
       | .inr (.inr hh) => .inr hh⟩
 
 @[simp] theorem id_toFun (X : NonCommSetCat) : (𝟙 X : X ⟶ X).toFun = id := rfl
+
 @[simp] theorem id_lt (X : NonCommSetCat) (j₁ j₂ : Fin (X.len + 1)) :
     (𝟙 X : X ⟶ X).lt j₁ j₂ ↔ False := Iff.rfl
+
 @[simp] theorem comp_toFun {X Y Z : NonCommSetCat} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).toFun = g.toFun ∘ f.toFun := rfl
+
 @[simp] theorem comp_lt {X Y Z : NonCommSetCat} (f : X ⟶ Y) (g : Y ⟶ Z)
     (j₁ j₂ : Fin (X.len + 1)) :
     (f ≫ g).lt j₁ j₂ ↔
@@ -596,15 +622,18 @@ instance smallCategory : SmallCategory.{0} NonCommSetCat where
 
 @[simp] theorem ofSimplexHom_toFun {a b : SimplexCategory} (φ : a ⟶ b) :
     (ofSimplexHom φ).toFun = φ.toOrderHom := rfl
+
 @[simp] theorem ofSimplexHom_lt {a b : SimplexCategory} (φ : a ⟶ b)
     (j₁ j₂ : Fin (a.len + 1)) :
     (ofSimplexHom φ).lt j₁ j₂ ↔ φ.toOrderHom j₁ = φ.toOrderHom j₂ ∧ j₁ < j₂ := Iff.rfl
+
 @[simp] theorem ofSimplexHom_id (a : SimplexCategory) :
     ofSimplexHom (𝟙 a) = 𝟙 (mk a.len) :=
   hom_ext rfl fun _ _ =>
     ⟨fun ⟨h, hlt⟩ => by
       simp only [SimplexCategory.id_toOrderHom, OrderHom.id_coe, id_eq] at h
       subst h; exact absurd hlt (lt_irrefl _), False.elim⟩
+
 @[simp] theorem ofSimplexHom_comp {a b c : SimplexCategory} (x : a ⟶ b) (y : b ⟶ c) :
     ofSimplexHom (x ≫ y) = ofSimplexHom x ≫ ofSimplexHom y :=
   hom_ext rfl fun j₁ j₂ => by
@@ -629,10 +658,13 @@ instance smallCategory : SmallCategory.{0} NonCommSetCat where
   map_comp := ofSimplexHom_comp
 
 @[simp] theorem toNonComm_obj (a : SimplexCategory) : toNonComm.obj a = mk a.len := rfl
+
 theorem toNonComm_map_def {a b : SimplexCategory} (φ : a ⟶ b) :
     (toNonComm.map φ : mk a.len ⟶ mk b.len) = ofSimplexHom φ := rfl
+
 @[simp] theorem toNonComm_map_toFun {a b : SimplexCategory} (φ : a ⟶ b) :
     (toNonComm.map φ).toFun = φ.toOrderHom := rfl
+
 @[simp] theorem toNonComm_map_lt {a b : SimplexCategory} (φ : a ⟶ b)
     (j₁ j₂ : Fin (a.len + 1)) :
     (toNonComm.map φ).lt j₁ j₂ ↔ φ.toOrderHom j₁ = φ.toOrderHom j₂ ∧ j₁ < j₂ := Iff.rfl
@@ -648,10 +680,13 @@ instance instFaithfulToNonComm : toNonComm.Faithful where
 
 @[simp] theorem ofPermHom_toFun {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) :
     (ofPermHom σ).toFun = σ := rfl
+
 @[simp] theorem ofPermHom_lt {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) (j₁ j₂ : Fin (n + 1)) :
     (ofPermHom σ).lt j₁ j₂ ↔ False := Iff.rfl
+
 @[simp] theorem ofPermHom_id (n : ℕ) : ofPermHom (1 : Equiv.Perm (Fin (n + 1))) = 𝟙 (mk n) :=
   hom_ext rfl fun _ _ => Iff.rfl
+
 @[simp] theorem ofPermHom_comp {n : ℕ} (σ τ : Equiv.Perm (Fin (n + 1))) :
     ofPermHom (τ * σ) = ofPermHom σ ≫ ofPermHom τ :=
   hom_ext rfl fun _ _ => by simp
@@ -680,11 +715,14 @@ instance instFaithfulToNonComm : toNonComm.Faithful where
     · intro _ _; simp [Hom.lt]
 
 @[simp] theorem symmToNonComm_obj (X : SymmetricGroupoid) : symmToNonComm.obj X = mk X.len := rfl
+
 theorem symmToNonComm_map_def {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) :
     (symmToNonComm.map (SymmetricGroupoid.mkHom σ) : mk n ⟶ mk n) = ofPermHom σ :=
   hom_ext rfl fun _ _ => Iff.rfl
+
 @[simp] theorem symmToNonComm_map_toFun {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) :
     (symmToNonComm.map (SymmetricGroupoid.mkHom σ)).toFun = σ := rfl
+
 @[simp] theorem symmToNonComm_map_lt {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
     (j₁ j₂ : Fin (n + 1)) : (symmToNonComm.map (SymmetricGroupoid.mkHom σ)).lt j₁ j₂ ↔ False :=
   Iff.rfl
@@ -720,6 +758,7 @@ noncomputable def fasSimplex {X Y : NonCommSetCat} (f : X ⟶ Y) : ⦋X.len⦌ �
 
 @[simp] theorem eqToHom_toFun {X Y : NonCommSetCat} (h : X = Y) (j : Fin (X.len + 1)) :
     (eqToHom h).toFun j = Fin.cast (by rw [h]) j := by subst h; rfl
+
 @[simp] theorem eqToHom_lt {X Y : NonCommSetCat} (h : X = Y) (j₁ j₂ : Fin (X.len + 1)) :
     (eqToHom h).lt j₁ j₂ ↔ False := by subst h; rfl
 
@@ -844,6 +883,7 @@ end NonCommSetCat
 namespace BasedNonCommSetCat
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := rfl
+
 @[simp] theorem mk_len (x : BasedNonCommSetCat) : mk x.len = x := rfl
 
 /-- A morphism `X ⟶ Y` in `Γ(as)` is a morphism `val : NonCommSetCat.mk X.len ⟶
@@ -864,6 +904,7 @@ instance smallCategory : SmallCategory.{0} BasedNonCommSetCat where
 
 @[simp] theorem id_val (X : BasedNonCommSetCat) :
     (𝟙 X : X ⟶ X).val = 𝟙 (NonCommSetCat.mk X.len) := rfl
+
 @[simp] theorem comp_val {X Y Z : BasedNonCommSetCat} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).val = f.val ≫ g.val := rfl
 
@@ -876,6 +917,7 @@ instance smallCategory : SmallCategory.{0} BasedNonCommSetCat where
 
 @[simp] theorem basedToNonComm_obj (X : BasedNonCommSetCat) :
     basedToNonComm.obj X = NonCommSetCat.mk X.len := rfl
+
 @[simp] theorem basedToNonComm_map {X Y : BasedNonCommSetCat} (f : X ⟶ Y) :
     basedToNonComm.map f = f.val := rfl
 
@@ -917,6 +959,7 @@ end BasedNonCommSetCat
 namespace InvolutiveNonCommSetCat
 
 @[simp] theorem len_mk (n : ℕ) : (mk n).len = n := rfl
+
 @[simp] theorem mk_len (x : InvolutiveNonCommSetCat) : mk x.len = x := rfl
 
 /-- A morphism `X ⟶ Y` in `IF(as)`: underlying map `toFun`, `C₂`-labels `sign`, and strict total
@@ -936,12 +979,16 @@ structure Hom (X Y : InvolutiveNonCommSetCat) : Type where
 /-- Strict total order relation within each fiber. -/
 abbrev Hom.lt {X Y : InvolutiveNonCommSetCat} (f : Hom X Y) :
     Fin (X.len + 1) → Fin (X.len + 1) → Prop := f.fiberOrder.1
+
 theorem Hom.lt_same {X Y : InvolutiveNonCommSetCat} (f : Hom X Y) {j₁ j₂} (h : f.lt j₁ j₂) :
     f.toFun j₁ = f.toFun j₂ := f.fiberOrder.2.1 h
+
 theorem Hom.lt_irrefl {X Y : InvolutiveNonCommSetCat} (f : Hom X Y) (j) : ¬ f.lt j j :=
   f.fiberOrder.2.2.1 j
+
 theorem Hom.lt_trans {X Y : InvolutiveNonCommSetCat} (f : Hom X Y) {j₁ j₂ j₃}
     (h₁ : f.lt j₁ j₂) (h₂ : f.lt j₂ j₃) : f.lt j₁ j₃ := f.fiberOrder.2.2.2.1 h₁ h₂
+
 theorem Hom.lt_total {X Y : InvolutiveNonCommSetCat} (f : Hom X Y) {j₁ j₂}
     (h : f.toFun j₁ = f.toFun j₂) (hne : j₁ ≠ j₂) : f.lt j₁ j₂ ∨ f.lt j₂ j₁ :=
   f.fiberOrder.2.2.2.2 h hne
@@ -1044,13 +1091,18 @@ instance smallCategory : SmallCategory.{0} InvolutiveNonCommSetCat where
         · exact Or.inr hh
 
 @[simp] theorem id_toFun (X : InvolutiveNonCommSetCat) : (𝟙 X : X ⟶ X).toFun = id := rfl
+
 @[simp] theorem id_sign (X : InvolutiveNonCommSetCat) : (𝟙 X : X ⟶ X).sign = fun _ => false := rfl
+
 @[simp] theorem id_lt (X : InvolutiveNonCommSetCat) (j₁ j₂ : Fin (X.len + 1)) :
     (𝟙 X : X ⟶ X).lt j₁ j₂ ↔ False := Iff.rfl
+
 @[simp] theorem comp_toFun {X Y Z : InvolutiveNonCommSetCat} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).toFun = g.toFun ∘ f.toFun := rfl
+
 @[simp] theorem comp_sign {X Y Z : InvolutiveNonCommSetCat} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).sign = fun j => xor (g.sign (f.toFun j)) (f.sign j) := rfl
+
 @[simp] theorem comp_lt {X Y Z : InvolutiveNonCommSetCat} (f : X ⟶ Y) (g : Y ⟶ Z)
     (j₁ j₂ : Fin (X.len + 1)) :
     (f ≫ g).lt j₁ j₂ ↔
@@ -1067,10 +1119,13 @@ instance smallCategory : SmallCategory.{0} InvolutiveNonCommSetCat where
 
 @[simp] theorem nonCommToInvolutive_obj (X : NonCommSetCat) :
     nonCommToInvolutive.obj X = mk X.len := rfl
+
 @[simp] theorem nonCommToInvolutive_map_toFun {X Y : NonCommSetCat} (f : X ⟶ Y) :
     (nonCommToInvolutive.map f).toFun = f.toFun := rfl
+
 @[simp] theorem nonCommToInvolutive_map_sign {X Y : NonCommSetCat} (f : X ⟶ Y) :
     (nonCommToInvolutive.map f).sign = fun _ => false := rfl
+
 @[simp] theorem nonCommToInvolutive_map_lt {X Y : NonCommSetCat} (f : X ⟶ Y)
     (j₁ j₂ : Fin (X.len + 1)) : (nonCommToInvolutive.map f).lt j₁ j₂ ↔ f.lt j₁ j₂ := Iff.rfl
 
@@ -1084,14 +1139,18 @@ instance instFaithfulNonCommToInvolutive : nonCommToInvolutive.Faithful where
 
 @[simp] theorem ofSimplexHom_toFun {a b : SimplexCategory} (φ : a ⟶ b) :
     (ofSimplexHom φ).toFun = φ.toOrderHom := rfl
+
 @[simp] theorem ofSimplexHom_sign {a b : SimplexCategory} (φ : a ⟶ b) :
     (ofSimplexHom φ).sign = fun _ => false := rfl
+
 @[simp] theorem ofSimplexHom_lt {a b : SimplexCategory} (φ : a ⟶ b)
     (j₁ j₂ : Fin (a.len + 1)) :
     (ofSimplexHom φ).lt j₁ j₂ ↔ φ.toOrderHom j₁ = φ.toOrderHom j₂ ∧ j₁ < j₂ := Iff.rfl
+
 @[simp] theorem ofSimplexHom_id (a : SimplexCategory) :
     ofSimplexHom (𝟙 a) = 𝟙 (mk a.len) := by
   simp [ofSimplexHom]
+
 @[simp] theorem ofSimplexHom_comp {a b c : SimplexCategory} (x : a ⟶ b) (y : b ⟶ c) :
     ofSimplexHom (x ≫ y) = ofSimplexHom x ≫ ofSimplexHom y := by
   simp only [ofSimplexHom, NonCommSetCat.ofSimplexHom_comp, Functor.map_comp]; rfl
@@ -1102,12 +1161,16 @@ instance instFaithfulNonCommToInvolutive : nonCommToInvolutive.Faithful where
 
 @[simp] theorem toInvolutiveNonComm_obj (a : SimplexCategory) :
     toInvolutiveNonComm.obj a = mk a.len := rfl
+
 theorem toInvolutiveNonComm_map_def {a b : SimplexCategory} (φ : a ⟶ b) :
     (toInvolutiveNonComm.map φ : mk a.len ⟶ mk b.len) = ofSimplexHom φ := rfl
+
 @[simp] theorem toInvolutiveNonComm_map_toFun {a b : SimplexCategory} (φ : a ⟶ b) :
     (toInvolutiveNonComm.map φ).toFun = φ.toOrderHom := rfl
+
 @[simp] theorem toInvolutiveNonComm_map_sign {a b : SimplexCategory} (φ : a ⟶ b) :
     (toInvolutiveNonComm.map φ).sign = fun _ => false := rfl
+
 @[simp] theorem toInvolutiveNonComm_map_lt {a b : SimplexCategory} (φ : a ⟶ b)
     (j₁ j₂ : Fin (a.len + 1)) :
     (toInvolutiveNonComm.map φ).lt j₁ j₂ ↔ φ.toOrderHom j₁ = φ.toOrderHom j₂ ∧ j₁ < j₂ := Iff.rfl
@@ -1121,12 +1184,16 @@ theorem toInvolutiveNonComm_map_def {a b : SimplexCategory} (φ : a ⟶ b) :
 
 @[simp] theorem ofHypHom_toFun {n : ℕ} (g : Hyperoctahedral (n + 1)) :
     (ofHypHom g).toFun = (Hyperoctahedral.equivSignedPerm (n + 1) g).perm := rfl
+
 @[simp] theorem ofHypHom_sign {n : ℕ} (g : Hyperoctahedral (n + 1)) :
     (ofHypHom g).sign = (Hyperoctahedral.equivSignedPerm (n + 1) g).sign := rfl
+
 @[simp] theorem ofHypHom_lt {n : ℕ} (g : Hyperoctahedral (n + 1)) (j₁ j₂ : Fin (n + 1)) :
     (ofHypHom g).lt j₁ j₂ ↔ False := Iff.rfl
+
 @[simp] theorem ofHypHom_id (n : ℕ) : ofHypHom (1 : Hyperoctahedral (n + 1)) = 𝟙 (mk n) :=
   hom_ext (by ext j; simp) (funext fun k => by simp) fun _ _ => Iff.rfl
+
 @[simp] theorem ofHypHom_comp {n : ℕ} (g h : Hyperoctahedral (n + 1)) :
     ofHypHom (h * g) = ofHypHom g ≫ ofHypHom h := by
   apply hom_ext
@@ -1162,24 +1229,30 @@ theorem toInvolutiveNonComm_map_def {a b : SimplexCategory} (φ : a ⟶ b) :
 
 @[simp] theorem hypToInvolutiveNonComm_obj (X : HyperoctahedralGroupoid) :
     hypToInvolutiveNonComm.obj X = mk X.len := rfl
+
 theorem hypToInvolutiveNonComm_map_def {n : ℕ} (g : Hyperoctahedral (n + 1)) :
     (hypToInvolutiveNonComm.map (HyperoctahedralGroupoid.mkHom g) : mk n ⟶ mk n) =
       ofHypHom g :=
   hom_ext rfl rfl fun _ _ => Iff.rfl
+
 @[simp] theorem hypToInvolutiveNonComm_map_toFun {n : ℕ} (g : Hyperoctahedral (n + 1)) :
     (hypToInvolutiveNonComm.map (HyperoctahedralGroupoid.mkHom g)).toFun =
       (Hyperoctahedral.equivSignedPerm (n + 1) g).perm := rfl
+
 @[simp] theorem hypToInvolutiveNonComm_map_sign {n : ℕ} (g : Hyperoctahedral (n + 1)) :
     (hypToInvolutiveNonComm.map (HyperoctahedralGroupoid.mkHom g)).sign =
       (Hyperoctahedral.equivSignedPerm (n + 1) g).sign := rfl
+
 @[simp] theorem hypToInvolutiveNonComm_map_lt {n : ℕ} (g : Hyperoctahedral (n + 1))
     (j₁ j₂ : Fin (n + 1)) :
     (hypToInvolutiveNonComm.map (HyperoctahedralGroupoid.mkHom g)).lt j₁ j₂ ↔ False := Iff.rfl
 
 @[simp] theorem eqToHom_toFun {X Y : InvolutiveNonCommSetCat} (h : X = Y) (j : Fin (X.len + 1)) :
     (eqToHom h).toFun j = Fin.cast (by rw [h]) j := by subst h; rfl
+
 @[simp] theorem eqToHom_sign {X Y : InvolutiveNonCommSetCat} (h : X = Y) (j : Fin (X.len + 1)) :
     (eqToHom h).sign j = false := by subst h; rfl
+
 @[simp] theorem eqToHom_lt {X Y : InvolutiveNonCommSetCat} (h : X = Y)
     (j₁ j₂ : Fin (X.len + 1)) : (eqToHom h).lt j₁ j₂ ↔ False := by subst h; rfl
 

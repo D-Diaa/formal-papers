@@ -66,16 +66,21 @@ variable {V : Type*}
 /-- The finite set of common neighbors of vertices `u` and `v` in a finite simple graph `G`. -/
 def commonNeighborFinset (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (u v : V) :
     Finset V := Finset.univ.filter fun w ↦ G.Adj u w ∧ G.Adj v w
+
 theorem commonNeighborFinset_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (u v : V) :
     G.commonNeighborFinset u v = Finset.univ.filter fun w ↦ G.Adj u w ∧ G.Adj v w := rfl
+
 @[simp, grind =] theorem mem_commonNeighborFinset {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] {u v w : V} :
     w ∈ G.commonNeighborFinset u v ↔ G.Adj u w ∧ G.Adj v w := by simp [commonNeighborFinset]
+
 theorem coe_commonNeighborFinset (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (u v : V) :
     (G.commonNeighborFinset u v : Set V) = G.commonNeighbors u v := by
   ext w; simp [mem_commonNeighbors]
+
 theorem commonNeighborFinset_symm (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (u v : V) :
     G.commonNeighborFinset u v = G.commonNeighborFinset v u := by ext w; simp [and_comm]
+
 theorem commonNeighborFinset_eq_inter (G : SimpleGraph V) [Fintype V] [DecidableEq V]
     [DecidableRel G.Adj] (u v : V) :
     G.commonNeighborFinset u v = G.neighborFinset u ∩ G.neighborFinset v := by
@@ -84,11 +89,14 @@ theorem commonNeighborFinset_eq_inter (G : SimpleGraph V) [Fintype V] [Decidable
 /-- The number of common neighbors of vertices `u` and `v` in a finite simple graph `G`. -/
 def commonNeighborCount (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (u v : V) : ℕ :=
   (G.commonNeighborFinset u v).card
+
 theorem commonNeighborCount_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (u v : V) :
     G.commonNeighborCount u v = (G.commonNeighborFinset u v).card := rfl
+
 theorem commonNeighborCount_eq_card_filter (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (u v : V) :
     G.commonNeighborCount u v = (Finset.univ.filter fun w ↦ G.Adj u w ∧ G.Adj v w).card := rfl
+
 theorem commonNeighborCount_eq_fintype_card (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (u v : V) : G.commonNeighborCount u v = Fintype.card (G.commonNeighbors u v) := by
   rw [commonNeighborCount, ← Set.toFinset_card]; congr 1; ext w; simp [mem_commonNeighbors]
@@ -97,9 +105,11 @@ theorem commonNeighborCount_eq_fintype_card (G : SimpleGraph V) [Fintype V] [Dec
 theorem commonNeighborCount_symm (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (u v : V) :
     G.commonNeighborCount u v = G.commonNeighborCount v u := by
   rw [commonNeighborCount, commonNeighborFinset_symm, ← commonNeighborCount]
+
 theorem commonNeighborCount_le_degree_left (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (u v : V) : G.commonNeighborCount u v ≤ G.degree u :=
   (G.commonNeighborCount_eq_fintype_card u v).trans_le (G.card_commonNeighbors_le_degree_left u v)
+
 theorem commonNeighborCount_le_degree_right (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (u v : V) : G.commonNeighborCount u v ≤ G.degree v :=
   (G.commonNeighborCount_symm u v).trans_le (G.commonNeighborCount_le_degree_left v u)
@@ -149,24 +159,31 @@ variable {V : Type*}
 
 /-- The closed extended-metric ball `{u : V | G.edist v u ≤ r}` of radius `r : ℕ` around `v`. -/
 def closedBallSet (G : SimpleGraph V) (v : V) (r : ℕ) : Set V := {u | G.edist v u ≤ r}
+
 theorem closedBallSet_def (G : SimpleGraph V) (v : V) (r : ℕ) :
     G.closedBallSet v r = {u | G.edist v u ≤ r} := rfl
+
 @[simp, grind =] theorem mem_closedBallSet {G : SimpleGraph V} {v u : V} {r : ℕ} :
     u ∈ G.closedBallSet v r ↔ G.edist v u ≤ r := Iff.rfl
+
 theorem closedBallSet_eq_ball_succ (G : SimpleGraph V) (v : V) (r : ℕ) :
     G.closedBallSet v r = G.ball v (r + 1) := by
   ext u; rw [mem_closedBallSet, mem_ball, edist_comm, ENat.lt_add_one_iff (ENat.natCast_ne_top r)]
+
 @[simp] theorem closedBallSet_zero (G : SimpleGraph V) (v : V) : G.closedBallSet v 0 = {v} := by
   ext u; simp only [mem_closedBallSet, Nat.cast_zero, nonpos_iff_eq_zero, edist_eq_zero_iff,
     Set.mem_singleton_iff]; exact eq_comm
+
 @[simp] theorem closedBallSet_one (G : SimpleGraph V) (v : V) :
     G.closedBallSet v 1 = insert v (G.neighborSet v) := by
   ext u; simp [edist_le_one_iff_adj_or_eq, mem_neighborSet, eq_comm, or_comm]
 
 /-- The extended-metric sphere `{u : V | G.edist v u = r}` of radius `r : ℕ` around `v`. -/
 def sphereSet (G : SimpleGraph V) (v : V) (r : ℕ) : Set V := {u | G.edist v u = r}
+
 theorem sphereSet_def (G : SimpleGraph V) (v : V) (r : ℕ) :
     G.sphereSet v r = {u | G.edist v u = r} := rfl
+
 @[simp, grind =] theorem mem_sphereSet {G : SimpleGraph V} {v u : V} {r : ℕ} :
     u ∈ G.sphereSet v r ↔ G.edist v u = r := Iff.rfl
 
@@ -178,6 +195,7 @@ theorem sphereSet_def (G : SimpleGraph V) (v : V) (r : ℕ) :
 /-- The sphere of radius `1` around `v` is `G.neighborSet v`. -/
 @[simp] theorem sphereSet_one (G : SimpleGraph V) (v : V) : G.sphereSet v 1 = G.neighborSet v := by
   ext u; simp [mem_neighborSet]
+
 theorem mem_sphereSet_two_iff {G : SimpleGraph V} {v u : V} :
     u ∈ G.sphereSet v 2 ↔ u ≠ v ∧ ¬ G.Adj v u ∧ ∃ w, G.Adj v w ∧ G.Adj w u := by
   rw [mem_sphereSet, Nat.cast_ofNat, edist_eq_two_iff]
@@ -188,12 +206,15 @@ theorem mem_sphereSet_two_iff {G : SimpleGraph V} {v u : V} :
 theorem sphereSet_two (G : SimpleGraph V) (v : V) :
     G.sphereSet v 2 = {u | u ≠ v ∧ ¬ G.Adj v u ∧ ∃ w, G.Adj v w ∧ G.Adj w u} := by
   ext u; exact mem_sphereSet_two_iff
+
 theorem sphereSet_subset_closedBallSet (G : SimpleGraph V) (v : V) (r : ℕ) :
     G.sphereSet v r ⊆ G.closedBallSet v r := fun _ hu ↦ le_of_eq hu
+
 theorem disjoint_sphereSet (G : SimpleGraph V) (v : V) {r₁ r₂ : ℕ} (h : r₁ ≠ r₂) :
     Disjoint (G.sphereSet v r₁) (G.sphereSet v r₂) :=
   Set.disjoint_left.mpr fun _ hu₁ hu₂ ↦
     h (Nat.cast_injective ((mem_sphereSet.mp hu₁).symm.trans (mem_sphereSet.mp hu₂)))
+
 theorem closedBallSet_succ (G : SimpleGraph V) (v : V) (r : ℕ) :
     G.closedBallSet v (r + 1) = G.closedBallSet v r ∪ G.sphereSet v (r + 1) := by
   ext u; simp only [mem_closedBallSet, Set.mem_union, mem_sphereSet, Nat.cast_add, Nat.cast_one]
@@ -202,12 +223,16 @@ theorem closedBallSet_succ (G : SimpleGraph V) (v : V) (r : ℕ) :
 /-- The finite extended-metric sphere `{u : V | G.edist v u = r}` of radius `r : ℕ` around `v`. -/
 noncomputable def sphereFinset (G : SimpleGraph V) [Fintype V] (v : V) (r : ℕ) : Finset V := by
   classical exact Finset.univ.filter fun u ↦ G.edist v u = r
+
 theorem sphereFinset_def (G : SimpleGraph V) [Fintype V] (v : V) (r : ℕ) :
     G.sphereFinset v r = by classical exact Finset.univ.filter fun u ↦ G.edist v u = r := rfl
+
 @[simp, grind =] theorem mem_sphereFinset {G : SimpleGraph V} [Fintype V] {v u : V} {r : ℕ} :
     u ∈ G.sphereFinset v r ↔ G.edist v u = r := by classical simp [sphereFinset]
+
 theorem coe_sphereFinset (G : SimpleGraph V) [Fintype V] (v : V) (r : ℕ) :
     (G.sphereFinset v r : Set V) = G.sphereSet v r := by ext u; simp
+
 theorem coe_closedBallFinset_eq_closedBallSet (G : SimpleGraph V) [Fintype V] (v : V) (r : ℕ) :
     (G.closedBallFinset v r : Set V) = G.closedBallSet v r := by ext u; simp
 
@@ -220,31 +245,38 @@ theorem coe_closedBallFinset_eq_closedBallSet (G : SimpleGraph V) [Fintype V] (v
 /-- The finite sphere of radius `1` around `v` equals `G.neighborFinset v`. -/
 @[simp] theorem sphereFinset_one (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (v : V) :
     G.sphereFinset v 1 = G.neighborFinset v := by ext u; simp [mem_neighborFinset]
+
 theorem mem_sphereFinset_two_iff {G : SimpleGraph V} [Fintype V] {v u : V} :
     u ∈ G.sphereFinset v 2 ↔ u ≠ v ∧ ¬ G.Adj v u ∧ ∃ w, G.Adj v w ∧ G.Adj w u :=
   mem_sphereFinset.trans mem_sphereSet_two_iff
+
 theorem sphereFinset_subset_closedBallFinset (G : SimpleGraph V) [Fintype V] (v : V) (r : ℕ) :
     G.sphereFinset v r ⊆ G.closedBallFinset v r :=
   fun _ hu ↦ mem_closedBallFinset.mpr (le_of_eq (mem_sphereFinset.mp hu))
+
 theorem disjoint_sphereFinset (G : SimpleGraph V) [Fintype V] (v : V) {r₁ r₂ : ℕ} (h : r₁ ≠ r₂) :
     Disjoint (G.sphereFinset v r₁) (G.sphereFinset v r₂) :=
   Finset.disjoint_left.mpr fun _ hu₁ hu₂ ↦
     h (Nat.cast_injective ((mem_sphereFinset.mp hu₁).symm.trans (mem_sphereFinset.mp hu₂)))
+
 theorem disjoint_closedBallFinset_sphereFinset_succ (G : SimpleGraph V) [Fintype V] (v : V)
     (r : ℕ) : Disjoint (G.closedBallFinset v r) (G.sphereFinset v (r + 1)) := by
   rw [Finset.disjoint_left]; intro u hu₁ hu₂
   have hle : r + 1 ≤ r := Nat.cast_le.mp ((mem_sphereFinset.mp hu₂) ▸ (mem_closedBallFinset.mp hu₁))
   omega
+
 theorem closedBallFinset_succ (G : SimpleGraph V) [Fintype V] [DecidableEq V] (v : V) (r : ℕ) :
     G.closedBallFinset v (r + 1) = G.closedBallFinset v r ∪ G.sphereFinset v (r + 1) := by
   ext u; simp only [mem_closedBallFinset, Finset.mem_union, mem_sphereFinset, Nat.cast_add,
     Nat.cast_one]
   exact le_iff_lt_or_eq.trans (by rw [ENat.lt_add_one_iff (ENat.natCast_ne_top r)])
+
 theorem card_closedBallFinset_succ (G : SimpleGraph V) [Fintype V] (v : V) (r : ℕ) :
     (G.closedBallFinset v (r + 1)).card =
       (G.closedBallFinset v r).card + (G.sphereFinset v (r + 1)).card := by
   classical rw [closedBallFinset_succ,
     Finset.card_union_of_disjoint (G.disjoint_closedBallFinset_sphereFinset_succ v r)]
+
 theorem card_closedBallFinset_two (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (v : V) :
     (G.closedBallFinset v 2).card = 1 + G.degree v + (G.sphereFinset v 2).card := by
   rw [card_closedBallFinset_succ G v 1, card_closedBallFinset_succ G v 0, closedBallFinset_zero,
@@ -253,8 +285,10 @@ theorem card_closedBallFinset_two (G : SimpleGraph V) [Fintype V] [DecidableRel 
 /-- The induced subgraph of `G` on the closed ball of radius `r` around `v`. -/
 def inducedBall (G : SimpleGraph V) (v : V) (r : ℕ) : SimpleGraph (G.closedBallSet v r) :=
   G.induce (G.closedBallSet v r)
+
 theorem inducedBall_def (G : SimpleGraph V) (v : V) (r : ℕ) :
     G.inducedBall v r = G.induce (G.closedBallSet v r) := rfl
+
 @[simp, grind =] theorem inducedBall_adj {G : SimpleGraph V} {v : V} {r : ℕ}
     {x y : G.closedBallSet v r} : (G.inducedBall v r).Adj x y ↔ G.Adj x.1 y.1 := Iff.rfl
 
@@ -266,8 +300,10 @@ instance instDecidableRelInducedBallAdj (G : SimpleGraph V) [DecidableRel G.Adj]
 /-- The induced subgraph of `G` on the sphere (boundary) of radius `r` around `v`. -/
 def inducedSphere (G : SimpleGraph V) (v : V) (r : ℕ) : SimpleGraph (G.sphereSet v r) :=
   G.induce (G.sphereSet v r)
+
 theorem inducedSphere_def (G : SimpleGraph V) (v : V) (r : ℕ) :
     G.inducedSphere v r = G.induce (G.sphereSet v r) := rfl
+
 @[simp, grind =] theorem inducedSphere_adj {G : SimpleGraph V} {v : V} {r : ℕ}
     {x y : G.sphereSet v r} : (G.inducedSphere v r).Adj x y ↔ G.Adj x.1 y.1 := Iff.rfl
 
@@ -285,8 +321,10 @@ variable {V : Type*}
 
 /-- The wedge set of `G`: unordered pairs `s(u, v)` at extended distance `2` in `G`. -/
 def wedgeSet (G : SimpleGraph V) : Set (Sym2 V) := {e | ∃ u v, e = s(u, v) ∧ G.edist u v = 2}
+
 theorem wedgeSet_def (G : SimpleGraph V) :
     G.wedgeSet = {e | ∃ u v, e = s(u, v) ∧ G.edist u v = 2} := rfl
+
 @[simp, grind =] theorem mem_wedgeSet_mk {G : SimpleGraph V} {u v : V} :
     s(u, v) ∈ G.wedgeSet ↔ G.edist u v = 2 := by
   refine ⟨fun ⟨a, b, heq, hab⟩ ↦ ?_, fun h ↦ ⟨u, v, rfl, h⟩⟩
@@ -300,6 +338,7 @@ theorem mem_wedgeSet_iff {G : SimpleGraph V} {u v : V} :
   rw [mem_wedgeSet_mk, edist_eq_two_iff]
   exact ⟨fun ⟨huv, hna, w, hw⟩ ↦ ⟨huv, hna, w, hw.1, hw.2.symm⟩,
     fun ⟨huv, hna, w, huw, hwv⟩ ↦ ⟨huv, hna, w, huw, hwv.symm⟩⟩
+
 theorem not_isDiag_of_mem_wedgeSet {G : SimpleGraph V} {e : Sym2 V} :
     e ∈ G.wedgeSet → ¬ e.IsDiag := fun ⟨_, _, heq, huv⟩ ↦
   heq ▸ Sym2.mk_isDiag_iff.not.mpr (edist_eq_two_iff.mp huv).1
@@ -307,20 +346,26 @@ theorem not_isDiag_of_mem_wedgeSet {G : SimpleGraph V} {e : Sym2 V} :
 /-- The finite wedge set of a finite simple graph `G`. -/
 noncomputable def wedgeFinset (G : SimpleGraph V) [Fintype V] : Finset (Sym2 V) :=
   by classical exact Finset.univ.filter fun e ↦ e ∈ G.wedgeSet
+
 theorem wedgeFinset_def (G : SimpleGraph V) [Fintype V] :
     G.wedgeFinset = by classical exact Finset.univ.filter fun e ↦ e ∈ G.wedgeSet := rfl
+
 @[simp, grind =] theorem mem_wedgeFinset {G : SimpleGraph V} [Fintype V]
     {e : Sym2 V} : e ∈ G.wedgeFinset ↔ e ∈ G.wedgeSet := by classical simp [wedgeFinset]
+
 theorem coe_wedgeFinset (G : SimpleGraph V) [Fintype V] :
     (G.wedgeFinset : Set (Sym2 V)) = G.wedgeSet := by ext e; simp
 
 /-- The wedge set induced by vertex sets `U, W ⊆ V`: wedges with endpoints in `U` and `W`. -/
 def inducedWedgeSet (G : SimpleGraph V) (U W : Set V) : Set (Sym2 V) :=
   {e ∈ G.wedgeSet | ∃ u ∈ U, ∃ w ∈ W, e = s(u, w)}
+
 theorem inducedWedgeSet_def (G : SimpleGraph V) (U W : Set V) :
     G.inducedWedgeSet U W = {e ∈ G.wedgeSet | ∃ u ∈ U, ∃ w ∈ W, e = s(u, w)} := rfl
+
 @[simp, grind =] theorem mem_inducedWedgeSet {G : SimpleGraph V} {U W : Set V} {e : Sym2 V} :
     e ∈ G.inducedWedgeSet U W ↔ e ∈ G.wedgeSet ∧ ∃ u ∈ U, ∃ w ∈ W, e = s(u, w) := Iff.rfl
+
 theorem mem_inducedWedgeSet_iff {G : SimpleGraph V} {U W : Set V} {u w : V} :
     s(u, w) ∈ G.inducedWedgeSet U W ↔
       G.edist u w = 2 ∧ ((u ∈ U ∧ w ∈ W) ∨ (w ∈ U ∧ u ∈ W)) := by
@@ -332,6 +377,7 @@ theorem mem_inducedWedgeSet_iff {G : SimpleGraph V} {U W : Set V} {u w : V} :
   · rintro (⟨hu, hw⟩ | ⟨hw, hu⟩)
     · exact ⟨u, hu, w, hw, rfl⟩
     · exact ⟨w, hw, u, hu, Sym2.eq_swap⟩
+
 theorem mem_inducedWedgeSet_self_mk {G : SimpleGraph V} {U : Set V} {u w : V} :
     s(u, w) ∈ G.inducedWedgeSet U U ↔ G.edist u w = 2 ∧ u ∈ U ∧ w ∈ U := by
   rw [mem_inducedWedgeSet_iff]; tauto
@@ -342,8 +388,10 @@ theorem inducedWedgeSet_symm (G : SimpleGraph V) (U W : Set V) :
   ext e; simp only [mem_inducedWedgeSet]
   exact and_congr_right fun _ ↦ ⟨fun ⟨u, hu, w, hw, he⟩ ↦ ⟨w, hw, u, hu, he.trans Sym2.eq_swap⟩,
     fun ⟨w, hw, u, hu, he⟩ ↦ ⟨u, hu, w, hw, he.trans Sym2.eq_swap⟩⟩
+
 theorem inducedWedgeSet_subset_wedgeSet (G : SimpleGraph V) (U W : Set V) :
     G.inducedWedgeSet U W ⊆ G.wedgeSet := fun _ h ↦ h.1
+
 theorem mem_inducedWedgeSet_sphereSet_one_mk {G : SimpleGraph V} {v u w : V} :
     s(u, w) ∈ G.inducedWedgeSet (G.sphereSet v 1) (G.sphereSet v 1) ↔
       u ∈ G.sphereSet v 1 ∧ w ∈ G.sphereSet v 1 ∧ u ≠ w ∧ ¬ G.Adj u w := by
@@ -371,28 +419,35 @@ theorem inducedWedgeSet_sphereSet_one (G : SimpleGraph V) (v : V) :
 noncomputable def inducedWedgeFinset (G : SimpleGraph V) [Fintype V]
     (U W : Finset V) : Finset (Sym2 V) := by
   classical exact G.wedgeFinset.filter fun e ↦ ∃ u ∈ U, ∃ w ∈ W, e = s(u, w)
+
 theorem inducedWedgeFinset_def (G : SimpleGraph V) [Fintype V] (U W : Finset V) :
     G.inducedWedgeFinset U W =
       by classical exact G.wedgeFinset.filter fun e ↦ ∃ u ∈ U, ∃ w ∈ W, e = s(u, w) := rfl
+
 @[simp, grind =] theorem mem_inducedWedgeFinset {G : SimpleGraph V} [Fintype V]
     {U W : Finset V} {e : Sym2 V} :
     e ∈ G.inducedWedgeFinset U W ↔ e ∈ G.wedgeSet ∧ ∃ u ∈ U, ∃ w ∈ W, e = s(u, w) := by
   classical simp [inducedWedgeFinset]
+
 theorem coe_inducedWedgeFinset (G : SimpleGraph V) [Fintype V] (U W : Finset V) :
     (G.inducedWedgeFinset U W : Set (Sym2 V)) = G.inducedWedgeSet (U : Set V) (W : Set V) := by
   ext e; simp
+
 theorem inducedWedgeFinset_symm (G : SimpleGraph V) [Fintype V]
     (U W : Finset V) : G.inducedWedgeFinset U W = G.inducedWedgeFinset W U := by
   rw [← Finset.coe_inj, coe_inducedWedgeFinset, coe_inducedWedgeFinset, inducedWedgeSet_symm]
+
 theorem mem_inducedWedgeFinset_mk {G : SimpleGraph V} [Fintype V]
     {U W : Finset V} {u w : V} :
     s(u, w) ∈ G.inducedWedgeFinset U W ↔
       G.edist u w = 2 ∧ ((u ∈ U ∧ w ∈ W) ∨ (w ∈ U ∧ u ∈ W)) := by
   rw [← Finset.mem_coe, coe_inducedWedgeFinset, mem_inducedWedgeSet_iff]; simp
+
 theorem mem_inducedWedgeFinset_self_mk {G : SimpleGraph V} [Fintype V]
     {U : Finset V} {u w : V} :
     s(u, w) ∈ G.inducedWedgeFinset U U ↔ G.edist u w = 2 ∧ u ∈ U ∧ w ∈ U := by
   rw [mem_inducedWedgeFinset_mk]; tauto
+
 theorem mem_inducedWedgeFinset_sphereFinset_one_mk {G : SimpleGraph V} [Fintype V]
     {v u w : V} :
     s(u, w) ∈ G.inducedWedgeFinset (G.sphereFinset v 1) (G.sphereFinset v 1) ↔
@@ -430,8 +485,10 @@ private lemma two_mul_card_eq_card_ordered_pairs [Fintype V] [DecidableEq V]
 /-- Twice the number of wedges in a finite graph `G`: `∑ v, G.degree v * (G.degree v - 1)`. -/
 def wedgeCount (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : ℕ :=
   ∑ v : V, G.degree v * (G.degree v - 1)
+
 theorem wedgeCount_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     G.wedgeCount = ∑ v : V, G.degree v * (G.degree v - 1) := rfl
+
 theorem wedgeCount_eq_sum_ordered_triples (G : SimpleGraph V) [Fintype V] [DecidableEq V]
     [DecidableRel G.Adj] :
     G.wedgeCount =
@@ -493,9 +550,11 @@ theorem coe_wedgeCount_eq_sum_degree_sq_sub (G : SimpleGraph V) [Fintype V] [Dec
 /-- Twice the number of triangles containing vertex `v` in a finite simple graph `G`. -/
 def triangleCountAt (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (v : V) : ℕ :=
   ∑ u : V, ∑ w : V, if G.Adj u v ∧ G.Adj v w ∧ G.Adj w u then 1 else 0
+
 theorem triangleCountAt_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (v : V) :
     G.triangleCountAt v =
       ∑ u : V, ∑ w : V, if G.Adj u v ∧ G.Adj v w ∧ G.Adj w u then 1 else 0 := rfl
+
 theorem triangleCountAt_eq_sum_neighborFinset (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (v : V) : G.triangleCountAt v =
       ∑ u ∈ G.neighborFinset v, ∑ w ∈ G.neighborFinset v, if G.Adj u w then 1 else 0 := by
@@ -588,6 +647,7 @@ theorem triangleCountAt_le_degree_mul_pred (G : SimpleGraph V) [Fintype V] [Deci
 /-- Six times the number of triangles in a finite simple graph `G`: `∑ v, G.triangleCountAt v`. -/
 def orderedTriangleCount (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : ℕ :=
   ∑ v : V, G.triangleCountAt v
+
 theorem orderedTriangleCount_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     G.orderedTriangleCount = ∑ v : V, G.triangleCountAt v := rfl
 
@@ -599,6 +659,7 @@ theorem triangleCount_le_wedgeCount (G : SimpleGraph V) [Fintype V] [DecidableRe
 /-- The local clustering coefficient of vertex `v` in `G`, with `0 / 0 = 0` when `degree v ≤ 1`. -/
 noncomputable def vertexClusteringCoeff (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (v : V) : ℝ := (G.triangleCountAt v : ℝ) / ((G.degree v * (G.degree v - 1) : ℕ) : ℝ)
+
 theorem vertexClusteringCoeff_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (v : V) :
     G.vertexClusteringCoeff v =
       (G.triangleCountAt v : ℝ) / ((G.degree v * (G.degree v - 1) : ℕ) : ℝ) := rfl
@@ -621,6 +682,7 @@ theorem vertexClusteringCoeff_eq_zero_of_degree_le_one (G : SimpleGraph V) [Fint
 /-- The average (local) clustering coefficient of `G`, with `0 / 0 = 0` on an empty vertex type. -/
 noncomputable def localClusteringCoeff (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : ℝ :=
   (∑ v : V, G.vertexClusteringCoeff v) / (Fintype.card V : ℝ)
+
 theorem localClusteringCoeff_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     G.localClusteringCoeff = (∑ v : V, G.vertexClusteringCoeff v) / (Fintype.card V : ℝ) := rfl
 
@@ -639,6 +701,7 @@ theorem localClusteringCoeff_le_one (G : SimpleGraph V) [Fintype V] [DecidableRe
 of `G`. -/
 noncomputable def globalClusteringCoeff (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : ℝ :=
   (G.orderedTriangleCount : ℝ) / (G.wedgeCount : ℝ)
+
 theorem globalClusteringCoeff_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     G.globalClusteringCoeff = (G.orderedTriangleCount : ℝ) / (G.wedgeCount : ℝ) := rfl
 
@@ -987,6 +1050,7 @@ theorem IsAcyclic.inducedWedgeFinset_sphereFinset_one_two (hG : G.IsAcyclic) (v 
   rw [← Finset.coe_inj, coe_inducedWedgeFinset, coe_sphereFinset, coe_sphereFinset,
     Finset.coe_empty]
   exact hG.inducedWedgeSet_sphereSet_one_two v
+
 theorem IsAcyclic.mem_inducedWedgeFinset_sphereFinset_two_iff (hG : G.IsAcyclic) {v x y : V} :
     s(x, y) ∈ G.inducedWedgeFinset (G.sphereFinset v 2) (G.sphereFinset v 2) ↔
       x ∈ G.sphereFinset v 2 ∧ y ∈ G.sphereFinset v 2 ∧ x ≠ y ∧
@@ -1060,6 +1124,7 @@ variable {V : Type*} [Fintype V]
 incident edge `(v, u)` has maximum endpoint degree strictly exceeding `K`. -/
 def highDegreeNeighborSum (G : SimpleGraph V) [DecidableRel G.Adj] (K : ℕ) (v : V) : ℕ :=
   ∑ u ∈ G.neighborFinset v, if K < max (G.degree v) (G.degree u) then G.degree u else 0
+
 theorem highDegreeNeighborSum_def (G : SimpleGraph V) [DecidableRel G.Adj] (K : ℕ) (v : V) :
     G.highDegreeNeighborSum K v =
       ∑ u ∈ G.neighborFinset v, if K < max (G.degree v) (G.degree u) then G.degree u else 0 := rfl

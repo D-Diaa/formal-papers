@@ -925,13 +925,21 @@ lemma pgFrenetMatrix_def (κ τ : ℝ) :
       Matrix.of fun | 0, 1 => κ | 1, 2 => τ | 2, 1 => τ | _, _ => 0 := rfl
 
 @[simp, grind =] lemma pgFrenetMatrix_zero_zero (κ τ : ℝ) : pgFrenetMatrix κ τ 0 0 = 0 := rfl
+
 @[simp, grind =] lemma pgFrenetMatrix_zero_one (κ τ : ℝ) : pgFrenetMatrix κ τ 0 1 = κ := rfl
+
 @[simp, grind =] lemma pgFrenetMatrix_zero_two (κ τ : ℝ) : pgFrenetMatrix κ τ 0 2 = 0 := rfl
+
 @[simp, grind =] lemma pgFrenetMatrix_one_zero (κ τ : ℝ) : pgFrenetMatrix κ τ 1 0 = 0 := rfl
+
 @[simp, grind =] lemma pgFrenetMatrix_one_one (κ τ : ℝ) : pgFrenetMatrix κ τ 1 1 = 0 := rfl
+
 @[simp, grind =] lemma pgFrenetMatrix_one_two (κ τ : ℝ) : pgFrenetMatrix κ τ 1 2 = τ := rfl
+
 @[simp, grind =] lemma pgFrenetMatrix_two_zero (κ τ : ℝ) : pgFrenetMatrix κ τ 2 0 = 0 := rfl
+
 @[simp, grind =] lemma pgFrenetMatrix_two_one (κ τ : ℝ) : pgFrenetMatrix κ τ 2 1 = τ := rfl
+
 @[simp, grind =] lemma pgFrenetMatrix_two_two (κ τ : ℝ) : pgFrenetMatrix κ τ 2 2 = 0 := rfl
 
 lemma pgFrenetMatrix_action_zero (κ τ : ℝ) (T N B : Fin 3 → ℝ) :

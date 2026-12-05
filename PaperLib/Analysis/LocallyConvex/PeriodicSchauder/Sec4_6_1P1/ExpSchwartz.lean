@@ -772,9 +772,13 @@ theorem continuous (φ : ExpSchwartzIsotypic M ω) : Continuous (φ : G → ℂ)
   exact h1.mul h2
 
 instance : Zero (ExpSchwartzIsotypic M ω) := ⟨⟨0⟩⟩
+
 instance : Add (ExpSchwartzIsotypic M ω) := ⟨fun φ ψ ↦ ⟨φ.profile + ψ.profile⟩⟩
+
 instance : Neg (ExpSchwartzIsotypic M ω) := ⟨fun φ ↦ ⟨-φ.profile⟩⟩
+
 instance : Sub (ExpSchwartzIsotypic M ω) := ⟨fun φ ψ ↦ ⟨φ.profile - ψ.profile⟩⟩
+
 instance : SMul ℂ (ExpSchwartzIsotypic M ω) := ⟨fun c φ ↦ ⟨c • φ.profile⟩⟩
 
 instance : AddCommGroup (ExpSchwartzIsotypic M ω) where

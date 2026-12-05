@@ -217,6 +217,7 @@ section Witnesses
 scoped instance instNeZeroNegFourInt : NeZero (-4 : ℤ) := ⟨by norm_num⟩
 
 private theorem even_four_int : Even (4 : ℤ) := ⟨2, by norm_num⟩
+
 private theorem even_neg_four_int : Even (-4 : ℤ) := ⟨-2, by norm_num⟩
 
 /-- Evenness of the positive rank-one lattice `⟨4⟩`. -/

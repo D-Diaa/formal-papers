@@ -54,18 +54,22 @@ variables over $R$* ($A \simeq_R R^{[n]}$) if $A \simeqₐ[R] R[X_0, \dots, X_{n
 def IsPolynomialAlgebra (R : Type*) (n : ℕ) (A : Type*)
     [CommSemiring R] [CommSemiring A] [Algebra R A] : Prop :=
   Nonempty (A ≃ₐ[R] MvPolynomial (Fin n) R)
+
 @[simp, grind =] theorem isPolynomialAlgebra_iff (R : Type*) (n : ℕ) (A : Type*)
     [CommSemiring R] [CommSemiring A] [Algebra R A] :
     IsPolynomialAlgebra R n A ↔ Nonempty (A ≃ₐ[R] MvPolynomial (Fin n) R) := Iff.rfl
+
 /-- `MvPolynomial (Fin n) R` is a polynomial algebra in `n` variables over any commutative
 semiring `R`. -/
 theorem isPolynomialAlgebra_mvPolynomial (R : Type*) [CommSemiring R] (n : ℕ) :
     IsPolynomialAlgebra R n (MvPolynomial (Fin n) R) := ⟨AlgEquiv.refl⟩
+
 /-- `Algebra.IsPolynomialAlgebra` transfers forward along any $R$-algebra isomorphism. -/
 theorem IsPolynomialAlgebra.of_algEquiv {R A B : Type*} {n : ℕ}
     [CommSemiring R] [CommSemiring A] [CommSemiring B] [Algebra R A] [Algebra R B]
     (h : IsPolynomialAlgebra R n A) (e : A ≃ₐ[R] B) : IsPolynomialAlgebra R n B := by
   rcases h with ⟨φ⟩; exact ⟨e.symm.trans φ⟩
+
 /-- Base change of $A \simeq_R R^{[n]}$ along any commutative $R$-algebra $L$ gives
 $L \otimes_R A \simeq_L L^{[n]}$. -/
 theorem IsPolynomialAlgebra.baseChange {R A : Type*} (L : Type*) {n : ℕ}
@@ -74,11 +78,13 @@ theorem IsPolynomialAlgebra.baseChange {R A : Type*} (L : Type*) {n : ℕ}
   rcases h with ⟨e⟩
   exact ⟨(Algebra.TensorProduct.congr (AlgEquiv.refl : L ≃ₐ[L] L) e).trans
     (MvPolynomial.algebraTensorAlgEquiv R L)⟩
+
 /-- Over an integral domain $R$, any $R$-algebra $A \simeq_R R^{[n]}$ is an integral domain. -/
 theorem IsPolynomialAlgebra.isDomain {R A : Type*} {n : ℕ}
     [CommRing R] [IsDomain R] [CommRing A] [Algebra R A]
     (h : IsPolynomialAlgebra R n A) : IsDomain A := by
   rcases h with ⟨e⟩; exact e.toMulEquiv.isDomain (MvPolynomial (Fin n) R)
+
 /-- Over a unique factorization domain $R$, any $R$-algebra $A \simeq_R R^{[n]}$ is a unique
 factorization domain. -/
 theorem IsPolynomialAlgebra.uniqueFactorizationMonoid {R A : Type*} {n : ℕ}
@@ -86,6 +92,7 @@ theorem IsPolynomialAlgebra.uniqueFactorizationMonoid {R A : Type*} {n : ℕ}
     (h : IsPolynomialAlgebra R n A) : UniqueFactorizationMonoid A := by
   rcases h with ⟨e⟩
   exact MulEquiv.uniqueFactorizationMonoid e.symm.toMulEquiv inferInstance
+
 /-- Over an integral domain $R$, every unit of $A \simeq_R R^{[n]}$ lies in the image of
 $R^\times \to A^\times$. -/
 theorem IsPolynomialAlgebra.units_map_algebraMap_surjective {R A : Type*} {n : ℕ}
@@ -146,6 +153,7 @@ private lemma aeval_congr_of_notMem_vars {R B σ : Type*} [CommSemiring R] [Comm
   refine Finset.prod_congr rfl fun j hj ↦ ?_
   have hj_ne : j ≠ i₀ := fun h ↦ hq ((mem_vars_iff_mem_support _).mpr ⟨m, hm, h ▸ hj⟩)
   dsimp only; rw [hv j hj_ne]
+
 /-- Over any commutative ring $R$ and finite index type $\sigma$ with $i_0 \in \sigma$ (so
 $1 \le |\sigma|$), $u \in R^\times$, and $q \in R[X_\sigma]$ not involving $X_{i_0}$, the ambient
 polynomial ring $R[X_\sigma]$ is a polynomial algebra in $|\sigma| - 1$ variables over
@@ -213,6 +221,7 @@ theorem isPolynomialAlgebra_adjoin_units_smul_X_add {R σ : Type*} [CommRing R] 
     dsimp only [τ]; rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq]
   exact ⟨(AlgEquiv.ofAlgHom fwd inv hright hleft).trans
     (renameEquiv S (Fintype.equivFinOfCardEq hcard))⟩
+
 /-- Over any commutative ring $R$, finite index type $\alpha$, index type $\beta$, polynomial
 $f \in R[Z_\beta]$ with $P(T) \mapsto P(f)$ injective and $R[Z_\beta] \simeq_{R[f]} R[f]^{[m]}$,
 and any $q \in R[X_\alpha]$, the joint polynomial ring $R[X_\alpha, Z_\beta]$ is a polynomial
@@ -293,17 +302,21 @@ sending $C(a) \mapsto C(C(a))$ for $a \in A$ and $T \mapsto C(T) + U$. -/
 noncomputable def polyComulAlgHom : Polynomial A →ₐ[R] Polynomial (Polynomial A) :=
   (Polynomial.aeval (R := A)
     (Polynomial.C Polynomial.X + Polynomial.X : Polynomial (Polynomial A))).restrictScalars R
+
 /-- Definitional unfolding of `Algebra.polyComulAlgHom`. -/
 theorem polyComulAlgHom_def :
     polyComulAlgHom (R := R) (A := A) = (Polynomial.aeval (R := A)
       (Polynomial.C Polynomial.X + Polynomial.X : Polynomial (Polynomial A))).restrictScalars R :=
   rfl
+
 @[simp, grind =] theorem polyComulAlgHom_C (a : A) :
     polyComulAlgHom (R := R) (Polynomial.C a) = Polynomial.C (Polynomial.C a) := by
   simp [polyComulAlgHom_def]
+
 @[simp, grind =] theorem polyComulAlgHom_X :
     polyComulAlgHom (R := R) (A := A) Polynomial.X = Polynomial.C Polynomial.X + Polynomial.X := by
   simp [polyComulAlgHom_def]
+
 /-- Binomial coefficient formula for the iterated coefficients of `Algebra.polyComulAlgHom`: the
 coefficient of $T^i U^j$ in $\Delta(p)$ is $\binom{i+j}{i} p_{i+j}$. -/
 theorem coeff_coeff_polyComulAlgHom (p : Polynomial A) (j i : ℕ) :
@@ -368,60 +381,81 @@ variable {R A B : Type*} [CommSemiring R] [CommSemiring A] [CommSemiring B]
 /-- Coercion of a higher derivation to its indexed family of `R`-linear endomorphisms. -/
 instance instCoeFun : CoeFun (HigherDerivation R A) (fun _ ↦ ℕ → (A →ₗ[R] A)) :=
   ⟨HigherDerivation.toFun⟩
+
 @[simp] theorem mk_apply (f : ℕ → (A →ₗ[R] A)) (h₁ hm) (n : ℕ) :
     (⟨f, h₁, hm⟩ : HigherDerivation R A) n = f n := rfl
+
 @[ext] theorem ext_apply {D₁ D₂ : HigherDerivation R A} (h : ∀ n a, D₁ n a = D₂ n a) : D₁ = D₂ :=
   HigherDerivation.ext (funext fun n ↦ LinearMap.ext (h n))
+
 /-- Action of a higher derivation on $1 \in A$: $D_n(1) = \delta_{n, 0}$. -/
 theorem apply_one (D : HigherDerivation R A) (n : ℕ) : D n 1 = if n = 0 then 1 else 0 :=
   D.map_one' n
+
 @[simp, grind =] theorem apply_zero_one (D : HigherDerivation R A) : D 0 1 = 1 := by
   simpa using D.apply_one 0
+
 @[simp, grind =] theorem apply_succ_one (D : HigherDerivation R A) (n : ℕ) : D (n + 1) 1 = 0 := by
   simpa using D.apply_one (n + 1)
+
 /-- Action of a higher derivation on scalars from $R$. -/
 theorem apply_algebraMap (D : HigherDerivation R A) (n : ℕ) (r : R) :
     D n (algebraMap R A r) = if n = 0 then algebraMap R A r else 0 := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, D.apply_one]; split_ifs <;> simp
+
 @[simp, grind =] theorem apply_zero_algebraMap (D : HigherDerivation R A) (r : R) :
     D 0 (algebraMap R A r) = algebraMap R A r := by simpa using D.apply_algebraMap 0 r
+
 @[simp, grind =] theorem apply_succ_algebraMap (D : HigherDerivation R A) (n : ℕ) (r : R) :
     D (n + 1) (algebraMap R A r) = 0 := by simpa using D.apply_algebraMap (n + 1) r
+
 @[simp, grind =] theorem apply_mul (D : HigherDerivation R A) (n : ℕ) (a b : A) :
     D n (a * b) = ∑ ij ∈ Finset.antidiagonal n, D ij.1 a * D ij.2 b := D.leibniz' n a b
+
 /-- Multiplicativity of the degree-zero component $D_0$. -/
 theorem apply_zero_mul (D : HigherDerivation R A) (a b : A) : D 0 (a * b) = D 0 a * D 0 b := by
   simp
+
 /-- A higher derivation $D$ is *normalized* if $D_0 = \mathrm{id}_A$. -/
 def IsNormalized (D : HigherDerivation R A) : Prop := D 0 = LinearMap.id
+
 @[simp, grind =] theorem isNormalized_iff (D : HigherDerivation R A) :
     D.IsNormalized ↔ D 0 = LinearMap.id := Iff.rfl
+
 /-- Pointwise evaluation of `D 0` for a normalized higher derivation. -/
 theorem IsNormalized.apply_zero {D : HigherDerivation R A} (hN : D.IsNormalized) (a : A) :
     D 0 a = a := by rw [hN]; rfl
+
 /-- Normalized Leibniz expansion of $D_{n+1}(ab)$ separating the $i = 0$ term $a D_{n+1}(b)$. -/
 theorem IsNormalized.apply_succ_mul {D : HigherDerivation R A} (hN : D.IsNormalized)
     (n : ℕ) (a b : A) :
     D (n + 1) (a * b) =
       a * D (n + 1) b + ∑ ij ∈ Finset.antidiagonal n, D (ij.1 + 1) a * D ij.2 b := by
   rw [D.apply_mul, Finset.Nat.sum_antidiagonal_succ, hN.apply_zero]
+
 /-- A higher derivation $D$ is *locally finite* if for every $a \in A$ there exists $N \in
 \mathbb{N}$ such that $D_n(a) = 0$ for all $n \ge N$. -/
 def IsLocallyFinite (D : HigherDerivation R A) : Prop := ∀ a : A, ∃ N : ℕ, ∀ n ≥ N, D n a = 0
+
 @[simp, grind =] theorem isLocallyFinite_iff (D : HigherDerivation R A) :
     D.IsLocallyFinite ↔ ∀ a : A, ∃ N : ℕ, ∀ n ≥ N, D n a = 0 := Iff.rfl
+
 /-- A higher derivation $D$ is *iterative* if $D_i(D_j(a)) = \binom{i+j}{i} D_{i+j}(a)$ for all
 $i, j \in \mathbb{N}$ and $a \in A$. -/
 def IsIterative (D : HigherDerivation R A) : Prop :=
   ∀ (i j : ℕ) (a : A), D i (D j a) = (i + j).choose i • D (i + j) a
+
 @[simp, grind =] theorem isIterative_iff (D : HigherDerivation R A) :
     D.IsIterative ↔ ∀ (i j : ℕ) (a : A), D i (D j a) = (i + j).choose i • D (i + j) a := Iff.rfl
+
 /-- A higher derivation $D$ is *locally finite iterative* (*LFI*) if it is normalized, locally
 finite, and iterative. -/
 def IsLFI (D : HigherDerivation R A) : Prop :=
   D.IsNormalized ∧ D.IsLocallyFinite ∧ D.IsIterative
+
 @[simp, grind =] theorem isLFI_iff (D : HigherDerivation R A) :
     D.IsLFI ↔ D.IsNormalized ∧ D.IsLocallyFinite ∧ D.IsIterative := Iff.rfl
+
 /-- The higher $R$-derivation $D^\Phi$ associated to an $R$-algebra homomorphism
 $\Phi \colon A \to A[T]$, given by $D^\Phi_n(a) = (\Phi(a))_n$. -/
 noncomputable def ofPolyAlgHom (Φ : A →ₐ[R] Polynomial A) : HigherDerivation R A where
@@ -431,24 +465,29 @@ noncomputable def ofPolyAlgHom (Φ : A →ₐ[R] Polynomial A) : HigherDerivatio
       map_smul' := fun r a ↦ by simp [Algebra.smul_def, Polynomial.coeff_C_mul] }
   map_one' n := by simp [Polynomial.coeff_one]
   leibniz' n a b := by simp [Polynomial.coeff_mul]
+
 /-- Coefficient evaluation of `Algebra.HigherDerivation.ofPolyAlgHom`:
 `(ofPolyAlgHom Φ) n a = (Φ a).coeff n`. -/
 @[simp, grind =] theorem ofPolyAlgHom_apply (Φ : A →ₐ[R] Polynomial A) (n : ℕ) (a : A) :
     ofPolyAlgHom Φ n a = (Φ a).coeff n := rfl
+
 /-- `ofPolyAlgHom Φ` is normalized if and only if $\mathrm{ev}_0 \circ \Phi = \mathrm{id}_A$. -/
 theorem isNormalized_ofPolyAlgHom_iff (Φ : A →ₐ[R] Polynomial A) :
     (ofPolyAlgHom Φ).IsNormalized ↔
       ((Polynomial.aeval (0 : A)).restrictScalars R).comp Φ = AlgHom.id R A := by
   rw [isNormalized_iff, LinearMap.ext_iff, AlgHom.ext_iff]
   exact forall_congr' fun a ↦ by simp [Polynomial.coeff_zero_eq_eval_zero]
+
 /-- If $\mathrm{ev}_0 \circ \Phi = \mathrm{id}_A$, then `ofPolyAlgHom Φ` is normalized. -/
 theorem isNormalized_ofPolyAlgHom (Φ : A →ₐ[R] Polynomial A)
     (h0 : ((Polynomial.aeval (0 : A)).restrictScalars R).comp Φ = AlgHom.id R A) :
     (ofPolyAlgHom Φ).IsNormalized := (isNormalized_ofPolyAlgHom_iff Φ).mpr h0
+
 /-- Every higher derivation arising from $\Phi \colon A \to A[T]$ is locally finite. -/
 theorem isLocallyFinite_ofPolyAlgHom (Φ : A →ₐ[R] Polynomial A) :
     (ofPolyAlgHom Φ).IsLocallyFinite := fun a ↦
   ⟨(Φ a).natDegree + 1, fun _ hn ↦ Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)⟩
+
 /-- `ofPolyAlgHom Φ` is iterative if and only if $(\mathrm{map}\,\Phi) \circ \Phi =
 \Delta \circ \Phi$. -/
 theorem isIterative_ofPolyAlgHom_iff (Φ : A →ₐ[R] Polynomial A) :
@@ -462,11 +501,13 @@ theorem isIterative_ofPolyAlgHom_iff (Φ : A →ₐ[R] Polynomial A) :
   · have hc := congr_arg (fun q : Polynomial (Polynomial A) ↦ (q.coeff j).coeff i)
       (AlgHom.congr_fun h a)
     simpa [coeff_coeff_polyComulAlgHom] using hc
+
 /-- Coassociativity $(\mathrm{map}\,\Phi) \circ \Phi = \Delta \circ \Phi$ implies that
 `ofPolyAlgHom Φ` is iterative. -/
 theorem isIterative_ofPolyAlgHom (Φ : A →ₐ[R] Polynomial A)
     (hco : (Polynomial.mapAlgHom Φ).comp Φ = (polyComulAlgHom (R := R)).comp Φ) :
     (ofPolyAlgHom Φ).IsIterative := (isIterative_ofPolyAlgHom_iff Φ).mpr hco
+
 private lemma coeff_sum_range_choose (D : HigherDerivation R A) (hLF : D.IsLocallyFinite)
     (a : A) (n : ℕ) :
     (∑ k ∈ Finset.range (Classical.choose (hLF a)), Polynomial.monomial k (D k a)).coeff n =
@@ -476,6 +517,7 @@ private lemma coeff_sum_range_choose (D : HigherDerivation R A) (hLF : D.IsLocal
   split_ifs with hlt
   · rfl
   · exact (Classical.choose_spec (hLF a) n (Nat.not_lt.mp hlt)).symm
+
 /-- Exponentiation of a locally finite higher $R$-derivation $D$ to the $R$-algebra homomorphism
 $\Phi_D \colon A \to A[T]$ given by $\Phi_D(a) = \sum_{n \ge 0} D_n(a) T^n$. -/
 noncomputable def expPolyHom (D : HigherDerivation R A) (hLF : D.IsLocallyFinite) :
@@ -492,8 +534,10 @@ noncomputable def expPolyHom (D : HigherDerivation R A) (hLF : D.IsLocallyFinite
   commutes' r := by
     ext n; rw [coeff_sum_range_choose, D.apply_algebraMap, Polynomial.algebraMap_apply,
       Polynomial.coeff_C]
+
 @[simp, grind =] theorem coeff_expPolyHom (D : HigherDerivation R A) (hLF : D.IsLocallyFinite)
     (a : A) (n : ℕ) : (D.expPolyHom hLF a).coeff n = D n a := coeff_sum_range_choose D hLF a n
+
 /-- Finite-sum representation $\Phi_D(a) = \sum_{n < N} D_n(a) T^n$ whenever $D_n(a) = 0$ for all
 $n \ge N$. -/
 theorem expPolyHom_apply_eq_sum (D : HigherDerivation R A) (hLF : D.IsLocallyFinite)
@@ -504,11 +548,14 @@ theorem expPolyHom_apply_eq_sum (D : HigherDerivation R A) (hLF : D.IsLocallyFin
   split_ifs with hlt
   · rfl
   · exact hN n (Nat.not_lt.mp hlt)
+
 @[simp, grind =] theorem ofPolyAlgHom_expPolyHom (D : HigherDerivation R A)
     (hLF : D.IsLocallyFinite) : ofPolyAlgHom (D.expPolyHom hLF) = D := by ext n a; simp
+
 /-- Exponentiating `ofPolyAlgHom Φ` recovers $\Phi$ unconditionally. -/
 @[simp, grind =] theorem expPolyHom_ofPolyAlgHom (Φ : A →ₐ[R] Polynomial A) :
     (ofPolyAlgHom Φ).expPolyHom (isLocallyFinite_ofPolyAlgHom Φ) = Φ := by ext a n; simp
+
 /-- The *kernel subalgebra* $\ker(D) = \{a \in A \mid \forall n \ge 1,\, D_n(a) = 0\}$ of a
 normalized higher $R$-derivation $D$ on $A$. -/
 def kerSubalgebra (D : HigherDerivation R A) (hN : D.IsNormalized) : Subalgebra R A where
@@ -522,8 +569,10 @@ def kerSubalgebra (D : HigherDerivation R A) (hN : D.IsNormalized) : Subalgebra 
   zero_mem' n _ := map_zero _
   algebraMap_mem' r n hn := by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one.mpr hn; exact D.apply_succ_algebraMap m r
+
 @[simp, grind =] theorem mem_kerSubalgebra_iff (D : HigherDerivation R A) (hN : D.IsNormalized)
     {a : A} : a ∈ D.kerSubalgebra hN ↔ ∀ n ≥ 1, D n a = 0 := Iff.rfl
+
 /-- For a normalized locally finite higher derivation $D$, an element $a \in A$ lies in $\ker(D)$
 if and only if $\Phi_D(a) = C(a)$. -/
 theorem mem_kerSubalgebra_iff_expPolyHom (D : HigherDerivation R A) (hN : D.IsNormalized)
@@ -536,6 +585,7 @@ theorem mem_kerSubalgebra_iff_expPolyHom (D : HigherDerivation R A) (hN : D.IsNo
     · rw [coeff_expPolyHom, ha n (Nat.one_le_iff_ne_zero.mpr hn),
         Polynomial.coeff_C_of_ne_zero hn]
   · simpa [Polynomial.coeff_C_of_ne_zero (by omega : n ≠ 0)] using h n
+
 /-- Conjugation of a higher $R$-derivation $D$ on $A$ across an $R$-algebra isomorphism
 $e \colon A \simeqₐ[R] B$, given by $(e D e^{-1})_n(b) = e(D_n(e^{-1}(b)))$. -/
 def conjAlgEquiv (D : HigherDerivation R A) (e : A ≃ₐ[R] B) : HigherDerivation R B where
@@ -545,21 +595,26 @@ def conjAlgEquiv (D : HigherDerivation R A) (e : A ≃ₐ[R] B) : HigherDerivati
       D.apply_one]
     split_ifs <;> simp
   leibniz' n b₁ b₂ := by simp [map_mul, D.apply_mul, map_sum]
+
 /-- Pointwise evaluation of `Algebra.HigherDerivation.conjAlgEquiv`:
 `(D.conjAlgEquiv e) n b = e (D n (e.symm b))`. -/
 @[simp, grind =] theorem conjAlgEquiv_apply (D : HigherDerivation R A) (e : A ≃ₐ[R] B) (n : ℕ)
     (b : B) : D.conjAlgEquiv e n b = e (D n (e.symm b)) := rfl
+
 /-- Conjugation preserves normalization of higher derivations. -/
 theorem IsNormalized.conjAlgEquiv {D : HigherDerivation R A} (hN : D.IsNormalized)
     (e : A ≃ₐ[R] B) : (D.conjAlgEquiv e).IsNormalized := by ext b; simp [hN.apply_zero]
+
 /-- Conjugation preserves local finiteness of higher derivations. -/
 theorem IsLocallyFinite.conjAlgEquiv {D : HigherDerivation R A} (hLF : D.IsLocallyFinite)
     (e : A ≃ₐ[R] B) : (D.conjAlgEquiv e).IsLocallyFinite := fun b ↦ by
   obtain ⟨N, hN⟩ := hLF (e.symm b); exact ⟨N, fun n hn ↦ by simp [hN n hn]⟩
+
 /-- Conjugation preserves iterativity of higher derivations. -/
 theorem IsIterative.conjAlgEquiv {D : HigherDerivation R A} (hIt : D.IsIterative)
     (e : A ≃ₐ[R] B) : (D.conjAlgEquiv e).IsIterative := fun i j b ↦ by
   simp [hIt i j (e.symm b)]
+
 /-- Conjugation preserves the LFI property of higher derivations. -/
 theorem IsLFI.conjAlgEquiv {D : HigherDerivation R A} (h : D.IsLFI) (e : A ≃ₐ[R] B) :
     (D.conjAlgEquiv e).IsLFI := ⟨h.1.conjAlgEquiv e, h.2.1.conjAlgEquiv e, h.2.2.conjAlgEquiv e⟩
@@ -573,15 +628,18 @@ section MakarLimanov
 commutative $R$-algebra $A$ over a commutative ring $R$. -/
 def makarLimanovSubalgebra (R A : Type*) [CommRing R] [CommRing A] [Algebra R A] :
     Subalgebra R A := ⨅ (D : HigherDerivation R A) (h : D.IsLFI), D.kerSubalgebra h.1
+
 /-- Definitional unfolding of `Algebra.makarLimanovSubalgebra`. -/
 theorem makarLimanovSubalgebra_def (R A : Type*) [CommRing R] [CommRing A] [Algebra R A] :
     makarLimanovSubalgebra R A =
       ⨅ (D : HigherDerivation R A) (h : D.IsLFI), D.kerSubalgebra h.1 := rfl
+
 @[simp, grind =] theorem mem_makarLimanovSubalgebra_iff {R A : Type*} [CommRing R] [CommRing A]
     [Algebra R A] {a : A} :
     a ∈ makarLimanovSubalgebra R A ↔
       ∀ (D : HigherDerivation R A), D.IsLFI → ∀ n ≥ 1, D n a = 0 := by
   simp [makarLimanovSubalgebra_def]
+
 /-- Any polynomial coaction $\Phi \colon A \to A[T]$ satisfying $\mathrm{ev}_0 \circ \Phi =
 \mathrm{id}_A$ and $(\mathrm{map}\,\Phi) \circ \Phi = \Delta \circ \Phi$ acts trivially ($\Phi(a) =
 C(a)$) on every element $a \in \mathrm{ML}_R(A)$. -/
@@ -598,10 +656,12 @@ theorem apply_eq_C_of_mem_makarLimanovSubalgebra {R A : Type*} [CommRing R] [Com
     (iInf₂_le D hLFI : makarLimanovSubalgebra R A ≤ D.kerSubalgebra hN) ha
   rwa [D.mem_kerSubalgebra_iff_expPolyHom hN hLF, HigherDerivation.expPolyHom_ofPolyAlgHom]
     at hker
+
 /-- A commutative $R$-algebra $A$ over a commutative ring $R$ is *Makar–Limanov trivial over $R$*
 if $\mathrm{ML}_R(A) = \bot$ (the image of $R \to A$). -/
 def IsMakarLimanovTrivial (R A : Type*) [CommRing R] [CommRing A] [Algebra R A] : Prop :=
   Algebra.makarLimanovSubalgebra R A = ⊥
+
 @[simp, grind =] theorem isMakarLimanovTrivial_iff (R A : Type*) [CommRing R] [CommRing A]
     [Algebra R A] : IsMakarLimanovTrivial R A ↔ makarLimanovSubalgebra R A = ⊥ := Iff.rfl
 
@@ -626,6 +686,7 @@ theorem map_makarLimanovSubalgebra {R A B : Type*} [CommRing R] [CommRing A] [Co
     simpa using congr_arg e h0
   · have h0 := hb (D.conjAlgEquiv e) (hD.conjAlgEquiv e) n hn
     exact e.injective (by simpa using h0)
+
 /-- Isomorphism invariance of `Algebra.IsMakarLimanovTrivial`. -/
 theorem isMakarLimanovTrivial_iff {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] (e : A ≃ₐ[R] B) :
@@ -664,6 +725,7 @@ private lemma coeff_killVar_eq_zero {R σ : Type*} [CommRing R] [DecidableEq σ]
           (if j = i then (0 : MvPolynomial σ R) else MvPolynomial.X j) ^ k) = 0 :=
         Finset.prod_eq_zero him (by simp [zero_pow hmi])
       rw [hzero, mul_zero]; simp
+
 /-- Over any commutative ring $R$ and arbitrary index type $\sigma$, `MvPolynomial σ R` is
 Makar–Limanov trivial over $R$. -/
 theorem isMakarLimanovTrivial_mvPolynomial (R σ : Type*) [CommRing R] :
@@ -705,6 +767,7 @@ theorem isMakarLimanovTrivial_mvPolynomial (R σ : Type*) [CommRing R] :
       rw [← hkill i, coeff_killVar_eq_zero i f hdi, MvPolynomial.coeff_C, ite_eq_right hd.symm]
   rw [hf_C, ← MvPolynomial.algebraMap_eq]
   exact Subalgebra.algebraMap_mem ⊥ (f.coeff 0)
+
 /-- Any commutative $R$-algebra $A$ isomorphic to `MvPolynomial σ R` over a commutative ring $R$
 is Makar–Limanov trivial over $R$. -/
 theorem isMakarLimanovTrivial_of_nonempty_algEquiv_mvPolynomial {R σ A : Type*}
@@ -712,6 +775,7 @@ theorem isMakarLimanovTrivial_of_nonempty_algEquiv_mvPolynomial {R σ A : Type*}
     Algebra.IsMakarLimanovTrivial R A := by
   rcases h with ⟨e⟩
   exact e.isMakarLimanovTrivial_iff.mpr (isMakarLimanovTrivial_mvPolynomial R σ)
+
 /-- Every relative polynomial algebra $A \simeq_R R^{[n]}$ over a commutative ring $R$ is
 Makar–Limanov trivial over $R$. -/
 theorem IsPolynomialAlgebra.isMakarLimanovTrivial {R A : Type*} {n : ℕ}
@@ -754,6 +818,7 @@ private lemma irreducible_X_sq_add_one_rat :
   simp only [Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one,
     Polynomial.eval_mul, hgr, zero_mul] at hev
   nlinarith
+
 /-- The quadratic field extension $\mathbb{Q}[T] / (T^2 + 1)$ (`AdjoinRoot (X^2 + 1)`) is *not*
 Makar–Limanov trivial over $\mathbb{Q}$. -/
 theorem not_isMakarLimanovTrivial_adjoinRoot_X_sq_add_one :
@@ -786,17 +851,20 @@ theorem not_isMakarLimanovTrivial_adjoinRoot_X_sq_add_one :
   have hq_rat : q ^ 2 + 1 = 0 :=
     (RingHom.injective (algebraMap ℚ (AdjoinRoot p))) (hq0.trans (map_zero _).symm)
   nlinarith
+
 /-- For every $n \in \mathbb{N}$, $\mathbb{Q}[T] / (T^2 + 1)$ is not isomorphic as a
 $\mathbb{Q}$-algebra to $\mathbb{Q}^{[n]}$. -/
 theorem not_isPolynomialAlgebra_adjoinRoot_X_sq_add_one (n : ℕ) :
     ¬ IsPolynomialAlgebra ℚ n (AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial ℚ)) :=
   fun h ↦ not_isMakarLimanovTrivial_adjoinRoot_X_sq_add_one h.isMakarLimanovTrivial
+
 /-- Non-degenerate positive witness for `Algebra.IsPolynomialAlgebra`. -/
 theorem exists_nontrivial_isPolynomialAlgebra :
     ∃ (R A : Type) (_ : CommRing R) (_ : CommRing A) (_ : Nontrivial R) (_ : Nontrivial A)
       (_ : Algebra R A), IsPolynomialAlgebra R 1 A :=
   ⟨ℚ, MvPolynomial (Fin 1) ℚ, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, isPolynomialAlgebra_mvPolynomial ℚ 1⟩
+
 /-- Non-degenerate negative witness for `Algebra.IsPolynomialAlgebra`. -/
 theorem exists_nontrivial_not_isPolynomialAlgebra :
     ∃ (R A : Type) (_ : CommRing R) (_ : CommRing A) (_ : Nontrivial R) (_ : Nontrivial A)
@@ -805,12 +873,14 @@ theorem exists_nontrivial_not_isPolynomialAlgebra :
     ⟨irreducible_X_sq_add_one_rat⟩
   exact ⟨ℚ, AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial ℚ), inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, not_isPolynomialAlgebra_adjoinRoot_X_sq_add_one⟩
+
 /-- Non-degenerate positive witness for `Algebra.IsMakarLimanovTrivial`. -/
 theorem exists_nontrivial_isMakarLimanovTrivial :
     ∃ (R A : Type) (_ : CommRing R) (_ : CommRing A) (_ : Nontrivial R) (_ : Nontrivial A)
       (_ : Algebra R A), IsMakarLimanovTrivial R A :=
   ⟨ℚ, MvPolynomial (Fin 1) ℚ, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, isMakarLimanovTrivial_mvPolynomial ℚ (Fin 1)⟩
+
 /-- Non-degenerate negative witness for `Algebra.IsMakarLimanovTrivial`. -/
 theorem exists_nontrivial_not_isMakarLimanovTrivial :
     ∃ (R A : Type) (_ : CommRing R) (_ : CommRing A) (_ : Nontrivial R) (_ : Nontrivial A)
@@ -819,6 +889,7 @@ theorem exists_nontrivial_not_isMakarLimanovTrivial :
     ⟨irreducible_X_sq_add_one_rat⟩
   exact ⟨ℚ, AdjoinRoot (Polynomial.X ^ 2 + 1 : Polynomial ℚ), inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, not_isMakarLimanovTrivial_adjoinRoot_X_sq_add_one⟩
+
 /-- Non-degenerate positive witness for `Algebra.HigherDerivation.IsLFI`. -/
 theorem HigherDerivation.exists_nontrivial_isLFI :
     ∃ (R A : Type) (_ : CommRing R) (_ : CommRing A) (_ : Nontrivial R) (_ : Nontrivial A)
@@ -834,6 +905,7 @@ theorem HigherDerivation.exists_nontrivial_isLFI :
     have hX : D 1 Polynomial.X = 0 := by rw [h0]; rfl
     have hX1 : D 1 Polynomial.X = 1 := by simp [D, Φ]
     exact one_ne_zero (hX1.symm.trans hX)
+
 /-- Non-degenerate negative witness for `Algebra.HigherDerivation.IsLFI`. -/
 theorem HigherDerivation.exists_nontrivial_not_isLFI :
     ∃ (R A : Type) (_ : CommRing R) (_ : CommRing A) (_ : Nontrivial R) (_ : Nontrivial A)

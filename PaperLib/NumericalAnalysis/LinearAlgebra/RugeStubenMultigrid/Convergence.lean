@@ -86,8 +86,10 @@ def energyInner1 (A : Matrix I I ℝ) (u v : I → ℝ) : ℝ := dotProduct u (A
 
 theorem energyInner1_def (A : Matrix I I ℝ) (u v : I → ℝ) :
     energyInner1 A u v = dotProduct u (A *ᵥ v) := rfl
+
 @[simp, grind =] theorem energyInner1_apply (A : Matrix I I ℝ) (u v : I → ℝ) :
     energyInner1 A u v = dotProduct u (A *ᵥ v) := rfl
+
 theorem energyInner1_self_eq_energyQuad (A : Matrix I I ℝ) (u : I → ℝ) :
     energyInner1 A u u = energyQuad A u := by
   rw [energyInner1_apply, energyQuad_def]
@@ -103,26 +105,35 @@ theorem PosDef.energyInner1_comm {A : Matrix I I ℝ} (hA : A.PosDef) (u v : I �
 
 theorem energyInner1_zero_left (A : Matrix I I ℝ) (v : I → ℝ) :
     energyInner1 A 0 v = 0 := by simp
+
 theorem energyInner1_zero_right (A : Matrix I I ℝ) (u : I → ℝ) :
     energyInner1 A u 0 = 0 := by simp
+
 theorem energyInner1_add_left (A : Matrix I I ℝ) (u₁ u₂ v : I → ℝ) :
     energyInner1 A (u₁ + u₂) v = energyInner1 A u₁ v + energyInner1 A u₂ v := by
   simp [add_dotProduct]
+
 theorem energyInner1_add_right (A : Matrix I I ℝ) (u v₁ v₂ : I → ℝ) :
     energyInner1 A u (v₁ + v₂) = energyInner1 A u v₁ + energyInner1 A u v₂ := by
   simp [mulVec_add, dotProduct_add]
+
 theorem energyInner1_sub_left (A : Matrix I I ℝ) (u₁ u₂ v : I → ℝ) :
     energyInner1 A (u₁ - u₂) v = energyInner1 A u₁ v - energyInner1 A u₂ v := by
   simp [sub_dotProduct]
+
 theorem energyInner1_sub_right (A : Matrix I I ℝ) (u v₁ v₂ : I → ℝ) :
     energyInner1 A u (v₁ - v₂) = energyInner1 A u v₁ - energyInner1 A u v₂ := by
   simp [mulVec_sub, dotProduct_sub]
+
 theorem energyInner1_smul_left (A : Matrix I I ℝ) (c : ℝ) (u v : I → ℝ) :
     energyInner1 A (c • u) v = c * energyInner1 A u v := by simp
+
 theorem energyInner1_smul_right (A : Matrix I I ℝ) (c : ℝ) (u v : I → ℝ) :
     energyInner1 A u (c • v) = c * energyInner1 A u v := by simp [mulVec_smul]
+
 theorem PosDef.energyInner1_nonneg {A : Matrix I I ℝ} (hA : A.PosDef) (u : I → ℝ) :
     0 ≤ energyInner1 A u u := hA.energyQuad_nonneg u
+
 theorem PosDef.energyInner1_pos {A : Matrix I I ℝ} (hA : A.PosDef) {u : I → ℝ} (hu : u ≠ 0) :
     0 < energyInner1 A u u := hA.energyQuad_pos hu
 
@@ -162,34 +173,47 @@ theorem PosDef.energyInner2_pos [DecidableEq I] {A : Matrix I I ℝ} (hA : A.Pos
 /-- The `0`-th Ruge–Stüben energy norm `‖u‖_{0, A} = √(energyInner0 A u u)`. -/
 noncomputable def energyNorm0 [DecidableEq I] (A : Matrix I I ℝ) (u : I → ℝ) : ℝ :=
   Real.sqrt (energyInner0 A u u)
+
 /-- The `1`-st Ruge–Stüben `A`-energy norm `‖u‖_{1, A} = √(energyInner1 A u u)`. -/
 noncomputable def energyNorm1 (A : Matrix I I ℝ) (u : I → ℝ) : ℝ := Real.sqrt (energyInner1 A u u)
+
 /-- The `2`-nd Ruge–Stüben residual energy norm `‖u‖_{2, A} = √(energyInner2 A u u)`. -/
 noncomputable def energyNorm2 [DecidableEq I] (A : Matrix I I ℝ) (u : I → ℝ) : ℝ :=
   Real.sqrt (energyInner2 A u u)
 
 theorem energyNorm0_def [DecidableEq I] (A : Matrix I I ℝ) (u : I → ℝ) :
     energyNorm0 A u = Real.sqrt (energyInner0 A u u) := rfl
+
 theorem energyNorm1_def (A : Matrix I I ℝ) (u : I → ℝ) :
     energyNorm1 A u = Real.sqrt (energyInner1 A u u) := rfl
+
 theorem energyNorm2_def [DecidableEq I] (A : Matrix I I ℝ) (u : I → ℝ) :
     energyNorm2 A u = Real.sqrt (energyInner2 A u u) := rfl
+
 @[simp] theorem energyNorm0_zero [DecidableEq I] (A : Matrix I I ℝ) :
     energyNorm0 A 0 = 0 := by simp [energyNorm0]
+
 @[simp] theorem energyNorm1_zero (A : Matrix I I ℝ) : energyNorm1 A 0 = 0 := by simp [energyNorm1]
+
 @[simp] theorem energyNorm2_zero [DecidableEq I] (A : Matrix I I ℝ) :
     energyNorm2 A 0 = 0 := by simp [energyNorm2, energyInner2]
+
 theorem energyNorm0_nonneg [DecidableEq I] (A : Matrix I I ℝ) (u : I → ℝ) :
     0 ≤ energyNorm0 A u := Real.sqrt_nonneg _
+
 theorem energyNorm1_nonneg (A : Matrix I I ℝ) (u : I → ℝ) :
     0 ≤ energyNorm1 A u := Real.sqrt_nonneg _
+
 theorem energyNorm2_nonneg [DecidableEq I] (A : Matrix I I ℝ) (u : I → ℝ) :
     0 ≤ energyNorm2 A u := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem energyNorm0_sq [DecidableEq I] {A : Matrix I I ℝ} (hA : A.PosDef)
     (u : I → ℝ) : energyNorm0 A u ^ 2 = energyInner0 A u u :=
   Real.sq_sqrt (hA.energyInner0_nonneg u)
+
 @[simp, grind =] theorem energyNorm1_sq {A : Matrix I I ℝ} (hA : A.PosDef) (u : I → ℝ) :
     energyNorm1 A u ^ 2 = energyInner1 A u u := Real.sq_sqrt (hA.energyInner1_nonneg u)
+
 @[simp, grind =] theorem energyNorm2_sq [DecidableEq I] {A : Matrix I I ℝ} (hA : A.PosDef)
     (u : I → ℝ) : energyNorm2 A u ^ 2 = energyInner2 A u u :=
   Real.sq_sqrt (hA.energyInner2_nonneg u)

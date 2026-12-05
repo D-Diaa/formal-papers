@@ -34,15 +34,19 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 locally. -/
 def IsIsolatedFixedPt (f : X → X) (p : X) : Prop :=
   IsFixedPt f p ∧ ∃ W : Set X, IsOpen W ∧ p ∈ W ∧ fixedPoints f ∩ W = {p}
+
 /-- Definitional equality for `Dynamics.IsIsolatedFixedPt`. -/
 theorem isIsolatedFixedPt_def (f : X → X) (p : X) : IsIsolatedFixedPt f p =
     (IsFixedPt f p ∧ ∃ W : Set X, IsOpen W ∧ p ∈ W ∧ fixedPoints f ∩ W = {p}) := rfl
+
 /-- Characterization of `Dynamics.IsIsolatedFixedPt`. -/
 @[simp, grind =] theorem isIsolatedFixedPt_iff {f : X → X} {p : X} : IsIsolatedFixedPt f p ↔
     IsFixedPt f p ∧ ∃ W : Set X, IsOpen W ∧ p ∈ W ∧ fixedPoints f ∩ W = {p} := Iff.rfl
+
 /-- An isolated fixed point of $f$ is in particular a fixed point of $f$. -/
 theorem IsIsolatedFixedPt.isFixedPt {f : X → X} {p : X} (h : IsIsolatedFixedPt f p) :
     IsFixedPt f p := h.1
+
 /-- Homeomorphism conjugacy preserves isolated fixed points. -/
 theorem IsIsolatedFixedPt.map_homeomorph {f : X → X} {p : X} (h : IsIsolatedFixedPt f p)
     (e : X ≃ₜ Y) : IsIsolatedFixedPt (e ∘ f ∘ e.symm) (e p) := by
@@ -53,51 +57,62 @@ theorem IsIsolatedFixedPt.map_homeomorph {f : X → X} {p : X} (h : IsIsolatedFi
   rintro y ⟨hyfix, x, hxW, rfl⟩
   have hxf : x ∈ fixedPoints f := e.injective (by simpa [Function.IsFixedPt] using hyfix)
   simp [mem_singleton_iff.mp (hfix.subset ⟨hxf, hxW⟩)]
+
 /-- Conjugacy equivalence for `IsIsolatedFixedPt` along $e : X \simeq_{\mathrm{top}} Y$. -/
 theorem isIsolatedFixedPt_conj_iff (f : X → X) (p : X) (e : X ≃ₜ Y) :
     IsIsolatedFixedPt (e ∘ f ∘ e.symm) (e p) ↔ IsIsolatedFixedPt f p := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.map_homeomorph e⟩
   convert h.map_homeomorph e.symm; · ext x; simp
   · exact (e.symm_apply_apply p).symm
+
 /-- Avoiding perturbation $g$ of $f$ on $W$: continuous on $W$, $g = f$ outside $W$, fixed-point
 free on $W$. -/
 def IsAvoidablePerturbationOn (f : X → X) (W : Set X) (g : X → X) : Prop :=
   ContinuousOn g W ∧ (∀ x ∉ W, g x = f x) ∧ fixedPoints g ∩ W = ∅
+
 /-- Definitional equality for `Dynamics.IsAvoidablePerturbationOn`. -/
 theorem isAvoidablePerturbationOn_def (f : X → X) (W : Set X) (g : X → X) :
     IsAvoidablePerturbationOn f W g =
       (ContinuousOn g W ∧ (∀ x ∉ W, g x = f x) ∧ fixedPoints g ∩ W = ∅) := rfl
+
 /-- Characterization of `Dynamics.IsAvoidablePerturbationOn`. -/
 @[simp, grind =] theorem isAvoidablePerturbationOn_iff (f : X → X) (W : Set X) (g : X → X) :
     IsAvoidablePerturbationOn f W g ↔
       ContinuousOn g W ∧ (∀ x ∉ W, g x = f x) ∧ fixedPoints g ∩ W = ∅ := Iff.rfl
+
 /-- Neighborhood-germ avoidability of an isolated fixed point $p \in U$ on open $U \subseteq X$. -/
 def IsAvoidableFixedPt (f : X → X) (U : Set X) (p : X) : Prop :=
   IsOpen U ∧ p ∈ U ∧ IsIsolatedFixedPt f p ∧ ∀ W : Set X, IsOpen W → p ∈ W → W ⊆ U →
     ∃ H : ℝ → X → X, ContinuousOn (fun q : ℝ × X ↦ H q.1 q.2) (Icc (0 : ℝ) 1 ×ˢ U) ∧
       (∀ x ∈ U, H 0 x = f x) ∧ (∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ U \ W, H t x = f x) ∧
       fixedPoints (H 1) ∩ W = ∅
+
 /-- Definitional equality for `Dynamics.IsAvoidableFixedPt`. -/
 theorem isAvoidableFixedPt_def (f : X → X) (U : Set X) (p : X) : IsAvoidableFixedPt f U p =
     (IsOpen U ∧ p ∈ U ∧ IsIsolatedFixedPt f p ∧ ∀ W : Set X, IsOpen W → p ∈ W → W ⊆ U →
       ∃ H : ℝ → X → X, ContinuousOn (fun q : ℝ × X ↦ H q.1 q.2) (Icc (0 : ℝ) 1 ×ˢ U) ∧
         (∀ x ∈ U, H 0 x = f x) ∧ (∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ U \ W, H t x = f x) ∧
         fixedPoints (H 1) ∩ W = ∅) := rfl
+
 /-- Characterization of `Dynamics.IsAvoidableFixedPt`. -/
 @[simp, grind =] theorem isAvoidableFixedPt_iff {f : X → X} {U : Set X} {p : X} :
     IsAvoidableFixedPt f U p ↔ IsOpen U ∧ p ∈ U ∧ IsIsolatedFixedPt f p ∧
       ∀ W : Set X, IsOpen W → p ∈ W → W ⊆ U → ∃ H : ℝ → X → X,
         ContinuousOn (fun q : ℝ × X ↦ H q.1 q.2) (Icc (0 : ℝ) 1 ×ˢ U) ∧ (∀ x ∈ U, H 0 x = f x) ∧
         (∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ U \ W, H t x = f x) ∧ fixedPoints (H 1) ∩ W = ∅ := Iff.rfl
+
 /-- The neighborhood $U$ in `Dynamics.IsAvoidableFixedPt` is open. -/
 theorem IsAvoidableFixedPt.isOpen {f : X → X} {U : Set X} {p : X}
     (h : IsAvoidableFixedPt f U p) : IsOpen U := h.1
+
 /-- The fixed point $p$ in `Dynamics.IsAvoidableFixedPt` belongs to $U$. -/
 theorem IsAvoidableFixedPt.mem {f : X → X} {U : Set X} {p : X}
     (h : IsAvoidableFixedPt f U p) : p ∈ U := h.2.1
+
 /-- An avoidable fixed point on $U$ is an isolated fixed point. -/
 theorem IsAvoidableFixedPt.isIsolatedFixedPt {f : X → X} {U : Set X} {p : X}
     (h : IsAvoidableFixedPt f U p) : IsIsolatedFixedPt f p := h.2.2.1
+
 /-- Restriction of `IsAvoidableFixedPt` to a smaller open neighborhood $U' \subseteq U$ of $p$. -/
 theorem IsAvoidableFixedPt.mono_open {f : X → X} {U U' : Set X} {p : X}
     (h : IsAvoidableFixedPt f U p) (hU' : IsOpen U') (hp : p ∈ U') (hsub : U' ⊆ U) :
@@ -106,6 +121,7 @@ theorem IsAvoidableFixedPt.mono_open {f : X → X} {U U' : Set X} {p : X}
   obtain ⟨H, hcont, h0, hrel, hfix⟩ := h.2.2.2 W hW hpW (hWU'.trans hsub)
   exact ⟨H, hcont.mono (prod_mono Subset.rfl hsub), fun x hx ↦ h0 x (hsub hx),
     fun t ht x hx ↦ hrel t ht x ⟨hsub hx.1, hx.2⟩, hfix⟩
+
 /-- Neighborhood-basis reduction for `IsAvoidableFixedPt` when $\mathrm{Fix}(f) \cap U = \{p\}$. -/
 theorem IsAvoidableFixedPt.of_nhds_basis {f : X → X} {U : Set X} {p : X}
     (hU : IsOpen U) (hpU : p ∈ U) (hfixU : fixedPoints f ∩ U = {p})
@@ -122,6 +138,7 @@ theorem IsAvoidableFixedPt.of_nhds_basis {f : X → X} {U : Set X} {p : X}
   have hxf : x ∈ fixedPoints f := by
     rw [mem_fixedPoints, IsFixedPt, ← hrel 1 (by simp) x ⟨hWU hxW, hxV⟩]; exact hxH
   exact hxV (mem_singleton_iff.mp (hfixU.subset ⟨hxf, hWU hxW⟩) ▸ hpV)
+
 /-- Homeomorphism conjugacy preserves `IsAvoidableFixedPt`. -/
 theorem IsAvoidableFixedPt.map_homeomorph {f : X → X} {U : Set X} {p : X}
     (h : IsAvoidableFixedPt f U p) (e : X ≃ₜ Y) :
@@ -140,6 +157,7 @@ theorem IsAvoidableFixedPt.map_homeomorph {f : X → X} {U : Set X} {p : X}
   · have hxf : e.symm y ∈ fixedPoints (H 1) :=
       e.injective (by simpa [Function.IsFixedPt] using hyfix)
     exact hfix.subset ⟨hxf, by simpa using hyW⟩
+
 /-- Conjugacy equivalence for `IsAvoidableFixedPt` along $e : X \simeq_{\mathrm{top}} Y$. -/
 theorem isAvoidableFixedPt_conj_iff (f : X → X) (U : Set X) (p : X) (e : X ≃ₜ Y) :
     IsAvoidableFixedPt (e ∘ f ∘ e.symm) (e '' U) (e p) ↔ IsAvoidableFixedPt f U p := by
@@ -147,14 +165,18 @@ theorem isAvoidableFixedPt_conj_iff (f : X → X) (U : Set X) (p : X) (e : X ≃
   convert h.map_homeomorph e.symm; · ext x; simp
   · ext x; simp
   · exact (e.symm_apply_apply p).symm
+
 /-- Local germ avoidability of $p \in X$ for $f : X \to X$ on some open neighborhood $U$ of $p$. -/
 def IsAvoidableFixedPtAt (f : X → X) (p : X) : Prop := ∃ U : Set X, IsAvoidableFixedPt f U p
+
 /-- Definitional equality for `Dynamics.IsAvoidableFixedPtAt`. -/
 theorem isAvoidableFixedPtAt_def (f : X → X) (p : X) :
     IsAvoidableFixedPtAt f p = (∃ U : Set X, IsAvoidableFixedPt f U p) := rfl
+
 /-- Characterization of `Dynamics.IsAvoidableFixedPtAt`. -/
 @[simp, grind =] theorem isAvoidableFixedPtAt_iff (f : X → X) (p : X) :
     IsAvoidableFixedPtAt f p ↔ ∃ U : Set X, IsAvoidableFixedPt f U p := Iff.rfl
+
 /-- Isolating-closure $1$-admissibility when $\mathrm{Fix}(f) \cap \overline{W} = \{p\}$. -/
 theorem isIterateAdmissiblePair_one_of_fixedPoints_inter_closure_eq_singleton
     {f : X → X} {W : Set X} {p : X} (hW : IsOpen W) (hpW : p ∈ W)
@@ -171,27 +193,33 @@ variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Hopf's radial push-off homotopy $f(x) + t \max(0, 1 - \|x - p\| / r) v$ for $r > 0$. -/
 noncomputable def radialPushOffHomotopy (f : E → E) (p : E) (r : ℝ) (v : E) (t : ℝ) (x : E) : E :=
   if SignType.sign r = 1 then f x + (t * max 0 (1 - ‖x - p‖ / r)) • v else f x
+
 /-- Definitional equality for `Dynamics.radialPushOffHomotopy`. -/
 theorem radialPushOffHomotopy_def (f : E → E) (p : E) (r : ℝ) (v : E) :
     radialPushOffHomotopy f p r v = fun t x ↦
       if SignType.sign r = 1 then f x + (t * max 0 (1 - ‖x - p‖ / r)) • v else f x := rfl
+
 /-- Pointwise evaluation of `Dynamics.radialPushOffHomotopy`. -/
 @[grind =] theorem radialPushOffHomotopy_apply (f : E → E) (p : E) (r : ℝ) (v : E) (t : ℝ)
     (x : E) : radialPushOffHomotopy f p r v t x =
       if SignType.sign r = 1 then f x + (t * max 0 (1 - ‖x - p‖ / r)) • v else f x := rfl
+
 /-- Evaluation of `Dynamics.radialPushOffHomotopy` for positive radius $r > 0$. -/
 @[simp, grind =] theorem radialPushOffHomotopy_of_pos (f : E → E) (p : E) {r : ℝ} (hr : 0 < r)
     (v : E) (t : ℝ) (x : E) :
     radialPushOffHomotopy f p r v t x = f x + (t * max 0 (1 - ‖x - p‖ / r)) • v := by
   rw [radialPushOffHomotopy_apply, sign_pos hr]; rfl
+
 /-- Evaluation of `Dynamics.radialPushOffHomotopy` for nonpositive radius $r \le 0$. -/
 @[simp, grind =] theorem radialPushOffHomotopy_of_nonpos (f : E → E) (p : E) {r : ℝ} (hr : r ≤ 0)
     (v : E) (t : ℝ) (x : E) : radialPushOffHomotopy f p r v t x = f x := by
   rw [radialPushOffHomotopy_apply]
   rcases hr.lt_or_eq with hlt | rfl <;> [rw [sign_neg hlt]; rw [sign_zero]] <;> rfl
+
 /-- At time $t = 0$, `Dynamics.radialPushOffHomotopy` reduces to $f$. -/
 @[simp, grind =] theorem radialPushOffHomotopy_zero (f : E → E) (p : E) (r : ℝ) (v : E) (x : E) :
     radialPushOffHomotopy f p r v 0 x = f x := by rcases lt_or_ge 0 r with hr | hr <;> simp [hr]
+
 /-- Joint continuity of `radialPushOffHomotopy` on $[0, 1] \times U$. -/
 theorem continuousOn_radialPushOffHomotopy {f : E → E} {U : Set E} (hcont : ContinuousOn f U)
     (p : E) (r : ℝ) (v : E) :
@@ -204,11 +232,13 @@ theorem continuousOn_radialPushOffHomotopy {f : E → E} {U : Set E} (hcont : Co
         continuous_const).continuousOn)
   · simp only [radialPushOffHomotopy_of_nonpos _ _ hr]
     exact hcont.comp continuous_snd.continuousOn mapsTo_snd_prod
+
 /-- Outside $B(p, r)$ ($r > 0$), `radialPushOffHomotopy` agrees with $f$. -/
 theorem radialPushOffHomotopy_eq_self_of_notMem_ball {f : E → E} {p x : E} {r : ℝ} (hr : 0 < r)
     (v : E) (t : ℝ) (hx : x ∉ Metric.ball p r) : radialPushOffHomotopy f p r v t x = f x := by
   have hge : r ≤ ‖x - p‖ := by simpa [Metric.mem_ball, dist_eq_norm] using hx
   simp [hr, max_eq_left (sub_nonpos.mpr ((one_le_div hr).mpr hge))]
+
 /-- Fixed-point freeness of `radialPushOffHomotopy f p r v 1` on $B(p, r) \subseteq U$. -/
 theorem fixedPoints_radialPushOffHomotopy_one_inter_ball_eq_empty {f : E → E} {U : Set E} {p v : E}
     {r : ℝ} (hr : 0 < r) (hrU : Metric.ball p r ⊆ U)
@@ -221,6 +251,7 @@ theorem fixedPoints_radialPushOffHomotopy_one_inter_ball_eq_empty {f : E → E} 
   rw [mem_fixedPoints, IsFixedPt, radialPushOffHomotopy_of_pos _ _ hr, one_mul] at hxH
   exact hray x (hrU hxb) _ hs
     (eq_neg_of_add_eq_zero_left (by rw [sub_add_eq_add_sub, hxH, sub_self]))
+
 /-- Radial push-off avoidability criterion when $f(x) - x \notin -\mathbb{R}_{>0} v$ on $U$. -/
 theorem isAvoidableFixedPt_of_displacement_not_neg_smul {f : E → E} {U : Set E} {p v : E}
     (hU : IsOpen U) (hpU : p ∈ U) (hfixU : fixedPoints f ∩ U = {p}) (hcont : ContinuousOn f U)
@@ -237,18 +268,23 @@ end RadialPushOff
 section OneDimSignAndAttractorCriteria
 /-- Local triangular bump function $\max(0, \eta - |x - p|)$ supported on $(p - \eta, p + \eta)$. -/
 def localTriangularBump (p η x : ℝ) : ℝ := max 0 (η - |x - p|)
+
 /-- Definitional equality for `Dynamics.localTriangularBump`. -/
 theorem localTriangularBump_def (p η : ℝ) :
     localTriangularBump p η = fun x ↦ max 0 (η - |x - p|) := rfl
+
 /-- Pointwise evaluation of `Dynamics.localTriangularBump`. -/
 @[grind =] theorem localTriangularBump_apply (p η x : ℝ) :
     localTriangularBump p η x = max 0 (η - |x - p|) := rfl
+
 /-- Evaluating `Dynamics.localTriangularBump` at its center $p$ gives $\max(0, \eta)$. -/
 @[simp, grind =] theorem localTriangularBump_self (p η : ℝ) :
     localTriangularBump p η p = max 0 η := by simp [localTriangularBump_apply]
+
 /-- Continuity of `localTriangularBump p η`. -/
 @[continuity, fun_prop] theorem continuous_localTriangularBump (p η : ℝ) :
     Continuous (localTriangularBump p η) := by rw [localTriangularBump_def]; fun_prop
+
 /-- Outside $(p - \eta, p + \eta)$, `localTriangularBump p η x` vanishes. -/
 theorem localTriangularBump_eq_zero_of_notMem_Ioo {p η x : ℝ} (hx : x ∉ Ioo (p - η) (p + η)) :
     localTriangularBump p η x = 0 := by
@@ -256,11 +292,13 @@ theorem localTriangularBump_eq_zero_of_notMem_Ioo {p η x : ℝ} (hx : x ∉ Ioo
   have hge : η ≤ |x - p| := by
     rw [← not_lt, abs_sub_lt_iff]; intro h; exact hx ⟨by linarith [h.2], by linarith [h.1]⟩
   linarith
+
 /-- Inside $(p - \eta, p + \eta)$, `localTriangularBump p η x` is strictly positive. -/
 theorem localTriangularBump_pos_of_mem_Ioo {p η x : ℝ} (hx : x ∈ Ioo (p - η) (p + η)) :
     0 < localTriangularBump p η x := by
   rw [localTriangularBump_apply]; refine lt_max_of_lt_right ?_
   have hlt : |x - p| < η := abs_sub_lt_iff.mpr ⟨by linarith [hx.2], by linarith [hx.1]⟩; linarith
+
 private lemma isAvoidableFixedPt_of_sign_on_punctured_helper {f : ℝ → ℝ} {U : Set ℝ} {p : ℝ}
     (hU : IsOpen U) (hpU : p ∈ U) (hfp : IsFixedPt f p) (hcont : ContinuousOn f U)
     (s : ℝ) (hs : s = 1 ∨ s = -1) (hsign : ∀ x ∈ U, x ≠ p → 0 < s * (f x - x)) :
@@ -291,18 +329,21 @@ private lemma isAvoidableFixedPt_of_sign_on_punctured_helper {f : ℝ → ℝ} {
           (1 - s * s) * localTriangularBump p r x := by ring
     _ = 0 := by rw [hx_eq, hss, sub_self, mul_zero, sub_self, zero_mul, add_zero]
   linarith
+
 /-- Avoidability criterion on $U \subseteq \mathbb{R}$ when $x < f(x)$ on $U \setminus \{p\}$. -/
 theorem isAvoidableFixedPt_of_gt_on_punctured {f : ℝ → ℝ} {U : Set ℝ} {p : ℝ}
     (hU : IsOpen U) (hpU : p ∈ U) (hfp : IsFixedPt f p) (hcont : ContinuousOn f U)
     (hgt : ∀ x ∈ U, x ≠ p → x < f x) : IsAvoidableFixedPt f U p :=
   isAvoidableFixedPt_of_sign_on_punctured_helper hU hpU hfp hcont 1 (Or.inl rfl)
     fun x hx hne ↦ by linarith [hgt x hx hne]
+
 /-- Avoidability criterion on $U \subseteq \mathbb{R}$ when $f(x) < x$ on $U \setminus \{p\}$. -/
 theorem isAvoidableFixedPt_of_lt_on_punctured {f : ℝ → ℝ} {U : Set ℝ} {p : ℝ}
     (hU : IsOpen U) (hpU : p ∈ U) (hfp : IsFixedPt f p) (hcont : ContinuousOn f U)
     (hlt : ∀ x ∈ U, x ≠ p → f x < x) : IsAvoidableFixedPt f U p :=
   isAvoidableFixedPt_of_sign_on_punctured_helper hU hpU hfp hcont (-1) (Or.inr rfl)
     fun x hx hne ↦ by linarith [hlt x hx hne]
+
 /-- Sign-change obstruction to avoidability in $\mathbb{R}$. -/
 theorem not_isAvoidableFixedPt_of_sign_change {f : ℝ → ℝ} {U : Set ℝ} {p : ℝ}
     (h : ∀ r > 0, Icc (p - r) (p + r) ⊆ U →
@@ -328,6 +369,7 @@ theorem not_isAvoidableFixedPt_of_sign_change {f : ℝ → ℝ} {U : Set ℝ} {p
   exact hfix.subset ⟨sub_eq_zero.mp hx0,
     lt_of_le_of_ne hxIcc.1 (by rintro rfl; dsimp at hx0; rw [hx0, zero_mul] at hmul; linarith),
     lt_of_le_of_ne hxIcc.2 (by rintro rfl; dsimp at hx0; rw [hx0, mul_zero] at hmul; linarith)⟩
+
 /-- Strict sign constancy of $f(x) - x$ on a fixed-point-free open interval $(a, b)$. -/
 theorem forall_lt_or_forall_gt_of_continuousOn_Ioo {f : ℝ → ℝ} {a b : ℝ}
     (hcont : ContinuousOn f (Ioo a b)) (hfix : ∀ x ∈ Ioo a b, f x ≠ x) :
@@ -335,6 +377,7 @@ theorem forall_lt_or_forall_gt_of_continuousOn_Ioo {f : ℝ → ℝ} {a b : ℝ}
   by_contra! h; rcases h with ⟨⟨x, hx, hfx⟩, ⟨y, hy, hfy⟩⟩
   obtain ⟨z, hz, hfz⟩ := isPreconnected_Ioo.intermediate_value₂ hy hx hcont continuousOn_id hfy hfx
   exact hfix z hz hfz
+
 private lemma sign_dichotomy_punctured_Ioo {f : ℝ → ℝ} {p δ : ℝ} (hδ : 0 < δ)
     (hcont : ContinuousOn f (Ioo (p - δ) (p + δ)))
     (hne : ∀ x ∈ Ioo (p - δ) (p + δ), x ≠ p → f x ≠ x) :
@@ -344,6 +387,7 @@ private lemma sign_dichotomy_punctured_Ioo {f : ℝ → ℝ} {p δ : ℝ} (hδ :
     (fun x hx ↦ hne x ⟨hx.1, by linarith [hx.2]⟩ hx.2.ne),
    forall_lt_or_forall_gt_of_continuousOn_Ioo (hcont.mono (Ioo_subset_Ioo (by linarith) le_rfl))
     (fun x hx ↦ hne x ⟨by linarith [hx.1], hx.2⟩ hx.1.ne')⟩
+
 /-- Sign-constancy characterization of `IsAvoidableFixedPt` on $(p - \delta, p + \delta)$. -/
 theorem isAvoidableFixedPt_Ioo_iff {f : ℝ → ℝ} {p δ : ℝ} (hδ : 0 < δ)
     (hcont : ContinuousOn f (Ioo (p - δ) (p + δ)))
@@ -367,29 +411,37 @@ theorem isAvoidableFixedPt_Ioo_iff {f : ℝ → ℝ} {p δ : ℝ} (hδ : 0 < δ)
         (sub_neg.mpr (hrl _ ⟨by linarith, (hsub ⟨by linarith, le_rfl⟩).2⟩)))
   · exact Or.inl fun x hx hxp ↦
       (lt_or_gt_of_ne hxp).elim (fun h ↦ hlg x ⟨hx.1, h⟩) (fun h ↦ hrg x ⟨h, hx.2⟩)
+
 /-- One-dimensional positive-index sign condition at $0 \in U$. -/
 def HasPositiveIndexSignAtZero (f : ℝ → ℝ) (U : Set ℝ) : Prop :=
   (∀ x ∈ U, x < 0 → x < f x) ∧ (∀ x ∈ U, 0 < x → f x < x)
+
 /-- Definitional equality for `Dynamics.HasPositiveIndexSignAtZero`. -/
 theorem hasPositiveIndexSignAtZero_def (f : ℝ → ℝ) (U : Set ℝ) : HasPositiveIndexSignAtZero f U =
     ((∀ x ∈ U, x < 0 → x < f x) ∧ (∀ x ∈ U, 0 < x → f x < x)) := rfl
+
 /-- Characterization of `Dynamics.HasPositiveIndexSignAtZero`. -/
 @[simp, grind =] theorem hasPositiveIndexSignAtZero_iff {f : ℝ → ℝ} {U : Set ℝ} :
     HasPositiveIndexSignAtZero f U ↔
       (∀ x ∈ U, x < 0 → x < f x) ∧ (∀ x ∈ U, 0 < x → f x < x) := Iff.rfl
+
 /-- One-dimensional topological attractor condition $|f(x)| < |x|$ on $U \setminus \{0\}$. -/
 def IsTopologicalAttractorAtZero (f : ℝ → ℝ) (U : Set ℝ) : Prop := ∀ x ∈ U, x ≠ 0 → |f x| < |x|
+
 /-- Definitional equality for `Dynamics.IsTopologicalAttractorAtZero`. -/
 theorem isTopologicalAttractorAtZero_def (f : ℝ → ℝ) (U : Set ℝ) :
     IsTopologicalAttractorAtZero f U = (∀ x ∈ U, x ≠ 0 → |f x| < |x|) := rfl
+
 /-- Characterization of `Dynamics.IsTopologicalAttractorAtZero`. -/
 @[simp, grind =] theorem isTopologicalAttractorAtZero_iff {f : ℝ → ℝ} {U : Set ℝ} :
     IsTopologicalAttractorAtZero f U ↔ ∀ x ∈ U, x ≠ 0 → |f x| < |x| := Iff.rfl
+
 /-- Every topological attractor at $0$ on $U$ satisfies `HasPositiveIndexSignAtZero f U`. -/
 theorem IsTopologicalAttractorAtZero.hasPositiveIndexSignAtZero {f : ℝ → ℝ} {U : Set ℝ}
     (h : IsTopologicalAttractorAtZero f U) : HasPositiveIndexSignAtZero f U :=
   ⟨fun x hx hlt ↦ by have habs := abs_lt.mp (h x hx hlt.ne); rw [abs_of_neg hlt] at habs; linarith,
    fun x hx hgt ↦ by have habs := abs_lt.mp (h x hx hgt.ne'); rw [abs_of_pos hgt] at habs; linarith⟩
+
 /-- Sign-preserving maps with positive index sign satisfy `IsTopologicalAttractorAtZero`. -/
 theorem HasPositiveIndexSignAtZero.isTopologicalAttractorAtZero_of_sign_preserving
     {f : ℝ → ℝ} {U : Set ℝ} (h : HasPositiveIndexSignAtZero f U)
@@ -398,24 +450,29 @@ theorem HasPositiveIndexSignAtZero.isTopologicalAttractorAtZero_of_sign_preservi
   (lt_or_gt_of_ne hx0).elim
     (fun hlt ↦ by rw [abs_of_nonpos (hneg x hx hlt), abs_of_neg hlt]; linarith [h.1 x hx hlt])
     (fun hgt ↦ by rw [abs_of_nonneg (hpos x hx hgt), abs_of_pos hgt]; linarith [h.2 x hx hgt])
+
 /-- Equivalence of positive index sign and topological attraction for sign-preserving maps. -/
 theorem hasPositiveIndexSignAtZero_iff_isTopologicalAttractorAtZero_of_sign_preserving
     {f : ℝ → ℝ} {U : Set ℝ} (hneg : ∀ x ∈ U, x < 0 → f x ≤ 0) (hpos : ∀ x ∈ U, 0 < x → 0 ≤ f x) :
     HasPositiveIndexSignAtZero f U ↔ IsTopologicalAttractorAtZero f U :=
   ⟨fun h ↦ h.isTopologicalAttractorAtZero_of_sign_preserving hneg hpos,
     fun h ↦ h.hasPositiveIndexSignAtZero⟩
+
 /-- One-dimensional avoidable-or-repelling sign condition at $0 \in U$. -/
 def IsAvoidableOrRepellingAtZero (f : ℝ → ℝ) (U : Set ℝ) : Prop :=
   (∀ x ∈ U, x ≠ 0 → x < f x) ∨ (∀ x ∈ U, x ≠ 0 → f x < x) ∨
     ((∀ x ∈ U, x < 0 → f x < x) ∧ (∀ x ∈ U, 0 < x → x < f x))
+
 /-- Definitional equality for `Dynamics.IsAvoidableOrRepellingAtZero`. -/
 theorem isAvoidableOrRepellingAtZero_def (f : ℝ → ℝ) (U : Set ℝ) :
     IsAvoidableOrRepellingAtZero f U = ((∀ x ∈ U, x ≠ 0 → x < f x) ∨ (∀ x ∈ U, x ≠ 0 → f x < x) ∨
       ((∀ x ∈ U, x < 0 → f x < x) ∧ (∀ x ∈ U, 0 < x → x < f x))) := rfl
+
 /-- Characterization of `Dynamics.IsAvoidableOrRepellingAtZero`. -/
 @[simp, grind =] theorem isAvoidableOrRepellingAtZero_iff {f : ℝ → ℝ} {U : Set ℝ} :
     IsAvoidableOrRepellingAtZero f U ↔ (∀ x ∈ U, x ≠ 0 → x < f x) ∨ (∀ x ∈ U, x ≠ 0 → f x < x) ∨
       ((∀ x ∈ U, x < 0 → f x < x) ∧ (∀ x ∈ U, 0 < x → x < f x)) := Iff.rfl
+
 /-- Dichotomy on $(-\delta, \delta)$ between positive index sign and `IsAvoidableOrRepellingAtZero`.
 -/
 theorem not_hasPositiveIndexSignAtZero_iff_isAvoidableOrRepellingAtZero
@@ -441,6 +498,7 @@ theorem not_hasPositiveIndexSignAtZero_iff_isAvoidableOrRepellingAtZero
     · exact (hgt (δ / 2) hp (by linarith)).not_gt (ha.2 (δ / 2) hp (by linarith))
     · exact (hlt (-δ / 2) hm (by linarith)).not_gt (ha.1 (-δ / 2) hm (by linarith))
     · exact (hneg (-δ / 2) hm (by linarith)).not_gt (ha.1 (-δ / 2) hm (by linarith))
+
 /-- Attractor dichotomy on $(-\delta, \delta)$ for sign-preserving continuous maps. -/
 theorem not_isTopologicalAttractorAtZero_iff_isAvoidableOrRepellingAtZero
     {f : ℝ → ℝ} {δ : ℝ} (hδ : 0 < δ) (hcont : ContinuousOn f (Ioo (-δ) δ))
@@ -457,22 +515,28 @@ variable {X : Type*} [TopologicalSpace X]
 /-- Admissible-pair isolation of $p \in W$ for $f : X \to X$ on $W \subseteq X$. -/
 def IsIsolatedFixedPtOn (f : X → X) (W : Set X) (p : X) : Prop :=
   IsIterateAdmissiblePair 1 f W ∧ p ∈ W ∧ iterateFixedLocus 1 f W = {p}
+
 /-- Definitional equality for `Dynamics.IsIsolatedFixedPtOn`. -/
 theorem isIsolatedFixedPtOn_def (f : X → X) (W : Set X) (p : X) : IsIsolatedFixedPtOn f W p =
     (IsIterateAdmissiblePair 1 f W ∧ p ∈ W ∧ iterateFixedLocus 1 f W = {p}) := rfl
+
 /-- Characterization of `Dynamics.IsIsolatedFixedPtOn`. -/
 @[grind =] theorem isIsolatedFixedPtOn_iff (f : X → X) (W : Set X) (p : X) :
     IsIsolatedFixedPtOn f W p ↔
       IsIterateAdmissiblePair 1 f W ∧ p ∈ W ∧ iterateFixedLocus 1 f W = {p} := Iff.rfl
+
 /-- An isolated fixed point on $W$ defines a $1$-admissible pair $(f, W)$. -/
 theorem IsIsolatedFixedPtOn.isIterateAdmissiblePair {f : X → X} {W : Set X} {p : X}
     (h : IsIsolatedFixedPtOn f W p) : IsIterateAdmissiblePair 1 f W := h.1
+
 /-- An isolated fixed point $p$ on $W$ belongs to $W$. -/
 theorem IsIsolatedFixedPtOn.mem {f : X → X} {W : Set X} {p : X}
     (h : IsIsolatedFixedPtOn f W p) : p ∈ W := h.2.1
+
 /-- The $1$-iterate fixed-point locus of an isolated fixed point $p$ on $W$ is `{p}`. -/
 theorem IsIsolatedFixedPtOn.iterateFixedLocus_eq {f : X → X} {W : Set X} {p : X}
     (h : IsIsolatedFixedPtOn f W p) : iterateFixedLocus 1 f W = {p} := h.2.2
+
 /-- Every isolated fixed point of $f$ on $W$ is an isolated fixed point of $f$. -/
 theorem IsIsolatedFixedPtOn.isIsolatedFixedPt {f : X → X} {W : Set X} {p : X}
     (h : IsIsolatedFixedPtOn f W p) : IsIsolatedFixedPt f p := by
@@ -482,28 +546,34 @@ theorem IsIsolatedFixedPtOn.isIsolatedFixedPt {f : X → X} {W : Set X} {p : X}
     Subset.antisymm (fun x hx ↦ ?_) (singleton_subset_iff.mpr ⟨hfp, h.mem⟩)⟩
   have hmem : x ∈ iterateFixedLocus 1 f W := ⟨by simpa using hx.1, subset_closure hx.2⟩
   rwa [h.iterateFixedLocus_eq] at hmem
+
 /-- Admissible-pair avoidability of an isolated fixed point $p \in W$ for $f$ on $W$. -/
 def IsAvoidableFixedPtOn (f : X → X) (W : Set X) (p : X) : Prop :=
   IsIsolatedFixedPtOn f W p ∧ ∃ H : ℝ → X → X, IsIterateAdmissibleHomotopy 1 H W ∧ H 0 = f ∧
     (∀ x ∉ W, H 1 x = f x) ∧ fixedPoints (H 1) ∩ W = ∅
+
 /-- Definitional equality for `Dynamics.IsAvoidableFixedPtOn`. -/
 theorem isAvoidableFixedPtOn_def (f : X → X) (W : Set X) (p : X) : IsAvoidableFixedPtOn f W p =
     (IsIsolatedFixedPtOn f W p ∧ ∃ H : ℝ → X → X, IsIterateAdmissibleHomotopy 1 H W ∧ H 0 = f ∧
       (∀ x ∉ W, H 1 x = f x) ∧ fixedPoints (H 1) ∩ W = ∅) := rfl
+
 /-- Characterization of `Dynamics.IsAvoidableFixedPtOn`. -/
 @[simp, grind =] theorem isAvoidableFixedPtOn_iff (f : X → X) (W : Set X) (p : X) :
     IsAvoidableFixedPtOn f W p ↔ IsIsolatedFixedPtOn f W p ∧ ∃ H : ℝ → X → X,
       IsIterateAdmissibleHomotopy 1 H W ∧ H 0 = f ∧ (∀ x ∉ W, H 1 x = f x) ∧
       fixedPoints (H 1) ∩ W = ∅ := Iff.rfl
+
 /-- An avoidable fixed point on $W$ is in particular an isolated fixed point on $W$. -/
 theorem IsAvoidableFixedPtOn.isIsolatedFixedPtOn {f : X → X} {W : Set X} {p : X}
     (h : IsAvoidableFixedPtOn f W p) : IsIsolatedFixedPtOn f W p := h.1
+
 /-- Every avoidable fixed point on $W$ admits an avoiding perturbation $H_1$ on $W$. -/
 theorem IsAvoidableFixedPtOn.exists_isAvoidablePerturbationOn {f : X → X} {W : Set X} {p : X}
     (h : IsAvoidableFixedPtOn f W p) : ∃ H : ℝ → X → X, IsIterateAdmissibleHomotopy 1 H W ∧
       H 0 = f ∧ IsAvoidablePerturbationOn f W (H 1) := by
   rcases h with ⟨_, H, hH, hH0, hrel, hdisj⟩
   exact ⟨H, hH, hH0, by simpa using hH.at_one.continuousOn.mono subset_closure, hrel, hdisj⟩
+
 /-- Locally compact Hausdorff bridge from `IsAvoidableFixedPt` to `IsAvoidableFixedPtOn`. -/
 theorem IsAvoidableFixedPt.isAvoidableFixedPtOn [T2Space X] [LocallyCompactSpace X]
     {f : X → X} {U W : Set X} {p : X} (h : IsAvoidableFixedPt f U p)
@@ -563,26 +633,31 @@ theorem IsAvoidableFixedPt.isAvoidableFixedPtOn [T2Space X] [LocallyCompactSpace
   rw [mem_fixedPoints, IsFixedPt] at hxH
   exact hfixV.subset ⟨by
     rw [mem_fixedPoints, IsFixedPt]; simpa [H_ext, interior_subset hxV] using hxH, hxV⟩
+
 /-- Zero-index necessity for any `IsFixedPointIndex` on an avoidable fixed point on $W$. -/
 theorem IsFixedPointIndex.apply_eq_zero_of_isAvoidableFixedPtOn {idx : (X → X) → Set X → ℤ}
     (hidx : IsFixedPointIndex idx) {f : X → X} {W : Set X} {p : X}
     (hav : IsAvoidableFixedPtOn f W p) : idx f W = 0 := by
   rcases hav with ⟨_, H, hH, hH0, _, hdisj⟩
   rw [← hH0, hidx.homotopy hH, hidx.apply_eq_zero_of_disjoint hH.at_one hdisj]
+
 /-- Zero-index necessity for `fixedPointIndex` on an avoidable fixed point on $W$. -/
 theorem IsAvoidableFixedPtOn.fixedPointIndex_eq_zero [FixedPointIndexTheory X]
     {f : X → X} {W : Set X} {p : X} (hav : IsAvoidableFixedPtOn f W p) : fixedPointIndex f W = 0 :=
   (instIsFixedPointIndex (X := X)).apply_eq_zero_of_isAvoidableFixedPtOn hav
+
 /-- Nonzero-index fixed-point persistence for any `IsFixedPointIndex`. -/
 theorem IsFixedPointIndex.exists_fixedPt_of_apply_ne_zero {idx : (X → X) → Set X → ℤ}
     (hidx : IsFixedPointIndex idx) {f : X → X} {U : Set X}
     (hf : IsIterateAdmissiblePair 1 f U) (hne : idx f U ≠ 0) : ∃ x ∈ U, IsFixedPt f x := by
   by_contra! hno; exact hne (hidx.apply_eq_zero_of_disjoint hf
     (eq_empty_iff_forall_notMem.mpr fun x ⟨hx, hxU⟩ ↦ hno x hxU hx))
+
 /-- Nonzero-index fixed-point persistence for `fixedPointIndex`. -/
 theorem exists_fixedPt_of_fixedPointIndex_ne_zero [FixedPointIndexTheory X] {f : X → X} {U : Set X}
     (hf : IsIterateAdmissiblePair 1 f U) (hne : fixedPointIndex f U ≠ 0) : ∃ x ∈ U, IsFixedPt f x :=
   (instIsFixedPointIndex (X := X)).exists_fixedPt_of_apply_ne_zero hf hne
+
 variable (X) in
 /-- `Prop`-valued mixin class asserting Hopf's zero-index avoidability property on $X$. -/
 class HasHopfAvoidability [FixedPointIndexTheory X] : Prop where
@@ -590,18 +665,21 @@ class HasHopfAvoidability [FixedPointIndexTheory X] : Prop where
   avoidable on $W$. -/
   isAvoidableFixedPtOn_of_fixedPointIndex_eq_zero : ∀ {f : X → X} {W : Set X} {p : X},
     IsIsolatedFixedPtOn f W p → fixedPointIndex f W = 0 → IsAvoidableFixedPtOn f W p
+
 variable (X) in
 /-- Characterization of `Dynamics.HasHopfAvoidability`. -/
 @[simp, grind =] theorem hasHopfAvoidability_iff [FixedPointIndexTheory X] :
     HasHopfAvoidability X ↔ ∀ {f : X → X} {W : Set X} {p : X},
       IsIsolatedFixedPtOn f W p → fixedPointIndex f W = 0 → IsAvoidableFixedPtOn f W p :=
   ⟨fun h ↦ h.isAvoidableFixedPtOn_of_fixedPointIndex_eq_zero, fun h ↦ ⟨h⟩⟩
+
 /-- Hopf's zero-index avoidability equivalence under `HasHopfAvoidability X`. -/
 theorem isAvoidableFixedPtOn_iff_fixedPointIndex_eq_zero [FixedPointIndexTheory X]
     [HasHopfAvoidability X] {f : X → X} {W : Set X} {p : X} (hiso : IsIsolatedFixedPtOn f W p) :
     IsAvoidableFixedPtOn f W p ↔ fixedPointIndex f W = 0 :=
   ⟨fun hav ↦ hav.fixedPointIndex_eq_zero,
     fun h0 ↦ HasHopfAvoidability.isAvoidableFixedPtOn_of_fixedPointIndex_eq_zero hiso h0⟩
+
 variable (X) in
 /-- Equivalence characterization of `HasHopfAvoidability X` via the two-way iff. -/
 theorem hasHopfAvoidability_iff_forall_iff [FixedPointIndexTheory X] : HasHopfAvoidability X ↔
@@ -639,6 +717,7 @@ theorem homotopyIterateFixedLocus_bump_of_sign_on_Ioo {f : ℝ → ℝ} {W : Set
         (mem_iterateFixedLocus 1 f W x).mpr ⟨show f x = x by linarith, hxcl⟩)
       exact absurd (hxp ▸ ⟨by linarith, by linarith⟩) hx
   · subst ht hx; exact ⟨⟨le_rfl, zero_le_one⟩, subset_closure hiso.mem, by linarith⟩
+
 /-- Constructive one-dimensional bump avoidability on $W \subseteq \mathbb{R}$. -/
 theorem isAvoidableFixedPtOn_of_sign_on_Ioo {f : ℝ → ℝ} {W : Set ℝ} {p δ s : ℝ}
     (hiso : IsIsolatedFixedPtOn f W p) (hδ : 0 < δ) (hsub : Ioo (p - δ) (p + δ) ⊆ W)
@@ -658,6 +737,7 @@ theorem isAvoidableFixedPtOn_of_sign_on_Ioo {f : ℝ → ℝ} {W : Set ℝ} {p �
   have hmem := (mem_homotopyIterateFixedLocus 1 H W (1, x)).mpr
     ⟨⟨zero_le_one, le_rfl⟩, subset_closure hxW, hxH⟩
   rw [hloc, mem_singleton_iff, Prod.mk.injEq] at hmem; exact one_ne_zero hmem.1
+
 /-- Endpoint `posStepSign` equality when `fixedPointIndex f W = 0` on $[p - \delta, p + \delta]$. -/
 theorem posStepSign_eq_of_fixedPointIndex_eq_zero {f : ℝ → ℝ} {W : Set ℝ} {p δ : ℝ}
     (hiso : IsIsolatedFixedPtOn f W p) (hδ : 0 < δ) (hIcc : Icc (p - δ) (p + δ) ⊆ W)
@@ -673,6 +753,7 @@ theorem posStepSign_eq_of_fixedPointIndex_eq_zero {f : ℝ → ℝ} {W : Set ℝ
         ⟨hfx, subset_closure hxW⟩) ▸ hp)
   rw [hexc, fixedPointIndex_Ioo_eq_intervalStepDiff (by linarith) hadm, intervalStepDiff_def] at h0
   exact sub_eq_zero.mp h0
+
 /-- One-dimensional Hopf converse on $\mathbb{R}$: zero index implies `IsAvoidableFixedPtOn`. -/
 theorem isAvoidableFixedPtOn_of_fixedPointIndex_eq_zero_real {f : ℝ → ℝ} {W : Set ℝ} {p : ℝ}
     (hiso : IsIsolatedFixedPtOn f W p) (h0 : fixedPointIndex f W = 0) :
@@ -705,55 +786,69 @@ theorem isAvoidableFixedPtOn_of_fixedPointIndex_eq_zero_real {f : ℝ → ℝ} {
     omega
   · exact hcase 1 (Or.inl rfl) (fun x hx ↦ by linarith [hlg x hx])
       fun x hx ↦ by linarith [hrg x hx]
+
 /-- Canonical `HasHopfAvoidability` instance on $\mathbb{R}$. -/
 instance instHasHopfAvoidabilityReal : HasHopfAvoidability ℝ :=
   ⟨isAvoidableFixedPtOn_of_fixedPointIndex_eq_zero_real⟩
+
 /-- Non-tautology witness: $0 \in \mathbb{R}$ is not an isolated fixed point of $\mathrm{id}$. -/
 theorem not_isIsolatedFixedPt_id : ¬ IsIsolatedFixedPt (id : ℝ → ℝ) 0 := by
   rintro ⟨_, W, hW, h0W, hfix⟩; obtain ⟨r, hrpos, hrW⟩ := Metric.isOpen_iff.mp hW 0 h0W
   have hmem : r / 2 ∈ fixedPoints (id : ℝ → ℝ) ∩ W :=
     ⟨rfl, hrW (Real.ball_eq_Ioo 0 r ▸ ⟨by linarith, by linarith⟩)⟩
   rw [hfix, mem_singleton_iff] at hmem; linarith
+
 /-- Satisfiability witness: $0$ is avoidable for $x \mapsto x + x^2$ on $\mathbb{R}$. -/
 theorem isAvoidableFixedPt_add_sq_zero : IsAvoidableFixedPt (fun x : ℝ ↦ x + x ^ 2) univ 0 :=
   isAvoidableFixedPt_of_gt_on_punctured isOpen_univ (mem_univ 0) (by simp [IsFixedPt])
     (by fun_prop) fun x _ hx ↦ by linarith [sq_pos_of_ne_zero hx]
+
 /-- Satisfiability witness: $0$ is an isolated fixed point of $x \mapsto x + x^2$. -/
 theorem isIsolatedFixedPt_add_sq_zero : IsIsolatedFixedPt (fun x : ℝ ↦ x + x ^ 2) 0 :=
   isAvoidableFixedPt_add_sq_zero.isIsolatedFixedPt
+
 /-- Non-tautology witness: $0$ is not avoidable for $x \mapsto 2x$ on $\mathbb{R}$. -/
 theorem not_isAvoidableFixedPt_mul_two_zero : ¬ IsAvoidableFixedPt (fun x : ℝ ↦ 2 * x) univ 0 :=
   not_isAvoidableFixedPt_of_sign_change fun r hr _ ↦ by nlinarith
+
 /-- Non-tautology witness: $0$ is not avoidable for $x \mapsto x / 2$ on $\mathbb{R}$. -/
 theorem not_isAvoidableFixedPt_half_zero : ¬ IsAvoidableFixedPt (fun x : ℝ ↦ x / 2) univ 0 :=
   not_isAvoidableFixedPt_of_sign_change fun r hr _ ↦ by nlinarith
+
 /-- Contraction $x \mapsto x / 2$ satisfies `HasPositiveIndexSignAtZero` on $\mathbb{R}$. -/
 theorem hasPositiveIndexSignAtZero_half : HasPositiveIndexSignAtZero (fun x : ℝ ↦ x / 2) univ :=
   ⟨fun _ _ hx ↦ by linarith, fun _ _ hx ↦ by linarith⟩
+
 /-- Repeller $x \mapsto 2x$ fails `HasPositiveIndexSignAtZero` on $\mathbb{R}$. -/
 theorem not_hasPositiveIndexSignAtZero_mul_two :
     ¬ HasPositiveIndexSignAtZero (fun x : ℝ ↦ 2 * x) univ :=
   fun ⟨_, hpos⟩ ↦ by linarith [hpos 1 (mem_univ 1) one_pos]
+
 /-- Orientation-reversing repeller $x \mapsto -2x$ satisfies `HasPositiveIndexSignAtZero`. -/
 theorem hasPositiveIndexSignAtZero_mul_neg_two :
     HasPositiveIndexSignAtZero (fun x : ℝ ↦ -2 * x) univ :=
   ⟨fun _ _ hx ↦ by linarith, fun _ _ hx ↦ by linarith⟩
+
 /-- Contraction $x \mapsto x / 2$ satisfies `IsTopologicalAttractorAtZero` on $\mathbb{R}$. -/
 theorem isTopologicalAttractorAtZero_half : IsTopologicalAttractorAtZero (fun x : ℝ ↦ x / 2) univ :=
   fun x _ hx ↦ by have hpos : 0 < |x| := abs_pos.mpr hx; rw [abs_div, Nat.abs_ofNat]; linarith
+
 /-- Repeller $x \mapsto 2x$ fails `IsTopologicalAttractorAtZero` on $\mathbb{R}$. -/
 theorem not_isTopologicalAttractorAtZero_mul_two :
     ¬ IsTopologicalAttractorAtZero (fun x : ℝ ↦ 2 * x) univ :=
   fun h ↦ by have := h 1 (mem_univ 1) one_ne_zero; norm_num at this
+
 /-- Orientation-reversing repeller $x \mapsto -2x$ fails `IsTopologicalAttractorAtZero` on $U$. -/
 theorem not_isTopologicalAttractorAtZero_mul_neg_two {U : Set ℝ} {x : ℝ}
     (hxU : x ∈ U) (hx0 : x ≠ 0) : ¬ IsTopologicalAttractorAtZero (fun y : ℝ ↦ -2 * y) U := by
   intro h; have hlt := h x hxU hx0; have hpos : 0 < |x| := abs_pos.mpr hx0
   rw [abs_mul, show |(-2 : ℝ)| = 2 by norm_num] at hlt; linarith
+
 /-- Repeller $x \mapsto 2x$ satisfies `IsAvoidableOrRepellingAtZero` on $\mathbb{R}$. -/
 theorem isAvoidableOrRepellingAtZero_mul_two :
     IsAvoidableOrRepellingAtZero (fun x : ℝ ↦ 2 * x) univ :=
   Or.inr (Or.inr ⟨fun _ _ hx ↦ by linarith, fun _ _ hx ↦ by linarith⟩)
+
 /-- Contraction $x \mapsto x / 2$ fails `IsAvoidableOrRepellingAtZero` on $\mathbb{R}$. -/
 theorem not_isAvoidableOrRepellingAtZero_half :
     ¬ IsAvoidableOrRepellingAtZero (fun x : ℝ ↦ x / 2) univ := by
@@ -761,17 +856,22 @@ theorem not_isAvoidableOrRepellingAtZero_half :
     [linarith [hgt 1 (mem_univ 1) one_ne_zero];
      linarith [hlt (-1) (mem_univ (-1)) (by norm_num)];
      linarith [hneg (-1) (mem_univ (-1)) (by norm_num)]]
+
 /-- Bump homotopy $H_t(x) = x + x^2 + t \max(0, 1 - |x|)$ on $(-1, 1) \subset \mathbb{R}$. -/
 def addSqAvoidableHomotopy (t x : ℝ) : ℝ := x + x ^ 2 + t * localTriangularBump 0 1 x
+
 /-- Definitional equality for `Dynamics.addSqAvoidableHomotopy`. -/
 theorem addSqAvoidableHomotopy_def (t : ℝ) :
     addSqAvoidableHomotopy t = fun x ↦ x + x ^ 2 + t * localTriangularBump 0 1 x := rfl
+
 /-- Pointwise evaluation of `Dynamics.addSqAvoidableHomotopy`. -/
 @[grind =] theorem addSqAvoidableHomotopy_apply (t x : ℝ) :
     addSqAvoidableHomotopy t x = x + x ^ 2 + t * localTriangularBump 0 1 x := rfl
+
 /-- At time $t = 0$, `Dynamics.addSqAvoidableHomotopy` reduces to $x \mapsto x + x^2$. -/
 @[simp, grind =] theorem addSqAvoidableHomotopy_zero (x : ℝ) :
     addSqAvoidableHomotopy 0 x = x + x ^ 2 := by simp [addSqAvoidableHomotopy_apply]
+
 /-- Satisfiability witness: `addSqAvoidableHomotopy 1` is an avoiding perturbation on $(-1, 1)$. -/
 theorem isAvoidablePerturbationOn_add_sq_Ioo :
     IsAvoidablePerturbationOn (fun x : ℝ ↦ x + x ^ 2) (Ioo (-1 : ℝ) 1)
@@ -783,17 +883,21 @@ theorem isAvoidablePerturbationOn_add_sq_Ioo :
   · rw [mem_fixedPoints, IsFixedPt, addSqAvoidableHomotopy_apply] at hxH
     have hb := localTriangularBump_pos_of_mem_Ioo (p := 0) (η := 1) (by simpa using hxIoo)
     nlinarith [sq_nonneg x]
+
 /-- Non-tautology witness: $\mathrm{id}$ is not an avoiding perturbation on $(-1, 1)$. -/
 theorem not_isAvoidablePerturbationOn_id_Ioo :
     ¬ IsAvoidablePerturbationOn (fun x : ℝ ↦ x + x ^ 2) (Ioo (-1 : ℝ) 1) (id : ℝ → ℝ) :=
   fun ⟨_, _, hfix⟩ ↦ eq_empty_iff_forall_notMem.mp hfix 0 ⟨rfl, by norm_num, by norm_num⟩
+
 /-- Satisfiability witness: $0 \in \mathbb{R}$ is locally avoidable for $x \mapsto x + x^2$. -/
 theorem isAvoidableFixedPtAt_add_sq_zero : IsAvoidableFixedPtAt (fun x : ℝ ↦ x + x ^ 2) 0 :=
   ⟨Ioo (-1 : ℝ) 1, isAvoidableFixedPt_add_sq_zero.mono_open isOpen_Ioo ⟨by norm_num, by norm_num⟩
     (subset_univ _)⟩
+
 /-- Non-tautology witness: $0 \in \mathbb{R}$ is not locally avoidable for $\mathrm{id}$. -/
 theorem not_isAvoidableFixedPtAt_id_zero : ¬ IsAvoidableFixedPtAt (fun x : ℝ ↦ x) 0 :=
   fun ⟨_, hU⟩ ↦ not_isIsolatedFixedPt_id hU.isIsolatedFixedPt
+
 /-- Satisfiability witness: $0 \in (-1, 1)$ is isolated for $x \mapsto -x / 2$ on $(-1, 1)$. -/
 theorem isIsolatedFixedPtOn_zero_neg_half_Ioo :
     IsIsolatedFixedPtOn (fun x : ℝ ↦ -x / 2) (Ioo (-1 : ℝ) 1) 0 := by
@@ -803,11 +907,13 @@ theorem isIsolatedFixedPtOn_zero_neg_half_Ioo :
     exact ⟨fun ⟨hx, _⟩ ↦ by linarith, fun h ↦ ⟨by linarith, by subst h; norm_num⟩⟩
   exact ⟨⟨isOpen_Ioo, (continuous_neg.div_const 2).continuousOn,
     hloc ▸ singleton_subset_iff.mpr (by norm_num), hloc ▸ isCompact_singleton⟩, by norm_num, hloc⟩
+
 /-- Non-tautology witness: $0$ is not isolated for $\mathrm{id}$ on $(-1, 1)$. -/
 theorem not_isIsolatedFixedPtOn_id_Ioo : ¬ IsIsolatedFixedPtOn (id : ℝ → ℝ) (Ioo (-1 : ℝ) 1) 0 := by
   intro hiso; have hhalf := (mem_iterateFixedLocus 1 (id : ℝ → ℝ) (Ioo (-1 : ℝ) 1) (1 / 2)).mpr
     ⟨rfl, closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1) ▸ ⟨by norm_num, by norm_num⟩⟩
   rw [hiso.iterateFixedLocus_eq, mem_singleton_iff] at hhalf; norm_num at hhalf
+
 /-- Satisfiability witness: $0 \in (-1, 1)$ is isolated for $x \mapsto x + x^2$ on $(-1, 1)$. -/
 theorem isIsolatedFixedPtOn_add_sq_zero_Ioo :
     IsIsolatedFixedPtOn (fun x : ℝ ↦ x + x ^ 2) (Ioo (-1 : ℝ) 1) 0 := by
@@ -820,33 +926,41 @@ theorem isIsolatedFixedPtOn_add_sq_zero_Ioo :
     (by norm_num) (continuous_id.add (continuous_id.pow 2)).continuousOn hfix_cl, by norm_num,
     ext fun x ↦ by simpa [mem_iterateFixedLocus, iterate_one, IsFixedPt] using
       Set.ext_iff.mp hfix_cl x⟩
+
 /-- Satisfiability witness: $0 \in (-1, 1)$ is avoidable for $x \mapsto x + x^2$ on $(-1, 1)$. -/
 theorem isAvoidableFixedPtOn_add_sq_zero_Ioo :
     IsAvoidableFixedPtOn (fun x : ℝ ↦ x + x ^ 2) (Ioo (-1 : ℝ) 1) 0 :=
   isAvoidableFixedPt_add_sq_zero.isAvoidableFixedPtOn isIsolatedFixedPtOn_add_sq_zero_Ioo
+
 /-- Non-tautology witness: $0$ is not avoidable for $\mathrm{id}$ on $(-1, 1)$. -/
 theorem not_isAvoidableFixedPtOn_id_Ioo : ¬ IsAvoidableFixedPtOn (fun x ↦ x) (Ioo (-1 : ℝ) 1) 0 :=
   fun h ↦ not_isIsolatedFixedPtOn_id_Ioo h.isIsolatedFixedPtOn
+
 /-- Vanishing index witness: `fixedPointIndex (fun x ↦ x + x ^ 2) (Ioo (-1) 1) = 0`. -/
 theorem fixedPointIndex_add_sq_Ioo : fixedPointIndex (fun x : ℝ ↦ x + x ^ 2) (Ioo (-1 : ℝ) 1) = 0 :=
   isAvoidableFixedPtOn_add_sq_zero_Ioo.fixedPointIndex_eq_zero
+
 /-- Unperturbed non-avoiding witness: $0 \in \mathrm{Fix}(x \mapsto x + x^2) \cap (-1, 1)$. -/
 theorem zero_mem_fixedPoints_add_sq_inter_Ioo :
     (0 : ℝ) ∈ fixedPoints (fun x : ℝ ↦ x + x ^ 2) ∩ Ioo (-1 : ℝ) 1 :=
   ⟨by simp [IsFixedPt], by norm_num, by norm_num⟩
+
 private abbrev SeqZ := ℕ → ℤ
+
 @[instance_reducible] private def cocountZeroTop : TopologicalSpace SeqZ where
   IsOpen U := (0 : SeqZ) ∈ U → Uᶜ.Countable
   isOpen_univ _ := by simp
   isOpen_inter U V hU hV := fun ⟨h0U, h0V⟩ ↦ by rw [compl_inter]; exact (hU h0U).union (hV h0V)
   isOpen_sUnion S hS := fun ⟨U, hUS, h0U⟩ ↦
     (hS U hUS h0U).mono (compl_sUnion S ▸ sInter_subset_of_mem (mem_image_of_mem _ hUS))
+
 private lemma t2_cocountZeroTop : @T2Space SeqZ cocountZeroTop := by
   let _ : TopologicalSpace SeqZ := cocountZeroTop; refine ⟨fun x y hxy ↦ (em (x = 0)).elim ?_ ?_⟩
   · rintro rfl; exact ⟨{y}ᶜ, {y}, fun _ ↦ by simp, fun h0 ↦ False.elim (hxy h0),
       fun h : 0 ∈ ({y} : Set SeqZ) ↦ hxy h, rfl, disjoint_compl_left⟩
   · exact fun hx0 ↦ ⟨{x}, {x}ᶜ, fun h0 ↦ False.elim (hx0 h0.symm), fun _ ↦ by simp,
       rfl, hxy.symm, disjoint_compl_right⟩
+
 private lemma finite_of_isCompact_cocountZeroTop {K : Set SeqZ}
     (hK : @IsCompact SeqZ cocountZeroTop K) : K.Finite := by
   let _ : TopologicalSpace SeqZ := cocountZeroTop; by_contra hinf
@@ -862,6 +976,7 @@ private lemma finite_of_isCompact_cocountZeroTop {K : Set SeqZ}
   rcases mem_iUnion₂.mp (ht (g m).2.1) with ⟨_ | n, hit, hmem⟩
   · exact hmem ⟨m, rfl⟩
   · exact hm (g.injective (Subtype.ext hmem) ▸ hit)
+
 private lemma path_const_cocountZeroTop {γ : ℝ → SeqZ}
     (hγ : @ContinuousOn ℝ SeqZ _ cocountZeroTop γ (Icc 0 1)) : γ 0 = γ 1 := by
   let _ : TopologicalSpace SeqZ := cocountZeroTop; have _ : T2Space SeqZ := t2_cocountZeroTop
@@ -876,9 +991,12 @@ private lemma path_const_cocountZeroTop {γ : ℝ → SeqZ}
     (eq_empty_iff_forall_notMem.mpr fun _ ⟨_, ⟨_, h0⟩, ⟨_, _, hn⟩⟩ ↦ hn h0) with hIA | hIB
   · exact Ne.symm hne (hIA ⟨zero_le_one, le_rfl⟩).2
   · exact (hIB ⟨le_rfl, zero_le_one⟩).2.2 rfl
+
 private def cocountSet (f : SeqZ → SeqZ) (U : Set SeqZ) : Set SeqZ :=
   {x ∈ U | f x = x ∧ (x = 0 → {y : SeqZ | f y ≠ 0}.Countable)}
+
 private noncomputable def cocountIdx (f : SeqZ → SeqZ) (U : Set SeqZ) : ℤ := (cocountSet f U).ncard
+
 private lemma isFixedPointIndex_cocountIdx : @IsFixedPointIndex SeqZ cocountZeroTop cocountIdx := by
   let _ : TopologicalSpace SeqZ := cocountZeroTop; refine ⟨?_, ?_, ?_, ?_⟩
   · intro U c _ hc; have hset : cocountSet (fun _ ↦ c) U = {c} := ext fun x ↦
@@ -915,6 +1033,7 @@ private lemma isFixedPointIndex_cocountIdx : @IsFixedPointIndex SeqZ cocountZero
         rw [hiff 0 fun _ _ ↦ rfl, hiff 1 fun z hz ↦ (heqU z hz).symm]
       · simp [hxU]
     simp only [cocountIdx, hset]
+
 /-- Non-tautology space witness: a Hausdorff topology and `FixedPointIndexTheory` on `ℕ → ℤ`
 failing `HasHopfAvoidability`. -/
 theorem exists_not_hasHopfAvoidability :

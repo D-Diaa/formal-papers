@@ -52,6 +52,7 @@ private lemma derivWithin_neg_Icc {f : ℝ → ℝ} {p : ℝ} (hp : p ∈ Icc (0
 
 private lemma stripDerivP_neg (u : ℝ → ℝ → ℝ) (q : ℝ) {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
     stripDerivP (fun q' p' ↦ -u q' p') q p = -stripDerivP u q p := derivWithin_neg_Icc hp
+
 private lemma stripEllipticOp_snd {a₁₁ a₁₂ a₂₂ b₁ b₂ : ℝ → ℝ → ℝ} {g g' g'' : ℝ → ℝ}
     {q p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1)
     (hg' : ∀ p' ∈ Icc (0 : ℝ) 1, HasDerivWithinAt g (g' p') (Icc (0 : ℝ) 1) p')
@@ -70,6 +71,7 @@ private lemma stripEllipticOp_snd {a₁₁ a₁₂ a₂₂ b₁ b₂ : ℝ → �
     rw [stripDerivPP_apply, derivWithin_congr (fun _ hp' ↦ hP q _ hp') (hP q p hp)]
     exact hg''.derivWithin (uniqueDiffOn_Icc zero_lt_one p hp)
   rw [stripEllipticOp_apply, hQ q, hP q p hp, hQQ, hQP, hPP]; ring
+
 /-- Negation identity for `stripEllipticOp` at every point $p \in [0, 1]$. -/
 theorem stripEllipticOp_neg (a₁₁ a₁₂ a₂₂ b₁ b₂ u : ℝ → ℝ → ℝ) (q : ℝ) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) :
@@ -87,11 +89,13 @@ theorem stripEllipticOp_neg (a₁₁ a₁₂ a₂₂ b₁ b₂ u : ℝ → ℝ �
       (stripDerivP_neg u q hp), derivWithin_neg_Icc hp, ← stripDerivPP_apply]
   rw [stripEllipticOp_apply, stripEllipticOp_apply, hQ q, stripDerivP_neg u q hp, hQQ, hQP, hPP]
   ring
+
 /-- `stripEllipticOp` annihilates every constant function on the closed unit strip. -/
 theorem stripEllipticOp_const (a₁₁ a₁₂ a₂₂ b₁ b₂ : ℝ → ℝ → ℝ) (c q : ℝ) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) : stripEllipticOp a₁₁ a₁₂ a₂₂ b₁ b₂ (fun _ _ ↦ c) q p = 0 := by
   rw [stripEllipticOp_snd (g := fun _ ↦ c) (g' := fun _ ↦ 0) (g'' := fun _ ↦ 0) hp
     (fun p' _ ↦ hasDerivWithinAt_const p' _ c) (hasDerivWithinAt_const p _ 0)]; ring
+
 /-- Subtraction identity for `stripEllipticOp` on interior points for $C^2(\overline{S})$. -/
 theorem stripEllipticOp_sub {a₁₁ a₁₂ a₂₂ b₁ b₂ f g : ℝ → ℝ → ℝ}
     (hf : ContDiffOn ℝ 2 (Function.uncurry f) closedUnitStrip)
@@ -100,10 +104,12 @@ theorem stripEllipticOp_sub {a₁₁ a₁₂ a₂₂ b₁ b₂ f g : ℝ → ℝ
       stripEllipticOp a₁₁ a₁₂ a₂₂ b₁ b₂ f q p - stripEllipticOp a₁₁ a₁₂ a₂₂ b₁ b₂ g q p := by
   rw [show (fun q' p' ↦ f q' p' - g q' p') = fun q' p' ↦ f q' p' + (-1 : ℝ) * g q' p' by
     ext; ring, stripEllipticOp_add_smul (-1) hf hg hp]; ring
+
 private lemma stripEllipticOp_neg_le_zero {a₁₁ a₁₂ a₂₂ b₁ b₂ u : ℝ → ℝ → ℝ} {q p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) (h : 0 ≤ stripEllipticOp a₁₁ a₁₂ a₂₂ b₁ b₂ u q p) :
     stripEllipticOp a₁₁ a₁₂ a₂₂ b₁ b₂ (fun x y ↦ -u x y) q p ≤ 0 := by
   rw [stripEllipticOp_neg _ _ _ _ _ _ _ hp]; exact neg_nonpos.mpr h
+
 private lemma stripEllipticOp_sub_const {a₁₁ a₁₂ a₂₂ b₁ b₂ u : ℝ → ℝ → ℝ}
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) closedUnitStrip) (c q : ℝ) {p : ℝ}
     (hp : p ∈ Ioo (0 : ℝ) 1) :
@@ -133,6 +139,7 @@ theorem strip_rect_nonpos_of_elliptic_ge_zero
       stripEllipticOp_neg_le_zero (Ioo_subset_Icc_self hp') (hL _ hq' _ hp'))
     (fun _ h ↦ neg_nonneg.mpr (hbot _ h)) (fun _ h ↦ neg_nonneg.mpr (htop _ h))
     (fun _ h ↦ neg_nonneg.mpr (hleft _ h)) (fun _ h ↦ neg_nonneg.mpr (hright _ h)) hqm hpm
+
 /-- **Compact-rectangle minimum comparison** on $[q_1, q_2] \times [0, 1]$ against constant $c$. -/
 theorem strip_rect_ge_of_elliptic_le_zero {c : ℝ}
     (hL : ∀ q ∈ Ioo q₁ q₂, ∀ p ∈ Ioo (0 : ℝ) 1, stripEllipticOp a₁₁ a₁₂ a₂₂ b₁ b₂ u q p ≤ 0)
@@ -144,6 +151,7 @@ theorem strip_rect_ge_of_elliptic_le_zero {c : ℝ}
     (fun q' hq' _ hp' ↦ by rw [stripEllipticOp_sub_const hu c q' hp']; exact hL q' hq' _ hp')
     (fun _ h ↦ sub_nonneg.mpr (hbot _ h)) (fun _ h ↦ sub_nonneg.mpr (htop _ h))
     (fun _ h ↦ sub_nonneg.mpr (hleft _ h)) (fun _ h ↦ sub_nonneg.mpr (hright _ h)) hqm hpm
+
 /-- **Compact-rectangle maximum comparison** on $[q_1, q_2] \times [0, 1]$ against constant $c$. -/
 theorem strip_rect_le_of_elliptic_ge_zero {c : ℝ}
     (hL : ∀ q ∈ Ioo q₁ q₂, ∀ p ∈ Ioo (0 : ℝ) 1, 0 ≤ stripEllipticOp a₁₁ a₁₂ a₂₂ b₁ b₂ u q p)
@@ -175,6 +183,7 @@ theorem strip_nonpos_of_elliptic_ge_zero {M : ℝ}
     hlam hu.neg (fun _ _ h ↦ neg_le_neg (hbdd _ _ h)) hell ha_bdd hb
     (fun _ _ h ↦ stripEllipticOp_neg_le_zero (Ioo_subset_Icc_self h) (hL _ _ h))
     (fun _ ↦ neg_nonneg.mpr (hbot _)) (fun _ ↦ neg_nonneg.mpr (htop _)) hp
+
 /-- **Strong maximum principle** on $\overline{S}$: a nonpositive subsolution attaining $0$ at an
 interior point $(q_0, p_0) \in S$ vanishes identically on $\overline{S}$. -/
 theorem strip_strong_max_principle {q₀ p₀ : ℝ} (hp₀ : p₀ ∈ Ioo (0 : ℝ) 1)
@@ -203,6 +212,7 @@ theorem strip_hopf_top_max (hzero : u q₀ 1 = 0) : 0 < stripDerivP u q₀ 1 := 
     (fun _ hq' _ hp' ↦ stripEllipticOp_neg_le_zero (Ioo_subset_Icc_self hp') (hL _ hq' _ hp'))
     (fun _ hq' _ hp' ↦ neg_pos.mpr (hneg _ hq' _ hp')) (neg_eq_zero.mpr hzero)
   rw [stripDerivP_neg u q₀ (right_mem_Icc.mpr zero_le_one)] at h; linarith
+
 /-- **Hopf boundary-point lemma (maximum version) at $p = 0$**: $u_p(q_0, 0) < 0$. -/
 theorem strip_hopf_bot_max (hzero : u q₀ 0 = 0) : stripDerivP u q₀ 0 < 0 := by
   have h := strip_hopf_bot (u := fun x y ↦ -u x y) hq₀ hlam hu.neg hell htr hb
@@ -419,6 +429,7 @@ theorem substrip_quant_hopf_bot_pos : ∃ c : ℝ, 0 < c ∧ ∀ q : ℝ, c ≤ 
     (fun q' ↦ neg_le_neg (htop q'))
   exact ⟨c, hc, fun q ↦ by
     have hq := hle q; rw [stripDerivP_neg u q (left_mem_Icc.mpr zero_le_one)] at hq; linarith⟩
+
 /-- Infimum corollary of `substrip_quant_hopf_bot_pos`: $0 < \inf_{q \in \mathbb{R}} u_p(q, 0)$. -/
 theorem substrip_sInf_derivP_zero_pos : 0 < sInf (range fun q ↦ stripDerivP u q 0) := by
   obtain ⟨c, hc, hge⟩ :=
@@ -444,9 +455,11 @@ private lemma abs_sub_le_holder_of_le_exp {α : Type*} [PseudoMetricSpace α] {g
     · push Not at hd1
       exact ((abs_sub _ _).trans (by linarith : |g x| + |g y| ≤ (2 * δ) * 1)).trans
         (mul_le_mul_of_nonneg_left (Real.one_le_rpow hd1.le hγ'.le) (by linarith))
+
 private lemma abs_sub_tri {a b c δ : ℝ} (h1 : |a - b| ≤ δ) (h2 : |b - c| ≤ δ) :
     |a - c| ≤ 2 * δ := by
   rw [show a - c = (a - b) + (b - c) by ring]; exact (abs_add_le _ _).trans (by linarith)
+
 private lemma abs_sub_tri4 {a₁ a₂ b₁ b₂ c₁ c₂ B : ℝ}
     (h1 : |(a₁ - b₁) - (a₂ - b₂)| ≤ B) (h2 : |(b₁ - c₁) - (b₂ - c₂)| ≤ B) :
     |(a₁ - c₁) - (a₂ - c₂)| ≤ 2 * B := by
@@ -549,35 +562,44 @@ theorem IsStripTranslateLimit.trans {γ : ℝ} {u v w : ℝ → ℝ → ℝ}
 /-- Mutual (two-way) horizontal translate-limit equivalence on $C^{2,\gamma}(\overline{S})$. -/
 def IsMutualStripTranslateLimit (γ : ℝ) (u v : ℝ → ℝ → ℝ) : Prop :=
   IsStripTranslateLimit γ u v ∧ IsStripTranslateLimit γ v u
+
 /-- Definitional equality for `IsMutualStripTranslateLimit`. -/
 lemma isMutualStripTranslateLimit_def (γ : ℝ) (u v : ℝ → ℝ → ℝ) :
     IsMutualStripTranslateLimit γ u v =
       (IsStripTranslateLimit γ u v ∧ IsStripTranslateLimit γ v u) := rfl
+
 /-- Characterization of `IsMutualStripTranslateLimit` as a conjunction of one-way limits. -/
 @[simp, grind =] lemma isMutualStripTranslateLimit_iff (γ : ℝ) (u v : ℝ → ℝ → ℝ) :
     IsMutualStripTranslateLimit γ u v ↔
       IsStripTranslateLimit γ u v ∧ IsStripTranslateLimit γ v u := Iff.rfl
+
 /-- Reflexivity of `IsMutualStripTranslateLimit` on $C^{2,\gamma}(\overline{S})$. -/
 theorem IsMutualStripTranslateLimit.refl {γ : ℝ} {u : ℝ → ℝ → ℝ} (hu : MemStripC2Holder γ u) :
     IsMutualStripTranslateLimit γ u u :=
   ⟨isStripTranslateLimit_self hu, isStripTranslateLimit_self hu⟩
+
 /-- Symmetry of `IsMutualStripTranslateLimit`. -/
 theorem IsMutualStripTranslateLimit.symm {γ : ℝ} {u v : ℝ → ℝ → ℝ}
     (h : IsMutualStripTranslateLimit γ u v) : IsMutualStripTranslateLimit γ v u := ⟨h.2, h.1⟩
+
 /-- Commutativity equivalence for `IsMutualStripTranslateLimit`. -/
 theorem isMutualStripTranslateLimit_comm (γ : ℝ) (u v : ℝ → ℝ → ℝ) :
     IsMutualStripTranslateLimit γ u v ↔ IsMutualStripTranslateLimit γ v u := and_comm
+
 /-- Transitivity of `IsMutualStripTranslateLimit`. -/
 theorem IsMutualStripTranslateLimit.trans {γ : ℝ} {u v w : ℝ → ℝ → ℝ}
     (h1 : IsMutualStripTranslateLimit γ u v) (h2 : IsMutualStripTranslateLimit γ v w) :
     IsMutualStripTranslateLimit γ u w := ⟨h1.1.trans h2.1, h2.2.trans h1.2⟩
+
 /-- Positive witness: every $C^{2,\gamma}(\overline{S})$ function is mutually self-equivalent. -/
 theorem isMutualStripTranslateLimit_self {γ : ℝ} {u : ℝ → ℝ → ℝ} (hu : MemStripC2Holder γ u) :
     IsMutualStripTranslateLimit γ u u := IsMutualStripTranslateLimit.refl hu
+
 /-- Concrete positive witness: $(q, p) \mapsto p$ for every $\gamma \in (0, 1)$. -/
 theorem isMutualStripTranslateLimit_snd {γ : ℝ} (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
     IsMutualStripTranslateLimit γ (fun _ p ↦ p) (fun _ p ↦ p) :=
   IsMutualStripTranslateLimit.refl (memStripC2Holder_snd hγ₀ hγ₁)
+
 /-- Negative witness: no function $u$ is mutually translate-limit equivalent to $u + 1$. -/
 theorem not_isMutualStripTranslateLimit_add_one (γ : ℝ) (u : ℝ → ℝ → ℝ) :
     ¬ IsMutualStripTranslateLimit γ u (fun q p ↦ u q p + 1) :=

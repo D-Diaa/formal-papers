@@ -79,10 +79,15 @@ theorem zmod2Sign_boolToZMod2 (b : Bool) :
 section InternalHelpers
 
 private abbrev FlatIdx (S : ℕ) : Type := Σ j : Fin S, Fin (2 ^ j.1 + 1)
+
 private abbrev FlatVec (S : ℕ) : Type := FlatIdx S → ℝ
+
 private abbrev EqIdx (S : ℕ) : Type := Σ j : Fin S, Fin (2 ^ j.1)
+
 private abbrev BlockChoice (S : ℕ) : Type := ∀ j : Fin S, Fin (2 ^ j.1 + 1)
+
 private abbrev ParamIdx (S : ℕ) : Type := Fin S ⊕ (EqIdx S × BlockChoice S)
+
 private abbrev ParamSpace (S : ℕ) : Type := ParamIdx S → ℝ
 
 private noncomputable def finTwoPowEquivBool (n : ℕ) : Fin (2 ^ n) ≃ (Fin n → Bool) :=

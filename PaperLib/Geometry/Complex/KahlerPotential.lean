@@ -69,6 +69,7 @@ def ofFunctionₗ : C^∞⟮I, M; 𝓘(ℝ, F), F⟯ →ₗ[ℝ] SmoothForm I M 
 
 /-- Definitional equality for `SmoothForm.ofFunctionₗ`. -/
 theorem ofFunctionₗ_def (f : C^∞⟮I, M; 𝓘(ℝ, F), F⟯) : ofFunctionₗ f = ofFunction f := (rfl)
+
 /-- Evaluation of `SmoothForm.ofFunctionₗ` on a smooth function. -/
 @[simp, grind =]
 theorem ofFunctionₗ_apply (f : C^∞⟮I, M; 𝓘(ℝ, F), F⟯) : ofFunctionₗ f = ofFunction f := (rfl)
@@ -119,18 +120,22 @@ theorem Invariant.add (h₁ : σ₁.Invariant J) (h₂ : σ₂.Invariant J) : (�
   invariant_iff.mpr fun x v w ↦ by
     rw [SmoothBundleForm.eval₂_add, SmoothBundleForm.eval₂_add, invariant_iff.mp h₁ x v w,
       invariant_iff.mp h₂ x v w]
+
 /-- The negation of a `J`-invariant smooth two-form is `J`-invariant. -/
 theorem Invariant.neg (h : σ.Invariant J) : (-σ).Invariant J :=
   invariant_iff.mpr fun x v w ↦ by
     rw [SmoothBundleForm.eval₂_neg, SmoothBundleForm.eval₂_neg, invariant_iff.mp h x v w]
+
 /-- Real scalar multiples of a `J`-invariant smooth two-form are `J`-invariant. -/
 theorem Invariant.smul (c : ℝ) (h : σ.Invariant J) : (c • σ).Invariant J :=
   invariant_iff.mpr fun x v w ↦ by
     rw [SmoothForm.eval₂_smul, SmoothForm.eval₂_smul, invariant_iff.mp h x v w]
+
 /-- The sum of two smooth two-forms taming `J` tames `J`. -/
 theorem Tames.add (h₁ : σ₁.Tames J) (h₂ : σ₂.Tames J) : (σ₁ + σ₂).Tames J :=
   tames_iff.mpr fun x v hv ↦ by
     rw [SmoothBundleForm.eval₂_add]; exact add_pos (tames_iff.mp h₁ x v hv) (tames_iff.mp h₂ x v hv)
+
 /-- Positive scalar multiples of a smooth two-form taming `J` tame `J`. -/
 theorem Tames.smul_of_pos {c : ℝ} (hc : 0 < c) (h : σ.Tames J) : (c • σ).Tames J :=
   tames_iff.mpr fun x v hv ↦ by
@@ -150,6 +155,7 @@ theorem Tames.convex_combination {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hst 
 /-- The sum of two `J`-compatible smooth two-forms is `J`-compatible. -/
 theorem Compatible.add (h₁ : σ₁.Compatible J) (h₂ : σ₂.Compatible J) :
     (σ₁ + σ₂).Compatible J := ⟨h₁.invariant.add h₂.invariant, h₁.tames.add h₂.tames⟩
+
 /-- Positive scalar multiples of a `J`-compatible smooth two-form are `J`-compatible. -/
 theorem Compatible.smul_of_pos {c : ℝ} (hc : 0 < c) (h : σ.Compatible J) :
     (c • σ).Compatible J := ⟨h.invariant.smul c, h.tames.smul_of_pos hc⟩
@@ -177,6 +183,7 @@ variable {E} {σ σ₁ σ₂ : SmoothTwoForm 𝓘(ℝ, E) M}
 theorem isKahler_def (σ : SmoothTwoForm 𝓘(ℝ, E) M) :
     σ.IsKahler E ↔
       σ.IsClosed ∧ σ.Compatible (SmoothAlmostComplexStructure.ofComplexManifold E M) := Iff.rfl
+
 /-- Unfolding characterization of `SmoothTwoForm.IsKahler`. -/
 @[simp, grind =] theorem isKahler_iff :
     σ.IsKahler E ↔
@@ -184,27 +191,34 @@ theorem isKahler_def (σ : SmoothTwoForm 𝓘(ℝ, E) M) :
 
 /-- Every Kähler form on `M` is `d`-closed. -/
 theorem IsKahler.isClosed (hσ : σ.IsKahler E) : σ.IsClosed := hσ.1
+
 /-- Every Kähler form on `M` is compatible with `ofComplexManifold E M`. -/
 theorem IsKahler.compatible (hσ : σ.IsKahler E) :
     σ.Compatible (SmoothAlmostComplexStructure.ofComplexManifold E M) := hσ.2
+
 /-- Every Kähler form on `M` is invariant under `ofComplexManifold E M`. -/
 theorem IsKahler.invariant (hσ : σ.IsKahler E) :
     σ.Invariant (SmoothAlmostComplexStructure.ofComplexManifold E M) := hσ.2.invariant
+
 /-- Every Kähler form on `M` tames `ofComplexManifold E M`. -/
 theorem IsKahler.tames (hσ : σ.IsKahler E) :
     σ.Tames (SmoothAlmostComplexStructure.ofComplexManifold E M) := hσ.2.tames
+
 /-- Every Kähler form on `M` is nondegenerate. -/
 theorem IsKahler.isNondegenerate (hσ : σ.IsKahler E) : σ.IsNondegenerate := hσ.2.isNondegenerate
 
 /-- Every Kähler form on `M` is a symplectic form on the underlying real smooth manifold. -/
 theorem IsKahler.isSymplectic (hσ : σ.IsKahler E) : σ.IsSymplectic :=
   ⟨hσ.isClosed, hσ.isNondegenerate⟩
+
 /-- The sum of two Kähler forms on `M` is a Kähler form. -/
 theorem IsKahler.add (h₁ : σ₁.IsKahler E) (h₂ : σ₂.IsKahler E) : (σ₁ + σ₂).IsKahler E :=
   ⟨h₁.isClosed.add h₂.isClosed, h₁.compatible.add h₂.compatible⟩
+
 /-- Positive scalar multiples of a Kähler form are Kähler forms. -/
 theorem IsKahler.smul_of_pos {c : ℝ} (hc : 0 < c) (hσ : σ.IsKahler E) : (c • σ).IsKahler E :=
   ⟨hσ.isClosed.smul c, hσ.compatible.smul_of_pos hc⟩
+
 /-- Scaling by a positive real number preserves and reflects the Kähler condition. -/
 theorem isKahler_smul_iff_of_pos {c : ℝ} (hc : 0 < c) : (c • σ).IsKahler E ↔ σ.IsKahler E :=
   ⟨fun h ↦ by simpa only [inv_smul_smul₀ hc.ne'] using h.smul_of_pos (inv_pos.mpr hc),
@@ -309,9 +323,11 @@ variable {E}
 theorem realHalfDC_def (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) :
     realHalfDC E φ = (2⁻¹ : ℝ) • SmoothForm.mapCoeff Complex.reCLM ((ofComplexManifold E M).dC
       (SmoothForm.mapCoeff Complex.ofRealCLM (SmoothForm.ofFunction φ))) := by rw [realHalfDC]; rfl
+
 /-- Definitional formula for `TauCeti.realIDelDelBar`. -/
 theorem realIDelDelBar_def (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) :
     realIDelDelBar E φ = mextDerivₗ 𝓘(ℝ, E) 1 (realHalfDC E φ) := (rfl)
+
 /-- Underlying rough form of `realIDelDelBar E φ` equals `mextDeriv (realHalfDC E φ).1`. -/
 @[simp] theorem coe_realIDelDelBar (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) :
     (realIDelDelBar E φ).1 = mextDeriv (realHalfDC E φ).1 := by
@@ -384,9 +400,11 @@ theorem mapCoeff_ofReal_realIDelDelBar (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, 
 theorem realIDelDelBar_mem_exactForms (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) :
     realIDelDelBar E φ ∈ exactForms 𝓘(ℝ, E) M 2 := by
   rw [exactForms_succ, LinearMap.mem_range]; exact ⟨realHalfDC E φ, rfl⟩
+
 /-- For every smooth real function `φ`, `realIDelDelBar E φ` is `d`-closed. -/
 theorem isClosed_realIDelDelBar (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) :
     (realIDelDelBar E φ).IsClosed := SmoothForm.isClosed_mextDerivₗ (realHalfDC E φ)
+
 /-- For every smooth real function `φ`, `realIDelDelBar E φ` is `J_M`-invariant. -/
 theorem invariant_realIDelDelBar (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) :
     (realIDelDelBar E φ).Invariant (ofComplexManifold E M) := by
@@ -400,6 +418,7 @@ theorem invariant_realIDelDelBar (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), 
   have hv : v = ![v 0] := funext fun i ↦ by fin_cases i; rfl
   have hconst : ⇑(ContMDiffMap.const c : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) = fun _ : M ↦ c := (rfl)
   rw [hv, realHalfDC_apply, hconst]; simp [mvfderiv, mfderiv_const]
+
 /-- The real $i\partial\bar{\partial}$-form of any constant real function vanishes. -/
 @[simp, grind =] theorem realIDelDelBar_const (c : ℝ) :
     realIDelDelBar E (ContMDiffMap.const c : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) = 0 := by
@@ -421,25 +440,30 @@ def perturbedForm (σ : SmoothTwoForm 𝓘(ℝ, E) M) (φ : C^∞⟮𝓘(ℝ, E)
 /-- Definitional formula for `SmoothTwoForm.perturbedForm`. -/
 theorem perturbedForm_def (σ : SmoothTwoForm 𝓘(ℝ, E) M) (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) :
     σ.perturbedForm φ = σ + realIDelDelBar E φ := (rfl)
+
 /-- Pointwise bilinear evaluation of `SmoothTwoForm.perturbedForm`. -/
 @[grind =]
 theorem perturbedForm_eval₂ (σ : SmoothTwoForm 𝓘(ℝ, E) M) (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯)
     (x : M) (v w : TangentSpace 𝓘(ℝ, E) x) :
     (σ.perturbedForm φ).eval₂ x v w = σ.eval₂ x v w + (realIDelDelBar E φ).eval₂ x v w := by
   rw [perturbedForm_def, SmoothBundleForm.eval₂_add]
+
 /-- Perturbing a smooth two-form by the zero potential leaves it unchanged. -/
 @[simp, grind =]
 theorem perturbedForm_zero (σ : SmoothTwoForm 𝓘(ℝ, E) M) : σ.perturbedForm 0 = σ := by
   rw [perturbedForm_def, map_zero, add_zero]
+
 /-- Difference `σ.perturbedForm φ - σ` equals `realIDelDelBar E φ`. -/
 @[simp]
 theorem perturbedForm_sub_self (σ : SmoothTwoForm 𝓘(ℝ, E) M) (φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) :
     σ.perturbedForm φ - σ = realIDelDelBar E φ := by
   rw [perturbedForm_def]; exact add_sub_cancel_left σ (realIDelDelBar E φ)
+
 /-- Successive potential perturbations compose additively: `σ_{φ + ψ} = (σ_φ)_ψ`. -/
 theorem perturbedForm_add (σ : SmoothTwoForm 𝓘(ℝ, E) M) (φ ψ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) :
     σ.perturbedForm (φ + ψ) = (σ.perturbedForm φ).perturbedForm ψ := by
   rw [perturbedForm_def, perturbedForm_def, perturbedForm_def, map_add, add_assoc]
+
 /-- Perturbing a smooth two-form by a constant potential leaves it unchanged. -/
 @[simp, grind =]
 theorem perturbedForm_const (σ : SmoothTwoForm 𝓘(ℝ, E) M) (c : ℝ) :
@@ -478,6 +502,7 @@ def kahlerPotentials (σ : SmoothTwoForm 𝓘(ℝ, E) M) : Set C^∞⟮𝓘(ℝ,
 theorem kahlerPotentials_def (σ : SmoothTwoForm 𝓘(ℝ, E) M) :
     σ.kahlerPotentials =
       {φ | (σ.perturbedForm φ).Tames (SmoothAlmostComplexStructure.ofComplexManifold E M)} := (rfl)
+
 /-- Membership characterization for `SmoothTwoForm.kahlerPotentials`. -/
 @[simp, grind =] theorem mem_kahlerPotentials_iff {σ : SmoothTwoForm 𝓘(ℝ, E) M}
     {φ : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯} :
@@ -532,6 +557,7 @@ theorem add_const_mem_kahlerPotentials_iff {σ : SmoothTwoForm 𝓘(ℝ, E) M}
 theorem IsKahler.const_mem_kahlerPotentials {σ : SmoothTwoForm 𝓘(ℝ, E) M} (hσ : σ.IsKahler E)
     (c : ℝ) : ContMDiffMap.const c ∈ σ.kahlerPotentials := by
   rw [mem_kahlerPotentials_iff, perturbedForm_const]; exact hσ.tames
+
 /-- For a Kähler form `σ`, the zero function belongs to `σ.kahlerPotentials`. -/
 theorem IsKahler.zero_mem_kahlerPotentials {σ : SmoothTwoForm 𝓘(ℝ, E) M} (hσ : σ.IsKahler E) :
     (0 : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) ∈ σ.kahlerPotentials := by
@@ -837,6 +863,7 @@ def complexPlaneKahlerForm : SmoothTwoForm 𝓘(ℝ, ℂ) ℂ :=
 theorem complexPlaneKahlerForm_def :
     complexPlaneKahlerForm = SmoothTwoForm.const
       (Complex.reCLM.smulRight Complex.imCLM - Complex.imCLM.smulRight Complex.reCLM) := (rfl)
+
 /-- Pointwise bilinear evaluation of `TauCeti.complexPlaneKahlerForm`. -/
 theorem complexPlaneKahlerForm_eval₂ (z : ℂ) (v w : TangentSpace 𝓘(ℝ, ℂ) z) :
     complexPlaneKahlerForm.eval₂ z v w =
@@ -898,6 +925,7 @@ theorem complexPlaneNegNormSq_def :
     complexPlaneNegNormSq = ⟨fun z ↦ -(z.re * z.re + z.im * z.im),
       ((Complex.reCLM.contDiff.mul Complex.reCLM.contDiff).add
         (Complex.imCLM.contDiff.mul Complex.imCLM.contDiff)).neg.contMDiff⟩ := (rfl)
+
 /-- Pointwise evaluation of `TauCeti.complexPlaneNegNormSq`. -/
 @[simp, grind =]
 theorem complexPlaneNegNormSq_apply (z : ℂ) :

@@ -211,16 +211,22 @@ instance instIntCast : IntCast (NicholsHopf R m) :=
 
 @[simp, grind =] theorem zero_coeff (p : Bool × Finset (Fin m)) :
     (0 : NicholsHopf R m).coeff p = 0 := rfl
+
 @[simp, grind =] theorem one_coeff (p : Bool × Finset (Fin m)) :
     (1 : NicholsHopf R m).coeff p = if p = (false, ∅) then 1 else 0 := rfl
+
 @[simp, grind =] theorem add_coeff (u v : NicholsHopf R m) (p : Bool × Finset (Fin m)) :
     (u + v).coeff p = u.coeff p + v.coeff p := rfl
+
 @[simp, grind =] theorem neg_coeff (u : NicholsHopf R m) (p : Bool × Finset (Fin m)) :
     (-u).coeff p = -u.coeff p := rfl
+
 @[simp, grind =] theorem sub_coeff (u v : NicholsHopf R m) (p : Bool × Finset (Fin m)) :
     (u - v).coeff p = u.coeff p - v.coeff p := rfl
+
 @[simp, grind =] theorem natCast_coeff (n : ℕ) (p : Bool × Finset (Fin m)) :
     (n : NicholsHopf R m).coeff p = if p = (false, ∅) then (n : R) else 0 := rfl
+
 @[simp, grind =] theorem intCast_coeff (z : ℤ) (p : Bool × Finset (Fin m)) :
     (z : NicholsHopf R m).coeff p = if p = (false, ∅) then (z : R) else 0 := rfl
 
@@ -288,8 +294,10 @@ def coordEquiv : NicholsHopf R m ≃ₗ[R] (Bool × Finset (Fin m) → R) where
   right_inv _ := rfl
 
 theorem coordEquiv_def (u : NicholsHopf R m) : coordEquiv u = u.coeff := rfl
+
 @[simp, grind =] theorem coordEquiv_apply (u : NicholsHopf R m) (p : Bool × Finset (Fin m)) :
     coordEquiv u p = u.coeff p := rfl
+
 @[simp, grind =] theorem coordEquiv_symm_apply (f : Bool × Finset (Fin m) → R) :
     (coordEquiv.symm f : NicholsHopf R m) = ⟨f⟩ := rfl
 
@@ -531,32 +539,44 @@ def x (i : Fin m) : NicholsHopf R m := basisElem false {i}
 def gx (i : Fin m) : NicholsHopf R m := basisElem true {i}
 
 theorem g_def : (g : NicholsHopf R m) = basisElem true ∅ := rfl
+
 theorem x_def (i : Fin m) : (x i : NicholsHopf R m) = basisElem false {i} := rfl
+
 theorem gx_def (i : Fin m) : (gx i : NicholsHopf R m) = basisElem true {i} := rfl
 
 @[simp, grind =] theorem g_coeff (p : Bool × Finset (Fin m)) :
     (g : NicholsHopf R m).coeff p = if p = (true, ∅) then 1 else 0 := rfl
+
 @[simp, grind =] theorem x_coeff (i : Fin m) (p : Bool × Finset (Fin m)) :
     (x i : NicholsHopf R m).coeff p = if p = (false, {i}) then 1 else 0 := rfl
+
 @[simp, grind =] theorem gx_coeff (i : Fin m) (p : Bool × Finset (Fin m)) :
     (gx i : NicholsHopf R m).coeff p = if p = (true, {i}) then 1 else 0 := rfl
 
 @[simp, grind =] theorem g_mul_g : (g : NicholsHopf R m) * g = 1 := by
   rw [g_def, basisElem_mul_basisElem]; simp
+
 @[simp, grind =] theorem x_mul_x (i : Fin m) : (x i : NicholsHopf R m) * x i = 0 := by
   rw [x_def, basisElem_mul_basisElem]; simp
+
 @[simp, grind =] theorem g_mul_x (i : Fin m) : (g : NicholsHopf R m) * x i = gx i := by
   rw [g_def, x_def, gx_def, basisElem_mul_basisElem]; simp
+
 @[simp, grind =] theorem x_mul_g (i : Fin m) : (x i : NicholsHopf R m) * g = -(gx i) := by
   rw [x_def, g_def, gx_def, basisElem_mul_basisElem]; simp
+
 @[simp, grind =] theorem g_mul_gx (i : Fin m) : (g : NicholsHopf R m) * gx i = x i := by
   rw [g_def, gx_def, x_def, basisElem_mul_basisElem]; simp
+
 @[simp, grind =] theorem gx_mul_g (i : Fin m) : (gx i : NicholsHopf R m) * g = -(x i) := by
   rw [gx_def, g_def, x_def, basisElem_mul_basisElem]; simp
+
 @[simp, grind =] theorem x_mul_gx_self (i : Fin m) : (x i : NicholsHopf R m) * gx i = 0 := by
   rw [x_def, gx_def, basisElem_mul_basisElem]; simp
+
 @[simp, grind =] theorem gx_mul_x_self (i : Fin m) : (gx i : NicholsHopf R m) * x i = 0 := by
   rw [gx_def, x_def, basisElem_mul_basisElem]; simp
+
 @[simp, grind =] theorem gx_mul_gx_self (i : Fin m) : (gx i : NicholsHopf R m) * gx i = 0 := by
   rw [gx_def, basisElem_mul_basisElem]; simp
 
@@ -885,17 +905,22 @@ def counitAlgHom : NicholsHopf R m →ₐ[R] R :=
 
 @[simp, grind =] theorem comulAlgHom_g :
     comulAlgHom (g : NicholsHopf R m) = g ⊗ₜ[R] g := liftAlgHom_g _ _ _ _ _ _
+
 @[simp, grind =] theorem comulAlgHom_x (i : Fin m) :
     comulAlgHom (x i : NicholsHopf R m) = g ⊗ₜ[R] x i + x i ⊗ₜ[R] 1 := liftAlgHom_x _ _ _ _ _ _ i
+
 @[simp, grind =] theorem comulAlgHom_gx (i : Fin m) :
     comulAlgHom (gx i : NicholsHopf R m) = 1 ⊗ₜ[R] gx i + gx i ⊗ₜ[R] g := by
   rw [← g_mul_x, map_mul, comulAlgHom_g, comulAlgHom_x, mul_add,
     Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.tmul_mul_tmul,
     g_mul_g, g_mul_x, mul_one]
+
 @[simp, grind =] theorem counitAlgHom_g : counitAlgHom (g : NicholsHopf R m) = 1 :=
   liftAlgHom_g _ _ _ _ _ _
+
 @[simp, grind =] theorem counitAlgHom_x (i : Fin m) : counitAlgHom (x i : NicholsHopf R m) = 0 :=
   liftAlgHom_x _ _ _ _ _ _ i
+
 @[simp, grind =] theorem counitAlgHom_gx (i : Fin m) :
     counitAlgHom (gx i : NicholsHopf R m) = 0 := by
   rw [← g_mul_x, map_mul, counitAlgHom_g, counitAlgHom_x, mul_zero]
@@ -912,14 +937,19 @@ noncomputable instance instBialgebra : Bialgebra R (NicholsHopf R m) :=
 
 @[simp, grind =] theorem comul_g : comul (R := R) (g : NicholsHopf R m) = g ⊗ₜ[R] g :=
   comulAlgHom_g (R := R) (m := m)
+
 @[simp, grind =] theorem comul_x (i : Fin m) :
     comul (R := R) (x i : NicholsHopf R m) = g ⊗ₜ[R] x i + x i ⊗ₜ[R] 1 := comulAlgHom_x i
+
 @[simp, grind =] theorem comul_gx (i : Fin m) :
     comul (R := R) (gx i : NicholsHopf R m) = 1 ⊗ₜ[R] gx i + gx i ⊗ₜ[R] g := comulAlgHom_gx i
+
 @[simp, grind =] theorem counit_g : counit (R := R) (g : NicholsHopf R m) = 1 :=
   counitAlgHom_g (R := R) (m := m)
+
 @[simp, grind =] theorem counit_x (i : Fin m) : counit (R := R) (x i : NicholsHopf R m) = 0 :=
   counitAlgHom_x i
+
 @[simp, grind =] theorem counit_gx (i : Fin m) : counit (R := R) (gx i : NicholsHopf R m) = 0 :=
   counitAlgHom_gx i
 
@@ -1064,11 +1094,14 @@ theorem antipodeLinearMap_mul (u v : NicholsHopf R m) :
 
 @[simp, grind =] theorem antipodeLinearMap_one : antipodeLinearMap (1 : NicholsHopf R m) = 1 := by
   simp [antipodeLinearMap_def]
+
 @[simp, grind =] theorem antipodeLinearMap_g : antipodeLinearMap (g : NicholsHopf R m) = g := by
   simp [antipodeLinearMap_def, antipodeOpAlgHom]
+
 @[simp, grind =] theorem antipodeLinearMap_x (i : Fin m) :
     antipodeLinearMap (x i : NicholsHopf R m) = -(gx i) := by
   simp [antipodeLinearMap_def, antipodeOpAlgHom]
+
 @[simp, grind =] theorem antipodeLinearMap_gx (i : Fin m) :
     antipodeLinearMap (gx i : NicholsHopf R m) = x i := by
   rw [← g_mul_x, antipodeLinearMap_mul, antipodeLinearMap_x, antipodeLinearMap_g,
@@ -1156,8 +1189,10 @@ noncomputable instance instHopfAlgebra : HopfAlgebra R (NicholsHopf R m) where
 
 @[simp, grind =] theorem antipode_g : HopfAlgebra.antipode R (g : NicholsHopf R m) = g :=
   antipodeLinearMap_g
+
 @[simp, grind =] theorem antipode_x (i : Fin m) :
     HopfAlgebra.antipode R (x i : NicholsHopf R m) = -(gx i) := antipodeLinearMap_x i
+
 @[simp, grind =] theorem antipode_gx (i : Fin m) :
     HopfAlgebra.antipode R (gx i : NicholsHopf R m) = x i := antipodeLinearMap_gx i
 

@@ -177,27 +177,34 @@ private lemma primrec_rawEquiv_toFun : Primrec RawPiecewiseInterp.equivProd :=
 /-- `RawPiecewiseInterp.numPieces` is primitive recursive. -/
 theorem RawPiecewiseInterp.primrec_numPieces : Primrec RawPiecewiseInterp.numPieces :=
   Primrec.fst.comp (Primrec.fst.comp primrec_rawEquiv_toFun)
+
 /-- `RawPiecewiseInterp.dimList` is primitive recursive. -/
 theorem RawPiecewiseInterp.primrec_dimList : Primrec RawPiecewiseInterp.dimList :=
   Primrec.fst.comp (Primrec.snd.comp (Primrec.fst.comp primrec_rawEquiv_toFun))
+
 /-- `RawPiecewiseInterp.paramDim` is primitive recursive. -/
 theorem RawPiecewiseInterp.primrec_paramDim : Primrec RawPiecewiseInterp.paramDim :=
   Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.fst.comp primrec_rawEquiv_toFun)))
+
 /-- `RawPiecewiseInterp.paramCode` is primitive recursive. -/
 theorem RawPiecewiseInterp.primrec_paramCode : Primrec RawPiecewiseInterp.paramCode :=
   Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp
     (Primrec.fst.comp primrec_rawEquiv_toFun))))
+
 /-- `RawPiecewiseInterp.domCodes` is primitive recursive. -/
 theorem RawPiecewiseInterp.primrec_domCodes : Primrec RawPiecewiseInterp.domCodes :=
   Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp
     (Primrec.fst.comp primrec_rawEquiv_toFun)))))
+
 /-- `RawPiecewiseInterp.eqTable` is primitive recursive. -/
 theorem RawPiecewiseInterp.primrec_eqTable : Primrec RawPiecewiseInterp.eqTable :=
   Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp
     (Primrec.fst.comp primrec_rawEquiv_toFun)))))
+
 /-- `RawPiecewiseInterp.funEntries` is primitive recursive. -/
 theorem RawPiecewiseInterp.primrec_funEntries : Primrec RawPiecewiseInterp.funEntries :=
   Primrec.fst.comp (Primrec.snd.comp primrec_rawEquiv_toFun)
+
 /-- `RawPiecewiseInterp.relEntries` is primitive recursive. -/
 theorem RawPiecewiseInterp.primrec_relEntries : Primrec RawPiecewiseInterp.relEntries :=
   Primrec.snd.comp (Primrec.snd.comp primrec_rawEquiv_toFun)
@@ -361,14 +368,18 @@ private lemma primrec_hasRelEntry {α : Type*} [Primcodable α]
       (Primrec.snd.comp Primrec.snd)).to₂
 
 private def pParamVars (r : RawPiecewiseInterp) (e : ℕ) : Bool := pFin r.paramDim e
+
 private def pDomVars (a : RawPiecewiseInterp × ℕ) (e : ℕ) : Bool :=
   pSum (pFin a.1.paramDim) (pFin (a.1.dimList.getD a.2 0)) e
+
 private def pEqVars (a : RawPiecewiseInterp × ℕ × ℕ) (e : ℕ) : Bool :=
   pSum (pFin a.1.paramDim)
     (pSum (pFin (a.1.dimList.getD a.2.1 0)) (pFin (a.1.dimList.getD a.2.2 0))) e
+
 private def pFunVars (a : RawPiecewiseInterp × List ℕ × ℕ) (e : ℕ) : Bool :=
   pSum (pFin a.1.paramDim)
     (pSum (pSigma (a.2.1.map fun p ↦ a.1.dimList.getD p 0)) (pFin (a.1.dimList.getD a.2.2 0))) e
+
 private def pRelVars (a : RawPiecewiseInterp × List ℕ) (e : ℕ) : Bool :=
   pSum (pFin a.1.paramDim) (pSigma (a.2.map fun p ↦ a.1.dimList.getD p 0)) e
 

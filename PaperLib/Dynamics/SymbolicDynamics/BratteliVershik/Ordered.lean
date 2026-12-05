@@ -624,14 +624,19 @@ theorem mem_genericPaths_iff {ξ : EdgeOrdering B} {x : B.PathSpace} :
 
 @[simp] theorem op_minPaths (ξ : EdgeOrdering B) : ξ.op.minPaths = ξ.maxPaths := by
   ext; simp [mem_minPaths_iff, mem_maxPaths_iff]
+
 @[simp] theorem op_maxPaths (ξ : EdgeOrdering B) : ξ.op.maxPaths = ξ.minPaths := by
   ext; simp [mem_maxPaths_iff, mem_minPaths_iff]
+
 @[simp] theorem op_evMinPaths (ξ : EdgeOrdering B) : ξ.op.evMinPaths = ξ.evMaxPaths := by
   ext; simp [mem_evMinPaths_iff, mem_evMaxPaths_iff]
+
 @[simp] theorem op_evMaxPaths (ξ : EdgeOrdering B) : ξ.op.evMaxPaths = ξ.evMinPaths := by
   ext; simp [mem_evMaxPaths_iff, mem_evMinPaths_iff]
+
 @[simp] theorem op_exceptionalMinMax (ξ : EdgeOrdering B) :
     ξ.op.exceptionalMinMax = ξ.exceptionalMinMax := by ext; simp [or_comm]
+
 @[simp] theorem op_genericPaths (ξ : EdgeOrdering B) : ξ.op.genericPaths = ξ.genericPaths := by
   ext; simp
 

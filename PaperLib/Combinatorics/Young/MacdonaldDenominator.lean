@@ -167,27 +167,38 @@ open PowerSeries (coeff C X)
 open Equiv (Perm swap)
 
 private abbrev LaurentRing (t : ℕ) := AddMonoidAlgebra ℂ (Fin t → ℤ)
+
 private noncomputable def zMon {t : ℕ} (a : Fin t → ℤ) : LaurentRing t :=
   AddMonoidAlgebra.single a (1 : ℂ)
+
 private noncomputable def zVar {t : ℕ} (s : Fin t) : LaurentRing t := zMon (Pi.single s 1)
+
 private noncomputable def zRatio {t : ℕ} (s u : Fin t) : LaurentRing t :=
   zMon (Pi.single s 1 - Pi.single u 1)
+
 private theorem zMon_mul {t : ℕ} (a b : Fin t → ℤ) : zMon a * zMon b = zMon (a + b) := by
   simp [zMon]
+
 private theorem zRatio_mul_zVar {t : ℕ} (s u : Fin t) : zRatio s u * zVar u = zVar s := by
   rw [zRatio, zVar, zVar, zMon_mul]; congr 1; ext v; simp
+
 private noncomputable def vandL (t : ℕ) : LaurentRing t :=
   ∏ s : Fin t, ∏ u ∈ Ioi s, (zVar u - zVar s)
+
 private noncomputable def macFac (t k : ℕ) : (LaurentRing t)⟦X⟧ :=
   (1 - (X : (LaurentRing t)⟦X⟧) ^ k) ^ (t - 1) *
     ∏ s : Fin t, ∏ u ∈ univ.erase s, (1 - C (zRatio s u) * (X : (LaurentRing t)⟦X⟧) ^ k)
+
 private noncomputable def macPProd (t N : ℕ) : (LaurentRing t)⟦X⟧ :=
   C (vandL t) * ∏ k ∈ Icc 1 N, macFac t k
+
 private noncomputable def macProd (t : ℕ) : (LaurentRing t)⟦X⟧ :=
   PowerSeries.mk fun n ↦ coeff n (macPProd t n)
+
 private theorem ps_X_pow_dvd_mul_sub_one {R : Type*} [CommRing R] {m : ℕ} {a b : R⟦X⟧}
     (ha : (X : R⟦X⟧) ^ m ∣ a - 1) (hb : (X : R⟦X⟧) ^ m ∣ b - 1) : (X : R⟦X⟧) ^ m ∣ a * b - 1 := by
   rw [show a * b - 1 = (a - 1) * b + (b - 1) by ring]; exact dvd_add (dvd_mul_of_dvd_left ha b) hb
+
 private theorem ps_X_pow_dvd_prod_sub_one {R : Type*} [CommRing R] {ι : Type*} {m : ℕ}
     (S : Finset ι) (f : ι → R⟦X⟧) (hf : ∀ i ∈ S, (X : R⟦X⟧) ^ m ∣ f i - 1) :
     (X : R⟦X⟧) ^ m ∣ (∏ i ∈ S, f i) - 1 := by
@@ -197,6 +208,7 @@ private theorem ps_X_pow_dvd_prod_sub_one {R : Type*} [CommRing R] {ι : Type*} 
   | insert a s ha ih =>
     rw [prod_insert ha]; exact ps_X_pow_dvd_mul_sub_one (hf a (mem_insert_self a s))
       (ih fun i hi ↦ hf i (mem_insert_of_mem hi))
+
 private theorem X_pow_dvd_macFac_sub_one (t : ℕ) {n k : ℕ} (hk : n + 1 ≤ k) :
     (X : (LaurentRing t)⟦X⟧) ^ (n + 1) ∣ macFac t k - 1 := by
   have hdvd : ∀ a : LaurentRing t,
@@ -208,6 +220,7 @@ private theorem X_pow_dvd_macFac_sub_one (t : ℕ) {n k : ℕ} (hk : n + 1 ≤ k
     | succ r ih => rw [pow_succ]; exact ps_X_pow_dvd_mul_sub_one ih (by simpa using hdvd 1)
   exact ps_X_pow_dvd_mul_sub_one (hpow (t - 1)) (ps_X_pow_dvd_prod_sub_one univ _ fun s _ ↦
     ps_X_pow_dvd_prod_sub_one (univ.erase s) _ fun u _ ↦ hdvd (zRatio s u))
+
 private theorem coeff_macProd_eq (t : ℕ) {n N : ℕ} (hN : n ≤ N) :
     coeff n (macProd t) = coeff n (macPProd t N) := by
   rw [macProd, PowerSeries.coeff_mk, macPProd, macPProd, PowerSeries.coeff_C_mul,
@@ -215,24 +228,31 @@ private theorem coeff_macProd_eq (t : ℕ) {n N : ℕ} (hN : n ≤ N) :
   refine PowerSeries.coeff_prod_eq_coeff_prod_of_X_pow_dvd_sub_one (Icc_subset_Icc_right hN)
     fun k hk ↦ X_pow_dvd_macFac_sub_one t ?_
   rw [mem_sdiff, mem_Icc, mem_Icc] at hk; omega
+
 private theorem X_pow_dvd_macProd_sub (t : ℕ) {n N : ℕ} (hN : n ≤ N) :
     (X : (LaurentRing t)⟦X⟧) ^ (n + 1) ∣ macProd t - macPProd t N := by
   rw [PowerSeries.X_pow_dvd_iff]; intro k hk
   rw [map_sub, coeff_macProd_eq t (by omega : k ≤ N), sub_self]
+
 private noncomputable def macCoeff (t n : ℕ) (a : Fin t → ℤ) : ℂ := (coeff n (macProd t)).coeff a
+
 private theorem laurent_sum_coeff {t : ℕ} {ι : Type*} (S : Finset ι)
     (f : ι → LaurentRing t) (a : Fin t → ℤ) : (∑ i ∈ S, f i).coeff a = ∑ i ∈ S, (f i).coeff a := by
   simp
+
 private noncomputable def permEquiv {t : ℕ} (σ : Perm (Fin t)) :
     LaurentRing t ≃ₐ[ℂ] LaurentRing t :=
   AddMonoidAlgebra.domCongr ℂ ℂ
     { toFun := fun a ↦ a ∘ σ.symm, invFun := fun a ↦ a ∘ σ,
       left_inv := fun a ↦ by ext s; simp, right_inv := fun a ↦ by ext s; simp,
       map_add' := fun _ _ ↦ by ext s; rfl }
+
 private theorem permEquiv_zMon {t : ℕ} (σ : Perm (Fin t)) (a : Fin t → ℤ) :
     permEquiv σ (zMon a) = zMon (a ∘ σ.symm) := by simp [permEquiv, zMon]
+
 private theorem permEquiv_coeff {t : ℕ} (σ : Perm (Fin t)) (f : LaurentRing t) (a : Fin t → ℤ) :
     (permEquiv σ f).coeff a = f.coeff (a ∘ σ) := by simp [permEquiv]
+
 private theorem permEquiv_vandL {t : ℕ} (σ : Perm (Fin t)) :
     permEquiv σ (vandL t) = (Perm.sign σ : ℂ) • vandL t := by
   have hz : ∀ s : Fin t, permEquiv σ (zVar s) = zVar (σ s) := fun s ↦ by
@@ -243,6 +263,7 @@ private theorem permEquiv_vandL {t : ℕ} (σ : Perm (Fin t)) :
   rw [hmap, vandL]; simpa [Units.smul_def, Algebra.smul_def, zsmul_eq_mul] using
     Perm.prod_Ioi_comp_eq_sign_mul_prod σ (f := fun s u : Fin t ↦ zVar u - zVar s)
       (fun _ _ ↦ by ring)
+
 private theorem map_permEquiv_macFac {t : ℕ} (σ : Perm (Fin t)) (k : ℕ) :
     PowerSeries.map (permEquiv σ).toRingHom (macFac t k) = macFac t k := by
   have hr : ∀ s u : Fin t, permEquiv σ (zRatio s u) = zRatio (σ s) (σ u) := fun s u ↦ by
@@ -258,6 +279,7 @@ private theorem map_permEquiv_macFac {t : ℕ} (σ : Perm (Fin t)) (k : ℕ) :
     (fun u _ ↦ by
       rw [map_sub, map_one, map_mul, PowerSeries.map_C, map_pow, PowerSeries.map_X]
       exact congrArg (fun x ↦ 1 - C x * X ^ k) (hr s u))
+
 private theorem macCoeff_comp_perm {t n : ℕ} (σ : Perm (Fin t)) (a : Fin t → ℤ) :
     macCoeff t n (a ∘ σ) = (Perm.sign σ : ℂ) * macCoeff t n a := by
   rw [macCoeff, macCoeff, ← permEquiv_coeff σ, coeff_macProd_eq t le_rfl]
@@ -274,6 +296,7 @@ private theorem macCoeff_comp_perm {t n : ℕ} (σ : Perm (Fin t)) (a : Fin t �
   rw [hcoeff]; dsimp only [c]
   rw [smul_mul_assoc, one_mul, AddMonoidAlgebra.coeff_smul, Finsupp.coe_smul, Pi.smul_apply,
     smul_eq_mul]
+
 private theorem macCoeff_eq_zero_of_eq {t n : ℕ} {a : Fin t → ℤ} {s u : Fin t}
     (hsu : s ≠ u) (ha : a s = a u) : macCoeff t n a = 0 := by
   have hcomp : a ∘ swap s u = a := by
@@ -287,38 +310,53 @@ private theorem macCoeff_eq_zero_of_eq {t n : ℕ} {a : Fin t → ℤ} {s u : Fi
   simp only [Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one, neg_one_mul] at h
   exact (mul_eq_zero.mp (by linear_combination h : (2 : ℂ) * macCoeff t n a = 0)).resolve_left
     two_ne_zero
+
 private abbrev JointLaurent (t : ℕ) := AddMonoidAlgebra ℂ (ℤ × (Fin t → ℤ))
+
 private noncomputable def jMon {t : ℕ} (k : ℤ) (a : Fin t → ℤ) : JointLaurent t :=
   AddMonoidAlgebra.single (k, a) (1 : ℂ)
+
 private noncomputable def jX {t : ℕ} : JointLaurent t := jMon 1 0
+
 private noncomputable def jZ {t : ℕ} (s : Fin t) : JointLaurent t := jMon 0 (Pi.single s 1)
+
 private noncomputable def jRatio {t : ℕ} (s u : Fin t) : JointLaurent t :=
   jMon 0 (Pi.single s 1 - Pi.single u 1)
+
 private theorem jMon_mul {t : ℕ} (k₁ k₂ : ℤ) (a₁ a₂ : Fin t → ℤ) :
     jMon k₁ a₁ * jMon k₂ a₂ = jMon (k₁ + k₂) (a₁ + a₂) := by simp [jMon]
+
 private theorem jX_pow {t : ℕ} (k : ℕ) : (jX (t := t)) ^ k = jMon (k : ℤ) 0 := by
   induction k with | zero => rfl | succ k ih => rw [pow_succ, ih, jX, jMon_mul]; simp
+
 private noncomputable def jShift {t : ℕ} (s0 : Fin t) : JointLaurent t ≃ₐ[ℂ] JointLaurent t :=
   AddMonoidAlgebra.domCongr ℂ ℂ
     { toFun := fun p ↦ (p.1 + p.2 s0, p.2), invFun := fun p ↦ (p.1 - p.2 s0, p.2),
       left_inv := fun p ↦ by ext <;> simp, right_inv := fun p ↦ by ext <;> simp,
       map_add' := fun p q ↦ by ext <;> simp; ring }
+
 private theorem jShift_jMon {t : ℕ} (s0 : Fin t) (k : ℤ) (a : Fin t → ℤ) :
     jShift s0 (jMon k a) = jMon (k + a s0) a := by simp [jShift, jMon]
+
 private theorem jShift_coeff {t : ℕ} (s0 : Fin t) (f : JointLaurent t) (k : ℤ) (a : Fin t → ℤ) :
     (jShift s0 f).coeff (k, a) = f.coeff (k - a s0, a) := by simp [jShift]
+
 private theorem jMon_mul_coeff {t : ℕ} (m : ℤ) (b : Fin t → ℤ) (f : JointLaurent t)
     (k : ℤ) (a : Fin t → ℤ) : (jMon m b * f).coeff (k, a) = f.coeff (k - m, a - b) := by
   rw [jMon, AddMonoidAlgebra.coeff_single_mul_apply, one_mul]
   congr 1; ext <;> simp [sub_eq_add_neg, add_comm]
+
 private noncomputable def toJointHom {t : ℕ} : LaurentRing t →ₐ[ℂ] JointLaurent t :=
   AddMonoidAlgebra.lift ℂ (JointLaurent t) (Fin t → ℤ)
     { toFun := fun a ↦ jMon 0 (Multiplicative.toAdd a), map_one' := rfl,
       map_mul' := fun _ _ ↦ by simp [jMon_mul] }
+
 private theorem toJointHom_zMon {t : ℕ} (a : Fin t → ℤ) : toJointHom (zMon a) = jMon 0 a := by
   rw [zMon, toJointHom, AddMonoidAlgebra.lift_single, one_smul]; rfl
+
 private noncomputable def evalJoint {t : ℕ} : Polynomial (LaurentRing t) →+* JointLaurent t :=
   Polynomial.eval₂RingHom toJointHom.toRingHom jX
+
 private theorem evalJoint_coeff {t : ℕ} (P : Polynomial (LaurentRing t)) (k : ℤ) (a : Fin t → ℤ) :
     (evalJoint P).coeff (k, a) = if 0 ≤ k then (P.coeff k.toNat).coeff a else 0 := by
   induction P using Polynomial.induction_on' with
@@ -349,10 +387,12 @@ private theorem evalJoint_coeff {t : ℕ} (P : Polynomial (LaurentRing t)) (k : 
       · rw [ite_eq_left hkn.symm, ite_eq_left (by omega : n = k.toNat)]
       · rw [ite_eq_right (Ne.symm hkn), ite_eq_right (by omega : n ≠ k.toNat)]; simp
     · rw [ite_eq_right hk, ite_eq_right (by omega : k ≠ (n : ℤ))]
+
 private noncomputable def jMacProd (t N : ℕ) : JointLaurent t :=
   (∏ s : Fin t, ∏ u ∈ Ioi s, (jZ u - jZ s)) *
     ∏ k ∈ Icc 1 N, ((1 - jX ^ k) ^ (t - 1) *
       ∏ s : Fin t, ∏ u ∈ univ.erase s, (1 - jRatio s u * jX ^ k))
+
 private theorem coeff_jMacProd (t N : ℕ) (k : ℤ) (a : Fin t → ℤ) :
     (jMacProd t N).coeff (k, a) =
       if 0 ≤ k then (coeff k.toNat (macPProd t N)).coeff a else 0 := by
@@ -372,6 +412,7 @@ private theorem coeff_jMacProd (t N : ℕ) (k : ℤ) (a : Fin t → ℤ) :
     simp only [P, macPProd, macFac, map_mul, map_prod, map_pow, map_sub, map_one,
       Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_C, Polynomial.coe_X]
   rw [← hj, evalJoint_coeff, ← hcoe, Polynomial.coeff_coe]
+
 private theorem j_mul_bound {t : ℕ} (w : (ℤ × (Fin t → ℤ)) →+ ℤ) {c₁ c₂ : ℤ}
     {f g : JointLaurent t} (hf : ∀ p, f.coeff p ≠ 0 → c₁ ≤ w p)
     (hg : ∀ p, g.coeff p ≠ 0 → c₂ ≤ w p) {p : ℤ × (Fin t → ℤ)} (h : (f * g).coeff p ≠ 0) :
@@ -382,6 +423,7 @@ private theorem j_mul_bound {t : ℕ} (w : (ℤ × (Fin t → ℤ)) →+ ℤ) {c
   have hp : p₁ + p₂ = p := by by_contra hne; exact h2 (ite_eq_right hne)
   rw [← hp, map_add]
   exact add_le_add (hf p₁ (Finsupp.mem_support_iff.mp hp₁)) (hg p₂ (Finsupp.mem_support_iff.mp hp₂))
+
 private theorem j_prod_bound {t : ℕ} {ι : Type*} (w : (ℤ × (Fin t → ℤ)) →+ ℤ) (S : Finset ι)
     (f : ι → JointLaurent t) (c : ι → ℤ) (hf : ∀ i ∈ S, ∀ p, (f i).coeff p ≠ 0 → c i ≤ w p) :
     ∀ p, (∏ i ∈ S, f i).coeff p ≠ 0 → ∑ i ∈ S, c i ≤ w p := by
@@ -394,6 +436,7 @@ private theorem j_prod_bound {t : ℕ} {ι : Type*} (w : (ℤ × (Fin t → ℤ)
   | insert i S hi ih =>
     intro p hp; rw [prod_insert hi] at hp; rw [sum_insert hi]
     exact j_mul_bound w (hf i (mem_insert_self i S)) (ih fun j hj ↦ hf j (mem_insert_of_mem hj)) hp
+
 private theorem j_one_sub_bound {t : ℕ} (w : (ℤ × (Fin t → ℤ)) →+ ℤ) (k : ℤ) (b : Fin t → ℤ)
     (hq : 0 ≤ w (k, b)) {p : ℤ × (Fin t → ℤ)} (h : (1 - jMon k b).coeff p ≠ 0) : 0 ≤ w p := by
   rw [jMon, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, AddMonoidAlgebra.one_def,
@@ -404,6 +447,7 @@ private theorem j_one_sub_bound {t : ℕ} (w : (ℤ × (Fin t → ℤ)) →+ ℤ
       by_contra hne; rw [Finsupp.single_eq_of_ne hp0, Finsupp.single_eq_of_ne hne, sub_self] at h
       exact h rfl
     subst hpq; exact hq
+
 private theorem macPProd_weight_le {t N : ℕ} (p₀ : ℤ) (q : Fin t → ℤ)
     (hp₀ : 0 ≤ p₀) (hq : ∀ s u : Fin t, s ≠ u → 0 ≤ p₀ + q s - q u) {n : ℕ} {a : Fin t → ℤ}
     (hne : (coeff n (macPProd t N)).coeff a ≠ 0) :
@@ -463,11 +507,13 @@ private theorem macPProd_weight_le {t N : ℕ} (p₀ : ℤ) (q : Fin t → ℤ)
   have hres := j_mul_bound w hvand
     (fun p hp ↦ by simpa using j_prod_bound w (Icc 1 N) _ (fun _ ↦ 0) hfac p hp) hjne
   rw [add_zero] at hres; simpa [w] using hres
+
 private theorem sum_card_Ioi (t : ℕ) : ∑ s : Fin t, (Ioi s).card = t.choose 2 := by
   rw [sum_congr rfl fun s _ ↦ Fin.card_Ioi s, Fin.sum_univ_eq_sum_range (fun i ↦ t - 1 - i) t]
   rcases t with _ | t'
   · simp
   · simpa [Nat.choose_two_right, sum_range_id] using sum_range_reflect (fun i : ℕ ↦ i) (t' + 1)
+
 private theorem macCoeff_sum_eq {t n : ℕ} {a : Fin t → ℤ} (h : macCoeff t n a ≠ 0) :
     ∑ s : Fin t, a s = (t.choose 2 : ℤ) := by
   rw [macCoeff, coeff_macProd_eq t le_rfl] at h
@@ -477,6 +523,7 @@ private theorem macCoeff_sum_eq {t n : ℕ} {a : Fin t → ℤ} (h : macCoeff t 
     simp only [sum_const, nsmul_eq_mul, mul_one, ← Nat.cast_sum, sum_card_Ioi]
   simp only [min_self, zero_mul, zero_add, one_mul, neg_mul, sum_neg_distrib] at h1 h2
   rw [hcard] at h1 h2; linarith
+
 private theorem macPProd_add_nonneg {t N : ℕ} (s0 : Fin t) {n : ℕ} {a : Fin t → ℤ}
     (h : (coeff n (macPProd t N)).coeff a ≠ 0) : 0 ≤ (n : ℤ) + a s0 := by
   have hb := macPProd_weight_le 1 (Pi.single s0 1) (by decide)
@@ -488,9 +535,11 @@ private theorem macPProd_add_nonneg {t N : ℕ} (s0 : Fin t) {n : ℕ} {a : Fin 
         (by simp only [Pi.single_apply]; split_ifs <;> omega)
   rw [one_mul, show ∑ s : Fin t, (Pi.single s0 (1 : ℤ) : Fin t → ℤ) s * a s = a s0 by
     simp [Pi.single_apply]] at hb; linarith
+
 private theorem macCoeff_add_nonneg {t n : ℕ} {a : Fin t → ℤ} (h : macCoeff t n a ≠ 0)
     (s : Fin t) : 0 ≤ (n : ℤ) + a s := by
   rw [macCoeff, coeff_macProd_eq t le_rfl] at h; exact macPProd_add_nonneg s h
+
 private theorem prod_Icc_shift {R : Type*} [CommRing R] (g : ℕ → R) (M : ℕ) :
     g 1 * ∏ k ∈ Icc 1 M, g (k + 1) = (∏ k ∈ Icc 1 M, g k) * g (M + 1) := by
   induction M with
@@ -499,6 +548,7 @@ private theorem prod_Icc_shift {R : Type*} [CommRing R] (g : ℕ → R) (M : ℕ
     rw [show Icc 1 (M + 1) = insert (M + 1) (Icc 1 M) by
       ext k; simp only [mem_Icc, mem_insert]; omega, prod_insert (by simp), prod_insert (by simp)]
     linear_combination g (M + 2) * ih
+
 private theorem jShift_pair_identity {t : ℕ} (s0 u : Fin t) (hu : u ≠ s0) (N : ℕ) :
     jShift s0 ((jZ u - jZ s0) * ∏ k ∈ Icc 1 N,
         ((1 - jRatio s0 u * jX ^ k) * (1 - jRatio u s0 * jX ^ k))) * (1 - jRatio u s0 * jX ^ N) =
@@ -535,6 +585,7 @@ private theorem jShift_pair_identity {t : ℕ} (s0 u : Fin t) (hu : u ≠ s0) (N
     _ = (jZ u * (1 - jRatio u s0)) * (A * B) * (1 - jRatio s0 u * jX ^ (N + 1)) := by ring
     _ = -(jRatio u s0) * ((jZ u - jZ s0) * (A * B)) * (1 - jRatio s0 u * jX ^ (N + 1)) := by
         rw [hzu]; ring
+
 private theorem jMacProd_shift_eq {t : ℕ} (ht : 1 ≤ t) (N : ℕ) :
     let s0 : Fin t := ⟨0, ht⟩
     let δ : Fin t → ℤ := fun u ↦ if u = s0 then -((t - 1 : ℕ) : ℤ) else 1
@@ -618,6 +669,7 @@ private theorem jMacProd_shift_eq {t : ℕ} (ht : 1 ≤ t) (N : ℕ) :
           ∏ u ∈ univ.erase s0, (1 - jRatio s0 u * jX ^ (N + 1))) * invPart := by rw [hpair_shift]
     _ = ((-1 : ℂ) ^ (t - 1) • jMon 0 δ) * (pairPart * invPart) *
           ∏ u ∈ univ.erase s0, (1 - jRatio s0 u * jX ^ (N + 1)) := by rw [hneg_prod]; ring
+
 private theorem joint_coeff_mul_prod_one_sub_eq {t : ℕ} {ι : Type*} (S : Finset ι)
     (g : ι → Fin t → ℤ) (M : ℕ) (f : JointLaurent t)
     (hf : ∀ k a, f.coeff (k, a) ≠ 0 → 0 ≤ k) {k : ℤ} (hk : k < M) (a : Fin t → ℤ) :
@@ -650,6 +702,7 @@ private theorem joint_coeff_mul_prod_one_sub_eq {t : ℕ} {ι : Type*} (S : Fins
     rw [prod_insert hi, mul_comm (1 - _), ← mul_assoc]
     have hs := hstep (f * ∏ j ∈ S', (1 - jMon 0 (g j) * jX ^ M)) (g i) ih.1
     exact ⟨hs.1, fun k' hk' a' ↦ by rw [hs.2 k' hk' a', ih.2 k' hk' a']⟩
+
 private theorem macCoeff_shift_zero {t : ℕ} (ht : 1 ≤ t) (n : ℕ) (a : Fin t → ℤ) :
     let s0 : Fin t := ⟨0, ht⟩
     let δ : Fin t → ℤ := fun u ↦ if u = s0 then -((t - 1 : ℕ) : ℤ) else 1
@@ -689,6 +742,7 @@ private theorem macCoeff_shift_zero {t : ℕ} (ht : 1 ≤ t) (n : ℕ) (a : Fin 
   rw [macCoeff, macCoeff, ← hid]; split_ifs with h0
   · rw [coeff_macProd_eq t (by omega : ((n : ℤ) - a s0).toNat ≤ N)]
   · rfl
+
 private theorem macCoeff_shift_index {t : ℕ} (s : Fin t) (n : ℕ) (a : Fin t → ℤ) :
     let δs : Fin t → ℤ := fun u ↦ if u = s then -((t - 1 : ℕ) : ℤ) else 1
     (if 0 ≤ (n : ℤ) - a s then macCoeff t ((n : ℤ) - a s).toNat a else 0) =
@@ -711,6 +765,7 @@ private theorem macCoeff_shift_index {t : ℕ} (s : Fin t) (n : ℕ) (a : Fin t 
     exact (mul_eq_zero.mp (by linear_combination -h0 :
       (Perm.sign σ : ℂ) * ((-1 : ℂ) ^ (t - 1) * macCoeff t n (a - δs)) = 0)).resolve_left
       hsign_ne |>.symm
+
 private theorem macCoeff_transfer {t : ℕ} (s u : Fin t) (hsu : s ≠ u) (n : ℕ) (a : Fin t → ℤ) :
     let b : Fin t → ℤ := a + (t : ℤ) • Pi.single s 1 - (t : ℤ) • Pi.single u 1
     let m : ℤ := (n : ℤ) + a s - a u + t
@@ -742,6 +797,7 @@ private theorem macCoeff_transfer {t : ℕ} (s u : Fin t) (hsu : s ≠ u) (n : �
       rw [Int.toNat_of_nonneg hm, hbs] at hnonneg_b
       exact hns (by dsimp only [m] at hnonneg_b; omega)
     · rfl
+
 private theorem macCoeff_eq_zero_of_mod_eq {t : ℕ} {s u : Fin t} (hsu : s ≠ u)
     (n : ℕ) (a : Fin t → ℤ) (hmod : a s ≡ a u [ZMOD (t : ℤ)]) : macCoeff t n a = 0 := by
   obtain ⟨k, hk⟩ : (t : ℤ) ∣ a u - a s := Int.modEq_iff_dvd.mp hmod
@@ -777,12 +833,14 @@ private theorem macCoeff_eq_zero_of_mod_eq {t : ℕ} {s u : Fin t} (hsu : s ≠ 
     · rcases lt_or_gt_of_ne hk0 with hk_neg | hk_pos
       · exact hpos_step u s hsu.symm (-k) (by omega) (by linarith) (by omega)
       · exact hpos_step s u hsu k hk_pos hk hd
+
 private theorem exists_pos_of_sum_zero {t : ℕ} {e : Fin t → ℤ} (he : ∑ s, e s = 0)
     {s₀ : Fin t} (hs₀ : e s₀ ≠ 0) : ∃ u : Fin t, 0 < e u := by
   by_contra h; have hle : ∀ v, e v ≤ 0 := fun v ↦ le_of_not_gt fun hv ↦ h ⟨v, hv⟩
   have : ∑ r, e r < 0 := by
     simpa using sum_lt_sum (fun r _ ↦ hle r) ⟨s₀, mem_univ s₀, lt_of_le_of_ne (hle s₀) hs₀⟩
   omega
+
 private theorem macCoeff_of_zeroSum {t : ℕ} (n : ℕ) (d : Fin t → ℤ) (hsum : ∑ s : Fin t, d s = 0) :
     macCoeff t n (fun s ↦ (s.1 : ℤ) + (t : ℤ) * d s) =
       if dysonWeight t d ≤ n then
@@ -852,6 +910,7 @@ private theorem macCoeff_of_zeroSum {t : ℕ} (n : ℕ) (d : Fin t → ℤ) (hsu
         · rw [ite_eq_left (by omega), ite_eq_left hle]
         · rw [ite_eq_right (by omega), ite_eq_right hle]
       · rw [ite_eq_right hm, ite_eq_right (by omega : ¬ dysonWeight t d ≤ n)]
+
 private theorem macCoeff_exists_rep_of_ne_zero {t n : ℕ} {a : Fin t → ℤ}
     (hne : macCoeff t n a ≠ 0) :
     ∃ (d : Fin t → ℤ) (σ : Perm (Fin t)),
@@ -901,11 +960,14 @@ private theorem macCoeff_exists_rep_of_ne_zero {t n : ℕ} {a : Fin t → ℤ}
         rcases Int.units_eq_one_or (Perm.sign σ) with hs | hs <;> simp [hs]
       exact hne ((mul_eq_zero.mp hperm.symm).resolve_left hsign_ne)
     exact ⟨d, σ, hsum_d, fun s ↦ (hdiv s).symm, hw_le⟩
+
 private noncomputable def macTheta (t : ℕ) : (LaurentRing t)⟦X⟧ :=
   PowerSeries.mk fun n ↦ ∑ d ∈ dysonFiber t n, ∑ σ : Perm (Fin t),
     (Perm.sign σ : ℂ) • zMon (fun u ↦ ((σ.symm u).1 : ℤ) + (t : ℤ) * d (σ.symm u))
+
 private noncomputable def macDiag (t : ℕ) : ℂ⟦X⟧ :=
   PowerSeries.mk fun m ↦ macCoeff t m (fun s ↦ (s.1 : ℤ))
+
 private theorem macProd_eq_diag_mul_theta (t : ℕ) :
     macProd t = PowerSeries.map (algebraMap ℂ (LaurentRing t)) (macDiag t) * macTheta t := by
   refine PowerSeries.ext fun n ↦ AddMonoidAlgebra.ext (Finsupp.ext fun a ↦ ?_)
@@ -988,7 +1050,9 @@ private theorem macProd_eq_diag_mul_theta (t : ℕ) :
       exact h ⟨d, σ, hmem.1,
         fun s ↦ by have := congrFun hfun (σ s); simpa using this.symm, by omega⟩
     rw [h0, mul_zero]
+
 private noncomputable abbrev zeta (t : ℕ) : ℂ := Complex.exp (2 * Real.pi * Complex.I / (t : ℂ))
+
 private noncomputable def rootHom (t : ℕ) : LaurentRing t →ₐ[ℂ] ℂ :=
   AddMonoidAlgebra.lift ℂ ℂ (Fin t → ℤ)
     { toFun := fun a ↦ ∏ s : Fin t, zeta t ^ ((s.1 : ℤ) * Multiplicative.toAdd a s),
@@ -996,14 +1060,17 @@ private noncomputable def rootHom (t : ℕ) : LaurentRing t →ₐ[ℂ] ℂ :=
       map_mul' := fun a b ↦ by
         rw [← prod_mul_distrib]; exact prod_congr rfl fun s _ ↦ by
           rw [toAdd_mul, Pi.add_apply, mul_add, zpow_add₀ (Complex.exp_ne_zero _)] }
+
 private theorem rootHom_zMon {t : ℕ} (a : Fin t → ℤ) :
     rootHom t (zMon a) = ∏ s : Fin t, zeta t ^ ((s.1 : ℤ) * a s) := by
   rw [zMon, rootHom, AddMonoidAlgebra.lift_single, one_smul]; rfl
+
 private theorem rootHom_zVar {t : ℕ} (s : Fin t) : rootHom t (zVar s) = zeta t ^ s.1 := by
   rw [zVar, rootHom_zMon, prod_eq_single s]
   · simp
   · intro u _ hus; simp [hus]
   · intro h; exact (h (mem_univ _)).elim
+
 private theorem rootHom_zRatio {t : ℕ} (s u : Fin t) :
     rootHom t (zRatio s u) = zeta t ^ ((s.1 : ℤ) - (u.1 : ℤ)) := by
   have heval := congrArg (rootHom t) (zRatio_mul_zVar s u)
@@ -1012,6 +1079,7 @@ private theorem rootHom_zRatio {t : ℕ} (s u : Fin t) :
   rw [heval, ← zpow_natCast (zeta t) u.1, ← zpow_natCast (zeta t) s.1,
     ← zpow_add₀ (Complex.exp_ne_zero _)]
   congr 1; omega
+
 private theorem rootHom_vandL_ne_zero {t : ℕ} (ht : 1 ≤ t) : rootHom t (vandL t) ≠ 0 := by
   have hζ : IsPrimitiveRoot (zeta t) t := Complex.isPrimitiveRoot_exp t (by omega)
   rw [vandL, map_prod]; refine prod_ne_zero_iff.mpr fun s _ ↦ ?_
@@ -1020,6 +1088,7 @@ private theorem rootHom_vandL_ne_zero {t : ℕ} (ht : 1 ≤ t) : rootHom t (vand
   exact sub_ne_zero.mpr fun h ↦ absurd
     (hζ.injOn_pow (mem_coe.mpr (mem_range.mpr u.2)) (mem_coe.mpr (mem_range.mpr s.2)) h)
     (Fin.val_ne_of_ne (Fin.ne_of_gt (mem_Ioi.mp hu)))
+
 private theorem map_rootHom_macFac {t : ℕ} (ht : 1 ≤ t) (k : ℕ) :
     PowerSeries.map (rootHom t).toRingHom (macFac t k) * (1 - (X : ℂ⟦X⟧) ^ k) =
       (1 - (X : ℂ⟦X⟧) ^ (t * k)) ^ t := by
@@ -1059,6 +1128,7 @@ private theorem map_rootHom_macFac {t : ℕ} (ht : 1 ≤ t) (k : ℕ) :
   rw [macFac, map_mul, map_pow, map_sub, map_one, map_pow, PowerSeries.map_X, map_prod,
     prod_congr rfl fun s _ ↦ hinner s, prod_const, card_univ, Fintype.card_fin, mul_right_comm,
     ← pow_succ, Nat.sub_add_cancel ht, ← mul_pow, ← hps_id]
+
 private theorem pentagonalSeries_eq_qPochhammerInfSeries (R : Type*) [CommRing R] :
     PowerSeries.pentagonalSeries R = PowerSeries.qPochhammerInfSeries (X : R⟦X⟧) 1 := by
   let _ : TopologicalSpace R := ⊥; have _ : DiscreteTopology R := ⟨rfl⟩
@@ -1071,6 +1141,7 @@ private theorem pentagonalSeries_eq_qPochhammerInfSeries (R : Type*) [CommRing R
   ext n; exact tendsto_nhds_unique
     ((PowerSeries.WithPiTopology.continuous_coeff R n).continuousAt.tendsto.comp h1)
     ((PowerSeries.WithPiTopology.continuous_coeff R n).continuousAt.tendsto.comp h2)
+
 private theorem X_pow_dvd_pentagonalSeries_sub_prod {R : Type*} [CommRing R] (n : ℕ) :
     (X : R⟦X⟧) ^ (n + 1) ∣
       PowerSeries.pentagonalSeries R - ∏ k ∈ Icc 1 (n + 1), (1 - (X : R⟦X⟧) ^ k) := by
@@ -1084,6 +1155,7 @@ private theorem X_pow_dvd_pentagonalSeries_sub_prod {R : Type*} [CommRing R] (n 
         by have := mem_Icc.mp hk; omega⟩) (fun i _ ↦ by rw [pow_one, ← pow_succ'])
   rw [pentagonalSeries_eq_qPochhammerInfSeries, hbij]
   exact PowerSeries.X_pow_dvd_qPochhammerInfSeries_sub _ 1 (by decide) (Nat.lt_succ_self n)
+
 private theorem map_rootHom_macProd {t : ℕ} (ht : 1 ≤ t) :
     PowerSeries.map (rootHom t).toRingHom (macProd t) =
       C (rootHom t (vandL t)) * PowerSeries.pCorePowerSeries ℂ t := by
@@ -1125,6 +1197,7 @@ private theorem map_rootHom_macProd {t : ℕ} (ht : 1 ≤ t) :
     rw [mul_sub, map_sub] at hz; exact (sub_eq_zero.mp hz).symm
   rw [← PowerSeries.pCorePowerSeries_mul_pentagonalSeries ℂ t, ← mul_assoc] at hmul_pent
   exact (PowerSeries.isUnit_pentagonalSeries (R := ℂ)).mul_right_cancel hmul_pent
+
 private theorem map_rootHom_macTheta {t : ℕ} (ht : 1 ≤ t) :
     PowerSeries.map (rootHom t).toRingHom (macTheta t) =
       C (rootHom t (vandL t)) * PowerSeries.pCorePowerSeries ℂ t := by
@@ -1159,6 +1232,7 @@ private theorem map_rootHom_macTheta {t : ℕ} (ht : 1 ≤ t) :
   rw [Fintype.card_coe] at h1
   exact_mod_cast h1.trans (by
     rw [Nat.Partition.numPCorePartitions_def]; exact Fintype.card_subtype _)
+
 private theorem macProd_eq_theta {t : ℕ} (ht : 1 ≤ t) : macProd t = macTheta t := by
   have hdiag : macDiag t = 1 := by
     have hmap := congrArg (PowerSeries.map (rootHom t).toRingHom) (macProd_eq_diag_mul_theta t)

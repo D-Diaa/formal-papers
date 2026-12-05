@@ -943,22 +943,27 @@ variable {M : ℕ → Type u} [∀ k, AddCommGroup (M k)] (π : ∀ k : ℕ, M (
 scoped instance instZeroPatchedInverseLimit :
     Zero (PatchedInverseLimit (fun k ↦ (π k : M (k + 1) → M k))) :=
   ⟨⟨fun _ ↦ 0, fun k ↦ map_zero (π k)⟩⟩
+
 /-- Componentwise `+` on `PatchedInverseLimit` (`\label{def:ulr-patched-inverse-limit}`). -/
 scoped instance instAddPatchedInverseLimit :
     Add (PatchedInverseLimit (fun k ↦ (π k : M (k + 1) → M k))) :=
   ⟨fun x y ↦ ⟨fun k ↦ x.proj k + y.proj k, fun k ↦ by rw [map_add, x.proj_step k, y.proj_step k]⟩⟩
+
 /-- Componentwise negation on `PatchedInverseLimit` (`\label{def:ulr-patched-inverse-limit}`). -/
 scoped instance instNegPatchedInverseLimit :
     Neg (PatchedInverseLimit (fun k ↦ (π k : M (k + 1) → M k))) :=
   ⟨fun x ↦ ⟨fun k ↦ -x.proj k, fun k ↦ by rw [map_neg, x.proj_step k]⟩⟩
+
 /-- Componentwise subtraction on `PatchedInverseLimit` (`\label{def:ulr-patched-inverse-limit}`). -/
 scoped instance instSubPatchedInverseLimit :
     Sub (PatchedInverseLimit (fun k ↦ (π k : M (k + 1) → M k))) :=
   ⟨fun x y ↦ ⟨fun k ↦ x.proj k - y.proj k, fun k ↦ by rw [map_sub, x.proj_step k, y.proj_step k]⟩⟩
+
 /-- Componentwise `ℕ`-action on `PatchedInverseLimit` (`\label{def:ulr-patched-inverse-limit}`). -/
 scoped instance instNSMulPatchedInverseLimit :
     SMul ℕ (PatchedInverseLimit (fun k ↦ (π k : M (k + 1) → M k))) :=
   ⟨fun n x ↦ ⟨fun k ↦ n • x.proj k, fun k ↦ by rw [map_nsmul, x.proj_step k]⟩⟩
+
 /-- Componentwise `ℤ`-action on `PatchedInverseLimit` (`\label{def:ulr-patched-inverse-limit}`). -/
 scoped instance instZSMulPatchedInverseLimit :
     SMul ℤ (PatchedInverseLimit (fun k ↦ (π k : M (k + 1) → M k))) :=
@@ -992,18 +997,22 @@ variable {R : ℕ → Type u} [∀ k, CommRing (R k)] (π : ∀ k : ℕ, R (k + 
 scoped instance instOnePatchedInverseLimit :
     One (PatchedInverseLimit (fun k ↦ (π k : R (k + 1) → R k))) :=
   ⟨⟨fun _ ↦ 1, fun k ↦ map_one (π k)⟩⟩
+
 /-- Componentwise `*` on `PatchedInverseLimit` (`\label{def:ulr-patched-inverse-limit}`). -/
 scoped instance instMulPatchedInverseLimit :
     Mul (PatchedInverseLimit (fun k ↦ (π k : R (k + 1) → R k))) :=
   ⟨fun x y ↦ ⟨fun k ↦ x.proj k * y.proj k, fun k ↦ by rw [map_mul, x.proj_step k, y.proj_step k]⟩⟩
+
 /-- Componentwise powers on `PatchedInverseLimit` (`\label{def:ulr-patched-inverse-limit}`). -/
 scoped instance instPowPatchedInverseLimit :
     Pow (PatchedInverseLimit (fun k ↦ (π k : R (k + 1) → R k))) ℕ :=
   ⟨fun x n ↦ ⟨fun k ↦ x.proj k ^ n, fun k ↦ by rw [map_pow, x.proj_step k]⟩⟩
+
 /-- Componentwise `ℕ`-cast on `PatchedInverseLimit` (`\label{def:ulr-patched-inverse-limit}`). -/
 scoped instance instNatCastPatchedInverseLimit :
     NatCast (PatchedInverseLimit (fun k ↦ (π k : R (k + 1) → R k))) :=
   ⟨fun n ↦ ⟨fun _ ↦ n, fun k ↦ map_natCast (π k) n⟩⟩
+
 /-- Componentwise `ℤ`-cast on `PatchedInverseLimit` (`\label{def:ulr-patched-inverse-limit}`). -/
 scoped instance instIntCastPatchedInverseLimit :
     IntCast (PatchedInverseLimit (fun k ↦ (π k : R (k + 1) → R k))) :=
@@ -1175,6 +1184,7 @@ private lemma zmodPow_finite (p : ℕ) [NeZero p] (k : ℕ) : Finite (ZMod (p ^ 
   exact @Fintype.finite _ (@ZMod.fintype (p ^ k) hp)
 
 local instance instFiniteZModThreePow (k : ℕ) : Finite (ZMod (3 ^ k)) := zmodPow_finite 3 k
+
 local instance instFiniteZModFivePow (k : ℕ) : Finite (ZMod (5 ^ k)) := zmodPow_finite 5 k
 
 /-- `3`-adic producer for `ProjectivePatchingTower` (`\label{prop:ulr-zmod-witnesses}`). -/

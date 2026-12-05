@@ -53,18 +53,23 @@ namespace ProbabilityTheory
 /-- Maslov negative-logarithm cost transform `r ↦ -log r` for `0 < r` and `⊤` for `r ≤ 0`. -/
 noncomputable def maslovCostVal (r : ℝ) : WithTop ℝ :=
   if 0 < r then ↑(-Real.log r) else ⊤
+
 /-- Definitional unfolding of `maslovCostVal` with explicit positivity guard `0 < r`. -/
 theorem maslovCostVal_def (r : ℝ) :
     maslovCostVal r = if 0 < r then ↑(-log r) else ⊤ := rfl
+
 /-- On `(0, ∞)`, `maslovCostVal r` equals `↑(-log r)`. -/
 theorem maslovCostVal_of_pos {r : ℝ} (hr : 0 < r) : maslovCostVal r = ↑(-log r) := by
   simp [maslovCostVal_def, hr]
+
 /-- On `(-∞, 0]`, `maslovCostVal r` equals `⊤`. -/
 theorem maslovCostVal_of_nonpos {r : ℝ} (hr : r ≤ 0) : maslovCostVal r = ⊤ := by
   simp [maslovCostVal_def, not_lt.mpr hr]
+
 /-- `maslovCostVal 0 = ⊤`. -/
 @[simp, grind =] theorem maslovCostVal_zero : maslovCostVal 0 = ⊤ :=
   maslovCostVal_of_nonpos le_rfl
+
 /-- `maslovCostVal 1 = 0`. -/
 @[simp, grind =] theorem maslovCostVal_one : maslovCostVal 1 = 0 := by
   rw [maslovCostVal_of_pos zero_lt_one, log_one, neg_zero, WithTop.coe_zero]
@@ -74,16 +79,21 @@ noncomputable def maslovExpVal (c : WithTop ℝ) : ℝ :=
   match c with
   | ⊤ => 0
   | (r : ℝ) => Real.exp (-r)
+
 /-- Definitional unfolding of `maslovExpVal`. -/
 theorem maslovExpVal_def (c : WithTop ℝ) :
     maslovExpVal c = match c with | ⊤ => 0 | (r : ℝ) => exp (-r) := rfl
+
 /-- `maslovExpVal ⊤ = 0`. -/
 @[simp, grind =] theorem maslovExpVal_top : maslovExpVal ⊤ = 0 := rfl
+
 /-- `maslovExpVal (r : WithTop ℝ) = exp (-r)`. -/
 @[simp, grind =] theorem maslovExpVal_coe (r : ℝ) : maslovExpVal (r : WithTop ℝ) = exp (-r) := rfl
+
 /-- `maslovExpVal 0 = 1`. -/
 @[simp] theorem maslovExpVal_zero : maslovExpVal 0 = 1 := by
   rw [← WithTop.coe_zero, maslovExpVal_coe, neg_zero, exp_zero]
+
 /-- `maslovExpVal c` is always nonnegative. -/
 theorem maslovExpVal_nonneg (c : WithTop ℝ) : 0 ≤ maslovExpVal c := by
   cases c with
@@ -158,18 +168,23 @@ theorem maslovCostVal_inv {w : ℝ} (hw : 0 < w) : maslovCostVal w⁻¹ = ↑(lo
 /-- Extended positive logarithm `r ↦ log r` (`0 < r`) and `⊥` (`r ≤ 0`) into `WithBot ℝ`. -/
 noncomputable def maslovLogVal (r : ℝ) : WithBot ℝ :=
   if 0 < r then ↑(Real.log r) else ⊥
+
 /-- Definitional unfolding of `maslovLogVal` with explicit positivity guard `0 < r`. -/
 theorem maslovLogVal_def (r : ℝ) :
     maslovLogVal r = if 0 < r then ↑(log r) else ⊥ := rfl
+
 /-- On `(0, ∞)`, `maslovLogVal r` equals `↑(log r)`. -/
 theorem maslovLogVal_of_pos {r : ℝ} (hr : 0 < r) : maslovLogVal r = ↑(log r) := by
   simp [maslovLogVal_def, hr]
+
 /-- On `(-∞, 0]`, `maslovLogVal r` equals `⊥`. -/
 theorem maslovLogVal_of_nonpos {r : ℝ} (hr : r ≤ 0) : maslovLogVal r = ⊥ := by
   simp [maslovLogVal_def, not_lt.mpr hr]
+
 /-- `maslovLogVal 0 = ⊥`. -/
 @[simp, grind =] theorem maslovLogVal_zero : maslovLogVal 0 = ⊥ :=
   maslovLogVal_of_nonpos le_rfl
+
 /-- `maslovLogVal 1 = 0`. -/
 @[simp, grind =] theorem maslovLogVal_one : maslovLogVal 1 = 0 := by
   rw [maslovLogVal_of_pos zero_lt_one, log_one, WithBot.coe_zero]
@@ -179,9 +194,11 @@ noncomputable def maslovLogExpVal (c : WithBot ℝ) : ℝ :=
   match c with
   | ⊥ => 0
   | (r : ℝ) => Real.exp r
+
 /-- Definitional unfolding of `maslovLogExpVal`. -/
 theorem maslovLogExpVal_def (c : WithBot ℝ) :
     maslovLogExpVal c = match c with | ⊥ => 0 | (r : ℝ) => exp r := rfl
+
 /-- `maslovLogExpVal c` is always nonnegative. -/
 theorem maslovLogExpVal_nonneg (c : WithBot ℝ) : 0 ≤ maslovLogExpVal c := by
   cases c with
@@ -255,15 +272,19 @@ theorem maslovLogVal_inv {w : ℝ} (hw : 0 < w) : maslovLogVal w⁻¹ = ↑(-log
 (`[-∞, +∞]`), sending `0 ↦ ⊤`, `⊤ ↦ ⊥`, and finite positive `u ↦ ↑(-log u.toReal)`. -/
 noncomputable def ennrealMaslovCost (u : ℝ≥0∞) : EReal :=
   if u = 0 then ⊤ else if u = ⊤ then ⊥ else ↑(-Real.log u.toReal)
+
 /-- Definitional unfolding of `ennrealMaslovCost`. -/
 theorem ennrealMaslovCost_def (u : ℝ≥0∞) :
     ennrealMaslovCost u = if u = 0 then ⊤ else if u = ⊤ then ⊥ else ↑(-log u.toReal) := rfl
+
 /-- `ennrealMaslovCost 0 = ⊤`. -/
 @[simp, grind =] theorem ennrealMaslovCost_zero : ennrealMaslovCost 0 = ⊤ := by
   simp [ennrealMaslovCost_def]
+
 /-- `ennrealMaslovCost ⊤ = ⊥`. -/
 @[simp, grind =] theorem ennrealMaslovCost_top : ennrealMaslovCost ⊤ = ⊥ := by
   simp [ennrealMaslovCost_def]
+
 /-- On positive real coercions `ENNReal.ofReal r` (`0 < r`), `ennrealMaslovCost` evaluates to
 `↑(-log r)`. -/
 theorem ennrealMaslovCost_ofReal_pos {r : ℝ} (hr : 0 < r) :
@@ -275,12 +296,16 @@ theorem ennrealMaslovCost_ofReal_pos {r : ℝ} (hr : 0 < r) :
 /-- Inverse two-sided Maslov exponential `c ↦ EReal.exp (-c)` from `EReal` to `ℝ≥0∞`. -/
 noncomputable def erealMaslovExp (c : EReal) : ℝ≥0∞ :=
   EReal.exp (-c)
+
 /-- Definitional unfolding of `erealMaslovExp`. -/
 theorem erealMaslovExp_def (c : EReal) : erealMaslovExp c = EReal.exp (-c) := rfl
+
 /-- `erealMaslovExp ⊤ = 0`. -/
 @[simp, grind =] theorem erealMaslovExp_top : erealMaslovExp ⊤ = 0 := by simp [erealMaslovExp]
+
 /-- `erealMaslovExp ⊥ = ⊤`. -/
 @[simp, grind =] theorem erealMaslovExp_bot : erealMaslovExp ⊥ = ⊤ := by simp [erealMaslovExp]
+
 /-- `erealMaslovExp (r : EReal) = ENNReal.ofReal (exp (-r))`. -/
 @[simp, grind =] theorem erealMaslovExp_coe (r : ℝ) :
     erealMaslovExp (r : EReal) = ENNReal.ofReal (exp (-r)) := by
@@ -324,9 +349,11 @@ noncomputable def ennrealMaslovOrderIso : ℝ≥0∞ ≃o ERealᵒᵈ where
   left_inv := erealMaslovExp_ennrealMaslovCost
   right_inv c := OrderDual.toDual_inj.mpr (ennrealMaslovCost_erealMaslovExp (OrderDual.ofDual c))
   map_rel_iff' := ennrealMaslovCost_le_iff
+
 /-- Forward evaluation of `ennrealMaslovOrderIso`. -/
 @[simp, grind =] theorem ennrealMaslovOrderIso_apply (u : ℝ≥0∞) :
     ennrealMaslovOrderIso u = OrderDual.toDual (ennrealMaslovCost u) := rfl
+
 /-- Inverse evaluation of `ennrealMaslovOrderIso`. -/
 @[simp, grind =] theorem ennrealMaslovOrderIso_symm_apply (c : ERealᵒᵈ) :
     ennrealMaslovOrderIso.symm c = erealMaslovExp (OrderDual.ofDual c) := rfl
@@ -353,9 +380,11 @@ noncomputable def nnrealMaslovOrderIso : ℝ≥0 ≃o (WithTop ℝ)ᵒᵈ where
   left_inv u := NNReal.eq (maslovExpVal_maslovCostVal u.2)
   right_inv c := OrderDual.toDual_inj.mpr (maslovCostVal_maslovExpVal (OrderDual.ofDual c))
   map_rel_iff' {u v} := maslovCostVal_le_maslovCostVal_iff u.2 v.2
+
 /-- Forward evaluation of `nnrealMaslovOrderIso`. -/
 @[simp, grind =] theorem nnrealMaslovOrderIso_apply (u : ℝ≥0) :
     nnrealMaslovOrderIso u = OrderDual.toDual (maslovCostVal (u : ℝ)) := rfl
+
 /-- Inverse evaluation of `nnrealMaslovOrderIso`. -/
 @[simp, grind =] theorem nnrealMaslovOrderIso_symm_apply (c : (WithTop ℝ)ᵒᵈ) :
     (nnrealMaslovOrderIso.symm c : ℝ) = maslovExpVal (OrderDual.ofDual c) := rfl
@@ -367,9 +396,11 @@ noncomputable def nnrealLogOrderIso : ℝ≥0 ≃o WithBot ℝ where
   left_inv u := NNReal.eq (maslovLogExpVal_maslovLogVal u.2)
   right_inv := maslovLogVal_maslovLogExpVal
   map_rel_iff' {u v} := maslovLogVal_le_maslovLogVal_iff u.2 v.2
+
 /-- Forward evaluation of `nnrealLogOrderIso`. -/
 @[simp, grind =] theorem nnrealLogOrderIso_apply (u : ℝ≥0) :
     nnrealLogOrderIso u = maslovLogVal (u : ℝ) := rfl
+
 /-- Inverse evaluation of `nnrealLogOrderIso`. -/
 @[simp, grind =] theorem nnrealLogOrderIso_symm_apply (c : WithBot ℝ) :
     (nnrealLogOrderIso.symm c : ℝ) = maslovLogExpVal c := rfl
@@ -378,6 +409,7 @@ noncomputable def nnrealLogOrderIso : ℝ≥0 ≃o WithBot ℝ where
 `MinTropical (WithTop ℝ)`. -/
 noncomputable def nnrealToMinTropical (u : ℝ≥0) : MinTropical (WithTop ℝ) :=
   MinTropical.trop (maslovCostVal (u : ℝ))
+
 /-- Inverse exponential map from `MinTropical (WithTop ℝ)` to `ℝ≥0`. -/
 noncomputable def minTropicalToNNReal (x : MinTropical (WithTop ℝ)) : ℝ≥0 :=
   ⟨maslovExpVal (MinTropical.untrop x), maslovExpVal_nonneg _⟩
@@ -390,9 +422,11 @@ noncomputable def nnrealMulEquivMinTropical : ℝ≥0 ≃* MinTropical (WithTop 
   left_inv u := NNReal.eq (maslovExpVal_maslovCostVal u.2)
   right_inv x := MinTropical.untrop_injective (maslovCostVal_maslovExpVal (MinTropical.untrop x))
   map_mul' u v := MinTropical.untrop_injective (maslovCostVal_mul u.2 v.2)
+
 /-- Forward evaluation of `nnrealMulEquivMinTropical`. -/
 @[simp, grind =] theorem nnrealMulEquivMinTropical_apply (u : ℝ≥0) :
     nnrealMulEquivMinTropical u = nnrealToMinTropical u := rfl
+
 /-- Inverse evaluation of `nnrealMulEquivMinTropical`. -/
 @[simp, grind =] theorem nnrealMulEquivMinTropical_symm_apply (x : MinTropical (WithTop ℝ)) :
     nnrealMulEquivMinTropical.symm x = minTropicalToNNReal x := rfl
@@ -419,6 +453,7 @@ noncomputable def nnrealMulEquivMinTropical : ℝ≥0 ≃* MinTropical (WithTop 
 `MaxTropical (WithBot ℝ)`. -/
 noncomputable def nnrealToMaxTropical (u : ℝ≥0) : MaxTropical (WithBot ℝ) :=
   MaxTropical.trop (maslovLogVal (u : ℝ))
+
 /-- Inverse exponential map from `MaxTropical (WithBot ℝ)` to `ℝ≥0`. -/
 noncomputable def maxTropicalToNNReal (x : MaxTropical (WithBot ℝ)) : ℝ≥0 :=
   ⟨maslovLogExpVal (MaxTropical.untrop x), maslovLogExpVal_nonneg _⟩
@@ -431,9 +466,11 @@ noncomputable def nnrealMulEquivMaxTropical : ℝ≥0 ≃* MaxTropical (WithBot 
   left_inv u := NNReal.eq (maslovLogExpVal_maslovLogVal u.2)
   right_inv x := MaxTropical.untrop_injective (maslovLogVal_maslovLogExpVal (MaxTropical.untrop x))
   map_mul' u v := MaxTropical.untrop_injective (maslovLogVal_mul u.2 v.2)
+
 /-- Forward evaluation of `nnrealMulEquivMaxTropical`. -/
 @[simp, grind =] theorem nnrealMulEquivMaxTropical_apply (u : ℝ≥0) :
     nnrealMulEquivMaxTropical u = nnrealToMaxTropical u := rfl
+
 /-- Inverse evaluation of `nnrealMulEquivMaxTropical`. -/
 @[simp, grind =] theorem nnrealMulEquivMaxTropical_symm_apply (x : MaxTropical (WithBot ℝ)) :
     nnrealMulEquivMaxTropical.symm x = maxTropicalToNNReal x := rfl

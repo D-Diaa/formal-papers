@@ -13,14 +13,12 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
-# Discrete-Time Differential Dynamic Programming and Local Quadratic Convergence
+# Discrete-Time Differential Dynamic Programming: Bellman Recursion and Second-Order Expansions
 
 Discrete-time finite-horizon unconstrained optimal control, Bellman value and action-value
-recursions, local quadratic value and action-value models, exact second-order chain-rule
-expansions with dynamics residuals, exact stagewise Riccati minimization, Levenberg--Marquardt
-regularized backward updates with backtracking descent bounds, Pontryagin adjoint stationarity,
-and local quadratic convergence of unconstrained discrete-time differential dynamic programming
-(Murray--Yakowitz 1984; Liao--Shoemaker 1991).
+recursions, local quadratic value and action-value models, coordinate gradients, Jacobians, and
+Hessians on `EuclideanSpace`, and exact first- and second-order Fréchet derivative expansions of
+stage action-value compositions with dynamics residuals.
 
 ## Main declarations
 
@@ -380,16 +378,19 @@ abbrev QuadraticValueModel (n : ℕ) :=
 
 /-- Constant value `V̂(x̂)` at the nominal expansion state. -/
 def QuadraticValueModel.V0 {n : ℕ} (M : QuadraticValueModel n) : ℝ := M.1
+
 @[simp] theorem QuadraticValueModel.V0_def {n : ℕ} (M : QuadraticValueModel n) :
     M.V0 = M.1 := by unfold QuadraticValueModel.V0; rfl
 
 /-- Negative cost-to-go gradient `-∇V̂(x̂)` at the nominal state. -/
 def QuadraticValueModel.v {n : ℕ} (M : QuadraticValueModel n) : EuclideanSpace ℝ (Fin n) := M.2.1
+
 @[simp] theorem QuadraticValueModel.v_def {n : ℕ} (M : QuadraticValueModel n) :
     M.v = M.2.1 := by unfold QuadraticValueModel.v; rfl
 
 /-- Cost-to-go Hessian `∇²V̂(x̂)`. -/
 def QuadraticValueModel.S {n : ℕ} (M : QuadraticValueModel n) : Matrix (Fin n) (Fin n) ℝ := M.2.2
+
 @[simp] theorem QuadraticValueModel.S_def {n : ℕ} (M : QuadraticValueModel n) :
     M.S = M.2.2 := by unfold QuadraticValueModel.S; rfl
 
@@ -429,36 +430,42 @@ abbrev QuadraticActionValueModel (n s : ℕ) :=
 
 /-- Constant action value `Q̂(x̂, û)` at the nominal expansion pair. -/
 def QuadraticActionValueModel.Q0 {n s : ℕ} (M : QuadraticActionValueModel n s) : ℝ := M.1
+
 @[simp] theorem QuadraticActionValueModel.Q0_def {n s : ℕ} (M : QuadraticActionValueModel n s) :
     M.Q0 = M.1 := by unfold QuadraticActionValueModel.Q0; rfl
 
 /-- State gradient `∇_x Q̂(x̂, û)`. -/
 def QuadraticActionValueModel.Qx {n s : ℕ} (M : QuadraticActionValueModel n s) :
     EuclideanSpace ℝ (Fin n) := M.2.1
+
 @[simp] theorem QuadraticActionValueModel.Qx_def {n s : ℕ} (M : QuadraticActionValueModel n s) :
     M.Qx = M.2.1 := by unfold QuadraticActionValueModel.Qx; rfl
 
 /-- Control gradient `∇_u Q̂(x̂, û)`. -/
 def QuadraticActionValueModel.Qu {n s : ℕ} (M : QuadraticActionValueModel n s) :
     EuclideanSpace ℝ (Fin s) := M.2.2.1
+
 @[simp] theorem QuadraticActionValueModel.Qu_def {n s : ℕ} (M : QuadraticActionValueModel n s) :
     M.Qu = M.2.2.1 := by unfold QuadraticActionValueModel.Qu; rfl
 
 /-- State Hessian block `∇²_{xx} Q̂(x̂, û)`. -/
 def QuadraticActionValueModel.Qxx {n s : ℕ} (M : QuadraticActionValueModel n s) :
     Matrix (Fin n) (Fin n) ℝ := M.2.2.2.1
+
 @[simp] theorem QuadraticActionValueModel.Qxx_def {n s : ℕ} (M : QuadraticActionValueModel n s) :
     M.Qxx = M.2.2.2.1 := by unfold QuadraticActionValueModel.Qxx; rfl
 
 /-- Cross state-control Hessian block `∇²_{xu} Q̂(x̂, û)`. -/
 def QuadraticActionValueModel.Qxu {n s : ℕ} (M : QuadraticActionValueModel n s) :
     Matrix (Fin n) (Fin s) ℝ := M.2.2.2.2.1
+
 @[simp] theorem QuadraticActionValueModel.Qxu_def {n s : ℕ} (M : QuadraticActionValueModel n s) :
     M.Qxu = M.2.2.2.2.1 := by unfold QuadraticActionValueModel.Qxu; rfl
 
 /-- Control Hessian block `∇²_{uu} Q̂(x̂, û)`. -/
 def QuadraticActionValueModel.Quu {n s : ℕ} (M : QuadraticActionValueModel n s) :
     Matrix (Fin s) (Fin s) ℝ := M.2.2.2.2.2
+
 @[simp] theorem QuadraticActionValueModel.Quu_def {n s : ℕ} (M : QuadraticActionValueModel n s) :
     M.Quu = M.2.2.2.2.2 := by unfold QuadraticActionValueModel.Quu; rfl
 

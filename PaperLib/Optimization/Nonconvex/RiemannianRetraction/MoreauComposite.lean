@@ -105,6 +105,7 @@ theorem moreauEnvelope_eq_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0} (hh : Conv
   simpa only [EReal.toReal_coe] using
     TauCeti.moreauEnvelope_eq_toReal_add_div (TauCeti.isProper_coe h)
       (convex_epigraph_coe_of_convexOn hh) (lsc_coe_of_lipschitzWith hlip) hμ y
+
 /-- Pointwise upper bound on the Moreau envelope of a globally convex `ℓ_h`-Lipschitz function
 `h : F → ℝ` against any competitor `w : F`. -/
 theorem moreauEnvelope_le_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0} (hh : ConvexOn ℝ Set.univ h)
@@ -114,6 +115,7 @@ theorem moreauEnvelope_le_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0} (hh : Conv
     TauCeti.moreauEnvelope_le_toReal_add_div (TauCeti.isProper_coe h)
       (convex_epigraph_coe_of_convexOn hh) (lsc_coe_of_lipschitzWith hlip) hμ y
       (EReal.coe_ne_top (h w))
+
 /-- Fréchet gradient formula `HasGradientAt` for the Moreau envelope of a globally convex
 `ℓ_h`-Lipschitz function `h : F → ℝ` with parameter `0 < μ`. -/
 theorem hasGradientAt_moreauEnvelope_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0}
@@ -122,6 +124,7 @@ theorem hasGradientAt_moreauEnvelope_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0}
       ((μ : ℝ)⁻¹ • (y - TauCeti.proximalMap (fun z ↦ (h z : EReal)) μ y)) y :=
   TauCeti.hasGradientAt_moreauEnvelope (TauCeti.isProper_coe h)
     (convex_epigraph_coe_of_convexOn hh) (lsc_coe_of_lipschitzWith hlip) hμ y
+
 /-- Hilbert gradient identity `∇ (moreauEnvelope h μ) y = μ⁻¹ • (y - proximalMap h μ y)` for a
 globally convex `ℓ_h`-Lipschitz function `h : F → ℝ` and `0 < μ`. -/
 theorem gradient_moreauEnvelope_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0}
@@ -129,6 +132,7 @@ theorem gradient_moreauEnvelope_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0}
     ∇ (TauCeti.moreauEnvelope (fun z ↦ (h z : EReal)) μ) y =
       (μ : ℝ)⁻¹ • (y - TauCeti.proximalMap (fun z ↦ (h z : EReal)) μ y) :=
   (hasGradientAt_moreauEnvelope_convex hh hlip hμ y).gradient
+
 /-- Proximal subgradient inclusion: for globally convex `ℓ_h`-Lipschitz `h : F → ℝ` and `0 < μ`,
 `(μ : ℝ)⁻¹ • (y - proximalMap h μ y)` lies in the convex subdifferential of `h` at
 `proximalMap h μ y`. -/
@@ -139,6 +143,7 @@ theorem smul_sub_proximalMap_mem_subdifferential_convex {h : F → ℝ} {ℓ_h �
         (TauCeti.proximalMap (fun z ↦ (h z : EReal)) μ y) :=
   TauCeti.smul_sub_proximalMap_mem_subdifferential (TauCeti.isProper_coe h)
     (convex_epigraph_coe_of_convexOn hh) (lsc_coe_of_lipschitzWith hlip) hμ y
+
 /-- The gradient `∇ (moreauEnvelope h μ)` of the Moreau envelope of a globally convex
 `ℓ_h`-Lipschitz function `h : F → ℝ` is `μ⁻¹`-Lipschitz for `0 < μ`. -/
 theorem lipschitzWith_gradient_moreauEnvelope_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0}
@@ -155,6 +160,7 @@ theorem norm_gradient_moreauEnvelope_le_convex {h : F → ℝ} {ℓ_h μ : ℝ�
   rw [gradient_moreauEnvelope_convex hh hlip hμ y]
   exact norm_subgradient_le_of_lipschitzWith hlip
     (smul_sub_proximalMap_mem_subdifferential_convex hh hlip hμ y)
+
 /-- Uniform proximal displacement bound `‖y - proximalMap h μ y‖ ≤ μ * ℓ_h` for globally convex
 `ℓ_h`-Lipschitz `h : F → ℝ` and `0 < μ`. -/
 theorem norm_sub_proximalMap_le_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0}
@@ -166,12 +172,14 @@ theorem norm_sub_proximalMap_le_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0}
     Real.norm_of_nonneg (inv_nonneg.2 hμ'.le)] at hgrad
   have hmul := mul_le_mul_of_nonneg_left hgrad hμ'.le
   rwa [← mul_assoc, mul_inv_cancel₀ hμ'.ne', one_mul] at hmul
+
 /-- Lower sandwich bound `moreauEnvelope h μ y ≤ h y` for globally convex `ℓ_h`-Lipschitz
 `h : F → ℝ` and `0 < μ`. -/
 theorem moreauEnvelope_le_self_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0}
     (hh : ConvexOn ℝ Set.univ h) (hlip : LipschitzWith ℓ_h h) (hμ : 0 < μ) (y : F) :
     TauCeti.moreauEnvelope (fun z ↦ (h z : EReal)) μ y ≤ h y := by
   simpa using moreauEnvelope_le_convex hh hlip hμ y y
+
 /-- Upper sandwich bound `h y ≤ moreauEnvelope h μ y + (μ * ℓ_h ^ 2) / 2` for globally convex
 `ℓ_h`-Lipschitz `h : F → ℝ` and `0 < μ`. -/
 theorem self_le_moreauEnvelope_add_convex {h : F → ℝ} {ℓ_h μ : ℝ≥0}
@@ -202,12 +210,15 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 problem `min_x f x + h (A x)` rewritten via `A x = y`. -/
 noncomputable def splitLagrangian (f : E → ℝ) (A : E →L[ℝ] F) (h : F → ℝ) (x : E) (y z : F) : ℝ :=
   f x + h y - ⟪z, A x - y⟫
+
 /-- Definitional unfolding of `splitLagrangian`. -/
 theorem splitLagrangian_def (f : E → ℝ) (A : E →L[ℝ] F) (h : F → ℝ) (x : E) (y z : F) :
     splitLagrangian f A h x y z = f x + h y - ⟪z, A x - y⟫ := by rfl
+
 @[simp, grind =]
 theorem splitLagrangian_zero_right (f : E → ℝ) (A : E →L[ℝ] F) (h : F → ℝ) (x : E) (y : F) :
     splitLagrangian f A h x y 0 = f x + h y := by simp [splitLagrangian_def]
+
 @[simp, grind =]
 theorem splitLagrangian_apply_eq (f : E → ℝ) (A : E →L[ℝ] F) (h : F → ℝ) (x : E) (z : F) :
     splitLagrangian f A h x (A x) z = f x + h (A x) := by simp [splitLagrangian_def]
@@ -217,16 +228,19 @@ with penalty parameter `σ : ℝ`. -/
 noncomputable def splitAugLagrangian (f : E → ℝ) (A : E →L[ℝ] F) (h : F → ℝ) (σ : ℝ)
     (x : E) (y z : F) : ℝ :=
   splitLagrangian f A h x y z + (σ / 2) * ‖A x - y‖ ^ 2
+
 /-- Definitional unfolding of `splitAugLagrangian`. -/
 theorem splitAugLagrangian_def (f : E → ℝ) (A : E →L[ℝ] F) (h : F → ℝ) (σ : ℝ)
     (x : E) (y z : F) :
     splitAugLagrangian f A h σ x y z =
       splitLagrangian f A h x y z + (σ / 2) * ‖A x - y‖ ^ 2 := by rfl
+
 @[simp, grind =]
 theorem splitAugLagrangian_zero_penalty (f : E → ℝ) (A : E →L[ℝ] F) (h : F → ℝ)
     (x : E) (y z : F) :
     splitAugLagrangian f A h 0 x y z = splitLagrangian f A h x y z := by
   simp [splitAugLagrangian_def]
+
 @[simp, grind =]
 theorem splitAugLagrangian_apply_eq (f : E → ℝ) (A : E →L[ℝ] F) (h : F → ℝ) (σ : ℝ)
     (x : E) (z : F) :
@@ -238,6 +252,7 @@ noncomputable def elimAugLagrangian (f : E → ℝ) (A : E →L[ℝ] F) (h : F �
     (x : E) (z : F) : ℝ :=
   f x + TauCeti.moreauEnvelope (fun w ↦ (h w : EReal)) (Real.toNNReal σ⁻¹) (A x - σ⁻¹ • z) -
     (1 / (2 * σ)) * ‖z‖ ^ 2
+
 /-- Definitional unfolding of `elimAugLagrangian`. -/
 theorem elimAugLagrangian_def (f : E → ℝ) (A : E →L[ℝ] F) (h : F → ℝ) (σ : ℝ)
     (x : E) (z : F) :
@@ -256,6 +271,7 @@ theorem splitAugLagrangian_eq_complete_square {f : E → ℝ} {A : E →L[ℝ] F
     norm_sub_sq_real (σ⁻¹ • z) (A x - y), norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
     real_inner_smul_left]
   field_simp; ring
+
 /-- Algebraic identity equating the scaled Moreau displacement `σ • (A x - σ⁻¹ • z - y_next)` with
 `-zbar = -(z - σ • (A x - y_next))` for `0 < σ`. -/
 theorem smul_sub_prox_eq_neg_barZ (A : E →L[ℝ] F) (h : F → ℝ) {σ : ℝ} (hσ : 0 < σ)
@@ -293,6 +309,7 @@ theorem elimAugLagrangian_eq_splitAugLagrangian_prox {f : E → ℝ} {A : E →L
   have hσ_ne : σ ≠ 0 := hσ.ne'
   have hpen : ‖w₀ - p‖ ^ 2 / (2 * σ⁻¹) = (σ / 2) * ‖w₀ - p‖ ^ 2 := by field_simp
   linarith
+
 /-- Global lower-bound property: `elimAugLagrangian f A h σ x z ≤ splitAugLagrangian f A h σ x y z`
 for every `y : F`. -/
 theorem elimAugLagrangian_le_splitAugLagrangian {f : E → ℝ} {A : E →L[ℝ] F} {h : F → ℝ}
@@ -320,6 +337,7 @@ theorem elimAugLagrangian_le_composite {f : E → ℝ} {A : E →L[ℝ] F} {h : 
   have hle := moreauEnvelope_le_self_convex hh hlip hμ (A x - σ⁻¹ • z)
   rw [elimAugLagrangian_def]
   linarith [(by positivity : 0 ≤ (1 / (2 * σ)) * ‖z‖ ^ 2)]
+
 /-- Reverse sandwich bound `f x + h (A x - σ⁻¹ • z) ≤ elimAugLagrangian f A h σ x z +
 ((ℓ_h ^ 2 + ‖z‖ ^ 2) / (2 * σ))` on the shifted composite objective. -/
 theorem composite_le_elimAugLagrangian_add {f : E → ℝ} {A : E →L[ℝ] F} {h : F → ℝ}
@@ -336,6 +354,7 @@ theorem composite_le_elimAugLagrangian_add {f : E → ℝ} {A : E →L[ℝ] F} {
   have halg : (σ⁻¹ * (ℓ_h : ℝ) ^ 2) / 2 + (1 / (2 * σ)) * ‖z‖ ^ 2 =
       ((ℓ_h : ℝ) ^ 2 + ‖z‖ ^ 2) / (2 * σ) := by field_simp
   linarith
+
 /-- Upper bound `elimAugLagrangian f A h σ x z ≤ f x + h (A x)` against the primal composite
 objective `f x + h (A x)`. -/
 theorem elimAugLagrangian_le_primalComposite {f : E → ℝ} {A : E →L[ℝ] F} {h : F → ℝ}
@@ -343,6 +362,7 @@ theorem elimAugLagrangian_le_primalComposite {f : E → ℝ} {A : E →L[ℝ] F}
     (x : E) (z : F) :
     elimAugLagrangian f A h σ x z ≤ f x + h (A x) := by
   simpa using elimAugLagrangian_le_splitAugLagrangian (f := f) (A := A) hh hlip hσ x z (A x)
+
 /-- Reverse sandwich bound `f x + h (A x) ≤ elimAugLagrangian f A h σ x z +
 ((ℓ_h + ‖z‖) ^ 2 / (2 * σ))` against the primal composite objective `f x + h (A x)`. -/
 theorem primalComposite_le_elimAugLagrangian_add {f : E → ℝ} {A : E →L[ℝ] F} {h : F → ℝ}
@@ -378,6 +398,7 @@ theorem neg_barZ_mem_subdifferential_prox (A : E →L[ℝ] F) {h : F → ℝ} {�
   have hmem := smul_sub_proximalMap_mem_subdifferential_convex hh hlip hμ (A x - σ⁻¹ • z)
   rwa [Real.coe_toNNReal _ (inv_pos.2 hσ).le, inv_inv, smul_sub_prox_eq_neg_barZ A h hσ x z]
     at hmem
+
 /-- Zero subdifferential distance certificate `infDist (-zbar) (∂h(y_next)) = 0` at the proximal
 slack update `y_next`. -/
 theorem infDist_neg_barZ_subdifferential_prox (A : E →L[ℝ] F) {h : F → ℝ} {ℓ_h : ℝ≥0}
@@ -389,6 +410,7 @@ theorem infDist_neg_barZ_subdifferential_prox (A : E →L[ℝ] F) {h : F → ℝ
       (TauCeti.subdifferential (innerₗ F) (fun w ↦ (h w : EReal))
         (TauCeti.proximalMap (fun w ↦ (h w : EReal)) (Real.toNNReal σ⁻¹) (A x - σ⁻¹ • z))) = 0 :=
   Metric.infDist_zero_of_mem (neg_barZ_mem_subdifferential_prox A hh hlip hσ x z)
+
 /-- Constraint-residual norm bound `‖A x - y_next‖ ≤ (ℓ_h + ‖z‖) / σ` at the proximal slack
 update `y_next = proximalMap h (toNNReal σ⁻¹) (A x - σ⁻¹ • z)`. -/
 theorem norm_constraint_residual_prox_le (A : E →L[ℝ] F) {h : F → ℝ} {ℓ_h : ℝ≥0}
@@ -408,6 +430,7 @@ theorem norm_constraint_residual_prox_le (A : E →L[ℝ] F) {h : F → ℝ} {�
   have hσ_ne : σ ≠ 0 := hσ.ne'
   have halg : σ⁻¹ * (ℓ_h : ℝ) + σ⁻¹ * ‖z‖ = ((ℓ_h : ℝ) + ‖z‖) / σ := by field_simp
   linarith
+
 /-- Uniform norm bound `‖zbar‖ ≤ ℓ_h` on the full-step dual candidate
 `zbar = z - σ • (A x - y_next)`. -/
 theorem norm_barZ_le (A : E →L[ℝ] F) {h : F → ℝ} {ℓ_h : ℝ≥0}
@@ -449,6 +472,7 @@ theorem hasGradientAt_elimAugLagrangian {f : E → ℝ} {A : E →L[ℝ] F} {h :
   · ext d
     simp only [add_apply, ContinuousLinearMap.comp_apply, InnerProductSpace.toDual_apply_apply,
       inner_add_left, real_inner_smul_left, ContinuousLinearMap.adjoint_inner_left]
+
 /-- Primal–dual form `gx - A.adjoint zbar` of the Fréchet gradient of `elimAugLagrangian`. -/
 theorem hasGradientAt_elimAugLagrangian_sub_adjoint {f : E → ℝ} {A : E →L[ℝ] F} {h : F → ℝ}
     {ℓ_h : ℝ≥0} (hh : ConvexOn ℝ Set.univ h) (hlip : LipschitzWith ℓ_h h) {σ : ℝ} (hσ : 0 < σ)
@@ -458,6 +482,7 @@ theorem hasGradientAt_elimAugLagrangian_sub_adjoint {f : E → ℝ} {A : E →L[
         TauCeti.proximalMap (fun w ↦ (h w : EReal)) (Real.toNNReal σ⁻¹) (A x - σ⁻¹ • z)))) x := by
   have hgrad := hasGradientAt_elimAugLagrangian (A := A) hh hlip hσ hf z
   rwa [← map_smul, smul_sub_prox_eq_neg_barZ A h hσ x z, map_neg, ← sub_eq_add_neg] at hgrad
+
 /-- Hilbert gradient formula `∇ (fun u ↦ elimAugLagrangian f A h σ u z) x` when
 `HasGradientAt f gx x`. -/
 theorem gradient_elimAugLagrangian {f : E → ℝ} {A : E →L[ℝ] F} {h : F → ℝ} {ℓ_h : ℝ≥0}
@@ -504,6 +529,7 @@ theorem lipschitz_gradient_elimAugLagrangian {A : E →L[ℝ] F} {h : F → ℝ}
     _ ≤ ‖g u - g v‖ + ‖σ • A.adjoint (P w₁) - σ • A.adjoint (P w₂)‖ := norm_add_le _ _
     _ ≤ L_f * ‖u - v‖ + (σ * ‖A‖ ^ 2) * ‖u - v‖ := add_le_add (hlip_g u v) hadj_le
     _ = (L_f + σ * ‖A‖ ^ 2) * ‖u - v‖ := by ring
+
 /-- Bundled `LipschitzWith` regularity of `∇ (fun u ↦ elimAugLagrangian f A h σ u z)` when `f`
 has an `L_f`-Lipschitz gradient (`0 ≤ L_f`). -/
 theorem lipschitzWith_gradient_elimAugLagrangian {f : E → ℝ} {A : E →L[ℝ] F} {h : F → ℝ}
@@ -517,6 +543,7 @@ theorem lipschitzWith_gradient_elimAugLagrangian {f : E → ℝ} {A : E →L[ℝ
     gradient_elimAugLagrangian (A := A) hh hlip hσ (hgrad u) z,
     gradient_elimAugLagrangian (A := A) hh hlip hσ (hgrad v) z]
   exact lipschitz_gradient_elimAugLagrangian hh hlip hσ hlip_g z u v
+
 /-- Penalty-independent gradient norm bound
 `‖gx + σ • A.adjoint (A x - σ⁻¹ • z - prox(A x - σ⁻¹ • z))‖ ≤ ‖gx‖ + ‖A‖ * ℓ_h`. -/
 theorem norm_gradient_elimAugLagrangian_le {A : E →L[ℝ] F} {h : F → ℝ} {ℓ_h : ℝ≥0}
@@ -725,6 +752,7 @@ private lemma convexOn_abs_univ : ConvexOn ℝ Set.univ (abs : ℝ → ℝ) :=
   ⟨convex_univ, fun _ _ _ _ a b ha hb _ ↦ by
     simp only [smul_eq_mul]
     exact (abs_add_le _ _).trans_eq (by rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb])⟩
+
 private lemma lipschitzWith_abs : LipschitzWith 1 (abs : ℝ → ℝ) :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     simp only [NNReal.coe_one, one_mul, Real.dist_eq]; exact abs_abs_sub_abs_le_abs_sub x y
@@ -742,11 +770,13 @@ theorem proximalMap_abs_one_two :
   exact ((TauCeti.eq_proximalMap_iff_mem_moreauYosidaResolvent (TauCeti.isProper_coe abs)
     (convex_epigraph_coe_of_convexOn convexOn_abs_univ)
     (lsc_coe_of_lipschitzWith lipschitzWith_abs) zero_lt_one).2 hmem).symm
+
 /-- Explicit Huber Moreau envelope evaluation `moreauEnvelope (|·|) 1 2 = 3 / 2` on `ℝ`. -/
 theorem moreauEnvelope_abs_one_two :
     TauCeti.moreauEnvelope (fun w : ℝ ↦ ((|w| : ℝ) : EReal)) 1 (2 : ℝ) = 3 / 2 := by
   rw [moreauEnvelope_eq_convex convexOn_abs_univ lipschitzWith_abs zero_lt_one 2,
     proximalMap_abs_one_two]; norm_num
+
 /-- Explicit evaluation `elimAugLagrangian (fun x ↦ x ^ 2) id abs 1 2 0 = 11 / 2` on `ℝ`,
 attaining sharp equality in `composite_le_elimAugLagrangian_add` (`2 ^ 2 + |2| = 11 / 2 + 1 / 2`).
 -/
@@ -756,6 +786,7 @@ theorem elimAugLagrangian_sq_id_abs_two :
   have h1 : Real.toNNReal (1 : ℝ)⁻¹ = 1 := by ext; norm_num
   have h2 : (ContinuousLinearMap.id ℝ ℝ) (2 : ℝ) - (1 : ℝ)⁻¹ • (0 : ℝ) = 2 := by norm_num
   rw [h1, h2, moreauEnvelope_abs_one_two]; norm_num
+
 /-- Explicit Fréchet gradient witness on `ℝ` for `h x = |x|` (`ConvexOn`, `LipschitzWith 1`),
 `f x = x ^ 2`, `A = id`, `σ = 1`, `z = 0` at `x = 2`. -/
 theorem hasGradientAt_elimAugLagrangian_sq_id_abs_two :

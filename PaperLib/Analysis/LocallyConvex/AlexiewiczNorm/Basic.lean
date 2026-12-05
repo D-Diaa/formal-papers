@@ -894,13 +894,18 @@ noncomputable instance instModule : Module ℝ (AlexiewiczSpace α) where
   zero_smul _ := by ext1; exact zero_smul ℝ _
 
 @[simp] theorem toFinsupp_zero : (0 : AlexiewiczSpace α).toFinsupp = 0 := rfl
+
 @[simp] theorem toFinsupp_add (x y : AlexiewiczSpace α) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 @[simp] theorem toFinsupp_neg (x : AlexiewiczSpace α) : (-x).toFinsupp = -x.toFinsupp := rfl
+
 @[simp] theorem toFinsupp_sub (x y : AlexiewiczSpace α) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := rfl
+
 @[simp] theorem toFinsupp_smul (c : ℝ) (x : AlexiewiczSpace α) :
     (c • x).toFinsupp = c • x.toFinsupp := rfl
+
 @[simp] theorem mk_toFinsupp (x : AlexiewiczSpace α) :
     (⟨x.toFinsupp⟩ : AlexiewiczSpace α) = x := rfl
 

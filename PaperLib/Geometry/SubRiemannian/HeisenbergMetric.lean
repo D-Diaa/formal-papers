@@ -56,11 +56,13 @@ section HorizontalContactDistribution
 def horizontalDistribution (p : Nil) : Submodule ℝ (TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) p) :=
   Submodule.comap (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p).toLinearMap
     (standardContactDistribution ℝ (toProd p))
+
 /-- Definitional unfolding of `TauCeti.Nil.horizontalDistribution`. -/
 lemma horizontalDistribution_def (p : Nil) :
     horizontalDistribution p =
       Submodule.comap (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p).toLinearMap
         (standardContactDistribution ℝ (toProd p)) := rfl
+
 /-- Coordinate characterization `v₃ = p.x * v₂` of membership in `Nil.horizontalDistribution p`. -/
 @[simp, grind =] lemma mem_horizontalDistribution_iff {p : Nil}
     {v : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) p} :
@@ -68,18 +70,21 @@ lemma horizontalDistribution_def (p : Nil) :
       (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p v).2.2 =
         p.x * (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p v).2.1 :=
   mem_standardContactDistribution
+
 /-- On `Nil.horizontalDistribution p`, the Riemannian norm squared reduces to `v₁ ^ 2 + v₂ ^ 2`. -/
 theorem norm_sq_of_mem_horizontalDistribution {p : Nil}
     {v : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) p} (hv : v ∈ horizontalDistribution p) :
     ‖v‖ ^ 2 = (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p v).1 ^ 2 +
       (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p v).2.1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_def, mem_horizontalDistribution_iff.mp hv]; ring
+
 /-- Norm formula `‖v‖ = √(v₁ ^ 2 + v₂ ^ 2)` for horizontal tangent vectors on `Nil`. -/
 theorem norm_of_mem_horizontalDistribution {p : Nil}
     {v : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) p} (hv : v ∈ horizontalDistribution p) :
     ‖v‖ = √((tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p v).1 ^ 2 +
       (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p v).2.1 ^ 2) := by
   rw [← Real.sqrt_sq (norm_nonneg v), norm_sq_of_mem_horizontalDistribution hv]
+
 /-- `Nil.horizontalDistribution` is a contact distribution of every regularity class `C^n`. -/
 theorem isContactDistribution_horizontalDistribution {n : ℕ∞ω} [ENat.LEInfty n] :
     IsContactDistribution 𝓘(ℝ, ℝ × ℝ × ℝ) n horizontalDistribution := by
@@ -93,12 +98,14 @@ theorem isContactDistribution_horizontalDistribution {n : ℕ∞ω} [ENat.LEInft
     rw [hv, standardContactForm_apply, mfderiv_toProd_apply, fst_toProd, sub_eq_zero]
   exact hker ▸ ((Diffeomorph.isContactForm_mpullback_iff toProdDiffeomorph
     standardContactForm).2 isContactForm_standardContactForm).isContactDistribution_kerDistribution
+
 /-- `Nil.horizontalDistribution` has rank `2` at every point `p : Nil`. -/
 @[simp] theorem finrank_horizontalDistribution (p : Nil) :
     Module.finrank ℝ (horizontalDistribution p) = 2 := by
   have h := (isContactDistribution_horizontalDistribution (n := ∞)).finrank_add_one p
   have hE : Module.finrank ℝ (ℝ × ℝ × ℝ) = 3 := by simp
   omega
+
 /-- `Nil.horizontalDistribution` is bracket-generating and not involutive. -/
 theorem not_isInvolutiveDistribution_horizontalDistribution :
     ¬ IsInvolutiveDistribution 𝓘(ℝ, ℝ × ℝ × ℝ) horizontalDistribution :=
@@ -111,36 +118,49 @@ def dilation (r : ℝ) : Nil →* Nil where
   toFun p := mk (r * p.x) (r * p.y) (r ^ 2 * p.z)
   map_one' := by ext <;> simp
   map_mul' p q := by ext <;> simp <;> ring
+
 /-- Definitional unfolding of `TauCeti.Nil.dilation`. -/
 lemma dilation_def (r : ℝ) (p : Nil) : dilation r p = mk (r * p.x) (r * p.y) (r ^ 2 * p.z) := rfl
+
 /-- First coordinate of `Nil.dilation r p`. -/
 @[simp, grind =] lemma x_dilation (r : ℝ) (p : Nil) : (dilation r p).x = r * p.x := by rfl
+
 /-- Second coordinate of `Nil.dilation r p`. -/
 @[simp, grind =] lemma y_dilation (r : ℝ) (p : Nil) : (dilation r p).y = r * p.y := by rfl
+
 /-- Third coordinate of `Nil.dilation r p`. -/
 @[simp, grind =] lemma z_dilation (r : ℝ) (p : Nil) : (dilation r p).z = r ^ 2 * p.z := by rfl
+
 /-- Dilation by `1` is the identity endomorphism of `Nil`. -/
 @[simp] lemma dilation_one : dilation 1 = MonoidHom.id Nil := by ext <;> simp
+
 /-- Carnot dilations compose multiplicatively: `dilation (r * s) = (dilation r).comp (dilation s)`.
 -/
 lemma dilation_mul (r s : ℝ) : dilation (r * s) = (dilation r).comp (dilation s) := by
   ext <;> simp <;> ring
+
 /-- Iterated Carnot dilation `dilation r (dilation s p) = dilation (r * s) p`. -/
 @[simp] lemma dilation_dilation (r s : ℝ) (p : Nil) :
     dilation r (dilation s p) = dilation (r * s) p := by rw [dilation_mul, MonoidHom.comp_apply]
+
 /-- Dilation by `0` sends every element of `Nil` to `1`. -/
 @[simp] lemma dilation_zero (p : Nil) : dilation 0 p = 1 := by ext <;> simp
+
 /-- `Nil.toHeisenberg` intertwines `Nil.dilation r` with `HeisenbergGroup.dilation r`. -/
 @[simp] theorem toHeisenberg_dilation (r : ℝ) (p : Nil) :
     toHeisenberg (dilation r p) = HeisenbergGroup.dilation r (toHeisenberg p) := by ext <;> simp
+
 private def dilationLinear (r : ℝ) : (ℝ × ℝ × ℝ) →L[ℝ] ℝ × ℝ × ℝ :=
   (r • xL).prod ((r • yL).prod ((r ^ 2) • zL))
+
 private lemma coe_dilation (r : ℝ) : ⇑(dilation r) = toProd.symm ∘ dilationLinear r ∘ toProd := by
   funext p; ext <;> simp [dilationLinear, xL, yL, zL]
+
 /-- Every Carnot dilation `Nil.dilation r` is `C^n` smooth (`n : ℕ∞ω`). -/
 theorem contMDiff_dilation {n : ℕ∞ω} (r : ℝ) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) n (dilation r) := by
   rw [coe_dilation]; exact (dilationLinear r).contDiff.contMDiff
+
 private lemma tangentSpaceCastModel_mfderiv_dilation (r : ℝ) (q : Nil)
     (v : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) q) :
     tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) (dilation r q)
@@ -151,6 +171,7 @@ private lemma tangentSpaceCastModel_mfderiv_dilation (r : ℝ) (q : Nil)
   exact congrArg (fun L : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) q →L[ℝ]
       TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (dilation r q) ↦
     tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) (dilation r q) (L v)) hd.mfderiv
+
 /-- Left translations preserve `Nil.horizontalDistribution`. -/
 theorem mfderiv_mul_left_mem_horizontalDistribution (p q : Nil)
     {v : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) q} (hv : v ∈ horizontalDistribution q) :
@@ -160,10 +181,12 @@ theorem mfderiv_mul_left_mem_horizontalDistribution (p q : Nil)
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', ContinuousLinearMap.coe_comp,
     Function.comp_apply, smul_eq_mul]
   rw [mem_horizontalDistribution_iff.mp hv]; ring
+
 private lemma norm_mfderiv_mul_left (p q : Nil) (v : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) q) :
     ‖mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) (p * ·) q v‖ = ‖v‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
     rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq, inner_mfderiv_mul_left]
+
 /-- Carnot dilations preserve `Nil.horizontalDistribution`. -/
 theorem mfderiv_dilation_mem_horizontalDistribution (r : ℝ) (q : Nil)
     {v : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) q} (hv : v ∈ horizontalDistribution q) :
@@ -174,6 +197,7 @@ theorem mfderiv_dilation_mem_horizontalDistribution (r : ℝ) (q : Nil)
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', ContinuousLinearMap.coe_comp,
     Function.comp_apply, smul_eq_mul]
   rw [mem_horizontalDistribution_iff.mp hv]; ring
+
 private lemma norm_mfderiv_dilation_of_mem_horizontalDistribution (r : ℝ) (q : Nil)
     {v : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) q} (hv : v ∈ horizontalDistribution q) :
     ‖mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) (dilation r) q v‖ = |r| * ‖v‖ :=
@@ -185,23 +209,29 @@ private lemma norm_mfderiv_dilation_of_mem_horizontalDistribution (r : ℝ) (q :
       ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', ContinuousLinearMap.coe_comp,
       Function.comp_apply, smul_eq_mul]
     ring
+
 /-- The sub-Riemannian Carnot–Carathéodory extended distance on `TauCeti.Nil`. -/
 def subRiemannianEDist (p q : Nil) : ℝ≥0∞ :=
   Manifold.carnotCaratheodoryEDist 𝓘(ℝ, ℝ × ℝ × ℝ) horizontalDistribution p q
+
 /-- Definitional unfolding of `TauCeti.Nil.subRiemannianEDist`. -/
 lemma subRiemannianEDist_def (p q : Nil) :
     subRiemannianEDist p q =
       Manifold.carnotCaratheodoryEDist 𝓘(ℝ, ℝ × ℝ × ℝ) horizontalDistribution p q := rfl
+
 /-- Vanishing of `Nil.subRiemannianEDist` on the diagonal. -/
 @[simp] lemma subRiemannianEDist_self (p : Nil) : subRiemannianEDist p p = 0 :=
   Manifold.carnotCaratheodoryEDist_self p
+
 /-- Symmetry of `Nil.subRiemannianEDist`. -/
 lemma subRiemannianEDist_comm (p q : Nil) : subRiemannianEDist p q = subRiemannianEDist q p :=
   Manifold.carnotCaratheodoryEDist_comm p q
+
 /-- Triangle inequality for `Nil.subRiemannianEDist`. -/
 lemma subRiemannianEDist_triangle (p q r : Nil) :
     subRiemannianEDist p r ≤ subRiemannianEDist p q + subRiemannianEDist q r :=
   Manifold.carnotCaratheodoryEDist_triangle p q r
+
 private lemma subRiemannianEDist_map_le {F : Nil → Nil} {c : ℝ≥0} (hc : 0 < c)
     (hF : ContMDiff 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) 1 F)
     (hhor : ∀ q, ∀ v ∈ horizontalDistribution q,
@@ -245,6 +275,7 @@ private lemma subRiemannianEDist_map_le {F : Nil → Nil} {c : ℝ≥0} (hc : 0 
       ENNReal.mul_lt_mul_left hc_pos.ne' ENNReal.coe_ne_top hlen
   exact (hle.trans hpath).trans_lt (hmul_lt.trans_eq
     (ENNReal.mul_div_cancel hc_pos.ne' ENNReal.coe_ne_top))
+
 /-- Left-translation invariance of `Nil.subRiemannianEDist`. -/
 @[simp] theorem subRiemannianEDist_mul_left (p q q' : Nil) :
     subRiemannianEDist (p * q) (p * q') = subRiemannianEDist q q' := by
@@ -253,10 +284,12 @@ private lemma subRiemannianEDist_map_le {F : Nil → Nil} {c : ℝ≥0} (hc : 0 
       (fun x _ hv ↦ mfderiv_mul_left_mem_horizontalDistribution a x hv)
       (fun x v _ ↦ by simp [norm_mfderiv_mul_left]) b b'
   exact le_antisymm (hle p q q') (by simpa [inv_mul_cancel_left] using hle p⁻¹ (p * q) (p * q'))
+
 /-- Reduction of `Nil.subRiemannianEDist p q` to distance from `1` to `p⁻¹ * q`. -/
 theorem subRiemannianEDist_eq_one_inv_mul (p q : Nil) :
     subRiemannianEDist p q = subRiemannianEDist 1 (p⁻¹ * q) := by
   simpa [mul_inv_cancel_left] using (subRiemannianEDist_mul_left p⁻¹ p q).symm
+
 /-- Carnot dilation homogeneity `d_CC(δ_r p, δ_r q) = |r| * d_CC(p, q)` for all `r : ℝ`. -/
 theorem subRiemannianEDist_dilation (r : ℝ) (p q : Nil) :
     subRiemannianEDist (dilation r p) (dilation r q) =
@@ -294,6 +327,7 @@ private lemma tangentSpaceCastModel_mfderiv_toProd_symm_apply (r : ℝ × ℝ ×
         (mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) toProd.symm r v) =
       NormedSpace.fromTangentSpace r v :=
   congrArg (fun L ↦ L v) (ContinuousLinearMap.id ℝ (ℝ × ℝ × ℝ)).mfderiv_eq
+
 private lemma tangentSpaceCastModel_curveVelocity_toProd_symm_comp {g : ℝ → ℝ × ℝ × ℝ}
     {w : ℝ × ℝ × ℝ} {t : ℝ} (hg : HasDerivAt g w t) :
     tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) (toProd.symm (g t))
@@ -305,6 +339,7 @@ private lemma tangentSpaceCastModel_curveVelocity_toProd_symm_comp {g : ℝ → 
     (hsymm.curveVelocity_comp_mfderiv hg)
   exact hcast.trans ((tangentSpaceCastModel_mfderiv_toProd_symm_apply (g t) _).trans
     (NormedSpace.fromTangentSpace_apply (g t) _))
+
 private lemma deriv_toProd_comp {γ : ℝ → Nil} {t : ℝ}
     (hγ : MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) γ t) :
     deriv (toProd ∘ γ) t =
@@ -316,6 +351,7 @@ private lemma deriv_toProd_comp {γ : ℝ → Nil} {t : ℝ}
     hγ.mdifferentiableWithinAt
   rwa [TauCeti.Manifold.curveVelocityWithin_univ, TauCeti.Manifold.curveVelocityWithin_univ,
     TauCeti.Manifold.curveVelocity_eq_deriv, mfderiv_toProd_apply] at hmap
+
 private lemma subRiemannianEDist_one_mk_plane_le (a b : ℝ) (hab : a = 0 ∨ b = 0) :
     subRiemannianEDist 1 (mk a b 0) ≤ ENNReal.ofReal √(a ^ 2 + b ^ 2) := by
   let g : ℝ → ℝ × ℝ × ℝ := fun t ↦ (t * a, t * b, 0); let γ : ℝ → Nil := toProd.symm ∘ g
@@ -344,15 +380,19 @@ private lemma subRiemannianEDist_one_mk_plane_le (a b : ℝ) (hab : a = 0 ∨ b 
   exact Manifold.carnotCaratheodoryEDist_le_pathELength hγ.contMDiffOn
     (hhor.isHorizontalCurveOn (hγ.mdifferentiable one_ne_zero) (Icc 0 1))
     (by ext <;> simp [γ, g]) (by ext <;> simp [γ, g]) zero_le_one
+
 private lemma subRiemannianEDist_one_mk_x_le (a : ℝ) :
     subRiemannianEDist 1 (mk a 0 0) ≤ ENNReal.ofReal |a| := by
   simpa [Real.sqrt_sq_eq_abs] using subRiemannianEDist_one_mk_plane_le a 0 (Or.inr rfl)
+
 private lemma subRiemannianEDist_one_mk_y_le (b : ℝ) :
     subRiemannianEDist 1 (mk 0 b 0) ≤ ENNReal.ofReal |b| := by
   simpa [Real.sqrt_sq_eq_abs] using subRiemannianEDist_one_mk_plane_le 0 b (Or.inl rfl)
+
 private lemma subRiemannianEDist_self_mul_right (p q : Nil) :
     subRiemannianEDist p (p * q) = subRiemannianEDist 1 q := by
   simpa using subRiemannianEDist_mul_left p 1 q
+
 /-- Commutator-loop upper bound `subRiemannianEDist 1 (mk 0 0 c) ≤ ENNReal.ofReal (4 * √|c|)`. -/
 theorem subRiemannianEDist_one_mk_zero_zero_le (c : ℝ) :
     subRiemannianEDist 1 (mk 0 0 c) ≤ ENNReal.ofReal (4 * √|c|) := by
@@ -385,6 +425,7 @@ theorem subRiemannianEDist_one_mk_zero_zero_le (c : ℝ) :
       (by simpa [h_abs_s] using subRiemannianEDist_one_mk_x_le s))
       (by simpa [abs_neg, h_abs_s] using subRiemannianEDist_one_mk_y_le (-s)))
       (by simpa [abs_neg, h_abs_s] using subRiemannianEDist_one_mk_x_le (-s))).trans_eq h4)
+
 /-- Explicit Ball–Box coordinate upper bound from `1` to `mk x y z`:
 `subRiemannianEDist 1 (mk x y z) ≤ ENNReal.ofReal (|x| + |y| + 4 * √|z - x * y|)`. -/
 theorem subRiemannianEDist_one_mk_le (x y z : ℝ) :
@@ -398,6 +439,7 @@ theorem subRiemannianEDist_one_mk_le (x y z : ℝ) :
     (subRiemannianEDist_one_mk_y_le y)) (subRiemannianEDist_one_mk_zero_zero_le _)).trans_eq ?_)
   rw [← ENNReal.ofReal_add (abs_nonneg x) (abs_nonneg y),
     ← ENNReal.ofReal_add (by positivity) (by positivity)]
+
 /-- Global Korányi upper bound `d_CC(p, q) ≤ 6 * ‖p⁻¹ * q‖_K` on `Nil`. -/
 theorem subRiemannianEDist_le_six_mul_koranyiNorm (p q : Nil) :
     subRiemannianEDist p q ≤
@@ -425,12 +467,15 @@ theorem subRiemannianEDist_le_six_mul_koranyiNorm (p q : Nil) :
   have hsqrt_le : √|u.z - u.x * u.y| ≤ HeisenbergGroup.koranyiNorm hu :=
     (Real.sqrt_le_sqrt hdiff_le).trans_eq (Real.sqrt_sq (HeisenbergGroup.koranyiNorm_nonneg hu))
   linarith
+
 /-- Global Chow–Rashevskii horizontal connectivity on `Nil`: `subRiemannianEDist p q < ⊤`. -/
 theorem subRiemannianEDist_lt_top (p q : Nil) : subRiemannianEDist p q < ⊤ :=
   (subRiemannianEDist_le_six_mul_koranyiNorm p q).trans_lt ENNReal.ofReal_lt_top
+
 /-- The sub-Riemannian extended distance on `Nil` is finite for every pair of points. -/
 @[simp] theorem subRiemannianEDist_ne_top (p q : Nil) : subRiemannianEDist p q ≠ ⊤ :=
   (subRiemannianEDist_lt_top p q).ne
+
 private lemma coord_bounds_of_isHorizontalCurve {η : ℝ → Nil} {q : Nil} {L : ℝ}
     (h0 : η 0 = 1) (h1 : η 1 = q) (hη : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) 1 η)
     (hhor : Manifold.IsHorizontalCurve 𝓘(ℝ, ℝ × ℝ × ℝ) horizontalDistribution η)
@@ -525,6 +570,7 @@ private lemma coord_bounds_of_isHorizontalCurve {η : ℝ → Nil} {q : Nil} {L 
     have hy2 : q.y ^ 2 ≤ L ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hqy 2
     linarith
   exact ⟨hqxy, hqx, hqy, hqz⟩
+
 private lemma exists_horizontal_coord_bounds_of_lt {q : Nil} {b : ℝ≥0∞}
     (hb : subRiemannianEDist 1 q < b) :
     ∃ r : ℝ≥0, (r : ℝ≥0∞) < b ∧
@@ -534,6 +580,7 @@ private lemma exists_horizontal_coord_bounds_of_lt {q : Nil} {b : ℝ≥0∞}
     Manifold.exists_isHorizontalCurve_lt_of_carnotCaratheodoryEDist_lt hlt_r
   exact ⟨r, hr_b, coord_bounds_of_isHorizontalCurve h0 h1 hη hhor
     (hlen.le.trans_eq ENNReal.ofReal_coe_nnreal.symm) r.coe_nonneg⟩
+
 /-- Stokes / area lower bound `ENNReal.ofReal √|z| ≤ subRiemannianEDist 1 (mk 0 0 z)`. -/
 theorem sqrt_abs_le_subRiemannianEDist_one_mk_zero_zero (z : ℝ) :
     ENNReal.ofReal √|z| ≤ subRiemannianEDist 1 (mk 0 0 z) := by
@@ -542,6 +589,7 @@ theorem sqrt_abs_le_subRiemannianEDist_one_mk_zero_zero (z : ℝ) :
   simp only [z_mk] at hz
   have hsqrt : √|z| ≤ (r : ℝ) := (Real.sqrt_le_sqrt hz).trans_eq (Real.sqrt_sq r.coe_nonneg)
   exact ((ENNReal.ofReal_le_ofReal hsqrt).trans_eq ENNReal.ofReal_coe_nnreal).trans_lt hr_b
+
 /-- Global Korányi lower bound `‖p⁻¹ * q‖_K / 3 ≤ d_CC(p, q)` on `Nil`. -/
 theorem koranyiNorm_div_three_le_subRiemannianEDist (p q : Nil) :
     ENNReal.ofReal (HeisenbergGroup.koranyiNorm (toHeisenberg (p⁻¹ * q)) / 3) ≤
@@ -577,6 +625,7 @@ theorem koranyiNorm_div_three_le_subRiemannianEDist (p q : Nil) :
       Real.sqrt_sq (by positivity), Real.sqrt_sq (by positivity)]
   have hdiv : HeisenbergGroup.koranyiNorm hu / 3 ≤ r := by linarith
   exact ((ENNReal.ofReal_le_ofReal hdiv).trans_eq ENNReal.ofReal_coe_nnreal).trans_lt hr_b
+
 /-- Definiteness of `Nil.subRiemannianEDist`: `subRiemannianEDist p q = 0 ↔ p = q`. -/
 @[simp] theorem subRiemannianEDist_eq_zero_iff {p q : Nil} :
     subRiemannianEDist p q = 0 ↔ p = q := by
@@ -593,27 +642,36 @@ end ChowRashevskiiAndBallBox
 section SubRiemannianMetricAndDimension
 /-- `TauCeti.Nil` equipped with its Carnot–Carathéodory sub-Riemannian metric. -/
 def WithSubRiemannianMetric : Type := Nil
+
 /-- Wraps a point of `Nil` into `WithSubRiemannianMetric`. -/
 def toSubRiemannian : Nil ≃ WithSubRiemannianMetric := Equiv.refl _
+
 /-- Extracts the underlying point of `Nil` from `WithSubRiemannianMetric`. -/
 def ofSubRiemannian : WithSubRiemannianMetric ≃ Nil := Equiv.refl _
+
 /-- Inverse of `Nil.toSubRiemannian` is `Nil.ofSubRiemannian`. -/
 @[simp] lemma toSubRiemannian_symm : toSubRiemannian.symm = ofSubRiemannian := rfl
+
 /-- Inverse of `Nil.ofSubRiemannian` is `Nil.toSubRiemannian`. -/
 @[simp] lemma ofSubRiemannian_symm : ofSubRiemannian.symm = toSubRiemannian := rfl
+
 /-- Left-inverse simplification for `Nil.ofSubRiemannian` and `Nil.toSubRiemannian`. -/
 @[simp, grind =] lemma ofSubRiemannian_toSubRiemannian (p : Nil) :
     ofSubRiemannian (toSubRiemannian p) = p := rfl
+
 /-- Right-inverse simplification for `Nil.toSubRiemannian` and `Nil.ofSubRiemannian`. -/
 @[simp, grind =] lemma toSubRiemannian_ofSubRiemannian (p : WithSubRiemannianMetric) :
     toSubRiemannian (ofSubRiemannian p) = p := rfl
+
 /-- `WithSubRiemannianMetric` is nonempty. -/
 instance instNonemptyWithSubRiemannianMetric : Nonempty WithSubRiemannianMetric :=
   ⟨toSubRiemannian 1⟩
+
 /-- `WithSubRiemannianMetric` is nontrivial (`toSubRiemannian 1 ≠ toSubRiemannian (mk 1 0 0)`). -/
 instance instNontrivialWithSubRiemannianMetric : Nontrivial WithSubRiemannianMetric :=
   ⟨toSubRiemannian 1, toSubRiemannian (mk 1 0 0), fun h ↦ by
     have hx := congrArg Nil.x (toSubRiemannian.injective h); norm_num at hx⟩
+
 /-- Genuine `MetricSpace` on `Nil.WithSubRiemannianMetric` induced by `Nil.subRiemannianEDist`. -/
 instance instMetricSpaceWithSubRiemannianMetric : MetricSpace WithSubRiemannianMetric where
   dist x y := (subRiemannianEDist (ofSubRiemannian x) (ofSubRiemannian y)).toReal
@@ -626,21 +684,26 @@ instance instMetricSpaceWithSubRiemannianMetric : MetricSpace WithSubRiemannianM
       (ENNReal.toReal_add (subRiemannianEDist_ne_top _ _) (subRiemannianEDist_ne_top _ _))
   eq_of_dist_eq_zero {x y} h := ofSubRiemannian.injective <| subRiemannianEDist_eq_zero_iff.mp <|
     (ENNReal.toReal_eq_zero_iff _).mp h |>.resolve_right (subRiemannianEDist_ne_top _ _)
+
 /-- Real-valued distance on `WithSubRiemannianMetric` is `(subRiemannianEDist x y).toReal`. -/
 lemma dist_withSubRiemannianMetric_def (x y : WithSubRiemannianMetric) :
     dist x y = (subRiemannianEDist (ofSubRiemannian x) (ofSubRiemannian y)).toReal := by rfl
+
 /-- Distance between `toSubRiemannian p` and `toSubRiemannian q` in `WithSubRiemannianMetric`. -/
 @[simp, grind =] lemma dist_toSubRiemannian (p q : Nil) :
     dist (toSubRiemannian p) (toSubRiemannian q) = (subRiemannianEDist p q).toReal := by rfl
+
 /-- Extended distance on `WithSubRiemannianMetric` agrees with `Nil.subRiemannianEDist`. -/
 @[simp, grind =] lemma edist_withSubRiemannianMetric_eq (x y : WithSubRiemannianMetric) :
     edist x y = subRiemannianEDist (ofSubRiemannian x) (ofSubRiemannian y) := by
   rw [edist_dist, dist_withSubRiemannianMetric_def,
     ENNReal.ofReal_toReal (subRiemannianEDist_ne_top _ _)]
+
 /-- Left translation by any `p : Nil` acts as an isometry of `WithSubRiemannianMetric`. -/
 theorem isometry_mul_left_withSubRiemannianMetric (p : Nil) :
     Isometry (fun x : WithSubRiemannianMetric ↦ toSubRiemannian (p * ofSubRiemannian x)) :=
   Isometry.of_dist_eq fun x y ↦ by simp [dist_withSubRiemannianMetric_def]
+
 /-- `Nil.WithSubRiemannianMetric` is a `TauCeti.IsLengthSpace`. -/
 instance instIsLengthSpaceWithSubRiemannianMetric :
     TauCeti.IsLengthSpace WithSubRiemannianMetric := by
@@ -666,16 +729,20 @@ instance instIsLengthSpaceWithSubRiemannianMetric :
       (mapsTo_univ γ_cc (Icc 0 1))
   exact (hvar.trans (Manifold.eVariationOn_le_pathELength_of_isHorizontalCurveOn hγ hhor)).trans_lt
     (hlen.trans hr_c)
+
 /-- Canonical equivalence `WithSubRiemannianMetric ≃ HeisenbergGroup.WithKoranyiMetric`. -/
 def toWithKoranyi : WithSubRiemannianMetric ≃ HeisenbergGroup.WithKoranyiMetric :=
   ofSubRiemannian.trans (toHeisenberg.toEquiv.trans HeisenbergGroup.toKoranyi)
+
 /-- Evaluation of `Nil.toWithKoranyi` via `Nil.toHeisenberg` and `HeisenbergGroup.toKoranyi`. -/
 @[simp, grind =] lemma toWithKoranyi_apply (x : WithSubRiemannianMetric) :
     toWithKoranyi x = HeisenbergGroup.toKoranyi (toHeisenberg (ofSubRiemannian x)) := rfl
+
 /-- Evaluation of `Nil.toWithKoranyi.symm`. -/
 @[simp, grind =] lemma toWithKoranyi_symm_apply (y : HeisenbergGroup.WithKoranyiMetric) :
     toWithKoranyi.symm y =
       toSubRiemannian (toHeisenberg.symm (HeisenbergGroup.ofKoranyi y)) := rfl
+
 /-- Two-sided real-distance comparison `(1 / 3) * dist_K ≤ dist_CC ≤ 6 * dist_K` on
 `WithSubRiemannianMetric`. -/
 theorem dist_toWithKoranyi_div_three_le_and_le_six_mul (x y : WithSubRiemannianMetric) :
@@ -696,16 +763,19 @@ theorem dist_toWithKoranyi_div_three_le_and_le_six_mul (x y : WithSubRiemannianM
   · have htr := ENNReal.toReal_mono ENNReal.ofReal_ne_top
       (subRiemannianEDist_le_six_mul_koranyiNorm p q)
     rwa [ENNReal.toReal_ofReal (by positivity)] at htr
+
 /-- The canonical bijection `toWithKoranyi : WithSubRiemannianMetric ≃ WithKoranyiMetric` is
 `(6, 3)`-bi-Lipschitz (`dist x y ≤ 6 * dist (f x) (f y)` and `dist (f x) (f y) ≤ 3 * dist x y`). -/
 theorem biLipschitzWith_toWithKoranyi : BiLipschitzWith 6 3 toWithKoranyi := by
   refine biLipschitzWith_iff_dist.mpr fun x y ↦ ?_
   obtain ⟨hlo, hhi⟩ := dist_toWithKoranyi_div_three_le_and_le_six_mul x y
   exact ⟨by push_cast; exact hhi, by push_cast; linarith⟩
+
 /-- The inverse bijection `toWithKoranyi.symm : WithKoranyiMetric ≃ WithSubRiemannianMetric` is
 `(3, 6)`-bi-Lipschitz. -/
 theorem biLipschitzWith_toWithKoranyi_symm : BiLipschitzWith 3 6 toWithKoranyi.symm :=
   toWithKoranyi.biLipschitzWith_symm biLipschitzWith_toWithKoranyi
+
 /-- Coordinate homeomorphism `WithSubRiemannianMetric ≃ₜ ℝ × ℝ × ℝ`: the Carnot–Carathéodory
 topology on `Nil` coincides with the standard manifold topology of `ℝ³`. -/
 def WithSubRiemannianMetric.homeomorphProd : WithSubRiemannianMetric ≃ₜ ℝ × ℝ × ℝ :=
@@ -719,33 +789,41 @@ def WithSubRiemannianMetric.homeomorphProd : WithSubRiemannianMetric ≃ₜ ℝ 
         HeisenbergGroup.WithKoranyiMetric.homeomorphProd.symm.continuous).congr fun r ↦ by
           apply ofSubRiemannian.injective; apply toHeisenberg.injective
           ext <;> simp [Function.comp_apply] }
+
 /-- Forward evaluation of `WithSubRiemannianMetric.homeomorphProd`. -/
 @[simp] lemma WithSubRiemannianMetric.homeomorphProd_apply (x : WithSubRiemannianMetric) :
     WithSubRiemannianMetric.homeomorphProd x = toProd (ofSubRiemannian x) := rfl
+
 /-- Inverse evaluation of `WithSubRiemannianMetric.homeomorphProd`. -/
 @[simp] lemma WithSubRiemannianMetric.homeomorphProd_symm_apply (r : ℝ × ℝ × ℝ) :
     WithSubRiemannianMetric.homeomorphProd.symm r = toSubRiemannian (toProd.symm r) := rfl
+
 /-- `Nil.WithSubRiemannianMetric` is a complete metric space. -/
 instance instCompleteSpaceWithSubRiemannianMetric : CompleteSpace WithSubRiemannianMetric :=
   (biLipschitzWith_toWithKoranyi.isUniformInducing.completeSpace_congr
     toWithKoranyi.surjective).mpr inferInstance
+
 /-- `Nil.WithSubRiemannianMetric` is metric doubling. -/
 instance instIsDoublingWithSubRiemannianMetric : Metric.IsDoubling WithSubRiemannianMetric :=
   biLipschitzWith_toWithKoranyi.isDoubling
+
 /-- `Nil.WithSubRiemannianMetric` is a proper metric space (compact closed balls). -/
 instance instProperSpaceWithSubRiemannianMetric : ProperSpace WithSubRiemannianMetric :=
   Metric.properSpace_of_completeSpace_of_isDoubling
+
 /-- **Sub-Riemannian Hopf–Rinow geodesicity of `Nil`**: every pair of points in
 `Nil.WithSubRiemannianMetric` is joined by a shortest geodesic segment. -/
 instance instIsGeodesicSpaceWithSubRiemannianMetric :
     TauCeti.IsGeodesicSpace WithSubRiemannianMetric :=
   TauCeti.IsLengthSpace.isGeodesicSpace_of_properSpace
+
 /-- **Mitchell–Pansu metric dimension of `Nil`**: the global Assouad dimension of
 `Nil.WithSubRiemannianMetric` equals `4` (strictly exceeding its topological dimension `3`). -/
 theorem assouadDim_univ_withSubRiemannianMetric :
     Metric.assouadDim (univ : Set WithSubRiemannianMetric) = 4 := by
   rw [← biLipschitzWith_toWithKoranyi.assouadDim_range, toWithKoranyi.surjective.range_eq,
     HeisenbergGroup.assouadDim_univ_withKoranyiMetric]
+
 /-- **Pansu–Semmes bi-Lipschitz non-embeddability**: for every `d ≤ 3`, there exists no
 bi-Lipschitz map from `Nil.WithSubRiemannianMetric` into `EuclideanSpace ℝ (Fin d)`. -/
 theorem not_exists_biLipschitzWith_withSubRiemannianMetric_euclideanSpace {d : ℕ} (hd : d ≤ 3) :
@@ -800,6 +878,7 @@ theorem subRiemannianEDist_le_mul_sqrt_dist_on_closedBall {R : ℝ} (hR : 0 ≤ 
   refine (subRiemannianEDist_one_mk_le u.x u.y u.z).trans (ENNReal.ofReal_le_ofReal ?_)
   have hx_bound : |u.x| ≤ d := hux ▸ hdx; have hy_bound : |u.y| ≤ d := huy ▸ hdy
   nlinarith [Real.sqrt_nonneg d]
+
 /-- On every Euclidean closed ball `Metric.closedBall (0 : ℝ × ℝ × ℝ) R`, the map
 `toSubRiemannian ∘ toProd.symm : ℝ × ℝ × ℝ → WithSubRiemannianMetric` is `1/2`-Hölder continuous. -/
 theorem holderOnWith_closedBall_toSubRiemannian (R : ℝ≥0) :
@@ -815,6 +894,7 @@ theorem holderOnWith_closedBall_toSubRiemannian (R : ℝ≥0) :
   change (4 * √(R : ℝ) + 4 * √(1 + (R : ℝ))) * √(dist a b) =
     (4 * √(R : ℝ) + 4 * √(1 + (R : ℝ))) * dist a b ^ (((1 / 2 : ℝ≥0) : ℝ))
   congr 1; rw [Real.sqrt_eq_rpow]; push_cast; rfl
+
 /-- **Failure of local Lipschitz continuity of `Nil.subRiemannianEDist`**: at every `p : Nil`, for
 every Lipschitz constant `K : ℝ≥0` and radius `δ > 0`, there exists `q : Nil` within Euclidean
 distance `< δ` of `p` such that `K * dist_Euc(q, p) < d_CC(p, q)`. -/

@@ -75,8 +75,10 @@ $\lim_{n \to \infty} \|a^n\|^{1/n}$ vanishes. -/
 def IsQuasinilpotent (a : A) : Prop := gelfandRadius a = 0
 
 theorem isQuasinilpotent_def {a : A} : IsQuasinilpotent a ↔ gelfandRadius a = 0 := Iff.rfl
+
 @[grind =] theorem isQuasinilpotent_iff {a : A} :
     IsQuasinilpotent a ↔ gelfandRadius a = 0 := Iff.rfl
+
 @[simp] theorem isQuasinilpotent_zero : IsQuasinilpotent (0 : A) := gelfandRadius_zero
 
 /-- An element $a$ of a seminormed ring is quasinilpotent iff $\|a^n\|^{1/n} \to 0$. -/
@@ -877,6 +879,7 @@ theorem quasinilpotentPart_zero_complex : (0 : ℂ →L[ℂ] ℂ).quasinilpotent
 noncomputable def complexShear : (ℂ × ℂ) →L[ℂ] (ℂ × ℂ) := (inl ℂ ℂ ℂ).comp (snd ℂ ℂ ℂ)
 
 theorem complexShear_def : complexShear = (inl ℂ ℂ ℂ).comp (snd ℂ ℂ ℂ) := rfl
+
 @[simp, grind =] theorem complexShear_apply (p : ℂ × ℂ) : complexShear p = (p.2, 0) := rfl
 
 /-- `ContinuousLinearMap.complexShear` is nonzero. -/

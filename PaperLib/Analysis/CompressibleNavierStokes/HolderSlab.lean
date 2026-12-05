@@ -109,8 +109,11 @@ theorem hasDerivAt_coord1_symm (x : ℝ) : HasDerivAt coord1.symm e0 x := by
 variable {α : ℝ≥0} {t₀ t₁ : ℝ} {ht : t₀ < t₁}
 
 private local instance : NormedAddCommGroup (E1 →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ (E1 →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedAddCommGroup (E1 →L[ℝ] E1 →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ (E1 →L[ℝ] E1 →L[ℝ] ℝ) := inferInstance
 
 /-- Scalar first spatial derivative `∂ₓ u` on `ParabolicC2HolderSpace α E1 ℝ ht`. -/

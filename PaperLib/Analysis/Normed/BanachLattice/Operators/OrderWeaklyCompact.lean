@@ -438,6 +438,7 @@ private noncomputable def dfSeminorm (T : E →L[ℝ] Y) : Seminorm ℝ E :=
 private def DFPreLattice (_T : E →L[ℝ] Y) : Type u := E
 
 private def toDFPre (T : E →L[ℝ] Y) : E ≃ DFPreLattice T := Equiv.refl E
+
 private def ofDFPre {T : E →L[ℝ] Y} : DFPreLattice T ≃ E := Equiv.refl E
 
 private noncomputable instance instSeminormedAddCommGroupDFPre (T : E →L[ℝ] Y) :

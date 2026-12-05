@@ -69,6 +69,7 @@ variable {X : Type*} [MeasurableSpace X] [PseudoMetricSpace X]
 /-- The population $q$-Fréchet objective function $x \mapsto \int d(x, y)^q \, d\mu(y)$ of a
 measure `μ` on a pseudometric space `X`. -/
 @[expose] def frechetFunction (μ : Measure X) (q : ℝ) (x : X) : ℝ := ∫ y, dist x y ^ q ∂μ
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.frechetFunction`. -/
 theorem frechetFunction_def (μ : Measure X) (q : ℝ) (x : X) :
     frechetFunction μ q x = ∫ y, dist x y ^ q ∂μ := rfl
@@ -76,6 +77,7 @@ theorem frechetFunction_def (μ : Measure X) (q : ℝ) (x : X) :
 /-- The population Fréchet median objective function $x \mapsto \int d(x, y) \, d\mu(y)$ of a
 measure `μ` on a pseudometric space `X`. -/
 @[expose] def frechetMedianFunction (μ : Measure X) (x : X) : ℝ := ∫ y, dist x y ∂μ
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.frechetMedianFunction`. -/
 theorem frechetMedianFunction_def (μ : Measure X) (x : X) :
     frechetMedianFunction μ x = ∫ y, dist x y ∂μ := rfl
@@ -83,6 +85,7 @@ theorem frechetMedianFunction_def (μ : Measure X) (x : X) :
 /-- The population Fréchet mean objective function $x \mapsto \int d(x, y)^2 \, d\mu(y)$ of a
 measure `μ` on a pseudometric space `X`. -/
 @[expose] def frechetMeanFunction (μ : Measure X) (x : X) : ℝ := ∫ y, dist x y ^ 2 ∂μ
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.frechetMeanFunction`. -/
 theorem frechetMeanFunction_def (μ : Measure X) (x : X) :
     frechetMeanFunction μ x = ∫ y, dist x y ^ 2 ∂μ := rfl
@@ -90,6 +93,7 @@ theorem frechetMeanFunction_def (μ : Measure X) (x : X) :
 /-- The population $q$-Fréchet set of global minimizers of `frechetFunction μ q`. -/
 @[expose] def frechetSet (μ : Measure X) (q : ℝ) : Set X :=
   {x | IsMinOn (frechetFunction μ q) Set.univ x}
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.frechetSet`. -/
 theorem frechetSet_def (μ : Measure X) (q : ℝ) :
     frechetSet μ q = {x | IsMinOn (frechetFunction μ q) Set.univ x} := rfl
@@ -97,6 +101,7 @@ theorem frechetSet_def (μ : Measure X) (q : ℝ) :
 /-- The population Fréchet median set of global minimizers of `frechetMedianFunction μ`. -/
 @[expose] def frechetMedianSet (μ : Measure X) : Set X :=
   {x | IsMinOn (frechetMedianFunction μ) Set.univ x}
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.frechetMedianSet`. -/
 theorem frechetMedianSet_def (μ : Measure X) :
     frechetMedianSet μ = {x | IsMinOn (frechetMedianFunction μ) Set.univ x} := rfl
@@ -104,6 +109,7 @@ theorem frechetMedianSet_def (μ : Measure X) :
 /-- The population Fréchet mean set of global minimizers of `frechetMeanFunction μ`. -/
 @[expose] def frechetMeanSet (μ : Measure X) : Set X :=
   {x | IsMinOn (frechetMeanFunction μ) Set.univ x}
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.frechetMeanSet`. -/
 theorem frechetMeanSet_def (μ : Measure X) :
     frechetMeanSet μ = {x | IsMinOn (frechetMeanFunction μ) Set.univ x} := rfl
@@ -113,6 +119,7 @@ theorem frechetMeanSet_def (μ : Measure X) :
 theorem frechetFunction_one (μ : Measure X) :
     frechetFunction μ 1 = frechetMedianFunction μ := by
   ext x; simp [frechetFunction_def, frechetMedianFunction_def]
+
 /-- Pointwise form of `frechetFunction_one`. -/
 theorem frechetFunction_one_apply (μ : Measure X) (x : X) :
     frechetFunction μ 1 x = frechetMedianFunction μ x := congrFun (frechetFunction_one μ) x
@@ -122,6 +129,7 @@ theorem frechetFunction_one_apply (μ : Measure X) (x : X) :
 theorem frechetFunction_two (μ : Measure X) :
     frechetFunction μ 2 = frechetMeanFunction μ := by
   ext x; simp [frechetFunction_def, frechetMeanFunction_def]
+
 /-- Pointwise form of `frechetFunction_two`. -/
 theorem frechetFunction_two_apply (μ : Measure X) (x : X) :
     frechetFunction μ 2 x = frechetMeanFunction μ x := congrFun (frechetFunction_two μ) x
@@ -130,6 +138,7 @@ theorem frechetFunction_two_apply (μ : Measure X) (x : X) :
 @[simp]
 theorem frechetSet_one (μ : Measure X) : frechetSet μ 1 = frechetMedianSet μ := by
   simp [frechetSet_def, frechetMedianSet_def]
+
 /-- At exponent `q = 2`, `frechetSet` agrees with `frechetMeanSet`. -/
 @[simp]
 theorem frechetSet_two (μ : Measure X) : frechetSet μ 2 = frechetMeanSet μ := by
@@ -139,6 +148,7 @@ theorem frechetSet_two (μ : Measure X) : frechetSet μ 2 = frechetMeanSet μ :=
 @[simp, grind =]
 theorem mem_frechetSet_iff {μ : Measure X} {q : ℝ} {x : X} :
     x ∈ frechetSet μ q ↔ IsMinOn (frechetFunction μ q) Set.univ x := Iff.rfl
+
 /-- Universal-inequality characterization of membership in `frechetSet`. -/
 theorem mem_frechetSet_iff_forall_le {μ : Measure X} {q : ℝ} {x : X} :
     x ∈ frechetSet μ q ↔ ∀ z, frechetFunction μ q x ≤ frechetFunction μ q z := isMinOn_univ_iff
@@ -147,6 +157,7 @@ theorem mem_frechetSet_iff_forall_le {μ : Measure X} {q : ℝ} {x : X} :
 @[simp, grind =]
 theorem mem_frechetMedianSet_iff {μ : Measure X} {x : X} :
     x ∈ frechetMedianSet μ ↔ IsMinOn (frechetMedianFunction μ) Set.univ x := Iff.rfl
+
 /-- Universal-inequality characterization of membership in `frechetMedianSet`. -/
 theorem mem_frechetMedianSet_iff_forall_le {μ : Measure X} {x : X} :
     x ∈ frechetMedianSet μ ↔ ∀ z, frechetMedianFunction μ x ≤ frechetMedianFunction μ z :=
@@ -156,6 +167,7 @@ theorem mem_frechetMedianSet_iff_forall_le {μ : Measure X} {x : X} :
 @[simp, grind =]
 theorem mem_frechetMeanSet_iff {μ : Measure X} {x : X} :
     x ∈ frechetMeanSet μ ↔ IsMinOn (frechetMeanFunction μ) Set.univ x := Iff.rfl
+
 /-- Universal-inequality characterization of membership in `frechetMeanSet`. -/
 theorem mem_frechetMeanSet_iff_forall_le {μ : Measure X} {x : X} :
     x ∈ frechetMeanSet μ ↔ ∀ z, frechetMeanFunction μ x ≤ frechetMeanFunction μ z :=
@@ -170,9 +182,11 @@ theorem frechetFunction_eq_of_mem_frechetSet {μ : Measure X} {q : ℝ} {x y : X
 /-- The population $q$-Fréchet function is nonnegative everywhere. -/
 theorem frechetFunction_nonneg (μ : Measure X) (q : ℝ) (x : X) : 0 ≤ frechetFunction μ q x :=
   integral_nonneg fun _ ↦ Real.rpow_nonneg dist_nonneg q
+
 /-- The population Fréchet median function is nonnegative everywhere. -/
 theorem frechetMedianFunction_nonneg (μ : Measure X) (x : X) : 0 ≤ frechetMedianFunction μ x :=
   integral_nonneg fun _ ↦ dist_nonneg
+
 /-- The population Fréchet mean function is nonnegative everywhere. -/
 theorem frechetMeanFunction_nonneg (μ : Measure X) (x : X) : 0 ≤ frechetMeanFunction μ x :=
   integral_nonneg fun _ ↦ sq_nonneg _
@@ -181,22 +195,27 @@ theorem frechetMeanFunction_nonneg (μ : Measure X) (x : X) : 0 ≤ frechetMeanF
 @[simp]
 theorem frechetFunction_zero_measure (q : ℝ) (x : X) : frechetFunction (0 : Measure X) q x = 0 := by
   simp [frechetFunction_def]
+
 /-- Under the zero measure, `frechetMedianFunction` vanishes identically. -/
 @[simp]
 theorem frechetMedianFunction_zero_measure (x : X) : frechetMedianFunction (0 : Measure X) x = 0 :=
   by simp [frechetMedianFunction_def]
+
 /-- Under the zero measure, `frechetMeanFunction` vanishes identically. -/
 @[simp]
 theorem frechetMeanFunction_zero_measure (x : X) : frechetMeanFunction (0 : Measure X) x = 0 := by
   simp [frechetMeanFunction_def]
+
 /-- Under the zero measure, every point belongs to `frechetSet`. -/
 @[simp]
 theorem frechetSet_zero_measure (q : ℝ) : frechetSet (0 : Measure X) q = Set.univ := by
   ext x; simp [isMinOn_univ_iff]
+
 /-- Under the zero measure, every point belongs to `frechetMedianSet`. -/
 @[simp]
 theorem frechetMedianSet_zero_measure : frechetMedianSet (0 : Measure X) = Set.univ := by
   rw [← frechetSet_one, frechetSet_zero_measure]
+
 /-- Under the zero measure, every point belongs to `frechetMeanSet`. -/
 @[simp]
 theorem frechetMeanSet_zero_measure : frechetMeanSet (0 : Measure X) = Set.univ := by
@@ -213,6 +232,7 @@ variable {ι ι' X : Type*} [Fintype ι] [Fintype ι'] [PseudoMetricSpace X]
 $y \mapsto |\iota|^{-1} \sum_{k \in \iota} d(y, x_k)^q$ of a finite sample `x : ι → X`. -/
 @[expose] def empiricalFrechetFunction (x : ι → X) (q : ℝ) (y : X) : ℝ :=
   (Fintype.card ι : ℝ)⁻¹ * ∑ k : ι, dist y (x k) ^ q
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.empiricalFrechetFunction`. -/
 theorem empiricalFrechetFunction_def (x : ι → X) (q : ℝ) (y : X) :
     empiricalFrechetFunction x q y = (Fintype.card ι : ℝ)⁻¹ * ∑ k : ι, dist y (x k) ^ q := rfl
@@ -221,6 +241,7 @@ theorem empiricalFrechetFunction_def (x : ι → X) (q : ℝ) (y : X) :
 $y \mapsto |\iota|^{-1} \sum_{k \in \iota} d(y, x_k)$ of a finite sample `x : ι → X`. -/
 @[expose] def empiricalFrechetMedianFunction (x : ι → X) (y : X) : ℝ :=
   (Fintype.card ι : ℝ)⁻¹ * ∑ k : ι, dist y (x k)
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.empiricalFrechetMedianFunction`. -/
 theorem empiricalFrechetMedianFunction_def (x : ι → X) (y : X) :
     empiricalFrechetMedianFunction x y = (Fintype.card ι : ℝ)⁻¹ * ∑ k : ι, dist y (x k) := rfl
@@ -229,6 +250,7 @@ theorem empiricalFrechetMedianFunction_def (x : ι → X) (y : X) :
 $y \mapsto |\iota|^{-1} \sum_{k \in \iota} d(y, x_k)^2$ of a finite sample `x : ι → X`. -/
 @[expose] def empiricalFrechetMeanFunction (x : ι → X) (y : X) : ℝ :=
   (Fintype.card ι : ℝ)⁻¹ * ∑ k : ι, dist y (x k) ^ 2
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.empiricalFrechetMeanFunction`. -/
 theorem empiricalFrechetMeanFunction_def (x : ι → X) (y : X) :
     empiricalFrechetMeanFunction x y = (Fintype.card ι : ℝ)⁻¹ * ∑ k : ι, dist y (x k) ^ 2 := rfl
@@ -236,6 +258,7 @@ theorem empiricalFrechetMeanFunction_def (x : ι → X) (y : X) :
 /-- The empirical $q$-Fréchet set of global minimizers of `empiricalFrechetFunction x q`. -/
 @[expose] def empiricalFrechetSet (x : ι → X) (q : ℝ) : Set X :=
   {y | IsMinOn (empiricalFrechetFunction x q) Set.univ y}
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.empiricalFrechetSet`. -/
 theorem empiricalFrechetSet_def (x : ι → X) (q : ℝ) :
     empiricalFrechetSet x q = {y | IsMinOn (empiricalFrechetFunction x q) Set.univ y} := rfl
@@ -244,6 +267,7 @@ theorem empiricalFrechetSet_def (x : ι → X) (q : ℝ) :
 `empiricalFrechetMedianFunction x`. -/
 @[expose] def empiricalFrechetMedianSet (x : ι → X) : Set X :=
   {y | IsMinOn (empiricalFrechetMedianFunction x) Set.univ y}
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.empiricalFrechetMedianSet`. -/
 theorem empiricalFrechetMedianSet_def (x : ι → X) :
     empiricalFrechetMedianSet x = {y | IsMinOn (empiricalFrechetMedianFunction x) Set.univ y} := rfl
@@ -251,6 +275,7 @@ theorem empiricalFrechetMedianSet_def (x : ι → X) :
 /-- The empirical Fréchet mean set of global minimizers of `empiricalFrechetMeanFunction x`. -/
 @[expose] def empiricalFrechetMeanSet (x : ι → X) : Set X :=
   {y | IsMinOn (empiricalFrechetMeanFunction x) Set.univ y}
+
 /-- Unfolding lemma for `PaperLib.ProbabilityTheory.empiricalFrechetMeanSet`. -/
 theorem empiricalFrechetMeanSet_def (x : ι → X) :
     empiricalFrechetMeanSet x = {y | IsMinOn (empiricalFrechetMeanFunction x) Set.univ y} := rfl
@@ -261,6 +286,7 @@ theorem empiricalFrechetMeanSet_def (x : ι → X) :
 theorem empiricalFrechetFunction_one (x : ι → X) :
     empiricalFrechetFunction x 1 = empiricalFrechetMedianFunction x := by
   ext y; simp [empiricalFrechetFunction_def, empiricalFrechetMedianFunction_def]
+
 /-- Pointwise form of `empiricalFrechetFunction_one`. -/
 theorem empiricalFrechetFunction_one_apply (x : ι → X) (y : X) :
     empiricalFrechetFunction x 1 y = empiricalFrechetMedianFunction x y :=
@@ -271,6 +297,7 @@ theorem empiricalFrechetFunction_one_apply (x : ι → X) (y : X) :
 theorem empiricalFrechetFunction_two (x : ι → X) :
     empiricalFrechetFunction x 2 = empiricalFrechetMeanFunction x := by
   ext y; simp [empiricalFrechetFunction_def, empiricalFrechetMeanFunction_def]
+
 /-- Pointwise form of `empiricalFrechetFunction_two`. -/
 theorem empiricalFrechetFunction_two_apply (x : ι → X) (y : X) :
     empiricalFrechetFunction x 2 y = empiricalFrechetMeanFunction x y :=
@@ -281,6 +308,7 @@ theorem empiricalFrechetFunction_two_apply (x : ι → X) (y : X) :
 theorem empiricalFrechetSet_one (x : ι → X) :
     empiricalFrechetSet x 1 = empiricalFrechetMedianSet x := by
   simp [empiricalFrechetSet_def, empiricalFrechetMedianSet_def]
+
 /-- At exponent `q = 2`, `empiricalFrechetSet` agrees with `empiricalFrechetMeanSet`. -/
 @[simp]
 theorem empiricalFrechetSet_two (x : ι → X) :

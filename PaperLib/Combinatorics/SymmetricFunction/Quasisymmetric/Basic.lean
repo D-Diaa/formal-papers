@@ -52,16 +52,22 @@ namespace Quasisymmetric
 
 /-- The list of nonzero exponents `(u i₁, ..., u iₛ)` of `u : ℕ+ →₀ ℕ` in increasing order. -/
 def suppVals (u : ℕ+ →₀ ℕ) : List ℕ := (u.support.sort (· ≤ ·)).map u
+
 /-- Definitional unfolding of `Quasisymmetric.suppVals`. -/
 theorem suppVals_def (u : ℕ+ →₀ ℕ) : suppVals u = (u.support.sort (· ≤ ·)).map u := by rfl
+
 @[simp] theorem suppVals_zero : suppVals (0 : ℕ+ →₀ ℕ) = [] := by simp [suppVals]
+
 @[simp] theorem suppVals_eq_nil_iff {u : ℕ+ →₀ ℕ} : suppVals u = [] ↔ u = 0 := by
   rw [suppVals_def, ← List.length_eq_zero_iff, List.length_map, u.support.length_sort,
     Finset.card_eq_zero, Finsupp.support_eq_empty]
+
 theorem length_suppVals (u : ℕ+ →₀ ℕ) : (suppVals u).length = u.support.card := by simp [suppVals]
+
 theorem pos_of_mem_suppVals {u : ℕ+ →₀ ℕ} {k : ℕ} (hk : k ∈ suppVals u) : 0 < k := by
   rcases List.mem_map.mp hk with ⟨i, hi, rfl⟩
   exact Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp ((u.support.mem_sort (· ≤ ·)).mp hi))
+
 @[simp] theorem sum_suppVals (u : ℕ+ →₀ ℕ) : (suppVals u).sum = u.degree := by
   have hm : ((u.support.sort (· ≤ ·)).map u : Multiset ℕ) = u.support.val.map u := by
     rw [← Multiset.map_coe, u.support.sort_eq (· ≤ ·)]
@@ -72,8 +78,10 @@ theorem pos_of_mem_suppVals {u : ℕ+ →₀ ℕ} {k : ℕ} (hk : k ∈ suppVals
 /-- Strong composition of `u.degree` formed by the nonzero exponents of `u : ℕ+ →₀ ℕ`. -/
 def compOfFinsupp (u : ℕ+ →₀ ℕ) : Composition u.degree where
   blocks := suppVals u; blocks_pos hk := pos_of_mem_suppVals hk; blocks_sum := sum_suppVals u
+
 @[simp] theorem blocks_compOfFinsupp (u : ℕ+ →₀ ℕ) :
     (compOfFinsupp u).blocks = suppVals u := by rfl
+
 @[simp] theorem length_compOfFinsupp (u : ℕ+ →₀ ℕ) :
     (compOfFinsupp u).length = u.support.card := length_suppVals u
 
@@ -119,21 +127,27 @@ private theorem suppVals_sum_single_strictMono {m : ℕ} {f : Fin m → ℕ+} (h
 /-- Exponent vector `∑ k, Finsupp.single (f k) (α.blocksFun k)` placing `α` at positions `f`. -/
 def finsuppOfComp {n : ℕ} (α : Composition n) (f : Fin α.length → ℕ+) : ℕ+ →₀ ℕ :=
   ∑ k : Fin α.length, Finsupp.single (f k) (α.blocksFun k)
+
 /-- Definitional unfolding of `Quasisymmetric.finsuppOfComp`. -/
 theorem finsuppOfComp_def {n : ℕ} (α : Composition n) (f : Fin α.length → ℕ+) :
     finsuppOfComp α f = ∑ k : Fin α.length, Finsupp.single (f k) (α.blocksFun k) := by rfl
+
 @[simp] theorem degree_finsuppOfComp {n : ℕ} (α : Composition n) (f : Fin α.length → ℕ+) :
     (finsuppOfComp α f).degree = n := by
   rw [finsuppOfComp_def, map_sum]; simp only [Finsupp.degree_single]; exact α.sum_blocksFun
+
 theorem finsuppOfComp_apply_self {n : ℕ} {α : Composition n} {f : Fin α.length → ℕ+}
     (hf : StrictMono f) (k : Fin α.length) : finsuppOfComp α f (f k) = α.blocksFun k :=
   sum_single_strictMono_apply hf α.blocksFun k
+
 theorem finsuppOfComp_apply_of_notMem_range {n : ℕ} {α : Composition n}
     {f : Fin α.length → ℕ+} {x : ℕ+} (hx : x ∉ Set.range f) : finsuppOfComp α f x = 0 :=
   sum_single_apply_of_notMem_range α.blocksFun hx
+
 @[simp] theorem support_finsuppOfComp {n : ℕ} {α : Composition n} {f : Fin α.length → ℕ+}
     (hf : StrictMono f) : (finsuppOfComp α f).support = Finset.univ.image f :=
   support_sum_single_strictMono hf α.one_le_blocksFun
+
 @[simp] theorem suppVals_finsuppOfComp {n : ℕ} {α : Composition n} {f : Fin α.length → ℕ+}
     (hf : StrictMono f) : suppVals (finsuppOfComp α f) = α.blocks := by
   rw [finsuppOfComp_def, suppVals_sum_single_strictMono hf α.one_le_blocksFun, α.ofFn_blocksFun]
@@ -141,12 +155,15 @@ theorem finsuppOfComp_apply_of_notMem_range {n : ℕ} {α : Composition n}
 /-- Canonical exponent vector $x_1^{\alpha_1} \cdots x_s^{\alpha_s}$ of $\alpha \vDash n$. -/
 def canonicalFinsupp {n : ℕ} (α : Composition n) : ℕ+ →₀ ℕ :=
   finsuppOfComp α fun k ↦ ⟨k.1 + 1, Nat.succ_pos k.1⟩
+
 /-- Definitional unfolding of `Quasisymmetric.canonicalFinsupp`. -/
 theorem canonicalFinsupp_def {n : ℕ} (α : Composition n) :
     canonicalFinsupp α = finsuppOfComp α fun k ↦ ⟨k.1 + 1, Nat.succ_pos k.1⟩ := by rfl
+
 @[simp] theorem suppVals_canonicalFinsupp {n : ℕ} (α : Composition n) :
     suppVals (canonicalFinsupp α) = α.blocks :=
   suppVals_finsuppOfComp fun _ _ h ↦ Nat.succ_lt_succ h
+
 @[simp] theorem degree_canonicalFinsupp {n : ℕ} (α : Composition n) :
     (canonicalFinsupp α).degree = n := degree_finsuppOfComp α _
 
@@ -181,31 +198,41 @@ variable {σ R : Type*} [Semiring R]
 /-- A power series `f` has bounded degree if all monomials above some degree `N` vanish. -/
 def IsBoundedDegree (f : MvPowerSeries σ R) : Prop :=
   ∃ N : ℕ, ∀ u : σ →₀ ℕ, N < u.degree → coeff u f = 0
+
 /-- Definitional unfolding of `MvPowerSeries.IsBoundedDegree`. -/
 theorem isBoundedDegree_def (f : MvPowerSeries σ R) :
     IsBoundedDegree f = (∃ N : ℕ, ∀ u : σ →₀ ℕ, N < u.degree → coeff u f = 0) := by rfl
+
 @[simp] theorem isBoundedDegree_zero : IsBoundedDegree (0 : MvPowerSeries σ R) :=
   ⟨0, fun _ _ ↦ coeff_zero _⟩
+
 @[simp] theorem isBoundedDegree_C (r : R) : IsBoundedDegree (C r : MvPowerSeries σ R) :=
   ⟨0, fun u hu ↦ coeff_C_of_ne_zero (fun h0 ↦ by rw [h0, map_zero] at hu; omega) r⟩
+
 @[simp] theorem isBoundedDegree_one : IsBoundedDegree (1 : MvPowerSeries σ R) := by
   simpa using isBoundedDegree_C (σ := σ) (1 : R)
+
 @[simp] theorem isBoundedDegree_monomial (d : σ →₀ ℕ) (r : R) :
     IsBoundedDegree (monomial d r : MvPowerSeries σ R) :=
   ⟨d.degree, fun u hu ↦ coeff_monomial_ne (fun h ↦ by rw [h] at hu; exact lt_irrefl _ hu) r⟩
+
 theorem IsBoundedDegree.add {f g : MvPowerSeries σ R}
     (hf : IsBoundedDegree f) (hg : IsBoundedDegree g) : IsBoundedDegree (f + g) :=
   let ⟨N₁, hN₁⟩ := hf; let ⟨N₂, hN₂⟩ := hg
   ⟨max N₁ N₂, fun u hu ↦ by rw [map_add, hN₁ u (by omega), hN₂ u (by omega), add_zero]⟩
+
 theorem IsBoundedDegree.smul {f : MvPowerSeries σ R} (c : R) (hf : IsBoundedDegree f) :
     IsBoundedDegree (c • f) :=
   let ⟨N, hN⟩ := hf; ⟨N, fun u hu ↦ by rw [(coeff u).map_smul, hN u hu, smul_zero]⟩
+
 theorem IsBoundedDegree.neg {R' : Type*} [Ring R'] {f : MvPowerSeries σ R'}
     (hf : IsBoundedDegree f) : IsBoundedDegree (-f) :=
   let ⟨N, hN⟩ := hf; ⟨N, fun u hu ↦ by rw [map_neg, hN u hu, neg_zero]⟩
+
 theorem IsBoundedDegree.sub {R' : Type*} [Ring R'] {f g : MvPowerSeries σ R'}
     (hf : IsBoundedDegree f) (hg : IsBoundedDegree g) : IsBoundedDegree (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
+
 private theorem coeff_mul_eq_zero_of_add_lt {f g : MvPowerSeries σ R} {N₁ N₂ : ℕ}
     (hN₁ : ∀ u, N₁ < u.degree → coeff u f = 0) (hN₂ : ∀ u, N₂ < u.degree → coeff u g = 0)
     {u : σ →₀ ℕ} (hu : N₁ + N₂ < u.degree) : coeff u (f * g) = 0 := by
@@ -213,16 +240,20 @@ private theorem coeff_mul_eq_zero_of_add_lt {f g : MvPowerSeries σ R} {N₁ N�
   rw [coeff_mul]; refine Finset.sum_eq_zero fun ⟨p, q⟩ hpq ↦ ?_
   have hdeg : u.degree = p.degree + q.degree := by rw [← Finset.mem_antidiagonal.mp hpq, map_add]
   by_cases hp : N₁ < p.degree <;> [rw [hN₁ p hp, zero_mul]; rw [hN₂ q (by omega), mul_zero]]
+
 theorem IsBoundedDegree.mul {f g : MvPowerSeries σ R}
     (hf : IsBoundedDegree f) (hg : IsBoundedDegree g) : IsBoundedDegree (f * g) :=
   let ⟨N₁, hN₁⟩ := hf; let ⟨N₂, hN₂⟩ := hg
   ⟨N₁ + N₂, fun _ hu ↦ coeff_mul_eq_zero_of_add_lt hN₁ hN₂ hu⟩
+
 theorem isBoundedDegree_sum {ι : Type*} (s : Finset ι) (f : ι → MvPowerSeries σ R)
     (hf : ∀ i ∈ s, IsBoundedDegree (f i)) : IsBoundedDegree (∑ i ∈ s, f i) :=
   Finset.sum_induction f (fun g ↦ IsBoundedDegree g) (fun _ _ ha hb ↦ ha.add hb)
     isBoundedDegree_zero hf
+
 theorem IsHomogeneous.isBoundedDegree {f : MvPowerSeries σ R} {p : ℕ} (hf : f.IsHomogeneous p) :
     IsBoundedDegree f := ⟨p, fun _ hu ↦ hf.coeff_eq_zero (Nat.ne_of_gt hu)⟩
+
 theorem isBoundedDegree_homogeneousComponent (f : MvPowerSeries σ R) (p : ℕ) :
     IsBoundedDegree (f.homogeneousComponent p) :=
   IsHomogeneous.isBoundedDegree (isHomogeneous_homogeneousComponent f p)
@@ -244,6 +275,7 @@ theorem isQuasisymmetricSeries_def (f : MvPowerSeries ℕ+ R) :
       (∀ (a : List ℕ+) (i j : Fin a.length → ℕ+), StrictMono i → StrictMono j →
         coeff (∑ k, Finsupp.single (i k) (a[k.1] : ℕ)) f =
           coeff (∑ k, Finsupp.single (j k) (a[k.1] : ℕ)) f) := by rfl
+
 private theorem list_sum_single_eq_finsupp (u : ℕ+ →₀ ℕ) :
     (∑ k : Fin (u.support.sort (· ≤ ·)).length,
       Finsupp.single ((u.support.sort (· ≤ ·))[k.1]) (u (u.support.sort (· ≤ ·))[k.1])) = u := by
@@ -278,37 +310,46 @@ theorem isQuasisymmetricSeries_iff_suppVals {f : MvPowerSeries ℕ+ R} :
   · intro h a i j hi hj; apply h
     rw [Quasisymmetric.suppVals_sum_single_strictMono hi (fun k ↦ (a[k.1]).pos),
       Quasisymmetric.suppVals_sum_single_strictMono hj (fun k ↦ (a[k.1]).pos)]
+
 theorem IsQuasisymmetricSeries.coeff_eq_of_suppVals_eq {f : MvPowerSeries ℕ+ R}
     (hf : IsQuasisymmetricSeries f) {u v : ℕ+ →₀ ℕ}
     (h : Quasisymmetric.suppVals u = Quasisymmetric.suppVals v) : coeff u f = coeff v f :=
   isQuasisymmetricSeries_iff_suppVals.mp hf u v h
+
 theorem isQuasisymmetricSeries_zero : IsQuasisymmetricSeries (0 : MvPowerSeries ℕ+ R) :=
   isQuasisymmetricSeries_iff_suppVals.mpr fun _ _ _ ↦ rfl
+
 theorem isQuasisymmetricSeries_C (r : R) : IsQuasisymmetricSeries (C r : MvPowerSeries ℕ+ R) :=
   isQuasisymmetricSeries_iff_suppVals.mpr fun u v huv ↦ by
     classical
     simp only [coeff_C, show u = 0 ↔ v = 0 by
       rw [← Quasisymmetric.suppVals_eq_nil_iff, huv, Quasisymmetric.suppVals_eq_nil_iff]]
+
 theorem isQuasisymmetricSeries_one : IsQuasisymmetricSeries (1 : MvPowerSeries ℕ+ R) := by
   simpa using isQuasisymmetricSeries_C (1 : R)
+
 theorem IsQuasisymmetricSeries.add {f g : MvPowerSeries ℕ+ R}
     (hf : IsQuasisymmetricSeries f) (hg : IsQuasisymmetricSeries g) :
     IsQuasisymmetricSeries (f + g) :=
   isQuasisymmetricSeries_iff_suppVals.mpr fun _ _ h ↦ by
     rw [map_add, map_add, hf.coeff_eq_of_suppVals_eq h, hg.coeff_eq_of_suppVals_eq h]
+
 theorem IsQuasisymmetricSeries.smul {f : MvPowerSeries ℕ+ R} (c : R) (hf : IsQuasisymmetricSeries f)
     :
     IsQuasisymmetricSeries (c • f) := isQuasisymmetricSeries_iff_suppVals.mpr fun _ _ h ↦ by
   rw [(coeff _).map_smul, (coeff _).map_smul, hf.coeff_eq_of_suppVals_eq h]
+
 theorem IsQuasisymmetricSeries.neg {R' : Type*} [Ring R'] {f : MvPowerSeries ℕ+ R'}
     (hf : IsQuasisymmetricSeries f) : IsQuasisymmetricSeries (-f) :=
       isQuasisymmetricSeries_iff_suppVals.mpr
   fun _ _ h ↦ by rw [map_neg, map_neg, hf.coeff_eq_of_suppVals_eq h]
+
 theorem IsQuasisymmetricSeries.sub {R' : Type*} [Ring R'] {f g : MvPowerSeries ℕ+ R'}
     (hf : IsQuasisymmetricSeries f) (hg : IsQuasisymmetricSeries g) :
     IsQuasisymmetricSeries (f - g) :=
   isQuasisymmetricSeries_iff_suppVals.mpr fun _ _ h ↦ by
     rw [map_sub, map_sub, hf.coeff_eq_of_suppVals_eq h, hg.coeff_eq_of_suppVals_eq h]
+
 private def transportSupport (s t : List ℕ+) (h : s.length = t.length) (p : ℕ+ →₀ ℕ) :
     ℕ+ →₀ ℕ := ∑ k : Fin s.length, Finsupp.single (t[k.1]'(lt_of_lt_of_eq k.2 h)) (p s[k.1])
 
@@ -435,6 +476,7 @@ theorem IsQuasisymmetricSeries.homogeneousComponent {f : MvPowerSeries ℕ+ R}
     simp only [coeff_homogeneousComponent, hdeg]; split_ifs
     · exact hf.coeff_eq_of_suppVals_eq huv
     · rfl
+
 theorem isQuasisymmetricSeries_sum {ι : Type*} (s : Finset ι) (f : ι → MvPowerSeries ℕ+ R)
     (hf : ∀ i ∈ s, IsQuasisymmetricSeries (f i)) : IsQuasisymmetricSeries (∑ i ∈ s, f i) :=
   Finset.sum_induction f (fun g ↦ IsQuasisymmetricSeries g) (fun _ _ ha hb ↦ ha.add hb)
@@ -448,9 +490,11 @@ namespace Quasisymmetric
 
 private theorem isHomogeneous_zero {σ R : Type*} [Semiring R] (n : ℕ) :
     (0 : MvPowerSeries σ R).IsHomogeneous n := fun {d} hd ↦ by simp at hd
+
 private theorem isHomogeneous_smul {σ R : Type*} [CommSemiring R] {n : ℕ} (c : R)
     {f : MvPowerSeries σ R} (hf : f.IsHomogeneous n) : (c • f).IsHomogeneous n := fun {d} hd ↦
   hf fun h0 ↦ hd (by rw [(MvPowerSeries.coeff d).map_smul, h0, smul_zero])
+
 private theorem isHomogeneous_one {σ R : Type*} [Semiring R] :
     (1 : MvPowerSeries σ R).IsHomogeneous 0 := fun {d} hd ↦ by
   classical
@@ -467,6 +511,7 @@ def QSym (R : Type*) [CommSemiring R] : Subalgebra R (MvPowerSeries ℕ+ R) wher
   algebraMap_mem' r := by
     rw [← MvPowerSeries.c_eq_algebraMap]
     exact ⟨MvPowerSeries.isQuasisymmetricSeries_C r, MvPowerSeries.isBoundedDegree_C r⟩
+
 @[simp] theorem mem_QSym_iff {R : Type*} [CommSemiring R] {f : MvPowerSeries ℕ+ R} :
     f ∈ QSym R ↔ MvPowerSeries.IsQuasisymmetricSeries f ∧ MvPowerSeries.IsBoundedDegree f := Iff.rfl
 namespace QSym
@@ -474,27 +519,34 @@ variable {R : Type*} [CommSemiring R]
 theorem isQuasisymmetricSeries (f : QSym R) :
     MvPowerSeries.IsQuasisymmetricSeries (f : MvPowerSeries ℕ+ R) :=
     f.2.1
+
 theorem isBoundedDegree (f : QSym R) :
     MvPowerSeries.IsBoundedDegree (f : MvPowerSeries ℕ+ R) := f.2.2
+
 theorem ext_coeff {f g : QSym R} (h : ∀ u : ℕ+ →₀ ℕ, MvPowerSeries.coeff u
     (f : MvPowerSeries ℕ+ R) = MvPowerSeries.coeff u (g : MvPowerSeries ℕ+ R)) : f = g :=
   Subtype.ext (MvPowerSeries.ext h)
+
 theorem homogeneousComponent_mem (f : QSym R) (p : ℕ) :
     MvPowerSeries.homogeneousComponent p (f : MvPowerSeries ℕ+ R) ∈ QSym R :=
   ⟨(QSym.isQuasisymmetricSeries f).homogeneousComponent p,
     MvPowerSeries.isBoundedDegree_homogeneousComponent _ p⟩
+
 /-- Projection of an element of `QSym R` onto its degree-`p` homogeneous component. -/
 def homogeneousComponent (p : ℕ) : QSym R →ₗ[R] QSym R where
   toFun f := ⟨MvPowerSeries.homogeneousComponent p f.1, homogeneousComponent_mem f p⟩
   map_add' f g := Subtype.ext (map_add (MvPowerSeries.homogeneousComponent p) f.1 g.1)
   map_smul' c f := Subtype.ext (map_smul (MvPowerSeries.homogeneousComponent p) c f.1)
+
 @[simp] theorem coe_homogeneousComponent (p : ℕ) (f : QSym R) :
     (homogeneousComponent p f : MvPowerSeries ℕ+ R) =
       MvPowerSeries.homogeneousComponent p (f : MvPowerSeries ℕ+ R) := by rfl
+
 theorem coeff_homogeneousComponent (p : ℕ) (u : ℕ+ →₀ ℕ) (f : QSym R) :
     MvPowerSeries.coeff u (homogeneousComponent p f : MvPowerSeries ℕ+ R) =
       if u.degree = p then MvPowerSeries.coeff u (f : MvPowerSeries ℕ+ R) else 0 :=
   MvPowerSeries.coeff_homogeneousComponent p u f.1
+
 theorem eq_sum_homogeneousComponent_of_le (f : QSym R) {N : ℕ}
     (hN : ∀ u : ℕ+ →₀ ℕ, N < u.degree → MvPowerSeries.coeff u (f : MvPowerSeries ℕ+ R) = 0) :
     f = ∑ p ∈ Finset.range (N + 1), homogeneousComponent p f := by
@@ -508,6 +560,7 @@ theorem eq_sum_homogeneousComponent_of_le (f : QSym R) {N : ℕ}
       (fun hm ↦ absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hu)) hm)]; simp
   · rw [hN u (Nat.lt_of_not_ge hu), Finset.sum_eq_zero]
     exact fun p hp ↦ ite_eq_right_iff.mpr fun _ ↦ by have := Finset.mem_range.mp hp; omega
+
 theorem eq_sum_homogeneousComponent (f : QSym R) :
     ∃ N : ℕ, f = ∑ p ∈ Finset.range (N + 1), homogeneousComponent p f :=
   let ⟨N, hN⟩ := QSym.isBoundedDegree f; ⟨N, eq_sum_homogeneousComponent_of_le f hN⟩
@@ -520,6 +573,7 @@ def QSymHomogeneous (R : Type*) [CommSemiring R] (n : ℕ) :
   add_mem' ha hb := ⟨ha.1.add hb.1, MvPowerSeries.IsHomogeneous.add ha.2 hb.2⟩
   zero_mem' := ⟨MvPowerSeries.isQuasisymmetricSeries_zero, isHomogeneous_zero n⟩
   smul_mem' c _ hf := ⟨hf.1.smul c, isHomogeneous_smul c hf.2⟩
+
 @[simp] theorem mem_QSymHomogeneous_iff {R : Type*} [CommSemiring R] {n : ℕ}
     {f : MvPowerSeries ℕ+ R} :
     f ∈ QSymHomogeneous R n ↔ MvPowerSeries.IsQuasisymmetricSeries f ∧ f.IsHomogeneous n := Iff.rfl
@@ -528,8 +582,10 @@ section
 variable {R : Type*} [CommSemiring R]
 theorem isQuasisymmetricSeries {n : ℕ} (f : QSymHomogeneous R n) :
     MvPowerSeries.IsQuasisymmetricSeries (f : MvPowerSeries ℕ+ R) := f.2.1
+
 theorem isHomogeneous {n : ℕ} (f : QSymHomogeneous R n) :
     (f : MvPowerSeries ℕ+ R).IsHomogeneous n := f.2.2
+
 theorem ext_coeff {n : ℕ} {f g : QSymHomogeneous R n} (h : ∀ u : ℕ+ →₀ ℕ, MvPowerSeries.coeff u
     (f : MvPowerSeries ℕ+ R) = MvPowerSeries.coeff u (g : MvPowerSeries ℕ+ R)) : f = g :=
   Subtype.ext (MvPowerSeries.ext h)
@@ -543,6 +599,7 @@ section
 variable {R : Type*} [CommSemiring R]
 @[simp] theorem coe_toQSym {n : ℕ} (f : QSymHomogeneous R n) :
     ((toQSym R n f : QSym R) : MvPowerSeries ℕ+ R) = f := by rfl
+
 theorem toQSym_injective (n : ℕ) : Function.Injective (toQSym R n) := fun _ _ h ↦
   Subtype.ext (congrArg (fun x : QSym R ↦ (x : MvPowerSeries ℕ+ R)) h)
 
@@ -551,8 +608,10 @@ theorem toQSym_injective (n : ℕ) : Function.Injective (toQSym R n) := fun _ _ 
 def mul {m n : ℕ} (f : QSymHomogeneous R m) (g : QSymHomogeneous R n) :
     QSymHomogeneous R (m + n) :=
   ⟨f.1 * g.1, f.2.1.mul g.2.1, MvPowerSeries.IsHomogeneous.mul f.2.2 g.2.2⟩
+
 @[simp] theorem coe_mul {m n : ℕ} (f : QSymHomogeneous R m) (g : QSymHomogeneous R n) :
     (mul f g : MvPowerSeries ℕ+ R) = (f : MvPowerSeries ℕ+ R) * (g : MvPowerSeries ℕ+ R) := by rfl
+
 @[simp] theorem toQSym_mul {m n : ℕ} (f : QSymHomogeneous R m) (g : QSymHomogeneous R n) :
     toQSym R (m + n) (mul f g) = toQSym R m f * toQSym R n g := by rfl
 end
@@ -562,11 +621,13 @@ end QSymHomogeneous
 
 private def monomialSeries (R : Type*) [CommSemiring R] {n : ℕ} (α : Composition n) :
     MvPowerSeries ℕ+ R := fun u ↦ if suppVals u = α.blocks then 1 else 0
+
 private theorem isQuasisymmetricSeries_monomialSeries (R : Type*) [CommSemiring R] {n : ℕ}
     (α : Composition n) : MvPowerSeries.IsQuasisymmetricSeries (monomialSeries R α) :=
   MvPowerSeries.isQuasisymmetricSeries_iff_suppVals.mpr fun u v huv ↦ by
     change (if suppVals u = α.blocks then (1 : R) else 0) =
       (if suppVals v = α.blocks then 1 else 0); rw [huv]
+
 private theorem isHomogeneous_monomialSeries (R : Type*) [CommSemiring R] {n : ℕ}
     (α : Composition n) : (monomialSeries R α).IsHomogeneous n := fun {u} hu ↦ by
   change (if suppVals u = α.blocks then (1 : R) else 0) ≠ 0 at hu; split_ifs at hu with h
@@ -578,25 +639,32 @@ private theorem isHomogeneous_monomialSeries (R : Type*) [CommSemiring R] {n : �
 def monomialQSym (R : Type*) [CommSemiring R] {n : ℕ} (α : Composition n) : QSym R :=
   ⟨monomialSeries R α, isQuasisymmetricSeries_monomialSeries R α,
     MvPowerSeries.IsHomogeneous.isBoundedDegree (isHomogeneous_monomialSeries R α)⟩
+
 @[simp] theorem coeff_monomialQSym (R : Type*) [CommSemiring R] {n : ℕ} (α : Composition n)
     (u : ℕ+ →₀ ℕ) : MvPowerSeries.coeff u (monomialQSym R α : MvPowerSeries ℕ+ R) =
       if suppVals u = α.blocks then 1 else 0 := by rfl
+
 @[simp] theorem monomialQSym_zero (R : Type*) [CommSemiring R] (α : Composition 0) :
     monomialQSym R α = 1 := by
   classical
   apply QSym.ext_coeff; intro u
   simp only [coeff_monomialQSym, α.blocks_eq_nil.mpr rfl, suppVals_eq_nil_iff,
     OneMemClass.coe_one, MvPowerSeries.coeff_one]
+
 theorem monomialQSym_mem_homogeneous (R : Type*) [CommSemiring R] {n : ℕ} (α : Composition n) :
     (monomialQSym R α : MvPowerSeries ℕ+ R) ∈ QSymHomogeneous R n :=
   ⟨isQuasisymmetricSeries_monomialSeries R α, isHomogeneous_monomialSeries R α⟩
+
 /-- `monomialQSym R α` viewed in `QSymHomogeneous R n`. -/
 def monomialQSymHom (R : Type*) [CommSemiring R] {n : ℕ} (α : Composition n) :
     QSymHomogeneous R n := ⟨monomialQSym R α, monomialQSym_mem_homogeneous R α⟩
+
 @[simp] theorem coe_monomialQSymHom (R : Type*) [CommSemiring R] {n : ℕ} (α : Composition n) :
     (monomialQSymHom R α : MvPowerSeries ℕ+ R) = (monomialQSym R α : MvPowerSeries ℕ+ R) := by rfl
+
 @[simp] theorem toQSym_monomialQSymHom (R : Type*) [CommSemiring R] {n : ℕ} (α : Composition n) :
     QSymHomogeneous.toQSym R n (monomialQSymHom R α) = monomialQSym R α := by rfl
+
 theorem monomialQSym_ne_zero (R : Type*) [CommSemiring R] [Nontrivial R] {n : ℕ}
     (α : Composition n) : monomialQSym R α ≠ 0 := fun h0 ↦ by
   have hc := congrArg (fun f : QSym R ↦ MvPowerSeries.coeff (canonicalFinsupp α) f.1) h0
@@ -605,21 +673,26 @@ theorem monomialQSym_ne_zero (R : Type*) [CommSemiring R] [Nontrivial R] {n : �
 /-- Subset-indexed monomial quasisymmetric function $M_{n, E} \in \mathrm{QSym}(R)$. -/
 def monomialSubsetQSym (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ) : QSym R :=
   if 0 < n then monomialQSym R (subsetToComp n E) else 1
+
 /-- Definitional unfolding of `Quasisymmetric.monomialSubsetQSym`. -/
 theorem monomialSubsetQSym_def (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ) :
     monomialSubsetQSym R n E =
       if 0 < n then monomialQSym R (subsetToComp n E) else 1 := by rfl
+
 @[simp] theorem monomialSubsetQSym_zero (R : Type*) [CommSemiring R] (E : Finset ℕ) :
     monomialSubsetQSym R 0 E = 1 := by simp [monomialSubsetQSym_def]
+
 theorem monomialSubsetQSym_pos (R : Type*) [CommSemiring R] {n : ℕ} (hn : 0 < n)
     (E : Finset ℕ) : monomialSubsetQSym R n E = monomialQSym R (subsetToComp n E) := by
   simp [monomialSubsetQSym_def, hn]
+
 @[simp] theorem monomialSubsetQSym_inter_Icc (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ) :
     monomialSubsetQSym R n (E ∩ Finset.Icc 1 (n - 1)) = monomialSubsetQSym R n E := by
   by_cases hn : 0 < n
   · simp [monomialSubsetQSym_pos R hn]
   · obtain rfl : n = 0 := by omega
     simp
+
 theorem monomialSubsetQSym_mem_homogeneous (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ) :
     (monomialSubsetQSym R n E : MvPowerSeries ℕ+ R) ∈ QSymHomogeneous R n := by
   by_cases hn : 0 < n
@@ -627,12 +700,15 @@ theorem monomialSubsetQSym_mem_homogeneous (R : Type*) [CommSemiring R] (n : ℕ
   · obtain rfl : n = 0 := by omega
     rw [monomialSubsetQSym_zero]; exact ⟨MvPowerSeries.isQuasisymmetricSeries_one,
       isHomogeneous_one⟩
+
 /-- `monomialSubsetQSym R n E` viewed in `QSymHomogeneous R n`. -/
 def monomialSubsetQSymHom (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ) :
     QSymHomogeneous R n := ⟨monomialSubsetQSym R n E, monomialSubsetQSym_mem_homogeneous R n E⟩
+
 @[simp] theorem coe_monomialSubsetQSymHom (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ) :
     (monomialSubsetQSymHom R n E : MvPowerSeries ℕ+ R) =
       (monomialSubsetQSym R n E : MvPowerSeries ℕ+ R) := by rfl
+
 @[simp] theorem toQSym_monomialSubsetQSymHom (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ) :
     QSymHomogeneous.toQSym R n (monomialSubsetQSymHom R n E) = monomialSubsetQSym R n E := by rfl
 
@@ -832,8 +908,10 @@ private theorem fundamentalSeries_mem_QSym (R : Type*) [CommSemiring R] (n : ℕ
 /-- Fundamental quasisymmetric function $F_{n, E} \in \mathrm{QSym}(R)$ (with $F_{0, E} = 1$). -/
 def fundamentalSubsetQSym (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ) : QSym R :=
   ⟨fundamentalSeries R n E, fundamentalSeries_mem_QSym R n E⟩
+
 @[simp] theorem fundamentalSubsetQSym_zero (R : Type*) [CommSemiring R] (E : Finset ℕ) :
     fundamentalSubsetQSym R 0 E = 1 := QSym.ext_coeff fun u ↦ coeff_fundamentalSeries_zero R E u
+
 @[simp] theorem fundamentalSubsetQSym_inter_Icc (R : Type*) [CommSemiring R] (n : ℕ)
     (E : Finset ℕ) :
     fundamentalSubsetQSym R n (E ∩ Finset.Icc 1 (n - 1)) = fundamentalSubsetQSym R n E := by
@@ -841,12 +919,14 @@ def fundamentalSubsetQSym (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ
   change (Nat.card (AscentTuple n (E ∩ Finset.Icc 1 (n - 1)) u) : R) =
     (Nat.card (AscentTuple n E u) : R)
   simp only [AscentTuple, Finset.inter_assoc, Finset.inter_self]
+
 theorem coeff_fundamentalSubsetQSym_eq_natCard (R : Type*) [CommSemiring R] (n : ℕ)
     (E : Finset ℕ) (u : ℕ+ →₀ ℕ) :
     MvPowerSeries.coeff u (fundamentalSubsetQSym R n E : MvPowerSeries ℕ+ R) =
       (Nat.card {w : Fin n → ℕ+ // Monotone w ∧ (∀ k ∈ E ∩ Finset.Icc 1 (n - 1), ∀ hk : k < n,
         w ⟨k - 1, Nat.lt_of_le_of_lt (Nat.sub_le k 1) hk⟩ < w ⟨k, hk⟩) ∧
         (∑ i : Fin n, Finsupp.single (w i) 1) = u} : R) := by rfl
+
 /-- Exact monomial coefficient formula for $F_{n, E}$ when $E \subseteq [n - 1]$. -/
 theorem coeff_fundamentalSubsetQSym_eq_card (R : Type*) [CommSemiring R] {n : ℕ}
     {E : Finset ℕ} (hE : E ⊆ Finset.Icc 1 (n - 1)) (u : ℕ+ →₀ ℕ) :
@@ -884,13 +964,16 @@ theorem fundamentalSubsetQSym_mem_homogeneous (R : Type*) [CommSemiring R] (n : 
   · obtain rfl : n = 0 := by omega
     rw [fundamentalSubsetQSym_zero]; exact ⟨MvPowerSeries.isQuasisymmetricSeries_one,
       isHomogeneous_one⟩
+
 /-- `fundamentalSubsetQSym R n E` viewed in `QSymHomogeneous R n`. -/
 def fundamentalSubsetQSymHom (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ) :
     QSymHomogeneous R n :=
   ⟨fundamentalSubsetQSym R n E, fundamentalSubsetQSym_mem_homogeneous R n E⟩
+
 @[simp] theorem coe_fundamentalSubsetQSymHom (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset ℕ) :
     (fundamentalSubsetQSymHom R n E : MvPowerSeries ℕ+ R) =
       (fundamentalSubsetQSym R n E : MvPowerSeries ℕ+ R) := by rfl
+
 @[simp] theorem toQSym_fundamentalSubsetQSymHom (R : Type*) [CommSemiring R] (n : ℕ)
     (E : Finset ℕ) : QSymHomogeneous.toQSym R n (fundamentalSubsetQSymHom R n E) =
       fundamentalSubsetQSym R n E := by rfl
@@ -898,15 +981,19 @@ def fundamentalSubsetQSymHom (R : Type*) [CommSemiring R] (n : ℕ) (E : Finset 
 /-- Fundamental quasisymmetric function $F_\alpha \in \mathrm{QSym}(R)$ for $\alpha \vDash n$. -/
 def fundamentalQSym (R : Type*) [CommSemiring R] {n : ℕ} (α : Composition n) : QSym R :=
   if _hn : 0 < n then fundamentalSubsetQSym R n (compToSubset α) else 1
+
 /-- Definitional unfolding of `Quasisymmetric.fundamentalQSym`. -/
 theorem fundamentalQSym_def (R : Type*) [CommSemiring R] {n : ℕ} (α : Composition n) :
     fundamentalQSym R α =
       if _hn : 0 < n then fundamentalSubsetQSym R n (compToSubset α) else 1 := by rfl
+
 @[simp] theorem fundamentalQSym_zero (R : Type*) [CommSemiring R] (α : Composition 0) :
     fundamentalQSym R α = 1 := by simp [fundamentalQSym_def]
+
 theorem fundamentalQSym_pos (R : Type*) [CommSemiring R] {n : ℕ} (hn : 0 < n)
     (α : Composition n) : fundamentalQSym R α = fundamentalSubsetQSym R n (compToSubset α) := by
   simp [fundamentalQSym_def, hn]
+
 theorem fundamentalQSym_mem_homogeneous (R : Type*) [CommSemiring R] {n : ℕ}
     (α : Composition n) : (fundamentalQSym R α : MvPowerSeries ℕ+ R) ∈ QSymHomogeneous R n := by
   by_cases hn : 0 < n
@@ -1036,6 +1123,7 @@ private def monomialCoordEquiv (R : Type*) [CommSemiring R] (n : ℕ) :
 def monomialQSymBasis (R : Type*) [CommSemiring R] (n : ℕ) :
     Module.Basis (Composition n) R (QSymHomogeneous R n) :=
   Module.Basis.ofEquivFun (monomialCoordEquiv R n)
+
 @[simp] theorem monomialQSymBasis_apply (R : Type*) [CommSemiring R] (n : ℕ) (α : Composition n) :
     monomialQSymBasis R n α = monomialQSymHom R α := by
   classical
@@ -1044,6 +1132,7 @@ def monomialQSymBasis (R : Type*) [CommSemiring R] (n : ℕ) :
       monomialQSymHom R β = monomialQSymHom R α
   rw [Finset.sum_eq_single α (fun _ _ h ↦ by simp [h]) (fun h ↦ absurd (Finset.mem_univ α) h)]
   simp
+
 @[simp] theorem monomialQSymBasis_repr_apply (R : Type*) [CommSemiring R] (n : ℕ)
     (f : QSymHomogeneous R n) (α : Composition n) :
     (monomialQSymBasis R n).repr f α =
@@ -1053,6 +1142,7 @@ def monomialQSymBasis (R : Type*) [CommSemiring R] (n : ℕ) :
 def monomialSubsetQSymBasis (R : Type*) [CommSemiring R] {n : ℕ} (_hn : 0 < n) :
     Module.Basis {E : Finset ℕ // E ⊆ Finset.Icc 1 (n - 1)} R (QSymHomogeneous R n) :=
   (monomialQSymBasis R n).reindex (subsetIccCompEquiv n).symm
+
 @[simp] theorem monomialSubsetQSymBasis_apply (R : Type*) [CommSemiring R] {n : ℕ} (hn : 0 < n)
     (E : {E : Finset ℕ // E ⊆ Finset.Icc 1 (n - 1)}) :
     monomialSubsetQSymBasis R hn E = monomialSubsetQSymHom R n E.1 := by
@@ -1103,6 +1193,7 @@ private def fundamentalTransition (R : Type*) [CommRing R] {n : ℕ} (hn : 0 < n
 def fundamentalSubsetQSymBasis (R : Type*) [CommRing R] {n : ℕ} (hn : 0 < n) :
     Module.Basis {E : Finset ℕ // E ⊆ Finset.Icc 1 (n - 1)} R (QSymHomogeneous R n) :=
   (monomialSubsetQSymBasis R hn).map (fundamentalTransition R hn)
+
 @[simp] theorem fundamentalSubsetQSymBasis_apply (R : Type*) [CommRing R] {n : ℕ} (hn : 0 < n)
     (E : {E : Finset ℕ // E ⊆ Finset.Icc 1 (n - 1)}) :
     fundamentalSubsetQSymBasis R hn E = fundamentalSubsetQSymHom R n E.1 := by
@@ -1114,18 +1205,21 @@ def fundamentalSubsetQSymBasis (R : Type*) [CommRing R] {n : ℕ} (hn : 0 < n) :
 /-- The finite set `{1, ..., m} ⊆ ℕ+` of the first `m` positive integer indeterminates. -/
 def pnatIcc (m : ℕ) : Finset ℕ+ := (Finset.range m).map
   ⟨fun k ↦ ⟨k + 1, Nat.succ_pos k⟩, fun _ _ h ↦ by simpa using congrArg PNat.val h⟩
+
 @[simp] theorem mem_pnatIcc {m : ℕ} {x : ℕ+} : x ∈ pnatIcc m ↔ (x : ℕ) ≤ m := by
   simp only [pnatIcc, Finset.mem_map, Finset.mem_range]
   refine ⟨fun ⟨k, hk, hkx⟩ ↦ ?_, fun hxm ↦ ⟨(x : ℕ) - 1, ?_, ?_⟩⟩
   · have h1 : k + 1 = (x : ℕ) := congrArg PNat.val hkx; omega
   · have := x.pos; omega
   · exact Subtype.ext (by change ((x : ℕ) - 1) + 1 = (x : ℕ); have := x.pos; omega)
+
 @[simp] theorem card_pnatIcc (m : ℕ) : (pnatIcc m).card = m := by simp [pnatIcc]
 
 /-- Exponent vectors `u : ℕ+ →₀ ℕ` supported on `pnatIcc m` with `u.degree ≤ N`. -/
 def boundedSupportFinset (m N : ℕ) : Finset (ℕ+ →₀ ℕ) :=
   (((pnatIcc m).pi fun _ ↦ Finset.range (N + 1)).image fun g ↦
     ∑ x ∈ (pnatIcc m).attach, Finsupp.single x.1 (g x.1 x.2)).filter fun u ↦ u.degree ≤ N
+
 @[simp] theorem mem_boundedSupportFinset {m N : ℕ} {u : ℕ+ →₀ ℕ} :
     u ∈ boundedSupportFinset m N ↔ u.support ⊆ pnatIcc m ∧ u.degree ≤ N := by
   rw [boundedSupportFinset, Finset.mem_filter, Finset.mem_image]; constructor
@@ -1140,6 +1234,7 @@ def boundedSupportFinset (m N : ℕ) : Finset (ℕ+ →₀ ℕ) :=
         (fun x ↦ u x.1) (Finset.mem_attach _ ⟨y, hy⟩)
     · rw [Finsupp.notMem_support_iff.mp fun h ↦ hy (hsupp h)]
       exact sum_single_apply_eq_zero (pnatIcc m).attach Subtype.val _ fun x _ h ↦ hy (h ▸ x.2)
+
 @[simp] theorem boundedSupportFinset_zero_right (m : ℕ) : boundedSupportFinset m 0 = {0} := by
   ext u; rw [Finset.mem_singleton, mem_boundedSupportFinset, Nat.le_zero,
     Finsupp.degree_eq_zero_iff]

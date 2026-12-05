@@ -87,6 +87,7 @@ theorem isAlmostUnramified_of_isSeparableAlgebra [Algebra.IsSeparableAlgebra R B
     (isAlmostSeparabilityElem_one_iff R _).mpr
       (Algebra.isSeparabilityIdempotent_separabilityIdempotent R B)
   exact ⟨_, by simpa only [mul_one] using h1.smul ε⟩
+
 /-- Every étale commutative `R`-algebra `B` is almost unramified over `R` relative to `S`. -/
 theorem isAlmostUnramified_of_etale [Algebra.Etale R B] : S.IsAlmostUnramified R B := by
   have := (Algebra.isSeparableAlgebra_iff_formallyUnramified R B).mpr inferInstance
@@ -104,23 +105,28 @@ theorem isAlmostEtale_of_flat_of_isSeparableAlgebra [Module.Flat R B]
     [Algebra.IsSeparableAlgebra R B] : S.IsAlmostEtale R B :=
   (isAlmostEtale_iff S R B).mpr
     ⟨isAlmostFlat_of_flat (S.baseChange R), isAlmostUnramified_of_isSeparableAlgebra S R B⟩
+
 /-- Every étale commutative `R`-algebra `B` is almost étale over `R` relative to `S`. -/
 theorem isAlmostEtale_of_etale [Algebra.Etale R B] : S.IsAlmostEtale R B := by
   have := (Algebra.isSeparableAlgebra_iff_formallyUnramified R B).mpr inferInstance
   exact isAlmostEtale_of_flat_of_isSeparableAlgebra S R B
+
 /-- Every commutative `V`-algebra `R` is almost étale over itself relative to `S`. -/
 theorem IsAlmostEtale.self : S.IsAlmostEtale R R := isAlmostEtale_of_etale S R R
+
 /-- Every projective separable commutative `R`-algebra `B` is almost finite étale over `R`. -/
 theorem isAlmostFiniteEtale_of_projective_of_isSeparableAlgebra [Module.Projective R B]
     [Algebra.IsSeparableAlgebra R B] : S.IsAlmostFiniteEtale R B := by
   have := Algebra.IsSeparableAlgebra.finite_of_projective R B
   exact (isAlmostFiniteEtale_iff S R B).mpr ⟨isAlmostEtale_of_flat_of_isSeparableAlgebra S R B,
     isAlmostFiniteProjective_of_finite_of_projective (S.baseChange R)⟩
+
 /-- Every finite projective étale `R`-algebra `B` is almost finite étale over `R`. -/
 theorem isAlmostFiniteEtale_of_finite_of_projective_of_etale [Module.Finite R B]
     [Module.Projective R B] [Algebra.Etale R B] : S.IsAlmostFiniteEtale R B :=
   (isAlmostFiniteEtale_iff S R B).mpr ⟨isAlmostEtale_of_etale S R B,
     isAlmostFiniteProjective_of_finite_of_projective (S.baseChange R)⟩
+
 /-- Every module-finite étale `R`-algebra `B` is almost finite étale over `R` relative to `S`. -/
 theorem isAlmostFiniteEtale_of_finite_of_etale [Module.Finite R B]
     [Algebra.Etale R B] : S.IsAlmostFiniteEtale R B := by
@@ -128,6 +134,7 @@ theorem isAlmostFiniteEtale_of_finite_of_etale [Module.Finite R B]
     ((Algebra.projective_and_isSeparableAlgebra_iff_finite_and_etale R B).mpr
       ⟨inferInstance, inferInstance⟩).1
   exact isAlmostFiniteEtale_of_finite_of_projective_of_etale S R B
+
 /-- Every commutative `V`-algebra `R` is almost finite étale over itself relative to `S`. -/
 theorem IsAlmostFiniteEtale.self : S.IsAlmostFiniteEtale R R :=
   isAlmostFiniteEtale_of_finite_of_etale S R R
@@ -175,12 +182,14 @@ theorem IsAlmostUnramified.baseChange (hB : S.IsAlmostUnramified R B) :
       congr 1; change φ (b ⊗ₜ[R] 1) * φ e = φ (1 ⊗ₜ[R] b) * φ e
       rw [← map_mul, ← map_mul, he.tmul_one_mul b]
     | add _ _ hx hy => rw [TensorProduct.add_tmul, add_mul, TensorProduct.tmul_add, add_mul, hx, hy]
+
 /-- **Base change of almost étaleness** along `R → R'`. -/
 theorem IsAlmostEtale.baseChange (hB : S.IsAlmostEtale R B) : S.IsAlmostEtale R' (R' ⊗[R] B) :=
   (isAlmostEtale_iff S R' (R' ⊗[R] B)).mpr
     ⟨by simpa only [TauCeti.Almost.BasicSetup.baseChange_baseChange] using
         hB.isAlmostFlat.baseChange R',
       IsAlmostUnramified.baseChange R' hB.isAlmostUnramified⟩
+
 /-- **Base change of almost finite étaleness** along `R → R'`. -/
 theorem IsAlmostFiniteEtale.baseChange (hB : S.IsAlmostFiniteEtale R B) :
     S.IsAlmostFiniteEtale R' (R' ⊗[R] B) :=
@@ -213,6 +222,7 @@ private theorem map_isAlmostSeparabilityElem_parts {V R A C : Type*}
     | add _ _ hx hy => simp [mul_add, hx, hy]
   exact ⟨by rw [hlmul, he.lmul'_eq],
     fun s ↦ by rw [htmul, htmul, map_one, he.tmul_one_mul (π s)]⟩
+
 /-- Placing `ε`-separability elements on the diagonal components yields an `ε`-separability
 element of `B₁ × B₂`. -/
 theorem IsAlmostSeparabilityElem.prod {V R B₁ B₂ : Type*}
@@ -256,6 +266,7 @@ theorem IsAlmostEtale.prod (h₁ : S.IsAlmostEtale R B₁) (h₂ : S.IsAlmostEta
   (isAlmostEtale_iff S R (B₁ × B₂)).mpr
     ⟨h₁.isAlmostFlat.prod h₂.isAlmostFlat,
       IsAlmostUnramified.prod h₁.isAlmostUnramified h₂.isAlmostUnramified⟩
+
 /-- **Binary product of almost finite étale algebras** over `R` relative to `S`. -/
 theorem IsAlmostFiniteEtale.prod
     (h₁ : S.IsAlmostFiniteEtale R B₁) (h₂ : S.IsAlmostFiniteEtale R B₂) :
@@ -322,6 +333,7 @@ theorem IsAlmostUnramified.trans' (hRB : S.IsAlmostUnramified R B)
   exact ⟨Ψ f_b, (isAlmostSeparabilityElem_iff R (a * b) (Ψ f_b)).mpr
     ⟨by rw [hlmul, hf_b.lmul'_eq, smul_mul_smul_comm, mul_one, mul_comm b a, mul_smul],
       fun c ↦ by rw [hmul, hf_b.tmul_one_mul c, ← hmul]⟩⟩
+
 /-- **Scalar-tower composition of almost unramified algebras (`S.baseChange B`-form)**. -/
 theorem IsAlmostUnramified.trans (hRB : S.IsAlmostUnramified R B)
     (hBC : (S.baseChange B).IsAlmostUnramified B C) : S.IsAlmostUnramified R C :=
@@ -341,10 +353,12 @@ theorem IsAlmostEtale.trans (hRB : S.IsAlmostEtale R B) (hBC : (S.baseChange B).
     ⟨hRB.isAlmostFlat.trans
         (by simpa only [TauCeti.Almost.BasicSetup.baseChange_baseChange] using hBC.isAlmostFlat),
       IsAlmostUnramified.trans hRB.isAlmostUnramified hBC.isAlmostUnramified⟩
+
 /-- **Scalar-tower composition of almost étale algebras (`S`-form)**. -/
 theorem IsAlmostEtale.trans' (hRB : S.IsAlmostEtale R B) (hBC : S.IsAlmostEtale B C) :
     S.IsAlmostEtale R C :=
   IsAlmostEtale.trans hRB ((S.isAlmostEtale_baseChange_iff B C).mpr hBC)
+
 /-- **Scalar-tower composition of almost finite étale algebras (`S.baseChange B`-form)**. -/
 theorem IsAlmostFiniteEtale.trans (hRB : S.IsAlmostFiniteEtale R B)
     (hBC : (S.baseChange B).IsAlmostFiniteEtale B C) : S.IsAlmostFiniteEtale R C :=
@@ -352,6 +366,7 @@ theorem IsAlmostFiniteEtale.trans (hRB : S.IsAlmostFiniteEtale R B)
     hRB.isAlmostFiniteProjective.trans
       (by simpa only [TauCeti.Almost.BasicSetup.baseChange_baseChange] using
         hBC.isAlmostFiniteProjective)⟩
+
 /-- **Scalar-tower composition of almost finite étale algebras (`S`-form)**. -/
 theorem IsAlmostFiniteEtale.trans' (hRB : S.IsAlmostFiniteEtale R B)
     (hBC : S.IsAlmostFiniteEtale B C) : S.IsAlmostFiniteEtale R C :=
@@ -368,6 +383,7 @@ theorem IsAlmostUnramified.tensorProduct
     (h₁ : S.IsAlmostUnramified R B₁) (h₂ : S.IsAlmostUnramified R B₂) :
     S.IsAlmostUnramified R (B₁ ⊗[R] B₂) :=
   IsAlmostUnramified.trans' h₁ (IsAlmostUnramified.baseChange B₁ h₂)
+
 /-- **Tensor product of almost étale algebras** over `R` relative to `S`. -/
 theorem IsAlmostEtale.tensorProduct
     (h₁ : S.IsAlmostEtale R B₁) (h₂ : S.IsAlmostEtale R B₂) :
@@ -375,6 +391,7 @@ theorem IsAlmostEtale.tensorProduct
   (isAlmostEtale_iff S R (B₁ ⊗[R] B₂)).mpr
     ⟨h₁.isAlmostFlat.tensorProduct h₂.isAlmostFlat,
       IsAlmostUnramified.tensorProduct h₁.isAlmostUnramified h₂.isAlmostUnramified⟩
+
 /-- **Tensor product of almost finite étale algebras** over `R` relative to `S`. -/
 theorem IsAlmostFiniteEtale.tensorProduct
     (h₁ : S.IsAlmostFiniteEtale R B₁) (h₂ : S.IsAlmostFiniteEtale R B₂) :
@@ -411,6 +428,7 @@ private theorem isAlmostIso_algTensorMap {f : B →ₐ[R] B'}
   exact (isAlmostIso_baseChange_iff (S := S) (W := R)
     (Algebra.TensorProduct.map f f).toLinearMap).mp
     (hcomp ▸ isAlmostIso_comp (hfR.lTensor B') (hfR.rTensor B))
+
 /-- **Almost-isomorphism invariance of almost unramifiedness** along `f : B →ₐ[R] B'`. -/
 theorem IsAlmostIso.isAlmostUnramified_iff {f : B →ₐ[R] B'}
     (hf : S.IsAlmostIso (f.toLinearMap.restrictScalars V)) :
@@ -486,6 +504,7 @@ theorem IsAlmostIso.isAlmostUnramified_iff {f : B →ₐ[R] B'}
       have ha₃_kill : a₃ • ((b ⊗ₜ[R] (1 : B) - (1 : B) ⊗ₜ[R] b) * w) = 0 :=
         congrArg Subtype.val (hker_F.smul_eq_zero ha₃ ⟨_, hker_w⟩)
       rw [mul_smul, mul_smul_comm, mul_smul_comm, ha₃_kill, smul_zero]
+
 /-- **Almost-isomorphism invariance of almost étaleness** along `f : B →ₐ[R] B'`. -/
 theorem IsAlmostIso.isAlmostEtale_iff {f : B →ₐ[R] B'}
     (hf : S.IsAlmostIso (f.toLinearMap.restrictScalars V)) :
@@ -493,6 +512,7 @@ theorem IsAlmostIso.isAlmostEtale_iff {f : B →ₐ[R] B'}
   have hfR := (isAlmostIso_baseChange_iff (S := S) (W := R) f.toLinearMap).mpr hf
   rw [TauCeti.Almost.BasicSetup.isAlmostEtale_iff, TauCeti.Almost.BasicSetup.isAlmostEtale_iff,
     hfR.isAlmostFlat_iff, IsAlmostIso.isAlmostUnramified_iff hf]
+
 /-- **Almost-isomorphism invariance of almost finite étaleness** along `f : B →ₐ[R] B'`. -/
 theorem IsAlmostIso.isAlmostFiniteEtale_iff {f : B →ₐ[R] B'}
     (hf : S.IsAlmostIso (f.toLinearMap.restrictScalars V)) :
@@ -501,18 +521,21 @@ theorem IsAlmostIso.isAlmostFiniteEtale_iff {f : B →ₐ[R] B'}
   rw [TauCeti.Almost.BasicSetup.isAlmostFiniteEtale_iff,
     TauCeti.Almost.BasicSetup.isAlmostFiniteEtale_iff,
     IsAlmostIso.isAlmostEtale_iff hf, hfR.isAlmostFiniteProjective_iff]
+
 /-- Base-changed `R`-linear form of `IsAlmostIso.isAlmostUnramified_iff`. -/
 theorem IsAlmostIso.isAlmostUnramified_iff_of_baseChange {f : B →ₐ[R] B'}
     (hf : (S.baseChange R).IsAlmostIso f.toLinearMap) :
     S.IsAlmostUnramified R B ↔ S.IsAlmostUnramified R B' :=
   IsAlmostIso.isAlmostUnramified_iff
     ((isAlmostIso_baseChange_iff (S := S) (W := R) f.toLinearMap).mp hf)
+
 /-- Base-changed `R`-linear form of `IsAlmostIso.isAlmostEtale_iff`. -/
 theorem IsAlmostIso.isAlmostEtale_iff_of_baseChange {f : B →ₐ[R] B'}
     (hf : (S.baseChange R).IsAlmostIso f.toLinearMap) :
     S.IsAlmostEtale R B ↔ S.IsAlmostEtale R B' :=
   IsAlmostIso.isAlmostEtale_iff
     ((isAlmostIso_baseChange_iff (S := S) (W := R) f.toLinearMap).mp hf)
+
 /-- Base-changed `R`-linear form of `IsAlmostIso.isAlmostFiniteEtale_iff`. -/
 theorem IsAlmostIso.isAlmostFiniteEtale_iff_of_baseChange {f : B →ₐ[R] B'}
     (hf : (S.baseChange R).IsAlmostIso f.toLinearMap) :
@@ -570,10 +593,12 @@ theorem IsAlmostUnramified.isSeparableAlgebra_of_isLocalization_away
   have := (isAlmostUnramified_classical_iff R_ε R_ε (R_ε ⊗[R] B)).mp hunr
   exact Algebra.IsSeparableAlgebra.of_equiv
     (localizationAwayAlgEquiv (R := R) (B := B) ε R_ε B_ε)
+
 /-- **Classicalization to formal unramifiedness away from `ε ∈ S.ideal`**. -/
 theorem IsAlmostUnramified.formallyUnramified_of_isLocalization_away
     (hB : S.IsAlmostUnramified R B) : Algebra.FormallyUnramified R_ε B_ε := by
   have := IsAlmostUnramified.isSeparableAlgebra_of_isLocalization_away hε R_ε B_ε hB; infer_instance
+
 /-- **Classicalization of almost finite étale algebras away from `ε ∈ S.ideal`**. -/
 theorem IsAlmostFiniteEtale.finite_and_projective_and_etale_of_isLocalization_away
     (hB : S.IsAlmostFiniteEtale R B) :
@@ -590,14 +615,17 @@ theorem IsAlmostFiniteEtale.finite_and_projective_and_etale_of_isLocalization_aw
   let e := localizationAwayAlgEquiv (R := R) (B := B) ε R_ε B_ε
   exact ⟨Module.Finite.equiv e.toLinearEquiv,
     Module.Projective.of_equiv e.toLinearEquiv, Algebra.Etale.of_equiv e⟩
+
 /-- Module-finiteness projection on localizing an almost finite étale algebra away from `ε`. -/
 theorem IsAlmostFiniteEtale.finite_of_isLocalization_away (hB : S.IsAlmostFiniteEtale R B) :
     Module.Finite R_ε B_ε :=
   (IsAlmostFiniteEtale.finite_and_projective_and_etale_of_isLocalization_away hε R_ε B_ε hB).1
+
 /-- Module-projectivity projection on localizing an almost finite étale algebra away from `ε`. -/
 theorem IsAlmostFiniteEtale.projective_of_isLocalization_away (hB : S.IsAlmostFiniteEtale R B) :
     Module.Projective R_ε B_ε :=
   (IsAlmostFiniteEtale.finite_and_projective_and_etale_of_isLocalization_away hε R_ε B_ε hB).2.1
+
 /-- Étaleness projection on localizing an almost finite étale algebra away from `ε`. -/
 theorem IsAlmostFiniteEtale.etale_of_isLocalization_away (hB : S.IsAlmostFiniteEtale R B) :
     Algebra.Etale R_ε B_ε :=
@@ -625,13 +653,16 @@ def fiberedDiagonal : Subalgebra V (V × V) where
     exact S.ideal.add_mem hp hq
   zero_mem' := by change (0 : V) - 0 ∈ S.ideal; rw [sub_self]; exact S.ideal.zero_mem
   algebraMap_mem' v := by change v - v ∈ S.ideal; rw [sub_self]; exact S.ideal.zero_mem
+
 /-- Underlying carrier set of the fibered diagonal subalgebra `fiberedDiagonal S`. -/
 theorem fiberedDiagonal_def :
     (fiberedDiagonal S : Set (V × V)) = {p : V × V | p.1 - p.2 ∈ S.ideal} := rfl
+
 /-- Membership characterization for the fibered diagonal subalgebra `fiberedDiagonal S`. -/
 @[simp, grind =]
 theorem mem_fiberedDiagonal_iff {p : V × V} :
     p ∈ fiberedDiagonal S ↔ p.1 - p.2 ∈ S.ideal := Iff.rfl
+
 /-- Over any nontrivial commutative ring `V`, `fiberedDiagonal S` is nontrivial. -/
 instance instNontrivialFiberedDiagonal [Nontrivial V] : Nontrivial (fiberedDiagonal S) :=
   ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun x : fiberedDiagonal S ↦ x.1.1) h)⟩⟩
@@ -647,6 +678,7 @@ private def fiberedDiagonalLinearEquiv : fiberedDiagonal S ≃ₗ[V] S.ideal × 
       (p₁.1.1 - p₁.1.2) + (p₂.1.1 - p₂.1.2); ring)) rfl
   map_smul' r p := Prod.ext (Subtype.ext (by
     change r * p.1.1 - r * p.1.2 = r * (p.1.1 - p.1.2); ring)) rfl
+
 /-- The inclusion `(fiberedDiagonal S).val : Δ_m(V) →ₐ[V] V × V` is an almost isomorphism over
 `S`. -/
 theorem isAlmostIso_fiberedDiagonal_val :
@@ -660,14 +692,17 @@ theorem isAlmostIso_fiberedDiagonal_val :
   exact ⟨⟨ε • p, by
     change ε * p.1 - ε * p.2 ∈ S.ideal
     rw [← mul_sub]; exact S.ideal.mul_mem_right _ hε⟩, rfl⟩
+
 /-- For every basic setup `S = (V, m)`, `fiberedDiagonal S` is almost finite étale over `V`. -/
 theorem isAlmostFiniteEtale_fiberedDiagonal : S.IsAlmostFiniteEtale V (fiberedDiagonal S) :=
   (IsAlmostIso.isAlmostFiniteEtale_iff (R := V) (f := (fiberedDiagonal S).val)
     (isAlmostIso_fiberedDiagonal_val S)).mpr
     (IsAlmostFiniteEtale.prod (IsAlmostFiniteEtale.self S V) (IsAlmostFiniteEtale.self S V))
+
 /-- For every basic setup `S = (V, m)`, `fiberedDiagonal S` is almost étale over `V`. -/
 theorem isAlmostEtale_fiberedDiagonal : S.IsAlmostEtale V (fiberedDiagonal S) :=
   (isAlmostFiniteEtale_fiberedDiagonal S).isAlmostEtale
+
 /-- For every basic setup `S = (V, m)`, `fiberedDiagonal S` is almost unramified over `V`. -/
 theorem isAlmostUnramified_fiberedDiagonal : S.IsAlmostUnramified V (fiberedDiagonal S) :=
   (isAlmostFiniteEtale_fiberedDiagonal S).isAlmostUnramified
@@ -741,6 +776,7 @@ private theorem projective_and_isSeparableAlgebra_fiberedDiagonal_of_idempotent 
     dsimp only [e]
     simp only [mul_add, Algebra.TensorProduct.tmul_mul_tmul, one_mul, hu₁, hu₂, hu₃,
       TensorProduct.smul_tmul, TensorProduct.tmul_smul]
+
 /-- **Six-way characterization of classical finiteness and étaleness for
 `fiberedDiagonal S`**. -/
 theorem tfae_fiberedDiagonal :
@@ -788,6 +824,7 @@ theorem tfae_fiberedDiagonal :
     obtain ⟨_, _⟩ := projective_and_isSeparableAlgebra_fiberedDiagonal_of_idempotent S hc hI
     exact Algebra.IsSeparableAlgebra.finite_of_projective V (fiberedDiagonal S)
   tfae_finish
+
 /-- `fiberedDiagonal S` is separable over `V` iff `S.ideal` is finitely generated. -/
 theorem isSeparableAlgebra_fiberedDiagonal_iff :
     Algebra.IsSeparableAlgebra V (fiberedDiagonal S) ↔ S.ideal.FG :=
@@ -797,12 +834,15 @@ variable {S}
 theorem not_isSeparableAlgebra_fiberedDiagonal (hfg : ¬ S.ideal.FG) :
     ¬ Algebra.IsSeparableAlgebra V (fiberedDiagonal S) :=
   mt (isSeparableAlgebra_fiberedDiagonal_iff S).mp hfg
+
 /-- Whenever `¬ S.ideal.FG`, `fiberedDiagonal S` is not finitely generated as a `V`-module. -/
 theorem not_finite_fiberedDiagonal (hfg : ¬ S.ideal.FG) :
     ¬ Module.Finite V (fiberedDiagonal S) := mt ((tfae_fiberedDiagonal S).out 4 5).mp hfg
+
 /-- Whenever `¬ S.ideal.FG`, `fiberedDiagonal S` is not étale over `V`. -/
 theorem not_etale_fiberedDiagonal (hfg : ¬ S.ideal.FG) :
     ¬ Algebra.Etale V (fiberedDiagonal S) := mt ((tfae_fiberedDiagonal S).out 1 5).mp hfg
+
 /-- When `S.ideal.annihilator = ⊥`, `fiberedDiagonal S` is separable over `V` iff
 `S.ideal = ⊤`. -/
 theorem isSeparableAlgebra_fiberedDiagonal_iff_eq_top_of_annihilator_eq_bot
@@ -819,11 +859,13 @@ theorem isSeparableAlgebra_fiberedDiagonal_iff_eq_top_of_annihilator_eq_bot
       _ = 0 := by rw [hc.eq, sub_self, zero_mul]
   rw [hann, Submodule.mem_bot, sub_eq_zero] at hmem
   rw [hI, ← hmem, Ideal.span_singleton_one]
+
 /-- When `S.ideal.annihilator = ⊥` and `S.ideal ≠ ⊤`, `fiberedDiagonal S` is not separable. -/
 theorem not_isSeparableAlgebra_fiberedDiagonal_of_annihilator_eq_bot
     (hann : S.ideal.annihilator = ⊥) (hS : S.ideal ≠ ⊤) :
     ¬ Algebra.IsSeparableAlgebra V (fiberedDiagonal S) :=
   mt (isSeparableAlgebra_fiberedDiagonal_iff_eq_top_of_annihilator_eq_bot hann).mp hS
+
 /-- Over an integral domain `V` with `S.ideal ≠ ⊥` and `S.ideal ≠ ⊤`, `fiberedDiagonal S` is
 not separable over `V`. -/
 theorem not_isSeparableAlgebra_fiberedDiagonal_of_isDomain [IsDomain V]
@@ -833,6 +875,7 @@ theorem not_isSeparableAlgebra_fiberedDiagonal_of_isDomain [IsDomain V]
   obtain ⟨ε, hε, hε0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h0
   refine eq_bot_iff.mpr fun a ha ↦ (Submodule.mem_bot (R := V)).mpr ?_
   exact (mul_eq_zero.mp (Submodule.mem_annihilator.mp ha ε hε)).resolve_right hε0
+
 /-- Counterexample witness on `ℤ` showing that `S.ideal ≠ ⊤` alone does not preclude
 separability of `fiberedDiagonal S`: `(zero ℤ).ideal = ⊥ ≠ ⊤` yet
 `fiberedDiagonal (zero ℤ)` is separable. -/
@@ -857,6 +900,7 @@ theorem ofValuationRing_fiberedDiagonal_almostFiniteEtale_and_not_etale {V : Typ
   exact ⟨inferInstance, isAlmostFiniteEtale_fiberedDiagonal (ofValuationRing h),
     not_isSeparableAlgebra_fiberedDiagonal hfg, not_finite_fiberedDiagonal hfg,
     not_etale_fiberedDiagonal hfg⟩
+
 /-- Over `ofCompatibleRoots hp hϖ` with `ϖ 0` a non-unit non-zerodivisor, the setup ideal is not
 finitely generated. -/
 theorem not_fg_ofCompatibleRoots_ideal {V : Type u} [CommRing V] {p : ℕ} (hp : 2 ≤ p)
@@ -881,6 +925,7 @@ theorem not_fg_ofCompatibleRoots_ideal {V : Type u} [CommRing V] {p : ℕ} (hp :
     simpa only [Perfection.coeffMonoidHom_mk, zero_add] using
       Perfection.coeffMonoidHom_pow_p_pow' (⟨ϖ, hϖ⟩ : Perfection V (k + 2)) 0 (n + 1)
   exact hnu (hpow ▸ (IsUnit.of_mul_eq_one _ h1).pow _)
+
 /-- Unconditional `[Nontrivial]` witness of a basic setup `S = (V, m)` whose fibered diagonal
 `Δ_m(V)` is almost finite étale over `V`, yet neither separable, module-finite, nor étale. -/
 theorem exists_fiberedDiagonal_almostFiniteEtale_not_etale_not_finite :
@@ -908,6 +953,7 @@ finite projective over every basic setup `S = (V, m)`. -/
 theorem isAlmostFiniteProjective_dualNumber : S.IsAlmostFiniteProjective (DualNumber V) := by
   have := Module.Free.of_basis (TauCeti.dualNumberBasis V)
   exact isAlmostFiniteProjective_of_finite_of_projective S
+
 variable (V) in
 /-- The canonical Euler `V`-derivation `a + b ε ↦ b ε` on `DualNumber V`. -/
 @[expose]
@@ -919,13 +965,16 @@ def dualNumberEulerDerivation : Derivation V (DualNumber V) (DualNumber V) where
     · simp only [DualNumber.snd_mul, LinearMap.comp_apply, TrivSqZeroExt.sndHom_apply,
         TrivSqZeroExt.inrHom_apply, TrivSqZeroExt.snd_add, smul_eq_mul, TrivSqZeroExt.fst_inr,
         TrivSqZeroExt.snd_inr, mul_zero]; ring
+
 /-- Evaluation of the Euler derivation `dualNumberEulerDerivation V` on `z : DualNumber V`. -/
 @[simp, grind =]
 theorem dualNumberEulerDerivation_apply (z : DualNumber V) :
     dualNumberEulerDerivation V z = TrivSqZeroExt.inr z.snd := rfl
+
 /-- The Euler derivation `dualNumberEulerDerivation V` fixes the dual unit `DualNumber.eps`. -/
 theorem dualNumberEulerDerivation_apply_eps :
     dualNumberEulerDerivation V DualNumber.eps = DualNumber.eps := rfl
+
 /-- `DualNumber V` is almost unramified over `V` relative to `S` iff `S.ideal = ⊥`. -/
 @[simp, grind =]
 theorem isAlmostUnramified_dualNumber_iff :
@@ -937,6 +986,7 @@ theorem isAlmostUnramified_dualNumber_iff :
     simpa using congrArg TrivSqZeroExt.snd hkill
   · have hS : S = zero V := TauCeti.Almost.BasicSetup.ext (hbot.trans zero_ideal.symm)
     rw [hS]; exact isAlmostUnramified_zero V V (DualNumber V)
+
 /-- `DualNumber V` is almost étale over `V` relative to `S` iff `S.ideal = ⊥`. -/
 @[simp, grind =]
 theorem isAlmostEtale_dualNumber_iff : S.IsAlmostEtale V (DualNumber V) ↔ S.ideal = ⊥ := by
@@ -944,6 +994,7 @@ theorem isAlmostEtale_dualNumber_iff : S.IsAlmostEtale V (DualNumber V) ↔ S.id
     fun hbot ↦ ?_⟩
   have hS : S = zero V := TauCeti.Almost.BasicSetup.ext (hbot.trans zero_ideal.symm)
   rw [hS]; exact isAlmostEtale_zero V V (DualNumber V)
+
 /-- `DualNumber V` is almost finite étale over `V` relative to `S` iff `S.ideal = ⊥`. -/
 @[simp, grind =]
 theorem isAlmostFiniteEtale_dualNumber_iff :
@@ -955,13 +1006,16 @@ variable {S}
 /-- Whenever `S.ideal ≠ ⊥`, `DualNumber V` is not almost unramified over `V` relative to `S`. -/
 theorem not_isAlmostUnramified_dualNumber (hS : S.ideal ≠ ⊥) :
     ¬ S.IsAlmostUnramified V (DualNumber V) := mt (isAlmostUnramified_dualNumber_iff S).mp hS
+
 /-- Whenever `S.ideal ≠ ⊥`, `DualNumber V` is not almost étale over `V` relative to `S`. -/
 theorem not_isAlmostEtale_dualNumber (hS : S.ideal ≠ ⊥) :
     ¬ S.IsAlmostEtale V (DualNumber V) := mt (isAlmostEtale_dualNumber_iff S).mp hS
+
 /-- Whenever `S.ideal ≠ ⊥`, `DualNumber V` is not almost finite étale over `V` relative to
 `S`. -/
 theorem not_isAlmostFiniteEtale_dualNumber (hS : S.ideal ≠ ⊥) :
     ¬ S.IsAlmostFiniteEtale V (DualNumber V) := mt (isAlmostFiniteEtale_dualNumber_iff S).mp hS
+
 /-- Concrete `[Nontrivial]` separation witness on `ℤ`: `DualNumber ℤ` is nontrivial, free, and
 module-finite over `ℤ` (hence almost finite projective over `classical ℤ`), yet is not almost
 unramified over `ℤ` relative to `classical ℤ`. -/

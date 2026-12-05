@@ -662,6 +662,7 @@ lemma cA_eq_cB_box (cb : CrossingBoxes hg F α β) {sA' r sB' ρ : ℝ}
 
 /-- First ordered intersection index (`0 : Fin cb.k`). -/
 abbrev j₀ (cb : CrossingBoxes hg F α β) : Fin cb.k := ⟨0, by have := cb.hk_ge; omega⟩
+
 /-- Second ordered intersection index (`1 : Fin cb.k`). -/
 abbrev j₁ (cb : CrossingBoxes hg F α β) : Fin cb.k := ⟨1, by have := cb.hk_ge; omega⟩
 
@@ -778,19 +779,25 @@ def sgn (cb : CrossingBoxes hg F α β) (i : Fin cb.k) : Bool := by
 
 /-- Exit side sign along `α` at `j₀`. -/
 def σ₀ (cb : CrossingBoxes hg F α β) : ℝ := if cb.sgn cb.j₀ then 1 else -1
+
 /-- Exit side sign along `α` at `j₁`. -/
 def σ₁ (cb : CrossingBoxes hg F α β) : ℝ := if cb.sgn cb.j₁ then -1 else 1
+
 /-- Exit side sign along `β` at `j₀`. -/
 def τ₀ (cb : CrossingBoxes hg F α β) : ℝ := if cb.sgn cb.j₀ then -1 else 1
+
 /-- Exit side sign along `β` at `j₁`. -/
 def τ₁ (cb : CrossingBoxes hg F α β) : ℝ := if cb.sgn cb.j₁ then 1 else -1
 
 lemma σ₀_def (cb : CrossingBoxes hg F α β) :
     cb.σ₀ = if cb.sgn cb.j₀ then 1 else -1 := rfl
+
 lemma σ₁_def (cb : CrossingBoxes hg F α β) :
     cb.σ₁ = if cb.sgn cb.j₁ then -1 else 1 := rfl
+
 lemma τ₀_def (cb : CrossingBoxes hg F α β) :
     cb.τ₀ = if cb.sgn cb.j₀ then -1 else 1 := rfl
+
 lemma τ₁_def (cb : CrossingBoxes hg F α β) :
     cb.τ₁ = if cb.sgn cb.j₁ then 1 else -1 := rfl
 

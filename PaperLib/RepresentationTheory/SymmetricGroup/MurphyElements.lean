@@ -41,24 +41,31 @@ variable {μ : YoungDiagram}
 def colEquivSetoid (μ : YoungDiagram) : Setoid (YoungTableau μ) where
   r P Q := colIndex P = colIndex Q
   iseqv := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
+
 /-- Definitional unfolding of the relation of `colEquivSetoid`. -/
 theorem colEquivSetoid_def (μ : YoungDiagram) :
     (colEquivSetoid μ).r = fun P Q => colIndex P = colIndex Q := by rw [colEquivSetoid]; rfl
+
 /-- Characterization of the equivalence relation `colEquivSetoid`. -/
 @[simp] theorem colEquivSetoid_r_iff {P Q : YoungTableau μ} :
     (colEquivSetoid μ).r P Q ↔ colIndex P = colIndex Q := by rw [colEquivSetoid_def]
+
 /-- Column-tabloids of shape `μ`: Young tableaux modulo column-equivalence. -/
 @[expose] def ColTabloid (μ : YoungDiagram) : Type := Quotient (colEquivSetoid μ)
+
 /-- The column-tabloid represented by a Young tableau `t`. -/
 def colTabloid (t : YoungTableau μ) : ColTabloid μ := Quotient.mk (colEquivSetoid μ) t
+
 /-- Definitional unfolding of `colTabloid`. -/
 theorem colTabloid_def (t : YoungTableau μ) :
     colTabloid t = Quotient.mk (colEquivSetoid μ) t := by rw [colTabloid]
+
 /-- Two tableaux represent the same column-tabloid iff they have the same column-index function. -/
 theorem colTabloid_eq_iff_colIndex_eq {t u : YoungTableau μ} :
     colTabloid t = colTabloid u ↔ colIndex t = colIndex u := by
   change Quotient.mk (colEquivSetoid μ) t = Quotient.mk (colEquivSetoid μ) u ↔ _
   rw [Quotient.eq, colEquivSetoid_r_iff]
+
 /-- Every column-tabloid is represented by some Young tableau. -/
 theorem colTabloid_surjective (μ : YoungDiagram) : Function.Surjective (colTabloid (μ := μ)) :=
   fun q => by rcases Quotient.exists_rep q with ⟨t, rfl⟩; exact ⟨t, rfl⟩
@@ -80,6 +87,7 @@ instance (μ : YoungDiagram) : MulAction (Perm (Fin μ.card)) (ColTabloid μ) wh
 /-- Left action of permutations on column-tabloids agrees with tableau relabeling. -/
 @[simp] theorem smul_colTabloid (σ : Perm (Fin μ.card)) (t : YoungTableau μ) :
     σ • colTabloid t = colTabloid (relabel σ t) := by rw [colTabloid_def]; rfl
+
 /-- The stabilizer of `colTabloid t` is the column subgroup `colSubgroup t`. -/
 theorem smul_colTabloid_eq_self_iff {t : YoungTableau μ} {σ : Perm (Fin μ.card)} :
     σ • colTabloid t = colTabloid t ↔ σ ∈ colSubgroup t := by
@@ -89,40 +97,50 @@ theorem smul_colTabloid_eq_self_iff {t : YoungTableau μ} {σ : Perm (Fin μ.car
   have hinv : σ⁻¹ ∈ colSubgroup t :=
     mem_colSubgroup.mpr fun k => by simpa [colIndex_relabel] using h k
   simpa using Subgroup.inv_mem _ hinv
+
 /-- The finset of entries in row `i` of a Young tableau `t`. -/
 def rowEntries (t : YoungTableau μ) (i : ℕ) : Finset (Fin μ.card) :=
   Finset.univ.filter fun k => rowIndex t k = i
+
 /-- Definitional unfolding of `rowEntries`. -/
 theorem rowEntries_def (t : YoungTableau μ) (i : ℕ) :
     rowEntries t i = Finset.univ.filter fun k => rowIndex t k = i := by rw [rowEntries]
+
 /-- Membership in `rowEntries t i`. -/
 @[simp] theorem mem_rowEntries_iff {t : YoungTableau μ} {i : ℕ} {k : Fin μ.card} :
     k ∈ rowEntries t i ↔ rowIndex t k = i := by simp [rowEntries_def]
+
 /-- The finset of entries in column `j` of a Young tableau `t`. -/
 def colEntries (t : YoungTableau μ) (j : ℕ) : Finset (Fin μ.card) :=
   Finset.univ.filter fun k => colIndex t k = j
+
 /-- Definitional unfolding of `colEntries`. -/
 theorem colEntries_def (t : YoungTableau μ) (j : ℕ) :
     colEntries t j = Finset.univ.filter fun k => colIndex t k = j := by rw [colEntries]
+
 /-- Membership in `colEntries t j`. -/
 @[simp] theorem mem_colEntries_iff {t : YoungTableau μ} {j : ℕ} {k : Fin μ.card} :
     k ∈ colEntries t j ↔ colIndex t k = j := by simp [colEntries_def]
+
 /-- Equivariance of `rowEntries` under tableau relabeling. -/
 theorem rowEntries_relabel (σ : Perm (Fin μ.card)) (t : YoungTableau μ) (i : ℕ) :
     rowEntries (relabel σ t) i = (rowEntries t i).map σ.toEmbedding := by
   ext k; simp only [mem_rowEntries_iff, rowIndex_relabel, Finset.mem_map, Equiv.coe_toEmbedding]
   exact ⟨fun h => ⟨σ⁻¹ k, h, σ.apply_symm_apply k⟩, fun ⟨_, h, e⟩ => by subst e; simpa using h⟩
+
 /-- Equivariance of `colEntries` under tableau relabeling. -/
 theorem colEntries_relabel (σ : Perm (Fin μ.card)) (t : YoungTableau μ) (j : ℕ) :
     colEntries (relabel σ t) j = (colEntries t j).map σ.toEmbedding := by
   ext k; simp only [mem_colEntries_iff, colIndex_relabel, Finset.mem_map, Equiv.coe_toEmbedding]
   exact ⟨fun h => ⟨σ⁻¹ k, h, σ.apply_symm_apply k⟩, fun ⟨_, h, e⟩ => by subst e; simpa using h⟩
+
 /-- Two tableaux determine the same tabloid iff all their row entry sets coincide. -/
 theorem tabloid_eq_iff_forall_rowEntries_eq {P Q : YoungTableau μ} :
     tabloid P = tabloid Q ↔ ∀ i, rowEntries P i = rowEntries Q i := by
   rw [tabloid_eq_iff_rowIndex_eq]
   exact ⟨fun h i => by ext k; simp [h], fun h => funext fun k =>
     (mem_rowEntries_iff.mp (by rw [← h]; simp)).symm⟩
+
 /-- Two tableaux determine the same column-tabloid iff all their column entry sets coincide. -/
 theorem colTabloid_eq_iff_forall_colEntries_eq {P Q : YoungTableau μ} :
     colTabloid P = colTabloid Q ↔ ∀ j, colEntries P j = colEntries Q j := by
@@ -154,43 +172,51 @@ noncomputable def rowToRowSum (P Q : YoungTableau μ) : MonoidAlgebra R (Perm (F
   let _ := Classical.decEq (Perm (Fin μ.card) ⧸ youngSubgroup (shapePartition μ))
   ∑ u ∈ Finset.univ.filter (fun u : Perm (Fin μ.card) => u • tabloid Q = tabloid P),
     single u (1 : R)
+
 /-- Definitional unfolding of `rowToRowSum`. -/
 theorem rowToRowSum_def (P Q : YoungTableau μ)
     [DecidablePred fun u : Perm (Fin μ.card) => u • tabloid Q = tabloid P] :
     rowToRowSum R P Q =
       ∑ u ∈ Finset.univ.filter (fun u : Perm (Fin μ.card) => u • tabloid Q = tabloid P),
         single u (1 : R) := by rw [rowToRowSum]; congr 1; ext u; simp
+
 /-- Coefficient extraction for `rowToRowSum`. -/
 @[simp] theorem coeff_rowToRowSum (P Q : YoungTableau μ) (u : Perm (Fin μ.card))
     [Decidable (u • tabloid Q = tabloid P)] :
     (rowToRowSum R P Q).coeff u = if u • tabloid Q = tabloid P then (1 : R) else 0 := by
   classical
   rw [rowToRowSum_def]; convert coeff_sum_filter_single R _ _ u
+
 /-- The signed sum `∇⁻_{P, Q}` of permutations sending `colTabloid Q` to `colTabloid P`. -/
 noncomputable def colToColSignedSum (P Q : YoungTableau μ) : MonoidAlgebra R (Perm (Fin μ.card)) :=
   ∑ u ∈ Finset.univ.filter (fun u : Perm (Fin μ.card) => u • colTabloid Q = colTabloid P),
     single u ((Perm.sign u : ℤ) : R)
+
 /-- Definitional unfolding of `colToColSignedSum`. -/
 theorem colToColSignedSum_def (P Q : YoungTableau μ) :
     colToColSignedSum R P Q =
       ∑ u ∈ Finset.univ.filter (fun u : Perm (Fin μ.card) => u • colTabloid Q = colTabloid P),
         single u ((Perm.sign u : ℤ) : R) := by rw [colToColSignedSum]
+
 /-- Coefficient extraction for `colToColSignedSum`. -/
 @[simp] theorem coeff_colToColSignedSum (P Q : YoungTableau μ) (u : Perm (Fin μ.card)) :
     (colToColSignedSum R P Q).coeff u =
       if u • colTabloid Q = colTabloid P then ((Perm.sign u : ℤ) : R) else 0 := by
   rw [colToColSignedSum_def]; exact coeff_sum_filter_single R _ _ u
+
 /-- `rowToRowSum` depends only on the tabloids of `P` and `Q`. -/
 theorem rowToRowSum_congr_tabloid {P P' Q Q' : YoungTableau μ}
     (hP : tabloid P = tabloid P') (hQ : tabloid Q = tabloid Q') :
     rowToRowSum R P Q = rowToRowSum R P' Q' := by
   classical
   rw [rowToRowSum_def, rowToRowSum_def]; congr 1; ext u; simp [hP, hQ]
+
 /-- `colToColSignedSum` depends only on the column-tabloids of `P` and `Q`. -/
 theorem colToColSignedSum_congr_colTabloid {P P' Q Q' : YoungTableau μ}
     (hP : colTabloid P = colTabloid P') (hQ : colTabloid Q = colTabloid Q') :
     colToColSignedSum R P Q = colToColSignedSum R P' Q' := by
   rw [colToColSignedSum_def, colToColSignedSum_def, hP, hQ]
+
 /-- Row-entry-set description of `rowToRowSum`. -/
 theorem rowToRowSum_eq_sum_rowEntries (P Q : YoungTableau μ)
     [DecidablePred fun u : Perm (Fin μ.card) =>
@@ -201,6 +227,7 @@ theorem rowToRowSum_eq_sum_rowEntries (P Q : YoungTableau μ)
   rw [rowToRowSum_def]; congr 1; ext u
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, ← tabloid_relabel,
     tabloid_eq_iff_forall_rowEntries_eq, rowEntries_relabel]
+
 /-- Column-entry-set description of `colToColSignedSum`. -/
 theorem colToColSignedSum_eq_sum_colEntries (P Q : YoungTableau μ)
     [DecidablePred fun u : Perm (Fin μ.card) =>
@@ -211,12 +238,14 @@ theorem colToColSignedSum_eq_sum_colEntries (P Q : YoungTableau μ)
   rw [colToColSignedSum_def]; congr 1; ext u
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, smul_colTabloid,
     colTabloid_eq_iff_forall_colEntries_eq, colEntries_relabel]
+
 /-- Diagonal `rowToRowSum` is the row symmetrizer. -/
 @[simp] theorem rowToRowSum_self (T : YoungTableau μ) :
     rowToRowSum R T T = rowSymmetrizer (R := R) T := by
   classical
   ext u; rw [coeff_rowToRowSum, rowSymmetrizer_coeff]
   exact if_congr smul_tabloid_eq_self_iff rfl rfl
+
 /-- Diagonal `colToColSignedSum` is the column antisymmetrizer. -/
 @[simp] theorem colToColSignedSum_self (T : YoungTableau μ) :
     colToColSignedSum R T T = columnAntisymmetrizer (R := R) T := by
@@ -248,6 +277,7 @@ theorem rowToRowSum_relabel (g h : Perm (Fin μ.card)) (P Q : YoungTableau μ) :
   ext u; rw [coeff_rowToRowSum, coeff_single_mul_mul_single, inv_inv, coeff_rowToRowSum,
     tabloid_relabel, tabloid_relabel]
   exact if_congr (by simp only [mul_smul, inv_smul_eq_iff]) rfl rfl
+
 /-- Equivariance of `colToColSignedSum` under relabeling of both tableaux. -/
 theorem colToColSignedSum_relabel (g h : Perm (Fin μ.card)) (P Q : YoungTableau μ) :
     colToColSignedSum R (relabel g P) (relabel h Q) = ((Perm.sign g : ℤ) : R) •
@@ -263,15 +293,18 @@ theorem colToColSignedSum_relabel (g h : Perm (Fin μ.card)) (P Q : YoungTableau
     rcases Int.units_eq_one_or (Perm.sign g) with hg | hg <;>
       rcases Int.units_eq_one_or (Perm.sign h) with hh | hh <;> simp [map_mul, hg, hh]
   rw [hsign]; exact if_congr (by simp only [mul_smul, inv_smul_eq_iff]) rfl rfl
+
 /-- Factorization of `rowToRowSum` as row symmetrizer on the left times a permutation. -/
 theorem rowToRowSum_eq_rowSymmetrizer_mul {P Q : YoungTableau μ} {u : Perm (Fin μ.card)}
     (h : P = relabel u Q) : rowToRowSum R P Q = rowSymmetrizer (R := R) P * single u 1 := by
   have hQ : Q = relabel u⁻¹ P := by rw [h, relabel_relabel, inv_mul_cancel, relabel_one]
   simpa [hQ, ← MonoidAlgebra.one_def] using rowToRowSum_relabel R 1 u⁻¹ P P
+
 /-- Factorization of `rowToRowSum` as a permutation times row symmetrizer on the right. -/
 theorem rowToRowSum_eq_mul_rowSymmetrizer {P Q : YoungTableau μ} {u : Perm (Fin μ.card)}
     (h : P = relabel u Q) : rowToRowSum R P Q = single u 1 * rowSymmetrizer (R := R) Q := by
   simpa [← h, ← MonoidAlgebra.one_def] using rowToRowSum_relabel R u 1 Q Q
+
 /-- Left symmetrizer factorization of `colToColSignedSum`. -/
 theorem colToColSignedSum_eq_columnAntisymmetrizer_mul {P Q : YoungTableau μ}
     {u : Perm (Fin μ.card)} (h : P = relabel u Q) :
@@ -279,6 +312,7 @@ theorem colToColSignedSum_eq_columnAntisymmetrizer_mul {P Q : YoungTableau μ}
       (columnAntisymmetrizer (R := R) P * single u 1) := by
   have hQ : Q = relabel u⁻¹ P := by rw [h, relabel_relabel, inv_mul_cancel, relabel_one]
   simpa [hQ, Perm.sign_inv, ← MonoidAlgebra.one_def] using colToColSignedSum_relabel R 1 u⁻¹ P P
+
 /-- Right symmetrizer factorization of `colToColSignedSum`. -/
 theorem colToColSignedSum_eq_mul_columnAntisymmetrizer {P Q : YoungTableau μ}
     {u : Perm (Fin μ.card)} (h : P = relabel u Q) :
@@ -292,6 +326,7 @@ theorem colToColSignedSum_eq_mul_columnAntisymmetrizer {P Q : YoungTableau μ}
   classical
   ext u; rw [MonoidAlgebra.coeff_invLinearEquiv, coeff_rowToRowSum, coeff_rowToRowSum]
   exact if_congr (by rw [inv_smul_eq_iff, eq_comm]) rfl rfl
+
 /-- Group inversion transposes the indices of `colToColSignedSum`. -/
 @[simp] theorem invLinearEquiv_colToColSignedSum (P Q : YoungTableau μ) :
     invLinearEquiv R _ (colToColSignedSum R P Q) = colToColSignedSum R Q P := by
@@ -299,10 +334,12 @@ theorem colToColSignedSum_eq_mul_columnAntisymmetrizer {P Q : YoungTableau μ}
   rw [MonoidAlgebra.coeff_invLinearEquiv, coeff_colToColSignedSum, coeff_colToColSignedSum,
     Perm.sign_inv]
   exact if_congr (by rw [inv_smul_eq_iff, eq_comm]) rfl rfl
+
 /-- Group inversion fixes `rowSymmetrizer`. -/
 @[simp] theorem invLinearEquiv_rowSymmetrizer (T : YoungTableau μ) :
     invLinearEquiv R _ (rowSymmetrizer (R := R) T) = rowSymmetrizer (R := R) T := by
   rw [← rowToRowSum_self, invLinearEquiv_rowToRowSum]
+
 /-- Group inversion fixes `columnAntisymmetrizer`. -/
 @[simp] theorem invLinearEquiv_columnAntisymmetrizer (T : YoungTableau μ) :
     invLinearEquiv R _ (columnAntisymmetrizer (R := R) T) = columnAntisymmetrizer (R := R) T := by
@@ -364,6 +401,7 @@ theorem colToColSignedSum_mul_rowToRowSum (P Q : YoungTableau μ) :
     rowToRowSum_eq_mul_rowSymmetrizer R hQ, smul_mul_assoc, mul_assoc,
     ← mul_assoc (single u (1 : R)), MonoidAlgebra.single_mul_single, mul_inv_cancel, one_mul,
     ← MonoidAlgebra.one_def, one_mul]
+
 /-- Existential sign form of `colToColSignedSum_mul_rowToRowSum`. -/
 theorem exists_sign_colToColSignedSum_mul_rowToRowSum (P Q : YoungTableau μ) :
     ∃ s : ℤˣ, colToColSignedSum R P Q * rowToRowSum R Q P =
@@ -502,6 +540,7 @@ theorem columnAntisymmetrizer_mul_rowSymmetrizer_eq_zero_of_lastLetterLT {μ : Y
     columnAntisymmetrizer (R := R) T.toTableau * rowSymmetrizer (R := R) S = 0 :=
   columnAntisymmetrizer_mul_rowSymmetrizer_eq_zero_of_exists_same_row_col
     (rowMeetsColumnTwice_of_lastLetterLT h)
+
 /-- Last-letter zero-sandwich (`a_S * b_T = 0`) over any commutative ring `R`. -/
 theorem rowSymmetrizer_mul_columnAntisymmetrizer_eq_zero_of_lastLetterLT {μ : YoungDiagram}
     {T : StandardYoungTableau μ} {S : YoungTableau μ} (h : lastLetterLT T.toTableau S) :
@@ -521,35 +560,43 @@ variable (R : Type*) [CommRing R]
 noncomputable def permAlgCongr {m n : ℕ} (h : m = n) :
     MonoidAlgebra R (Perm (Fin m)) ≃ₐ[R] MonoidAlgebra R (Perm (Fin n)) :=
   MonoidAlgebra.domCongr R R (finCongr h).permCongrHom
+
 /-- Definitional unfolding of `permAlgCongr`. -/
 theorem permAlgCongr_def {m n : ℕ} (h : m = n) :
     permAlgCongr R h = MonoidAlgebra.domCongr R R (finCongr h).permCongrHom := by rw [permAlgCongr]
+
 /-- Action of `permAlgCongr` on a basis element `MonoidAlgebra.single σ r`. -/
 @[simp] theorem permAlgCongr_single {m n : ℕ} (h : m = n) (σ : Perm (Fin m)) (r : R) :
     permAlgCongr R h (single σ r) = single ((finCongr h).permCongr σ) r := by
   rw [permAlgCongr_def, MonoidAlgebra.domCongr_single]; rfl
+
 /-- Coefficient extraction after `permAlgCongr`. -/
 @[simp] theorem coeff_permAlgCongr {m n : ℕ} (h : m = n) (x : MonoidAlgebra R (Perm (Fin m)))
     (σ : Perm (Fin n)) :
     (permAlgCongr R h x).coeff σ = x.coeff ((finCongr h.symm).permCongr σ) := by
   rw [permAlgCongr_def, MonoidAlgebra.coeff_domCongr]; rfl
+
 /-- `permAlgCongr` along `rfl` is the identity. -/
 @[simp] theorem permAlgCongr_rfl {n : ℕ} (x : MonoidAlgebra R (Perm (Fin n))) :
     permAlgCongr R (rfl : n = n) x = x := by ext σ; rw [coeff_permAlgCongr]; congr 1
+
 /-- Composition of `permAlgCongr` along transitive equalities. -/
 theorem permAlgCongr_trans {l m n : ℕ} (h₁ : l = m) (h₂ : m = n)
     (x : MonoidAlgebra R (Perm (Fin l))) :
     permAlgCongr R h₂ (permAlgCongr R h₁ x) = permAlgCongr R (h₁.trans h₂) x := by
   subst h₁; subst h₂; simp
+
 /-- The inverse of `permAlgCongr R h` is `permAlgCongr R h.symm`. -/
 @[simp] theorem permAlgCongr_symm {m n : ℕ} (h : m = n) :
     (permAlgCongr R h).symm = permAlgCongr R h.symm :=
   AlgEquiv.ext fun x => (permAlgCongr R h).injective <| by
     rw [AlgEquiv.apply_symm_apply, permAlgCongr_trans, permAlgCongr_rfl]
+
 /-- `MonoidAlgebra.invLinearEquiv` commutes with `permAlgCongr`. -/
 theorem invLinearEquiv_permAlgCongr {m n : ℕ} (h : m = n) (x : MonoidAlgebra R (Perm (Fin m))) :
     invLinearEquiv R _ (permAlgCongr R h x) = permAlgCongr R h (invLinearEquiv R _ x) := by
   ext σ; simp only [MonoidAlgebra.coeff_invLinearEquiv, coeff_permAlgCongr]; rfl
+
 /-- `TauCeti.signTwist` commutes with `permAlgCongr`. -/
 theorem signTwist_permAlgCongr {m n : ℕ} (h : m = n) (x : MonoidAlgebra R (Perm (Fin m))) :
     TauCeti.signTwist R _ (permAlgCongr R h x) = permAlgCongr R h (TauCeti.signTwist R _ x) := by
@@ -561,64 +608,79 @@ variable {n : ℕ} {lam : n.Partition}
 /-- Row-to-row sum transported to `MonoidAlgebra R (Perm (Fin n))`. -/
 noncomputable def murphyRow (P Q : YoungTableau (ofPartition lam)) :
     MonoidAlgebra R (Perm (Fin n)) := permAlgCongr R (card_ofPartition lam) (rowToRowSum R P Q)
+
 /-- Definitional unfolding of `murphyRow`. -/
 theorem murphyRow_def (P Q : YoungTableau (ofPartition lam)) :
     murphyRow R P Q = permAlgCongr R (card_ofPartition lam) (rowToRowSum R P Q) := by rw [murphyRow]
+
 /-- Column-to-column signed sum transported to `MonoidAlgebra R (Perm (Fin n))`. -/
 noncomputable def murphyCol (P Q : YoungTableau (ofPartition lam)) :
     MonoidAlgebra R (Perm (Fin n)) :=
   permAlgCongr R (card_ofPartition lam) (colToColSignedSum R P Q)
+
 /-- Definitional unfolding of `murphyCol`. -/
 theorem murphyCol_def (P Q : YoungTableau (ofPartition lam)) :
     murphyCol R P Q = permAlgCongr R (card_ofPartition lam) (colToColSignedSum R P Q) := by
   rw [murphyCol]
+
 /-- Row symmetrizer transported to `MonoidAlgebra R (Perm (Fin n))`. -/
 noncomputable def murphyRowSymm (T : YoungTableau (ofPartition lam)) :
     MonoidAlgebra R (Perm (Fin n)) :=
   permAlgCongr R (card_ofPartition lam) (rowSymmetrizer (R := R) T)
+
 /-- Definitional unfolding of `murphyRowSymm`. -/
 theorem murphyRowSymm_def (T : YoungTableau (ofPartition lam)) :
     murphyRowSymm R T = permAlgCongr R (card_ofPartition lam) (rowSymmetrizer (R := R) T) := by
   rw [murphyRowSymm]
+
 /-- Column antisymmetrizer transported to `MonoidAlgebra R (Perm (Fin n))`. -/
 noncomputable def murphyColSymm (T : YoungTableau (ofPartition lam)) :
     MonoidAlgebra R (Perm (Fin n)) :=
   permAlgCongr R (card_ofPartition lam) (columnAntisymmetrizer (R := R) T)
+
 /-- Definitional unfolding of `murphyColSymm`. -/
 theorem murphyColSymm_def (T : YoungTableau (ofPartition lam)) :
     murphyColSymm R T =
       permAlgCongr R (card_ofPartition lam) (columnAntisymmetrizer (R := R) T) := by
   rw [murphyColSymm]
+
 /-- Diagonal `murphyRow` equals `murphyRowSymm`. -/
 @[simp] theorem murphyRow_self (T : YoungTableau (ofPartition lam)) :
     murphyRow R T T = murphyRowSymm R T := by
   rw [murphyRow_def, murphyRowSymm_def, rowToRowSum_self]
+
 /-- Diagonal `murphyCol` equals `murphyColSymm`. -/
 @[simp] theorem murphyCol_self (T : YoungTableau (ofPartition lam)) :
     murphyCol R T T = murphyColSymm R T := by
   rw [murphyCol_def, murphyColSymm_def, colToColSignedSum_self]
+
 /-- `murphyRow` depends only on the tabloids of `P` and `Q`. -/
 theorem murphyRow_congr_tabloid {P P' Q Q' : YoungTableau (ofPartition lam)}
     (hP : tabloid P = tabloid P') (hQ : tabloid Q = tabloid Q') :
     murphyRow R P Q = murphyRow R P' Q' := by
   rw [murphyRow_def, murphyRow_def, rowToRowSum_congr_tabloid R hP hQ]
+
 /-- `murphyCol` depends only on the column-tabloids of `P` and `Q`. -/
 theorem murphyCol_congr_colTabloid {P P' Q Q' : YoungTableau (ofPartition lam)}
     (hP : colTabloid P = colTabloid P') (hQ : colTabloid Q = colTabloid Q') :
     murphyCol R P Q = murphyCol R P' Q' := by
   rw [murphyCol_def, murphyCol_def, colToColSignedSum_congr_colTabloid R hP hQ]
+
 /-- Group inversion transposes the indices of `murphyRow`. -/
 @[simp] theorem invLinearEquiv_murphyRow (P Q : YoungTableau (ofPartition lam)) :
     invLinearEquiv R _ (murphyRow R P Q) = murphyRow R Q P := by
   rw [murphyRow_def, murphyRow_def, invLinearEquiv_permAlgCongr, invLinearEquiv_rowToRowSum]
+
 /-- Group inversion transposes the indices of `murphyCol`. -/
 @[simp] theorem invLinearEquiv_murphyCol (P Q : YoungTableau (ofPartition lam)) :
     invLinearEquiv R _ (murphyCol R P Q) = murphyCol R Q P := by
   rw [murphyCol_def, murphyCol_def, invLinearEquiv_permAlgCongr, invLinearEquiv_colToColSignedSum]
+
 /-- Group inversion fixes `murphyRowSymm`. -/
 @[simp] theorem invLinearEquiv_murphyRowSymm (T : YoungTableau (ofPartition lam)) :
     invLinearEquiv R _ (murphyRowSymm R T) = murphyRowSymm R T := by
   rw [← murphyRow_self, invLinearEquiv_murphyRow]
+
 /-- Group inversion fixes `murphyColSymm`. -/
 @[simp] theorem invLinearEquiv_murphyColSymm (T : YoungTableau (ofPartition lam)) :
     invLinearEquiv R _ (murphyColSymm R T) = murphyColSymm R T := by
@@ -626,11 +688,14 @@ theorem murphyCol_congr_colTabloid {P P' Q Q' : YoungTableau (ofPartition lam)}
 
 private theorem permCongr_finCongr_cancel {m k : ℕ} (h : m = k) (g : Perm (Fin k)) :
     (finCongr h).permCongr ((finCongr h.symm).permCongr g) = g := by ext i; simp
+
 private theorem permCongr_inv {m k : ℕ} (h : m = k) (g : Perm (Fin m)) :
     (finCongr h).permCongr g⁻¹ = ((finCongr h).permCongr g)⁻¹ := map_inv (finCongr h).permCongrHom g
+
 private theorem single_eq_permAlgCongr_single {m k : ℕ} (h : m = k) (g : Perm (Fin k)) :
     single g (1 : R) = permAlgCongr R h (single ((finCongr h.symm).permCongr g) 1) := by
   rw [permAlgCongr_single, permCongr_finCongr_cancel]
+
 /-- Left multiplication of `murphyRow` by a permutation relabels the left tableau. -/
 theorem single_mul_murphyRow (g : Perm (Fin n)) (P Q : YoungTableau (ofPartition lam)) :
     single g 1 * murphyRow R P Q =
@@ -639,6 +704,7 @@ theorem single_mul_murphyRow (g : Perm (Fin n)) (P Q : YoungTableau (ofPartition
     ← map_mul]; congr 1
   simpa [← MonoidAlgebra.one_def] using
     (rowToRowSum_relabel R ((finCongr (card_ofPartition lam).symm).permCongr g) 1 P Q).symm
+
 /-- Right multiplication of `murphyRow` by a permutation relabels the right tableau. -/
 theorem murphyRow_mul_single (g : Perm (Fin n)) (P Q : YoungTableau (ofPartition lam)) :
     murphyRow R P Q * single g 1 =
@@ -646,6 +712,7 @@ theorem murphyRow_mul_single (g : Perm (Fin n)) (P Q : YoungTableau (ofPartition
   apply (invLinearEquiv R _).injective
   rw [MonoidAlgebra.invLinearEquiv_mul, MonoidAlgebra.invLinearEquiv_single,
     invLinearEquiv_murphyRow, invLinearEquiv_murphyRow, single_mul_murphyRow, permCongr_inv]
+
 /-- Left multiplication of `murphyCol` by a permutation relabels the left tableau with sign. -/
 theorem single_mul_murphyCol (g : Perm (Fin n)) (P Q : YoungTableau (ofPartition lam)) :
     single g 1 * murphyCol R P Q = ((Perm.sign g : ℤ) : R) •
@@ -657,6 +724,7 @@ theorem single_mul_murphyCol (g : Perm (Fin n)) (P Q : YoungTableau (ofPartition
   simp only [relabel_one, inv_one, map_one, Units.val_one, Int.cast_one, one_smul, smul_smul,
     cast_sign_mul_cast_sign, ← MonoidAlgebra.one_def, mul_one] at h
   rw [show Perm.sign g' = Perm.sign g from Perm.sign_permCongr _ _] at h; exact h.symm
+
 /-- Right multiplication of `murphyCol` by a permutation relabels the right tableau with sign. -/
 theorem murphyCol_mul_single (g : Perm (Fin n)) (P Q : YoungTableau (ofPartition lam)) :
     murphyCol R P Q * single g 1 = ((Perm.sign g : ℤ) : R) •
@@ -665,6 +733,7 @@ theorem murphyCol_mul_single (g : Perm (Fin n)) (P Q : YoungTableau (ofPartition
   rw [MonoidAlgebra.invLinearEquiv_mul, MonoidAlgebra.invLinearEquiv_single,
     invLinearEquiv_murphyCol, map_smul, invLinearEquiv_murphyCol, single_mul_murphyCol,
     Perm.sign_inv, permCongr_inv]
+
 /-- Factorization of `murphyRow` via `murphyRowSymm` on the left. -/
 theorem murphyRow_eq_symm_mul {P Q : YoungTableau (ofPartition lam)}
     {u : Perm (Fin (ofPartition lam).card)} (h : P = relabel u Q) :
@@ -672,6 +741,7 @@ theorem murphyRow_eq_symm_mul {P Q : YoungTableau (ofPartition lam)}
       murphyRowSymm R P * single ((finCongr (card_ofPartition lam)).permCongr u) 1 := by
   rw [murphyRow_def, murphyRowSymm_def, rowToRowSum_eq_rowSymmetrizer_mul R h, map_mul,
     permAlgCongr_single]
+
 /-- Factorization of `murphyRow` via `murphyRowSymm` on the right. -/
 theorem murphyRow_eq_mul_symm {P Q : YoungTableau (ofPartition lam)}
     {u : Perm (Fin (ofPartition lam).card)} (h : P = relabel u Q) :
@@ -679,6 +749,7 @@ theorem murphyRow_eq_mul_symm {P Q : YoungTableau (ofPartition lam)}
       single ((finCongr (card_ofPartition lam)).permCongr u) 1 * murphyRowSymm R Q := by
   rw [murphyRow_def, murphyRowSymm_def, rowToRowSum_eq_mul_rowSymmetrizer R h, map_mul,
     permAlgCongr_single]
+
 /-- Factorization of `murphyCol` via `murphyColSymm` on the left. -/
 theorem murphyCol_eq_symm_mul {P Q : YoungTableau (ofPartition lam)}
     {u : Perm (Fin (ofPartition lam).card)} (h : P = relabel u Q) :
@@ -686,6 +757,7 @@ theorem murphyCol_eq_symm_mul {P Q : YoungTableau (ofPartition lam)}
       (murphyColSymm R P * single ((finCongr (card_ofPartition lam)).permCongr u) 1) := by
   rw [murphyCol_def, murphyColSymm_def, colToColSignedSum_eq_columnAntisymmetrizer_mul R h,
     map_smul, map_mul, permAlgCongr_single]
+
 /-- Factorization of `murphyCol` via `murphyColSymm` on the right. -/
 theorem murphyCol_eq_mul_symm {P Q : YoungTableau (ofPartition lam)}
     {u : Perm (Fin (ofPartition lam).card)} (h : P = relabel u Q) :
@@ -693,6 +765,7 @@ theorem murphyCol_eq_mul_symm {P Q : YoungTableau (ofPartition lam)}
       (single ((finCongr (card_ofPartition lam)).permCongr u) 1 * murphyColSymm R Q) := by
   rw [murphyCol_def, murphyColSymm_def, colToColSignedSum_eq_mul_columnAntisymmetrizer R h,
     map_smul, map_mul, permAlgCongr_single]
+
 /-- Product identity for transported Murphy elements `murphyCol R P Q * murphyRow R Q P`. -/
 theorem murphyCol_mul_murphyRow (P Q : YoungTableau (ofPartition lam)) :
     murphyCol R P Q * murphyRow R Q P =
@@ -705,6 +778,7 @@ private theorem permCongr_swap_eq {α β : Type*} [DecidableEq α] [DecidableEq 
     (e : α ≃ β) (a b : α) : e.permCongr (Equiv.swap a b) = Equiv.swap (e a) (e b) := by
   ext k; simp only [Equiv.permCongr_apply, Equiv.swap_apply_def, e.symm_apply_eq]
   split_ifs <;> simp
+
 private noncomputable def subgroupMapEquiv {G H : Type*} [Group G] [Group H]
     (φ : G ≃* H) (K : Subgroup G) : K ≃ K.map φ.toMonoidHom :=
   Equiv.ofBijective (fun c => ⟨φ c.1, Subgroup.mem_map_of_mem φ.toMonoidHom c.2⟩)
@@ -764,6 +838,7 @@ theorem murphyColSymm_mul_mul_murphyRowSymm_eq_zero_of_not_dominates {n : ℕ}
       mul_smul_comm, smul_mul_assoc, mul_assoc, hconj, ← mul_assoc,
       murphyColSymm_mul_murphyRowSymm_eq_zero_of_not_dominates R h P (relabel g' Q),
       zero_mul, smul_zero]
+
 /-- **Dominance zero-sandwich (`a_Q * a * b_P = 0`)**: if `¬ lam.Dominates μ`, then
 `a_Q * a * b_P = 0` over any `CommRing R`. -/
 theorem murphyRowSymm_mul_mul_murphyColSymm_eq_zero_of_not_dominates {n : ℕ}
@@ -774,6 +849,7 @@ theorem murphyRowSymm_mul_mul_murphyColSymm_eq_zero_of_not_dominates {n : ℕ}
   rw [map_zero, MonoidAlgebra.invLinearEquiv_mul, MonoidAlgebra.invLinearEquiv_mul,
     invLinearEquiv_murphyColSymm, invLinearEquiv_murphyRowSymm, ← mul_assoc]
   exact murphyColSymm_mul_mul_murphyRowSymm_eq_zero_of_not_dominates R h P Q (invLinearEquiv R _ a)
+
 /-- **Combined zero-sandwich (`b_P * a_Q = 0`)**: for `P < Q` in `StdTableau n`, `b_P * a_Q = 0`. -/
 theorem murphyColSymm_mul_murphyRowSymm_eq_zero_of_lt {n : ℕ} {P Q : StdTableau n} (h : P < Q) :
     murphyColSymm R P.tab.toTableau * murphyRowSymm R Q.tab.toTableau = 0 := by
@@ -784,6 +860,7 @@ theorem murphyColSymm_mul_murphyRowSymm_eq_zero_of_lt {n : ℕ} {P Q : StdTablea
     rw [murphyColSymm_def, murphyRowSymm_def, ← map_mul,
       columnAntisymmetrizer_mul_rowSymmetrizer_eq_zero_of_lastLetterLT
         ((StdTableau.mk_lt_mk_iff T U).mp h), map_zero]
+
 /-- **Combined zero-sandwich (`a_Q * b_P = 0`)**: for `P < Q` in `StdTableau n`, `a_Q * b_P = 0`. -/
 theorem murphyRowSymm_mul_murphyColSymm_eq_zero_of_lt {n : ℕ} {P Q : StdTableau n} (h : P < Q) :
     murphyRowSymm R Q.tab.toTableau * murphyColSymm R P.tab.toTableau = 0 := by

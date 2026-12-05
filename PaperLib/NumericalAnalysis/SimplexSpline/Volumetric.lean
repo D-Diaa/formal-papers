@@ -63,9 +63,11 @@ noncomputable def projSlice (s d : ℕ) :
     { toFun := fun z ↦ toLp 2 (fun i : Fin s ↦ z (Fin.castAdd d i))
       map_add' := fun _ _ ↦ by ext i; rfl
       map_smul' := fun _ _ ↦ by ext i; rfl }
+
 /-- Definitional unfolding of `SimplexSpline.projSlice`. -/
 theorem projSlice_def (s d : ℕ) :
     ⇑(projSlice s d) = fun z ↦ toLp 2 (fun i : Fin s ↦ z (Fin.castAdd d i)) := rfl
+
 @[simp, grind =] theorem projSlice_apply (s d : ℕ) (z : EuclideanSpace ℝ (Fin (s + d)))
     (i : Fin s) : projSlice s d z i = z (Fin.castAdd d i) := rfl
 
@@ -77,9 +79,11 @@ noncomputable def projFiber (s d : ℕ) :
     { toFun := fun z ↦ toLp 2 (fun j : Fin d ↦ z (Fin.natAdd s j))
       map_add' := fun _ _ ↦ by ext j; rfl
       map_smul' := fun _ _ ↦ by ext j; rfl }
+
 /-- Definitional unfolding of `SimplexSpline.projFiber`. -/
 theorem projFiber_def (s d : ℕ) :
     ⇑(projFiber s d) = fun z ↦ toLp 2 (fun j : Fin d ↦ z (Fin.natAdd s j)) := rfl
+
 @[simp, grind =] theorem projFiber_apply (s d : ℕ) (z : EuclideanSpace ℝ (Fin (s + d)))
     (j : Fin d) : projFiber s d z j = z (Fin.natAdd s j) := rfl
 
@@ -88,20 +92,26 @@ via `Fin.addCases`. -/
 noncomputable def liftCoord (s d : ℕ) (x : EuclideanSpace ℝ (Fin s))
     (y : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin (s + d)) :=
   toLp 2 (Fin.addCases (m := s) (n := d) (fun i ↦ x i) (fun j ↦ y j))
+
 /-- Definitional unfolding of `SimplexSpline.liftCoord`. -/
 theorem liftCoord_def (s d : ℕ) (x : EuclideanSpace ℝ (Fin s)) (y : EuclideanSpace ℝ (Fin d)) :
     liftCoord s d x y =
       toLp 2 (Fin.addCases (m := s) (n := d) (fun i ↦ x i) (fun j ↦ y j)) := rfl
+
 @[simp, grind =] theorem liftCoord_castAdd (s d : ℕ) (x : EuclideanSpace ℝ (Fin s))
     (y : EuclideanSpace ℝ (Fin d)) (i : Fin s) :
     liftCoord s d x y (Fin.castAdd d i) = x i := by simp [liftCoord_def]
+
 @[simp, grind =] theorem liftCoord_natAdd (s d : ℕ) (x : EuclideanSpace ℝ (Fin s))
     (y : EuclideanSpace ℝ (Fin d)) (j : Fin d) :
     liftCoord s d x y (Fin.natAdd s j) = y j := by simp [liftCoord_def]
+
 @[simp, grind =] theorem projSlice_liftCoord (s d : ℕ) (x : EuclideanSpace ℝ (Fin s))
     (y : EuclideanSpace ℝ (Fin d)) : projSlice s d (liftCoord s d x y) = x := by ext i; simp
+
 @[simp, grind =] theorem projFiber_liftCoord (s d : ℕ) (x : EuclideanSpace ℝ (Fin s))
     (y : EuclideanSpace ℝ (Fin d)) : projFiber s d (liftCoord s d x y) = y := by ext j; simp
+
 @[simp, grind =] theorem liftCoord_projSlice (s d : ℕ) (z : EuclideanSpace ℝ (Fin (s + d))) :
     liftCoord s d (projSlice s d z) (projFiber s d z) = z := by
   ext k; refine Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_) k <;> simp
@@ -110,9 +120,11 @@ theorem liftCoord_def (s d : ℕ) (x : EuclideanSpace ℝ (Fin s)) (y : Euclidea
 def sliceSet (s d : ℕ) (S : Set (EuclideanSpace ℝ (Fin (s + d))))
     (x : EuclideanSpace ℝ (Fin s)) : Set (EuclideanSpace ℝ (Fin d)) :=
   {y | liftCoord s d x y ∈ S}
+
 /-- Definitional unfolding of `SimplexSpline.sliceSet`. -/
 theorem sliceSet_def (s d : ℕ) (S : Set (EuclideanSpace ℝ (Fin (s + d))))
     (x : EuclideanSpace ℝ (Fin s)) : sliceSet s d S x = {y | liftCoord s d x y ∈ S} := rfl
+
 @[simp, grind =] theorem mem_sliceSet_iff (s d : ℕ) (S : Set (EuclideanSpace ℝ (Fin (s + d))))
     (x : EuclideanSpace ℝ (Fin s)) (y : EuclideanSpace ℝ (Fin d)) :
     y ∈ sliceSet s d S x ↔ liftCoord s d x y ∈ S := Iff.rfl
@@ -145,14 +157,17 @@ private noncomputable def splitLinearIsometry (s d : ℕ) :
   (splitLinearIsometry s d).symm.continuous.comp
     (WithLp.prodContinuousLinearEquiv 2 ℝ (EuclideanSpace ℝ (Fin s))
       (EuclideanSpace ℝ (Fin d))).symm.continuous
+
 /-- Fiberwise continuity of `y ↦ liftCoord s d x y` for fixed `x ∈ ℝ^s`. -/
 @[fun_prop] theorem continuous_liftCoord_right (s d : ℕ) (x : EuclideanSpace ℝ (Fin s)) :
     Continuous (fun y : EuclideanSpace ℝ (Fin d) ↦ liftCoord s d x y) :=
   (continuous_liftCoord s d).comp (continuous_const.prodMk continuous_id)
+
 /-- Vertical slices of closed sets are closed. -/
 theorem isClosed_sliceSet {s d : ℕ} {S : Set (EuclideanSpace ℝ (Fin (s + d)))}
     (hS : IsClosed S) (x : EuclideanSpace ℝ (Fin s)) : IsClosed (sliceSet s d S x) :=
   hS.preimage (continuous_liftCoord_right s d x)
+
 /-- Vertical slices of measurable sets are measurable. -/
 theorem measurableSet_sliceSet {s d : ℕ} {S : Set (EuclideanSpace ℝ (Fin (s + d)))}
     (hS : MeasurableSet S) (x : EuclideanSpace ℝ (Fin s)) : MeasurableSet (sliceSet s d S x) :=
@@ -169,11 +184,14 @@ noncomputable def splitEquiv (s d : ℕ) :
   right_inv p := Prod.ext (projSlice_liftCoord s d p.1 p.2) (projFiber_liftCoord s d p.1 p.2)
   measurable_toFun := ((projSlice s d).continuous.prodMk (projFiber s d).continuous).measurable
   measurable_invFun := (continuous_liftCoord s d).measurable
+
 /-- Definitional unfolding of `SimplexSpline.splitEquiv`. -/
 theorem splitEquiv_def (s d : ℕ) :
     ⇑(splitEquiv s d) = fun z ↦ (projSlice s d z, projFiber s d z) := rfl
+
 @[simp, grind =] theorem splitEquiv_apply (s d : ℕ) (z : EuclideanSpace ℝ (Fin (s + d))) :
     splitEquiv s d z = (projSlice s d z, projFiber s d z) := rfl
+
 @[simp, grind =] theorem splitEquiv_symm_apply (s d : ℕ)
     (p : EuclideanSpace ℝ (Fin s) × EuclideanSpace ℝ (Fin d)) :
     (splitEquiv s d).symm p = liftCoord s d p.1 p.2 := rfl
@@ -183,6 +201,7 @@ theorem measurePreserving_splitEquiv (s d : ℕ) :
     MeasurePreserving (splitEquiv s d) volume volume :=
   (WithLp.volume_preserving_ofLp (EuclideanSpace ℝ (Fin s))
     (EuclideanSpace ℝ (Fin d))).comp (splitLinearIsometry s d).measurePreserving
+
 /-- The inverse coordinate splitting equivalence `(x, y) ↦ liftCoord s d x y` preserves
 Lebesgue measure. -/
 theorem measurePreserving_splitEquiv_symm (s d : ℕ) :
@@ -202,6 +221,7 @@ noncomputable def volSimplexSpline {s d : ℕ}
     (σ : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin (s + d))) (s + d))
     (x : EuclideanSpace ℝ (Fin s)) : ℝ :=
   volume.real (sliceSet s d σ.closedSimplex x) / volume.real σ.closedSimplex
+
 /-- Definitional unfolding of `SimplexSpline.volSimplexSpline`. -/
 theorem volSimplexSpline_def {s d : ℕ}
     (σ : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin (s + d))) (s + d))

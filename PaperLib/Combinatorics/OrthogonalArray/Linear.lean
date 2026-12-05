@@ -54,10 +54,12 @@ independent. -/
 def IsTIndependent (R : Type*) [Semiring R] {M C : Type*} [AddCommMonoid M] [Module R M]
     (t : ℕ) (v : C → M) : Prop :=
   Nonempty (Fin t ↪ C) ∧ ∀ e : Fin t ↪ C, LinearIndependent R (v ∘ e)
+
 lemma isTIndependent_def (R : Type*) [Semiring R] {M C : Type*} [AddCommMonoid M] [Module R M]
     (t : ℕ) (v : C → M) :
     IsTIndependent R t v =
       (Nonempty (Fin t ↪ C) ∧ ∀ e : Fin t ↪ C, LinearIndependent R (v ∘ e)) := rfl
+
 /-- Every vector family is `0`-independent over any semiring `R`. -/
 theorem isTIndependent_zero (R : Type*) [Semiring R] {M C : Type*} [AddCommMonoid M] [Module R M]
     (v : C → M) : IsTIndependent R 0 v :=
@@ -71,16 +73,20 @@ variable {R M M' C C' : Type*} [Semiring R] [AddCommMonoid M] [AddCommMonoid M']
 lemma isTIndependent_iff {t : ℕ} {v : C → M} :
     IsTIndependent R t v ↔
       Nonempty (Fin t ↪ C) ∧ ∀ e : Fin t ↪ C, LinearIndependent R (v ∘ e) := Iff.rfl
+
 /-- Any `t`-independent family admits an embedding `Fin t ↪ C`. -/
 theorem IsTIndependent.nonempty_embedding {t : ℕ} {v : C → M} (h : IsTIndependent R t v) :
     Nonempty (Fin t ↪ C) := h.1
+
 /-- Every `t`-element subfamily `v ∘ e` of a `t`-independent family is `R`-linearly independent. -/
 theorem IsTIndependent.linearIndependent_comp {t : ℕ} {v : C → M}
     (h : IsTIndependent R t v) (e : Fin t ↪ C) : LinearIndependent R (v ∘ e) := h.2 e
+
 /-- Over a finite index type `C`, `IsTIndependent R t v` implies `t ≤ Fintype.card C`. -/
 theorem IsTIndependent.le_card [Fintype C] {t : ℕ} {v : C → M} (h : IsTIndependent R t v) :
     t ≤ Fintype.card C := by
   obtain ⟨e⟩ := h.nonempty_embedding; simpa using Fintype.card_le_of_embedding e
+
 /-- Finite-index characterization of `IsTIndependent` using `t ≤ Fintype.card C`. -/
 theorem isTIndependent_iff_card [Fintype C] {t : ℕ} {v : C → M} :
     IsTIndependent R t v ↔
@@ -97,6 +103,7 @@ theorem LinearIndependent.isTIndependent {t : ℕ} {v : C → M}
     (hv : LinearIndependent R v) (hne : Nonempty (Fin t ↪ C)) :
     OrthogonalArray.IsTIndependent R t v :=
   ⟨hne, fun e ↦ hv.comp e e.injective⟩
+
 /-- Over finite `C`, a linearly independent family `v` is `t`-independent for all `t ≤ |C|`. -/
 theorem LinearIndependent.isTIndependent_of_le_card [Fintype C] {t : ℕ} {v : C → M}
     (hv : LinearIndependent R v) (ht : t ≤ Fintype.card C) :
@@ -116,6 +123,7 @@ theorem isTIndependent_card_iff [Fintype C] {v : C → M} :
   have hcomp := (h.linearIndependent_comp σ.toEmbedding).comp σ.symm σ.symm.injective
   have heq : (v ∘ σ.toEmbedding) ∘ σ.symm = v := by ext c; simp [σ]
   rwa [heq] at hcomp
+
 /-- One-step downward monotonicity of `t`-independence from `t + 1` to `t`. -/
 theorem IsTIndependent.of_succ {t : ℕ} {v : C → M}
     (h : IsTIndependent R (t + 1) v) : IsTIndependent R t v := by
@@ -131,21 +139,25 @@ theorem IsTIndependent.of_succ {t : ℕ} {v : C → M}
     exacts [fun _ ↦ rfl, fun j hj ↦ (hne j hj.symm).elim, fun i hi ↦ (hne i hi).elim,
       fun i j hij ↦ congrArg Fin.succ (e.injective hij)]⟩
   exact (h.linearIndependent_comp e').comp Fin.succ (Fin.succ_injective t)
+
 /-- Downward monotonicity: `t' ≤ t` preserves `IsTIndependent` from `t` to `t'`. -/
 theorem IsTIndependent.mono {t' t : ℕ} {v : C → M}
     (h : IsTIndependent R t v) (ht' : t' ≤ t) : IsTIndependent R t' v := by
   obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le ht'; subst hd; clear ht'
   induction d with | zero => exact h | succ _ ih => exact ih h.of_succ
+
 /-- Precomposing along `f : C' ↪ C` preserves `t`-independence when `t ≤ Fintype.card C'`. -/
 theorem IsTIndependent.comp_embedding [Fintype C'] {t : ℕ} {v : C → M}
     (h : IsTIndependent R t v) (f : C' ↪ C) (ht : t ≤ Fintype.card C') :
     IsTIndependent R t (v ∘ f) :=
   isTIndependent_iff_card.mpr ⟨ht, fun e' ↦ h.linearIndependent_comp (e'.trans f)⟩
+
 /-- Reindexing along `σ : C' ≃ C` preserves `IsTIndependent R t`. -/
 theorem IsTIndependent.comp_equiv {t : ℕ} {v : C → M}
     (h : IsTIndependent R t v) (σ : C' ≃ C) : IsTIndependent R t (v ∘ σ) := by
   obtain ⟨e₀⟩ := h.nonempty_embedding
   exact ⟨⟨e₀.trans σ.symm.toEmbedding⟩, fun e' ↦ h.linearIndependent_comp (e'.trans σ.toEmbedding)⟩
+
 /-- Equivalence invariance of `IsTIndependent` under index bijection `σ : C' ≃ C`. -/
 theorem isTIndependent_comp_equiv_iff {t : ℕ} {v : C → M} (σ : C' ≃ C) :
     IsTIndependent R t (v ∘ σ) ↔ IsTIndependent R t v :=
@@ -153,12 +165,14 @@ theorem isTIndependent_comp_equiv_iff {t : ℕ} {v : C → M} (σ : C' ≃ C) :
     have h' := h.comp_equiv σ.symm
     have heq : (v ∘ σ) ∘ σ.symm = v := by ext c; simp
     rwa [heq] at h', fun h ↦ h.comp_equiv σ⟩
+
 /-- Transporting a `t`-independent family along a linear equivalence `φ : M ≃ₗ[R] M'`. -/
 theorem IsTIndependent.map_linearEquiv {t : ℕ} {v : C → M}
     (h : IsTIndependent R t v) (φ : M ≃ₗ[R] M') : IsTIndependent R t (φ ∘ v) :=
   ⟨h.nonempty_embedding, fun e ↦ linearIndependent_iff'ₛ.mpr fun s f g hfg ↦
     linearIndependent_iff'ₛ.mp (h.linearIndependent_comp e) s f g <| φ.injective <| by
       simpa only [map_sum, map_smul, Function.comp_apply] using hfg⟩
+
 /-- `IsTIndependent` is invariant under postcomposition with `φ : M ≃ₗ[R] M'`. -/
 theorem isTIndependent_map_linearEquiv_iff {t : ℕ} {v : C → M} (φ : M ≃ₗ[R] M') :
     IsTIndependent R t (φ ∘ v) ↔ IsTIndependent R t v :=
@@ -187,6 +201,7 @@ theorem isTIndependent_one_iff {R M C : Type*} [Ring R] [Nontrivial R]
   · rw [linearIndependent_iff]; intro l hl; rw [Finsupp.linearCombination_unique] at hl
     have hl0 : l 0 = 0 := (eq_zero_or_eq_zero_of_smul_eq_zero hl).resolve_right (hv (e 0))
     exact Finsupp.ext fun j ↦ by rw [Subsingleton.elim j 0, hl0, Finsupp.zero_apply]
+
 /-- Over a division ring `F`, `2`-independence on finite `C` holds iff `2 ≤ |C|`, all vectors are
 nonzero, and no two distinct indices are scalar multiples of one another. -/
 theorem isTIndependent_two_iff {F M C : Type*} [DivisionRing F] [AddCommGroup M] [Module F M]
@@ -202,6 +217,7 @@ theorem isTIndependent_two_iff {F M C : Type*} [DivisionRing F] [AddCommGroup M]
   · rintro ⟨hC, hv0, hscal⟩
     refine isTIndependent_iff_card.mpr ⟨hC, fun e ↦ linearIndependent_fin2.mpr ⟨hv0 (e 1), ?_⟩⟩
     exact fun a ha ↦ hscal (e 1) (e 0) (e.injective.ne (by decide)) ⟨a, ha⟩
+
 /-- Over `ZMod 2`, `2`-independence on finite `C` holds iff `2 ≤ |C|`, all vectors are nonzero,
 and `v` is injective. -/
 theorem isTIndependent_two_zmod_two_iff {M C : Type*} [AddCommGroup M] [Module (ZMod 2) M]
@@ -215,6 +231,7 @@ theorem isTIndependent_two_zmod_two_iff {M C : Type*} [AddCommGroup M] [Module (
     rcases zmod_two_eq_zero_or_one a with rfl | rfl
     · simp only [zero_smul] at ha; exact hv0 c₂ ha.symm
     · simp only [one_smul] at ha; exact hne (hinj ha)
+
 /-- Over `ZMod 2`, `3`-independence on finite `C` holds iff `3 ≤ |C|`, all vectors are nonzero,
 `v` is injective, and no three pairwise distinct vectors sum to `0`. -/
 theorem isTIndependent_three_zmod_two_iff {M C : Type*} [AddCommGroup M] [Module (ZMod 2) M]
@@ -284,13 +301,17 @@ variable {I C R : Type*} [Fintype I] [Semiring R]
 
 /-- Rowspace evaluation array `G.rowspaceEval : (I → R) → C → R`, `(x, c) ↦ (x ᵥ* G) c`. -/
 def rowspaceEval (G : Matrix I C R) : (I → R) → C → R := fun x c ↦ Matrix.vecMul x G c
+
 lemma rowspaceEval_def (G : Matrix I C R) :
     G.rowspaceEval = fun x c ↦ Matrix.vecMul x G c := rfl
+
 @[simp, grind =]
 lemma rowspaceEval_apply (G : Matrix I C R) (x : I → R) (c : C) :
     G.rowspaceEval x c = Matrix.vecMul x G c := rfl
+
 /-- Evaluating `G.rowspaceEval` at `0 : I → R` gives `0` in every column. -/
 theorem rowspaceEval_zero (G : Matrix I C R) (c : C) : G.rowspaceEval 0 c = 0 := by simp
+
 /-- `G.rowspaceEval` is injective on `I → R` iff the rows of `G` are `R`-linearly independent. -/
 theorem injective_rowspaceEval_iff (G : Matrix I C R) :
     Function.Injective G.rowspaceEval ↔ LinearIndependent R G.row :=
@@ -344,21 +365,25 @@ theorem isStrengthOA_rowspaceEval_iff_isTIndependent_col
     simp only [hconst, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
       smul_eq_mul] at hsum
     rw [hconst w, mul_comm, hsum]
+
 /-- Over a field `F`, `LinearIndependent F G.row` holds iff `G.rank = Fintype.card I`. -/
 theorem linearIndependent_row_iff_rank_eq_card [Fintype I] [Fintype C] (G : Matrix I C F) :
     LinearIndependent F G.row ↔ G.rank = Fintype.card I := by
   refine ⟨LinearIndependent.rank_matrix, fun hrk ↦ ?_⟩
   rw [G.rank_eq_finrank_span_row] at hrk
   exact linearIndependent_iff_card_eq_finrank_span.mpr hrk.symm
+
 /-- Linear equivalence `(I → R) ≃ₗ[R] LinearMap.range G.vecMulLinear` when `G.row` is linearly
 independent. -/
 noncomputable def rowspaceEquiv {I C R : Type*} [Ring R] [Fintype I] {G : Matrix I C R}
     (hG : LinearIndependent R G.row) : (I → R) ≃ₗ[R] LinearMap.range G.vecMulLinear :=
   LinearEquiv.ofInjective G.vecMulLinear (Matrix.vecMul_injective_iff.mpr hG)
+
 @[simp, grind =]
 lemma coe_rowspaceEquiv_apply {I C R : Type*} [Ring R] [Fintype I] {G : Matrix I C R}
     (hG : LinearIndependent R G.row) (x : I → R) :
     (G.rowspaceEquiv hG x : C → R) = G.vecMul x := rfl
+
 /-- When `G : Matrix I C F` has linearly independent rows, `LinearMap.range G.vecMulLinear` has
 cardinality `|F| ^ |I|`. -/
 theorem card_range_vecMulLinear_of_linearIndependent_row [Fintype F] [Fintype I]
@@ -368,6 +393,7 @@ theorem card_range_vecMulLinear_of_linearIndependent_row [Fintype F] [Fintype I]
   rw [← Nat.card_congr (G.rowspaceEquiv hG).toEquiv, Nat.card_eq_fintype_card,
     Fintype.card_congr (Equiv.arrowCongr (Fintype.equivFin I) (Equiv.refl F)),
     Fintype.card_fun, Fintype.card_fin]
+
 /-- When `G : Matrix I C F` has linearly independent rows, the codeword inclusion array on
 `LinearMap.range G.vecMulLinear` has strength `t` iff `G.col` is `t`-independent. -/
 theorem isStrengthOA_range_vecMulLinear_iff [Fintype F] [Fintype I] [Fintype C]
@@ -401,11 +427,13 @@ theorem IsTIndependent.existsOA_pow {F I C : Type*} [Field F] [Fintype F] [Finty
   exact hOA.existsOA_of_card_eq
     (by rw [Fintype.card_congr (Equiv.arrowCongr (Fintype.equivFin I) (Equiv.refl F)),
           Fintype.card_fun, Fintype.card_fin]) rfl rfl
+
 /-- Cardinality-parameterized version of `IsTIndependent.existsOA_pow`. -/
 theorem IsTIndependent.existsOA_pow_of_card_eq {F I C : Type*} [Field F] [Fintype F]
     [Fintype I] [Fintype C] {q m n t : ℕ} {v : C → I → F} (h : IsTIndependent F t v)
     (hF : Fintype.card F = q) (hI : Fintype.card I = m) (hC : Fintype.card C = n) :
     ExistsOA (q ^ m) n q t := by subst hF hI hC; exact h.existsOA_pow
+
 /-- Bush's projective Vandermonde construction: for `IsPrimePow q`, `t ≤ m`, `t ≤ n`, and
 `n ≤ q + 1`, there exists an orthogonal array `OA(q^m, n, q, t)`. -/
 theorem existsOA_pow_of_isPrimePow_of_le_succ {q m n t : ℕ}
@@ -454,10 +482,12 @@ private lemma two_le_geom_div {q M : ℕ} (hq : 2 ≤ q) (hM : 2 ≤ M) :
   obtain ⟨u, rfl⟩ : ∃ u, q = u + 2 := ⟨q - 2, by omega⟩
   have hsq : 2 * (u + 1) + 1 ≤ (u + 2) ^ 2 := by nlinarith
   exact (Nat.le_div_iff_mul_le (by omega)).mpr (by omega)
+
 /-- For `2 ≤ M` over a finite field `F`, `2 ≤ (|F|^M - 1) / (|F| - 1)`. -/
 theorem two_le_projectiveRayCount (F : Type*) [Field F] [Fintype F] {M : ℕ} (hM : 2 ≤ M) :
     2 ≤ (Fintype.card F ^ M - 1) / (Fintype.card F - 1) :=
   two_le_geom_div Fintype.one_lt_card hM
+
 /-- Any family `D : Fin d → (Fin M → F)` of nonzero pairwise non-collinear vectors extends to
 `W : Fin k → (Fin M → F)` with `IsTIndependent F 2 W` when `d ≤ k`, `2 ≤ k`, and
 `k ≤ (|F|^M - 1) / (|F| - 1)`. -/
@@ -517,6 +547,7 @@ theorem exists_isTIndependent_two_extension_of_ne_zero {F : Type*} [Field F] [Fi
   · simp only [hj₂, hj₁, ↓reduceDIte, Subtype.val_inj, EmbeddingLike.apply_eq_iff_eq,
       Fin.mk.injEq] at hmk_eq
     exact hne (Fin.ext (by omega))
+
 /-- Full projective-ray selection theorem: for `2 ≤ M` over a finite field `F`, there exists a
 `2`-independent family `W : Fin ((|F|^M - 1) / (|F| - 1)) → (Fin M → F)`. -/
 theorem exists_isTIndependent_two_projectiveRays (F : Type*) [Field F] [Fintype F] {M : ℕ}
@@ -538,6 +569,7 @@ theorem IsTIndependent.exists_extension_two {F : Type*} [Field F] [Fintype F] {M
   obtain ⟨hd2, hD0, hDscal⟩ := isTIndependent_two_iff.mp hD
   exact exists_isTIndependent_two_extension_of_ne_zero hd
     (le_trans (by simpa using hd2) hd) hk hD0 hDscal
+
 /-- Projective-ray strength-`2` orthogonal array existence over a finite field `F` for
 `2 ≤ k ≤ (|F|^M - 1) / (|F| - 1)`. -/
 theorem existsOA_pow_two_of_field (F : Type*) [Field F] [Fintype F] {M k : ℕ}
@@ -547,6 +579,7 @@ theorem existsOA_pow_two_of_field (F : Type*) [Field F] [Fintype F] {M k : ℕ}
     (F := F) (M := M) (d := 0) (Nat.zero_le k) hk2 hk (D := Fin.elim0)
     (fun i ↦ i.elim0) (fun i ↦ i.elim0)
   exact hW.existsOA_pow_of_card_eq rfl (Fintype.card_fin M) (Fintype.card_fin k)
+
 /-- Projective-ray strength-`2` orthogonal array existence for prime powers: if `IsPrimePow q` and
 `2 ≤ k ≤ (q ^ M - 1) / (q - 1)`, then `ExistsOA (q ^ M) k q 2`. -/
 theorem existsOA_pow_two_of_isPrimePow {q M k : ℕ}
@@ -559,6 +592,7 @@ theorem existsOA_pow_two_of_isPrimePow {q M k : ℕ}
   have hKcard : Fintype.card K = q := by
     rw [← Nat.card_eq_fintype_card, GaloisField.card p r hr.ne', hpr]
   rw [← hKcard] at hk ⊢; exact existsOA_pow_two_of_field K hk2 hk
+
 /-- Saturated Rao-Bose-Bush projective-ray orthogonal array `OA(q^M, (q^M - 1)/(q - 1), q, 2)` for
 every prime power `q` and `2 ≤ M`. -/
 theorem existsOA_pow_projectiveRays_of_isPrimePow {q M : ℕ} (hq : IsPrimePow q) (hM : 2 ≤ M) :
@@ -574,25 +608,32 @@ variable {m r : ℕ} {R : Type*}
 def systematicGen [Zero R] [One R] (K : Matrix (Fin m) (Fin r) R) :
     Matrix (Fin m) (Fin m ⊕ Fin r) R :=
   Matrix.of fun i ↦ Sum.elim (fun i' ↦ if i = i' then 1 else 0) (K i)
+
 lemma systematicGen_def [Zero R] [One R] (K : Matrix (Fin m) (Fin r) R) :
     systematicGen K = Matrix.of fun i ↦ Sum.elim (fun i' ↦ if i = i' then 1 else 0) (K i) := rfl
+
 @[simp, grind =]
 lemma systematicGen_inl [Zero R] [One R] (K : Matrix (Fin m) (Fin r) R) (i i' : Fin m) :
     systematicGen K i (Sum.inl i') = if i = i' then 1 else 0 := rfl
+
 @[simp, grind =]
 lemma systematicGen_inr [Zero R] [One R] (K : Matrix (Fin m) (Fin r) R) (i : Fin m) (j : Fin r) :
     systematicGen K i (Sum.inr j) = K i j := rfl
+
 /-- Systematic parity-check matrix `[-Kᵀ | I_r] : Matrix (Fin r) (Fin m ⊕ Fin r) R`. -/
 def systematicCheck [Zero R] [One R] [Neg R] (K : Matrix (Fin m) (Fin r) R) :
     Matrix (Fin r) (Fin m ⊕ Fin r) R :=
   Matrix.of fun j ↦ Sum.elim (fun i ↦ -K i j) (fun j' ↦ if j = j' then 1 else 0)
+
 lemma systematicCheck_def [Zero R] [One R] [Neg R] (K : Matrix (Fin m) (Fin r) R) :
     systematicCheck K =
       Matrix.of fun j ↦ Sum.elim (fun i ↦ -K i j) (fun j' ↦ if j = j' then 1 else 0) := rfl
+
 @[simp, grind =]
 lemma systematicCheck_inl [Zero R] [One R] [Neg R]
     (K : Matrix (Fin m) (Fin r) R) (j : Fin r) (i : Fin m) :
     systematicCheck K j (Sum.inl i) = -K i j := rfl
+
 @[simp, grind =]
 lemma systematicCheck_inr [Zero R] [One R] [Neg R]
     (K : Matrix (Fin m) (Fin r) R) (j j' : Fin r) :
@@ -661,6 +702,7 @@ theorem isStrengthOA_two_rowspaceEval_systematicGen_iff (hmr : 2 ≤ m + r)
       have ha0 : a = 0 := ha'.resolve_right hk_nz
       have ha_i₂ := congrFun ha i₂; simp [ha0] at ha_i₂
     · exact hscal j₁ j₂ (fun h ↦ hne (congrArg Sum.inr h)) ⟨a, fun i ↦ congrFun ha i⟩
+
 /-- Binary (`ZMod 2`) systematic strength-`2` criterion: when `2 ≤ m + r`,
 `(systematicGen K).rowspaceEval` has strength `2` iff `Function.Injective K.col` and each column of
 `K` has Hamming weight at least `2`. -/
@@ -682,6 +724,7 @@ theorem isStrengthOA_two_rowspaceEval_systematicGen_zmod_two_iff {m r : ℕ}
         have hwtj := hwt j₂; simp at hwtj⟩
       exact hi₀ (by simpa using (ha i₀).symm)
     · exact hne (hinj (funext fun i ↦ by simpa using ha i))
+
 /-- Sharpness of `2 ≤ m + r`: at `m = 1, r = 0`, all conditions on `K : Matrix (Fin 1) (Fin 0) F`
 hold vacuously, yet `¬ IsStrengthOA 2 (systematicGen K).rowspaceEval`. -/
 theorem not_isStrengthOA_two_rowspaceEval_systematicGen_fin_one
@@ -701,30 +744,36 @@ theorem systematicGen_mul_transpose_systematicCheck {R : Type*} [Ring R]
     (K : Matrix (Fin m) (Fin r) R) :
     systematicGen K * (systematicCheck K).transpose = 0 := by
   ext i j; simp [Matrix.mul_apply, Fintype.sum_sum_type]
+
 /-- Dual matrix orthogonality `(systematicCheck K) * (systematicGen K).transpose = 0`. -/
 theorem systematicCheck_mul_transpose_systematicGen {R : Type*} [CommRing R]
     (K : Matrix (Fin m) (Fin r) R) :
     systematicCheck K * (systematicGen K).transpose = 0 := by
   rw [← Matrix.transpose_transpose (systematicCheck K), ← Matrix.transpose_mul,
     systematicGen_mul_transpose_systematicCheck, Matrix.transpose_zero]
+
 /-- The rows of `systematicGen K = [I_m | K]` are linearly independent over any semiring. -/
 theorem linearIndependent_row_systematicGen {R : Type*} [Semiring R]
     (K : Matrix (Fin m) (Fin r) R) : LinearIndependent R (systematicGen K).row := by
   rw [← Matrix.vecMul_injective_iff]; intro x y hxy; ext i
   simpa [Matrix.vecMul, dotProduct] using congrFun hxy (Sum.inl i)
+
 /-- The rows of `systematicCheck K = [-Kᵀ | I_r]` are linearly independent over any ring. -/
 theorem linearIndependent_row_systematicCheck {R : Type*} [Ring R]
     (K : Matrix (Fin m) (Fin r) R) : LinearIndependent R (systematicCheck K).row := by
   rw [← Matrix.vecMul_injective_iff]; intro x y hxy; ext j
   simpa [Matrix.vecMul, dotProduct] using congrFun hxy (Sum.inr j)
+
 /-- Over a field `F`, `systematicGen K` has full row rank `m`. -/
 theorem rank_systematicGen {F : Type*} [Field F] (K : Matrix (Fin m) (Fin r) F) :
     (systematicGen K).rank = m := by
   simpa using (linearIndependent_row_systematicGen K).rank_matrix
+
 /-- Over a field `F`, `systematicCheck K` has full row rank `r`. -/
 theorem rank_systematicCheck {F : Type*} [Field F] (K : Matrix (Fin m) (Fin r) F) :
     (systematicCheck K).rank = r := by
   simpa using (linearIndependent_row_systematicCheck K).rank_matrix
+
 /-- Exact right-nullspace characterization: `(∃ x, (systematicGen K).vecMul x = v)` holds iff
 `(systematicCheck K).mulVec v = 0`. -/
 theorem exists_vecMul_systematicGen_iff_mulVec_systematicCheck_eq_zero {R : Type*} [CommRing R]
@@ -744,12 +793,14 @@ theorem exists_vecMul_systematicGen_iff_mulVec_systematicCheck_eq_zero {R : Type
         Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at hj
       have hsum : ∑ i : Fin m, K i j * v (Sum.inl i) = v (Sum.inr j) := neg_add_eq_zero.mp hj
       simpa [Matrix.vecMul, dotProduct, mul_comm] using hsum
+
 /-- Submodule equality `LinearMap.range (systematicGen K).vecMulLinear =
 LinearMap.ker (systematicCheck K).mulVecLin`. -/
 theorem range_vecMulLinear_systematicGen_eq_ker_mulVecLin_systematicCheck {R : Type*} [CommRing R]
     (K : Matrix (Fin m) (Fin r) R) :
     LinearMap.range (systematicGen K).vecMulLinear = LinearMap.ker (systematicCheck K).mulVecLin :=
   Submodule.ext fun v ↦ exists_vecMul_systematicGen_iff_mulVec_systematicCheck_eq_zero K v
+
 /-- Strength-`2` criterion for `systematicCheck K = [-Kᵀ | I_r]` when `2 ≤ m + r`. -/
 theorem isStrengthOA_two_rowspaceEval_systematicCheck_iff {F : Type*} [Field F] [Fintype F]
     (hmr : 2 ≤ m + r) (K : Matrix (Fin m) (Fin r) F) :
@@ -799,6 +850,7 @@ private lemma sum_zmod_two_eq_one_iff_odd_card_support {I : Type*} [Fintype I] (
     · exact (hui h0).elim
     · exact h1
   rw [hfilter, Finset.sum_const, nsmul_one]
+
 /-- Any injective family `v : C → (I → ZMod 2)` of size `3 ≤ |C|` with coordinate sum `1` is
 `3`-independent over `ZMod 2`. -/
 theorem isTIndependent_three_of_sum_eq_one {I C : Type*} [Fintype I] [Fintype C]
@@ -809,6 +861,7 @@ theorem isTIndependent_three_of_sum_eq_one {I C : Type*} [Fintype I] [Fintype C]
       map_add' := fun _ _ ↦ Finset.sum_add_distrib
       map_smul' := fun _ _ ↦ by simp [Finset.mul_sum] }
   exact IsTIndependent.of_linearMap_eq_one_zmod_two ℓ hC hinj hsum
+
 /-- Any injective family `v : C → (I → ZMod 2)` of size `3 ≤ |C|` consisting of odd-Hamming-weight
 vectors is `3`-independent over `ZMod 2`. -/
 theorem isTIndependent_three_of_odd_weight {I C : Type*} [Finite I] [Fintype C]
@@ -833,6 +886,7 @@ private def evenWeightEquivSucc (m : ℕ) :
         _ = ∑ i : Fin m, x i.castSucc := by rw [hx, add_zero]
     change Fin.snoc (Fin.init x) (∑ i : Fin m, x i.castSucc) = x
     rw [← hlast]; exact Fin.snoc_init_self x
+
 private def evenToOddWeightEquiv {n : ℕ} (hn : 1 ≤ n) :
     {x : Fin n → ZMod 2 // ∑ j : Fin n, x j = 0} ≃
       {x : Fin n → ZMod 2 // ∑ j : Fin n, x j = 1} :=
@@ -844,16 +898,19 @@ private def evenToOddWeightEquiv {n : ℕ} (hn : 1 ≤ n) :
     left_inv := fun ⟨x, _⟩ ↦ Subtype.ext <| funext fun _ ↦ by simp [add_assoc, ZModModule.add_self]
     right_inv := fun ⟨y, _⟩ ↦ Subtype.ext <| funext fun _ ↦ by
       simp [add_assoc, ZModModule.add_self] }
+
 /-- For `1 ≤ n`, `{x : Fin n → ZMod 2 // ∑ j, x j = 0}` has cardinality `2 ^ (n - 1)`. -/
 theorem card_evenWeight_eq {n : ℕ} (hn : 1 ≤ n) :
     Fintype.card {x : Fin n → ZMod 2 // ∑ j : Fin n, x j = 0} = 2 ^ (n - 1) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   rw [← Fintype.card_congr (evenWeightEquivSucc m), Fintype.card_fun, ZMod.card, Fintype.card_fin,
     Nat.add_sub_cancel]
+
 /-- For `1 ≤ n`, `{x : Fin n → ZMod 2 // ∑ j, x j = 1}` has cardinality `2 ^ (n - 1)`. -/
 theorem card_oddWeight_eq {n : ℕ} (hn : 1 ≤ n) :
     Fintype.card {x : Fin n → ZMod 2 // ∑ j : Fin n, x j = 1} = 2 ^ (n - 1) := by
   rw [← Fintype.card_congr (evenToOddWeightEquiv hn), card_evenWeight_eq hn]
+
 /-- For `4 ≤ n`, `{x : Fin n → ZMod 2 // ∑ j, x j = 0}` forms an `OA(2^(n-1), n, 2, 3)`. -/
 theorem isStrengthOA_three_evenWeight {n : ℕ} (hn : 4 ≤ n) :
     IsStrengthOA 3 (fun (x : {x : Fin n → ZMod 2 // ∑ j : Fin n, x j = 0}) (j : Fin n) ↦
@@ -907,6 +964,7 @@ theorem isStrengthOA_three_evenWeight {n : ℕ} (hn : 4 ≤ n) :
     · exact (h₁₃ rfl).elim
     · exact (h₁₂ rfl).elim
     · exact (h₁₂ rfl).elim
+
 /-- For `4 ≤ n`, `{x : Fin n → ZMod 2 // ∑ j, x j = 1}` forms an `OA(2^(n-1), n, 2, 3)`. -/
 theorem isStrengthOA_three_oddWeight {n : ℕ} (hn : 4 ≤ n) :
     IsStrengthOA 3 (fun (y : {x : Fin n → ZMod 2 // ∑ j : Fin n, x j = 1}) (j : Fin n) ↦
@@ -923,11 +981,13 @@ end ParityArrays
 theorem existsOA_two_pow_pred_three {n : ℕ} (hn : 4 ≤ n) : ExistsOA (2 ^ (n - 1)) n 2 3 :=
   (isStrengthOA_three_evenWeight hn).existsOA_of_card_eq
     (card_evenWeight_eq (by omega)) (Fintype.card_fin n) (ZMod.card 2)
+
 /-- Nonexistence below `4`: for `n ≤ 3`, no orthogonal array `OA(2^(n-1), n, 2, 3)` exists. -/
 theorem not_existsOA_two_pow_pred_three {n : ℕ} (hn : n ≤ 3) :
     ¬ ExistsOA (2 ^ (n - 1)) n 2 3 := fun h ↦ by
   have hdeg : 3 ≤ n := h.le_degree; obtain rfl : n = 3 := by omega
   have hdvd : 2 ^ 3 ∣ 2 ^ (3 - 1) := h.pow_dvd; omega
+
 /-- Exact parameter threshold: `ExistsOA (2 ^ (n - 1)) n 2 3` holds if and only if `4 ≤ n`. -/
 theorem existsOA_two_pow_pred_three_iff {n : ℕ} : ExistsOA (2 ^ (n - 1)) n 2 3 ↔ 4 ≤ n :=
   ⟨fun h ↦ by by_contra hlt; exact not_existsOA_two_pow_pred_three (by omega) h,

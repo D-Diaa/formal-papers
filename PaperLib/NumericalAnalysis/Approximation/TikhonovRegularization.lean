@@ -52,9 +52,11 @@ private lemma unitWeightSum_eq (n : ℕ) :
 /-- Uniform-grid Tikhonov regularization objective on `IntervalH2 a b E`. -/
 def objective (a b : ℝ) {n : ℕ} (y : Fin (n + 1) → E) (α : ℝ) (s : IntervalH2 a b E) : ℝ :=
   smoothingSplineObjective a b (uniformGrid a b n) (fun _ ↦ 1) y α s
+
 theorem objective_def (a b : ℝ) {n : ℕ} (y : Fin (n + 1) → E) (α : ℝ) (s : IntervalH2 a b E) :
     objective a b y α s =
       smoothingSplineObjective a b (uniformGrid a b n) (fun _ ↦ 1) y α s := by rfl
+
 /-- Explicit sample-average expansion of `TikhonovDiff.objective`. -/
 @[simp, grind =]
 theorem objective_eq (a b : ℝ) {n : ℕ} (y : Fin (n + 1) → E) (α : ℝ) (s : IntervalH2 a b E) :
@@ -64,8 +66,10 @@ theorem objective_eq (a b : ℝ) {n : ℕ} (y : Fin (n + 1) → E) (α : ℝ) (s
 
 /-- Lu--Wang a priori regularization parameter `((1 / n)^2 + δ^(2/3))^2` on `[0, 1]`. -/
 def luWangAlpha (n : ℕ) (δ : ℝ) : ℝ := ((1 / (n : ℝ)) ^ 2 + δ ^ (2 / 3 : ℝ)) ^ 2
+
 theorem luWangAlpha_def (n : ℕ) (δ : ℝ) :
     luWangAlpha n δ = ((1 / (n : ℝ)) ^ 2 + δ ^ (2 / 3 : ℝ)) ^ 2 := by rfl
+
 /-- Strict positivity of `luWangAlpha n δ` for `1 ≤ n` and `0 ≤ δ`. -/
 theorem luWangAlpha_pos {n : ℕ} (hn : 1 ≤ n) {δ : ℝ} (hδ : 0 ≤ δ) : 0 < luWangAlpha n δ := by
   have : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
@@ -79,10 +83,12 @@ def minimizer (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) → E) {α : ℝ} (h
     IntervalH2 a b E :=
   smoothingSplineMinimizer hab.le (uniformGrid a b n) (uniformGrid_mem_Icc hab.le hn)
     (uniformGrid_exists_distinct hab hn) (fun _ ↦ 1) (fun _ ↦ zero_lt_one) y hα
+
 theorem minimizer_def (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) → E) {α : ℝ} (hα : 0 < α) :
     minimizer hab hn y hα = smoothingSplineMinimizer hab.le (uniformGrid a b n)
       (uniformGrid_mem_Icc hab.le hn) (uniformGrid_exists_distinct hab hn)
       (fun _ ↦ 1) (fun _ ↦ zero_lt_one) y hα := by rfl
+
 /-- Euler--Lagrange variational optimality equation for `TikhonovDiff.minimizer`. -/
 theorem minimizer_bilin_eq (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) → E) {α : ℝ} (hα : 0 < α)
     (v : IntervalH2 a b E) :
@@ -94,6 +100,7 @@ theorem minimizer_bilin_eq (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) → E) 
     unitWeightSum_eq, one_mul] using smoothingSplineBilin_minimizer hab.le (uniformGrid a b n)
       (uniformGrid_mem_Icc hab.le hn) (uniformGrid_exists_distinct hab hn)
       (fun _ ↦ 1) (fun _ ↦ zero_lt_one) y hα v
+
 /-- Uniqueness of the Euler--Lagrange variational characterization for `TikhonovDiff.minimizer`. -/
 theorem eq_minimizer_of_bilin_eq (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) → E) {α : ℝ}
     (hα : 0 < α) {u : IntervalH2 a b E} (hu : ∀ v : IntervalH2 a b E,
@@ -118,6 +125,7 @@ theorem eq_minimizer_of_bilin_eq (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) �
     simp_rw [hsub_ev, Finset.sum_sub_distrib, sub_div, hsub_d2]; linarith
   exact sub_eq_zero.mp <| norm_eq_zero.mp <| sq_eq_zero_iff.mp <|
     le_antisymm (nonpos_of_mul_nonpos_right (by linarith [hcoerc d]) hc_pos) (sq_nonneg _)
+
 /-- Global optimality of `TikhonovDiff.minimizer` for `TikhonovDiff.objective`. -/
 theorem objective_minimizer_le (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) → E) {α : ℝ}
     (hα : 0 < α) (s : IntervalH2 a b E) :
@@ -126,6 +134,7 @@ theorem objective_minimizer_le (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) →
   exact smoothingSplineObjective_minimizer_le hab.le (uniformGrid a b n)
     (uniformGrid_mem_Icc hab.le hn) (uniformGrid_exists_distinct hab hn)
     (fun _ ↦ 1) (fun _ ↦ zero_lt_one) y hα s
+
 /-- Any global minimizer of `TikhonovDiff.objective` equals `TikhonovDiff.minimizer`. -/
 theorem eq_minimizer_of_isMinOn (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) → E) {α : ℝ}
     (hα : 0 < α) {s : IntervalH2 a b E} (hs : IsMinOn (objective a b y α) Set.univ s) :
@@ -134,6 +143,7 @@ theorem eq_minimizer_of_isMinOn (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) �
   exact eq_smoothingSplineMinimizer_of_isMinOn hab.le (uniformGrid a b n)
     (uniformGrid_mem_Icc hab.le hn) (uniformGrid_exists_distinct hab hn)
     (fun _ ↦ 1) (fun _ ↦ zero_lt_one) y hα fun t ht ↦ by simpa only [← objective_def] using hs ht
+
 /-- Linear-isometry equivariance of `TikhonovDiff.minimizer`. -/
 theorem minimizer_mapIsometry {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     [CompleteSpace F] (hab : a < b) (hn : 1 ≤ n) (y : Fin (n + 1) → E) {α : ℝ} (hα : 0 < α)
@@ -143,6 +153,7 @@ theorem minimizer_mapIsometry {F : Type*} [NormedAddCommGroup F] [InnerProductSp
   exact smoothingSplineMinimizer_map_isometry hab.le (uniformGrid a b n)
     (uniformGrid_mem_Icc hab.le hn) (uniformGrid_exists_distinct hab hn)
     (fun _ ↦ 1) (fun _ ↦ zero_lt_one) y hα Q
+
 /-- Additivity of `TikhonovDiff.minimizer` with respect to the sample vector `y`. -/
 theorem minimizer_add (hab : a < b) (hn : 1 ≤ n) (y₁ y₂ : Fin (n + 1) → E) {α : ℝ} (hα : 0 < α) :
     minimizer hab hn (y₁ + y₂) hα = minimizer hab hn y₁ hα + minimizer hab hn y₂ hα := by
@@ -156,6 +167,7 @@ theorem minimizer_add (hab : a < b) (hn : 1 ≤ n) (y₁ y₂ : Fin (n + 1) → 
     rw [IntervalH2.eval_add hab.le _ _ (uniformGrid_mem_Icc hab.le hn i), inner_add_left]
   simp_rw [hev, Finset.sum_add_distrib, add_div, IntervalH2.add_deriv2, inner_add_left,
     Pi.add_apply, inner_add_left, Finset.sum_add_distrib, add_div]; linarith
+
 /-- Scalar-multiplication homogeneity of `TikhonovDiff.minimizer` in the sample vector `y`. -/
 theorem minimizer_smul (hab : a < b) (hn : 1 ≤ n) (c : ℝ) (y : Fin (n + 1) → E) {α : ℝ}
     (hα : 0 < α) : minimizer hab hn (c • y) hα = c • minimizer hab hn y hα := by
@@ -177,6 +189,7 @@ end Estimator
 section VariationalError
 private lemma finiteMeasure_Ioc_local (a b : ℝ) : IsFiniteMeasure (volume.restrict (Ioc a b)) :=
   ⟨by rw [Measure.restrict_apply_univ, Real.volume_Ioc]; exact ENNReal.ofReal_lt_top⟩
+
 private lemma integral_inner_deriv1_le {a b : ℝ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (hab : a ≤ b) (f3 : Lp E 2 (volume.restrict (Ioc a b)))
     (g : IntervalH2 a b E) :
@@ -265,14 +278,17 @@ private lemma rpow_two_thirds_cubed {δ : ℝ} (hδ : 0 ≤ δ) : (δ ^ (2 / 3 :
   rcases eq_or_lt_of_le hδ with rfl | hδ_pos
   · rw [Real.zero_rpow (by positivity)]; norm_num
   · rw [← Real.rpow_natCast (δ ^ (2 / 3 : ℝ)) 3, ← Real.rpow_mul hδ]; norm_num
+
 private lemma self_le_rpow_two_thirds {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) :
     δ ≤ δ ^ (2 / 3 : ℝ) := by
   rcases eq_or_lt_of_le hδ0 with rfl | hδ_pos
   · rw [Real.zero_rpow (by positivity)]
   · simpa using Real.rpow_le_rpow_of_exponent_ge hδ_pos hδ1 (by norm_num : (2 / 3 : ℝ) ≤ 1)
+
 private lemma sos_quartic (p q z : ℝ) :
     120 * p ^ 3 * q * z ≤ (1 / 4) * z ^ 4 + 1296 * p ^ 4 + 100 * p ^ 4 * q ^ 2 := by
   nlinarith [sq_nonneg (10 * p ^ 2 * q - 6 * p * z), sq_nonneg ((1 / 2) * z ^ 2 - 36 * p ^ 2)]
+
 private lemma cross_sq_bound {δ K1 R M : ℝ} (hδ : 0 ≤ δ) (hK1 : 0 ≤ K1) (hR : 0 ≤ R)
     (hM : 0 ≤ M) : 640 * δ ^ 2 + 2 * K1 ^ 2 + 2812 * R ^ 2 + 100 * M ^ 2 * R ^ 2 ≤
       (26 * δ + 2 * K1 + 54 * R + 10 * M * R) ^ 2 := by
@@ -353,6 +369,7 @@ private lemma real_self_bounding {h δ rδ M E0 E1 E2 S : ℝ}
   have hlin : E1 ≤ 26 * δ + 2 * K1 + 54 * R + 10 * M * R := (sq_le_sq₀ hE1 (by positivity)).mp
     (hE1_sq.trans (cross_sq_bound hδ hK1_nn hR_pos.le hM))
   exact ⟨hE2_sq, by dsimp [K1] at hlin; linarith⟩
+
 private lemma core_deriv1_deriv2_bounds {n : ℕ} (hn : 1 ≤ n) {y : Fin (n + 1) → E} {δ : ℝ}
     (hδ : 0 ≤ δ) (f : IntervalH2 0 1 E)
     (hy : ∀ i : Fin (n + 1), ‖y i - f.eval (uniformGrid 0 1 n i)‖ ≤ δ)
@@ -384,6 +401,7 @@ private lemma core_deriv1_deriv2_bounds {n : ℕ} (hn : 1 ≤ n) {y : Fin (n + 1
     (norm_nonneg f3) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (norm_nonneg _)
     (div_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (by positivity)) ?_ hgrid hgn
   dsimp only [g, R, E1] at hα1 hα2 hS_eq ⊢; linarith
+
 /-- **Unconditional $L^2$ first-derivative error bound on `[0, 1]`** for all `1 ≤ n` and `δ ≥ 0`. -/
 theorem deriv1_l2_error_le_unconditional {n : ℕ} (hn : 1 ≤ n) {y : Fin (n + 1) → E} {δ : ℝ}
     (hδ : 0 ≤ δ) (f : IntervalH2 0 1 E)
@@ -395,11 +413,13 @@ theorem deriv1_l2_error_le_unconditional {n : ℕ} (hn : 1 ≤ n) {y : Fin (n + 
         ‖(minimizer zero_lt_one hn y (luWangAlpha_pos hn hδ) - f).deriv1 t‖ ^ 2) ≤
       26 * δ + (54 + 130 * ‖f3‖) * R + 1152 * ‖f3‖ * R ^ 2 :=
   (core_deriv1_deriv2_bounds hn hδ f hy hbc hf2).2
+
 private lemma rate_scale_le_two {n : ℕ} (hn : 1 ≤ n) {δ : ℝ} (hδ : 0 ≤ δ) (hδ1 : δ ≤ 1) :
     (1 / (n : ℝ)) ^ 2 + δ ^ (2 / 3 : ℝ) ≤ 2 := by
   have hh2 : (1 / (n : ℝ)) ^ 2 ≤ 1 := pow_le_one₀ (by positivity)
     (div_le_one_of_le₀ (by exact_mod_cast hn : (1 : ℝ) ≤ n) (by positivity))
   linarith [Real.rpow_le_one hδ hδ1 (by positivity : (0 : ℝ) ≤ 2 / 3)]
+
 /-- **Quantitative Lu--Wang $O(h^2 + \delta^{2/3})$ $L^2$ first-derivative convergence rate**
 for `1 ≤ n` and `0 ≤ δ ≤ 1` on `[0, 1]` under `f''(0) = f''(1) = 0`. -/
 theorem deriv1_l2_error_le_luWang {n : ℕ} (hn : 1 ≤ n) {y : Fin (n + 1) → E} {δ : ℝ} (hδ : 0 ≤ δ)
@@ -419,6 +439,7 @@ theorem deriv1_l2_error_le_luWang {n : ℕ} (hn : 1 ≤ n) {y : Fin (n + 1) → 
     rw [sq]; exact mul_le_mul_of_nonneg_right (rate_scale_le_two hn hδ hδ1) hR_nn
   dsimp only at huncond
   linarith [mul_le_mul_of_nonneg_left hR2 (norm_nonneg f3), mul_nonneg (norm_nonneg f3) hR_nn]
+
 /-- **Quantitative $O((h^2 + \delta^{2/3})^{3/4})$ pointwise $L^\infty$ first-derivative rate** on
 `[0, 1]` via the 1D Agmon inequality. -/
 theorem deriv1_sup_error_le_luWang {n : ℕ} (hn : 1 ≤ n) {y : Fin (n + 1) → E} {δ : ℝ} (hδ : 0 ≤ δ)
@@ -493,6 +514,7 @@ theorem minimizer_affine {a b : ℝ} {E : Type*} [NormedAddCommGroup E] [InnerPr
   exact smoothingSplineMinimizer_affine hab.le (uniformGrid a b n)
     (uniformGrid_mem_Icc hab.le hn) (uniformGrid_exists_distinct hab hn)
     (fun _ ↦ 1) (fun _ ↦ zero_lt_one) hα c₀ c₁
+
 /-- Noiseless affine recovery of the constant first derivative `c₁` at every `t ∈ [a, b]`. -/
 theorem minimizer_affine_deriv1 {a b : ℝ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] (hab : a < b) {n : ℕ} (hn : 1 ≤ n) {α : ℝ}
@@ -500,24 +522,30 @@ theorem minimizer_affine_deriv1 {a b : ℝ} {E : Type*} [NormedAddCommGroup E]
     (minimizer hab hn (fun i ↦ (IntervalH2.affine a b c₀ c₁).eval (uniformGrid a b n i)) hα).deriv1
       t = c₁ := by
   rw [minimizer_affine hab hn hα c₀ c₁, IntervalH2.affine_deriv1 c₀ c₁ ht]
+
 /-- Quadratic test signal `f_C(t) = (C / 2) * t ^ 2` embedded into `IntervalH2 0 1 ℝ`. -/
 def quadCounterexample (C : ℝ) : IntervalH2 0 1 ℝ :=
   IntervalH2.ofContDiff zero_lt_one (fun t : ℝ ↦ (C / 2) * t ^ 2) (by fun_prop)
+
 theorem quadCounterexample_def (C : ℝ) : quadCounterexample C =
     IntervalH2.ofContDiff zero_lt_one (fun t : ℝ ↦ (C / 2) * t ^ 2) (by fun_prop) := by rfl
+
 private lemma quadCounterexample_eval (C : ℝ) {t : ℝ} (ht : t ∈ Icc 0 1) :
     (quadCounterexample C).eval t = (C / 2) * t ^ 2 :=
   IntervalH2.ofContDiff_eval zero_lt_one _ _ ht
+
 private lemma hasDerivAt_quadFn (C t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ (C / 2) * s ^ 2) (C * t) t := by
   have hid : HasDerivAt (fun s : ℝ ↦ s) 1 t := hasDerivAt_id t
   convert ((hid.mul hid).const_mul (C / 2)) using 1
   · ext s; simp only [Pi.mul_apply]; ring
   · ring
+
 private lemma quadCounterexample_deriv1 (C : ℝ) {t : ℝ} (ht : t ∈ Icc 0 1) :
     (quadCounterexample C).deriv1 t = C * t := by
   rw [quadCounterexample_def, IntervalH2.ofContDiff_deriv1 zero_lt_one _ _ ht]
   exact (hasDerivAt_quadFn C t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one t ht)
+
 private lemma iteratedDeriv_three_quadFn (C : ℝ) :
     iteratedDeriv 3 (fun s : ℝ ↦ (C / 2) * s ^ 2) = 0 := by
   have hd1 : deriv (fun s : ℝ ↦ (C / 2) * s ^ 2) = fun s ↦ C * s :=
@@ -527,6 +555,7 @@ private lemma iteratedDeriv_three_quadFn (C : ℝ) :
   have hd3 : deriv (fun _ : ℝ ↦ C) = fun _ ↦ (0 : ℝ) := funext fun s ↦ (hasDerivAt_const s C).deriv
   rw [show (3 : ℕ) = 2 + 1 by rfl, iteratedDeriv_succ, show (2 : ℕ) = 1 + 1 by rfl,
     iteratedDeriv_succ, iteratedDeriv_one, hd1, hd2, hd3]; rfl
+
 private lemma deriv1_sub_local {a b : ℝ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (hab : a ≤ b) (u v : IntervalH2 a b E) {t : ℝ} (ht : t ∈ Icc a b) :
     (u - v).deriv1 t = u.deriv1 t - v.deriv1 t := by
@@ -581,6 +610,7 @@ private lemma exists_deriv1_ne_zero_quad_one {n : ℕ} (hn : 1 ≤ n) {α : ℝ}
   rw [deriv1_sub_local zero_le_one s₁ f₁ ⟨zero_le_one, le_rfl⟩,
     quadCounterexample_deriv1 1 ⟨zero_le_one, le_rfl⟩] at hd1
   linarith
+
 /-- For every `1 ≤ n` and `0 < α`, the uniform-grid Tikhonov estimator on noiseless samples of
 `quadCounterexample 1` (`f_1(t) = t^2 / 2`) differs strictly from `quadCounterexample 1`. -/
 theorem minimizer_quadCounterexample_one_ne {n : ℕ} (hn : 1 ≤ n) {α : ℝ} (hα : 0 < α) :
@@ -588,6 +618,7 @@ theorem minimizer_quadCounterexample_one_ne {n : ℕ} (hn : 1 ≤ n) {α : ℝ} 
       quadCounterexample 1 := by
   intro heq; obtain ⟨t, ht, hne⟩ := exists_deriv1_ne_zero_quad_one hn hα
   exact hne (by rw [heq, sub_self, IntervalH2.deriv1_zero ht])
+
 private lemma integral_deriv1_sq_pos_quad_one {n : ℕ} (hn : 1 ≤ n) {α : ℝ} (hα : 0 < α) :
     let f₁ := quadCounterexample 1; let y₁ := fun i ↦ f₁.eval (uniformGrid 0 1 n i)
     0 < ∫ t in Ioc 0 1, ‖(minimizer zero_lt_one hn y₁ hα - f₁).deriv1 t‖ ^ 2 := by
@@ -614,6 +645,7 @@ private lemma integral_deriv1_sq_pos_quad_one {n : ℕ} (hn : 1 ≤ n) {α : ℝ
   rw [setIntegral_const, Real.volume_real_Ioc_of_le huv.le, smul_eq_mul] at hm1
   exact (mul_pos (sub_pos.mpr huv) (by linarith)).trans_le (hm1.trans <| setIntegral_mono_set hi_01
     (ae_of_all _ fun _ ↦ sq_nonneg _) (Filter.Eventually.of_forall (Ioc_subset_Ioc hu0 hv1)))
+
 private lemma quadCounterexample_deriv1_err {n : ℕ} (hn : 1 ≤ n) {α : ℝ} (hα : 0 < α) (C : ℝ)
     {t : ℝ} (ht : t ∈ Icc 0 1) :
     (minimizer zero_lt_one hn (fun i ↦ (quadCounterexample C).eval (uniformGrid 0 1 n i)) hα -
@@ -627,6 +659,7 @@ private lemma quadCounterexample_deriv1_err {n : ℕ} (hn : 1 ≤ n) {α : ℝ} 
   rw [hyC, minimizer_smul, deriv1_sub_local zero_le_one _ _ ht,
     deriv1_sub_local zero_le_one _ _ ht, IntervalH2.deriv1_smul C _ ht,
     quadCounterexample_deriv1 C ht, quadCounterexample_deriv1 1 ht, smul_eq_mul, smul_eq_mul]; ring
+
 /-- **Hypothesis sharpness of homogeneous boundary curvature (`f''(0) = f''(1) = 0`)**:
 for any `1 ≤ n`, `0 < α`, and `B : ℝ`, there exists `C > 0` such that `f_C(t) = (C / 2) * t^2` has
 identically zero third derivative and noiseless grid samples (`δ = 0`), yet both its $L^2$ and

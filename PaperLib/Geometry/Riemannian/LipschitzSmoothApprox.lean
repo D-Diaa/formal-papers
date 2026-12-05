@@ -735,11 +735,15 @@ instance instSMulInt : SMul ℤ (RiemannianC1Space I M) :=
   ⟨fun n u ↦ ⟨fun x ↦ (n : ℝ) * u x, contMDiff_const.mul u.contMDiff⟩⟩
 
 @[simp, grind =] theorem zero_apply (x : M) : (0 : RiemannianC1Space I M) x = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (u v : RiemannianC1Space I M) (x : M) :
     (u + v) x = u x + v x := by rfl
+
 @[simp, grind =] theorem neg_apply (u : RiemannianC1Space I M) (x : M) : (-u) x = -u x := by rfl
+
 @[simp, grind =] theorem sub_apply (u v : RiemannianC1Space I M) (x : M) :
     (u - v) x = u x - v x := by rfl
+
 @[simp, grind =] theorem smul_apply (c : ℝ) (u : RiemannianC1Space I M) (x : M) :
     (c • u) x = c * u x := by rfl
 

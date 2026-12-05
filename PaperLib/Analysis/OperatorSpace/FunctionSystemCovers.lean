@@ -83,23 +83,29 @@ $K \subseteq \mathbb{R}^d$. -/
   toFun ζ := (ζ.1 j : ℂ)
   continuous_toFun :=
     Complex.continuous_ofReal.comp ((continuous_apply j).comp continuous_subtype_val)
+
 @[simp, grind =] theorem spectralCoord_apply {d : ℕ} (K : Set (Fin d → ℝ)) (j : Fin d) (ζ : K) :
     spectralCoord K j ζ = (ζ.1 j : ℂ) := rfl
+
 theorem isSelfAdjoint_spectralCoord {d : ℕ} (K : Set (Fin d → ℝ)) (j : Fin d) :
     IsSelfAdjoint (spectralCoord K j) := by ext ζ; simp [spectralCoord_apply]
 
 /-- The spectral function system $\mathcal{E}_K^{[d]} \subseteq C(K, \mathbb{C})$. -/
 @[expose] def spectralFunctionSystem {d : ℕ} (K : Set (Fin d → ℝ)) : Submodule ℂ C(K, ℂ) :=
   Submodule.span ℂ ({1} ∪ Set.range (spectralCoord K))
+
 theorem spectralFunctionSystem_def {d : ℕ} (K : Set (Fin d → ℝ)) :
     spectralFunctionSystem K = Submodule.span ℂ ({1} ∪ Set.range (spectralCoord K)) := rfl
+
 instance finiteDimensional_spectralFunctionSystem {d : ℕ} (K : Set (Fin d → ℝ)) :
     FiniteDimensional ℂ (spectralFunctionSystem K) := FiniteDimensional.span_of_finite ℂ
   ((Set.finite_singleton (1 : C(K, ℂ))).union (Set.finite_range (spectralCoord K)))
+
 theorem spectralFunctionSystem_eq_opSysOfTuple {d : ℕ} (K : Set (Fin d → ℝ)) [CompactSpace K] :
     spectralFunctionSystem K = Submodule.opSysOfTuple (spectralCoord K) := by
   rw [spectralFunctionSystem_def, Submodule.opSysOfTuple_def]; congr 1; ext f
   simp [(isSelfAdjoint_spectralCoord K _).star_eq]
+
 theorem isOperatorSystem_spectralFunctionSystem {d : ℕ} (K : Set (Fin d → ℝ)) [CompactSpace K] :
     PaperLib.Submodule.IsOperatorSystem (spectralFunctionSystem K) :=
   spectralFunctionSystem_eq_opSysOfTuple K ▸ Submodule.isOperatorSystem_opSysOfTuple
@@ -169,6 +175,7 @@ section PolySystem
 /-- The $(j+1)$-th monomial function $z \mapsto z^{j+1}$ on $X \subseteq \mathbb{C}$. -/
 @[expose] def polyCoord (X : Set ℂ) (d : ℕ) (j : Fin d) : C(X, ℂ) where
   toFun z := z.1 ^ (j.1 + 1); continuous_toFun := continuous_subtype_val.pow _
+
 @[simp, grind =] theorem polyCoord_apply (X : Set ℂ) (d : ℕ) (j : Fin d) (z : X) :
     polyCoord X d j z = z.1 ^ (j.1 + 1) := rfl
 
@@ -182,12 +189,15 @@ section PolySystem
         (Complex.continuous_re.comp (continuous_subtype_val.pow _))
     · exact Complex.continuous_ofReal.comp
         (Complex.continuous_im.comp (continuous_subtype_val.pow _))
+
 @[simp, grind =] theorem polyRealImagTuple_apply_lt (X : Set ℂ) (d : ℕ) {k : Fin (2 * d)}
     (hk : k.1 < d) (z : X) : polyRealImagTuple X d k z = ((z.1 ^ (k.1 + 1)).re : ℂ) := by
   simp [polyRealImagTuple, hk]
+
 @[simp, grind =] theorem polyRealImagTuple_apply_ge (X : Set ℂ) (d : ℕ) {k : Fin (2 * d)}
     (hk : d ≤ k.1) (z : X) : polyRealImagTuple X d k z = ((z.1 ^ (k.1 - d + 1)).im : ℂ) := by
   simp [polyRealImagTuple, not_lt.mpr hk]
+
 theorem isSelfAdjoint_polyRealImagTuple (X : Set ℂ) (d : ℕ) (k : Fin (2 * d)) :
     IsSelfAdjoint (polyRealImagTuple X d k) := by
   ext z; by_cases hk : k.1 < d
@@ -197,9 +207,11 @@ theorem isSelfAdjoint_polyRealImagTuple (X : Set ℂ) (d : ℕ) (k : Fin (2 * d)
 /-- Polynomial function system $\mathcal{F}_X^{[d]} \subseteq C(X, \mathbb{C})$. -/
 @[expose] def polyFunctionSystem (X : Set ℂ) (d : ℕ) : Submodule ℂ C(X, ℂ) :=
   Submodule.span ℂ ({1} ∪ Set.range (polyCoord X d) ∪ Set.range (fun j ↦ star (polyCoord X d j)))
+
 theorem polyFunctionSystem_def (X : Set ℂ) (d : ℕ) :
     polyFunctionSystem X d = Submodule.span ℂ
       ({1} ∪ Set.range (polyCoord X d) ∪ Set.range (fun j ↦ star (polyCoord X d j))) := rfl
+
 instance finiteDimensional_polyFunctionSystem (X : Set ℂ) (d : ℕ) :
     FiniteDimensional ℂ (polyFunctionSystem X d) := FiniteDimensional.span_of_finite ℂ
   (((Set.finite_singleton (1 : C(X, ℂ))).union (Set.finite_range (polyCoord X d))).union
@@ -284,8 +296,10 @@ theorem cstarGen_polyFunctionSystem_eq_top (X : Set ℂ) [CompactSpace X] {d : �
 \mathrm{Im}\,z, \dots, \mathrm{Im}\,z^d)$ on $\mathbb{C}$. -/
 @[expose] def polyMomentMap (d : ℕ) (z : ℂ) : Fin (2 * d) → ℝ :=
   fun k ↦ if _ : k.1 < d then (z ^ (k.1 + 1)).re else (z ^ (k.1 - d + 1)).im
+
 theorem continuous_polyMomentMap (d : ℕ) : Continuous (polyMomentMap d) :=
   continuous_pi fun k ↦ by dsimp [polyMomentMap]; split_ifs <;> fun_prop
+
 theorem injective_polyMomentMap {d : ℕ} (hd : 1 ≤ d) : Function.Injective (polyMomentMap d) :=
   fun z₁ z₂ h ↦ Complex.ext
     (by simpa [polyMomentMap, show 0 < d by omega] using congrFun h ⟨0, by omega⟩)
@@ -421,6 +435,7 @@ private lemma eq_on_opSysOfTuple_of_eq_on_gen {A : Type*} [CStarAlgebra A] {d : 
 /-- The coordinate inclusion $t \mapsto t$ on the unit interval $[0, 1]$. -/
 @[expose] def unitIntervalCoord : C(Set.Icc (0 : ℝ) 1, ℂ) where
   toFun t := (t.1 : ℂ); continuous_toFun := Complex.continuous_ofReal.comp continuous_subtype_val
+
 /-- The affine function operator system $\mathrm{span}\{1, t\} \subseteq C([0, 1], \mathbb{C})$. -/
 abbrev unitIntervalOpSys : Submodule ℂ C(Set.Icc (0 : ℝ) 1, ℂ) :=
   opSysOfTuple (fun _ : Fin 1 ↦ unitIntervalCoord)

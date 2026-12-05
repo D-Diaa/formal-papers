@@ -104,12 +104,16 @@ instance instSMulInt : SMul ℤ (ZeroMeanHomogeneousSobolev T 𝕜 s) :=
   ⟨fun n u ↦ (n : 𝕜) • u⟩
 
 @[simp] theorem zero_toDist : (0 : ZeroMeanHomogeneousSobolev T 𝕜 s).toDist = 0 := rfl
+
 @[simp] theorem add_toDist (u v : ZeroMeanHomogeneousSobolev T 𝕜 s) :
     (u + v).toDist = u.toDist + v.toDist := rfl
+
 @[simp] theorem neg_toDist (u : ZeroMeanHomogeneousSobolev T 𝕜 s) :
     (-u).toDist = -u.toDist := rfl
+
 @[simp] theorem sub_toDist (u v : ZeroMeanHomogeneousSobolev T 𝕜 s) :
     (u - v).toDist = u.toDist - v.toDist := rfl
+
 @[simp] theorem smul_toDist (c : 𝕜) (u : ZeroMeanHomogeneousSobolev T 𝕜 s) :
     (c • u).toDist = c • u.toDist := rfl
 

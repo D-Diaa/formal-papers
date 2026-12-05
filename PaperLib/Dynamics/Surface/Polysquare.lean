@@ -50,9 +50,11 @@ section AtomicSquares
 coordinates $c = (i, j) \in \mathbb{Z} \times \mathbb{Z}$. -/
 def atomicSquareSet (c : ℤ × ℤ) : Set (ℝ × ℝ) :=
   Set.Icc (c.1 : ℝ) ((c.1 : ℝ) + 1) ×ˢ Set.Icc (c.2 : ℝ) ((c.2 : ℝ) + 1)
+
 lemma atomicSquareSet_def (c : ℤ × ℤ) :
     atomicSquareSet c =
       Set.Icc (c.1 : ℝ) ((c.1 : ℝ) + 1) ×ˢ Set.Icc (c.2 : ℝ) ((c.2 : ℝ) + 1) := rfl
+
 @[simp, grind =] lemma mem_atomicSquareSet_iff (c : ℤ × ℤ) (p : ℝ × ℝ) :
     p ∈ atomicSquareSet c ↔
       ((c.1 : ℝ) ≤ p.1 ∧ p.1 ≤ (c.1 : ℝ) + 1) ∧
@@ -61,51 +63,65 @@ lemma atomicSquareSet_def (c : ℤ × ℤ) :
 /-- Two grid squares share a single corner when $|c_1.1 - c_2.1| = 1$ and $|c_1.2 - c_2.2| = 1$. -/
 def SharesCorner (c₁ c₂ : ℤ × ℤ) : Prop :=
   (c₁.1 - c₂.1).natAbs = 1 ∧ (c₁.2 - c₂.2).natAbs = 1
+
 lemma sharesCorner_def (c₁ c₂ : ℤ × ℤ) :
     SharesCorner c₁ c₂ = ((c₁.1 - c₂.1).natAbs = 1 ∧ (c₁.2 - c₂.2).natAbs = 1) := rfl
+
 @[simp, grind =] lemma sharesCorner_iff (c₁ c₂ : ℤ × ℤ) :
     SharesCorner c₁ c₂ ↔ (c₁.1 - c₂.1).natAbs = 1 ∧ (c₁.2 - c₂.2).natAbs = 1 := Iff.rfl
 
 /-- Two grid squares share a horizontal edge when $c_1.1 = c_2.1$ and $|c_1.2 - c_2.2| = 1$. -/
 def SharesHorizEdge (c₁ c₂ : ℤ × ℤ) : Prop := c₁.1 = c₂.1 ∧ (c₁.2 - c₂.2).natAbs = 1
+
 lemma sharesHorizEdge_def (c₁ c₂ : ℤ × ℤ) :
     SharesHorizEdge c₁ c₂ = (c₁.1 = c₂.1 ∧ (c₁.2 - c₂.2).natAbs = 1) := rfl
+
 @[simp, grind =] lemma sharesHorizEdge_iff (c₁ c₂ : ℤ × ℤ) :
     SharesHorizEdge c₁ c₂ ↔ c₁.1 = c₂.1 ∧ (c₁.2 - c₂.2).natAbs = 1 := Iff.rfl
 
 /-- Two grid squares share a vertical edge when $|c_1.1 - c_2.1| = 1$ and $c_1.2 = c_2.2$. -/
 def SharesVertEdge (c₁ c₂ : ℤ × ℤ) : Prop := (c₁.1 - c₂.1).natAbs = 1 ∧ c₁.2 = c₂.2
+
 lemma sharesVertEdge_def (c₁ c₂ : ℤ × ℤ) :
     SharesVertEdge c₁ c₂ = ((c₁.1 - c₂.1).natAbs = 1 ∧ c₁.2 = c₂.2) := rfl
+
 @[simp, grind =] lemma sharesVertEdge_iff (c₁ c₂ : ℤ × ℤ) :
     SharesVertEdge c₁ c₂ ↔ (c₁.1 - c₂.1).natAbs = 1 ∧ c₁.2 = c₂.2 := Iff.rfl
 
 /-- Two grid squares share a horizontal or vertical unit edge. -/
 def SharesEdge (c₁ c₂ : ℤ × ℤ) : Prop := SharesHorizEdge c₁ c₂ ∨ SharesVertEdge c₁ c₂
+
 lemma sharesEdge_def (c₁ c₂ : ℤ × ℤ) :
     SharesEdge c₁ c₂ = (SharesHorizEdge c₁ c₂ ∨ SharesVertEdge c₁ c₂) := rfl
+
 @[simp, grind =] lemma sharesEdge_iff (c₁ c₂ : ℤ × ℤ) :
     SharesEdge c₁ c₂ ↔ SharesHorizEdge c₁ c₂ ∨ SharesVertEdge c₁ c₂ := Iff.rfl
 
 /-- Decidability of `SharesCorner`. -/
 instance instDecidableSharesCorner (c₁ c₂ : ℤ × ℤ) : Decidable (SharesCorner c₁ c₂) :=
   inferInstanceAs (Decidable (_ ∧ _))
+
 /-- Decidability of `SharesHorizEdge`. -/
 instance instDecidableSharesHorizEdge (c₁ c₂ : ℤ × ℤ) : Decidable (SharesHorizEdge c₁ c₂) :=
   inferInstanceAs (Decidable (_ ∧ _))
+
 /-- Decidability of `SharesVertEdge`. -/
 instance instDecidableSharesVertEdge (c₁ c₂ : ℤ × ℤ) : Decidable (SharesVertEdge c₁ c₂) :=
   inferInstanceAs (Decidable (_ ∧ _))
+
 /-- Decidability of `SharesEdge`. -/
 instance instDecidableSharesEdge (c₁ c₂ : ℤ × ℤ) : Decidable (SharesEdge c₁ c₂) :=
   inferInstanceAs (Decidable (_ ∨ _))
 
 lemma SharesCorner.symm {c₁ c₂ : ℤ × ℤ} (h : SharesCorner c₁ c₂) : SharesCorner c₂ c₁ :=
   ⟨by rw [sharesCorner_iff] at h; omega, by rw [sharesCorner_iff] at h; omega⟩
+
 lemma SharesHorizEdge.symm {c₁ c₂ : ℤ × ℤ} (h : SharesHorizEdge c₁ c₂) : SharesHorizEdge c₂ c₁ :=
   ⟨h.1.symm, by rw [sharesHorizEdge_iff] at h; omega⟩
+
 lemma SharesVertEdge.symm {c₁ c₂ : ℤ × ℤ} (h : SharesVertEdge c₁ c₂) : SharesVertEdge c₂ c₁ :=
   ⟨by rw [sharesVertEdge_iff] at h; omega, h.2.symm⟩
+
 lemma SharesEdge.symm {c₁ c₂ : ℤ × ℤ} (h : SharesEdge c₁ c₂) : SharesEdge c₂ c₁ :=
   h.elim (fun h' ↦ Or.inl h'.symm) (fun h' ↦ Or.inr h'.symm)
 
@@ -182,10 +198,13 @@ namespace PolysquareRegion
 /-- Rightward unblocked horizontal step from $c$ to $(c.1 + 1, c.2)$ in `R`. -/
 def CanStepHoriz (R : PolysquareRegion) (c : ℤ × ℤ) : Prop :=
   c ∈ R.squares ∧ (c.1 + 1, c.2) ∈ R.squares ∧ c ∉ R.vertWalls
+
 lemma canStepHoriz_def (R : PolysquareRegion) (c : ℤ × ℤ) :
     R.CanStepHoriz c = (c ∈ R.squares ∧ (c.1 + 1, c.2) ∈ R.squares ∧ c ∉ R.vertWalls) := rfl
+
 @[simp, grind =] lemma canStepHoriz_iff (R : PolysquareRegion) (c : ℤ × ℤ) :
     R.CanStepHoriz c ↔ c ∈ R.squares ∧ (c.1 + 1, c.2) ∈ R.squares ∧ c ∉ R.vertWalls := Iff.rfl
+
 /-- Decidability of `PolysquareRegion.CanStepHoriz`. -/
 instance instDecidableCanStepHoriz (R : PolysquareRegion) (c : ℤ × ℤ) :
     Decidable (R.CanStepHoriz c) := inferInstanceAs (Decidable (_ ∧ _ ∧ _))
@@ -193,10 +212,13 @@ instance instDecidableCanStepHoriz (R : PolysquareRegion) (c : ℤ × ℤ) :
 /-- Upward unblocked vertical step from $c$ to $(c.1, c.2 + 1)$ in `R`. -/
 def CanStepVert (R : PolysquareRegion) (c : ℤ × ℤ) : Prop :=
   c ∈ R.squares ∧ (c.1, c.2 + 1) ∈ R.squares ∧ c ∉ R.horizWalls
+
 lemma canStepVert_def (R : PolysquareRegion) (c : ℤ × ℤ) :
     R.CanStepVert c = (c ∈ R.squares ∧ (c.1, c.2 + 1) ∈ R.squares ∧ c ∉ R.horizWalls) := rfl
+
 @[simp, grind =] lemma canStepVert_iff (R : PolysquareRegion) (c : ℤ × ℤ) :
     R.CanStepVert c ↔ c ∈ R.squares ∧ (c.1, c.2 + 1) ∈ R.squares ∧ c ∉ R.horizWalls := Iff.rfl
+
 /-- Decidability of `PolysquareRegion.CanStepVert`. -/
 instance instDecidableCanStepVert (R : PolysquareRegion) (c : ℤ × ℤ) :
     Decidable (R.CanStepVert c) := inferInstanceAs (Decidable (_ ∧ _ ∧ _))
@@ -205,16 +227,19 @@ instance instDecidableCanStepVert (R : PolysquareRegion) (c : ℤ × ℤ) :
 def CanStep (R : PolysquareRegion) (c₁ c₂ : ℤ × ℤ) : Prop :=
   (R.CanStepHoriz c₁ ∧ c₂ = (c₁.1 + 1, c₁.2)) ∨ (R.CanStepHoriz c₂ ∧ c₁ = (c₂.1 + 1, c₂.2)) ∨
   (R.CanStepVert c₁ ∧ c₂ = (c₁.1, c₁.2 + 1)) ∨ (R.CanStepVert c₂ ∧ c₁ = (c₂.1, c₂.2 + 1))
+
 lemma canStep_def (R : PolysquareRegion) (c₁ c₂ : ℤ × ℤ) :
     R.CanStep c₁ c₂ =
       ((R.CanStepHoriz c₁ ∧ c₂ = (c₁.1 + 1, c₁.2)) ∨ (R.CanStepHoriz c₂ ∧ c₁ = (c₂.1 + 1, c₂.2)) ∨
        (R.CanStepVert c₁ ∧ c₂ = (c₁.1, c₁.2 + 1)) ∨ (R.CanStepVert c₂ ∧ c₁ = (c₂.1, c₂.2 + 1))) :=
   rfl
+
 @[simp, grind =] lemma canStep_iff (R : PolysquareRegion) (c₁ c₂ : ℤ × ℤ) :
     R.CanStep c₁ c₂ ↔
       (R.CanStepHoriz c₁ ∧ c₂ = (c₁.1 + 1, c₁.2)) ∨ (R.CanStepHoriz c₂ ∧ c₁ = (c₂.1 + 1, c₂.2)) ∨
       (R.CanStepVert c₁ ∧ c₂ = (c₁.1, c₁.2 + 1)) ∨ (R.CanStepVert c₂ ∧ c₁ = (c₂.1, c₂.2 + 1)) :=
   Iff.rfl
+
 /-- Decidability of `PolysquareRegion.CanStep`. -/
 instance instDecidableCanStep (R : PolysquareRegion) (c₁ c₂ : ℤ × ℤ) :
     Decidable (R.CanStep c₁ c₂) := inferInstanceAs (Decidable (_ ∨ _ ∨ _ ∨ _))
@@ -249,18 +274,22 @@ lemma reflTransGen_canStep_symm {R : PolysquareRegion} {c₁ c₂ : ℤ × ℤ}
 `R.squares` are connected by a finite chain of unblocked edge steps `R.CanStep`. -/
 def IsConnected (R : PolysquareRegion) : Prop :=
   R.squares.Nonempty ∧ ∀ c₁ ∈ R.squares, ∀ c₂ ∈ R.squares, Relation.ReflTransGen R.CanStep c₁ c₂
+
 lemma isConnected_def (R : PolysquareRegion) :
     R.IsConnected =
       (R.squares.Nonempty ∧
         ∀ c₁ ∈ R.squares, ∀ c₂ ∈ R.squares, Relation.ReflTransGen R.CanStep c₁ c₂) := rfl
+
 @[simp, grind =] lemma isConnected_iff (R : PolysquareRegion) :
     R.IsConnected ↔
       R.squares.Nonempty ∧
         ∀ c₁ ∈ R.squares, ∀ c₂ ∈ R.squares, Relation.ReflTransGen R.CanStep c₁ c₂ := Iff.rfl
 
 lemma IsConnected.nonempty {R : PolysquareRegion} (hR : R.IsConnected) : R.squares.Nonempty := hR.1
+
 lemma IsConnected.card_pos {R : PolysquareRegion} (hR : R.IsConnected) : 0 < R.squares.card :=
   Finset.card_pos.mpr hR.1
+
 lemma isConnected_of_star {R : PolysquareRegion} {c₀ : ℤ × ℤ} (hc₀ : c₀ ∈ R.squares)
     (hstar : ∀ c ∈ R.squares, Relation.ReflTransGen R.CanStep c₀ c) : R.IsConnected :=
   ⟨⟨c₀, hc₀⟩, fun c₁ hc₁ c₂ hc₂ ↦
@@ -270,9 +299,13 @@ end PolysquareRegion
 
 /-- The $1$-square unit square region $[0, 1]^2$ with no walls. -/
 def unitSquareRegion : PolysquareRegion := ⟨{(0, 0)}, ∅, ∅⟩
+
 lemma unitSquareRegion_def : unitSquareRegion = ⟨{(0, 0)}, ∅, ∅⟩ := rfl
+
 @[simp, grind =] lemma unitSquareRegion_squares : unitSquareRegion.squares = {(0, 0)} := rfl
+
 @[simp, grind =] lemma unitSquareRegion_horizWalls : unitSquareRegion.horizWalls = ∅ := rfl
+
 @[simp, grind =] lemma unitSquareRegion_vertWalls : unitSquareRegion.vertWalls = ∅ := rfl
 
 /-- `unitSquareRegion` is connected. -/
@@ -283,9 +316,13 @@ theorem isConnected_unitSquareRegion : unitSquareRegion.IsConnected := by
 
 /-- The $3$-square L-shape polysquare region $\{(0, 0), (1, 0), (0, 1)\}$ with no walls. -/
 def lShapeRegion : PolysquareRegion := ⟨{(0, 0), (1, 0), (0, 1)}, ∅, ∅⟩
+
 lemma lShapeRegion_def : lShapeRegion = ⟨{(0, 0), (1, 0), (0, 1)}, ∅, ∅⟩ := rfl
+
 @[simp, grind =] lemma lShapeRegion_squares : lShapeRegion.squares = {(0, 0), (1, 0), (0, 1)} := rfl
+
 @[simp, grind =] lemma lShapeRegion_horizWalls : lShapeRegion.horizWalls = ∅ := rfl
+
 @[simp, grind =] lemma lShapeRegion_vertWalls : lShapeRegion.vertWalls = ∅ := rfl
 
 /-- `lShapeRegion` is connected. -/
@@ -298,11 +335,15 @@ theorem isConnected_lShapeRegion : lShapeRegion.IsConnected := by
 
 /-- The $5$-square polysquare region $\{(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)\}$ with no walls. -/
 def fiveSquareRegion : PolysquareRegion := ⟨{(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)}, ∅, ∅⟩
+
 lemma fiveSquareRegion_def :
     fiveSquareRegion = ⟨{(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)}, ∅, ∅⟩ := rfl
+
 @[simp, grind =] lemma fiveSquareRegion_squares :
     fiveSquareRegion.squares = {(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)} := rfl
+
 @[simp, grind =] lemma fiveSquareRegion_horizWalls : fiveSquareRegion.horizWalls = ∅ := rfl
+
 @[simp, grind =] lemma fiveSquareRegion_vertWalls : fiveSquareRegion.vertWalls = ∅ := rfl
 
 /-- `fiveSquareRegion` is connected. -/
@@ -317,11 +358,15 @@ theorem isConnected_fiveSquareRegion : fiveSquareRegion.IsConnected := by
 
 /-- The disconnected $2$-square region $\{(0, 0), (2, 0)\}$ with no shared edge. -/
 def twoDisjointSquareRegion : PolysquareRegion := ⟨{(0, 0), (2, 0)}, ∅, ∅⟩
+
 lemma twoDisjointSquareRegion_def : twoDisjointSquareRegion = ⟨{(0, 0), (2, 0)}, ∅, ∅⟩ := rfl
+
 @[simp, grind =] lemma twoDisjointSquareRegion_squares :
     twoDisjointSquareRegion.squares = {(0, 0), (2, 0)} := rfl
+
 @[simp, grind =] lemma twoDisjointSquareRegion_horizWalls :
     twoDisjointSquareRegion.horizWalls = ∅ := rfl
+
 @[simp, grind =] lemma twoDisjointSquareRegion_vertWalls :
     twoDisjointSquareRegion.vertWalls = ∅ := rfl
 
@@ -349,44 +394,57 @@ variable {Sq : Type*}
 
 /-- The horizontal street of a square $s$ in an origami $O$ (its $\sigma_a$-orbit). -/
 def horizStreet (O : Origami Sq) (s : Sq) : Set Sq := O.σa.orbitSet s
+
 lemma horizStreet_def (O : Origami Sq) (s : Sq) : O.horizStreet s = O.σa.orbitSet s := rfl
+
 @[simp, grind =] lemma mem_horizStreet_iff (O : Origami Sq) (s t : Sq) :
     t ∈ O.horizStreet s ↔ O.σa.SameCycle s t := Iff.rfl
+
 lemma mem_horizStreet_self (O : Origami Sq) (s : Sq) : s ∈ O.horizStreet s :=
   Equiv.Perm.SameCycle.refl O.σa s
 
 /-- The vertical street of a square $s$ in an origami $O$ (its $\sigma_b$-orbit). -/
 def vertStreet (O : Origami Sq) (s : Sq) : Set Sq := O.σb.orbitSet s
+
 lemma vertStreet_def (O : Origami Sq) (s : Sq) : O.vertStreet s = O.σb.orbitSet s := rfl
+
 @[simp, grind =] lemma mem_vertStreet_iff (O : Origami Sq) (s t : Sq) :
     t ∈ O.vertStreet s ↔ O.σb.SameCycle s t := Iff.rfl
+
 lemma mem_vertStreet_self (O : Origami Sq) (s : Sq) : s ∈ O.vertStreet s :=
   Equiv.Perm.SameCycle.refl O.σb s
 
 /-- The horizontal street length `Function.minimalPeriod O.σa s` of $s$ in $O$. -/
 noncomputable def horizStreetLength (O : Origami Sq) (s : Sq) : ℕ :=
   Function.minimalPeriod O.σa s
+
 lemma horizStreetLength_def (O : Origami Sq) (s : Sq) :
     O.horizStreetLength s = Function.minimalPeriod O.σa s := rfl
 
 /-- The vertical street length `Function.minimalPeriod O.σb s` of $s$ in $O$. -/
 noncomputable def vertStreetLength (O : Origami Sq) (s : Sq) : ℕ :=
   Function.minimalPeriod O.σb s
+
 lemma vertStreetLength_def (O : Origami Sq) (s : Sq) :
     O.vertStreetLength s = Function.minimalPeriod O.σb s := rfl
 
 lemma card_horizStreet_eq_horizStreetLength [Finite Sq] (O : Origami Sq) (s : Sq)
     [inst : Fintype (O.horizStreet s)] : Fintype.card (O.horizStreet s) = O.horizStreetLength s :=
   @Equiv.Perm.card_orbitSet_eq_minimalPeriod Sq inferInstance O.σa s inst
+
 lemma card_vertStreet_eq_vertStreetLength [Finite Sq] (O : Origami Sq) (s : Sq)
     [inst : Fintype (O.vertStreet s)] : Fintype.card (O.vertStreet s) = O.vertStreetLength s :=
   @Equiv.Perm.card_orbitSet_eq_minimalPeriod Sq inferInstance O.σb s inst
+
 lemma horizStreetLength_pos [Finite Sq] (O : Origami Sq) (s : Sq) : 0 < O.horizStreetLength s :=
   O.σa.orbitMinPeriod_pos_of_finite (O.σa.mkOrbitQuotient s)
+
 lemma vertStreetLength_pos [Finite Sq] (O : Origami Sq) (s : Sq) : 0 < O.vertStreetLength s :=
   O.σb.orbitMinPeriod_pos_of_finite (O.σb.mkOrbitQuotient s)
+
 @[simp, grind =] lemma horizStreetLength_trivial (s : Unit) : trivial.horizStreetLength s = 1 := by
   simp [horizStreetLength_def]
+
 @[simp, grind =] lemma vertStreetLength_trivial (s : Unit) : trivial.vertStreetLength s = 1 := by
   simp [vertStreetLength_def]
 
@@ -395,13 +453,16 @@ all horizontal and vertical street lengths across $s \in \mathrm{Sq}$. -/
 noncomputable def streetLCM [Fintype Sq] (O : Origami Sq) : ℕ :=
   Nat.lcm ((Finset.univ : Finset Sq).lcm O.horizStreetLength)
     ((Finset.univ : Finset Sq).lcm O.vertStreetLength)
+
 lemma streetLCM_def [Fintype Sq] (O : Origami Sq) :
     O.streetLCM =
       Nat.lcm ((Finset.univ : Finset Sq).lcm O.horizStreetLength)
         ((Finset.univ : Finset Sq).lcm O.vertStreetLength) := rfl
+
 lemma horizStreetLength_dvd_streetLCM [Fintype Sq] (O : Origami Sq) (s : Sq) :
     O.horizStreetLength s ∣ O.streetLCM :=
   dvd_trans (Finset.dvd_lcm (Finset.mem_univ s)) (Nat.dvd_lcm_left _ _)
+
 lemma vertStreetLength_dvd_streetLCM [Fintype Sq] (O : Origami Sq) (s : Sq) :
     O.vertStreetLength s ∣ O.streetLCM :=
   dvd_trans (Finset.dvd_lcm (Finset.mem_univ s)) (Nat.dvd_lcm_right _ _)
@@ -482,25 +543,37 @@ theorem IsConnected.not_invariant_proper_finset_σa_inv [Fintype Sq] {O : Origam
 
 /-- The transposed origami $(\sigma_b, \sigma_a)$ swapping horizontal and vertical directions. -/
 def transpose (O : Origami Sq) : Origami Sq := ⟨O.σb, O.σa⟩
+
 lemma transpose_def (O : Origami Sq) : O.transpose = ⟨O.σb, O.σa⟩ := rfl
+
 @[simp, grind =] lemma transpose_σa (O : Origami Sq) : O.transpose.σa = O.σb := rfl
+
 @[simp, grind =] lemma transpose_σb (O : Origami Sq) : O.transpose.σb = O.σa := rfl
+
 @[simp, grind =] lemma transpose_transpose (O : Origami Sq) : O.transpose.transpose = O := by
   ext <;> rfl
 
 /-- The horizontally reflected origami $(\sigma_a^{-1}, \sigma_b)$. -/
 def reflectHoriz (O : Origami Sq) : Origami Sq := ⟨O.σa⁻¹, O.σb⟩
+
 lemma reflectHoriz_def (O : Origami Sq) : O.reflectHoriz = ⟨O.σa⁻¹, O.σb⟩ := rfl
+
 @[simp, grind =] lemma reflectHoriz_σa (O : Origami Sq) : O.reflectHoriz.σa = O.σa⁻¹ := rfl
+
 @[simp, grind =] lemma reflectHoriz_σb (O : Origami Sq) : O.reflectHoriz.σb = O.σb := rfl
+
 @[simp, grind =] lemma reflectHoriz_reflectHoriz (O : Origami Sq) :
     O.reflectHoriz.reflectHoriz = O := by ext <;> simp [reflectHoriz_def]
 
 /-- The vertically reflected origami $(\sigma_a, \sigma_b^{-1})$. -/
 def reflectVert (O : Origami Sq) : Origami Sq := ⟨O.σa, O.σb⁻¹⟩
+
 lemma reflectVert_def (O : Origami Sq) : O.reflectVert = ⟨O.σa, O.σb⁻¹⟩ := rfl
+
 @[simp, grind =] lemma reflectVert_σa (O : Origami Sq) : O.reflectVert.σa = O.σa := rfl
+
 @[simp, grind =] lemma reflectVert_σb (O : Origami Sq) : O.reflectVert.σb = O.σb⁻¹ := rfl
+
 @[simp, grind =] lemma reflectVert_reflectVert (O : Origami Sq) :
     O.reflectVert.reflectVert = O := by ext <;> simp [reflectVert_def]
 
@@ -558,6 +631,7 @@ private lemma isConnected_iff_of_monodromySubgroup_eq {O₁ O₂ : Origami Sq}
 @[grind =] theorem isConnected_transpose_iff (O : Origami Sq) :
     O.transpose.IsConnected ↔ O.IsConnected :=
   isConnected_iff_of_monodromySubgroup_eq (monodromySubgroup_transpose O)
+
 /-- Transposing a connected origami yields a connected origami. -/
 theorem IsConnected.transpose {O : Origami Sq} (h : O.IsConnected) : O.transpose.IsConnected :=
   (isConnected_transpose_iff O).mpr h
@@ -566,6 +640,7 @@ theorem IsConnected.transpose {O : Origami Sq} (h : O.IsConnected) : O.transpose
 @[grind =] theorem isConnected_reflectHoriz_iff (O : Origami Sq) :
     O.reflectHoriz.IsConnected ↔ O.IsConnected :=
   isConnected_iff_of_monodromySubgroup_eq (monodromySubgroup_reflectHoriz O)
+
 /-- Horizontally reflecting a connected origami yields a connected origami. -/
 theorem IsConnected.reflectHoriz {O : Origami Sq} (h : O.IsConnected) :
     O.reflectHoriz.IsConnected := (isConnected_reflectHoriz_iff O).mpr h
@@ -574,6 +649,7 @@ theorem IsConnected.reflectHoriz {O : Origami Sq} (h : O.IsConnected) :
 @[grind =] theorem isConnected_reflectVert_iff (O : Origami Sq) :
     O.reflectVert.IsConnected ↔ O.IsConnected :=
   isConnected_iff_of_monodromySubgroup_eq (monodromySubgroup_reflectVert O)
+
 /-- Vertically reflecting a connected origami yields a connected origami. -/
 theorem IsConnected.reflectVert {O : Origami Sq} (h : O.IsConnected) :
     O.reflectVert.IsConnected := (isConnected_reflectVert_iff O).mpr h
@@ -608,6 +684,7 @@ def SameHorizStreet (R : PolysquareRegion) (c₁ c₂ : ℤ × ℤ) : Prop :=
   c₁.2 = c₂.2 ∧
     (∀ x ∈ Finset.Icc (min c₁.1 c₂.1) (max c₁.1 c₂.1), (x, c₁.2) ∈ R.squares) ∧
     (∀ x ∈ Finset.Ico (min c₁.1 c₂.1) (max c₁.1 c₂.1), (x, c₁.2) ∉ R.vertWalls)
+
 /-- Decidability of `PolysquareRegion.SameHorizStreet`. -/
 instance instDecidableSameHorizStreet (R : PolysquareRegion) (c₁ c₂ : ℤ × ℤ) :
     Decidable (R.SameHorizStreet c₁ c₂) := inferInstanceAs (Decidable (_ ∧ _ ∧ _))
@@ -773,6 +850,7 @@ def horizStreetPerm (R : PolysquareRegion) : Equiv.Perm R.squares where
 /-- Coordinate-swapped finset $\{(j, i) \mid (i, j) \in S\}$. -/
 def swapFinset (S : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) :=
   S.map (Equiv.prodComm ℤ ℤ).toEmbedding
+
 @[simp, grind =] lemma mem_swapFinset_iff {S : Finset (ℤ × ℤ)} {c : ℤ × ℤ} :
     c ∈ swapFinset S ↔ Prod.swap c ∈ S := by
   simp only [swapFinset, Finset.mem_map, Equiv.toEmbedding_apply, Equiv.prodComm_apply]
@@ -802,8 +880,10 @@ def toOrigami (R : PolysquareRegion) : Origami R.squares where
 
 lemma toOrigami_def (R : PolysquareRegion) :
     R.toOrigami = ⟨R.horizStreetPerm, R.vertStreetPerm⟩ := rfl
+
 @[simp, grind =] lemma toOrigami_σa (R : PolysquareRegion) :
     R.toOrigami.σa = R.horizStreetPerm := rfl
+
 @[simp, grind =] lemma toOrigami_σb (R : PolysquareRegion) :
     R.toOrigami.σb = R.vertStreetPerm := rfl
 
@@ -885,7 +965,9 @@ theorem isConnected_lShapeRegion_toOrigami : lShapeRegion.toOrigami.IsConnected 
   isConnected_lShapeRegion.isConnected_toOrigami
 
 private abbrev lSq0 : lShapeRegion.squares := ⟨(0, 0), by decide⟩
+
 private abbrev lSq1 : lShapeRegion.squares := ⟨(1, 0), by decide⟩
+
 private abbrev lSq2 : lShapeRegion.squares := ⟨(0, 1), by decide⟩
 
 private lemma lShape_cases (s : lShapeRegion.squares) : s = lSq0 ∨ s = lSq1 ∨ s = lSq2 := by

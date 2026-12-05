@@ -215,18 +215,22 @@ inductive GraphNode (R : Type*) (σ : Type*) : Type _
 /-- Definitional equation for `GraphNode.toBSSNode` on `.input`. -/
 @[simp, grind =] lemma GraphNode.toBSSNode_input {R σ : Type*} {n : ℕ} (e : σ ≃ Fin n)
     (next : σ) : (GraphNode.input (R := R) next).toBSSNode e = .input (e next) := rfl
+
 /-- Definitional equation for `GraphNode.toBSSNode` on `.compute`. -/
 @[simp, grind =] lemma GraphNode.toBSSNode_compute {R σ : Type*} {n : ℕ} (e : σ ≃ Fin n)
     (op : BSSOp R) (next : σ) :
     (GraphNode.compute op next).toBSSNode e = .compute op (e next) := rfl
+
 /-- Definitional equation for `GraphNode.toBSSNode` on `.branch`. -/
 @[simp, grind =] lemma GraphNode.toBSSNode_branch {R σ : Type*} {n : ℕ} (e : σ ≃ Fin n)
     (src : ℤ) (l e' g : σ) :
     (GraphNode.branch (R := R) src l e' g).toBSSNode e = .branch src (e l) (e e') (e g) := rfl
+
 /-- Definitional equation for `GraphNode.toBSSNode` on `.shift`. -/
 @[simp, grind =] lemma GraphNode.toBSSNode_shift {R σ : Type*} {n : ℕ} (e : σ ≃ Fin n)
     (dir : BSSShiftDir) (next : σ) :
     (GraphNode.shift (R := R) dir next).toBSSNode e = .shift dir (e next) := rfl
+
 /-- Definitional equation for `GraphNode.toBSSNode` on `.output`. -/
 @[simp, grind =] lemma GraphNode.toBSSNode_output {R σ : Type*} {n : ℕ} (e : σ ≃ Fin n) :
     (GraphNode.output : GraphNode R σ).toBSSNode e = .output := rfl
@@ -239,9 +243,11 @@ and tape `t`. -/
 /-- Active control-node index of `mkGraphConfig s h t`. -/
 @[simp, grind =] lemma mkGraphConfig_node {R σ : Type*} [Fintype σ] (s : σ) (h : ℤ)
     (t : ℤ → R) : (mkGraphConfig s h t).node = Fintype.equivFin σ s := rfl
+
 /-- Tape-head position of `mkGraphConfig s h t`. -/
 @[simp, grind =] lemma mkGraphConfig_head {R σ : Type*} [Fintype σ] (s : σ) (h : ℤ)
     (t : ℤ → R) : (mkGraphConfig s h t).head = h := rfl
+
 /-- Tape function of `mkGraphConfig s h t`. -/
 @[simp, grind =] lemma mkGraphConfig_tape {R σ : Type*} [Fintype σ] (s : σ) (h : ℤ)
     (t : ℤ → R) : (mkGraphConfig s h t).tape = t := rfl
@@ -378,22 +384,26 @@ lemma liftNode_of_input {R σ : Type*} {N K : ℕ} (M : BSSMachine R N K)
     (embed : Fin M.numNodes → σ) (onOutput : Fin M.numNodes → GraphNode R σ)
     {q nxt : Fin M.numNodes} (h : M.nodes q = .input nxt) :
     liftNode M embed onOutput q = .input (embed nxt) := by simp [liftNode, h]
+
 lemma liftNode_of_compute {R σ : Type*} {N K : ℕ} (M : BSSMachine R N K)
     (embed : Fin M.numNodes → σ) (onOutput : Fin M.numNodes → GraphNode R σ)
     {q : Fin M.numNodes} {op : BSSOp R} {nxt : Fin M.numNodes}
     (h : M.nodes q = .compute op nxt) :
     liftNode M embed onOutput q = .compute op (embed nxt) := by simp [liftNode, h]
+
 lemma liftNode_of_branch {R σ : Type*} {N K : ℕ} (M : BSSMachine R N K)
     (embed : Fin M.numNodes → σ) (onOutput : Fin M.numNodes → GraphNode R σ)
     {q : Fin M.numNodes} {src : ℤ} {l e g : Fin M.numNodes}
     (h : M.nodes q = .branch src l e g) :
     liftNode M embed onOutput q = .branch src (embed l) (embed e) (embed g) := by
   simp [liftNode, h]
+
 lemma liftNode_of_shift {R σ : Type*} {N K : ℕ} (M : BSSMachine R N K)
     (embed : Fin M.numNodes → σ) (onOutput : Fin M.numNodes → GraphNode R σ)
     {q : Fin M.numNodes} {dir : BSSShiftDir} {nxt : Fin M.numNodes}
     (h : M.nodes q = .shift dir nxt) :
     liftNode M embed onOutput q = .shift dir (embed nxt) := by simp [liftNode, h]
+
 @[simp] lemma liftNode_of_output {R σ : Type*} {N K : ℕ} (M : BSSMachine R N K)
     (embed : Fin M.numNodes → σ) (onOutput : Fin M.numNodes → GraphNode R σ)
     {q : Fin M.numNodes} (h : M.nodes q = .output) :
@@ -442,14 +452,18 @@ section PrefixAndPasses
 @[expose] def foldOps {R : Type*} [Ring R] (head : ℤ) (ops : List (BSSOp R))
     (tape : ℤ → R) : ℤ → R :=
   ops.foldl (fun t op ↦ op.apply head t) tape
+
 /-- Definitional unfolding lemma for `foldOps`. -/
 lemma foldOps_def {R : Type*} [Ring R] (head : ℤ) (ops : List (BSSOp R)) (tape : ℤ → R) :
     foldOps head ops tape = ops.foldl (fun t op ↦ op.apply head t) tape := rfl
+
 @[simp, grind =] lemma foldOps_nil {R : Type*} [Ring R] (head : ℤ) (tape : ℤ → R) :
     foldOps head [] tape = tape := rfl
+
 @[simp, grind =] lemma foldOps_cons {R : Type*} [Ring R] (head : ℤ) (op : BSSOp R)
     (ops : List (BSSOp R)) (tape : ℤ → R) :
     foldOps head (op :: ops) tape = foldOps head ops (op.apply head tape) := rfl
+
 @[simp, grind =] lemma foldOps_append {R : Type*} [Ring R] (head : ℤ) (ops₁ ops₂ : List (BSSOp R))
     (tape : ℤ → R) :
     foldOps head (ops₁ ++ ops₂) tape = foldOps head ops₂ (foldOps head ops₁ tape) :=
@@ -557,12 +571,16 @@ lemma BSSOp.readsOutside_def {R : Type*} (P : ℤ → Prop) (op : BSSOp R) :
 
 @[simp, grind =] lemma BSSOp.readsOutside_const {R : Type*} (P : ℤ → Prop) (d : ℤ) (c : R) :
     (BSSOp.const d c).ReadsOutside P ↔ True := Iff.rfl
+
 @[simp, grind =] lemma BSSOp.readsOutside_copy {R : Type*} (P : ℤ → Prop) (d s : ℤ) :
     (BSSOp.copy d s : BSSOp R).ReadsOutside P ↔ P s := Iff.rfl
+
 @[simp, grind =] lemma BSSOp.readsOutside_add {R : Type*} (P : ℤ → Prop) (d s₁ s₂ : ℤ) :
     (BSSOp.add d s₁ s₂ : BSSOp R).ReadsOutside P ↔ P s₁ ∧ P s₂ := Iff.rfl
+
 @[simp, grind =] lemma BSSOp.readsOutside_sub {R : Type*} (P : ℤ → Prop) (d s₁ s₂ : ℤ) :
     (BSSOp.sub d s₁ s₂ : BSSOp R).ReadsOutside P ↔ P s₁ ∧ P s₂ := Iff.rfl
+
 @[simp, grind =] lemma BSSOp.readsOutside_mul {R : Type*} (P : ℤ → Prop) (d s₁ s₂ : ℤ) :
     (BSSOp.mul d s₁ s₂ : BSSOp R).ReadsOutside P ↔ P s₁ ∧ P s₂ := Iff.rfl
 
@@ -578,6 +596,7 @@ lemma BSSOp.value_congr {R : Type*} [Ring R] {P : ℤ → Prop} {op : BSSOp R}
 
 @[simp, grind =] lemma natPass_zero {R : Type*} (f : ℕ → BSSOp R) :
     natPass 0 f = [] := rfl
+
 @[simp, grind =] lemma natPass_succ {R : Type*} (n : ℕ) (f : ℕ → BSSOp R) :
     natPass (n + 1) f = f n :: natPass n f := rfl
 
@@ -619,6 +638,7 @@ lemma foldOps_natPass_of_eq {R : Type*} [Ring R] (n : ℕ) (f : ℕ → BSSOp R)
 /-- Copy cells `0, ..., m - 1` into negative scratch cells `-1, ..., -m`. -/
 @[expose] def saveNegPass {R : Type*} (m : ℕ) : List (BSSOp R) :=
   natPass m (fun k ↦ BSSOp.copy (-((k : ℤ) + 1)) (k : ℤ))
+
 /-- Definitional unfolding lemma for `saveNegPass`. -/
 lemma saveNegPass_def {R : Type*} (m : ℕ) :
     saveNegPass (R := R) m = natPass m (fun k ↦ BSSOp.copy (-((k : ℤ) + 1)) (k : ℤ)) := rfl
@@ -640,6 +660,7 @@ lemma saveNegPass_def {R : Type*} (m : ℕ) :
 /-- Zero out `m` contiguous tape cells starting at `start`. -/
 @[expose] def zeroRangePass {R : Type*} [Ring R] (start : ℤ) (m : ℕ) : List (BSSOp R) :=
   natPass m (fun k ↦ BSSOp.const (start + (k : ℤ)) 0)
+
 /-- Definitional unfolding lemma for `zeroRangePass`. -/
 lemma zeroRangePass_def {R : Type*} [Ring R] (start : ℤ) (m : ℕ) :
     zeroRangePass (R := R) start m = natPass m (fun k ↦ BSSOp.const (start + (k : ℤ)) 0) := rfl

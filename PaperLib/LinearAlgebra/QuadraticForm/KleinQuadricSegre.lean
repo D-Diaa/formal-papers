@@ -198,10 +198,13 @@ theorem kleinSegreVec_def (u v : Fin 2 → R) :
 
 @[simp, grind =]
 theorem kleinSegreVec_zero_apply (u v : Fin 2 → R) : kleinSegreVec u v 0 = u 0 * v 0 := rfl
+
 @[simp, grind =]
 theorem kleinSegreVec_one_apply (u v : Fin 2 → R) : kleinSegreVec u v 1 = u 0 * v 1 := rfl
+
 @[simp, grind =]
 theorem kleinSegreVec_two_apply (u v : Fin 2 → R) : kleinSegreVec u v 2 = u 1 * v 0 := rfl
+
 @[simp, grind =]
 theorem kleinSegreVec_three_apply (u v : Fin 2 → R) : kleinSegreVec u v 3 = u 1 * v 1 := rfl
 

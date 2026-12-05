@@ -187,16 +187,20 @@ private lemma three_le_card_three_torsion_of_three_dvd {G : Type*} [Group G] [Fi
 /-- Positive integers `Δ < N` such that `-Δ` is a negative fundamental discriminant. -/
 def negFundDiscrFinset (N : ℕ) : Finset ℕ :=
   (Finset.Ioo 0 N).filter (fun Δ : ℕ ↦ Int.IsFundamentalDiscr (-(Δ : ℤ)))
+
 /-- Unfolding identity for `negFundDiscrFinset`. -/
 theorem negFundDiscrFinset_def (N : ℕ) :
     negFundDiscrFinset N =
       (Finset.Ioo 0 N).filter (fun Δ : ℕ ↦ Int.IsFundamentalDiscr (-(Δ : ℤ))) := by rfl
+
 /-- Membership characterization for `negFundDiscrFinset`. -/
 @[simp, grind =] theorem mem_negFundDiscrFinset {N Δ : ℕ} :
     Δ ∈ negFundDiscrFinset N ↔ 0 < Δ ∧ Δ < N ∧ Int.IsFundamentalDiscr (-(Δ : ℤ)) := by
   rw [negFundDiscrFinset_def, Finset.mem_filter, Finset.mem_Ioo, and_assoc]
+
 /-- At `N = 0`, `negFundDiscrFinset 0` is empty. -/
 @[simp, grind =] theorem negFundDiscrFinset_zero : negFundDiscrFinset 0 = ∅ := by ext Δ; simp
+
 /-- Below `4`, the only negative fundamental discriminant magnitude is `3`. -/
 theorem negFundDiscrFinset_four : negFundDiscrFinset 4 = {3} := by
   ext Δ; simp only [mem_negFundDiscrFinset, Finset.mem_singleton]
@@ -205,22 +209,28 @@ theorem negFundDiscrFinset_four : negFundDiscrFinset 4 = {3} := by
 
 /-- Number `F⁻(N)` of negative fundamental discriminants `-Δ ∈ (-N, 0)`. -/
 def negFundDiscrCount (N : ℕ) : ℕ := (negFundDiscrFinset N).card
+
 /-- Unfolding identity for `negFundDiscrCount`. -/
 theorem negFundDiscrCount_def (N : ℕ) : negFundDiscrCount N = (negFundDiscrFinset N).card := by rfl
+
 /-- At `N = 0`, `negFundDiscrCount 0` vanishes. -/
 @[simp, grind =] theorem negFundDiscrCount_zero : negFundDiscrCount 0 = 0 := by
   rw [negFundDiscrCount_def, negFundDiscrFinset_zero, Finset.card_empty]
+
 /-- Monotonicity of `negFundDiscrCount` in the upper bound `N`. -/
 theorem negFundDiscrCount_mono {M N : ℕ} (hMN : M ≤ N) :
     negFundDiscrCount M ≤ negFundDiscrCount N :=
   Finset.card_le_card fun _ hΔ ↦ by
     rw [mem_negFundDiscrFinset] at hΔ ⊢; exact ⟨hΔ.1, lt_of_lt_of_le hΔ.2.1 hMN, hΔ.2.2⟩
+
 /-- Trivial upper bound `negFundDiscrCount N ≤ N`. -/
 theorem negFundDiscrCount_le (N : ℕ) : negFundDiscrCount N ≤ N :=
   (Finset.card_filter_le _ _).trans (by simp)
+
 /-- Exact base-case evaluation `negFundDiscrCount 4 = 1`. -/
 theorem negFundDiscrCount_four : negFundDiscrCount 4 = 1 := by
   rw [negFundDiscrCount_def, negFundDiscrFinset_four, Finset.card_singleton]
+
 /-- Positivity of `negFundDiscrCount N` for all `4 ≤ N`. -/
 theorem negFundDiscrCount_pos_of_four_le {N : ℕ} (hN : 4 ≤ N) : 0 < negFundDiscrCount N := by
   have : 1 ≤ negFundDiscrCount N := negFundDiscrCount_four ▸ negFundDiscrCount_mono hN; omega
@@ -245,13 +255,16 @@ theorem tendsto_negFundDiscrCount_atTop : Tendsto negFundDiscrCount atTop atTop 
 noncomputable def imagQuadThreeTorsionCard (Δ : ℕ) : ℕ :=
   if h : Δ = 0 then 0 else let _ : NeZero Δ := ⟨h⟩
     Nat.card {c : ClassGroup (𝓞 (QuadraticAlgebra ℚ ((-Δ : ℤ) : ℚ) 0)) // c ^ 3 = 1}
+
 /-- Unfolding identity for `imagQuadThreeTorsionCard`. -/
 theorem imagQuadThreeTorsionCard_def (Δ : ℕ) :
     imagQuadThreeTorsionCard Δ = if h : Δ = 0 then 0 else let _ : NeZero Δ := ⟨h⟩
       Nat.card {c : ClassGroup (𝓞 (QuadraticAlgebra ℚ ((-Δ : ℤ) : ℚ) 0)) // c ^ 3 = 1} := by rfl
+
 /-- At `Δ = 0`, `imagQuadThreeTorsionCard 0` vanishes by totalization. -/
 @[simp, grind =] theorem imagQuadThreeTorsionCard_zero : imagQuadThreeTorsionCard 0 = 0 := by
   rw [imagQuadThreeTorsionCard_def, dite_eq_left rfl]
+
 /-- For nonzero `Δ`, `imagQuadThreeTorsionCard Δ` equals the `3`-torsion cardinality. -/
 theorem imagQuadThreeTorsionCard_of_ne_zero {Δ : ℕ} [NeZero Δ] :
     imagQuadThreeTorsionCard Δ =
@@ -300,23 +313,28 @@ theorem imagQuadThreeTorsionCard_four : imagQuadThreeTorsionCard 4 = 1 :=
 `p ∤ #(primitiveReducedForms Δ)`. -/
 def classNumberIndivisibleCount (p N : ℕ) : ℕ :=
   ((negFundDiscrFinset N).filter (fun Δ : ℕ ↦ ¬ (p ∣ #(primitiveReducedForms Δ)))).card
+
 /-- Unfolding identity for `classNumberIndivisibleCount`. -/
 theorem classNumberIndivisibleCount_def (p N : ℕ) :
     classNumberIndivisibleCount p N =
       ((negFundDiscrFinset N).filter (fun Δ : ℕ ↦ ¬ (p ∣ #(primitiveReducedForms Δ)))).card :=
   by rfl
+
 /-- At `N = 0`, `classNumberIndivisibleCount p 0` vanishes. -/
 @[simp, grind =] theorem classNumberIndivisibleCount_zero_right (p : ℕ) :
     classNumberIndivisibleCount p 0 = 0 := by simp [classNumberIndivisibleCount_def]
+
 /-- At `p = 1`, `classNumberIndivisibleCount 1 N = 0` for every `N`. -/
 @[simp, grind =] theorem classNumberIndivisibleCount_one_left (N : ℕ) :
     classNumberIndivisibleCount 1 N = 0 := by rw [classNumberIndivisibleCount_def]; simp
+
 /-- Monotonicity of `classNumberIndivisibleCount p` in `N`. -/
 theorem classNumberIndivisibleCount_mono (p : ℕ) {M N : ℕ} (hMN : M ≤ N) :
     classNumberIndivisibleCount p M ≤ classNumberIndivisibleCount p N :=
   Finset.card_le_card fun _ hΔ ↦ by
     simp only [Finset.mem_filter, mem_negFundDiscrFinset] at hΔ ⊢
     exact ⟨⟨hΔ.1.1, lt_of_lt_of_le hΔ.1.2.1 hMN, hΔ.1.2.2⟩, hΔ.2⟩
+
 /-- Upper bound `classNumberIndivisibleCount p N ≤ negFundDiscrCount N`. -/
 theorem classNumberIndivisibleCount_le_negFundDiscrCount (p N : ℕ) :
     classNumberIndivisibleCount p N ≤ negFundDiscrCount N := Finset.card_filter_le _ _
@@ -337,23 +355,28 @@ theorem classNumberIndivisibleCount_prime_four {p : ℕ} (hp : p.Prime) :
 noncomputable def classGroupDivisibleCount (g : ℕ) (x : ℝ) : ℕ :=
   {Δ : ℕ | (Δ : ℝ) ≤ x ∧ Int.IsFundamentalDiscr (-(Δ : ℤ)) ∧
     g ∣ #(primitiveReducedForms Δ)}.ncard
+
 /-- Unfolding identity for `classGroupDivisibleCount`. -/
 theorem classGroupDivisibleCount_def (g : ℕ) (x : ℝ) :
     classGroupDivisibleCount g x =
       {Δ : ℕ | (Δ : ℝ) ≤ x ∧ Int.IsFundamentalDiscr (-(Δ : ℤ)) ∧
         g ∣ #(primitiveReducedForms Δ)}.ncard := by rfl
+
 /-- Vanishing of `classGroupDivisibleCount g x` for `x < 3`. -/
 @[simp, grind =] theorem classGroupDivisibleCount_eq_zero_of_lt_three (g : ℕ) {x : ℝ}
     (hx : x < 3) : classGroupDivisibleCount g x = 0 := ncard_negFund_eq_zero_of_lt_three hx
+
 /-- Monotonicity of `classGroupDivisibleCount g` in `x`. -/
 theorem classGroupDivisibleCount_mono (g : ℕ) {x y : ℝ} (hxy : x ≤ y) :
     classGroupDivisibleCount g x ≤ classGroupDivisibleCount g y :=
   Set.ncard_le_ncard (fun _ h ↦ ⟨le_trans h.1 hxy, h.2⟩) (finite_setOf_le_real y fun _ h ↦ h.1)
+
 /-- Antitonicity of `classGroupDivisibleCount` under divisibility `g₁ ∣ g₂`. -/
 theorem classGroupDivisibleCount_anti_dvd {g₁ g₂ : ℕ} (hdvd : g₁ ∣ g₂) (x : ℝ) :
     classGroupDivisibleCount g₂ x ≤ classGroupDivisibleCount g₁ x :=
   Set.ncard_le_ncard (fun _ ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, dvd_trans hdvd h3⟩)
     (finite_setOf_le_real x fun _ h ↦ h.1)
+
 /-- Trivial upper bound `classGroupDivisibleCount g x ≤ ⌊x⌋₊`. -/
 theorem classGroupDivisibleCount_le_floor (g : ℕ) (x : ℝ) : classGroupDivisibleCount g x ≤ ⌊x⌋₊ :=
   ncard_le_floor_of_pos_le x fun _ ⟨hle, hfund, _⟩ ↦
@@ -363,24 +386,29 @@ theorem classGroupDivisibleCount_le_floor (g : ℕ) (x : ℝ) : classGroupDivisi
 noncomputable def squarefreeDivisibleCount (g : ℕ) (x : ℝ) : ℕ :=
   {d : ℕ | 1 ≤ d ∧ (d : ℝ) ≤ x ∧ Squarefree d ∧
     g ∣ #(primitiveReducedForms (fundamentalDiscriminant (-(d : ℤ))).natAbs)}.ncard
+
 /-- Unfolding identity for `squarefreeDivisibleCount`. -/
 theorem squarefreeDivisibleCount_def (g : ℕ) (x : ℝ) :
     squarefreeDivisibleCount g x =
       {d : ℕ | 1 ≤ d ∧ (d : ℝ) ≤ x ∧ Squarefree d ∧
         g ∣ #(primitiveReducedForms (fundamentalDiscriminant (-(d : ℤ))).natAbs)}.ncard := by rfl
+
 /-- Vanishing of `squarefreeDivisibleCount g x` for `x < 1`. -/
 @[simp, grind =] theorem squarefreeDivisibleCount_eq_zero_of_lt_one (g : ℕ) {x : ℝ}
     (hx : x < 1) : squarefreeDivisibleCount g x = 0 := ncard_pos_eq_zero_of_lt_one hx
+
 /-- Monotonicity of `squarefreeDivisibleCount g` in `x`. -/
 theorem squarefreeDivisibleCount_mono (g : ℕ) {x y : ℝ} (hxy : x ≤ y) :
     squarefreeDivisibleCount g x ≤ squarefreeDivisibleCount g y :=
   Set.ncard_le_ncard (fun _ ⟨h1, h2, h3⟩ ↦ ⟨h1, le_trans h2 hxy, h3⟩)
     (finite_setOf_le_real y fun _ h ↦ h.2.1)
+
 /-- Antitonicity of `squarefreeDivisibleCount` under divisibility `g₁ ∣ g₂`. -/
 theorem squarefreeDivisibleCount_anti_dvd {g₁ g₂ : ℕ} (hdvd : g₁ ∣ g₂) (x : ℝ) :
     squarefreeDivisibleCount g₂ x ≤ squarefreeDivisibleCount g₁ x :=
   Set.ncard_le_ncard (fun _ ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, dvd_trans hdvd h4⟩)
     (finite_setOf_le_real x fun _ h ↦ h.2.1)
+
 /-- Trivial upper bound `squarefreeDivisibleCount g x ≤ ⌊x⌋₊`. -/
 theorem squarefreeDivisibleCount_le_floor (g : ℕ) (x : ℝ) : squarefreeDivisibleCount g x ≤ ⌊x⌋₊ :=
   ncard_le_floor_of_pos_le x fun _ ⟨hd1, hdx, _⟩ ↦ ⟨hd1, hdx⟩
@@ -410,6 +438,7 @@ noncomputable def classGroupOrderElementCount (g : ℕ) (x : ℝ) : ℕ :=
   {Δ : ℕ | (Δ : ℝ) ≤ x ∧ Int.IsFundamentalDiscr (-(Δ : ℤ)) ∧ ∃ hΔ : Δ ≠ 0,
     let _ : NeZero Δ := ⟨hΔ⟩
     ∃ c : ClassGroup (𝓞 (QuadraticAlgebra ℚ ((-Δ : ℤ) : ℚ) 0)), orderOf c = g}.ncard
+
 /-- Unfolding identity for `classGroupOrderElementCount`. -/
 theorem classGroupOrderElementCount_def (g : ℕ) (x : ℝ) :
     classGroupOrderElementCount g x =
@@ -417,13 +446,16 @@ theorem classGroupOrderElementCount_def (g : ℕ) (x : ℝ) :
         let _ : NeZero Δ := ⟨hΔ⟩
         ∃ c : ClassGroup (𝓞 (QuadraticAlgebra ℚ ((-Δ : ℤ) : ℚ) 0)), orderOf c = g}.ncard :=
   by rfl
+
 /-- Vanishing of `classGroupOrderElementCount g x` for `x < 3`. -/
 @[simp, grind =] theorem classGroupOrderElementCount_eq_zero_of_lt_three (g : ℕ) {x : ℝ}
     (hx : x < 3) : classGroupOrderElementCount g x = 0 := ncard_negFund_eq_zero_of_lt_three hx
+
 /-- Monotonicity of `classGroupOrderElementCount g` in `x`. -/
 theorem classGroupOrderElementCount_mono (g : ℕ) {x y : ℝ} (hxy : x ≤ y) :
     classGroupOrderElementCount g x ≤ classGroupOrderElementCount g y :=
   Set.ncard_le_ncard (fun _ h ↦ ⟨le_trans h.1 hxy, h.2⟩) (finite_setOf_le_real y fun _ h ↦ h.1)
+
 /-- Antitonicity of `classGroupOrderElementCount` under positive divisibility `g₁ ∣ g₂`. -/
 theorem classGroupOrderElementCount_anti_dvd {g₁ g₂ : ℕ} (hg₁ : 1 ≤ g₁) (hg₂ : 1 ≤ g₂)
     (hdvd : g₁ ∣ g₂) (x : ℝ) :
@@ -431,6 +463,7 @@ theorem classGroupOrderElementCount_anti_dvd {g₁ g₂ : ℕ} (hg₁ : 1 ≤ g�
   Set.ncard_le_ncard (fun Δ ⟨hle, hfund, hΔ, hc⟩ ↦ by
       let _ : NeZero Δ := ⟨hΔ⟩; exact ⟨hle, hfund, hΔ, exists_orderOf_eq_of_dvd hg₁ hg₂ hdvd hc⟩)
     (finite_setOf_le_real x fun _ h ↦ h.1)
+
 /-- Trivial upper bound `classGroupOrderElementCount g x ≤ ⌊x⌋₊`. -/
 theorem classGroupOrderElementCount_le_floor (g : ℕ) (x : ℝ) :
     classGroupOrderElementCount g x ≤ ⌊x⌋₊ :=
@@ -442,6 +475,7 @@ noncomputable def squarefreeOrderElementCount (g : ℕ) (x : ℝ) : ℕ :=
   {d : ℕ | 1 ≤ d ∧ (d : ℝ) ≤ x ∧ Squarefree d ∧ ∃ hd : d ≠ 0,
     let _ : NeZero d := ⟨hd⟩
     ∃ c : ClassGroup (𝓞 (QuadraticAlgebra ℚ ((-d : ℤ) : ℚ) 0)), orderOf c = g}.ncard
+
 /-- Unfolding identity for `squarefreeOrderElementCount`. -/
 theorem squarefreeOrderElementCount_def (g : ℕ) (x : ℝ) :
     squarefreeOrderElementCount g x =
@@ -449,14 +483,17 @@ theorem squarefreeOrderElementCount_def (g : ℕ) (x : ℝ) :
         let _ : NeZero d := ⟨hd⟩
         ∃ c : ClassGroup (𝓞 (QuadraticAlgebra ℚ ((-d : ℤ) : ℚ) 0)), orderOf c = g}.ncard :=
   by rfl
+
 /-- Vanishing of `squarefreeOrderElementCount g x` for `x < 1`. -/
 @[simp, grind =] theorem squarefreeOrderElementCount_eq_zero_of_lt_one (g : ℕ) {x : ℝ}
     (hx : x < 1) : squarefreeOrderElementCount g x = 0 := ncard_pos_eq_zero_of_lt_one hx
+
 /-- Monotonicity of `squarefreeOrderElementCount g` in `x`. -/
 theorem squarefreeOrderElementCount_mono (g : ℕ) {x y : ℝ} (hxy : x ≤ y) :
     squarefreeOrderElementCount g x ≤ squarefreeOrderElementCount g y :=
   Set.ncard_le_ncard (fun _ ⟨h1, h2, h3⟩ ↦ ⟨h1, le_trans h2 hxy, h3⟩)
     (finite_setOf_le_real y fun _ h ↦ h.2.1)
+
 /-- Antitonicity of `squarefreeOrderElementCount` under positive divisibility `g₁ ∣ g₂`. -/
 theorem squarefreeOrderElementCount_anti_dvd {g₁ g₂ : ℕ} (hg₁ : 1 ≤ g₁) (hg₂ : 1 ≤ g₂)
     (hdvd : g₁ ∣ g₂) (x : ℝ) :
@@ -465,6 +502,7 @@ theorem squarefreeOrderElementCount_anti_dvd {g₁ g₂ : ℕ} (hg₁ : 1 ≤ g�
       let _ : NeZero d := ⟨hd⟩
       exact ⟨h1, h2, h3, hd, exists_orderOf_eq_of_dvd hg₁ hg₂ hdvd hc⟩)
     (finite_setOf_le_real x fun _ h ↦ h.2.1)
+
 /-- Trivial upper bound `squarefreeOrderElementCount g x ≤ ⌊x⌋₊`. -/
 theorem squarefreeOrderElementCount_le_floor (g : ℕ) (x : ℝ) :
     squarefreeOrderElementCount g x ≤ ⌊x⌋₊ :=
@@ -520,18 +558,22 @@ theorem squarefreeOrderElementCount_le_classGroupOrderElementCount_four_mul (g :
 /-- Soundararajan's exponent `α(g)`: `1 / 2 + 2 / g` if `4 ∣ g`, else `1 / 2 + 3 / (g + 2)`. -/
 noncomputable def soundararajanExponent (g : ℕ) : ℝ :=
   if 4 ∣ g then (1 : ℝ) / 2 + 2 / (g : ℝ) else (1 : ℝ) / 2 + 3 / ((g : ℝ) + 2)
+
 /-- Unfolding identity for `soundararajanExponent`. -/
 theorem soundararajanExponent_def (g : ℕ) :
     soundararajanExponent g =
       if 4 ∣ g then (1 : ℝ) / 2 + 2 / (g : ℝ) else (1 : ℝ) / 2 + 3 / ((g : ℝ) + 2) := by rfl
+
 /-- Formula for `soundararajanExponent g` when `4 ∣ g`. -/
 @[simp, grind =] theorem soundararajanExponent_of_four_dvd {g : ℕ} (h4 : 4 ∣ g) :
     soundararajanExponent g = (1 : ℝ) / 2 + 2 / (g : ℝ) := by
   rw [soundararajanExponent_def, ite_eq_left h4]
+
 /-- Formula for `soundararajanExponent g` when `¬ (4 ∣ g)`. -/
 @[simp, grind =] theorem soundararajanExponent_of_not_four_dvd {g : ℕ} (h4 : ¬ (4 ∣ g)) :
     soundararajanExponent g = (1 : ℝ) / 2 + 3 / ((g : ℝ) + 2) := by
   rw [soundararajanExponent_def, ite_eq_right h4]
+
 /-- For every `g ≥ 1`, `1 / 2 < soundararajanExponent g`. -/
 theorem half_lt_soundararajanExponent {g : ℕ} (hg : 1 ≤ g) :
     (1 : ℝ) / 2 < soundararajanExponent g := by
@@ -539,9 +581,11 @@ theorem half_lt_soundararajanExponent {g : ℕ} (hg : 1 ≤ g) :
   split_ifs
   · linarith [div_pos (by norm_num : (0 : ℝ) < 2) hgR]
   · linarith [div_pos (by norm_num : (0 : ℝ) < 3) (by linarith : (0 : ℝ) < (g : ℝ) + 2)]
+
 /-- Evaluation `soundararajanExponent 4 = 1`. -/
 theorem soundararajanExponent_four : soundararajanExponent 4 = 1 := by
   rw [soundararajanExponent_of_four_dvd dvd_rfl]; norm_num
+
 /-- Evaluation `soundararajanExponent 6 = 7 / 8`. -/
 theorem soundararajanExponent_six : soundararajanExponent 6 = 7 / 8 := by
   rw [soundararajanExponent_of_not_four_dvd (by decide)]; norm_num
@@ -551,11 +595,13 @@ theorem soundararajanExponent_six : soundararajanExponent 6 = 7 / 8 := by
 /-- Counting function of composite squarefree integers `1 ≤ d ≤ ⌊x⌋₊`. -/
 noncomputable def compositeSquarefreeCount (x : ℝ) : ℕ :=
   ((Finset.Icc 1 ⌊x⌋₊).filter (fun d : ℕ ↦ Squarefree d ∧ 2 ≤ d.primeFactors.card)).card
+
 /-- Unfolding identity for `compositeSquarefreeCount`. -/
 theorem compositeSquarefreeCount_def (x : ℝ) :
     compositeSquarefreeCount x =
       ((Finset.Icc 1 ⌊x⌋₊).filter (fun d : ℕ ↦ Squarefree d ∧ 2 ≤ d.primeFactors.card)).card :=
   by rfl
+
 /-- Vanishing of `compositeSquarefreeCount x` for `x < 1`. -/
 @[simp, grind =] theorem compositeSquarefreeCount_eq_zero_of_lt_one {x : ℝ} (hx : x < 1) :
     compositeSquarefreeCount x = 0 := by
@@ -683,6 +729,7 @@ Counterexamples -/
 
 private lemma card_primitiveReducedForms_twentyThree : #(primitiveReducedForms 23) = 3 := by
   decide +kernel
+
 private lemma isFundamentalDiscr_neg_twentyThree : Int.IsFundamentalDiscr (-(23 : ℕ) : ℤ) := by
   decide +kernel
 

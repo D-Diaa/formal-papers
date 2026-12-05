@@ -66,11 +66,14 @@ variable {L : Type*} [LieRing L] {h e f : L} (t : IsSl2Triple h e f)
 /-- The `i`-th Dynkin eigenspace `𝔤(i) = ker (ad h - i)` attached to an `sl₂` triple. -/
 def dynkinPiece (_t : IsSl2Triple h e f) (K : Type*) [Field K] [LieAlgebra K L] (i : ℤ) :
     Submodule K L := (ad K L h).eigenspace (i : K)
+
 theorem dynkinPiece_def {K : Type*} [Field K] [LieAlgebra K L] (i : ℤ) :
     t.dynkinPiece K i = (ad K L h).eigenspace (i : K) := by rw [dynkinPiece]
+
 @[simp, grind =] theorem mem_dynkinPiece_iff {K : Type*} [Field K] [LieAlgebra K L] {i : ℤ}
     {x : L} : x ∈ t.dynkinPiece K i ↔ ⁅h, x⁆ = (i : K) • x := by
   rw [dynkinPiece_def, Module.End.mem_eigenspace_iff, ad_apply]
+
 theorem lie_mem_dynkinPiece {K : Type*} [Field K] [LieAlgebra K L] {i j : ℤ} {x y : L}
     (hx : x ∈ t.dynkinPiece K i) (hy : y ∈ t.dynkinPiece K j) :
     ⁅x, y⁆ ∈ t.dynkinPiece K (i + j) := by
@@ -80,16 +83,21 @@ theorem lie_mem_dynkinPiece {K : Type*} [Field K] [LieAlgebra K L] {i j : ℤ} {
 section ExplicitK1
 variable (K : Type*) [Field K] [LieAlgebra K L]
 theorem h_mem_dynkinPiece : h ∈ t.dynkinPiece K 0 := by simp
+
 theorem e_mem_dynkinPiece : e ∈ t.dynkinPiece K 2 := by
   rw [mem_dynkinPiece_iff, t.lie_h_e_nsmul, Int.cast_ofNat, two_smul, two_smul]
+
 theorem f_mem_dynkinPiece : f ∈ t.dynkinPiece K (-2) := by
   rw [mem_dynkinPiece_iff, t.lie_h_f_nsmul]; simp [two_smul]
+
 private lemma dynkinPiece_fun_eq :
     t.dynkinPiece K = fun z : ℤ ↦ (toEnd K L L h).eigenspace (z : K) :=
   funext fun _ ↦ by rw [dynkinPiece_def, ad_eq_toEnd]
+
 theorem isInternal_dynkinPiece [CharZero K] [FiniteDimensional K L] :
     DirectSum.IsInternal (t.dynkinPiece K) :=
   t.dynkinPiece_fun_eq K ▸ TauCeti.isInternal_eigenspace_toEnd_intCast (M := L) t
+
 theorem iSup_dynkinPiece_eq_top [CharZero K] [FiniteDimensional K L] :
     ⨆ i : ℤ, t.dynkinPiece K i = ⊤ :=
   t.dynkinPiece_fun_eq K ▸ TauCeti.iSup_eigenspace_toEnd_intCast_eq_top (M := L) t
@@ -99,10 +107,12 @@ noncomputable def dynkinDecompose [CharZero K] [FiniteDimensional K L] :
     L ≃ₗ[K] ⨁ i : ℤ, t.dynkinPiece K i :=
   @DirectSum.decomposeLinearEquiv _ _ _ _ _ _ _ (t.dynkinPiece K)
     (t.isInternal_dynkinPiece K).chooseDecomposition
+
 @[simp] theorem dynkinDecompose_of_mem_same [CharZero K] [FiniteDimensional K L] {x : L} {i : ℤ}
     (hx : x ∈ t.dynkinPiece K i) : (t.dynkinDecompose K x i : L) = x := by
   rw [dynkinDecompose]; let _ := (t.isInternal_dynkinPiece K).chooseDecomposition
   exact DirectSum.decompose_of_mem_same (t.dynkinPiece K) hx
+
 @[simp] theorem dynkinDecompose_of_mem_ne [CharZero K] [FiniteDimensional K L] {x : L} {i j : ℤ}
     (hx : x ∈ t.dynkinPiece K i) (hij : i ≠ j) : (t.dynkinDecompose K x j : L) = 0 := by
   rw [dynkinDecompose]; let _ := (t.isInternal_dynkinPiece K).chooseDecomposition
@@ -111,6 +121,7 @@ noncomputable def dynkinDecompose [CharZero K] [FiniteDimensional K L] :
 /-- The Jacobson--Morozov Levi subalgebra `𝔤(0) = ker (ad h)` of an `sl₂` triple. -/
 def jacobsonMorozovLevi : LieSubalgebra K L where
   __ := t.dynkinPiece K 0; lie_mem' hx hy := zero_add (0 : ℤ) ▸ t.lie_mem_dynkinPiece hx hy
+
 theorem jacobsonMorozovLevi_toSubmodule :
     (t.jacobsonMorozovLevi K : Submodule K L) = t.dynkinPiece K 0 := by rw [jacobsonMorozovLevi]
 end ExplicitK1
@@ -136,6 +147,7 @@ private lemma lie_mem_iSup_dynkinPiece_ge {a b : ℤ} {x y : L}
 def jacobsonMorozovParabolic : LieSubalgebra K L where
   __ := ⨆ (i : ℤ) (_ : 0 ≤ i), t.dynkinPiece K i
   lie_mem' hx hy := zero_add (0 : ℤ) ▸ t.lie_mem_iSup_dynkinPiece_ge K hx hy
+
 theorem jacobsonMorozovParabolic_toSubmodule :
     (t.jacobsonMorozovParabolic K : Submodule K L) =
       ⨆ (i : ℤ) (_ : 0 ≤ i), t.dynkinPiece K i := by
@@ -173,6 +185,7 @@ def jacobsonMorozovNilradical (K : Type*) [Field K] [LieAlgebra K L] :
     change (y : L) ∈ ⨆ (i : ℤ) (_ : 0 < i), t.dynkinPiece K i at hy
     simp only [Int.lt_iff_add_one_le, zero_add] at hy ⊢
     exact zero_add (1 : ℤ) ▸ t.lie_mem_iSup_dynkinPiece_ge K x.2 hy
+
 @[simp, grind =] theorem mem_jacobsonMorozovNilradical_iff {K : Type*} [Field K] [LieAlgebra K L]
     {x : t.jacobsonMorozovParabolic K} :
     x ∈ t.jacobsonMorozovNilradical K ↔ (x : L) ∈ ⨆ (i : ℤ) (_ : 0 < i), t.dynkinPiece K i :=
@@ -190,6 +203,7 @@ theorem jacobsonMorozovNilradical_toSubmodule_map :
 
 /-- The weight `≥ 2` nilpotent submodule `⨆_{i ≥ 2} 𝔤(i)`, equal to `ad e (𝔭)`. -/
 def jacobsonMorozovTwoNil : Submodule K L := ⨆ (i : ℤ) (_ : 2 ≤ i), t.dynkinPiece K i
+
 theorem jacobsonMorozovTwoNil_def :
     t.jacobsonMorozovTwoNil K = ⨆ (i : ℤ) (_ : 2 ≤ i), t.dynkinPiece K i := by
   rw [jacobsonMorozovTwoNil]
@@ -202,6 +216,7 @@ theorem ker_ad_e_le_jacobsonMorozovParabolic {K : Type*} [Field K] [CharZero K] 
   refine iSup_le fun n ↦ inf_le_right.trans ?_
   rw [← Int.cast_natCast (R := K) n, ← ad_eq_toEnd, ← t.dynkinPiece_def]
   exact le_iSup_of_le (n : ℤ) (le_iSup_of_le (Int.natCast_nonneg n) le_rfl)
+
 theorem map_ad_e_dynkinPiece_nat {K : Type*} [Field K] [CharZero K] [LieAlgebra K L]
     [FiniteDimensional K L] (n : ℕ) :
     (t.dynkinPiece K n).map (ad K L e) = t.dynkinPiece K (n + 2 : ℤ) := by
@@ -221,10 +236,12 @@ theorem map_ad_e_jacobsonMorozovParabolic [CharZero K] [FiniteDimensional K L] :
   obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = (n : ℤ) + 2 := ⟨(i - 2).toNat, by omega⟩
   rw [← t.map_ad_e_dynkinPiece_nat n]
   exact le_iSup_of_le (n : ℤ) (Submodule.map_mono (le_iSup_of_le (Int.natCast_nonneg n) le_rfl))
+
 theorem finrank_dynkinPiece_neg [CharZero K] [FiniteDimensional K L] (i : ℤ) :
     finrank K (t.dynkinPiece K (-i)) = finrank K (t.dynkinPiece K i) := by
   rw [dynkinPiece_def, dynkinPiece_def, ad_eq_toEnd, Int.cast_neg]
   exact (TauCeti.finrank_eigenspace_toEnd_neg (M := L) t (i : K)).symm
+
 theorem finrank_ker_ad_e_eq_add [CharZero K] [FiniteDimensional K L] :
     finrank K (LinearMap.ker (ad K L e)) =
       finrank K (t.dynkinPiece K 0) + finrank K (t.dynkinPiece K 1) := by
@@ -241,6 +258,7 @@ private lemma exists_bound_dynkinPiece_eq_bot [CharZero K] [FiniteDimensional K 
   have := hN (Module.End.hasEigenvalue_iff.mpr fun hb ↦ hne <| Submodule.finrank_eq_zero.mp
     ((t.finrank_dynkinPiece_neg K i).symm.trans (by rw [t.dynkinPiece_def, hb, finrank_bot])))
   rcases abs_cases i with _ | _ <;> omega
+
 private lemma finrank_iSup_finset_dynkinPiece [CharZero K] [FiniteDimensional K L]
     (s : Finset ℤ) :
     finrank K (⨆ i : s, t.dynkinPiece K i.1 : Submodule K L) =
@@ -248,6 +266,7 @@ private lemma finrank_iSup_finset_dynkinPiece [CharZero K] [FiniteDimensional K 
   rw [TauCeti.finrank_iSup_eq_sum_finrank_of_iSupIndep (V := fun i : s ↦ t.dynkinPiece K i.1)
       ((t.isInternal_dynkinPiece K).submodule_iSupIndep.comp Subtype.coe_injective),
     Finset.univ_eq_attach, Finset.sum_attach s (fun i ↦ finrank K (t.dynkinPiece K i))]
+
 theorem finrank_eq_finrank_dynkinPiece_zero_add_two_mul_nilradical [CharZero K]
     [FiniteDimensional K L] : finrank K L =
       finrank K (t.dynkinPiece K 0) + 2 * finrank K (t.jacobsonMorozovNilradical K) := by
@@ -281,6 +300,7 @@ theorem finrank_eq_finrank_dynkinPiece_zero_add_two_mul_nilradical [CharZero K]
       ext i; simp; omega,
     Finset.sum_union (Finset.disjoint_left.mpr fun i h1 h2 ↦ by simp at h1 h2; omega),
     Finset.sum_insert (by simp), hneg, heq]; ring
+
 theorem finrank_range_ad_e_add_dynkinPiece_one [CharZero K] [FiniteDimensional K L] :
     finrank K (LinearMap.range (ad K L e)) + finrank K (t.dynkinPiece K 1) =
       2 * finrank K (t.jacobsonMorozovNilradical K) := by
@@ -288,6 +308,7 @@ theorem finrank_range_ad_e_add_dynkinPiece_one [CharZero K] [FiniteDimensional K
   have h2 := t.finrank_eq_finrank_dynkinPiece_zero_add_two_mul_nilradical K
   rw [← Int.cast_zero (R := K), ← Int.cast_one (R := K), ← t.dynkinPiece_def,
     ← t.dynkinPiece_def] at h1; omega
+
 theorem finrank_range_ad_e_eq [CharZero K] [FiniteDimensional K L] :
     finrank K (LinearMap.range (ad K L e)) =
       2 * finrank K (t.jacobsonMorozovNilradical K) - finrank K (t.dynkinPiece K 1) := by
@@ -319,8 +340,10 @@ variable {K : Type*} [Field K] [LieAlgebra K L]
 @[simp, grind =] theorem dynkinOneSymplecticForm_apply (x y : t.dynkinPiece K 1) :
     t.dynkinOneSymplecticForm K x y = killingForm K L f ⁅(x : L), (y : L)⁆ := by
   simp only [dynkinOneSymplecticForm, LinearMap.mk₂_apply]
+
 theorem isAlt_dynkinOneSymplecticForm : (t.dynkinOneSymplecticForm K).IsAlt := fun _ ↦ by
   simp [dynkinOneSymplecticForm_apply]
+
 theorem nondegenerate_dynkinOneSymplecticForm [CharZero K] [FiniteDimensional K L]
     [IsKilling K L] : (t.dynkinOneSymplecticForm K).Nondegenerate := by
   have hleft : (t.dynkinOneSymplecticForm K).SeparatingLeft := fun x hx ↦ by_contra fun hx0 ↦ by
@@ -345,9 +368,11 @@ theorem nondegenerate_dynkinOneSymplecticForm [CharZero K] [FiniteDimensional K 
   exact ⟨hleft, fun y hy ↦ hleft y fun x ↦ by
     have hxy := hy x; simp only [dynkinOneSymplecticForm_apply] at hxy ⊢
     rw [← lie_skew (y : L), map_neg, hxy, neg_zero]⟩
+
 theorem even_finrank_dynkinPiece_one [CharZero K] [FiniteDimensional K L] [IsKilling K L] :
     Even (finrank K (t.dynkinPiece K 1)) :=
   (t.isAlt_dynkinOneSymplecticForm (K := K)).even_finrank t.nondegenerate_dynkinOneSymplecticForm
+
 include t in
 theorem even_finrank_range_ad_e [CharZero K] [FiniteDimensional K L] [IsKilling K L] :
     Even (finrank K (LinearMap.range (ad K L e))) := by
@@ -358,10 +383,13 @@ end ImplicitK1
 
 /-- An `sl₂` triple `(h, e, f)` is *even* if `ad h` has no eigenvalue `1` (`𝔤(1) = 0`). -/
 def IsEven (_t : IsSl2Triple h e f) : Prop := ∀ x : L, ⁅h, x⁆ = x → x = 0
+
 @[simp, grind =] theorem isEven_iff : t.IsEven ↔ ∀ x : L, ⁅h, x⁆ = x → x = 0 := Iff.rfl
+
 @[simp, grind =] theorem dynkinPiece_one_eq_bot_iff (K : Type*) [Field K] [LieAlgebra K L] :
     t.dynkinPiece K 1 = ⊥ ↔ t.IsEven := by
   simp only [Submodule.eq_bot_iff, mem_dynkinPiece_iff, Int.cast_one, one_smul, isEven_iff]
+
 theorem isEven_iff_dynkinPiece_one_eq_bot (K : Type*) [Field K] [LieAlgebra K L] :
     t.IsEven ↔ t.dynkinPiece K 1 = ⊥ := (t.dynkinPiece_one_eq_bot_iff K).symm
 
@@ -384,6 +412,7 @@ theorem isEven_iff_forall_odd [CharZero K] [FiniteDimensional K L] :
     have hf := t.finrank_dynkinPiece_neg K (2 * k + 1)
     rw [show -(2 * k + 1) = 2 * (m : ℤ) + 1 by omega, hodd_nat m, finrank_bot] at hf
     exact Submodule.finrank_eq_zero.mp hf.symm
+
 theorem finrank_range_ad_e_eq_two_mul_nilradical_of_isEven [CharZero K] [FiniteDimensional K L]
     (heven : t.IsEven) :
     finrank K (LinearMap.range (ad K L e)) = 2 * finrank K (t.jacobsonMorozovNilradical K) := by
@@ -405,10 +434,12 @@ def tripleCentralizer (_t : IsSl2Triple h e f) (K : Type*) [Field K] [LieAlgebra
     exact ⟨⟨by rw [leibniz_lie, hx.1.1, hy.1.1, lie_zero, zero_lie, add_zero],
       by rw [leibniz_lie, hx.1.2, hy.1.2, lie_zero, zero_lie, add_zero]⟩,
       by rw [leibniz_lie, hx.2, hy.2, lie_zero, zero_lie, add_zero]⟩
+
 theorem tripleCentralizer_toSubmodule (K : Type*) [Field K] [LieAlgebra K L] :
     (t.tripleCentralizer K : Submodule K L) =
       LinearMap.ker (ad K L h) ⊓ LinearMap.ker (ad K L e) ⊓ LinearMap.ker (ad K L f) := by
   rw [tripleCentralizer]
+
 @[simp, grind =] theorem mem_tripleCentralizer_iff {K : Type*} [Field K] [LieAlgebra K L]
     {x : L} : x ∈ t.tripleCentralizer K ↔ ⁅h, x⁆ = 0 ∧ ⁅e, x⁆ = 0 ∧ ⁅f, x⁆ = 0 := by
   simp only [← LieSubalgebra.mem_toSubmodule, tripleCentralizer_toSubmodule, Submodule.mem_inf,
@@ -424,6 +455,7 @@ theorem tripleCentralizer_eq_inf [CharZero K] [FiniteDimensional K L] :
   simpa [LinearMap.mem_ker, toEnd_apply_apply] using
     t.ker_toEnd_h_inf_ker_toEnd_e_le_ker_toEnd_f (K := K) (M := L)
       (by simpa [LinearMap.mem_ker, toEnd_apply_apply] using ⟨hh, he⟩)
+
 theorem finrank_dynkinPiece_zero_eq_two_iff [CharZero K] [FiniteDimensional K L] :
     finrank K (t.dynkinPiece K 0) = finrank K (t.dynkinPiece K 2) ↔
       t.tripleCentralizer K = ⊥ := by
@@ -451,6 +483,7 @@ def setCentralizer (R : Type*) {L : Type*} [CommRing R] [LieRing L] [LieAlgebra 
   add_mem' hx hy s hs := by rw [lie_add, hx s hs, hy s hs, add_zero]
   smul_mem' _ _ hx s hs := by rw [lie_smul, hx s hs, smul_zero]
   lie_mem' hx hy s hs := by rw [leibniz_lie, hx s hs, hy s hs, lie_zero, zero_lie, add_zero]
+
 @[simp, grind =] theorem mem_setCentralizer_iff {R L : Type*} [CommRing R] [LieRing L]
     [LieAlgebra R L] {S : Set L} {x : L} : x ∈ setCentralizer R S ↔ ∀ s ∈ S, ⁅s, x⁆ = 0 := Iff.rfl
 
@@ -459,6 +492,7 @@ def setCentralizer (R : Type*) {L : Type*} [CommRing R] [LieRing L] [LieAlgebra 
 def IsDistinguishedNilpotent (K L : Type*) [CommRing K] [LieRing L] [LieAlgebra K L] (e : L) :
     Prop :=
   IsNilpotent (ad K L e) ∧ ∀ s : L, ⁅e, s⁆ = 0 → (ad K L s).IsSemisimple → s ∈ center K L
+
 @[simp, grind =] theorem isDistinguishedNilpotent_def (K L : Type*) [CommRing K] [LieRing L]
     [LieAlgebra K L] (e : L) : IsDistinguishedNilpotent K L e ↔ IsNilpotent (ad K L e) ∧
       ∀ s : L, ⁅e, s⁆ = 0 → (ad K L s).IsSemisimple → s ∈ center K L := Iff.rfl
@@ -475,11 +509,13 @@ private lemma ad_injective_of_isKilling [IsKilling K L] : Function.Injective (ad
       ← IsKilling.ideal_eq_bot_of_isLieAbelian (center K L)]
     exact (LieModule.mem_maxTrivSubmodule K L L _).mpr fun y ↦ by
       simpa [sub_lie, ← lie_skew y, sub_eq_zero] using (LinearMap.congr_fun hab y).symm
+
 omit [CharZero K] in
 private lemma lie_eq_zero_of_ad_mem_adjoin_killing [IsKilling K L] {x y z : L}
     (hz : ad K L z ∈ Algebra.adjoin K {ad K L x}) (hxy : ⁅x, y⁆ = 0) : ⁅z, y⁆ = 0 :=
   @TauCeti.LieAlgebra.lie_eq_zero_of_ad_mem_adjoin K L _ _ _
     ⟨by simpa [← ad_eq_toEnd] using ad_injective_of_isKilling⟩ x y z hz hxy
+
 omit [CharZero K] [FiniteDimensional K L] in
 private lemma tmul_injective_of_field (A : Type*) [Field A] [Algebra K A] :
     Function.Injective (fun x : L ↦ (1 : A) ⊗ₜ[K] x) := by
@@ -488,6 +524,7 @@ private lemma tmul_injective_of_field (A : Type*) [Field A] [Algebra K A] :
   exact fun _ _ hxy ↦ by
     simpa [show π 1 = 1 by simpa using LinearMap.congr_fun hπ 1] using
       congrArg ((TensorProduct.lid K L).comp (TensorProduct.map π LinearMap.id)) hxy
+
 private lemma isSemisimple_baseChange {S : Module.End K L} (hS : S.IsSemisimple)
     (A : Type*) [Field A] [Algebra K A] : Module.End.IsSemisimple (R := A) (S.baseChange A) := by
   refine Module.End.isSemisimple_of_squarefree_aeval_eq_zero
@@ -496,6 +533,7 @@ private lemma isSemisimple_baseChange {S : Module.End K L} (hS : S.IsSemisimple)
   change Polynomial.aeval (Module.End.baseChangeHom K A L S)
     (Polynomial.map (algebraMap K A) (minpoly K S)) = 0
   rw [Polynomial.aeval_map_algebraMap, Polynomial.aeval_algHom_apply, minpoly.aeval, map_zero]
+
 private lemma exists_jordan_chevalley_ad [IsKilling K L] (x : L) :
     ∃ n s : L, ad K L n ∈ Algebra.adjoin K {ad K L x} ∧
       ad K L s ∈ Algebra.adjoin K {ad K L x} ∧ IsNilpotent (ad K L n) ∧
@@ -683,6 +721,7 @@ theorem isCompl_center_derivedSeries_centralizer [IsKilling K L] {S : Set L}
   @TauCeti.isCompl_center_derivedSeries K (setCentralizer K S) _ _ _ _ _
     (hasCentralRadical_of_nondegenerate_killingForm_restrict _
       (nondegenerate_killingForm_restrict_centralizer hS_ss hS_comm))
+
 theorem isKilling_derivedSeries_centralizer [IsKilling K L] {S : Set L}
     (hS_ss : ∀ s ∈ S, (ad K L s).IsSemisimple) (hS_comm : ∀ x ∈ S, ∀ y ∈ S, ⁅x, y⁆ = 0) :
     IsKilling K (derivedSeries K (setCentralizer K S) 1) :=
@@ -868,25 +907,30 @@ omit [CharZero K] in
 theorem h_mem_centralizer {S : LieSubalgebra K L} (hS : S ≤ t.tripleCentralizer K) :
     h ∈ LieAlgebra.setCentralizer K (S : Set L) :=
   fun _ hs ↦ by rw [← lie_skew, ((mem_tripleCentralizer_iff t).mp (hS hs)).1, neg_zero]
+
 omit [CharZero K] in
 theorem e_mem_centralizer {S : LieSubalgebra K L} (hS : S ≤ t.tripleCentralizer K) :
     e ∈ LieAlgebra.setCentralizer K (S : Set L) :=
   fun _ hs ↦ by rw [← lie_skew, ((mem_tripleCentralizer_iff t).mp (hS hs)).2.1, neg_zero]
+
 omit [CharZero K] in
 theorem f_mem_centralizer {S : LieSubalgebra K L} (hS : S ≤ t.tripleCentralizer K) :
     f ∈ LieAlgebra.setCentralizer K (S : Set L) :=
   fun _ hs ↦ by rw [← lie_skew, ((mem_tripleCentralizer_iff t).mp (hS hs)).2.2, neg_zero]
+
 omit [CharZero K] in
 theorem h_mem_derivedSeries_centralizer {S : LieSubalgebra K L} (hS : S ≤ t.tripleCentralizer K) :
     (⟨h, t.h_mem_centralizer hS⟩ : LieAlgebra.setCentralizer K (S : Set L)) ∈
       LieAlgebra.derivedSeries K (LieAlgebra.setCentralizer K (S : Set L)) 1 :=
   mem_derivedSeries_centralizer (t.e_mem_centralizer hS) (t.f_mem_centralizer hS)
     (t.h_mem_centralizer hS) 1 one_ne_zero (by simpa using t.lie_e_f)
+
 theorem e_mem_derivedSeries_centralizer {S : LieSubalgebra K L} (hS : S ≤ t.tripleCentralizer K) :
     (⟨e, t.e_mem_centralizer hS⟩ : LieAlgebra.setCentralizer K (S : Set L)) ∈
       LieAlgebra.derivedSeries K (LieAlgebra.setCentralizer K (S : Set L)) 1 :=
   mem_derivedSeries_centralizer (t.h_mem_centralizer hS) (t.e_mem_centralizer hS)
     (t.e_mem_centralizer hS) 2 two_ne_zero (by simpa [two_smul] using t.lie_h_e_nsmul)
+
 theorem f_mem_derivedSeries_centralizer {S : LieSubalgebra K L} (hS : S ≤ t.tripleCentralizer K) :
     (⟨f, t.f_mem_centralizer hS⟩ : LieAlgebra.setCentralizer K (S : Set L)) ∈
       LieAlgebra.derivedSeries K (LieAlgebra.setCentralizer K (S : Set L)) 1 :=
@@ -1032,14 +1076,17 @@ noncomputable def standardLeviSubalgebra (J : Set b.support) : LieSubalgebra K L
             TauCeti.rootSpace_le_rootSpaceSpan <| (RootPairing.mem_leviSet_iff P).mpr <|
               hγ ▸ Submodule.add_mem _ ((RootPairing.mem_leviSet_iff P).mp hα)
                 ((RootPairing.mem_leviSet_iff P).mp hβ)) hm hn))
+
 theorem standardLeviSubalgebra_toSubmodule (J : Set b.support) :
     (standardLeviSubalgebra H b J : Submodule K L) = (H : Submodule K L) ⊔
       (TauCeti.rootSpaceSpan H ((IsKilling.rootSystem H).leviSet (Subtype.val '' J)) :
         Submodule K L) := SetLike.ext fun _ ↦ Iff.rfl
+
 @[simp, grind =] theorem mem_standardLeviSubalgebra_iff (J : Set b.support) (x : L) :
     x ∈ standardLeviSubalgebra H b J ↔ x ∈ (H : Submodule K L) ⊔
       (TauCeti.rootSpaceSpan H ((IsKilling.rootSystem H).leviSet (Subtype.val '' J)) :
         Submodule K L) := Iff.rfl
+
 theorem le_standardLeviSubalgebra (J : Set b.support) : H ≤ standardLeviSubalgebra H b J :=
   fun _ hx ↦ Submodule.mem_sup_left hx
 
@@ -1060,11 +1107,13 @@ private lemma isSpecialClosedRootSet_posRoots_diff_leviSet (J : Set b.support) :
 /-- The nilradical `𝔲_J = ⨁_{α ∈ Φ⁺ \ Φ_J} L_α` of the standard parabolic subalgebra for `J`. -/
 noncomputable def standardParabolicNilradical (J : Set b.support) : LieSubalgebra K L :=
   TauCeti.rootSpaceSubalgebra H _ (isSpecialClosedRootSet_posRoots_diff_leviSet H b J)
+
 theorem standardParabolicNilradical_toSubmodule (J : Set b.support) :
     (standardParabolicNilradical H b J : Submodule K L) =
       (TauCeti.rootSpaceSpan H (TauCeti.posRoots (IsKilling.rootSystem H) b \
         (IsKilling.rootSystem H).leviSet (Subtype.val '' J)) : Submodule K L) :=
   TauCeti.rootSpaceSubalgebra_toSubmodule _
+
 @[simp, grind =] theorem mem_standardParabolicNilradical_iff (J : Set b.support) (x : L) :
     x ∈ standardParabolicNilradical H b J ↔
       x ∈ TauCeti.rootSpaceSpan H (TauCeti.posRoots (IsKilling.rootSystem H) b \
@@ -1115,10 +1164,12 @@ noncomputable def standardParabolicSubalgebra (J : Set b.support) : LieSubalgebr
             (lie_mem_standardParabolicNilradical_of_mem_standardLevi H b J hl₂ hu₁))
           ((standardParabolicNilradical H b J).lie_mem hu₁ hu₂)),
       by simp only [lie_add, add_lie]; abel⟩
+
 theorem standardParabolicSubalgebra_toSubmodule (J : Set b.support) :
     (standardParabolicSubalgebra H b J : Submodule K L) =
       (standardLeviSubalgebra H b J : Submodule K L) ⊔
         (standardParabolicNilradical H b J : Submodule K L) := SetLike.ext fun _ ↦ Iff.rfl
+
 theorem standardParabolicSubalgebra_eq_sup (J : Set b.support) :
     standardParabolicSubalgebra H b J =
       standardLeviSubalgebra H b J ⊔ standardParabolicNilradical H b J :=
@@ -1126,16 +1177,20 @@ theorem standardParabolicSubalgebra_eq_sup (J : Set b.support) :
     h ▸ add_mem (le_sup_left (a := standardLeviSubalgebra H b J) hu)
       (le_sup_right (a := standardLeviSubalgebra H b J) hv))
     (sup_le (fun _ hx ↦ Submodule.mem_sup_left hx) (fun _ hx ↦ Submodule.mem_sup_right hx))
+
 @[simp, grind =] theorem mem_standardParabolicSubalgebra_iff (J : Set b.support) (x : L) :
     x ∈ standardParabolicSubalgebra H b J ↔
       x ∈ standardLeviSubalgebra H b J ⊔ standardParabolicNilradical H b J := by
   rw [standardParabolicSubalgebra_eq_sup]
+
 theorem standardLeviSubalgebra_le_standardParabolicSubalgebra (J : Set b.support) :
     standardLeviSubalgebra H b J ≤ standardParabolicSubalgebra H b J :=
   fun _ hx ↦ Submodule.mem_sup_left hx
+
 theorem standardParabolicNilradical_le_standardParabolicSubalgebra (J : Set b.support) :
     standardParabolicNilradical H b J ≤ standardParabolicSubalgebra H b J :=
   fun _ hx ↦ Submodule.mem_sup_right hx
+
 theorem borelSubalgebra_le_standardParabolicSubalgebra (J : Set b.support) :
     TauCeti.borelSubalgebra H b ≤ standardParabolicSubalgebra H b J := by
   rw [TauCeti.borelSubalgebra_eq_sup]
@@ -1171,6 +1226,7 @@ private lemma exists_posRoot_apply_eq_natCast {β : H.root}
   rw [heval, Nat.cast_sum, ← Finset.sum_attach b.support]
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [Nat.cast_mul, b.natCast_weightedDynkinDiagram_apply ⟨h, hh⟩ j]
+
 private lemma eigenspace_ad_eq_iSup_genWeightSpace (μ : K) :
     (ad K L (h : L)).eigenspace μ =
       ⨆ (χ : Weight K H L) (_ : χ h = μ), (genWeightSpace L (χ : H → K) : Submodule K L) := by
@@ -1178,11 +1234,13 @@ private lemma eigenspace_ad_eq_iSup_genWeightSpace (μ : K) :
     (TauCeti.genWeightSpaceOf_eq_eigenspace (K := K) (L := L) (H := H) (M := L) μ h).symm
   rw [h1, LieModule.genWeightSpaceOf_eq_iSup_genWeightSpace]
   simp only [LieSubmodule.iSup_toSubmodule]
+
 private lemma mem_dynkinPiece_of_mem_genWeightSpace {t : IsSl2Triple (h : L) e f}
     {χ : H → K} {n : ℤ} (hχ : χ h = (n : K)) {x : L} (hx : x ∈ genWeightSpace L χ) :
     x ∈ t.dynkinPiece K n := by
   rw [TauCeti.genWeightSpace_eq_weightSpace (K := K) (L := L) (H := H) (M := L) χ] at hx
   rw [t.mem_dynkinPiece_iff, ← hχ]; exact (LieModule.mem_weightSpace _ _).mp hx h
+
 private lemma root_apply_eq_zero_iff_mem_leviSet (α : H.root) :
     (α : Weight K H L) h = 0 ↔ α ∈ (IsKilling.rootSystem H).leviSet
       (Subtype.val '' {i : b.support | b.weightedDynkinDiagram ⟨h, hh⟩ i = 0}) := by
@@ -1245,6 +1303,7 @@ theorem isEven_iff_weightedDynkinDiagram :
       exact absurd (Nat.cast_eq_zero.mp (show ((1 + m : ℕ) : K) = 0 by
         rw [Nat.cast_add, Nat.cast_one, add_eq_zero_iff_eq_neg.mpr (hχ.symm.trans hm)]))
         (by omega)
+
 include t in
 theorem jacobsonMorozovLevi_eq_standardLeviSubalgebra :
     t.jacobsonMorozovLevi K = LieAlgebra.standardLeviSubalgebra H b
@@ -1263,6 +1322,7 @@ theorem jacobsonMorozovLevi_eq_standardLeviSubalgebra :
   · rw [TauCeti.rootSpaceSpan_eq_iSup, LieSubmodule.iSup_toSubmodule]
     exact iSup_le fun α _ hx ↦ t.mem_dynkinPiece_of_mem_genWeightSpace (n := 0)
       (by simp [(root_apply_eq_zero_iff_mem_leviSet b hh α.1).mpr α.2]) hx
+
 include t in
 theorem jacobsonMorozovParabolic_eq_standardParabolicSubalgebra :
     t.jacobsonMorozovParabolic K = LieAlgebra.standardParabolicSubalgebra H b

@@ -494,10 +494,13 @@ instance : SMul ℝ (FalconerFraserSpace a b α) where
 
 @[simp] private lemma toContinuousMap_zero :
     (0 : FalconerFraserSpace a b α).toContinuousMap = 0 := rfl
+
 @[simp] private lemma toContinuousMap_add (f g : FalconerFraserSpace a b α) :
     (f + g).toContinuousMap = f.toContinuousMap + g.toContinuousMap := rfl
+
 @[simp] private lemma toContinuousMap_neg (f : FalconerFraserSpace a b α) :
     (-f).toContinuousMap = -f.toContinuousMap := rfl
+
 @[simp] private lemma toContinuousMap_smul (c : ℝ) (f : FalconerFraserSpace a b α) :
     (c • f).toContinuousMap = c • f.toContinuousMap := rfl
 

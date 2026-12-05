@@ -103,8 +103,10 @@ def toReal : SignValue → ℝ
 
 /-- Numerical evaluation of `SignValue.neg` is `-1`. -/
 @[simp, grind =] theorem toReal_neg : neg.toReal = -1 := by rfl
+
 /-- Numerical evaluation of `SignValue.zero` is `0`. -/
 @[simp, grind =] theorem toReal_zero : zero.toReal = 0 := by rfl
+
 /-- Numerical evaluation of `SignValue.pos` is `1`. -/
 @[simp, grind =] theorem toReal_pos : pos.toReal = 1 := by rfl
 

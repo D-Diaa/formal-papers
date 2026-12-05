@@ -364,10 +364,13 @@ instance instInhabited : Inhabited MLTerm := ⟨.zero⟩
 
 /-- Substitutes `s` for De Bruijn variable `0` in an `MLTerm`. -/
 @[expose] def subst0 (t s : MLTerm) : MLTerm := t.substAt 0 s
+
 /-- Definitional equation for `MLTerm.subst0`. -/
 theorem subst0_def (t s : MLTerm) : t.subst0 s = t.substAt 0 s := rfl
+
 /-- Simultaneous substitution of `x` for `var 1` and `u` for `var 0` in `t`. -/
 @[expose] def subst2 (t x u : MLTerm) : MLTerm := (t.substAt 1 x).subst0 u
+
 /-- Definitional equation for `MLTerm.subst2`. -/
 theorem subst2_def (t x u : MLTerm) : t.subst2 x u = (t.substAt 1 x).subst0 u := rfl
 
@@ -463,10 +466,13 @@ pre-type. -/
 
 /-- Substitutes `s` for De Bruijn variable `0` in an `MLType`. -/
 @[expose] def subst0 (A : MLType) (s : MLTerm) : MLType := A.substAt 0 s
+
 /-- Definitional equation for `MLType.subst0`. -/
 theorem subst0_def (A : MLType) (s : MLTerm) : A.subst0 s = A.substAt 0 s := rfl
+
 /-- Simultaneous substitution of `x` for `var 1` and `u` for `var 0` in `A`. -/
 @[expose] def subst2 (A : MLType) (x u : MLTerm) : MLType := (A.substAt 1 x).subst0 u
+
 /-- Definitional equation for `MLType.subst2`. -/
 theorem subst2_def (A : MLType) (x u : MLTerm) : A.subst2 x u = (A.substAt 1 x).subst0 u := rfl
 
@@ -476,10 +482,13 @@ end MLType
 
 /-- Non-dependent function type $P \to Q \coloneqq \Pi_{\_ : P}\; (Q \uparrow 1)$. -/
 @[expose] def nonDepPi (P Q : MLType) : MLType := .pi P (Q.shift 1 0)
+
 /-- Definitional equation for `nonDepPi`. -/
 theorem nonDepPi_def (P Q : MLType) : nonDepPi P Q = .pi P (Q.shift 1 0) := rfl
+
 /-- Non-dependent binary product type $P \times Q \coloneqq \Sigma_{\_ : P}\; (Q \uparrow 1)$. -/
 @[expose] def nonDepSigma (P Q : MLType) : MLType := .sigma P (Q.shift 1 0)
+
 /-- Definitional equation for `nonDepSigma`. -/
 theorem nonDepSigma_def (P Q : MLType) : nonDepSigma P Q = .sigma P (Q.shift 1 0) := rfl
 
@@ -488,6 +497,7 @@ $(\Pi_{x : A} \Pi_{y : B} C) \to \Pi_{g : \Pi_{x : A} B} \Pi_{x : A} C(x, g(x))$
 @[expose] def sCombType (A B C : MLType) : MLType :=
   nonDepPi (.pi A (.pi B C))
     (.pi (.pi A B) (.pi (A.shift 1 0) ((C.shift 1 2).subst0 (.app (.var 1) (.var 0)))))
+
 /-- Definitional equation for `sCombType`. -/
 theorem sCombType_def (A B C : MLType) :
     sCombType A B C = nonDepPi (.pi A (.pi B C))
@@ -1015,6 +1025,7 @@ namespace PaperLib.ConstructiveStrength
 /-- Object-level Kleene computation predicate type $\mathsf{Id}(\mathsf{N}, T_1(e, x, z), 0)$. -/
 @[expose] def kleeneTType (e x z : MLTerm) : MLType :=
   .idType .nat (.kleeneTBool e x z) .zero
+
 /-- Definitional equation for `kleeneTType`. -/
 theorem kleeneTType_def (e x z : MLTerm) :
     kleeneTType e x z = .idType .nat (.kleeneTBool e x z) .zero := rfl
@@ -1026,6 +1037,7 @@ $\Sigma_{e : \mathsf{N}}\; \Pi_{x : \mathsf{N}}\; \Sigma_{z : \mathsf{N}}\;
   .sigma .nat (.pi .nat (.sigma .nat
     (nonDepSigma (kleeneTType (.var 2) (.var 1) (.var 0))
       (.idType .nat (.primrecApp .snd (.var 0)) (.app (f.shift 3 0) (.var 1))))))
+
 /-- Definitional equation for `ctTypeFor`. -/
 theorem ctTypeFor_def (f : MLTerm) :
     ctTypeFor f = .sigma .nat (.pi .nat (.sigma .nat
@@ -1036,6 +1048,7 @@ theorem ctTypeFor_def (f : MLTerm) :
 \mathcal{U})$. -/
 @[expose] def axCovCType (s i : MLTerm) : MLType :=
   .pi (.el s) (nonDepPi (.el (.app (i.shift 1 0) (.var 0))) (nonDepPi (.el (s.shift 1 0)) .univ))
+
 /-- Definitional equation for `axCovCType`. -/
 theorem axCovCType_def (s i : MLTerm) :
     axCovCType s i = .pi (.el s)
@@ -1046,6 +1059,7 @@ for `indCovElim`. -/
 @[expose] def indCovQ1Type (s v : MLTerm) (P : MLType) : MLType :=
   .pi (.el s) (.pi (.el (.app (v.shift 1 0) (.var 0)))
     ((P.shift 2 2).subst2 (.var 1) (.indCovRf (.var 1) (.var 0))))
+
 /-- Definitional equation for `indCovQ1Type`. -/
 theorem indCovQ1Type_def (s v : MLTerm) (P : MLType) :
     indCovQ1Type s v P = .pi (.el s) (.pi (.el (.app (v.shift 1 0) (.var 0)))
@@ -1063,6 +1077,7 @@ theorem indCovQ1Type_def (s v : MLTerm) (P : MLType) :
   .pi (.el s) (.pi (.el (.app (i.shift 1 0) (.var 0)))
     (.pi kDom
       (nonDepPi ihDom ((P.shift 3 2).subst2 (.var 2) (.indCovTr (.var 2) (.var 1) (.var 0))))))
+
 /-- Definitional equation for `indCovQ2Type`. -/
 theorem indCovQ2Type_def (s i c v : MLTerm) (P : MLType) :
     indCovQ2Type s i c v P =
@@ -1082,6 +1097,7 @@ theorem indCovQ2Type_def (s i c v : MLTerm) (P : MLType) :
   .sigma (.el s) (nonDepSigma
     (.el (.app (.app (.app (c.shift 1 0) (a.shift 1 0)) (j.shift 1 0)) (.var 0)))
     (.el (.codeCoindPos (s.shift 1 0) (i.shift 1 0) (c.shift 1 0) (v.shift 1 0) (.var 0))))
+
 /-- Definitional equation for `coindAx2Type`. -/
 theorem coindAx2Type_def (s i c v a j : MLTerm) :
     coindAx2Type s i c v a j = .sigma (.el s) (nonDepSigma
@@ -1094,6 +1110,7 @@ theorem coindAx2Type_def (s i c v a j : MLTerm) :
   .pi (.el s) (.pi P (.pi (.el (.app (i.shift 2 0) (.var 1)))
     (.sigma (.el (s.shift 3 0)) (nonDepSigma
       (.el (.app (.app (.app (c.shift 4 0) (.var 3)) (.var 1)) (.var 0))) (P.shift 3 1)))))
+
 /-- Definitional equation for `coindQ2Type`. -/
 theorem coindQ2Type_def (s i c : MLTerm) (P : MLType) :
     coindQ2Type s i c P = .pi (.el s) (.pi P (.pi (.el (.app (i.shift 2 0) (.var 1)))
@@ -1107,6 +1124,7 @@ theorem coindQ2Type_def (s i c : MLTerm) (P : MLType) :
       (nonDepPi (.pi (.el (.app (b.shift 2 0) (.var 1)))
           ((C.shift 3 1).subst0 (.app (.var 1) (.var 0))))
         ((C.shift 2 1).subst0 (.wSup (.var 1) (.var 0)))))
+
 /-- Definitional equation for `wElimStepType`. -/
 theorem wElimStepType_def (a b : MLTerm) (C : MLType) :
     wElimStepType a b C = .pi (.el a)
@@ -1121,6 +1139,7 @@ theorem wElimStepType_def (a b : MLTerm) (C : MLType) :
   .pi .univ (.pi (nonDepPi (.el (.var 0)) .iterSet)
     (nonDepPi (.pi (.el (.var 1)) ((C.shift 3 1).subst0 (.app (.var 1) (.var 0))))
       ((C.shift 2 1).subst0 (.supV (.var 1) (.var 0)))))
+
 /-- Definitional equation for `elimVStepType`. -/
 theorem elimVStepType_def (C : MLType) :
     elimVStepType C = .pi .univ (.pi (nonDepPi (.el (.var 0)) .iterSet)

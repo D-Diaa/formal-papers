@@ -113,6 +113,7 @@ namespace ClassicalGroups.TemperedBesselConvergence.HarishChandraXi
 
 /-- Rank-$1$ Archimedean Iwasawa radial base (`\label{def:hc-xi-arch-integral}`). -/
 noncomputable def archIwasawaBase (t θ : ℝ) : ℝ := Real.cosh t + Real.sinh t * Real.cos θ
+
 /-- Definitional unfolding of `archIwasawaBase`. -/
 theorem archIwasawaBase_def (t θ : ℝ) :
     archIwasawaBase t θ = Real.cosh t + Real.sinh t * Real.cos θ := rfl
@@ -134,10 +135,12 @@ theorem archIwasawaBase_eq_exp_combination (t θ : ℝ) :
 /-- At $t = 0$, the Iwasawa radial base is identically $1$. -/
 @[simp] theorem archIwasawaBase_zero_left (θ : ℝ) : archIwasawaBase 0 θ = 1 := by
   simp [archIwasawaBase]
+
 /-- At $\theta = 0$, the Iwasawa radial base evaluates to $e^t$. -/
 @[simp] theorem archIwasawaBase_zero_right (t : ℝ) : archIwasawaBase t 0 = Real.exp t := by
   rw [archIwasawaBase_eq_exp_combination]
   simp
+
 /-- Reflecting $\theta \mapsto \pi - \theta$ intertwines `archIwasawaBase` with $t \mapsto -t$. -/
 theorem archIwasawaBase_pi_sub (t θ : ℝ) :
     archIwasawaBase t (Real.pi - θ) = archIwasawaBase (-t) θ := by
@@ -171,6 +174,7 @@ theorem archIwasawaBase_le_exp_abs (t θ : ℝ) : archIwasawaBase t θ ≤ Real.
 /-- Strict positivity of `archIwasawaBase` (`\label{lem:hc-xi-arch-kernel-sandwich}`). -/
 theorem archIwasawaBase_pos (t θ : ℝ) : 0 < archIwasawaBase t θ :=
   lt_of_lt_of_le (Real.exp_pos (-|t|)) (exp_neg_abs_le_archIwasawaBase t θ)
+
 /-- Joint continuity of `(t, θ) ↦ archIwasawaBase t θ` on `ℝ × ℝ`. -/
 theorem continuous_archIwasawaBase : Continuous (fun p : ℝ × ℝ => archIwasawaBase p.1 p.2) := by
   change Continuous (fun p : ℝ × ℝ => Real.cosh p.1 + Real.sinh p.1 * Real.cos p.2)
@@ -180,9 +184,11 @@ theorem continuous_archIwasawaBase : Continuous (fun p : ℝ × ℝ => archIwasa
 /-- Rank-$1$ Archimedean Iwasawa spherical kernel (`\label{def:hc-xi-arch-integral}`). -/
 noncomputable def archXiKernel (t θ : ℝ) : ℝ :=
   (Real.cosh t + Real.sinh t * Real.cos θ) ^ (-(1 / 2 : ℝ))
+
 /-- Definitional unfolding of `archXiKernel`. -/
 theorem archXiKernel_def (t θ : ℝ) :
     archXiKernel t θ = (Real.cosh t + Real.sinh t * Real.cos θ) ^ (-(1 / 2 : ℝ)) := rfl
+
 /-- Strict positivity of `archXiKernel t θ` on `ℝ × ℝ`. -/
 theorem archXiKernel_pos (t θ : ℝ) : 0 < archXiKernel t θ :=
   Real.rpow_pos_of_pos (archIwasawaBase_pos t θ) (-(1 / 2 : ℝ))
@@ -199,11 +205,13 @@ theorem archXiKernel_sq (t θ : ℝ) : archXiKernel t θ ^ 2 = (archIwasawaBase 
 @[simp] theorem archXiKernel_zero_left (θ : ℝ) : archXiKernel 0 θ = 1 := by
   change (archIwasawaBase 0 θ) ^ (-(1 / 2 : ℝ)) = 1
   rw [archIwasawaBase_zero_left, Real.one_rpow]
+
 /-- At $\theta = 0$, the spherical kernel evaluates to $\exp(-t / 2)$. -/
 @[simp] theorem archXiKernel_zero_right (t : ℝ) : archXiKernel t 0 = Real.exp (-t / 2) := by
   change (archIwasawaBase t 0) ^ (-(1 / 2 : ℝ)) = Real.exp (-t / 2)
   rw [archIwasawaBase_zero_right, ← Real.exp_mul]
   ring_nf
+
 /-- Reflection identity `archXiKernel t (π - θ) = archXiKernel (-t) θ`. -/
 theorem archXiKernel_pi_sub (t θ : ℝ) : archXiKernel t (Real.pi - θ) = archXiKernel (-t) θ :=
   congrArg (fun x : ℝ => x ^ (-(1 / 2 : ℝ))) (archIwasawaBase_pi_sub t θ)
@@ -255,14 +263,17 @@ noncomputable def archRankOneXi (t : ℝ) : ℝ :=
 /-- Definitional unfolding of `archRankOneXi` in terms of `archXiKernel`. -/
 theorem archRankOneXi_def (t : ℝ) :
     archRankOneXi t = (1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi, archXiKernel t θ := rfl
+
 /-- Continuity of `archRankOneXi : ℝ → ℝ` (`\label{lem:hc-xi-arch-kernel-sandwich}`). -/
 theorem continuous_archRankOneXi : Continuous archRankOneXi :=
   continuous_const.mul (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
     continuous_archXiKernel continuous_const)
+
 /-- Normalization `archRankOneXi 0 = 1` (`\label{thm:hc-xi-arch-decay}`). -/
 @[simp] theorem archRankOneXi_zero : archRankOneXi 0 = 1 := by
   rw [archRankOneXi_def]
   simp [ne_of_gt Real.pi_pos]
+
 /-- Weyl evenness `archRankOneXi (-t) = archRankOneXi t` (`\label{thm:hc-xi-arch-decay}`). -/
 @[simp] theorem archRankOneXi_neg (t : ℝ) : archRankOneXi (-t) = archRankOneXi t := by
   rw [archRankOneXi_def, archRankOneXi_def]
@@ -272,11 +283,13 @@ theorem continuous_archRankOneXi : Continuous archRankOneXi :=
     intervalIntegral.integral_congr (fun θ _ => (archXiKernel_pi_sub t θ).symm)
   rw [hsub, intervalIntegral.integral_comp_sub_left (archXiKernel t) Real.pi]
   simp
+
 /-- Invariance of `archRankOneXi` under taking absolute value. -/
 @[simp] theorem archRankOneXi_abs (t : ℝ) : archRankOneXi |t| = archRankOneXi t := by
   rcases le_total 0 t with ht | ht
   · rw [abs_of_nonneg ht]
   · rw [abs_of_nonpos ht, archRankOneXi_neg]
+
 /-- Exponential lower bound on `archRankOneXi` (`\label{thm:hc-xi-arch-decay}`). -/
 theorem exp_neg_abs_div_two_le_archRankOneXi (t : ℝ) :
     Real.exp (-|t| / 2) ≤ archRankOneXi t := by
@@ -291,6 +304,7 @@ theorem exp_neg_abs_div_two_le_archRankOneXi (t : ℝ) :
       Real.exp (-|t| / 2) := by simp [ne_of_gt hpi]
   rw [← hconst]
   exact mul_le_mul_of_nonneg_left hmono (by positivity)
+
 /-- Strict positivity $0 < \Xi_{\mathbb{R}}(t)$ for all $t \in \mathbb{R}$. -/
 theorem archRankOneXi_pos (t : ℝ) : 0 < archRankOneXi t :=
   lt_of_lt_of_le (Real.exp_pos (-|t| / 2)) (exp_neg_abs_div_two_le_archRankOneXi t)
@@ -611,12 +625,15 @@ theorem padicRankOneXi_zero (q : ℝ) (hq : 1 < q) : padicRankOneXi q 0 = 1 := b
   have hq1 : q + 1 ≠ 0 := by linarith
   rw [padicRankOneXi_def]
   simp [hq1]
+
 /-- Weyl-inversion symmetry (`\label{thm:hc-xi-padic-rank-one-bounds}`). -/
 @[simp] theorem padicRankOneXi_neg (q : ℝ) (n : ℤ) :
     padicRankOneXi q (-n) = padicRankOneXi q n := by simp [padicRankOneXi]
+
 /-- Absolute-value invariance `padicRankOneXi q |n| = padicRankOneXi q n`. -/
 @[simp] theorem padicRankOneXi_abs (q : ℝ) (n : ℤ) :
     padicRankOneXi q |n| = padicRankOneXi q n := by simp [padicRankOneXi]
+
 /-- Strict positivity $0 < \Xi_q(n)$ for $q > 1$ (`\label{thm:hc-xi-padic-rank-one-bounds}`). -/
 theorem padicRankOneXi_pos (q : ℝ) (hq : 1 < q) (n : ℤ) : 0 < padicRankOneXi q n := by
   rw [padicRankOneXi_def]
@@ -667,6 +684,7 @@ theorem padicRankOneXi_nat_succ_lt (q : ℝ) (hq : 1 < q) (k : ℕ) :
 theorem padicRankOneXi_antitone_nat (q : ℝ) (hq : 1 < q) :
     Antitone (fun k : ℕ => padicRankOneXi q (k : ℤ)) :=
   (strictAnti_nat_of_succ_lt (padicRankOneXi_nat_succ_lt q hq)).antitone
+
 /-- Monotonicity with respect to integer absolute value. -/
 theorem padicRankOneXi_le_of_abs_le (q : ℝ) (hq : 1 < q) (m n : ℤ) (hmn : |m| ≤ |n|) :
     padicRankOneXi q n ≤ padicRankOneXi q m := by
@@ -675,10 +693,12 @@ theorem padicRankOneXi_le_of_abs_le (q : ℝ) (hq : 1 < q) (m n : ℤ) (hmn : |m
   have hn : ((|n|.natAbs : ℕ) : ℤ) = |n| := Int.natAbs_of_nonneg (abs_nonneg n)
   rw [← hm, ← hn]
   exact padicRankOneXi_antitone_nat q hq (by omega)
+
 /-- Uniform upper bound $\Xi_q(n) \le 1$ for $q > 1$ (`\label{thm:hc-xi-padic-rank-one-bounds}`). -/
 theorem padicRankOneXi_le_one (q : ℝ) (hq : 1 < q) (n : ℤ) : padicRankOneXi q n ≤ 1 := by
   rw [← padicRankOneXi_zero q hq]
   exact padicRankOneXi_le_of_abs_le q hq 0 n (by simp)
+
 /-- Strict inequality $\Xi_q(n) < 1$ whenever $q > 1$ and $n \ne 0$. -/
 theorem padicRankOneXi_lt_one_of_ne_zero (q : ℝ) (hq : 1 < q) (n : ℤ) (hn : n ≠ 0) :
     padicRankOneXi q n < 1 := by
@@ -689,12 +709,14 @@ theorem padicRankOneXi_lt_one_of_ne_zero (q : ℝ) (hq : 1 < q) (n : ℤ) (hn : 
   rw [← hcast, hk]
   exact lt_of_le_of_lt (padicRankOneXi_antitone_nat q hq (by omega : 1 ≤ k + 1))
     (padicRankOneXi_nat_succ_lt q hq 0)
+
 /-- Characterization $\Xi_q(n) = 1 \iff n = 0$ (`\label{thm:hc-xi-padic-rank-one-bounds}`). -/
 theorem padicRankOneXi_eq_one_iff (q : ℝ) (hq : 1 < q) (n : ℤ) :
     padicRankOneXi q n = 1 ↔ n = 0 := by
   refine ⟨fun h => ?_, fun hn => hn ▸ padicRankOneXi_zero q hq⟩
   by_contra hn
   exact ne_of_lt (padicRankOneXi_lt_one_of_ne_zero q hq n hn) h
+
 /-- Lower bound on `padicRankOneXi` (`\label{thm:hc-xi-padic-rank-one-bounds}`). -/
 theorem rpow_neg_abs_div_two_le_padicRankOneXi (q : ℝ) (hq : 1 < q) (n : ℤ) :
     q ^ (-(|n| : ℝ) / 2) ≤ padicRankOneXi q n := by
@@ -704,6 +726,7 @@ theorem rpow_neg_abs_div_two_le_padicRankOneXi (q : ℝ) (hq : 1 < q) (n : ℤ) 
   have hprod_nonneg : 0 ≤ ((q - 1) / (q + 1)) * (|n| : ℝ) :=
     mul_nonneg (div_nonneg (by linarith) (by linarith)) (by positivity)
   exact le_mul_of_one_le_right hpow_nonneg (by linarith)
+
 /-- Harish-Chandra upper bound $\Xi_q(n) \le (1 + \lvert n\rvert) q^{-\lvert n\rvert / 2}$
 (`\label{thm:hc-xi-padic-rank-one-bounds}`). -/
 theorem padicRankOneXi_le_one_add_abs_mul_rpow (q : ℝ) (hq : 1 < q) (n : ℤ) :
@@ -715,6 +738,7 @@ theorem padicRankOneXi_le_one_add_abs_mul_rpow (q : ℝ) (hq : 1 < q) (n : ℤ) 
   have hmul_le : ((q - 1) / (q + 1)) * (|n| : ℝ) ≤ 1 * (|n| : ℝ) :=
     mul_le_mul_of_nonneg_right hslope_le_one (by positivity)
   exact mul_le_mul_of_nonneg_right (by linarith) hpow_nonneg
+
 /-- Two-sided decay bounds for `padicRankOneXi` (`\label{thm:hc-xi-padic-rank-one-bounds}`). -/
 theorem padicRankOneXi_two_sided_bounds (q : ℝ) (hq : 1 < q) (n : ℤ) :
     q ^ (-(|n| : ℝ) / 2) ≤ padicRankOneXi q n ∧
@@ -724,6 +748,7 @@ theorem padicRankOneXi_two_sided_bounds (q : ℝ) (hq : 1 < q) (n : ℤ) :
 
 /-- Evaluation $\Xi_2(0) = 1$ at $q = 2$ (`\label{prop:hc-xi-padic-evaluations}`). -/
 theorem padicRankOneXi_two_zero : padicRankOneXi 2 0 = 1 := padicRankOneXi_zero 2 (by norm_num)
+
 /-- Exact rational evaluation $\Xi_2(2) = 5 / 6$ (`\label{prop:hc-xi-padic-evaluations}`). -/
 theorem padicRankOneXi_two_two : padicRankOneXi 2 2 = 5 / 6 := by
   rw [padicRankOneXi_def]
@@ -731,8 +756,10 @@ theorem padicRankOneXi_two_two : padicRankOneXi 2 2 = 5 / 6 := by
   have hexp : -(2 : ℝ) / 2 = -1 := by norm_num
   rw [habs, hexp, Real.rpow_neg_one]
   norm_num
+
 /-- Evaluation $\Xi_3(0) = 1$ at $q = 3$ (`\label{prop:hc-xi-padic-evaluations}`). -/
 theorem padicRankOneXi_three_zero : padicRankOneXi 3 0 = 1 := padicRankOneXi_zero 3 (by norm_num)
+
 /-- Exact rational evaluation $\Xi_3(2) = 2 / 3$ (`\label{prop:hc-xi-padic-evaluations}`). -/
 theorem padicRankOneXi_three_two : padicRankOneXi 3 2 = 2 / 3 := by
   rw [padicRankOneXi_def]
@@ -740,6 +767,7 @@ theorem padicRankOneXi_three_two : padicRankOneXi 3 2 = 2 / 3 := by
   have hexp : -(2 : ℝ) / 2 = -1 := by norm_num
   rw [habs, hexp, Real.rpow_neg_one]
   norm_num
+
 /-- Exact rational evaluation $\Xi_3(4) = 1 / 3$ (`\label{prop:hc-xi-padic-evaluations}`). -/
 theorem padicRankOneXi_three_four : padicRankOneXi 3 4 = 1 / 3 := by
   rw [padicRankOneXi_def]
@@ -836,9 +864,11 @@ theorem multirankPadicXi_eq_rpow_mul_prod {r : ℕ} (q : ℝ) (hq : 0 < q)
 /-- Normalization `multirankPadicXi q ρ 0 = 1` (`\label{thm:hc-xi-multirank-bounds}`). -/
 @[simp] theorem multirankPadicXi_zero {r : ℕ} (q : ℝ) (ρ : Fin r → ℝ) :
     multirankPadicXi q ρ 0 = 1 := by simp [multirankPadicXi]
+
 /-- Cartan-inversion symmetry (`\label{thm:hc-xi-multirank-bounds}`). -/
 @[simp] theorem multirankPadicXi_neg {r : ℕ} (q : ℝ) (ρ : Fin r → ℝ) (μ : Fin r → ℤ) :
     multirankPadicXi q ρ (-μ) = multirankPadicXi q ρ μ := by simp [multirankPadicXi]
+
 /-- Strict positivity of `multirankPadicXi` for $q > 1$ (`\label{thm:hc-xi-multirank-bounds}`). -/
 theorem multirankPadicXi_pos {r : ℕ} (q : ℝ) (hq : 1 < q)
     (ρ : Fin r → ℝ) (μ : Fin r → ℤ) : 0 < multirankPadicXi q ρ μ := by
@@ -847,12 +877,14 @@ theorem multirankPadicXi_pos {r : ℕ} (q : ℝ) (hq : 1 < q)
   have hm : 0 ≤ ((q - 1) / (q + 1)) * |(μ i : ℝ)| :=
     mul_nonneg (div_nonneg (by linarith) (by linarith)) (abs_nonneg _)
   exact mul_pos (Real.rpow_pos_of_pos (by linarith) _) (by linarith)
+
 /-- Rank-$1$ specialization at $r = 1, \rho = 1 / 2$ (`\label{thm:hc-xi-multirank-bounds}`). -/
 theorem multirankPadicXi_rank_one_eq_padicRankOneXi (q : ℝ) (hq : 1 < q) (n : ℤ) :
     multirankPadicXi (r := 1) q (fun _ => 1 / 2) (fun _ => n) = padicRankOneXi q n := by
   rw [multirankPadicXi_def, Fin.prod_univ_one, padicRankOneXi_eq_one_add q (by linarith) n]
   congr 2
   ring
+
 /-- Exponential lower bound for `multirankPadicXi` (`\label{thm:hc-xi-multirank-bounds}`). -/
 theorem rpow_neg_sum_le_multirankPadicXi {r : ℕ} (q : ℝ) (hq : 1 < q)
     (ρ : Fin r → ℝ) (μ : Fin r → ℤ) :
@@ -906,6 +938,7 @@ theorem multirankPadicXi_le_pow_one_add_sum_mul_rpow {r : ℕ} (q : ℝ) (hq : 1
               linarith
       _ = (1 + ∑ j : Fin r, |(μ j : ℝ)|) ^ r := by simp
   exact mul_le_mul_of_nonneg_right hprod_le_pow (le_of_lt (Real.rpow_pos_of_pos (by linarith) _))
+
 /-- Two-sided product bounds for `multirankPadicXi` (`\label{thm:hc-xi-multirank-bounds}`). -/
 theorem multirankPadicXi_two_sided_bounds {r : ℕ} (q : ℝ) (hq : 1 < q)
     (ρ : Fin r → ℝ) (μ : Fin r → ℤ) :
@@ -913,6 +946,7 @@ theorem multirankPadicXi_two_sided_bounds {r : ℕ} (q : ℝ) (hq : 1 < q)
       multirankPadicXi q ρ μ ≤ (∏ i, (1 + |(μ i : ℝ)|)) * q ^ (- ∑ i, ρ i * |(μ i : ℝ)|) :=
   ⟨rpow_neg_sum_le_multirankPadicXi q hq ρ μ,
     multirankPadicXi_le_prod_one_add_mul_rpow q hq ρ μ⟩
+
 /-- Submultiplicativity $1 + s \lvert a + b\rvert \le (1 + s\lvert a\rvert)(1 + s\lvert b\rvert)$
 for $s \ge 0$. -/
 private lemma one_add_slope_abs_add_le_mul (s : ℝ) (hs : 0 ≤ s) (a b : ℤ) :
@@ -921,6 +955,7 @@ private lemma one_add_slope_abs_add_le_mul (s : ℝ) (hs : 0 ≤ s) (a b : ℤ) 
     rw [Int.cast_add]
     exact mul_le_mul_of_nonneg_left (abs_add_le (a : ℝ) (b : ℝ)) hs
   nlinarith [mul_nonneg (sq_nonneg s) (mul_nonneg (abs_nonneg (a : ℝ)) (abs_nonneg (b : ℝ)))]
+
 /-- Submultiplicativity of `multirankPadicXi` on the dominant non-negative cone
 (`\label{thm:hc-xi-multirank-bounds}`). -/
 theorem multirankPadicXi_add_le_mul_of_nonneg {r : ℕ} (q : ℝ) (hq : 1 < q)
@@ -1033,16 +1068,20 @@ noncomputable def padicRankOneXiEnvelope (q : ℝ) (hq : 1 < q) :
 /-- Normalized Macdonald Cartan double-coset shell volume $V_q(n) = \mathrm{vol}(K a_n K)$ in
 $\mathrm{PGL}_2(F)$ (`\label{def:hc-xi-cartan-shell-vol}`). -/
 def padicCartanShellVol (q : ℝ) (n : ℕ) : ℝ := if n = 0 then 1 else q ^ (n - 1) * (q + 1)
+
 /-- At $n = 0$, the Cartan shell volume is $V_q(0) = 1$. -/
 @[simp] theorem padicCartanShellVol_zero (q : ℝ) : padicCartanShellVol q 0 = 1 := rfl
+
 /-- On positive Cartan shells $n + 1$, $V_q(n + 1) = q^n (q + 1)$. -/
 @[simp] theorem padicCartanShellVol_succ (q : ℝ) (n : ℕ) :
     padicCartanShellVol q (n + 1) = q ^ n * (q + 1) := by simp [padicCartanShellVol]
+
 /-- Strict positivity $0 < V_q(n)$ for $q > 0$. -/
 theorem padicCartanShellVol_pos (q : ℝ) (hq : 0 < q) (n : ℕ) : 0 < padicCartanShellVol q n := by
   cases n with
   | zero => simp
   | succ k => exact mul_pos (pow_pos hq k) (by linarith)
+
 /-- Uniform geometric upper bound $V_q(n) \le \frac{q + 1}{q} q^n$ for $q > 0$. -/
 theorem padicCartanShellVol_le_const_mul_pow (q : ℝ) (hq : 0 < q) (n : ℕ) :
     padicCartanShellVol q n ≤ ((q + 1) / q) * q ^ n := by
@@ -1055,12 +1094,15 @@ theorem padicCartanShellVol_le_const_mul_pow (q : ℝ) (hq : 0 < q) (n : ℕ) :
       rw [pow_succ']
       field_simp [ne_of_gt hq]
     rw [padicCartanShellVol_succ, heq]
+
 /-- Cumulative Bruhat-Tits ball volume (`\label{def:hc-xi-cartan-shell-vol}`). -/
 def padicCartanBallVol (q : ℝ) (N : ℕ) : ℝ :=
   ∑ n ∈ Finset.range (N + 1), padicCartanShellVol q n
+
 /-- At radius $N = 0$, the Cartan ball volume is $1$. -/
 @[simp] theorem padicCartanBallVol_zero (q : ℝ) : padicCartanBallVol q 0 = 1 := by
   simp [padicCartanBallVol]
+
 /-- Telescopic identity $(q - 1) \mathrm{Ball}_q(N) = q^{N + 1} + q^N - 2$
 (`\label{def:hc-xi-cartan-shell-vol}`). -/
 theorem padicCartanBallVol_mul_sub_one (q : ℝ) (N : ℕ) :
@@ -1075,11 +1117,13 @@ theorem padicCartanBallVol_mul_sub_one (q : ℝ) (N : ℕ) :
       Finset.sum_range_succ _ (k + 1)
     rw [hstep, mul_add, ih, padicCartanShellVol_succ]
     ring
+
 /-- Closed-form Bruhat-Tits ball volume (`\label{def:hc-xi-cartan-shell-vol}`). -/
 theorem padicCartanBallVol_closed_form (q : ℝ) (hq : q ≠ 1) (N : ℕ) :
     padicCartanBallVol q N = (q ^ (N + 1) + q ^ N - 2) / (q - 1) := by
   rw [eq_div_iff (sub_ne_zero.mpr hq), mul_comm]
   exact padicCartanBallVol_mul_sub_one q N
+
 /-- Strict positivity of `padicCartanBallVol` for $q > 0$. -/
 theorem padicCartanBallVol_pos (q : ℝ) (hq : 0 < q) (N : ℕ) : 0 < padicCartanBallVol q N := by
   rw [padicCartanBallVol, Finset.sum_range_succ']
@@ -1146,6 +1190,7 @@ theorem quadratic_lower_bound_padicCartanShellVol_mul_xi_sq (q : ℝ) (hq : 1 < 
       linarith
     have hsq := pow_le_pow_left₀ (mul_nonneg (by linarith) (by positivity)) hbase_le 2
     rwa [mul_pow] at hsq
+
 /-- Quadratic upper bound $V_q(n)\,\Xi_q(n)^2 \le \frac{q + 1}{q}(1 + n)^2$ for $q > 1$
 (`\label{thm:hc-xi-kunze-stein-sharpness}`). -/
 theorem quadratic_upper_bound_padicCartanShellVol_mul_xi_sq (q : ℝ) (hq : 1 < q) (n : ℕ) :
@@ -1169,6 +1214,7 @@ theorem quadratic_upper_bound_padicCartanShellVol_mul_xi_sq (q : ℝ) (hq : 1 < 
     _ = ((q + 1) / q) * (1 + (n : ℝ)) ^ 2 * (q ^ n * (q ^ n)⁻¹) := by ring
     _ = ((q + 1) / q) * (1 + (n : ℝ)) ^ 2 := by
           rw [mul_inv_cancel₀ (ne_of_gt (pow_pos hq_pos n)), mul_one]
+
 /-- Divergence to $+\infty$ of $\sum_{n = 0}^{N - 1} V_q(n)\,\Xi_q(n)^2$ as $N \to \infty$
 (`\label{thm:hc-xi-kunze-stein-sharpness}`). -/
 theorem tendsto_sum_padicCartanShellVol_mul_xi_sq_atTop (q : ℝ) (hq : 1 < q) :
@@ -1184,6 +1230,7 @@ theorem tendsto_sum_padicCartanShellVol_mul_xi_sq_atTop (q : ℝ) (hq : 1 < q) :
   have hquad := quadratic_lower_bound_padicCartanShellVol_mul_xi_sq q hq n
   have hone_le : 1 ≤ (1 + (n : ℝ)) ^ 2 := by nlinarith [Nat.cast_nonneg (α := ℝ) n]
   exact le_trans (by simpa using mul_le_mul_of_nonneg_left hone_le (le_of_lt hc_pos)) hquad
+
 /-- $L^2$-non-integrability of $\Xi_q$ against the Cartan Haar shell weights $V_q(n)$ for $q > 1$
 (`\label{thm:hc-xi-kunze-stein-sharpness}`). -/
 theorem not_summable_padicCartanShellVol_mul_xi_sq (q : ℝ) (hq : 1 < q) :
@@ -1192,6 +1239,7 @@ theorem not_summable_padicCartanShellVol_mul_xi_sq (q : ℝ) (hq : 1 < q) :
     fun n => mul_nonneg (le_of_lt (padicCartanShellVol_pos q (by linarith) n)) (sq_nonneg _)
   rw [not_summable_iff_tendsto_nat_atTop_of_nonneg hnn]
   exact tendsto_sum_padicCartanShellVol_mul_xi_sq_atTop q hq
+
 /-- Elementary Bernoulli inequality $1 + n \delta \le (1 + \delta)^n$ for $\delta \ge 0$. -/
 private lemma bernoulli_nonneg_nat (δ : ℝ) (hδ : 0 ≤ δ) (n : ℕ) :
     1 + (n : ℝ) * δ ≤ (1 + δ) ^ n := by
@@ -1202,6 +1250,7 @@ private lemma bernoulli_nonneg_nat (δ : ℝ) (hδ : 0 ≤ δ) (n : ℕ) :
     have hkδ : 0 ≤ (k : ℝ) * δ ^ 2 := mul_nonneg (Nat.cast_nonneg k) (sq_nonneg δ)
     have hmul := mul_le_mul_of_nonneg_right ih (by linarith : 0 ≤ 1 + δ)
     linarith
+
 /-- Natural-exponent polynomial-geometric summability for $m \in \mathbb{N}$ and $0 \le r < 1$. -/
 private lemma summable_one_add_pow_mul_geometric_nat (m : ℕ) :
     ∀ r : ℝ, 0 ≤ r → r < 1 → Summable (fun n : ℕ => (1 + (n : ℝ)) ^ m * r ^ n) := by

@@ -48,13 +48,16 @@ def bipartiteEdgeListGraph (n m : ℕ) (edges : List (Fin n × Fin m)) :
     | .inl u, .inr v => (u, v) ∈ edges | .inr v, .inl u => (u, v) ∈ edges | _, _ => False
   symm := ⟨by intro x y h; rcases x with u | v <;> rcases y with u' | v' <;> exact h⟩
   loopless := ⟨by intro x h; rcases x with u | v <;> exact h⟩
+
 theorem bipartiteEdgeListGraph_def (n m : ℕ) (edges : List (Fin n × Fin m)) (x y : Fin n ⊕ Fin m) :
     (bipartiteEdgeListGraph n m edges).Adj x y ↔ match x, y with
       | .inl u, .inr v => (u, v) ∈ edges | .inr v, .inl u => (u, v) ∈ edges | _, _ => False :=
   Iff.rfl
+
 @[simp, grind =] theorem bipartiteEdgeListGraph_adj_inl_inr (n m : ℕ)
     (edges : List (Fin n × Fin m)) (u : Fin n) (v : Fin m) :
     (bipartiteEdgeListGraph n m edges).Adj (Sum.inl u) (Sum.inr v) ↔ (u, v) ∈ edges := Iff.rfl
+
 @[simp, grind =] theorem bipartiteEdgeListGraph_adj_inr_inl (n m : ℕ)
     (edges : List (Fin n × Fin m)) (v : Fin m) (u : Fin n) :
     (bipartiteEdgeListGraph n m edges).Adj (Sum.inr v) (Sum.inl u) ↔ (u, v) ∈ edges := Iff.rfl
@@ -130,6 +133,7 @@ def IsBipartiteMatchVec {n m : ℕ} (edges : List (Fin n × Fin m))
     (mL : Vector (Option (Fin m)) n) (mR : Vector (Option (Fin n)) m) : Prop :=
   (∀ (u : Fin n) (v : Fin m), mL[u.1] = some v → (u, v) ∈ edges ∧ mR[v.1] = some u) ∧
     (∀ (v : Fin m) (u : Fin n), mR[v.1] = some u → mL[u.1] = some v)
+
 theorem isBipartiteMatchVec_def {n m : ℕ} (edges : List (Fin n × Fin m))
     (mL : Vector (Option (Fin m)) n) (mR : Vector (Option (Fin n)) m) :
     IsBipartiteMatchVec edges mL mR ↔
@@ -145,6 +149,7 @@ theorem isBipartiteMatchVec_empty (n m : ℕ) (edges : List (Fin n × Fin m)) :
 def matchingOfMatchL {n m : ℕ} (mL : Vector (Option (Fin m)) n) : Finset (Sym2 (Fin n ⊕ Fin m)) :=
   (Finset.univ : Finset (Fin n)).biUnion fun u ↦
     match mL[u.1] with | none => ∅ | some v => {s(Sum.inl u, Sum.inr v)}
+
 @[simp] theorem mem_matchingOfMatchL_iff {n m : ℕ} {mL : Vector (Option (Fin m)) n}
     {e : Sym2 (Fin n ⊕ Fin m)} :
     e ∈ matchingOfMatchL mL ↔ ∃ (u : Fin n) (v : Fin m), mL[u.1] = some v ∧
@@ -234,6 +239,7 @@ def bfsInitAux {n m : ℕ} (mL : Vector (Option (Fin m)) n) :
   | u :: us, distL, front, ops =>
       if mL[u.1].isNone then bfsInitAux mL us (distL.set u.1 (some 0)) (u :: front) (ops + 1)
       else bfsInitAux mL us distL front (ops + 1)
+
 /-- BFS adjacency scan for one left vertex at distance `d`. -/
 def bfsScanAdj {n m : ℕ} (mR : Vector (Option (Fin n)) m) (d : ℕ) :
     List (Fin m) → Vector (Option ℕ) n → List (Fin n) → Bool → ℕ →
@@ -246,6 +252,7 @@ def bfsScanAdj {n m : ℕ} (mR : Vector (Option (Fin n)) m) (d : ℕ) :
           if distL[u'.1].isNone then
             bfsScanAdj mR d vs (distL.set u'.1 (some (d + 1))) (u' :: nq) hit (ops + 1)
           else bfsScanAdj mR d vs distL nq hit (ops + 1)
+
 /-- BFS layer expansion over current frontier `front`. -/
 def bfsStep {n m : ℕ} (adj : Vector (List (Fin m)) n) (mR : Vector (Option (Fin n)) m) (d : ℕ) :
     List (Fin n) → Vector (Option ℕ) n → List (Fin n) → Bool → ℕ →
@@ -254,6 +261,7 @@ def bfsStep {n m : ℕ} (adj : Vector (List (Fin m)) n) (mR : Vector (Option (Fi
   | u :: us, distL, nq, hit, ops =>
       let (distL', nq', hit', ops') := bfsScanAdj mR d adj[u.1] distL nq hit (ops + 1)
       bfsStep adj mR d us distL' nq' hit' ops'
+
 /-- Multi-layer BFS loop bounded by fuel `n + 1`. -/
 def bfsLoop {n m : ℕ} (adj : Vector (List (Fin m)) n) (mR : Vector (Option (Fin n)) m) :
     ℕ → ℕ → List (Fin n) → Vector (Option ℕ) n → ℕ → Option (ℕ × Vector (Option ℕ) n) × ℕ
@@ -263,11 +271,13 @@ def bfsLoop {n m : ℕ} (adj : Vector (List (Fin m)) n) (mR : Vector (Option (Fi
       else
         let (distL', nq, hit, ops') := bfsStep adj mR d front distL [] false ops
         if hit then (some (d, distL'), ops') else bfsLoop adj mR fuel (d + 1) nq distL' ops'
+
 /-- Run BFS from all `mL`-free left vertices to find minimum alternating distance `t`. -/
 def bfsPhase {n m : ℕ} (adj : Vector (List (Fin m)) n) (mL : Vector (Option (Fin m)) n)
     (mR : Vector (Option (Fin n)) m) : Option (ℕ × Vector (Option ℕ) n) × ℕ :=
   let (dist0, front0, ops0) := bfsInitAux mL (List.finRange n) (Vector.replicate n none) [] 0
   bfsLoop adj mR (n + 1) 0 front0 dist0 ops0
+
 private def bfsPot {n m : ℕ} (adj : Vector (List (Fin m)) n)
     (distL : Vector (Option ℕ) n) (q : List (Fin n)) : ℕ :=
   (∑ u ∈ q.toFinset, (adj[u.1].length + 1)) +

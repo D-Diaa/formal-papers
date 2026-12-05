@@ -1227,6 +1227,7 @@ end ColumnCounting
 section Witnesses
 
 local instance instFactPrimeTwoSSWD : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeSSWD : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Nontrivial witness on `Fin 3 → ZMod 2`: the `[3, 1, 3]_2` repetition code is a $1$-Griesmer

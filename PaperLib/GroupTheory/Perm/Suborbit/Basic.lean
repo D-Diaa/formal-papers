@@ -90,6 +90,7 @@ abbrev Suborbit (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω] (α : Ω) : 
 /-- The trivial suborbit of `G` at `α : Ω`, represented by the basepoint `α` itself. -/
 def trivialSuborbit (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω] (α : Ω) : Suborbit G α :=
   Quotient.mk (orbitRel (stabilizer G α) Ω) α
+
 /-- Definitional unfolding of `PaperLib.MulAction.trivialSuborbit`. -/
 lemma trivialSuborbit_def (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω] (α : Ω) :
     trivialSuborbit G α = Quotient.mk (orbitRel (stabilizer G α) Ω) α := by rfl
@@ -124,17 +125,21 @@ section Subdegree
 noncomputable def subdegree {G Ω : Type*} [Group G] [MulAction G Ω] {α : Ω}
     (o : Suborbit G α) : ℕ :=
   Nat.card (orbitRel.Quotient.orbit o)
+
 /-- Definitional unfolding of `PaperLib.MulAction.subdegree`. -/
 lemma subdegree_def {G Ω : Type*} [Group G] [MulAction G Ω] {α : Ω} (o : Suborbit G α) :
     subdegree o = Nat.card (orbitRel.Quotient.orbit o) := by rfl
+
 /-- The trivial suborbit `trivialSuborbit G α` has subdegree `1`. -/
 @[simp, grind =] theorem subdegree_trivialSuborbit (G : Type*) {Ω : Type*} [Group G]
     [MulAction G Ω] (α : Ω) : subdegree (trivialSuborbit G α) = 1 := by
   rw [subdegree_def, orbit_trivialSuborbit, Nat.card_unique]
+
 /-- The subdegree of the suborbit class of `β` at `α` equals `Nat.card (orbit G_α β)`. -/
 theorem subdegree_mk_eq_natCard_orbit {G Ω : Type*} [Group G] [MulAction G Ω] {α : Ω} (β : Ω) :
     subdegree (Quotient.mk (orbitRel (stabilizer G α) Ω) β : Suborbit G α) =
       Nat.card (orbit (stabilizer G α) β) := by rfl
+
 /-- On a finite carrier `Ω`, every suborbit `o : Suborbit G α` has positive subdegree. -/
 theorem subdegree_pos {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω] {α : Ω}
     (o : Suborbit G α) : 0 < subdegree o := by
@@ -153,6 +158,7 @@ theorem natCard_stabilizer_eq_subdegree_mk_mul_natCard_inf {G Ω : Type*} [Group
   rw [← Nat.card_congr heq, ← Nat.card_prod]
   exact (Nat.card_congr (orbitProdStabilizerEquivGroup
     (stabilizer G α) β)).symm
+
 /-- Every subdegree at `α` divides `Nat.card (stabilizer G α)`. -/
 theorem subdegree_dvd_natCard_stabilizer {G Ω : Type*} [Group G] [MulAction G Ω] {α : Ω}
     (o : Suborbit G α) : subdegree o ∣ Nat.card (stabilizer G α) := by
@@ -160,6 +166,7 @@ theorem subdegree_dvd_natCard_stabilizer {G Ω : Type*} [Group G] [MulAction G �
   rw [Quotient.mk''_eq_mk, subdegree_mk_eq_natCard_orbit,
     natCard_stabilizer_eq_subdegree_mk_mul_natCard_inf α β]
   exact dvd_mul_right _ _
+
 /-- When `G_α` is finite, every subdegree at `α` is at most `Nat.card (stabilizer G α)`. -/
 theorem subdegree_le_natCard_stabilizer {G Ω : Type*} [Group G] [MulAction G Ω] {α : Ω}
     [Finite (stabilizer G α)] (o : Suborbit G α) :
@@ -181,6 +188,7 @@ theorem sum_subdegree_eq_natCard {G Ω : Type*} [Group G] [MulAction G Ω] {α :
     _ = Fintype.card Ω :=
         Fintype.card_congr (selfEquivSigmaOrbits' (stabilizer G α) Ω).symm
     _ = Nat.card Ω := Nat.card_eq_fintype_card.symm
+
 /-- `Fintype` version of `PaperLib.MulAction.sum_subdegree_eq_natCard` over `Finset.univ`. -/
 theorem sum_subdegree_eq_card {G Ω : Type*} [Group G] [MulAction G Ω] {α : Ω}
     [Fintype Ω] [Fintype (Suborbit G α)] :
@@ -192,10 +200,12 @@ section Multiplicity
 noncomputable def subdegreeMultiplicity (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     (α : Ω) (d : ℕ) : ℕ :=
   Nat.card {o : Suborbit G α // subdegree o = d}
+
 /-- Definitional unfolding of `PaperLib.MulAction.subdegreeMultiplicity`. -/
 lemma subdegreeMultiplicity_def (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     (α : Ω) (d : ℕ) :
     subdegreeMultiplicity G α d = Nat.card {o : Suborbit G α // subdegree o = d} := by rfl
+
 private theorem suborbitMk_smul_congr {G Ω : Type*} [Group G] [MulAction G Ω]
     {α β : Ω} {g₁ g₂ : G} (hg₁ : g₁ • α = β) (hg₂ : g₂ • α = β) (y : Ω) :
     (Quotient.mk (orbitRel (stabilizer G β) Ω) (g₁ • y) : Suborbit G β) =
@@ -355,9 +365,11 @@ section PermutationalRank
 /-- The permutational rank `r(G, Ω)` of `G` acting on `Ω`, defined as `Nat.card ((Ω × Ω) / G)`. -/
 noncomputable def permutationalRank (G Ω : Type*) [Group G] [MulAction G Ω] : ℕ :=
   Nat.card (orbitRel.Quotient G (Ω × Ω))
+
 /-- Definitional unfolding of `PaperLib.MulAction.permutationalRank`. -/
 lemma permutationalRank_def (G Ω : Type*) [Group G] [MulAction G Ω] :
     permutationalRank G Ω = Nat.card (orbitRel.Quotient G (Ω × Ω)) := by rfl
+
 private theorem suborbitMk_inv_smul_congr {G Ω : Type*} [Group G] [MulAction G Ω]
     {α x : Ω} {g₁ g₂ : G} (hg₁ : g₁ • α = x) (hg₂ : g₂ • α = x) (y : Ω) :
     (Quotient.mk (orbitRel (stabilizer G α) Ω) (g₁⁻¹ • y) : Suborbit G α) =
@@ -394,12 +406,14 @@ noncomputable def orbitalQuotientEquivSuborbit (G : Type*) {Ω : Type*} [Group G
     induction o using Quotient.inductionOn' with | h y =>
     simpa [Quotient.mk''_eq_mk] using suborbitMk_inv_smul_congr
       (exists_smul_eq G α α).choose_spec (one_smul G α) y
+
 /-- Explicit transporter characterization of `PaperLib.orbitalQuotientEquivSuborbit`. -/
 lemma orbitalQuotientEquivSuborbit_def (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     [IsPretransitive G Ω] (α : Ω) {x y : Ω} {g : G} (hg : g • α = x) :
     orbitalQuotientEquivSuborbit G α (Quotient.mk (orbitRel G (Ω × Ω)) (x, y)) =
       Quotient.mk (orbitRel (stabilizer G α) Ω) (g⁻¹ • y) :=
   suborbitMk_inv_smul_congr (exists_smul_eq G α x).choose_spec hg y
+
 /-- Inverse evaluation of `PaperLib.orbitalQuotientEquivSuborbit` sends `G_α · y` to `G · (α, y)`.
 -/
 @[simp] theorem orbitalQuotientEquivSuborbit_symm_apply (G : Type*) {Ω : Type*} [Group G]
@@ -407,6 +421,7 @@ lemma orbitalQuotientEquivSuborbit_def (G : Type*) {Ω : Type*} [Group G] [MulAc
     (orbitalQuotientEquivSuborbit G α).symm
         (Quotient.mk (orbitRel (stabilizer G α) Ω) y) =
       Quotient.mk (orbitRel G (Ω × Ω)) (α, y) := by rfl
+
 /-- Forward evaluation of `PaperLib.orbitalQuotientEquivSuborbit` on `G · (α, y)`. -/
 @[simp] theorem orbitalQuotientEquivSuborbit_apply (G : Type*) {Ω : Type*} [Group G]
     [MulAction G Ω] [IsPretransitive G Ω] (α y : Ω) :
@@ -414,17 +429,20 @@ lemma orbitalQuotientEquivSuborbit_def (G : Type*) {Ω : Type*} [Group G] [MulAc
       Quotient.mk (orbitRel (stabilizer G α) Ω) y :=
   (orbitalQuotientEquivSuborbit G α).apply_symm_apply
     (Quotient.mk (orbitRel (stabilizer G α) Ω) y)
+
 /-- For a pretransitive action, `permutationalRank G Ω = Nat.card (Suborbit G α)`. -/
 theorem permutationalRank_eq_natCard_suborbit (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     [IsPretransitive G Ω] (α : Ω) :
     permutationalRank G Ω = Nat.card (Suborbit G α) :=
   Nat.card_congr (orbitalQuotientEquivSuborbit G α)
+
 /-- On any finite nonempty carrier `Ω`, `permutationalRank G Ω` is positive. -/
 theorem permutationalRank_pos {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω] [Nonempty Ω] :
     0 < permutationalRank G Ω := by
   obtain ⟨α⟩ := ‹Nonempty Ω›
   have _ : Nonempty (orbitRel.Quotient G (Ω × Ω)) := ⟨Quotient.mk _ (α, α)⟩
   exact Nat.card_pos
+
 private theorem orbitalMk_diag_ne_of_ne {G Ω : Type*} [Group G] [MulAction G Ω]
     {a b c : Ω} (hab : a ≠ b) :
     (Quotient.mk (orbitRel G (Ω × Ω)) (c, c)) ≠
@@ -433,6 +451,7 @@ private theorem orbitalMk_diag_ne_of_ne {G Ω : Type*} [Group G] [MulAction G Ω
   obtain ⟨g, hg⟩ := Quotient.exact heq
   exact hab (_root_.MulAction.injective g
     ((congrArg Prod.fst hg).trans (congrArg Prod.snd hg).symm))
+
 /-- On a finite carrier `Ω` with `Nontrivial Ω`, the permutational rank is at least `2`. -/
 theorem two_le_permutationalRank_of_nontrivial {G Ω : Type*} [Group G] [MulAction G Ω]
     [Finite Ω] [Nontrivial Ω] : 2 ≤ permutationalRank G Ω := by
@@ -440,6 +459,7 @@ theorem two_le_permutationalRank_of_nontrivial {G Ω : Type*} [Group G] [MulActi
   have _ : Nontrivial (orbitRel.Quotient G (Ω × Ω)) :=
     ⟨⟨Quotient.mk _ (a, a), Quotient.mk _ (a, b), orbitalMk_diag_ne_of_ne (c := a) hab⟩⟩
   exact Finite.one_lt_card
+
 /-- On a finite nonempty carrier `Ω`, `permutationalRank G Ω = 1` iff `Subsingleton Ω`. -/
 theorem permutationalRank_eq_one_iff_subsingleton {G Ω : Type*} [Group G] [MulAction G Ω]
     [Finite Ω] [Nonempty Ω] :
@@ -502,17 +522,21 @@ when all nontrivial suborbits are infinite) and to the minimum of `ENat.card (G_
 noncomputable def enatMinSubdegree (G Ω : Type*) [Group G] [MulAction G Ω] : ℕ∞ :=
   ⨅ p : {q : Ω × Ω // q.1 ≠ q.2},
     ENat.card (orbit (stabilizer G p.1.1) p.1.2)
+
 /-- Definitional unfolding of `PaperLib.MulAction.enatMinSubdegree`. -/
 lemma enatMinSubdegree_def (G Ω : Type*) [Group G] [MulAction G Ω] :
     enatMinSubdegree G Ω =
       ⨅ p : {q : Ω × Ω // q.1 ≠ q.2},
         ENat.card (orbit (stabilizer G p.1.1) p.1.2) := by rfl
+
 /-- The minimal nontrivial subdegree `d_G : ℕ`, defined as `(enatMinSubdegree G Ω).toNat`. -/
 noncomputable def minSubdegree (G Ω : Type*) [Group G] [MulAction G Ω] : ℕ :=
   (enatMinSubdegree G Ω).toNat
+
 /-- Definitional unfolding of `PaperLib.MulAction.minSubdegree`. -/
 lemma minSubdegree_def (G Ω : Type*) [Group G] [MulAction G Ω] :
     minSubdegree G Ω = (enatMinSubdegree G Ω).toNat := by rfl
+
 /-- On a finite carrier `Ω`, `enatMinSubdegree G Ω = ⊤` if and only if `Subsingleton Ω`. -/
 theorem enatMinSubdegree_eq_top_iff_subsingleton {G Ω : Type*} [Group G] [MulAction G Ω]
     [Finite Ω] : enatMinSubdegree G Ω = ⊤ ↔ Subsingleton Ω := by
@@ -528,6 +552,7 @@ theorem enatMinSubdegree_eq_top_iff_subsingleton {G Ω : Type*} [Group G] [MulAc
     exact ENat.natCast_ne_top _ hle
   · have _ : IsEmpty {q : Ω × Ω // q.1 ≠ q.2} := ⟨fun p ↦ p.2 (Subsingleton.elim _ _)⟩
     exact iInf_of_empty _
+
 /-- On a finite nontrivial carrier `Ω`, `(minSubdegree G Ω : ℕ∞) = enatMinSubdegree G Ω`. -/
 theorem coe_minSubdegree_eq_enatMinSubdegree {G Ω : Type*} [Group G] [MulAction G Ω]
     [Finite Ω] [Nontrivial Ω] :
@@ -535,6 +560,7 @@ theorem coe_minSubdegree_eq_enatMinSubdegree {G Ω : Type*} [Group G] [MulAction
   apply ENat.natCast_toNat
   rw [ne_eq, enatMinSubdegree_eq_top_iff_subsingleton]
   exact not_subsingleton Ω
+
 /-- On a finite nontrivial carrier `Ω`, `minSubdegree G Ω` is strictly positive. -/
 theorem minSubdegree_pos {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω] [Nontrivial Ω] :
     0 < minSubdegree G Ω := by
@@ -545,6 +571,7 @@ theorem minSubdegree_pos {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω] [
   have hpos : 0 < Nat.card (orbit (stabilizer G p.1.1) p.1.2) :=
     subdegree_pos (G := G) (α := p.1.1) (Quotient.mk _ p.1.2)
   exact_mod_cast hpos
+
 /-- On a finite carrier `Ω`, `minSubdegree G Ω ≤ Nat.card (orbit G_α β)` whenever `β ≠ α`. -/
 theorem minSubdegree_le_natCard_orbit_of_ne {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
     {α β : Ω} (h : β ≠ α) :
@@ -557,6 +584,7 @@ theorem minSubdegree_le_natCard_orbit_of_ne {G Ω : Type*} [Group G] [MulAction 
       ENat.card (orbit (stabilizer G p.1.1) p.1.2)) ⟨(α, β), h.symm⟩
   rw [ENat.card_eq_coe_natCard] at hle
   exact Nat.cast_le.mp hle
+
 /-- On a finite carrier `Ω`, `minSubdegree G Ω ≤ subdegree o` whenever `o ≠ trivialSuborbit G α`. -/
 theorem minSubdegree_le_subdegree_of_ne {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
     {α : Ω} {o : Suborbit G α} (ho : o ≠ trivialSuborbit G α) :
@@ -590,6 +618,7 @@ theorem exists_ne_natCard_orbit_eq_minSubdegree {G Ω : Type*} [Group G] [MulAct
     rw [subdegreeEquivOfPretransitive_def G hg, smul_inv_smul, subdegree_mk_eq_natCard_orbit,
       subdegree_mk_eq_natCard_orbit] at hsub
     exact hsub.symm.trans hp_nat
+
 /-- At any basepoint `α` of a finite nontrivial pretransitive action, some nontrivial suborbit
 achieves `minSubdegree G Ω`. -/
 theorem exists_suborbit_ne_trivial_subdegree_eq_minSubdegree {G Ω : Type*} [Group G]
@@ -597,6 +626,7 @@ theorem exists_suborbit_ne_trivial_subdegree_eq_minSubdegree {G Ω : Type*} [Gro
     ∃ o : Suborbit G α, o ≠ trivialSuborbit G α ∧ subdegree o = minSubdegree G Ω := by
   obtain ⟨β, hβ, hcard⟩ := exists_ne_natCard_orbit_eq_minSubdegree (G := G) α
   exact ⟨Quotient.mk _ β, mt suborbitMk_eq_trivialSuborbit_iff.mp hβ, hcard⟩
+
 /-- When `Ω` is finite and nontrivial, `G` acts pretransitively, and `G_α` is finite,
 `minSubdegree G Ω ≤ Nat.card (stabilizer G α)`. -/
 theorem minSubdegree_le_natCard_stabilizer {G Ω : Type*} [Group G] [MulAction G Ω]
@@ -632,6 +662,7 @@ theorem two_le_minSubdegree_iff {G Ω : Type*} [Group G] [MulAction G Ω]
         fun h ↦ hg (congrArg Subtype.val h)⟩⟩
     rw [← hcard]
     exact Finite.one_lt_card
+
 /-- For a finite nontrivial pretransitive action, `minSubdegree G Ω = 1` if and only if some
 `β ≠ α` is fixed by the entire point stabilizer `G_α`. -/
 theorem minSubdegree_eq_one_iff {G Ω : Type*} [Group G] [MulAction G Ω]
@@ -682,6 +713,7 @@ theorem permutationalRank_congr {G H Ω Ω' : Type*} [Group G] [Group H]
     _ ↔ ∃ g : G, σ g • f p₂.1 = f p₁.1 ∧ σ g • f p₂.2 = f p₁.2 := by simp_rw [hf]
     _ ↔ ∃ h : H, h • f p₂.1 = f p₁.1 ∧ h • f p₂.2 = f p₁.2 :=
           ⟨fun ⟨g, hg⟩ ↦ ⟨σ g, hg⟩, fun ⟨h, hh⟩ ↦ let ⟨g, hg⟩ := hσ h; ⟨g, hg ▸ hh⟩⟩
+
 /-- Equivariant invariance of `PaperLib.MulAction.enatMinSubdegree` along a surjective map
 `σ : G → H` and a `σ`-equivariant bijection `f : Ω ≃ Ω'`. -/
 theorem enatMinSubdegree_congr {G H Ω Ω' : Type*} [Group G] [Group H]
@@ -704,6 +736,7 @@ theorem enatMinSubdegree_congr {G H Ω Ω' : Type*} [Group G] [Group H]
     refine ⟨⟨g, f.injective ?_⟩, f.injective ?_⟩
     · rw [hf, hgσ]; exact h.2
     · change f (g • p.1.2) = f z; rw [hf, hgσ]; exact hh
+
 /-- Equivariant invariance of `PaperLib.MulAction.minSubdegree` along a surjective map `σ : G → H`
 and a `σ`-equivariant bijection `f : Ω ≃ Ω'`. -/
 theorem minSubdegree_congr {G H Ω Ω' : Type*} [Group G] [Group H]
@@ -711,6 +744,7 @@ theorem minSubdegree_congr {G H Ω Ω' : Type*} [Group G] [Group H]
     (hf : ∀ (g : G) (x : Ω), f (g • x) = σ g • f x) :
     minSubdegree G Ω = minSubdegree H Ω' := by
   rw [minSubdegree_def, minSubdegree_def, enatMinSubdegree_congr hσ f hf]
+
 /-- For a regular (pretransitive and free) action on a nonempty carrier `Ω`,
 `permutationalRank G Ω = Nat.card Ω`. -/
 theorem permutationalRank_eq_natCard_of_isCancelSMul {G Ω : Type*} [Group G] [MulAction G Ω]
@@ -726,6 +760,7 @@ theorem permutationalRank_eq_natCard_of_isCancelSMul {G Ω : Type*} [Group G] [M
       invFun := Quotient.mk _
       left_inv := fun o ↦ Quotient.inductionOn' o fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
+
 /-- For a regular (pretransitive and free) action on a finite nontrivial carrier `Ω`,
 `minSubdegree G Ω = 1`. -/
 theorem minSubdegree_eq_one_of_isCancelSMul {G Ω : Type*} [Group G] [MulAction G Ω]
@@ -751,10 +786,12 @@ section OrbitalDigraph
 def orbitalDigraph (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     (ω : orbitRel.Quotient G (Ω × Ω)) : Digraph Ω where
   Adj x y := (x, y) ∈ orbitRel.Quotient.orbit ω
+
 /-- Definitional unfolding of `PaperLib.Digraph.orbitalDigraph`. -/
 lemma orbitalDigraph_def (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     (ω : orbitRel.Quotient G (Ω × Ω)) :
     orbitalDigraph G ω = ⟨fun x y ↦ (x, y) ∈ orbitRel.Quotient.orbit ω⟩ := rfl
+
 /-- Adjacency in `PaperLib.Digraph.orbitalDigraph G ω` is membership of `(x, y)` in `ω`. -/
 @[simp, grind =] theorem orbitalDigraph_adj (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     (ω : orbitRel.Quotient G (Ω × Ω)) (x y : Ω) :
@@ -767,6 +804,7 @@ theorem orbitalDigraph_injective (G : Type*) {Ω : Type*} [Group G] [MulAction G
   apply orbitRel.Quotient.orbit_injective
   ext ⟨x, y⟩
   change (orbitalDigraph G ω₁).Adj x y ↔ (orbitalDigraph G ω₂).Adj x y; rw [h]
+
 /-- Every orbital digraph is `G`-invariant under simultaneous action on endpoints. -/
 theorem adj_orbitalDigraph_smul_iff (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     (ω : orbitRel.Quotient G (Ω × Ω)) (g : G) (x y : Ω) :
@@ -774,16 +812,19 @@ theorem adj_orbitalDigraph_smul_iff (G : Type*) {Ω : Type*} [Group G] [MulActio
   simp only [orbitalDigraph_adj, orbitRel.Quotient.mem_orbit]
   change (⟦g • (x, y)⟧ : orbitRel.Quotient G (Ω × Ω)) = ω ↔ ⟦(x, y)⟧ = ω
   rw [orbitRel.Quotient.quotient_smul_eq]
+
 /-- The suborbit digraph `Γ_o` on `Ω` attached to a suborbit
 `o : PaperLib.MulAction.Suborbit G α` of a pretransitive action. -/
 noncomputable def suborbitDigraph {G Ω : Type*} [Group G] [MulAction G Ω]
     [IsPretransitive G Ω] {α : Ω} (o : Suborbit G α) : Digraph Ω :=
   orbitalDigraph G ((orbitalQuotientEquivSuborbit G α).symm o)
+
 /-- Definitional unfolding of `PaperLib.Digraph.suborbitDigraph`. -/
 lemma suborbitDigraph_def {G Ω : Type*} [Group G] [MulAction G Ω] [IsPretransitive G Ω]
     {α : Ω} (o : Suborbit G α) :
     suborbitDigraph o = orbitalDigraph G ((orbitalQuotientEquivSuborbit G α).symm o) := by
   rfl
+
 /-- Outgoing arcs of `suborbitDigraph o` from `α` land precisely in the `G_α`-orbit of `o`. -/
 @[simp, grind =] theorem suborbitDigraph_adj_self {G Ω : Type*} [Group G] [MulAction G Ω]
     [IsPretransitive G Ω] {α : Ω} (o : Suborbit G α) (y : Ω) :
@@ -795,33 +836,39 @@ lemma suborbitDigraph_def {G Ω : Type*} [Group G] [MulAction G Ω] [IsPretransi
     orbitRel.Quotient.orbit_mk, mem_orbit_iff, mem_orbit_iff]
   exact ⟨fun ⟨g, hg⟩ ↦ ⟨⟨g, congrArg Prod.fst hg⟩, congrArg Prod.snd hg⟩,
     fun ⟨g, hg⟩ ↦ ⟨g.1, Prod.ext g.2 hg⟩⟩
+
 /-- Every suborbit digraph is `G`-invariant. -/
 theorem adj_suborbitDigraph_smul_iff {G Ω : Type*} [Group G] [MulAction G Ω]
     [IsPretransitive G Ω] {α : Ω} (o : Suborbit G α) (g : G) (x y : Ω) :
     (suborbitDigraph o).Adj (g • x) (g • y) ↔ (suborbitDigraph o).Adj x y :=
   adj_orbitalDigraph_smul_iff G _ g x y
+
 /-- Distinct suborbits at `α` produce distinct suborbit digraphs on `Ω`. -/
 theorem suborbitDigraph_injective {G Ω : Type*} [Group G] [MulAction G Ω]
     [IsPretransitive G Ω] {α : Ω} :
     Injective (suborbitDigraph (G := G) (Ω := Ω) (α := α)) :=
   (orbitalDigraph_injective G).comp (orbitalQuotientEquivSuborbit G α).symm.injective
+
 /-- Canonical bijection between suborbits of `G_α` and orbital digraphs of `G` on `Ω`. -/
 noncomputable def suborbitEquivOrbitalDigraph (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     [IsPretransitive G Ω] (α : Ω) :
     Suborbit G α ≃ Set.range (orbitalDigraph G (Ω := Ω)) :=
   (orbitalQuotientEquivSuborbit G α).symm.trans
     (Equiv.ofInjective (orbitalDigraph G (Ω := Ω)) (orbitalDigraph_injective G))
+
 /-- Definitional unfolding of `PaperLib.Digraph.suborbitEquivOrbitalDigraph`. -/
 lemma suborbitEquivOrbitalDigraph_def (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     [IsPretransitive G Ω] (α : Ω) :
     suborbitEquivOrbitalDigraph G α =
       (orbitalQuotientEquivSuborbit G α).symm.trans
         (Equiv.ofInjective (orbitalDigraph G (Ω := Ω)) (orbitalDigraph_injective G)) := by rfl
+
 /-- Forward coercion of `PaperLib.Digraph.suborbitEquivOrbitalDigraph` evaluates to
 `suborbitDigraph`. -/
 @[simp] theorem suborbitEquivOrbitalDigraph_apply (G : Type*) {Ω : Type*} [Group G] [MulAction G Ω]
     [IsPretransitive G Ω] (α : Ω) (o : Suborbit G α) :
     (suborbitEquivOrbitalDigraph G α o : Digraph Ω) = suborbitDigraph o := by rfl
+
 /-- Inverse evaluation of `PaperLib.Digraph.suborbitEquivOrbitalDigraph` on `orbitalDigraph G ω`. -/
 @[simp] theorem suborbitEquivOrbitalDigraph_symm_apply (G : Type*) {Ω : Type*} [Group G]
     [MulAction G Ω] [IsPretransitive G Ω] (α : Ω)
@@ -829,6 +876,7 @@ lemma suborbitEquivOrbitalDigraph_def (G : Type*) {Ω : Type*} [Group G] [MulAct
     (suborbitEquivOrbitalDigraph G α).symm ⟨orbitalDigraph G ω, ⟨ω, rfl⟩⟩ =
       orbitalQuotientEquivSuborbit G α ω := by
   apply (suborbitEquivOrbitalDigraph G α).injective; ext1; simp [suborbitDigraph_def]
+
 /-- `suborbitDigraph o` is loopless if and only if `o ≠ PaperLib.MulAction.trivialSuborbit G α`. -/
 @[simp, grind =] theorem isLoopless_suborbitDigraph_iff {G Ω : Type*} [Group G] [MulAction G Ω]
     [IsPretransitive G Ω] {α : Ω} {o : Suborbit G α} :

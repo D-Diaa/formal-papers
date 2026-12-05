@@ -43,20 +43,24 @@ private lemma finProdFinEquiv_assoc (m n p : ℕ) (i : Fin m) (j : Fin n) (k : F
     finCongr (Nat.mul_assoc m n p) (finProdFinEquiv (finProdFinEquiv (i, j), k)) =
       finProdFinEquiv (i, finProdFinEquiv (j, k)) := by
   ext; simp only [finCongr_apply, Fin.val_cast, finProdFinEquiv]; dsimp; ring
+
 private lemma reindex_finCongr_mul [Semiring R] (ha : a = a') (hb : b = b') (hc : c = c')
     (M : Matrix (Fin a) (Fin b) R) (N : Matrix (Fin b) (Fin c) R) :
     reindex (finCongr ha) (finCongr hc) (M * N) =
       reindex (finCongr ha) (finCongr hb) M * reindex (finCongr hb) (finCongr hc) N := by
   subst ha hb hc; rfl
+
 private lemma reindex_finCongr_comp (ha1 : a = a') (ha2 : a' = a'') (hb1 : b = b') (hb2 : b' = b'')
     (M : Matrix (Fin a) (Fin b) R) :
     reindex (finCongr ha2) (finCongr hb2) (reindex (finCongr ha1) (finCongr hb1) M) =
       reindex (finCongr (ha1.trans ha2)) (finCongr (hb1.trans hb2)) M := by
   subst ha1 ha2 hb1 hb2; rfl
+
 private lemma reindex_finCongr_transpose (ha : a = a') (hb : b = b')
     (M : Matrix (Fin a) (Fin b) R) :
     (reindex (finCongr ha) (finCongr hb) M)ᵀ = reindex (finCongr hb) (finCongr ha) Mᵀ := by
   subst ha hb; rfl
+
 private lemma reindex_finCongr_one [Zero R] [One R] (h : a = b) :
     reindex (finCongr h) (finCongr h) (1 : Matrix (Fin a) (Fin a) R) = 1 := by subst h; rfl
 end Helpers
@@ -109,27 +113,35 @@ theorem kroneckerReindex_eq_submatrix_kronecker [Mul R] (A : Matrix (Fin m) (Fin
     (B : Matrix (Fin p) (Fin q) R) :
     kroneckerReindex A B = (A ⊗ₖ B).submatrix finProdFinEquiv.symm finProdFinEquiv.symm := by
   rw [kroneckerReindex_def]; rfl
+
 @[simp, grind =] theorem vecKronecker_zero_left [MulZeroClass R] (y : Fin n → R) :
     vecKronecker (0 : Fin m → R) y = 0 := by ext k; simp
+
 @[simp, grind =] theorem vecKronecker_zero_right [MulZeroClass R] (x : Fin m → R) :
     vecKronecker x (0 : Fin n → R) = 0 := by ext k; simp
+
 /-- Left additivity of `Matrix.vecKronecker`. -/
 theorem vecKronecker_add_left [Distrib R] (x₁ x₂ : Fin m → R) (y : Fin n → R) :
     vecKronecker (x₁ + x₂) y = vecKronecker x₁ y + vecKronecker x₂ y := by ext k; simp [add_mul]
+
 /-- Right additivity of `Matrix.vecKronecker`. -/
 theorem vecKronecker_add_right [Distrib R] (x : Fin m → R) (y₁ y₂ : Fin n → R) :
     vecKronecker x (y₁ + y₂) = vecKronecker x y₁ + vecKronecker x y₂ := by ext k; simp [mul_add]
+
 /-- Left scalar homogeneity of `Matrix.vecKronecker`. -/
 theorem vecKronecker_smul_left [Mul R] [SMul S R] [IsScalarTower S R R]
     (c : S) (x : Fin m → R) (y : Fin n → R) :
     vecKronecker (c • x) y = c • vecKronecker x y := by ext k; simp [smul_mul_assoc]
+
 /-- Right scalar homogeneity of `Matrix.vecKronecker`. -/
 theorem vecKronecker_smul_right [Mul R] [SMul S R] [SMulCommClass S R R]
     (c : S) (x : Fin m → R) (y : Fin n → R) :
     vecKronecker x (c • y) = c • vecKronecker x y := by ext k; simp [mul_smul_comm]
+
 @[simp, grind =] theorem transpose_kroneckerReindex [Mul R]
     (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin p) (Fin q) R) :
     (kroneckerReindex A B)ᵀ = kroneckerReindex Aᵀ Bᵀ := by ext i j; simp
+
 /-- Associativity of `PaperLib.Matrix.kroneckerReindex` up to `finCongr (Nat.mul_assoc _ _ _)`. -/
 theorem kroneckerReindex_assoc [Semigroup R] (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) (C : Matrix (Fin r) (Fin s) R) :
@@ -145,6 +157,7 @@ theorem kroneckerReindex_assoc [Semigroup R] (A : Matrix (Fin m) (Fin n) R)
     (finProdFinEquiv_assoc n q s j₁ j₂a j₂b).symm, kroneckerReindex_apply_finProdFinEquiv,
     kroneckerReindex_apply_finProdFinEquiv, kroneckerReindex_apply_finProdFinEquiv,
     kroneckerReindex_apply_finProdFinEquiv, mul_assoc]
+
 /-- Left mixed-product identity `(A ⊗ₗ I_k) * (B ⊗ₗ C) = (A * B) ⊗ₗ C` over any semiring `R`. -/
 theorem kroneckerReindex_one_mul [Semiring R] (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin n) (Fin q) R) (C : Matrix (Fin k) (Fin s) R) :
@@ -156,6 +169,7 @@ theorem kroneckerReindex_one_mul [Semiring R] (A : Matrix (Fin m) (Fin n) R)
   simp only [kroneckerReindex_apply_finProdFinEquiv, Fintype.sum_prod_type, Matrix.one_apply,
     mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
     ← mul_assoc, ← Finset.sum_mul, Matrix.mul_apply]
+
 /-- Right mixed-product identity `(A ⊗ₗ B) * (I_n ⊗ₗ C) = A ⊗ₗ (B * C)` over any semiring `R`. -/
 theorem mul_kroneckerReindex_one [Semiring R] (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) (C : Matrix (Fin q) (Fin s) R) :
@@ -168,6 +182,7 @@ theorem mul_kroneckerReindex_one [Semiring R] (A : Matrix (Fin m) (Fin n) R)
   simp only [kroneckerReindex_apply_finProdFinEquiv, Matrix.one_apply, ite_mul, one_mul, zero_mul,
     mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, mul_assoc, ← Finset.mul_sum,
     Matrix.mul_apply]
+
 /-- Left action of `PaperLib.Matrix.kroneckerReindex A B` on `Matrix.vecKronecker x y`. -/
 theorem kroneckerReindex_mulVec_vecKronecker [CommSemiring R] (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) (x : Fin n → R) (y : Fin q → R) :
@@ -178,16 +193,19 @@ theorem kroneckerReindex_mulVec_vecKronecker [CommSemiring R] (A : Matrix (Fin m
   simp only [kroneckerReindex_apply_finProdFinEquiv, vecKronecker_finProdFinEquiv,
     Fintype.sum_prod_type, Finset.sum_mul_sum]
   exact Finset.sum_congr rfl fun j₁ _ ↦ Finset.sum_congr rfl fun j₂ _ ↦ mul_mul_mul_comm ..
+
 /-- Right action of `PaperLib.Matrix.kroneckerReindex A B` on `Matrix.vecKronecker x y`. -/
 theorem vecKronecker_vecMul_kroneckerReindex [CommSemiring R] (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) (x : Fin m → R) (y : Fin p → R) :
     vecKronecker x y ᵥ* kroneckerReindex A B = vecKronecker (x ᵥ* A) (y ᵥ* B) := by
   rw [← mulVec_transpose, transpose_kroneckerReindex, kroneckerReindex_mulVec_vecKronecker,
     mulVec_transpose, mulVec_transpose]
+
 /-- Determinant of `PaperLib.Matrix.kroneckerReindex A B` over any commutative ring `R`. -/
 @[simp, grind =] theorem det_kroneckerReindex [CommRing R] (A : Matrix (Fin m) (Fin m) R)
     (B : Matrix (Fin p) (Fin p) R) : (kroneckerReindex A B).det = A.det ^ p * B.det ^ m := by
   rw [kroneckerReindex_def, det_reindex_self, det_kronecker, Fintype.card_fin, Fintype.card_fin]
+
 /-- Invertibility of `PaperLib.Matrix.kroneckerReindex A B` for invertible square matrices over
 `CommRing R`. -/
 theorem isUnit_kroneckerReindex [CommRing R] {A : Matrix (Fin m) (Fin m) R}
@@ -195,6 +213,7 @@ theorem isUnit_kroneckerReindex [CommRing R] {A : Matrix (Fin m) (Fin m) R}
     IsUnit (kroneckerReindex A B) := by
   rw [isUnit_iff_isUnit_det] at hA hB ⊢; rw [det_kroneckerReindex]
   exact (hA.pow p).mul (hB.pow m)
+
 /-- Inverse of `PaperLib.Matrix.kroneckerReindex A B` for invertible square matrices over
 `CommRing R`. -/
 theorem kroneckerReindex_inv [CommRing R] {A : Matrix (Fin m) (Fin m) R}
@@ -211,11 +230,13 @@ private lemma reindex_kroneckerReindex_one_congr (h : a = b) (hm : m * a = m') (
     reindex (finCongr hm) (finCongr hn) (kroneckerReindex A (1 : Matrix (Fin a) _ R)) =
       reindex (finCongr hm') (finCongr hn') (kroneckerReindex A (1 : Matrix (Fin b) _ R)) := by
   subst h; rfl
+
 private lemma reindex_kroneckerReindex_one_left (hm : m = m') (hn : n = n')
     (A : Matrix (Fin m) (Fin n) R) :
     kroneckerReindex (reindex (finCongr hm) (finCongr hn) A) (1 : Matrix (Fin k) (Fin k) R) =
       reindex (finCongr (by rw [hm])) (finCongr (by rw [hn]))
         (kroneckerReindex A (1 : Matrix (Fin k) _ R)) := by subst hm hn; rfl
+
 private lemma reindex_kroneckerReindex_one_unit (hk : k = 1) (hm : m * k = m') (hn : n * k = n')
     (hm' : m = m') (hn' : n = n') (A : Matrix (Fin m) (Fin n) R) :
     reindex (finCongr hm) (finCongr hn) (kroneckerReindex A (1 : Matrix (Fin k) _ R)) =
@@ -225,6 +246,7 @@ private lemma reindex_kroneckerReindex_one_unit (hk : k = 1) (hm : m * k = m') (
     rw [Equiv.symm_apply_eq]; ext; simp [finProdFinEquiv]
   rw [reindex_apply, submatrix_apply, kroneckerReindex_eq_submatrix_kronecker, submatrix_apply,
     kronecker_apply, h1 hm, h1 hn]; simp
+
 private lemma reindex_kroneckerReindex_one_nested (hm : m * a * b = m') (hn : n * a * b = n')
     (A : Matrix (Fin m) (Fin n) R) :
     reindex (finCongr hm) (finCongr hn)
@@ -245,12 +267,14 @@ def semiTensor (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin p) (Fin q) R) :
     (kroneckerReindex B (1 : Matrix (Fin (Nat.lcm n p / p)) _ R)).submatrix
       (Fin.cast ((Nat.mul_div_cancel' (Nat.dvd_lcm_left n p)).trans
         (Nat.mul_div_cancel' (Nat.dvd_lcm_right n p)).symm)) id
+
 /-- Definitional expansion of `Matrix.semiTensor`. -/
 theorem semiTensor_def (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin p) (Fin q) R) :
     semiTensor A B = kroneckerReindex A (1 : Matrix (Fin (Nat.lcm n p / n)) _ R) *
       (kroneckerReindex B (1 : Matrix (Fin (Nat.lcm n p / p)) _ R)).submatrix
         (Fin.cast ((Nat.mul_div_cancel' (Nat.dvd_lcm_left n p)).trans
           (Nat.mul_div_cancel' (Nat.dvd_lcm_right n p)).symm)) id := by rfl
+
 private lemma reindex_semiTensor_eq_mul (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) (hm : m * (Nat.lcm n p / n) = m')
     (hq : q * (Nat.lcm n p / p) = q') (ht : Nat.lcm n p = t) :
@@ -261,16 +285,19 @@ private lemma reindex_semiTensor_eq_mul (A : Matrix (Fin m) (Fin n) R)
         (kroneckerReindex B (1 : Matrix (Fin (Nat.lcm n p / p)) _ R)) := by
   rw [semiTensor_def,
     reindex_finCongr_mul hm ((Nat.mul_div_cancel' (Nat.dvd_lcm_left n p)).trans ht) hq]; rfl
+
 private lemma semiTensor_reindex_left (hm : m = m') (hn : n = n')
     (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin p) (Fin q) R) :
     semiTensor (reindex (finCongr hm) (finCongr hn) A) B =
       reindex (finCongr (by rw [hm, hn])) (finCongr (by rw [hn])) (semiTensor A B) := by
   subst hm hn; rfl
+
 private lemma semiTensor_reindex_right (hp : p = p') (hq : q = q')
     (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin p) (Fin q) R) :
     semiTensor A (reindex (finCongr hp) (finCongr hq) B) =
       reindex (finCongr (by rw [hp])) (finCongr (by rw [hp, hq])) (semiTensor A B) := by
   subst hp hq; rfl
+
 private lemma kroneckerReindex_semiTensor_one (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) (hm : m * (Nat.lcm n p / n) * k = m')
     (hq : q * (Nat.lcm n p / p) * k = q') (ht : Nat.lcm n p * k = t) :
@@ -287,25 +314,31 @@ private lemma kroneckerReindex_semiTensor_one (A : Matrix (Fin m) (Fin n) R)
       rw [heq, kroneckerReindex_one_mul], reindex_finCongr_mul hm ht hq,
     reindex_kroneckerReindex_one_left, reindex_kroneckerReindex_one_left, reindex_finCongr_comp,
     reindex_finCongr_comp, reindex_kroneckerReindex_one_nested, reindex_kroneckerReindex_one_nested]
+
 @[simp, grind =] theorem semiTensor_zero_left (B : Matrix (Fin p) (Fin q) R) :
     semiTensor (0 : Matrix (Fin m) (Fin n) R) B = 0 := by
   rw [semiTensor_def, kroneckerReindex_zero_left, Matrix.zero_mul]
+
 @[simp, grind =] theorem semiTensor_zero_right (A : Matrix (Fin m) (Fin n) R) :
     semiTensor A (0 : Matrix (Fin p) (Fin q) R) = 0 := by ext i j; simp [semiTensor_def]
+
 /-- Left additivity of `Matrix.semiTensor`. -/
 theorem semiTensor_add_left (A₁ A₂ : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin p) (Fin q) R) :
     semiTensor (A₁ + A₂) B = semiTensor A₁ B + semiTensor A₂ B := by
   rw [semiTensor_def, semiTensor_def, semiTensor_def, kroneckerReindex_add_left, Matrix.add_mul]
+
 /-- Right additivity of `Matrix.semiTensor`. -/
 theorem semiTensor_add_right (A : Matrix (Fin m) (Fin n) R) (B₁ B₂ : Matrix (Fin p) (Fin q) R) :
     semiTensor A (B₁ + B₂) = semiTensor A B₁ + semiTensor A B₂ := by
   rw [semiTensor_def, semiTensor_def, semiTensor_def, kroneckerReindex_add_left, ← Matrix.mul_add]
   rfl
+
 /-- Left scalar homogeneity of `Matrix.semiTensor`. -/
 theorem smul_semiTensor [Monoid S] [DistribMulAction S R] [IsScalarTower S R R]
     (c : S) (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin p) (Fin q) R) :
     semiTensor (c • A) B = c • semiTensor A B := by
   rw [semiTensor_def, semiTensor_def, smul_kroneckerReindex, Matrix.smul_mul]
+
 /-- Right scalar homogeneity of `Matrix.semiTensor`. -/
 theorem semiTensor_smul [Monoid S] [DistribMulAction S R] [SMulCommClass S R R]
     [IsScalarTower S R R] (c : S) (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin p) (Fin q) R) :
@@ -325,6 +358,7 @@ theorem semiTensor_eq_mul [Semiring R] (hn : n ≠ 0)
   rw [reindex_semiTensor_eq_mul A B _ _ (Nat.lcm_self n),
     reindex_kroneckerReindex_one_unit hk _ _ rfl rfl A,
     reindex_kroneckerReindex_one_unit hk _ _ rfl rfl B]; rfl
+
 /-- Reduction of `Matrix.semiTensor` to `PaperLib.Matrix.kroneckerReindex A B` when `n = 1` and
 `p ≠ 0`. -/
 theorem semiTensor_of_cols_eq_one [Semiring R] (hp : p ≠ 0)
@@ -345,6 +379,7 @@ theorem semiTensor_of_cols_eq_one [Semiring R] (hp : p ≠ 0)
   simp only [Matrix.mul_apply, reindex_apply, submatrix_apply, finCongr_symm, finCongr_apply,
     Fin.cast_refl, id_eq, hj, hk, kroneckerReindex_apply_finProdFinEquiv, Matrix.one_apply,
     mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+
 /-- Transpose reversal `(A ⋉ B)ᵀ = Bᵀ ⋉ Aᵀ` up to `finCongr` along `Nat.lcm_comm`. -/
 theorem transpose_semiTensor [CommSemiring R]
     (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin p) (Fin q) R) :
@@ -361,6 +396,7 @@ theorem transpose_semiTensor [CommSemiring R]
     reindex_kroneckerReindex_one_congr
       (by rw [Nat.lcm_comm] : Nat.lcm n p / n = Nat.lcm p n / n)
       _ _ (Nat.mul_div_cancel' (Nat.dvd_lcm_right p n)) rfl Aᵀ]
+
 /-- Reduction of `Matrix.semiTensor` to `PaperLib.Matrix.kroneckerReindex B A` when `p = 1` and
 `n ≠ 0`. -/
 theorem semiTensor_of_rows_eq_one [CommSemiring R] (hn : n ≠ 0)
@@ -373,16 +409,19 @@ theorem semiTensor_of_rows_eq_one [CommSemiring R] (hn : n ≠ 0)
   rw [← transpose_semiTensor A B, reindex_finCongr_comp] at h
   simpa only [reindex_finCongr_transpose, transpose_transpose, transpose_kroneckerReindex] using
     congrArg Matrix.transpose h
+
 /-- Canonical row-dimension equality for associativity of `Matrix.semiTensor`. -/
 theorem semiTensor_assoc_row_eq (m n p q r : ℕ) :
     m * (Nat.lcm n p / n) * (Nat.lcm (q * (Nat.lcm n p / p)) r / (q * (Nat.lcm n p / p))) =
       m * (Nat.lcm n (p * (Nat.lcm q r / q)) / n) := by
   rw [mul_assoc, (stp_assoc_factors n p q r).1]
+
 /-- Canonical column-dimension equality for associativity of `Matrix.semiTensor`. -/
 theorem semiTensor_assoc_col_eq (n p q r s : ℕ) :
     s * (Nat.lcm (q * (Nat.lcm n p / p)) r / r) =
       s * (Nat.lcm q r / r) * (Nat.lcm n (p * (Nat.lcm q r / q)) / (p * (Nat.lcm q r / q))) := by
   rw [mul_assoc, (stp_assoc_factors n p q r).2.2]
+
 /-- Associativity of `Matrix.semiTensor` over any semiring `R`, unconditional for all dimensions. -/
 theorem semiTensor_assoc [Semiring R] (A : Matrix (Fin m) (Fin n) R)
     (B : Matrix (Fin p) (Fin q) R) (C : Matrix (Fin r) (Fin s) R) :
@@ -404,6 +443,7 @@ theorem semiTensor_assoc [Semiring R] (A : Matrix (Fin m) (Fin n) R)
   exact congrArg₂ (· * ·) (reindex_kroneckerReindex_one_congr hA_fac _ _ rfl _ A)
     (congrArg₂ (· * ·) (reindex_kroneckerReindex_one_congr hB_fac _ _ _ _ B)
       (reindex_kroneckerReindex_one_congr hC_fac _ _ _ _ C))
+
 /-- Invertibility of square-reindexed `Matrix.semiTensor A B` over any commutative ring `R`. -/
 theorem isUnit_semiTensor [CommRing R] {A : Matrix (Fin m) (Fin m) R}
     {B : Matrix (Fin p) (Fin p) R} (hA : IsUnit A) (hB : IsUnit B) :
@@ -415,6 +455,7 @@ theorem isUnit_semiTensor [CommRing R] {A : Matrix (Fin m) (Fin m) R}
     exact (isUnit_iff_isUnit_det _).mp (isUnit_kroneckerReindex hA isUnit_one)
   · rw [det_reindex_self]
     exact (isUnit_iff_isUnit_det _).mp (isUnit_kroneckerReindex hB isUnit_one)
+
 /-- Inverse reversal `(A ⋉ B)⁻¹ = B⁻¹ ⋉ A⁻¹` up to canonical `finCongr` over `CommRing R`. -/
 theorem semiTensor_inv [CommRing R] {A : Matrix (Fin m) (Fin m) R}
     {B : Matrix (Fin p) (Fin p) R} (hA : IsUnit A) (hB : IsUnit B) :
@@ -445,20 +486,28 @@ section ColRowMat
 variable {m n p q : ℕ} {R : Type*}
 /-- Embedding of `x : Fin m → R` as an `m × 1` column matrix via `Matrix.replicateCol (Fin 1)`. -/
 def stpColMat (x : Fin m → R) : Matrix (Fin m) (Fin 1) R := replicateCol (Fin 1) x
+
 /-- Definitional expansion of `Matrix.stpColMat`. -/
 theorem stpColMat_def (x : Fin m → R) : stpColMat x = replicateCol (Fin 1) x := by rfl
+
 @[simp, grind =] theorem stpColMat_apply (x : Fin m → R) (i : Fin m) (j : Fin 1) :
     stpColMat x i j = x i := by rfl
+
 /-- Embedding of `ω : Fin n → R` as a `1 × n` row matrix via `Matrix.replicateRow (Fin 1)`. -/
 def stpRowMat (ω : Fin n → R) : Matrix (Fin 1) (Fin n) R := replicateRow (Fin 1) ω
+
 /-- Definitional expansion of `Matrix.stpRowMat`. -/
 theorem stpRowMat_def (ω : Fin n → R) : stpRowMat ω = replicateRow (Fin 1) ω := by rfl
+
 @[simp, grind =] theorem stpRowMat_apply (ω : Fin n → R) (i : Fin 1) (j : Fin n) :
     stpRowMat ω i j = ω j := by rfl
+
 @[simp, grind =] theorem transpose_stpColMat (x : Fin m → R) :
     (stpColMat x)ᵀ = stpRowMat x := by rfl
+
 @[simp, grind =] theorem transpose_stpRowMat (ω : Fin n → R) :
     (stpRowMat ω)ᵀ = stpColMat ω := by rfl
+
 /-- Column-vector pseudo-commutativity (`n, p, q ≠ 0`): `x ⋉ A = (I_n ⊗ₗ A) ⋉ x`. -/
 theorem semiTensor_colVec_eq [CommSemiring R] (hn : n ≠ 0) (hp : p ≠ 0) (hq : q ≠ 0)
     (x : Fin n → R) (A : Matrix (Fin p) (Fin q) R) :
@@ -485,6 +534,7 @@ theorem semiTensor_colVec_eq [CommSemiring R] (hn : n ≠ 0) (hp : p ≠ 0) (hq 
   have heq := congrArg (reindex (finCongr h1.symm) (finCongr h2.symm))
     ((semiTensor_of_cols_eq_one hp (stpColMat x) A).trans hR.symm)
   rw [reindex_finCongr_comp, reindex_finCongr_comp] at heq; exact heq
+
 /-- Row-vector pseudo-commutativity (`n, p, q ≠ 0`): `A ⋉ ω = ω ⋉ (I_n ⊗ₗ A)`. -/
 theorem rowVec_semiTensor_eq [CommSemiring R] (hn : n ≠ 0) (hp : p ≠ 0) (hq : q ≠ 0)
     (A : Matrix (Fin p) (Fin q) R) (ω : Fin n → R) :
@@ -506,6 +556,7 @@ theorem rowVec_semiTensor_eq [CommSemiring R] (hn : n ≠ 0) (hp : p ≠ 0) (hq 
     (finCongr (by rw [Nat.lcm_comm] :
       n * q * (Nat.lcm (n * p) n / (n * p)) = n * q * (Nat.lcm n (n * p) / (n * p))))) ht
   rw [h2, reindex_finCongr_comp] at ht'; rw [← ht', ← h1, reindex_finCongr_comp]
+
 /-- Left STP of two column vectors (`n ≠ 0`) equals `stpColMat (vecKronecker x y)`. -/
 theorem semiTensor_colVec_colVec [Semiring R] (hn : n ≠ 0) (x : Fin m → R) (y : Fin n → R) :
     reindex (finCongr (by simp : m * (Nat.lcm 1 n / 1) = m * n))
@@ -514,6 +565,7 @@ theorem semiTensor_colVec_colVec [Semiring R] (hn : n ≠ 0) (x : Fin m → R) (
   have h := semiTensor_of_cols_eq_one hn (stpColMat x) (stpColMat y)
   ext i j; have hj : j = 0 := Subsingleton.elim _ _; subst hj
   simpa [reindex_apply, submatrix_apply] using congr_fun (congr_fun h i) (0 : Fin (1 * 1))
+
 /-- Left STP of two row vectors (`m ≠ 0`) equals `stpRowMat (vecKronecker η ξ)` (reversed). -/
 theorem semiTensor_rowVec_rowVec [CommSemiring R] (hm : m ≠ 0) (ξ : Fin m → R) (η : Fin n → R) :
     reindex (finCongr (by rw [Nat.lcm_one_right, Nat.div_self (Nat.pos_of_ne_zero hm), mul_one]))
@@ -531,21 +583,26 @@ variable (m n : ℕ) (R : Type*) [Semiring R]
 /-- Rectangular Cheng swap matrix `W_{[m, n]}` reindexing `kroneckerComm R (Fin n) (Fin m)`. -/
 def stpSwapMatrix : Matrix (Fin (n * m)) (Fin (m * n)) R :=
   reindex finProdFinEquiv finProdFinEquiv (kroneckerComm R (Fin n) (Fin m))
+
 /-- Definitional expansion of `Matrix.stpSwapMatrix`. -/
 theorem stpSwapMatrix_def : stpSwapMatrix m n R =
     reindex finProdFinEquiv finProdFinEquiv (kroneckerComm R (Fin n) (Fin m)) := by rfl
+
 /-- Bridge from `Matrix.stpSwapMatrix` to `Matrix.submatrix` of `Matrix.kroneckerComm`. -/
 theorem stpSwapMatrix_eq_submatrix_kroneckerComm : stpSwapMatrix m n R =
     (kroneckerComm R (Fin n) (Fin m)).submatrix finProdFinEquiv.symm finProdFinEquiv.symm := by rfl
+
 @[simp, grind =] theorem stpSwapMatrix_apply (r : Fin (n * m)) (c : Fin (m * n)) :
     stpSwapMatrix m n R r c =
       if (finProdFinEquiv.symm r).swap = finProdFinEquiv.symm c then 1 else 0 := by
   simp [stpSwapMatrix, kroneckerComm_apply]
+
 /-- Evaluation of `Matrix.stpSwapMatrix m n R` at encoded row-major index pairs. -/
 theorem stpSwapMatrix_apply_finProdFinEquiv (j : Fin n) (i : Fin m) (i' : Fin m) (j' : Fin n) :
     stpSwapMatrix m n R (finProdFinEquiv (j, i)) (finProdFinEquiv (i', j')) =
       if i = i' ∧ j = j' then 1 else 0 := by
   simp [stpSwapMatrix_apply, Prod.swap, Prod.mk.injEq]
+
 /-- Block-column formula: column `(i, j)` of `W_{[m, n]}` is column `j` of `I_n ⊗ₗ δ_m^i`. -/
 theorem stpSwapMatrix_col_eq_kroneckerReindex (i : Fin m) (j : Fin n) (r : Fin (n * m)) :
     stpSwapMatrix m n R r (finProdFinEquiv (i, j)) =
@@ -555,17 +612,21 @@ theorem stpSwapMatrix_col_eq_kroneckerReindex (i : Fin m) (j : Fin n) (r : Fin (
   rw [stpSwapMatrix_apply_finProdFinEquiv, kroneckerReindex_apply_finProdFinEquiv, stpColMat_apply,
     Matrix.one_apply, Pi.single_apply]
   by_cases hj : j' = j <;> by_cases hi : i' = i <;> simp [hj, hi]
+
 @[simp, grind =] theorem transpose_stpSwapMatrix :
     (stpSwapMatrix m n R)ᵀ = stpSwapMatrix n m R := by
   rw [stpSwapMatrix_def, stpSwapMatrix_def, transpose_reindex, transpose_kroneckerComm]
+
 @[simp, grind =] theorem stpSwapMatrix_mul_swap :
     stpSwapMatrix m n R * stpSwapMatrix n m R = 1 := by
   rw [stpSwapMatrix_eq_submatrix_kroneckerComm, stpSwapMatrix_eq_submatrix_kroneckerComm,
     submatrix_mul_equiv, kroneckerComm_mul_self_swap]
   ext i j; simp only [submatrix_apply, Matrix.one_apply, Equiv.apply_eq_iff_eq]
+
 /-- Right orthogonality `W_{[m, n]} * W_{[m, n]}ᵀ = 1`. -/
 theorem stpSwapMatrix_mul_transpose : stpSwapMatrix m n R * (stpSwapMatrix m n R)ᵀ = 1 := by
   rw [transpose_stpSwapMatrix, stpSwapMatrix_mul_swap]
+
 /-- Left orthogonality `W_{[m, n]}ᵀ * W_{[m, n]} = 1`. -/
 theorem transpose_stpSwapMatrix_mul : (stpSwapMatrix m n R)ᵀ * stpSwapMatrix m n R = 1 := by
   rw [transpose_stpSwapMatrix, stpSwapMatrix_mul_swap]
@@ -580,17 +641,20 @@ theorem stpSwapMatrix_mul_kroneckerReindex_mul
   rw [stpSwapMatrix_eq_submatrix_kroneckerComm, stpSwapMatrix_eq_submatrix_kroneckerComm,
     kroneckerReindex_eq_submatrix_kronecker, kroneckerReindex_eq_submatrix_kronecker,
     submatrix_mul_equiv, submatrix_mul_equiv, kroneckerComm_mul_kronecker_mul]
+
 /-- Left swap action `W_{[m, n]} *ᵥ (x ⊗ₗ y) = y ⊗ₗ x` over any commutative semiring `R`. -/
 theorem stpSwapMatrix_mulVec_vecKronecker (x : Fin m → R) (y : Fin n → R) :
     stpSwapMatrix m n R *ᵥ vecKronecker x y = vecKronecker y x := by
   ext r; obtain ⟨⟨j, i⟩, rfl⟩ := finProdFinEquiv.surjective r
   simp only [mulVec, dotProduct, stpSwapMatrix_apply, vecKronecker_apply, Equiv.symm_apply_apply]
   rw [← Equiv.sum_comp finProdFinEquiv]; simp [Prod.swap, mul_comm]
+
 /-- Right swap action `(x ⊗ₗ y) ᵥ* W_{[n, m]} = y ⊗ₗ x` over any commutative semiring `R`. -/
 theorem vecKronecker_vecMul_stpSwapMatrix (x : Fin m → R) (y : Fin n → R) :
     vecKronecker x y ᵥ* stpSwapMatrix n m R = vecKronecker y x := by
   rw [← transpose_stpSwapMatrix m n R, ← mulVec_transpose, transpose_transpose,
     stpSwapMatrix_mulVec_vecKronecker]
+
 /-- Semi-tensor swap identity for column vectors (`m, n ≠ 0`): `W_{[m, n]} ⋉ (x ⋉ y) = y ⋉ x`. -/
 theorem stpSwapMatrix_semiTensor_colVec_colVec
     (hm : m ≠ 0) (hn : n ≠ 0) (x : Fin m → R) (y : Fin n → R) :
@@ -614,6 +678,7 @@ theorem stpSwapMatrix_semiTensor_colVec_colVec
   ext r c; have hc : c = 0 := Subsingleton.elim _ _; subst hc
   simpa [Matrix.mul_apply, mulVec, dotProduct] using
     congr_fun (stpSwapMatrix_mulVec_vecKronecker x y) r
+
 /-- Semi-tensor row-vector swap identity (`m, n ≠ 0`): `(ξ ⋉ η) ⋉ W_{[m, n]} = η ⋉ ξ`. -/
 theorem rowVec_rowVec_semiTensor_stpSwapMatrix
     (hm : m ≠ 0) (hn : n ≠ 0) (ξ : Fin m → R) (η : Fin n → R) :
@@ -646,26 +711,32 @@ variable (m n : ℕ) (R : Type*) [Semiring R]
 /-- Square Cheng swap matrix of size `(m * n) × (m * n)` reindexed along `Nat.mul_comm n m`. -/
 def stpSwapMatrixSq : Matrix (Fin (m * n)) (Fin (m * n)) R :=
   reindex (finCongr (Nat.mul_comm n m)) (finCongr rfl) (stpSwapMatrix m n R)
+
 /-- Definitional expansion of `Matrix.stpSwapMatrixSq`. -/
 theorem stpSwapMatrixSq_def : stpSwapMatrixSq m n R =
     reindex (finCongr (Nat.mul_comm n m)) (finCongr rfl) (stpSwapMatrix m n R) := by rfl
+
 @[simp, grind =] theorem stpSwapMatrixSq_apply (r c : Fin (m * n)) :
     stpSwapMatrixSq m n R r c = stpSwapMatrix m n R (Fin.cast (Nat.mul_comm m n) r) c := by rfl
+
 /-- Transposing `Matrix.stpSwapMatrixSq m n R` conjugates `Matrix.stpSwapMatrixSq n m R`. -/
 theorem transpose_stpSwapMatrixSq : (stpSwapMatrixSq m n R)ᵀ =
     reindex (finCongr (Nat.mul_comm n m)) (finCongr (Nat.mul_comm n m))
       (stpSwapMatrixSq n m R) := by
   rw [stpSwapMatrixSq_def, stpSwapMatrixSq_def, reindex_finCongr_transpose,
     transpose_stpSwapMatrix, reindex_finCongr_comp]
+
 @[simp, grind =] theorem stpSwapMatrixSq_mul_transpose :
     stpSwapMatrixSq m n R * (stpSwapMatrixSq m n R)ᵀ = 1 := by
   rw [stpSwapMatrixSq_def, reindex_finCongr_transpose,
     ← reindex_finCongr_mul (Nat.mul_comm n m) rfl (Nat.mul_comm n m),
     stpSwapMatrix_mul_transpose, reindex_finCongr_one]
+
 @[simp, grind =] theorem transpose_stpSwapMatrixSq_mul :
     (stpSwapMatrixSq m n R)ᵀ * stpSwapMatrixSq m n R = 1 := by
   rw [stpSwapMatrixSq_def, reindex_finCongr_transpose,
     ← reindex_finCongr_mul rfl (Nat.mul_comm n m) rfl, transpose_stpSwapMatrix_mul]; rfl
+
 /-- `Matrix.stpSwapMatrixSq m n R` is a unit over any semiring `R`. -/
 theorem isUnit_stpSwapMatrixSq : IsUnit (stpSwapMatrixSq m n R) :=
   ⟨⟨stpSwapMatrixSq m n R, (stpSwapMatrixSq m n R)ᵀ,
@@ -690,6 +761,7 @@ theorem kroneckerReindex_fin_two_witness :
   have h6 : kroneckerReindex A B (finProdFinEquiv (0, 1)) (finProdFinEquiv (1, 0)) = 6 := by
     rw [kroneckerReindex_apply_finProdFinEquiv]; decide
   exact ⟨h6, fun h0 ↦ by rw [h0] at h6; simp at h6⟩
+
 /-- Non-vacuity witness for `Matrix.semiTensor` with coprime inner dimensions `n = 2`, `p = 3`. -/
 theorem semiTensor_coprime_two_three_witness :
     let A : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of fun i j ↦ (i.1 + 1 : ℤ) + 2 * (j.1 : ℤ)
@@ -705,6 +777,7 @@ theorem semiTensor_coprime_two_three_witness :
     by
       simp only [semiTensor_def, Matrix.mul_apply, submatrix_apply, kroneckerReindex_apply]; decide,
     fun h0 ↦ by rw [h0] at h00; simp at h00⟩
+
 /-- Concrete witness verifying the swap action of `Matrix.stpSwapMatrix 2 3 ℤ`. -/
 theorem stpSwapMatrix_two_three_witness :
     let x : Fin 2 → ℤ := fun i ↦ if i = 0 then 2 else 3
@@ -713,6 +786,7 @@ theorem stpSwapMatrix_two_three_witness :
       (stpSwapMatrix 2 3 ℤ *ᵥ vecKronecker x y) ⟨2, by decide⟩ = 14 := by
   intro x y; rw [stpSwapMatrix_mulVec_vecKronecker]
   constructor <;> (rw [vecKronecker_apply]; decide)
+
 /-- Sharpness witness: `Matrix.stpSwapMatrixSq 2 3 R` is not symmetric over any nontrivial `R`. -/
 theorem stpSwapMatrixSq_two_three_ne_transpose (R : Type*) [Semiring R] [Nontrivial R] :
     stpSwapMatrixSq 2 3 R ≠ (stpSwapMatrixSq 2 3 R)ᵀ := by
@@ -722,6 +796,7 @@ theorem stpSwapMatrixSq_two_three_ne_transpose (R : Type*) [Semiring R] [Nontriv
   · exact absurd h2 (by decide)
   · exact one_ne_zero h13
   all_goals exact absurd (by decide) h1
+
 /-- Sharpness witness: `Matrix.semiTensor` is non-commutative on `2 × 2` matrices over `R`. -/
 theorem exists_semiTensor_noncomm_fin_two (R : Type*) [Semiring R] [Nontrivial R] :
     ∃ A B : Matrix (Fin 2) (Fin 2) R, semiTensor A B ≠ semiTensor B A := by

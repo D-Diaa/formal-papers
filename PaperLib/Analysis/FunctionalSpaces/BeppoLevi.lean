@@ -45,6 +45,7 @@ private lemma toTemperedDistribution_injective : Function.Injective
   fun _ _ h ↦ sub_eq_zero.1 <| (Submodule.mem_bot _).1 <|
     Lp.ker_toTemperedDistributionCLM_eq_bot (F := F) (μ := (volume : Measure E)) (p := 2) ▸
       LinearMap.mem_ker.2 (by simp [Lp.toTemperedDistributionCLM_apply, h])
+
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
 private lemma iteratedLineDerivOp_tem_apply_apply (u : 𝓢'(E, F)) :
     ∀ {h : ℕ} (m : Fin h → E) (φ : 𝓢(E, ℂ)),
@@ -57,6 +58,7 @@ private lemma iteratedLineDerivOp_tem_apply_apply (u : 𝓢'(E, F)) :
       show Fin.init (m ∘ Fin.rev) = Fin.tail m ∘ Fin.rev from funext fun _ ↦ by
         simp [Fin.init_def, Fin.tail_def, Fin.rev_castSucc],
       Function.comp_apply, Fin.rev_last, pow_succ', neg_one_mul, neg_smul]
+
 omit [CompleteSpace F] in
 private lemma iteratedLineDerivOp_comp_perm {h : ℕ} (u : 𝓢'(E, F)) (σ : Equiv.Perm (Fin h))
     (m : Fin h → E) : ∂^{m ∘ σ} u = ∂^{m} u := by
@@ -69,6 +71,7 @@ private lemma iteratedLineDerivOp_comp_perm {h : ℕ} (u : 𝓢'(E, F)) (σ : Eq
   rw [show (m ∘ σ) ∘ Fin.rev = (m ∘ Fin.rev) ∘ τ from by ext k; simp [τ],
     show ∂^{(m ∘ Fin.rev) ∘ τ} φ = ∂^{m ∘ Fin.rev} φ by
       simpa using congrArg (𝓕⁻ : _ → 𝓢(E, ℂ)) hF]
+
 omit [CompleteSpace F] in
 private lemma iteratedLineDerivOp_toTemperedDistribution : ∀ {h : ℕ} (m : Fin h → E)
     (φ : 𝓢(E, F)), ∂^{m} (φ : 𝓢'(E, F)) = ((∂^{m} φ : 𝓢(E, F)) : 𝓢'(E, F))
@@ -77,11 +80,13 @@ private lemma iteratedLineDerivOp_toTemperedDistribution : ∀ {h : ℕ} (m : Fi
       iteratedLineDerivOp_toTemperedDistribution,
       TemperedDistribution.lineDerivOp_toTemperedDistributionCLM_eq,
       LineDeriv.iteratedLineDerivOp_succ_left]
+
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
   [BorelSpace E] in
 private lemma iteratedLineDerivOp_two {V : Type*} [LineDeriv E V V] (u : V) (v w : E) :
     ∂^{![v, w]} u = ∂_{v} (∂_{w} u) := by
   rw [LineDeriv.iteratedLineDerivOp_succ_left]; simp [Fin.tail_def]
+
 omit [CompleteSpace F] in
 private lemma iteratedLineDerivOp_update_eq {n : ℕ} (u : 𝓢'(E, F)) (m : Fin (n + 1) → E)
     (i : Fin (n + 1)) (x : E) :
@@ -101,9 +106,11 @@ private lemma iteratedLineDerivOp_update_eq {n : ℕ} (u : 𝓢'(E, F)) (m : Fin
 directional derivative `∂^{m} u` is represented in `𝓢'(E, F)` by an element of `L²(E; F)`. -/
 def IsBeppoLevi (h : ℕ) (u : 𝓢'(E, F)) : Prop :=
   ∀ m : Fin h → E, ∃ g : Lp F 2 (volume : Measure E), ∂^{m} u = (g : 𝓢'(E, F))
+
 /-- Definitional equality for `MeasureTheory.IsBeppoLevi`. -/
 theorem isBeppoLevi_def (h : ℕ) : (IsBeppoLevi (E := E) (F := F) h) = fun u ↦
     ∀ m : Fin h → E, ∃ g : Lp F 2 (volume : Measure E), ∂^{m} u = (g : 𝓢'(E, F)) := by rfl
+
 /-- Characterization of `MeasureTheory.IsBeppoLevi h u`. -/
 @[simp, grind =] theorem isBeppoLevi_iff {h : ℕ} {u : 𝓢'(E, F)} : IsBeppoLevi h u ↔
     ∀ m : Fin h → E, ∃ g : Lp F 2 (volume : Measure E), ∂^{m} u = (g : 𝓢'(E, F)) := by rfl
@@ -111,56 +118,70 @@ theorem isBeppoLevi_def (h : ℕ) : (IsBeppoLevi (E := E) (F := F) h) = fun u �
 /-- The canonical `L²` representative of `∂^{m} u` for `u ∈ BL_h(E, F)`. -/
 def beppoLeviDirectionalLp {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) (m : Fin h → E) :
     Lp F 2 (volume : Measure E) := Classical.choose (isBeppoLevi_iff.1 hu m)
+
 /-- Definitional equality for `MeasureTheory.beppoLeviDirectionalLp`. -/
 theorem beppoLeviDirectionalLp_def {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) (m : Fin h → E) :
     beppoLeviDirectionalLp hu m = Classical.choose (isBeppoLevi_iff.1 hu m) := by rfl
+
 /-- `beppoLeviDirectionalLp hu m` represents `∂^{m} u` as a tempered distribution. -/
 @[simp, grind =] theorem toTemperedDistribution_beppoLeviDirectionalLp {h : ℕ} {u : 𝓢'(E, F)}
     (hu : IsBeppoLevi h u) (m : Fin h → E) : (beppoLeviDirectionalLp hu m : 𝓢'(E, F)) = ∂^{m} u :=
   (Classical.choose_spec (isBeppoLevi_iff.1 hu m)).symm
+
 /-- Uniqueness of the `L²` representative `beppoLeviDirectionalLp hu m`. -/
 theorem beppoLeviDirectionalLp_unique {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     {m : Fin h → E} {g : Lp F 2 (volume : Measure E)} (hg : ∂^{m} u = (g : 𝓢'(E, F))) :
     beppoLeviDirectionalLp hu m = g :=
   toTemperedDistribution_injective ((toTemperedDistribution_beppoLeviDirectionalLp hu m).trans hg)
+
 /-- Proof irrelevance for `beppoLeviDirectionalLp` with respect to `hu : IsBeppoLevi h u`. -/
 theorem beppoLeviDirectionalLp_congr {h : ℕ} {u : 𝓢'(E, F)} (hu₁ hu₂ : IsBeppoLevi h u)
     (m : Fin h → E) : beppoLeviDirectionalLp hu₁ m = beppoLeviDirectionalLp hu₂ m :=
   beppoLeviDirectionalLp_unique hu₁ (toTemperedDistribution_beppoLeviDirectionalLp hu₂ m).symm
+
 /-- The zero tempered distribution belongs to `BL_h(E, F)` for all `h`. -/
 theorem isBeppoLevi_zero (h : ℕ) : IsBeppoLevi h (0 : 𝓢'(E, F)) := fun _ ↦ ⟨0, by simp⟩
+
 /-- Closure of `BL_h(E, F)` under addition. -/
 theorem IsBeppoLevi.add {h : ℕ} {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u) (hv : IsBeppoLevi h v) :
     IsBeppoLevi h (u + v) := fun m ↦ ⟨beppoLeviDirectionalLp hu m + beppoLeviDirectionalLp hv m,
   by simp [LineDeriv.iteratedLineDerivOp_add]⟩
+
 /-- Closure of `BL_h(E, F)` under negation. -/
 theorem IsBeppoLevi.neg {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) : IsBeppoLevi h (-u) :=
   fun m ↦ ⟨-beppoLeviDirectionalLp hu m, by simp [LineDeriv.iteratedLineDerivOp_neg]⟩
+
 /-- Closure of `BL_h(E, F)` under subtraction. -/
 theorem IsBeppoLevi.sub {h : ℕ} {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u) (hv : IsBeppoLevi h v) :
     IsBeppoLevi h (u - v) := by simpa only [sub_eq_add_neg] using hu.add hv.neg
+
 /-- Closure of `BL_h(E, F)` under complex scalar multiplication. -/
 theorem IsBeppoLevi.smul {h : ℕ} (c : ℂ) {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     IsBeppoLevi h (c • u) :=
   fun m ↦ ⟨c • beppoLeviDirectionalLp hu m, by simp [LineDeriv.iteratedLineDerivOp_smul]⟩
+
 /-- All `L²` directional derivatives of `0` vanish. -/
 @[simp] theorem beppoLeviDirectionalLp_zero (h : ℕ) (m : Fin h → E) :
     beppoLeviDirectionalLp (isBeppoLevi_zero (E := E) (F := F) h) m = 0 :=
   beppoLeviDirectionalLp_unique _ (by simp)
+
 /-- Additivity of `beppoLeviDirectionalLp` in the distribution slot. -/
 theorem beppoLeviDirectionalLp_add {h : ℕ} {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (hv : IsBeppoLevi h v) (m : Fin h → E) : beppoLeviDirectionalLp (hu.add hv) m =
       beppoLeviDirectionalLp hu m + beppoLeviDirectionalLp hv m :=
   beppoLeviDirectionalLp_unique _ (by simp [LineDeriv.iteratedLineDerivOp_add])
+
 /-- Negation compatibility of `beppoLeviDirectionalLp` in the distribution slot. -/
 theorem beppoLeviDirectionalLp_neg {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) (m : Fin h → E) :
     beppoLeviDirectionalLp hu.neg m = -beppoLeviDirectionalLp hu m :=
   beppoLeviDirectionalLp_unique _ (by simp [LineDeriv.iteratedLineDerivOp_neg])
+
 /-- Subtraction compatibility of `beppoLeviDirectionalLp` in the distribution slot. -/
 theorem beppoLeviDirectionalLp_sub {h : ℕ} {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (hv : IsBeppoLevi h v) (m : Fin h → E) : beppoLeviDirectionalLp (hu.sub hv) m =
       beppoLeviDirectionalLp hu m - beppoLeviDirectionalLp hv m := beppoLeviDirectionalLp_unique _
   (by simp [sub_eq_add_neg, LineDeriv.iteratedLineDerivOp_add, LineDeriv.iteratedLineDerivOp_neg])
+
 /-- `ℂ`-homogeneity of `beppoLeviDirectionalLp` in the distribution slot. -/
 theorem beppoLeviDirectionalLp_smul {h : ℕ} (c : ℂ) {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (m : Fin h → E) : beppoLeviDirectionalLp (hu.smul c) m = c • beppoLeviDirectionalLp hu m :=
@@ -190,10 +211,12 @@ theorem beppoLeviDirectionalLp_add_dir {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppo
   cases h with | zero => exact Fin.elim0 i | succ _ =>
     exact beppoLeviDirectionalLp_unique hu (by simp [iteratedLineDerivOp_update_eq,
       LineDeriv.lineDerivOp_left_add, Lp.toTemperedDistribution_add])
+
 /-- Setting any direction coordinate to `0` makes `beppoLeviDirectionalLp` vanish. -/
 theorem beppoLeviDirectionalLp_zero_dir {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (m : Fin h → E) (i : Fin h) : beppoLeviDirectionalLp hu (Function.update m i 0) = 0 := by
   simpa using beppoLeviDirectionalLp_smul_dir hu m i 0 0
+
 /-- Finite additivity of `beppoLeviDirectionalLp` in any single direction coordinate. -/
 theorem beppoLeviDirectionalLp_sum_dir {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (m : Fin h → E) (i : Fin h) {κ : Type*} (s : Finset κ) (f : κ → E) :
@@ -248,6 +271,7 @@ theorem isBeppoLevi_zero_iff {u : 𝓢'(E, F)} :
 /-- Any distribution whose `h`-fold directional derivatives vanish belongs to `BL_h(E, F)`. -/
 theorem isBeppoLevi_of_iteratedLineDerivOp_eq_zero {h : ℕ} {u : 𝓢'(E, F)}
     (hu : ∀ m : Fin h → E, ∂^{m} u = 0) : IsBeppoLevi h u := fun m ↦ ⟨0, by simp [hu m]⟩
+
 /-- The `L²` directional derivatives vanish when `∂^{m} u = 0` for all `m`. -/
 theorem beppoLeviDirectionalLp_of_iteratedLineDerivOp_eq_zero {h : ℕ} {u : 𝓢'(E, F)}
     (hu0 : ∀ m : Fin h → E, ∂^{m} u = 0) (m : Fin h → E) :
@@ -257,6 +281,7 @@ theorem beppoLeviDirectionalLp_of_iteratedLineDerivOp_eq_zero {h : ℕ} {u : �
 /-- Every Schwartz function `φ : 𝓢(E, F)` belongs to `BL_h(E, F)` for all `h`. -/
 theorem isBeppoLevi_schwartz (h : ℕ) (φ : 𝓢(E, F)) : IsBeppoLevi h (φ : 𝓢'(E, F)) := fun m ↦
   ⟨(∂^{m} φ).toLp 2, by simp [iteratedLineDerivOp_toTemperedDistribution]⟩
+
 /-- The `L²` directional derivatives of a Schwartz function equal `(∂^{m} φ).toLp 2`. -/
 @[simp] theorem beppoLeviDirectionalLp_schwartz (h : ℕ) (φ : 𝓢(E, F)) (m : Fin h → E) :
     beppoLeviDirectionalLp (isBeppoLevi_schwartz h φ) m = (∂^{m} φ).toLp 2 :=
@@ -267,10 +292,12 @@ theorem isBeppoLevi_schwartz (h : ℕ) (φ : 𝓢(E, F)) : IsBeppoLevi h (φ : �
 def beppoLeviSeminormSq {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) : ℝ :=
   ∑ σ : Fin h → Fin (Module.finrank ℝ E),
     ‖beppoLeviDirectionalLp hu (fun k ↦ stdOrthonormalBasis ℝ E (σ k))‖ ^ 2
+
 /-- Definitional equality for `MeasureTheory.beppoLeviSeminormSq`. -/
 theorem beppoLeviSeminormSq_def {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     beppoLeviSeminormSq hu = ∑ σ : Fin h → Fin (Module.finrank ℝ E),
       ‖beppoLeviDirectionalLp hu (fun k ↦ stdOrthonormalBasis ℝ E (σ k))‖ ^ 2 := by rfl
+
 /-- Nonnegativity of the squared Beppo–Levi seminorm `|u|_{BL_h}²`. -/
 theorem beppoLeviSeminormSq_nonneg {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     0 ≤ beppoLeviSeminormSq hu :=
@@ -279,37 +306,46 @@ theorem beppoLeviSeminormSq_nonneg {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi
 /-- The Beppo–Levi seminorm `|u|_{BL_h} = √(|u|_{BL_h}²)` of `u ∈ BL_h(E, F)`. -/
 def beppoLeviSeminorm {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) : ℝ :=
   Real.sqrt (beppoLeviSeminormSq hu)
+
 /-- Definitional equality for `MeasureTheory.beppoLeviSeminorm`. -/
 theorem beppoLeviSeminorm_def {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     beppoLeviSeminorm hu = Real.sqrt (beppoLeviSeminormSq hu) := by rfl
+
 /-- Nonnegativity of the Beppo–Levi seminorm `|u|_{BL_h}`. -/
 theorem beppoLeviSeminorm_nonneg {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     0 ≤ beppoLeviSeminorm hu := beppoLeviSeminorm_def hu ▸ Real.sqrt_nonneg _
+
 /-- Squaring `beppoLeviSeminorm hu` recovers `beppoLeviSeminormSq hu`. -/
 theorem beppoLeviSeminorm_sq {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     beppoLeviSeminorm hu ^ 2 = beppoLeviSeminormSq hu :=
   beppoLeviSeminorm_def hu ▸ Real.sq_sqrt (beppoLeviSeminormSq_nonneg hu)
+
 /-- The squared Beppo–Levi seminorm of `0` vanishes. -/
 @[simp] theorem beppoLeviSeminormSq_zero (h : ℕ) :
     beppoLeviSeminormSq (isBeppoLevi_zero (E := E) (F := F) h) = 0 := by
   simp [beppoLeviSeminormSq_def]
+
 /-- The Beppo–Levi seminorm of `0` vanishes. -/
 @[simp] theorem beppoLeviSeminorm_zero (h : ℕ) :
     beppoLeviSeminorm (isBeppoLevi_zero (E := E) (F := F) h) = 0 := by
   simp [beppoLeviSeminorm_def]
+
 /-- Negation invariance of `beppoLeviSeminormSq`. -/
 theorem beppoLeviSeminormSq_neg {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     beppoLeviSeminormSq hu.neg = beppoLeviSeminormSq hu := by
   simp_rw [beppoLeviSeminormSq_def, beppoLeviDirectionalLp_neg hu, norm_neg]
+
 /-- Negation invariance of `beppoLeviSeminorm`. -/
 theorem beppoLeviSeminorm_neg {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     beppoLeviSeminorm hu.neg = beppoLeviSeminorm hu := by
   rw [beppoLeviSeminorm_def, beppoLeviSeminorm_def, beppoLeviSeminormSq_neg]
+
 /-- Quadratic scalar homogeneity of `beppoLeviSeminormSq`. -/
 theorem beppoLeviSeminormSq_smul {h : ℕ} (c : ℂ) {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     beppoLeviSeminormSq (hu.smul c) = ‖c‖ ^ 2 * beppoLeviSeminormSq hu := by
   simp_rw [beppoLeviSeminormSq_def, beppoLeviDirectionalLp_smul c hu, norm_smul, mul_pow,
     ← Finset.mul_sum]
+
 /-- Absolute homogeneity of `beppoLeviSeminorm`. -/
 theorem beppoLeviSeminorm_smul {h : ℕ} (c : ℂ) {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     beppoLeviSeminorm (hu.smul c) = ‖c‖ * beppoLeviSeminorm hu := by
@@ -348,6 +384,7 @@ theorem beppoLeviSeminorm_eq_zero_iff {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoL
 def dirOfMultiIndex {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
     {h : ℕ} (α : ι → ℕ) (hα : ∑ i : ι, α i = h) : Fin h → E :=
   fun k ↦ b ((Fintype.equivFinOfCardEq (α := Σ j : ι, Fin (α j)) (by simp [hα])).symm k).1
+
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Definitional equality for `MeasureTheory.dirOfMultiIndex`. -/
 theorem dirOfMultiIndex_def {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
@@ -356,10 +393,12 @@ theorem dirOfMultiIndex_def {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι �
 
 private def countFiber {ι : Type*} [DecidableEq ι] {h : ℕ} (σ : Fin h → ι) (i : ι) : ℕ :=
   (Finset.univ.filter fun k ↦ σ k = i).card
+
 private lemma sum_countFiber {ι : Type*} [Fintype ι] [DecidableEq ι] {h : ℕ} (σ : Fin h → ι) :
     ∑ i : ι, countFiber σ i = h := by
   simpa [countFiber] using (Finset.card_eq_sum_card_fiberwise (f := σ)
     (s := Finset.univ) (t := Finset.univ) fun _ _ ↦ Finset.mem_univ _).symm
+
 private lemma countFiber_symm_fst {ι : Type*} [DecidableEq ι] {h : ℕ}
     {α : ι → ℕ} (e : (Σ j : ι, Fin (α j)) ≃ Fin h) :
     countFiber (fun k : Fin h ↦ (e.symm k).1) = α := by
@@ -367,6 +406,7 @@ private lemma countFiber_symm_fst {ι : Type*} [DecidableEq ι] {h : ℕ}
   let e₂ : Fin (α i) ≃ {p : Σ j : ι, Fin (α j) // p.1 = i} := ⟨fun j ↦ ⟨⟨i, j⟩, rfl⟩,
     fun ⟨⟨_, r⟩, h⟩ ↦ h ▸ r, fun _ ↦ rfl, fun ⟨⟨_, _⟩, h⟩ ↦ by subst h; rfl⟩
   simpa using Fintype.card_congr ((Equiv.subtypeEquiv e.symm fun _ ↦ .rfl).trans e₂.symm)
+
 private lemma perm_of_countFiber_eq {ι : Type*} [DecidableEq ι] {h : ℕ}
     (σ τ : Fin h → ι) (hfib : countFiber σ = countFiber τ) :
     ∃ ρ : Equiv.Perm (Fin h), σ ∘ ρ = τ := by
@@ -375,6 +415,7 @@ private lemma perm_of_countFiber_eq {ι : Type*} [DecidableEq ι] {h : ℕ}
       simpa [countFiber, Fintype.card_subtype] using (congrFun hfib i).symm)
   exact ⟨(Equiv.sigmaFiberEquiv τ).symm.trans ((Equiv.sigmaCongrRight ψ).trans
     (Equiv.sigmaFiberEquiv σ)), funext fun k ↦ (ψ (τ k) ⟨k, rfl⟩).2⟩
+
 private lemma card_filter_countFiber_mul_prod_factorial {ι : Type*} [Fintype ι] [DecidableEq ι]
     {h : ℕ} (α : ι → ℕ) (hα : ∑ i : ι, α i = h) :
     (Finset.univ.filter fun σ : Fin h → ι ↦ countFiber σ = α).card *
@@ -448,10 +489,12 @@ theorem beppoLeviSeminormSq_eq_sum_multiindex_std {h : ℕ} {u : 𝓢'(E, F)}
 def beppoLeviLaplacianLp {u : 𝓢'(E, F)} (hu : IsBeppoLevi 2 u) :
     Lp F 2 (volume : Measure E) := ∑ i : Fin (Module.finrank ℝ E),
   beppoLeviDirectionalLp hu ![stdOrthonormalBasis ℝ E i, stdOrthonormalBasis ℝ E i]
+
 /-- Definitional equality for `MeasureTheory.beppoLeviLaplacianLp`. -/
 theorem beppoLeviLaplacianLp_def {u : 𝓢'(E, F)} (hu : IsBeppoLevi 2 u) :
     beppoLeviLaplacianLp hu = ∑ i : Fin (Module.finrank ℝ E),
       beppoLeviDirectionalLp hu ![stdOrthonormalBasis ℝ E i, stdOrthonormalBasis ℝ E i] := by rfl
+
 /-- `beppoLeviLaplacianLp hu` represents `Δ u` as a tempered distribution. -/
 @[simp, grind =] theorem toTemperedDistribution_beppoLeviLaplacianLp {u : 𝓢'(E, F)}
     (hu : IsBeppoLevi 2 u) : (beppoLeviLaplacianLp hu : 𝓢'(E, F)) = Δ u := by
@@ -463,26 +506,32 @@ theorem beppoLeviLaplacianLp_eq_sum_basis {u : 𝓢'(E, F)} (hu : IsBeppoLevi 2 
     {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) : beppoLeviLaplacianLp hu =
       ∑ i : ι, beppoLeviDirectionalLp hu ![b i, b i] := toTemperedDistribution_injective <| by
   simp [TemperedDistribution.laplacian_eq_sum b u, iteratedLineDerivOp_two]
+
 /-- The `L²` weak Laplacian of `0` vanishes. -/
 @[simp] theorem beppoLeviLaplacianLp_zero :
     beppoLeviLaplacianLp (isBeppoLevi_zero (E := E) (F := F) 2) = 0 := by
   simp [beppoLeviLaplacianLp_def]
+
 /-- Additivity of `beppoLeviLaplacianLp`. -/
 theorem beppoLeviLaplacianLp_add {u v : 𝓢'(E, F)} (hu : IsBeppoLevi 2 u) (hv : IsBeppoLevi 2 v) :
     beppoLeviLaplacianLp (hu.add hv) = beppoLeviLaplacianLp hu + beppoLeviLaplacianLp hv := by
   simp [beppoLeviLaplacianLp_def, Finset.sum_add_distrib, beppoLeviDirectionalLp_add hu hv]
+
 /-- Negation compatibility of `beppoLeviLaplacianLp`. -/
 theorem beppoLeviLaplacianLp_neg {u : 𝓢'(E, F)} (hu : IsBeppoLevi 2 u) :
     beppoLeviLaplacianLp hu.neg = -beppoLeviLaplacianLp hu := by
   simp [beppoLeviLaplacianLp_def, Finset.sum_neg_distrib, beppoLeviDirectionalLp_neg hu]
+
 /-- Subtraction compatibility of `beppoLeviLaplacianLp`. -/
 theorem beppoLeviLaplacianLp_sub {u v : 𝓢'(E, F)} (hu : IsBeppoLevi 2 u) (hv : IsBeppoLevi 2 v) :
     beppoLeviLaplacianLp (hu.sub hv) = beppoLeviLaplacianLp hu - beppoLeviLaplacianLp hv := by
   simp [beppoLeviLaplacianLp_def, Finset.sum_sub_distrib, beppoLeviDirectionalLp_sub hu hv]
+
 /-- `ℂ`-homogeneity of `beppoLeviLaplacianLp`. -/
 theorem beppoLeviLaplacianLp_smul (c : ℂ) {u : 𝓢'(E, F)} (hu : IsBeppoLevi 2 u) :
     beppoLeviLaplacianLp (hu.smul c) = c • beppoLeviLaplacianLp hu := by
   simp [beppoLeviLaplacianLp_def, Finset.smul_sum, beppoLeviDirectionalLp_smul c hu]
+
 /-- For a Schwartz function `φ`, `beppoLeviLaplacianLp` equals `(Δ φ).toLp 2`. -/
 @[simp] theorem beppoLeviLaplacianLp_schwartz (φ : 𝓢(E, F)) :
     beppoLeviLaplacianLp (isBeppoLevi_schwartz 2 φ) = (Δ φ).toLp 2 :=
@@ -509,15 +558,18 @@ def beppoLeviInner {h : ℕ} {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u) (hv : Is
   ∑ σ : Fin h → Fin (Module.finrank ℝ E),
     ⟪beppoLeviDirectionalLp hu (fun k ↦ stdOrthonormalBasis ℝ E (σ k)),
       beppoLeviDirectionalLp hv (fun k ↦ stdOrthonormalBasis ℝ E (σ k))⟫_ℂ
+
 /-- Definitional equality for `MeasureTheory.beppoLeviInner`. -/
 theorem beppoLeviInner_def {h : ℕ} {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (hv : IsBeppoLevi h v) : beppoLeviInner hu hv = ∑ σ : Fin h → Fin (Module.finrank ℝ E),
       ⟪beppoLeviDirectionalLp hu (fun k ↦ stdOrthonormalBasis ℝ E (σ k)),
         beppoLeviDirectionalLp hv (fun k ↦ stdOrthonormalBasis ℝ E (σ k))⟫_ℂ := by rfl
+
 /-- Diagonal identity `⟪u, u⟫_{BL_h} = |u|_{BL_h}²`. -/
 theorem beppoLeviInner_self {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     beppoLeviInner hu hu = (beppoLeviSeminormSq hu : ℂ) := by
   simp [beppoLeviInner_def, beppoLeviSeminormSq_def, inner_self_eq_norm_sq_to_K]
+
 private lemma inner_sum_basis_eq {h : ℕ} {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (hv : IsBeppoLevi h v) {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (b₁ : OrthonormalBasis ι₁ ℝ E) (b₂ : OrthonormalBasis ι₂ ℝ E) :
@@ -599,41 +651,50 @@ theorem beppoLeviSeminormSq_two_eq {u : 𝓢'(E, F)} (hu : IsBeppoLevi 2 u)
   rw [show (∑ i : ι, ∑ j ∈ Finset.univ.filter (· < i), f i j) =
     ∑ i : ι, ∑ j ∈ Finset.univ.filter (i < ·), f i j from by
       simp_rw [Finset.sum_filter]; rw [Finset.sum_comm]; simp [hsym]]; ring
+
 /-- Conjugate symmetry of `beppoLeviInner`. -/
 theorem beppoLeviInner_conj_symm {h : ℕ} {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (hv : IsBeppoLevi h v) : star (beppoLeviInner hu hv) = beppoLeviInner hv hu := by
   simp_rw [beppoLeviInner_def, star_sum, Complex.star_def, inner_conj_symm]
+
 /-- Left vanishing of `beppoLeviInner` at `0`. -/
 @[simp] theorem beppoLeviInner_zero_left {h : ℕ} {v : 𝓢'(E, F)} (hv : IsBeppoLevi h v) :
     beppoLeviInner (isBeppoLevi_zero h) hv = 0 := by simp [beppoLeviInner_def]
+
 /-- Right vanishing of `beppoLeviInner` at `0`. -/
 @[simp] theorem beppoLeviInner_zero_right {h : ℕ} {u : 𝓢'(E, F)} (hu : IsBeppoLevi h u) :
     beppoLeviInner hu (isBeppoLevi_zero h) = 0 := by simp [beppoLeviInner_def]
+
 /-- Left additivity of `beppoLeviInner`. -/
 theorem beppoLeviInner_add_left {h : ℕ} {u₁ u₂ v : 𝓢'(E, F)} (hu₁ : IsBeppoLevi h u₁)
     (hu₂ : IsBeppoLevi h u₂) (hv : IsBeppoLevi h v) : beppoLeviInner (hu₁.add hu₂) hv =
       beppoLeviInner hu₁ hv + beppoLeviInner hu₂ hv := by
   simp_rw [beppoLeviInner_def, beppoLeviDirectionalLp_add hu₁ hu₂, inner_add_left,
     Finset.sum_add_distrib]
+
 /-- Right additivity of `beppoLeviInner`. -/
 theorem beppoLeviInner_add_right {h : ℕ} {u v₁ v₂ : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (hv₁ : IsBeppoLevi h v₁) (hv₂ : IsBeppoLevi h v₂) : beppoLeviInner hu (hv₁.add hv₂) =
       beppoLeviInner hu hv₁ + beppoLeviInner hu hv₂ := by
   simp_rw [beppoLeviInner_def, beppoLeviDirectionalLp_add hv₁ hv₂, inner_add_right,
     Finset.sum_add_distrib]
+
 /-- Left negation compatibility of `beppoLeviInner`. -/
 theorem beppoLeviInner_neg_left {h : ℕ} {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (hv : IsBeppoLevi h v) : beppoLeviInner hu.neg hv = -beppoLeviInner hu hv := by
   simp [beppoLeviInner_def, beppoLeviDirectionalLp_neg hu, Finset.sum_neg_distrib]
+
 /-- Right negation compatibility of `beppoLeviInner`. -/
 theorem beppoLeviInner_neg_right {h : ℕ} {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (hv : IsBeppoLevi h v) : beppoLeviInner hu hv.neg = -beppoLeviInner hu hv := by
   simp [beppoLeviInner_def, beppoLeviDirectionalLp_neg hv, Finset.sum_neg_distrib]
+
 /-- Left conjugate-`ℂ`-linearity of `beppoLeviInner`. -/
 theorem beppoLeviInner_smul_left {h : ℕ} (c : ℂ) {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (hv : IsBeppoLevi h v) : beppoLeviInner (hu.smul c) hv = star c * beppoLeviInner hu hv := by
   simp_rw [beppoLeviInner_def, beppoLeviDirectionalLp_smul c hu, inner_smul_left,
     starRingEnd_apply, Finset.mul_sum]
+
 /-- Right `ℂ`-linearity of `beppoLeviInner`. -/
 theorem beppoLeviInner_smul_right {h : ℕ} (c : ℂ) {u v : 𝓢'(E, F)} (hu : IsBeppoLevi h u)
     (hv : IsBeppoLevi h v) : beppoLeviInner hu (hv.smul c) = c * beppoLeviInner hu hv := by
@@ -667,6 +728,7 @@ private lemma ae_ne_zero_of_finrank_pos (hdim : 0 < Module.finrank ℝ E) :
     ∀ᵐ ξ ∂(volume : Measure E), ξ ≠ 0 :=
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) hdim
   compl_mem_ae_iff.2 (measure_singleton (0 : E))
+
 omit [CompleteSpace F] in
 private lemma locallyIntegrable_lp_smul {g : E → ℂ} (hg : Continuous g)
     (u' : Lp F 2 (volume : Measure E)) :
@@ -808,10 +870,12 @@ theorem norm_beppoLeviDirectionalLp_two_le {u : 𝓢'(E, F)} (hu : IsBeppoLevi 2
   (beppoLeviDirectionalLp_two_eq_fourierMultiplierCLM hu v w ▸
     (Lp.norm_fourierMultiplierCLM_apply_le _ _).trans
       (mul_le_mul_of_nonneg_right (TauCeti.norm_hessianSymbolLp_le v w) (norm_nonneg _)))
+
 /-- Vanishing of `|u|_{BL_2}²` is equivalent to `Δ u = 0` in `L²(E; F)`. -/
 theorem beppoLeviSeminormSq_two_eq_zero_iff_laplacian {u : 𝓢'(E, F)} (hu : IsBeppoLevi 2 u) :
     beppoLeviSeminormSq hu = 0 ↔ beppoLeviLaplacianLp hu = 0 := by
   simp [beppoLeviSeminormSq_two_eq_norm_laplacian_sq hu]
+
 /-- Vanishing of the `L²` weak Laplacian forces all second directional derivatives of `u` to vanish.
 -/
 theorem lineDerivOp_lineDerivOp_eq_zero_of_beppoLeviLaplacianLp_eq_zero {u : 𝓢'(E, F)}
@@ -841,6 +905,7 @@ private lemma lineDerivOp_toTemperedDistribution_of_fderiv {f g : E → F}
     (fun _ _ ↦ φ.differentiableAt) (fun _ _ ↦ hdiff.differentiableAt)
   simpa only [B, ContinuousLinearMap.lsmul_apply, hderiv,
     ← SchwartzMap.lineDerivOp_apply_eq_fderiv] using hibp.symm
+
 omit [CompleteSpace F] in
 private lemma iteratedLineDerivOp_const_eq_zero {n : ℕ} (c : F) (m : Fin (n + 1) → E) :
     ∂^{m} ((Function.HasTemperateGrowth.const c).toTemperedDistribution
@@ -849,6 +914,7 @@ private lemma iteratedLineDerivOp_const_eq_zero {n : ℕ} (c : F) (m : Fin (n + 
     (Function.HasTemperateGrowth.const 0) _ (differentiable_const c) fun _ ↦ by simp,
     show (Function.HasTemperateGrowth.const (0 : F)).toTemperedDistribution
       (volume : Measure E) = 0 from by ext φ; simp, LineDeriv.iteratedLineDerivOp_zero]
+
 omit [CompleteSpace F] in
 private lemma iteratedLineDerivOp_clm_eq_zero {n : ℕ} (L : E →L[ℝ] F) (m : Fin (n + 2) → E) :
     ∂^{m} (L.hasTemperateGrowth.toTemperedDistribution (volume : Measure E)) = 0 := by
@@ -861,6 +927,7 @@ theorem isBeppoLevi_const {h : ℕ} (hh : 1 ≤ h) (c : F) : IsBeppoLevi h
     ((Function.HasTemperateGrowth.const c).toTemperedDistribution (volume : Measure E)) := by
   obtain ⟨_, rfl⟩ := Nat.exists_eq_add_of_le' hh
   exact isBeppoLevi_of_iteratedLineDerivOp_eq_zero (iteratedLineDerivOp_const_eq_zero c)
+
 /-- The squared `BL_h` seminorm of every constant tempered distribution vanishes for `h ≥ 1`. -/
 theorem beppoLeviSeminormSq_const {h : ℕ} (hh : 1 ≤ h) (c : F) :
     beppoLeviSeminormSq (isBeppoLevi_const (E := E) hh c) = 0 := by
@@ -872,6 +939,7 @@ theorem isBeppoLevi_continuousLinearMap {h : ℕ} (hh : 2 ≤ h) (L : E →L[ℝ
     IsBeppoLevi h (L.hasTemperateGrowth.toTemperedDistribution (volume : Measure E)) := by
   obtain ⟨_, rfl⟩ := Nat.exists_eq_add_of_le' hh
   exact isBeppoLevi_of_iteratedLineDerivOp_eq_zero (iteratedLineDerivOp_clm_eq_zero L)
+
 /-- The squared `BL_h` seminorm of every continuous `ℝ`-linear map vanishes for `h ≥ 2`. -/
 theorem beppoLeviSeminormSq_continuousLinearMap {h : ℕ} (hh : 2 ≤ h) (L : E →L[ℝ] F) :
     beppoLeviSeminormSq (isBeppoLevi_continuousLinearMap hh L) = 0 := by

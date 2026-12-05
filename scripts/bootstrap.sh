@@ -54,7 +54,7 @@ seed_from_donor() {
   if [[ -d "$donor_lake/build" && ! -e "$REPO_ROOT/.lake/build" ]]; then
     cp -al "$donor_lake/build" "$REPO_ROOT/.lake/build"
     # Unshare local PaperLib & executable artifacts so Lake never mutates the donor cache.
-    for sub in {lib/lean,ir}/{PaperLib,ModuleSystem,Axioms,runLinter}; do
+    for sub in {lib/lean,ir}/{PaperLib,ModuleSystem,Axioms,KernelCheck,runLinter}; do
       rm -rf "$REPO_ROOT/.lake/build/${sub}"*
       if compgen -G "$donor_lake/build/${sub}*" >/dev/null; then
         mkdir -p "$(dirname "$REPO_ROOT/.lake/build/${sub}")"
@@ -88,10 +88,10 @@ if [[ "$seeded" -eq 0 && ( ! -f "$TAUCETI_MARKER" || ! -f "$META_OLEAN" ) && "${
 fi
 
 if ! is_ready; then
-  echo "Building PaperLib.Meta, PaperLib.Meta.Linters, runLinter, module-system, and axioms..."
+  echo "Building PaperLib.Meta, PaperLib.Meta.Linters, runLinter, module-system, axioms, and kernel-check..."
   echo 500 > /proc/self/oom_score_adj 2>/dev/null || true
   ulimit -s unlimited 2>/dev/null || ulimit -s "$(ulimit -H -s)" 2>/dev/null || true
-  env -C "$REPO_ROOT" lake build --no-ansi -q +PaperLib.Meta +PaperLib.Meta.Linters runLinter module-system axioms
+  env -C "$REPO_ROOT" lake build --no-ansi -q +PaperLib.Meta +PaperLib.Meta.Linters runLinter module-system axioms kernel-check
 fi
 
 echo "Workspace ready: Mathlib cache, TauCeti, PaperLib.Meta, and runLinter verified."

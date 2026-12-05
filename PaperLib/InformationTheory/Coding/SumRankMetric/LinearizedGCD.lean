@@ -119,7 +119,9 @@ theorem IsMonic.ne_zero {P : QPoly F K q} (hP : IsMonic P) : P ≠ 0 :=
   TauCeti.OreExtension.Monic.ne_zero hP
 
 theorem isMonic_one : IsMonic (1 : QPoly F K q) := TauCeti.OreExtension.monic_one
+
 theorem isMonic_X : IsMonic (X : QPoly F K q) := TauCeti.OreExtension.monic_X
+
 theorem isMonic_X_pow (n : ℕ) : IsMonic (X ^ n : QPoly F K q) :=
   TauCeti.OreExtension.monic_X_pow n
 

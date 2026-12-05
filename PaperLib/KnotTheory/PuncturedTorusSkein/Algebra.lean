@@ -242,16 +242,22 @@ theorem ofFreeAlgebra_def (A : Rˣ) :
 
 /-- The meridian curve generator $x = (1, 0)_T \in K_A(\Sigma_{1,1})$. -/
 @[expose] def x (A : Rˣ) : PuncturedTorusSkein R A := ofFreeAlgebra A (FreeAlgebra.ι R .x)
+
 /-- The longitude curve generator $y = (0, 1)_T \in K_A(\Sigma_{1,1})$. -/
 @[expose] def y (A : Rˣ) : PuncturedTorusSkein R A := ofFreeAlgebra A (FreeAlgebra.ι R .y)
+
 /-- The $(1, 1)$ curve generator $z = (1, 1)_T \in K_A(\Sigma_{1,1})$. -/
 @[expose] def z (A : Rˣ) : PuncturedTorusSkein R A := ofFreeAlgebra A (FreeAlgebra.ι R .z)
+
 /-- The opposite-smoothing curve $z'' = (1, -1)_T \in K_A(\Sigma_{1,1})$. -/
 @[expose] def zAlt (A : Rˣ) : PuncturedTorusSkein R A := ofFreeAlgebra A (FreeAlgebra.ι R .zAlt)
+
 /-- The opposite-smoothing curve $y'' = (2, 1)_T \in K_A(\Sigma_{1,1})$. -/
 @[expose] def yAlt (A : Rˣ) : PuncturedTorusSkein R A := ofFreeAlgebra A (FreeAlgebra.ι R .yAlt)
+
 /-- The opposite-smoothing curve $x'' = (1, 2)_T \in K_A(\Sigma_{1,1})$. -/
 @[expose] def xAlt (A : Rˣ) : PuncturedTorusSkein R A := ofFreeAlgebra A (FreeAlgebra.ι R .xAlt)
+
 /-- The boundary-parallel peripheral loop $\partial \in K_A(\Sigma_{1,1})$. -/
 @[expose] def boundaryLoop (A : Rˣ) : PuncturedTorusSkein R A :=
   ofFreeAlgebra A (FreeAlgebra.ι R .boundaryLoop)
@@ -499,24 +505,34 @@ private structure SemilinearTarget {R' : Type*} [CommRing R']
 
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [Zero B] :
     Zero (SemilinearTarget σ B) := ⟨⟨0⟩⟩
+
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [Add B] :
     Add (SemilinearTarget σ B) := ⟨fun a b ↦ ⟨a.val + b.val⟩⟩
+
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [Neg B] :
     Neg (SemilinearTarget σ B) := ⟨fun a ↦ ⟨-a.val⟩⟩
+
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [Sub B] :
     Sub (SemilinearTarget σ B) := ⟨fun a b ↦ ⟨a.val - b.val⟩⟩
+
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [One B] :
     One (SemilinearTarget σ B) := ⟨⟨1⟩⟩
+
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [Mul B] :
     Mul (SemilinearTarget σ B) := ⟨fun a b ↦ ⟨a.val * b.val⟩⟩
+
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [AddCommGroup B] :
     SMul ℕ (SemilinearTarget σ B) := ⟨fun n a ↦ ⟨n • a.val⟩⟩
+
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [AddCommGroup B] :
     SMul ℤ (SemilinearTarget σ B) := ⟨fun n a ↦ ⟨n • a.val⟩⟩
+
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [Ring B] :
     NatCast (SemilinearTarget σ B) := ⟨fun n ↦ ⟨n⟩⟩
+
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [Ring B] :
     IntCast (SemilinearTarget σ B) := ⟨fun n ↦ ⟨n⟩⟩
+
 private instance {R' : Type*} [CommRing R'] (σ : R →+* R') (B : Type*) [Ring B] :
     Pow (SemilinearTarget σ B) ℕ := ⟨fun a n ↦ ⟨a.val ^ n⟩⟩
 

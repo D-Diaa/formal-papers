@@ -380,6 +380,7 @@ private theorem isSubmersionOfComplement_snd {𝕜 E E' H G M N : Type*} [Nontri
   exact (extChartAt J p.2).right_inv hy.2
 
 private lemma one_le_smooth : (1 : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.2 le_top
+
 private lemma smooth_ne_zero : (∞ : ℕ∞ω) ≠ 0 := by simp
 
 private theorem isSubmersion_comp_diffeomorph_changeModel

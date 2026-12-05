@@ -90,6 +90,7 @@ section TriangleGeometry
 
 /-- Unsigned Euclidean area `|triSignedArea2D K|` of a planar affine triangle `K`. -/
 noncomputable def triArea2D (K : Affine.Triangle ℝ Vec2) : ℝ := |triSignedArea2D K|
+
 theorem triArea2D_def (K : Affine.Triangle ℝ Vec2) : triArea2D K = |triSignedArea2D K| := rfl
 
 private lemma triSignedArea2D_ne_zero (K : Affine.Triangle ℝ Vec2) : triSignedArea2D K ≠ 0 := by
@@ -207,6 +208,7 @@ private lemma triangleEdge_subset_closedInterior (K : Affine.Triangle ℝ Vec2) 
 /-- Euclidean length of the edge opposite vertex `i` of `K`. -/
 noncomputable def edgeLength2D (K : Affine.Triangle ℝ Vec2) (i : Fin 3) : ℝ :=
   dist (K.points (i + 1)) (K.points (i + 2))
+
 theorem edgeLength2D_def (K : Affine.Triangle ℝ Vec2) (i : Fin 3) :
     edgeLength2D K i = dist (K.points (i + 1)) (K.points (i + 2)) := rfl
 
@@ -222,6 +224,7 @@ theorem edgeLength2D_le_diam_closedInterior (K : Affine.Triangle ℝ Vec2) (i : 
 
 /-- Euclidean perimeter `∑ i : Fin 3, edgeLength2D K i` of a planar triangle `K`. -/
 noncomputable def triPerimeter2D (K : Affine.Triangle ℝ Vec2) : ℝ := ∑ i : Fin 3, edgeLength2D K i
+
 theorem triPerimeter2D_def (K : Affine.Triangle ℝ Vec2) :
     triPerimeter2D K = ∑ i : Fin 3, edgeLength2D K i := rfl
 
@@ -735,9 +738,11 @@ section MeshInfrastructure
 def IsTriangularPartition2D (D : Set Vec2) (mesh : Finset (Affine.Triangle ℝ Vec2)) : Prop :=
   mesh.Nonempty ∧ IsConformingTriangulation2D D mesh ∧
     ∀ K ∈ mesh, interior K.closedInterior ⊆ D
+
 theorem isTriangularPartition2D_def (D : Set Vec2) (mesh : Finset (Affine.Triangle ℝ Vec2)) :
     IsTriangularPartition2D D mesh = (mesh.Nonempty ∧ IsConformingTriangulation2D D mesh ∧
       ∀ K ∈ mesh, interior K.closedInterior ⊆ D) := rfl
+
 @[simp, grind =]
 theorem isTriangularPartition2D_iff (D : Set Vec2) (mesh : Finset (Affine.Triangle ℝ Vec2)) :
     IsTriangularPartition2D D mesh ↔ mesh.Nonempty ∧ IsConformingTriangulation2D D mesh ∧
@@ -943,6 +948,7 @@ theorem card_incidentTriangles_eq_one_or_two {D : Set Vec2}
 /-- Arithmetic-mean inscribed-circle diameter `(|T_e|)⁻¹ ∑_{K ∈ T_e} inscribedDiam2D K` on `e`. -/
 noncomputable def edgeScale (mesh : Finset (Affine.Triangle ℝ Vec2)) (e : Set Vec2) : ℝ :=
   (∑ K ∈ incidentTriangles mesh e, inscribedDiam2D K) / ((incidentTriangles mesh e).card : ℝ)
+
 theorem edgeScale_def (mesh : Finset (Affine.Triangle ℝ Vec2)) (e : Set Vec2) :
     edgeScale mesh e = (∑ K ∈ incidentTriangles mesh e, inscribedDiam2D K) /
       ((incidentTriangles mesh e).card : ℝ) := rfl
@@ -1069,6 +1075,7 @@ theorem edgeMinusIdx_eq_iff {mesh : Finset (Affine.Triangle ℝ Vec2)} {e : Set 
 /-- Canonical unit normal `n_e = outwardNormal2D (edgeMinusTri mesh e) (edgeMinusIdx mesh e)`. -/
 noncomputable def edgeNormal (mesh : Finset (Affine.Triangle ℝ Vec2)) (e : Set Vec2) : Vec2 :=
   outwardNormal2D (edgeMinusTri mesh e) (edgeMinusIdx mesh e)
+
 theorem edgeNormal_def (mesh : Finset (Affine.Triangle ℝ Vec2)) (e : Set Vec2) :
     edgeNormal mesh e = outwardNormal2D (edgeMinusTri mesh e) (edgeMinusIdx mesh e) := rfl
 

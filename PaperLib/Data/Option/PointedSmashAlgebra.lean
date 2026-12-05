@@ -246,8 +246,10 @@ def wedgeDesc {X Y Z : Pointed.{u}} (f : X ⟶ Z) (g : Y ⟶ Z) : WedgeSum X Y �
 
 @[simp, grind =] theorem wedgeCofan_pt (X Y : Pointed.{u}) :
     (wedgeCofan X Y).pt = WedgeSum X Y := (rfl)
+
 @[simp, grind =] theorem wedgeCofan_inl (X Y : Pointed.{u}) :
     (wedgeCofan X Y).inl = wedgeInl X Y := (rfl)
+
 @[simp, grind =] theorem wedgeCofan_inr (X Y : Pointed.{u}) :
     (wedgeCofan X Y).inr = wedgeInr X Y := (rfl)
 
@@ -370,11 +372,14 @@ def smashUnitIsoBool : 𝟙_ Pointed.{0} ≅ Pointed.of (false : Bool) :=
 
 @[simp, grind =] theorem smashUnitIsoBool_hom_none : smashUnitIsoBool.hom.toFun none = false :=
   (rfl)
+
 @[simp, grind =]
 theorem smashUnitIsoBool_hom_some (u : PUnit.{1}) : smashUnitIsoBool.hom.toFun (some u) = true :=
   (rfl)
+
 @[simp, grind =] theorem smashUnitIsoBool_inv_false : smashUnitIsoBool.inv.toFun false = none :=
   (rfl)
+
 @[simp, grind =]
 theorem smashUnitIsoBool_inv_true : smashUnitIsoBool.inv.toFun true = some PUnit.unit := (rfl)
 
@@ -547,10 +552,13 @@ noncomputable scoped instance typeToPointedBraided : typeToPointed.{u}.Braided w
 
 @[simp, grind =] theorem typeToPointed_ε :
     Functor.LaxMonoidal.ε typeToPointed.{u} = 𝟙 (𝟙_ Pointed.{u}) := (rfl)
+
 @[simp, grind =] theorem typeToPointed_η :
     Functor.OplaxMonoidal.η typeToPointed.{u} = 𝟙 (𝟙_ Pointed.{u}) := (rfl)
+
 @[simp, grind =] theorem typeToPointed_μ (α β : Type u) :
     Functor.LaxMonoidal.μ typeToPointed.{u} α β = (typeToPointedProdIso α β).inv := (rfl)
+
 @[simp, grind =] theorem typeToPointed_δ (α β : Type u) :
     Functor.OplaxMonoidal.δ typeToPointed.{u} α β = (typeToPointedProdIso α β).hom := (rfl)
 
@@ -593,12 +601,15 @@ theorem typeToPointed_map_braiding (α β : Type u) :
 @[simp, grind =]
 theorem pointedToOptionAlgebra_obj_A (X : Pointed.{u}) :
     (pointedToOptionAlgebra.obj X).A = X := rfl
+
 @[grind =]
 theorem pointedToOptionAlgebra_obj_a_none (X : Pointed.{u}) :
     (pointedToOptionAlgebra.obj X).a none = X.point := rfl
+
 @[grind =]
 theorem pointedToOptionAlgebra_obj_a_some (X : Pointed.{u}) (x : X) :
     (pointedToOptionAlgebra.obj X).a (some x) = x := rfl
+
 @[grind =]
 theorem pointedToOptionAlgebra_map_f {X Y : Pointed.{u}} (f : X ⟶ Y) (x : X) :
     (pointedToOptionAlgebra.map f).f x = f.toFun x := rfl
@@ -618,6 +629,7 @@ private theorem optionAlgebra_unit_some {M : (ofTypeMonad Option.{u}).Algebra} (
 @[simp, grind =]
 theorem optionAlgebraToPointed_obj (M : (ofTypeMonad Option.{u}).Algebra) :
     optionAlgebraToPointed.obj M = Pointed.of (M.a none) := rfl
+
 @[simp, grind =]
 theorem optionAlgebraToPointed_map {M N : (ofTypeMonad Option.{u}).Algebra}
     (f : M ⟶ N) (x : M.A) : (optionAlgebraToPointed.map f).toFun x = f.f x := rfl
@@ -637,6 +649,7 @@ def optionAlgebraEquivPointed : (ofTypeMonad Option.{u}).Algebra ≌ Pointed.{u}
 
 @[simp, grind =] theorem optionAlgebraEquivPointed_functor :
     optionAlgebraEquivPointed.{u}.functor = optionAlgebraToPointed := (rfl)
+
 @[simp, grind =] theorem optionAlgebraEquivPointed_inverse :
     optionAlgebraEquivPointed.{u}.inverse = pointedToOptionAlgebra := (rfl)
 
@@ -1049,6 +1062,7 @@ def optionKleisliToPointedFullyFaithful : optionKleisliToPointed.{u}.FullyFaithf
 
 instance instOptionKleisliToPointedFull : optionKleisliToPointed.{u}.Full :=
   optionKleisliToPointedFullyFaithful.full
+
 instance instOptionKleisliToPointedFaithful : optionKleisliToPointed.{u}.Faithful :=
   optionKleisliToPointedFullyFaithful.faithful
 
@@ -1141,6 +1155,7 @@ noncomputable def optionKleisliEquivPointed : KleisliCat Option.{u} ≌ Pointed.
 
 @[simp, grind =] theorem optionKleisliEquivPointed_functor :
     optionKleisliEquivPointed.{u}.functor = optionKleisliToPointed := (rfl)
+
 @[simp, grind =] theorem optionKleisliEquivPointed_inverse :
     optionKleisliEquivPointed.{u}.inverse = pointedToOptionKleisli := (rfl)
 

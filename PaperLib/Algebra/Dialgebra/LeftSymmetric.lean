@@ -61,13 +61,16 @@ variable {A : Type*} [LeftSymmetricDialgebraRing A]
 /-- Right inner interchange `x ⊣ (y ⊣ z) = x ⊣ (y ⊢ z)` in an LSDA. -/
 theorem dashv_dashv_eq_dashv_vdash (x y z : A) : dashv x (dashv y z) = dashv x (vdash y z) :=
   dashv_dashv_eq_dashv_vdash' x y z
+
 /-- Left inner interchange `(x ⊢ y) ⊢ z = (x ⊣ y) ⊢ z` in an LSDA. -/
 theorem vdash_vdash_eq_dashv_vdash (x y z : A) : vdash (vdash x y) z = vdash (dashv x y) z :=
   vdash_vdash_eq_dashv_vdash' x y z
+
 /-- Mixed left-symmetric associator identity in an LSDA. -/
 theorem lsd_mixed (x y z : A) :
     dashv x (dashv y z) - dashv (dashv x y) z = vdash y (dashv x z) - dashv (vdash y x) z :=
   lsd_mixed' x y z
+
 /-- Right-operation left-symmetric associator identity in an LSDA. -/
 theorem lsd_vdash (x y z : A) :
     vdash x (vdash y z) - vdash (vdash x y) z = vdash y (vdash x z) - vdash (vdash y x) z :=
@@ -93,6 +96,7 @@ instance NullDialgebra.instLeftSymmetricDialgebraRing {A : Type*} [AddCommGroup 
   vdash_vdash_eq_dashv_vdash' _ _ _ := by simp
   lsd_mixed' _ _ _ := by simp
   lsd_vdash' _ _ _ := by simp
+
 /-- Quotient of an LSDA by a two-sided dialgebra ideal is an LSDA. -/
 instance Submodule.Quotient.instLeftSymmetricDialgebraRing {R A : Type*} [CommRing R]
     [LeftSymmetricDialgebraRing A] [DialgebraModule R A] (I : Submodule R A)
@@ -206,10 +210,14 @@ def PreLieAsDialgebra (A : Type v) : Type v := A
 namespace PreLieAsDialgebra
 /-- Wraps an element of `A` into `PreLieAsDialgebra A`. -/
 def of {A : Type v} (x : A) : PreLieAsDialgebra A := x
+
 /-- Extracts the underlying element of `A` from `PreLieAsDialgebra A`. -/
 def toInner {A : Type v} (x : PreLieAsDialgebra A) : A := x
+
 @[simp] theorem toInner_of {A : Type v} (x : A) : toInner (of x) = x := rfl
+
 @[simp] theorem of_toInner {A : Type v} (x : PreLieAsDialgebra A) : of (toInner x) = x := rfl
+
 instance instNontrivial {A : Type v} [Nontrivial A] : Nontrivial (PreLieAsDialgebra A) :=
   ‹Nontrivial A›
 
@@ -222,10 +230,13 @@ instance instDialgebraRing {A : Type v} [NonUnitalNonAssocRing A] :
     dashv_add := fun x y z ↦ congrArg of (mul_add (toInner x) (toInner y) (toInner z)),
     add_vdash := fun x y z ↦ congrArg of (add_mul (toInner x) (toInner y) (toInner z)),
     vdash_add := fun x y z ↦ congrArg of (mul_add (toInner x) (toInner y) (toInner z)) }
+
 @[simp, grind =] theorem dashv_apply {A : Type v} [NonUnitalNonAssocRing A]
     (x y : PreLieAsDialgebra A) : toInner (DialgebraRing.dashv x y) = toInner x * toInner y := rfl
+
 @[simp, grind =] theorem vdash_apply {A : Type v} [NonUnitalNonAssocRing A]
     (x y : PreLieAsDialgebra A) : toInner (DialgebraRing.vdash x y) = toInner x * toInner y := rfl
+
 /-- `R`-dialgebra module structure on `PreLieAsDialgebra A`. -/
 instance instDialgebraModule {R : Type u} {A : Type v} [CommRing R] [NonUnitalNonAssocRing A]
     [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] :
@@ -235,6 +246,7 @@ instance instDialgebraModule {R : Type u} {A : Type v} [CommRing R] [NonUnitalNo
     dashv_smul := fun r x y ↦ congrArg of (mul_smul_comm r (toInner x) (toInner y)),
     smul_vdash := fun r x y ↦ congrArg of (smul_mul_assoc r (toInner x) (toInner y)),
     vdash_smul := fun r x y ↦ congrArg of (mul_smul_comm r (toInner x) (toInner y)) }
+
 /-- A left pre-Lie ring `A` viewed as `PreLieAsDialgebra A` is an LSDA. -/
 instance instLeftSymmetricDialgebraRing {A : Type v} [LeftPreLieRing A] :
     LeftSymmetricDialgebraRing (PreLieAsDialgebra A) where
@@ -311,10 +323,14 @@ def AssocAsDialgebra (A : Type v) : Type v := A
 namespace AssocAsDialgebra
 /-- Wraps an element of `A` into `AssocAsDialgebra A`. -/
 def of {A : Type v} (x : A) : AssocAsDialgebra A := x
+
 /-- Extracts the underlying element of `A` from `AssocAsDialgebra A`. -/
 def toInner {A : Type v} (x : AssocAsDialgebra A) : A := x
+
 @[simp] theorem toInner_of {A : Type v} (x : A) : toInner (of x) = x := rfl
+
 @[simp] theorem of_toInner {A : Type v} (x : AssocAsDialgebra A) : of (toInner x) = x := rfl
+
 instance instNontrivial {A : Type v} [Nontrivial A] : Nontrivial (AssocAsDialgebra A) :=
   ‹Nontrivial A›
 
@@ -327,10 +343,13 @@ instance instDialgebraRing {A : Type v} [NonUnitalNonAssocRing A] :
     dashv_add := fun x y z ↦ congrArg of (mul_add (toInner x) (toInner y) (toInner z)),
     add_vdash := fun x y z ↦ congrArg of (add_mul (toInner x) (toInner y) (toInner z)),
     vdash_add := fun x y z ↦ congrArg of (mul_add (toInner x) (toInner y) (toInner z)) }
+
 @[simp, grind =] theorem dashv_apply {A : Type v} [NonUnitalNonAssocRing A]
     (x y : AssocAsDialgebra A) : toInner (DialgebraRing.dashv x y) = toInner x * toInner y := rfl
+
 @[simp, grind =] theorem vdash_apply {A : Type v} [NonUnitalNonAssocRing A]
     (x y : AssocAsDialgebra A) : toInner (DialgebraRing.vdash x y) = toInner x * toInner y := rfl
+
 /-- `R`-dialgebra module structure on `AssocAsDialgebra A`. -/
 instance instDialgebraModule {R : Type u} {A : Type v} [CommRing R] [NonUnitalNonAssocRing A]
     [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] :
@@ -340,6 +359,7 @@ instance instDialgebraModule {R : Type u} {A : Type v} [CommRing R] [NonUnitalNo
     dashv_smul := fun r x y ↦ congrArg of (mul_smul_comm r (toInner x) (toInner y)),
     smul_vdash := fun r x y ↦ congrArg of (smul_mul_assoc r (toInner x) (toInner y)),
     vdash_smul := fun r x y ↦ congrArg of (mul_smul_comm r (toInner x) (toInner y)) }
+
 /-- A non-unital associative ring `A` viewed as `AssocAsDialgebra A` is diassociative. -/
 instance instDiassociativeRing {A : Type v} [NonUnitalRing A] :
     DiassociativeRing (AssocAsDialgebra A) where
@@ -385,21 +405,29 @@ def DialgebraCommutator (A : Type v) : Type v := A
 namespace DialgebraCommutator
 /-- Wraps an element of `A` into `DialgebraCommutator A`. -/
 def of {A : Type v} (x : A) : DialgebraCommutator A := x
+
 /-- Extracts the underlying element of `A` from `DialgebraCommutator A`. -/
 def toInner {A : Type v} (x : DialgebraCommutator A) : A := x
+
 @[simp] theorem toInner_of {A : Type v} (x : A) : toInner (of x) = x := rfl
+
 @[simp] theorem of_toInner {A : Type v} (x : DialgebraCommutator A) : of (toInner x) = x := rfl
+
 instance instNontrivial {A : Type v} [Nontrivial A] : Nontrivial (DialgebraCommutator A) :=
   ‹Nontrivial A›
+
 instance instAddCommGroup {A : Type v} [AddCommGroup A] :
     AddCommGroup (DialgebraCommutator A) := inferInstanceAs (AddCommGroup A)
+
 instance instModule {R : Type u} {A : Type v} [CommRing R] [AddCommGroup A] [Module R A] :
     Module R (DialgebraCommutator A) := inferInstanceAs (Module R A)
 
 @[simp] theorem toInner_add {A : Type v} [AddCommGroup A] (x y : DialgebraCommutator A) :
     toInner (x + y) = toInner x + toInner y := rfl
+
 @[simp] theorem toInner_sub {A : Type v} [AddCommGroup A] (x y : DialgebraCommutator A) :
     toInner (x - y) = toInner x - toInner y := rfl
+
 @[simp] theorem toInner_smul {R : Type u} {A : Type v} [CommRing R] [AddCommGroup A] [Module R A]
     (r : R) (x : DialgebraCommutator A) : toInner (r • x) = r • toInner x := rfl
 
@@ -418,12 +446,15 @@ instance instBracket {A : Type v} [DialgebraRing A] :
 private theorem dashv_sub {A : Type*} [DialgebraRing A] (a b c : A) :
     DialgebraRing.dashv a (b - c) = DialgebraRing.dashv a b - DialgebraRing.dashv a c := by
   rw [sub_eq_add_neg, DialgebraRing.dashv_add, DialgebraRing.dashv_neg, ← sub_eq_add_neg]
+
 private theorem sub_dashv {A : Type*} [DialgebraRing A] (a b c : A) :
     DialgebraRing.dashv (a - b) c = DialgebraRing.dashv a c - DialgebraRing.dashv b c := by
   rw [sub_eq_add_neg, DialgebraRing.add_dashv, DialgebraRing.neg_dashv, ← sub_eq_add_neg]
+
 private theorem vdash_sub {A : Type*} [DialgebraRing A] (a b c : A) :
     DialgebraRing.vdash a (b - c) = DialgebraRing.vdash a b - DialgebraRing.vdash a c := by
   rw [sub_eq_add_neg, DialgebraRing.vdash_add, DialgebraRing.vdash_neg, ← sub_eq_add_neg]
+
 private theorem sub_vdash {A : Type*} [DialgebraRing A] (a b c : A) :
     DialgebraRing.vdash (a - b) c = DialgebraRing.vdash a c - DialgebraRing.vdash b c := by
   rw [sub_eq_add_neg, DialgebraRing.add_vdash, DialgebraRing.neg_vdash, ← sub_eq_add_neg]
@@ -599,10 +630,14 @@ def DiassocWitness (K : Type u) : Type u := Fin 2 → K
 namespace DiassocWitness
 /-- Wraps `Fin 2 → K` into `DiassocWitness K`. -/
 def of {K : Type u} (x : Fin 2 → K) : DiassocWitness K := x
+
 /-- Extracts `Fin 2 → K` from `DiassocWitness K`. -/
 def toInner {K : Type u} (x : DiassocWitness K) : Fin 2 → K := x
+
 @[simp] theorem toInner_of {K : Type u} (x : Fin 2 → K) : toInner (of x) = x := rfl
+
 @[simp] theorem of_toInner {K : Type u} (x : DiassocWitness K) : of (toInner x) = x := rfl
+
 instance instNontrivial {K : Type u} [Nontrivial K] : Nontrivial (DiassocWitness K) :=
   inferInstanceAs (Nontrivial (Fin 2 → K))
 
@@ -615,11 +650,15 @@ instance instDialgebraRing {K : Type u} [CommRing K] : DialgebraRing (DiassocWit
     dashv_add := fun x y z ↦ funext fun i ↦ mul_add (toInner x i) (toInner y 0) (toInner z 0),
     add_vdash := fun x y z ↦ funext fun i ↦ add_mul (toInner x 0) (toInner y 0) (toInner z i),
     vdash_add := fun x y z ↦ funext fun i ↦ mul_add (toInner x 0) (toInner y i) (toInner z i) }
+
 @[simp, grind =] theorem dashv_apply {K : Type u} [CommRing K] (x y : DiassocWitness K)
     (i : Fin 2) : toInner (DialgebraRing.dashv x y) i = toInner x i * toInner y 0 := rfl
+
 @[simp, grind =] theorem vdash_apply {K : Type u} [CommRing K] (x y : DiassocWitness K)
     (i : Fin 2) : toInner (DialgebraRing.vdash x y) i = toInner x 0 * toInner y i := rfl
+
 @[simp] theorem toInner_zero {K : Type u} [CommRing K] : toInner (0 : DiassocWitness K) = 0 := rfl
+
 /-- `K`-dialgebra module structure on `DiassocWitness K`. -/
 instance instDialgebraModule {K : Type u} [CommRing K] : DialgebraModule K (DiassocWitness K) :=
   { toModule := inferInstanceAs (Module K (Fin 2 → K)),
@@ -627,6 +666,7 @@ instance instDialgebraModule {K : Type u} [CommRing K] : DialgebraModule K (Dias
     dashv_smul := fun r x y ↦ funext fun i ↦ mul_left_comm (toInner x i) r (toInner y 0),
     smul_vdash := fun r x y ↦ funext fun i ↦ mul_assoc r (toInner x 0) (toInner y i),
     vdash_smul := fun r x y ↦ funext fun i ↦ mul_left_comm (toInner x 0) r (toInner y i) }
+
 /-- `DiassocWitness K` is a diassociative ring (and hence an LSDA) over any `CommRing K`. -/
 instance instDiassociativeRing {K : Type u} [CommRing K] :
     DiassociativeRing (DiassocWitness K) where

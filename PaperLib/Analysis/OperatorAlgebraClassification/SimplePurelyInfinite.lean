@@ -66,39 +66,49 @@ namespace ULift
 section CStarInstances
 /-- Involution on `ULift A` lifted from `A`. -/
 instance instStar {A : Type*} [Star A] : Star (ULift A) where star x := .up (star x.down)
+
 /-- The star involution on `ULift A` commutes with `ULift.down`. -/
 @[simp] theorem down_star {A : Type*} [Star A] (x : ULift A) : (star x).down = star x.down := rfl
+
 /-- `ULift.up` commutes with the star involution. -/
 @[simp] theorem up_star {A : Type*} [Star A] (a : A) : up (star a) = star (up a) := rfl
+
 /-- Star-ring structure on `ULift A`. -/
 instance instStarRing {A : Type*} [NonUnitalNonAssocSemiring A] [StarRing A] :
     StarRing (ULift A) where
   star_involutive x := ULift.ext (star_star x.down)
   star_mul x y := ULift.ext (star_mul x.down y.down)
   star_add x y := ULift.ext (star_add x.down y.down)
+
 /-- Star-module structure on `ULift A`. -/
 instance instStarModule {R A : Type*} [Star R] [Star A] [SMul R A] [StarModule R A] :
     StarModule R (ULift A) where
   star_smul r x := ULift.ext (star_smul r x.down)
+
 /-- $C^*$-ring structure on `ULift A`. -/
 instance instCStarRing {A : Type*} [NonUnitalNormedRing A] [StarRing A] [CStarRing A] :
     CStarRing (ULift A) where
   norm_mul_self_le x := CStarRing.norm_mul_self_le (x := x.down)
+
 /-- Non-unital $C^*$-algebra structure on `ULift A`. -/
 instance instNonUnitalCStarAlgebra {A : Type*} [NonUnitalCStarAlgebra A] :
     NonUnitalCStarAlgebra (ULift A) where
   norm_mul_self_le x := CStarRing.norm_mul_self_le (x := x.down)
   smul_comm c x y := ULift.ext (smul_comm c x.down y.down)
+
 /-- Unital $C^*$-algebra structure on `ULift A`. -/
 instance instCStarAlgebra {A : Type*} [CStarAlgebra A] : CStarAlgebra (ULift A) where
+
 /-- Canonical $*$-algebra equivalence `ULift A ≃⋆ₐ[R] A`. -/
 def starAlgEquiv (R A : Type*) [Add A] [Mul A] [SMul R A] [Star A] : ULift A ≃⋆ₐ[R] A :=
   { toFun := ULift.down, invFun := ULift.up, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl,
     map_star' := fun _ ↦ rfl }
+
 /-- Applying `ULift.starAlgEquiv` returns the underlying element via `ULift.down`. -/
 @[simp, grind =] theorem starAlgEquiv_apply (R A : Type*) [Add A] [Mul A] [SMul R A] [Star A]
     (x : ULift A) : starAlgEquiv R A x = x.down := rfl
+
 /-- Applying `(ULift.starAlgEquiv R A).symm` lifts an element via `ULift.up`. -/
 @[simp, grind =] theorem starAlgEquiv_symm_apply (R A : Type*) [Add A] [Mul A] [SMul R A] [Star A]
     (a : A) : (starAlgEquiv R A).symm a = .up a := rfl
@@ -113,10 +123,12 @@ section Simple
 two-sided ideals are `⊥` and `⊤`. -/
 def IsSimpleCStarAlgebra (A : Type*) [NonUnitalCStarAlgebra A] : Prop :=
   Nontrivial A ∧ ∀ I : TwoSidedIdeal A, IsClosed (I : Set A) → I = ⊥ ∨ I = ⊤
+
 /-- Definitional equality for `IsSimpleCStarAlgebra`. -/
 theorem isSimpleCStarAlgebra_def (A : Type*) [NonUnitalCStarAlgebra A] :
     IsSimpleCStarAlgebra A =
       (Nontrivial A ∧ ∀ I : TwoSidedIdeal A, IsClosed (I : Set A) → I = ⊥ ∨ I = ⊤) := rfl
+
 /-- Characterization of `IsSimpleCStarAlgebra` in terms of nontriviality and closed ideals. -/
 @[grind =] theorem isSimpleCStarAlgebra_iff (A : Type*) [NonUnitalCStarAlgebra A] :
     IsSimpleCStarAlgebra A ↔
@@ -213,11 +225,13 @@ $a \ne 0$). -/
 def IsPurelyInfiniteSimple (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A] : Prop :=
   IsSimpleCStarAlgebra A ∧ IsEmpty (A ≃⋆ₐ[ℂ] ℂ) ∧
     ∀ a b : A, 0 ≤ a → a ≠ 0 → 0 ≤ b → CuntzSubequiv b a
+
 /-- Definitional equality for `IsPurelyInfiniteSimple`. -/
 theorem isPurelyInfiniteSimple_def (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A] :
     IsPurelyInfiniteSimple A =
       (IsSimpleCStarAlgebra A ∧ IsEmpty (A ≃⋆ₐ[ℂ] ℂ) ∧
         ∀ a b : A, 0 ≤ a → a ≠ 0 → 0 ≤ b → CuntzSubequiv b a) := rfl
+
 /-- Characterization of `IsPurelyInfiniteSimple` via simplicity, non-isomorphism with
 $\mathbb{C}$, and Cuntz domination. -/
 @[grind =] theorem isPurelyInfiniteSimple_iff (A : Type*) [NonUnitalCStarAlgebra A]
@@ -229,10 +243,12 @@ $\mathbb{C}$, and Cuntz domination. -/
 def IsKirchbergAlgebra (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] : Prop :=
   SeparableSpace A ∧ IsNuclearCStarAlgebra A ∧ IsPurelyInfiniteSimple A
+
 /-- Definitional equality for `IsKirchbergAlgebra`. -/
 theorem isKirchbergAlgebra_def (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] : IsKirchbergAlgebra A =
       (SeparableSpace A ∧ IsNuclearCStarAlgebra A ∧ IsPurelyInfiniteSimple A) := rfl
+
 /-- Characterization of `IsKirchbergAlgebra` as separable, nuclear, and purely infinite simple. -/
 @[grind =] theorem isKirchbergAlgebra_iff (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] : IsKirchbergAlgebra A ↔
@@ -473,6 +489,7 @@ theorem dimDropSubalgebra_def (p q : ℕ) :
       {f | (∀ i j, ∃ c : ℂ, f 0 i j = algebraMap ℂ _ c) ∧
         ∃ B : CStarMatrix (Fin q) (Fin q) ℂ,
           f 1 = CStarMatrix.ofMatrix (Matrix.scalar (Fin p) B)} := rfl
+
 /-- Membership characterization for `dimDropSubalgebra p q` via the endpoint boundary
 conditions. -/
 @[grind =] theorem mem_dimDropSubalgebra_iff {p q : ℕ}
@@ -517,12 +534,14 @@ def IsJiangSuStable (A : Type*) [CStarAlgebra A] : Prop :=
   ∀ n : ℕ, 2 ≤ n → ∀ (F : Finset A) (G : Finset (DimDropAlgebra n (n + 1))) (ε : ℝ),
     0 < ε → ∃ φ : DimDropAlgebra n (n + 1) →⋆ₐ[ℂ] A,
       ∀ g ∈ G, ∀ a ∈ F, ‖φ g * a - a * φ g‖ < ε
+
 /-- Definitional equality for `IsJiangSuStable`. -/
 theorem isJiangSuStable_def (A : Type*) [CStarAlgebra A] :
     IsJiangSuStable A =
       (∀ n : ℕ, 2 ≤ n → ∀ (F : Finset A) (G : Finset (DimDropAlgebra n (n + 1))) (ε : ℝ),
         0 < ε → ∃ φ : DimDropAlgebra n (n + 1) →⋆ₐ[ℂ] A,
           ∀ g ∈ G, ∀ a ∈ F, ‖φ g * a - a * φ g‖ < ε) := rfl
+
 /-- Characterization of `IsJiangSuStable` via approximately central maps from $I(n, n + 1)$. -/
 @[grind =] theorem isJiangSuStable_iff (A : Type*) [CStarAlgebra A] :
     IsJiangSuStable A ↔
@@ -770,6 +789,7 @@ def HasSemisplitQuotient : Prop :=
   let _ : PartialOrder (A ⧸ I) := CStarAlgebra.spectralOrder (A ⧸ I)
   have _ : StarOrderedRing (A ⧸ I) := CStarAlgebra.spectralOrderedRing (A ⧸ I)
   ∃ s : (A ⧸ I) →CP A, s.IsContractive ∧ ∀ q : A ⧸ I, TwoSidedIdeal.Quotient.mk I (s q) = q
+
 /-- Definitional equality for `HasSemisplitQuotient`. -/
 theorem hasSemisplitQuotient_def : HasSemisplitQuotient I =
     (let _ : PartialOrder A := CStarAlgebra.spectralOrder A
@@ -778,6 +798,7 @@ theorem hasSemisplitQuotient_def : HasSemisplitQuotient I =
      have _ : StarOrderedRing (A ⧸ I) := CStarAlgebra.spectralOrderedRing (A ⧸ I)
      ∃ s : (A ⧸ I) →CP A, s.IsContractive ∧
        ∀ q : A ⧸ I, TwoSidedIdeal.Quotient.mk I (s q) = q) := rfl
+
 /-- Characterization of `HasSemisplitQuotient` by existence of a contractive completely positive
 section. -/
 @[grind =] theorem hasSemisplitQuotient_iff : HasSemisplitQuotient I ↔

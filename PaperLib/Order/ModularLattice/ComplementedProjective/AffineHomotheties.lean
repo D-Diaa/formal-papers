@@ -45,7 +45,9 @@ universe u
 namespace PaperLib.Order.ProjectiveGeometry
 
 private abbrev PG (P : Type u) := _root_.Order.ProjectiveGeometry P
+
 private abbrev Sub {P : Type u} (G : PG P) := _root_.Order.ProjectiveGeometry.Subspace G
+
 private abbrev atom {P : Type u} {G : PG P} (p : P) : Sub G :=
   _root_.Order.ProjectiveGeometry.Subspace.atomOfPoint (G := G) p
 

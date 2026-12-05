@@ -204,6 +204,7 @@ private structure FareyPair where
 
 private def fareyZero : FareyPair :=
   ⟨0, 1, le_rfl, Nat.zero_le 1, (Nat.coprime_zero_left 1).mpr rfl⟩
+
 private def fareyOne : FareyPair := ⟨1, 1, le_rfl, le_rfl, Nat.coprime_one_left 1⟩
 
 private def FareyPair.toRat (p : FareyPair) : ℚ := (p.a : ℚ) / (p.q : ℚ)

@@ -445,8 +445,11 @@ def rotGen2 (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, -t], ![t,
 theorem rotGen2_def (t : ℝ) : rotGen2 t = Matrix.of ![![0, -t], ![t, 0]] := by rfl
 
 @[simp, grind =] theorem rotGen2_zero_zero (t : ℝ) : rotGen2 t 0 0 = 0 := by rfl
+
 @[simp, grind =] theorem rotGen2_zero_one (t : ℝ) : rotGen2 t 0 1 = -t := by rfl
+
 @[simp, grind =] theorem rotGen2_one_zero (t : ℝ) : rotGen2 t 1 0 = t := by rfl
+
 @[simp, grind =] theorem rotGen2_one_one (t : ℝ) : rotGen2 t 1 1 = 0 := by rfl
 
 /-- `Matrix.rotGen2` is skew-symmetric. -/

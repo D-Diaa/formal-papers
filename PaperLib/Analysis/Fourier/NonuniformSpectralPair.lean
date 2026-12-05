@@ -807,6 +807,7 @@ lemma nonuniformFreq_def (N : ℕ) (r : ℤ) (k : ℤ × Fin 2) : nonuniformFreq
     if k.2 = 0 then 2 * (k.1 : ℝ) else (r : ℝ) / N + 2 * (k.1 : ℝ) := rfl
 
 @[simp] lemma nonuniformFreq_zero (N : ℕ) (r l : ℤ) : nonuniformFreq N r (l, 0) = 2 * (l : ℝ) := rfl
+
 @[simp] lemma nonuniformFreq_one (N : ℕ) (r l : ℤ) :
     nonuniformFreq N r (l, 1) = (r : ℝ) / N + 2 * (l : ℝ) := rfl
 

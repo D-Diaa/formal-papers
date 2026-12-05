@@ -601,6 +601,7 @@ lemma p_mul_rem (D : MatrixBundle M) (f : D.ι) (l : Fin D.L) (t : Fin (D.m f l)
 /-- Index type for copies of `g₀ f` carved across base blocks. -/
 abbrev I (D : MatrixBundle M) (f : D.ι) : Type _ :=
   Σ l : Fin D.L, Fin (D.m f l) × Fin (D.k l)
+
 theorem I_def (D : MatrixBundle M) (f : D.ι) :
   D.I f = (Σ l : Fin D.L, Fin (D.m f l) × Fin (D.k l)) := rfl
 
@@ -611,6 +612,7 @@ lemma nonempty_I (D : MatrixBundle M) (f : D.ι) : Nonempty (D.I f) := by
 /-- Partial isometry mapping `g₀ f` onto the `(l, t, r)`-th carved copy. -/
 def u (D : MatrixBundle M) (f : D.ι) (i : D.I f) : M :=
   D.e i.1 i.2.2 ⟨0, D.hk i.1⟩ * D.v f i.1 i.2.1
+
 theorem u_def (D : MatrixBundle M) (f : D.ι) (i : D.I f) :
   D.u f i = D.e i.1 i.2.2 ⟨0, D.hk i.1⟩ * D.v f i.1 i.2.1 := rfl
 
@@ -766,6 +768,7 @@ theorem blockUnitInl_def (D : MatrixBundle M) (f : D.ι) (l' : Fin (D.L' f))
 def blockUnitInr (D : MatrixBundle M) (f : D.ι) (l : Fin D.L)
     (r s : Fin (D.k l)) : M :=
   D.e l r ⟨0, D.hk l⟩ * D.rem f l * D.e l ⟨0, D.hk l⟩ s
+
 theorem blockUnitInr_def (D : MatrixBundle M) (f : D.ι) (l : Fin D.L) (r s : Fin (D.k l)) :
   D.blockUnitInr f l r s = D.e l r ⟨0, D.hk l⟩ * D.rem f l * D.e l ⟨0, D.hk l⟩ s := rfl
 

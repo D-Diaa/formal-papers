@@ -50,18 +50,23 @@ open _root_.FloatingPoint
 
 private lemma zpow_neg_natCast_mul_pow (n : ℕ) : (2 : ℝ) ^ (-(n : ℤ)) * (2 : ℝ) ^ n = 1 := by
   rw [← zpow_natCast, ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), neg_add_cancel, zpow_zero]
+
 private lemma pow_mul_zpow_neg_natCast (n : ℕ) : (2 : ℝ) ^ n * (2 : ℝ) ^ (-(n : ℤ)) = 1 := by
   rw [mul_comm, zpow_neg_natCast_mul_pow]
+
 private lemma zpow_neg_natCast_lt_one {n : ℕ} (hn : 1 ≤ n) : (2 : ℝ) ^ (-(n : ℤ)) < 1 := by
   rw [zpow_neg, zpow_natCast]; exact inv_lt_one_of_one_lt₀ (one_lt_pow₀ (by norm_num) (by omega))
+
 private lemma abs_one_sub_zpow_neg_lt_one {n : ℕ} (hn : 1 ≤ n) :
     |1 - (2 : ℝ) ^ (-(n : ℤ))| < 1 := by
   have hpos : (0 : ℝ) < (2 : ℝ) ^ (-(n : ℤ)) := by positivity
   have hlt : (2 : ℝ) ^ (-(n : ℤ)) < 1 := zpow_neg_natCast_lt_one hn
   rw [abs_lt]; constructor <;> linarith
+
 private lemma pow_mul_zpow_neg_eq {a b : ℕ} (c : ℤ) (h : (a : ℤ) + -(b : ℤ) = c) :
     (2 : ℝ) ^ a * (2 : ℝ) ^ (-(b : ℤ)) = (2 : ℝ) ^ c := by
   rw [← zpow_natCast, ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), h]
+
 private lemma succ_mul_sub_one_eq {t k : ℕ} (ht : 1 ≤ t) (hk : 1 ≤ k) :
     (k + 1) * t - 1 = t + (k * t - 1) := by
   have hkt : 1 ≤ k * t := Nat.mul_pos hk ht
@@ -356,6 +361,7 @@ private lemma abs_sub_zpow_mul_roundEven_eq (t s : ℕ) (x : ℝ) :
         ((2 : ℝ) ^ (s * t - 1) * x - (roundEven ((2 : ℝ) ^ (s * t - 1) * x) : ℝ)) by
       rw [mul_sub, ← mul_assoc, zpow_neg_natCast_mul_pow, one_mul],
     abs_mul, abs_of_pos hzpos]
+
 private lemma zpow_neg_sub_one_mul_half {t s : ℕ} (ht : 1 ≤ t) (hs : 1 ≤ s) :
     (2 : ℝ) ^ (-((s * t - 1 : ℕ) : ℤ)) * (1 / 2) = (2 : ℝ) ^ (-((s * t : ℕ) : ℤ)) := by
   have hst : 1 ≤ s * t := Nat.mul_pos hs ht

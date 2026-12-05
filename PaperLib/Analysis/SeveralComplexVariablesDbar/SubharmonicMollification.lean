@@ -126,6 +126,7 @@ section SubharmonicPotentialTheory
 private lemma upperSemicontinuous_of_psh_univ {u : ℂ → EReal}
     (hu : IsPlurisubharmonicOn u Set.univ) : UpperSemicontinuous u := fun x y hy ↦ by
   simpa [nhdsWithin_univ] using hu.upperSemicontinuousOn x (mem_univ x) y hy
+
 private lemma circleAverage_affine_eq {f : ℂ → ℝ} (z v : ℂ) :
     Real.circleAverage (fun ζ ↦ f (z + ζ • v)) 0 1 = Real.circleAverage f z ‖v‖ := by
   rw [Real.circleAverage_def, Real.circleAverage_eq_integral_add (arg v)]
@@ -134,6 +135,7 @@ private lemma circleAverage_affine_eq {f : ℂ → ℝ} (z v : ℂ) :
   rw [show ((θ + arg v : ℝ) : ℂ) * I = (θ : ℂ) * I + (arg v : ℂ) * I by push_cast; ring,
     Complex.exp_add]
   linear_combination Complex.exp ((θ : ℂ) * I) * (Complex.norm_mul_exp_arg_mul_I v).symm
+
 private lemma isPlurisubharmonicOn_of_harmonicOnNhd {H : ℂ → ℝ} {U : Set ℂ}
     (hH : HarmonicOnNhd H U) : IsPlurisubharmonicOn (fun z ↦ (H z : EReal)) U := by
   refine (isPlurisubharmonicOn_coe_iff hH.continuousOn).2 fun z _ v hD ↦ ?_
@@ -222,13 +224,16 @@ private lemma setLIntegral_Ioo_neg_pi_pi_eq_Ioc {g : ℝ → ℝ≥0∞}
     (measurePreserving_add_right volume (2 * Real.pi)).restrict_preimage measurableSet_Ioc
   rw [← hmp_res.lintegral_comp_emb (measurableEmbedding_addRight (2 * Real.pi)) g]
   exact lintegral_congr fun θ ↦ (hg θ).symm
+
 private lemma polarCoord_symm_eq_circleMap (r θ : ℝ) :
     Complex.polarCoord.symm (r, θ) = circleMap 0 r θ := by
   rw [Complex.polarCoord_symm_apply, circleMap, zero_add, Complex.exp_mul_I,
     Complex.ofReal_cos, Complex.ofReal_sin]
+
 private lemma continuous_complex_polarCoord_symm : Continuous Complex.polarCoord.symm := by
   rw [show (Complex.polarCoord.symm : ℝ × ℝ → ℂ) = fun p ↦ circleMap 0 p.1 p.2 from
     funext fun p ↦ polarCoord_symm_eq_circleMap p.1 p.2]; fun_prop
+
 private lemma integrableOn_ball_toReal_and_ae_ne_bot {u : ℂ → EReal}
     (hu : IsPlurisubharmonicOn u Set.univ) {z₀ : ℂ} (hz₀ : u z₀ ≠ ⊥) (R : ℝ) :
     (∀ᵐ w ∂volume.restrict (ball z₀ R), u w ≠ ⊥) ∧
@@ -354,6 +359,7 @@ private lemma sub_planarPoissonIntegral_eq {f : ℂ → ℝ} {z w : ℂ} {R : �
     (f := fun ξ ↦ poissonKernel z w ξ * (f ξ - M')) (c := z) (R := R)
   rw [Real.circleAverage_congr_sphere (f₂ := fun ξ ↦ poissonKernel z w ξ * (M' - f ξ))
     fun ξ _ ↦ by simp only [smul_eq_mul]; ring, smul_eq_mul] at hsm; linarith
+
 private lemma circle_toReal_properties {u : ℂ → EReal}
     (hu : IsPlurisubharmonicOn u Set.univ) (hne : ∃ z₀, u z₀ ≠ ⊥) (z : ℂ) {R : ℝ} (hR : 0 < R) :
     (∀ᵐ θ ∂volume.restrict (Ioc (0 : ℝ) (2 * Real.pi)), u (circleMap z R θ) ≠ ⊥) ∧
@@ -573,9 +579,13 @@ section RadialMollification
 
 private noncomputable def unitBump1D : ContDiffBump (0 : ℝ) :=
   { rIn := 1 / 4, rOut := 1, rIn_pos := by norm_num, rIn_lt_rOut := by norm_num }
+
 private noncomputable def radBump1D (w : ℂ) : ℝ := unitBump1D (‖w‖ ^ 2)
+
 private noncomputable def radKern1D (w : ℂ) : ℝ := radBump1D w / ∫ t : ℂ, radBump1D t ∂volume
+
 private noncomputable def radKernScaled (ε : ℝ) (w : ℂ) : ℝ := (ε ^ 2)⁻¹ * radKern1D (ε⁻¹ • w)
+
 private noncomputable def subharmonicMollify (u : ℂ → EReal) (ε : ℝ) (z : ℂ) : ℝ :=
   ∫ w : ℂ, radKernScaled ε w * (u (z - w)).toReal ∂volume
 
@@ -585,6 +595,7 @@ private lemma tsupport_radBump1D_subset : tsupport radBump1D ⊆ closedBall (0 :
     refine Function.mem_support.1 hw (unitBump1D.zero_of_le_dist ?_)
     rw [dist_zero_right, Real.norm_of_nonneg (sq_nonneg ‖w‖)]
     change 1 ≤ ‖w‖ ^ 2; nlinarith [le_of_not_ge hlt]) isClosed_closedBall
+
 private lemma integral_radBump1D_pos : 0 < ∫ w : ℂ, radBump1D w ∂volume := by
   have hsm : ContDiff ℝ ∞ radBump1D := unitBump1D.contDiff.comp (contDiff_norm_sq ℂ)
   have hcpt := HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : ℂ) 1)
@@ -595,11 +606,14 @@ private lemma integral_radBump1D_pos : 0 < ∫ w : ℂ, radBump1D w ∂volume :=
         simp only [radBump1D, norm_zero, zero_pow two_ne_zero]
         exact unitBump1D.one_of_mem_closedBall (mem_closedBall_self unitBump1D.rIn_pos.le)
       rw [h0]; exact one_ne_zero)
+
 private lemma contDiff_radKernScaled (ε : ℝ) : ContDiff ℝ ∞ (radKernScaled ε) :=
   contDiff_const.mul (((unitBump1D.contDiff.comp (contDiff_norm_sq ℂ)).div_const _).comp
     (contDiff_const_smul ε⁻¹))
+
 private lemma radKernScaled_nonneg (ε : ℝ) (w : ℂ) : 0 ≤ radKernScaled ε w :=
   mul_nonneg (inv_nonneg.2 (sq_nonneg ε)) (div_nonneg unitBump1D.nonneg integral_radBump1D_pos.le)
+
 private lemma tsupport_radKernScaled_subset {ε : ℝ} (hε : 0 < ε) :
     tsupport (radKernScaled ε) ⊆ closedBall (0 : ℂ) ε :=
   closure_minimal (fun w hw ↦ by
@@ -608,13 +622,16 @@ private lemma tsupport_radKernScaled_subset {ε : ℝ} (hε : 0 < ε) :
         rw [radKernScaled, radKern1D, h0, zero_div, mul_zero])))
     rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hε.le)] at hle
     exact mem_closedBall_zero_iff.2 ((inv_mul_le_one₀ hε).1 hle)) isClosed_closedBall
+
 private lemma hasCompactSupport_radKernScaled {ε : ℝ} (hε : 0 < ε) :
     HasCompactSupport (radKernScaled ε) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall 0 ε)
     ((subset_tsupport _).trans (tsupport_radKernScaled_subset hε))
+
 private lemma radKernScaled_eq_zero_of_notMem {ε : ℝ} (hε : 0 < ε) {w : ℂ}
     (hw : w ∉ closedBall (0 : ℂ) ε) : radKernScaled ε w = 0 :=
   image_eq_zero_of_notMem_tsupport fun hm ↦ hw (tsupport_radKernScaled_subset hε hm)
+
 private lemma integral_radKernScaled {ε : ℝ} (hε : 0 < ε) :
     ∫ w : ℂ, radKernScaled ε w ∂volume = 1 := by
   have hk1 : ∫ w : ℂ, radKern1D w ∂volume = 1 := by
@@ -623,6 +640,7 @@ private lemma integral_radKernScaled {ε : ℝ} (hε : 0 < ε) :
   rw [Measure.integral_comp_inv_smul_of_nonneg volume radKern1D hε.le,
     Complex.finrank_real_complex, smul_eq_mul, hk1, mul_one,
     inv_mul_cancel₀ (pow_ne_zero 2 hε.ne')]
+
 private lemma integrable_radKernScaled_mul_of_integrableOn {g : ℂ → ℝ} {ε : ℝ} (hε : 0 < ε)
     (hg : IntegrableOn g (closedBall (0 : ℂ) ε) volume) :
     Integrable (fun w : ℂ ↦ radKernScaled ε w * g w) volume := by
@@ -634,6 +652,7 @@ private lemma integrable_radKernScaled_mul_of_integrableOn {g : ℂ → ℝ} {ε
     integrable_indicator_iff measurableSet_closedBall]
   exact hg.continuousOn_mul (contDiff_radKernScaled ε).continuous.continuousOn
     (isCompact_closedBall 0 ε)
+
 private lemma integrable_radKernScaled_mul_sub {f : ℂ → ℝ} (hf_loc : LocallyIntegrable f volume)
     {ε : ℝ} (hε : 0 < ε) (z : ℂ) :
     Integrable (fun w : ℂ ↦ radKernScaled ε w * f (z - w)) volume :=
@@ -642,6 +661,7 @@ private lemma integrable_radKernScaled_mul_sub {f : ℂ → ℝ} (hf_loc : Local
       ext w; simp [mem_closedBall, dist_eq_norm]]
     exact ((Measure.measurePreserving_sub_left volume z).integrableOn_comp_preimage
       (measurableEmbedding_subLeft z)).2 (hf_loc.integrableOn_isCompact (isCompact_closedBall z ε)))
+
 private lemma subharmonicMollify_polar {f : ℂ → ℝ} (hf_meas : Measurable f)
     (hf_loc : LocallyIntegrable f volume) {ε : ℝ} (hε : 0 < ε) (z : ℂ) :
     IntegrableOn (fun s : ℝ ↦

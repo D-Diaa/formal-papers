@@ -103,12 +103,16 @@ lemma isP3Triple_iff (G : SimpleGraph V) (a b c : V) :
   Iff.rfl
 
 lemma IsP3Triple.ne_ends {G : SimpleGraph V} {a b c : V} (h : G.IsP3Triple a b c) : a ≠ c := h.1
+
 lemma IsP3Triple.adj_left {G : SimpleGraph V} {a b c : V} (h : G.IsP3Triple a b c) : G.Adj a b :=
   h.2.1
+
 lemma IsP3Triple.adj_right {G : SimpleGraph V} {a b c : V} (h : G.IsP3Triple a b c) : G.Adj b c :=
   h.2.2
+
 lemma IsP3Triple.ne_left {G : SimpleGraph V} {a b c : V} (h : G.IsP3Triple a b c) : a ≠ b :=
   h.2.1.ne
+
 lemma IsP3Triple.ne_right {G : SimpleGraph V} {a b c : V} (h : G.IsP3Triple a b c) : b ≠ c :=
   h.2.2.ne
 

@@ -60,8 +60,11 @@ namespace MeasureTheory
 section DyadicDepauw
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private def e2Mk (a b : ℝ) : E2 := WithLp.toLp 2 ![a, b]
+
 private lemma e2Mk_apply_zero (a b : ℝ) : e2Mk a b 0 = a := rfl
+
 private lemma e2Mk_apply_one (a b : ℝ) : e2Mk a b 1 = b := rfl
 
 private lemma integrableOn_Ioo_of_bound {f : ℝ → ℝ} {a b C : ℝ} (hm : Measurable f)
@@ -93,7 +96,9 @@ private lemma depauwStage_eq_of_mem {k : ℕ} {t : ℝ}
   simp [depauwStage, hfl]
 
 private noncomputable def dyadicOrigin1 (k : ℕ) : E2 := e2Mk 0 (-(2 : ℝ) ^ (-(k + 1 : ℤ)))
+
 private def depauwSign1 (m _n : ℤ) : ℝ := if Even m then 1 else -1
+
 private def depauwSign2 (_m n : ℤ) : ℝ := if Even n then 1 else 0
 
 private lemma abs_depauwSign1_le (m n : ℤ) : |depauwSign1 m n| ≤ 1 := by

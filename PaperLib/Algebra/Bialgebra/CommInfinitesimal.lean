@@ -59,10 +59,12 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 `mul x y = mul y x` and `mul (mul x y) z = mul x (mul y z)` hold for all `x, y, z : A`. -/
 @[expose] def IsCommAssocMul (mul : A →ₗ[R] A →ₗ[R] A) : Prop :=
   (∀ x y : A, mul x y = mul y x) ∧ (∀ x y z : A, mul (mul x y) z = mul x (mul y z))
+
 /-- Definitional unfolding of `LinearMap.IsCommAssocMul`. -/
 theorem isCommAssocMul_def (mul : A →ₗ[R] A →ₗ[R] A) :
     mul.IsCommAssocMul =
       ((∀ x y : A, mul x y = mul y x) ∧ (∀ x y z : A, mul (mul x y) z = mul x (mul y z))) := rfl
+
 /-- Characterization of `LinearMap.IsCommAssocMul` as commutativity and associativity. -/
 theorem isCommAssocMul_iff (mul : A →ₗ[R] A →ₗ[R] A) :
     mul.IsCommAssocMul ↔
@@ -126,11 +128,13 @@ the direct sum `A₁ × A₂`. -/
   LinearMap.mk₂ R (fun p₁ p₂ ↦ (mul₁ p₁.1 p₂.1, mul₂ p₁.2 p₂.2))
     (fun _ _ _ ↦ by ext <;> simp) (fun _ _ _ ↦ by ext <;> simp)
     (fun _ _ _ ↦ by ext <;> simp) (fun _ _ _ ↦ by ext <;> simp)
+
 /-- Definitional unfolding of `LinearMap.prodCommAssocMul`. -/
 theorem prodCommAssocMul_def (mul₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁) (mul₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂) :
     prodCommAssocMul mul₁ mul₂ = LinearMap.mk₂ R (fun p₁ p₂ ↦ (mul₁ p₁.1 p₂.1, mul₂ p₁.2 p₂.2))
       (fun _ _ _ ↦ by ext <;> simp) (fun _ _ _ ↦ by ext <;> simp)
       (fun _ _ _ ↦ by ext <;> simp) (fun _ _ _ ↦ by ext <;> simp) := rfl
+
 @[simp, grind =] theorem prodCommAssocMul_apply
     (mul₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁) (mul₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂) (p₁ p₂ : A₁ × A₂) :
     prodCommAssocMul mul₁ mul₂ p₁ p₂ = (mul₁ p₁.1 p₂.1, mul₂ p₁.2 p₂.2) := rfl
@@ -157,9 +161,11 @@ theorem isCommAssocMul_prodCommAssocMul_iff
 `mul₁ x₁ x₂ ⊗ₜ mul₂ y₁ y₂` on `A₁ ⊗[R] A₂`. -/
 @[expose] def tensorCommAssocMul (mul₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁) (mul₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂) :
     (A₁ ⊗[R] A₂) →ₗ[R] (A₁ ⊗[R] A₂) →ₗ[R] A₁ ⊗[R] A₂ := TensorProduct.map₂ mul₁ mul₂
+
 /-- Definitional unfolding of `LinearMap.tensorCommAssocMul`. -/
 theorem tensorCommAssocMul_def (mul₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁) (mul₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂) :
     tensorCommAssocMul mul₁ mul₂ = TensorProduct.map₂ mul₁ mul₂ := rfl
+
 @[simp, grind =] theorem tensorCommAssocMul_tmul
     (mul₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁) (mul₂ : A₂ →ₗ[R] A₂ →ₗ[R] A₂) (x₁ x₂ : A₁) (y₁ y₂ : A₂) :
     tensorCommAssocMul mul₁ mul₂ (x₁ ⊗ₜ[R] y₁) (x₂ ⊗ₜ[R] y₂) = mul₁ x₁ x₂ ⊗ₜ[R] mul₂ y₁ y₂ := rfl
@@ -194,9 +200,11 @@ variable {R A V W : Type*} [CommRing R]
 `μ (mul x y) = μ x ∘ₗ μ y` for all `x, y : A`. -/
 @[expose] def IsCommAssocRep (mul : A →ₗ[R] A →ₗ[R] A) (μ : A →ₗ[R] Module.End R V) : Prop :=
   ∀ x y : A, μ (mul x y) = μ x ∘ₗ μ y
+
 /-- Definitional unfolding of `LinearMap.IsCommAssocRep`. -/
 theorem isCommAssocRep_def (mul : A →ₗ[R] A →ₗ[R] A) (μ : A →ₗ[R] Module.End R V) :
     IsCommAssocRep mul μ = (∀ x y : A, μ (mul x y) = μ x ∘ₗ μ y) := rfl
+
 /-- Characterization of `LinearMap.IsCommAssocRep` via operator multiplicativity. -/
 theorem isCommAssocRep_iff (mul : A →ₗ[R] A →ₗ[R] A) (μ : A →ₗ[R] Module.End R V) :
     IsCommAssocRep mul μ ↔ ∀ x y : A, μ (mul x y) = μ x ∘ₗ μ y := Iff.rfl
@@ -204,6 +212,7 @@ theorem isCommAssocRep_iff (mul : A →ₗ[R] A →ₗ[R] A) (μ : A →ₗ[R] M
 /-- Operator multiplicativity `μ (mul x y) = μ x ∘ₗ μ y` of a representation. -/
 theorem IsCommAssocRep.map_mul {mul : A →ₗ[R] A →ₗ[R] A} {μ : A →ₗ[R] Module.End R V}
     (hμ : IsCommAssocRep mul μ) (x y : A) : μ (mul x y) = μ x ∘ₗ μ y := hμ x y
+
 /-- Pointwise multiplicativity `μ (mul x y) v = μ x (μ y v)` of a representation. -/
 theorem IsCommAssocRep.map_mul_apply {mul : A →ₗ[R] A →ₗ[R] A} {μ : A →ₗ[R] Module.End R V}
     (hμ : IsCommAssocRep mul μ) (x y : A) (v : V) : μ (mul x y) v = μ x (μ y v) :=
@@ -214,6 +223,7 @@ theorem IsCommAssocRep.map_mul_apply {mul : A →ₗ[R] A →ₗ[R] A} {μ : A �
 theorem IsCommAssocRep.comm {mul : A →ₗ[R] A →ₗ[R] A} {μ : A →ₗ[R] Module.End R V}
     (hmul : mul.IsCommAssocMul) (hμ : IsCommAssocRep mul μ) (x y : A) :
     μ x ∘ₗ μ y = μ y ∘ₗ μ x := by rw [← hμ.map_mul, hmul.comm x y, hμ.map_mul]
+
 /-- Pointwise commutativity `μ x (μ y v) = μ y (μ x v)` when `mul` is commutative. -/
 theorem IsCommAssocRep.comm_apply {mul : A →ₗ[R] A →ₗ[R] A} {μ : A →ₗ[R] Module.End R V}
     (hmul : mul.IsCommAssocMul) (hμ : IsCommAssocRep mul μ) (x y : A) (v : V) :
@@ -234,21 +244,28 @@ theorem IsCommAssocRep.conj {mul : A →ₗ[R] A →ₗ[R] A} {μ : A →ₗ[R] 
 @[expose] def commAssocDualMap (μ : A →ₗ[R] Module.End R V) :
     A →ₗ[R] Module.End R (Module.Dual R V) :=
   -(Module.Dual.transpose ∘ₗ μ)
+
 /-- Definitional unfolding of `LinearMap.commAssocDualMap`. -/
 theorem commAssocDualMap_def (μ : A →ₗ[R] Module.End R V) :
     commAssocDualMap μ = -(Module.Dual.transpose ∘ₗ μ) := rfl
+
 /-- Evaluation of `commAssocDualMap μ` at `x : A` as `-Module.Dual.transpose (μ x)`. -/
 theorem commAssocDualMap_eq_neg_transpose (μ : A →ₗ[R] Module.End R V) (x : A) :
     commAssocDualMap μ x = -Module.Dual.transpose (μ x) := rfl
+
 @[simp, grind =] theorem commAssocDualMap_apply (μ : A →ₗ[R] Module.End R V)
     (x : A) (ξ : Module.Dual R V) (v : V) : commAssocDualMap μ x ξ v = -ξ (μ x v) := rfl
+
 @[simp, grind =] theorem commAssocDualMap_zero :
     commAssocDualMap (0 : A →ₗ[R] Module.End R V) = 0 := by ext; simp
+
 @[simp, grind =] theorem commAssocDualMap_add (μ₁ μ₂ : A →ₗ[R] Module.End R V) :
     commAssocDualMap (μ₁ + μ₂) = commAssocDualMap μ₁ + commAssocDualMap μ₂ := by
   ext; simp [add_comm]
+
 @[simp, grind =] theorem commAssocDualMap_neg (μ : A →ₗ[R] Module.End R V) :
     commAssocDualMap (-μ) = -commAssocDualMap μ := by ext; simp
+
 @[simp, grind =] theorem commAssocDualMap_smul (c : R) (μ : A →ₗ[R] Module.End R V) :
     commAssocDualMap (c • μ) = c • commAssocDualMap μ := by ext; simp
 
@@ -264,18 +281,24 @@ algebra representation `μ`, satisfying `⟨(-μ*)(x) ξ, v⟩ = ⟨ξ, μ(x) v�
 @[expose] def commAssocDualRep (μ : A →ₗ[R] Module.End R V) :
     A →ₗ[R] Module.End R (Module.Dual R V) :=
   -commAssocDualMap μ
+
 /-- Definitional unfolding of `LinearMap.commAssocDualRep` as `-commAssocDualMap μ`. -/
 theorem commAssocDualRep_def (μ : A →ₗ[R] Module.End R V) :
     commAssocDualRep μ = -commAssocDualMap μ := rfl
+
 @[simp, grind =] theorem commAssocDualRep_apply (μ : A →ₗ[R] Module.End R V)
     (x : A) (ξ : Module.Dual R V) (v : V) :
     commAssocDualRep μ x ξ v = ξ (μ x v) := by simp [commAssocDualRep_def]
+
 @[simp, grind =] theorem commAssocDualRep_zero :
     commAssocDualRep (0 : A →ₗ[R] Module.End R V) = 0 := by ext; simp
+
 @[simp, grind =] theorem commAssocDualRep_add (μ₁ μ₂ : A →ₗ[R] Module.End R V) :
     commAssocDualRep (μ₁ + μ₂) = commAssocDualRep μ₁ + commAssocDualRep μ₂ := by ext; simp
+
 @[simp, grind =] theorem commAssocDualRep_neg (μ : A →ₗ[R] Module.End R V) :
     commAssocDualRep (-μ) = -commAssocDualRep μ := by ext; simp
+
 @[simp, grind =] theorem commAssocDualRep_smul (c : R) (μ : A →ₗ[R] Module.End R V) :
     commAssocDualRep (c • μ) = c • commAssocDualRep μ := by ext; simp
 
@@ -288,8 +311,10 @@ theorem IsCommAssocRep.dual {mul : A →ₗ[R] A →ₗ[R] A} {μ : A →ₗ[R] 
 /-- Left-multiplication (adjoint) operator family `𝓛 : A →ₗ[R] Module.End R A` sending `x` to
 `y ↦ mul x y`. -/
 @[expose] def commAssocAdjoint (mul : A →ₗ[R] A →ₗ[R] A) : A →ₗ[R] Module.End R A := mul
+
 /-- Definitional unfolding of `LinearMap.commAssocAdjoint`. -/
 theorem commAssocAdjoint_def (mul : A →ₗ[R] A →ₗ[R] A) : commAssocAdjoint mul = mul := rfl
+
 @[simp, grind =] theorem commAssocAdjoint_apply (mul : A →ₗ[R] A →ₗ[R] A) (x y : A) :
     commAssocAdjoint mul x y = mul x y := rfl
 
@@ -304,9 +329,11 @@ theorem IsCommAssocMul.isCommAssocRep_adjoint {mul : A →ₗ[R] A →ₗ[R] A}
 @[expose] def commAssocCoadjoint (mul : A →ₗ[R] A →ₗ[R] A) :
     A →ₗ[R] Module.End R (Module.Dual R A) :=
   commAssocDualRep mul
+
 /-- Definitional unfolding of `LinearMap.commAssocCoadjoint`. -/
 theorem commAssocCoadjoint_def (mul : A →ₗ[R] A →ₗ[R] A) :
     commAssocCoadjoint mul = commAssocDualRep mul := rfl
+
 @[simp, grind =] theorem commAssocCoadjoint_apply (mul : A →ₗ[R] A →ₗ[R] A)
     (x : A) (ξ : Module.Dual R A) (y : A) :
     commAssocCoadjoint mul x ξ y = ξ (mul x y) := commAssocDualRep_apply mul x ξ y
@@ -324,6 +351,7 @@ theorem IsCommAssocMul.isCommAssocRep_coadjoint {mul : A →ₗ[R] A →ₗ[R] A
   LinearMap.mk₂ R (fun p₁ p₂ ↦ (mul p₁.1 p₂.1, μ p₁.1 p₂.2 + μ p₂.1 p₁.2))
     (fun _ _ _ ↦ by ext <;> simp [add_add_add_comm]) (fun _ _ _ ↦ by ext <;> simp [smul_add])
     (fun _ _ _ ↦ by ext <;> simp [add_add_add_comm]) (fun _ _ _ ↦ by ext <;> simp [smul_add])
+
 /-- Definitional unfolding of `LinearMap.semidirectCommAssocMul`. -/
 theorem semidirectCommAssocMul_def (mul : A →ₗ[R] A →ₗ[R] A) (μ : A →ₗ[R] Module.End R V) :
     semidirectCommAssocMul mul μ =
@@ -331,6 +359,7 @@ theorem semidirectCommAssocMul_def (mul : A →ₗ[R] A →ₗ[R] A) (μ : A →
         (fun _ _ _ ↦ by ext <;> simp [add_add_add_comm]) (fun _ _ _ ↦ by ext <;> simp [smul_add])
         (fun _ _ _ ↦ by ext <;> simp [add_add_add_comm])
         (fun _ _ _ ↦ by ext <;> simp [smul_add]) := rfl
+
 @[simp, grind =] theorem semidirectCommAssocMul_apply
     (mul : A →ₗ[R] A →ₗ[R] A) (μ : A →ₗ[R] Module.End R V) (p₁ p₂ : A × V) :
     semidirectCommAssocMul mul μ p₁ p₂ = (mul p₁.1 p₂.1, μ p₁.1 p₂.2 + μ p₂.1 p₁.2) := rfl
@@ -369,6 +398,7 @@ variable {R A B : Type*} [CommRing R]
   IsCommAssocRep mulA μA ∧ IsCommAssocRep mulB μB ∧
     (∀ x : A, ∀ a b : B, μA x (mulB a b) = mulB (μA x a) b + μA (μB a x) b) ∧
     (∀ a : B, ∀ x y : A, μB a (mulA x y) = mulA (μB a x) y + μB (μA x a) y)
+
 /-- Definitional unfolding of `LinearMap.IsCommAssocMatchedPair`. -/
 theorem isCommAssocMatchedPair_def (mulA : A →ₗ[R] A →ₗ[R] A) (mulB : B →ₗ[R] B →ₗ[R] B)
     (μA : A →ₗ[R] Module.End R B) (μB : B →ₗ[R] Module.End R A) :
@@ -376,6 +406,7 @@ theorem isCommAssocMatchedPair_def (mulA : A →ₗ[R] A →ₗ[R] A) (mulB : B 
       (IsCommAssocRep mulA μA ∧ IsCommAssocRep mulB μB ∧
         (∀ x : A, ∀ a b : B, μA x (mulB a b) = mulB (μA x a) b + μA (μB a x) b) ∧
         (∀ a : B, ∀ x y : A, μB a (mulA x y) = mulA (μB a x) y + μB (μA x a) y)) := rfl
+
 /-- Characterization of `LinearMap.IsCommAssocMatchedPair`. -/
 theorem isCommAssocMatchedPair_iff
     (mulA : A →ₗ[R] A →ₗ[R] A) (mulB : B →ₗ[R] B →ₗ[R] B)
@@ -389,15 +420,18 @@ theorem isCommAssocMatchedPair_iff
 theorem IsCommAssocMatchedPair.rep_left {mulA : A →ₗ[R] A →ₗ[R] A} {mulB : B →ₗ[R] B →ₗ[R] B}
     {μA : A →ₗ[R] Module.End R B} {μB : B →ₗ[R] Module.End R A}
     (h : IsCommAssocMatchedPair mulA mulB μA μB) : IsCommAssocRep mulA μA := h.1
+
 /-- Representation property of `μB` extracted from `LinearMap.IsCommAssocMatchedPair`. -/
 theorem IsCommAssocMatchedPair.rep_right {mulA : A →ₗ[R] A →ₗ[R] A} {mulB : B →ₗ[R] B →ₗ[R] B}
     {μA : A →ₗ[R] Module.End R B} {μB : B →ₗ[R] Module.End R A}
     (h : IsCommAssocMatchedPair mulA mulB μA μB) : IsCommAssocRep mulB μB := h.2.1
+
 /-- Mixed compatibility of `μA` with `mulB` extracted from `LinearMap.IsCommAssocMatchedPair`. -/
 theorem IsCommAssocMatchedPair.compat_left {mulA : A →ₗ[R] A →ₗ[R] A} {mulB : B →ₗ[R] B →ₗ[R] B}
     {μA : A →ₗ[R] Module.End R B} {μB : B →ₗ[R] Module.End R A}
     (h : IsCommAssocMatchedPair mulA mulB μA μB) (x : A) (a b : B) :
     μA x (mulB a b) = mulB (μA x a) b + μA (μB a x) b := h.2.2.1 x a b
+
 /-- Mixed compatibility of `μB` with `mulA` extracted from `LinearMap.IsCommAssocMatchedPair`. -/
 theorem IsCommAssocMatchedPair.compat_right {mulA : A →ₗ[R] A →ₗ[R] A} {mulB : B →ₗ[R] B →ₗ[R] B}
     {μA : A →ₗ[R] Module.End R B} {μB : B →ₗ[R] Module.End R A}
@@ -426,6 +460,7 @@ theorem isCommAssocMatchedPair_zero (mulA : A →ₗ[R] A →ₗ[R] A) (mulB : B
       mulB p₁.2 p₂.2 + μA p₁.1 p₂.2 + μA p₂.1 p₁.2))
     (fun _ _ _ ↦ by ext <;> simp <;> abel) (fun _ _ _ ↦ by ext <;> simp [smul_add])
     (fun _ _ _ ↦ by ext <;> simp <;> abel) (fun _ _ _ ↦ by ext <;> simp [smul_add])
+
 /-- Definitional unfolding of `LinearMap.matchedPairCommAssocMul`. -/
 theorem matchedPairCommAssocMul_def (mulA : A →ₗ[R] A →ₗ[R] A) (mulB : B →ₗ[R] B →ₗ[R] B)
     (μA : A →ₗ[R] Module.End R B) (μB : B →ₗ[R] Module.End R A) :
@@ -435,6 +470,7 @@ theorem matchedPairCommAssocMul_def (mulA : A →ₗ[R] A →ₗ[R] A) (mulB : B
           mulB p₁.2 p₂.2 + μA p₁.1 p₂.2 + μA p₂.1 p₁.2))
         (fun _ _ _ ↦ by ext <;> simp <;> abel) (fun _ _ _ ↦ by ext <;> simp [smul_add])
         (fun _ _ _ ↦ by ext <;> simp <;> abel) (fun _ _ _ ↦ by ext <;> simp [smul_add]) := rfl
+
 @[simp, grind =] theorem matchedPairCommAssocMul_apply
     (mulA : A →ₗ[R] A →ₗ[R] A) (mulB : B →ₗ[R] B →ₗ[R] B)
     (μA : A →ₗ[R] Module.End R B) (μB : B →ₗ[R] Module.End R A) (p₁ p₂ : A × B) :
@@ -538,6 +574,7 @@ sending `ξ`, `η`, and `x ⊗ₜ y` to `ξ x * η y`. -/
     (fun _ _ _ ↦ TensorProduct.ext' fun _ _ ↦ by simp [mul_assoc])
     (fun _ _ _ ↦ TensorProduct.ext' fun _ _ ↦ by simp [mul_add])
     (fun _ _ _ ↦ TensorProduct.ext' fun _ _ ↦ by simp [mul_left_comm])
+
 /-- Definitional unfolding of `TensorProduct.evalPair₂`. -/
 theorem evalPair₂_def :
     evalPair₂ (R := R) (A := A) =
@@ -546,6 +583,7 @@ theorem evalPair₂_def :
         (fun _ _ _ ↦ TensorProduct.ext' fun _ _ ↦ by simp [mul_assoc])
         (fun _ _ _ ↦ TensorProduct.ext' fun _ _ ↦ by simp [mul_add])
         (fun _ _ _ ↦ TensorProduct.ext' fun _ _ ↦ by simp [mul_left_comm]) := rfl
+
 @[simp, grind =] theorem evalPair₂_tmul (ξ η : Module.Dual R A) (x y : A) :
     evalPair₂ ξ η (x ⊗ₜ[R] y) = ξ x * η y := rfl
 
@@ -610,11 +648,13 @@ private lemma ext_of_evalPair₃Assoc [Module.Free R A] {w₁ w₂ : A ⊗[R] (A
 `TensorProduct.comm R A A (Δ x) = Δ x` for all `x : A` and `Δ` is coassociative. -/
 @[expose] def IsCocommCoassocCoalgebra (Δ : A →ₗ[R] A ⊗[R] A) : Prop :=
   (∀ x : A, TensorProduct.comm R A A (Δ x) = Δ x) ∧ InfinitesimalBialgebra.IsCoassociativeComul Δ
+
 /-- Definitional unfolding of `LinearMap.IsCocommCoassocCoalgebra`. -/
 theorem isCocommCoassocCoalgebra_def (Δ : A →ₗ[R] A ⊗[R] A) :
     IsCocommCoassocCoalgebra Δ =
       ((∀ x : A, TensorProduct.comm R A A (Δ x) = Δ x) ∧
         InfinitesimalBialgebra.IsCoassociativeComul Δ) := rfl
+
 /-- Characterization of `LinearMap.IsCocommCoassocCoalgebra`. -/
 theorem isCocommCoassocCoalgebra_iff (Δ : A →ₗ[R] A ⊗[R] A) :
     IsCocommCoassocCoalgebra Δ ↔
@@ -624,6 +664,7 @@ theorem isCocommCoassocCoalgebra_iff (Δ : A →ₗ[R] A ⊗[R] A) :
 /-- Cocommutativity `TensorProduct.comm R A A (Δ x) = Δ x` from `IsCocommCoassocCoalgebra`. -/
 theorem IsCocommCoassocCoalgebra.cocomm {Δ : A →ₗ[R] A ⊗[R] A}
     (hΔ : IsCocommCoassocCoalgebra Δ) (x : A) : TensorProduct.comm R A A (Δ x) = Δ x := hΔ.1 x
+
 /-- Coassociativity `InfinitesimalBialgebra.IsCoassociativeComul Δ` from
 `IsCocommCoassocCoalgebra`. -/
 theorem IsCocommCoassocCoalgebra.coassoc {Δ : A →ₗ[R] A ⊗[R] A}
@@ -644,19 +685,25 @@ defined by `⟨Δ*(ξ, η), x⟩ = evalPair₂ ξ η (Δ x)`. -/
 @[expose] def dualCommAssocMul (Δ : A →ₗ[R] A ⊗[R] A) :
     Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A :=
   (TensorProduct.evalPair₂ (R := R) (A := A)).compr₂ (Module.Dual.transpose Δ)
+
 /-- Definitional unfolding of `LinearMap.dualCommAssocMul`. -/
 theorem dualCommAssocMul_def (Δ : A →ₗ[R] A ⊗[R] A) :
     dualCommAssocMul Δ =
       (TensorProduct.evalPair₂ (R := R) (A := A)).compr₂ (Module.Dual.transpose Δ) := rfl
+
 @[simp, grind =] theorem dualCommAssocMul_apply (Δ : A →ₗ[R] A ⊗[R] A)
     (ξ η : Module.Dual R A) (x : A) :
     dualCommAssocMul Δ ξ η x = TensorProduct.evalPair₂ ξ η (Δ x) := rfl
+
 @[simp, grind =] theorem dualCommAssocMul_zero :
     dualCommAssocMul (0 : A →ₗ[R] A ⊗[R] A) = 0 := by ext; simp
+
 @[simp, grind =] theorem dualCommAssocMul_add (Δ₁ Δ₂ : A →ₗ[R] A ⊗[R] A) :
     dualCommAssocMul (Δ₁ + Δ₂) = dualCommAssocMul Δ₁ + dualCommAssocMul Δ₂ := by ext; simp
+
 @[simp, grind =] theorem dualCommAssocMul_neg (Δ : A →ₗ[R] A ⊗[R] A) :
     dualCommAssocMul (-Δ) = -dualCommAssocMul Δ := by ext; simp
+
 @[simp, grind =] theorem dualCommAssocMul_smul (c : R) (Δ : A →ₗ[R] A ⊗[R] A) :
     dualCommAssocMul (c • Δ) = c • dualCommAssocMul Δ := by ext; simp
 
@@ -729,11 +776,13 @@ theorem isCocommCoassocCoalgebra_iff_of_dual [Module.Free R A]
     Prop :=
   mul.IsCommAssocMul ∧ IsCocommCoassocCoalgebra Δ ∧
     ∀ x y : A, Δ (mul x y) = (mul x).rTensor A (Δ y) + (mul y).lTensor A (Δ x)
+
 /-- Definitional unfolding of `LinearMap.IsCommInfinitesimalBialgebra`. -/
 theorem isCommInfinitesimalBialgebra_def (mul : A →ₗ[R] A →ₗ[R] A) (Δ : A →ₗ[R] A ⊗[R] A) :
     IsCommInfinitesimalBialgebra mul Δ =
       (mul.IsCommAssocMul ∧ IsCocommCoassocCoalgebra Δ ∧
         ∀ x y : A, Δ (mul x y) = (mul x).rTensor A (Δ y) + (mul y).lTensor A (Δ x)) := rfl
+
 /-- Characterization of `LinearMap.IsCommInfinitesimalBialgebra`. -/
 theorem isCommInfinitesimalBialgebra_iff
     (mul : A →ₗ[R] A →ₗ[R] A) (Δ : A →ₗ[R] A ⊗[R] A) :
@@ -745,10 +794,12 @@ theorem isCommInfinitesimalBialgebra_iff
 theorem IsCommInfinitesimalBialgebra.isCommAssocMul
     {mul : A →ₗ[R] A →ₗ[R] A} {Δ : A →ₗ[R] A ⊗[R] A}
     (h : IsCommInfinitesimalBialgebra mul Δ) : mul.IsCommAssocMul := h.1
+
 /-- Underlying `IsCocommCoassocCoalgebra` from `IsCommInfinitesimalBialgebra`. -/
 theorem IsCommInfinitesimalBialgebra.isCocommCoassocCoalgebra
     {mul : A →ₗ[R] A →ₗ[R] A} {Δ : A →ₗ[R] A ⊗[R] A}
     (h : IsCommInfinitesimalBialgebra mul Δ) : IsCocommCoassocCoalgebra Δ := h.2.1
+
 /-- Infinitesimal derivation compatibility of `Δ` with `mul` from `IsCommInfinitesimalBialgebra`. -/
 theorem IsCommInfinitesimalBialgebra.comul_mul
     {mul : A →ₗ[R] A →ₗ[R] A} {Δ : A →ₗ[R] A ⊗[R] A}
@@ -774,11 +825,13 @@ theorem IsCocommCoassocCoalgebra.isCommInfinitesimalBialgebra_zero {Δ : A →�
     (mulDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) :
     Module.Dual R A →ₗ[R] Module.End R A :=
   (Module.evalEquiv R A).symm.conj.toLinearMap ∘ₗ commAssocCoadjoint mulDual
+
 /-- Definitional unfolding of `LinearMap.evalCommAssocCoadjoint`. -/
 theorem evalCommAssocCoadjoint_def [Module.IsReflexive R A]
     (mulDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) :
     evalCommAssocCoadjoint mulDual =
       (Module.evalEquiv R A).symm.conj.toLinearMap ∘ₗ commAssocCoadjoint mulDual := rfl
+
 @[simp, grind =] theorem pair_evalCommAssocCoadjoint [Module.IsReflexive R A]
     (mulDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A)
     (ξ η : Module.Dual R A) (x : A) :
@@ -794,14 +847,17 @@ private lemma eq_of_forall_dual_apply_eq [Module.IsReflexive R A] {x₁ x₂ : A
     evalCommAssocCoadjoint
       (0 : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) = 0 := by
   ext ξ x; exact eq_of_forall_dual_apply_eq R fun η ↦ by simp
+
 @[simp, grind =] theorem evalCommAssocCoadjoint_add [Module.IsReflexive R A]
     (m₁ m₂ : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) :
     evalCommAssocCoadjoint (m₁ + m₂) = evalCommAssocCoadjoint m₁ + evalCommAssocCoadjoint m₂ := by
   ext ξ x; exact eq_of_forall_dual_apply_eq R fun η ↦ by simp
+
 @[simp, grind =] theorem evalCommAssocCoadjoint_neg [Module.IsReflexive R A]
     (mulDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) :
     evalCommAssocCoadjoint (-mulDual) = -evalCommAssocCoadjoint mulDual := by
   ext ξ x; exact eq_of_forall_dual_apply_eq R fun η ↦ by simp
+
 @[simp, grind =] theorem evalCommAssocCoadjoint_smul [Module.IsReflexive R A]
     (c : R) (mulDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) :
     evalCommAssocCoadjoint (c • mulDual) = c • evalCommAssocCoadjoint mulDual := by

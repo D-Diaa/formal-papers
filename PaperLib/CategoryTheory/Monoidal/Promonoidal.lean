@@ -100,6 +100,7 @@ variable {F F' : Cᵒᵖ ⥤ Type max u₁ w} {Q Q' : Profunctor.{max u₁ w} C 
 /-- Canonical representative `⟦A, x, q⟧` in `(presheafCompProf F Q).obj (op Y)`. -/
 def presheafCompProf.mk (Y : D) (A : C) (x : F.obj (op A)) (q : (Q.obj A).obj (op Y)) :
     (presheafCompProf F Q).obj (op Y) := Quot.mk _ ⟨A, x, q⟩
+
 /-- Soundness of the coend relation for `presheafCompProf.mk`. -/
 lemma presheafCompProf.mk_eq_of_map {Y : D} {A A' : C} (f : A ⟶ A') (x : F.obj (op A'))
     (q : (Q.obj A).obj (op Y)) :
@@ -107,6 +108,7 @@ lemma presheafCompProf.mk_eq_of_map {Y : D} {A A' : C} (f : A ⟶ A') (x : F.obj
       presheafCompProf.mk Y A' x ((Q.map f).app (op Y) q) :=
   Quot.sound (Types.coendRel.mk
     (F := Profunctor.compDiagram ((Functor.const PUnit.{u₁ + 1}).obj F) Q PUnit.unit Y) f (x, q))
+
 /-- Universal cowedge descent out of `(presheafCompProf F Q).obj (op Y)`. -/
 def presheafCompProf.desc {Y : D} {α : Type*}
     (φ : ∀ A : C, F.obj (op A) → (Q.obj A).obj (op Y) → α)
@@ -114,9 +116,11 @@ def presheafCompProf.desc {Y : D} {α : Type*}
       φ A (F.map f.op x) q = φ A' x ((Q.map f).app (op Y) q)) :
     (presheafCompProf F Q).obj (op Y) → α :=
   Quot.lift (fun ⟨A, x, q⟩ ↦ φ A x q) fun _ _ h ↦ by cases h with | mk f y => exact hφ f y.1 y.2
+
 @[simp] lemma presheafCompProf.desc_mk {Y : D} {α : Type*} {φ hφ} (A : C) (x q) :
     presheafCompProf.desc (F := F) (Q := Q) (Y := Y) (α := α) φ hφ
       (presheafCompProf.mk Y A x q) = φ A x q := rfl
+
 /-- Induction principle on `(presheafCompProf F Q).obj W` avoiding direct unfolding of `Quot`. -/
 @[elab_as_elim]
 lemma presheafCompProf.inductionOn {W : Dᵒᵖ} {motive : (presheafCompProf F Q).obj W → Prop}
@@ -124,9 +128,11 @@ lemma presheafCompProf.inductionOn {W : Dᵒᵖ} {motive : (presheafCompProf F Q
     (h : ∀ (A : C) (x : F.obj (op A)) (q : (Q.obj A).obj W),
       motive (presheafCompProf.mk W.unop A x q)) : motive z :=
   Quot.inductionOn z fun ⟨A, x, q⟩ ↦ h A x q
+
 @[simp] lemma presheafCompProf_map_mk {W W' : Dᵒᵖ} (k : W ⟶ W') (A : C) (x q) :
     (presheafCompProf F Q).map k (presheafCompProf.mk W.unop A x q) =
       presheafCompProf.mk W'.unop A x ((Q.obj A).map k q) := rfl
+
 /-- Functorial action of `presheafCompProf` on natural transformations. -/
 def presheafCompProf.map (α : F ⟶ F') (β : Q ⟶ Q') (Y : D) :
     (presheafCompProf F Q).obj (op Y) ⟶ (presheafCompProf F' Q').obj (op Y) :=
@@ -137,9 +143,11 @@ def presheafCompProf.map (α : F ⟶ F') (β : Q ⟶ Q') (Y : D) :
       have h2 := ConcreteCategory.congr_hom (NatTrans.congr_app (β.naturality f) (op Y)) q
       dsimp at h1 h2; rw [h1, h2]
       exact presheafCompProf.mk_eq_of_map f ((α.app (op A')) x) (((β.app A).app (op Y)) q))
+
 @[simp] lemma presheafCompProf.map_mk (α : F ⟶ F') (β : Q ⟶ Q') (Y : D) (A : C) (x q) :
     presheafCompProf.map α β Y (presheafCompProf.mk Y A x q) =
       presheafCompProf.mk Y A ((α.app (op A)) x) (((β.app A).app (op Y)) q) := rfl
+
 /-- Natural transformation `presheafCompProf F Q ⟶ presheafCompProf F' Q'`. -/
 @[simps! app]
 def presheafCompProf.mapNatTrans (α : F ⟶ F') (β : Q ⟶ Q') :
@@ -149,16 +157,19 @@ def presheafCompProf.mapNatTrans (α : F ⟶ F') (β : Q ⟶ Q') :
     ext z; refine presheafCompProf.inductionOn z fun A x q ↦ ?_
     exact congrArg (presheafCompProf.mk (Q := Q') W'.unop A (α.app (op A) x))
       (ConcreteCategory.congr_hom ((β.app A).naturality k) q)
+
 @[simp] lemma presheafCompProf.mapNatTrans_id (F : Cᵒᵖ ⥤ Type max u₁ w)
     (Q : Profunctor.{max u₁ w} C D) :
     presheafCompProf.mapNatTrans (𝟙 F) (𝟙 Q) = 𝟙 (presheafCompProf F Q) := by
   ext W z; refine presheafCompProf.inductionOn z fun _ _ _ ↦ rfl
+
 @[simp] lemma presheafCompProf.mapNatTrans_comp {F₁ F₂ F₃ : Cᵒᵖ ⥤ Type max u₁ w}
     {Q₁ Q₂ Q₃ : Profunctor.{max u₁ w} C D} (α₁ : F₁ ⟶ F₂) (α₂ : F₂ ⟶ F₃)
     (β₁ : Q₁ ⟶ Q₂) (β₂ : Q₂ ⟶ Q₃) :
     presheafCompProf.mapNatTrans (α₁ ≫ α₂) (β₁ ≫ β₂) =
       presheafCompProf.mapNatTrans α₁ β₁ ≫ presheafCompProf.mapNatTrans α₂ β₂ := by
   ext W z; refine presheafCompProf.inductionOn z fun _ _ _ ↦ rfl
+
 /-- Natural isomorphism `presheafCompProf F Q ≅ presheafCompProf F' Q'`. -/
 def presheafCompProf.mapNatIso (α : F ≅ F') (β : Q ≅ Q') :
     presheafCompProf F Q ≅ presheafCompProf F' Q' where
@@ -182,12 +193,15 @@ def tensorRightMap (P : Profunctor.{max u w} (C × C) C) {Y Y' : C} (g : Y ⟶ Y
     change P.map ((f, 𝟙 Y) : (A, Y) ⟶ (A', Y)) ≫ P.map ((𝟙 A', g) : (A', Y) ⟶ (A', Y')) =
       P.map ((𝟙 A, g) : (A, Y) ⟶ (A, Y')) ≫ P.map ((f, 𝟙 Y') : (A, Y') ⟶ (A', Y'))
     rw [← P.map_comp, ← P.map_comp]; congr 1; exact Prod.ext (by simp) (by simp)
+
 @[simp] lemma tensorRightMap_id (P : Profunctor.{max u w} (C × C) C) (Y : C) :
     tensorRightMap P (𝟙 Y) = 𝟙 (tensorRight P Y) := by ext A : 2; exact P.map_id (A, Y)
+
 @[simp] lemma tensorRightMap_comp (P : Profunctor.{max u w} (C × C) C)
     {Y₁ Y₂ Y₃ : C} (g₁ : Y₁ ⟶ Y₂) (g₂ : Y₂ ⟶ Y₃) :
     tensorRightMap P (g₁ ≫ g₂) = tensorRightMap P g₁ ≫ tensorRightMap P g₂ := by
   ext A : 2; exact tensor_map_comp_left P A g₁ g₂
+
 /-- Natural transformation `tensorLeft P X ⟶ tensorLeft P X'` induced by `f : X ⟶ X'`. -/
 @[simps! app]
 def tensorLeftMap (P : Profunctor.{max u w} (C × C) C) {X X' : C} (f : X ⟶ X') :
@@ -197,8 +211,10 @@ def tensorLeftMap (P : Profunctor.{max u w} (C × C) C) {X X' : C} (f : X ⟶ X'
     change P.map ((𝟙 X, g) : (X, A) ⟶ (X, A')) ≫ P.map ((f, 𝟙 A') : (X, A') ⟶ (X', A')) =
       P.map ((f, 𝟙 A) : (X, A) ⟶ (X', A)) ≫ P.map ((𝟙 X', g) : (X', A) ⟶ (X', A'))
     rw [← P.map_comp, ← P.map_comp]; congr 1; exact Prod.ext (by simp) (by simp)
+
 @[simp] lemma tensorLeftMap_id (P : Profunctor.{max u w} (C × C) C) (X : C) :
     tensorLeftMap P (𝟙 X) = 𝟙 (tensorLeft P X) := by ext A : 2; exact P.map_id (X, A)
+
 @[simp] lemma tensorLeftMap_comp (P : Profunctor.{max u w} (C × C) C)
     {X₁ X₂ X₃ : C} (f₁ : X₁ ⟶ X₂) (f₂ : X₂ ⟶ X₃) :
     tensorLeftMap P (f₁ ≫ f₂) = tensorLeftMap P f₁ ≫ tensorLeftMap P f₂ := by
@@ -216,6 +232,7 @@ def assocLeftProf (P : Profunctor.{max u w} (C × C) C) :
   map_comp f g := by
     change presheafCompProf.mapNatTrans (P.map (f.1 ≫ g.1)) (tensorRightMap P (f.2 ≫ g.2)) = _
     rw [P.map_comp, tensorRightMap_comp, presheafCompProf.mapNatTrans_comp]
+
 /-- Canonical representative in `((assocLeftProf P).obj ((X, Y), Z)).obj (op W)`. -/
 def assocLeftProf.mk (P : Profunctor.{max u w} (C × C) C) (X Y Z W A : C)
     (pXY : (P.obj (X, Y)).obj (op A)) (pAZ : (P.obj (A, Z)).obj (op W)) :
@@ -228,6 +245,7 @@ lemma assocLeftProf.mk_eq_of_map {X Y Z W A A' : C} (f : A ⟶ A') (pXY pAZ) :
     assocLeftProf.mk P X Y Z W A ((P.obj (X, Y)).map f.op pXY) pAZ =
       assocLeftProf.mk P X Y Z W A' pXY ((P.map (f, 𝟙 Z)).app (op W) pAZ) :=
   presheafCompProf.mk_eq_of_map (Q := tensorRight P Z) f pXY pAZ
+
 /-- Universal cowedge descent out of `((assocLeftProf P).obj ((X, Y), Z)).obj (op W)`. -/
 def assocLeftProf.desc {X Y Z W : C} {α : Type*}
     (φ : ∀ A : C, (P.obj (X, Y)).obj (op A) → (P.obj (A, Z)).obj (op W) → α)
@@ -235,18 +253,22 @@ def assocLeftProf.desc {X Y Z W : C} {α : Type*}
       φ A ((P.obj (X, Y)).map f.op pXY) pAZ = φ A' pXY ((P.map (f, 𝟙 Z)).app (op W) pAZ)) :
     ((assocLeftProf P).obj ((X, Y), Z)).obj (op W) → α :=
   presheafCompProf.desc (Q := tensorRight P Z) φ hφ
+
 @[simp] lemma assocLeftProf.desc_mk {X Y Z W : C} {α : Type*} {φ hφ} (A : C) (pXY pAZ) :
     assocLeftProf.desc (P := P) (α := α) φ hφ (assocLeftProf.mk P X Y Z W A pXY pAZ) =
       φ A pXY pAZ := rfl
+
 /-- Induction principle on `((assocLeftProf P).obj ((X, Y), Z)).obj W`. -/
 @[elab_as_elim]
 lemma assocLeftProf.inductionOn {X Y Z : C} {W : Cᵒᵖ}
     {motive : ((assocLeftProf P).obj ((X, Y), Z)).obj W → Prop} (z)
     (h : ∀ (A : C) (pXY pAZ), motive (assocLeftProf.mk P X Y Z W.unop A pXY pAZ)) : motive z :=
   presheafCompProf.inductionOn (Q := tensorRight P Z) z h
+
 @[simp] lemma assocLeftProf_obj_map_mk {X Y Z : C} {W W' : Cᵒᵖ} (k : W ⟶ W') (A : C) (pXY pAZ) :
     ((assocLeftProf P).obj ((X, Y), Z)).map k (assocLeftProf.mk P X Y Z W.unop A pXY pAZ) =
       assocLeftProf.mk P X Y Z W'.unop A pXY ((P.obj (A, Z)).map k pAZ) := rfl
+
 @[simp] lemma assocLeftProf_map_app_mk {X X' Y Y' Z Z' W : C} (f : X ⟶ X') (g : Y ⟶ Y')
     (h : Z ⟶ Z') (A : C) (pXY pAZ) :
     ((assocLeftProf P).map (((f, g), h) : ((X, Y), Z) ⟶ ((X', Y'), Z'))).app (op W)
@@ -267,6 +289,7 @@ def assocRightProf (P : Profunctor.{max u w} (C × C) C) :
   map_comp f g := by
     change presheafCompProf.mapNatTrans (P.map (f.2 ≫ g.2)) (tensorLeftMap P (f.1 ≫ g.1)) = _
     rw [P.map_comp, tensorLeftMap_comp, presheafCompProf.mapNatTrans_comp]
+
 /-- Canonical representative in `((assocRightProf P).obj (X, (Y, Z))).obj (op W)`. -/
 def assocRightProf.mk (P : Profunctor.{max u w} (C × C) C) (X Y Z W A : C)
     (pYZ : (P.obj (Y, Z)).obj (op A)) (pXA : (P.obj (X, A)).obj (op W)) :
@@ -279,6 +302,7 @@ lemma assocRightProf.mk_eq_of_map {X Y Z W A A' : C} (f : A ⟶ A') (pYZ pXA) :
     assocRightProf.mk P X Y Z W A ((P.obj (Y, Z)).map f.op pYZ) pXA =
       assocRightProf.mk P X Y Z W A' pYZ ((P.map (𝟙 X, f)).app (op W) pXA) :=
   presheafCompProf.mk_eq_of_map (Q := tensorLeft P X) f pYZ pXA
+
 /-- Universal cowedge descent out of `((assocRightProf P).obj (X, (Y, Z))).obj (op W)`. -/
 def assocRightProf.desc {X Y Z W : C} {α : Type*}
     (φ : ∀ A : C, (P.obj (Y, Z)).obj (op A) → (P.obj (X, A)).obj (op W) → α)
@@ -286,18 +310,22 @@ def assocRightProf.desc {X Y Z W : C} {α : Type*}
       φ A ((P.obj (Y, Z)).map f.op pYZ) pXA = φ A' pYZ ((P.map (𝟙 X, f)).app (op W) pXA)) :
     ((assocRightProf P).obj (X, (Y, Z))).obj (op W) → α :=
   presheafCompProf.desc (Q := tensorLeft P X) φ hφ
+
 @[simp] lemma assocRightProf.desc_mk {X Y Z W : C} {α : Type*} {φ hφ} (A : C) (pYZ pXA) :
     assocRightProf.desc (P := P) (α := α) φ hφ (assocRightProf.mk P X Y Z W A pYZ pXA) =
       φ A pYZ pXA := rfl
+
 /-- Induction principle on `((assocRightProf P).obj (X, (Y, Z))).obj W`. -/
 @[elab_as_elim]
 lemma assocRightProf.inductionOn {X Y Z : C} {W : Cᵒᵖ}
     {motive : ((assocRightProf P).obj (X, (Y, Z))).obj W → Prop} (z)
     (h : ∀ (A : C) (pYZ pXA), motive (assocRightProf.mk P X Y Z W.unop A pYZ pXA)) : motive z :=
   presheafCompProf.inductionOn (Q := tensorLeft P X) z h
+
 @[simp] lemma assocRightProf_obj_map_mk {X Y Z : C} {W W' : Cᵒᵖ} (k : W ⟶ W') (A : C) (pYZ pXA) :
     ((assocRightProf P).obj (X, (Y, Z))).map k (assocRightProf.mk P X Y Z W.unop A pYZ pXA) =
       assocRightProf.mk P X Y Z W'.unop A pYZ ((P.obj (X, A)).map k pXA) := rfl
+
 @[simp] lemma assocRightProf_map_app_mk {X X' Y Y' Z Z' W : C} (f : X ⟶ X') (g : Y ⟶ Y')
     (h : Z ⟶ Z') (A : C) (pYZ pXA) :
     ((assocRightProf P).map ((f, (g, h)) : (X, (Y, Z)) ⟶ (X', (Y', Z')))).app (op W)
@@ -314,6 +342,7 @@ def leftUnitorProf (P : Profunctor.{max u w} (C × C) C) (J : Cᵒᵖ ⥤ Type m
   map g := presheafCompProf.mapNatTrans (𝟙 J) (tensorRightMap P g)
   map_id Y := by rw [tensorRightMap_id, presheafCompProf.mapNatTrans_id]
   map_comp f g := by rw [← presheafCompProf.mapNatTrans_comp, Category.id_comp, tensorRightMap_comp]
+
 /-- Canonical representative in `((leftUnitorProf P J).obj Y).obj (op W)`. -/
 def leftUnitorProf.mk (P : Profunctor.{max u w} (C × C) C) (J : Cᵒᵖ ⥤ Type max u w)
     (Y W A : C) (j : J.obj (op A)) (pAY : (P.obj (A, Y)).obj (op W)) :
@@ -326,6 +355,7 @@ lemma leftUnitorProf.mk_eq_of_map {Y W A A' : C} (f : A ⟶ A') (j pAY) :
     leftUnitorProf.mk P J Y W A (J.map f.op j) pAY =
       leftUnitorProf.mk P J Y W A' j ((P.map (f, 𝟙 Y)).app (op W) pAY) :=
   presheafCompProf.mk_eq_of_map (Q := tensorRight P Y) f j pAY
+
 /-- Universal cowedge descent out of `((leftUnitorProf P J).obj Y).obj (op W)`. -/
 def leftUnitorProf.desc {Y W : C} {α : Type*}
     (φ : ∀ A : C, J.obj (op A) → (P.obj (A, Y)).obj (op W) → α)
@@ -333,18 +363,22 @@ def leftUnitorProf.desc {Y W : C} {α : Type*}
       φ A (J.map f.op j) pAY = φ A' j ((P.map (f, 𝟙 Y)).app (op W) pAY)) :
     ((leftUnitorProf P J).obj Y).obj (op W) → α :=
   presheafCompProf.desc (Q := tensorRight P Y) φ hφ
+
 @[simp] lemma leftUnitorProf.desc_mk {Y W : C} {α : Type*} {φ hφ} (A : C) (j pAY) :
     leftUnitorProf.desc (P := P) (J := J) (α := α) φ hφ
       (leftUnitorProf.mk P J Y W A j pAY) = φ A j pAY := rfl
+
 /-- Induction principle on `((leftUnitorProf P J).obj Y).obj W`. -/
 @[elab_as_elim]
 lemma leftUnitorProf.inductionOn {Y : C} {W : Cᵒᵖ}
     {motive : ((leftUnitorProf P J).obj Y).obj W → Prop} (z)
     (h : ∀ (A : C) (j pAY), motive (leftUnitorProf.mk P J Y W.unop A j pAY)) : motive z :=
   presheafCompProf.inductionOn (Q := tensorRight P Y) z h
+
 @[simp] lemma leftUnitorProf_obj_map_mk {Y : C} {W W' : Cᵒᵖ} (k : W ⟶ W') (A : C) (j pAY) :
     ((leftUnitorProf P J).obj Y).map k (leftUnitorProf.mk P J Y W.unop A j pAY) =
       leftUnitorProf.mk P J Y W'.unop A j ((P.obj (A, Y)).map k pAY) := rfl
+
 @[simp] lemma leftUnitorProf_map_app_mk {Y Y' W : C} (g : Y ⟶ Y') (A : C) (j pAY) :
     ((leftUnitorProf P J).map g).app (op W) (leftUnitorProf.mk P J Y W A j pAY) =
       leftUnitorProf.mk P J Y' W A j ((P.map (𝟙 A, g)).app (op W) pAY) := rfl
@@ -358,6 +392,7 @@ def rightUnitorProf (P : Profunctor.{max u w} (C × C) C) (J : Cᵒᵖ ⥤ Type 
   map f := presheafCompProf.mapNatTrans (𝟙 J) (tensorLeftMap P f)
   map_id X := by rw [tensorLeftMap_id, presheafCompProf.mapNatTrans_id]
   map_comp f g := by rw [← presheafCompProf.mapNatTrans_comp, Category.id_comp, tensorLeftMap_comp]
+
 /-- Canonical representative in `((rightUnitorProf P J).obj X).obj (op W)`. -/
 def rightUnitorProf.mk (P : Profunctor.{max u w} (C × C) C) (J : Cᵒᵖ ⥤ Type max u w)
     (X W A : C) (j : J.obj (op A)) (pXA : (P.obj (X, A)).obj (op W)) :
@@ -370,6 +405,7 @@ lemma rightUnitorProf.mk_eq_of_map {X W A A' : C} (f : A ⟶ A') (j pXA) :
     rightUnitorProf.mk P J X W A (J.map f.op j) pXA =
       rightUnitorProf.mk P J X W A' j ((P.map (𝟙 X, f)).app (op W) pXA) :=
   presheafCompProf.mk_eq_of_map (Q := tensorLeft P X) f j pXA
+
 /-- Universal cowedge descent out of `((rightUnitorProf P J).obj X).obj (op W)`. -/
 def rightUnitorProf.desc {X W : C} {α : Type*}
     (φ : ∀ A : C, J.obj (op A) → (P.obj (X, A)).obj (op W) → α)
@@ -377,18 +413,22 @@ def rightUnitorProf.desc {X W : C} {α : Type*}
       φ A (J.map f.op j) pXA = φ A' j ((P.map (𝟙 X, f)).app (op W) pXA)) :
     ((rightUnitorProf P J).obj X).obj (op W) → α :=
   presheafCompProf.desc (Q := tensorLeft P X) φ hφ
+
 @[simp] lemma rightUnitorProf.desc_mk {X W : C} {α : Type*} {φ hφ} (A : C) (j pXA) :
     rightUnitorProf.desc (P := P) (J := J) (α := α) φ hφ
       (rightUnitorProf.mk P J X W A j pXA) = φ A j pXA := rfl
+
 /-- Induction principle on `((rightUnitorProf P J).obj X).obj W`. -/
 @[elab_as_elim]
 lemma rightUnitorProf.inductionOn {X : C} {W : Cᵒᵖ}
     {motive : ((rightUnitorProf P J).obj X).obj W → Prop} (z)
     (h : ∀ (A : C) (j pXA), motive (rightUnitorProf.mk P J X W.unop A j pXA)) : motive z :=
   presheafCompProf.inductionOn (Q := tensorLeft P X) z h
+
 @[simp] lemma rightUnitorProf_obj_map_mk {X : C} {W W' : Cᵒᵖ} (k : W ⟶ W') (A : C) (j pXA) :
     ((rightUnitorProf P J).obj X).map k (rightUnitorProf.mk P J X W.unop A j pXA) =
       rightUnitorProf.mk P J X W'.unop A j ((P.obj (X, A)).map k pXA) := rfl
+
 @[simp] lemma rightUnitorProf_map_app_mk {X X' W : C} (f : X ⟶ X') (A : C) (j pXA) :
     ((rightUnitorProf P J).map f).app (op W) (rightUnitorProf.mk P J X W A j pXA) =
       rightUnitorProf.mk P J X' W A j ((P.map (f, 𝟙 A)).app (op W) pXA) := rfl
@@ -433,14 +473,17 @@ def tripleAssocRightDiagram (P : Profunctor.{max u w} (C × C) C) (X₁ X₂ X�
     · exact ConcreteCategory.congr_hom ((P.obj (X₃, X₄)).map_comp f.unop.1.op g.unop.1.op) t₁
     · exact ConcreteCategory.congr_hom ((P.obj (X₂, V.1)).map_comp f.unop.2.op g.unop.2.op) t₂
     · rfl
+
 /-- Right-associated quaternary coend `∫^ (D, E), P(X₃, X₄; D) × P(X₂, D; E) × P(X₁, E; W)`. -/
 abbrev TripleAssocRight (P : Profunctor.{max u w} (C × C) C) (X₁ X₂ X₃ X₄ W : C) : Type max u w :=
   Types.coend (tripleAssocRightDiagram P X₁ X₂ X₃ X₄ W)
+
 /-- Canonical representative in `TripleAssocRight P X₁ X₂ X₃ X₄ W`. -/
 def TripleAssocRight.mk (P : Profunctor.{max u w} (C × C) C) (X₁ X₂ X₃ X₄ W D E : C)
     (t₁ : (P.obj (X₃, X₄)).obj (op D)) (t₂ : (P.obj (X₂, D)).obj (op E))
     (r₂ : (P.obj (X₁, E)).obj (op W)) : TripleAssocRight P X₁ X₂ X₃ X₄ W :=
   Quot.mk _ ⟨(D, E), (t₁, t₂, r₂)⟩
+
 /-- Soundness of the coend relation for `TripleAssocRight.mk`. -/
 lemma TripleAssocRight.mk_eq_of_map {P : Profunctor.{max u w} (C × C) C}
     {X₁ X₂ X₃ X₄ W D D' E E' : C} (f : D ⟶ D') (g : E ⟶ E') (t₁ t₂ r₂) :
@@ -450,6 +493,7 @@ lemma TripleAssocRight.mk_eq_of_map {P : Profunctor.{max u w} (C × C) C}
         ((P.map (𝟙 X₂, f)).app (op E') t₂) ((P.map (𝟙 X₁, g)).app (op W) r₂) :=
   Quot.sound (Types.coendRel.mk (F := tripleAssocRightDiagram P X₁ X₂ X₃ X₄ W)
     ((f, g) : (D, E) ⟶ (D', E')) (t₁, t₂, r₂))
+
 private lemma tripleAssocRight_mk_eq_left {P : Profunctor.{max u w} (C × C) C}
     {X₁ X₂ X₃ X₄ W D D' E : C} (f : D ⟶ D') (t₁ t₂ r₂) :
     TripleAssocRight.mk P X₁ X₂ X₃ X₄ W D E ((P.obj (X₃, X₄)).map f.op t₁) t₂ r₂ =
@@ -457,6 +501,7 @@ private lemma tripleAssocRight_mk_eq_left {P : Profunctor.{max u w} (C × C) C}
   have h := TripleAssocRight.mk_eq_of_map (P := P) (X₁ := X₁) (X₂ := X₂) (X₃ := X₃) (X₄ := X₄)
     (W := W) f (𝟙 E) t₁ t₂ r₂
   rw [op_id, Functor.map_id, ConcreteCategory.id_apply, tensor_map_id_app] at h; exact h
+
 private lemma tripleAssocRight_mk_eq_right {P : Profunctor.{max u w} (C × C) C}
     {X₁ X₂ X₃ X₄ W D E E' : C} (g : E ⟶ E') (t₁ t₂ r₂) :
     TripleAssocRight.mk P X₁ X₂ X₃ X₄ W D E t₁ ((P.obj (X₂, D)).map g.op t₂) r₂ =
@@ -464,6 +509,7 @@ private lemma tripleAssocRight_mk_eq_right {P : Profunctor.{max u w} (C × C) C}
   have h := TripleAssocRight.mk_eq_of_map (P := P) (X₁ := X₁) (X₂ := X₂) (X₃ := X₃) (X₄ := X₄)
     (W := W) (𝟙 D) g t₁ t₂ r₂
   rw [op_id, Functor.map_id, ConcreteCategory.id_apply, tensor_map_id_app] at h; exact h
+
 /-- Descend an inner right-associated ternary element into `TripleAssocRight`. -/
 def TripleAssocRight.ofInner (P : Profunctor.{max u w} (C × C) C) (X₁ X₂ X₃ X₄ W E : C)
     (r₂ : (P.obj (X₁, E)).obj (op W))
@@ -632,6 +678,7 @@ def swappedCompDiagram (F : Cᵒᵖ ⥤ Type max u w) (Q : Profunctor.{max u w} 
                  · exact ConcreteCategory.congr_hom (F.map_id U) p.2
   map_comp f g := by ext V p; · rfl
                      · exact ConcreteCategory.congr_hom (F.map_comp f g) p.2
+
 /-- Factor-swap isomorphism
 `Types.coend (swappedCompDiagram F Q W) ≅ (presheafCompProf F Q).obj (op W)`. -/
 def swappedCompIso (F : Cᵒᵖ ⥤ Type max u w) (Q : Profunctor.{max u w} C C) (W : C) :
@@ -643,28 +690,35 @@ def swappedCompIso (F : Cᵒᵖ ⥤ Type max u w) (Q : Profunctor.{max u w} C C)
       Quot.sound (Types.coendRel.mk (F := swappedCompDiagram F Q W) f (q, x))
   hom_inv_id := by ext x; refine Quot.inductionOn x fun ⟨_, _, _⟩ ↦ rfl
   inv_hom_id := by ext x; refine presheafCompProf.inductionOn x fun _ _ _ ↦ rfl
+
 /-- Diagram `(A₁, A₂) ↦ P(A₂, Z; W) × P(X, Y; A₁)` for the swapped-factor left associator coend. -/
 abbrev explicitAssocLeftDiagram (P : Profunctor.{max u w} (C × C) C) (X Y Z W : C) :
     Cᵒᵖ ⥤ C ⥤ Type max u w :=
   swappedCompDiagram (P.obj (X, Y)) (tensorRight P Z) W
+
 /-- Explicit coend `∫^ A, P(A, Z; W) × P(X, Y; A)` with outer factor first. -/
 abbrev ExplicitAssocLeft (P : Profunctor.{max u w} (C × C) C) (X Y Z W : C) : Type max u w :=
   Types.coend (explicitAssocLeftDiagram P X Y Z W)
+
 /-- Diagram `(A₁, A₂) ↦ P(X, A₂; W) × P(Y, Z; A₁)` for the swapped-factor right associator coend. -/
 abbrev explicitAssocRightDiagram (P : Profunctor.{max u w} (C × C) C) (X Y Z W : C) :
     Cᵒᵖ ⥤ C ⥤ Type max u w :=
   swappedCompDiagram (P.obj (Y, Z)) (tensorLeft P X) W
+
 /-- Explicit coend `∫^ A, P(X, A; W) × P(Y, Z; A)` with outer factor first. -/
 abbrev ExplicitAssocRight (P : Profunctor.{max u w} (C × C) C) (X Y Z W : C) : Type max u w :=
   Types.coend (explicitAssocRightDiagram P X Y Z W)
+
 /-- Factor-swap isomorphism `ExplicitAssocLeft P X Y Z W ≅ assocLeftProf`. -/
 def explicitAssocLeftIso (P : Profunctor.{max u w} (C × C) C) (X Y Z W : C) :
     ExplicitAssocLeft P X Y Z W ≅ ((assocLeftProf P).obj ((X, Y), Z)).obj (op W) :=
   swappedCompIso (P.obj (X, Y)) (tensorRight P Z) W
+
 /-- Factor-swap isomorphism `ExplicitAssocRight P X Y Z W ≅ assocRightProf`. -/
 def explicitAssocRightIso (P : Profunctor.{max u w} (C × C) C) (X Y Z W : C) :
     ExplicitAssocRight P X Y Z W ≅ ((assocRightProf P).obj (X, (Y, Z))).obj (op W) :=
   swappedCompIso (P.obj (Y, Z)) (tensorLeft P X) W
+
 /-- Assemble a natural associator isomorphism `assocLeftProf tensor ≅ assocRightProf tensor` from
 componentwise isomorphisms on `ExplicitAssocLeft` and `ExplicitAssocRight`. -/
 def explicitAssociatorNatIso (tensor : Profunctor.{max u w} (C × C) C)
@@ -703,6 +757,7 @@ def explicitAssociatorNatIso (tensor : Profunctor.{max u w} (C × C) C)
         (associator_naturality f₁ f₂ f₃ (𝟙 W') A' q₁ q₂)
       simp only [op_id, Functor.map_id, ConcreteCategory.id_apply, Iso.inv_hom_id_apply] at h'
       exact h'
+
 /-- Assemble `Q.ulift ≅ uliftYoneda` from componentwise bijections `(Q.obj X).obj (op W) ≃ (W ⟶ X)`.
 -/
 def unitorNatIsoOfEquiv {Q : Profunctor.{max u w} C C}
@@ -846,6 +901,7 @@ class SymmetricPromonoidalCategory (C : Type u) [Category.{v} C] extends
         (((associator.hom.app ((Y, X), Z)).app (op W))
           (assocLeftProf.mk tensor Y X Z W A (((braiding.hom.app (X, Y)).app (op A)) p₁) p₂)) := by
     cat_disch
+
 /-- Componentwise symmetry isomorphism `(tensor.obj (X, Y)).obj Z ≅ (tensor.obj (Y, X)).obj Z`. -/
 def SymmetricPromonoidalCategory.braidingIso {C : Type u} [Category.{v} C]
     [SymmetricPromonoidalCategory C] (X Y : C) (Z : Cᵒᵖ) :
@@ -870,6 +926,7 @@ def prodPresheaf {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{
     ext x
     · exact ConcreteCategory.congr_hom (F.map_comp f.unop.1.op g.unop.1.op) x.1
     · exact ConcreteCategory.congr_hom (G.map_comp f.unop.2.op g.unop.2.op) x.2
+
 /-- Natural transformation on `prodPresheaf` induced by `α : F ⟶ F'` and `β : G ⟶ G'`. -/
 @[simps! app]
 def prodPresheaf.map {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
@@ -880,6 +937,7 @@ def prodPresheaf.map {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Catego
     rcases p with ⟨⟨p₁, p₂⟩⟩; rcases q with ⟨⟨q₁, q₂⟩⟩; ext ⟨x₁, x₂⟩; refine Prod.ext ?_ ?_
     · exact ConcreteCategory.congr_hom (α.naturality (f.unop.1.op : op p₁ ⟶ op q₁)) x₁
     · exact ConcreteCategory.congr_hom (β.naturality (f.unop.2.op : op p₂ ⟶ op q₂)) x₂
+
 /-- Natural isomorphism on `prodPresheaf` induced by `α : F ≅ F'` and `β : G ≅ G'`. -/
 def prodPresheaf.iso {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
     {F F' : Aᵒᵖ ⥤ Type w} {G G' : Bᵒᵖ ⥤ Type w} (α : F ≅ F') (β : G ≅ G') :
@@ -907,6 +965,7 @@ def kernelTensorLeftProf (P : Profunctor.{max u u₂ w} (C × C) C)
   map_comp f g := by
     change presheafCompProf.mapNatTrans.{max u₂ w} (P.map (f ≫ g)) (𝟙 K) = _
     rw [P.map_comp, ← presheafCompProf.mapNatTrans_comp, Category.id_comp]
+
 /-- Canonical representative in `((kernelTensorLeftProf P K).obj (X, Y)).obj (op W)`. -/
 def kernelTensorLeftProf.mk (P : Profunctor.{max u u₂ w} (C × C) C)
     (K : Profunctor.{max u u₂ w} C D) (X Y : C) (W : D) (A : C)
@@ -920,6 +979,7 @@ lemma kernelTensorLeftProf.mk_eq_of_map {X Y : C} {W : D} {A A' : C} (f : A ⟶ 
     kernelTensorLeftProf.mk P K X Y W A ((P.obj (X, Y)).map f.op pXY) kAW =
       kernelTensorLeftProf.mk P K X Y W A' pXY ((K.map f).app (op W) kAW) :=
   presheafCompProf.mk_eq_of_map.{max u₂ w} (Q := K) f pXY kAW
+
 /-- Universal cowedge descent out of `((kernelTensorLeftProf P K).obj (X, Y)).obj (op W)`. -/
 def kernelTensorLeftProf.desc {X Y : C} {W : D} {α : Type*}
     (φ : ∀ A : C, (P.obj (X, Y)).obj (op A) → (K.obj A).obj (op W) → α)
@@ -927,10 +987,12 @@ def kernelTensorLeftProf.desc {X Y : C} {W : D} {α : Type*}
       φ A ((P.obj (X, Y)).map f.op pXY) kAW = φ A' pXY ((K.map f).app (op W) kAW)) :
     ((kernelTensorLeftProf P K).obj (X, Y)).obj (op W) → α :=
   presheafCompProf.desc.{max u₂ w} (Q := K) φ hφ
+
 @[simp] lemma kernelTensorLeftProf.desc_mk {X Y : C} {W : D} {α : Type*} {φ hφ}
     (A : C) (pXY kAW) :
     kernelTensorLeftProf.desc (P := P) (K := K) (α := α) φ hφ
       (kernelTensorLeftProf.mk P K X Y W A pXY kAW) = φ A pXY kAW := rfl
+
 /-- Induction principle on `((kernelTensorLeftProf P K).obj (X, Y)).obj W`. -/
 @[elab_as_elim]
 lemma kernelTensorLeftProf.inductionOn {X Y : C} {W : Dᵒᵖ}
@@ -938,11 +1000,13 @@ lemma kernelTensorLeftProf.inductionOn {X Y : C} {W : Dᵒᵖ}
     (h : ∀ (A : C) (pXY kAW), motive (kernelTensorLeftProf.mk P K X Y W.unop A pXY kAW)) :
     motive z :=
   presheafCompProf.inductionOn.{max u₂ w} (Q := K) z h
+
 @[simp] lemma kernelTensorLeftProf_obj_map_mk {X Y : C} {W W' : Dᵒᵖ} (k : W ⟶ W') (A : C)
     (pXY kAW) :
     ((kernelTensorLeftProf P K).obj (X, Y)).map k
         (kernelTensorLeftProf.mk P K X Y W.unop A pXY kAW) =
       kernelTensorLeftProf.mk P K X Y W'.unop A pXY ((K.obj A).map k kAW) := rfl
+
 @[simp] lemma kernelTensorLeftProf_map_app_mk {X X' Y Y' : C} {W : D} (f : X ⟶ X') (g : Y ⟶ Y')
     (A : C) (pXY kAW) :
     ((kernelTensorLeftProf P K).map ((f, g) : (X, Y) ⟶ (X', Y'))).app (op W)
@@ -984,6 +1048,7 @@ def kernelTensorRightProf (K : Profunctor.{max u u₂ w} C D)
     change presheafCompProf.mapNatTrans.{max u w}
       (prodPresheaf.map (K.map (f.1 ≫ g.1)) (K.map (f.2 ≫ g.2))) (𝟙 Q) = _
     rw [h, ← presheafCompProf.mapNatTrans_comp, Category.id_comp]
+
 /-- Canonical representative in `((kernelTensorRightProf K Q).obj (X, Y)).obj (op W)`. -/
 def kernelTensorRightProf.mk (K : Profunctor.{max u u₂ w} C D)
     (Q : Profunctor.{max u u₂ w} (D × D) D) (X Y : C) (W A B : D)
@@ -1001,6 +1066,7 @@ lemma kernelTensorRightProf.mk_eq_of_map {X Y : C} {W A A' B B' : D} (f : A ⟶ 
         ((Q.map ((f, g) : (A, B) ⟶ (A', B'))).app (op W) qAB) :=
   presheafCompProf.mk_eq_of_map.{max u w}
     (F := prodPresheaf (K.obj X) (K.obj Y)) (Q := Q) ((f, g) : (A, B) ⟶ (A', B')) (kXA, kYB) qAB
+
 /-- Universal cowedge descent out of `((kernelTensorRightProf K Q).obj (X, Y)).obj (op W)`. -/
 def kernelTensorRightProf.desc {X Y : C} {W : D} {α : Type*}
     (φ : ∀ A B : D, (K.obj X).obj (op A) → (K.obj Y).obj (op B) → (Q.obj (A, B)).obj (op W) → α)
@@ -1012,10 +1078,12 @@ def kernelTensorRightProf.desc {X Y : C} {W : D} {α : Type*}
     (fun AB (p : (prodPresheaf (K.obj X) (K.obj Y)).obj (op AB)) qAB ↦ φ AB.1 AB.2 p.1 p.2 qAB)
     (fun {_ _} fg (p : (prodPresheaf (K.obj X) (K.obj Y)).obj (op _)) qAB ↦
       hφ fg.1 fg.2 p.1 p.2 qAB)
+
 @[simp] lemma kernelTensorRightProf.desc_mk {X Y : C} {W : D} {α : Type*} {φ hφ}
     (A B : D) (kXA kYB qAB) :
     kernelTensorRightProf.desc (K := K) (Q := Q) (α := α) φ hφ
       (kernelTensorRightProf.mk K Q X Y W A B kXA kYB qAB) = φ A B kXA kYB qAB := rfl
+
 /-- Induction principle on `((kernelTensorRightProf K Q).obj (X, Y)).obj W`. -/
 @[elab_as_elim]
 lemma kernelTensorRightProf.inductionOn {X Y : C} {W : Dᵒᵖ}
@@ -1024,11 +1092,13 @@ lemma kernelTensorRightProf.inductionOn {X Y : C} {W : Dᵒᵖ}
       motive (kernelTensorRightProf.mk K Q X Y W.unop A B kXA kYB qAB)) : motive z :=
   presheafCompProf.inductionOn.{max u w} (F := prodPresheaf (K.obj X) (K.obj Y)) (Q := Q) z
     fun AB p qAB ↦ h AB.1 AB.2 p.1 p.2 qAB
+
 @[simp] lemma kernelTensorRightProf_obj_map_mk {X Y : C} {W W' : Dᵒᵖ} (k : W ⟶ W') (A B : D)
     (kXA kYB qAB) :
     ((kernelTensorRightProf K Q).obj (X, Y)).map k
         (kernelTensorRightProf.mk K Q X Y W.unop A B kXA kYB qAB) =
       kernelTensorRightProf.mk K Q X Y W'.unop A B kXA kYB ((Q.obj (A, B)).map k qAB) := rfl
+
 @[simp] lemma kernelTensorRightProf_map_app_mk {X X' Y Y' : C} {W : D} (f : X ⟶ X') (g : Y ⟶ Y')
     (A B : D) (kXA kYB qAB) :
     ((kernelTensorRightProf K Q).map ((f, g) : (X, Y) ⟶ (X', Y'))).app (op W)
@@ -1082,6 +1152,7 @@ def presheafCompProf.yonedaIso {C : Type u} [Category.{v} C] (F : Cᵒᵖ ⥤ Ty
       refine presheafCompProf.inductionOn.{max u v w} z fun A x f ↦ ?_
       change F.map (k.unop ≫ f.down).op x = F.map k (F.map f.down.op x)
       rw [op_comp, Functor.map_comp]; rfl
+
 /-- Canonical Yoneda coend unitor `kernelTensorLeftProf P uliftYoneda ≅ P`. -/
 def kernelTensorLeftProf.yonedaIso {C : Type u} [Category.{v} C]
     (P : Profunctor.{max u v w} (C × C) C) :
@@ -1090,6 +1161,7 @@ def kernelTensorLeftProf.yonedaIso {C : Type u} [Category.{v} C]
     rcases XY with ⟨X, Y⟩; rcases XY' with ⟨X', Y'⟩
     ext ⟨W⟩ z; refine kernelTensorLeftProf.inductionOn.{max v w} z fun A p f ↦ ?_
     exact (ConcreteCategory.congr_hom ((P.map fg).naturality f.down.op) p).symm
+
 /-- Canonical Yoneda coend unitor `kernelTensorRightProf uliftYoneda Q ≅ Q`. -/
 def kernelTensorRightProf.yonedaIso {C : Type u} [Category.{v} C]
     (Q : Profunctor.{max u v w} (C × C) C) :

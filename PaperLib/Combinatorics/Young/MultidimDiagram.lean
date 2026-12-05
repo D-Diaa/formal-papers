@@ -77,41 +77,58 @@ instance instOrderBot : OrderBot (MultidimYoungDiagram d) where
 
 @[simp, grind =] theorem mem_cells {D : MultidimYoungDiagram d} {x : Fin d → ℕ} :
     x ∈ D.cells ↔ x ∈ D := Iff.rfl
+
 @[simp] theorem mem_mk {cells : Finset (Fin d → ℕ)}
     {h : IsLowerSet (cells : Set (Fin d → ℕ))} {x : Fin d → ℕ} :
     x ∈ mk cells h ↔ x ∈ cells := Iff.rfl
+
 @[simp] theorem cells_bot : (⊥ : MultidimYoungDiagram d).cells = ∅ := by rfl
+
 @[simp] theorem notMem_bot (x : Fin d → ℕ) : x ∉ (⊥ : MultidimYoungDiagram d) :=
   Finset.notMem_empty x
+
 /-- Decidable cell membership in a $d$-dimensional Young diagram. -/
 instance decidableMem (D : MultidimYoungDiagram d) : DecidablePred (· ∈ D) :=
   inferInstanceAs (DecidablePred (· ∈ D.cells))
+
 /-- Decidable equality on $d$-dimensional Young diagrams via their finite cell sets. -/
 instance instDecidableEq : DecidableEq (MultidimYoungDiagram d) := fun D₁ D₂ ↦
   decidable_of_iff (D₁.cells = D₂.cells) MultidimYoungDiagram.ext_iff.symm
+
 /-- Decidable inclusion order on $d$-dimensional Young diagrams. -/
 instance instDecidableLE : DecidableLE (MultidimYoungDiagram d) := fun D₁ D₂ ↦
   decidable_of_iff (D₁.cells ⊆ D₂.cells) Iff.rfl
+
 /-- Downward closure of membership in a `MultidimYoungDiagram d`. -/
 theorem mem_of_le (D : MultidimYoungDiagram d) {x y : Fin d → ℕ}
     (hxy : x ≤ y) (hy : y ∈ D) : x ∈ D := D.isLowerSet hxy hy
+
 /-- The **volume** (number of cells) $|D|$ of a $d$-dimensional Young diagram. -/
 def volume (D : MultidimYoungDiagram d) : ℕ := D.cells.card
+
 /-- Explicit cardinality formula for `MultidimYoungDiagram.volume`. -/
 theorem volume_def (D : MultidimYoungDiagram d) : D.volume = D.cells.card := by rfl
+
 @[simp] theorem volume_bot : (⊥ : MultidimYoungDiagram d).volume = 0 := by rfl
+
 @[simp] theorem volume_mk (cells : Finset (Fin d → ℕ))
     (h : IsLowerSet (cells : Set (Fin d → ℕ))) : (mk cells h).volume = cells.card := by rfl
+
 theorem volume_mono {D₁ D₂ : MultidimYoungDiagram d} (h : D₁ ≤ D₂) :
     D₁.volume ≤ D₂.volume := Finset.card_le_card h
+
 /-- The single-box $d$-dimensional Young diagram $\{0\} \subseteq \mathbb{N}^d$. -/
 def unitBox (d : ℕ) : MultidimYoungDiagram d :=
   ⟨{0}, fun _ _ hxy hy ↦ by
     rw [Finset.coe_singleton, Set.mem_singleton_iff] at hy ⊢; subst hy
     exact nonpos_iff_eq_zero.mp hxy⟩
+
 @[simp] theorem cells_unitBox (d : ℕ) : (unitBox d).cells = {0} := by rfl
+
 @[simp] theorem mem_unitBox {x : Fin d → ℕ} : x ∈ unitBox d ↔ x = 0 := Finset.mem_singleton
+
 @[simp] theorem volume_unitBox (d : ℕ) : (unitBox d).volume = 1 := by rfl
+
 /-- Distinct $d$-dimensional Young diagrams (`⊥` vs `unitBox d`). -/
 instance instNontrivial : Nontrivial (MultidimYoungDiagram d) :=
   ⟨⟨⊥, unitBox d, fun h ↦ by have := congrArg volume h; simp at this⟩⟩
@@ -137,8 +154,10 @@ theorem lt_volume_of_mem (D : MultidimYoungDiagram d) {x : Fin d → ℕ}
 volume $n$. -/
 def volumeBoundBox (d n : ℕ) : Finset (Fin d → ℕ) :=
   Fintype.piFinset fun _ : Fin d ↦ Finset.range n
+
 @[simp] theorem mem_volumeBoundBox {n : ℕ} {x : Fin d → ℕ} :
     x ∈ volumeBoundBox d n ↔ ∀ i : Fin d, x i < n := by simp [volumeBoundBox]
+
 /-- Every cell of a diagram of volume $n$ lies inside `volumeBoundBox d n`. -/
 theorem cells_subset_volumeBoundBox {D : MultidimYoungDiagram d} {n : ℕ} (hD : D.volume = n) :
     D.cells ⊆ volumeBoundBox d n := fun _ hx ↦
@@ -231,18 +250,23 @@ def orderIsoYoungDiagram : MultidimYoungDiagram 2 ≃o YoungDiagram where
     p ∈ orderIsoYoungDiagram D ↔ ![p.1, p.2] ∈ D := by
   change p ∈ D.cells.map fin2EquivProd.toEquiv.toEmbedding ↔ _
   rw [Finset.mem_map_equiv]; rfl
+
 @[simp] theorem mem_orderIsoYoungDiagram_symm {μ : YoungDiagram} {x : Fin 2 → ℕ} :
     x ∈ orderIsoYoungDiagram.symm μ ↔ (x 0, x 1) ∈ μ := by
   change x ∈ μ.cells.map fin2EquivProd.symm.toEquiv.toEmbedding ↔ _
   rw [Finset.mem_map_equiv]; rfl
+
 @[simp] theorem orderIsoYoungDiagram_apply_cells (D : MultidimYoungDiagram 2) :
     (orderIsoYoungDiagram D).cells = D.cells.map fin2EquivProd.toEquiv.toEmbedding := by rfl
+
 @[simp] theorem orderIsoYoungDiagram_symm_apply_cells (μ : YoungDiagram) :
     (orderIsoYoungDiagram.symm μ).cells =
       μ.cells.map fin2EquivProd.symm.toEquiv.toEmbedding := by rfl
+
 /-- `orderIsoYoungDiagram` preserves cell cardinality / volume. -/
 @[simp] theorem card_orderIsoYoungDiagram (D : MultidimYoungDiagram 2) :
     (orderIsoYoungDiagram D).card = D.volume := Finset.card_map _
+
 @[simp] theorem volume_orderIsoYoungDiagram_symm (μ : YoungDiagram) :
     (orderIsoYoungDiagram.symm μ).volume = μ.card := Finset.card_map _
 
@@ -282,21 +306,26 @@ def orderIsoSolidYoungDiagram : MultidimYoungDiagram 3 ≃o SolidYoungDiagram wh
     p ∈ orderIsoSolidYoungDiagram D ↔ ![p.1, p.2.1, p.2.2] ∈ D := by
   change p ∈ D.cells.map fin3EquivProd.toEquiv.toEmbedding ↔ _
   rw [Finset.mem_map_equiv]; rfl
+
 @[simp] theorem mem_orderIsoSolidYoungDiagram_symm {S : SolidYoungDiagram} {x : Fin 3 → ℕ} :
     x ∈ orderIsoSolidYoungDiagram.symm S ↔ (x 0, x 1, x 2) ∈ S := by
   change x ∈ S.cells.map fin3EquivProd.symm.toEquiv.toEmbedding ↔ _
   rw [Finset.mem_map_equiv]; rfl
+
 @[simp] theorem orderIsoSolidYoungDiagram_apply_cells (D : MultidimYoungDiagram 3) :
     (orderIsoSolidYoungDiagram D).cells =
       D.cells.map fin3EquivProd.toEquiv.toEmbedding := by rfl
+
 @[simp] theorem orderIsoSolidYoungDiagram_symm_apply_cells (S : SolidYoungDiagram) :
     (orderIsoSolidYoungDiagram.symm S).cells =
       S.cells.map fin3EquivProd.symm.toEquiv.toEmbedding := by rfl
+
 /-- `orderIsoSolidYoungDiagram` preserves volume. -/
 @[simp] theorem volume_orderIsoSolidYoungDiagram (D : MultidimYoungDiagram 3) :
     (orderIsoSolidYoungDiagram D).volume = D.volume := by
   rw [SolidYoungDiagram.volume_def, orderIsoSolidYoungDiagram_apply_cells, Finset.card_map,
     volume_def]
+
 @[simp] theorem volume_orderIsoSolidYoungDiagram_symm (S : SolidYoungDiagram) :
     (orderIsoSolidYoungDiagram.symm S).volume = S.volume := by
   rw [volume_def, orderIsoSolidYoungDiagram_symm_apply_cells, Finset.card_map,
@@ -440,8 +469,10 @@ def addCell (D : MultidimYoungDiagram d) (c : Fin d → ℕ) : MultidimYoungDiag
   change x ∈ D.cells ∪ Fintype.piFinset (fun i : Fin d ↦ Finset.range (c i + 1)) ↔ _
   simp only [Finset.mem_union, mem_cells, Fintype.mem_piFinset, Finset.mem_range, Nat.lt_succ_iff]
   rfl
+
 theorem le_addCell (D : MultidimYoungDiagram d) (c : Fin d → ℕ) : D ≤ D.addCell c :=
   fun _ hx ↦ mem_addCell.mpr (.inl hx)
+
 theorem mem_addCell_self (D : MultidimYoungDiagram d) (c : Fin d → ℕ) : c ∈ D.addCell c :=
   mem_addCell.mpr (.inr le_rfl)
 
@@ -586,6 +617,7 @@ theorem mem_cubeBody_iff {d : ℕ} {D : MultidimYoungDiagram d}
 
 @[simp] theorem cubeBody_bot (d : ℕ) : (⊥ : MultidimYoungDiagram d).cubeBody = ∅ := by
   ext x; simp [mem_cubeBody_iff]
+
 theorem cubeBody_mono {d : ℕ} {D₁ D₂ : MultidimYoungDiagram d} (h : D₁ ≤ D₂) :
     D₁.cubeBody ⊆ D₂.cubeBody := fun _ hx ↦ by
   obtain ⟨c, hc, hbox⟩ := mem_cubeBody_iff.mp hx
@@ -594,19 +626,25 @@ theorem cubeBody_mono {d : ℕ} {D₁ D₂ : MultidimYoungDiagram d} (h : D₁ �
 /-- The all-ones diagonal vector $(1, \dots, 1) \in \mathbb{R}^d$. -/
 def diagVec (d : ℕ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun _ : Fin d ↦ (1 : ℝ))
+
 @[simp] theorem diagVec_apply (d : ℕ) (i : Fin d) : diagVec d i = 1 := by rfl
+
 /-- The Euclidean norm of `diagVec d` is $\sqrt{d}$. -/
 theorem norm_diagVec (d : ℕ) : ‖diagVec d‖ = Real.sqrt d := by
   rw [PiLp.norm_eq_of_L2]; simp [diagVec]
+
 theorem diagVec_ne_zero {d : ℕ} (hd : 0 < d) : diagVec d ≠ 0 := fun h ↦ by
   have := congrFun (congrArg WithLp.ofLp h) ⟨0, hd⟩; simp [diagVec] at this
 
 /-- The unit diagonal vector $\mathbf{e}_d = d^{-1/2} (1, \dots, 1) \in \mathbb{R}^d$. -/
 noncomputable def unitDiagVec (d : ℕ) : EuclideanSpace ℝ (Fin d) :=
   (‖diagVec d‖)⁻¹ • diagVec d
+
 theorem unitDiagVec_def (d : ℕ) : unitDiagVec d = (‖diagVec d‖)⁻¹ • diagVec d := by rfl
+
 @[simp] theorem unitDiagVec_apply (d : ℕ) (i : Fin d) :
     unitDiagVec d i = (Real.sqrt d)⁻¹ := by simp [unitDiagVec, norm_diagVec]
+
 /-- For $d > 0$, `unitDiagVec d` has unit Euclidean norm. -/
 theorem norm_unitDiagVec {d : ℕ} (hd : 0 < d) : ‖unitDiagVec d‖ = 1 := by
   rw [unitDiagVec, norm_smul, Real.norm_eq_abs, abs_inv, abs_norm]
@@ -616,10 +654,12 @@ theorem norm_unitDiagVec {d : ℕ} (hd : 0 < d) : ‖unitDiagVec d‖ = 1 := by
 $\mathbf{1} \in \mathbb{R}^d$. -/
 noncomputable def diagOrthHyperplane (d : ℕ) : Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   (Submodule.span ℝ {diagVec d})ᗮ
+
 theorem mem_diagOrthHyperplane_iff {d : ℕ} {u : EuclideanSpace ℝ (Fin d)} :
     u ∈ diagOrthHyperplane d ↔ ∑ i : Fin d, u i = 0 := by
   rw [diagOrthHyperplane, Submodule.mem_orthogonal_singleton_iff_inner_left]
   simp [PiLp.inner_apply]
+
 /-- For $d > 0$, the orthogonal hyperplane `diagOrthHyperplane d` has real dimension $d - 1$. -/
 theorem finrank_diagOrthHyperplane {d : ℕ} (hd : 0 < d) :
     Module.finrank ℝ (diagOrthHyperplane d) = d - 1 := by
@@ -633,6 +673,7 @@ $u + t\,\mathbf{e}_d$ lies in `D.cubeBody` (or $0$ if the ray misses `D.cubeBody
 noncomputable def hyperplaneProfile {d : ℕ} (D : MultidimYoungDiagram d)
     (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   sSup ({t : ℝ | 0 ≤ t ∧ u + t • unitDiagVec d ∈ D.cubeBody} ∪ {0})
+
 theorem hyperplaneProfile_def {d : ℕ} (D : MultidimYoungDiagram d)
     (u : EuclideanSpace ℝ (Fin d)) :
     D.hyperplaneProfile u =
@@ -661,9 +702,11 @@ theorem bddAbove_hyperplaneProfile_set {d : ℕ} (hd : 0 < d) (D : MultidimYoung
 theorem hyperplaneProfile_nonneg {d : ℕ} (hd : 0 < d) (D : MultidimYoungDiagram d)
     (u : EuclideanSpace ℝ (Fin d)) : 0 ≤ D.hyperplaneProfile u :=
   le_csSup (bddAbove_hyperplaneProfile_set hd D u) (Set.mem_union_right _ rfl)
+
 /-- The empty diagram has identically zero hyperplane profile. -/
 @[simp] theorem hyperplaneProfile_bot {d : ℕ} (u : EuclideanSpace ℝ (Fin d)) :
     (⊥ : MultidimYoungDiagram d).hyperplaneProfile u = 0 := by simp [hyperplaneProfile]
+
 /-- The hyperplane profile is monotone with respect to diagram inclusion when $d > 0$. -/
 theorem hyperplaneProfile_mono {d : ℕ} (hd : 0 < d) {D₁ D₂ : MultidimYoungDiagram d}
     (h : D₁ ≤ D₂) (u : EuclideanSpace ℝ (Fin d)) :
@@ -737,10 +780,13 @@ noncomputable def vershikKerovIso2D :
 
 @[simp] theorem vershikKerovIso2D_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     vershikKerovIso2D x 0 = (x 0 - x 1) / Real.sqrt 2 := by rfl
+
 @[simp] theorem vershikKerovIso2D_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
     vershikKerovIso2D x 1 = (x 0 + x 1) / Real.sqrt 2 := by rfl
+
 @[simp] theorem vershikKerovIso2D_symm_apply_zero (y : EuclideanSpace ℝ (Fin 2)) :
     vershikKerovIso2D.symm y 0 = (y 0 + y 1) / Real.sqrt 2 := by rfl
+
 @[simp] theorem vershikKerovIso2D_symm_apply_one (y : EuclideanSpace ℝ (Fin 2)) :
     vershikKerovIso2D.symm y 1 = (y 1 - y 0) / Real.sqrt 2 := by rfl
 
@@ -778,17 +824,22 @@ def diagRaySlice (D : MultidimYoungDiagram d) (b : Fin d → ℕ) : Finset ℕ :
 points $b + k\,\mathbf{1} \in D$ ($k \ge 0$). -/
 def diagRayLength (D : MultidimYoungDiagram d) (b : Fin d → ℕ) : ℕ :=
   (D.diagRaySlice b).card
+
 theorem diagRayLength_def (D : MultidimYoungDiagram d) (b : Fin d → ℕ) :
     D.diagRayLength b = (D.diagRaySlice b).card := by rfl
+
 /-- `diagRayLength` is always nonnegative. -/
 theorem diagRayLength_nonneg (D : MultidimYoungDiagram d) (b : Fin d → ℕ) :
     0 ≤ D.diagRayLength b := Nat.zero_le _
+
 /-- Monotonicity of `diagRayLength` with respect to diagram inclusion. -/
 theorem diagRayLength_mono {D₁ D₂ : MultidimYoungDiagram d} (hd : 0 < d) (h : D₁ ≤ D₂)
     (b : Fin d → ℕ) : D₁.diagRayLength b ≤ D₂.diagRayLength b :=
   Finset.card_le_card fun _ hk ↦ (mem_diagRaySlice hd).mpr (h ((mem_diagRaySlice hd).mp hk))
+
 @[simp] theorem diagRayLength_bot (b : Fin d → ℕ) :
     (⊥ : MultidimYoungDiagram d).diagRayLength b = 0 := by simp [diagRayLength, diagRaySlice]
+
 /-- At the origin $b = 0$, the single-box diagram `unitBox d` ($d > 0$) has diagonal-ray length
 $1$. -/
 theorem diagRayLength_unitBox_zero {d : ℕ} (hd : 0 < d) :
@@ -799,11 +850,13 @@ theorem diagRayLength_unitBox_zero {d : ℕ} (hd : 0 < d) :
     refine ⟨fun h ↦ by simpa using congrFun h ⟨0, hd⟩, ?_⟩
     rintro rfl; funext i; simp
   rw [diagRayLength, hEq, Finset.card_singleton]
+
 /-- Weight-averaged discrete diagonal-ray length $\sum_{D \in S} w(D)\,L_D(b)$ over a finite
 ensemble of $d$-dimensional Young diagrams. -/
 def averageDiagRayLength {ι : Type*} (S : Finset ι) (w : ι → ℝ)
     (diag : ι → MultidimYoungDiagram d) (b : Fin d → ℕ) : ℝ :=
   ∑ i ∈ S, w i * ((diag i).diagRayLength b : ℝ)
+
 theorem averageDiagRayLength_def {ι : Type*} (S : Finset ι) (w : ι → ℝ)
     (diag : ι → MultidimYoungDiagram d) (b : Fin d → ℕ) :
     averageDiagRayLength S w diag b = ∑ i ∈ S, w i * ((diag i).diagRayLength b : ℝ) := by rfl
@@ -820,21 +873,27 @@ namespace YoungDiagram
 $2$-dimensional Young diagram $\mu$, vanishing on $(-\infty, 0)$. -/
 noncomputable def rowShapeFun (μ : YoungDiagram) (x : ℝ) : ℝ :=
   if 0 ≤ x then (μ.rowLen ⌊x⌋₊ : ℝ) else 0
+
 theorem rowShapeFun_def (μ : YoungDiagram) (x : ℝ) :
     μ.rowShapeFun x = if 0 ≤ x then (μ.rowLen ⌊x⌋₊ : ℝ) else 0 := by rfl
+
 @[simp] theorem rowShapeFun_of_neg (μ : YoungDiagram) {x : ℝ} (hx : x < 0) :
     μ.rowShapeFun x = 0 := by
   rw [rowShapeFun, ite_eq_right_iff]; exact fun hle ↦ absurd hx (not_lt.mpr hle)
+
 @[simp] theorem rowShapeFun_natCast (μ : YoungDiagram) (i : ℕ) :
     μ.rowShapeFun (i : ℝ) = (μ.rowLen i : ℝ) := by
   simp [rowShapeFun, Nat.cast_nonneg, Nat.floor_natCast]
+
 @[simp] theorem rowShapeFun_bot (x : ℝ) : (⊥ : YoungDiagram).rowShapeFun x = 0 := by
   simp [rowShapeFun]
+
 /-- The row-shape function is everywhere nonnegative. -/
 theorem rowShapeFun_nonneg (μ : YoungDiagram) (x : ℝ) : 0 ≤ μ.rowShapeFun x := by
   rw [rowShapeFun]; split_ifs
   · exact Nat.cast_nonneg _
   · exact le_rfl
+
 /-- The row-shape function is weakly decreasing (antitone) on $[0, \infty)$. -/
 theorem rowShapeFun_antitoneOn (μ : YoungDiagram) :
     AntitoneOn μ.rowShapeFun (Set.Ici (0 : ℝ)) := by
@@ -843,6 +902,7 @@ theorem rowShapeFun_antitoneOn (μ : YoungDiagram) :
   rw [rowShapeFun, rowShapeFun, ite_eq_left_iff.mpr fun h ↦ absurd hy h,
     ite_eq_left_iff.mpr fun h ↦ absurd hx h]
   exact_mod_cast μ.rowLen_anti _ _ (Nat.floor_mono hxy)
+
 /-- Summing `μ.rowShapeFun i` over $0 \le i < N$ recovers $|\mu|$ whenever $N \ge \mu'_0$. -/
 theorem sum_range_rowShapeFun_eq_card (μ : YoungDiagram) {N : ℕ} (hN : μ.colLen 0 ≤ N) :
     ∑ i ∈ Finset.range N, μ.rowShapeFun (i : ℝ) = (μ.card : ℝ) := by
@@ -853,13 +913,16 @@ theorem sum_range_rowShapeFun_eq_card (μ : YoungDiagram) {N : ℕ} (hN : μ.col
 (vanishing for $s \le 0$ or $x < 0$). -/
 noncomputable def scaledRowShapeFun (μ : YoungDiagram) (s x : ℝ) : ℝ :=
   if 0 < s then s⁻¹ * μ.rowShapeFun (s * x) else 0
+
 theorem scaledRowShapeFun_def (μ : YoungDiagram) (s x : ℝ) :
     μ.scaledRowShapeFun s x = if 0 < s then s⁻¹ * μ.rowShapeFun (s * x) else 0 := by rfl
+
 theorem scaledRowShapeFun_nonneg (μ : YoungDiagram) (s x : ℝ) :
     0 ≤ μ.scaledRowShapeFun s x := by
   rw [scaledRowShapeFun]; split_ifs with hs
   · exact mul_nonneg (inv_nonneg.mpr hs.le) (μ.rowShapeFun_nonneg _)
   · exact le_rfl
+
 theorem scaledRowShapeFun_antitoneOn (μ : YoungDiagram) (s : ℝ) :
     AntitoneOn (μ.scaledRowShapeFun s) (Set.Ici (0 : ℝ)) := by
   intro x hx y hy hxy
@@ -875,13 +938,16 @@ of $2$-dimensional Young diagrams. -/
 noncomputable def averageRowShapeFun {ι : Type*} (S : Finset ι) (w : ι → ℝ)
     (diag : ι → YoungDiagram) (x : ℝ) : ℝ :=
   ∑ i ∈ S, w i * (diag i).rowShapeFun x
+
 theorem averageRowShapeFun_def {ι : Type*} (S : Finset ι) (w : ι → ℝ)
     (diag : ι → YoungDiagram) (x : ℝ) :
     averageRowShapeFun S w diag x = ∑ i ∈ S, w i * (diag i).rowShapeFun x := by rfl
+
 theorem averageRowShapeFun_nonneg {ι : Type*} {S : Finset ι} {w : ι → ℝ}
     (hw : ∀ i ∈ S, 0 ≤ w i) (diag : ι → YoungDiagram) (x : ℝ) :
     0 ≤ averageRowShapeFun S w diag x :=
   Finset.sum_nonneg fun i hi ↦ mul_nonneg (hw i hi) ((diag i).rowShapeFun_nonneg x)
+
 theorem averageRowShapeFun_antitoneOn {ι : Type*} {S : Finset ι} {w : ι → ℝ}
     (hw : ∀ i ∈ S, 0 ≤ w i) (diag : ι → YoungDiagram) :
     AntitoneOn (averageRowShapeFun S w diag) (Set.Ici (0 : ℝ)) :=

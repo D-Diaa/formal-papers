@@ -1018,7 +1018,9 @@ private lemma padicInt_two_irreducible : Irreducible (2 : ℤ_[2]) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩; exact PadicInt.irreducible_p
 
 private noncomputable abbrev WitnessI4 : Ideal ℤ_[2] := Ideal.span ({(2 : ℤ_[2]) ^ 2} : Set ℤ_[2])
+
 private abbrev WitnessR2 : Type := ℤ_[2] ⧸ WitnessI4
+
 private abbrev WitnessP2 : Type := WitnessR2 × WitnessR2
 
 private lemma padicInt_mod4_two_ne_zero : Ideal.Quotient.mk WitnessI4 (2 : ℤ_[2]) ≠ 0 := by

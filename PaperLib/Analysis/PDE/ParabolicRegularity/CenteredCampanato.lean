@@ -336,7 +336,9 @@ private def parabolicBoxHomeomorph {n : ℕ} :
 
 private instance instMeasurableSpaceParabolicBox {n : ℕ} : MeasurableSpace (ParabolicBox n) :=
   borel (ParabolicBox n)
+
 private instance instBorelSpaceParabolicBox {n : ℕ} : BorelSpace (ParabolicBox n) := ⟨rfl⟩
+
 private instance instSecondCountableTopologyParabolicBox {n : ℕ} :
     SecondCountableTopology (ParabolicBox n) :=
   parabolicBoxHomeomorph.symm.secondCountableTopology

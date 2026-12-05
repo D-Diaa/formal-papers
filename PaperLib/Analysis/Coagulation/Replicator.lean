@@ -52,27 +52,35 @@ section TimeRescale
 
 /-- The pre-gelation time interval $[0, T_{\mathrm{gel}}) \subset \mathbb{R}$. -/
 def preGelInterval (T_gel : ℝ≥0∞) : Set ℝ := {t : ℝ | 0 ≤ t ∧ ENNReal.ofReal t < T_gel}
+
 theorem preGelInterval_def (T_gel : ℝ≥0∞) :
     preGelInterval T_gel = {t : ℝ | 0 ≤ t ∧ ENNReal.ofReal t < T_gel} := rfl
+
 @[simp] lemma preGelInterval_top : preGelInterval ⊤ = Ici 0 := by ext t; simp [preGelInterval_def]
+
 lemma preGelInterval_of_ne_top {T_gel : ℝ≥0∞} (hT : T_gel ≠ ⊤) :
     preGelInterval T_gel = Ico 0 T_gel.toReal := by
   ext t; simp only [preGelInterval_def, Set.mem_ofPred_eq, Set.mem_Ico, and_congr_right_iff]
   exact fun ht ↦ ENNReal.ofReal_lt_iff_lt_toReal ht hT
+
 lemma zero_mem_preGelInterval {T_gel : ℝ≥0∞} (hT : 0 < T_gel) :
     (0 : ℝ) ∈ preGelInterval T_gel := ⟨le_rfl, by simpa using hT⟩
+
 lemma convex_preGelInterval (T_gel : ℝ≥0∞) : Convex ℝ (preGelInterval T_gel) := by
   by_cases hT : T_gel = ⊤
   · subst hT; rw [preGelInterval_top]; exact convex_Ici 0
   · rw [preGelInterval_of_ne_top hT]; exact convex_Ico 0 T_gel.toReal
+
 lemma Icc_subset_preGelInterval {T_gel : ℝ≥0∞} {t : ℝ} (ht : t ∈ preGelInterval T_gel) :
     Icc 0 t ⊆ preGelInterval T_gel := fun _ hs ↦
   ⟨hs.1, (ENNReal.ofReal_le_ofReal hs.2).trans_lt ht.2⟩
+
 lemma preGelInterval_mem_nhds {T_gel : ℝ≥0∞} {t : ℝ} (ht0 : 0 < t)
     (ht : t ∈ preGelInterval T_gel) : preGelInterval T_gel ∈ 𝓝 t := by
   by_cases hT : T_gel = ⊤
   · subst hT; rw [preGelInterval_top]; exact Ici_mem_nhds ht0
   · rw [preGelInterval_of_ne_top hT] at ht ⊢; exact Ico_mem_nhds ht0 ht.2
+
 private lemma exists_gt_mem_preGelInterval {T_gel : ℝ≥0∞} {t : ℝ}
     (ht : t ∈ preGelInterval T_gel) : ∃ T₁ : ℝ, t < T₁ ∧ ENNReal.ofReal T₁ < T_gel := by
   by_cases hT : T_gel = ⊤
@@ -80,6 +88,7 @@ private lemma exists_gt_mem_preGelInterval {T_gel : ℝ≥0∞} {t : ℝ}
   · rw [preGelInterval_of_ne_top hT] at ht; rcases ht with ⟨ht0, htlt⟩
     exact ⟨(t + T_gel.toReal) / 2, by linarith,
       (ENNReal.ofReal_lt_iff_lt_toReal (by linarith) hT).2 (by linarith)⟩
+
 lemma hasDerivWithinAt_preGelInterval_of_Ico {f : ℝ → ℝ} {f' : ℝ} {T_gel : ℝ≥0∞} {t : ℝ}
     (ht : t ∈ preGelInterval T_gel)
     (h : ∀ T₁ : ℝ, t < T₁ → ENNReal.ofReal T₁ < T_gel → HasDerivWithinAt f f' (Ico 0 T₁) t) :
@@ -87,6 +96,7 @@ lemma hasDerivWithinAt_preGelInterval_of_Ico {f : ℝ → ℝ} {f' : ℝ} {T_gel
   obtain ⟨T₁, htT₁, hT₁⟩ := exists_gt_mem_preGelInterval ht
   exact (h T₁ htT₁ hT₁).mono_of_mem_nhdsWithin
     (mem_nhdsWithin.2 ⟨Iio T₁, isOpen_Iio, htT₁, fun _ hs ↦ ⟨hs.2.1, hs.1⟩⟩)
+
 lemma le_of_forall_mem_preGelInterval_le {T_gel C : ℝ≥0∞}
     (h : ∀ t ∈ preGelInterval T_gel, ENNReal.ofReal t ≤ C) : T_gel ≤ C := by
   by_contra hlt; push Not at hlt
@@ -105,12 +115,15 @@ lemma le_of_forall_mem_preGelInterval_le {T_gel C : ℝ≥0∞}
 
 /-- Rescaled time variable $\tau(t) = \int_0^t M_2(s)\,ds$. -/
 noncomputable def tauRescale (M2 : ℝ → ℝ) (t : ℝ) : ℝ := ∫ s in (0 : ℝ)..t, M2 s
+
 theorem tauRescale_def (M2 : ℝ → ℝ) (t : ℝ) : tauRescale M2 t = ∫ s in (0 : ℝ)..t, M2 s := rfl
+
 @[simp] lemma tauRescale_zero (M2 : ℝ → ℝ) : tauRescale M2 0 = 0 := intervalIntegral.integral_same
 
 /-- Inverse time-rescaling map $t(\tau)$ on $[0, \infty)$ into $[0, T_{\mathrm{gel}})$. -/
 noncomputable def invTauRescale (M2 : ℝ → ℝ) (T_gel : ℝ≥0∞) (τ : ℝ) : ℝ :=
   Function.invFunOn (tauRescale M2) (preGelInterval T_gel) τ
+
 theorem invTauRescale_def (M2 : ℝ → ℝ) (T_gel : ℝ≥0∞) (τ : ℝ) :
     invTauRescale M2 T_gel τ = Function.invFunOn (tauRescale M2) (preGelInterval T_gel) τ := rfl
 
@@ -118,23 +131,27 @@ section TauRescaleProps
 lemma continuousOn_of_hasDerivWithinAt {f f' : ℝ → ℝ} {s : Set ℝ}
     (hf : ∀ t ∈ s, HasDerivWithinAt f (f' t) s t) : ContinuousOn f s :=
   fun t ht ↦ (hf t ht).continuousWithinAt
+
 lemma monotoneOn_of_hasDerivWithinAt_preGel {f f' : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hf : ∀ t ∈ preGelInterval T_gel, HasDerivWithinAt f (f' t) (preGelInterval T_gel) t)
     (hf' : ∀ t ∈ preGelInterval T_gel, 0 ≤ f' t) : MonotoneOn f (preGelInterval T_gel) :=
   monotoneOn_of_hasDerivWithinAt_nonneg (convex_preGelInterval T_gel)
     (continuousOn_of_hasDerivWithinAt hf) (fun t ht ↦ (hf t (interior_subset ht)).mono
       interior_subset) fun t ht ↦ hf' t (interior_subset ht)
+
 lemma antitoneOn_of_hasDerivWithinAt_preGel {f f' : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hf : ∀ t ∈ preGelInterval T_gel, HasDerivWithinAt f (f' t) (preGelInterval T_gel) t)
     (hf' : ∀ t ∈ preGelInterval T_gel, f' t ≤ 0) : AntitoneOn f (preGelInterval T_gel) :=
   antitoneOn_of_hasDerivWithinAt_nonpos (convex_preGelInterval T_gel)
     (continuousOn_of_hasDerivWithinAt hf) (fun t ht ↦ (hf t (interior_subset ht)).mono
       interior_subset) fun t ht ↦ hf' t (interior_subset ht)
+
 private lemma tauRescale_intervalIntegrable {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hM2 : ContinuousOn M2 (preGelInterval T_gel)) {t : ℝ} (ht : t ∈ preGelInterval T_gel) :
     IntervalIntegrable M2 volume 0 t :=
   (intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).2
     (hM2.mono (Icc_subset_preGelInterval ht)).integrableOn_Icc
+
 lemma hasDerivWithinAt_tauRescale {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hM2 : ContinuousOn M2 (preGelInterval T_gel)) {t : ℝ} (ht : t ∈ preGelInterval T_gel) :
     HasDerivWithinAt (tauRescale M2) (M2 t) (preGelInterval T_gel) t := by
@@ -156,6 +173,7 @@ lemma hasDerivWithinAt_tauRescale {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
       rwa [nhdsWithin_eq_nhds.2 hmem] at h1
     exact (intervalIntegral.integral_hasDerivAt_right hint hmeas
       (hcont.continuousAt hmem)).hasDerivWithinAt
+
 lemma hasStrictDerivAt_tauRescale {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hM2 : ContinuousOn M2 (preGelInterval T_gel)) {t : ℝ} (ht0 : 0 < t)
     (ht : t ∈ preGelInterval T_gel) : HasStrictDerivAt (tauRescale M2) (M2 t) t := by
@@ -167,6 +185,7 @@ lemma hasStrictDerivAt_tauRescale {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     rwa [nhdsWithin_eq_nhds.2 (Icc_mem_nhds ht0 htT₁)] at h1
   exact intervalIntegral.integral_hasStrictDerivAt_right (tauRescale_intervalIntegrable hM2 ht)
     hmeas (hM2.continuousAt (preGelInterval_mem_nhds ht0 ht))
+
 lemma tauRescale_strictMonoOn {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hM2_cont : ContinuousOn M2 (preGelInterval T_gel))
     (hM2_pos : ∀ t ∈ preGelInterval T_gel, 0 < M2 t) :
@@ -181,10 +200,12 @@ lemma tauRescale_strictMonoOn {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
   have hadd := intervalIntegral.integral_add_adjacent_intervals
     (tauRescale_intervalIntegrable hM2_cont hs) hintst
   dsimp only [tauRescale]; linarith
+
 lemma tauRescale_nonneg {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hM2_pos : ∀ t ∈ preGelInterval T_gel, 0 ≤ M2 t) {t : ℝ} (ht : t ∈ preGelInterval T_gel) :
     0 ≤ tauRescale M2 t :=
   intervalIntegral.integral_nonneg ht.1 fun s hs ↦ hM2_pos s (Icc_subset_preGelInterval ht hs)
+
 lemma tauRescale_surjOn_Ici {M2 M2' : ℝ → ℝ} {T_gel : ℝ≥0∞} {B : ℝ}
     (hT_pos : 0 < T_gel) (hM2_0 : 0 < M2 0) (hB : 0 ≤ B)
     (hM2_deriv : ∀ t ∈ preGelInterval T_gel, HasDerivWithinAt M2 (M2' t) (preGelInterval T_gel) t)
@@ -236,23 +257,28 @@ lemma tauRescale_surjOn_Ici {M2 M2' : ℝ → ℝ} {T_gel : ℝ≥0∞} {B : ℝ
     obtain ⟨s, hsIcc, hs_eq⟩ := (intermediate_value_Icc htmem.1
       (htau_cont.mono (Icc_subset_preGelInterval htmem))) ⟨by rw [tauRescale_zero]; exact hy, hyle⟩
     exact ⟨s, Icc_subset_preGelInterval htmem hsIcc, hs_eq⟩
+
 lemma invTauRescale_mem_preGelInterval {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hsurj : SurjOn (tauRescale M2) (preGelInterval T_gel) (Ici 0)) {τ : ℝ} (hτ : 0 ≤ τ) :
     invTauRescale M2 T_gel τ ∈ preGelInterval T_gel := Function.invFunOn_mem (hsurj hτ)
+
 lemma tauRescale_invTauRescale {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hsurj : SurjOn (tauRescale M2) (preGelInterval T_gel) (Ici 0)) {τ : ℝ} (hτ : 0 ≤ τ) :
     tauRescale M2 (invTauRescale M2 T_gel τ) = τ := Function.invFunOn_eq (hsurj hτ)
+
 lemma invTauRescale_tauRescale {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hM2_cont : ContinuousOn M2 (preGelInterval T_gel))
     (hM2_pos : ∀ t ∈ preGelInterval T_gel, 0 < M2 t) {t : ℝ} (ht : t ∈ preGelInterval T_gel) :
     invTauRescale M2 T_gel (tauRescale M2 t) = t :=
   (tauRescale_strictMonoOn hM2_cont hM2_pos).injOn
     (Function.invFunOn_mem ⟨t, ht, rfl⟩) ht (Function.invFunOn_eq ⟨t, ht, rfl⟩)
+
 lemma invTauRescale_zero {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞} (hT : 0 < T_gel)
     (hM2_cont : ContinuousOn M2 (preGelInterval T_gel))
     (hM2_pos : ∀ t ∈ preGelInterval T_gel, 0 < M2 t) : invTauRescale M2 T_gel 0 = 0 := by
   conv_lhs => rw [← tauRescale_zero M2]
   exact invTauRescale_tauRescale hM2_cont hM2_pos (zero_mem_preGelInterval hT)
+
 lemma invTauRescale_strictMonoOn {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hM2_cont : ContinuousOn M2 (preGelInterval T_gel))
     (hM2_pos : ∀ t ∈ preGelInterval T_gel, 0 < M2 t)
@@ -267,6 +293,7 @@ lemma invTauRescale_strictMonoOn {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
       (invTauRescale_mem_preGelInterval hsurj hτ₂) (invTauRescale_mem_preGelInterval hsurj hτ₁) hgt
     rw [tauRescale_invTauRescale hsurj hτ₂, tauRescale_invTauRescale hsurj hτ₁] at hlt'
     exact hlt.asymm hlt'
+
 lemma invTauRescale_image_Ici {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
     (hM2_cont : ContinuousOn M2 (preGelInterval T_gel))
     (hM2_pos : ∀ t ∈ preGelInterval T_gel, 0 < M2 t)
@@ -276,6 +303,7 @@ lemma invTauRescale_image_Ici {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞}
   exact ⟨fun ⟨_, hτ, h⟩ ↦ h ▸ invTauRescale_mem_preGelInterval hsurj hτ,
     fun ht ↦ ⟨tauRescale M2 t, tauRescale_nonneg (fun u hu ↦ (hM2_pos u hu).le) ht,
       invTauRescale_tauRescale hM2_cont hM2_pos ht⟩⟩
+
 lemma invTauRescale_continuousOn {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞} (hT_pos : 0 < T_gel)
     (hM2_cont : ContinuousOn M2 (preGelInterval T_gel))
     (hM2_pos : ∀ t ∈ preGelInterval T_gel, 0 < M2 t)
@@ -297,6 +325,7 @@ lemma invTauRescale_continuousOn {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞} (hT_pos
     exact (hstrict.continuousAt_of_image_mem_nhds (Ici_mem_nhds hτpos) (by
       rw [himg]; exact preGelInterval_mem_nhds ht_pos
         (invTauRescale_mem_preGelInterval hsurj hτ))).continuousWithinAt
+
 lemma hasDerivWithinAt_invTauRescale {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞} (hT_pos : 0 < T_gel)
     (hM2_cont : ContinuousOn M2 (preGelInterval T_gel))
     (hM2_pos : ∀ t ∈ preGelInterval T_gel, 0 < M2 t)
@@ -326,6 +355,7 @@ lemma hasDerivWithinAt_invTauRescale {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞} (hT
   have hsub1 : τ' - τ ≠ 0 := sub_ne_zero.2 hτ'.2
   have hsub2 : invTauRescale M2 T_gel τ' - invTauRescale M2 T_gel τ ≠ 0 := sub_ne_zero.2 hne_t
   field_simp
+
 lemma hasStrictDerivAt_invTauRescale {M2 : ℝ → ℝ} {T_gel : ℝ≥0∞} (hT_pos : 0 < T_gel)
     (hM2_cont : ContinuousOn M2 (preGelInterval T_gel))
     (hM2_pos : ∀ t ∈ preGelInterval T_gel, 0 < M2 t)

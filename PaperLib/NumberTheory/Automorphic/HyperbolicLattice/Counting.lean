@@ -76,31 +76,39 @@ variable {m : ℕ}
 /-- The hyperbolic point-pair invariant $u(z, w) = (\cosh d(z, w) - 1) / 2$ on
 $\mathbb{H}^{m+1}$. -/
 @[expose] noncomputable def hypPointPair (z w : HypSpace m) : ℝ := (Real.cosh (dist z w) - 1) / 2
+
 theorem hypPointPair_def (z w : HypSpace m) :
     hypPointPair z w = (Real.cosh (dist z w) - 1) / 2 := rfl
+
 /-- The hyperbolic point-pair invariant is nonnegative. -/
 theorem hypPointPair_nonneg (z w : HypSpace m) : 0 ≤ hypPointPair z w := by
   rw [hypPointPair_def]; linarith [Real.one_le_cosh (dist z w)]
+
 /-- The hyperbolic point-pair invariant vanishes on the diagonal. -/
 @[simp, grind =]
 theorem hypPointPair_self (z : HypSpace m) : hypPointPair z z = 0 := by simp [hypPointPair_def]
+
 /-- Symmetry of the hyperbolic point-pair invariant. -/
 theorem hypPointPair_comm (z w : HypSpace m) : hypPointPair z w = hypPointPair w z := by
   rw [hypPointPair_def, hypPointPair_def, dist_comm]
+
 /-- The hyperbolic point-pair invariant vanishes if and only if the two points coincide. -/
 @[simp, grind =]
 theorem hypPointPair_eq_zero_iff {z w : HypSpace m} : hypPointPair z w = 0 ↔ z = w := by
   rw [hypPointPair_def]
   refine ⟨fun h ↦ dist_eq_zero.mp (Real.cosh_injOn (Set.mem_Ici.mpr dist_nonneg)
     (Set.mem_Ici.mpr le_rfl) (by linarith [Real.cosh_zero])), fun h ↦ by subst h; simp⟩
+
 /-- Fundamental relation $2 u(z, w) + 1 = \cosh d(z, w)$. -/
 theorem two_mul_hypPointPair_add_one (z w : HypSpace m) :
     2 * hypPointPair z w + 1 = Real.cosh (dist z w) := by rw [hypPointPair_def]; ring
+
 /-- Invariance of `hypPointPair` under the isometry group `OrthochronousLorentz (HypVec m)`. -/
 @[simp, grind =]
 theorem hypPointPair_smul (g : OrthochronousLorentz (HypVec m)) (z w : HypSpace m) :
     hypPointPair (g • z) (g • w) = hypPointPair z w := by
   rw [hypPointPair_def, hypPointPair_def, dist_smul]
+
 /-- For `X ≥ 2`, `hypPointPair z w ≤ (X - 2) / 4` if and only if
 `dist z w ≤ Real.arcosh (X / 2)`. -/
 theorem hypPointPair_le_iff_dist_le {X : ℝ} (hX : 2 ≤ X) (z w : HypSpace m) :
@@ -110,6 +118,7 @@ theorem hypPointPair_le_iff_dist_le {X : ℝ} (hX : 2 ≤ X) (z w : HypSpace m) 
       Real.cosh (dist z w) ≤ Real.cosh (Real.arcosh (X / 2)) := by
     rw [Real.cosh_arcosh h1]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
   rw [hle, Real.cosh_le_cosh, abs_of_nonneg dist_nonneg, abs_of_nonneg (Real.arcosh_nonneg h1)]
+
 /-- For `0 ≤ r`, `hypPointPair z w ≤ (Real.cosh r - 1) / 2` if and only if `dist z w ≤ r`. -/
 theorem hypPointPair_le_cosh_iff_dist_le {r : ℝ} (hr : 0 ≤ r) (z w : HypSpace m) :
     hypPointPair z w ≤ (Real.cosh r - 1) / 2 ↔ dist z w ≤ r := by
@@ -333,23 +342,30 @@ section RadialKernels
 lattice point counting. -/
 @[expose] noncomputable def hypBallIndicator (X u : ℝ) : ℝ :=
   if 0 ≤ u ∧ u ≤ (X - 2) / 4 then 1 else 0
+
 theorem hypBallIndicator_def (X u : ℝ) :
     hypBallIndicator X u = if 0 ≤ u ∧ u ≤ (X - 2) / 4 then 1 else 0 := rfl
+
 @[simp, grind =]
 theorem hypBallIndicator_of_mem {X u : ℝ} (hu : 0 ≤ u ∧ u ≤ (X - 2) / 4) :
     hypBallIndicator X u = 1 := by simp [hypBallIndicator_def, hu]
+
 @[simp, grind =]
 theorem hypBallIndicator_of_not_mem {X u : ℝ} (hu : ¬ (0 ≤ u ∧ u ≤ (X - 2) / 4)) :
     hypBallIndicator X u = 0 := by simp [hypBallIndicator_def, hu]
+
 /-- `hypBallIndicator X u` is always nonnegative. -/
 theorem hypBallIndicator_nonneg (X u : ℝ) : 0 ≤ hypBallIndicator X u := by
   rw [hypBallIndicator_def]; split_ifs <;> norm_num
+
 /-- `hypBallIndicator X u` is always at most `1`. -/
 theorem hypBallIndicator_le_one (X u : ℝ) : hypBallIndicator X u ≤ 1 := by
   rw [hypBallIndicator_def]; split_ifs <;> norm_num
+
 theorem hypBallIndicator_eq_one_iff {X u : ℝ} :
     hypBallIndicator X u = 1 ↔ 0 ≤ u ∧ u ≤ (X - 2) / 4 := by
   rw [hypBallIndicator_def]; split_ifs with h <;> simp [h]
+
 theorem hypBallIndicator_eq_zero_iff {X u : ℝ} :
     hypBallIndicator X u = 0 ↔ ¬ (0 ≤ u ∧ u ≤ (X - 2) / 4) := by
   rw [hypBallIndicator_def]; split_ifs with h <;> simp [h]
@@ -398,13 +414,16 @@ theorem hypBallIndicator_two_mul_cosh_hypPointPair {m : ℕ} {r : ℝ} (hr : 0 �
 $k_\delta(u) = \mathrm{vol}(B_n(\delta))^{-1} \mathbf{1}_{[0, (\cosh \delta - 1) / 2]}(u)$. -/
 @[expose] noncomputable def hypMollifierKernel (n : ℕ) (δ u : ℝ) : ℝ :=
   if 0 ≤ u ∧ u ≤ (Real.cosh δ - 1) / 2 then (hypBallVol n δ)⁻¹ else 0
+
 theorem hypMollifierKernel_def (n : ℕ) (δ u : ℝ) :
     hypMollifierKernel n δ u =
       if 0 ≤ u ∧ u ≤ (Real.cosh δ - 1) / 2 then (hypBallVol n δ)⁻¹ else 0 := rfl
+
 @[simp, grind =]
 theorem hypMollifierKernel_of_mem {n : ℕ} {δ u : ℝ}
     (hu : 0 ≤ u ∧ u ≤ (Real.cosh δ - 1) / 2) :
     hypMollifierKernel n δ u = (hypBallVol n δ)⁻¹ := by simp [hypMollifierKernel_def, hu]
+
 @[simp, grind =]
 theorem hypMollifierKernel_of_not_mem {n : ℕ} {δ u : ℝ}
     (hu : ¬ (0 ≤ u ∧ u ≤ (Real.cosh δ - 1) / 2)) :
@@ -497,6 +516,7 @@ $N_{\Gamma, r}(z, w) = \#\{\gamma \in \Gamma \mid d(z, \gamma w) \le r\}$. -/
 @[expose] noncomputable def hypLatticeCount (Γ : Subgroup (OrthochronousLorentz (HypVec m)))
     (r : ℝ) (z w : HypSpace m) : ℕ :=
   Set.ncard {γ : Γ | dist z (γ.1 • w) ≤ r}
+
 theorem hypLatticeCount_def (Γ : Subgroup (OrthochronousLorentz (HypVec m)))
     (r : ℝ) (z w : HypSpace m) :
     hypLatticeCount Γ r z w = Set.ncard {γ : Γ | dist z (γ.1 • w) ≤ r} := rfl
@@ -506,6 +526,7 @@ $N_\Gamma(X; z, w) = N_{\Gamma, \mathrm{arcosh}(X / 2)}(z, w)$. -/
 @[expose] noncomputable def hypLatticeCountX (Γ : Subgroup (OrthochronousLorentz (HypVec m)))
     (X : ℝ) (z w : HypSpace m) : ℕ :=
   hypLatticeCount Γ (Real.arcosh (X / 2)) z w
+
 theorem hypLatticeCountX_def (Γ : Subgroup (OrthochronousLorentz (HypVec m)))
     (X : ℝ) (z w : HypSpace m) :
     hypLatticeCountX Γ X z w = hypLatticeCount Γ (Real.arcosh (X / 2)) z w := rfl
@@ -619,6 +640,7 @@ theorem finite_ball (M : ClosedHypManifold m) (r : ℝ) (z w : HypSpace m) :
 @[expose] noncomputable def latticeCount (M : ClosedHypManifold m) (r : ℝ) (z w : HypSpace m) :
     ℕ :=
   hypLatticeCount M.subgroup r z w
+
 theorem latticeCount_def (M : ClosedHypManifold m) (r : ℝ) (z w : HypSpace m) :
     ClosedHypManifold.latticeCount M r z w = hypLatticeCount M.subgroup r z w := rfl
 
@@ -627,6 +649,7 @@ closed hyperbolic manifold `M`. -/
 @[expose] noncomputable def latticeCountX (M : ClosedHypManifold m) (X : ℝ) (z w : HypSpace m) :
     ℕ :=
   hypLatticeCountX M.subgroup X z w
+
 theorem latticeCountX_def (M : ClosedHypManifold m) (X : ℝ) (z w : HypSpace m) :
     ClosedHypManifold.latticeCountX M X z w = hypLatticeCountX M.subgroup X z w := rfl
 
@@ -634,13 +657,16 @@ theorem latticeCount_mono (M : ClosedHypManifold m) {r₁ r₂ : ℝ} (h₁₂ :
     (z w : HypSpace m) :
     ClosedHypManifold.latticeCount M r₁ z w ≤ ClosedHypManifold.latticeCount M r₂ z w :=
   hypLatticeCount_mono M.subgroup h₁₂ z w
+
 theorem latticeCountX_mono (M : ClosedHypManifold m) {X₁ X₂ : ℝ} (hX₁ : 2 ≤ X₁) (h₁₂ : X₁ ≤ X₂)
     (z w : HypSpace m) :
     ClosedHypManifold.latticeCountX M X₁ z w ≤ ClosedHypManifold.latticeCountX M X₂ z w :=
   hypLatticeCountX_mono M.subgroup hX₁ h₁₂ z w
+
 theorem latticeCount_comm (M : ClosedHypManifold m) (r : ℝ) (z w : HypSpace m) :
     ClosedHypManifold.latticeCount M r z w = ClosedHypManifold.latticeCount M r w z :=
   hypLatticeCount_comm M.subgroup r z w
+
 theorem latticeCountX_comm (M : ClosedHypManifold m) (X : ℝ) (z w : HypSpace m) :
     ClosedHypManifold.latticeCountX M X z w = ClosedHypManifold.latticeCountX M X w z :=
   hypLatticeCountX_comm M.subgroup X z w
@@ -650,16 +676,19 @@ theorem latticeCount_smul_left (M : ClosedHypManifold m) (r : ℝ)
     {g : OrthochronousLorentz (HypVec m)} (hg : g ∈ M.subgroup) (z w : HypSpace m) :
     ClosedHypManifold.latticeCount M r (g • z) w = ClosedHypManifold.latticeCount M r z w :=
   hypLatticeCount_smul_left M.subgroup r hg z w
+
 @[simp, grind =]
 theorem latticeCount_smul_right (M : ClosedHypManifold m) (r : ℝ)
     {g : OrthochronousLorentz (HypVec m)} (hg : g ∈ M.subgroup) (z w : HypSpace m) :
     ClosedHypManifold.latticeCount M r z (g • w) = ClosedHypManifold.latticeCount M r z w :=
   hypLatticeCount_smul_right M.subgroup r hg z w
+
 @[simp, grind =]
 theorem latticeCountX_smul_left (M : ClosedHypManifold m) (X : ℝ)
     {g : OrthochronousLorentz (HypVec m)} (hg : g ∈ M.subgroup) (z w : HypSpace m) :
     ClosedHypManifold.latticeCountX M X (g • z) w = ClosedHypManifold.latticeCountX M X z w :=
   hypLatticeCountX_smul_left M.subgroup X hg z w
+
 @[simp, grind =]
 theorem latticeCountX_smul_right (M : ClosedHypManifold m) (X : ℝ)
     {g : OrthochronousLorentz (HypVec m)} (hg : g ∈ M.subgroup) (z w : HypSpace m) :
@@ -689,10 +718,12 @@ variable {m : ℕ} {_m₀ : MeasurableSpace (HypSpace m)}
 @[expose] noncomputable def hypMollifiedBallKernel (μ : Measure (HypSpace m))
     (φ : HypSpace m → HypSpace m → ℝ) (r : ℝ) (z w : HypSpace m) : ℝ :=
   ∫ y, (if dist z y ≤ r then (1 : ℝ) else 0) * φ y w ∂μ
+
 theorem hypMollifiedBallKernel_def (μ : Measure (HypSpace m))
     (φ : HypSpace m → HypSpace m → ℝ) (r : ℝ) (z w : HypSpace m) :
     hypMollifiedBallKernel μ φ r z w =
       ∫ y, (if dist z y ≤ r then (1 : ℝ) else 0) * φ y w ∂μ := rfl
+
 /-- Nonnegativity of `hypMollifiedBallKernel` when the mollifying kernel `φ` is nonnegative. -/
 theorem hypMollifiedBallKernel_nonneg (μ : Measure (HypSpace m))
     {φ : HypSpace m → HypSpace m → ℝ} {r : ℝ} {z w : HypSpace m}
@@ -700,6 +731,7 @@ theorem hypMollifiedBallKernel_nonneg (μ : Measure (HypSpace m))
     0 ≤ hypMollifiedBallKernel μ φ r z w := by
   rw [hypMollifiedBallKernel_def]
   exact integral_nonneg fun y ↦ mul_nonneg (by split_ifs <;> norm_num) (hφ_nn y)
+
 /-- Support bound for `hypMollifiedBallKernel`: if `φ y w = 0` for `δ < dist y w` and
 `r + δ < dist z w`, then `hypMollifiedBallKernel μ φ r z w = 0`. -/
 theorem hypMollifiedBallKernel_eq_zero_of_lt (μ : Measure (HypSpace m))

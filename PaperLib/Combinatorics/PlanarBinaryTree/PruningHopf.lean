@@ -486,8 +486,10 @@ variable {R : Type*} [CommSemiring R]
 
 /-- Semiring structure on `UnderPruningHopf R` inherited from `FreeAlgebra R NonLeafTree`. -/
 instance : Semiring (UnderPruningHopf R) := inferInstanceAs (Semiring (FreeAlgebra R NonLeafTree))
+
 /-- `R`-algebra structure on `UnderPruningHopf R`. -/
 instance : Algebra R (UnderPruningHopf R) := inferInstanceAs (Algebra R (FreeAlgebra R NonLeafTree))
+
 /-- Nontriviality of `UnderPruningHopf R` over a nontrivial base `R`. -/
 instance [Nontrivial R] : Nontrivial (UnderPruningHopf R) :=
   inferInstanceAs (Nontrivial (FreeAlgebra R NonLeafTree))
@@ -499,7 +501,9 @@ def ι (t : NonLeafTree) : UnderPruningHopf R := FreeAlgebra.ι R t
 def gen (t : BinaryTree Unit) : UnderPruningHopf R := if ht : t = .nil then 1 else ι ⟨t, ht⟩
 
 @[simp] theorem gen_nil : gen (R := R) .nil = 1 := by simp [gen]
+
 @[simp] theorem gen_coe (t : NonLeafTree) : gen (R := R) t.1 = ι t := by simp [gen, t.2]
+
 theorem gen_of_ne_nil {t : BinaryTree Unit} (ht : t ≠ .nil) : gen (R := R) t = ι ⟨t, ht⟩ := by
   simp [gen, ht]
 
@@ -515,6 +519,7 @@ variable {R : Type*} [CommSemiring R]
 
 @[simp] theorem liftEquiv_ι {A : Type*} [Semiring A] [Algebra R A] (f : NonLeafTree → A)
     (t : NonLeafTree) : liftEquiv R f (ι t) = f t := FreeAlgebra.lift_ι_apply f t
+
 @[simp] theorem liftEquiv_symm_apply {A : Type*} [Semiring A] [Algebra R A]
     (F : UnderPruningHopf R →ₐ[R] A) (t : NonLeafTree) :
     (liftEquiv R).symm F t = F (ι t) := congrFun (FreeAlgebra.lift_symm_apply R F) t
@@ -559,8 +564,10 @@ instance instBialgebra : Bialgebra R (UnderPruningHopf R) :=
 @[simp] theorem comul_gen (t : BinaryTree Unit) :
     Coalgebra.comul (R := R) (gen (R := R) t) =
       (t.underDecomp.map fun p ↦ gen (R := R) p.1 ⊗ₜ[R] gen p.2).sum := comulMap_gen t
+
 @[simp] theorem counit_gen (t : BinaryTree Unit) :
     Coalgebra.counit (R := R) (gen (R := R) t) = if t = .nil then 1 else 0 := counitMap_gen t
+
 @[simp] theorem counit_ι (t : NonLeafTree) : Coalgebra.counit (R := R) (ι (R := R) t) = 0 := by
   rw [← gen_coe, counit_gen]; simp [t.2]
 
@@ -657,8 +664,10 @@ variable {R : Type*} [CommSemiring R]
 
 /-- Semiring structure on `OverPruningHopf R` inherited from `FreeAlgebra R NonLeafTree`. -/
 instance : Semiring (OverPruningHopf R) := inferInstanceAs (Semiring (FreeAlgebra R NonLeafTree))
+
 /-- `R`-algebra structure on `OverPruningHopf R`. -/
 instance : Algebra R (OverPruningHopf R) := inferInstanceAs (Algebra R (FreeAlgebra R NonLeafTree))
+
 /-- Nontriviality of `OverPruningHopf R` over a nontrivial base `R`. -/
 instance [Nontrivial R] : Nontrivial (OverPruningHopf R) :=
   inferInstanceAs (Nontrivial (FreeAlgebra R NonLeafTree))
@@ -670,7 +679,9 @@ def ι (t : NonLeafTree) : OverPruningHopf R := FreeAlgebra.ι R t
 def gen (t : BinaryTree Unit) : OverPruningHopf R := if ht : t = .nil then 1 else ι ⟨t, ht⟩
 
 @[simp] theorem gen_nil : gen (R := R) .nil = 1 := by simp [gen]
+
 @[simp] theorem gen_coe (t : NonLeafTree) : gen (R := R) t.1 = ι t := by simp [gen, t.2]
+
 theorem gen_of_ne_nil {t : BinaryTree Unit} (ht : t ≠ .nil) : gen (R := R) t = ι ⟨t, ht⟩ := by
   simp [gen, ht]
 
@@ -686,6 +697,7 @@ variable {R : Type*} [CommSemiring R]
 
 @[simp] theorem liftEquiv_ι {A : Type*} [Semiring A] [Algebra R A] (f : NonLeafTree → A)
     (t : NonLeafTree) : liftEquiv R f (ι t) = f t := FreeAlgebra.lift_ι_apply f t
+
 @[simp] theorem liftEquiv_symm_apply {A : Type*} [Semiring A] [Algebra R A]
     (F : OverPruningHopf R →ₐ[R] A) (t : NonLeafTree) :
     (liftEquiv R).symm F t = F (ι t) := congrFun (FreeAlgebra.lift_symm_apply R F) t
@@ -730,8 +742,10 @@ instance instBialgebra : Bialgebra R (OverPruningHopf R) :=
 @[simp] theorem comul_gen (t : BinaryTree Unit) :
     Coalgebra.comul (R := R) (gen (R := R) t) =
       (t.overDecomp.map fun p ↦ gen (R := R) p.1 ⊗ₜ[R] gen p.2).sum := comulMap_gen t
+
 @[simp] theorem counit_gen (t : BinaryTree Unit) :
     Coalgebra.counit (R := R) (gen (R := R) t) = if t = .nil then 1 else 0 := counitMap_gen t
+
 @[simp] theorem counit_ι (t : NonLeafTree) : Coalgebra.counit (R := R) (ι (R := R) t) = 0 := by
   rw [← gen_coe, counit_gen]; simp [t.2]
 
@@ -828,9 +842,11 @@ variable {R : Type*} [CommSemiring R]
 /-- Commutative semiring structure on `CommUnderPruningHopf R`. -/
 instance : CommSemiring (CommUnderPruningHopf R) :=
   inferInstanceAs (CommSemiring (MvPolynomial NonLeafTree R))
+
 /-- `R`-algebra structure on `CommUnderPruningHopf R`. -/
 instance : Algebra R (CommUnderPruningHopf R) :=
   inferInstanceAs (Algebra R (MvPolynomial NonLeafTree R))
+
 /-- Nontriviality of `CommUnderPruningHopf R` over a nontrivial base `R`. -/
 instance [Nontrivial R] : Nontrivial (CommUnderPruningHopf R) :=
   inferInstanceAs (Nontrivial (MvPolynomial NonLeafTree R))
@@ -842,7 +858,9 @@ def ι (t : NonLeafTree) : CommUnderPruningHopf R := MvPolynomial.X t
 def gen (t : BinaryTree Unit) : CommUnderPruningHopf R := if ht : t = .nil then 1 else ι ⟨t, ht⟩
 
 @[simp] theorem gen_nil : gen (R := R) .nil = 1 := by simp [gen]
+
 @[simp] theorem gen_coe (t : NonLeafTree) : gen (R := R) t.1 = ι t := by simp [gen, t.2]
+
 theorem gen_of_ne_nil {t : BinaryTree Unit} (ht : t ≠ .nil) : gen (R := R) t = ι ⟨t, ht⟩ := by
   simp [gen, ht]
 
@@ -862,6 +880,7 @@ variable {R : Type*} [CommSemiring R]
 
 @[simp] theorem liftEquiv_ι {A : Type*} [CommSemiring A] [Algebra R A] (f : NonLeafTree → A)
     (t : NonLeafTree) : liftEquiv R f (ι t) = f t := MvPolynomial.aeval_X f t
+
 @[simp] theorem liftEquiv_symm_apply {A : Type*} [CommSemiring A] [Algebra R A]
     (F : CommUnderPruningHopf R →ₐ[R] A) (t : NonLeafTree) :
     (liftEquiv R).symm F t = F (ι t) := by rfl
@@ -906,8 +925,10 @@ instance instBialgebra : Bialgebra R (CommUnderPruningHopf R) :=
 @[simp] theorem comul_gen (t : BinaryTree Unit) :
     Coalgebra.comul (R := R) (gen (R := R) t) =
       (t.underDecomp.map fun p ↦ gen (R := R) p.1 ⊗ₜ[R] gen p.2).sum := comulMap_gen t
+
 @[simp] theorem counit_gen (t : BinaryTree Unit) :
     Coalgebra.counit (R := R) (gen (R := R) t) = if t = .nil then 1 else 0 := counitMap_gen t
+
 @[simp] theorem counit_ι (t : NonLeafTree) : Coalgebra.counit (R := R) (ι (R := R) t) = 0 := by
   rw [← gen_coe, counit_gen]; simp [t.2]
 
@@ -1029,9 +1050,11 @@ variable {R : Type*} [CommSemiring R]
 /-- Commutative semiring structure on `CommOverPruningHopf R`. -/
 instance : CommSemiring (CommOverPruningHopf R) :=
   inferInstanceAs (CommSemiring (MvPolynomial NonLeafTree R))
+
 /-- `R`-algebra structure on `CommOverPruningHopf R`. -/
 instance : Algebra R (CommOverPruningHopf R) :=
   inferInstanceAs (Algebra R (MvPolynomial NonLeafTree R))
+
 /-- Nontriviality of `CommOverPruningHopf R` over a nontrivial base `R`. -/
 instance [Nontrivial R] : Nontrivial (CommOverPruningHopf R) :=
   inferInstanceAs (Nontrivial (MvPolynomial NonLeafTree R))
@@ -1043,7 +1066,9 @@ def ι (t : NonLeafTree) : CommOverPruningHopf R := MvPolynomial.X t
 def gen (t : BinaryTree Unit) : CommOverPruningHopf R := if ht : t = .nil then 1 else ι ⟨t, ht⟩
 
 @[simp] theorem gen_nil : gen (R := R) .nil = 1 := by simp [gen]
+
 @[simp] theorem gen_coe (t : NonLeafTree) : gen (R := R) t.1 = ι t := by simp [gen, t.2]
+
 theorem gen_of_ne_nil {t : BinaryTree Unit} (ht : t ≠ .nil) : gen (R := R) t = ι ⟨t, ht⟩ := by
   simp [gen, ht]
 
@@ -1063,6 +1088,7 @@ variable {R : Type*} [CommSemiring R]
 
 @[simp] theorem liftEquiv_ι {A : Type*} [CommSemiring A] [Algebra R A] (f : NonLeafTree → A)
     (t : NonLeafTree) : liftEquiv R f (ι t) = f t := MvPolynomial.aeval_X f t
+
 @[simp] theorem liftEquiv_symm_apply {A : Type*} [CommSemiring A] [Algebra R A]
     (F : CommOverPruningHopf R →ₐ[R] A) (t : NonLeafTree) :
     (liftEquiv R).symm F t = F (ι t) := by rfl
@@ -1107,8 +1133,10 @@ instance instBialgebra : Bialgebra R (CommOverPruningHopf R) :=
 @[simp] theorem comul_gen (t : BinaryTree Unit) :
     Coalgebra.comul (R := R) (gen (R := R) t) =
       (t.overDecomp.map fun p ↦ gen (R := R) p.1 ⊗ₜ[R] gen p.2).sum := comulMap_gen t
+
 @[simp] theorem counit_gen (t : BinaryTree Unit) :
     Coalgebra.counit (R := R) (gen (R := R) t) = if t = .nil then 1 else 0 := counitMap_gen t
+
 @[simp] theorem counit_ι (t : NonLeafTree) : Coalgebra.counit (R := R) (ι (R := R) t) = 0 := by
   rw [← gen_coe, counit_gen]; simp [t.2]
 

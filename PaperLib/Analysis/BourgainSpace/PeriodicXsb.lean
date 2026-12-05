@@ -54,12 +54,16 @@ section WeightsAndENorms
 
 /-- Periodic Airy modulation $\tau - \alpha (k / L)^3$. -/
 def airyMod (α L : ℝ) (k : ℤ) (τ : ℝ) : ℝ := τ - α * scaledFreq L k ^ 3
+
 theorem airyMod_def (α L : ℝ) : airyMod α L = fun k τ ↦ τ - α * scaledFreq L k ^ 3 := by rfl
+
 @[grind =] theorem airyMod_apply (α L : ℝ) (k : ℤ) (τ : ℝ) :
     airyMod α L k τ = τ - α * scaledFreq L k ^ 3 := by rfl
+
 @[simp] theorem airyMod_neg (α L : ℝ) (k : ℤ) (τ : ℝ) :
     airyMod α L (-k) (-τ) = -airyMod α L k τ := by
   simp only [airyMod_apply, scaledFreq_neg]; ring
+
 theorem continuous_airyMod (α L : ℝ) (k : ℤ) : Continuous (airyMod α L k) :=
   continuous_id.sub continuous_const
 
@@ -68,36 +72,46 @@ $w_{\alpha, L, s, b}(k, \tau) = \langle k / L \rangle^s \langle \tau - \alpha (k
 -/
 def periodicXsbWeight (α L s b : ℝ) (k : ℤ) (τ : ℝ) : ℝ :=
   scaledFreqWeight L s k * japBracket (airyMod α L k τ) ^ b
+
 theorem periodicXsbWeight_def (α L s b : ℝ) :
     periodicXsbWeight α L s b =
       fun k τ ↦ scaledFreqWeight L s k * japBracket (airyMod α L k τ) ^ b := by rfl
+
 @[grind =] theorem periodicXsbWeight_apply (α L s b : ℝ) (k : ℤ) (τ : ℝ) :
     periodicXsbWeight α L s b k τ = scaledFreqWeight L s k * japBracket (airyMod α L k τ) ^ b :=
   by rfl
+
 theorem periodicXsbWeight_pos (α L s b : ℝ) (k : ℤ) (τ : ℝ) :
     0 < periodicXsbWeight α L s b k τ :=
   mul_pos (scaledFreqWeight_pos L s k) (japBracket_rpow_pos _ _)
+
 theorem periodicXsbWeight_nonneg (α L s b : ℝ) (k : ℤ) (τ : ℝ) :
     0 ≤ periodicXsbWeight α L s b k τ := (periodicXsbWeight_pos α L s b k τ).le
+
 @[simp] theorem periodicXsbWeight_neg (α L s b : ℝ) (k : ℤ) (τ : ℝ) :
     periodicXsbWeight α L s b (-k) (-τ) = periodicXsbWeight α L s b k τ := by
   simp only [periodicXsbWeight_apply, scaledFreqWeight_neg_freq, airyMod_neg, japBracket_neg]
+
 theorem periodicXsbWeight_mono_b (α L s : ℝ) {b₁ b₂ : ℝ} (hb : b₁ ≤ b₂) (k : ℤ) (τ : ℝ) :
     periodicXsbWeight α L s b₁ k τ ≤ periodicXsbWeight α L s b₂ k τ :=
   mul_le_mul_of_nonneg_left (japBracket_rpow_mono _ hb) (scaledFreqWeight_nonneg L s k)
+
 theorem periodicXsbWeight_mono_s (α L : ℝ) {s₁ s₂ : ℝ} (hs : s₁ ≤ s₂) (b : ℝ) (k : ℤ) (τ : ℝ) :
     periodicXsbWeight α L s₁ b k τ ≤ periodicXsbWeight α L s₂ b k τ :=
   mul_le_mul_of_nonneg_right (scaledFreqWeight_mono L hs k) (japBracket_rpow_nonneg _ _)
+
 theorem continuous_periodicXsbWeight (α L s b : ℝ) (k : ℤ) :
     Continuous (periodicXsbWeight α L s b k) :=
   continuous_const.mul ((continuous_japBracket.comp (continuous_airyMod α L k)).rpow_const
     fun _ ↦ Or.inl (japBracket_pos _).ne')
+
 theorem measurable_periodicXsbWeight (α L s b : ℝ) :
     Measurable (Function.uncurry (periodicXsbWeight α L s b)) :=
   measurable_from_prod_countable_right fun k ↦ (continuous_periodicXsbWeight α L s b k).measurable
 
 /-- Spacetime frequency measure $\mu_L \otimes d\tau$ on $\mathbb{Z} \times \mathbb{R}$. -/
 def spacetimeFreqMeasure (L : ℝ) : Measure (ℤ × ℝ) := (scaledCountMeasure L).prod volume
+
 theorem spacetimeFreqMeasure_def (L : ℝ) :
     spacetimeFreqMeasure L = (scaledCountMeasure L).prod volume := by rfl
 
@@ -156,6 +170,7 @@ def periodicXsbENorm (α L s b : ℝ) (u : ℤ → ℝ → ℂ) : ℝ≥0∞ :=
   (ENNReal.ofReal (2 * Real.pi * posScale L)⁻¹ *
     ∑' k : ℤ, ∫⁻ τ : ℝ,
       (ENNReal.ofReal (periodicXsbWeight α L s b k τ) * ‖u k τ‖ₑ) ^ (2 : ℝ)) ^ (1 / 2 : ℝ)
+
 theorem periodicXsbENorm_def (α L s b : ℝ) (u : ℤ → ℝ → ℂ) :
     periodicXsbENorm α L s b u =
       (ENNReal.ofReal (2 * Real.pi * posScale L)⁻¹ *
@@ -168,6 +183,7 @@ def periodicL2L1ENorm (L s : ℝ) (w : ℤ → ℝ → ℝ) (u : ℤ → ℝ →
   (ENNReal.ofReal (2 * Real.pi * posScale L)⁻¹ *
     ∑' k : ℤ, (∫⁻ τ : ℝ,
       ENNReal.ofReal (scaledFreqWeight L s k * w k τ) * ‖u k τ‖ₑ) ^ (2 : ℝ)) ^ (1 / 2 : ℝ)
+
 theorem periodicL2L1ENorm_def (L s : ℝ) (w : ℤ → ℝ → ℝ) (u : ℤ → ℝ → ℂ) :
     periodicL2L1ENorm L s w u =
       (ENNReal.ofReal (2 * Real.pi * posScale L)⁻¹ *
@@ -178,6 +194,7 @@ theorem periodicL2L1ENorm_def (L s : ℝ) (w : ℤ → ℝ → ℝ) (u : ℤ →
 /-- `ℝ≥0∞`-valued $Y^s_{\alpha, L}$ seminorm on raw functions. -/
 def periodicYENorm (α L s : ℝ) (u : ℤ → ℝ → ℂ) : ℝ≥0∞ :=
   periodicXsbENorm α L s (1 / 2) u + periodicL2L1ENorm L s (fun _ _ ↦ 1) u
+
 theorem periodicYENorm_def (α L s : ℝ) (u : ℤ → ℝ → ℂ) :
     periodicYENorm α L s u =
       periodicXsbENorm α L s (1 / 2) u + periodicL2L1ENorm L s (fun _ _ ↦ 1) u := by rfl
@@ -186,6 +203,7 @@ theorem periodicYENorm_def (α L s : ℝ) (u : ℤ → ℝ → ℂ) :
 def periodicZENorm (α L s : ℝ) (u : ℤ → ℝ → ℂ) : ℝ≥0∞ :=
   periodicXsbENorm α L s (-(1 / 2)) u +
     periodicL2L1ENorm L s (fun k τ ↦ (japBracket (airyMod α L k τ))⁻¹) u
+
 theorem periodicZENorm_def (α L s : ℝ) (u : ℤ → ℝ → ℂ) :
     periodicZENorm α L s u =
       periodicXsbENorm α L s (-(1 / 2)) u +
@@ -212,21 +230,27 @@ theorem periodicXsbENorm_mono_b (α L s : ℝ) {b₁ b₂ : ℝ} (hb : b₁ ≤ 
     periodicXsbENorm α L s b₁ u ≤ periodicXsbENorm α L s b₂ u := by
   simp only [periodicXsbENorm_def]
   gcongr with k τ; exact periodicXsbWeight_mono_b α L s hb k τ
+
 theorem periodicXsbENorm_mono_s (α L : ℝ) {s₁ s₂ : ℝ} (hs : s₁ ≤ s₂) (b : ℝ) (u : ℤ → ℝ → ℂ) :
     periodicXsbENorm α L s₁ b u ≤ periodicXsbENorm α L s₂ b u := by
   simp only [periodicXsbENorm_def]
   gcongr with k τ; exact periodicXsbWeight_mono_s α L hs b k τ
+
 theorem periodicXsbENorm_le_periodicYENorm (α L s : ℝ) (u : ℤ → ℝ → ℂ) :
     periodicXsbENorm α L s (1 / 2) u ≤ periodicYENorm α L s u := le_self_add
+
 theorem periodicL2L1ENorm_le_periodicYENorm (α L s : ℝ) (u : ℤ → ℝ → ℂ) :
     periodicL2L1ENorm L s (fun _ _ ↦ 1) u ≤ periodicYENorm α L s u := le_add_self
+
 theorem periodicXsbENorm_le_periodicZENorm (α L s : ℝ) (u : ℤ → ℝ → ℂ) :
     periodicXsbENorm α L s (-(1 / 2)) u ≤ periodicZENorm α L s u := le_self_add
+
 theorem periodicXsbENorm_congr_ae (α L s b : ℝ) {u v : ℤ → ℝ → ℂ}
     (h : ∀ k : ℤ, u k =ᵐ[volume] v k) :
     periodicXsbENorm α L s b u = periodicXsbENorm α L s b v := by
   simp only [periodicXsbENorm_def]; congr 3; ext k
   exact lintegral_congr_ae ((h k).mono fun τ hτ ↦ by dsimp only; rw [hτ])
+
 theorem periodicL2L1ENorm_congr_ae (L s : ℝ) (w : ℤ → ℝ → ℝ) {u v : ℤ → ℝ → ℂ}
     (h : ∀ k : ℤ, u k =ᵐ[volume] v k) :
     periodicL2L1ENorm L s w u = periodicL2L1ENorm L s w v := by
@@ -239,8 +263,10 @@ end WeightsAndENorms
 
 private def sobNormWeight (L s : ℝ) (k : ℤ) : ℝ :=
   (2 * Real.pi * posScale L) ^ (-(1 / 2 : ℝ)) * scaledFreqWeight L s k
+
 private theorem sobNormWeight_pos (L s : ℝ) (k : ℤ) : 0 < sobNormWeight L s k :=
   mul_pos (Real.rpow_pos_of_pos (by positivity [posScale_pos L]) _) (scaledFreqWeight_pos L s k)
+
 private theorem sobNormWeight_nonneg (L s : ℝ) (k : ℤ) : 0 ≤ sobNormWeight L s k :=
   (sobNormWeight_pos L s k).le
 
@@ -260,26 +286,37 @@ theorem toWeightedL2_injective :
   fun _ _ ↦ PeriodicXsb.ext
 
 instance : Zero (PeriodicXsb α L s b) := ⟨⟨0⟩⟩
+
 instance : Add (PeriodicXsb α L s b) := ⟨fun u v ↦ ⟨u.toWeightedL2 + v.toWeightedL2⟩⟩
+
 instance : Neg (PeriodicXsb α L s b) := ⟨fun u ↦ ⟨-u.toWeightedL2⟩⟩
+
 instance : Sub (PeriodicXsb α L s b) := ⟨fun u v ↦ ⟨u.toWeightedL2 - v.toWeightedL2⟩⟩
+
 instance : SMul ℂ (PeriodicXsb α L s b) := ⟨fun c u ↦ ⟨c • u.toWeightedL2⟩⟩
+
 instance : SMul ℕ (PeriodicXsb α L s b) := ⟨fun n u ↦ ⟨n • u.toWeightedL2⟩⟩
+
 instance : SMul ℤ (PeriodicXsb α L s b) := ⟨fun n u ↦ ⟨n • u.toWeightedL2⟩⟩
 
 @[simp] theorem toWeightedL2_zero : (0 : PeriodicXsb α L s b).toWeightedL2 = 0 := rfl
+
 @[simp] theorem toWeightedL2_add (u v : PeriodicXsb α L s b) :
     (u + v).toWeightedL2 = u.toWeightedL2 + v.toWeightedL2 := rfl
+
 @[simp] theorem toWeightedL2_neg (u : PeriodicXsb α L s b) :
     (-u).toWeightedL2 = -u.toWeightedL2 := rfl
+
 @[simp] theorem toWeightedL2_sub (u v : PeriodicXsb α L s b) :
     (u - v).toWeightedL2 = u.toWeightedL2 - v.toWeightedL2 := rfl
+
 @[simp] theorem toWeightedL2_smul (c : ℂ) (u : PeriodicXsb α L s b) :
     (c • u).toWeightedL2 = c • u.toWeightedL2 := rfl
 
 instance : AddCommGroup (PeriodicXsb α L s b) :=
   toWeightedL2_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance : Module ℂ (PeriodicXsb α L s b) :=
   toWeightedL2_injective.module ℂ ⟨⟨toWeightedL2, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
 
@@ -291,8 +328,10 @@ def toWeightedL2Equiv : PeriodicXsb α L s b ≃ₗ[ℂ] Lp ℂ 2 (spacetimeFreq
 instance : NormedAddCommGroup (PeriodicXsb α L s b) :=
   NormedAddCommGroup.induced _ _ (toWeightedL2Equiv : PeriodicXsb α L s b ≃ₗ[ℂ] _)
     toWeightedL2Equiv.injective
+
 instance : NormedSpace ℂ (PeriodicXsb α L s b) :=
   NormedSpace.induced ℂ _ _ (toWeightedL2Equiv : PeriodicXsb α L s b ≃ₗ[ℂ] _)
+
 instance : InnerProductSpace ℂ (PeriodicXsb α L s b) :=
   InnerProductSpace.induced (toWeightedL2Equiv : PeriodicXsb α L s b ≃ₗ[ℂ] _)
 
@@ -300,6 +339,7 @@ instance : InnerProductSpace ℂ (PeriodicXsb α L s b) :=
 -/
 def toWeightedL2ₗᵢ : PeriodicXsb α L s b ≃ₗᵢ[ℂ] Lp ℂ 2 (spacetimeFreqMeasure L) :=
   { toWeightedL2Equiv with norm_map' := fun _ ↦ rfl }
+
 instance : CompleteSpace (PeriodicXsb α L s b) :=
   (toWeightedL2ₗᵢ (α := α) (L := L) (s := s) (b := b)).toIsometryEquiv.completeSpace_iff.2
     inferInstance
@@ -307,6 +347,7 @@ instance : CompleteSpace (PeriodicXsb α L s b) :=
 /-- Spacetime Fourier representative $\widetilde{u}(k, \tau)$ of `u : PeriodicXsb α L s b`. -/
 def fourier (u : PeriodicXsb α L s b) (k : ℤ) (τ : ℝ) : ℂ :=
   (periodicXsbWeight α L s b k τ)⁻¹ • u.toWeightedL2 (k, τ)
+
 theorem fourier_def (u : PeriodicXsb α L s b) :
     u.fourier = fun k τ ↦ (periodicXsbWeight α L s b k τ)⁻¹ • u.toWeightedL2 (k, τ) := by rfl
 
@@ -331,23 +372,27 @@ theorem fourier_zero (k : ℤ) : (0 : PeriodicXsb α L s b).fourier k =ᵐ[volum
     fun τ hτ ↦ by
       change (periodicXsbWeight α L s b k τ)⁻¹ • (0 : Lp ℂ 2 (spacetimeFreqMeasure L)) (k, τ) = 0
       rw [hτ]; simp
+
 theorem fourier_add (u v : PeriodicXsb α L s b) (k : ℤ) :
     (u + v).fourier k =ᵐ[volume] fun τ ↦ u.fourier k τ + v.fourier k τ :=
   ((ae_spacetimeFreqMeasure_iff L _).1 (Lp.coeFn_add u.toWeightedL2 v.toWeightedL2) k).mono
     fun τ hτ ↦ by
       change (periodicXsbWeight α L s b k τ)⁻¹ • (u.toWeightedL2 + v.toWeightedL2) (k, τ) = _
       rw [hτ, Pi.add_apply, smul_add]; rfl
+
 theorem fourier_neg (u : PeriodicXsb α L s b) (k : ℤ) :
     (-u).fourier k =ᵐ[volume] fun τ ↦ -u.fourier k τ :=
   ((ae_spacetimeFreqMeasure_iff L _).1 (Lp.coeFn_neg u.toWeightedL2) k).mono fun τ hτ ↦ by
     change (periodicXsbWeight α L s b k τ)⁻¹ • (-u.toWeightedL2) (k, τ) = _
     rw [hτ, Pi.neg_apply, smul_neg]; rfl
+
 theorem fourier_sub (u v : PeriodicXsb α L s b) (k : ℤ) :
     (u - v).fourier k =ᵐ[volume] fun τ ↦ u.fourier k τ - v.fourier k τ :=
   ((ae_spacetimeFreqMeasure_iff L _).1 (Lp.coeFn_sub u.toWeightedL2 v.toWeightedL2) k).mono
     fun τ hτ ↦ by
       change (periodicXsbWeight α L s b k τ)⁻¹ • (u.toWeightedL2 - v.toWeightedL2) (k, τ) = _
       rw [hτ, Pi.sub_apply, smul_sub]; rfl
+
 theorem fourier_smul (c : ℂ) (u : PeriodicXsb α L s b) (k : ℤ) :
     (c • u).fourier k =ᵐ[volume] fun τ ↦ c * u.fourier k τ :=
   ((ae_spacetimeFreqMeasure_iff L _).1 (Lp.coeFn_smul c u.toWeightedL2) k).mono fun τ hτ ↦ by
@@ -435,6 +480,7 @@ theorem fourier_inclusionB (hb : b₁ ≤ b₂) (u : PeriodicXsb α L s b₂) (k
 
 /-- Zero-mean predicate on $X^{s, b}_{\alpha, L}$: $\widetilde{u}(0, \tau) = 0$ a.e. -/
 def HasZeroMean (u : PeriodicXsb α L s b) : Prop := u.fourier 0 =ᵐ[volume] 0
+
 @[simp] theorem hasZeroMean_iff (u : PeriodicXsb α L s b) :
     HasZeroMean u ↔ u.fourier 0 =ᵐ[volume] 0 := Iff.rfl
 
@@ -442,6 +488,7 @@ def HasZeroMean (u : PeriodicXsb α L s b) : Prop := u.fourier 0 =ᵐ[volume] 0
 $\widetilde{u}(-k, -\tau) = \overline{\widetilde{u}(k, \tau)}$ a.e. -/
 def IsRealValued (u : PeriodicXsb α L s b) : Prop :=
   ∀ k : ℤ, (fun τ : ℝ ↦ u.fourier (-k) (-τ)) =ᵐ[volume] fun τ : ℝ ↦ star (u.fourier k τ)
+
 @[simp] theorem isRealValued_iff (u : PeriodicXsb α L s b) :
     IsRealValued u ↔
       ∀ k : ℤ, (fun τ : ℝ ↦ u.fourier (-k) (-τ)) =ᵐ[volume] fun τ : ℝ ↦ star (u.fourier k τ) :=
@@ -583,42 +630,53 @@ instance : Zero (PeriodicBourgainL1 α L s b m) :=
   ⟨⟨0, 0, fun k ↦ (Lp.coeFn_zero ℂ 1 volume).trans
     ((PeriodicXsb.fourier_zero k).mono fun τ hτ ↦ by
       change (0 : ℂ) = _ • (0 : PeriodicXsb α L s b).fourier k τ; rw [hτ]; simp)⟩⟩
+
 instance : Add (PeriodicBourgainL1 α L s b m) :=
   ⟨fun u v ↦ ⟨u.toXsb + v.toXsb, u.toL2L1 + v.toL2L1, fun k ↦ by
     filter_upwards [Lp.coeFn_add (u.toL2L1 k) (v.toL2L1 k), u.compat k, v.compat k,
       PeriodicXsb.fourier_add u.toXsb v.toXsb k] with τ h1 h2 h3 h4
     simp only [lp.coeFn_add, Pi.add_apply, h1, h2, h3, h4, smul_add]⟩⟩
+
 instance : Neg (PeriodicBourgainL1 α L s b m) :=
   ⟨fun u ↦ ⟨-u.toXsb, -u.toL2L1, fun k ↦ by
     filter_upwards [Lp.coeFn_neg (u.toL2L1 k), u.compat k,
       PeriodicXsb.fourier_neg u.toXsb k] with τ h1 h2 h3
     simp only [lp.coeFn_neg, Pi.neg_apply, h1, h2, h3, smul_neg]⟩⟩
+
 instance : Sub (PeriodicBourgainL1 α L s b m) :=
   ⟨fun u v ↦ ⟨u.toXsb - v.toXsb, u.toL2L1 - v.toL2L1, fun k ↦ by
     filter_upwards [Lp.coeFn_sub (u.toL2L1 k) (v.toL2L1 k), u.compat k, v.compat k,
       PeriodicXsb.fourier_sub u.toXsb v.toXsb k] with τ h1 h2 h3 h4
     simp only [lp.coeFn_sub, Pi.sub_apply, h1, h2, h3, h4, smul_sub]⟩⟩
+
 instance : SMul ℂ (PeriodicBourgainL1 α L s b m) :=
   ⟨fun c u ↦ ⟨c • u.toXsb, c • u.toL2L1, fun k ↦ by
     filter_upwards [Lp.coeFn_smul c (u.toL2L1 k), u.compat k,
       PeriodicXsb.fourier_smul c u.toXsb k] with τ h1 h2 h3
     simp only [lp.coeFn_smul, Pi.smul_apply, h1, h2, h3, smul_eq_mul, Complex.real_smul]; ring⟩⟩
+
 instance : SMul ℕ (PeriodicBourgainL1 α L s b m) := ⟨fun n u ↦ (n : ℂ) • u⟩
+
 instance : SMul ℤ (PeriodicBourgainL1 α L s b m) := ⟨fun n u ↦ (n : ℂ) • u⟩
 
 @[simp] theorem toXsb_zero : (0 : PeriodicBourgainL1 α L s b m).toXsb = 0 := rfl
+
 @[simp] theorem toXsb_add (u v : PeriodicBourgainL1 α L s b m) :
     (u + v).toXsb = u.toXsb + v.toXsb := rfl
+
 @[simp] theorem toXsb_neg (u : PeriodicBourgainL1 α L s b m) :
     (-u).toXsb = -u.toXsb := rfl
+
 @[simp] theorem toXsb_sub (u v : PeriodicBourgainL1 α L s b m) :
     (u - v).toXsb = u.toXsb - v.toXsb := rfl
+
 @[simp] theorem toXsb_smul (c : ℂ) (u : PeriodicBourgainL1 α L s b m) :
     (c • u).toXsb = c • u.toXsb := rfl
 
 instance : AddCommGroup (PeriodicBourgainL1 α L s b m) :=
   toXsb_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ Nat.cast_smul_eq_nsmul ℂ _ _) (fun _ _ ↦ Int.cast_smul_eq_zsmul ℂ _ _)
+
 instance : Module ℂ (PeriodicBourgainL1 α L s b m) :=
   toXsb_injective.module ℂ ⟨⟨toXsb, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
 
@@ -636,13 +694,16 @@ theorem toPairLinear_injective :
 instance : NormedAddCommGroup (PeriodicBourgainL1 α L s b m) :=
   NormedAddCommGroup.induced _ _ (toPairLinear (α := α) (L := L) (s := s) (b := b) (m := m))
     toPairLinear_injective
+
 instance : NormedSpace ℂ (PeriodicBourgainL1 α L s b m) :=
   NormedSpace.induced ℂ _ _ (toPairLinear (α := α) (L := L) (s := s) (b := b) (m := m))
 
 theorem norm_eq_add (u : PeriodicBourgainL1 α L s b m) : ‖u‖ = ‖u.toXsb‖ + ‖u.toL2L1‖ :=
   WithLp.prod_norm_eq_of_L1 (toPairLinear u)
+
 theorem norm_toXsb_le (u : PeriodicBourgainL1 α L s b m) : ‖u.toXsb‖ ≤ ‖u‖ := by
   rw [norm_eq_add]; exact le_add_of_nonneg_right (norm_nonneg _)
+
 theorem norm_toL2L1_le (u : PeriodicBourgainL1 α L s b m) : ‖u.toL2L1‖ ≤ ‖u‖ := by
   rw [norm_eq_add]; exact le_add_of_nonneg_left (norm_nonneg _)
 
@@ -692,11 +753,13 @@ instance : CompleteSpace (PeriodicBourgainL1 α L s b m) := by
 
 /-- Zero-mean predicate: $\widetilde{u}(0, \tau) = 0$ a.e. -/
 def HasZeroMean (u : PeriodicBourgainL1 α L s b m) : Prop := u.toXsb.HasZeroMean
+
 @[simp] theorem hasZeroMean_iff (u : PeriodicBourgainL1 α L s b m) :
     HasZeroMean u ↔ u.fourier 0 =ᵐ[volume] 0 := Iff.rfl
 
 /-- Reality predicate: $\widetilde{u}(-k, -\tau) = \overline{\widetilde{u}(k, \tau)}$ a.e. -/
 def IsRealValued (u : PeriodicBourgainL1 α L s b m) : Prop := u.toXsb.IsRealValued
+
 @[simp] theorem isRealValued_iff (u : PeriodicBourgainL1 α L s b m) :
     IsRealValued u ↔
       ∀ k : ℤ, (fun τ : ℝ ↦ u.fourier (-k) (-τ)) =ᵐ[volume] fun τ : ℝ ↦ star (u.fourier k τ) :=

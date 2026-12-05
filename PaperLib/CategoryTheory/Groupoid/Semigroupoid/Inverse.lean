@@ -83,28 +83,36 @@ lemma isInverseOf_def (𝒮 : Semigroupoid S Obj) (s t : S) :
     𝒮.IsInverseOf s t = ∃ (hst : 𝒮.Comp s t) (hts : 𝒮.Comp t s),
       𝒮.mul (𝒮.mul s t hst) s ((𝒮.dom_mul hst).trans hts) = s ∧
       𝒮.mul (𝒮.mul t s hts) t ((𝒮.dom_mul hts).trans hst) = t := rfl
+
 @[grind =] lemma isInverseOf_iff {𝒮 : Semigroupoid S Obj} {s t : S} :
     𝒮.IsInverseOf s t ↔ ∃ (hst : 𝒮.Comp s t) (hts : 𝒮.Comp t s),
       𝒮.mul (𝒮.mul s t hst) s ((𝒮.dom_mul hst).trans hts) = s ∧
       𝒮.mul (𝒮.mul t s hts) t ((𝒮.dom_mul hts).trans hst) = t := Iff.rfl
+
 /-- Symmetry of the generalized inverse relation `IsInverseOf`. -/
 lemma IsInverseOf.symm {𝒮 : Semigroupoid S Obj} {s t : S} (h : 𝒮.IsInverseOf s t) :
     𝒮.IsInverseOf t s := ⟨h.2.1, h.1, h.2.2.2, h.2.2.1⟩
+
 /-- If `t` is a generalized inverse of `s`, then `(s, t)` is composable. -/
 lemma IsInverseOf.comp_left {𝒮 : Semigroupoid S Obj} {s t : S} (h : 𝒮.IsInverseOf s t) :
     𝒮.Comp s t := h.1
+
 /-- If `t` is a generalized inverse of `s`, then `(t, s)` is composable. -/
 lemma IsInverseOf.comp_right {𝒮 : Semigroupoid S Obj} {s t : S} (h : 𝒮.IsInverseOf s t) :
     𝒮.Comp t s := h.2.1
+
 /-- Domain–codomain matching `dom s = cod t` for a generalized inverse pair. -/
 lemma IsInverseOf.dom_eq_cod {𝒮 : Semigroupoid S Obj} {s t : S} (h : 𝒮.IsInverseOf s t) :
     𝒮.dom s = 𝒮.cod t := h.1
+
 /-- Codomain–domain matching `cod s = dom t` for a generalized inverse pair. -/
 lemma IsInverseOf.cod_eq_dom {𝒮 : Semigroupoid S Obj} {s t : S} (h : 𝒮.IsInverseOf s t) :
     𝒮.cod s = 𝒮.dom t := h.2.1.symm
+
 /-- Left-associated absorption law `(st)s = s` for a generalized inverse `t` of `s`. -/
 lemma IsInverseOf.mul_left_self {𝒮 : Semigroupoid S Obj} {s t : S} (h : 𝒮.IsInverseOf s t) :
     𝒮.mul (𝒮.mul s t h.comp_left) s ((𝒮.dom_mul h.comp_left).trans h.comp_right) = s := h.2.2.1
+
 /-- Right-associated absorption law `s(ts) = s` for a generalized inverse `t` of `s`. -/
 lemma IsInverseOf.mul_right_self {𝒮 : Semigroupoid S Obj} {s t : S} (h : 𝒮.IsInverseOf s t) :
     𝒮.mul s (𝒮.mul t s h.comp_right) (h.comp_left.trans (𝒮.cod_mul h.comp_right).symm) = s :=
@@ -201,12 +209,15 @@ theorem isInverseOf_iff_eq_inv {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {s t
 /-- Domain of an inverse arrow: $d(s^*) = c(s)$. -/
 @[simp, grind =] theorem dom_inv (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.dom (𝒮.inv s) = 𝒮.cod s := (𝒮.isInverseOf_inv s).cod_eq_dom.symm
+
 /-- Codomain of an inverse arrow: $c(s^*) = d(s)$. -/
 @[simp, grind =] theorem cod_inv (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.cod (𝒮.inv s) = 𝒮.dom s := (𝒮.isInverseOf_inv s).dom_eq_cod.symm
+
 /-- Every arrow `s` is composable on the right with its inverse `𝒮.inv s`. -/
 lemma comp_self_inv (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) : 𝒮.Comp s (𝒮.inv s) :=
   (𝒮.isInverseOf_inv s).comp_left
+
 /-- Every inverse `𝒮.inv s` is composable on the right with `s`. -/
 lemma comp_inv_self (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) : 𝒮.Comp (𝒮.inv s) s :=
   (𝒮.isInverseOf_inv s).comp_right
@@ -217,13 +228,17 @@ lemma comp_inv_self (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) : 𝒮.
 
 lemma invMulSelf_def (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.invMulSelf s = 𝒮.mul (𝒮.inv s) s (𝒮.comp_inv_self s) := rfl
+
 @[simp, grind =] lemma dom_invMulSelf (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.dom (𝒮.invMulSelf s) = 𝒮.dom s := 𝒮.dom_mul (𝒮.comp_inv_self s)
+
 @[simp, grind =] lemma cod_invMulSelf (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.cod (𝒮.invMulSelf s) = 𝒮.dom s := (𝒮.cod_mul (𝒮.comp_inv_self s)).trans (𝒮.cod_inv s)
+
 /-- The source loop $s^* s$ (`invMulSelf`) is idempotent. -/
 theorem isIdempotent_invMulSelf (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.IsIdempotent (𝒮.invMulSelf s) := (𝒮.isInverseOf_inv s).isIdempotent_mul_right
+
 lemma invMulSelf_mem_idempotents (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.invMulSelf s ∈ 𝒮.idempotents := 𝒮.isIdempotent_invMulSelf s
 
@@ -233,32 +248,42 @@ lemma invMulSelf_mem_idempotents (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s
 
 lemma mulInvSelf_def (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.mulInvSelf s = 𝒮.mul s (𝒮.inv s) (𝒮.comp_self_inv s) := rfl
+
 @[simp, grind =] lemma dom_mulInvSelf (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.dom (𝒮.mulInvSelf s) = 𝒮.cod s := (𝒮.dom_mul (𝒮.comp_self_inv s)).trans (𝒮.dom_inv s)
+
 @[simp, grind =] lemma cod_mulInvSelf (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.cod (𝒮.mulInvSelf s) = 𝒮.cod s := 𝒮.cod_mul (𝒮.comp_self_inv s)
+
 /-- The target loop $s s^*$ (`mulInvSelf`) is idempotent. -/
 theorem isIdempotent_mulInvSelf (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.IsIdempotent (𝒮.mulInvSelf s) := (𝒮.isInverseOf_inv s).isIdempotent_mul_left
+
 lemma mulInvSelf_mem_idempotents (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.mulInvSelf s ∈ 𝒮.idempotents := 𝒮.isIdempotent_mulInvSelf s
 
 /-- Generalized inversion is involutive: $(s^*)^* = s$. -/
 @[simp, grind =] theorem inv_inv (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.inv (𝒮.inv s) = s := 𝒮.inv_eq_of_isInverseOf (𝒮.isInverseOf_inv s).symm
+
 @[simp, grind =] lemma invMulSelf_inv (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.invMulSelf (𝒮.inv s) = 𝒮.mulInvSelf s := 𝒮.mul_congr (𝒮.inv_inv s) rfl _ _
+
 @[simp, grind =] lemma mulInvSelf_inv (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.mulInvSelf (𝒮.inv s) = 𝒮.invMulSelf s := 𝒮.mul_congr rfl (𝒮.inv_inv s) _ _
+
 @[simp, grind =] lemma mul_mulInvSelf_self (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S)
     (h : 𝒮.Comp (𝒮.mulInvSelf s) s) : 𝒮.mul (𝒮.mulInvSelf s) s h = s :=
   (𝒮.isInverseOf_inv s).mul_left_self
+
 @[simp, grind =] lemma mul_self_invMulSelf (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S)
     (h : 𝒮.Comp s (𝒮.invMulSelf s)) : 𝒮.mul s (𝒮.invMulSelf s) h = s :=
   (𝒮.isInverseOf_inv s).mul_right_self
+
 @[simp, grind =] lemma mul_invMulSelf_inv (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S)
     (h : 𝒮.Comp (𝒮.invMulSelf s) (𝒮.inv s)) : 𝒮.mul (𝒮.invMulSelf s) (𝒮.inv s) h = 𝒮.inv s :=
   (𝒮.isInverseOf_inv s).symm.mul_left_self
+
 @[simp, grind =] lemma mul_inv_mulInvSelf (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S)
     (h : 𝒮.Comp (𝒮.inv s) (𝒮.mulInvSelf s)) : 𝒮.mul (𝒮.inv s) (𝒮.mulInvSelf s) h = 𝒮.inv s :=
   (𝒮.isInverseOf_inv s).symm.mul_right_self
@@ -272,9 +297,11 @@ lemma mul_inv_mul_self (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S)
 /-- Every idempotent arrow in an inverse semigroupoid is self-inverse: $e^* = e$. -/
 theorem inv_eq_self_of_isIdempotent {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {e : S}
     (he : 𝒮.IsIdempotent e) : 𝒮.inv e = e := 𝒮.inv_eq_of_isInverseOf he.isInverseOf_self
+
 @[simp] lemma invMulSelf_of_isIdempotent {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {e : S}
     (he : 𝒮.IsIdempotent e) : 𝒮.invMulSelf e = e :=
   (𝒮.mul_congr (𝒮.inv_eq_self_of_isIdempotent he) rfl _ he.comp_self).trans he.mul_self
+
 @[simp] lemma mulInvSelf_of_isIdempotent {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {e : S}
     (he : 𝒮.IsIdempotent e) : 𝒮.mulInvSelf e = e :=
   (𝒮.mul_congr rfl (𝒮.inv_eq_self_of_isIdempotent he) _ he.comp_self).trans he.mul_self
@@ -282,10 +309,12 @@ theorem inv_eq_self_of_isIdempotent {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse]
 private noncomputable def endArrowInv {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {u : Obj}
     (a : 𝒮.EndArrow u) : 𝒮.EndArrow u :=
   ⟨𝒮.inv a.1, (𝒮.dom_inv a.1).trans a.2.2, (𝒮.cod_inv a.1).trans a.2.1⟩
+
 private lemma endArrow_eq_inv_of_isSemigroupInverse {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse]
     {u : Obj} {a b : 𝒮.EndArrow u} (h : IsSemigroupInverse a b) : b = endArrowInv a :=
   Subtype.ext (𝒮.inv_eq_of_isInverseOf ⟨a.2.1.trans b.2.2.symm, b.2.1.trans a.2.2.symm,
     congrArg Subtype.val h.1, congrArg Subtype.val h.2⟩).symm
+
 private lemma endArrow_isSemigroupInverse_inv {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {u : Obj}
     (a : 𝒮.EndArrow u) : IsSemigroupInverse a (endArrowInv a) :=
   ⟨Subtype.ext (𝒮.isInverseOf_inv a.1).mul_left_self,
@@ -501,11 +530,13 @@ inverses: $\varphi(s^*) = \varphi(s)^*$. -/
     {𝒮 : Semigroupoid S₁ Obj₁} {𝒯 : Semigroupoid S₂ Obj₂} [𝒮.IsInverse] [𝒯.IsInverse]
     (φ : Hom 𝒮 𝒯) (s : S₁) : φ.toFun (𝒮.inv s) = 𝒯.inv (φ.toFun s) :=
   (𝒯.inv_eq_of_isInverseOf (φ.map_isInverseOf (𝒮.isInverseOf_inv s))).symm
+
 @[simp, grind =] lemma Hom.map_invMulSelf {S₁ : Type u₁} {Obj₁ : Type v₁}
     {S₂ : Type u₂} {Obj₂ : Type v₂} {𝒮 : Semigroupoid S₁ Obj₁} {𝒯 : Semigroupoid S₂ Obj₂}
     [𝒮.IsInverse] [𝒯.IsInverse] (φ : Hom 𝒮 𝒯) (s : S₁) :
     φ.toFun (𝒮.invMulSelf s) = 𝒯.invMulSelf (φ.toFun s) :=
   (φ.map_mul _).trans (𝒯.mul_congr (φ.map_inv s) rfl _ _)
+
 @[simp, grind =] lemma Hom.map_mulInvSelf {S₁ : Type u₁} {Obj₁ : Type v₁}
     {S₂ : Type u₂} {Obj₂ : Type v₂} {𝒮 : Semigroupoid S₁ Obj₁} {𝒯 : Semigroupoid S₂ Obj₂}
     [𝒮.IsInverse] [𝒯.IsInverse] (φ : Hom 𝒮 𝒯) (s : S₁) :
@@ -522,8 +553,10 @@ instance instIsInverseOp (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] : 𝒮.op.
 @[simp, grind =] lemma op_inv (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.op.inv s = 𝒮.inv s :=
   𝒮.op.inv_eq_of_isInverseOf ((op_isInverseOf_iff 𝒮).mpr (𝒮.isInverseOf_inv s))
+
 @[simp, grind =] lemma op_invMulSelf (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.op.invMulSelf s = 𝒮.mulInvSelf s := 𝒮.mul_congr rfl (𝒮.op_inv s) _ _
+
 @[simp, grind =] lemma op_mulInvSelf (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s : S) :
     𝒮.op.mulInvSelf s = 𝒮.invMulSelf s := 𝒮.mul_congr (𝒮.op_inv s) rfl _ _
 
@@ -544,15 +577,19 @@ variable {S : Type u} {Obj : Type v}
 lemma le_def (𝒮 : Semigroupoid S Obj) [𝒮.IsInverse] (s t : S) :
     𝒮.le s t = ∃ hd : 𝒮.dom s = 𝒮.dom t, 𝒮.cod s = 𝒮.cod t ∧
       s = 𝒮.mul t (𝒮.invMulSelf s) (hd.symm.trans (𝒮.cod_invMulSelf s).symm) := rfl
+
 @[grind =] lemma le_iff {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {s t : S} :
     𝒮.le s t ↔ ∃ hd : 𝒮.dom s = 𝒮.dom t, 𝒮.cod s = 𝒮.cod t ∧
       s = 𝒮.mul t (𝒮.invMulSelf s) (hd.symm.trans (𝒮.cod_invMulSelf s).symm) := Iff.rfl
+
 /-- Comparable arrows in the natural partial order have equal domains. -/
 lemma le_dom_eq {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {s t : S} (h : 𝒮.le s t) :
     𝒮.dom s = 𝒮.dom t := h.1
+
 /-- Comparable arrows in the natural partial order have equal codomains. -/
 lemma le_cod_eq {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {s t : S} (h : 𝒮.le s t) :
     𝒮.cod s = 𝒮.cod t := h.2.1
+
 /-- Right-restriction equation $s = t(s^* s)$ witnessing `𝒮.le s t`. -/
 lemma eq_mul_invMulSelf_of_le {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {s t : S} (h : 𝒮.le s t) :
     s = 𝒮.mul t (𝒮.invMulSelf s) ((le_dom_eq h).symm.trans (𝒮.cod_invMulSelf s).symm) := h.2.2
@@ -758,6 +795,7 @@ theorem mul_le_mul {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {s₁ t₁ s₂ 
 theorem mul_le_left_of_isIdempotent {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {s e : S}
     (he : 𝒮.IsIdempotent e) (hse : 𝒮.Comp s e) : 𝒮.le (𝒮.mul s e hse) s :=
   le_iff_exists_mul_idempotent.mpr ⟨e, he, hse, rfl⟩
+
 /-- Left multiplication by a composable idempotent is decreasing: $et \le t$. -/
 theorem mul_le_right_of_isIdempotent {𝒮 : Semigroupoid S Obj} [𝒮.IsInverse] {e t : S}
     (he : 𝒮.IsIdempotent e) (het : 𝒮.Comp e t) : 𝒮.le (𝒮.mul e t het) t :=
@@ -951,14 +989,18 @@ instance instIsInverseOfGroupoid (C : Type u) [Groupoid.{v} C] : (ofCategory C).
 lemma ofPartialGroupoid_def {G : Type u} (𝒢 : PartialGroupoid G) :
     (ofPartialGroupoid 𝒢).dom = (fun g ↦ ⟨𝒢.dom g, 𝒢.isIdentity_dom g⟩) ∧
       (ofPartialGroupoid 𝒢).cod = (fun g ↦ ⟨𝒢.ran g, 𝒢.isIdentity_ran g⟩) := ⟨rfl, rfl⟩
+
 @[simp, grind =] lemma ofPartialGroupoid_dom_val {G : Type u} (𝒢 : PartialGroupoid G) (g : G) :
     ((ofPartialGroupoid 𝒢).dom g).1 = 𝒢.dom g := rfl
+
 @[simp, grind =] lemma ofPartialGroupoid_cod_val {G : Type u} (𝒢 : PartialGroupoid G) (g : G) :
     ((ofPartialGroupoid 𝒢).cod g).1 = 𝒢.ran g := rfl
+
 @[simp, grind =] lemma ofPartialGroupoid_comp_iff {G : Type u} (𝒢 : PartialGroupoid G) {g h : G} :
     (ofPartialGroupoid 𝒢).Comp g h ↔ 𝒢.Comp g h := by
   rw [(ofPartialGroupoid 𝒢).comp_iff, Subtype.ext_iff, ofPartialGroupoid_dom_val,
     ofPartialGroupoid_cod_val, 𝒢.comp_iff_dom_eq_ran]
+
 @[simp, grind =] lemma ofPartialGroupoid_mul {G : Type u} (𝒢 : PartialGroupoid G) (g h : G)
     (hc : (ofPartialGroupoid 𝒢).Comp g h) :
     (ofPartialGroupoid 𝒢).mul g h hc = 𝒢.mul g h ((ofPartialGroupoid_comp_iff 𝒢).mp hc) := rfl
@@ -1033,10 +1075,13 @@ all $s$ and $xy = 0$ for distinct loops $x, y \in \{0, 1, 2\}$. -/
 lemma semilatticeLoopSemigroupoid_def :
     semilatticeLoopSemigroupoid.dom = (fun x : Fin 4 ↦ decide (x = 3)) ∧
       semilatticeLoopSemigroupoid.cod = (fun x : Fin 4 ↦ decide (x = 3)) := ⟨rfl, rfl⟩
+
 @[simp, grind =] lemma semilatticeLoopSemigroupoid_dom (x : Fin 4) :
     semilatticeLoopSemigroupoid.dom x = decide (x = 3) := rfl
+
 @[simp, grind =] lemma semilatticeLoopSemigroupoid_cod (x : Fin 4) :
     semilatticeLoopSemigroupoid.cod x = decide (x = 3) := rfl
+
 @[simp, grind =] lemma semilatticeLoopSemigroupoid_mul (x y : Fin 4)
     (h : semilatticeLoopSemigroupoid.Comp x y) :
     semilatticeLoopSemigroupoid.mul x y h = if x = y then x else 0 := rfl

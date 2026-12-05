@@ -77,12 +77,25 @@ lake build --no-ansi -q PaperLib.Analysis.SpecialFunctions.AbelIteration.Basic
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## Repository Organization
+## Organization of this repository
 
-This repo ([formal-papers](https://github.com/google-deepmind/formal-papers)): The shared Lean 4 library (`PaperLib/`) and its bibliographic annotations (`annotations/PaperLib/`, using [literature-links](https://github.com/mathlib-initiative/literature-links)).
+This repository ([`formal-papers`](https://github.com/google-deepmind/formal-papers)) is a single Lake package defining the shared PaperLib library (it does not contain the formalized papers themselves):
+
+- **`PaperLib/`**: Shared, source-agnostic Lean 4 modules, configured by the root `lakefile.toml`.
+- **`annotations/PaperLib/`**: Bibliographic annotations paired 1-to-1 with `PaperLib/` modules (using [literature-links](https://github.com/mathlib-initiative/literature-links)).
+- **`scripts/`**: Utilities for searching PaperLib, fetching prebuilt caches, and scaffolding or checking formalizations.
+
+## Organization of downstream `formal-papers-*` repositories
+
+Formalized works live in separate repositories sharded by publication period. Unlike this repository, a `formal-papers-<period>` repository has **no root `lakefile.toml`**: instead, each work is an independent, standalone Lake package in its own subdirectory, pinning a revision of PaperLib from this repository.
+
+- **Single-year repositories** (`formal-papers-2000` onward): works live under `{arxiv,journals,books,other}/<id-or-slug>/` (for example, `arxiv/2407.14091/`).
+- **Multi-year repositories** (`formal-papers-1990s` and earlier): works live under `<year>/{arxiv,journals,books,other}/<id-or-slug>/` (for example, `1954/journals/hoffman-taussky-normal-matrices-1954/` or `bce300/books/euclid-elements-ix-20/`).
+
+Each work directory contains its own `lakefile.toml`, [`formalization.yaml`](https://github.com/mathlib-initiative/formalization.yaml), and Lean files under `Papers/<mod_id>/`.
 
 <details>
-<summary>Separate repositories by publication period containing the formalized works.</summary>
+<summary>All period repositories</summary>
 
 - [`formal-papers-2026`](https://github.com/google-deepmind/formal-papers-2026)
 - [`formal-papers-2025`](https://github.com/google-deepmind/formal-papers-2025)
@@ -128,8 +141,6 @@ This repo ([formal-papers](https://github.com/google-deepmind/formal-papers)): T
 - [`formal-papers-pre1500`](https://github.com/google-deepmind/formal-papers-pre1500)
 
 </details>
-
-Each work is a standalone Lake package with its own [`formalization.yaml`](https://github.com/mathlib-initiative/formalization.yaml).
 
 ## Reporting Issues
 

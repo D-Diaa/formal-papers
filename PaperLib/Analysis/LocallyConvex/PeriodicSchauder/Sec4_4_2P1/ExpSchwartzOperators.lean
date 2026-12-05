@@ -104,15 +104,18 @@ def pureTensorStep (ω₀ : PontryaginDual (normOneSubgroup mod)) (f : ExpSchwar
 /-- Elementary pure tensor in `ExpSchwartzModulated mod τ hτ`. -/
 def pureTensor (ω₀ : PontryaginDual (normOneSubgroup mod)) (f : ExpSchwartzReal) :
     ExpSchwartzModulated mod τ hτ := ofStep {ω₀} (pureTensorStep ω₀ f)
+
 @[simp] theorem pureTensor_apply (ω₀ : PontryaginDual (normOneSubgroup mod))
     (f : ExpSchwartzReal) (x : G) :
     pureTensor (mod := mod) (τ := τ) (hτ := hτ) ω₀ f x =
       (ω₀ (splittingEquiv mod τ hτ x).1 : ℂ) * f (Real.log (normVal mod x)) := rfl
+
 /-- Exact fiberwise Fourier mode of `pureTensor ω₀ f`. -/
 theorem fiberFourierMode_pureTensor_eq (ω₀ ω : PontryaginDual (normOneSubgroup mod))
     [Decidable (ω = ω₀)] (f : ExpSchwartzReal) (u : ℝ) :
     fiberFourierMode mod τ (pureTensor (mod := mod) (τ := τ) (hτ := hτ) ω₀ f) ω u =
       if ω = ω₀ then f u else 0 := fiberFourierMode_pureTensor mod τ hτ ω₀ ω f u
+
 /-- Continuous linear map `f ↦ pureTensor ω₀ f` from `ExpSchwartzReal` to
 `ExpSchwartzModulated mod τ hτ`. -/
 def pureTensorCLM (ω₀ : PontryaginDual (normOneSubgroup mod)) :
@@ -154,6 +157,7 @@ def pureTensorCLM (ω₀ : PontryaginDual (normOneSubgroup mod)) :
           · rw [iteratedDeriv_const_zero, norm_zero, mul_zero]
             exact mul_nonneg (by positivity) (apply_nonneg _ _)⟩ }
   (ofStepCLM {ω₀}).comp stepCLM
+
 @[simp] theorem pureTensorCLM_apply (ω₀ : PontryaginDual (normOneSubgroup mod))
     (f : ExpSchwartzReal) (x : G) :
     pureTensorCLM (mod := mod) (τ := τ) (hτ := hτ) ω₀ f x =
@@ -233,6 +237,7 @@ def translateLeftCLM (a : G) :
     cont := (TauCeti.FinalLocallyConvexTopology.continuous_iff_continuous_comp
       (fun S : Finset (PontryaginDual (normOneSubgroup mod)) ↦ (ofStep S).restrictScalars ℝ) f).mpr
       fun S ↦ ((ofStepCLM S).comp (stepMap S)).continuous }
+
 @[simp] theorem translateLeftCLM_apply (a : G) (φ : ExpSchwartzModulated mod τ hτ) (x : G) :
     translateLeftCLM a φ x = φ (a * x) := rfl
 

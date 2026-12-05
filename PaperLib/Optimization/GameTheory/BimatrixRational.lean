@@ -476,6 +476,7 @@ theorem exists_real_mulVec_le_iff_exists_rat {R C : Type*} [Finite R] [Fintype C
   simpa only [Matrix.mulVec, dotProduct, Matrix.map_apply, Rat.cast_sum, Rat.cast_mul] using hr
 
 private abbrev SupportCol (m n : ℕ) : Type := Fin m ⊕ Fin n ⊕ Bool
+
 private abbrev SupportRow (m n : ℕ) : Type :=
   (Fin m × Bool × Bool) ⊕ (Fin n × Bool × Bool) ⊕ (Bool × Bool)
 

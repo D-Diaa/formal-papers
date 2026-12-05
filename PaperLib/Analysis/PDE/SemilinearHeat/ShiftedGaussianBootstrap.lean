@@ -234,6 +234,7 @@ theorem velazquez_linear_comparison
     (fun _ _ z ↦ mul_nonneg hC₁.le (outerCutoff_nonneg K₀ s z))
     (fun _ _ z ↦ by nlinarith [outerCutoff_le_two K₀ s z])
     τ ⟨hτ, by linarith⟩ y
+
 private lemma outerCutoff_duhamel_props {n : ℕ} {C₁ K₀ s Λ a b D : ℝ}
     (hC₁ : 0 < C₁) (hΛ : 0 ≤ Λ) (habD : b - a ≤ D) :
     let G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ := fun u y ↦

@@ -75,57 +75,74 @@ theorem zfNat_eq_toZFSet : ∀ n : ℕ, zfNat.{u} n = (n : Ordinal.{u}).toZFSet
   | 0 => by rw [zfNat_zero, Nat.cast_zero, Ordinal.toZFSet_zero]
   | n + 1 => by
     rw [zfNat_succ, zfNat_eq_toZFSet n, Nat.cast_add, Nat.cast_one, Ordinal.toZFSet_add_one]
+
 /-- Canonical `ZFSet.{u}` encoding of a subset `x : Set ℕ` as `{z ∈ ω | ∃ n ∈ x, z = zfNat n}`. -/
 noncomputable def natSetToZFSet (x : Set ℕ) : ZFSet.{u} :=
   ZFSet.omega.sep fun z ↦ ∃ n ∈ x, z = zfNat.{u} n
+
 theorem natSetToZFSet_def (x : Set ℕ) :
     natSetToZFSet.{u} x = ZFSet.omega.sep fun z ↦ ∃ n ∈ x, z = zfNat.{u} n := by rfl
+
 /-- Decode a set `z : ZFSet.{u}` to the subset `{n : ℕ | zfNat.{u} n ∈ z}` of `ℕ`. -/
 def zfSetToNatSet (z : ZFSet.{u}) : Set ℕ := {n : ℕ | zfNat.{u} n ∈ z}
+
 theorem zfSetToNatSet_def (z : ZFSet.{u}) : zfSetToNatSet z = {n : ℕ | zfNat.{u} n ∈ z} := by rfl
+
 @[simp, grind =] theorem zfNat_mem_natSetToZFSet_iff {x : Set ℕ} {n : ℕ} :
     zfNat.{u} n ∈ natSetToZFSet.{u} x ↔ n ∈ x := by
   simp only [natSetToZFSet, mem_sep, zfNat_inj, exists_eq_right']
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨zfNat_mem_omega n, h⟩⟩
+
 @[grind =] theorem mem_natSetToZFSet_iff {x : Set ℕ} {z : ZFSet.{u}} :
     z ∈ natSetToZFSet.{u} x ↔ ∃ n ∈ x, z = zfNat.{u} n := by
   simp only [natSetToZFSet, mem_sep]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun ⟨n, hn, hz⟩ ↦ ⟨hz ▸ zfNat_mem_omega n, n, hn, hz⟩⟩
+
 @[simp, grind =] theorem mem_zfSetToNatSet_iff {z : ZFSet.{u}} {n : ℕ} :
     n ∈ zfSetToNatSet z ↔ zfNat.{u} n ∈ z := by rfl
+
 /-- `zfSetToNatSet` is a left inverse to `natSetToZFSet`. -/
 @[simp, grind =] theorem zfSetToNatSet_natSetToZFSet (x : Set ℕ) :
     zfSetToNatSet (natSetToZFSet.{u} x) = x := by ext n; simp
+
 /-- On subsets `z ⊆ ZFSet.omega`, `natSetToZFSet` is a right inverse to `zfSetToNatSet`. -/
 theorem natSetToZFSet_zfSetToNatSet {z : ZFSet.{u}} (hz : z ⊆ ZFSet.omega) :
     natSetToZFSet.{u} (zfSetToNatSet z) = z := by
   ext w; rw [mem_natSetToZFSet_iff]
   refine ⟨fun ⟨n, hn, hw⟩ ↦ hw ▸ mem_zfSetToNatSet_iff.mp hn, fun hw ↦ ?_⟩
   obtain ⟨n, rfl⟩ := mem_omega_iff_exists_zfNat.mp (hz hw); exact ⟨n, hw, rfl⟩
+
 /-- Every encoded subset `natSetToZFSet x` is a subset of `ZFSet.omega`. -/
 @[simp] theorem natSetToZFSet_subset_omega (x : Set ℕ) :
     natSetToZFSet.{u} x ⊆ ZFSet.omega := sep_subset
+
 /-- The encoding `natSetToZFSet` of subsets of `ℕ` in `ZFSet.{u}` is injective. -/
 theorem natSetToZFSet_injective : Function.Injective natSetToZFSet.{u} :=
   fun x y h ↦ by rw [← zfSetToNatSet_natSetToZFSet.{u} x, h, zfSetToNatSet_natSetToZFSet]
+
 @[simp] theorem natSetToZFSet_inj {x y : Set ℕ} :
     natSetToZFSet.{u} x = natSetToZFSet.{u} y ↔ x = y := natSetToZFSet_injective.eq_iff
+
 @[simp] theorem natSetToZFSet_empty : natSetToZFSet.{u} ∅ = ∅ := by
   ext z; simp [mem_natSetToZFSet_iff]
+
 @[simp] theorem natSetToZFSet_univ : natSetToZFSet.{u} Set.univ = ZFSet.omega := by
   ext z; rw [mem_natSetToZFSet_iff, mem_omega_iff_exists_zfNat]; simp
+
 /-- `natSetToZFSet` preserves binary unions. -/
 theorem natSetToZFSet_union (x y : Set ℕ) :
     natSetToZFSet.{u} (x ∪ y) = natSetToZFSet.{u} x ∪ natSetToZFSet.{u} y := by
   ext z; simp only [mem_union, mem_natSetToZFSet_iff, Set.mem_union]
   exact ⟨fun ⟨n, hxy, hz⟩ ↦ hxy.elim (fun hx ↦ Or.inl ⟨n, hx, hz⟩) (fun hy ↦ Or.inr ⟨n, hy, hz⟩),
     fun h ↦ h.elim (fun ⟨n, hx, hz⟩ ↦ ⟨n, Or.inl hx, hz⟩) (fun ⟨n, hy, hz⟩ ↦ ⟨n, Or.inr hy, hz⟩)⟩
+
 /-- `natSetToZFSet` preserves binary intersections. -/
 theorem natSetToZFSet_inter (x y : Set ℕ) :
     natSetToZFSet.{u} (x ∩ y) = natSetToZFSet.{u} x ∩ natSetToZFSet.{u} y := by
   ext z; simp only [mem_inter, mem_natSetToZFSet_iff, Set.mem_inter_iff]
   refine ⟨fun ⟨n, ⟨hx, hy⟩, hz⟩ ↦ ⟨⟨n, hx, hz⟩, ⟨n, hy, hz⟩⟩, ?_⟩
   rintro ⟨⟨n, hx, rfl⟩, ⟨m, hy, hnm⟩⟩; exact ⟨n, ⟨hx, zfNat_injective hnm ▸ hy⟩, rfl⟩
+
 /-- `natSetToZFSet` preserves set differences. -/
 theorem natSetToZFSet_sdiff (x y : Set ℕ) :
     natSetToZFSet.{u} (x \ y) = natSetToZFSet.{u} x \ natSetToZFSet.{u} y := by
@@ -133,17 +150,21 @@ theorem natSetToZFSet_sdiff (x y : Set ℕ) :
   · rintro ⟨n, ⟨hx, hny⟩, rfl⟩
     exact ⟨⟨n, hx, rfl⟩, fun ⟨m, hy, hnm⟩ ↦ hny (zfNat_injective hnm ▸ hy)⟩
   · rintro ⟨⟨n, hx, rfl⟩, hny⟩; exact ⟨n, ⟨hx, fun hy ↦ hny ⟨n, hy, rfl⟩⟩, rfl⟩
+
 /-- `natSetToZFSet` maps set complements in `ℕ` to relative complements in `ZFSet.omega`. -/
 theorem natSetToZFSet_compl (x : Set ℕ) :
     natSetToZFSet.{u} xᶜ = ZFSet.omega \ natSetToZFSet.{u} x := by
   rw [show (xᶜ : Set ℕ) = Set.univ \ x by ext; simp, natSetToZFSet_sdiff, natSetToZFSet_univ]
+
 /-- `natSetToZFSet` maps singletons `{n}` to `{zfNat n}`. -/
 theorem natSetToZFSet_singleton (n : ℕ) : natSetToZFSet.{u} {n} = {zfNat.{u} n} := by
   ext z; simp [mem_natSetToZFSet_iff]
+
 /-- `natSetToZFSet` commutes with `insert`. -/
 theorem natSetToZFSet_insert (n : ℕ) (x : Set ℕ) :
     natSetToZFSet.{u} (insert n x) = insert (zfNat.{u} n) (natSetToZFSet.{u} x) := by
   rw [Set.insert_eq, natSetToZFSet_union, natSetToZFSet_singleton, insert_eq]
+
 /-- Explicit decomposition of the Baire-space encoding `baireRealToZFSet (x.indicator 1)` of a
 characteristic function as a union of two Cartesian products. -/
 theorem baireRealToZFSet_indicator_eq (x : Set ℕ) :
@@ -220,6 +241,7 @@ theorem vonNeumann_omega0_subset_of_isRudimentaryClosed {M : ZFClass.{u}}
     (hM : M.IsRudimentaryClosed) : (ZFSet.vonNeumann Ordinal.omega0 : ZFClass.{u}) ⊆ M := by
   intro z hz; obtain ⟨n, rfl⟩ := ZFSet.mem_vonNeumann_omega0_iff_exists_ackermann.mp hz
   exact ackermann_mem_of_isRudimentaryClosed hM n
+
 /-- Every rudimentarily closed class `M` contains `ZFSet.natSetToZFSet x` for every finite subset
 `x ⊆ ℕ`. -/
 theorem natSetToZFSet_mem_of_finite {M : ZFClass.{u}} (hM : M.IsRudimentaryClosed) {x : Set ℕ}
@@ -227,18 +249,24 @@ theorem natSetToZFSet_mem_of_finite {M : ZFClass.{u}} (hM : M.IsRudimentaryClose
   refine Set.Finite.induction_on x hx (by simpa using hM.empty_mem) fun {n s} _ _ ih ↦ ?_
   rw [ZFSet.natSetToZFSet_insert]
   exact hM.insert_mem (ZFSet.zfNat_eq_toZFSet n ▸ hM.natCast_toZFSet_mem n) ih
+
 /-- The set $\mathbb{R}^M = \mathcal{P}(\omega) \cap M$ of reals (subsets of `ZFSet.omega`)
 belonging to a class `M : ZFClass.{u}`. -/
 noncomputable def realsOf (M : ZFClass.{u}) : ZFSet.{u} := ZFSet.omega.powerset.sep (· ∈ M)
+
 theorem realsOf_def (M : ZFClass.{u}) : M.realsOf = ZFSet.omega.powerset.sep (· ∈ M) := by rfl
+
 /-- In any transitive $\mathrm{ZF}$-model `M`, `M.realsOf` is an element of `M`. -/
 theorem realsOf_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : M.realsOf ∈ M :=
   hM.satisfiesPowerset.powerset_sep_mem hM.isRudimentaryClosed.omega_mem
+
 @[simp, grind =] theorem mem_realsOf_iff {M : ZFClass.{u}} {z : ZFSet.{u}} :
     z ∈ M.realsOf ↔ z ⊆ ZFSet.omega ∧ z ∈ M := by
   simp [realsOf, ZFSet.mem_sep, ZFSet.mem_powerset]
+
 @[grind =] theorem natSetToZFSet_mem_realsOf_iff {M : ZFClass.{u}} {x : Set ℕ} :
     ZFSet.natSetToZFSet.{u} x ∈ M.realsOf ↔ ZFSet.natSetToZFSet.{u} x ∈ M := by simp
+
 /-- Every element `z ∈ M.realsOf` has the form `ZFSet.natSetToZFSet x` for some `x : Set ℕ` with
 `ZFSet.natSetToZFSet x ∈ M`. -/
 theorem exists_natSetToZFSet_eq_of_mem_realsOf {M : ZFClass.{u}} {z : ZFSet.{u}}
@@ -247,13 +275,16 @@ theorem exists_natSetToZFSet_eq_of_mem_realsOf {M : ZFClass.{u}} {z : ZFSet.{u}}
   obtain ⟨hzω, hzM⟩ := mem_realsOf_iff.mp hz
   have hEq := (ZFSet.natSetToZFSet_zfSetToNatSet hzω).symm
   exact ⟨ZFSet.zfSetToNatSet z, hEq ▸ hzM, hEq⟩
+
 /-- In any rudimentarily closed class `M`, `∅` belongs to `M.realsOf`. -/
 theorem empty_mem_realsOf {M : ZFClass.{u}} (hM : M.IsRudimentaryClosed) : ∅ ∈ M.realsOf :=
   mem_realsOf_iff.mpr ⟨ZFSet.empty_subset _, hM.empty_mem⟩
+
 /-- In any rudimentarily closed class `M`, `ZFSet.omega` belongs to `M.realsOf`. -/
 theorem omega_mem_realsOf {M : ZFClass.{u}} (hM : M.IsRudimentaryClosed) :
     ZFSet.omega ∈ M.realsOf :=
   mem_realsOf_iff.mpr ⟨subset_rfl, hM.omega_mem⟩
+
 /-- In any rudimentarily closed class `M`, if `natSetToZFSet x ∈ M` then the encoded
 characteristic sequence `baireRealToZFSet (x.indicator 1)` also belongs to `M`. -/
 theorem baireRealToZFSet_indicator_mem_of_natSetToZFSet_mem {M : ZFClass.{u}}
@@ -264,6 +295,7 @@ theorem baireRealToZFSet_indicator_mem_of_natSetToZFSet_mem {M : ZFClass.{u}}
   have h1 : ZFSet.zfNat.{u} 1 ∈ M := ZFSet.zfNat_eq_toZFSet 1 ▸ hM.natCast_toZFSet_mem 1
   exact hM.union_mem (hM.prod_mem hx (hM.singleton_mem h1))
     (hM.prod_mem (hM.sdiff_mem hM.omega_mem hx) (hM.singleton_mem h0))
+
 /-- In any transitive $\mathrm{ZF}$-model `M`, a subset `x : Set ℕ` has `natSetToZFSet x ∈ M` if
 and only if its characteristic sequence `baireRealToZFSet (x.indicator 1)` belongs to `M`. -/
 theorem natSetToZFSet_mem_iff_baireRealToZFSet_indicator_mem {M : ZFClass.{u}}
@@ -312,6 +344,7 @@ namespace ZFClass
   exact ⟨fun h ↦ h.1, fun hz ↦
     ⟨hz, ZFSet.natSetToZFSet_zfSetToNatSet hz ▸
       ZFSet.natSetToZFSet_mem_constructibleReals (ZFSet.zfSetToNatSet z)⟩⟩
+
 /-- A set `z : ZFSet.{u}` belongs to `constructibleReals.realsOf` if and only if
 `z ⊆ ZFSet.omega`. -/
 @[grind =] theorem mem_realsOf_constructibleReals_iff {z : ZFSet.{u}} :
@@ -326,26 +359,33 @@ namespace ZFSet
 /-- `IsZFSurjection x y f` asserts that `f` is a set-theoretic function from `x` to `y` whose
 range is all of `y`. -/
 def IsZFSurjection (x y f : ZFSet.{u}) : Prop := IsFunc x y f ∧ ∀ b ∈ y, ∃ a ∈ x, pair a b ∈ f
+
 theorem isZFSurjection_def (x y f : ZFSet.{u}) :
     IsZFSurjection x y f = (IsFunc x y f ∧ ∀ b ∈ y, ∃ a ∈ x, pair a b ∈ f) := by rfl
+
 @[simp, grind =] theorem isZFSurjection_iff {x y f : ZFSet.{u}} :
     IsZFSurjection x y f ↔ IsFunc x y f ∧ ∀ b ∈ y, ∃ a ∈ x, pair a b ∈ f := by rfl
+
 /-- Every set-theoretic bijection is a set-theoretic surjection. -/
 theorem IsZFBijection.isZFSurjection {x y f : ZFSet.{u}} (hf : IsZFBijection x y f) :
     IsZFSurjection x y f := by rw [isZFBijection_iff] at hf; exact ⟨hf.1, hf.2.2⟩
+
 /-- Characterization of `IsZFBijection` as the conjunction of `IsZFInjection` and
 `IsZFSurjection`. -/
 theorem isZFBijection_iff_isZFInjection_and_isZFSurjection {x y f : ZFSet.{u}} :
     IsZFBijection x y f ↔ IsZFInjection x y f ∧ IsZFSurjection x y f := by
   rw [isZFBijection_iff, isZFInjection_iff, isZFSurjection_iff]; tauto
+
 /-- The empty set is a set-theoretic surjection from `∅` onto `∅`. -/
 theorem isZFSurjection_empty : IsZFSurjection (∅ : ZFSet.{u}) (∅ : ZFSet.{u}) ∅ :=
   ⟨⟨empty_subset _, fun _ hz ↦ (notMem_empty _ hz).elim⟩, fun _ hz ↦ (notMem_empty _ hz).elim⟩
+
 /-- Any set receiving a set-theoretic surjection from `∅` is empty. -/
 theorem eq_empty_of_isZFSurjection_empty {y f : ZFSet.{u}} (hf : IsZFSurjection ∅ y f) :
     y = ∅ := by
   ext b; refine ⟨fun hb ↦ ?_, fun hb ↦ (notMem_empty _ hb).elim⟩
   obtain ⟨a, ha, _⟩ := hf.2 b hb; exact (notMem_empty a ha).elim
+
 /-- Set-theoretic surjections compose via `ZFSet.zfComp`. -/
 theorem zfComp_isZFSurjection {A B C f g : ZFSet.{u}}
     (hf : IsZFSurjection A B f) (hg : IsZFSurjection B C g) :
@@ -367,6 +407,7 @@ theorem zfComp_isZFSurjection {A B C f g : ZFSet.{u}}
     obtain ⟨a, haA, hab⟩ := hf.2 b hbB
     exact ⟨a, haA, zfComp_def A C f g ▸ mem_sep.mpr ⟨pair_mem_prod.mpr ⟨haA, hc⟩,
       a, b, c, rfl, hab, hbc⟩⟩
+
 /-- Whenever every term `g n` belongs to `s`, `mkFnNat g` is a set-theoretic function from
 `ZFSet.omega` into `s`. -/
 theorem isFunc_mkFnNat {s : ZFSet.{u}} {g : ℕ → ZFSet.{u}} (hg : ∀ n, g n ∈ s) :
@@ -376,6 +417,7 @@ theorem isFunc_mkFnNat {s : ZFSet.{u}} {g : ℕ → ZFSet.{u}} (hg : ∀ n, g n 
     exact pair_mem_prod.mpr ⟨zfNat_mem_omega n, hg n⟩
   · obtain ⟨n, rfl⟩ := mem_omega_iff_exists_zfNat.mp hz
     exact ⟨g n, pair_mem_mkFnNat_iff.mpr rfl, fun _ hy ↦ pair_mem_mkFnNat_iff.mp hy⟩
+
 /-- Whenever `g : ℕ → ZFSet.{u}` is injective and maps into `s`, `mkFnNat g` is a set-theoretic
 injection from `ZFSet.omega` into `s`. -/
 theorem isZFInjection_mkFnNat {s : ZFSet.{u}} {g : ℕ → ZFSet.{u}}
@@ -401,25 +443,33 @@ theorem isClassDefinable_isZFSurjection {M : ZFClass.{u}} (hM : M.IsTransitiveCl
   refine and_congr_right' ⟨fun h b hb ↦ ?_, fun h b hb ↦ ?_⟩
   · obtain ⟨a, ha, hab⟩ := h b.1 hb; exact ⟨⟨a, hM.mem_of_mem (xs 0).2 ha⟩, ha, hab⟩
   · obtain ⟨a, ha, hab⟩ := h ⟨b, hM.mem_of_mem (xs 1).2 hb⟩ hb; exact ⟨a.1, ha, hab⟩
+
 /-- `M.IsOmegaCountableIn s` asserts that `M` contains a set-theoretic injection from `s` into
 `ZFSet.omega`. -/
 def IsOmegaCountableIn (M : ZFClass.{u}) (s : ZFSet.{u}) : Prop :=
   ∃ f ∈ M, ZFSet.IsZFInjection s ZFSet.omega f
+
 theorem isOmegaCountableIn_def (M : ZFClass.{u}) (s : ZFSet.{u}) :
     M.IsOmegaCountableIn s = (∃ f ∈ M, ZFSet.IsZFInjection s ZFSet.omega f) := by rfl
+
 @[simp, grind =] theorem isOmegaCountableIn_iff {M : ZFClass.{u}} {s : ZFSet.{u}} :
     M.IsOmegaCountableIn s ↔ ∃ f ∈ M, ZFSet.IsZFInjection s ZFSet.omega f := by rfl
+
 /-- `M.IsDedekindInfiniteIn s` asserts that `M` contains a set-theoretic injection from
 `ZFSet.omega` into `s` (relativized Dedekind infinitude in `M`). -/
 def IsDedekindInfiniteIn (M : ZFClass.{u}) (s : ZFSet.{u}) : Prop :=
   ∃ f ∈ M, ZFSet.IsZFInjection ZFSet.omega s f
+
 theorem isDedekindInfiniteIn_def (M : ZFClass.{u}) (s : ZFSet.{u}) :
     M.IsDedekindInfiniteIn s = (∃ f ∈ M, ZFSet.IsZFInjection ZFSet.omega s f) := by rfl
+
 @[simp, grind =] theorem isDedekindInfiniteIn_iff {M : ZFClass.{u}} {s : ZFSet.{u}} :
     M.IsDedekindInfiniteIn s ↔ ∃ f ∈ M, ZFSet.IsZFInjection ZFSet.omega s f := by rfl
+
 /-- In any rudimentarily closed class `M`, the empty set is countable in `M`. -/
 theorem isOmegaCountableIn_empty {M : ZFClass.{u}} (hM : M.IsRudimentaryClosed) :
     M.IsOmegaCountableIn ∅ := ⟨∅, hM.empty_mem, ZFSet.isZFInjection_empty ZFSet.omega⟩
+
 /-- Relativized countability in a rudimentarily closed class `M` is downward closed under subsets
 `s ⊆ t` belonging to `M`. -/
 theorem IsOmegaCountableIn.mono {M : ZFClass.{u}} (hM : M.IsRudimentaryClosed) {s t : ZFSet.{u}}
@@ -460,10 +510,12 @@ private lemma diag_omega_mem_and_bijection {M : ZFClass.{u}} (hM : M.IsZFModel) 
 theorem isOmegaCountableIn_omega {M : ZFClass.{u}} (hM : M.IsZFModel) :
     M.IsOmegaCountableIn ZFSet.omega :=
   let ⟨d, hdM, hd⟩ := diag_omega_mem_and_bijection hM; ⟨d, hdM, hd.isZFInjection⟩
+
 /-- In any transitive $\mathrm{ZF}$-model `M`, `ZFSet.omega` is Dedekind-infinite in `M`. -/
 theorem isDedekindInfiniteIn_omega {M : ZFClass.{u}} (hM : M.IsZFModel) :
     M.IsDedekindInfiniteIn ZFSet.omega :=
   let ⟨d, hdM, hd⟩ := diag_omega_mem_and_bijection hM; ⟨d, hdM, hd.isZFInjection⟩
+
 /-- **Choice-Free Characterization of Relativized Countability**: for any transitive
 $\mathrm{ZF}$-model `M` and `s ∈ M`, `M.IsOmegaCountableIn s` holds if and only if either `s = ∅` or
 `M` contains a set-theoretic surjection from `ZFSet.omega` onto `s`. -/
@@ -595,6 +647,7 @@ theorem isOmegaCountableIn_iff_empty_or_exists_isZFSurjection {M : ZFClass.{u}} 
         obtain ⟨_, _, h₂g, _⟩ := (hpair a₂ n).mp h₂
         obtain ⟨_, _, hbu⟩ := hg.1.2 n hnω
         exact (hbu a₁ h₁g).trans (hbu a₂ h₂g).symm
+
 /-- Upward monotonicity of relativized Dedekind infinitude under set inclusion `s ⊆ t`. -/
 theorem IsDedekindInfiniteIn.mono {M : ZFClass.{u}} {s t : ZFSet.{u}}
     (hst : s ⊆ t) (hs : M.IsDedekindInfiniteIn s) : M.IsDedekindInfiniteIn t := by
@@ -602,6 +655,7 @@ theorem IsDedekindInfiniteIn.mono {M : ZFClass.{u}} {s t : ZFSet.{u}}
   refine ⟨f, hfM, ZFSet.isZFInjection_iff.mpr ⟨⟨?_, hf.1.2⟩, hf.2⟩⟩
   intro p hp; obtain ⟨a, ha, b, hb, rfl⟩ := ZFSet.mem_prod.mp (hf.1.1 hp)
   exact ZFSet.pair_mem_prod.mpr ⟨ha, hst hb⟩
+
 /-- Every set `s` that is Dedekind-infinite in `M` contains two distinct elements. -/
 theorem IsDedekindInfiniteIn.exists_ne {M : ZFClass.{u}} {s : ZFSet.{u}}
     (h : M.IsDedekindInfiniteIn s) : ∃ a ∈ s, ∃ b ∈ s, a ≠ b := by
@@ -611,20 +665,24 @@ theorem IsDedekindInfiniteIn.exists_ne {M : ZFClass.{u}} {s : ZFSet.{u}}
   refine ⟨a, (ZFSet.pair_mem_prod.mp (hf.1.1 ha)).2, b, (ZFSet.pair_mem_prod.mp (hf.1.1 hb)).2,
     fun hab ↦ Nat.zero_ne_one (ZFSet.zfNat_injective
       (hf.2 _ (ZFSet.zfNat_mem_omega 0) _ (ZFSet.zfNat_mem_omega 1) b (hab ▸ ha) hb))⟩
+
 /-- Every set `s` that is Dedekind-infinite in `M` is nonempty. -/
 theorem IsDedekindInfiniteIn.nonempty {M : ZFClass.{u}} {s : ZFSet.{u}}
     (h : M.IsDedekindInfiniteIn s) : s ≠ ∅ := by
   rintro rfl; obtain ⟨a, ha, _⟩ := h.exists_ne; exact ZFSet.notMem_empty a ha
+
 /-- No set `s` that is Dedekind-infinite in `M` can be a subsingleton. -/
 theorem IsDedekindInfiniteIn.not_subsingleton {M : ZFClass.{u}} {s : ZFSet.{u}}
     (h : M.IsDedekindInfiniteIn s) : ¬ (s : Set ZFSet.{u}).Subsingleton :=
   fun hsub ↦ let ⟨_, ha, _, hb, hab⟩ := h.exists_ne; hab (hsub ha hb)
+
 /-- If an injective sequence `g : ℕ → ZFSet.{u}` into `s` has its graph `ZFSet.mkFnNat g` in `M`,
 then `s` is Dedekind-infinite in `M`. -/
 theorem isDedekindInfiniteIn_of_mkFnNat_mem {M : ZFClass.{u}} {s : ZFSet.{u}}
     {g : ℕ → ZFSet.{u}} (hgM : ZFSet.mkFnNat g ∈ M) (hgs : ∀ n, g n ∈ s)
     (hinj : Function.Injective g) : M.IsDedekindInfiniteIn s :=
   ⟨ZFSet.mkFnNat g, hgM, ZFSet.isZFInjection_mkFnNat hgs hinj⟩
+
 /-- In any transitive $\mathrm{ZF}$-model `M`, `M.realsOf` is Dedekind-infinite in `M`. -/
 theorem isDedekindInfiniteIn_realsOf {M : ZFClass.{u}} (hM : M.IsZFModel) :
     M.IsDedekindInfiniteIn M.realsOf := by
@@ -661,6 +719,7 @@ theorem isDedekindInfiniteIn_realsOf {M : ZFClass.{u}} (hM : M.IsZFModel) :
     fun a₁ _ a₂ _ b h₁ h₂ ↦ ?_⟩⟩
   have heq : ({a₁} : ZFSet.{u}) = {a₂} := ((hpair a₁ b).mp h₁).2.symm.trans ((hpair a₂ b).mp h₂).2
   exact ZFSet.mem_singleton.mp (heq ▸ ZFSet.mem_singleton.mpr rfl)
+
 /-- **Choice-Free Cantor Diagonal Theorem**: in any transitive $\mathrm{ZF}$-model `M`, the set of
 reals `M.realsOf` is not countable in `M`. -/
 theorem not_isOmegaCountableIn_realsOf {M : ZFClass.{u}} (hM : M.IsZFModel) :

@@ -66,6 +66,7 @@ theorem ordinaryEtale_isTotallyIsotropicOn (S : OrdinarySlopeSplitting R D p n F
   · rw [S.pow_V_eq_zero_of_mem_etaleSubmodule y.2, S.p_pow_eq_zero, zero_smul]
   · rw [pow_one]
     exact S.p_pow_eq_zero
+
 /-- Surjectivity of `V` and `S.connectedVPowEquiv n` on `S.connectedSubmodule`
 (`\label{thm:oit-ordinary-slope-isotropy}`). -/
 theorem ordinaryConnected_surjective_V_and_pow (S : OrdinarySlopeSplitting R D p n F V) :
@@ -76,6 +77,7 @@ theorem ordinaryConnected_surjective_V_and_pow (S : OrdinarySlopeSplitting R D p
   have hx0 : S.etaleProj x = 0 := (S.mem_connectedSubmodule_iff x).mp hx
   have hv := LinearMap.congr_fun S.V_comp_connectedVInv x
   rwa [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply, hx0, sub_zero] at hv
+
 /-- Total isotropy of `S.connectedSubmodule` under a Dieudonné-compatible alternating polarization
 `B` (`\label{thm:oit-ordinary-slope-isotropy}`). -/
 theorem ordinaryConnected_isTotallyIsotropicOn (S : OrdinarySlopeSplitting R D p n F V)
@@ -83,6 +85,7 @@ theorem ordinaryConnected_isTotallyIsotropicOn (S : OrdinarySlopeSplitting R D p
     IsTotallyIsotropicOn B S.connectedSubmodule :=
   connected_isTotallyIsotropicOn hPol (ordinaryConnected_surjective_V_and_pow S).1
     (fun _ hy ↦ S.pow_F_eq_zero_of_mem_connectedSubmodule hy)
+
 /-- Cross-slope bilinear expansion of `B x y` across `(S.etaleProj, S.connectedProj)`
 (`\label{thm:oit-ordinary-slope-isotropy}`). -/
 theorem ordinaryPolarization_cross_decomp (S : OrdinarySlopeSplitting R D p n F V)
@@ -101,6 +104,7 @@ theorem ordinaryPolarization_cross_decomp (S : OrdinarySlopeSplitting R D p n F 
   rw [ordinaryEtale_isTotallyIsotropicOn S hPol ⟨x, rfl⟩ ⟨y, rfl⟩]
   rw [ordinaryConnected_isTotallyIsotropicOn S hPol hx_co hy_co]
   ring
+
 /-- Unimodularity criterion on an ordinary Barsotti–Tate module via `connEtalePairing` and
 `etaleConnPairing` (`\label{thm:oit-ordinary-conn-etale-duality}`). -/
 theorem ordinaryBilinForm_bijective_iff (S : OrdinarySlopeSplitting R D p n F V)
@@ -110,6 +114,7 @@ theorem ordinaryBilinForm_bijective_iff (S : OrdinarySlopeSplitting R D p n F V)
         Function.Bijective (etaleConnPairing B S.etaleSubmodule S.connectedSubmodule) :=
   bijective_bilinForm_iff_connEtale_and_etaleConn S.isCompl_etale_connected
     (ordinaryEtale_isTotallyIsotropicOn S hPol) (ordinaryConnected_isTotallyIsotropicOn S hPol)
+
 /-- Canonical `R`-linear connected–étale duality isomorphism
 `S.connectedSubmodule ≃ₗ[R] Module.Dual R S.etaleSubmodule`
 (`\label{thm:oit-ordinary-conn-etale-duality}`). -/
@@ -120,6 +125,7 @@ noncomputable def ordinaryConnEtaleEquiv (S : OrdinarySlopeSplitting R D p n F V
   connEtaleLinearEquiv S.isCompl_etale_connected
     (ordinaryEtale_isTotallyIsotropicOn S hPol)
     (ordinaryConnected_isTotallyIsotropicOn S hPol) hBij
+
 /-- Evaluation of `ordinaryConnEtaleEquiv` (`\label{thm:oit-ordinary-conn-etale-duality}`). -/
 @[scoped simp] theorem ordinaryConnEtaleEquiv_apply (S : OrdinarySlopeSplitting R D p n F V)
     (hPol : IsDieudonnePolarization B F V)
@@ -129,6 +135,7 @@ noncomputable def ordinaryConnEtaleEquiv (S : OrdinarySlopeSplitting R D p n F V
   connEtaleLinearEquiv_apply S.isCompl_etale_connected
     (ordinaryEtale_isTotallyIsotropicOn S hPol)
     (ordinaryConnected_isTotallyIsotropicOn S hPol) hBij c e
+
 /-- Canonical `R`-linear étale–connected duality isomorphism
 `S.etaleSubmodule ≃ₗ[R] Module.Dual R S.connectedSubmodule`
 (`\label{thm:oit-ordinary-conn-etale-duality}`). -/
@@ -139,6 +146,7 @@ noncomputable def ordinaryEtaleConnEquiv (S : OrdinarySlopeSplitting R D p n F V
   etaleConnLinearEquiv S.isCompl_etale_connected
     (ordinaryEtale_isTotallyIsotropicOn S hPol)
     (ordinaryConnected_isTotallyIsotropicOn S hPol) hBij
+
 /-- Evaluation of `ordinaryEtaleConnEquiv` (`\label{thm:oit-ordinary-conn-etale-duality}`). -/
 @[scoped simp] theorem ordinaryEtaleConnEquiv_apply (S : OrdinarySlopeSplitting R D p n F V)
     (hPol : IsDieudonnePolarization B F V)
@@ -148,6 +156,7 @@ noncomputable def ordinaryEtaleConnEquiv (S : OrdinarySlopeSplitting R D p n F V
   etaleConnLinearEquiv_apply S.isCompl_etale_connected
     (ordinaryEtale_isTotallyIsotropicOn S hPol)
     (ordinaryConnected_isTotallyIsotropicOn S hPol) hBij e c
+
 /-- Connected-submodule stability under iterated Verschiebung `V ^ k`. -/
 lemma mapsTo_pow_V_connected (S : OrdinarySlopeSplitting R D p n F V) (k : ℕ) :
     ∀ x ∈ S.connectedSubmodule, (V ^ k) x ∈ S.connectedSubmodule := by
@@ -157,6 +166,7 @@ lemma mapsTo_pow_V_connected (S : OrdinarySlopeSplitting R D p n F V) (k : ℕ) 
     intro x hx
     rw [pow_succ']
     exact S.mapsTo_V_connected ((V ^ k) x) (ih x hx)
+
 /-- Iterated Verschiebung–Frobenius adjointness across `ordinaryConnEtaleEquiv`
 (`\label{thm:oit-ordinary-conn-etale-duality}`). -/
 theorem ordinaryConnEtaleEquiv_intertwines_pow (S : OrdinarySlopeSplitting R D p n F V)
@@ -167,6 +177,7 @@ theorem ordinaryConnEtaleEquiv_intertwines_pow (S : OrdinarySlopeSplitting R D p
       ordinaryConnEtaleEquiv S hPol hBij c (S.etaleFPowEquiv k e) := by
   rw [ordinaryConnEtaleEquiv_apply, ordinaryConnEtaleEquiv_apply, S.val_etaleFPowEquiv_apply]
   exact hPol.pow_verschiebung_frob_adj k c.1 e.1
+
 /-- Under a nondegenerate Dieudonné polarization, any Rosati-switched split PEL idempotent `ePlus`
 commuting with `F` also commutes with `V`, while `pelMinusIdempotent ePlus` commutes with `F`
 (`\label{thm:oit-fourfold-kottwitz}`). -/
@@ -190,6 +201,7 @@ theorem pelIdempotent_comm_V_of_comm_F (hPol : IsDieudonnePolarization B F V)
       rw [← LinearMap.comp_apply F, ← hMinusF, LinearMap.comp_apply]
     _ = B (ePlus x) (F y) := (hRos.2 x (F y)).symm
     _ = B ((V.comp ePlus) x) y := (hPol.verschiebung_frob_adj (ePlus x) y).symm
+
 /-- Automatic intertwining of any `F`-equivariant endomorphism `ePlus` with `(S.etaleProj,
 S.connectedProj)` (`\label{thm:oit-fourfold-kottwitz}`). -/
 theorem pelIdempotent_comm_ordinaryProjectors (S : OrdinarySlopeSplitting R D p n F V)
@@ -201,6 +213,7 @@ theorem pelIdempotent_comm_ordinaryProjectors (S : OrdinarySlopeSplitting R D p 
   ⟨intertwine_etaleProj S S ePlus heF, intertwine_connectedProj S S ePlus heF,
     mapsTo_etaleSubmodule_of_intertwine S S ePlus heF,
     mapsTo_connectedSubmodule_of_intertwine S S ePlus heF⟩
+
 /-- Canonical fourfold `R`-linear decomposition `((E⁺ × E⁻) × (C⁺ × C⁻)) ≃ₗ[R] D` synthesized from
 an ordinary slope splitting `S` and an `F`-equivariant idempotent `ePlus`
 (`\label{thm:oit-fourfold-kottwitz}`). -/
@@ -213,6 +226,7 @@ noncomputable def ordinaryFourfoldPelDecompEquiv (S : OrdinarySlopeSplitting R D
   ordinaryPelFourfoldEquiv S.isCompl_etale_connected he_idem
     (mapsTo_etaleSubmodule_of_intertwine S S ePlus heF)
     (mapsTo_connectedSubmodule_of_intertwine S S ePlus heF)
+
 /-- Cross-idempotent connected–étale isomorphism `C⁺ ≃ₗ[R] Module.Dual R E⁻`
 (`\label{thm:oit-fourfold-kottwitz}`). -/
 noncomputable def ordinaryConnPlusDualEtaleMinusEquiv (S : OrdinarySlopeSplitting R D p n F V)
@@ -225,6 +239,7 @@ noncomputable def ordinaryConnPlusDualEtaleMinusEquiv (S : OrdinarySlopeSplittin
     (ordinaryEtale_isTotallyIsotropicOn S hPol) (ordinaryConnected_isTotallyIsotropicOn S hPol)
     hSplit (mapsTo_etaleSubmodule_of_intertwine S S ePlus heF)
     (mapsTo_connectedSubmodule_of_intertwine S S ePlus heF) hBij
+
 /-- Cross-idempotent connected–étale isomorphism `C⁻ ≃ₗ[R] Module.Dual R E⁺`
 (`\label{thm:oit-fourfold-kottwitz}`). -/
 noncomputable def ordinaryConnMinusDualEtalePlusEquiv (S : OrdinarySlopeSplitting R D p n F V)
@@ -237,6 +252,7 @@ noncomputable def ordinaryConnMinusDualEtalePlusEquiv (S : OrdinarySlopeSplittin
     (ordinaryEtale_isTotallyIsotropicOn S hPol) (ordinaryConnected_isTotallyIsotropicOn S hPol)
     hSplit (mapsTo_etaleSubmodule_of_intertwine S S ePlus heF)
     (mapsTo_connectedSubmodule_of_intertwine S S ePlus heF) hBij
+
 /-- Induced coordinate trivialization `E⁻ ≃ₗ[R] (Fin a → R)` from `C⁺ ≃ₗ[R] (Fin a → R)`
 (`\label{thm:oit-fourfold-kottwitz}`). -/
 noncomputable def ordinaryEtaleMinusFinEquiv (S : OrdinarySlopeSplitting R D p n F V)
@@ -249,6 +265,7 @@ noncomputable def ordinaryEtaleMinusFinEquiv (S : OrdinarySlopeSplitting R D p n
     (ordinaryEtale_isTotallyIsotropicOn S hPol) (ordinaryConnected_isTotallyIsotropicOn S hPol)
     hSplit (mapsTo_etaleSubmodule_of_intertwine S S ePlus heF)
     (mapsTo_connectedSubmodule_of_intertwine S S ePlus heF) hBij eCPlus
+
 /-- Induced coordinate trivialization `E⁺ ≃ₗ[R] (Fin b → R)` from `C⁻ ≃ₗ[R] (Fin b → R)`
 (`\label{thm:oit-fourfold-kottwitz}`). -/
 noncomputable def ordinaryEtalePlusFinEquiv (S : OrdinarySlopeSplitting R D p n F V)
@@ -261,6 +278,7 @@ noncomputable def ordinaryEtalePlusFinEquiv (S : OrdinarySlopeSplitting R D p n 
     (ordinaryEtale_isTotallyIsotropicOn S hPol) (ordinaryConnected_isTotallyIsotropicOn S hPol)
     hSplit (mapsTo_etaleSubmodule_of_intertwine S S ePlus heF)
     (mapsTo_connectedSubmodule_of_intertwine S S ePlus heF) hBij eCMinus
+
 /-- Synthesized Kottwitz `(a, b) ↔ (b, a)` rank-exchange and `(a + b)` eigenspace balance theorem
 on an ordinary polarized split-prime PEL module (`\label{thm:oit-fourfold-kottwitz}`). -/
 theorem ordinaryKottwitzRankBalance [Nontrivial R] (S : OrdinarySlopeSplitting R D p n F V)
@@ -277,6 +295,7 @@ theorem ordinaryKottwitzRankBalance [Nontrivial R] (S : OrdinarySlopeSplitting R
     (ordinaryEtale_isTotallyIsotropicOn S hPol) (ordinaryConnected_isTotallyIsotropicOn S hPol)
     hSplit (mapsTo_etaleSubmodule_of_intertwine S S ePlus heF)
     (mapsTo_connectedSubmodule_of_intertwine S S ePlus heF) hBij eCPlus eCMinus
+
 /-- Constructive Newton–Hensel recovery of the four split-prime ordinary projectors from `F ^ (d*n)`
 and `ePlus` in `k` quadratic steps when `n ≤ 2 ^ k`
 (`\label{cor:oit-hensel-fourfold-projectors}`). -/
@@ -308,6 +327,7 @@ theorem henselFourfoldProjector_recovery {d k : ℕ} {W : D →ₗ[R] D}
     simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.sub_apply,
       LinearMap.id_apply, pelMinusIdempotent_apply, map_sub]
     abel
+
 /-- Canonical ordinary slope splitting on `StdPelSpace R a b` over any commutative ring `R` with
 `(p : R) ^ n = 0` (`\label{cor:oit-hensel-fourfold-projectors}`). -/
 def stdPelOrdinarySplitting (a b : ℕ) (hp : (p : R) ^ n = 0) :
@@ -333,6 +353,7 @@ def stdPelOrdinarySplitting (a b : ℕ) (hp : (p : R) ^ n = 0) :
     Prod.ext (by simp [stdPelVerschiebung_apply]) (by simp [stdPelVerschiebung_apply])
   connectedVInv_comp_V_connected := LinearMap.ext fun _ ↦
     Prod.ext (by simp [stdPelVerschiebung_apply]) (by simp [stdPelVerschiebung_apply])
+
 /-- Identification of the étale and connected submodules of `stdPelOrdinarySplitting` with
 `stdPelEtaleSubmodule R a b` and `stdPelConnSubmodule R a b`
 (`\label{cor:oit-hensel-fourfold-projectors}`). -/
@@ -362,25 +383,30 @@ def transposeMatrixUnit {R : Type*} [CommRing R] {d : ℕ}
   inv := Matrix.transpose (↑g⁻¹ : Matrix (Fin d) (Fin d) R)
   val_inv := by rw [← Matrix.transpose_mul, Units.inv_mul, Matrix.transpose_one]
   inv_val := by rw [← Matrix.transpose_mul, Units.mul_inv, Matrix.transpose_one]
+
 /-- Coercing `transposeMatrixUnit g` to a matrix gives `(g : Matrix (Fin d) (Fin d) R)ᵀ`. -/
 @[scoped simp] theorem val_transposeMatrixUnit {R : Type*} [CommRing R] {d : ℕ}
     (g : (Matrix (Fin d) (Fin d) R)ˣ) :
     ((transposeMatrixUnit g : (Matrix (Fin d) (Fin d) R)ˣ) : Matrix (Fin d) (Fin d) R) =
       Matrix.transpose (g : Matrix (Fin d) (Fin d) R) := rfl
+
 /-- Determinant invariance `det(gᵀ) = det(g)` in `Rˣ` (`\label{def:oit-dual-etale-igusa-frame}`). -/
 theorem det_transposeMatrixUnit {R : Type*} [CommRing R] {d : ℕ}
     (g : (Matrix (Fin d) (Fin d) R)ˣ) :
     Units.map Matrix.detMonoidHom (transposeMatrixUnit g) = Units.map Matrix.detMonoidHom g :=
   Units.ext (Matrix.det_transpose (g : Matrix (Fin d) (Fin d) R))
+
 /-- Antihomomorphism law `(g₁ * g₂)ᵀ = g₂ᵀ * g₁ᵀ` for `transposeMatrixUnit`. -/
 theorem transposeMatrixUnit_mul {R : Type*} [CommRing R] {d : ℕ}
     (g₁ g₂ : (Matrix (Fin d) (Fin d) R)ˣ) :
     transposeMatrixUnit (g₁ * g₂) = transposeMatrixUnit g₂ * transposeMatrixUnit g₁ :=
   Units.ext (Matrix.transpose_mul (g₁ : Matrix (Fin d) (Fin d) R) (g₂ : Matrix (Fin d) (Fin d) R))
+
 /-- Contragredient matrix unit `(g⁻¹)ᵀ ∈ GL_d(R)` (`\label{def:oit-dual-etale-igusa-frame}`). -/
 def contragredientMatrixUnit {R : Type*} [CommRing R] {d : ℕ}
     (g : (Matrix (Fin d) (Fin d) R)ˣ) : (Matrix (Fin d) (Fin d) R)ˣ :=
   transposeMatrixUnit g⁻¹
+
 /-- Covariant multiplicativity of `contragredientMatrixUnit`. -/
 theorem contragredientMatrixUnit_mul {R : Type*} [CommRing R] {d : ℕ}
     (g₁ g₂ : (Matrix (Fin d) (Fin d) R)ˣ) :
@@ -389,16 +415,19 @@ theorem contragredientMatrixUnit_mul {R : Type*} [CommRing R] {d : ℕ}
   change transposeMatrixUnit (g₁ * g₂)⁻¹ = _
   rw [mul_inv_rev, transposeMatrixUnit_mul]
   rfl
+
 /-- Signature-switched contragredient PEL Levi map `(g⁺, g⁻) ↦ ((g⁻⁻¹)ᵀ, (g⁺⁻¹)ᵀ)` from
 `PelLeviGroup R a b` to `PelLeviGroup R b a` (`\label{def:oit-dual-etale-igusa-frame}`). -/
 def contragredientPelLevi {R : Type*} [CommRing R] {a b : ℕ}
     (g : PelLeviGroup R a b) : PelLeviGroup R b a :=
   (contragredientMatrixUnit g.2, contragredientMatrixUnit g.1)
+
 /-- Multiplicativity of `contragredientPelLevi` (`\label{thm:oit-dual-etale-equivariance}`). -/
 theorem contragredientPelLevi_mul {R : Type*} [CommRing R] {a b : ℕ}
     (g h : PelLeviGroup R a b) :
     contragredientPelLevi (g * h) = contragredientPelLevi g * contragredientPelLevi h :=
   Prod.ext (contragredientMatrixUnit_mul g.2 h.2) (contragredientMatrixUnit_mul g.1 h.1)
+
 /-- Polarization-dual étale `PelIgusaFrame` of switched signature `(b, a)` induced by a connected
 `PelIgusaFrame` of signature `(a, b)` (`\label{def:oit-dual-etale-igusa-frame}`). -/
 noncomputable def dualEtaleIgusaFrame {R D : Type*} [CommRing R] [AddCommGroup D] [Module R D]
@@ -412,6 +441,7 @@ noncomputable def dualEtaleIgusaFrame {R D : Type*} [CommRing R] [AddCommGroup D
       ↥(etaleMinusSubmodule S.etaleSubmodule ePlus) b a where
   trivPlus := (ordinaryEtalePlusFinEquiv S hPol hSplit heF hBij φConn.trivMinus.symm).symm
   trivMinus := (ordinaryEtaleMinusFinEquiv S hPol hSplit heF hBij φConn.trivPlus.symm).symm
+
 private lemma dualTranspose_piEquiv_act {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {d : ℕ} (e : (Fin d → R) ≃ₗ[R] M) (u : (Matrix (Fin d) (Fin d) R)ˣ) :
     ((dualTransposeLinearEquiv ((IgusaLevelTower.matrixUnitLinearEquiv u).trans e).symm).symm.trans
@@ -439,6 +469,7 @@ private lemma dualTranspose_piEquiv_act {R M : Type*} [CommRing R] [AddCommGroup
     (Matrix.transpose (u : Matrix (Fin d) (Fin d) R) *ᵥ fun j ↦ ℓ (e (Pi.single j 1))) i
   rw [hvec, map_sum, map_sum]
   simp only [map_smul, smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.transpose_apply]
+
 /-- Contragredient Levi equivariance of `dualEtaleIgusaFrame` under `PelIgusaFrame.act`: acting on
 `φConn` by `g` acts on `dualEtaleIgusaFrame` by `contragredientPelLevi g`
 (`\label{thm:oit-dual-etale-equivariance}`). -/
@@ -483,6 +514,7 @@ theorem dualEtaleIgusaFrame_act {R D : Type*} [CommRing R] [AddCommGroup D] [Mod
     rw [dualTranspose_piEquiv_act φConn.trivPlus g.1,
       ← IgusaLevelTower.matrixUnitLinearEquiv_inv, hinv_a]
     rfl
+
 /-- Transition cocycle transformation under `dualEtaleIgusaFrame`
 (`\label{thm:oit-dual-etale-equivariance}`). -/
 theorem transitionLevi_dualEtaleIgusaFrame {R D : Type*} [CommRing R] [AddCommGroup D] [Module R D]
@@ -497,6 +529,7 @@ theorem transitionLevi_dualEtaleIgusaFrame {R D : Type*} [CommRing R] [AddCommGr
       contragredientPelLevi (transitionLevi φ₁ φ₂) := by
   conv_lhs => rw [← act_transitionLevi φ₁ φ₂]
   rw [dualEtaleIgusaFrame_act, transitionLevi_act_right]
+
 /-- Group-action law for `pelLeviIsometryEquiv` on `StdPelSpace R a b`
 (`\label{thm:oit-levi-stabilizer-torsor}`). -/
 theorem pelLeviIsometryEquiv_mul_apply {R : Type*} [CommRing R] {a b : ℕ}
@@ -505,6 +538,7 @@ theorem pelLeviIsometryEquiv_mul_apply {R : Type*} [CommRing R] {a b : ℕ}
       pelLeviIsometryEquiv g.1 g.2 (pelLeviIsometryEquiv h.1 h.2 x) := by
   simp only [pelLeviIsometryEquiv_apply, pelLeviLinearEquiv_apply, Prod.fst_mul, Prod.snd_mul,
     Units.val_mul, mul_inv_rev, Matrix.transpose_mul, Matrix.mulVec_mulVec]
+
 /-- Frobenius-equivariant ordinary PEL Levi stabilizer theorem on `StdPelSpace R a b` over any
 commutative ring `R` with `(p : R) ^ n = 0` (`\label{thm:oit-levi-stabilizer-torsor}`). -/
 theorem existsUnique_pelLevi_stabilizer_frob {R : Type*} [CommRing R] {a b p n : ℕ}
@@ -531,6 +565,7 @@ theorem existsUnique_pelLevi_stabilizer_frob {R : Type*} [CommRing R] {a b p n :
   have hE : ∀ x ∈ stdPelEtaleSubmodule R a b, Φ x ∈ stdPelEtaleSubmodule R a b :=
     hEt_eq ▸ mapsTo_etaleSubmodule_of_intertwine S S Φ.toLinearEquiv.toLinearMap hΦ_lin
   exact exists_unique_pelLevi_of_stabilizer Φ hIdem hC hCsym hE
+
 /-- Surjectivity of `resIgusaFrame π` deduced from surjectivity of `pelLeviMap π a b`
 (`\label{thm:oit-congruence-tower-synthesis}`). -/
 theorem resIgusaFrame_surjective_of_surjective_levi {R_high R_low : Type*}
@@ -544,6 +579,7 @@ theorem resIgusaFrame_surjective_of_surjective_levi {R_high R_low : Type*}
   obtain ⟨g, hg⟩ := hLevi (transitionLevi (stdPelIgusaFrame R_low a b) ψ)
   refine ⟨act (stdPelIgusaFrame R_high a b) g, ?_⟩
   rw [resIgusaFrame_act, resIgusaFrame_std, hg, act_transitionLevi]
+
 /-- Simply transitive torsor equivalence between the `resIgusaFrame π`-fiber through `φ₀` and
 `pelCongruenceKer π a b` (`\label{thm:oit-congruence-tower-synthesis}`). -/
 def igusaFiberEquivCongruenceKer {R_high R_low : Type*} [CommRing R_high] [CommRing R_low]
@@ -557,6 +593,7 @@ def igusaFiberEquivCongruenceKer {R_high R_low : Type*} [CommRing R_high] [CommR
     (resIgusaFrame_eq_iff_transitionLevi_mem π φ₀ φ.1).mp φ.2.symm⟩
   left_inv k := Subtype.ext (transitionLevi_act_right φ₀ k.1)
   right_inv φ := Subtype.ext (act_transitionLevi φ₀ φ.1)
+
 /-- Nonemptiness and exact prime-power cardinality `p ^ ((m - n) * (a ^ 2 + b ^ 2))` of every fiber
 of `resIgusaFrame` along `ZMod (p ^ m) →+* ZMod (p ^ n)` for `1 ≤ n ≤ m`
 (`\label{thm:oit-congruence-tower-synthesis}`). -/
@@ -593,29 +630,36 @@ variable {R Ωp Ωm : Type*} [CommRing R]
 def cotangentPairOfIgusaFrame (φ : PelIgusaFrame R Ωp Ωm a b) :
     (Ωp ≃ₗ[R] (Fin a → R)) × (Ωm ≃ₗ[R] (Fin b → R)) :=
   (φ.trivPlus.symm, φ.trivMinus.symm)
+
 /-- Definitional unfolding of `cotangentPairOfIgusaFrame`. -/
 theorem cotangentPairOfIgusaFrame_def (φ : PelIgusaFrame R Ωp Ωm a b) :
     cotangentPairOfIgusaFrame φ = (φ.trivPlus.symm, φ.trivMinus.symm) := rfl
+
 /-- First projection of `cotangentPairOfIgusaFrame φ`. -/
 @[scoped simp] theorem cotangentPairOfIgusaFrame_fst (φ : PelIgusaFrame R Ωp Ωm a b) :
     (cotangentPairOfIgusaFrame φ).1 = φ.trivPlus.symm := rfl
+
 /-- Second projection of `cotangentPairOfIgusaFrame φ`. -/
 @[scoped simp] theorem cotangentPairOfIgusaFrame_snd (φ : PelIgusaFrame R Ωp Ωm a b) :
     (cotangentPairOfIgusaFrame φ).2 = φ.trivMinus.symm := rfl
+
 /-- Inverse conversion constructing a `PelIgusaFrame` from a split cotangent coframe pair
 (`\label{def:oit-eval-katz-igusa}`). -/
 def igusaFrameOfCotangentPair
     (α : (Ωp ≃ₗ[R] (Fin a → R)) × (Ωm ≃ₗ[R] (Fin b → R))) :
     PelIgusaFrame R Ωp Ωm a b :=
   ⟨α.1.symm, α.2.symm⟩
+
 /-- `trivPlus` projection of `igusaFrameOfCotangentPair α`. -/
 @[scoped simp] theorem trivPlus_igusaFrameOfCotangentPair
     (α : (Ωp ≃ₗ[R] (Fin a → R)) × (Ωm ≃ₗ[R] (Fin b → R))) :
     (igusaFrameOfCotangentPair α).trivPlus = α.1.symm := rfl
+
 /-- `trivMinus` projection of `igusaFrameOfCotangentPair α`. -/
 @[scoped simp] theorem trivMinus_igusaFrameOfCotangentPair
     (α : (Ωp ≃ₗ[R] (Fin a → R)) × (Ωm ≃ₗ[R] (Fin b → R))) :
     (igusaFrameOfCotangentPair α).trivMinus = α.2.symm := rfl
+
 /-- Bijection between `PelIgusaFrame R Ωp Ωm a b` and split Katz cotangent coframe pairs
 (`\label{def:oit-eval-katz-igusa}`). -/
 def igusaFrameCotangentEquiv :
@@ -624,13 +668,16 @@ def igusaFrameCotangentEquiv :
   invFun := igusaFrameOfCotangentPair
   left_inv _ := PelIgusaFrame.ext rfl rfl
   right_inv _ := Prod.ext rfl rfl
+
 /-- Forward application of `igusaFrameCotangentEquiv`. -/
 @[scoped simp] theorem igusaFrameCotangentEquiv_apply (φ : PelIgusaFrame R Ωp Ωm a b) :
     igusaFrameCotangentEquiv φ = cotangentPairOfIgusaFrame φ := rfl
+
 /-- Inverse application of `igusaFrameCotangentEquiv`. -/
 @[scoped simp] theorem igusaFrameCotangentEquiv_symm_apply
     (α : (Ωp ≃ₗ[R] (Fin a → R)) × (Ωm ≃ₗ[R] (Fin b → R))) :
     igusaFrameCotangentEquiv.symm α = igusaFrameOfCotangentPair α := rfl
+
 /-- Exact action compatibility between `IgusaLevelTower.act` and `twistCotangentFrame`
 (`\label{lem:oit-frame-coframe-laws}`). -/
 theorem cotangentPairOfIgusaFrame_act (φ : PelIgusaFrame R Ωp Ωm a b) (g : PelLeviGroup R a b) :
@@ -642,6 +689,7 @@ theorem cotangentPairOfIgusaFrame_act (φ : PelIgusaFrame R Ωp Ωm a b) (g : Pe
     rfl
   · rw [cotangentPairOfIgusaFrame_snd, trivMinus_act, twistCotangentFrame_apply]
     rfl
+
 /-- Inverse action compatibility: twisting `α` by `(gp, gm)` acts on `igusaFrameOfCotangentPair α`
 by `(gp⁻¹, gm⁻¹)` (`\label{lem:oit-frame-coframe-laws}`). -/
 theorem igusaFrameOfCotangentPair_twist
@@ -653,6 +701,7 @@ theorem igusaFrameOfCotangentPair_twist
   rw [igusaFrameCotangentEquiv_apply, igusaFrameCotangentEquiv_apply,
     cotangentPairOfIgusaFrame_act, inv_inv, inv_inv]
   rfl
+
 /-- Transition dictionary relating `frameTransitionMatrix` on coframes to `(transitionLevi φ₀ φ)⁻¹`
 (`\label{lem:oit-frame-coframe-laws}`). -/
 theorem frameTransitionMatrix_cotangentPair (φ₀ φ : PelIgusaFrame R Ωp Ωm a b) :
@@ -664,6 +713,7 @@ theorem frameTransitionMatrix_cotangentPair (φ₀ φ : PelIgusaFrame R Ωp Ωm 
       (congrArg Prod.fst hact).symm).symm,
     ((twistCotangentFrame_eq_iff φ₀.trivMinus.symm φ.trivMinus.symm _).mp
       (congrArg Prod.snd hact).symm).symm⟩
+
 /-- Dual cotangent coframe pair on `(Module.Dual R LPlus, Module.Dual R LMinus)` induced by a Lie
 frame `φ : PelIgusaFrame R LPlus LMinus a b` (`\label{lem:oit-frame-coframe-laws}`). -/
 noncomputable def dualCotangentPairOfLieFrame {LPlus LMinus : Type*}
@@ -672,6 +722,7 @@ noncomputable def dualCotangentPairOfLieFrame {LPlus LMinus : Type*}
     (Module.Dual R LPlus ≃ₗ[R] (Fin a → R)) × (Module.Dual R LMinus ≃ₗ[R] (Fin b → R)) :=
   ((dualTransposeLinearEquiv φ.trivPlus).trans (Module.piEquiv (Fin a) R R).symm,
     (dualTransposeLinearEquiv φ.trivMinus).trans (Module.piEquiv (Fin b) R R).symm)
+
 /-- Matrix-transpose equivariance of `dualCotangentPairOfLieFrame` under `act φ g`
 (`\label{lem:oit-frame-coframe-laws}`). -/
 theorem dualCotangentPairOfLieFrame_act {LPlus LMinus : Type*}
@@ -711,30 +762,37 @@ Igusa frame `φ : PelIgusaFrame R Ωp Ωm a b` (`\label{def:oit-eval-katz-igusa}
 def evalKatzAtIgusaFrame (f : KatzModularRule R Ωp Ωm a b kp km A)
     (φ : PelIgusaFrame R Ωp Ωm a b) : A :=
   f (cotangentPairOfIgusaFrame φ)
+
 /-- Definitional unfolding of `evalKatzAtIgusaFrame` (`\label{def:oit-eval-katz-igusa}`). -/
 theorem evalKatzAtIgusaFrame_def (f : KatzModularRule R Ωp Ωm a b kp km A)
     (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame f φ = f (φ.trivPlus.symm, φ.trivMinus.symm) := rfl
+
 /-- Evaluating the zero Katz modular rule at `φ` gives `0`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_zero (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (0 : KatzModularRule R Ωp Ωm a b kp km A) φ = 0 := rfl
+
 /-- Additivity of `evalKatzAtIgusaFrame` in the modular rule. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_add (f₁ f₂ : KatzModularRule R Ωp Ωm a b kp km A)
     (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (f₁ + f₂) φ = evalKatzAtIgusaFrame f₁ φ + evalKatzAtIgusaFrame f₂ φ := rfl
+
 /-- Negation compatibility of `evalKatzAtIgusaFrame`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_neg (f : KatzModularRule R Ωp Ωm a b kp km A)
     (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (-f) φ = -evalKatzAtIgusaFrame f φ := rfl
+
 /-- Subtraction compatibility of `evalKatzAtIgusaFrame`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_sub (f₁ f₂ : KatzModularRule R Ωp Ωm a b kp km A)
     (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (f₁ - f₂) φ = evalKatzAtIgusaFrame f₁ φ - evalKatzAtIgusaFrame f₂ φ := rfl
+
 /-- Scalar-multiplication compatibility of `evalKatzAtIgusaFrame`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_smul {S₀ : Type*} [Monoid S₀] [DistribMulAction S₀ A]
     [SMulCommClass S₀ R A] (c : S₀) (f : KatzModularRule R Ωp Ωm a b kp km A)
     (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (c • f) φ = c • evalKatzAtIgusaFrame f φ := rfl
+
 /-- Covariant `PelLeviGroup` equivariance of `evalKatzAtIgusaFrame` under `act φ g`
 (`\label{thm:oit-igusa-katz-equiv}`). -/
 theorem evalKatzAtIgusaFrame_act (f : KatzModularRule R Ωp Ωm a b kp km A)
@@ -745,6 +803,7 @@ theorem evalKatzAtIgusaFrame_act (f : KatzModularRule R Ωp Ωm a b kp km A)
   rw [cotangentPairOfIgusaFrame_act, f.map_twist, bidegreeDetChar_inv, bidegreeDetChar_neg_weight,
     inv_inv]
   rfl
+
 /-- Transition-cocycle evaluation formula comparing `evalKatzAtIgusaFrame f φ` to `φ₀`
 (`\label{thm:oit-igusa-katz-equiv}`). -/
 theorem evalKatzAtIgusaFrame_eq_transitionLevi_smul (f : KatzModularRule R Ωp Ωm a b kp km A)
@@ -754,26 +813,31 @@ theorem evalKatzAtIgusaFrame_eq_transitionLevi_smul (f : KatzModularRule R Ωp �
         evalKatzAtIgusaFrame f φ₀ := by
   conv_lhs => rw [← act_transitionLevi φ₀ φ]
   exact evalKatzAtIgusaFrame_act f φ₀ (transitionLevi φ₀ φ)
+
 /-- Extensionality of `KatzModularRule` via `evalKatzAtIgusaFrame` across all `PelIgusaFrame`s
 (`\label{thm:oit-igusa-katz-equiv}`). -/
 theorem katzModularRule_ext_igusaFrame {f₁ f₂ : KatzModularRule R Ωp Ωm a b kp km A}
     (h : ∀ φ : PelIgusaFrame R Ωp Ωm a b, evalKatzAtIgusaFrame f₁ φ = evalKatzAtIgusaFrame f₂ φ) :
     f₁ = f₂ :=
   KatzModularRule.ext fun α ↦ h (igusaFrameOfCotangentPair α)
+
 /-- Unique `KatzModularRule` of bidegree `(kp, km)` taking value `v₀ : A` at a base
 `PelIgusaFrame` `φ₀` (`\label{def:oit-eval-katz-igusa}`). -/
 def katzRuleOfIgusaFrame (kp km : ℤ) (φ₀ : PelIgusaFrame R Ωp Ωm a b) (v₀ : A) :
     KatzModularRule R Ωp Ωm a b kp km A :=
   katzRuleOfFiber kp km φ₀.trivPlus.symm φ₀.trivMinus.symm v₀
+
 /-- Definitional unfolding of `katzRuleOfIgusaFrame`. -/
 theorem katzRuleOfIgusaFrame_def (kp km : ℤ) (φ₀ : PelIgusaFrame R Ωp Ωm a b) (v₀ : A) :
     katzRuleOfIgusaFrame kp km φ₀ v₀ =
       katzRuleOfFiber kp km φ₀.trivPlus.symm φ₀.trivMinus.symm v₀ := rfl
+
 /-- Evaluating `katzRuleOfIgusaFrame kp km φ₀ v₀` at `φ₀` recovers `v₀`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_katzRuleOfIgusaFrame_self (kp km : ℤ)
     (φ₀ : PelIgusaFrame R Ωp Ωm a b) (v₀ : A) :
     evalKatzAtIgusaFrame (katzRuleOfIgusaFrame kp km φ₀ v₀) φ₀ = v₀ :=
   katzRuleOfFiber_eval_base kp km φ₀.trivPlus.symm φ₀.trivMinus.symm v₀
+
 /-- Evaluating `katzRuleOfIgusaFrame kp km φ₀ v₀` at any frame `φ`
 (`\label{thm:oit-igusa-katz-equiv}`). -/
 theorem evalKatzAtIgusaFrame_katzRuleOfIgusaFrame (kp km : ℤ)
@@ -782,6 +846,7 @@ theorem evalKatzAtIgusaFrame_katzRuleOfIgusaFrame (kp km : ℤ)
       (bidegreeDetChar kp km (transitionLevi φ₀ φ).1 (transitionLevi φ₀ φ).2 : Rˣ) • v₀ := by
   rw [evalKatzAtIgusaFrame_eq_transitionLevi_smul _ φ₀ φ,
     evalKatzAtIgusaFrame_katzRuleOfIgusaFrame_self]
+
 /-- Covariant `R`-linear pushforward of `KatzModularRule` along any `R`-linear map `L : A →ₗ[R] B`
 (`\label{thm:oit-igusa-katz-equiv}`). -/
 def mapKatzModularRule (L : A →ₗ[R] B) :
@@ -792,6 +857,7 @@ def mapKatzModularRule (L : A →ₗ[R] B) :
     rw [f.map_twist αp αm gp gm, Units.smul_def, Units.smul_def, map_smul]⟩
   map_add' f₁ f₂ := KatzModularRule.ext fun α ↦ map_add L (f₁ α) (f₂ α)
   map_smul' r f := KatzModularRule.ext fun α ↦ map_smul L r (f α)
+
 /-- `evalKatzAtIgusaFrame` commutes with `mapKatzModularRule L`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_mapKatzModularRule (L : A →ₗ[R] B)
     (f : KatzModularRule R Ωp Ωm a b kp km A) (φ : PelIgusaFrame R Ωp Ωm a b) :
@@ -808,19 +874,23 @@ def igusaKatzEquiv (kp km : ℤ) (A : Type*) [AddCommGroup A] [Module R A]
     (φ₀ : PelIgusaFrame R Ωp Ωm a b) :
     KatzModularRule R Ωp Ωm a b kp km A ≃ₗ[R] A :=
   katzRuleEquivFiber kp km A φ₀.trivPlus.symm φ₀.trivMinus.symm
+
 /-- Definitional unfolding of `igusaKatzEquiv`. -/
 theorem igusaKatzEquiv_def (kp km : ℤ) (A : Type*) [AddCommGroup A] [Module R A]
     (φ₀ : PelIgusaFrame R Ωp Ωm a b) :
     igusaKatzEquiv kp km A φ₀ =
       katzRuleEquivFiber kp km A φ₀.trivPlus.symm φ₀.trivMinus.symm := rfl
+
 /-- Forward application of `igusaKatzEquiv` evaluates at `φ₀`. -/
 @[scoped simp] theorem igusaKatzEquiv_apply (kp km : ℤ) (A : Type*) [AddCommGroup A] [Module R A]
     (φ₀ : PelIgusaFrame R Ωp Ωm a b) (f : KatzModularRule R Ωp Ωm a b kp km A) :
     igusaKatzEquiv kp km A φ₀ f = evalKatzAtIgusaFrame f φ₀ := rfl
+
 /-- Inverse application of `igusaKatzEquiv` reconstructs `katzRuleOfIgusaFrame`. -/
 @[scoped simp] theorem igusaKatzEquiv_symm_apply (kp km : ℤ) (A : Type*)
     [AddCommGroup A] [Module R A] (φ₀ : PelIgusaFrame R Ωp Ωm a b) (v₀ : A) :
     (igusaKatzEquiv kp km A φ₀).symm v₀ = katzRuleOfIgusaFrame kp km φ₀ v₀ := rfl
+
 /-- Levi transformation law for `igusaKatzEquiv` under `act φ₀ g`
 (`\label{thm:oit-igusa-katz-equiv}`). -/
 theorem igusaKatzEquiv_act (kp km : ℤ) (A : Type*) [AddCommGroup A] [Module R A]
@@ -840,6 +910,7 @@ variable {R Ωp Ωm : Type*} [CommRing R]
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_oneRule (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (oneRule : KatzModularRule R Ωp Ωm a b 0 0 R) φ = 1 := rfl
+
 /-- Multiplicativity of `evalKatzAtIgusaFrame` on `mulRule`
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_mulRule {k₁p k₁m k₂p k₂m : ℤ}
@@ -847,31 +918,37 @@ variable {R Ωp Ωm : Type*} [CommRing R]
     (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (mulRule f₁ f₂) φ =
       evalKatzAtIgusaFrame f₁ φ * evalKatzAtIgusaFrame f₂ φ := rfl
+
 /-- Power compatibility of `evalKatzAtIgusaFrame` on `powRule`
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_powRule (m : ℕ) {kp km : ℤ}
     (f : KatzModularRule R Ωp Ωm a b kp km R) (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (powRule m f) φ = (evalKatzAtIgusaFrame f φ) ^ m := rfl
+
 /-- Weight-cast invariance of `evalKatzAtIgusaFrame` under `castWeight`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_castWeight {k₁p k₂p k₁m k₂m : ℤ}
     (hkp : k₁p = k₂p) (hkm : k₁m = k₂m) {A : Type*} [AddCommGroup A] [Module R A]
     (f : KatzModularRule R Ωp Ωm a b k₁p k₁m A) (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (castWeight hkp hkm f) φ = evalKatzAtIgusaFrame f φ := rfl
+
 /-- Multiplicative compatibility of `igusaKatzEquiv` with `mulRule`
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 theorem igusaKatzEquiv_mulRule {k₁p k₁m k₂p k₂m : ℤ} (φ₀ : PelIgusaFrame R Ωp Ωm a b)
     (f₁ : KatzModularRule R Ωp Ωm a b k₁p k₁m R) (f₂ : KatzModularRule R Ωp Ωm a b k₂p k₂m R) :
     igusaKatzEquiv (k₁p + k₂p) (k₁m + k₂m) R φ₀ (mulRule f₁ f₂) =
       igusaKatzEquiv k₁p k₁m R φ₀ f₁ * igusaKatzEquiv k₂p k₂m R φ₀ f₂ := rfl
+
 /-- Unit modular rule `1` in bidegree `(0, 0)` valued in any commutative `R`-algebra `A`
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 def oneAlgebraRule (A : Type*) [CommRing A] [Algebra R A] :
     KatzModularRule R Ωp Ωm a b 0 0 A :=
   ⟨fun _ ↦ 1, isKatzEquivariant_const_weight_zero (1 : A)⟩
+
 /-- Evaluating `oneAlgebraRule A` at any Igusa frame gives `1 : A`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_oneAlgebraRule {A : Type*} [CommRing A] [Algebra R A]
     (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (oneAlgebraRule (Ωp := Ωp) (Ωm := Ωm) (a := a) (b := b) A) φ = 1 := rfl
+
 /-- Graded multiplication of `A`-valued Katz modular rules for any commutative `R`-algebra `A`
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 def mulAlgebraRule {A : Type*} [CommRing A] [Algebra R A] {k₁p k₁m k₂p k₂m : ℤ}
@@ -886,12 +963,14 @@ def mulAlgebraRule {A : Type*} [CommRing A] [Algebra R A] {k₁p k₁m k₂p k�
     rw [f₁.map_twist, f₂.map_twist, neg_add k₁p k₂p, neg_add k₁m k₂m, bidegreeDetChar_add_weight]
     simp only [Units.smul_def, Units.val_mul, Algebra.smul_def, map_mul]
     ring
+
 /-- Evaluating `mulAlgebraRule f₁ f₂` at `φ` multiplies `evalKatzAtIgusaFrame` values in `A`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_mulAlgebraRule {A : Type*} [CommRing A] [Algebra R A]
     {k₁p k₁m k₂p k₂m : ℤ} (f₁ : KatzModularRule R Ωp Ωm a b k₁p k₁m A)
     (f₂ : KatzModularRule R Ωp Ωm a b k₂p k₂m A) (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (mulAlgebraRule f₁ f₂) φ =
       evalKatzAtIgusaFrame f₁ φ * evalKatzAtIgusaFrame f₂ φ := rfl
+
 /-- Natural-number power of an `A`-valued Katz modular rule in any commutative `R`-algebra `A`
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 def powAlgebraRule {A : Type*} [CommRing A] [Algebra R A] (m : ℕ) {kp km : ℤ}
@@ -906,11 +985,13 @@ def powAlgebraRule {A : Type*} [CommRing A] [Algebra R A] (m : ℕ) {kp km : ℤ
     have hm : -(m • km) = (m : ℤ) * (-km) := by simp
     rw [hp, hm, bidegreeDetChar_zsmul_weight, zpow_natCast]
     simp only [Units.smul_def, Units.val_pow_eq_pow_val, Algebra.smul_def, map_pow, mul_pow]
+
 /-- Evaluating `powAlgebraRule m f` at `φ` computes `(evalKatzAtIgusaFrame f φ) ^ m` in `A`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_powAlgebraRule {A : Type*} [CommRing A] [Algebra R A]
     (m : ℕ) {kp km : ℤ} (f : KatzModularRule R Ωp Ωm a b kp km A)
     (φ : PelIgusaFrame R Ωp Ωm a b) :
     evalKatzAtIgusaFrame (powAlgebraRule m f) φ = (evalKatzAtIgusaFrame f φ) ^ m := rfl
+
 /-- Base change of scalar Katz modular rules parameterized directly by `PelIgusaFrame` base frames
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 def baseChangeIgusaRule {S ΩSp ΩSm : Type*} [CommRing S]
@@ -920,6 +1001,7 @@ def baseChangeIgusaRule {S ΩSp ΩSm : Type*} [CommRing S]
     (f : KatzModularRule R Ωp Ωm a b kp km R) :
     KatzModularRule S ΩSp ΩSm a b kp km S :=
   baseChangeRule π φ₀.trivPlus.symm φ₀.trivMinus.symm ψ₀.trivPlus.symm ψ₀.trivMinus.symm f
+
 /-- Evaluating `baseChangeIgusaRule π φ₀ ψ₀ f` at `ψ₀` applies `π` to the `φ₀`-evaluation. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_baseChangeIgusaRule_base {S ΩSp ΩSm : Type*}
     [CommRing S] [AddCommGroup ΩSp] [Module S ΩSp] [AddCommGroup ΩSm] [Module S ΩSm]
@@ -929,6 +1011,7 @@ def baseChangeIgusaRule {S ΩSp ΩSm : Type*} [CommRing S]
     evalKatzAtIgusaFrame (baseChangeIgusaRule π φ₀ ψ₀ f) ψ₀ = π (evalKatzAtIgusaFrame f φ₀) :=
   katzRuleEquivFiber_baseChangeRule π
     φ₀.trivPlus.symm φ₀.trivMinus.symm ψ₀.trivPlus.symm ψ₀.trivMinus.symm f
+
 /-- Equivariant compatibility of `baseChangeIgusaRule` and `resIgusaFrame` across every standard
 Igusa frame `φ` (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 theorem evalKatzAtIgusaFrame_baseChange_resIgusaFrame {R_high R_low : Type*}
@@ -946,6 +1029,7 @@ theorem evalKatzAtIgusaFrame_baseChange_resIgusaFrame {R_high R_low : Type*}
       π (bidegreeDetChar kp km g.1 g.2 : R_high) :=
     (congrArg Units.val (unitsMap_bidegreeDetChar π kp km g.1 g.2)).symm
   rw [Units.smul_def, Units.smul_def, smul_eq_mul, smul_eq_mul, map_mul, hchar]
+
 /-- Projective-tower evaluation compatibility between `zmodTowerReduceRule` and `resIgusaFrame`
 across `ZMod (p ^ m) →+* ZMod (p ^ n)` (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 theorem evalKatzAtIgusaFrame_zmodTowerReduceRule_resIgusaFrame (p : ℕ) {n m : ℕ} (hnm : n ≤ m)
@@ -958,10 +1042,12 @@ theorem evalKatzAtIgusaFrame_zmodTowerReduceRule_resIgusaFrame (p : ℕ) {n m : 
       ZMod.castHom (pow_dvd_pow p hnm) (ZMod (p ^ n)) (evalKatzAtIgusaFrame f φ) :=
   evalKatzAtIgusaFrame_baseChange_resIgusaFrame
     (ZMod.castHom (pow_dvd_pow p hnm) (ZMod (p ^ n))) f φ
+
 /-- Top exterior Hodge determinant generator on `Ωp` attached to a `PelIgusaFrame`
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 def igusaPosHodgeDetGenerator (φ : PelIgusaFrame R Ωp Ωm a b) : Ωp [⋀^Fin a]→ₗ[R] R :=
   hodgeDetGenerator φ.trivPlus.symm
+
 /-- Contragredient determinant scaling of `igusaPosHodgeDetGenerator` under `act φ g`
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
 theorem igusaPosHodgeDetGenerator_act (φ : PelIgusaFrame R Ωp Ωm a b) (g : PelLeviGroup R a b) :
@@ -970,6 +1056,7 @@ theorem igusaPosHodgeDetGenerator_act (φ : PelIgusaFrame R Ωp Ωm a b) (g : Pe
   change hodgeDetGenerator (cotangentPairOfIgusaFrame (act φ g)).1 = _
   rw [cotangentPairOfIgusaFrame_act, hodgeDetGenerator_twist_eq_det_smul, ← map_inv, Units.smul_def]
   rfl
+
 /-- Frame-independent Hodge determinant bridge: `katzRuleWeightOnePosEquivHodgeDet` equals
 `evalKatzAtIgusaFrame f φ • igusaPosHodgeDetGenerator φ` at every `PelIgusaFrame` `φ`
 (`\label{thm:oit-graded-algebra-and-tower-bridge}`). -/
@@ -996,6 +1083,7 @@ def hassePosKatzRule {R₁ Ωp Ωm : Type*} [CommRing R₁]
     (φ₀ : PelIgusaFrame R₁ Ωp Ωm a b) (A_V : Matrix (Fin a) (Fin a) R₁) :
     KatzModularRule R₁ Ωp Ωm a b ((p - 1 : ℕ) : ℤ) 0 R₁ :=
   katzRuleOfIgusaFrame ((p - 1 : ℕ) : ℤ) 0 φ₀ (hasseDet A_V)
+
 /-- Evaluating `hassePosKatzRule p φ₀ A_V` at any Igusa frame `φ` computes the Hasse determinant of
 the Verschiebung-twisted matrix `verschiebungBasisChange p (transitionLevi φ₀ φ).1 A_V`
 (`\label{thm:oit-charp-hasse-igusa}`). -/
@@ -1008,6 +1096,7 @@ theorem evalKatzAtIgusaFrame_hassePosKatzRule {R₁ Ωp Ωm : Type*} [CommRing R
   change evalKatzAtIgusaFrame (katzRuleOfIgusaFrame ((p - 1 : ℕ) : ℤ) 0 φ₀ (hasseDet A_V)) φ = _
   rw [evalKatzAtIgusaFrame_katzRuleOfIgusaFrame, bidegreeDetChar_def, zpow_zero, mul_one,
     zpow_natCast, hasseDet_verschiebungBasisChange, Units.smul_def, smul_eq_mul]
+
 /-- Characteristic-`p` full split PEL Hasse modular rule of parallel bidegree `(p - 1, p - 1)`
 attached to `(Apos, Aneg)` in base frame `φ₀` (`\label{def:oit-hasse-katz-rules}`). -/
 def hasseSplitKatzRule {R₁ Ωp Ωm : Type*} [CommRing R₁]
@@ -1018,6 +1107,7 @@ def hasseSplitKatzRule {R₁ Ωp Ωm : Type*} [CommRing R₁]
     KatzModularRule R₁ Ωp Ωm a b ((p - 1 : ℕ) : ℤ) ((p - 1 : ℕ) : ℤ) R₁ :=
   katzRuleOfIgusaFrame ((p - 1 : ℕ) : ℤ) ((p - 1 : ℕ) : ℤ) φ₀
     (hasseDet (splitPelMatrix Apos Aneg))
+
 /-- Evaluating `hasseSplitKatzRule p φ₀ Apos Aneg` at any frame `φ` matches `hasseDet` of the
 `blockDiagUnit`-twisted split PEL Verschiebung matrix (`\label{thm:oit-charp-hasse-igusa}`). -/
 theorem evalKatzAtIgusaFrame_hasseSplitKatzRule {R₁ Ωp Ωm : Type*} [CommRing R₁]
@@ -1034,6 +1124,7 @@ theorem evalKatzAtIgusaFrame_hasseSplitKatzRule {R₁ Ωp Ωm : Type*} [CommRing
     hasseDet_splitPelMatrix, hasseDet_verschiebungBasisChange_splitPelMatrix, Units.smul_def,
     smul_eq_mul, Units.val_mul, Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val]
   rfl
+
 /-- Over `ZMod p`, any Verschiebung matrix `A_V` admitting an Igusa trivialization
 `verschiebungBasisChange p g A_V = 1` is ordinary and its `hassePosKatzRule` evaluates identically
 to `1` on every `ZMod p`-rational Igusa frame (`\label{thm:oit-charp-hasse-igusa}`). -/
@@ -1056,6 +1147,7 @@ theorem hassePosKatzRule_zmod_p_eq_one_of_igusaTriv (p : ℕ) [Fact p.Prime] {a 
   refine ⟨hord, fun φ ↦ ?_⟩
   rw [evalKatzAtIgusaFrame_hassePosKatzRule, hasseDet_verschiebungBasisChange_det_pow, hferm,
     hdet, mul_one]
+
 /-- Lifting mod-`p` ordinary Verschiebung/Frobenius blocks across a nilpotent `(p)`-kernel to a
 unique mod-`p^n` Barsotti–Tate `OrdinarySlopeSplitting`
 (`\label{thm:oit-hasse-ordinary-splitting-bridge}`). -/
@@ -1085,6 +1177,7 @@ theorem ordinarySlopeSplittingOfModPHasseUnits {Rₙ R₁ : Type*} [CommRing R�
     (IgusaLevelTower.matrixUnitLinearEquiv uConn) rfl).prod
     (OrdinarySlopeSplitting.ofEtaleEquiv hpn (unitConnIsBarsottiTatePair p uEt).symm
       (IgusaLevelTower.matrixUnitLinearEquiv uEt) rfl)
+
 /-- Converse criterion: if `(F, Matrix.mulVecLin A_V)` on `Fin a → R` admits a purely connected
 `OrdinarySlopeSplitting` (`S.etaleProj = 0`), then `IsOrdinaryVerschiebung A_V` holds
 (`\label{thm:oit-hasse-ordinary-splitting-bridge}`). -/
@@ -1099,6 +1192,7 @@ theorem isOrdinaryVerschiebung_of_connectedSlopeSplitting {R : Type*} [CommRing 
     rwa [he0, sub_zero, LinearMap.comp_id, LinearMap.comp_apply, LinearMap.id_apply] at hL
   · have hR := LinearMap.congr_fun S.V_comp_connectedVInv x
     rwa [he0, sub_zero, LinearMap.comp_apply, LinearMap.id_apply] at hR
+
 /-- Canonical level-`n` Hasse power lift `h ^ (p ^ (n - 1))` of a weight-`(p - 1, 0)` Katz modular
 rule, landing in Euler–Fermat–Hasse bidegree `(p ^ (n - 1) • (p - 1), 0)`
 (`\label{def:oit-hasse-katz-rules}`). -/
@@ -1107,6 +1201,7 @@ def canonicalHasseLiftKatzRule {Rₙ Ωp Ωm : Type*} [CommRing Rₙ]
     {a b : ℕ} (p n : ℕ) (h : KatzModularRule Rₙ Ωp Ωm a b ((p - 1 : ℕ) : ℤ) 0 Rₙ) :
     KatzModularRule Rₙ Ωp Ωm a b ((p ^ (n - 1)) • ((p - 1 : ℕ) : ℤ)) 0 Rₙ :=
   castWeight rfl (smul_zero (p ^ (n - 1))) (powRule (p ^ (n - 1)) h)
+
 /-- Evaluating `canonicalHasseLiftKatzRule p n h` at `φ` computes `canonicalHasseLiftPow p n`. -/
 @[scoped simp] theorem evalKatzAtIgusaFrame_canonicalHasseLiftKatzRule {Rₙ Ωp Ωm : Type*}
     [CommRing Rₙ] [AddCommGroup Ωp] [Module Rₙ Ωp] [AddCommGroup Ωm] [Module Rₙ Ωm]
@@ -1114,6 +1209,7 @@ def canonicalHasseLiftKatzRule {Rₙ Ωp Ωm : Type*} [CommRing Rₙ]
     (φ : PelIgusaFrame Rₙ Ωp Ωm a b) :
     evalKatzAtIgusaFrame (canonicalHasseLiftKatzRule p n h) φ =
       canonicalHasseLiftPow p n (evalKatzAtIgusaFrame h φ) := rfl
+
 /-- Rule-level mod-`p^n` Hasse lift uniqueness: over any `Rₙ` with `(p : Rₙ) ^ n = 0` (`1 ≤ n`),
 any two weight-`(p - 1, 0)` Katz rules congruent modulo `p` at a single base frame `φ₀` have
 identical `p ^ (n - 1)`-th power rules on ALL Igusa frames
@@ -1129,6 +1225,7 @@ theorem canonicalHasseLiftKatzRule_congruent_unique {Rₙ Ωp Ωm : Type*} [Comm
   rw [igusaKatzEquiv_apply, igusaKatzEquiv_apply, evalKatzAtIgusaFrame_canonicalHasseLiftKatzRule,
     evalKatzAtIgusaFrame_canonicalHasseLiftKatzRule]
   exact canonicalHasseLiftPow_eq_of_sub_mem_span_of_pow_eq_zero hn hpn hh
+
 /-- Euler–Fermat exponentiation law `u ^ (p ^ (n - 1) * (p - 1)) = 1` in `(ZMod (p ^ n))ˣ` deduced
 from Fermat's little theorem and `canonicalHasseLiftPow_eq_one_of_sub_one_mem_span`
 (`\label{thm:oit-canonical-hasse-lift-katz-rule}`). -/
@@ -1155,6 +1252,7 @@ theorem zmod_pow_units_euler_fermat (p : ℕ) [Fact p.Prime] {n : ℕ} (hn : 1 �
     (prime_pow_eq_zero_zmod p n) hspan
   rw [canonicalHasseLiftPow_def, ← pow_mul, mul_comm (p - 1)] at hpow
   exact Units.ext ((Units.val_pow_eq_pow_val u _).trans hpow)
+
 /-- Global Igusa trivialization modulo `p^n`: over `ZMod (p ^ n)` (`1 ≤ n`), any weight-`(p - 1, 0)`
 Katz rule `h` satisfying `evalKatzAtIgusaFrame h φ₀ ≡ 1 (mod p)` has canonical `p ^ (n - 1)`-th
 power identically equal to `1` at EVERY Igusa frame `φ`
@@ -1214,6 +1312,7 @@ theorem sig21IntegralSynthesis :
   · change stdKatzRuleInt44 (cotangentPairOfIgusaFrame _) = 1
     rw [cotangentPairOfIgusaFrame_act, hinv, inv_one, twistCotangentFrame_one]
     exact hk.2.2.2.2
+
 /-- End-to-end signature `(2, 1)` synthesis over `ZMod 25` and `ZMod 5`: ordinary slope splitting,
 polarization isotropy, congruence kernel order `3125`, weights `(3, 2)` and `(4, 4)` modular
 evaluations, and mod-`25` canonical Hasse `5`-th power normalization
@@ -1246,6 +1345,7 @@ theorem sig21ZMod25Synthesis :
   · change stdKatzRuleZMod25Weight44 (cotangentPairOfIgusaFrame _) = 16
     rw [cotangentPairOfIgusaFrame_act, inv_inv, inv_inv]
     exact hk25.2.2.2.2
+
 /-- End-to-end signature `(2, 1)` synthesis over `ZMod 9`: ordinary slope splitting, genuine
 level-`2` torsion, rank exchange, congruence kernel order `243`, and evaluations `(7, 4)` at
 `witnessFrameZMod9` in weights `(3, 2)` and `(4, 4)` (`\label{thm:oit-sig21-end-to-end}`). -/
@@ -1276,6 +1376,7 @@ theorem sig21ZMod9Synthesis :
       (((pelDetChar (ZMod 9) 2 1 witnessLeviZMod9).2 ^ (4 : ℕ) : (ZMod 9)ˣ) : ZMod 9) = 4
     rw [Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val, hd1, hd2]
     decide
+
 /-- Synthesized supersingular obstruction for all `p ≥ 2`: rank-`2` supersingular Barsotti–Tate
 operators over `ZMod p` and `ZMod (p ^ 2)` admit no `OrdinarySlopeSplitting` AND fail
 `IsOrdinaryVerschiebung` (`\label{thm:oit-sharpness-obstructions}`). -/
@@ -1323,6 +1424,7 @@ theorem supersingularObstructionModPAndPSq {p : ℕ} (hp : 2 ≤ p) :
       exact zmod_p_pow_eq_zero p 2
     rw [hp0] at hu2
     exact h1_psq (by rw [← u.mul_inv, hu2, zero_mul])
+
 /-- Non-nilpotent kernel lifting failure in signature `(2, 1)` along `ℤ →+* ZMod 5`: neither
 `pelLeviMap` nor `resIgusaFrame` is surjective (`\label{thm:oit-sharpness-obstructions}`). -/
 theorem nonNilpotentIgusaTowerObstructionSig21 :
@@ -1342,6 +1444,7 @@ theorem nonNilpotentIgusaTowerObstructionSig21 :
   have heq := act_injective (stdPelIgusaFrame (ZMod 5) 2 1) hφ
   exact not_exists_lift_twoUnitMatZMod5
     ⟨(transitionLevi (stdPelIgusaFrame ℤ 2 1) φ).2, congrArg Prod.snd heq⟩
+
 /-- Mod-`25` Fermat weight `(4, 0)` obstruction versus canonical `5`-th power recovery in signature
 `(2, 1)`: constant `1` fails weight-`(4, 0)` Katz equivariance (`2⁻⁴ = 11 ≠ 1`), and congruent
 lifts `h₁ ≠ h₂` (`1 ≠ 6`) disagree in weight `(4, 0)` yet become identically `1` on all Igusa

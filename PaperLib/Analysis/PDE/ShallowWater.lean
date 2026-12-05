@@ -59,17 +59,23 @@ section States
 
 /-- Water depth $h = W_0$ of a shallow-water state $W \in \mathbb{R}^2$. -/
 def depth (W : Fin 2 → ℝ) : ℝ := W 0
+
 /-- Discharge $q = U_1$ of a conservative shallow-water state $U = (h, q) \in \mathbb{R}^2$. -/
 def discharge (U : Fin 2 → ℝ) : ℝ := U 1
+
 /-- Fluid velocity $u = V_1$ of a primitive shallow-water state $V = (h, u) \in \mathbb{R}^2$. -/
 def velocity (V : Fin 2 → ℝ) : ℝ := V 1
+
 /-- Fluid velocity $u = U_1 / U_0$ extracted from a conservative state $U = (h, q)$. -/
 def consVelocity (U : Fin 2 → ℝ) : ℝ := U 1 / U 0
+
 /-- Free-surface elevation $w = W_0 + Z$ above bottom elevation $Z \in \mathbb{R}$. -/
 def surfaceElevation (Z : ℝ) (W : Fin 2 → ℝ) : ℝ := W 0 + Z
+
 /-- Transformation $\Phi(h, u) = (h, h u)$ from primitive to conservative variables on
 $\mathbb{R}^2$. -/
 def primToCons (V : Fin 2 → ℝ) : Fin 2 → ℝ := ![V 0, V 0 * V 1]
+
 /-- Transformation $\Psi(h, q) = (h, q / h)$ from conservative to primitive variables on
 $\mathbb{R}^2$. -/
 def consToPrim (U : Fin 2 → ℝ) : Fin 2 → ℝ := ![U 0, U 1 / U 0]
@@ -78,23 +84,38 @@ section
 variable (Z : ℝ) (W U V : Fin 2 → ℝ)
 
 theorem depth_def : depth W = W 0 := rfl
+
 theorem discharge_def : discharge U = U 1 := rfl
+
 theorem velocity_def : velocity V = V 1 := rfl
+
 theorem consVelocity_def : consVelocity U = U 1 / U 0 := rfl
+
 theorem surfaceElevation_def : surfaceElevation Z W = W 0 + Z := rfl
+
 theorem primToCons_def : primToCons V = ![V 0, V 0 * V 1] := rfl
+
 theorem consToPrim_def : consToPrim U = ![U 0, U 1 / U 0] := rfl
 
 @[simp, grind =] theorem primToCons_zero : primToCons V 0 = V 0 := rfl
+
 @[simp, grind =] theorem primToCons_one : primToCons V 1 = V 0 * V 1 := rfl
+
 @[simp, grind =] theorem consToPrim_zero : consToPrim U 0 = U 0 := rfl
+
 @[simp, grind =] theorem consToPrim_one : consToPrim U 1 = U 1 / U 0 := rfl
+
 @[simp, grind =] theorem depth_primToCons : depth (primToCons V) = V 0 := rfl
+
 @[simp, grind =] theorem depth_consToPrim : depth (consToPrim U) = U 0 := rfl
+
 @[simp, grind =] theorem discharge_primToCons : discharge (primToCons V) = V 0 * V 1 := rfl
+
 @[simp, grind =] theorem velocity_consToPrim : velocity (consToPrim U) = U 1 / U 0 := rfl
+
 @[simp, grind =] theorem surfaceElevation_primToCons :
     surfaceElevation Z (primToCons V) = V 0 + Z := rfl
+
 @[simp, grind =] theorem surfaceElevation_consToPrim :
     surfaceElevation Z (consToPrim U) = U 0 + Z := rfl
 end
@@ -146,20 +167,29 @@ section
 variable (g n Z Zx Q q h : ℝ) (U V : Fin 2 → ℝ)
 
 theorem swFlux_def : swFlux g U = ![U 1, U 1 ^ 2 / U 0 + g / 2 * U 0 ^ 2] := rfl
+
 theorem swTopographySource_def : swTopographySource g Zx h = ![0, -g * h * Zx] := rfl
+
 theorem swManningSource_def :
     swManningSource g n q h = -(g * n ^ 2 / h ^ ((7 : ℝ) / 3)) * |q| * q := rfl
+
 theorem equilibriumTotalHead_def :
     equilibriumTotalHead g Z Q V = V 1 ^ 2 / 2 + g * (V 0 + Z) + Q := rfl
+
 theorem equilibriumVars_def :
     equilibriumVars g Z Q V = ![V 0 * V 1, equilibriumTotalHead g Z Q V] := rfl
 
 @[simp, grind =] theorem swFlux_zero : swFlux g U 0 = U 1 := rfl
+
 @[simp, grind =] theorem swFlux_one : swFlux g U 1 = U 1 ^ 2 / U 0 + g / 2 * U 0 ^ 2 := rfl
+
 @[simp, grind =] theorem swTopographySource_zero : swTopographySource g Zx h 0 = 0 := rfl
+
 @[simp, grind =] theorem swTopographySource_one :
     swTopographySource g Zx h 1 = -g * h * Zx := rfl
+
 @[simp, grind =] theorem equilibriumVars_zero : equilibriumVars g Z Q V 0 = V 0 * V 1 := rfl
+
 @[simp, grind =] theorem equilibriumVars_one :
     equilibriumVars g Z Q V 1 = equilibriumTotalHead g Z Q V := rfl
 
@@ -264,60 +294,98 @@ def froudeNumber (g : ℝ) (V : Fin 2 → ℝ) : ℝ := |V 1| / waveSpeed g (V 0
 section
 variable (g h : ℝ) (V : Fin 2 → ℝ)
 theorem waveSpeed_def : waveSpeed g h = Real.sqrt (g * h) := rfl
+
 /-- Nonnegativity of the gravity wave speed `waveSpeed g h` for all $g, h \in \mathbb{R}$. -/
 theorem waveSpeed_nonneg : 0 ≤ waveSpeed g h := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem waveSpeed_zero_right : waveSpeed g 0 = 0 := by simp [waveSpeed_def]
+
 @[simp, grind =] theorem waveSpeed_zero_left : waveSpeed 0 h = 0 := by simp [waveSpeed_def]
+
 theorem swEigenvalues_def :
     swEigenvalues g V = ![V 1 - waveSpeed g (V 0), V 1 + waveSpeed g (V 0)] := rfl
+
 @[simp, grind =] theorem swEigenvalues_zero :
     swEigenvalues g V 0 = V 1 - waveSpeed g (V 0) := rfl
+
 @[simp, grind =] theorem swEigenvalues_one :
     swEigenvalues g V 1 = V 1 + waveSpeed g (V 0) := rfl
+
 theorem swFluxJacobian_def :
     swFluxJacobian g V = Matrix.of ![![0, 1], ![g * V 0 - V 1 ^ 2, 2 * V 1]] := rfl
+
 @[simp, grind =] theorem swFluxJacobian_zero_zero : swFluxJacobian g V 0 0 = 0 := rfl
+
 @[simp, grind =] theorem swFluxJacobian_zero_one : swFluxJacobian g V 0 1 = 1 := rfl
+
 @[simp, grind =] theorem swFluxJacobian_one_zero :
     swFluxJacobian g V 1 0 = g * V 0 - V 1 ^ 2 := rfl
+
 @[simp, grind =] theorem swFluxJacobian_one_one : swFluxJacobian g V 1 1 = 2 * V 1 := rfl
+
 theorem swPrimJacobian_def :
     swPrimJacobian g V = Matrix.of ![![V 1, V 0], ![g, V 1]] := rfl
+
 @[simp, grind =] theorem swPrimJacobian_zero_zero : swPrimJacobian g V 0 0 = V 1 := rfl
+
 @[simp, grind =] theorem swPrimJacobian_zero_one : swPrimJacobian g V 0 1 = V 0 := rfl
+
 @[simp, grind =] theorem swPrimJacobian_one_zero : swPrimJacobian g V 1 0 = g := rfl
+
 @[simp, grind =] theorem swPrimJacobian_one_one : swPrimJacobian g V 1 1 = V 1 := rfl
+
 theorem primToConsJacobian_def :
     primToConsJacobian V = Matrix.of ![![1, 0], ![V 1, V 0]] := rfl
+
 @[simp, grind =] theorem primToConsJacobian_zero_zero : primToConsJacobian V 0 0 = 1 := rfl
+
 @[simp, grind =] theorem primToConsJacobian_zero_one : primToConsJacobian V 0 1 = 0 := rfl
+
 @[simp, grind =] theorem primToConsJacobian_one_zero : primToConsJacobian V 1 0 = V 1 := rfl
+
 @[simp, grind =] theorem primToConsJacobian_one_one : primToConsJacobian V 1 1 = V 0 := rfl
+
 theorem consToPrimJacobian_def :
     consToPrimJacobian V = Matrix.of ![![1, 0], ![-V 1 / V 0, 1 / V 0]] := rfl
+
 @[simp, grind =] theorem consToPrimJacobian_zero_zero : consToPrimJacobian V 0 0 = 1 := rfl
+
 @[simp, grind =] theorem consToPrimJacobian_zero_one : consToPrimJacobian V 0 1 = 0 := rfl
+
 @[simp, grind =] theorem consToPrimJacobian_one_zero :
     consToPrimJacobian V 1 0 = -V 1 / V 0 := rfl
+
 @[simp, grind =] theorem consToPrimJacobian_one_one : consToPrimJacobian V 1 1 = 1 / V 0 := rfl
+
 theorem swEigenvectors_def :
     swEigenvectors g V = Matrix.of ![![-Real.sqrt (V 0 / g), Real.sqrt (V 0 / g)], ![1, 1]] := rfl
+
 @[simp, grind =] theorem swEigenvectors_zero_zero :
     swEigenvectors g V 0 0 = -Real.sqrt (V 0 / g) := rfl
+
 @[simp, grind =] theorem swEigenvectors_zero_one :
     swEigenvectors g V 0 1 = Real.sqrt (V 0 / g) := rfl
+
 @[simp, grind =] theorem swEigenvectors_one_zero : swEigenvectors g V 1 0 = 1 := rfl
+
 @[simp, grind =] theorem swEigenvectors_one_one : swEigenvectors g V 1 1 = 1 := rfl
+
 theorem swEigenvectorsInv_def :
     swEigenvectorsInv g V =
       Matrix.of ![![-Real.sqrt (g / V 0) / 2, 1 / 2], ![Real.sqrt (g / V 0) / 2, 1 / 2]] := rfl
+
 @[simp, grind =] theorem swEigenvectorsInv_zero_zero :
     swEigenvectorsInv g V 0 0 = -Real.sqrt (g / V 0) / 2 := rfl
+
 @[simp, grind =] theorem swEigenvectorsInv_zero_one : swEigenvectorsInv g V 0 1 = 1 / 2 := rfl
+
 @[simp, grind =] theorem swEigenvectorsInv_one_zero :
     swEigenvectorsInv g V 1 0 = Real.sqrt (g / V 0) / 2 := rfl
+
 @[simp, grind =] theorem swEigenvectorsInv_one_one : swEigenvectorsInv g V 1 1 = 1 / 2 := rfl
+
 theorem froudeNumber_def : froudeNumber g V = |V 1| / waveSpeed g (V 0) := rfl
+
 /-- Nonnegativity of `froudeNumber g V` for all $g \in \mathbb{R}$ and $V \in \mathbb{R}^2$. -/
 theorem froudeNumber_nonneg : 0 ≤ froudeNumber g V :=
   div_nonneg (abs_nonneg _) (waveSpeed_nonneg g (V 0))

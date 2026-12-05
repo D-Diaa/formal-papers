@@ -55,10 +55,13 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 `Y : ClosedSubmodule ℝ X` and `C : Set X` (`0` when `C = ∅`). -/
 noncomputable def sliceGap (Y : ClosedSubmodule ℝ X) (C : Set X) : ℝ :=
   sInf ((fun x : X ↦ Metric.infDist x (Y : Set X)) '' C)
+
 theorem sliceGap_def (Y : ClosedSubmodule ℝ X) (C : Set X) :
     sliceGap Y C = sInf ((fun x : X ↦ Metric.infDist x (Y : Set X)) '' C) := rfl
+
 @[simp, grind =] theorem sliceGap_empty (Y : ClosedSubmodule ℝ X) : sliceGap Y ∅ = 0 := by
   simp [sliceGap]
+
 @[simp, grind =] theorem sliceGap_singleton (Y : ClosedSubmodule ℝ X) (x : X) :
     sliceGap Y {x} = Metric.infDist x (Y : Set X) := by simp [sliceGap]
 
@@ -95,8 +98,10 @@ private lemma sliceGap_anti {Y : ClosedSubmodule ℝ X} {C₁ C₂ : Set X}
 /-- Closed-ball slice `{x : X | ‖x‖ ≤ r ∧ a ≤ f x}` associated to `r : ℝ`, `f : StrongDual ℝ X`,
 and `a : ℝ`. -/
 def ballSlice (r : ℝ) (f : StrongDual ℝ X) (a : ℝ) : Set X := {x : X | ‖x‖ ≤ r ∧ a ≤ f x}
+
 theorem ballSlice_def (r : ℝ) (f : StrongDual ℝ X) (a : ℝ) :
     ballSlice r f a = {x : X | ‖x‖ ≤ r ∧ a ≤ f x} := rfl
+
 @[simp, grind =] theorem mem_ballSlice_iff {r : ℝ} {f : StrongDual ℝ X} {a : ℝ} {x : X} :
     x ∈ ballSlice r f a ↔ ‖x‖ ≤ r ∧ a ≤ f x := Iff.rfl
 
@@ -104,9 +109,11 @@ theorem ballSlice_def (r : ℝ) (f : StrongDual ℝ X) (a : ℝ) :
 for some `0 < r`, `f : StrongDual ℝ X`, and `a : ℝ`. -/
 def IsBallSlice (S : Set X) : Prop :=
   S.Nonempty ∧ ∃ (r : ℝ) (f : StrongDual ℝ X) (a : ℝ), 0 < r ∧ S = ballSlice r f a
+
 theorem isBallSlice_def (S : Set X) :
     IsBallSlice S =
       (S.Nonempty ∧ ∃ (r : ℝ) (f : StrongDual ℝ X) (a : ℝ), 0 < r ∧ S = ballSlice r f a) := rfl
+
 @[simp, grind =] theorem isBallSlice_iff {S : Set X} :
     IsBallSlice S ↔
       S.Nonempty ∧ ∃ (r : ℝ) (f : StrongDual ℝ X) (a : ℝ), 0 < r ∧ S = ballSlice r f a := Iff.rfl

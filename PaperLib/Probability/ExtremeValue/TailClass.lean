@@ -59,31 +59,40 @@ section TailRelations
 
 /-- A function `F : ℝ → ℝ` has an infinite right endpoint if `F x < 1` for every `x : ℝ`. -/
 def HasInfiniteRightEndpoint (F : ℝ → ℝ) : Prop := ∀ x : ℝ, F x < 1
+
 @[simp, grind =] theorem hasInfiniteRightEndpoint_iff {F : ℝ → ℝ} :
     HasInfiniteRightEndpoint F ↔ ∀ x : ℝ, F x < 1 := Iff.rfl
+
 /-- If `F` has an infinite right endpoint, then `1 - F x > 0` for every `x : ℝ`. -/
 theorem HasInfiniteRightEndpoint.one_sub_pos {F : ℝ → ℝ} (hF : HasInfiniteRightEndpoint F)
     (x : ℝ) : 0 < 1 - F x := sub_pos.mpr (hF x)
+
 /-- For any measure `μ` on `ℝ`, `HasInfiniteRightEndpoint (cdf μ)` holds iff `rightEndpoint μ = ⊤`.
 -/
 theorem hasInfiniteRightEndpoint_cdf_iff_rightEndpoint_eq_top (μ : Measure ℝ) :
     HasInfiniteRightEndpoint (cdf μ) ↔ rightEndpoint μ = ⊤ := (rightEndpoint_eq_top_iff μ).symm
+
 /-- Every positive-rate exponential law has an infinite right endpoint. -/
 theorem hasInfiniteRightEndpoint_cdf_expMeasure {r : ℝ} (hr : 0 < r) :
     HasInfiniteRightEndpoint (cdf (expMeasure r)) := cdf_expMeasure_lt_one hr
+
 /-- Every non-degenerate Gaussian law has an infinite right endpoint. -/
 theorem hasInfiniteRightEndpoint_cdf_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     HasInfiniteRightEndpoint (cdf (gaussianReal m v)) := cdf_gaussianReal_lt_one m hv
+
 /-- Every valid Weibull law has an infinite right endpoint. -/
 theorem hasInfiniteRightEndpoint_cdf_weibullMeasure {k lam : ℝ} (hk : 0 < k) (hlam : 0 < lam) :
     HasInfiniteRightEndpoint (cdf (weibullMeasure k lam)) := cdf_weibullMeasure_lt_one hk hlam
+
 /-- Every positive-variance log-normal law has an infinite right endpoint. -/
 theorem hasInfiniteRightEndpoint_cdf_logNormalMeasure (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     HasInfiniteRightEndpoint (cdf (logNormalMeasure m v)) := cdf_logNormalMeasure_lt_one m hv
+
 /-- Every valid Pareto law has an infinite right endpoint. -/
 theorem hasInfiniteRightEndpoint_cdf_paretoMeasure {x₀ α : ℝ} (hx₀ : 0 < x₀) (hα : 0 < α) :
     HasInfiniteRightEndpoint (cdf (paretoMeasure x₀ α)) :=
   (hasInfiniteRightEndpoint_cdf_iff_rightEndpoint_eq_top _).mpr (rightEndpoint_paretoMeasure hx₀ hα)
+
 /-- Every non-degenerate Cauchy law has an infinite right endpoint. -/
 theorem hasInfiniteRightEndpoint_cdf_cauchyMeasure (x₀ : ℝ) {γ : ℝ≥0} (hγ : γ ≠ 0) :
     HasInfiniteRightEndpoint (cdf (cauchyMeasure x₀ γ)) := fun x ↦ by
@@ -91,12 +100,14 @@ theorem hasInfiniteRightEndpoint_cdf_cauchyMeasure (x₀ : ℝ) {γ : ℝ≥0} (
   have hdiv : arctan ((x - x₀) / (γ : ℝ)) / π < 1 / 2 := by
     rw [div_lt_div_iff₀ pi_pos two_pos]; linarith [arctan_lt_pi_div_two ((x - x₀) / (γ : ℝ))]
   linarith
+
 /-- Every non-degenerate uniform law fails `HasInfiniteRightEndpoint`. -/
 theorem not_hasInfiniteRightEndpoint_cdf_uniformMeasure {a b : ℝ} (hab : a < b) :
     ¬ HasInfiniteRightEndpoint (cdf (uniformMeasure a b)) := fun h ↦ by
   have hb := h b
   rw [cdf_uniformMeasure hab b, ite_eq_right hab.not_ge, ite_eq_left le_rfl] at hb
   exact lt_irrefl 1 hb
+
 /-- Every Dirac point mass fails `HasInfiniteRightEndpoint`. -/
 theorem not_hasInfiniteRightEndpoint_cdf_dirac (a : ℝ) :
     ¬ HasInfiniteRightEndpoint (cdf (Measure.dirac a)) := fun h ↦ by
@@ -104,27 +115,34 @@ theorem not_hasInfiniteRightEndpoint_cdf_dirac (a : ℝ) :
 
 /-- Two functions `F, G : ℝ → ℝ` have the same right tail if they agree above some threshold. -/
 def HasSameTail (F G : ℝ → ℝ) : Prop := ∃ x₀ : ℝ, ∀ x > x₀, F x = G x
+
 @[simp, grind =] theorem hasSameTail_iff {F G : ℝ → ℝ} :
     HasSameTail F G ↔ ∃ x₀ : ℝ, ∀ x > x₀, F x = G x := Iff.rfl
+
 /-- `HasSameTail F G` is equivalent to eventual equality along `atTop`. -/
 theorem hasSameTail_iff_eventuallyEq {F G : ℝ → ℝ} : HasSameTail F G ↔ F =ᶠ[atTop] G := by
   constructor
   · rintro ⟨x₀, hx₀⟩; exact (eventually_gt_atTop x₀).mono fun x hx ↦ hx₀ x hx
   · intro h; obtain ⟨x₀, hx₀⟩ := eventually_atTop.mp h; exact ⟨x₀, fun x hx ↦ hx₀ x hx.le⟩
+
 /-- Reflexivity of `HasSameTail`. -/
 theorem HasSameTail.refl (F : ℝ → ℝ) : HasSameTail F F := ⟨0, fun _ _ ↦ rfl⟩
+
 /-- Symmetry of `HasSameTail`. -/
 theorem HasSameTail.symm {F G : ℝ → ℝ} (h : HasSameTail F G) : HasSameTail G F :=
   let ⟨x₀, hx₀⟩ := h; ⟨x₀, fun x hx ↦ (hx₀ x hx).symm⟩
+
 /-- Transitivity of `HasSameTail`. -/
 theorem HasSameTail.trans {F G H : ℝ → ℝ} (h₁ : HasSameTail F G) (h₂ : HasSameTail G H) :
     HasSameTail F H :=
   let ⟨x₁, hx₁⟩ := h₁; let ⟨x₂, hx₂⟩ := h₂
   ⟨max x₁ x₂, fun x hx ↦ (hx₁ x ((le_max_left x₁ x₂).trans_lt hx)).trans
     (hx₂ x ((le_max_right x₁ x₂).trans_lt hx))⟩
+
 /-- `HasSameTail` is an equivalence relation on `ℝ → ℝ`. -/
 theorem equivalence_hasSameTail : Equivalence HasSameTail :=
   ⟨HasSameTail.refl, HasSameTail.symm, HasSameTail.trans⟩
+
 /-- Eventual tail equality transfers `HasInfiniteRightEndpoint` to any monotone function. -/
 theorem HasSameTail.hasInfiniteRightEndpoint {F G : ℝ → ℝ} (h : HasSameTail F G)
     (hG_mono : Monotone G) (hF : HasInfiniteRightEndpoint F) : HasInfiniteRightEndpoint G := by
@@ -132,15 +150,18 @@ theorem HasSameTail.hasInfiniteRightEndpoint {F G : ℝ → ℝ} (h : HasSameTai
   calc G y ≤ G z := hG_mono (by dsimp [z]; linarith [le_max_left y x₀])
     _ = F z := (hx₀ z (by dsimp [z]; linarith [le_max_right y x₀])).symm
     _ < 1 := hF z
+
 /-- Eventual tail equality preserves `HasInfiniteRightEndpoint` between monotone functions. -/
 theorem hasSameTail_hasInfiniteRightEndpoint_iff {F G : ℝ → ℝ} (h : HasSameTail F G)
     (hF_mono : Monotone F) (hG_mono : Monotone G) :
     HasInfiniteRightEndpoint F ↔ HasInfiniteRightEndpoint G :=
   ⟨h.hasInfiniteRightEndpoint hG_mono, h.symm.hasInfiniteRightEndpoint hF_mono⟩
+
 /-- Eventual tail equality transfers limits at `+∞`. -/
 theorem HasSameTail.tendsto_atTop {F G : ℝ → ℝ} {L : ℝ} (h : HasSameTail F G)
     (hF : Tendsto F atTop (𝓝 L)) : Tendsto G atTop (𝓝 L) :=
   hF.congr' (hasSameTail_iff_eventuallyEq.mp h)
+
 /-- Eventual tail equality preserves limits at `+∞`. -/
 theorem hasSameTail_tendsto_atTop_iff {F G : ℝ → ℝ} {L : ℝ} (h : HasSameTail F G) :
     Tendsto F atTop (𝓝 L) ↔ Tendsto G atTop (𝓝 L) :=
@@ -150,16 +171,19 @@ theorem hasSameTail_tendsto_atTop_iff {F G : ℝ → ℝ} {L : ℝ} (h : HasSame
 `(1 - H x) / (1 - G x) → 0` as `x → +∞`. -/
 def HasLighterTail (H G : ℝ → ℝ) : Prop :=
   (∀ᶠ x in atTop, 0 < 1 - G x) ∧ Tendsto (fun x ↦ (1 - H x) / (1 - G x)) atTop (𝓝 0)
+
 @[simp, grind =] theorem hasLighterTail_iff {H G : ℝ → ℝ} :
     HasLighterTail H G ↔
       (∀ᶠ x in atTop, 0 < 1 - G x) ∧ Tendsto (fun x ↦ (1 - H x) / (1 - G x)) atTop (𝓝 0) :=
   Iff.rfl
+
 /-- No function has a strictly lighter right tail than itself. -/
 theorem not_hasLighterTail_self (F : ℝ → ℝ) : ¬ HasLighterTail F F := by
   rintro ⟨hpos, hlim⟩
   have h1 : Tendsto (fun x ↦ (1 - F x) / (1 - F x)) atTop (𝓝 1) :=
     tendsto_const_nhds.congr' (hpos.mono fun _ hx ↦ (div_self hx.ne').symm)
   exact one_ne_zero (tendsto_nhds_unique h1 hlim)
+
 /-- `HasLighterTail` is asymmetric. -/
 theorem HasLighterTail.asymm {H G : ℝ → ℝ} (hHG : HasLighterTail H G) :
     ¬ HasLighterTail G H := fun hGH ↦ by
@@ -169,26 +193,31 @@ theorem HasLighterTail.asymm {H G : ℝ → ℝ} (hHG : HasLighterTail H G) :
     tendsto_const_nhds.congr' (by
       filter_upwards [hHG.1, hGH.1] with x hG hH; field_simp [hG.ne', hH.ne'])
   exact one_ne_zero (tendsto_nhds_unique h1 hprod)
+
 /-- `HasLighterTail` is transitive. -/
 theorem HasLighterTail.trans {F G H : ℝ → ℝ} (hFG : HasLighterTail F G)
     (hGH : HasLighterTail G H) : HasLighterTail F H := by
   refine ⟨hGH.1, (by simpa using hFG.2.mul hGH.2 :
     Tendsto (fun x ↦ ((1 - F x) / (1 - G x)) * ((1 - G x) / (1 - H x))) atTop (𝓝 0)).congr' ?_⟩
   filter_upwards [hFG.1] with x hG; field_simp [hG.ne']
+
 /-- `HasLighterTail` is invariant under `HasSameTail` in its left argument. -/
 theorem HasLighterTail.congr_left {H₁ H₂ G : ℝ → ℝ} (h : HasSameTail H₁ H₂)
     (hHG : HasLighterTail H₁ G) : HasLighterTail H₂ G :=
   ⟨hHG.1, hHG.2.congr' (by filter_upwards [hasSameTail_iff_eventuallyEq.mp h] with x hx; rw [hx])⟩
+
 /-- `HasLighterTail` is invariant under `HasSameTail` in its right argument. -/
 theorem HasLighterTail.congr_right {H G₁ G₂ : ℝ → ℝ} (h : HasSameTail G₁ G₂)
     (hHG : HasLighterTail H G₁) : HasLighterTail H G₂ := by
   have heq := hasSameTail_iff_eventuallyEq.mp h
   exact ⟨by filter_upwards [hHG.1, heq] with x hpos hx; rwa [← hx],
     hHG.2.congr' (by filter_upwards [heq] with x hx; rw [hx])⟩
+
 /-- `HasLighterTail` respects `HasSameTail` in both arguments. -/
 theorem hasLighterTail_congr {H₁ H₂ G₁ G₂ : ℝ → ℝ} (hH : HasSameTail H₁ H₂)
     (hG : HasSameTail G₁ G₂) : HasLighterTail H₁ G₁ ↔ HasLighterTail H₂ G₂ :=
   ⟨fun h ↦ (h.congr_left hH).congr_right hG, fun h ↦ (h.congr_left hH.symm).congr_right hG.symm⟩
+
 /-- An exponential law of larger rate has a strictly lighter right tail than one of smaller rate. -/
 theorem hasLighterTail_cdf_expMeasure_of_lt {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂)
     (h : r₂ < r₁) : HasLighterTail (cdf (expMeasure r₁)) (cdf (expMeasure r₂)) := by
@@ -199,6 +228,7 @@ theorem hasLighterTail_cdf_expMeasure_of_lt {r₁ r₂ : ℝ} (hr₁ : 0 < r₁)
   dsimp only [Function.comp_apply, id_eq]
   rw [cdf_expMeasure_eq hr₁ x, cdf_expMeasure_eq hr₂ x, ite_eq_left hx, ite_eq_left hx,
     sub_sub_cancel, sub_sub_cancel, ← exp_sub]; congr 1; ring
+
 /-- Every exponential law has a strictly lighter right tail than every Pareto law. -/
 theorem hasLighterTail_cdf_expMeasure_paretoMeasure {r x₀ α : ℝ} (hr : 0 < r) (hx₀ : 0 < x₀)
     (hα : 0 < α) : HasLighterTail (cdf (expMeasure r)) (cdf (paretoMeasure x₀ α)) := by
@@ -217,6 +247,7 @@ theorem hasLighterTail_cdf_expMeasure_paretoMeasure {r x₀ α : ℝ} (hr : 0 < 
     inv_div, exp_neg, div_rpow hx₀.le hx_pos.le, mul_rpow hr.le hx₀.le, mul_rpow hr.le hx_pos.le]
   field_simp [(rpow_pos_of_pos hx₀ α).ne', (rpow_pos_of_pos hr α).ne',
     (rpow_pos_of_pos hx_pos α).ne', (exp_pos (r * x)).ne']
+
 /-- No Pareto law has a strictly lighter right tail than an exponential law. -/
 theorem not_hasLighterTail_cdf_paretoMeasure_expMeasure {r x₀ α : ℝ} (hr : 0 < r) (hx₀ : 0 < x₀)
     (hα : 0 < α) : ¬ HasLighterTail (cdf (paretoMeasure x₀ α)) (cdf (expMeasure r)) :=
@@ -229,6 +260,7 @@ end TailRelations
 section TailClasses
 private theorem log_pos_of_exp_one_lt {x : ℝ} (hx : exp 1 < x) : 0 < Real.log x := by
   have := Real.log_lt_log (exp_pos 1) hx; rw [log_exp] at this; linarith
+
 private theorem continuous_piecewise_zero_left {a : ℝ} {f g : ℝ → ℝ}
     (hg : ContinuousOn g (Ici a)) (hga : g a = 0)
     (hle : ∀ x ≤ a, f x = 0) (hlt : ∀ x > a, f x = g x) : Continuous f := by
@@ -246,6 +278,7 @@ private theorem continuous_piecewise_zero_left {a : ℝ} {f g : ℝ → ℝ}
     exact continuousAt_iff_continuous_left_right.mpr ⟨hleft, hright⟩
   · exact (hg.continuousAt (Ici_mem_nhds hx)).congr
       ((eventually_gt_nhds hx).mono fun y hy ↦ (hlt y hy).symm)
+
 private theorem isCdf_piecewise_zero_left {a : ℝ} {f g : ℝ → ℝ} (hf_cont : Continuous f)
     (hg_mono : MonotoneOn g (Ici a)) (hga : g a = 0) (hg_top : Tendsto g atTop (𝓝 1))
     (hle : ∀ x ≤ a, f x = 0) (hlt : ∀ x > a, f x = g x) : IsCdf f := by
@@ -267,15 +300,18 @@ def HasWeibullTailIndex (F : ℝ → ℝ) (θ : ℝ) : Prop :=
   0 < θ ∧ HasInfiniteRightEndpoint F ∧
     ∀ lam > (0 : ℝ), Tendsto (fun x ↦ Real.log (1 - F (lam * x)) / Real.log (1 - F x))
       atTop (𝓝 (lam ^ θ))
+
 @[simp, grind =] theorem hasWeibullTailIndex_iff {F : ℝ → ℝ} {θ : ℝ} :
     HasWeibullTailIndex F θ ↔ 0 < θ ∧ HasInfiniteRightEndpoint F ∧
       ∀ lam > (0 : ℝ), Tendsto (fun x ↦ Real.log (1 - F (lam * x)) / Real.log (1 - F x))
         atTop (𝓝 (lam ^ θ)) := Iff.rfl
+
 /-- The Weibull-type tail index `θ` of a function `F` is unique. -/
 theorem HasWeibullTailIndex.eq {F : ℝ → ℝ} {θ₁ θ₂ : ℝ} (h₁ : HasWeibullTailIndex F θ₁)
     (h₂ : HasWeibullTailIndex F θ₂) : θ₁ = θ₂ :=
   (rpow_right_inj two_pos (by norm_num)).mp
     (tendsto_nhds_unique (h₁.2.2 2 two_pos) (h₂.2.2 2 two_pos))
+
 /-- `HasWeibullTailIndex` is transferred across `HasSameTail` to any monotone function. -/
 theorem HasWeibullTailIndex.congr {F G : ℝ → ℝ} {θ : ℝ} (hFG : HasSameTail F G)
     (hG_mono : Monotone G) (hF : HasWeibullTailIndex F θ) : HasWeibullTailIndex G θ := by
@@ -286,11 +322,13 @@ theorem HasWeibullTailIndex.congr {F G : ℝ → ℝ} {θ : ℝ} (hFG : HasSameT
   have hx2 : x₀ < lam * x := by
     have hdiv := (div_lt_iff₀ hlam).mp ((le_max_right _ _).trans_lt hx); linarith
   rw [hx₀ (lam * x) hx2, hx₀ x ((le_max_left _ _).trans_lt hx)]
+
 /-- `HasWeibullTailIndex` is invariant under `HasSameTail` between monotone functions. -/
 theorem hasWeibullTailIndex_congr {F G : ℝ → ℝ} {θ : ℝ} (hFG : HasSameTail F G)
     (hF_mono : Monotone F) (hG_mono : Monotone G) :
     HasWeibullTailIndex F θ ↔ HasWeibullTailIndex G θ :=
   ⟨fun h ↦ h.congr hFG hG_mono, fun h ↦ h.congr hFG.symm hF_mono⟩
+
 /-- For any `IsCdf F` with Weibull tail index `θ`, `-log (1 - F x)` is regularly varying of
 index `θ`. -/
 theorem HasWeibullTailIndex.isRegularlyVarying_neg_log {F : ℝ → ℝ} {θ : ℝ} (hCdf : IsCdf F)
@@ -303,6 +341,7 @@ theorem HasWeibullTailIndex.isRegularlyVarying_neg_log {F : ℝ → ℝ} {θ : �
   have hne : Real.log (1 - F x) ≠ 0 := fun h0 ↦ by rw [h0, div_zero] at hx; exact lt_irrefl 0 hx
   exact neg_pos.mpr (lt_of_le_of_ne
     (log_nonpos (hF.2.1.one_sub_pos x).le (by linarith [hCdf.nonneg x])) hne)
+
 /-- Every valid Weibull law `weibullMeasure k lam` has Weibull tail index `k`. -/
 theorem hasWeibullTailIndex_cdf_weibullMeasure {k lam : ℝ} (hk : 0 < k) (hlam : 0 < lam) :
     HasWeibullTailIndex (cdf (weibullMeasure k lam)) k := by
@@ -313,11 +352,13 @@ theorem hasWeibullTailIndex_cdf_weibullMeasure {k lam : ℝ} (hk : 0 < k) (hlam 
     ite_eq_right (mul_pos hc hx).not_ge, ite_eq_right hx.not_ge, sub_sub_cancel, sub_sub_cancel,
     log_exp, log_exp, neg_div_neg_eq, mul_div_assoc, mul_rpow hc.le (div_pos hx hlam).le,
     mul_div_cancel_right₀ _ (rpow_pos_of_pos (div_pos hx hlam) k).ne']
+
 /-- Every positive-rate exponential law `expMeasure r` has Weibull tail index `1`. -/
 theorem hasWeibullTailIndex_cdf_expMeasure {r : ℝ} (hr : 0 < r) :
     HasWeibullTailIndex (cdf (expMeasure r)) 1 := by
   have h := hasWeibullTailIndex_cdf_weibullMeasure one_pos (inv_pos.mpr hr)
   rwa [weibullMeasure_one_eq_expMeasure, inv_inv] at h
+
 /-- No valid Pareto law has a Weibull tail index of any order `θ`. -/
 theorem not_hasWeibullTailIndex_cdf_paretoMeasure {x₀ α θ : ℝ} (hx₀ : 0 < x₀) (hα : 0 < α) :
     ¬ HasWeibullTailIndex (cdf (paretoMeasure x₀ α)) θ := fun h ↦ by
@@ -347,12 +388,15 @@ theorem not_hasWeibullTailIndex_cdf_paretoMeasure {x₀ α θ : ℝ} (hx₀ : 0 
 /-- `F : ℝ → ℝ` has a log-Weibull tail if `x ↦ F (exp x)` has a Weibull tail index `θ > 1`. -/
 def IsLogWeibullTail (F : ℝ → ℝ) : Prop :=
   ∃ θ > (1 : ℝ), HasWeibullTailIndex (fun x ↦ F (Real.exp x)) θ
+
 @[simp, grind =] theorem isLogWeibullTail_iff {F : ℝ → ℝ} :
     IsLogWeibullTail F ↔ ∃ θ > (1 : ℝ), HasWeibullTailIndex (fun x ↦ F (Real.exp x)) θ := Iff.rfl
+
 /-- Every monotone function with a log-Weibull tail has an infinite right endpoint. -/
 theorem IsLogWeibullTail.hasInfiniteRightEndpoint {F : ℝ → ℝ} (hF_mono : Monotone F)
     (h : IsLogWeibullTail F) : HasInfiniteRightEndpoint F :=
   let ⟨_, _, hW⟩ := h; fun x ↦ (hF_mono (by linarith [add_one_le_exp x])).trans_lt (hW.2.1 x)
+
 /-- `IsLogWeibullTail` is transferred across `HasSameTail` to any monotone function. -/
 theorem IsLogWeibullTail.congr {F G : ℝ → ℝ} (hFG : HasSameTail F G) (hG_mono : Monotone G)
     (hF : IsLogWeibullTail F) : IsLogWeibullTail G := by
@@ -363,6 +407,7 @@ theorem IsLogWeibullTail.congr {F G : ℝ → ℝ} (hFG : HasSameTail F G) (hG_m
     rw [exp_log (lt_of_lt_of_le zero_lt_one (le_max_right x₀ 1))] at hlt
     exact (le_max_left x₀ 1).trans_lt hlt
   exact ⟨θ, hθ, hW.congr hsame (hG_mono.comp exp_monotone)⟩
+
 /-- `IsLogWeibullTail` is invariant under `HasSameTail` between monotone functions. -/
 theorem isLogWeibullTail_congr {F G : ℝ → ℝ} (hFG : HasSameTail F G) (hF_mono : Monotone F)
     (hG_mono : Monotone G) : IsLogWeibullTail F ↔ IsLogWeibullTail G :=
@@ -371,12 +416,16 @@ theorem isLogWeibullTail_congr {F G : ℝ → ℝ} (hFG : HasSameTail F G) (hF_m
 /-- The canonical log-Weibull CDF: `0` for `x ≤ 1`, `1 - exp (-(log x / lam) ^ θ)` for `x > 1`. -/
 noncomputable def logWeibullCdf (θ lam : ℝ) (x : ℝ) : ℝ :=
   if x ≤ 1 then 0 else 1 - Real.exp (-(Real.log x / lam) ^ θ)
+
 theorem logWeibullCdf_def (θ lam x : ℝ) :
     logWeibullCdf θ lam x = if x ≤ 1 then 0 else 1 - Real.exp (-(Real.log x / lam) ^ θ) := by rfl
+
 @[simp, grind =] theorem logWeibullCdf_of_le_one {θ lam x : ℝ} (hx : x ≤ 1) :
     logWeibullCdf θ lam x = 0 := ite_eq_left hx
+
 theorem logWeibullCdf_of_one_lt {θ lam x : ℝ} (hx : 1 < x) :
     logWeibullCdf θ lam x = 1 - Real.exp (-(Real.log x / lam) ^ θ) := ite_eq_right hx.not_ge
+
 /-- For `0 < θ` and any `lam : ℝ`, `logWeibullCdf θ lam` is continuous on `ℝ`. -/
 theorem continuous_logWeibullCdf {θ : ℝ} (hθ : 0 < θ) (lam : ℝ) :
     Continuous (logWeibullCdf θ lam) := by
@@ -387,6 +436,7 @@ theorem continuous_logWeibullCdf {θ : ℝ} (hθ : 0 < θ) (lam : ℝ) :
   exact continuous_piecewise_zero_left h2
     (by rw [Real.log_one, zero_div, zero_rpow hθ.ne', neg_zero, exp_zero, sub_self])
     (fun _ hx ↦ logWeibullCdf_of_le_one hx) (fun _ hx ↦ logWeibullCdf_of_one_lt hx)
+
 /-- For `0 < θ` and `0 < lam`, `logWeibullCdf θ lam` satisfies `IsCdf`. -/
 theorem isCdf_logWeibullCdf {θ lam : ℝ} (hθ : 0 < θ) (hlam : 0 < lam) :
     IsCdf (logWeibullCdf θ lam) := by
@@ -402,12 +452,14 @@ theorem isCdf_logWeibullCdf {θ lam : ℝ} (hθ : 0 < θ) (hlam : 0 < lam) :
       tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
         ((tendsto_rpow_atTop hθ).comp (tendsto_log_atTop.atTop_div_const hlam)))
     simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hexp
+
 /-- `logWeibullCdf θ lam` always has an infinite right endpoint. -/
 theorem hasInfiniteRightEndpoint_logWeibullCdf (θ lam : ℝ) :
     HasInfiniteRightEndpoint (logWeibullCdf θ lam) := fun x ↦ by
   by_cases hx : x ≤ 1
   · rw [logWeibullCdf_of_le_one hx]; exact zero_lt_one
   · rw [logWeibullCdf_of_one_lt (not_le.mp hx)]; linarith [exp_pos (-(Real.log x / lam) ^ θ)]
+
 /-- For `1 < θ` and `0 < lam`, `logWeibullCdf θ lam` has a log-Weibull tail. -/
 theorem isLogWeibullTail_logWeibullCdf {θ lam : ℝ} (hθ : 1 < θ) (hlam : 0 < lam) :
     IsLogWeibullTail (logWeibullCdf θ lam) := by
@@ -416,6 +468,7 @@ theorem isLogWeibullTail_logWeibullCdf {θ lam : ℝ} (hθ : 1 < θ) (hlam : 0 <
     funext x; rw [logWeibullCdf_def, cdf_weibullMeasure_eq (zero_lt_one.trans hθ) hlam x, log_exp]
     simp only [exp_le_one_iff]
   rw [heq]; exact hasWeibullTailIndex_cdf_weibullMeasure (zero_lt_one.trans hθ) hlam
+
 /-- No positive-rate exponential law has a log-Weibull tail. -/
 theorem not_isLogWeibullTail_cdf_expMeasure {r : ℝ} (hr : 0 < r) :
     ¬ IsLogWeibullTail (cdf (expMeasure r)) := by
@@ -436,18 +489,22 @@ every negative power `x ^ (-(1 / γ))` (`γ > 0`): `x ^ (-(1 / γ)) / (1 - F x) 
 def IsSuperHeavyTailed (F : ℝ → ℝ) : Prop :=
   HasInfiniteRightEndpoint F ∧
     ∀ γ > (0 : ℝ), Tendsto (fun x ↦ x ^ (-(1 / γ)) / (1 - F x)) atTop (𝓝 0)
+
 @[simp, grind =] theorem isSuperHeavyTailed_iff {F : ℝ → ℝ} :
     IsSuperHeavyTailed F ↔ HasInfiniteRightEndpoint F ∧
       ∀ γ > (0 : ℝ), Tendsto (fun x ↦ x ^ (-(1 / γ)) / (1 - F x)) atTop (𝓝 0) := Iff.rfl
+
 /-- `IsSuperHeavyTailed` is transferred across `HasSameTail` to any monotone function. -/
 theorem IsSuperHeavyTailed.congr {F G : ℝ → ℝ} (hFG : HasSameTail F G) (hG_mono : Monotone G)
     (hF : IsSuperHeavyTailed F) : IsSuperHeavyTailed G :=
   ⟨hFG.hasInfiniteRightEndpoint hG_mono hF.1, fun γ hγ ↦
     (hF.2 γ hγ).congr' (by filter_upwards [hasSameTail_iff_eventuallyEq.mp hFG] with x hx; rw [hx])⟩
+
 /-- `IsSuperHeavyTailed` is invariant under `HasSameTail` between monotone functions. -/
 theorem isSuperHeavyTailed_congr {F G : ℝ → ℝ} (hFG : HasSameTail F G) (hF_mono : Monotone F)
     (hG_mono : Monotone G) : IsSuperHeavyTailed F ↔ IsSuperHeavyTailed G :=
   ⟨fun h ↦ h.congr hFG hG_mono, fun h ↦ h.congr hFG.symm hF_mono⟩
+
 /-- Every law `μ` in the Fréchet maximum domain of attraction `InMaxDomainOfAttraction μ
 (frechetMeasure α)` (`0 < α`) has a strictly lighter right tail than any super-heavy-tailed `F`. -/
 theorem IsSuperHeavyTailed.hasLighterTail_of_inMaxDomainOfAttraction_frechet {F : ℝ → ℝ}
@@ -469,12 +526,14 @@ theorem IsSuperHeavyTailed.hasLighterTail_of_inMaxDomainOfAttraction_frechet {F 
   calc x ^ (-(α / 2)) * (x ^ α * (1 - cdf μ x)) * (x ^ (-(α / 2)) / (1 - F x))
       = (x ^ (-(α / 2)) * x ^ α * x ^ (-(α / 2))) * ((1 - cdf μ x) / (1 - F x)) := by ring
     _ = (1 - cdf μ x) / (1 - F x) := by rw [hrpow, one_mul]
+
 /-- Every valid Pareto law has a strictly lighter right tail than any super-heavy-tailed `F`. -/
 theorem IsSuperHeavyTailed.hasLighterTail_pareto {F : ℝ → ℝ} (hF : IsSuperHeavyTailed F)
     {x₀ α : ℝ} (hx₀ : 0 < x₀) (hα : 0 < α) : HasLighterTail (cdf (paretoMeasure x₀ α)) F := by
   let _ := isProbabilityMeasure_paretoMeasure hx₀ hα
   exact hF.hasLighterTail_of_inMaxDomainOfAttraction_frechet hα
     (inMaxDomainOfAttraction_paretoMeasure hx₀ hα)
+
 /-- No probability law with a super-heavy tail belongs to any Fréchet domain of attraction. -/
 theorem IsSuperHeavyTailed.not_inMaxDomainOfAttraction_frechet {μ : Measure ℝ}
     [IsProbabilityMeasure μ] (hμ : IsSuperHeavyTailed (cdf μ)) {α : ℝ} (hα : 0 < α) :
@@ -484,12 +543,16 @@ theorem IsSuperHeavyTailed.not_inMaxDomainOfAttraction_frechet {μ : Measure ℝ
 /-- The canonical log-Pareto CDF: `0` for `x ≤ exp 1`, `1 - (log x) ^ (-θ)` for `x > exp 1`. -/
 noncomputable def logParetoCdf (θ : ℝ) (x : ℝ) : ℝ :=
   if x ≤ Real.exp 1 then 0 else 1 - (Real.log x) ^ (-θ)
+
 theorem logParetoCdf_def (θ x : ℝ) :
     logParetoCdf θ x = if x ≤ Real.exp 1 then 0 else 1 - (Real.log x) ^ (-θ) := by rfl
+
 @[simp, grind =] theorem logParetoCdf_of_le_exp_one {θ x : ℝ} (hx : x ≤ Real.exp 1) :
     logParetoCdf θ x = 0 := ite_eq_left hx
+
 theorem logParetoCdf_of_exp_one_lt {θ x : ℝ} (hx : Real.exp 1 < x) :
     logParetoCdf θ x = 1 - (Real.log x) ^ (-θ) := ite_eq_right hx.not_ge
+
 /-- For every `θ : ℝ`, `logParetoCdf θ` is continuous on `ℝ`. -/
 theorem continuous_logParetoCdf (θ : ℝ) : Continuous (logParetoCdf θ) := by
   have h2 : ContinuousOn (fun x : ℝ ↦ 1 - (Real.log x) ^ (-θ)) (Ici (exp 1)) := by
@@ -499,6 +562,7 @@ theorem continuous_logParetoCdf (θ : ℝ) : Continuous (logParetoCdf θ) := by
     rw [log_exp] at hlog; exact (zero_lt_one.trans_le hlog).ne'
   exact continuous_piecewise_zero_left h2 (by rw [log_exp, one_rpow, sub_self])
     (fun _ hx ↦ logParetoCdf_of_le_exp_one hx) (fun _ hx ↦ logParetoCdf_of_exp_one_lt hx)
+
 /-- For `0 < θ`, `logParetoCdf θ` satisfies `IsCdf`. -/
 theorem isCdf_logParetoCdf {θ : ℝ} (hθ : 0 < θ) : IsCdf (logParetoCdf θ) := by
   refine isCdf_piecewise_zero_left (continuous_logParetoCdf θ) ?_
@@ -511,6 +575,7 @@ theorem isCdf_logParetoCdf {θ : ℝ} (hθ : 0 < θ) : IsCdf (logParetoCdf θ) :
       (neg_nonpos.mpr hθ.le)]
   · simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub
       ((tendsto_rpow_neg_atTop hθ).comp tendsto_log_atTop)
+
 /-- `logParetoCdf θ` always has an infinite right endpoint. -/
 theorem hasInfiniteRightEndpoint_logParetoCdf (θ : ℝ) :
     HasInfiniteRightEndpoint (logParetoCdf θ) := fun x ↦ by
@@ -519,6 +584,7 @@ theorem hasInfiniteRightEndpoint_logParetoCdf (θ : ℝ) :
   · have hx1 : exp 1 < x := not_le.mp hx
     rw [logParetoCdf_of_exp_one_lt hx1]
     linarith [rpow_pos_of_pos (log_pos_of_exp_one_lt hx1) (-θ)]
+
 /-- For `0 < θ`, `logParetoCdf θ` is super-heavy-tailed. -/
 theorem isSuperHeavyTailed_logParetoCdf {θ : ℝ} (hθ : 0 < θ) :
     IsSuperHeavyTailed (logParetoCdf θ) := by
@@ -536,6 +602,7 @@ theorem isSuperHeavyTailed_logParetoCdf {θ : ℝ} (hθ : 0 < θ) :
     div_rpow hlogx.le (rpow_nonneg hx_pos.le _), ← rpow_mul hx_pos.le,
     show 1 / (γ * θ) * θ = 1 / γ by field_simp [hγ.ne', hθ.ne'],
     rpow_neg hx_pos.le, rpow_neg hlogx.le, div_inv_eq_mul, inv_mul_eq_div]
+
 /-- No valid Pareto law is super-heavy-tailed. -/
 theorem not_isSuperHeavyTailed_cdf_paretoMeasure {x₀ α : ℝ} (hx₀ : 0 < x₀) (hα : 0 < α) :
     ¬ IsSuperHeavyTailed (cdf (paretoMeasure x₀ α)) := fun h ↦ by
@@ -556,11 +623,13 @@ private theorem tendsto_div_sub_atTop (c : ℝ) :
   filter_upwards [eventually_gt_atTop (max 0 c)] with x hx
   field_simp [((le_max_left 0 c).trans_lt hx).ne',
     (sub_pos.mpr ((le_max_right 0 c).trans_lt hx)).ne']
+
 private theorem log_gaussianPDFReal_zero_one (x : ℝ) :
     Real.log (gaussianPDFReal 0 1 x) = -Real.log √(2 * π) - x ^ 2 / 2 := by
   rw [gaussianPDFReal_def]; simp only [sub_zero, NNReal.coe_one, mul_one]
   rw [log_mul (inv_ne_zero (sqrt_pos.mpr (by positivity)).ne') (exp_pos _).ne', log_inv, log_exp]
   ring
+
 private theorem tendsto_log_one_sub_cdf_gaussianReal_zero_one_div_sq :
     Tendsto (fun x : ℝ ↦ Real.log (1 - cdf (gaussianReal 0 1) x) / x ^ 2)
       atTop (𝓝 (-(1 / 2))) := by
@@ -606,22 +675,26 @@ private theorem tendsto_log_one_sub_cdf_gaussianReal_zero_one_div_sq :
       log_gaussianPDFReal_zero_one] at hub
     refine (div_le_div_of_nonneg_right hub (sq_nonneg x)).trans (le_of_eq ?_)
     field_simp [(sq_pos_of_pos hx_pos).ne']; ring
+
 /-- `F` with eventual right-tail derivative `f` has Weibull cumulative-hazard elasticity `θ > 0`
 if `IsCdf F`, `HasInfiniteRightEndpoint F`, and
 `x * f x / ((1 - F x) * (-log (1 - F x))) → θ` as `x → +∞`. -/
 def HasWeibullHazardElasticity (F f : ℝ → ℝ) (θ : ℝ) : Prop :=
   IsCdf F ∧ HasInfiniteRightEndpoint F ∧ 0 < θ ∧ (∀ᶠ x in atTop, HasDerivAt F (f x) x) ∧
     Tendsto (fun x ↦ x * f x / ((1 - F x) * (-Real.log (1 - F x)))) atTop (𝓝 θ)
+
 @[simp, grind =] theorem hasWeibullHazardElasticity_iff {F f : ℝ → ℝ} {θ : ℝ} :
     HasWeibullHazardElasticity F f θ ↔
       IsCdf F ∧ HasInfiniteRightEndpoint F ∧ 0 < θ ∧ (∀ᶠ x in atTop, HasDerivAt F (f x) x) ∧
         Tendsto (fun x ↦ x * f x / ((1 - F x) * (-Real.log (1 - F x)))) atTop (𝓝 θ) := Iff.rfl
+
 /-- `F` with eventual right-tail derivative `f` has log-Weibull cumulative-hazard elasticity
 `θ > 1` if `IsCdf F`, `HasInfiniteRightEndpoint F`, and
 `x * log x * f x / ((1 - F x) * (-log (1 - F x))) → θ` as `x → +∞`. -/
 def HasLogWeibullHazardElasticity (F f : ℝ → ℝ) (θ : ℝ) : Prop :=
   IsCdf F ∧ HasInfiniteRightEndpoint F ∧ 1 < θ ∧ (∀ᶠ x in atTop, HasDerivAt F (f x) x) ∧
     Tendsto (fun x ↦ x * Real.log x * f x / ((1 - F x) * (-Real.log (1 - F x)))) atTop (𝓝 θ)
+
 @[simp, grind =] theorem hasLogWeibullHazardElasticity_iff {F f : ℝ → ℝ} {θ : ℝ} :
     HasLogWeibullHazardElasticity F f θ ↔
       IsCdf F ∧ HasInfiniteRightEndpoint F ∧ 1 < θ ∧ (∀ᶠ x in atTop, HasDerivAt F (f x) x) ∧
@@ -633,6 +706,7 @@ if `IsCdf F`, `HasInfiniteRightEndpoint F`, and `x * f x / (1 - F x) → γ⁻¹
 def HasFrechetHazardElasticity (F f : ℝ → ℝ) (γ : ℝ) : Prop :=
   IsCdf F ∧ HasInfiniteRightEndpoint F ∧ 0 < γ ∧ (∀ᶠ x in atTop, HasDerivAt F (f x) x) ∧
     Tendsto (fun x ↦ x * f x / (1 - F x)) atTop (𝓝 γ⁻¹)
+
 @[simp, grind =] theorem hasFrechetHazardElasticity_iff {F f : ℝ → ℝ} {γ : ℝ} :
     HasFrechetHazardElasticity F f γ ↔
       IsCdf F ∧ HasInfiniteRightEndpoint F ∧ 0 < γ ∧ (∀ᶠ x in atTop, HasDerivAt F (f x) x) ∧
@@ -643,10 +717,12 @@ def HasFrechetHazardElasticity (F f : ℝ → ℝ) (γ : ℝ) : Prop :=
 def HasLogParetoHazardElasticity (F f : ℝ → ℝ) (θ : ℝ) : Prop :=
   IsCdf F ∧ HasInfiniteRightEndpoint F ∧ 0 < θ ∧ (∀ᶠ x in atTop, HasDerivAt F (f x) x) ∧
     Tendsto (fun x ↦ x * Real.log x * f x / (1 - F x)) atTop (𝓝 θ)
+
 @[simp, grind =] theorem hasLogParetoHazardElasticity_iff {F f : ℝ → ℝ} {θ : ℝ} :
     HasLogParetoHazardElasticity F f θ ↔
       IsCdf F ∧ HasInfiniteRightEndpoint F ∧ 0 < θ ∧ (∀ᶠ x in atTop, HasDerivAt F (f x) x) ∧
         Tendsto (fun x ↦ x * Real.log x * f x / (1 - F x)) atTop (𝓝 θ) := Iff.rfl
+
 private theorem tendsto_sub_add_of_hasDerivAt_tendsto {g g' : ℝ → ℝ} {θ c : ℝ} (hc : 0 < c)
     (hderiv : ∀ᶠ t in atTop, HasDerivAt g (g' t) t) (hlim : Tendsto g' atTop (𝓝 θ)) :
     Tendsto (fun t ↦ g (t + c) - g t) atTop (𝓝 (c * θ)) := by
@@ -665,6 +741,7 @@ private theorem tendsto_sub_add_of_hasDerivAt_tendsto {g g' : ℝ → ℝ} {θ c
     have hs := (eq_div_iff (sub_pos.mpr hlt).ne').mp hslope; linarith
   rw [Real.dist_eq, hsub, show c * g' ξ - c * θ = c * (g' ξ - θ) by ring, abs_mul, abs_of_pos hc]
   exact (lt_div_iff₀' hc).mp hball
+
 private theorem hasWeibullTailIndex_of_hazard_elasticity {F f : ℝ → ℝ} {θ : ℝ}
     (hnonneg : ∀ x, 0 ≤ F x) (hinf : HasInfiniteRightEndpoint F) (hθ : 0 < θ)
     (hderiv : ∀ᶠ x in atTop, HasDerivAt F (f x) x)
@@ -710,10 +787,12 @@ private theorem hasWeibullTailIndex_of_hazard_elasticity {F f : ℝ → ℝ} {θ
   dsimp only [Function.comp_apply, id_eq, g, c] at hHlx ⊢
   rw [exp_add, exp_log hx, exp_log hlam, mul_comm x lam, exp_sub, exp_log hHlx, exp_log hHx]
   exact neg_div_neg_eq _ _
+
 /-- Every function with Weibull cumulative-hazard elasticity `θ` has Weibull tail index `θ`. -/
 theorem HasWeibullHazardElasticity.hasWeibullTailIndex {F f : ℝ → ℝ} {θ : ℝ}
     (h : HasWeibullHazardElasticity F f θ) : HasWeibullTailIndex F θ :=
   hasWeibullTailIndex_of_hazard_elasticity h.1.nonneg h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2
+
 /-- Every function with log-Weibull cumulative-hazard elasticity `θ > 1` has a log-Weibull tail. -/
 theorem HasLogWeibullHazardElasticity.isLogWeibullTail {F f : ℝ → ℝ} {θ : ℝ}
     (h : HasLogWeibullHazardElasticity F f θ) : IsLogWeibullTail F := by
@@ -723,6 +802,7 @@ theorem HasLogWeibullHazardElasticity.isLogWeibullTail {F f : ℝ → ℝ} {θ :
     exact (hy.comp y (hasDerivAt_exp y)).congr_deriv (mul_comm _ _)
   · refine (h.2.2.2.2.comp tendsto_exp_atTop).congr fun y ↦ ?_
     dsimp only [Function.comp_apply]; rw [log_exp]; ring
+
 /-- Every valid Weibull law satisfies `HasWeibullHazardElasticity` with its shape parameter `k`. -/
 theorem hasWeibullHazardElasticity_weibullMeasure {k lam : ℝ} (hk : 0 < k) (hlam : 0 < lam) :
     HasWeibullHazardElasticity (cdf (weibullMeasure k lam)) (weibullPDFReal k lam) k := by
@@ -743,6 +823,7 @@ theorem hasWeibullHazardElasticity_weibullMeasure {k lam : ℝ} (hk : 0 < k) (hl
       show (x / lam) ^ k = (x / lam) * (x / lam) ^ (k - 1) by
         rw [← rpow_one_add' (div_pos hx hlam).le (by linarith)]; congr 1; ring]
     field_simp [hlam.ne', hx.ne', (rpow_pos_of_pos (div_pos hx hlam) (k - 1)).ne']
+
 /-- Every positive-rate exponential law satisfies `HasWeibullHazardElasticity` with index `1`. -/
 theorem hasWeibullHazardElasticity_expMeasure {r : ℝ} (hr : 0 < r) :
     HasWeibullHazardElasticity (cdf (expMeasure r)) (exponentialPDFReal r) 1 := by
@@ -762,6 +843,7 @@ theorem hasWeibullHazardElasticity_expMeasure {r : ℝ} (hr : 0 < r) :
       rw [cdf_expMeasure_eq hr x, ite_eq_left hx.le, sub_sub_cancel, log_exp, neg_neg]
     rw [hlog, div_mul_eq_div_div, mul_div_assoc, exponentialPDFReal_div_one_sub_cdf hr hx.le]
     field_simp [hr.ne', hx.ne']
+
 /-- Every non-degenerate Gaussian law satisfies `HasWeibullHazardElasticity` with index `2`. -/
 theorem hasWeibullHazardElasticity_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     HasWeibullHazardElasticity (cdf (gaussianReal m v)) (gaussianPDFReal m v) 2 := by
@@ -801,14 +883,17 @@ theorem hasWeibullHazardElasticity_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v 
     show x - m = z * √(v : ℝ) from (div_eq_iff hsq_pos.ne').mp rfl]
   field_simp [hz_pos.ne', hsq_pos.ne', hS_pos.ne', hlog_pos.ne',
     (gaussianPDFReal_pos 0 1 z one_ne_zero).ne']
+
 /-- Every non-degenerate Gaussian law `gaussianReal m v` (`v ≠ 0`) has Weibull tail index `2`. -/
 theorem hasWeibullTailIndex_cdf_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     HasWeibullTailIndex (cdf (gaussianReal m v)) 2 :=
   (hasWeibullHazardElasticity_gaussianReal m hv).hasWeibullTailIndex
+
 /-- Every Dirac point mass fails `HasWeibullHazardElasticity`. -/
 theorem not_hasWeibullHazardElasticity_dirac (a : ℝ) (f : ℝ → ℝ) (θ : ℝ) :
     ¬ HasWeibullHazardElasticity (cdf (Measure.dirac a)) f θ := fun h ↦
   not_hasInfiniteRightEndpoint_cdf_dirac a h.2.1
+
 /-- For `1 < θ` and `0 < lam`, `logWeibullCdf θ lam` satisfies `HasLogWeibullHazardElasticity`
 with parameter `θ`. -/
 theorem hasLogWeibullHazardElasticity_logWeibullCdf {θ lam : ℝ} (hθ : 1 < θ) (hlam : 0 < lam) :
@@ -832,6 +917,7 @@ theorem hasLogWeibullHazardElasticity_logWeibullCdf {θ lam : ℝ} (hθ : 1 < θ
         rw [← rpow_one_add' (div_pos hlog_pos hlam).le (by linarith)]; congr 1; ring]
     field_simp [(zero_lt_one.trans hx).ne', hlog_pos.ne', hlam.ne',
       (rpow_pos_of_pos (div_pos hlog_pos hlam) (θ - 1)).ne', (exp_pos _).ne']
+
 /-- Every positive-variance log-normal law satisfies `HasLogWeibullHazardElasticity` with
 index `2`. -/
 theorem hasLogWeibullHazardElasticity_logNormalMeasure (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
@@ -853,15 +939,18 @@ theorem hasLogWeibullHazardElasticity_logNormalMeasure (m : ℝ) {v : ℝ≥0} (
     rw [cdf_logNormalMeasure_eq m hv x, ite_eq_right hx.not_ge, ← cdf_gaussianReal_eq m hv,
       hpdf_rel hx]
     field_simp [hx.ne']
+
 /-- Every positive-variance log-normal law `logNormalMeasure m v` (`v ≠ 0`) has a log-Weibull
 tail (with index `θ = 2`). -/
 theorem isLogWeibullTail_cdf_logNormalMeasure (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     IsLogWeibullTail (cdf (logNormalMeasure m v)) :=
   (hasLogWeibullHazardElasticity_logNormalMeasure m hv).isLogWeibullTail
+
 /-- Every Dirac point mass fails `HasLogWeibullHazardElasticity`. -/
 theorem not_hasLogWeibullHazardElasticity_dirac (a : ℝ) (f : ℝ → ℝ) (θ : ℝ) :
     ¬ HasLogWeibullHazardElasticity (cdf (Measure.dirac a)) f θ := fun h ↦
   not_hasInfiniteRightEndpoint_cdf_dirac a h.2.1
+
 /-- Every valid Pareto law `paretoMeasure x₀ α` satisfies `HasFrechetHazardElasticity` with
 tail index `γ = α⁻¹`. -/
 theorem hasFrechetHazardElasticity_paretoMeasure {x₀ α : ℝ} (hx₀ : 0 < x₀) (hα : 0 < α) :
@@ -887,6 +976,7 @@ theorem hasFrechetHazardElasticity_paretoMeasure {x₀ α : ℝ} (hx₀ : 0 < x�
     rw [cdf_paretoMeasure_eq hx₀ hα x, ite_eq_right hx.not_gt, sub_sub_cancel, hpdf hx.le,
       div_rpow hx₀.le hx_pos.le, rpow_neg hx_pos.le, rpow_add hx_pos, rpow_one]
     field_simp [(rpow_pos_of_pos hx₀ α).ne', (rpow_pos_of_pos hx_pos α).ne', hx_pos.ne']
+
 /-- Every non-degenerate Cauchy law `cauchyMeasure x₀ γ` (`γ ≠ 0`) satisfies
 `HasFrechetHazardElasticity` with tail index `1`. -/
 theorem hasFrechetHazardElasticity_cauchyMeasure (x₀ : ℝ) {γ : ℝ≥0} (hγ : γ ≠ 0) :
@@ -933,10 +1023,12 @@ theorem hasFrechetHazardElasticity_cauchyMeasure (x₀ : ℝ) {γ : ℝ≥0} (h�
       show x - x₀ = u * (γ : ℝ) from (div_eq_iff hγ_pos.ne').mp rfl]
     field_simp [hγ_pos.ne', hu_pos.ne', pi_ne_zero, (arctan_pos.mpr (inv_pos.mpr hu_pos)).ne',
       (by positivity : u ^ 2 + 1 ≠ 0), (by positivity : (u * (γ : ℝ)) ^ 2 + (γ : ℝ) ^ 2 ≠ 0)]
+
 /-- Every Dirac point mass fails `HasFrechetHazardElasticity`. -/
 theorem not_hasFrechetHazardElasticity_dirac (a : ℝ) (f : ℝ → ℝ) (γ : ℝ) :
     ¬ HasFrechetHazardElasticity (cdf (Measure.dirac a)) f γ := fun h ↦
   not_hasInfiniteRightEndpoint_cdf_dirac a h.2.1
+
 /-- For `0 < θ`, `logParetoCdf θ` satisfies `HasLogParetoHazardElasticity` with index `θ`. -/
 theorem hasLogParetoHazardElasticity_logParetoCdf {θ : ℝ} (hθ : 0 < θ) :
     HasLogParetoHazardElasticity (logParetoCdf θ)
@@ -959,6 +1051,7 @@ theorem hasLogParetoHazardElasticity_logParetoCdf {θ : ℝ} (hθ : 0 < θ) :
       show Real.log x * (Real.log x) ^ (-(θ + 1)) = (Real.log x) ^ (-θ) by
         rw [← rpow_one_add' hlog_pos.le (by linarith)]; congr 1; ring]
     field_simp [(rpow_pos_of_pos hlog_pos (-θ)).ne']
+
 /-- Every Dirac point mass fails `HasLogParetoHazardElasticity`. -/
 theorem not_hasLogParetoHazardElasticity_dirac (a : ℝ) (f : ℝ → ℝ) (θ : ℝ) :
     ¬ HasLogParetoHazardElasticity (cdf (Measure.dirac a)) f θ := fun h ↦

@@ -70,6 +70,7 @@ def flip : DiagOrientation → DiagOrientation
   | .down => .up
 
 @[simp, grind =] theorem flip_up : flip .up = .down := by rfl
+
 @[simp, grind =] theorem flip_down : flip .down = .up := by rfl
 
 @[simp, grind =]
@@ -102,6 +103,7 @@ def toInt : ShearSign → ℤ
   | .neg => -1
 
 @[simp, grind =] theorem toInt_pos : toInt .pos = 1 := by rfl
+
 @[simp, grind =] theorem toInt_neg : toInt .neg = -1 := by rfl
 
 /-- Negating a shear sign (`pos ↔ neg`). -/
@@ -110,6 +112,7 @@ def flip : ShearSign → ShearSign
   | .neg => .pos
 
 @[simp, grind =] theorem flip_pos : flip .pos = .neg := by rfl
+
 @[simp, grind =] theorem flip_neg : flip .neg = .pos := by rfl
 
 @[simp, grind =]

@@ -84,17 +84,23 @@ def toVec (A : Matrix (Fin 2) (Fin 2) ℝ) : SemidirectR2R A ≃ E3 := Equiv.ref
 
 /-- Topology inherited from `EuclideanSpace ℝ (Fin 3)`. -/
 instance : TopologicalSpace (SemidirectR2R A) := inferInstanceAs (TopologicalSpace E3)
+
 /-- `SemidirectR2R A` is Hausdorff. -/
 instance : T2Space (SemidirectR2R A) := inferInstanceAs (T2Space E3)
+
 /-- `SemidirectR2R A` is contractible, being homeomorphic to `ℝ³`. -/
 instance : ContractibleSpace (SemidirectR2R A) := inferInstanceAs (ContractibleSpace E3)
+
 /-- `SemidirectR2R A` is simply connected, as a contractible space. -/
 instance : SimplyConnectedSpace (SemidirectR2R A) :=
   SimplyConnectedSpace.ofContractible (SemidirectR2R A)
+
 /-- `SemidirectR2R A` is nontrivial. -/
 instance : Nontrivial (SemidirectR2R A) := inferInstanceAs (Nontrivial E3)
+
 /-- Global chart of `SemidirectR2R A` modelled on `EuclideanSpace ℝ (Fin 3)`. -/
 instance : ChartedSpace E3 (SemidirectR2R A) := inferInstanceAs (ChartedSpace E3 E3)
+
 /-- `SemidirectR2R A` is a real-analytic (and hence `C^∞`) manifold modelled on `ℝ³`. -/
 instance : IsManifold J3 ω (SemidirectR2R A) := inferInstanceAs (IsManifold J3 ω E3)
 
@@ -122,17 +128,28 @@ def vertEmbedCLM : ℝ →L[ℝ] E3 :=
     (fun _ _ ↦ by ext i; fin_cases i <;> simp)).toContinuousLinearMap
 
 @[simp] theorem horizCLM_apply (v : E3) (i : Fin 2) : horizCLM v i = v i.castSucc := (rfl)
+
 @[simp] theorem vertCLM_apply (v : E3) : vertCLM v = v 2 := (rfl)
+
 @[simp] theorem horizEmbedCLM_apply_zero (v : E2) : horizEmbedCLM v 0 = v 0 := (rfl)
+
 @[simp] theorem horizEmbedCLM_apply_one (v : E2) : horizEmbedCLM v 1 = v 1 := (rfl)
+
 @[simp] theorem horizEmbedCLM_apply_two (v : E2) : horizEmbedCLM v 2 = 0 := (rfl)
+
 @[simp] theorem vertEmbedCLM_apply_zero (z : ℝ) : vertEmbedCLM z 0 = 0 := (rfl)
+
 @[simp] theorem vertEmbedCLM_apply_one (z : ℝ) : vertEmbedCLM z 1 = 0 := (rfl)
+
 @[simp] theorem vertEmbedCLM_apply_two (z : ℝ) : vertEmbedCLM z 2 = z := (rfl)
+
 theorem vertCLM_horizEmbedCLM (v : E2) : vertCLM (horizEmbedCLM v) = 0 := (rfl)
+
 theorem vertCLM_vertEmbedCLM (z : ℝ) : vertCLM (vertEmbedCLM z) = z := (rfl)
+
 @[simp] theorem horizCLM_horizEmbedCLM (v : E2) : horizCLM (horizEmbedCLM v) = v := by
   ext i; fin_cases i <;> rfl
+
 @[simp] theorem horizCLM_vertEmbedCLM (z : ℝ) : horizCLM (vertEmbedCLM z) = 0 := by
   ext i; fin_cases i <;> rfl
 
@@ -148,38 +165,56 @@ theorem inner_eq_horiz_add_vert (v w : E3) :
 
 /-- Construct a point of `SemidirectR2R A` from coordinates `(x, y, z)`. -/
 def mk (x y z : ℝ) : SemidirectR2R A := (toVec A).symm (WithLp.toLp 2 ![x, y, z])
+
 /-- Construct a point of `SemidirectR2R A` from horizontal `v ∈ ℝ²` and vertical `t ∈ ℝ`. -/
 def mkHorizVert (v : E2) (t : ℝ) : SemidirectR2R A :=
   (toVec A).symm (horizEmbedCLM v + vertEmbedCLM t)
+
 /-- First coordinate of a point of `SemidirectR2R A`. -/
 def x (p : SemidirectR2R A) : ℝ := (toVec A p) 0
+
 /-- Second coordinate of a point of `SemidirectR2R A`. -/
 def y (p : SemidirectR2R A) : ℝ := (toVec A p) 1
+
 /-- Third coordinate of a point of `SemidirectR2R A`. -/
 def z (p : SemidirectR2R A) : ℝ := (toVec A p) 2
+
 /-- Horizontal component `(p.x, p.y) ∈ ℝ²` of a point of `SemidirectR2R A`. -/
 def horiz (p : SemidirectR2R A) : E2 := horizCLM (toVec A p)
+
 /-- Vertical component `p.z ∈ ℝ` of a point of `SemidirectR2R A`. -/
 def vert (p : SemidirectR2R A) : ℝ := vertCLM (toVec A p)
 
 /-- The vertical projection `vert` coincides with the third coordinate `z`. -/
 theorem vert_eq_z (p : SemidirectR2R A) : p.vert = p.z := (rfl)
+
 @[simp] theorem x_mk (a b c : ℝ) : (mk (A := A) a b c).x = a := (rfl)
+
 @[simp] theorem y_mk (a b c : ℝ) : (mk (A := A) a b c).y = b := (rfl)
+
 @[simp] theorem z_mk (a b c : ℝ) : (mk (A := A) a b c).z = c := (rfl)
+
 @[simp] theorem vert_mk (a b c : ℝ) : (mk (A := A) a b c).vert = c := (rfl)
+
 @[simp] theorem horiz_apply_zero (p : SemidirectR2R A) : p.horiz 0 = p.x := (rfl)
+
 @[simp] theorem horiz_apply_one (p : SemidirectR2R A) : p.horiz 1 = p.y := (rfl)
+
 @[simp] theorem toVec_mk (a b c : ℝ) : toVec A (mk (A := A) a b c) = WithLp.toLp 2 ![a, b, c] :=
   (rfl)
+
 @[simp] theorem toVec_mkHorizVert (v : E2) (t : ℝ) :
     toVec A (mkHorizVert (A := A) v t) = horizEmbedCLM v + vertEmbedCLM t := (rfl)
+
 @[simp] theorem horiz_mk (a b c : ℝ) : (mk (A := A) a b c).horiz = WithLp.toLp 2 ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 @[simp] theorem horiz_mkHorizVert (v : E2) (t : ℝ) : (mkHorizVert (A := A) v t).horiz = v := by
   simp [mkHorizVert, horiz]
+
 @[simp] theorem vert_mkHorizVert (v : E2) (t : ℝ) : (mkHorizVert (A := A) v t).vert = t := by
   simp [mkHorizVert, vert]
+
 @[simp] theorem z_mkHorizVert (v : E2) (t : ℝ) : (mkHorizVert (A := A) v t).z = t :=
   vert_mkHorizVert (A := A) v t
 
@@ -197,6 +232,7 @@ theorem ext_horiz_vert {p q : SemidirectR2R A} (hh : p.horiz = q.horiz) (hv : p.
     p = q := ext (congrArg (fun u ↦ u 0) hh) (congrArg (fun u ↦ u 1) hh) hv
 
 @[simp] theorem mk_x_y_z (p : SemidirectR2R A) : mk p.x p.y p.z = p := by ext <;> rfl
+
 @[simp] theorem mkHorizVert_horiz_vert (p : SemidirectR2R A) : mkHorizVert p.horiz p.vert = p :=
   ext_horiz_vert (by simp) (by simp)
 
@@ -207,6 +243,7 @@ def toVecDiffeomorph (A : Matrix (Fin 2) (Fin 2) ℝ) : SemidirectR2R A ≃ₘ�
   contMDiff_invFun := contMDiff_id
 
 @[simp] theorem coe_toVecDiffeomorph : ⇑(toVecDiffeomorph A) = toVec A := (rfl)
+
 @[simp] theorem coe_toVecDiffeomorph_symm : ⇑(toVecDiffeomorph A).symm = (toVec A).symm := (rfl)
 
 @[simp] theorem mfderiv_toVecDiffeomorph (p : SemidirectR2R A) (v : TangentSpace J3 p) :
@@ -235,8 +272,10 @@ def Aop : E2 →L[ℝ] E2 := A.toEuclideanLin.toContinuousLinearMap
 /-- Matrix-vector entrywise formula for `Aop A`. -/
 theorem Aop_apply (u : E2) (i : Fin 2) : Aop A u i = ∑ j : Fin 2, A i j * u j := by
   simp [Aop, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
+
 @[simp] theorem Aop_apply_zero (u : E2) : Aop A u 0 = A 0 0 * u 0 + A 0 1 * u 1 := by
   rw [Aop_apply, Fin.sum_univ_two]
+
 @[simp] theorem Aop_apply_one (u : E2) : Aop A u 1 = A 1 0 * u 0 + A 1 1 * u 1 := by
   rw [Aop_apply, Fin.sum_univ_two]
 
@@ -244,27 +283,35 @@ theorem Aop_apply (u : E2) (i : Fin 2) : Aop A u i = ∑ j : Fin 2, A i j * u j 
 def expOp (t : ℝ) : E2 →L[ℝ] E2 := NormedSpace.exp (t • Aop A)
 
 @[simp] theorem expOp_zero : expOp A 0 = 1 := by simp [expOp]
+
 /-- Group homomorphism law `exp((s + t) A) = exp(s A) ∘ exp(t A)`. -/
 theorem expOp_add (s t : ℝ) : expOp A (s + t) = expOp A s * expOp A t := by
   unfold expOp; rw [add_smul]
   exact NormedSpace.exp_add_of_commute ((Commute.refl (Aop A)).smul_left s |>.smul_right t)
+
 @[simp] theorem expOp_neg_mul (t : ℝ) : expOp A (-t) * expOp A t = 1 := by
   rw [← expOp_add, neg_add_cancel, expOp_zero]
+
 @[simp] theorem expOp_mul_neg (t : ℝ) : expOp A t * expOp A (-t) = 1 := by
   rw [← expOp_add, add_neg_cancel, expOp_zero]
+
 @[simp] theorem expOp_neg_apply (t : ℝ) (u : E2) : expOp A (-t) (expOp A t u) = u := by
   change (expOp A (-t) * expOp A t) u = u; rw [expOp_neg_mul]; rfl
+
 @[simp] theorem expOp_apply_neg (t : ℝ) (u : E2) : expOp A t (expOp A (-t) u) = u := by
   change (expOp A t * expOp A (-t)) u = u; rw [expOp_mul_neg]; rfl
 
 /-- The operator exponential curve `t ↦ expOp A t` is real-analytic. -/
 theorem contDiff_expOp : ContDiff ℝ ω (expOp A) := TauCeti.contDiff_exp_smul (Aop A)
+
 /-- The derivative of `t ↦ expOp A t` at `t` is `expOp A t * Aop A`. -/
 theorem hasDerivAt_expOp (t : ℝ) : HasDerivAt (expOp A) (expOp A t * Aop A) t :=
   hasDerivAt_exp_smul_const (Aop A) t
+
 /-- At `t = 0`, the derivative of `t ↦ expOp A t` is `Aop A`. -/
 theorem hasDerivAt_expOp_zero : HasDerivAt (expOp A) (Aop A) 0 := by
   simpa using hasDerivAt_expOp A 0
+
 /-- For any `u ∈ ℝ²`, the derivative of `t ↦ expOp A t u` at `t` is `expOp A t (Aop A u)`. -/
 theorem hasDerivAt_expOp_apply (u : E2) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ expOp A s u) (expOp A t (Aop A u)) t :=
@@ -317,8 +364,10 @@ variable {A : Matrix (Fin 2) (Fin 2) ℝ}
 /-- Semidirect-product multiplication `(v, t) * (w, s) = (v + exp(t A) w, t + s)`. -/
 instance : Mul (SemidirectR2R A) :=
   ⟨fun p q ↦ mkHorizVert (p.horiz + expOp A p.vert q.horiz) (p.vert + q.vert)⟩
+
 /-- Identity element `(0, 0, 0)` of `SemidirectR2R A`. -/
 instance : One (SemidirectR2R A) := ⟨(toVec A).symm 0⟩
+
 /-- Inversion `(v, t)⁻¹ = (-exp(-t A) v, -t)` in `SemidirectR2R A`. -/
 instance : Inv (SemidirectR2R A) :=
   ⟨fun p ↦ mkHorizVert (-(expOp A (-p.vert) p.horiz)) (-p.vert)⟩
@@ -326,19 +375,30 @@ instance : Inv (SemidirectR2R A) :=
 @[simp] theorem horiz_mul (p q : SemidirectR2R A) :
     (p * q).horiz = p.horiz + expOp A p.vert q.horiz := by
   change (mkHorizVert (p.horiz + expOp A p.vert q.horiz) (p.vert + q.vert)).horiz = _; simp
+
 @[simp] theorem vert_mul (p q : SemidirectR2R A) : (p * q).vert = p.vert + q.vert := by
   change (mkHorizVert (p.horiz + expOp A p.vert q.horiz) (p.vert + q.vert)).vert = _; simp
+
 @[simp] theorem z_mul (p q : SemidirectR2R A) : (p * q).z = p.z + q.z := vert_mul p q
+
 @[simp] theorem toVec_one : toVec A (1 : SemidirectR2R A) = 0 := (rfl)
+
 @[simp] theorem horiz_one : (1 : SemidirectR2R A).horiz = 0 := by ext i; fin_cases i <;> rfl
+
 @[simp] theorem vert_one : (1 : SemidirectR2R A).vert = 0 := (rfl)
+
 @[simp] theorem x_one : (1 : SemidirectR2R A).x = 0 := (rfl)
+
 @[simp] theorem y_one : (1 : SemidirectR2R A).y = 0 := (rfl)
+
 @[simp] theorem z_one : (1 : SemidirectR2R A).z = 0 := (rfl)
+
 @[simp] theorem horiz_inv (p : SemidirectR2R A) : p⁻¹.horiz = -(expOp A (-p.vert) p.horiz) := by
   change (mkHorizVert (-(expOp A (-p.vert) p.horiz)) (-p.vert)).horiz = _; simp
+
 @[simp] theorem vert_inv (p : SemidirectR2R A) : p⁻¹.vert = -p.vert := by
   change (mkHorizVert (-(expOp A (-p.vert) p.horiz)) (-p.vert)).vert = _; simp
+
 @[simp] theorem z_inv (p : SemidirectR2R A) : p⁻¹.z = -p.z := vert_inv p
 
 /-- `SemidirectR2R A` is a group under the semidirect-product law. -/
@@ -398,8 +458,10 @@ def mulLeftLinearPart (A : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) : E3 →L[ℝ] 
 @[simp] theorem mulLeftLinearPart_apply (A : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) (v : E3) :
     mulLeftLinearPart A t v =
       horizEmbedCLM (expOp A t (horizCLM v)) + vertEmbedCLM (vertCLM v) := (rfl)
+
 theorem horizCLM_mulLeftLinearPart (A : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) (v : E3) :
     horizCLM (mulLeftLinearPart A t v) = expOp A t (horizCLM v) := by simp [mulLeftLinearPart]
+
 theorem vertCLM_mulLeftLinearPart (A : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) (v : E3) :
     vertCLM (mulLeftLinearPart A t v) = vertCLM v := by simp [mulLeftLinearPart]
 
@@ -427,6 +489,7 @@ theorem tangentSpaceCastModel_mfderiv_mul_left (p q : SemidirectR2R A) (v : Tang
     horizCLM (tangentSpaceCastModel J3 (p * q) (mfderiv J3 J3 (p * ·) q v)) =
       expOp A p.vert (horizCLM (tangentSpaceCastModel J3 q v)) := by
   rw [tangentSpaceCastModel_mfderiv_mul_left]; simp
+
 theorem vertCLM_mfderiv_mul_left (p q : SemidirectR2R A) (v : TangentSpace J3 q) :
     vertCLM (tangentSpaceCastModel J3 (p * q) (mfderiv J3 J3 (p * ·) q v)) =
       vertCLM (tangentSpaceCastModel J3 q v) := by
@@ -446,6 +509,7 @@ theorem tangentSpaceCastModel_mulInvariantVectorField
     horizCLM (tangentSpaceCastModel J3 p (mulInvariantVectorField v p)) =
       expOp A p.vert (horizCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) v)) := by
   rw [tangentSpaceCastModel_mulInvariantVectorField]; simp
+
 theorem vertCLM_mulInvariantVectorField
     (v : GroupLieAlgebra J3 (SemidirectR2R A)) (p : SemidirectR2R A) :
     vertCLM (tangentSpaceCastModel J3 p (mulInvariantVectorField v p)) =
@@ -477,6 +541,7 @@ def stdInnerForm :
 
 private theorem stdInnerForm_symm (v w : TangentSpace J3 (1 : SemidirectR2R A)) :
     stdInnerForm A v w = stdInnerForm A w v := by simp [real_inner_comm]
+
 private theorem stdInnerForm_pos (v : TangentSpace J3 (1 : SemidirectR2R A)) (hv : v ≠ 0) :
     0 < stdInnerForm A v v := by
   rw [stdInnerForm_apply]; exact real_inner_self_pos.2 (by simpa using hv)
@@ -491,10 +556,12 @@ def riemannianMetric :
 instance instRiemannianBundle :
     RiemannianBundle (fun p : SemidirectR2R A ↦ TangentSpace J3 p) :=
   ⟨(riemannianMetric A).toRiemannianMetric⟩
+
 /-- The canonical left-invariant Riemannian metric on `SemidirectR2R A` is real-analytic. -/
 instance instIsContMDiffRiemannianBundle :
     IsContMDiffRiemannianBundle J3 ω E3 (fun p : SemidirectR2R A ↦ TangentSpace J3 p) :=
   Bundle.instIsContMDiffRiemannianBundle (riemannianMetric A)
+
 /-- The canonical left-invariant Riemannian metric on `SemidirectR2R A` is continuous. -/
 instance instIsContinuousRiemannianBundle :
     IsContinuousRiemannianBundle E3 (fun p : SemidirectR2R A ↦ TangentSpace J3 p) :=
@@ -552,15 +619,19 @@ theorem inner_apply (p : SemidirectR2R A) (v w : TangentSpace J3 p) :
 /-- Left multiplication on `SemidirectR2R A`, as a group homomorphism into its isometry group. -/
 def mulLeftIsom : SemidirectR2R A →* Isom J3 (SemidirectR2R A) :=
   TauCeti.mulLeftIsom (inner_mulInvariantVectorField A)
+
 @[simp] theorem mulLeftIsom_apply (g p : SemidirectR2R A) : mulLeftIsom A g p = g * p :=
   TauCeti.mulLeftIsom_apply (inner_mulInvariantVectorField A) g p
+
 /-- Distinct elements of `SemidirectR2R A` act by distinct isometries. -/
 theorem mulLeftIsom_injective : Function.Injective (mulLeftIsom A) := fun _ _ h ↦ by
   simpa using DFunLike.congr_fun h 1
+
 /-- The isometry group of `SemidirectR2R A` acts transitively: `SemidirectR2R A` is homogeneous. -/
 instance isPretransitive_isom :
     MulAction.IsPretransitive (Isom J3 (SemidirectR2R A)) (SemidirectR2R A) :=
   TauCeti.isPretransitive_isom_of_inner_mulInvariantVectorField (inner_mulInvariantVectorField A)
+
 /-- `SemidirectR2R A` is complete for the Riemannian distance induced by its left-invariant
 metric. -/
 theorem completeSpace_ofRiemannianMetric :
@@ -591,26 +662,33 @@ def horizLie (u : E2) : GroupLieAlgebra J3 (SemidirectR2R A) :=
       EuclideanSpace.single i (1 : ℝ) := by
   change (tangentOneIso A) ((tangentOneIso A).symm (EuclideanSpace.basisFun (Fin 3) ℝ i)) = _
   rw [LinearIsometryEquiv.apply_symm_apply, EuclideanSpace.basisFun_apply]
+
 @[simp] theorem tangentSpaceCastModel_horizLie (u : E2) :
     tangentSpaceCastModel J3 (1 : SemidirectR2R A) (horizLie A u) = horizEmbedCLM u := by
   simp [horizLie]
+
 theorem horizCLM_stdBasis_zero :
     horizCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) (stdBasis A 0)) =
       EuclideanSpace.single (0 : Fin 2) (1 : ℝ) := by
   rw [tangentSpaceCastModel_stdBasis]; ext i; fin_cases i <;> simp
+
 theorem horizCLM_stdBasis_one :
     horizCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) (stdBasis A 1)) =
       EuclideanSpace.single (1 : Fin 2) (1 : ℝ) := by
   rw [tangentSpaceCastModel_stdBasis]; ext i; fin_cases i <;> simp
+
 theorem horizCLM_stdBasis_two :
     horizCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) (stdBasis A 2)) = 0 := by
   rw [tangentSpaceCastModel_stdBasis]; ext i; fin_cases i <;> simp
+
 theorem vertCLM_stdBasis_zero :
     vertCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) (stdBasis A 0)) = 0 := by
   rw [tangentSpaceCastModel_stdBasis]; simp
+
 theorem vertCLM_stdBasis_one :
     vertCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) (stdBasis A 1)) = 0 := by
   rw [tangentSpaceCastModel_stdBasis]; simp
+
 theorem vertCLM_stdBasis_two :
     vertCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) (stdBasis A 2)) = 1 := by
   rw [tangentSpaceCastModel_stdBasis]; simp
@@ -724,6 +802,7 @@ theorem bracket_apply (v w : GroupLieAlgebra J3 (SemidirectR2R A)) :
         vertCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) w) •
           Aop A (horizCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) v)) := by
   rw [bracket_apply]; simp
+
 theorem vertCLM_bracket (v w : GroupLieAlgebra J3 (SemidirectR2R A)) :
     vertCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) ⁅v, w⁆) = 0 := by
   rw [bracket_apply]; simp
@@ -833,6 +912,7 @@ theorem horizCLM_tangentAd (p : SemidirectR2R A)
       expOp A p.vert (horizCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) v)) -
         vertCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A) v) • Aop A p.horiz := by
   rw [tangentAd_apply]; simp
+
 theorem vertCLM_tangentAd (p : SemidirectR2R A)
     (v : GroupLieAlgebra J3 (SemidirectR2R A)) :
     vertCLM (tangentSpaceCastModel J3 (1 : SemidirectR2R A)
@@ -947,9 +1027,11 @@ def orthAutIsom : Isom J3 (SemidirectR2R A) where
 @[simp] theorem horiz_orthAutIsom (p : SemidirectR2R A) :
     (orthAutIsom A Q ε hε hQ p).horiz = Q p.horiz := by
   change (mkHorizVert (A := A) (Q p.horiz) (ε * p.vert)).horiz = Q p.horiz; simp
+
 @[simp] theorem vert_orthAutIsom (p : SemidirectR2R A) :
     (orthAutIsom A Q ε hε hQ p).vert = ε * p.vert := by
   change (mkHorizVert (A := A) (Q p.horiz) (ε * p.vert)).vert = ε * p.vert; simp
+
 @[simp] theorem orthAutIsom_one : orthAutIsom A Q ε hε hQ 1 = 1 := by
   apply ext_horiz_vert <;> simp
 
@@ -994,32 +1076,42 @@ def horizNegIsom : Isom J3 (SemidirectR2R A) :=
 
 @[simp] theorem horiz_horizNegIsom (p : SemidirectR2R A) : (horizNegIsom A p).horiz = -p.horiz :=
   horiz_orthAutIsom A negEquiv2 1 (Or.inl rfl) (negEquiv2_intertwine A) p
+
 @[simp] theorem vert_horizNegIsom (p : SemidirectR2R A) : (horizNegIsom A p).vert = p.vert := by
   rw [horizNegIsom, vert_orthAutIsom, one_mul]
+
 @[simp] theorem x_horizNegIsom (p : SemidirectR2R A) : (horizNegIsom A p).x = -p.x :=
   congrArg (fun u : E2 ↦ u 0) (horiz_horizNegIsom A p)
+
 @[simp] theorem y_horizNegIsom (p : SemidirectR2R A) : (horizNegIsom A p).y = -p.y :=
   congrArg (fun u : E2 ↦ u 1) (horiz_horizNegIsom A p)
+
 @[simp] theorem z_horizNegIsom (p : SemidirectR2R A) : (horizNegIsom A p).z = p.z :=
   vert_horizNegIsom A p
+
 /-- Horizontal inversion acts on coordinates by `(x, y, z) ↦ (-x, -y, z)`. -/
 theorem horizNegIsom_apply (p : SemidirectR2R A) : horizNegIsom A p = mk (-p.x) (-p.y) p.z := by
   ext <;> simp
+
 @[simp] theorem horizNegIsom_one : horizNegIsom A 1 = 1 :=
   orthAutIsom_one A negEquiv2 1 (Or.inl rfl) (negEquiv2_intertwine A)
+
 /-- Horizontal inversion is a group automorphism of `SemidirectR2R A`. -/
 theorem horizNegIsom_mul (p q : SemidirectR2R A) :
     horizNegIsom A (p * q) = horizNegIsom A p * horizNegIsom A q :=
   orthAutIsom_mul A negEquiv2 1 (Or.inl rfl) (negEquiv2_intertwine A) p q
+
 /-- Horizontal inversion is a nontrivial isometry of `SemidirectR2R A`. -/
 theorem horizNegIsom_ne_one : horizNegIsom A ≠ 1 := by
   intro h
   have hx := congrArg SemidirectR2R.x (DFunLike.congr_fun h (mk (A := A) 1 0 0))
   simp only [x_horizNegIsom, x_mk, RiemannianIsometry.one_apply] at hx; norm_num at hx
+
 /-- For every `2 × 2` real matrix `A`, horizontal inversion is not a left translation. -/
 theorem horizNegIsom_not_mem_range_mulLeftIsom :
     horizNegIsom A ∉ (TauCeti.mulLeftIsom (inner_mulInvariantVectorField A)).range :=
   not_mem_range_mulLeftIsom_of_fix_one (horizNegIsom_one A) (horizNegIsom_ne_one A)
+
 /-- For every `2 × 2` real matrix `A`, left translations are a proper subgroup of
 `Isom(SemidirectR2R A)`: the stabilizer at `1` always contains `horizNegIsom A`. -/
 theorem range_mulLeftIsom_ne_top :
@@ -1072,49 +1164,62 @@ def diagFlipYIsom : Isom J3 (SemidirectR2R A) :=
 
 @[simp] theorem x_diagFlipXIsom (p : SemidirectR2R A) : (diagFlipXIsom A h01 h10 p).x = -p.x := by
   rw [← horiz_apply_zero, diagFlipXIsom, horiz_orthAutIsom]; simp [signFlipEquiv2]
+
 @[simp] theorem y_diagFlipXIsom (p : SemidirectR2R A) : (diagFlipXIsom A h01 h10 p).y = p.y := by
   rw [← horiz_apply_one, diagFlipXIsom, horiz_orthAutIsom]; simp [signFlipEquiv2]
+
 @[simp] theorem z_diagFlipXIsom (p : SemidirectR2R A) : (diagFlipXIsom A h01 h10 p).z = p.z := by
   rw [← vert_eq_z, diagFlipXIsom, vert_orthAutIsom, one_mul, vert_eq_z]
+
 @[simp] theorem x_diagFlipYIsom (p : SemidirectR2R A) : (diagFlipYIsom A h01 h10 p).x = p.x := by
   rw [← horiz_apply_zero, diagFlipYIsom, horiz_orthAutIsom]; simp [signFlipEquiv2]
+
 @[simp] theorem y_diagFlipYIsom (p : SemidirectR2R A) : (diagFlipYIsom A h01 h10 p).y = -p.y := by
   rw [← horiz_apply_one, diagFlipYIsom, horiz_orthAutIsom]; simp [signFlipEquiv2]
+
 @[simp] theorem z_diagFlipYIsom (p : SemidirectR2R A) : (diagFlipYIsom A h01 h10 p).z = p.z := by
   rw [← vert_eq_z, diagFlipYIsom, vert_orthAutIsom, one_mul, vert_eq_z]
 
 /-- The `x`-axis reflection fixes `1`. -/
 theorem diagFlipXIsom_one : diagFlipXIsom A h01 h10 1 = 1 := orthAutIsom_one A _ 1 (Or.inl rfl) _
+
 /-- The `y`-axis reflection fixes `1`. -/
 theorem diagFlipYIsom_one : diagFlipYIsom A h01 h10 1 = 1 := orthAutIsom_one A _ 1 (Or.inl rfl) _
+
 /-- The `x`-axis reflection is a group automorphism of `SemidirectR2R A`. -/
 theorem diagFlipXIsom_mul (p q : SemidirectR2R A) :
     diagFlipXIsom A h01 h10 (p * q) = diagFlipXIsom A h01 h10 p * diagFlipXIsom A h01 h10 q :=
   orthAutIsom_mul A _ 1 (Or.inl rfl) _ p q
+
 /-- The `y`-axis reflection is a group automorphism of `SemidirectR2R A`. -/
 theorem diagFlipYIsom_mul (p q : SemidirectR2R A) :
     diagFlipYIsom A h01 h10 (p * q) = diagFlipYIsom A h01 h10 p * diagFlipYIsom A h01 h10 q :=
   orthAutIsom_mul A _ 1 (Or.inl rfl) _ p q
+
 /-- The `x`-axis reflection is nontrivial. -/
 theorem diagFlipXIsom_ne_one : diagFlipXIsom A h01 h10 ≠ 1 := by
   intro h
   have hx := congrArg SemidirectR2R.x (DFunLike.congr_fun h (mk (A := A) 1 0 0))
   simp only [x_diagFlipXIsom, x_mk, RiemannianIsometry.one_apply] at hx; norm_num at hx
+
 /-- The `y`-axis reflection is nontrivial. -/
 theorem diagFlipYIsom_ne_one : diagFlipYIsom A h01 h10 ≠ 1 := by
   intro h
   have hy := congrArg SemidirectR2R.y (DFunLike.congr_fun h (mk (A := A) 0 1 0))
   simp only [y_diagFlipYIsom, y_mk, RiemannianIsometry.one_apply] at hy; norm_num at hy
+
 /-- For diagonal `A`, `diagFlipXIsom` does not lie in the range of left translations. -/
 theorem diagFlipXIsom_not_mem_range_mulLeftIsom :
     diagFlipXIsom A h01 h10 ∉ (TauCeti.mulLeftIsom (inner_mulInvariantVectorField A)).range :=
   not_mem_range_mulLeftIsom_of_fix_one
     (diagFlipXIsom_one A h01 h10) (diagFlipXIsom_ne_one A h01 h10)
+
 /-- For diagonal `A`, `diagFlipYIsom` does not lie in the range of left translations. -/
 theorem diagFlipYIsom_not_mem_range_mulLeftIsom :
     diagFlipYIsom A h01 h10 ∉ (TauCeti.mulLeftIsom (inner_mulInvariantVectorField A)).range :=
   not_mem_range_mulLeftIsom_of_fix_one
     (diagFlipYIsom_one A h01 h10) (diagFlipYIsom_ne_one A h01 h10)
+
 /-- The product of the two coordinate reflections equals horizontal inversion. -/
 theorem diagFlipXIsom_mul_diagFlipYIsom :
     diagFlipXIsom A h01 h10 * diagFlipYIsom A h01 h10 = horizNegIsom A := by ext p <;> simp

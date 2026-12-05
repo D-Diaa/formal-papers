@@ -348,10 +348,13 @@ end OutwardMinimizing
 section GeneralCalibration
 
 private def calibRad (ε : ℝ) : ℝ := ε ^ (-(1 / 4 : ℝ))
+
 private def calibCutIn (ε : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   Real.smoothTransition ((p.1 ^ 2 + p.2.1 ^ 2 - ε ^ 4) / (ε ^ 2 - ε ^ 4))
+
 private def outerCylCutoff (R : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   1 - Real.smoothTransition (((p.1 ^ 2 + p.2.1 ^ 2) ^ 2 + p.2.2 ^ 2 - R ^ 4) / (3 * R ^ 4))
+
 private def calibCutoff (ε : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   calibCutIn ε p * outerCylCutoff (calibRad ε) p
 

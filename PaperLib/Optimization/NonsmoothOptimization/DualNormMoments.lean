@@ -158,16 +158,22 @@ theorem dualOfInner_def (e : E ≃L[ℝ] F) (v : E) :
 
 @[simp, grind =] theorem dualOfInner_apply (e : E ≃L[ℝ] F) (v : E) (y : F) :
     dualOfInner e v y = ⟪v, e.symm y⟫ := by rfl
+
 @[grind =] theorem dualOfInner_apply_equiv (e : E ≃L[ℝ] F) (v x : E) :
     dualOfInner e v (e x) = ⟪v, x⟫ := by simp [dualOfInner_apply]
+
 @[simp, grind =] theorem dualOfInner_smul (e : E ≃L[ℝ] F) (c : ℝ) (v : E) :
     dualOfInner e (c • v) = c • dualOfInner e v := by ext y; simp [real_inner_smul_left]
+
 @[simp, grind =] theorem dualOfInner_add (e : E ≃L[ℝ] F) (v₁ v₂ : E) :
     dualOfInner e (v₁ + v₂) = dualOfInner e v₁ + dualOfInner e v₂ := by ext y; simp [inner_add_left]
+
 @[simp, grind =] theorem dualOfInner_neg (e : E ≃L[ℝ] F) (v : E) :
     dualOfInner e (-v) = -dualOfInner e v := by ext y; simp [inner_neg_left]
+
 @[simp, grind =] theorem dualOfInner_sub (e : E ≃L[ℝ] F) (v₁ v₂ : E) :
     dualOfInner e (v₁ - v₂) = dualOfInner e v₁ - dualOfInner e v₂ := by ext y; simp [inner_sub_left]
+
 @[simp, grind =] theorem dualOfInner_zero (e : E ≃L[ℝ] F) : dualOfInner e 0 = 0 := by ext y; simp
 
 /-- Continuity of `dualOfInner e : E → StrongDual ℝ F`. -/

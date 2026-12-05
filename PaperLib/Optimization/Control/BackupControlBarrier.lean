@@ -32,9 +32,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 `x : E`, `ϕ x 0 = x` and `τ ↦ ϕ x τ` solves `ẋ = F (x)` on `[-T, T]`. -/
 @[expose] def IsFlowOn (F : E → E) (T : ℝ) (ϕ : E → ℝ → E) : Prop :=
   ∀ x : E, ϕ x 0 = x ∧ ∀ τ ∈ Icc (-T) T, HasDerivWithinAt (ϕ x) (F (ϕ x τ)) (Icc (-T) T) τ
+
 theorem isFlowOn_def (F : E → E) (T : ℝ) (ϕ : E → ℝ → E) :
     IsFlowOn F T ϕ = (∀ x : E,
       ϕ x 0 = x ∧ ∀ τ ∈ Icc (-T) T, HasDerivWithinAt (ϕ x) (F (ϕ x τ)) (Icc (-T) T) τ) := rfl
+
 @[grind =] theorem isFlowOn_iff {F : E → E} {T : ℝ} {ϕ : E → ℝ → E} :
     IsFlowOn F T ϕ ↔ ∀ x : E,
       ϕ x 0 = x ∧ ∀ τ ∈ Icc (-T) T, HasDerivWithinAt (ϕ x) (F (ϕ x τ)) (Icc (-T) T) τ := Iff.rfl
@@ -43,13 +45,17 @@ namespace IsFlowOn
 variable {F : E → E} {T : ℝ} {ϕ : E → ℝ → E}
 
 theorem apply_zero (hϕ : IsFlowOn F T ϕ) (x : E) : ϕ x 0 = x := (hϕ x).1
+
 theorem hasDerivWithinAt (hϕ : IsFlowOn F T ϕ) (x : E) {τ : ℝ} (hτ : τ ∈ Icc (-T) T) :
     HasDerivWithinAt (ϕ x) (F (ϕ x τ)) (Icc (-T) T) τ := (hϕ x).2 τ hτ
+
 theorem continuousOn (hϕ : IsFlowOn F T ϕ) (x : E) : ContinuousOn (ϕ x) (Icc (-T) T) :=
   fun _ hτ ↦ (hϕ.hasDerivWithinAt x hτ).continuousWithinAt
+
 theorem hasDerivAt (hϕ : IsFlowOn F T ϕ) (x : E) {τ : ℝ} (hτ : τ ∈ Ioo (-T) T) :
     HasDerivAt (ϕ x) (F (ϕ x τ)) τ :=
   (hϕ.hasDerivWithinAt x (Ioo_subset_Icc_self hτ)).hasDerivAt (Icc_mem_nhds hτ.1 hτ.2)
+
 theorem isLocalForwardODESol (hϕ : IsFlowOn F T ϕ) (hT : 0 ≤ T) (x : E) :
     ODE.IsLocalForwardODESol F univ x T (ϕ x) :=
   ⟨hT, hϕ.apply_zero x, fun _ _ ↦ mem_univ _, fun _ hτ ↦
@@ -256,9 +262,11 @@ variable {E : Type*}
 @[expose] noncomputable def continuousBackupBarrier (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ)
     (x : E) : ℝ :=
   min (sInf ((fun τ ↦ h (ϕ x τ)) '' Icc 0 T)) (h_b (ϕ x T))
+
 theorem continuousBackupBarrier_def (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (x : E) :
     continuousBackupBarrier h h_b ϕ T x =
       min (sInf ((fun τ ↦ h (ϕ x τ)) '' Icc 0 T)) (h_b (ϕ x T)) := rfl
+
 @[simp, grind =] theorem continuousBackupBarrier_apply (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ)
     (x : E) :
     continuousBackupBarrier h h_b ϕ T x =
@@ -268,8 +276,10 @@ theorem continuousBackupBarrier_def (h h_b : E → ℝ) (ϕ : E → ℝ → E) (
 @[expose] noncomputable def continuousBackupSafeSet (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) :
     Set E :=
   safeSet (continuousBackupBarrier h h_b ϕ T)
+
 theorem continuousBackupSafeSet_def (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) :
     continuousBackupSafeSet h h_b ϕ T = safeSet (continuousBackupBarrier h h_b ϕ T) := rfl
+
 @[simp, grind =] theorem mem_continuousBackupSafeSet_iff {h h_b : E → ℝ} {ϕ : E → ℝ → E} {T : ℝ}
     {x : E} :
     x ∈ continuousBackupSafeSet h h_b ϕ T ↔
@@ -291,8 +301,10 @@ theorem mem_continuousBackupSafeSet_iff_forall [TopologicalSpace E] {h h_b : E �
 /-- Terminal backward-reachable set `B_N = {x | 0 ≤ h_b (ϕ x T)}`. -/
 @[expose] def terminalBackwardSet (h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) : Set E :=
   {x | 0 ≤ h_b (ϕ x T)}
+
 theorem terminalBackwardSet_def (h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) :
     terminalBackwardSet h_b ϕ T = {x | 0 ≤ h_b (ϕ x T)} := rfl
+
 @[simp, grind =] theorem mem_terminalBackwardSet_iff {h_b : E → ℝ} {ϕ : E → ℝ → E} {T : ℝ}
     {x : E} :
     x ∈ terminalBackwardSet h_b ϕ T ↔ 0 ≤ h_b (ϕ x T) := Iff.rfl
@@ -396,8 +408,10 @@ section DiscreteBackupDefs
 /-- Uniform time grid `τ_i = T * (i / (N - 1))` for `i : Fin N`. -/
 @[expose] noncomputable def uniformTimeGrid (T : ℝ) (N : ℕ) (i : Fin N) : ℝ :=
   T * ((i : ℝ) / ((N - 1 : ℕ) : ℝ))
+
 theorem uniformTimeGrid_def (T : ℝ) (N : ℕ) (i : Fin N) :
     uniformTimeGrid T N i = T * ((i : ℝ) / ((N - 1 : ℕ) : ℝ)) := rfl
+
 @[simp, grind =] theorem uniformTimeGrid_apply (T : ℝ) (N : ℕ) (i : Fin N) :
     uniformTimeGrid T N i = T * ((i : ℝ) / ((N - 1 : ℕ) : ℝ)) := rfl
 
@@ -420,10 +434,12 @@ theorem uniformTimeGrid_mem_Icc_neg {T : ℝ} {N : ℕ} (hT : 0 ≤ T) (i : Fin 
 @[expose] noncomputable def backupSubconstraint {E : Type*} {N : ℕ} (h h_b : E → ℝ)
     (ϕ : E → ℝ → E) (T : ℝ) (i : Fin N) (x : E) : ℝ :=
   if i.val + 1 = N then h_b (ϕ x T) else h (ϕ x (uniformTimeGrid T N i))
+
 theorem backupSubconstraint_def {E : Type*} {N : ℕ} (h h_b : E → ℝ) (ϕ : E → ℝ → E)
     (T : ℝ) (i : Fin N) (x : E) :
     backupSubconstraint h h_b ϕ T i x =
       if i.val + 1 = N then h_b (ϕ x T) else h (ϕ x (uniformTimeGrid T N i)) := rfl
+
 @[simp, grind =] theorem backupSubconstraint_apply {E : Type*} {N : ℕ} (h h_b : E → ℝ)
     (ϕ : E → ℝ → E) (T : ℝ) (i : Fin N) (x : E) :
     backupSubconstraint h h_b ϕ T i x =
@@ -433,10 +449,12 @@ theorem backupSubconstraint_def {E : Type*} {N : ℕ} (h h_b : E → ℝ) (ϕ : 
 @[expose] noncomputable def discreteBackupBarrier {E : Type*}
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (N : ℕ) [NeZero N] (x : E) : ℝ :=
   pointwiseMin (backupSubconstraint (N := N) h h_b ϕ T) x
+
 theorem discreteBackupBarrier_def {E : Type*}
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (N : ℕ) [NeZero N] (x : E) :
     discreteBackupBarrier h h_b ϕ T N x =
       pointwiseMin (backupSubconstraint (N := N) h h_b ϕ T) x := rfl
+
 @[simp, grind =] theorem discreteBackupBarrier_apply {E : Type*}
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (N : ℕ) [NeZero N] (x : E) :
     discreteBackupBarrier h h_b ϕ T N x =
@@ -446,9 +464,11 @@ theorem discreteBackupBarrier_def {E : Type*}
 @[expose] noncomputable def discreteBackupSafeSet {E : Type*}
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (N : ℕ) [NeZero N] : Set E :=
   safeSet (discreteBackupBarrier h h_b ϕ T N)
+
 theorem discreteBackupSafeSet_def {E : Type*}
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (N : ℕ) [NeZero N] :
     discreteBackupSafeSet h h_b ϕ T N = safeSet (discreteBackupBarrier h h_b ϕ T N) := rfl
+
 @[simp, grind =] theorem mem_discreteBackupSafeSet_iff {E : Type*}
     {h h_b : E → ℝ} {ϕ : E → ℝ → E} {T : ℝ} {N : ℕ} [NeZero N] {x : E} :
     x ∈ discreteBackupSafeSet h h_b ϕ T N ↔
@@ -460,10 +480,12 @@ theorem discreteBackupSafeSet_def {E : Type*}
 @[expose] noncomputable def smoothedBackupBarrier {E : Type*}
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (N : ℕ) (θ : ℝ) (x : E) : ℝ :=
   softMin (backupSubconstraint (N := N) h h_b ϕ T) θ x
+
 theorem smoothedBackupBarrier_def {E : Type*}
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (N : ℕ) (θ : ℝ) (x : E) :
     smoothedBackupBarrier h h_b ϕ T N θ x =
       softMin (backupSubconstraint (N := N) h h_b ϕ T) θ x := rfl
+
 @[simp, grind =] theorem smoothedBackupBarrier_apply {E : Type*}
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (N : ℕ) (θ : ℝ) (x : E) :
     smoothedBackupBarrier h h_b ϕ T N θ x =
@@ -473,9 +495,11 @@ theorem smoothedBackupBarrier_def {E : Type*}
 @[expose] noncomputable def smoothedBackupSafeSet {E : Type*}
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (N : ℕ) (θ : ℝ) : Set E :=
   safeSet (smoothedBackupBarrier h h_b ϕ T N θ)
+
 theorem smoothedBackupSafeSet_def {E : Type*}
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) (N : ℕ) (θ : ℝ) :
     smoothedBackupSafeSet h h_b ϕ T N θ = safeSet (smoothedBackupBarrier h h_b ϕ T N θ) := rfl
+
 @[simp, grind =] theorem mem_smoothedBackupSafeSet_iff {E : Type*}
     {h h_b : E → ℝ} {ϕ : E → ℝ → E} {T : ℝ} {N : ℕ} {θ : ℝ} {x : E} :
     x ∈ smoothedBackupSafeSet h h_b ϕ T N θ ↔ 0 ≤ smoothedBackupBarrier h h_b ϕ T N θ x := Iff.rfl
@@ -484,10 +508,12 @@ theorem smoothedBackupSafeSet_def {E : Type*}
 @[expose] def backupReachableBoundary {E : Type*} [TopologicalSpace E]
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) : Set E :=
   frontier (safeSet h) ∩ terminalBackwardSet h_b ϕ T
+
 theorem backupReachableBoundary_def {E : Type*} [TopologicalSpace E]
     (h h_b : E → ℝ) (ϕ : E → ℝ → E) (T : ℝ) :
     backupReachableBoundary h h_b ϕ T =
       frontier (safeSet h) ∩ terminalBackwardSet h_b ϕ T := rfl
+
 @[simp, grind =] theorem mem_backupReachableBoundary_iff {E : Type*} [TopologicalSpace E]
     {h h_b : E → ℝ} {ϕ : E → ℝ → E} {T : ℝ} {y : E} :
     y ∈ backupReachableBoundary h h_b ϕ T ↔
@@ -497,10 +523,12 @@ theorem backupReachableBoundary_def {E : Type*} [TopologicalSpace E]
 @[expose] def BackupBoundaryCondition {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (h h_b : E → ℝ) (F_b : E → E) (ϕ : E → ℝ → E) (T : ℝ) : Prop :=
   ∀ y ∈ backupReachableBoundary h h_b ϕ T, 0 < lieDeriv F_b h y
+
 theorem backupBoundaryCondition_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (h h_b : E → ℝ) (F_b : E → E) (ϕ : E → ℝ → E) (T : ℝ) :
     BackupBoundaryCondition h h_b F_b ϕ T =
       (∀ y ∈ backupReachableBoundary h h_b ϕ T, 0 < lieDeriv F_b h y) := rfl
+
 @[grind =] theorem backupBoundaryCondition_iff {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {h h_b : E → ℝ} {F_b : E → E} {ϕ : E → ℝ → E} {T : ℝ} :
     BackupBoundaryCondition h h_b F_b ϕ T ↔
@@ -510,9 +538,11 @@ theorem backupBoundaryCondition_def {E : Type*} [NormedAddCommGroup E] [NormedSp
 @[expose] def backupFilterSet {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (f : E → U → E) (Uset : Set U) (b : E → ℝ) (α : ℝ → ℝ) (x : E) : Set U :=
   cbfSafetyFilterSet f Uset b α x
+
 theorem backupFilterSet_def {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (f : E → U → E) (Uset : Set U) (b : E → ℝ) (α : ℝ → ℝ) (x : E) :
     backupFilterSet f Uset b α x = cbfSafetyFilterSet f Uset b α x := rfl
+
 @[simp, grind =] theorem mem_backupFilterSet_iff {E U : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {f : E → U → E} {Uset : Set U} {b : E → ℝ} {α : ℝ → ℝ} {x : E} {u : U} :

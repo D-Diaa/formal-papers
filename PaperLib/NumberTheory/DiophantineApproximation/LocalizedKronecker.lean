@@ -907,7 +907,9 @@ private lemma inv_turanPeakAvg_lt {K : ℕ} (hK : 1 ≤ K) {ε : ℝ} (hε₀ : 
     (by field_simp [hKpos.ne']))
 
 private noncomputable def stdChar (t : ℝ) : ℂ := Complex.exp (2 * Real.pi * Complex.I * t)
+
 private lemma stdChar_zero : stdChar 0 = 1 := by simp [stdChar]
+
 private lemma stdChar_ne_zero (t : ℝ) : stdChar t ≠ 0 := Complex.exp_ne_zero _
 
 private lemma stdChar_add (s t : ℝ) : stdChar (s + t) = stdChar s * stdChar t := by

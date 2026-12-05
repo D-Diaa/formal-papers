@@ -128,6 +128,7 @@ theorem atkinLehnerOperator_fricke_eq {N : ℕ} (hN : N ∥ N) (k : ℤ)
     hN.atkinLehnerOperator k f =
       TauCeti.atkinLehnerOperator hN.pos dvd_rfl TauCeti.isAtkinLehnerMatrix_fricke k f :=
   hN.atkinLehnerOperator_eq TauCeti.isAtkinLehnerMatrix_fricke f
+
 /-- At $Q = N$, `hN.atkinLehnerOperatorCusp` agrees with Fricke `atkinLehnerOperatorCusp`. -/
 theorem atkinLehnerOperatorCusp_fricke_eq {N : ℕ} (hN : N ∥ N) (k : ℤ)
     (f : CuspForm ((Gamma0 N).map (mapGL ℝ)) k) :
@@ -185,9 +186,11 @@ $\mathrm{GL}_2$ Hecke ring along `HeckeRing.GL2.toLevelOneCoset N`. -/
 noncomputable def heckeGamma0ToLevelOne (N : ℕ) :
     𝕋 (Delta0 N) ((Gamma0 N).map (mapGL ℚ)) ℤ →ₗ[ℤ] IntegralHeckeRing 2 :=
   Finsupp.lmapDomain ℤ ℤ (toLevelOneCoset N)
+
 /-- Defining equation for `heckeGamma0ToLevelOne`. -/
 theorem heckeGamma0ToLevelOne_def (N : ℕ) :
     heckeGamma0ToLevelOne N = Finsupp.lmapDomain ℤ ℤ (toLevelOneCoset N) := by rfl
+
 /-- `heckeGamma0ToLevelOne` acts on single double-coset basis elements by `toLevelOneCoset`. -/
 @[simp, grind =]
 theorem heckeGamma0ToLevelOne_single (N : ℕ)
@@ -195,33 +198,42 @@ theorem heckeGamma0ToLevelOne_single (N : ℕ)
     heckeGamma0ToLevelOne N (HeckeCosetModule.single ℤ D c) =
       HeckeCosetModule.single ℤ (toLevelOneCoset N D) c :=
   HeckeCosetModule.mapDomain_single ℤ (toLevelOneCoset N) D c
+
 /-- `heckeGamma0ToLevelOne` maps the identity element $1$ to $1$. -/
 @[simp]
 theorem heckeGamma0ToLevelOne_one (N : ℕ) : heckeGamma0ToLevelOne N 1 = 1 := by
   rw [HeckeCosetModule.one_def, HeckeCosetModule.one_def, heckeGamma0ToLevelOne_single]
   congr 1; rw [HeckeCoset.one_def, HeckeCoset.one_def, toLevelOneCoset_mk]; rfl
+
 private abbrev G0Q (N : ℕ) := (Gamma0 N).map (mapGL ℚ)
+
 private abbrev HC0 (N : ℕ) := HeckeCoset (Delta0 N) (G0Q N) (G0Q N)
+
 private lemma eq_of_mem_support_single {Δ : Submonoid (GL (Fin 2) ℚ)}
     {H : Subgroup (GL (Fin 2) ℚ)} {D E : HeckeCoset Δ H H} {c : ℤ}
     (h : E ∈ (HeckeCosetModule.single ℤ D c).support) : E = D := by
   classical
   by_contra hne; exact HeckeCosetModule.mem_support_iff.mp h
     (by rw [HeckeCosetModule.single_apply, ite_eq_right_iff.mpr fun h ↦ absurd h.symm hne])
+
 private lemma toLevelOneCoset_eq_map (N : ℕ) (D : HC0 N) :
     toLevelOneCoset N D =
       D.map (Delta0_le_posDetInt N) (Gamma0_map_le_SLnZ N) (Gamma0_map_le_SLnZ N) := by
   rw [← HeckeCoset.mk_rep D, toLevelOneCoset_mk, HeckeCoset.map_mk]
+
 private lemma mapGL_coe_int (σ : SL(2, ℤ)) :
     ((mapGL ℚ σ : GL (Fin 2) ℚ) : Matrix (Fin 2) (Fin 2) ℚ) =
       ((σ : Matrix (Fin 2) (Fin 2) ℤ).map (Int.cast : ℤ → ℚ)) := by
   ext i j; simp [Matrix.SpecialLinearGroup.mapGL_coe_matrix]
+
 private lemma mapGL_det_eq_one (σ : SL(2, ℤ)) :
     ((mapGL ℚ σ : GL (Fin 2) ℚ) : Matrix (Fin 2) (Fin 2) ℚ).det = 1 := by
   rw [mapGL_coe_int, ← Int.cast_det, σ.prop, Int.cast_one]
+
 private lemma det_eq_one_of_mem_SLnZ {h : GL (Fin 2) ℚ} (hh : h ∈ SLnZ 2) :
     ((h : GL (Fin 2) ℚ) : Matrix (Fin 2) (Fin 2) ℚ).det = 1 := by
   obtain ⟨σ, rfl⟩ := (mem_SLnZ_iff 2).mp hh; exact mapGL_det_eq_one σ
+
 private lemma intMatrix_mul_eq {g₁ g₂ : GL (Fin 2) ℚ} {A₁ A₂ B : Matrix (Fin 2) (Fin 2) ℤ}
     (h₁ : (↑g₁ : Matrix (Fin 2) (Fin 2) ℚ) = A₁.map (Int.cast : ℤ → ℚ))
     (h₂ : (↑g₂ : Matrix (Fin 2) (Fin 2) ℚ) = A₂.map (Int.cast : ℤ → ℚ))
@@ -230,6 +242,7 @@ private lemma intMatrix_mul_eq {g₁ g₂ : GL (Fin 2) ℚ} {A₁ A₂ B : Matri
     dsimp only; rw [← hB]; ext i j
     change ((g₁ : Matrix (Fin 2) (Fin 2) ℚ) * (g₂ : Matrix (Fin 2) (Fin 2) ℚ)) i j = _
     rw [h₁, h₂]; simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma mem_Delta0_of_mul_mem_Delta0 (N : ℕ) {y w : GL (Fin 2) ℚ}
     (hy : y ∈ Delta0 N) (hy_cop : CoprimeDet N ⟨y, hy⟩) (hw_pos : w ∈ posDetInt 2)
     (hw_cop : ∀ W : Matrix (Fin 2) (Fin 2) ℤ,
@@ -252,6 +265,7 @@ private lemma mem_Delta0_of_mul_mem_Delta0 (N : ℕ) {y w : GL (Fin 2) ℚ}
   have hz := congrArg (Int.cast : ℤ → ZMod N) huv
   simp only [Int.cast_add, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, mul_zero,
     add_zero, Int.cast_one] at hz; rwa [mul_comm]
+
 private lemma mem_Gamma0_of_coprimeDet_mul_mem_Delta0 (N : ℕ) {y : GL (Fin 2) ℚ}
     (hy : y ∈ Delta0 N) (hy_cop : CoprimeDet N ⟨y, hy⟩) (σ : SL(2, ℤ))
     (hyσ : y * mapGL ℚ σ ∈ Delta0 N) : σ ∈ Gamma0 N := by
@@ -262,6 +276,7 @@ private lemma mem_Gamma0_of_coprimeDet_mul_mem_Delta0 (N : ℕ) {y : GL (Fin 2) 
       (hW.symm.trans (mapGL_coe_int σ)), σ.prop]; simp) hyσ
   exact mem_Gamma0_iff_dvd.mpr <|
     Matrix.map_injective Int.cast_injective (hB.symm.trans (mapGL_coe_int σ)) ▸ hBN
+
 private noncomputable def decompQuotientEquivLevelOne (N : ℕ) {g : GL (Fin 2) ℚ}
     (hg : g ∈ Delta0 N) (hg_cop : CoprimeDet N ⟨g, hg⟩) :
     DoubleCoset.DecompQuotient (G0Q N) (G0Q N) g ≃
@@ -296,10 +311,12 @@ private noncomputable def decompQuotientEquivLevelOne (N : ℕ) {g : GL (Fin 2) 
           (MonoidHom.mem_ker.mpr (Gamma_mem'.mp hτ_a)), ?_⟩⟩
       change g * (g⁻¹ * mapGL ℚ τ_a * g) * g⁻¹ = (mapGL ℚ τ_N)⁻¹ * (u : GL (Fin 2) ℚ)
       rw [← hσ, ← hσ_eq, map_mul]; group⟩
+
 private lemma decompQuotientEquivLevelOne_mk (N : ℕ) {g : GL (Fin 2) ℚ}
     (hg : g ∈ Delta0 N) (hg_cop : CoprimeDet N ⟨g, hg⟩) (x : G0Q N) :
     decompQuotientEquivLevelOne N hg hg_cop (QuotientGroup.mk x) =
       QuotientGroup.mk (Subgroup.inclusion (Gamma0_map_le_SLnZ N) x) := by rfl
+
 private lemma multiplicity_SLnZ_eq_Gamma0 (N : ℕ) {g₁ g₂ d : GL (Fin 2) ℚ}
     (hg₁ : g₁ ∈ Delta0 N) (hg₁_cop : CoprimeDet N ⟨g₁, hg₁⟩)
     (hg₂ : g₂ ∈ Delta0 N) (hg₂_cop : CoprimeDet N ⟨g₂, hg₂⟩) (hd : d ∈ Delta0 N) :
@@ -350,6 +367,7 @@ private lemma multiplicity_SLnZ_eq_Gamma0 (N : ℕ) {g₁ g₂ d : GL (Fin 2) �
   · obtain ⟨h₁, hh₁, h₂, hh₂, hw_eq⟩ := DoubleCoset.mem_doubleCoset.mp hw
     exact hw_eq ▸ (posDetInt 2).mul_mem ((posDetInt 2).mul_mem (SLnZ_le_posDetInt 2 hh₁)
       (Delta0_le_posDetInt N hg₂)) (SLnZ_le_posDetInt 2 hh₂)
+
 private lemma coprimeDetCoset_of_multiplicity_ne_zero (N : ℕ) [NeZero N] {D₁ D₂ E : HC0 N}
     (hD₁ : CoprimeDetCoset N N D₁) (hD₂ : CoprimeDetCoset N N D₂)
     (hmul : DoubleCoset.multiplicity (G0Q N) (G0Q N) (G0Q N)
@@ -373,6 +391,7 @@ private lemma coprimeDetCoset_of_multiplicity_ne_zero (N : ℕ) [NeZero N] {D₁
       ((coprimeDetCoset_self_mk N D₁.rep).mp (by rwa [HeckeCoset.mk_rep])))).mul_left
     (Int.isCoprime_iff_gcd_eq_one.mpr ((coprimeDet_iff N hA₂).mp
       ((coprimeDetCoset_self_mk N D₂.rep).mp (by rwa [HeckeCoset.mk_rep]))))
+
 private lemma exists_preimage_toLevelOneCoset_of_det_coprime (N : ℕ)
     {E' : HeckeCoset (posDetInt 2) (SLnZ 2) (SLnZ 2)}
     (hcop : ∀ A : Matrix (Fin 2) (Fin 2) ℤ,
@@ -391,6 +410,7 @@ private lemma exists_preimage_toLevelOneCoset_of_det_coprime (N : ℕ)
   exact ⟨diagCosetGamma0 N a fun _ ↦ hcop0,
     coprimeDetCoset_diagCosetGamma0_of_coprime N hpos (fun _ ↦ hcop0) hcop_prod,
     toLevelOneCoset_diagCosetGamma0 N a fun _ ↦ hcop0⟩
+
 private lemma heckeGamma0ToLevelOne_structureConstants (N : ℕ) [NeZero N] {D₁ D₂ : HC0 N}
     (hD₁ : CoprimeDetCoset N N D₁) (hD₂ : CoprimeDetCoset N N D₂) :
     heckeGamma0ToLevelOne N
@@ -446,6 +466,7 @@ private lemma heckeGamma0ToLevelOne_structureConstants (N : ℕ) [NeZero N] {D�
     rw [hdetA, ← Int.isCoprime_iff_gcd_eq_one]
     exact (Int.isCoprime_iff_gcd_eq_one.mpr ((coprimeDet_iff N hA₁).mp hg₁_cop)).mul_left
       (Int.isCoprime_iff_gcd_eq_one.mpr ((coprimeDet_iff N hA₂).mp hg₂_cop))
+
 private lemma smul_hecke_eq_zsmul {Δ : Submonoid (GL (Fin 2) ℚ)} {H : Subgroup (GL (Fin 2) ℚ)} :
     (@Module.toDistribMulAction ℤ (HeckeCosetModule Δ H H ℤ) _ _
         (HeckeCosetModule.instModule ℤ)).toDistribSMul.toSMul =
@@ -479,6 +500,7 @@ theorem heckeGamma0ToLevelOne_mul_single_single (N : ℕ) [NeZero N]
         heckeGamma0ToLevelOne N (HeckeCosetModule.single ℤ D₂ 1) :=
   heckeGamma0ToLevelOne_mul_of_coprimeDet N
     (fun _ h ↦ eq_of_mem_support_single h ▸ hD₁) (fun _ h ↦ eq_of_mem_support_single h ▸ hD₂)
+
 private lemma support_add_subset {N : ℕ} {a b : 𝕋 (Delta0 N) (G0Q N) ℤ} {P : HC0 N → Prop}
     (ha : ∀ D ∈ a.support, P D) (hb : ∀ D ∈ b.support, P D) : ∀ D ∈ (a + b).support, P D :=
   fun D hD ↦ by
@@ -487,6 +509,7 @@ private lemma support_add_subset {N : ℕ} {a b : 𝕋 (Delta0 N) (G0Q N) ℤ} {
     by_cases ha0 : a D = 0
     · exact hb D (HeckeCosetModule.mem_support_iff.mpr (by simpa [ha0] using hnz))
     · exact ha D (HeckeCosetModule.mem_support_iff.mpr ha0)
+
 private lemma support_mul_subset_coprimeDet (N : ℕ) [NeZero N] {x y : 𝕋 (Delta0 N) (G0Q N) ℤ}
     (hx : ∀ D ∈ x.support, CoprimeDetCoset N N D) (hy : ∀ D ∈ y.support, CoprimeDetCoset N N D) :
     ∀ E ∈ (x * y).support, CoprimeDetCoset N N E := fun E hE ↦ by
@@ -501,11 +524,13 @@ private lemma support_mul_subset_coprimeDet (N : ℕ) [NeZero N] {x y : 𝕋 (De
       (G0Q N) (G0Q N) (G0Q N) D₁.rep D₂.rep E) = 0 by simp [h0])
   rw [HeckeCosetModule.structureConstants_apply] at hsc
   exact coprimeDetCoset_of_multiplicity_ne_zero N (hx D₁ hD₁) (hy D₂ hD₂) (by exact_mod_cast hsc)
+
 private lemma coprimeDetCoset_one (N : ℕ) : CoprimeDetCoset N N (1 : HC0 N) := by
   rw [HeckeCoset.one_def, coprimeDetCoset_self_mk, coprimeDet_iff N
     (show ((1 : GL (Fin 2) ℚ) : Matrix (Fin 2) (Fin 2) ℚ) =
       (1 : Matrix (Fin 2) (Fin 2) ℤ).map (Int.cast : ℤ → ℚ) by
       ext i j; by_cases hij : i = j <;> simp [hij])]; simp
+
 private lemma support_subset_coprimeDet_of_mem_closure (N : ℕ) [NeZero N]
     {x : 𝕋 (Delta0 N) (G0Q N) ℤ}
     (hx : x ∈ Subring.closure
@@ -541,6 +566,7 @@ theorem heckeGamma0ToLevelOne_heckeTScalarGamma0 (N : ℕ) {c : ℕ} (hc : Nat.C
   · rw [heckeTScalarGamma0_def, heckeTScalar_def]
     exact heckeGamma0ToLevelOne_diagElemGamma0 N (Nat.pos_of_ne_zero hc0)
       (Nat.pos_of_ne_zero hc0) dvd_rfl hc
+
 private lemma heckeGamma0ToLevelOne_heckeTGeneratorRecGamma0 (N : ℕ) [NeZero N] {p : ℕ}
     (hp : p.Prime) (hpN : Nat.Coprime p N) :
     ∀ r : ℕ, heckeGamma0ToLevelOne N (heckeTGeneratorRecGamma0 N p r) = heckeT (p ^ r) := by
@@ -597,6 +623,7 @@ theorem heckeGamma0ToLevelOne_heckeTCompositeGamma0 (N : ℕ) [NeZero N] {m : �
           (fun h0 ↦ hm (by rw [← hm_eq, h0, mul_zero])) hm'N,
         HeckeRing.GL2.heckeT_mul_of_coprime (p ^ v) m' ((Nat.coprime_ordCompl hp hm).pow_left v),
         hm_eq]
+
 private noncomputable def levelOneCosetLiftBasis (N : ℕ)
     (E : HeckeCoset (posDetInt 2) (SLnZ 2) (SLnZ 2)) :
     𝕋 (Delta0 N) ((Gamma0 N).map (mapGL ℚ)) ℤ := by classical
@@ -612,6 +639,7 @@ noncomputable def heckeLevelOneToGamma0 (N : ℕ) :
       map_zero' := by rw [HeckeCosetModule.sum_def]; simp
       map_add' := fun _ _ ↦ Finsupp.sum_add_index' (fun _ ↦ zero_smul ℤ _)
         (fun _ _ _ ↦ add_smul _ _ _) }
+
 private lemma heckeLevelOneToGamma0_single (N : ℕ)
     (E : HeckeCoset (posDetInt 2) (SLnZ 2) (SLnZ 2)) (c : ℤ) :
     heckeLevelOneToGamma0 N (HeckeCosetModule.single ℤ E c) = c • levelOneCosetLiftBasis N E :=
@@ -639,6 +667,7 @@ theorem heckeLevelOneToGamma0_single_of_not_mem_image (N : ℕ)
   rw [heckeLevelOneToGamma0_single]; simp only [levelOneCosetLiftBasis,
     dite_eq_right (show ¬ ∃ D, CoprimeDetCoset N N D ∧ toLevelOneCoset N D = E from
       fun ⟨D, hD, hEq⟩ ↦ hE ⟨D, hD, hEq⟩), smul_zero]
+
 /-- `heckeLevelOneToGamma0 N` maps $1$ to $1$. -/
 @[simp]
 theorem heckeLevelOneToGamma0_one (N : ℕ) : heckeLevelOneToGamma0 N 1 = 1 := by
@@ -667,6 +696,7 @@ theorem heckeGamma0ToLevelOne_heckeLevelOneToGamma0_of_coprimeDet (N : ℕ)
   rw [HeckeCosetModule.sum_def, map_sum, map_sum]; exact Finset.sum_congr rfl fun E hE ↦ by
     obtain ⟨D, hD, rfl⟩ := hy E hE
     rw [heckeLevelOneToGamma0_single_of_coprimeDet N hD, heckeGamma0ToLevelOne_single]
+
 private lemma support_heckeLevelOneToGamma0_subset_coprimeDet (N : ℕ) (y : IntegralHeckeRing 2) :
     ∀ D ∈ (heckeLevelOneToGamma0 N y).support, CoprimeDetCoset N N D := by
   induction y using HeckeCosetModule.induction_linear with
@@ -757,6 +787,7 @@ noncomputable def heckeRingHomGamma0ModularForm (N : ℕ) [NeZero N] (k : ℤ) :
     𝕋 (Delta0 N) ((Gamma0 N).map (mapGL ℚ)) ℤ →+*
       Module.End ℂ (ModularForm ((Gamma0 N).map (mapGL ℝ)) k) :=
   conjEndRingHom (TauCeti.modFormCharSpaceOneEquiv N k) (heckeRingHomCharSpace k 1)
+
 /-- Application rule for `heckeRingHomGamma0ModularForm`. -/
 @[simp]
 theorem heckeRingHomGamma0ModularForm_apply (N : ℕ) [NeZero N] (k : ℤ)
@@ -773,6 +804,7 @@ noncomputable def heckeRingHomGamma0CuspForm (N : ℕ) [NeZero N] (k : ℤ) :
     𝕋 (Delta0 N) ((Gamma0 N).map (mapGL ℚ)) ℤ →+*
       Module.End ℂ (CuspForm ((Gamma0 N).map (mapGL ℝ)) k) :=
   conjEndRingHom (TauCeti.cuspFormCharSpaceOneEquiv N k) (heckeRingHomCuspCharSpace k 1)
+
 /-- Application rule for `heckeRingHomGamma0CuspForm`. -/
 @[simp]
 theorem heckeRingHomGamma0CuspForm_apply (N : ℕ) [NeZero N] (k : ℤ)
@@ -901,6 +933,7 @@ noncomputable def heckeTNewEnd {N m : ℕ} [NeZero N] (hm : Nat.Coprime m N) (k 
     rcases eq_or_ne m 0 with rfl | hm0; · simp [heckeT_zero]
     rw [heckeLevelOneToGamma0_heckeT N hm0 hm]
     exact heckeRingHomGamma0CuspForm_heckeTCompositeGamma0_mem_cuspFormsNewGamma0 m hf
+
 /-- Coercion rule for `heckeTNewEnd`. -/
 @[simp, grind =]
 theorem coe_heckeTNewEnd_apply {N m : ℕ} [NeZero N] (hm : Nat.Coprime m N) (k : ℤ)
@@ -935,6 +968,7 @@ theorem exactDivisorGcd {N Q M : ℕ} (hQ : Q ∥ N) (hMN : M ∣ N) : Nat.gcd Q
     rw [Nat.div_eq_of_eq_mul_left (Nat.gcd_pos_of_pos_left M hQ.pos) (by rw [mul_comm, ← hM_eq])]
     exact (hQ.coprime.coprime_dvd_left (Nat.gcd_dvd_left Q M)).coprime_dvd_right
       (Nat.gcd_dvd_left (N / Q) M)
+
 private lemma exactDivisor_divisor_decomp {N Q M : ℕ} (hQ : Q ∥ N) (hMN : M ∣ N)
     (e : (N / M).divisors) :
     let Q₁ := Nat.gcd Q M; let R := N / Q; let M' := Nat.gcd R M
@@ -994,17 +1028,20 @@ theorem levelRaiseSwapDivisor_involutive {N Q M : ℕ} (hQ : Q ∥ N) (hMN : M �
   change q / Nat.gcd (e₁ * d₂) q * ((e₁ * d₂) / Nat.gcd (e₁ * d₂) q) = e.1
   rw [hgcd', Nat.mul_div_cancel_left d₂ he₁_pos, Nat.div_eq_of_eq_mul_left he₁_pos
     (Nat.mul_div_cancel' hd₁_dvd_q).symm, Nat.mul_div_cancel' (Nat.gcd_dvd_left e.1 q)]
+
 /-- Applying `levelRaiseSwapDivisor` twice returns the original divisor. -/
 @[simp]
 theorem levelRaiseSwapDivisor_self {N Q M : ℕ} (hQ : Q ∥ N) (hMN : M ∣ N)
     (e : (N / M).divisors) :
     levelRaiseSwapDivisor hQ hMN (levelRaiseSwapDivisor hQ hMN e) = e :=
   levelRaiseSwapDivisor_involutive hQ hMN e
+
 /-- When $Q \mid M$, `levelRaiseSwapDivisor` is the identity on $(N / M).\mathrm{divisors}$. -/
 @[simp]
 theorem levelRaiseSwapDivisor_of_dvd {N Q M : ℕ} (hQ : Q ∥ N) (hMN : M ∣ N) (hQM : Q ∣ M)
     (e : (N / M).divisors) : levelRaiseSwapDivisor hQ hMN e = e := by
   apply Subtype.ext; rw [val_levelRaiseSwapDivisor, Nat.gcd_eq_left hQM, Nat.div_self hQ.pos]; simp
+
 /-- At the Fricke divisor $Q = N$, `levelRaiseSwapDivisor` sends $e$ to $(N / M) / e$. -/
 @[simp]
 theorem val_levelRaiseSwapDivisor_fricke {N M : ℕ} (hN : N ∥ N) (hMN : M ∣ N)
@@ -1012,6 +1049,7 @@ theorem val_levelRaiseSwapDivisor_fricke {N M : ℕ} (hN : N ∥ N) (hMN : M ∣
   rw [val_levelRaiseSwapDivisor, Nat.gcd_eq_right hMN,
     Nat.gcd_eq_left (Nat.dvd_of_mem_divisors e.2),
     Nat.div_self (Nat.pos_of_mem_divisors e.2), mul_one]
+
 private lemma levelRaiseNewformGamma0_eq {N M : ℕ} [NeZero M] (hMN : M ∣ N) {k : ℤ}
     (g : Newform M k) (hg : g.χ = 1) (e : (N / M).divisors) :
     have : NeZero e.1 := ⟨(Nat.pos_of_mem_divisors e.2).ne'⟩
@@ -1061,6 +1099,7 @@ theorem levelRaise_intertwines_atkinLehner_swap {N Q M : ℕ} [NeZero M] (hQ : Q
   have hτ := congrArg (fun f : CuspForm ((Gamma0 N).map (mapGL ℝ)) k ↦ f τ) hlr
   simp only [FunLike.coe_smul, Pi.smul_apply, TauCeti.CuspForm.levelRaise_apply,
     smul_eq_mul] at hτ ⊢; rw [hτ]; ring
+
 private lemma atkinLehnerNormalizer_ne_zero {d : ℕ} (hd : 0 < d) (k : ℤ) :
     TauCeti.atkinLehnerNormalizer d k ≠ 0 := by
   rw [TauCeti.atkinLehnerNormalizer_def]
@@ -1121,10 +1160,12 @@ private lemma mem_iff_of_involutive_stable {V : Type*} [AddCommGroup V] [Module 
     {W : Module.End ℂ V} {S : Submodule ℂ V} (hW : Function.Involutive W)
     (hS : ∀ ⦃f⦄, f ∈ S → W f ∈ S) {f : V} : W f ∈ S ↔ f ∈ S :=
   ⟨fun hf ↦ hW f ▸ hS hf, fun hf ↦ hS hf⟩
+
 private lemma map_eq_of_involutive_stable {V : Type*} [AddCommGroup V] [Module ℂ V]
     {W : Module.End ℂ V} {S : Submodule ℂ V} (hW : Function.Involutive W)
     (hS : ∀ ⦃f⦄, f ∈ S → W f ∈ S) : S.map W = S :=
   le_antisymm (Submodule.map_le_iff_le_comap.mpr fun _ hf ↦ hS hf) fun f hf ↦ ⟨W f, hS hf, hW f⟩
+
 private lemma raw_mem_iff_of_normalized {N d : ℕ} (hd : d ∥ N) {k : ℤ}
     {S : Submodule ℂ (CuspForm ((Gamma0 N).map (mapGL ℝ)) k)}
     (hS : ∀ ⦃f⦄, f ∈ S → hd.normalizedAtkinLehnerOperatorCusp k f ∈ S)
@@ -1135,6 +1176,7 @@ private lemma raw_mem_iff_of_normalized {N d : ℕ} (hd : d ∥ N) {k : ℤ}
       hd.atkinLehnerOperatorCusp k f by
       rw [TauCeti.Nat.IsExactDivisor.normalizedAtkinLehnerOperatorCusp_def, LinearMap.smul_apply]]
   exact mem_iff_of_involutive_stable (hd.normalizedAtkinLehnerOperatorCusp_involutive k) hS
+
 private lemma raw_map_eq_of_normalized {N d : ℕ} (hd : d ∥ N) {k : ℤ}
     {S : Submodule ℂ (CuspForm ((Gamma0 N).map (mapGL ℝ)) k)}
     (hS : ∀ ⦃f⦄, f ∈ S → hd.normalizedAtkinLehnerOperatorCusp k f ∈ S) :
@@ -1218,17 +1260,20 @@ noncomputable def normalizedAtkinLehnerNewEquiv {N d : ℕ} (hd : d ∥ N) (k : 
   invFun := ModularForm.normalizedAtkinLehnerNewEnd hd k
   left_inv := ModularForm.normalizedAtkinLehnerNewEnd_involutive hd k
   right_inv := ModularForm.normalizedAtkinLehnerNewEnd_involutive hd k
+
 /-- Application rule for `normalizedAtkinLehnerNewEquiv`. -/
 @[simp, grind =]
 theorem normalizedAtkinLehnerNewEquiv_apply {N d : ℕ} (hd : d ∥ N) (k : ℤ)
     (f : ModularForm.cuspFormsNewGamma0 N k) :
     normalizedAtkinLehnerNewEquiv hd k f = ModularForm.normalizedAtkinLehnerNewEnd hd k f := by rfl
+
 /-- Inverse application rule for `normalizedAtkinLehnerNewEquiv`. -/
 @[simp, grind =]
 theorem normalizedAtkinLehnerNewEquiv_symm_apply {N d : ℕ} (hd : d ∥ N) (k : ℤ)
     (f : ModularForm.cuspFormsNewGamma0 N k) :
     (normalizedAtkinLehnerNewEquiv hd k).symm f =
       ModularForm.normalizedAtkinLehnerNewEnd hd k f := by rfl
+
 /-- `normalizedAtkinLehnerNewEquiv` agrees with `normalizedAtkinLehnerOperatorCuspEquiv`. -/
 theorem coe_normalizedAtkinLehnerNewEquiv_apply {N d : ℕ} (hd : d ∥ N) (k : ℤ)
     (f : ModularForm.cuspFormsNewGamma0 N k) :
@@ -1275,6 +1320,7 @@ theorem coe_normalizedAtkinLehnerNewCharSpaceEquiv_apply {N d : ℕ} [NeZero N] 
 noncomputable def discriminantGamma0One : CuspForm ((Gamma0 1).map (mapGL ℝ)) 12 :=
   CuspForm.restrict (le_of_eq (by rw [CongruenceSubgroup.Gamma0_one_top, Subgroup.map_top]))
     CuspForm.discriminant
+
 /-- `discriminantGamma0One` is nonzero in $S_{12}(\Gamma_0(1))$. -/
 theorem discriminantGamma0One_ne_zero : discriminantGamma0One ≠ 0 := fun h0 ↦
   ModularForm.discriminant_ne_zero UpperHalfPlane.I <| by
@@ -1325,13 +1371,16 @@ theorem heckeLevelOneToGamma0_heckeT_witness :
     by rw [h1lift, map_one]; rfl, fun hm f ↦ Subtype.ext <| by
       rw [coe_heckeTNewEnd_apply, show (heckeT 1 : IntegralHeckeRing 2) = 1 from heckeT_one,
         h1lift, map_one]; rfl⟩
+
 private noncomputable def discNewformOne : Newform 1 12 where
   toEigenformAwayFromLevel := TauCeti.discriminantEigenform.toEigenformAwayFromLevel
   isNew := by simp [TauCeti.cuspFormsNew_one]
   isNorm := by simpa using ModularForm.discriminant_qExpansion_coeff_one
+
 private lemma discNewformOne_χ : discNewformOne.χ = 1 := by
   rw [discNewformOne, HeckeRing.GL2.Eigenform.toEigenformAwayFromLevel_χ,
     TauCeti.discriminantEigenform_χ]
+
 private lemma coe_discNewformOne : (discNewformOne.toCuspForm : ℍ → ℂ) = ⇑discriminantGamma0One :=
   (congrArg DFunLike.coe (HeckeRing.GL2.Eigenform.toEigenformAwayFromLevel_toCuspForm _)).trans
     TauCeti.coe_discriminantEigenform

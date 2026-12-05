@@ -261,10 +261,13 @@ private noncomputable def ddeLinOp {d : ℕ} (J₀ J₁ : Matrix (Fin d) (Fin d)
 
 private theorem vecDeriv_sub {d k : ℕ} (u₁ u₂ : Fin d → WienerPeriodic (k + 1)) :
     vecDeriv (u₁ - u₂) = vecDeriv u₁ - vecDeriv u₂ := by ext i; simp [vecDeriv]
+
 private theorem vecEmbed_sub {d k : ℕ} (u₁ u₂ : Fin d → WienerPeriodic (k + 1)) :
     vecEmbed (u₁ - u₂) = vecEmbed u₁ - vecEmbed u₂ := by ext i; simp [vecEmbed]
+
 private theorem vecShift_sub {d k : ℕ} (θ : ℝ) (u₁ u₂ : Fin d → WienerPeriodic k) :
     vecShift k θ (u₁ - u₂) = vecShift k θ u₁ - vecShift k θ u₂ := by ext i; simp [vecShift]
+
 private theorem vecMulWiener_sub {d k : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (u₁ u₂ : Fin d → WienerPeriodic k) :
     vecMulWiener A (u₁ - u₂) = vecMulWiener A u₁ - vecMulWiener A u₂ := by
@@ -279,6 +282,7 @@ private theorem ddeLinOp_add {d : ℕ} (J₀ J₁ : Matrix (Fin d) (Fin d) ℝ) 
 private theorem norm_ofReal_smul {α : Type*} [NormedAddCommGroup α] [NormedSpace ℂ α]
     (r : ℝ) (x : α) : ‖(r : ℂ) • x‖ = |r| * ‖x‖ := by
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
+
 private theorem norm_ofReal_smul_of_nonneg {α : Type*} [NormedAddCommGroup α] [NormedSpace ℂ α]
     {r : ℝ} (hr : 0 ≤ r) (x : α) : ‖(r : ℂ) • x‖ = r * ‖x‖ := by
   rw [norm_ofReal_smul, abs_of_nonneg hr]
@@ -550,18 +554,22 @@ private theorem coeff_pairMode_one {d k : ℕ} (v : Fin d → ℂ) (i : Fin d) :
     (pairMode k v i).coeff 1 = v i := by
   rw [pairMode, coeff_add, coeff_single_self,
     coeff_single_of_ne _ (by decide : (1 : ℤ) ≠ -1), add_zero]
+
 private theorem coeff_pairMode_of_ne {d k : ℕ} (v : Fin d → ℂ) (i : Fin d) {n : ℤ}
     (hn1 : n ≠ 1) (hnm1 : n ≠ -1) : (pairMode k v i).coeff n = 0 := by
   rw [pairMode, coeff_add, coeff_single_of_ne _ hn1, coeff_single_of_ne _ hnm1, add_zero]
+
 private theorem pairMode_sub {d k : ℕ} (v₁ v₂ : Fin d → ℂ) :
     pairMode k v₁ - pairMode k v₂ = pairMode k (v₁ - v₂) :=
   funext fun i ↦ ext_coeff fun n ↦ by simp [pairMode, single_sub, star_sub]; ring
+
 private theorem norm_pairMode_le {d k : ℕ} (v : Fin d → ℂ) :
     ‖pairMode k v‖ ≤ 2 * polyWeight k 1 * ‖v‖ :=
   (pi_norm_le_iff_of_nonneg (by have := (polyWeight_pos k 1).le; positivity)).mpr fun i ↦ by
     rw [pairMode, norm_single_add_single_of_ne (by decide : (1 : ℤ) ≠ -1), norm_star,
       polyWeight_neg]
     nlinarith [norm_le_pi_norm v i, polyWeight_pos k 1]
+
 private theorem norm_coeff_one_le {k : ℕ} (a : WienerPeriodic k) : ‖a.coeff 1‖ ≤ ‖a‖ :=
   (le_mul_of_one_le_right (norm_nonneg _) (one_le_polyWeight k 1)).trans
     (norm_coeff_mul_weight_le a 1)

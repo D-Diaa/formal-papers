@@ -60,10 +60,12 @@ variable {X : Type*} [PseudoMetricSpace X] {κ α : ℝ≥0} {S : Set X} {u u₁
 /-- McShane–Whitney $(\kappa, \alpha)$-Hölder supremum envelope on $X$. -/
 def holderSupEnvelope (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) (x : X) : ℝ :=
   sSup ((fun y ↦ u y - κ * dist x y ^ (α : ℝ)) '' S)
+
 /-- Definitional formula for `Metric.holderSupEnvelope`. -/
 theorem holderSupEnvelope_def (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) :
     holderSupEnvelope κ α S u = fun x ↦ sSup ((fun y ↦ u y - κ * dist x y ^ (α : ℝ)) '' S) := by
   rfl
+
 /-- Pointwise evaluation of `Metric.holderSupEnvelope`. -/
 @[simp, grind =] theorem holderSupEnvelope_apply (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) (x : X) :
     holderSupEnvelope κ α S u x = sSup ((fun y ↦ u y - κ * dist x y ^ (α : ℝ)) '' S) := by rfl
@@ -71,10 +73,12 @@ theorem holderSupEnvelope_def (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) :
 /-- McShane–Whitney $(\kappa, \alpha)$-Hölder infimum envelope on $X$. -/
 def holderInfEnvelope (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) (x : X) : ℝ :=
   sInf ((fun y ↦ u y + κ * dist x y ^ (α : ℝ)) '' S)
+
 /-- Definitional formula for `Metric.holderInfEnvelope`. -/
 theorem holderInfEnvelope_def (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) :
     holderInfEnvelope κ α S u = fun x ↦ sInf ((fun y ↦ u y + κ * dist x y ^ (α : ℝ)) '' S) := by
   rfl
+
 /-- Pointwise evaluation of `Metric.holderInfEnvelope`. -/
 @[simp, grind =] theorem holderInfEnvelope_apply (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) (x : X) :
     holderInfEnvelope κ α S u x = sInf ((fun y ↦ u y + κ * dist x y ^ (α : ℝ)) '' S) := by rfl
@@ -82,10 +86,12 @@ theorem holderInfEnvelope_def (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) :
 /-- $[-M, M]$-clipped McShane–Whitney $(\kappa, \alpha)$-Hölder supremum envelope. -/
 def clippedHolderSupEnvelope (M : ℝ) (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) (x : X) : ℝ :=
   max (-M) (min M (holderSupEnvelope κ α S u x))
+
 /-- Definitional formula for `Metric.clippedHolderSupEnvelope`. -/
 theorem clippedHolderSupEnvelope_def (M : ℝ) (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) :
     clippedHolderSupEnvelope M κ α S u =
       fun x ↦ max (-M) (min M (holderSupEnvelope κ α S u x)) := by rfl
+
 /-- Pointwise evaluation of `Metric.clippedHolderSupEnvelope`. -/
 @[simp, grind =]
 theorem clippedHolderSupEnvelope_apply (M : ℝ) (κ α : ℝ≥0) (S : Set X) (u : X → ℝ) (x : X) :
@@ -257,9 +263,11 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- Canonical radial bump $\Phi_E(x) = \gamma(1 - \|x\|^2)$ using `expNegInvGlue`. -/
 def radialSmoothBump (x : E) : ℝ := expNegInvGlue (1 - ‖x‖ ^ 2)
+
 /-- Definitional formula for `MeasureTheory.radialSmoothBump`. -/
 theorem radialSmoothBump_def : (radialSmoothBump : E → ℝ) = fun x ↦ expNegInvGlue (1 - ‖x‖ ^ 2) :=
   by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.radialSmoothBump`. -/
 @[simp, grind =] theorem radialSmoothBump_apply (x : E) :
     radialSmoothBump x = expNegInvGlue (1 - ‖x‖ ^ 2) := by rfl
@@ -298,9 +306,11 @@ theorem radialSmoothBump_comp_linearIsometryEquiv (O : E ≃ₗᵢ[ℝ] E) (x : 
 /-- Rescaled mollifier kernel $\varphi_\delta(x) = \delta^{-\dim E} \varphi(\delta^{-1} x)$. -/
 def rescaledMollifier (φ : E → ℝ) (δ : ℝ) (x : E) : ℝ :=
   δ ^ (-(Module.finrank ℝ E : ℝ)) * φ (δ⁻¹ • x)
+
 /-- Definitional formula for `MeasureTheory.rescaledMollifier`. -/
 theorem rescaledMollifier_def (φ : E → ℝ) (δ : ℝ) :
     rescaledMollifier φ δ = fun x ↦ δ ^ (-(Module.finrank ℝ E : ℝ)) * φ (δ⁻¹ • x) := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.rescaledMollifier`. -/
 @[simp, grind =] theorem rescaledMollifier_apply (φ : E → ℝ) (δ : ℝ) (x : E) :
     rescaledMollifier φ δ x = δ ^ (-(Module.finrank ℝ E : ℝ)) * φ (δ⁻¹ • x) := by rfl
@@ -412,9 +422,11 @@ theorem integral_rescaledMollifier (hδ : 0 < δ) : ∫ x, rescaledMollifier φ 
 against canonical Haar `volume` on $E$. -/
 def radialMollification (φ : E → ℝ) (δ : ℝ) (u : E → ℝ) (x : E) : ℝ :=
   ∫ y, u (x - y) * rescaledMollifier φ δ y
+
 /-- Definitional formula for `MeasureTheory.radialMollification`. -/
 theorem radialMollification_def (φ : E → ℝ) (δ : ℝ) (u : E → ℝ) :
     radialMollification φ δ u = fun x ↦ ∫ y, u (x - y) * rescaledMollifier φ δ y := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.radialMollification`. -/
 @[simp, grind =] theorem radialMollification_apply (φ : E → ℝ) (δ : ℝ) (u : E → ℝ) (x : E) :
     radialMollification φ δ u x = ∫ y, u (x - y) * rescaledMollifier φ δ y := by rfl
@@ -558,10 +570,12 @@ theorem integral_radialSmoothBump_pos : 0 < ∫ y : E, radialSmoothBump y :=
 
 /-- Unit-normalized canonical smooth radial bump $\widetilde{\Phi}_E$ on $E$. -/
 def normalizedRadialBump (x : E) : ℝ := (∫ y : E, radialSmoothBump y)⁻¹ * radialSmoothBump x
+
 /-- Definitional formula for `MeasureTheory.normalizedRadialBump`. -/
 theorem normalizedRadialBump_def :
     (normalizedRadialBump : E → ℝ) =
       fun x ↦ (∫ y : E, radialSmoothBump y)⁻¹ * radialSmoothBump x := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.normalizedRadialBump`. -/
 @[simp, grind =] theorem normalizedRadialBump_apply (x : E) :
     normalizedRadialBump x = (∫ y : E, radialSmoothBump y)⁻¹ * radialSmoothBump x := by rfl
@@ -630,6 +644,7 @@ private lemma integral_norm_iteratedFDeriv_rescaledMollifier {i : ℕ} (hδ : 0 
 
 /-- First-derivative $L^1$ constant $C_1(\varphi) = \int_E \|D\varphi(y)\|\,\mathrm{d}y$. -/
 def mollifierFirstDerivConst (φ : E → ℝ) : ℝ := ∫ y : E, ‖fderiv ℝ φ y‖
+
 /-- Definitional formula for `MeasureTheory.mollifierFirstDerivConst`. -/
 theorem mollifierFirstDerivConst_def (φ : E → ℝ) :
     mollifierFirstDerivConst φ = ∫ y : E, ‖fderiv ℝ φ y‖ := by rfl
@@ -656,6 +671,7 @@ theorem mollifierFirstDerivConst_pos [Nontrivial E] (hφ_diff : ContDiff ℝ 1 �
 
 /-- Second-derivative $L^1$ constant $C_2(\varphi) = \int_E \|D^2\varphi(y)\|\,\mathrm{d}y$. -/
 def mollifierSecondDerivConst (φ : E → ℝ) : ℝ := ∫ y : E, ‖iteratedFDeriv ℝ 2 φ y‖
+
 /-- Definitional formula for `MeasureTheory.mollifierSecondDerivConst`. -/
 theorem mollifierSecondDerivConst_def (φ : E → ℝ) :
     mollifierSecondDerivConst φ = ∫ y : E, ‖iteratedFDeriv ℝ 2 φ y‖ := by rfl

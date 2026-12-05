@@ -64,6 +64,7 @@ def rotStep (P : PointedRibbonGraph.{u}) : PointedRibbonGraph.{u} where
   root := P.map.rot P.root
 
 @[simp] theorem rotStep_map (P : PointedRibbonGraph.{u}) : P.rotStep.map = P.map := rfl
+
 @[simp] theorem rotStep_root (P : PointedRibbonGraph.{u}) : P.rotStep.root = P.map.rot P.root := rfl
 
 /-- Pointed-map step along `edgeRev`. -/
@@ -72,6 +73,7 @@ def edgeRevStep (P : PointedRibbonGraph.{u}) : PointedRibbonGraph.{u} where
   root := P.map.edgeRev P.root
 
 @[simp] theorem edgeRevStep_map (P : PointedRibbonGraph.{u}) : P.edgeRevStep.map = P.map := rfl
+
 @[simp] theorem edgeRevStep_root (P : PointedRibbonGraph.{u}) :
     P.edgeRevStep.root = P.map.edgeRev P.root := rfl
 
@@ -81,6 +83,7 @@ def faceStep (P : PointedRibbonGraph.{u}) : PointedRibbonGraph.{u} where
   root := P.map.facePerm P.root
 
 @[simp] theorem faceStep_map (P : PointedRibbonGraph.{u}) : P.faceStep.map = P.map := rfl
+
 @[simp] theorem faceStep_root (P : PointedRibbonGraph.{u}) :
     P.faceStep.root = P.map.facePerm P.root := rfl
 
@@ -91,6 +94,7 @@ def mirrorStep (P : PointedRibbonGraph.{u}) : PointedRibbonGraph.{u} where
 
 @[simp] theorem mirrorStep_map (P : PointedRibbonGraph.{u}) :
     P.mirrorStep.map = PaperLib.RibbonGraph.mirror P.map := rfl
+
 @[simp] theorem mirrorStep_root (P : PointedRibbonGraph.{u}) :
     P.mirrorStep.root = P.map.rot P.root := rfl
 

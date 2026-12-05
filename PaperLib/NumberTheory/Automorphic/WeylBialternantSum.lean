@@ -828,6 +828,7 @@ theorem sum_csWeylFactor_eq_one {K : Type*} [Field K] {n : ℕ}
   simpa [casselmanShalikaWeylSum] using h0
 
 private abbrev UnivPoly (n : ℕ) := MvPolynomial (Fin n) ℤ
+
 private abbrev UnivFrac (n : ℕ) := FractionRing (UnivPoly n)
 
 /-- Universal regular torus tuple $u_i = X_i$ in `FractionRing (MvPolynomial (Fin n) ℤ)`. -/

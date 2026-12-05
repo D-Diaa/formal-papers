@@ -468,8 +468,10 @@ private theorem cyclotomicEightRealEquiv_tmul_mat (r : ℝ) (x : CyclotomicEight
 
 private noncomputable def pelDiag1 : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.diagonal (fun k ↦ (cubicRoot k : ℂ) + cyclotomicEightEmb₁ cyclotomicEightSqrt2 - 2)
+
 private noncomputable def pelDiag2 : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.diagonal (fun k ↦ (cubicRoot k : ℂ) + cyclotomicEightEmb₂ cyclotomicEightSqrt2 - 2)
+
 private noncomputable def jMatPair : Matrix (Fin 3) (Fin 3) ℂ × Matrix (Fin 3) (Fin 3) ℂ :=
   (Complex.I • Matrix.diagonal ![-1, -1, 1], Complex.I • Matrix.diagonal ![-1, -1, -1])
 

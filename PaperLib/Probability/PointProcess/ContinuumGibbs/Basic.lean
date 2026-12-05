@@ -41,17 +41,23 @@ variable {S : Type*}
 
 /-- A pair potential `φ : S → S → ℝ≥0∞` is symmetric if `φ x y = φ y x` for all `x, y : S`. -/
 def IsSymmetricPairPotential (φ : S → S → ℝ≥0∞) : Prop := ∀ x y, φ x y = φ y x
+
 @[grind =] theorem isSymmetricPairPotential_iff {φ : S → S → ℝ≥0∞} :
     IsSymmetricPairPotential φ ↔ ∀ x y, φ x y = φ y x := Iff.rfl
+
 theorem IsSymmetricPairPotential.symm {φ : S → S → ℝ≥0∞} (hφ : IsSymmetricPairPotential φ)
     (x y : S) : φ x y = φ y x := hφ x y
+
 @[simp] theorem isSymmetricPairPotential_zero (S : Type*) :
     IsSymmetricPairPotential (fun _ _ : S ↦ (0 : ℝ≥0∞)) := fun _ _ ↦ rfl
+
 theorem isSymmetricPairPotential_const (c : ℝ≥0∞) :
     IsSymmetricPairPotential (fun _ _ : S ↦ c) := fun _ _ ↦ rfl
+
 theorem IsSymmetricPairPotential.add {φ₁ φ₂ : S → S → ℝ≥0∞} (h₁ : IsSymmetricPairPotential φ₁)
     (h₂ : IsSymmetricPairPotential φ₂) : IsSymmetricPairPotential (fun x y ↦ φ₁ x y + φ₂ x y) :=
   fun x y ↦ by dsimp only; rw [h₁ x y, h₂ x y]
+
 theorem IsSymmetricPairPotential.const_mul {φ : S → S → ℝ≥0∞} (hφ : IsSymmetricPairPotential φ)
     (c : ℝ≥0∞) : IsSymmetricPairPotential (fun x y ↦ c * φ x y) :=
   fun x y ↦ by dsimp only; rw [hφ x y]
@@ -60,11 +66,14 @@ theorem IsSymmetricPairPotential.const_mul {φ : S → S → ℝ≥0∞} (hφ : 
 `r < dist x y`. -/
 def IsFiniteRangePotential [PseudoMetricSpace S] (φ : S → S → ℝ≥0∞) (r : ℝ) : Prop :=
   ∀ x y, r < dist x y → φ x y = 0
+
 @[grind =] theorem isFiniteRangePotential_iff [PseudoMetricSpace S] {φ : S → S → ℝ≥0∞} {r : ℝ} :
     IsFiniteRangePotential φ r ↔ ∀ x y, r < dist x y → φ x y = 0 := Iff.rfl
+
 theorem IsFiniteRangePotential.mono [PseudoMetricSpace S] {φ : S → S → ℝ≥0∞} {r r' : ℝ}
     (hrr' : r ≤ r') (hφ : IsFiniteRangePotential φ r) : IsFiniteRangePotential φ r' :=
   fun x y hxy ↦ hφ x y (hrr'.trans_lt hxy)
+
 @[simp] theorem isFiniteRangePotential_zero [PseudoMetricSpace S] (r : ℝ) :
     IsFiniteRangePotential (fun _ _ : S ↦ (0 : ℝ≥0∞)) r := fun _ _ _ ↦ rfl
 
@@ -77,43 +86,61 @@ section ExpNegAndMayer
 /-- Extended negative exponential `t ↦ exp(-t)` in `ℝ≥0∞`, coerced from `ENNReal.expNeg` (with
 value `0` at `⊤`). -/
 def expNegENNReal (t : ℝ≥0∞) : ℝ≥0∞ := (ENNReal.expNeg t : ℝ≥0∞)
+
 theorem expNegENNReal_def (t : ℝ≥0∞) : expNegENNReal t = (ENNReal.expNeg t : ℝ≥0∞) := (rfl)
+
 /-- Piecewise real-exponential characterization of `expNegENNReal`, returning `0` at `⊤`. -/
 theorem expNegENNReal_eq_ite (t : ℝ≥0∞) :
     expNegENNReal t = if t = ⊤ then 0 else ENNReal.ofReal (Real.exp (-t.toReal)) := by
   cases t <;> simp [expNegENNReal_def, ENNReal.ofReal]
+
 @[simp, grind =] theorem expNegENNReal_zero : expNegENNReal 0 = 1 := by simp [expNegENNReal_def]
+
 @[simp, grind =] theorem expNegENNReal_top : expNegENNReal ⊤ = 0 := by simp [expNegENNReal_def]
+
 @[simp, grind =] theorem expNegENNReal_coe (x : ℝ≥0) :
     expNegENNReal (x : ℝ≥0∞) = ENNReal.ofReal (Real.exp (-(x : ℝ))) := by
   simp [expNegENNReal_def, ENNReal.ofReal]
+
 theorem expNegENNReal_ofReal {x : ℝ} (hx : 0 ≤ x) :
     expNegENNReal (ENNReal.ofReal x) = ENNReal.ofReal (Real.exp (-x)) := by
   rw [ENNReal.ofReal, expNegENNReal_coe, Real.coe_toNNReal x hx]
+
 theorem expNegENNReal_le_one (t : ℝ≥0∞) : expNegENNReal t ≤ 1 :=
   ENNReal.coe_le_one_iff.mpr (ENNReal.expNeg_le_one t)
+
 theorem expNegENNReal_ne_top (t : ℝ≥0∞) : expNegENNReal t ≠ ⊤ := ENNReal.coe_ne_top
+
 @[simp, grind =] theorem expNegENNReal_eq_zero_iff {t : ℝ≥0∞} : expNegENNReal t = 0 ↔ t = ⊤ := by
   simp [expNegENNReal_def]
+
 @[simp, grind =] theorem expNegENNReal_pos_iff {t : ℝ≥0∞} : 0 < expNegENNReal t ↔ t ≠ ⊤ := by
   rw [pos_iff_ne_zero, ne_eq, expNegENNReal_eq_zero_iff]
+
 theorem expNegENNReal_antitone : Antitone expNegENNReal :=
   fun _ _ h ↦ ENNReal.coe_le_coe.mpr (ENNReal.antitone_expNeg h)
+
 theorem expNegENNReal_add (a b : ℝ≥0∞) :
     expNegENNReal (a + b) = expNegENNReal a * expNegENNReal b := by simp [expNegENNReal_def]
+
 theorem expNegENNReal_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ≥0∞) :
     expNegENNReal (∑ i ∈ s, f i) = ∏ i ∈ s, expNegENNReal (f i) := by
   simp [expNegENNReal_def, ENNReal.expNeg_sum]
+
 theorem expNegENNReal_tsum {ι : Type*} (f : ι → ℝ≥0∞) :
     expNegENNReal (∑' i, f i) = ∏' i, expNegENNReal (f i) := ENNReal.coe_expNeg_tsum f
+
 @[fun_prop] theorem continuous_expNegENNReal : Continuous expNegENNReal :=
   ENNReal.continuous_coe.comp ENNReal.continuous_expNeg
+
 @[fun_prop] theorem measurable_expNegENNReal : Measurable expNegENNReal :=
   continuous_expNegENNReal.measurable
+
 theorem toReal_expNegENNReal {t : ℝ≥0∞} (ht : t ≠ ⊤) :
     (expNegENNReal t).toReal = Real.exp (-t.toReal) := by
   rw [expNegENNReal_eq_ite, ite_eq_right_iff.mpr (fun h ↦ absurd h ht),
     ENNReal.toReal_ofReal (Real.exp_nonneg _)]
+
 theorem inv_expNegENNReal {t : ℝ≥0∞} (ht : t ≠ ⊤) :
     (expNegENNReal t)⁻¹ = ENNReal.ofReal (Real.exp t.toReal) := by
   rw [expNegENNReal_eq_ite, ite_eq_right_iff.mpr (fun h ↦ absurd h ht),
@@ -132,10 +159,12 @@ theorem one_sub_expNegENNReal_add (a b : ℝ≥0∞) :
   exact congrArg ENNReal.ofNNReal <| NNReal.eq <| by
     simp only [NNReal.coe_add, NNReal.coe_mul, NNReal.coe_sub ha, NNReal.coe_sub hb,
       NNReal.coe_sub (hab.trans ha), NNReal.coe_one]; ring
+
 /-- Subadditivity of `t ↦ 1 - expNegENNReal t`. -/
 theorem one_sub_expNegENNReal_add_le (a b : ℝ≥0∞) :
     1 - expNegENNReal (a + b) ≤ (1 - expNegENNReal a) + (1 - expNegENNReal b) := by
   rw [one_sub_expNegENNReal_add]; gcongr; exact mul_le_of_le_one_left' (expNegENNReal_le_one a)
+
 theorem one_sub_expNegENNReal_finset_sum_le {ι : Type*} (s : Finset ι) (f : ι → ℝ≥0∞) :
     1 - expNegENNReal (∑ i ∈ s, f i) ≤ ∑ i ∈ s, (1 - expNegENNReal (f i)) := by
   classical
@@ -144,6 +173,7 @@ theorem one_sub_expNegENNReal_finset_sum_le {ι : Type*} (s : Finset ι) (f : ι
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
     exact (one_sub_expNegENNReal_add_le _ _).trans (by gcongr)
+
 /-- Infinite-sum subadditivity of `t ↦ 1 - expNegENNReal t`. -/
 theorem one_sub_expNegENNReal_tsum_le {ι : Type*} (f : ι → ℝ≥0∞) :
     1 - expNegENNReal (∑' i, f i) ≤ ∑' i, (1 - expNegENNReal (f i)) :=
@@ -160,22 +190,30 @@ section MayerAPI
 variable {S : Type*}
 theorem mayerFun_def (φ : S → S → ℝ≥0∞) (β : ℝ≥0) (x y : S) :
     mayerFun φ β x y = 1 - expNegENNReal ((β : ℝ≥0∞) * φ x y) := (rfl)
+
 @[simp, grind =] theorem mayerFun_zero_beta (φ : S → S → ℝ≥0∞) (x y : S) :
     mayerFun φ 0 x y = 0 := by simp [mayerFun_def]
+
 theorem mayerFun_le_one (φ : S → S → ℝ≥0∞) (β : ℝ≥0) (x y : S) : mayerFun φ β x y ≤ 1 :=
   tsub_le_self
+
 theorem mayerFun_ne_top (φ : S → S → ℝ≥0∞) (β : ℝ≥0) (x y : S) : mayerFun φ β x y ≠ ⊤ :=
   ne_top_of_le_ne_top ENNReal.one_ne_top (mayerFun_le_one φ β x y)
+
 theorem mayerFun_symm {φ : S → S → ℝ≥0∞} (hφ : IsSymmetricPairPotential φ) (β : ℝ≥0) (x y : S) :
     mayerFun φ β x y = mayerFun φ β y x := by simp [mayerFun_def, hφ x y]
+
 theorem mayerFun_of_eq_zero {φ : S → S → ℝ≥0∞} {x y : S} (h : φ x y = 0) (β : ℝ≥0) :
     mayerFun φ β x y = 0 := by simp [mayerFun_def, h]
+
 theorem mayerFun_of_eq_top {φ : S → S → ℝ≥0∞} {β : ℝ≥0} (hβ : β ≠ 0) {x y : S} (h : φ x y = ⊤) :
     mayerFun φ β x y = 1 := by simp [mayerFun_def, h, ENNReal.mul_top (ENNReal.coe_ne_zero.mpr hβ)]
+
 theorem measurable_mayerFun [MeasurableSpace S] {φ : S → S → ℝ≥0∞}
     (hφ : Measurable (Function.uncurry φ)) (β : ℝ≥0) :
     Measurable (Function.uncurry (mayerFun φ β)) :=
   measurable_const.sub (measurable_expNegENNReal.comp (measurable_const.mul hφ))
+
 theorem toReal_mayerFun {φ : S → S → ℝ≥0∞} {x y : S} (h : φ x y ≠ ⊤) (β : ℝ≥0) :
     (mayerFun φ β x y).toReal = 1 - Real.exp (-((β : ℝ) * (φ x y).toReal)) := by
   rw [mayerFun_def, ENNReal.toReal_sub_of_le (expNegENNReal_le_one _) ENNReal.one_ne_top,
@@ -190,18 +228,23 @@ section ConfigHelpers
 
 private lemma tsum_set_congr {S : Type*} {A B : Set S} (h : A = B) (f : S → ℝ≥0∞) :
     (∑' x : A, f x.1) = ∑' x : B, f x.1 := by subst h; rfl
+
 private lemma tsum_distinctTuples_congr {S : Type*} {m : ℕ} {A B : Set S} (h : A = B)
     (f : (Fin m → S) → ℝ≥0∞) :
     (∑' p : distinctTuples m A, f p.1) = ∑' p : distinctTuples m B, f p.1 := by subst h; rfl
+
 private lemma tsum_singleton {S : Type*} (y : S) (f : S → ℝ≥0∞) :
     (∑' z : ({y} : Set S), f z.1) = f y :=
   tsum_eq_single ⟨y, mem_singleton y⟩ fun z hz ↦ (hz (Subtype.ext (mem_singleton_iff.mp z.2))).elim
+
 private lemma tsum_union_disjoint {S : Type*} {A B : Set S} (hdisj : Disjoint A B)
     (f : S → ℝ≥0∞) : (∑' x : ↑(A ∪ B), f x.1) = (∑' x : A, f x.1) + (∑' x : B, f x.1) := by
   rw [tsum_subtype (A ∪ B) f, tsum_subtype A f, tsum_subtype B f,
     Set.indicator_union_of_disjoint hdisj f, tsum_add]
+
 private lemma inv_two_mul_add_self (a : ℝ≥0∞) : (2 : ℝ≥0∞)⁻¹ * (a + a) = a := by
   rw [← two_mul, ← mul_assoc, ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_mul]
+
 private lemma poissonConfigMeasure_congr {S : Type*} [TopologicalSpace S] [Bornology S]
     [MeasurableSpace S] (z : ℝ≥0) {ν₁ ν₂ : Measure S} [SigmaFinite ν₁] [SigmaFinite ν₂]
     (h : ν₁ = ν₂) : poissonConfigMeasure z ν₁ = poissonConfigMeasure z ν₂ := by subst h; rfl
@@ -290,18 +333,23 @@ variable {S : Type*} [Bornology S]
 /-- Energy `∑_{y ∈ ω} φ(x, y)` of inserting a particle at `x` into configuration `ω`. -/
 def insertionPairEnergy (φ : S → S → ℝ≥0∞) (x : S) (ω : PointConfig S) : ℝ≥0∞ :=
   ∑' y : ω.pts, φ x y.1
+
 /-- Boltzmann factor `exp(-β ∑_{y ∈ ω} φ(x, y))` for inserting a particle at `x` into `ω`. -/
 def insertionBoltzmannFactor (φ : S → S → ℝ≥0∞) (β : ℝ≥0) (x : S) (ω : PointConfig S) : ℝ≥0∞ :=
   expNegENNReal ((β : ℝ≥0∞) * insertionPairEnergy φ x ω)
+
 /-- Internal pair energy `(1/2) ∑_{(x, y) ∈ (ω ∩ Λ)^{(2)}_≠} φ(x, y)` inside window `Λ`. -/
 def internalPairEnergy (φ : S → S → ℝ≥0∞) (Λ : Set S) (ω : PointConfig S) : ℝ≥0∞ :=
   (2 : ℝ≥0∞)⁻¹ * ∑' p : distinctTuples 2 (ω.pts ∩ Λ), φ (p.1 0) (p.1 1)
+
 /-- Boundary interaction energy `∑_{x ∈ ω ∩ Λ} ∑_{y ∈ γ ∩ Λᶜ} φ(x, y)`. -/
 def boundaryPairEnergy (φ : S → S → ℝ≥0∞) (Λ : Set S) (ω γ : PointConfig S) : ℝ≥0∞ :=
   ∑' x : ↑(ω.pts ∩ Λ), ∑' y : ↑(γ.pts ∩ Λᶜ), φ x.1 y.1
+
 /-- Total window pair Hamiltonian `H_Λ(ω | γ)` combining internal and boundary energies. -/
 def windowPairHamiltonian (φ : S → S → ℝ≥0∞) (Λ : Set S) (ω γ : PointConfig S) : ℝ≥0∞ :=
   internalPairEnergy φ Λ ω + boundaryPairEnergy φ Λ ω γ
+
 /-- Window Boltzmann weight `exp(-β H_Λ(ω | γ))` in `ℝ≥0∞`. -/
 def windowBoltzmannWeight (φ : S → S → ℝ≥0∞) (β : ℝ≥0) (Λ : Set S) (ω γ : PointConfig S) :
     ℝ≥0∞ :=
@@ -309,15 +357,20 @@ def windowBoltzmannWeight (φ : S → S → ℝ≥0∞) (β : ℝ≥0) (Λ : Set
 
 @[simp, grind =] theorem insertionPairEnergy_zero_potential (x : S) (ω : PointConfig S) :
     insertionPairEnergy (fun _ _ ↦ 0) x ω = 0 := by simp [insertionPairEnergy]
+
 @[simp, grind =] theorem insertionBoltzmannFactor_zero_potential (β : ℝ≥0) (x : S)
     (ω : PointConfig S) : insertionBoltzmannFactor (fun _ _ ↦ 0) β x ω = 1 := by
   simp [insertionBoltzmannFactor]
+
 @[simp, grind =] theorem internalPairEnergy_zero_potential (Λ : Set S) (ω : PointConfig S) :
     internalPairEnergy (fun _ _ ↦ 0) Λ ω = 0 := by simp [internalPairEnergy]
+
 @[simp, grind =] theorem boundaryPairEnergy_zero_potential (Λ : Set S) (ω γ : PointConfig S) :
     boundaryPairEnergy (fun _ _ ↦ 0) Λ ω γ = 0 := by simp [boundaryPairEnergy]
+
 @[simp, grind =] theorem windowPairHamiltonian_zero_potential (Λ : Set S) (ω γ : PointConfig S) :
     windowPairHamiltonian (fun _ _ ↦ 0) Λ ω γ = 0 := by simp [windowPairHamiltonian]
+
 @[simp, grind =] theorem windowBoltzmannWeight_zero_potential (β : ℝ≥0) (Λ : Set S)
     (ω γ : PointConfig S) : windowBoltzmannWeight (fun _ _ ↦ 0) β Λ ω γ = 1 := by
   simp [windowBoltzmannWeight]
@@ -327,18 +380,22 @@ variable (φ : S → S → ℝ≥0∞)
 
 theorem insertionPairEnergy_def (x : S) (ω : PointConfig S) :
     insertionPairEnergy φ x ω = ∑' y : ω.pts, φ x y.1 := (rfl)
+
 @[simp, grind =] theorem insertionPairEnergy_empty (x : S) :
     insertionPairEnergy φ x PointConfig.empty = 0 := by simp [insertionPairEnergy_def]
+
 @[simp, grind =] theorem insertionPairEnergy_singleton (x y : S) :
     insertionPairEnergy φ x (PointConfig.singleton y) = φ x y := by
   rw [insertionPairEnergy_def, tsum_set_congr (PointConfig.pts_singleton y) (fun z ↦ φ x z),
     tsum_singleton]
+
 /-- Inserting a fresh point `y ∉ ω.pts` adds `φ x y` to the insertion energy. -/
 theorem insertionPairEnergy_insertPt (x : S) {y : S} {ω : PointConfig S} (hy : y ∉ ω.pts) :
     insertionPairEnergy φ x (ω.insertPt y) = φ x y + insertionPairEnergy φ x ω := by
   rw [insertionPairEnergy_def, insertionPairEnergy_def,
     tsum_set_congr (by rw [PointConfig.pts_insertPt, ← singleton_union]) (fun z ↦ φ x z),
     tsum_union_disjoint (disjoint_singleton_left.mpr hy) (fun z ↦ φ x z), tsum_singleton]
+
 /-- Insertion energy is additive over disjoint unions of configurations. -/
 theorem insertionPairEnergy_union_disjoint (x : S) {ω₁ ω₂ : PointConfig S}
     (hdisj : Disjoint ω₁.pts ω₂.pts) :
@@ -346,6 +403,7 @@ theorem insertionPairEnergy_union_disjoint (x : S) {ω₁ ω₂ : PointConfig S}
       insertionPairEnergy φ x ω₁ + insertionPairEnergy φ x ω₂ := by
   rw [insertionPairEnergy_def, insertionPairEnergy_def, insertionPairEnergy_def,
     tsum_set_congr (PointConfig.pts_union ω₁ ω₂) (fun z ↦ φ x z), tsum_union_disjoint hdisj]
+
 /-- Insertion energy splits additively across `PointConfig.concat Λ ω γ`. -/
 theorem insertionPairEnergy_concat (Λ : Set S) (x : S) (ω γ : PointConfig S) :
     insertionPairEnergy φ x (PointConfig.concat Λ ω γ) =
@@ -358,26 +416,33 @@ theorem insertionPairEnergy_concat (Λ : Set S) (x : S) (ω γ : PointConfig S) 
 theorem insertionBoltzmannFactor_def (β : ℝ≥0) (x : S) (ω : PointConfig S) :
     insertionBoltzmannFactor φ β x ω = expNegENNReal ((β : ℝ≥0∞) * insertionPairEnergy φ x ω) :=
   (rfl)
+
 @[simp, grind =] theorem insertionBoltzmannFactor_empty (β : ℝ≥0) (x : S) :
     insertionBoltzmannFactor φ β x PointConfig.empty = 1 := by simp [insertionBoltzmannFactor_def]
+
 @[simp, grind =] theorem insertionBoltzmannFactor_zero_beta (x : S) (ω : PointConfig S) :
     insertionBoltzmannFactor φ 0 x ω = 1 := by simp [insertionBoltzmannFactor_def]
+
 theorem insertionBoltzmannFactor_le_one (β : ℝ≥0) (x : S) (ω : PointConfig S) :
     insertionBoltzmannFactor φ β x ω ≤ 1 := expNegENNReal_le_one _
+
 theorem insertionBoltzmannFactor_ne_top (β : ℝ≥0) (x : S) (ω : PointConfig S) :
     insertionBoltzmannFactor φ β x ω ≠ ⊤ := expNegENNReal_ne_top _
+
 theorem insertionBoltzmannFactor_insertPt (β : ℝ≥0) (x : S) {y : S} {ω : PointConfig S}
     (hy : y ∉ ω.pts) :
     insertionBoltzmannFactor φ β x (ω.insertPt y) =
       expNegENNReal ((β : ℝ≥0∞) * φ x y) * insertionBoltzmannFactor φ β x ω := by
   rw [insertionBoltzmannFactor_def, insertionPairEnergy_insertPt φ x hy, mul_add,
     expNegENNReal_add, insertionBoltzmannFactor_def]
+
 theorem insertionBoltzmannFactor_concat (β : ℝ≥0) (Λ : Set S) (x : S) (ω γ : PointConfig S) :
     insertionBoltzmannFactor φ β x (PointConfig.concat Λ ω γ) =
       insertionBoltzmannFactor φ β x (ω.window Λ) *
         insertionBoltzmannFactor φ β x (γ.window Λᶜ) := by
   rw [insertionBoltzmannFactor_def, insertionPairEnergy_concat, mul_add, expNegENNReal_add,
     insertionBoltzmannFactor_def, insertionBoltzmannFactor_def]
+
 /-- Mayer-function union bound `1 - exp(-β E(x, ω)) ≤ ∑_{y ∈ ω} (1 - exp(-β φ(x, y)))`. -/
 theorem one_sub_insertionBoltzmannFactor_le_tsum_mayerFun (β : ℝ≥0) (x : S) (ω : PointConfig S) :
     1 - insertionBoltzmannFactor φ β x ω ≤ ∑' y : ω.pts, mayerFun φ β x y.1 := by
@@ -388,10 +453,12 @@ variable (Λ : Set S)
 theorem internalPairEnergy_def (ω : PointConfig S) :
     internalPairEnergy φ Λ ω =
       (2 : ℝ≥0∞)⁻¹ * ∑' p : distinctTuples 2 (ω.pts ∩ Λ), φ (p.1 0) (p.1 1) := (rfl)
+
 @[simp, grind =] theorem internalPairEnergy_empty :
     internalPairEnergy φ Λ PointConfig.empty = 0 := by
   rw [internalPairEnergy_def, PointConfig.pts_empty, empty_inter]
   simp [distinctTuples_succ_empty 1]
+
 @[simp, grind =] theorem internalPairEnergy_singleton (x : S) :
     internalPairEnergy φ Λ (PointConfig.singleton x) = 0 := by
   rw [internalPairEnergy_def, tsum_distinctTuples_two_eq_double,
@@ -399,6 +466,7 @@ theorem internalPairEnergy_def (ω : PointConfig S) :
       have ha : a.1 = x := by simpa [PointConfig.pts_singleton] using a.2.1
       have hb : b.1 = x := by simpa [PointConfig.pts_singleton] using b.2.1
       simp [ha, hb], mul_zero]
+
 @[simp, grind =] theorem internalPairEnergy_window (ω : PointConfig S) :
     internalPairEnergy φ Λ (ω.window Λ) = internalPairEnergy φ Λ ω :=
   congrArg ((2 : ℝ≥0∞)⁻¹ * ·) (tsum_distinctTuples_congr
@@ -406,14 +474,18 @@ theorem internalPairEnergy_def (ω : PointConfig S) :
 
 theorem boundaryPairEnergy_def (ω γ : PointConfig S) :
     boundaryPairEnergy φ Λ ω γ = ∑' x : ↑(ω.pts ∩ Λ), ∑' y : ↑(γ.pts ∩ Λᶜ), φ x.1 y.1 := (rfl)
+
 @[simp, grind =] theorem boundaryPairEnergy_empty_left (γ : PointConfig S) :
     boundaryPairEnergy φ Λ PointConfig.empty γ = 0 := by simp [boundaryPairEnergy_def]
+
 @[simp, grind =] theorem boundaryPairEnergy_empty_right (ω : PointConfig S) :
     boundaryPairEnergy φ Λ ω PointConfig.empty = 0 := by simp [boundaryPairEnergy_def]
+
 @[simp, grind =] theorem boundaryPairEnergy_window_left (ω γ : PointConfig S) :
     boundaryPairEnergy φ Λ (ω.window Λ) γ = boundaryPairEnergy φ Λ ω γ :=
   tsum_set_congr (by rw [PointConfig.pts_window, inter_assoc, inter_self])
     (fun z ↦ ∑' y : ↑(γ.pts ∩ Λᶜ), φ z y.1)
+
 @[simp, grind =] theorem boundaryPairEnergy_window_compl_right (ω γ : PointConfig S) :
     boundaryPairEnergy φ Λ ω (γ.window Λᶜ) = boundaryPairEnergy φ Λ ω γ :=
   tsum_congr fun x ↦
@@ -421,11 +493,14 @@ theorem boundaryPairEnergy_def (ω γ : PointConfig S) :
 
 theorem windowPairHamiltonian_def (ω γ : PointConfig S) :
     windowPairHamiltonian φ Λ ω γ = internalPairEnergy φ Λ ω + boundaryPairEnergy φ Λ ω γ := (rfl)
+
 @[simp, grind =] theorem windowPairHamiltonian_empty_left (γ : PointConfig S) :
     windowPairHamiltonian φ Λ PointConfig.empty γ = 0 := by simp [windowPairHamiltonian_def]
+
 @[simp, grind =] theorem windowPairHamiltonian_window_left (ω γ : PointConfig S) :
     windowPairHamiltonian φ Λ (ω.window Λ) γ = windowPairHamiltonian φ Λ ω γ := by
   simp [windowPairHamiltonian_def]
+
 @[simp, grind =] theorem windowPairHamiltonian_window_compl_right (ω γ : PointConfig S) :
     windowPairHamiltonian φ Λ ω (γ.window Λᶜ) = windowPairHamiltonian φ Λ ω γ := by
   simp [windowPairHamiltonian_def]
@@ -439,15 +514,20 @@ variable (φ : S → S → ℝ≥0∞) (β : ℝ≥0) (Λ : Set S)
 theorem windowBoltzmannWeight_def (ω γ : PointConfig S) :
     windowBoltzmannWeight φ β Λ ω γ =
       expNegENNReal ((β : ℝ≥0∞) * windowPairHamiltonian φ Λ ω γ) := (rfl)
+
 @[simp, grind =] theorem windowBoltzmannWeight_empty_left (γ : PointConfig S) :
     windowBoltzmannWeight φ β Λ PointConfig.empty γ = 1 := by simp [windowBoltzmannWeight_def]
+
 theorem windowBoltzmannWeight_le_one (ω γ : PointConfig S) :
     windowBoltzmannWeight φ β Λ ω γ ≤ 1 := expNegENNReal_le_one _
+
 theorem windowBoltzmannWeight_ne_top (ω γ : PointConfig S) :
     windowBoltzmannWeight φ β Λ ω γ ≠ ⊤ := expNegENNReal_ne_top _
+
 @[simp, grind =] theorem windowBoltzmannWeight_window_left (ω γ : PointConfig S) :
     windowBoltzmannWeight φ β Λ (ω.window Λ) γ = windowBoltzmannWeight φ β Λ ω γ := by
   simp [windowBoltzmannWeight_def]
+
 @[simp, grind =] theorem windowBoltzmannWeight_window_compl_right (ω γ : PointConfig S) :
     windowBoltzmannWeight φ β Λ ω (γ.window Λᶜ) = windowBoltzmannWeight φ β Λ ω γ := by
   simp [windowBoltzmannWeight_def]
@@ -579,10 +659,12 @@ include hφ
 theorem measurable_insertionPairEnergy :
     Measurable fun p : S × PointConfig S ↦ insertionPairEnergy φ p.1 p.2 :=
   measurable_tsum_pts_prod_local S hφ
+
 /-- Joint measurability of `insertionBoltzmannFactor φ β` on `S × PointConfig S`. -/
 theorem measurable_insertionBoltzmannFactor (β : ℝ≥0) :
     Measurable fun p : S × PointConfig S ↦ insertionBoltzmannFactor φ β p.1 p.2 :=
   measurable_expNegENNReal.comp (measurable_const.mul (measurable_insertionPairEnergy hφ))
+
 /-- Joint measurability of `boundaryPairEnergy φ Λ` on `PointConfig S × PointConfig S`. -/
 theorem measurable_boundaryPairEnergy {Λ : Set S} (hΛ : MeasurableSet Λ) :
     Measurable fun p : PointConfig S × PointConfig S ↦ boundaryPairEnergy φ Λ p.1 p.2 :=
@@ -600,11 +682,13 @@ theorem measurable_internalPairEnergy {Λ : Set S} (hΛ : MeasurableSet Λ) :
     rw [internalPairEnergy_def, tsum_distinctTuples_two_eq_double φ (ω.pts ∩ Λ)]
   rw [heq]; exact measurable_const.mul
     ((measurable_double_tsum_window hψ hΛ hΛ).comp (measurable_id.prodMk measurable_id))
+
 /-- Joint measurability of `windowPairHamiltonian φ Λ` on `PointConfig S × PointConfig S`. -/
 theorem measurable_windowPairHamiltonian {Λ : Set S} (hΛ : MeasurableSet Λ) :
     Measurable fun p : PointConfig S × PointConfig S ↦ windowPairHamiltonian φ Λ p.1 p.2 :=
   ((measurable_internalPairEnergy hφ hΛ).comp measurable_fst).add
     (measurable_boundaryPairEnergy hφ hΛ)
+
 /-- Joint measurability of `windowBoltzmannWeight φ β Λ` on `PointConfig S × PointConfig S`. -/
 theorem measurable_windowBoltzmannWeight (β : ℝ≥0) {Λ : Set S} (hΛ : MeasurableSet Λ) :
     Measurable fun p : PointConfig S × PointConfig S ↦ windowBoltzmannWeight φ β Λ p.1 p.2 :=
@@ -623,8 +707,10 @@ variable (ν : Measure S) [SigmaFinite ν] (φ : S → S → ℝ≥0∞) (z β :
 /-- Finite-volume partition function `Z_Λ(γ) = ∫⁻ ω, exp(-β H_Λ(ω | γ)) dπ^z_{ν,Λ}` in `ℝ≥0∞`. -/
 def windowPartitionFun (γ : PointConfig S) : ℝ≥0∞ :=
   ∫⁻ ω, windowBoltzmannWeight φ β Λ ω γ ∂windowPoissonConfigMeasure z ν Λ
+
 /-- Real-valued finite-volume partition function `(windowPartitionFun ν φ z β Λ γ).toReal`. -/
 def windowPartitionFunReal (γ : PointConfig S) : ℝ := (windowPartitionFun ν φ z β Λ γ).toReal
+
 /-- Finite-volume Gibbs specification kernel `γ_Λ(· | γ)` with respect to
 `windowPoissonConfigMeasure z ν Λ`. -/
 def gibbsSpecMeasure (γ : PointConfig S) : Measure (PointConfig S) :=
@@ -634,16 +720,21 @@ def gibbsSpecMeasure (γ : PointConfig S) : Measure (PointConfig S) :=
 variable (γ : PointConfig S)
 theorem windowPartitionFun_def : windowPartitionFun ν φ z β Λ γ =
     ∫⁻ ω, windowBoltzmannWeight φ β Λ ω γ ∂windowPoissonConfigMeasure z ν Λ := (rfl)
+
 theorem windowPartitionFunReal_def :
     windowPartitionFunReal ν φ z β Λ γ = (windowPartitionFun ν φ z β Λ γ).toReal := (rfl)
+
 @[simp, grind =] theorem windowPartitionFun_window_compl :
     windowPartitionFun ν φ z β Λ (γ.window Λᶜ) = windowPartitionFun ν φ z β Λ γ := by
   simp [windowPartitionFun_def]
+
 theorem windowPartitionFunReal_nonneg : 0 ≤ windowPartitionFunReal ν φ z β Λ γ :=
   ENNReal.toReal_nonneg
+
 theorem gibbsSpecMeasure_def : gibbsSpecMeasure ν φ z β Λ γ =
     (windowPoissonConfigMeasure z ν Λ).withDensity
       fun ω ↦ (windowPartitionFun ν φ z β Λ γ)⁻¹ * windowBoltzmannWeight φ β Λ ω γ := (rfl)
+
 @[simp, grind =] theorem gibbsSpecMeasure_window_compl :
     gibbsSpecMeasure ν φ z β Λ (γ.window Λᶜ) = gibbsSpecMeasure ν φ z β Λ γ := by
   simp [gibbsSpecMeasure_def]
@@ -671,12 +762,15 @@ variable (ν : Measure S) [SigmaFinite ν]
 
 @[simp, grind =] theorem windowPartitionFun_zero_beta (φ : S → S → ℝ≥0∞) (z : ℝ≥0) (Λ : Set S)
     (γ : PointConfig S) : windowPartitionFun ν φ z 0 Λ γ = 1 := by simp [windowPartitionFun_def]
+
 @[simp, grind =] theorem windowPartitionFun_zero_potential (z β : ℝ≥0) (Λ : Set S)
     (γ : PointConfig S) : windowPartitionFun ν (fun _ _ ↦ 0) z β Λ γ = 1 := by
   simp [windowPartitionFun_def]
+
 @[simp, grind =] theorem gibbsSpecMeasure_zero_beta (φ : S → S → ℝ≥0∞) (z : ℝ≥0) (Λ : Set S)
     (γ : PointConfig S) : gibbsSpecMeasure ν φ z 0 Λ γ = windowPoissonConfigMeasure z ν Λ := by
   simp [gibbsSpecMeasure_def]
+
 @[simp, grind =] theorem gibbsSpecMeasure_zero_potential (z β : ℝ≥0) (Λ : Set S)
     (γ : PointConfig S) :
     gibbsSpecMeasure ν (fun _ _ ↦ 0) z β Λ γ = windowPoissonConfigMeasure z ν Λ := by
@@ -686,8 +780,10 @@ section UpperBounds
 variable (φ : S → S → ℝ≥0∞) (z β : ℝ≥0) (Λ : Set S) (γ : PointConfig S)
 theorem windowPartitionFun_le_one : windowPartitionFun ν φ z β Λ γ ≤ 1 :=
   (lintegral_mono fun ω ↦ windowBoltzmannWeight_le_one φ β Λ ω γ).trans_eq (by simp)
+
 theorem windowPartitionFun_ne_top : windowPartitionFun ν φ z β Λ γ ≠ ⊤ :=
   ne_top_of_le_ne_top ENNReal.one_ne_top (windowPartitionFun_le_one ν φ z β Λ γ)
+
 theorem windowPartitionFunReal_le_one : windowPartitionFunReal ν φ z β Λ γ ≤ 1 := by
   simpa [windowPartitionFunReal_def] using
     ENNReal.toReal_mono ENNReal.one_ne_top (windowPartitionFun_le_one ν φ z β Λ γ)
@@ -701,9 +797,11 @@ include hφ hΛ
 theorem measurable_windowPartitionFun :
     Measurable fun γ : PointConfig S ↦ windowPartitionFun ν φ z β Λ γ :=
   (measurable_windowBoltzmannWeight hφ β hΛ).lintegral_prod_left'
+
 theorem measurable_windowPartitionFunReal :
     Measurable fun γ : PointConfig S ↦ windowPartitionFunReal ν φ z β Λ γ :=
   (measurable_windowPartitionFun ν hφ z β hΛ).ennreal_toReal
+
 /-- Lebesgue integration against `gibbsSpecMeasure ν φ z β Λ γ`. -/
 theorem lintegral_gibbsSpecMeasure (γ : PointConfig S) {f : PointConfig S → ℝ≥0∞}
     (hf : Measurable f) :
@@ -719,6 +817,7 @@ theorem lintegral_gibbsSpecMeasure (γ : PointConfig S) {f : PointConfig S → �
   simp_rw [Pi.mul_apply]
   rw [lintegral_congr fun ω ↦ mul_assoc (windowPartitionFun ν φ z β Λ γ)⁻¹ _ (f ω)]
   exact lintegral_const_mul _ (hw.mul hf)
+
 /-- Measurability of `γ ↦ ∫⁻ ω, f (ω, γ) ∂gibbsSpecMeasure ν φ z β Λ γ`. -/
 theorem measurable_lintegral_gibbsSpecMeasure {f : PointConfig S × PointConfig S → ℝ≥0∞}
     (hf : Measurable f) :
@@ -751,17 +850,21 @@ theorem expNegENNReal_le_windowPartitionFun (γ : PointConfig S) :
         setLIntegral_congr_fun (measurableSet_singleton _) fun ω hω ↦ by
           rw [mem_singleton_iff.mp hω, windowBoltzmannWeight_empty_left]
     _ ≤ windowPartitionFun ν φ z β Λ γ := setLIntegral_le_lintegral _ _
+
 /-- Strict positivity of `windowPartitionFun` on measurable windows with `ν Λ ≠ ⊤`. -/
 theorem windowPartitionFun_pos (hνΛ : ν Λ ≠ ⊤) (γ : PointConfig S) :
     0 < windowPartitionFun ν φ z β Λ γ :=
   lt_of_lt_of_le (expNegENNReal_pos_iff.mpr (ENNReal.mul_ne_top ENNReal.coe_ne_top hνΛ))
     (expNegENNReal_le_windowPartitionFun ν φ z β hΛ γ)
+
 theorem windowPartitionFun_ne_zero (hνΛ : ν Λ ≠ ⊤) (γ : PointConfig S) :
     windowPartitionFun ν φ z β Λ γ ≠ 0 := (windowPartitionFun_pos ν φ z β hΛ hνΛ γ).ne'
+
 theorem windowPartitionFunReal_pos (hνΛ : ν Λ ≠ ⊤) (γ : PointConfig S) :
     0 < windowPartitionFunReal ν φ z β Λ γ :=
   ENNReal.toReal_pos (windowPartitionFun_ne_zero ν φ z β hΛ hνΛ γ)
     (windowPartitionFun_ne_top ν φ z β Λ γ)
+
 /-- Lower bound `exp(-z ν(Λ)) ≤ gibbsSpecMeasure ν φ z β Λ γ {empty}` on the void atom. -/
 theorem gibbsSpecMeasure_singleton_empty (γ : PointConfig S) :
     expNegENNReal ((z : ℝ≥0∞) * ν Λ) ≤ gibbsSpecMeasure ν φ z β Λ γ {PointConfig.empty} := by
@@ -773,6 +876,7 @@ theorem gibbsSpecMeasure_singleton_empty (γ : PointConfig S) :
       rw [mem_singleton_iff.mp hω, windowBoltzmannWeight_empty_left, mul_one],
     setLIntegral_const, windowPoissonConfigMeasure_singleton_empty z ν hΛ]
   exact (one_mul _).symm.trans_le (by rw [expNegENNReal_def]; gcongr)
+
 /-- Domination of `gibbsSpecMeasure` by
 `(expNegENNReal (z * ν Λ))⁻¹ • windowPoissonConfigMeasure`. -/
 theorem gibbsSpecMeasure_le_inv_expNeg_smul_windowPoisson (γ : PointConfig S) :
@@ -782,6 +886,7 @@ theorem gibbsSpecMeasure_le_inv_expNeg_smul_windowPoisson (γ : PointConfig S) :
   exact withDensity_mono <| Filter.Eventually.of_forall fun ω ↦
     (mul_le_mul' (ENNReal.inv_le_inv.mpr (expNegENNReal_le_windowPartitionFun ν φ z β hΛ γ))
       (windowBoltzmannWeight_le_one φ β Λ ω γ)).trans_eq (mul_one _)
+
 /-- Exponential domination `gibbsSpecMeasure ≤ exp(z · ν(Λ)) • windowPoissonConfigMeasure` when
 `ν Λ ≠ ⊤`. -/
 theorem gibbsSpecMeasure_le_exp_mul_windowPoisson (hνΛ : ν Λ ≠ ⊤) (γ : PointConfig S) :
@@ -909,8 +1014,10 @@ variable {ν : Measure S} [SigmaFinite ν] {φ : S → S → ℝ≥0∞} {z β :
     IsProbabilityMeasure P ∧ ∀ ⦃Λ : Set S⦄, IsBounded Λ → MeasurableSet Λ →
       ∀ ⦃f : PointConfig S → ℝ≥0∞⦄, Measurable f → ∫⁻ ω, f ω ∂P =
         ∫⁻ γ, ∫⁻ ω, f (PointConfig.concat Λ ω γ) ∂gibbsSpecMeasure ν φ z β Λ γ ∂P := Iff.rfl
+
 theorem IsContinuumGibbsMeasure.isProbabilityMeasure (hP : IsContinuumGibbsMeasure ν φ z β P) :
     IsProbabilityMeasure P := hP.1
+
 theorem IsContinuumGibbsMeasure.lintegral_eq (hP : IsContinuumGibbsMeasure ν φ z β P)
     {Λ : Set S} (hΛb : IsBounded Λ) (hΛm : MeasurableSet Λ) {f : PointConfig S → ℝ≥0∞}
     (hf : Measurable f) : ∫⁻ ω, f ω ∂P =
@@ -1108,12 +1215,14 @@ theorem exists_isSymmetricPairPotential :
       (∃ x y, φ x y ≠ 0) ∧ IsSymmetricPairPotential φ :=
   ⟨ℝ, inferInstance, fun x y ↦ ENNReal.ofReal (dist x y),
     ⟨0, 1, by simp⟩, fun x y ↦ by dsimp only; rw [dist_comm]⟩
+
 /-- Negative witness for `IsSymmetricPairPotential` on `[Nontrivial ℝ]`. -/
 theorem exists_not_isSymmetricPairPotential :
     ∃ (S : Type) (_ : Nontrivial S) (φ : S → S → ℝ≥0∞), ¬ IsSymmetricPairPotential φ := by
   classical
   refine ⟨ℝ, inferInstance, fun x y ↦ if x = 0 ∧ y = 1 then 1 else 0, fun h ↦ ?_⟩
   have h01 := h 0 1; simp at h01
+
 /-- Positive witness for `IsFiniteRangePotential` on `[Nontrivial ℝ]`. -/
 theorem exists_isFiniteRangePotential :
     ∃ (S : Type) (_ : Nontrivial S) (_ : PseudoMetricSpace S) (φ : S → S → ℝ≥0∞) (r : ℝ),
@@ -1121,12 +1230,14 @@ theorem exists_isFiniteRangePotential :
   classical
   exact ⟨ℝ, inferInstance, inferInstance, fun x y ↦ if dist x y ≤ 1 then 1 else 0, 1,
     zero_lt_one, ⟨0, 0, by simp⟩, fun x y hxy ↦ ite_eq_right_iff.mpr fun h ↦ absurd h hxy.not_ge⟩
+
 /-- Negative witness for `IsFiniteRangePotential` on `[Nontrivial ℝ]`. -/
 theorem exists_not_isFiniteRangePotential :
     ∃ (S : Type) (_ : Nontrivial S) (_ : PseudoMetricSpace S) (φ : S → S → ℝ≥0∞) (r : ℝ),
       0 < r ∧ ¬ IsFiniteRangePotential φ r :=
   ⟨ℝ, inferInstance, inferInstance, fun _ _ ↦ 1, 1, zero_lt_one,
     fun h ↦ one_ne_zero (h 0 2 (by simp [Real.dist_eq]))⟩
+
 /-- Positive witness for `IsContinuumGibbsMeasure` on `ℝ` (`volume`, `z = 1`, `β = 1`, `φ = 0`). -/
 theorem exists_isContinuumGibbsMeasure :
     ∃ (S : Type) (_ : Nontrivial S) (_ : MetricSpace S) (_ : ProperSpace S)
@@ -1138,6 +1249,7 @@ theorem exists_isContinuumGibbsMeasure :
     volume, inferInstance, inferInstance, fun _ _ ↦ 0, 1, 1,
     poissonConfigMeasure 1 (volume : Measure ℝ), one_ne_zero, one_ne_zero,
     isContinuumGibbsMeasure_poissonConfigMeasure_of_zero_potential volume 1 1⟩
+
 /-- Negative witness for `IsContinuumGibbsMeasure` on `ℝ` (`volume`, `z = 1`, `β = 1`, `φ = 0`):
 `Measure.dirac PointConfig.empty` fails the DLR equation on `Icc 0 1`. -/
 theorem exists_not_isContinuumGibbsMeasure :

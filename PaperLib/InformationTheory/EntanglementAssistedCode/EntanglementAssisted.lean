@@ -775,6 +775,7 @@ theorem detectsChannelErrors_two_mul_iff_correctsChannelErrors (e : ℕ)
     Finset.sum_mul]
   refine Finset.sum_congr rfl fun x₀ _ ↦ Finset.sum_congr rfl fun y₀ _ ↦ ?_
   rw [hμ_fn x₀ y₀ u hu v hv, mul_assoc]
+
 /-- **`[[n, k, d; c]]_q` Entanglement-Assisted Quantum Error-Correcting Code (`IsEAQECC`)**: a
 `ℂ`-subspace `C ≤ EAQuditSpace Q ι c` over a finite alphabet `Q` (`1 < |Q|`) on `n = |ι|` noisy
 channel qudits assisted by `c` noiseless ebits `Fin c`, having dimension `|Q| ^ k`, positive

@@ -807,14 +807,17 @@ theorem IsLMROrderCoeffs.sum_odd_pow_eq_zero {p : ℕ} {c : Fin p → ℝ} (h : 
 
 /-- Fourth-order ($p = 2$) LeFloch–Mercier–Rohde weights `(4 / 3, -1 / 6)`. -/
 noncomputable def lmrCoeffs2 : Fin 2 → ℝ := ![4 / 3, -1 / 6]
+
 theorem lmrCoeffs2_def : lmrCoeffs2 = ![4 / 3, -1 / 6] := rfl
 
 /-- Sixth-order ($p = 3$) LeFloch–Mercier–Rohde weights `(3 / 2, -3 / 10, 1 / 30)`. -/
 noncomputable def lmrCoeffs3 : Fin 3 → ℝ := ![3 / 2, -3 / 10, 1 / 30]
+
 theorem lmrCoeffs3_def : lmrCoeffs3 = ![3 / 2, -3 / 10, 1 / 30] := rfl
 
 /-- Eighth-order ($p = 4$) LeFloch–Mercier–Rohde weights `(8 / 5, -2 / 5, 8 / 105, -1 / 140)`. -/
 noncomputable def lmrCoeffs4 : Fin 4 → ℝ := ![8 / 5, -2 / 5, 8 / 105, -1 / 140]
+
 theorem lmrCoeffs4_def : lmrCoeffs4 = ![8 / 5, -2 / 5, 8 / 105, -1 / 140] := rfl
 
 /-- Verification of the fourth-order ($p = 2$) LMR moment system for `lmrCoeffs2`. -/

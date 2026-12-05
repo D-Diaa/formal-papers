@@ -214,9 +214,12 @@ noncomputable instance instGroup [Finite σ] : Group (CoordAuto σ R) where
 
 @[simp, grind =] theorem coe_one [Finite σ] :
     ((1 : CoordAuto σ R) : σ → MvPowerSeries σ R) = X := by rfl
+
 @[simp, grind =] theorem toFun_one [Finite σ] : (1 : CoordAuto σ R).toFun = X := by rfl
+
 @[simp, grind =] theorem coe_mul [Finite σ] (φ ψ : CoordAuto σ R) :
     ((φ * ψ : CoordAuto σ R) : σ → MvPowerSeries σ R) = substComp φ ψ := by rfl
+
 @[simp, grind =] theorem toFun_mul [Finite σ] (φ ψ : CoordAuto σ R) :
     (φ * ψ).toFun = substComp φ ψ := by rfl
 

@@ -190,15 +190,18 @@ private theorem hasFDerivAt_sphereConstraintPos (x : V × V) :
     HasFDerivAt sphereConstraintPos ((innerSL ℝ ((2 : ℝ) • x.1)).coprod (innerSL ℝ (0 : V))) x :=
   (((hasStrictFDerivAt_norm_sq x.1).hasFDerivAt.comp x hasFDerivAt_fst).sub_const 1).congr_fderiv
     (ContinuousLinearMap.ext fun _ ↦ by simp [two_smul])
+
 private theorem hasFDerivAt_sphereConstraintMom (x : V × V) :
     HasFDerivAt sphereConstraintMom ((innerSL ℝ x.2).coprod (innerSL ℝ x.1)) x :=
   ((hasFDerivAt_fst (𝕜 := ℝ) (E := V) (F := V) (p := x)).inner ℝ hasFDerivAt_snd).congr_fderiv
     (ContinuousLinearMap.ext fun v ↦ by simp [fderivInnerCLM_apply, real_inner_comm x.2 v.1,
       add_comm])
+
 private theorem hasFDerivAt_inner_fst (u : V) (x : V × V) :
     HasFDerivAt (fun y : V × V ↦ ⟪u, y.1⟫_ℝ) ((innerSL ℝ u).coprod (innerSL ℝ (0 : V))) x :=
   ((innerSL ℝ u).comp (ContinuousLinearMap.fst ℝ V V)).hasFDerivAt.congr_fderiv
     (ContinuousLinearMap.ext fun _ ↦ by simp)
+
 private theorem hasFDerivAt_inner_snd (u : V) (x : V × V) :
     HasFDerivAt (fun y : V × V ↦ ⟪u, y.2⟫_ℝ) ((innerSL ℝ (0 : V)).coprod (innerSL ℝ u)) x :=
   ((innerSL ℝ u).comp (ContinuousLinearMap.snd ℝ V V)).hasFDerivAt.congr_fderiv
@@ -271,11 +274,14 @@ local macro "ωRS" : term =>
 
 /-- The cotangent bundle `T* S(E)` is a real-analytic manifold. -/
 theorem isManifold_cotangentSphere : IsManifold I_S ω CotS := inferInstance
+
 /-- The canonical symplectic form on `T* S(E)` is real-analytic (`C^ω`). -/
 theorem isSmoothForm_symplecticForm_sphere : IsSmoothForm I_S ω ωS.1 :=
   CotangentBundle.isSmoothForm_symplecticForm
+
 /-- The extended cotangent bundle `T*(ℝ × S(E))` is a real-analytic manifold. -/
 theorem isManifold_cotangentRealSphere : IsManifold I_RS ω CotRS := inferInstance
+
 /-- The canonical symplectic form on `T*(ℝ × S(E))` is real-analytic (`C^ω`). -/
 theorem isSmoothForm_symplecticForm_realSphere : IsSmoothForm I_RS ω ωRS.1 :=
   CotangentBundle.isSmoothForm_symplecticForm
@@ -292,10 +298,13 @@ theorem cotangentSphereToProd_def (z : CotS) :
       have : FiniteDimensional ℝ E := .of_fact_finrank_eq_succ n
       ((z.proj : E), ((InnerProductSpace.toDual ℝ (ℝ ∙ (z.proj : E))ᗮ).symm
         (z.2.comp (sphereTangentEquiv z.proj).symm.toContinuousLinearMap) : E)) := (rfl)
+
 @[simp, grind =] theorem cotangentSphereToProd_fst (z : CotS) :
     (cotangentSphereToProd z).1 = (z.proj : E) := (rfl)
+
 theorem norm_cotangentSphereToProd_fst (z : CotS) :
     ‖(cotangentSphereToProd z).1‖ = 1 := norm_eq_of_mem_sphere z.proj
+
 theorem inner_cotangentSphereToProd (z : CotS) :
     ⟪(cotangentSphereToProd z).1, (cotangentSphereToProd z).2⟫_ℝ = 0 := by
   have : FiniteDimensional ℝ E := .of_fact_finrank_eq_succ n
@@ -339,8 +348,10 @@ theorem cotangentSphereOfVec_def (a : SE) (b : E) :
     cotangentSphereOfVec (n := n) a b =
       TotalSpace.mk' (EucN →L[ℝ] ℝ) a ((innerSL ℝ b).comp (mvfderiv (𝓡 n) ((↑) : SE → E) a)) :=
   (rfl)
+
 @[simp, grind =] theorem cotangentSphereOfVec_proj (a : SE) (b : E) :
     (cotangentSphereOfVec (n := n) a b).proj = a := (rfl)
+
 @[simp, grind =] theorem cotangentSphereOfVec_snd_apply (a : SE) (b : E)
     (v : TangentSpace (𝓡 n) a) :
     (cotangentSphereOfVec (n := n) a b).2 v = ⟪b, mvfderiv (𝓡 n) ((↑) : SE → E) a v⟫_ℝ := (rfl)
@@ -651,16 +662,20 @@ theorem poissonBracket_comp_cotangentSphereToProd [FiniteDimensional ℝ E]
 
 /-- Ambient position coordinate `z ↦ ⟪u, (cotangentSphereToProd z).1⟫_ℝ` on `T* S(E)`. -/
 def spherePosCoord (u : E) (z : CotS) : ℝ := ⟪u, (cotangentSphereToProd z).1⟫_ℝ
+
 /-- Ambient momentum coordinate `z ↦ ⟪u, (cotangentSphereToProd z).2⟫_ℝ` on `T* S(E)`. -/
 def sphereMomCoord (u : E) (z : CotS) : ℝ := ⟪u, (cotangentSphereToProd z).2⟫_ℝ
 
 theorem spherePosCoord_def (u : E) (z : CotS) :
     spherePosCoord u z = ⟪u, (cotangentSphereToProd z).1⟫_ℝ := (rfl)
+
 theorem sphereMomCoord_def (u : E) (z : CotS) :
     sphereMomCoord u z = ⟪u, (cotangentSphereToProd z).2⟫_ℝ := (rfl)
+
 @[simp, grind =] theorem spherePosCoord_cotangentSphereOfVec (u : E) (a : SE) (b : E) :
     spherePosCoord u (cotangentSphereOfVec (n := n) a b) = ⟪u, (a : E)⟫_ℝ := by
   rw [spherePosCoord_def, cotangentSphereToProd_cotangentSphereOfVec]
+
 @[simp, grind =] theorem sphereMomCoord_cotangentSphereOfVec (u : E) (a : SE) (b : E) :
     sphereMomCoord u (cotangentSphereOfVec (n := n) a b) =
       ⟪u, b⟫_ℝ - ⟪(a : E), b⟫_ℝ * ⟪u, (a : E)⟫_ℝ := by
@@ -746,15 +761,18 @@ theorem cotangentRealSphereOfCoords_def (t h : ℝ) (a : SE) (b : E) :
       (CotangentBundle.prodDiffeomorph 𝓘(ℝ, ℝ) (𝓡 n) ℝ SE).symm
         (TotalSpace.mk' (ℝ →L[ℝ] ℝ) t (h • (NormedSpace.fromTangentSpace t).toContinuousLinearMap),
           cotangentSphereOfVec (n := n) a b) := (rfl)
+
 theorem cotangentRealSphereToProd_def (z : CotRS) :
     cotangentRealSphereToProd z =
       let p := CotangentBundle.prodDiffeomorph 𝓘(ℝ, ℝ) (𝓡 n) ℝ SE z
       let ab := cotangentSphereToProd p.2
       (p.1.proj, p.1.2 ((NormedSpace.fromTangentSpace p.1.proj).symm 1), ab.1, ab.2) := (rfl)
+
 @[simp, grind =] theorem cotangentRealSphereOfCoords_proj (t h : ℝ) (a : SE) (b : E) :
     (cotangentRealSphereOfCoords (n := n) t h a b).proj = (t, a) := by
   rw [cotangentRealSphereOfCoords_def, CotangentBundle.proj_prodDiffeomorph_symm,
     cotangentSphereOfVec_proj]
+
 @[simp, grind =] theorem cotangentRealSphereToProd_ofCoords (t h : ℝ) (a : SE) (b : E) :
     cotangentRealSphereToProd (cotangentRealSphereOfCoords (n := n) t h a b) =
       (t, h, (a : E), b - ⟪(a : E), b⟫_ℝ • (a : E)) := by
@@ -782,22 +800,28 @@ theorem cotangentRealSphereToProd_def (z : CotRS) :
 
 /-- Time coordinate `t` on `T*(ℝ × S(E))`. -/
 def realSphereTimeCoord (z : CotRS) : ℝ := (cotangentRealSphereToProd z).1
+
 /-- Energy coordinate `h` on `T*(ℝ × S(E))`. -/
 def realSphereEnergyCoord (z : CotRS) : ℝ := (cotangentRealSphereToProd z).2.1
+
 /-- Ambient sphere position coordinate `⟪u, A⟫_ℝ` on `T*(ℝ × S(E))`. -/
 def realSpherePosCoord (u : E) (z : CotRS) : ℝ := ⟪u, (cotangentRealSphereToProd z).2.2.1⟫_ℝ
+
 /-- Ambient sphere momentum coordinate `⟪u, B⟫_ℝ` on `T*(ℝ × S(E))`. -/
 def realSphereMomCoord (u : E) (z : CotRS) : ℝ := ⟪u, (cotangentRealSphereToProd z).2.2.2⟫_ℝ
 
 @[simp, grind =] theorem realSphereTimeCoord_ofCoords (t h : ℝ) (a : SE) (b : E) :
     realSphereTimeCoord (cotangentRealSphereOfCoords (n := n) t h a b) = t := by
   simp [realSphereTimeCoord]
+
 @[simp, grind =] theorem realSphereEnergyCoord_ofCoords (t h : ℝ) (a : SE) (b : E) :
     realSphereEnergyCoord (cotangentRealSphereOfCoords (n := n) t h a b) = h := by
   simp [realSphereEnergyCoord]
+
 @[simp, grind =] theorem realSpherePosCoord_ofCoords (u : E) (t h : ℝ) (a : SE) (b : E) :
     realSpherePosCoord u (cotangentRealSphereOfCoords (n := n) t h a b) = ⟪u, (a : E)⟫_ℝ := by
   simp [realSpherePosCoord]
+
 @[simp, grind =] theorem realSphereMomCoord_ofCoords (u : E) (t h : ℝ) (a : SE) (b : E) :
     realSphereMomCoord u (cotangentRealSphereOfCoords (n := n) t h a b) =
       ⟪u, b⟫_ℝ - ⟪(a : E), b⟫_ℝ * ⟪u, (a : E)⟫_ℝ := by

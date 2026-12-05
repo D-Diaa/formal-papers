@@ -42,6 +42,7 @@ namespace Computability
 
 /-- A literal `(v, pol)` over `n` Boolean variables indexed by `Fin n`. -/
 abbrev ThreeSATLiteral (n : ℕ) : Type := Fin n × Bool
+
 /-- A disjunctive 3-SAT clause consisting of three literals over `Fin n`. -/
 abbrev ThreeSATClause (n : ℕ) : Type := ThreeSATLiteral n × ThreeSATLiteral n × ThreeSATLiteral n
 
@@ -49,10 +50,13 @@ namespace ThreeSATClause
 /-- Satisfaction of a 3-SAT clause `c` under truth assignment `τ : Fin n → Bool`. -/
 def Satisfies {n : ℕ} (c : ThreeSATClause n) (τ : Fin n → Bool) : Prop :=
   τ c.1.1 = c.1.2 ∨ τ c.2.1.1 = c.2.1.2 ∨ τ c.2.2.1 = c.2.2.2
+
 lemma satisfies_def {n : ℕ} (c : ThreeSATClause n) (τ : Fin n → Bool) :
     c.Satisfies τ = (τ c.1.1 = c.1.2 ∨ τ c.2.1.1 = c.2.1.2 ∨ τ c.2.2.1 = c.2.2.2) := rfl
+
 @[simp, grind =] lemma satisfies_iff {n : ℕ} {c : ThreeSATClause n} {τ : Fin n → Bool} :
     c.Satisfies τ ↔ τ c.1.1 = c.1.2 ∨ τ c.2.1.1 = c.2.1.2 ∨ τ c.2.2.1 = c.2.2.2 := Iff.rfl
+
 /-- Decidability of `ThreeSATClause.Satisfies`. -/
 instance instDecidableSatisfies {n : ℕ} (c : ThreeSATClause n) (τ : Fin n → Bool) :
     Decidable (c.Satisfies τ) :=
@@ -76,10 +80,13 @@ namespace ThreeSATInstance
 /-- Satisfiability of a `ThreeSATInstance`. -/
 def IsSatisfiable (Φ : ThreeSATInstance) : Prop :=
   ∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ
+
 lemma isSatisfiable_def (Φ : ThreeSATInstance) :
     Φ.IsSatisfiable = (∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ) := rfl
+
 @[simp, grind =] lemma isSatisfiable_iff {Φ : ThreeSATInstance} :
     Φ.IsSatisfiable ↔ ∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ := Iff.rfl
+
 /-- Decidability of `ThreeSATInstance.IsSatisfiable`. -/
 instance instDecidableIsSatisfiable (Φ : ThreeSATInstance) : Decidable Φ.IsSatisfiable :=
   inferInstanceAs (Decidable (∃ τ : Fin Φ.numVars → Bool, ∀ c ∈ Φ.clauses, c.Satisfies τ))
@@ -87,13 +94,16 @@ end ThreeSATInstance
 
 /-- The canonical 3-SAT decision language over `ThreeSATInstance`. -/
 def threeSATLanguage : Set ThreeSATInstance := {Φ | Φ.IsSatisfiable}
+
 lemma threeSATLanguage_def : threeSATLanguage = {Φ : ThreeSATInstance | Φ.IsSatisfiable} := rfl
+
 @[simp, grind =] lemma mem_threeSATLanguage_iff {Φ : ThreeSATInstance} :
     Φ ∈ threeSATLanguage ↔ Φ.IsSatisfiable := Iff.rfl
 
 /-- Concrete satisfiable 3-SAT witness: a single positive unit clause `(x₀ ∨ x₀ ∨ x₀)`. -/
 def satWitnessThreeSAT : ThreeSATInstance :=
   ⟨1, [((⟨0, by omega⟩, true), (⟨0, by omega⟩, true), (⟨0, by omega⟩, true))]⟩
+
 /-- Concrete unsatisfiable 3-SAT witness: `(x₀ ∨ x₀ ∨ x₀) ∧ (¬x₀ ∨ ¬x₀ ∨ ¬x₀)`. -/
 def unsatWitnessThreeSAT : ThreeSATInstance :=
   ⟨1, [((⟨0, by omega⟩, true), (⟨0, by omega⟩, true), (⟨0, by omega⟩, true)),
@@ -126,6 +136,7 @@ def encodeThreeSAT (Φ : ThreeSATInstance) : List Bool :=
     encodeUnaryNat c.1.1.1 ++ encodeUnaryNat (cond c.1.2 1 0) ++
     encodeUnaryNat c.2.1.1.1 ++ encodeUnaryNat (cond c.2.1.2 1 0) ++
     encodeUnaryNat c.2.2.1.1 ++ encodeUnaryNat (cond c.2.2.2 1 0)
+
 lemma encodeThreeSAT_def (Φ : ThreeSATInstance) :
     encodeThreeSAT Φ = encodeUnaryNat Φ.numVars ++ Φ.clauses.flatMap fun c ↦
       encodeUnaryNat c.1.1.1 ++ encodeUnaryNat (cond c.1.2 1 0) ++
@@ -138,6 +149,7 @@ theorem le_length_encodeThreeSAT (Φ : ThreeSATInstance) :
 
 private def clauseRow {n : ℕ} (c : ThreeSATClause n) : List ℕ :=
   [c.1.1.1, cond c.1.2 1 0, c.2.1.1.1, cond c.2.1.2 1 0, c.2.2.1.1, cond c.2.2.2 1 0]
+
 private def threeSATTokens (Φ : ThreeSATInstance) : List ℕ :=
   Φ.numVars :: Φ.clauses.flatMap clauseRow
 
@@ -190,8 +202,10 @@ private lemma flatMap_six_getD {α : Type*} (f : α → List ℕ) (hf : ∀ a, (
 private lemma nthUnaryToken_encodeThreeSAT (Φ : ThreeSATInstance) (r : ℕ) :
     nthUnaryToken (encodeThreeSAT Φ) r = (threeSATTokens Φ).getD r 0 := by
   rw [encodeThreeSAT_eq_flatMap_tokens, nthUnaryToken_flatMap_encodeUnaryNat]
+
 private lemma decide_cond_one_zero (b : Bool) : decide ((cond b 1 0 : ℕ) = 1) = b := by
   cases b <;> rfl
+
 private lemma clauseToken_eq_map_getD (Φ : ThreeSATInstance) (j r : ℕ) (hr : r < 6) :
     nthUnaryToken (encodeThreeSAT Φ) (6 * j + (r + 1)) =
       (Φ.clauses[j]?.map fun c ↦ (clauseRow c).getD r 0).getD 0 := by
@@ -224,34 +238,43 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma papp {f g : α → List Bool} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea id g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
@@ -285,48 +308,63 @@ private lemma computableInPolyTime_clauseToken_threeSAT (off : ℕ) :
 
 /-- Variable index of the first literal of clause `j` in `Φ` (`0` if `j` is out of bounds). -/
 def clauseLit1Var (Φ : ThreeSATInstance) (j : ℕ) : ℕ := (Φ.clauses[j]?.map fun c ↦ c.1.1.1).getD 0
+
 /-- Polarity bit of the first literal of clause `j` in `Φ` (`false` if `j` is out of bounds). -/
 def clauseLit1Pol (Φ : ThreeSATInstance) (j : ℕ) : Bool :=
   (Φ.clauses[j]?.map fun c ↦ c.1.2).getD false
+
 /-- Variable index of the second literal of clause `j` in `Φ` (`0` if `j` is out of bounds). -/
 def clauseLit2Var (Φ : ThreeSATInstance) (j : ℕ) : ℕ := (Φ.clauses[j]?.map fun c ↦ c.2.1.1.1).getD 0
+
 /-- Polarity bit of the second literal of clause `j` in `Φ` (`false` if `j` is out of bounds). -/
 def clauseLit2Pol (Φ : ThreeSATInstance) (j : ℕ) : Bool :=
   (Φ.clauses[j]?.map fun c ↦ c.2.1.2).getD false
+
 /-- Variable index of the third literal of clause `j` in `Φ` (`0` if `j` is out of bounds). -/
 def clauseLit3Var (Φ : ThreeSATInstance) (j : ℕ) : ℕ := (Φ.clauses[j]?.map fun c ↦ c.2.2.1.1).getD 0
+
 /-- Polarity bit of the third literal of clause `j` in `Φ` (`false` if `j` is out of bounds). -/
 def clauseLit3Pol (Φ : ThreeSATInstance) (j : ℕ) : Bool :=
   (Φ.clauses[j]?.map fun c ↦ c.2.2.2).getD false
 
 lemma clauseLit1Var_def (Φ : ThreeSATInstance) (j : ℕ) :
     clauseLit1Var Φ j = (Φ.clauses[j]?.map fun c ↦ c.1.1.val).getD 0 := rfl
+
 lemma clauseLit1Pol_def (Φ : ThreeSATInstance) (j : ℕ) :
     clauseLit1Pol Φ j = (Φ.clauses[j]?.map fun c ↦ c.1.2).getD false := rfl
+
 lemma clauseLit2Var_def (Φ : ThreeSATInstance) (j : ℕ) :
     clauseLit2Var Φ j = (Φ.clauses[j]?.map fun c ↦ c.2.1.1.val).getD 0 := rfl
+
 lemma clauseLit2Pol_def (Φ : ThreeSATInstance) (j : ℕ) :
     clauseLit2Pol Φ j = (Φ.clauses[j]?.map fun c ↦ c.2.1.2).getD false := rfl
+
 lemma clauseLit3Var_def (Φ : ThreeSATInstance) (j : ℕ) :
     clauseLit3Var Φ j = (Φ.clauses[j]?.map fun c ↦ c.2.2.1.val).getD 0 := rfl
+
 lemma clauseLit3Pol_def (Φ : ThreeSATInstance) (j : ℕ) :
     clauseLit3Pol Φ j = (Φ.clauses[j]?.map fun c ↦ c.2.2.2).getD false := rfl
 
 @[simp, grind =] lemma clauseLit1Var_of_lt {Φ : ThreeSATInstance} {j : ℕ}
     (hj : j < Φ.clauses.length) : clauseLit1Var Φ j = (Φ.clauses[j]'hj).1.1.val := by
   simp [clauseLit1Var, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma clauseLit1Pol_of_lt {Φ : ThreeSATInstance} {j : ℕ}
     (hj : j < Φ.clauses.length) : clauseLit1Pol Φ j = (Φ.clauses[j]'hj).1.2 := by
   simp [clauseLit1Pol, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma clauseLit2Var_of_lt {Φ : ThreeSATInstance} {j : ℕ}
     (hj : j < Φ.clauses.length) : clauseLit2Var Φ j = (Φ.clauses[j]'hj).2.1.1.val := by
   simp [clauseLit2Var, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma clauseLit2Pol_of_lt {Φ : ThreeSATInstance} {j : ℕ}
     (hj : j < Φ.clauses.length) : clauseLit2Pol Φ j = (Φ.clauses[j]'hj).2.1.2 := by
   simp [clauseLit2Pol, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma clauseLit3Var_of_lt {Φ : ThreeSATInstance} {j : ℕ}
     (hj : j < Φ.clauses.length) : clauseLit3Var Φ j = (Φ.clauses[j]'hj).2.2.1.val := by
   simp [clauseLit3Var, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma clauseLit3Pol_of_lt {Φ : ThreeSATInstance} {j : ℕ}
     (hj : j < Φ.clauses.length) : clauseLit3Pol Φ j = (Φ.clauses[j]'hj).2.2.2 := by
   simp [clauseLit3Pol, List.getElem?_eq_getElem hj]
@@ -349,24 +387,29 @@ private lemma poly_clausePol (r : ℕ) (hr : r < 6) (f : ThreeSATInstance → �
 theorem computableInPolyTime_clauseLit1Var :
     ComputableInPolyTime (encodeProdList encodeThreeSAT unaryUnit) unaryUnit
       (fun p ↦ clauseLit1Var p.1 p.2) := poly_clauseVar 0 (by omega) clauseLit1Var fun _ _ ↦ rfl
+
 /-- Extracting `clauseLit1Pol` is computable in polynomial time. -/
 theorem computableInPolyTime_clauseLit1Pol :
     ComputableInPolyTime (encodeProdList encodeThreeSAT unaryUnit) encodeBool
       (fun p ↦ clauseLit1Pol p.1 p.2) := poly_clausePol 1 (by omega) clauseLit1Pol fun Φ j ↦ by
   rw [clauseLit1Pol_def]; cases Φ.clauses[j]? <;> [rfl; exact (decide_cond_one_zero _).symm]
+
 /-- Extracting `clauseLit2Var` is computable in polynomial time. -/
 theorem computableInPolyTime_clauseLit2Var :
     ComputableInPolyTime (encodeProdList encodeThreeSAT unaryUnit) unaryUnit
       (fun p ↦ clauseLit2Var p.1 p.2) := poly_clauseVar 2 (by omega) clauseLit2Var fun _ _ ↦ rfl
+
 /-- Extracting `clauseLit2Pol` is computable in polynomial time. -/
 theorem computableInPolyTime_clauseLit2Pol :
     ComputableInPolyTime (encodeProdList encodeThreeSAT unaryUnit) encodeBool
       (fun p ↦ clauseLit2Pol p.1 p.2) := poly_clausePol 3 (by omega) clauseLit2Pol fun Φ j ↦ by
   rw [clauseLit2Pol_def]; cases Φ.clauses[j]? <;> [rfl; exact (decide_cond_one_zero _).symm]
+
 /-- Extracting `clauseLit3Var` is computable in polynomial time. -/
 theorem computableInPolyTime_clauseLit3Var :
     ComputableInPolyTime (encodeProdList encodeThreeSAT unaryUnit) unaryUnit
       (fun p ↦ clauseLit3Var p.1 p.2) := poly_clauseVar 4 (by omega) clauseLit3Var fun _ _ ↦ rfl
+
 /-- Extracting `clauseLit3Pol` is computable in polynomial time. -/
 theorem computableInPolyTime_clauseLit3Pol :
     ComputableInPolyTime (encodeProdList encodeThreeSAT unaryUnit) encodeBool
@@ -409,10 +452,13 @@ theorem threeSATLanguage_inNP : InNP encodeThreeSAT threeSATLanguage := by
 /-- Canonical embedding of `w : List Bool` into `ThreeSATInstance` over one variable `x₀`. -/
 def embedBoolListToThreeSAT (w : List Bool) : ThreeSATInstance :=
   ⟨1, w.map fun b ↦ ((⟨0, by omega⟩, b), (⟨0, by omega⟩, false), (⟨0, by omega⟩, false))⟩
+
 /-- Canonical retraction `ThreeSATInstance → List Bool` reading each clause's first polarity bit. -/
 def retractThreeSATToBoolList (Φ : ThreeSATInstance) : List Bool := Φ.clauses.map fun c ↦ c.1.2
+
 lemma embedBoolListToThreeSAT_def (w : List Bool) : embedBoolListToThreeSAT w =
     ⟨1, w.map fun b ↦ ((⟨0, by omega⟩, b), (⟨0, by omega⟩, false), (⟨0, by omega⟩, false))⟩ := rfl
+
 lemma retractThreeSATToBoolList_def (Φ : ThreeSATInstance) :
     retractThreeSATToBoolList Φ = Φ.clauses.map fun c ↦ c.1.2 := rfl
 
@@ -454,16 +500,20 @@ theorem computableInPolyTime_retractThreeSATToBoolList :
 
 /-- A gadget literal over `M` primary wires (`Sum.inl i`) and local auxiliaries (`Sum.inr a`). -/
 abbrev GadgetLit (M : ℕ) : Type := (Fin M ⊕ ℕ) × Bool
+
 /-- A 3-literal gadget clause over `M` primary wires and local auxiliary variables. -/
 abbrev GadgetClause (M : ℕ) : Type := GadgetLit M × GadgetLit M × GadgetLit M
 
 /-- Boolean evaluation of a gadget literal `l` under `(w, aux)`. -/
 def evalGadgetLit {M : ℕ} (w : Fin M → Bool) (aux : ℕ → Bool) (l : GadgetLit M) : Bool :=
   (match l.1 with | .inl i => w i | .inr a => aux a) == l.2
+
 lemma evalGadgetLit_def {M : ℕ} (w : Fin M → Bool) (aux : ℕ → Bool) (l : GadgetLit M) :
     evalGadgetLit w aux l = ((match l.1 with | .inl i => w i | .inr a => aux a) == l.2) := rfl
+
 @[simp, grind =] lemma evalGadgetLit_inl {M : ℕ} (w : Fin M → Bool) (aux : ℕ → Bool)
     (i : Fin M) (p : Bool) : evalGadgetLit w aux (.inl i, p) = (w i == p) := rfl
+
 @[simp, grind =] lemma evalGadgetLit_inr {M : ℕ} (w : Fin M → Bool) (aux : ℕ → Bool)
     (a : ℕ) (p : Bool) : evalGadgetLit w aux (.inr a, p) = (aux a == p) := rfl
 
@@ -473,6 +523,7 @@ private def evalRawClause {M : ℕ} (w : Fin M → Bool) (aux : ℕ → Bool)
 /-- Boolean evaluation of a 3-literal gadget clause `c` under `(w, aux)`. -/
 def evalGadgetClause {M : ℕ} (w : Fin M → Bool) (aux : ℕ → Bool) (c : GadgetClause M) : Bool :=
   evalGadgetLit w aux c.1 || evalGadgetLit w aux c.2.1 || evalGadgetLit w aux c.2.2
+
 lemma evalGadgetClause_def {M : ℕ} (w : Fin M → Bool) (aux : ℕ → Bool) (c : GadgetClause M) :
     evalGadgetClause w aux c =
       (evalGadgetLit w aux c.1 || evalGadgetLit w aux c.2.1 || evalGadgetLit w aux c.2.2) := rfl
@@ -480,36 +531,45 @@ lemma evalGadgetClause_def {M : ℕ} (w : Fin M → Bool) (aux : ℕ → Bool) (
 /-- Bound predicate asserting that any auxiliary variable index in `l` is strictly below `k`. -/
 def litAuxLt {M : ℕ} (k : ℕ) (l : GadgetLit M) : Prop :=
   match l.1 with | .inl _ => True | .inr a => a < k
+
 lemma litAuxLt_def {M : ℕ} (k : ℕ) (l : GadgetLit M) :
     litAuxLt k l = (match l.1 with | .inl _ => True | .inr a => a < k) := rfl
+
 @[simp, grind =] lemma litAuxLt_inl {M : ℕ} (k : ℕ) (i : Fin M) (p : Bool) :
     litAuxLt (M := M) k (.inl i, p) ↔ True := Iff.rfl
+
 @[simp, grind =] lemma litAuxLt_inr {M : ℕ} (k a : ℕ) (p : Bool) :
     litAuxLt (M := M) k (.inr a, p) ↔ a < k := Iff.rfl
 
 /-- Bound predicate asserting that all three literals of `c` use auxiliary indices `< k`. -/
 def clauseAuxLt {M : ℕ} (k : ℕ) (c : GadgetClause M) : Prop :=
   litAuxLt k c.1 ∧ litAuxLt k c.2.1 ∧ litAuxLt k c.2.2
+
 lemma clauseAuxLt_def {M : ℕ} (k : ℕ) (c : GadgetClause M) :
     clauseAuxLt k c = (litAuxLt k c.1 ∧ litAuxLt k c.2.1 ∧ litAuxLt k c.2.2) := rfl
+
 @[simp, grind =] lemma clauseAuxLt_iff {M : ℕ} {k : ℕ} {c : GadgetClause M} :
     clauseAuxLt k c ↔ litAuxLt k c.1 ∧ litAuxLt k c.2.1 ∧ litAuxLt k c.2.2 := Iff.rfl
 
 private lemma litAuxLt_mono {M : ℕ} {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) {l : GadgetLit M}
     (hl : litAuxLt k₁ l) : litAuxLt k₂ l := by
   rcases l with ⟨i | a, p⟩ <;> [trivial; exact lt_of_lt_of_le (show a < k₁ from hl) h]
+
 private lemma clauseAuxLt_mono {M : ℕ} {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) {c : GadgetClause M}
     (hc : clauseAuxLt k₁ c) : clauseAuxLt k₂ c :=
   ⟨litAuxLt_mono h hc.1, litAuxLt_mono h hc.2.1, litAuxLt_mono h hc.2.2⟩
+
 private lemma evalGadgetLit_congr {M : ℕ} {w : Fin M → Bool} {a₁ a₂ : ℕ → Bool} {k : ℕ}
     (h : ∀ j < k, a₁ j = a₂ j) {l : GadgetLit M} (hl : litAuxLt k l) :
     evalGadgetLit w a₁ l = evalGadgetLit w a₂ l := by
   rcases l with ⟨i | a, p⟩ <;> [rfl; simp [evalGadgetLit, h a hl]]
+
 private lemma evalGadgetClause_congr {M : ℕ} {w : Fin M → Bool} {a₁ a₂ : ℕ → Bool} {k : ℕ}
     (h : ∀ j < k, a₁ j = a₂ j) {c : GadgetClause M} (hc : clauseAuxLt k c) :
     evalGadgetClause w a₁ c = evalGadgetClause w a₂ c := by
   simp only [evalGadgetClause, evalGadgetLit_congr h hc.1, evalGadgetLit_congr h hc.2.1,
     evalGadgetLit_congr h hc.2.2]
+
 private lemma evalRawClause_congr {M : ℕ} {w : Fin M → Bool} {a₁ a₂ : ℕ → Bool} {k : ℕ}
     (h : ∀ j < k, a₁ j = a₂ j) {ls : List (GadgetLit M)} (hls : ∀ l ∈ ls, litAuxLt k l) :
     evalRawClause w a₁ ls = evalRawClause w a₂ ls := by

@@ -61,6 +61,7 @@ def IsPreDecomposition [Fintype U] [DecidableEq U]
     (∀ s : I, (T.neighborSet s).ncard = 3 → ∀ u₁ u₂ u₃ : I,
       u₁ ≠ u₂ → u₁ ≠ u₃ → u₂ ≠ u₃ → T.Adj s u₁ → T.Adj s u₂ → T.Adj s u₃ →
       γ s u₁ ∪ γ s u₂ ∪ γ s u₃ = Finset.univ)
+
 theorem isPreDecomposition_def [Fintype U] [DecidableEq U]
     (T : SimpleGraph I) (γ : I → I → Finset U) :
     IsPreDecomposition T γ =
@@ -68,6 +69,7 @@ theorem isPreDecomposition_def [Fintype U] [DecidableEq U]
         (∀ s : I, (T.neighborSet s).ncard = 3 → ∀ u₁ u₂ u₃ : I,
           u₁ ≠ u₂ → u₁ ≠ u₃ → u₂ ≠ u₃ → T.Adj s u₁ → T.Adj s u₂ → T.Adj s u₃ →
           γ s u₁ ∪ γ s u₂ ∪ γ s u₃ = Finset.univ)) := propext Iff.rfl
+
 @[grind =] theorem isPreDecomposition_iff [Fintype U] [DecidableEq U]
     {T : SimpleGraph I} {γ : I → I → Finset U} :
     IsPreDecomposition T γ ↔
@@ -75,11 +77,14 @@ theorem isPreDecomposition_def [Fintype U] [DecidableEq U]
         (∀ s : I, (T.neighborSet s).ncard = 3 → ∀ u₁ u₂ u₃ : I,
           u₁ ≠ u₂ → u₁ ≠ u₃ → u₂ ≠ u₃ → T.Adj s u₁ → T.Adj s u₂ → T.Adj s u₃ →
           γ s u₁ ∪ γ s u₂ ∪ γ s u₃ = Finset.univ) := Iff.rfl
+
 theorem IsPreDecomposition.isTernaryTree [Fintype U] [DecidableEq U] {T : SimpleGraph I}
     {γ : I → I → Finset U} (h : IsPreDecomposition T γ) : T.IsTernaryTree := h.1
+
 theorem IsPreDecomposition.compl_adj [Fintype U] [DecidableEq U] {T : SimpleGraph I}
     {γ : I → I → Finset U} (h : IsPreDecomposition T γ) {s t : I} (hadj : T.Adj s t) :
     γ t s = (γ s t)ᶜ := h.2.1 hadj
+
 theorem IsPreDecomposition.union_eq_univ [Fintype U] [DecidableEq U] {T : SimpleGraph I}
     {γ : I → I → Finset U} (h : IsPreDecomposition T γ) {s : I}
     (hs : (T.neighborSet s).ncard = 3) {u₁ u₂ u₃ : I} (h12 : u₁ ≠ u₂) (h13 : u₁ ≠ u₃)
@@ -118,10 +123,12 @@ defined classically using an arbitrary neighbor `u` of `ℓ` when one exists and
 noncomputable def leafAtom (T : SimpleGraph I) (γ : I → I → Finset U) (ℓ : I) : Finset U :=
   let _ := Classical.propDecidable (∃ u : I, T.Adj ℓ u)
   if h : ∃ u : I, T.Adj ℓ u then γ (Classical.choose h) ℓ else ∅
+
 theorem leafAtom_def (T : SimpleGraph I) (γ : I → I → Finset U) (ℓ : I) :
     leafAtom T γ ℓ =
       let _ := Classical.propDecidable (∃ u : I, T.Adj ℓ u)
       if h : ∃ u : I, T.Adj ℓ u then γ (Classical.choose h) ℓ else ∅ := Eq.symm rfl
+
 @[simp] theorem leafAtom_eq_of_not_exists_adj {T : SimpleGraph I} {γ : I → I → Finset U} {ℓ : I}
     (h : ¬∃ u : I, T.Adj ℓ u) : leafAtom T γ ℓ = ∅ := by
   rw [leafAtom_def]; dsimp only; split_ifs; rfl
@@ -150,14 +157,18 @@ theorem exists_adj_leafAtom_eq {T : SimpleGraph I} {γ : I → I → Finset U} {
 /-- The set of leaf atoms of `(T, γ)`. -/
 def atomSet (T : SimpleGraph I) (γ : I → I → Finset U) : Set (Finset U) :=
   {X : Finset U | ∃ ℓ : I, (T.neighborSet ℓ).ncard = 1 ∧ leafAtom T γ ℓ = X}
+
 theorem atomSet_def (T : SimpleGraph I) (γ : I → I → Finset U) :
     atomSet T γ = {X : Finset U | ∃ ℓ : I, (T.neighborSet ℓ).ncard = 1 ∧ leafAtom T γ ℓ = X} :=
   Eq.symm rfl
+
 @[simp, grind =] theorem mem_atomSet_iff {T : SimpleGraph I} {γ : I → I → Finset U}
     {X : Finset U} :
     X ∈ atomSet T γ ↔ ∃ ℓ : I, (T.neighborSet ℓ).ncard = 1 ∧ leafAtom T γ ℓ = X := Iff.rfl
+
 theorem leafAtom_mem_atomSet {T : SimpleGraph I} {γ : I → I → Finset U} {ℓ : I}
     (hdeg : (T.neighborSet ℓ).ncard = 1) : leafAtom T γ ℓ ∈ atomSet T γ := ⟨ℓ, hdeg, rfl⟩
+
 theorem mem_atomSet_iff_mem_leaves [Fintype I] {T : SimpleGraph I} [DecidableRel T.Adj]
     {γ : I → I → Finset U} {X : Finset U} :
     X ∈ atomSet T γ ↔ ∃ ℓ ∈ T.leaves, leafAtom T γ ℓ = X := by
@@ -167,13 +178,16 @@ theorem mem_atomSet_iff_mem_leaves [Fintype I] {T : SimpleGraph I} [DecidableRel
 are pairwise disjoint. -/
 def IsExactAt (T : SimpleGraph I) (γ : I → I → Finset U) (s : I) : Prop :=
   ∀ ⦃u₁ u₂ : I⦄, T.Adj s u₁ → T.Adj s u₂ → u₁ ≠ u₂ → Disjoint (γ s u₁) (γ s u₂)
+
 theorem isExactAt_def (T : SimpleGraph I) (γ : I → I → Finset U) (s : I) :
     IsExactAt T γ s =
       (∀ ⦃u₁ u₂ : I⦄, T.Adj s u₁ → T.Adj s u₂ → u₁ ≠ u₂ → Disjoint (γ s u₁) (γ s u₂)) :=
   propext Iff.rfl
+
 @[grind =] theorem isExactAt_iff {T : SimpleGraph I} {γ : I → I → Finset U} {s : I} :
     IsExactAt T γ s ↔
       ∀ ⦃u₁ u₂ : I⦄, T.Adj s u₁ → T.Adj s u₂ → u₁ ≠ u₂ → Disjoint (γ s u₁) (γ s u₂) := Iff.rfl
+
 theorem IsExactAt.disjoint {T : SimpleGraph I} {γ : I → I → Finset U} {s : I}
     (h : IsExactAt T γ s) {u₁ u₂ : I} (h1 : T.Adj s u₁) (h2 : T.Adj s u₂) (hne : u₁ ≠ u₂) :
     Disjoint (γ s u₁) (γ s u₂) := h h1 h2 hne
@@ -182,22 +196,28 @@ theorem IsExactAt.disjoint {T : SimpleGraph I} {γ : I → I → Finset U} {s : 
 def IsDecomposition [Fintype U] [DecidableEq U]
     (T : SimpleGraph I) (γ : I → I → Finset U) : Prop :=
   IsPreDecomposition T γ ∧ ∀ s : I, (T.neighborSet s).ncard = 3 → IsExactAt T γ s
+
 theorem isDecomposition_def [Fintype U] [DecidableEq U]
     (T : SimpleGraph I) (γ : I → I → Finset U) :
     IsDecomposition T γ =
       (IsPreDecomposition T γ ∧ ∀ s : I, (T.neighborSet s).ncard = 3 → IsExactAt T γ s) :=
   propext Iff.rfl
+
 @[grind =] theorem isDecomposition_iff [Fintype U] [DecidableEq U]
     {T : SimpleGraph I} {γ : I → I → Finset U} :
     IsDecomposition T γ ↔
       IsPreDecomposition T γ ∧ ∀ s : I, (T.neighborSet s).ncard = 3 → IsExactAt T γ s := Iff.rfl
+
 theorem IsDecomposition.isPreDecomposition [Fintype U] [DecidableEq U] {T : SimpleGraph I}
     {γ : I → I → Finset U} (h : IsDecomposition T γ) : IsPreDecomposition T γ := h.1
+
 theorem IsDecomposition.isTernaryTree [Fintype U] [DecidableEq U] {T : SimpleGraph I}
     {γ : I → I → Finset U} (h : IsDecomposition T γ) : T.IsTernaryTree := h.1.1
+
 theorem IsDecomposition.compl_adj [Fintype U] [DecidableEq U] {T : SimpleGraph I}
     {γ : I → I → Finset U} (h : IsDecomposition T γ) {s t : I} (hadj : T.Adj s t) :
     γ t s = (γ s t)ᶜ := h.1.2.1 hadj
+
 theorem IsDecomposition.isExactAt [Fintype U] [DecidableEq U] {T : SimpleGraph I}
     {γ : I → I → Finset U} (h : IsDecomposition T γ) {s : I}
     (hs : (T.neighborSet s).ncard = 3) : IsExactAt T γ s := h.2 s hs
@@ -205,11 +225,14 @@ theorem IsDecomposition.isExactAt [Fintype U] [DecidableEq U] {T : SimpleGraph I
 /-- `(T, γ)` is *complete* if every leaf atom has cardinality `1`. -/
 def IsComplete (T : SimpleGraph I) (γ : I → I → Finset U) : Prop :=
   ∀ ℓ : I, (T.neighborSet ℓ).ncard = 1 → (leafAtom T γ ℓ).card = 1
+
 theorem isComplete_def (T : SimpleGraph I) (γ : I → I → Finset U) :
     IsComplete T γ = (∀ ℓ : I, (T.neighborSet ℓ).ncard = 1 → (leafAtom T γ ℓ).card = 1) :=
   propext Iff.rfl
+
 @[grind =] theorem isComplete_iff {T : SimpleGraph I} {γ : I → I → Finset U} :
     IsComplete T γ ↔ ∀ ℓ : I, (T.neighborSet ℓ).ncard = 1 → (leafAtom T γ ℓ).card = 1 := Iff.rfl
+
 theorem IsComplete.card_leafAtom_eq_one {T : SimpleGraph I} {γ : I → I → Finset U}
     (h : IsComplete T γ) {ℓ : I} (hℓ : (T.neighborSet ℓ).ncard = 1) :
     (leafAtom T γ ℓ).card = 1 := h ℓ hℓ
@@ -218,30 +241,39 @@ theorem IsComplete.card_leafAtom_eq_one {T : SimpleGraph I} {γ : I → I → Fi
 def IsBranchDecomposition [Fintype U] [DecidableEq U]
     (T : SimpleGraph I) (γ : I → I → Finset U) : Prop :=
   IsDecomposition T γ ∧ IsComplete T γ
+
 theorem isBranchDecomposition_def [Fintype U] [DecidableEq U]
     (T : SimpleGraph I) (γ : I → I → Finset U) :
     IsBranchDecomposition T γ = (IsDecomposition T γ ∧ IsComplete T γ) := propext Iff.rfl
+
 @[grind =] theorem isBranchDecomposition_iff [Fintype U] [DecidableEq U]
     {T : SimpleGraph I} {γ : I → I → Finset U} :
     IsBranchDecomposition T γ ↔ IsDecomposition T γ ∧ IsComplete T γ := Iff.rfl
+
 theorem IsBranchDecomposition.isDecomposition [Fintype U] [DecidableEq U] {T : SimpleGraph I}
     {γ : I → I → Finset U} (h : IsBranchDecomposition T γ) : IsDecomposition T γ := h.1
+
 theorem IsBranchDecomposition.isComplete [Fintype U] [DecidableEq U] {T : SimpleGraph I}
     {γ : I → I → Finset U} (h : IsBranchDecomposition T γ) : IsComplete T γ := h.2
+
 theorem IsBranchDecomposition.isTernaryTree [Fintype U] [DecidableEq U] {T : SimpleGraph I}
     {γ : I → I → Finset U} (h : IsBranchDecomposition T γ) : T.IsTernaryTree := h.1.1.1
 
 /-- `(T, γ)` is *over* a set family `𝒜` if every leaf atom of `(T, γ)` belongs to `𝒜`. -/
 def IsOver (T : SimpleGraph I) (γ : I → I → Finset U) (𝒜 : Set (Finset U)) : Prop :=
   atomSet T γ ⊆ 𝒜
+
 theorem isOver_def (T : SimpleGraph I) (γ : I → I → Finset U) (𝒜 : Set (Finset U)) :
     IsOver T γ 𝒜 = (atomSet T γ ⊆ 𝒜) := propext Iff.rfl
+
 @[simp, grind =] theorem isOver_iff {T : SimpleGraph I} {γ : I → I → Finset U}
     {𝒜 : Set (Finset U)} :
     IsOver T γ 𝒜 ↔ ∀ ℓ : I, (T.neighborSet ℓ).ncard = 1 → leafAtom T γ ℓ ∈ 𝒜 :=
   ⟨fun h ℓ hℓ ↦ h (leafAtom_mem_atomSet (ℓ := ℓ) hℓ), fun h _ ⟨ℓ, hℓ, hX⟩ ↦ hX ▸ h ℓ hℓ⟩
+
 theorem IsOver.mono {T : SimpleGraph I} {γ : I → I → Finset U} {𝒜 ℬ : Set (Finset U)}
     (hsub : 𝒜 ⊆ ℬ) (h : IsOver T γ 𝒜) : IsOver T γ ℬ := h.trans hsub
+
 theorem IsBranchDecomposition.isOver_singletons [Fintype U] [DecidableEq U]
     {T : SimpleGraph I} {γ : I → I → Finset U} (h : IsBranchDecomposition T γ) :
     IsOver T γ {X : Finset U | ∃ x : U, X = {x}} :=
@@ -252,6 +284,7 @@ oriented edges `(s, t)` with `T.Adj s t`. -/
 noncomputable def decompWidth (κ : Finset U → ℝ)
     (T : SimpleGraph I) (γ : I → I → Finset U) : ℝ :=
   sSup {r : ℝ | ∃ s t : I, T.Adj s t ∧ κ (γ s t) = r}
+
 theorem decompWidth_def (κ : Finset U → ℝ) (T : SimpleGraph I) (γ : I → I → Finset U) :
     decompWidth κ T γ = sSup {r : ℝ | ∃ s t : I, T.Adj s t ∧ κ (γ s t) = r} := Eq.symm rfl
 
@@ -278,6 +311,7 @@ theorem decompWidth_le_iff [Finite I] {κ : Finset U → ℝ} {T : SimpleGraph I
 theorem apply_le_decompWidth_of_isTernaryTree {κ : Finset U → ℝ} {T : SimpleGraph I}
     {γ : I → I → Finset U} (hT : T.IsTernaryTree) {s t : I} (hadj : T.Adj s t) :
     κ (γ s t) ≤ decompWidth κ T γ := have := hT.finite; apply_le_decompWidth hadj
+
 theorem decompWidth_le_iff_of_isTernaryTree {κ : Finset U → ℝ} {T : SimpleGraph I}
     {γ : I → I → Finset U} (hT : T.IsTernaryTree) {w : ℝ} :
     decompWidth κ T γ ≤ w ↔ ∀ ⦃s t : I⦄, T.Adj s t → κ (γ s t) ≤ w :=
@@ -310,6 +344,7 @@ branch decomposition exists). -/
 noncomputable def branchWidth [Fintype U] [DecidableEq U] (κ : Finset U → ℝ) : WithTop ℝ :=
   sInf {w : WithTop ℝ | ∃ (m : ℕ) (T : SimpleGraph (Fin m)) (γ : Fin m → Fin m → Finset U),
     IsBranchDecomposition T γ ∧ (decompWidth κ T γ : WithTop ℝ) = w}
+
 theorem branchWidth_def [Fintype U] [DecidableEq U] (κ : Finset U → ℝ) :
     branchWidth κ =
       sInf {w : WithTop ℝ | ∃ (m : ℕ) (T : SimpleGraph (Fin m)) (γ : Fin m → Fin m → Finset U),

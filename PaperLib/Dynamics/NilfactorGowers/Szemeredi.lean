@@ -476,13 +476,16 @@ namespace Dynamics
 section FurstenbergCorrespondence
 open MeasureTheory
 private abbrev shiftMap : (ℕ → Bool) → (ℕ → Bool) := fun ω n ↦ ω (n + 1)
+
 private lemma continuous_shiftMap : Continuous shiftMap :=
   continuous_pi fun n ↦ continuous_apply (n + 1)
+
 private lemma iterate_shiftMap (m : ℕ) (ω : ℕ → Bool) :
     shiftMap^[m] ω = fun n ↦ ω (n + m) := by
   induction m generalizing ω with
   | zero => ext n; simp
   | succ m ih => ext n; simp only [Function.iterate_succ_apply, ih, shiftMap, add_assoc]
+
 private noncomputable def clopenIndicatorBCF {C : Set (ℕ → Bool)} (hC : IsClopen C) :
     BoundedContinuousFunction (ℕ → Bool) ℝ :=
   BoundedContinuousFunction.mkOfBound
@@ -490,19 +493,25 @@ private noncomputable def clopenIndicatorBCF {C : Set (ℕ → Bool)} (hC : IsCl
       continuous_const.continuousOn⟩
     1 fun x y ↦ by
       rw [Real.dist_eq]; by_cases hx : x ∈ C <;> by_cases hy : y ∈ C <;> simp [hx, hy]
+
 private lemma clopenIndicatorBCF_apply {C : Set (ℕ → Bool)} (hC : IsClopen C) (ω) :
     clopenIndicatorBCF hC ω = C.indicator (1 : (ℕ → Bool) → ℝ) ω := rfl
+
 private lemma integral_clopenIndicatorBCF {C : Set (ℕ → Bool)} (hC : IsClopen C)
     (μ : Measure (ℕ → Bool)) : ∫ ω, clopenIndicatorBCF hC ω ∂μ = μ.real C :=
   integral_indicator_one hC.isOpen.measurableSet
+
 private lemma isClopen_cyl0 : IsClopen {ω : ℕ → Bool | ω 0 = true} :=
   (isClopen_discrete {true}).preimage (continuous_apply 0)
+
 private lemma isClopen_iInter_cyl0 (k d : ℕ) :
     IsClopen (⋂ i : Fin k, shiftMap^[i.1 * d] ⁻¹' {ω : ℕ → Bool | ω 0 = true}) :=
   isClopen_iInter_of_finite fun i ↦ isClopen_cyl0.preimage (continuous_shiftMap.iterate (i.1 * d))
+
 private noncomputable def empiricalMeasure (x₀ : ℕ → Bool) (N : ℕ) :
     Measure (ℕ → Bool) :=
   (N : ℝ≥0∞)⁻¹ • Measure.sum fun i : Fin N ↦ Measure.dirac (shiftMap^[i.1] x₀)
+
 private lemma isProbabilityMeasure_empiricalMeasure (x₀ : ℕ → Bool) {N : ℕ} (hN : 0 < N) :
     IsProbabilityMeasure (empiricalMeasure x₀ N) := ⟨by
   rw [empiricalMeasure, smul_apply, Measure.sum_apply _ MeasurableSet.univ]
@@ -510,6 +519,7 @@ private lemma isProbabilityMeasure_empiricalMeasure (x₀ : ℕ → Bool) {N : �
     tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one,
     smul_eq_mul]
   exact ENNReal.inv_mul_cancel (Nat.cast_ne_zero.mpr hN.ne') (ENNReal.natCast_ne_top N)⟩
+
 private lemma integral_empiricalMeasure (x₀ : ℕ → Bool) (N : ℕ)
     (f : BoundedContinuousFunction (ℕ → Bool) ℝ) :
     ∫ ω, f ω ∂(empiricalMeasure x₀ N) =
@@ -526,6 +536,7 @@ private lemma integral_empiricalMeasure (x₀ : ℕ → Bool) (N : ℕ)
     ← Fin.sum_univ_eq_sum_range]
   exact congrArg _ <| Finset.sum_congr rfl fun i _ ↦
     integral_dirac' f (shiftMap^[i.1] x₀) f.continuous.stronglyMeasurable
+
 private lemma eq_of_mapClusterPt_of_tendsto {α : Type*} {F : Filter α} {u : α → ℝ}
     {x y : ℝ} (hcl : MapClusterPt x F u) (ht : Filter.Tendsto u F (nhds y)) : x = y :=
   eq_of_nhds_neBot (ClusterPt.mono hcl ht)

@@ -206,36 +206,49 @@ private lemma segAux_isPathList (w : ℕ → V) :
         have := hinj i a (by omega) (by omega) le_rfl (by omega) hi; omega, hnd'⟩
 
 private def segFwd (w : ℕ → V) (a b : ℕ) : List V := segAux w a (b - a)
+
 private def segBwd (w : ℕ → V) (a b : ℕ) : List V := (segFwd w a b).reverse
+
 private lemma segFwd_ne_nil (w : ℕ → V) (a b : ℕ) : segFwd w a b ≠ [] := segAux_ne_nil w a (b - a)
+
 private lemma segBwd_ne_nil (w : ℕ → V) (a b : ℕ) : segBwd w a b ≠ [] := by
   simp [segBwd, segFwd_ne_nil]
+
 private lemma segFwd_length (w : ℕ → V) {a b : ℕ} (hab : a ≤ b) :
     (segFwd w a b).length = b + 1 - a := by rw [segFwd, segAux_length]; omega
+
 private lemma segBwd_length (w : ℕ → V) {a b : ℕ} (hab : a ≤ b) :
     (segBwd w a b).length = b + 1 - a := by simp [segBwd, segFwd_length w hab]
+
 private lemma segFwd_head (w : ℕ → V) (a b : ℕ) :
     (segFwd w a b).head (segFwd_ne_nil w a b) = w a := segAux_head w a (b - a)
+
 private lemma segFwd_getLast (w : ℕ → V) {a b : ℕ} (hab : a ≤ b) :
     (segFwd w a b).getLast (segFwd_ne_nil w a b) = w b := by
   simp only [segFwd, segAux_getLast]; congr 1; omega
+
 private lemma segBwd_head (w : ℕ → V) {a b : ℕ} (hab : a ≤ b) :
     (segBwd w a b).head (segBwd_ne_nil w a b) = w b := by
   simp [segBwd, List.head_reverse, segFwd_getLast w hab]
+
 private lemma segBwd_getLast (w : ℕ → V) (a b : ℕ) :
     (segBwd w a b).getLast (segBwd_ne_nil w a b) = w a := by
   simp [segBwd, List.getLast_reverse, segFwd_head]
+
 private lemma mem_segFwd_iff (w : ℕ → V) {a b : ℕ} (hab : a ≤ b) (v : V) :
     v ∈ segFwd w a b ↔ ∃ i, a ≤ i ∧ i ≤ b ∧ w i = v := by
   rw [segFwd, mem_segAux_iff, show a + (b - a) = b by omega]
+
 private lemma mem_segBwd_iff (w : ℕ → V) {a b : ℕ} (hab : a ≤ b) (v : V) :
     v ∈ segBwd w a b ↔ ∃ i, a ≤ i ∧ i ≤ b ∧ w i = v := by
   rw [segBwd, List.mem_reverse, mem_segFwd_iff w hab]
+
 private lemma segFwd_isPathList (w : ℕ → V) {a b ℓ : ℕ} (hab : a ≤ b) (hbℓ : b ≤ ℓ)
     (hadj : ∀ i, i < ℓ → G.Adj (w i) (w (i + 1)))
     (hinj : ∀ i j, i ≤ ℓ → j ≤ ℓ → w i = w j → i = j) : IsPathList G (segFwd w a b) :=
   segAux_isPathList G w a (b - a) (fun i _ _ ↦ hadj i (by omega))
     (fun i j _ _ _ _ hij ↦ hinj i j (by omega) (by omega) hij)
+
 private lemma segBwd_isPathList (w : ℕ → V) {a b ℓ : ℕ} (hab : a ≤ b) (hbℓ : b ≤ ℓ)
     (hadj : ∀ i, i < ℓ → G.Adj (w i) (w (i + 1)))
     (hinj : ∀ i j, i ≤ ℓ → j ≤ ℓ → w i = w j → i = j) : IsPathList G (segBwd w a b) :=

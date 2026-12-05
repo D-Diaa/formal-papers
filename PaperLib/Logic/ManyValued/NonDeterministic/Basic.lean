@@ -76,25 +76,31 @@ def IsTarskian (C : Set F → F → Prop) : Prop :=
   (∀ (Γ : Set F) (A : F), A ∈ Γ → C Γ A) ∧
     (∀ (Γ Δ : Set F) (A : F), Γ ⊆ Δ → C Γ A → C Δ A) ∧
     (∀ (Γ Δ : Set F) (A : F), (∀ B ∈ Δ, C Γ B) → C Δ A → C Γ A)
+
 /-- Definitional expansion of `IsTarskian`. -/
 lemma isTarskian_def (C : Set F → F → Prop) :
     IsTarskian C = ((∀ (Γ : Set F) (A : F), A ∈ Γ → C Γ A) ∧
       (∀ (Γ Δ : Set F) (A : F), Γ ⊆ Δ → C Γ A → C Δ A) ∧
       (∀ (Γ Δ : Set F) (A : F), (∀ B ∈ Δ, C Γ B) → C Δ A → C Γ A)) := by rfl
+
 /-- Characterization of `IsTarskian`. -/
 @[grind =] theorem isTarskian_iff {C : Set F → F → Prop} :
     IsTarskian C ↔ (∀ (Γ : Set F) (A : F), A ∈ Γ → C Γ A) ∧
       (∀ (Γ Δ : Set F) (A : F), Γ ⊆ Δ → C Γ A → C Δ A) ∧
       (∀ (Γ Δ : Set F) (A : F), (∀ B ∈ Δ, C Γ B) → C Δ A → C Γ A) := Iff.rfl
+
 /-- Reflexivity projection for a Tarskian consequence relation: `A ∈ Γ → C Γ A`. -/
 theorem IsTarskian.refl {C : Set F → F → Prop} (hC : IsTarskian C) {Γ : Set F} {A : F}
     (hA : A ∈ Γ) : C Γ A := hC.1 Γ A hA
+
 /-- Monotonicity projection for a Tarskian consequence relation: `Γ ⊆ Δ → C Γ A → C Δ A`. -/
 theorem IsTarskian.mono {C : Set F → F → Prop} (hC : IsTarskian C) {Γ Δ : Set F} {A : F}
     (hsub : Γ ⊆ Δ) (h : C Γ A) : C Δ A := hC.2.1 Γ Δ A hsub h
+
 /-- Cut (transitivity) projection for a Tarskian consequence relation. -/
 theorem IsTarskian.cut {C : Set F → F → Prop} (hC : IsTarskian C) {Γ Δ : Set F} {A : F}
     (hΔ : ∀ B ∈ Δ, C Γ B) (hA : C Δ A) : C Γ A := hC.2.2 Γ Δ A hΔ hA
+
 /-- Single-formula cut for a Tarskian consequence relation. -/
 theorem IsTarskian.cut_insert {C : Set F → F → Prop} (hC : IsTarskian C) {Γ : Set F} {B A : F}
     (hB : C Γ B) (hA : C (insert B Γ) A) : C Γ A := by
@@ -106,9 +112,11 @@ theorem IsTarskian.cut_insert {C : Set F → F → Prop} (hC : IsTarskian C) {Γ
 /-- A consequence relation `C` is **finitary** if every consequence is witnessed by a `Finset`. -/
 def IsFinitary (C : Set F → F → Prop) : Prop :=
   ∀ Γ A, C Γ A → ∃ Δ : Finset F, (Δ : Set F) ⊆ Γ ∧ C (Δ : Set F) A
+
 /-- Definitional expansion of `IsFinitary`. -/
 lemma isFinitary_def (C : Set F → F → Prop) :
     IsFinitary C = (∀ Γ A, C Γ A → ∃ Δ : Finset F, (Δ : Set F) ⊆ Γ ∧ C (Δ : Set F) A) := by rfl
+
 /-- Characterization of `IsFinitary`. -/
 @[grind =] theorem isFinitary_iff {C : Set F → F → Prop} :
     IsFinitary C ↔ ∀ Γ A, C Γ A → ∃ Δ : Finset F, (Δ : Set F) ⊆ Γ ∧ C (Δ : Set F) A := Iff.rfl
@@ -116,18 +124,22 @@ lemma isFinitary_def (C : Set F → F → Prop) :
 /-- A consequence relation `C` is **structural** with respect to `Subs : Set (F → F)`. -/
 def IsStructural (Subs : Set (F → F)) (C : Set F → F → Prop) : Prop :=
   ∀ ρ ∈ Subs, ∀ Γ A, C Γ A → C (ρ '' Γ) (ρ A)
+
 /-- Definitional expansion of `IsStructural`. -/
 lemma isStructural_def (Subs : Set (F → F)) (C : Set F → F → Prop) :
     IsStructural Subs C = (∀ ρ ∈ Subs, ∀ Γ A, C Γ A → C (ρ '' Γ) (ρ A)) := by rfl
+
 /-- Characterization of `IsStructural`. -/
 @[grind =] theorem isStructural_iff {Subs : Set (F → F)} {C : Set F → F → Prop} :
     IsStructural Subs C ↔ ∀ ρ ∈ Subs, ∀ Γ A, C Γ A → C (ρ '' Γ) (ρ A) := Iff.rfl
 
 /-- A set `Δ : Set F` is a **closed theory** under `C` if `C Δ B ↔ B ∈ Δ` for every `B`. -/
 def IsClosedTheory (C : Set F → F → Prop) (Δ : Set F) : Prop := ∀ B, C Δ B ↔ B ∈ Δ
+
 /-- Definitional expansion of `IsClosedTheory`. -/
 lemma isClosedTheory_def (C : Set F → F → Prop) (Δ : Set F) :
     IsClosedTheory C Δ = (∀ B, C Δ B ↔ B ∈ Δ) := by rfl
+
 /-- Characterization of `IsClosedTheory`. -/
 @[grind =] theorem isClosedTheory_iff {C : Set F → F → Prop} {Δ : Set F} :
     IsClosedTheory C Δ ↔ ∀ B, C Δ B ↔ B ∈ Δ := Iff.rfl
@@ -136,9 +148,11 @@ lemma isClosedTheory_def (C : Set F → F → Prop) (Δ : Set F) :
 yields `C (insert B Δ) A`. -/
 def IsSaturated (C : Set F → F → Prop) (A : F) (Δ : Set F) : Prop :=
   ¬ C Δ A ∧ ∀ B, B ∉ Δ → C (insert B Δ) A
+
 /-- Definitional expansion of `IsSaturated`. -/
 lemma isSaturated_def (C : Set F → F → Prop) (A : F) (Δ : Set F) :
     IsSaturated C A Δ = (¬ C Δ A ∧ ∀ B, B ∉ Δ → C (insert B Δ) A) := by rfl
+
 /-- Characterization of `IsSaturated`. -/
 @[grind =] theorem isSaturated_iff {C : Set F → F → Prop} {A : F} {Δ : Set F} :
     IsSaturated C A Δ ↔ ¬ C Δ A ∧ ∀ B, B ∉ Δ → C (insert B Δ) A := Iff.rfl
@@ -197,15 +211,19 @@ variable {F : Type u} {V : Type w}
 /-- A valuation `v : F → V` satisfies `Γ : Set F` relative to `D : Set V` if `∀ B ∈ Γ, v B ∈ D`.
 -/
 def SatisfiesSet (D : Set V) (v : F → V) (Γ : Set F) : Prop := ∀ B ∈ Γ, v B ∈ D
+
 /-- Definitional expansion of `SatisfiesSet`. -/
 lemma satisfiesSet_def (D : Set V) (v : F → V) (Γ : Set F) :
     SatisfiesSet D v Γ = (∀ B ∈ Γ, v B ∈ D) := by rfl
+
 /-- Characterization of `SatisfiesSet`. -/
 @[grind =] theorem satisfiesSet_iff {D : Set V} {v : F → V} {Γ : Set F} :
     SatisfiesSet D v Γ ↔ ∀ B ∈ Γ, v B ∈ D := Iff.rfl
+
 /-- Every valuation satisfies the empty set of premises. -/
 theorem satisfiesSet_empty (D : Set V) (v : F → V) : SatisfiesSet D v ∅ :=
   fun _ h ↦ False.elim h
+
 /-- Satisfaction of `insert A Γ` splits into `v A ∈ D` and `SatisfiesSet D v Γ`. -/
 theorem satisfiesSet_insert {D : Set V} {v : F → V} {A : F} {Γ : Set F} :
     SatisfiesSet D v (insert A Γ) ↔ v A ∈ D ∧ SatisfiesSet D v Γ := by
@@ -214,9 +232,11 @@ theorem satisfiesSet_insert {D : Set V} {v : F → V} {A : F} {Γ : Set F} :
 /-- **Semantic consequence** `SemConsequence D ℱ Γ A` over designated set `D` and family `ℱ`. -/
 def SemConsequence (D : Set V) (ℱ : Set (F → V)) (Γ : Set F) (A : F) : Prop :=
   ∀ v ∈ ℱ, SatisfiesSet D v Γ → v A ∈ D
+
 /-- Definitional expansion of `SemConsequence`. -/
 lemma semConsequence_def (D : Set V) (ℱ : Set (F → V)) (Γ : Set F) (A : F) :
     SemConsequence D ℱ Γ A = (∀ v ∈ ℱ, SatisfiesSet D v Γ → v A ∈ D) := by rfl
+
 /-- Characterization of `SemConsequence`. -/
 @[grind =] theorem semConsequence_iff {D : Set V} {ℱ : Set (F → V)} {Γ : Set F} {A : F} :
     SemConsequence D ℱ Γ A ↔ ∀ v ∈ ℱ, SatisfiesSet D v Γ → v A ∈ D := Iff.rfl
@@ -224,9 +244,11 @@ lemma semConsequence_def (D : Set V) (ℱ : Set (F → V)) (Γ : Set F) (A : F) 
 /-- Valuation family `ℱ` is **closed under** `Subs` if `v ∘ ρ ∈ ℱ` for `v ∈ ℱ, ρ ∈ Subs`. -/
 def IsValClosedUnder (Subs : Set (F → F)) (ℱ : Set (F → V)) : Prop :=
   ∀ v ∈ ℱ, ∀ ρ ∈ Subs, (v ∘ ρ) ∈ ℱ
+
 /-- Definitional expansion of `IsValClosedUnder`. -/
 lemma isValClosedUnder_def (Subs : Set (F → F)) (ℱ : Set (F → V)) :
     IsValClosedUnder Subs ℱ = (∀ v ∈ ℱ, ∀ ρ ∈ Subs, (v ∘ ρ) ∈ ℱ) := by rfl
+
 /-- Characterization of `IsValClosedUnder`. -/
 @[grind =] theorem isValClosedUnder_iff {Subs : Set (F → F)} {ℱ : Set (F → V)} :
     IsValClosedUnder Subs ℱ ↔ ∀ v ∈ ℱ, ∀ ρ ∈ Subs, (v ∘ ρ) ∈ ℱ := Iff.rfl
@@ -278,14 +300,19 @@ variable {I : Type u} {α : Type v}
 
 /-- Derived classical conjunction `φ ∧ ψ := ¬(φ → ¬ψ)`. -/
 def and (φ ψ : MultiModalFormula I α) : MultiModalFormula I α := .neg (.imp φ (.neg ψ))
+
 /-- Definitional expansion of `MultiModalFormula.and`. -/
 lemma and_def (φ ψ : MultiModalFormula I α) : φ.and ψ = .neg (.imp φ (.neg ψ)) := by rfl
+
 /-- Derived classical disjunction `φ ∨ ψ := ¬φ → ψ`. -/
 def or (φ ψ : MultiModalFormula I α) : MultiModalFormula I α := .imp (.neg φ) ψ
+
 /-- Definitional expansion of `MultiModalFormula.or`. -/
 lemma or_def (φ ψ : MultiModalFormula I α) : φ.or ψ = .imp (.neg φ) ψ := by rfl
+
 /-- Derived classical biconditional `φ ↔ ψ := (φ → ψ) ∧ (ψ → φ)`. -/
 def iff (φ ψ : MultiModalFormula I α) : MultiModalFormula I α := and (.imp φ ψ) (.imp ψ φ)
+
 /-- Definitional expansion of `MultiModalFormula.iff`. -/
 lemma iff_def (φ ψ : MultiModalFormula I α) : φ.iff ψ = and (.imp φ ψ) (.imp ψ φ) := by rfl
 
@@ -295,37 +322,47 @@ def subst (σ : α → MultiModalFormula I α) : MultiModalFormula I α → Mult
   | .neg φ => .neg (subst σ φ)
   | .imp φ ψ => .imp (subst σ φ) (subst σ ψ)
   | .mod i φ => .mod i (subst σ φ)
+
 /-- Structural match expansion of `MultiModalFormula.subst`. -/
 lemma subst_def (σ : α → MultiModalFormula I α) (φ : MultiModalFormula I α) :
     subst σ φ = match φ with
       | .var p => σ p | .neg ψ => .neg (subst σ ψ)
       | .imp ψ χ => .imp (subst σ ψ) (subst σ χ) | .mod i ψ => .mod i (subst σ ψ) := by
   cases φ <;> rfl
+
 /-- Substitution on a variable `.var p` returns `σ p`. -/
 @[simp, grind =] theorem subst_var (σ : α → MultiModalFormula I α) (p : α) :
     subst σ (.var p) = σ p := by rfl
+
 /-- Substitution distributes over `.neg`. -/
 @[simp, grind =] theorem subst_neg (σ : α → MultiModalFormula I α) (φ : MultiModalFormula I α) :
     subst σ (.neg φ) = .neg (subst σ φ) := by rfl
+
 /-- Substitution distributes over `.imp`. -/
 @[simp, grind =] theorem subst_imp (σ : α → MultiModalFormula I α)
     (φ ψ : MultiModalFormula I α) : subst σ (.imp φ ψ) = .imp (subst σ φ) (subst σ ψ) := by rfl
+
 /-- Substitution distributes over `.mod i`. -/
 @[simp, grind =] theorem subst_mod (σ : α → MultiModalFormula I α) (i : I)
     (φ : MultiModalFormula I α) : subst σ (.mod i φ) = .mod i (subst σ φ) := by rfl
+
 /-- Substituting each variable by itself fixes every formula. -/
 @[simp, grind =] theorem subst_id (A : MultiModalFormula I α) : subst .var A = A := by
   induction A <;> simp [*]
+
 /-- Composition law for simultaneous substitutions. -/
 @[simp, grind =] theorem subst_comp (σ τ : α → MultiModalFormula I α)
     (A : MultiModalFormula I α) : subst τ (subst σ A) = subst (subst τ ∘ σ) A := by
   induction A <;> simp [*]
+
 /-- Substitution distributes over derived conjunction `MultiModalFormula.and`. -/
 @[simp, grind =] theorem subst_and (σ : α → MultiModalFormula I α)
     (φ ψ : MultiModalFormula I α) : subst σ (φ.and ψ) = (subst σ φ).and (subst σ ψ) := by rfl
+
 /-- Substitution distributes over derived disjunction `MultiModalFormula.or`. -/
 @[simp, grind =] theorem subst_or (σ : α → MultiModalFormula I α)
     (φ ψ : MultiModalFormula I α) : subst σ (φ.or ψ) = (subst σ φ).or (subst σ ψ) := by rfl
+
 /-- Substitution distributes over derived biconditional `MultiModalFormula.iff`. -/
 @[simp, grind =] theorem subst_iff (σ : α → MultiModalFormula I α)
     (φ ψ : MultiModalFormula I α) : subst σ (φ.iff ψ) = (subst σ φ).iff (subst σ ψ) := by rfl
@@ -335,18 +372,22 @@ lemma subst_def (σ : α → MultiModalFormula I α) (φ : MultiModalFormula I �
 def IsSubstEndo (ρ : MultiModalFormula I α → MultiModalFormula I α) : Prop :=
   (∀ A, ρ (.neg A) = .neg (ρ A)) ∧
     (∀ A B, ρ (.imp A B) = .imp (ρ A) (ρ B)) ∧ (∀ i A, ρ (.mod i A) = .mod i (ρ A))
+
 /-- Definitional expansion of `MultiModalFormula.IsSubstEndo`. -/
 lemma isSubstEndo_def (ρ : MultiModalFormula I α → MultiModalFormula I α) :
     IsSubstEndo ρ = ((∀ A, ρ (.neg A) = .neg (ρ A)) ∧
       (∀ A B, ρ (.imp A B) = .imp (ρ A) (ρ B)) ∧ (∀ i A, ρ (.mod i A) = .mod i (ρ A))) := by rfl
+
 /-- Characterization of `MultiModalFormula.IsSubstEndo`. -/
 @[grind =] theorem isSubstEndo_iff {ρ : MultiModalFormula I α → MultiModalFormula I α} :
     IsSubstEndo ρ ↔ (∀ A, ρ (.neg A) = .neg (ρ A)) ∧
       (∀ A B, ρ (.imp A B) = .imp (ρ A) (ρ B)) ∧ (∀ i A, ρ (.mod i A) = .mod i (ρ A)) :=
   Iff.rfl
+
 /-- Every substitution map `subst σ` is a substitution endomorphism. -/
 theorem isSubstEndo_subst (σ : α → MultiModalFormula I α) : IsSubstEndo (subst σ) :=
   ⟨fun _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 /-- Every substitution endomorphism `ρ` coincides with `subst (fun p ↦ ρ (.var p))`. -/
 theorem IsSubstEndo.eq_subst {ρ : MultiModalFormula I α → MultiModalFormula I α}
     (hρ : IsSubstEndo ρ) : ρ = subst (fun p ↦ ρ (.var p)) := by
@@ -356,19 +397,23 @@ theorem IsSubstEndo.eq_subst {ρ : MultiModalFormula I α → MultiModalFormula 
   | neg A ih => rw [hρ.1, ih, subst_neg]
   | imp A B ihA ihB => rw [hρ.2.1, ihA, ihB, subst_imp]
   | mod i A ih => rw [hρ.2.2, ih, subst_mod]
+
 /-- A formula endomorphism is a substitution endomorphism iff it is in the range of `subst`. -/
 theorem isSubstEndo_iff_exists_subst {ρ : MultiModalFormula I α → MultiModalFormula I α} :
     IsSubstEndo ρ ↔ ∃ σ, ρ = subst σ :=
   ⟨fun h ↦ ⟨fun p ↦ ρ (.var p), h.eq_subst⟩, fun ⟨σ, hσ⟩ ↦ hσ ▸ isSubstEndo_subst σ⟩
+
 /-- The identity map is a substitution endomorphism. -/
 theorem isSubstEndo_id : IsSubstEndo (id : MultiModalFormula I α → MultiModalFormula I α) :=
   ⟨fun _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 /-- Composition of two substitution endomorphisms is a substitution endomorphism. -/
 theorem IsSubstEndo.comp {ρ₁ ρ₂ : MultiModalFormula I α → MultiModalFormula I α}
     (h₁ : IsSubstEndo ρ₁) (h₂ : IsSubstEndo ρ₂) : IsSubstEndo (ρ₁ ∘ ρ₂) :=
   ⟨fun A ↦ by simp only [Function.comp_apply, h₂.1, h₁.1],
    fun A B ↦ by simp only [Function.comp_apply, h₂.2.1, h₁.2.1],
    fun i A ↦ by simp only [Function.comp_apply, h₂.2.2, h₁.2.2]⟩
+
 /-- Canonical equivalence between variable assignments `α → MultiModalFormula I α` and
 substitution endomorphisms `{ρ // MultiModalFormula.IsSubstEndo ρ}`. -/
 def substEquiv :
@@ -378,9 +423,11 @@ def substEquiv :
   invFun ρ p := ρ.1 (.var p)
   left_inv _ := rfl
   right_inv ρ := Subtype.ext ρ.2.eq_subst.symm
+
 /-- Forward application formula for `MultiModalFormula.substEquiv`. -/
 @[simp, grind =] theorem substEquiv_apply (σ : α → MultiModalFormula I α) :
     (substEquiv (I := I) (α := α) σ).1 = subst σ := by rfl
+
 /-- Inverse application formula for `MultiModalFormula.substEquiv`. -/
 @[simp, grind =] theorem substEquiv_symm_apply
     (ρ : {ρ : MultiModalFormula I α → MultiModalFormula I α // IsSubstEndo ρ}) (p : α) :
@@ -398,24 +445,29 @@ def IsNMatrixVal (opNeg : V → Set V) (opImp : V → V → Set V) (opMod : I �
     (v : MultiModalFormula I α → V) : Prop :=
   (∀ A, v (.neg A) ∈ opNeg (v A)) ∧
     (∀ A B, v (.imp A B) ∈ opImp (v A) (v B)) ∧ (∀ i A, v (.mod i A) ∈ opMod i (v A))
+
 /-- Definitional expansion of `IsNMatrixVal`. -/
 lemma isNMatrixVal_def (opNeg : V → Set V) (opImp : V → V → Set V) (opMod : I → V → Set V)
     (v : MultiModalFormula I α → V) :
     IsNMatrixVal opNeg opImp opMod v = ((∀ A, v (.neg A) ∈ opNeg (v A)) ∧
       (∀ A B, v (.imp A B) ∈ opImp (v A) (v B)) ∧ (∀ i A, v (.mod i A) ∈ opMod i (v A))) := by rfl
+
 /-- Characterization of `IsNMatrixVal`. -/
 @[grind =] theorem isNMatrixVal_iff {opNeg : V → Set V} {opImp : V → V → Set V}
     {opMod : I → V → Set V} {v : MultiModalFormula I α → V} :
     IsNMatrixVal opNeg opImp opMod v ↔ (∀ A, v (.neg A) ∈ opNeg (v A)) ∧
       (∀ A B, v (.imp A B) ∈ opImp (v A) (v B)) ∧ (∀ i A, v (.mod i A) ∈ opMod i (v A)) := Iff.rfl
+
 /-- Negation clause of `IsNMatrixVal`. -/
 lemma IsNMatrixVal.neg {opNeg : V → Set V} {opImp : V → V → Set V} {opMod : I → V → Set V}
     {v : MultiModalFormula I α → V} (hv : IsNMatrixVal opNeg opImp opMod v)
     (A : MultiModalFormula I α) : v (.neg A) ∈ opNeg (v A) := hv.1 A
+
 /-- Implication clause of `IsNMatrixVal`. -/
 lemma IsNMatrixVal.imp {opNeg : V → Set V} {opImp : V → V → Set V} {opMod : I → V → Set V}
     {v : MultiModalFormula I α → V} (hv : IsNMatrixVal opNeg opImp opMod v)
     (A B : MultiModalFormula I α) : v (.imp A B) ∈ opImp (v A) (v B) := hv.2.1 A B
+
 /-- Modality clause of `IsNMatrixVal`. -/
 lemma IsNMatrixVal.mod {opNeg : V → Set V} {opImp : V → V → Set V} {opMod : I → V → Set V}
     {v : MultiModalFormula I α → V} (hv : IsNMatrixVal opNeg opImp opMod v) (i : I)
@@ -475,32 +527,40 @@ variable {I : Type u} {α : Type v}
 
 /-- Designated truth-value subset `{z | z.1 = true}` of `Bool × (I → Bool)`. -/
 def swapDesignated : Set (Bool × (I → Bool)) := {z | z.1 = true}
+
 /-- Definitional expansion of `swapDesignated`. -/
 lemma swapDesignated_def : (swapDesignated : Set (Bool × (I → Bool))) = {z | z.1 = true} := by rfl
+
 /-- Membership characterization for `swapDesignated`. -/
 @[simp, grind =] theorem mem_swapDesignated_iff {z : Bool × (I → Bool)} :
     z ∈ (swapDesignated : Set (Bool × (I → Bool))) ↔ z.1 = true := Iff.rfl
 
 /-- Non-deterministic negation multioperation on `Bool × (I → Bool)`. -/
 def swapNeg (z : Bool × (I → Bool)) : Set (Bool × (I → Bool)) := {w | w.1 = !z.1}
+
 /-- Definitional expansion of `swapNeg`. -/
 lemma swapNeg_def (z : Bool × (I → Bool)) : swapNeg z = {w | w.1 = !z.1} := by rfl
+
 /-- Membership characterization for `swapNeg`. -/
 @[simp, grind =] theorem mem_swapNeg_iff {z w : Bool × (I → Bool)} :
     w ∈ swapNeg z ↔ w.1 = !z.1 := Iff.rfl
 
 /-- Non-deterministic implication multioperation on `Bool × (I → Bool)`. -/
 def swapImp (z w : Bool × (I → Bool)) : Set (Bool × (I → Bool)) := {u | u.1 = (!z.1 || w.1)}
+
 /-- Definitional expansion of `swapImp`. -/
 lemma swapImp_def (z w : Bool × (I → Bool)) : swapImp z w = {u | u.1 = (!z.1 || w.1)} := by rfl
+
 /-- Membership characterization for `swapImp`. -/
 @[simp, grind =] theorem mem_swapImp_iff {z w u : Bool × (I → Bool)} :
     u ∈ swapImp z w ↔ u.1 = (!z.1 || w.1) := Iff.rfl
 
 /-- Non-deterministic unary modality multioperation for `i : I` on `Bool × (I → Bool)`. -/
 def swapMod (i : I) (z : Bool × (I → Bool)) : Set (Bool × (I → Bool)) := {w | w.1 = z.2 i}
+
 /-- Definitional expansion of `swapMod`. -/
 lemma swapMod_def (i : I) (z : Bool × (I → Bool)) : swapMod i z = {w | w.1 = z.2 i} := by rfl
+
 /-- Membership characterization for `swapMod`. -/
 @[simp, grind =] theorem mem_swapMod_iff {i : I} {z w : Bool × (I → Bool)} :
     w ∈ swapMod i z ↔ w.1 = z.2 i := Iff.rfl
@@ -508,12 +568,15 @@ lemma swapMod_def (i : I) (z : Bool × (I → Bool)) : swapMod i z = {w | w.1 = 
 /-- Canonical swap valuation built from `f : MultiModalFormula I α → Bool`. -/
 def swapValOfFst (f : MultiModalFormula I α → Bool) (A : MultiModalFormula I α) :
     Bool × (I → Bool) := (f A, fun i ↦ f (.mod i A))
+
 /-- Definitional expansion of `swapValOfFst`. -/
 lemma swapValOfFst_def (f : MultiModalFormula I α → Bool) (A : MultiModalFormula I α) :
     swapValOfFst f A = (f A, fun i ↦ f (.mod i A)) := by rfl
+
 /-- First coordinate of `swapValOfFst f A` equals `f A`. -/
 @[simp, grind =] theorem swapValOfFst_fst (f : MultiModalFormula I α → Bool)
     (A : MultiModalFormula I α) : (swapValOfFst f A).1 = f A := by rfl
+
 /-- Second coordinate of `swapValOfFst f A` at index `i` equals `f (.mod i A)`. -/
 @[simp, grind =] theorem swapValOfFst_snd (f : MultiModalFormula I α → Bool)
     (A : MultiModalFormula I α) (i : I) : (swapValOfFst f A).2 i = f (.mod i A) := by rfl
@@ -599,10 +662,12 @@ satisfying every formula in `Ax`. -/
 def swapRNVals (Ax : Set (MultiModalFormula I α)) :
     Set (MultiModalFormula I α → Bool × (I → Bool)) :=
   {v | IsNMatrixVal swapNeg swapImp swapMod v ∧ ∀ A ∈ Ax, v A ∈ swapDesignated}
+
 /-- Definitional expansion of `swapRNVals`. -/
 lemma swapRNVals_def (Ax : Set (MultiModalFormula I α)) :
     swapRNVals Ax =
       {v | IsNMatrixVal swapNeg swapImp swapMod v ∧ ∀ A ∈ Ax, v A ∈ swapDesignated} := by rfl
+
 /-- Membership characterization for `swapRNVals`. -/
 @[grind =] theorem mem_swapRNVals_iff {Ax : Set (MultiModalFormula I α)}
     {v : MultiModalFormula I α → Bool × (I → Bool)} :
@@ -619,6 +684,7 @@ def IsHilbertSeq (Ax Γ : Set (MultiModalFormula I α))
       (∃ A B, L[k] = .imp (.imp (.neg B) (.neg A)) (.imp A B)) ∨
       (∃ (i j : ℕ) (hi : i < k) (hj : j < k),
         L[j]'(hj.trans hk) = .imp (L[i]'(hi.trans hk)) L[k])
+
 /-- Definitional expansion of `IsHilbertSeq`. -/
 lemma isHilbertSeq_def (Ax Γ : Set (MultiModalFormula I α))
     (L : List (MultiModalFormula I α)) :
@@ -629,6 +695,7 @@ lemma isHilbertSeq_def (Ax Γ : Set (MultiModalFormula I α))
         (∃ A B, L[k] = .imp (.imp (.neg B) (.neg A)) (.imp A B)) ∨
         (∃ (i j : ℕ) (hi : i < k) (hj : j < k),
           L[j]'(hj.trans hk) = .imp (L[i]'(hi.trans hk)) L[k])) := by rfl
+
 /-- Characterization of `IsHilbertSeq`. -/
 @[grind =] theorem isHilbertSeq_iff {Ax Γ : Set (MultiModalFormula I α)}
     {L : List (MultiModalFormula I α)} :

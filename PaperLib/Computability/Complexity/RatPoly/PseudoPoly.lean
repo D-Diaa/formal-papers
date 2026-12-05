@@ -442,10 +442,13 @@ private def decUnaryProg : Fin 4 → Turing.TM2.Stmt (fun _ : Fin 3 ↦ Bool) (F
   | 3 => .pop 1 (fun _ o ↦ o) (.branch (fun s ↦ s.isSome) (.goto fun _ ↦ 3) .halt)
 
 private def decStk (s0 s1 s2 : List Bool) : Fin 3 → List Bool | 0 => s0 | 1 => s1 | 2 => s2
+
 private lemma decStk_upd0 (s0 s1 s2 u : List Bool) :
     Function.update (decStk s0 s1 s2) 0 u = decStk u s1 s2 := by funext i; fin_cases i <;> rfl
+
 private lemma decStk_upd1 (s0 s1 s2 u : List Bool) :
     Function.update (decStk s0 s1 s2) 1 u = decStk s0 u s2 := by funext i; fin_cases i <;> rfl
+
 private lemma decStk_upd2 (s0 s1 s2 u : List Bool) :
     Function.update (decStk s0 s1 s2) 2 u = decStk s0 s1 u := by funext i; fin_cases i <;> rfl
 

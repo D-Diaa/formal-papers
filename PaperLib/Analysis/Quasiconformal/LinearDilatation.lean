@@ -49,16 +49,20 @@ variable {E F : Type*} [SeminormedAddCommGroup E] [SeminormedAddCommGroup F] [Mo
 
 /-- Minimum unit-sphere stretching $\ell(T) = \inf_{\lVert x \rVert = 1} \lVert T x \rVert$. -/
 noncomputable def minNorm (T : E →L[ℝ] F) : ℝ := sInf ((fun x : E ↦ ‖T x‖) '' Metric.sphere 0 1)
+
 /-- Definitional equation for `ContinuousLinearMap.minNorm`. -/
 theorem minNorm_def (T : E →L[ℝ] F) :
     T.minNorm = sInf ((fun x : E ↦ ‖T x‖) '' Metric.sphere 0 1) := by rfl
+
 /-- On a subsingleton domain, the unit sphere is empty and `minNorm` vanishes. -/
 @[simp] theorem minNorm_of_subsingleton [Subsingleton E] (T : E →L[ℝ] F) : T.minNorm = 0 := by
   suffices ((fun x : E ↦ ‖T x‖) '' Metric.sphere 0 1) = ∅ by simp [minNorm_def, this]
   ext y; refine ⟨fun ⟨x, hx, _⟩ ↦ ?_, False.elim⟩; simp [Subsingleton.elim x 0] at hx
+
 /-- The co-norm `ContinuousLinearMap.minNorm` is unconditionally nonnegative. -/
 theorem minNorm_nonneg (T : E →L[ℝ] F) : 0 ≤ T.minNorm :=
   T.minNorm_def ▸ Real.sInf_nonneg fun _ ⟨x, _, hx⟩ ↦ hx ▸ norm_nonneg (T x)
+
 /-- `T.minNorm` is bounded above by $\lVert T x \rVert$ for every $x$ on the unit sphere. -/
 theorem minNorm_le_norm_of_mem_sphere (T : E →L[ℝ] F) {x : E} (hx : x ∈ Metric.sphere (0 : E) 1) :
     T.minNorm ≤ ‖T x‖ :=
@@ -85,16 +89,19 @@ theorem minNorm_le_opNorm (T : E →L[ℝ] F) : T.minNorm ≤ ‖T‖ := by
   obtain ⟨x, hx⟩ := (NormedSpace.sphere_nonempty (x := (0 : E)) (r := 1)).mpr zero_le_one
   exact (T.minNorm_le_norm_of_mem_sphere hx).trans
     ((T.le_opNorm x).trans_eq (by rw [mem_sphere_zero_iff_norm.mp hx, mul_one]))
+
 /-- Lower bound criterion on `T.minNorm` over the unit sphere. -/
 theorem le_minNorm_of_forall_mem_sphere (T : E →L[ℝ] F) {c : ℝ}
     (hc : ∀ x ∈ Metric.sphere (0 : E) 1, c ≤ ‖T x‖) : c ≤ T.minNorm :=
   T.minNorm_def ▸ le_csInf
     (((NormedSpace.sphere_nonempty (x := (0 : E)) (r := 1)).mpr zero_le_one).image _)
     fun _ ⟨x, hx, hy⟩ ↦ hy ▸ hc x hx
+
 /-- Homogeneous lower bound criterion on `T.minNorm` over all vectors. -/
 theorem le_minNorm_of_forall_mul_norm_le (T : E →L[ℝ] F) {c : ℝ} (hc : ∀ x : E, c * ‖x‖ ≤ ‖T x‖) :
     c ≤ T.minNorm :=
   T.le_minNorm_of_forall_mem_sphere fun x hx ↦ by simpa [mem_sphere_zero_iff_norm.mp hx] using hc x
+
 /-- On a nontrivial finite-dimensional real normed space, `T.minNorm` is attained on the sphere. -/
 theorem exists_mem_sphere_norm_eq_minNorm [FiniteDimensional ℝ E] (T : E →L[ℝ] F) :
     ∃ x ∈ Metric.sphere (0 : E) 1, ‖T x‖ = T.minNorm :=
@@ -122,6 +129,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Nontrivial E]
 private lemma opNorm_coe_equiv_pos (e : E ≃L[ℝ] F) : 0 < ‖(e : E →L[ℝ] F)‖ :=
   norm_pos_iff.mpr fun h0 ↦ let ⟨x, hx⟩ := exists_ne (0 : E)
     hx (e.injective (by simpa using congrArg (fun g : E →L[ℝ] F ↦ g x) h0))
+
 /-- For $e : E \simeq_L F$ on nontrivial $E$, $\ell(e) = \lVert e^{-1} \rVert^{-1}$. -/
 theorem minNorm_coe_continuousLinearEquiv (e : E ≃L[ℝ] F) :
     (e : E →L[ℝ] F).minNorm = ‖(e.symm : F →L[ℝ] E)‖⁻¹ := by
@@ -135,6 +143,7 @@ theorem minNorm_coe_continuousLinearEquiv (e : E ≃L[ℝ] F) :
   refine opNorm_le_bound _ (inv_nonneg.mpr hpos_min.le) fun y ↦ ?_
   rw [inv_mul_eq_div, le_div_iff₀' hpos_min]
   simpa using (e : E →L[ℝ] F).minNorm_mul_norm_le (e.symm y)
+
 /-- For $e : E \simeq_L F$ on nontrivial $E$, the co-norm $\ell(e)$ is strictly positive. -/
 theorem minNorm_coe_continuousLinearEquiv_pos (e : E ≃L[ℝ] F) : 0 < (e : E →L[ℝ] F).minNorm := by
   have : Nontrivial F := e.symm.toEquiv.nontrivial
@@ -152,6 +161,7 @@ private lemma singularValues_zero_rangeRestrict_eq_opNorm (T : E →L[ℝ] F) :
   exact le_antisymm (opNorm_le_bound _ (norm_nonneg T) fun x ↦ by simpa [f] using T.le_opNorm x)
     (opNorm_le_bound _ (norm_nonneg _) fun x ↦ by
       simpa [f] using f.toContinuousLinearMap.le_opNorm x)
+
 private lemma singularValues_pred_finrank_rangeRestrict_eq_minNorm [Nontrivial E] (T : E →L[ℝ] F) :
     (T : E →ₗ[ℝ] F).rangeRestrict.singularValues (finrank ℝ E - 1) = T.minNorm := by
   let f := (T : E →ₗ[ℝ] F).rangeRestrict
@@ -165,6 +175,7 @@ private lemma singularValues_pred_finrank_rangeRestrict_eq_minNorm [Nontrivial E
     exact (T.minNorm_le_norm_of_mem_sphere hmem).trans_eq
       ((Submodule.norm_coe (f (f.rightSingularBasis idx))).symm.trans
         (f.norm_apply_rightSingularBasis idx))
+
 private lemma normDet_eq_prod_singularValues_rangeRestrict (T : E →L[ℝ] F) :
     (T : E →ₗ[ℝ] F).normDet =
       ∏ i ∈ Finset.range (finrank ℝ E), (T : E →ₗ[ℝ] F).rangeRestrict.singularValues i := by
@@ -178,6 +189,7 @@ theorem normDet_le_opNorm_pow (T : E →L[ℝ] F) : (T : E →ₗ[ℝ] F).normDe
   exact (Finset.prod_le_prod₀ (fun i _ ↦ f.singularValues_nonneg i) fun i _ ↦
       singularValues_zero_rangeRestrict_eq_opNorm T ▸ f.singularValues_antitone (Nat.zero_le i))
     |>.trans_eq (by rw [Finset.prod_const, Finset.card_range])
+
 /-- Geometric Jacobian bound $\mathrm{minNorm}(T)^{\dim_{\mathbb{R}} E} \le \mathrm{normDet}(T)$. -/
 theorem minNorm_pow_le_normDet [Nontrivial E] (T : E →L[ℝ] F) :
     T.minNorm ^ finrank ℝ E ≤ (T : E →ₗ[ℝ] F).normDet := by
@@ -187,6 +199,7 @@ theorem minNorm_pow_le_normDet [Nontrivial E] (T : E →L[ℝ] F) :
     Finset.prod_le_prod₀ (s := Finset.range (finrank ℝ E)) (fun _ _ ↦ T.minNorm_nonneg) fun i hi ↦
       singularValues_pred_finrank_rangeRestrict_eq_minNorm T ▸
         f.singularValues_antitone (Nat.le_sub_one_of_lt (Finset.mem_range.mp hi))
+
 /-- Extremal singular-value lower bound on `normDet` for $\dim_{\mathbb{R}} E \ge 2$. -/
 theorem minNorm_pow_mul_opNorm_le_normDet (hn : 2 ≤ finrank ℝ E) (T : E →L[ℝ] F) :
     T.minNorm ^ (finrank ℝ E - 1) * ‖T‖ ≤ (T : E →ₗ[ℝ] F).normDet := by
@@ -202,6 +215,7 @@ theorem minNorm_pow_mul_opNorm_le_normDet (hn : 2 ≤ finrank ℝ E) (T : E →L
       have hlt : i < finrank ℝ E - 1 := Finset.mem_range.mp hi
       rw [← singularValues_pred_finrank_rangeRestrict_eq_minNorm T]
       exact f.singularValues_antitone (by omega)
+
 /-- Extremal singular-value upper bound on `normDet` for $\dim_{\mathbb{R}} E \ge 2$. -/
 theorem normDet_le_minNorm_mul_opNorm_pow (hn : 2 ≤ finrank ℝ E) (T : E →L[ℝ] F) :
     (T : E →ₗ[ℝ] F).normDet ≤ T.minNorm * ‖T‖ ^ (finrank ℝ E - 1) := by
@@ -227,6 +241,7 @@ variable {E F G : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Väisälä's *linear dilatation* $H(e) = \lVert e \rVert \cdot \lVert e^{-1} \rVert$. -/
 noncomputable def linearDilatation (e : E ≃L[ℝ] F) : ℝ :=
   ‖(e : E →L[ℝ] F)‖ * ‖(e.symm : F →L[ℝ] E)‖
+
 /-- Definitional equation for `ContinuousLinearEquiv.linearDilatation`. -/
 theorem linearDilatation_def (e : E ≃L[ℝ] F) :
     e.linearDilatation = ‖(e : E →L[ℝ] F)‖ * ‖(e.symm : F →L[ℝ] E)‖ := by rfl
@@ -235,15 +250,18 @@ theorem linearDilatation_def (e : E ≃L[ℝ] F) :
 @[simp, grind =] theorem linearDilatation_symm (e : E ≃L[ℝ] F) :
     e.symm.linearDilatation = e.linearDilatation := by
   rw [linearDilatation_def, linearDilatation_def, e.symm_symm, mul_comm]
+
 /-- Väisälä's linear dilatation `e.linearDilatation` is nonnegative. -/
 theorem linearDilatation_nonneg (e : E ≃L[ℝ] F) : 0 ≤ e.linearDilatation :=
   e.linearDilatation_def ▸ mul_nonneg (norm_nonneg _) (norm_nonneg _)
 
 private lemma smulLeft_trans_eq_trans_smulLeft (c : ℝˣ) (e : E ≃L[ℝ] F) :
     (smulLeft c).trans e = e.trans (smulLeft c) := by ext x; simp [Units.smul_def]
+
 private lemma coe_smulLeft_trans (c : ℝˣ) (e : E ≃L[ℝ] F) :
     (((smulLeft c).trans e : E ≃L[ℝ] F) : E →L[ℝ] F) = (c : ℝ) • (e : E →L[ℝ] F) := by
   ext x; simp [Units.smul_def]
+
 private lemma symm_smulLeft_trans (c : ℝˣ) (e : E ≃L[ℝ] F) :
     ((smulLeft c).trans e).symm = (smulLeft c⁻¹).trans e.symm := by
   ext y; change (smulLeft c : E ≃L[ℝ] E).symm (e.symm y) = e.symm (c⁻¹ • y)
@@ -258,6 +276,7 @@ private lemma symm_smulLeft_trans (c : ℝˣ) (e : E ≃L[ℝ] F) :
   rw [linearDilatation_def, linearDilatation_def, symm_smulLeft_trans, coe_smulLeft_trans,
     coe_smulLeft_trans, norm_smul, norm_smul, Units.val_inv_eq_inv_val, norm_inv]
   field_simp [hc]
+
 /-- Postcomposition by nonzero scalar multiplication leaves `linearDilatation` unchanged. -/
 @[simp] theorem linearDilatation_trans_smulLeft (e : E ≃L[ℝ] F) (c : ℝˣ) :
     (e.trans (smulLeft c)).linearDilatation = e.linearDilatation := by
@@ -287,12 +306,14 @@ variable {E' E F F' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
       (u₁.symm : E →L[ℝ] E').comp (e.symm : F →L[ℝ] E) from rfl,
     ContinuousLinearMap.opNorm_comp_linearIsometryEquiv,
     ContinuousLinearMap.opNorm_linearIsometryEquiv_comp]
+
 /-- Postcomposition by a linear isometry equivalence leaves `linearDilatation` unchanged. -/
 @[simp] theorem linearDilatation_trans_toContinuousLinearEquiv (e : E ≃L[ℝ] F) (u₂ : F ≃ₗᵢ[ℝ] F') :
     (e.trans u₂.toContinuousLinearEquiv).linearDilatation = e.linearDilatation := by
   rw [← linearDilatation_symm, show (e.trans u₂.toContinuousLinearEquiv).symm =
     u₂.symm.toContinuousLinearEquiv.trans e.symm from rfl,
     linearDilatation_toContinuousLinearEquiv_trans, linearDilatation_symm]
+
 /-- Pre- and post-composition by linear isometries leaves `linearDilatation` unchanged. -/
 theorem linearDilatation_toContinuousLinearEquiv_trans_trans
     (u₁ : E' ≃ₗᵢ[ℝ] E) (e : E ≃L[ℝ] F) (u₂ : F ≃ₗᵢ[ℝ] F') :
@@ -310,6 +331,7 @@ private lemma exists_smulLeft_trans_isometry_of_norm_eq {e : E ≃L[ℝ] F} {c :
           inv_mul_cancel_left₀ hc.ne'] }
   refine ⟨Units.mk0 c hc.ne', u, ?_⟩
   ext x; change e x = e (c⁻¹ • c • x); rw [smul_smul, inv_mul_cancel₀ hc.ne', one_smul]
+
 private lemma isConformalMap_coe_iff_exists_pos_norm_eq (e : E ≃L[ℝ] F) :
     IsConformalMap (e : E →L[ℝ] F) ↔ ∃ c : ℝ, 0 < c ∧ ∀ x : E, ‖e x‖ = c * ‖x‖ := by
   refine ⟨fun ⟨c, hc, li, he⟩ ↦ ⟨|c|, abs_pos.mpr hc, fun x ↦ ?_⟩, fun ⟨c, hc, hnorm⟩ ↦ ?_⟩
@@ -339,9 +361,11 @@ theorem one_le_linearDilatation (e : E ≃L[ℝ] F) : 1 ≤ e.linearDilatation :
   rw [linearDilatation_def, u.norm_toContinuousLinearMap,
     show ‖(u.toContinuousLinearEquiv.symm : F →L[ℝ] E)‖ = 1 from u.symm.norm_toContinuousLinearMap,
     mul_one]
+
 /-- On a nontrivial real normed space, the identity equivalence has linear dilatation $1$. -/
 @[simp] theorem linearDilatation_refl : (ContinuousLinearEquiv.refl ℝ E).linearDilatation = 1 :=
   linearDilatation_toContinuousLinearEquiv (.refl ℝ E)
+
 /-- On a nontrivial real normed space, nonzero scalar multiplication has linear dilatation $1$. -/
 @[simp] theorem linearDilatation_smulLeft (c : ℝˣ) :
     (smulLeft c : E ≃L[ℝ] E).linearDilatation = 1 := by
@@ -367,17 +391,22 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 /-- Väisälä's *outer dilatation* $H_O(e) = \lVert e \rVert^{\dim_{\mathbb{R}} E} / J(e)$. -/
 noncomputable def outerDilatation (e : E ≃L[ℝ] F) : ℝ :=
   ‖(e : E →L[ℝ] F)‖ ^ finrank ℝ E / (e : E →ₗ[ℝ] F).normDet
+
 /-- Väisälä's *inner dilatation* $H_I(e) = J(e) \lVert e^{-1} \rVert^{\dim_{\mathbb{R}} E}$. -/
 noncomputable def innerDilatation (e : E ≃L[ℝ] F) : ℝ :=
   (e : E →ₗ[ℝ] F).normDet * ‖(e.symm : F →L[ℝ] E)‖ ^ finrank ℝ E
+
 /-- Väisälä's *maximal dilatation* $K(e) = \max(H_O(e), H_I(e))$. -/
 noncomputable def maxDilatation (e : E ≃L[ℝ] F) : ℝ := max e.outerDilatation e.innerDilatation
+
 /-- Definitional equation for `ContinuousLinearEquiv.outerDilatation`. -/
 theorem outerDilatation_def (e : E ≃L[ℝ] F) :
     e.outerDilatation = ‖(e : E →L[ℝ] F)‖ ^ finrank ℝ E / (e : E →ₗ[ℝ] F).normDet := by rfl
+
 /-- Definitional equation for `ContinuousLinearEquiv.innerDilatation`. -/
 theorem innerDilatation_def (e : E ≃L[ℝ] F) :
     e.innerDilatation = (e : E →ₗ[ℝ] F).normDet * ‖(e.symm : F →L[ℝ] E)‖ ^ finrank ℝ E := by rfl
+
 /-- Definitional equation for `ContinuousLinearEquiv.maxDilatation`. -/
 theorem maxDilatation_def (e : E ≃L[ℝ] F) :
     e.maxDilatation = max e.outerDilatation e.innerDilatation := by rfl
@@ -386,6 +415,7 @@ theorem maxDilatation_def (e : E ≃L[ℝ] F) :
 theorem normDet_pos (e : E ≃L[ℝ] F) : 0 < (e : E →ₗ[ℝ] F).normDet :=
   lt_of_le_of_ne (e : E →ₗ[ℝ] F).normDet_nonneg fun h ↦
     LinearMap.normDet_eq_zero_iff_ker_ne_bot.mp h.symm (LinearMap.ker_eq_bot.mpr e.injective)
+
 /-- Clearing the Jacobian denominator: $\lVert e \rVert^{\dim_{\mathbb{R}} E} = H_O(e) J(e)$. -/
 theorem opNorm_pow_eq_outerDilatation_mul_normDet (e : E ≃L[ℝ] F) :
     ‖(e : E →L[ℝ] F)‖ ^ finrank ℝ E = e.outerDilatation * (e : E →ₗ[ℝ] F).normDet := by
@@ -394,9 +424,11 @@ theorem opNorm_pow_eq_outerDilatation_mul_normDet (e : E ≃L[ℝ] F) :
 /-- Väisälä's outer dilatation `e.outerDilatation` is nonnegative. -/
 theorem outerDilatation_nonneg (e : E ≃L[ℝ] F) : 0 ≤ e.outerDilatation :=
   e.outerDilatation_def ▸ div_nonneg (pow_nonneg (norm_nonneg _) _) e.normDet_pos.le
+
 /-- Väisälä's inner dilatation `e.innerDilatation` is nonnegative. -/
 theorem innerDilatation_nonneg (e : E ≃L[ℝ] F) : 0 ≤ e.innerDilatation :=
   e.innerDilatation_def ▸ mul_nonneg e.normDet_pos.le (pow_nonneg (norm_nonneg _) _)
+
 /-- Väisälä's maximal dilatation `e.maxDilatation` is nonnegative. -/
 theorem maxDilatation_nonneg (e : E ≃L[ℝ] F) : 0 ≤ e.maxDilatation :=
   e.maxDilatation_def ▸ le_max_of_le_left e.outerDilatation_nonneg
@@ -404,9 +436,11 @@ theorem maxDilatation_nonneg (e : E ≃L[ℝ] F) : 0 ≤ e.maxDilatation :=
 /-- Unconditional lower bound $1 \le H_O(e)$. -/
 theorem one_le_outerDilatation (e : E ≃L[ℝ] F) : 1 ≤ e.outerDilatation :=
   (one_le_div e.normDet_pos).mpr (e : E →L[ℝ] F).normDet_le_opNorm_pow
+
 /-- Unconditional lower bound $1 \le K(e)$. -/
 theorem one_le_maxDilatation (e : E ≃L[ℝ] F) : 1 ≤ e.maxDilatation :=
   e.maxDilatation_def ▸ le_max_of_le_left (one_le_outerDilatation e)
+
 /-- Väisälä's product identity $H_O(e) \cdot H_I(e) = H(e)^{\dim_{\mathbb{R}} E}$. -/
 theorem outerDilatation_mul_innerDilatation (e : E ≃L[ℝ] F) :
     e.outerDilatation * e.innerDilatation = e.linearDilatation ^ finrank ℝ E := by
@@ -426,16 +460,19 @@ theorem normDet_symm (e : E ≃L[ℝ] F) :
       LinearMap.normDet_id]
   rw [LinearMap.normDet_comp_of_finrank_eq _ _ e.toLinearEquiv.finrank_eq] at hcomp
   exact eq_inv_of_mul_eq_one_left hcomp
+
 /-- Inversion duality $H_O(e^{-1}) = H_I(e)$. -/
 @[simp, grind =] theorem outerDilatation_symm (e : E ≃L[ℝ] F) :
     e.symm.outerDilatation = e.innerDilatation := by
   rw [outerDilatation_def, innerDilatation_def, e.toLinearEquiv.finrank_eq.symm, e.normDet_symm,
     div_inv_eq_mul, mul_comm]
+
 /-- Inversion duality $H_I(e^{-1}) = H_O(e)$. -/
 @[simp, grind =] theorem innerDilatation_symm (e : E ≃L[ℝ] F) :
     e.symm.innerDilatation = e.outerDilatation := by
   rw [innerDilatation_def, outerDilatation_def, e.toLinearEquiv.finrank_eq.symm, e.normDet_symm,
     e.symm_symm, inv_mul_eq_div]
+
 /-- Inversion symmetry $K(e^{-1}) = K(e)$. -/
 @[simp, grind =] theorem maxDilatation_symm (e : E ≃L[ℝ] F) :
     e.symm.maxDilatation = e.maxDilatation := by
@@ -461,23 +498,28 @@ theorem one_le_innerDilatation (e : E ≃L[ℝ] F) : 1 ≤ e.innerDilatation := 
   · rw [outerDilatation_def, u.norm_toContinuousLinearMap,
       show (u.toContinuousLinearEquiv : E →ₗ[ℝ] F).normDet = 1 from
         u.toLinearIsometry.normDet_eq_one, one_pow, div_one]
+
 /-- Every linear isometry equivalence has inner dilatation $1$. -/
 @[simp] theorem innerDilatation_toContinuousLinearEquiv (u : E ≃ₗᵢ[ℝ] F) :
     u.toContinuousLinearEquiv.innerDilatation = 1 := by
   have : FiniteDimensional ℝ F := u.toLinearEquiv.finiteDimensional
   exact u.toContinuousLinearEquiv.outerDilatation_symm ▸
     outerDilatation_toContinuousLinearEquiv u.symm
+
 /-- Every linear isometry equivalence has maximal dilatation $1$. -/
 @[simp] theorem maxDilatation_toContinuousLinearEquiv (u : E ≃ₗᵢ[ℝ] F) :
     u.toContinuousLinearEquiv.maxDilatation = 1 := by
   rw [maxDilatation_def, outerDilatation_toContinuousLinearEquiv,
     innerDilatation_toContinuousLinearEquiv, max_self]
+
 /-- The identity equivalence has outer dilatation $1$. -/
 @[simp] theorem outerDilatation_refl : (ContinuousLinearEquiv.refl ℝ E).outerDilatation = 1 :=
   outerDilatation_toContinuousLinearEquiv (.refl ℝ E)
+
 /-- The identity equivalence has inner dilatation $1$. -/
 @[simp] theorem innerDilatation_refl : (ContinuousLinearEquiv.refl ℝ E).innerDilatation = 1 :=
   innerDilatation_toContinuousLinearEquiv (.refl ℝ E)
+
 /-- The identity equivalence has maximal dilatation $1$. -/
 @[simp] theorem maxDilatation_refl : (ContinuousLinearEquiv.refl ℝ E).maxDilatation = 1 :=
   maxDilatation_toContinuousLinearEquiv (.refl ℝ E)
@@ -490,39 +532,47 @@ theorem one_le_innerDilatation (e : E ≃L[ℝ] F) : 1 ≤ e.innerDilatation := 
   have hc : ‖(c : ℝ)‖ ^ finrank ℝ E ≠ 0 := pow_ne_zero _ (norm_ne_zero_iff.mpr c.ne_zero)
   rw [outerDilatation_def, outerDilatation_def, coe_smulLeft_trans, hlin, norm_smul, mul_pow,
     LinearMap.normDet_smul, mul_div_mul_left _ _ hc]
+
 /-- Postcomposition by nonzero scalar multiplication leaves `outerDilatation` unchanged. -/
 @[simp] theorem outerDilatation_trans_smulLeft (e : E ≃L[ℝ] F) (c : ℝˣ) :
     (e.trans (smulLeft c)).outerDilatation = e.outerDilatation := by
   rw [← smulLeft_trans_eq_trans_smulLeft, outerDilatation_smulLeft_trans]
+
 /-- Precomposition by nonzero scalar multiplication leaves `innerDilatation` unchanged. -/
 @[simp] theorem innerDilatation_smulLeft_trans (c : ℝˣ) (e : E ≃L[ℝ] F) :
     ((smulLeft c).trans e).innerDilatation = e.innerDilatation := by
   have : FiniteDimensional ℝ F := e.toLinearEquiv.finiteDimensional
   rw [← outerDilatation_symm, symm_smulLeft_trans, outerDilatation_smulLeft_trans,
     outerDilatation_symm]
+
 /-- Postcomposition by nonzero scalar multiplication leaves `innerDilatation` unchanged. -/
 @[simp] theorem innerDilatation_trans_smulLeft (e : E ≃L[ℝ] F) (c : ℝˣ) :
     (e.trans (smulLeft c)).innerDilatation = e.innerDilatation := by
   rw [← smulLeft_trans_eq_trans_smulLeft, innerDilatation_smulLeft_trans]
+
 /-- Precomposition by nonzero scalar multiplication leaves `maxDilatation` unchanged. -/
 @[simp] theorem maxDilatation_smulLeft_trans (c : ℝˣ) (e : E ≃L[ℝ] F) :
     ((smulLeft c).trans e).maxDilatation = e.maxDilatation := by
   rw [maxDilatation_def, maxDilatation_def, outerDilatation_smulLeft_trans,
     innerDilatation_smulLeft_trans]
+
 /-- Postcomposition by nonzero scalar multiplication leaves `maxDilatation` unchanged. -/
 @[simp] theorem maxDilatation_trans_smulLeft (e : E ≃L[ℝ] F) (c : ℝˣ) :
     (e.trans (smulLeft c)).maxDilatation = e.maxDilatation := by
   rw [← smulLeft_trans_eq_trans_smulLeft, maxDilatation_smulLeft_trans]
+
 /-- Nonzero scalar multiplication has outer dilatation $1$. -/
 @[simp] theorem outerDilatation_smulLeft (c : ℝˣ) :
     (smulLeft c : E ≃L[ℝ] E).outerDilatation = 1 := by
   rw [show (smulLeft c : E ≃L[ℝ] E) = (smulLeft c).trans (.refl ℝ E) from rfl,
     outerDilatation_smulLeft_trans, outerDilatation_refl]
+
 /-- Nonzero scalar multiplication has inner dilatation $1$. -/
 @[simp] theorem innerDilatation_smulLeft (c : ℝˣ) :
     (smulLeft c : E ≃L[ℝ] E).innerDilatation = 1 := by
   rw [show (smulLeft c : E ≃L[ℝ] E) = (smulLeft c).trans (.refl ℝ E) from rfl,
     innerDilatation_smulLeft_trans, innerDilatation_refl]
+
 /-- Nonzero scalar multiplication has maximal dilatation $1$. -/
 @[simp] theorem maxDilatation_smulLeft (c : ℝˣ) :
     (smulLeft c : E ≃L[ℝ] E).maxDilatation = 1 := by
@@ -541,6 +591,7 @@ theorem one_le_innerDilatation (e : E ≃L[ℝ] F) : 1 ≤ e.innerDilatation := 
     show ((u₁.toContinuousLinearEquiv.trans e : E' ≃L[ℝ] F) : E' →L[ℝ] F) =
       (e : E →L[ℝ] F).comp (u₁ : E' →L[ℝ] E) from rfl,
     ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
+
 /-- Postcomposition by a linear isometry equivalence leaves `outerDilatation` unchanged. -/
 @[simp] theorem outerDilatation_trans_toContinuousLinearEquiv (e : E ≃L[ℝ] F) (u₂ : F ≃ₗᵢ[ℝ] F') :
     (e.trans u₂.toContinuousLinearEquiv).outerDilatation = e.outerDilatation := by
@@ -554,11 +605,13 @@ theorem one_le_innerDilatation (e : E ≃L[ℝ] F) : 1 ≤ e.innerDilatation := 
     show ((e.trans u₂.toContinuousLinearEquiv : E ≃L[ℝ] F') : E →L[ℝ] F') =
       (u₂ : F →L[ℝ] F').comp (e : E →L[ℝ] F) from rfl,
     ContinuousLinearMap.opNorm_linearIsometryEquiv_comp]
+
 /-- Pre- and post-composition by linear isometries leaves `outerDilatation` unchanged. -/
 theorem outerDilatation_toContinuousLinearEquiv_trans_trans
     (u₁ : E' ≃ₗᵢ[ℝ] E) (e : E ≃L[ℝ] F) (u₂ : F ≃ₗᵢ[ℝ] F') :
     (u₁.toContinuousLinearEquiv.trans (e.trans u₂.toContinuousLinearEquiv)).outerDilatation =
       e.outerDilatation := by simp
+
 /-- Precomposition by a linear isometry equivalence leaves `innerDilatation` unchanged. -/
 @[simp] theorem innerDilatation_toContinuousLinearEquiv_trans (u₁ : E' ≃ₗᵢ[ℝ] E) (e : E ≃L[ℝ] F) :
     (u₁.toContinuousLinearEquiv.trans e).innerDilatation = e.innerDilatation := by
@@ -566,6 +619,7 @@ theorem outerDilatation_toContinuousLinearEquiv_trans_trans
   rw [← outerDilatation_symm, show (u₁.toContinuousLinearEquiv.trans e).symm =
     e.symm.trans u₁.symm.toContinuousLinearEquiv from rfl,
     outerDilatation_trans_toContinuousLinearEquiv, outerDilatation_symm]
+
 /-- Postcomposition by a linear isometry equivalence leaves `innerDilatation` unchanged. -/
 @[simp] theorem innerDilatation_trans_toContinuousLinearEquiv (e : E ≃L[ℝ] F) (u₂ : F ≃ₗᵢ[ℝ] F') :
     (e.trans u₂.toContinuousLinearEquiv).innerDilatation = e.innerDilatation := by
@@ -574,21 +628,25 @@ theorem outerDilatation_toContinuousLinearEquiv_trans_trans
   rw [← outerDilatation_symm, show (e.trans u₂.toContinuousLinearEquiv).symm =
     u₂.symm.toContinuousLinearEquiv.trans e.symm from rfl,
     outerDilatation_toContinuousLinearEquiv_trans, outerDilatation_symm]
+
 /-- Pre- and post-composition by linear isometries leaves `innerDilatation` unchanged. -/
 theorem innerDilatation_toContinuousLinearEquiv_trans_trans
     (u₁ : E' ≃ₗᵢ[ℝ] E) (e : E ≃L[ℝ] F) (u₂ : F ≃ₗᵢ[ℝ] F') :
     (u₁.toContinuousLinearEquiv.trans (e.trans u₂.toContinuousLinearEquiv)).innerDilatation =
       e.innerDilatation := by simp
+
 /-- Precomposition by a linear isometry equivalence leaves `maxDilatation` unchanged. -/
 @[simp] theorem maxDilatation_toContinuousLinearEquiv_trans (u₁ : E' ≃ₗᵢ[ℝ] E) (e : E ≃L[ℝ] F) :
     (u₁.toContinuousLinearEquiv.trans e).maxDilatation = e.maxDilatation := by
   rw [maxDilatation_def, maxDilatation_def, outerDilatation_toContinuousLinearEquiv_trans,
     innerDilatation_toContinuousLinearEquiv_trans]
+
 /-- Postcomposition by a linear isometry equivalence leaves `maxDilatation` unchanged. -/
 @[simp] theorem maxDilatation_trans_toContinuousLinearEquiv (e : E ≃L[ℝ] F) (u₂ : F ≃ₗᵢ[ℝ] F') :
     (e.trans u₂.toContinuousLinearEquiv).maxDilatation = e.maxDilatation := by
   rw [maxDilatation_def, maxDilatation_def, outerDilatation_trans_toContinuousLinearEquiv,
     innerDilatation_trans_toContinuousLinearEquiv]
+
 /-- Pre- and post-composition by linear isometries leaves `maxDilatation` unchanged. -/
 theorem maxDilatation_toContinuousLinearEquiv_trans_trans
     (u₁ : E' ≃ₗᵢ[ℝ] E) (e : E ≃L[ℝ] F) (u₂ : F ≃ₗᵢ[ℝ] F') :
@@ -604,6 +662,7 @@ theorem linearDilatation_le_outerDilatation (hn : 2 ≤ finrank ℝ E) (e : E �
   exact (mul_le_mul_of_nonneg_left ((e : E →L[ℝ] F).normDet_le_minNorm_mul_opNorm_pow hn)
     (norm_nonneg _)).trans_eq
     (by rw [mul_left_comm, ← pow_succ', Nat.sub_add_cancel (by omega), mul_comm])
+
 /-- Väisälä's bound $H_O(e) \le H(e)^{\dim_{\mathbb{R}} E - 1}$ for $\dim_{\mathbb{R}} E \ge 2$. -/
 theorem outerDilatation_le_linearDilatation_pow (hn : 2 ≤ finrank ℝ E) (e : E ≃L[ℝ] F) :
     e.outerDilatation ≤ e.linearDilatation ^ (finrank ℝ E - 1) := by
@@ -616,12 +675,14 @@ theorem outerDilatation_le_linearDilatation_pow (hn : 2 ≤ finrank ℝ E) (e : 
     rw [mul_left_comm, ← pow_succ, Nat.sub_add_cancel (by omega), mul_comm]).trans_le
     (mul_le_mul_of_nonneg_left ((e : E →L[ℝ] F).minNorm_pow_mul_opNorm_le_normDet hn)
       (pow_nonneg (norm_nonneg _) _))
+
 /-- Väisälä's inequality $H(e) \le H_I(e)$ for $\dim_{\mathbb{R}} E \ge 2$. -/
 theorem linearDilatation_le_innerDilatation (hn : 2 ≤ finrank ℝ E) (e : E ≃L[ℝ] F) :
     e.linearDilatation ≤ e.innerDilatation := by
   have : FiniteDimensional ℝ F := e.toLinearEquiv.finiteDimensional
   exact e.linearDilatation_symm ▸ e.outerDilatation_symm ▸
     linearDilatation_le_outerDilatation (e.toLinearEquiv.finrank_eq ▸ hn) e.symm
+
 /-- Väisälä's bound $H_I(e) \le H(e)^{\dim_{\mathbb{R}} E - 1}$ for $\dim_{\mathbb{R}} E \ge 2$. -/
 theorem innerDilatation_le_linearDilatation_pow (hn : 2 ≤ finrank ℝ E) (e : E ≃L[ℝ] F) :
     e.innerDilatation ≤ e.linearDilatation ^ (finrank ℝ E - 1) := by
@@ -629,11 +690,13 @@ theorem innerDilatation_le_linearDilatation_pow (hn : 2 ≤ finrank ℝ E) (e : 
   have hrank : finrank ℝ F = finrank ℝ E := e.toLinearEquiv.finrank_eq.symm
   rw [← outerDilatation_symm, ← linearDilatation_symm, ← hrank]
   exact outerDilatation_le_linearDilatation_pow (hrank ▸ hn) e.symm
+
 /-- Bound $H_I(e) \le H_O(e)^{\dim_{\mathbb{R}} E - 1}$ for $\dim_{\mathbb{R}} E \ge 2$. -/
 theorem innerDilatation_le_outerDilatation_pow (hn : 2 ≤ finrank ℝ E) (e : E ≃L[ℝ] F) :
     e.innerDilatation ≤ e.outerDilatation ^ (finrank ℝ E - 1) :=
   (innerDilatation_le_linearDilatation_pow hn e).trans <|
     pow_le_pow_left₀ e.linearDilatation_nonneg (linearDilatation_le_outerDilatation hn e) _
+
 /-- Bound $H_O(e) \le H_I(e)^{\dim_{\mathbb{R}} E - 1}$ for $\dim_{\mathbb{R}} E \ge 2$. -/
 theorem outerDilatation_le_innerDilatation_pow (hn : 2 ≤ finrank ℝ E) (e : E ≃L[ℝ] F) :
     e.outerDilatation ≤ e.innerDilatation ^ (finrank ℝ E - 1) :=
@@ -645,11 +708,13 @@ theorem outerDilatation_eq_linearDilatation_of_finrank_eq_two
     (hn : finrank ℝ E = 2) (e : E ≃L[ℝ] F) : e.outerDilatation = e.linearDilatation :=
   le_antisymm (by simpa [hn] using outerDilatation_le_linearDilatation_pow hn.ge e)
     (linearDilatation_le_outerDilatation hn.ge e)
+
 /-- Planar coincidence: when $\dim_{\mathbb{R}} E = 2$, $H_I(e) = H(e)$. -/
 theorem innerDilatation_eq_linearDilatation_of_finrank_eq_two
     (hn : finrank ℝ E = 2) (e : E ≃L[ℝ] F) : e.innerDilatation = e.linearDilatation :=
   le_antisymm (by simpa [hn] using innerDilatation_le_linearDilatation_pow hn.ge e)
     (linearDilatation_le_innerDilatation hn.ge e)
+
 /-- Planar coincidence: when $\dim_{\mathbb{R}} E = 2$, $K(e) = H(e)$. -/
 theorem maxDilatation_eq_linearDilatation_of_finrank_eq_two
     (hn : finrank ℝ E = 2) (e : E ≃L[ℝ] F) : e.maxDilatation = e.linearDilatation := by
@@ -691,6 +756,7 @@ theorem conformal_dilatation_tfae [Nontrivial E] (e : E ≃L[ℝ] F) :
   tfae_have 5 → 2 := fun ⟨c, hc, hnorm⟩ ↦ by
     obtain ⟨s, u, rfl⟩ := exists_smulLeft_trans_isometry_of_norm_eq hc hnorm; simp
   tfae_finish
+
 /-- Conformality of a linear equivalence is equivalent to unit maximal dilatation. -/
 theorem isConformalMap_iff_maxDilatation_eq_one [Nontrivial E] (e : E ≃L[ℝ] F) :
     IsConformalMap (e : E →L[ℝ] F) ↔ e.maxDilatation = 1 := by
@@ -720,6 +786,7 @@ theorem outerDilatation_trans_le (e₁ : E ≃L[ℝ] F) (e₂ : F ≃L[ℝ] G) :
   exact (pow_le_pow_left₀ (norm_nonneg _)
     (ContinuousLinearMap.opNorm_comp_le (e₂ : F →L[ℝ] G) (e₁ : E →L[ℝ] F)) _).trans_eq
     (by rw [mul_pow, mul_comm, ← hrank])
+
 /-- Submultiplicativity $H_I(e_1.\mathrm{trans}\ e_2) \le H_I(e_1) \cdot H_I(e_2)$. -/
 theorem innerDilatation_trans_le (e₁ : E ≃L[ℝ] F) (e₂ : F ≃L[ℝ] G) :
     (e₁.trans e₂).innerDilatation ≤ e₁.innerDilatation * e₂.innerDilatation := by
@@ -727,6 +794,7 @@ theorem innerDilatation_trans_le (e₁ : E ≃L[ℝ] F) (e₂ : F ≃L[ℝ] G) :
   rw [← outerDilatation_symm, show (e₁.trans e₂).symm = e₂.symm.trans e₁.symm from rfl,
     ← outerDilatation_symm e₁, ← outerDilatation_symm e₂, mul_comm]
   exact outerDilatation_trans_le e₂.symm e₁.symm
+
 /-- Submultiplicativity $K(e_1.\mathrm{trans}\ e_2) \le K(e_1) \cdot K(e_2)$. -/
 theorem maxDilatation_trans_le (e₁ : E ≃L[ℝ] F) (e₂ : F ≃L[ℝ] G) :
     (e₁.trans e₂).maxDilatation ≤ e₁.maxDilatation * e₂.maxDilatation :=
@@ -748,9 +816,11 @@ private noncomputable def diagEquiv {n : ℕ} (d : Fin n → ℝ) (hd : ∀ i, d
     invFun := fun y ↦ WithLp.toLp 2 fun i ↦ (d i)⁻¹ * y i
     left_inv := fun x ↦ by ext i; simp [inv_mul_cancel_left₀ (hd i)]
     right_inv := fun y ↦ by ext i; simp [mul_inv_cancel_left₀ (hd i)] }
+
 private lemma diagEquiv_symm {n : ℕ} (d : Fin n → ℝ) (hd : ∀ i, d i ≠ 0) :
     (diagEquiv d hd).symm = diagEquiv (fun i ↦ (d i)⁻¹) (fun i ↦ inv_ne_zero (hd i)) := by
   ext y i; rfl
+
 private lemma diagEquiv_eq_toLin {n : ℕ} (d : Fin n → ℝ) (hd : ∀ i, d i ≠ 0) :
     (diagEquiv d hd : Euc n →ₗ[ℝ] Euc n) =
       Matrix.toLin (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
@@ -760,11 +830,13 @@ private lemma diagEquiv_eq_toLin {n : ℕ} (d : Fin n → ℝ) (hd : ∀ i, d i 
   change d j * (EuclideanSpace.basisFun (Fin n) ℝ i) j =
     d i * (EuclideanSpace.basisFun (Fin n) ℝ i) j
   rw [EuclideanSpace.basisFun_apply]; rcases eq_or_ne j i with rfl | hji <;> simp [*]
+
 private lemma normDet_diagEquiv {n : ℕ} (d : Fin n → ℝ) (hd : ∀ i, 0 < d i) :
     (diagEquiv d (fun i ↦ (hd i).ne') : Euc n →ₗ[ℝ] Euc n).normDet = ∏ i, d i := by
   let b := EuclideanSpace.basisFun (Fin n) ℝ
   rw [LinearMap.normDet_eq_norm_det_toMatrix _ b b, diagEquiv_eq_toLin, LinearMap.toMatrix_toLin,
     Matrix.det_diagonal, Real.norm_eq_abs, abs_of_pos (Finset.prod_pos fun i _ ↦ hd i)]
+
 private lemma norm_diagEquiv {n : ℕ} [NeZero n] (d : Fin n → ℝ) (hd : ∀ i, 0 < d i)
     (π : Fin n ≃ Fin n) (hπ : Antitone fun k ↦ d (π k)) :
     ‖(diagEquiv d (fun i ↦ (hd i).ne') : Euc n →L[ℝ] Euc n)‖ = d (π 0) := by
@@ -775,6 +847,7 @@ private lemma norm_diagEquiv {n : ℕ} [NeZero n] (d : Fin n → ℝ) (hd : ∀ 
   have hanti : Antitone fun k ↦ ‖d (π k)‖ := fun _ _ hij ↦ by simpa [abs_of_pos (hd _)] using hπ hij
   simpa [abs_of_pos (hd _)] using
     Matrix.singularValues_toLin_diagonal (EuclideanSpace.basisFun (Fin n) ℝ) d π hanti (0 : Fin n)
+
 private lemma norm_diagEquiv_symm {n : ℕ} (d : Fin (n + 1) → ℝ) (hd : ∀ i, 0 < d i)
     (hanti : Antitone d) :
     ‖((diagEquiv d (fun i ↦ (hd i).ne')).symm : Euc (n + 1) →L[ℝ] Euc (n + 1))‖ =
@@ -784,11 +857,13 @@ private lemma norm_diagEquiv_symm {n : ℕ} (d : Fin (n + 1) → ℝ) (hd : ∀ 
     diagEquiv_symm _ _]
   simpa using norm_diagEquiv (fun i ↦ (d i)⁻¹) hpos Fin.revPerm fun i j hij ↦
     inv_anti₀ (hd _) (hanti (Fin.rev_le_rev.mpr hij))
+
 private lemma linearDilatation_diagEquiv {n : ℕ} (d : Fin (n + 1) → ℝ) (hd : ∀ i, 0 < d i)
     (hanti : Antitone d) (hlast : d (Fin.last n) = 1) :
     (diagEquiv d (fun i ↦ (hd i).ne')).linearDilatation = d 0 := by
   rw [linearDilatation_def, norm_diagEquiv d hd (.refl _) hanti, norm_diagEquiv_symm d hd hanti,
     hlast, inv_one, mul_one]; rfl
+
 private lemma innerDilatation_diagEquiv {n : ℕ} (d : Fin (n + 1) → ℝ) (hd : ∀ i, 0 < d i)
     (hanti : Antitone d) (hlast : d (Fin.last n) = 1) :
     (diagEquiv d (fun i ↦ (hd i).ne')).innerDilatation = ∏ i, d i := by
@@ -799,27 +874,33 @@ private lemma innerDilatation_diagEquiv {n : ℕ} (d : Fin (n + 1) → ℝ) (hd 
 noncomputable def planarStretchEquiv (K : ℝ) (hK : 0 < K) :
     EuclideanSpace ℝ (Fin 2) ≃L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   diagEquiv ![K, 1] fun i ↦ by fin_cases i <;> simp [hK.ne']
+
 /-- Coordinate evaluation of `ContinuousLinearEquiv.planarStretchEquiv`. -/
 @[simp] theorem planarStretchEquiv_apply (K : ℝ) (hK : 0 < K) (x : EuclideanSpace ℝ (Fin 2))
     (i : Fin 2) : planarStretchEquiv K hK x i = ![K, 1] i * x i := by rfl
+
 /-- Coordinate evaluation of the inverse of `ContinuousLinearEquiv.planarStretchEquiv`. -/
 @[simp] theorem planarStretchEquiv_symm_apply (K : ℝ) (hK : 0 < K) (y : EuclideanSpace ℝ (Fin 2))
     (i : Fin 2) : (planarStretchEquiv K hK).symm y i = (![K, 1] i)⁻¹ * y i := by rfl
+
 /-- For $K \ge 1$, `planarStretchEquiv K` on $\mathbb{R}^2$ has linear dilatation $K$. -/
 @[simp] theorem linearDilatation_planarStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (planarStretchEquiv K (zero_lt_one.trans_le hK)).linearDilatation = K :=
   linearDilatation_diagEquiv ![K, 1] (fun i ↦ by fin_cases i <;> simp [zero_lt_one.trans_le hK])
     (fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all) rfl
+
 /-- For $K \ge 1$, `planarStretchEquiv K` on $\mathbb{R}^2$ has outer dilatation $K$. -/
 @[simp] theorem outerDilatation_planarStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (planarStretchEquiv K (zero_lt_one.trans_le hK)).outerDilatation = K := by
   rw [outerDilatation_eq_linearDilatation_of_finrank_eq_two (finrank_euclideanSpace_fin (𝕜 := ℝ)),
     linearDilatation_planarStretchEquiv hK]
+
 /-- For $K \ge 1$, `planarStretchEquiv K` on $\mathbb{R}^2$ has inner dilatation $K$. -/
 @[simp] theorem innerDilatation_planarStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (planarStretchEquiv K (zero_lt_one.trans_le hK)).innerDilatation = K := by
   rw [innerDilatation_eq_linearDilatation_of_finrank_eq_two (finrank_euclideanSpace_fin (𝕜 := ℝ)),
     linearDilatation_planarStretchEquiv hK]
+
 /-- For $K \ge 1$, `planarStretchEquiv K` on $\mathbb{R}^2$ has maximal dilatation $K$. -/
 @[simp] theorem maxDilatation_planarStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (planarStretchEquiv K (zero_lt_one.trans_le hK)).maxDilatation = K := by
@@ -830,25 +911,32 @@ noncomputable def planarStretchEquiv (K : ℝ) (hK : 0 < K) :
 noncomputable def spatialStretchEquiv (K : ℝ) (hK : 0 < K) :
     EuclideanSpace ℝ (Fin 3) ≃L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   diagEquiv ![K, 1, 1] fun i ↦ by fin_cases i <;> simp [hK.ne']
+
 /-- Coordinate evaluation of `ContinuousLinearEquiv.spatialStretchEquiv`. -/
 @[simp] theorem spatialStretchEquiv_apply (K : ℝ) (hK : 0 < K) (x : EuclideanSpace ℝ (Fin 3))
     (i : Fin 3) : spatialStretchEquiv K hK x i = ![K, 1, 1] i * x i := by rfl
+
 /-- Coordinate evaluation of the inverse of `ContinuousLinearEquiv.spatialStretchEquiv`. -/
 @[simp] theorem spatialStretchEquiv_symm_apply (K : ℝ) (hK : 0 < K) (y : EuclideanSpace ℝ (Fin 3))
     (i : Fin 3) : (spatialStretchEquiv K hK).symm y i = (![K, 1, 1] i)⁻¹ * y i := by rfl
+
 private lemma pos_spatialStretch {K : ℝ} (hK : 1 ≤ K) (i : Fin 3) :
     0 < (![K, 1, 1] : Fin 3 → ℝ) i := by fin_cases i <;> simp [zero_lt_one.trans_le hK]
+
 private lemma antitone_spatialStretch {K : ℝ} (hK : 1 ≤ K) : Antitone (![K, 1, 1] : Fin 3 → ℝ) :=
   fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all
+
 /-- For $K \ge 1$, `spatialStretchEquiv K` on $\mathbb{R}^3$ has inner dilatation $K$. -/
 @[simp] theorem innerDilatation_spatialStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (spatialStretchEquiv K (zero_lt_one.trans_le hK)).innerDilatation = K :=
   (innerDilatation_diagEquiv ![K, 1, 1] (pos_spatialStretch hK) (antitone_spatialStretch hK)
     rfl).trans (by rw [Fin.prod_univ_three]; simp)
+
 /-- For $K \ge 1$, `spatialStretchEquiv K` on $\mathbb{R}^3$ has linear dilatation $K$. -/
 @[simp] theorem linearDilatation_spatialStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (spatialStretchEquiv K (zero_lt_one.trans_le hK)).linearDilatation = K :=
   linearDilatation_diagEquiv _ (pos_spatialStretch hK) (antitone_spatialStretch hK) rfl
+
 /-- For $K \ge 1$, `spatialStretchEquiv K` on $\mathbb{R}^3$ has outer dilatation $K^2$. -/
 @[simp] theorem outerDilatation_spatialStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (spatialStretchEquiv K (zero_lt_one.trans_le hK)).outerDilatation = K ^ 2 := by
@@ -856,11 +944,13 @@ private lemma antitone_spatialStretch {K : ℝ} (hK : 1 ≤ K) : Antitone (![K, 
   rw [innerDilatation_spatialStretchEquiv hK, linearDilatation_spatialStretchEquiv hK,
     finrank_euclideanSpace_fin] at h
   exact mul_right_cancel₀ (zero_lt_one.trans_le hK).ne' (h.trans (by ring))
+
 /-- For $K \ge 1$, `spatialStretchEquiv K` on $\mathbb{R}^3$ has maximal dilatation $K^2$. -/
 @[simp] theorem maxDilatation_spatialStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (spatialStretchEquiv K (zero_lt_one.trans_le hK)).maxDilatation = K ^ 2 := by
   rw [maxDilatation_def, outerDilatation_spatialStretchEquiv hK,
     innerDilatation_spatialStretchEquiv hK, max_eq_left (by nlinarith)]
+
 /-- For $K > 1$, `spatialStretchEquiv K` separates outer and inner dilatations ($H_O \ne H_I$). -/
 theorem outerDilatation_ne_innerDilatation_spatialStretchEquiv {K : ℝ} (hK : 1 < K) :
     (spatialStretchEquiv K (zero_lt_one.trans hK)).outerDilatation ≠
@@ -872,29 +962,36 @@ theorem outerDilatation_ne_innerDilatation_spatialStretchEquiv {K : ℝ} (hK : 1
 noncomputable def spatialBiaxialStretchEquiv (K : ℝ) (hK : 0 < K) :
     EuclideanSpace ℝ (Fin 3) ≃L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   diagEquiv ![K, K, 1] fun i ↦ by fin_cases i <;> simp [hK.ne']
+
 /-- Coordinate evaluation of `ContinuousLinearEquiv.spatialBiaxialStretchEquiv`. -/
 @[simp] theorem spatialBiaxialStretchEquiv_apply (K : ℝ) (hK : 0 < K)
     (x : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
     spatialBiaxialStretchEquiv K hK x i = ![K, K, 1] i * x i := by rfl
+
 /-- Coordinate evaluation of the inverse of `ContinuousLinearEquiv.spatialBiaxialStretchEquiv`. -/
 @[simp] theorem spatialBiaxialStretchEquiv_symm_apply (K : ℝ) (hK : 0 < K)
     (y : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
     (spatialBiaxialStretchEquiv K hK).symm y i = (![K, K, 1] i)⁻¹ * y i := by rfl
+
 private lemma pos_spatialBiaxialStretch {K : ℝ} (hK : 1 ≤ K) (i : Fin 3) :
     0 < (![K, K, 1] : Fin 3 → ℝ) i := by fin_cases i <;> simp [zero_lt_one.trans_le hK]
+
 private lemma antitone_spatialBiaxialStretch {K : ℝ} (hK : 1 ≤ K) :
     Antitone (![K, K, 1] : Fin 3 → ℝ) :=
   fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all
+
 /-- For $K \ge 1$, `spatialBiaxialStretchEquiv K` on $\mathbb{R}^3$ has inner dilatation $K^2$. -/
 @[simp] theorem innerDilatation_spatialBiaxialStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (spatialBiaxialStretchEquiv K (zero_lt_one.trans_le hK)).innerDilatation = K ^ 2 :=
   (innerDilatation_diagEquiv ![K, K, 1] (pos_spatialBiaxialStretch hK)
     (antitone_spatialBiaxialStretch hK) rfl).trans (by rw [Fin.prod_univ_three]; simp [sq])
+
 /-- For $K \ge 1$, `spatialBiaxialStretchEquiv K` on $\mathbb{R}^3$ has linear dilatation $K$. -/
 @[simp] theorem linearDilatation_spatialBiaxialStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (spatialBiaxialStretchEquiv K (zero_lt_one.trans_le hK)).linearDilatation = K :=
   linearDilatation_diagEquiv _ (pos_spatialBiaxialStretch hK) (antitone_spatialBiaxialStretch hK)
     rfl
+
 /-- For $K \ge 1$, `spatialBiaxialStretchEquiv K` on $\mathbb{R}^3$ has outer dilatation $K$. -/
 @[simp] theorem outerDilatation_spatialBiaxialStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (spatialBiaxialStretchEquiv K (zero_lt_one.trans_le hK)).outerDilatation = K := by
@@ -903,11 +1000,13 @@ private lemma antitone_spatialBiaxialStretch {K : ℝ} (hK : 1 ≤ K) :
   rw [innerDilatation_spatialBiaxialStretchEquiv hK, linearDilatation_spatialBiaxialStretchEquiv hK,
     finrank_euclideanSpace_fin] at h
   exact mul_right_cancel₀ (pow_ne_zero 2 (zero_lt_one.trans_le hK).ne') (h.trans (by ring))
+
 /-- For $K \ge 1$, `spatialBiaxialStretchEquiv K` on $\mathbb{R}^3$ has maximal dilatation $K^2$. -/
 @[simp] theorem maxDilatation_spatialBiaxialStretchEquiv {K : ℝ} (hK : 1 ≤ K) :
     (spatialBiaxialStretchEquiv K (zero_lt_one.trans_le hK)).maxDilatation = K ^ 2 := by
   rw [maxDilatation_def, outerDilatation_spatialBiaxialStretchEquiv hK,
     innerDilatation_spatialBiaxialStretchEquiv hK, max_eq_right (by nlinarith)]
+
 /-- For $K > 1$, `spatialBiaxialStretchEquiv K` separates inner and outer dilatations. -/
 theorem innerDilatation_ne_outerDilatation_spatialBiaxialStretchEquiv {K : ℝ} (hK : 1 < K) :
     (spatialBiaxialStretchEquiv K (zero_lt_one.trans hK)).innerDilatation ≠
@@ -935,12 +1034,14 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   change inner ℝ ((inversionFDerivEquiv c z R hR hz : V →L[ℝ] V) u)
     ((inversionFDerivEquiv c z R hR hz : V →L[ℝ] V) u) = _
   rw [hfderiv, inner_fderiv_inversion, real_inner_self_eq_norm_sq]; ring
+
 /-- Away from the center, `inversionFDerivEquiv` is a conformal linear map. -/
 theorem isConformalMap_inversionFDerivEquiv (c z : V) (R : ℝ) (hR : R ≠ 0) (hz : z ≠ c) :
     IsConformalMap (inversionFDerivEquiv c z R hR hz : V →L[ℝ] V) :=
   (ContinuousLinearEquiv.isConformalMap_coe_iff_exists_pos_norm_eq _).mpr
     ⟨(R / dist z c) ^ 2, sq_pos_of_ne_zero (div_ne_zero hR (dist_ne_zero.mpr hz)),
       norm_inversionFDerivEquiv_apply c z R hR hz⟩
+
 /-- Away from the center, `inversionFDerivEquiv` has linear dilatation $1$. -/
 @[simp] theorem linearDilatation_inversionFDerivEquiv (c z : V) (R : ℝ) (hR : R ≠ 0) (hz : z ≠ c) :
     (inversionFDerivEquiv c z R hR hz).linearDilatation = 1 := by
@@ -957,12 +1058,14 @@ variable [FiniteDimensional ℝ V]
   have : Nontrivial V := ⟨⟨z, c, hz⟩⟩
   exact (ContinuousLinearEquiv.isConformalMap_iff_maxDilatation_eq_one _).mp
     (isConformalMap_inversionFDerivEquiv c z R hR hz)
+
 /-- Away from the center, `inversionFDerivEquiv` has outer dilatation $1$. -/
 @[simp] theorem outerDilatation_inversionFDerivEquiv (c z : V) (R : ℝ) (hR : R ≠ 0) (hz : z ≠ c) :
     (inversionFDerivEquiv c z R hR hz).outerDilatation = 1 :=
   le_antisymm ((le_max_left _ _).trans ((inversionFDerivEquiv c z R hR hz).maxDilatation_def ▸
     (maxDilatation_inversionFDerivEquiv c z R hR hz).le))
     (inversionFDerivEquiv c z R hR hz).one_le_outerDilatation
+
 /-- Away from the center, `inversionFDerivEquiv` has inner dilatation $1$. -/
 @[simp] theorem innerDilatation_inversionFDerivEquiv (c z : V) (R : ℝ) (hR : R ≠ 0) (hz : z ≠ c) :
     (inversionFDerivEquiv c z R hR hz).innerDilatation = 1 :=

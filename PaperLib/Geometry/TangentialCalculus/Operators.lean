@@ -134,16 +134,20 @@ section AmbientDerivatives
 `fderiv ℝ u x (Pi.single i 1)`. -/
 noncomputable def ambientGrad (u : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i ↦ fderiv ℝ u x (Pi.single i 1)
+
 theorem ambientGrad_def (u : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) :
     ambientGrad u x = fun i ↦ fderiv ℝ u x (Pi.single i 1) := rfl
+
 @[simp] theorem ambientGrad_apply (u : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) (i : Fin 3) :
     ambientGrad u x i = fderiv ℝ u x (Pi.single i 1) := rfl
 
 /-- The parameter Fréchet gradient `∇_r û(r) : Fin 2 → ℝ` of `uhat : (Fin 2 → ℝ) → ℝ`. -/
 noncomputable def paramGrad (uhat : (Fin 2 → ℝ) → ℝ) (r : Fin 2 → ℝ) : Fin 2 → ℝ :=
   fun a ↦ fderiv ℝ uhat r (Pi.single a 1)
+
 theorem paramGrad_def (uhat : (Fin 2 → ℝ) → ℝ) (r : Fin 2 → ℝ) :
     paramGrad uhat r = fun a ↦ fderiv ℝ uhat r (Pi.single a 1) := rfl
+
 @[simp] theorem paramGrad_apply (uhat : (Fin 2 → ℝ) → ℝ) (r : Fin 2 → ℝ) (a : Fin 2) :
     paramGrad uhat r a = fderiv ℝ uhat r (Pi.single a 1) := rfl
 
@@ -151,8 +155,10 @@ theorem paramGrad_def (uhat : (Fin 2 → ℝ) → ℝ) (r : Fin 2 → ℝ) :
 `∂_j v_i(x)`. -/
 noncomputable def ambientJacobian (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦ fderiv ℝ (fun y ↦ v y i) x (Pi.single j 1)
+
 theorem ambientJacobian_def (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) :
     ambientJacobian v x = Matrix.of fun i j ↦ fderiv ℝ (fun y ↦ v y i) x (Pi.single j 1) := rfl
+
 @[simp] theorem ambientJacobian_apply (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ)
     (i j : Fin 3) : ambientJacobian v x i j = fderiv ℝ (fun y ↦ v y i) x (Pi.single j 1) := rfl
 
@@ -160,8 +166,10 @@ theorem ambientJacobian_def (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3
 `φ : (Fin 3 → ℝ) → ℝ`, defined as the ambient Jacobian of `ambientGrad φ` at `x`. -/
 noncomputable def ambientHessian (φ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   ambientJacobian (ambientGrad φ) x
+
 theorem ambientHessian_def (φ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) :
     ambientHessian φ x = ambientJacobian (ambientGrad φ) x := rfl
+
 @[simp] theorem ambientHessian_apply (φ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) (i j : Fin 3) :
     ambientHessian φ x i j =
       fderiv ℝ (fun y ↦ fderiv ℝ φ y (Pi.single i 1)) x (Pi.single j 1) := rfl
@@ -169,18 +177,23 @@ theorem ambientHessian_def (φ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) :
 /-- The surface parametrization Jacobian `J(r) = Dφ(r) : Matrix (Fin 3) (Fin 2) ℝ`. -/
 noncomputable def paramJacobian (φ : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (r : Fin 2 → ℝ) :
     Matrix (Fin 3) (Fin 2) ℝ := Matrix.of fun i a ↦ fderiv ℝ (fun s ↦ φ s i) r (Pi.single a 1)
+
 theorem paramJacobian_def (φ : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (r : Fin 2 → ℝ) :
     paramJacobian φ r = Matrix.of fun i a ↦ fderiv ℝ (fun s ↦ φ s i) r (Pi.single a 1) := rfl
+
 @[simp] theorem paramJacobian_apply (φ : (Fin 2 → ℝ) → (Fin 3 → ℝ)) (r : Fin 2 → ℝ)
     (i : Fin 3) (a : Fin 2) : paramJacobian φ r i a = fderiv ℝ (fun s ↦ φ s i) r (Pi.single a 1) :=
   rfl
 
 /-- The first fundamental form (surface metric tensor) `G = Jᵀ * J` of `J`. -/
 def metricTensor (J : Matrix (Fin 3) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Jᵀ * J
+
 theorem metricTensor_def (J : Matrix (Fin 3) (Fin 2) ℝ) : metricTensor J = Jᵀ * J := rfl
+
 @[simp] theorem transpose_metricTensor (J : Matrix (Fin 3) (Fin 2) ℝ) :
     (metricTensor J)ᵀ = metricTensor J := by
   rw [metricTensor_def, transpose_mul, transpose_transpose]
+
 theorem metricTensor_apply (J : Matrix (Fin 3) (Fin 2) ℝ) (a b : Fin 2) :
     metricTensor J a b = dotProduct (fun i ↦ J i a) (fun i ↦ J i b) := by
   simp [metricTensor_def, Matrix.mul_apply, dotProduct]
@@ -511,13 +524,18 @@ section OperatorAPI
 variable (n : Fin 3 → ℝ) (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ)
 
 theorem dirVecSurfaceGrad_def : dirVecSurfaceGrad n v x = ambientJacobian v x * tangentProj n := rfl
+
 theorem covVecSurfaceGrad_def :
     covVecSurfaceGrad n v x = tangentProj n * dirVecSurfaceGrad n v x := rfl
+
 theorem weingartenMap_def (nField : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) :
     weingartenMap nField x = dirVecSurfaceGrad (nField x) nField x := rfl
+
 theorem meanCurvature_def (nField : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) :
     meanCurvature nField x = (weingartenMap nField x).trace := rfl
+
 theorem vecSurfaceDiv_def : vecSurfaceDiv n v x = (dirVecSurfaceGrad n v x).trace := rfl
+
 theorem tensorSurfaceDiv_def (A : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) :
     tensorSurfaceDiv n A x = fun i ↦ vecSurfaceDiv n (fun y j ↦ A y i j) x := rfl
 
@@ -536,11 +554,14 @@ theorem dirVecSurfaceGrad_apply (i j : Fin 3) :
 @[simp] theorem dirVecSurfaceGrad_neg_normal :
     dirVecSurfaceGrad (-n) v x = dirVecSurfaceGrad n v x := by
   rw [dirVecSurfaceGrad_def, dirVecSurfaceGrad_def, tangentProj_neg]
+
 @[simp] theorem covVecSurfaceGrad_neg_normal :
     covVecSurfaceGrad (-n) v x = covVecSurfaceGrad n v x := by
   rw [covVecSurfaceGrad_def, covVecSurfaceGrad_def, tangentProj_neg, dirVecSurfaceGrad_neg_normal]
+
 @[simp] theorem vecSurfaceDiv_neg_normal : vecSurfaceDiv (-n) v x = vecSurfaceDiv n v x := by
   rw [vecSurfaceDiv_def, vecSurfaceDiv_def, dirVecSurfaceGrad_neg_normal]
+
 @[simp] theorem tensorSurfaceDiv_neg_normal (A : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) :
     tensorSurfaceDiv (-n) A x = tensorSurfaceDiv n A x := by
   ext i; rw [tensorSurfaceDiv_apply, tensorSurfaceDiv_apply, vecSurfaceDiv_neg_normal]
@@ -605,16 +626,19 @@ variable (n : Fin 3 → ℝ) {f : (Fin 3 → ℝ) → ℝ} {u v : (Fin 3 → ℝ
 @[simp] theorem dirVecSurfaceGrad_const (c : Fin 3 → ℝ) (x : Fin 3 → ℝ) :
     dirVecSurfaceGrad n (fun _ ↦ c) x = 0 := by
   rw [dirVecSurfaceGrad_def, ambientJacobian_const, zero_mul]
+
 theorem dirVecSurfaceGrad_add (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) :
     dirVecSurfaceGrad n (fun y ↦ u y + v y) x =
       dirVecSurfaceGrad n u x + dirVecSurfaceGrad n v x := by
   rw [dirVecSurfaceGrad_def, ambientJacobian_add hu hv, add_mul, ← dirVecSurfaceGrad_def,
     ← dirVecSurfaceGrad_def]
+
 theorem dirVecSurfaceGrad_sub (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) :
     dirVecSurfaceGrad n (fun y ↦ u y - v y) x =
       dirVecSurfaceGrad n u x - dirVecSurfaceGrad n v x := by
   rw [dirVecSurfaceGrad_def, ambientJacobian_sub hu hv, sub_mul, ← dirVecSurfaceGrad_def,
     ← dirVecSurfaceGrad_def]
+
 theorem dirVecSurfaceGrad_smul (c : ℝ) (hv : DifferentiableAt ℝ v x) :
     dirVecSurfaceGrad n (fun y ↦ c • v y) x = c • dirVecSurfaceGrad n v x := by
   rw [dirVecSurfaceGrad_def, ambientJacobian_smul c hv, smul_mul_assoc, ← dirVecSurfaceGrad_def]
@@ -631,18 +655,22 @@ theorem dirVecSurfaceGrad_scalar_mul (hf : DifferentiableAt ℝ f x) (hv : Diffe
 @[simp] theorem vecSurfaceDiv_const (c : Fin 3 → ℝ) (x : Fin 3 → ℝ) :
     vecSurfaceDiv n (fun _ ↦ c) x = 0 := by
   rw [vecSurfaceDiv_def, dirVecSurfaceGrad_const, trace_zero]
+
 theorem vecSurfaceDiv_add (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) :
     vecSurfaceDiv n (fun y ↦ u y + v y) x = vecSurfaceDiv n u x + vecSurfaceDiv n v x := by
   rw [vecSurfaceDiv_def, dirVecSurfaceGrad_add n hu hv, trace_add, ← vecSurfaceDiv_def,
     ← vecSurfaceDiv_def]
+
 theorem vecSurfaceDiv_sub (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) :
     vecSurfaceDiv n (fun y ↦ u y - v y) x = vecSurfaceDiv n u x - vecSurfaceDiv n v x := by
   rw [vecSurfaceDiv_def, dirVecSurfaceGrad_sub n hu hv, trace_sub, ← vecSurfaceDiv_def,
     ← vecSurfaceDiv_def]
+
 theorem vecSurfaceDiv_smul (c : ℝ) (hv : DifferentiableAt ℝ v x) :
     vecSurfaceDiv n (fun y ↦ c • v y) x = c * vecSurfaceDiv n v x := by
   rw [vecSurfaceDiv_def, dirVecSurfaceGrad_smul n c hv, trace_smul, smul_eq_mul,
     ← vecSurfaceDiv_def]
+
 theorem vecSurfaceDiv_sum {ι : Type*} (s : Finset ι) {g : ι → (Fin 3 → ℝ) → (Fin 3 → ℝ)}
     (hg : ∀ a ∈ s, DifferentiableAt ℝ (g a) x) :
     vecSurfaceDiv n (fun y ↦ ∑ a ∈ s, g a y) x = ∑ a ∈ s, vecSurfaceDiv n (g a) x := by

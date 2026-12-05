@@ -467,11 +467,15 @@ instance instSMulInt : SMul ℤ (LogDirichletSpace E Ω hΩ) where
         exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top u.eLogEnergy_lt_top }
 
 @[simp] theorem toLp_zero : (0 : LogDirichletSpace E Ω hΩ).toLp = 0 := rfl
+
 @[simp] theorem toLp_add (u v : LogDirichletSpace E Ω hΩ) :
     (u + v).toLp = u.toLp + v.toLp := rfl
+
 @[simp] theorem toLp_neg (u : LogDirichletSpace E Ω hΩ) : (-u).toLp = -u.toLp := rfl
+
 @[simp] theorem toLp_sub (u v : LogDirichletSpace E Ω hΩ) :
     (u - v).toLp = u.toLp - v.toLp := rfl
+
 @[simp] theorem toLp_smul (c : ℝ) (u : LogDirichletSpace E Ω hΩ) :
     (c • u).toLp = c • u.toLp := rfl
 

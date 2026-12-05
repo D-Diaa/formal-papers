@@ -592,11 +592,14 @@ namespace IsBellShaped
 
 /-- Every bell-shaped function is `C^∞` on `ℝ`. -/
 theorem contDiff {f : ℝ → ℝ} (hf : IsBellShaped f) : ContDiff ℝ ∞ f := hf.1
+
 /-- Every bell-shaped function is everywhere nonnegative. -/
 theorem nonneg {f : ℝ → ℝ} (hf : IsBellShaped f) (t : ℝ) : 0 ≤ f t := hf.2.1 t
+
 /-- Every bell-shaped function vanishes along the cocompact filter (`±∞`). -/
 theorem tendsto_cocompact {f : ℝ → ℝ} (hf : IsBellShaped f) : Tendsto f (cocompact ℝ) (𝓝 0) :=
   hf.2.2.1
+
 /-- The `n`-th iterated derivative of a bell-shaped function has `n` sign changes. -/
 theorem signChanges_iteratedDeriv {f : ℝ → ℝ} (hf : IsBellShaped f) (n : ℕ) :
     signChanges (iteratedDeriv n f) = n := hf.2.2.2 n

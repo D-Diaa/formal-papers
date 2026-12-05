@@ -60,18 +60,22 @@ section Cofinal
 element of `G` is strictly bounded both below and above by elements of `S`. -/
 def IsCofinalSet {G : Type*} [LinearOrder G] (S : Set G) : Prop :=
   ∀ g : G, ∃ s ∈ S, ∃ t ∈ S, s < g ∧ g < t
+
 /-- Definitional unfolding of `Group.IsCofinalSet`. -/
 theorem isCofinalSet_def {G : Type*} [LinearOrder G] (S : Set G) :
     IsCofinalSet S = ∀ g : G, ∃ s ∈ S, ∃ t ∈ S, s < g ∧ g < t := rfl
+
 @[simp, grind =] theorem isCofinalSet_iff {G : Type*} [LinearOrder G] {S : Set G} :
     IsCofinalSet S ↔ ∀ g : G, ∃ s ∈ S, ∃ t ∈ S, s < g ∧ g < t := Iff.rfl
 
 /-- An element `z` of a linearly ordered group `G` is **cofinal** if `⟨z⟩` is two-sided cofinal. -/
 def IsCofinal {G : Type*} [Group G] [LinearOrder G] (z : G) : Prop :=
   IsCofinalSet (Subgroup.zpowers z : Set G)
+
 /-- Definitional unfolding of `Group.IsCofinal`. -/
 theorem isCofinal_def {G : Type*} [Group G] [LinearOrder G] (z : G) :
     IsCofinal z = IsCofinalSet (Subgroup.zpowers z : Set G) := rfl
+
 /-- Characterization of `Group.IsCofinal` via `Group.IsCofinalSet`. -/
 theorem isCofinal_iff {G : Type*} [Group G] [LinearOrder G] {z : G} :
     IsCofinal z ↔ IsCofinalSet (Subgroup.zpowers z : Set G) := Iff.rfl
@@ -79,9 +83,11 @@ theorem isCofinal_iff {G : Type*} [Group G] [LinearOrder G] {z : G} :
 /-- A cofinal element of a linearly ordered group is never equal to `1`. -/
 theorem IsCofinal.ne_one {G : Type*} [Group G] [LinearOrder G] {z : G} (hz : IsCofinal z) :
     z ≠ 1 := by rintro rfl; obtain ⟨_, ⟨k, rfl⟩, _, _, hlt, _⟩ := hz 1; simp at hlt
+
 /-- Cofinality is invariant under taking inverses. -/
 @[simp, grind =] theorem isCofinal_inv_iff {G : Type*} [Group G] [LinearOrder G] {z : G} :
     IsCofinal z⁻¹ ↔ IsCofinal z := by simp only [isCofinal_iff, Subgroup.zpowers_inv]
+
 /-- The inverse of a cofinal element is cofinal. -/
 theorem IsCofinal.inv {G : Type*} [Group G] [LinearOrder G] {z : G} (hz : IsCofinal z) :
     IsCofinal z⁻¹ := isCofinal_inv_iff.mpr hz
@@ -154,6 +160,7 @@ noncomputable def cofinalFloor (z h : G) : ℤ :=
   if hcond : 1 < z ∧ IsCofinal z then
     Classical.choose (existsUnique_zpow_le_lt hcond.1 hcond.2 h).exists
   else 0
+
 /-- Definitional unfolding of `Group.cofinalFloor`. -/
 theorem cofinalFloor_def (z h : G) :
     cofinalFloor z h =
@@ -172,14 +179,17 @@ private lemma cofinalFloor_spec {z : G} (hz1 : 1 < z) (hzc : IsCofinal z) (h : G
 /-- Lower bound `z ^ cofinalFloor z h ≤ h` for a positive cofinal element `z`. -/
 theorem zpow_cofinalFloor_le {z : G} (hz1 : 1 < z) (hzc : IsCofinal z) (h : G) :
     z ^ cofinalFloor z h ≤ h := (cofinalFloor_spec hz1 hzc h).1
+
 /-- Strict upper bound `h < z ^ (cofinalFloor z h + 1)` for a positive cofinal element `z`. -/
 theorem lt_zpow_cofinalFloor_add_one {z : G} (hz1 : 1 < z) (hzc : IsCofinal z) (h : G) :
     h < z ^ (cofinalFloor z h + 1) := (cofinalFloor_spec hz1 hzc h).2
+
 /-- Characterization of `k = cofinalFloor z h` by `z ^ k ≤ h ∧ h < z ^ (k + 1)`. -/
 theorem eq_cofinalFloor_iff {z : G} (hz1 : 1 < z) (hzc : IsCofinal z) {h : G} {k : ℤ} :
     k = cofinalFloor z h ↔ z ^ k ≤ h ∧ h < z ^ (k + 1) :=
   ⟨by rintro rfl; exact cofinalFloor_spec hz1 hzc h,
     fun hk ↦ (existsUnique_zpow_le_lt hz1 hzc h).unique hk (cofinalFloor_spec hz1 hzc h)⟩
+
 /-- Symmetric characterization of `cofinalFloor z h = k`. -/
 theorem cofinalFloor_eq_iff {z : G} (hz1 : 1 < z) (hzc : IsCofinal z) {h : G} {k : ℤ} :
     cofinalFloor z h = k ↔ z ^ k ≤ h ∧ h < z ^ (k + 1) :=
@@ -187,9 +197,11 @@ theorem cofinalFloor_eq_iff {z : G} (hz1 : 1 < z) (hzc : IsCofinal z) {h : G} {k
 
 @[simp, grind =] theorem cofinalFloor_one {z : G} (hz1 : 1 < z) (hzc : IsCofinal z) :
     cofinalFloor z 1 = 0 := (cofinalFloor_eq_iff hz1 hzc).mpr ⟨by simp, by simpa using hz1⟩
+
 @[simp, grind =] theorem cofinalFloor_zpow {z : G} (hz1 : 1 < z) (hzc : IsCofinal z) (k : ℤ) :
     cofinalFloor z (z ^ k) = k :=
   (cofinalFloor_eq_iff hz1 hzc).mpr ⟨le_rfl, (zpow_lt_zpow_iff_right_of_one_lt hz1).mpr (by omega)⟩
+
 @[simp, grind =] theorem cofinalFloor_self {z : G} (hz1 : 1 < z) (hzc : IsCofinal z) :
     cofinalFloor z z = 1 := by simpa using cofinalFloor_zpow hz1 hzc 1
 
@@ -426,9 +438,11 @@ theorem isInhomCircularOrder_iff {G : Type*} [Group G] {f : G → G → ℤ} :
 
 /-- A group `G` is **circularly orderable** if it admits an inhomogeneous circular ordering. -/
 def IsCircularlyOrderable (G : Type*) [Group G] : Prop := ∃ f : G → G → ℤ, IsInhomCircularOrder f
+
 /-- Definitional unfolding of `Order.Circular.IsCircularlyOrderable`. -/
 theorem isCircularlyOrderable_def (G : Type*) [Group G] :
     IsCircularlyOrderable G = ∃ f : G → G → ℤ, IsInhomCircularOrder f := rfl
+
 @[simp, grind =] theorem isCircularlyOrderable_iff {G : Type*} [Group G] :
     IsCircularlyOrderable G ↔ ∃ f : G → G → ℤ, IsInhomCircularOrder f := Iff.rfl
 
@@ -441,6 +455,7 @@ private noncomputable def nonIdInd (g : G) : ℤ :=
 noncomputable def toHomCircularOrder (f : G → G → ℤ) (t : G × G × G) : ℤ :=
   have := Classical.propDecidable
   if t ∈ tripleDiag G then 0 else 1 - 2 * f (t.1⁻¹ * t.2.1) (t.2.1⁻¹ * t.2.2)
+
 /-- Definitional unfolding of `Order.Circular.toHomCircularOrder`. -/
 theorem toHomCircularOrder_def (f : G → G → ℤ) (t : G × G × G) :
     toHomCircularOrder f t =
@@ -451,6 +466,7 @@ theorem toHomCircularOrder_def (f : G → G → ℤ) (t : G × G × G) :
 noncomputable def ofHomCircularOrder (φ : G × G × G → ℤ) (g₁ g₂ : G) : ℤ :=
   have := Classical.propDecidable
   if g₁ = 1 ∨ g₂ = 1 then 0 else if g₁ * g₂ = 1 then 1 else (1 - φ (1, g₁, g₁ * g₂)) / 2
+
 /-- Definitional unfolding of `Order.Circular.ofHomCircularOrder`. -/
 theorem ofHomCircularOrder_def (φ : G × G × G → ℤ) (g₁ g₂ : G) :
     ofHomCircularOrder φ g₁ g₂ =
@@ -586,6 +602,7 @@ noncomputable def inhomEquivLeftInvariantCircularOrder :
 @[simp, grind =] theorem coe_inhomEquivLeftInvariantCircularOrder_apply
     (f : {f : G → G → ℤ // IsInhomCircularOrder f}) :
     (inhomEquivLeftInvariantCircularOrder f : G × G × G → ℤ) = toHomCircularOrder f.1 := rfl
+
 @[simp, grind =] theorem coe_inhomEquivLeftInvariantCircularOrder_symm_apply
     (φ : {φ : G × G × G → ℤ // IsLeftInvariantCircularOrder φ}) :
     (inhomEquivLeftInvariantCircularOrder.symm φ : G → G → ℤ) = ofHomCircularOrder φ.1 := rfl
@@ -594,6 +611,7 @@ noncomputable def inhomEquivLeftInvariantCircularOrder :
 noncomputable def reverseInhom (f : G → G → ℤ) (g₁ g₂ : G) : ℤ :=
   have := Classical.propDecidable
   if g₁ = 1 ∨ g₂ = 1 ∨ g₁ * g₂ = 1 then f g₁ g₂ else 1 - f g₁ g₂
+
 /-- Definitional unfolding of `Order.Circular.reverseInhom`. -/
 theorem reverseInhom_def (f : G → G → ℤ) (g₁ g₂ : G) :
     reverseInhom f g₁ g₂ =
@@ -649,6 +667,7 @@ theorem IsInhomCircularOrder.compHom_of_injective {H : Type*} [Group H] {f : G �
 theorem IsCircularlyOrderable.of_injective {H : Type*} [Group H] (hG : IsCircularlyOrderable G)
     (φ : H →* G) (hφ : Function.Injective φ) : IsCircularlyOrderable H :=
   let ⟨f, hf⟩ := hG; ⟨fun a b ↦ f (φ a) (φ b), hf.compHom_of_injective φ hφ⟩
+
 /-- Every subgroup of a circularly orderable group is circularly orderable. -/
 theorem IsCircularlyOrderable.subgroup (hG : IsCircularlyOrderable G) (K : Subgroup G) :
     IsCircularlyOrderable K := hG.of_injective K.subtype K.subtype_injective
@@ -681,33 +700,45 @@ variable {G : Type*} [Group G] {f : G → G → ℤ}
 /-- Multiplication on `CircularExtension f`: `(a, g) * (b, h) = (a + b + f g h, g * h)`. -/
 instance instMul : Mul (CircularExtension f) where
   mul x y := ⟨x.z + y.z + f x.g y.g, x.g * y.g⟩
+
 /-- Identity element `(0, 1)` of `CircularExtension f`. -/
 instance instOne : One (CircularExtension f) where one := ⟨0, 1⟩
+
 /-- Inversion on `CircularExtension f`: `(a, g)⁻¹ = (-a - f g g⁻¹, g⁻¹)`. -/
 instance instInv : Inv (CircularExtension f) where inv x := ⟨-x.z - f x.g x.g⁻¹, x.g⁻¹⟩
 
 @[simp, grind =] theorem mul_z (x y : CircularExtension f) : (x * y).z = x.z + y.z + f x.g y.g :=
   rfl
+
 @[simp, grind =] theorem mul_g (x y : CircularExtension f) : (x * y).g = x.g * y.g := rfl
+
 @[simp, grind =] theorem one_z : (1 : CircularExtension f).z = 0 := rfl
+
 @[simp, grind =] theorem one_g : (1 : CircularExtension f).g = 1 := rfl
+
 @[simp, grind =] theorem inv_z (x : CircularExtension f) : x⁻¹.z = -x.z - f x.g x.g⁻¹ := rfl
+
 @[simp, grind =] theorem inv_g (x : CircularExtension f) : x⁻¹.g = x.g⁻¹ := rfl
 
 /-- Canonical positive cone `{(k, g) | k > 0 ∨ (k = 0 ∧ g ≠ 1)}` of `CircularExtension f`. -/
 def positiveCone (f : G → G → ℤ) : Set (CircularExtension f) :=
   {x | 0 < x.z ∨ (x.z = 0 ∧ x.g ≠ 1)}
+
 /-- Definitional unfolding of `CircularExtension.positiveCone`. -/
 theorem positiveCone_def (f : G → G → ℤ) :
     positiveCone f = {x : CircularExtension f | 0 < x.z ∨ (x.z = 0 ∧ x.g ≠ 1)} := rfl
+
 @[simp, grind =] theorem mem_positiveCone_iff {x : CircularExtension f} :
     x ∈ positiveCone f ↔ 0 < x.z ∨ (x.z = 0 ∧ x.g ≠ 1) := Iff.rfl
 
 /-- Canonical order relation `x ≤ y ↔ x = y ∨ x⁻¹ * y ∈ positiveCone f`. -/
 instance instLE : LE (CircularExtension f) where le x y := x = y ∨ x⁻¹ * y ∈ positiveCone f
+
 /-- Canonical strict order relation `x < y ↔ x⁻¹ * y ∈ positiveCone f`. -/
 instance instLT : LT (CircularExtension f) where lt x y := x⁻¹ * y ∈ positiveCone f
+
 theorem le_iff (x y : CircularExtension f) : x ≤ y ↔ x = y ∨ x⁻¹ * y ∈ positiveCone f := Iff.rfl
+
 theorem lt_iff (x y : CircularExtension f) : x < y ↔ x⁻¹ * y ∈ positiveCone f := Iff.rfl
 
 /-- `CircularExtension f` is a group whenever `f` is an inhomogeneous circular ordering. -/
@@ -758,6 +789,7 @@ theorem isLeftPositiveCone_positiveCone [hf : IsInhomCircularOrder f] :
 /-- Canonical left-invariant linear order on `CircularExtension f` induced by `positiveCone f`. -/
 noncomputable instance instLinearOrder [hf : IsInhomCircularOrder f] :
     LinearOrder (CircularExtension f) := (isLeftPositiveCone_positiveCone (f := f)).linearOrder
+
 /-- Left multiplication on `CircularExtension f` is monotone. -/
 instance instMulLeftMono [hf : IsInhomCircularOrder f] : MulLeftMono (CircularExtension f) :=
   (isLeftPositiveCone_positiveCone (f := f)).mulLeftMono
@@ -769,9 +801,12 @@ instance instMulLeftMono [hf : IsInhomCircularOrder f] : MulLeftMono (CircularEx
 
 /-- The canonical central generator `z_f = (1, 1)` of `CircularExtension f`. -/
 def centralGen (f : G → G → ℤ) : CircularExtension f := ⟨1, 1⟩
+
 /-- Definitional unfolding of `CircularExtension.centralGen`. -/
 theorem centralGen_def (f : G → G → ℤ) : centralGen f = ⟨1, 1⟩ := rfl
+
 @[simp, grind =] theorem centralGen_z : (centralGen f).z = 1 := rfl
+
 @[simp, grind =] theorem centralGen_g : (centralGen f).g = 1 := rfl
 
 @[simp, grind =] theorem centralGen_zpow [hf : IsInhomCircularOrder f] (k : ℤ) :
@@ -788,6 +823,7 @@ theorem centralGen_def (f : G → G → ℤ) : centralGen f = ⟨1, 1⟩ := rfl
 theorem centralGen_mem_center [hf : IsInhomCircularOrder f] :
     centralGen f ∈ Subgroup.center (CircularExtension f) :=
   Subgroup.mem_center_iff.mpr fun x ↦ by ext <;> simp [hf.one_left, hf.one_right, add_comm]
+
 /-- `centralGen f` is strictly positive in `CircularExtension f`. -/
 theorem one_lt_centralGen [hf : IsInhomCircularOrder f] : 1 < centralGen f :=
   one_lt_iff.mpr (Or.inl one_pos)
@@ -808,6 +844,7 @@ theorem centralGen_zpow_le_and_lt [hf : IsInhomCircularOrder f] (x : CircularExt
 theorem isCofinal_centralGen [hf : IsInhomCircularOrder f] : Group.IsCofinal (centralGen f) :=
   (Group.isCofinal_iff_exists_zpow_le_lt one_lt_centralGen).mpr fun x ↦
     ⟨x.z, centralGen_zpow_le_and_lt x⟩
+
 @[simp, grind =] theorem cofinalFloor_centralGen [hf : IsInhomCircularOrder f]
     (x : CircularExtension f) : Group.cofinalFloor (centralGen f) x = x.z :=
   (Group.cofinalFloor_eq_iff one_lt_centralGen isCofinal_centralGen).mpr
@@ -816,11 +853,14 @@ theorem isCofinal_centralGen [hf : IsInhomCircularOrder f] : Group.IsCofinal (ce
 /-- Canonical central inclusion `Multiplicative ℤ →* CircularExtension f`, sending `k ↦ (k, 1)`. -/
 def inl [hf : IsInhomCircularOrder f] : Multiplicative ℤ →* CircularExtension f where
   toFun k := ⟨k.toAdd, 1⟩; map_one' := rfl; map_mul' _ _ := by ext <;> simp [hf.one_left]
+
 @[simp, grind =] theorem inl_apply [hf : IsInhomCircularOrder f] (k : Multiplicative ℤ) :
     inl (f := f) k = ⟨k.toAdd, 1⟩ := rfl
+
 /-- `CircularExtension.inl` is injective. -/
 theorem inl_injective [hf : IsInhomCircularOrder f] : Function.Injective (inl (f := f)) :=
   fun _ _ h ↦ Multiplicative.toAdd.injective (congrArg CircularExtension.z h)
+
 /-- The range of `CircularExtension.inl` is `Subgroup.zpowers (centralGen f)`. -/
 theorem range_inl [hf : IsInhomCircularOrder f] :
     (inl (f := f)).range = Subgroup.zpowers (centralGen f) := by
@@ -830,16 +870,20 @@ theorem range_inl [hf : IsInhomCircularOrder f] :
 /-- Canonical quotient projection `CircularExtension f →* G`, sending `(k, g) ↦ g`. -/
 def proj [hf : IsInhomCircularOrder f] : CircularExtension f →* G where
   toFun x := x.g; map_one' := rfl; map_mul' _ _ := rfl
+
 @[simp, grind =] theorem proj_apply [hf : IsInhomCircularOrder f] (x : CircularExtension f) :
     proj x = x.g := rfl
+
 /-- `CircularExtension.proj` is surjective. -/
 theorem proj_surjective [hf : IsInhomCircularOrder f] : Function.Surjective (proj (f := f)) :=
   fun g ↦ ⟨⟨0, g⟩, rfl⟩
+
 /-- Exactness of `1 → ℤ → CircularExtension f → G → 1`: `ker proj = range inl`. -/
 theorem ker_proj [hf : IsInhomCircularOrder f] : (proj (f := f)).ker = (inl (f := f)).range := by
   ext x; simp only [MonoidHom.mem_ker, proj_apply, MonoidHom.mem_range]
   exact ⟨fun h ↦ ⟨Multiplicative.ofAdd x.z, CircularExtension.ext rfl h.symm⟩,
     fun ⟨_, hk⟩ ↦ hk ▸ rfl⟩
+
 /-- Kernel of `proj` equals `Subgroup.zpowers (centralGen f)`. -/
 theorem ker_proj_eq_zpowers [hf : IsInhomCircularOrder f] :
     (proj (f := f)).ker = Subgroup.zpowers (centralGen f) := ker_proj.trans range_inl
@@ -897,6 +941,7 @@ noncomputable def fundamentalRep (z : E) (q : E ⧸ Subgroup.zpowers z) : E :=
   if hcond : z ∈ Subgroup.center E ∧ 1 < z ∧ Group.IsCofinal z then
     Classical.choose (existsUnique_fundamentalRep hcond.1 hcond.2.1 hcond.2.2 q).exists
   else 1
+
 /-- Definitional unfolding of `Order.Circular.fundamentalRep`. -/
 theorem fundamentalRep_def (z : E) (q : E ⧸ Subgroup.zpowers z) :
     fundamentalRep z q =
@@ -917,14 +962,17 @@ private lemma fundamentalRep_spec {z : E} (hz : z ∈ Subgroup.center E) (hz1 : 
 @[simp, grind =] theorem mk_fundamentalRep {z : E} (hz : z ∈ Subgroup.center E) (hz1 : 1 < z)
     (hzc : Group.IsCofinal z) (q : E ⧸ Subgroup.zpowers z) :
     ((fundamentalRep z q : E) : E ⧸ Subgroup.zpowers z) = q := (fundamentalRep_spec hz hz1 hzc q).1
+
 /-- `1 ≤ fundamentalRep z q` for central positive cofinal `z`. -/
 theorem one_le_fundamentalRep {z : E} (hz : z ∈ Subgroup.center E) (hz1 : 1 < z)
     (hzc : Group.IsCofinal z) (q : E ⧸ Subgroup.zpowers z) : 1 ≤ fundamentalRep z q :=
   (fundamentalRep_spec hz hz1 hzc q).2.1
+
 /-- `fundamentalRep z q < z` for central positive cofinal `z`. -/
 theorem fundamentalRep_lt {z : E} (hz : z ∈ Subgroup.center E) (hz1 : 1 < z)
     (hzc : Group.IsCofinal z) (q : E ⧸ Subgroup.zpowers z) : fundamentalRep z q < z :=
   (fundamentalRep_spec hz hz1 hzc q).2.2
+
 /-- Characterization of `fundamentalRep z q = x`. -/
 theorem fundamentalRep_eq_iff {z : E} (hz : z ∈ Subgroup.center E) (hz1 : 1 < z)
     (hzc : Group.IsCofinal z) {q : E ⧸ Subgroup.zpowers z} {x : E} :
@@ -932,17 +980,20 @@ theorem fundamentalRep_eq_iff {z : E} (hz : z ∈ Subgroup.center E) (hz1 : 1 < 
   ⟨by rintro rfl; exact fundamentalRep_spec hz hz1 hzc q,
     fun hx ↦ (existsUnique_fundamentalRep hz hz1 hzc q).unique
       (fundamentalRep_spec hz hz1 hzc q) hx⟩
+
 @[simp, grind =] theorem cofinalFloor_fundamentalRep {z : E} (hz : z ∈ Subgroup.center E)
     (hz1 : 1 < z) (hzc : Group.IsCofinal z) (q : E ⧸ Subgroup.zpowers z) :
     Group.cofinalFloor z (fundamentalRep z q) = 0 :=
   (Group.cofinalFloor_eq_iff hz1 hzc).mpr
     ⟨by simpa using one_le_fundamentalRep hz hz1 hzc q,
       by simpa using fundamentalRep_lt hz hz1 hzc q⟩
+
 /-- Explicit formula for `fundamentalRep z (e : E ⧸ Subgroup.zpowers z)`. -/
 theorem fundamentalRep_mk {z : E} (hz : z ∈ Subgroup.center E) (hz1 : 1 < z)
     (hzc : Group.IsCofinal z) (e : E) :
     fundamentalRep z (e : E ⧸ Subgroup.zpowers z) = z ^ (-Group.cofinalFloor z e) * e :=
   (fundamentalRep_eq_iff hz hz1 hzc).mpr (fundamentalRep_candidate hz hz1 hzc e)
+
 @[simp, grind =] theorem fundamentalRep_one {z : E} (hz : z ∈ Subgroup.center E) (hz1 : 1 < z)
     (hzc : Group.IsCofinal z) [(Subgroup.zpowers z).Normal] :
     fundamentalRep z (1 : E ⧸ Subgroup.zpowers z) = 1 :=
@@ -952,6 +1003,7 @@ theorem fundamentalRep_mk {z : E} (hz : z ∈ Subgroup.center E) (hz1 : 1 < z)
 `E` and a central positive cofinal element `z`. -/
 noncomputable def quotientCircularOrder (z : E) (q₁ q₂ : E ⧸ Subgroup.zpowers z) : ℤ :=
   Group.cofinalFloor z (fundamentalRep z q₁ * fundamentalRep z q₂)
+
 /-- Definitional unfolding of `Order.Circular.quotientCircularOrder`. -/
 theorem quotientCircularOrder_def (z : E) (q₁ q₂ : E ⧸ Subgroup.zpowers z) :
     quotientCircularOrder z q₁ q₂ =
@@ -1055,10 +1107,12 @@ noncomputable def equivCircularExtensionQuotientMul {z : E} (hz : z ∈ Subgroup
     [(Subgroup.zpowers z).Normal] (e : E) :
     equivCircularExtensionQuotientMul hz hz1 hzc e =
       ⟨Group.cofinalFloor z e, (e : E ⧸ Subgroup.zpowers z)⟩ := rfl
+
 @[simp, grind =] theorem equivCircularExtensionQuotientMul_symm_apply {z : E}
     (hz : z ∈ Subgroup.center E) (hz1 : 1 < z) (hzc : Group.IsCofinal z)
     [(Subgroup.zpowers z).Normal] (x : CircularExtension (quotientCircularOrder z)) :
     (equivCircularExtensionQuotientMul hz hz1 hzc).symm x = z ^ x.z * fundamentalRep z x.g := rfl
+
 theorem equivCircularExtensionQuotientMul_self {z : E}
     (hz : z ∈ Subgroup.center E) (hz1 : 1 < z) (hzc : Group.IsCofinal z)
     [(Subgroup.zpowers z).Normal] :
@@ -1067,6 +1121,7 @@ theorem equivCircularExtensionQuotientMul_self {z : E}
   ext
   · exact Group.cofinalFloor_self hz1 hzc
   · exact (QuotientGroup.eq_one_iff z).mpr (Subgroup.mem_zpowers z)
+
 @[simp, grind =] theorem equivCircularExtensionQuotientMul_g {z : E}
     (hz : z ∈ Subgroup.center E) (hz1 : 1 < z) (hzc : Group.IsCofinal z)
     [(Subgroup.zpowers z).Normal] (e : E) :
@@ -1131,6 +1186,7 @@ noncomputable def CircularExtension.quotientEquiv :
 @[simp, grind =] theorem CircularExtension.quotientEquiv_mk (x : CircularExtension f) :
     CircularExtension.quotientEquiv (x : CircularExtension f ⧸
       Subgroup.zpowers (CircularExtension.centralGen f)) = x.g := rfl
+
 @[simp, grind =] theorem CircularExtension.quotientEquiv_symm_apply (g : G) :
     CircularExtension.quotientEquiv.symm g =
       ((⟨0, g⟩ : CircularExtension f) : CircularExtension f ⧸
@@ -1178,6 +1234,7 @@ namespace Order.Circular
 /-- The unique inhomogeneous circular ordering on `ℤˣ ≅ ℤ/2ℤ`, taking value `1` on `(-1, -1)` and
 `0` elsewhere. -/
 def unitsIntCircularOrder (a b : ℤˣ) : ℤ := if a = -1 ∧ b = -1 then 1 else 0
+
 /-- Definitional unfolding of `Order.Circular.unitsIntCircularOrder`. -/
 theorem unitsIntCircularOrder_def (a b : ℤˣ) :
     unitsIntCircularOrder a b = if a = -1 ∧ b = -1 then 1 else 0 := rfl
@@ -1200,6 +1257,7 @@ instance instIsInhomCircularOrderUnitsInt : IsInhomCircularOrder unitsIntCircula
 /-- Positive witness: `ℤˣ` is circularly orderable (even though `¬ Group.IsLeftOrderable ℤˣ`). -/
 theorem isCircularlyOrderable_units_int : IsCircularlyOrderable ℤˣ :=
   ⟨unitsIntCircularOrder, instIsInhomCircularOrderUnitsInt⟩
+
 /-- Negative witness: the constant zero function is not an inhomogeneous circular ordering on `ℤˣ`.
 -/
 theorem not_isInhomCircularOrder_zero_units_int :

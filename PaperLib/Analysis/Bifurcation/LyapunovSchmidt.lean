@@ -59,99 +59,127 @@ variable {𝕜 E Y : Type*} [NontriviallyNormedField 𝕜]
 /-- Continuous linear projection from $E$ onto $\ker L_0$ along `S.domCompl`. -/
 @[expose] noncomputable def projKer (S : LyapunovSchmidtSplitting L₀) : E →L[𝕜] L₀.ker :=
   L₀.ker.projectionOntoL S.domCompl S.isTopCompl_dom
+
 /-- Definitional unfolding of `LyapunovSchmidtSplitting.projKer`. -/
 theorem projKer_def (S : LyapunovSchmidtSplitting L₀) :
     S.projKer = L₀.ker.projectionOntoL S.domCompl S.isTopCompl_dom := rfl
+
 /-- Continuous linear projection from $E$ onto `S.domCompl` along $\ker L_0$. -/
 @[expose] noncomputable def projDomCompl (S : LyapunovSchmidtSplitting L₀) : E →L[𝕜] S.domCompl :=
   S.domCompl.projectionOntoL L₀.ker S.isTopCompl_dom.symm
+
 /-- Definitional unfolding of `LyapunovSchmidtSplitting.projDomCompl`. -/
 theorem projDomCompl_def (S : LyapunovSchmidtSplitting L₀) :
     S.projDomCompl = S.domCompl.projectionOntoL L₀.ker S.isTopCompl_dom.symm := rfl
+
 /-- Continuous linear projection from $Y$ onto `S.codomCompl` along $\mathrm{ran}\, L_0$. -/
 @[expose] noncomputable def projCoker (S : LyapunovSchmidtSplitting L₀) : Y →L[𝕜] S.codomCompl :=
   S.codomCompl.projectionOntoL L₀.range S.isTopCompl_codom
+
 /-- Definitional unfolding of `LyapunovSchmidtSplitting.projCoker`. -/
 theorem projCoker_def (S : LyapunovSchmidtSplitting L₀) :
     S.projCoker = S.codomCompl.projectionOntoL L₀.range S.isTopCompl_codom := rfl
+
 /-- Continuous linear projection from $Y$ onto $\mathrm{ran}\, L_0$ along `S.codomCompl`. -/
 @[expose] noncomputable def projRange (S : LyapunovSchmidtSplitting L₀) : Y →L[𝕜] L₀.range :=
   L₀.range.projectionOntoL S.codomCompl S.isTopCompl_codom.symm
+
 /-- Definitional unfolding of `LyapunovSchmidtSplitting.projRange`. -/
 theorem projRange_def (S : LyapunovSchmidtSplitting L₀) :
     S.projRange = L₀.range.projectionOntoL S.codomCompl S.isTopCompl_codom.symm := rfl
+
 /-- Continuous linear equivalence $\ker L_0 \times E_1 \simeq E$ sending $(u, w) \mapsto u + w$. -/
 @[expose] noncomputable def domEquiv (S : LyapunovSchmidtSplitting L₀) :
     (L₀.ker × S.domCompl) ≃L[𝕜] E := L₀.ker.prodEquivOfIsTopCompl S.domCompl S.isTopCompl_dom
+
 /-- Definitional unfolding of `LyapunovSchmidtSplitting.domEquiv`. -/
 theorem domEquiv_def (S : LyapunovSchmidtSplitting L₀) :
     S.domEquiv = Submodule.prodEquivOfIsTopCompl L₀.ker S.domCompl S.isTopCompl_dom := rfl
+
 /-- Continuous linear equivalence $Y_0 \times \mathrm{ran}\, L_0 \simeq Y$ via addition. -/
 @[expose] noncomputable def codomEquiv (S : LyapunovSchmidtSplitting L₀) :
     (S.codomCompl × L₀.range) ≃L[𝕜] Y :=
   S.codomCompl.prodEquivOfIsTopCompl L₀.range S.isTopCompl_codom
+
 /-- Definitional unfolding of `LyapunovSchmidtSplitting.codomEquiv`. -/
 theorem codomEquiv_def (S : LyapunovSchmidtSplitting L₀) :
     S.codomEquiv = Submodule.prodEquivOfIsTopCompl S.codomCompl L₀.range S.isTopCompl_codom := rfl
+
 /-- Pointwise evaluation of `S.domEquiv`: $(u, w) \mapsto u + w$. -/
 @[simp, grind =] theorem domEquiv_apply (S : LyapunovSchmidtSplitting L₀)
     (p : L₀.ker × S.domCompl) : S.domEquiv p = (p.1 : E) + (p.2 : E) := rfl
+
 /-- Inverse evaluation of `S.domEquiv`: $x \mapsto (P_{\ker} x, P_{E_1} x)$. -/
 @[simp, grind =] theorem domEquiv_symm_apply (S : LyapunovSchmidtSplitting L₀) (x : E) :
     S.domEquiv.symm x = (S.projKer x, S.projDomCompl x) :=
   Submodule.prodEquivOfIsTopCompl_symm_apply S.isTopCompl_dom x
+
 /-- Pointwise evaluation of `S.codomEquiv`: $(z, y) \mapsto z + y$. -/
 @[simp, grind =] theorem codomEquiv_apply (S : LyapunovSchmidtSplitting L₀)
     (p : S.codomCompl × L₀.range) : S.codomEquiv p = (p.1 : Y) + (p.2 : Y) := rfl
+
 /-- Inverse evaluation of `S.codomEquiv`: $y \mapsto (P_{Y_0} y, P_{\mathrm{ran}} y)$. -/
 @[simp, grind =] theorem codomEquiv_symm_apply (S : LyapunovSchmidtSplitting L₀) (y : Y) :
     S.codomEquiv.symm y = (S.projCoker y, S.projRange y) :=
   Submodule.prodEquivOfIsTopCompl_symm_apply S.isTopCompl_codom y
+
 /-- `S.projKer` fixes elements of $\ker L_0$. -/
 @[simp, grind =] theorem projKer_apply_ker (S : LyapunovSchmidtSplitting L₀) (u : L₀.ker) :
     S.projKer u = u := Submodule.projectionOntoL_apply_left S.isTopCompl_dom u
+
 /-- `S.projKer` annihilates `S.domCompl`. -/
 @[simp, grind =] theorem projKer_apply_domCompl (S : LyapunovSchmidtSplitting L₀)
     (w : S.domCompl) : S.projKer w = 0 := Submodule.projectionOntoL_apply_right S.isTopCompl_dom w
+
 /-- `S.projDomCompl` fixes elements of `S.domCompl`. -/
 @[simp, grind =] theorem projDomCompl_apply_domCompl (S : LyapunovSchmidtSplitting L₀)
     (w : S.domCompl) : S.projDomCompl w = w :=
   Submodule.projectionOntoL_apply_left S.isTopCompl_dom.symm w
+
 /-- `S.projDomCompl` annihilates $\ker L_0$. -/
 @[simp, grind =] theorem projDomCompl_apply_ker (S : LyapunovSchmidtSplitting L₀) (u : L₀.ker) :
     S.projDomCompl u = 0 := Submodule.projectionOntoL_apply_right S.isTopCompl_dom.symm u
+
 /-- `S.projCoker` fixes elements of `S.codomCompl`. -/
 @[simp, grind =] theorem projCoker_apply_codomCompl (S : LyapunovSchmidtSplitting L₀)
     (z : S.codomCompl) : S.projCoker z = z :=
   Submodule.projectionOntoL_apply_left S.isTopCompl_codom z
+
 /-- `S.projCoker y = 0` iff $y \in \mathrm{ran}\, L_0$. -/
 @[simp, grind =] theorem projCoker_apply_eq_zero_iff (S : LyapunovSchmidtSplitting L₀) {y : Y} :
     S.projCoker y = 0 ↔ y ∈ L₀.range :=
   Submodule.projectionOntoL_apply_eq_zero_iff S.isTopCompl_codom
+
 /-- `S.projRange y = 0` iff `y ∈ S.codomCompl`. -/
 @[simp, grind =] theorem projRange_apply_eq_zero_iff (S : LyapunovSchmidtSplitting L₀) {y : Y} :
     S.projRange y = 0 ↔ y ∈ S.codomCompl :=
   Submodule.projectionOntoL_apply_eq_zero_iff S.isTopCompl_codom.symm
+
 /-- `S.projCoker` annihilates every vector $L_0 x$ in the range of $L_0$. -/
 @[simp, grind =] theorem projCoker_comp_apply (S : LyapunovSchmidtSplitting L₀) (x : E) :
     S.projCoker (L₀ x) = 0 := S.projCoker_apply_eq_zero_iff.mpr ⟨x, rfl⟩
+
 /-- Operator composition `S.projCoker.comp L₀` vanishes identically. -/
 @[simp, grind =] theorem projCoker_comp (S : LyapunovSchmidtSplitting L₀) :
     S.projCoker.comp L₀ = 0 := ContinuousLinearMap.ext S.projCoker_comp_apply
+
 /-- On `S.domCompl`, `S.projRange (L₀ w)` equals `S.equivRange w`. -/
 @[simp, grind =] theorem projRange_apply_domCompl (S : LyapunovSchmidtSplitting L₀)
     (w : S.domCompl) : S.projRange (L₀ w) = S.equivRange w := Subtype.ext <|
   (congrArg Subtype.val (Submodule.projectionOntoL_apply_left
     S.isTopCompl_codom.symm ⟨L₀ w, w, rfl⟩)).trans
     (S.coe_equivRange w).symm
+
 /-- Direct-sum decomposition `S.projKer x + S.projDomCompl x = x` in $E$. -/
 @[simp, grind =] theorem projKer_add_projDomCompl (S : LyapunovSchmidtSplitting L₀) (x : E) :
     (S.projKer x : E) + (S.projDomCompl x : E) = x :=
   Submodule.projectionL_add_projectionL_eq_self S.isTopCompl_dom x
+
 /-- Direct-sum decomposition `S.projCoker y + S.projRange y = y` in $Y$. -/
 @[simp, grind =] theorem projCoker_add_projRange (S : LyapunovSchmidtSplitting L₀) (y : Y) :
     (S.projCoker y : Y) + (S.projRange y : Y) = y :=
   Submodule.projectionL_add_projectionL_eq_self S.isTopCompl_codom y
+
 /-- For any Lyapunov–Schmidt splitting of $L_0$, `y = 0 ↔ S.projCoker y = 0 ∧ S.projRange y = 0`. -/
 theorem eq_zero_iff (S : LyapunovSchmidtSplitting L₀) {y : Y} :
     y = 0 ↔ S.projCoker y = 0 ∧ S.projRange y = 0 :=
@@ -193,9 +221,11 @@ noncomputable def ofClosedIsCompl : LyapunovSchmidtSplitting L₀ :=
           exact ⟨X₁.projectionOntoL L₀.ker htop_dom.symm x,
             Subtype.ext (ContinuousLinearMap.apply_projectionL_ker L₀ htop_dom.symm x)⟩),
     fun _ ↦ rfl⟩
+
 /-- The domain complement of `ofClosedIsCompl` is $X_1$. -/
 @[simp, grind =] theorem domCompl_ofClosedIsCompl :
     (ofClosedIsCompl L₀ X₁ Y₀ hX₁ hY₀ hrange hdom hcodom).domCompl = X₁ := by simp [ofClosedIsCompl]
+
 /-- The codomain complement of `ofClosedIsCompl` is $Y_0$. -/
 @[simp, grind =] theorem codomCompl_ofClosedIsCompl :
     (ofClosedIsCompl L₀ X₁ Y₀ hX₁ hY₀ hrange hdom hcodom).codomCompl = Y₀ := by
@@ -222,6 +252,7 @@ theorem exists_of_isFredholm {L₀ : E →L[𝕜] Y} (hF : L₀.IsFredholm) :
   have hrank := e.symm.toLinearEquiv.finrank_eq
   exact ⟨S, hF.finite_ker, Module.Finite.equiv e.toLinearEquiv, hrank,
     by rw [L₀.index_eq_finrank_sub, hrank]⟩
+
 /-- Every Fredholm operator over a complete nontrivially normed field admits a splitting. -/
 theorem nonempty_of_isFredholm {L₀ : E →L[𝕜] Y} (hF : L₀.IsFredholm) :
     Nonempty (LyapunovSchmidtSplitting L₀) := ⟨(exists_of_isFredholm hF).choose⟩
@@ -245,13 +276,16 @@ noncomputable def ofRankOne : LyapunovSchmidtSplitting L₀ :=
     rw [hrange]; exact hY ▸ ψY.isTopCompl_range_ker_of_leftInverse ℓ₀ (fun c ↦ by simp [ψY, hℓ₀])
   ofClosedIsCompl L₀ φ₀.ker (Submodule.span 𝕜 {y₀}) (ContinuousLinearMap.isClosed_ker φ₀)
     hcodom.isClosed (hrange ▸ ContinuousLinearMap.isClosed_ker ℓ₀) hdom.isCompl hcodom.isCompl
+
 /-- The domain complement of `ofRankOne` is $\ker \varphi_0$. -/
 @[simp, grind =] theorem domCompl_ofRankOne :
     (ofRankOne L₀ v₀ φ₀ hφ₀ hker y₀ ℓ₀ hℓ₀ hrange).domCompl = φ₀.ker := by simp [ofRankOne]
+
 /-- The codomain complement of `ofRankOne` is $\mathrm{span}_{\mathbb{K}}\{y_0\}$. -/
 @[simp, grind =] theorem codomCompl_ofRankOne :
     (ofRankOne L₀ v₀ φ₀ hφ₀ hker y₀ ℓ₀ hℓ₀ hrange).codomCompl = Submodule.span 𝕜 {y₀} := by
   simp [ofRankOne]
+
 /-- The cokernel projection of `ofRankOne` sends $y \in Y$ to $\ell_0(y) \cdot y_0$. -/
 @[simp, grind =] theorem coe_projCoker_ofRankOne (y : Y) :
     ((ofRankOne L₀ v₀ φ₀ hφ₀ hker y₀ ℓ₀ hℓ₀ hrange).projCoker y : Y) = ℓ₀ y • y₀ := by
@@ -264,6 +298,7 @@ noncomputable def ofRankOne : LyapunovSchmidtSplitting L₀ :=
   conv_lhs => rw [← add_sub_cancel (ℓ₀ y • y₀) y]
   rw [map_add, Submodule.coe_add, h1, S.projCoker_apply_eq_zero_iff.mpr hy_sub,
     Submodule.coe_zero, add_zero]
+
 /-- The cokernel projection of `ofRankOne` vanishes at $y$ iff $\ell_0(y) = 0$. -/
 @[simp high, grind =] theorem projCoker_ofRankOne_eq_zero_iff (y : Y) :
     (ofRankOne L₀ v₀ φ₀ hφ₀ hker y₀ ℓ₀ hℓ₀ hrange).projCoker y = 0 ↔ ℓ₀ y = 0 := by
@@ -284,20 +319,27 @@ private noncomputable def lsCoordLin :
     (((spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker.subtypeL.comp
         ((ContinuousLinearMap.snd 𝕜 Λ _).comp (ContinuousLinearMap.fst 𝕜 _ _))) +
       S.domCompl.subtypeL.comp (ContinuousLinearMap.snd 𝕜 _ _))
+
 private def lsCoord (q : (Λ × (spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker) × S.domCompl) : Λ × E :=
   (q.1.1, x₀ + (q.1.2 : E) + (q.2 : E))
+
 private lemma lsCoord_eq : lsCoord S = fun q ↦ ((0 : Λ), x₀) + lsCoordLin S q := by
   ext q <;> simp [lsCoord, lsCoordLin, add_assoc]
+
 private lemma contDiff_lsCoord (n : WithTop ℕ∞) : ContDiff 𝕜 n (lsCoord S) :=
   lsCoord_eq S ▸ contDiff_const.add (lsCoordLin S).contDiff
+
 private lemma continuous_lsCoord : Continuous (lsCoord S) := (contDiff_lsCoord S 0).continuous
+
 private lemma hasFDerivAt_lsCoord (q : (Λ × (spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker) × S.domCompl) :
     HasFDerivAt (lsCoord S) (lsCoordLin S) q :=
   lsCoord_eq S ▸ (lsCoordLin S).hasFDerivAt.const_add ((0 : Λ), x₀)
+
 /-- Auxiliary range-projected map inverted by `complementMap`. -/
 @[expose] noncomputable def rangeEquationMap
     (q : (Λ × (spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker) × S.domCompl) : S.domCompl :=
   S.equivRange.symm (S.projRange (F (q.1.1, x₀ + (q.1.2 : E) + (q.2 : E))))
+
 /-- Definitional unfolding of `LyapunovSchmidtSplitting.rangeEquationMap`. -/
 theorem rangeEquationMap_def (q : (Λ × (spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker) × S.domCompl) :
     S.rangeEquationMap q =
@@ -316,6 +358,7 @@ private lemma hasFDerivAt_rangeEquationMap_base
     exact ((hf.contDiffAt (hΩ.mem_nhds hmem)).differentiableAt hn).hasFDerivAt
   exact S.equivRange.symm.hasFDerivAt.comp _
     (S.projRange.hasFDerivAt.comp _ (hfAt.comp _ (hasFDerivAt_lsCoord S ((μ₀, 0), 0))))
+
 private lemma fderiv_rangeEquationMap_comp_inr
     (hΩ : IsOpen Ω) (hmem : (μ₀, x₀) ∈ Ω) (hf : ContDiffOn 𝕜 n F Ω) (hn : n ≠ 0) :
     fderiv 𝕜 (rangeEquationMap S) ((μ₀, 0), 0) ∘L ContinuousLinearMap.inr 𝕜 _ S.domCompl =
@@ -327,16 +370,19 @@ private lemma fderiv_rangeEquationMap_comp_inr
     ContinuousLinearMap.id_apply, show lsCoordLin S (0, w) = (0, (w : E)) by simp [lsCoordLin]]
   exact congrArg Subtype.val
     ((congrArg S.equivRange.symm hpr).trans (S.equivRange.symm_apply_apply w))
+
 /-- Partial-derivative invertibility of `rangeEquationMap` at `((\mu_0, 0), 0)`. -/
 theorem isInvertible_fderiv_rangeEquationMap_comp_inr
     (hΩ : IsOpen Ω) (hmem : (μ₀, x₀) ∈ Ω) (hf : ContDiffOn 𝕜 n F Ω) (hn : n ≠ 0) :
     (fderiv 𝕜 (rangeEquationMap S) ((μ₀, 0), 0) ∘L
       ContinuousLinearMap.inr 𝕜 _ S.domCompl).IsInvertible :=
   fderiv_rangeEquationMap_comp_inr S hΩ hmem hf hn ▸ ⟨.refl 𝕜 S.domCompl, rfl⟩
+
 private lemma contDiffOn_rangeEquationMap (hf : ContDiffOn 𝕜 n F Ω) :
     ContDiffOn 𝕜 n (rangeEquationMap S) (lsCoord S ⁻¹' Ω) :=
   S.equivRange.symm.contDiff.comp_contDiffOn (S.projRange.contDiff.comp_contDiffOn
     (hf.comp (contDiff_lsCoord S n).contDiffOn fun _ hq ↦ hq))
+
 /-- $C^n$ regularity of `rangeEquationMap` at `((\mu_0, 0), 0)`. -/
 theorem contDiffAt_rangeEquationMap_base
     (hΩ : IsOpen Ω) (hmem : (μ₀, x₀) ∈ Ω) (hf : ContDiffOn 𝕜 n F Ω) :
@@ -354,6 +400,7 @@ private lemma fderiv_apply_inl_eq_zero_of_trivial {F : Λ × E → Y} {Ω : Set 
   have hd0 : HasFDerivAt (fun μ : Λ ↦ F (μ, 0)) (0 : Λ →L[𝕜] Y) μ₀ :=
     (hasFDerivAt_const (0 : Y) μ₀).congr_of_eventuallyEq htriv
   simpa using DFunLike.congr_fun (hd1.unique hd0) δμ
+
 private lemma fderiv_projCoker_comp_eq_zero_of_trivial {F : Λ × E → Y} {Ω : Set (Λ × E)} {μ₀ : Λ}
     {n : WithTop ℕ∞} (S : LyapunovSchmidtSplitting (spatialFDeriv (𝕜 := 𝕜) F 0 μ₀))
     (hΩ : IsOpen Ω) (hmem : (μ₀, 0) ∈ Ω) (hf : ContDiffOn 𝕜 n F Ω) (hn : n ≠ 0)
@@ -376,6 +423,7 @@ private lemma fderiv_fderiv_linear_comp_apply (L : G →L[𝕜] H) {g : U → G}
   have hL2 : fderiv 𝕜 (fderiv 𝕜 L) (g b) = 0 := by
     rw [show fderiv 𝕜 L = fun _ ↦ L from funext fun _ ↦ L.fderiv, fderiv_const_apply]
   simp [hL2, L.fderiv]
+
 private lemma fderiv_fderiv_eq_zero_of_eventuallyEq_zero {g : U → G} {b : U} (hev : g =ᶠ[𝓝 b] 0)
     (v w : U) : fderiv 𝕜 (fderiv 𝕜 g) b v w = 0 := by
   have hd1 : fderiv 𝕜 g =ᶠ[𝓝 b] fun _ ↦ (0 : U →L[𝕜] G) := by
@@ -384,6 +432,7 @@ private lemma fderiv_fderiv_eq_zero_of_eventuallyEq_zero {g : U → G} {b : U} (
     have hx_ev : g =ᶠ[𝓝 x] 0 := Filter.eventually_of_mem (hW_open.mem_nhds hx) hW_sub
     exact hx_ev.fderiv_eq.trans (fderiv_const_apply 0)
   rw [hd1.fderiv_eq, fderiv_const_apply]; simp
+
 private lemma fderiv_fderiv_inl_inl_eq_zero_of_eventually_zero
     {g : U × G → H} {b : U} (hg : ContDiffAt 𝕜 2 g (b, 0)) (hev : ∀ᶠ u in 𝓝 b, g (u, 0) = 0)
     (v w : U) : fderiv 𝕜 (fderiv 𝕜 g) (b, 0) (v, 0) (w, 0) = 0 := by
@@ -407,30 +456,37 @@ variable {F : Λ × E → Y} {Ω : Set (Λ × E)} {μ₀ : Λ} {x₀ : E} {n : W
 @[expose] noncomputable def complementMap : Λ × (spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker → S.domCompl :=
   (S.contDiffAt_rangeEquationMap_base hΩ hmem hf).implicitFunction hn
     (S.isInvertible_fderiv_rangeEquationMap_comp_inr hΩ hmem hf hn)
+
 /-- Definitional unfolding of `LyapunovSchmidtSplitting.complementMap`. -/
 theorem complementMap_def : S.complementMap hΩ hmem hf hn =
     (S.contDiffAt_rangeEquationMap_base hΩ hmem hf).implicitFunction hn
       (S.isInvertible_fderiv_rangeEquationMap_comp_inr hΩ hmem hf hn) := rfl
+
 /-- Reduced bifurcation map $\Phi(\mu, u) = P_{Y_0} F(\mu, x_0 + u + \psi(\mu, u))$. -/
 @[expose] noncomputable def reducedMap
     (p : Λ × (spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker) : S.codomCompl :=
   S.projCoker (F (p.1, x₀ + (p.2 : E) + (S.complementMap hΩ hmem hf hn p : E)))
+
 /-- Definitional unfolding of `LyapunovSchmidtSplitting.reducedMap`. -/
 theorem reducedMap_def (p : Λ × (spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker) :
     S.reducedMap hΩ hmem hf hn p =
       S.projCoker (F (p.1, x₀ + (p.2 : E) + (S.complementMap hΩ hmem hf hn p : E))) := rfl
+
 /-- At the base point $(\mu_0, 0)$, the complementary map evaluates to $0$. -/
 @[simp, grind =] theorem complementMap_base : S.complementMap hΩ hmem hf hn (μ₀, 0) = 0 :=
   (contDiffAt_rangeEquationMap_base S hΩ hmem hf).implicitFunction_apply_self hn
     (isInvertible_fderiv_rangeEquationMap_comp_inr S hΩ hmem hf hn)
+
 /-- At $(\mu_0, x_0)$ with $F(\mu_0, x_0) = 0$, the reduced map evaluates to $0$ at $(\mu_0, 0)$. -/
 @[simp, grind =] theorem reducedMap_base (hF₀ : F (μ₀, x₀) = 0) :
     S.reducedMap hΩ hmem hf hn (μ₀, 0) = 0 := by simp [reducedMap, hF₀]
+
 /-- Pointwise $C^n$ regularity of `complementMap` at $(\mu_0, 0)$. -/
 theorem contDiffAt_complementMap_base :
     ContDiffAt 𝕜 n (S.complementMap hΩ hmem hf hn) (μ₀, 0) :=
   (contDiffAt_rangeEquationMap_base S hΩ hmem hf).contDiffAt_implicitFunction hn
     (isInvertible_fderiv_rangeEquationMap_comp_inr S hΩ hmem hf hn)
+
 /-- Pointwise $C^n$ regularity of `reducedMap` at $(\mu_0, 0)$. -/
 theorem contDiffAt_reducedMap_base : ContDiffAt 𝕜 n (S.reducedMap hΩ hmem hf hn) (μ₀, 0) := by
   have hg := (contDiff_lsCoord S n).contDiffAt.comp (μ₀, 0)
@@ -438,6 +494,7 @@ theorem contDiffAt_reducedMap_base : ContDiffAt 𝕜 n (S.reducedMap hΩ hmem hf
   have hfAt : ContDiffAt 𝕜 n F (lsCoord S ((μ₀, 0), S.complementMap hΩ hmem hf hn (μ₀, 0))) := by
     simpa [lsCoord] using hf.contDiffAt (hΩ.mem_nhds hmem)
   exact S.projCoker.contDiff.contDiffAt.comp (μ₀, 0) (hfAt.comp (μ₀, 0) hg)
+
 /-- **Lyapunov–Schmidt reduction on open neighborhoods**: open $U \ni (\mu_0, 0)$ and $V \ni 0$ on
 which $\psi, \Phi$ are $C^n$ and $F(\mu, x_0 + u + w) = 0 \iff w = \psi(\mu, u) \land \Phi = 0$. -/
 theorem exists_isOpen_contDiffOn_complementMap_reducedMap (hF₀ : F (μ₀, x₀) = 0) :
@@ -484,6 +541,7 @@ theorem exists_isOpen_contDiffOn_complementMap_reducedMap (hF₀ : F (μ₀, x�
   refine ⟨hiff_range, ?_⟩; rw [S.eq_zero_iff, and_comm, hiff_range]
   exact ⟨fun ⟨hw_eq, hc⟩ ↦ ⟨hw_eq, by subst hw_eq; exact hc⟩,
     fun ⟨hw_eq, hΦ⟩ ↦ ⟨hw_eq, by subst hw_eq; exact hΦ⟩⟩
+
 /-- **Local zero-set homeomorphism**: open $U' \ni (\mu_0, 0)$, $V' \ni 0$, and $W \subseteq \Omega$
 with $\{p \in U' \mid \Phi(p) = 0\} \simeq_t \{q \in W \mid F(q) = 0\}$ via $x_0 + u + \psi(p)$. -/
 theorem exists_zeroSetHomeomorph_complementMap_reducedMap (hF₀ : F (μ₀, x₀) = 0) :
@@ -553,6 +611,7 @@ theorem exists_zeroSetHomeomorph_complementMap_reducedMap (hF₀ : F (μ₀, x�
         (hg_cont.comp_continuous continuous_subtype_val fun p ↦ p.2.1) _
       continuous_invFun := (hc1.comp continuous_subtype_val).subtype_mk _ },
     fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Near $(\mu_0, x_0)$, $F(q) = 0 \iff Q_{X_1}(q_2 - x_0) = \psi \land \Phi = 0$. -/
 theorem eventually_eq_zero_iff_reducedMap (hF₀ : F (μ₀, x₀) = 0) :
     ∀ᶠ q : Λ × E in 𝓝 (μ₀, x₀), F q = 0 ↔
@@ -569,7 +628,9 @@ theorem eventually_eq_zero_iff_reducedMap (hF₀ : F (μ₀, x₀) = 0) :
   have hx_eq : x₀ + (S.projKer (x - x₀) : E) + (S.projDomCompl (x - x₀) : E) = x := by
     rw [add_assoc, S.projKer_add_projDomCompl (x - x₀), add_sub_cancel]
   simpa only [hx_eq] using (hUV (μ, S.projKer (x - x₀)) hpU (S.projDomCompl (x - x₀)) hwV).2
+
 /-! ### 3. First- and Second-Order Jets of the Reduced Map -/
+
 private lemma fderiv_complementMap_base_apply (dp : Λ × (spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker) :
     fderiv 𝕜 (S.complementMap hΩ hmem hf hn) (μ₀, 0) dp =
       -S.equivRange.symm (S.projRange (fderiv 𝕜 F (μ₀, x₀) (dp.1, (dp.2 : E)))) := by
@@ -584,16 +645,20 @@ private lemma fderiv_complementMap_base_apply (dp : Λ × (spatialFDeriv (𝕜 :
     change ((ContinuousLinearEquiv.refl 𝕜 S.domCompl : S.domCompl →L[𝕜] S.domCompl)).inverse = _
     rw [ContinuousLinearMap.inverse_equiv]; rfl
   simp [hid, show lsCoordLin S (dp, 0) = (dp.1, (dp.2 : E)) by simp [lsCoordLin]]
+
 private noncomputable def lsLift (p : Λ × (spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker) : Λ × E :=
   lsCoord S (p, S.complementMap hΩ hmem hf hn p)
+
 private lemma contDiffAt_lsLift_base : ContDiffAt 𝕜 n (lsLift S hΩ hmem hf hn) (μ₀, 0) :=
   (contDiff_lsCoord S n).contDiffAt.comp (μ₀, 0)
     (contDiffAt_id.prodMk (S.contDiffAt_complementMap_base hΩ hmem hf hn))
+
 private lemma hasFDerivAt_lsLift_base : HasFDerivAt (lsLift S hΩ hmem hf hn)
     ((lsCoordLin S).comp ((ContinuousLinearMap.id 𝕜 _).prod
       (fderiv 𝕜 (S.complementMap hΩ hmem hf hn) (μ₀, 0)))) (μ₀, 0) :=
   (hasFDerivAt_lsCoord S _).comp (μ₀, 0) ((hasFDerivAt_id (μ₀, 0)).prodMk
     ((S.contDiffAt_complementMap_base hΩ hmem hf hn).differentiableAt hn).hasFDerivAt)
+
 private lemma fderiv_reducedMap_base_apply (dp : Λ × (spatialFDeriv (𝕜 := 𝕜) F x₀ μ₀).ker) :
     fderiv 𝕜 (S.reducedMap hΩ hmem hf hn) (μ₀, 0) dp =
       S.projCoker (fderiv 𝕜 F (μ₀, x₀) (dp.1, 0)) := by
@@ -629,11 +694,13 @@ theorem eventually_complementMap_zero_of_trivial (htriv : ∀ᶠ μ in 𝓝 μ�
   filter_upwards [htriv, (continuous_id.prodMk continuous_const).continuousAt.preimage_mem_nhds
     (hU_open.mem_nhds hμU)] with μ hFμ hμ_in
     using ((hUV (μ, 0) hμ_in 0 h0V).1.mp (by simp [hFμ])).symm
+
 /-- If $F(\mu, 0) = 0$ near $\mu_0$, then $\Phi(\mu, 0) = 0$ eventually near $\mu_0$. -/
 theorem eventually_reducedMap_zero_of_trivial (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0) :
     ∀ᶠ μ in 𝓝 μ₀, S.reducedMap hΩ hmem hf hn (μ, 0) = 0 := by
   filter_upwards [htriv, S.eventually_complementMap_zero_of_trivial hΩ hmem hf hn htriv]
     with μ hFμ hψ using by simp [reducedMap, hψ, hFμ]
+
 /-- **Bifurcation closure equivalence**: when $F(\mu, 0) = 0$ near $\mu_0$, $(\mu_0, 0)$ lies in
 the closure of nontrivial zeros of $F$ iff $(\mu_0, 0)$ lies in that of $\Phi$. -/
 theorem mem_closure_nontrivial_iff_reducedMap (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0) :
@@ -672,6 +739,7 @@ theorem mem_closure_nontrivial_iff_reducedMap (htriv : ∀ᶠ μ in 𝓝 μ₀, 
     refine ⟨q.1, (he ⟨p, hpU', hΦ⟩) ▸ hgpQ, q.2.2, fun hq2 ↦ hp2 ?_⟩
     simpa [hq2] using congrArg Prod.snd
       ((congrArg Subtype.val (e.symm_apply_apply ⟨p, hpU', hΦ⟩)).symm.trans (he_symm q))
+
 /-- **Bifurcation equivalence**: when $F(\mu, 0) = 0$ near $\mu_0$, $\mu_0$ is a bifurcation point
 of $F$ from the trivial branch iff $\mu_0$ is a bifurcation point of $\Phi$. -/
 theorem isBifurcationPoint_iff_reducedMap (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0) :
@@ -692,21 +760,25 @@ variable {F : Λ × E → Y} {Ω : Set (Λ × E)} {μ₀ : Λ} {n : WithTop ℕ�
   have hu : fderiv 𝕜 F (μ₀, 0) (0, (u : E)) = 0 := by
     rw [← spatialFDeriv_apply (𝕜 := 𝕜) F 0 μ₀ (u : E)]; exact LinearMap.mem_ker.mp u.2
   simp [hu]
+
 /-- The partial Fréchet derivative of $\Phi$ at $(\mu_0, 0)$ in any kernel direction vanishes. -/
 @[simp] theorem fderiv_reducedMap_apply_inr (u : (spatialFDeriv (𝕜 := 𝕜) F 0 μ₀).ker) :
     fderiv 𝕜 (S.reducedMap hΩ hmem hf (one_pos.trans_le hn).ne') (μ₀, 0) (0, u) = 0 := by
   rw [fderiv_reducedMap_base_apply S hΩ hmem hf (one_pos.trans_le hn).ne' (0, u),
     show ((0 : Λ), (0 : E)) = 0 from rfl, map_zero, map_zero]
+
 /-- Partial derivative of $\psi$ at $(\mu_0, 0)$ in parameter direction $(\delta\mu, 0)$. -/
 theorem fderiv_complementMap_apply_inl (δμ : Λ) :
     fderiv 𝕜 (S.complementMap hΩ hmem hf (one_pos.trans_le hn).ne') (μ₀, 0) (δμ, 0) =
       -S.equivRange.symm (S.projRange (fderiv 𝕜 F (μ₀, 0) (δμ, 0))) := by
   simpa using fderiv_complementMap_base_apply S hΩ hmem hf (one_pos.trans_le hn).ne' (δμ, 0)
+
 /-- Partial derivative of $\Phi$ at $(\mu_0, 0)$ in parameter direction $(\delta\mu, 0)$. -/
 theorem fderiv_reducedMap_apply_inl (δμ : Λ) :
     fderiv 𝕜 (S.reducedMap hΩ hmem hf (one_pos.trans_le hn).ne') (μ₀, 0) (δμ, 0) =
       S.projCoker (fderiv 𝕜 F (μ₀, 0) (δμ, 0)) :=
   fderiv_reducedMap_base_apply S hΩ hmem hf (one_pos.trans_le hn).ne' (δμ, 0)
+
 /-- Along a trivial branch $F(\mu, 0) = 0$ near $\mu_0$, `fderiv 𝕜 ψ (μ₀, 0) = 0`. -/
 theorem fderiv_complementMap_zero (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0) :
     fderiv 𝕜 (S.complementMap hΩ hmem hf (one_pos.trans_le hn).ne') (μ₀, 0) = 0 :=
@@ -715,6 +787,7 @@ theorem fderiv_complementMap_zero (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 
       S.fderiv_complementMap_apply_inl hΩ hmem hf hn p.1,
       S.fderiv_complementMap_apply_inr hΩ hmem hf hn p.2,
       fderiv_apply_inl_eq_zero_of_trivial hΩ hmem hf (one_pos.trans_le hn).ne' htriv p.1]; simp
+
 /-- Along a trivial branch $F(\mu, 0) = 0$ near $\mu_0$, `fderiv 𝕜 Φ (μ₀, 0) = 0`. -/
 theorem fderiv_reducedMap_zero (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0) :
     fderiv 𝕜 (S.reducedMap hΩ hmem hf (one_pos.trans_le hn).ne') (μ₀, 0) = 0 :=
@@ -723,6 +796,7 @@ theorem fderiv_reducedMap_zero (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0) 
       S.fderiv_reducedMap_apply_inl hΩ hmem hf hn p.1,
       S.fderiv_reducedMap_apply_inr hΩ hmem hf hn p.2,
       fderiv_apply_inl_eq_zero_of_trivial hΩ hmem hf (one_pos.trans_le hn).ne' htriv p.1]; simp
+
 private lemma fderiv_lsLift_base_apply_of_trivial (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0)
     (dp : Λ × (spatialFDeriv (𝕜 := 𝕜) F 0 μ₀).ker) :
     fderiv 𝕜 (lsLift S hΩ hmem hf (one_pos.trans_le hn).ne') (μ₀, 0) dp = (dp.1, (dp.2 : E)) := by
@@ -748,6 +822,7 @@ private lemma fderiv_fderiv_lsLift_base_apply
       (one_le_two.trans hn)).eventually (by simp)] with p hp using hp.differentiableAt one_ne_zero
   rw [← TauCeti.fderiv_fderiv_sub_clm hdiff L₁, hsub, fderiv_fderiv_linear_comp_apply L₂
     ((S.contDiffAt_complementMap_base hΩ hmem hf hn0).of_le hn) dp₁ dp₂]; simp [L₂]
+
 /-- **Pure parameter second derivative of the complementary map** along $F(\mu, 0) = 0$. -/
 theorem fderiv_fderiv_complementMap_inl_inl (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0) (δμ₁ δμ₂ : Λ) :
     fderiv 𝕜 (fderiv 𝕜 (S.complementMap hΩ hmem hf (two_pos.trans_le hn).ne'))
@@ -755,6 +830,7 @@ theorem fderiv_fderiv_complementMap_inl_inl (htriv : ∀ᶠ μ in 𝓝 μ₀, F 
   fderiv_fderiv_inl_inl_eq_zero_of_eventually_zero
     ((S.contDiffAt_complementMap_base hΩ hmem hf (two_pos.trans_le hn).ne').of_le hn)
     (S.eventually_complementMap_zero_of_trivial hΩ hmem hf (two_pos.trans_le hn).ne' htriv) δμ₁ δμ₂
+
 /-- **Pure parameter second derivative of the reduced map** along $F(\mu, 0) = 0$. -/
 theorem fderiv_fderiv_reducedMap_inl_inl (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0) (δμ₁ δμ₂ : Λ) :
     fderiv 𝕜 (fderiv 𝕜 (S.reducedMap hΩ hmem hf (two_pos.trans_le hn).ne'))
@@ -762,6 +838,7 @@ theorem fderiv_fderiv_reducedMap_inl_inl (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ
   fderiv_fderiv_inl_inl_eq_zero_of_eventually_zero
     ((S.contDiffAt_reducedMap_base hΩ hmem hf (two_pos.trans_le hn).ne').of_le hn)
     (S.eventually_reducedMap_zero_of_trivial hΩ hmem hf (two_pos.trans_le hn).ne' htriv) δμ₁ δμ₂
+
 /-- **Full second-order jet of the reduced map** along $F(\mu, 0) = 0$ ($2 \le n$). -/
 theorem fderiv_fderiv_reducedMap_apply_of_trivial (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0)
     (dp₁ dp₂ : Λ × (spatialFDeriv (𝕜 := 𝕜) F 0 μ₀).ker) :
@@ -781,6 +858,7 @@ theorem fderiv_fderiv_reducedMap_apply_of_trivial (htriv : ∀ᶠ μ in 𝓝 μ�
     fderiv_lsLift_base_apply_of_trivial S hΩ hmem hf hn1 htriv dp₁,
     fderiv_lsLift_base_apply_of_trivial S hΩ hmem hf hn1 htriv dp₂,
     fderiv_fderiv_linear_comp_apply S.projCoker hf2]
+
 /-- **Mixed parameter–kernel second derivative of the reduced map** along $F(\mu, 0) = 0$. -/
 theorem fderiv_fderiv_reducedMap_inl_inr (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0)
     (δμ : Λ) (u : (spatialFDeriv (𝕜 := 𝕜) F 0 μ₀).ker) :
@@ -788,6 +866,7 @@ theorem fderiv_fderiv_reducedMap_inl_inr (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ
         (μ₀, 0) (δμ, 0) (0, u) =
       S.projCoker (fderiv 𝕜 (fderiv 𝕜 F) (μ₀, 0) (δμ, 0) (0, (u : E))) := by
   simpa using S.fderiv_fderiv_reducedMap_apply_of_trivial hΩ hmem hf hn htriv (δμ, 0) (0, u)
+
 /-- **Pure quadratic kernel derivative of the reduced map** along $F(\mu, 0) = 0$. -/
 theorem fderiv_fderiv_reducedMap_inr_inr (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0)
     (u₁ u₂ : (spatialFDeriv (𝕜 := 𝕜) F 0 μ₀).ker) :
@@ -795,6 +874,7 @@ theorem fderiv_fderiv_reducedMap_inr_inr (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ
         (μ₀, 0) (0, u₁) (0, u₂) =
       S.projCoker (fderiv 𝕜 (fderiv 𝕜 F) (μ₀, 0) (0, (u₁ : E)) (0, (u₂ : E))) :=
   S.fderiv_fderiv_reducedMap_apply_of_trivial hΩ hmem hf hn htriv (0, u₁) (0, u₂)
+
 /-- **Pure quadratic kernel derivative of the complementary map** along $F(\mu, 0) = 0$. -/
 theorem fderiv_fderiv_complementMap_inr_inr (htriv : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0)
     (u₁ u₂ : (spatialFDeriv (𝕜 := 𝕜) F 0 μ₀).ker) :
@@ -855,6 +935,7 @@ private lemma spatialFDeriv_fin2_eq_of_curves
   fin_cases i
   · exact ((EuclideanSpace.proj (0 : Fin 2)).hasFDerivAt.comp_hasDerivAt 0 hd).unique (h0 x)
   · exact ((EuclideanSpace.proj (1 : Fin 2)).hasFDerivAt.comp_hasDerivAt 0 hd).unique (h1 x)
+
 /-- Coupled smooth operator $(\mu, x) \mapsto (\mu x_0 + x_0 x_1) e_0 + (x_1 - x_0^2) e_1$. -/
 @[expose] noncomputable def coupledQuadraticMap
     (q : ℝ × EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
@@ -863,6 +944,7 @@ private lemma spatialFDeriv_fin2_eq_of_curves
     EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
   (EuclideanSpace.proj (1 : Fin 2) q.2 - (EuclideanSpace.proj (0 : Fin 2) q.2) ^ 2) •
     EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
+
 /-- Definitional unfolding of `Bifurcation.coupledQuadraticMap`. -/
 theorem coupledQuadraticMap_def (q : ℝ × EuclideanSpace ℝ (Fin 2)) :
     coupledQuadraticMap q =
@@ -871,12 +953,15 @@ theorem coupledQuadraticMap_def (q : ℝ × EuclideanSpace ℝ (Fin 2)) :
         EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
       (EuclideanSpace.proj (1 : Fin 2) q.2 - (EuclideanSpace.proj (0 : Fin 2) q.2) ^ 2) •
         EuclideanSpace.single (1 : Fin 2) (1 : ℝ) := rfl
+
 /-- `coupledQuadraticMap` vanishes along the trivial branch $x = 0$. -/
 @[simp, grind =] theorem coupledQuadraticMap_zero (μ : ℝ) : coupledQuadraticMap (μ, 0) = 0 := by
   simp [coupledQuadraticMap]
+
 /-- Smoothness (`C^∞`) of `coupledQuadraticMap`. -/
 theorem contDiff_coupledQuadraticMap : ContDiff ℝ (⊤ : ℕ∞ω) coupledQuadraticMap := by
   rw [funext coupledQuadraticMap_def]; fun_prop
+
 /-- At $(0, 0)$, $D_x F(0, 0)(x) = x_1 e_1$ for `coupledQuadraticMap`. -/
 theorem spatialFDeriv_coupledQuadraticMap :
     spatialFDeriv (𝕜 := ℝ) coupledQuadraticMap 0 0 =
@@ -890,6 +975,7 @@ theorem spatialFDeriv_coupledQuadraticMap :
         = fun t : ℝ ↦ t * x 1 - t ^ 2 * (x 0) ^ 2 by ext t; simp [coupledQuadraticMap]; ring]
     simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (x 1)).fun_sub
       ((hasDerivAt_pow 2 (0 : ℝ)).mul_const ((x 0) ^ 2))
+
 /-- Rank-one Lyapunov–Schmidt splitting of `coupledQuadraticMap` at $(0, 0)$ via `ofRankOne`. -/
 noncomputable def coupledQuadraticSplitting :
     LyapunovSchmidtSplitting (spatialFDeriv (𝕜 := ℝ) coupledQuadraticMap 0 0) :=
@@ -907,6 +993,7 @@ noncomputable def coupledQuadraticSplitting :
           ContinuousLinearMap.smulRight_apply, LinearMap.mem_ker]
         refine ⟨fun ⟨x, hx⟩ ↦ by subst hx; simp, fun (hy0 : y 0 = 0) ↦ ⟨y, ?_⟩⟩
         ext i; fin_cases i <;> simp [hy0])
+
 private lemma fderiv_fderiv_coupledQuadraticMap_e0 :
     fderiv ℝ (fderiv ℝ coupledQuadraticMap) (0, 0)
         (0, EuclideanSpace.single (0 : Fin 2) (1 : ℝ))
@@ -933,6 +1020,7 @@ private lemma fderiv_fderiv_coupledQuadraticMap_e0 :
           convert (hasDerivAt_pow 2 t).neg using 1; ring
         exact (hdt.smul_const (EuclideanSpace.single (1 : Fin 2) (1 : ℝ))).deriv]
   exact (((hasDerivAt_id 0).const_mul (-2 : ℝ)).congr_deriv (by ring) |>.smul_const _).deriv
+
 /-- **Non-vacuity witness**: nonzero curvature $D^2\psi(0, 0)((0, e_0), (0, e_0)) = 2 e_1$. -/
 theorem fderiv_fderiv_complementMap_coupledQuadratic_ne_zero :
     ∃ u : (spatialFDeriv (𝕜 := ℝ) coupledQuadraticMap 0 0).ker,
@@ -970,12 +1058,16 @@ theorem fderiv_fderiv_complementMap_coupledQuadratic_ne_zero :
   rw [hval] at h0
   have h1 := congrArg (EuclideanSpace.proj (1 : Fin 2)) ((congrArg Subtype.val h0).symm.trans hcoe)
   norm_num at h1
+
 /-- Smooth operator $(\mu, x) \mapsto x$ on $\mathbb{R} \times \mathbb{R}^2$ with $D_x F = I$. -/
 @[expose] def trivialKernelMap (q : ℝ × EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) := q.2
+
 /-- Definitional unfolding of `Bifurcation.trivialKernelMap`. -/
 theorem trivialKernelMap_def (q : ℝ × EuclideanSpace ℝ (Fin 2)) : trivialKernelMap q = q.2 := rfl
+
 /-- Smoothness (`C^∞`) of `trivialKernelMap`. -/
 theorem contDiff_trivialKernelMap : ContDiff ℝ (⊤ : ℕ∞ω) trivialKernelMap := contDiff_snd
+
 /-- At $(0, 0)$, the spatial Fréchet derivative of `trivialKernelMap` is the identity. -/
 theorem spatialFDeriv_trivialKernelMap :
     spatialFDeriv (𝕜 := ℝ) trivialKernelMap 0 0 =
@@ -983,6 +1075,7 @@ theorem spatialFDeriv_trivialKernelMap :
   spatialFDeriv_fin2_eq_of_curves contDiff_trivialKernelMap
     (fun x ↦ by simpa [Function.comp_def, trivialKernelMap] using (hasDerivAt_id 0).mul_const (x 0))
     (fun x ↦ by simpa [Function.comp_def, trivialKernelMap] using (hasDerivAt_id 0).mul_const (x 1))
+
 /-- Trivial-kernel Lyapunov–Schmidt splitting (`domCompl = ⊤`, `codomCompl = ⊥`). -/
 noncomputable def trivialKernelSplitting :
     LyapunovSchmidtSplitting (spatialFDeriv (𝕜 := ℝ) trivialKernelMap 0 0) :=
@@ -993,6 +1086,7 @@ noncomputable def trivialKernelSplitting :
   LyapunovSchmidtSplitting.ofClosedIsCompl (spatialFDeriv (𝕜 := ℝ) trivialKernelMap 0 0) ⊤ ⊥
     isClosed_univ (Submodule.isClosed_of_finiteDimensional _) (hrange ▸ isClosed_univ)
     (hker ▸ isCompl_bot_top) (hrange ▸ isCompl_bot_top)
+
 /-- **Contrast witness**: `trivialKernelSplitting` has `⊥` kernel/cokernel and zero reduced map. -/
 theorem ker_eq_bot_and_reducedMap_eq_zero_of_trivialKernel :
     (spatialFDeriv (𝕜 := ℝ) trivialKernelMap 0 0).ker = ⊥ ∧

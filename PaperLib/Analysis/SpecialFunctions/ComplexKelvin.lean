@@ -39,6 +39,7 @@ noncomputable section
 namespace Complex
 
 private def kelvinRayPos : ℂ := exp (Real.pi * I / 4)
+
 private def kelvinRayNeg : ℂ := exp (-Real.pi * I / 4)
 
 private lemma kelvinRayPos_sq : kelvinRayPos ^ 2 = I := by

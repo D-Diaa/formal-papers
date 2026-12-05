@@ -1411,23 +1411,27 @@ theorem linearIndependent_of_qExpansion_det_ne_zero {𝒢 : Subgroup (GL (Fin 2)
     ext j i; simp [T, Matrix.col, qExpansionCoeffₗ_apply]
   exact ((by rw [hcol]; exact Matrix.linearIndependent_cols_of_det_ne_zero hdet :
     LinearIndependent ℂ (T ∘ v))).of_comp T
+
 theorem linearIndependent_of_qExpansion_matrix_det_ne_zero {𝒢 : Subgroup (GL (Fin 2) ℝ)}
     [𝒢.HasDetOne] (h𝒢 : (1 : ℝ) ∈ 𝒢.strictPeriods) {k : ℤ} {m : ℕ}
     (v : Fin m → CuspForm 𝒢 k) (idx : Fin m → ℕ)
     (hdet : (Matrix.of fun i j ↦ (qExpansion 1 ⇑(v j)).coeff (idx i)).det ≠ 0) :
     LinearIndependent ℂ v :=
   linearIndependent_of_qExpansion_det_ne_zero one_pos h𝒢 v idx hdet
+
 theorem finrank_eq_of_linearIndependent_of_le {𝒢 : Subgroup (GL (Fin 2) ℝ)} [𝒢.HasDetOne]
     {k : ℤ} [Module.Finite ℂ (CuspForm 𝒢 k)] {m : ℕ} {v : Fin m → CuspForm 𝒢 k}
     (hv : LinearIndependent ℂ v) (hle : Module.finrank ℂ (CuspForm 𝒢 k) ≤ m) :
     Module.finrank ℂ (CuspForm 𝒢 k) = m :=
   le_antisymm hle (by simpa using hv.fintype_card_le_finrank)
+
 theorem span_eq_top_of_linearIndependent_of_finrank_le {𝒢 : Subgroup (GL (Fin 2) ℝ)}
     [𝒢.HasDetOne] {k : ℤ} [Module.Finite ℂ (CuspForm 𝒢 k)] {m : ℕ} {v : Fin m → CuspForm 𝒢 k}
     (hv : LinearIndependent ℂ v) (hle : Module.finrank ℂ (CuspForm 𝒢 k) ≤ m) :
     Submodule.span ℂ (Set.range v) = ⊤ :=
   hv.span_eq_top_of_card_eq_finrank'
     (by simpa using (finrank_eq_of_linearIndependent_of_le hv hle).symm)
+
 /-- A linearly independent `m`-tuple in `CuspForm 𝒢 k` is a basis whenever
 `finrank ℂ (CuspForm 𝒢 k) ≤ m`. -/
 def basisOfLinearIndependentOfFinrankLe {𝒢 : Subgroup (GL (Fin 2) ℝ)} [𝒢.HasDetOne]

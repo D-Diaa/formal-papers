@@ -352,6 +352,7 @@ def geomLPP (W : ℕ → ℕ → ℕ) : ℕ → ℕ → ℕ
   | m + 1, n + 1 => max (geomLPP W m (n + 1)) (geomLPP W (m + 1) n) + W m n
 
 @[simp] theorem geomLPP_zero_left (W : ℕ → ℕ → ℕ) (n : ℕ) : geomLPP W 0 n = 0 := by simp [geomLPP]
+
 @[simp] theorem geomLPP_zero_right (W : ℕ → ℕ → ℕ) (m : ℕ) : geomLPP W m 0 = 0 := by
   cases m <;> simp [geomLPP]
 
@@ -367,6 +368,7 @@ def geomGridLPP {m n : ℕ} (W : Fin n → Fin m → ℕ) : ℕ :=
 
 @[simp] theorem geomGridLPP_zero_left {n : ℕ} (W : Fin n → Fin 0 → ℕ) : geomGridLPP W = 0 := by
   simp [geomGridLPP]
+
 @[simp] theorem geomGridLPP_zero_right {m : ℕ} (W : Fin 0 → Fin m → ℕ) : geomGridLPP W = 0 := by
   simp [geomGridLPP]
 

@@ -49,18 +49,23 @@ theorem convexOn_Icc_zero_one_le {g : ℝ → ℝ} (hg : ConvexOn ℝ (Set.Icc (
     hg.2 ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩ (sub_nonneg.mpr hx.2) hx.1 (by ring)
 
 private def clampIcc (b x : ℝ) : ℝ := max 0 (min b x)
+
 private lemma clampIcc_mem {b : ℝ} (hb : 0 ≤ b) (x : ℝ) : clampIcc b x ∈ Set.Icc 0 b :=
   ⟨le_max_left _ _, max_le hb (min_le_left _ _)⟩
+
 private lemma clampIcc_eq_of_mem {b x : ℝ} (hx : x ∈ Set.Icc 0 b) : clampIcc b x = x := by
   simp [clampIcc, min_eq_right hx.2, max_eq_right hx.1]
+
 private lemma continuous_clampIcc (b : ℝ) : Continuous (clampIcc b) :=
   continuous_const.max (continuous_const.min continuous_id)
+
 private lemma continuous_and_bounded_comp_clampIcc {b : ℝ} (hb : 0 ≤ b) {g : ℝ → ℝ}
     (hg : ContinuousOn g (Set.Icc 0 b)) :
     Continuous (fun x ↦ g (clampIcc b x)) ∧ ∃ C : ℝ, ∀ x : ℝ, ‖g (clampIcc b x)‖ ≤ C := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hg
   exact ⟨hg.comp_continuous (continuous_clampIcc b) (clampIcc_mem hb), C,
     fun x ↦ hC (clampIcc b x) (clampIcc_mem hb x)⟩
+
 private lemma integrable_comp_of_continuousOn_Icc {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsFiniteMeasure μ] {b : ℝ} (hb : 0 ≤ b) {X : Ω → ℝ} (hMeas : AEMeasurable X μ)
     (hBdd : ∀ᵐ ω ∂μ, X ω ∈ Set.Icc (0 : ℝ) b) {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Icc 0 b)) :
@@ -98,8 +103,10 @@ theorem integral_convexOn_Icc_zero_one_le_of_continuousOn {Ω : Type*} [Measurab
 private noncomputable def bernoulliSumFunctional {ι : Type*} [DecidableEq ι] (s : Finset ι)
     (g : ℝ → ℝ) (w : ι → ℝ) : ℝ :=
   ∑ A ∈ s.powerset, (∏ i ∈ A, w i) * (∏ i ∈ s \ A, (1 - w i)) * g (A.card : ℝ)
+
 private lemma bernoulliSumFunctional_empty {ι : Type*} [DecidableEq ι] (g : ℝ → ℝ) (w : ι → ℝ) :
     bernoulliSumFunctional (∅ : Finset ι) g w = g 0 := by simp [bernoulliSumFunctional]
+
 private lemma bernoulliSumFunctional_congr {ι : Type*} [DecidableEq ι] {s : Finset ι} (g : ℝ → ℝ)
     {w₁ w₂ : ι → ℝ} (hw : ∀ i ∈ s, w₁ i = w₂ i) :
     bernoulliSumFunctional s g w₁ = bernoulliSumFunctional s g w₂ := by
@@ -150,15 +157,18 @@ private lemma bernoulliSumFunctional_add {ι : Type*} [DecidableEq ι] (s : Fins
     (g₁ g₂ : ℝ → ℝ) (w : ι → ℝ) : bernoulliSumFunctional s (fun x ↦ g₁ x + g₂ x) w =
       bernoulliSumFunctional s g₁ w + bernoulliSumFunctional s g₂ w := by
   simp only [bernoulliSumFunctional, mul_add, Finset.sum_add_distrib]
+
 private lemma bernoulliSumFunctional_const_mul {ι : Type*} [DecidableEq ι] (s : Finset ι)
     (c : ℝ) (g : ℝ → ℝ) (w : ι → ℝ) :
     bernoulliSumFunctional s (fun x ↦ c * g x) w = c * bernoulliSumFunctional s g w := by
   unfold bernoulliSumFunctional; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma bernoulliSumFunctional_const {ι : Type*} [DecidableEq ι] (s : Finset ι)
     (c : ℝ) (w : ι → ℝ) : bernoulliSumFunctional s (fun _ ↦ c) w = c := by
   induction s using Finset.cons_induction with
   | empty => simp [bernoulliSumFunctional_empty]
   | cons a t hat ih => rw [Finset.cons_eq_insert, bernoulliSumFunctional_insert hat, ih]; ring
+
 private lemma bernoulliSumFunctional_mono_fun {ι : Type*} [DecidableEq ι] {s : Finset ι}
     {g₁ g₂ : ℝ → ℝ} {w : ι → ℝ} (hw : ∀ i ∈ s, w i ∈ Set.Icc (0 : ℝ) 1)
     (hg : ∀ k ≤ s.card, g₁ (k : ℝ) ≤ g₂ (k : ℝ)) :
@@ -445,18 +455,21 @@ private lemma indepFun_cons_sum [DecidableEq ι] (hIndep : iIndepFun X μ) {a : 
   rwa [show (∑ j ∈ tSub, Y j) = fun ω ↦ ∑ i ∈ t, X i ω by
     ext ω; simp only [Finset.sum_apply, tSub, Finset.sum_map, Y]
     exact Finset.sum_attach t fun i ↦ X i ω] at h
+
 private lemma ae_sum_mem_Icc_card {s : Finset ι}
     (hBdd : ∀ i ∈ s, ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc (0 : ℝ) 1) :
     ∀ᵐ ω ∂μ, (∑ i ∈ s, X i ω) ∈ Set.Icc (0 : ℝ) (s.card : ℝ) := by
   filter_upwards [(eventually_all_finset s).mpr hBdd] with ω hω
   exact ⟨Finset.sum_nonneg fun i hi ↦ (hω i hi).1,
     (Finset.sum_le_sum fun i hi ↦ (hω i hi).2).trans_eq (by simp)⟩
+
 private lemma integral_mem_Icc_zero_one [IsProbabilityMeasure μ] {U : Ω → ℝ}
     (hMeas : AEMeasurable U μ) (hBdd : ∀ᵐ ω ∂μ, U ω ∈ Set.Icc (0 : ℝ) 1) :
     (∫ ω, U ω ∂μ) ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨integral_nonneg_of_ae (hBdd.mono fun _ hω ↦ hω.1),
     (integral_mono_ae (Integrable.of_mem_Icc 0 1 hMeas hBdd) (integrable_const 1)
       (hBdd.mono fun _ hω ↦ hω.2)).trans_eq (by simp)⟩
+
 private lemma integral_sum_le_bernoulliSumFunctional [DecidableEq ι] (hIndep : iIndepFun X μ)
     {s : Finset ι} {g : ℝ → ℝ} (hMeas : ∀ i ∈ s, AEMeasurable (X i) μ)
     (hBdd : ∀ i ∈ s, ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc (0 : ℝ) 1)

@@ -60,16 +60,19 @@ open intervalIntegral
 
 private lemma knot_free_of_monotone {k : ℕ → ℝ} (hk : Monotone k) (q : ℕ) :
     ∀ j, k j ≤ k q ∨ k (q + 1) ≤ k j := fun j ↦ (le_or_gt j q).imp (hk ·) (hk ·)
+
 private lemma intervalIntegral_congr_Ioo {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
     (h : ∀ x ∈ Set.Ioo a b, f x = g x) : ∫ x in a..b, f x = ∫ x in a..b, g x := by
   simp only [integral_of_le hab, setIntegral_congr_set Ioo_ae_eq_Ioc.symm]
   exact setIntegral_congr_fun measurableSet_Ioo h
+
 private lemma intervalIntegral_mono_Ioo {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
     (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b)
     (h : ∀ x ∈ Set.Ioo a b, f x ≤ g x) : ∫ x in a..b, f x ≤ ∫ x in a..b, g x := by
   simp only [integral_of_le hab, setIntegral_congr_set Ioo_ae_eq_Ioc.symm]
   exact setIntegral_mono_on (hf.1.mono_set Set.Ioo_subset_Ioc_self)
     (hg.1.mono_set Set.Ioo_subset_Ioc_self) measurableSet_Ioo h
+
 private lemma sq_integral_mul_le {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
     (hf2 : IntervalIntegrable (fun x ↦ f x ^ 2) volume a b)
     (hg2 : IntervalIntegrable (fun x ↦ g x ^ 2) volume a b)
@@ -84,6 +87,7 @@ private lemma sq_integral_mul_le {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
       integral_add (hfg.const_mul _) hg2,
       integral_const_mul, integral_const_mul] at h0; linarith
   rw [discrim] at hd; linarith
+
 private lemma integral_rescale_unit {a b : ℝ} (hab : a < b) (f : ℝ → ℝ) :
     ∫ x in a..b, f ((x - a) / (b - a)) = (b - a) * ∫ u in (0 : ℝ)..1, f u := by
   have hne : b - a ≠ 0 := sub_ne_zero.mpr hab.ne'
@@ -91,6 +95,7 @@ private lemma integral_rescale_unit {a b : ℝ} (hab : a < b) (f : ℝ → ℝ) 
   simp only [mul_zero, zero_add, mul_one, show b - a + a = b by ring, smul_eq_mul] at h
   rw [show (fun u : ℝ ↦ f (((b - a) * u + a - a) / (b - a))) = f by
     ext; congr 1; field_simp [hne]; ring] at h; field_simp [hne] at h ⊢; linarith
+
 private lemma factorial_mul_descFactorial_cast {p ν : ℕ} (hν : ν ≤ p) :
     (ν.factorial : ℝ) * (p.descFactorial (p - ν) : ℝ) = (p.factorial : ℝ) := by
   have h := Nat.factorial_mul_descFactorial (show p - ν ≤ p by omega)
@@ -100,9 +105,11 @@ private lemma factorial_mul_descFactorial_cast {p ν : ℕ} (hν : ν ≤ p) :
 private lemma iterate_derivative_add (m : ℕ) (f g : ℝ[X]) :
     derivative^[m] (f + g) = derivative^[m] f + derivative^[m] g := by
   induction m with | zero => rfl | succ m ih => simp [Function.iterate_succ_apply', ih]
+
 private lemma iterate_derivative_smul (m : ℕ) (c : ℝ) (f : ℝ[X]) :
     derivative^[m] (c • f) = c • (derivative^[m] f) := by
   induction m with | zero => rfl | succ m ih => simp [Function.iterate_succ_apply', ih]
+
 private lemma iterate_derivative_sum {ι : Type*} (s : Finset ι) (m : ℕ) (g : ι → ℝ[X]) :
     derivative^[m] (∑ a ∈ s, g a) = ∑ a ∈ s, derivative^[m] (g a) := by
   classical induction s using Finset.induction_on with
@@ -120,6 +127,7 @@ private lemma intervalIntegrable_of_unit_bound {f : ℝ → ℝ} (hm : Measurabl
   (IntegrableOn.of_bound measure_Icc_lt_top (hm.aestronglyMeasurable (μ := volume)).restrict 1
     (Filter.Eventually.of_forall fun x ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (h0 x)]; exact h1 x)).intervalIntegrable
+
 private lemma intervalIntegrable_mul_of_unit_bound {f g : ℝ → ℝ} (hf : Measurable f)
     (hf0 : ∀ x, 0 ≤ f x) (hf1 : ∀ x, f x ≤ 1) (hg : Measurable g) {a b C : ℝ}
     (hgC : ∀ x ∈ Set.uIcc a b, |g x| ≤ C) : IntervalIntegrable (fun x ↦ g x * f x) volume a b :=
@@ -147,6 +155,7 @@ noncomputable def rieszKernel (p ν : ℕ) : ℝ[X] :=
   let H := gramMatrix 0 1 (monomialBasis (p + 1))
   let d : Fin (p + 1) → ℝ := fun k ↦ (derivative^[ν] (X ^ k.val)).eval (1 / 2)
   ∑ j : Fin (p + 1), C ((H⁻¹ *ᵥ d) j) * X ^ j.val
+
 theorem rieszKernel_def (p ν : ℕ) :
     rieszKernel p ν = ∑ j : Fin (p + 1), C (((gramMatrix 0 1 (monomialBasis (p + 1)))⁻¹ *ᵥ
       fun k : Fin (p + 1) ↦ (derivative^[ν] (X ^ k.val)).eval (1 / 2)) j) * X ^ j.val := rfl
@@ -197,10 +206,12 @@ private lemma integral_rieszKernel_zero_ge (p : ℕ) :
       (f := fun u ↦ (rieszKernel p 0).eval u) zero_le_one
     rwa [h1, abs_one] at this
   · simpa [h1] using hcs
+
 private noncomputable def dualKernelPoly (k : ℕ → ℝ) (p i : ℕ) (a b x : ℝ) : ℝ :=
   ∑ ν ∈ range (p + 1), ((-1 : ℝ) ^ (p - ν) / (p.factorial : ℝ)) *
     ((derivative^[p - ν] (marsdenPoly k p i)).eval ((a + b) / 2)) *
     ((b - a) ^ (ν + 1))⁻¹ * (rieszKernel p ν).eval ((x - a) / (b - a))
+
 private lemma continuous_dualKernelPoly (k : ℕ → ℝ) (p i : ℕ) (a b : ℝ) :
     Continuous (dualKernelPoly k p i a b) := continuous_finsetSum _ fun _ _ ↦ by fun_prop
 
@@ -211,16 +222,20 @@ noncomputable def dualKernel (k : ℕ → ℝ) (p i : ℕ) (a b x : ℝ) : ℝ :
     ∑ ν ∈ range (p + 1), ((-1 : ℝ) ^ (p - ν) / (p.factorial : ℝ)) *
       ((derivative^[p - ν] (marsdenPoly k p i)).eval ((a + b) / 2)) *
       ((b - a) ^ (ν + 1))⁻¹ * (rieszKernel p ν).eval ((x - a) / (b - a)) else 0
+
 theorem dualKernel_def (k : ℕ → ℝ) (p i : ℕ) (a b x : ℝ) :
     dualKernel k p i a b x = if a ≤ x ∧ x < b then
       ∑ ν ∈ range (p + 1), ((-1 : ℝ) ^ (p - ν) / (p.factorial : ℝ)) *
         ((derivative^[p - ν] (marsdenPoly k p i)).eval ((a + b) / 2)) *
         ((b - a) ^ (ν + 1))⁻¹ * (rieszKernel p ν).eval ((x - a) / (b - a)) else 0 := rfl
+
 private lemma dualKernel_eq_ite_poly (k : ℕ → ℝ) (p i : ℕ) (a b x : ℝ) :
     dualKernel k p i a b x = if a ≤ x ∧ x < b then dualKernelPoly k p i a b x else 0 := rfl
+
 theorem dualKernel_eq_zero_of_notMem (k : ℕ → ℝ) (p i : ℕ) {a b x : ℝ}
     (hx : x ∉ Set.Ico a b) : dualKernel k p i a b x = 0 :=
   ite_eq_right (show ¬ (a ≤ x ∧ x < b) from hx)
+
 private lemma iterate_derivative_comp_affine (f : ℝ[X]) (a h : ℝ) (ν : ℕ) :
     derivative^[ν] (f.comp (C a + C h * X)) =
       C (h ^ ν) * ((derivative^[ν] f).comp (C a + C h * X)) := by
@@ -315,6 +330,7 @@ private lemma iterate_derivative_linear_mul (α : ℝ) (P : ℝ[X]) (d : ℕ) :
       derivative_smul]
     simp only [derivative_sub, derivative_C, derivative_X, zero_sub, Function.iterate_succ_apply']
     push_cast; simp only [smul_eq_C_mul, C_add, C_1]; ring
+
 private lemma abs_eval_iterate_derivative_prod_le (S : Finset ℕ) (c : ℕ → ℝ) (τ R : ℝ)
     (hR : 0 ≤ R) (hc : ∀ r ∈ S, |c r - τ| ≤ R) (d : ℕ) :
     |(derivative^[d] (∏ r ∈ S, (C (c r) - X))).eval τ| ≤
@@ -360,9 +376,11 @@ private lemma abs_eval_iterate_derivative_prod_le (S : Finset ℕ) (c : ℕ → 
 /-- Explicit $L^1$ bound constant `dualL1Const p M` for `dualKernel`. -/
 noncomputable def dualL1Const (p : ℕ) (M : ℝ) : ℝ :=
   ∑ ν ∈ range (p + 1), (M ^ ν / (ν.factorial : ℝ)) * ∫ u in (0 : ℝ)..1, |(rieszKernel p ν).eval u|
+
 theorem dualL1Const_def (p : ℕ) (M : ℝ) :
     dualL1Const p M = ∑ ν ∈ range (p + 1),
       (M ^ ν / (ν.factorial : ℝ)) * ∫ u in (0 : ℝ)..1, |(rieszKernel p ν).eval u| := rfl
+
 theorem dualL1Const_pos (p : ℕ) {M : ℝ} (hM : 0 ≤ M) : 0 < dualL1Const p M := by
   have h0 : 1 ≤ (M ^ 0 / ((0 : ℕ).factorial : ℝ)) * ∫ u in (0 : ℝ)..1,
       |(rieszKernel p 0).eval u| := by simpa using (integral_rieszKernel_zero_ge p).1
@@ -376,9 +394,11 @@ theorem dualL1Const_pos (p : ℕ) {M : ℝ} (hM : 0 ≤ M) : 0 < dualL1Const p M
 noncomputable def dualL2Const (p : ℕ) (M : ℝ) : ℝ :=
   ((p + 1 : ℕ) : ℝ) * ∑ ν ∈ range (p + 1),
     (M ^ ν / (ν.factorial : ℝ)) ^ 2 * ∫ u in (0 : ℝ)..1, (rieszKernel p ν).eval u ^ 2
+
 theorem dualL2Const_def (p : ℕ) (M : ℝ) :
     dualL2Const p M = ((p + 1 : ℕ) : ℝ) * ∑ ν ∈ range (p + 1),
       (M ^ ν / (ν.factorial : ℝ)) ^ 2 * ∫ u in (0 : ℝ)..1, (rieszKernel p ν).eval u ^ 2 := rfl
+
 theorem dualL2Const_pos (p : ℕ) (M : ℝ) : 0 < dualL2Const p M := by
   have h0 : 1 ≤ (M ^ 0 / ((0 : ℕ).factorial : ℝ)) ^ 2 * ∫ u in (0 : ℝ)..1,
       (rieszKernel p 0).eval u ^ 2 := by simpa using (integral_rieszKernel_zero_ge p).2
@@ -476,13 +496,16 @@ theorem integral_sq_dualKernel_le {k : ℕ → ℝ} (hk : Monotone k) {p i : ℕ
 noncomputable def longestSpan (k : ℕ → ℝ) (p i : ℕ) : ℕ :=
   (exists_max_image (Icc i (i + p)) (fun q ↦ k (q + 1) - k q)
     ⟨i, mem_Icc.mpr ⟨le_rfl, Nat.le_add_right i p⟩⟩).choose
+
 theorem longestSpan_mem_Icc (k : ℕ → ℝ) (p i : ℕ) : longestSpan k p i ∈ Icc i (i + p) :=
   (exists_max_image (Icc i (i + p)) (fun q ↦ k (q + 1) - k q)
     ⟨i, mem_Icc.mpr ⟨le_rfl, Nat.le_add_right i p⟩⟩).choose_spec.1
+
 theorem knot_step_le_longestSpan (k : ℕ → ℝ) (p i q : ℕ) (hq : q ∈ Icc i (i + p)) :
     k (q + 1) - k q ≤ k (longestSpan k p i + 1) - k (longestSpan k p i) :=
   (exists_max_image (Icc i (i + p)) (fun q ↦ k (q + 1) - k q)
     ⟨i, mem_Icc.mpr ⟨le_rfl, Nat.le_add_right i p⟩⟩).choose_spec.2 q hq
+
 theorem mem_activeSpanIndices_longestSpan (k : ℕ → ℝ) (p i : ℕ) :
     i ∈ activeSpanIndices p (longestSpan k p i) := by
   have hm := mem_Icc.mp (longestSpan_mem_Icc k p i); rw [mem_activeSpanIndices]; omega
@@ -498,12 +521,14 @@ theorem knot_span_le_mul_longestSpan (k : ℕ → ℝ) (p i : ℕ) :
 
 private noncomputable def spanPoly (k : ℕ → ℝ) (p q : ℕ) {n : ℕ} (η : Fin (n + 1) → ℝ) : ℝ[X] :=
   ∑ m : Fin (n + 1), C (η m) * basisPoly k (k q) (k (q + 1)) p m.val
+
 private lemma eval_spanPoly {k : ℕ → ℝ} (hk : Monotone k) {p q n : ℕ} (η : Fin (n + 1) → ℝ)
     {x : ℝ} (hx : x ∈ Set.Ioo (k q) (k (q + 1))) :
     (spanPoly k p q η).eval x = ∑ m : Fin (n + 1), η m * basis k p m.val x := by
   simp only [spanPoly, eval_finsetSum, eval_mul, eval_C]
   exact sum_congr rfl fun m _ ↦ by
     rw [basis_eq_eval_basisPoly (knot_free_of_monotone hk q) p m.val hx]
+
 private lemma integral_spanPoly_mul_dualKernelPoly {k : ℕ → ℝ} (hk : Monotone k) {p n q : ℕ}
     (hpq : p ≤ q) (hq : k q < k (q + 1)) {i : Fin (n + 1)} (hi : i.val ∈ activeSpanIndices p q)
     (η : Fin (n + 1) → ℝ) :
@@ -520,6 +545,7 @@ private lemma integral_spanPoly_mul_dualKernelPoly {k : ℕ → ℝ} (hk : Monot
   simp_rw [deBoorFixDual_smul, deBoorFixDual_basisPoly hk hpq hq _ hi]
   rw [sum_eq_single i (fun _ _ hm ↦ by rw [ite_eq_right (fun h ↦ hm (Fin.ext h.symm)), mul_zero])
     (fun h ↦ absurd (mem_univ _) h), ite_eq_left rfl, mul_one]
+
 private lemma longestSpan_lt_and_ge {k : ℕ → ℝ} {p i : ℕ}
     (hleft : ∀ j ≤ p, k j = k p) (hi_pos : k i < k (i + p + 1)) :
     k (longestSpan k p i) < k (longestSpan k p i + 1) ∧ p ≤ longestSpan k p i := by
@@ -578,8 +604,10 @@ theorem abs_coeff_le_of_sum_clampedBasis_le {k : ℕ → ℝ} (hk : Monotone k) 
 `1 / ((p + 1) * dualL2Const p (p + 1))`. -/
 noncomputable def rieszLowerConst (p : ℕ) : ℝ :=
   1 / (((p + 1 : ℕ) : ℝ) * dualL2Const p ((p + 1 : ℕ) : ℝ))
+
 theorem rieszLowerConst_def (p : ℕ) :
     rieszLowerConst p = 1 / (((p + 1 : ℕ) : ℝ) * dualL2Const p ((p + 1 : ℕ) : ℝ)) := rfl
+
 theorem rieszLowerConst_pos (p : ℕ) : 0 < rieszLowerConst p :=
   div_pos one_pos (mul_pos (by positivity) (dualL2Const_pos p _))
 
@@ -793,15 +821,19 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- General measure-weighted Gram matrix `G_{i j} = ∫ ω, φ i ω * φ j ω ∂μ`. -/
 noncomputable def weightedGramMatrix (μ : Measure Ω) {m : ℕ} (φ : Fin m → Ω → ℝ) :
     Matrix (Fin m) (Fin m) ℝ := Matrix.of fun i j ↦ ∫ ω, φ i ω * φ j ω ∂μ
+
 theorem weightedGramMatrix_def (μ : Measure Ω) {m : ℕ} (φ : Fin m → Ω → ℝ) :
     weightedGramMatrix μ φ = Matrix.of fun i j ↦ ∫ ω, φ i ω * φ j ω ∂μ := rfl
+
 @[simp, grind =]
 theorem weightedGramMatrix_apply (μ : Measure Ω) {m : ℕ} (φ : Fin m → Ω → ℝ) (i j : Fin m) :
     weightedGramMatrix μ φ i j = ∫ ω, φ i ω * φ j ω ∂μ := rfl
+
 theorem weightedGramMatrix_isHermitian (μ : Measure Ω) {m : ℕ} (φ : Fin m → Ω → ℝ) :
     (weightedGramMatrix μ φ).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
   ext i j; simp [weightedGramMatrix_apply, mul_comm]
+
 theorem dotProduct_weightedGramMatrix_mulVec_self {μ : Measure Ω} {m : ℕ} {φ : Fin m → Ω → ℝ}
     (hint : ∀ i j, Integrable (fun ω ↦ φ i ω * φ j ω) μ) (η : Fin m → ℝ) :
     dotProduct η (weightedGramMatrix μ φ *ᵥ η) = ∫ ω, (∑ i : Fin m, η i * φ i ω) ^ 2 ∂μ := by
@@ -814,6 +846,7 @@ theorem dotProduct_weightedGramMatrix_mulVec_self {μ : Measure Ω} {m : ℕ} {�
   refine sum_congr rfl fun i _ ↦ ?_
   rw [integral_finsetSum _ fun j _ ↦ (hint i j).const_mul _, mul_sum]
   exact sum_congr rfl fun _ _ ↦ by rw [integral_const_mul]; ring
+
 /-- Unconditional positive semidefiniteness of `weightedGramMatrix μ φ`. -/
 theorem weightedGramMatrix_posSemidef {μ : Measure Ω} {m : ℕ} {φ : Fin m → Ω → ℝ}
     (hint : ∀ i j, Integrable (fun ω ↦ φ i ω * φ j ω) μ) : (weightedGramMatrix μ φ).PosSemidef := by
@@ -821,6 +854,7 @@ theorem weightedGramMatrix_posSemidef {μ : Measure Ω} {m : ℕ} {φ : Fin m �
     fun _ ↦ ?_
   rw [star_trivial, dotProduct_weightedGramMatrix_mulVec_self hint]
   exact integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- Unconditional nonnegativity of all eigenvalues of `weightedGramMatrix μ φ`. -/
 theorem eigenvalues_weightedGramMatrix_nonneg {μ : Measure Ω} {m : ℕ} {φ : Fin m → Ω → ℝ}
     (hint : ∀ i j, Integrable (fun ω ↦ φ i ω * φ j ω) μ) (j : Fin m) :
@@ -841,6 +875,7 @@ private lemma eigenvalues_bounds_of_quad {m : ℕ} {A : Matrix (Fin m) (Fin m) �
   have heig : hA.eigenvalues j = dotProduct v (A *ᵥ v) := by
     simpa [v, star_trivial] using hA.eigenvalues_eq j
   simpa [hnorm, heig] using hquad v
+
 private lemma posDef_of_quad_pos {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ} (hA : A.IsHermitian)
     {c_lo : ℝ} (hc : 0 < c_lo)
     (hquad : ∀ η : Fin m → ℝ, c_lo * ∑ i : Fin m, (η i) ^ 2 ≤ dotProduct η (A *ᵥ η)) :
@@ -849,12 +884,14 @@ private lemma posDef_of_quad_pos {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ} (hA 
   obtain ⟨i, hi⟩ : ∃ i, η i ≠ 0 := by by_contra h; push Not at h; exact hη (funext h)
   exact lt_of_lt_of_le (mul_pos hc (sum_pos' (fun _ _ ↦ sq_nonneg _)
     ⟨i, mem_univ i, sq_pos_of_ne_zero hi⟩)) (hquad η)
+
 private lemma not_posDef_of_diag_zero {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ} {i : Fin m}
     (h0 : A i i = 0) : ¬ A.PosDef := fun hpd ↦ by
   have hpos := (Matrix.posDef_iff_dotProduct_mulVec.mp hpd).2
     (x := Pi.single (M := fun _ ↦ ℝ) i 1) (by intro h; have := congrFun h i; simp at this)
   simp only [star_trivial, dotProduct, Matrix.mulVec, Pi.single_apply, ite_mul, one_mul, zero_mul,
     mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ, ↓reduceIte] at hpos; linarith
+
 private lemma dotProduct_gramMatrix_clampedBasis {k : ℕ → ℝ} (hk : Monotone k) {p n : ℕ}
     {a b : ℝ} (η : Fin (n + 1) → ℝ) :
     dotProduct η (gramMatrix a b (fun i : Fin (n + 1) ↦ clampedBasis k p n i.val) *ᵥ η) =

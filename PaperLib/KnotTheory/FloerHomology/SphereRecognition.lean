@@ -51,12 +51,17 @@ open scoped ContDiff Manifold Real
 namespace TauCeti
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev S2 := sphere (0 : E3) 1
 
 private local instance : Fact (finrank ℝ E2 = 2) := ⟨finrank_euclideanSpace_fin⟩
+
 private local instance : Fact (finrank ℝ E3 = 2 + 1) := ⟨finrank_euclideanSpace_fin⟩
+
 private local instance : Fact (finrank ℝ ℂ = 1 + 1) := ⟨Complex.finrank_real_complex⟩
+
 private local instance : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
 
 private theorem norm_sq_complex (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by

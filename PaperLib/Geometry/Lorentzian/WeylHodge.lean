@@ -1000,10 +1000,13 @@ private lemma bilin_eq_of_basis {V ι : Type*} [AddCommGroup V] [Module ℝ V]
 
 private lemma update0 {V : Type*} (x a b c d : V) :
     Function.update ![x, b, c, d] 0 a = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
+
 private lemma update1 {V : Type*} (x a b c d : V) :
     Function.update ![a, x, c, d] 1 b = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
+
 private lemma update2 {V : Type*} (x a b c d : V) :
     Function.update ![a, b, x, d] 2 c = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
+
 private lemma update3 {V : Type*} (x a b c d : V) :
     Function.update ![a, b, c, x] 3 d = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
 

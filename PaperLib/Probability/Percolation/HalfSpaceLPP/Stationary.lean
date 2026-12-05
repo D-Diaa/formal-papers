@@ -64,8 +64,10 @@ lemma hsBurkeCell_def (x : ℝ × ℝ × ℝ) :
 
 @[simp] lemma hsBurkeCell_fst (i j w : ℝ) :
     (hsBurkeCell (i, j, w)).1 = w + max (i - j) 0 := by rfl
+
 @[simp] lemma hsBurkeCell_snd_fst (i j w : ℝ) :
     (hsBurkeCell (i, j, w)).2.1 = w + max (j - i) 0 := by rfl
+
 @[simp] lemma hsBurkeCell_snd_snd (i j w : ℝ) : (hsBurkeCell (i, j, w)).2.2 = min i j := by rfl
 
 /-- `hsBurkeCell` is an involution on $\mathbb{R}^3$. -/

@@ -118,6 +118,7 @@ end CompactOpenPadicSubgroups
 section ConcretePadicCornerWitnesses
 
 local instance instFactPrimeTwoCoset : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeCoset : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Concrete `ℚ_[2]` specialization witnessing idempotence of `iwahoriSphericalIdem ℚ_[2] n`,

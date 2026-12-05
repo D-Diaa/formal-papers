@@ -102,49 +102,68 @@ variable {J : Type u} [Category.{v} J] (K : RationalConeComplex.{u, v, w} J)
 
 @[simp, grind =] theorem faceLatMap_id_apply (j : J) (n : K.lattice j) :
     K.faceLatMap (𝟙 j) n = n := by rw [K.faceLatMap_id]; rfl
+
 @[simp, grind =] theorem faceRealMap_id_apply (j : J) (v : K.realSpace j) :
     K.faceRealMap (𝟙 j) v = v := by rw [K.faceRealMap_id]; rfl
+
 @[simp, grind =] theorem faceLatMap_comp_apply {j k l : J} (f : j ⟶ k) (g : k ⟶ l)
     (n : K.lattice j) :
     K.faceLatMap (f ≫ g) n = K.faceLatMap g (K.faceLatMap f n) := by rw [K.faceLatMap_comp]; rfl
+
 @[simp, grind =] theorem faceRealMap_comp_apply {j k l : J} (f : j ⟶ k) (g : k ⟶ l)
     (v : K.realSpace j) :
     K.faceRealMap (f ≫ g) v = K.faceRealMap g (K.faceRealMap f v) := by rw [K.faceRealMap_comp]; rfl
+
 theorem faceRealMap_mem_cone {j k : J} (f : j ⟶ k) {v : K.realSpace j} (hv : v ∈ K.cone j) :
     K.faceRealMap f v ∈ K.cone k := (K.face_isFaceOf f).le ⟨v, hv, rfl⟩
+
 /-- A `RationalConeComplex` is regular (unimodular) if every cell cone is regular. -/
 def IsRegular : Prop := ∀ j : J, IsRegularCone (K.latMap j) (K.cone j)
+
 theorem isRegular_iff : K.IsRegular ↔ ∀ j : J, IsRegularCone (K.latMap j) (K.cone j) := Iff.rfl
+
 /-- A `RationalConeComplex` is simplicial if every cell cone is simplicial. -/
 def IsSimplicial : Prop := ∀ j : J, (K.cone j).IsSimplicial
+
 theorem isSimplicial_iff : K.IsSimplicial ↔ ∀ j : J, (K.cone j).IsSimplicial := Iff.rfl
+
 theorem IsRegular.isSimplicial {K : RationalConeComplex.{u, v, w} J} (h : K.IsRegular) :
     K.IsSimplicial := fun j ↦ (h j).isSimplicial (K.isIntegral j)
+
 /-- A cone complex has no self-gluing if parallel face morphisms coincide. -/
 def HasNoSelfGluing : Prop := ∀ {j k : J} (f g : j ⟶ k), f = g ∧ K.faceRealMap f = K.faceRealMap g
+
 theorem hasNoSelfGluing_iff : K.HasNoSelfGluing ↔ ∀ {j k : J} (f g : j ⟶ k), f = g :=
   ⟨fun h _ _ f g ↦ (h f g).1, fun h _ _ f g ↦ ⟨h f g, congrArg K.faceRealMap (h f g)⟩⟩
+
 /-- Generating face-gluing relation on the disjoint union of cone cells. -/
 @[expose] def gluingRel (p q : Σ j : J, (K.cone j : Set (K.realSpace j))) : Prop :=
   ∃ f : p.1 ⟶ q.1, K.faceRealMap f p.2.1 = q.2.1
+
 /-- Equivalence relation generating the topological realization of `K`. -/
 @[expose] def gluingSetoid : Setoid (Σ j : J, (K.cone j : Set (K.realSpace j))) :=
   Relation.EqvGen.setoid K.gluingRel
+
 /-- Topological realization `|K|` of a `RationalConeComplex` glued along face embeddings. -/
 abbrev realization : Type (max u w) := Quotient K.gluingSetoid
+
 /-- Canonical chart inclusion `(K.cone j : Set (K.realSpace j)) → K.realization`. -/
 @[expose] def realizationChart (j : J) (x : (K.cone j : Set (K.realSpace j))) : K.realization :=
   Quotient.mk K.gluingSetoid ⟨j, x⟩
+
 theorem realizationChart_def (j : J) (x : (K.cone j : Set (K.realSpace j))) :
     K.realizationChart j x = Quotient.mk K.gluingSetoid ⟨j, x⟩ := rfl
+
 theorem exists_realizationChart_eq (p : K.realization) :
     ∃ (j : J) (x : (K.cone j : Set (K.realSpace j))), K.realizationChart j x = p :=
   Quotient.inductionOn p fun ⟨j, x⟩ ↦ ⟨j, x, rfl⟩
+
 @[simp] theorem realizationChart_face {j k : J} (f : j ⟶ k)
     (x : (K.cone j : Set (K.realSpace j))) :
     K.realizationChart k ⟨K.faceRealMap f x.1, K.faceRealMap_mem_cone f x.2⟩ =
       K.realizationChart j x :=
   (Quotient.sound (Relation.EqvGen.rel (r := K.gluingRel) ⟨j, x⟩ ⟨k, _⟩ ⟨f, rfl⟩)).symm
+
 @[simp] theorem isEmpty_realization_iff : IsEmpty K.realization ↔ IsEmpty J :=
   ⟨fun h ↦ ⟨fun j ↦ h.false (K.realizationChart j ⟨0, (K.cone j).zero_mem⟩)⟩,
    fun h ↦ ⟨fun p ↦ let ⟨j, _, _⟩ := K.exists_realizationChart_eq p; h.false j⟩⟩

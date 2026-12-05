@@ -344,26 +344,36 @@ variable {R C : Type*} [CommRing R] [AddCommGroup C] [Module R C] {Δ : C →ₗ
 
 /-- Zero functional in `DualAlg R C Δ`. -/
 instance instZero : Zero (DualAlg R C Δ) := ⟨⟨0⟩⟩
+
 /-- Addition in `DualAlg R C Δ`. -/
 instance instAdd : Add (DualAlg R C Δ) := ⟨fun f g ↦ ⟨f.toDual + g.toDual⟩⟩
+
 /-- Negation in `DualAlg R C Δ`. -/
 instance instNeg : Neg (DualAlg R C Δ) := ⟨fun f ↦ ⟨-f.toDual⟩⟩
+
 /-- Subtraction in `DualAlg R C Δ`. -/
 instance instSub : Sub (DualAlg R C Δ) := ⟨fun f g ↦ ⟨f.toDual - g.toDual⟩⟩
+
 /-- Scalar multiplication by `R` on `DualAlg R C Δ`. -/
 instance instSMul : SMul R (DualAlg R C Δ) := ⟨fun r f ↦ ⟨r • f.toDual⟩⟩
+
 /-- Convolution multiplication `(f * g)(c) = dualDistrib (f ⊗ₜ g) (Δ c)` on `DualAlg R C Δ`. -/
 instance instMul : Mul (DualAlg R C Δ) :=
   ⟨fun f g ↦ ⟨(TensorProduct.dualDistrib R C C (f.toDual ⊗ₜ[R] g.toDual)).comp Δ⟩⟩
 
 @[simp, grind =] theorem zero_toDual : (0 : DualAlg R C Δ).toDual = 0 := rfl
+
 @[simp, grind =] theorem add_toDual (f g : DualAlg R C Δ) :
     (f + g).toDual = f.toDual + g.toDual := rfl
+
 @[simp, grind =] theorem neg_toDual (f : DualAlg R C Δ) : (-f).toDual = -f.toDual := rfl
+
 @[simp, grind =] theorem sub_toDual (f g : DualAlg R C Δ) :
     (f - g).toDual = f.toDual - g.toDual := rfl
+
 @[simp, grind =] theorem smul_toDual (r : R) (f : DualAlg R C Δ) :
     (r • f).toDual = r • f.toDual := rfl
+
 @[simp, grind =] theorem mul_toDual_apply (f g : DualAlg R C Δ) (c : C) :
     (f * g).toDual c = TensorProduct.dualDistrib R C C (f.toDual ⊗ₜ[R] g.toDual) (Δ c) := rfl
 
@@ -421,6 +431,7 @@ def equiv : DualAlg R C Δ ≃ₗ[R] Module.Dual R C where
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem equiv_apply (f : DualAlg R C Δ) : equiv R C Δ f = f.toDual := by rfl
+
 @[simp, grind =] theorem equiv_symm_apply (φ : Module.Dual R C) :
     (equiv R C Δ).symm φ = ⟨φ⟩ := by rfl
 

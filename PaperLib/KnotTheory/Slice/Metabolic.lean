@@ -119,6 +119,7 @@ theorem isMetabolicSeifertMatrix_def (V : Matrix ι ι R) :
     IsMetabolicSeifertMatrix V =
       ∃ (g : ℕ) (e : ι ≃ Fin g ⊕ Fin g) (P : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) R),
         IsUnit P.det ∧ (P * V.submatrix e.symm e.symm * Pᵀ).toBlocks₁₁ = 0 := rfl
+
 /-- Definitional equivalence for `IsMetabolicSeifertMatrix`. -/
 @[grind =] theorem isMetabolicSeifertMatrix_iff (V : Matrix ι ι R) :
     IsMetabolicSeifertMatrix V ↔
@@ -555,6 +556,7 @@ def IsAlgebraicallySlice (X : IntegralSquareMatrix) : Prop :=
 theorem isAlgebraicallySlice_def (X : IntegralSquareMatrix) :
     IsAlgebraicallySlice X =
       ∃ Y : IntegralSquareMatrix, SEquivalent X Y ∧ IsMetabolicSeifertMatrix Y.2 := rfl
+
 /-- Definitional equivalence for `IsAlgebraicallySlice`. -/
 @[grind =] theorem isAlgebraicallySlice_iff (X : IntegralSquareMatrix) :
     IsAlgebraicallySlice X ↔
@@ -571,10 +573,13 @@ def neg (X : IntegralSquareMatrix) : IntegralSquareMatrix := ⟨X.1, -X.2⟩
 
 /-- Defining formula for `IntegralSquareMatrix.neg`. -/
 theorem neg_def (X : IntegralSquareMatrix) : neg X = ⟨X.1, -X.2⟩ := rfl
+
 /-- First-component formula for `IntegralSquareMatrix.neg`. -/
 @[simp, grind =] theorem neg_fst (X : IntegralSquareMatrix) : (neg X).1 = X.1 := rfl
+
 /-- Second-component formula for `IntegralSquareMatrix.neg`. -/
 theorem neg_snd (X : IntegralSquareMatrix) : (neg X).2 = -X.2 := rfl
+
 /-- Evaluation of `IntegralSquareMatrix.neg` on a pair `⟨n, V⟩`. -/
 @[simp, grind =] theorem neg_mk (n : ℕ) (V : Matrix (Fin n) (Fin n) ℤ) : neg ⟨n, V⟩ = ⟨n, -V⟩ := rfl
 
@@ -597,8 +602,10 @@ def transpose (X : IntegralSquareMatrix) : IntegralSquareMatrix := ⟨X.1, X.2�
 
 /-- Defining formula for `IntegralSquareMatrix.transpose`. -/
 theorem transpose_def (X : IntegralSquareMatrix) : transpose X = ⟨X.1, X.2ᵀ⟩ := rfl
+
 /-- First-component formula for `IntegralSquareMatrix.transpose`. -/
 @[simp, grind =] theorem transpose_fst (X : IntegralSquareMatrix) : (transpose X).1 = X.1 := rfl
+
 /-- Second-component formula for `IntegralSquareMatrix.transpose`. -/
 theorem transpose_snd (X : IntegralSquareMatrix) : (transpose X).2 = X.2ᵀ := rfl
 
@@ -620,9 +627,11 @@ def orthogonalSum (X Y : IntegralSquareMatrix) : IntegralSquareMatrix :=
 theorem orthogonalSum_def (X Y : IntegralSquareMatrix) :
     orthogonalSum X Y = ⟨X.1 + Y.1,
       (Matrix.fromBlocks X.2 0 0 Y.2).submatrix finSumFinEquiv.symm finSumFinEquiv.symm⟩ := rfl
+
 /-- First-component formula for `IntegralSquareMatrix.orthogonalSum`. -/
 @[simp, grind =]
 theorem orthogonalSum_fst (X Y : IntegralSquareMatrix) : (orthogonalSum X Y).1 = X.1 + Y.1 := rfl
+
 /-- Second-component formula for `IntegralSquareMatrix.orthogonalSum`. -/
 theorem orthogonalSum_snd (X Y : IntegralSquareMatrix) :
     (orthogonalSum X Y).2 =
@@ -661,6 +670,7 @@ def AlgebraicallyConcordant (X Y : IntegralSquareMatrix) : Prop :=
 /-- Defining formula for `AlgebraicallyConcordant`. -/
 theorem algebraicallyConcordant_def (X Y : IntegralSquareMatrix) :
     AlgebraicallyConcordant X Y = IsAlgebraicallySlice (orthogonalSum X (neg Y)) := rfl
+
 /-- Definitional equivalence for `AlgebraicallyConcordant`. -/
 @[simp, grind =] theorem algebraicallyConcordant_iff (X Y : IntegralSquareMatrix) :
     AlgebraicallyConcordant X Y ↔ IsAlgebraicallySlice (orthogonalSum X (neg Y)) := Iff.rfl

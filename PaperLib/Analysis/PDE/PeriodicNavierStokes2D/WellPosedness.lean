@@ -47,8 +47,11 @@ namespace PeriodicNavierStokes2D
 section Helpers
 
 private abbrev VF (L : Fin 2 → ℝ) (s : ℝ) := PeriodicVecField2D L s
+
 private abbrev incl01 {L : Fin 2 → ℝ} : VF L 1 →L[ℂ] VF L 0 := inclusionVec2D (by norm_num)
+
 private abbrev inclM10 {L : Fin 2 → ℝ} : VF L 0 →L[ℂ] VF L (-1) := inclusionVec2D (by norm_num)
+
 private abbrev lapM1CLM2D (L : Fin 2 → ℝ) : VF L 1 →L[ℂ] VF L (-1) :=
   (vecNegLaplacian2D L (-1)).comp (inclusionVec2D (by norm_num : (-1 : ℝ) + 2 ≤ 1))
 

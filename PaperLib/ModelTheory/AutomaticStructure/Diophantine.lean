@@ -66,9 +66,11 @@ def toBoundedFormula : L.Atom n → L.BoundedFormula Empty n
 theorem toBoundedFormula_def (a : L.Atom n) :
     a.toBoundedFormula =
       match a with | .equal t₁ t₂ => t₁.bdEqual t₂ | .rel R ts => R.boundedFormula ts := rfl
+
 @[simp, grind =]
 theorem toBoundedFormula_equal (t₁ t₂ : L.Term (Empty ⊕ Fin n)) :
     (Atom.equal t₁ t₂).toBoundedFormula = t₁.bdEqual t₂ := rfl
+
 @[simp, grind =]
 theorem toBoundedFormula_rel {m : ℕ} (R : L.Relations m) (ts : Fin m → L.Term (Empty ⊕ Fin n)) :
     (Atom.rel R ts).toBoundedFormula = R.boundedFormula ts := rfl
@@ -120,11 +122,13 @@ theorem relabelVars_def {m n : ℕ} (f : Fin m → L.Term (Empty ⊕ Fin n)) (a 
       | .equal t₁ t₂ =>
         .equal (t₁.subst (Sum.elim Empty.elim f)) (t₂.subst (Sum.elim Empty.elim f))
       | .rel R ts => .rel R fun i ↦ (ts i).subst (Sum.elim Empty.elim f) := rfl
+
 @[simp, grind =]
 theorem relabelVars_equal {m n : ℕ} (f : Fin m → L.Term (Empty ⊕ Fin n))
     (t₁ t₂ : L.Term (Empty ⊕ Fin m)) :
     (Atom.equal t₁ t₂).relabelVars f =
       Atom.equal (t₁.subst (Sum.elim Empty.elim f)) (t₂.subst (Sum.elim Empty.elim f)) := rfl
+
 @[simp, grind =]
 theorem relabelVars_rel {m n p : ℕ} (f : Fin m → L.Term (Empty ⊕ Fin n))
     (R : L.Relations p) (ts : Fin p → L.Term (Empty ⊕ Fin m)) :
@@ -143,11 +147,13 @@ def Realize (M : Type*) [L.Structure M] (a : L.Atom n) (xs : Fin n → M) : Prop
 
 theorem realize_def (M : Type*) [L.Structure M] (a : L.Atom n) (xs : Fin n → M) :
     a.Realize M xs = a.toBoundedFormula.Realize Empty.elim xs := rfl
+
 @[simp, grind =]
 theorem realize_equal (M : Type*) [L.Structure M] (t₁ t₂ : L.Term (Empty ⊕ Fin n))
     (xs : Fin n → M) :
     (Atom.equal t₁ t₂).Realize M xs ↔
       t₁.realize (Sum.elim Empty.elim xs) = t₂.realize (Sum.elim Empty.elim xs) := Iff.rfl
+
 @[simp, grind =]
 theorem realize_rel (M : Type*) [L.Structure M] {m : ℕ} (R : L.Relations m)
     (ts : Fin m → L.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
@@ -528,9 +534,11 @@ def encodeAtom {n : ℕ} (a : L.Atom n) : ℕ := encodeBoundedFormula a.toBounde
 
 theorem encodeAtom_def {n : ℕ} (a : L.Atom n) :
     encodeAtom a = encodeBoundedFormula a.toBoundedFormula := rfl
+
 @[simp, grind =]
 theorem encodeAtom_equal {n : ℕ} (t₁ t₂ : L.Term (Empty ⊕ Fin n)) :
     encodeAtom (Atom.equal t₁ t₂) = equalCode (encodeTerm t₁) (encodeTerm t₂) := rfl
+
 @[simp, grind =]
 theorem encodeAtom_rel {n m : ℕ} (R : L.Relations m) (ts : Fin m → L.Term (Empty ⊕ Fin n)) :
     encodeAtom (Atom.rel R ts) = relCode m (ComputableLanguage.encodeRel R)
@@ -553,6 +561,7 @@ def isAtomCode (L : Language.{0, 0}) [ComputableLanguage L] (n c : ℕ) : Prop :
 
 theorem isAtomCode_def (L : Language.{0, 0}) [ComputableLanguage L] (n c : ℕ) :
     isAtomCode L n c = (∃ a : L.Atom n, encodeAtom a = c) := rfl
+
 @[simp, grind =]
 theorem isAtomCode_iff {L : Language.{0, 0}} [ComputableLanguage L] (n c : ℕ) :
     isAtomCode L n c ↔ ∃ a : L.Atom n, encodeAtom a = c := Iff.rfl
@@ -607,6 +616,7 @@ def diophantineSystemCodes (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [L.Structure M] : ℕ → Prop :=
   fun c ↦ ∃ (n : ℕ) (S : List (L.Atom n)),
     (∃ x : Fin n → M, ∀ a ∈ S, a.Realize M x) ∧ Encodable.encode (n, S.map encodeAtom) = c
+
 theorem diophantineSystemCodes_def (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [L.Structure M] :
     L.diophantineSystemCodes M = fun c ↦ ∃ (n : ℕ) (S : List (L.Atom n)),
@@ -616,6 +626,7 @@ theorem diophantineSystemCodes_def (L : Language.{0, 0}) [ComputableLanguage L]
 `L`-structure `M` is *decidable* if `L.diophantineSystemCodes M` is a computable predicate. -/
 def IsDecidableDiophantine (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [L.Structure M] : Prop := ComputablePred (L.diophantineSystemCodes M)
+
 theorem isDecidableDiophantine_def (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [L.Structure M] :
     L.IsDecidableDiophantine M = ComputablePred (L.diophantineSystemCodes M) := rfl
@@ -628,6 +639,7 @@ def eqDiophantineSystemCodes (L : Language.{0, 0}) [ComputableLanguage L]
     (∃ x : Fin n → M, ∀ eq ∈ S,
       eq.1.realize (Sum.elim Empty.elim x) = eq.2.realize (Sum.elim Empty.elim x)) ∧
       Encodable.encode (n, S.map fun p ↦ (encodeTerm p.1, encodeTerm p.2)) = c
+
 theorem eqDiophantineSystemCodes_def (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [L.Structure M] :
     L.eqDiophantineSystemCodes M = fun c ↦
@@ -640,6 +652,7 @@ theorem eqDiophantineSystemCodes_def (L : Language.{0, 0}) [ComputableLanguage L
 `L.eqDiophantineSystemCodes M` is a computable predicate. -/
 def IsDecidableEqDiophantine (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [L.Structure M] : Prop := ComputablePred (L.eqDiophantineSystemCodes M)
+
 theorem isDecidableEqDiophantine_def (L : Language.{0, 0}) [ComputableLanguage L]
     (M : Type*) [L.Structure M] :
     L.IsDecidableEqDiophantine M = ComputablePred (L.eqDiophantineSystemCodes M) := rfl

@@ -991,8 +991,11 @@ theorem zero_mul (x : TruncAddThree) : zero * x = x := by
   ext; change min (0 + x.val.val) 2 = x.val.val; omega
 
 @[simp] theorem one_mul_one : one * one = two := rfl
+
 @[simp] theorem one_mul_two : one * two = two := rfl
+
 @[simp] theorem two_mul_one : two * one = two := rfl
+
 @[simp] theorem two_mul_two : two * two = two := rfl
 
 /-- Exhaustive case split on elements of `TruncAddThree`. -/

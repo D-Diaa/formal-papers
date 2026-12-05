@@ -232,41 +232,63 @@ namespace AffineWeight
 variable {M : Type*} [AddCommGroup M]
 
 instance : Zero (AffineWeight M) := ⟨⟨0, 0, 0⟩⟩
+
 instance : Add (AffineWeight M) :=
   ⟨fun μ ν ↦ ⟨μ.finitePart + ν.finitePart, μ.level + ν.level, μ.nullCoord + ν.nullCoord⟩⟩
+
 instance : Neg (AffineWeight M) :=
   ⟨fun μ ↦ ⟨-μ.finitePart, -μ.level, -μ.nullCoord⟩⟩
+
 instance : Sub (AffineWeight M) :=
   ⟨fun μ ν ↦ ⟨μ.finitePart - ν.finitePart, μ.level - ν.level, μ.nullCoord - ν.nullCoord⟩⟩
+
 instance : SMul ℕ (AffineWeight M) :=
   ⟨fun n μ ↦ ⟨n • μ.finitePart, n • μ.level, n • μ.nullCoord⟩⟩
+
 instance : SMul ℤ (AffineWeight M) :=
   ⟨fun n μ ↦ ⟨n • μ.finitePart, n • μ.level, n • μ.nullCoord⟩⟩
 
 @[simp] lemma zero_finitePart : (0 : AffineWeight M).finitePart = 0 := rfl
+
 @[simp] lemma zero_level : (0 : AffineWeight M).level = 0 := rfl
+
 @[simp] lemma zero_nullCoord : (0 : AffineWeight M).nullCoord = 0 := rfl
+
 @[simp] lemma add_finitePart (μ ν : AffineWeight M) :
     (μ + ν).finitePart = μ.finitePart + ν.finitePart := rfl
+
 @[simp] lemma add_level (μ ν : AffineWeight M) : (μ + ν).level = μ.level + ν.level := rfl
+
 @[simp] lemma add_nullCoord (μ ν : AffineWeight M) :
     (μ + ν).nullCoord = μ.nullCoord + ν.nullCoord := rfl
+
 @[simp] lemma neg_finitePart (μ : AffineWeight M) : (-μ).finitePart = -μ.finitePart := rfl
+
 @[simp] lemma neg_level (μ : AffineWeight M) : (-μ).level = -μ.level := rfl
+
 @[simp] lemma neg_nullCoord (μ : AffineWeight M) : (-μ).nullCoord = -μ.nullCoord := rfl
+
 @[simp] lemma sub_finitePart (μ ν : AffineWeight M) :
     (μ - ν).finitePart = μ.finitePart - ν.finitePart := rfl
+
 @[simp] lemma sub_level (μ ν : AffineWeight M) : (μ - ν).level = μ.level - ν.level := rfl
+
 @[simp] lemma sub_nullCoord (μ ν : AffineWeight M) :
     (μ - ν).nullCoord = μ.nullCoord - ν.nullCoord := rfl
+
 @[simp] lemma nsmul_finitePart (n : ℕ) (μ : AffineWeight M) :
     (n • μ).finitePart = n • μ.finitePart := rfl
+
 @[simp] lemma nsmul_level (n : ℕ) (μ : AffineWeight M) : (n • μ).level = n • μ.level := rfl
+
 @[simp] lemma nsmul_nullCoord (n : ℕ) (μ : AffineWeight M) :
     (n • μ).nullCoord = n • μ.nullCoord := rfl
+
 @[simp] lemma zsmul_finitePart (n : ℤ) (μ : AffineWeight M) :
     (n • μ).finitePart = n • μ.finitePart := rfl
+
 @[simp] lemma zsmul_level (n : ℤ) (μ : AffineWeight M) : (n • μ).level = n • μ.level := rfl
+
 @[simp] lemma zsmul_nullCoord (n : ℤ) (μ : AffineWeight M) :
     (n • μ).nullCoord = n • μ.nullCoord := rfl
 
@@ -321,10 +343,13 @@ end AffineWeight
 def nullRoot {M : Type*} [Zero M] : AffineWeight M := ⟨0, 0, 1⟩
 
 lemma nullRoot_def {M : Type*} [Zero M] : (nullRoot : AffineWeight M) = ⟨0, 0, 1⟩ := by rfl
+
 @[simp] lemma nullRoot_finitePart {M : Type*} [Zero M] :
     (nullRoot : AffineWeight M).finitePart = 0 := by rfl
+
 @[simp] lemma nullRoot_level {M : Type*} [Zero M] :
     (nullRoot : AffineWeight M).level = 0 := by rfl
+
 @[simp] lemma nullRoot_nullCoord {M : Type*} [Zero M] :
     (nullRoot : AffineWeight M).nullCoord = 1 := by rfl
 
@@ -343,8 +368,10 @@ def affineSimpleRoot : Option b.support → AffineWeight M
 
 @[simp] lemma affineSimpleRoot_none :
     affineSimpleRoot b none = ⟨-P.root b.highestRoot, 0, 1⟩ := by rfl
+
 @[simp] lemma affineSimpleRoot_some (i : b.support) :
     affineSimpleRoot b (some i) = ⟨P.root i, 0, 0⟩ := by rfl
+
 @[simp] lemma affineSimpleRoot_level (j : Option b.support) :
     (affineSimpleRoot b j).level = 0 := by cases j <;> rfl
 
@@ -748,6 +775,7 @@ def affineCorootPairing : Option b.support → AffineWeight M → ℚ
 
 @[simp] lemma affineCorootPairing_none (μ : AffineWeight M) :
     affineCorootPairing b none μ = (μ.level : ℚ) - P.coroot' b.highestRoot μ.finitePart := by rfl
+
 @[simp] lemma affineCorootPairing_some (i : b.support) (μ : AffineWeight M) :
     affineCorootPairing b (some i) μ = P.coroot' i μ.finitePart := by rfl
 
@@ -816,6 +844,7 @@ def affineDiagramAction [P.IsRootSystem] (σ : Equiv.Perm (Option b.support))
 @[simp] lemma affineDiagramAction_level [P.IsRootSystem]
     (σ : Equiv.Perm (Option b.support)) (μ : AffineWeight M) :
     (affineDiagramAction b σ μ).level = μ.level := by rfl
+
 @[simp] lemma affineDiagramAction_nullCoord [P.IsRootSystem]
     (σ : Equiv.Perm (Option b.support)) (μ : AffineWeight M) :
     (affineDiagramAction b σ μ).nullCoord = μ.nullCoord := by rfl

@@ -60,8 +60,10 @@ variable {n : ℕ}
 /-- A `0`-indexed **Hessenberg function** on `Fin n`: monotone `h : Fin n → Fin n` with
 `∀ i, i ≤ h i`. -/
 def IsHessenbergFunction (h : Fin n → Fin n) : Prop := Monotone h ∧ ∀ i, i ≤ h i
+
 theorem isHessenbergFunction_def (h : Fin n → Fin n) :
     IsHessenbergFunction h ↔ Monotone h ∧ ∀ i, i ≤ h i := Iff.rfl
+
 /-- Decidability of `IsHessenbergFunction` on `Fin n`. -/
 instance instDecidableIsHessenbergFunction (h : Fin n → Fin n) :
     Decidable (IsHessenbergFunction h) :=
@@ -71,33 +73,43 @@ instance instDecidableIsHessenbergFunction (h : Fin n → Fin n) :
 `Fin n → Fin n`. -/
 def ofOneIndexed (v : Fin n → ℕ) (hv : ∀ i, 1 ≤ v i ∧ v i ≤ n) : Fin n → Fin n :=
   fun i ↦ ⟨v i - 1, by have := hv i; omega⟩
+
 @[simp] theorem ofOneIndexed_apply_val (v : Fin n → ℕ) (hv : ∀ i, 1 ≤ v i ∧ v i ≤ n) (i : Fin n) :
     (ofOneIndexed v hv i).1 = v i - 1 := rfl
 
 namespace IsHessenbergFunction
 theorem mono {h : Fin n → Fin n} (hh : IsHessenbergFunction h) : Monotone h := hh.1
+
 theorem le_apply {h : Fin n → Fin n} (hh : IsHessenbergFunction h) (i : Fin n) : i ≤ h i := hh.2 i
+
 theorem val_le {h : Fin n → Fin n} (hh : IsHessenbergFunction h) (i : Fin n) : i.1 ≤ (h i).1 :=
   hh.2 i
+
 theorem apply_eq_self_of_last {h : Fin n → Fin n} (hh : IsHessenbergFunction h) {i : Fin n}
     (hi : i.1 + 1 = n) : h i = i := by ext; have := hh.val_le i; have := (h i).isLt; omega
+
 theorem apply_last {m : ℕ} {h : Fin (m + 1) → Fin (m + 1)} (hh : IsHessenbergFunction h) :
     h (Fin.last m) = Fin.last m := hh.apply_eq_self_of_last rfl
 end IsHessenbergFunction
 
 /-- The diagonal Hessenberg function `h(i) = i` (`1`-indexed `(1, 2, …, n)`). -/
 def diagonalHessenberg (n : ℕ) : Fin n → Fin n := id
+
 @[simp] theorem diagonalHessenberg_apply (i : Fin n) : diagonalHessenberg n i = i := rfl
+
 theorem isHessenbergFunction_diagonalHessenberg (n : ℕ) :
     IsHessenbergFunction (diagonalHessenberg n) := ⟨monotone_id, fun _ ↦ le_rfl⟩
 
 /-- The tridiagonal Hessenberg function `h(i) = min(i + 1, n - 1)`. -/
 def tridiagonalHessenberg (n : ℕ) : Fin n → Fin n :=
   fun i ↦ ⟨min (i.1 + 1) (n - 1), by have := i.isLt; omega⟩
+
 @[simp] theorem tridiagonalHessenberg_apply_val (i : Fin n) :
     (tridiagonalHessenberg n i).1 = min (i.1 + 1) (n - 1) := rfl
+
 theorem tridiagonalHessenberg_apply_of_lt {i : Fin n} (hi : i.1 + 1 < n) :
     (tridiagonalHessenberg n i).1 = i.1 + 1 := by simp only [tridiagonalHessenberg_apply_val]; omega
+
 theorem isHessenbergFunction_tridiagonalHessenberg (n : ℕ) :
     IsHessenbergFunction (tridiagonalHessenberg n) :=
   ⟨fun i j hij ↦ by
@@ -106,7 +118,9 @@ theorem isHessenbergFunction_tridiagonalHessenberg (n : ℕ) :
 
 /-- The full Hessenberg function `h(i) = n - 1` (`1`-indexed `(n, …, n)`). -/
 def fullHessenberg (n : ℕ) : Fin n → Fin n := fun i ↦ ⟨n - 1, by have := i.isLt; omega⟩
+
 @[simp] theorem fullHessenberg_apply_val (i : Fin n) : (fullHessenberg n i).1 = n - 1 := rfl
+
 theorem isHessenbergFunction_fullHessenberg (n : ℕ) : IsHessenbergFunction (fullHessenberg n) :=
   ⟨fun _ _ _ ↦ le_rfl, fun i ↦ by change i.1 ≤ n - 1; have := i.isLt; omega⟩
 
@@ -115,11 +129,14 @@ theorem isHessenbergFunction_fullHessenberg (n : ℕ) : IsHessenbergFunction (fu
 def bumpHessenberg (k : Fin n) : Fin n → Fin n :=
   fun i ↦ ⟨if i = k then min (k.1 + 2) (n - 1) else min (i.1 + 1) (n - 1), by
     have := i.isLt; have := k.isLt; split_ifs <;> omega⟩
+
 @[simp] theorem bumpHessenberg_apply_val (k i : Fin n) :
     (bumpHessenberg k i).1 =
       if i = k then min (k.1 + 2) (n - 1) else min (i.1 + 1) (n - 1) := rfl
+
 theorem bumpHessenberg_apply_self {k : Fin n} (hk : k.1 + 2 < n) :
     (bumpHessenberg k k).1 = k.1 + 2 := by simp only [bumpHessenberg_apply_val, ↓reduceIte]; omega
+
 theorem bumpHessenberg_apply_ne {k i : Fin n} (hi : i ≠ k) :
     (bumpHessenberg k i).1 = min (i.1 + 1) (n - 1) := by simp [bumpHessenberg_apply_val, hi]
 
@@ -140,8 +157,10 @@ theorem isHessenbergFunction_bumpHessenberg (k : Fin n) :
 
 /-- Irreducibility predicate: `h(i) > i` for every `0 ≤ i < n - 1` (no block-diagonal split). -/
 def IsIrreducibleHessenberg (h : Fin n → Fin n) : Prop := ∀ i : Fin n, i.1 + 1 < n → i < h i
+
 theorem isIrreducibleHessenberg_def (h : Fin n → Fin n) :
     IsIrreducibleHessenberg h ↔ ∀ i : Fin n, i.1 + 1 < n → i < h i := Iff.rfl
+
 /-- Decidability of `IsIrreducibleHessenberg` on `Fin n`. -/
 instance instDecidableIsIrreducibleHessenberg (h : Fin n → Fin n) :
     Decidable (IsIrreducibleHessenberg h) :=
@@ -169,15 +188,18 @@ theorem isIrreducibleHessenberg_tridiagonalHessenberg (n : ℕ) :
     IsIrreducibleHessenberg (tridiagonalHessenberg n) :=
   (isIrreducibleHessenberg_iff_tridiagonalHessenberg_le
     (isHessenbergFunction_tridiagonalHessenberg n)).mpr le_rfl
+
 theorem isIrreducibleHessenberg_fullHessenberg (n : ℕ) :
     IsIrreducibleHessenberg (fullHessenberg n) :=
   fun i hi ↦ Fin.lt_def.mpr (by simp only [fullHessenberg_apply_val]; omega)
+
 theorem isIrreducibleHessenberg_bumpHessenberg (k : Fin n) :
     IsIrreducibleHessenberg (bumpHessenberg k) := fun i hi ↦ by
   refine Fin.lt_def.mpr ?_; simp only [bumpHessenberg_apply_val]
   by_cases h : i = k <;> simp only [h, ↓reduceIte]
   · have := congrArg Fin.val h; omega
   · omega
+
 theorem not_isIrreducibleHessenberg_diagonalHessenberg (hn : 2 ≤ n) :
     ¬ IsIrreducibleHessenberg (diagonalHessenberg n) := by
   rw [not_isIrreducibleHessenberg_iff (isHessenbergFunction_diagonalHessenberg n)]
@@ -186,11 +208,13 @@ theorem not_isIrreducibleHessenberg_diagonalHessenberg (hn : 2 ≤ n) :
 /-- Active strictly upper-triangular pairs `(i, j)` with `i < j ≤ h(i)`. -/
 def hessenbergEdges (h : Fin n → Fin n) : Finset (Fin n × Fin n) :=
   Finset.univ.filter fun p ↦ p.1 < p.2 ∧ p.2 ≤ h p.1
+
 @[simp] theorem mem_hessenbergEdges_iff {h : Fin n → Fin n} {p : Fin n × Fin n} :
     p ∈ hessenbergEdges h ↔ p.1 < p.2 ∧ p.2 ≤ h p.1 := by simp [hessenbergEdges]
 
 /-- Complex dimension `∑ i, (h i - i)` of the isospectral staircase manifold `M_h(Λ)`. -/
 def hessenbergDim (h : Fin n → Fin n) : ℕ := ∑ i : Fin n, ((h i).1 - i.1)
+
 theorem hessenbergDim_def (h : Fin n → Fin n) :
     hessenbergDim h = ∑ i : Fin n, ((h i).1 - i.1) := rfl
 
@@ -253,13 +277,16 @@ theorem hessenbergDim_bumpHessenberg {k : Fin n} (hk : k.1 + 2 < n) :
 
 /-- Effective torus-action complexity `(∑ i, (h(i) - i)) - (n - 1)` in `ℤ`. -/
 def hessenbergComplexity (h : Fin n → Fin n) : ℤ := (hessenbergDim h : ℤ) - ((n : ℤ) - 1)
+
 theorem hessenbergComplexity_def (h : Fin n → Fin n) :
     hessenbergComplexity h = (hessenbergDim h : ℤ) - ((n : ℤ) - 1) := rfl
 
 /-- Natural-number complexity `(∑ i, (h(i) - i)) - (n - 1)`. -/
 def hessenbergComplexityNat (h : Fin n → Fin n) : ℕ := hessenbergDim h - (n - 1)
+
 theorem hessenbergComplexityNat_def (h : Fin n → Fin n) :
     hessenbergComplexityNat h = hessenbergDim h - (n - 1) := rfl
+
 theorem coe_hessenbergComplexityNat {h : Fin n → Fin n} (hn : 1 ≤ n)
     (hdim : n - 1 ≤ hessenbergDim h) :
     (hessenbergComplexityNat h : ℤ) = hessenbergComplexity h := by
@@ -388,6 +415,7 @@ variable {n : ℕ}
 whenever `h i < j` (matching the flag condition `A(V_i) ⊆ V_{h(i)}`). -/
 def IsHessenbergMatrix {R : Type*} [Zero R] (h : Fin n → Fin n)
     (A : Matrix (Fin n) (Fin n) R) : Prop := ∀ i j, h i < j → A j i = 0
+
 theorem isHessenbergMatrix_def {R : Type*} [Zero R] (h : Fin n → Fin n)
     (A : Matrix (Fin n) (Fin n) R) :
     IsHessenbergMatrix h A ↔ ∀ i j, h i < j → A j i = 0 := Iff.rfl
@@ -396,6 +424,7 @@ theorem isHessenbergMatrix_def {R : Type*} [Zero R] (h : Fin n → Fin n)
 `IsHessenbergMatrix h A`. -/
 def IsHermitianStaircase {R : Type*} [Zero R] [Star R] (h : Fin n → Fin n)
     (A : Matrix (Fin n) (Fin n) R) : Prop := A.IsHermitian ∧ IsHessenbergMatrix h A
+
 theorem isHermitianStaircase_def {R : Type*} [Zero R] [Star R] (h : Fin n → Fin n)
     (A : Matrix (Fin n) (Fin n) R) :
     IsHermitianStaircase h A ↔ A.IsHermitian ∧ IsHessenbergMatrix h A := Iff.rfl
@@ -454,13 +483,16 @@ variable {ι : Type*}
 
 /-- The real-part diagonal map `A ↦ (i ↦ (A i i).re)` on complex matrices. -/
 def diagReal (A : Matrix ι ι ℂ) : ι → ℝ := fun i ↦ (A i i).re
+
 @[simp] theorem diagReal_apply (A : Matrix ι ι ℂ) (i : ι) : diagReal A i = (A i i).re := rfl
+
 @[simp] theorem diagReal_diagonal [DecidableEq ι] (w : ι → ℝ) :
     diagReal (diagonal fun i ↦ (w i : ℂ)) = w := by ext i; simp [diagReal]
 
 /-- The **permutohedron** of `Λ : ι → ℝ`: the convex hull of `{Λ ∘ σ | σ ∈ Equiv.Perm ι}`. -/
 def permutohedron (Λ : ι → ℝ) : Set (ι → ℝ) :=
   convexHull ℝ (Set.range fun σ : Equiv.Perm ι ↦ Λ ∘ σ)
+
 theorem permutohedron_def (Λ : ι → ℝ) :
     permutohedron Λ = convexHull ℝ (Set.range fun σ : Equiv.Perm ι ↦ Λ ∘ σ) := rfl
 
@@ -497,11 +529,14 @@ variable [Fintype ι] [DecidableEq ι]
 def IsospectralHermitian (Λ : ι → ℝ) : Set (Matrix ι ι ℂ) :=
   {A | ∃ U : unitaryGroup ι ℂ,
     A = (U : Matrix ι ι ℂ) * diagonal (fun i ↦ (Λ i : ℂ)) * star (U : Matrix ι ι ℂ)}
+
 theorem mem_isospectralHermitian_iff {Λ : ι → ℝ} {A : Matrix ι ι ℂ} :
     A ∈ IsospectralHermitian Λ ↔ ∃ U : unitaryGroup ι ℂ,
       A = (U : Matrix ι ι ℂ) * diagonal (fun i ↦ (Λ i : ℂ)) * star (U : Matrix ι ι ℂ) := Iff.rfl
+
 theorem diagonal_mem_isospectralHermitian (Λ : ι → ℝ) :
     diagonal (fun i ↦ (Λ i : ℂ)) ∈ IsospectralHermitian Λ := ⟨1, by simp⟩
+
 theorem isospectralHermitian_nonempty (Λ : ι → ℝ) : (IsospectralHermitian Λ).Nonempty :=
   ⟨diagonal fun i ↦ (Λ i : ℂ), diagonal_mem_isospectralHermitian Λ⟩
 
@@ -630,6 +665,7 @@ variable {n : ℕ}
 /-- The **isospectral staircase space** `M_h(Λ) ⊆ Herm(Λ)`. -/
 def IsospectralStaircase (h : Fin n → Fin n) (Λ : Fin n → ℝ) :
     Set (Matrix (Fin n) (Fin n) ℂ) := {A ∈ IsospectralHermitian Λ | IsHessenbergMatrix h A}
+
 @[simp] theorem mem_isospectralStaircase_iff {h : Fin n → Fin n} {Λ : Fin n → ℝ}
     {A : Matrix (Fin n) (Fin n) ℂ} :
     A ∈ IsospectralStaircase h Λ ↔ A ∈ IsospectralHermitian Λ ∧ IsHessenbergMatrix h A := Iff.rfl
@@ -637,27 +673,33 @@ def IsospectralStaircase (h : Fin n → Fin n) (Λ : Fin n → ℝ) :
 theorem isHermitianStaircase_of_mem_isospectralStaircase {h : Fin n → Fin n} {Λ : Fin n → ℝ}
     {A : Matrix (Fin n) (Fin n) ℂ} (hA : A ∈ IsospectralStaircase h Λ) :
     IsHermitianStaircase h A := ⟨isHermitian_of_mem_isospectralHermitian hA.1, hA.2⟩
+
 /-- `IsospectralStaircase h Λ` is closed in `Matrix (Fin n) (Fin n) ℂ`. -/
 theorem isClosed_isospectralStaircase (h : Fin n → Fin n) (Λ : Fin n → ℝ) :
     IsClosed (IsospectralStaircase h Λ) :=
   (isClosed_isospectralHermitian Λ).inter (isClosed_isHessenbergMatrix h)
+
 /-- `IsospectralStaircase h Λ` is compact as a closed subset of `IsospectralHermitian Λ`. -/
 theorem isCompact_isospectralStaircase (h : Fin n → Fin n) (Λ : Fin n → ℝ) :
     IsCompact (IsospectralStaircase h Λ) :=
   (isCompact_isospectralHermitian Λ).of_isClosed_subset
     (isClosed_isospectralStaircase h Λ) (fun _ hA ↦ hA.1)
+
 /-- Compactness of `Matrix.IsospectralStaircase h Λ`. -/
 instance instCompactSpaceIsospectralStaircase (h : Fin n → Fin n) (Λ : Fin n → ℝ) :
     CompactSpace (IsospectralStaircase h Λ) :=
   isCompact_iff_compactSpace.mp (isCompact_isospectralStaircase h Λ)
+
 theorem isospectralStaircase_mono {h₁ h₂ : Fin n → Fin n} (hle : h₁ ≤ h₂) (Λ : Fin n → ℝ) :
     IsospectralStaircase h₁ Λ ⊆ IsospectralStaircase h₂ Λ :=
   fun _ hA ↦ ⟨hA.1, isHessenbergMatrix_mono hle hA.2⟩
+
 theorem diagonal_comp_perm_mem_isospectralStaircase {h : Fin n → Fin n} (hh : ∀ i, i ≤ h i)
     (Λ : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
     diagonal (fun i ↦ (Λ (σ i) : ℂ)) ∈ IsospectralStaircase h Λ :=
   ⟨diagonal_comp_perm_mem_isospectralHermitian Λ σ,
     isHessenbergMatrix_of_isDiag hh (isDiag_diagonal _)⟩
+
 theorem isospectralStaircase_nonempty {h : Fin n → Fin n} (hh : ∀ i, i ≤ h i) (Λ : Fin n → ℝ) :
     (IsospectralStaircase h Λ).Nonempty :=
   ⟨diagonal fun i ↦ (Λ i : ℂ), diagonal_comp_perm_mem_isospectralStaircase hh Λ 1⟩
@@ -698,6 +740,7 @@ theorem isospectralStaircase_fullHessenberg (Λ : Fin n → ℝ) :
 theorem image_diagReal_isospectralStaircase_subset (h : Fin n → Fin n) (Λ : Fin n → ℝ) :
     diagReal '' IsospectralStaircase h Λ ⊆ permutohedron Λ := by
   rw [← image_diagReal_isospectralHermitian Λ]; exact Set.image_mono fun _ hA ↦ hA.1
+
 theorem image_diagReal_isospectralStaircase_fullHessenberg (Λ : Fin n → ℝ) :
     diagReal '' IsospectralStaircase (fullHessenberg n) Λ = permutohedron Λ := by
   rw [isospectralStaircase_fullHessenberg, image_diagReal_isospectralHermitian]
@@ -714,6 +757,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 noncomputable def diagTorusConj (t : ι → Circle) (A : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   (TauCeti.unitaryTorusHom ι t : Matrix ι ι ℂ) * A *
     star (TauCeti.unitaryTorusHom ι t : Matrix ι ι ℂ)
+
 theorem diagTorusConj_def (t : ι → Circle) (A : Matrix ι ι ℂ) :
     diagTorusConj t A = (TauCeti.unitaryTorusHom ι t : Matrix ι ι ℂ) * A *
       star (TauCeti.unitaryTorusHom ι t : Matrix ι ι ℂ) := rfl
@@ -723,7 +767,9 @@ theorem diagTorusConj_def (t : ι → Circle) (A : Matrix ι ι ℂ) :
   rw [diagTorusConj_def, TauCeti.coe_unitaryTorusHom, star_eq_conjTranspose,
     diagonal_conjTranspose]
   simp [diagonal_mul, mul_diagonal]
+
 @[simp] theorem diagTorusConj_one (A : Matrix ι ι ℂ) : diagTorusConj 1 A = A := by ext i j; simp
+
 theorem diagTorusConj_mul (t₁ t₂ : ι → Circle) (A : Matrix ι ι ℂ) :
     diagTorusConj (t₁ * t₂) A = diagTorusConj t₁ (diagTorusConj t₂ A) := by
   ext i j; simp only [diagTorusConj_apply, Pi.mul_apply, Circle.coe_mul, star_mul']; ring
@@ -756,6 +802,7 @@ theorem diagTorusConj_mem_isospectralHermitian_iff {Λ : ι → ℝ} (t : ι →
 theorem diagTorusConj_apply_self (t : ι → Circle) (A : Matrix ι ι ℂ) (i : ι) :
     diagTorusConj t A i i = A i i := by
   rw [diagTorusConj_apply, mul_right_comm, circle_mul_star_self, one_mul]
+
 /-- `diagReal` is invariant under diagonal torus conjugation. -/
 @[simp] theorem diagReal_diagTorusConj (t : ι → Circle) (A : Matrix ι ι ℂ) :
     diagReal (diagTorusConj t A) = diagReal A := by
@@ -999,17 +1046,24 @@ variable {ι : Type*} [DecidableEq ι]
 
 /-- The integer root weight `α_{i,j} = e_i - e_j` in `ι → ℤ`. -/
 def rootWeight (i j : ι) : ι → ℤ := Pi.single i (1 : ℤ) - Pi.single j (1 : ℤ)
+
 theorem rootWeight_def (i j : ι) : rootWeight i j = Pi.single i (1 : ℤ) - Pi.single j (1 : ℤ) := rfl
+
 @[simp] theorem rootWeight_apply (i j k : ι) :
     rootWeight i j k = (if k = i then (1 : ℤ) else 0) - (if k = j then (1 : ℤ) else 0) := by
   simp [rootWeight_def, Pi.single_apply]
+
 @[simp] theorem rootWeight_self (i : ι) : rootWeight i i = 0 := by ext k; simp
+
 theorem rootWeight_neg (i j : ι) : -rootWeight i j = rootWeight j i := by ext k; simp
+
 /-- Triangle additive identity: `α_{i,j} + α_{j,k} = α_{i,k}`. -/
 theorem rootWeight_add_rootWeight (i j k : ι) : rootWeight i j + rootWeight j k = rootWeight i k :=
   by ext l; simp [rootWeight_apply]
+
 theorem rootWeight_sum [Fintype ι] (i j : ι) : ∑ k : ι, rootWeight i j k = 0 := by
   simp [Finset.sum_sub_distrib]
+
 theorem rootWeight_ne_zero {i j : ι} (hij : i ≠ j) : rootWeight i j ≠ 0 := fun h0 ↦ by
   have := congr_fun h0 i; simp [hij] at this
 
@@ -1058,6 +1112,7 @@ theorem rootWeight_injOn_lt {n : ℕ} :
 /-- The finite set of root weights `α_{i,j} = e_i - e_j` over all active edges `(i, j)` of `h`. -/
 def hessenbergRootWeights {n : ℕ} (h : Fin n → Fin n) : Finset (Fin n → ℤ) :=
   (hessenbergEdges h).image fun p ↦ rootWeight p.1 p.2
+
 theorem hessenbergRootWeights_def {n : ℕ} (h : Fin n → Fin n) :
     hessenbergRootWeights h = (hessenbergEdges h).image fun p ↦ rootWeight p.1 p.2 := rfl
 

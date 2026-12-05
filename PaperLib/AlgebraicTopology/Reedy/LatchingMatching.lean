@@ -53,22 +53,27 @@ open CategoryTheory Limits Opposite
 
 private lemma eq_of_identities_aux {C : Type*} [Category* C] {X Y : C} {f : X ⟶ Y}
     (hf : MorphismProperty.identities C f) : X = Y := by obtain ⟨_⟩ := hf; rfl
+
 private lemma over_eq_of_left_eq {C : Type*} [Category* C] {x : C} {f g : Over x}
     (hobj : f.left = g.left) (hhom : eqToHom hobj ≫ g.hom = f.hom) : f = g := by
   obtain ⟨fl, ⟨⟨⟩⟩, fh⟩ := f; obtain ⟨gl, ⟨⟨⟩⟩, gh⟩ := g; change fl = gl at hobj; subst hobj
   obtain rfl : gh = fh := by simpa using hhom
   rfl
+
 private lemma under_eq_of_right_eq {C : Type*} [Category* C] {x : C} {f g : Under x}
     (hobj : f.right = g.right) (hhom : f.hom ≫ eqToHom hobj = g.hom) : f = g := by
   obtain ⟨⟨⟨⟩⟩, fr, fh⟩ := f; obtain ⟨⟨⟨⟩⟩, gr, gh⟩ := g; change fr = gr at hobj; subst hobj
   obtain rfl : fh = gh := by simpa using hhom
   rfl
+
 private lemma sigma_snd_eqToHom {n : ℕ} {P : Fin n → SimplexCategory} {x : SimplexCategory}
     {a b : Σ k : Fin n, (P k ⟶ x)} (hab : a = b) :
     eqToHom (congrArg (fun s ↦ P s.1) hab.symm) ≫ a.2 = b.2 := by cases hab; simp
+
 private lemma sigma_snd_comp_eqToHom {n : ℕ} {P : Fin n → SimplexCategory} {x : SimplexCategory}
     {a b : Σ k : Fin n, (x ⟶ P k)} (hab : a = b) :
     a.2 ≫ eqToHom (congrArg (fun s ↦ P s.1) hab) = b.2 := by cases hab; simp
+
 private lemma unop_eqToHom {C : Type*} [Category* C] {a b : Cᵒᵖ} (h : a = b) :
     (eqToHom h).unop = eqToHom (congrArg Opposite.unop h.symm) := by cases h; rfl
 
@@ -91,6 +96,7 @@ def latchingObjProp (W₂ : MorphismProperty C) (x : C) : ObjectProperty (Over x
 /-- Unfolding equation for `latchingObjProp`. -/
 lemma latchingObjProp_def (W₂ : MorphismProperty C) (x : C) :
     latchingObjProp W₂ x = fun f ↦ W₂ f.hom ∧ ¬ MorphismProperty.identities C f.hom := rfl
+
 /-- Membership in `latchingObjProp W₂ x` characterizes non-identity morphisms in `W₂` into `x`. -/
 @[simp, grind =] lemma mem_latchingObjProp_iff (W₂ : MorphismProperty C) (x : C) (f : Over x) :
     latchingObjProp W₂ x f ↔ W₂ f.hom ∧ ¬ MorphismProperty.identities C f.hom := .rfl
@@ -106,9 +112,11 @@ abbrev LatchingCategory (W₂ : MorphismProperty C) (x : C) :=
 /-- Unfolding equation for `latchingProj`. -/
 lemma latchingProj_def (W₂ : MorphismProperty C) (x : C) :
     latchingProj W₂ x = (latchingObjProp W₂ x).ι ⋙ Over.forget x := rfl
+
 /-- Action of `latchingProj W₂ x` on objects. -/
 @[simp] lemma latchingProj_obj (W₂ : MorphismProperty C) (x : C) (u : LatchingCategory W₂ x) :
     (latchingProj W₂ x).obj u = u.obj.left := rfl
+
 /-- Action of `latchingProj W₂ x` on morphisms. -/
 @[simp] lemma latchingProj_map (W₂ : MorphismProperty C) (x : C)
     {u v : LatchingCategory W₂ x} (k : u ⟶ v) : (latchingProj W₂ x).map k = k.hom.left := rfl
@@ -120,6 +128,7 @@ def matchingObjProp (W₁ : MorphismProperty C) (x : C) : ObjectProperty (Under 
 /-- Unfolding equation for `matchingObjProp`. -/
 lemma matchingObjProp_def (W₁ : MorphismProperty C) (x : C) :
     matchingObjProp W₁ x = fun f ↦ W₁ f.hom ∧ ¬ MorphismProperty.identities C f.hom := rfl
+
 /-- Membership in `matchingObjProp W₁ x` characterizes non-identity morphisms in `W₁` out of `x`.
 -/
 @[simp, grind =] lemma mem_matchingObjProp_iff (W₁ : MorphismProperty C) (x : C) (f : Under x) :
@@ -136,9 +145,11 @@ abbrev MatchingCategory (W₁ : MorphismProperty C) (x : C) :=
 /-- Unfolding equation for `matchingProj`. -/
 lemma matchingProj_def (W₁ : MorphismProperty C) (x : C) :
     matchingProj W₁ x = (matchingObjProp W₁ x).ι ⋙ Under.forget x := rfl
+
 /-- Action of `matchingProj W₁ x` on objects. -/
 @[simp] lemma matchingProj_obj (W₁ : MorphismProperty C) (x : C) (u : MatchingCategory W₁ x) :
     (matchingProj W₁ x).obj u = u.obj.right := rfl
+
 /-- Action of `matchingProj W₁ x` on morphisms. -/
 @[simp] lemma matchingProj_map (W₁ : MorphismProperty C) (x : C)
     {u v : MatchingCategory W₁ x} (k : u ⟶ v) : (matchingProj W₁ x).map k = k.hom.right := rfl
@@ -382,6 +393,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 /-- The latching diagram `LatchingCategory W₂ x ⥤ D` of `F : C ⥤ D` at `x : C`. -/
 @[reducible] def latchingDiagram (W₂ : MorphismProperty C) (F : C ⥤ D) (x : C) :
     LatchingCategory W₂ x ⥤ D := latchingProj W₂ x ⋙ F
+
 /-- Unfolding equation for `latchingDiagram`. -/
 lemma latchingDiagram_def (W₂ : MorphismProperty C) (F : C ⥤ D) (x : C) :
     latchingDiagram W₂ F x = latchingProj W₂ x ⋙ F := rfl
@@ -397,6 +409,7 @@ def latchingTargetCocone (W₂ : MorphismProperty C) (F : C ⥤ D) (x : C) :
 /-- The latching object `L_x F = colimit (latchingDiagram W₂ F x)` of `F : C ⥤ D` at `x : C`. -/
 @[reducible] noncomputable def latchingObj (W₂ : MorphismProperty C) (F : C ⥤ D) (x : C)
     [HasColimit (latchingDiagram W₂ F x)] : D := colimit (latchingDiagram W₂ F x)
+
 /-- Unfolding equation for `latchingObj`. -/
 lemma latchingObj_def (W₂ : MorphismProperty C) (F : C ⥤ D) (x : C)
     [HasColimit (latchingDiagram W₂ F x)] :
@@ -406,10 +419,12 @@ lemma latchingObj_def (W₂ : MorphismProperty C) (F : C ⥤ D) (x : C)
 noncomputable def latchingMap (W₂ : MorphismProperty C) (F : C ⥤ D) (x : C)
     [HasColimit (latchingDiagram W₂ F x)] : latchingObj W₂ F x ⟶ F.obj x :=
   colimit.desc (latchingDiagram W₂ F x) (latchingTargetCocone W₂ F x)
+
 /-- Unfolding equation for `latchingMap`. -/
 lemma latchingMap_def (W₂ : MorphismProperty C) (F : C ⥤ D) (x : C)
     [HasColimit (latchingDiagram W₂ F x)] :
     latchingMap W₂ F x = colimit.desc (latchingDiagram W₂ F x) (latchingTargetCocone W₂ F x) := rfl
+
 /-- Composing a latching colimit coprojection with `latchingMap W₂ F x` yields `F.map u.obj.hom`.
 -/
 @[reassoc (attr := simp)] lemma ι_latchingMap (W₂ : MorphismProperty C) (F : C ⥤ D) (x : C)
@@ -428,10 +443,12 @@ noncomputable def latchingObjMap (W₂ : MorphismProperty C) {F G : C ⥤ D} (τ
     [HasColimit (latchingDiagram W₂ F x)] [HasColimit (latchingDiagram W₂ G x)] :
     latchingObj W₂ F x ⟶ latchingObj W₂ G x :=
   colimMap (Functor.whiskerLeft (latchingProj W₂ x) τ)
+
 /-- Unfolding equation for `latchingObjMap`. -/
 lemma latchingObjMap_def (W₂ : MorphismProperty C) {F G : C ⥤ D} (τ : F ⟶ G) (x : C)
     [HasColimit (latchingDiagram W₂ F x)] [HasColimit (latchingDiagram W₂ G x)] :
     latchingObjMap W₂ τ x = colimMap (Functor.whiskerLeft (latchingProj W₂ x) τ) := rfl
+
 /-- Action of `latchingObjMap W₂ τ x` on latching colimit coprojections. -/
 @[reassoc (attr := simp)] lemma ι_latchingObjMap (W₂ : MorphismProperty C) {F G : C ⥤ D}
     (τ : F ⟶ G) (x : C) [HasColimit (latchingDiagram W₂ F x)] [HasColimit (latchingDiagram W₂ G x)]
@@ -464,6 +481,7 @@ lemma latchingObjMap_def (W₂ : MorphismProperty C) {F G : C ⥤ D} (τ : F ⟶
 @[reducible] noncomputable def relativeLatchingObj (W₂ : MorphismProperty C) {F G : C ⥤ D}
     (τ : F ⟶ G) (x : C) [HasColimit (latchingDiagram W₂ F x)] [HasColimit (latchingDiagram W₂ G x)]
     [HasPushouts D] : D := pushout (latchingMap W₂ F x) (latchingObjMap W₂ τ x)
+
 /-- Unfolding equation for `relativeLatchingObj`. -/
 lemma relativeLatchingObj_def (W₂ : MorphismProperty C) {F G : C ⥤ D} (τ : F ⟶ G) (x : C)
     [HasColimit (latchingDiagram W₂ F x)] [HasColimit (latchingDiagram W₂ G x)] [HasPushouts D] :
@@ -474,17 +492,20 @@ noncomputable def relativeLatchingMap (W₂ : MorphismProperty C) {F G : C ⥤ D
     [HasColimit (latchingDiagram W₂ F x)] [HasColimit (latchingDiagram W₂ G x)]
     [HasPushouts D] : relativeLatchingObj W₂ τ x ⟶ G.obj x :=
   pushout.desc (τ.app x) (latchingMap W₂ G x) (latchingObjMap_latchingMap W₂ τ x).symm
+
 /-- Unfolding equation for `relativeLatchingMap`. -/
 lemma relativeLatchingMap_def (W₂ : MorphismProperty C) {F G : C ⥤ D} (τ : F ⟶ G) (x : C)
     [HasColimit (latchingDiagram W₂ F x)] [HasColimit (latchingDiagram W₂ G x)] [HasPushouts D] :
     relativeLatchingMap W₂ τ x =
       pushout.desc (τ.app x) (latchingMap W₂ G x) (latchingObjMap_latchingMap W₂ τ x).symm := rfl
+
 /-- Composing the left pushout leg with `relativeLatchingMap W₂ τ x` recovers `τ.app x`. -/
 @[reassoc (attr := simp)] lemma inl_relativeLatchingMap (W₂ : MorphismProperty C) {F G : C ⥤ D}
     (τ : F ⟶ G) (x : C) [HasColimit (latchingDiagram W₂ F x)] [HasColimit (latchingDiagram W₂ G x)]
     [HasPushouts D] :
     pushout.inl (latchingMap W₂ F x) (latchingObjMap W₂ τ x) ≫ relativeLatchingMap W₂ τ x =
       τ.app x := pushout.inl_desc _ _ _
+
 /-- Composing the right pushout leg with `relativeLatchingMap W₂ τ x` recovers
 `latchingMap W₂ G x`. -/
 @[reassoc (attr := simp)] lemma inr_relativeLatchingMap (W₂ : MorphismProperty C) {F G : C ⥤ D}
@@ -523,6 +544,7 @@ noncomputable def relativeLatchingArrowFunctor (W₂ : MorphismProperty C) (x : 
 /-- The matching diagram `MatchingCategory W₁ x ⥤ D` of `F : C ⥤ D` at `x : C`. -/
 @[reducible] def matchingDiagram (W₁ : MorphismProperty C) (F : C ⥤ D) (x : C) :
     MatchingCategory W₁ x ⥤ D := matchingProj W₁ x ⋙ F
+
 /-- Unfolding equation for `matchingDiagram`. -/
 lemma matchingDiagram_def (W₁ : MorphismProperty C) (F : C ⥤ D) (x : C) :
     matchingDiagram W₁ F x = matchingProj W₁ x ⋙ F := rfl
@@ -538,6 +560,7 @@ def matchingSourceCone (W₁ : MorphismProperty C) (F : C ⥤ D) (x : C) :
 /-- The matching object `M_x F = limit (matchingDiagram W₁ F x)` of `F : C ⥤ D` at `x : C`. -/
 @[reducible] noncomputable def matchingObj (W₁ : MorphismProperty C) (F : C ⥤ D) (x : C)
     [HasLimit (matchingDiagram W₁ F x)] : D := limit (matchingDiagram W₁ F x)
+
 /-- Unfolding equation for `matchingObj`. -/
 lemma matchingObj_def (W₁ : MorphismProperty C) (F : C ⥤ D) (x : C)
     [HasLimit (matchingDiagram W₁ F x)] :
@@ -547,10 +570,12 @@ lemma matchingObj_def (W₁ : MorphismProperty C) (F : C ⥤ D) (x : C)
 noncomputable def matchingMap (W₁ : MorphismProperty C) (F : C ⥤ D) (x : C)
     [HasLimit (matchingDiagram W₁ F x)] : F.obj x ⟶ matchingObj W₁ F x :=
   limit.lift (matchingDiagram W₁ F x) (matchingSourceCone W₁ F x)
+
 /-- Unfolding equation for `matchingMap`. -/
 lemma matchingMap_def (W₁ : MorphismProperty C) (F : C ⥤ D) (x : C)
     [HasLimit (matchingDiagram W₁ F x)] :
     matchingMap W₁ F x = limit.lift (matchingDiagram W₁ F x) (matchingSourceCone W₁ F x) := rfl
+
 /-- Composing `matchingMap W₁ F x` with a matching limit projection yields `F.map u.obj.hom`. -/
 @[reassoc (attr := simp)] lemma matchingMap_π (W₁ : MorphismProperty C) (F : C ⥤ D) (x : C)
     [HasLimit (matchingDiagram W₁ F x)] (u : MatchingCategory W₁ x) :
@@ -568,10 +593,12 @@ noncomputable def matchingObjMap (W₁ : MorphismProperty C) {F G : C ⥤ D} (τ
     [HasLimit (matchingDiagram W₁ F x)] [HasLimit (matchingDiagram W₁ G x)] :
     matchingObj W₁ F x ⟶ matchingObj W₁ G x :=
   limMap (Functor.whiskerLeft (matchingProj W₁ x) τ)
+
 /-- Unfolding equation for `matchingObjMap`. -/
 lemma matchingObjMap_def (W₁ : MorphismProperty C) {F G : C ⥤ D} (τ : F ⟶ G) (x : C)
     [HasLimit (matchingDiagram W₁ F x)] [HasLimit (matchingDiagram W₁ G x)] :
     matchingObjMap W₁ τ x = limMap (Functor.whiskerLeft (matchingProj W₁ x) τ) := rfl
+
 /-- Action of `matchingObjMap W₁ τ x` on matching limit projections. -/
 @[reassoc (attr := simp)] lemma matchingObjMap_π (W₁ : MorphismProperty C) {F G : C ⥤ D}
     (τ : F ⟶ G) (x : C) [HasLimit (matchingDiagram W₁ F x)] [HasLimit (matchingDiagram W₁ G x)]
@@ -604,6 +631,7 @@ lemma matchingObjMap_def (W₁ : MorphismProperty C) {F G : C ⥤ D} (τ : F ⟶
 @[reducible] noncomputable def relativeMatchingObj (W₁ : MorphismProperty C) {F G : C ⥤ D}
     (τ : F ⟶ G) (x : C) [HasLimit (matchingDiagram W₁ F x)] [HasLimit (matchingDiagram W₁ G x)]
     [HasPullbacks D] : D := pullback (matchingObjMap W₁ τ x) (matchingMap W₁ G x)
+
 /-- Unfolding equation for `relativeMatchingObj`. -/
 lemma relativeMatchingObj_def (W₁ : MorphismProperty C) {F G : C ⥤ D} (τ : F ⟶ G) (x : C)
     [HasLimit (matchingDiagram W₁ F x)] [HasLimit (matchingDiagram W₁ G x)] [HasPullbacks D] :
@@ -614,11 +642,13 @@ noncomputable def relativeMatchingMap (W₁ : MorphismProperty C) {F G : C ⥤ D
     [HasLimit (matchingDiagram W₁ F x)] [HasLimit (matchingDiagram W₁ G x)]
     [HasPullbacks D] : F.obj x ⟶ relativeMatchingObj W₁ τ x :=
   pullback.lift (matchingMap W₁ F x) (τ.app x) (matchingMap_matchingObjMap W₁ τ x)
+
 /-- Unfolding equation for `relativeMatchingMap`. -/
 lemma relativeMatchingMap_def (W₁ : MorphismProperty C) {F G : C ⥤ D} (τ : F ⟶ G) (x : C)
     [HasLimit (matchingDiagram W₁ F x)] [HasLimit (matchingDiagram W₁ G x)] [HasPullbacks D] :
     relativeMatchingMap W₁ τ x =
       pullback.lift (matchingMap W₁ F x) (τ.app x) (matchingMap_matchingObjMap W₁ τ x) := rfl
+
 /-- Composing `relativeMatchingMap W₁ τ x` with the first pullback projection recovers
 `matchingMap W₁ F x`. -/
 @[reassoc (attr := simp)] lemma relativeMatchingMap_fst (W₁ : MorphismProperty C) {F G : C ⥤ D}
@@ -626,6 +656,7 @@ lemma relativeMatchingMap_def (W₁ : MorphismProperty C) {F G : C ⥤ D} (τ : 
     [HasPullbacks D] :
     relativeMatchingMap W₁ τ x ≫ pullback.fst (matchingObjMap W₁ τ x) (matchingMap W₁ G x) =
       matchingMap W₁ F x := pullback.lift_fst _ _ _
+
 /-- Composing `relativeMatchingMap W₁ τ x` with the second pullback projection recovers `τ.app x`.
 -/
 @[reassoc (attr := simp)] lemma relativeMatchingMap_snd (W₁ : MorphismProperty C) {F G : C ⥤ D}

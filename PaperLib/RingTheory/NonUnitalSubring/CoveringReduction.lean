@@ -1122,26 +1122,43 @@ section RingOps
 variable {R : Type*} [NonUnitalRing R]
 
 instance instZero : Zero (LeftColumnRing R) := ⟨⟨0, 0⟩⟩
+
 instance instAdd : Add (LeftColumnRing R) := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 instance instNeg : Neg (LeftColumnRing R) := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 instance instSub : Sub (LeftColumnRing R) := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 instance instSMulNat : SMul ℕ (LeftColumnRing R) := ⟨fun n u ↦ ⟨n • u.fst, n • u.snd⟩⟩
+
 instance instSMulInt : SMul ℤ (LeftColumnRing R) := ⟨fun n u ↦ ⟨n • u.fst, n • u.snd⟩⟩
+
 instance instMul : Mul (LeftColumnRing R) := ⟨fun u v ↦ ⟨u.fst * v.fst, u.snd * v.fst⟩⟩
 
 @[simp, grind =] theorem fst_zero : (0 : LeftColumnRing R).fst = 0 := by rfl
+
 @[simp, grind =] theorem snd_zero : (0 : LeftColumnRing R).snd = 0 := by rfl
+
 @[simp, grind =] theorem fst_add (u v : LeftColumnRing R) : (u + v).fst = u.fst + v.fst := by rfl
+
 @[simp, grind =] theorem snd_add (u v : LeftColumnRing R) : (u + v).snd = u.snd + v.snd := by rfl
+
 @[simp, grind =] theorem fst_neg (u : LeftColumnRing R) : (-u).fst = -u.fst := by rfl
+
 @[simp, grind =] theorem snd_neg (u : LeftColumnRing R) : (-u).snd = -u.snd := by rfl
+
 @[simp, grind =] theorem fst_sub (u v : LeftColumnRing R) : (u - v).fst = u.fst - v.fst := by rfl
+
 @[simp, grind =] theorem snd_sub (u v : LeftColumnRing R) : (u - v).snd = u.snd - v.snd := by rfl
+
 @[simp, grind =] theorem fst_nsmul (n : ℕ) (u : LeftColumnRing R) :
     (n • u).fst = n • u.fst := by rfl
+
 @[simp, grind =] theorem snd_nsmul (n : ℕ) (u : LeftColumnRing R) :
     (n • u).snd = n • u.snd := by rfl
+
 @[simp, grind =] theorem fst_mul (u v : LeftColumnRing R) : (u * v).fst = u.fst * v.fst := by rfl
+
 @[simp, grind =] theorem snd_mul (u v : LeftColumnRing R) : (u * v).snd = u.snd * v.fst := by rfl
 
 instance instNonUnitalRing : NonUnitalRing (LeftColumnRing R) where

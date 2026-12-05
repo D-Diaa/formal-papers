@@ -108,13 +108,16 @@ continuous linear map. -/
 @[expose] def toContinuousLinearMapOfBanachLattice (T : X →ₚ[ℝ] Y) : X →L[ℝ] Y :=
   T.toLinearMap.mkContinuous (exists_norm_apply_le_of_banachLattice T).choose
     (exists_norm_apply_le_of_banachLattice T).choose_spec.2
+
 /-- Defining identity for `PositiveLinearMap.toContinuousLinearMapOfBanachLattice`. -/
 theorem toContinuousLinearMapOfBanachLattice_def (T : X →ₚ[ℝ] Y) :
     T.toContinuousLinearMapOfBanachLattice =
       T.toLinearMap.mkContinuous (exists_norm_apply_le_of_banachLattice T).choose
         (exists_norm_apply_le_of_banachLattice T).choose_spec.2 := rfl
+
 @[simp, grind =] theorem toContinuousLinearMapOfBanachLattice_apply (T : X →ₚ[ℝ] Y) (x : X) :
     T.toContinuousLinearMapOfBanachLattice x = T x := rfl
+
 @[simp, grind =] theorem toLinearMap_toContinuousLinearMapOfBanachLattice (T : X →ₚ[ℝ] Y) :
     (T.toContinuousLinearMapOfBanachLattice : X →ₗ[ℝ] Y) = T.toLinearMap := rfl
 end BanachLattice
@@ -128,62 +131,79 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
 private lemma measurable_abs_coeFn (v : Ω →ₘ[μ] ℝ) : Measurable fun ω ↦ |v ω| :=
   continuous_abs.measurable.comp v.measurable
+
 private lemma aeEqFun_mul_add (a b c : Ω →ₘ[μ] ℝ) : a * (b + c) = a * b + a * c :=
   AEEqFun.toGerm_injective (by simp [mul_add])
+
 private lemma aeEqFun_add_mul (a b c : Ω →ₘ[μ] ℝ) : (a + b) * c = a * c + b * c :=
   AEEqFun.toGerm_injective (by simp [add_mul])
+
 private lemma aeEqFun_mul_smul (r : ℝ) (a b : Ω →ₘ[μ] ℝ) : a * (r • b) = r • (a * b) := by
   apply AEEqFun.ext
   filter_upwards [AEEqFun.coeFn_mul a (r • b), AEEqFun.coeFn_smul r b,
     AEEqFun.coeFn_smul r (a * b), AEEqFun.coeFn_mul a b] with ω h1 h2 h3 h4
   simp [h1, h2, h3, h4, mul_left_comm]
+
 private lemma aeEqFun_smul_mul (r : ℝ) (a b : Ω →ₘ[μ] ℝ) : (r • a) * b = r • (a * b) := by
   rw [mul_comm, aeEqFun_mul_smul, mul_comm]
+
 private lemma aeEqFun_zero_mul (a : Ω →ₘ[μ] ℝ) : (0 : Ω →ₘ[μ] ℝ) * a = 0 := by
   simpa using aeEqFun_smul_mul (0 : ℝ) a a
+
 private lemma aeEqFun_neg_mul (a b : Ω →ₘ[μ] ℝ) : (-a) * b = -(a * b) := by
   simpa using aeEqFun_smul_mul (-1 : ℝ) a b
+
 private lemma aeEqFun_mul_sub (a b c : Ω →ₘ[μ] ℝ) : a * (b - c) = a * b - a * c := by
   rw [sub_eq_add_neg, aeEqFun_mul_add, mul_comm a (-c), aeEqFun_neg_mul, mul_comm c a,
     ← sub_eq_add_neg]
+
 private lemma aeEqFun_sub_mul (a b c : Ω →ₘ[μ] ℝ) : (a - b) * c = a * c - b * c := by
   rw [sub_eq_add_neg, aeEqFun_add_mul, aeEqFun_neg_mul, ← sub_eq_add_neg]
+
 private lemma aeEqFun_abs_mul (a b : Ω →ₘ[μ] ℝ) : |a * b| = |a| * |b| := by
   apply AEEqFun.ext
   filter_upwards [AEEqFun.coeFn_abs (a * b), AEEqFun.coeFn_mul a b, AEEqFun.coeFn_mul |a| |b|,
     AEEqFun.coeFn_abs a, AEEqFun.coeFn_abs b] with ω h1 h2 h3 h4 h5
   simp [h1, h2, h3, h4, h5, abs_mul]
+
 private lemma aeEqFun_abs_abs (a : Ω →ₘ[μ] ℝ) : |(|a|)| = |a| := by
   apply AEEqFun.ext
   filter_upwards [AEEqFun.coeFn_abs |a|, AEEqFun.coeFn_abs a] with ω h1 h2; rw [h1, h2, abs_abs]
+
 private lemma aeEqFun_const_one_mul (a : Ω →ₘ[μ] ℝ) : AEEqFun.const Ω (1 : ℝ) * a = a := by
   apply AEEqFun.ext
   filter_upwards [AEEqFun.coeFn_mul (AEEqFun.const Ω (1 : ℝ)) a, AEEqFun.coeFn_const Ω (1 : ℝ)]
     with ω h1 h2; simp [h1, h2]
+
 private lemma aeEqFun_mul_const_one (a : Ω →ₘ[μ] ℝ) : a * AEEqFun.const Ω (1 : ℝ) = a := by
   rw [mul_comm, aeEqFun_const_one_mul]
+
 private lemma aeEqFun_add_le_add_right {a b : Ω →ₘ[μ] ℝ} (h : a ≤ b) (c : Ω →ₘ[μ] ℝ) :
     a + c ≤ b + c := by
   rw [← AEEqFun.coeFn_le] at h ⊢
   filter_upwards [h, AEEqFun.coeFn_add a c, AEEqFun.coeFn_add b c] with ω hω h1 h2
   rw [h1, h2, Pi.add_apply, Pi.add_apply]; exact add_le_add_left hω (c ω)
+
 private lemma aeEqFun_mul_nonneg {a b : Ω →ₘ[μ] ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a * b := by
   rw [← AEEqFun.coeFn_le] at ha hb ⊢
   filter_upwards [ha, hb, (AEEqFun.coeFn_zero : ((0 : Ω →ₘ[μ] ℝ) : Ω → ℝ) =ᵐ[μ] 0),
     AEEqFun.coeFn_mul a b] with ω haω hbω h0ω hmω
   rw [h0ω] at haω hbω ⊢; rw [hmω, Pi.mul_apply]; exact mul_nonneg haω hbω
+
 private lemma aeEqFun_abs_le_abs_iff {a b : Ω →ₘ[μ] ℝ} : |a| ≤ |b| ↔ ∀ᵐ ω ∂μ, |a ω| ≤ |b ω| := by
   rw [← AEEqFun.coeFn_le]
   exact ⟨fun h ↦ by filter_upwards [h, AEEqFun.coeFn_abs a, AEEqFun.coeFn_abs b] with ω hω ha hb
                     rwa [ha, hb] at hω,
          fun h ↦ by filter_upwards [h, AEEqFun.coeFn_abs a, AEEqFun.coeFn_abs b] with ω hω ha hb
                     rwa [ha, hb]⟩
+
 private lemma aeEqFun_mul_abs_le_mul_abs {a₁ a₂ : Ω →ₘ[μ] ℝ} (h : |a₁| ≤ |a₂|)
     (b : Ω →ₘ[μ] ℝ) : |a₁ * b| ≤ |a₂ * b| := by
   rw [aeEqFun_abs_le_abs_iff] at h ⊢
   filter_upwards [h, AEEqFun.coeFn_mul a₁ b, AEEqFun.coeFn_mul a₂ b] with ω hω h1 h2
   rw [h1, h2, Pi.mul_apply, Pi.mul_apply, abs_mul, abs_mul]
   exact mul_le_mul_of_nonneg_right hω (abs_nonneg _)
+
 private lemma eLpNorm_top_le_of_ae_abs_le {v : Ω →ₘ[μ] ℝ} {C : ℝ}
     (h : ∀ᵐ ω ∂μ, |v ω| ≤ C) : eLpNorm v ∞ μ ≤ ENNReal.ofReal C := by
   rw [eLpNorm_exponent_top v.aestronglyMeasurable]
@@ -228,15 +248,18 @@ def ofAbsLe {v : Ω →ₘ[μ] ℝ} {h : MultiplierSpace μ X Y} (hle : |v| ≤ 
   exists_toAEEqFun_eq_mul f :=
     let ⟨g, hg⟩ := h.exists_toAEEqFun_eq_mul f
     KoetheFunctionSpace.exists_of_abs_le _ g (hg.symm ▸ aeEqFun_mul_abs_le_mul_abs hle _)
+
 /-- Defining identity for `MultiplierSpace.ofAbsLe`. -/
 theorem ofAbsLe_def {v : Ω →ₘ[μ] ℝ} {h : MultiplierSpace μ X Y} (hle : |v| ≤ |h.val|) :
     (ofAbsLe hle).val = v := by rfl
+
 @[simp, grind =] theorem val_ofAbsLe {v : Ω →ₘ[μ] ℝ} {h : MultiplierSpace μ X Y}
     (hle : |v| ≤ |h.val|) : (ofAbsLe hle).val = v := by rfl
 
 /-- Zero multiplier in `MultiplierSpace μ X Y`. -/
 instance instZero : Zero (MultiplierSpace μ X Y) :=
   ⟨⟨0, fun _ ↦ ⟨0, by rw [map_zero, aeEqFun_zero_mul]⟩⟩⟩
+
 @[simp, grind =] theorem val_zero : (0 : MultiplierSpace μ X Y).val = 0 := rfl
 
 /-- Pointwise addition on `MultiplierSpace μ X Y`. -/
@@ -245,6 +268,7 @@ instance instAdd : Add (MultiplierSpace μ X Y) where
     let ⟨g₁, hg₁⟩ := h₁.exists_toAEEqFun_eq_mul f
     let ⟨g₂, hg₂⟩ := h₂.exists_toAEEqFun_eq_mul f
     ⟨g₁ + g₂, by rw [map_add, hg₁, hg₂, aeEqFun_add_mul]⟩⟩
+
 @[simp, grind =] theorem val_add (h₁ h₂ : MultiplierSpace μ X Y) :
     (h₁ + h₂).val = h₁.val + h₂.val := rfl
 
@@ -253,6 +277,7 @@ instance instNeg : Neg (MultiplierSpace μ X Y) where
   neg h := ⟨-h.val, fun f ↦
     let ⟨g, hg⟩ := h.exists_toAEEqFun_eq_mul f
     ⟨-g, by rw [map_neg, hg, aeEqFun_neg_mul]⟩⟩
+
 @[simp, grind =] theorem val_neg (h : MultiplierSpace μ X Y) : (-h).val = -h.val := rfl
 
 /-- Pointwise subtraction on `MultiplierSpace μ X Y`. -/
@@ -261,6 +286,7 @@ instance instSub : Sub (MultiplierSpace μ X Y) where
     let ⟨g₁, hg₁⟩ := h₁.exists_toAEEqFun_eq_mul f
     let ⟨g₂, hg₂⟩ := h₂.exists_toAEEqFun_eq_mul f
     ⟨g₁ - g₂, by rw [map_sub, hg₁, hg₂, aeEqFun_sub_mul]⟩⟩
+
 @[simp, grind =] theorem val_sub (h₁ h₂ : MultiplierSpace μ X Y) :
     (h₁ - h₂).val = h₁.val - h₂.val := rfl
 
@@ -273,6 +299,7 @@ instance instSMul {R : Type*} [Semiring R] [Module R ℝ] [ContinuousConstSMul R
     ⟨c • g, by
       rw [← smul_one_smul ℝ c g, map_smul, hg, ← smul_one_smul ℝ c h.val, aeEqFun_smul_mul,
         smul_one_smul]⟩⟩
+
 @[simp, grind =] theorem val_smul {R : Type*} [Semiring R] [Module R ℝ] [ContinuousConstSMul R ℝ]
     [Module R Y] [IsScalarTower R ℝ Y] [IsScalarTower R ℝ (Ω →ₘ[μ] ℝ)]
     (c : R) (h : MultiplierSpace μ X Y) : (c • h).val = c • h.val := rfl
@@ -281,6 +308,7 @@ instance instSMul {R : Type*} [Semiring R] [Module R ℝ] [ContinuousConstSMul R
 instance instAddCommGroup : AddCommGroup (MultiplierSpace μ X Y) :=
   val_injective.addCommGroup val val_zero val_add val_neg val_sub
     (fun h n ↦ val_smul n h) (fun h z ↦ val_smul z h)
+
 /-- Real vector space structure on `MultiplierSpace μ X Y`. -/
 instance instModule : Module ℝ (MultiplierSpace μ X Y) :=
   val_injective.module ℝ { toFun := val, map_zero' := val_zero, map_add' := val_add }
@@ -291,14 +319,18 @@ instance instModule : Module ℝ (MultiplierSpace μ X Y) :=
   toFun := val
   map_add' := val_add
   map_smul' c h := val_smul c h
+
 @[simp, grind =] theorem valLM_apply (h : MultiplierSpace μ X Y) : valLM h = h.val := rfl
 
 /-- `μ`-almost-everywhere order on `MultiplierSpace μ X Y`. -/
 instance instLE : LE (MultiplierSpace μ X Y) := ⟨fun h₁ h₂ ↦ h₁.val ≤ h₂.val⟩
+
 /-- Strict `μ`-almost-everywhere order on `MultiplierSpace μ X Y`. -/
 instance instLT : LT (MultiplierSpace μ X Y) := ⟨fun h₁ h₂ ↦ h₁.val < h₂.val⟩
+
 /-- Defining equivalence for the order on `MultiplierSpace μ X Y`. -/
 theorem le_def {h₁ h₂ : MultiplierSpace μ X Y} : (h₁ ≤ h₂) = (h₁.val ≤ h₂.val) := rfl
+
 @[simp, grind =] theorem val_le_val {h₁ h₂ : MultiplierSpace μ X Y} :
     h₁.val ≤ h₂.val ↔ h₁ ≤ h₂ := Iff.rfl
 
@@ -327,6 +359,7 @@ private lemma exists_mul_sup (h₁ h₂ : MultiplierSpace μ X Y) (f : X) :
 /-- Binary supremum on `MultiplierSpace μ X Y`. -/
 instance instMax : Max (MultiplierSpace μ X Y) where
   max h₁ h₂ := ⟨h₁.val ⊔ h₂.val, by exact exists_mul_sup h₁ h₂⟩
+
 @[simp, grind =] theorem val_sup (h₁ h₂ : MultiplierSpace μ X Y) :
     (h₁ ⊔ h₂).val = h₁.val ⊔ h₂.val := rfl
 
@@ -344,18 +377,21 @@ private lemma exists_mul_inf (h₁ h₂ : MultiplierSpace μ X Y) (f : X) :
 /-- Binary infimum on `MultiplierSpace μ X Y`. -/
 instance instMin : Min (MultiplierSpace μ X Y) where
   min h₁ h₂ := ⟨h₁.val ⊓ h₂.val, by exact exists_mul_inf h₁ h₂⟩
+
 @[simp, grind =] theorem val_inf (h₁ h₂ : MultiplierSpace μ X Y) :
     (h₁ ⊓ h₂).val = h₁.val ⊓ h₂.val := rfl
 
 /-- Lattice structure on `MultiplierSpace μ X Y`. -/
 instance instLattice : Lattice (MultiplierSpace μ X Y) :=
   val_injective.lattice val (fun {_ _} ↦ Iff.rfl) (fun {_ _} ↦ Iff.rfl) val_sup val_inf
+
 @[simp, grind =] theorem val_abs (h : MultiplierSpace μ X Y) : |h|.val = |h.val| := by
   change (h ⊔ -h).val = h.val ⊔ -h.val; rw [val_sup, val_neg]
 
 /-- `MultiplierSpace μ X Y` is an ordered additive commutative group. -/
 instance instIsOrderedAddMonoid : IsOrderedAddMonoid (MultiplierSpace μ X Y) where
   add_le_add_left _ _ hle g := aeEqFun_add_le_add_right hle g.val
+
 /-- Nonnegative real scalar multiplication is monotone on `MultiplierSpace μ X Y`. -/
 instance instPosSMulMono : PosSMulMono ℝ (MultiplierSpace μ X Y) where
   smul_le_smul_of_nonneg_left c hc h₁ h₂ hle := by
@@ -378,6 +414,7 @@ def mulLinearMap (h : MultiplierSpace μ X Y) : X →ₗ[ℝ] Y where
   map_smul' c f := KoetheFunctionSpace.ext (μ := μ) <| by
     rw [(h.exists_toAEEqFun_eq_mul (c • f)).choose_spec, RingHom.id_apply, map_smul, map_smul,
       (h.exists_toAEEqFun_eq_mul f).choose_spec, aeEqFun_mul_smul]
+
 /-- Defining `L⁰(μ)` characterization of `MultiplierSpace.mulLinearMap`. -/
 theorem toAEEqFun_mulLinearMap_apply (h : MultiplierSpace μ X Y) (f : X) :
     KoetheFunctionSpace.toAEEqFun (μ := μ) (h.mulLinearMap f) =
@@ -389,6 +426,7 @@ def posMulLinearMap {h : MultiplierSpace μ X Y} (hh : 0 ≤ h) : X →ₚ[ℝ] 
   PositiveLinearMap.mk₀ h.mulLinearMap fun f hf ↦ by
     rw [KoetheFunctionSpace.nonneg_iff_toAEEqFun_nonneg (μ := μ), toAEEqFun_mulLinearMap_apply]
     exact aeEqFun_mul_nonneg hh ((KoetheFunctionSpace.nonneg_iff_toAEEqFun_nonneg (μ := μ)).mp hf)
+
 @[simp, grind =] theorem posMulLinearMap_apply {h : MultiplierSpace μ X Y} (hh : 0 ≤ h) (f : X) :
     posMulLinearMap hh f = h.mulLinearMap f := by rfl
 
@@ -408,15 +446,19 @@ the multiplication map `M_h : X → Y` is a continuous linear operator `X →L[�
 def mulOp (h : MultiplierSpace μ X Y) : X →L[ℝ] Y :=
   h.mulLinearMap.mkContinuous (exists_norm_mulLinearMap_le h).choose
     (exists_norm_mulLinearMap_le h).choose_spec.2
+
 @[simp, grind =] theorem coe_mulOp_toLinearMap (h : MultiplierSpace μ X Y) :
     (h.mulOp : X →ₗ[ℝ] Y) = h.mulLinearMap := by rfl
+
 @[simp, grind =] theorem mulLinearMap_apply (h : MultiplierSpace μ X Y) (f : X) :
     h.mulLinearMap f = h.mulOp f := by rfl
+
 /-- The `L⁰(μ)` class of `h.mulOp f` equals `h.val * toAEEqFun f`. -/
 @[simp, grind =] theorem toAEEqFun_mulOp_apply (h : MultiplierSpace μ X Y) (f : X) :
     KoetheFunctionSpace.toAEEqFun (μ := μ) (h.mulOp f) =
       h.val * KoetheFunctionSpace.toAEEqFun (μ := μ) f :=
   toAEEqFun_mulLinearMap_apply h f
+
 /-- Pointwise `μ`-a.e. representative formula for `h.mulOp f`. -/
 theorem coeFn_toAEEqFun_mulOp_apply (h : MultiplierSpace μ X Y) (f : X) :
     (KoetheFunctionSpace.toAEEqFun (μ := μ) (h.mulOp f) : Ω → ℝ) =ᵐ[μ]
@@ -429,20 +471,24 @@ theorem coeFn_toAEEqFun_mulOp_apply (h : MultiplierSpace μ X Y) (f : X) :
   KoetheFunctionSpace.ext (μ := μ) <| by
     rw [KoetheFunctionSpace.toAEEqFun_abs, toAEEqFun_mulOp_apply, toAEEqFun_mulOp_apply, val_abs,
       KoetheFunctionSpace.toAEEqFun_abs, aeEqFun_abs_mul]
+
 /-- For `0 ≤ h`, `h.mulOp` commutes with lattice absolute values: `h.mulOp |f| = |h.mulOp f|`. -/
 theorem mulOp_abs_of_nonneg {h : MultiplierSpace μ X Y} (hh : 0 ≤ h) (f : X) :
     h.mulOp |f| = |h.mulOp f| := by symm; rw [abs_mulOp_apply, abs_of_nonneg hh]
+
 /-- Pointwise norm invariance under taking `|f|`: `‖h.mulOp |f|‖ = ‖h.mulOp f‖`. -/
 theorem norm_mulOp_abs (h : MultiplierSpace μ X Y) (f : X) : ‖h.mulOp |f|‖ = ‖h.mulOp f‖ :=
   KoetheFunctionSpace.norm_eq_norm_of_abs_toAEEqFun_eq (μ := μ) <| by
     rw [toAEEqFun_mulOp_apply, toAEEqFun_mulOp_apply, KoetheFunctionSpace.toAEEqFun_abs,
       aeEqFun_abs_mul, aeEqFun_abs_mul, aeEqFun_abs_abs]
+
 /-- Pointwise norm invariance under taking `|h|`: `‖(|h|).mulOp f‖ = ‖h.mulOp f‖`. -/
 theorem norm_abs_mulOp_apply (h : MultiplierSpace μ X Y) (f : X) :
     ‖(|h|).mulOp f‖ = ‖h.mulOp f‖ :=
   KoetheFunctionSpace.norm_eq_norm_of_abs_toAEEqFun_eq (μ := μ) <| by
     rw [toAEEqFun_mulOp_apply, toAEEqFun_mulOp_apply, val_abs, aeEqFun_abs_mul, aeEqFun_abs_mul,
       aeEqFun_abs_abs]
+
 /-- The operator norm of `(|h|).mulOp` equals the operator norm of `h.mulOp`. -/
 @[simp, grind =] theorem norm_abs_mulOp (h : MultiplierSpace μ X Y) : ‖(|h|).mulOp‖ = ‖h.mulOp‖ :=
   le_antisymm
@@ -453,14 +499,18 @@ theorem norm_abs_mulOp_apply (h : MultiplierSpace μ X Y) (f : X) :
 
 @[simp, grind =] theorem mulOp_zero : (0 : MultiplierSpace μ X Y).mulOp = 0 := by
   ext; exact KoetheFunctionSpace.ext (μ := μ) (by simp [aeEqFun_zero_mul])
+
 @[simp, grind =] theorem mulOp_add (h₁ h₂ : MultiplierSpace μ X Y) :
     (h₁ + h₂).mulOp = h₁.mulOp + h₂.mulOp := by
   ext; exact KoetheFunctionSpace.ext (μ := μ) (by simp [aeEqFun_add_mul])
+
 @[simp, grind =] theorem mulOp_neg (h : MultiplierSpace μ X Y) : (-h).mulOp = -h.mulOp := by
   ext; exact KoetheFunctionSpace.ext (μ := μ) (by simp [aeEqFun_neg_mul])
+
 @[simp, grind =] theorem mulOp_sub (h₁ h₂ : MultiplierSpace μ X Y) :
     (h₁ - h₂).mulOp = h₁.mulOp - h₂.mulOp := by
   ext; exact KoetheFunctionSpace.ext (μ := μ) (by simp [aeEqFun_sub_mul])
+
 @[simp, grind =] theorem mulOp_smul (c : ℝ) (h : MultiplierSpace μ X Y) :
     (c • h).mulOp = c • h.mulOp := by
   ext; exact KoetheFunctionSpace.ext (μ := μ) (by simp [aeEqFun_smul_mul])
@@ -470,31 +520,39 @@ theorem norm_abs_mulOp_apply (h : MultiplierSpace μ X Y) (f : X) :
   toFun := mulOp
   map_add' := mulOp_add
   map_smul' c h := by simp [mulOp_smul]
+
 /-- Defining identity for `MultiplierSpace.mulOpLM`. -/
 theorem mulOpLM_def : (mulOpLM : MultiplierSpace μ X Y →ₗ[ℝ] (X →L[ℝ] Y)).toFun = mulOp := rfl
+
 @[simp, grind =] theorem mulOpLM_apply (h : MultiplierSpace μ X Y) : mulOpLM h = h.mulOp := rfl
 
 /-- Operator-seminorm structure on `MultiplierSpace μ X Y` with `‖h‖ = ‖h.mulOp‖`. -/
 instance instSeminormedAddCommGroup : SeminormedAddCommGroup (MultiplierSpace μ X Y) :=
   SeminormedAddCommGroup.induced (MultiplierSpace μ X Y) (X →L[ℝ] Y) mulOpLM
+
 /-- Untagged defining equation for the operator norm on `MultiplierSpace μ X Y`. -/
 theorem norm_def (h : MultiplierSpace μ X Y) : ‖h‖ = ‖h.mulOp‖ := rfl
+
 /-- Real normed space structure on `MultiplierSpace μ X Y`. -/
 instance instNormedSpace : NormedSpace ℝ (MultiplierSpace μ X Y) :=
   NormedSpace.induced ℝ (MultiplierSpace μ X Y) (X →L[ℝ] Y) mulOpLM
+
 /-- Linear isometry `h ↦ h.mulOp` from `MultiplierSpace μ X Y` into `X →L[ℝ] Y`. -/
 @[expose] def mulOpLI : MultiplierSpace μ X Y →ₗᵢ[ℝ] (X →L[ℝ] Y) where
   toLinearMap := mulOpLM
   norm_map' _ := rfl
+
 @[simp, grind =] theorem mulOpLI_apply (h : MultiplierSpace μ X Y) : mulOpLI h = h.mulOp := rfl
 
 /-- Pointwise operator bound `‖h.mulOp f‖ ≤ ‖h‖ * ‖f‖`. -/
 theorem norm_mulOp_apply_le (h : MultiplierSpace μ X Y) (f : X) : ‖h.mulOp f‖ ≤ ‖h‖ * ‖f‖ :=
   h.mulOp.le_opNorm f
+
 /-- Criterion `‖h‖ ≤ C` from `0 ≤ C` and `∀ f, ‖h.mulOp f‖ ≤ C * ‖f‖`. -/
 theorem norm_le_of_forall_norm_mulOp_le {h : MultiplierSpace μ X Y} {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ f : X, ‖h.mulOp f‖ ≤ C * ‖f‖) : ‖h‖ ≤ C :=
   h.mulOp.opNorm_le_bound hC hb
+
 /-- Solidity of the operator seminorm: `|h₁| ≤ |h₂|` implies `‖h₁‖ ≤ ‖h₂‖`. -/
 theorem norm_le_norm_of_abs_le {h₁ h₂ : MultiplierSpace μ X Y} (hle : |h₁| ≤ |h₂|) :
     ‖h₁‖ ≤ ‖h₂‖ := by
@@ -503,6 +561,7 @@ theorem norm_le_norm_of_abs_le {h₁ h₂ : MultiplierSpace μ X Y} (hle : |h₁
     (KoetheFunctionSpace.norm_le_norm_of_abs_toAEEqFun_le (μ := μ) <| by
       rw [toAEEqFun_mulOp_apply, toAEEqFun_mulOp_apply]
       exact aeEqFun_mul_abs_le_mul_abs hle_val _).trans (norm_mulOp_apply_le h₂ f)
+
 /-- Norm contraction for `ofAbsLe`: `‖ofAbsLe hle‖ ≤ ‖h‖`. -/
 theorem norm_ofAbsLe_le {v : Ω →ₘ[μ] ℝ} {h : MultiplierSpace μ X Y} (hle : |v| ≤ |h.val|) :
     ‖ofAbsLe hle‖ ≤ ‖h‖ :=
@@ -524,14 +583,17 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X Y : Type*}
     KoetheFunctionSpace.toAEEqFun (μ := μ)
       (h.mulOp (KoetheFunctionSpace.constOne μ X)) = h.val := by
   rw [toAEEqFun_mulOp_apply, KoetheFunctionSpace.toAEEqFun_constOne, aeEqFun_mul_const_one]
+
 /-- When `X` is a Banach function space, `h ↦ h.mulOp` is injective on `MultiplierSpace μ X Y`. -/
 theorem mulOp_injective : Function.Injective (mulOp : MultiplierSpace μ X Y → (X →L[ℝ] Y)) :=
   fun h₁ h₂ heq ↦ MultiplierSpace.ext <| by
     rw [← toAEEqFun_mulOp_constOne h₁, ← toAEEqFun_mulOp_constOne h₂, heq]
+
 /-- Operator-normed additive commutative group structure on `MultiplierSpace μ X Y`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (MultiplierSpace μ X Y) :=
   NormedAddCommGroup.ofSeparation fun _ hh ↦
     mulOp_injective ((norm_eq_zero.mp hh).trans mulOp_zero.symm)
+
 /-- Solid norm instance on `MultiplierSpace μ X Y` when `X` is a Banach function space. -/
 instance instHasSolidNorm : HasSolidNorm (MultiplierSpace μ X Y) where
   solid _ _ := norm_le_norm_of_abs_le
@@ -579,6 +641,7 @@ instance instKoetheFunctionSpace : KoetheFunctionSpace μ (MultiplierSpace μ X 
   toAEEqFun_injective := val_injective
   le_iff_toAEEqFun_le _ _ := Iff.rfl
   exists_of_abs_le _ _ hle := ⟨ofAbsLe hle, val_ofAbsLe hle⟩
+
 /-- `KoetheFunctionSpace.toAEEqFun` on `MultiplierSpace μ X Y` is `MultiplierSpace.val`. -/
 @[simp, grind =] theorem toAEEqFun_eq_val (h : MultiplierSpace μ X Y) :
     KoetheFunctionSpace.toAEEqFun (μ := μ) h = h.val := rfl
@@ -603,9 +666,11 @@ variable (μ X Y) in
 `MultiplierSpace μ X Y` is a Banach function space. -/
 @[expose] def inclusionCLM [IsBanachFunctionSpace μ (MultiplierSpace μ X Y)] : X →L[ℝ] Y :=
   (KoetheFunctionSpace.constOne μ (MultiplierSpace μ X Y)).mulOp
+
 /-- Defining identity for `MultiplierSpace.inclusionCLM`. -/
 theorem inclusionCLM_def [IsBanachFunctionSpace μ (MultiplierSpace μ X Y)] :
     inclusionCLM μ X Y = (KoetheFunctionSpace.constOne μ (MultiplierSpace μ X Y)).mulOp := rfl
+
 /-- `inclusionCLM μ X Y` preserves `L⁰(μ)` classes (`toAEEqFun (inclusionCLM f) = toAEEqFun f`). -/
 @[simp, grind =]
 theorem toAEEqFun_inclusionCLM_apply [IsBanachFunctionSpace μ (MultiplierSpace μ X Y)] (f : X) :
@@ -616,12 +681,14 @@ theorem toAEEqFun_inclusionCLM_apply [IsBanachFunctionSpace μ (MultiplierSpace 
     simpa only [toAEEqFun_eq_val] using
       KoetheFunctionSpace.toAEEqFun_constOne (μ := μ) (X := MultiplierSpace μ X Y)
   rw [inclusionCLM_def, toAEEqFun_mulOp_apply, h1, aeEqFun_const_one_mul]
+
 /-- Injectivity of the continuous inclusion `inclusionCLM μ X Y : X →L[ℝ] Y`. -/
 theorem inclusionCLM_injective [IsBanachFunctionSpace μ (MultiplierSpace μ X Y)] :
     Function.Injective (inclusionCLM μ X Y) :=
   fun f₁ f₂ h ↦ KoetheFunctionSpace.ext (μ := μ) <| by
     rw [← toAEEqFun_inclusionCLM_apply (X := X) (Y := Y) f₁,
       ← toAEEqFun_inclusionCLM_apply (X := X) (Y := Y) f₂, h]
+
 /-- Operator norm of `inclusionCLM μ X Y` equals `‖constOne μ (MultiplierSpace μ X Y)‖`. -/
 theorem norm_inclusionCLM [IsBanachFunctionSpace μ (MultiplierSpace μ X Y)] :
     ‖inclusionCLM μ X Y‖ = ‖KoetheFunctionSpace.constOne μ (MultiplierSpace μ X Y)‖ := rfl
@@ -698,8 +765,10 @@ def ofLpTopEndo (g : Lp ℝ ∞ μ) : MultiplierSpace μ X X where
   val := (g : Ω →ₘ[μ] ℝ)
   exists_toAEEqFun_eq_mul f :=
     KoetheFunctionSpace.exists_of_abs_le _ (‖g‖ • f) (lpTop_mul_abs_le g f)
+
 @[simp, grind =] theorem val_ofLpTopEndo (g : Lp ℝ ∞ μ) :
     (ofLpTopEndo g : MultiplierSpace μ X X).val = g := by rfl
+
 private lemma norm_ofLpTopEndo_le (g : Lp ℝ ∞ μ) :
     ‖(ofLpTopEndo g : MultiplierSpace μ X X)‖ ≤ ‖g‖ :=
   norm_le_of_forall_norm_mulOp_le (norm_nonneg g) fun f ↦
@@ -768,9 +837,11 @@ def equivLpTop : MultiplierSpace μ X X ≃ₗᵢ[ℝ] Lp ℝ ∞ μ where
         (ENNReal.toReal_ofReal (norm_nonneg h)))
       ((congrArg norm (MultiplierSpace.ext (by rfl : (ofLpTopEndo g).val = h.val))).symm.trans_le
         (norm_ofLpTopEndo_le g))
+
 /-- The `L⁰(μ)` class of `equivLpTop μ X h` equals `h.val`. -/
 @[simp, grind =] theorem coe_equivLpTop (h : MultiplierSpace μ X X) :
     (equivLpTop μ X h : Ω →ₘ[μ] ℝ) = h.val := by rfl
+
 /-- The `L⁰(μ)` class of `(equivLpTop μ X).symm g` equals `(g : Ω →ₘ[μ] ℝ)`. -/
 @[simp, grind =] theorem val_equivLpTop_symm (g : Lp ℝ ∞ μ) :
     ((equivLpTop μ X).symm g).val = (g : Ω →ₘ[μ] ℝ) := by rfl
@@ -791,6 +862,7 @@ def ofLpHolder (hqr : q⁻¹ = p⁻¹ + r⁻¹) (g : Lp ℝ r μ) :
       filter_upwards [Lp.coeFn_lpSMul (r := q) g f,
         AEEqFun.coeFn_mul (g : Ω →ₘ[μ] ℝ) (f : Ω →ₘ[μ] ℝ)] with ω h1 h2
       rw [KoetheFunctionSpace.toAEEqFun_lp, KoetheFunctionSpace.toAEEqFun_lp, h1, h2]; rfl⟩ }
+
 @[simp, grind =] theorem val_ofLpHolder (hqr : q⁻¹ = p⁻¹ + r⁻¹) (g : Lp ℝ r μ) :
     (ofLpHolder hqr g).val = (g : Ω →ₘ[μ] ℝ) := by rfl
 
@@ -936,10 +1008,12 @@ def lpEquivLp (hp : p ≠ ∞) (hq_le_p : q ≤ p) (hqr : q⁻¹ = p⁻¹ + r⁻
         (ENNReal.toReal_ofReal (norm_nonneg h)))
       ((congrArg norm (MultiplierSpace.ext (by rfl : (ofLpHolder hqr g).val = h.val))).symm.trans_le
         (norm_ofLpHolder_le hqr g))
+
 /-- The `L⁰(μ)` class of `lpEquivLp hp hq_le_p hqr h` equals `h.val`. -/
 @[simp, grind =] theorem coe_lpEquivLp (hp : p ≠ ∞) (hq_le_p : q ≤ p) (hqr : q⁻¹ = p⁻¹ + r⁻¹)
     (h : MultiplierSpace μ (Lp ℝ p μ) (Lp ℝ q μ)) :
     (lpEquivLp hp hq_le_p hqr h : Ω →ₘ[μ] ℝ) = h.val := by rfl
+
 /-- The `L⁰(μ)` class of `(lpEquivLp hp hq_le_p hqr).symm g` equals `(g : Ω →ₘ[μ] ℝ)`. -/
 @[simp, grind =] theorem val_lpEquivLp_symm (hp : p ≠ ∞) (hq_le_p : q ≤ p) (hqr : q⁻¹ = p⁻¹ + r⁻¹)
     (g : Lp ℝ r μ) : ((lpEquivLp hp hq_le_p hqr).symm g).val = (g : Ω →ₘ[μ] ℝ) := by rfl

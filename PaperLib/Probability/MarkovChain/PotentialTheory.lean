@@ -50,6 +50,7 @@ noncomputable def transitionOp (κ : Kernel S S) (u : S → ℝ≥0∞) (x : S) 
 /-- Pointwise monotonicity of `ProbabilityTheory.Kernel.transitionOp`. -/
 theorem transitionOp_mono (κ : Kernel S S) {u v : S → ℝ≥0∞} (h : u ≤ v) :
     κ.transitionOp u ≤ κ.transitionOp v := fun _ ↦ lintegral_mono h
+
 /-- Monotonicity of every `n`-fold iterate of `ProbabilityTheory.Kernel.transitionOp`. -/
 theorem transitionOp_iterate_mono (κ : Kernel S S) (n : ℕ) {u v : S → ℝ≥0∞} (h : u ≤ v) :
     κ.transitionOp^[n] u ≤ κ.transitionOp^[n] v := by
@@ -124,9 +125,11 @@ def IsSubharmonic (κ : Kernel S S) (u : S → ℝ≥0∞) : Prop :=
 /-- Definitional unfolding of `ProbabilityTheory.Kernel.IsHarmonic`. -/
 @[simp, grind =] theorem isHarmonic_iff {κ : Kernel S S} {u : S → ℝ≥0∞} :
     κ.IsHarmonic u ↔ Measurable u ∧ ∀ x, κ.transitionOp u x = u x := Iff.rfl
+
 /-- Definitional unfolding of `ProbabilityTheory.Kernel.IsSuperharmonic`. -/
 @[simp, grind =] theorem isSuperharmonic_iff {κ : Kernel S S} {u : S → ℝ≥0∞} :
     κ.IsSuperharmonic u ↔ Measurable u ∧ ∀ x, κ.transitionOp u x ≤ u x := Iff.rfl
+
 /-- Definitional unfolding of `ProbabilityTheory.Kernel.IsSubharmonic`. -/
 @[simp, grind =] theorem isSubharmonic_iff {κ : Kernel S S} {u : S → ℝ≥0∞} :
     κ.IsSubharmonic u ↔ Measurable u ∧ ∀ x, u x ≤ κ.transitionOp u x := Iff.rfl
@@ -141,6 +144,7 @@ theorem IsHarmonic.transitionOp_iterate_eq {κ : Kernel S S} {u : S → ℝ≥0�
 /-- Every `κ`-harmonic function is `κ`-superharmonic. -/
 theorem IsHarmonic.isSuperharmonic {κ : Kernel S S} {u : S → ℝ≥0∞} (hu : κ.IsHarmonic u) :
     κ.IsSuperharmonic u := ⟨hu.1, fun x ↦ (hu.2 x).le⟩
+
 /-- Every `κ`-harmonic function is `κ`-subharmonic. -/
 theorem IsHarmonic.isSubharmonic {κ : Kernel S S} {u : S → ℝ≥0∞} (hu : κ.IsHarmonic u) :
     κ.IsSubharmonic u := ⟨hu.1, fun x ↦ (hu.2 x).ge⟩
@@ -153,9 +157,11 @@ theorem isHarmonic_iff_isSuperharmonic_and_isSubharmonic {κ : Kernel S S} {u : 
 
 /-- The zero function is `κ`-harmonic for every transition kernel `κ`. -/
 theorem isHarmonic_zero (κ : Kernel S S) : κ.IsHarmonic 0 := ⟨measurable_zero, fun _ ↦ by simp⟩
+
 /-- Every constant function is `κ`-harmonic for a Markov kernel `κ`. -/
 theorem isHarmonic_const (κ : Kernel S S) [IsMarkovKernel κ] (c : ℝ≥0∞) :
     κ.IsHarmonic (fun _ ↦ c) := ⟨measurable_const, fun _ ↦ by simp⟩
+
 /-- Every constant function is `κ`-superharmonic for a Markov kernel `κ`. -/
 theorem isSuperharmonic_const (κ : Kernel S S) [IsMarkovKernel κ] (c : ℝ≥0∞) :
     κ.IsSuperharmonic (fun _ ↦ c) := (κ.isHarmonic_const c).isSuperharmonic
@@ -165,6 +171,7 @@ theorem IsHarmonic.add {κ : Kernel S S} {u v : S → ℝ≥0∞} (hu : κ.IsHar
     (hv : κ.IsHarmonic v) : κ.IsHarmonic (u + v) :=
   ⟨hu.1.add hv.1, fun x ↦ by
     rw [Pi.add_apply, κ.transitionOp_add hu.1, Pi.add_apply, hu.2 x, hv.2 x]⟩
+
 /-- Scalar multiple of a `κ`-harmonic function is `κ`-harmonic. -/
 theorem IsHarmonic.smul {κ : Kernel S S} {u : S → ℝ≥0∞} (hu : κ.IsHarmonic u) (c : ℝ≥0∞) :
     κ.IsHarmonic (c • u) :=
@@ -175,10 +182,12 @@ theorem IsHarmonic.smul {κ : Kernel S S} {u : S → ℝ≥0∞} (hu : κ.IsHarm
 theorem IsSuperharmonic.add {κ : Kernel S S} {u v : S → ℝ≥0∞} (hu : κ.IsSuperharmonic u)
     (hv : κ.IsSuperharmonic v) : κ.IsSuperharmonic (u + v) :=
   ⟨hu.1.add hv.1, fun x ↦ (κ.transitionOp_add hu.1 ▸ add_le_add (hu.2 x) (hv.2 x))⟩
+
 /-- Scalar multiple of a `κ`-superharmonic function is `κ`-superharmonic. -/
 theorem IsSuperharmonic.smul {κ : Kernel S S} {u : S → ℝ≥0∞} (hu : κ.IsSuperharmonic u)
     (c : ℝ≥0∞) : κ.IsSuperharmonic (c • u) :=
   ⟨hu.1.const_smul c, fun x ↦ κ.transitionOp_smul c hu.1 ▸ mul_le_mul_right (hu.2 x) c⟩
+
 /-- Pointwise minimum of two `κ`-superharmonic functions is `κ`-superharmonic. -/
 theorem IsSuperharmonic.min {κ : Kernel S S} {u v : S → ℝ≥0∞} (hu : κ.IsSuperharmonic u)
     (hv : κ.IsSuperharmonic v) : κ.IsSuperharmonic (fun x ↦ min (u x) (v x)) :=
@@ -190,6 +199,7 @@ theorem IsSuperharmonic.min {κ : Kernel S S} {u v : S → ℝ≥0∞} (hu : κ.
 theorem IsSubharmonic.add {κ : Kernel S S} {u v : S → ℝ≥0∞} (hu : κ.IsSubharmonic u)
     (hv : κ.IsSubharmonic v) : κ.IsSubharmonic (u + v) :=
   ⟨hu.1.add hv.1, fun x ↦ κ.transitionOp_add hu.1 ▸ add_le_add (hu.2 x) (hv.2 x)⟩
+
 /-- Scalar multiple of a `κ`-subharmonic function is `κ`-subharmonic. -/
 theorem IsSubharmonic.smul {κ : Kernel S S} {u : S → ℝ≥0∞} (hu : κ.IsSubharmonic u) (c : ℝ≥0∞) :
     κ.IsSubharmonic (c • u) :=
@@ -259,6 +269,7 @@ theorem isSuperharmonic_greenPotential {f : S → ℝ≥0∞} (hf : Measurable f
     κ.IsSuperharmonic (κ.greenPotential f) :=
   ⟨κ.measurable_greenPotential hf, fun x ↦ by
     rw [κ.greenPotential_eq_add_transitionOp hf x]; exact le_add_self⟩
+
 /-- For any measurable `f : S → ℝ≥0∞`, the Green potential dominates `f` pointwise. -/
 theorem le_greenPotential {f : S → ℝ≥0∞} (hf : Measurable f) (x : S) :
     f x ≤ κ.greenPotential f x := by
@@ -327,6 +338,7 @@ theorem tendsto_lintegral_pow_greenPotential_zero {f : S → ℝ≥0∞} (hf : M
     Tendsto (fun n : ℕ ↦ ∫⁻ y, κ.greenPotential f y ∂((κ ^ n) x)) atTop (𝓝 0) := by
   simp_rw [← κ.transitionOp_iterate_eq_lintegral_pow (κ.measurable_greenPotential hf)]
   exact κ.tendsto_transitionOp_iterate_greenPotential_zero hf hfin
+
 /-- `≠ ∞`-spelled form of `tendsto_lintegral_pow_greenPotential_zero`. -/
 theorem tendsto_lintegral_pow_greenPotential_zero_of_ne_top {f : S → ℝ≥0∞} (hf : Measurable f)
     {x : S} (hfin : κ.greenPotential f x ≠ ∞) :
@@ -338,6 +350,7 @@ theorem antitone_transitionOp_iterate_of_isSuperharmonic {u : S → ℝ≥0∞}
     (hu : κ.IsSuperharmonic u) (x : S) : Antitone fun n : ℕ ↦ (κ.transitionOp^[n] u) x :=
   antitone_nat_of_succ_le fun n ↦ by
     rw [iterate_succ, Function.comp_apply]; exact κ.transitionOp_iterate_mono n hu.2 x
+
 /-- For any `κ`-superharmonic `u`, `(κ.transitionOp^[n] u) x` converges to `κ.harmonicTail u x`. -/
 theorem tendsto_transitionOp_iterate_harmonicTail {u : S → ℝ≥0∞} (hu : κ.IsSuperharmonic u)
     (x : S) : Tendsto (fun n : ℕ ↦ (κ.transitionOp^[n] u) x) atTop (𝓝 (κ.harmonicTail u x)) :=
@@ -371,6 +384,7 @@ theorem isHarmonic_harmonicTail {u : S → ℝ≥0∞} (hu : κ.IsSuperharmonic 
 /-- For any transition kernel `κ` and measurable `u`, `κ.rieszCharge u` is measurable. -/
 @[fun_prop] theorem measurable_rieszCharge {u : S → ℝ≥0∞} (hu : Measurable u) :
     Measurable (κ.rieszCharge u) := hu.sub (κ.measurable_transitionOp hu)
+
 /-- Whenever `u x < ∞`, the Riesz charge `κ.rieszCharge u x` is finite. -/
 theorem rieszCharge_lt_top {u : S → ℝ≥0∞} {x : S} (hfin : u x < ∞) : κ.rieszCharge u x < ∞ :=
   tsub_le_self.trans_lt hfin
@@ -448,6 +462,7 @@ noncomputable def entranceProb (κ : Kernel S S) [IsMarkovKernel κ] (A : Set S)
 theorem entranceProb_def (κ : Kernel S S) [IsMarkovKernel κ] (A : Set S) (x : S) :
     κ.entranceProb A x =
       markovChainLaw (Measure.dirac x) κ {ω | hittingAfter (fun n ω ↦ ω n) A 0 ω ≠ ⊤} := rfl
+
 /-- Every entrance hitting probability is bounded above by `1`. -/
 theorem entranceProb_le_one (κ : Kernel S S) [IsMarkovKernel κ] (A : Set S) (x : S) :
     κ.entranceProb A x ≤ 1 := prob_le_one
@@ -455,6 +470,7 @@ theorem entranceProb_le_one (κ : Kernel S S) [IsMarkovKernel κ] (A : Set S) (x
 /-- The entrance hitting probability of the empty set is zero. -/
 @[simp, grind =] theorem entranceProb_empty (κ : Kernel S S) [IsMarkovKernel κ] (x : S) :
     κ.entranceProb ∅ x = 0 := by simp [entranceProb_def]
+
 /-- The entrance hitting probability of the whole state space is one. -/
 @[simp, grind =] theorem entranceProb_univ (κ : Kernel S S) [IsMarkovKernel κ] (x : S) :
     κ.entranceProb Set.univ x = 1 := by simp [entranceProb_def]

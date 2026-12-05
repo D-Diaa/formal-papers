@@ -60,13 +60,16 @@ variable {A : Type u}
 /-- Symmetric membership in a set of semigroup defining relations: `(r, s) ∈ R ∨ (s, r) ∈ R`. -/
 def SymmMem (R : Set (FreeSemigroup A × FreeSemigroup A)) (r s : FreeSemigroup A) : Prop :=
   (r, s) ∈ R ∨ (s, r) ∈ R
+
 lemma symmMem_def (R : Set (FreeSemigroup A × FreeSemigroup A)) (r s : FreeSemigroup A) :
     SymmMem R r s = ((r, s) ∈ R ∨ (s, r) ∈ R) := rfl
+
 /-- A single elementary Thue rewriting step `u ↔_R v` on `FreeSemigroup A`: `u = p r q` and
 `v = p s q` as letter lists for contexts `p, q : FreeMonoid A` and `SymmMem R r s`. -/
 def IsElementaryStep (R : Set (FreeSemigroup A × FreeSemigroup A)) (u v : FreeSemigroup A) : Prop :=
   ∃ (p q : FreeMonoid A) (r s : FreeSemigroup A), SymmMem R r s ∧
     u.toList = p.toList ++ r.toList ++ q.toList ∧ v.toList = p.toList ++ s.toList ++ q.toList
+
 lemma isElementaryStep_def (R : Set (FreeSemigroup A × FreeSemigroup A)) (u v : FreeSemigroup A) :
     IsElementaryStep R u v = ∃ (p q : FreeMonoid A) (r s : FreeSemigroup A), SymmMem R r s ∧
       u.toList = p.toList ++ r.toList ++ q.toList ∧
@@ -76,11 +79,14 @@ section RelsAPI
 variable {R R' : Set (FreeSemigroup A × FreeSemigroup A)}
 @[simp, grind =] theorem symmMem_iff {r s : FreeSemigroup A} :
     SymmMem R r s ↔ (r, s) ∈ R ∨ (s, r) ∈ R := Iff.rfl
+
 /-- `SymmMem R` is symmetric. -/
 theorem SymmMem.symm {r s : FreeSemigroup A} (h : SymmMem R r s) : SymmMem R s r := Or.symm h
+
 /-- `SymmMem` is monotone in the relation set `R`. -/
 theorem SymmMem.mono {r s : FreeSemigroup A} (hsub : R ⊆ R') (h : SymmMem R r s) : SymmMem R' r s :=
   h.imp (fun hr ↦ hsub hr) fun hsr ↦ hsub hsr
+
 /-- Symmetric membership in `R` implies congruence modulo `SemigroupPresentation.con R`. -/
 theorem SymmMem.con {r s : FreeSemigroup A} (h : SymmMem R r s) :
     SemigroupPresentation.con R r s :=
@@ -90,17 +96,21 @@ theorem SymmMem.con {r s : FreeSemigroup A} (h : SymmMem R r s) :
     IsElementaryStep R u v ↔ ∃ (p q : FreeMonoid A) (r s : FreeSemigroup A), SymmMem R r s ∧
       u.toList = p.toList ++ r.toList ++ q.toList ∧
       v.toList = p.toList ++ s.toList ++ q.toList := Iff.rfl
+
 /-- An elementary `R`-rewriting step is symmetric. -/
 theorem IsElementaryStep.symm {u v : FreeSemigroup A} (h : IsElementaryStep R u v) :
     IsElementaryStep R v u :=
   let ⟨p, q, r, s, hrs, hu, hv⟩ := h; ⟨p, q, s, r, hrs.symm, hv, hu⟩
+
 /-- Elementary rewriting steps are monotone in the defining relation set `R`. -/
 theorem IsElementaryStep.mono {u v : FreeSemigroup A} (hsub : R ⊆ R') (h : IsElementaryStep R u v) :
     IsElementaryStep R' u v :=
   let ⟨p, q, r, s, hrs, hu, hv⟩ := h; ⟨p, q, r, s, hrs.mono hsub, hu, hv⟩
+
 /-- Any pair related by `SymmMem R` forms an elementary `R`-step with empty contexts. -/
 theorem IsElementaryStep.of_symmMem {r s : FreeSemigroup A} (h : SymmMem R r s) :
     IsElementaryStep R r s := ⟨1, 1, r, s, h, by simp, by simp⟩
+
 /-- Left multiplication in `FreeSemigroup A` preserves elementary `R`-rewriting steps. -/
 theorem IsElementaryStep.mul_left {u v : FreeSemigroup A} (w : FreeSemigroup A)
     (h : IsElementaryStep R u v) : IsElementaryStep R (w * u) (w * v) :=
@@ -108,6 +118,7 @@ theorem IsElementaryStep.mul_left {u v : FreeSemigroup A} (w : FreeSemigroup A)
   ⟨FreeMonoid.ofList w.toList * p, q, r, s, hrs,
     by simp [FreeSemigroup.toList_mul, hu, List.append_assoc],
     by simp [FreeSemigroup.toList_mul, hv, List.append_assoc]⟩
+
 /-- Right multiplication in `FreeSemigroup A` preserves elementary `R`-rewriting steps. -/
 theorem IsElementaryStep.mul_right {u v : FreeSemigroup A} (h : IsElementaryStep R u v)
     (w : FreeSemigroup A) : IsElementaryStep R (u * w) (v * w) :=
@@ -238,13 +249,16 @@ variable {A : Type u} {B : Type v}
 def mapRels (f : A → B) (R : Set (FreeSemigroup A × FreeSemigroup A)) :
     Set (FreeSemigroup B × FreeSemigroup B) :=
   Prod.map (FreeSemigroup.map f) (FreeSemigroup.map f) '' R
+
 lemma mapRels_def (f : A → B) (R : Set (FreeSemigroup A × FreeSemigroup A)) :
     mapRels f R = Prod.map (FreeSemigroup.map f) (FreeSemigroup.map f) '' R := rfl
+
 @[simp, grind =] theorem mem_mapRels_iff {f : A → B} {R : Set (FreeSemigroup A × FreeSemigroup A)}
     {p : FreeSemigroup B × FreeSemigroup B} :
     p ∈ mapRels f R ↔ ∃ q ∈ R, FreeSemigroup.map f q.1 = p.1 ∧ FreeSemigroup.map f q.2 = p.2 :=
   ⟨fun ⟨q, hq, hEq⟩ ↦ ⟨q, hq, congrArg Prod.fst hEq, congrArg Prod.snd hEq⟩,
    fun ⟨q, hq, h1, h2⟩ ↦ ⟨q, hq, Prod.ext h1 h2⟩⟩
+
 /-- Pushing forward a finite relation set `R` along `f : A → B` preserves finiteness. -/
 theorem finite_mapRels (f : A → B) {R : Set (FreeSemigroup A × FreeSemigroup A)} (hR : R.Finite) :
     (mapRels f R).Finite := hR.image _
@@ -282,16 +296,20 @@ def congrEquiv (e : A ≃ B) (R : Set (FreeSemigroup A × FreeSemigroup A)) :
       change bwd (fwd (of R a)) = of R a; simp only [fwd, bwd, lift_of, Equiv.symm_apply_apply])
     (PresentedSemigroup.ext fun b ↦ by
       change fwd (bwd (of R' b)) = of R' b; simp only [fwd, bwd, lift_of, Equiv.apply_symm_apply])
+
 @[simp, grind =] theorem congrEquiv_apply_of (e : A ≃ B)
     (R : Set (FreeSemigroup A × FreeSemigroup A)) (a : A) :
     congrEquiv e R (of R a) = of (SemigroupPresentation.mapRels e R) (e a) := rfl
+
 @[simp, grind =] theorem congrEquiv_apply_mk (e : A ≃ B)
     (R : Set (FreeSemigroup A × FreeSemigroup A)) (w : FreeSemigroup A) :
     congrEquiv e R (mk R w) = mk (SemigroupPresentation.mapRels e R) (FreeSemigroup.map e w) :=
   lift_of_map_eq_mk_map e _ w
+
 @[simp, grind =] theorem congrEquiv_symm_apply_of (e : A ≃ B)
     (R : Set (FreeSemigroup A × FreeSemigroup A)) (b : B) :
     (congrEquiv e R).symm (of (SemigroupPresentation.mapRels e R) b) = of R (e.symm b) := rfl
+
 @[simp, grind =] theorem congrEquiv_symm_apply_mk (e : A ≃ B)
     (R : Set (FreeSemigroup A × FreeSemigroup A)) (w : FreeSemigroup B) :
     (congrEquiv e R).symm (mk (SemigroupPresentation.mapRels e R) w) =
@@ -310,6 +328,7 @@ def IsDefinedByPresentation {A : Type u} (S : Type v) [Semigroup S]
     (R : Set (FreeSemigroup A × FreeSemigroup A)) (θ : A → S) : Prop :=
   Function.Surjective (FreeSemigroup.lift θ) ∧
     Con.ker (FreeSemigroup.lift θ) = SemigroupPresentation.con R
+
 lemma isDefinedByPresentation_def {A : Type u} (S : Type v) [Semigroup S]
     (R : Set (FreeSemigroup A × FreeSemigroup A)) (θ : A → S) :
     IsDefinedByPresentation S R θ = (Function.Surjective (FreeSemigroup.lift θ) ∧
@@ -337,20 +356,24 @@ theorem isDefinedByPresentation_iff_surjective_and_forall :
 /-- If `S` is defined by `⟨A | R⟩` via `θ`, then `FreeSemigroup.lift θ` is surjective. -/
 theorem IsDefinedByPresentation.surjective_lift (h : IsDefinedByPresentation S R θ) :
     Function.Surjective (FreeSemigroup.lift θ) := h.1
+
 /-- If `S` is defined by `⟨A | R⟩` via `θ`, the kernel congruence of `FreeSemigroup.lift θ` equals
 `SemigroupPresentation.con R`. -/
 theorem IsDefinedByPresentation.ker_lift_eq (h : IsDefinedByPresentation S R θ) :
     Con.ker (FreeSemigroup.lift θ) = SemigroupPresentation.con R := h.2
+
 /-- Word equality under `FreeSemigroup.lift θ` coincides with `SemigroupPresentation.con R`. -/
 theorem IsDefinedByPresentation.lift_eq_iff (h : IsDefinedByPresentation S R θ)
     {u v : FreeSemigroup A} :
     FreeSemigroup.lift θ u = FreeSemigroup.lift θ v ↔ SemigroupPresentation.con R u v := by
   change Con.ker (FreeSemigroup.lift θ) u v ↔ _; rw [h.2]
+
 /-- Defining relations `(u, v) ∈ R` hold under `FreeSemigroup.lift θ`. -/
 theorem IsDefinedByPresentation.lift_eq_of_mem (h : IsDefinedByPresentation S R θ)
     {u v : FreeSemigroup A} (huv : (u, v) ∈ R) :
     FreeSemigroup.lift θ u = FreeSemigroup.lift θ v :=
   h.lift_eq_iff.mpr (SemigroupPresentation.con_of_mem huv)
+
 /-- Word equality under `FreeSemigroup.lift θ` holds iff an elementary `R`-sequence joins `u` to
 `v`. -/
 theorem IsDefinedByPresentation.lift_eq_iff_exists_elementarySeq
@@ -385,16 +408,20 @@ noncomputable def IsDefinedByPresentation.mulEquiv (h : IsDefinedByPresentation 
     PresentedSemigroup R ≃* S :=
   PresentedSemigroup.mulEquivOfKer θ (fun _ _ huv ↦ h.lift_eq_of_mem huv)
     h.surjective_lift (fun _ _ hEq ↦ h.lift_eq_iff.mp hEq)
+
 @[simp, grind =] theorem IsDefinedByPresentation.mulEquiv_apply_of
     (h : IsDefinedByPresentation S R θ) (a : A) :
     h.mulEquiv (PresentedSemigroup.of R a) = θ a := rfl
+
 @[simp, grind =] theorem IsDefinedByPresentation.mulEquiv_apply_mk
     (h : IsDefinedByPresentation S R θ) (w : FreeSemigroup A) :
     h.mulEquiv (PresentedSemigroup.mk R w) = FreeSemigroup.lift θ w := rfl
+
 @[simp] theorem IsDefinedByPresentation.mulEquiv_symm_apply_theta
     (h : IsDefinedByPresentation S R θ) (a : A) :
     h.mulEquiv.symm (θ a) = PresentedSemigroup.of R a :=
   h.mulEquiv.symm_apply_apply (PresentedSemigroup.of R a)
+
 @[simp, grind =] theorem IsDefinedByPresentation.mulEquiv_symm_apply_lift
     (h : IsDefinedByPresentation S R θ) (w : FreeSemigroup A) :
     h.mulEquiv.symm (FreeSemigroup.lift θ w) = PresentedSemigroup.mk R w :=
@@ -406,18 +433,23 @@ variable (h : IsDefinedByPresentation S R θ) (φ : A → T)
 /-- Universal descent homomorphism `S →ₙ* T` sending `θ a ↦ φ a` when `φ` respects `R`. -/
 noncomputable def IsDefinedByPresentation.desc : S →ₙ* T :=
   (PresentedSemigroup.lift φ hφ).comp h.mulEquiv.symm.toMulHom
+
 lemma IsDefinedByPresentation.desc_def :
     h.desc φ hφ = (PresentedSemigroup.lift φ hφ).comp h.mulEquiv.symm.toMulHom := rfl
+
 @[simp] theorem IsDefinedByPresentation.desc_apply_theta (a : A) : h.desc φ hφ (θ a) = φ a := by
   rw [desc_def, MulHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMulHom,
     h.mulEquiv_symm_apply_theta, PresentedSemigroup.lift_of]
+
 @[simp, grind =] theorem IsDefinedByPresentation.desc_apply_lift (w : FreeSemigroup A) :
     h.desc φ hφ (FreeSemigroup.lift θ w) = FreeSemigroup.lift φ w := by
   rw [desc_def, MulHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMulHom,
     h.mulEquiv_symm_apply_lift, PresentedSemigroup.lift_mk]
+
 @[simp] theorem IsDefinedByPresentation.desc_comp_lift :
     (h.desc φ hφ).comp (FreeSemigroup.lift θ) = FreeSemigroup.lift φ :=
   FreeSemigroup.hom_ext (funext (h.desc_apply_theta φ hφ))
+
 /-- Uniqueness of the universal descent homomorphism `h.desc φ hφ` on `S`. -/
 theorem IsDefinedByPresentation.desc_unique (ψ : S →ₙ* T) (hψ : ∀ a : A, ψ (θ a) = φ a) :
     ψ = h.desc φ hφ := by
@@ -446,10 +478,12 @@ section FinitelyPresented
 def IsFinitelyPresented (S : Type u) [Semigroup S] : Prop :=
   ∃ (A : Type) (_ : Fintype A) (R : Set (FreeSemigroup A × FreeSemigroup A)),
     R.Finite ∧ Nonempty (S ≃* PresentedSemigroup R)
+
 lemma isFinitelyPresented_def (S : Type u) [Semigroup S] :
     IsFinitelyPresented S = ∃ (A : Type) (_ : Fintype A)
       (R : Set (FreeSemigroup A × FreeSemigroup A)),
       R.Finite ∧ Nonempty (S ≃* PresentedSemigroup R) := rfl
+
 @[grind =] theorem isFinitelyPresented_iff {S : Type u} [Semigroup S] :
     IsFinitelyPresented S ↔ ∃ (A : Type) (_ : Fintype A)
       (R : Set (FreeSemigroup A × FreeSemigroup A)),
@@ -459,6 +493,7 @@ lemma isFinitelyPresented_def (S : Type u) [Semigroup S] :
 theorem IsFinitelyPresented.of_mulEquiv {S : Type u} {T : Type v} [Semigroup S] [Semigroup T]
     (e : S ≃* T) (hS : IsFinitelyPresented S) : IsFinitelyPresented T :=
   let ⟨A, finA, R, hR, ⟨eS⟩⟩ := hS; ⟨A, finA, R, hR, ⟨e.symm.trans eS⟩⟩
+
 /-- Isomorphic semigroups are simultaneously finitely presented or not. -/
 theorem mulEquiv_isFinitelyPresented_iff {S : Type u} {T : Type v} [Semigroup S] [Semigroup T]
     (e : S ≃* T) : IsFinitelyPresented S ↔ IsFinitelyPresented T :=
@@ -493,6 +528,7 @@ theorem IsDefinedByPresentation.isFinitelyPresented {A : Type v} {S : Type u}
     [Semigroup S] [Finite A] {R : Set (FreeSemigroup A × FreeSemigroup A)} {θ : A → S}
     (hR : R.Finite) (h : IsDefinedByPresentation S R θ) : IsFinitelyPresented S :=
   isFinitelyPresented_iff_exists_isDefinedByPresentation.{u, v}.mpr ⟨A, ‹_›, R, θ, hR, h⟩
+
 /-- `PresentedSemigroup R` is finitely presented whenever `A` and `R` are finite. -/
 theorem isFinitelyPresented_presentedSemigroup {A : Type u} [Finite A]
     {R : Set (FreeSemigroup A × FreeSemigroup A)} (hR : R.Finite) :
@@ -522,6 +558,7 @@ theorem IsFinitelyPresented.isMulFG {S : Type u} [Semigroup S] (h : IsFinitelyPr
 /-- Any subsemigroup `T : Subsemigroup S` finitely presented as a semigroup satisfies `T.FG`. -/
 theorem IsFinitelyPresented.subsemigroup_fg {S : Type u} [Semigroup S] {T : Subsemigroup S}
     (h : IsFinitelyPresented T) : T.FG := h.isMulFG
+
 /-- Corollary in `Subsemigroup`: finite presentability of `T` implies `T.FG`. -/
 theorem _root_.Subsemigroup.FG.of_isFinitelyPresented {S : Type u} [Semigroup S]
     {T : Subsemigroup S} (h : IsFinitelyPresented T) : T.FG := h.isMulFG
@@ -564,6 +601,7 @@ theorem isDefinedByPresentation_freeSemigroup (A : Type u) :
     ⟨hid ▸ Function.surjective_id, fun _ _ h ↦ h.elim, fun u v hEq ↦ by
       have huv : u = v := by simpa only [hid, MulHom.id_apply] using hEq
       subst huv; exact (SemigroupPresentation.con ∅).refl u⟩
+
 /-- Every finitely generated free semigroup `FreeSemigroup A` (`[Finite A]`) is finitely
 presented. -/
 theorem isFinitelyPresented_freeSemigroup (A : Type u) [Finite A] :
@@ -665,10 +703,13 @@ variable {A : Type u} {S : Type v}
 def idealComplIncl (I : Set S) (θ : A → S) :
     FreeSemigroup {a : A // θ a ∉ I} →ₙ* FreeSemigroup A :=
   FreeSemigroup.lift fun a ↦ FreeSemigroup.of a.1
+
 lemma idealComplIncl_def (I : Set S) (θ : A → S) :
     idealComplIncl I θ = FreeSemigroup.lift fun a ↦ FreeSemigroup.of a.1 := rfl
+
 @[simp, grind =] theorem idealComplIncl_of (I : Set S) (θ : A → S) (a : {a : A // θ a ∉ I}) :
     idealComplIncl I θ (FreeSemigroup.of a) = FreeSemigroup.of a.1 := rfl
+
 /-- Letter list of `idealComplIncl I θ w` obtained by mapping `Subtype.val` across `w.toList`. -/
 theorem toList_idealComplIncl (I : Set S) (θ : A → S)
     (w : FreeSemigroup {a : A // θ a ∉ I}) :
@@ -677,11 +718,13 @@ theorem toList_idealComplIncl (I : Set S) (θ : A → S)
   | ih1 _ => rfl
   | ih2 _ _ _ ihy => simp only [map_mul, idealComplIncl_of, FreeSemigroup.toList_mul,
       FreeSemigroup.toList_of, ihy, List.map_append, List.map_cons, List.map_nil]
+
 /-- The word inclusion `idealComplIncl I θ` is injective. -/
 theorem idealComplIncl_injective (I : Set S) (θ : A → S) :
     Function.Injective (idealComplIncl I θ) := fun _ _ h ↦
   FreeSemigroup.toList_injective <| List.map_injective_iff.mpr Subtype.val_injective <| by
     rw [← toList_idealComplIncl, ← toList_idealComplIncl, h]
+
 @[simp, grind =] theorem lift_idealComplIncl {U : Type*} [Semigroup U] (I : Set S) (θ : A → S)
     (ψ : A → U) (w : FreeSemigroup {a : A // θ a ∉ I}) :
     FreeSemigroup.lift ψ (idealComplIncl I θ w) =
@@ -699,6 +742,7 @@ def idealComplRels (I : Set S) (R : Set (FreeSemigroup A × FreeSemigroup A)) (�
     Set (FreeSemigroup {a : A // θ a ∉ I} × FreeSemigroup {a : A // θ a ∉ I}) :=
   {p | (idealComplIncl I θ p.1, idealComplIncl I θ p.2) ∈ R ∧
     FreeSemigroup.lift θ (idealComplIncl I θ p.1) ∉ I}
+
 lemma idealComplRels_def (I : Set S) (R : Set (FreeSemigroup A × FreeSemigroup A)) (θ : A → S) :
     idealComplRels I R θ = {p | (idealComplIncl I θ p.1, idealComplIncl I θ p.2) ∈ R ∧
       FreeSemigroup.lift θ (idealComplIncl I θ p.1) ∉ I} := rfl
@@ -709,9 +753,11 @@ variable {I : Set S} {R : Set (FreeSemigroup A × FreeSemigroup A)} {θ : A → 
     {p : FreeSemigroup {a : A // θ a ∉ I} × FreeSemigroup {a : A // θ a ∉ I}} :
     p ∈ idealComplRels I R θ ↔ (idealComplIncl I θ p.1, idealComplIncl I θ p.2) ∈ R ∧
       FreeSemigroup.lift θ (idealComplIncl I θ p.1) ∉ I := Iff.rfl
+
 /-- If `x * y` lies outside a two-sided ideal `I`, then `x ∉ I`. -/
 theorem IsTwoSidedIdeal.notMem_left_of_mul_notMem (hI : IsTwoSidedIdeal I) {x y : S}
     (hxy : x * y ∉ I) : x ∉ I := fun hx ↦ hxy (hI.mul_right hx y)
+
 /-- If `x * y` lies outside a two-sided ideal `I`, then `y ∉ I`. -/
 theorem IsTwoSidedIdeal.notMem_right_of_mul_notMem (hI : IsTwoSidedIdeal I) {x y : S}
     (hxy : x * y ∉ I) : y ∉ I := fun hy ↦ hxy (hI.mul_left x hy)
@@ -735,11 +781,13 @@ termination_by u => u.tail.length
   rcases u with ⟨hd, tl⟩; induction tl generalizing hd with
   | nil => rw [toIdealComplWord]; rfl
   | cons b tl ih => rw [toIdealComplWord, map_mul, idealComplIncl_of, ih]; rfl
+
 @[simp, grind =] theorem IsTwoSidedIdeal.toIdealComplWord_idealComplIncl (hI : IsTwoSidedIdeal I)
     (θ : A → S) (u' : FreeSemigroup {a : A // θ a ∉ I})
     (hu : FreeSemigroup.lift θ (idealComplIncl I θ u') ∉ I) :
     hI.toIdealComplWord θ (idealComplIncl I θ u') hu = u' :=
   idealComplIncl_injective I θ (hI.idealComplIncl_toIdealComplWord θ _ hu)
+
 /-- Lifting words outside a two-sided ideal `I` via `toIdealComplWord` respects word products. -/
 theorem IsTwoSidedIdeal.toIdealComplWord_mul (hI : IsTwoSidedIdeal I) (θ : A → S)
     (u v : FreeSemigroup A) (huv : FreeSemigroup.lift θ (u * v) ∉ I) :

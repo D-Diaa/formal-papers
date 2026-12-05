@@ -11,13 +11,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import TauCeti.Analysis.InnerProductSpace.SquaredDistance
 
 /-!
-# Space-Form Quermassintegrals: Model Balls, Beltrami Boosts, Volumes, and Smooth Charts
+# Space-Form Quermassintegrals: Model Balls, Beltrami Boosts, and Volumes
 
 Foundational theory (under standard Lean axioms) for geodesic balls and coordinate slabs in
-`PaperLib.Geometry.SpaceForm.Quermassintegral.Defs`: algebraic properties of Beltrami boosts,
+`PaperLib.Geometry.SpaceForm.Quermassintegral.Defs`: algebraic properties of Beltrami boosts, and
 exact volumes and surface areas of geodesic balls in $\mathbb{R}^{n+1}$, $\mathbb{S}^{n+1}$, and
-$\mathbb{H}^{n+1}$ and coordinate slabs in $\overline{\mathbb{S}_+^{n,1}}$, smooth boundary charts,
-and constant principal curvatures on model balls and coordinate slices.
+$\mathbb{H}^{n+1}$ and coordinate slabs in $\overline{\mathbb{S}_+^{n,1}}$.
 
 ## Main declarations
 
@@ -31,12 +30,6 @@ and constant principal curvatures on model balls and coordinate slices.
   `SpaceForm.sphereArea_geodesicBall`, `SpaceForm.hypVol_geodesicBall`,
   `SpaceForm.hypArea_geodesicBall`, `SpaceForm.deSitterRadialHeight_coordSlab`,
   `SpaceForm.deSitterVol_coordSlabConst`, `SpaceForm.deSitterArea_coordSlabConst`.
-* **Smoothness and principal curvatures**: `SpaceForm.isSmoothEuclideanDomain_geodesicBall`,
-  `SpaceForm.euclideanPrincipalCurvatures_geodesicBall`,
-  `SpaceForm.isSmoothSphereDomain_geodesicBall`, `SpaceForm.spherePrincipalCurvatures_geodesicBall`,
-  `SpaceForm.isSmoothHypDomain_geodesicBall`, `SpaceForm.hypPrincipalCurvatures_geodesicBall`,
-  `SpaceForm.isSmoothDeSitterGraph_const`, `SpaceForm.isSmoothDeSitterDomain_coordSlabConst`,
-  `SpaceForm.deSitterPrincipalCurvatures_coordSlabConst`.
 -/
 
 public section

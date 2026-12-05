@@ -106,12 +106,15 @@ variable {F₁ : BishopTopology X₁} {F₂ : BishopTopology X₂}
 def prodCongr (e₁ : BishopEquiv F₁ G₁) (e₂ : BishopEquiv F₂ G₂) :
     BishopEquiv (F₁.prod F₂) (G₁.prod G₂) :=
   ⟨e₁.toEquiv.prodCongr e₂.toEquiv, e₁.isMor.prodMap e₂.isMor, e₁.symm.isMor.prodMap e₂.symm.isMor⟩
+
 theorem prodCongr_def (e₁ : BishopEquiv F₁ G₁) (e₂ : BishopEquiv F₂ G₂) :
     e₁.prodCongr e₂ =
       ⟨e₁.toEquiv.prodCongr e₂.toEquiv, e₁.isMor.prodMap e₂.isMor,
         e₁.symm.isMor.prodMap e₂.symm.isMor⟩ := rfl
+
 @[simp, grind =] theorem prodCongr_apply (e₁ : BishopEquiv F₁ G₁) (e₂ : BishopEquiv F₂ G₂)
     (p : X₁ × X₂) : e₁.prodCongr e₂ p = (e₁ p.1, e₂ p.2) := rfl
+
 @[simp] theorem prodCongr_symm (e₁ : BishopEquiv F₁ G₁) (e₂ : BishopEquiv F₂ G₂) :
     (e₁.prodCongr e₂).symm = e₁.symm.prodCongr e₂.symm := rfl
 
@@ -127,8 +130,10 @@ variable {F : BishopTopology X} {K : BishopTopology G} {M : BishopTopology Z}
 @[expose]
 def toMultiplicative {X : Type u} (F : BishopTopology X) : BishopTopology (Multiplicative X) :=
   coinduced Multiplicative.ofAdd F
+
 theorem toMultiplicative_def {X : Type u} (F : BishopTopology X) :
     F.toMultiplicative = coinduced Multiplicative.ofAdd F := rfl
+
 @[simp, grind =] theorem mem_toMultiplicative_iff {f : Multiplicative X → ℝ} :
     f ∈ F.toMultiplicative ↔ (f ∘ Multiplicative.ofAdd) ∈ F := mem_coinduced_iff
 
@@ -136,8 +141,10 @@ theorem toMultiplicative_def {X : Type u} (F : BishopTopology X) :
 @[expose]
 def toAdditive {G : Type u} (K : BishopTopology G) : BishopTopology (Additive G) :=
   coinduced Additive.ofMul K
+
 theorem toAdditive_def {G : Type u} (K : BishopTopology G) :
     K.toAdditive = coinduced Additive.ofMul K := rfl
+
 @[simp, grind =] theorem mem_toAdditive_iff {f : Additive G → ℝ} :
     f ∈ K.toAdditive ↔ (f ∘ Additive.ofMul) ∈ K := mem_coinduced_iff
 
@@ -147,8 +154,10 @@ def ofAddEquiv (F : BishopTopology X) : BishopEquiv F F.toMultiplicative where
   toEquiv := Multiplicative.ofAdd
   isMor_toFun := isMor_iff.mpr fun _ hg ↦ mem_toMultiplicative_iff.mp hg
   isMor_invFun := isMor_iff.mpr fun _ hf ↦ mem_toMultiplicative_iff.mpr hf
+
 @[simp, grind =] theorem ofAddEquiv_apply (F : BishopTopology X) (x : X) :
     F.ofAddEquiv x = Multiplicative.ofAdd x := rfl
+
 @[simp, grind =] theorem ofAddEquiv_symm_apply (F : BishopTopology X) (x : Multiplicative X) :
     F.ofAddEquiv.symm x = Multiplicative.toAdd x := rfl
 
@@ -158,8 +167,10 @@ def ofMulEquiv (K : BishopTopology G) : BishopEquiv K K.toAdditive where
   toEquiv := Additive.ofMul
   isMor_toFun := isMor_iff.mpr fun _ hg ↦ mem_toAdditive_iff.mp hg
   isMor_invFun := isMor_iff.mpr fun _ hf ↦ mem_toAdditive_iff.mpr hf
+
 @[simp, grind =] theorem ofMulEquiv_apply (K : BishopTopology G) (g : G) :
     K.ofMulEquiv g = Additive.ofMul g := rfl
+
 @[simp, grind =] theorem ofMulEquiv_symm_apply (K : BishopTopology G) (g : Additive G) :
     K.ofMulEquiv.symm g = Additive.toMul g := rfl
 
@@ -327,8 +338,11 @@ instance instMonoidHomClass : MonoidHomClass (BishopGroupHom F K) G H where
 
 @[ext] theorem ext {φ ψ : BishopGroupHom F K} (h : ∀ x : G, φ x = ψ x) : φ = ψ :=
   DFunLike.ext φ ψ h
+
 @[simp] theorem coe_toMonoidHom (φ : BishopGroupHom F K) : ⇑φ.toMonoidHom = ⇑φ := rfl
+
 @[simp] theorem toMonoidHom_apply (φ : BishopGroupHom F K) (x : G) : φ.toMonoidHom x = φ x := rfl
+
 @[simp] theorem coe_mk (f : G →* H) (hf : F.IsMor K f) :
     ⇑(⟨f, hf⟩ : BishopGroupHom F K) = ⇑f := rfl
 
@@ -338,7 +352,9 @@ theorem isMor (φ : BishopGroupHom F K) : F.IsMor K φ := φ.isMor'
 /-- Forgetful map from `BishopGroupHom F K` to `BishopHom F K`. -/
 @[expose]
 def toBishopHom (φ : BishopGroupHom F K) : BishopHom F K := ⟨φ, φ.isMor⟩
+
 theorem toBishopHom_def (φ : BishopGroupHom F K) : φ.toBishopHom = ⟨φ, φ.isMor⟩ := rfl
+
 @[simp, grind =] theorem toBishopHom_apply (φ : BishopGroupHom F K) (x : G) :
     φ.toBishopHom x = φ x := rfl
 
@@ -346,8 +362,10 @@ theorem toBishopHom_def (φ : BishopGroupHom F K) : φ.toBishopHom = ⟨φ, φ.i
 @[expose]
 protected def id (F : BishopTopology G) : BishopGroupHom F F :=
   ⟨MonoidHom.id G, BishopTopology.IsMor.id F⟩
+
 theorem id_def (F : BishopTopology G) :
     BishopGroupHom.id F = ⟨MonoidHom.id G, BishopTopology.IsMor.id F⟩ := rfl
+
 @[simp, grind =] theorem id_apply (F : BishopTopology G) (x : G) :
     BishopGroupHom.id F x = x := rfl
 
@@ -355,23 +373,31 @@ theorem id_def (F : BishopTopology G) :
 @[expose]
 def comp (ψ : BishopGroupHom K L) (φ : BishopGroupHom F K) : BishopGroupHom F L :=
   ⟨ψ.toMonoidHom.comp φ.toMonoidHom, ψ.isMor.comp φ.isMor⟩
+
 theorem comp_def (ψ : BishopGroupHom K L) (φ : BishopGroupHom F K) :
     ψ.comp φ = ⟨ψ.toMonoidHom.comp φ.toMonoidHom, ψ.isMor.comp φ.isMor⟩ := rfl
+
 @[simp, grind =] theorem comp_apply (ψ : BishopGroupHom K L) (φ : BishopGroupHom F K) (x : G) :
     ψ.comp φ x = ψ (φ x) := rfl
+
 @[simp] theorem comp_assoc (ξ : BishopGroupHom L P) (ψ : BishopGroupHom K L)
     (φ : BishopGroupHom F K) : (ξ.comp ψ).comp φ = ξ.comp (ψ.comp φ) := rfl
+
 @[simp] theorem comp_id (φ : BishopGroupHom F K) : φ.comp (BishopGroupHom.id F) = φ :=
   ext fun _ ↦ rfl
+
 @[simp] theorem id_comp (φ : BishopGroupHom F K) : (BishopGroupHom.id K).comp φ = φ :=
   ext fun _ ↦ rfl
 
 /-- Kernel subgroup `{x : G | φ x = 1}` of `φ : BishopGroupHom F K`. -/
 @[expose]
 def ker (φ : BishopGroupHom F K) : Subgroup G := φ.toMonoidHom.ker
+
 theorem ker_def (φ : BishopGroupHom F K) : φ.ker = φ.toMonoidHom.ker := rfl
+
 @[simp, grind =] theorem mem_ker {φ : BishopGroupHom F K} {x : G} : x ∈ φ.ker ↔ φ x = 1 :=
   Iff.rfl
+
 /-- The kernel subgroup of a `BishopGroupHom` is normal. -/
 instance instNormalKer (φ : BishopGroupHom F K) : φ.ker.Normal := φ.toMonoidHom.normal_ker
 
@@ -404,9 +430,12 @@ instance instAddMonoidHomClass : AddMonoidHomClass (BishopAddGroupHom F K) X Y w
 
 @[ext] theorem ext {φ ψ : BishopAddGroupHom F K} (h : ∀ x : X, φ x = ψ x) : φ = ψ :=
   DFunLike.ext φ ψ h
+
 @[simp] theorem coe_toAddMonoidHom (φ : BishopAddGroupHom F K) : ⇑φ.toAddMonoidHom = ⇑φ := rfl
+
 @[simp] theorem toAddMonoidHom_apply (φ : BishopAddGroupHom F K) (x : X) :
     φ.toAddMonoidHom x = φ x := rfl
+
 @[simp] theorem coe_mk (f : X →+ Y) (hf : F.IsMor K f) :
     ⇑(⟨f, hf⟩ : BishopAddGroupHom F K) = ⇑f := rfl
 
@@ -416,7 +445,9 @@ theorem isMor (φ : BishopAddGroupHom F K) : F.IsMor K φ := φ.isMor'
 /-- Forgetful map from `BishopAddGroupHom F K` to `BishopHom F K`. -/
 @[expose]
 def toBishopHom (φ : BishopAddGroupHom F K) : BishopHom F K := ⟨φ, φ.isMor⟩
+
 theorem toBishopHom_def (φ : BishopAddGroupHom F K) : φ.toBishopHom = ⟨φ, φ.isMor⟩ := rfl
+
 @[simp, grind =] theorem toBishopHom_apply (φ : BishopAddGroupHom F K) (x : X) :
     φ.toBishopHom x = φ x := rfl
 
@@ -424,8 +455,10 @@ theorem toBishopHom_def (φ : BishopAddGroupHom F K) : φ.toBishopHom = ⟨φ, �
 @[expose]
 protected def id (F : BishopTopology X) : BishopAddGroupHom F F :=
   ⟨AddMonoidHom.id X, BishopTopology.IsMor.id F⟩
+
 theorem id_def (F : BishopTopology X) :
     BishopAddGroupHom.id F = ⟨AddMonoidHom.id X, BishopTopology.IsMor.id F⟩ := rfl
+
 @[simp, grind =] theorem id_apply (F : BishopTopology X) (x : X) :
     BishopAddGroupHom.id F x = x := rfl
 
@@ -433,23 +466,31 @@ theorem id_def (F : BishopTopology X) :
 @[expose]
 def comp (ψ : BishopAddGroupHom K L) (φ : BishopAddGroupHom F K) : BishopAddGroupHom F L :=
   ⟨ψ.toAddMonoidHom.comp φ.toAddMonoidHom, ψ.isMor.comp φ.isMor⟩
+
 theorem comp_def (ψ : BishopAddGroupHom K L) (φ : BishopAddGroupHom F K) :
     ψ.comp φ = ⟨ψ.toAddMonoidHom.comp φ.toAddMonoidHom, ψ.isMor.comp φ.isMor⟩ := rfl
+
 @[simp, grind =] theorem comp_apply (ψ : BishopAddGroupHom K L) (φ : BishopAddGroupHom F K)
     (x : X) : ψ.comp φ x = ψ (φ x) := rfl
+
 @[simp] theorem comp_assoc (ξ : BishopAddGroupHom L P) (ψ : BishopAddGroupHom K L)
     (φ : BishopAddGroupHom F K) : (ξ.comp ψ).comp φ = ξ.comp (ψ.comp φ) := rfl
+
 @[simp] theorem comp_id (φ : BishopAddGroupHom F K) : φ.comp (BishopAddGroupHom.id F) = φ :=
   ext fun _ ↦ rfl
+
 @[simp] theorem id_comp (φ : BishopAddGroupHom F K) : (BishopAddGroupHom.id K).comp φ = φ :=
   ext fun _ ↦ rfl
 
 /-- Kernel additive subgroup `{x : X | φ x = 0}` of `φ : BishopAddGroupHom F K`. -/
 @[expose]
 def ker (φ : BishopAddGroupHom F K) : AddSubgroup X := φ.toAddMonoidHom.ker
+
 theorem ker_def (φ : BishopAddGroupHom F K) : φ.ker = φ.toAddMonoidHom.ker := rfl
+
 @[simp, grind =] theorem mem_ker {φ : BishopAddGroupHom F K} {x : X} : x ∈ φ.ker ↔ φ x = 0 :=
   Iff.rfl
+
 /-- The kernel additive subgroup of a `BishopAddGroupHom` is normal. -/
 instance instNormalKer (φ : BishopAddGroupHom F K) : φ.ker.Normal := φ.toAddMonoidHom.normal_ker
 
@@ -461,6 +502,7 @@ def toMultiplicative (φ : BishopAddGroupHom F K) :
   toMonoidHom := AddMonoidHom.toMultiplicative φ.toAddMonoidHom
   isMor' := BishopTopology.isMor_toMultiplicative_iff.mpr
     (BishopTopology.toMultiplicative_isMor_iff.mpr φ.isMor)
+
 @[simp, grind =] theorem toMultiplicative_apply (φ : BishopAddGroupHom F K)
     (x : Multiplicative X) :
     φ.toMultiplicative x = Multiplicative.ofAdd (φ (Multiplicative.toAdd x)) := rfl
@@ -512,18 +554,22 @@ variable {G : Type u} [Group G]
 /-- Group multiplication `(x, y) ↦ x * y` is a Bishop morphism `(F.prod F) → F`. -/
 theorem isMor_mul (F : BishopTopology G) [IsBishopGroup F] :
     (F.prod F).IsMor F (fun p : G × G ↦ p.1 * p.2) := IsBishopGroup.isMor_mul
+
 /-- Group inversion `x ↦ x⁻¹` is a Bishop morphism `F → F`. -/
 theorem isMor_inv (F : BishopTopology G) [IsBishopGroup F] : F.IsMor F Inv.inv :=
   IsBishopGroup.isMor_inv
+
 /-- Group division `(x, y) ↦ x / y` is a Bishop morphism `(F.prod F) → F`. -/
 theorem isMor_div (F : BishopTopology G) [IsBishopGroup F] :
     (F.prod F).IsMor F (fun p : G × G ↦ p.1 / p.2) := by
   have heq : (fun p : G × G ↦ p.1 / p.2) = fun p : G × G ↦ p.1 * p.2⁻¹ :=
     funext fun p ↦ div_eq_mul_inv p.1 p.2
   exact heq ▸ isBishopGroup_iff_isMor_div.mp ‹_›
+
 /-- Left translation `x ↦ g₀ * x` is a Bishop morphism `F → F`. -/
 theorem isMor_mulLeft (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) : F.IsMor F (g₀ * ·) :=
   F.isMor_mul.sliceRight g₀
+
 /-- Right translation `x ↦ x * g₀` is a Bishop morphism `F → F`. -/
 theorem isMor_mulRight (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) : F.IsMor F (· * g₀) :=
   F.isMor_mul.sliceLeft g₀
@@ -532,10 +578,13 @@ theorem isMor_mulRight (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) : F.I
 @[expose]
 def invEquiv (F : BishopTopology G) [IsBishopGroup F] : BishopEquiv F F :=
   ⟨Equiv.inv G, F.isMor_inv, F.isMor_inv⟩
+
 theorem invEquiv_def (F : BishopTopology G) [IsBishopGroup F] :
     F.invEquiv = ⟨Equiv.inv G, F.isMor_inv, F.isMor_inv⟩ := rfl
+
 @[simp, grind =] theorem invEquiv_apply (F : BishopTopology G) [IsBishopGroup F] (x : G) :
     F.invEquiv x = x⁻¹ := rfl
+
 @[simp] theorem invEquiv_symm (F : BishopTopology G) [IsBishopGroup F] :
     F.invEquiv.symm = F.invEquiv := rfl
 
@@ -543,10 +592,13 @@ theorem invEquiv_def (F : BishopTopology G) [IsBishopGroup F] :
 @[expose]
 def prodInvRightEquiv (F : BishopTopology G) [IsBishopGroup F] :
     BishopEquiv (F.prod F) (F.prod F) := (BishopEquiv.refl F).prodCongr F.invEquiv
+
 theorem prodInvRightEquiv_def (F : BishopTopology G) [IsBishopGroup F] :
     F.prodInvRightEquiv = (BishopEquiv.refl F).prodCongr F.invEquiv := rfl
+
 @[simp, grind =] theorem prodInvRightEquiv_apply (F : BishopTopology G) [IsBishopGroup F]
     (p : G × G) : F.prodInvRightEquiv p = (p.1, p.2⁻¹) := rfl
+
 @[simp] theorem prodInvRightEquiv_symm (F : BishopTopology G) [IsBishopGroup F] :
     F.prodInvRightEquiv.symm = F.prodInvRightEquiv := rfl
 
@@ -554,10 +606,13 @@ theorem prodInvRightEquiv_def (F : BishopTopology G) [IsBishopGroup F] :
 @[expose]
 def mulLeftEquiv (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) : BishopEquiv F F :=
   ⟨Equiv.mulLeft g₀, F.isMor_mulLeft g₀, F.isMor_mulLeft g₀⁻¹⟩
+
 theorem mulLeftEquiv_def (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) :
     F.mulLeftEquiv g₀ = ⟨Equiv.mulLeft g₀, F.isMor_mulLeft g₀, F.isMor_mulLeft g₀⁻¹⟩ := rfl
+
 @[simp, grind =] theorem mulLeftEquiv_apply (F : BishopTopology G) [IsBishopGroup F] (g₀ x : G) :
     F.mulLeftEquiv g₀ x = g₀ * x := rfl
+
 @[simp] theorem mulLeftEquiv_symm (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) :
     (F.mulLeftEquiv g₀).symm = F.mulLeftEquiv g₀⁻¹ := BishopEquiv.ext fun _ ↦ rfl
 
@@ -565,20 +620,25 @@ theorem mulLeftEquiv_def (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) :
 @[expose]
 def mulRightEquiv (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) : BishopEquiv F F :=
   ⟨Equiv.mulRight g₀, F.isMor_mulRight g₀, F.isMor_mulRight g₀⁻¹⟩
+
 theorem mulRightEquiv_def (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) :
     F.mulRightEquiv g₀ = ⟨Equiv.mulRight g₀, F.isMor_mulRight g₀, F.isMor_mulRight g₀⁻¹⟩ := rfl
+
 @[simp, grind =] theorem mulRightEquiv_apply (F : BishopTopology G) [IsBishopGroup F] (g₀ x : G) :
     F.mulRightEquiv g₀ x = x * g₀ := rfl
+
 @[simp] theorem mulRightEquiv_symm (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) :
     (F.mulRightEquiv g₀).symm = F.mulRightEquiv g₀⁻¹ := BishopEquiv.ext fun _ ↦ rfl
 
 /-- Positive closure commutes with pointwise set inversion: `F.closure C⁻¹ = (F.closure C)⁻¹`. -/
 @[simp] theorem closure_inv (F : BishopTopology G) [IsBishopGroup F] (C : Set G) :
     F.closure C⁻¹ = (F.closure C)⁻¹ := (F.invEquiv.preimage_closure_eq C).symm
+
 /-- Positive closure commutes with left coset translation `C ↦ (g₀ * ·) '' C`. -/
 theorem closure_image_mulLeft (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) (C : Set G) :
     F.closure ((g₀ * ·) '' C) = (g₀ * ·) '' F.closure C :=
   ((F.mulLeftEquiv g₀).image_closure_eq C).symm
+
 /-- Positive closure commutes with right coset translation `C ↦ (· * g₀) '' C`. -/
 theorem closure_image_mulRight (F : BishopTopology G) [IsBishopGroup F] (g₀ : G) (C : Set G) :
     F.closure ((· * g₀) '' C) = (· * g₀) '' F.closure C :=
@@ -590,30 +650,40 @@ variable {F : BishopTopology G} [IsBishopGroup F]
 /-- Pre-composing `f ∈ F` with group inversion preserves membership in `F`. -/
 theorem inv_comp_mem {f : G → ℝ} (hf : f ∈ F) : (fun x ↦ f x⁻¹) ∈ F :=
   isMor_iff.mp F.isMor_inv f hf
+
 /-- Pre-composing `f ∈ F` with left translation `x ↦ g₀ * x` preserves membership in `F`. -/
 theorem mulLeft_comp_mem {f : G → ℝ} (hf : f ∈ F) (g₀ : G) : (fun x ↦ f (g₀ * x)) ∈ F :=
   isMor_iff.mp (F.isMor_mulLeft g₀) f hf
+
 /-- Pre-composing `f ∈ F` with right translation `x ↦ x * g₀` preserves membership in `F`. -/
 theorem mulRight_comp_mem {f : G → ℝ} (hf : f ∈ F) (g₀ : G) : (fun x ↦ f (x * g₀)) ∈ F :=
   isMor_iff.mp (F.isMor_mulRight g₀) f hf
+
 /-- Pointwise inverse of an `F`-closed subset of `G` is `F`-closed. -/
 theorem IsClosed.inv {C : Set G} (hC : F.IsClosed C) : F.IsClosed C⁻¹ :=
   F.isMor_inv.isClosed_preimage hC
+
 @[simp] theorem isClosed_inv_iff {C : Set G} : F.IsClosed C⁻¹ ↔ F.IsClosed C :=
   F.invEquiv.isClosed_preimage_iff
+
 /-- Pointwise inverse of an `F`-open subset of `G` is `F`-open. -/
 theorem IsOpen.inv {O : Set G} (hO : F.IsOpen O) : F.IsOpen O⁻¹ := F.isMor_inv.isOpen_preimage hO
+
 @[simp] theorem isOpen_inv_iff {O : Set G} : F.IsOpen O⁻¹ ↔ F.IsOpen O :=
   F.invEquiv.isOpen_preimage_iff
+
 /-- Left translates of `F`-closed subsets of `G` are `F`-closed. -/
 theorem IsClosed.image_mulLeft {C : Set G} (hC : F.IsClosed C) (g₀ : G) :
     F.IsClosed ((g₀ * ·) '' C) := (F.mulLeftEquiv g₀).isClosed_image_iff.mpr hC
+
 /-- Right translates of `F`-closed subsets of `G` are `F`-closed. -/
 theorem IsClosed.image_mulRight {C : Set G} (hC : F.IsClosed C) (g₀ : G) :
     F.IsClosed ((· * g₀) '' C) := (F.mulRightEquiv g₀).isClosed_image_iff.mpr hC
+
 /-- Left translates of `F`-open subsets of `G` are `F`-open. -/
 theorem IsOpen.image_mulLeft {O : Set G} (hO : F.IsOpen O) (g₀ : G) :
     F.IsOpen ((g₀ * ·) '' O) := (F.mulLeftEquiv g₀).isOpen_image_iff.mpr hO
+
 /-- Right translates of `F`-open subsets of `G` are `F`-open. -/
 theorem IsOpen.image_mulRight {O : Set G} (hO : F.IsOpen O) (g₀ : G) :
     F.IsOpen ((· * g₀) '' O) := (F.mulRightEquiv g₀).isOpen_image_iff.mpr hO
@@ -645,15 +715,19 @@ variable {X : Type u} [AddGroup X]
 /-- Group addition `(x, y) ↦ x + y` is a Bishop morphism `(F.prod F) → F`. -/
 theorem isMor_add (F : BishopTopology X) [IsAddBishopGroup F] :
     (F.prod F).IsMor F (fun p : X × X ↦ p.1 + p.2) := IsAddBishopGroup.isMor_add
+
 /-- Group negation `x ↦ -x` is a Bishop morphism `F → F`. -/
 theorem isMor_neg (F : BishopTopology X) [IsAddBishopGroup F] : F.IsMor F Neg.neg :=
   IsAddBishopGroup.isMor_neg
+
 /-- Group subtraction `(x, y) ↦ x - y` is a Bishop morphism `(F.prod F) → F`. -/
 theorem isMor_sub (F : BishopTopology X) [IsAddBishopGroup F] :
     (F.prod F).IsMor F (fun p : X × X ↦ p.1 - p.2) := isAddBishopGroup_iff_isMor_sub.mp ‹_›
+
 /-- Left translation `x ↦ x₀ + x` is a Bishop morphism `F → F`. -/
 theorem isMor_addLeft (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) : F.IsMor F (x₀ + ·) :=
   F.isMor_add.sliceRight x₀
+
 /-- Right translation `x ↦ x + x₀` is a Bishop morphism `F → F`. -/
 theorem isMor_addRight (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) : F.IsMor F (· + x₀) :=
   F.isMor_add.sliceLeft x₀
@@ -662,10 +736,13 @@ theorem isMor_addRight (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) : 
 @[expose]
 def negEquiv (F : BishopTopology X) [IsAddBishopGroup F] : BishopEquiv F F :=
   ⟨Equiv.neg X, F.isMor_neg, F.isMor_neg⟩
+
 theorem negEquiv_def (F : BishopTopology X) [IsAddBishopGroup F] :
     F.negEquiv = ⟨Equiv.neg X, F.isMor_neg, F.isMor_neg⟩ := rfl
+
 @[simp, grind =] theorem negEquiv_apply (F : BishopTopology X) [IsAddBishopGroup F] (x : X) :
     F.negEquiv x = -x := rfl
+
 @[simp] theorem negEquiv_symm (F : BishopTopology X) [IsAddBishopGroup F] :
     F.negEquiv.symm = F.negEquiv := rfl
 
@@ -673,10 +750,13 @@ theorem negEquiv_def (F : BishopTopology X) [IsAddBishopGroup F] :
 @[expose]
 def prodNegRightEquiv (F : BishopTopology X) [IsAddBishopGroup F] :
     BishopEquiv (F.prod F) (F.prod F) := (BishopEquiv.refl F).prodCongr F.negEquiv
+
 theorem prodNegRightEquiv_def (F : BishopTopology X) [IsAddBishopGroup F] :
     F.prodNegRightEquiv = (BishopEquiv.refl F).prodCongr F.negEquiv := rfl
+
 @[simp, grind =] theorem prodNegRightEquiv_apply (F : BishopTopology X) [IsAddBishopGroup F]
     (p : X × X) : F.prodNegRightEquiv p = (p.1, -p.2) := rfl
+
 @[simp] theorem prodNegRightEquiv_symm (F : BishopTopology X) [IsAddBishopGroup F] :
     F.prodNegRightEquiv.symm = F.prodNegRightEquiv := rfl
 
@@ -684,10 +764,13 @@ theorem prodNegRightEquiv_def (F : BishopTopology X) [IsAddBishopGroup F] :
 @[expose]
 def addLeftEquiv (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) : BishopEquiv F F :=
   ⟨Equiv.addLeft x₀, F.isMor_addLeft x₀, F.isMor_addLeft (-x₀)⟩
+
 theorem addLeftEquiv_def (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) :
     F.addLeftEquiv x₀ = ⟨Equiv.addLeft x₀, F.isMor_addLeft x₀, F.isMor_addLeft (-x₀)⟩ := rfl
+
 @[simp, grind =] theorem addLeftEquiv_apply (F : BishopTopology X) [IsAddBishopGroup F]
     (x₀ x : X) : F.addLeftEquiv x₀ x = x₀ + x := rfl
+
 @[simp] theorem addLeftEquiv_symm (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) :
     (F.addLeftEquiv x₀).symm = F.addLeftEquiv (-x₀) := BishopEquiv.ext fun _ ↦ rfl
 
@@ -695,20 +778,25 @@ theorem addLeftEquiv_def (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) 
 @[expose]
 def addRightEquiv (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) : BishopEquiv F F :=
   ⟨Equiv.addRight x₀, F.isMor_addRight x₀, F.isMor_addRight (-x₀)⟩
+
 theorem addRightEquiv_def (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) :
     F.addRightEquiv x₀ = ⟨Equiv.addRight x₀, F.isMor_addRight x₀, F.isMor_addRight (-x₀)⟩ := rfl
+
 @[simp, grind =] theorem addRightEquiv_apply (F : BishopTopology X) [IsAddBishopGroup F]
     (x₀ x : X) : F.addRightEquiv x₀ x = x + x₀ := rfl
+
 @[simp] theorem addRightEquiv_symm (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) :
     (F.addRightEquiv x₀).symm = F.addRightEquiv (-x₀) := BishopEquiv.ext fun _ ↦ rfl
 
 /-- Positive closure commutes with pointwise set negation: `F.closure (-C) = -F.closure C`. -/
 @[simp] theorem closure_neg (F : BishopTopology X) [IsAddBishopGroup F] (C : Set X) :
     F.closure (-C) = -F.closure C := (F.negEquiv.preimage_closure_eq C).symm
+
 /-- Positive closure commutes with left additive translation `C ↦ (x₀ + ·) '' C`. -/
 theorem closure_image_addLeft (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) (C : Set X) :
     F.closure ((x₀ + ·) '' C) = (x₀ + ·) '' F.closure C :=
   ((F.addLeftEquiv x₀).image_closure_eq C).symm
+
 /-- Positive closure commutes with right additive translation `C ↦ (· + x₀) '' C`. -/
 theorem closure_image_addRight (F : BishopTopology X) [IsAddBishopGroup F] (x₀ : X) (C : Set X) :
     F.closure ((· + x₀) '' C) = (· + x₀) '' F.closure C :=
@@ -720,30 +808,40 @@ variable {F : BishopTopology X} [IsAddBishopGroup F]
 /-- Pre-composing `f ∈ F` with negation preserves membership in `F`. -/
 theorem neg_comp_mem {f : X → ℝ} (hf : f ∈ F) : (fun x ↦ f (-x)) ∈ F :=
   isMor_iff.mp F.isMor_neg f hf
+
 /-- Pre-composing `f ∈ F` with left translation `x ↦ x₀ + x` preserves membership in `F`. -/
 theorem addLeft_comp_mem {f : X → ℝ} (hf : f ∈ F) (x₀ : X) : (fun x ↦ f (x₀ + x)) ∈ F :=
   isMor_iff.mp (F.isMor_addLeft x₀) f hf
+
 /-- Pre-composing `f ∈ F` with right translation `x ↦ x + x₀` preserves membership in `F`. -/
 theorem addRight_comp_mem {f : X → ℝ} (hf : f ∈ F) (x₀ : X) : (fun x ↦ f (x + x₀)) ∈ F :=
   isMor_iff.mp (F.isMor_addRight x₀) f hf
+
 /-- Pointwise negation of an `F`-closed subset of `X` is `F`-closed. -/
 theorem IsClosed.neg {C : Set X} (hC : F.IsClosed C) : F.IsClosed (-C) :=
   F.isMor_neg.isClosed_preimage hC
+
 @[simp] theorem isClosed_neg_iff {C : Set X} : F.IsClosed (-C) ↔ F.IsClosed C :=
   F.negEquiv.isClosed_preimage_iff
+
 /-- Pointwise negation of an `F`-open subset of `X` is `F`-open. -/
 theorem IsOpen.neg {O : Set X} (hO : F.IsOpen O) : F.IsOpen (-O) := F.isMor_neg.isOpen_preimage hO
+
 @[simp] theorem isOpen_neg_iff {O : Set X} : F.IsOpen (-O) ↔ F.IsOpen O :=
   F.negEquiv.isOpen_preimage_iff
+
 /-- Left translates of `F`-closed subsets of `X` are `F`-closed. -/
 theorem IsClosed.image_addLeft {C : Set X} (hC : F.IsClosed C) (x₀ : X) :
     F.IsClosed ((x₀ + ·) '' C) := (F.addLeftEquiv x₀).isClosed_image_iff.mpr hC
+
 /-- Right translates of `F`-closed subsets of `X` are `F`-closed. -/
 theorem IsClosed.image_addRight {C : Set X} (hC : F.IsClosed C) (x₀ : X) :
     F.IsClosed ((· + x₀) '' C) := (F.addRightEquiv x₀).isClosed_image_iff.mpr hC
+
 /-- Left translates of `F`-open subsets of `X` are `F`-open. -/
 theorem IsOpen.image_addLeft {O : Set X} (hO : F.IsOpen O) (x₀ : X) :
     F.IsOpen ((x₀ + ·) '' O) := (F.addLeftEquiv x₀).isOpen_image_iff.mpr hO
+
 /-- Right translates of `F`-open subsets of `X` are `F`-open. -/
 theorem IsOpen.image_addRight {O : Set X} (hO : F.IsOpen O) (x₀ : X) :
     F.IsOpen ((· + x₀) '' O) := (F.addRightEquiv x₀).isOpen_image_iff.mpr hO
@@ -780,18 +878,21 @@ variable {Y : Type u} {G : Type v} {M : BishopTopology Y} {F : BishopTopology G}
 
 /-- Constant identity morphism `1 : BishopHom M F`. -/
 instance instOne [Group G] : One (BishopHom M F) := ⟨const M F 1⟩
+
 @[simp, grind =] theorem one_apply [Group G] (y : Y) : (1 : BishopHom M F) y = 1 := rfl
 
 /-- Pointwise multiplication of Bishop morphisms into a Bishop topological group. -/
 instance instMul [Group G] [IsBishopGroup F] : Mul (BishopHom M F) where
   mul h₁ h₂ := ⟨fun y ↦ h₁ y * h₂ y,
     F.isMor_mul.comp (BishopTopology.isMor_prodMk_iff.mpr ⟨h₁.isMor, h₂.isMor⟩)⟩
+
 @[simp, grind =] theorem mul_apply [Group G] [IsBishopGroup F] (h₁ h₂ : BishopHom M F) (y : Y) :
     (h₁ * h₂) y = h₁ y * h₂ y := rfl
 
 /-- Pointwise inversion of Bishop morphisms into a Bishop topological group. -/
 instance instInv [Group G] [IsBishopGroup F] : Inv (BishopHom M F) where
   inv h := ⟨fun y ↦ (h y)⁻¹, F.isMor_inv.comp h.isMor⟩
+
 @[simp, grind =] theorem inv_apply [Group G] [IsBishopGroup F] (h : BishopHom M F) (y : Y) :
     h⁻¹ y = (h y)⁻¹ := rfl
 
@@ -799,6 +900,7 @@ instance instInv [Group G] [IsBishopGroup F] : Inv (BishopHom M F) where
 instance instDiv [Group G] [IsBishopGroup F] : Div (BishopHom M F) where
   div h₁ h₂ := ⟨fun y ↦ h₁ y / h₂ y,
     F.isMor_div.comp (BishopTopology.isMor_prodMk_iff.mpr ⟨h₁.isMor, h₂.isMor⟩)⟩
+
 @[simp, grind =] theorem div_apply [Group G] [IsBishopGroup F] (h₁ h₂ : BishopHom M F) (y : Y) :
     (h₁ / h₂) y = h₁ y / h₂ y := rfl
 
@@ -843,18 +945,21 @@ variable {Y : Type u} {X : Type v} {M : BishopTopology Y} {F : BishopTopology X}
 
 /-- Constant zero morphism `0 : BishopHom M F`. -/
 instance instZero [AddGroup X] : Zero (BishopHom M F) := ⟨const M F 0⟩
+
 @[simp, grind =] theorem zero_apply [AddGroup X] (y : Y) : (0 : BishopHom M F) y = 0 := rfl
 
 /-- Pointwise addition of Bishop morphisms into an additive Bishop topological group. -/
 instance instAdd [AddGroup X] [IsAddBishopGroup F] : Add (BishopHom M F) where
   add h₁ h₂ := ⟨fun y ↦ h₁ y + h₂ y,
     F.isMor_add.comp (BishopTopology.isMor_prodMk_iff.mpr ⟨h₁.isMor, h₂.isMor⟩)⟩
+
 @[simp, grind =] theorem add_apply [AddGroup X] [IsAddBishopGroup F] (h₁ h₂ : BishopHom M F)
     (y : Y) : (h₁ + h₂) y = h₁ y + h₂ y := rfl
 
 /-- Pointwise negation of Bishop morphisms into an additive Bishop topological group. -/
 instance instNeg [AddGroup X] [IsAddBishopGroup F] : Neg (BishopHom M F) where
   neg h := ⟨fun y ↦ -h y, F.isMor_neg.comp h.isMor⟩
+
 @[simp, grind =] theorem neg_apply [AddGroup X] [IsAddBishopGroup F] (h : BishopHom M F) (y : Y) :
     (-h) y = -h y := rfl
 
@@ -862,6 +967,7 @@ instance instNeg [AddGroup X] [IsAddBishopGroup F] : Neg (BishopHom M F) where
 instance instSub [AddGroup X] [IsAddBishopGroup F] : Sub (BishopHom M F) where
   sub h₁ h₂ := ⟨fun y ↦ h₁ y - h₂ y,
     F.isMor_sub.comp (BishopTopology.isMor_prodMk_iff.mpr ⟨h₁.isMor, h₂.isMor⟩)⟩
+
 @[simp, grind =] theorem sub_apply [AddGroup X] [IsAddBishopGroup F] (h₁ h₂ : BishopHom M F)
     (y : Y) : (h₁ - h₂) y = h₁ y - h₂ y := rfl
 
@@ -947,8 +1053,10 @@ variable {F : BishopTopology G} {K : BishopTopology H} {L : BishopTopology Z}
 @[expose]
 def fst (F : BishopTopology G) (K : BishopTopology H) : BishopGroupHom (F.prod K) F :=
   ⟨MonoidHom.fst G H, BishopTopology.isMor_fst F K⟩
+
 theorem fst_def (F : BishopTopology G) (K : BishopTopology H) :
     fst F K = ⟨MonoidHom.fst G H, BishopTopology.isMor_fst F K⟩ := rfl
+
 @[simp, grind =] theorem fst_apply (F : BishopTopology G) (K : BishopTopology H) (p : G × H) :
     fst F K p = p.1 := rfl
 
@@ -956,8 +1064,10 @@ theorem fst_def (F : BishopTopology G) (K : BishopTopology H) :
 @[expose]
 def snd (F : BishopTopology G) (K : BishopTopology H) : BishopGroupHom (F.prod K) K :=
   ⟨MonoidHom.snd G H, BishopTopology.isMor_snd F K⟩
+
 theorem snd_def (F : BishopTopology G) (K : BishopTopology H) :
     snd F K = ⟨MonoidHom.snd G H, BishopTopology.isMor_snd F K⟩ := rfl
+
 @[simp, grind =] theorem snd_apply (F : BishopTopology G) (K : BishopTopology H) (p : G × H) :
     snd F K p = p.2 := rfl
 
@@ -965,15 +1075,20 @@ theorem snd_def (F : BishopTopology G) (K : BishopTopology H) :
 @[expose]
 def prodMk (φ : BishopGroupHom L F) (ψ : BishopGroupHom L K) : BishopGroupHom L (F.prod K) :=
   ⟨φ.toMonoidHom.prod ψ.toMonoidHom, BishopTopology.isMor_prodMk_iff.mpr ⟨φ.isMor, ψ.isMor⟩⟩
+
 theorem prodMk_def (φ : BishopGroupHom L F) (ψ : BishopGroupHom L K) :
     prodMk φ ψ = ⟨φ.toMonoidHom.prod ψ.toMonoidHom,
       BishopTopology.isMor_prodMk_iff.mpr ⟨φ.isMor, ψ.isMor⟩⟩ := rfl
+
 @[simp, grind =] theorem prodMk_apply (φ : BishopGroupHom L F) (ψ : BishopGroupHom L K) (z : Z) :
     prodMk φ ψ z = (φ z, ψ z) := rfl
+
 @[simp] theorem fst_comp_prodMk (φ : BishopGroupHom L F) (ψ : BishopGroupHom L K) :
     (fst F K).comp (prodMk φ ψ) = φ := ext fun _ ↦ rfl
+
 @[simp] theorem snd_comp_prodMk (φ : BishopGroupHom L F) (ψ : BishopGroupHom L K) :
     (snd F K).comp (prodMk φ ψ) = ψ := ext fun _ ↦ rfl
+
 @[simp] theorem prodMk_fst_snd (Φ : BishopGroupHom L (F.prod K)) :
     prodMk ((fst F K).comp Φ) ((snd F K).comp Φ) = Φ := ext fun _ ↦ Prod.ext rfl rfl
 
@@ -989,8 +1104,10 @@ variable {F : BishopTopology X} {K : BishopTopology Y} {L : BishopTopology Z}
 @[expose]
 def fst (F : BishopTopology X) (K : BishopTopology Y) : BishopAddGroupHom (F.prod K) F :=
   ⟨AddMonoidHom.fst X Y, BishopTopology.isMor_fst F K⟩
+
 theorem fst_def (F : BishopTopology X) (K : BishopTopology Y) :
     fst F K = ⟨AddMonoidHom.fst X Y, BishopTopology.isMor_fst F K⟩ := rfl
+
 @[simp, grind =] theorem fst_apply (F : BishopTopology X) (K : BishopTopology Y) (p : X × Y) :
     fst F K p = p.1 := rfl
 
@@ -998,8 +1115,10 @@ theorem fst_def (F : BishopTopology X) (K : BishopTopology Y) :
 @[expose]
 def snd (F : BishopTopology X) (K : BishopTopology Y) : BishopAddGroupHom (F.prod K) K :=
   ⟨AddMonoidHom.snd X Y, BishopTopology.isMor_snd F K⟩
+
 theorem snd_def (F : BishopTopology X) (K : BishopTopology Y) :
     snd F K = ⟨AddMonoidHom.snd X Y, BishopTopology.isMor_snd F K⟩ := rfl
+
 @[simp, grind =] theorem snd_apply (F : BishopTopology X) (K : BishopTopology Y) (p : X × Y) :
     snd F K p = p.2 := rfl
 
@@ -1009,15 +1128,20 @@ def prodMk (φ : BishopAddGroupHom L F) (ψ : BishopAddGroupHom L K) :
     BishopAddGroupHom L (F.prod K) :=
   ⟨φ.toAddMonoidHom.prod ψ.toAddMonoidHom,
     BishopTopology.isMor_prodMk_iff.mpr ⟨φ.isMor, ψ.isMor⟩⟩
+
 theorem prodMk_def (φ : BishopAddGroupHom L F) (ψ : BishopAddGroupHom L K) :
     prodMk φ ψ = ⟨φ.toAddMonoidHom.prod ψ.toAddMonoidHom,
       BishopTopology.isMor_prodMk_iff.mpr ⟨φ.isMor, ψ.isMor⟩⟩ := rfl
+
 @[simp, grind =] theorem prodMk_apply (φ : BishopAddGroupHom L F) (ψ : BishopAddGroupHom L K)
     (z : Z) : prodMk φ ψ z = (φ z, ψ z) := rfl
+
 @[simp] theorem fst_comp_prodMk (φ : BishopAddGroupHom L F) (ψ : BishopAddGroupHom L K) :
     (fst F K).comp (prodMk φ ψ) = φ := ext fun _ ↦ rfl
+
 @[simp] theorem snd_comp_prodMk (φ : BishopAddGroupHom L F) (ψ : BishopAddGroupHom L K) :
     (snd F K).comp (prodMk φ ψ) = ψ := ext fun _ ↦ rfl
+
 @[simp] theorem prodMk_fst_snd (Φ : BishopAddGroupHom L (F.prod K)) :
     prodMk ((fst F K).comp Φ) ((snd F K).comp Φ) = Φ := ext fun _ ↦ Prod.ext rfl rfl
 
@@ -1137,12 +1261,14 @@ def smulReal (a : ℝ) : BishopAddGroupHom BishopTopology.bicReal BishopTopology
   toAddMonoidHom := AddMonoidHom.mk' (fun x : ℝ ↦ a * x) (mul_add a)
   isMor' := BishopTopology.isMor_bicReal_iff.mpr
     (BishopTopology.mem_bicReal_iff_continuous.mpr (continuous_const.mul continuous_id))
+
 theorem smulReal_def (a : ℝ) :
     smulReal a =
       ⟨AddMonoidHom.mk' (fun x : ℝ ↦ a * x) (mul_add a),
         BishopTopology.isMor_bicReal_iff.mpr
           (BishopTopology.mem_bicReal_iff_continuous.mpr (continuous_const.mul continuous_id))⟩ :=
   rfl
+
 @[simp, grind =] theorem smulReal_apply (a x : ℝ) : smulReal a x = a * x := rfl
 
 /-- Every additive Bishop group endomorphism `φ` of `(ℝ, bicReal)` equals `smulReal (φ 1)`. -/

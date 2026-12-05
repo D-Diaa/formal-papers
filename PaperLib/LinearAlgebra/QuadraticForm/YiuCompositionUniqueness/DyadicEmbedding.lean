@@ -22,44 +22,65 @@ public section
 namespace Matrix
 section DyadicEmbedding
 private inductive C17 | c0|c1|c2|c3|c4|c5|c6|c7|c8|c9|c10|c11|c12|c13|c14|c15|none
+
 private def C17.beq : C17 → C17 → Bool
   | .c0, .c0 | .c1, .c1 | .c2, .c2 | .c3, .c3 | .c4, .c4 | .c5, .c5 | .c6, .c6 | .c7, .c7
   | .c8, .c8 | .c9, .c9 | .c10, .c10 | .c11, .c11 | .c12, .c12 | .c13, .c13 | .c14, .c14
   | .c15, .c15 | .none, .none => true | _, _ => false
+
 private inductive UFuel | z | s (k : UFuel)
+
 private def uAdd : UFuel → UFuel → UFuel | .z, b => b | .s a, b => .s (uAdd a b)
+
 private def uf8 : UFuel := uAdd (.s (.s (.s (.s .z)))) (.s (.s (.s (.s .z))))
+
 private def uf32 : UFuel := uAdd (uAdd uf8 uf8) (uAdd uf8 uf8)
+
 private def allC16 : List C17 :=
   [.c0, .c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9, .c10, .c11, .c12, .c13, .c14, .c15]
+
 private def allJ10 : List C17 := [.c0, .c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9]
+
 private def C17.lt10 : C17 → Bool
   | .c0 | .c1 | .c2 | .c3 | .c4 | .c5 | .c6 | .c7 | .c8 | .c9 => true | _ => false
+
 private def C17.toNat : C17 → Nat
   | .c0 => 0 | .c1 => 1 | .c2 => 2 | .c3 => 3 | .c4 => 4 | .c5 => 5 | .c6 => 6 | .c7 => 7 | .c8 => 8
   | .c9 => 9 | .c10 => 10 | .c11 => 11 | .c12 => 12 | .c13 => 13 | .c14 => 14 | .c15 => 15 | _ => 16
+
 private def C17.ofNat16 : Nat → C17
   | 0 => .c0 | 1 => .c1 | 2 => .c2 | 3 => .c3 | 4 => .c4 | 5 => .c5 | 6 => .c6 | 7 => .c7 | 8 => .c8
   | 9 => .c9 | 10 => .c10 | 11 => .c11 | 12 => .c12 | 13 => .c13 | 14 => .c14 | 15 => .c15
   | _ => .none
+
 private def C17.xor (x y : C17) : C17 := C17.ofNat16 (x.toNat ^^^ y.toNat)
+
 private def C17.ofFin16 (x : Fin 16) : C17 := C17.ofNat16 x.val
+
 private def C17.toFin16 (c : C17) : Fin 16 := ⟨c.toNat % 16, Nat.mod_lt _ (by omega)⟩
+
 private def C17.ofFin10 (j : Fin 10) : C17 := C17.ofNat16 j.val
+
 private def C17.toFin10 (c : C17) : Fin 10 := ⟨c.toNat % 10, Nat.mod_lt _ (by omega)⟩
+
 @[elab_as_elim] private theorem fc {P : Fin 10 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2)
     (h3 : P 3) (h4 : P 4) (h5 : P 5) (h6 : P 6) (h7 : P 7) (h8 : P 8) (h9 : P 9) :
     (j : Fin 10) → P j
   | ⟨0, _⟩ => h0 | ⟨1, _⟩ => h1 | ⟨2, _⟩ => h2 | ⟨3, _⟩ => h3 | ⟨4, _⟩ => h4
   | ⟨5, _⟩ => h5 | ⟨6, _⟩ => h6 | ⟨7, _⟩ => h7 | ⟨8, _⟩ => h8 | ⟨9, _⟩ => h9
   | ⟨_ + 10, h⟩ => absurd h (by omega)
+
 private theorem C17.blt_17 : ∀ c : C17, Nat.blt c.toNat 17 = true
   | .c0|.c1|.c2|.c3|.c4|.c5|.c6|.c7|.c8|.c9|.c10|.c11|.c12|.c13|.c14|.c15|.none => rfl
+
 private theorem C17.ofNat16_toNat : ∀ c : C17, C17.ofNat16 c.toNat = c
   | .c0|.c1|.c2|.c3|.c4|.c5|.c6|.c7|.c8|.c9|.c10|.c11|.c12|.c13|.c14|.c15|.none => rfl
+
 private def checkBeq17 : Bool := (List.range 17).all fun i ↦ (List.range 17).all fun j ↦
   ((C17.ofNat16 i).beq (C17.ofNat16 j)) == (i == j)
+
 private theorem checkBeq17_true : checkBeq17 = true := rfl
+
 private theorem C17.beq_iff {a b : C17} : a.beq b = true ↔ a = b := by
   have h := checkBeq17_true
   simp only [checkBeq17, List.all_eq_true, List.mem_range, beq_iff_eq] at h
@@ -67,15 +88,20 @@ private theorem C17.beq_iff {a b : C17} : a.beq b = true ↔ a = b := by
   rw [a.ofNat16_toNat, b.ofNat16_toNat] at hab
   rw [hab, beq_iff_eq]
   exact ⟨fun e ↦ a.ofNat16_toNat ▸ b.ofNat16_toNat ▸ congrArg C17.ofNat16 e, congrArg C17.toNat⟩
+
 private theorem C17.beq_eq_false_iff {a b : C17} : a.beq b = false ↔ a ≠ b :=
   Bool.eq_false_iff.trans C17.beq_iff.not
+
 private instance : DecidableEq C17 := fun a b ↦
   if h : a.beq b = true then isTrue (C17.beq_iff.mp h) else isFalse (C17.beq_iff.not.mp h)
+
 private def checkF16Basic : Bool := (List.finRange 16).all fun x ↦
   !(C17.ofFin16 x).beq .none && ((C17.ofFin16 x).toFin16 == x) &&
   ((C17.ofFin16 x).toNat == x.val) &&
   (!(C17.ofFin16 x).lt10 || ((C17.ofFin16 x).toFin10.val == x.val))
+
 private theorem checkF16Basic_true : checkF16Basic = true := rfl
+
 private theorem c17_f16_props (x : Fin 16) :
     ((C17.ofFin16 x ≠ .none ∧ (C17.ofFin16 x).toFin16 = x) ∧ (C17.ofFin16 x).toNat = x.val) ∧
       ((C17.ofFin16 x).lt10 = false ∨ ((C17.ofFin16 x).toFin10).val = x.val) := by
@@ -83,33 +109,46 @@ private theorem c17_f16_props (x : Fin 16) :
   simp only [checkF16Basic, List.all_eq_true, List.mem_finRange, Bool.and_eq_true, Bool.or_eq_true,
     Bool.not_eq_true', C17.beq_eq_false_iff, beq_iff_eq, forall_true_left] at h
   exact h x
+
 private theorem C17.ofFin16_ne_none (x : Fin 16) : C17.ofFin16 x ≠ .none := (c17_f16_props x).1.1.1
+
 private theorem C17.toFin16_ofFin16 (x : Fin 16) : (C17.ofFin16 x).toFin16 = x :=
   (c17_f16_props x).1.1.2
+
 private theorem C17.toNat_ofFin16 (x : Fin 16) : (C17.ofFin16 x).toNat = x.val :=
   (c17_f16_props x).1.2
+
 private theorem C17.toFin10_ofFin16 {x : Fin 16} (hx : (C17.ofFin16 x).lt10 = true) :
     ((C17.ofFin16 x).toFin10).val = x.val := (c17_f16_props x).2.resolve_left (by simp [hx])
+
 private theorem C17.ofFin16_toFin16 {c : C17} (hc : c ≠ .none) : C17.ofFin16 c.toFin16 = c := by
   have := Nat.blt_eq.mp c.blt_17
   have : c.toNat ≠ 16 := fun e ↦ hc (c.ofNat16_toNat ▸ e ▸ rfl)
   simpa only [C17.ofFin16, C17.toFin16, Nat.mod_eq_of_lt (by omega : c.toNat < 16)]
     using c.ofNat16_toNat
+
 private theorem allC16_eq_map : (List.finRange 16).map C17.ofFin16 = allC16 := rfl
+
 private theorem allC16_nodup : allC16.Nodup :=
   allC16_eq_map ▸ (List.nodup_finRange 16).map (Function.LeftInverse.injective C17.toFin16_ofFin16)
+
 private theorem C17.mem_allC16_iff (c : C17) : c ∈ allC16 ↔ c ≠ .none := by
   rw [← allC16_eq_map, List.mem_map]
   exact ⟨fun ⟨x, _, hx⟩ ↦ hx ▸ C17.ofFin16_ne_none x,
     fun hc ↦ ⟨c.toFin16, List.mem_finRange _, C17.ofFin16_toFin16 hc⟩⟩
+
 private theorem C17.lt10_ofFin10 (j : Fin 10) : (C17.ofFin10 j).lt10 = true :=
   fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j
+
 private theorem C17.toFin10_ofFin10 (j : Fin 10) : (C17.ofFin10 j).toFin10 = j :=
   fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j
+
 private theorem C17.ofFin16_coe10 (j : Fin 10) : C17.ofFin16 ⟨j, by omega⟩ = C17.ofFin10 j := rfl
+
 private theorem C17.ofFin10_toFin10 : ∀ {c : C17}, c.lt10 = true → C17.ofFin10 c.toFin10 = c
   | .c0, _ | .c1, _ | .c2, _ | .c3, _ | .c4, _ | .c5, _ | .c6, _ | .c7, _ | .c8, _ | .c9, _ => rfl
   | .c10, h | .c11, h | .c12, h | .c13, h | .c14, h | .c15, h | .none, h => nomatch h
+
 private theorem C17.toFin16_xor (x y : Fin 16) :
     ((C17.ofFin16 x).xor (C17.ofFin16 y)).toFin16.val = x.val ^^^ y.val := by
   have h : (C17.ofFin16 x).xor (C17.ofFin16 y) =
@@ -117,37 +156,51 @@ private theorem C17.toFin16_xor (x y : Fin 16) :
     simp only [C17.xor, C17.toNat_ofFin16]
     rfl
   rw [h, C17.toFin16_ofFin16]
+
 private structure Row10 where (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 : C17)
+
 private def Row10.get (r : Row10) : C17 → C17
   | .c0 => r.x0 | .c1 => r.x1 | .c2 => r.x2 | .c3 => r.x3 | .c4 => r.x4
   | .c5 => r.x5 | .c6 => r.x6 | .c7 => r.x7 | .c8 => r.x8 | _ => r.x9
+
 private def Row10.ofFn (f : Fin 10 → C17) : Row10 := ⟨f 0,f 1,f 2,f 3,f 4,f 5,f 6,f 7,f 8,f 9⟩
+
 private def Row10.set (r : Row10) (j v : C17) : Row10 :=
   Row10.ofFn fun m ↦ cond (j.beq (C17.ofFin10 m)) v (r.get (C17.ofFin10 m))
+
 private def Row10.toList (r : Row10) : List C17 :=
   [r.x0, r.x1, r.x2, r.x3, r.x4, r.x5, r.x6, r.x7, r.x8, r.x9]
+
 private theorem Row10.get_ofFn (f : Fin 10 → C17) (j : Fin 10) :
     (Row10.ofFn f).get (C17.ofFin10 j) = f j := fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j
+
 private theorem Row10.ofFn_get (r : Row10) : Row10.ofFn (fun j ↦ r.get (C17.ofFin10 j)) = r := rfl
+
 private theorem Row10.ext_get {a b : Row10}
     (h : ∀ j : Fin 10, a.get (C17.ofFin10 j) = b.get (C17.ofFin10 j)) : a = b :=
   a.ofFn_get ▸ b.ofFn_get ▸ congrArg Row10.ofFn (funext h)
+
 private theorem Row10.get_set_eq {r : Row10} {j v : C17} (hj : j.lt10 = true) :
     (r.set j v).get j = v := by
   rw [Row10.set, ← C17.ofFin10_toFin10 hj, Row10.get_ofFn, C17.ofFin10_toFin10 hj,
     C17.beq_iff.mpr rfl, Bool.cond_true]
+
 private theorem Row10.get_set_ne {r : Row10} {j j' v : C17} (_hj : j.lt10 = true)
     (hj' : j'.lt10 = true) (hne : j' ≠ j) : (r.set j v).get j' = r.get j' := by
   rw [Row10.set, ← C17.ofFin10_toFin10 hj', Row10.get_ofFn, C17.ofFin10_toFin10 hj',
     C17.beq_eq_false_iff.mpr hne.symm, Bool.cond_false]
+
 private structure Tab16 (α : Type) where (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 : α)
+
 private def Tab16.get {α : Type} (t : Tab16 α) (d : α) : C17 → α
   | .c0 => t.v0 | .c1 => t.v1 | .c2 => t.v2 | .c3 => t.v3 | .c4 => t.v4 | .c5 => t.v5
   | .c6 => t.v6 | .c7 => t.v7 | .c8 => t.v8 | .c9 => t.v9 | .c10 => t.v10 | .c11 => t.v11
   | .c12 => t.v12 | .c13 => t.v13 | .c14 => t.v14 | .c15 => t.v15 | .none => d
+
 private def Tab16.ofFn {α : Type} (f : C17 → α) : Tab16 α :=
   ⟨f .c0, f .c1, f .c2, f .c3, f .c4, f .c5, f .c6, f .c7,
    f .c8, f .c9, f .c10, f .c11, f .c12, f .c13, f .c14, f .c15⟩
+
 private def Tab16.set {α : Type} (t : Tab16 α) (k : C17) (v : α) : Tab16 α :=
   ⟨cond (k.beq .c0) v t.v0, cond (k.beq .c1) v t.v1, cond (k.beq .c2) v t.v2,
    cond (k.beq .c3) v t.v3, cond (k.beq .c4) v t.v4, cond (k.beq .c5) v t.v5,
@@ -155,40 +208,53 @@ private def Tab16.set {α : Type} (t : Tab16 α) (k : C17) (v : α) : Tab16 α :
    cond (k.beq .c9) v t.v9, cond (k.beq .c10) v t.v10, cond (k.beq .c11) v t.v11,
    cond (k.beq .c12) v t.v12, cond (k.beq .c13) v t.v13, cond (k.beq .c14) v t.v14,
    cond (k.beq .c15) v t.v15⟩
+
 private theorem Tab16.get_ofFn {α : Type} (f : C17 → α) (d : α) :
     ∀ {k : C17}, k ≠ .none → (Tab16.ofFn f).get d k = f k
   | .c0, _ | .c1, _ | .c2, _ | .c3, _ | .c4, _ | .c5, _ | .c6, _ | .c7, _ | .c8, _ | .c9, _
   | .c10, _ | .c11, _ | .c12, _ | .c13, _ | .c14, _ | .c15, _ => rfl | .none, h => absurd rfl h
+
 private theorem Tab16.get_set_eq {α : Type} {t : Tab16 α} {d : α} {k : C17} {v : α}
     (hk : k ≠ .none) : (t.set k v).get d k = v := by
   change (Tab16.ofFn fun c ↦ cond (k.beq c) v (t.get d c)).get d k = v
   rw [Tab16.get_ofFn _ d hk, C17.beq_iff.mpr rfl, Bool.cond_true]
+
 private theorem Tab16.get_set_ne {α : Type} {t : Tab16 α} {d : α} {k k' : C17} {v : α}
     (hne : k' ≠ k) : (t.set k v).get d k' = t.get d k' := by
   by_cases hn : k' = .none
   · exact hn ▸ rfl
   · change (Tab16.ofFn fun c ↦ cond (k.beq c) v (t.get d c)).get d k' = t.get d k'
     rw [Tab16.get_ofFn _ d hn, C17.beq_eq_false_iff.mpr hne.symm, Bool.cond_false]
+
 private def emptyRow : Row10 := ⟨.none,.none,.none,.none,.none,.none,.none,.none,.none,.none⟩
+
 private def noneTab : Tab16 C17 := ⟨.none,.none,.none,.none,.none,.none,.none,.none,
   .none,.none,.none,.none,.none,.none,.none,.none⟩
+
 private def falseTab : Tab16 Bool := ⟨false,false,false,false,false,false,false,false,
   false,false,false,false,false,false,false,false⟩
+
 private def emptyBkt : Tab16 (List Row10) := ⟨[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]⟩
+
 private theorem emptyRow_get : ∀ j : C17, emptyRow.get j = .none
   | .c0|.c1|.c2|.c3|.c4|.c5|.c6|.c7|.c8|.c9|.c10|.c11|.c12|.c13|.c14|.c15|.none => rfl
+
 private theorem falseTab_get : ∀ c : C17, falseTab.get false c = false
   | .c0|.c1|.c2|.c3|.c4|.c5|.c6|.c7|.c8|.c9|.c10|.c11|.c12|.c13|.c14|.c15|.none => rfl
+
 private theorem noneTab_get : ∀ c : C17, noneTab.get .none c = .none
   | .c0|.c1|.c2|.c3|.c4|.c5|.c6|.c7|.c8|.c9|.c10|.c11|.c12|.c13|.c14|.c15|.none => rfl
+
 private def usedOfRow (r : Row10) : Tab16 Bool :=
   (((((((((falseTab.set r.x0 true).set r.x1 true).set r.x2 true).set r.x3 true).set r.x4 true).set
     r.x5 true).set r.x6 true).set r.x7 true).set r.x8 true).set r.x9 true
+
 private theorem used_step {t : Tab16 Bool} {k c : C17} (hk : k ≠ .none) :
     (t.set k true).get false c = true ↔ c = k ∨ t.get false c = true := by
   by_cases h : c = k
   · simp [h, Tab16.get_set_eq hk]
   · simp [Tab16.get_set_ne h, h]
+
 private theorem usedOfRow_ofFn (f : Fin 10 → Fin 16) (c : C17) :
     (usedOfRow (Row10.ofFn fun j ↦ C17.ofFin16 (f j))).get false c = true ↔
       ∃ j : Fin 10, C17.ofFin16 (f j) = c := by
@@ -198,9 +264,11 @@ private theorem usedOfRow_ofFn (f : Fin 10 → Fin 16) (c : C17) :
     (by simp) (by simp) (by simp) (by simp) (by simp) j⟩
   rcases h with e | e | e | e | e | e | e | e | e | e
   exacts [⟨9, e⟩, ⟨8, e⟩, ⟨7, e⟩, ⟨6, e⟩, ⟨5, e⟩, ⟨4, e⟩, ⟨3, e⟩, ⟨2, e⟩, ⟨1, e⟩, ⟨0, e⟩]
+
 private def invRow (r : Row10) : Tab16 C17 :=
   (((((((((noneTab.set r.x0 .c0).set r.x1 .c1).set r.x2 .c2).set r.x3 .c3).set r.x4 .c4).set
     r.x5 .c5).set r.x6 .c6).set r.x7 .c7).set r.x8 .c8).set r.x9 .c9
+
 private theorem invRow_step {f : Fin 10 → Fin 16} {t : Tab16 C17}
     (ht : ∀ c : C17, (t.get .none c).lt10 = true → C17.ofFin16 (f (t.get .none c).toFin10) = c)
     (j₀ : Fin 10) (c : C17)
@@ -210,6 +278,7 @@ private theorem invRow_step {f : Fin 10 → Fin 16} {t : Tab16 C17}
   · rw [heq, Tab16.get_set_eq (C17.ofFin16_ne_none _), C17.toFin10_ofFin10]
   · rw [Tab16.get_set_ne heq] at hc ⊢
     exact ht c hc
+
 private theorem invRow_sound {f : Fin 10 → Fin 16} {c : C17}
     (hc : ((invRow (Row10.ofFn fun j ↦ C17.ofFin16 (f j))).get .none c).lt10 = true) :
     C17.ofFin16 (f ((invRow (Row10.ofFn fun j ↦ C17.ofFin16 (f j))).get .none c).toFin10) = c := by
@@ -218,12 +287,19 @@ private theorem invRow_sound {f : Fin 10 → Fin 16} {c : C17}
     fun h ↦ invRow_step h 9 c hc
   refine invRow_step (invRow_step (invRow_step (invRow_step (fun x hx ↦ ?_) 0) 1) 2) 3
   exact absurd ((congrArg C17.lt10 (noneTab_get x)).symm.trans hx) Bool.false_ne_true
+
 private def r0C : Row10 := ⟨.c0, .c1, .c2, .c3, .c4, .c5, .c6, .c7, .c8, .c9⟩
+
 private def r1C6 : Row10 := ⟨.c1, .c0, .c3, .c2, .c5, .c4, .c10, .c11, .c12, .c13⟩
+
 private def r1C8 : Row10 := ⟨.c1, .c0, .c3, .c2, .c5, .c4, .c7, .c6, .c10, .c11⟩
+
 private def r1C10 : Row10 := ⟨.c1, .c0, .c3, .c2, .c5, .c4, .c7, .c6, .c9, .c8⟩
+
 private def r1For : Nat → Row10 | 6 => r1C6 | 8 => r1C8 | _ => r1C10
+
 private def orbitTwoK (o : Nat) : Nat := if o < 3 then 6 else if o < 8 then 8 else 10
+
 private def orbitRep : Nat → Row10
   | 0 => ⟨.c2,.c3,.c0,.c1,.c14,.c15,.c7,.c6,.c13,.c12⟩
   | 1 => ⟨.c6,.c10,.c7,.c11,.c8,.c12,.c0,.c2,.c4,.c14⟩
@@ -235,9 +311,13 @@ private def orbitRep : Nat → Row10
   | 7 => ⟨.c8,.c10,.c9,.c11,.c12,.c13,.c14,.c15,.c0,.c2⟩
   | 8 => ⟨.c2,.c3,.c0,.c1,.c6,.c7,.c4,.c5,.c10,.c11⟩
   | _ => ⟨.c2,.c3,.c0,.c1,.c10,.c11,.c12,.c13,.c14,.c15⟩
+
 private def orbitMinU : Nat → Nat | 1 | 5 => 15 | 3 => 14 | 4 | 8 => 12 | _ => 16
+
 private def orbitSkipC : Nat → C17 | 1 | 2 => .none | 7 => .c10 | _ => .c3
+
 private inductive PropRes | ok (cur : Row10) (used : Tab16 Bool) | incon | outOfFuel
+
 private def prop3C (r1 : Row10) (r1I : Tab16 C17) (r2 : Row10) (r2I : Tab16 C17) :
     UFuel → List (C17 × C17) → Row10 → Tab16 Bool → PropRes
   | .z, [], cur, used => .ok cur used
@@ -256,14 +336,18 @@ private def prop3C (r1 : Row10) (r1I : Tab16 C17) (r2 : Row10) (r2I : Tab16 C17)
       let col2 := r2I.get .none val
       let rest3 := if col2.lt10 then (col2, r2.get col) :: rest2 else rest2
       prop3C r1 r1I r2 r2I fuel rest3 (cur.set col val) (used.set val true)
+
 private def b2n (b : Bool) : Nat := if b then 1 else 0
+
 private def rowCountBy (p : C17 → Bool) (r : Row10) : Nat :=
   b2n (p r.x0) + b2n (p r.x1) + b2n (p r.x2) + b2n (p r.x3) + b2n (p r.x4) +
   b2n (p r.x5) + b2n (p r.x6) + b2n (p r.x7) + b2n (p r.x8) + b2n (p r.x9)
+
 private def foldOpt (f : C17 → List Row10 → Option (List Row10)) :
     List C17 → List Row10 → Option (List Row10)
   | [], acc => some acc
   | c :: cs, acc => match f c acc with | none => none | some acc' => foldOpt f cs acc'
+
 private def dfs3Collect (twoK : Nat) (r1 : Row10) (r1I : Tab16 C17) (r2 : Row10)
     (r2I : Tab16 C17) : List C17 → Row10 → Tab16 Bool → List Row10 → Option (List Row10)
   | [], cur, used, acc =>
@@ -278,6 +362,7 @@ private def dfs3Collect (twoK : Nat) (r1 : Row10) (r1I : Tab16 C17) (r2 : Row10)
       else match prop3C r1 r1I r2 r2I uf32 [(j, c)] cur used with
         | .outOfFuel => none | .incon => some acc1
         | .ok cur' used' => dfs3Collect twoK r1 r1I r2 r2I js cur' used' acc1) allC16 acc
+
 private def buildBktLoop (twoK : Nat) (r1 : Row10) (r1I : Tab16 C17)
     (r2 : Row10) (r2I : Tab16 C17) : List C17 → Tab16 (List Row10) → Option (Tab16 (List Row10))
   | [], bkt => some bkt
@@ -287,39 +372,48 @@ private def buildBktLoop (twoK : Nat) (r1 : Row10) (r1I : Tab16 C17)
       | .outOfFuel => none | .incon => buildBktLoop twoK r1 r1I r2 r2I cs bkt
       | .ok cur used => match dfs3Collect twoK r1 r1I r2 r2I allJ10.tail cur used [] with
         | none => none | some rows => buildBktLoop twoK r1 r1I r2 r2I cs (bkt.set vc rows)
+
 private def buildCompatBuckets (twoK : Nat) (r1 r2 : Row10) : Option (Tab16 (List Row10)) :=
   buildBktLoop twoK r1 (invRow r1) r2 (invRow r2) allC16 emptyBkt
+
 private def canonTailEnd (startU : Nat) : List C17 → Nat → Option Nat
   | [], nxt => some nxt
   | x :: xs, nxt =>
     if Nat.ble startU x.toNat then
       if x.toNat == nxt then canonTailEnd startU xs (nxt + 1) else none
     else canonTailEnd startU xs nxt
+
 private def compatPairOne (raI : Tab16 C17) (ra rb : Row10) (j : C17) : Bool :=
   let a := ra.get j
   let b := rb.get j
   if a.beq b then false
   else if (raI.get .none b).lt10 then a.beq (rb.get (raI.get .none b)) else true
+
 private def compatPairC (twoK : Nat) (ra : Row10) (raI : Tab16 C17)
     (raU : Tab16 Bool) (rb : Row10) : Bool :=
   let f := compatPairOne raI ra rb
   f .c0 && f .c1 && f .c2 && f .c3 && f .c4 && f .c5 && f .c6 && f .c7 && f .c8 && f .c9 &&
   Nat.ble (rowCountBy (raU.get false) rb) twoK
+
 private def filterCompatBkt (p : Row10 → Bool) (b : Tab16 (List Row10)) : Tab16 (List Row10) :=
   ⟨b.v0.filter p, b.v1.filter p, b.v2.filter p, b.v3.filter p, b.v4.filter p, b.v5.filter p,
    b.v6.filter p, b.v7.filter p, b.v8.filter p, b.v9.filter p, b.v10.filter p, b.v11.filter p,
    b.v12.filter p, b.v13.filter p, b.v14.filter p, b.v15.filter p⟩
+
 private theorem filterCompatBkt_get (p : Row10 → Bool) (b : Tab16 (List Row10)) :
     ∀ c : C17, (filterCompatBkt p b).get [] c = (b.get [] c).filter p
   | .c0|.c1|.c2|.c3|.c4|.c5|.c6|.c7|.c8|.c9|.c10|.c11|.c12|.c13|.c14|.c15|.none => rfl
+
 private def isPermSig16 (sig : Tab16 C17) : Bool :=
   let sL := allC16.map (sig.get .none)
   (sL.all fun c ↦ !c.beq .none) && (allC16.all fun c ↦ sL.any (·.beq c))
+
 private def isXorRowC (s : Tab16 C17) (r : Row10) : Bool :=
   let u := s.get .none r.x0
   let f (x c : C17) := (s.get .none x).beq (u.xor (s.get .none c))
   f r.x0 .c0 && f r.x1 .c1 && f r.x2 .c2 && f r.x3 .c3 && f r.x4 .c4 &&
   f r.x5 .c5 && f r.x6 .c6 && f r.x7 .c7 && f r.x8 .c8 && f r.x9 .c9
+
 private def goodTargetC (twoK nuRa : Nat) (subBkt : Tab16 (List Row10))
     (ra : Row10) (validSigs : List (Tab16 C17)) (tc0 : C17) : Bool :=
   (subBkt.get [] tc0).all fun rb ↦
@@ -328,19 +422,25 @@ private def goodTargetC (twoK nuRa : Nat) (subBkt : Tab16 (List Row10))
     | some _ => validSigs.any fun sig ↦ isXorRowC sig ra && isXorRowC sig rb &&
         allC16.all fun vc0 ↦ (subBkt.get [] vc0).all fun rc ↦
           if !compatPairC twoK rb (invRow rb) (usedOfRow rb) rc then true else isXorRowC sig rc
+
 private def strictBool {α : Type} (b : Bool) (k : Bool → α) : α := if b then k true else k false
+
 private theorem strictBool_eq {α : Type} : ∀ (b : Bool) (k : Bool → α), strictBool b k = k b
   | false, _ | true, _ => rfl
+
 private def isBadOrigC (nuRa : Nat) (r1 r2 ra : Row10)
     (good : C17 → Bool) (gNu : Bool) (c : C17) : Bool :=
   if c.beq .c0 || c.beq r1.x0 || c.beq r2.x0 || c.beq ra.x0 then false
   else if Nat.blt c.toNat nuRa then !(good c) else !gNu
+
 private def nibC (n k : Nat) : C17 :=
   C17.ofNat16 ((if n.testBit (4 * k) then 1 else 0) + (if n.testBit (4 * k + 1) then 2 else 0) +
     (if n.testBit (4 * k + 2) then 4 else 0) + (if n.testBit (4 * k + 3) then 8 else 0))
+
 private def pTab (n : Nat) : Tab16 C17 :=
   ⟨nibC n 0, nibC n 1, nibC n 2, nibC n 3, nibC n 4, nibC n 5, nibC n 6, nibC n 7,
    nibC n 8, nibC n 9, nibC n 10, nibC n 11, nibC n 12, nibC n 13, nibC n 14, nibC n 15⟩
+
 private def orbitSigs (o : Nat) : List (Tab16 C17) := (match o with
   | 0 => [0x76edb9fca8543210, 0x76fcb9eda8543210, 0x76cfb9dea8543210, 0x76deb9cfa8543210]
   | 1 => [0x67edb9fca8543210] | 2 => []
@@ -353,6 +453,7 @@ private def orbitSigs (o : Nat) : List (Tab16 C17) := (match o with
   | 8 => [0xfedcba9876543210, 0xefdcba9876543210, 0xfecdba9876543210, 0xefcdba9876543210,
     0xdcfeba9876543210, 0xcdfeba9876543210, 0xdcefba9876543210, 0xcdefba9876543210]
   | _ => [0xfeba76dc98543210, 0xefba76cd98543210, 0xdcba76fe98543210, 0xcdba76ef98543210]).map pTab
+
 private def checkOrbitC (oid : Nat) (vas : List C17) : Bool :=
   let twoK := orbitTwoK oid
   let minU := orbitMinU oid
@@ -372,24 +473,42 @@ private def checkOrbitC (oid : Nat) (vas : List C17) : Bool :=
           let good := goodTargetC twoK nuRa subBkt ra validSigs
           strictBool (good (C17.ofNat16 nuRa)) fun gNu ↦
             Nat.ble (allC16.filter (isBadOrigC nuRa r1 r2 ra good gNu)).length 4
+
 private theorem orbit_0_ok : checkOrbitC 0 allC16 = true := rfl
+
 private theorem orbit_1_ok : checkOrbitC 1 allC16 = true := rfl
+
 private theorem orbit_2_ok : checkOrbitC 2 allC16 = true := rfl
+
 private theorem orbit_3_ok : checkOrbitC 3 allC16 = true := rfl
+
 private theorem orbit_4a_ok : checkOrbitC 4 [.c0, .c1, .c2, .c3, .c4, .c5] = true := rfl
+
 private theorem orbit_4b_ok : checkOrbitC 4 [.c6, .c7, .c8] = true := rfl
+
 private theorem orbit_4c_ok : checkOrbitC 4 [.c9, .c10, .c11] = true := rfl
+
 private theorem orbit_4d_ok : checkOrbitC 4 [.c12, .c13, .c14, .c15] = true := rfl
+
 private theorem orbit_5_ok : checkOrbitC 5 allC16 = true := rfl
+
 private theorem orbit_6_ok : checkOrbitC 6 allC16 = true := rfl
+
 private theorem orbit_7_ok : checkOrbitC 7 allC16 = true := rfl
+
 private theorem orbit_8a_ok : checkOrbitC 8 [.c0, .c1, .c2, .c3, .c4, .c5] = true := rfl
+
 private theorem orbit_8b_ok : checkOrbitC 8 [.c6, .c7, .c8] = true := rfl
+
 private theorem orbit_8c_ok : checkOrbitC 8 [.c9, .c10, .c11] = true := rfl
+
 private theorem orbit_8d_ok : checkOrbitC 8 [.c12, .c13, .c14, .c15] = true := rfl
+
 private theorem orbit_9_ok : checkOrbitC 9 allC16 = true := rfl
+
 private def rowInter (M : Matrix (Fin 10) (Fin 10) (Fin 16)) (i₁ i₂ : Fin 10) : ℕ :=
   (Finset.univ.image (M i₁) ∩ Finset.univ.image (M i₂)).card
+
 private theorem rowInter_map (M : Matrix (Fin 10) (Fin 10) (Fin 16))
     (σ : Equiv.Perm (Fin 16)) (i₁ i₂ : Fin 10) : rowInter (M.map σ) i₁ i₂ = rowInter M i₁ i₂ := by
   simp only [rowInter]
@@ -402,6 +521,7 @@ private theorem rowInter_map (M : Matrix (Fin 10) (Fin 10) (Fin 16))
       fun ⟨d, ⟨⟨j₁, hj₁⟩, ⟨j₂, hj₂⟩⟩, hd⟩ ↦
         ⟨⟨j₁, (congrArg σ hj₁).trans hd⟩, ⟨j₂, (congrArg σ hj₂).trans hd⟩⟩⟩
   rw [himg, Finset.card_image_of_injective _ σ.injective]
+
 private theorem entry_beq_col_false {M : Matrix (Fin 10) (Fin 10) (Fin 16)} (hM : M.IsIntercalate)
     {i₀ : Fin 10} (hi0 : i₀ ≠ 0) (hr0 : ∀ j : Fin 10, (M 0 j).val = j.val) (j : Fin 10) :
     (C17.ofFin16 (M i₀ j)).beq (C17.ofFin10 j) = false :=
@@ -409,12 +529,14 @@ private theorem entry_beq_col_false {M : Matrix (Fin 10) (Fin 10) (Fin 16)} (hM 
     have h1 := congrArg C17.toNat heq
     rw [hr0]
     rwa [C17.toNat_ofFin16, ← C17.ofFin16_coe10, C17.toNat_ofFin16] at h1)))
+
 private theorem entry_beq_row_false {M : Matrix (Fin 10) (Fin 10) (Fin 16)} (hM : M.IsIntercalate)
     {i₀ ir : Fin 10} (hir : i₀ ≠ ir) {r : Row10}
     (hr : ∀ j : Fin 10, C17.ofFin16 (M ir j) = r.get (C17.ofFin10 j)) (j : Fin 10) :
     (C17.ofFin16 (M i₀ j)).beq (r.get (C17.ofFin10 j)) = false :=
   C17.beq_eq_false_iff.mpr fun heq ↦ hir (hM.inj_col j (by
     simpa [C17.toFin16_ofFin16] using congrArg C17.toFin16 (heq.trans (hr j).symm)))
+
 private theorem ofFn_row0_eq {M : Matrix (Fin 10) (Fin 10) (Fin 16)}
     (hr0 : ∀ j : Fin 10, (M 0 j).val = j.val) :
     Row10.ofFn (fun j ↦ C17.ofFin16 (M 0 j)) = r0C :=
@@ -422,6 +544,7 @@ private theorem ofFn_row0_eq {M : Matrix (Fin 10) (Fin 10) (Fin 16)}
     have h0j : M 0 j = ⟨j.val, by omega⟩ := Fin.ext (hr0 j)
     rw [Row10.get_ofFn, h0j, C17.ofFin16_coe10]
     exact fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j
+
 private theorem canonTailEnd_append (startU : Nat) (l₁ l₂ : List C17) (nxt mid : Nat)
     (h₁ : canonTailEnd startU l₁ nxt = some mid) :
     canonTailEnd startU (l₁ ++ l₂) nxt = canonTailEnd startU l₂ mid := by
@@ -435,10 +558,13 @@ private theorem canonTailEnd_append (startU : Nat) (l₁ l₂ : List C17) (nxt m
     · cases x.toNat == nxt
       · rintro ⟨⟩
       · exact ih (nxt + 1)
+
 private def prefixC17 (f : Fin 10 → C17) : (n : ℕ) → n ≤ 10 → List C17
   | 0, _ => [] | n + 1, hn => prefixC17 f n (by omega) ++ [f ⟨n, hn⟩]
+
 private theorem prefixC17_ten (f : Fin 10 → C17) :
     prefixC17 f 10 le_rfl = (Row10.ofFn f).toList := rfl
+
 private theorem prefixC17_congr {f g : Fin 10 → C17} :
     ∀ (n : ℕ) (hn : n ≤ 10), (∀ j : Fin 10, j.val < n → f j = g j) →
       prefixC17 f n hn = prefixC17 g n hn
@@ -447,6 +573,7 @@ private theorem prefixC17_congr {f g : Fin 10 → C17} :
     dsimp only [prefixC17]
     rw [prefixC17_congr n (by omega) (fun j hj ↦ hfg j (by omega)),
       hfg ⟨n, hn⟩ (Nat.lt_succ_self n)]
+
 private theorem exists_canonTail_perm_end (minU : ℕ) (r : Fin 10 → Fin 16)
     (hr : Function.Injective r) :
     ∀ (n : ℕ) (hn : n ≤ 10), ∃ (σ : Equiv.Perm (Fin 16)) (nextU : ℕ),
@@ -504,6 +631,7 @@ private theorem exists_canonTail_perm_end (minU : ℕ) (r : Fin 10 → Fin 16)
         dsimp only [canonTailEnd]
         rw [C17.toNat_ofFin16, Nat.ble_eq.mpr hmin, (beq_iff_eq.mpr rfl : (u.val == nextU) = true)]
         rfl
+
 private theorem prop3C_sound {M : Matrix (Fin 10) (Fin 10) (Fin 16)} (hM : M.IsIntercalate)
     {r1 r2 : Row10} {i₀ : Fin 10} (hi0 : i₀ ≠ 0) (hi1 : i₀ ≠ 1) (hi2 : i₀ ≠ 2)
     (hr0 : ∀ j : Fin 10, (M 0 j).val = j.val)
@@ -658,6 +786,7 @@ private theorem prop3C_sound {M : Matrix (Fin 10) (Fin 10) (Fin 16)} (hM : M.IsI
         exact ih rest cur used hcur hused (fun j hj ↦ (hprev j hj).elim Or.inl fun hmem ↦
           (List.mem_cons.mp hmem).elim (fun heq ↦ Or.inl ((Prod.mk.inj heq).1 ▸ hcur_ne)) Or.inr)
           (fun p hp ↦ hq p (List.mem_cons_of_mem _ hp))
+
 private theorem sum_fin10 (h : Fin 10 → ℕ) :
     Finset.univ.sum h = h 0 + h 1 + h 2 + h 3 + h 4 + h 5 + h 6 + h 7 + h 8 + h 9 := by
   have hu : (Finset.univ : Finset (Fin 10)) = (List.finRange 10).toFinset :=
@@ -666,6 +795,7 @@ private theorem sum_fin10 (h : Fin 10 → ℕ) :
   rw [hu, List.sum_toFinset _ (List.nodup_finRange 10), hl]
   dsimp only [List.map, List.sum_cons, List.sum_nil]
   omega
+
 private theorem rowCountBy_eq_rowInter {M : Matrix (Fin 10) (Fin 10) (Fin 16)}
     (hM : M.IsIntercalate) {i₁ i₂ : Fin 10} {p : C17 → Bool}
     (hp : ∀ c : C17, c ≠ .none → (p c = true ↔ ∃ j : Fin 10, C17.ofFin16 (M i₁ j) = c)) :
@@ -693,6 +823,7 @@ private theorem rowCountBy_eq_rowInter {M : Matrix (Fin 10) (Fin 10) (Fin 16)}
           by simpa [C17.toFin16_ofFin16] using congrArg C17.toFin16 hj'⟩)
       simp [hm, hfalse, b2n]
   simp only [hterm, sum_fin10, rowCountBy, Row10.ofFn]
+
 private theorem foldOpt_sub {f : C17 → List Row10 → Option (List Row10)}
     (hf : ∀ c a a', f c a = some a' → ∀ x ∈ a, x ∈ a') :
     ∀ (cs : List C17) (acc res : List Row10),
@@ -705,6 +836,7 @@ private theorem foldOpt_sub {f : C17 → List Row10 → Option (List Row10)}
     | some acc' =>
       rw [hfc] at h
       exact fun x hx ↦ foldOpt_sub hf cs acc' res h x (hf c acc acc' hfc x hx)
+
 private theorem foldOpt_at_mem {f : C17 → List Row10 → Option (List Row10)}
     (hf : ∀ c a a', f c a = some a' → ∀ x ∈ a, x ∈ a') {vc : C17} {r₀ : Row10}
     (hvc : ∀ a a', f vc a = some a' → r₀ ∈ a') :
@@ -720,6 +852,7 @@ private theorem foldOpt_at_mem {f : C17 → List Row10 → Option (List Row10)}
       rcases List.mem_cons.mp hmem with rfl | htl
       · exact foldOpt_sub hf cs acc' res h r₀ (hvc acc acc' hfc)
       · exact foldOpt_at_mem hf hvc cs acc' res htl h
+
 private theorem dfs3Collect_sub (twoK : Nat) (r1 : Row10) (r1I : Tab16 C17)
     (r2 : Row10) (r2I : Tab16 C17) :
     ∀ (js : List C17) (cur : Row10) (used : Tab16 Bool) (acc res : List Row10),
@@ -746,6 +879,7 @@ private theorem dfs3Collect_sub (twoK : Nat) (r1 : Row10) (r1I : Tab16 C17)
         · rintro ⟨⟩
       · simp only [↓reduceIte]
         exact fun h _ hx ↦ Option.some.inj h ▸ hx
+
 private theorem dfs3Collect_complete {twoK : ℕ} {M : Matrix (Fin 10) (Fin 10) (Fin 16)}
     (hM : M.IsIntercalate) (hmax : ∀ i i' : Fin 10, i ≠ i' → rowInter M i i' ≤ twoK)
     {r1 r2 : Row10} {i₀ : Fin 10} (hi0 : i₀ ≠ 0) (hi1 : i₀ ≠ 1) (hi2 : i₀ ≠ 2)
@@ -849,6 +983,7 @@ private theorem dfs3Collect_complete {twoK : ℕ} {M : Matrix (Fin 10) (Fin 10) 
       exact ih (n + 1) (by omega) (by omega) cur used acc res hcur hused
         (fun j hj ↦ (Nat.lt_succ_iff_lt_or_eq.mp hj).elim (hprev j) fun heq ↦
           (Fin.ext heq : j = j₀) ▸ hcur_eq0) hdfs
+
 private theorem buildBktLoop_preserve (twoK : Nat) (r1 : Row10) (r1I : Tab16 C17)
     (r2 : Row10) (r2I : Tab16 C17) (target : C17) :
     ∀ (cs : List C17) (bkt res : Tab16 (List Row10)),
@@ -876,6 +1011,7 @@ private theorem buildBktLoop_preserve (twoK : Nat) (r1 : Row10) (r1I : Tab16 C17
             (Tab16.get_set_ne hne)
     · simp only [hs, ↓reduceIte] at h
       exact buildBktLoop_preserve twoK r1 r1I r2 r2I target cs bkt res hnot' h
+
 private theorem buildCompatBuckets_complete {twoK : ℕ} {M : Matrix (Fin 10) (Fin 10) (Fin 16)}
     (hM : M.IsIntercalate) (hmax : ∀ i i' : Fin 10, i ≠ i' → rowInter M i i' ≤ twoK)
     {r1 r2 : Row10} {bkt : Tab16 (List Row10)}
@@ -941,6 +1077,7 @@ private theorem buildCompatBuckets_complete {twoK : ℕ} {M : Matrix (Fin 10) (F
             exact ih (b.set c rows) hnd_cs htl hloop
       · simp only [hs, ↓reduceIte] at hloop
         exact ih b hnd_cs htl hloop
+
 private theorem compatPairC_of_intercalate {twoK : ℕ} {M : Matrix (Fin 10) (Fin 10) (Fin 16)}
     (hM : M.IsIntercalate) {i₁ i₂ : Fin 10} (hne : i₁ ≠ i₂) (hmax : rowInter M i₁ i₂ ≤ twoK) :
     compatPairC twoK (Row10.ofFn fun j ↦ C17.ofFin16 (M i₁ j))
@@ -970,6 +1107,7 @@ private theorem compatPairC_of_intercalate {twoK : ℕ} {M : Matrix (Fin 10) (Fi
     hc .c5 rfl, hc .c6 rfl, hc .c7 rfl, hc .c8 rfl, hc .c9 rfl, Bool.true_and]
   rw [hra, hrb, rowCountBy_eq_rowInter hM (fun c _ ↦ usedOfRow_ofFn _ c), Nat.ble_eq]
   exact hmax
+
 private theorem checkOrbitC_all (oid : Fin 10) :
     ∀ c ∈ allC16, checkOrbitC oid.val [c] = true := by
   have helper : ∀ (o : Nat) (cs : List C17),
@@ -995,6 +1133,7 @@ private theorem checkOrbitC_all (oid : Fin 10) :
     (helper 3 _ orbit_3_ok) (h4 4 orbit_4a_ok orbit_4b_ok orbit_4c_ok orbit_4d_ok)
     (helper 5 _ orbit_5_ok) (helper 6 _ orbit_6_ok) (helper 7 _ orbit_7_ok)
     (h4 8 orbit_8a_ok orbit_8b_ok orbit_8c_ok orbit_8d_ok) (helper 9 _ orbit_9_ok) oid
+
 private theorem isXorRowC_get {sig : Tab16 C17} {f : Fin 10 → Fin 16}
     (hx : isXorRowC sig (Row10.ofFn fun j ↦ C17.ofFin16 (f j)) = true) (j : Fin 10) :
     sig.get .none (C17.ofFin16 (f j)) =
@@ -1003,6 +1142,7 @@ private theorem isXorRowC_get {sig : Tab16 C17} {f : Fin 10 → Fin 16}
   simp only [Bool.and_eq_true, C17.beq_iff] at hx
   rcases hx with ⟨⟨⟨⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩
   exact fc h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 j
+
 private def checkOrbBounds : Bool := (List.finRange 10).all fun oid ↦
   let s := orbitSkipC oid.val
   Nat.ble 10 (orbitMinU oid.val) && (s.beq .none || Nat.blt s.toFin16.val (orbitMinU oid.val)) &&
@@ -1010,7 +1150,9 @@ private def checkOrbBounds : Bool := (List.finRange 10).all fun oid ↦
   ((List.finRange 10).all fun j ↦
     Nat.blt ((r1For (orbitTwoK oid.val)).get (C17.ofFin10 j)).toNat (orbitMinU oid.val) &&
     Nat.blt ((orbitRep oid.val).get (C17.ofFin10 j)).toNat (orbitMinU oid.val))
+
 private theorem checkOrbBounds_true : checkOrbBounds = true := rfl
+
 private theorem orbBounds_props (oid : Fin 10) :
     ((10 ≤ orbitMinU oid.val ∧ (orbitSkipC oid.val = .none ∨
         (orbitSkipC oid.val).toFin16.val < orbitMinU oid.val)) ∧
@@ -1022,6 +1164,7 @@ private theorem orbBounds_props (oid : Fin 10) :
   simp only [checkOrbBounds, List.all_eq_true, List.mem_finRange, Bool.and_eq_true, Bool.or_eq_true,
     Nat.ble_eq, Nat.blt_eq, C17.beq_iff, forall_true_left] at h
   exact h oid
+
 private theorem row1_of_list {f : Fin 10 → Fin 16} {oid : Fin 10}
     (hl : ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map fun j : Fin 10 ↦ (f j).val) =
       if oid.val < 3 then [1, 0, 3, 2, 5, 4, 10, 11, 12, 13]
@@ -1038,6 +1181,7 @@ private theorem row1_of_list {f : Fin 10 → Fin 16} {oid : Fin 10}
     (fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j) (fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j)
     (fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j) (fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j)
     (fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j) oid
+
 private theorem row2_of_list {f : Fin 10 → Fin 16} {oid : Fin 10}
     (hl : ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map fun j : Fin 10 ↦ (f j).val) =
       match oid.val with
@@ -1057,6 +1201,7 @@ private theorem row2_of_list {f : Fin 10 → Fin 16} {oid : Fin 10}
     (fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j) (fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j)
     (fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j) (fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j)
     (fc rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl j) oid
+
 private theorem nes_of_mem_cand {i : Fin 10} (h : i ∈ ([3, 4, 5, 6, 7, 8] : List (Fin 10))) :
     i ≠ 0 ∧ i ≠ 1 ∧ i ≠ 2 := by
   have hge : 3 ≤ i.val := by
@@ -1064,6 +1209,7 @@ private theorem nes_of_mem_cand {i : Fin 10} (h : i ∈ ([3, 4, 5, 6, 7, 8] : Li
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl
     exacts [by omega, by omega, by omega, by omega, by omega, by omega]
   exact ⟨Fin.ne_of_val_ne (by omega), Fin.ne_of_val_ne (by omega), Fin.ne_of_val_ne (by omega)⟩
+
 private theorem isBadOrigC_true {nuRa : Nat} {r1 r2 ra : Row10} {good : C17 → Bool} {x : C17}
     (h0 : x.beq .c0 = false) (h1 : x.beq r1.x0 = false) (h2 : x.beq r2.x0 = false)
     (ha : x.beq ra.x0 = false)
@@ -1072,6 +1218,7 @@ private theorem isBadOrigC_true {nuRa : Nat} {r1 r2 ra : Row10} {good : C17 → 
   simp only [isBadOrigC, h0, h1, h2, ha, Bool.false_or, Bool.false_eq_true, ↓reduceIte]
   cases hb : Nat.blt x.toNat nuRa
   exacts [by simp_all, by simp_all]
+
 private theorem map_fix_rows012 {oid : Fin 10} {A : Matrix (Fin 10) (Fin 10) (Fin 16)}
     {B : ℕ} {σ : Equiv.Perm (Fin 16)} (hmin : orbitMinU oid.val ≤ B)
     (hfix : ∀ c : Fin 16, c.val < B → σ c = c)
@@ -1090,6 +1237,7 @@ private theorem map_fix_rows012 {oid : Fin 10} {A : Matrix (Fin 10) (Fin 10) (Fi
   · have hlt : (A 2 j).val < orbitMinU oid.val :=
       C17.toNat_ofFin16 (A 2 j) ▸ hr2 j ▸ ((orbBounds_props oid).2 j).2
     exact (congrArg C17.ofFin16 (hfix (A 2 j) (lt_of_lt_of_le hlt hmin))).trans (hr2 j)
+
 /-- Every `10 × 10` intercalate matrix with entries in `Fin 16` is isotopic via color permutation
 to a dyadic exclusive-or table `(u i) ^^^ (v j)` for injective maps `u, v : Fin 10 → Fin 16`. -/
 theorem exists_dyadic_of_isIntercalate_ten_sixteen

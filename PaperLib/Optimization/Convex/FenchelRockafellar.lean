@@ -58,45 +58,57 @@ variable {E F : Type*} [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
   [AddCommMonoid F] [Module ℝ F] [TopologicalSpace F]
 /-- Canonical evaluation bilinear pairing `E →ₗ[ℝ] StrongDual ℝ E →ₗ[ℝ] ℝ` (`(x, x*) ↦ x* x`). -/
 def strongDualPairing : E →ₗ[ℝ] StrongDual ℝ E →ₗ[ℝ] ℝ := (topDualPairing ℝ E).flip
+
 /-- Defining formula of `strongDualPairing`. -/
 theorem strongDualPairing_def : strongDualPairing (E := E) = (topDualPairing ℝ E).flip := (rfl)
+
 /-- Evaluation of `strongDualPairing` at `(x, xStar)` is `xStar x`. -/
 @[simp, grind =] theorem strongDualPairing_apply (x : E) (xStar : StrongDual ℝ E) :
     strongDualPairing x xStar = xStar x := (rfl)
+
 /-- The *Fenchel–Rockafellar primal optimal value* `⨅ x : E, (f x + g (A x))` in `EReal`. -/
 def fenchelPrimalVal (f : E → EReal) (g : F → EReal) (A : E →L[ℝ] F) : EReal := ⨅ x, (f x + g (A x))
+
 /-- Defining formula of `fenchelPrimalVal`. -/
 theorem fenchelPrimalVal_def (f : E → EReal) (g : F → EReal) (A : E →L[ℝ] F) :
     fenchelPrimalVal f g A = ⨅ x : E, (f x + g (A x)) := (rfl)
+
 /-- With zero first objective, `fenchelPrimalVal 0 g A` simplifies to `⨅ x, g (A x)`. -/
 @[simp, grind =] theorem fenchelPrimalVal_zero_left (g : F → EReal) (A : E →L[ℝ] F) :
     fenchelPrimalVal 0 g A = ⨅ x, g (A x) := by
   simp [fenchelPrimalVal_def]
+
 /-- Every primal point `x : E` bounds `fenchelPrimalVal f g A` from above. -/
 theorem fenchelPrimalVal_le (f : E → EReal) (g : F → EReal) (A : E →L[ℝ] F) (x : E) :
     fenchelPrimalVal f g A ≤ f x + g (A x) := iInf_le (fun z ↦ f z + g (A z)) x
+
 /-- Lower-bound characterization of `fenchelPrimalVal`. -/
 @[simp, grind =] theorem le_fenchelPrimalVal_iff {f : E → EReal} {g : F → EReal} {A : E →L[ℝ] F}
     {c : EReal} : c ≤ fenchelPrimalVal f g A ↔ ∀ x : E, c ≤ f x + g (A x) := le_iInf_iff
+
 /-- *Rockafellar's continuity qualification condition* for `(f, g, A)`: neither `f` nor `g` takes
 `⊥`, and there exist `x₀ : E`, `U ∈ 𝓝 (A x₀)`, and `M : ℝ` with `f x₀ ≠ ⊤` and `g ≤ M` on `U`. -/
 def HasFenchelQualification (f : E → EReal) (g : F → EReal) (A : E →L[ℝ] F) : Prop :=
   (∀ x, f x ≠ ⊥) ∧ (∀ y, g y ≠ ⊥) ∧
     ∃ (x₀ : E) (U : Set F) (M : ℝ), U ∈ 𝓝 (A x₀) ∧ f x₀ ≠ ⊤ ∧ ∀ y ∈ U, g y ≤ (M : EReal)
+
 /-- Defining condition for `HasFenchelQualification`. -/
 theorem hasFenchelQualification_def (f : E → EReal) (g : F → EReal) (A : E →L[ℝ] F) :
     HasFenchelQualification f g A ↔ (∀ x, f x ≠ ⊥) ∧ (∀ y, g y ≠ ⊥) ∧
       ∃ (x₀ : E) (U : Set F) (M : ℝ), U ∈ 𝓝 (A x₀) ∧ f x₀ ≠ ⊤ ∧ ∀ y ∈ U, g y ≤ M := Iff.rfl
+
 /-- Unfolding equivalence for `HasFenchelQualification`. -/
 @[simp, grind =] theorem hasFenchelQualification_iff {f : E → EReal} {g : F → EReal}
     {A : E →L[ℝ] F} : HasFenchelQualification f g A ↔ (∀ x, f x ≠ ⊥) ∧ (∀ y, g y ≠ ⊥) ∧
       ∃ (x₀ : E) (U : Set F) (M : ℝ), U ∈ 𝓝 (A x₀) ∧ f x₀ ≠ ⊤ ∧ ∀ y ∈ U, g y ≤ M := Iff.rfl
+
 /-- Under `HasFenchelQualification f g A`, both `f` and `g` are proper. -/
 theorem HasFenchelQualification.isProper_pair {f : E → EReal} {g : F → EReal} {A : E →L[ℝ] F}
     (hq : HasFenchelQualification f g A) : IsProper f ∧ IsProper g := by
   obtain ⟨hf_bot, hg_bot, x₀, U, M, hU, hx₀_top, hgU⟩ := hq
   exact ⟨isProper_iff.2 ⟨hf_bot, x₀, hx₀_top⟩, isProper_iff.2
     ⟨hg_bot, A x₀, ne_top_of_le_ne_top (EReal.coe_ne_top M) (hgU (A x₀) (mem_of_mem_nhds hU))⟩⟩
+
 /-- Under `HasFenchelQualification f g A`, `fenchelPrimalVal f g A < ⊤`. -/
 theorem fenchelPrimalVal_lt_top {f : E → EReal} {g : F → EReal} {A : E →L[ℝ] F}
     (hq : HasFenchelQualification f g A) : fenchelPrimalVal f g A < ⊤ := by
@@ -114,17 +126,20 @@ variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 def fenchelDualVal (f : E → EReal) (g : F → EReal) (A : E →L[ℝ] F) : EReal := ⨆ yStar,
   -(fenchelConjugate strongDualPairing f (-yStar.comp A) +
     fenchelConjugate strongDualPairing g yStar)
+
 /-- Defining formula of `fenchelDualVal`. -/
 theorem fenchelDualVal_def (f : E → EReal) (g : F → EReal) (A : E →L[ℝ] F) :
     fenchelDualVal f g A = ⨆ yStar : StrongDual ℝ F,
       -(fenchelConjugate strongDualPairing f (-yStar.comp A) +
         fenchelConjugate strongDualPairing g yStar) := (rfl)
+
 /-- Every dual functional `yStar : StrongDual ℝ F` bounds `fenchelDualVal f g A` from below. -/
 theorem le_fenchelDualVal (f : E → EReal) (g : F → EReal) (A : E →L[ℝ] F) (yStar : StrongDual ℝ F) :
     -(fenchelConjugate strongDualPairing f (-yStar.comp A) +
         fenchelConjugate strongDualPairing g yStar) ≤ fenchelDualVal f g A :=
   le_iSup (fun zStar ↦ -(fenchelConjugate strongDualPairing f (-zStar.comp A) +
     fenchelConjugate strongDualPairing g zStar)) yStar
+
 /-- Upper-bound characterization of `fenchelDualVal`. -/
 @[simp, grind =] theorem fenchelDualVal_le_iff {f : E → EReal} {g : F → EReal} {A : E →L[ℝ] F}
     {c : EReal} : fenchelDualVal f g A ≤ c ↔ ∀ yStar : StrongDual ℝ F,
@@ -152,11 +167,13 @@ theorem neg_add_fenchelConjugate_le_add (hf : ∀ x, f x ≠ ⊥) (hg : ∀ y, g
   rw [← EReal.coe_add, show (-yStar (A x) - r₁) + (yStar (A x) - r₂) = -(r₁ + r₂) by ring,
     EReal.coe_neg] at hsum
   have hneg := EReal.neg_le_neg_iff.2 hsum; rwa [neg_neg, EReal.coe_add, ← hr₁, ← hr₂] at hneg
+
 /-- **Fenchel–Rockafellar weak duality**: `fenchelDualVal f g A ≤ fenchelPrimalVal f g A`. -/
 theorem fenchelDualVal_le_fenchelPrimalVal (hf : ∀ x, f x ≠ ⊥) (hg : ∀ y, g y ≠ ⊥) :
     fenchelDualVal f g A ≤ fenchelPrimalVal f g A :=
   fenchelDualVal_le_iff.2 fun yStar ↦
     le_fenchelPrimalVal_iff.2 fun x ↦ neg_add_fenchelConjugate_le_add hf hg x yStar
+
 /-- **Primal–dual subdifferential optimality equivalence** for proper `f` and `g`: coupled
 subgradient membership holds iff finite values and zero duality gap hold at `(xBar, yStar)`. -/
 theorem mem_subdifferential_and_mem_subdifferential_iff_fenchel_duality_eq
@@ -205,6 +222,7 @@ theorem mem_subdifferential_and_mem_subdifferential_iff_fenchel_duality_eq
       hr₁, hr₂, hs₁, hs₂, ← EReal.coe_add, ← EReal.coe_add, EReal.coe_eq_coe_iff,
       EReal.coe_eq_coe_iff]
     exact ⟨by linarith, by linarith⟩
+
 /-- Coupled primal–dual subgradient optimality implies global primal optimality on `E`. -/
 theorem isMinOn_of_mem_subdifferential_pair {xBar : E} {yStar : StrongDual ℝ F} (hf : IsProper f)
     (hg : IsProper g) (hsub₁ : -yStar.comp A ∈ subdifferential strongDualPairing f xBar)
@@ -213,6 +231,7 @@ theorem isMinOn_of_mem_subdifferential_pair {xBar : E} {yStar : StrongDual ℝ F
   let ⟨_, _, heq⟩ := (mem_subdifferential_and_mem_subdifferential_iff_fenchel_duality_eq hf hg
     xBar yStar).1 ⟨hsub₁, hsub₂⟩
   isMinOn_univ_iff.2 fun x ↦ heq ▸ neg_add_fenchelConjugate_le_add hf.ne_bot hg.ne_bot x yStar
+
 /-- Coupled primal–dual subgradient optimality implies global dual optimality. -/
 theorem dual_le_of_mem_subdifferential_pair {xBar : E} {yStar zStar : StrongDual ℝ F}
     (hf : IsProper f) (hg : IsProper g)
@@ -225,6 +244,7 @@ theorem dual_le_of_mem_subdifferential_pair {xBar : E} {yStar zStar : StrongDual
   let ⟨_, _, heq⟩ := (mem_subdifferential_and_mem_subdifferential_iff_fenchel_duality_eq hf hg
     xBar yStar).1 ⟨hsub₁, hsub₂⟩
   heq ▸ neg_add_fenchelConjugate_le_add hf.ne_bot hg.ne_bot xBar zStar
+
 /-- Coupled primal–dual subgradient optimality implies `0 ∈ ∂(f + g ∘ A)(xBar)`. -/
 theorem zero_mem_subdifferential_add_comp_of_mem_subdifferential_pair
     {xBar : E} {yStar : StrongDual ℝ F} (hf : IsProper f) (hg : IsProper g)
@@ -237,6 +257,7 @@ theorem zero_mem_subdifferential_add_comp_of_mem_subdifferential_pair
         (ne_top_of_mem_subdifferential strongDualPairing hsub₂)⟩
   exact (zero_mem_subdifferential_iff_isMinOn strongDualPairing hcomp_prop xBar).2
     (isMinOn_of_mem_subdifferential_pair hf hg hsub₁ hsub₂)
+
 /-- Coupled primal–dual subgradient optimality implies zero duality gap. -/
 theorem fenchelPrimalVal_eq_fenchelDualVal_of_mem_subdifferential_pair
     {xBar : E} {yStar : StrongDual ℝ F} (hf : IsProper f) (hg : IsProper g)
@@ -378,6 +399,7 @@ private lemma exists_fenchelDual_attainment_of_eq_coe
     (add_le_add hf_conj hg_conj).trans
       (by rw [← EReal.coe_add]; exact EReal.coe_le_coe_iff.2 (by linarith))
   have hneg := EReal.neg_le_neg_iff.2 hsum_le; rwa [← EReal.coe_neg, neg_neg] at hneg
+
 /-- **Fenchel–Rockafellar strong duality.** If `f` and `g` have convex real epigraphs and satisfy
 `HasFenchelQualification f g A`, then `fenchelPrimalVal f g A = fenchelDualVal f g A`. -/
 theorem fenchelPrimalVal_eq_fenchelDualVal
@@ -390,6 +412,7 @@ theorem fenchelPrimalVal_eq_fenchelDualVal
   · obtain ⟨p, hp⟩ := eq_coe_of_ne_top_ne_bot (fenchelPrimalVal_lt_top hq).ne hp_bot
     obtain ⟨yStar, hyStar⟩ := exists_fenchelDual_attainment_of_eq_coe hf hg hq hp
     exact le_antisymm (by rw [hp, ← hyStar]; exact le_fenchelDualVal f g A yStar) hweak
+
 /-- **Fenchel–Rockafellar dual attainment**: when `fenchelPrimalVal f g A ≠ ⊥`, there exists
 `yStar : StrongDual ℝ F` attaining the common primal–dual optimal value. -/
 theorem exists_fenchelDual_attainment
@@ -402,6 +425,7 @@ theorem exists_fenchelDual_attainment
   obtain ⟨p, hp⟩ := eq_coe_of_ne_top_ne_bot (fenchelPrimalVal_lt_top hq).ne hp_bot
   obtain ⟨yStar, hyStar⟩ := exists_fenchelDual_attainment_of_eq_coe hf hg hq hp
   exact ⟨yStar, fenchelPrimalVal_eq_fenchelDualVal hf hg hq, hp.trans hyStar.symm⟩
+
 /-- **Moreau–Rockafellar composition rule**: under convex real epigraphs and
 `HasFenchelQualification f g A`, `∂(f + g ∘ A)(xBar) = {xStar + yStar ∘ A | ...}`. -/
 theorem HasFenchelQualification.subdifferential_add_comp_eq
@@ -472,6 +496,7 @@ theorem HasFenchelQualification.subdifferential_add_comp_eq
       ← EReal.coe_add, EReal.coe_le_coe_iff] at h2
     rw [hr₁, hr₂, hs₁, hs₂, strongDualPairing_apply, add_apply, ContinuousLinearMap.comp_apply,
       ← EReal.coe_add, ← EReal.coe_add, ← EReal.coe_add, EReal.coe_le_coe_iff]; linarith
+
 /-- **Moreau–Rockafellar sum rule**: under convex real epigraphs and continuity qualification for
 `id`, `∂(f + g)(xBar) = ∂f(xBar) + ∂g(xBar)` for every `xBar : E`. -/
 theorem HasFenchelQualification.subdifferential_add_eq
@@ -491,27 +516,34 @@ section SlaterKKTDefs
 variable {E ι : Type*}
 /-- The *inequality-constrained feasible set* `{x ∈ C | ∀ i, g i x ≤ 0}`. -/
 def ineqFeasibleSet (C : Set E) (g : ι → E → ℝ) : Set E := {x ∈ C | ∀ i, g i x ≤ 0}
+
 /-- Defining set-comprehension of `ineqFeasibleSet`. -/
 theorem ineqFeasibleSet_def (C : Set E) (g : ι → E → ℝ) :
     ineqFeasibleSet C g = {x ∈ C | ∀ i, g i x ≤ 0} := (rfl)
+
 /-- Membership characterization of `ineqFeasibleSet`. -/
 @[simp, grind =] theorem mem_ineqFeasibleSet_iff {C : Set E} {g : ι → E → ℝ} {x : E} :
     x ∈ ineqFeasibleSet C g ↔ x ∈ C ∧ ∀ i, g i x ≤ 0 := (Iff.rfl)
+
 /-- The inequality-constrained feasible set inside `∅` is empty. -/
 @[simp, grind =] theorem ineqFeasibleSet_empty (g : ι → E → ℝ) :
     ineqFeasibleSet (∅ : Set E) g = ∅ := by
   ext x; simp
+
 /-- With an empty constraint index type, `ineqFeasibleSet C g = C`. -/
 @[simp, grind =] theorem ineqFeasibleSet_of_isEmpty [IsEmpty ι] (C : Set E) (g : ι → E → ℝ) :
     ineqFeasibleSet C g = C := by
   ext x; simp
+
 /-- With identically zero constraints, `ineqFeasibleSet C 0 = C`. -/
 @[simp, grind =] theorem ineqFeasibleSet_zero (C : Set E) :
     ineqFeasibleSet C (0 : ι → E → ℝ) = C := by
   ext x; simp
+
 /-- The inequality-constrained feasible set is a subset of `C`. -/
 theorem ineqFeasibleSet_subset (C : Set E) (g : ι → E → ℝ) : ineqFeasibleSet C g ⊆ C :=
   fun _ hx ↦ hx.1
+
 /-- If `C` is convex and each constraint `g i` is convex on `C`, then `ineqFeasibleSet C g`
 is convex. -/
 theorem convex_ineqFeasibleSet [AddCommMonoid E] [Module ℝ E] {C : Set E} {g : ι → E → ℝ}
@@ -521,14 +553,18 @@ theorem convex_ineqFeasibleSet [AddCommMonoid E] [Module ℝ E] {C : Set E} {g :
   have hgi := (hg i).2 hx.1 hy.1 ha hb hab
   simp only [smul_eq_mul] at hgi
   nlinarith [hx.2 i, hy.2 i]
+
 /-- *Slater's strict feasibility condition* for `(C, g)`: `∃ xHat ∈ C, ∀ i, g i xHat < 0`. -/
 def HasSlaterCondition (C : Set E) (g : ι → E → ℝ) : Prop := ∃ xHat ∈ C, ∀ i, g i xHat < 0
+
 /-- Defining condition for `HasSlaterCondition`. -/
 theorem hasSlaterCondition_def (C : Set E) (g : ι → E → ℝ) :
     HasSlaterCondition C g ↔ ∃ xHat ∈ C, ∀ i, g i xHat < 0 := (Iff.rfl)
+
 /-- Unfolding equivalence for `HasSlaterCondition`. -/
 @[simp, grind =] theorem hasSlaterCondition_iff {C : Set E} {g : ι → E → ℝ} :
     HasSlaterCondition C g ↔ ∃ xHat ∈ C, ∀ i, g i xHat < 0 := (Iff.rfl)
+
 /-- Every Slater point belongs to `ineqFeasibleSet C g`. -/
 theorem HasSlaterCondition.nonempty_ineqFeasibleSet {C : Set E} {g : ι → E → ℝ}
     (hsl : HasSlaterCondition C g) : (ineqFeasibleSet C g).Nonempty :=
@@ -539,21 +575,27 @@ variable [Fintype ι]
 /-- The *Lagrangian* `f₀ x + ∑ i, lam i * g i x` for objective `f₀` and constraints `g`. -/
 def ineqLagrangian (f₀ : E → ℝ) (g : ι → E → ℝ) (x : E) (lam : ι → ℝ) : ℝ :=
   f₀ x + ∑ i, lam i * g i x
+
 /-- Defining formula of `ineqLagrangian`. -/
 theorem ineqLagrangian_def (f₀ : E → ℝ) (g : ι → E → ℝ) (x : E) (lam : ι → ℝ) :
     ineqLagrangian f₀ g x lam = f₀ x + ∑ i, lam i * g i x := (rfl)
+
 /-- With zero objective, `ineqLagrangian 0 g x lam` reduces to `∑ i, lam i * g i x`. -/
 @[simp, grind =] theorem ineqLagrangian_zero_left (g : ι → E → ℝ) (x : E) (lam : ι → ℝ) :
     ineqLagrangian 0 g x lam = ∑ i, lam i * g i x := by simp [ineqLagrangian_def]
+
 /-- With identically zero constraints, `ineqLagrangian f₀ 0 x lam` reduces to `f₀ x`. -/
 @[simp, grind =] theorem ineqLagrangian_zero_constraints (f₀ : E → ℝ) (x : E) (lam : ι → ℝ) :
     ineqLagrangian f₀ (0 : ι → E → ℝ) x lam = f₀ x := by simp [ineqLagrangian_def]
+
 /-- With zero multipliers, `ineqLagrangian f₀ g x 0` reduces to `f₀ x`. -/
 @[simp, grind =] theorem ineqLagrangian_zero_right (f₀ : E → ℝ) (g : ι → E → ℝ) (x : E) :
     ineqLagrangian f₀ g x 0 = f₀ x := by simp [ineqLagrangian]
+
 /-- With an empty constraint index type, `ineqLagrangian f₀ g x lam` reduces to `f₀ x`. -/
 @[simp, grind =] theorem ineqLagrangian_of_isEmpty [IsEmpty ι] (f₀ : E → ℝ) (g : ι → E → ℝ) (x : E)
     (lam : ι → ℝ) : ineqLagrangian f₀ g x lam = f₀ x := by simp [ineqLagrangian]
+
 /-- `(xBar, lamBar)` is a *Lagrangian saddle point on `C`* if `xBar ∈ C`, `lamBar ≥ 0`, `lamBar`
 maximizes `L(xBar, ·)` on `{lam | 0 ≤ lam}`, and `xBar` minimizes `L(·, lamBar)` on `C`. -/
 def IsLagrangianSaddleOn (C : Set E) (f₀ : E → ℝ) (g : ι → E → ℝ)
@@ -562,6 +604,7 @@ def IsLagrangianSaddleOn (C : Set E) (f₀ : E → ℝ) (g : ι → E → ℝ)
     (∀ lam : ι → ℝ, (∀ i, 0 ≤ lam i) →
       ineqLagrangian f₀ g xBar lam ≤ ineqLagrangian f₀ g xBar lamBar) ∧
     ∀ x ∈ C, ineqLagrangian f₀ g xBar lamBar ≤ ineqLagrangian f₀ g x lamBar
+
 /-- Defining condition for `IsLagrangianSaddleOn`. -/
 theorem isLagrangianSaddleOn_def (C : Set E) (f₀ : E → ℝ) (g : ι → E → ℝ)
     (xBar : E) (lamBar : ι → ℝ) :
@@ -569,6 +612,7 @@ theorem isLagrangianSaddleOn_def (C : Set E) (f₀ : E → ℝ) (g : ι → E �
       (∀ lam : ι → ℝ, (∀ i, 0 ≤ lam i) →
         ineqLagrangian f₀ g xBar lam ≤ ineqLagrangian f₀ g xBar lamBar) ∧
       ∀ x ∈ C, ineqLagrangian f₀ g xBar lamBar ≤ ineqLagrangian f₀ g x lamBar := (Iff.rfl)
+
 /-- Unfolding equivalence for `IsLagrangianSaddleOn`. -/
 @[simp, grind =] theorem isLagrangianSaddleOn_iff {C : Set E} {f₀ : E → ℝ} {g : ι → E → ℝ}
     {xBar : E} {lamBar : ι → ℝ} :
@@ -576,10 +620,12 @@ theorem isLagrangianSaddleOn_def (C : Set E) (f₀ : E → ℝ) (g : ι → E �
       (∀ lam : ι → ℝ, (∀ i, 0 ≤ lam i) →
         ineqLagrangian f₀ g xBar lam ≤ ineqLagrangian f₀ g xBar lamBar) ∧
       ∀ x ∈ C, ineqLagrangian f₀ g xBar lamBar ≤ ineqLagrangian f₀ g x lamBar := (Iff.rfl)
+
 private lemma eq_zero_of_nonpos_of_sum_ge_zero {u : ι → ℝ} (hnp : ∀ i, u i ≤ 0)
     (hge : 0 ≤ ∑ i, u i) (i : ι) : u i = 0 :=
   (Finset.sum_eq_zero_iff_of_nonpos fun j _ ↦ hnp j).1
     (le_antisymm (Finset.sum_nonpos fun j _ ↦ hnp j) hge) i (Finset.mem_univ i)
+
 /-- **Saddle-point complementarity equivalence** without convexity: `IsLagrangianSaddleOn` holds
 iff `xBar` is feasible, `lamBar ≥ 0`, `lamBar i * g i xBar = 0`, and `xBar` minimizes `L(·, lamBar)`
 on `C`. -/
@@ -614,6 +660,7 @@ theorem isLagrangianSaddleOn_iff_feasible_compl {C : Set E} {f₀ : E → ℝ} {
     simp only [ineqLagrangian, hcompl, Finset.sum_const_zero, add_zero]
     linarith [Finset.sum_nonpos (s := Finset.univ)
       fun i _ ↦ mul_nonpos_of_nonneg_of_nonpos (hnn i) (hfeas i)]
+
 /-- **Global sufficiency of Lagrangian saddle points** without convexity hypotheses. -/
 theorem isMinOn_of_isLagrangianSaddleOn {C : Set E} {f₀ : E → ℝ} {g : ι → E → ℝ}
     {xBar : E} {lamBar : ι → ℝ} (hsad : IsLagrangianSaddleOn C f₀ g xBar lamBar) :
@@ -768,6 +815,7 @@ def IsKKTPairOn (C : Set E) (f₀ : E → ℝ) (g : ι → E → ℝ)
   xBar ∈ ineqFeasibleSet C g ∧ HasFDerivWithinAt f₀ f₀' C xBar ∧
     (∀ i, HasFDerivWithinAt (g i) (g' i) C xBar) ∧ (∀ i, 0 ≤ lamBar i) ∧
     (∀ i, lamBar i * g i xBar = 0) ∧ ∀ x ∈ C, 0 ≤ (f₀' + ∑ i, lamBar i • g' i) (x - xBar)
+
 /-- Defining condition for `IsKKTPairOn`. -/
 theorem isKKTPairOn_def (C : Set E) (f₀ : E → ℝ) (g : ι → E → ℝ)
     (f₀' : StrongDual ℝ E) (g' : ι → StrongDual ℝ E) (xBar : E) (lamBar : ι → ℝ) :
@@ -776,6 +824,7 @@ theorem isKKTPairOn_def (C : Set E) (f₀ : E → ℝ) (g : ι → E → ℝ)
         (∀ i, HasFDerivWithinAt (g i) (g' i) C xBar) ∧ (∀ i, 0 ≤ lamBar i) ∧
         (∀ i, lamBar i * g i xBar = 0) ∧
         ∀ x ∈ C, 0 ≤ (f₀' + ∑ i, lamBar i • g' i) (x - xBar) := (Iff.rfl)
+
 /-- Unfolding equivalence for `IsKKTPairOn`. -/
 @[simp, grind =] theorem isKKTPairOn_iff {C : Set E} {f₀ : E → ℝ} {g : ι → E → ℝ}
     {f₀' : StrongDual ℝ E} {g' : ι → StrongDual ℝ E} {xBar : E} {lamBar : ι → ℝ} :
@@ -784,6 +833,7 @@ theorem isKKTPairOn_def (C : Set E) (f₀ : E → ℝ) (g : ι → E → ℝ)
         (∀ i, HasFDerivWithinAt (g i) (g' i) C xBar) ∧ (∀ i, 0 ≤ lamBar i) ∧
         (∀ i, lamBar i * g i xBar = 0) ∧
         ∀ x ∈ C, 0 ≤ (f₀' + ∑ i, lamBar i • g' i) (x - xBar) := (Iff.rfl)
+
 private lemma convexOn_ineqLagrangian {C : Set E} {f₀ : E → ℝ} {g : ι → E → ℝ} {lam : ι → ℝ}
     (hC : Convex ℝ C) (hf₀ : ConvexOn ℝ C f₀) (hg : ∀ i, ConvexOn ℝ C (g i))
     (hlam : ∀ i, 0 ≤ lam i) :
@@ -798,6 +848,7 @@ private lemma convexOn_ineqLagrangian {C : Set E} {f₀ : E → ℝ} {g : ι →
     have hi := (hg i).2 hx hy ha hb hab; simp only [smul_eq_mul] at hi
     exact (mul_le_mul_of_nonneg_left hi (hlam i)).trans_eq (by ring)
   linarith
+
 private lemma hasFDerivWithinAt_ineqLagrangian {C : Set E} {f₀ : E → ℝ} {g : ι → E → ℝ}
     {f₀' : StrongDual ℝ E} {g' : ι → StrongDual ℝ E} {xBar : E} (lam : ι → ℝ)
     (hf₀' : HasFDerivWithinAt f₀ f₀' C xBar) (hg' : ∀ i, HasFDerivWithinAt (g i) (g' i) C xBar) :
@@ -808,6 +859,7 @@ private lemma hasFDerivWithinAt_ineqLagrangian {C : Set E} {f₀ : E → ℝ} {g
   rw [← show (fun x ↦ ∑ i, lam i * g i x) = (∑ i, lam i • g i) by
     ext x; simp [Finset.sum_apply, smul_eq_mul]] at hsum
   exact hf₀'.add hsum
+
 private lemma forall_le_iff_nonneg_fderiv_of_convexOn {C : Set E} {h : E → ℝ}
     {h' : StrongDual ℝ E} {xBar : E}
     (hh : ConvexOn ℝ C h) (hxBar : xBar ∈ C) (hh' : HasFDerivWithinAt h h' C xBar) :
@@ -822,6 +874,7 @@ private lemma forall_le_iff_nonneg_fderiv_of_convexOn {C : Set E} {h : E → ℝ
     have hloc_self : IsLocalMinOn (fun y ↦ h y - h y) C xBar :=
       IsMinOn.isLocalMinOn (isMinOn_iff.2 fun _ _ ↦ by simp)
     linarith [hh.add_le_of_isLocalMinOn_sub hxBar hh' hloc_self x hxC, hkkt x hxC]⟩
+
 /-- **Equivalence between Lagrangian saddle points and KKT pairs.** On convex `C`, under
 `ConvexOn ℝ C f₀`, `ConvexOn ℝ C (g i)`, and Fréchet derivatives `HasFDerivWithinAt` for `f₀` and
 `g i` within `C` at `xBar`, `IsLagrangianSaddleOn` holds iff `IsKKTPairOn` holds. -/
@@ -838,6 +891,7 @@ theorem isLagrangianSaddleOn_iff_isKKTPairOn
     fun ⟨hfeas, _, _, hlam_nn, hcompl, hkkt⟩ ↦ ⟨hfeas, hlam_nn, hcompl,
       (forall_le_iff_nonneg_fderiv_of_convexOn (convexOn_ineqLagrangian hC hf₀ hg hlam_nn)
         hfeas.1 (hasFDerivWithinAt_ineqLagrangian lamBar hf₀' hg')).2 hkkt⟩⟩
+
 /-- **Differentiable Karush–Kuhn–Tucker optimality theorem.** For convex `C`, `ConvexOn ℝ C f₀`,
 `ConvexOn ℝ C (g i)`, Fréchet derivatives `f₀'` and `g' i` within `C` at `xBar`, and
 `HasSlaterCondition C g`, `xBar` is a feasible global minimizer iff a KKT multiplier exists. -/
@@ -927,6 +981,7 @@ theorem exists_hasFenchelQualification_and_not :
   have hg0 : g 0 ≤ (M : EReal) := hgU 0 (mem_of_mem_nhds hU)
   have hg0_top : g 0 = ⊤ := by simp [g, hv.symm]
   exact EReal.coe_ne_top M (top_le_iff.1 (hg0_top ▸ hg0))
+
 /-- `[Nontrivial E]` positive and negative witnesses for `HasSlaterCondition`. -/
 theorem exists_hasSlaterCondition_and_not :
     (∃ (C : Set E) (g : Fin 2 → E → ℝ), Convex ℝ C ∧ HasSlaterCondition C g) ∧
@@ -936,6 +991,7 @@ theorem exists_hasSlaterCondition_and_not :
   refine ⟨⟨univ, fun _ _ ↦ -1, convex_univ, v, mem_univ v, fun _ ↦ by norm_num⟩,
     ⟨univ, fun _ x ↦ ‖x‖, convex_univ, ⟨0, mem_univ 0, fun _ ↦ by simp⟩,
       fun ⟨xHat, _, hx⟩ ↦ by linarith [hx 0, norm_nonneg xHat]⟩⟩
+
 /-- `[Nontrivial E]` positive and negative witnesses for `IsLagrangianSaddleOn` and `IsKKTPairOn`:
 exhibits a nonzero witness where both hold and a feasible witness where neither holds. -/
 theorem exists_isLagrangianSaddleOn_and_isKKTPairOn_and_not :

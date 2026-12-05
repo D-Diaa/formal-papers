@@ -57,23 +57,29 @@ variable {k R : Type*} [CommRing k] [CommRing R] [Algebra k R]
 /-- Coefficientwise `k`-derivation on `R[X]` induced by `D : Derivation k R R`. -/
 def polyMapCoeffs (D : Derivation k R R) : Derivation k R[X] R[X] :=
   PolynomialModule.equivPolynomialSelf.compDer D.mapCoeffs
+
 /-- Definitional formula for `D.polyMapCoeffs`. -/
 theorem polyMapCoeffs_def (D : Derivation k R R) :
     D.polyMapCoeffs = PolynomialModule.equivPolynomialSelf.compDer D.mapCoeffs := rfl
+
 /-- Coefficient `i` of `D.polyMapCoeffs p` equals `D (p.coeff i)`. -/
 @[simp, grind =] theorem coeff_polyMapCoeffs (D : Derivation k R R) (p : R[X]) (i : ℕ) :
     (D.polyMapCoeffs p).coeff i = D (p.coeff i) := rfl
+
 /-- Action of `D.polyMapCoeffs` on a monomial `Polynomial.monomial n r`. -/
 @[simp] theorem polyMapCoeffs_monomial (D : Derivation k R R) (n : ℕ) (r : R) :
     D.polyMapCoeffs (Polynomial.monomial n r) = Polynomial.monomial n (D r) := by
   ext i; simp [Finsupp.single_apply, apply_ite D]
+
 /-- Action of `D.polyMapCoeffs` on a constant polynomial `Polynomial.C r`. -/
 @[simp] theorem polyMapCoeffs_C (D : Derivation k R R) (r : R) :
     D.polyMapCoeffs (Polynomial.C r) = Polynomial.C (D r) := by
   ext i; simp [Polynomial.coeff_C, apply_ite D]
+
 /-- `D.polyMapCoeffs` annihilates the indeterminate `Polynomial.X`. -/
 @[simp] theorem polyMapCoeffs_X (D : Derivation k R R) :
     D.polyMapCoeffs (Polynomial.X : R[X]) = 0 := by ext i; simp [Polynomial.coeff_X, apply_ite D]
+
 /-- Evaluation derivative identity `D_B(p(x)) = (D_R.polyMapCoeffs p)(x) + p'(x) D_B(x)`. -/
 theorem apply_aeval_eq_polyMapCoeffs {B : Type*} [CommRing B] [Algebra k B] [Algebra R B]
     (D_R : Derivation k R R) (D_B : Derivation k B B)
@@ -82,20 +88,25 @@ theorem apply_aeval_eq_polyMapCoeffs {B : Type*} [CommRing B] [Algebra k B] [Alg
       Polynomial.aeval x (Polynomial.derivative p) * D_B x := by
   convert Derivation.apply_aeval_eq' D_R D_B (Algebra.linearMap R B) (fun r ↦ (h r).symm) x p
   simp [polyMapCoeffs]
+
 /-- Polynomial primitive derivation on `R[X]` extending `D` on `R` with `X ↦ C a`. -/
 def primPolyDerivation (D : Derivation k R R) (a : R) : Derivation k R[X] R[X] :=
   D.polyMapCoeffs + Polynomial.C a •
     (Polynomial.derivative' : Derivation R R[X] R[X]).restrictScalars k
+
 /-- Definitional formula for `primPolyDerivation D a`. -/
 theorem primPolyDerivation_def (D : Derivation k R R) (a : R) :
     primPolyDerivation D a = D.polyMapCoeffs + Polynomial.C a •
       (Polynomial.derivative' : Derivation R R[X] R[X]).restrictScalars k := rfl
+
 /-- Action of `primPolyDerivation D a` on a constant polynomial `Polynomial.C r`. -/
 @[simp] theorem primPolyDerivation_C (D : Derivation k R R) (a r : R) :
     primPolyDerivation D a (Polynomial.C r) = Polynomial.C (D r) := by simp [primPolyDerivation]
+
 /-- Action of `primPolyDerivation D a` on `Polynomial.X`. -/
 @[simp] theorem primPolyDerivation_X (D : Derivation k R R) (a : R) :
     primPolyDerivation D a Polynomial.X = Polynomial.C a := by simp [primPolyDerivation]
+
 /-- Coefficient `m` of `primPolyDerivation D a p`. -/
 @[simp, grind =] theorem coeff_primPolyDerivation (D : Derivation k R R) (a : R) (p : R[X])
     (m : ℕ) : (primPolyDerivation D a p).coeff m =
@@ -103,21 +114,26 @@ theorem primPolyDerivation_def (D : Derivation k R R) (a : R) :
   rw [primPolyDerivation]; simp only [add_apply, smul_apply, Derivation.restrictScalars_apply,
     Polynomial.derivative'_apply, smul_eq_mul, Polynomial.coeff_add, coeff_polyMapCoeffs,
     Polynomial.coeff_C_mul, Polynomial.coeff_derivative]; push_cast; ring
+
 /-- Polynomial exponential derivation on `R[X]` extending `D` on `R` with `X ↦ C a * X`. -/
 def expPolyDerivation (D : Derivation k R R) (a : R) : Derivation k R[X] R[X] :=
   D.polyMapCoeffs + (Polynomial.C a * Polynomial.X) •
     (Polynomial.derivative' : Derivation R R[X] R[X]).restrictScalars k
+
 /-- Definitional formula for `expPolyDerivation D a`. -/
 theorem expPolyDerivation_def (D : Derivation k R R) (a : R) :
     expPolyDerivation D a = D.polyMapCoeffs + (Polynomial.C a * Polynomial.X) •
       (Polynomial.derivative' : Derivation R R[X] R[X]).restrictScalars k := rfl
+
 /-- Action of `expPolyDerivation D a` on a constant polynomial `Polynomial.C r`. -/
 @[simp] theorem expPolyDerivation_C (D : Derivation k R R) (a r : R) :
     expPolyDerivation D a (Polynomial.C r) = Polynomial.C (D r) := by simp [expPolyDerivation]
+
 /-- Action of `expPolyDerivation D a` on `Polynomial.X`. -/
 @[simp] theorem expPolyDerivation_X (D : Derivation k R R) (a : R) :
     expPolyDerivation D a Polynomial.X = Polynomial.C a * Polynomial.X := by
   simp [expPolyDerivation]
+
 /-- Coefficient `m` of `expPolyDerivation D a p`. -/
 @[simp, grind =] theorem coeff_expPolyDerivation (D : Derivation k R R) (a : R) (p : R[X])
     (m : ℕ) : (expPolyDerivation D a p).coeff m = D (p.coeff m) + (m : R) * a * p.coeff m := by
@@ -126,6 +142,7 @@ theorem expPolyDerivation_def (D : Derivation k R R) (a : R) :
     Polynomial.coeff_C_mul, mul_assoc]
   rcases m with _ | m; · simp
   rw [Polynomial.coeff_X_mul, Polynomial.coeff_derivative]; push_cast; ring
+
 /-- Laurent exponential derivation on `R[T;T⁻¹]` extending `D` on `R` with
 `T n ↦ C (n * a) * T n`. -/
 def expLaurentDerivation (D : Derivation k R R) (a : R) : Derivation k R[T;T⁻¹] R[T;T⁻¹] where
@@ -160,6 +177,7 @@ def expLaurentDerivation (D : Derivation k R R) (a : R) : Derivation k R[T;T⁻�
           AddMonoidAlgebra.single_mul_single, hsingle]
         rw [add_comm n m, ← AddMonoidAlgebra.single_add]; congr 1
         rw [D.leibniz, smul_eq_mul, smul_eq_mul, Int.cast_add]; ring
+
 /-- Coefficient `m` of `expLaurentDerivation D a p`. -/
 @[simp, grind =] theorem coeff_expLaurentDerivation (D : Derivation k R R) (a : R) (p : R[T;T⁻¹])
     (m : ℤ) : (expLaurentDerivation D a p).coeff m = D (p.coeff m) + (m : R) * a * p.coeff m := by
@@ -178,11 +196,13 @@ def expLaurentDerivation (D : Derivation k R R) (a : R) : Derivation k R[T;T⁻�
       LinearMap.add_apply, Derivation.coeFn_coe, LinearMap.restrictScalars_apply,
       AddMonoidAlgebra.lsingle_apply, Finsupp.single_apply, zsmul_eq_mul, mul_assoc]
     split_ifs with h <;> simp [h]
+
 /-- Action of `expLaurentDerivation D a` on `LaurentPolynomial.C r`. -/
 @[simp] theorem expLaurentDerivation_C (D : Derivation k R R) (a r : R) :
     expLaurentDerivation D a (LaurentPolynomial.C r) = LaurentPolynomial.C (D r) := by
   ext m; simp only [coeff_expLaurentDerivation, LaurentPolynomial.C_apply]
   split_ifs with hm <;> simp [hm]
+
 /-- Action of `expLaurentDerivation D a` on `LaurentPolynomial.T n`. -/
 @[simp] theorem expLaurentDerivation_T (D : Derivation k R R) (a : R) (n : ℤ) :
     expLaurentDerivation D a (LaurentPolynomial.T n) =
@@ -190,6 +210,7 @@ def expLaurentDerivation (D : Derivation k R R) (a : R) : Derivation k R[T;T⁻�
   ext m; rw [coeff_expLaurentDerivation, ← LaurentPolynomial.single_eq_C_mul_T]
   simp only [LaurentPolynomial.T_apply, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
   split_ifs with hm <;> simp [hm]
+
 /-- `Polynomial.toLaurent` intertwines `expPolyDerivation D a` with `expLaurentDerivation D a`. -/
 @[simp] theorem toLaurent_expPolyDerivation (D : Derivation k R R) (a : R) (p : R[X]) :
     Polynomial.toLaurent (expPolyDerivation D a p) =
@@ -214,15 +235,18 @@ localizing `primPolyDerivation D_F a` to `RatFunc F`. -/
 def primRatFuncDerivation (D_F : Derivation k F F) (a : F) :
     Derivation k (RatFunc F) (RatFunc F) :=
   (primPolyDerivation D_F a).localization (nonZeroDivisors F[X]) (RatFunc F)
+
 /-- Definitional formula for `primRatFuncDerivation D_F a`. -/
 theorem primRatFuncDerivation_def (D_F : Derivation k F F) (a : F) :
     primRatFuncDerivation D_F a =
       (primPolyDerivation D_F a).localization (nonZeroDivisors F[X]) (RatFunc F) := rfl
+
 /-- `primRatFuncDerivation D_F a` extends `primPolyDerivation D_F a` along `F[X] → RatFunc F`. -/
 @[simp] theorem primRatFuncDerivation_algebraMap (D_F : Derivation k F F) (a : F) (p : F[X]) :
     primRatFuncDerivation D_F a (algebraMap F[X] (RatFunc F) p) =
       algebraMap F[X] (RatFunc F) (primPolyDerivation D_F a p) :=
   (primPolyDerivation D_F a).localization_algebraMap (nonZeroDivisors F[X]) (RatFunc F) p
+
 /-- Action of `primRatFuncDerivation D_F a` on `RatFunc.C f`. -/
 @[simp] theorem primRatFuncDerivation_C (D_F : Derivation k F F) (a f : F) :
     primRatFuncDerivation D_F a (RatFunc.C f) = RatFunc.C (D_F f) := by
@@ -230,30 +254,36 @@ theorem primRatFuncDerivation_def (D_F : Derivation k F F) (a : F) :
     primRatFuncDerivation_algebraMap, Polynomial.algebraMap_eq, primPolyDerivation_C,
     ← Polynomial.algebraMap_eq, ← IsScalarTower.algebraMap_apply F F[X] (RatFunc F),
     RatFunc.algebraMap_eq_C]
+
 /-- `primRatFuncDerivation D_F a` extends `D_F` along `algebraMap F (RatFunc F)`. -/
 theorem primRatFuncDerivation_extends (D_F : Derivation k F F) (a f : F) :
     primRatFuncDerivation D_F a (algebraMap F (RatFunc F) f) =
       algebraMap F (RatFunc F) (D_F f) := by
   simp
+
 /-- Action of `primRatFuncDerivation D_F a` on `RatFunc.X`. -/
 @[simp] theorem primRatFuncDerivation_X (D_F : Derivation k F F) (a : F) :
     primRatFuncDerivation D_F a RatFunc.X = algebraMap F (RatFunc F) a := by
   rw [← RatFunc.algebraMap_X, primRatFuncDerivation_algebraMap, primPolyDerivation_X,
     ← Polynomial.algebraMap_eq, ← IsScalarTower.algebraMap_apply F F[X] (RatFunc F)]
+
 /-- Canonical exponential derivation on `RatFunc F` extending `D_F` with `X ↦ a * X`, obtained by
 localizing `expPolyDerivation D_F a` to `RatFunc F`. -/
 def expRatFuncDerivation (D_F : Derivation k F F) (a : F) :
     Derivation k (RatFunc F) (RatFunc F) :=
   (expPolyDerivation D_F a).localization (nonZeroDivisors F[X]) (RatFunc F)
+
 /-- Definitional formula for `expRatFuncDerivation D_F a`. -/
 theorem expRatFuncDerivation_def (D_F : Derivation k F F) (a : F) :
     expRatFuncDerivation D_F a =
       (expPolyDerivation D_F a).localization (nonZeroDivisors F[X]) (RatFunc F) := rfl
+
 /-- `expRatFuncDerivation D_F a` extends `expPolyDerivation D_F a` along `F[X] → RatFunc F`. -/
 @[simp] theorem expRatFuncDerivation_algebraMap (D_F : Derivation k F F) (a : F) (p : F[X]) :
     expRatFuncDerivation D_F a (algebraMap F[X] (RatFunc F) p) =
       algebraMap F[X] (RatFunc F) (expPolyDerivation D_F a p) :=
   (expPolyDerivation D_F a).localization_algebraMap (nonZeroDivisors F[X]) (RatFunc F) p
+
 /-- Action of `expRatFuncDerivation D_F a` on `RatFunc.C f`. -/
 @[simp] theorem expRatFuncDerivation_C (D_F : Derivation k F F) (a f : F) :
     expRatFuncDerivation D_F a (RatFunc.C f) = RatFunc.C (D_F f) := by
@@ -261,11 +291,13 @@ theorem expRatFuncDerivation_def (D_F : Derivation k F F) (a : F) :
     expRatFuncDerivation_algebraMap, Polynomial.algebraMap_eq, expPolyDerivation_C,
     ← Polynomial.algebraMap_eq, ← IsScalarTower.algebraMap_apply F F[X] (RatFunc F),
     RatFunc.algebraMap_eq_C]
+
 /-- `expRatFuncDerivation D_F a` extends `D_F` along `algebraMap F (RatFunc F)`. -/
 theorem expRatFuncDerivation_extends (D_F : Derivation k F F) (a f : F) :
     expRatFuncDerivation D_F a (algebraMap F (RatFunc F) f) =
       algebraMap F (RatFunc F) (D_F f) := by
   simp
+
 /-- Action of `expRatFuncDerivation D_F a` on `RatFunc.X`. -/
 @[simp] theorem expRatFuncDerivation_X (D_F : Derivation k F F) (a : F) :
     expRatFuncDerivation D_F a RatFunc.X = algebraMap F (RatFunc F) a * RatFunc.X := by
@@ -278,12 +310,15 @@ section CoeffMatsAndRatFuncMaps
 /-- Coefficient matrix `![![0, a], ![0, 0]]` for the primitive equation `D(y) = a`. -/
 def primRatFuncCoeffMat {R : Type*} [Zero R] (a : R) : Matrix (Fin 2) (Fin 2) R :=
   Matrix.single (0 : Fin 2) 1 a
+
 /-- Entry `(i, j)` of `primRatFuncCoeffMat a`. -/
 @[simp, grind =] theorem primRatFuncCoeffMat_apply {R : Type*} [Zero R] (a : R) (i j : Fin 2) :
     primRatFuncCoeffMat a i j = if i = 0 ∧ j = 1 then a else 0 := by
   simp [primRatFuncCoeffMat, Matrix.single_apply, eq_comm]
+
 /-- `1 × 1` coefficient matrix `(a) ∈ M₁(R)` for the exponential equation `D(y) = a y`. -/
 def expRatFuncCoeffMat {R : Type*} (a : R) : Matrix (Fin 1) (Fin 1) R := Matrix.of fun _ _ ↦ a
+
 /-- Entry `(i, j)` of `expRatFuncCoeffMat a`. -/
 @[simp, grind =] theorem expRatFuncCoeffMat_apply {R : Type*} (a : R) (i j : Fin 1) :
     expRatFuncCoeffMat a i j = a := rfl
@@ -293,12 +328,15 @@ variable (F : Type*) [Field F]
 /-- Fundamental matrix `![![1, X], ![0, 1]] ∈ GL₂(F(X))` for `primRatFuncCoeffMat a`. -/
 def primRatFuncFundMat : Matrix.GeneralLinearGroup (Fin 2) (RatFunc F) :=
   TauCeti.transvectionUnit (by decide : (0 : Fin 2) ≠ 1) RatFunc.X
+
 /-- Canonical `F`-algebra embedding `F[T;T⁻¹] →ₐ[F] RatFunc F` sending `T 1 ↦ RatFunc.X`. -/
 def laurentToRatFunc : F[T;T⁻¹] →ₐ[F] RatFunc F :=
   TauCeti.laurentEval (Units.mk0 (RatFunc.X : RatFunc F) RatFunc.X_ne_zero)
+
 /-- Definitional formula for `laurentToRatFunc F`. -/
 theorem laurentToRatFunc_def : laurentToRatFunc F =
     TauCeti.laurentEval (Units.mk0 (RatFunc.X : RatFunc F) RatFunc.X_ne_zero) := rfl
+
 /-- `1 × 1` fundamental matrix `(X) ∈ GL₁(F(X))` for `expRatFuncCoeffMat a`. -/
 def expRatFuncFundMat : Matrix.GeneralLinearGroup (Fin 1) (RatFunc F) :=
   TauCeti.diagGL fun _ : Fin 1 ↦ Units.mk0 (RatFunc.X : RatFunc F) RatFunc.X_ne_zero
@@ -312,14 +350,17 @@ variable {F : Type*} [Field F]
       if i = j then 1 else if i = 0 ∧ j = 1 then RatFunc.X else 0 := by
   rw [primRatFuncFundMat, TauCeti.coe_transvectionUnit_eq_one_add_single]
   fin_cases i <;> fin_cases j <;> simp
+
 /-- `laurentToRatFunc F` maps `LaurentPolynomial.C r` to `algebraMap F (RatFunc F) r`. -/
 @[simp] theorem laurentToRatFunc_C (r : F) :
     laurentToRatFunc F (LaurentPolynomial.C r) = algebraMap F (RatFunc F) r := by
   simp [laurentToRatFunc]
+
 /-- `laurentToRatFunc F` maps `LaurentPolynomial.T n` to `RatFunc.X ^ n`. -/
 @[simp] theorem laurentToRatFunc_T (n : ℤ) :
     laurentToRatFunc F (LaurentPolynomial.T n) = (RatFunc.X : RatFunc F) ^ n := by
   simp [laurentToRatFunc]
+
 /-- `laurentToRatFunc F` agrees with `algebraMap F[X] (RatFunc F)` on `Polynomial.toLaurent p`. -/
 @[simp] theorem laurentToRatFunc_toLaurent (p : F[X]) :
     laurentToRatFunc F (Polynomial.toLaurent p) = algebraMap F[X] (RatFunc F) p := by
@@ -329,6 +370,7 @@ variable {F : Type*} [Field F]
     rw [Polynomial.toLaurent_C_mul_T, map_mul, laurentToRatFunc_C, laurentToRatFunc_T,
       zpow_natCast, ← Polynomial.C_mul_X_pow_eq_monomial, map_mul, map_pow, RatFunc.algebraMap_X,
       ← Polynomial.algebraMap_eq, IsScalarTower.algebraMap_apply F F[X] (RatFunc F)]
+
 /-- Entry `(i, j)` of `expRatFuncFundMat F`. -/
 @[simp, grind =] theorem expRatFuncFundMat_apply (i j : Fin 1) :
     (expRatFuncFundMat F : Matrix (Fin 1) (Fin 1) (RatFunc F)) i j = RatFunc.X := by
@@ -345,28 +387,35 @@ private lemma exists_monic_generator_of_ne_bot {I : Ideal F[X]} (hbot : I ≠ �
   have hg0 : g ≠ 0 := fun h0 ↦ hbot (by rw [hg, Submodule.span_singleton_eq_bot.mpr h0])
   exact ⟨normalize g, Polynomial.monic_normalize hg0,
     hg ▸ Ideal.span_singleton_eq_span_singleton.mpr (associated_normalize g)⟩
+
 /-- Translation `F`-algebra automorphism `X ↦ X + C c` of `F[X]` for `c : D_F.constantSubfield`. -/
 def primTransAlgEquiv (D_F : Derivation k F F) (c : D_F.constantSubfield) : F[X] ≃ₐ[F] F[X] :=
   Polynomial.algEquivAevalXAddC (c : F)
+
 /-- Definitional formula for `primTransAlgEquiv D_F c`. -/
 theorem primTransAlgEquiv_def (D_F : Derivation k F F) (c : D_F.constantSubfield) :
     primTransAlgEquiv D_F c = Polynomial.algEquivAevalXAddC (c : F) := rfl
+
 /-- Action of `primTransAlgEquiv D_F c` on `Polynomial.X`. -/
 @[simp] theorem primTransAlgEquiv_X (D_F : Derivation k F F) (c : D_F.constantSubfield) :
     primTransAlgEquiv D_F c Polynomial.X = Polynomial.X + Polynomial.C (c : F) := by
   simp [primTransAlgEquiv]
+
 /-- `primTransAlgEquiv D_F c` fixes constant polynomials `Polynomial.C r`. -/
 @[simp] theorem primTransAlgEquiv_C (D_F : Derivation k F F) (c : D_F.constantSubfield) (r : F) :
     primTransAlgEquiv D_F c (Polynomial.C r) = Polynomial.C r := by simp [primTransAlgEquiv]
+
 /-- Translation by `0` is the identity equivalence `AlgEquiv.refl`. -/
 @[simp] theorem primTransAlgEquiv_zero (D_F : Derivation k F F) :
     primTransAlgEquiv D_F 0 = AlgEquiv.refl := by
   apply AlgEquiv.coe_toAlgHom_injective; apply Polynomial.algHom_ext; simp
+
 /-- Additivity of `primTransAlgEquiv D_F` with respect to composition. -/
 @[simp] theorem primTransAlgEquiv_add (D_F : Derivation k F F) (c₁ c₂ : D_F.constantSubfield) :
     primTransAlgEquiv D_F (c₁ + c₂) = primTransAlgEquiv D_F c₁ * primTransAlgEquiv D_F c₂ := by
   apply AlgEquiv.coe_toAlgHom_injective; apply Polynomial.algHom_ext
   simp [primTransAlgEquiv, AlgEquiv.mul_apply, add_assoc]
+
 /-- Every `primTransAlgEquiv D_F c` commutes with `primPolyDerivation D_F a`. -/
 theorem commute_primTransAlgEquiv (D_F : Derivation k F F) (a : F) (c : D_F.constantSubfield)
     (p : F[X]) : primTransAlgEquiv D_F c (primPolyDerivation D_F a p) =
@@ -378,6 +427,7 @@ theorem commute_primTransAlgEquiv (D_F : Derivation k F F) (a : F) (c : D_F.cons
     primPolyDerivation D_F a (Polynomial.aeval (Polynomial.X + Polynomial.C (c : F)) p)
   rw [apply_aeval_eq_polyMapCoeffs D_F (primPolyDerivation D_F a) h_ext, primPolyDerivation_def]
   simp [hc0, smul_eq_mul, mul_comm]
+
 /-- **Kolchin--Ostrowski primitive simplicity criterion**: over a characteristic-zero differential
 field `(F, D_F)`, `(F[X], primPolyDerivation D_F a)` is simple differential iff `∀ f : F, D_F f ≠ a`
 iff `(F[X], primPolyDerivation D_F a)` has no new constants. -/
@@ -454,6 +504,7 @@ theorem primPoly_tfae [CharZero F] (D_F : Derivation k F F) (a : F) :
       show D_F (P.coeff (P.natDegree - 1)) = -a * (P.natDegree : F) by linear_combination hcd1]
     field_simp [Nat.cast_ne_zero.mpr (show P.natDegree ≠ 0 by omega)]
   tfae_finish
+
 /-- When `∀ f : F, D_F f ≠ a` in characteristic zero, `σ ∈ diffGal F (primPolyDerivation D_F a)`
 iff `σ = primTransAlgEquiv D_F c` for a unique constant `c : D_F.constantSubfield`. -/
 theorem primPoly_aut_iff [CharZero F] (D_F : Derivation k F F) (a : F) (ha : ∀ f : F, D_F f ≠ a)
@@ -475,6 +526,7 @@ theorem primPoly_aut_iff [CharZero F] (D_F : Derivation k F F) (a : F) (ha : ∀
     · have hX := congrArg (fun e : F[X] ≃ₐ[F] F[X] ↦ (e Polynomial.X).coeff 0) hc'
       simp [hσX] at hX; exact Subtype.ext hX.symm
   · rintro ⟨c, rfl, _⟩; exact commute_primTransAlgEquiv D_F a c
+
 /-- Canonical group isomorphism
 `Multiplicative D_F.constantSubfield ≃* diffGal F (primPolyDerivation D_F a)` sending `c` to
 `X ↦ X + C c` when `∀ f : F, D_F f ≠ a` in characteristic zero. -/
@@ -492,16 +544,19 @@ def primDiffAutAddEquiv [CharZero F] (D_F : Derivation k F F) (a : F) (ha : ∀ 
         D_F.constantSubfield) = c := Subtype.ext (by simp [hc])
     simpa [hce] using hc.symm
   map_mul' c₁ c₂ := Subtype.ext (primTransAlgEquiv_add D_F c₁.toAdd c₂.toAdd)
+
 /-- Underlying algebra equivalence of `primDiffAutAddEquiv D_F a ha c`. -/
 @[simp] theorem coe_primDiffAutAddEquiv_apply [CharZero F] (D_F : Derivation k F F) (a : F)
     (ha : ∀ f : F, D_F f ≠ a) (c : Multiplicative D_F.constantSubfield) :
     (primDiffAutAddEquiv D_F a ha c : F[X] ≃ₐ[F] F[X]) =
       primTransAlgEquiv D_F (Multiplicative.toAdd c) := rfl
+
 /-- Inverse of `primDiffAutAddEquiv D_F a ha` extracts `(σ X).coeff 0`. -/
 @[simp] theorem primDiffAutAddEquiv_symm_apply [CharZero F] (D_F : Derivation k F F) (a : F)
     (ha : ∀ f : F, D_F f ≠ a) (σ : diffGal F (primPolyDerivation D_F a)) :
     ((Multiplicative.toAdd ((primDiffAutAddEquiv D_F a ha).symm σ) : D_F.constantSubfield) : F) =
       (σ.1 Polynomial.X).coeff 0 := rfl
+
 /-- When `∀ f : F, D_F f ≠ a` in characteristic zero, `(RatFunc F, primRatFuncDerivation D_F a)`
 has no new constants over `(F, D_F)`. -/
 theorem primRatFunc_no_new_constants [CharZero F] (D_F : Derivation k F F) (a : F)
@@ -514,6 +569,7 @@ theorem primRatFunc_no_new_constants [CharZero F] (D_F : Derivation k F F) (a : 
     hsimp.exists_mem_constantSubring_of_mem_constantSubfield (K := RatFunc F) hz
   obtain ⟨c₀, hc₀, rfl⟩ := hconst p hp
   exact ⟨c₀, hc₀, (IsScalarTower.algebraMap_apply F F[X] (RatFunc F) c₀).symm⟩
+
 /-- `primRatFuncFundMat F` is a fundamental solution matrix for `primRatFuncCoeffMat a` over
 `(RatFunc F, primRatFuncDerivation D_F a)` generating `RatFunc F` over `F`. -/
 theorem isFundamentalMatrix_primRatFuncFundMat (D_F : Derivation k F F) (a : F) :
@@ -525,6 +581,7 @@ theorem isFundamentalMatrix_primRatFuncFundMat (D_F : Derivation k F F) (a : F) 
   · fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   · rw [eq_top_iff, ← RatFunc.adjoin_X, IntermediateField.adjoin_simple_le_iff]
     exact IntermediateField.subset_adjoin F _ ⟨0, 1, by simp⟩
+
 /-- Rescaling `F`-algebra automorphism `T n ↦ C (u ^ n) * T n` of `F[T;T⁻¹]` for
 `u : D_F.constantSubfieldˣ`. -/
 def expScaleAlgEquiv (D_F : Derivation k F F) (u : D_F.constantSubfieldˣ) :
@@ -533,10 +590,12 @@ def expScaleAlgEquiv (D_F : Derivation k F F) (u : D_F.constantSubfieldˣ) :
     (LaurentPolynomial.rescale F (Units.map D_F.constantSubfield.subtype.toMonoidHom u))
     (LaurentPolynomial.rescale F (Units.map D_F.constantSubfield.subtype.toMonoidHom u⁻¹))
     (AlgHom.ext fun p ↦ by simp) (AlgHom.ext fun p ↦ by simp)
+
 /-- Underlying algebra homomorphism of `expScaleAlgEquiv D_F u`. -/
 theorem expScaleAlgEquiv_def (D_F : Derivation k F F) (u : D_F.constantSubfieldˣ) :
     (expScaleAlgEquiv D_F u).toAlgHom =
       LaurentPolynomial.rescale F (Units.map D_F.constantSubfield.subtype.toMonoidHom u) := rfl
+
 /-- Action of `expScaleAlgEquiv D_F u` on `LaurentPolynomial.T n`. -/
 @[simp] theorem expScaleAlgEquiv_T (D_F : Derivation k F F) (u : D_F.constantSubfieldˣ) (n : ℤ) :
     expScaleAlgEquiv D_F u (LaurentPolynomial.T n) =
@@ -544,15 +603,18 @@ theorem expScaleAlgEquiv_def (D_F : Derivation k F F) (u : D_F.constantSubfield�
         LaurentPolynomial.T n := by
   rw [expScaleAlgEquiv, AlgEquiv.ofAlgHom_apply, LaurentPolynomial.rescale_T]
   congr 2; rw [← map_zpow]; rfl
+
 /-- `expScaleAlgEquiv D_F u` fixes constant Laurent polynomials `LaurentPolynomial.C r`. -/
 @[simp] theorem expScaleAlgEquiv_C (D_F : Derivation k F F) (u : D_F.constantSubfieldˣ) (r : F) :
     expScaleAlgEquiv D_F u (LaurentPolynomial.C r) = LaurentPolynomial.C r := by
   simp [expScaleAlgEquiv]
+
 /-- Rescaling by `1` is the identity equivalence `AlgEquiv.refl`. -/
 @[simp] theorem expScaleAlgEquiv_one (D_F : Derivation k F F) :
     expScaleAlgEquiv D_F 1 = AlgEquiv.refl := by
   apply AlgEquiv.coe_toAlgHom_injective
   rw [expScaleAlgEquiv_def, map_one, LaurentPolynomial.rescale_one]; rfl
+
 /-- Multiplicativity of `expScaleAlgEquiv D_F` with respect to composition. -/
 @[simp] theorem expScaleAlgEquiv_mul (D_F : Derivation k F F) (u v : D_F.constantSubfieldˣ) :
     expScaleAlgEquiv D_F (u * v) = expScaleAlgEquiv D_F u * expScaleAlgEquiv D_F v := by
@@ -561,6 +623,7 @@ theorem expScaleAlgEquiv_def (D_F : Derivation k F F) (u : D_F.constantSubfield�
     (expScaleAlgEquiv D_F u).toAlgHom ((expScaleAlgEquiv D_F v).toAlgHom p)
   rw [expScaleAlgEquiv_def, expScaleAlgEquiv_def, expScaleAlgEquiv_def,
     map_mul, LaurentPolynomial.rescale_rescale]
+
 /-- Every `expScaleAlgEquiv D_F u` commutes with `expLaurentDerivation D_F a`. -/
 theorem commute_expScaleAlgEquiv (D_F : Derivation k F F) (a : F) (u : D_F.constantSubfieldˣ)
     (p : F[T;T⁻¹]) : expScaleAlgEquiv D_F u (expLaurentDerivation D_F a p) =
@@ -572,6 +635,7 @@ theorem commute_expScaleAlgEquiv (D_F : Derivation k F F) (a : F) (u : D_F.const
       mem_constantSubfield_iff.mp ((u ^ n : D_F.constantSubfieldˣ) : D_F.constantSubfield).2
     simp only [Derivation.leibniz, expLaurentDerivation_C, expLaurentDerivation_T,
       smul_eq_mul, map_add, map_mul, expScaleAlgEquiv_C, expScaleAlgEquiv_T, hc, map_zero]; ring
+
 private lemma mem_constantSubring_expLaurent_monomial {D_F : Derivation k F F} {a f : F} {m : ℕ}
     (hzero : D_F f + (m : F) * a * f = 0) :
     LaurentPolynomial.C f * LaurentPolynomial.T m ∈
@@ -581,6 +645,7 @@ private lemma mem_constantSubring_expLaurent_monomial {D_F : Derivation k F F} {
     AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
   split_ifs with hk; · subst hk; simpa [Int.cast_natCast] using hzero
   · simp
+
 /-- **Kolchin--Ostrowski exponential Laurent simplicity criterion**: over a differential field
 `(F, D_F)` of arbitrary characteristic, `(F[T;T⁻¹], expLaurentDerivation D_F a)` is simple
 differential iff `∀ m ≥ 1, ∀ f ≠ 0, D_F f + m * a * f ≠ 0` iff it has no new constants. -/
@@ -682,6 +747,7 @@ theorem expLaurent_tfae (D_F : Derivation k F F) (a : F) :
     refine ha P.natDegree hP_deg (P.coeff 0)⁻¹ (inv_ne_zero hP0_ne) ?_
     rw [D_F.leibniz_inv, smul_eq_mul, hc0]; field_simp [hP0_ne]; ring
   tfae_finish
+
 /-- In prime characteristic `p > 0`, `T p` is a non-scalar constant of `expLaurentDerivation D_F a`
 and `(F[T;T⁻¹], expLaurentDerivation D_F a)` is never a simple differential ring. -/
 theorem not_isSimpleDifferentialRing_expLaurent_charP (p : ℕ) [Fact p.Prime] [CharP F p]
@@ -697,6 +763,7 @@ theorem not_isSimpleDifferentialRing_expLaurent_charP (p : ℕ) [Fact p.Prime] [
   · have hcond := ((expLaurent_tfae D_F a).out 1 2).mp hsimp
     refine hcond p (Fact.out : p.Prime).one_lt.le 1 one_ne_zero ?_
     rw [D_F.map_one_eq_zero, CharP.cast_eq_zero]; simp
+
 /-- When condition (b) of `expLaurent_tfae` holds, `σ ∈ diffGal F (expLaurentDerivation D_F a)` iff
 `σ = expScaleAlgEquiv D_F u` for a unique unit constant `u : D_F.constantSubfieldˣ`. -/
 theorem expLaurent_aut_iff (D_F : Derivation k F F) (a : F)
@@ -766,6 +833,7 @@ theorem expLaurent_aut_iff (D_F : Derivation k F F) (a : F)
       rw [D_F.leibniz_inv, smul_eq_mul, Nat.cast_two, sub_eq_zero.mp hrel']
       field_simp [hc0]; ring
   · rintro ⟨u, rfl, _⟩; exact commute_expScaleAlgEquiv D_F a u
+
 /-- Canonical multiplicative group isomorphism
 `D_F.constantSubfieldˣ ≃* diffGal F (expLaurentDerivation D_F a)` sending `u` to
 `T n ↦ C (u ^ n) * T n`. -/
@@ -792,17 +860,20 @@ def expDiffAutMulEquiv (D_F : Derivation k F F) (a : F)
       Units.ext <| Subtype.ext <| by simp [hu]
     simpa [hue] using hu.symm
   map_mul' u v := Subtype.ext (expScaleAlgEquiv_mul D_F u v)
+
 /-- Underlying algebra equivalence of `expDiffAutMulEquiv D_F a ha u`. -/
 @[simp] theorem coe_expDiffAutMulEquiv_apply (D_F : Derivation k F F) (a : F)
     (ha : ∀ m : ℕ, 1 ≤ m → ∀ f : F, f ≠ 0 → D_F f + (m : F) * a * f ≠ 0)
     (u : D_F.constantSubfieldˣ) :
     (expDiffAutMulEquiv D_F a ha u : F[T;T⁻¹] ≃ₐ[F] F[T;T⁻¹]) = expScaleAlgEquiv D_F u := rfl
+
 /-- Inverse of `expDiffAutMulEquiv D_F a ha` extracts `(σ (T 1)).coeff 1`. -/
 @[simp] theorem expDiffAutMulEquiv_symm_apply (D_F : Derivation k F F) (a : F)
     (ha : ∀ m : ℕ, 1 ≤ m → ∀ f : F, f ≠ 0 → D_F f + (m : F) * a * f ≠ 0)
     (σ : diffGal F (expLaurentDerivation D_F a)) :
     ((((expDiffAutMulEquiv D_F a ha).symm σ : D_F.constantSubfieldˣ) : D_F.constantSubfield) : F) =
       (σ.1 (LaurentPolynomial.T 1)).coeff 1 := rfl
+
 /-- `laurentToRatFunc F` intertwines `expLaurentDerivation D_F a` with
 `expRatFuncDerivation D_F a`. -/
 @[simp] theorem expRatFuncDerivation_laurentToRatFunc (D_F : Derivation k F F) (a : F)
@@ -826,6 +897,7 @@ def expDiffAutMulEquiv (D_F : Derivation k F F) (a : F)
     ((expLaurentDerivation D_F a).leibniz p (LaurentPolynomial.T n))
   simp only [smul_eq_mul, ← hq, map_add, map_mul] at h1 h2
   exact mul_left_cancel₀ hTn_ne (add_left_cancel (h1.trans h2))
+
 /-- When condition (b) of `expLaurent_tfae` holds,
 `(RatFunc F, expRatFuncDerivation D_F a)` has no new constants over `(F, D_F)`. -/
 theorem expRatFunc_no_new_constants (D_F : Derivation k F F) (a : F)
@@ -856,6 +928,7 @@ theorem expRatFunc_no_new_constants (D_F : Derivation k F F) (a : F)
     hsimp.exists_mem_constantSubring_of_mem_constantSubfield (K := RatFunc F) hz
   obtain ⟨c₀, hc₀, rfl⟩ := hconst r hr
   exact ⟨c₀, hc₀, (laurentToRatFunc_C c₀).symm⟩
+
 /-- `expRatFuncFundMat F` is a fundamental solution matrix for `expRatFuncCoeffMat a` over
 `(RatFunc F, expRatFuncDerivation D_F a)` generating `RatFunc F` over `F`. -/
 theorem isFundamentalMatrix_expRatFuncFundMat (D_F : Derivation k F F) (a : F) :
@@ -888,6 +961,7 @@ private lemma ratFunc_num_denom_deriv {f g : RatFunc ℚ}
       algebraMap ℚ[X] (RatFunc ℚ) f.denom ^ 2 * g := by rw [h]
   field_simp [RatFunc.algebraMap_ne_zero f.denom_ne_zero] at h1
   rw [map_sub, map_mul, map_mul]; linear_combination h1
+
 /-- Over `(ℚ(X), d/dX)`, `X⁻¹` is not the derivative of any element of `ℚ(X)`. -/
 theorem ratFunc_inv_X_not_mem_range_deriv (f : RatFunc ℚ) :
     (Polynomial.derivative' : Derivation ℚ ℚ[X] ℚ[X]).localization
@@ -947,6 +1021,7 @@ theorem ratFunc_inv_X_not_mem_range_deriv (f : RatFunc ℚ) :
       mul_assoc, Polynomial.coeff_C_mul, Polynomial.coeff_mul,
       Finset.Nat.antidiagonal_zero, Finset.sum_singleton, neg_eq_zero] at hc0
     exact mul_ne_zero (Nat.cast_ne_zero.mpr hk0) (mul_ne_zero hp0_ne hr0_ne) hc0
+
 /-- Positive `[Nontrivial]` witness: `(ℚ(X)[Y], D(Y) = X⁻¹)` is a simple differential ring. -/
 theorem isSimpleDifferentialRing_log_ratFunc :
     (primPolyDerivation
@@ -954,6 +1029,7 @@ theorem isSimpleDifferentialRing_log_ratFunc :
         (nonZeroDivisors ℚ[X]) (RatFunc ℚ))
       (RatFunc.X : RatFunc ℚ)⁻¹).IsSimpleDifferentialRing :=
   ((primPoly_tfae _ _).out 2 1).mp ratFunc_inv_X_not_mem_range_deriv
+
 /-- Over `(ℚ(X), d/dX)`, no nonzero `f ∈ ℚ(X)` satisfies `f' + m * f = 0` for `m ≥ 1`. -/
 theorem ratFunc_exp_one_no_log_deriv (m : ℕ) (hm : 1 ≤ m) (f : RatFunc ℚ) (hf : f ≠ 0) :
     (Polynomial.derivative' : Derivation ℚ ℚ[X] ℚ[X]).localization
@@ -995,6 +1071,7 @@ theorem ratFunc_exp_one_no_log_deriv (m : ℕ) (hm : 1 ≤ m) (f : RatFunc ℚ) 
     have hdeg_eq := congrArg Polynomial.natDegree (eq_neg_of_add_eq_zero_right hpoly)
     rw [Polynomial.natDegree_mul (mul_ne_zero (Polynomial.C_ne_zero.mpr hm_ne) hp0) hq0,
       Polynomial.natDegree_C_mul hm_ne, Polynomial.natDegree_neg] at hdeg_eq; omega
+
 /-- Positive `[Nontrivial]` witness: `(ℚ(X)[T;T⁻¹], D(T) = T)` is a simple differential ring. -/
 theorem isSimpleDifferentialRing_exp_ratFunc :
     (expLaurentDerivation
@@ -1002,11 +1079,13 @@ theorem isSimpleDifferentialRing_exp_ratFunc :
         (nonZeroDivisors ℚ[X]) (RatFunc ℚ))
       (1 : RatFunc ℚ)).IsSimpleDifferentialRing :=
   ((expLaurent_tfae _ _).out 2 1).mp ratFunc_exp_one_no_log_deriv
+
 /-- Negative `[Nontrivial]` witness: `(ℚ[X], primPolyDerivation 0 0)` is not simple differential. -/
 theorem not_isSimpleDifferentialRing_primPoly_zero :
     ¬ (primPolyDerivation (0 : Derivation ℚ ℚ ℚ) 0).IsSimpleDifferentialRing := fun hsimp ↦ by
   have hcond := ((primPoly_tfae (0 : Derivation ℚ ℚ ℚ) 0).out 1 2).mp hsimp
   exact hcond 0 rfl
+
 /-- Negative `[Nontrivial]` witnesses for `expLaurentDerivation` over `ℚ` and `ZMod 2`. -/
 theorem not_isSimpleDifferentialRing_expLaurent_zero :
     ¬ (expLaurentDerivation (0 : Derivation ℚ ℚ ℚ) 0).IsSimpleDifferentialRing ∧

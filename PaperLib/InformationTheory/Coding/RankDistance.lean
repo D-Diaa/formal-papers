@@ -285,6 +285,7 @@ def matrixBimulLinearMap (F : Type*) [CommSemiring F] {m₁ m₂ n₁ n₂ : Typ
   toFun A := X * A * Y
   map_add' A B := by simp [Matrix.mul_add, Matrix.add_mul]
   map_smul' c A := by simp [Matrix.mul_smul, Matrix.smul_mul]
+
 /-- Evaluation formula for `RankMetric.matrixBimulLinearMap`. -/
 @[simp, grind =] theorem matrixBimulLinearMap_apply {F : Type*} [CommSemiring F]
     {m₁ m₂ n₁ n₂ : Type*} [Fintype m₁] [Fintype n₁] (X : Matrix m₂ m₁ F) (Y : Matrix n₁ n₂ F)
@@ -298,6 +299,7 @@ def matrixTransposeBimulLinearMap (F : Type*) [CommSemiring F] {m n : Type*}
   toFun A := X * Aᵀ * Y
   map_add' A B := by simp [Matrix.transpose_add, Matrix.mul_add, Matrix.add_mul]
   map_smul' c A := by simp [Matrix.transpose_smul, Matrix.mul_smul, Matrix.smul_mul]
+
 /-- Evaluation formula for `RankMetric.matrixTransposeBimulLinearMap`. -/
 @[simp, grind =] theorem matrixTransposeBimulLinearMap_apply {F : Type*} [CommSemiring F]
     {m n : Type*} [Fintype m] [Fintype n] (X : Matrix n n F) (Y : Matrix m m F)
@@ -342,18 +344,21 @@ def matrixMulEquiv (F : Type*) [Field F] {m n : Type*} [Fintype m] [Fintype n]
     calc X.val * ((X⁻¹).val * A * (Y⁻¹).val) * Y.val
         = (X.val * (X⁻¹).val) * A * ((Y⁻¹).val * Y.val) := by simp [Matrix.mul_assoc]
       _ = A := by simp
+
 /-- Forward evaluation of `RankMetric.matrixMulEquiv`. -/
 @[simp, grind =] theorem matrixMulEquiv_apply {F : Type*} [Field F] {m n : Type*}
     [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     (X : Matrix.GeneralLinearGroup m F) (Y : Matrix.GeneralLinearGroup n F)
     (A : Matrix m n F) :
     matrixMulEquiv F X Y A = X.val * A * Y.val := by rfl
+
 /-- Inverse evaluation of `RankMetric.matrixMulEquiv`. -/
 @[simp, grind =] theorem matrixMulEquiv_symm_apply {F : Type*} [Field F] {m n : Type*}
     [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     (X : Matrix.GeneralLinearGroup m F) (Y : Matrix.GeneralLinearGroup n F)
     (A : Matrix m n F) :
     (matrixMulEquiv F X Y).symm A = (X⁻¹).val * A * (Y⁻¹).val := by rfl
+
 /-- Underlying linear map of `RankMetric.matrixMulEquiv`. -/
 @[simp] theorem toLinearMap_matrixMulEquiv {F : Type*} [Field F] {m n : Type*}
     [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
@@ -375,6 +380,7 @@ def AreRectLinearEquiv {F m n : Type*} [Field F] [Fintype m] [Fintype n]
   ∃ (X : Matrix m m F) (Y : Matrix n n F),
     Function.Bijective X.mulVecLin ∧ Function.Bijective Y.mulVecLin ∧
       C' = C.map (matrixBimulLinearMap F X Y)
+
 /-- Logical characterization of `RankMetric.AreRectLinearEquiv`. -/
 @[simp, grind =] theorem areRectLinearEquiv_iff {F m n : Type*} [Field F] [Fintype m] [Fintype n]
     {C C' : Submodule F (Matrix m n F)} :
@@ -404,6 +410,7 @@ def AreSquareLinearEquiv {F n : Type*} [Field F] [Fintype n]
     ∃ (X Y : Matrix n n F),
       Function.Bijective X.mulVecLin ∧ Function.Bijective Y.mulVecLin ∧
         C' = C.map (matrixTransposeBimulLinearMap F X Y)
+
 /-- Logical characterization of `RankMetric.AreSquareLinearEquiv`. -/
 @[simp, grind =] theorem areSquareLinearEquiv_iff {F n : Type*} [Field F] [Fintype n]
     {C C' : Submodule F (Matrix n n F)} :

@@ -85,15 +85,19 @@ variable {X : Type*} [SeminormedAddCommGroup X]
 
 /-- The Fermat--Torricelli (or Weber) objective $F_p(x) = \sum_{i \in \iota} \|x - p_i\|$. -/
 def fermatTorricelliObjective {ι : Type*} [Fintype ι] (p : ι → X) (x : X) : ℝ := ∑ i, ‖x - p i‖
+
 /-- Function-level definitional expansion of `PaperLib.NormedSpace.fermatTorricelliObjective`. -/
 theorem fermatTorricelliObjective_def {ι : Type*} [Fintype ι] (p : ι → X) :
     fermatTorricelliObjective p = fun x ↦ ∑ i, ‖x - p i‖ := by rfl
+
 /-- Pointwise evaluation of `PaperLib.NormedSpace.fermatTorricelliObjective`. -/
 @[simp, grind =] theorem fermatTorricelliObjective_apply {ι : Type*} [Fintype ι] (p : ι → X)
     (x : X) : fermatTorricelliObjective p x = ∑ i, ‖x - p i‖ := by rfl
+
 /-- The Fermat--Torricelli objective is everywhere nonnegative. -/
 theorem fermatTorricelliObjective_nonneg {ι : Type*} [Fintype ι] (p : ι → X) (x : X) :
     0 ≤ fermatTorricelliObjective p x := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+
 /-- The Fermat--Torricelli objective function is continuous on `X`. -/
 theorem continuous_fermatTorricelliObjective {ι : Type*} [Fintype ι] (p : ι → X) :
     Continuous (fermatTorricelliObjective p) := by rw [fermatTorricelliObjective_def]; fun_prop
@@ -116,32 +120,39 @@ theorem convexOn_fermatTorricelliObjective [NormedSpace ℝ X] {ι : Type*} [Fin
 `fermatTorricelliObjective p` on `X`. -/
 def fermatTorricelliSet {ι : Type*} [Fintype ι] (p : ι → X) : Set X :=
   {x | ∀ y, fermatTorricelliObjective p x ≤ fermatTorricelliObjective p y}
+
 /-- Definitional expansion of `PaperLib.NormedSpace.fermatTorricelliSet`. -/
 theorem fermatTorricelliSet_def {ι : Type*} [Fintype ι] (p : ι → X) :
     fermatTorricelliSet p =
       {x | ∀ y, fermatTorricelliObjective p x ≤ fermatTorricelliObjective p y} := by rfl
+
 /-- Membership in `PaperLib.NormedSpace.fermatTorricelliSet` in terms of distance sums. -/
 @[grind =] theorem mem_fermatTorricelliSet_iff {ι : Type*} [Fintype ι] {p : ι → X} {x : X} :
     x ∈ fermatTorricelliSet p ↔ ∀ y, ∑ i, ‖x - p i‖ ≤ ∑ i, ‖y - p i‖ := by rfl
+
 /-- Characterization of `PaperLib.NormedSpace.fermatTorricelliSet` via
 `fermatTorricelliObjective`. -/
 theorem mem_fermatTorricelliSet_iff_objective {ι : Type*} [Fintype ι] {p : ι → X} {x : X} :
     x ∈ fermatTorricelliSet p ↔
       ∀ y, fermatTorricelliObjective p x ≤ fermatTorricelliObjective p y := by rfl
+
 /-- Membership in `PaperLib.NormedSpace.fermatTorricelliSet` is equivalent to `IsMinOn` on
 `Set.univ`. -/
 theorem mem_fermatTorricelliSet_iff_isMinOn {ι : Type*} [Fintype ι] {p : ι → X} {x : X} :
     x ∈ fermatTorricelliSet p ↔ IsMinOn (fermatTorricelliObjective p) Set.univ x := by
   simp [isMinOn_iff, mem_fermatTorricelliSet_iff]
+
 /-- For an empty index type, every point minimizes the empty distance sum. -/
 @[simp] theorem fermatTorricelliSet_of_isEmpty {ι : Type*} [Fintype ι] [IsEmpty ι] (p : ι → X) :
     fermatTorricelliSet p = Set.univ := by ext x; simp [mem_fermatTorricelliSet_iff]
 
 /-- The Fermat--Torricelli locus of a finite subset `A : Finset X`. -/
 def fermatTorricelliFinset (A : Finset X) : Set X := fermatTorricelliSet (fun a : A ↦ (a : X))
+
 /-- Definitional expansion of `PaperLib.NormedSpace.fermatTorricelliFinset`. -/
 theorem fermatTorricelliFinset_def (A : Finset X) :
     fermatTorricelliFinset A = fermatTorricelliSet (fun a : A ↦ (a : X)) := by rfl
+
 /-- Membership in `PaperLib.NormedSpace.fermatTorricelliFinset` in terms of sums over `A`. -/
 @[grind =] theorem mem_fermatTorricelliFinset_iff {A : Finset X} {x : X} :
     x ∈ fermatTorricelliFinset A ↔ ∀ y, ∑ a ∈ A, ‖x - a‖ ≤ ∑ a ∈ A, ‖y - a‖ := by
@@ -149,14 +160,17 @@ theorem fermatTorricelliFinset_def (A : Finset X) :
   exact forall_congr' fun y ↦ by
     rw [Finset.univ_eq_attach, Finset.sum_attach A (fun a ↦ ‖x - a‖),
       Finset.sum_attach A (fun a ↦ ‖y - a‖)]
+
 /-- The Fermat--Torricelli locus of the empty `Finset` is `Set.univ`. -/
 @[simp] theorem fermatTorricelliFinset_empty :
     fermatTorricelliFinset (∅ : Finset X) = Set.univ := by
   ext x; simp [mem_fermatTorricelliFinset_iff]
+
 /-- For `f : ι ↪ X`, `fermatTorricelliFinset (Finset.univ.map f)` equals `fermatTorricelliSet f`. -/
 theorem fermatTorricelliFinset_map_eq {ι : Type*} [Fintype ι] (f : ι ↪ X) :
     fermatTorricelliFinset (Finset.univ.map f) = fermatTorricelliSet f := by
   ext x; simp [mem_fermatTorricelliFinset_iff, mem_fermatTorricelliSet_iff, Finset.sum_map]
+
 /-- For injective `p : ι → X`, `fermatTorricelliFinset (Finset.univ.image p)` equals
 `fermatTorricelliSet p`. -/
 theorem fermatTorricelliFinset_image_eq [DecidableEq X] {ι : Type*} [Fintype ι] {p : ι → X}
@@ -192,29 +206,35 @@ theorem fermatTorricelliObjective_add_const {ι : Type*} [Fintype ι] (p : ι �
     (c x : X) :
     fermatTorricelliObjective (fun i ↦ p i + c) (x + c) = fermatTorricelliObjective p x := by
   simp [add_sub_add_right_eq_sub]
+
 /-- Subtracting `c` from all anchors shifts `fermatTorricelliObjective` by `+ c`. -/
 theorem fermatTorricelliObjective_sub_const {ι : Type*} [Fintype ι] (p : ι → X) (c x : X) :
     fermatTorricelliObjective (fun i ↦ p i - c) x = fermatTorricelliObjective p (x + c) := by
   simp [sub_sub_eq_add_sub]
+
 /-- Membership in the translated Fermat--Torricelli locus `p i - c`. -/
 theorem mem_fermatTorricelliSet_sub_const_iff {ι : Type*} [Fintype ι] {p : ι → X} {c x : X} :
     x ∈ fermatTorricelliSet (fun i ↦ p i - c) ↔ x + c ∈ fermatTorricelliSet p := by
   simp only [mem_fermatTorricelliSet_iff_objective, fermatTorricelliObjective_sub_const]
   exact ⟨fun h y ↦ by simpa using h (y - c), fun h y ↦ h (y + c)⟩
+
 /-- Membership in the translated Fermat--Torricelli locus `p i + c`. -/
 theorem mem_fermatTorricelliSet_add_const_iff {ι : Type*} [Fintype ι] {p : ι → X} {c x : X} :
     x ∈ fermatTorricelliSet (fun i ↦ p i + c) ↔ x - c ∈ fermatTorricelliSet p := by
   simpa [sub_neg_eq_add, sub_eq_add_neg] using
     mem_fermatTorricelliSet_sub_const_iff (p := p) (c := -c) (x := x)
+
 /-- The origin minimizes the shifted family `p i - c` if and only if `c ∈ fermatTorricelliSet p`. -/
 theorem zero_mem_fermatTorricelliSet_sub_iff {ι : Type*} [Fintype ι] {p : ι → X} {c : X} :
     0 ∈ fermatTorricelliSet (fun i ↦ p i - c) ↔ c ∈ fermatTorricelliSet p := by
   rw [mem_fermatTorricelliSet_sub_const_iff, zero_add]
+
 /-- Translation equivariance of `fermatTorricelliSet` under `· + c`. -/
 theorem fermatTorricelliSet_add_const {ι : Type*} [Fintype ι] (p : ι → X) (c : X) :
     fermatTorricelliSet (fun i ↦ p i + c) = (· + c) '' fermatTorricelliSet p := by
   ext x; rw [mem_fermatTorricelliSet_add_const_iff, Set.mem_image]
   exact ⟨fun h ↦ ⟨x - c, h, sub_add_cancel x c⟩, by rintro ⟨y, hy, rfl⟩; simpa using hy⟩
+
 /-- Translation equivariance of `fermatTorricelliSet` under `· - c`. -/
 theorem fermatTorricelliSet_sub_const {ι : Type*} [Fintype ι] (p : ι → X) (c : X) :
     fermatTorricelliSet (fun i ↦ p i - c) = (· - c) '' fermatTorricelliSet p := by
@@ -245,6 +265,7 @@ theorem isBounded_fermatTorricelliSet {ι : Type*} [Fintype ι] [Nonempty ι] (p
   calc ‖x - p i₀‖ ≤ ∑ i, ‖x - p i‖ :=
       Finset.single_le_sum (f := fun i ↦ ‖x - p i‖) (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ i₀)
     _ ≤ fermatTorricelliObjective p (p i₀) := mem_fermatTorricelliSet_iff_objective.mp hx (p i₀)
+
 /-- For a nonempty finite set `A`, `fermatTorricelliFinset A` is metrically bounded. -/
 theorem isBounded_fermatTorricelliFinset {A : Finset X} (hA : A.Nonempty) :
     Bornology.IsBounded (fermatTorricelliFinset A) := by
@@ -259,6 +280,7 @@ theorem fermatTorricelliObjective_smul {ι : Type*} [Fintype ι] (r : ℝ) (p : 
       |r| * fermatTorricelliObjective p x := by
   simp only [fermatTorricelliObjective_apply, ← smul_sub, norm_smul, Real.norm_eq_abs,
     Finset.mul_sum]
+
 /-- Membership characterization for positively scaled point configurations `r • p i` (`0 < r`). -/
 theorem mem_fermatTorricelliSet_smul_iff {ι : Type*} [Fintype ι] {p : ι → X} {r : ℝ}
     (hr : 0 < r) {x : X} :
@@ -270,6 +292,7 @@ theorem mem_fermatTorricelliSet_smul_iff {ι : Type*} [Fintype ι] {p : ι → X
     rw [fermatTorricelliObjective_smul, abs_of_pos hr]
   simp only [hscale, mul_le_mul_iff_right₀ hr]
   exact ⟨fun h y ↦ by simpa [inv_smul_smul₀ hr.ne'] using h (r • y), fun h y ↦ h (r⁻¹ • y)⟩
+
 /-- Positive dilation equivariance of `fermatTorricelliSet` for `0 < r`. -/
 theorem fermatTorricelliSet_smul_pos {ι : Type*} [Fintype ι] (p : ι → X) {r : ℝ} (hr : 0 < r) :
     fermatTorricelliSet (fun i ↦ r • p i) = (r • ·) '' fermatTorricelliSet p := by
@@ -286,6 +309,7 @@ theorem convex_fermatTorricelliSet {ι : Type*} [Fintype ι] (p : ι → X) :
   rw [heq]
   exact convex_iInter fun y ↦
     (convexOn_fermatTorricelliObjective p).convex_le (fermatTorricelliObjective p y)
+
 /-- In any real seminormed space, `fermatTorricelliFinset A` is convex. -/
 theorem convex_fermatTorricelliFinset (A : Finset X) : Convex ℝ (fermatTorricelliFinset A) :=
   convex_fermatTorricelliSet _
@@ -298,6 +322,7 @@ variable {Y : Type*} [SeminormedAddCommGroup Y] [NormedSpace ℝ Y]
     [Fintype ι] (L : X ≃ₗᵢ[ℝ] Y) (p : ι → X) (x : X) :
     fermatTorricelliObjective (L ∘ p) (L x) = fermatTorricelliObjective p x := by
   simp [← map_sub, L.norm_map]
+
 /-- Membership characterization under a linear isometric equivalence `L : X ≃ₗᵢ[ℝ] Y`. -/
 theorem mem_fermatTorricelliSet_comp_linearIsometryEquiv_iff {ι : Type*} [Fintype ι]
     (L : X ≃ₗᵢ[ℝ] Y) {p : ι → X} {y : Y} :
@@ -312,12 +337,14 @@ theorem mem_fermatTorricelliSet_comp_linearIsometryEquiv_iff {ι : Type*} [Finty
     rwa [← fermatTorricelliObjective_comp_linearIsometryEquiv L p (L.symm y),
       ← fermatTorricelliObjective_comp_linearIsometryEquiv L p (L.symm z),
       L.apply_symm_apply, L.apply_symm_apply] at hz
+
 /-- Equivariance of `fermatTorricelliSet` under `L : X ≃ₗᵢ[ℝ] Y`. -/
 theorem fermatTorricelliSet_comp_linearIsometryEquiv {ι : Type*} [Fintype ι]
     (L : X ≃ₗᵢ[ℝ] Y) (p : ι → X) :
     fermatTorricelliSet (L ∘ p) = L '' fermatTorricelliSet p := by
   ext y; rw [mem_fermatTorricelliSet_comp_linearIsometryEquiv_iff, Set.mem_image]
   exact ⟨fun h ↦ ⟨L.symm y, h, L.apply_symm_apply y⟩, by rintro ⟨x, hx, rfl⟩; simpa using hx⟩
+
 /-- Equivariance of `fermatTorricelliFinset` under `Finset.map` by `L : X ≃ₗᵢ[ℝ] Y`. -/
 theorem fermatTorricelliFinset_map_linearIsometryEquiv (L : X ≃ₗᵢ[ℝ] Y) (A : Finset X) :
     fermatTorricelliFinset (A.map L.toEquiv.toEmbedding) = L '' fermatTorricelliFinset A := by
@@ -336,6 +363,7 @@ theorem fermatTorricelliFinset_map_linearIsometryEquiv (L : X ≃ₗᵢ[ℝ] Y) 
       _ ≤ ∑ a ∈ A, ‖L.symm z - a‖ := hx (L.symm z)
       _ = ∑ a ∈ A, ‖z - L a‖ := Finset.sum_congr rfl fun a _ ↦ by
           rw [← L.norm_map (L.symm z - a), map_sub, L.apply_symm_apply]
+
 /-- Equivariance of `fermatTorricelliFinset` under `Finset.image` by `L : X ≃ₗᵢ[ℝ] Y`. -/
 theorem fermatTorricelliFinset_image_linearIsometryEquiv [DecidableEq Y]
     (L : X ≃ₗᵢ[ℝ] Y) (A : Finset X) :
@@ -466,34 +494,43 @@ variable {X : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
 /-- A continuous linear functional `φ : StrongDual ℝ X` is a *norming functional* for `x : X` if
 `‖φ‖ = 1` and `φ x = ‖x‖`. -/
 def IsNormingFunctional (φ : StrongDual ℝ X) (x : X) : Prop := ‖φ‖ = 1 ∧ φ x = ‖x‖
+
 /-- Definitional expansion of `PaperLib.NormedSpace.IsNormingFunctional`. -/
 theorem isNormingFunctional_def (φ : StrongDual ℝ X) (x : X) :
     IsNormingFunctional φ x = (‖φ‖ = 1 ∧ φ x = ‖x‖) := by rfl
+
 /-- Characterization of `PaperLib.NormedSpace.IsNormingFunctional`. -/
 @[grind =] theorem isNormingFunctional_iff {φ : StrongDual ℝ X} {x : X} :
     IsNormingFunctional φ x ↔ ‖φ‖ = 1 ∧ φ x = ‖x‖ := by rfl
+
 /-- Any norming functional has operator norm `1`. -/
 theorem IsNormingFunctional.norm_eq {φ : StrongDual ℝ X} {x : X} (h : IsNormingFunctional φ x) :
     ‖φ‖ = 1 := h.1
+
 /-- Any norming functional for `x` evaluates to `‖x‖` at `x`. -/
 theorem IsNormingFunctional.apply_eq {φ : StrongDual ℝ X} {x : X} (h : IsNormingFunctional φ x) :
     φ x = ‖x‖ := h.2
+
 /-- Any norming functional satisfies `φ y ≤ ‖y‖` for every `y : X`. -/
 theorem IsNormingFunctional.le_norm {φ : StrongDual ℝ X} {x : X} (h : IsNormingFunctional φ x)
     (y : X) : φ y ≤ ‖y‖ :=
   (le_abs_self (φ y)).trans ((φ.le_opNorm y).trans_eq (by rw [h.1, one_mul]))
+
 /-- Negating the vector transfers the norming property to the negated functional. -/
 theorem isNormingFunctional_neg_iff {φ : StrongDual ℝ X} {x : X} :
     IsNormingFunctional φ (-x) ↔ IsNormingFunctional (-φ) x := by
   simp [isNormingFunctional_iff, neg_eq_iff_eq_neg]
+
 /-- Simultaneous negation of functional and vector preserves `IsNormingFunctional`. -/
 @[grind =] theorem isNormingFunctional_neg_neg {φ : StrongDual ℝ X} {x : X} :
     IsNormingFunctional (-φ) (-x) ↔ IsNormingFunctional φ x := by simp [isNormingFunctional_iff]
+
 /-- Scaling `x` by `r > 0` preserves `IsNormingFunctional φ`. -/
 theorem isNormingFunctional_smul_pos_iff {φ : StrongDual ℝ X} {x : X} {r : ℝ} (hr : 0 < r) :
     IsNormingFunctional φ (r • x) ↔ IsNormingFunctional φ x := by
   simp only [isNormingFunctional_iff, map_smul, smul_eq_mul, norm_smul,
     Real.norm_of_nonneg hr.le, mul_eq_mul_left_iff, hr.ne', or_false]
+
 /-- Hahn--Banach existence of a norming functional for any nonzero vector in a real normed space. -/
 theorem exists_isNormingFunctional_of_ne_zero {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {x : Y} (hx : x ≠ 0) : ∃ φ : StrongDual ℝ Y, IsNormingFunctional φ x :=
@@ -502,23 +539,29 @@ theorem exists_isNormingFunctional_of_ne_zero {Y : Type*} [NormedAddCommGroup Y]
 /-- The *Fermat cone* with apex `x : X` associated to `φ : StrongDual ℝ X`, consisting of all
 `y : X` for which `φ (x - y) = ‖x - y‖`. -/
 def fermatCone (x : X) (φ : StrongDual ℝ X) : Set X := {y | φ (x - y) = ‖x - y‖}
+
 /-- Definitional expansion of `PaperLib.NormedSpace.fermatCone`. -/
 theorem fermatCone_def (x : X) (φ : StrongDual ℝ X) :
     fermatCone x φ = {y | φ (x - y) = ‖x - y‖} := by rfl
+
 /-- Membership characterization for `PaperLib.NormedSpace.fermatCone`. -/
 @[simp, grind =] theorem mem_fermatCone_iff {x y : X} {φ : StrongDual ℝ X} :
     y ∈ fermatCone x φ ↔ φ (x - y) = ‖x - y‖ := by rfl
+
 /-- Pointwise set-difference representation `fermatCone x φ = {x} - {a : X | φ a = ‖a‖}`. -/
 theorem fermatCone_eq_sub (x : X) (φ : StrongDual ℝ X) :
     fermatCone x φ = ({x} : Set X) - {a : X | φ a = ‖a‖} := by
   ext y; simp only [mem_fermatCone_iff, Set.singleton_sub, Set.mem_image, Set.mem_ofPred_eq]
   exact ⟨fun h ↦ ⟨x - y, h, sub_sub_cancel x y⟩,
     by rintro ⟨a, ha, rfl⟩; simpa [sub_sub_cancel] using ha⟩
+
 /-- Every apex `x` belongs to its own Fermat cone `fermatCone x φ`. -/
 theorem self_mem_fermatCone (x : X) (φ : StrongDual ℝ X) : x ∈ fermatCone x φ := by simp
+
 /-- The origin belongs to `fermatCone x φ` if and only if `φ x = ‖x‖`. -/
 theorem zero_mem_fermatCone_iff {x : X} {φ : StrongDual ℝ X} :
     0 ∈ fermatCone x φ ↔ φ x = ‖x‖ := by simp
+
 /-- Every Fermat cone is norm-closed. -/
 theorem isClosed_fermatCone (x : X) (φ : StrongDual ℝ X) : IsClosed (fermatCone x φ) :=
   isClosed_eq (φ.continuous.comp (continuous_const.sub continuous_id))
@@ -551,6 +594,7 @@ theorem convex_fermatCone (x : X) {φ : StrongDual ℝ X} (hφ : ‖φ‖ ≤ 1)
 theorem mem_fermatCone_sub_iff {x y c : X} {φ : StrongDual ℝ X} :
     y ∈ fermatCone (x - c) φ ↔ y + c ∈ fermatCone x φ := by
   rw [mem_fermatCone_iff, mem_fermatCone_iff, sub_sub, add_comm c y]
+
 /-- Translation identity `fermatCone (x - c) φ = (· - c) '' fermatCone x φ`. -/
 theorem fermatCone_sub (x c : X) (φ : StrongDual ℝ X) :
     fermatCone (x - c) φ = (· - c) '' fermatCone x φ := by
@@ -728,10 +772,12 @@ variable {X : Type*} [AddCommGroup X] [Module ℝ X]
 `p₀ v : X` and monotone `t : Fin m → ℝ`. -/
 def IsOrderedAlongLine {m : ℕ} (p : Fin m → X) : Prop :=
   ∃ (p₀ v : X) (t : Fin m → ℝ), Monotone t ∧ ∀ i, p i = p₀ + t i • v
+
 /-- Definitional expansion of `PaperLib.NormedSpace.IsOrderedAlongLine`. -/
 theorem isOrderedAlongLine_def {m : ℕ} (p : Fin m → X) :
     IsOrderedAlongLine p =
       ∃ (p₀ v : X) (t : Fin m → ℝ), Monotone t ∧ ∀ i, p i = p₀ + t i • v := by rfl
+
 /-- Characterization of `PaperLib.NormedSpace.IsOrderedAlongLine`. -/
 @[grind =] theorem isOrderedAlongLine_iff {m : ℕ} {p : Fin m → X} :
     IsOrderedAlongLine p ↔
@@ -741,24 +787,29 @@ theorem isOrderedAlongLine_def {m : ℕ} (p : Fin m → X) :
 some `p₀ : X`, `v ≠ 0`, and strictly increasing `t : Fin m → ℝ`. -/
 def IsStrictlyOrderedAlongLine {m : ℕ} (p : Fin m → X) : Prop :=
   ∃ (p₀ v : X) (t : Fin m → ℝ), v ≠ 0 ∧ StrictMono t ∧ ∀ i, p i = p₀ + t i • v
+
 /-- Definitional expansion of `PaperLib.NormedSpace.IsStrictlyOrderedAlongLine`. -/
 theorem isStrictlyOrderedAlongLine_def {m : ℕ} (p : Fin m → X) :
     IsStrictlyOrderedAlongLine p =
       ∃ (p₀ v : X) (t : Fin m → ℝ), v ≠ 0 ∧ StrictMono t ∧ ∀ i, p i = p₀ + t i • v := by rfl
+
 /-- Characterization of `PaperLib.NormedSpace.IsStrictlyOrderedAlongLine`. -/
 @[grind =] theorem isStrictlyOrderedAlongLine_iff {m : ℕ} {p : Fin m → X} :
     IsStrictlyOrderedAlongLine p ↔
       ∃ (p₀ v : X) (t : Fin m → ℝ), v ≠ 0 ∧ StrictMono t ∧ ∀ i, p i = p₀ + t i • v := by rfl
+
 /-- Every strictly ordered collinear tuple is ordered along a line. -/
 theorem IsStrictlyOrderedAlongLine.isOrderedAlongLine {m : ℕ} {p : Fin m → X}
     (hp : IsStrictlyOrderedAlongLine p) : IsOrderedAlongLine p := by
   obtain ⟨p₀, v, t, -, ht, hp_eq⟩ := hp; exact ⟨p₀, v, t, ht.monotone, hp_eq⟩
+
 /-- Every strictly ordered collinear tuple is injective. -/
 theorem IsStrictlyOrderedAlongLine.injective {m : ℕ} {p : Fin m → X}
     (hp : IsStrictlyOrderedAlongLine p) : Function.Injective p := by
   obtain ⟨p₀, v, t, hv, ht, hp_eq⟩ := hp; intro i j hij
   rw [hp_eq i, hp_eq j, add_right_inj, ← sub_eq_zero, ← sub_smul, smul_eq_zero] at hij
   exact ht.injective (sub_eq_zero.mp (hij.resolve_right hv))
+
 /-- The range of any tuple ordered along a line is collinear over `ℝ`. -/
 theorem IsOrderedAlongLine.collinear_range {m : ℕ} {p : Fin m → X}
     (hp : IsOrderedAlongLine p) : Collinear ℝ (Set.range p) := by

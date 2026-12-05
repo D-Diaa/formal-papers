@@ -119,11 +119,13 @@ def subcategoryTriangleRelations (P : ObjectProperty C) :
   {r | ∃ (X₁ X₂ X₃ : P.FullSubcategory) (f : X₁.obj ⟶ X₂.obj) (g : X₂.obj ⟶ X₃.obj)
     (h : X₃.obj ⟶ X₁.obj⟦(1 : ℤ)⟧),
     Triangle.mk f g h ∈ distTriang C ∧ r = freeOf X₂ - freeOf X₁ - freeOf X₃}
+
 lemma subcategoryTriangleRelations_def (P : ObjectProperty C) :
     subcategoryTriangleRelations.{w} P =
       {r | ∃ (X₁ X₂ X₃ : P.FullSubcategory) (f : X₁.obj ⟶ X₂.obj) (g : X₂.obj ⟶ X₃.obj)
         (h : X₃.obj ⟶ X₁.obj⟦(1 : ℤ)⟧),
         Triangle.mk f g h ∈ distTriang C ∧ r = freeOf X₂ - freeOf X₁ - freeOf X₃} := by rfl
+
 lemma mem_subcategoryTriangleRelations_iff {P : ObjectProperty C}
     {r : FreeAbelianGroup (ObjectCode.{w} P.FullSubcategory)} :
     r ∈ subcategoryTriangleRelations.{w} P ↔
@@ -147,6 +149,7 @@ variable {P : ObjectProperty C}
 
 /-- The class of an object of `P.FullSubcategory` in `SubcategoryK0 P`. -/
 noncomputable def of (X : P.FullSubcategory) : SubcategoryK0.{w} P := PresentedK0.of X
+
 /-- Isomorphic objects in `P.FullSubcategory` have equal classes in `SubcategoryK0 P`. -/
 lemma of_congr {X Y : P.FullSubcategory} (e : X ≅ Y) : (of X : SubcategoryK0.{w} P) = of Y :=
   PresentedK0.of_congr e
@@ -178,24 +181,29 @@ theorem of_eq_sub_of_distTriang {X₁ X₂ X₃ : P.FullSubcategory} {f : X₁.o
     {g : X₂.obj ⟶ X₃.obj} {h : X₃.obj ⟶ X₁.obj⟦(1 : ℤ)⟧}
     (hT : Triangle.mk f g h ∈ distTriang C) : (of X₃ : SubcategoryK0.{w} P) = of X₂ - of X₁ := by
   rw [of_distTriang hT, add_sub_cancel_left]
+
 /-- The class of a zero object in `P.FullSubcategory` vanishes in `SubcategoryK0 P`. -/
 @[simp] theorem of_eq_zero_of_isZero {X : P.FullSubcategory} (hX : IsZero X) :
     (of X : SubcategoryK0.{w} P) = 0 := by
   have h : (of X : SubcategoryK0.{w} P) = of X + of X :=
     of_distTriang (isZero_triangle_distinguished (P.ι.map_isZero hX))
   exact add_eq_right.1 h.symm
+
 /-- The class of the zero object vanishes when `P` contains zero. -/
 @[simp] theorem of_zero [P.ContainsZero] : (of (0 : P.FullSubcategory) : SubcategoryK0.{w} P) = 0 :=
   of_eq_zero_of_isZero (isZero_zero P.FullSubcategory)
+
 /-- When `P` is closed under isomorphisms and binary products, the class of a binary biproduct
 in `P.FullSubcategory` is the sum of the classes of its summands. -/
 @[simp] theorem of_biprod [P.IsClosedUnderIsomorphisms] [P.IsClosedUnderBinaryProducts]
     (X Y : P.FullSubcategory) : (of (X ⊞ Y) : SubcategoryK0.{w} P) = of X + of Y :=
   of_distTriang (biprod_fullSubcategory_triangle_distinguished P X Y)
+
 /-- The image of `SubcategoryK0.of` generates `SubcategoryK0 P`. -/
 theorem closure_range_of :
     AddSubgroup.closure (Set.range (of : P.FullSubcategory → SubcategoryK0.{w} P)) = ⊤ :=
   PresentedK0.closure_range_of
+
 /-- Induction on elements of `SubcategoryK0 P` via object generators. -/
 @[elab_as_elim]
 theorem induction_on {motive : SubcategoryK0.{w} P → Prop} (x : SubcategoryK0.{w} P)
@@ -265,12 +273,15 @@ private def AdditiveInvariant.toPresented (a : AdditiveInvariant P G) :
 /-- The homomorphism out of `SubcategoryK0 P` induced by an `AdditiveInvariant`. -/
 noncomputable def lift (a : AdditiveInvariant P G) : SubcategoryK0.{w} P →+ G :=
   PresentedK0.lift a.toPresented
+
 @[simp] lemma lift_of (a : AdditiveInvariant P G) (X : P.FullSubcategory) :
     lift a (of X) = a.obj X := PresentedK0.lift_of a.toPresented X
+
 /-- Any homomorphism agreeing with an additive invariant on object classes is its induced lift. -/
 theorem lift_unique (a : AdditiveInvariant P G) (f : SubcategoryK0.{w} P →+ G)
     (hf : ∀ X : P.FullSubcategory, f (of X) = a.obj X) : f = lift a :=
   hom_ext fun X => by rw [hf, lift_of]
+
 /-- **Universal property of `SubcategoryK0 P`**: additive invariants with values in `G` correspond
 bijectively to homomorphisms `SubcategoryK0 P →+ G`. -/
 noncomputable def liftEquiv : AdditiveInvariant P G ≃ (SubcategoryK0.{w} P →+ G) where
@@ -281,7 +292,9 @@ noncomputable def liftEquiv : AdditiveInvariant P G ≃ (SubcategoryK0.{w} P →
       map_distTriang := fun {_ _ _ _ _ _} hT => by rw [of_distTriang hT, map_add] }
   left_inv a := by ext X; exact lift_of a X
   right_inv f := (lift_unique _ f fun _ => rfl).symm
+
 @[simp] lemma liftEquiv_apply (a : AdditiveInvariant P G) : liftEquiv a = lift a := by rfl
+
 @[simp] lemma liftEquiv_symm_apply_obj (f : SubcategoryK0.{w} P →+ G) (X : P.FullSubcategory) :
     ((liftEquiv (P := P) (G := G)).symm f).obj X = f (of X) := by rfl
 end UniversalProperty
@@ -330,10 +343,13 @@ noncomputable def mapOfLE {P Q : ObjectProperty C} (h : P ≤ Q) :
 
 @[simp] lemma mapOfLE_of {P Q : ObjectProperty C} (h : P ≤ Q) (X : P.FullSubcategory) :
     mapOfLE h (of X) = of ⟨X.obj, h X.obj X.property⟩ := lift_of _ X
+
 @[simp] lemma mapOfLE_id : mapOfLE (le_refl P) = AddMonoidHom.id (SubcategoryK0.{w} P) :=
   hom_ext fun X => by simp
+
 @[simp] lemma mapOfLE_comp {P Q R : ObjectProperty C} (hPQ : P ≤ Q) (hQR : Q ≤ R) :
     (mapOfLE hQR).comp (mapOfLE hPQ) = mapOfLE (hPQ.trans hQR) := hom_ext fun X => by simp
+
 /-- Inclusion comparison commutes with `fromSplitOfLE`. -/
 @[simp] lemma mapOfLE_comp_fromSplitOfLE {M P Q : ObjectProperty C} [M.IsClosedUnderIsomorphisms]
     [M.IsClosedUnderBinaryProducts] (hMP : M ≤ P) (hPQ : P ≤ Q) :
@@ -347,10 +363,13 @@ noncomputable def toTriangulatedK0 : SubcategoryK0.{w} P →+ TriangulatedK0.{w}
     { obj := fun X => TriangulatedK0.of X.obj
       map_iso := fun _ _ e => TriangulatedK0.of_congr (P.ι.mapIso e)
       map_distTriang := fun {_ _ _ _ _ _} hT => TriangulatedK0.of_eq_add_of_distTriang hT }
+
 @[simp] lemma toTriangulatedK0_of (X : P.FullSubcategory) :
     toTriangulatedK0 P (of X) = TriangulatedK0.of X.obj := lift_of _ X
+
 @[simp] lemma toTriangulatedK0_comp_mapOfLE {P Q : ObjectProperty C} (h : P ≤ Q) :
     (toTriangulatedK0 Q).comp (mapOfLE h) = toTriangulatedK0 P := hom_ext fun X => by simp
+
 /-- Compatibility of `toTriangulatedK0` with `fromSplitOfLE` and `TriangulatedK0.fromSplit`. -/
 @[simp] lemma toTriangulatedK0_comp_fromSplitOfLE {M P : ObjectProperty C}
     [M.IsClosedUnderIsomorphisms] [M.IsClosedUnderBinaryProducts] (h : M ≤ P) :
@@ -369,12 +388,15 @@ noncomputable def topEquiv : SubcategoryK0.{w} (⊤ : ObjectProperty C) ≃+ Tri
     (hom_ext fun X => by
       have hX : (⟨X.obj, trivial⟩ : (⊤ : ObjectProperty C).FullSubcategory) = X := rfl; simp [hX])
     (TriangulatedK0.hom_ext fun X => by simp)
+
 @[simp] lemma topEquiv_toAddMonoidHom :
     ((topEquiv C : SubcategoryK0.{w} ⊤ ≃+ TriangulatedK0.{w} C) :
       SubcategoryK0.{w} ⊤ →+ TriangulatedK0.{w} C) = toTriangulatedK0 ⊤ :=
   hom_ext fun X => by simp [topEquiv]
+
 @[simp] lemma topEquiv_of (X : (⊤ : ObjectProperty C).FullSubcategory) :
     topEquiv C (of X) = TriangulatedK0.of X.obj := toTriangulatedK0_of X
+
 @[simp] lemma topEquiv_symm_of (X : C) :
     (topEquiv C).symm (TriangulatedK0.of X) = of ⟨X, trivial⟩ := TriangulatedK0.lift_of _ X
 
@@ -393,10 +415,13 @@ noncomputable def triangulatedEquiv [P.IsTriangulated] :
       { obj := fun X => of X
         map_distTriang := fun T hT => of_distTriang (P.ι.map_distinguished T hT) })
     (hom_ext fun X => by simp) (TriangulatedK0.hom_ext fun X => by simp)
+
 @[simp] lemma triangulatedEquiv_of [P.IsTriangulated] (X : P.FullSubcategory) :
     triangulatedEquiv P (of X) = TriangulatedK0.of X := lift_of _ X
+
 @[simp] lemma triangulatedEquiv_symm_of [P.IsTriangulated] (X : P.FullSubcategory) :
     (triangulatedEquiv P).symm (TriangulatedK0.of X) = of X := TriangulatedK0.lift_of _ X
+
 /-- Compatibility of `triangulatedEquiv` with the inclusion into ambient `TriangulatedK0 C`. -/
 lemma triangulatedK0_map_comp_triangulatedEquiv [P.IsTriangulated] :
     (TriangulatedK0.map P.ι).comp (triangulatedEquiv P).toAddMonoidHom = toTriangulatedK0 P :=
@@ -438,17 +463,21 @@ noncomputable def opEquiv : SubcategoryK0.{w} P.op ≃+ SubcategoryK0.{w} P :=
 lemma opEquiv_of_op (X : P.FullSubcategory) :
     opEquiv P (of (⟨Opposite.op X.obj, X.property⟩ : P.op.FullSubcategory)) = of X :=
   lift_of (opToUnopInv P) ⟨Opposite.op X.obj, X.property⟩
+
 @[simp] lemma opEquiv_of (Y : P.op.FullSubcategory) :
     opEquiv P (of Y) = of ⟨Y.obj.unop, Y.property⟩ := lift_of (opToUnopInv P) Y
+
 @[simp] lemma opEquiv_symm_of (X : P.FullSubcategory) :
     (opEquiv P).symm (of X) = of (⟨Opposite.op X.obj, X.property⟩ : P.op.FullSubcategory) :=
   lift_of (unopToOpInv P) X
+
 /-- Naturality of `SubcategoryK0.opEquiv` with respect to `toTriangulatedK0`. -/
 theorem toTriangulatedK0_opEquiv (x : SubcategoryK0.{w} P.op) :
     TriangulatedK0.opEquiv C (toTriangulatedK0 P.op x) = toTriangulatedK0 P (opEquiv P x) :=
   DFunLike.congr_fun
     (hom_ext (f := (TriangulatedK0.opEquiv C).toAddMonoidHom.comp (toTriangulatedK0 P.op))
       (g := (toTriangulatedK0 P).comp (opEquiv P).toAddMonoidHom) fun _ => by simp) x
+
 /-- Naturality of `SubcategoryK0.opEquiv` with respect to inclusions `P ≤ Q`. -/
 theorem opEquiv_mapOfLE {P Q : ObjectProperty C} (h : P ≤ Q) (x : SubcategoryK0.{w} P.op) :
     opEquiv Q (mapOfLE (ObjectProperty.op_monotone h) x) = mapOfLE h (opEquiv P x) :=
@@ -473,12 +502,14 @@ def relativeTriangleRelations (P Q : ObjectProperty C) :
   {r | ∃ (X₁ X₂ X₃ : P.FullSubcategory) (f : X₁.obj ⟶ X₂.obj) (g : X₂.obj ⟶ X₃.obj)
     (h : X₃.obj ⟶ X₁.obj⟦(1 : ℤ)⟧),
     Triangle.mk f g h ∈ distTriang C ∧ Q X₃.obj ∧ r = freeOf X₂ - freeOf X₁ - freeOf X₃}
+
 lemma relativeTriangleRelations_def (P Q : ObjectProperty C) :
     relativeTriangleRelations.{w} P Q =
       {r | ∃ (X₁ X₂ X₃ : P.FullSubcategory) (f : X₁.obj ⟶ X₂.obj) (g : X₂.obj ⟶ X₃.obj)
         (h : X₃.obj ⟶ X₁.obj⟦(1 : ℤ)⟧),
         Triangle.mk f g h ∈ distTriang C ∧ Q X₃.obj ∧
           r = freeOf X₂ - freeOf X₁ - freeOf X₃} := by rfl
+
 lemma mem_relativeTriangleRelations_iff {P Q : ObjectProperty C}
     {r : FreeAbelianGroup (ObjectCode.{w} P.FullSubcategory)} :
     r ∈ relativeTriangleRelations.{w} P Q ↔
@@ -492,6 +523,7 @@ isomorphism classes of objects in `P` modulo `[X₂] = [X₁] + [X₃]` for ambi
 triangles `X₁ ⟶ X₂ ⟶ X₃ ⟶ X₁⟦1⟧` with `X₁, X₂, X₃` in `P` and `Q X₃`. -/
 def RelativeSubcategoryK0 (P Q : ObjectProperty C) : Type w :=
   PresentedK0 (relativeTriangleRelations.{w} P Q)
+
 /-- The additive commutative group structure on `RelativeSubcategoryK0 P Q`. -/
 instance (P Q : ObjectProperty C) : AddCommGroup (RelativeSubcategoryK0.{w} P Q) :=
   inferInstanceAs (AddCommGroup (PresentedK0 (relativeTriangleRelations.{w} P Q)))
@@ -501,6 +533,7 @@ variable {P Q : ObjectProperty C}
 
 /-- The class of an object of `P.FullSubcategory` in `RelativeSubcategoryK0 P Q`. -/
 noncomputable def of (X : P.FullSubcategory) : RelativeSubcategoryK0.{w} P Q := PresentedK0.of X
+
 /-- Isomorphic objects in `P.FullSubcategory` have equal classes in `RelativeSubcategoryK0 P Q`. -/
 lemma of_congr {X Y : P.FullSubcategory} (e : X ≅ Y) :
     (of X : RelativeSubcategoryK0.{w} P Q) = of Y := PresentedK0.of_congr e
@@ -598,12 +631,15 @@ private def AdditiveInvariant.toPresented (a : AdditiveInvariant P Q G) :
 /-- The homomorphism out of `RelativeSubcategoryK0 P Q` induced by an `AdditiveInvariant`. -/
 noncomputable def lift (a : AdditiveInvariant P Q G) : RelativeSubcategoryK0.{w} P Q →+ G :=
   PresentedK0.lift a.toPresented
+
 @[simp] lemma lift_of (a : AdditiveInvariant P Q G) (X : P.FullSubcategory) :
     lift a (of X) = a.obj X := PresentedK0.lift_of a.toPresented X
+
 /-- Any homomorphism agreeing with a relative additive invariant on object classes is its lift. -/
 theorem lift_unique (a : AdditiveInvariant P Q G) (f : RelativeSubcategoryK0.{w} P Q →+ G)
     (hf : ∀ X : P.FullSubcategory, f (of X) = a.obj X) : f = lift a :=
   hom_ext fun X => by rw [hf, lift_of]
+
 /-- **Universal property of `RelativeSubcategoryK0 P Q`**: relative additive invariants with values
 in `G` correspond bijectively to homomorphisms `RelativeSubcategoryK0 P Q →+ G`. -/
 noncomputable def liftEquiv : AdditiveInvariant P Q G ≃ (RelativeSubcategoryK0.{w} P Q →+ G) where
@@ -614,7 +650,9 @@ noncomputable def liftEquiv : AdditiveInvariant P Q G ≃ (RelativeSubcategoryK0
       map_distTriang := fun {_ _ _ _ _ _} hT hQ => by rw [of_distTriang hT hQ, map_add] }
   left_inv a := by ext X; exact lift_of a X
   right_inv f := (lift_unique _ f fun _ => rfl).symm
+
 @[simp] lemma liftEquiv_apply (a : AdditiveInvariant P Q G) : liftEquiv a = lift a := by rfl
+
 @[simp] lemma liftEquiv_symm_apply_obj (f : RelativeSubcategoryK0.{w} P Q →+ G)
     (X : P.FullSubcategory) :
     ((liftEquiv (P := P) (Q := Q) (G := G)).symm f).obj X = f (of X) := by rfl
@@ -633,10 +671,12 @@ noncomputable def fromSplitOfLE {M P Q : ObjectProperty C} [M.IsClosedUnderIsomo
         (X₂ := ⟨(X ⊞ Y).obj, hMP (X ⊞ Y).obj (X ⊞ Y).property⟩)
         (X₃ := ⟨Y.obj, hMP Y.obj Y.property⟩)
         (biprod_fullSubcategory_triangle_distinguished M X Y) (hMQ Y.obj Y.property) }
+
 @[simp] lemma fromSplitOfLE_of {M P Q : ObjectProperty C} [M.IsClosedUnderIsomorphisms]
     [M.IsClosedUnderBinaryProducts] (hMP : M ≤ P) (hMQ : M ≤ Q) (X : M.FullSubcategory) :
     fromSplitOfLE hMP hMQ (SplitK0.of X) = of ⟨X.obj, hMP X.obj X.property⟩ :=
   SplitK0.lift_of _ X
+
 variable (P Q) in
 /-- Canonical quotient homomorphism `RelativeSubcategoryK0 P Q →+ SubcategoryK0 P` obtained by
 imposing all ambient triangle relations in `P`. -/
@@ -644,12 +684,15 @@ noncomputable def toSubcategoryK0 : RelativeSubcategoryK0.{w} P Q →+ Subcatego
   PresentedK0.ofLE (by
     rintro _ ⟨X₁, X₂, X₃, f, g, h, hT, -, rfl⟩
     exact AddSubgroup.subset_closure ⟨X₁, X₂, X₃, f, g, h, hT, rfl⟩)
+
 @[simp] lemma toSubcategoryK0_of (X : P.FullSubcategory) :
     toSubcategoryK0 P Q (of X) = SubcategoryK0.of X := PresentedK0.ofLE_of _ X
+
 /-- The comparison `RelativeSubcategoryK0.toSubcategoryK0 P Q` is surjective. -/
 theorem toSubcategoryK0_surjective (P Q : ObjectProperty C) :
     Function.Surjective (toSubcategoryK0.{w} P Q) :=
   SubcategoryK0.surjective_of_forall_of_mem_range fun X => ⟨of X, toSubcategoryK0_of X⟩
+
 /-- Compatibility of `toSubcategoryK0` with `fromSplitOfLE`. -/
 @[simp] lemma toSubcategoryK0_comp_fromSplitOfLE {M P Q : ObjectProperty C}
     [M.IsClosedUnderIsomorphisms] [M.IsClosedUnderBinaryProducts] (hMP : M ≤ P) (hMQ : M ≤ Q) :
@@ -791,13 +834,16 @@ noncomputable def equivTriangulatedK0OfShiftNeg (hcov : ∀ X : C, ∃ n : ℕ, 
     ((equivTriangulatedK0OfShiftNeg hcov : SubcategoryK0.{w} P ≃+ TriangulatedK0.{w} C) :
       SubcategoryK0.{w} P →+ TriangulatedK0.{w} C) = toTriangulatedK0 P :=
   hom_ext fun X => by simp [equivTriangulatedK0OfShiftNeg]
+
 @[simp] lemma equivTriangulatedK0OfShiftNeg_of (hcov : ∀ X : C, ∃ n : ℕ, P (X⟦-(n : ℤ)⟧))
     (X : P.FullSubcategory) : equivTriangulatedK0OfShiftNeg hcov (of X) = TriangulatedK0.of X.obj :=
   toTriangulatedK0_of X
+
 @[simp] lemma equivTriangulatedK0OfShiftNeg_symm_of_obj (hcov : ∀ X : C, ∃ n : ℕ, P (X⟦-(n : ℤ)⟧))
     (X : P.FullSubcategory) :
     (equivTriangulatedK0OfShiftNeg hcov).symm (TriangulatedK0.of X.obj) = of X :=
   (equivTriangulatedK0OfShiftNeg hcov).injective (by simp)
+
 /-- Evaluation of `(equivTriangulatedK0OfShiftNeg hcov).symm` on `TriangulatedK0.of X` using any
 `n : ℕ` with `P (X⟦-(n : ℤ)⟧)`. -/
 theorem equivTriangulatedK0OfShiftNeg_symm_of (hcov : ∀ X : C, ∃ n : ℕ, P (X⟦-(n : ℤ)⟧))
@@ -820,19 +866,23 @@ homotopy equivalent to a cochain complex concentrated in nonnegative degrees (`�
 def nonnegComplexProp : ObjectProperty (HomotopyCategory.Bounded A) :=
   fun K ↦ ∃ L : CochainComplex A ℤ,
     L.IsStrictlyGE 0 ∧ Nonempty (K.obj ≅ (_root_.HomotopyCategory.quotient A (.up ℤ)).obj L)
+
 lemma nonnegComplexProp_def :
     nonnegComplexProp A = fun K ↦ ∃ L : CochainComplex A ℤ,
       L.IsStrictlyGE 0 ∧ Nonempty (K.obj ≅ (_root_.HomotopyCategory.quotient A (.up ℤ)).obj L) := by
   rfl
+
 @[grind =] lemma mem_nonnegComplexProp_iff (K : HomotopyCategory.Bounded A) :
     nonnegComplexProp A K ↔ ∃ L : CochainComplex A ℤ,
       L.IsStrictlyGE 0 ∧ Nonempty (K.obj ≅ (_root_.HomotopyCategory.quotient A (.up ℤ)).obj L) := by
   rfl
+
 /-- `nonnegComplexProp A` is closed under homotopy isomorphisms in `Kᵇ(A)`. -/
 instance instIsClosedUnderIsomorphismsNonnegComplexProp :
     (nonnegComplexProp A).IsClosedUnderIsomorphisms where
   of_iso {K K'} e hK := by
     obtain ⟨L, hL, ⟨i⟩⟩ := hK; exact ⟨L, hL, ⟨(HomotopyCategory.Bounded.ι A).mapIso e.symm ≪≫ i⟩⟩
+
 /-- `nonnegComplexProp A` is closed under negative shifts `⟦-1⟧`. -/
 instance instIsStableUnderShiftNegOneNonnegComplexProp :
     (nonnegComplexProp A).IsStableUnderShiftBy (-1 : ℤ) where
@@ -843,6 +893,7 @@ instance instIsStableUnderShiftNegOneNonnegComplexProp :
     refine ⟨L⟦(-1 : ℤ)⟧, hL0, ⟨((HomotopyCategory.Bounded.ι A).commShiftIso (-1 : ℤ)).app K ≪≫
       (shiftFunctor (_root_.HomotopyCategory A (.up ℤ)) (-1 : ℤ)).mapIso e ≪≫
       eqToIso (_root_.HomotopyCategory.shift_quotient_obj L (-1 : ℤ))⟩⟩
+
 variable {A} in
 /-- Every bounded complex enters `nonnegComplexProp A` after sufficiently many negative shifts. -/
 theorem forall_exists_nonnegComplexProp_shift_neg (K : HomotopyCategory.Bounded A) :
@@ -869,6 +920,7 @@ instance instContainsZeroNonnegComplexProp : (nonnegComplexProp A).ContainsZero 
   exists_zero := ⟨0, isZero_zero _, ⟨0, inferInstance,
     ⟨IsZero.iso ((HomotopyCategory.Bounded.ι A).map_isZero (isZero_zero _))
       ((_root_.HomotopyCategory.quotient A (.up ℤ)).map_isZero (isZero_zero _))⟩⟩⟩
+
 /-- The stalk complex `V[0]` in degree `0` satisfies `nonnegComplexProp A`. -/
 lemma nonnegComplexProp_singleFunctor_zero (V : A) :
     nonnegComplexProp A ((HomotopyCategory.Bounded.singleFunctor A 0).obj V) :=
@@ -934,16 +986,19 @@ noncomputable def nonnegComplexRatEquivInt :
         (A := FGModuleCat.{0} ℚ))).trans
     (SplitK0.boundedHomotopyEquiv.{0} (FGModuleCat.{0} ℚ)).symm).trans
     (SplitK0.finrankEquiv.{0, 0} ℚ)
+
 @[simp] lemma nonnegComplexRatEquivInt_apply
     (x : SubcategoryK0.{0} (Triangulated.nonnegComplexProp (FGModuleCat.{0} ℚ))) :
     nonnegComplexRatEquivInt x = SplitK0.finrank ℚ
       ((SplitK0.boundedHomotopyEquiv.{0} (FGModuleCat.{0} ℚ)).symm (toTriangulatedK0.{0} _ x)) := by
   simp only [nonnegComplexRatEquivInt, AddEquiv.trans_apply, SplitK0.finrankEquiv_apply]; rfl
+
 /-- `SubcategoryK0` of nonnegative bounded complexes over `FGModuleCat.{0} ℚ` is nontrivial. -/
 instance instNontrivialSubcategoryK0NonnegComplexRat :
     Nontrivial
       (SubcategoryK0.{0} (Triangulated.nonnegComplexProp (FGModuleCat.{0} ℚ))) :=
   nonnegComplexRatEquivInt.toEquiv.nontrivial
+
 /-- The class of `ℚ[0]` in `SubcategoryK0` of nonnegative bounded complexes maps to `1` and is
 nonzero. -/
 theorem nonnegComplexRat_single_zero_ne_zero :
@@ -955,6 +1010,7 @@ theorem nonnegComplexRat_single_zero_ne_zero :
   intro Q0
   have h1 : nonnegComplexRatEquivInt (of.{0} Q0) = 1 := by simp [Q0, Module.finrank_self]
   refine ⟨h1, fun h0 => ?_⟩; rw [h0, map_zero] at h1; exact zero_ne_one h1
+
 /-- Explicit sign check for `equivTriangulatedK0OfShiftNeg_symm_of` on `ℚ[-1]` (outside
 `nonnegComplexProp`), landing at `-1 ∈ ℤ` after one negative shift. -/
 theorem nonnegComplexRatEquivInt_symm_single_neg_one :

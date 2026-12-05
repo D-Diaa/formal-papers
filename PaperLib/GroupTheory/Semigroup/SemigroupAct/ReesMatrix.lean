@@ -235,6 +235,7 @@ $g_U : U \to U'$, $g_V : V \to V'$ satisfying $f(p(v, u)) = q(g_V(v), g_U(u))$. 
     {p : V → U → S} {q : V' → U' → T} (f : S →ₙ* T) (gU : U → U') (gV : V → V')
     (hpq : ∀ v u, f (p v u) = q (gV v) (gU u)) (x : _root_.Semigroup.ReesMatrix S U V p) :
     map f gU gV hpq x = ⟨gU x.row, f x.val, gV x.col⟩ := rfl
+
 @[simp] theorem map_id {S U V : Type*} [Semigroup S] {p : V → U → S} :
     map (MulHom.id S) (id : U → U) (id : V → V) (fun _ _ ↦ rfl) =
       MulHom.id (_root_.Semigroup.ReesMatrix S U V p) := rfl
@@ -291,10 +292,12 @@ satisfying $f(p(v, u)) = q(e_V(v), e_U(u))$. -/
     {p : V → U → S} {q : V' → U' → T} (f : S ≃* T) (eU : U ≃ U') (eV : V ≃ V')
     (hpq : ∀ v u, f (p v u) = q (eV v) (eU u)) (x : _root_.Semigroup.ReesMatrix S U V p) :
     mulEquiv f eU eV hpq x = ⟨eU x.row, f x.val, eV x.col⟩ := rfl
+
 @[simp, grind =] theorem mulEquiv_symm_apply {S T U U' V V' : Type*} [Semigroup S] [Semigroup T]
     {p : V → U → S} {q : V' → U' → T} (f : S ≃* T) (eU : U ≃ U') (eV : V ≃ V')
     (hpq : ∀ v u, f (p v u) = q (eV v) (eU u)) (y : _root_.Semigroup.ReesMatrix T U' V' q) :
     (mulEquiv f eU eV hpq).symm y = ⟨eU.symm y.row, f.symm y.val, eV.symm y.col⟩ := rfl
+
 @[simp] theorem mulEquiv_refl {S U V : Type*} [Semigroup S] {p : V → U → S} :
     mulEquiv (_root_.MulEquiv.refl S) (_root_.Equiv.refl U) (_root_.Equiv.refl V)
       (fun _ _ ↦ rfl) = _root_.MulEquiv.refl (_root_.Semigroup.ReesMatrix S U V p) := rfl

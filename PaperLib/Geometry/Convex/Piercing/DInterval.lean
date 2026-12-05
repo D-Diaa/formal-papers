@@ -41,24 +41,31 @@ section SeparatedDIntervals
 its `j`-th fiber `Prod.mk j ⁻¹' S = { t : ℝ | (j, t) ∈ S }` is compact and convex in `ℝ`. -/
 def IsSeparatedDInterval (d : ℕ) (S : Set (Fin d × ℝ)) : Prop :=
   ∀ j : Fin d, IsCompact (Prod.mk j ⁻¹' S) ∧ Convex ℝ (Prod.mk j ⁻¹' S)
+
 theorem isSeparatedDInterval_def (d : ℕ) (S : Set (Fin d × ℝ)) : IsSeparatedDInterval d S =
     (∀ j : Fin d, IsCompact (Prod.mk j ⁻¹' S) ∧ Convex ℝ (Prod.mk j ⁻¹' S)) := by rfl
+
 @[grind =] theorem isSeparatedDInterval_iff {d : ℕ} {S : Set (Fin d × ℝ)} :
     IsSeparatedDInterval d S ↔
       ∀ j : Fin d, IsCompact (Prod.mk j ⁻¹' S) ∧ Convex ℝ (Prod.mk j ⁻¹' S) := by rfl
+
 @[simp] theorem isSeparatedDInterval_empty (d : ℕ) :
     IsSeparatedDInterval d (∅ : Set (Fin d × ℝ)) := fun _ ↦ ⟨isCompact_empty, convex_empty⟩
+
 /-- Every fiber `Prod.mk j ⁻¹' S` of a separated `d`-interval `S` is compact in `ℝ`. -/
 theorem IsSeparatedDInterval.isCompact_fiber {d : ℕ} {S : Set (Fin d × ℝ)}
     (hS : IsSeparatedDInterval d S) (j : Fin d) : IsCompact (Prod.mk j ⁻¹' S) := (hS j).1
+
 /-- Every fiber `Prod.mk j ⁻¹' S` of a separated `d`-interval `S` is convex in `ℝ`. -/
 theorem IsSeparatedDInterval.convex_fiber {d : ℕ} {S : Set (Fin d × ℝ)}
     (hS : IsSeparatedDInterval d S) (j : Fin d) : Convex ℝ (Prod.mk j ⁻¹' S) := (hS j).2
+
 /-- Every separated `d`-interval `S ⊆ Fin d × ℝ` is compact. -/
 theorem IsSeparatedDInterval.isCompact {d : ℕ} {S : Set (Fin d × ℝ)}
     (hS : IsSeparatedDInterval d S) : IsCompact S := by
   have hEq : S = ⋃ j : Fin d, Prod.mk j '' (Prod.mk j ⁻¹' S) := by ext ⟨j, t⟩; simp
   exact hEq ▸ isCompact_iUnion fun j ↦ (hS.isCompact_fiber j).image (Continuous.prodMk_right j)
+
 /-- Every nonempty fiber `Prod.mk j ⁻¹' S` of a separated `d`-interval `S` equals
 `Set.Icc (sInf (Prod.mk j ⁻¹' S)) (sSup (Prod.mk j ⁻¹' S))` with `sInf ≤ sSup`. -/
 theorem IsSeparatedDInterval.fiber_eq_Icc_of_nonempty {d : ℕ} {S : Set (Fin d × ℝ)}
@@ -69,6 +76,7 @@ theorem IsSeparatedDInterval.fiber_eq_Icc_of_nonempty {d : ℕ} {S : Set (Fin d 
   exact ⟨csInf_le hcomp.bddBelow (hcomp.sSup_mem hne), Set.Subset.antisymm
     (fun t ht ↦ ⟨csInf_le hcomp.bddBelow ht, le_csSup hcomp.bddAbove ht⟩)
     ((hS.convex_fiber j).ordConnected.out (hcomp.sInf_mem hne) (hcomp.sSup_mem hne))⟩
+
 /-- Fiber interval dichotomy: each fiber of a separated `d`-interval is empty or `Set.Icc a b`. -/
 theorem IsSeparatedDInterval.fiber_eq_empty_or_Icc {d : ℕ} {S : Set (Fin d × ℝ)}
     (hS : IsSeparatedDInterval d S) (j : Fin d) :
@@ -84,12 +92,16 @@ noncomputable def dIntervalScaleEquiv (d : ℕ) {α : ℝ} (hα : α ≠ 0) (β 
   left_inv q := by ext <;> [rfl; simp [hα]]
   right_inv q := by
     ext <;> [rfl; (dsimp only; rw [← mul_assoc, mul_inv_cancel₀ hα, one_mul, sub_add_cancel])]
+
 theorem dIntervalScaleEquiv_def (d : ℕ) {α : ℝ} (hα : α ≠ 0) (β : ℝ) :
     ⇑(dIntervalScaleEquiv d hα β) = fun q : Fin d × ℝ ↦ (q.1, α * q.2 + β) := by rfl
+
 @[simp, grind =] theorem dIntervalScaleEquiv_apply (d : ℕ) {α : ℝ} (hα : α ≠ 0) (β : ℝ)
     (q : Fin d × ℝ) : dIntervalScaleEquiv d hα β q = (q.1, α * q.2 + β) := by rfl
+
 @[simp, grind =] theorem dIntervalScaleEquiv_symm_apply (d : ℕ) {α : ℝ} (hα : α ≠ 0) (β : ℝ)
     (q : Fin d × ℝ) : (dIntervalScaleEquiv d hα β).symm q = (q.1, α⁻¹ * (q.2 - β)) := by rfl
+
 private lemma isSeparatedDInterval_image_dIntervalScaleEquiv {d : ℕ} {α : ℝ} (hα : α ≠ 0)
     (β : ℝ) {S : Set (Fin d × ℝ)} (hS : IsSeparatedDInterval d S) :
     IsSeparatedDInterval d (dIntervalScaleEquiv d hα β '' S) := fun j ↦ by
@@ -103,6 +115,7 @@ private lemma isSeparatedDInterval_image_dIntervalScaleEquiv {d : ℕ} {α : ℝ
   rintro _ ⟨t₁, ht₁, rfl⟩ _ ⟨t₂, ht₂, rfl⟩ a b ha hb hab
   refine ⟨a * t₁ + b * t₂, hS.convex_fiber j ht₁ ht₂ ha hb hab, ?_⟩
   simp only [smul_eq_mul]; linear_combination β * hab.symm
+
 /-- Fiberwise affine bijections `dIntervalScaleEquiv` preserve `IsSeparatedDInterval`. -/
 theorem isSeparatedDInterval_image_dIntervalScaleEquiv_iff (d : ℕ) {α : ℝ} (hα : α ≠ 0)
     (β : ℝ) {S : Set (Fin d × ℝ)} :
@@ -113,6 +126,7 @@ theorem isSeparatedDInterval_image_dIntervalScaleEquiv_iff (d : ℕ) {α : ℝ} 
     ext q <;> [rfl; (simp only [dIntervalScaleEquiv_apply, dIntervalScaleEquiv_symm_apply]; ring)]
   have h' := isSeparatedDInterval_image_dIntervalScaleEquiv (inv_ne_zero hα) (-α⁻¹ * β) h
   rwa [← hsymm, (dIntervalScaleEquiv d hα β).symm_image_image S] at h'
+
 /-- Pushing a family of separated `d`-intervals along `dIntervalScaleEquiv` preserves
 `IsSeparatedDInterval`. -/
 theorem isSeparatedDInterval_of_mem_mapFamily_dIntervalScaleEquiv {d : ℕ} {α : ℝ} (hα : α ≠ 0)
@@ -121,6 +135,7 @@ theorem isSeparatedDInterval_of_mem_mapFamily_dIntervalScaleEquiv {d : ℕ} {α 
     IsSeparatedDInterval d T :=
   let ⟨S, hS, hEq⟩ := mem_mapFamily_iff.mp hT
   hEq ▸ (isSeparatedDInterval_image_dIntervalScaleEquiv_iff d hα β).mpr (hdint S hS)
+
 /-- Uniform rescaling of any finite family `ℱ` of separated `d`-intervals into
 `Set.univ ×ˢ Set.Ioo (0 : ℝ) 1` via a positive fiberwise affine bijection (`0 < α`). -/
 theorem exists_dIntervalScaleEquiv_mapFamily_subset_Ioo {d : ℕ}
@@ -223,6 +238,7 @@ theorem piercingNumber_le_matchingNumber_of_isSeparatedDInterval_one
       · exact ⟨(0, b₀), hbS, Finset.mem_coe.mpr (Finset.mem_insert_self _ _)⟩
       · obtain ⟨q, hqS, hqC₁⟩ := hC₁_hit S (Finset.mem_filter.mpr ⟨hS, hbS⟩)
         exact ⟨q, hqS, Finset.mem_coe.mpr (Finset.mem_insert_of_mem (Finset.mem_coe.mp hqC₁))⟩
+
 /-- Exact Gallai min-max equality for nonempty separated `1`-intervals:
 `piercingNumber ℱ = matchingNumber ℱ`. -/
 theorem piercingNumber_eq_matchingNumber_of_isSeparatedDInterval_one
@@ -230,6 +246,7 @@ theorem piercingNumber_eq_matchingNumber_of_isSeparatedDInterval_one
     (hne : ∀ S ∈ ℱ, S.Nonempty) : piercingNumber ℱ = (matchingNumber ℱ : ℕ∞) :=
   le_antisymm (piercingNumber_le_matchingNumber_of_isSeparatedDInterval_one hdint hne)
     (coe_matchingNumber_le_piercingNumber ℱ)
+
 /-- Every finite family `ℱ` of nonempty separated `1`-intervals satisfying the `(p + 1, 2)`
 property has `piercingNumber ℱ ≤ p`. -/
 theorem piercingNumber_le_of_isSeparatedDInterval_one {p : ℕ}
@@ -237,6 +254,7 @@ theorem piercingNumber_le_of_isSeparatedDInterval_one {p : ℕ}
     (hne : ∀ S ∈ ℱ, S.Nonempty) (hpq : HasPQProperty (p + 1) 2 ℱ) : piercingNumber ℱ ≤ (p : ℕ∞) :=
   (piercingNumber_le_matchingNumber_of_isSeparatedDInterval_one hdint hne).trans
     (Nat.cast_le.mpr (hasPQProperty_succ_two_iff_matchingNumber_le.mp hpq))
+
 /-- Natural-valued `(p + 1, 2)` piercing bound for nonempty separated `1`-intervals. -/
 theorem natPiercingNumber_le_of_isSeparatedDInterval_one {p : ℕ}
     {ℱ : Finset (Set (Fin 1 × ℝ))} (hdint : ∀ S ∈ ℱ, IsSeparatedDInterval 1 S)
@@ -249,20 +267,28 @@ end OneIntervalPiercing
 section TardosKaiserTransversal
 private def dSimplexProd (d m : ℕ) : Set (Fin d → Fin (m + 1) → ℝ) :=
   Set.pi Set.univ fun _ : Fin d ↦ kkmSimplex (Fin (m + 1))
+
 private lemma dSimplexProd_nonempty (d m : ℕ) : (dSimplexProd d m).Nonempty :=
   let ⟨w, hw⟩ := kkmSimplex_nonempty (Fin (m + 1)); ⟨fun _ ↦ w, fun _ _ ↦ hw⟩
+
 private lemma isCompact_dSimplexProd (d m : ℕ) : IsCompact (dSimplexProd d m) :=
   isCompact_univ_pi fun _ ↦ isCompact_kkmSimplex (Fin (m + 1))
+
 private lemma convex_dSimplexProd (d m : ℕ) : Convex ℝ (dSimplexProd d m) :=
   convex_pi fun _ _ ↦ convex_kkmSimplex (Fin (m + 1))
+
 private def lowerSum {d m : ℕ} (x : Fin d → Fin (m + 1) → ℝ) (j : Fin d) (r : Fin (m + 1)) : ℝ :=
   ∑ s : Fin (m + 1), if s.1 < r.1 then x j s else 0
+
 private def upperSum {d m : ℕ} (x : Fin d → Fin (m + 1) → ℝ) (j : Fin d) (r : Fin (m + 1)) : ℝ :=
   ∑ s : Fin (m + 1), if s.1 ≤ r.1 then x j s else 0
+
 private def cutPt {d m : ℕ} (x : Fin d → Fin (m + 1) → ℝ) (j : Fin d) (k : Fin m) : ℝ :=
   upperSum x j k.castSucc
+
 private def slotIoo {d m : ℕ} (x : Fin d → Fin (m + 1) → ℝ) (j : Fin d) (r : Fin (m + 1)) :
     Set ℝ := Set.Ioo (lowerSum x j r) (upperSum x j r)
+
 private lemma upperSum_sub_lowerSum {d m : ℕ} (x : Fin d → Fin (m + 1) → ℝ) (j : Fin d)
     (r : Fin (m + 1)) : upperSum x j r - lowerSum x j r = x j r := by
   dsimp only [upperSum, lowerSum]; rw [← Finset.sum_sub_distrib]
@@ -274,16 +300,19 @@ private lemma upperSum_sub_lowerSum {d m : ℕ} (x : Fin d → Fin (m + 1) → �
     · cases Fin.ext heq; simp
     · simp [Fin.ne_of_val_ne hgt.ne', not_lt_of_gt hgt, not_le_of_gt hgt]
   rw [Finset.sum_congr rfl fun s _ ↦ hterm s]; simp
+
 private lemma slotIoo_eq_empty_of_eq_zero {d m : ℕ} {x : Fin d → Fin (m + 1) → ℝ}
     {j : Fin d} {r : Fin (m + 1)} (hx0 : x j r = 0) : slotIoo x j r = ∅ := by
   have hEq : upperSum x j r = lowerSum x j r := by linarith [upperSum_sub_lowerSum x j r]
   simp [slotIoo, hEq]
+
 private lemma upperSum_le_lowerSum_of_lt {d m : ℕ} {x : Fin d → Fin (m + 1) → ℝ}
     (hx : x ∈ dSimplexProd d m) (j : Fin d) {r₁ r₂ : Fin (m + 1)} (hlt : r₁ < r₂) :
     upperSum x j r₁ ≤ lowerSum x j r₂ := by
   have hx_nn := (mem_kkmSimplex_iff.mp (hx j trivial)).1
   refine Finset.sum_le_sum fun s _ ↦ ?_; split_ifs with hle hlt'
   exacts [le_rfl, (hlt' (lt_of_le_of_lt hle hlt)).elim, hx_nn s, le_rfl]
+
 private lemma disjoint_slotIoo {d m : ℕ} {x : Fin d → Fin (m + 1) → ℝ}
     (hx : x ∈ dSimplexProd d m) (j : Fin d) {r₁ r₂ : Fin (m + 1)} (hne : r₁ ≠ r₂) :
     Disjoint (slotIoo x j r₁) (slotIoo x j r₂) :=
@@ -292,6 +321,7 @@ private lemma disjoint_slotIoo {d m : ℕ} {x : Fin d → Fin (m + 1) → ℝ}
       not_lt_of_ge (upperSum_le_lowerSum_of_lt hx j h) (h₂.1.trans h₁.2))
     (fun h ↦ Set.disjoint_left.mpr fun _ h₁ h₂ ↦
       not_lt_of_ge (upperSum_le_lowerSum_of_lt hx j h) (h₁.1.trans h₂.2))
+
 private lemma exists_slotIoo_subset_of_disjoint_cutPt {d m : ℕ}
     {x : Fin d → Fin (m + 1) → ℝ} (hx : x ∈ dSimplexProd d m) (j : Fin d)
     {a b : ℝ} (ha : 0 < a) (hb : b < 1) (havoid : ∀ k : Fin m, cutPt x j k ∉ Set.Icc a b) :
@@ -320,11 +350,13 @@ private lemma exists_slotIoo_subset_of_disjoint_cutPt {d m : ℕ}
             split_ifs with hs <;> [rfl; exact (hs (Nat.lt_succ_iff.mp s.2)).elim], hsum1]
       rwa [hr_last, hup_last]
   exact ⟨r, fun _ ht ↦ ⟨lt_of_lt_of_le hr_low ht.1, lt_of_le_of_lt ht.2 hr_up⟩⟩
+
 private noncomputable def rawSlotWeight {d m : ℕ} {ℱ : Finset (Set (Fin d × ℝ))}
     (idx : ℱ × (Fin d → Fin (m + 1))) : (Fin d → Fin (m + 1) → ℝ) → ℝ := fun x ↦
   ∏ j : Fin d, @ite ℝ (Prod.mk j ⁻¹' idx.1.1).Nonempty (Classical.propDecidable _)
     (max 0 (min (sInf (Prod.mk j ⁻¹' idx.1.1) - lowerSum x j (idx.2 j))
                 (upperSum x j (idx.2 j) - sSup (Prod.mk j ⁻¹' idx.1.1)))) 1
+
 private lemma continuous_rawSlotWeight {d m : ℕ} {ℱ : Finset (Set (Fin d × ℝ))}
     (idx : ℱ × (Fin d → Fin (m + 1))) : Continuous (rawSlotWeight idx) :=
   continuous_finsetProd _ fun j _ ↦ by
@@ -336,10 +368,12 @@ private lemma continuous_rawSlotWeight {d m : ℕ} {ℱ : Finset (Set (Fin d × 
       exact continuous_const.max
         ((continuous_const.sub (hc _)).min ((hc _).sub continuous_const))
     · exact continuous_const
+
 private lemma rawSlotWeight_nonneg {d m : ℕ} {ℱ : Finset (Set (Fin d × ℝ))}
     (idx : ℱ × (Fin d → Fin (m + 1))) (x : Fin d → Fin (m + 1) → ℝ) :
     0 ≤ rawSlotWeight idx x :=
   Finset.prod_nonneg fun _ _ ↦ by split_ifs; exacts [le_max_left _ _, zero_le_one]
+
 private lemma rawSlotWeight_pos_iff {d m : ℕ} {ℱ : Finset (Set (Fin d × ℝ))}
     (hdint : ∀ S ∈ ℱ, IsSeparatedDInterval d S)
     (idx : ℱ × (Fin d → Fin (m + 1))) (x : Fin d → Fin (m + 1) → ℝ) :
@@ -364,6 +398,7 @@ private lemma rawSlotWeight_pos_iff {d m : ℕ} {ℱ : Finset (Set (Fin d × ℝ
     exact ⟨fun ⟨hlow, hup⟩ _ ht ↦ ⟨lt_of_lt_of_le hlow ht.1, lt_of_le_of_lt ht.2 hup⟩,
       fun hsub ↦ ⟨(hsub ⟨le_rfl, hle⟩).1, (hsub ⟨hle, le_rfl⟩).2⟩⟩
   · simp [hne]
+
 private lemma exists_equalized_slot_point {d m : ℕ}
     {W : (Fin d → Fin (m + 1) → ℝ) → Fin d → Fin (m + 1) → ℝ}
     (hcont : ∀ j r, ContinuousOn (fun x ↦ W x j r) (dSimplexProd d m))
@@ -424,6 +459,7 @@ private lemma exists_equalized_slot_point {d m : ℕ}
   rw [sub_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg
     fun s _ ↦ sub_nonneg.mpr (hall_le s)).mp hsum_rev r (Finset.mem_univ r))]
   exact div_le_div_of_nonneg_right (hsum xStar hxStar j) hm1_pos.le
+
 private lemma exists_pos_rawSlotWeight_of_not_pierced {d m : ℕ}
     {ℱ : Finset (Set (Fin d × ℝ))} (hdint : ∀ S ∈ ℱ, IsSeparatedDInterval d S)
     (hsub : ∀ S ∈ ℱ, S ⊆ Set.univ ×ˢ Set.Ioo (0 : ℝ) 1)
@@ -620,6 +656,7 @@ theorem piercingNumber_le_of_isSeparatedDInterval {d p : ℕ} (hd : 2 ≤ d)
     exists_isSeparatedDInterval_subset_Ioo hdint
   exact hτ_eq ▸ piercingNumber_le_of_subset_Ioo hd hdint' (hne_iff.mpr hne) hsub'
     ((hpq_iff (p + 1) 2).mpr hpq)
+
 /-- Natural-valued Tardos–Kaiser transversal bound for nonempty separated `d`-intervals
 (`2 ≤ d`). -/
 theorem natPiercingNumber_le_of_isSeparatedDInterval {d p : ℕ} (hd : 2 ≤ d)
@@ -643,32 +680,42 @@ theorem piercingNumber_singleton_empty_dInterval (d : ℕ) {p : ℕ} (hp : 1 ≤
       piercingNumber ({∅} : Finset (Set (Fin d × ℝ))) = ⊤ :=
   ⟨isSeparatedDInterval_empty d, hasPQProperty_of_card_lt (by rw [Finset.card_singleton]; omega),
     piercingNumber_eq_top_iff.mpr (Finset.mem_singleton_self ∅)⟩
+
 /-- First witness separated `2`-interval `({0} ×ˢ [0, 1]) ∪ ({1} ×ˢ [0, 1])`. -/
 def twoIntervalWitnessOne : Set (Fin 2 × ℝ) :=
   ({(0 : Fin 2)} ×ˢ Set.Icc (0 : ℝ) 1) ∪ ({(1 : Fin 2)} ×ˢ Set.Icc (0 : ℝ) 1)
+
 theorem twoIntervalWitnessOne_def : twoIntervalWitnessOne =
     ({(0 : Fin 2)} ×ˢ Set.Icc (0 : ℝ) 1) ∪ ({(1 : Fin 2)} ×ˢ Set.Icc (0 : ℝ) 1) := by rfl
+
 /-- Second witness separated `2`-interval `({0} ×ˢ [0, 1]) ∪ ({1} ×ˢ [2, 3])`. -/
 def twoIntervalWitnessTwo : Set (Fin 2 × ℝ) :=
   ({(0 : Fin 2)} ×ˢ Set.Icc (0 : ℝ) 1) ∪ ({(1 : Fin 2)} ×ˢ Set.Icc (2 : ℝ) 3)
+
 theorem twoIntervalWitnessTwo_def : twoIntervalWitnessTwo =
     ({(0 : Fin 2)} ×ˢ Set.Icc (0 : ℝ) 1) ∪ ({(1 : Fin 2)} ×ˢ Set.Icc (2 : ℝ) 3) := by rfl
+
 /-- Third witness separated `2`-interval `({0} ×ˢ [2, 3]) ∪ ({1} ×ˢ [0, 3])`. -/
 def twoIntervalWitnessThree : Set (Fin 2 × ℝ) :=
   ({(0 : Fin 2)} ×ˢ Set.Icc (2 : ℝ) 3) ∪ ({(1 : Fin 2)} ×ˢ Set.Icc (0 : ℝ) 3)
+
 theorem twoIntervalWitnessThree_def : twoIntervalWitnessThree =
     ({(0 : Fin 2)} ×ˢ Set.Icc (2 : ℝ) 3) ∪ ({(1 : Fin 2)} ×ˢ Set.Icc (0 : ℝ) 3) := by rfl
+
 /-- Three-member separated `2`-interval family `{S₁, S₂, S₃}` witnessing sharpness of the
 Tardos–Kaiser bound `(2^2 - 2) * 1 = 2` at `d = 2, p = 1`. -/
 noncomputable def twoIntervalWitnessFamily : Finset (Set (Fin 2 × ℝ)) := by
   classical exact {twoIntervalWitnessOne, twoIntervalWitnessTwo, twoIntervalWitnessThree}
+
 theorem twoIntervalWitnessFamily_def [DecidableEq (Set (Fin 2 × ℝ))] : twoIntervalWitnessFamily =
     {twoIntervalWitnessOne, twoIntervalWitnessTwo, twoIntervalWitnessThree} := by
   classical ext S; simp [twoIntervalWitnessFamily]
+
 @[simp, grind =] theorem mem_twoIntervalWitnessFamily_iff {S : Set (Fin 2 × ℝ)} :
     S ∈ twoIntervalWitnessFamily ↔
       S = twoIntervalWitnessOne ∨ S = twoIntervalWitnessTwo ∨ S = twoIntervalWitnessThree := by
   classical simp [twoIntervalWitnessFamily]
+
 private lemma isSeparatedDInterval_union_two (I₀ I₁ : Set ℝ)
     (h₀ : IsCompact I₀ ∧ Convex ℝ I₀) (h₁ : IsCompact I₁ ∧ Convex ℝ I₁) :
     IsSeparatedDInterval 2 (({(0 : Fin 2)} ×ˢ I₀) ∪ ({(1 : Fin 2)} ×ˢ I₁)) := fun j ↦ by

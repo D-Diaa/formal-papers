@@ -838,8 +838,8 @@ theorem coe_truncProj_mem_basisSubspace (m : ℕ) (f : H) :
   rw [hek, smul_smul]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨k.1, hk⟩, rfl⟩)
 
-/-- Pointwise kernel identity: for every $x \in D$, the Mercer diagonal series
-$\sum_{k=0}^\infty (\sigma_k \|b_k(x)\|)^2$ converges to `‖RKHS.kerFun H x 1‖ ^ 2`. -/
+/-- Pointwise summability of the Mercer diagonal series: for every `x : D`,
+the series `∑ k, (M.singularVal k * ‖M.basisFun k x‖) ^ 2` is summable. -/
 theorem summable_pointwise_mul_sq (x : D) :
     Summable fun k : ℕ ↦ (M.singularVal k * ‖M.basisFun k x‖) ^ 2 := by
   have hker := lp.hasSum_norm (by norm_num : 0 < (2 : ℝ≥0∞).toReal)

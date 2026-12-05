@@ -83,20 +83,25 @@ variable {L : Language.{u, v}} {M : Type*} {ι : Type*} {N : ι → Type*}
 if every coordinate composite `(Hom.proj L N i).comp e.toHom : M →[L] N i` is surjective. -/
 def IsSubdirect (e : M ↪[L] ∀ i, N i) : Prop :=
   ∀ i : ι, Function.Surjective ((Hom.proj L N i).comp e.toHom)
+
 /-- Definitional equality for `Embedding.IsSubdirect`. -/
 theorem isSubdirect_def (e : M ↪[L] ∀ i, N i) :
     e.IsSubdirect = ∀ i : ι, Function.Surjective ((Hom.proj L N i).comp e.toHom) := rfl
+
 /-- An `L`-embedding `e` into a product is subdirect iff every coordinate projection is
 surjective. -/
 @[grind =] theorem isSubdirect_iff {e : M ↪[L] ∀ i, N i} :
     e.IsSubdirect ↔ ∀ i : ι, Function.Surjective ((Hom.proj L N i).comp e.toHom) := Iff.rfl
+
 /-- An `L`-embedding `e` into a product is subdirect iff every coordinate evaluation
 `fun m ↦ e m i` is surjective. -/
 theorem isSubdirect_iff_surjective_eval {e : M ↪[L] ∀ i, N i} :
     e.IsSubdirect ↔ ∀ i : ι, Function.Surjective fun m ↦ e m i := Iff.rfl
+
 /-- Coordinate projection `(Hom.proj L N i).comp e.toHom` of a subdirect embedding is surjective. -/
 theorem IsSubdirect.surjective_proj {e : M ↪[L] ∀ i, N i} (he : e.IsSubdirect) (i : ι) :
     Function.Surjective ((Hom.proj L N i).comp e.toHom) := he i
+
 /-- Coordinate evaluation `fun m ↦ e m i` of a subdirect embedding is surjective. -/
 theorem IsSubdirect.surjective_eval {e : M ↪[L] ∀ i, N i} (he : e.IsSubdirect) (i : ι) :
     Function.Surjective fun m ↦ e m i := he i
@@ -114,17 +119,21 @@ section SimpleAndIrreducible
 in `L.Congruence M` equals `⊥` or `⊤`. -/
 def IsSimpleStructure (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   Nontrivial M ∧ ∀ c : L.Congruence M, c = ⊥ ∨ c = ⊤
+
 /-- Definitional equality for `IsSimpleStructure`. -/
 theorem isSimpleStructure_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsSimpleStructure L M = (Nontrivial M ∧ ∀ c : L.Congruence M, c = ⊥ ∨ c = ⊤) := rfl
+
 /-- An `L`-structure `M` is simple iff `M` is nontrivial and its only congruences are `⊥` and
 `⊤`. -/
 @[grind =] theorem isSimpleStructure_iff {L : Language.{u, v}} {M : Type w}
     [L.Structure M] :
     IsSimpleStructure L M ↔ Nontrivial M ∧ ∀ c : L.Congruence M, c = ⊥ ∨ c = ⊤ := Iff.rfl
+
 /-- Every simple `L`-structure has a nontrivial carrier. -/
 theorem IsSimpleStructure.nontrivial {L : Language.{u, v}} {M : Type w} [L.Structure M]
     (h : IsSimpleStructure L M) : Nontrivial M := h.1
+
 /-- Every congruence on a simple `L`-structure is either `⊥` or `⊤`. -/
 theorem IsSimpleStructure.eq_bot_or_eq_top {L : Language.{u, v}} {M : Type w} [L.Structure M]
     (h : IsSimpleStructure L M) (c : L.Congruence M) : c = ⊥ ∨ c = ⊤ := h.2 c
@@ -136,27 +145,35 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 nonzero congruence `c ≠ ⊥` on `M`. -/
 def IsMonolith (μ : L.Congruence M) : Prop :=
   μ ≠ ⊥ ∧ ∀ c : L.Congruence M, c ≠ ⊥ → μ ≤ c
+
 /-- Definitional equality for `Congruence.IsMonolith`. -/
 theorem isMonolith_def (μ : L.Congruence M) :
     μ.IsMonolith = (μ ≠ ⊥ ∧ ∀ c : L.Congruence M, c ≠ ⊥ → μ ≤ c) := rfl
+
 /-- A congruence `μ` is a monolith iff `μ ≠ ⊥` and `μ ≤ c` for every nonzero congruence `c`. -/
 @[grind =] theorem isMonolith_iff {μ : L.Congruence M} :
     μ.IsMonolith ↔ μ ≠ ⊥ ∧ ∀ c : L.Congruence M, c ≠ ⊥ → μ ≤ c := Iff.rfl
+
 /-- A monolith congruence is distinct from `⊥`. -/
 theorem IsMonolith.ne_bot {μ : L.Congruence M} (hμ : μ.IsMonolith) : μ ≠ ⊥ := hμ.1
+
 /-- A monolith congruence is strictly larger than `⊥`. -/
 theorem IsMonolith.bot_lt {μ : L.Congruence M} (hμ : μ.IsMonolith) : ⊥ < μ :=
   bot_lt_iff_ne_bot.mpr hμ.1
+
 /-- A monolith congruence is contained in every nonzero congruence on `M`. -/
 theorem IsMonolith.le_of_ne_bot {μ c : L.Congruence M} (hμ : μ.IsMonolith) (hc : c ≠ ⊥) :
     μ ≤ c := hμ.2 c hc
+
 /-- A monolith congruence on `M` is unique whenever it exists. -/
 theorem IsMonolith.unique {μ₁ μ₂ : L.Congruence M} (h₁ : μ₁.IsMonolith) (h₂ : μ₂.IsMonolith) :
     μ₁ = μ₂ := le_antisymm (h₁.le_of_ne_bot h₂.ne_bot) (h₂.le_of_ne_bot h₁.ne_bot)
+
 /-- Every monolith congruence equals the infimum of all nonzero congruences on `M`. -/
 theorem IsMonolith.eq_sInf {μ : L.Congruence M} (hμ : μ.IsMonolith) :
     μ = sInf {c : L.Congruence M | c ≠ ⊥} :=
   le_antisymm (le_sInf fun _ hc ↦ hμ.le_of_ne_bot hc) (sInf_le hμ.ne_bot)
+
 /-- Any `L`-structure possessing a monolith congruence is nontrivial. -/
 theorem IsMonolith.nontrivial {μ : L.Congruence M} (hμ : μ.IsMonolith) : Nontrivial M := by
   by_contra h
@@ -167,14 +184,17 @@ end Congruence
 is completely meet-irreducible in `L.Congruence M`. -/
 def IsSubdirectlyIrreducible (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   IsCompletelyMeetIrred (⊥ : L.Congruence M)
+
 /-- Definitional equality for `IsSubdirectlyIrreducible`. -/
 theorem isSubdirectlyIrreducible_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsSubdirectlyIrreducible L M = IsCompletelyMeetIrred (⊥ : L.Congruence M) := rfl
+
 /-- An `L`-structure `M` is subdirectly irreducible iff `⊥ : L.Congruence M` is completely
 meet-irreducible. -/
 @[simp, grind =] theorem isSubdirectlyIrreducible_iff {L : Language.{u, v}} {M : Type w}
     [L.Structure M] :
     IsSubdirectlyIrreducible L M ↔ IsCompletelyMeetIrred (⊥ : L.Congruence M) := Iff.rfl
+
 /-- Every subdirectly irreducible `L`-structure has a nontrivial carrier. -/
 theorem IsSubdirectlyIrreducible.nontrivial {L : Language.{u, v}} {M : Type w} [L.Structure M]
     (h : IsSubdirectlyIrreducible L M) : Nontrivial M :=
@@ -204,21 +224,27 @@ def congruenceOrderIso (e : M ≃[L] N) : L.Congruence M ≃o L.Congruence N whe
       have h₂ : c₂ (e.symm (e x)) (e.symm (e y)) := h h₁
       rwa [e.symm_apply_apply, e.symm_apply_apply] at h₂,
      fun h ↦ Congruence.comap_mono e.symm.toHom h⟩
+
 /-- Definitional equality for `Equiv.congruenceOrderIso`. -/
 theorem congruenceOrderIso_def (e : M ≃[L] N) (c : L.Congruence M) :
     e.congruenceOrderIso c = c.comap e.symm.toHom := rfl
+
 /-- Relation characterization of `e.congruenceOrderIso c` via pullback along `e.symm`. -/
 @[simp, grind =] theorem congruenceOrderIso_apply_rel (e : M ≃[L] N) (c : L.Congruence M)
     (x y : N) : e.congruenceOrderIso c x y ↔ c (e.symm x) (e.symm y) := Iff.rfl
+
 /-- Relation characterization of `e.congruenceOrderIso.symm d` via pullback along `e`. -/
 @[simp, grind =] theorem congruenceOrderIso_symm_apply_rel (e : M ≃[L] N) (d : L.Congruence N)
     (x y : M) : e.congruenceOrderIso.symm d x y ↔ d (e x) (e y) := Iff.rfl
+
 /-- The congruence lattice isomorphism induced by `Equiv.refl L M` is `OrderIso.refl`. -/
 @[simp] theorem congruenceOrderIso_refl :
     (Equiv.refl L M).congruenceOrderIso = OrderIso.refl (L.Congruence M) := by ext c x y; rfl
+
 /-- The congruence lattice isomorphism of `e.symm` equals `e.congruenceOrderIso.symm`. -/
 @[simp] theorem congruenceOrderIso_symm (e : M ≃[L] N) :
     e.symm.congruenceOrderIso = e.congruenceOrderIso.symm := by ext d x y; rfl
+
 /-- Functoriality of `congruenceOrderIso` with respect to composition of `L`-isomorphisms. -/
 theorem congruenceOrderIso_comp {P : Type*} [L.Structure P] (g : N ≃[L] P) (f : M ≃[L] N) :
     (g.comp f).congruenceOrderIso = f.congruenceOrderIso.trans g.congruenceOrderIso := by
@@ -262,15 +288,19 @@ noncomputable def ofBijective [L.IsAlgebraic] (f : M →[L] N) (hf : Function.Bi
   toEquiv := _root_.Equiv.ofBijective f hf
   map_fun' := f.map_fun'
   map_rel' {_} r := isEmptyElim r
+
 /-- Definitional equality for the underlying equivalence of `Equiv.ofBijective`. -/
 theorem ofBijective_def [L.IsAlgebraic] (f : M →[L] N) (hf : Function.Bijective f) :
     (ofBijective f hf).toEquiv = _root_.Equiv.ofBijective f hf := rfl
+
 /-- Applying `Equiv.ofBijective f hf` evaluates to `f`. -/
 @[simp, grind =] theorem ofBijective_apply [L.IsAlgebraic] (f : M →[L] N)
     (hf : Function.Bijective f) (x : M) : ofBijective f hf x = f x := rfl
+
 /-- The underlying `L`-homomorphism of `Equiv.ofBijective f hf` is `f`. -/
 @[simp] theorem ofBijective_toHom [L.IsAlgebraic] (f : M →[L] N) (hf : Function.Bijective f) :
     (ofBijective f hf).toHom = f := by ext; rfl
+
 /-- Left-inverse cancellation of `(Equiv.ofBijective f hf).symm` after `f`. -/
 @[simp] theorem ofBijective_symm_apply_apply [L.IsAlgebraic] (f : M →[L] N)
     (hf : Function.Bijective f) (x : M) : (ofBijective f hf).symm (f x) = x :=
@@ -289,18 +319,21 @@ of the coordinate kernels `⨅ i, Congruence.ker (f i)`. -/
     [∀ i, L.Structure (N i)] (f : ∀ i, M →[L] N i) :
     Congruence.ker (Hom.pi f) = ⨅ i, Congruence.ker (f i) := by
   ext x y; simp only [Congruence.ker_rel, Hom.pi_apply, funext_iff, Congruence.iInf_rel]
+
 /-- Kernel congruence of a binary product pairing `g.prod h : M →[L] N₁ × N₂` equals the meet of
 `Congruence.ker g` and `Congruence.ker h`. -/
 @[simp] theorem Congruence.ker_prod {M N₁ N₂ : Type*} [L.Structure M] [L.Structure N₁]
     [L.Structure N₂] (g : M →[L] N₁) (h : M →[L] N₂) :
     Congruence.ker (g.prod h) = Congruence.ker g ⊓ Congruence.ker h := by
   ext x y; simp only [Congruence.ker_rel, Hom.prod_apply, Prod.mk.injEq, Congruence.inf_rel]
+
 /-- An indexed product cone `Hom.pi f : M →[L] ∀ i, N i` is injective if and only if
 `⨅ i, Congruence.ker (f i) = ⊥`. -/
 theorem Hom.injective_pi_iff {ι : Type*} {M : Type*} {N : ι → Type*} [L.Structure M]
     [∀ i, L.Structure (N i)] (f : ∀ i, M →[L] N i) :
     Function.Injective (Hom.pi f) ↔ (⨅ i, Congruence.ker (f i)) = ⊥ := by
   rw [← Congruence.ker_eq_bot_iff, Congruence.ker_pi]
+
 /-- A binary product pairing `g.prod h : M →[L] N₁ × N₂` is injective if and only if
 `Congruence.ker g ⊓ Congruence.ker h = ⊥`. -/
 theorem Hom.injective_prod_iff {M N₁ N₂ : Type*} [L.Structure M] [L.Structure N₁] [L.Structure N₂]
@@ -316,22 +349,26 @@ def subdirectEmbeddingOfiInfEqBot [L.IsAlgebraic] {ι : Type*} {M : Type*} [L.St
     {c : ι → L.Congruence M} (hc : (⨅ i, c i) = ⊥) : M ↪[L] ∀ i, (c i).Quotient :=
   Embedding.ofInjective ((Hom.injective_pi_iff fun i ↦ (c i).quotMk).mpr
     (by simpa only [ker_quotMk] using hc))
+
 /-- Definitional equality for `Congruence.subdirectEmbeddingOfiInfEqBot`. -/
 theorem subdirectEmbeddingOfiInfEqBot_def [L.IsAlgebraic] {ι : Type*} {M : Type*} [L.Structure M]
     {c : ι → L.Congruence M} (hc : (⨅ i, c i) = ⊥) :
     subdirectEmbeddingOfiInfEqBot hc =
       Embedding.ofInjective ((Hom.injective_pi_iff fun i ↦ (c i).quotMk).mpr
         (by simpa only [ker_quotMk] using hc)) := rfl
+
 /-- Coordinate `i` of `subdirectEmbeddingOfiInfEqBot hc m` is `(c i).quotMk m`. -/
 @[simp, grind =] theorem subdirectEmbeddingOfiInfEqBot_apply [L.IsAlgebraic] {ι : Type*}
     {M : Type*} [L.Structure M] {c : ι → L.Congruence M} (hc : (⨅ i, c i) = ⊥) (m : M) (i : ι) :
     subdirectEmbeddingOfiInfEqBot hc m i = (c i).quotMk m := rfl
+
 /-- The underlying `L`-homomorphism of `subdirectEmbeddingOfiInfEqBot hc` is
 `Hom.pi fun i ↦ (c i).quotMk`. -/
 @[simp] theorem subdirectEmbeddingOfiInfEqBot_toHom [L.IsAlgebraic] {ι : Type*} {M : Type*}
     [L.Structure M] {c : ι → L.Congruence M} (hc : (⨅ i, c i) = ⊥) :
     (subdirectEmbeddingOfiInfEqBot hc).toHom = Hom.pi fun i ↦ (c i).quotMk :=
   Embedding.ofInjective_toHom _
+
 /-- The canonical embedding `subdirectEmbeddingOfiInfEqBot hc` into `∀ i, (c i).Quotient` is a
 subdirect embedding. -/
 theorem isSubdirect_subdirectEmbeddingOfiInfEqBot [L.IsAlgebraic] {ι : Type*} {M : Type*}
@@ -420,6 +457,7 @@ theorem IsSimpleStructure.top_isMonolith {M : Type w} [L.Structure M]
   rcases h.eq_bot_or_eq_top c with rfl | rfl
   · exact absurd rfl hc
   · exact le_rfl
+
 /-- Over any first-order language `L`, every simple `L`-structure is subdirectly irreducible. -/
 theorem IsSimpleStructure.isSubdirectlyIrreducible {M : Type w} [L.Structure M]
     (h : IsSimpleStructure L M) : IsSubdirectlyIrreducible L M :=
@@ -509,6 +547,7 @@ theorem maximal_not_rel_of_maximal_ge_not_rel {c₀ c : L.Congruence M} {x y : M
     (hc : Maximal (fun d : L.Congruence M ↦ c₀ ≤ d ∧ ¬ d x y) c) :
     Maximal (fun d : L.Congruence M ↦ ¬ d x y) c :=
   ⟨hc.prop.2, fun _ hd hcd ↦ hc.le_of_ge ⟨hc.prop.1.trans hcd, hd⟩ hcd⟩
+
 /-- For any distinct elements `x ≠ y` in `M`, there exists a congruence `c : L.Congruence M`
 maximal among congruences excluding `(x, y)`. -/
 theorem exists_maximal_not_rel {x y : M} (hxy : x ≠ y) :
@@ -516,10 +555,12 @@ theorem exists_maximal_not_rel {x y : M} (hxy : x ≠ y) :
   have hbot : ¬ (⊥ : L.Congruence M) x y := by simpa only [bot_rel] using hxy
   obtain ⟨c, hc⟩ := exists_maximal_ge_not_rel hbot
   exact ⟨c, maximal_not_rel_of_maximal_ge_not_rel hc⟩
+
 /-- Joining `principal x y` strictly enlarges any congruence `c` with `¬ c x y`. -/
 theorem lt_sup_principal_of_not_rel {c : L.Congruence M} {x y : M} (hxy : ¬ c x y) :
     c < c ⊔ principal x y :=
   lt_of_le_of_ne le_sup_left fun hEq ↦ hxy (hEq ▸ le_def.mp le_sup_right (self_principal x y))
+
 /-- If `c` is maximal among congruences excluding `(x, y)`, then every congruence `d > c` contains
 `c ⊔ principal x y`. -/
 theorem sup_principal_le_of_maximal_not_rel {c : L.Congruence M} {x y : M}
@@ -551,17 +592,20 @@ theorem isCompletelyMeetIrred_of_maximal_not_rel {c : L.Congruence M} {x y : M}
   isCompletelyMeetIrred_iff_lt_sInf.mpr <|
     (lt_sup_principal_of_not_rel hc.prop).trans_le
       (le_sInf fun _ hd ↦ sup_principal_le_of_maximal_not_rel hc hd)
+
 /-- Every congruence `c` maximal in `{d | c₀ ≤ d ∧ ¬ d x y}` is completely meet-irreducible in
 `L.Congruence M`. -/
 theorem isCompletelyMeetIrred_of_maximal_ge_not_rel {c₀ c : L.Congruence M} {x y : M}
     (hc : Maximal (fun d : L.Congruence M ↦ c₀ ≤ d ∧ ¬ d x y) c) : IsCompletelyMeetIrred c :=
   isCompletelyMeetIrred_of_maximal_not_rel (maximal_not_rel_of_maximal_ge_not_rel hc)
+
 /-- If `c` is maximal among congruences excluding `(x, y)`, then the quotient `c.Quotient` is
 subdirectly irreducible. -/
 theorem isSubdirectlyIrreducible_quotient_of_maximal_not_rel {c : L.Congruence M} {x y : M}
     (hc : Maximal (fun d : L.Congruence M ↦ ¬ d x y) c) :
     IsSubdirectlyIrreducible L c.Quotient :=
   isSubdirectlyIrreducible_quotient_iff.mpr (isCompletelyMeetIrred_of_maximal_not_rel hc)
+
 /-- If `c` is maximal in `{d | c₀ ≤ d ∧ ¬ d x y}`, then the quotient `c.Quotient` is subdirectly
 irreducible. -/
 theorem isSubdirectlyIrreducible_quotient_of_maximal_ge_not_rel {c₀ c : L.Congruence M} {x y : M}
@@ -576,10 +620,12 @@ theorem eq_sInf_isCompletelyMeetIrred (c₀ : L.Congruence M) :
   refine le_antisymm (le_sInf fun _ hc ↦ hc.1) fun x y hxy ↦ by_contra fun hnot ↦ ?_
   obtain ⟨c, hc⟩ := exists_maximal_ge_not_rel hnot
   exact hc.prop.2 (sInf_rel.mp hxy c ⟨hc.prop.1, isCompletelyMeetIrred_of_maximal_ge_not_rel hc⟩)
+
 /-- The infimum of all completely meet-irreducible congruences on `M` equals `⊥`. -/
 theorem sInf_isCompletelyMeetIrred_eq_bot :
     sInf {c : L.Congruence M | IsCompletelyMeetIrred c} = (⊥ : L.Congruence M) := by
   simpa only [bot_le, true_and, eq_comm] using eq_sInf_isCompletelyMeetIrred (⊥ : L.Congruence M)
+
 /-- Every quotient `c.Quotient` preserves all term identities `t₁ ≈ t₂` satisfied by `M`. -/
 theorem quotient_realize_term_eq_of_forall {α : Type*} {t₁ t₂ : L.Term α}
     (ht : ∀ v : α → M, t₁.realize v = t₂.realize v) (c : L.Congruence M)
@@ -596,9 +642,11 @@ variable {L : Language.{u, v}}
 congruences on `M` appearing in Birkhoff's subdirect representation. -/
 def BirkhoffIdx (L : Language.{u, v}) (M : Type w) [L.Structure M] : Type w :=
   {c : L.Congruence M // IsCompletelyMeetIrred c}
+
 /-- Definitional equality for `BirkhoffIdx`. -/
 theorem BirkhoffIdx_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     BirkhoffIdx L M = {c : L.Congruence M // IsCompletelyMeetIrred c} := rfl
+
 /-- The indexed infimum over `i : BirkhoffIdx L M` of the underlying congruences `i.1` is `⊥`. -/
 theorem iInf_birkhoffIdx_eq_bot {M : Type w} [L.Structure M] :
     (⨅ i : BirkhoffIdx L M, i.1) = (⊥ : L.Congruence M) := by
@@ -611,29 +659,35 @@ theorem iInf_birkhoffIdx_eq_bot {M : Type w} [L.Structure M] :
 def birkhoffSubdirectEmbedding (L : Language.{u, v}) [L.IsAlgebraic] (M : Type w) [L.Structure M] :
     M ↪[L] ∀ i : BirkhoffIdx L M, i.1.Quotient :=
   Congruence.subdirectEmbeddingOfiInfEqBot (iInf_birkhoffIdx_eq_bot (L := L) (M := M))
+
 /-- Definitional equality for `birkhoffSubdirectEmbedding`. -/
 theorem birkhoffSubdirectEmbedding_def (L : Language.{u, v}) [L.IsAlgebraic] (M : Type w)
     [L.Structure M] :
     birkhoffSubdirectEmbedding L M =
       Congruence.subdirectEmbeddingOfiInfEqBot (iInf_birkhoffIdx_eq_bot (L := L) (M := M)) := rfl
+
 /-- Coordinate `i` of `birkhoffSubdirectEmbedding L M m` is `i.1.quotMk m`. -/
 @[simp, grind =] theorem birkhoffSubdirectEmbedding_apply [L.IsAlgebraic] {M : Type w}
     [L.Structure M] (m : M) (i : BirkhoffIdx L M) :
     birkhoffSubdirectEmbedding L M m i = i.1.quotMk m := rfl
+
 /-- The underlying `L`-homomorphism of `birkhoffSubdirectEmbedding L M` is
 `Hom.pi fun i ↦ i.1.quotMk`. -/
 @[simp] theorem birkhoffSubdirectEmbedding_toHom [L.IsAlgebraic] (M : Type w) [L.Structure M] :
     (birkhoffSubdirectEmbedding L M).toHom = Hom.pi fun i : BirkhoffIdx L M ↦ i.1.quotMk :=
   Congruence.subdirectEmbeddingOfiInfEqBot_toHom _
+
 /-- Birkhoff's canonical embedding `birkhoffSubdirectEmbedding L M` is a subdirect embedding. -/
 theorem birkhoffSubdirectEmbedding_isSubdirect [L.IsAlgebraic] (M : Type w) [L.Structure M] :
     (birkhoffSubdirectEmbedding L M).IsSubdirect :=
   Congruence.isSubdirect_subdirectEmbeddingOfiInfEqBot _
+
 /-- Every factor `i.1.Quotient` (`i : BirkhoffIdx L M`) in Birkhoff's subdirect representation is
 subdirectly irreducible. -/
 theorem isSubdirectlyIrreducible_birkhoffQuotient {M : Type w} [L.Structure M]
     (i : BirkhoffIdx L M) : IsSubdirectlyIrreducible L i.1.Quotient :=
   Congruence.isSubdirectlyIrreducible_quotient_iff.mpr i.2
+
 /-- Every Birkhoff quotient factor `i.1.Quotient` preserves all term identities `t₁ ≈ t₂` holding
 in `M`. -/
 theorem birkhoffQuotient_realize_term_eq_of_forall {M : Type w} [L.Structure M] {α : Type*}
@@ -714,6 +768,7 @@ private lemma ring_congruence_sub_zero_iff {R : Type*} [Ring R] [Ring.Compatible
       · exact h
       · exact c.refl y
     simpa using hadd
+
 private lemma ring_congruence_mul_zero {R : Type*} [Ring R] [Ring.CompatibleRing R]
     (c : Language.ring.Congruence R) {r u : R} (hu : c u 0) :
     c (r * u) 0 := by
@@ -722,14 +777,18 @@ private lemma ring_congruence_mul_zero {R : Type*} [Ring R] [Ring.CompatibleRing
     · exact c.refl r
     · exact hu
   simpa using hmul
+
 private lemma ring_congruence_eq_top_of_one_zero {R : Type*} [Ring R] [Ring.CompatibleRing R]
     (c : Language.ring.Congruence R) (h10 : c 1 0) : c = ⊤ :=
   Congruence.ext fun a b ↦ by
     simp only [Congruence.top_rel, iff_true]
     rw [ring_congruence_sub_zero_iff]
     simpa only [mul_one] using ring_congruence_mul_zero c (r := a - b) h10
+
 private lemma zmod4_nontrivial : Nontrivial (ZMod 4) := ⟨⟨0, 1, by decide⟩⟩
+
 private lemma zmod6_nontrivial : Nontrivial (ZMod 6) := ⟨⟨0, 1, by decide⟩⟩
+
 /-- Over `Language.ring`, the two-element ring `ZMod 2` is simple. -/
 theorem zmod2_isSimpleStructure : IsSimpleStructure Language.ring (ZMod 2) := by
   refine ⟨inferInstance, fun c ↦ ?_⟩
@@ -742,9 +801,11 @@ theorem zmod2_isSimpleStructure : IsSimpleStructure Language.ring (ZMod 2) := by
     match hdiff : x - y with
     | 0 => exact sub_eq_zero.mp hdiff
     | 1 => exact absurd (hdiff ▸ hsub) h10
+
 /-- Over `Language.ring`, the two-element ring `ZMod 2` is subdirectly irreducible. -/
 theorem zmod2_isSubdirectlyIrreducible : IsSubdirectlyIrreducible Language.ring (ZMod 2) :=
   zmod2_isSimpleStructure.isSubdirectlyIrreducible
+
 /-- Reduction-modulo-`2` congruence on `ZMod 4` over `Language.ring`, defined as the kernel of
 `ZMod.castHom (2 ∣ 4) (ZMod 2)`. -/
 def zmod4Mod2Congruence : Language.ring.Congruence (ZMod 4) :=
@@ -752,6 +813,7 @@ def zmod4Mod2Congruence : Language.ring.Congruence (ZMod 4) :=
     { toFun := ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2)
       map_fun' := fun {_} f _ ↦ by cases f <;> simp
       map_rel' := fun {_} r ↦ Empty.elim r }
+
 /-- Definitional equality for `zmod4Mod2Congruence`. -/
 theorem zmod4Mod2Congruence_def :
     zmod4Mod2Congruence =
@@ -759,22 +821,26 @@ theorem zmod4Mod2Congruence_def :
         { toFun := ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2)
           map_fun' := fun {_} f _ ↦ by cases f <;> simp
           map_rel' := fun {_} r ↦ Empty.elim r } := rfl
+
 /-- Two elements of `ZMod 4` are related by `zmod4Mod2Congruence` iff their images in `ZMod 2`
 coincide. -/
 @[simp, grind =] theorem zmod4Mod2Congruence_rel (x y : ZMod 4) :
     zmod4Mod2Congruence x y ↔
       ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) x =
         ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) y := Iff.rfl
+
 /-- `zmod4Mod2Congruence` is strictly larger than `⊥` on `ZMod 4` (witnessed by `2` and `0`). -/
 theorem zmod4Mod2Congruence_ne_bot : zmod4Mod2Congruence ≠ ⊥ := by
   intro h
   have h20 : zmod4Mod2Congruence 2 0 := by rw [zmod4Mod2Congruence_rel]; decide
   rw [h, Congruence.bot_rel] at h20; revert h20; decide
+
 /-- `zmod4Mod2Congruence` is strictly smaller than `⊤` on `ZMod 4` (witnessed by `1` and `0`). -/
 theorem zmod4Mod2Congruence_ne_top : zmod4Mod2Congruence ≠ ⊤ := by
   intro h
   have h10 : ¬ zmod4Mod2Congruence 1 0 := by rw [zmod4Mod2Congruence_rel]; decide
   exact h10 (h ▸ Congruence.top_rel 1 0)
+
 /-- The congruence modulo `2` (`zmod4Mod2Congruence`) is the monolith of `ZMod 4` over
 `Language.ring`. -/
 theorem zmod4Mod2Congruence_isMonolith : zmod4Mod2Congruence.IsMonolith := by
@@ -802,6 +868,7 @@ theorem zmod4Mod2Congruence_isMonolith : zmod4Mod2Congruence.IsMonolith := by
   | 1 => rw [hdiff] at hcast; exact absurd hcast (by decide)
   | 2 => exact hc20
   | 3 => rw [hdiff] at hcast; exact absurd hcast (by decide)
+
 /-- `zmod4Mod2Congruence` is the unique proper nontrivial congruence on `ZMod 4` over
 `Language.ring`. -/
 theorem eq_zmod4Mod2Congruence_of_ne_bot_of_ne_top {c : Language.ring.Congruence (ZMod 4)}
@@ -820,18 +887,22 @@ theorem eq_zmod4Mod2Congruence_of_ne_bot_of_ne_top {c : Language.ring.Congruence
     have h1 := ring_congruence_mul_zero c (r := -1) h3
     have hneg1 : ((-1) * (-1) : ZMod 4) = 1 := by decide
     exact absurd (hneg1 ▸ h1) hc10
+
 /-- Over `Language.ring`, `ZMod 4` is subdirectly irreducible. -/
 theorem zmod4_isSubdirectlyIrreducible : IsSubdirectlyIrreducible Language.ring (ZMod 4) :=
   isSubdirectlyIrreducible_iff_exists_monolith.mpr
     ⟨zmod4Mod2Congruence, zmod4Mod2Congruence_isMonolith⟩
+
 /-- Over `Language.ring`, `ZMod 4` is not simple (so subdirect irreducibility is strictly weaker
 than simplicity). -/
 theorem not_zmod4_isSimpleStructure : ¬ IsSimpleStructure Language.ring (ZMod 4) := fun h ↦
   (h.eq_bot_or_eq_top zmod4Mod2Congruence).elim zmod4Mod2Congruence_ne_bot
     zmod4Mod2Congruence_ne_top
+
 /-- On `ZMod 4`, the top congruence `⊤` is not a monolith. -/
 theorem not_top_isMonolith_zmod4 : ¬ (⊤ : Language.ring.Congruence (ZMod 4)).IsMonolith :=
   fun h ↦ zmod4Mod2Congruence_ne_top (top_unique (h.le_of_ne_bot zmod4Mod2Congruence_ne_bot))
+
 /-- Chinese Remainder `Language.ring`-isomorphism `ZMod 6 ≃[Language.ring] ZMod 2 × ZMod 3`. -/
 def zmod6RingEquivProd : ZMod 6 ≃[Language.ring] ZMod 2 × ZMod 3 where
   toEquiv := (ZMod.chineseRemainder (by decide : Nat.Coprime 2 3)).toEquiv
@@ -844,35 +915,42 @@ def zmod6RingEquivProd : ZMod 6 ≃[Language.ring] ZMod 2 × ZMod 3 where
     · exact e.map_zero.trans rfl
     · exact e.map_one.trans rfl
   map_rel' {_} r := Empty.elim r
+
 /-- Definitional equality for the underlying equivalence of `zmod6RingEquivProd`. -/
 theorem zmod6RingEquivProd_def :
     zmod6RingEquivProd.toEquiv =
       (ZMod.chineseRemainder (by decide : Nat.Coprime 2 3)).toEquiv := rfl
+
 /-- Forward action of `zmod6RingEquivProd` via `ZMod.chineseRemainder`. -/
 @[simp] theorem zmod6RingEquivProd_apply (x : ZMod 6) :
     zmod6RingEquivProd x = ZMod.chineseRemainder (by decide : Nat.Coprime 2 3) x := rfl
+
 /-- Inverse action of `zmod6RingEquivProd` via `(ZMod.chineseRemainder _).symm`. -/
 @[simp] theorem zmod6RingEquivProd_symm_apply (p : ZMod 2 × ZMod 3) :
     zmod6RingEquivProd.symm p =
       (ZMod.chineseRemainder (by decide : Nat.Coprime 2 3)).symm p := rfl
+
 /-- Over `Language.ring`, `ZMod 6` is not subdirectly irreducible because
 `ZMod 6 ≃[Language.ring] ZMod 2 × ZMod 3` decomposes as a product of two nontrivial structures. -/
 theorem not_zmod6_isSubdirectlyIrreducible :
     ¬ IsSubdirectlyIrreducible Language.ring (ZMod 6) := by
   rw [zmod6RingEquivProd.isSubdirectlyIrreducible_iff]
   exact not_isSubdirectlyIrreducible_prod
+
 /-- Non-vacuity witness: there exists a nontrivial `Language.ring`-structure (`ZMod 2`) that is
 simple. -/
 theorem exists_isSimpleStructure :
     ∃ (M : Type) (_ : Language.ring.Structure M),
       Nontrivial M ∧ IsSimpleStructure Language.ring M :=
   ⟨ZMod 2, inferInstance, inferInstance, zmod2_isSimpleStructure⟩
+
 /-- Non-tautology witness: there exists a nontrivial `Language.ring`-structure (`ZMod 4`) that is
 not simple. -/
 theorem exists_not_isSimpleStructure :
     ∃ (M : Type) (_ : Language.ring.Structure M),
       Nontrivial M ∧ ¬ IsSimpleStructure Language.ring M :=
   ⟨ZMod 4, inferInstance, zmod4_nontrivial, not_zmod4_isSimpleStructure⟩
+
 /-- Non-vacuity witness: on the nontrivial ring `ZMod 4`, there exists a proper monolith
 congruence `⊥ < μ < ⊤`. -/
 theorem Congruence.exists_isMonolith :
@@ -880,6 +958,7 @@ theorem Congruence.exists_isMonolith :
       Nontrivial M ∧ μ ≠ ⊤ ∧ μ.IsMonolith :=
   ⟨ZMod 4, inferInstance, zmod4Mod2Congruence, zmod4_nontrivial,
     zmod4Mod2Congruence_ne_top, zmod4Mod2Congruence_isMonolith⟩
+
 /-- Non-tautology witness: on the nontrivial ring `ZMod 4`, there exists a nonzero congruence
 (`⊤ ≠ ⊥`) that is not a monolith. -/
 theorem Congruence.exists_not_isMonolith :
@@ -888,6 +967,7 @@ theorem Congruence.exists_not_isMonolith :
   ⟨ZMod 4, inferInstance, ⊤, zmod4_nontrivial,
     ((Congruence.bot_ne_top_iff (L := Language.ring)).mpr zmod4_nontrivial).symm,
     not_top_isMonolith_zmod4⟩
+
 /-- Non-vacuity witness: there exists a nontrivial non-simple `Language.ring`-structure (`ZMod 4`)
 that is subdirectly irreducible. -/
 theorem exists_isSubdirectlyIrreducible :
@@ -896,18 +976,21 @@ theorem exists_isSubdirectlyIrreducible :
         IsSubdirectlyIrreducible Language.ring M :=
   ⟨ZMod 4, inferInstance, zmod4_nontrivial, not_zmod4_isSimpleStructure,
     zmod4_isSubdirectlyIrreducible⟩
+
 /-- Non-tautology witness: there exists a nontrivial `Language.ring`-structure (`ZMod 6`) that is
 not subdirectly irreducible. -/
 theorem exists_not_isSubdirectlyIrreducible :
     ∃ (M : Type) (_ : Language.ring.Structure M),
       Nontrivial M ∧ ¬ IsSubdirectlyIrreducible Language.ring M :=
   ⟨ZMod 6, inferInstance, zmod6_nontrivial, not_zmod6_isSubdirectlyIrreducible⟩
+
 /-- Non-vacuity witness: over `Language.ring` and the nontrivial index type `Bool`, there exists a
 subdirect embedding between nontrivial structures. -/
 theorem Embedding.exists_isSubdirect :
     ∃ (e : ZMod 2 ↪[Language.ring] (Bool → ZMod 2)), e.IsSubdirect :=
   ⟨Embedding.piDiag Language.ring Bool (ZMod 2),
     Embedding.isSubdirect_piDiag Language.ring Bool (ZMod 2)⟩
+
 /-- Non-tautology witness: over `Language.ring` and the nontrivial index type `Bool`, the diagonal
 embedding `ZMod 2 ↪[Language.ring] (Bool → ZMod 2 × ZMod 2)` is an `L`-embedding between nontrivial
 structures that is not subdirect. -/

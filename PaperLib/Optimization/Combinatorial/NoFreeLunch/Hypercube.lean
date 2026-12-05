@@ -57,37 +57,45 @@ section HittingTimeAndBinaryHypercube
 /-- First 1-indexed query step at which `y : Fin n → Y` hits `target`, else `n`. -/
 def firstHitStep {n : ℕ} {Y : Type*} [DecidableEq Y] (y : Fin n → Y) (target : Y) : ℕ :=
   match Fin.find? (fun t : Fin n ↦ decide (y t = target)) with | some t => t.1 + 1 | none => n
+
 /-- Unfolding of `Optimization.firstHitStep`. -/
 theorem firstHitStep_def {n : ℕ} {Y : Type*} [DecidableEq Y] (y : Fin n → Y) (target : Y) :
     firstHitStep y target =
       match Fin.find? (fun t : Fin n ↦ decide (y t = target)) with
       | some t => t.1 + 1 | none => n := rfl
+
 /-- Evaluational equation for `firstHitStep`. -/
 @[simp, grind =] theorem firstHitStep_apply {n : ℕ} {Y : Type*} [DecidableEq Y]
     (y : Fin n → Y) (target : Y) :
     firstHitStep y target =
       match Fin.find? (fun t : Fin n ↦ decide (y t = target)) with
       | some t => t.1 + 1 | none => n := rfl
+
 /-- Extended hitting step counting `n + 1` when `target` never appears in `y : Fin n → Y`. -/
 def extendedHitStep {n : ℕ} {Y : Type*} [DecidableEq Y] (y : Fin n → Y) (target : Y) : ℕ :=
   match Fin.find? (fun t : Fin n ↦ decide (y t = target)) with
   | some t => t.1 + 1 | none => n + 1
+
 /-- Unfolding of `Optimization.extendedHitStep`. -/
 theorem extendedHitStep_def {n : ℕ} {Y : Type*} [DecidableEq Y] (y : Fin n → Y) (target : Y) :
     extendedHitStep y target =
       match Fin.find? (fun t : Fin n ↦ decide (y t = target)) with
       | some t => t.1 + 1 | none => n + 1 := rfl
+
 /-- Evaluational equation for `extendedHitStep`. -/
 @[simp, grind =] theorem extendedHitStep_apply {n : ℕ} {Y : Type*} [DecidableEq Y]
     (y : Fin n → Y) (target : Y) :
     extendedHitStep y target =
       match Fin.find? (fun t : Fin n ↦ decide (y t = target)) with
       | some t => t.1 + 1 | none => n + 1 := rfl
+
 /-- Normalized search efficiency `((n : ℝ) - (s : ℝ)) / ((n : ℝ) - 1)`. -/
 noncomputable def normalizedEfficiency (n s : ℕ) : ℝ := ((n : ℝ) - (s : ℝ)) / ((n : ℝ) - 1)
+
 /-- Unfolding of `Optimization.normalizedEfficiency`. -/
 theorem normalizedEfficiency_def (n s : ℕ) :
     normalizedEfficiency n s = ((n : ℝ) - (s : ℝ)) / ((n : ℝ) - 1) := rfl
+
 /-- Evaluational equation for `normalizedEfficiency`. -/
 @[simp, grind =] theorem normalizedEfficiency_apply (n s : ℕ) :
     normalizedEfficiency n s = ((n : ℝ) - (s : ℝ)) / ((n : ℝ) - 1) := rfl
@@ -145,6 +153,7 @@ theorem sum_firstHitStep_binary_eq {X : Type*} [Fintype X] [DecidableEq X]
     ∑ f : X → Fin 2, firstHitStep (obsValueSeq s f) 0 = 2 ^ (Fintype.card X + 1) - 2 := by
   rw [Fintype.sum_equiv hs.obsValueSeqEquiv _ (fun y ↦ firstHitStep y 0) (fun f ↦ by simp)]
   simpa [firstHitStep_def, hitStepAux] using sum_hitStepAux_fin_binary 0 (Fintype.card X)
+
 /-- Extended binary hypercube hitting-time sum (counting `n + 1` on the all-ones function):
 equals `2 ^ (card X + 1) - 1` for every non-repeating policy `s`. -/
 theorem sum_extendedHitStep_binary_eq {X : Type*} [Fintype X] [DecidableEq X]
@@ -154,6 +163,7 @@ theorem sum_extendedHitStep_binary_eq {X : Type*} [Fintype X] [DecidableEq X]
   have hle : 2 ≤ 2 ^ (Fintype.card X + 1) := Nat.le_self_pow (Nat.succ_ne_zero _) 2
   simpa [extendedHitStep_def, hitStepAux, show 2 ^ (Fintype.card X + 1) + 1 - 2 =
     2 ^ (Fintype.card X + 1) - 1 by omega] using sum_hitStepAux_fin_binary 1 (Fintype.card X)
+
 /-- Exact average normalized efficiency over `X → Fin 2` for `1 < card X`. -/
 theorem mean_normalizedEfficiency_binary_eq {X : Type*} [Fintype X] [DecidableEq X]
     (hcard : 1 < Fintype.card X) (s : SamplingPolicy X (Fin 2)) (hs : IsNonRepeatingPolicy s) :
@@ -174,6 +184,7 @@ theorem mean_normalizedEfficiency_binary_eq {X : Type*} [Fintype X] [DecidableEq
   have hne1 : (Fintype.card X : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hcard.ne')
   have hne2 : (2 : ℝ) ^ Fintype.card X ≠ 0 := by positivity
   rw [hsum]; field_simp; push_cast; ring
+
 /-- Pointwise disjoint binary sums preserve `IsCUP` on `X → Fin 2`. -/
 theorem isCUP_disjointBinarySums {X : Type*} {F : Set (X → Fin 2)} (hF : IsCUP F) :
     IsCUP {h : X → Fin 2 | ∃ f ∈ F, ∃ g ∈ F,
@@ -181,6 +192,7 @@ theorem isCUP_disjointBinarySums {X : Type*} {F : Set (X → Fin 2)} (hF : IsCUP
   rintro h ⟨f, hf, g, hg, hle, hh⟩ π
   exact ⟨domainPermAct π f, hF f hf π, domainPermAct π g, hF g hg π,
     fun x ↦ hle (π x), fun x ↦ hh (π x)⟩
+
 /-- Pointwise proper binary differences preserve `IsCUP` on `X → Fin 2`. -/
 theorem isCUP_properBinaryDiffs {X : Type*} {F : Set (X → Fin 2)} (hF : IsCUP F) :
     IsCUP {h : X → Fin 2 | ∃ f ∈ F, ∃ g ∈ F,
@@ -189,15 +201,19 @@ theorem isCUP_properBinaryDiffs {X : Type*} {F : Set (X → Fin 2)} (hF : IsCUP 
   refine ⟨domainPermAct π f, hF f hf π, domainPermAct π g, hF g hg π, fun heq ↦ hne ?_,
     fun x ↦ hle (π x), fun x ↦ hh (π x)⟩
   funext x; simpa [domainPermAct_apply] using congrFun heq (π⁻¹ x)
+
 /-- Hamming weight of `f : X → Fin 2`, defined as `|{x : X | f x = 1}|`. -/
 def hammingWeight {X : Type*} [Fintype X] (f : X → Fin 2) : ℕ :=
   (Finset.univ.filter fun x ↦ f x = 1).card
+
 /-- Unfolding of `Optimization.hammingWeight`. -/
 theorem hammingWeight_def {X : Type*} [Fintype X] (f : X → Fin 2) :
     hammingWeight f = (Finset.univ.filter fun x ↦ f x = 1).card := rfl
+
 /-- Evaluational equation for `hammingWeight`. -/
 @[simp, grind =] theorem hammingWeight_apply {X : Type*} [Fintype X] (f : X → Fin 2) :
     hammingWeight f = (Finset.univ.filter fun x ↦ f x = 1).card := rfl
+
 /-- Hamming weight is invariant under domain permutations `domainPermAct π`. -/
 theorem hammingWeight_permAct {X : Type*} [Fintype X] (π : Equiv.Perm X) (f : X → Fin 2) :
     hammingWeight (domainPermAct π f) = hammingWeight f := by
@@ -207,37 +223,48 @@ theorem hammingWeight_permAct {X : Type*} [Fintype X] (π : Equiv.Perm X) (f : X
     (fun _ _ _ _ h ↦ π.injective h)
     (fun y hy ↦ ⟨π⁻¹ y, Finset.mem_filter.mpr
       ⟨Finset.mem_univ _, by simpa using (Finset.mem_filter.mp hy).2⟩, π.apply_symm_apply y⟩)
+
 /-- Constant-Hamming-weight slice `{f : X → Fin 2 | hammingWeight f = w}`. -/
 def weightSlice (X : Type*) [Fintype X] (w : ℕ) : Set (X → Fin 2) := {f | hammingWeight f = w}
+
 /-- Unfolding of `Optimization.weightSlice`. -/
 theorem weightSlice_def (X : Type*) [Fintype X] (w : ℕ) :
     weightSlice X w = {f | hammingWeight f = w} := rfl
+
 /-- Membership characterization for `weightSlice`. -/
 @[simp, grind =] theorem mem_weightSlice_iff {X : Type*} [Fintype X] (w : ℕ) (f : X → Fin 2) :
     f ∈ weightSlice X w ↔ hammingWeight f = w := Iff.rfl
+
 /-- Decidability instance for membership in `weightSlice X w`. -/
 instance instDecidableMemWeightSlice {X : Type*} [Fintype X] (w : ℕ) :
     DecidablePred (· ∈ weightSlice X w) := fun f ↦ inferInstanceAs (Decidable (hammingWeight f = w))
+
 /-- Every constant-Hamming-weight slice `weightSlice X w` is `IsCUP`. -/
 theorem isCUP_weightSlice (X : Type*) [Fintype X] (w : ℕ) : IsCUP (weightSlice X w) :=
   fun f hf π ↦ by rw [mem_weightSlice_iff, hammingWeight_permAct]; exact hf
+
 /-- Hamming-weight-symmetric function class `{f : X → Fin 2 | P (hammingWeight f)}`. -/
 def weightSymmetricClass (X : Type*) [Fintype X] (P : ℕ → Prop) : Set (X → Fin 2) :=
   {f | P (hammingWeight f)}
+
 /-- Unfolding of `Optimization.weightSymmetricClass`. -/
 theorem weightSymmetricClass_def (X : Type*) [Fintype X] (P : ℕ → Prop) :
     weightSymmetricClass X P = {f | P (hammingWeight f)} := rfl
+
 /-- Membership characterization for `weightSymmetricClass`. -/
 @[simp, grind =] theorem mem_weightSymmetricClass_iff {X : Type*} [Fintype X] (P : ℕ → Prop)
     (f : X → Fin 2) : f ∈ weightSymmetricClass X P ↔ P (hammingWeight f) := Iff.rfl
+
 /-- Decidability instance for membership in `weightSymmetricClass X P`. -/
 instance instDecidableMemWeightSymmetricClass {X : Type*} [Fintype X]
     (P : ℕ → Prop) [DecidablePred P] : DecidablePred (· ∈ weightSymmetricClass X P) :=
   fun f ↦ inferInstanceAs (Decidable (P (hammingWeight f)))
+
 /-- Every Hamming-weight-symmetric function class `weightSymmetricClass X P` is `IsCUP`. -/
 theorem isCUP_weightSymmetricClass (X : Type*) [Fintype X] (P : ℕ → Prop) :
     IsCUP (weightSymmetricClass X P) := fun f hf π ↦ by
   rw [mem_weightSymmetricClass_iff, hammingWeight_permAct]; exact hf
+
 /-- Binary Igel–Toussaint characterization: `IsCUP F` iff membership depends only on
 `hammingWeight`. -/
 theorem isCUP_binary_iff_hammingWeight_invariant {X : Type*} [Fintype X] (F : Set (X → Fin 2)) :
@@ -332,23 +359,27 @@ theorem card_weightSlice_eq (X : Type*) [Fintype X] [DecidableEq X] (w : ℕ) :
       hammingWeight_def]
     exact ⟨fun h ↦ ⟨h, fun _ _ ↦ trivial⟩, fun h ↦ h.1⟩
   rw [hfilt]; exact card_filter_eq_val_powersetCard Finset.univ 1 w
+
 /-- Number of functions `f ∈ F` hitting `target` within the first `m` queries. -/
 def budgetHitCount {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
     {m : ℕ} (hm : m ≤ Fintype.card X) (s : SamplingPolicy X Y)
     (F : Set (X → Y)) [DecidablePred (· ∈ F)] (target : Y) : ℕ :=
   (Finset.univ.filter fun f ↦ f ∈ F ∧ ∃ i : Fin m, obsPrefix hm s f i = target).card
+
 /-- Unfolding of `Optimization.budgetHitCount`. -/
 theorem budgetHitCount_def {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
     {m : ℕ} (hm : m ≤ Fintype.card X) (s : SamplingPolicy X Y)
     (F : Set (X → Y)) [DecidablePred (· ∈ F)] (target : Y) :
     budgetHitCount hm s F target =
       (Finset.univ.filter fun f ↦ f ∈ F ∧ ∃ i : Fin m, obsPrefix hm s f i = target).card := rfl
+
 /-- Evaluational equation for `budgetHitCount`. -/
 @[simp, grind =] theorem budgetHitCount_apply {X Y : Type*} [Fintype X] [DecidableEq X]
     [Fintype Y] [DecidableEq Y] {m : ℕ} (hm : m ≤ Fintype.card X) (s : SamplingPolicy X Y)
     (F : Set (X → Y)) [DecidablePred (· ∈ F)] (target : Y) :
     budgetHitCount hm s F target =
       (Finset.univ.filter fun f ↦ f ∈ F ∧ ∃ i : Fin m, obsPrefix hm s f i = target).card := rfl
+
 /-- Budgeted `m`-step hit counts are invariant across non-repeating policies when `IsCUP F`. -/
 theorem budgetHitCount_eq_of_isCUP {X Y : Type*} [Fintype X] [DecidableEq X]
     [Fintype Y] [DecidableEq Y] {m : ℕ} (hm : m ≤ Fintype.card X)
@@ -401,6 +432,7 @@ theorem budgetHitCount_weightSlice_one {X : Type*} [Fintype X] [DecidableEq X]
     budgetHitCount hm s (weightSlice X w) 1 =
       Nat.choose (Fintype.card X) w - Nat.choose (Fintype.card X - m) w :=
   budgetHitCount_weightSlice_aux hm s hs 1 (fun _ ↦ Iff.rfl)
+
 /-- Exact budgeted `m`-step hypergeometric hit count for target `0` on `weightSlice X w`. -/
 theorem budgetHitCount_weightSlice_zero {X : Type*} [Fintype X] [DecidableEq X]
     {m w : ℕ} (hm : m ≤ Fintype.card X) (hw : w ≤ Fintype.card X)
@@ -412,6 +444,7 @@ theorem budgetHitCount_weightSlice_zero {X : Type*} [Fintype X] [DecidableEq X]
     have hle : hammingWeight f ≤ Fintype.card X := by
       rw [hammingWeight_def]; exact Finset.card_le_univ _
     omega
+
 /-- For `m ≤ w ≤ card X`, `m`-step hit count for `0` on `weightSlice X w`. -/
 theorem budgetHitCount_weightSlice_zero_of_le {X : Type*} [Fintype X] [DecidableEq X]
     {m w : ℕ} (hmw : m ≤ w) (hw : w ≤ Fintype.card X)
@@ -421,6 +454,7 @@ theorem budgetHitCount_weightSlice_zero_of_le {X : Type*} [Fintype X] [Decidable
   rw [budgetHitCount_weightSlice_zero (le_trans hmw hw) hw s hs,
     ← Nat.choose_symm (Nat.sub_le_sub_left hmw _),
     show Fintype.card X - m - (Fintype.card X - w) = w - m by omega]
+
 /-- Balanced Hamming weight `n / 2` (`card X = 2 * k`): `m`-step hit count for target `0`. -/
 theorem budgetHitCount_balanced_eq {X : Type*} [Fintype X] [DecidableEq X] {k m : ℕ}
     (hcard : Fintype.card X = 2 * k) (hm : m ≤ Fintype.card X)
@@ -429,6 +463,7 @@ theorem budgetHitCount_balanced_eq {X : Type*} [Fintype X] [DecidableEq X] {k m 
       Nat.choose (2 * k) k - Nat.choose (2 * k - m) k := by
   rw [budgetHitCount_weightSlice_zero hm (Nat.div_le_self _ _) s hs,
     show Fintype.card X / 2 = k by omega, hcard, show 2 * k - k = k by omega]
+
 /-- On balanced weight `k` (`card X = 2 * k`, `1 ≤ k`), 1 query hits `0` on half of the slice. -/
 theorem budgetHitCount_balanced_one_query {X : Type*} [Fintype X] [DecidableEq X] {k : ℕ}
     (hk : 1 ≤ k) (hcard : Fintype.card X = 2 * k)
@@ -444,6 +479,7 @@ theorem budgetHitCount_balanced_one_query {X : Type*} [Fintype X] [DecidableEq X
   have hsymm : Nat.choose (2 * m + 1) m = Nat.choose (2 * m + 1) (m + 1) := by
     rw [← Nat.choose_symm (by omega : m ≤ 2 * m + 1), show 2 * m + 1 - m = m + 1 by omega]
   rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega, hpascal, hsymm, Nat.add_sub_cancel_left, two_mul]
+
 /-- On balanced weight `k` (`card X = 2 * k`), `k + 1` queries hit `0` on 100% of the slice. -/
 theorem budgetHitCount_balanced_half_plus_one {X : Type*} [Fintype X] [DecidableEq X] {k : ℕ}
     (hk : 1 ≤ k) (hcard : Fintype.card X = 2 * k)
@@ -453,11 +489,13 @@ theorem budgetHitCount_balanced_half_plus_one {X : Type*} [Fintype X] [Decidable
   have hbal := budgetHitCount_balanced_eq hcard (by omega : k + 1 ≤ Fintype.card X) s hs
   rw [← show k = Fintype.card X / 2 by omega] at hbal
   rw [hbal, Nat.choose_eq_zero_of_lt (show 2 * k - (k + 1) < k by omega), Nat.sub_zero]
+
 /-- Singleton-support slice (`w = 1`): `m` queries hit target `1` on exactly `m` functions. -/
 theorem budgetHitCount_singleton_weight_one {X : Type*} [Fintype X] [DecidableEq X]
     {m : ℕ} (hm : m ≤ Fintype.card X) (s : SamplingPolicy X (Fin 2)) (hs : IsNonRepeatingPolicy s) :
     budgetHitCount hm s (weightSlice X 1) 1 = m := by
   rw [budgetHitCount_weightSlice_one hm s hs, Nat.choose_one_right, Nat.choose_one_right]; omega
+
 /-- Once `card X - w < m`, target `1` is hit on all functions in `weightSlice X w`. -/
 theorem budgetHitCount_weightSlice_one_of_gt {X : Type*} [Fintype X] [DecidableEq X]
     {m w : ℕ} (hm : m ≤ Fintype.card X) (hgt : Fintype.card X - w < m)
@@ -465,6 +503,7 @@ theorem budgetHitCount_weightSlice_one_of_gt {X : Type*} [Fintype X] [DecidableE
     budgetHitCount hm s (weightSlice X w) 1 = Nat.choose (Fintype.card X) w := by
   rw [budgetHitCount_weightSlice_one hm s hs,
     Nat.choose_eq_zero_of_lt (show Fintype.card X - m < w by omega), Nat.sub_zero]
+
 /-- Exact budgeted `m`-step hit count for target `1` over `weightSymmetricClass X P`. -/
 theorem budgetHitCount_weightSymmetricClass_one {X : Type*} [Fintype X] [DecidableEq X]
     (P : ℕ → Prop) [DecidablePred P] {m : ℕ} (hm : m ≤ Fintype.card X)
@@ -585,6 +624,7 @@ theorem exists_fin_two_isCUP_nfl_witness :
     rw [← Nat.cast_sum, ← Nat.cast_sum, hnat] at hsum; exact_mod_cast hsum
   · rw [obsValueSeq_permPolicy, obsValueSeq_permPolicy] at heq
     exact absurd (congrFun heq ⟨0, by decide⟩) (by decide)
+
 /-- Concrete `Fin 2` non-c.u.p. separation witness on `{f : Fin 2 → Fin 2 | f 0 = 0}`. -/
 theorem exists_not_isCUP_violation_witness :
     ∃ F : Set (Fin 2 → Fin 2), ∃ _ : DecidablePred (· ∈ F), ¬ IsCUP F ∧
@@ -600,6 +640,7 @@ theorem exists_not_isCUP_violation_witness :
       hF ![0, 1] (by decide) (Equiv.swap 0 1)
     exact absurd hmem (by decide)
   · simp only [← Nat.cast_sum, Set.mem_ofPred_eq]; exact Nat.cast_lt.mpr fin2_zero0_hit_lt
+
 /-- Concrete `Fin 2` non-invariant weight separation witness on `Set.univ`. -/
 theorem exists_noninvariant_weight_violation_witness :
     ∃ w : (Fin 2 → Fin 2) → ℝ, ∃ s₁ s₂ : SamplingPolicy (Fin 2) (Fin 2),
@@ -616,6 +657,7 @@ theorem exists_noninvariant_weight_violation_witness :
         firstHitStep (obsValueSeq s f) 0 : ℕ) : ℝ) := fun s ↦ by
     simp only [ite_mul, one_mul, zero_mul, ← Finset.sum_filter, Nat.cast_sum]
   rw [hsum, hsum]; exact Nat.cast_lt.mpr fin2_zero0_hit_lt
+
 /-- Concrete `Fin 3` positive No Free Lunch witness on `Fin 3 → Fin 2`. -/
 theorem exists_fin_three_isCUP_nfl_witness :
     ∀ s : SamplingPolicy (Fin 3) (Fin 2), IsNonRepeatingPolicy s →
@@ -629,6 +671,7 @@ theorem exists_fin_three_isCUP_nfl_witness :
   have hmean := mean_normalizedEfficiency_binary_eq (by decide : 1 < Fintype.card (Fin 3)) s hs
   simp only [normalizedEfficiency_apply, Fintype.card_fun, Fintype.card_fin] at hmean ⊢
   rw [hmean]; norm_num
+
 /-- Concrete `Fin 3` non-c.u.p. separation witness on `{f : Fin 3 → Fin 2 | Monotone f}`. -/
 theorem exists_fin_three_not_isCUP_violation_witness :
     ∃ F : Set (Fin 3 → Fin 2), ∃ _ : DecidablePred (· ∈ F), ¬ IsCUP F ∧

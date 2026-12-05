@@ -54,20 +54,25 @@ section EngineeringModuli
 
 /-- Three-dimensional isotropic bulk modulus $\kappa = E / (3 (1 - 2 \nu))$. -/
 noncomputable def isotropicBulkModulus (E ν : ℝ) : ℝ := E / (3 * (1 - 2 * ν))
+
 theorem isotropicBulkModulus_def (E ν : ℝ) :
     isotropicBulkModulus E ν = E / (3 * (1 - 2 * ν)) := by rfl
+
 @[simp, grind =] theorem isotropicBulkModulus_zero_left (ν : ℝ) :
     isotropicBulkModulus 0 ν = 0 := by
   rw [isotropicBulkModulus_def, zero_div]
+
 /-- Positivity of `isotropicBulkModulus E ν` when `0 < E` and `ν < 1 / 2`. -/
 theorem isotropicBulkModulus_pos {E ν : ℝ} (hE : 0 < E) (hν : ν < 1 / 2) :
     0 < isotropicBulkModulus E ν := by
   rw [isotropicBulkModulus_def]; exact div_pos hE (by linarith)
+
 /-- Lamé relation $\kappa(E, \nu) = \lambda(E, \nu) + \frac{2}{3} \mu_s(E, \nu)$. -/
 theorem isotropicBulkModulus_eq_lameFirstParam_add {E ν : ℝ} (h1 : 1 + ν ≠ 0)
     (h2 : 1 - 2 * ν ≠ 0) :
     isotropicBulkModulus E ν = lameFirstParam E ν + 2 / 3 * shearModulus E ν := by
   rw [isotropicBulkModulus_def, lameFirstParam_def, shearModulus_def]; field_simp; ring
+
 /-- On symmetric `3 × 3` matrices, `isotropicElasticity` with `isotropicBulkModulus E ν` and
 `shearModulus E ν` agrees with `hookeStress`. -/
 theorem applyMatrix_isotropicElasticity_fin3 {E ν : ℝ} (h1 : 1 + ν ≠ 0) (h2 : 1 - 2 * ν ≠ 0)
@@ -81,14 +86,19 @@ theorem applyMatrix_isotropicElasticity_fin3 {E ν : ℝ} (h1 : 1 + ν ≠ 0) (h
 
 /-- Young's modulus $E_{\mathrm{BS}}(\kappa, \mu) = 9 \kappa \mu / (3 \kappa + \mu)$. -/
 noncomputable def youngModulusOfBulkShear (κ μ : ℝ) : ℝ := 9 * κ * μ / (3 * κ + μ)
+
 theorem youngModulusOfBulkShear_def (κ μ : ℝ) :
     youngModulusOfBulkShear κ μ = 9 * κ * μ / (3 * κ + μ) := by rfl
+
 @[simp, grind =] theorem youngModulusOfBulkShear_zero_left (μ : ℝ) :
     youngModulusOfBulkShear 0 μ = 0 := by rw [youngModulusOfBulkShear_def]; norm_num
+
 @[simp, grind =] theorem youngModulusOfBulkShear_zero_right (κ : ℝ) :
     youngModulusOfBulkShear κ 0 = 0 := by rw [youngModulusOfBulkShear_def]; norm_num
+
 /-- Poisson's ratio $\nu_{\mathrm{BS}}(\kappa, \mu) = (3 \kappa - 2 \mu) / (2 (3 \kappa + \mu))$. -/
 noncomputable def poissonRatioOfBulkShear (κ μ : ℝ) : ℝ := (3 * κ - 2 * μ) / (2 * (3 * κ + μ))
+
 theorem poissonRatioOfBulkShear_def (κ μ : ℝ) :
     poissonRatioOfBulkShear κ μ = (3 * κ - 2 * μ) / (2 * (3 * κ + μ)) := by rfl
 
@@ -115,6 +125,7 @@ private lemma three_mul_isotropicBulkModulus_add_shearModulus {E ν : ℝ} (h1 :
     (h2 : 1 - 2 * ν ≠ 0) :
     3 * isotropicBulkModulus E ν + shearModulus E ν = 3 * E / (2 * (1 + ν) * (1 - 2 * ν)) := by
   rw [isotropicBulkModulus_def, shearModulus_def]; field_simp; ring
+
 /-- Recovering Young's modulus from `isotropicBulkModulus E ν` and `shearModulus E ν`. -/
 theorem youngModulusOfBulkShear_isotropicBulkModulus_shearModulus {E ν : ℝ} (h1 : 1 + ν ≠ 0)
     (h2 : 1 - 2 * ν ≠ 0) :
@@ -123,12 +134,14 @@ theorem youngModulusOfBulkShear_isotropicBulkModulus_shearModulus {E ν : ℝ} (
   · subst hE; simp
   · rw [youngModulusOfBulkShear_def, three_mul_isotropicBulkModulus_add_shearModulus h1 h2,
       isotropicBulkModulus_def, shearModulus_def]; field_simp; ring
+
 /-- Recovering Poisson's ratio from `isotropicBulkModulus E ν` and `shearModulus E ν`. -/
 theorem poissonRatioOfBulkShear_isotropicBulkModulus_shearModulus {E ν : ℝ} (hE : E ≠ 0)
     (h1 : 1 + ν ≠ 0) (h2 : 1 - 2 * ν ≠ 0) :
     poissonRatioOfBulkShear (isotropicBulkModulus E ν) (shearModulus E ν) = ν := by
   rw [poissonRatioOfBulkShear_def, three_mul_isotropicBulkModulus_add_shearModulus h1 h2,
     isotropicBulkModulus_def, shearModulus_def]; field_simp; ring
+
 /-- Forward thermodynamic stability and round-trip inversion on `0 < E ∧ -1 < ν ∧ ν < 1 / 2`. -/
 theorem isotropicModuli_of_young_poisson {E ν : ℝ} (h : 0 < E ∧ -1 < ν ∧ ν < 1 / 2) :
     (0 < isotropicBulkModulus E ν ∧ 0 < shearModulus E ν) ∧
@@ -142,16 +155,19 @@ theorem isotropicModuli_of_young_poisson {E ν : ℝ} (h : 0 < E ∧ -1 < ν ∧
 /-- Positivity of `youngModulusOfBulkShear κ μ` for `0 < κ` and `0 < μ`. -/
 theorem youngModulusOfBulkShear_pos {κ μ : ℝ} (hκ : 0 < κ) (hμ : 0 < μ) :
     0 < youngModulusOfBulkShear κ μ := by rw [youngModulusOfBulkShear_def]; positivity
+
 /-- Lower bound `-1 < poissonRatioOfBulkShear κ μ` for `0 < κ` and `0 < μ`. -/
 theorem neg_one_lt_poissonRatioOfBulkShear {κ μ : ℝ} (hκ : 0 < κ) (hμ : 0 < μ) :
     -1 < poissonRatioOfBulkShear κ μ := by
   rw [poissonRatioOfBulkShear_def,
     lt_div_iff₀ (mul_pos (by norm_num) (add_pos (mul_pos (by norm_num) hκ) hμ))]; linarith
+
 /-- Upper bound `poissonRatioOfBulkShear κ μ < 1 / 2` for `0 < κ` and `0 < μ`. -/
 theorem poissonRatioOfBulkShear_lt_half {κ μ : ℝ} (hκ : 0 < κ) (hμ : 0 < μ) :
     poissonRatioOfBulkShear κ μ < 1 / 2 := by
   rw [poissonRatioOfBulkShear_def,
     div_lt_iff₀ (mul_pos (by norm_num) (add_pos (mul_pos (by norm_num) hκ) hμ))]; linarith
+
 /-- Recovering `κ` from `youngModulusOfBulkShear κ μ` and `poissonRatioOfBulkShear κ μ`. -/
 theorem isotropicBulkModulus_youngModulusOfBulkShear {κ μ : ℝ} (hμ : μ ≠ 0)
     (hden : 3 * κ + μ ≠ 0) :
@@ -161,6 +177,7 @@ theorem isotropicBulkModulus_youngModulusOfBulkShear {κ μ : ℝ} (hμ : μ ≠
     field_simp; ring
   rw [h1, div_eq_iff (mul_ne_zero (by norm_num) (div_ne_zero (mul_ne_zero (by norm_num) hμ) hden))]
   ring
+
 /-- Recovering `μ` from `youngModulusOfBulkShear κ μ` and `poissonRatioOfBulkShear κ μ`. -/
 theorem shearModulus_youngModulusOfBulkShear {κ μ : ℝ} (hκ : κ ≠ 0) (hden : 3 * κ + μ ≠ 0) :
     shearModulus (youngModulusOfBulkShear κ μ) (poissonRatioOfBulkShear κ μ) = μ := by
@@ -191,14 +208,19 @@ section PlaneStressReduction
 
 /-- Engineering plane Voigt strain vector `![ε 0 0, ε 1 1, 2 * ε 0 1]`. -/
 def planeVoigtVec (ε : Matrix (Fin 2) (Fin 2) ℝ) : Fin 3 → ℝ := ![ε 0 0, ε 1 1, 2 * ε 0 1]
+
 theorem planeVoigtVec_def (ε : Matrix (Fin 2) (Fin 2) ℝ) :
     planeVoigtVec ε = ![ε 0 0, ε 1 1, 2 * ε 0 1] := by rfl
+
 @[simp, grind =] theorem planeVoigtVec_apply_zero (ε : Matrix (Fin 2) (Fin 2) ℝ) :
     planeVoigtVec ε 0 = ε 0 0 := by rfl
+
 @[simp, grind =] theorem planeVoigtVec_apply_one (ε : Matrix (Fin 2) (Fin 2) ℝ) :
     planeVoigtVec ε 1 = ε 1 1 := by rfl
+
 @[simp, grind =] theorem planeVoigtVec_apply_two (ε : Matrix (Fin 2) (Fin 2) ℝ) :
     planeVoigtVec ε 2 = 2 * ε 0 1 := by rfl
+
 @[simp, grind =] theorem planeVoigtVec_zero : planeVoigtVec (0 : Matrix (Fin 2) (Fin 2) ℝ) = 0 := by
   ext i; fin_cases i <;> simp
 
@@ -207,26 +229,36 @@ noncomputable def planeStressMatrix (E ν : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   (E / (1 - ν ^ 2)) • Matrix.of fun (i j : Fin 3) ↦ match i, j with
     | 0, 0 => 1 | 0, 1 => ν | 0, 2 => 0 | 1, 0 => ν | 1, 1 => 1 | 1, 2 => 0
     | 2, 0 => 0 | 2, 1 => 0 | 2, 2 => (1 - ν) / 2
+
 theorem planeStressMatrix_def (E ν : ℝ) :
     planeStressMatrix E ν = (E / (1 - ν ^ 2)) • Matrix.of fun (i j : Fin 3) ↦ match i, j with
       | 0, 0 => 1 | 0, 1 => ν | 0, 2 => 0 | 1, 0 => ν | 1, 1 => 1 | 1, 2 => 0
       | 2, 0 => 0 | 2, 1 => 0 | 2, 2 => (1 - ν) / 2 := by rfl
+
 @[simp, grind =] theorem planeStressMatrix_00 (E ν : ℝ) :
     planeStressMatrix E ν 0 0 = E / (1 - ν ^ 2) := by simp [planeStressMatrix_def]
+
 @[simp, grind =] theorem planeStressMatrix_01 (E ν : ℝ) :
     planeStressMatrix E ν 0 1 = E / (1 - ν ^ 2) * ν := by simp [planeStressMatrix_def]
+
 @[simp, grind =] theorem planeStressMatrix_02 (E ν : ℝ) : planeStressMatrix E ν 0 2 = 0 := by
   simp [planeStressMatrix_def]
+
 @[simp, grind =] theorem planeStressMatrix_10 (E ν : ℝ) :
     planeStressMatrix E ν 1 0 = E / (1 - ν ^ 2) * ν := by simp [planeStressMatrix_def]
+
 @[simp, grind =] theorem planeStressMatrix_11 (E ν : ℝ) :
     planeStressMatrix E ν 1 1 = E / (1 - ν ^ 2) := by simp [planeStressMatrix_def]
+
 @[simp, grind =] theorem planeStressMatrix_12 (E ν : ℝ) : planeStressMatrix E ν 1 2 = 0 := by
   simp [planeStressMatrix_def]
+
 @[simp, grind =] theorem planeStressMatrix_20 (E ν : ℝ) : planeStressMatrix E ν 2 0 = 0 := by
   simp [planeStressMatrix_def]
+
 @[simp, grind =] theorem planeStressMatrix_21 (E ν : ℝ) : planeStressMatrix E ν 2 1 = 0 := by
   simp [planeStressMatrix_def]
+
 @[simp, grind =] theorem planeStressMatrix_22 (E ν : ℝ) :
     planeStressMatrix E ν 2 2 = E / (1 - ν ^ 2) * ((1 - ν) / 2) := by simp [planeStressMatrix_def]
 
@@ -282,6 +314,7 @@ noncomputable def embed3DStrain (ε₂ : Matrix (Fin 2) (Fin 2) ℝ) (γ₁₃ �
     | 0, 0 => ε₂ 0 0 | 0, 1 => ε₂ 0 1 | 0, 2 => γ₁₃ / 2
     | 1, 0 => ε₂ 1 0 | 1, 1 => ε₂ 1 1 | 1, 2 => γ₂₃ / 2
     | 2, 0 => γ₁₃ / 2 | 2, 1 => γ₂₃ / 2 | 2, 2 => ε₃₃
+
 theorem embed3DStrain_def (ε₂ : Matrix (Fin 2) (Fin 2) ℝ) (γ₁₃ γ₂₃ ε₃₃ : ℝ) :
     embed3DStrain ε₂ γ₁₃ γ₂₃ ε₃₃ = Matrix.of fun (i j : Fin 3) ↦ match i, j with
       | 0, 0 => ε₂ 0 0 | 0, 1 => ε₂ 0 1 | 0, 2 => γ₁₃ / 2
@@ -303,6 +336,7 @@ theorem isSymm_embed3DStrain {ε₂ : Matrix (Fin 2) (Fin 2) ℝ} (hε₂ : ε�
 /-- Optimal plane-stress out-of-plane normal strain `-(ν / (1 - ν)) * (ε₂ 0 0 + ε₂ 1 1)`. -/
 noncomputable def planeStressOutOfPlaneStrain (ν : ℝ) (ε₂ : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   -(ν / (1 - ν)) * (ε₂ 0 0 + ε₂ 1 1)
+
 theorem planeStressOutOfPlaneStrain_def (ν : ℝ) (ε₂ : Matrix (Fin 2) (Fin 2) ℝ) :
     planeStressOutOfPlaneStrain ν ε₂ = -(ν / (1 - ν)) * (ε₂ 0 0 + ε₂ 1 1) := by rfl
 
@@ -414,10 +448,14 @@ section HomogenizationBounds
 
 /-- Two-phase Voigt arithmetic upper bound `c₁ * M₁ + c₂ * M₂`. -/
 def voigtBound (c₁ c₂ M₁ M₂ : ℝ) : ℝ := c₁ * M₁ + c₂ * M₂
+
 theorem voigtBound_def (c₁ c₂ M₁ M₂ : ℝ) : voigtBound c₁ c₂ M₁ M₂ = c₁ * M₁ + c₂ * M₂ := by rfl
+
 /-- Two-phase Reuss harmonic lower bound `(c₁ / M₁ + c₂ / M₂)⁻¹`. -/
 noncomputable def reussBound (c₁ c₂ M₁ M₂ : ℝ) : ℝ := (c₁ / M₁ + c₂ / M₂)⁻¹
+
 theorem reussBound_def (c₁ c₂ M₁ M₂ : ℝ) : reussBound c₁ c₂ M₁ M₂ = (c₁ / M₁ + c₂ / M₂)⁻¹ := by rfl
+
 /-- Rational form `M₁ * M₂ / (c₁ * M₂ + c₂ * M₁)` of `reussBound` when `M₁ ≠ 0` and `M₂ ≠ 0`. -/
 theorem reussBound_eq_div {c₁ c₂ M₁ M₂ : ℝ} (hM₁ : M₁ ≠ 0) (hM₂ : M₂ ≠ 0) :
     reussBound c₁ c₂ M₁ M₂ = M₁ * M₂ / (c₁ * M₂ + c₂ * M₁) := by
@@ -425,14 +463,19 @@ theorem reussBound_eq_div {c₁ c₂ M₁ M₂ : ℝ} (hM₁ : M₁ ≠ 0) (hM�
 
 /-- Dimension-dependent Walpole bulk reference shift `2 * (d - 1) / d * μ₀`. -/
 noncomputable def walpoleBulkShift (d : ℕ) (μ₀ : ℝ) : ℝ := 2 * ((d : ℝ) - 1) / (d : ℝ) * μ₀
+
 theorem walpoleBulkShift_def (d : ℕ) (μ₀ : ℝ) :
     walpoleBulkShift d μ₀ = 2 * ((d : ℝ) - 1) / (d : ℝ) * μ₀ := by rfl
+
 @[simp, grind =] theorem walpoleBulkShift_zero_right (d : ℕ) : walpoleBulkShift d 0 = 0 := by
   rw [walpoleBulkShift_def, mul_zero]
+
 @[simp, grind =] theorem walpoleBulkShift_two (μ₀ : ℝ) : walpoleBulkShift 2 μ₀ = μ₀ := by
   rw [walpoleBulkShift_def]; norm_num
+
 @[simp, grind =] theorem walpoleBulkShift_three (μ₀ : ℝ) : walpoleBulkShift 3 μ₀ = 4 / 3 * μ₀ := by
   rw [walpoleBulkShift_def]; norm_num
+
 /-- Positivity of `walpoleBulkShift d μ₀` for `2 ≤ d` and `0 < μ₀`. -/
 theorem walpoleBulkShift_pos {d : ℕ} (hd : 2 ≤ d) {μ₀ : ℝ} (hμ₀ : 0 < μ₀) :
     0 < walpoleBulkShift d μ₀ := by
@@ -441,6 +484,7 @@ theorem walpoleBulkShift_pos {d : ℕ} (hd : 2 ≤ d) {μ₀ : ℝ} (hμ₀ : 0 
 
 @[simp, grind =] theorem eshelbyTheta0_zero_right (d : ℕ) (κ₀ : ℝ) : eshelbyTheta0 d κ₀ 0 = 0 := by
   rw [eshelbyTheta0_def, zero_mul, zero_div]
+
 @[simp, grind =] theorem eshelbyTheta0_two (κ₀ μ₀ : ℝ) :
     eshelbyTheta0 2 κ₀ μ₀ = κ₀ * μ₀ / (κ₀ + 2 * μ₀) := by
   rw [eshelbyTheta0_def]
@@ -448,9 +492,11 @@ theorem walpoleBulkShift_pos {d : ℕ} (hd : 2 ≤ d) {μ₀ : ℝ} (hμ₀ : 0 
       4 * (κ₀ * μ₀) := by push_cast; ring
   have hden : 2 * ((2 : ℕ) : ℝ) * (κ₀ + 2 * μ₀) = 4 * (κ₀ + 2 * μ₀) := by push_cast; ring
   rw [hnum, hden, mul_div_mul_left _ _ (by norm_num)]
+
 @[simp, grind =] theorem eshelbyTheta0_three (κ₀ μ₀ : ℝ) :
     eshelbyTheta0 3 κ₀ μ₀ = μ₀ * (9 * κ₀ + 8 * μ₀) / (6 * (κ₀ + 2 * μ₀)) := by
   rw [eshelbyTheta0_def]; congr 1 <;> push_cast <;> ring
+
 /-- Positivity of `eshelbyTheta0 d κ₀ μ₀` for `2 ≤ d`, `0 < κ₀`, `0 < μ₀`. -/
 theorem eshelbyTheta0_pos {d : ℕ} (hd : 2 ≤ d) {κ₀ μ₀ : ℝ} (hκ₀ : 0 < κ₀) (hμ₀ : 0 < μ₀) :
     0 < eshelbyTheta0 d κ₀ μ₀ := by
@@ -501,6 +547,7 @@ theorem eshelbyTheta0_lt_eshelbyTheta0 {d : ℕ} (hd : 2 ≤ d) {κ₁ κ₂ μ�
 /-- Division-safe Walpole rational form of the shifted harmonic mean. -/
 noncomputable def shiftedHarmonicBound (c₁ c₂ M₁ M₂ Mstar : ℝ) : ℝ :=
   voigtBound c₁ c₂ M₁ M₂ - c₁ * c₂ * (M₁ - M₂) ^ 2 / (c₂ * M₁ + c₁ * M₂ + Mstar)
+
 theorem shiftedHarmonicBound_def (c₁ c₂ M₁ M₂ Mstar : ℝ) :
     shiftedHarmonicBound c₁ c₂ M₁ M₂ Mstar =
       voigtBound c₁ c₂ M₁ M₂ - c₁ * c₂ * (M₁ - M₂) ^ 2 / (c₂ * M₁ + c₁ * M₂ + Mstar) := by rfl
@@ -523,12 +570,14 @@ theorem inv_shiftedHarmonicBound_add_eq {c₁ c₂ M₁ M₂ Mstar : ℝ} (hc : 
       c₁ / (M₁ + Mstar) + c₂ / (M₂ + Mstar) := by
   rw [shiftedHarmonicBound_add_eq hc hden, inv_div, div_add_div _ _ h1 h2]
   congr 1; linear_combination -Mstar * hc
+
 /-- Harmonic-shifted form `(c₁ / (M₁ + Mstar) + c₂ / (M₂ + Mstar))⁻¹ - Mstar`. -/
 theorem shiftedHarmonicBound_eq_harmonic_sub {c₁ c₂ M₁ M₂ Mstar : ℝ} (hc : c₁ + c₂ = 1)
     (h1 : M₁ + Mstar ≠ 0) (h2 : M₂ + Mstar ≠ 0) (hden : c₂ * M₁ + c₁ * M₂ + Mstar ≠ 0) :
     shiftedHarmonicBound c₁ c₂ M₁ M₂ Mstar =
       (c₁ / (M₁ + Mstar) + c₂ / (M₂ + Mstar))⁻¹ - Mstar := by
   rw [← inv_shiftedHarmonicBound_add_eq hc h1 h2 hden, inv_inv, add_sub_cancel_right]
+
 /-- At zero shift `Mstar = 0`, `shiftedHarmonicBound` reduces to `reussBound`. -/
 theorem shiftedHarmonicBound_zero_eq_reussBound {c₁ c₂ M₁ M₂ : ℝ} (hc : c₁ + c₂ = 1)
     (h1 : M₁ ≠ 0) (h2 : M₂ ≠ 0) (hden : c₂ * M₁ + c₁ * M₂ ≠ 0) :
@@ -544,6 +593,7 @@ private lemma denom_shiftedHarmonicBound_pos {c₁ c₂ M₁ M₂ Mstar : ℝ}
   have h2 : c₁ * min M₁ M₂ ≤ c₁ * M₂ := mul_le_mul_of_nonneg_left (min_le_right M₁ M₂) hc₁.le
   have hsum : (c₂ + c₁) * min M₁ M₂ = min M₁ M₂ := by rw [add_comm, hc, one_mul]
   linarith
+
 /-- Strict monotonicity of `shiftedHarmonicBound c₁ c₂ M₁ M₂ Mstar` for `Mstar > -min M₁ M₂`. -/
 theorem shiftedHarmonicBound_strictMono {c₁ c₂ M₁ M₂ Mstar₁ Mstar₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc : c₁ + c₂ = 1) (hne : M₁ ≠ M₂)
@@ -555,11 +605,13 @@ theorem shiftedHarmonicBound_strictMono {c₁ c₂ M₁ M₂ Mstar₁ Mstar₂ :
   rw [shiftedHarmonicBound_def, shiftedHarmonicBound_def]
   linarith [div_lt_div_of_pos_left hnum hd1 (by linarith :
     c₂ * M₁ + c₁ * M₂ + Mstar₁ < c₂ * M₁ + c₁ * M₂ + Mstar₂)]
+
 /-- `StrictMonoOn` formulation of strict monotonicity on `Set.Ioi (-min M₁ M₂)`. -/
 theorem strictMonoOn_shiftedHarmonicBound {c₁ c₂ M₁ M₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc : c₁ + c₂ = 1) (hne : M₁ ≠ M₂) :
     StrictMonoOn (shiftedHarmonicBound c₁ c₂ M₁ M₂) (Set.Ioi (-min M₁ M₂)) :=
   fun _ ha _ _ hab ↦ shiftedHarmonicBound_strictMono hc₁ hc₂ hc hne ha hab
+
 /-- Strict Voigt upper bound `shiftedHarmonicBound < voigtBound` for `Mstar > -min M₁ M₂`. -/
 theorem shiftedHarmonicBound_lt_voigtBound {c₁ c₂ M₁ M₂ Mstar : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc : c₁ + c₂ = 1) (hne : M₁ ≠ M₂) (hMstar : -min M₁ M₂ < Mstar) :
@@ -572,24 +624,31 @@ theorem shiftedHarmonicBound_lt_voigtBound {c₁ c₂ M₁ M₂ Mstar : ℝ}
 /-- `d`-dimensional Hashin–Shtrikman effective bulk modulus referenced to shear modulus `μ₀`. -/
 noncomputable def hashinShtrikmanBulk (d : ℕ) (c₁ c₂ κ₁ κ₂ μ₀ : ℝ) : ℝ :=
   shiftedHarmonicBound c₁ c₂ κ₁ κ₂ (walpoleBulkShift d μ₀)
+
 theorem hashinShtrikmanBulk_def (d : ℕ) (c₁ c₂ κ₁ κ₂ μ₀ : ℝ) :
     hashinShtrikmanBulk d c₁ c₂ κ₁ κ₂ μ₀ =
       shiftedHarmonicBound c₁ c₂ κ₁ κ₂ (walpoleBulkShift d μ₀) := by rfl
+
 /-- `d`-dimensional Hashin–Shtrikman effective shear modulus referenced to `(κ₀, μ₀)`. -/
 noncomputable def hashinShtrikmanShear (d : ℕ) (c₁ c₂ μ₁ μ₂ κ₀ μ₀ : ℝ) : ℝ :=
   shiftedHarmonicBound c₁ c₂ μ₁ μ₂ (eshelbyTheta0 d κ₀ μ₀)
+
 theorem hashinShtrikmanShear_def (d : ℕ) (c₁ c₂ μ₁ μ₂ κ₀ μ₀ : ℝ) :
     hashinShtrikmanShear d c₁ c₂ μ₁ μ₂ κ₀ μ₀ =
       shiftedHarmonicBound c₁ c₂ μ₁ μ₂ (eshelbyTheta0 d κ₀ μ₀) := by rfl
+
 /-- `d`-dimensional spherical-inclusion Mori–Tanaka effective bulk modulus. -/
 noncomputable def moriTanakaBulk (d : ℕ) (cₘ cᵢ κₘ κᵢ μₘ : ℝ) : ℝ :=
   κₘ + cᵢ * (κᵢ - κₘ) * κₘ / (κₘ + cₘ * eshelbySphereBulk d κₘ μₘ * (κᵢ - κₘ))
+
 theorem moriTanakaBulk_def (d : ℕ) (cₘ cᵢ κₘ κᵢ μₘ : ℝ) :
     moriTanakaBulk d cₘ cᵢ κₘ κᵢ μₘ =
       κₘ + cᵢ * (κᵢ - κₘ) * κₘ / (κₘ + cₘ * eshelbySphereBulk d κₘ μₘ * (κᵢ - κₘ)) := by rfl
+
 /-- `d`-dimensional spherical-inclusion Mori–Tanaka effective shear modulus. -/
 noncomputable def moriTanakaShear (d : ℕ) (cₘ cᵢ κₘ μₘ μᵢ : ℝ) : ℝ :=
   μₘ + cᵢ * (μᵢ - μₘ) * μₘ / (μₘ + cₘ * eshelbySphereShear d κₘ μₘ * (μᵢ - μₘ))
+
 theorem moriTanakaShear_def (d : ℕ) (cₘ cᵢ κₘ μₘ μᵢ : ℝ) :
     moriTanakaShear d cₘ cᵢ κₘ μₘ μᵢ =
       μₘ + cᵢ * (μᵢ - μₘ) * μₘ / (μₘ + cₘ * eshelbySphereShear d κₘ μₘ * (μᵢ - μₘ)) := by rfl
@@ -654,6 +713,7 @@ theorem moriTanakaBulk_eq_hashinShtrikmanBulk {d : ℕ} (hd : 2 ≤ d) {cₘ c�
   rw [moriTanakaBulk_def, hashinShtrikmanBulk_def,
     eshelbySphereBulk_eq_div_walpoleBulkShift (by omega)]
   exact moriTanaka_eq_shiftedHarmonic_aux hc hκₘ.ne' (by linarith) hden.ne'
+
 /-- Mori–Tanaka = Hashin–Shtrikman shear modulus coincidence for `2 ≤ d`, `0 ≤ cₘ, cᵢ`,
 `cₘ + cᵢ = 1`, `0 < κₘ, μₘ`, and `0 ≤ μᵢ`. -/
 theorem moriTanakaShear_eq_hashinShtrikmanShear {d : ℕ} (hd : 2 ≤ d) {cₘ cᵢ κₘ μₘ μᵢ : ℝ}
@@ -677,6 +737,7 @@ theorem reussBound_lt_hashinShtrikmanBulk {d : ℕ} (hd : 2 ≤ d) {c₁ c₂ κ
     hashinShtrikmanBulk_def]
   exact shiftedHarmonicBound_strictMono hc₁ hc₂ hc hκ.ne'
     (by rw [min_eq_right hκ.le]; linarith) (walpoleBulkShift_pos hd hμ₂)
+
 /-- Strict middle link between lower and upper Hashin–Shtrikman bulk bounds for `0 < μ₂ < μ₁`. -/
 theorem hashinShtrikmanBulk_lt_hashinShtrikmanBulk {d : ℕ} (hd : 2 ≤ d) {c₁ c₂ κ₁ κ₂ μ₁ μ₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc : c₁ + c₂ = 1) (hκ₂ : 0 < κ₂) (hκ : κ₂ < κ₁)
@@ -690,6 +751,7 @@ theorem hashinShtrikmanBulk_lt_hashinShtrikmanBulk {d : ℕ} (hd : 2 ≤ d) {c�
   rw [hashinShtrikmanBulk_def, hashinShtrikmanBulk_def]
   exact shiftedHarmonicBound_strictMono hc₁ hc₂ hc hκ.ne'
     (by rw [min_eq_right hκ.le]; linarith) hWlt
+
 /-- Strict upper link `hashinShtrikmanBulk < voigtBound` for `2 ≤ d`, `0 < κ₂ < κ₁`, `0 < μ₁`. -/
 theorem hashinShtrikmanBulk_lt_voigtBound {d : ℕ} (hd : 2 ≤ d) {c₁ c₂ κ₁ κ₂ μ₁ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc : c₁ + c₂ = 1) (hκ₂ : 0 < κ₂) (hκ : κ₂ < κ₁) (hμ₁ : 0 < μ₁) :
@@ -697,6 +759,7 @@ theorem hashinShtrikmanBulk_lt_voigtBound {d : ℕ} (hd : 2 ≤ d) {c₁ c₂ κ
   have hW1 : 0 < walpoleBulkShift d μ₁ := walpoleBulkShift_pos hd hμ₁
   rw [hashinShtrikmanBulk_def]
   exact shiftedHarmonicBound_lt_voigtBound hc₁ hc₂ hc hκ.ne' (by rw [min_eq_right hκ.le]; linarith)
+
 /-- Complete strict Reuss–HS⁻–HS⁺–Voigt ordering chain for the `d`-dimensional bulk modulus. -/
 theorem hashinShtrikmanBulk_bounds_chain {d : ℕ} (hd : 2 ≤ d) {c₁ c₂ κ₁ κ₂ μ₁ μ₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc : c₁ + c₂ = 1) (hκ₂ : 0 < κ₂) (hκ : κ₂ < κ₁)
@@ -717,6 +780,7 @@ theorem reussBound_lt_hashinShtrikmanShear {d : ℕ} (hd : 2 ≤ d) {c₁ c₂ �
     hashinShtrikmanShear_def]
   exact shiftedHarmonicBound_strictMono hc₁ hc₂ hc hμ.ne'
     (by rw [min_eq_right hμ.le]; linarith) (eshelbyTheta0_pos hd hκ₂ hμ₂)
+
 /-- Strict middle link between lower and upper Hashin–Shtrikman shear bounds. -/
 theorem hashinShtrikmanShear_lt_hashinShtrikmanShear {d : ℕ} (hd : 2 ≤ d) {c₁ c₂ κ₁ κ₂ μ₁ μ₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc : c₁ + c₂ = 1) (hκ₂ : 0 < κ₂) (hκ : κ₂ < κ₁)
@@ -726,6 +790,7 @@ theorem hashinShtrikmanShear_lt_hashinShtrikmanShear {d : ℕ} (hd : 2 ≤ d) {c
   rw [hashinShtrikmanShear_def, hashinShtrikmanShear_def]
   exact shiftedHarmonicBound_strictMono hc₁ hc₂ hc hμ.ne' (by rw [min_eq_right hμ.le]; linarith)
     (eshelbyTheta0_lt_eshelbyTheta0 hd hκ₂ hκ hμ₂ hμ)
+
 /-- Strict upper link `hashinShtrikmanShear < voigtBound` for `2 ≤ d`, `0 < κ₁`, `0 < μ₂ < μ₁`. -/
 theorem hashinShtrikmanShear_lt_voigtBound {d : ℕ} (hd : 2 ≤ d) {c₁ c₂ κ₁ μ₁ μ₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc : c₁ + c₂ = 1) (hκ₁ : 0 < κ₁) (hμ₂ : 0 < μ₂) (hμ : μ₂ < μ₁) :
@@ -733,6 +798,7 @@ theorem hashinShtrikmanShear_lt_voigtBound {d : ℕ} (hd : 2 ≤ d) {c₁ c₂ �
   have hθ1 : 0 < eshelbyTheta0 d κ₁ μ₁ := eshelbyTheta0_pos hd hκ₁ (hμ₂.trans hμ)
   rw [hashinShtrikmanShear_def]
   exact shiftedHarmonicBound_lt_voigtBound hc₁ hc₂ hc hμ.ne' (by rw [min_eq_right hμ.le]; linarith)
+
 /-- Complete strict Reuss–HS⁻–HS⁺–Voigt ordering chain for the `d`-dimensional shear modulus. -/
 theorem hashinShtrikmanShear_bounds_chain {d : ℕ} (hd : 2 ≤ d) {c₁ c₂ κ₁ κ₂ μ₁ μ₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc : c₁ + c₂ = 1) (hκ₂ : 0 < κ₂) (hκ : κ₂ < κ₁)
@@ -752,29 +818,37 @@ private lemma shiftedHarmonicBound_void_zero {θ : ℝ} (hθ : 0 < θ) (M : ℝ)
   by_cases hM : M = 0
   · subst hM; simp
   · have hθ_ne : θ ≠ 0 := hθ.ne'; field_simp; ring
+
 /-- Vanishing of the lower Hashin–Shtrikman bulk bound at void porosity `0 < θ`. -/
 theorem hashinShtrikmanBulk_void_lower {d : ℕ} {θ : ℝ} (hθ : 0 < θ) (κₘ : ℝ) :
     hashinShtrikmanBulk d (1 - θ) θ κₘ 0 0 = 0 := by
   rw [hashinShtrikmanBulk_def, walpoleBulkShift_zero_right]
   exact shiftedHarmonicBound_void_zero hθ κₘ
+
 /-- Vanishing of the lower Hashin–Shtrikman shear bound at void porosity `0 < θ`. -/
 theorem hashinShtrikmanShear_void_lower {d : ℕ} {θ : ℝ} (hθ : 0 < θ) (μₘ : ℝ) :
     hashinShtrikmanShear d (1 - θ) θ μₘ 0 0 0 = 0 := by
   rw [hashinShtrikmanShear_def, eshelbyTheta0_zero_right]
   exact shiftedHarmonicBound_void_zero hθ μₘ
+
 /-- Effective bulk modulus of a porous solid with spherical voids at porosity `θ`. -/
 noncomputable def porousMoriTanakaBulk (d : ℕ) (θ κₘ μₘ : ℝ) : ℝ :=
   moriTanakaBulk d (1 - θ) θ κₘ 0 μₘ
+
 theorem porousMoriTanakaBulk_def (d : ℕ) (θ κₘ μₘ : ℝ) :
     porousMoriTanakaBulk d θ κₘ μₘ = moriTanakaBulk d (1 - θ) θ κₘ 0 μₘ := by rfl
+
 /-- Effective shear modulus of a porous solid with spherical voids at porosity `θ`. -/
 noncomputable def porousMoriTanakaShear (d : ℕ) (θ κₘ μₘ : ℝ) : ℝ :=
   moriTanakaShear d (1 - θ) θ κₘ μₘ 0
+
 theorem porousMoriTanakaShear_def (d : ℕ) (θ κₘ μₘ : ℝ) :
     porousMoriTanakaShear d θ κₘ μₘ = moriTanakaShear d (1 - θ) θ κₘ μₘ 0 := by rfl
+
 @[simp, grind =] theorem porousMoriTanakaBulk_zero (d : ℕ) (κₘ μₘ : ℝ) :
     porousMoriTanakaBulk d 0 κₘ μₘ = κₘ := by
   rw [porousMoriTanakaBulk_def, moriTanakaBulk_def]; simp
+
 @[simp, grind =] theorem porousMoriTanakaShear_zero (d : ℕ) (κₘ μₘ : ℝ) :
     porousMoriTanakaShear d 0 κₘ μₘ = μₘ := by
   rw [porousMoriTanakaShear_def, moriTanakaShear_def]; simp
@@ -790,6 +864,7 @@ private lemma porous_homographic_aux {θ M Mstar : ℝ} (hθ : 0 ≤ θ) (hM : 0
     field_simp; ring
   have h2 : 1 + M / Mstar * θ = (Mstar + θ * M) / Mstar := by field_simp
   rw [h1, h2]; field_simp; ring
+
 /-- Homographic form `(1 - θ) * κₘ / (1 + (κₘ / walpoleBulkShift d μₘ) * θ)` of
 `porousMoriTanakaBulk`. -/
 theorem porousMoriTanakaBulk_eq_homographic {d : ℕ} (hd : 2 ≤ d) {θ κₘ μₘ : ℝ}
@@ -799,6 +874,7 @@ theorem porousMoriTanakaBulk_eq_homographic {d : ℕ} (hd : 2 ≤ d) {θ κₘ �
   rw [porousMoriTanakaBulk_def, moriTanakaBulk_def,
     eshelbySphereBulk_eq_div_walpoleBulkShift (by omega)]
   exact porous_homographic_aux hθ hκₘ (walpoleBulkShift_pos hd hμₘ)
+
 /-- Homographic form `(1 - θ) * μₘ / (1 + (μₘ / eshelbyTheta0 d κₘ μₘ) * θ)` of
 `porousMoriTanakaShear`. -/
 theorem porousMoriTanakaShear_eq_homographic {d : ℕ} (hd : 2 ≤ d) {θ κₘ μₘ : ℝ}
@@ -808,6 +884,7 @@ theorem porousMoriTanakaShear_eq_homographic {d : ℕ} (hd : 2 ≤ d) {θ κₘ 
   rw [porousMoriTanakaShear_def, moriTanakaShear_def,
     eshelbySphereShear_eq_div_eshelbyTheta0 hd hκₘ hμₘ]
   exact porous_homographic_aux hθ hμₘ (eshelbyTheta0_pos hd hκₘ hμₘ)
+
 /-- 3D closed form of `porousMoriTanakaBulk 3 θ κₘ μₘ` for `0 ≤ θ`, `0 < κₘ`, `0 < μₘ`. -/
 theorem porousMoriTanakaBulk_three {θ κₘ μₘ : ℝ} (hθ : 0 ≤ θ) (hκₘ : 0 < κₘ) (hμₘ : 0 < μₘ) :
     porousMoriTanakaBulk 3 θ κₘ μₘ = 4 * (1 - θ) * κₘ * μₘ / (4 * μₘ + 3 * θ * κₘ) := by
@@ -818,6 +895,7 @@ theorem porousMoriTanakaBulk_three {θ κₘ μₘ : ℝ} (hθ : 0 ≤ θ) (hκ�
     (add_pos_of_pos_of_nonneg one_pos (mul_nonneg (div_nonneg hκₘ.le (by positivity)) hθ)).ne'
   rw [porousMoriTanakaBulk_eq_homographic (by decide) hθ hκₘ hμₘ, walpoleBulkShift_three]
   field_simp
+
 /-- 3D closed form of `porousMoriTanakaShear 3 θ κₘ μₘ` for `0 ≤ θ`, `0 < κₘ`, `0 < μₘ`. -/
 theorem porousMoriTanakaShear_three {θ κₘ μₘ : ℝ} (hθ : 0 ≤ θ) (hκₘ : 0 < κₘ) (hμₘ : 0 < μₘ) :
     porousMoriTanakaShear 3 θ κₘ μₘ =
@@ -837,6 +915,7 @@ theorem porousMoriTanakaShear_three {θ κₘ μₘ : ℝ} (hθ : 0 ≤ θ) (hκ
 private lemma porousProfile_pos {θ M α : ℝ} (hθ₀ : 0 ≤ θ) (hθ₁ : θ < 1)
     (hM : 0 < M) (hα : 0 < α) : 0 < (1 - θ) * M / (1 + α * θ) :=
   div_pos (mul_pos (by linarith) hM) (add_pos_of_pos_of_nonneg one_pos (mul_nonneg hα.le hθ₀))
+
 private lemma porousProfile_lt_voigt {θ M α : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1)
     (hM : 0 < M) (hα : 0 < α) : (1 - θ) * M / (1 + α * θ) < (1 - θ) * M :=
   div_lt_self (mul_pos (by linarith) hM) (by linarith [mul_pos hα hθ₀])
@@ -880,42 +959,49 @@ theorem porousMoriTanakaBulk_pos {d : ℕ} (hd : 2 ≤ d) {θ κₘ μₘ : ℝ}
     0 < porousMoriTanakaBulk d θ κₘ μₘ := by
   rw [porousMoriTanakaBulk_eq_homographic hd hθ₀ hκₘ hμₘ]
   exact porousProfile_pos hθ₀ hθ₁ hκₘ (div_pos hκₘ (walpoleBulkShift_pos hd hμₘ))
+
 /-- Positivity of `porousMoriTanakaShear` on `[0, 1)` for `2 ≤ d`, `0 < κₘ`, `0 < μₘ`. -/
 theorem porousMoriTanakaShear_pos {d : ℕ} (hd : 2 ≤ d) {θ κₘ μₘ : ℝ}
     (hθ₀ : 0 ≤ θ) (hθ₁ : θ < 1) (hκₘ : 0 < κₘ) (hμₘ : 0 < μₘ) :
     0 < porousMoriTanakaShear d θ κₘ μₘ := by
   rw [porousMoriTanakaShear_eq_homographic hd hθ₀ hκₘ hμₘ]
   exact porousProfile_pos hθ₀ hθ₁ hμₘ (div_pos hμₘ (eshelbyTheta0_pos hd hκₘ hμₘ))
+
 /-- Strict Voigt upper bound `porousMoriTanakaBulk < (1 - θ) * κₘ` on `(0, 1)` for `2 ≤ d`. -/
 theorem porousMoriTanakaBulk_lt_voigt {d : ℕ} (hd : 2 ≤ d) {θ κₘ μₘ : ℝ}
     (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (hκₘ : 0 < κₘ) (hμₘ : 0 < μₘ) :
     porousMoriTanakaBulk d θ κₘ μₘ < (1 - θ) * κₘ := by
   rw [porousMoriTanakaBulk_eq_homographic hd hθ₀.le hκₘ hμₘ]
   exact porousProfile_lt_voigt hθ₀ hθ₁ hκₘ (div_pos hκₘ (walpoleBulkShift_pos hd hμₘ))
+
 /-- Strict Voigt upper bound `porousMoriTanakaShear < (1 - θ) * μₘ` on `(0, 1)` for `2 ≤ d`. -/
 theorem porousMoriTanakaShear_lt_voigt {d : ℕ} (hd : 2 ≤ d) {θ κₘ μₘ : ℝ}
     (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (hκₘ : 0 < κₘ) (hμₘ : 0 < μₘ) :
     porousMoriTanakaShear d θ κₘ μₘ < (1 - θ) * μₘ := by
   rw [porousMoriTanakaShear_eq_homographic hd hθ₀.le hκₘ hμₘ]
   exact porousProfile_lt_voigt hθ₀ hθ₁ hμₘ (div_pos hμₘ (eshelbyTheta0_pos hd hκₘ hμₘ))
+
 /-- Strict decrease of `θ ↦ porousMoriTanakaBulk d θ κₘ μₘ` on `[0, 1)` for `2 ≤ d`. -/
 theorem strictAntiOn_porousMoriTanakaBulk {d : ℕ} (hd : 2 ≤ d) {κₘ μₘ : ℝ}
     (hκₘ : 0 < κₘ) (hμₘ : 0 < μₘ) :
     StrictAntiOn (fun θ ↦ porousMoriTanakaBulk d θ κₘ μₘ) (Set.Ico 0 1) :=
   (strictAntiOn_porousProfile hκₘ (div_pos hκₘ (walpoleBulkShift_pos hd hμₘ))).congr
     fun _ hθ ↦ (porousMoriTanakaBulk_eq_homographic hd hθ.1 hκₘ hμₘ).symm
+
 /-- Strict decrease of `θ ↦ porousMoriTanakaShear d θ κₘ μₘ` on `[0, 1)` for `2 ≤ d`. -/
 theorem strictAntiOn_porousMoriTanakaShear {d : ℕ} (hd : 2 ≤ d) {κₘ μₘ : ℝ}
     (hκₘ : 0 < κₘ) (hμₘ : 0 < μₘ) :
     StrictAntiOn (fun θ ↦ porousMoriTanakaShear d θ κₘ μₘ) (Set.Ico 0 1) :=
   (strictAntiOn_porousProfile hμₘ (div_pos hμₘ (eshelbyTheta0_pos hd hκₘ hμₘ))).congr
     fun _ hθ ↦ (porousMoriTanakaShear_eq_homographic hd hθ.1 hκₘ hμₘ).symm
+
 /-- Strict convexity of `θ ↦ porousMoriTanakaBulk d θ κₘ μₘ` on `[0, 1)` for `2 ≤ d`. -/
 theorem strictConvexOn_porousMoriTanakaBulk {d : ℕ} (hd : 2 ≤ d) {κₘ μₘ : ℝ}
     (hκₘ : 0 < κₘ) (hμₘ : 0 < μₘ) :
     StrictConvexOn ℝ (Set.Ico 0 1) (fun θ ↦ porousMoriTanakaBulk d θ κₘ μₘ) :=
   (strictConvexOn_porousProfile hκₘ (div_pos hκₘ (walpoleBulkShift_pos hd hμₘ))).congr
     fun _ hθ ↦ (porousMoriTanakaBulk_eq_homographic hd hθ.1 hκₘ hμₘ).symm
+
 /-- Strict convexity of `θ ↦ porousMoriTanakaShear d θ κₘ μₘ` on `[0, 1)` for `2 ≤ d`. -/
 theorem strictConvexOn_porousMoriTanakaShear {d : ℕ} (hd : 2 ≤ d) {κₘ μₘ : ℝ}
     (hκₘ : 0 < κₘ) (hμₘ : 0 < μₘ) :

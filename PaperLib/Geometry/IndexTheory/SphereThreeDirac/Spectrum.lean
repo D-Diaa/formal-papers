@@ -293,9 +293,11 @@ open MvPolynomial
 def HarmonicDiracPlus (k : ℕ) : Submodule ℂ PolySpinor :=
   (⨆ p ∈ Finset.antidiagonal k, BiharmonicSpinor p.1 p.2) ⊓
     LinearMap.ker (diracPolyOp - ((k : ℂ) + 3 / 2) • LinearMap.id)
+
 theorem HarmonicDiracPlus_def (k : ℕ) : HarmonicDiracPlus k =
     (⨆ p ∈ Finset.antidiagonal k, BiharmonicSpinor p.1 p.2) ⊓
       LinearMap.ker (diracPolyOp - ((k : ℂ) + 3 / 2) • LinearMap.id) := by rfl
+
 @[simp] theorem mem_HarmonicDiracPlus_iff {k : ℕ} {x : PolySpinor} :
     x ∈ HarmonicDiracPlus k ↔ x ∈ (⨆ p ∈ Finset.antidiagonal k, BiharmonicSpinor p.1 p.2) ∧
       diracPolyOp x = ((k : ℂ) + 3 / 2) • x := by
@@ -305,8 +307,10 @@ theorem HarmonicDiracPlus_def (k : ℕ) : HarmonicDiracPlus k =
 /-- Spherical positive Dirac eigenspace $\mathcal{E}^+_k \subset C(S^3, \mathbb{C}^2)$. -/
 def SphereDiracPlus (k : ℕ) : Submodule ℂ C(S3Point, ℂ × ℂ) :=
   (HarmonicDiracPlus k).map sphereSpinorEval
+
 theorem SphereDiracPlus_def (k : ℕ) :
     SphereDiracPlus k = (HarmonicDiracPlus k).map sphereSpinorEval := by rfl
+
 theorem mem_SphereDiracPlus_iff {k : ℕ} {φ : C(S3Point, ℂ × ℂ)} :
     φ ∈ SphereDiracPlus k ↔ ∃ x ∈ HarmonicDiracPlus k, sphereSpinorEval x = φ := by
   rw [SphereDiracPlus_def, Submodule.mem_map]
@@ -315,9 +319,11 @@ theorem mem_SphereDiracPlus_iff {k : ℕ} {φ : C(S3Point, ℂ × ℂ)} :
 def HarmonicDiracMinus (k : ℕ) : Submodule ℂ PolySpinor :=
   (⨆ p ∈ Finset.antidiagonal (k + 1), BiharmonicSpinor p.1 p.2) ⊓
     LinearMap.ker (diracPolyOp + ((k : ℂ) + 3 / 2) • LinearMap.id)
+
 theorem HarmonicDiracMinus_def (k : ℕ) : HarmonicDiracMinus k =
     (⨆ p ∈ Finset.antidiagonal (k + 1), BiharmonicSpinor p.1 p.2) ⊓
       LinearMap.ker (diracPolyOp + ((k : ℂ) + 3 / 2) • LinearMap.id) := by rfl
+
 @[simp] theorem mem_HarmonicDiracMinus_iff {k : ℕ} {x : PolySpinor} :
     x ∈ HarmonicDiracMinus k ↔
       x ∈ (⨆ p ∈ Finset.antidiagonal (k + 1), BiharmonicSpinor p.1 p.2) ∧
@@ -328,8 +334,10 @@ theorem HarmonicDiracMinus_def (k : ℕ) : HarmonicDiracMinus k =
 /-- Spherical negative Dirac eigenspace $\mathcal{E}^-_k \subset C(S^3, \mathbb{C}^2)$. -/
 def SphereDiracMinus (k : ℕ) : Submodule ℂ C(S3Point, ℂ × ℂ) :=
   (HarmonicDiracMinus k).map sphereSpinorEval
+
 theorem SphereDiracMinus_def (k : ℕ) :
     SphereDiracMinus k = (HarmonicDiracMinus k).map sphereSpinorEval := by rfl
+
 theorem mem_SphereDiracMinus_iff {k : ℕ} {φ : C(S3Point, ℂ × ℂ)} :
     φ ∈ SphereDiracMinus k ↔ ∃ x ∈ HarmonicDiracMinus k, sphereSpinorEval x = φ := by
   rw [SphereDiracMinus_def, Submodule.mem_map]
@@ -382,13 +390,16 @@ instance instFiniteDimensionalHarmonicDiracPlus (k : ℕ) :
     FiniteDimensional ℂ (HarmonicDiracPlus k) := by
   have := finiteDimensional_antidiag k; rw [HarmonicDiracPlus_def]
   exact Submodule.finiteDimensional_of_le inf_le_left
+
 instance instFiniteDimensionalSphereDiracPlus (k : ℕ) :
     FiniteDimensional ℂ (SphereDiracPlus k) := by
   rw [SphereDiracPlus_def]; exact finiteDimensional_map_sphereSpinorEval _
+
 instance instFiniteDimensionalHarmonicDiracMinus (k : ℕ) :
     FiniteDimensional ℂ (HarmonicDiracMinus k) := by
   have := finiteDimensional_antidiag (k + 1); rw [HarmonicDiracMinus_def]
   exact Submodule.finiteDimensional_of_le inf_le_left
+
 instance instFiniteDimensionalSphereDiracMinus (k : ℕ) :
     FiniteDimensional ℂ (SphereDiracMinus k) := by
   rw [SphereDiracMinus_def]; exact finiteDimensional_map_sphereSpinorEval _

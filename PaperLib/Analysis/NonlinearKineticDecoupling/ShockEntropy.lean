@@ -60,6 +60,7 @@ noncomputable def euclid1Equiv : ℝ ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 1) w
 /-- Evaluation formula for `euclid1Equiv`. -/
 @[simp, grind =] lemma euclid1Equiv_apply (r : ℝ) :
     euclid1Equiv r = EuclideanSpace.single 0 r := rfl
+
 /-- Evaluation formula for the inverse of `euclid1Equiv`. -/
 @[simp, grind =] lemma euclid1Equiv_symm_apply (v : EuclideanSpace ℝ (Fin 1)) :
     euclid1Equiv.symm v = v 0 := rfl
@@ -166,6 +167,7 @@ noncomputable def shockBlowupHomeomorph (t₀ x₀ σ : ℝ) {r : ℝ} (hr : r �
 @[simp, grind =] lemma shockBlowupHomeomorph_apply (t₀ x₀ σ : ℝ) {r : ℝ} (hr : r ≠ 0)
     (q : ℝ × ℝ) :
     shockBlowupHomeomorph t₀ x₀ σ hr q = (t₀ + r * q.1, x₀ + r * (q.2 + σ * q.1)) := rfl
+
 /-- Inverse evaluation formula for `shockBlowupHomeomorph`. -/
 @[simp, grind =] lemma shockBlowupHomeomorph_symm_apply (t₀ x₀ σ : ℝ) {r : ℝ}
     (hr : r ≠ 0) (p : ℝ × ℝ) : (shockBlowupHomeomorph t₀ x₀ σ hr).symm p =
@@ -452,25 +454,33 @@ end BlowupLimit
 /-- Standard smooth bump function on $\mathbb{R}$ equal to $1$ on $[-1, 1]$ and supported in
 $[-2, 2]$. -/
 noncomputable def stdShockBump : ContDiffBump (0 : ℝ) := ⟨1, 2, zero_lt_one, one_lt_two⟩
+
 /-- Inner plateau radius of `stdShockBump` equals $1$. -/
 @[simp, grind =] lemma stdShockBump_rIn : stdShockBump.rIn = 1 := rfl
+
 /-- Outer support radius of `stdShockBump` equals $2$. -/
 @[simp, grind =] lemma stdShockBump_rOut : stdShockBump.rOut = 2 := rfl
+
 /-- Value $\beta(0) = 1$ of `stdShockBump` at the origin. -/
 lemma stdShockBump_zero : stdShockBump 0 = 1 :=
   stdShockBump.one_of_mem_closedBall (Metric.mem_closedBall_self zero_le_one)
+
 private lemma continuous_stdShockBump : Continuous (stdShockBump : ℝ → ℝ) :=
   (stdShockBump.contDiff (n := (1 : ℕ∞))).continuous
+
 private lemma continuous_deriv_stdShockBump : Continuous (deriv (stdShockBump : ℝ → ℝ)) :=
   (stdShockBump.contDiff (n := (1 : ℕ∞))).continuous_deriv le_rfl
+
 /-- `stdShockBump` vanishes outside $[-2, 2]$. -/
 lemma stdShockBump_eq_zero {s : ℝ} (hs : 2 < |s|) : stdShockBump s = 0 :=
   stdShockBump.zero_of_le_dist (by simpa [Real.dist_eq] using hs.le)
+
 /-- The derivative of `stdShockBump` vanishes strictly outside $[-2, 2]$. -/
 lemma deriv_stdShockBump_eq_zero {s : ℝ} (hs : 2 < |s|) : deriv stdShockBump s = 0 := by
   simpa using Filter.EventuallyEq.deriv_eq (Filter.eventually_of_mem
     ((isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_abs).mem_nhds hs)
     fun _ hz ↦ stdShockBump_eq_zero hz)
+
 /-- Strict positivity of $\int_{\mathbb{R}} \beta(\tau)\,d\tau > 0$ for `stdShockBump`. -/
 theorem integral_stdShockBump_pos : 0 < ∫ τ : ℝ, stdShockBump τ :=
   integral_pos_of_integrable_nonneg_ne_zero continuous_stdShockBump
@@ -536,6 +546,7 @@ $\varphi_r(t, x) = r^{-1} b((t - t_0)/r) b((x - x_0)/r - \sigma (t - t_0)/r)$. -
 noncomputable def rescaledShockTest (t₀ x₀ σ r : ℝ) (p : ℝ × ℝ) : ℝ :=
   r⁻¹ * (stdShockBump ((p.1 - t₀) / r) *
     stdShockBump ((p.2 - x₀) / r - σ * ((p.1 - t₀) / r)))
+
 /-- Pointwise evaluation formula for `rescaledShockTest`. -/
 @[simp, grind =] lemma rescaledShockTest_apply (t₀ x₀ σ r : ℝ) (p : ℝ × ℝ) :
     rescaledShockTest t₀ x₀ σ r p = r⁻¹ * (stdShockBump ((p.1 - t₀) / r) *
@@ -726,10 +737,12 @@ private lemma deriv_fst_eq_fderiv_prod {φ : ℝ × ℝ → ℝ} (h1 : ContDiff 
     deriv (fun s ↦ φ (s, p.2)) p.1 = fderiv ℝ φ p (1, 0) :=
   ((h1.differentiable one_ne_zero p).hasFDerivAt.comp_hasDerivAt p.1
     ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2))).deriv
+
 private lemma deriv_snd_eq_fderiv_prod {φ : ℝ × ℝ → ℝ} (h1 : ContDiff ℝ 1 φ) (p : ℝ × ℝ) :
     deriv (fun x ↦ φ (p.1, x)) p.2 = fderiv ℝ φ p (0, 1) :=
   ((h1.differentiable one_ne_zero p).hasFDerivAt.comp_hasDerivAt p.2
     ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2))).deriv
+
 private lemma eq_zero_and_derivs_of_notMem_tsupport {φ : ℝ × ℝ → ℝ}
     (h1 : ContDiff ℝ 1 φ) {p : ℝ × ℝ} (hnp : p ∉ tsupport φ) : φ p = 0 ∧
       deriv (fun s ↦ φ (s, p.2)) p.1 = 0 ∧ deriv (fun x ↦ φ (p.1, x)) p.2 = 0 := by
@@ -876,13 +889,16 @@ private lemma locallyIntegrableOn_sign_mul_sub {D : Set (ℝ × ℝ)} {u v : ℝ
 
 private noncomputable def euclid1SpaceTimeHomeomorph : ℝ × ℝ ≃ₜ ℝ × EuclideanSpace ℝ (Fin 1) :=
   (Homeomorph.refl ℝ).prodCongr euclid1Equiv.toHomeomorph
+
 private lemma measurePreserving_euclid1SpaceTimeHomeomorph :
     MeasurePreserving euclid1SpaceTimeHomeomorph volume volume := by
   rw [Measure.volume_eq_prod, Measure.volume_eq_prod]
   exact (MeasurePreserving.id volume).prod euclid1Equiv.measurePreserving
+
 private lemma isOpen_preimage_euclid1 {D : Set (ℝ × ℝ)} (hD : IsOpen D) :
     IsOpen (Prod.map id euclid1Equiv.symm ⁻¹' D) :=
   hD.preimage (continuous_fst.prodMk (euclid1Equiv.symm.continuous.comp continuous_snd))
+
 private lemma preimage_euclid1SpaceTimeHomeomorph (D : Set (ℝ × ℝ)) :
     euclid1SpaceTimeHomeomorph ⁻¹' (Prod.map id euclid1Equiv.symm ⁻¹' D) = D := by
   ext ⟨s, x⟩; simp [euclid1SpaceTimeHomeomorph]
@@ -1235,6 +1251,7 @@ theorem satisfiesKruzkovEntropyOn_travelingStep_iff {F : ℝ → EuclideanSpace 
 /-- One-dimensional inviscid Burgers flux $F(s) = \frac{1}{2} s^2 e_0 \in \mathbb{R}^1$. -/
 noncomputable def burgersFlux1D (s : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   EuclideanSpace.single 0 (s ^ 2 / 2)
+
 /-- Pointwise evaluation formula for `burgersFlux1D`. -/
 @[simp, grind =] lemma burgersFlux1D_apply (s : ℝ) :
     burgersFlux1D s = EuclideanSpace.single 0 (s ^ 2 / 2) := rfl
@@ -1313,20 +1330,24 @@ theorem burgersExpansiveShock_weak_not_kruzkovEntropy :
 /-- Centered inviscid Burgers rarefaction wave $u(t, x) = \max(0, \min(1, x / t))$ connecting
 left state $u_- = 0$ to right state $u_+ = 1$ on $(0, \infty) \times \mathbb{R}$. -/
 noncomputable def burgersRarefaction (p : ℝ × ℝ) : ℝ := max 0 (min 1 (p.2 / p.1))
+
 /-- Pointwise evaluation formula for `burgersRarefaction`. -/
 @[simp, grind =] lemma burgersRarefaction_apply (p : ℝ × ℝ) :
     burgersRarefaction p = max 0 (min 1 (p.2 / p.1)) := rfl
+
 /-- On $\{x \le 0, t > 0\}$, `burgersRarefaction` vanishes identically. -/
 lemma burgersRarefaction_of_nonpos {t x : ℝ} (ht : 0 < t) (hx : x ≤ 0) :
     burgersRarefaction (t, x) = 0 := by
   have hle : x / t ≤ 0 := div_nonpos_of_nonpos_of_nonneg hx ht.le
   simp [burgersRarefaction, min_eq_right (hle.trans zero_le_one), max_eq_left hle]
+
 /-- Inside the rarefaction fan $\{0 < x < t\}$, `burgersRarefaction` equals $x / t$. -/
 lemma burgersRarefaction_of_mem_Ioo {t x : ℝ} (hx0 : 0 < x) (hxt : x < t) :
     burgersRarefaction (t, x) = x / t := by
   have ht : 0 < t := hx0.trans hxt
   simp [burgersRarefaction, min_eq_right ((div_le_one ht).mpr hxt.le),
     max_eq_right (div_nonneg hx0.le ht.le)]
+
 /-- On $\{t \le x, t > 0\}$, `burgersRarefaction` equals $1$. -/
 lemma burgersRarefaction_of_le {t x : ℝ} (ht : 0 < t) (htx : t ≤ x) :
     burgersRarefaction (t, x) = 1 := by

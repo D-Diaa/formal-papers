@@ -210,30 +210,38 @@ theorem exists_isSource_le [Finite V] (D : Digraph V) (C : D.SCC) :
 /-- A strongly connected component `C` is a strict source (`s`-SCC) if it is a source and not a
 sink. -/
 def SCC.IsStrictSource {D : Digraph V} (C : D.SCC) : Prop := C.IsSource ∧ ¬ C.IsSink
+
 lemma SCC.isStrictSource_def {D : Digraph V} (C : D.SCC) :
     C.IsStrictSource = (C.IsSource ∧ ¬ C.IsSink) := rfl
+
 @[grind =] theorem SCC.isStrictSource_iff {D : Digraph V} {C : D.SCC} :
     C.IsStrictSource ↔ C.IsSource ∧ ¬ C.IsSink := .rfl
 
 /-- A strongly connected component `C` is a strict sink (`t`-SCC) if it is a sink and not a
 source. -/
 def SCC.IsStrictSink {D : Digraph V} (C : D.SCC) : Prop := C.IsSink ∧ ¬ C.IsSource
+
 lemma SCC.isStrictSink_def {D : Digraph V} (C : D.SCC) :
     C.IsStrictSink = (C.IsSink ∧ ¬ C.IsSource) := rfl
+
 @[grind =] theorem SCC.isStrictSink_iff {D : Digraph V} {C : D.SCC} :
     C.IsStrictSink ↔ C.IsSink ∧ ¬ C.IsSource := .rfl
 
 /-- A strongly connected component `C` is mixed (`m`-SCC) if it is neither a source nor a sink. -/
 def SCC.IsMixed {D : Digraph V} (C : D.SCC) : Prop := ¬ C.IsSource ∧ ¬ C.IsSink
+
 lemma SCC.isMixed_def {D : Digraph V} (C : D.SCC) :
     C.IsMixed = (¬ C.IsSource ∧ ¬ C.IsSink) := rfl
+
 @[grind =] theorem SCC.isMixed_iff {D : Digraph V} {C : D.SCC} :
     C.IsMixed ↔ ¬ C.IsSource ∧ ¬ C.IsSink := .rfl
 
 /-- A strongly connected component `C` is isolated (`i`-SCC) if it is both a source and a sink. -/
 def SCC.IsIsolated {D : Digraph V} (C : D.SCC) : Prop := C.IsSource ∧ C.IsSink
+
 lemma SCC.isIsolated_def {D : Digraph V} (C : D.SCC) :
     C.IsIsolated = (C.IsSource ∧ C.IsSink) := rfl
+
 @[grind =] theorem SCC.isIsolated_iff {D : Digraph V} {C : D.SCC} :
     C.IsIsolated ↔ C.IsSource ∧ C.IsSink := .rfl
 
@@ -341,18 +349,21 @@ variable {V : Type*}
 /-- The number `α(D)` of strict source strongly connected components of `D`. -/
 noncomputable def sourceSCCCount (D : Digraph V) : ℕ :=
   Nat.card {C : D.SCC // C.IsStrictSource}
+
 lemma sourceSCCCount_def (D : Digraph V) :
     D.sourceSCCCount = Nat.card {C : D.SCC // C.IsStrictSource} := rfl
 
 /-- The number `β(D)` of strict sink strongly connected components of `D`. -/
 noncomputable def targetSCCCount (D : Digraph V) : ℕ :=
   Nat.card {C : D.SCC // C.IsStrictSink}
+
 lemma targetSCCCount_def (D : Digraph V) :
     D.targetSCCCount = Nat.card {C : D.SCC // C.IsStrictSink} := rfl
 
 /-- The augmentation number `γ(D) = max α(D) β(D)` of a digraph `D`. -/
 noncomputable def augmentationNumber (D : Digraph V) : ℕ :=
   max D.sourceSCCCount D.targetSCCCount
+
 lemma augmentationNumber_def (D : Digraph V) :
     D.augmentationNumber = max D.sourceSCCCount D.targetSCCCount := rfl
 

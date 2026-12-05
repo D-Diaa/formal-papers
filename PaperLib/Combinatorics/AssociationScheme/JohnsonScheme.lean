@@ -515,9 +515,11 @@ theorem johnsonSchemeAdj_eq_adjMatrix {k : ℕ} {m : Fin (k + 1)} (hm : m ≠ 0)
 private lemma johnsonRealAdj_map_complex (k : ℕ) (m : Fin (k + 1)) :
     (johnsonRealAdj V k m).map Complex.ofRealHom = johnsonSchemeAdj V k m := by
   ext s t; dsimp [johnsonRealAdj]; by_cases h : (s.1 ∩ t.1).card = k - m.1 <;> simp [h]
+
 private lemma johnsonSchemeAdj_isZeroOne (k : ℕ) (m : Fin (k + 1)) :
     IsZeroOneMatrix (johnsonSchemeAdj V k m) := by
   rw [isZeroOneMatrix_iff]; intro s t; rw [johnsonSchemeAdj_apply]; split_ifs <;> simp
+
 private lemma johnsonSchemeAdj_sum_eq_allOnes (k : ℕ) :
     ∑ m : Fin (k + 1), johnsonSchemeAdj V k m = allOnes {s : Finset V // s.card = k} ℂ := by
   ext s t; rw [Matrix.sum_apply, allOnes_apply]
@@ -558,6 +560,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 private lemma johnsonSchemeIdempotent_eq_map (k : ℕ) (j : Fin (k + 1)) :
     johnsonSchemeIdempotent V k j = (johnsonRealIdempotent V k j).map Complex.ofRealHom := rfl
+
 private lemma johnsonRealIdempotent_isSymm (k : ℕ) (j : Fin (k + 1)) :
     (johnsonRealIdempotent V k j).IsSymm := by
   have hH : (johnsonRealIdempotent V k j).IsHermitian := by
@@ -565,6 +568,7 @@ private lemma johnsonRealIdempotent_isSymm (k : ℕ) (j : Fin (k + 1)) :
     dsimp [johnsonRealIdempotent]; rw [Matrix.toEuclideanLin.apply_symm_apply]
     exact (Johnson.harmonicSubspace V k j.1).starProjection_isSymmetric
   simpa [Matrix.IsHermitian, Matrix.IsSymm, Matrix.conjTranspose_eq_transpose_of_trivial] using hH
+
 private lemma johnsonSchemeIdempotent_isHermitian (k : ℕ) (j : Fin (k + 1)) :
     (johnsonSchemeIdempotent V k j).IsHermitian := by
   ext s t; simp only [johnsonSchemeIdempotent_eq_map, Matrix.conjTranspose_apply, Matrix.map_apply,

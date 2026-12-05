@@ -49,22 +49,28 @@ namespace MVAlgebra.FreeMVAlgebra
 /-- Oneset `{x ∈ [0, 1]^n | f.evalCube x = mvOne}` of `f : FreeMVAlgebra (Fin n)`. -/
 def oneset {n : ℕ} (f : FreeMVAlgebra (Fin n)) : Set (Fin n → unitInterval) :=
   {x : Fin n → unitInterval | evalCube f x = MVAlgebra.mvOne}
+
 /-- Definitional unfolding of `FreeMVAlgebra.oneset`. -/
 theorem oneset_def {n : ℕ} (f : FreeMVAlgebra (Fin n)) :
     f.oneset = {x : Fin n → unitInterval | evalCube f x = MVAlgebra.mvOne} := rfl
+
 @[simp, grind =] theorem mem_oneset_iff {n : ℕ} {f : FreeMVAlgebra (Fin n)}
     {x : Fin n → unitInterval} : x ∈ f.oneset ↔ evalCube f x = MVAlgebra.mvOne := Iff.rfl
+
 @[simp] theorem oneset_mvOne (n : ℕ) :
     (MVAlgebra.mvOne : FreeMVAlgebra (Fin n)).oneset = Set.univ := by ext x; simp
+
 @[simp] theorem oneset_mvZero (n : ℕ) :
     (MVAlgebra.mvZero : FreeMVAlgebra (Fin n)).oneset = ∅ := by
   ext x; simp only [mem_oneset_iff, evalCube_mvZero, Set.mem_empty_iff_false, iff_false]
   intro h; have hc := congrArg Subtype.val h; rw [coe_mvZero_icc, coe_mvOne_icc] at hc
   exact zero_ne_one hc
+
 private lemma unitInterval_mvInf_eq_one_iff (a b : unitInterval) :
     MVAlgebra.mvInf a b = MVAlgebra.mvOne ↔ a = MVAlgebra.mvOne ∧ b = MVAlgebra.mvOne := by
   rw [← MVAlgebra.one_mvLe_iff, MVAlgebra.le_mvInf_iff, MVAlgebra.one_mvLe_iff,
     MVAlgebra.one_mvLe_iff]
+
 private lemma unitInterval_mvSup_eq_one_iff (a b : unitInterval) :
     MVAlgebra.mvSup a b = MVAlgebra.mvOne ↔ a = MVAlgebra.mvOne ∨ b = MVAlgebra.mvOne := by
   constructor
@@ -75,12 +81,15 @@ private lemma unitInterval_mvSup_eq_one_iff (a b : unitInterval) :
   · rintro (rfl | rfl)
     · exact MVAlgebra.mvLe_antisymm (MVAlgebra.mvLe_one _) (MVAlgebra.mvLe_mvSup_left _ _)
     · exact MVAlgebra.mvLe_antisymm (MVAlgebra.mvLe_one _) (MVAlgebra.mvLe_mvSup_right _ _)
+
 @[simp] theorem oneset_mvInf {n : ℕ} (f g : FreeMVAlgebra (Fin n)) :
     (MVAlgebra.mvInf f g).oneset = f.oneset ∩ g.oneset := by
   ext x; simp [unitInterval_mvInf_eq_one_iff]
+
 @[simp] theorem oneset_mvSup {n : ℕ} (f g : FreeMVAlgebra (Fin n)) :
     (MVAlgebra.mvSup f g).oneset = f.oneset ∪ g.oneset := by
   ext x; simp [unitInterval_mvSup_eq_one_iff]
+
 /-- Oneset of any positive MV-power `(mvPow f (k + 1)).oneset` equals `f.oneset`. -/
 theorem oneset_mvPow_succ {n : ℕ} (f : FreeMVAlgebra (Fin n)) (k : ℕ) :
     (MVAlgebra.mvPow f (k + 1)).oneset = f.oneset := by
@@ -91,6 +100,7 @@ theorem oneset_mvPow_succ {n : ℕ} (f : FreeMVAlgebra (Fin n)) (k : ℕ) :
     rw [MVAlgebra.mvPow_succ]
     refine ⟨fun h ↦ MVAlgebra.one_mvLe_iff.mp (h ▸ MVAlgebra.mvMul_le_right _ _), fun h ↦ ?_⟩
     rw [ih.mpr h, MVAlgebra.one_mvMul, h]
+
 /-- Oneset of `f` equals the unit-cube zero locus of `mvNeg f`. -/
 theorem oneset_eq_zeroLocus_mvNeg {n : ℕ} (f : FreeMVAlgebra (Fin n)) :
     f.oneset = {x : Fin n → unitInterval | evalCube (MVAlgebra.mvNeg f) x = MVAlgebra.mvZero} := by
@@ -104,9 +114,11 @@ namespace McNaughton
 -/
 def McNaughtonFun.oneset {n : ℕ} (f : McNaughtonFun n) : Set (Fin n → unitInterval) :=
   {x : Fin n → unitInterval | f x = MVAlgebra.mvOne}
+
 /-- Definitional unfolding of `McNaughtonFun.oneset`. -/
 theorem McNaughtonFun.oneset_def {n : ℕ} (f : McNaughtonFun n) :
     f.oneset = {x : Fin n → unitInterval | f x = MVAlgebra.mvOne} := rfl
+
 @[simp, grind =] theorem McNaughtonFun.mem_oneset_iff {n : ℕ} {f : McNaughtonFun n}
     {x : Fin n → unitInterval} : x ∈ f.oneset ↔ f x = MVAlgebra.mvOne := Iff.rfl
 end McNaughton
@@ -120,9 +132,11 @@ namespace MVTerm
 /-- Oneset `{x ∈ [0, 1]^n | φ.eval x = mvOne}` of a syntactic MV-term `φ : MVTerm (Fin n)`. -/
 def oneset {n : ℕ} (φ : MVTerm (Fin n)) : Set (Fin n → unitInterval) :=
   MVAlgebra.FreeMVAlgebra.oneset (MVAlgebra.FreeMVAlgebra.mk φ)
+
 /-- Definitional unfolding of `MVTerm.oneset`. -/
 theorem oneset_def {n : ℕ} (φ : MVTerm (Fin n)) :
     φ.oneset = MVAlgebra.FreeMVAlgebra.oneset (MVAlgebra.FreeMVAlgebra.mk φ) := rfl
+
 @[simp, grind =] theorem mem_oneset_iff {n : ℕ} {φ : MVTerm (Fin n)}
     {x : Fin n → unitInterval} : x ∈ φ.oneset ↔ φ.eval x = MVAlgebra.mvOne := by simp [oneset_def]
 end MVTerm
@@ -221,10 +235,12 @@ theorem McNaughton.McNaughtonFun.isRationalPolyhedronCube_oneset {n : ℕ} (f : 
     IsRationalPolyhedronCube n f.oneset := by
   obtain ⟨g, rfl⟩ := MVAlgebra.FreeMVAlgebra.toMcNaughtonFun_surjective n f
   rw [MVAlgebra.FreeMVAlgebra.oneset_toMcNaughtonFun]; exact g.isRationalPolyhedronCube_oneset
+
 /-- The oneset of every `φ : MVTerm (Fin n)` is a rational polyhedron in `[0, 1]^n`. -/
 theorem MVTerm.isRationalPolyhedronCube_oneset {n : ℕ} (φ : MVTerm (Fin n)) :
     McNaughton.IsRationalPolyhedronCube n φ.oneset :=
   (MVAlgebra.FreeMVAlgebra.mk φ).isRationalPolyhedronCube_oneset
+
 /-- Singleton syntactic derivability in Łukasiewicz logic is equivalent to inclusion of onesets.
 -/
 theorem LukasiewiczLogic.derivable_singleton_iff_oneset_subset {n : ℕ} (φ ψ : MVTerm (Fin n)) :
@@ -255,10 +271,13 @@ def polyFilter {n : ℕ} (P : Set (Fin n → unitInterval)) :
 /-- Definitional unfolding of `FreeMVAlgebra.polyFilter`. -/
 theorem polyFilter_def {n : ℕ} (P : Set (Fin n → unitInterval)) :
     (polyFilter P : Set (FreeMVAlgebra (Fin n))) = {f | P ⊆ f.oneset} := rfl
+
 @[simp, grind =] theorem mem_polyFilter_iff {n : ℕ} {P : Set (Fin n → unitInterval)}
     {f : FreeMVAlgebra (Fin n)} : f ∈ polyFilter P ↔ P ⊆ f.oneset := Iff.rfl
+
 @[simp] theorem polyFilter_empty (n : ℕ) :
     polyFilter (∅ : Set (Fin n → unitInterval)) = ⊤ := MVAlgebra.Filter.ext fun _ ↦ by simp
+
 @[simp] theorem polyFilter_univ (n : ℕ) :
     polyFilter (Set.univ : Set (Fin n → unitInterval)) = ⊥ := by
   refine MVAlgebra.Filter.ext fun f ↦ ?_
@@ -266,12 +285,15 @@ theorem polyFilter_def {n : ℕ} (P : Set (Fin n → unitInterval)) :
   exact ⟨fun h ↦ (eq_iff_evalCube_eq _ _).mpr fun x ↦
       (Set.eq_univ_iff_forall.mp h x).trans (evalCube_mvOne x).symm,
     fun h ↦ by rw [h, oneset_mvOne]⟩
+
 /-- `polyFilter` is antitone with respect to subset inclusion. -/
 theorem polyFilter_anti {n : ℕ} {P Q : Set (Fin n → unitInterval)} (hPQ : P ⊆ Q) :
     polyFilter Q ≤ polyFilter P := fun _ hf _ hx ↦ hf (hPQ hx)
+
 /-- `polyFilter` maps set unions to filter meets. -/
 theorem polyFilter_union {n : ℕ} (P Q : Set (Fin n → unitInterval)) :
     polyFilter (P ∪ Q) = polyFilter P ⊓ polyFilter Q := by ext f; simp [Set.union_subset_iff]
+
 /-- `polyFilter P` is proper if and only if `P` is nonempty. -/
 theorem polyFilter_isProper_iff_nonempty {n : ℕ} (P : Set (Fin n → unitInterval)) :
     (polyFilter P).IsProper ↔ P.Nonempty := by
@@ -282,14 +304,17 @@ theorem polyFilter_isProper_iff_nonempty {n : ℕ} (P : Set (Fin n → unitInter
 -/
 def polyIdeal {n : ℕ} (P : Set (Fin n → unitInterval)) :
     MVAlgebra.Ideal (FreeMVAlgebra (Fin n)) := MVAlgebra.Filter.negEquivIdeal (polyFilter P)
+
 /-- Definitional unfolding of `FreeMVAlgebra.polyIdeal`. -/
 theorem polyIdeal_def {n : ℕ} (P : Set (Fin n → unitInterval)) :
     polyIdeal P = MVAlgebra.Filter.negEquivIdeal (polyFilter P) := rfl
+
 @[simp, grind =] theorem mem_polyIdeal_iff {n : ℕ} {P : Set (Fin n → unitInterval)}
     {f : FreeMVAlgebra (Fin n)} :
     f ∈ polyIdeal P ↔ ∀ x ∈ P, evalCube f x = MVAlgebra.mvZero := by
   rw [polyIdeal_def, MVAlgebra.Filter.mem_negEquivIdeal, mem_polyFilter_iff,
     oneset_eq_zeroLocus_mvNeg]; simp only [Set.subset_def, Set.mem_ofPred_eq, MVAlgebra.mvNeg_neg]
+
 /-- When `P = f.oneset`, `polyFilter P` is the principal filter generated by `f`. -/
 theorem polyFilter_principal_eq_of_oneset {n : ℕ} {f : FreeMVAlgebra (Fin n)}
     {P : Set (Fin n → unitInterval)} (hf : f.oneset = P) :
@@ -297,6 +322,7 @@ theorem polyFilter_principal_eq_of_oneset {n : ℕ} {f : FreeMVAlgebra (Fin n)}
   subst hf; refine MVAlgebra.Filter.ext fun g ↦ ?_
   rw [mem_polyFilter_iff, ← filter_principal_le_iff_oneset_subset,
     MVAlgebra.Filter.principal_le_iff]
+
 /-- On rational polyhedra `P, Q ⊆ [0, 1]^n`, `polyFilter P ⊔ polyFilter Q = polyFilter (P ∩ Q)`. -/
 theorem polyFilter_sup_eq_inter {n : ℕ} {P Q : Set (Fin n → unitInterval)}
     (hP : McNaughton.IsRationalPolyhedronCube n P)
@@ -324,10 +350,14 @@ variable {n : ℕ} {P : Set (Fin n → unitInterval)}
 /-- Function coercion for `McNaughtonOn P`. -/
 instance instFunLike : FunLike (McNaughtonOn P) P unitInterval where
   coe := McNaughtonOn.toFun; coe_injective | ⟨_, _⟩, ⟨_, _⟩, rfl => rfl
+
 @[simp] theorem toFun_eq_coe (f : McNaughtonOn P) : f.toFun = f := rfl
+
 @[simp] theorem coe_mk (f : P → unitInterval) (hf) : ⇑(⟨f, hf⟩ : McNaughtonOn P) = f := rfl
+
 /-- Extensionality for `McNaughtonOn P` by pointwise equality on `P`. -/
 @[ext] theorem ext {f g : McNaughtonOn P} (h : ∀ x : P, f x = g x) : f = g := DFunLike.ext f g h
+
 /-- Pointwise `MVAlgebra` structure on `McNaughtonOn P`. -/
 instance instMVAlgebra : MVAlgebra (McNaughtonOn P) where
   mvAdd f g := ⟨fun x ↦ MVAlgebra.mvAdd (f x) (g x), by
@@ -346,20 +376,29 @@ instance instMVAlgebra : MVAlgebra (McNaughtonOn P) where
 section SimpApply
 open MVAlgebra
 @[simp, grind =] theorem mvZero_apply (x : P) : (mvZero : McNaughtonOn P) x = mvZero := rfl
+
 @[simp, grind =] theorem mvOne_apply (x : P) : (mvOne : McNaughtonOn P) x = mvOne := rfl
+
 @[simp, grind =] theorem mvNeg_apply (f : McNaughtonOn P) (x : P) : (mvNeg f) x = mvNeg (f x) := rfl
+
 @[simp, grind =] theorem mvAdd_apply (f g : McNaughtonOn P) (x : P) :
     (mvAdd f g) x = mvAdd (f x) (g x) := rfl
+
 @[simp, grind =] theorem mvMul_apply (f g : McNaughtonOn P) (x : P) :
     (mvMul f g) x = mvMul (f x) (g x) := rfl
+
 @[simp, grind =] theorem mvSub_apply (f g : McNaughtonOn P) (x : P) :
     (mvSub f g) x = mvSub (f x) (g x) := rfl
+
 @[simp, grind =] theorem mvImp_apply (f g : McNaughtonOn P) (x : P) :
     (mvImp f g) x = mvImp (f x) (g x) := rfl
+
 @[simp, grind =] theorem mvSup_apply (f g : McNaughtonOn P) (x : P) :
     (mvSup f g) x = mvSup (f x) (g x) := rfl
+
 @[simp, grind =] theorem mvInf_apply (f g : McNaughtonOn P) (x : P) :
     (mvInf f g) x = mvInf (f x) (g x) := rfl
+
 @[simp, grind =] theorem mvLe_iff {f g : McNaughtonOn P} : mvLe f g ↔ ∀ x : P, f x ≤ g x := by
   rw [mvLe_def, DFunLike.ext_iff]
   simp only [mvAdd_apply, mvNeg_apply, mvOne_apply, ← mvLe_def, mvLe_icc_iff]
@@ -367,6 +406,7 @@ end SimpApply
 /-- Point evaluation `f ↦ f x` at `x : P` as a bundled MV-homomorphism into `unitInterval`. -/
 def evalMVHom (x : P) : MVHom (McNaughtonOn P) unitInterval where
   toFun f := f x; map_mvZero' := rfl; map_mvNeg' _ := rfl; map_mvAdd' _ _ := rfl
+
 @[simp, grind =] theorem evalMVHom_apply (x : P) (f : McNaughtonOn P) : evalMVHom x f = f x := rfl
 end McNaughtonOn
 
@@ -377,11 +417,14 @@ def restrictOn {n : ℕ} (P : Set (Fin n → unitInterval)) :
   toFun f := ⟨fun x ↦ f x.1, ⟨f, fun _ ↦ rfl⟩⟩
   map_mvZero' := McNaughtonOn.ext fun _ ↦ rfl; map_mvNeg' _ := McNaughtonOn.ext fun _ ↦ rfl
   map_mvAdd' _ _ := McNaughtonOn.ext fun _ ↦ rfl
+
 /-- Definitional unfolding of `McNaughtonFun.restrictOn`. -/
 theorem restrictOn_def {n : ℕ} (P : Set (Fin n → unitInterval)) (f : McNaughtonFun n) :
     f.restrictOn P = ⟨fun x ↦ f x.1, ⟨f, fun _ ↦ rfl⟩⟩ := rfl
+
 @[simp, grind =] theorem restrictOn_apply {n : ℕ} (P : Set (Fin n → unitInterval))
     (f : McNaughtonFun n) (x : P) : f.restrictOn P x = f x.1 := rfl
+
 /-- The restriction MV-homomorphism `McNaughtonFun.restrictOn P` is surjective. -/
 theorem restrictOn_surjective {n : ℕ} (P : Set (Fin n → unitInterval)) :
     Function.Surjective (restrictOn (n := n) P) := by
@@ -418,6 +461,7 @@ noncomputable def polyQuotientEquivMcNaughtonOn {n : ℕ} (P : Set (Fin n → un
     (P : Set (Fin n → unitInterval)) (f : FreeMVAlgebra (Fin n)) :
     polyQuotientEquivMcNaughtonOn P ((polyFilter P).quotientMk f) =
       (toMcNaughtonFun n f).restrictOn P := rfl
+
 @[simp] theorem polyQuotientEquivMcNaughtonOn_symm_restrictOn {n : ℕ}
     (P : Set (Fin n → unitInterval)) (f : FreeMVAlgebra (Fin n)) :
     (polyQuotientEquivMcNaughtonOn P).symm ((toMcNaughtonFun n f).restrictOn P) =
@@ -452,6 +496,7 @@ noncomputable def homUnitIntervalEquivPolyhedron {n : ℕ} {P : Set (Fin n → u
     (ψ : MVHom (polyFilter P).Quotient unitInterval) (i : Fin n) :
     ((homUnitIntervalEquivPolyhedron hP ψ : P) : Fin n → unitInterval) i =
       ψ ((polyFilter P).quotientMk (var i)) := rfl
+
 @[simp, grind =] theorem homUnitIntervalEquivPolyhedron_symm_apply_quotientMk {n : ℕ}
     {P : Set (Fin n → unitInterval)} (hP : McNaughton.IsRationalPolyhedronCube n P)
     (x : P) (f : FreeMVAlgebra (Fin n)) :
@@ -553,18 +598,22 @@ variable {A : Type*} [MVAlgebra A]
 /-- MV-congruence generated by a set of pairs `R : Set (A × A)`. -/
 def span (R : Set (A × A)) : MVCongruence A :=
   (MVAlgebra.Filter.span (⋃ p ∈ R, {MVAlgebra.mvImp p.1 p.2, MVAlgebra.mvImp p.2 p.1})).toCongruence
+
 /-- Definitional unfolding of `MVCongruence.span`. -/
 theorem span_def (R : Set (A × A)) : span R = (MVAlgebra.Filter.span
     (⋃ p ∈ R, {MVAlgebra.mvImp p.1 p.2, MVAlgebra.mvImp p.2 p.1})).toCongruence := rfl
+
 @[simp, grind =] theorem toFilter_span (R : Set (A × A)) : (span R).toFilter =
     MVAlgebra.Filter.span (⋃ p ∈ R, {MVAlgebra.mvImp p.1 p.2, MVAlgebra.mvImp p.2 p.1}) := by
   rw [span_def, MVAlgebra.Filter.toFilter_toCongruence]
+
 /-- Every generating pair `p ∈ R` belongs to `MVCongruence.span R`. -/
 theorem subset_span (R : Set (A × A)) : R ⊆ span R := fun ⟨x, y⟩ hxy ↦ by
   change (x, y) ∈ span R
   rw [← toCongruence_toFilter (span R), MVAlgebra.Filter.mem_toCongruence, toFilter_span]
   exact ⟨MVAlgebra.Filter.subset_span _ (Set.mem_biUnion hxy (Set.mem_insert _ _)),
     MVAlgebra.Filter.subset_span _ (Set.mem_biUnion hxy (Set.mem_insert_of_mem _ rfl))⟩
+
 /-- Adjunction characterizing congruences containing `MVCongruence.span R`. -/
 @[simp, grind =] theorem span_le {R : Set (A × A)} {c : MVCongruence A} : span R ≤ c ↔ R ⊆ c := by
   rw [← orderIsoFilter.le_iff_le, orderIsoFilter_apply, orderIsoFilter_apply, toFilter_span,
@@ -579,6 +628,7 @@ theorem subset_span (R : Set (A × A)) : R ⊆ span R := fun ⟨x, y⟩ hxy ↦ 
     rcases Set.mem_insert_iff.mp hz' with rfl | h'
     · exact hc.1
     · rw [Set.mem_singleton_iff.mp h']; exact hc.2
+
 /-- Congruence generated by `(g, mvOne)` corresponds to `Filter.principal g`. -/
 theorem span_singleton_mvOne (g : A) :
     span ({(g, MVAlgebra.mvOne)} : Set (A × A)) = (MVAlgebra.Filter.principal g).toCongruence := by
@@ -845,14 +895,17 @@ def polyQuotientMapOfSubset {n : ℕ} {P Q : Set (Fin n → unitInterval)} (hPQ 
     rw [MVAlgebra.Filter.mem_coker, MVAlgebra.Filter.quotientMkHom_apply,
       (polyFilter P).quotientMk_eq_one_iff]
     exact polyFilter_anti hPQ hf
+
 @[simp, grind =] theorem polyQuotientMapOfSubset_quotientMk {n : ℕ}
     {P Q : Set (Fin n → unitInterval)} (hPQ : P ⊆ Q) (f : FreeMVAlgebra (Fin n)) :
     polyQuotientMapOfSubset hPQ ((polyFilter Q).quotientMk f) = (polyFilter P).quotientMk f := rfl
+
 /-- The canonical quotient MV-homomorphism `polyQuotientMapOfSubset hPQ` is surjective. -/
 theorem polyQuotientMapOfSubset_surjective {n : ℕ} {P Q : Set (Fin n → unitInterval)}
     (hPQ : P ⊆ Q) : Function.Surjective (polyQuotientMapOfSubset hPQ) := fun q ↦ by
   induction q using MVAlgebra.Filter.quotient_induction_on with | _ f =>
   exact ⟨(polyFilter Q).quotientMk f, rfl⟩
+
 /-- For `P ⊆ Q`, the canonical quotient homomorphism
 `(polyFilter Q).Quotient → (polyFilter P).Quotient` is well-defined and surjective. -/
 theorem polyQuotient_surjective_of_subset {n : ℕ} {P Q : Set (Fin n → unitInterval)}
@@ -936,6 +989,7 @@ theorem polyQuotient_half_mvEquiv_upper_half :
     Nonempty (MVEquiv (polyFilter {x : Fin 1 → unitInterval | (x 0 : ℝ) ≤ 1 / 2}).Quotient
       (polyFilter {x : Fin 1 → unitInterval | 1 / 2 ≤ (x 0 : ℝ)}).Quotient) :=
   ⟨polyQuotientMVEquivOfZHomeomorph McNaughton.zHomeomorphHalfUnitInterval⟩
+
 /-- Positive witness: the quotient MV-algebra `(polyFilter [0, 1/2]).Quotient` is projective. -/
 theorem isProjectiveMV_polyQuotient_half_unitInterval :
     MVAlgebra.IsProjectiveMV (polyFilter {x : Fin 1 → unitInterval | (x 0 : ℝ) ≤ 1 / 2}).Quotient :=

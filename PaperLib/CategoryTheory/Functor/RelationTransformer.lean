@@ -161,10 +161,13 @@ theorem applyRel_def (R : Fin k → BinaryRel.{u}) :
 
 @[simp] theorem applyRelIso_hom_fst (R : Fin k → BinaryRel.{u}) :
     (F.applyRelIso R).hom.fst = cast (F.rel_fst R).symm := rfl
+
 @[simp] theorem applyRelIso_hom_snd (R : Fin k → BinaryRel.{u}) :
     (F.applyRelIso R).hom.snd = cast (F.rel_snd R).symm := rfl
+
 @[simp] theorem applyRelIso_inv_fst (R : Fin k → BinaryRel.{u}) :
     (F.applyRelIso R).inv.fst = cast (F.rel_fst R) := rfl
+
 @[simp] theorem applyRelIso_inv_snd (R : Fin k → BinaryRel.{u}) :
     (F.applyRelIso R).inv.snd = cast (F.rel_snd R) := rfl
 
@@ -258,6 +261,7 @@ theorem applyRelFunctor_def :
 
 @[simp] theorem applyRelNatIso_hom_app (R : Fin k → BinaryRel.{u}) :
     F.applyRelNatIso.hom.app R = (F.applyRelIso R).hom := rfl
+
 @[simp] theorem applyRelNatIso_inv_app (R : Fin k → BinaryRel.{u}) :
     F.applyRelNatIso.inv.app R = (F.applyRelIso R).inv := rfl
 
@@ -386,7 +390,9 @@ theorem mkOfRel_def :
         map_fst := fun _ _ ↦ rfl, map_snd := fun _ _ ↦ rfl } := rfl
 
 @[simp] theorem mkOfRel_fst : (mkOfRel fst snd relSet mapRel preserves).fst = fst := rfl
+
 @[simp] theorem mkOfRel_snd : (mkOfRel fst snd relSet mapRel preserves).snd = snd := rfl
+
 @[simp, grind =] theorem mem_applyRel_mkOfRel (R : Fin k → BinaryRel.{u})
     (x : fst.obj (fun i ↦ (R i).fst)) (y : snd.obj (fun i ↦ (R i).snd)) :
     (x, y) ∈ ((mkOfRel fst snd relSet mapRel preserves).applyRel R).rel ↔
@@ -427,9 +433,12 @@ instance instCategory : Category.{u + 1, u + 1} (RelTransformer.{u} k) where
     (h₁ : δ.fst = η.fst) (h₂ : δ.snd = η.snd) : δ = η := Hom.ext h₁ h₂
 
 @[simp] theorem id_fst (F : RelTransformer.{u} k) : (𝟙 F : F ⟶ F).fst = 𝟙 F.fst := rfl
+
 @[simp] theorem id_snd (F : RelTransformer.{u} k) : (𝟙 F : F ⟶ F).snd = 𝟙 F.snd := rfl
+
 @[simp] theorem comp_fst {F G H : RelTransformer.{u} k} (δ : F ⟶ G) (η : G ⟶ H) :
     (δ ≫ η).fst = δ.fst ≫ η.fst := rfl
+
 @[simp] theorem comp_snd {F G H : RelTransformer.{u} k} (δ : F ⟶ G) (η : G ⟶ H) :
     (δ ≫ η).snd = δ.snd ≫ η.snd := rfl
 
@@ -460,8 +469,11 @@ variable {F G : RelTransformer.{u} k} (e₁ : F.fst ≅ G.fst) (e₂ : F.snd ≅
         (G.applyRel R).rel)
 
 @[simp] theorem isoMk_hom_fst : (isoMk e₁ e₂ hrel).hom.fst = e₁.hom := rfl
+
 @[simp] theorem isoMk_hom_snd : (isoMk e₁ e₂ hrel).hom.snd = e₂.hom := rfl
+
 @[simp] theorem isoMk_inv_fst : (isoMk e₁ e₂ hrel).inv.fst = e₁.inv := rfl
+
 @[simp] theorem isoMk_inv_snd : (isoMk e₁ e₂ hrel).inv.snd = e₂.inv := rfl
 end
 
@@ -477,6 +489,7 @@ end
 @[simp] theorem toApplyRelNatTrans_app_fst {F G : RelTransformer.{u} k} (δ : F ⟶ G)
     (R : Fin k → BinaryRel.{u}) :
     ((toApplyRelNatTrans δ).app R).fst = δ.fst.app (fun i ↦ (R i).fst) := rfl
+
 @[simp] theorem toApplyRelNatTrans_app_snd {F G : RelTransformer.{u} k} (δ : F ⟶ G)
     (R : Fin k → BinaryRel.{u}) :
     ((toApplyRelNatTrans δ).app R).snd = δ.snd.app (fun i ↦ (R i).snd) := rfl
@@ -541,8 +554,10 @@ variable (k) in
 
 theorem fstFunctor_def :
     fstFunctor.{u} k = { obj := fun F : RelTransformer.{u} k ↦ F.fst, map := fun δ ↦ δ.fst } := rfl
+
 theorem sndFunctor_def :
     sndFunctor.{u} k = { obj := fun F : RelTransformer.{u} k ↦ F.snd, map := fun δ ↦ δ.snd } := rfl
+
 theorem relFunctor_def :
     relFunctor.{u} k =
       { obj := fun F : RelTransformer.{u} k ↦ F.rel
@@ -551,12 +566,17 @@ theorem relFunctor_def :
         map_comp := (relFunctor.{u} k).map_comp } := rfl
 
 @[simp] theorem fstFunctor_obj (F : RelTransformer.{u} k) : (fstFunctor k).obj F = F.fst := rfl
+
 @[simp] theorem fstFunctor_map {F G : RelTransformer.{u} k} (δ : F ⟶ G) :
     (fstFunctor k).map δ = δ.fst := rfl
+
 @[simp] theorem sndFunctor_obj (F : RelTransformer.{u} k) : (sndFunctor k).obj F = F.snd := rfl
+
 @[simp] theorem sndFunctor_map {F G : RelTransformer.{u} k} (δ : F ⟶ G) :
     (sndFunctor k).map δ = δ.snd := rfl
+
 @[simp] theorem relFunctor_obj (F : RelTransformer.{u} k) : (relFunctor k).obj F = F.rel := rfl
+
 @[simp] theorem relFunctor_map {F G : RelTransformer.{u} k} (δ : F ⟶ G) :
     (relFunctor k).map δ = toRelNatTrans δ := rfl
 
@@ -586,10 +606,13 @@ theorem const_def (k : ℕ) (R : BinaryRel.{u}) :
 
 @[simp] theorem const_fst (k : ℕ) (R : BinaryRel.{u}) :
     (const.{u} k R).fst = OmegaCocontFunctor.const (Fin k → Type u) (Type u) R.fst := rfl
+
 @[simp] theorem const_snd (k : ℕ) (R : BinaryRel.{u}) :
     (const.{u} k R).snd = OmegaCocontFunctor.const (Fin k → Type u) (Type u) R.snd := rfl
+
 @[simp] theorem const_rel (k : ℕ) (R : BinaryRel.{u}) :
     (const.{u} k R).rel = OmegaCocontFunctor.const (Fin k → BinaryRel.{u}) BinaryRel.{u} R := rfl
+
 @[simp] theorem const_applyRel (k : ℕ) (R : BinaryRel.{u}) (S : Fin k → BinaryRel.{u}) :
     (const.{u} k R).applyRel S = R := rfl
 
@@ -615,9 +638,11 @@ theorem constFunctor_def (k : ℕ) :
 
 @[simp] theorem constFunctor_obj (k : ℕ) (R : BinaryRel.{u}) :
     (constFunctor.{u} k).obj R = const.{u} k R := rfl
+
 @[simp] theorem constFunctor_map_fst (k : ℕ) {R S : BinaryRel.{u}} (f : R ⟶ S)
     (X : Fin k → Type u) :
     ((constFunctor.{u} k).map f).fst.app X = ↾f.fst := rfl
+
 @[simp] theorem constFunctor_map_snd (k : ℕ) {R S : BinaryRel.{u}} (f : R ⟶ S)
     (Y : Fin k → Type u) :
     ((constFunctor.{u} k).map f).snd.app Y = ↾f.snd := rfl
@@ -629,8 +654,10 @@ theorem initial_def (k : ℕ) : initial.{u} k = const.{u} k BinaryRel.initial.{u
 
 @[simp] theorem initial_fst (k : ℕ) :
     (initial.{u} k).fst = OmegaCocontFunctor.zeroType (Fin k → Type u) := rfl
+
 @[simp] theorem initial_snd (k : ℕ) :
     (initial.{u} k).snd = OmegaCocontFunctor.zeroType (Fin k → Type u) := rfl
+
 @[simp] theorem initial_applyRel (k : ℕ) (S : Fin k → BinaryRel.{u}) :
     (initial.{u} k).applyRel S = BinaryRel.initial.{u} := rfl
 
@@ -657,8 +684,10 @@ theorem terminal_def (k : ℕ) : terminal.{u} k = const.{u} k BinaryRel.terminal
 
 @[simp] theorem terminal_fst (k : ℕ) :
     (terminal.{u} k).fst = OmegaCocontFunctor.oneType (Fin k → Type u) := rfl
+
 @[simp] theorem terminal_snd (k : ℕ) :
     (terminal.{u} k).snd = OmegaCocontFunctor.oneType (Fin k → Type u) := rfl
+
 @[simp] theorem terminal_applyRel (k : ℕ) (S : Fin k → BinaryRel.{u}) :
     (terminal.{u} k).applyRel S = BinaryRel.terminal.{u} := rfl
 
@@ -702,10 +731,13 @@ theorem proj_def (k : ℕ) (i : Fin k) :
 
 @[simp] theorem proj_fst (k : ℕ) (i : Fin k) :
     (proj.{u} k i).fst = OmegaCocontFunctor.piEval (fun _ : Fin k ↦ Type u) i := rfl
+
 @[simp] theorem proj_snd (k : ℕ) (i : Fin k) :
     (proj.{u} k i).snd = OmegaCocontFunctor.piEval (fun _ : Fin k ↦ Type u) i := rfl
+
 @[simp] theorem proj_rel (k : ℕ) (i : Fin k) :
     (proj.{u} k i).rel = OmegaCocontFunctor.piEval (fun _ : Fin k ↦ BinaryRel.{u}) i := rfl
+
 @[simp] theorem proj_applyRel (k : ℕ) (i : Fin k) (R : Fin k → BinaryRel.{u}) :
     (proj.{u} k i).applyRel R = R i := rfl
 
@@ -745,8 +777,10 @@ theorem sum_def {k : ℕ} (F G : RelTransformer.{u} k) :
 
 @[simp] theorem sum_fst {k : ℕ} (F G : RelTransformer.{u} k) :
     (F.sum G).fst = F.fst.sumType G.fst := rfl
+
 @[simp] theorem sum_snd {k : ℕ} (F G : RelTransformer.{u} k) :
     (F.sum G).snd = F.snd.sumType G.snd := rfl
+
 @[simp] theorem sum_applyRel {k : ℕ} (F G : RelTransformer.{u} k) (R : Fin k → BinaryRel.{u}) :
     (F.sum G).applyRel R = BinaryRel.sum (F.applyRel R) (G.applyRel R) := rfl
 
@@ -794,16 +828,21 @@ theorem sum_def {k : ℕ} (F G : RelTransformer.{u} k) :
 
 @[simp] theorem sumInl_fst_app {k : ℕ} (F G : RelTransformer.{u} k) (X : Fin k → Type u) :
     (sumInl F G).fst.app X = (↾Sum.inl : F.fst.obj X ⟶ (F.sum G).fst.obj X) := rfl
+
 @[simp] theorem sumInl_snd_app {k : ℕ} (F G : RelTransformer.{u} k) (Y : Fin k → Type u) :
     (sumInl F G).snd.app Y = (↾Sum.inl : F.snd.obj Y ⟶ (F.sum G).snd.obj Y) := rfl
+
 @[simp] theorem sumInr_fst_app {k : ℕ} (F G : RelTransformer.{u} k) (X : Fin k → Type u) :
     (sumInr F G).fst.app X = (↾Sum.inr : G.fst.obj X ⟶ (F.sum G).fst.obj X) := rfl
+
 @[simp] theorem sumInr_snd_app {k : ℕ} (F G : RelTransformer.{u} k) (Y : Fin k → Type u) :
     (sumInr F G).snd.app Y = (↾Sum.inr : G.snd.obj Y ⟶ (F.sum G).snd.obj Y) := rfl
+
 @[simp] theorem sumDesc_fst_app {k : ℕ} {F G H : RelTransformer.{u} k} (δ : F ⟶ H) (η : G ⟶ H)
     (X : Fin k → Type u) :
     (sumDesc δ η).fst.app X =
       (↾Sum.elim (δ.fst.app X) (η.fst.app X) : (F.sum G).fst.obj X ⟶ H.fst.obj X) := rfl
+
 @[simp] theorem sumDesc_snd_app {k : ℕ} {F G H : RelTransformer.{u} k} (δ : F ⟶ H) (η : G ⟶ H)
     (Y : Fin k → Type u) :
     (sumDesc δ η).snd.app Y =
@@ -864,8 +903,10 @@ theorem prod_def {k : ℕ} (F G : RelTransformer.{u} k) :
 
 @[simp] theorem prod_fst {k : ℕ} (F G : RelTransformer.{u} k) :
     (F.prod G).fst = F.fst.prodType G.fst := rfl
+
 @[simp] theorem prod_snd {k : ℕ} (F G : RelTransformer.{u} k) :
     (F.prod G).snd = F.snd.prodType G.snd := rfl
+
 @[simp] theorem prod_applyRel {k : ℕ} (F G : RelTransformer.{u} k) (R : Fin k → BinaryRel.{u}) :
     (F.prod G).applyRel R = BinaryRel.prod (F.applyRel R) (G.applyRel R) := rfl
 
@@ -908,16 +949,21 @@ theorem prod_def {k : ℕ} (F G : RelTransformer.{u} k) :
 
 @[simp] theorem prodFst_fst_app {k : ℕ} (F G : RelTransformer.{u} k) (X : Fin k → Type u) :
     (prodFst F G).fst.app X = (↾_root_.Prod.fst : (F.prod G).fst.obj X ⟶ F.fst.obj X) := rfl
+
 @[simp] theorem prodFst_snd_app {k : ℕ} (F G : RelTransformer.{u} k) (Y : Fin k → Type u) :
     (prodFst F G).snd.app Y = (↾_root_.Prod.fst : (F.prod G).snd.obj Y ⟶ F.snd.obj Y) := rfl
+
 @[simp] theorem prodSnd_fst_app {k : ℕ} (F G : RelTransformer.{u} k) (X : Fin k → Type u) :
     (prodSnd F G).fst.app X = (↾_root_.Prod.snd : (F.prod G).fst.obj X ⟶ G.fst.obj X) := rfl
+
 @[simp] theorem prodSnd_snd_app {k : ℕ} (F G : RelTransformer.{u} k) (Y : Fin k → Type u) :
     (prodSnd F G).snd.app Y = (↾_root_.Prod.snd : (F.prod G).snd.obj Y ⟶ G.snd.obj Y) := rfl
+
 @[simp] theorem prodLift_fst_app {k : ℕ} {H F G : RelTransformer.{u} k} (δ : H ⟶ F) (η : H ⟶ G)
     (X : Fin k → Type u) :
     (prodLift δ η).fst.app X =
       (↾(fun x ↦ (δ.fst.app X x, η.fst.app X x)) : H.fst.obj X ⟶ (F.prod G).fst.obj X) := rfl
+
 @[simp] theorem prodLift_snd_app {k : ℕ} {H F G : RelTransformer.{u} k} (δ : H ⟶ F) (η : H ⟶ G)
     (Y : Fin k → Type u) :
     (prodLift δ η).snd.app Y =
@@ -987,9 +1033,11 @@ theorem eval0_def :
 
 @[simp] theorem eval0_obj (F : RelTransformer.{u} 0) :
     eval0.{u}.obj F = F.applyRel Fin.elim0 := rfl
+
 @[simp] theorem eval0_map_fst {F G : RelTransformer.{u} 0} (δ : F ⟶ G) :
     (eval0.{u}.map δ).fst =
       ⇑(δ.fst.app (fun i ↦ (Fin.elim0 i : BinaryRel.{u}).fst)) := rfl
+
 @[simp] theorem eval0_map_snd {F G : RelTransformer.{u} 0} (δ : F ⟶ G) :
     (eval0.{u}.map δ).snd =
       ⇑(δ.snd.app (fun i ↦ (Fin.elim0 i : BinaryRel.{u}).snd)) := rfl
@@ -1000,8 +1048,10 @@ theorem eval0_def :
 theorem const0_def : const0.{u} = constFunctor.{u} 0 := rfl
 
 @[simp] theorem const0_obj (R : BinaryRel.{u}) : const0.{u}.obj R = const.{u} 0 R := rfl
+
 @[simp] theorem const0_map_fst {R S : BinaryRel.{u}} (f : R ⟶ S) (X : Fin 0 → Type u) :
     (const0.{u}.map f).fst.app X = ↾f.fst := rfl
+
 @[simp] theorem const0_map_snd {R S : BinaryRel.{u}} (f : R ⟶ S) (Y : Fin 0 → Type u) :
     (const0.{u}.map f).snd.app Y = ↾f.snd := rfl
 
@@ -1058,6 +1108,7 @@ theorem equivBinaryRel0_def :
         functor_unitIso_comp := equivBinaryRel0.{u}.functor_unitIso_comp } := rfl
 
 @[simp] theorem equivBinaryRel0_functor : equivBinaryRel0.{u}.functor = eval0 := rfl
+
 @[simp] theorem equivBinaryRel0_inverse : equivBinaryRel0.{u}.inverse = const0 := rfl
 
 end AlgebraicCombinators

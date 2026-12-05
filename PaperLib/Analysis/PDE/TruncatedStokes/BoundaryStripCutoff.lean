@@ -199,7 +199,9 @@ lemma IsTruncatedNeumannResolvent.locallyIntegrableOn_g {D : Set Euclid3} {lam :
   rwa [inter_eq_right.mpr hcb_sub] at h1
 
 private abbrev μ₃ : Measure Euclid3 := volume
+
 private abbrev e3 (k : Fin 3) : Euclid3 := EuclideanSpace.single k 1
+
 private abbrev pQ (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
 
 private lemma fact_pQ_ge_one {q : ℝ} (hq : 1 ≤ q) : Fact (1 ≤ pQ q) :=

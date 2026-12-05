@@ -532,22 +532,28 @@ end AnalyticBound
 section Classification
 /-- The 15 supersingular prime levels $p$ with $g(\Gamma_0(p)^+) = 0$ (Ogg's list). -/
 def moonshineGenusZeroPrimes : Finset ℕ := {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 41, 47, 59, 71}
+
 /-- The 9 prime levels $p$ with $g(\Gamma_0(p)^+) = 1$. -/
 def moonshineGenusOnePrimes : Finset ℕ := {37, 43, 53, 61, 79, 83, 89, 101, 131}
+
 /-- The 6 prime levels $p$ with $g(\Gamma_0(p)^+) = 2$ (Galbraith's list). -/
 def moonshineGenusTwoPrimes : Finset ℕ := {67, 73, 103, 107, 167, 191}
+
 /-- The 9 prime levels $p$ with $g(\Gamma_0(p)^+) = 3$ (Galbraith's list). -/
 def moonshineGenusThreePrimes : Finset ℕ := {97, 109, 113, 127, 139, 149, 151, 179, 239}
 
 /-- Defining formula for `ModularForm.moonshineGenusZeroPrimes`. -/
 lemma moonshineGenusZeroPrimes_def :
     moonshineGenusZeroPrimes = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 41, 47, 59, 71} := rfl
+
 /-- Defining formula for `ModularForm.moonshineGenusOnePrimes`. -/
 lemma moonshineGenusOnePrimes_def :
     moonshineGenusOnePrimes = {37, 43, 53, 61, 79, 83, 89, 101, 131} := rfl
+
 /-- Defining formula for `ModularForm.moonshineGenusTwoPrimes`. -/
 lemma moonshineGenusTwoPrimes_def :
     moonshineGenusTwoPrimes = {67, 73, 103, 107, 167, 191} := rfl
+
 /-- Defining formula for `ModularForm.moonshineGenusThreePrimes`. -/
 lemma moonshineGenusThreePrimes_def :
     moonshineGenusThreePrimes = {97, 109, 113, 127, 139, 149, 151, 179, 239} := rfl
@@ -556,26 +562,34 @@ lemma moonshineGenusThreePrimes_def :
     p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 13 ∨ p = 17 ∨ p = 19 ∨
     p = 23 ∨ p = 29 ∨ p = 31 ∨ p = 41 ∨ p = 47 ∨ p = 59 ∨ p = 71 := by
   simp [moonshineGenusZeroPrimes_def]
+
 @[simp, grind =] theorem mem_moonshineGenusOnePrimes {p : ℕ} : p ∈ moonshineGenusOnePrimes ↔
     p = 37 ∨ p = 43 ∨ p = 53 ∨ p = 61 ∨ p = 79 ∨ p = 83 ∨ p = 89 ∨ p = 101 ∨ p = 131 := by
   simp [moonshineGenusOnePrimes_def]
+
 @[simp, grind =] theorem mem_moonshineGenusTwoPrimes {p : ℕ} : p ∈ moonshineGenusTwoPrimes ↔
     p = 67 ∨ p = 73 ∨ p = 103 ∨ p = 107 ∨ p = 167 ∨ p = 191 := by simp [moonshineGenusTwoPrimes_def]
+
 @[simp, grind =] theorem mem_moonshineGenusThreePrimes {p : ℕ} : p ∈ moonshineGenusThreePrimes ↔
     p = 97 ∨ p = 109 ∨ p = 113 ∨ p = 127 ∨ p = 139 ∨ p = 149 ∨ p = 151 ∨ p = 179 ∨ p = 239 := by
   simp [moonshineGenusThreePrimes_def]
 
 @[simp] theorem card_moonshineGenusZeroPrimes : moonshineGenusZeroPrimes.card = 15 := by decide
+
 @[simp] theorem card_moonshineGenusOnePrimes : moonshineGenusOnePrimes.card = 9 := by decide
+
 @[simp] theorem card_moonshineGenusTwoPrimes : moonshineGenusTwoPrimes.card = 6 := by decide
+
 @[simp] theorem card_moonshineGenusThreePrimes : moonshineGenusThreePrimes.card = 9 := by decide
 
 private def primeGenusCheckEq (p g : ℕ) : Bool :=
   decide (24 * g + 6 * ((if p % 4 = 1 then 1 else 0) + primeH4 p) +
     8 * (if p % 3 = 1 then 1 else 0) = p + 13)
+
 private def primeGenusCheckGeFour (p : ℕ) : Bool :=
   decide (6 * ((if p % 4 = 1 then 1 else 0) + primeH4 p) +
     8 * (if p % 3 = 1 then 1 else 0) + 59 < p)
+
 private def hasSmallFactor (n : ℕ) : Bool :=
   decide (n < 2) || [2, 3, 5, 7, 11, 13, 17, 19, 23].any (fun q ↦ decide (n > q ∧ n % q = 0))
 

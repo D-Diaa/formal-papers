@@ -80,7 +80,9 @@ theorem rightShift_def (A : ℕ → ℂ) :
     rightShift A = fun n ↦ match n with | 0 => 0 | k + 1 => A k := by ext n; cases n <;> rfl
 
 @[simp] theorem rightShift_zero (A : ℕ → ℂ) : rightShift A 0 = 0 := by rfl
+
 @[simp] theorem rightShift_succ (A : ℕ → ℂ) (n : ℕ) : rightShift A (n + 1) = A n := by rfl
+
 @[simp] theorem rightShift_zero_seq : rightShift (0 : ℕ → ℂ) = 0 := by ext n; cases n <;> rfl
 
 theorem rightShift_add (A B : ℕ → ℂ) : rightShift (A + B) = rightShift A + rightShift B := by
@@ -96,10 +98,13 @@ def leftShift (A : ℕ → ℂ) (n : ℕ) : ℂ := A (n + 1)
 theorem leftShift_def (A : ℕ → ℂ) : leftShift A = fun n ↦ A (n + 1) := by rfl
 
 @[simp] theorem leftShift_apply (A : ℕ → ℂ) (n : ℕ) : leftShift A n = A (n + 1) := by rfl
+
 @[simp] theorem leftShift_zero_seq : leftShift (0 : ℕ → ℂ) = 0 := by rfl
+
 @[simp] theorem leftShift_rightShift (A : ℕ → ℂ) : leftShift (rightShift A) = A := by ext n; simp
 
 theorem leftShift_add (A B : ℕ → ℂ) : leftShift (A + B) = leftShift A + leftShift B := by rfl
+
 theorem leftShift_smul (c : ℂ) (A : ℕ → ℂ) : leftShift (c • A) = c • leftShift A := by rfl
 
 /-- The backward difference operator `∇ = I - S` on `ℕ → ℂ`. -/
@@ -113,8 +118,10 @@ theorem backwardDiff_def (A : ℕ → ℂ) :
   ext n; cases n <;> rfl
 
 @[simp] theorem backwardDiff_zero (A : ℕ → ℂ) : backwardDiff A 0 = A 0 := by rfl
+
 @[simp] theorem backwardDiff_succ (A : ℕ → ℂ) (n : ℕ) :
     backwardDiff A (n + 1) = A (n + 1) - A n := by rfl
+
 @[simp] theorem backwardDiff_zero_seq : backwardDiff (0 : ℕ → ℂ) = 0 := by ext n; cases n <;> simp
 
 /-- Representation of `backwardDiff` as `I - rightShift`. -/

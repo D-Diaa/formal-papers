@@ -69,7 +69,9 @@ open MeasureTheory Metric Set
 namespace PaperLib.VonNeumannAlgebra
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev S2 := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
+
 private abbrev O3 := Matrix.orthogonalGroup (Fin 3) ℝ
 
 /-! ### 1. Pole, Equator Parametrization, and $O(3)$ Geometry -/

@@ -987,11 +987,15 @@ end HilbertBasisAndOre
 section QuaternionicWitnesses
 
 private abbrev qi : ℍ[ℝ] := ⟨0, 1, 0, 0⟩
+
 private abbrev qj : ℍ[ℝ] := ⟨0, 0, 1, 0⟩
+
 private abbrev qk : ℍ[ℝ] := ⟨0, 0, 0, 1⟩
 
 private lemma qi_mul_qi : qi * qi = -1 := by ext <;> simp
+
 private lemma qi_mul_qj : qi * qj = qk := by ext <;> simp
+
 private lemma qj_mul_qi : qj * qi = -qk := by ext <;> simp
 
 private lemma qi_ne_zero : qi ≠ 0 := by

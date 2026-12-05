@@ -354,11 +354,17 @@ theorem toReal_injective : Function.Injective toReal :=
   Function.LeftInverse.injective ofReal_toReal
 
 instance instZero : Zero ExpSchwartzPos := ⟨ofReal 0⟩
+
 instance instAdd : Add ExpSchwartzPos := ⟨fun f g ↦ ofReal (f.toReal + g.toReal)⟩
+
 instance instNeg : Neg ExpSchwartzPos := ⟨fun f ↦ ofReal (-f.toReal)⟩
+
 instance instSub : Sub ExpSchwartzPos := ⟨fun f g ↦ ofReal (f.toReal - g.toReal)⟩
+
 instance instNSMul : SMul ℕ ExpSchwartzPos := ⟨fun n f ↦ ofReal (n • f.toReal)⟩
+
 instance instZSMul : SMul ℤ ExpSchwartzPos := ⟨fun n f ↦ ofReal (n • f.toReal)⟩
+
 instance instSMul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ] [SMulCommClass ℝ 𝕜 ℂ] :
     SMul 𝕜 ExpSchwartzPos := ⟨fun c f ↦ ofReal (c • f.toReal)⟩
 

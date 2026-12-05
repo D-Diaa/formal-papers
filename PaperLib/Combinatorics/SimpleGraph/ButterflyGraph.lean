@@ -51,6 +51,7 @@ def butterflyGraph (r : ℕ) : SimpleGraph (Fin (r + 1) × (Fin r → Bool)) whe
       (u.2 = v.2 ∨ u.2 = Function.update v.2 ⟨v.1.1, h⟩ (!v.2 ⟨v.1.1, h⟩)) else False)
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨fun u h ↦ by rcases h with h | h <;> split_ifs at h <;> omega⟩
+
 /-- Computable adjacency decidability for `SimpleGraph.butterflyGraph r`. -/
 instance instDecidableRelButterflyGraphAdj (r : ℕ) :
     DecidableRel (butterflyGraph r).Adj := fun u v ↦
@@ -59,6 +60,7 @@ instance instDecidableRelButterflyGraphAdj (r : ℕ) :
       (v.2 = u.2 ∨ v.2 = Function.update u.2 ⟨u.1.1, h⟩ (!u.2 ⟨u.1.1, h⟩)) else False) ∨
     (if h : v.1.1 < r then u.1.1 = v.1.1 + 1 ∧
       (u.2 = v.2 ∨ u.2 = Function.update v.2 ⟨v.1.1, h⟩ (!v.2 ⟨v.1.1, h⟩)) else False))
+
 /-- Definitional expansion of `SimpleGraph.butterflyGraph`. -/
 theorem butterflyGraph_def (r : ℕ) :
     butterflyGraph r =
@@ -80,6 +82,7 @@ theorem butterflyGraph_adj {r : ℕ} {u v : Fin (r + 1) × (Fin r → Bool)} :
       (∃ h : v.1.1 < r, u.1.1 = v.1.1 + 1 ∧
         (u.2 = v.2 ∨ u.2 = Function.update v.2 ⟨v.1.1, h⟩ (!v.2 ⟨v.1.1, h⟩))) := by
   change (_ ∨ _) ↔ _; by_cases hu : u.1.1 < r <;> by_cases hv : v.1.1 < r <;> simp [hu, hv]
+
 private lemma eq_or_eq_update_not_iff {r : ℕ} (j : Fin r) (s t : Fin r → Bool) :
     (t = s ∨ t = Function.update s j (!s j)) ↔ ∀ i : Fin r, i ≠ j → t i = s i := by
   refine ⟨fun h i hi ↦ h.elim (fun heq ↦ heq ▸ rfl) (fun heq ↦ heq ▸ Function.update_of_ne hi _ _),
@@ -89,6 +92,7 @@ private lemma eq_or_eq_update_not_iff {r : ℕ} (j : Fin r) (s t : Fin r → Boo
   · refine Or.inr (funext fun i ↦ ?_); by_cases hij : i = j
     · subst hij; simp only [Function.update_self]; cases hsi : s i <;> cases hti : t i <;> simp_all
     · rw [Function.update_of_ne hij]; exact h i hij
+
 /-- Coordinatewise adjacency characterization in `SimpleGraph.butterflyGraph r`. -/
 theorem butterflyGraph_adj_iff {r : ℕ} {u v : Fin (r + 1) × (Fin r → Bool)} :
     (butterflyGraph r).Adj u v ↔
@@ -107,6 +111,7 @@ theorem butterflyGraph_adj_iff {r : ℕ} {u v : Fin (r + 1) × (Fin r → Bool)}
     · have h : v.1.1 < r := by have := u.1.isLt; omega
       exact Or.inr ⟨h, hu, (eq_or_eq_update_not_iff ⟨v.1.1, h⟩ v.2 u.2).mpr fun i hi ↦
         hbit i (fun heq ↦ hi (Fin.ext heq))⟩
+
 /-- Adjacency across a single level step `j.castSucc → j.succ` in `SimpleGraph.butterflyGraph r`. -/
 theorem butterflyGraph_adj_level_succ {r : ℕ} (j : Fin r) (s t : Fin r → Bool) :
     (butterflyGraph r).Adj (j.castSucc, s) (j.succ, t) ↔
@@ -116,6 +121,7 @@ theorem butterflyGraph_adj_level_succ {r : ℕ} (j : Fin r) (s t : Fin r → Boo
   rcases h with ⟨_, _, ht⟩ | ⟨_, h, _⟩
   · simpa using ht
   · simp only [Fin.val_castSucc, Fin.val_succ] at h; omega
+
 /-- Coordinatewise form of adjacency across a single level step `j.castSucc → j.succ`. -/
 theorem butterflyGraph_adj_level_succ_iff {r : ℕ} (j : Fin r) (s t : Fin r → Bool) :
     (butterflyGraph r).Adj (j.castSucc, s) (j.succ, t) ↔ ∀ i : Fin r, i ≠ j → t i = s i :=
@@ -127,6 +133,7 @@ section DegreesAndCounts
 /-- The $r$-dimensional butterfly network has $(r + 1) \cdot 2^r$ vertices. -/
 theorem card_butterflyVertex (r : ℕ) :
     Fintype.card (Fin (r + 1) × (Fin r → Bool)) = (r + 1) * 2 ^ r := by simp [Fintype.card_prod]
+
 /-- Every butterfly network `SimpleGraph.butterflyGraph r` is bipartite via `v.1.1 % 2`. -/
 theorem isBipartite_butterflyGraph (r : ℕ) : (butterflyGraph r).IsBipartite := by
   refine ⟨Coloring.mk (fun v ↦ ⟨v.1.1 % 2, Nat.mod_lt _ two_pos⟩) fun {u v} huv ↦ ?_⟩
@@ -136,14 +143,17 @@ private def butterflyUpPair {r : ℕ} (j : Fin (r + 1)) (hj : j.1 < r) (s : Fin 
     Finset (Fin (r + 1) × (Fin r → Bool)) :=
   {(⟨j.1 + 1, by omega⟩, s),
     (⟨j.1 + 1, by omega⟩, Function.update s ⟨j.1, hj⟩ (!s ⟨j.1, hj⟩))}
+
 private def butterflyDownPair {r : ℕ} (j : Fin (r + 1)) (hj0 : 0 < j.1) (s : Fin r → Bool) :
     Finset (Fin (r + 1) × (Fin r → Bool)) :=
   {(⟨j.1 - 1, by omega⟩, s),
     (⟨j.1 - 1, by omega⟩, Function.update s ⟨j.1 - 1, by omega⟩ (!s ⟨j.1 - 1, by omega⟩))}
+
 private lemma card_butterflyUpPair {r : ℕ} (j : Fin (r + 1)) (hj : j.1 < r) (s : Fin r → Bool) :
     (butterflyUpPair j hj s).card = 2 := Finset.card_pair fun heq ↦ by
   have hbit := congrFun (congrArg Prod.snd heq) ⟨j.1, hj⟩
   simp only [Function.update_self] at hbit; exact Bool.not_ne_self _ hbit.symm
+
 private lemma card_butterflyDownPair {r : ℕ} (j : Fin (r + 1)) (hj0 : 0 < j.1) (s : Fin r → Bool) :
     (butterflyDownPair j hj0 s).card = 2 := Finset.card_pair fun heq ↦ by
   have hbit := congrFun (congrArg Prod.snd heq) ⟨j.1 - 1, by omega⟩
@@ -188,6 +198,7 @@ private lemma neighborFinset_butterflyGraph_eq {r : ℕ} (j : Fin (r + 1)) (s : 
               hi (by have := congrArg Fin.val heq; dsimp at this h1 ⊢; omega)
             simp [h2, Function.update_of_ne hne]⟩
       · simp [hj0] at hv
+
 /-- For `1 ≤ r`, every vertex at level `0` has degree `2` in `SimpleGraph.butterflyGraph r`. -/
 theorem degree_butterflyGraph_zero {r : ℕ} (hr : 1 ≤ r) (s : Fin r → Bool) :
     (butterflyGraph r).degree (0, s) = 2 := by
@@ -195,6 +206,7 @@ theorem degree_butterflyGraph_zero {r : ℕ} (hr : 1 ≤ r) (s : Fin r → Bool)
   have h0r : (0 : Fin (r + 1)).1 < r := Nat.lt_of_lt_of_le Nat.zero_lt_one hr
   have hnot : ¬ (0 : Fin (r + 1)).1 > 0 := by simp
   simp only [h0r, ↓reduceDIte, hnot, Finset.union_empty]; exact card_butterflyUpPair 0 h0r s
+
 /-- For `1 ≤ r`, every vertex at level `r` has degree `2` in `SimpleGraph.butterflyGraph r`. -/
 theorem degree_butterflyGraph_last {r : ℕ} (hr : 1 ≤ r) (s : Fin r → Bool) :
     (butterflyGraph r).degree (Fin.last r, s) = 2 := by
@@ -203,6 +215,7 @@ theorem degree_butterflyGraph_last {r : ℕ} (hr : 1 ≤ r) (s : Fin r → Bool)
   have hpos : 0 < (Fin.last r).1 := Nat.lt_of_lt_of_le Nat.zero_lt_one hr
   simp only [hnot, ↓reduceDIte, hpos, Finset.empty_union]
   exact card_butterflyDownPair (Fin.last r) hpos s
+
 /-- Every internal vertex (`1 ≤ j.1 < r`) has degree `4` in `SimpleGraph.butterflyGraph r`. -/
 theorem degree_butterflyGraph_internal {r : ℕ} {j : Fin (r + 1)} (hj0 : 1 ≤ j.1)
     (hjr : j.1 < r) (s : Fin r → Bool) : (butterflyGraph r).degree (j, s) = 4 := by
@@ -214,6 +227,7 @@ theorem degree_butterflyGraph_internal {r : ℕ} {j : Fin (r + 1)} (hj0 : 1 ≤ 
   simp only [butterflyDownPair, Finset.mem_insert, Finset.mem_singleton] at hdown
   rcases hup with rfl | rfl <;> rcases hdown with h | h <;>
     have h1 := congrArg (fun x ↦ x.1.1) h <;> dsimp at h1 <;> omega
+
 /-- For `2 ≤ r`, a vertex has degree `2` iff it lies on level `0` or level `r`. -/
 theorem degree_butterflyGraph_eq_two_iff {r : ℕ} (hr : 2 ≤ r)
     (v : Fin (r + 1) × (Fin r → Bool)) :
@@ -225,6 +239,7 @@ theorem degree_butterflyGraph_eq_two_iff {r : ℕ} (hr : 2 ≤ r)
     · obtain rfl : j = Fin.last r := Fin.ext hjr; simp [degree_butterflyGraph_last hr1 s]
     · simp [degree_butterflyGraph_internal (Nat.pos_of_ne_zero hj0)
         (lt_of_le_of_ne (Nat.le_of_lt_succ j.isLt) hjr) s, hj0, hjr]
+
 /-- The $r$-dimensional butterfly network has $r \cdot 2^{r + 1}$ edges. -/
 theorem card_edgeFinset_butterflyGraph (r : ℕ) :
     (butterflyGraph r).edgeFinset.card = r * 2 ^ (r + 1) := by
@@ -299,6 +314,7 @@ private lemma butterflyLevelZeroSwap_idem {r : ℕ} (hr : 1 ≤ r)
   · simp [hv]
   · simp only [hv, ↓reduceIte]; ext1; · rfl
     · funext i; by_cases hi : i = ⟨0, hr⟩ <;> simp [hi]
+
 /-- Involutive graph automorphism of `SimpleGraph.butterflyGraph r` (`1 ≤ r`) that fixes
 level `0` and flips bit `0` at every vertex on levels `1, ..., r`. -/
 def butterflyLevelZeroSwap (r : ℕ) (hr : 1 ≤ r) : butterflyGraph r ≃g butterflyGraph r where
@@ -311,28 +327,35 @@ def butterflyLevelZeroSwap (r : ℕ) (hr : 1 ≤ r) : butterflyGraph r ≃g butt
     have hstep := butterflyLevelZeroSwap_step hr h
     dsimp only [RelIso.coe_fn_mk, Equiv.coe_fn_mk] at hstep
     rwa [butterflyLevelZeroSwap_idem hr u, butterflyLevelZeroSwap_idem hr v] at hstep
+
 /-- Definitional evaluation of `SimpleGraph.butterflyLevelZeroSwap`. -/
 theorem butterflyLevelZeroSwap_def (r : ℕ) (hr : 1 ≤ r) (v : Fin (r + 1) × (Fin r → Bool)) :
     butterflyLevelZeroSwap r hr v =
       if v.1.1 = 0 then v else (v.1, Function.update v.2 ⟨0, hr⟩ (!v.2 ⟨0, hr⟩)) := rfl
+
 @[simp] theorem butterflyLevelZeroSwap_zero {r : ℕ} (hr : 1 ≤ r) (s : Fin r → Bool) :
     butterflyLevelZeroSwap r hr (0, s) = (0, s) := by simp [butterflyLevelZeroSwap_def]
+
 /-- On any vertex with level `j.1 ≠ 0`, `SimpleGraph.butterflyLevelZeroSwap` flips bit `0`. -/
 theorem butterflyLevelZeroSwap_of_ne_zero {r : ℕ} (hr : 1 ≤ r) {j : Fin (r + 1)} (hj : j.1 ≠ 0)
     (s : Fin r → Bool) :
     butterflyLevelZeroSwap r hr (j, s) = (j, Function.update s ⟨0, hr⟩ (!s ⟨0, hr⟩)) := by
   simp [butterflyLevelZeroSwap_def, hj]
+
 @[simp] theorem butterflyLevelZeroSwap_symm (r : ℕ) (hr : 1 ≤ r) :
     (butterflyLevelZeroSwap r hr).symm = butterflyLevelZeroSwap r hr := rfl
+
 @[simp] theorem butterflyLevelZeroSwap_apply_apply (r : ℕ) (hr : 1 ≤ r)
     (v : Fin (r + 1) × (Fin r → Bool)) :
     butterflyLevelZeroSwap r hr (butterflyLevelZeroSwap r hr v) = v :=
   (butterflyLevelZeroSwap r hr).left_inv v
+
 /-- `SimpleGraph.butterflyLevelZeroSwap` swaps the two level-`1` neighbors of `(0, s)`. -/
 theorem butterflyLevelZeroSwap_level_one {r : ℕ} (hr : 1 ≤ r) (s : Fin r → Bool) :
     butterflyLevelZeroSwap r hr ((⟨1, Nat.succ_lt_succ hr⟩ : Fin (r + 1)), s) =
       (⟨1, Nat.succ_lt_succ hr⟩, Function.update s ⟨0, hr⟩ (!s ⟨0, hr⟩)) :=
   butterflyLevelZeroSwap_of_ne_zero hr one_ne_zero s
+
 private lemma butterflyRevIso_step {r : ℕ} {u v : Fin (r + 1) × (Fin r → Bool)}
     (huv : (butterflyGraph r).Adj u v) :
     (butterflyGraph r).Adj
@@ -360,25 +383,33 @@ def butterflyRevIso (r : ℕ) : butterflyGraph r ≃g butterflyGraph r where
   map_rel_iff' := by
     intro u v; refine ⟨fun h ↦ ?_, fun h ↦ by exact butterflyRevIso_step h⟩
     have hstep := butterflyRevIso_step h; simpa [Fin.rev_rev] using hstep
+
 @[simp] theorem butterflyRevIso_apply (r : ℕ) (v : Fin (r + 1) × (Fin r → Bool)) :
     butterflyRevIso r v = (Fin.rev v.1, fun i ↦ v.2 (Fin.rev i)) := rfl
+
 @[simp] theorem butterflyRevIso_symm (r : ℕ) : (butterflyRevIso r).symm = butterflyRevIso r := rfl
+
 /-- `SimpleGraph.butterflyRevIso` is involutive. -/
 theorem butterflyRevIso_apply_apply (r : ℕ) (v : Fin (r + 1) × (Fin r → Bool)) :
     butterflyRevIso r (butterflyRevIso r v) = v := (butterflyRevIso r).left_inv v
+
 /-- `SimpleGraph.butterflyRevIso` sends level `0` to `Fin.last r`. -/
 theorem butterflyRevIso_zero (r : ℕ) (s : Fin r → Bool) :
     butterflyRevIso r (0, s) = (Fin.last r, fun i ↦ s (Fin.rev i)) := by simp
+
 /-- `SimpleGraph.butterflyRevIso` sends `Fin.last r` to level `0`. -/
 theorem butterflyRevIso_last (r : ℕ) (s : Fin r → Bool) :
     butterflyRevIso r (Fin.last r, s) = (0, fun i ↦ s (Fin.rev i)) := by simp
+
 /-- Involutive automorphism of `SimpleGraph.butterflyGraph r` (`1 ≤ r`) fixing level `r` and
 flipping bit `r - 1` on levels `< r`, obtained by conjugating `butterflyLevelZeroSwap`. -/
 def butterflyLevelLastSwap (r : ℕ) (hr : 1 ≤ r) : butterflyGraph r ≃g butterflyGraph r :=
   (butterflyRevIso r).trans ((butterflyLevelZeroSwap r hr).trans (butterflyRevIso r))
+
 @[simp] theorem butterflyLevelLastSwap_last {r : ℕ} (hr : 1 ≤ r) (s : Fin r → Bool) :
     butterflyLevelLastSwap r hr (Fin.last r, s) = (Fin.last r, s) := by
   simp [butterflyLevelLastSwap]
+
 /-- On any vertex at level `j.1 < r`, `SimpleGraph.butterflyLevelLastSwap` flips bit `r - 1`. -/
 theorem butterflyLevelLastSwap_of_lt {r : ℕ} (hr : 1 ≤ r) {j : Fin (r + 1)} (hj : j.1 < r)
     (s : Fin r → Bool) :
@@ -397,13 +428,16 @@ theorem butterflyLevelLastSwap_of_lt {r : ℕ} (hr : 1 ≤ r) {j : Fin (r + 1)} 
         ext; have hval : r - (i.1 + 1) = 0 := by simpa [Fin.val_rev] using congrArg Fin.val h0
         dsimp; omega)
       simp [Function.update_of_ne hrev_ne0, Fin.rev_rev, hi]
+
 @[simp] theorem butterflyLevelLastSwap_symm (r : ℕ) (hr : 1 ≤ r) :
     (butterflyLevelLastSwap r hr).symm = butterflyLevelLastSwap r hr := by
   refine RelIso.ext fun v ↦ ?_; simp [butterflyLevelLastSwap]
+
 @[simp] theorem butterflyLevelLastSwap_apply_apply (r : ℕ) (hr : 1 ≤ r)
     (v : Fin (r + 1) × (Fin r → Bool)) :
     butterflyLevelLastSwap r hr (butterflyLevelLastSwap r hr v) = v := by
   simp [butterflyLevelLastSwap]
+
 /-- Embedding of `SimpleGraph.butterflyGraph (r - 1)` onto levels `1..r` of
 `SimpleGraph.butterflyGraph r` with bit `0` fixed to `b : Bool`. -/
 def butterflySubEmbed (r : ℕ) (hr : 1 ≤ r) (b : Bool) :
@@ -440,15 +474,18 @@ def butterflySubEmbed (r : ℕ) (hr : 1 ≤ r) (b : Bool) :
     simp only [butterflyGraph_adj_iff]
     exact ⟨fun h ↦ h.elim (fun ⟨h1, h2⟩ ↦ Or.inl (hfw h1 h2)) (fun ⟨h1, h2⟩ ↦ Or.inr (hfw h1 h2)),
       fun h ↦ h.elim (fun ⟨h1, h2⟩ ↦ Or.inl (hbw h1 h2)) (fun ⟨h1, h2⟩ ↦ Or.inr (hbw h1 h2))⟩
+
 /-- Evaluation of `SimpleGraph.butterflySubEmbed`. -/
 theorem butterflySubEmbed_apply (r : ℕ) (hr : 1 ≤ r) (b : Bool)
     (v : Fin ((r - 1) + 1) × (Fin (r - 1) → Bool)) :
     butterflySubEmbed r hr b v =
       (⟨v.1.1 + 1, by omega⟩, fun i ↦ if hi : i.1 = 0 then b else v.2 ⟨i.1 - 1, by omega⟩) :=
   rfl
+
 @[simp] theorem butterflySubEmbed_bit_zero (r : ℕ) (hr : 1 ≤ r) (b : Bool)
     (v : Fin ((r - 1) + 1) × (Fin (r - 1) → Bool)) :
     (butterflySubEmbed r hr b v).2 ⟨0, hr⟩ = b := by simp [butterflySubEmbed_apply]
+
 /-- Every vertex in the image of `SimpleGraph.butterflySubEmbed r hr b` lies at level `≥ 1`. -/
 theorem one_le_level_butterflySubEmbed (r : ℕ) (hr : 1 ≤ r) (b : Bool)
     (v : Fin ((r - 1) + 1) × (Fin (r - 1) → Bool)) :
@@ -460,9 +497,11 @@ drops bit `0`. -/
 def butterflyProj (r : ℕ) (hr : 1 ≤ r) (v : Fin (r + 1) × (Fin r → Bool)) :
     Fin ((r - 1) + 1) × (Fin (r - 1) → Bool) :=
   (⟨v.1.1 - 1, by omega⟩, fun i ↦ v.2 ⟨i.1 + 1, by omega⟩)
+
 /-- Evaluation of `SimpleGraph.butterflyProj`. -/
 theorem butterflyProj_apply (r : ℕ) (hr : 1 ≤ r) (v : Fin (r + 1) × (Fin r → Bool)) :
     butterflyProj r hr v = (⟨v.1.1 - 1, by omega⟩, fun i ↦ v.2 ⟨i.1 + 1, by omega⟩) := rfl
+
 /-- `SimpleGraph.butterflyProj` is $1$-Lipschitz on edges. -/
 theorem butterflyProj_adj_or_eq (r : ℕ) (hr : 1 ≤ r) {u v : Fin (r + 1) × (Fin r → Bool)}
     (huv : (butterflyGraph r).Adj u v) :
@@ -481,11 +520,13 @@ theorem butterflyProj_adj_or_eq (r : ℕ) (hr : 1 ≤ r) {u v : Fin (r + 1) × (
   rcases butterflyGraph_adj_iff.mp huv with ⟨hlev, hbit⟩ | ⟨hlev, hbit⟩
   · exact hdir hlev hbit
   · exact (hdir hlev hbit).imp Eq.symm SimpleGraph.Adj.symm
+
 @[simp] theorem butterflyProj_butterflySubEmbed (r : ℕ) (hr : 1 ≤ r) (b : Bool)
     (v : Fin ((r - 1) + 1) × (Fin (r - 1) → Bool)) :
     butterflyProj r hr (butterflySubEmbed r hr b v) = v := by
   ext1; · ext; simp [butterflyProj_apply, butterflySubEmbed_apply]
   · funext i; simp [butterflyProj_apply, butterflySubEmbed_apply]
+
 private def walkProjButterfly {r : ℕ} (hr : 1 ≤ r) :
     ∀ {u v : Fin (r + 1) × (Fin r → Bool)}, (butterflyGraph r).Walk u v →
       (butterflyGraph (r - 1)).Walk (butterflyProj r hr u) (butterflyProj r hr v)
@@ -494,6 +535,7 @@ private def walkProjButterfly {r : ℕ} (hr : 1 ≤ r) :
     if heq : butterflyProj r hr u = butterflyProj r hr w then
       (walkProjButterfly hr q).copy heq.symm rfl
     else .cons ((butterflyProj_adj_or_eq r hr h).resolve_left heq) (walkProjButterfly hr q)
+
 private lemma length_walkProjButterfly_le {r : ℕ} (hr : 1 ≤ r) :
     ∀ {u v : Fin (r + 1) × (Fin r → Bool)} (p : (butterflyGraph r).Walk u v),
       (walkProjButterfly hr p).length ≤ p.length
@@ -502,18 +544,21 @@ private lemma length_walkProjButterfly_le {r : ℕ} (hr : 1 ≤ r) :
     dsimp [walkProjButterfly]; split_ifs
     · simp only [Walk.length_copy]; exact (length_walkProjButterfly_le hr q).trans (Nat.le_succ _)
     · exact Nat.succ_le_succ (length_walkProjButterfly_le hr q)
+
 /-- `SimpleGraph.butterflyProj r hr` is $1$-Lipschitz for extended graph distance. -/
 theorem edist_butterflyProj_le (r : ℕ) (hr : 1 ≤ r) (u v : Fin (r + 1) × (Fin r → Bool)) :
     (butterflyGraph (r - 1)).edist (butterflyProj r hr u) (butterflyProj r hr v) ≤
       (butterflyGraph r).edist u v :=
   le_iInf fun p ↦ (edist_le (walkProjButterfly hr p)).trans
     (Nat.cast_le.mpr (length_walkProjButterfly_le hr p))
+
 /-- `SimpleGraph.butterflyProj r hr` is $1$-Lipschitz for graph distance on reachable pairs. -/
 theorem dist_butterflyProj_le (r : ℕ) (hr : 1 ≤ r) {u v : Fin (r + 1) × (Fin r → Bool)}
     (huv : (butterflyGraph r).Reachable u v) :
     (butterflyGraph (r - 1)).dist (butterflyProj r hr u) (butterflyProj r hr v) ≤
       (butterflyGraph r).dist u v :=
   ENat.toNat_le_toNat (edist_butterflyProj_le r hr u v) (edist_ne_top_iff_reachable.mpr huv)
+
 /-- `SimpleGraph.butterflySubEmbed r hr b` is isometric in extended distance. -/
 theorem edist_butterflySubEmbed (r : ℕ) (hr : 1 ≤ r) (b : Bool)
     (x y : Fin ((r - 1) + 1) × (Fin (r - 1) → Bool)) :
@@ -521,6 +566,7 @@ theorem edist_butterflySubEmbed (r : ℕ) (hr : 1 ≤ r) (b : Bool)
       (butterflyGraph (r - 1)).edist x y := by
   refine le_antisymm ((butterflySubEmbed r hr b).toHom.edist_le x y) ?_
   simpa using edist_butterflyProj_le r hr (butterflySubEmbed r hr b x) (butterflySubEmbed r hr b y)
+
 /-- `SimpleGraph.butterflySubEmbed r hr b` is isometric in shortest-path distance. -/
 theorem dist_butterflySubEmbed (r : ℕ) (hr : 1 ≤ r) (b : Bool)
     (x y : Fin ((r - 1) + 1) × (Fin (r - 1) → Bool)) :
@@ -539,10 +585,12 @@ theorem natAbs_level_sub_le_length_walk {r : ℕ} {u v : Fin (r + 1) × (Fin r �
     have hstep : Int.natAbs ((x.1.1 : ℤ) - y.1.1) = 1 := by
       rcases butterflyGraph_adj_iff.mp hxy with ⟨h, _⟩ | ⟨h, _⟩ <;> omega
     rw [Walk.length_cons]; omega
+
 /-- Extended distance is at least the absolute level difference. -/
 theorem natAbs_level_sub_le_edist {r : ℕ} (u v : Fin (r + 1) × (Fin r → Bool)) :
     (Int.natAbs ((u.1.1 : ℤ) - v.1.1) : ℕ∞) ≤ (butterflyGraph r).edist u v :=
   le_iInf fun p ↦ Nat.cast_le.mpr (natAbs_level_sub_le_length_walk p)
+
 /-- **Bit-$0$ barrier**: any walk (`1 ≤ r`) that never visits level `0` preserves bit `0`. -/
 theorem walk_eq_bit_zero_of_forall_level_ne_zero {r : ℕ} (hr : 1 ≤ r)
     {u v : Fin (r + 1) × (Fin r → Bool)} (p : (butterflyGraph r).Walk u v)
@@ -556,12 +604,14 @@ theorem walk_eq_bit_zero_of_forall_level_ne_zero {r : ℕ} (hr : 1 ≤ r)
       · exact (h ⟨0, hr⟩ fun h0 ↦ hx0 h0.symm).symm
       · exact h ⟨0, hr⟩ fun h0 ↦ hy0 h0.symm
     exact hbit.trans (ih fun w hw ↦ hzero w (by simp [hw]))
+
 /-- If `u` and `v` differ in bit `0`, every walk between them visits level `0`. -/
 theorem exists_level_zero_of_bit_zero_ne {r : ℕ} (hr : 1 ≤ r)
     {u v : Fin (r + 1) × (Fin r → Bool)} (hbit : u.2 ⟨0, hr⟩ ≠ v.2 ⟨0, hr⟩)
     (p : (butterflyGraph r).Walk u v) : ∃ w ∈ p.support, w.1.1 = 0 := by
   by_contra hnone; push Not at hnone
   exact hbit (walk_eq_bit_zero_of_forall_level_ne_zero hr p hnone)
+
 /-- Any walk between vertices differing in bit `0` has length at least `u.1.1 + v.1.1`. -/
 theorem add_level_le_length_walk_of_bit_zero_ne {r : ℕ} (hr : 1 ≤ r)
     {u v : Fin (r + 1) × (Fin r → Bool)} (hbit : u.2 ⟨0, hr⟩ ≠ v.2 ⟨0, hr⟩)
@@ -570,11 +620,13 @@ theorem add_level_le_length_walk_of_bit_zero_ne {r : ℕ} (hr : 1 ≤ r)
   obtain ⟨q₁, q₂, rfl⟩ := Walk.mem_support_iff_exists_append.mp hw
   have h1 := natAbs_level_sub_le_length_walk q₁; have h2 := natAbs_level_sub_le_length_walk q₂
   rw [Walk.length_append]; omega
+
 /-- Extended-distance bit-$0$ barrier lower bound. -/
 theorem add_level_le_edist_of_bit_zero_ne {r : ℕ} (hr : 1 ≤ r)
     {u v : Fin (r + 1) × (Fin r → Bool)} (hbit : u.2 ⟨0, hr⟩ ≠ v.2 ⟨0, hr⟩) :
     ((u.1.1 + v.1.1 : ℕ) : ℕ∞) ≤ (butterflyGraph r).edist u v :=
   le_iInf fun p ↦ Nat.cast_le.mpr (add_level_le_length_walk_of_bit_zero_ne hr hbit p)
+
 /-- **Bit-$(r-1)$ barrier**: walks (`1 ≤ r`) avoiding level `r` preserve bit `r - 1`. -/
 theorem walk_eq_bit_last_of_forall_level_ne_last {r : ℕ} (hr : 1 ≤ r)
     {u v : Fin (r + 1) × (Fin r → Bool)} (p : (butterflyGraph r).Walk u v)
@@ -588,6 +640,7 @@ theorem walk_eq_bit_last_of_forall_level_ne_last {r : ℕ} (hr : 1 ≤ r)
       have hw₀_ne := hlast w₀ hw₀; have hw₀_le : w₀.1.1 ≤ r := Nat.le_of_lt_succ w₀.1.isLt
       change (butterflyRevIso r w₀).1.1 ≠ 0; simp only [butterflyRevIso_apply, Fin.val_rev]; omega
   simpa [butterflyRevIso_apply, hrev_idx] using hp'
+
 /-- If `u` and `v` differ in bit `r - 1`, every walk between them visits level `r`. -/
 theorem exists_level_last_of_bit_last_ne {r : ℕ} (hr : 1 ≤ r)
     {u v : Fin (r + 1) × (Fin r → Bool)}
@@ -595,6 +648,7 @@ theorem exists_level_last_of_bit_last_ne {r : ℕ} (hr : 1 ≤ r)
     (p : (butterflyGraph r).Walk u v) : ∃ w ∈ p.support, w.1.1 = r := by
   by_contra hnone; push Not at hnone
   exact hbit (walk_eq_bit_last_of_forall_level_ne_last hr p hnone)
+
 /-- Any walk between vertices differing in bit `r - 1` has length `≥ (r - u.1.1) + (r - v.1.1)`. -/
 theorem sub_level_add_le_length_walk_of_bit_last_ne {r : ℕ} (hr : 1 ≤ r)
     {u v : Fin (r + 1) × (Fin r → Bool)}
@@ -606,12 +660,14 @@ theorem sub_level_add_le_length_walk_of_bit_last_ne {r : ℕ} (hr : 1 ≤ r)
   have hu_le : u.1.1 ≤ r := Nat.le_of_lt_succ u.1.isLt
   have hv_le : v.1.1 ≤ r := Nat.le_of_lt_succ v.1.isLt
   rw [Walk.length_append]; omega
+
 /-- Extended-distance bit-$(r-1)$ barrier lower bound. -/
 theorem sub_level_add_le_edist_of_bit_last_ne {r : ℕ} (hr : 1 ≤ r)
     {u v : Fin (r + 1) × (Fin r → Bool)}
     (hbit : u.2 ⟨r - 1, Nat.sub_lt hr one_pos⟩ ≠ v.2 ⟨r - 1, Nat.sub_lt hr one_pos⟩) :
     (((r - u.1.1) + (r - v.1.1) : ℕ) : ℕ∞) ≤ (butterflyGraph r).edist u v :=
   le_iInf fun p ↦ Nat.cast_le.mpr (sub_level_add_le_length_walk_of_bit_last_ne hr hbit p)
+
 /-- Canonical shortest path from `(0, s)` at level `0` to `(Fin.last r, t)` at level `r`. -/
 def butterflyCrossWalk {r : ℕ} (s t : Fin r → Bool) :
     (butterflyGraph r).Walk (0, s) (Fin.last r, t) :=
@@ -621,14 +677,17 @@ def butterflyCrossWalk {r : ℕ} (s t : Fin r → Bool) :
       have hne : i.1 ≠ k.1 := fun heq ↦ hi (Fin.ext heq)
       simp only [Fin.val_castSucc, Fin.val_succ, show i.1 < k.1 + 1 ↔ i.1 < k.1 by omega])).copy
     (by ext1 <;> simp) (Prod.ext rfl (funext fun i ↦ by simp [i.isLt]))
+
 @[simp] theorem length_butterflyCrossWalk {r : ℕ} (s t : Fin r → Bool) :
     (butterflyCrossWalk s t).length = r := by
   rw [butterflyCrossWalk, Walk.length_copy, length_walkOfStepSeq]
+
 /-- At index `k ≤ r`, `(butterflyCrossWalk s t).getVert k` replaces the first `k` bits. -/
 theorem getVert_butterflyCrossWalk {r : ℕ} (s t : Fin r → Bool) {k : ℕ} (hk : k ≤ r) :
     (butterflyCrossWalk s t).getVert k =
       (⟨k, Nat.lt_succ_of_le hk⟩, fun i ↦ if i.1 < k then t i else s i) := by
   rw [butterflyCrossWalk, Walk.getVert_copy, getVert_walkOfStepSeq _ _ k hk]
+
 /-- The distance between `(0, s)` and `(Fin.last r, t)` in `SimpleGraph.butterflyGraph r` is `r`. -/
 theorem dist_butterflyGraph_zero_last {r : ℕ} (s t : Fin r → Bool) :
     (butterflyGraph r).dist (0, s) (Fin.last r, t) = r := by
@@ -639,6 +698,7 @@ theorem dist_butterflyGraph_zero_last {r : ℕ} (s t : Fin r → Bool) :
   have hlow := natAbs_level_sub_le_length_walk q
   simp only [Fin.val_zero, CharP.cast_eq_zero, Fin.val_last, zero_sub, Int.natAbs_neg,
     Int.natAbs_natCast] at hlow; omega
+
 /-- `SimpleGraph.butterflyCrossWalk s t` is a geodesic in `SimpleGraph.butterflyGraph r`. -/
 theorem isGeodesic_butterflyCrossWalk {r : ℕ} (s t : Fin r → Bool) :
     (butterflyCrossWalk s t).IsGeodesic := by
@@ -686,6 +746,7 @@ theorem eq_butterflyCrossWalk_of_isGeodesic {r : ℕ} {s t : Fin r → Bool}
   · funext i; by_cases hik : i.1 < k
     · simpa [hik, show r - (r - k) = k by omega] using hbit_lt i (r - k) (by omega)
     · simpa [hik] using hbit_ge i k (by omega)
+
 /-- `SimpleGraph.butterflyCrossWalk s t` meets level `0` exclusively at `(0, s)`. -/
 theorem support_inter_level_zero_butterflyCrossWalk {r : ℕ} (s t : Fin r → Bool) :
     ({w | w ∈ (butterflyCrossWalk s t).support} ∩ {w | w.1 = 0} : Set _) = {(0, s)} := by
@@ -695,6 +756,7 @@ theorem support_inter_level_zero_butterflyCrossWalk {r : ℕ} (s t : Fin r → B
     have hk0 : k = 0 := by have := congrArg (fun x ↦ x.1.1) hget; rw [hw0] at this; simpa using this
     subst hk0; simp [← hget]
   · rintro rfl; exact ⟨Walk.start_mem_support _, rfl⟩
+
 /-- `SimpleGraph.butterflyCrossWalk s t` meets level `r` exclusively at `(Fin.last r, t)`. -/
 theorem support_inter_level_last_butterflyCrossWalk {r : ℕ} (s t : Fin r → Bool) :
     ({w | w ∈ (butterflyCrossWalk s t).support} ∩ {w | w.1 = Fin.last r} : Set _) =
@@ -706,6 +768,7 @@ theorem support_inter_level_last_butterflyCrossWalk {r : ℕ} (s t : Fin r → B
     subst hkr; rw [← hget]; ext1; · rfl
     · funext i; simp [i.isLt]
   · rintro rfl; exact ⟨Walk.end_mem_support _, rfl⟩
+
 /-- Walk from `(Fin.last r, s)` to `(Fin.last r, t)` of length `2 * (r - 1)` avoiding level `0`. -/
 def butterflySameZeroBitWalk {r : ℕ} (hr : 1 ≤ r) {s t : Fin r → Bool}
     (hst : s ⟨0, hr⟩ = t ⟨0, hr⟩) :
@@ -727,9 +790,11 @@ def butterflySameZeroBitWalk {r : ℕ} (hr : 1 ≤ r) {s t : Fin r → Bool}
           · simp only [RelHom.coeFn_mk, Function.Embedding.toFun_eq_coe,
               RelEmbedding.coe_toEmbedding, butterflySubEmbed_apply, hi0, ↓reduceDIte, t']
             exact congrArg t (Fin.ext (Nat.sub_add_cancel (Nat.pos_of_ne_zero hi0))))
+
 @[simp] theorem length_butterflySameZeroBitWalk {r : ℕ} (hr : 1 ≤ r) {s t : Fin r → Bool}
     (hst : s ⟨0, hr⟩ = t ⟨0, hr⟩) : (butterflySameZeroBitWalk hr hst).length = 2 * (r - 1) := by
   simp [butterflySameZeroBitWalk]; omega
+
 /-- Every vertex visited by `SimpleGraph.butterflySameZeroBitWalk` lies at level `≥ 1`. -/
 theorem level_pos_of_mem_support_butterflySameZeroBitWalk {r : ℕ} (hr : 1 ≤ r)
     {s t : Fin r → Bool} (hst : s ⟨0, hr⟩ = t ⟨0, hr⟩)
@@ -738,12 +803,14 @@ theorem level_pos_of_mem_support_butterflySameZeroBitWalk {r : ℕ} (hr : 1 ≤ 
   dsimp only [butterflySameZeroBitWalk] at hw
   rw [Walk.support_copy, Walk.support_map, List.mem_map] at hw
   obtain ⟨u, _, rfl⟩ := hw; exact one_le_level_butterflySubEmbed r hr (s ⟨0, hr⟩) u
+
 /-- When `1 ≤ r` and `s ⟨0, hr⟩ = t ⟨0, hr⟩`,
 `dist (Fin.last r, s) (Fin.last r, t) ≤ 2 * (r - 1)`. -/
 theorem dist_butterflyGraph_last_le_of_zero_bit_eq {r : ℕ} (hr : 1 ≤ r)
     {s t : Fin r → Bool} (hst : s ⟨0, hr⟩ = t ⟨0, hr⟩) :
     (butterflyGraph r).dist (Fin.last r, s) (Fin.last r, t) ≤ 2 * (r - 1) :=
   (dist_le (butterflySameZeroBitWalk hr hst)).trans_eq (length_butterflySameZeroBitWalk hr hst)
+
 /-- Walk from `(0, s)` to `(0, t)` of length `2 * (r - 1)` avoiding level `r`. -/
 def butterflySameLastBitWalk {r : ℕ} (hr : 1 ≤ r) {s t : Fin r → Bool}
     (hst : s ⟨r - 1, Nat.sub_lt hr one_pos⟩ = t ⟨r - 1, Nat.sub_lt hr one_pos⟩) :
@@ -754,10 +821,12 @@ def butterflySameLastBitWalk {r : ℕ} (hr : 1 ≤ r) {s t : Fin r → Bool}
   have hstRev : sRev ⟨0, hr⟩ = tRev ⟨0, hr⟩ := by simpa [sRev, tRev, hrev_idx] using hst
   ((butterflySameZeroBitWalk hr hstRev).map (butterflyRevIso r).toHom).copy
     (by ext1 <;> simp [sRev]) (by ext1 <;> simp [tRev])
+
 @[simp] theorem length_butterflySameLastBitWalk {r : ℕ} (hr : 1 ≤ r) {s t : Fin r → Bool}
     (hst : s ⟨r - 1, Nat.sub_lt hr one_pos⟩ = t ⟨r - 1, Nat.sub_lt hr one_pos⟩) :
     (butterflySameLastBitWalk hr hst).length = 2 * (r - 1) := by
   rw [butterflySameLastBitWalk, Walk.length_copy, Walk.length_map, length_butterflySameZeroBitWalk]
+
 /-- Every vertex visited by `SimpleGraph.butterflySameLastBitWalk` lies strictly below level `r`. -/
 theorem level_lt_of_mem_support_butterflySameLastBitWalk {r : ℕ} (hr : 1 ≤ r)
     {s t : Fin r → Bool}
@@ -768,11 +837,13 @@ theorem level_lt_of_mem_support_butterflySameLastBitWalk {r : ℕ} (hr : 1 ≤ r
   rw [Walk.support_copy, Walk.support_map, List.mem_map] at hw; obtain ⟨u, hu, rfl⟩ := hw
   have hpos := level_pos_of_mem_support_butterflySameZeroBitWalk hr _ hu
   change (butterflyRevIso r u).1.1 < r; simp only [butterflyRevIso_apply, Fin.val_rev]; omega
+
 /-- When `1 ≤ r` and `s ⟨r - 1, _⟩ = t ⟨r - 1, _⟩`, `dist (0, s) (0, t) ≤ 2 * (r - 1)`. -/
 theorem dist_butterflyGraph_zero_le_of_last_bit_eq {r : ℕ} (hr : 1 ≤ r) {s t : Fin r → Bool}
     (hst : s ⟨r - 1, Nat.sub_lt hr one_pos⟩ = t ⟨r - 1, Nat.sub_lt hr one_pos⟩) :
     (butterflyGraph r).dist (0, s) (0, t) ≤ 2 * (r - 1) :=
   (dist_le (butterflySameLastBitWalk hr hst)).trans_eq (length_butterflySameLastBitWalk hr hst)
+
 private def butterflyVertDown {r : ℕ} (s : Fin r → Bool) :
     ∀ (k : ℕ) (hk : k ≤ r), (butterflyGraph r).Walk (⟨k, Nat.lt_succ_of_le hk⟩, s) (0, s)
   | 0, _ => .nil
@@ -781,9 +852,11 @@ private def butterflyVertDown {r : ℕ} (s : Fin r → Bool) :
     let hadj : (butterflyGraph r).Adj (⟨k + 1, Nat.lt_succ_of_le hk⟩, s) (kFin.castSucc, s) :=
       ((butterflyGraph_adj_level_succ kFin s s).mpr (Or.inl rfl)).symm
     .cons hadj (butterflyVertDown s k (Nat.le_of_succ_le hk))
+
 private lemma length_butterflyVertDown {r : ℕ} (s : Fin r → Bool) (k : ℕ) (hk : k ≤ r) :
     (butterflyVertDown s k hk).length = k := by
   induction k with | zero => rfl | succ k ih => simp [butterflyVertDown, ih]
+
 private def butterflyVertUp {r : ℕ} (s : Fin r → Bool) (k : ℕ) (hk : k ≤ r) :
     (butterflyGraph r).Walk (⟨k, Nat.lt_succ_of_le hk⟩, s) (Fin.last r, s) :=
   ((butterflyVertDown (fun i ↦ s (Fin.rev i)) (r - k) (Nat.sub_le r k)).map
@@ -791,26 +864,31 @@ private def butterflyVertUp {r : ℕ} (s : Fin r → Bool) (k : ℕ) (hk : k ≤
     (by ext1; · ext; simp [Fin.val_rev]; omega
         · funext i; simp)
     (by ext1 <;> simp)
+
 private lemma length_butterflyVertUp {r : ℕ} (s : Fin r → Bool) (k : ℕ) (hk : k ≤ r) :
     (butterflyVertUp s k hk).length = r - k := by
   rw [butterflyVertUp, Walk.length_copy, Walk.length_map, length_butterflyVertDown]
+
 /-- Every $r$-dimensional butterfly network `SimpleGraph.butterflyGraph r` is connected. -/
 theorem connected_butterflyGraph (r : ℕ) : (butterflyGraph r).Connected :=
   Connected.mk fun u v ↦
     Reachable.trans ⟨butterflyVertDown u.2 u.1.1 (Nat.le_of_lt_succ u.1.isLt)⟩
       (Reachable.trans ⟨butterflyCrossWalk u.2 v.2⟩
         (Reachable.symm ⟨butterflyVertUp v.2 v.1.1 (Nat.le_of_lt_succ v.1.isLt)⟩))
+
 /-- In `SimpleGraph.butterflyGraph r`, the distance is at least the absolute level difference. -/
 theorem natAbs_level_sub_le_dist {r : ℕ} (u v : Fin (r + 1) × (Fin r → Bool)) :
     Int.natAbs ((u.1.1 : ℤ) - v.1.1) ≤ (butterflyGraph r).dist u v := by
   obtain ⟨p, hp⟩ := (connected_butterflyGraph r).exists_walk_length_eq_dist u v
   exact hp ▸ natAbs_level_sub_le_length_walk p
+
 /-- In `SimpleGraph.butterflyGraph r` (`1 ≤ r`), differing bit `0` gives `u.1.1 + v.1.1 ≤ dist`. -/
 theorem add_level_le_dist_of_bit_zero_ne {r : ℕ} (hr : 1 ≤ r)
     {u v : Fin (r + 1) × (Fin r → Bool)} (hbit : u.2 ⟨0, hr⟩ ≠ v.2 ⟨0, hr⟩) :
     u.1.1 + v.1.1 ≤ (butterflyGraph r).dist u v := by
   obtain ⟨p, hp⟩ := (connected_butterflyGraph r).exists_walk_length_eq_dist u v
   exact hp ▸ add_level_le_length_walk_of_bit_zero_ne hr hbit p
+
 /-- In `SimpleGraph.butterflyGraph r` (`1 ≤ r`), differing bit `r - 1` gives
 `(r - u.1.1) + (r - v.1.1) ≤ dist`. -/
 theorem sub_level_add_le_dist_of_bit_last_ne {r : ℕ} (hr : 1 ≤ r)
@@ -819,6 +897,7 @@ theorem sub_level_add_le_dist_of_bit_last_ne {r : ℕ} (hr : 1 ≤ r)
     (r - u.1.1) + (r - v.1.1) ≤ (butterflyGraph r).dist u v := by
   obtain ⟨p, hp⟩ := (connected_butterflyGraph r).exists_walk_length_eq_dist u v
   exact hp ▸ sub_level_add_le_length_walk_of_bit_last_ne hr hbit p
+
 /-- Every pair of vertices in `SimpleGraph.butterflyGraph r` lies at distance at most `2 * r`. -/
 theorem dist_butterflyGraph_le_two_mul (r : ℕ) (u v : Fin (r + 1) × (Fin r → Bool)) :
     (butterflyGraph r).dist u v ≤ 2 * r := by
@@ -835,6 +914,7 @@ theorem dist_butterflyGraph_le_two_mul (r : ℕ) (u v : Fin (r + 1) × (Fin r �
     have hle : (butterflyGraph r).dist (j, s) (k, t) ≤ p.length := dist_le p
     simp only [p, Walk.length_append, Walk.length_reverse, length_butterflyVertUp,
       length_butterflyCrossWalk, length_butterflyVertDown] at hle; omega
+
 /-- The extended diameter of `SimpleGraph.butterflyGraph r` equals `2 * r`. -/
 @[simp] theorem ediam_butterflyGraph (r : ℕ) : (butterflyGraph r).ediam = (2 * r : ℕ) := by
   refine le_antisymm (ediam_le_of_edist_le fun u v ↦ ?_) ?_
@@ -850,6 +930,7 @@ theorem dist_butterflyGraph_le_two_mul (r : ℕ) (u v : Fin (r + 1) × (Fin r �
       have hcalc : (2 * (m + 1) : ℕ∞) ≤ (butterflyGraph (m + 1)).edist u v := by
         simpa [u, v, two_mul] using hlow
       exact hcalc.trans edist_le_ediam
+
 /-- The diameter of `SimpleGraph.butterflyGraph r` equals `2 * r`. -/
 @[simp] theorem diam_butterflyGraph (r : ℕ) : (butterflyGraph r).diam = 2 * r := by
   simp [SimpleGraph.diam]
@@ -865,6 +946,7 @@ private lemma sum_butterflyBitVal_lt {r : ℕ} (s : Fin r → Bool) :
       rw [show r + 1 - 1 - j.succ.1 = r - 1 - j.1 by simp [Fin.val_succ]; omega]
     rw [htail, show r + 1 - 1 - (0 : Fin (r + 1)).1 = r by simp]
     have hlt := ih (fun j ↦ s j.succ); cases h : s 0 <;> simp [Nat.pow_succ] <;> omega
+
 private lemma testBit_sum_butterflyBitVal {r : ℕ} (s : Fin r → Bool) {j : ℕ} (hj : j < r) :
     (∑ i : Fin r, (s i).toNat * 2 ^ (r - 1 - i.1)).testBit (r - 1 - j) = s ⟨j, hj⟩ := by
   induction r generalizing j with
@@ -888,6 +970,7 @@ private lemma testBit_sum_butterflyBitVal {r : ℕ} (s : Fin r → Bool) {j : �
       · simp only [Bool.toNat_true, one_mul]
         rw [Nat.testBit_two_pow_add_gt (by omega : r - 1 - (j - 1) < r),
           ih (fun k ↦ s k.succ) hj', hidx]
+
 /-- Most-significant-bit-first equivalence between `Fin (2 ^ r)` and `Fin r → Bool`. -/
 def butterflyFinEquiv (r : ℕ) : Fin (2 ^ r) ≃ (Fin r → Bool) where
   toFun k i := k.1.testBit (r - 1 - i.1)
@@ -902,12 +985,15 @@ def butterflyFinEquiv (r : ℕ) : Fin (2 ^ r) ≃ (Fin r → Bool) where
         lt_of_lt_of_le (sum_butterflyBitVal_lt _) (Nat.pow_le_pow_right two_pos (by omega))
       rw [Nat.testBit_eq_false_of_lt hb_lt, Nat.testBit_eq_false_of_lt hk_lt]
   right_inv s := by funext i; exact testBit_sum_butterflyBitVal s i.isLt
+
 /-- Evaluation of `SimpleGraph.butterflyFinEquiv`. -/
 theorem butterflyFinEquiv_apply (r : ℕ) (k : Fin (2 ^ r)) (i : Fin r) :
     butterflyFinEquiv r k i = k.1.testBit (r - 1 - i.1) := rfl
+
 @[simp] theorem butterflyFinEquiv_bit_zero_of_lt {r : ℕ} (hr : 1 ≤ r) {k : Fin (2 ^ r)}
     (hk : k.1 < 2 ^ (r - 1)) : butterflyFinEquiv r k ⟨0, hr⟩ = false := by
   simp only [butterflyFinEquiv_apply, Nat.sub_zero]; exact Nat.testBit_eq_false_of_lt hk
+
 @[simp] theorem butterflyFinEquiv_bit_zero_of_le {r : ℕ} (hr : 1 ≤ r) {k : Fin (2 ^ r)}
     (hk : 2 ^ (r - 1) ≤ k.1) : butterflyFinEquiv r k ⟨0, hr⟩ = true := by
   have hk_lt : k.1 < 2 * 2 ^ (r - 1) := by
@@ -917,17 +1003,21 @@ theorem butterflyFinEquiv_apply (r : ℕ) (k : Fin (2 ^ r)) (i : Fin r) :
   have hdiv : k.1 / 2 ^ (r - 1) = 1 :=
     Nat.div_eq_of_lt_le (by simpa using hk) (by simpa [two_mul] using hk_lt)
   simp [butterflyFinEquiv_apply, Nat.testBit_eq_decide_div_mod_eq, hdiv]
+
 @[simp] theorem butterflyFinEquiv_bit_last_of_even {r : ℕ} (hr : 1 ≤ r) {k : Fin (2 ^ r)}
     (hk : Even k.1) : butterflyFinEquiv r k ⟨r - 1, Nat.sub_lt hr one_pos⟩ = false := by
   simp [butterflyFinEquiv_apply, Nat.testBit_zero, Nat.even_iff.mp hk]
+
 @[simp] theorem butterflyFinEquiv_bit_last_of_odd {r : ℕ} (hr : 1 ≤ r) {k : Fin (2 ^ r)}
     (hk : Odd k.1) : butterflyFinEquiv r k ⟨r - 1, Nat.sub_lt hr one_pos⟩ = true := by
   simp [butterflyFinEquiv_apply, Nat.testBit_zero, Nat.odd_iff.mp hk]
+
 @[simp] theorem butterflyFinEquiv_cast_lt {r : ℕ} (hr : 1 ≤ r) (k : Fin (2 ^ (r - 1)))
     (i : Fin (r - 1)) :
     butterflyFinEquiv r ⟨k.1, lt_of_lt_of_le k.isLt (Nat.pow_le_pow_right two_pos (by omega))⟩
       ⟨i.1 + 1, by omega⟩ = butterflyFinEquiv (r - 1) k i := by
   simp [butterflyFinEquiv_apply, show r - 1 - (i.1 + 1) = (r - 1) - 1 - i.1 by omega]
+
 @[simp] theorem butterflyFinEquiv_add_two_pow {r : ℕ} (hr : 1 ≤ r) (k : Fin (2 ^ (r - 1)))
     (i : Fin (r - 1)) :
     butterflyFinEquiv r ⟨k.1 + 2 ^ (r - 1), by
@@ -943,14 +1033,17 @@ section Witnesses
 /-- **Adjacency witness** on `butterflyGraph 2`. -/
 theorem adj_butterflyGraph_two_witness :
     (butterflyGraph 2).Adj (0, fun _ ↦ false) (1, fun i : Fin 2 ↦ decide (i.1 = 0)) := by decide
+
 /-- **Non-adjacency witnesses** on `butterflyGraph 2`. -/
 theorem not_adj_butterflyGraph_two_witness :
     ¬ (butterflyGraph 2).Adj (0, fun _ ↦ false) (2, fun _ ↦ false) ∧
       ¬ (butterflyGraph 2).Adj (0, fun _ ↦ false) (1, fun _ ↦ true) := by decide
+
 /-- **Cross-level distance witness** on `butterflyGraph 2`. -/
 theorem dist_butterflyGraph_two_cross_witness :
     (butterflyGraph 2).dist (0, fun _ ↦ false) (Fin.last 2, fun _ ↦ true) = 2 :=
   dist_butterflyGraph_zero_last _ _
+
 /-- **Same-last-bit distance witness** on `butterflyGraph 2`. -/
 theorem dist_butterflyGraph_two_same_last_witness :
     (butterflyGraph 2).dist (0, fun _ ↦ false) (0, fun i : Fin 2 ↦ decide (i.1 = 0)) = 2 := by
@@ -962,6 +1055,7 @@ theorem dist_butterflyGraph_two_same_last_witness :
   have hgt : 1 < (butterflyGraph 2).dist (0, s) (0, t) :=
     (connected_butterflyGraph 2).one_lt_dist_of_ne_of_not_adj hne (by decide)
   dsimp only [s, t] at hle hgt; omega
+
 /-- **Opposite-last-bit diameter witness** on `butterflyGraph 2`. -/
 theorem dist_butterflyGraph_two_diff_last_witness :
     (butterflyGraph 2).dist (0, fun _ ↦ false) (0, fun _ ↦ true) = 4 ∧
@@ -969,6 +1063,7 @@ theorem dist_butterflyGraph_two_diff_last_witness :
   refine ⟨le_antisymm (dist_butterflyGraph_le_two_mul 2 _ _) ?_, by simp⟩
   simpa using sub_level_add_le_dist_of_bit_last_ne (r := 2) (by decide)
     (u := (0, fun _ ↦ false)) (v := (0, fun _ ↦ true)) (by decide)
+
 /-- **Unique cross-level geodesic witness** on `butterflyGraph 2`. -/
 theorem unique_geodesic_butterflyGraph_two_witness
     (p : (butterflyGraph 2).Walk (0, fun _ ↦ false) (Fin.last 2, fun _ ↦ true))

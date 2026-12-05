@@ -102,34 +102,45 @@ section Basic
 variable {W : Type w} {W₁ : Type w₁} {W₂ : Type w₂} {W₃ : Type w₃}
 /-- Intuitionistic accessibility preorder `F.le x y` (`(x, y) ∈ F.leRel`). -/
 @[expose] def le (F : CKFrame W) (x y : W) : Prop := (x, y) ∈ F.leRel
+
 /-- Characterization of `F.le x y` in terms of `F.leRel`. -/
 @[grind =] theorem le_iff_mem_leRel (F : CKFrame W) (x y : W) :
     F.le x y ↔ (x, y) ∈ F.leRel := Iff.rfl
+
 /-- Reflexivity of `F.le`. -/
 theorem le_refl (F : CKFrame W) (x : W) : F.le x x := F.leRel_refl x
+
 /-- Transitivity of `F.le`. -/
 theorem le_trans (F : CKFrame W) {x y z : W} (hxy : F.le x y) (hyz : F.le y z) : F.le x z :=
   F.leRel_trans hxy hyz
+
 /-- Maximality of `F.expl` under `F.le`. -/
 theorem eq_of_expl_le (F : CKFrame W) {x : W} (hx : F.le F.expl x) : x = F.expl :=
   F.eq_of_expl_leRel hx
+
 /-- Modal accessibility relation `F.rel x y` (`(x, y) ∈ F.relSet`). -/
 @[expose] def rel (F : CKFrame W) (x y : W) : Prop := (x, y) ∈ F.relSet
+
 /-- Characterization of `F.rel x y` in terms of `F.relSet`. -/
 @[grind =] theorem rel_iff_mem_relSet (F : CKFrame W) (x y : W) :
     F.rel x y ↔ (x, y) ∈ F.relSet := Iff.rfl
+
 /-- Modal accessibility from `F.expl` characterizes `F.expl`. -/
 theorem rel_expl_iff (F : CKFrame W) {x : W} : F.rel F.expl x ↔ x = F.expl :=
   F.relSet_expl_iff
+
 /-- Characterization of `F.le F.expl x` as `x = F.expl`. -/
 @[simp, grind =] theorem expl_le_iff (F : CKFrame W) {x : W} : F.le F.expl x ↔ x = F.expl :=
   ⟨F.eq_of_expl_le, fun h ↦ h ▸ F.le_refl F.expl⟩
+
 /-- The exploding world is always modally related to itself. -/
 @[simp, grind .] theorem rel_expl_self (F : CKFrame W) : F.rel F.expl F.expl :=
   F.rel_expl_iff.mpr rfl
+
 /-- The intuitionistic preorder `Preorder W` induced by `F : CKFrame W`. -/
 @[expose, instance_reducible] def toPreorder (F : CKFrame W) : Preorder W where
   le := F.le; le_refl := F.le_refl; le_trans _ _ _ := F.le_trans
+
 /-- Order relation of `F.toPreorder` coincides with `F.le`. -/
 @[simp] lemma toPreorder_le (F : CKFrame W) (x y : W) : F.toPreorder.le x y ↔ F.le x y := Iff.rfl
 
@@ -145,27 +156,35 @@ theorem rel_expl_iff (F : CKFrame W) {x : W} : F.rel F.expl x ↔ x = F.expl :=
   relSet_expl_iff {x} := by
     change (e.symm (e F.expl), e.symm x) ∈ F.relSet ↔ x = e F.expl
     rw [e.symm_apply_apply, F.relSet_expl_iff, e.symm_apply_eq]
+
 /-- Intuitionistic accessibility on `F.mapEquiv e`. -/
 @[simp, grind =] lemma mapEquiv_le (e : W₁ ≃ W₂) (F : CKFrame W₁) (x y : W₂) :
     (F.mapEquiv e).le x y ↔ F.le (e.symm x) (e.symm y) := Iff.rfl
+
 /-- Intuitionistic accessibility on `F.mapEquiv e` evaluated on `e`-images. -/
 theorem mapEquiv_le_apply (e : W₁ ≃ W₂) (F : CKFrame W₁) (x y : W₁) :
     (F.mapEquiv e).le (e x) (e y) ↔ F.le x y := by simp
+
 /-- Exploding world of `F.mapEquiv e`. -/
 @[simp, grind =] lemma mapEquiv_expl (e : W₁ ≃ W₂) (F : CKFrame W₁) :
     (F.mapEquiv e).expl = e F.expl := rfl
+
 /-- Modal accessibility on `F.mapEquiv e`. -/
 @[simp, grind =] lemma mapEquiv_rel (e : W₁ ≃ W₂) (F : CKFrame W₁) (x y : W₂) :
     (F.mapEquiv e).rel x y ↔ F.rel (e.symm x) (e.symm y) := Iff.rfl
+
 /-- Modal accessibility on `F.mapEquiv e` evaluated on `e`-images. -/
 theorem mapEquiv_rel_apply (e : W₁ ≃ W₂) (F : CKFrame W₁) (x y : W₁) :
     (F.mapEquiv e).rel (e x) (e y) ↔ F.rel x y := by simp
+
 /-- Transporting along `Equiv.refl` fixes every `CKFrame`. -/
 @[simp, grind =] theorem mapEquiv_refl (F : CKFrame W) :
     F.mapEquiv (Equiv.refl W) = F := rfl
+
 /-- Transporting along `e` then `e.symm` recovers `F`. -/
 @[simp, grind =] theorem mapEquiv_symm_mapEquiv (e : W₁ ≃ W₂) (F : CKFrame W₁) :
     (F.mapEquiv e).mapEquiv e.symm = F := by ext <;> simp [mapEquiv]
+
 /-- Composition law for `CKFrame.mapEquiv`. -/
 @[simp, grind =] theorem mapEquiv_trans (e₁ : W₁ ≃ W₂) (e₂ : W₂ ≃ W₃) (F : CKFrame W₁) :
     F.mapEquiv (e₁.trans e₂) = (F.mapEquiv e₁).mapEquiv e₂ := by ext <;> simp [mapEquiv]
@@ -181,14 +200,18 @@ theorem mapEquiv_rel_apply (e : W₁ ≃ W₂) (F : CKFrame W₁) (x y : W₁) :
   relSet_expl_iff :=
     ⟨fun h ↦ ULift.ext (F.relSet_expl_iff.mp h),
      fun h ↦ F.relSet_expl_iff.mpr (congrArg ULift.down h)⟩
+
 /-- Intuitionistic accessibility on `F.ulift`. -/
 @[simp, grind =] lemma ulift_le (F : CKFrame W) (x y : ULift.{v, w} W) :
     (ulift.{v} F).le x y ↔ F.le x.down y.down := Iff.rfl
+
 /-- Exploding world of `F.ulift`. -/
 @[simp, grind =] lemma ulift_expl (F : CKFrame W) : (ulift.{v} F).expl = ULift.up F.expl := rfl
+
 /-- Modal accessibility on `F.ulift`. -/
 @[simp, grind =] lemma ulift_rel (F : CKFrame W) (x y : ULift.{v, w} W) :
     (ulift.{v} F).rel x y ↔ F.rel x.down y.down := Iff.rfl
+
 /-- Universe lifting agrees definitionally with `mapEquiv Equiv.ulift.symm`. -/
 theorem ulift_eq_mapEquiv (F : CKFrame W) : ulift.{v} F = F.mapEquiv Equiv.ulift.symm := rfl
 
@@ -213,23 +236,29 @@ section Basic
 variable {P : Type u} {Q : Type v} {W : Type w} {W₁ : Type w₁} {W₂ : Type w₂}
 /-- Function coercion viewing `V : CKValuation P F` as a map `P → Set W`. -/
 instance instCoeFun {F : CKFrame W} : CoeFun (CKValuation P F) (fun _ ↦ P → Set W) where coe := val
+
 /-- Evaluation of a constructed `CKValuation`. -/
 @[simp] lemma coe_mk {F : CKFrame W} (v : P → Set W)
     (hu : ∀ p {x y}, F.le x y → x ∈ v p → y ∈ v p) (he : ∀ p, F.expl ∈ v p) :
     (mk v hu he : P → Set W) = v := rfl
+
 /-- Pointwise evaluation of a constructed `CKValuation`. -/
 lemma coe_mk_apply {F : CKFrame W} (v : P → Set W)
     (hu : ∀ p {x y}, F.le x y → x ∈ v p → y ∈ v p) (he : ∀ p, F.expl ∈ v p) (p : P) :
     mk v hu he p = v p := rfl
+
 /-- Persistence in coerced notation. -/
 theorem upper {F : CKFrame W} (V : CKValuation P F) (p : P) {x y : W} (hxy : F.le x y)
     (hx : x ∈ V p) : y ∈ V p := V.val_upper p hxy hx
+
 /-- Every coerced atomic truth set contains `F.expl`. -/
 @[simp, grind .] theorem expl_mem_coe {F : CKFrame W} (V : CKValuation P F) (p : P) :
     F.expl ∈ V p := V.expl_mem p
+
 /-- Total valuation assigning `Set.univ` to every variable. -/
 @[expose] def constUniv (P : Type u) {W : Type w} (F : CKFrame W) : CKValuation P F where
   val _ := Set.univ; val_upper _ _ _ _ _ := trivial; expl_mem _ := trivial
+
 /-- Default valuation `CKValuation.constUniv P F`. -/
 instance instInhabited {F : CKFrame W} : Inhabited (CKValuation P F) := ⟨constUniv P F⟩
 
@@ -238,9 +267,11 @@ instance instInhabited {F : CKFrame W} : Inhabited (CKValuation P F) := ⟨const
     CKValuation P (F.mapEquiv e) where
   val p := e.symm ⁻¹' V p; val_upper p _ _ hxy hx := V.val_upper p hxy hx
   expl_mem p := by simp
+
 /-- Membership in `(V.mapEquiv e) p`. -/
 @[simp, grind =] lemma mem_mapEquiv_iff (e : W₁ ≃ W₂) {F : CKFrame W₁} (V : CKValuation P F)
     (p : P) (x : W₂) : x ∈ V.mapEquiv e p ↔ e.symm x ∈ V p := Iff.rfl
+
 /-- Membership of `e x` in `(V.mapEquiv e) p`. -/
 theorem mapEquiv_apply_mem_iff (e : W₁ ≃ W₂) {F : CKFrame W₁} (V : CKValuation P F) (p : P)
     (x : W₁) : e x ∈ V.mapEquiv e p ↔ x ∈ V p := by simp
@@ -250,6 +281,7 @@ theorem mapEquiv_apply_mem_iff (e : W₁ ≃ W₂) {F : CKFrame W₁} (V : CKVal
     CKValuation P (CKFrame.ulift.{v} F) where
   val p := ULift.down ⁻¹' V p; val_upper p _ _ hxy hx := V.val_upper p hxy hx
   expl_mem p := V.expl_mem p
+
 /-- Membership in `V.ulift p`. -/
 @[simp, grind =] lemma mem_ulift_iff {F : CKFrame W} (V : CKValuation P F) (p : P)
     (x : ULift.{v, w} W) : x ∈ (V.ulift : CKValuation P (CKFrame.ulift.{v} F)) p ↔ x.down ∈ V p :=
@@ -259,9 +291,11 @@ theorem mapEquiv_apply_mem_iff (e : W₁ ≃ W₂) {F : CKFrame W₁} (V : CKVal
 @[expose] def preimage (f : Q → P) {F : CKFrame W} (V : CKValuation P F) : CKValuation Q F where
   val q := V (f q); val_upper q _ _ hxy hx := V.val_upper (f q) hxy hx
   expl_mem q := V.expl_mem (f q)
+
 /-- Evaluation of `V.preimage f`. -/
 @[simp, grind =] lemma preimage_apply (f : Q → P) {F : CKFrame W} (V : CKValuation P F) (q : Q) :
     V.preimage f q = V (f q) := rfl
+
 /-- Membership in `(V.preimage f) q`. -/
 @[grind =] lemma mem_preimage_iff (f : Q → P) {F : CKFrame W} (V : CKValuation P F) (q : Q)
     (x : W) : x ∈ V.preimage f q ↔ x ∈ V (f q) := Iff.rfl
@@ -281,45 +315,55 @@ variable {P : Type u} {Q : Type v} {W : Type w}
   | x, imp φ ψ => ∀ ⦃y : W⦄, F.le x y → CKForces F V y φ → CKForces F V y ψ
   | x, box φ => ∀ ⦃y z : W⦄, F.le x y → F.rel y z → CKForces F V z φ
   | x, dia φ => ∀ ⦃y : W⦄, F.le x y → ∃ z : W, F.rel y z ∧ CKForces F V z φ
+
 /-- Atomic forcing clause: `x` forces `var p` iff `x ∈ V p`. -/
 @[simp, grind =] lemma ckForces_var (F : CKFrame W) (V : CKValuation P F) (x : W) (p : P) :
     CKForces F V x (var p) ↔ x ∈ V p := Iff.rfl
+
 /-- Falsum forcing clause: `x` forces `bot` iff `x = F.expl`. -/
 @[simp, grind =] lemma ckForces_bot (F : CKFrame W) (V : CKValuation P F) (x : W) :
     CKForces F V x (bot : IntModalFormula P) ↔ x = F.expl := Iff.rfl
+
 /-- Conjunction forcing clause. -/
 @[simp, grind =] lemma ckForces_and (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ ψ : IntModalFormula P) :
     CKForces F V x (φ.and ψ) ↔ CKForces F V x φ ∧ CKForces F V x ψ := Iff.rfl
+
 /-- Disjunction forcing clause. -/
 @[simp, grind =] lemma ckForces_or (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ ψ : IntModalFormula P) :
     CKForces F V x (φ.or ψ) ↔ CKForces F V x φ ∨ CKForces F V x ψ := Iff.rfl
+
 /-- Implication forcing clause. -/
 @[simp, grind =] lemma ckForces_imp (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ ψ : IntModalFormula P) :
     CKForces F V x (φ.imp ψ) ↔ ∀ ⦃y : W⦄, F.le x y → CKForces F V y φ → CKForces F V y ψ :=
   Iff.rfl
+
 /-- Necessity forcing clause: `x` forces `□φ` iff all `R`-successors of all `≤`-successors of `x`
 force `φ`. -/
 @[simp, grind =] lemma ckForces_box (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ : IntModalFormula P) :
     CKForces F V x φ.box ↔ ∀ ⦃y z : W⦄, F.le x y → F.rel y z → CKForces F V z φ := Iff.rfl
+
 /-- Possibility forcing clause: `x` forces `◇φ` iff every `≤`-successor of `x` has an
 `R`-successor forcing `φ`. -/
 @[simp, grind =] lemma ckForces_dia (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ : IntModalFormula P) :
     CKForces F V x φ.dia ↔ ∀ ⦃y : W⦄, F.le x y → ∃ z : W, F.rel y z ∧ CKForces F V z φ := Iff.rfl
+
 /-- Derived verum `top` is forced at every world in every `CK`-model. -/
 @[simp, grind =] theorem ckForces_top (F : CKFrame W) (V : CKValuation P F) (x : W) :
     CKForces F V x (top : IntModalFormula P) ↔ True :=
   iff_true_intro <| by rw [top_def, ckForces_imp]; exact fun _ _ h ↦ h
+
 /-- Derived negation forcing clause: `x` forces `¬φ` iff every `≤`-successor forcing `φ` is
 `F.expl`. -/
 @[simp, grind =] theorem ckForces_neg (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ : IntModalFormula P) :
     CKForces F V x φ.neg ↔ ∀ ⦃y : W⦄, F.le x y → CKForces F V y φ → y = F.expl := by
   rw [neg_def, ckForces_imp]; simp only [ckForces_bot]
+
 /-- Derived bi-implication forcing clause. -/
 @[simp, grind =] theorem ckForces_biimp (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ ψ : IntModalFormula P) :
@@ -359,6 +403,7 @@ theorem CKForces.mono {F : CKFrame W} {V : CKValuation P F} {φ : IntModalFormul
   induction L with
   | nil => simp
   | cons _ tl ih => cases tl <;> simp [*]
+
 /-- Finite disjunction forcing clause, accounting for `F.expl` on `[]`. -/
 @[simp, grind =] theorem ckForces_disjList (F : CKFrame W) (V : CKValuation P F) (x : W)
     (L : List (IntModalFormula P)) :
@@ -372,6 +417,7 @@ theorem CKForces.mono {F : CKFrame W} {V : CKValuation P F} {φ : IntModalFormul
       exact ⟨Or.inr, fun h ↦ h.elim (fun hx ↦ hx ▸ ckForces_expl F V _) id⟩
     | cons _ _ =>
       simp only [disjList_cons_cons, ckForces_or, ih, List.mem_cons, exists_eq_or_imp]; tauto
+
 /-- At any non-exploding world, `disjList L` is forced iff some member of `L` is forced. -/
 theorem ckForces_disjList_of_ne_expl {F : CKFrame W} {V : CKValuation P F} {x : W}
     (hx : x ≠ F.expl) (L : List (IntModalFormula P)) :
@@ -389,6 +435,7 @@ variable {P : Type u} {Q : Type v} {W : Type w}
   val p := {x | IntModalFormula.CKForces F V x (σ p)}
   val_upper _ _ _ hxy hx := IntModalFormula.CKForces.mono hxy hx
   expl_mem p := IntModalFormula.ckForces_expl F V (σ p)
+
 /-- Membership characterization for `CKValuation.subst`. -/
 @[simp, grind =] lemma mem_subst_iff {F : CKFrame W} (V : CKValuation Q F)
     (σ : P → IntModalFormula Q) (p : P) (x : W) :
@@ -474,43 +521,53 @@ variable {P : Type u} {W : Type w}
   | x, or φ ψ => CKForces F V x φ ∨ CKForces F V x ψ
   | x, imp φ ψ => ∀ ⦃y : W⦄, F.le x y → CKForces F V y φ → CKForces F V y ψ
   | x, box φ => ∀ ⦃y z : W⦄, F.le x y → F.rel y z → CKForces F V z φ
+
 /-- Atomic forcing clause for `IntBoxFormula`. -/
 @[simp, grind =] lemma ckForces_var (F : CKFrame W) (V : CKValuation P F) (x : W) (p : P) :
     CKForces F V x (var p) ↔ x ∈ V p := Iff.rfl
+
 /-- Falsum forcing clause for `IntBoxFormula`. -/
 @[simp, grind =] lemma ckForces_bot (F : CKFrame W) (V : CKValuation P F) (x : W) :
     CKForces F V x (bot : IntBoxFormula P) ↔ x = F.expl := Iff.rfl
+
 /-- Conjunction forcing clause for `IntBoxFormula`. -/
 @[simp, grind =] lemma ckForces_and (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ ψ : IntBoxFormula P) :
     CKForces F V x (φ.and ψ) ↔ CKForces F V x φ ∧ CKForces F V x ψ := Iff.rfl
+
 /-- Disjunction forcing clause for `IntBoxFormula`. -/
 @[simp, grind =] lemma ckForces_or (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ ψ : IntBoxFormula P) :
     CKForces F V x (φ.or ψ) ↔ CKForces F V x φ ∨ CKForces F V x ψ := Iff.rfl
+
 /-- Implication forcing clause for `IntBoxFormula`. -/
 @[simp, grind =] lemma ckForces_imp (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ ψ : IntBoxFormula P) :
     CKForces F V x (φ.imp ψ) ↔ ∀ ⦃y : W⦄, F.le x y → CKForces F V y φ → CKForces F V y ψ :=
   Iff.rfl
+
 /-- Necessity forcing clause for `IntBoxFormula`. -/
 @[simp, grind =] lemma ckForces_box (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ : IntBoxFormula P) :
     CKForces F V x φ.box ↔ ∀ ⦃y z : W⦄, F.le x y → F.rel y z → CKForces F V z φ := Iff.rfl
+
 /-- Embedding `IntBoxFormula.toIntModalFormula` preserves birelational Kripke forcing. -/
 @[simp, grind =] theorem ckForces_toIntModalFormula_iff (F : CKFrame W) (V : CKValuation P F)
     (x : W) (φ : IntBoxFormula P) :
     IntModalFormula.CKForces F V x φ.toIntModalFormula ↔ CKForces F V x φ := by
   induction φ generalizing x <;> simp [*]
+
 /-- Derived verum `top` in `IntBoxFormula` is forced at every world. -/
 @[simp, grind =] theorem ckForces_top (F : CKFrame W) (V : CKValuation P F) (x : W) :
     CKForces F V x (top : IntBoxFormula P) ↔ True := by
   rw [← ckForces_toIntModalFormula_iff]; simp
+
 /-- Derived negation forcing clause for `IntBoxFormula`. -/
 @[simp, grind =] theorem ckForces_neg (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ : IntBoxFormula P) :
     CKForces F V x φ.neg ↔ ∀ ⦃y : W⦄, F.le x y → CKForces F V y φ → y = F.expl := by
   rw [neg_def, ckForces_imp]; simp only [ckForces_bot]
+
 /-- Derived bi-implication forcing clause for `IntBoxFormula`. -/
 @[simp, grind =] theorem ckForces_biimp (F : CKFrame W) (V : CKValuation P F) (x : W)
     (φ ψ : IntBoxFormula P) :
@@ -518,15 +575,18 @@ variable {P : Type u} {W : Type w}
   rw [biimp_def, ckForces_and]
   exact ⟨fun ⟨h₁, h₂⟩ _ hxy ↦ ⟨h₁ hxy, h₂ hxy⟩,
     fun h ↦ ⟨fun _ hxy ↦ (h hxy).mp, fun _ hxy ↦ (h hxy).mpr⟩⟩
+
 /-- Persistence of `IntBoxFormula.CKForces` along `F.le`. -/
 theorem CKForces.mono {F : CKFrame W} {V : CKValuation P F} {φ : IntBoxFormula P} {x y : W}
     (hxy : F.le x y) (h : CKForces F V x φ) : CKForces F V y φ := by
   rw [← ckForces_toIntModalFormula_iff] at h ⊢; exact IntModalFormula.CKForces.mono hxy h
+
 /-- Every diamond-free formula is forced at `F.expl`. -/
 @[simp, grind .] theorem ckForces_expl (F : CKFrame W) (V : CKValuation P F) (φ : IntBoxFormula P) :
     CKForces F V F.expl φ := by
   rw [← ckForces_toIntModalFormula_iff]
   exact IntModalFormula.ckForces_expl F V φ.toIntModalFormula
+
 /-- Finite conjunction forcing clause for `IntBoxFormula`. -/
 @[simp, grind =] theorem ckForces_conjList (F : CKFrame W) (V : CKValuation P F) (x : W)
     (L : List (IntBoxFormula P)) :
@@ -534,6 +594,7 @@ theorem CKForces.mono {F : CKFrame W} {V : CKValuation P F} {φ : IntBoxFormula 
   induction L with
   | nil => simp
   | cons _ tl ih => cases tl <;> simp [*]
+
 /-- Finite disjunction forcing clause for `IntBoxFormula`. -/
 @[simp, grind =] theorem ckForces_disjList (F : CKFrame W) (V : CKValuation P F) (x : W)
     (L : List (IntBoxFormula P)) :
@@ -559,57 +620,72 @@ variable {P : Type u} {Q : Type v} {W : Type w} {W₁ : Type w₁} {W₂ : Type 
 @[expose] def ValidInConseq (F : CKFrame W) (V : CKValuation P F) (Γ : Set (IntModalFormula P))
     (φ : IntModalFormula P) : Prop :=
   ∀ x : W, (∀ ψ ∈ Γ, CKForces F V x ψ) → CKForces F V x φ
+
 /-- Definitional unfolding of `IntModalFormula.ValidInConseq`. -/
 lemma validInConseq_def (F : CKFrame W) (V : CKValuation P F) (Γ : Set (IntModalFormula P))
     (φ : IntModalFormula P) :
     ValidInConseq F V Γ φ = ∀ x : W, (∀ ψ ∈ Γ, CKForces F V x ψ) → CKForces F V x φ := rfl
+
 /-- Characterization of `IntModalFormula.ValidInConseq`. -/
 @[grind =] theorem validInConseq_iff {F : CKFrame W} {V : CKValuation P F}
     {Γ : Set (IntModalFormula P)} {φ : IntModalFormula P} :
     ValidInConseq F V Γ φ ↔ ∀ x : W, (∀ ψ ∈ Γ, CKForces F V x ψ) → CKForces F V x φ := Iff.rfl
+
 /-- Frame validity of a consecution `Γ ⊢ φ` on `F`. -/
 @[expose] def ValidOnFrameConseq (F : CKFrame W) (Γ : Set (IntModalFormula P))
     (φ : IntModalFormula P) : Prop :=
   ∀ V : CKValuation P F, ValidInConseq F V Γ φ
+
 /-- Definitional unfolding of `IntModalFormula.ValidOnFrameConseq`. -/
 lemma validOnFrameConseq_def (F : CKFrame W) (Γ : Set (IntModalFormula P))
     (φ : IntModalFormula P) :
     ValidOnFrameConseq F Γ φ = ∀ V : CKValuation P F, ValidInConseq F V Γ φ := rfl
+
 /-- Characterization of `IntModalFormula.ValidOnFrameConseq`. -/
 @[grind =] theorem validOnFrameConseq_iff {F : CKFrame W} {Γ : Set (IntModalFormula P)}
     {φ : IntModalFormula P} :
     ValidOnFrameConseq F Γ φ ↔ ∀ V : CKValuation P F, ValidInConseq F V Γ φ := Iff.rfl
+
 /-- Frame validity `F ⊩ φ` of a single formula `φ`. -/
 @[expose] def ValidOnFrame (F : CKFrame W) (φ : IntModalFormula P) : Prop :=
   ∀ (V : CKValuation P F) (x : W), CKForces F V x φ
+
 /-- Definitional unfolding of `IntModalFormula.ValidOnFrame`. -/
 lemma validOnFrame_def (F : CKFrame W) (φ : IntModalFormula P) :
     ValidOnFrame F φ = ∀ (V : CKValuation P F) (x : W), CKForces F V x φ := rfl
+
 /-- Characterization of `IntModalFormula.ValidOnFrame`. -/
 @[grind =] theorem validOnFrame_iff {F : CKFrame W} {φ : IntModalFormula P} :
     ValidOnFrame F φ ↔ ∀ (V : CKValuation P F) (x : W), CKForces F V x φ := Iff.rfl
+
 /-- Frame validity of the empty-context consecution `∅ ⊢ φ` coincides with `ValidOnFrame F φ`. -/
 @[simp, grind =] theorem validOnFrameConseq_empty_iff {F : CKFrame W} {φ : IntModalFormula P} :
     ValidOnFrameConseq F ∅ φ ↔ ValidOnFrame F φ := by
   simp [validOnFrameConseq_def, validInConseq_def, validOnFrame_def]
+
 /-- Frame validity of an axiom set `Ax` on `F`. -/
 @[expose] def ValidOnFrameAxioms (F : CKFrame W) (Ax : Set (IntModalFormula P)) : Prop :=
   ∀ α ∈ Ax, ValidOnFrame F α
+
 /-- Definitional unfolding of `IntModalFormula.ValidOnFrameAxioms`. -/
 lemma validOnFrameAxioms_def (F : CKFrame W) (Ax : Set (IntModalFormula P)) :
     ValidOnFrameAxioms F Ax = ∀ α ∈ Ax, ValidOnFrame F α := rfl
+
 /-- Characterization of `IntModalFormula.ValidOnFrameAxioms`. -/
 @[grind =] theorem validOnFrameAxioms_iff {F : CKFrame W} {Ax : Set (IntModalFormula P)} :
     ValidOnFrameAxioms F Ax ↔ ∀ α ∈ Ax, ValidOnFrame F α := Iff.rfl
+
 /-- Semantic consequence `Γ ⊩_{FClass} φ` over a class of `CK`-frames in universe `w`. -/
 @[expose] def CKEntails (FClass : ∀ {W : Type w}, CKFrame W → Prop) (Γ : Set (IntModalFormula P))
     (φ : IntModalFormula P) : Prop :=
   ∀ {W : Type w} (F : CKFrame W), FClass F → ValidOnFrameConseq F Γ φ
+
 /-- Definitional unfolding of `IntModalFormula.CKEntails`. -/
 lemma ckEntails_def (FClass : ∀ {W : Type w}, CKFrame W → Prop) (Γ : Set (IntModalFormula P))
     (φ : IntModalFormula P) :
     CKEntails FClass Γ φ = ∀ {W : Type w} (F : CKFrame W), FClass F → ValidOnFrameConseq F Γ φ :=
   rfl
+
 /-- Characterization of `IntModalFormula.CKEntails`. -/
 @[grind =] theorem ckEntails_iff {FClass : ∀ {W : Type w}, CKFrame W → Prop}
     {Γ : Set (IntModalFormula P)} {φ : IntModalFormula P} :
@@ -620,11 +696,13 @@ lemma ckEntails_def (FClass : ∀ {W : Type w}, CKFrame W → Prop) (Γ : Set (I
 theorem ValidOnFrame.bind {F : CKFrame W} {α : IntModalFormula P} (h : ValidOnFrame F α)
     (σ : P → IntModalFormula Q) : ValidOnFrame F (α.bind σ) :=
   fun V x ↦ (ckForces_bind σ x α).mpr (h (V.subst σ) x)
+
 /-- Every formula in the substitution closure of `Ax` is valid on any frame validating `Ax`. -/
 theorem ValidOnFrame.of_mem_substClosure {F : CKFrame W} {Ax : Set (IntModalFormula P)}
     (hAx : ValidOnFrameAxioms F Ax) {φ : IntModalFormula P} (hφ : φ ∈ substClosure Ax) :
     ValidOnFrame F φ := by
   obtain ⟨α, hα, σ, rfl⟩ := mem_substClosure_iff.mp hφ; exact (hAx α hα).bind σ
+
 /-- Frame validity is invariant under equivalence transport. -/
 @[simp, grind =] theorem validOnFrame_mapEquiv_iff (e : W₁ ≃ W₂) (F : CKFrame W₁)
     (φ : IntModalFormula P) : ValidOnFrame (F.mapEquiv e) φ ↔ ValidOnFrame F φ := by
@@ -636,6 +714,7 @@ theorem ValidOnFrame.of_mem_substClosure {F : CKFrame W} {Ax : Set (IntModalForm
         expl_mem := fun p ↦ V'.expl_mem p }
     have hV : V.mapEquiv e = V' := by ext p u; simp [V]
     rw [← hV, ckForces_mapEquiv]; exact h V (e.symm x')
+
 /-- Frame validity is invariant under universe lifting. -/
 @[simp, grind =] theorem validOnFrame_ulift_iff (F : CKFrame W) (φ : IntModalFormula P) :
     ValidOnFrame (CKFrame.ulift.{v} F) φ ↔ ValidOnFrame F φ := by
@@ -708,9 +787,11 @@ variable {P : Type u} {W : Type w} {W₁ : Type w₁} {W₂ : Type w₂}
 
 /-- Exploding-isolation condition: no non-exploding world modally sees `expl`. -/
 @[expose] def SatisfiesNdSuff (F : CKFrame W) : Prop := ∀ x : W, F.rel x F.expl → x = F.expl
+
 /-- Definitional unfolding of `CKFrame.SatisfiesNdSuff`. -/
 lemma satisfiesNdSuff_def (F : CKFrame W) :
     F.SatisfiesNdSuff = ∀ x : W, F.rel x F.expl → x = F.expl := rfl
+
 /-- Characterization of `CKFrame.SatisfiesNdSuff`. -/
 @[grind =] theorem satisfiesNdSuff_iff {F : CKFrame W} :
     F.SatisfiesNdSuff ↔ ∀ x : W, F.rel x F.expl → x = F.expl := Iff.rfl
@@ -719,10 +800,12 @@ lemma satisfiesNdSuff_def (F : CKFrame W) :
 birelational Kripke frames of $\mathsf{IK}$ and $\mathsf{FIK}$. -/
 @[expose] def SatisfiesCdStrong (F : CKFrame W) : Prop :=
     ∀ x y z : W, F.le x y → F.rel x z → ∃ w : W, F.rel y w ∧ F.le z w
+
 /-- Definitional unfolding of `CKFrame.SatisfiesCdStrong`. -/
 lemma satisfiesCdStrong_def (F : CKFrame W) :
     F.SatisfiesCdStrong = ∀ x y z : W, F.le x y → F.rel x z → ∃ w : W, F.rel y w ∧ F.le z w :=
   rfl
+
 /-- Characterization of `CKFrame.SatisfiesCdStrong`. -/
 @[grind =] theorem satisfiesCdStrong_iff {F : CKFrame W} :
     F.SatisfiesCdStrong ↔
@@ -732,10 +815,12 @@ lemma satisfiesCdStrong_def (F : CKFrame W) :
 `∃ y, x ≤ y ∧ y R u`) for birelational Kripke frames of $\mathsf{IK}$. -/
 @[expose] def SatisfiesIdbWeak (F : CKFrame W) : Prop :=
     ∀ x z u : W, F.rel x z → F.le z u → ∃ y : W, F.le x y ∧ F.rel y u
+
 /-- Definitional unfolding of `CKFrame.SatisfiesIdbWeak`. -/
 lemma satisfiesIdbWeak_def (F : CKFrame W) :
     F.SatisfiesIdbWeak = ∀ x z u : W, F.rel x z → F.le z u → ∃ y : W, F.le x y ∧ F.rel y u :=
   rfl
+
 /-- Characterization of `CKFrame.SatisfiesIdbWeak`. -/
 @[grind =] theorem satisfiesIdbWeak_iff {F : CKFrame W} :
     F.SatisfiesIdbWeak ↔
@@ -746,6 +831,7 @@ lemma satisfiesIdbWeak_def (F : CKFrame W) :
     (F.mapEquiv e).SatisfiesNdSuff ↔ F.SatisfiesNdSuff :=
   ⟨fun h x hx ↦ e.injective (h (e x) (by simpa using hx)),
    fun h x hx ↦ e.symm_apply_eq.mp (h (e.symm x) (by simpa using hx))⟩
+
 /-- `SatisfiesNdSuff` is invariant under universe lifting. -/
 @[simp, grind =] theorem satisfiesNdSuff_ulift_iff (F : CKFrame W) :
     (ulift.{v} F).SatisfiesNdSuff ↔ F.SatisfiesNdSuff :=
@@ -761,6 +847,7 @@ lemma satisfiesIdbWeak_def (F : CKFrame W) :
   · intro h x y z hxy hxz
     obtain ⟨w, hyw, hzw⟩ := h (e.symm x) (e.symm y) (e.symm z) hxy hxz
     exact ⟨e w, by simpa using hyw, by simpa using hzw⟩
+
 /-- `SatisfiesCdStrong` is invariant under universe lifting. -/
 @[simp, grind =] theorem satisfiesCdStrong_ulift_iff (F : CKFrame W) :
     (ulift.{v} F).SatisfiesCdStrong ↔ F.SatisfiesCdStrong :=
@@ -776,6 +863,7 @@ lemma satisfiesIdbWeak_def (F : CKFrame W) :
   · intro h x z u hxz hzu
     obtain ⟨y, hxy, hyu⟩ := h (e.symm x) (e.symm z) (e.symm u) hxz hzu
     exact ⟨e y, by simpa using hxy, by simpa using hyu⟩
+
 /-- `SatisfiesIdbWeak` is invariant under universe lifting. -/
 @[simp, grind =] theorem satisfiesIdbWeak_ulift_iff (F : CKFrame W) :
     (ulift.{v} F).SatisfiesIdbWeak ↔ F.SatisfiesIdbWeak :=
@@ -867,11 +955,14 @@ section Witness
   eq_of_expl_leRel h := eq_top_iff.mpr h
   relSet := {p : Bool × Bool | p.1 = p.2}
   relSet_expl_iff := eq_comm
+
 /-- `boolIKFrame` satisfies `SatisfiesNdSuff`. -/
 theorem boolIKFrame_satisfiesNdSuff : boolIKFrame.SatisfiesNdSuff := fun _ h ↦ h
+
 /-- `boolIKFrame` satisfies `SatisfiesCdStrong`. -/
 theorem boolIKFrame_satisfiesCdStrong : boolIKFrame.SatisfiesCdStrong :=
   fun x y z hxy (hxz : x = z) ↦ ⟨y, rfl, hxz ▸ hxy⟩
+
 /-- `boolIKFrame` satisfies `SatisfiesIdbWeak`. -/
 theorem boolIKFrame_satisfiesIdbWeak : boolIKFrame.SatisfiesIdbWeak :=
   fun x z u (hxz : x = z) hzu ↦ ⟨u, hxz ▸ hzu, rfl⟩

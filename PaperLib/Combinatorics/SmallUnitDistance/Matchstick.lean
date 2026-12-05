@@ -57,33 +57,40 @@ segments `_root_.Path.segment (ν u) (ν v)` of Euclidean length `1`. -/
 def IsMatchstickDrawing (G : SimpleGraph V) (ν : V → ℂ) : Prop :=
   G.IsPlanarDrawing ν (fun u v _ ↦ _root_.Path.segment (ν u) (ν v)) ∧
     ∀ ⦃u v : V⦄, G.Adj u v → Dist.dist (ν u) (ν v) = 1
+
 /-- Characterization of `SimpleGraph.IsMatchstickDrawing`. -/
 @[simp, grind =] theorem isMatchstickDrawing_iff {G : SimpleGraph V} {ν : V → ℂ} :
     G.IsMatchstickDrawing ν ↔
       G.IsPlanarDrawing ν (fun u v _ ↦ _root_.Path.segment (ν u) (ν v)) ∧
         ∀ ⦃u v : V⦄, G.Adj u v → Dist.dist (ν u) (ν v) = 1 := Iff.rfl
+
 /-- Definitional unfolding of `SimpleGraph.IsMatchstickDrawing`. -/
 theorem isMatchstickDrawing_def (G : SimpleGraph V) (ν : V → ℂ) :
     G.IsMatchstickDrawing ν =
       (G.IsPlanarDrawing ν (fun u v _ ↦ _root_.Path.segment (ν u) (ν v)) ∧
         ∀ ⦃u v : V⦄, G.Adj u v → Dist.dist (ν u) (ν v) = 1) :=
   propext isMatchstickDrawing_iff
+
 /-- View a matchstick drawing as a topological planar drawing. -/
 theorem IsMatchstickDrawing.toIsPlanarDrawing {G : SimpleGraph V} {ν : V → ℂ}
     (h : G.IsMatchstickDrawing ν) :
     G.IsPlanarDrawing ν (fun u v _ ↦ _root_.Path.segment (ν u) (ν v)) := h.1
+
 /-- Vertex placements of a matchstick drawing are injective. -/
 theorem IsMatchstickDrawing.injective {G : SimpleGraph V} {ν : V → ℂ}
     (h : G.IsMatchstickDrawing ν) : Injective ν := h.1.injective_vertex
+
 /-- Adjacent vertices in a matchstick drawing lie at Euclidean distance `1`. -/
 theorem IsMatchstickDrawing.unit_dist {G : SimpleGraph V} {ν : V → ℂ}
     (h : G.IsMatchstickDrawing ν) {u v : V} (hadj : G.Adj u v) :
     Dist.dist (ν u) (ν v) = 1 := h.2 hadj
+
 /-- Every matchstick drawing induces a `SimpleGraph.UnitDistEmbedding ℂ`. -/
 def IsMatchstickDrawing.toUnitDistEmbedding {G : SimpleGraph V} {ν : V → ℂ}
     (h : G.IsMatchstickDrawing ν) : G.UnitDistEmbedding ℂ where
   p := ⟨ν, h.injective⟩
   unit_dist hadj := h.unit_dist hadj
+
 /-- Vertex evaluation of `(h : G.IsMatchstickDrawing ν).toUnitDistEmbedding.p`. -/
 @[simp, grind =] theorem IsMatchstickDrawing.toUnitDistEmbedding_p {G : SimpleGraph V}
     {ν : V → ℂ} (h : G.IsMatchstickDrawing ν) (v : V) :
@@ -128,20 +135,24 @@ theorem IsMatchstickDrawing.eq_or_eq_of_mem_segment {G : SimpleGraph V} {ν : V 
     (h : G.IsMatchstickDrawing ν) {u v : V} (hadj : G.Adj u v) {w : V}
     (hw : ν w ∈ segment ℝ (ν u) (ν v)) : w = u ∨ w = v :=
   (isMatchstickDrawing_iff_segment.mp h).2.2.1 hadj w hw
+
 /-- Distinct unoriented edges in a matchstick drawing have disjoint open segments. -/
 theorem IsMatchstickDrawing.disjoint_openSegment {G : SimpleGraph V} {ν : V → ℂ}
     (h : G.IsMatchstickDrawing ν) {u v u' v' : V} (h1 : G.Adj u v) (h2 : G.Adj u' v')
     (hne : s(u, v) ≠ s(u', v')) :
     Disjoint (openSegment ℝ (ν u) (ν v)) (openSegment ℝ (ν u') (ν v')) :=
   (isMatchstickDrawing_iff_segment.mp h).2.2.2 h1 h2 hne
+
 /-- Restrict a matchstick drawing to a spanning subgraph `H ≤ G`. -/
 theorem IsMatchstickDrawing.mono {H G : SimpleGraph V} (hle : H ≤ G) {ν : V → ℂ}
     (h : G.IsMatchstickDrawing ν) : H.IsMatchstickDrawing ν :=
   ⟨h.toIsPlanarDrawing.mono hle, fun _ _ hadj ↦ h.unit_dist (hle hadj)⟩
+
 /-- Pull a matchstick drawing back along a graph copy `f : H.Copy G`. -/
 theorem IsMatchstickDrawing.comap_copy {H : SimpleGraph W} {G : SimpleGraph V} (f : H.Copy G)
     {ν : V → ℂ} (h : G.IsMatchstickDrawing ν) : H.IsMatchstickDrawing (ν ∘ f) :=
   ⟨h.toIsPlanarDrawing.comap_copy f, fun _ _ hadj ↦ h.unit_dist (f.toHom.map_adj hadj)⟩
+
 /-- Restrict a matchstick drawing to an induced subgraph `G.induce s`. -/
 theorem IsMatchstickDrawing.induce {G : SimpleGraph V} {ν : V → ℂ} (h : G.IsMatchstickDrawing ν)
     (s : Set V) : (G.induce s).IsMatchstickDrawing (ν ∘ Subtype.val) :=
@@ -169,31 +180,40 @@ theorem IsMatchstickDrawing.comp_isometryEquiv {G : SimpleGraph V} {ν : V → �
 
 /-- A simple graph `G` is a **matchstick graph** if it admits a matchstick drawing in `ℂ`. -/
 def IsMatchstickGraph (G : SimpleGraph V) : Prop := ∃ ν : V → ℂ, G.IsMatchstickDrawing ν
+
 /-- Existential characterization of `SimpleGraph.IsMatchstickGraph`. -/
 @[grind =] theorem isMatchstickGraph_iff {G : SimpleGraph V} :
     G.IsMatchstickGraph ↔ ∃ ν : V → ℂ, G.IsMatchstickDrawing ν := Iff.rfl
+
 /-- Definitional unfolding of `SimpleGraph.IsMatchstickGraph`. -/
 theorem isMatchstickGraph_def (G : SimpleGraph V) :
     G.IsMatchstickGraph = ∃ ν : V → ℂ, G.IsMatchstickDrawing ν := propext isMatchstickGraph_iff
+
 /-- Every matchstick drawing witnesses `G.IsMatchstickGraph`. -/
 theorem IsMatchstickDrawing.isMatchstickGraph {G : SimpleGraph V} {ν : V → ℂ}
     (h : G.IsMatchstickDrawing ν) : G.IsMatchstickGraph := ⟨ν, h⟩
+
 /-- Every matchstick graph is topologically planar. -/
 theorem IsMatchstickGraph.isTopologicallyPlanar {G : SimpleGraph V} (h : G.IsMatchstickGraph) :
     G.IsTopologicallyPlanar := let ⟨_, hν⟩ := h; hν.toIsPlanarDrawing.isTopologicallyPlanar
+
 /-- Every matchstick graph is unit-distance realizable in `ℂ`. -/
 theorem IsMatchstickGraph.isUnitDistRealizable {G : SimpleGraph V} (h : G.IsMatchstickGraph) :
     G.IsUnitDistRealizable ℂ := let ⟨_, hν⟩ := h; ⟨hν.toUnitDistEmbedding⟩
+
 /-- Matchstick realizability is downward monotone under spanning subgraphs `H ≤ G`. -/
 theorem IsMatchstickGraph.mono {H G : SimpleGraph V} (hle : H ≤ G) (h : G.IsMatchstickGraph) :
     H.IsMatchstickGraph := let ⟨ν, hν⟩ := h; ⟨ν, hν.mono hle⟩
+
 /-- Pull `SimpleGraph.IsMatchstickGraph` back along a subgraph copy `f : H.Copy G`. -/
 theorem IsMatchstickGraph.of_copy {H : SimpleGraph W} {G : SimpleGraph V}
     (h : G.IsMatchstickGraph) (f : H.Copy G) : H.IsMatchstickGraph :=
   let ⟨ν, hν⟩ := h; ⟨ν ∘ f, hν.comap_copy f⟩
+
 /-- Induced subgraphs of matchstick graphs are matchstick graphs. -/
 theorem IsMatchstickGraph.induce {G : SimpleGraph V} (h : G.IsMatchstickGraph) (s : Set V) :
     (G.induce s).IsMatchstickGraph := let ⟨ν, hν⟩ := h; ⟨ν ∘ Subtype.val, hν.induce s⟩
+
 /-- Graph isomorphisms preserve and reflect `SimpleGraph.IsMatchstickGraph`. -/
 theorem Iso.isMatchstickGraph_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.IsMatchstickGraph ↔ H.IsMatchstickGraph :=
@@ -213,37 +233,46 @@ def IsPennyDrawing (G : SimpleGraph V) (ν : V → ℂ) : Prop :=
   G.IsMatchstickDrawing ν ∧
     (∀ u v : V, u ≠ v → 1 ≤ Dist.dist (ν u) (ν v)) ∧
     ∀ u v : V, G.Adj u v ↔ Dist.dist (ν u) (ν v) = 1
+
 /-- Characterization of `SimpleGraph.IsPennyDrawing`. -/
 @[simp, grind =] theorem isPennyDrawing_iff {G : SimpleGraph V} {ν : V → ℂ} :
     G.IsPennyDrawing ν ↔ G.IsMatchstickDrawing ν ∧
       (∀ u v : V, u ≠ v → 1 ≤ Dist.dist (ν u) (ν v)) ∧
       ∀ u v : V, G.Adj u v ↔ Dist.dist (ν u) (ν v) = 1 := Iff.rfl
+
 /-- Definitional unfolding of `SimpleGraph.IsPennyDrawing`. -/
 theorem isPennyDrawing_def (G : SimpleGraph V) (ν : V → ℂ) :
     G.IsPennyDrawing ν = (G.IsMatchstickDrawing ν ∧
       (∀ u v : V, u ≠ v → 1 ≤ Dist.dist (ν u) (ν v)) ∧
       ∀ u v : V, G.Adj u v ↔ Dist.dist (ν u) (ν v) = 1) := propext isPennyDrawing_iff
+
 /-- View a penny drawing as a matchstick drawing. -/
 theorem IsPennyDrawing.toIsMatchstickDrawing {G : SimpleGraph V} {ν : V → ℂ}
     (h : G.IsPennyDrawing ν) : G.IsMatchstickDrawing ν := h.1
+
 /-- Distinct vertices in a penny drawing lie at distance at least `1`. -/
 theorem IsPennyDrawing.one_le_dist {G : SimpleGraph V} {ν : V → ℂ} (h : G.IsPennyDrawing ν)
     {u v : V} (hne : u ≠ v) : 1 ≤ Dist.dist (ν u) (ν v) := h.2.1 u v hne
+
 /-- Two vertices are adjacent in a penny drawing iff their images have Euclidean distance `1`. -/
 theorem IsPennyDrawing.adj_iff {G : SimpleGraph V} {ν : V → ℂ} (h : G.IsPennyDrawing ν)
     {u v : V} : G.Adj u v ↔ Dist.dist (ν u) (ν v) = 1 := h.2.2 u v
+
 /-- Vertex placements of a penny drawing are injective. -/
 theorem IsPennyDrawing.injective {G : SimpleGraph V} {ν : V → ℂ} (h : G.IsPennyDrawing ν) :
     Injective ν := h.toIsMatchstickDrawing.injective
+
 /-- Every penny drawing induces a `SimpleGraph.StrictUnitDistEmbedding ℂ`. -/
 def IsPennyDrawing.toStrictUnitDistEmbedding {G : SimpleGraph V} {ν : V → ℂ}
     (h : G.IsPennyDrawing ν) : G.StrictUnitDistEmbedding ℂ where
   p := ⟨ν, h.injective⟩
   adj_iff := h.adj_iff
+
 /-- Vertex evaluation of `(h : G.IsPennyDrawing ν).toStrictUnitDistEmbedding.p`. -/
 @[simp, grind =] theorem IsPennyDrawing.toStrictUnitDistEmbedding_p {G : SimpleGraph V}
     {ν : V → ℂ} (h : G.IsPennyDrawing ν) (v : V) :
     h.toStrictUnitDistEmbedding.p v = ν v := by rw [IsPennyDrawing.toStrictUnitDistEmbedding]; rfl
+
 /-- Every penny drawing induces a `PaperLib.SimpleGraph.IsFaithfulUnitDistEmbedding`. -/
 theorem IsPennyDrawing.toIsFaithfulUnitDistEmbedding {G : SimpleGraph V} {ν : V → ℂ}
     (h : G.IsPennyDrawing ν) :
@@ -341,12 +370,14 @@ theorem IsPennyDrawing.induce {G : SimpleGraph V} {ν : V → ℂ} (h : G.IsPenn
     (s : Set V) : (G.induce s).IsPennyDrawing (ν ∘ Subtype.val) :=
   ⟨h.toIsMatchstickDrawing.induce s, fun _ _ hne ↦ h.one_le_dist (Subtype.coe_ne_coe.mpr hne),
     fun _ _ ↦ h.adj_iff⟩
+
 /-- Push a penny drawing forward along an affine isometry equivalence `e : ℂ ≃ᵃⁱ[ℝ] ℂ`. -/
 theorem IsPennyDrawing.map_affineIsometry {G : SimpleGraph V} {ν : V → ℂ} (h : G.IsPennyDrawing ν)
     (e : ℂ ≃ᵃⁱ[ℝ] ℂ) : G.IsPennyDrawing (e ∘ ν) := by
   refine ⟨h.toIsMatchstickDrawing.map_affineIsometry e, fun u v hne ↦ ?_, fun u v ↦ ?_⟩
   · change 1 ≤ Dist.dist (e (ν u)) (e (ν v)); rw [e.isometry.dist_eq]; exact h.one_le_dist hne
   · change G.Adj u v ↔ Dist.dist (e (ν u)) (e (ν v)) = 1; rw [e.isometry.dist_eq]; exact h.adj_iff
+
 /-- Push a penny drawing forward along a metric isometry equivalence `e : ℂ ≃ᵢ ℂ`. -/
 theorem IsPennyDrawing.comp_isometryEquiv {G : SimpleGraph V} {ν : V → ℂ} (h : G.IsPennyDrawing ν)
     (e : ℂ ≃ᵢ ℂ) : G.IsPennyDrawing (e ∘ ν) :=
@@ -354,21 +385,27 @@ theorem IsPennyDrawing.comp_isometryEquiv {G : SimpleGraph V} {ν : V → ℂ} (
 
 /-- A simple graph `G` is a **penny graph** if it admits a penny drawing in `ℂ`. -/
 def IsPennyGraph (G : SimpleGraph V) : Prop := ∃ ν : V → ℂ, G.IsPennyDrawing ν
+
 /-- Existential characterization of `SimpleGraph.IsPennyGraph`. -/
 @[grind =] theorem isPennyGraph_iff {G : SimpleGraph V} :
     G.IsPennyGraph ↔ ∃ ν : V → ℂ, G.IsPennyDrawing ν := Iff.rfl
+
 /-- Definitional unfolding of `SimpleGraph.IsPennyGraph`. -/
 theorem isPennyGraph_def (G : SimpleGraph V) :
     G.IsPennyGraph = ∃ ν : V → ℂ, G.IsPennyDrawing ν := propext isPennyGraph_iff
+
 /-- Every penny drawing witnesses `G.IsPennyGraph`. -/
 theorem IsPennyDrawing.isPennyGraph {G : SimpleGraph V} {ν : V → ℂ} (h : G.IsPennyDrawing ν) :
     G.IsPennyGraph := ⟨ν, h⟩
+
 /-- Every penny graph is a matchstick graph. -/
 theorem IsPennyGraph.isMatchstickGraph {G : SimpleGraph V} (h : G.IsPennyGraph) :
     G.IsMatchstickGraph := let ⟨ν, hν⟩ := h; ⟨ν, hν.toIsMatchstickDrawing⟩
+
 /-- Every penny graph is strictly unit-distance realizable in `ℂ`. -/
 theorem IsPennyGraph.isStrictUnitDistRealizable {G : SimpleGraph V} (h : G.IsPennyGraph) :
     G.IsStrictUnitDistRealizable ℂ := let ⟨_, hν⟩ := h; ⟨hν.toStrictUnitDistEmbedding⟩
+
 /-- Induced subgraphs of penny graphs are penny graphs. -/
 theorem IsPennyGraph.induce {G : SimpleGraph V} (h : G.IsPennyGraph) (s : Set V) :
     (G.induce s).IsPennyGraph := let ⟨ν, hν⟩ := h; ⟨ν ∘ Subtype.val, hν.induce s⟩
@@ -431,10 +468,12 @@ theorem maxMatchstickEdges_def (n : ℕ) :
     maxMatchstickEdges n =
       sSup {m : ℕ | ∃ G : SimpleGraph (Fin n), G.IsMatchstickGraph ∧ Nat.card G.edgeSet = m} := by
   rw [maxMatchstickEdges]
+
 private lemma isMatchstickGraph_bot_fin (n : ℕ) : (⊥ : SimpleGraph (Fin n)).IsMatchstickGraph :=
   ⟨fun i : Fin n ↦ ((i : ℕ) : ℂ), isMatchstickDrawing_iff_segment.mpr
     ⟨fun _ _ h ↦ Fin.ext (Nat.cast_injective (R := ℂ) h),
      fun _ _ h ↦ h.elim, fun _ _ h ↦ h.elim, fun _ _ _ _ h ↦ h.elim⟩⟩
+
 private lemma bddAbove_matchstickEdgeCounts (n : ℕ) :
     BddAbove {m : ℕ | ∃ G : SimpleGraph (Fin n), G.IsMatchstickGraph ∧ Nat.card G.edgeSet = m} := by
   refine ⟨n.choose 2, ?_⟩
@@ -446,6 +485,7 @@ private lemma bddAbove_matchstickEdgeCounts (n : ℕ) :
 theorem natCard_edgeSet_le_maxMatchstickEdges {n : ℕ} {G : SimpleGraph (Fin n)}
     (hG : G.IsMatchstickGraph) : Nat.card G.edgeSet ≤ maxMatchstickEdges n :=
   le_csSup (bddAbove_matchstickEdgeCounts n) ⟨G, hG, rfl⟩
+
 /-- Every finite matchstick graph on `n` vertices has at most `maxMatchstickEdges n` edges. -/
 theorem card_edgeFinset_le_maxMatchstickEdges [Fintype V] [DecidableRel G.Adj] {n : ℕ}
     (hn : Fintype.card V = n) (hG : G.IsMatchstickGraph) :
@@ -477,6 +517,7 @@ theorem maxMatchstickEdges_le_planarMaxUnitDistances (n : ℕ) :
 /-- At `n = 0`, `maxMatchstickEdges 0 = 0`. -/
 @[simp, grind =] theorem maxMatchstickEdges_zero : maxMatchstickEdges 0 = 0 :=
   Nat.eq_zero_of_le_zero ((maxMatchstickEdges_le_planarMaxUnitDistances 0).trans (by simp))
+
 /-- At `n = 1`, `maxMatchstickEdges 1 = 0`. -/
 @[simp, grind =] theorem maxMatchstickEdges_one : maxMatchstickEdges 1 = 0 :=
   Nat.eq_zero_of_le_zero ((maxMatchstickEdges_le_planarMaxUnitDistances 1).trans (by simp))
@@ -522,11 +563,13 @@ theorem not_isMatchstickGraph_completeGraph_fin4 :
     ¬ (completeGraph (Fin 4)).IsMatchstickGraph := fun h ↦
   (h.isUnitDistRealizable.cliqueFree_four Complex.rank_real_complex)
     Finset.univ ⟨fun _ _ _ _ hij ↦ hij, Finset.card_fin 4⟩
+
 /-- The complete bipartite graph $K_{2, 3}$ is not a matchstick graph. -/
 theorem not_isMatchstickGraph_completeBipartiteGraph_two_three :
     ¬ (completeBipartiteGraph (Fin 2) (Fin 3)).IsMatchstickGraph := fun h ↦
   (h.isUnitDistRealizable.completeBipartiteGraph_two_three_free
     Complex.rank_real_complex) IsContained.rfl
+
 /-- The complete bipartite graph $K_{3, 3}$ is not a matchstick graph. -/
 theorem not_isMatchstickGraph_completeBipartiteGraph_three_three :
     ¬ (completeBipartiteGraph (Fin 3) (Fin 3)).IsMatchstickGraph := by
@@ -534,6 +577,7 @@ theorem not_isMatchstickGraph_completeBipartiteGraph_three_three :
   exact fun h ↦ not_isMatchstickGraph_completeBipartiteGraph_two_three <|
     h.of_copy ⟨⟨emb, fun {a b} hab ↦ by
       rcases a with i | j <;> rcases b with i' | j' <;> simp [emb] at hab ⊢⟩, emb.injective⟩
+
 /-- Separation witness between topological planarity and matchstick realizability: $K_4$ is
 topologically planar yet not a matchstick graph. -/
 theorem exists_isTopologicallyPlanar_not_isMatchstickGraph :
@@ -551,10 +595,12 @@ section HarborthConjecture
 an `n`-vertex matchstick graph in the Euclidean plane is `3 * n - ⌈√(12 * n - 3)⌉₊`. -/
 def HarborthMatchstickConjecture : Prop :=
   ∀ n : ℕ, 1 ≤ n → maxMatchstickEdges n = 3 * n - ⌈Real.sqrt (12 * (n : ℝ) - 3)⌉₊
+
 /-- Characterization of `SimpleGraph.HarborthMatchstickConjecture`. -/
 theorem harborthMatchstickConjecture_iff :
     HarborthMatchstickConjecture ↔
       ∀ n : ℕ, 1 ≤ n → maxMatchstickEdges n = 3 * n - ⌈Real.sqrt (12 * (n : ℝ) - 3)⌉₊ := Iff.rfl
+
 /-- Definitional unfolding of `SimpleGraph.HarborthMatchstickConjecture`. -/
 theorem harborthMatchstickConjecture_def :
     HarborthMatchstickConjecture =

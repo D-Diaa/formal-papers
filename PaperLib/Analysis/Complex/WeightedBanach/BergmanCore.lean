@@ -246,12 +246,16 @@ instance instSMulReal : SMul ℝ (NormalizedWeightedBergmanSpace p α) where
 
 @[simp, grind =] theorem zero_apply (z : ℂ) :
     (0 : NormalizedWeightedBergmanSpace p α) z = 0 := rfl
+
 @[simp, grind =] theorem neg_apply (f : NormalizedWeightedBergmanSpace p α) (z : ℂ) :
     (-f) z = -f z := rfl
+
 @[simp, grind =] theorem add_apply (f g : NormalizedWeightedBergmanSpace p α) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : NormalizedWeightedBergmanSpace p α) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (r : ℝ) (f : NormalizedWeightedBergmanSpace p α)
     (z : ℂ) :
     (r • f) z = (r : ℂ) * f z := by change r • f z = _; rw [Complex.real_smul]

@@ -44,7 +44,7 @@ open scoped ENNReal SchwartzMap BesselPotentialSpace ComplexInnerProductSpace Ze
 
 namespace BesselPotentialSpace
 
-/-! ### 4. Tame Product, Low-Regularity Product, Hardy & Fractional Kato–Ponce Commutators -/
+/-! ### 4. Tame Product, Low-Regularity Product, and Hardy Commutators -/
 
 section TameAndCommutators
 

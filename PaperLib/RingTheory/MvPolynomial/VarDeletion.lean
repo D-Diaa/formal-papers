@@ -58,53 +58,67 @@ variable {σ R : Type*} [CommSemiring R]
 /-- A polynomial `f : MvPolynomial σ R` is a monic monomial if `f = monomial α 1`. -/
 def IsMonicMonomial (f : MvPolynomial σ R) : Prop :=
   ∃ α : σ →₀ ℕ, f = monomial α (1 : R)
+
 /-- Definitional expansion of `MvPolynomial.IsMonicMonomial`. -/
 lemma isMonicMonomial_def (f : MvPolynomial σ R) :
     IsMonicMonomial f = (∃ α : σ →₀ ℕ, f = monomial α (1 : R)) := by rfl
+
 /-- Characterization of `MvPolynomial.IsMonicMonomial`. -/
 @[simp, grind =] lemma isMonicMonomial_iff {f : MvPolynomial σ R} :
     IsMonicMonomial f ↔ ∃ α : σ →₀ ℕ, f = monomial α (1 : R) := Iff.rfl
+
 /-- Every pure unit-coefficient monomial `monomial α 1` is a monic monomial. -/
 theorem isMonicMonomial_monomial_one (α : σ →₀ ℕ) : IsMonicMonomial (monomial α (1 : R)) :=
   ⟨α, rfl⟩
+
 /-- The unit polynomial `1` is a monic monomial. -/
 theorem isMonicMonomial_one : IsMonicMonomial (1 : MvPolynomial σ R) := ⟨0, rfl⟩
+
 /-- Every coordinate variable `X i` is a monic monomial. -/
 theorem isMonicMonomial_X (i : σ) : IsMonicMonomial (X i : MvPolynomial σ R) :=
   ⟨Finsupp.single i 1, rfl⟩
+
 /-- Monic monomials are closed under multiplication. -/
 theorem IsMonicMonomial.mul {f g : MvPolynomial σ R} (hf : IsMonicMonomial f)
     (hg : IsMonicMonomial g) : IsMonicMonomial (f * g) := by
   obtain ⟨α, rfl⟩ := hf; obtain ⟨β, rfl⟩ := hg
   exact ⟨α + β, by rw [monomial_mul_monomial, mul_one]⟩
+
 /-- Monic monomials are closed under natural-number powers. -/
 theorem IsMonicMonomial.pow {f : MvPolynomial σ R} (hf : IsMonicMonomial f) (n : ℕ) :
     IsMonicMonomial (f ^ n) := by
   induction n with
   | zero => rw [pow_zero]; exact isMonicMonomial_one
   | succ n ih => rw [pow_succ]; exact ih.mul hf
+
 /-- Finite products of monic monomials are monic monomials. -/
 theorem isMonicMonomial_finset_prod {ι : Type*} (s : Finset ι) {g : ι → MvPolynomial σ R}
     (hg : ∀ x ∈ s, IsMonicMonomial (g x)) : IsMonicMonomial (∏ x ∈ s, g x) :=
   Finset.prod_induction g IsMonicMonomial (fun _ _ ↦ IsMonicMonomial.mul) isMonicMonomial_one hg
+
 /-- Over `[Nontrivial R]`, every monic monomial is nonzero. -/
 theorem IsMonicMonomial.ne_zero [Nontrivial R] {f : MvPolynomial σ R} (hf : IsMonicMonomial f) :
     f ≠ 0 := by
   obtain ⟨α, rfl⟩ := hf; exact monomial_eq_zero.not.mpr one_ne_zero
+
 /-- Variable support of `f : MvPolynomial σ R`, uniting `α.support` over `α ∈ f.support`. -/
 def monomialVarSupport (f : MvPolynomial σ R) : Set σ :=
   ⋃ α ∈ f.support, (α.support : Set σ)
+
 /-- Definitional expansion of `MvPolynomial.monomialVarSupport`. -/
 lemma monomialVarSupport_def (f : MvPolynomial σ R) :
     monomialVarSupport f = ⋃ α ∈ f.support, (α.support : Set σ) := by rfl
+
 /-- Membership criterion for `MvPolynomial.monomialVarSupport`: `i ∈ monomialVarSupport f` iff
 some exponent in `f.support` has nonzero `i`-th coordinate. -/
 @[simp, grind =] lemma mem_monomialVarSupport_iff {f : MvPolynomial σ R} {i : σ} :
     i ∈ monomialVarSupport f ↔ ∃ α ∈ f.support, α i ≠ 0 := by
   simp [monomialVarSupport_def, Finsupp.mem_support_iff]
+
 /-- The variable support of `0 : MvPolynomial σ R` is empty. -/
 @[simp] theorem monomialVarSupport_zero : monomialVarSupport (0 : MvPolynomial σ R) = ∅ := by
   simp [monomialVarSupport_def]
+
 /-- The variable support of `1 : MvPolynomial σ R` is empty. -/
 @[simp] theorem monomialVarSupport_one : monomialVarSupport (1 : MvPolynomial σ R) = ∅ := by
   ext i; rw [mem_monomialVarSupport_iff]
@@ -116,20 +130,24 @@ variable [Nontrivial R]
 private lemma support_monomial_one_eq (α : σ →₀ ℕ) : (monomial α (1 : R)).support = {α} := by
   classical
   rw [support_monomial, ite_eq_right_iff.mpr fun h ↦ False.elim (one_ne_zero h)]
+
 /-- Over `[Nontrivial R]`, the variable support of `monomial α 1` is `α.support`. -/
 @[simp] theorem monomialVarSupport_monomial_one (α : σ →₀ ℕ) :
     monomialVarSupport (monomial α (1 : R)) = (α.support : Set σ) := by
   ext i; simp [monomialVarSupport_def, support_monomial_one_eq]
+
 /-- Over `[Nontrivial R]`, the variable support of `X i` is `{i}`. -/
 @[simp] theorem monomialVarSupport_X (i : σ) :
     monomialVarSupport (X i : MvPolynomial σ R) = {i} := by
   rw [X, monomialVarSupport_monomial_one, Finsupp.support_single i one_ne_zero,
     Finset.coe_singleton]
+
 /-- Over `[Nontrivial R]`, the variable support of `X i ^ k` (`k ≠ 0`) is `{i}`. -/
 theorem monomialVarSupport_X_pow (i : σ) {k : ℕ} (hk : k ≠ 0) :
     monomialVarSupport ((X i : MvPolynomial σ R) ^ k) = {i} := by
   rw [X_pow_eq_monomial, monomialVarSupport_monomial_one, Finsupp.support_single i hk,
     Finset.coe_singleton]
+
 /-- Over `[Nontrivial R]`, variable support converts products of monic monomials to unions. -/
 theorem IsMonicMonomial.monomialVarSupport_mul {f g : MvPolynomial σ R}
     (hf : IsMonicMonomial f) (hg : IsMonicMonomial g) :
@@ -138,12 +156,14 @@ theorem IsMonicMonomial.monomialVarSupport_mul {f g : MvPolynomial σ R}
   rw [monomial_mul_monomial, mul_one, monomialVarSupport_monomial_one,
     monomialVarSupport_monomial_one, monomialVarSupport_monomial_one]
   ext i; by_cases h : α i = 0 <;> simp [Finsupp.mem_support_iff, h]
+
 /-- Over `[Nontrivial R]`, a monic monomial equals `1` iff its variable support is empty. -/
 theorem IsMonicMonomial.eq_one_iff_monomialVarSupport_eq_empty {f : MvPolynomial σ R}
     (hf : IsMonicMonomial f) : f = 1 ↔ monomialVarSupport f = ∅ := by
   obtain ⟨α, rfl⟩ := hf
   rw [monomialVarSupport_monomial_one, Finset.coe_eq_empty, Finsupp.support_eq_empty]
   exact ⟨fun h ↦ monomial_left_injective one_ne_zero h, fun h ↦ by rw [h]; rfl⟩
+
 /-- Over `[Nontrivial R]`, `X i ∣ f` iff `i ∈ monomialVarSupport f` for a monic monomial `f`. -/
 theorem IsMonicMonomial.mem_monomialVarSupport_iff_X_dvd {f : MvPolynomial σ R}
     (hf : IsMonicMonomial f) {i : σ} : i ∈ monomialVarSupport f ↔ X i ∣ f := by
@@ -167,6 +187,7 @@ theorem IsMonicMonomial.mem_monomialVarSupport_iff_X_dvd {f : MvPolynomial σ R}
         rw [← heq, Finsupp.single_eq_same] at hpq1_i; exact one_ne_zero hpq1_i
       rw [coeff_monomial, ite_eq_right_iff.mpr fun h ↦ False.elim (hne h), zero_mul]
     exact one_ne_zero (hc1.symm.trans hsum0)
+
 /-- Over `[Nontrivial R]`, `monomialVarSupport f = {j}` iff `f = X j ^ k` for some `k ≥ 1`. -/
 theorem IsMonicMonomial.monomialVarSupport_eq_singleton_iff {f : MvPolynomial σ R}
     (hf : IsMonicMonomial f) {j : σ} :
@@ -182,6 +203,7 @@ theorem IsMonicMonomial.monomialVarSupport_eq_singleton_iff {f : MvPolynomial σ
     · have hi_not : i ∉ α.support := by rw [hfin]; exact Finset.notMem_singleton.mpr hij
       rw [Finsupp.notMem_support_iff.mp hi_not, Finsupp.single_eq_of_ne hij]
   exact ⟨α j, hj_pos, by rw [X_pow_eq_monomial, ← hα_eq]⟩
+
 /-- Over `[Nontrivial R]`, raising a monic monomial to any positive power `1 ≤ n` preserves its
 variable support. -/
 theorem IsMonicMonomial.monomialVarSupport_pow {f : MvPolynomial σ R}
@@ -204,14 +226,17 @@ variable {σ R : Type*} [CommSemiring R]
 /-- Variable support of `I : Ideal (MvPolynomial σ R)` via `minimalMonomialExponents I`. -/
 def monomialIdealVarSupport (I : Ideal (MvPolynomial σ R)) : Set σ :=
   ⋃ α ∈ minimalMonomialExponents I, (α.support : Set σ)
+
 /-- Definitional expansion of `MvPolynomial.monomialIdealVarSupport`. -/
 lemma monomialIdealVarSupport_def (I : Ideal (MvPolynomial σ R)) :
     monomialIdealVarSupport I = ⋃ α ∈ minimalMonomialExponents I, (α.support : Set σ) := by rfl
+
 /-- Membership criterion for `MvPolynomial.monomialIdealVarSupport`: `i ∈ monomialIdealVarSupport I`
 iff some minimal monomial exponent `α` of `I` satisfies `α i ≠ 0`. -/
 @[simp, grind =] lemma mem_monomialIdealVarSupport_iff {I : Ideal (MvPolynomial σ R)} {i : σ} :
     i ∈ monomialIdealVarSupport I ↔ ∃ α ∈ minimalMonomialExponents I, α i ≠ 0 := by
   simp [monomialIdealVarSupport_def, Finsupp.mem_support_iff]
+
 /-- The variable support of the unit ideal `⊤` is empty. -/
 @[simp] theorem monomialIdealVarSupport_top :
     monomialIdealVarSupport (⊤ : Ideal (MvPolynomial σ R)) = ∅ := by
@@ -221,6 +246,7 @@ iff some minimal monomial exponent `α` of `I` satisfies `α i ≠ 0`. -/
   have h0_mem : (0 : σ →₀ ℕ) ∈ monomialUpperSet (⊤ : Ideal (MvPolynomial σ R)) :=
     mem_monomialUpperSet_iff.mpr Submodule.mem_top
   simp [le_antisymm (hα.le_of_le h0_mem bot_le) bot_le]
+
 /-- The variable support of the zero ideal `⊥` is empty. -/
 @[simp] theorem monomialIdealVarSupport_bot :
     monomialIdealVarSupport (⊥ : Ideal (MvPolynomial σ R)) = ∅ := by
@@ -230,6 +256,7 @@ iff some minimal monomial exponent `α` of `I` satisfies `α i ≠ 0`. -/
   simp only [Set.mem_empty_iff_false, iff_false, not_exists, not_and]
   intro α hα; have hm := hα.prop; rw [monomialUpperSet_bot] at hm
   exact False.elim (UpperSet.notMem_top hm)
+
 private lemma minimalMonomialExponents_coordVarIdeal [Nontrivial R] (S : Set σ) :
     minimalMonomialExponents (coordVarIdeal R S) = (fun i : σ ↦ Finsupp.single i 1) '' S := by
   refine ((isMonomialIdeal_coordVarIdeal R S).eq_minimalMonomialExponents_iff.mpr ⟨?_, ?_⟩).symm
@@ -241,6 +268,7 @@ private lemma minimalMonomialExponents_coordVarIdeal [Nontrivial R] (S : Set σ)
       omega
     exact hne (congrArg (fun k ↦ Finsupp.single k 1) hij)
   · rw [coordVarIdeal_def, Set.image_image]; rfl
+
 /-- Over `[Nontrivial R]`, `monomialIdealVarSupport (coordVarIdeal R S) = S`. -/
 @[simp] theorem monomialIdealVarSupport_coordVarIdeal [Nontrivial R] (S : Set σ) :
     monomialIdealVarSupport (coordVarIdeal R S) = S := by
@@ -250,6 +278,7 @@ private lemma minimalMonomialExponents_coordVarIdeal [Nontrivial R] (S : Set σ)
   by_cases hij : i = j
   · exact hij ▸ hjS
   · exact False.elim (hne (Finsupp.single_eq_of_ne hij))
+
 private lemma minimalMonomialExponents_purePowerIdeal [Nontrivial R] (a : σ →₀ ℕ) :
     minimalMonomialExponents (purePowerIdeal R a) =
       (fun i : σ ↦ Finsupp.single i (a i)) '' (a.support : Set σ) := by
@@ -263,6 +292,7 @@ private lemma minimalMonomialExponents_purePowerIdeal [Nontrivial R] (a : σ →
       omega
     exact hne (congrArg (fun k ↦ Finsupp.single k (a k)) hij)
   · rw [purePowerIdeal_def, Set.image_image]; congr 1; ext f; simp [X_pow_eq_monomial]
+
 /-- Over `[Nontrivial R]`, `monomialIdealVarSupport (purePowerIdeal R a) = a.support`. -/
 @[simp] theorem monomialIdealVarSupport_purePowerIdeal [Nontrivial R] (a : σ →₀ ℕ) :
     monomialIdealVarSupport (purePowerIdeal R a) = (a.support : Set σ) := by
@@ -273,6 +303,7 @@ private lemma minimalMonomialExponents_purePowerIdeal [Nontrivial R] (a : σ →
   by_cases hij : i = j
   · exact hij ▸ hj
   · exact False.elim (hne (Finsupp.single_eq_of_ne hij))
+
 private lemma monomialIdealVarSupport_subset_of_eq_span [Nontrivial R]
     {I : Ideal (MvPolynomial σ R)} {B : Set (σ →₀ ℕ)}
     (hB : I = Ideal.span ((fun β : σ →₀ ℕ ↦ monomial β (1 : R)) '' B)) :
@@ -280,6 +311,7 @@ private lemma monomialIdealVarSupport_subset_of_eq_span [Nontrivial R]
   have hsub := IsMonomialIdeal.minimalMonomialExponents_subset_of_eq_span hB
   intro i hi; rw [monomialIdealVarSupport_def, Set.mem_iUnion₂] at hi
   obtain ⟨α, hα, hiα⟩ := hi; exact Set.mem_biUnion (hsub hα) hiα
+
 /-- Variable support of `I ⊔ J` lies in the union of the variable supports of `I` and `J`. -/
 theorem IsMonomialIdeal.monomialIdealVarSupport_sup_subset
     {I J : Ideal (MvPolynomial σ R)} (hI : IsMonomialIdeal I) (hJ : IsMonomialIdeal J) :
@@ -294,6 +326,7 @@ theorem IsMonomialIdeal.monomialIdealVarSupport_sup_subset
   rw [Set.mem_iUnion₂] at hi; rcases hi with ⟨β, (hβI | hβJ), hiβ⟩
   · exact Or.inl (Set.mem_biUnion hβI hiβ)
   · exact Or.inr (Set.mem_biUnion hβJ hiβ)
+
 /-- Variable support of `I * J` lies in the union of the variable supports of `I` and `J`. -/
 theorem IsMonomialIdeal.monomialIdealVarSupport_mul_subset
     {I J : Ideal (MvPolynomial σ R)} (hI : IsMonomialIdeal I) (hJ : IsMonomialIdeal J) :
@@ -310,6 +343,7 @@ theorem IsMonomialIdeal.monomialIdealVarSupport_mul_subset
   by_cases hαi : α i = 0
   · exact Or.inr (mem_monomialIdealVarSupport_iff.mpr ⟨β, hβ, by omega⟩)
   · exact Or.inl (mem_monomialIdealVarSupport_iff.mpr ⟨α, hα, hαi⟩)
+
 /-- Variable support of `I ^ n` is contained in `monomialIdealVarSupport I`. -/
 theorem IsMonomialIdeal.monomialIdealVarSupport_pow_subset
     {I : Ideal (MvPolynomial σ R)} (hI : IsMonomialIdeal I) (n : ℕ) :
@@ -320,6 +354,7 @@ theorem IsMonomialIdeal.monomialIdealVarSupport_pow_subset
     rw [pow_succ]
     exact ((hI.pow n).monomialIdealVarSupport_mul_subset hI).trans
       (Set.union_subset ih Set.Subset.rfl)
+
 /-- Variable support of `I.colon {monomial γ 1}` is contained in `monomialIdealVarSupport I`. -/
 theorem IsMonomialIdeal.monomialIdealVarSupport_colon_singleton_monomial_subset
     {I : Ideal (MvPolynomial σ R)} (hI : IsMonomialIdeal I) (γ : σ →₀ ℕ) :
@@ -341,6 +376,7 @@ theorem IsMonomialIdeal.monomialIdealVarSupport_colon_singleton_monomial_subset
   rw [Set.mem_iUnion₂] at hi; rcases hi with ⟨_, ⟨α, hα, rfl⟩, hi_sub⟩
   rw [Finset.mem_coe, Finsupp.mem_support_iff, Finsupp.tsub_apply] at hi_sub
   exact mem_monomialIdealVarSupport_iff.mpr ⟨α, hα, by omega⟩
+
 /-- Over `[Nontrivial R]`, the variable support of the principal monomial ideal
 `Ideal.span {monomial α 1}` is `(α.support : Set σ)`. -/
 @[simp] theorem monomialIdealVarSupport_span_monomial_one [Nontrivial R] (α : σ →₀ ℕ) :
@@ -356,6 +392,7 @@ theorem IsMonomialIdeal.monomialIdealVarSupport_colon_singleton_monomial_subset
       |>.eq_minimalMonomialExponents_iff.mpr
       ⟨Set.subsingleton_singleton.isAntichain _, rfl⟩).symm
   rw [monomialIdealVarSupport_def, hmin, Set.biUnion_singleton]
+
 /-- **Coordinate filtering**: if `monomialIdealVarSupport I ⊆ S`, then `monomial β 1 ∈ I` depends
 only on `β.filter (· ∈ S)`. -/
 theorem IsMonomialIdeal.monomial_one_mem_iff_filter_of_varSupport_subset
@@ -385,30 +422,38 @@ noncomputable def monomialDeletion (I : Ideal (MvPolynomial σ R)) (S : Set σ) 
     Ideal (MvPolynomial σ R) :=
   Ideal.span ((fun α : σ →₀ ℕ ↦ monomial α (1 : R)) ''
     {α ∈ monomialUpperSet I | Disjoint (α.support : Set σ) S})
+
 /-- Definitional expansion of `MvPolynomial.monomialDeletion`. -/
 lemma monomialDeletion_def (I : Ideal (MvPolynomial σ R)) (S : Set σ) :
     monomialDeletion I S = Ideal.span ((fun α : σ →₀ ℕ ↦ monomial α (1 : R)) ''
       {α ∈ monomialUpperSet I | Disjoint (α.support : Set σ) S}) := by rfl
+
 /-- **Single-variable monomial deletion** `I \ X_i := monomialDeletion I {i}`. -/
 noncomputable def monomialEraseVar (I : Ideal (MvPolynomial σ R)) (i : σ) :
     Ideal (MvPolynomial σ R) := monomialDeletion I {i}
+
 /-- Definitional expansion of `MvPolynomial.monomialEraseVar`. -/
 lemma monomialEraseVar_def (I : Ideal (MvPolynomial σ R)) (i : σ) :
     monomialEraseVar I i = monomialDeletion I {i} := by rfl
+
 /-- `monomialDeletion I S` is always a monomial ideal. -/
 theorem isMonomialIdeal_monomialDeletion (I : Ideal (MvPolynomial σ R)) (S : Set σ) :
     IsMonomialIdeal (monomialDeletion I S) := isMonomialIdeal_span_monomial_image _
+
 /-- `monomialEraseVar I i` is always a monomial ideal. -/
 theorem isMonomialIdeal_monomialEraseVar (I : Ideal (MvPolynomial σ R)) (i : σ) :
     IsMonomialIdeal (monomialEraseVar I i) := isMonomialIdeal_monomialDeletion I {i}
+
 /-- `monomialDeletion I S` is contained in `I`. -/
 theorem monomialDeletion_le (I : Ideal (MvPolynomial σ R)) (S : Set σ) :
     monomialDeletion I S ≤ I := by
   rw [monomialDeletion_def, Ideal.span_le]; rintro _ ⟨α, ⟨hα, _⟩, rfl⟩
   exact mem_monomialUpperSet_iff.mp hα
+
 /-- `monomialEraseVar I i` is contained in `I`. -/
 theorem monomialEraseVar_le (I : Ideal (MvPolynomial σ R)) (i : σ) : monomialEraseVar I i ≤ I :=
   monomialDeletion_le I {i}
+
 /-- For a monomial ideal `I`, `monomialDeletion I S` is spanned by minimal monomial generators of
 `I` disjoint from `S`. -/
 theorem IsMonomialIdeal.monomialDeletion_eq_span_minimalMonomialExponents
@@ -429,6 +474,7 @@ theorem IsMonomialIdeal.monomialDeletion_eq_span_minimalMonomialExponents
     exact monomial_one_mem_of_le hαβ
       (Ideal.subset_span ⟨α, ⟨hα, hdisj.mono_left hsupp_sub⟩, rfl⟩)
   · exact Set.image_mono fun α hα ↦ ⟨minimalMonomialExponents_subset_monomialUpperSet I hα.1, hα.2⟩
+
 /-- For a monomial ideal `I`, `monomialEraseVar I i` is spanned by minimal monomial generators of
 `I` with `α i = 0`. -/
 theorem IsMonomialIdeal.monomialEraseVar_eq_span_minimalMonomialExponents
@@ -437,6 +483,7 @@ theorem IsMonomialIdeal.monomialEraseVar_eq_span_minimalMonomialExponents
       {α ∈ minimalMonomialExponents I | α i = 0}) := by
   rw [monomialEraseVar_def, hI.monomialDeletion_eq_span_minimalMonomialExponents]
   congr 2; ext α; simp [Finsupp.mem_support_iff]
+
 /-- Deleting variable set `S` from `coordVarIdeal R T` yields `coordVarIdeal R (T \ S)`. -/
 @[simp] theorem monomialDeletion_coordVarIdeal (T S : Set σ) :
     monomialDeletion (coordVarIdeal R T) S = coordVarIdeal R (T \ S) := by
@@ -453,14 +500,17 @@ theorem IsMonomialIdeal.monomialEraseVar_eq_span_minimalMonomialExponents
   · rintro ⟨j, ⟨hjT, hjS⟩, rfl⟩
     refine ⟨Finsupp.single j 1, ⟨⟨j, hjT, rfl⟩, ?_⟩, rfl⟩
     rwa [Finsupp.support_single j one_ne_zero, Finset.coe_singleton, Set.disjoint_singleton_left]
+
 /-- Deleting variable `i` from `coordVarIdeal R T` yields `coordVarIdeal R (T \ {i})`. -/
 @[simp] theorem monomialEraseVar_coordVarIdeal (T : Set σ) (i : σ) :
     monomialEraseVar (coordVarIdeal R T) i = coordVarIdeal R (T \ {i}) := by
   rw [monomialEraseVar_def, monomialDeletion_coordVarIdeal]
+
 /-- Deleting variable `i` from `idealOfVars σ R` yields `coordVarIdeal R (Set.univ \ {i})`. -/
 @[simp] theorem monomialEraseVar_idealOfVars (i : σ) :
     monomialEraseVar (idealOfVars σ R) i = coordVarIdeal R (Set.univ \ {i}) := by
   rw [← coordVarIdeal_univ, monomialEraseVar_coordVarIdeal]
+
 /-- Over `[Nontrivial R]`, `monomial β 1 ∈ monomialEraseVar I i` iff `α ≤ β` for some
 `α ∈ monomialUpperSet I` with `α i = 0`. -/
 theorem monomial_one_mem_monomialEraseVar_iff [Nontrivial R] {I : Ideal (MvPolynomial σ R)}
@@ -477,6 +527,7 @@ theorem monomial_one_mem_monomialEraseVar_iff [Nontrivial R] {I : Ideal (MvPolyn
     rw [support_monomial_one_eq, Finset.mem_singleton] at hm; subst hm
     refine ⟨α, ⟨hα, ?_⟩, hαβ⟩
     rwa [Set.disjoint_singleton_right, Finset.mem_coe, Finsupp.notMem_support_iff]
+
 /-- Whenever `β i = 0`, `monomial β 1 ∈ monomialEraseVar I i` iff `monomial β 1 ∈ I`. -/
 theorem monomial_one_mem_monomialEraseVar_iff_of_apply_eq_zero {I : Ideal (MvPolynomial σ R)}
     {i : σ} {β : σ →₀ ℕ} (hβ : β i = 0) :
@@ -485,6 +536,7 @@ theorem monomial_one_mem_monomialEraseVar_iff_of_apply_eq_zero {I : Ideal (MvPol
   rw [monomialEraseVar_def, monomialDeletion_def]
   refine Ideal.subset_span ⟨β, ⟨mem_monomialUpperSet_iff.mpr h, ?_⟩, rfl⟩
   rwa [Set.disjoint_singleton_right, Finset.mem_coe, Finsupp.notMem_support_iff]
+
 /-- Single-variable monomial deletion distributes over products of monomial ideals. -/
 theorem IsMonomialIdeal.monomialEraseVar_mul {I J : Ideal (MvPolynomial σ R)}
     (hI : IsMonomialIdeal I) (hJ : IsMonomialIdeal J) (i : σ) :
@@ -513,6 +565,7 @@ theorem IsMonomialIdeal.monomialEraseVar_mul {I J : Ideal (MvPolynomial σ R)}
     obtain ⟨α, hα, hαi, hα_le⟩ := hα'; obtain ⟨β, hβ, hβi, hβ_le⟩ := hβ'
     exact ⟨α + β, (hI.mem_monomialUpperSet_mul_iff hJ).mpr ⟨α, hα, β, hβ, le_rfl⟩,
       by simp [hαi, hβi], (add_le_add hα_le hβ_le).trans hle⟩
+
 /-- **Single-variable monomial deletion commutes with ideal powers**: `(I \ X_i)^t = I^t \ X_i`. -/
 theorem IsMonomialIdeal.monomialEraseVar_pow {I : Ideal (MvPolynomial σ R)}
     (hI : IsMonomialIdeal I) (t : ℕ) (i : σ) :
@@ -526,6 +579,7 @@ theorem IsMonomialIdeal.monomialEraseVar_pow {I : Ideal (MvPolynomial σ R)}
         Submodule.mem_top
     simpa using (monomialEraseVar ⊤ i).mul_mem_left f h1
   | succ t ih => rw [pow_succ, pow_succ, (hI.pow t).monomialEraseVar_mul hI i, ih]
+
 /-- Over `[Nontrivial R]`, `i ∉ monomialIdealVarSupport (monomialEraseVar I i)`. -/
 theorem notMem_monomialIdealVarSupport_monomialEraseVar [Nontrivial R]
     (I : Ideal (MvPolynomial σ R)) (i : σ) :
@@ -534,6 +588,7 @@ theorem notMem_monomialIdealVarSupport_monomialEraseVar [Nontrivial R]
   have hsub := monomialIdealVarSupport_subset_of_eq_span (rfl : monomialEraseVar I i = _) hi
   rw [Set.mem_iUnion₂] at hsub; rcases hsub with ⟨α, ⟨_, hdisj⟩, hiα⟩
   exact Set.disjoint_singleton_right.mp hdisj hiα
+
 /-- Over `[Nontrivial R]`, `monomialEraseVar I i = I ↔ i ∉ monomialIdealVarSupport I`. -/
 theorem IsMonomialIdeal.monomialEraseVar_eq_self_iff [Nontrivial R]
     {I : Ideal (MvPolynomial σ R)} (hI : IsMonomialIdeal I) {i : σ} :
@@ -544,6 +599,7 @@ theorem IsMonomialIdeal.monomialEraseVar_eq_self_iff [Nontrivial R]
   congr 2; ext α; simp only [Set.mem_sep_iff, and_iff_left_iff_imp]
   intro hα; by_contra hne
   exact hnot (mem_monomialIdealVarSupport_iff.mpr ⟨α, hα, hne⟩)
+
 /-- For any prime ideal `P`, `i ∈ monomialIdealVarSupport P ↔ X i ∈ P`. -/
 theorem IsMonomialIdeal.mem_monomialIdealVarSupport_iff_X_mem_of_isPrime
     {P : Ideal (MvPolynomial σ R)} [hprime : P.IsPrime] {i : σ} :
@@ -573,6 +629,7 @@ theorem IsMonomialIdeal.mem_monomialIdealVarSupport_iff_X_mem_of_isPrime
       · subst hki; exact h0
       · have hlek := hle k; rw [Finsupp.single_eq_of_ne hki] at hlek; simpa using hlek
     exact mem_monomialIdealVarSupport_iff.mpr ⟨α, hα, hαi⟩
+
 /-- Every prime monomial ideal `P` equals `coordVarIdeal R (monomialIdealVarSupport P)`. -/
 theorem IsMonomialIdeal.eq_coordVarIdeal_monomialIdealVarSupport
     {P : Ideal (MvPolynomial σ R)} (hP : IsMonomialIdeal P) [hprime : P.IsPrime] :
@@ -591,6 +648,7 @@ theorem IsMonomialIdeal.eq_coordVarIdeal_monomialIdealVarSupport
       (by rw [← X, coordVarIdeal_def]; exact Ideal.subset_span ⟨i, hi_var, rfl⟩)
   · rw [coordVarIdeal_def, Ideal.span_le]; rintro _ ⟨i, hi, rfl⟩
     exact IsMonomialIdeal.mem_monomialIdealVarSupport_iff_X_mem_of_isPrime.mp hi
+
 /-- Deleting any variable set `S` from a squarefree monomial ideal preserves squarefreeness. -/
 theorem IsMonomialIdeal.isSquarefreeMonomialIdeal_monomialDeletion
     {I : Ideal (MvPolynomial σ R)} (hI : IsSquarefreeMonomialIdeal I) (S : Set σ) :
@@ -626,6 +684,7 @@ theorem IsMonomialIdeal.isSquarefreeMonomialIdeal_monomialDeletion
         exact Ideal.subset_span ⟨T, hTs, rfl⟩
       · rwa [support_finset_sum_single_one]
   exact heq ▸ isSquarefreeMonomialIdeal_span_image _
+
 /-- Deleting a single variable `i` from a squarefree monomial ideal preserves squarefreeness. -/
 theorem IsMonomialIdeal.isSquarefreeMonomialIdeal_monomialEraseVar
     {I : Ideal (MvPolynomial σ R)} (hI : IsSquarefreeMonomialIdeal I) (i : σ) :
@@ -748,6 +807,7 @@ theorem varDeletionWitnessIdeal_ne_varDeletionPureSqIdeal :
     rw [← h]; exact monomial_one_mem_varDeletionWitnessIdeal_iff.mpr (Or.inr ⟨by simp, by simp⟩)
   rw [monomial_one_mem_varDeletionPureSqIdeal_iff] at hmem
   simp at hmem
+
 /-- `varDeletionPureSqIdeal` is nonzero. -/
 theorem varDeletionPureSqIdeal_ne_bot : varDeletionPureSqIdeal ≠ ⊥ := fun h ↦ by
   have hmem : monomial (Finsupp.single (0 : Fin 2) 2) (1 : ℚ) ∈
@@ -755,6 +815,7 @@ theorem varDeletionPureSqIdeal_ne_bot : varDeletionPureSqIdeal ≠ ⊥ := fun h 
     h ▸ monomial_one_mem_varDeletionPureSqIdeal_iff.mpr (by simp)
   exact (isMonicMonomial_monomial_one (R := ℚ) (Finsupp.single (0 : Fin 2) 2)).ne_zero
     (Ideal.mem_bot.mp hmem)
+
 /-- `varDeletionWitnessIdeal` is a proper ideal of `MvPolynomial (Fin 2) ℚ`. -/
 theorem varDeletionWitnessIdeal_ne_top : varDeletionWitnessIdeal ≠ ⊤ := fun h ↦ by
   have hmem : monomial (0 : Fin 2 →₀ ℕ) (1 : ℚ) ∈ varDeletionWitnessIdeal :=

@@ -80,6 +80,7 @@ namespace HardySpace
 /-! ### Private Helpers -/
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 private lemma toC_mem_closedBall (t : UnitAddCircle) : toC t ∈ closedBall (0 : ℂ) 1 :=

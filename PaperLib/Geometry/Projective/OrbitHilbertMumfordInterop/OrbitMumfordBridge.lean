@@ -395,6 +395,7 @@ section DiagTorusAction
 open scoped TensorProduct
 
 private abbrev gmRing (K : Type u) [CommRing K] : Type u := MonoidAlgebra K (Multiplicative ℤ)
+
 private abbrev diagAffineRing (K : Type u) [CommRing K] (n : ℕ) : Type u :=
   MvPolynomial (Fin (n + 1)) K
 
@@ -475,14 +476,18 @@ instance instIsSeparatedDiagTorusAffineScheme (K : Type u) [CommRing K] (n : ℕ
 
 private def gmLeftIso (K : Type u) [Field K] :
     (gmScheme K).left ≅ Spec (CommRingCat.of.{u} (gmRing K)) := Iso.refl _
+
 private def diagLeftIso (K : Type u) [CommRing K] (n : ℕ) :
     (diagTorusAffineScheme K n).left ≅ Spec (CommRingCat.of.{u} (diagAffineRing K n)) := Iso.refl _
+
 private theorem gmLeftIso_hom_spec (K : Type u) [Field K] :
     (gmLeftIso K).hom ≫ Spec.map (CommRingCat.ofHom (algebraMap K (gmRing K))) =
       (gmScheme K).hom := Category.id_comp _
+
 private theorem diagLeftIso_hom_spec (K : Type u) [CommRing K] (n : ℕ) :
     (diagLeftIso K n).hom ≫ Spec.map (CommRingCat.ofHom (algebraMap K (diagAffineRing K n))) =
       (diagTorusAffineScheme K n).hom := Category.id_comp _
+
 private theorem one_gmScheme_left (K : Type u) [Field K] :
     η[gmScheme K].left =
       Spec.map (CommRingCat.ofHom (Bialgebra.counitAlgHom K (gmRing K)).toRingHom) ≫
@@ -514,6 +519,7 @@ private def specTensorPullbackIso (eX : X.left ≅ Spec (.of A)) (eY : Y.left �
     refine (Iso.inv_comp_eq _).mpr ?_
     rw [Category.comp_id, ← Category.id_comp (pullbackSpecIso K A B).hom]
     congr 1; apply Limits.pullback.hom_ext <;> simp
+
 @[reassoc] private theorem specTensorPullbackIso_inv_fst
     (eX : X.left ≅ Spec (.of A)) (eY : Y.left ≅ Spec (.of B))
     (hX : eX.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap K A)) = X.hom)
@@ -522,6 +528,7 @@ private def specTensorPullbackIso (eX : X.left ≅ Spec (.of A)) (eY : Y.left �
       Spec.map (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom) ≫ eX.inv := by
   dsimp [specTensorPullbackIso]; rw [Category.assoc, Limits.pullback.lift_fst,
     pullbackSpecIso_inv_fst_assoc]
+
 @[reassoc] private theorem specTensorPullbackIso_inv_snd
     (eX : X.left ≅ Spec (.of A)) (eY : Y.left ≅ Spec (.of B))
     (hX : eX.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap K A)) = X.hom)
@@ -531,6 +538,7 @@ private def specTensorPullbackIso (eX : X.left ≅ Spec (.of A)) (eY : Y.left �
         B →ₐ[K] A ⊗[K] B).toRingHom) ≫ eY.inv := by
   dsimp [specTensorPullbackIso]; rw [Category.assoc, Limits.pullback.lift_snd,
     pullbackSpecIso_inv_snd_assoc]
+
 private theorem specTensorPullbackIso_hom_spec
     {eX : X.left ≅ Spec (.of A)} {eY : Y.left ≅ Spec (.of B)}
     (hX : eX.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap K A)) = X.hom)
@@ -540,6 +548,7 @@ private theorem specTensorPullbackIso_hom_spec
   apply (cancel_epi (specTensorPullbackIso eX eY hX hY).inv).mp
   rw [Iso.inv_hom_id_assoc, Over.tensorObj_hom, ← Category.assoc, specTensorPullbackIso_inv_fst,
     Category.assoc, ← hX, Iso.inv_hom_id_assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
+
 private theorem specTensorPullback_lift_eq
     (eX : X.left ≅ Spec (.of A)) (eY : Y.left ≅ Spec (.of B))
     (hX : eX.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap K A)) = X.hom)
@@ -562,6 +571,7 @@ end SpecTensor
 private def gmPairPullbackIso (K : Type u) [Field K] :
     (gmScheme K ⊗ gmScheme K).left ≅ Spec (.of (gmRing K ⊗[K] gmRing K)) :=
   specTensorPullbackIso (gmLeftIso K) (gmLeftIso K) (gmLeftIso_hom_spec K) (gmLeftIso_hom_spec K)
+
 private theorem mul_gmScheme_left (K : Type u) [Field K] :
     μ[gmScheme K].left = (gmPairPullbackIso K).hom ≫
       Spec.map (CommRingCat.ofHom (Bialgebra.comulAlgHom K (gmRing K)).toRingHom) ≫
@@ -574,19 +584,23 @@ private theorem mul_gmScheme_left (K : Type u) [Field K] :
       (Limits.pullback.snd (gmScheme K).hom (gmScheme K).hom ≫ 𝟙 _)
       (by simpa using Limits.pullback.condition) = 𝟙 _ := by apply Limits.pullback.hom_ext <;> simp
   erw [hlift, Category.id_comp, Category.comp_id]; rfl
+
 private def gmDiagPullbackIso (K : Type u) [Field K] (n : ℕ) :
     (gmScheme K ⊗ diagTorusAffineScheme K n).left ≅
       Spec (.of (gmRing K ⊗[K] diagAffineRing K n)) :=
   specTensorPullbackIso (gmLeftIso K) (diagLeftIso K n)
     (gmLeftIso_hom_spec K) (diagLeftIso_hom_spec K n)
+
 private def diagTorusCoact (K : Type u) [CommRing K] {n : ℕ} (w : Fin (n + 1) → ℤ) :
     diagAffineRing K n →ₐ[K] gmRing K ⊗[K] diagAffineRing K n :=
   MvPolynomial.aeval fun i ↦
     (MonoidAlgebra.single (Multiplicative.ofAdd (w i)) (1 : K)) ⊗ₜ[K] MvPolynomial.X i
+
 @[simp] private theorem diagTorusCoact_X (K : Type u) [CommRing K] {n : ℕ} (w : Fin (n + 1) → ℤ)
     (i : Fin (n + 1)) : diagTorusCoact K w (MvPolynomial.X i) =
       (MonoidAlgebra.single (Multiplicative.ofAdd (w i)) (1 : K)) ⊗ₜ[K] MvPolynomial.X i :=
   MvPolynomial.aeval_X _ i
+
 private def diagTorusSmul (K : Type u) [Field K] {n : ℕ} (w : Fin (n + 1) → ℤ) :
     gmScheme K ⊗ diagTorusAffineScheme K n ⟶ diagTorusAffineScheme K n :=
   Over.homMk ((gmDiagPullbackIso K n).hom ≫
@@ -596,9 +610,11 @@ private def diagTorusSmul (K : Type u) [Field K] {n : ℕ} (w : Fin (n + 1) → 
       show (diagTorusCoact K w).toRingHom.comp (algebraMap K (diagAffineRing K n)) =
         algebraMap K (gmRing K ⊗[K] diagAffineRing K n) by ext r; simp]
     exact specTensorPullbackIso_hom_spec (gmLeftIso_hom_spec K) (diagLeftIso_hom_spec K n))
+
 private theorem diagTorusSmul_left (K : Type u) [Field K] {n : ℕ} (w : Fin (n + 1) → ℤ) :
     (diagTorusSmul K w).left = (gmDiagPullbackIso K n).hom ≫
       Spec.map (CommRingCat.ofHom (diagTorusCoact K w).toRingHom) ≫ (diagLeftIso K n).inv := rfl
+
 private theorem gmDiagPullback_comp_smul {K : Type u} [Field K] {n : ℕ} (w : Fin (n + 1) → ℤ)
     {D : Type u} [CommRing D] [Algebra K D] (φ : gmRing K ⊗[K] diagAffineRing K n →ₐ[K] D) :
     (Spec.map (CommRingCat.ofHom φ.toRingHom) ≫ (gmDiagPullbackIso K n).inv) ≫
@@ -607,24 +623,30 @@ private theorem gmDiagPullback_comp_smul {K : Type u} [Field K] {n : ℕ} (w : F
         (diagLeftIso K n).inv := by
   rw [diagTorusSmul_left, Category.assoc, Iso.inv_hom_id_assoc,
     ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]; rfl
+
 @[reassoc] private theorem over_leftUnitor_inv_fst {S : Scheme.{u}} (Y : Over S) :
     (λ_ Y).inv.left ≫ Limits.pullback.fst (𝟙_ (Over S)).hom Y.hom = Y.hom :=
   Over.leftUnitor_inv_left_fst Y
+
 private theorem over_leftUnitor_inv_snd {S : Scheme.{u}} (Y : Over S) :
     (λ_ Y).inv.left ≫ Limits.pullback.snd (𝟙_ (Over S)).hom Y.hom = 𝟙 Y.left :=
   Over.leftUnitor_inv_left_snd Y
+
 private theorem over_assoc_fst {S : Scheme.{u}} (R T U : Over S) :
     (α_ R T U).hom.left ≫ Limits.pullback.fst R.hom (T ⊗ U).hom =
       Limits.pullback.fst (R ⊗ T).hom U.hom ≫ Limits.pullback.fst R.hom T.hom :=
   Over.associator_hom_left_fst R T U
+
 private theorem over_assoc_snd_fst {S : Scheme.{u}} (R T U : Over S) :
     (α_ R T U).hom.left ≫ Limits.pullback.snd R.hom (T ⊗ U).hom ≫ Limits.pullback.fst T.hom U.hom =
       Limits.pullback.fst (R ⊗ T).hom U.hom ≫ Limits.pullback.snd R.hom T.hom :=
   Over.associator_hom_left_snd_fst R T U
+
 private theorem over_assoc_snd_snd {S : Scheme.{u}} (R T U : Over S) :
     (α_ R T U).hom.left ≫ Limits.pullback.snd R.hom (T ⊗ U).hom ≫ Limits.pullback.snd T.hom U.hom =
       Limits.pullback.snd (R ⊗ T).hom U.hom :=
   Over.associator_hom_left_snd_snd R T U
+
 private theorem diagTorusSmul_one_smul (K : Type u) [Field K] {n : ℕ} (w : Fin (n + 1) → ℤ) :
     η[gmScheme K] ▷ diagTorusAffineScheme K n ≫ diagTorusSmul K w =
       (λ_ (diagTorusAffineScheme K n)).hom := by
@@ -657,6 +679,7 @@ private theorem diagTorusSmul_one_smul (K : Type u) [Field K] {n : ℕ} (w : Fin
         Algebra.TensorProduct.lift_tmul, Bialgebra.counitAlgHom_apply, MonoidAlgebra.counit_single,
         Bialgebra.counit_one, AlgHom.id_apply, map_one, _root_.one_mul, RingHom.id_apply]
   rw [hid, CommRingCat.ofHom_id, Spec.map_id, Category.id_comp, Iso.hom_inv_id]
+
 private theorem diagTorusSmul_mul_smul (K : Type u) [Field K] {n : ℕ} (w : Fin (n + 1) → ℤ) :
     μ[gmScheme K] ▷ diagTorusAffineScheme K n ≫ diagTorusSmul K w =
       (α_ (gmScheme K) (gmScheme K) (diagTorusAffineScheme K n)).hom ≫
@@ -772,6 +795,7 @@ def affineRaySection (K : Type u) [CommRing K] {n : ℕ} (v : Fin (n + 1) → K)
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp,
       show (MvPolynomial.eval v).comp (algebraMap K (diagAffineRing K n)) = RingHom.id K by
         ext r; simp, CommRingCat.ofHom_id, Spec.map_id])
+
 private theorem affineRaySection_left (K : Type u) [CommRing K] {n : ℕ} (v : Fin (n + 1) → K) :
     (affineRaySection K v).left =
       Spec.map (CommRingCat.ofHom (MvPolynomial.eval v)) ≫ (diagLeftIso K n).inv :=
@@ -782,6 +806,7 @@ private theorem affineRaySection_left (K : Type u) [CommRing K] {n : ℕ} (v : F
 def affineZeroSection (K : Type u) [CommRing K] (n : ℕ) :
     𝟙_ (Over (Spec (.of K))) ⟶ diagTorusAffineScheme K n :=
   affineRaySection K (0 : Fin (n + 1) → K)
+
 private theorem isClosedImmersion_affineRaySection (K : Type u) [CommRing K] {n : ℕ}
     (v : Fin (n + 1) → K) : IsClosedImmersion (affineRaySection K v).left :=
   IsClosedImmersion.spec_of_surjective _ fun a ↦ ⟨MvPolynomial.C a, MvPolynomial.eval_C a⟩
@@ -816,10 +841,12 @@ theorem diagTorusAffineSupport_nonempty {n : ℕ} {K : Type*} [Zero K] (v : Fin 
 private def diagTorusOrbitAlgHom (K : Type u) [CommRing K] {n : ℕ} (w : Fin (n + 1) → ℤ)
     (v : Fin (n + 1) → K) : diagAffineRing K n →ₐ[K] gmRing K :=
   MvPolynomial.aeval fun i ↦ MonoidAlgebra.single (Multiplicative.ofAdd (w i)) (v i)
+
 @[simp] private theorem diagTorusOrbitAlgHom_X (K : Type u) [CommRing K] {n : ℕ}
     (w : Fin (n + 1) → ℤ) (v : Fin (n + 1) → K) (i : Fin (n + 1)) :
     diagTorusOrbitAlgHom K w v (MvPolynomial.X i) =
       MonoidAlgebra.single (Multiplicative.ofAdd (w i)) (v i) := MvPolynomial.aeval_X _ i
+
 private theorem monoidAlgebra_single_pow {K : Type u} [CommRing K] (m : ℤ) (a : K) (k : ℕ) :
     (MonoidAlgebra.single (Multiplicative.ofAdd m) a) ^ k =
       MonoidAlgebra.single (Multiplicative.ofAdd ((k : ℤ) * m)) (a ^ k) := by
@@ -870,6 +897,7 @@ private theorem orbitMap_diagTorus_left (K : Type u) [Field K] {n : ℕ} (w : Fi
           MonoidAlgebra.one_def, MonoidAlgebra.smul_single, smul_eq_mul, _root_.mul_one,
           MonoidAlgebra.single_mul_single, _root_.mul_one, _root_.one_mul] :
         χ.comp (diagTorusCoact K w) = diagTorusOrbitAlgHom K w v)]; rfl
+
 private theorem smul_affineRaySection (K : Type u) [Field K] {n : ℕ} (w : Fin (n + 1) → ℤ)
     (v : Fin (n + 1) → K) (g : 𝟙_ (Over (Spec (.of K))) ⟶ gmScheme K) :
     let _ := diagTorusModObj K w
@@ -916,6 +944,7 @@ private theorem smul_affineRaySection (K : Type u) [Field K] {n : ℕ} (w : Fin 
   · intro i; rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AlgHom.comp_apply, diagTorusCoact_X,
       MvPolynomial.eval_X]; dsimp only [χ]; rw [Algebra.TensorProduct.lift_tmul, hu_pow,
       MvPolynomial.aeval_X]
+
 private theorem coeff_one_diagTorusOrbitAlgHom_eq_eval {K : Type u} [CommRing K] {n : ℕ}
     (w : Fin (n + 1) → ℤ) (v : Fin (n + 1) → K) {r : ℤ} (hr : r ≠ 0)
     (hsign : ∀ i ∈ diagTorusAffineSupport v, 0 ≤ w i * r) (f : diagAffineRing K n) :
@@ -971,12 +1000,14 @@ private theorem coeff_one_diagTorusOrbitAlgHom_eq_eval {K : Type u} [CommRing K]
         rw [hm2, mul_zero, ite_eq_right_iff]; intro h
         exact (hsum_ne (congrArg Multiplicative.toAdd h)).elim
   | add f₁ f₂ h₁ h₂ => simp [map_add, h₁, h₂]
+
 private theorem eval_eq_zero_of_mem_comap_closedPoint {K : Type u} [Field K] {n : ℕ}
     {v : Fin (n + 1) → K} {f : diagAffineRing K n}
     (hf : f ∈ (PrimeSpectrum.comap (MvPolynomial.eval v) (IsLocalRing.closedPoint K)).asIdeal) :
     MvPolynomial.eval v f = 0 := by
   change f ∈ Ideal.comap (MvPolynomial.eval v) (IsLocalRing.maximalIdeal K) at hf
   rwa [Ideal.mem_comap, IsLocalRing.maximalIdeal_eq_bot, Ideal.mem_bot] at hf
+
 private theorem raySection_mem_orbitClosure_of_sign {K : Type u} [Field K]
     {n : ℕ} (w : Fin (n + 1) → ℤ) (v : Fin (n + 1) → K) {r : ℤ} (hr : r ≠ 0)
     (hsign : ∀ i ∈ diagTorusAffineSupport v, 0 ≤ w i * r) :
@@ -993,6 +1024,7 @@ private theorem raySection_mem_orbitClosure_of_sign {K : Type u} [Field K]
   rw [Ideal.mem_comap, IsLocalRing.maximalIdeal_eq_bot, Ideal.mem_bot,
     ← coeff_one_diagTorusOrbitAlgHom_eq_eval w v hr hsign f,
     show diagTorusOrbitAlgHom K w v f = 0 from hf, MonoidAlgebra.coeff_zero]; rfl
+
 private theorem raySection_notMem_orbit_of_ne {K : Type u} [Field K] [IsAlgClosed K] {n : ℕ}
     (w : Fin (n + 1) → ℤ) (v v' : Fin (n + 1) → K)
     (hne : ∀ u : Kˣ, ∃ i, (u : K) ^ w i * v i ≠ v' i) :

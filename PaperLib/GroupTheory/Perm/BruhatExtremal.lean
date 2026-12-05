@@ -593,6 +593,7 @@ def rightDescentSet (w : Perm (Fin n)) : Set (Fin (n - 1)) :=
 
 theorem leftDescentSet_def (w : Perm (Fin n)) :
     leftDescentSet w = {i | (permCoxeterSystem n).IsLeftDescent w i} := rfl
+
 theorem rightDescentSet_def (w : Perm (Fin n)) :
     rightDescentSet w = {i | (permCoxeterSystem n).IsRightDescent w i} := rfl
 
@@ -612,6 +613,7 @@ theorem rightDescentSet_def (w : Perm (Fin n)) :
 
 @[simp] theorem leftDescentSet_inv (w : Perm (Fin n)) :
     leftDescentSet w⁻¹ = rightDescentSet w := by ext i; simp
+
 @[simp] theorem rightDescentSet_inv (w : Perm (Fin n)) :
     rightDescentSet w⁻¹ = leftDescentSet w := by ext i; simp
 

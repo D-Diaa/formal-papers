@@ -141,13 +141,18 @@ variable {G : Type*}
 
 /-- Embed an element of `G` into `Descendant G`. -/
 @[expose] def ofVal (x : G) : Descendant G := ⟨x⟩
+
 lemma ofVal_def (x : G) : (ofVal x : Descendant G) = ⟨x⟩ := rfl
+
 @[simp, grind =] lemma val_ofVal (x : G) : (ofVal x : Descendant G).val = x := rfl
+
 @[simp, grind =] lemma ofVal_val (x : Descendant G) : ofVal x.val = x := rfl
 
 /-- Underlying equivalence `Descendant G ≃ G`. -/
 @[expose] def equiv : Descendant G ≃ G := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma equiv_apply (x : Descendant G) : equiv x = x.val := rfl
+
 @[simp, grind =] lemma equiv_symm_apply (x : G) : (equiv (G := G)).symm x = ofVal x := rfl
 
 /-- Decidable equality transferred from `G` to `Descendant G`. -/
@@ -176,12 +181,17 @@ instance instGroup : Group (Descendant G) where
   inv_mul_cancel a := Descendant.ext (descendantInv_descendantMul a.val)
 
 @[simp, grind =] lemma val_one : (1 : Descendant G).val = 1 := rfl
+
 @[simp, grind =] lemma val_mul (a b : Descendant G) :
     (a * b).val = descendantMul a.val b.val := rfl
+
 @[simp, grind =] lemma val_inv (a : Descendant G) : a⁻¹.val = descendantInv a.val := rfl
+
 @[simp, grind =] lemma ofVal_one : (ofVal (1 : G) : Descendant G) = 1 := rfl
+
 @[simp, grind =] lemma ofVal_mul (a b : G) :
     (ofVal (descendantMul a b) : Descendant G) = ofVal a * ofVal b := rfl
+
 @[simp, grind =] lemma ofVal_inv (a : G) :
     (ofVal (descendantInv a) : Descendant G) = (ofVal a)⁻¹ := rfl
 
@@ -196,6 +206,7 @@ variable {G : Type*} [CommGroupClass G]
   map_mul' _ _ := by simp
 
 @[simp, grind =] lemma mulEquivOfComm_apply (x : Descendant G) : mulEquivOfComm x = x.val := rfl
+
 @[simp, grind =] lemma mulEquivOfComm_symm_apply (x : G) :
     (mulEquivOfComm (G := G)).symm x = ofVal x := rfl
 
@@ -238,6 +249,7 @@ variable {G₁ G₂ : Type*} [GroupClass G₁] [GroupClass G₂]
 
 @[simp, grind =] lemma toDescendantMulEquiv_apply (e : Equiv G₁ G₂) (x : Descendant G₁) :
     (e.toDescendantMulEquiv x).val = e x.val := rfl
+
 @[simp, grind =] lemma toDescendantMulEquiv_symm_apply (e : Equiv G₁ G₂) (y : Descendant G₂) :
     (e.toDescendantMulEquiv.symm y).val = e.symm y.val := rfl
 end Equiv
@@ -300,6 +312,7 @@ variable {I E E' H : Type*} [SkewLeftBrace I] [SkewLeftBrace E] [SkewLeftBrace E
 
 @[simp, grind =] lemma inlBraceHom_apply (S : Extension I E H) (a : I) :
     S.inlBraceHom a = S.inl a := rfl
+
 @[simp, grind =] lemma rightBraceHom_apply (S : Extension I E H) (x : E) :
     S.rightBraceHom x = S.rightHom x := rfl
 
@@ -329,6 +342,7 @@ instance instMulEquivClass : MulEquivClass (Equiv S S') E E' where
   map_mul e := e.map_mul'
 
 @[simp, grind =] lemma map_inl (e : Equiv S S') (a : I) : e (S.inl a) = S'.inl a := e.inl_comm' a
+
 @[simp, grind =] lemma rightHom_map (e : Equiv S S') (x : E) :
     S'.rightHom (e x) = S.rightHom x := e.rightHom_comm' x
 
@@ -372,6 +386,7 @@ variable {G : Type*}
 @[expose] def toMul (x : Brace G) : G := Additive.toMul x.toAdditive
 
 @[simp, grind =] lemma toMul_ofMul (x : G) : (ofMul x : Brace G).toMul = x := rfl
+
 @[simp, grind =] lemma ofMul_toMul (x : Brace G) : ofMul x.toMul = x := by cases x; rfl
 
 end Carrier
@@ -411,15 +426,23 @@ instance instAddGroup : AddGroup (Brace G) where
   map_add' _ _ := rfl
 
 @[simp, grind =] lemma addEquiv_apply (x : Brace G) : addEquiv x = x.toAdditive := rfl
+
 @[simp, grind =] lemma addEquiv_symm_apply (x : Additive G) :
     (addEquiv (G := G)).symm x = ⟨x⟩ := rfl
+
 @[simp, grind =] lemma toMul_zero : (0 : Brace G).toMul = 1 := rfl
+
 @[simp, grind =] lemma toMul_add (a b : Brace G) : (a + b).toMul = a.toMul * b.toMul := rfl
+
 @[simp, grind =] lemma toMul_neg (a : Brace G) : (-a).toMul = a.toMul⁻¹ := rfl
+
 @[simp, grind =] lemma toMul_sub (a b : Brace G) : (a - b).toMul = a.toMul * b.toMul⁻¹ := rfl
+
 @[simp, grind =] lemma ofMul_one : (ofMul (1 : G) : Brace G) = 0 := rfl
+
 @[simp, grind =] lemma ofMul_mul (a b : G) :
     (ofMul (a * b) : Brace G) = ofMul a + ofMul b := rfl
+
 @[simp, grind =] lemma ofMul_inv (a : G) : (ofMul a⁻¹ : Brace G) = -(ofMul a) := rfl
 
 end Group
@@ -444,8 +467,10 @@ instance instSkewLeftBrace : SkewLeftBrace (Brace G) where
     descendantMul_mul a.toMul b.toMul c.toMul
 
 @[simp, grind =] lemma toMul_one : (1 : Brace G).toMul = 1 := rfl
+
 @[simp, grind =] lemma toMul_mul (a b : Brace G) :
     (a * b).toMul = descendantMul a.toMul b.toMul := rfl
+
 @[simp, grind =] lemma toMul_inv (a : Brace G) : a⁻¹.toMul = descendantInv a.toMul := rfl
 
 @[simp, grind =] lemma ofMul_descendantMul (a b : G) :

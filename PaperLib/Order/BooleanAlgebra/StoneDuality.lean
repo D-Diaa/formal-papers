@@ -249,6 +249,7 @@ lemma mem_of_le {U : StoneSpectrum B} {a b : B} (hab : a ≤ b) (ha : a ∈ U) :
   U.toPFilter.mem_of_le hab ha
 
 @[simp] lemma bot_notMem (U : StoneSpectrum B) : (⊥ : B) ∉ U := U.toPFilter.bot_notMem
+
 @[simp] lemma top_mem (U : StoneSpectrum B) : (⊤ : B) ∈ U := U.toPFilter.top_mem
 
 @[simp, grind =] lemma inf_mem_iff {U : StoneSpectrum B} {a b : B} : a ⊓ b ∈ U ↔ a ∈ U ∧ b ∈ U :=
@@ -287,8 +288,10 @@ lemma basicSet_def (a : B) : basicSet a = {U : StoneSpectrum B | a ∈ U} := rfl
 
 @[simp, grind =]
 lemma mem_basicSet {a : B} {U : StoneSpectrum B} : U ∈ basicSet a ↔ a ∈ U := Iff.rfl
+
 /-- The basic Stone set of `⊥` is empty. -/
 @[simp, grind =] theorem basicSet_bot : basicSet (⊥ : B) = ∅ := by ext U; simp
+
 /-- The basic Stone set of `⊤` is the whole spectrum. -/
 @[simp, grind =] theorem basicSet_top : basicSet (⊤ : B) = Set.univ := by ext U; simp
 

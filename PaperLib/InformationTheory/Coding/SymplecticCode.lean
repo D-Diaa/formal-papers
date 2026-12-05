@@ -814,6 +814,7 @@ open PaperLib.Submodule
 section ConcreteWitnesses
 
 private local instance instFactPrimeTwoWitness : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 private local instance instFactPrimeThreeWitness : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Positive witness: `span (ZMod 2) {![1, 1] ⊕ᵥ ![0, 0]}` (`u = (1, 1), v = (0, 0)` on `Fin 2`)

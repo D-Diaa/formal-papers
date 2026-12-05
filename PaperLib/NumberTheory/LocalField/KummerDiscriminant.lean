@@ -1230,6 +1230,7 @@ end HeckeKummer
 section ConcreteWitnesses
 
 local instance instFactPrimeTwoKummer : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeKummer : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 private theorem isPrimitiveRoot_neg_one_of_two_ne_zero {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) :

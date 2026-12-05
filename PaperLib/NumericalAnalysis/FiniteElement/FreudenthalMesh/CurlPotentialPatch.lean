@@ -649,27 +649,35 @@ private lemma value_cubeConstW1p_add (a b : ℝ) :
 
 private def cubeRotVec : SobolevH1Vec (unitCubeOpens 3) :=
   WithLp.toLp 2 ![-coordW1p isBounded_unitCubeOpens3 1, coordW1p isBounded_unitCubeOpens3 0, 0]
+
 private theorem cubeRotVec_zero :
     cubeRotVec 0 = -coordW1p isBounded_unitCubeOpens3 1 := rfl
+
 private theorem cubeRotVec_one :
     cubeRotVec 1 = coordW1p isBounded_unitCubeOpens3 0 := rfl
+
 private theorem cubeRotVec_two : cubeRotVec 2 = 0 := rfl
+
 private def cubeRotCurl : SobolevH1Vec (unitCubeOpens 3) :=
   constW1pVec (volume_unitCubeOpens_lt_top 3) (EuclideanSpace.single (2 : Fin 3) (2 : ℝ))
+
 private lemma pd_cube3_eq {i j : Fin 3} (hij : i ≠ j) :
     w1pPartialDerivL (Ω := unitCubeOpens 3) i (coordW1p isBounded_unitCubeOpens3 j) = 0 := by
   simp only [w1pPartialDerivL_coordW1p isBounded_unitCubeOpens3 i j, hij, ↓reduceIte]
   exact value_cubeConstW1p_zero
+
 private lemma pd_cube3_self (i : Fin 3) :
     w1pPartialDerivL (Ω := unitCubeOpens 3) i (coordW1p isBounded_unitCubeOpens3 i) =
       W1p.value (constW1p (volume_unitCubeOpens_lt_top 3) 1) := by
   simp only [w1pPartialDerivL_coordW1p isBounded_unitCubeOpens3 i i, ↓reduceIte]
+
 private theorem sobolevCurlL_cubeRotVec_zero :
     sobolevCurlL cubeRotVec 0 = sobolevH1VecValueL cubeRotCurl 0 := by
   have hs0 : (EuclideanSpace.single (2 : Fin 3) (2 : ℝ)) 0 = 0 := by simp
   rw [sobolevCurlL_apply_zero, cubeRotVec_two, cubeRotVec_one,
     (w1pPartialDerivL (Ω := unitCubeOpens 3) 1).map_zero, pd_cube3_eq (by decide), sub_self,
     sobolevH1VecValueL_apply, cubeRotCurl, constW1pVec_apply, hs0, value_cubeConstW1p_zero]
+
 private theorem sobolevCurlL_cubeRotVec_one :
     sobolevCurlL cubeRotVec 1 = sobolevH1VecValueL cubeRotCurl 1 := by
   have hs1 : (EuclideanSpace.single (2 : Fin 3) (2 : ℝ)) 1 = 0 := by simp
@@ -677,6 +685,7 @@ private theorem sobolevCurlL_cubeRotVec_one :
     (w1pPartialDerivL (Ω := unitCubeOpens 3) 2).map_neg, pd_cube3_eq (by decide),
     (w1pPartialDerivL (Ω := unitCubeOpens 3) 0).map_zero, neg_zero, sub_self,
     sobolevH1VecValueL_apply, cubeRotCurl, constW1pVec_apply, hs1, value_cubeConstW1p_zero]
+
 private theorem sobolevCurlL_cubeRotVec_two :
     sobolevCurlL cubeRotVec 2 = sobolevH1VecValueL cubeRotCurl 2 := by
   have hs2 : (EuclideanSpace.single (2 : Fin 3) (2 : ℝ)) 2 = 2 := by simp
@@ -684,6 +693,7 @@ private theorem sobolevCurlL_cubeRotVec_two :
     (w1pPartialDerivL (Ω := unitCubeOpens 3) 1).map_neg, sub_neg_eq_add,
     pd_cube3_self 0, pd_cube3_self 1, value_cubeConstW1p_add 1 1, one_add_one_eq_two,
     sobolevH1VecValueL_apply, cubeRotCurl, constW1pVec_apply, hs2]
+
 private theorem sobolevCurlL_cubeRotVec :
     sobolevCurlL cubeRotVec = sobolevH1VecValueL cubeRotCurl :=
   piLp3_ext sobolevCurlL_cubeRotVec_zero sobolevCurlL_cubeRotVec_one sobolevCurlL_cubeRotVec_two

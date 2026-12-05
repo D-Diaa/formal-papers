@@ -82,9 +82,12 @@ noncomputable def stabilizingPoly (ω : List R) : R[X] :=
 /-- Definitional expansion of `Polynomial.stabilizingPoly`. -/
 theorem stabilizingPoly_def (ω : List R) :
     stabilizingPoly ω = (ω.map fun w ↦ (1 : R[X]) - C w * X).prod := by rfl
+
 @[simp, grind =] theorem stabilizingPoly_nil : stabilizingPoly ([] : List R) = 1 := by rfl
+
 @[simp, grind =] theorem stabilizingPoly_cons (w : R) (ω : List R) :
     stabilizingPoly (w :: ω) = (1 - C w * X) * stabilizingPoly ω := by rfl
+
 @[simp, grind =] theorem stabilizingPoly_append (ω₁ ω₂ : List R) :
     stabilizingPoly (ω₁ ++ ω₂) = stabilizingPoly ω₁ * stabilizingPoly ω₂ := by
   simp [stabilizingPoly]
@@ -150,13 +153,17 @@ variable {I R : Type*}
 /-- The leading `I × Fin k` column block of `M : Matrix I (Fin (k + 1)) R`. -/
 def firstCols {k : ℕ} (M : Matrix I (Fin (k + 1)) R) : Matrix I (Fin k) R :=
   Matrix.of fun i j ↦ M i j.castSucc
+
 /-- Definitional expansion of `Matrix.firstCols`. -/
 theorem firstCols_def {k : ℕ} (M : Matrix I (Fin (k + 1)) R) :
     M.firstCols = Matrix.of fun i j ↦ M i j.castSucc := by rfl
+
 @[simp, grind =] theorem firstCols_apply {k : ℕ} (M : Matrix I (Fin (k + 1)) R)
     (i : I) (j : Fin k) : M.firstCols i j = M i j.castSucc := by rfl
+
 @[simp, grind =] theorem firstCols_zero [Zero R] {k : ℕ} :
     (0 : Matrix I (Fin (k + 1)) R).firstCols = 0 := by rfl
+
 /-- Left matrix multiplication commutes with `Matrix.firstCols`. -/
 theorem mul_firstCols {J : Type*} [Fintype J] [NonUnitalNonAssocSemiring R] {k : ℕ}
     (A : Matrix I J R) (M : Matrix J (Fin (k + 1)) R) :
@@ -165,11 +172,14 @@ theorem mul_firstCols {J : Type*} [Fintype J] [NonUnitalNonAssocSemiring R] {k :
 /-- The leading `Fin k × Fin k` square block of `H : Matrix (Fin (k + 1)) (Fin k) R`. -/
 def topSquare {k : ℕ} (H : Matrix (Fin (k + 1)) (Fin k) R) : Matrix (Fin k) (Fin k) R :=
   Matrix.of fun i j ↦ H i.castSucc j
+
 /-- Definitional expansion of `Matrix.topSquare`. -/
 theorem topSquare_def {k : ℕ} (H : Matrix (Fin (k + 1)) (Fin k) R) :
     H.topSquare = Matrix.of fun i j ↦ H i.castSucc j := by rfl
+
 @[simp, grind =] theorem topSquare_apply {k : ℕ} (H : Matrix (Fin (k + 1)) (Fin k) R)
     (i j : Fin k) : H.topSquare i j = H i.castSucc j := by rfl
+
 @[simp, grind =] theorem topSquare_zero [Zero R] {k : ℕ} :
     (0 : Matrix (Fin (k + 1)) (Fin k) R).topSquare = 0 := by rfl
 end RectBlocks
@@ -185,9 +195,11 @@ def IsRectUpperHessenberg {k : ℕ} (H : Matrix (Fin (k + 1)) (Fin k) R) : Prop 
 theorem isRectUpperHessenberg_def {k : ℕ} (H : Matrix (Fin (k + 1)) (Fin k) R) :
     H.IsRectUpperHessenberg ↔
       ∀ i : Fin (k + 1), ∀ j : Fin k, (j : ℕ) + 1 < (i : ℕ) → H i j = 0 := by rfl
+
 @[simp, grind =] theorem isRectUpperHessenberg_iff {k : ℕ} {H : Matrix (Fin (k + 1)) (Fin k) R} :
     H.IsRectUpperHessenberg ↔
       ∀ i : Fin (k + 1), ∀ j : Fin k, (j : ℕ) + 1 < (i : ℕ) → H i j = 0 := by rfl
+
 theorem isRectUpperHessenberg_zero {k : ℕ} :
     (0 : Matrix (Fin (k + 1)) (Fin k) R).IsRectUpperHessenberg := fun _ _ _ ↦ rfl
 
@@ -218,10 +230,12 @@ theorem isRectTridiagonal_def {k : ℕ} (T : Matrix (Fin (k + 1)) (Fin k) R) :
     T.IsRectTridiagonal ↔
       ∀ i : Fin (k + 1), ∀ j : Fin k,
         (j : ℕ) + 1 < (i : ℕ) ∨ (i : ℕ) + 1 < (j : ℕ) → T i j = 0 := by rfl
+
 @[simp, grind =] theorem isRectTridiagonal_iff {k : ℕ} {T : Matrix (Fin (k + 1)) (Fin k) R} :
     T.IsRectTridiagonal ↔
       ∀ i : Fin (k + 1), ∀ j : Fin k,
         (j : ℕ) + 1 < (i : ℕ) ∨ (i : ℕ) + 1 < (j : ℕ) → T i j = 0 := by rfl
+
 theorem isRectTridiagonal_zero {k : ℕ} :
     (0 : Matrix (Fin (k + 1)) (Fin k) R).IsRectTridiagonal := fun _ _ _ ↦ rfl
 
@@ -261,10 +275,13 @@ theorem rectTridiagonal_def {k : ℕ} (α β γ : Fin k → R) :
       else if (i : ℕ) = (j : ℕ) + 1 then β j
       else if h : (i : ℕ) + 1 = (j : ℕ) then γ ⟨(i : ℕ), by omega⟩
       else 0 := by rfl
+
 @[simp, grind =] theorem rectTridiagonal_apply_castSucc {k : ℕ} (α β γ : Fin k → R) (j : Fin k) :
     rectTridiagonal α β γ j.castSucc j = α j := by simp [rectTridiagonal]
+
 @[simp, grind =] theorem rectTridiagonal_apply_succ {k : ℕ} (α β γ : Fin k → R) (j : Fin k) :
     rectTridiagonal α β γ j.succ j = β j := by simp [rectTridiagonal]
+
 @[simp, grind =] theorem rectTridiagonal_apply_superdiag {k : ℕ} (α β γ : Fin k → R) {i j : Fin k}
     (hij : (i : ℕ) + 1 = (j : ℕ)) : rectTridiagonal α β γ i.castSucc j = γ i := by
   have h1 : (i : ℕ) ≠ (j : ℕ) := by omega
@@ -284,10 +301,12 @@ theorem rectTridiagonal_apply_of_off_tridiag {k : ℕ} (α β γ : Fin k → R) 
 theorem isRectTridiagonal_rectTridiagonal {k : ℕ} (α β γ : Fin k → R) :
     (rectTridiagonal α β γ).IsRectTridiagonal :=
   fun _ _ hij ↦ rectTridiagonal_apply_of_off_tridiag α β γ hij
+
 /-- Every `Matrix.rectTridiagonal` matrix satisfies `Matrix.IsRectUpperHessenberg`. -/
 theorem isRectUpperHessenberg_rectTridiagonal {k : ℕ} (α β γ : Fin k → R) :
     (rectTridiagonal α β γ).IsRectUpperHessenberg :=
   (isRectTridiagonal_rectTridiagonal α β γ).isRectUpperHessenberg
+
 /-- The leading square block of `Matrix.rectTridiagonal` satisfies `Matrix.IsTridiagonal`. -/
 theorem isTridiagonal_topSquare_rectTridiagonal {k : ℕ} (α β γ : Fin k → R) :
     (rectTridiagonal α β γ).topSquare.IsTridiagonal :=
@@ -304,8 +323,10 @@ variable [DecidableEq J]
 
 /-- Two matrices `V, W : Matrix I J R` form a *biorthogonal pair* if `Wᴴ * V = 1`. -/
 def IsBiorthogonalPair (V W : Matrix I J R) : Prop := Wᴴ * V = 1
+
 /-- Definitional expansion of `Matrix.IsBiorthogonalPair`. -/
 theorem isBiorthogonalPair_def (V W : Matrix I J R) : IsBiorthogonalPair V W ↔ Wᴴ * V = 1 := by rfl
+
 @[simp, grind =] theorem isBiorthogonalPair_iff {V W : Matrix I J R} :
     IsBiorthogonalPair V W ↔ Wᴴ * V = 1 := by rfl
 
@@ -345,11 +366,13 @@ rectangular tridiagonal `T`. -/
 def IsBiLanczosDecomp (A : Matrix I I R) {k : ℕ} (V W : Matrix I (Fin (k + 1)) R)
     (T : Matrix (Fin (k + 1)) (Fin k) R) : Prop :=
   IsBiorthogonalPair V W ∧ T.IsRectTridiagonal ∧ A * V.firstCols = V * T
+
 /-- Definitional expansion of `Matrix.IsBiLanczosDecomp`. -/
 theorem isBiLanczosDecomp_def (A : Matrix I I R) {k : ℕ} (V W : Matrix I (Fin (k + 1)) R)
     (T : Matrix (Fin (k + 1)) (Fin k) R) :
     A.IsBiLanczosDecomp V W T ↔
       IsBiorthogonalPair V W ∧ T.IsRectTridiagonal ∧ A * V.firstCols = V * T := by rfl
+
 @[simp, grind =] theorem isBiLanczosDecomp_iff {A : Matrix I I R} {k : ℕ}
     {V W : Matrix I (Fin (k + 1)) R} {T : Matrix (Fin (k + 1)) (Fin k) R} :
     A.IsBiLanczosDecomp V W T ↔
@@ -470,6 +493,7 @@ theorem isRectArnoldi_def (A : Matrix I I R) {k : ℕ} (Q : Matrix I (Fin (k + 1
     (H : Matrix (Fin (k + 1)) (Fin k) R) :
     A.IsRectArnoldi Q H ↔
       Q.IsUnitaryCols ∧ H.IsRectUpperHessenberg ∧ A * Q.firstCols = Q * H := by rfl
+
 @[simp, grind =] theorem isRectArnoldi_iff {A : Matrix I I R} {k : ℕ}
     {Q : Matrix I (Fin (k + 1)) R} {H : Matrix (Fin (k + 1)) (Fin k) R} :
     A.IsRectArnoldi Q H ↔
@@ -642,24 +666,32 @@ variable {J : Type*} [Fintype J]
 /-- The QMR `Wᴴ`-pseudonorm `‖Wᴴ r‖₂` induced by `W : Matrix I J 𝕜`. -/
 noncomputable def qmrPseudoNorm (W : Matrix I J 𝕜) (r : EuclideanSpace 𝕜 I) : ℝ :=
   ‖Wᴴ.toEuclideanLin r‖
+
 /-- Definitional expansion of `Matrix.qmrPseudoNorm`. -/
 theorem qmrPseudoNorm_def (W : Matrix I J 𝕜) (r : EuclideanSpace 𝕜 I) :
     qmrPseudoNorm W r = ‖Wᴴ.toEuclideanLin r‖ := by rfl
+
 @[simp, grind =] theorem qmrPseudoNorm_zero (W : Matrix I J 𝕜) : qmrPseudoNorm W 0 = 0 := by
   simp [qmrPseudoNorm]
+
 @[simp, grind =] theorem qmrPseudoNorm_zero_matrix (r : EuclideanSpace 𝕜 I) :
     qmrPseudoNorm (0 : Matrix I J 𝕜) r = 0 := by simp [qmrPseudoNorm]
+
 @[simp, grind =] theorem qmrPseudoNorm_neg (W : Matrix I J 𝕜) (r : EuclideanSpace 𝕜 I) :
     qmrPseudoNorm W (-r) = qmrPseudoNorm W r := by simp [qmrPseudoNorm]
+
 /-- The QMR pseudonorm is unconditionally nonnegative. -/
 theorem qmrPseudoNorm_nonneg (W : Matrix I J 𝕜) (r : EuclideanSpace 𝕜 I) :
     0 ≤ qmrPseudoNorm W r := norm_nonneg _
+
 @[simp, grind =] theorem qmrPseudoNorm_smul (W : Matrix I J 𝕜) (c : 𝕜) (r : EuclideanSpace 𝕜 I) :
     qmrPseudoNorm W (c • r) = ‖c‖ * qmrPseudoNorm W r := by simp [qmrPseudoNorm, norm_smul]
+
 /-- Triangle inequality for `Matrix.qmrPseudoNorm`. -/
 theorem qmrPseudoNorm_add_le (W : Matrix I J 𝕜) (r₁ r₂ : EuclideanSpace 𝕜 I) :
     qmrPseudoNorm W (r₁ + r₂) ≤ qmrPseudoNorm W r₁ + qmrPseudoNorm W r₂ := by
   rw [qmrPseudoNorm_def, map_add]; exact norm_add_le _ _
+
 /-- On the range of a biorthogonal partner `V` (`Wᴴ * V = 1`), `qmrPseudoNorm W (V y) = ‖y‖`. -/
 theorem IsBiorthogonalPair.qmrPseudoNorm_toEuclideanLin [DecidableEq J] {V W : Matrix I J 𝕜}
     (hVW : IsBiorthogonalPair V W) (y : EuclideanSpace 𝕜 J) :
@@ -782,12 +814,14 @@ theorem norm_sub_bicgstab_smul_le (s : EuclideanSpace 𝕜 I) {t : EuclideanSpac
     ‖s - (⟪t, s⟫_𝕜 / ((‖t‖ ^ 2 : ℝ) : 𝕜)) • t‖ ≤ ‖s - ω • t‖ := by
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [norm_sub_smul_sq_eq_bicgstab s ht ω]; exact le_add_of_nonneg_right (by positivity)
+
 /-- `IsLeast` formulation of 1D BiCGSTAB steepest-descent minimization. -/
 theorem isLeast_norm_sub_smul_bicgstab (s : EuclideanSpace 𝕜 I) {t : EuclideanSpace 𝕜 I}
     (ht : t ≠ 0) :
     IsLeast (Set.range fun ω : 𝕜 ↦ ‖s - ω • t‖) ‖s - (⟪t, s⟫_𝕜 / ((‖t‖ ^ 2 : ℝ) : 𝕜)) • t‖ :=
   ⟨⟨⟪t, s⟫_𝕜 / ((‖t‖ ^ 2 : ℝ) : 𝕜), rfl⟩,
     by rintro _ ⟨ω, rfl⟩; exact norm_sub_bicgstab_smul_le s ht ω⟩
+
 /-- Uniqueness of the 1D BiCGSTAB steepest-descent minimizer when `t ≠ 0`. -/
 theorem norm_sub_smul_eq_bicgstab_iff (s : EuclideanSpace 𝕜 I) {t : EuclideanSpace 𝕜 I}
     (ht : t ≠ 0) (ω : 𝕜) :

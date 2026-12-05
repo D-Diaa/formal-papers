@@ -37,14 +37,21 @@ open scoped InnerProductSpace BigOperators
 namespace TauCeti
 
 private abbrev ES (α : Type*) := EuclideanSpace ℂ α
+
 private abbrev Op (α : Type*) := ES α →L[ℂ] ES α
+
 private abbrev LM (α : Type*) := ES α →ₗ[ℂ] ES α
+
 private noncomputable abbrev UE (α : Type*) [Fintype α] := unitary (Op α)
+
 private abbrev Vp (p m : ℕ) := Fin m → ZMod p
+
 private abbrev Ep (p m : ℕ) := ES (Vp p m)
+
 private abbrev Sp (m : ℕ) (R : Type*) [CommRing R] := Matrix.symplecticGroup (Fin m) R
 
 private noncomputable def uLM {α : Type*} [Fintype α] (U : UE α) : LM α := (U : Op α).toLinearMap
+
 @[simp] private theorem uLM_apply {α : Type*} [Fintype α] (U : UE α) (f : ES α) :
     uLM U f = (U : Op α) f := rfl
 
@@ -58,8 +65,10 @@ section SquarefreeWeil
 
 private instance primeFactor_neZero {q : ℕ} (p : q.primeFactors) : NeZero (p : ℕ) :=
   ⟨(Nat.prime_of_mem_primeFactors p.2).ne_zero⟩
+
 private instance primeFactor_factPrime {q : ℕ} (p : q.primeFactors) : Fact (p : ℕ).Prime :=
   ⟨Nat.prime_of_mem_primeFactors p.2⟩
+
 private noncomputable abbrev crtCast {q : ℕ} (p : q.primeFactors) : ZMod q →+* ZMod (p : ℕ) :=
   ZMod.castHom (Nat.dvd_of_mem_primeFactors p.2) (ZMod (p : ℕ))
 
@@ -299,6 +308,7 @@ private noncomputable def euclideanEquiv {α β : Type*} [Fintype α] [Fintype �
 
 @[simp] private theorem euclideanEquiv_apply {α β : Type*} [Fintype α] [Fintype β]
     (e : α ≃ β) (f : ES α) (y : β) : euclideanEquiv e f y = f (e.symm y) := rfl
+
 @[simp] private theorem euclideanEquiv_symm_apply {α β : Type*} [Fintype α] [Fintype β]
     (e : α ≃ β) (g : ES β) (x : α) : (euclideanEquiv e).symm g x = g (e x) := rfl
 

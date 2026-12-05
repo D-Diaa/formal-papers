@@ -1092,7 +1092,9 @@ end TwistedThrackle
 section Examples
 
 example : (twistedSquaredPath 4).Adj 0 2 := by decide
+
 example : (twistedPlaneCycle 4).Adj 0 2 := by decide
+
 example : (twistedExtremalThrackle 4).Adj 1 2 := by decide
 
 end Examples

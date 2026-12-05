@@ -8,22 +8,16 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
-# Heat Kernel Estimates, Tempered Heat Flow, and Duhamel Taylor Bounds for Shiga's SPDE
+# Heat Kernel Estimates for Shiga's SPDE
 
-This module provides (under standard Lean axioms) one-dimensional heat-kernel estimates supporting
-Shiga's
-non-Lipschitz tempered 1D parabolic SPDE weak-existence proof:
+This module provides one-dimensional heat-kernel estimates supporting Shiga's non-Lipschitz
+tempered 1D parabolic SPDE weak-existence proof:
 
 1. Exact exponential-weight heat-kernel integrals (`integral_heatKernel_mul_exp`,
    `integral_heatKernel_mul_exp_abs_le`, `integral_heatKernel_sq_mul_exp_abs_le`).
 2. Spatial and temporal $L^2$ and $L^1$ heat-kernel increment bounds
    (`integral_sq_heatKernel_sub_spatial_le`, `integral_sq_heatKernel_sub_temporal_le`,
    `integral_abs_heatKernel_sub_spatial_le`, `integral_abs_heatKernel_sub_temporal_le`).
-3. Tempered heat flow (`shigaHeatFlow`): nonnegativity, tempered growth, semigroup property,
-   joint space-time continuity, and uniform compact convergence of cutoff/piecewise-linear
-   approximations.
-4. Second-order exponentially weighted Duhamel Taylor estimate for $C_c^\infty(\mathbb{R})$
-   test functions (`shigaHeatFlow_taylor_bound`).
 -/
 
 @[expose] public section

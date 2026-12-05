@@ -71,12 +71,15 @@ section ExtendedDonskerVaradhan
 
 private lemma monotone_erealExp_coe : Monotone (fun x : ℝ≥0∞ ↦ EReal.exp (x : EReal)) :=
   fun _ _ h ↦ EReal.exp_monotone (EReal.coe_ennreal_le_coe_ennreal_iff.mpr h)
+
 private lemma erealExp_coe_eq_ofReal {x : ℝ≥0∞} (hx : x ≠ ⊤) :
     EReal.exp (x : EReal) = ENNReal.ofReal (Real.exp x.toReal) := by lift x to ℝ≥0 using hx; rfl
+
 private lemma one_le_lintegral_erealExp {β : Type*} [MeasurableSpace β] (π : Measure β)
     [IsProbabilityMeasure π] (g : β → ℝ≥0∞) : 1 ≤ ∫⁻ y, EReal.exp (g y : EReal) ∂π :=
   (by simp : (1 : ℝ≥0∞) = ∫⁻ _ : β, 1 ∂π).trans_le <|
     lintegral_mono fun y ↦ EReal.one_le_exp_iff.mpr (EReal.coe_ennreal_nonneg (g y))
+
 private lemma toENNReal_log_eq_ofReal {x : ℝ≥0∞} (h1 : 1 ≤ x) (htop : x ≠ ⊤) :
     (ENNReal.log x).toENNReal = ENNReal.ofReal (Real.log x.toReal) := by
   rw [ENNReal.log_pos_real (zero_lt_one.trans_le h1).ne' htop, EReal.real_coe_toENNReal]
@@ -255,6 +258,7 @@ noncomputable def mixtureLProcess (π : Measure β) (M : β → ℕ → Ω → �
 
 lemma mixtureLProcess_def (π : Measure β) (M : β → ℕ → Ω → ℝ) :
     mixtureLProcess π M = fun n ω ↦ ∫⁻ y, ENNReal.ofReal (M y n ω) ∂π := rfl
+
 @[grind =] lemma mixtureLProcess_apply (π : Measure β) (M : β → ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     mixtureLProcess π M n ω = ∫⁻ y, ENNReal.ofReal (M y n ω) ∂π := rfl
 
@@ -265,13 +269,17 @@ noncomputable def mixtureProcess (π : Measure β) (M : β → ℕ → Ω → �
 
 lemma mixtureProcess_def (π : Measure β) (M : β → ℕ → Ω → ℝ) :
     mixtureProcess π M = fun n ω ↦ (mixtureLProcess π M n ω).toReal := rfl
+
 @[grind =] lemma mixtureProcess_apply (π : Measure β) (M : β → ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     mixtureProcess π M n ω = (mixtureLProcess π M n ω).toReal := rfl
+
 @[simp] lemma mixtureProcess_nonneg (π : Measure β) (M : β → ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     0 ≤ mixtureProcess π M n ω := ENNReal.toReal_nonneg
+
 lemma ofReal_mixtureProcess_of_ne_top {π : Measure β} {M : β → ℕ → Ω → ℝ} {n : ℕ} {ω : Ω}
     (hfin : mixtureLProcess π M n ω ≠ ⊤) :
     ENNReal.ofReal (mixtureProcess π M n ω) = mixtureLProcess π M n ω := ENNReal.ofReal_toReal hfin
+
 lemma mixtureLProcess_le_ofReal_iff {π : Measure β} {M : β → ℕ → Ω → ℝ} {n : ℕ} {ω : Ω}
     (hfin : mixtureLProcess π M n ω ≠ ⊤) {r : ℝ} (hr : 0 ≤ r) :
     mixtureLProcess π M n ω ≤ ENNReal.ofReal r ↔ mixtureProcess π M n ω ≤ r := by
@@ -527,13 +535,17 @@ noncomputable def uniformIccMeasure (a b : ℝ) : Measure ℝ :=
 lemma uniformIccMeasure_def (a b : ℝ) :
     uniformIccMeasure a b = if a < b then (ENNReal.ofReal (b - a))⁻¹ •
       volume.restrict (Set.Icc a b) else Measure.dirac a := rfl
+
 lemma uniformIccMeasure_of_lt {a b : ℝ} (h : a < b) :
     uniformIccMeasure a b = (ENNReal.ofReal (b - a))⁻¹ • volume.restrict (Set.Icc a b) :=
   ite_eq_left h
+
 lemma uniformIccMeasure_of_le {a b : ℝ} (h : b ≤ a) :
     uniformIccMeasure a b = Measure.dirac a := ite_eq_right (not_lt.mpr h)
+
 @[simp, grind =] lemma uniformIccMeasure_self (a : ℝ) :
     uniformIccMeasure a a = Measure.dirac a := uniformIccMeasure_of_le le_rfl
+
 @[simp, grind =] lemma uniformIccMeasure_unitInterval :
     uniformIccMeasure 0 1 = volume.restrict (Set.Icc (0 : ℝ) 1) := by
   rw [uniformIccMeasure_of_lt zero_lt_one]; simp
@@ -653,15 +665,19 @@ private lemma lintegral_bernoulliBool (p : unitInterval) (f : Bool → ℝ≥0�
   simp only [bernoulliMeasure_def, lintegral_add_measure, lintegral_smul_measure, lintegral_dirac,
     ENNReal.smul_def, smul_eq_mul]
   congr 1 <;> congr 1 <;> rw [ENNReal.coe_nnreal_eq] <;> rfl
+
 private noncomputable abbrev fairCoinMeasure : Measure Bool :=
   bernoulliMeasure true false ⟨2⁻¹, by constructor <;> norm_num⟩
+
 private lemma lintegral_fairCoin (f : Bool → ℝ≥0∞) :
     ∫⁻ b, f b ∂fairCoinMeasure =
       ENNReal.ofReal (1 / 2) * f true + ENNReal.ofReal (1 / 2) * f false := by
   rw [fairCoinMeasure, lintegral_bernoulliBool]; norm_num
+
 private lemma integral_fairCoin (g : Bool → ℝ) :
     ∫ b, g b ∂fairCoinMeasure = 2⁻¹ * g true + 2⁻¹ * g false := by
   simp only [fairCoinMeasure, integral_bernoulliMeasure, smul_eq_mul]; ring
+
 private lemma mixtureProcess_fairCoin_eq (M : Bool → ℕ → Bool → ℝ) (n : ℕ) (b : Bool)
     (ht : 0 ≤ M true n b) (hf : 0 ≤ M false n b) :
     mixtureProcess fairCoinMeasure M n b = 1 / 2 * M true n b + 1 / 2 * M false n b := by
@@ -670,12 +686,15 @@ private lemma mixtureProcess_fairCoin_eq (M : Bool → ℕ → Bool → ℝ) (n 
     ← ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 1 / 2),
     ← ENNReal.ofReal_add (mul_nonneg (by norm_num) ht) (mul_nonneg (by norm_num) hf),
     ENNReal.toReal_ofReal (add_nonneg (mul_nonneg (by norm_num) ht) (mul_nonneg (by norm_num) hf))]
+
 private def boolRevealFiltration : Filtration ℕ (inferInstance : MeasurableSpace Bool) where
   seq | 0 => ⊥ | _ + 1 => ⊤
   mono' i j hij := by
     cases i with | zero => exact bot_le | succ _ => cases j <;> [omega; exact le_rfl]
   le' i := by cases i <;> [exact bot_le; exact le_rfl]
+
 private def twoStepProc (g : Bool → ℝ) : ℕ → Bool → ℝ | 0, _ => 1 | _ + 1, b => g b
+
 private lemma measurable_twoStepProc_family (M : Bool → ℕ → Bool → ℝ)
     (h0 : ∀ y, M y 0 true = M y 0 false) (n : ℕ) :
     Measurable[(inferInstance : MeasurableSpace Bool).prod (boolRevealFiltration n)]

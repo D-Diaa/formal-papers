@@ -47,6 +47,7 @@ private lemma toReal_inf_of_ne_top {a b : ℝ≥0∞} (ha : a ≠ ⊤) (hb : b �
   rcases le_total a b with h | h
   · rw [inf_eq_left.mpr h, min_eq_left ((ENNReal.toReal_le_toReal ha hb).mpr h)]
   · rw [inf_eq_right.mpr h, min_eq_right ((ENNReal.toReal_le_toReal hb ha).mpr h)]
+
 private lemma abs_clamp_sub_le {a b c : ℝ} (hc0 : 0 ≤ c) (hcb : c ≤ b) :
     |min (max a 0) b - c| ≤ |a - c| := by
   refine abs_le.mpr ⟨?_, ?_⟩
@@ -62,6 +63,7 @@ variable {X : Type*} [TopologicalSpace X]
 private lemma continuous_toReal_of_lt_top {u : X → ℝ≥0∞} (hu : Continuous u)
     (hfin : ∀ x, u x < ⊤) : Continuous fun x ↦ (u x).toReal :=
   ENNReal.continuousOn_toReal.comp_continuous hu fun x ↦ (hfin x).ne
+
 private lemma coneDiff_add {C : Set (X → ℝ≥0∞)} (hadd : ∀ {u v}, u ∈ C → v ∈ C → u + v ∈ C)
     (hfin : ∀ {u}, u ∈ C → ∀ x, u x < ⊤) {f g : C(X, ℝ)}
     (hf : ∃ u₁ ∈ C, ∃ u₂ ∈ C, ∀ x, f x = (u₁ x).toReal - (u₂ x).toReal)
@@ -72,6 +74,7 @@ private lemma coneDiff_add {C : Set (X → ℝ≥0∞)} (hadd : ∀ {u v}, u ∈
   simp only [ContinuousMap.add_apply, hf_eq x, hg_eq x, Pi.add_apply,
     ENNReal.toReal_add (hfin hu₁ x).ne (hfin hv₁ x).ne,
     ENNReal.toReal_add (hfin hu₂ x).ne (hfin hv₂ x).ne]; ring
+
 private lemma coneDiff_smul {C : Set (X → ℝ≥0∞)} (hsmul : ∀ (c : ℝ≥0) {u}, u ∈ C → c • u ∈ C)
     (c : ℝ) {f : C(X, ℝ)} (hf : ∃ u₁ ∈ C, ∃ u₂ ∈ C, ∀ x, f x = (u₁ x).toReal - (u₂ x).toReal) :
     ∃ w₁ ∈ C, ∃ w₂ ∈ C, ∀ x, (c • f) x = (w₁ x).toReal - (w₂ x).toReal := by
@@ -92,18 +95,22 @@ private lemma coneDiff_smul {C : Set (X → ℝ≥0∞)} (hsmul : ∀ (c : ℝ�
 theorem IsContinuousPotential.continuous_toReal {W : Set (X → ℝ≥0∞)} {p : X → ℝ≥0∞}
     (hp : IsContinuousPotential W p) : Continuous fun x ↦ (p x).toReal :=
   continuous_toReal_of_lt_top hp.continuous hp.lt_top
+
 /-- The set $\mathcal{P}(X) - \mathcal{P}(X) \subseteq \mathcal{C}(X, \mathbb{R})$ of continuous
 real-valued differences of continuous real potentials associated with $W$. -/
 @[expose] def continuousPotentialDiffs (W : Set (X → ℝ≥0∞)) : Set C(X, ℝ) :=
   {f : C(X, ℝ) | ∃ p₁ ∈ continuousPotentials W, ∃ p₂ ∈ continuousPotentials W,
     ∀ x, f x = (p₁ x).toReal - (p₂ x).toReal}
+
 /-- Unfolding identity for `continuousPotentialDiffs`. -/
 lemma continuousPotentialDiffs_def (W : Set (X → ℝ≥0∞)) :
     continuousPotentialDiffs W = {f : C(X, ℝ) | ∃ p₁ ∈ continuousPotentials W,
       ∃ p₂ ∈ continuousPotentials W, ∀ x, f x = (p₁ x).toReal - (p₂ x).toReal} := rfl
+
 @[grind =] lemma mem_continuousPotentialDiffs_iff {W : Set (X → ℝ≥0∞)} {f : C(X, ℝ)} :
     f ∈ continuousPotentialDiffs W ↔ ∃ p₁ ∈ continuousPotentials W,
       ∃ p₂ ∈ continuousPotentials W, ∀ x, f x = (p₁ x).toReal - (p₂ x).toReal := Iff.rfl
+
 /-- `continuousPotentialDiffs W` is closed under negation. -/
 theorem neg_mem_continuousPotentialDiffs {W : Set (X → ℝ≥0∞)} {f : C(X, ℝ)}
     (hf : f ∈ continuousPotentialDiffs W) : -f ∈ continuousPotentialDiffs W := by
@@ -114,14 +121,17 @@ variable {W : Set (X → ℝ≥0∞)} [IsBalayageSpace X W]
 /-- The zero continuous map belongs to `continuousPotentialDiffs W` in a balayage space. -/
 theorem zero_mem_continuousPotentialDiffs : (0 : C(X, ℝ)) ∈ continuousPotentialDiffs W :=
   ⟨0, zero_mem_continuousPotentials, 0, zero_mem_continuousPotentials, fun _ ↦ by simp⟩
+
 /-- `continuousPotentialDiffs W` is closed under pointwise addition in a balayage space. -/
 theorem add_mem_continuousPotentialDiffs {f g : C(X, ℝ)} (hf : f ∈ continuousPotentialDiffs W)
     (hg : g ∈ continuousPotentialDiffs W) : f + g ∈ continuousPotentialDiffs W :=
   coneDiff_add add_mem_continuousPotentials (fun hp ↦ hp.lt_top) hf hg
+
 /-- `continuousPotentialDiffs W` is closed under subtraction in a balayage space. -/
 theorem sub_mem_continuousPotentialDiffs {f g : C(X, ℝ)} (hf : f ∈ continuousPotentialDiffs W)
     (hg : g ∈ continuousPotentialDiffs W) : f - g ∈ continuousPotentialDiffs W :=
   sub_eq_add_neg f g ▸ add_mem_continuousPotentialDiffs hf (neg_mem_continuousPotentialDiffs hg)
+
 /-- `continuousPotentialDiffs W` is closed under real scalar multiplication in a balayage space. -/
 theorem smul_mem_continuousPotentialDiffs (c : ℝ) {f : C(X, ℝ)}
     (hf : f ∈ continuousPotentialDiffs W) : c • f ∈ continuousPotentialDiffs W :=
@@ -135,12 +145,15 @@ differences of continuous real potentials in a balayage space. -/
   zero_mem' := zero_mem_continuousPotentialDiffs
   add_mem' := add_mem_continuousPotentialDiffs
   smul_mem' := smul_mem_continuousPotentialDiffs
+
 /-- Unfolding identity for `continuousPotentialDiffSubmodule`. -/
 lemma continuousPotentialDiffSubmodule_def (W : Set (X → ℝ≥0∞)) [IsBalayageSpace X W] :
     (continuousPotentialDiffSubmodule W : Set C(X, ℝ)) = continuousPotentialDiffs W := rfl
+
 @[simp, grind =] lemma mem_continuousPotentialDiffSubmodule_iff {W : Set (X → ℝ≥0∞)}
     [IsBalayageSpace X W] {f : C(X, ℝ)} :
     f ∈ continuousPotentialDiffSubmodule W ↔ f ∈ continuousPotentialDiffs W := Iff.rfl
+
 @[simp] lemma coe_continuousPotentialDiffSubmodule (W : Set (X → ℝ≥0∞)) [IsBalayageSpace X W] :
     (continuousPotentialDiffSubmodule W : Set C(X, ℝ)) = continuousPotentialDiffs W := rfl
 section BalayageSpaceDensity
@@ -171,10 +184,12 @@ theorem sup_mem_continuousPotentialDiffs {f g : C(X, ℝ)} (hf : f ∈ continuou
   exact heq ▸ neg_mem_continuousPotentialDiffs
     (inf_mem_continuousPotentialDiffs (neg_mem_continuousPotentialDiffs hf)
       (neg_mem_continuousPotentialDiffs hg))
+
 /-- `continuousPotentialDiffs W` is closed under pointwise absolute value $|f|$. -/
 theorem abs_mem_continuousPotentialDiffs {f : C(X, ℝ)} (hf : f ∈ continuousPotentialDiffs W) :
     |f| ∈ continuousPotentialDiffs W := (show |f| = f ⊔ -f by ext x; exact abs_eq_max_neg) ▸
   sup_mem_continuousPotentialDiffs hf (neg_mem_continuousPotentialDiffs hf)
+
 private lemma finset_sum_mem_continuousPotentials {ι : Type*} (s : Finset ι)
     {p : ι → X → ℝ≥0∞} (hp : ∀ i ∈ s, p i ∈ continuousPotentials W) :
     (∑ i ∈ s, p i) ∈ continuousPotentials W := by
@@ -185,6 +200,7 @@ private lemma finset_sum_mem_continuousPotentials {ι : Type*} (s : Finset ι)
     rw [Finset.sum_insert hi]
     exact add_mem_continuousPotentials (hp i (Finset.mem_insert_self i s))
       (ih fun j hj ↦ hp j (Finset.mem_insert_of_mem hj))
+
 /-- For every compact subset $K \subseteq X$ of a balayage space, there exist $p \in \mathcal{P}(X)$
 and a constant $c > 0$ such that $c \le p(z)$ for all $z \in K$. -/
 theorem exists_continuousPotential_pos_lower_bound_of_isCompact {K : Set X} (hK : IsCompact K) :
@@ -207,6 +223,7 @@ theorem exists_continuousPotential_pos_lower_bound_of_isCompact {K : Set X} (hK 
         (Finset.single_le_sum (f := fun y ↦ p y w₀) (fun _ _ ↦ zero_le) hzt))
     exact ⟨pK, hpK, c, ENNReal.coe_pos.mp (hc_coe.symm ▸ hpK_pos), fun w hwK ↦
       hc_coe ▸ (ENNReal.toReal_le_toReal (hpK.ne_top w₀) (hpK.ne_top w)).mp (hw₀_min hwK)⟩
+
 /-- For every compact subset $K \subseteq X$ of a balayage space, some $p \in \mathcal{P}(X)$
 satisfies $\inf_{z \in K} p(z) > 0$. -/
 theorem exists_continuousPotential_biInf_pos_of_isCompact {K : Set X} (hK : IsCompact K) :
@@ -214,6 +231,7 @@ theorem exists_continuousPotential_biInf_pos_of_isCompact {K : Set X} (hK : IsCo
   obtain ⟨p, hp, c, hc_pos, hc_le⟩ :=
     exists_continuousPotential_pos_lower_bound_of_isCompact (W := W) hK
   exact ⟨p, hp, lt_of_lt_of_le (ENNReal.coe_pos.mpr hc_pos) (le_iInf₂ hc_le)⟩
+
 /-- In a balayage space, `continuousPotentialDiffs W` separates points strongly on $X$. -/
 theorem separatesPointsStrongly_continuousPotentialDiffs :
     (continuousPotentialDiffs W).SeparatesPointsStrongly := by
@@ -308,12 +326,15 @@ section BalayageMeasureConstruction
 variable {X : Type*} [TopologicalSpace X]
 private def finiteContinuousCone (W : Set (X → ℝ≥0∞)) : Set (X → ℝ≥0∞) :=
   {u | u ∈ W ∧ Continuous u ∧ ∀ z, u z < ⊤}
+
 private def coneElemToContinuousMap {W : Set (X → ℝ≥0∞)} {u : X → ℝ≥0∞}
     (hu : u ∈ finiteContinuousCone W) : C(X, ℝ) :=
   ⟨fun z ↦ (u z).toReal, continuous_toReal_of_lt_top hu.2.1 hu.2.2⟩
+
 private lemma reduite_ne_top_of_mem_finiteContinuousCone {W : Set (X → ℝ≥0∞)} {u : X → ℝ≥0∞}
     (hu : u ∈ finiteContinuousCone W) (A : Set X) (x : X) : reduite W u A x ≠ ⊤ :=
   ((reduite_le_self_of_mem hu.1 A x).trans_lt (hu.2.2 x)).ne
+
 private def ccToContinuousMapLinear : C_c(X, ℝ) →ₗ[ℝ] C(X, ℝ) :=
   { toFun := fun φ ↦ φ.toContinuousMap, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
 section ConeExtension
@@ -321,21 +342,25 @@ variable {W : Set (X → ℝ≥0∞)} [IsBalayageSpace X W]
 
 private lemma zero_mem_finiteContinuousCone : (0 : X → ℝ≥0∞) ∈ finiteContinuousCone W :=
   ⟨IsBalayageSpace.zero_mem, continuous_const, fun _ ↦ ENNReal.zero_lt_top⟩
+
 private lemma add_mem_finiteContinuousCone {u v : X → ℝ≥0∞}
     (hu : u ∈ finiteContinuousCone W) (hv : v ∈ finiteContinuousCone W) :
     u + v ∈ finiteContinuousCone W :=
   ⟨IsBalayageSpace.add_mem hu.1 hv.1, hu.2.1.add hv.2.1,
     fun z ↦ ENNReal.add_lt_top.mpr ⟨hu.2.2 z, hv.2.2 z⟩⟩
+
 private lemma smul_mem_finiteContinuousCone (c : ℝ≥0) {u : X → ℝ≥0∞}
     (hu : u ∈ finiteContinuousCone W) : c • u ∈ finiteContinuousCone W :=
   ⟨IsBalayageSpace.smul_mem c hu.1, hu.2.1.const_smul c,
     fun z ↦ ENNReal.mul_lt_top ENNReal.coe_lt_top (hu.2.2 z)⟩
+
 private lemma toReal_reduite_add_of_mem_finiteContinuousCone {u₁ u₂ : X → ℝ≥0∞}
     (hu₁ : u₁ ∈ finiteContinuousCone W) (hu₂ : u₂ ∈ finiteContinuousCone W) (A : Set X) (x : X) :
     (reduite W (u₁ + u₂) A x).toReal = (reduite W u₁ A x).toReal + (reduite W u₂ A x).toReal := by
   rw [reduite_add_of_mem_of_lt_top hu₁.1 hu₂.1 (fun z _ ↦ hu₁.2.2 z) (fun z _ ↦ hu₂.2.2 z),
     Pi.add_apply, ENNReal.toReal_add (reduite_ne_top_of_mem_finiteContinuousCone hu₁ A x)
       (reduite_ne_top_of_mem_finiteContinuousCone hu₂ A x)]
+
 private def coneDiffSubmodule : Submodule ℝ C(X, ℝ) where
   carrier := {f : C(X, ℝ) | ∃ u₁ ∈ finiteContinuousCone W, ∃ u₂ ∈ finiteContinuousCone W,
     ∀ z, f z = (u₁ z).toReal - (u₂ z).toReal}
@@ -343,9 +368,11 @@ private def coneDiffSubmodule : Submodule ℝ C(X, ℝ) where
     fun _ ↦ by simp⟩
   add_mem' := coneDiff_add add_mem_finiteContinuousCone (fun hu ↦ hu.2.2)
   smul_mem' := coneDiff_smul smul_mem_finiteContinuousCone
+
 private lemma coneElemToContinuousMap_mem {u : X → ℝ≥0∞} (hu : u ∈ finiteContinuousCone W) :
     coneElemToContinuousMap hu ∈ coneDiffSubmodule (W := W) :=
   ⟨u, hu, 0, zero_mem_finiteContinuousCone, fun _ ↦ by simp [coneElemToContinuousMap]⟩
+
 private noncomputable def coneDiffFunctionalFun (A : Set X) (x : X)
     (f : coneDiffSubmodule (W := W)) : ℝ :=
   (reduite W f.2.choose A x).toReal - (reduite W f.2.choose_spec.2.choose A x).toReal
@@ -403,6 +430,7 @@ private noncomputable def coneDiffLinearMap (A : Set X) (x : X) :
       have hcf : c • f = -((-c) • f) := Subtype.ext (ContinuousMap.ext fun z ↦ by
         change c * (f : C(X, ℝ)) z = -(-c * (f : C(X, ℝ)) z); ring)
       rw [hcf, hneg, hnn (neg_nonneg.mpr hc.le) f]; ring
+
 private lemma coneDiffLinearMap_nonneg {A : Set X} {x : X} {f : coneDiffSubmodule (W := W)}
     (hf_nonneg : ∀ z, 0 ≤ (f : C(X, ℝ)) z) : 0 ≤ coneDiffLinearMap A x f := by
   rcases f.2 with ⟨u₁, hu₁, u₂, hu₂, hf⟩
@@ -411,8 +439,10 @@ private lemma coneDiffLinearMap_nonneg {A : Set X} {x : X} {f : coneDiffSubmodul
     (reduite_ne_top_of_mem_finiteContinuousCone hu₁ A x)).mpr
       (reduite_mono_fun (fun z ↦ (ENNReal.toReal_le_toReal (hu₂.2.2 z).ne (hu₁.2.2 z).ne).mp
         (sub_nonneg.mp (hf z ▸ hf_nonneg z))) A x)
+
 private def extendedSpace : Submodule ℝ C(X, ℝ) :=
   LinearMap.range (ccToContinuousMapLinear (X := X)) ⊔ coneDiffSubmodule (W := W)
+
 private lemma exists_continuousPotential_dominating_cc (φ : C_c(X, ℝ)) :
     ∃ p ∈ continuousPotentials W, ∀ z, |φ z| ≤ (p z).toReal := by
   have hK : IsCompact (tsupport φ) := φ.hasCompactSupport
@@ -433,6 +463,7 @@ private lemma exists_continuousPotential_dominating_cc (φ : C_c(X, ℝ)) :
       exact (hz₀_max hz).trans (hMc.trans_le ((mul_le_mul_of_nonneg_left hc_real
         M.coe_nonneg).trans_eq (by simp [Pi.smul_apply, ENNReal.smul_def, ENNReal.toReal_mul])))
     · rw [image_eq_zero_of_notMem_tsupport hz, abs_zero]; exact ENNReal.toReal_nonneg
+
 private lemma exists_positive_extension_on_extendedSpace (A : Set X) (x : X) :
     ∃ I : extendedSpace (W := W) →ₗ[ℝ] ℝ,
       (∀ (f : coneDiffSubmodule (W := W)),
@@ -465,9 +496,11 @@ private lemma exists_positive_extension_on_extendedSpace (A : Set X) (x : X) :
   obtain ⟨I, hI_ext, hI_nonneg⟩ := riesz_extension s fPMap
     (fun _ hy ↦ coneDiffLinearMap_nonneg hy) h_dense
   exact ⟨I, fun f ↦ hI_ext ⟨⟨f.1, Submodule.mem_sup_right f.2⟩, f.2⟩, fun y hy ↦ hI_nonneg y hy⟩
+
 private noncomputable def balayageExtFunctional (A : Set X) (x : X) :
     extendedSpace (W := W) →ₗ[ℝ] ℝ :=
   (exists_positive_extension_on_extendedSpace (W := W) A x).choose
+
 private lemma balayageExtFunctional_coneElem (A : Set X) (x : X) {u : X → ℝ≥0∞}
     (hu : u ∈ finiteContinuousCone W) :
     balayageExtFunctional (W := W) A x
@@ -479,12 +512,14 @@ private lemma balayageExtFunctional_coneElem (A : Set X) (x : X) {u : X → ℝ�
   rw [h, coneDiffFunctionalFun_eq hu zero_mem_finiteContinuousCone
     (fun _ ↦ by simp [coneElemToContinuousMap]),
     IsBalayageSpace.reduite_zero, Pi.zero_apply, ENNReal.toReal_zero, sub_zero]
+
 private lemma balayageExtFunctional_mono {A : Set X} {x : X} {y₁ y₂ : extendedSpace (W := W)}
     (hle : ∀ z, (y₁ : C(X, ℝ)) z ≤ (y₂ : C(X, ℝ)) z) :
     balayageExtFunctional (W := W) A x y₁ ≤ balayageExtFunctional (W := W) A x y₂ := by
   rw [← sub_nonneg, ← map_sub]
   exact (exists_positive_extension_on_extendedSpace (W := W) A x).choose_spec.2 (y₂ - y₁)
     fun z ↦ sub_nonneg.mpr (hle z)
+
 private noncomputable def balayageCcFunctional (A : Set X) (x : X) : C_c(X, ℝ) →ₚ[ℝ] ℝ where
   toFun φ := balayageExtFunctional (W := W) A x ⟨φ.toContinuousMap, Submodule.mem_sup_left ⟨φ, rfl⟩⟩
   map_add' φ₁ φ₂ := (balayageExtFunctional (W := W) A x).map_add
@@ -501,11 +536,13 @@ $A \subseteq X$, and a point $x \in X$, constructed via M. Riesz extension and
 noncomputable def balayageMeasure [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X]
     [BorelSpace X] (W : Set (X → ℝ≥0∞)) [IsBalayageSpace X W] (A : Set X) (x : X) : Measure X :=
   RealRMK.rieszMeasure (balayageCcFunctional (W := W) A x)
+
 /-- Every balayage measure `balayageMeasure W A x` is a regular Borel measure. -/
 instance instRegular_balayageMeasure [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X]
     [BorelSpace X] (W : Set (X → ℝ≥0∞)) [IsBalayageSpace X W] (A : Set X) (x : X) :
     (balayageMeasure W A x).Regular :=
   RealRMK.regular_rieszMeasure (balayageCcFunctional (W := W) A x)
+
 private lemma integral_balayageMeasure_cc [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X]
     [BorelSpace X] (W : Set (X → ℝ≥0∞)) [IsBalayageSpace X W] (A : Set X) (x : X) (φ : C_c(X, ℝ)) :
     ∫ z, φ z ∂(balayageMeasure W A x) =
@@ -734,6 +771,7 @@ theorem eq_balayageMeasure_of_forall_continuousPotentials {μ : Measure X} [μ.R
   have htri := (congr_arg abs (by ring : ∫ z, φ z ∂μ - ∫ z, φ z ∂ν =
     (∫ z, φ z ∂μ - Ir) - (∫ z, φ z ∂ν - Ir))).trans_le (abs_sub _ _)
   linarith
+
 /-- Existence and uniqueness of the regular Borel balayage measure representing
 $p \mapsto R_p^A(x)$ on `continuousPotentials W`. -/
 theorem existsUnique_regular_lintegral_eq_reduite (A : Set X) (x : X) :
@@ -741,6 +779,7 @@ theorem existsUnique_regular_lintegral_eq_reduite (A : Set X) (x : X) :
       ∀ p ∈ continuousPotentials W, ∫⁻ z, p z ∂μ = reduite W p A x :=
   ⟨balayageMeasure W A x, ⟨inferInstance, fun _ hp ↦ lintegral_balayageMeasure_eq_reduite hp A x⟩,
     fun _ ⟨_, hμ_eq⟩ ↦ eq_balayageMeasure_of_forall_continuousPotentials hμ_eq⟩
+
 /-- **Superharmonic domination by the réduite**: $\int^- z, u(z)\,d\varepsilon_x^A \le R_u^A(x)$
 for $u \in W$. -/
 theorem lintegral_balayageMeasure_le_reduite {u : X → ℝ≥0∞} (hu : u ∈ W) (A : Set X) (x : X) :
@@ -750,10 +789,12 @@ theorem lintegral_balayageMeasure_le_reduite {u : X → ℝ≥0∞} (hu : u ∈ 
     lintegral_iSup (fun k ↦ (hp_mem k).continuous.measurable) hp_mono]
   exact iSup_le fun k ↦ (lintegral_balayageMeasure_eq_reduite (hp_mem k) A x).trans_le
     (reduite_mono_fun (hp_sup ▸ le_iSup p k) A x)
+
 /-- **Superharmonic domination**: $\int^- z, u(z)\,d\varepsilon_x^A \le u(x)$ for $u \in W$. -/
 theorem lintegral_balayageMeasure_le {u : X → ℝ≥0∞} (hu : u ∈ W) (A : Set X) (x : X) :
     ∫⁻ z, u z ∂(balayageMeasure W A x) ≤ u x :=
   (lintegral_balayageMeasure_le_reduite hu A x).trans (reduite_le_self_of_mem hu A x)
+
 /-- Set-integral domination by a subset réduite:
 $\int^-_{z \in B} f(z)\,d\varepsilon_x^A \le R_f^B(x)$ for measurable $B \subseteq X$. -/
 theorem setLIntegral_balayageMeasure_le_reduite {B : Set X} (hB : MeasurableSet B)
@@ -856,17 +897,20 @@ theorem balayageMeasure_compl_apply_eq_zero {V : Set X} (hV : IsOpen V) (x : X) 
       (ofReal_integral_eq_lintegral_ofReal φ.integrable (Eventually.of_forall hφ_nn)).symm
     _ = 0 := by rw [integral_balayageMeasure_compl_eq_zero_of_tsupport_subset x hφ_nn hφ_subV,
       ENNReal.ofReal_zero]
+
 /-- Restricting `balayageMeasure W Vᶜ x` to $V^c$ for open $V$ leaves the measure unchanged. -/
 @[simp] theorem restrict_compl_balayageMeasure_compl {V : Set X} (hV : IsOpen V) (x : X) :
     (balayageMeasure W Vᶜ x).restrict Vᶜ = balayageMeasure W Vᶜ x :=
   Measure.restrict_eq_self_of_ae_mem
     (ae_iff.mpr (by simpa using balayageMeasure_compl_apply_eq_zero (W := W) hV x))
+
 /-- Integrating any $f : X \to [0, \infty]$ against `balayageMeasure W Vᶜ x` for open $V$
 coincides with integrating $f$ over $V^c$. -/
 theorem lintegral_balayageMeasure_compl_eq_setLIntegral_compl {V : Set X} (hV : IsOpen V)
     (f : X → ℝ≥0∞) (x : X) :
     ∫⁻ z, f z ∂(balayageMeasure W Vᶜ x) = ∫⁻ z in Vᶜ, f z ∂(balayageMeasure W Vᶜ x) := by
   rw [restrict_compl_balayageMeasure_compl hV x]
+
 /-- For open $V$, `∫⁻ z, f z ∂(balayageMeasure W Vᶜ x)` depends on $f$ only through $V^c$. -/
 theorem lintegral_balayageMeasure_compl_congr_on {V : Set X} (hV : IsOpen V) {f g : X → ℝ≥0∞}
     (hfg : EqOn f g Vᶜ) (x : X) :
@@ -889,12 +933,14 @@ relatively compact open set $V$ with $\overline{V} \subseteq U$ and every $x \in
   ContinuousOn h U ∧ (∀ x ∈ U, h x < ⊤) ∧
     ∀ V : Set X, IsOpen V → IsCompact (closure V) → closure V ⊆ U →
       ∀ x ∈ V, ∫⁻ z, h z ∂(balayageMeasure W Vᶜ x) = h x
+
 /-- Unfolding identity for `IsBalayageHarmonicOn`. -/
 lemma isBalayageHarmonicOn_def (W : Set (X → ℝ≥0∞)) [IsBalayageSpace X W] (U : Set X)
     (h : X → ℝ≥0∞) :
     IsBalayageHarmonicOn W U h ↔ ContinuousOn h U ∧ (∀ x ∈ U, h x < ⊤) ∧
       ∀ V : Set X, IsOpen V → IsCompact (closure V) → closure V ⊆ U →
         ∀ x ∈ V, ∫⁻ z, h z ∂(balayageMeasure W Vᶜ x) = h x := Iff.rfl
+
 @[grind =] lemma isBalayageHarmonicOn_iff {W : Set (X → ℝ≥0∞)} [IsBalayageSpace X W]
     {U : Set X} {h : X → ℝ≥0∞} :
     IsBalayageHarmonicOn W U h ↔ ContinuousOn h U ∧ (∀ x ∈ U, h x < ⊤) ∧
@@ -907,28 +953,34 @@ variable {W : Set (X → ℝ≥0∞)} [IsBalayageSpace X W]
 theorem IsBalayageHarmonicOn.continuousOn {U : Set X} {h : X → ℝ≥0∞}
     (hh : IsBalayageHarmonicOn W U h) :
     ContinuousOn h U := hh.1
+
 /-- A function harmonic on $U$ takes finite values everywhere on $U$. -/
 theorem IsBalayageHarmonicOn.lt_top {U : Set X} {h : X → ℝ≥0∞}
     (hh : IsBalayageHarmonicOn W U h) {x : X}
     (hx : x ∈ U) : h x < ⊤ := hh.2.1 x hx
+
 /-- A function harmonic on $U$ is nowhere equal to $\infty$ on $U$. -/
 theorem IsBalayageHarmonicOn.ne_top {U : Set X} {h : X → ℝ≥0∞}
     (hh : IsBalayageHarmonicOn W U h) {x : X}
     (hx : x ∈ U) : h x ≠ ⊤ := (hh.lt_top hx).ne
+
 /-- Mean-value invariance of a function harmonic on $U$ on any relatively compact open set $V$ with
 $\overline{V} \subseteq U$. -/
 theorem IsBalayageHarmonicOn.lintegral_balayageMeasure_eq {U V : Set X} {h : X → ℝ≥0∞}
     (hh : IsBalayageHarmonicOn W U h) (hV : IsOpen V) (hVc : IsCompact (closure V))
     (hVU : closure V ⊆ U) {x : X} (hx : x ∈ V) :
     ∫⁻ z, h z ∂(balayageMeasure W Vᶜ x) = h x := hh.2.2 V hV hVc hVU x hx
+
 /-- If $h$ is harmonic on $U$, then $x \mapsto h(x).\mathrm{toReal}$ is continuous on $U$. -/
 theorem IsBalayageHarmonicOn.continuousOn_toReal {U : Set X} {h : X → ℝ≥0∞}
     (hh : IsBalayageHarmonicOn W U h) :
     ContinuousOn (fun x ↦ (h x).toReal) U :=
   ENNReal.continuousOn_toReal.comp hh.continuousOn fun _ hx ↦ (hh.2.1 _ hx).ne
+
 /-- The zero function is harmonic on every subset $U \subseteq X$. -/
 theorem isBalayageHarmonicOn_zero (U : Set X) : IsBalayageHarmonicOn W U 0 :=
   ⟨continuousOn_const, fun _ _ ↦ ENNReal.zero_lt_top, fun _ _ _ _ _ _ ↦ by simp⟩
+
 /-- Pointwise sum of two harmonic functions on $U$ (when the first is measurable) is harmonic. -/
 theorem IsBalayageHarmonicOn.add {U : Set X} {h₁ h₂ : X → ℝ≥0∞} (hh₁ : IsBalayageHarmonicOn W U h₁)
     (hh₂ : IsBalayageHarmonicOn W U h₂) (hm₁ : Measurable h₁) :
@@ -937,6 +989,7 @@ theorem IsBalayageHarmonicOn.add {U : Set X} {h₁ h₂ : X → ℝ≥0∞} (hh�
     fun x hx ↦ ENNReal.add_lt_top.mpr ⟨hh₁.2.1 x hx, hh₂.2.1 x hx⟩, fun V hV hVc hVU x hx ↦ ?_⟩
   simp only [Pi.add_apply]
   rw [lintegral_add_left hm₁, hh₁.2.2 V hV hVc hVU x hx, hh₂.2.2 V hV hVc hVU x hx]
+
 /-- Scalar multiple $c \cdot h$ ($c \in \mathbb{R}_{\ge 0}$) of a harmonic function on $U$ is
 harmonic on $U$. -/
 theorem IsBalayageHarmonicOn.smul {U : Set X} {h : X → ℝ≥0∞}
@@ -946,6 +999,7 @@ theorem IsBalayageHarmonicOn.smul {U : Set X} {h : X → ℝ≥0∞}
     fun x hx ↦ ENNReal.mul_lt_top ENNReal.coe_lt_top (hh.2.1 x hx), fun V hV hVc hVU x hx ↦ ?_⟩
   simp only [Pi.smul_apply, ENNReal.smul_def, smul_eq_mul]
   rw [lintegral_const_mul' (c : ℝ≥0∞) h ENNReal.coe_ne_top, hh.2.2 V hV hVc hVU x hx]
+
 /-- Restriction monotonicity of `IsBalayageHarmonicOn` under $U' \subseteq U$. -/
 theorem IsBalayageHarmonicOn.mono {U U' : Set X} {h : X → ℝ≥0∞} (hh : IsBalayageHarmonicOn W U h)
     (hsub : U' ⊆ U) : IsBalayageHarmonicOn W U' h :=
@@ -962,6 +1016,7 @@ theorem IsBalayageHarmonicOn.setLIntegral_balayageMeasure_eq {U V : Set X} {h : 
     ∫⁻ z in Vᶜ, h z ∂(balayageMeasure W Vᶜ x) = h x := by
   rw [← lintegral_balayageMeasure_compl_eq_setLIntegral_compl hV h x,
     hh.lintegral_balayageMeasure_eq hV hVc hVU hx]
+
 /-- Bochner mean-value identity for a measurable harmonic function finite on $V^c$. -/
 theorem IsBalayageHarmonicOn.integral_toReal_balayageMeasure_eq {U V : Set X} {h : X → ℝ≥0∞}
     (hh : IsBalayageHarmonicOn W U h) (hm : Measurable h) (hV : IsOpen V)

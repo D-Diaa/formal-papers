@@ -1182,7 +1182,9 @@ private lemma linRegF_continuous : Continuous linRegF :=
   continuous_pi fun i ↦ by fin_cases i <;> [exact continuous_const; exact continuous_subtype_val]
 
 private def linRegNegOne : Set.Icc (-1 : ℝ) 1 := ⟨-1, by norm_num⟩
+
 private def linRegZero : Set.Icc (-1 : ℝ) 1 := ⟨0, by norm_num⟩
+
 private def linRegOne : Set.Icc (-1 : ℝ) 1 := ⟨1, by norm_num⟩
 
 private noncomputable def linRegTwoPt : ProbabilityTheory.DiscreteDesign (Set.Icc (-1 : ℝ) 1) :=

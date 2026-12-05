@@ -55,13 +55,16 @@ namespace ProbabilityTheory
 /-- Symmetric part `2⁻¹ • (A + Aᵀ)` of an `N × N` real matrix `A`. -/
 private def symmPart {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   (2 : ℝ)⁻¹ • (A + Aᵀ)
+
 /-- Definitional expansion of `symmPart`. -/
 private lemma symmPart_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     symmPart A = (2 : ℝ)⁻¹ • (A + Aᵀ) := by rfl
+
 /-- Entrywise evaluation of `symmPart`. -/
 private lemma symmPart_apply {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (i j : Fin N) :
     symmPart A i j = (2 : ℝ)⁻¹ * (A i j + A j i) := by
   simp [symmPart_def, Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply]
+
 /-- `symmPart A` is always Hermitian (symmetric over `ℝ`). -/
 private lemma isHermitian_symmPart {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     (symmPart A).IsHermitian := by
@@ -71,8 +74,10 @@ private lemma isHermitian_symmPart {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
 private lemma symmPart_eq_self {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ} (hA : A.IsSymm) :
     symmPart A = A := by
   ext i j; rw [symmPart_apply, show A j i = A i j from congr_fun (congr_fun hA i) j]; ring
+
 private lemma continuous_symmPart (N : ℕ) : Continuous (symmPart (N := N)) :=
   continuous_matrix fun i j ↦ by simp only [symmPart_apply]; fun_prop
+
 private lemma eigenvalues₀_eq_of_charpoly_eq_real {N : ℕ} {A B : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (hcp : A.charpoly = B.charpoly) :
     hA.eigenvalues₀ = hB.eigenvalues₀ :=
@@ -128,6 +133,7 @@ private lemma eigenvalues₀_map_ofReal {N : ℕ} {A : Matrix (Fin N) (Fin N) �
 `A.IsSymm`, these are the eigenvalues of `A` counted with multiplicity in nondecreasing order. -/
 def orderedEigenvalues {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : Fin N → ℝ :=
   fun i ↦ (isHermitian_symmPart A).eigenvalues₀ (finCongr (Fintype.card_fin N).symm i.rev)
+
 /-- Definitional expansion of `ProbabilityTheory.orderedEigenvalues`. -/
 theorem orderedEigenvalues_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) :
     orderedEigenvalues A i =
@@ -169,6 +175,7 @@ theorem monotone_orderedEigenvalues {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
   continuous_pi fun i ↦ (continuous_apply (finCongr (Fintype.card_fin N).symm i.rev)).comp
     (Matrix.continuous_eigenvalues₀.comp
       (Continuous.subtype_mk (continuous_symmPart N) isHermitian_symmPart))
+
 /-- `orderedEigenvalues` is Borel measurable on `Matrix (Fin N) (Fin N) ℝ`. -/
 @[fun_prop] theorem measurable_orderedEigenvalues (N : ℕ) :
     Measurable (orderedEigenvalues (N := N)) := (continuous_orderedEigenvalues N).measurable
@@ -194,6 +201,7 @@ theorem monotone_orderedEigenvalues {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
 private def eigenReindexEquiv (N : ℕ) : Fin N ≃ Fin N :=
   (Fin.revPerm.trans (finCongr (Fintype.card_fin N).symm)).trans
     (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin N))))
+
 private lemma orderedEigenvalues_eq_eigenvalues_comp {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsSymm) (i : Fin N) :
     orderedEigenvalues A i =
@@ -221,6 +229,7 @@ theorem prod_orderedEigenvalues_eq_det {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ
 theorem abs_prod_orderedEigenvalues_eq_abs_det {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsSymm) : |∏ i : Fin N, orderedEigenvalues A i| = |A.det| := by
   rw [prod_orderedEigenvalues_eq_det hA]
+
 /-- For symmetric `A`, `∏ i, |orderedEigenvalues A i| = |A.det|`. -/
 theorem prod_abs_orderedEigenvalues_eq_abs_det {N : ℕ} {A : Matrix (Fin N) (Fin N) ℝ}
     (hA : A.IsSymm) : ∏ i : Fin N, |orderedEigenvalues A i| = |A.det| := by
@@ -271,6 +280,7 @@ theorem orderedEigenvalues_smul_of_nonneg {N : ℕ} {A : Matrix (Fin N) (Fin N) 
 @[simp, grind =] theorem orderedEigenvalues_zero {N : ℕ} (i : Fin N) :
     orderedEigenvalues (0 : Matrix (Fin N) (Fin N) ℝ) i = 0 := by
   simpa using orderedEigenvalues_smul_of_nonneg le_rfl (Matrix.isSymm_zero (n := Fin N) (α := ℝ)) i
+
 /-- At `A = 1`, every ordered eigenvalue equals `1`. -/
 @[simp, grind =] theorem orderedEigenvalues_one {N : ℕ} (i : Fin N) :
     orderedEigenvalues (1 : Matrix (Fin N) (Fin N) ℝ) i = 1 := by
@@ -321,6 +331,7 @@ def IsGoiMatrix {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] (c : ℝ)
       ∫ ω, M ω i j * M ω k l ∂P =
         ((if i = k ∧ j = l then (1 : ℝ) else 0) + (if i = l ∧ j = k then (1 : ℝ) else 0)) / 2 +
           c * (if i = j ∧ k = l then (1 : ℝ) else 0)
+
 /-- Definitional unfolding of `ProbabilityTheory.IsGoiMatrix`. -/
 theorem isGoiMatrix_def {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] (c : ℝ)
     (M : Ω → Matrix (Fin N) (Fin N) ℝ) (P : Measure Ω) :
@@ -329,6 +340,7 @@ theorem isGoiMatrix_def {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] (c : ℝ)
         ∀ i j k l : Fin N, ∫ ω, M ω i j * M ω k l ∂P =
           ((if i = k ∧ j = l then (1 : ℝ) else 0) + (if i = l ∧ j = k then (1 : ℝ) else 0)) / 2 +
             c * (if i = j ∧ k = l then (1 : ℝ) else 0)) := by rfl
+
 /-- Logical equivalence characterization of `ProbabilityTheory.IsGoiMatrix`. -/
 @[simp, grind =] theorem isGoiMatrix_iff {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] (c : ℝ)
     (M : Ω → Matrix (Fin N) (Fin N) ℝ) (P : Measure Ω) :
@@ -351,10 +363,13 @@ private def matrixToEuclidean (N : ℕ) :
     (continuous_pi fun p ↦ (continuous_apply p.2).comp (continuous_apply p.1))
   continuous_invFun := continuous_matrix fun i j ↦
     (continuous_apply (i, j)).comp (PiLp.continuous_ofLp 2 _)
+
 private def matrixEntryCLM (N : ℕ) (i j : Fin N) : Matrix (Fin N) (Fin N) ℝ →L[ℝ] ℝ :=
   (EuclideanSpace.proj (i, j)).comp (matrixToEuclidean N).toContinuousLinearMap
+
 private def matrixTraceCLM (N : ℕ) : Matrix (Fin N) (Fin N) ℝ →L[ℝ] ℝ :=
   ∑ i : Fin N, matrixEntryCLM N i i
+
 private lemma matrixTraceCLM_apply (N : ℕ) (A : Matrix (Fin N) (Fin N) ℝ) :
     matrixTraceCLM N A = A.trace := by
   simp [matrixTraceCLM, Matrix.trace, matrixEntryCLM, matrixToEuclidean]
@@ -366,37 +381,47 @@ variable {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] {c : ℝ}
 
 /-- Extract `HasGaussianLaw M P` from `IsGoiMatrix c M P`. -/
 theorem hasGaussianLaw (h : IsGoiMatrix c M P) : HasGaussianLaw M P := h.1
+
 /-- Extract pathwise symmetry `(M ω).IsSymm` from `IsGoiMatrix c M P`. -/
 theorem isSymm (h : IsGoiMatrix c M P) (ω : Ω) : (M ω).IsSymm := h.2.1 ω
+
 /-- Extract entrywise zero expectation from `IsGoiMatrix c M P`. -/
 theorem integral_eq_zero (h : IsGoiMatrix c M P) (i j : Fin N) : ∫ ω, M ω i j ∂P = 0 := h.2.2.1 i j
+
 /-- Extract the entrywise second-moment formula from `IsGoiMatrix c M P`. -/
 theorem integral_mul_eq (h : IsGoiMatrix c M P) (i j k l : Fin N) :
     ∫ ω, M ω i j * M ω k l ∂P =
       ((if i = k ∧ j = l then (1 : ℝ) else 0) + (if i = l ∧ j = k then (1 : ℝ) else 0)) / 2 +
         c * (if i = j ∧ k = l then (1 : ℝ) else 0) := h.2.2.2 i j k l
+
 /-- Any measure `P` supporting a `GOI(c)` matrix is a probability measure. -/
 theorem isProbabilityMeasure (h : IsGoiMatrix c M P) : IsProbabilityMeasure P :=
   h.hasGaussianLaw.isProbabilityMeasure
+
 /-- Every matrix entry `M · i j` has a real Gaussian law under `P`. -/
 theorem hasGaussianLaw_entry (h : IsGoiMatrix c M P) (i j : Fin N) :
     HasGaussianLaw (fun ω ↦ M ω i j) P :=
   h.hasGaussianLaw.map_of_measurable (matrixEntryCLM N i j)
     (matrixEntryCLM N i j).continuous.measurable
+
 /-- Every matrix entry `M · i j` belongs to `L^2(P)`. -/
 theorem memLp_entry (h : IsGoiMatrix c M P) (i j : Fin N) : MemLp (fun ω ↦ M ω i j) 2 P :=
   (h.hasGaussianLaw_entry i j).memLp_two
+
 /-- Every matrix entry `M · i j` is `P`-integrable. -/
 theorem integrable_entry (h : IsGoiMatrix c M P) (i j : Fin N) : Integrable (fun ω ↦ M ω i j) P :=
   (h.hasGaussianLaw_entry i j).integrable
+
 /-- Every product of two entries `M · i j * M · k l` is `P`-integrable. -/
 theorem integrable_entry_mul (h : IsGoiMatrix c M P) (i j k l : Fin N) :
     Integrable (fun ω ↦ M ω i j * M ω k l) P :=
   (h.memLp_entry i j).integrable_mul (h.memLp_entry k l)
+
 /-- The matrix trace `ω ↦ (M ω).trace` has a real Gaussian law under `P`. -/
 theorem hasGaussianLaw_trace (h : IsGoiMatrix c M P) : HasGaussianLaw (fun ω ↦ (M ω).trace) P := by
   simpa only [Function.comp_def, matrixTraceCLM_apply] using
     h.hasGaussianLaw.map_of_measurable (matrixTraceCLM N) (matrixTraceCLM N).continuous.measurable
+
 /-- The matrix trace `ω ↦ (M ω).trace` belongs to `L^2(P)`. -/
 theorem memLp_trace (h : IsGoiMatrix c M P) : MemLp (fun ω ↦ (M ω).trace) 2 P :=
   h.hasGaussianLaw_trace.memLp_two
@@ -452,6 +477,7 @@ end IsGoiMatrix
 theorem not_isGoiMatrix_of_one_add_mul_lt_zero {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] {c : ℝ}
     (hN : 1 ≤ N) (hc : 1 + (N : ℝ) * c < 0) (M : Ω → Matrix (Fin N) (Fin N) ℝ) (P : Measure Ω) :
     ¬ IsGoiMatrix c M P := fun h ↦ (not_le_of_gt hc) (h.one_add_mul_nonneg hN)
+
 /-- If `1 ≤ N` and `c < -N⁻¹`, no random matrix on any measurable space satisfies `GOI(c)`. -/
 theorem not_isGoiMatrix_of_lt_neg_inv {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] {c : ℝ}
     (hN : 1 ≤ N) (hc : c < -(N : ℝ)⁻¹) (M : Ω → Matrix (Fin N) (Fin N) ℝ) (P : Measure Ω) :
@@ -641,9 +667,11 @@ end IsGoiMatrix
 `(√2)⁻¹ • unscaledGoeMatrixReal N g`. -/
 def stdGoeMatrixReal (N : ℕ) (g : Fin N × Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   (Real.sqrt 2)⁻¹ • unscaledGoeMatrixReal N g
+
 /-- Definitional expansion of `ProbabilityTheory.stdGoeMatrixReal`. -/
 theorem stdGoeMatrixReal_def (N : ℕ) (g : Fin N × Fin N → ℝ) :
     stdGoeMatrixReal N g = (Real.sqrt 2)⁻¹ • unscaledGoeMatrixReal N g := by rfl
+
 /-- Entrywise evaluation of `ProbabilityTheory.stdGoeMatrixReal`. -/
 @[simp, grind =] theorem stdGoeMatrixReal_apply (N : ℕ) (g : Fin N × Fin N → ℝ) (i j : Fin N) :
     stdGoeMatrixReal N g i j =
@@ -654,6 +682,7 @@ theorem stdGoeMatrixReal_def (N : ℕ) (g : Fin N × Fin N → ℝ) :
   by_cases hij : i = j
   · subst hij; simp only [↓reduceIte]; field_simp [(Real.sqrt_pos.mpr two_pos).ne']
   · by_cases hlt : i < j <;> simp [hij, hlt]
+
 /-- Every sample of `stdGoeMatrixReal N` is symmetric. -/
 theorem isSymm_stdGoeMatrixReal (N : ℕ) (g : Fin N × Fin N → ℝ) :
     (stdGoeMatrixReal N g).IsSymm := (isHermitian_unscaledGoeMatrixReal N g).isSymm.smul _
@@ -735,11 +764,13 @@ def canonicalGoiMatrix (N : ℕ) (c : ℝ) (g : Fin N × Fin N → ℝ) : Matrix
   stdGoeMatrixReal N g +
     ((Real.sqrt (1 + (N : ℝ) * c) - 1) * (N : ℝ)⁻¹ * (stdGoeMatrixReal N g).trace) •
       (1 : Matrix (Fin N) (Fin N) ℝ)
+
 /-- Definitional expansion of `ProbabilityTheory.canonicalGoiMatrix`. -/
 theorem canonicalGoiMatrix_def (N : ℕ) (c : ℝ) (g : Fin N × Fin N → ℝ) :
     canonicalGoiMatrix N c g = stdGoeMatrixReal N g +
       ((Real.sqrt (1 + (N : ℝ) * c) - 1) * (N : ℝ)⁻¹ * (stdGoeMatrixReal N g).trace) •
         (1 : Matrix (Fin N) (Fin N) ℝ) := by rfl
+
 /-- Entrywise evaluation of `ProbabilityTheory.canonicalGoiMatrix`. -/
 @[simp, grind =] theorem canonicalGoiMatrix_apply (N : ℕ) (c : ℝ) (g : Fin N × Fin N → ℝ)
     (i j : Fin N) : canonicalGoiMatrix N c g i j = stdGoeMatrixReal N g i j +
@@ -747,13 +778,16 @@ theorem canonicalGoiMatrix_def (N : ℕ) (c : ℝ) (g : Fin N × Fin N → ℝ) 
       else 0 := by
   rw [canonicalGoiMatrix_def, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   by_cases hij : i = j <;> simp [hij]
+
 /-- At `c = 0`, `canonicalGoiMatrix N 0` coincides identically with `stdGoeMatrixReal N`. -/
 @[simp, grind =] theorem canonicalGoiMatrix_zero_param (N : ℕ) (g : Fin N × Fin N → ℝ) :
     canonicalGoiMatrix N 0 g = stdGoeMatrixReal N g := by simp [canonicalGoiMatrix_def]
+
 /-- Every sample of `canonicalGoiMatrix N c` is symmetric. -/
 theorem isSymm_canonicalGoiMatrix (N : ℕ) (c : ℝ) (g : Fin N × Fin N → ℝ) :
     (canonicalGoiMatrix N c g).IsSymm :=
   (isSymm_stdGoeMatrixReal N g).add (Matrix.isSymm_one.smul _)
+
 /-- **Canonical `GOI(c)` realization** for all `N : ℕ` and `0 ≤ 1 + N * c`. -/
 theorem isGoiMatrix_canonicalGoiMatrix (N : ℕ) {c : ℝ} (hc : 0 ≤ 1 + (N : ℝ) * c) :
     IsGoiMatrix c (canonicalGoiMatrix N c) (gaussianMatrixMeasure N) :=
@@ -831,12 +865,15 @@ def meanModeMap (N : ℕ) (r : ℝ) : (Fin N → ℝ) →L[ℝ] (Fin N → ℝ) 
   ContinuousLinearMap.id ℝ (Fin N → ℝ) +
     (((r - 1) * (N : ℝ)⁻¹) • ∑ j : Fin N, ContinuousLinearMap.proj (R := ℝ) j).smulRight
       (fun _ : Fin N ↦ (1 : ℝ))
+
 /-- Definitional expansion of `ProbabilityTheory.meanModeMap`. -/
 theorem meanModeMap_def (N : ℕ) (r : ℝ) (x : Fin N → ℝ) (i : Fin N) :
     meanModeMap N r x i = x i + (r - 1) * (N : ℝ)⁻¹ * ∑ j : Fin N, x j := by simp [meanModeMap]
+
 /-- Coordinatewise evaluation of `ProbabilityTheory.meanModeMap`. -/
 @[simp, grind =] theorem meanModeMap_apply (N : ℕ) (r : ℝ) (x : Fin N → ℝ) (i : Fin N) :
     meanModeMap N r x i = x i + (r - 1) * (N : ℝ)⁻¹ * ∑ j : Fin N, x j := meanModeMap_def N r x i
+
 /-- At `r = 1`, `meanModeMap N 1` is the identity map on `Fin N → ℝ`. -/
 @[simp] theorem meanModeMap_one (N : ℕ) (x : Fin N → ℝ) : meanModeMap N 1 x = x := by ext i; simp
 
@@ -856,11 +893,13 @@ theorem meanModeMap_comp {N : ℕ} (hN : 1 ≤ N) (r s : ℝ) (x : Fin N → ℝ
 /-- Pairwise differences are preserved identically by `meanModeMap N r`. -/
 theorem meanModeMap_sub_meanModeMap (N : ℕ) (r : ℝ) (x : Fin N → ℝ) (i j : Fin N) :
     meanModeMap N r x i - meanModeMap N r x j = x i - x j := by simp only [meanModeMap_apply]; ring
+
 /-- `meanModeMap N r` preserves strict monotonicity for every `r : ℝ`. -/
 @[simp] theorem strictMono_meanModeMap_iff {N : ℕ} (r : ℝ) (x : Fin N → ℝ) :
     StrictMono (meanModeMap N r x) ↔ StrictMono x :=
   ⟨fun h _ _ hij ↦ by have := h hij; simp only [meanModeMap_apply] at this; linarith,
     fun h _ _ hij ↦ by have := h hij; simp only [meanModeMap_apply]; linarith⟩
+
 /-- `meanModeMap N r` preserves monotonicity (`Monotone`) for every `r : ℝ`. -/
 @[simp] theorem monotone_meanModeMap_iff {N : ℕ} (r : ℝ) (x : Fin N → ℝ) :
     Monotone (meanModeMap N r x) ↔ Monotone x :=
@@ -908,6 +947,7 @@ def goiOrderedDensity (N : ℕ) (c : ℝ) (lam : Fin N → ℝ) : ℝ :=
       Real.exp (-(∑ i : Fin N, x i ^ 2) / 2 +
         c / (2 * (1 + (N : ℝ) * c)) * (∑ i : Fin N, x i) ^ 2) *
       ∏ i : Fin N, ∏ j ∈ Finset.Ioi i, |x i - x j|) lam
+
 /-- Definitional expansion of `ProbabilityTheory.goiOrderedDensity`. -/
 theorem goiOrderedDensity_def (N : ℕ) (c : ℝ) (lam : Fin N → ℝ) :
     goiOrderedDensity N c lam = Set.indicator {x : Fin N → ℝ | Monotone x}
@@ -922,6 +962,7 @@ theorem goiOrderedDensity_of_monotone {N : ℕ} {c : ℝ} {lam : Fin N → ℝ} 
       Real.exp (-(∑ i : Fin N, lam i ^ 2) / 2 +
         c / (2 * (1 + (N : ℝ) * c)) * (∑ i : Fin N, lam i) ^ 2) *
       ∏ i : Fin N, ∏ j ∈ Finset.Ioi i, |lam i - lam j| := Set.indicator_of_mem hlam _
+
 /-- Outside `{lam | Monotone lam}`, `goiOrderedDensity N c lam` vanishes. -/
 @[simp, grind =] theorem goiOrderedDensity_of_not_monotone {N : ℕ} {c : ℝ} {lam : Fin N → ℝ}
     (hlam : ¬ Monotone lam) : goiOrderedDensity N c lam = 0 := Set.indicator_of_notMem hlam _
@@ -998,9 +1039,11 @@ private lemma measurableSet_monotone_fin (N : ℕ) :
 /-- Expectation functional `𝔼_{GOI(c)}^N[g] = ∫ lam, g lam * goiOrderedDensity N c lam ∂volume`. -/
 def goiExpectation (N : ℕ) (c : ℝ) (g : (Fin N → ℝ) → ℝ) : ℝ :=
   ∫ lam : Fin N → ℝ, g lam * goiOrderedDensity N c lam ∂volume
+
 /-- Definitional expansion of `ProbabilityTheory.goiExpectation`. -/
 theorem goiExpectation_def (N : ℕ) (c : ℝ) (g : (Fin N → ℝ) → ℝ) :
     goiExpectation N c g = ∫ lam : Fin N → ℝ, g lam * goiOrderedDensity N c lam ∂volume := by rfl
+
 /-- At `g = 0`, `goiExpectation N c` evaluates to `0`. -/
 @[simp, grind =] theorem goiExpectation_zero (N : ℕ) (c : ℝ) :
     goiExpectation N c (fun _ ↦ 0) = 0 := by simp [goiExpectation_def]

@@ -65,8 +65,10 @@ section PolyaTrunc
 theorem polyaTrunc_def (ρ : ℕ → ℝ → ℝ) (k : ℕ) (u : ℝ → ℝ) (x : ℝ) : polyaTrunc ρ k u x =
     match k with | 0 => u x / ρ 0 x | k + 1 => deriv (polyaTrunc ρ k u) x / ρ (k + 1) x := by
   cases k <;> rfl
+
 @[simp, grind =] theorem polyaTrunc_zero (ρ : ℕ → ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) :
     polyaTrunc ρ 0 u x = u x / ρ 0 x := rfl
+
 @[simp, grind =] theorem polyaTrunc_succ (ρ : ℕ → ℝ → ℝ) (k : ℕ) (u : ℝ → ℝ) (x : ℝ) :
     polyaTrunc ρ (k + 1) u x = deriv (polyaTrunc ρ k u) x / ρ (k + 1) x := rfl
 
@@ -232,10 +234,13 @@ theorem polyaBasis_def (ρ : ℕ → ℝ → ℝ) (x₀ : ℝ) (k : ℕ) (x : �
     polyaBasis ρ x₀ k x = match k with
       | 0 => ρ 0 x | k + 1 => ρ 0 x * ∫ t in x₀..x, polyaBasis (fun j ↦ ρ (j + 1)) x₀ k t := by
   cases k <;> rfl
+
 @[simp, grind =] theorem polyaBasis_zero (ρ : ℕ → ℝ → ℝ) (x₀ x : ℝ) :
     polyaBasis ρ x₀ 0 x = ρ 0 x := rfl
+
 @[simp, grind =] theorem polyaBasis_succ (ρ : ℕ → ℝ → ℝ) (x₀ : ℝ) (k : ℕ) (x : ℝ) :
     polyaBasis ρ x₀ (k + 1) x = ρ 0 x * ∫ t in x₀..x, polyaBasis (fun j ↦ ρ (j + 1)) x₀ k t := rfl
+
 /-- At the base point `x₀`, the zeroth Trench–Frobenius basis function equals `ρ 0 x₀`. -/
 @[grind =] theorem polyaBasis_eval_base_zero (ρ : ℕ → ℝ → ℝ) (x₀ : ℝ) :
     polyaBasis ρ x₀ 0 x₀ = ρ 0 x₀ := rfl
@@ -247,8 +252,10 @@ theorem polyaBasis_def (ρ : ℕ → ℝ → ℝ) (x₀ : ℝ) (k : ℕ) (x : �
 /-- The `m`-tuple `(polyaBasis ρ x₀ 0, ..., polyaBasis ρ x₀ (m - 1))`. -/
 @[expose] noncomputable def polyaBasisTuple (m : ℕ) (ρ : ℕ → ℝ → ℝ) (x₀ : ℝ) : Fin m → ℝ → ℝ :=
   fun k ↦ polyaBasis ρ x₀ k.1
+
 theorem polyaBasisTuple_def (m : ℕ) (ρ : ℕ → ℝ → ℝ) (x₀ : ℝ) :
     polyaBasisTuple m ρ x₀ = fun k ↦ polyaBasis ρ x₀ k.1 := rfl
+
 @[simp, grind =] theorem polyaBasisTuple_apply (m : ℕ) (ρ : ℕ → ℝ → ℝ) (x₀ : ℝ) (k : Fin m)
     (x : ℝ) : polyaBasisTuple m ρ x₀ k x = polyaBasis ρ x₀ k.1 x := rfl
 
@@ -611,6 +618,7 @@ theorem iteratedDeriv_polyaBasis_base_of_lt {ρ : ℕ → ℝ → ℝ} {k i : �
     (hρ_cd : ∀ j ≤ k, ContDiffOn ℝ k (ρ j) I) (hik : i < k) :
     iteratedDeriv i (polyaBasis ρ x₀ k) x₀ = 0 :=
   (iteratedDeriv_polyaBasis_base_aux hI_open hI_cvx hx₀ k hρ_cd).1 i hik
+
 /-- Exact `k`-th iterated derivative of `polyaBasis ρ x₀ k` at `x₀`. -/
 theorem iteratedDeriv_polyaBasis_base_self {ρ : ℕ → ℝ → ℝ} {k : ℕ}
     (hρ_cd : ∀ j ≤ k, ContDiffOn ℝ k (ρ j) I) :
@@ -1160,8 +1168,10 @@ theorem isECTSystemOn_polyaBasisTuple_const_one (m : ℕ) (x₀ : ℝ) :
 
 /-- Oscillatory sharpness witness `x ↦ Real.sin (x - π / 4)` solving `u'' + u = 0`. -/
 @[expose] noncomputable def disconjugacyOscWitness (x : ℝ) : ℝ := Real.sin (x - Real.pi / 4)
+
 theorem disconjugacyOscWitness_def (x : ℝ) :
     disconjugacyOscWitness x = Real.sin (x - Real.pi / 4) := rfl
+
 @[simp, grind =] theorem disconjugacyOscWitness_apply (x : ℝ) :
     disconjugacyOscWitness x = Real.sin (x - Real.pi / 4) := rfl
 

@@ -98,10 +98,13 @@ theorem dihedralCocycle_def (n : ℕ) (u : M) (p : DihedralGroup n × DihedralGr
 
 @[simp, grind =] theorem dihedralCocycle_r_r (n : ℕ) (u : M) (i j : ZMod n) :
     dihedralCocycle n u (.r i, .r j) = 1 := (rfl)
+
 @[simp, grind =] theorem dihedralCocycle_r_sr (n : ℕ) (u : M) (i j : ZMod n) :
     dihedralCocycle n u (.r i, .sr j) = 1 := (rfl)
+
 @[simp, grind =] theorem dihedralCocycle_sr_r (n : ℕ) (u : M) (i j : ZMod n) :
     dihedralCocycle n u (.sr i, .r j) = 1 := (rfl)
+
 @[simp, grind =] theorem dihedralCocycle_sr_sr (n : ℕ) (u : M) (i j : ZMod n) :
     dihedralCocycle n u (.sr i, .sr j) = u := (rfl)
 
@@ -493,7 +496,9 @@ def rotGen (n r : ℕ) : DihedralCentralExt n r :=
 
 theorem rotGen_def (n r : ℕ) :
     rotGen n r = (dihedralCentralCocycle n r).canonicalSection (.r 1) := (rfl)
+
 @[simp, grind =] theorem rotGen_left (n r : ℕ) : (rotGen n r).left = 1 := by simp [rotGen_def]
+
 @[simp, grind =] theorem rotGen_right (n r : ℕ) : (rotGen n r).right = .r 1 := by simp [rotGen_def]
 
 /-- The canonical reflection generator `b = ⟨1, sr 0⟩` of `DihedralCentralExt n r`. -/
@@ -502,7 +507,9 @@ def refGen (n r : ℕ) : DihedralCentralExt n r :=
 
 theorem refGen_def (n r : ℕ) :
     refGen n r = (dihedralCentralCocycle n r).canonicalSection (.sr 0) := (rfl)
+
 @[simp, grind =] theorem refGen_left (n r : ℕ) : (refGen n r).left = 1 := by simp [refGen_def]
+
 @[simp, grind =] theorem refGen_right (n r : ℕ) : (refGen n r).right = .sr 0 := by simp [refGen_def]
 
 /-- The canonical central kernel generator `z = inl (ofAdd 1)` of `DihedralCentralExt n r`. -/
@@ -512,8 +519,10 @@ def centralGen (n r : ℕ) : DihedralCentralExt n r :=
 theorem centralGen_def (n r : ℕ) :
     centralGen n r =
       FactorSet.inl (dihedralCentralCocycle n r) (Multiplicative.ofAdd (1 : ZMod (2 ^ r))) := (rfl)
+
 @[simp, grind =] theorem centralGen_left (n r : ℕ) :
     (centralGen n r).left = Multiplicative.ofAdd (1 : ZMod (2 ^ r)) := by simp [centralGen_def]
+
 @[simp, grind =] theorem centralGen_right (n r : ℕ) : (centralGen n r).right = 1 := by
   simp [centralGen_def]
 
@@ -604,6 +613,7 @@ def signHom (n r : ℕ) : DihedralCentralExt n r →* Multiplicative (ZMod 2) wh
 
 @[simp] theorem signHom_apply_r (n r : ℕ) (z : Multiplicative (ZMod (2 ^ r))) (i : ZMod n) :
     signHom n r ⟨z, .r i⟩ = 1 := (rfl)
+
 @[simp] theorem signHom_apply_sr (n r : ℕ) (z : Multiplicative (ZMod (2 ^ r))) (i : ZMod n) :
     signHom n r ⟨z, .sr i⟩ = Multiplicative.ofAdd (1 : ZMod 2) := (rfl)
 
@@ -612,6 +622,7 @@ all elements whose projection to `DihedralGroup n` is a rotation. -/
 def rotSubgroup (n r : ℕ) : Subgroup (DihedralCentralExt n r) := (signHom n r).ker
 
 theorem rotSubgroup_def (n r : ℕ) : rotSubgroup n r = (signHom n r).ker := (rfl)
+
 instance instNormalRotSubgroup (n r : ℕ) : (rotSubgroup n r).Normal := (signHom n r).normal_ker
 
 /-- Membership in `rotSubgroup n r` holds iff the dihedral projection is a rotation `r i`. -/
@@ -1006,9 +1017,11 @@ def charOfRoot {M : Type*} [CommGroup M] (n r : ℕ) (μ : M) (hμ : μ ^ (2 ^ (
 @[simp] theorem charOfRoot_rotGen {M : Type*} [CommGroup M] (n r : ℕ) (μ : M)
     (hμ : μ ^ (2 ^ (r + 1)) = 1) : charOfRoot n r μ hμ (rotGen n r) = 1 := by
   simp [charOfRoot, rotGen_def]
+
 @[simp] theorem charOfRoot_refGen {M : Type*} [CommGroup M] (n r : ℕ) (μ : M)
     (hμ : μ ^ (2 ^ (r + 1)) = 1) : charOfRoot n r μ hμ (refGen n r) = μ := by
   simp [charOfRoot, refGen_def]
+
 @[simp] theorem charOfRoot_centralGen {M : Type*} [CommGroup M] (n r : ℕ) (μ : M)
     (hμ : μ ^ (2 ^ (r + 1)) = 1) : charOfRoot n r μ hμ (centralGen n r) = μ ^ 2 := by
   rw [← refGen_sq, map_pow, charOfRoot_refGen]

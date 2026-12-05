@@ -40,19 +40,24 @@ variable (k : Type w) [Semiring k] {C : Type u} [Category.{v} C] [Preadditive C]
 /-- `E : C` is point-like over `k` if `σ_E` is bijective and `E ⟶ E⟦m⟧` vanishes for `m < 0`. -/
 def IsPointLike (E : C) : Prop := Function.Bijective (LinearMap.toSpanSingleton k (E ⟶ E) (𝟙 E)) ∧
   ∀ ⦃m : ℤ⦄, m < 0 → Subsingleton (E ⟶ E⟦m⟧)
+
 /-- Definitional equality expanding `IsPointLike k E`. -/
 theorem isPointLike_def (E : C) : IsPointLike k E = (Function.Bijective
     (LinearMap.toSpanSingleton k (E ⟶ E) (𝟙 E)) ∧ ∀ ⦃m : ℤ⦄, m < 0 → Subsingleton (E ⟶ E⟦m⟧)) := rfl
+
 /-- Characterization of `IsPointLike k E`. -/
 @[grind =] theorem isPointLike_iff (E : C) : IsPointLike k E ↔ Function.Bijective
     (LinearMap.toSpanSingleton k (E ⟶ E) (𝟙 E)) ∧ ∀ ⦃m : ℤ⦄, m < 0 → Subsingleton (E ⟶ E⟦m⟧) :=
   Iff.rfl
+
 /-- Codimension-`n` Bondal--Orlov point object relative to `S : C ⥤ C`. -/
 def IsBondalOrlovPoint (S : C ⥤ C) (n : ℤ) (E : C) : Prop :=
   IsPointLike k E ∧ Nonempty (S.obj E ≅ E⟦n⟧)
+
 /-- Definitional equality expanding `IsBondalOrlovPoint k S n E`. -/
 theorem isBondalOrlovPoint_def (S : C ⥤ C) (n : ℤ) (E : C) :
     IsBondalOrlovPoint k S n E = (IsPointLike k E ∧ Nonempty (S.obj E ≅ E⟦n⟧)) := rfl
+
 /-- Characterization of `IsBondalOrlovPoint k S n E`. -/
 @[simp, grind =] theorem isBondalOrlovPoint_iff (S : C ⥤ C) (n : ℤ) (E : C) :
     IsBondalOrlovPoint k S n E ↔ IsPointLike k E ∧ Nonempty (S.obj E ≅ E⟦n⟧) := Iff.rfl
@@ -63,18 +68,22 @@ variable {k : Type w} [Semiring k] {C : Type u} [Category.{v} C] [Preadditive C]
 /-- Every negative self-extension `f : E ⟶ E⟦m⟧` (`m < 0`) of a point-like object vanishes. -/
 theorem IsPointLike.hom_shift_eq_zero {E : C} (hE : IsPointLike k E) {m : ℤ} (hm : m < 0)
     (f : E ⟶ E⟦m⟧) : f = 0 := (hE.2 hm).elim f 0
+
 /-- Over `[Nontrivial k]`, every `k`-point-like object `E : C` is nonzero. -/
 theorem IsPointLike.not_isZero [Nontrivial k] {E : C} (hE : IsPointLike k E) : ¬ IsZero E :=
   not_isZero_of_injective_toSpanSingleton_id hE.1.injective
+
 /-- Point-likeness over `k` is preserved along an isomorphism `e : E ≅ E'`. -/
 theorem IsPointLike.of_iso {E E' : C} (e : E ≅ E') (hE : IsPointLike k E) : IsPointLike k E' := by
   refine ⟨(e.bijective_toSpanSingleton_id_iff k).mp hE.1, fun m hm ↦ ⟨fun f g ↦ ?_⟩⟩
   have := hE.2 hm; have hfg : e.hom ≫ f ≫ (shiftFunctor C m).map e.inv =
     e.hom ≫ g ≫ (shiftFunctor C m).map e.inv := Subsingleton.elim _ _
   exact (cancel_mono ((shiftFunctor C m).map e.inv)).mp ((Iso.cancel_iso_hom_left e _ _).mp hfg)
+
 variable (k) in /-- Isomorphisms preserve and reflect `k`-point-likeness. -/
 theorem Iso.isPointLike_iff {E E' : C} (e : E ≅ E') : IsPointLike k E ↔ IsPointLike k E' :=
   ⟨IsPointLike.of_iso e, IsPointLike.of_iso e.symm⟩
+
 /-- Point-likeness over `k` is preserved under any additive `k`-linear shift `E ↦ E⟦d⟧`. -/
 theorem IsPointLike.shift {E : C} (hE : IsPointLike k E) (d : ℤ) [(shiftFunctor C d).Additive]
     [(shiftFunctor C d).Linear k] : IsPointLike k (E⟦d⟧) := by
@@ -84,6 +93,7 @@ theorem IsPointLike.shift {E : C} (hE : IsPointLike k E) (d : ℤ) [(shiftFuncto
   have hfg : (shiftFunctor C d).preimage (f ≫ eC.hom) = (shiftFunctor C d).preimage (g ≫ eC.hom) :=
     Subsingleton.elim _ _
   exact (Iso.cancel_iso_hom_right f g eC).mp (by simpa using congrArg (shiftFunctor C d).map hfg)
+
 variable (k) in
 /-- Additive `k`-linear shifts preserve and reflect `k`-point-likeness. -/
 @[simp, grind =] theorem isPointLike_shift_iff
@@ -91,6 +101,7 @@ variable (k) in
     IsPointLike k (E⟦d⟧) ↔ IsPointLike k E :=
   ⟨fun h ↦ (h.shift (-d)).of_iso ((shiftFunctorCompIsoId C d (-d) (add_neg_cancel d)).app E),
     fun h ↦ h.shift d⟩
+
 variable (k) in /-- Shift-commuting fully faithful `k`-linear functors preserve `IsPointLike`. -/
 theorem Functor.isPointLike_obj_iff_of_commShift {D : Type u'} [Category.{v'} D] [Preadditive D]
     [CategoryTheory.Linear k D] [HasShift D ℤ] (F : C ⥤ D) [F.Additive] [F.Linear k] [F.Full]
@@ -106,12 +117,14 @@ theorem Functor.isPointLike_obj_iff_of_commShift {D : Type u'} [Category.{v'} D]
         have hfg : F.preimage (f ≫ (eI.app E).hom) = F.preimage (g ≫ (eI.app E).hom) :=
           Subsingleton.elim _ _
         simpa using congrArg F.map hfg)⟩
+
 variable (k) in
 /-- `CommShift ℤ` specialization of `Functor.isPointLike_obj_iff_of_commShift`. -/
 @[simp, grind =] theorem Functor.isPointLike_obj_iff {D : Type u'} [Category.{v'} D]
     [Preadditive D] [CategoryTheory.Linear k D] [HasShift D ℤ] (F : C ⥤ D) [F.Additive] [F.Linear k]
     [F.Full] [F.Faithful] [F.CommShift ℤ] (E : C) : IsPointLike k (F.obj E) ↔ IsPointLike k E :=
   F.isPointLike_obj_iff_of_commShift k (fun m ↦ ⟨(F.commShiftIso m).symm⟩) E
+
 variable (k) in /-- Shift-commuting `k`-linear equivalences preserve `IsBondalOrlovPoint`. -/
 theorem Equivalence.isBondalOrlovPoint_iff_of_commShift {D : Type u'} [Category.{v'} D]
     [Preadditive D] [CategoryTheory.Linear k D] [HasShift D ℤ] (Φ : C ≌ D) [Φ.functor.Additive]
@@ -125,6 +138,7 @@ theorem Equivalence.isBondalOrlovPoint_iff_of_commShift {D : Type u'} [Category.
       ⟨hFF.preimageIso ((eS.app E).symm ≪≫ eO ≪≫ eN.app E)⟩⟩,
     fun ⟨hPL, ⟨eO⟩⟩ ↦ ⟨(Φ.functor.isPointLike_obj_iff_of_commShift k hShift E).mpr hPL,
       ⟨eS.app E ≪≫ Φ.functor.mapIso eO ≪≫ (eN.app E).symm⟩⟩⟩
+
 variable (k) in /-- `CommShift ℤ` specialization of `isBondalOrlovPoint_iff_of_commShift`. -/
 theorem Equivalence.isBondalOrlovPoint_iff {D : Type u'} [Category.{v'} D] [Preadditive D]
     [CategoryTheory.Linear k D] [HasShift D ℤ] (Φ : C ≌ D) [Φ.functor.Additive] [Φ.functor.Linear k]
@@ -141,10 +155,12 @@ theorem IsPointLike.idempotent_eq_zero_or_id [HasShift C ℤ] {E : C} (hE : IsPo
     {e : E ⟶ E} (he : e ≫ e = e) : e = 0 ∨ e = 𝟙 E :=
   idempotent_eq_zero_or_id_of_bijective_toSpanSingleton_id hE.1
     (fun _ hc ↦ IsIdempotentElem.iff_eq_zero_or_one.mp hc) he
+
 /-- Over `[DivisionRing k]` with binary biproducts, every `k`-point-like `E` is indecomposable. -/
 theorem IsPointLike.indecomposable [HasShift C ℤ] [HasBinaryBiproducts C] {E : C}
     (hE : IsPointLike k E) : Indecomposable E :=
   indecomposable_of_bijective_toSpanSingleton_id_of_isDomain hE.1
+
 /-- Scaling `π : F ⟶ S` by `(Function.surjInv hF (π ≫ ι))⁻¹` gives a left inverse to `ι : S ⟶ F`. -/
 theorem inv_surjInv_smul_comp_eq_id {S F : C} (hS : ¬ IsZero S) (ι : S ⟶ F) [Mono ι] (π : F ⟶ S)
     [Epi π] (hF : Function.Surjective (LinearMap.toSpanSingleton k (F ⟶ F) (𝟙 F))) :
@@ -155,24 +171,29 @@ theorem inv_surjInv_smul_comp_eq_id {S F : C} (hS : ¬ IsZero S) (ι : S ⟶ F) 
     have hπ : π = 0 := (cancel_mono ι).mp (by simpa [h0] using hc.symm)
     simp [hπ])))
   change (c⁻¹ • π) ≫ ι = 𝟙 F; rw [Linear.smul_comp, ← hc, smul_smul, inv_mul_cancel₀ hc0, one_smul]
+
 /-- Socle-cosocle isomorphism `S ≅ F` over `[DivisionRing k]` when `σ_F` is surjective. -/
 noncomputable def socleCosocleIso {S F : C} (hS : ¬ IsZero S) (ι : S ⟶ F) [Mono ι] (π : F ⟶ S)
     [Epi π] (hF : Function.Surjective (LinearMap.toSpanSingleton k (F ⟶ F) (𝟙 F))) : S ≅ F :=
   ⟨ι, (Function.surjInv hF (π ≫ ι))⁻¹ • π, (cancel_mono ι).mp (by
     rw [Category.assoc, inv_surjInv_smul_comp_eq_id hS ι π hF, Category.comp_id, Category.id_comp]),
     inv_surjInv_smul_comp_eq_id hS ι π hF⟩
+
 /-- The forward morphism of `socleCosocleIso` is `ι`. -/
 @[simp, grind =] theorem socleCosocleIso_hom {S F : C} (hS : ¬ IsZero S) (ι : S ⟶ F) [Mono ι]
     (π : F ⟶ S) [Epi π] (hF : Function.Surjective (LinearMap.toSpanSingleton k (F ⟶ F) (𝟙 F))) :
     (socleCosocleIso hS ι π hF).hom = ι := rfl
+
 /-- The inverse morphism of `socleCosocleIso` is the rescaled epimorphism `π`. -/
 @[simp, grind =] theorem socleCosocleIso_inv {S F : C} (hS : ¬ IsZero S) (ι : S ⟶ F) [Mono ι]
     (π : F ⟶ S) [Epi π] (hF : Function.Surjective (LinearMap.toSpanSingleton k (F ⟶ F) (𝟙 F))) :
     (socleCosocleIso hS ι π hF).inv = (Function.surjInv hF (π ≫ ι))⁻¹ • π := rfl
+
 /-- Surjective `σ_F`, `¬ IsZero S`, `[Mono ι]`, and `[Epi π]` imply `IsIso ι`. -/
 theorem isIso_of_mono_of_epi_of_surjective_id {S F : C} (hS : ¬ IsZero S) (ι : S ⟶ F) [Mono ι]
     (π : F ⟶ S) [Epi π] (hF : Function.Surjective (LinearMap.toSpanSingleton k (F ⟶ F) (𝟙 F))) :
     IsIso ι := (socleCosocleIso hS ι π hF).isIso_hom
+
 /-- Surjective `σ_F`, `¬ IsZero S`, `[Mono ι]`, and `[Epi π]` imply `IsIso π`. -/
 theorem isIso_epi_of_mono_of_epi_of_surjective_id {S F : C} (hS : ¬ IsZero S) (ι : S ⟶ F) [Mono ι]
     (π : F ⟶ S) [Epi π] (hF : Function.Surjective (LinearMap.toSpanSingleton k (F ⟶ F) (𝟙 F))) :
@@ -189,21 +210,27 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShi
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] (t : TStructure C)
 /-- The `t`-cohomology support `{i : ℤ | ¬ IsZero ((t.truncGELT i (i + 1)).obj E)}` of `E : C`. -/
 def cohomologySupport (E : C) : Set ℤ := {i : ℤ | ¬ IsZero ((t.truncGELT i (i + 1)).obj E)}
+
 /-- Definitional equality expanding `t.cohomologySupport E`. -/
 theorem cohomologySupport_def (E : C) :
     t.cohomologySupport E = {i : ℤ | ¬ IsZero ((t.truncGELT i (i + 1)).obj E)} := rfl
+
 /-- Membership characterization for `t.cohomologySupport E`. -/
 @[simp, grind =] theorem mem_cohomologySupport_iff (E : C) (i : ℤ) :
     i ∈ t.cohomologySupport E ↔ ¬ IsZero ((t.truncGELT i (i + 1)).obj E) := Iff.rfl
+
 private theorem cohomologySupport_eq_of_iso {E F : C} (e : E ≅ F) :
     t.cohomologySupport E = t.cohomologySupport F := by
   ext i; exact not_congr ((t.truncGELT i (i + 1)).mapIso e).isZero_iff
+
 private theorem isZero_of_isLE_of_isGE_of_lt (E : C) (a b : ℤ) (hab : a < b) [t.IsLE E a]
     [t.IsGE E b] : IsZero E := (IsZero.iff_id_eq_zero E).mpr (t.zero (𝟙 E) a b hab)
+
 private theorem isZero_truncGELT_of_lt {E : C} {i a : ℤ} [t.IsGE E a] (hia : i < a) :
     IsZero ((t.truncGELT i (i + 1)).obj E) := by
   have : t.IsGE E (i + 1) := t.isGE_of_ge E (i + 1) a (by lia)
   exact (t.truncGE i).map_isZero (t.isZero_truncLT_obj_of_isGE (i + 1) E)
+
 private theorem isZero_truncGELT_of_gt {E : C} {i b : ℤ} [t.IsLE E b] (hbi : b < i) :
     IsZero ((t.truncGELT i (i + 1)).obj E) := by
   have : IsIso ((t.truncLTι (i + 1)).app E) :=
@@ -212,6 +239,7 @@ private theorem isZero_truncGELT_of_gt {E : C} {i b : ℤ} [t.IsLE E b] (hbi : b
   have : t.IsLE ((t.truncLT (i + 1)).obj E) (i - 1) :=
     @isLE_of_iso _ _ _ _ _ _ _ t _ _ e1.symm (i - 1) (t.isLE_of_le E b (i - 1) (by lia))
   exact t.isZero_truncGE_obj_of_isLE (i - 1) i (by lia) ((t.truncLT (i + 1)).obj E)
+
 /-- For nonzero `A` in `t.heart`, `t.cohomologySupport (A⟦d⟧) = {-d}`. -/
 @[simp, grind =] theorem cohomologySupport_shift_of_heart {A : C} (hA : t.heart A)
     (hA0 : ¬ IsZero A) (d : ℤ) : t.cohomologySupport (A⟦d⟧) = {-d} := by
@@ -231,6 +259,7 @@ private theorem isZero_truncGELT_of_gt {E : C} {i b : ℤ} [t.IsLE E b] (hbi : b
     exact hA0 (((shiftFunctor C (-d)).map_isZero
       (hZ.of_iso (e1.symm ≪≫ asIso ((t.truncGEπ (-d)).app _)))).of_iso
       ((shiftFunctorCompIsoId C d (-d) (add_neg_cancel d)).symm.app A))
+
 private theorem shift_eq_of_heart_shift_iso {A B : C} (hA : t.heart A) (hA0 : ¬ IsZero A)
     {d₁ d₂ : ℤ} (e : A⟦d₁⟧ ≅ B⟦d₂⟧) (hB : t.heart B) : d₁ = d₂ := by
   have hB0 : ¬ IsZero B := fun hZB ↦
@@ -239,6 +268,7 @@ private theorem shift_eq_of_heart_shift_iso {A B : C} (hA : t.heart A) (hA0 : ¬
   have hEq := t.cohomologySupport_eq_of_iso e
   rw [t.cohomologySupport_shift_of_heart hA hA0 d₁, t.cohomologySupport_shift_of_heart hB hB0 d₂,
     Set.singleton_eq_singleton_iff] at hEq; lia
+
 private theorem exists_max_isGE_aux (E : C) (hE : ¬ IsZero E) : ∀ (k : ℕ) (a b : ℤ),
     (b - a).toNat = k → t.IsGE E a → t.IsLE E b → ∃ a₀ : ℤ, t.IsGE E a₀ ∧ ¬ t.IsGE E (a₀ + 1)
   | 0, a, b, _, ha, hb => ⟨a, ha, fun ha1 ↦
@@ -246,6 +276,7 @@ private theorem exists_max_isGE_aux (E : C) (hE : ¬ IsZero E) : ∀ (k : ℕ) (
   | k + 1, a, b, _, ha, hb => by
       classical exact if ha1 : t.IsGE E (a + 1) then
         exists_max_isGE_aux E hE k (a + 1) b (by omega) ha1 hb else ⟨a, ha, ha1⟩
+
 private theorem exists_min_isLE_aux (E : C) (hE : ¬ IsZero E) : ∀ (k : ℕ) (a b : ℤ),
     (b - a).toNat = k → t.IsGE E a → t.IsLE E b → ∃ b₀ : ℤ, t.IsLE E b₀ ∧ ¬ t.IsLE E (b₀ - 1)
   | 0, a, b, _, ha, hb => ⟨b, hb, fun hb1 ↦
@@ -303,6 +334,7 @@ private theorem isClosed_shiftLevelSet
     ext x; obtain ⟨e⟩ := hIso x; simp only [Set.mem_ofPred_eq, t.cohomologySupport_eq_of_iso e,
       t.cohomologySupport_shift_of_heart (hHeart x) (hNonzero x) (d x), Set.mem_singleton_iff]; lia
   exact hEq ▸ hClosed (-m)
+
 /-- Under uniform amplitude bounds and closed `t`-support loci, `{x : X | d x = m}` is clopen. -/
 theorem isClopen_shiftLevelSet {a b : ℤ} (hAmp : ∀ x : X, t.IsGE (F x) a ∧ t.IsLE (F x) b)
     (hClosed : ∀ i : ℤ, IsClosed {x : X | i ∈ t.cohomologySupport (F x)})
@@ -323,6 +355,7 @@ theorem isClopen_shiftLevelSet {a b : ℤ} (hAmp : ∀ x : X, t.IsGE (F x) a ∧
     exact ⟨fun hne ↦ ⟨d x, ⟨hne, hBound x⟩, rfl⟩, fun ⟨_, ⟨hne, _⟩, hdx⟩ ↦ hdx ▸ hne⟩
   rw [hCompl]; exact ((Finset.Icc (-b) (-a)).erase m).finite_toSet.isClosed_biUnion fun k _ ↦
     t.isClosed_shiftLevelSet F A d hClosed hHeart hNonzero hIso k
+
 /-- Global shift constancy on `[ConnectedSpace X]`: `d x = d y` for all `x, y : X`. -/
 theorem shift_eq_of_isClosed_cohomologySupport [ConnectedSpace X] {a b : ℤ}
     (hAmp : ∀ x : X, t.IsGE (F x) a ∧ t.IsLE (F x) b)
@@ -332,6 +365,7 @@ theorem shift_eq_of_isClosed_cohomologySupport [ConnectedSpace X] {a b : ℤ}
   (isClopen_iff.mp (t.isClopen_shiftLevelSet F A d hAmp hClosed hHeart hNonzero hIso (d y))).elim
     (fun h0 ↦ False.elim ((Set.eq_empty_iff_forall_notMem.mp h0 y) rfl))
     (fun hU ↦ Set.eq_univ_iff_forall.mp hU x)
+
 /-- Existential constancy form on `[ConnectedSpace X]`: `∃ m : ℤ, ∀ x : X, d x = m`. -/
 theorem exists_const_shift_of_isClosed_cohomologySupport [ConnectedSpace X] {a b : ℤ}
     (hAmp : ∀ x : X, t.IsGE (F x) a ∧ t.IsLE (F x) b)
@@ -349,9 +383,11 @@ section AffineSkyscraper
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R]
 /-- Affine skyscraper `R`-module `ModuleCat.of R (R ⧸ RingHom.ker x)` at `x : R →ₐ[k] k`. -/
 def affinePointSkyscraper (x : R →ₐ[k] k) : ModuleCat.{u} R := ModuleCat.of R (R ⧸ RingHom.ker x)
+
 /-- Definitional equality expanding `affinePointSkyscraper x`. -/
 theorem affinePointSkyscraper_def (x : R →ₐ[k] k) :
     affinePointSkyscraper x = ModuleCat.of R (R ⧸ RingHom.ker x) := rfl
+
 /-- Canonical `k`-linear equivalence `(R ⧸ RingHom.ker x) ≃ₗ[k] k` induced by `x : R →ₐ[k] k`. -/
 def affinePointSkyscraperLinearEquiv (x : R →ₐ[k] k) : (R ⧸ RingHom.ker x) ≃ₗ[k] k where
   __ := (Ideal.Quotient.liftₐ (RingHom.ker x) x fun _ hr ↦ RingHom.mem_ker.mp hr).toLinearMap
@@ -360,17 +396,21 @@ def affinePointSkyscraperLinearEquiv (x : R →ₐ[k] k) : (R ⧸ RingHom.ker x)
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective q; exact Ideal.Quotient.eq.mpr
       (RingHom.mem_ker.mpr (by rw [map_sub]; exact sub_eq_zero.mpr (x.commutes (x r))))
   right_inv c := x.commutes c
+
 /-- Action of `affinePointSkyscraperLinearEquiv x` on quotient classes. -/
 @[simp, grind =] theorem affinePointSkyscraperLinearEquiv_apply (x : R →ₐ[k] k) (r : R) :
     affinePointSkyscraperLinearEquiv x (Ideal.Quotient.mk (RingHom.ker x) r) = x r := rfl
+
 /-- Inverse action of `affinePointSkyscraperLinearEquiv x` on scalars. -/
 @[simp, grind =] theorem affinePointSkyscraperLinearEquiv_symm_apply (x : R →ₐ[k] k) (c : k) :
     (affinePointSkyscraperLinearEquiv x).symm c =
       Ideal.Quotient.mk (RingHom.ker x) (algebraMap k R c) := rfl
+
 /-- Degree-`0` derived skyscraper complex `(affinePointSkyscraper x)⟦0⟧` in `D(Mod-R)`. -/
 noncomputable def affinePointSkyscraperComplex [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     (x : R →ₐ[k] k) : DerivedCategory (ModuleCat.{u} R) :=
   (DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (affinePointSkyscraper x)
+
 /-- Definitional equality expanding `affinePointSkyscraperComplex x`. -/
 theorem affinePointSkyscraperComplex_def [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     (x : R →ₐ[k] k) :
@@ -401,6 +441,7 @@ private theorem nonempty_truncLT_add_one_iso_single_homology (E : DerivedCategor
   exact ⟨e₁ ≪≫ (singleFunctor A a₀).mapIso (((singleFunctorCompHomologyFunctorIso A a₀).symm.app M₁)
     ≪≫ (homologyFunctor A a₀).mapIso e₁.symm ≪≫
     asIso ((homologyFunctor A a₀).map ((t.truncLTι (a₀ + 1)).app E)))⟩
+
 private theorem nonempty_truncGE_iso_single_homology (E : DerivedCategory A) (b₀ : ℤ) [E.IsLE b₀] :
     Nonempty ((TStructure.t.truncGE b₀).obj E ≅
       (singleFunctor A b₀).obj ((homologyFunctor A b₀).obj E)) := by
@@ -417,6 +458,7 @@ private theorem nonempty_truncGE_iso_single_homology (E : DerivedCategory A) (b�
   exact ⟨e₂ ≪≫ (singleFunctor A b₀).mapIso (((singleFunctorCompHomologyFunctorIso A b₀).symm.app M₂)
     ≪≫ (homologyFunctor A b₀).mapIso e₂.symm ≪≫
     (asIso ((homologyFunctor A b₀).map ((t.truncGEπ b₀).app E))).symm)⟩
+
 /-- Abelian-heart amplitude collapse in `DerivedCategory A` over `[DivisionRing k]`. -/
 theorem eq_and_nonempty_iso_singleFunctor_of_isPointLike {k : Type w'} [DivisionRing k]
     [CategoryTheory.Linear k A] {E : DerivedCategory A} {a₀ b₀ : ℤ} [E.IsGE a₀] [E.IsLE b₀]
@@ -448,6 +490,7 @@ theorem eq_and_nonempty_iso_singleFunctor_of_isPointLike {k : Type w'} [Division
   have hBijH := ((singleFunctor A a₀).bijective_toSpanSingleton_id_obj_iff k _).mp
     ((eEH.bijective_toSpanSingleton_id_iff k).mp hE.1)
   exact ⟨rfl, ⟨eEH ≪≫ (singleFunctor A a₀).mapIso (socleCosocleIso hS ι π hBijH.surjective).symm⟩⟩
+
 /-- Shifted degree-`0` formulation of `eq_and_nonempty_iso_singleFunctor_of_isPointLike`. -/
 theorem eq_and_nonempty_iso_single_shift_of_isPointLike {k : Type w'} [DivisionRing k]
     [CategoryTheory.Linear k A] {E : DerivedCategory A} {a₀ b₀ : ℤ} [E.IsGE a₀] [E.IsLE b₀]
@@ -456,6 +499,7 @@ theorem eq_and_nonempty_iso_single_shift_of_isPointLike {k : Type w'} [DivisionR
     a₀ = b₀ ∧ Nonempty (E ≅ ((singleFunctor A 0).obj S)⟦-a₀⟧) := by
   obtain ⟨hEq, ⟨e⟩⟩ := eq_and_nonempty_iso_singleFunctor_of_isPointLike hab hE hS π ι
   exact ⟨hEq, ⟨e ≪≫ ((singleFunctors A).shiftIso (-a₀) a₀ 0 (by lia)).symm.app S⟩⟩
+
 private theorem isPointLike_singleFunctor_zero_shift {k : Type w'} [Ring k]
     [CategoryTheory.Linear k A] {M : A}
     (hM : Function.Bijective (LinearMap.toSpanSingleton k (M ⟶ M) (𝟙 M))) (n : ℤ) :
@@ -474,19 +518,23 @@ private lemma conj_smul_id {R₀ : Type*} [Semiring R₀] {C : Type*} [Category*
   rw [← cancel_epi e.hom, Linear.comp_smul, Category.comp_id, ← Category.id_comp e.hom,
     ← Linear.smul_comp, h, Category.assoc, Category.assoc, e.inv_hom_id, Category.comp_id,
     Category.id_comp]
+
 private lemma conj_smul_id_eq {R₀ : Type*} [Semiring R₀] {C : Type*} [Category* C] [Preadditive C]
     [CategoryTheory.Linear R₀ C] {X Y : C} (e : X ≅ Y) {a b : R₀}
     (h : a • (𝟙 X : X ⟶ X) = b • 𝟙 X) : a • (𝟙 Y : Y ⟶ Y) = b • 𝟙 Y :=
   conj_smul_id e a (b • 𝟙 Y) (by rw [h, Linear.smul_comp, Linear.comp_smul, Category.id_comp,
     e.hom_inv_id])
+
 private theorem algebraMap_smul_hom_moduleCat {M N : ModuleCat.{u} R} (c : k) (f : M ⟶ N) :
     (algebraMap k R c) • f = c • f :=
   ModuleCat.hom_ext (LinearMap.ext fun m ↦ algebraMap_smul R c (f.hom m))
+
 private theorem smul_id_affinePointSkyscraper (x : R →ₐ[k] k) (r : R) :
     r • 𝟙 (affinePointSkyscraper x) = (x r) • 𝟙 (affinePointSkyscraper x) := by
   rw [← algebraMap_smul_hom_moduleCat]; refine ModuleCat.hom_ext (LinearMap.ext fun q ↦ ?_)
   obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective q
   exact Ideal.Quotient.eq.mpr (RingHom.mem_ker.mpr (by simp))
+
 private theorem bijective_toSpanSingleton_id_affinePointSkyscraper (x : R →ₐ[k] k) :
     Function.Bijective (LinearMap.toSpanSingleton k
       (affinePointSkyscraper x ⟶ affinePointSkyscraper x) (𝟙 (affinePointSkyscraper x))) := by
@@ -512,10 +560,12 @@ variable [HasDerivedCategory.{w} (ModuleCat.{u} R)]
 theorem isPointLike_affinePointSkyscraperComplex_shift (x : R →ₐ[k] k) (n : ℤ) :
     IsPointLike k ((affinePointSkyscraperComplex x)⟦n⟧) :=
   isPointLike_singleFunctor_zero_shift (bijective_toSpanSingleton_id_affinePointSkyscraper x) n
+
 /-- The degree-`0` affine skyscraper `affinePointSkyscraperComplex x` is `k`-point-like. -/
 theorem isPointLike_affinePointSkyscraperComplex (x : R →ₐ[k] k) :
     IsPointLike k (affinePointSkyscraperComplex x) :=
   (isPointLike_affinePointSkyscraperComplex_shift x 0).of_iso ((shiftFunctorZero _ ℤ).app _)
+
 /-- Compatibility of `algebraMap k R` and `k`-scalar endomorphisms on `D(Mod-R)`. -/
 theorem algebraMap_smul_id_derivedModuleCat (E : DerivedCategory (ModuleCat.{u} R)) (c : k) :
     (algebraMap k R c) • (𝟙 E : E ⟶ E) = c • (𝟙 E : E ⟶ E) := by
@@ -524,6 +574,7 @@ theorem algebraMap_smul_id_derivedModuleCat (E : DerivedCategory (ModuleCat.{u} 
     HomologicalComplex.hom_ext _ _ fun i ↦ algebraMap_smul_hom_moduleCat c (𝟙 (K.X i))
   exact conj_smul_id_eq (Q.objObjPreimageIso E)
     (by rw [← Q.map_id, ← Functor.map_smul, ← Functor.map_smul]; exact congrArg Q.map hK)
+
 /-- Central `k`-point `x_E : R →ₐ[k] k` induced by the central `R`-action on `k`-point-like `E`. -/
 noncomputable def centralPointAlgHom {E : DerivedCategory (ModuleCat.{u} R)}
     (hE : IsPointLike k E) : R →ₐ[k] k :=
@@ -534,10 +585,12 @@ noncomputable def centralPointAlgHom {E : DerivedCategory (ModuleCat.{u} R)}
         rw [Linear.smul_comp, Linear.comp_smul, Category.comp_id, mul_comm, mul_smul]
       map_zero' := End.ext (zero_smul R (𝟙 E)), map_add' := fun r s ↦ End.ext (add_smul r s (𝟙 E))
       commutes' := fun c ↦ End.ext (algebraMap_smul_id_derivedModuleCat E c) }
+
 /-- The scalar action of `centralPointAlgHom hE r` on `𝟙 E` agrees with `r • 𝟙 E`. -/
 @[simp, grind =] theorem centralPointAlgHom_smul_id {E : DerivedCategory (ModuleCat.{u} R)}
     (hE : IsPointLike k E) (r : R) : centralPointAlgHom hE r • (𝟙 E : E ⟶ E) = r • 𝟙 E :=
   scalarEndAlgEquiv_smul_id hE.1 (End.of (r • 𝟙 E))
+
 /-- `centralPointAlgHom hE` is the unique `x : R →ₐ[k] k` with `x r • 𝟙 E = r • 𝟙 E`. -/
 theorem eq_centralPointAlgHom_of_smul_id {E : DerivedCategory (ModuleCat.{u} R)}
     (hE : IsPointLike k E) {x : R →ₐ[k] k} (hx : ∀ r : R, x r • (𝟙 E : E ⟶ E) = r • 𝟙 E) :
@@ -545,17 +598,20 @@ theorem eq_centralPointAlgHom_of_smul_id {E : DerivedCategory (ModuleCat.{u} R)}
   ext r; refine hE.1.injective ?_
   simpa only [LinearMap.toSpanSingleton_apply] using
     (hx r).trans (centralPointAlgHom_smul_id hE r).symm
+
 private theorem centralPointAlgHom_of_iso {E F : DerivedCategory (ModuleCat.{u} R)} (e : E ≅ F)
     (hE : IsPointLike k E) (hF : IsPointLike k F) : centralPointAlgHom hE = centralPointAlgHom hF :=
   eq_centralPointAlgHom_of_smul_id hF fun r ↦ conj_smul_id e (centralPointAlgHom hE r) (r • 𝟙 F)
     (by rw [centralPointAlgHom_smul_id, Linear.smul_comp, Linear.comp_smul, Category.id_comp,
       e.hom_inv_id])
+
 /-- Shifting a `k`-point-like object leaves `centralPointAlgHom` unchanged. -/
 @[simp, grind =] theorem centralPointAlgHom_shift {E : DerivedCategory (ModuleCat.{u} R)}
     (hE : IsPointLike k E) (n : ℤ) : centralPointAlgHom (hE.shift n) = centralPointAlgHom hE := by
   refine (eq_centralPointAlgHom_of_smul_id (hE.shift n) fun r ↦ ?_).symm
   rw [← (shiftFunctor _ n).map_id, ← Functor.map_smul, centralPointAlgHom_smul_id,
     Functor.map_smul, (shiftFunctor _ n).map_id]
+
 /-- The central point of `affinePointSkyscraperComplex x` is `x`. -/
 @[simp, grind =] theorem centralPointAlgHom_affinePointSkyscraperComplex (x : R →ₐ[k] k) :
     centralPointAlgHom (isPointLike_affinePointSkyscraperComplex x) = x := by
@@ -613,6 +669,7 @@ private theorem exists_mono_and_epi_affinePointSkyscraper (x : R →ₐ[k] k) {M
     change (affinePointSkyscraperLinearEquiv x).symm
         (φ ((affinePointSkyscraperLinearEquiv x y) • m₀)) = y
     rw [φ.map_smul, hφm₀, smul_eq_mul, mul_one, LinearEquiv.symm_apply_apply]
+
 /-- Point and shift uniqueness for shifted affine skyscraper complexes over `[Field k]`. -/
 theorem point_and_shift_eq_of_affinePointSkyscraperComplex_shift_iso
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] {x y : R →ₐ[k] k} {m n : ℤ}
@@ -630,6 +687,7 @@ theorem point_and_shift_eq_of_affinePointSkyscraperComplex_shift_iso
   have hyH : t.heart (affinePointSkyscraperComplex y) :=
     (t.mem_heart_iff ((singleFunctor _ 0).obj _)).mpr ⟨inferInstance, inferInstance⟩
   exact ⟨hxy, t.shift_eq_of_heart_shift_iso hxH hxPL.not_isZero e hyH⟩
+
 /-- Huybrechts's affine classification of bounded `k`-point-like objects in `D(Mod-R)`. -/
 theorem existsUnique_shift_iso_affinePointSkyscraperComplex_of_isPointLike
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (E : DerivedCategory (ModuleCat.{u} R)) {a b : ℤ}
@@ -688,6 +746,7 @@ private theorem ker_aeval_zero (k : Type u) [Field k] :
     RingHom.ker (Polynomial.aeval (0 : k) : Polynomial k →ₐ[k] k) = Ideal.span {X} := by
   ext p; rw [RingHom.mem_ker, coe_aeval_eq_eval, Ideal.mem_span_singleton, ← IsRoot.def]
   simpa only [map_zero, sub_zero] using (dvd_iff_isRoot (a := (0 : k))).symm
+
 /-- Non-exceptionality on `𝔸^1_k`: over `[Field k]`, `Hom(k_0⟦0⟧, k_0⟦1⟧) ≠ 0` in `D(Mod-k[X])`. -/
 theorem exists_hom_ne_zero_affinePointSkyscraperComplex_polynomial_zero (k : Type u) [Field k]
     [HasDerivedCategory.{w} (ModuleCat.{u} (Polynomial k))] :
@@ -789,24 +848,31 @@ variable {k : Type u}
 private lemma Scheme.Modules.smul_hom_eq [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
     {M N : X.Modules} (c : k) (φ : M ⟶ N) :
     c • φ = M.globalSectionsSmul (Scheme.Modules.baseRingToGlobalSections k X c) ≫ φ := rfl
+
 /-- The skyscraper `𝒪_X`-module `x_* 𝒪_{Spec k}` at `x : Spec (.of k) ⟶ X`. -/
 noncomputable def pointSkyscraperSheaf [CommRing k] {X : Scheme.{u}} (x : Spec (.of k) ⟶ X) :
     X.Modules := (Scheme.Modules.pushforward x).obj (SheafOfModules.unit _)
+
 /-- Definitional equality expanding `pointSkyscraperSheaf x`. -/
 theorem pointSkyscraperSheaf_def [CommRing k] {X : Scheme.{u}} (x : Spec (.of k) ⟶ X) :
     pointSkyscraperSheaf x = (Scheme.Modules.pushforward x).obj (SheafOfModules.unit _) := rfl
+
 /-- Degree-`0` derived skyscraper complex `(pointSkyscraperSheaf x)⟦0⟧` in `D(𝒪_X)`. -/
 noncomputable def pointSkyscraperComplex [CommRing k] {X : Scheme.{u}}
     [HasDerivedCategory.{w} X.Modules] (x : Spec (.of k) ⟶ X) : DerivedCategory X.Modules :=
   (DerivedCategory.singleFunctor X.Modules 0).obj (pointSkyscraperSheaf x)
+
 /-- Definitional equality expanding `pointSkyscraperComplex x`. -/
 theorem pointSkyscraperComplex_def [CommRing k] {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
     (x : Spec (.of k) ⟶ X) : pointSkyscraperComplex x =
       (DerivedCategory.singleFunctor X.Modules 0).obj (pointSkyscraperSheaf x) := rfl
+
 private noncomputable def toSkyTop [CommRing k] {X : Scheme.{u}} (x : Spec (.of k) ⟶ X) :
     Γ(Spec (.of k), ⊤) → Γ(pointSkyscraperSheaf x, ⊤) := id
+
 private noncomputable def ofSkyTop [CommRing k] {X : Scheme.{u}} (x : Spec (.of k) ⟶ X) :
     Γ(pointSkyscraperSheaf x, ⊤) → Γ(Spec (.of k), ⊤) := id
+
 private theorem skyscraper_smul_top_one [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
     (x : Spec (.of k) ⟶ X) (hx : x ≫ (X ↘ Spec (.of k)) = 𝟙 _) (c : k) :
     ofSkyTop x ((c • 𝟙 (pointSkyscraperSheaf x)).app ⊤ (toSkyTop x 1)) =
@@ -866,12 +932,14 @@ private theorem bijective_toSpanSingleton_id_pointSkyscraperSheaf (k : Type u) [
         Opens.ext (Set.eq_empty_iff_forall_notMem.mpr fun y hy ↦ hne ⟨y, hy⟩)
       exact (by rw [hbot]; exact Module.subsingleton Γ(Spec (.of k), ⊥) Γ(unitK, ⊥) :
         Subsingleton Γ(unitK, x ⁻¹ᵁ U)).elim _ _
+
 /-- Shifted skyscraper `(pointSkyscraperComplex x)⟦m⟧` at a `k`-rational point `x` is point-like. -/
 theorem isPointLike_pointSkyscraperComplex_shift (k : Type u) [Field k] {X : Scheme.{u}}
     [X.Over (Spec (.of k))] [HasDerivedCategory.{w} X.Modules] (x : Spec (.of k) ⟶ X)
     (hx : x ≫ (X ↘ Spec (.of k)) = 𝟙 _) (m : ℤ) : IsPointLike k ((pointSkyscraperComplex x)⟦m⟧) :=
   DerivedCategory.isPointLike_singleFunctor_zero_shift
     (bijective_toSpanSingleton_id_pointSkyscraperSheaf k x hx) m
+
 /-- The `k`-rational origin section `[1 : 0 : ... : 0] : Spec (.of k) ⟶ ℙ^n_k`. -/
 noncomputable def symProjOriginSection (k : Type u) [CommRing k] (n : ℕ) :
     Spec (.of k) ⟶ Proj (TauCeti.SymmetricAlgebra.homogeneousSubmodule k (Fin (n + 1) → k)) :=
@@ -880,6 +948,7 @@ noncomputable def symProjOriginSection (k : Type u) [CommRing k] (n : ℕ) :
     ((Pi.basisFun k (Fin (n + 1))).constr k fun j ↦ if j = 0 then (1 : k) else 0)).toRingHom
     (by change IsUnit (SymmetricAlgebra.lift _ x₀); simp [x₀]))) ≫
   Proj.awayι _ x₀ (TauCeti.SymmetricAlgebra.ι_mem_homogeneousSubmodule k _ _) one_pos
+
 /-- `symProjOriginSection k n` is a section of `ℙ^n_k ⟶ Spec (.of k)`. -/
 @[simp, grind =] theorem symProjOriginSection_over (k : Type u) [CommRing k] (n : ℕ) :
     symProjOriginSection k n ≫
@@ -888,12 +957,14 @@ noncomputable def symProjOriginSection (k : Type u) [CommRing k] (n : ℕ) :
   rw [symProjOriginSection, Category.assoc, TauCeti.SymmetricAlgebra.over_eq_projToSpec,
     TauCeti.SymmetricAlgebra.awayι_projToSpec, ← Spec.map_comp, ← Spec.map_id (.of k)]
   congr 1; ext c; exact (Away.lift_algebraMap _ _ _).trans (AlgHom.commutes _ c)
+
 /-- Concrete `ℙ^n_k` instantiation: shifted skyscrapers at `[1 : 0 : ... : 0]` are point-like. -/
 theorem isPointLike_pointSkyscraperComplex_projectiveSpace (k : Type u) [Field k] (n : ℕ)
     [HasDerivedCategory.{w}
       (Proj (TauCeti.SymmetricAlgebra.homogeneousSubmodule k (Fin (n + 1) → k))).Modules] (m : ℤ) :
     IsPointLike k ((pointSkyscraperComplex (symProjOriginSection k n))⟦m⟧) :=
   isPointLike_pointSkyscraperComplex_shift k _ (symProjOriginSection_over k n) m
+
 /-- Concrete `ℙ^1_k` instantiation: shifted skyscrapers at `[0 : 1]` are point-like over `k`. -/
 theorem isPointLike_pointSkyscraperComplex_projectiveLine_infinity (k : Type u) [Field k]
     [HasDerivedCategory.{w} (TauCeti.AlgebraicGeometry.projectiveLine k).Modules] (m : ℤ) :
@@ -901,24 +972,29 @@ theorem isPointLike_pointSkyscraperComplex_projectiveLine_infinity (k : Type u) 
       ((pointSkyscraperComplex (TauCeti.AlgebraicGeometry.projectiveLine.infinitySection k))⟦m⟧) :=
   isPointLike_pointSkyscraperComplex_shift k _
     (TauCeti.AlgebraicGeometry.projectiveLine.infinitySection_over k) m
+
 /-- Canonical `Algebra ↑(.of k) ↑(.of (Polynomial k))` instance. -/
 noncomputable scoped instance instAlgebraCommRingCatOfPolynomial (k : Type u) [CommRing k] :
     Algebra (CommRingCat.of k) (CommRingCat.of (Polynomial k)) := inferInstanceAs (Algebra k _)
+
 /-- The `k`-rational point `x_a : Spec (.of k) ⟶ Spec (.of (Polynomial k))` at `a : k`. -/
 noncomputable def specPolynomialPointSection (k : Type u) [CommRing k] (a : k) :
     Spec (.of k) ⟶ Spec (.of (Polynomial k)) :=
   Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom a))
+
 /-- `specPolynomialPointSection k a` is a section of `Spec (.of (Polynomial k)) ⟶ Spec (.of k)`. -/
 @[simp, grind =] theorem specPolynomialPointSection_over (k : Type u) [CommRing k] (a : k) :
     specPolynomialPointSection k a ≫ (Spec (.of (Polynomial k)) ↘ Spec (.of k)) =
       𝟙 (Spec (.of k)) := by
   rw [specPolynomialPointSection, specOverSpec_over, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
     ← Spec.map_id]; congr 2; ext c; change Polynomial.eval a (Polynomial.C c) = c; simp
+
 /-- Concrete `𝔸^1_k` instantiation: shifted skyscrapers at `x_a` are point-like over `k`. -/
 theorem isPointLike_pointSkyscraperComplex_specPolynomial (k : Type u) [Field k] (a : k)
     [HasDerivedCategory.{w} (Spec (.of (Polynomial k))).Modules] (m : ℤ) :
     IsPointLike k ((pointSkyscraperComplex (specPolynomialPointSection k a))⟦m⟧) :=
   isPointLike_pointSkyscraperComplex_shift k _ (specPolynomialPointSection_over k a) m
+
 /-- On `𝔸^1_k = Spec (.of (Polynomial k))` over `[Field k]`, `𝒪_{𝔸^1_k}⟦0⟧` is NOT point-like. -/
 theorem not_isPointLike_structureComplex_specPolynomial (k : Type u) [Field k]
     [HasDerivedCategory.{w} (Spec (.of (Polynomial k))).Modules] :

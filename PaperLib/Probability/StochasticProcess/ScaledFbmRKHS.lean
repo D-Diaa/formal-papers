@@ -184,8 +184,10 @@ noncomputable def scaledFbmParametersHalf : ScaledFbmParameters where
 
 /-- `Fact (0 ≤ p.D)` instance for `p : ScaledFbmParameters`. -/
 instance instFactNonnegDScaledFbmParameters (p : ScaledFbmParameters) : Fact (0 ≤ p.D) := ⟨p.hD⟩
+
 /-- `Fact (0 < p.H)` instance for `p : ScaledFbmParameters`. -/
 instance instFactPosHScaledFbmParameters (p : ScaledFbmParameters) : Fact (0 < p.H) := ⟨p.hH0⟩
+
 /-- `Fact (p.H ≤ 1)` instance for `p : ScaledFbmParameters`. -/
 instance instFactLeOneHScaledFbmParameters (p : ScaledFbmParameters) : Fact (p.H ≤ 1) := ⟨p.hH1⟩
 

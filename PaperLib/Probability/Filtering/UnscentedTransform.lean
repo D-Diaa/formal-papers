@@ -77,10 +77,12 @@ section Parameters
 
 /-- Scaled unscented composite shift parameter `λ = α² (M + κ) - M`. -/
 def utLambda (M : ℕ) (α κ : ℝ) : ℝ := α ^ 2 * ((M : ℝ) + κ) - (M : ℝ)
+
 lemma utLambda_def (M : ℕ) (α κ : ℝ) : utLambda M α κ = α ^ 2 * ((M : ℝ) + κ) - (M : ℝ) := rfl
 
 /-- Scaled unscented radial spread `M + λ(M, α, κ)`. -/
 def utSpread (M : ℕ) (α κ : ℝ) : ℝ := (M : ℝ) + utLambda M α κ
+
 lemma utSpread_def (M : ℕ) (α κ : ℝ) : utSpread M α κ = (M : ℝ) + utLambda M α κ := rfl
 
 /-- The radial spread `utSpread M α κ` simplifies to `α² (M + κ)`. -/
@@ -113,6 +115,7 @@ theorem utSpread_default_pos (M : ℕ) : 0 < utSpread M (1 / 1000) (3 - (M : ℝ
 
 /-- Central mean quadrature weight `w₀⁽ᵐ⁾ = λ / (M + λ)`. -/
 noncomputable def utMeanWeight0 (M : ℕ) (lam : ℝ) : ℝ := lam / ((M : ℝ) + lam)
+
 lemma utMeanWeight0_def (M : ℕ) (lam : ℝ) : utMeanWeight0 M lam = lam / ((M : ℝ) + lam) := rfl
 
 @[simp, grind =]
@@ -120,11 +123,13 @@ theorem utMeanWeight0_zero (M : ℕ) : utMeanWeight0 M 0 = 0 := by simp [utMeanW
 
 /-- Central covariance quadrature weight `w₀⁽ᶜ⁾ = w₀⁽ᵐ⁾ + (1 - α² + β)`. -/
 noncomputable def utCovWeight0 (M : ℕ) (lam α β : ℝ) : ℝ := utMeanWeight0 M lam + (1 - α ^ 2 + β)
+
 lemma utCovWeight0_def (M : ℕ) (lam α β : ℝ) :
     utCovWeight0 M lam α β = utMeanWeight0 M lam + (1 - α ^ 2 + β) := rfl
 
 /-- Off-center symmetric quadrature weight `wₛ = 1 / (2 (M + λ))`. -/
 noncomputable def utSideWeight (M : ℕ) (lam : ℝ) : ℝ := 1 / (2 * ((M : ℝ) + lam))
+
 lemma utSideWeight_def (M : ℕ) (lam : ℝ) : utSideWeight M lam = 1 / (2 * ((M : ℝ) + lam)) := rfl
 
 /-- Strict positivity of `utSideWeight M lam` when `0 < M + lam`. -/
@@ -229,9 +234,11 @@ lemma utMeanWeight_def (ι : Type*) [Fintype ι] (lam : ℝ) (s : UTIdx ι) :
 @[simp, grind =]
 theorem utMeanWeight_none (ι : Type*) [Fintype ι] (lam : ℝ) :
     utMeanWeight ι lam none = utMeanWeight0 (Fintype.card ι) lam := rfl
+
 @[simp, grind =]
 theorem utMeanWeight_inl (ι : Type*) [Fintype ι] (lam : ℝ) (i : ι) :
     utMeanWeight ι lam (some (Sum.inl i)) = utSideWeight (Fintype.card ι) lam := rfl
+
 @[simp, grind =]
 theorem utMeanWeight_inr (ι : Type*) [Fintype ι] (lam : ℝ) (i : ι) :
     utMeanWeight ι lam (some (Sum.inr i)) = utSideWeight (Fintype.card ι) lam := rfl
@@ -252,9 +259,11 @@ lemma utCovWeight_def (ι : Type*) [Fintype ι] (lam α β : ℝ) (s : UTIdx ι)
 @[simp, grind =]
 theorem utCovWeight_none (ι : Type*) [Fintype ι] (lam α β : ℝ) :
     utCovWeight ι lam α β none = utCovWeight0 (Fintype.card ι) lam α β := rfl
+
 @[simp, grind =]
 theorem utCovWeight_inl (ι : Type*) [Fintype ι] (lam α β : ℝ) (i : ι) :
     utCovWeight ι lam α β (some (Sum.inl i)) = utSideWeight (Fintype.card ι) lam := rfl
+
 @[simp, grind =]
 theorem utCovWeight_inr (ι : Type*) [Fintype ι] (lam α β : ℝ) (i : ι) :
     utCovWeight ι lam α β (some (Sum.inr i)) = utSideWeight (Fintype.card ι) lam := rfl
@@ -278,11 +287,13 @@ lemma utSigmaPoint_def {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι
 @[simp, grind =]
 theorem utSigmaPoint_none {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ) (lam : ℝ) :
     utSigmaPoint m L lam none = m := rfl
+
 @[simp, grind =]
 theorem utSigmaPoint_inl {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ) (lam : ℝ)
     (i : ι) :
     utSigmaPoint m L lam (some (Sum.inl i)) =
       m + Real.sqrt ((Fintype.card ι : ℝ) + lam) • (fun j ↦ L j i) := rfl
+
 @[simp, grind =]
 theorem utSigmaPoint_inr {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ) (lam : ℝ)
     (i : ι) :
@@ -302,11 +313,13 @@ lemma utSigmaPointFin_def {M : ℕ} (m : Fin M → ℝ) (L : Matrix (Fin M) (Fin
 @[simp, grind =]
 theorem utSigmaPointFin_zero {M : ℕ} (m : Fin M → ℝ) (L : Matrix (Fin M) (Fin M) ℝ) (lam : ℝ) :
     utSigmaPointFin m L lam 0 = m := by simp [utSigmaPointFin_def]
+
 @[simp, grind =]
 theorem utSigmaPointFin_inl {M : ℕ} (m : Fin M → ℝ) (L : Matrix (Fin M) (Fin M) ℝ) (lam : ℝ)
     (i : Fin M) :
     utSigmaPointFin m L lam ⟨i.1 + 1, by omega⟩ =
       m + Real.sqrt ((M : ℝ) + lam) • (fun j ↦ L j i) := by simp [utSigmaPointFin_def]
+
 @[simp, grind =]
 theorem utSigmaPointFin_inr {M : ℕ} (m : Fin M → ℝ) (L : Matrix (Fin M) (Fin M) ℝ) (lam : ℝ)
     (i : Fin M) :
@@ -322,12 +335,15 @@ theorem utSigmaPointFin_utIdxFinEquiv {M : ℕ} (m : Fin M → ℝ) (L : Matrix 
 noncomputable def utPosMatrix {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ)
     (lam : ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun j i ↦ utSigmaPoint m L lam (some (Sum.inl i)) j
+
 lemma utPosMatrix_def {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ) (lam : ℝ) :
     utPosMatrix m L lam = Matrix.of fun j i ↦ utSigmaPoint m L lam (some (Sum.inl i)) j := rfl
+
 @[simp, grind =]
 theorem utPosMatrix_apply {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ) (lam : ℝ)
     (j i : ι) :
     utPosMatrix m L lam j i = m j + Real.sqrt ((Fintype.card ι : ℝ) + lam) * L j i := rfl
+
 /-- Column `i` of `utPosMatrix m L lam` is the `+i` sigma point. -/
 @[simp]
 theorem col_utPosMatrix {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ) (lam : ℝ)
@@ -338,12 +354,15 @@ theorem col_utPosMatrix {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix �
 noncomputable def utNegMatrix {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ)
     (lam : ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun j i ↦ utSigmaPoint m L lam (some (Sum.inr i)) j
+
 lemma utNegMatrix_def {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ) (lam : ℝ) :
     utNegMatrix m L lam = Matrix.of fun j i ↦ utSigmaPoint m L lam (some (Sum.inr i)) j := rfl
+
 @[simp, grind =]
 theorem utNegMatrix_apply {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ) (lam : ℝ)
     (j i : ι) :
     utNegMatrix m L lam j i = m j - Real.sqrt ((Fintype.card ι : ℝ) + lam) * L j i := rfl
+
 /-- Column `i` of `utNegMatrix m L lam` is the `-i` sigma point. -/
 @[simp]
 theorem col_utNegMatrix {ι : Type*} [Fintype ι] (m : ι → ℝ) (L : Matrix ι ι ℝ) (lam : ℝ)

@@ -157,21 +157,26 @@ variable {α : Type*} [TopologicalSpace α]
 /-- The set of length-`n` contiguous factors of configurations in `X : Subshift α ℤ`. -/
 def Subshift.biLanguageOfLength (X : Subshift α ℤ) (n : ℕ) : Set (List α) :=
   {u | ∃ x ∈ X, ∃ i : ℤ, InfiniteWord.biSlice x i n = u}
+
 theorem Subshift.biLanguageOfLength_def (X : Subshift α ℤ) (n : ℕ) :
     X.biLanguageOfLength n = {u | ∃ x ∈ X, ∃ i : ℤ, InfiniteWord.biSlice x i n = u} := rfl
+
 @[simp, grind =] theorem Subshift.mem_biLanguageOfLength_iff {X : Subshift α ℤ} {n : ℕ}
     {u : List α} : u ∈ X.biLanguageOfLength n ↔
       ∃ x ∈ X, ∃ i : ℤ, InfiniteWord.biSlice x i n = u := Iff.rfl
+
 /-- By shift invariance of `X`, `u ∈ X.biLanguageOfLength n` iff `u` occurs at `0` in some `x ∈ X`.
 -/
 theorem Subshift.mem_biLanguageOfLength_iff_zero {X : Subshift α ℤ} {n : ℕ} {u : List α} :
     u ∈ X.biLanguageOfLength n ↔ ∃ x ∈ X, InfiniteWord.biSlice x 0 n = u :=
   ⟨fun ⟨x, hx, i, hi⟩ ↦ ⟨shift i x, X.mapsTo i hx, by rw [biSlice_shift_int, zero_add, hi]⟩,
     fun ⟨x, hx, hx0⟩ ↦ ⟨x, hx, 0, hx0⟩⟩
+
 /-- Every word in `X.biLanguageOfLength n` has length `n`. -/
 theorem Subshift.length_eq_of_mem_biLanguageOfLength {X : Subshift α ℤ} {n : ℕ} {u : List α}
     (hu : u ∈ X.biLanguageOfLength n) : u.length = n := by
   obtain ⟨x, _, i, rfl⟩ := hu; exact InfiniteWord.length_biSlice x i n
+
 /-- For a nonempty subshift `X`, the length-`0` factor language is `{[]}`. -/
 theorem Subshift.biLanguageOfLength_zero {X : Subshift α ℤ} (hX : (X : Set (ℤ → α)).Nonempty) :
     X.biLanguageOfLength 0 = {[]} := by
@@ -179,6 +184,7 @@ theorem Subshift.biLanguageOfLength_zero {X : Subshift α ℤ} (hX : (X : Set (�
   simp only [Subshift.mem_biLanguageOfLength_iff_zero, InfiniteWord.biSlice_zero,
     Set.mem_singleton_iff]
   exact ⟨fun ⟨_, _, h⟩ ↦ h.symm, fun h ↦ ⟨x₀, hx₀, h.symm⟩⟩
+
 /-- Over a finite alphabet, `X.biLanguageOfLength n` is finite for every `n`. -/
 theorem Subshift.biLanguageOfLength_finite [Finite α] (X : Subshift α ℤ) (n : ℕ) :
     (X.biLanguageOfLength n).Finite :=
@@ -188,13 +194,17 @@ theorem Subshift.biLanguageOfLength_finite [Finite α] (X : Subshift α ℤ) (n 
 /-- The set of all finite contiguous factors occurring in configurations of `X : Subshift α ℤ`. -/
 def Subshift.biLanguage (X : Subshift α ℤ) : Set (List α) :=
   {u | ∃ x ∈ X, u ∈ InfiniteWord.biLanguage x}
+
 theorem Subshift.biLanguage_def (X : Subshift α ℤ) :
     X.biLanguage = {u | ∃ x ∈ X, u ∈ InfiniteWord.biLanguage x} := rfl
+
 @[simp, grind =] theorem Subshift.mem_biLanguage_iff {X : Subshift α ℤ} {u : List α} :
     u ∈ X.biLanguage ↔ ∃ x ∈ X, u ∈ InfiniteWord.biLanguage x := Iff.rfl
+
 /-- Membership in `X.biLanguage` coincides with membership in `X.biLanguageOfLength u.length`. -/
 theorem Subshift.mem_biLanguage_iff_mem_biLanguageOfLength {X : Subshift α ℤ} {u : List α} :
     u ∈ X.biLanguage ↔ u ∈ X.biLanguageOfLength u.length := Iff.rfl
+
 /-- A word belongs to `X.biLanguage` iff it occurs at coordinate `0` in some `x ∈ X`. -/
 theorem Subshift.mem_biLanguage_iff_zero {X : Subshift α ℤ} {u : List α} :
     u ∈ X.biLanguage ↔ ∃ x ∈ X, InfiniteWord.biSlice x 0 u.length = u :=
@@ -203,14 +213,17 @@ theorem Subshift.mem_biLanguage_iff_zero {X : Subshift α ℤ} {u : List α} :
 /-- The factor complexity `p_X(n) = |X.biLanguageOfLength n|` of a two-sided subshift. -/
 noncomputable def Subshift.biComplexity (X : Subshift α ℤ) (n : ℕ) : ℕ :=
   (X.biLanguageOfLength n).ncard
+
 theorem Subshift.biComplexity_def (X : Subshift α ℤ) (n : ℕ) :
     X.biComplexity n = (X.biLanguageOfLength n).ncard := rfl
+
 /-- The length-`n` factor language of `Subshift.hull {w}` equals `biLanguageOfLength w n`. -/
 theorem Subshift.biLanguageOfLength_hull_singleton [DiscreteTopology α] (w : ℤ → α) (n : ℕ) :
     (Subshift.hull ({w} : Set (ℤ → α))).biLanguageOfLength n =
       InfiniteWord.biLanguageOfLength w n :=
   Set.ext fun _ ↦ ⟨fun ⟨x, hx, i, hi⟩ ↦ hi ▸ (mem_hull_singleton_iff w x).mp hx i n,
     fun ⟨i, hi⟩ ↦ ⟨w, Subshift.subset_hull ({w} : Set (ℤ → α)) rfl, i, hi⟩⟩
+
 /-- The factor language of `Subshift.hull {w}` equals `InfiniteWord.biLanguage w`. -/
 theorem Subshift.biLanguage_hull_singleton [DiscreteTopology α] (w : ℤ → α) :
     (Subshift.hull ({w} : Set (ℤ → α))).biLanguage = InfiniteWord.biLanguage w := by
@@ -218,15 +231,18 @@ theorem Subshift.biLanguage_hull_singleton [DiscreteTopology α] (w : ℤ → α
   rw [Subshift.mem_biLanguage_iff_mem_biLanguageOfLength,
     Subshift.biLanguageOfLength_hull_singleton, InfiniteWord.mem_biLanguageOfLength_iff,
     InfiniteWord.mem_biLanguage_iff]
+
 /-- The complexity of `Subshift.hull {w}` equals `InfiniteWord.biComplexity w`. -/
 theorem Subshift.biComplexity_hull_singleton [DiscreteTopology α] (w : ℤ → α) (n : ℕ) :
     (Subshift.hull ({w} : Set (ℤ → α))).biComplexity n = InfiniteWord.biComplexity w n := by
   rw [Subshift.biComplexity_def, InfiniteWord.biComplexity_def,
     Subshift.biLanguageOfLength_hull_singleton]
+
 /-- Complexity at length `0` of any nonempty two-sided subshift is `1`. -/
 theorem Subshift.biComplexity_zero {X : Subshift α ℤ} (hX : (X : Set (ℤ → α)).Nonempty) :
     X.biComplexity 0 = 1 := by
   rw [Subshift.biComplexity_def, Subshift.biLanguageOfLength_zero hX, Set.ncard_singleton]
+
 /-- Complexity of a nonempty two-sided subshift over a finite alphabet is strictly positive. -/
 theorem Subshift.biComplexity_pos [Finite α] {X : Subshift α ℤ} (hX : (X : Set (ℤ → α)).Nonempty)
     (n : ℕ) : 0 < X.biComplexity n :=
@@ -254,6 +270,7 @@ theorem Subshift.biComplexity_mono [Finite α] (X : Subshift α ℤ) : Monotone 
     rw [Subshift.biComplexity_def, Subshift.biComplexity_def,
       ← take_image_subshift_biLanguageOfLength X hmn]
     exact Set.ncard_image_le (X.biLanguageOfLength_finite n)
+
 /-- Submultiplicativity of factor complexity for a two-sided subshift over a finite alphabet. -/
 theorem Subshift.biComplexity_add_le [Finite α] (X : Subshift α ℤ) (m n : ℕ) :
     X.biComplexity (m + n) ≤ X.biComplexity m * X.biComplexity n := by
@@ -265,6 +282,7 @@ theorem Subshift.biComplexity_add_le [Finite α] (X : Subshift α ℤ) (m n : �
       ⟨⟨x, hx, i, rfl⟩, ⟨x, hx, i + (m : ℤ), rfl⟩⟩, hi ▸ (InfiniteWord.biSlice_add x i m n).symm⟩
   exact ((Set.ncard_le_ncard hsub ((hm.prod hn).image _)).trans
     (Set.ncard_image_le (hm.prod hn))).trans_eq Set.ncard_prod
+
 /-- Factor complexity at length `n` is bounded by `|α| ^ n`. -/
 theorem Subshift.biComplexity_le_card_pow [Fintype α] (X : Subshift α ℤ) (n : ℕ) :
     X.biComplexity n ≤ Fintype.card α ^ n := by
@@ -314,12 +332,15 @@ def Subshift.ofBiFactors (L : Set (List α)) : Subshift α ℤ where
       ⋂ (i : ℤ) (n : ℕ), {x : ℤ → α | InfiniteWord.biSlice x i n ∈ L} by ext x; simp]
     exact isClosed_iInter fun i ↦ isClosed_iInter fun n ↦ isClosed_biSlice_mem i n L
   mapsTo g x hx i n := by rw [biSlice_shift_int]; exact hx (i + g) n
+
 theorem Subshift.ofBiFactors_def (L : Set (List α)) :
     (Subshift.ofBiFactors L : Set (ℤ → α)) =
       {x : ℤ → α | ∀ (i : ℤ) (n : ℕ), InfiniteWord.biSlice x i n ∈ L} := rfl
+
 @[simp, norm_cast] theorem Subshift.coe_ofBiFactors (L : Set (List α)) :
     ((Subshift.ofBiFactors L : Subshift α ℤ) : Set (ℤ → α)) =
       {x : ℤ → α | ∀ (i : ℤ) (n : ℕ), InfiniteWord.biSlice x i n ∈ L} := rfl
+
 @[simp, grind =] theorem Subshift.mem_ofBiFactors_iff {L : Set (List α)} {x : ℤ → α} :
     x ∈ Subshift.ofBiFactors L ↔ ∀ (i : ℤ) (n : ℕ), InfiniteWord.biSlice x i n ∈ L := Iff.rfl
 
@@ -594,8 +615,10 @@ private def cylIndicator (X : Subshift α ℤ) (a : ℤ) (u : List α) : C(X, �
           change (if InfiniteWord.biSlice y.1 a u.length = u then (1 : ℝ) else 0) =
             if InfiniteWord.biSlice x.1 a u.length = u then (1 : ℝ) else 0
           rw [biSlice_eq_of_mem_cylinder_Ico hy]
+
 private lemma cylIndicator_apply (X : Subshift α ℤ) (a : ℤ) (u : List α) (x : X) :
     cylIndicator X a u x = if InfiniteWord.biSlice x.1 a u.length = u then (1 : ℝ) else 0 := rfl
+
 private lemma cylIndicator_nil (X : Subshift α ℤ) (a : ℤ) : cylIndicator X a [] = 1 := by
   ext x; simp [cylIndicator_apply]
 
@@ -1005,6 +1028,7 @@ end MorseHedlund
 section Witnesses
 
 private def constFalse : ℤ → Bool := fun _ ↦ false
+
 private def constTrue : ℤ → Bool := fun _ ↦ true
 
 private lemma hull_constFalse_eq :

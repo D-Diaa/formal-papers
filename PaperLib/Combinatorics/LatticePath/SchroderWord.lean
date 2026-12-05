@@ -107,9 +107,13 @@ namespace SchroderWord
 variable {p q w : SchroderWord}
 
 @[simp] theorem toList_zero : (0 : SchroderWord).toList = [] := rfl
+
 @[simp] theorem toList_add (p q : SchroderWord) : (p + q).toList = p.toList ++ q.toList := rfl
+
 theorem toList_eq_nil : p.toList = [] ↔ p = 0 := by rw [SchroderWord.ext_iff]; rfl
+
 theorem toList_ne_nil : p.toList ≠ [] ↔ p ≠ 0 := toList_eq_nil.ne
+
 @[simp] theorem add_eq_zero : p + q = 0 ↔ p = 0 ∧ q = 0 := by
   simp only [← toList_eq_nil, toList_add, List.append_eq_nil_iff]
 
@@ -119,7 +123,9 @@ def semilength (w : SchroderWord) : ℕ := w.toList.count .up + w.toList.count .
 
 theorem semilength_def (w : SchroderWord) :
     w.semilength = w.toList.count .up + w.toList.count .flat := rfl
+
 @[simp] theorem semilength_zero : (0 : SchroderWord).semilength = 0 := rfl
+
 @[simp] theorem semilength_add (p q : SchroderWord) :
     (p + q).semilength = p.semilength + q.semilength := by
   simp only [semilength_def, toList_add, List.count_append]; omega
@@ -136,7 +142,9 @@ theorem length_le_two_mul_semilength (w : SchroderWord) : w.toList.length ≤ 2 
 def flatStep : SchroderWord := ⟨[.flat], by decide, fun i ↦ by cases i <;> simp⟩
 
 @[simp] theorem toList_flatStep : flatStep.toList = [.flat] := rfl
+
 @[simp] theorem semilength_flatStep : flatStep.semilength = 1 := rfl
+
 @[simp] theorem flatStep_ne_zero : flatStep ≠ 0 := fun h ↦ by
   have hl := congrArg toList h; simp at hl
 
@@ -159,8 +167,10 @@ def nest (w : SchroderWord) : SchroderWord where
       omega
 
 @[simp] theorem toList_nest (w : SchroderWord) : w.nest.toList = [.up] ++ w.toList ++ [.down] := rfl
+
 @[simp] theorem semilength_nest (w : SchroderWord) : w.nest.semilength = w.semilength + 1 := by
   simp [semilength_def, nest]; omega
+
 @[simp] theorem nest_ne_zero (w : SchroderWord) : w.nest ≠ 0 := fun h ↦ by
   have hl := congrArg toList h; simp at hl
 
@@ -171,6 +181,7 @@ theorem nest_injective : Function.Injective nest := fun w₁ w₂ h ↦ by
 
 @[simp] theorem nest_inj {w₁ w₂ : SchroderWord} : w₁.nest = w₂.nest ↔ w₁ = w₂ :=
   nest_injective.eq_iff
+
 theorem flatStep_ne_nest (w : SchroderWord) : flatStep ≠ w.nest := fun h ↦ by
   have hl := congrArg toList h; simp at hl
 
@@ -181,21 +192,27 @@ def height (w : SchroderWord) (i : ℕ) : ℕ :=
 
 theorem height_def (w : SchroderWord) (i : ℕ) :
     w.height i = (w.toList.take i).count .up - (w.toList.take i).count .down := rfl
+
 @[simp] theorem height_zero (w : SchroderWord) : w.height 0 = 0 := by simp [height_def]
+
 theorem height_eq_zero_of_ge (w : SchroderWord) {i : ℕ} (hi : w.toList.length ≤ i) :
     w.height i = 0 := by
   rw [height_def, List.take_of_length_le hi, w.count_up_eq_count_down, Nat.sub_self]
+
 @[simp] theorem height_length (w : SchroderWord) : w.height w.toList.length = 0 :=
   w.height_eq_zero_of_ge le_rfl
+
 theorem height_add_of_le (p q : SchroderWord) {i : ℕ} (hi : i ≤ p.toList.length) :
     (p + q).height i = p.height i := by
   rw [height_def, toList_add, List.take_append_of_le_length hi, height_def]
+
 theorem height_add_length_add (p q : SchroderWord) (j : ℕ) :
     (p + q).height (p.toList.length + j) = q.height j := by
   rw [height_def, toList_add, List.take_append, Nat.add_sub_cancel_left,
     List.take_of_length_le (Nat.le_add_right _ _), List.count_append, List.count_append,
     p.count_up_eq_count_down, height_def]
   have hle := q.count_down_le_count_up j; omega
+
 theorem height_nest_succ (w : SchroderWord) {j : ℕ} (hj : j ≤ w.toList.length) :
     w.nest.height (j + 1) = w.height j + 1 := by
   have htake : w.nest.toList.take (j + 1) = .up :: w.toList.take j := by
@@ -262,10 +279,13 @@ def fromUnits : List (Option SchroderWord) → SchroderWord
   | some σ :: t => σ.nest + fromUnits t
 
 @[simp] theorem fromUnits_nil : fromUnits [] = 0 := rfl
+
 @[simp] theorem fromUnits_cons_none (t : List (Option SchroderWord)) :
     fromUnits (none :: t) = flatStep + fromUnits t := rfl
+
 @[simp] theorem fromUnits_cons_some (σ : SchroderWord) (t : List (Option SchroderWord)) :
     fromUnits (some σ :: t) = σ.nest + fromUnits t := rfl
+
 @[simp] theorem fromUnits_append (L₁ L₂ : List (Option SchroderWord)) :
     fromUnits (L₁ ++ L₂) = fromUnits L₁ + fromUnits L₂ := by
   induction L₁ with | nil => simp | cons u t ih => cases u <;> simp [ih, add_assoc]
@@ -550,16 +570,22 @@ def equivUnits : SchroderWord ≃ List (Option SchroderWord) where
 
 @[simp] theorem equivUnits_symm_apply (L : List (Option SchroderWord)) :
     equivUnits.symm L = fromUnits L := rfl
+
 @[simp] theorem fromUnits_equivUnits (w : SchroderWord) : fromUnits (equivUnits w) = w :=
   equivUnits.symm_apply_apply w
+
 @[simp] theorem equivUnits_fromUnits (L : List (Option SchroderWord)) :
     equivUnits (fromUnits L) = L := equivUnits.apply_symm_apply L
+
 @[simp] theorem equivUnits_zero : equivUnits (0 : SchroderWord) = [] := by
   rw [← fromUnits_nil, equivUnits_fromUnits]
+
 @[simp] theorem equivUnits_add (p q : SchroderWord) :
     equivUnits (p + q) = equivUnits p ++ equivUnits q := by apply equivUnits.symm.injective; simp
+
 @[simp] theorem equivUnits_flatStep : equivUnits flatStep = [none] := by
   rw [← add_zero flatStep, ← fromUnits_nil, ← fromUnits_cons_none, equivUnits_fromUnits]
+
 @[simp] theorem equivUnits_nest (σ : SchroderWord) : equivUnits σ.nest = [some σ] := by
   rw [← add_zero σ.nest, ← fromUnits_nil, ← fromUnits_cons_some, equivUnits_fromUnits]
 
@@ -577,6 +603,7 @@ theorem isRestricted_fromUnits_iff (L : List (Option SchroderWord)) :
 
 /-- A Schröder word is *primitive* if it consists of a single unit (`flatStep` or `σ.nest`). -/
 def IsPrimitive (w : SchroderWord) : Prop := (equivUnits w).length = 1
+
 theorem isPrimitive_def (w : SchroderWord) : w.IsPrimitive ↔ (equivUnits w).length = 1 := Iff.rfl
 
 /-- A Schröder word is primitive if and only if it equals `flatStep` or `σ.nest` for some `σ`. -/
@@ -591,6 +618,7 @@ theorem isPrimitive_iff_eq_flatStep_or_nest (w : SchroderWord) :
   · rintro (rfl | ⟨σ, rfl⟩) <;> [exact ⟨none, by simp⟩; exact ⟨some σ, by simp⟩]
 
 @[simp] theorem isPrimitive_flatStep : flatStep.IsPrimitive := by simp [IsPrimitive]
+
 @[simp] theorem isPrimitive_nest (σ : SchroderWord) : σ.nest.IsPrimitive := by simp [IsPrimitive]
 
 end SchroderWord
@@ -655,12 +683,16 @@ def schroderUnitWeight (L : List (Option SchroderWord)) : ℕ :=
 @[simp] private lemma semilength_fromUnits_eq (L : List (Option SchroderWord)) :
     (SchroderWord.fromUnits L).semilength = schroderUnitWeight L :=
   SchroderWord.semilength_fromUnits L
+
 @[simp] private lemma schroderUnitWeight_nil : schroderUnitWeight [] = 0 := rfl
+
 @[simp] private lemma schroderUnitWeight_cons_none (L : List (Option SchroderWord)) :
     schroderUnitWeight (none :: L) = 1 + schroderUnitWeight L := rfl
+
 @[simp] private lemma schroderUnitWeight_cons_some (σ : SchroderWord)
     (L : List (Option SchroderWord)) :
     schroderUnitWeight (some σ :: L) = (σ.semilength + 1) + schroderUnitWeight L := rfl
+
 @[simp] private lemma schroderUnitWeight_append (L₁ L₂ : List (Option SchroderWord)) :
     schroderUnitWeight (L₁ ++ L₂) = schroderUnitWeight L₁ + schroderUnitWeight L₂ := by
   simp [schroderUnitWeight]

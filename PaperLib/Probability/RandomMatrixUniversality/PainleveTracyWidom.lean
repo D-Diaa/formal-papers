@@ -76,6 +76,7 @@ namespace ProbabilityTheory
 differential equation `q''(x) = x * q(x) + 2 * q(x) ^ 3`. -/
 def IsPainleveII (q : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 q ∧ ∀ x : ℝ, deriv (deriv q) x = x * q x + 2 * (q x) ^ 3
+
 /-- Definitional unfolding of `ProbabilityTheory.IsPainleveII`. -/
 theorem isPainleveII_iff (q : ℝ → ℝ) :
     IsPainleveII q ↔
@@ -88,6 +89,7 @@ def IsHastingsMcLeodSolution (q : ℝ → ℝ) : Prop :=
   IsPainleveII q ∧ (∀ x : ℝ, 0 < q x) ∧
     Filter.Tendsto q Filter.atTop (nhds 0) ∧
     Filter.Tendsto (fun x : ℝ ↦ q x / (TauCeti.airyAi (x : ℂ)).re) Filter.atTop (nhds 1)
+
 /-- Definitional unfolding of `ProbabilityTheory.IsHastingsMcLeodSolution`. -/
 theorem isHastingsMcLeodSolution_iff (q : ℝ → ℝ) :
     IsHastingsMcLeodSolution q ↔
@@ -217,6 +219,7 @@ theorem IsHastingsMcLeodSolution.integrableOn {q : ℝ → ℝ} (hq : IsHastings
     (C := Real.exp 1 * q 1) (fun x hx ↦ ?_) s
   rw [Real.norm_eq_abs, abs_of_pos (hq.2.1 x)]
   simpa using hq.le_exp_neg_mul zero_lt_one (by simpa using hx)
+
 /-- The square `q ^ 2` of any Hastings--McLeod solution `q` is integrable on `(s, ∞)`. -/
 theorem IsHastingsMcLeodSolution.integrableOn_sq {q : ℝ → ℝ} (hq : IsHastingsMcLeodSolution q)
     (s : ℝ) : IntegrableOn (fun x : ℝ ↦ q x ^ 2) (Set.Ioi s) volume := by
@@ -231,6 +234,7 @@ theorem IsHastingsMcLeodSolution.integrableOn_sq {q : ℝ → ℝ} (hq : IsHasti
   calc q x ^ 2 ≤ C ^ 2 * Real.exp (-x) ^ 2 := by
         simpa [mul_pow] using pow_le_pow_left₀ (hq.2.1 x).le h1 2
     _ ≤ C ^ 2 * Real.exp (-x) := mul_le_mul_of_nonneg_left hexp_le (sq_nonneg C)
+
 /-- The weighted square `x * q(x) ^ 2` of any Hastings--McLeod solution `q` is integrable on
 `(s, ∞)`. -/
 theorem IsHastingsMcLeodSolution.integrableOn_mul_sq {q : ℝ → ℝ} (hq : IsHastingsMcLeodSolution q)
@@ -249,6 +253,7 @@ theorem IsHastingsMcLeodSolution.integrableOn_mul_sq {q : ℝ → ℝ} (hq : IsH
         mul_le_mul (by linarith [Real.add_one_le_exp x]) hsq (sq_nonneg _) (Real.exp_pos x).le
     _ = C ^ 2 * Real.exp (-x) := by
         rw [mul_left_comm, ← Real.exp_add, show x + -2 * x = -x by ring]
+
 /-- The shifted Tracy--Widom integrand `(x - s) * q(x) ^ 2` is integrable on `(t, ∞)` for any
 Hastings--McLeod solution `q` and all `s, t : ℝ`. -/
 theorem IsHastingsMcLeodSolution.integrableOn_sub_mul_sq {q : ℝ → ℝ}
@@ -264,13 +269,16 @@ theorem IsHastingsMcLeodSolution.integrableOn_sub_mul_sq {q : ℝ → ℝ}
 `F₂[q](s) = exp (- ∫_{x > s} (x - s) q(x)² dx)`. -/
 def tracyWidomGUEPainleve (q : ℝ → ℝ) (s : ℝ) : ℝ :=
   Real.exp (-∫ x in Set.Ioi s, (x - s) * q x ^ 2)
+
 /-- Definitional expansion of `ProbabilityTheory.tracyWidomGUEPainleve`. -/
 theorem tracyWidomGUEPainleve_def (q : ℝ → ℝ) (s : ℝ) :
     tracyWidomGUEPainleve q s = Real.exp (-∫ x in Set.Ioi s, (x - s) * q x ^ 2) := (rfl)
+
 /-- The GOE (`β = 1`) Tracy--Widom Painlevé II functional
 `F₁[q](s) = √(F₂[q](s)) * exp (-(1 / 2) ∫_{x > s} q(x) dx)`. -/
 def tracyWidomGOEPainleve (q : ℝ → ℝ) (s : ℝ) : ℝ :=
   Real.sqrt (tracyWidomGUEPainleve q s) * Real.exp (-(1 / 2) * ∫ x in Set.Ioi s, q x)
+
 /-- Definitional expansion of `ProbabilityTheory.tracyWidomGOEPainleve`. -/
 theorem tracyWidomGOEPainleve_def (q : ℝ → ℝ) (s : ℝ) :
     tracyWidomGOEPainleve q s =
@@ -292,11 +300,13 @@ private lemma integral_Ioc_sq_pos {q : ℝ → ℝ} (hq : IsHastingsMcLeodSoluti
     rw [setIntegral_const, Measure.real_def, Real.volume_Ioc, show a + 1 - a = 1 by ring,
       ENNReal.ofReal_one, ENNReal.toReal_one, smul_eq_mul, one_mul]
   linarith
+
 private lemma integral_Ioi_sq_pos {q : ℝ → ℝ} (hq : IsHastingsMcLeodSolution q) (t : ℝ) :
     0 < ∫ x in Set.Ioi t, q x ^ 2 :=
   (integral_Ioc_sq_pos hq t).trans_le <|
     setIntegral_mono_set (hq.integrableOn_sq t) (Eventually.of_forall fun x ↦ sq_nonneg (q x))
       (Eventually.of_forall fun _ hx ↦ mem_Ioi.mpr hx.1)
+
 private lemma continuous_setIntegral_Ioi {f : ℝ → ℝ} (hf : Continuous f)
     (hint : ∀ a : ℝ, IntegrableOn f (Set.Ioi a) volume) :
     Continuous fun s : ℝ ↦ ∫ x in Set.Ioi s, f x := by
@@ -313,6 +323,7 @@ private lemma continuous_setIntegral_Ioi {f : ℝ → ℝ} (hf : Continuous f)
     rw [(Set.Ioc_union_Ioi_eq_Ioi hs').symm,
       setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi hf.integrableOn_Ioc (hint s)]
   rw [intervalIntegral.integral_of_le hs', hadd, add_sub_cancel_left]
+
 private lemma tendsto_setIntegral_Ioi_atTop {f : ℝ → ℝ} (hf : Continuous f)
     (hint : IntegrableOn f (Set.Ioi (0 : ℝ)) volume) :
     Filter.Tendsto (fun s : ℝ ↦ ∫ x in Set.Ioi s, f x) Filter.atTop (nhds 0) := by
@@ -528,49 +539,62 @@ theorem tracy_widom_painleve_representation :
 theorem tracyWidomGUECdf_mem_Ioo (s : ℝ) : tracyWidomGUECdf s ∈ Set.Ioo (0 : ℝ) 1 := by
   obtain ⟨q, hq, h2, _⟩ := tracy_widom_painleve_representation
   rw [h2 s]; exact tracyWidomGUEPainleve_mem_Ioo hq s
+
 /-- `tracyWidomGOECdf s ∈ (0, 1)` for every `s : ℝ`. -/
 theorem tracyWidomGOECdf_mem_Ioo (s : ℝ) : tracyWidomGOECdf s ∈ Set.Ioo (0 : ℝ) 1 := by
   obtain ⟨q, hq, _, h1⟩ := tracy_widom_painleve_representation
   rw [h1 s]; exact tracyWidomGOEPainleve_mem_Ioo hq s
+
 /-- `0 < tracyWidomGUECdf s` for every `s : ℝ`. -/
 theorem tracyWidomGUECdf_pos (s : ℝ) : 0 < tracyWidomGUECdf s := (tracyWidomGUECdf_mem_Ioo s).1
+
 /-- `tracyWidomGUECdf s < 1` for every `s : ℝ`. -/
 theorem tracyWidomGUECdf_lt_one (s : ℝ) : tracyWidomGUECdf s < 1 := (tracyWidomGUECdf_mem_Ioo s).2
+
 /-- `0 < tracyWidomGOECdf s` for every `s : ℝ`. -/
 theorem tracyWidomGOECdf_pos (s : ℝ) : 0 < tracyWidomGOECdf s := (tracyWidomGOECdf_mem_Ioo s).1
+
 /-- `tracyWidomGOECdf s < 1` for every `s : ℝ`. -/
 theorem tracyWidomGOECdf_lt_one (s : ℝ) : tracyWidomGOECdf s < 1 := (tracyWidomGOECdf_mem_Ioo s).2
+
 /-- `tracyWidomGUECdf` is strictly increasing on `ℝ`. -/
 theorem strictMono_tracyWidomGUECdf : StrictMono tracyWidomGUECdf := by
   obtain ⟨q, hq, h2, _⟩ := tracy_widom_painleve_representation
   rw [funext h2]; exact strictMono_tracyWidomGUEPainleve hq
+
 /-- `tracyWidomGOECdf` is strictly increasing on `ℝ`. -/
 theorem strictMono_tracyWidomGOECdf : StrictMono tracyWidomGOECdf := by
   obtain ⟨q, hq, _, h1⟩ := tracy_widom_painleve_representation
   rw [funext h1]; exact strictMono_tracyWidomGOEPainleve hq
+
 /-- `tracyWidomGUECdf` is continuous on `ℝ`. -/
 theorem continuous_tracyWidomGUECdf : Continuous tracyWidomGUECdf := by
   obtain ⟨q, hq, h2, _⟩ := tracy_widom_painleve_representation
   rw [funext h2]; exact continuous_tracyWidomGUEPainleve hq
+
 /-- `tracyWidomGOECdf` is continuous on `ℝ`. -/
 theorem continuous_tracyWidomGOECdf : Continuous tracyWidomGOECdf := by
   obtain ⟨q, hq, _, h1⟩ := tracy_widom_painleve_representation
   rw [funext h1]; exact continuous_tracyWidomGOEPainleve hq
+
 /-- Right-tail CDF limit `tracyWidomGUECdf s → 1` as `s → +∞`. -/
 theorem tendsto_tracyWidomGUECdf_atTop :
     Filter.Tendsto tracyWidomGUECdf Filter.atTop (nhds 1) := by
   obtain ⟨q, hq, h2, _⟩ := tracy_widom_painleve_representation
   rw [funext h2]; exact tendsto_tracyWidomGUEPainleve_atTop hq
+
 /-- Left-tail CDF limit `tracyWidomGUECdf s → 0` as `s → -∞`. -/
 theorem tendsto_tracyWidomGUECdf_atBot :
     Filter.Tendsto tracyWidomGUECdf Filter.atBot (nhds 0) := by
   obtain ⟨q, hq, h2, _⟩ := tracy_widom_painleve_representation
   rw [funext h2]; exact tendsto_tracyWidomGUEPainleve_atBot hq
+
 /-- Right-tail CDF limit `tracyWidomGOECdf s → 1` as `s → +∞`. -/
 theorem tendsto_tracyWidomGOECdf_atTop :
     Filter.Tendsto tracyWidomGOECdf Filter.atTop (nhds 1) := by
   obtain ⟨q, hq, _, h1⟩ := tracy_widom_painleve_representation
   rw [funext h1]; exact tendsto_tracyWidomGOEPainleve_atTop hq
+
 /-- Left-tail CDF limit `tracyWidomGOECdf s → 0` as `s → -∞`. -/
 theorem tendsto_tracyWidomGOECdf_atBot :
     Filter.Tendsto tracyWidomGOECdf Filter.atBot (nhds 0) := by
@@ -583,28 +607,34 @@ theorem tendsto_tracyWidomGOECdf_atBot :
 theorem isPainleveII_zero : IsPainleveII 0 := by
   refine ⟨contDiff_const, fun x ↦ ?_⟩
   change deriv (deriv fun _ : ℝ ↦ (0 : ℝ)) x = x * 0 + 2 * (0 : ℝ) ^ 3; simp
+
 /-- At `q ≡ 0`, the GUE Painlevé II functional is identically `1`. -/
 @[simp, grind =]
 theorem tracyWidomGUEPainleve_zero (s : ℝ) : tracyWidomGUEPainleve 0 s = 1 := by
   simp [tracyWidomGUEPainleve_def]
+
 /-- At `q ≡ 0`, the GOE Painlevé II functional is identically `1`. -/
 @[simp, grind =]
 theorem tracyWidomGOEPainleve_zero (s : ℝ) : tracyWidomGOEPainleve 0 s = 1 := by
   simp [tracyWidomGOEPainleve_def]
+
 /-- **Base case 2**: both Airy Fredholm determinant expansions have leading `k = 0` term `1`. -/
 theorem tracyWidom_fredholm_leading_terms (s : ℝ) :
     airyFredholmTerm 0 s = 1 ∧ airyHankelFredholmTerm 0 s = 1 :=
   ⟨airyFredholmTerm_zero s, airyHankelFredholmTerm_zero s⟩
+
 /-- **Odd reflection symmetry of Painlevé II**: if `q` solves Painlevé II, then so does `-q`. -/
 theorem IsPainleveII.neg {q : ℝ → ℝ} (hq : IsPainleveII q) : IsPainleveII (-q) := by
   refine ⟨hq.1.neg, fun x ↦ ?_⟩
   have h1 : deriv (-q) = -deriv q := funext fun _ ↦ deriv.neg
   rw [h1, show deriv (-deriv q) x = -deriv (deriv q) x from deriv.neg, hq.2 x]
   simp only [Pi.neg_apply]; ring
+
 /-- **Sharpness counterexample 1**: although `q ≡ 0` solves Painlevé II, it fails the positivity
 condition of `IsHastingsMcLeodSolution`. -/
 theorem not_isHastingsMcLeodSolution_zero : ¬ IsHastingsMcLeodSolution 0 :=
   fun h ↦ lt_irrefl (0 : ℝ) (h.2.1 0)
+
 /-- Dropping the Hastings--McLeod condition destroys the left-tail CDF limit: for `q ≡ 0`,
 `tracyWidomGUEPainleve 0` stays identically `1` and does not tend to `0` at `-∞`. -/
 theorem not_tendsto_tracyWidomGUEPainleve_zero_atBot :
@@ -613,6 +643,7 @@ theorem not_tendsto_tracyWidomGUEPainleve_zero_atBot :
   have h1 : Filter.Tendsto (tracyWidomGUEPainleve 0) Filter.atBot (nhds 1) := by
     simpa only [funext tracyWidomGUEPainleve_zero] using tendsto_const_nhds (x := (1 : ℝ))
   exact one_ne_zero (tendsto_nhds_unique h1 h)
+
 /-- **Sharpness counterexample 2**: the globally positive constant function `q ≡ 1` fails
 Painlevé II (the ODE fails at `x = 0`, giving `0 = 2`). -/
 theorem not_isPainleveII_const_one : ¬ IsPainleveII (fun _ : ℝ ↦ (1 : ℝ)) := by
@@ -625,18 +656,22 @@ continuity -/
 `σ_MP(γ) = γ ^ (-1 / 6) * (1 + √γ) ^ (4 / 3)`. -/
 def marchenkoPasturEdgeScale (γ : ℝ) : ℝ :=
   γ ^ (-(1 : ℝ) / 6) * (1 + Real.sqrt γ) ^ ((4 : ℝ) / 3)
+
 /-- Definitional expansion of `ProbabilityTheory.marchenkoPasturEdgeScale`. -/
 theorem marchenkoPasturEdgeScale_def (γ : ℝ) :
     marchenkoPasturEdgeScale γ = γ ^ (-(1 : ℝ) / 6) * (1 + Real.sqrt γ) ^ ((4 : ℝ) / 3) := (rfl)
+
 /-- At `γ = 0`, `marchenkoPasturEdgeScale 0 = 0` under Mathlib's totalized `0 ^ (-1/6) = 0`. -/
 @[simp, grind =]
 theorem marchenkoPasturEdgeScale_zero : marchenkoPasturEdgeScale 0 = 0 := by
   rw [marchenkoPasturEdgeScale_def, Real.zero_rpow (by norm_num), zero_mul]
+
 /-- For every `0 < γ`, `marchenkoPasturEdgeScale γ` is strictly positive. -/
 theorem marchenkoPasturEdgeScale_pos {γ : ℝ} (hγ : 0 < γ) : 0 < marchenkoPasturEdgeScale γ := by
   rw [marchenkoPasturEdgeScale_def]
   exact mul_pos (Real.rpow_pos_of_pos hγ _)
     (Real.rpow_pos_of_pos (by linarith [Real.sqrt_pos.mpr hγ]) _)
+
 /-- `marchenkoPasturEdgeScale` is continuous on `(0, ∞)`. -/
 theorem continuousOn_marchenkoPasturEdgeScale :
     ContinuousOn marchenkoPasturEdgeScale (Set.Ioi 0) := by
@@ -650,17 +685,21 @@ theorem continuousOn_marchenkoPasturEdgeScale :
 for a unit-bulk rank-one spiked covariance matrix `I + θ v v*` with squared eigenvector alignment
 `alignSq`. -/
 def gavishDonohoOracleShrinker (θ alignSq : ℝ) : ℝ := 1 + θ * alignSq
+
 /-- Definitional expansion of `ProbabilityTheory.gavishDonohoOracleShrinker`. -/
 theorem gavishDonohoOracleShrinker_def (θ alignSq : ℝ) :
     gavishDonohoOracleShrinker θ alignSq = 1 + θ * alignSq := (rfl)
+
 /-- At zero spike `θ = 0`, `gavishDonohoOracleShrinker 0 alignSq = 1`. -/
 @[simp, grind =]
 theorem gavishDonohoOracleShrinker_zero_left (alignSq : ℝ) :
     gavishDonohoOracleShrinker 0 alignSq = 1 := by simp [gavishDonohoOracleShrinker_def]
+
 /-- At zero alignment `alignSq = 0`, `gavishDonohoOracleShrinker θ 0 = 1`. -/
 @[simp, grind =]
 theorem gavishDonohoOracleShrinker_zero_right (θ : ℝ) :
     gavishDonohoOracleShrinker θ 0 = 1 := by simp [gavishDonohoOracleShrinker_def]
+
 /-- Global Frobenius optimality of `gavishDonohoOracleShrinker` for unit-bulk rank-one spiked
 covariance estimation `I + (η - 1) u u*` against `I + θ v v*`. -/
 theorem isMinOn_frobenius_norm_sq_gavishDonohoOracleShrinker {𝕜 p : Type*} [RCLike 𝕜] [Fintype p]
@@ -675,13 +714,16 @@ theorem isMinOn_frobenius_norm_sq_gavishDonohoOracleShrinker {𝕜 p : Type*} [R
 /-- Asymptotic Gavish--Donoho Frobenius-optimal eigenvalue shrinker `1 + θ * bbpAlignmentSq γ θ`
 for a unit-bulk rank-one spiked covariance model `I + θ v v*` at aspect ratio `γ`. -/
 def gavishDonohoAsymptoticShrinker (γ θ : ℝ) : ℝ := 1 + θ * bbpAlignmentSq γ θ
+
 /-- Definitional expansion of `ProbabilityTheory.gavishDonohoAsymptoticShrinker`. -/
 theorem gavishDonohoAsymptoticShrinker_def (γ θ : ℝ) :
     gavishDonohoAsymptoticShrinker γ θ = 1 + θ * bbpAlignmentSq γ θ := (rfl)
+
 /-- In the subcritical/critical regime `θ ≤ √γ`, `gavishDonohoAsymptoticShrinker γ θ = 1`. -/
 theorem gavishDonohoAsymptoticShrinker_of_le {γ θ : ℝ} (hθ : θ ≤ Real.sqrt γ) :
     gavishDonohoAsymptoticShrinker γ θ = 1 := by
   rw [gavishDonohoAsymptoticShrinker_def, bbpAlignmentSq_of_le hθ, mul_zero, add_zero]
+
 /-- In the supercritical regime `√γ < θ`, `gavishDonohoAsymptoticShrinker γ θ` simplifies to
 `1 + (θ ^ 2 - γ) / (θ + γ)`. -/
 theorem gavishDonohoAsymptoticShrinker_of_gt {γ θ : ℝ} (hθ : Real.sqrt γ < θ) :
@@ -689,11 +731,13 @@ theorem gavishDonohoAsymptoticShrinker_of_gt {γ θ : ℝ} (hθ : Real.sqrt γ <
   have hθ_ne : θ ≠ 0 := ((Real.sqrt_nonneg γ).trans_lt hθ).ne'
   rw [gavishDonohoAsymptoticShrinker_def, bbpAlignmentSq_of_gt hθ, ← mul_div_assoc,
     mul_div_mul_left _ _ hθ_ne]
+
 /-- At the critical BBP threshold `θ = √γ`, `gavishDonohoAsymptoticShrinker γ (√γ) = 1`. -/
 @[simp, grind =]
 theorem gavishDonohoAsymptoticShrinker_sqrt (γ : ℝ) :
     gavishDonohoAsymptoticShrinker γ (Real.sqrt γ) = 1 :=
   gavishDonohoAsymptoticShrinker_of_le le_rfl
+
 /-- In the supercritical regime `0 ≤ γ`, `√γ < θ`, `bbpFrobeniusShrinker γ (bbpOutlier γ θ)`
 agrees identically with `gavishDonohoAsymptoticShrinker γ θ`. -/
 theorem bbpFrobeniusShrinker_bbpOutlier_eq_gavishDonohoAsymptoticShrinker {γ θ : ℝ} (hγ : 0 ≤ γ)

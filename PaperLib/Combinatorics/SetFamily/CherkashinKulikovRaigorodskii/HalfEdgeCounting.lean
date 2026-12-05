@@ -34,10 +34,13 @@ private theorem finset_pair_of_subset {α : Type*} [DecidableEq α] {s : Finset 
   (eq_of_subset_of_card_le (fun _ h ↦ by
     simp only [mem_insert, mem_singleton] at h; rcases h with rfl | rfl <;> assumption)
     (by rw [hs, card_pair hxy])).symm
+
 private theorem twoCycle_l {l₁ l₂ : Lit n} (h : IsTwoCycle V l₁ l₂) :
     litKind V l₁ = .star l₂.1 := (isTwoCycle_iff.mp h).1
+
 private theorem twoCycle_r {l₁ l₂ : Lit n} (h : IsTwoCycle V l₁ l₂) :
     litKind V l₂ = .star l₁.1 := (isTwoCycle_iff.mp h).2
+
 private theorem star_at_bool_eq {a b : Fin n} (s : Bool)
     (ht : litKind V (a, true) = .star b) (hf : litKind V (a, false) = .star b) :
     litKind V (a, s) = .star b := by cases s <;> assumption

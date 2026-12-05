@@ -57,6 +57,7 @@ where `ν = (saloffCosteDim n : ℝ)` (`4` when `n = 2`, `n` when `3 ≤ n`). -/
 def pLaplaceMoserGamma (n : ℕ) (p α₀ β C₁ κ R : ℝ) : ℝ :=
   let ν : ℝ := (saloffCosteDim n : ℝ)
   (ν / (ν - 2)) * (α₀ + p / 2 + pLaplaceMoserBaseExp n p β C₁ κ R - 1)
+
 theorem pLaplaceMoserGamma_def (n : ℕ) (p α₀ β C₁ κ R : ℝ) :
     pLaplaceMoserGamma n p α₀ β C₁ κ R =
       ((saloffCosteDim n : ℝ) / ((saloffCosteDim n : ℝ) - 2)) *
@@ -93,6 +94,7 @@ theorem pLaplaceMoserGamma_pos {n : ℕ} {p α₀ β C₁ κ R : ℝ}
 
 /-- Scaled cutoff-gradient constant `64 * pLaplaceMoserC4 p * (α₀ + p / 2 + 1) ^ 2`. -/
 def pLaplaceMoserC6 (p α₀ : ℝ) : ℝ := 64 * pLaplaceMoserC4 p * (α₀ + p / 2 + 1) ^ 2
+
 theorem pLaplaceMoserC6_def (p α₀ : ℝ) :
     pLaplaceMoserC6 p α₀ = 64 * pLaplaceMoserC4 p * (α₀ + p / 2 + 1) ^ 2 := rfl
 
@@ -109,6 +111,7 @@ theorem pLaplaceMoserC6_pos {p α₀ : ℝ} (hp : 1 < p) (hα₀ : 3 / 2 ≤ α�
 def pLaplaceMoserC7 (n : ℕ) (p α₀ β : ℝ) : ℝ :=
   (2 * (pLaplaceMoserC5 n p α₀ + pLaplaceMoserC6 p α₀) / pLaplaceMoserC3 p α₀ + 1) *
     (2 * (pLaplaceMoserC5 n p α₀ + pLaplaceMoserC6 p α₀) / β + 1)
+
 theorem pLaplaceMoserC7_def (n : ℕ) (p α₀ β : ℝ) :
     pLaplaceMoserC7 n p α₀ β =
       (2 * (pLaplaceMoserC5 n p α₀ + pLaplaceMoserC6 p α₀) / pLaplaceMoserC3 p α₀ + 1) *
@@ -133,6 +136,7 @@ theorem pLaplaceMoserC7_pos {n : ℕ} {p α₀ β : ℝ}
 /-- Local `L^γ` gradient constant `Real.exp 4 * pLaplaceMoserC7 n p α₀ β` on three-quarter
 geodesic balls. -/
 def pLaplaceMoserC8 (n : ℕ) (p α₀ β : ℝ) : ℝ := Real.exp 4 * pLaplaceMoserC7 n p α₀ β
+
 theorem pLaplaceMoserC8_def (n : ℕ) (p α₀ β : ℝ) :
     pLaplaceMoserC8 n p α₀ β = Real.exp 4 * pLaplaceMoserC7 n p α₀ β := rfl
 
@@ -509,6 +513,7 @@ private lemma pLaplaceMoserC8_sobolev_root_bound {n : ℕ} {p α₀ β C₁ κ R
       _ = Real.exp 4 * pLaplaceMoserC7 n p α₀ β := by
           rw [mul_assoc, ← Real.exp_add, mul_comm]; norm_num
   exact hroot.trans (by gcongr)
+
 private lemma radial_power_cutoff_mgradient_sq_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H]
     {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
@@ -549,6 +554,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 
 local instance instManifoldOne_LP : IsManifold I 1 M := IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instContRiem_LP : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
     (F := E) (V := fun x : M ↦ TangentSpace I x)

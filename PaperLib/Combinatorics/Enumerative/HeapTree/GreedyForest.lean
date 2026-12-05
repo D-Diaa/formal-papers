@@ -73,10 +73,13 @@ strictly less than `x` (leaving `A` unchanged if no element of `A` is `≤ x`). 
 
 theorem eraseMaxLe_def (A : Multiset α) (x : α) :
     eraseMaxLe A x = if x ∈ A then A.erase x else eraseMaxLt A x := rfl
+
 @[simp, grind =] theorem eraseMaxLe_zero (x : α) :
     eraseMaxLe (0 : Multiset α) x = 0 := by simp [eraseMaxLe]
+
 @[simp, grind =] theorem eraseMaxLe_of_mem {A : Multiset α} {x : α} (hx : x ∈ A) :
     eraseMaxLe A x = A.erase x := by simp [eraseMaxLe, hx]
+
 theorem eraseMaxLe_of_not_mem {A : Multiset α} {x : α} (hx : x ∉ A) :
     eraseMaxLe A x = eraseMaxLt A x := by simp [eraseMaxLe, hx]
 
@@ -118,8 +121,10 @@ theorem eraseMaxLe_le (A : Multiset α) (x : α) : eraseMaxLe A x ≤ A := by
 
 private lemma gtCount_erase_of_not_lt' {A : Multiset α} {y t : α} (hy : y ∈ A) (hty : ¬ t < y) :
     gtCount (A.erase y) t = gtCount A t := by rw [gtCount_erase hy t]; simp [hty]
+
 private lemma gtCount_erase_of_lt' {A : Multiset α} {y t : α} (hy : y ∈ A) (hty : t < y) :
     gtCount (A.erase y) t = gtCount A t - 1 := by rw [gtCount_erase hy t]; simp [hty]
+
 private lemma gtCount_erase_self' {A : Multiset α} {y : α} (hy : y ∈ A) :
     gtCount A y = gtCount (A.erase y) y := (gtCount_erase_of_not_lt' hy (lt_irrefl y)).symm
 
@@ -191,8 +196,10 @@ theorem DomLe.greedyHammersleyStep_le_mono {A₁ A₂ : Multiset α} (h : DomLe 
 
 theorem eraseMax_def (strict : Bool) (A : Multiset α) (x : α) :
     eraseMax strict A x = if strict then eraseMaxLt A x else eraseMaxLe A x := rfl
+
 @[simp, grind =] theorem eraseMax_true (A : Multiset α) (x : α) :
     eraseMax true A x = eraseMaxLt A x := rfl
+
 @[simp, grind =] theorem eraseMax_false (A : Multiset α) (x : α) :
     eraseMax false A x = eraseMaxLe A x := rfl
 
@@ -241,10 +248,13 @@ section GreedyParentMaps
 
 theorem orderRel_def {α : Type*} [LinearOrder α] (strict : Bool) :
     (orderRel strict : α → α → Prop) = if strict then (· < ·) else (· ≤ ·) := rfl
+
 theorem orderRel_apply {α : Type*} [LinearOrder α] (strict : Bool) (a b : α) :
     orderRel strict a b ↔ if strict then a < b else a ≤ b := by cases strict <;> rfl
+
 @[simp, grind =] theorem orderRel_true {α : Type*} [LinearOrder α] :
     (orderRel true : α → α → Prop) = (· < ·) := rfl
+
 @[simp, grind =] theorem orderRel_false {α : Type*} [LinearOrder α] :
     (orderRel false : α → α → Prop) = (· ≤ ·) := rfl
 
@@ -549,10 +559,12 @@ open HeapForestParentMap
 theorem signedFreeSlots_def {k n : ℕ} (τ : Fin n → Bool) (w : HeapForestParentMap k n)
     (m : ℕ) (b : Bool) : signedFreeSlots τ w m b = Finset.univ.filter fun pc ↦
       pc.1.val < m ∧ τ pc.1 = b ∧ ∀ i : Fin n, i.val < m → w.parentOf i ≠ some pc := rfl
+
 @[simp, grind =] theorem mem_signedFreeSlots {k n : ℕ} {τ : Fin n → Bool}
     {w : HeapForestParentMap k n} {m : ℕ} {b : Bool} {pc : Fin n × Fin k} :
     pc ∈ signedFreeSlots τ w m b ↔ pc.1.val < m ∧ τ pc.1 = b ∧
       ∀ i : Fin n, i.val < m → w.parentOf i ≠ some pc := by simp [signedFreeSlots]
+
 @[simp, grind =] theorem signedFreeSlots_zero {k n : ℕ} (τ : Fin n → Bool)
     (w : HeapForestParentMap k n) (b : Bool) : signedFreeSlots τ w 0 b = ∅ := by ext pc; simp
 
@@ -564,9 +576,11 @@ theorem signedFreeSlots_def {k n : ℕ} (τ : Fin n → Bool) (w : HeapForestPar
 theorem signedSlotMultiset_def {α : Type*} {k n : ℕ} (X : Fin n → α) (τ : Fin n → Bool)
     (w : HeapForestParentMap k n) (m : ℕ) (b : Bool) :
     signedSlotMultiset X τ w m b = (signedFreeSlots τ w m b).val.map (fun pc ↦ X pc.1) := rfl
+
 @[simp, grind =] theorem signedSlotMultiset_zero {α : Type*} {k n : ℕ} (X : Fin n → α)
     (τ : Fin n → Bool) (w : HeapForestParentMap k n) (b : Bool) :
     signedSlotMultiset X τ w 0 b = 0 := by simp [signedSlotMultiset]
+
 @[simp, grind =] theorem card_signedSlotMultiset {α : Type*} {k n : ℕ} (X : Fin n → α)
     (τ : Fin n → Bool) (w : HeapForestParentMap k n) (m : ℕ) (b : Bool) :
     (signedSlotMultiset X τ w m b).card = (signedFreeSlots τ w m b).card := by
@@ -579,9 +593,11 @@ theorem signedSlotMultiset_def {α : Type*} {k n : ℕ} (X : Fin n → α) (τ :
 theorem freeSlots_def {k n : ℕ} (w : HeapForestParentMap k n) (m : ℕ) : freeSlots w m =
     Finset.univ.filter fun pc ↦ pc.1.val < m ∧ ∀ i : Fin n, i.val < m → w.parentOf i ≠ some pc :=
   rfl
+
 @[simp, grind =] theorem mem_freeSlots {k n : ℕ} {w : HeapForestParentMap k n} {m : ℕ}
     {pc : Fin n × Fin k} : pc ∈ freeSlots w m ↔
       pc.1.val < m ∧ ∀ i : Fin n, i.val < m → w.parentOf i ≠ some pc := by simp [freeSlots]
+
 @[simp, grind =] theorem freeSlots_zero {k n : ℕ} (w : HeapForestParentMap k n) :
     freeSlots w 0 = ∅ := by ext pc; simp
 
@@ -591,8 +607,10 @@ theorem freeSlots_def {k n : ℕ} (w : HeapForestParentMap k n) (m : ℕ) : free
 
 theorem slotMultiset_def {α : Type*} {k n : ℕ} (X : Fin n → α) (w : HeapForestParentMap k n)
     (m : ℕ) : slotMultiset X w m = (freeSlots w m).val.map (fun pc ↦ X pc.1) := rfl
+
 @[simp, grind =] theorem slotMultiset_zero {α : Type*} {k n : ℕ} (X : Fin n → α)
     (w : HeapForestParentMap k n) : slotMultiset X w 0 = 0 := by simp [slotMultiset]
+
 @[simp, grind =] theorem card_slotMultiset {α : Type*} {k n : ℕ} (X : Fin n → α)
     (w : HeapForestParentMap k n) (m : ℕ) :
     (slotMultiset X w m).card = (freeSlots w m).card := by simp [slotMultiset]

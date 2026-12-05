@@ -217,6 +217,7 @@ def toLp : QuarticW12 →L[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   lpTopRealₗᵢ.toContinuousLinearMap.comp (ComplexW12.toLp.comp toComplexW12)
 
 theorem toComplexW12_apply (u : QuarticW12) : toComplexW12 u = WithLp.fst u.1 := (rfl)
+
 theorem quarticWeight_apply (u : QuarticW12) : quarticWeight u = WithLp.snd u.1 := (rfl)
 
 /-- Almost-everywhere identification of `QuarticW12.toLp u` with

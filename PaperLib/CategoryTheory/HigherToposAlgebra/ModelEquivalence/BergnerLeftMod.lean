@@ -6,21 +6,22 @@ import PaperLib.AlgebraicTopology.ModelCategory.PushoutProduct
 import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
 
 /-!
-# Rectification of Two-Object Locally Kan Simplicial Categories
+# Left Simplicial Modules Over a One-Object Simplicial Category
 
-This module develops left simplicial modules over a one-object simplicial category
-`M : FixedObjCat.{u} PUnit.{u + 1}` together with their projective weak factorization systems,
-enriched endomorphism categories `endCat`, and pullback-comparison categories (`morphismEndCat`,
-`actionEndCat`), culminating in two rectification theorems for any locally Kan two-object
-simplicial category `X : FixedObjCat.{u} TwoObj.{u}` with a homotopy equivalence
-`u : (X.Hom .src .tgt) _⦋0⦌`:
+This module develops left simplicial modules `SimplicialLeftMod M` over a one-object simplicial
+category `M : FixedObjCat.{u} PUnit.{u + 1}`, their enriched hom-spaces and endomorphism
+categories, and their projective weak factorization systems:
 
-* `exists_fixedObjW_to_dup`: any fixed-object cofibrant `H : FixedObjCat.{u} TwoObj.{u}` admitting
-  a fixed-object weak equivalence `H ⟶ X` also admits a fixed-object weak equivalence
-  `H ⟶ dupCat (restrictSrc X)`.
-* `exists_fixedObjHom_from_cofibrantI`: any fixed-object cofibrant resolution `H ⟶ codiscreteTwoObj`
-  maps into `X` sending a chosen generator `w₀ : (H.Hom .src .tgt) _⦋0⦌` to `homMk u` in the
-  simplicial homotopy category.
+* Basic constructions for two-object fixed-object simplicial categories: `restrictSrc`, `dupCat`,
+  and the codiscrete walking isomorphism `codiscreteTwoObj`.
+* The category `SimplicialLeftMod M` with its free–forgetful adjunction `freeAdj`, colimits
+  lifted from `SSet.{u}`, simplicial tensoring `tensorSSet`, cotensoring `cotensorSSet`, enriched
+  hom-spaces `modHom`, two-object enriched endomorphism categories `endCat`, and the comparison
+  isomorphism `endCatFreeUnitIsoDup : endCat (freeUnit M) (freeUnit M) ≅ dupCat M`.
+* Generating projective cofibrations `leftModI` and trivial cofibrations `leftModJ` satisfying
+  the small object argument, `anodyne_of_mem_llp_rlp_leftModJ`, projective cofibrancy
+  `IsProjectiveCofibrant`, and `rlp_I_modHomPostcomp` showing that postcomposition by a
+  projective trivial fibration induces a Kan trivial fibration on `modHom`.
 -/
 
 @[expose] public section

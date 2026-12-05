@@ -76,12 +76,15 @@ open scoped Topology BigOperators RealInnerProductSpace
 @[simp] lemma linearEquivCocycle_zero {Ω V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (T : Ω → Ω) (A : Ω → V ≃L[ℝ] V) (ω : Ω) :
     linearEquivCocycle T A 0 ω = ContinuousLinearEquiv.refl ℝ V := rfl
+
 @[simp] lemma linearEquivCocycle_succ {Ω V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (T : Ω → Ω) (A : Ω → V ≃L[ℝ] V) (n : ℕ) (ω : Ω) :
     linearEquivCocycle T A (n + 1) ω = (linearEquivCocycle T A n ω).trans (A (T^[n] ω)) := rfl
+
 @[simp] lemma operatorCocycle_zero {Ω V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (T : Ω → Ω) (A : Ω → V ≃L[ℝ] V) (ω : Ω) :
     operatorCocycle T A 0 ω = ContinuousLinearMap.id ℝ V := rfl
+
 @[simp] lemma operatorCocycle_succ {Ω V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (T : Ω → Ω) (A : Ω → V ≃L[ℝ] V) (n : ℕ) (ω : Ω) :
     operatorCocycle T A (n + 1) ω = (A (T^[n] ω) : V →L[ℝ] V).comp (operatorCocycle T A n ω) := rfl
@@ -95,11 +98,13 @@ theorem linearEquivCocycle_add {Ω V : Type*} [NormedAddCommGroup V] [NormedSpac
   | succ n ih =>
     rw [← Nat.add_assoc, linearEquivCocycle_succ, linearEquivCocycle_succ, ih]
     ext x; simp [Nat.add_comm m n, Function.iterate_add_apply]
+
 theorem operatorCocycle_add {Ω V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (T : Ω → Ω) (A : Ω → V ≃L[ℝ] V) (m n : ℕ) (ω : Ω) :
     operatorCocycle T A (m + n) ω =
       (operatorCocycle T A n (T^[m] ω)).comp (operatorCocycle T A m ω) := by
   ext x; simp [operatorCocycle, linearEquivCocycle_add]
+
 theorem operatorCocycle_succ_right {Ω V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (T : Ω → Ω) (A : Ω → V ≃L[ℝ] V) (n : ℕ) (ω : Ω) :
     operatorCocycle T A (n + 1) ω = (operatorCocycle T A n (T ω)).comp (A ω : V →L[ℝ] V) := by
@@ -544,6 +549,7 @@ private lemma log_abs_det_cocycle_eq_birkhoffSum
       LinearMap.det (((A (T^[k] ω)).symm : V →L[ℝ] V) : V →ₗ[ℝ] V) = 1 := by
     rw [← LinearMap.det_comp]; simp
   exact abs_ne_zero.mpr (left_ne_zero_of_mul_eq_one h1)
+
 private noncomputable def defaultOseledetsLyapunovFlag
     (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Nontrivial V] :
     OseledetsLyapunovFlag V :=
@@ -552,6 +558,7 @@ private noncomputable def defaultOseledetsLyapunovFlag
     subspace_zero := by simp, subspace_last := by simp [Fin.last]
     subspace_strictAnti := fun a b hab ↦ by
       fin_cases a <;> fin_cases b <;> first | exact absurd hab (by decide) | simp }
+
 private lemma fin_sum_sub_telescope (d : ℕ) (g : ℕ → ℝ) (hg0 : g 0 = 0) :
     ∑ i : Fin d, (g (i.1 + 1) - g i.1) = g d := by
   induction d with | zero => simp [hg0] | succ d ih => rw [Fin.sum_univ_castSucc]; simp [ih]

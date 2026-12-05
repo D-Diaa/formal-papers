@@ -112,7 +112,9 @@ def re (a : BiharmonicAlgebra) : ℂ := QuadraticAlgebra.re a
 def im (a : BiharmonicAlgebra) : ℂ := QuadraticAlgebra.im a
 
 @[simp, grind =] theorem re_mk (z₁ z₂ : ℂ) : (mk z₁ z₂).re = z₁ := rfl
+
 @[simp, grind =] theorem im_mk (z₁ z₂ : ℂ) : (mk z₁ z₂).im = z₂ := rfl
+
 @[simp] theorem eta (a : BiharmonicAlgebra) : mk a.re a.im = a := QuadraticAlgebra.mk_eta a
 
 /-- Two elements of `BiharmonicAlgebra` are equal iff their `e₁`- and `e₂`-coordinates agree. -/
@@ -121,16 +123,27 @@ theorem ext {a b : BiharmonicAlgebra} (hre : a.re = b.re) (him : a.im = b.im) : 
   QuadraticAlgebra.ext hre him
 
 @[simp] theorem re_zero : (0 : BiharmonicAlgebra).re = 0 := rfl
+
 @[simp] theorem im_zero : (0 : BiharmonicAlgebra).im = 0 := rfl
+
 @[simp] theorem re_one : (1 : BiharmonicAlgebra).re = 1 := rfl
+
 @[simp] theorem im_one : (1 : BiharmonicAlgebra).im = 0 := rfl
+
 @[simp] theorem re_add (a b : BiharmonicAlgebra) : (a + b).re = a.re + b.re := rfl
+
 @[simp] theorem im_add (a b : BiharmonicAlgebra) : (a + b).im = a.im + b.im := rfl
+
 @[simp] theorem re_neg (a : BiharmonicAlgebra) : (-a).re = -a.re := rfl
+
 @[simp] theorem im_neg (a : BiharmonicAlgebra) : (-a).im = -a.im := rfl
+
 @[simp] theorem re_sub (a b : BiharmonicAlgebra) : (a - b).re = a.re - b.re := rfl
+
 @[simp] theorem im_sub (a b : BiharmonicAlgebra) : (a - b).im = a.im - b.im := rfl
+
 @[simp] theorem re_smul (c : ℂ) (a : BiharmonicAlgebra) : (c • a).re = c * a.re := rfl
+
 @[simp] theorem im_smul (c : ℂ) (a : BiharmonicAlgebra) : (c • a).im = c * a.im := rfl
 
 @[simp] theorem re_real_smul (r : ℝ) (a : BiharmonicAlgebra) :
@@ -142,6 +155,7 @@ theorem ext {a b : BiharmonicAlgebra} (hre : a.re = b.re) (him : a.im = b.im) : 
   rw [← algebraMap_smul ℂ r a, im_smul, Complex.coe_algebraMap]
 
 @[simp] theorem re_algebraMap (c : ℂ) : (algebraMap ℂ BiharmonicAlgebra c).re = c := rfl
+
 @[simp] theorem im_algebraMap (c : ℂ) : (algebraMap ℂ BiharmonicAlgebra c).im = 0 := rfl
 
 @[simp]
@@ -305,18 +319,27 @@ def e₂ : BiharmonicAlgebra := QuadraticAlgebra.omega
 def ρ : BiharmonicAlgebra := (2 : ℂ) • e₁ + (2 * Complex.I) • e₂
 
 theorem e₁_def : e₁ = 1 := rfl
+
 theorem e₂_def : e₂ = QuadraticAlgebra.omega := rfl
+
 theorem ρ_def : ρ = (2 : ℂ) • e₁ + (2 * Complex.I) • e₂ := rfl
 
 @[simp] theorem re_e₁ : e₁.re = 1 := rfl
+
 @[simp] theorem im_e₁ : e₁.im = 0 := rfl
+
 @[simp] theorem re_e₂ : e₂.re = 0 := rfl
+
 @[simp] theorem im_e₂ : e₂.im = 1 := rfl
+
 @[simp] theorem re_ρ : ρ.re = 2 := by simp [ρ_def]
+
 @[simp] theorem im_ρ : ρ.im = 2 * Complex.I := by simp [ρ_def]
 
 @[simp] theorem e₁_mul_e₁ : e₁ * e₁ = e₁ := one_mul e₁
+
 @[simp] theorem e₁_mul_e₂ : e₁ * e₂ = e₂ := one_mul e₂
+
 @[simp] theorem e₂_mul_e₁ : e₂ * e₁ = e₂ := mul_one e₂
 
 /-- Multiplication relation `e₂ * e₂ = e₁ + (2 * Complex.I) • e₂`. -/
@@ -403,22 +426,34 @@ def dualFst (a : BiharmonicAlgebra) : ℂ := a.re + Complex.I * a.im
 def dualSnd (a : BiharmonicAlgebra) : ℂ := -(Complex.I / 2) * a.im
 
 theorem dualFst_def (a : BiharmonicAlgebra) : dualFst a = a.re + Complex.I * a.im := rfl
+
 theorem dualSnd_def (a : BiharmonicAlgebra) : dualSnd a = -(Complex.I / 2) * a.im := rfl
 
 @[simp] theorem dualFst_mk (z₁ z₂ : ℂ) : dualFst (mk z₁ z₂) = z₁ + Complex.I * z₂ := rfl
+
 @[simp] theorem dualSnd_mk (z₁ z₂ : ℂ) : dualSnd (mk z₁ z₂) = -(Complex.I / 2) * z₂ := rfl
+
 @[simp] theorem dualFst_zero : dualFst 0 = 0 := by simp [dualFst_def]
+
 @[simp] theorem dualSnd_zero : dualSnd 0 = 0 := by simp [dualSnd_def]
+
 @[simp] theorem dualFst_one : dualFst 1 = 1 := by simp [dualFst_def]
+
 @[simp] theorem dualSnd_one : dualSnd 1 = 0 := by simp [dualSnd_def]
+
 @[simp] theorem dualFst_e₁ : dualFst e₁ = 1 := dualFst_one
+
 @[simp] theorem dualSnd_e₁ : dualSnd e₁ = 0 := dualSnd_one
+
 @[simp] theorem dualFst_e₂ : dualFst e₂ = Complex.I := by simp [dualFst_def]
+
 @[simp] theorem dualSnd_e₂ : dualSnd e₂ = -(Complex.I / 2) := by simp [dualSnd_def]
+
 @[simp] theorem dualFst_ρ : dualFst ρ = 0 := by
   rw [dualFst_def, re_ρ, im_ρ]
   calc (2 : ℂ) + I * (2 * I) = 2 + 2 * I ^ 2 := by ring
     _ = 0 := by simp [I_sq]
+
 @[simp] theorem dualSnd_ρ : dualSnd ρ = 1 := by
   rw [dualSnd_def, im_ρ]
   calc -(I / 2) * (2 * I) = -(I * I) := by ring
@@ -528,6 +563,7 @@ def dualSndCLM : BiharmonicAlgebra →L[ℂ] ℂ :=
       _ ≤ ‖a‖ := norm_im_le a
 
 @[simp] theorem dualFstCLM_apply (a : BiharmonicAlgebra) : dualFstCLM a = dualFst a := rfl
+
 @[simp] theorem dualSndCLM_apply (a : BiharmonicAlgebra) : dualSndCLM a = dualSnd a := rfl
 
 @[continuity, fun_prop]
@@ -794,8 +830,11 @@ def comp3 (a : BiharmonicAlgebra) : ℝ := a.im.re
 def comp4 (a : BiharmonicAlgebra) : ℝ := a.im.im
 
 theorem comp1_def (a : BiharmonicAlgebra) : comp1 a = a.re.re := rfl
+
 theorem comp2_def (a : BiharmonicAlgebra) : comp2 a = a.re.im := rfl
+
 theorem comp3_def (a : BiharmonicAlgebra) : comp3 a = a.im.re := rfl
+
 theorem comp4_def (a : BiharmonicAlgebra) : comp4 a = a.im.im := rfl
 
 /-- `comp1` as an `ℝ`-linear functional `BiharmonicAlgebra →ₗ[ℝ] ℝ`. -/
@@ -855,8 +894,11 @@ def comp4CLM : BiharmonicAlgebra →L[ℝ] ℝ :=
     exact (Complex.abs_im_le_norm a.im).trans (norm_im_le a)
 
 @[simp] theorem comp1CLM_apply (a : BiharmonicAlgebra) : comp1CLM a = comp1 a := rfl
+
 @[simp] theorem comp2CLM_apply (a : BiharmonicAlgebra) : comp2CLM a = comp2 a := rfl
+
 @[simp] theorem comp3CLM_apply (a : BiharmonicAlgebra) : comp3CLM a = comp3 a := rfl
+
 @[simp] theorem comp4CLM_apply (a : BiharmonicAlgebra) : comp4CLM a = comp4 a := rfl
 
 /-- Decomposition of `a : BiharmonicAlgebra` in the real basis `(e₁, i e₁, e₂, i e₂)`. -/
@@ -952,6 +994,7 @@ theorem ofPlane_def (z : ℂ) : ofPlane z = z.re • e₁ + z.im • e₂ := rfl
 theorem ofPlane_apply (z : ℂ) : ofPlane z = biharmonicPoint z.re z.im := rfl
 
 @[simp] theorem ofPlane_one : ofPlane 1 = e₁ := by simp [ofPlane_def]
+
 @[simp] theorem ofPlane_I : ofPlane Complex.I = e₂ := by simp [ofPlane_def]
 
 theorem biharmonicPoint_eq_ofPlane (x y : ℝ) :
@@ -959,7 +1002,9 @@ theorem biharmonicPoint_eq_ofPlane (x y : ℝ) :
   ext <;> simp [biharmonicPoint_def, ofPlane_def]
 
 @[simp] theorem re_ofPlane (z : ℂ) : (ofPlane z).re = (z.re : ℂ) := by simp [ofPlane_def]
+
 @[simp] theorem im_ofPlane (z : ℂ) : (ofPlane z).im = (z.im : ℂ) := by simp [ofPlane_def]
+
 theorem norm_ofPlane (z : ℂ) : ‖ofPlane z‖ = ‖z‖ := ofPlane.norm_map z
 
 theorem ofPlane_injective : Function.Injective ofPlane := ofPlane.injective
@@ -976,8 +1021,11 @@ theorem dualSnd_ofPlane (z : ℂ) : dualSnd (ofPlane z) = -(Complex.I / 2) * (z.
   rw [dualSnd_def, im_ofPlane]
 
 @[simp] theorem comp1_ofPlane (z : ℂ) : comp1 (ofPlane z) = z.re := by simp [comp1_def]
+
 @[simp] theorem comp2_ofPlane (z : ℂ) : comp2 (ofPlane z) = 0 := by simp [comp2_def]
+
 @[simp] theorem comp3_ofPlane (z : ℂ) : comp3 (ofPlane z) = z.im := by simp [comp3_def]
+
 @[simp] theorem comp4_ofPlane (z : ℂ) : comp4 (ofPlane z) = 0 := by simp [comp4_def]
 
 /-- The biharmonic plane `ℝ e₁ ⊕ ℝ e₂` inside `BiharmonicAlgebra`. -/

@@ -66,20 +66,24 @@ variable {𝕜 G V : Type*} [RCLike 𝕜] [Monoid G] [TopologicalSpace G]
 def HasCompactSpectralGap (ρ : ContRepresentation 𝕜 G V) : Prop :=
   ∃ (K : Set G) (ε : ℝ), IsCompact K ∧ 0 < ε ∧
     ∀ v ∈ ρ.invariantsᗮ, ‖v‖ = 1 → ∃ g ∈ K, ε ≤ ‖ρ g v - v‖
+
 /-- Propositional unfolding of `ContRepresentation.HasCompactSpectralGap`. -/
 theorem hasCompactSpectralGap_def (ρ : ContRepresentation 𝕜 G V) :
     ρ.HasCompactSpectralGap = (∃ (K : Set G) (ε : ℝ), IsCompact K ∧ 0 < ε ∧
       ∀ v ∈ ρ.invariantsᗮ, ‖v‖ = 1 → ∃ g ∈ K, ε ≤ ‖ρ g v - v‖) := by rfl
+
 /-- Logical characterization of `ContRepresentation.HasCompactSpectralGap`. -/
 theorem hasCompactSpectralGap_iff (ρ : ContRepresentation 𝕜 G V) :
     ρ.HasCompactSpectralGap ↔ ∃ (K : Set G) (ε : ℝ), IsCompact K ∧ 0 < ε ∧
       ∀ v ∈ ρ.invariantsᗮ, ‖v‖ = 1 → ∃ g ∈ K, ε ≤ ‖ρ g v - v‖ := Iff.rfl
+
 /-- The trivial representation has compact spectral gap (`invariantsᗮ = ⊥`). -/
 theorem hasCompactSpectralGap_trivial : (trivial 𝕜 G V).HasCompactSpectralGap := by
   refine ⟨∅, 1, isCompact_empty, zero_lt_one, fun v hv hnorm ↦ ?_⟩
   have h0 : v = 0 :=
     (Submodule.disjoint_def.mp (trivial 𝕜 G V).invariants.orthogonal_disjoint) v (by simp) hv
   simp [h0] at hnorm
+
 /-- Finite-set `HasSpectralGap` implies `HasCompactSpectralGap` in any topology on `G`. -/
 theorem HasSpectralGap.hasCompactSpectralGap {ρ : ContRepresentation 𝕜 G V}
     (h : ρ.HasSpectralGap) : ρ.HasCompactSpectralGap := by
@@ -104,6 +108,7 @@ theorem HasSpectralGap.hasCompactSpectralGap {ρ : ContRepresentation 𝕜 G V}
   · rw [Finset.not_nonempty_iff_eq_empty] at hne; subst hne
     refine ⟨∅, 1, isCompact_empty, zero_lt_one, fun v hv hv1 ↦ ?_⟩
     have hbound := hF v hv; simp [hv1] at hbound; linarith
+
 /-- Under `[DiscreteTopology G]`, `HasCompactSpectralGap` is equivalent to `HasSpectralGap`. -/
 theorem hasCompactSpectralGap_iff_hasSpectralGap [DiscreteTopology G]
     (ρ : ContRepresentation 𝕜 G V) : ρ.HasCompactSpectralGap ↔ ρ.HasSpectralGap := by
@@ -182,6 +187,7 @@ theorem IsUnitary.hasCompactSpectralGap_of_compactSpace {𝕜 G V : Type*} [RCLi
       _ ≤ ∫ g, RCLike.re ⟪ρ g v, v⟫_𝕜 ∂μ := integral_mono (integrable_const _)
           ((RCLike.reCLM (K := 𝕜)).integrable_comp (hint v)) hge
   linarith
+
 /-- `expAddCharRep 1` has compact spectral gap, whereas the left regular representation of
 `Multiplicative ℤ` for counting measure does not. -/
 theorem hasCompactSpectralGap_expAddCharRep_and_not_count_int :
@@ -233,6 +239,7 @@ theorem MeasureTheory.hasCompactSpectralGap_koopmanRep_iff_meanZeroLp
         rw [hbot_mz, Submodule.mem_bot] at hw; simp [hw]
     obtain ⟨g, hgK, hg⟩ := h u hu_orth (by simpa [u, ← Submodule.norm_coe] using hφ1)
     exact ⟨g, hgK, by simpa [u, ← Submodule.norm_coe] using hg⟩
+
 /-- A subgroup `Γ ≤ G` is a *weakly cocompact lattice* with respect to `μ` if `Γ` is a lattice in
 `(G, μ)` and `G` acts with compact spectral gap on `L²₀(G ⧸ Γ)` (`koopmanMeanZeroRep`). -/
 class Subgroup.IsWeaklyCocompact {G : Type*} [Group G] [TopologicalSpace G] [MeasurableSpace G]
@@ -257,6 +264,7 @@ theorem isWeaklyCocompact_def (Γ : Subgroup G) (μ : Measure G) :
           ¬ (MeasureTheory.koopmanMeanZeroRep ℂ ν G).HasCompactSpectralGap) :=
   propext ⟨fun h ↦ ⟨h.toIsLattice, h.exists_meanZero_compactSpectralGap⟩,
     fun ⟨hl, hex⟩ ↦ { toIsLattice := hl, exists_meanZero_compactSpectralGap := hex }⟩
+
 /-- Logical characterization of `Subgroup.IsWeaklyCocompact`. -/
 theorem isWeaklyCocompact_iff (Γ : Subgroup G) (μ : Measure G) :
     Γ.IsWeaklyCocompact μ ↔ Γ.IsLattice μ ∧
@@ -266,6 +274,7 @@ theorem isWeaklyCocompact_iff (Γ : Subgroup G) (μ : Measure G) :
           ¬ (MeasureTheory.koopmanMeanZeroRep ℂ ν G).HasCompactSpectralGap :=
   ⟨fun h ↦ ⟨h.toIsLattice, h.exists_meanZero_compactSpectralGap⟩,
     fun ⟨hl, hex⟩ ↦ { toIsLattice := hl, exists_meanZero_compactSpectralGap := hex }⟩
+
 /-- Construct `Subgroup.IsWeaklyCocompact` from a finite-nonzero-measure fundamental domain. -/
 theorem IsWeaklyCocompact.of_isFundamentalDomain {Γ : Subgroup G} [Countable Γ] {μ : Measure G}
     [μ.IsMulLeftInvariant] [μ.IsMulRightInvariant] (hlat : Γ.IsLattice μ) {𝓕 : Set G}
@@ -282,6 +291,7 @@ theorem IsWeaklyCocompact.of_isFundamentalDomain {Γ : Subgroup G} [Countable Γ
   intro hall
   exact hall 𝓕 (QuotientGroup.quotientProbMeasure Γ μ 𝓕) h𝓕 rfl
     (hgap (QuotientGroup.quotientProbMeasure Γ μ 𝓕) rfl)
+
 /-- Fundamental-domain independence of `Subgroup.IsWeaklyCocompact` under right invariance. -/
 theorem IsWeaklyCocompact.hasCompactSpectralGap_of_isFundamentalDomain
     {Γ : Subgroup G} [Countable Γ] {μ : Measure G} [μ.IsMulRightInvariant]
@@ -293,6 +303,7 @@ theorem IsWeaklyCocompact.hasCompactSpectralGap_of_isFundamentalDomain
   refine h.exists_meanZero_compactSpectralGap fun 𝓕 ν _ _ h𝓕 hν ↦ ?_
   have heq : ν = ν' := hν.trans ((QuotientGroup.quotientProbMeasure_eq h𝓕 h𝓕').trans hν'.symm)
   cases heq; exact hngap
+
 /-- On any countable discrete Borel group `G`, `⊤` is weakly cocompact for counting measure. -/
 theorem isWeaklyCocompact_top_count [Countable G] [DiscreteTopology G]
     [MeasurableSingletonClass G] :
@@ -332,6 +343,7 @@ theorem isWeaklyCocompact_top_count [Countable G] [DiscreteTopology G]
   have h0 : ⟪u, u⟫_ℂ = 0 :=
     ((MeasureTheory.koopmanMeanZeroRep ℂ ν G).invariants.mem_orthogonal u).mp hu u hu_inv
   rw [inner_self_eq_norm_sq_to_K, hu1] at h0; simp at h0
+
 /-- On `(Multiplicative ℤ, Measure.count)`, the subgroup `⊤` is weakly cocompact whereas `⊥` is
 not. -/
 theorem isWeaklyCocompact_top_and_not_bot_multiplicative_int :
@@ -367,12 +379,14 @@ def IsGramWeaklyContained (π : ContRepresentation 𝕜 G V) (σ : ContRepresent
   ∀ (n : ℕ) (u : Fin n → V) ⦃K : Set G⦄, IsCompact K → ∀ ε : ℝ, 0 < ε →
     ∃ (m : ℕ) (w : Fin n → Fin m → W), ∀ (i j : Fin n), ∀ g ∈ K,
       ‖⟪π g (u i), u j⟫_𝕜 - ∑ k : Fin m, ⟪σ g (w i k), w j k⟫_𝕜‖ < ε
+
 /-- Propositional unfolding of `ContRepresentation.IsGramWeaklyContained`. -/
 theorem isGramWeaklyContained_def (π : ContRepresentation 𝕜 G V) (σ : ContRepresentation 𝕜 G W) :
     π.IsGramWeaklyContained σ =
       (∀ (n : ℕ) (u : Fin n → V) ⦃K : Set G⦄, IsCompact K → ∀ ε : ℝ, 0 < ε →
         ∃ (m : ℕ) (w : Fin n → Fin m → W), ∀ (i j : Fin n), ∀ g ∈ K,
           ‖⟪π g (u i), u j⟫_𝕜 - ∑ k : Fin m, ⟪σ g (w i k), w j k⟫_𝕜‖ < ε) := by rfl
+
 /-- Logical characterization of `ContRepresentation.IsGramWeaklyContained`. -/
 theorem isGramWeaklyContained_iff (π : ContRepresentation 𝕜 G V)
     (σ : ContRepresentation 𝕜 G W) :
@@ -380,6 +394,7 @@ theorem isGramWeaklyContained_iff (π : ContRepresentation 𝕜 G V)
       ∀ (n : ℕ) (u : Fin n → V) ⦃K : Set G⦄, IsCompact K → ∀ ε : ℝ, 0 < ε →
         ∃ (m : ℕ) (w : Fin n → Fin m → W), ∀ (i j : Fin n), ∀ g ∈ K,
           ‖⟪π g (u i), u j⟫_𝕜 - ∑ k : Fin m, ⟪σ g (w i k), w j k⟫_𝕜‖ < ε := Iff.rfl
+
 /-- Reflexivity of `IsGramWeaklyContained`. -/
 theorem IsGramWeaklyContained.refl (π : ContRepresentation 𝕜 G V) :
     π.IsGramWeaklyContained π := fun _ u _ _ ε hε ↦
@@ -432,11 +447,13 @@ theorem IsGramWeaklyContained.trans {π : ContRepresentation 𝕜 G V}
           norm_sub_le_norm_sub_add_norm_sub _ _ _
       _ < ε / 2 + ε / 2 := add_lt_add (hx i j g hg) hdiff
       _ = ε := add_halves ε
+
 /-- Any subrepresentation of `π` is Gram-weakly contained in `π`. -/
 theorem isGramWeaklyContained_subrepresentation (π : ContRepresentation 𝕜 G V)
     (S : Submodule 𝕜 V) (hS : ∀ g, ∀ v ∈ S, π g v ∈ S) :
     (π.subrepresentation S hS).IsGramWeaklyContained π := fun _ u _ _ ε hε ↦
   ⟨1, fun i _ ↦ (u i : V), fun i j g _ ↦ by simpa using hε⟩
+
 /-- Restricting along a continuous monoid homomorphism preserves `IsGramWeaklyContained`. -/
 theorem IsGramWeaklyContained.restrict {H : Type*} [Monoid H] [TopologicalSpace H]
     {π : ContRepresentation 𝕜 G V} {σ : ContRepresentation 𝕜 G W}
@@ -616,6 +633,7 @@ theorem trivial_isGramWeaklyContained_of_compact_almostInvariant {ρ : ContRepre
         mul_le_mul_of_nonneg_right (norm_star_mul_le_one_add_sum_sq u i j) (norm_nonneg _)
     _ < M * (ε / M) := mul_lt_mul_of_pos_left hdiff hM
     _ = ε := mul_div_cancel₀ ε hM.ne'
+
 /-- Under `[DiscreteTopology G]`, a unitary representation `ρ` Gram-weakly contains the trivial
 representation if and only if `ρ` has almost invariant vectors. -/
 theorem IsUnitary.trivial_isGramWeaklyContained_iff_hasAlmostInvariantVectors [DiscreteTopology G]
@@ -633,6 +651,7 @@ theorem isJointlyContinuous_of_discrete {R G E : Type*} [Ring R] [Monoid G] [Top
     [DiscreteTopology G] [AddCommGroup E] [TopologicalSpace E] [IsTopologicalAddGroup E]
     [Module R E] (π : ContRepresentation R G E) : π.IsJointlyContinuous :=
   isJointlyContinuous_iff.mpr (continuous_prod_of_discrete_left.mpr fun g ↦ (π g).continuous)
+
 /-- The trivial representation is Gram-weakly contained in the left regular representation of
 `Multiplicative ℤ` for counting measure, but not in `expAddCharRep 1`. -/
 theorem trivial_isGramWeaklyContained_count_int_and_not_expAddCharRep :
@@ -646,6 +665,7 @@ theorem trivial_isGramWeaklyContained_count_int_and_not_expAddCharRep :
           TauCeti.hasFoelnerSets_multiplicative_int), fun h ↦ ?_⟩
   exact expAddCharRep_one_spectralGap_obstruction.2.1
     ((isUnitary_expAddCharRep 1).hasAlmostInvariantVectors_of_trivial_isGramWeaklyContained h)
+
 /-- A representation `π` of `Γ ≤ G` is *weakly contained in a restriction from `G`* if `π` is
 Gram-weakly contained in `σ.restrict Γ.subtype` for some strongly continuous unitary representation
 `σ` of `G` on a complete complex Hilbert space. -/
@@ -655,6 +675,7 @@ def IsWeaklyContainedInRestriction (G : Type u) [Group G] [TopologicalSpace G]
   ¬ ∀ (W : Type u) [NormedAddCommGroup W] [InnerProductSpace ℂ W] [CompleteSpace W]
     (σ : ContRepresentation ℂ G W), σ.IsUnitary → σ.IsJointlyContinuous →
       ¬ π.IsGramWeaklyContained (σ.restrict Γ.subtype)
+
 /-- Propositional unfolding of `ContRepresentation.IsWeaklyContainedInRestriction`. -/
 theorem isWeaklyContainedInRestriction_def (G : Type u) [Group G] [TopologicalSpace G]
     {Γ : Subgroup G} {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
@@ -663,6 +684,7 @@ theorem isWeaklyContainedInRestriction_def (G : Type u) [Group G] [TopologicalSp
       (¬ ∀ (W : Type u) [NormedAddCommGroup W] [InnerProductSpace ℂ W] [CompleteSpace W]
         (σ : ContRepresentation ℂ G W), σ.IsUnitary → σ.IsJointlyContinuous →
           ¬ π.IsGramWeaklyContained (σ.restrict Γ.subtype)) := by rfl
+
 /-- Logical characterization of `ContRepresentation.IsWeaklyContainedInRestriction`. -/
 theorem isWeaklyContainedInRestriction_iff (G : Type u) [Group G] [TopologicalSpace G]
     {Γ : Subgroup G} {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
@@ -671,6 +693,7 @@ theorem isWeaklyContainedInRestriction_iff (G : Type u) [Group G] [TopologicalSp
       ¬ ∀ (W : Type u) [NormedAddCommGroup W] [InnerProductSpace ℂ W] [CompleteSpace W]
         (σ : ContRepresentation ℂ G W), σ.IsUnitary → σ.IsJointlyContinuous →
           ¬ π.IsGramWeaklyContained (σ.restrict Γ.subtype) := Iff.rfl
+
 /-- Witness `π.IsWeaklyContainedInRestriction G` via a strongly continuous unitary `σ` on `G`. -/
 theorem IsWeaklyContainedInRestriction.of_restrict {G : Type u} [Group G] [TopologicalSpace G]
     {Γ : Subgroup G} {V W : Type u} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
@@ -703,6 +726,7 @@ private def invConjugateSubrep {π : ContRepresentation 𝕜 G V}
     have hmem := U.apply_mem_toSubmodule g (hv : e.conjugation v ∈ U.toSubmodule)
     change e.conjugate π g (e.conjugation v) ∈ U.toSubmodule at hmem
     rwa [e.conjugate_apply, e.conjCLM_apply, e.conjugation_conjugation] at hmem
+
 omit [TopologicalSpace G] in
 /-- `e.conjugate π` is algebraically irreducible if and only if `π` is irreducible. -/
 theorem isIrreducible_conjugate_iff {π : ContRepresentation 𝕜 G V} :
@@ -734,6 +758,7 @@ theorem isIrreducible_conjugate_iff {π : ContRepresentation 𝕜 G V} :
       change e.conjugation (e.conjugation x) ∈ U.toSubmodule at hx'
       rwa [e.conjugation_conjugation] at hx'
   exact ⟨fun h ↦ e.conjugate_conjugate π ▸ imp h, imp⟩
+
 /-- **Contragredient trace-tensor weak containment (`1 ≤ π̄ ⊗ π` and `π ≺ σ ⟹ 1 ≺ π̄ ⊗ σ`).** -/
 theorem trivial_isGramWeaklyContained_conjugate_tprod [Nonempty ι]
     {π : ContRepresentation 𝕜 G V} {σ : ContRepresentation 𝕜 G W}
@@ -902,6 +927,7 @@ theorem isGramWeaklyContained_restrict_finiteIndexInd {𝕜 G H : Type*} [RCLike
     rw [hinter x (u i)]; dsimp [embed]
     rw [lp.inner_single_left, lp.single_apply_self, hτ.inner_map_map]
   rw [Fin.sum_univ_one, restrict_apply, Subgroup.coe_subtype, heq, sub_self, norm_zero]; exact hε
+
 /-- **Unconditional Bekka–Valette Steps 1–3 reduction** onto `EuclideanSpace ℂ (Fin d)`. -/
 theorem exists_contragredient_gap_and_tprod_weaklyContained_of_isGramWeaklyContained
     {G V₀ W : Type*} [Group G] [TopologicalSpace G] [NormedAddCommGroup V₀]
@@ -967,6 +993,7 @@ def HasNonDenseUnitaryRestriction (G : Type u) [Group G] [TopologicalSpace G]
   ¬ ∀ (V : Type u) [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
     (π : ContRepresentation ℂ Γ V), π.IsUnitary → π.IsJointlyContinuous →
       π.IsWeaklyContainedInRestriction G
+
 /-- Propositional unfolding of `TopologicalGroup.HasNonDenseUnitaryRestriction`. -/
 theorem hasNonDenseUnitaryRestriction_def (G : Type u) [Group G] [TopologicalSpace G]
     (Γ : Subgroup G) :
@@ -974,6 +1001,7 @@ theorem hasNonDenseUnitaryRestriction_def (G : Type u) [Group G] [TopologicalSpa
       (¬ ∀ (V : Type u) [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
         (π : ContRepresentation ℂ Γ V), π.IsUnitary → π.IsJointlyContinuous →
           π.IsWeaklyContainedInRestriction G) := by rfl
+
 /-- Logical characterization of `TopologicalGroup.HasNonDenseUnitaryRestriction`. -/
 @[simp, grind =] theorem hasNonDenseUnitaryRestriction_iff (G : Type u) [Group G]
     [TopologicalSpace G] (Γ : Subgroup G) :
@@ -981,6 +1009,7 @@ theorem hasNonDenseUnitaryRestriction_def (G : Type u) [Group G] [TopologicalSpa
       ¬ ∀ (V : Type u) [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
         (π : ContRepresentation ℂ Γ V), π.IsUnitary → π.IsJointlyContinuous →
           π.IsWeaklyContainedInRestriction G := Iff.rfl
+
 /-- Construct `HasNonDenseUnitaryRestriction G Γ` from a strongly continuous unitary representation
 not weakly contained in any restriction from `G`. -/
 theorem HasNonDenseUnitaryRestriction.of_not_isWeaklyContainedInRestriction
@@ -989,17 +1018,20 @@ theorem HasNonDenseUnitaryRestriction.of_not_isWeaklyContainedInRestriction
     {π : ContRepresentation ℂ Γ V} (hπu : π.IsUnitary) (hπc : π.IsJointlyContinuous)
     (hnot : ¬ π.IsWeaklyContainedInRestriction G) : HasNonDenseUnitaryRestriction G Γ :=
   fun hall ↦ hnot (hall V π hπu hπc)
+
 /-- **Bekka–Valette Restriction Conjecture** (`Bekka–Valette`, 1995; `[BaderFraczykGelander2025]`,
 Section 5) for `(G, μ)`: for every lattice `Γ` in `(G, μ)`, the unitary restriction map from `G` to
 `Γ` has non-dense image in the Fell topology (`HasNonDenseUnitaryRestriction G Γ`). -/
 def BekkaValetteConjectureFor (G : Type u) [Group G] [TopologicalSpace G] [MeasurableSpace G]
     (μ : Measure G := by volume_tac) : Prop :=
   ∀ (Γ : Subgroup G), Γ.IsLattice μ → HasNonDenseUnitaryRestriction G Γ
+
 /-- Propositional unfolding of `TopologicalGroup.BekkaValetteConjectureFor`. -/
 theorem bekkaValetteConjectureFor_def (G : Type u) [Group G] [TopologicalSpace G]
     [MeasurableSpace G] (μ : Measure G) :
     BekkaValetteConjectureFor G μ =
       (∀ (Γ : Subgroup G), Γ.IsLattice μ → HasNonDenseUnitaryRestriction G Γ) := by rfl
+
 /-- Logical characterization of `TopologicalGroup.BekkaValetteConjectureFor`. -/
 @[simp, grind =] theorem bekkaValetteConjectureFor_iff (G : Type u) [Group G] [TopologicalSpace G]
     [MeasurableSpace G] (μ : Measure G) :
@@ -1090,6 +1122,7 @@ theorem not_hasNonDenseUnitaryRestriction_bot (G : Type u) [Group G] [Topologica
     fun n u _ _ ε hε ↦ ⟨1, fun i _ ↦ u i, fun i j x _ ↦ ?_⟩
   have hx : x = 1 := Subsingleton.elim x 1
   subst hx; simpa using hε
+
 /-- **Open-subgroup sharpness.** For any open subgroup `Γ` of a topological group `G`, unitary
 induction `finiteIndexInd Γ hπ` is strongly continuous on `G` and contains `π` upon restriction, so
 `¬ HasNonDenseUnitaryRestriction G Γ`. -/
@@ -1100,6 +1133,7 @@ theorem not_hasNonDenseUnitaryRestriction_of_isOpen {G : Type u} [Group G] [Topo
   exact .of_restrict (ContRepresentation.isUnitary_finiteIndexInd Γ hπu)
     (ContRepresentation.isJointlyContinuous_finiteIndexInd hΓ hπu hπc)
     (hπu.isGramWeaklyContained_restrict_finiteIndexInd Γ)
+
 /-- **Compact-group sharpness of the Bekka–Valette Conjecture.** No compact measurable group
 `(G, μ)` with `[IsFiniteMeasure μ]` satisfies `BekkaValetteConjectureFor G μ`, since `⊥` is a
 lattice in `(G, μ)` whose restriction map has dense image. -/
@@ -1110,6 +1144,7 @@ theorem not_bekkaValetteConjectureFor_of_compactSpace (G : Type u) [Group G] [To
   have hcov : covolume (⊥ : Subgroup G) G μ < ⊤ := by
     rw [MeasureTheory.covolume_of_subsingleton]; exact measure_lt_top μ Set.univ
   exact not_hasNonDenseUnitaryRestriction_bot G (hbv ⊥ ⟨inferInstance, inferInstance, hcov⟩)
+
 /-- Concrete `[Nontrivial]` sharpness witness: `(Multiplicative ℤ, Measure.count)` admits lattices
 (`⊤`), yet `¬ BekkaValetteConjectureFor (Multiplicative ℤ) Measure.count` because `⊤` is open. -/
 theorem not_bekkaValetteConjectureFor_multiplicative_int :

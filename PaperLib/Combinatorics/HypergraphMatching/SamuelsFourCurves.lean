@@ -99,8 +99,10 @@ private noncomputable def c7DiscP1_s0 (q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   : ℝ) * v₀ ^ 6))) + q₁ ^ 8 * (p₂ ^ 2 * (q₂ ^ 4 * ((57 / 16 : ℝ) * w₀ ^ 6 + (167 / 4 : ℝ) * w₀
   ^ 5 * v₀ + (2691 / 16 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + 322 * w₀ ^ 3 * v₀ ^ 3 + (5111 / 16 : ℝ) * w₀ ^
   2 * v₀ ^ 4 + (633 / 4 : ℝ) * w₀ * v₀ ^ 5 + (493 / 16 : ℝ) * v₀ ^ 6)))
+
 private lemma c7DiscP1_s0_nn {q₁ p₂ q₂ v₀ w₀ : ℝ} : 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP1_s0 q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4; unfold c7DiscP1_s0; positivity
+
 private noncomputable def c7DiscP1_s1 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   q₁ ^ 8 * (p₂ ^ 3 * (q₂ ^ 3 * ((11 / 4 : ℝ) * w₀ ^ 6 + (151 / 4 : ℝ) * w₀ ^ 5 * v₀ + (655 / 4
   : ℝ) * w₀ ^ 4 * v₀ ^ 2 + 330 * w₀ ^ 3 * v₀ ^ 3 + (1371 / 4 : ℝ) * w₀ ^ 2 * v₀ ^ 4 + (713 / 4
@@ -111,9 +113,11 @@ private noncomputable def c7DiscP1_s1 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   ^ 5 + 4 * v₀ ^ 6))) + p₁ * (q₁ ^ 7 * (q₂ ^ 6 * ((57 / 32 : ℝ) * w₀ ^ 6 + (775 / 32 : ℝ) * w₀
   ^ 5 * v₀ + (797 / 8 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (2943 / 16 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + (5313 / 32 :
   ℝ) * w₀ ^ 2 * v₀ ^ 4 + (2171 / 32 : ℝ) * w₀ * v₀ ^ 5 + (137 / 16 : ℝ) * v₀ ^ 6)))
+
 private lemma c7DiscP1_s1_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP1_s1 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP1_s1; positivity
+
 private noncomputable def c7DiscP1_s2 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ * (q₁ ^ 7 * (p₂ * (q₂ ^ 5 * ((219 / 16 : ℝ) * w₀ ^ 6 + (345 / 2 : ℝ) * w₀ ^ 5 * v₀ +
   (11437 / 16 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + 1385 * w₀ ^ 3 * v₀ ^ 3 + (21973 / 16 : ℝ) * w₀ ^ 2 * v₀
@@ -123,9 +127,11 @@ private noncomputable def c7DiscP1_s2 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   ℝ) * v₀ ^ 6)))) + p₁ * (q₁ ^ 7 * (p₂ ^ 3 * (q₂ ^ 3 * ((81 / 4 : ℝ) * w₀ ^ 6 + (1397 / 4 : ℝ)
   * w₀ ^ 5 * v₀ + 1641 * w₀ ^ 4 * v₀ ^ 2 + (6943 / 2 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + (14991 / 4 : ℝ) *
   w₀ ^ 2 * v₀ ^ 4 + (8073 / 4 : ℝ) * w₀ * v₀ ^ 5 + 430 * v₀ ^ 6))))
+
 private lemma c7DiscP1_s2_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP1_s2 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP1_s2; positivity
+
 private noncomputable def c7DiscP1_s3 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ * (q₁ ^ 7 * (p₂ ^ 4 * (q₂ ^ 2 * ((11 / 2 : ℝ) * w₀ ^ 6 + (327 / 2 : ℝ) * w₀ ^ 5 * v₀ +
   (1717 / 2 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (3823 / 2 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + 2134 * w₀ ^ 2 * v₀ ^ 4
@@ -136,9 +142,11 @@ private noncomputable def c7DiscP1_s3 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   p₁ ^ 2 * (q₁ ^ 6 * (q₂ ^ 6 * ((369 / 64 : ℝ) * w₀ ^ 6 + (721 / 8 : ℝ) * w₀ ^ 5 * v₀ + (12513
   / 32 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (11987 / 16 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + (44809 / 64 : ℝ) * w₀ ^ 2
   * v₀ ^ 4 + (4757 / 16 : ℝ) * w₀ * v₀ ^ 5 + (631 / 16 : ℝ) * v₀ ^ 6)))
+
 private lemma c7DiscP1_s3_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP1_s3 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP1_s3; positivity
+
 private noncomputable def c7DiscP1_s4 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 2 * (q₁ ^ 6 * (p₂ * (q₂ ^ 5 * ((709 / 16 : ℝ) * w₀ ^ 6 + (4991 / 8 : ℝ) * w₀ ^ 5 * v₀ +
   (10797 / 4 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (21463 / 4 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + (86773 / 16 : ℝ) * w₀
@@ -149,9 +157,11 @@ private noncomputable def c7DiscP1_s4 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   * (q₂ ^ 3 * ((255 / 4 : ℝ) * w₀ ^ 6 + (2595 / 2 : ℝ) * w₀ ^ 5 * v₀ + (25143 / 4 : ℝ) * w₀ ^ 4
   * v₀ ^ 2 + 13382 * w₀ ^ 3 * v₀ ^ 3 + (57641 / 4 : ℝ) * w₀ ^ 2 * v₀ ^ 4 + 7703 * w₀ * v₀ ^ 5 +
   (6487 / 4 : ℝ) * v₀ ^ 6))))
+
 private lemma c7DiscP1_s4_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP1_s4 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP1_s4; positivity
+
 private noncomputable def c7DiscP1_s5 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 2 * (q₁ ^ 6 * (p₂ ^ 4 * (q₂ ^ 2 * ((69 / 4 : ℝ) * w₀ ^ 6 + 662 * w₀ ^ 5 * v₀ + 3523 * w₀
   ^ 4 * v₀ ^ 2 + (15551 / 2 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + 8537 * w₀ ^ 2 * v₀ ^ 4 + 4631 * w₀ * v₀ ^
@@ -159,9 +169,11 @@ private noncomputable def c7DiscP1_s5 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   * v₀ ^ 2 + 2370 * w₀ ^ 3 * v₀ ^ 3 + 2628 * w₀ ^ 2 * v₀ ^ 4 + 1431 * w₀ * v₀ ^ 5 + 307 * v₀ ^
   6)))) + p₁ ^ 2 * (q₁ ^ 6 * (p₂ ^ 6 * (24 * w₀ ^ 5 * v₀ + 139 * w₀ ^ 4 * v₀ ^ 2 + 312 * w₀ ^ 3
   * v₀ ^ 3 + 342 * w₀ ^ 2 * v₀ ^ 4 + 184 * w₀ * v₀ ^ 5 + 39 * v₀ ^ 6)))
+
 private lemma c7DiscP1_s5_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP1_s5 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP1_s5; positivity
+
 private noncomputable def c7DiscP1 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   c7DiscP1_s0 q₁ p₂ q₂ v₀ w₀ + c7DiscP1_s1 p₁ q₁ p₂ q₂ v₀ w₀ + c7DiscP1_s2 p₁ q₁ p₂ q₂ v₀ w₀
   + c7DiscP1_s3 p₁ q₁ p₂ q₂ v₀ w₀ + c7DiscP1_s4 p₁ q₁ p₂ q₂ v₀ w₀ + c7DiscP1_s5 p₁ q₁ p₂ q₂ v₀
@@ -191,9 +203,11 @@ private noncomputable def c7DiscP2_s0 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   (q₂ ^ 4 * ((597 / 4 : ℝ) * w₀ ^ 6 + (20611 / 8 : ℝ) * w₀ ^ 5 * v₀ + (47529 / 4 : ℝ) * w₀ ^ 4
   * v₀ ^ 2 + (98195 / 4 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + 25771 * w₀ ^ 2 * v₀ ^ 4 + (107247 / 8 : ℝ) *
   w₀ * v₀ ^ 5 + 2724 * v₀ ^ 6))))
+
 private lemma c7DiscP2_s0_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s0 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP2_s0; positivity
+
 private noncomputable def c7DiscP2_s1 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 3 * (q₁ ^ 5 * (p₂ ^ 3 * (q₂ ^ 3 * ((445 / 4 : ℝ) * w₀ ^ 6 + 2574 * w₀ ^ 5 * v₀ + (25201
   / 2 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (53265 / 2 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + (113179 / 4 : ℝ) * w₀ ^ 2 *
@@ -204,9 +218,11 @@ private noncomputable def c7DiscP2_s1 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   w₀ ^ 4 * v₀ ^ 2 + 5088 * w₀ ^ 3 * v₀ ^ 3 + 5425 * w₀ ^ 2 * v₀ ^ 4 + 2823 * w₀ * v₀ ^ 5 + 574
   * v₀ ^ 6)))) + p₁ ^ 3 * (q₁ ^ 5 * (p₂ ^ 6 * (60 * w₀ ^ 5 * v₀ + 336 * w₀ ^ 4 * v₀ ^ 2 + 726 *
   w₀ ^ 3 * v₀ ^ 3 + 762 * w₀ ^ 2 * v₀ ^ 4 + 390 * w₀ * v₀ ^ 5 + 78 * v₀ ^ 6)))
+
 private lemma c7DiscP2_s1_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s1 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP2_s1; positivity
+
 private noncomputable def c7DiscP2_s2 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 4 * (q₁ ^ 4 * (q₂ ^ 6 * ((705 / 64 : ℝ) * w₀ ^ 6 + (6965 / 32 : ℝ) * w₀ ^ 5 * v₀ +
   (65281 / 64 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (16639 / 8 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + (16811 / 8 : ℝ) * w₀
@@ -217,9 +233,11 @@ private noncomputable def c7DiscP2_s2 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   ℝ) * w₀ ^ 6 + (11915 / 4 : ℝ) * w₀ ^ 5 * v₀ + (222953 / 16 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (115607 /
   4 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + (487333 / 16 : ℝ) * w₀ ^ 2 * v₀ ^ 4 + (63955 / 4 : ℝ) * w₀ * v₀ ^
   5 + 3315 * v₀ ^ 6))))
+
 private lemma c7DiscP2_s2_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s2 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP2_s2; positivity
+
 private noncomputable def c7DiscP2_s3 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 4 * (q₁ ^ 4 * (p₂ ^ 3 * (q₂ ^ 3 * ((465 / 4 : ℝ) * w₀ ^ 6 + (11955 / 4 : ℝ) * w₀ ^ 5 *
   v₀ + (58661 / 4 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (61327 / 2 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + 32098 * w₀ ^ 2 *
@@ -230,9 +248,11 @@ private noncomputable def c7DiscP2_s3 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   6166 * w₀ ^ 2 * v₀ ^ 4 + 3036 * w₀ * v₀ ^ 5 + 574 * v₀ ^ 6)))) + p₁ ^ 4 * (q₁ ^ 4 * (p₂ ^ 6 *
   (80 * w₀ ^ 5 * v₀ + 434 * w₀ ^ 4 * v₀ ^ 2 + 902 * w₀ ^ 3 * v₀ ^ 3 + 901 * w₀ ^ 2 * v₀ ^ 4 +
   432 * w₀ * v₀ ^ 5 + 79 * v₀ ^ 6)))
+
 private lemma c7DiscP2_s3_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s3 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP2_s3; positivity
+
 private noncomputable def c7DiscP2_s4 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 5 * (q₁ ^ 3 * (q₂ ^ 6 * ((225 / 32 : ℝ) * w₀ ^ 6 + (5075 / 32 : ℝ) * w₀ ^ 5 * v₀ +
   (12533 / 16 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + 1688 * w₀ ^ 3 * v₀ ^ 3 + 1841 * w₀ ^ 2 * v₀ ^ 4 + (1993
@@ -242,9 +262,11 @@ private noncomputable def c7DiscP2_s4 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   ^ 5 * (q₁ ^ 3 * (p₂ ^ 2 * (q₂ ^ 4 * (102 * w₀ ^ 6 + (8267 / 4 : ℝ) * w₀ ^ 5 * v₀ + (78659 / 8
   : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (82541 / 4 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + (44257 / 2 : ℝ) * w₀ ^ 2 * v₀ ^
   4 + 11975 * w₀ * v₀ ^ 5 + 2616 * v₀ ^ 6))))
+
 private lemma c7DiscP2_s4_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s4 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP2_s4; positivity
+
 private noncomputable def c7DiscP2_s5 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 5 * (q₁ ^ 3 * (p₂ ^ 3 * (q₂ ^ 3 * ((291 / 4 : ℝ) * w₀ ^ 6 + (8221 / 4 : ℝ) * w₀ ^ 5 * v₀
   + 10106 * w₀ ^ 4 * v₀ ^ 2 + 20973 * w₀ ^ 3 * v₀ ^ 3 + (43553 / 2 : ℝ) * w₀ ^ 2 * v₀ ^ 4 +
@@ -255,9 +277,11 @@ private noncomputable def c7DiscP2_s5 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   3980 * w₀ ^ 2 * v₀ ^ 4 + 1828 * w₀ * v₀ ^ 5 + 312 * v₀ ^ 6)))) + p₁ ^ 5 * (q₁ ^ 3 * (p₂ ^ 6 *
   (60 * w₀ ^ 5 * v₀ + 316 * w₀ ^ 4 * v₀ ^ 2 + 630 * w₀ ^ 3 * v₀ ^ 3 + 592 * w₀ ^ 2 * v₀ ^ 4 +
   258 * w₀ * v₀ ^ 5 + 40 * v₀ ^ 6)))
+
 private lemma c7DiscP2_s5_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s5 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP2_s5; positivity
+
 private noncomputable def c7DiscP2_s6 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 6 * (q₁ ^ 2 * (q₂ ^ 6 * ((159 / 64 : ℝ) * w₀ ^ 6 + (1085 / 16 : ℝ) * w₀ ^ 5 * v₀ + (5823
   / 16 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (1711 / 2 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + (4151 / 4 : ℝ) * w₀ ^ 2 * v₀
@@ -269,9 +293,11 @@ private noncomputable def c7DiscP2_s6 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   + 1339 * v₀ ^ 6)))) + p₁ ^ 6 * (q₁ ^ 2 * (p₂ ^ 3 * (q₂ ^ 3 * ((101 / 4 : ℝ) * w₀ ^ 6 + 788 *
   w₀ ^ 5 * v₀ + (15685 / 4 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + (16389 / 2 : ℝ) * w₀ ^ 3 * v₀ ^ 3 + 8626 *
   w₀ ^ 2 * v₀ ^ 4 + 4578 * w₀ * v₀ ^ 5 + 988 * v₀ ^ 6))))
+
 private lemma c7DiscP2_s6_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s6 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP2_s6; positivity
+
 private noncomputable def c7DiscP2_s7 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 6 * (q₁ ^ 2 * (p₂ ^ 4 * (q₂ ^ 2 * ((27 / 4 : ℝ) * w₀ ^ 6 + 446 * w₀ ^ 5 * v₀ + 2273 * w₀
   ^ 4 * v₀ ^ 2 + 4586 * w₀ ^ 3 * v₀ ^ 3 + 4497 * w₀ ^ 2 * v₀ ^ 4 + 2143 * w₀ * v₀ ^ 5 + 398 *
@@ -281,9 +307,11 @@ private noncomputable def c7DiscP2_s7 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   203 * w₀ ^ 2 * v₀ ^ 4 + 76 * w₀ * v₀ ^ 5 + 8 * v₀ ^ 6))) + p₁ ^ 7 * (q₁ * (q₂ ^ 6 * ((3 / 8 :
   ℝ) * w₀ ^ 6 + (121 / 8 : ℝ) * w₀ ^ 5 * v₀ + (375 / 4 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + 251 * w₀ ^ 3 *
   v₀ ^ 3 + 346 * w₀ ^ 2 * v₀ ^ 4 + 242 * w₀ * v₀ ^ 5 + 68 * v₀ ^ 6)))
+
 private lemma c7DiscP2_s7_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s7 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP2_s7; positivity
+
 private noncomputable def c7DiscP2_s8 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 7 * (q₁ * (p₂ * (q₂ ^ 5 * ((69 / 16 : ℝ) * w₀ ^ 6 + (751 / 8 : ℝ) * w₀ ^ 5 * v₀ + (2043
   / 4 : ℝ) * w₀ ^ 4 * v₀ ^ 2 + 1270 * w₀ ^ 3 * v₀ ^ 3 + 1663 * w₀ ^ 2 * v₀ ^ 4 + 1122 * w₀ * v₀
@@ -295,9 +323,11 @@ private noncomputable def c7DiscP2_s8 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   ^ 7 * (q₁ * (p₂ ^ 4 * (q₂ ^ 2 * (w₀ ^ 6 + (149 / 2 : ℝ) * w₀ ^ 5 * v₀ + (767 / 2 : ℝ) * w₀ ^
   4 * v₀ ^ 2 + 780 * w₀ ^ 3 * v₀ ^ 3 + 782 * w₀ ^ 2 * v₀ ^ 4 + 392 * w₀ * v₀ ^ 5 + 80 * v₀ ^
   6))))
+
 private lemma c7DiscP2_s8_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s8 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP2_s8; positivity
+
 private noncomputable def c7DiscP2_s9 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 7 * (q₁ * (p₂ ^ 5 * (q₂ * (24 * w₀ ^ 5 * v₀ + 122 * w₀ ^ 4 * v₀ ^ 2 + 228 * w₀ ^ 3 * v₀
   ^ 3 + 194 * w₀ ^ 2 * v₀ ^ 4 + 72 * w₀ * v₀ ^ 5 + 8 * v₀ ^ 6)))) + p₁ ^ 7 * (q₁ * (p₂ ^ 6 * (4
@@ -308,16 +338,20 @@ private noncomputable def c7DiscP2_s9 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : �
   w₀ ^ 3 * v₀ ^ 3 + 220 * w₀ ^ 2 * v₀ ^ 4 + 164 * w₀ * v₀ ^ 5 + 48 * v₀ ^ 6))) + p₁ ^ 8 * (p₂ ^
   2 * (q₂ ^ 4 * ((3 / 16 : ℝ) * w₀ ^ 6 + (33 / 4 : ℝ) * w₀ ^ 5 * v₀ + 59 * w₀ ^ 4 * v₀ ^ 2 +
   178 * w₀ ^ 3 * v₀ ^ 3 + 267 * w₀ ^ 2 * v₀ ^ 4 + 196 * w₀ * v₀ ^ 5 + 56 * v₀ ^ 6)))
+
 private lemma c7DiscP2_s9_nn {p₁ q₁ p₂ q₂ v₀ w₀ : ℝ} :
     0 ≤ p₁ → 0 ≤ q₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s9 p₁ q₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4 h5; unfold c7DiscP2_s9; positivity
+
 private noncomputable def c7DiscP2_s10 (p₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   p₁ ^ 8 * (p₂ ^ 3 * (q₂ ^ 3 * (4 * w₀ ^ 5 * v₀ + 32 * w₀ ^ 4 * v₀ ^ 2 + 100 * w₀ ^ 3 * v₀ ^ 3
   + 152 * w₀ ^ 2 * v₀ ^ 4 + 112 * w₀ * v₀ ^ 5 + 32 * v₀ ^ 6))) + p₁ ^ 8 * (p₂ ^ 4 * (q₂ ^ 2 *
   (w₀ ^ 5 * v₀ + 8 * w₀ ^ 4 * v₀ ^ 2 + 25 * w₀ ^ 3 * v₀ ^ 3 + 38 * w₀ ^ 2 * v₀ ^ 4 + 28 * w₀ *
   v₀ ^ 5 + 8 * v₀ ^ 6)))
+
 private lemma c7DiscP2_s10_nn {p₁ p₂ q₂ v₀ w₀ : ℝ} : 0 ≤ p₁ → 0 ≤ p₂ → 0 ≤ q₂ → 0 ≤ v₀ → 0 ≤ w₀ →
     0 ≤ c7DiscP2_s10 p₁ p₂ q₂ v₀ w₀ := by intro h0 h1 h2 h3 h4; unfold c7DiscP2_s10; positivity
+
 private noncomputable def c7DiscP2 (p₁ q₁ p₂ q₂ v₀ w₀ : ℝ) : ℝ :=
   c7DiscP2_s0 p₁ q₁ p₂ q₂ v₀ w₀ + c7DiscP2_s1 p₁ q₁ p₂ q₂ v₀ w₀ + c7DiscP2_s2 p₁ q₁ p₂ q₂ v₀ w₀
   + c7DiscP2_s3 p₁ q₁ p₂ q₂ v₀ w₀ + c7DiscP2_s4 p₁ q₁ p₂ q₂ v₀ w₀ + c7DiscP2_s5 p₁ q₁ p₂ q₂ v₀
@@ -643,8 +677,10 @@ private noncomputable def c5bDisc_s2 (r d_br p h : ℝ) : ℝ :=
 
 private lemma c5bDisc_s0_nn {r d_br p h : ℝ} (hr : 0 ≤ r) (hd : 0 ≤ d_br) (hp : 0 ≤ p)
     (hh : 0 ≤ h) : 0 ≤ c5bDisc_s0 r d_br p h := by unfold c5bDisc_s0; positivity
+
 private lemma c5bDisc_s1_nn {r d_br p h : ℝ} (hr : 0 ≤ r) (hd : 0 ≤ d_br) (hp : 0 ≤ p)
     (hh : 0 ≤ h) : 0 ≤ c5bDisc_s1 r d_br p h := by unfold c5bDisc_s1; positivity
+
 private lemma c5bDisc_s2_nn {r d_br p h : ℝ} (hr : 0 ≤ r) (hd : 0 ≤ d_br) (hp : 0 ≤ p)
     (hh : 0 ≤ h) : 0 ≤ c5bDisc_s2 r d_br p h := by unfold c5bDisc_s2; positivity
 

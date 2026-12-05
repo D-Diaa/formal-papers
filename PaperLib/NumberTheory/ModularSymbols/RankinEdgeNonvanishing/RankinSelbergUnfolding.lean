@@ -265,6 +265,7 @@ private lemma cosetRep_inv_coprime (c : PSL(2, ℤ) ⧸ HInftyPSL) :
 private def sgnInt (b : Bool) (g : ℕ) : ℤ := if b then (g : ℤ) else -(g : ℤ)
 
 @[simp] private lemma sgnInt_true (g : ℕ) : sgnInt true g = (g : ℤ) := rfl
+
 @[simp] private lemma sgnInt_false (g : ℕ) : sgnInt false g = -(g : ℤ) := rfl
 
 private lemma sgnInt_ne_zero (b : Bool) {g : ℕ} (hg : 0 < g) : sgnInt b g ≠ 0 := by

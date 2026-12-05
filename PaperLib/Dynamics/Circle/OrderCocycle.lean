@@ -34,15 +34,18 @@ theorem dist_coe_le_abs_add_int_sub (x y : ℝ) (k : ℤ) :
     dist (x : UnitAddCircle) (y : UnitAddCircle) ≤ |x + k - y| := by
   rw [dist_eq_norm, ← AddCircle.coe_sub, UnitAddCircle.norm_eq]
   simpa only [Int.cast_neg, sub_neg_eq_add, sub_add_eq_add_sub] using round_le (x - y) (-k)
+
 /-- Canonical quotient projection $\mathbb{R} \to \mathbb{S}$ is uniformly continuous. -/
 theorem uniformContinuous_coe : UniformContinuous ((↑) : ℝ → UnitAddCircle) := by
   refine (LipschitzWith.of_dist_le_mul (K := 1) fun x y ↦ ?_).uniformContinuous
   simpa only [NNReal.coe_one, one_mul, Int.cast_zero, add_zero, Real.dist_eq] using
     dist_coe_le_abs_add_int_sub x y 0
+
 /-- Two reals have equal projections in `UnitAddCircle` iff their difference is in $\mathbb{Z}$. -/
 theorem coe_eq_coe_iff_exists_int_sub (x y : ℝ) :
     (x : UnitAddCircle) = (y : UnitAddCircle) ↔ ∃ k : ℤ, x - y = k := by
   rw [← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff]; simp only [zsmul_one, eq_comm]
+
 /-- Projection to `UnitAddCircle` is injective on $S \subseteq \mathbb{R}$ of diameter $< 1$. -/
 theorem injOn_coe_of_abs_sub_lt_one {S : Set ℝ}
     (hS : ∀ x ∈ S, ∀ y ∈ S, |x - y| < 1) : InjOn ((↑) : ℝ → UnitAddCircle) S := by
@@ -51,15 +54,18 @@ theorem injOn_coe_of_abs_sub_lt_one {S : Set ℝ}
   have h1 : (-1 : ℤ) < k := by exact_mod_cast hlt.1
   have h2 : k < (1 : ℤ) := by exact_mod_cast hlt.2
   linarith [hk, (by exact_mod_cast (by omega : k = 0) : (k : ℝ) = 0)]
+
 /-- Projection to `UnitAddCircle` is injective on every half-open interval $[a, a + 1)$. -/
 theorem injOn_coe_Ico (a : ℝ) : InjOn ((↑) : ℝ → UnitAddCircle) (Ico a (a + 1)) :=
   injOn_coe_of_abs_sub_lt_one fun _ hx _ hy ↦
     abs_lt.mpr ⟨by linarith [hx.1, hy.2], by linarith [hx.2, hy.1]⟩
+
 /-- Projection to `UnitAddCircle` is injective on $[a, b]$ whenever $b - a < 1$. -/
 theorem injOn_coe_Icc {a b : ℝ} (hab : b - a < 1) :
     InjOn ((↑) : ℝ → UnitAddCircle) (Icc a b) :=
   injOn_coe_of_abs_sub_lt_one fun _ hx _ hy ↦
     abs_lt.mpr ⟨by linarith [hx.1, hy.2], by linarith [hx.2, hy.1]⟩
+
 /-- Fractional-part formula for `AddCircle.equivIco` on the fundamental domain $[a, a + 1)$. -/
 theorem coe_equivIco_coe_apply (a x : ℝ) :
     (AddCircle.equivIco (1 : ℝ) a (x : UnitAddCircle) : ℝ) = a + Int.fract (x - a) := by
@@ -67,15 +73,18 @@ theorem coe_equivIco_coe_apply (a x : ℝ) :
     ⟨by linarith [Int.fract_nonneg (x - a)], by linarith [Int.fract_lt_one (x - a)]⟩
   have hlin : a + Int.fract (x - a) = x + (-⌊x - a⌋ : ℤ) := by rw [Int.fract]; push_cast; ring
   rw [← AddCircle.equivIco_coe_of_mem hmem]; congr 1; rw [hlin]; simp
+
 /-- `AddCircle.equivIco` gives the unique real representative in $[a, a + 1)$ lifting $z$. -/
 theorem eq_equivIco_iff {a y : ℝ} {z : UnitAddCircle} :
     y = (AddCircle.equivIco (1 : ℝ) a z : ℝ) ↔ y ∈ Ico a (a + 1) ∧ (y : UnitAddCircle) = z :=
   ⟨by rintro rfl; exact ⟨(AddCircle.equivIco (1 : ℝ) a z).2, AddCircle.coe_equivIco⟩,
     by rintro ⟨hy, rfl⟩; exact (AddCircle.equivIco_coe_of_mem hy).symm⟩
+
 /-- Distance $d(e(x), e(y))$ equals $|x - y - k|$ for $k = \mathrm{round}(x - y) \in \mathbb{Z}$. -/
 theorem exists_int_dist_coe_eq_abs_sub (x y : ℝ) :
     ∃ k : ℤ, dist (x : UnitAddCircle) (y : UnitAddCircle) = |x - y - k| :=
   ⟨round (x - y), by rw [dist_eq_norm, ← AddCircle.coe_sub, UnitAddCircle.norm_eq]⟩
+
 /-- Quotient metric characterization: $d(x, y) = \min\{|x' - y'| : e(x') = x,\, e(y') = y\}$. -/
 theorem isLeast_dist_coe (x y : UnitAddCircle) :
     IsLeast {r : ℝ | ∃ x' y' : ℝ, (x' : UnitAddCircle) = x ∧ (y' : UnitAddCircle) = y ∧
@@ -89,6 +98,7 @@ theorem isLeast_dist_coe (x y : UnitAddCircle) :
   obtain ⟨k₂, hk₂⟩ := (coe_eq_coe_iff_exists_int_sub y' y₀).mp hy'
   have hdiff : x' - y' = x₀ + (k₁ - k₂ : ℤ) - y₀ := by push_cast; linarith
   exact hdiff ▸ dist_coe_le_abs_add_int_sub x₀ y₀ (k₁ - k₂)
+
 /-- Explicit quotient metric on $[0, 1)$: $d(e(x), e(y)) = \min(|x - y|, 1 - |x - y|)$. -/
 theorem dist_coe_eq_min {x y : ℝ} (hx : x ∈ Ico (0 : ℝ) 1) (hy : y ∈ Ico (0 : ℝ) 1) :
     dist (x : UnitAddCircle) (y : UnitAddCircle) = min |x - y| (1 - |x - y|) := by
@@ -107,20 +117,24 @@ theorem dist_coe_eq_min {x y : ℝ} (hx : x ∈ Ico (0 : ℝ) 1) (hy : y ∈ Ico
     · have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk'
       exact (min_le_right _ _).trans (by cases abs_cases (x - y) <;> cases abs_cases (x - y - k) <;>
         linarith [hx.1, hx.2, hy.1, hy.2])
+
 /-- Piecewise quotient metric on $[0, 1)$: $|x - y|$ if $|x - y| \le 1/2$, else $1 - |x - y|$. -/
 theorem dist_coe_eq_ite {x y : ℝ} (hx : x ∈ Ico (0 : ℝ) 1) (hy : y ∈ Ico (0 : ℝ) 1) :
     dist (x : UnitAddCircle) (y : UnitAddCircle) =
       if |x - y| ≤ 1 / 2 then |x - y| else 1 - |x - y| := by
   rw [dist_coe_eq_min hx hy]; split_ifs with h <;>
     [exact min_eq_left (by linarith); exact min_eq_right (by linarith)]
+
 /-- Kronecker criterion: $n \mapsto n \cdot e(\alpha)$ is dense iff $\alpha$ is irrational. -/
 theorem denseRange_zsmul_coe_iff {α : ℝ} :
     DenseRange (fun n : ℤ ↦ n • (α : UnitAddCircle)) ↔ Irrational α := by
   simpa using AddCircle.denseRange_zsmul_coe_iff (a := α) (p := 1)
+
 /-- Positive witness: the integer orbit of $e(\sqrt{2})$ is dense in `UnitAddCircle`. -/
 theorem denseRange_zsmul_coe_sqrt_two :
     DenseRange (fun n : ℤ ↦ n • ((√2 : ℝ) : UnitAddCircle)) :=
   denseRange_zsmul_coe_iff.mpr irrational_sqrt_two
+
 /-- Negative witness: the integer orbit of $e(1/2)$ is not dense in `UnitAddCircle`. -/
 theorem not_denseRange_zsmul_coe_half :
     ¬ DenseRange (fun n : ℤ ↦ n • ((1 / 2 : ℝ) : UnitAddCircle)) := by
@@ -141,6 +155,7 @@ theorem btw_iff_eq_or_sbtw {S : Type*} [CircularOrder S] (a b c : S) :
   · rintro (rfl | rfl | rfl | hs)
     exacts [btw_refl_left _ _, btw_refl_right _ _, btw_refl_left_right _ _,
       (sbtw_iff_btw_not_btw.mp hs).1]
+
 /-- A bijection between circularly ordered sets preserves `btw` iff it preserves `sbtw`. -/
 theorem preservesCyclicOrder_bijective_iff {S₁ S₂ : Type*} [CircularOrder S₁] [CircularOrder S₂]
     {f : S₁ → S₂} (hf : Function.Bijective f) :
@@ -151,6 +166,7 @@ theorem preservesCyclicOrder_bijective_iff {S₁ S₂ : Type*} [CircularOrder S�
       ⟨h habc, hf.injective.ne hab, hf.injective.ne hbc, hf.injective.ne hca⟩
   · rcases (btw_iff_eq_or_sbtw a b c).mp habc with rfl | rfl | rfl | hs
     exacts [btw_refl_left _ _, btw_refl_right _ _, btw_refl_left_right _ _, (h a b c hs).btw]
+
 /-- Two `CircularOrder` structures with identical `btw` and `sbtw` predicates coincide. -/
 theorem circularOrder_eq_of_btw_sbtw {α : Type*} (c₁ c₂ : CircularOrder α)
     (hb : ∀ x y z : α, @Btw.btw α c₁.toBtw x y z ↔ @Btw.btw α c₂.toBtw x y z)
@@ -171,19 +187,23 @@ open Function Set
 def IsPositivelyOrientedTriple (x₁ x₂ x₃ : UnitAddCircle) : Prop :=
   ∃ a b c : ℝ, (a : UnitAddCircle) = x₁ ∧ (b : UnitAddCircle) = x₂ ∧ (c : UnitAddCircle) = x₃ ∧
     a < b ∧ b < c ∧ c < a + 1
+
 /-- Definitional equality for `IsPositivelyOrientedTriple`. -/
 lemma isPositivelyOrientedTriple_def (x₁ x₂ x₃ : UnitAddCircle) :
     IsPositivelyOrientedTriple x₁ x₂ x₃ = (∃ a b c : ℝ, (a : UnitAddCircle) = x₁ ∧
       (b : UnitAddCircle) = x₂ ∧ (c : UnitAddCircle) = x₃ ∧ a < b ∧ b < c ∧ c < a + 1) := rfl
+
 /-- Characterization of `IsPositivelyOrientedTriple` by ordered real lifts in `[a, a + 1)`. -/
 @[simp, grind =] lemma isPositivelyOrientedTriple_iff (x₁ x₂ x₃ : UnitAddCircle) :
     IsPositivelyOrientedTriple x₁ x₂ x₃ ↔ ∃ a b c : ℝ, (a : UnitAddCircle) = x₁ ∧
       (b : UnitAddCircle) = x₂ ∧ (c : UnitAddCircle) = x₃ ∧ a < b ∧ b < c ∧ c < a + 1 := Iff.rfl
+
 /-- Positive witness: $(e(0), e(1/4), e(1/2))$ on `UnitAddCircle` is positively oriented. -/
 theorem isPositivelyOrientedTriple_zero_quarter_half :
     IsPositivelyOrientedTriple ((0 : ℝ) : UnitAddCircle) ((1 / 4 : ℝ) : UnitAddCircle)
       ((1 / 2 : ℝ) : UnitAddCircle) :=
   ⟨0, 1 / 4, 1 / 2, rfl, rfl, rfl, by norm_num, by norm_num, by norm_num⟩
+
 /-- Negative witness: no degenerate triple $(x, x, y)$ is positively oriented. -/
 theorem not_isPositivelyOrientedTriple_self (x y : UnitAddCircle) :
     ¬ IsPositivelyOrientedTriple x x y := by
@@ -193,23 +213,28 @@ theorem not_isPositivelyOrientedTriple_self (x y : UnitAddCircle) :
     (by rintro u (rfl | rfl) v (rfl | rfl) <;>
       [simp; simpa [abs_sub_comm] using hba; exact hba; simp]) (by simp) (by simp) hab_eq
   linarith
+
 /-- Positive orientation on `UnitAddCircle` is invariant under cyclic permutation. -/
 theorem IsPositivelyOrientedTriple.cyclic_perm {x₁ x₂ x₃ : UnitAddCircle}
     (h : IsPositivelyOrientedTriple x₁ x₂ x₃) : IsPositivelyOrientedTriple x₂ x₃ x₁ := by
   rcases h with ⟨a, b, c, rfl, rfl, rfl, hab, hbc, hca⟩
   exact ⟨b, c, a + 1, rfl, rfl, AddCircle.coe_add_period 1 a, hbc, hca, by linarith⟩
+
 /-- $(n + 1)$-tuple on `UnitAddCircle` admitting strictly increasing lifts in $[a_0, a_0 + 1)$. -/
 def IsCyclicallyOrderedTuple {n : ℕ} (x : Fin (n + 1) → UnitAddCircle) : Prop :=
   ∃ a : Fin (n + 1) → ℝ,
     (∀ i, (a i : UnitAddCircle) = x i) ∧ StrictMono a ∧ a (Fin.last n) < a 0 + 1
+
 /-- Definitional equality for `IsCyclicallyOrderedTuple`. -/
 lemma isCyclicallyOrderedTuple_def {n : ℕ} (x : Fin (n + 1) → UnitAddCircle) :
     IsCyclicallyOrderedTuple x = (∃ a : Fin (n + 1) → ℝ,
       (∀ i, (a i : UnitAddCircle) = x i) ∧ StrictMono a ∧ a (Fin.last n) < a 0 + 1) := rfl
+
 /-- Characterization of `IsCyclicallyOrderedTuple` by strictly increasing real lifts. -/
 @[simp, grind =] lemma isCyclicallyOrderedTuple_iff {n : ℕ} (x : Fin (n + 1) → UnitAddCircle) :
     IsCyclicallyOrderedTuple x ↔ ∃ a : Fin (n + 1) → ℝ,
       (∀ i, (a i : UnitAddCircle) = x i) ∧ StrictMono a ∧ a (Fin.last n) < a 0 + 1 := Iff.rfl
+
 /-- $(x_1, x_2, x_3)$ is positively oriented iff $![x_1, x_2, x_3]$ is cyclically ordered. -/
 theorem isPositivelyOrientedTriple_iff_isCyclicallyOrderedTuple (x₁ x₂ x₃ : UnitAddCircle) :
     IsPositivelyOrientedTriple x₁ x₂ x₃ ↔ IsCyclicallyOrderedTuple ![x₁, x₂, x₃] := by
@@ -219,12 +244,14 @@ theorem isPositivelyOrientedTriple_iff_isCyclicallyOrderedTuple (x₁ x₂ x₃ 
   · fin_cases i; exacts [ha, hb, hc]
   · fin_cases i <;> fin_cases j <;>
       first | exact absurd hij (by decide) | exact hab | exact hab.trans hbc | exact hbc
+
 /-- Positive witness: $(e(0), e(1/4), e(1/2))$ on `UnitAddCircle` is cyclically ordered. -/
 theorem isCyclicallyOrderedTuple_zero_quarter_half :
     IsCyclicallyOrderedTuple ![((0 : ℝ) : UnitAddCircle), ((1 / 4 : ℝ) : UnitAddCircle),
       ((1 / 2 : ℝ) : UnitAddCircle)] :=
   (isPositivelyOrientedTriple_iff_isCyclicallyOrderedTuple _ _ _).mp
     isPositivelyOrientedTriple_zero_quarter_half
+
 /-- Negative witness: no constant $(n + 2)$-tuple on `UnitAddCircle` is cyclically ordered. -/
 theorem not_isCyclicallyOrderedTuple_const {n : ℕ} (z : UnitAddCircle) :
     ¬ IsCyclicallyOrderedTuple (Function.const (Fin (n + 2)) z) := by
@@ -237,6 +264,7 @@ theorem not_isCyclicallyOrderedTuple_const {n : ℕ} (z : UnitAddCircle) :
       [simp; simpa [abs_sub_comm] using habs; exact habs; simp])
     (by simp) (by simp) ((ha_proj 1).trans (ha_proj 0).symm)
   linarith
+
 /-- Cyclic tuple metric sum inequality: $\sum_{j=0}^{n-1} d(x_j, x_{j+1}) + d(x_n, x_0) \le 1$. -/
 theorem IsCyclicallyOrderedTuple.sum_dist_le_one {n : ℕ} {x : Fin (n + 1) → UnitAddCircle}
     (hx : IsCyclicallyOrderedTuple x) :
@@ -262,63 +290,80 @@ theorem IsCyclicallyOrderedTuple.sum_dist_le_one {n : ℕ} {x : Fin (n + 1) → 
         ih (b ∘ Fin.castSucc)]
       simp only [Function.comp_apply, Fin.castSucc_zero, Fin.succ_last]; ring
   linarith [htel a, Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦ hstep j]
+
 /-- Closed circle arc $[a, b]_{\mathbb{S}} = e([a, b])$ on `UnitAddCircle`. -/
 def circleIcc (a b : ℝ) : Set UnitAddCircle := ((↑) : ℝ → UnitAddCircle) '' Icc a b
+
 /-- Definitional equality for `circleIcc`. -/
 lemma circleIcc_def (a b : ℝ) : circleIcc a b = ((↑) : ℝ → UnitAddCircle) '' Icc a b := rfl
+
 /-- Membership criterion for the closed circle arc `circleIcc a b`. -/
 @[simp, grind =] lemma mem_circleIcc_iff (a b : ℝ) (z : UnitAddCircle) :
     z ∈ circleIcc a b ↔ ∃ x ∈ Icc a b, (x : UnitAddCircle) = z := Iff.rfl
+
 /-- Open circle arc $(a, b)_{\mathbb{S}} = e((a, b))$ on `UnitAddCircle`. -/
 def circleIoo (a b : ℝ) : Set UnitAddCircle := ((↑) : ℝ → UnitAddCircle) '' Ioo a b
+
 /-- Definitional equality for `circleIoo`. -/
 lemma circleIoo_def (a b : ℝ) : circleIoo a b = ((↑) : ℝ → UnitAddCircle) '' Ioo a b := rfl
+
 /-- Membership criterion for the open circle arc `circleIoo a b`. -/
 @[simp, grind =] lemma mem_circleIoo_iff (a b : ℝ) (z : UnitAddCircle) :
     z ∈ circleIoo a b ↔ ∃ x ∈ Ioo a b, (x : UnitAddCircle) = z := Iff.rfl
+
 /-- Every closed circle arc $[a, b]_{\mathbb{S}}$ on `UnitAddCircle` is compact. -/
 theorem isCompact_circleIcc (a b : ℝ) : IsCompact (circleIcc a b) :=
   isCompact_Icc.image (AddCircle.continuous_mk' 1)
+
 /-- Whenever $b - a \ge 1$, the closed circle arc $[a, b]_{\mathbb{S}}$ covers `UnitAddCircle`. -/
 theorem circleIcc_eq_univ_of_one_le {a b : ℝ} (hab : 1 ≤ b - a) : circleIcc a b = univ :=
   eq_univ_iff_forall.mpr fun z ↦ QuotientAddGroup.induction_on z fun x ↦
     ⟨x - ⌊x - a⌋, ⟨by linarith [Int.floor_le (x - a)], by linarith [Int.lt_floor_add_one (x - a)]⟩,
       by simp [sub_eq_add_neg]⟩
+
 /-- Continuous bijection $f : \mathbb{S} \to \mathbb{S}$ preserving positively oriented triples. -/
 def IsOrientationPreservingCircleHomeo (f : UnitAddCircle → UnitAddCircle) : Prop :=
   Continuous f ∧ Bijective f ∧ ∀ x₁ x₂ x₃ : UnitAddCircle,
     IsPositivelyOrientedTriple x₁ x₂ x₃ → IsPositivelyOrientedTriple (f x₁) (f x₂) (f x₃)
+
 /-- Definitional equality for `IsOrientationPreservingCircleHomeo`. -/
 lemma isOrientationPreservingCircleHomeo_def (f : UnitAddCircle → UnitAddCircle) :
     IsOrientationPreservingCircleHomeo f = (Continuous f ∧ Bijective f ∧
       ∀ x₁ x₂ x₃ : UnitAddCircle, IsPositivelyOrientedTriple x₁ x₂ x₃ →
         IsPositivelyOrientedTriple (f x₁) (f x₂) (f x₃)) := rfl
+
 /-- Characterization of `IsOrientationPreservingCircleHomeo` by continuity, bijectivity, and
 preservation of positive triples. -/
 @[simp, grind =] lemma isOrientationPreservingCircleHomeo_iff (f : UnitAddCircle → UnitAddCircle) :
     IsOrientationPreservingCircleHomeo f ↔ Continuous f ∧ Bijective f ∧
       ∀ x₁ x₂ x₃ : UnitAddCircle, IsPositivelyOrientedTriple x₁ x₂ x₃ →
         IsPositivelyOrientedTriple (f x₁) (f x₂) (f x₃) := Iff.rfl
+
 /-- Canonical upgrade of an orientation-preserving circle homeomorphism to `≃ₜ`. -/
 noncomputable def IsOrientationPreservingCircleHomeo.toHomeomorph {f}
     (hf : IsOrientationPreservingCircleHomeo f) : UnitAddCircle ≃ₜ UnitAddCircle :=
   Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f hf.2.1) hf.1
+
 /-- Definitional equality for `IsOrientationPreservingCircleHomeo.toHomeomorph`. -/
 lemma IsOrientationPreservingCircleHomeo.toHomeomorph_def {f}
     (hf : IsOrientationPreservingCircleHomeo f) :
     hf.toHomeomorph = Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f hf.2.1) hf.1 :=
   rfl
+
 /-- Coercion of `hf.toHomeomorph` to a function recovers `f`. -/
 @[simp, grind =] lemma IsOrientationPreservingCircleHomeo.coe_toHomeomorph {f}
     (hf : IsOrientationPreservingCircleHomeo f) : ⇑hf.toHomeomorph = f := rfl
+
 /-- The identity map on `UnitAddCircle` is an orientation-preserving circle homeomorphism. -/
 theorem isOrientationPreservingCircleHomeo_id : IsOrientationPreservingCircleHomeo id :=
   ⟨continuous_id, bijective_id, fun _ _ _ h ↦ h⟩
+
 /-- Orientation-preserving circle homeomorphisms are closed under composition. -/
 theorem IsOrientationPreservingCircleHomeo.comp {f g : UnitAddCircle → UnitAddCircle}
     (hf : IsOrientationPreservingCircleHomeo f) (hg : IsOrientationPreservingCircleHomeo g) :
     IsOrientationPreservingCircleHomeo (f ∘ g) :=
   ⟨hf.1.comp hg.1, hf.2.1.comp hg.2.1, fun x₁ x₂ x₃ h ↦ hf.2.2 _ _ _ (hg.2.2 x₁ x₂ x₃ h)⟩
+
 /-- Negative witness: the constant map to $0$ on `UnitAddCircle` is not orientation-preserving. -/
 theorem not_isOrientationPreservingCircleHomeo_const_zero :
     ¬ IsOrientationPreservingCircleHomeo (Function.const UnitAddCircle (0 : UnitAddCircle)) :=
@@ -328,6 +373,7 @@ theorem not_isOrientationPreservingCircleHomeo_const_zero :
     have : (0 : ℤ) < k := by exact_mod_cast (by linarith [hk] : (0 : ℝ) < k)
     have : k < (1 : ℤ) := by exact_mod_cast (by linarith [hk] : (k : ℝ) < 1)
     omega
+
 /-- Every rigid rotation $z \mapsto c + z$ on `UnitAddCircle` preserves cyclic orientation. -/
 theorem isOrientationPreservingCircleHomeo_addLeft (c : UnitAddCircle) :
     IsOrientationPreservingCircleHomeo (fun z ↦ c + z) := by
@@ -336,24 +382,31 @@ theorem isOrientationPreservingCircleHomeo_addLeft (c : UnitAddCircle) :
   rcases h with ⟨a, b, d, rfl, rfl, rfl, hab, hbd, hda⟩
   exact ⟨r + a, r + b, r + d, AddCircle.coe_add 1 r a, AddCircle.coe_add 1 r b,
     AddCircle.coe_add 1 r d, by linarith, by linarith, by linarith⟩
+
 /-- Nonlinear circle map on `UnitAddCircle` induced by $x \mapsto e(x^2)$ on $[0, 1)$. -/
 noncomputable def circleSqMap : UnitAddCircle → UnitAddCircle :=
   AddCircle.liftIco 1 0 (fun x : ℝ ↦ ((x ^ 2 : ℝ) : UnitAddCircle))
+
 /-- Definitional equality for `circleSqMap`. -/
 lemma circleSqMap_def : circleSqMap = AddCircle.liftIco 1 0 (fun x : ℝ ↦ ↑(x ^ 2)) := rfl
+
 /-- Evaluation of `circleSqMap` on `x ∈ [0, 1)` equals `((x ^ 2 : ℝ) : UnitAddCircle)`. -/
 @[simp, grind =] lemma circleSqMap_coe {x : ℝ} (hx : x ∈ Ico (0 : ℝ) 1) :
     circleSqMap (x : UnitAddCircle) = ((x ^ 2 : ℝ) : UnitAddCircle) :=
   AddCircle.liftIco_zero_coe_apply hx
+
 /-- Inverse nonlinear circle map on `UnitAddCircle` induced by $y \mapsto e(\sqrt{y})$. -/
 noncomputable def circleSqrtMap : UnitAddCircle → UnitAddCircle :=
   AddCircle.liftIco 1 0 (fun x : ℝ ↦ ((Real.sqrt x : ℝ) : UnitAddCircle))
+
 /-- Definitional equality for `circleSqrtMap`. -/
 lemma circleSqrtMap_def : circleSqrtMap = AddCircle.liftIco 1 0 (fun x : ℝ ↦ ↑(√x)) := rfl
+
 /-- Evaluation of `circleSqrtMap` on `x ∈ [0, 1)` equals `((Real.sqrt x : ℝ) : UnitAddCircle)`. -/
 @[simp, grind =] lemma circleSqrtMap_coe {x : ℝ} (hx : x ∈ Ico (0 : ℝ) 1) :
     circleSqrtMap (x : UnitAddCircle) = ((Real.sqrt x : ℝ) : UnitAddCircle) :=
   AddCircle.liftIco_zero_coe_apply hx
+
 /-- `circleSqMap` is distinct from the identity map on `UnitAddCircle` ($e(1/2) \mapsto e(1/4)$). -/
 theorem circleSqMap_ne_id : circleSqMap ≠ id := fun h ↦ by
   have hhalf := congr_fun h ((1 / 2 : ℝ) : UnitAddCircle)
@@ -363,6 +416,7 @@ theorem circleSqMap_ne_id : circleSqMap ≠ id := fun h ↦ by
   have h1 : (-1 : ℤ) < k := by exact_mod_cast (by linarith [hk] : (-1 : ℝ) < (k : ℝ))
   have h2 : k < (1 : ℤ) := by exact_mod_cast (by linarith [hk] : (k : ℝ) < (1 : ℝ))
   linarith [hk, (by exact_mod_cast (by omega : k = 0) : (k : ℝ) = 0)]
+
 /-- The nonlinear map `circleSqMap` is an orientation-preserving circle homeomorphism. -/
 theorem isOrientationPreservingCircleHomeo_circleSqMap :
     IsOrientationPreservingCircleHomeo circleSqMap := by
@@ -406,6 +460,7 @@ theorem isOrientationPreservingCircleHomeo_circleSqMap :
         rfl, AddCircle.coe_add_period 1 _, AddCircle.coe_add_period 1 _,
         by push_cast; nlinarith [ha.1, ha.2], by push_cast; nlinarith [hb1],
         by push_cast; nlinarith [ha.1, ha.2]⟩
+
 /-- Positive orientation on `UnitAddCircle` agrees with quotient `sbtw`. -/
 theorem isPositivelyOrientedTriple_iff_sbtw (x y z : UnitAddCircle) :
     IsPositivelyOrientedTriple x y z ↔ sbtw x y z := by
@@ -439,11 +494,13 @@ theorem isPositivelyOrientedTriple_iff_sbtw (x y z : UnitAddCircle) :
     have hca : c < x₀ + 1 := lt_of_le_of_ne hc_mem.2 fun h ↦ hnot (by
       rw [← hc_coe, h, AddCircle.coe_add_period]; exact btw_refl_left_right _ _)
     exact ⟨x₀, b, c, rfl, hb_coe, hc_coe, hab, hbc, hca⟩
+
 attribute [local instance] LinearOrder.toCircularOrder in
 private lemma addCircle_instCircularOrder_sbtw_iff (x y z : UnitAddCircle) :
     @SBtw.sbtw UnitAddCircle AddCircle.instCircularOrder.toSBtw x y z ↔
       sbtw (AddCircle.equivIco (1 : ℝ) 0 x) (AddCircle.equivIco (1 : ℝ) 0 y)
         (AddCircle.equivIco (1 : ℝ) 0 z) := Iff.rfl
+
 attribute [local instance] LinearOrder.toCircularOrder in
 private lemma isPositivelyOrientedTriple_of_addCircle_sbtw {x y z : UnitAddCircle}
     (h : @SBtw.sbtw UnitAddCircle AddCircle.instCircularOrder.toSBtw x y z) :
@@ -458,6 +515,7 @@ private lemma isPositivelyOrientedTriple_of_addCircle_sbtw {x y z : UnitAddCircl
         (AddCircle.equivIco (1 : ℝ) 0 r).2.2]⟩
   rcases h with ⟨huv, hvw⟩ | ⟨hvw, hwu⟩ | ⟨hwu, huv⟩
   exacts [hstep huv hvw, (hstep hvw hwu).cyclic_perm.cyclic_perm, (hstep hwu huv).cyclic_perm]
+
 attribute [local instance] LinearOrder.toCircularOrder in
 /-- Positive orientation on `UnitAddCircle` agrees with `sbtw` in `AddCircle.instCircularOrder`. -/
 theorem isPositivelyOrientedTriple_iff_addCircle_sbtw (x y z : UnitAddCircle) :
@@ -477,6 +535,7 @@ theorem isPositivelyOrientedTriple_iff_addCircle_sbtw (x y z : UnitAddCircle) :
         (AddCircle.equivIco 1 0).injective.ne hzx.symm⟩
   exact sbtw_asymm hs ((isPositivelyOrientedTriple_iff_sbtw z y x).mp
     (isPositivelyOrientedTriple_of_addCircle_sbtw hscba))
+
 /-- `IsOrientationPreservingCircleHomeo f` iff continuous, bijective, and cyclic-preserving. -/
 theorem isOrientationPreservingCircleHomeo_iff_preservesCyclicOrder
     (f : UnitAddCircle → UnitAddCircle) :
@@ -488,25 +547,30 @@ theorem isOrientationPreservingCircleHomeo_iff_preservesCyclicOrder
     (h x y z ((isPositivelyOrientedTriple_iff_sbtw x y z).mpr hs)),
     fun h x y z hp ↦ (isPositivelyOrientedTriple_iff_sbtw _ _ _).mpr
       (h x y z ((isPositivelyOrientedTriple_iff_sbtw x y z).mp hp))⟩
+
 /-- Every orientation-preserving circle homeomorphism preserves cyclic order on `UnitAddCircle`. -/
 theorem IsOrientationPreservingCircleHomeo.preservesCyclicOrder {f}
     (hf : IsOrientationPreservingCircleHomeo f) : Order.Circular.PreservesCyclicOrder f :=
   ((isOrientationPreservingCircleHomeo_iff_preservesCyclicOrder f).mp hf).2.2
+
 /-- `CircleOrderEquiv` induced by an orientation-preserving circle homeomorphism. -/
 noncomputable def IsOrientationPreservingCircleHomeo.circleOrderEquiv {f}
     (hf : IsOrientationPreservingCircleHomeo f) :
     Order.Circular.CircleOrderEquiv UnitAddCircle UnitAddCircle :=
   Order.Circular.CircleOrderEquiv.ofPreservesCyclicOrder (Equiv.ofBijective f hf.2.1)
     hf.preservesCyclicOrder
+
 /-- Definitional equality for `IsOrientationPreservingCircleHomeo.circleOrderEquiv`. -/
 lemma IsOrientationPreservingCircleHomeo.circleOrderEquiv_def {f}
     (hf : IsOrientationPreservingCircleHomeo f) : hf.circleOrderEquiv =
       Order.Circular.CircleOrderEquiv.ofPreservesCyclicOrder (Equiv.ofBijective f hf.2.1)
         hf.preservesCyclicOrder := rfl
+
 /-- Forward evaluation of `hf.circleOrderEquiv` agrees with `f`. -/
 @[simp, grind =] lemma IsOrientationPreservingCircleHomeo.coe_circleOrderEquiv {f}
     (hf : IsOrientationPreservingCircleHomeo f) (x : UnitAddCircle) : hf.circleOrderEquiv x = f x :=
   rfl
+
 /-- Inverse evaluation of `hf.circleOrderEquiv` agrees with `(Equiv.ofBijective f hf.2.1).symm`. -/
 @[simp, grind =] lemma IsOrientationPreservingCircleHomeo.circleOrderEquiv_symm_apply {f}
     (hf : IsOrientationPreservingCircleHomeo f) (y : UnitAddCircle) :
@@ -532,41 +596,51 @@ section CircularOrderCocycles
 variable {G : Type*}
 /-- Thick $n$-tuple diagonal $\Delta_n(G) = \{x \in G^n \mid \exists i \ne j,\ x_i = x_j\}$. -/
 def tupleDiag (n : ℕ) (G : Type*) : Set (Fin n → G) := {x | ∃ i j : Fin n, i ≠ j ∧ x i = x j}
+
 /-- Definitional equality for `tupleDiag`. -/
 lemma tupleDiag_def (n : ℕ) (G : Type*) : tupleDiag n G = {x | ∃ i j, i ≠ j ∧ x i = x j} := rfl
+
 /-- Membership criterion for the thick $n$-tuple diagonal `tupleDiag n G`. -/
 @[simp, grind =] lemma mem_tupleDiag_iff {n : ℕ} {x : Fin n → G} :
     x ∈ tupleDiag n G ↔ ∃ i j, i ≠ j ∧ x i = x j := Iff.rfl
+
 /-- A $2$-tuple $(a, b) \in G^2$ belongs to $\Delta_2(G)$ iff $(a, b) \in \mathrm{diagonal}(G)$. -/
 theorem mem_tupleDiag_two_iff {a b : G} : ![a, b] ∈ tupleDiag 2 G ↔ (a, b) ∈ Set.diagonal G := by
   rw [mem_tupleDiag_iff, Set.mem_diagonal_iff]
   refine ⟨fun ⟨i, j, hij, heq⟩ ↦ ?_, fun hab ↦ ⟨0, 1, by decide, hab⟩⟩
   fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | exact heq | exact heq.symm
+
 /-- Triple thick diagonal $\Delta_3(G) = \{(x, y, z) : x = y \lor y = z \lor x = z\}$. -/
 def tripleDiag (G : Type*) : Set (G × G × G) := {t | t.1 = t.2.1 ∨ t.2.1 = t.2.2 ∨ t.1 = t.2.2}
+
 /-- Definitional equality for `tripleDiag`. -/
 lemma tripleDiag_def (G : Type*) :
     tripleDiag G = {t | t.1 = t.2.1 ∨ t.2.1 = t.2.2 ∨ t.1 = t.2.2} := rfl
+
 /-- Membership criterion for the triple thick diagonal `tripleDiag G`. -/
 @[simp, grind =] lemma mem_tripleDiag_iff {t : G × G × G} :
     t ∈ tripleDiag G ↔ t.1 = t.2.1 ∨ t.2.1 = t.2.2 ∨ t.1 = t.2.2 := Iff.rfl
+
 /-- A $3$-tuple $(x, y, z)$ belongs to $\Delta_3(G)$ iff $(x, y, z) \in \mathrm{tripleDiag}(G)$. -/
 theorem mem_tupleDiag_three_iff {x y z : G} :
     ![x, y, z] ∈ tupleDiag 3 G ↔ (x, y, z) ∈ tripleDiag G := by
   rw [mem_tupleDiag_iff, mem_tripleDiag_iff]; refine ⟨fun ⟨i, j, hij, heq⟩ ↦ ?_, ?_⟩
   · fin_cases i <;> fin_cases j <;> simp_all
   · rintro (h | h | h); exacts [⟨0, 1, by decide, h⟩, ⟨1, 2, by decide, h⟩, ⟨0, 2, by decide, h⟩]
+
 /-- Circular order cocycle $\varphi : G^3 \to \{-1, 0, 1\}$ vanishing on `tripleDiag G`. -/
 def IsCircularOrderCocycle (φ : G × G × G → ℤ) : Prop :=
   (∀ t : G × G × G, φ t = -1 ∨ φ t = 0 ∨ φ t = 1) ∧
     (∀ t : G × G × G, φ t = 0 ↔ t ∈ tripleDiag G) ∧
     (∀ g₀ g₁ g₂ g₃ : G, φ (g₁, g₂, g₃) - φ (g₀, g₂, g₃) + φ (g₀, g₁, g₃) - φ (g₀, g₁, g₂) = 0)
+
 /-- Definitional equality for `IsCircularOrderCocycle`. -/
 lemma isCircularOrderCocycle_def (φ : G × G × G → ℤ) :
     IsCircularOrderCocycle φ = ((∀ t : G × G × G, φ t = -1 ∨ φ t = 0 ∨ φ t = 1) ∧
       (∀ t : G × G × G, φ t = 0 ↔ t ∈ tripleDiag G) ∧
       (∀ g₀ g₁ g₂ g₃ : G,
         φ (g₁, g₂, g₃) - φ (g₀, g₂, g₃) + φ (g₀, g₁, g₃) - φ (g₀, g₁, g₂) = 0)) := rfl
+
 /-- Characterization of `IsCircularOrderCocycle` by values in `{-1, 0, 1}`, diagonal vanishing,
 and the $2$-cocycle identity. -/
 @[simp, grind =] lemma isCircularOrderCocycle_iff {φ : G × G × G → ℤ} :
@@ -574,39 +648,49 @@ and the $2$-cocycle identity. -/
       (∀ t : G × G × G, φ t = 0 ↔ t ∈ tripleDiag G) ∧
       (∀ g₀ g₁ g₂ g₃ : G,
         φ (g₁, g₂, g₃) - φ (g₀, g₂, g₃) + φ (g₀, g₁, g₃) - φ (g₀, g₁, g₂) = 0) := Iff.rfl
+
 /-- Every value of a circular order cocycle $\varphi$ belongs to $\{-1, 0, 1\}$. -/
 theorem IsCircularOrderCocycle.val_cases {φ : G × G × G → ℤ} (hφ : IsCircularOrderCocycle φ)
     (t : G × G × G) : φ t = -1 ∨ φ t = 0 ∨ φ t = 1 := hφ.1 t
+
 /-- A circular order cocycle $\varphi$ vanishes on $t \in G^3$ iff $t \in \Delta_3(G)$. -/
 theorem IsCircularOrderCocycle.eq_zero_iff {φ : G × G × G → ℤ} (hφ : IsCircularOrderCocycle φ)
     (t : G × G × G) : φ t = 0 ↔ t ∈ tripleDiag G := hφ.2.1 t
+
 /-- The homogeneous $2$-cocycle identity for a circular order cocycle $\varphi$ on $G$. -/
 theorem IsCircularOrderCocycle.cocycle {φ : G × G × G → ℤ} (hφ : IsCircularOrderCocycle φ)
     (g₀ g₁ g₂ g₃ : G) :
     φ (g₁, g₂, g₃) - φ (g₀, g₂, g₃) + φ (g₀, g₁, g₃) - φ (g₀, g₁, g₂) = 0 := hφ.2.2 g₀ g₁ g₂ g₃
+
 /-- Circular order cocycle $\varphi$ on $G$ invariant under left multiplication. -/
 def IsLeftInvariantCircularOrder [Mul G] (φ : G × G × G → ℤ) : Prop :=
   IsCircularOrderCocycle φ ∧ ∀ h g₀ g₁ g₂ : G, φ (g₀, g₁, g₂) = φ (h * g₀, h * g₁, h * g₂)
+
 /-- Definitional equality for `IsLeftInvariantCircularOrder`. -/
 lemma isLeftInvariantCircularOrder_def [Mul G] (φ : G × G × G → ℤ) :
     IsLeftInvariantCircularOrder φ = (IsCircularOrderCocycle φ ∧
       ∀ h g₀ g₁ g₂ : G, φ (g₀, g₁, g₂) = φ (h * g₀, h * g₁, h * g₂)) := rfl
+
 /-- Characterization of `IsLeftInvariantCircularOrder` via cocycle axioms and left invariance. -/
 @[simp, grind =] lemma isLeftInvariantCircularOrder_iff [Mul G] {φ : G × G × G → ℤ} :
     IsLeftInvariantCircularOrder φ ↔ IsCircularOrderCocycle φ ∧
       ∀ h g₀ g₁ g₂ : G, φ (g₀, g₁, g₂) = φ (h * g₀, h * g₁, h * g₂) := Iff.rfl
+
 /-- Every left-invariant circular order on $G$ is a circular order cocycle. -/
 theorem IsLeftInvariantCircularOrder.isCircularOrderCocycle [Mul G] {φ : G × G × G → ℤ}
     (hφ : IsLeftInvariantCircularOrder φ) : IsCircularOrderCocycle φ := hφ.1
+
 /-- Left-multiplication invariance of a left-invariant circular order $\varphi$ on $G$. -/
 theorem IsLeftInvariantCircularOrder.map_mul_left [Mul G] {φ : G × G × G → ℤ}
     (hφ : IsLeftInvariantCircularOrder φ) (h g₀ g₁ g₂ : G) :
     φ (h * g₀, h * g₁, h * g₂) = φ (g₀, g₁, g₂) := (hφ.2 h g₀ g₁ g₂).symm
+
 /-- Negative witness: on `[Nonempty G]`, the constant map $1$ is not a circular order cocycle. -/
 theorem not_isCircularOrderCocycle_const_one [Nonempty G] :
     ¬ IsCircularOrderCocycle (Function.const (G × G × G) (1 : ℤ)) := by
   intro h; obtain ⟨g⟩ := ‹Nonempty G›
   have h0 : (1 : ℤ) = 0 := (h.eq_zero_iff (g, g, g)).mpr (Or.inl rfl); omega
+
 /-- Antisymmetry of difference signs: $\mathrm{sgn}(a - b) = -\mathrm{sgn}(b - a)$. -/
 theorem sign_sub_swap [DecidableLT ℝ] (a b : ℝ) :
     (SignType.sign (a - b) : ℤ) = -(SignType.sign (b - a) : ℤ) := by
@@ -614,6 +698,7 @@ theorem sign_sub_swap [DecidableLT ℝ] (a b : ℝ) :
   · rw [sign_neg (sub_neg.mpr hlt), sign_pos (sub_pos.mpr hlt)]; rfl
   · simp
   · rw [sign_pos (sub_pos.mpr hgt), sign_neg (sub_neg.mpr hgt)]; rfl
+
 /-- Coboundary law for $\mathrm{sgn}((t_2 - t_1)(t_3 - t_2)(t_3 - t_1))$ on $\mathbb{R}$. -/
 theorem sign_mul_sub_cocycle [DecidableLT ℝ] (t₁ t₂ t₃ : ℝ) :
     (SignType.sign ((t₂ - t₁) * (t₃ - t₂) * (t₃ - t₁)) : ℤ) =
@@ -643,18 +728,22 @@ theorem sign_mul_sub_cocycle [DecidableLT ℝ] (t₁ t₂ t₃ : ℝ) :
     · rw [sign_neg (mul_neg_of_pos_of_neg (mul_pos_of_neg_of_neg (hn h21) (hn h32))
         (hn (h32.trans h21))), sign_neg (hn h32), sign_neg (hn (h32.trans h21)), sign_neg (hn h21)]
       rfl
+
 /-- Linear circular order $\varphi_{\mathbb{R}}(x, y, z) = \mathrm{sgn}((y - x)(z - y)(z - x))$. -/
 noncomputable def linearCircularOrder (t : ℝ × ℝ × ℝ) : ℤ :=
   (@SignType.sign ℝ _ _ (Classical.decRel _) ((t.2.1 - t.1) * (t.2.2 - t.2.1) * (t.2.2 - t.1)) : ℤ)
+
 /-- Definitional equality for `linearCircularOrder`. -/
 lemma linearCircularOrder_def (t : ℝ × ℝ × ℝ) :
     linearCircularOrder t = (@SignType.sign ℝ _ _ (Classical.decRel _)
       ((t.2.1 - t.1) * (t.2.2 - t.2.1) * (t.2.2 - t.1)) : ℤ) := rfl
+
 /-- Evaluation of `linearCircularOrder` using an arbitrary `[DecidableLT ℝ]` instance. -/
 @[simp, grind =] lemma linearCircularOrder_apply [DecidableLT ℝ] (t : ℝ × ℝ × ℝ) :
     linearCircularOrder t =
       (SignType.sign ((t.2.1 - t.1) * (t.2.2 - t.2.1) * (t.2.2 - t.1)) : ℤ) := by
   rw [linearCircularOrder_def]; congr 3; exact Subsingleton.elim _ _
+
 /-- `linearCircularOrder` is a circular order cocycle on $\mathbb{R}$. -/
 theorem isCircularOrderCocycle_linearCircularOrder :
     IsCircularOrderCocycle linearCircularOrder := by
@@ -674,6 +763,7 @@ theorem isCircularOrderCocycle_linearCircularOrder :
         · exact Or.inr (Or.inr (sub_eq_zero.mp h13).symm)
       · rw [sign_pos hp] at h0; norm_num at h0
     · rintro (rfl | rfl | rfl) <;> simp
+
 /-- Positive witness: on `Multiplicative ℝ`, `linearCircularOrder` is left-invariant. -/
 theorem isLeftInvariantCircularOrder_multiplicative_real :
     IsLeftInvariantCircularOrder (fun t : Multiplicative ℝ × Multiplicative ℝ × Multiplicative ℝ ↦
@@ -684,12 +774,14 @@ theorem isLeftInvariantCircularOrder_multiplicative_real :
     fun h g₀ g₁ g₂ ↦ by simp [toAdd_mul]⟩
   rw [isCircularOrderCocycle_linearCircularOrder.eq_zero_iff]
   simp [tripleDiag_def, Multiplicative.toAdd.injective.eq_iff]
+
 /-- Pullback of `linearCircularOrder` on `Multiplicative ℝ` along $(0\;1)$ on $\mathbb{R}$. -/
 noncomputable def swapZeroOneCircularOrder
     (t : Multiplicative ℝ × Multiplicative ℝ × Multiplicative ℝ) : ℤ :=
   linearCircularOrder (@Equiv.swap ℝ (Classical.decEq ℝ) 0 1 t.1.toAdd,
     @Equiv.swap ℝ (Classical.decEq ℝ) 0 1 t.2.1.toAdd,
     @Equiv.swap ℝ (Classical.decEq ℝ) 0 1 t.2.2.toAdd)
+
 /-- Definitional equality for `swapZeroOneCircularOrder`. -/
 lemma swapZeroOneCircularOrder_def
     (t : Multiplicative ℝ × Multiplicative ℝ × Multiplicative ℝ) :
@@ -697,6 +789,7 @@ lemma swapZeroOneCircularOrder_def
       linearCircularOrder (@Equiv.swap ℝ (Classical.decEq ℝ) 0 1 t.1.toAdd,
         @Equiv.swap ℝ (Classical.decEq ℝ) 0 1 t.2.1.toAdd,
         @Equiv.swap ℝ (Classical.decEq ℝ) 0 1 t.2.2.toAdd) := rfl
+
 /-- Evaluation of `swapZeroOneCircularOrder` using an arbitrary `[DecidableEq ℝ]` instance. -/
 @[simp, grind =] lemma swapZeroOneCircularOrder_apply [DecidableEq ℝ]
     (t : Multiplicative ℝ × Multiplicative ℝ × Multiplicative ℝ) :
@@ -704,6 +797,7 @@ lemma swapZeroOneCircularOrder_def
       linearCircularOrder (Equiv.swap 0 1 t.1.toAdd, Equiv.swap 0 1 t.2.1.toAdd,
         Equiv.swap 0 1 t.2.2.toAdd) := by
   rw [swapZeroOneCircularOrder_def, Subsingleton.elim (Classical.decEq ℝ) ‹DecidableEq ℝ›]
+
 /-- `swapZeroOneCircularOrder` is a circular order cocycle on `Multiplicative ℝ`. -/
 theorem isCircularOrderCocycle_swapZeroOneCircularOrder :
     IsCircularOrderCocycle swapZeroOneCircularOrder := by
@@ -713,6 +807,7 @@ theorem isCircularOrderCocycle_swapZeroOneCircularOrder :
   rw [swapZeroOneCircularOrder_apply, isCircularOrderCocycle_linearCircularOrder.eq_zero_iff]
   simp [tripleDiag_def, (Equiv.swap (0 : ℝ) 1).injective.eq_iff,
     Multiplicative.toAdd.injective.eq_iff]
+
 /-- Negative witness: `swapZeroOneCircularOrder` on `Multiplicative ℝ` is not left-invariant. -/
 theorem not_isLeftInvariantCircularOrder_swapZeroOneCircularOrder :
     ¬ IsLeftInvariantCircularOrder swapZeroOneCircularOrder := by
@@ -728,6 +823,7 @@ theorem not_isLeftInvariantCircularOrder_swapZeroOneCircularOrder :
     linearCircularOrder_apply, linearCircularOrder_apply,
     sign_neg (by norm_num), sign_pos (by norm_num)] at h
   norm_num at h
+
 /-- Antisymmetry of a circular order cocycle in its first two arguments. -/
 theorem IsCircularOrderCocycle.swap_fst_snd {φ : G × G × G → ℤ} (hφ : IsCircularOrderCocycle φ)
     (x y z : G) : φ (y, x, z) = -φ (x, y, z) := by
@@ -736,6 +832,7 @@ theorem IsCircularOrderCocycle.swap_fst_snd {φ : G × G × G → ℤ} (hφ : Is
   have hx2 : φ (x, x, y) = 0 := (hφ.eq_zero_iff _).mpr (Or.inl rfl)
   have hy : φ (y, y, z) = 0 := (hφ.eq_zero_iff _).mpr (Or.inl rfl)
   have hy2 : φ (y, x, y) = 0 := (hφ.eq_zero_iff _).mpr (Or.inr (Or.inr rfl)); omega
+
 /-- Antisymmetry of a circular order cocycle in its last two arguments. -/
 theorem IsCircularOrderCocycle.swap_snd_thd {φ : G × G × G → ℤ} (hφ : IsCircularOrderCocycle φ)
     (x y z : G) : φ (x, z, y) = -φ (x, y, z) := by
@@ -744,14 +841,17 @@ theorem IsCircularOrderCocycle.swap_snd_thd {φ : G × G × G → ℤ} (hφ : Is
   have hy2 : φ (x, y, y) = 0 := (hφ.eq_zero_iff _).mpr (Or.inr (Or.inl rfl))
   have hz : φ (z, y, z) = 0 := (hφ.eq_zero_iff _).mpr (Or.inr (Or.inr rfl))
   have hz2 : φ (x, z, z) = 0 := (hφ.eq_zero_iff _).mpr (Or.inr (Or.inl rfl)); omega
+
 /-- Cyclic invariance of a circular order cocycle: $\varphi(y, z, x) = \varphi(x, y, z)$. -/
 theorem IsCircularOrderCocycle.cyclic {φ : G × G × G → ℤ} (hφ : IsCircularOrderCocycle φ)
     (x y z : G) : φ (y, z, x) = φ (x, y, z) := by
   rw [hφ.swap_snd_thd y x z, hφ.swap_fst_snd x y z, neg_neg]
+
 /-- Reversal antisymmetry of a circular order cocycle: $\varphi(z, y, x) = -\varphi(x, y, z)$. -/
 theorem IsCircularOrderCocycle.reverse {φ : G × G × G → ℤ} (hφ : IsCircularOrderCocycle φ)
     (x y z : G) : φ (z, y, x) = -φ (x, y, z) := by
   rw [hφ.swap_fst_snd y z x, hφ.cyclic x y z]
+
 /-- Betweenness `CircularOrder` canonically induced by a circular order cocycle $\varphi$. -/
 @[instance_reducible] def IsCircularOrderCocycle.circularOrder {φ : G × G × G → ℤ}
     (hφ : IsCircularOrderCocycle φ) : CircularOrder G where
@@ -772,25 +872,30 @@ theorem IsCircularOrderCocycle.reverse {φ : G × G × G → ℤ} (hφ : IsCircu
     rcases (hφ.eq_zero_iff (a, b, c)).mp h0 with hab | hbc | hac
     exacts [Or.inl hab, Or.inr (Or.inl hbc), Or.inr (Or.inr hac.symm)]
   btw_total a b c := by have hr := hφ.reverse a b c; omega
+
 variable (G) in
 /-- Sign orientation $2$-cocycle $\Phi_G : G^3 \to \{-1, 0, 1\}$ of `[CircularOrder G]`. -/
 noncomputable def circularOrderCocycle [CircularOrder G] (t : G × G × G) : ℤ :=
   have := Classical.propDecidable
   if sbtw t.1 t.2.1 t.2.2 then 1 else if sbtw t.2.2 t.2.1 t.1 then -1 else 0
+
 /-- Definitional equality for `circularOrderCocycle`. -/
 lemma circularOrderCocycle_def [CircularOrder G] (t : G × G × G) :
     circularOrderCocycle G t =
       (have := Classical.propDecidable
         if sbtw t.1 t.2.1 t.2.2 then 1 else if sbtw t.2.2 t.2.1 t.1 then -1 else 0) := rfl
+
 /-- `circularOrderCocycle G (x, y, z) = 1` iff `sbtw x y z`. -/
 theorem circularOrderCocycle_eq_one_iff [CircularOrder G] {x y z : G} :
     circularOrderCocycle G (x, y, z) = 1 ↔ sbtw x y z := by
   classical simp only [circularOrderCocycle_def]; split_ifs with h1 <;> simp [h1]
+
 /-- `circularOrderCocycle G (x, y, z) = -1` iff `sbtw z y x`. -/
 theorem circularOrderCocycle_eq_neg_one_iff [CircularOrder G] {x y z : G} :
     circularOrderCocycle G (x, y, z) = -1 ↔ sbtw z y x := by
   classical simp only [circularOrderCocycle_def]; split_ifs with h1 h2
   exacts [⟨by rintro ⟨⟩, fun h2 ↦ absurd h2 (sbtw_asymm h1)⟩, by simp [h2], by simp [h2]]
+
 /-- `circularOrderCocycle G (x, y, z) = 0` iff $(x, y, z) \in \Delta_3(G)$. -/
 theorem circularOrderCocycle_eq_zero_iff [CircularOrder G] {x y z : G} :
     circularOrderCocycle G (x, y, z) = 0 ↔ (x, y, z) ∈ tripleDiag G := by
@@ -806,12 +911,14 @@ theorem circularOrderCocycle_eq_zero_iff [CircularOrder G] {x y z : G} :
       exacts [Or.inl rfl, Or.inr (Or.inl rfl), Or.inr (Or.inr rfl), absurd hs h1]
     · rcases (btw_iff_eq_or_sbtw z y x).mp hbtw with rfl | rfl | rfl | hs
       exacts [Or.inr (Or.inl rfl), Or.inl rfl, Or.inr (Or.inr rfl), absurd hs h2]
+
 /-- Cyclic invariance of `circularOrderCocycle`. -/
 theorem circularOrderCocycle_cyclic [CircularOrder G] (x y z : G) :
     circularOrderCocycle G (y, z, x) = circularOrderCocycle G (x, y, z) := by
   classical
   simp only [circularOrderCocycle_def, (⟨sbtw_cyclic_right, sbtw_cyclic_left⟩ : sbtw y z x ↔ _),
     (⟨sbtw_cyclic_left, sbtw_cyclic_right⟩ : sbtw x z y ↔ _)]
+
 /-- Antisymmetry of `circularOrderCocycle` in its last two arguments. -/
 theorem circularOrderCocycle_swap_snd_thd [CircularOrder G] (x y z : G) :
     circularOrderCocycle G (x, z, y) = -circularOrderCocycle G (x, y, z) := by
@@ -820,10 +927,12 @@ theorem circularOrderCocycle_swap_snd_thd [CircularOrder G] (x y z : G) :
   have h2 : sbtw y z x ↔ sbtw x y z := ⟨sbtw_cyclic_right, sbtw_cyclic_left⟩
   simp only [circularOrderCocycle_def, h1, h2]; split_ifs with ha hb
   exacts [absurd hb (sbtw_asymm ha), rfl, rfl, rfl]
+
 /-- Antisymmetry of `circularOrderCocycle` in its first two arguments. -/
 theorem circularOrderCocycle_swap_fst_snd [CircularOrder G] (x y z : G) :
     circularOrderCocycle G (y, x, z) = -circularOrderCocycle G (x, y, z) := by
   rw [← circularOrderCocycle_cyclic y x z, circularOrderCocycle_swap_snd_thd x y z]
+
 private lemma sbtw_or_sbtw_of_ne [CircularOrder G] {a b c : G}
     (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a) : sbtw a b c ∨ sbtw c b a := by
   rcases btw_total a b c with h | h
@@ -831,6 +940,7 @@ private lemma sbtw_or_sbtw_of_ne [CircularOrder G] {a b c : G}
     exacts [absurd rfl hab, absurd rfl hbc, absurd rfl hca, Or.inl hs]
   · rcases (btw_iff_eq_or_sbtw c b a).mp h with rfl | rfl | rfl | hs
     exacts [absurd rfl hbc.symm, absurd rfl hab.symm, absurd rfl hca.symm, Or.inr hs]
+
 private lemma circularOrderCocycle_coboundary_of_sbtw [CircularOrder G] {g₀ u v : G}
     (h0uv : sbtw g₀ u v) (g₃ : G) :
     circularOrderCocycle G (u, v, g₃) - circularOrderCocycle G (g₀, v, g₃) +
@@ -862,6 +972,7 @@ private lemma circularOrderCocycle_coboundary_of_sbtw [CircularOrder G] {g₀ u 
     have h3v0 : sbtw g₃ v g₀ := sbtw_cyclic_left (sbtw_trans_right (sbtw_cyclic_right h3u0) h0uv)
     rw [circularOrderCocycle_eq_one_iff.mpr huv3, circularOrderCocycle_eq_neg_one_iff.mpr h3v0,
       circularOrderCocycle_eq_neg_one_iff.mpr h3u0, φ0uv]; omega
+
 /-- The sign cocycle `circularOrderCocycle G` satisfies `IsCircularOrderCocycle`. -/
 theorem isCircularOrderCocycle_circularOrderCocycle (G : Type*) [CircularOrder G] :
     IsCircularOrderCocycle (circularOrderCocycle G) := by
@@ -880,6 +991,7 @@ theorem isCircularOrderCocycle_circularOrderCocycle (G : Type*) [CircularOrder G
   · have hc := circularOrderCocycle_coboundary_of_sbtw (sbtw_cyclic_right h210) g₃
     rw [circularOrderCocycle_swap_fst_snd g₁ g₂ g₃,
       circularOrderCocycle_swap_snd_thd g₀ g₁ g₂] at hc; omega
+
 /-- Round-trip identity: the sign cocycle of `hφ.circularOrder` equals $\varphi$. -/
 @[simp] theorem circularOrderCocycle_circularOrder {φ : G × G × G → ℤ}
     (hφ : IsCircularOrderCocycle φ) : @circularOrderCocycle G hφ.circularOrder = φ := by
@@ -893,6 +1005,7 @@ theorem isCircularOrderCocycle_circularOrderCocycle (G : Type*) [CircularOrder G
     rw [h0, hs]
   · have hs : @SBtw.sbtw G hφ.circularOrder.toSBtw x y z := hp
     rw [hp, (@circularOrderCocycle_eq_one_iff G hφ.circularOrder x y z).mpr hs]
+
 /-- Round-trip identity: `(isCircularOrderCocycle_circularOrderCocycle G).circularOrder = inst`. -/
 @[simp] theorem circularOrder_circularOrderCocycle (G : Type*) [inst : CircularOrder G] :
     (isCircularOrderCocycle_circularOrderCocycle G).circularOrder = inst := by
@@ -903,6 +1016,7 @@ theorem isCircularOrderCocycle_circularOrderCocycle (G : Type*) [CircularOrder G
     @circularOrderCocycle_eq_one_iff G inst z y x
   exact (@btw_iff_not_sbtw G c₁ x y z).trans
     ((not_congr hs).trans (@btw_iff_not_sbtw G inst x y z).symm)
+
 /-- `circularOrderCocycle G` is left-invariant iff left multiplication preserves `sbtw`. -/
 theorem isLeftInvariantCircularOrder_circularOrderCocycle_iff [Mul G] [CircularOrder G] :
     IsLeftInvariantCircularOrder (circularOrderCocycle G) ↔

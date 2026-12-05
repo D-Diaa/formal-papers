@@ -167,24 +167,30 @@ theorem lazar_isFreeFor_finite {α : Type u} {n : ℕ}
     (Set.mem_iInter.mp hc {x, y}) x (by simp) y (by simp) hyf (hx.trans hy.symm)⟩
 
 private def fStep {α : Type u} (f : α → Set α) (S : Set α) : Set α := S ∪ ⋃ x ∈ S, f x
+
 private def fClosure {α : Type u} (f : α → Set α) (S : Set α) : Set α := ⋃ n : ℕ, (fStep f)^[n] S
+
 private lemma subset_fClosure {α : Type u} (f : α → Set α) (S : Set α) : S ⊆ fClosure f S :=
   Set.subset_iUnion_of_subset 0 (by simp)
+
 private lemma fClosure_mono {α : Type u} (f : α → Set α) {S T : Set α} (h : S ⊆ T) :
     fClosure f S ⊆ fClosure f T :=
   Set.iUnion_mono fun n ↦ ((show Monotone (fStep f) from
     fun _ _ hAB ↦ Set.union_subset_union hAB (Set.biUnion_subset_biUnion_left hAB)).iterate n) h
+
 private lemma fClosure_closed {α : Type u} (f : α → Set α) (S : Set α) {x y : α}
     (hx : x ∈ fClosure f S) (hy : y ∈ f x) : y ∈ fClosure f S := by
   obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hx
   exact Set.mem_iUnion.mpr
     ⟨n + 1, by rw [Function.iterate_succ_apply']; exact Or.inr (Set.mem_biUnion hn hy)⟩
+
 private lemma fClosure_empty {α : Type u} (f : α → Set α) : fClosure f ∅ = ∅ := by
   have hiter : ∀ n : ℕ, (fStep f)^[n] ∅ = ∅ := fun n ↦ by
     induction n with
     | zero => rfl
     | succ n ih => rw [Function.iterate_succ_apply', ih]; simp [fStep]
   simp [fClosure, hiter]
+
 private lemma mk_fClosure_le {α : Type u} {μ : Cardinal.{u}} (hμ : ℵ₀ ≤ μ)
     (f : α → Set α) (hbound : ∀ x, #(f x) ≤ μ) (S : Set α) : #(fClosure f S) ≤ max #S μ := by
   let ν : Cardinal.{u} := max #S μ
@@ -210,10 +216,12 @@ private lemma mk_fClosure_le {α : Type u} {μ : Cardinal.{u}} (hμ : ℵ₀ ≤
   rw [Cardinal.sum_const, Cardinal.mk_uLift, Cardinal.mk_nat, Cardinal.lift_aleph0,
     Cardinal.lift_id, Cardinal.lift_id]
   exact (mul_le_mul_left hν_inf ν).trans_eq (Cardinal.mul_eq_self hν_inf)
+
 private lemma mk_Iio_ord_toType_lt {κ : Cardinal.{u}} (i : κ.ord.ToType) : #(Set.Iio i) < κ := by
   rw [show #(Set.Iio i) = (Ordinal.typein (α := κ.ord.ToType) LT.lt i).card by
     rw [← Ordinal.type_Iio_lt i, Ordinal.card_type], ← Cardinal.lt_ord]
   exact Ordinal.typein_lt_self i
+
 private lemma noMaxOrder_ord_toType_of_aleph0_le {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
     NoMaxOrder κ.ord.ToType := ⟨fun i ↦ by
   have hlt : Order.succ (Ordinal.typein (α := κ.ord.ToType) LT.lt i) <
@@ -356,6 +364,7 @@ private lemma sum_lt_of_lt_cof_ord {ι : Type u} {κ : Cardinal.{u}} (hκ : ℵ�
   (Cardinal.sum_le_mk_mul_iSup g).trans_lt
     (Cardinal.mul_lt_of_lt hκ (hι.trans_le (Ordinal.cof_ord_le κ))
       (Cardinal.iSup_lt_of_lt_cof_ord hι hg))
+
 private lemma exists_fiber_mk_eq_of_lt_cof {α ι : Type u} {κ : Cardinal.{u}}
     (hα : #α = κ) (hκ : ℵ₀ ≤ κ) (hι : #ι < κ.ord.cof) (c : α → ι) :
     ∃ i : ι, #(c ⁻¹' {i}) = κ := by
@@ -365,6 +374,7 @@ private lemma exists_fiber_mk_eq_of_lt_cof {α ι : Type u} {κ : Cardinal.{u}}
     exact Cardinal.mk_iUnion_le_sum_mk
   exact hle.not_gt (sum_lt_of_lt_cof_ord hκ hι fun i ↦
     lt_of_le_of_ne ((Cardinal.mk_set_le _).trans_eq hα) (hall i))
+
 private lemma hajnal_isFreeFor_regular {α : Type u} {κ lam : Cardinal.{u}}
     (hα : #α = κ) (hreg : κ.IsRegular) (hlam : lam < κ)
     (f : α → Set α) (hanti : ∀ x, x ∉ f x) (hbound : ∀ x, #(f x) < lam) :
@@ -399,6 +409,7 @@ private lemma hajnal_isFreeFor_regular {α : Type u} {κ lam : Cardinal.{u}}
     exact ⟨Subtype.val '' (c ⁻¹' {k}), by rw [Cardinal.mk_image_eq Subtype.val_injective, hk],
       isFreeFor_iff.mpr fun _ ⟨_, hx, h1⟩ _ ⟨_, hy, h2⟩ hyf ↦
         hc _ _ (show _ ∈ f _ by rwa [h1, h2]) (hx.trans hy.symm)⟩
+
 private lemma exists_disjoint_subfamilies {α ι : Type u} {ρ : Cardinal.{u}}
     (hρ_inf : ℵ₀ ≤ ρ) (hι : #ι < ρ) (G : ι → Set α) (hG : ∀ i : ι, #(G i) = ρ) :
     ∃ D : ι → Set α, (∀ i, D i ⊆ G i) ∧ (∀ i, #(D i) = ρ) ∧
@@ -680,20 +691,26 @@ end PaperLib.Set
 namespace PaperLib.Order
 
 private abbrev Omega1 := (Cardinal.aleph.{u} 1).ord.ToType
+
 private lemma noMaxOrder_omega1 : NoMaxOrder Omega1.{u} :=
   PaperLib.Set.noMaxOrder_ord_toType_of_aleph0_le (Cardinal.aleph0_le_aleph 1)
+
 private lemma countable_Iio_omega1 (α : Omega1.{u}) : Countable (Set.Iio α) :=
   Cardinal.mk_le_aleph0_iff.mp
     (Cardinal.lt_aleph_one_iff.mp (PaperLib.Set.mk_Iio_ord_toType_lt α))
+
 private noncomputable def omega1Zero : Omega1.{u} :=
   Ordinal.ToType.mk ⟨0, Set.mem_Iio.mpr (by
     rw [Cardinal.lt_ord, Ordinal.card_zero]; exact Cardinal.aleph_pos 1)⟩
+
 private lemma omega1Zero_le (α : Omega1.{u}) : omega1Zero.{u} ≤ α := by
   change Ordinal.ToType.mk ⟨0, _⟩ ≤ α
   rw [← (Ordinal.ToType.mk (o := (Cardinal.aleph.{u} 1).ord)).apply_symm_apply α,
     (Ordinal.ToType.mk (o := (Cardinal.aleph.{u} 1).ord)).le_iff_le]
   exact Subtype.mk_le_mk.mpr zero_le
+
 private lemma isMin_omega1Zero : IsMin omega1Zero.{u} := fun _ _ ↦ omega1Zero_le _
+
 private lemma exists_cofinal_seq_below_omega1 {lam γ : Omega1.{u}}
     (hlim : Order.IsSuccLimit lam) (hγ : γ < lam) :
     ∃ β : ℕ → Omega1.{u}, β 0 = γ ∧ StrictMono β ∧ (∀ n, β n < lam) ∧
@@ -713,10 +730,13 @@ private lemma exists_cofinal_seq_below_omega1 {lam γ : Omega1.{u}}
   obtain ⟨n, hn⟩ := he ⟨δ, hδ⟩
   exact ⟨n + 2, ((congrArg Subtype.val hn).symm.le.trans (le_max_right _ _)).trans_lt
     (hmono (Nat.lt_succ_self (n + 1)))⟩
+
 private noncomputable def emptyRatTree : EndExtensionTree Omega1.{u} ℚ :=
   ⟨omega1Zero.{u}, fun i ↦ (not_lt_of_ge (omega1Zero_le i.1) i.2).elim⟩
+
 private def IsRatValid (s : EndExtensionTree Omega1.{u} ℚ) : Prop :=
   StrictMono s.val ∧ ∃ b : ℚ, ∀ i : Set.Iio s.len, s.val i < b
+
 private lemma snoc_strictMono_and_lt {s : EndExtensionTree Omega1.{u} ℚ}
     (hs : StrictMono s.val) {q c : ℚ} (hq : ∀ i : Set.Iio s.len, s.val i < q) (hqc : q < c) :
     StrictMono (s.snoc q).val ∧ ∀ i : Set.Iio (s.snoc q).len, (s.snoc q).val i < c := by
@@ -738,6 +758,7 @@ private lemma snoc_strictMono_and_lt {s : EndExtensionTree Omega1.{u} ℚ}
       exact (hq ⟨i.1, hi_lt⟩).trans hqc
     · rw [show i = ⟨s.len, Order.lt_succ s.len⟩ from Subtype.ext hi_eq,
         EndExtensionTree.snoc_val_self s q]; exact hqc
+
 private def RatGoodPrefix (lam : Omega1.{u})
     (prev : ∀ δ : Omega1.{u}, δ < lam → Set (EndExtensionTree Omega1.{u} ℚ)) : Prop :=
   (∀ (δ : Omega1.{u}) (hδ : δ < lam), (prev δ hδ).Nonempty ∧ (prev δ hδ).Countable) ∧
@@ -750,6 +771,7 @@ private def RatGoodPrefix (lam : Omega1.{u})
     (s : EndExtensionTree Omega1.{u} ℚ) (_hs : s ∈ prev δ₁ (h₁₂.trans hδ₂)) (q : ℚ),
     (∃ b < q, ∀ i : Set.Iio s.len, s.val i < b) →
     ∃ t ∈ prev δ₂ hδ₂, s ≤ t ∧ ∃ c < q, ∀ i : Set.Iio t.len, t.val i < c)
+
 private lemma exists_ratLimitBranch (lam : Omega1.{u}) (hlim : Order.IsSuccLimit lam)
     (prev : ∀ δ : Omega1.{u}, δ < lam → Set (EndExtensionTree Omega1.{u} ℚ))
     (hgood : RatGoodPrefix lam prev) (γ : Omega1.{u}) (hγ : γ < lam)
@@ -803,6 +825,7 @@ private lemma exists_ratLimitBranch (lam : Omega1.{u}) (hlim : Order.IsSuccLimit
     have hδu : δ ≤ (u n).1.len := by rw [hu_len]; exact hn.le
     rw [← EndExtensionTree.restrict_eq_restrict_of_le (hu_le n) hδu]
     exact hgood.2.2.1 δ (β n) (hβ_lt n) hn.le (u n).1 (u n).2.1 hδu
+
 private noncomputable def aronszajnRatLevel (α : Omega1.{u}) :
     Set (EndExtensionTree Omega1.{u} ℚ) := by
   classical
@@ -814,6 +837,7 @@ private noncomputable def aronszajnRatLevel (α : Omega1.{u}) :
         (hs : s ∈ prev γ hγ) (q : ℚ) (hb0 : ∃ b < q, ∀ i : Set.Iio s.len, s.val i < b),
         t = Classical.choose (exists_ratLimitBranch lam hlim prev hgood γ hγ s hs q hb0)}
       else ∅)
+
 private def RatLevelInv (β : Omega1.{u}) : Prop :=
   (aronszajnRatLevel β).Nonempty ∧ (aronszajnRatLevel β).Countable ∧
   (∀ s ∈ aronszajnRatLevel β, s.len = β ∧ IsRatValid s) ∧
@@ -822,10 +846,12 @@ private def RatLevelInv (β : Omega1.{u}) : Prop :=
   (∀ (δ₁ : Omega1.{u}) (_h₁ : δ₁ < β) (s : EndExtensionTree Omega1.{u} ℚ),
     s ∈ aronszajnRatLevel δ₁ → ∀ q : ℚ, (∃ b < q, ∀ i : Set.Iio s.len, s.val i < b) →
       ∃ t ∈ aronszajnRatLevel β, s ≤ t ∧ ∃ c < q, ∀ i : Set.Iio t.len, t.val i < c)
+
 private lemma restrict_eq_self_of_len_eq {s : EndExtensionTree Omega1.{u} ℚ}
     {γ : Omega1.{u}} (hlen : γ ≤ s.len) (heq : s.len = γ) : s.restrict γ hlen = s :=
   EndExtensionTree.ext (by rw [EndExtensionTree.restrict_len, heq])
     fun i hi ↦ EndExtensionTree.restrict_val s γ hlen i hi
+
 private lemma ratLevelInv_all (α : Omega1.{u}) : RatLevelInv α := by
   classical
   have _ : NoMaxOrder Omega1.{u} := noMaxOrder_omega1
@@ -929,6 +955,7 @@ of strictly increasing, bounded-above rational-valued transfinite sequences. -/
 noncomputable def aronszajnRatSubtree :
     Set (EndExtensionTree (Cardinal.aleph.{u} 1).ord.ToType ℚ) :=
   ⋃ α : (Cardinal.aleph.{u} 1).ord.ToType, aronszajnRatLevel α
+
 private lemma mem_aronszajnRatSubtree_iff {s : EndExtensionTree Omega1.{u} ℚ} :
     s ∈ aronszajnRatSubtree.{u} ↔ s ∈ aronszajnRatLevel s.len :=
   ⟨fun ⟨_, ⟨α, hα⟩, hs⟩ ↦ by subst hα; simpa [(ratLevelInv_all α).2.2.1 s hs |>.1] using hs,
@@ -953,6 +980,7 @@ theorem empty_mem_aronszajnRatSubtree
     exact Set.mem_singleton _
   rw [hemp_eq]
   exact Set.mem_iUnion.mpr ⟨emptyRatTree.{u}.len, hmem⟩
+
 /-- `PaperLib.Order.aronszajnRatSubtree` is closed under bounded-above one-step extensions
 `s.snoc q`. -/
 theorem snoc_mem_aronszajnRatSubtree (hs : s ∈ aronszajnRatSubtree.{u}) {q : ℚ}
@@ -966,21 +994,26 @@ theorem snoc_mem_aronszajnRatSubtree (hs : s ∈ aronszajnRatSubtree.{u}) {q : �
     rw [SuccOrder.limitRecOn_succ]; rfl
   exact Set.mem_iUnion.mpr
     ⟨Order.succ s.len, hsucc ▸ ⟨s, mem_aronszajnRatSubtree_iff.mp hs, q, hq, rfl⟩⟩
+
 /-- Every node of `PaperLib.Order.aronszajnRatSubtree` is strictly increasing into `ℚ`. -/
 theorem strictMono_aronszajnRatSubtree (hs : s ∈ aronszajnRatSubtree.{u}) : StrictMono s.val :=
   ((ratLevelInv_all s.len).2.2.1 s (mem_aronszajnRatSubtree_iff.mp hs)).2.1
+
 /-- Every node of `PaperLib.Order.aronszajnRatSubtree` is injective into `ℚ`. -/
 theorem injective_aronszajnRatSubtree (hs : s ∈ aronszajnRatSubtree.{u}) :
     Function.Injective s.val := (strictMono_aronszajnRatSubtree hs).injective
+
 /-- Every node of `PaperLib.Order.aronszajnRatSubtree` is strictly bounded above in `ℚ`. -/
 theorem bddAbove_aronszajnRatSubtree (hs : s ∈ aronszajnRatSubtree.{u}) :
     ∃ b : ℚ, ∀ i : Set.Iio s.len, s.val i < b :=
   ((ratLevelInv_all s.len).2.2.1 s (mem_aronszajnRatSubtree_iff.mp hs)).2.2
+
 /-- `PaperLib.Order.aronszajnRatSubtree` is closed under initial-segment restrictions. -/
 theorem restrict_mem_aronszajnRatSubtree (hs : s ∈ aronszajnRatSubtree.{u}) (hγ : γ ≤ s.len) :
     s.restrict γ hγ ∈ aronszajnRatSubtree.{u} :=
   Set.mem_iUnion.mpr
     ⟨γ, (ratLevelInv_all s.len).2.2.2.1 γ hγ s (mem_aronszajnRatSubtree_iff.mp hs) hγ⟩
+
 /-- Rational-density extension property for `PaperLib.Order.aronszajnRatSubtree`. -/
 theorem exists_extend_aronszajnRatSubtree (hs : s ∈ aronszajnRatSubtree.{u}) (hβ : s.len < β)
     {q : ℚ} (hq : ∃ b < q, ∀ i : Set.Iio s.len, s.val i < b) :
@@ -1004,6 +1037,7 @@ private noncomputable def predOrderIsoIioRat (s : aronszajnRatSubtree.{u}) :
         ← EndExtensionTree.eq_restrict_of_le t₂.2.le]
       exact (EndExtensionTree.restrict_le_restrict_iff s.1 _ _).mpr h,
     fun h ↦ EndExtensionTree.len_le_of_le h⟩
+
 private lemma treeHeight_aronszajnRatSubtree (s : aronszajnRatSubtree.{u}) :
     treeHeight ((isSetTheoreticTree_endExtensionTree Omega1.{u} ℚ).subtype
       aronszajnRatSubtree.{u}) s = Ordinal.typein LT.lt s.1.len := by
@@ -1014,6 +1048,7 @@ private lemma treeHeight_aronszajnRatSubtree (s : aronszajnRatSubtree.{u}) :
   let e := predOrderIsoIioRat s
   exact ((@Ordinal.type_eq (Set.Iio s) (Set.Iio s.1.len) _ _ hws hwt).mpr
     ⟨{ toEquiv := e.toEquiv, map_rel_iff' := e.lt_iff_lt }⟩).trans (Ordinal.type_Iio_lt s.1.len)
+
 private lemma countable_of_injOn_image {α β : Type*} {s : Set α} {f : α → β}
     (hinj : Set.InjOn f s) (hct : (f '' s).Countable) : s.Countable := by
   have _ : Countable (f '' s) := hct.to_subtype
@@ -1139,21 +1174,25 @@ def IsLadderSystem
     (C : (Cardinal.aleph.{u} 1).ord.ToType → Set (Cardinal.aleph.{u} 1).ord.ToType) : Prop :=
   (∀ α, C α ⊆ Set.Iio α) ∧ (∀ α β, β < α → ∃ γ ∈ C α, β ≤ γ) ∧
   (∀ α β, β < α → (C α ∩ Set.Iio β).Finite)
+
 /-- Definitional unfolding of `IsLadderSystem`. -/
 theorem isLadderSystem_def
     (C : (Cardinal.aleph.{u} 1).ord.ToType → Set (Cardinal.aleph.{u} 1).ord.ToType) :
     IsLadderSystem C = ((∀ α, C α ⊆ Set.Iio α) ∧ (∀ α β, β < α → ∃ γ ∈ C α, β ≤ γ) ∧
       (∀ α β, β < α → (C α ∩ Set.Iio β).Finite)) := by unfold IsLadderSystem; rfl
+
 /-- Characterization of `IsLadderSystem`. -/
 theorem isLadderSystem_iff
     {C : (Cardinal.aleph.{u} 1).ord.ToType → Set (Cardinal.aleph.{u} 1).ord.ToType} :
     IsLadderSystem C ↔ (∀ α, C α ⊆ Set.Iio α) ∧ (∀ α β, β < α → ∃ γ ∈ C α, β ≤ γ) ∧
       (∀ α β, β < α → (C α ∩ Set.Iio β).Finite) := by unfold IsLadderSystem; rfl
+
 /-- For any ladder system, the ladder at the minimal ordinal `0` is empty. -/
 theorem IsLadderSystem.eq_empty_of_isMin
     {C : (Cardinal.aleph.{u} 1).ord.ToType → Set (Cardinal.aleph.{u} 1).ord.ToType}
     (hC : IsLadderSystem C) {α : (Cardinal.aleph.{u} 1).ord.ToType} (hα : IsMin α) : C α = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ h ↦ hα.not_lt (hC.1 α h)
+
 /-- Existence of a ladder system ($C$-sequence of order type $\le \omega$) on $\omega_1$. -/
 theorem exists_ladderSystem_omega1 :
     ∃ C : (Cardinal.aleph.{u} 1).ord.ToType → Set (Cardinal.aleph.{u} 1).ord.ToType,
@@ -1198,12 +1237,14 @@ variable (C : (Cardinal.aleph.{u} 1).ord.ToType → Set (Cardinal.aleph.{u} 1).o
 noncomputable def walkStep (α β : (Cardinal.aleph.{u} 1).ord.ToType) (h : α < β) :
     (Cardinal.aleph.{u} 1).ord.ToType :=
   WellFounded.min wellFounded_lt {γ | γ ∈ C β ∧ α ≤ γ} (hC.2.1 β α h)
+
 /-- The trace `Tr(α, β)` of Todorčević's minimal walk from `β` down to `α`. -/
 noncomputable def walkTrace (α β : (Cardinal.aleph.{u} 1).ord.ToType) :
     List (Cardinal.aleph.{u} 1).ord.ToType :=
   WellFounded.fix wellFounded_lt
     (fun b rec ↦ if h : α < b then b :: rec (walkStep C hC α b h)
       (hC.1 b (WellFounded.min_mem wellFounded_lt {γ | γ ∈ C b ∧ α ≤ γ} _).1) else [b]) β
+
 /-- The step-count function `ρ₂(α, β)` of Todorčević's minimal walk from `β` down to `α`. -/
 noncomputable def walkRho2 (α β : (Cardinal.aleph.{u} 1).ord.ToType) : ℕ :=
   WellFounded.fix wellFounded_lt
@@ -1214,26 +1255,33 @@ variable {α β γ : (Cardinal.aleph.{u} 1).ord.ToType}
 /-- `walkStep C hC α β h` belongs to `C β`. -/
 theorem walkStep_mem (h : α < β) : walkStep C hC α β h ∈ C β :=
   (WellFounded.min_mem wellFounded_lt {γ | γ ∈ C β ∧ α ≤ γ} _).1
+
 /-- `α ≤ walkStep C hC α β h`. -/
 theorem le_walkStep (h : α < β) : α ≤ walkStep C hC α β h :=
   (WellFounded.min_mem wellFounded_lt {γ | γ ∈ C β ∧ α ≤ γ} _).2
+
 /-- `walkStep C hC α β h < β`. -/
 theorem walkStep_lt (h : α < β) : walkStep C hC α β h < β := hC.1 β (walkStep_mem C hC h)
+
 /-- Minimality of `walkStep`: every `γ ∈ C β` with `α ≤ γ` satisfies `walkStep C hC α β h ≤ γ`. -/
 theorem walkStep_le_of_mem (h : α < β) (hγC : γ ∈ C β) (hαγ : α ≤ γ) :
     walkStep C hC α β h ≤ γ :=
   not_lt.mp (WellFounded.not_lt_min wellFounded_lt {δ | δ ∈ C β ∧ α ≤ δ} ⟨hγC, hαγ⟩)
+
 /-- Recursive unfolding of `walkTrace` when `α < β`. -/
 theorem walkTrace_of_lt (h : α < β) :
     walkTrace C hC α β = β :: walkTrace C hC α (walkStep C hC α β h) := by
   dsimp only [walkTrace]; rw [WellFounded.fix_eq, dite_eq_left h]
+
 /-- Base unfolding of `walkTrace` when `¬ α < β`. -/
 theorem walkTrace_of_not_lt (h : ¬ α < β) : walkTrace C hC α β = [β] := by
   dsimp only [walkTrace]; rw [WellFounded.fix_eq, dite_eq_right h]
+
 /-- Recursive unfolding of `walkRho2` when `α < β`. -/
 theorem walkRho2_of_lt (h : α < β) :
     walkRho2 C hC α β = 1 + walkRho2 C hC α (walkStep C hC α β h) := by
   dsimp only [walkRho2]; rw [WellFounded.fix_eq, dite_eq_left h]
+
 /-- Base unfolding of `walkRho2` when `¬ α < β`. -/
 theorem walkRho2_of_not_lt (h : ¬ α < β) : walkRho2 C hC α β = 0 := by
   dsimp only [walkRho2]; rw [WellFounded.fix_eq, dite_eq_right h]
@@ -1241,9 +1289,11 @@ end Implicit
 /-- On the diagonal, `walkTrace C hC α α = [α]`. -/
 @[simp] theorem walkTrace_self (α : (Cardinal.aleph.{u} 1).ord.ToType) :
     walkTrace C hC α α = [α] := walkTrace_of_not_lt C hC (lt_irrefl α)
+
 /-- On the diagonal, `walkRho2 C hC α α = 0`. -/
 @[simp] theorem walkRho2_self (α : (Cardinal.aleph.{u} 1).ord.ToType) :
     walkRho2 C hC α α = 0 := walkRho2_of_not_lt C hC (lt_irrefl α)
+
 /-- The length of `walkTrace C hC α β` equals `walkRho2 C hC α β + 1`. -/
 theorem walkTrace_length_eq_walkRho2_succ (α β : (Cardinal.aleph.{u} 1).ord.ToType) :
     (walkTrace C hC α β).length = walkRho2 C hC α β + 1 := by
@@ -1253,10 +1303,12 @@ theorem walkTrace_length_eq_walkRho2_succ (α β : (Cardinal.aleph.{u} 1).ord.To
     · rw [walkTrace_of_lt C hC h, walkRho2_of_lt C hC h, List.length_cons,
         ih _ (walkStep_lt C hC h)]; omega
     · rw [walkTrace_of_not_lt C hC h, walkRho2_of_not_lt C hC h]; rfl
+
 /-- The walk trace is always nonempty. -/
 theorem walkTrace_ne_nil (α β : (Cardinal.aleph.{u} 1).ord.ToType) :
     walkTrace C hC α β ≠ [] := fun h ↦ by
   have hlen := walkTrace_length_eq_walkRho2_succ C hC α β; rw [h] at hlen; simp at hlen
+
 /-- The first element (head) of `walkTrace C hC α β` is `β`. -/
 theorem walkTrace_head (α β : (Cardinal.aleph.{u} 1).ord.ToType) :
     (walkTrace C hC α β).head (walkTrace_ne_nil C hC α β) = β :=
@@ -1268,6 +1320,7 @@ variable {α β γ : (Cardinal.aleph.{u} 1).ord.ToType}
 theorem walkRho2_eq_zero_iff (h : α ≤ β) : walkRho2 C hC α β = 0 ↔ α = β :=
   ⟨fun h0 ↦ (eq_or_lt_of_le h).elim id fun hlt ↦ by rw [walkRho2_of_lt C hC hlt] at h0; omega,
     fun heq ↦ heq ▸ walkRho2_self C hC α⟩
+
 /-- For `α ≤ β`, the last element of `walkTrace C hC α β` is `α`. -/
 theorem walkTrace_getLast (h : α ≤ β) :
     (walkTrace C hC α β).getLast (walkTrace_ne_nil C hC α β) = α := by
@@ -1280,6 +1333,7 @@ theorem walkTrace_getLast (h : α ≤ β) :
           (walkTrace C hC α (walkStep C hC α β hlt)).getLast hne by
         simp [walkTrace_of_lt C hC hlt, List.getLast_cons hne]]
       exact ih _ (walkStep_lt C hC hlt) (le_walkStep C hC hlt)
+
 /-- For `α ≤ β`, every element of `walkTrace C hC α β` lies in `[α, β]`. -/
 theorem walkTrace_mem_Icc (h : α ≤ β) (hγ : γ ∈ walkTrace C hC α β) : γ ∈ Set.Icc α β := by
   induction β using WellFoundedLT.induction with
@@ -1291,6 +1345,7 @@ theorem walkTrace_mem_Icc (h : α ≤ β) (hγ : γ ∈ walkTrace C hC α β) : 
       · have hi := ih _ (walkStep_lt C hC hlt) (le_walkStep C hC hlt) hγ'
         exact ⟨hi.1, hi.2.trans (walkStep_lt C hC hlt).le⟩
     · rw [walkTrace_of_not_lt C hC hlt, List.mem_singleton] at hγ; subst hγ; exact ⟨h, le_rfl⟩
+
 /-- **Sub-walk decomposition**: if `α ≤ β` and `γ ∈ walkTrace C hC α β`, then
 `walkRho2 C hC α β = walkRho2 C hC γ β + walkRho2 C hC α γ`. -/
 theorem walkRho2_add_of_mem_walkTrace (h : α ≤ β) (hγ : γ ∈ walkTrace C hC α β) :
@@ -1322,6 +1377,7 @@ theorem walkTrace_pairwise_gt (α β : (Cardinal.aleph.{u} 1).ord.ToType) :
       exact ⟨fun _ hγ ↦ (walkTrace_mem_Icc C hC (le_walkStep C hC hlt) hγ).2.trans_lt
         (walkStep_lt C hC hlt), ih _ (walkStep_lt C hC hlt)⟩
     · rw [walkTrace_of_not_lt C hC hlt]; exact List.pairwise_singleton _ _
+
 private lemma mem_walkTrace_of_upper_bound {β Δ α : Omega1.{u}} (hΔα : Δ < α) (hαβ : α ≤ β) :
     ∀ γ : Omega1.{u}, β ≤ γ →
       (∀ ξ ∈ walkTrace C hC β γ, β < ξ → ∀ δ ∈ C ξ ∩ Set.Iio β, δ ≤ Δ) →
@@ -1343,6 +1399,7 @@ private lemma mem_walkTrace_of_upper_bound {β Δ α : Omega1.{u}} (hΔα : Δ <
       exact List.mem_cons_of_mem γ (ih _ (walkStep_lt C hC hlt) (le_walkStep C hC hlt)
         fun ξ hξ hβξ δ hδ ↦ hbd ξ
           (by rw [walkTrace_of_lt C hC hlt]; exact List.mem_cons_of_mem γ hξ) hβξ δ hδ)
+
 /-- **Todorčević Coherence Theorem**: for any ladder system `C` and any `0 < β < γ` in `ω₁`,
 there exists `Δ < β` such that for all `α` with `Δ < α ≤ β`,
 `walkRho2 C hC α γ = walkRho2 C hC β γ + walkRho2 C hC α β`. -/
@@ -1369,11 +1426,13 @@ theorem exists_threshold_walkRho2_add
   exact ⟨Δ, hΔβ, fun α hΔα hαβ ↦ walkRho2_add_of_mem_walkTrace C hC (hαβ.trans hβγ.le)
     (mem_walkTrace_of_upper_bound C hC hΔα hαβ γ hβγ.le fun ξ hξ hβξ δ hδ ↦
       hΔbd δ (Set.mem_iUnion₂.mpr ⟨ξ, List.mem_filter.mpr ⟨hξ, decide_eq_true hβξ⟩, hδ⟩))⟩
+
 private lemma exists_gt_of_uncountable_omega1 {A : Set Omega1.{u}} (hA : ¬ A.Countable)
     (ξ : Omega1.{u}) : ∃ α ∈ A, ξ < α := by
   by_contra hall; push Not at hall; have _ : NoMaxOrder Omega1.{u} := noMaxOrder_omega1
   exact hA ((Set.countable_coe_iff.mp (countable_Iio_omega1 (Order.succ ξ))).mono
     fun α hα ↦ (hall α hα).trans_lt (Order.lt_succ ξ))
+
 private lemma exists_strict_upper_bound_countable {S : Set Omega1.{u}} (hS : S.Countable) :
     ∃ ξ : Omega1.{u}, ∀ x ∈ S, x < ξ := by
   have _ : Countable S := hS.to_subtype
@@ -1387,6 +1446,7 @@ private lemma exists_strict_upper_bound_countable {S : Set Omega1.{u}} (hS : S.C
   refine ⟨Ordinal.enum LT.lt ⟨_, hsucc_lt⟩, fun x hx ↦ ?_⟩
   rw [← Ordinal.typein_lt_typein LT.lt, Ordinal.typein_enum]
   exact (le_ciSup Ordinal.bddAbove_of_small (⟨x, hx⟩ : S)).trans_lt (Order.lt_succ _)
+
 private lemma uncountable_limitPoints_omega1 {S : Set Omega1.{u}} (hS : ¬ S.Countable) :
     ¬ ({δ : Omega1.{u} | ∀ η < δ, ∃ x ∈ S, η < x ∧ x < δ}).Countable := fun hL_ct ↦ by
   classical
@@ -1407,6 +1467,7 @@ private lemma uncountable_limitPoints_omega1 {S : Set Omega1.{u}} (hS : ¬ S.Cou
   exact ⟨a (k + 1), (Classical.choose_spec (exists_gt_of_uncountable_omega1 hS (a k))).1,
     hk.trans_lt (Classical.choose_spec (exists_gt_of_uncountable_omega1 hS (a k))).2,
     hδ_gt (k + 1)⟩
+
 /-- **Todorčević Unbounded `ρ₂` Oscillation Theorem**: for every ladder system `C`, every
 uncountable `A ⊆ ω₁`, and every `n : ℕ`, there exist `α, β ∈ A` with `α < β` and
 `n ≤ walkRho2 C hC α β`. -/

@@ -45,18 +45,23 @@ private abbrev E2 := EuclideanSpace ℝ (Fin 2)
 
 private lemma fin2_ext {u v : E2} (h0 : u 0 = v 0) (h1 : u 1 = v 1) : u = v := by
   ext i; fin_cases i; exacts [h0, h1]
+
 private lemma fin2_inner_eq (u v : E2) : ⟪u, v⟫ = u 0 * v 0 + u 1 * v 1 := by
   simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, mul_comm]
+
 private lemma fin2_decomp (u : E2) :
     u = u 0 • EuclideanSpace.single 0 (1 : ℝ) + u 1 • EuclideanSpace.single 1 (1 : ℝ) :=
   fin2_ext (by simp) (by simp)
+
 private lemma planarCross_rot90_right (u v : E2) : planarCross u (rot90 v) = ⟪u, v⟫ := by
   rw [planarCross_antisymm, planarCross_eq_inner_rot90, rot90_rot90, inner_neg_left, neg_neg,
     real_inner_comm]
+
 private lemma gauge_closedBall_fin2 (v : E2) : gauge (closedBall (0 : E2) 1) v = ‖v‖ := by
   by_cases hv : v = 0
   · subst hv; simp
   · rw [gauge_eq_busemannSigmaLine_mul_norm _ hv, busemannSigmaLine_closedBall_fin_two hv, one_mul]
+
 private lemma gauge_image_cle {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (Φ : E ≃L[ℝ] F) (B : Set E) (x : E) :
     gauge (Φ '' B) (Φ x) = gauge B x := by
@@ -65,6 +70,7 @@ private lemma gauge_image_cle {E F : Type*} [NormedAddCommGroup E] [NormedSpace 
     exact ⟨fun ⟨hr, _, ⟨y, hy, rfl⟩, hxy⟩ ↦ ⟨hr, y, hy, Φ.injective (by simpa using hxy)⟩,
       fun ⟨hr, y, hy, hxy⟩ ↦ ⟨hr, Φ y, ⟨y, hy, rfl⟩, by rw [← map_smul, hxy]⟩⟩
   simp only [gauge, heq]
+
 private lemma planarCross_map_cle (Φ : E2 ≃L[ℝ] E2) (u v : E2) :
     planarCross (Φ u) (Φ v) = LinearMap.det Φ.toLinearMap * planarCross u v := by
   let b := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
@@ -80,6 +86,7 @@ private lemma planarCross_map_cle (Φ : E2 ≃L[ℝ] E2) (u v : E2) :
   simp only [map_add, map_smul, planarCross_add_left, planarCross_add_right, planarCross_smul_left,
     planarCross_smul_right, planarCross_self, planarCross_antisymm (Φ (EuclideanSpace.single 1 1)),
     planarCross_def u v]; ring
+
 private lemma eq_smul_of_planarCross_eq_zero {u v : E2} (hv : v ≠ 0) (hc0 : planarCross u v = 0) :
     ∃ c : ℝ, u = c • v := by
   rw [planarCross_def] at hc0
@@ -90,6 +97,7 @@ private lemma eq_smul_of_planarCross_eq_zero {u v : E2} (hv : v ≠ 0) (hc0 : pl
     simp only [hv0, mul_zero, sub_zero] at hc0
     exact ⟨u 1 / v 1, fin2_ext (by simp [(mul_eq_zero.mp hc0).resolve_right hv1, hv0])
       (by simp [div_mul_cancel₀ _ hv1])⟩
+
 private lemma hasDerivAt_planarCross {f g : ℝ → E2} {f' g' : E2} {t : ℝ}
     (hf : HasDerivAt f f' t) (hg : HasDerivAt g g' t) :
     HasDerivAt (fun s ↦ planarCross (f s) (g s))
@@ -110,20 +118,28 @@ variable (B : Set (EuclideanSpace ℝ (Fin 2))) (γ : ℝ → EuclideanSpace ℝ
 (\gamma'(t) \times_2 \gamma''(t)) / \gamma_B(\gamma'(t))^3$ of a planar curve $\gamma$ at $t$. -/
 noncomputable def busemannSignedCurvature : ℝ :=
   busemannSigmaTop B * planarCross (deriv γ t) (deriv (deriv γ) t) / (gauge B (deriv γ t)) ^ 3
+
 theorem busemannSignedCurvature_def : busemannSignedCurvature B γ t =
     busemannSigmaTop B * planarCross (deriv γ t) (deriv (deriv γ) t) /
       (gauge B (deriv γ t)) ^ 3 := rfl
+
 /-- Unsigned Busemann curvature $\chi_B(\gamma, t) = |\chi^{\pm}_B(\gamma, t)|$. -/
 noncomputable def busemannCurvature : ℝ := |busemannSignedCurvature B γ t|
+
 theorem busemannCurvature_def : busemannCurvature B γ t = |busemannSignedCurvature B γ t| := rfl
+
 theorem busemannCurvature_nonneg : 0 ≤ busemannCurvature B γ t := abs_nonneg _
+
 /-- Busemann curvature radius $r_B(\gamma, t) = \chi_B(\gamma, t)^{-1}$
 (evaluating to $0$ when $\chi_B(\gamma, t) = 0$). -/
 noncomputable def busemannCurvatureRadius : ℝ := (busemannCurvature B γ t)⁻¹
+
 theorem busemannCurvatureRadius_def :
     busemannCurvatureRadius B γ t = (busemannCurvature B γ t)⁻¹ := rfl
+
 theorem busemannCurvatureRadius_nonneg : 0 ≤ busemannCurvatureRadius B γ t :=
   inv_nonneg.mpr (busemannCurvature_nonneg B γ t)
+
 /-- Product identity `r_B(γ, t) * χ_B(γ, t) = 1` when `busemannCurvature B γ t ≠ 0`. -/
 theorem busemannCurvatureRadius_mul_busemannCurvature {B γ t} (hκ : busemannCurvature B γ t ≠ 0) :
     busemannCurvatureRadius B γ t * busemannCurvature B γ t = 1 := inv_mul_cancel₀ hκ
@@ -137,6 +153,7 @@ theorem busemannSignedCurvature_eq_sigma_ratio_mul_euclidean {B γ t}
   rw [busemannSignedCurvature_def, planarSignedCurvature_def,
     gauge_eq_busemannSigmaLine_mul_norm B hreg, mul_pow]
   field_simp [(busemannSigmaLine_pos hB hreg).ne', norm_ne_zero_iff.mpr hreg]
+
 /-- **Unsigned Euclidean Curvature Comparison**:
 $\chi_B(\gamma, t) = (\sigma_B(\top) / \sigma_B(\gamma'(t))^3) \, \chi_E(\gamma, t)$. -/
 theorem busemannCurvature_eq_sigma_ratio_mul_euclidean {B γ t}
@@ -146,6 +163,7 @@ theorem busemannCurvature_eq_sigma_ratio_mul_euclidean {B γ t}
   rw [busemannCurvature_def, busemannSignedCurvature_eq_sigma_ratio_mul_euclidean hB hreg,
     planarCurvature_def, abs_mul,
     abs_of_pos (div_pos (busemannSigmaTop_pos hB) (pow_pos (busemannSigmaLine_pos hB hreg) 3))]
+
 /-- **Linear-Subspace Curvature Comparison**:
 $\chi_B(\gamma, t) = (\sigma_B(\top) / \sigma_B(\mathbb{R} \gamma'(t))^3) \, \chi_E(\gamma, t)$. -/
 theorem busemannCurvature_eq_sigmaSubmodule_ratio_mul_euclidean {B γ t}
@@ -156,6 +174,7 @@ theorem busemannCurvature_eq_sigmaSubmodule_ratio_mul_euclidean {B γ t}
         planarCurvature γ t := by
   rw [busemannSigmaSubmodule_top, busemannSigmaSubmodule_span_singleton hB hreg]
   exact busemannCurvature_eq_sigma_ratio_mul_euclidean hB hreg
+
 /-- **Affine-Subspace Curvature Comparison**: in terms of $\top$ and the affine tangent line
 $t_P = \mathrm{aff}\{\gamma(t), \gamma(t) + \gamma'(t)\}$. -/
 theorem busemannCurvature_eq_sigmaAffine_ratio_mul_euclidean {B γ t}
@@ -192,6 +211,7 @@ theorem busemannSignedCurvature_image_continuousLinearEquiv
   rw [busemannSignedCurvature_def, busemannSignedCurvature_def, hd1, hd2,
     busemannSigmaTop_image_continuousLinearEquiv, planarCross_map_cle,
     gauge_image_cle, abs_of_pos hdet]; field_simp [hdet.ne']
+
 /-- **Full `GL(2)` invariance of unsigned Busemann curvature**. -/
 theorem busemannCurvature_image_continuousLinearEquiv
     (Φ : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] EuclideanSpace ℝ (Fin 2))
@@ -206,14 +226,17 @@ theorem busemannCurvature_image_continuousLinearEquiv
     busemannSignedCurvature_def, hd1, hd2, busemannSigmaTop_image_continuousLinearEquiv,
     planarCross_map_cle, gauge_image_cle, abs_div, abs_div, abs_mul, abs_mul, abs_mul,
     abs_mul, abs_inv, abs_abs]; field_simp [abs_ne_zero.mpr hdet_ne]
+
 /-- **Translation invariance** of signed Busemann curvature. -/
 theorem busemannSignedCurvature_const_add (c : EuclideanSpace ℝ (Fin 2)) :
     busemannSignedCurvature B (fun s ↦ c + γ s) t = busemannSignedCurvature B γ t := by
   rw [busemannSignedCurvature_def, busemannSignedCurvature_def, deriv_const_add']
+
 /-- **Translation invariance** of unsigned Busemann curvature. -/
 theorem busemannCurvature_const_add (c : EuclideanSpace ℝ (Fin 2)) :
     busemannCurvature B (fun s ↦ c + γ s) t = busemannCurvature B γ t := by
   rw [busemannCurvature_def, busemannCurvature_def, busemannSignedCurvature_const_add]
+
 /-- **Positive $C^2$ reparametrization invariance** of signed Busemann curvature. -/
 theorem busemannSignedCurvature_comp_of_pos {B γ} (hB : IsCenteredSymmetricConvexBody B)
     {φ : ℝ → ℝ} {s : ℝ} (hφ : ContDiffAt ℝ 2 φ s) (hφ' : 0 < deriv φ s)
@@ -228,6 +251,7 @@ theorem busemannSignedCurvature_comp_of_pos {B γ} (hB : IsCenteredSymmetricConv
     rw [busemannSignedCurvature_eq_sigma_ratio_mul_euclidean hB hreg',
       busemannSignedCurvature_eq_sigma_ratio_mul_euclidean hB hreg, hd1,
       busemannSigmaLine_smul hB hφ'.ne', planarSignedCurvature_comp_of_pos hφ_has hφ' hφ hγ]
+
 /-- **Positive $C^2$ reparametrization invariance** of unsigned Busemann curvature. -/
 theorem busemannCurvature_comp_of_pos {B γ} (hB : IsCenteredSymmetricConvexBody B)
     {φ : ℝ → ℝ} {s : ℝ} (hφ : ContDiffAt ℝ 2 φ s) (hφ' : 0 < deriv φ s)
@@ -235,12 +259,14 @@ theorem busemannCurvature_comp_of_pos {B γ} (hB : IsCenteredSymmetricConvexBody
     busemannCurvature B (γ ∘ φ) s = busemannCurvature B γ (φ s) := by
   rw [busemannCurvature_def, busemannCurvature_def,
     busemannSignedCurvature_comp_of_pos hB hφ hφ' hγ]
+
 /-- **Euclidean unit-disk specialization** for signed Busemann curvature. -/
 @[simp, grind =] theorem busemannSignedCurvature_closedBall_zero_one :
     busemannSignedCurvature (closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1) γ t =
       planarSignedCurvature γ t := by
   rw [busemannSignedCurvature_def, planarSignedCurvature_def,
     busemannSigmaTop_closedBall_zero_one, one_mul, gauge_closedBall_fin2]
+
 /-- **Euclidean unit-disk specialization** for unsigned Busemann curvature. -/
 @[simp, grind =] theorem busemannCurvature_closedBall_zero_one :
     busemannCurvature (closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1) γ t = planarCurvature γ t := by
@@ -259,22 +285,27 @@ noncomputable def busemannThreePointRatio (B : Set (EuclideanSpace ℝ (Fin 2)))
     (p₀ p₁ p₂ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   4 * busemannSimplexArea B p₀ p₁ p₂ /
     (gauge B (p₁ - p₀) * gauge B (p₂ - p₁) * gauge B (p₂ - p₀))
+
 theorem busemannThreePointRatio_def (B : Set (EuclideanSpace ℝ (Fin 2)))
     (p₀ p₁ p₂ : EuclideanSpace ℝ (Fin 2)) : busemannThreePointRatio B p₀ p₁ p₂ =
     4 * busemannSimplexArea B p₀ p₁ p₂ /
       (gauge B (p₁ - p₀) * gauge B (p₂ - p₁) * gauge B (p₂ - p₀)) := rfl
+
 /-- Planar Busemann secant-sine curvature quotient
 $2 \, \mathrm{sm}_B(p_1 - p_0, p_2 - p_1) / \gamma_B(p_2 - p_0)$. -/
 noncomputable def busemannSecantSineRatio (B : Set (EuclideanSpace ℝ (Fin 2)))
     (p₀ p₁ p₂ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   2 * busemannSineVec B (p₁ - p₀) (p₂ - p₁) / gauge B (p₂ - p₀)
+
 theorem busemannSecantSineRatio_def (B : Set (EuclideanSpace ℝ (Fin 2)))
     (p₀ p₁ p₂ : EuclideanSpace ℝ (Fin 2)) : busemannSecantSineRatio B p₀ p₁ p₂ =
     2 * busemannSineVec B (p₁ - p₀) (p₂ - p₁) / gauge B (p₂ - p₀) := rfl
+
 private lemma planarCross_sub_eq (p₀ p₁ p₂ : E2) :
     planarCross (p₁ - p₀) (p₂ - p₀) = planarCross (p₁ - p₀) (p₂ - p₁) := by
   rw [show p₂ - p₀ = (p₂ - p₁) + (p₁ - p₀) by abel,
     planarCross_add_right, planarCross_self, add_zero]
+
 /-- Exact algebraic equivalence between the three-point simplex ratio and the secant-sine ratio. -/
 theorem busemannThreePointRatio_eq_busemannSecantSineRatio (B : Set (EuclideanSpace ℝ (Fin 2)))
     (p₀ p₁ p₂ : EuclideanSpace ℝ (Fin 2)) :
@@ -282,15 +313,20 @@ theorem busemannThreePointRatio_eq_busemannSecantSineRatio (B : Set (EuclideanSp
   rw [busemannThreePointRatio_def, busemannSecantSineRatio_def, busemannSimplexArea_def,
     busemannSineVec_def, busemannParallelogramArea_def, busemannParallelogramArea_def,
     planarCross_sub_eq, mul_div_assoc', div_div]; ring
+
 /-- Factorial normalization constant $r! \prod_{i = 1}^r i!$ in Busemann's invariant $D_r$. -/
 def busemannHigherCurvatureCoeff (r : ℕ) : ℕ :=
   r.factorial * ∏ i ∈ Finset.Icc 1 r, i.factorial
+
 theorem busemannHigherCurvatureCoeff_def (r : ℕ) :
     busemannHigherCurvatureCoeff r = r.factorial * ∏ i ∈ Finset.Icc 1 r, i.factorial := rfl
+
 @[simp, grind =] theorem busemannHigherCurvatureCoeff_zero :
     busemannHigherCurvatureCoeff 0 = 1 := rfl
+
 @[simp, grind =] theorem busemannHigherCurvatureCoeff_one :
     busemannHigherCurvatureCoeff 1 = 1 := rfl
+
 @[simp, grind =] theorem busemannHigherCurvatureCoeff_two :
     busemannHigherCurvatureCoeff 2 = 4 := rfl
 
@@ -305,22 +341,27 @@ noncomputable def busemannSimplexChordProduct {r : ℕ}
     (p : Fin (r + 1) → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∏ ij ∈ (Finset.univ : Finset (Fin (r + 1) × Fin (r + 1))).filter (fun ij ↦ ij.1 < ij.2),
     gauge B (p ij.2 - p ij.1)
+
 theorem busemannSimplexChordProduct_def {r : ℕ} (p : Fin (r + 1) → EuclideanSpace ℝ (Fin d)) :
     busemannSimplexChordProduct B p =
       ∏ ij ∈ (Finset.univ : Finset (Fin (r + 1) × Fin (r + 1))).filter
         (fun ij ↦ ij.1 < ij.2), gauge B (p ij.2 - p ij.1) := rfl
+
 @[simp, grind =] theorem busemannSimplexChordProduct_zero
     (p : Fin 1 → EuclideanSpace ℝ (Fin d)) : busemannSimplexChordProduct B p = 1 := by
   rw [busemannSimplexChordProduct_def]; convert Finset.prod_empty
   ext ⟨i, j⟩; simp [Fin.eq_zero i, Fin.eq_zero j]
+
 /-- Pre-limit Busemann simplex-chord ratio $D_r(p) = c_r T_r(p) / \prod_{i < j} \gamma_B(p_j - p_i)$
 parametrized by a simplex volume functional $T$ on $(r + 1)$-tuples in $\mathbb{R}^d$. -/
 noncomputable def busemannSimplexChordRatio {r : ℕ}
     (p : Fin (r + 1) → EuclideanSpace ℝ (Fin d)) : ℝ :=
   (busemannHigherCurvatureCoeff r : ℝ) * T r p / busemannSimplexChordProduct B p
+
 theorem busemannSimplexChordRatio_def {r : ℕ} (p : Fin (r + 1) → EuclideanSpace ℝ (Fin d)) :
     busemannSimplexChordRatio B T p =
       (busemannHigherCurvatureCoeff r : ℝ) * T r p / busemannSimplexChordProduct B p := rfl
+
 /-- Pre-limit Busemann $(r - 1)$-th simplex curvature ratio ($r = m + 2 \ge 2$). -/
 noncomputable def busemannHigherSimplexCurvatureRatio {m : ℕ}
     (p : Fin (m + 3) → EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -329,6 +370,7 @@ noncomputable def busemannHigherSimplexCurvatureRatio {m : ℕ}
     (T (m + 2) p * T m (fun i : Fin (m + 1) ↦ p i.castSucc.succ) /
       (T (m + 1) (fun i : Fin (m + 2) ↦ p i.castSucc) *
         T (m + 1) (fun i : Fin (m + 2) ↦ p i.succ)))
+
 theorem busemannHigherSimplexCurvatureRatio_def {m : ℕ}
     (p : Fin (m + 3) → EuclideanSpace ℝ (Fin d)) : busemannHigherSimplexCurvatureRatio B T p =
     (((m + 2 : ℕ) : ℝ) ^ 2 / (((m + 2 : ℕ) : ℝ) - 1)) *
@@ -336,11 +378,13 @@ theorem busemannHigherSimplexCurvatureRatio_def {m : ℕ}
       (T (m + 2) p * T m (fun i : Fin (m + 1) ↦ p i.castSucc.succ) /
         (T (m + 1) (fun i : Fin (m + 2) ↦ p i.castSucc) *
           T (m + 1) (fun i : Fin (m + 2) ↦ p i.succ))) := rfl
+
 private lemma busemannSimplexChordProduct_ne_zero {r : ℕ} {B : Set (EuclideanSpace ℝ (Fin d))}
     (hB : IsCenteredSymmetricConvexBody B) {p : Fin (r + 1) → EuclideanSpace ℝ (Fin d)}
     (hp : Pairwise fun i j ↦ p i ≠ p j) : busemannSimplexChordProduct B p ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun ⟨_, _⟩ hab ↦
     (hB.pos_gauge_of_ne_zero (sub_ne_zero.mpr (hp (Finset.mem_filter.mp hab).2.ne'))).ne'
+
 private lemma busemannSimplexChordProduct_comp {k n : ℕ}
     (p : Fin (n + 1) → EuclideanSpace ℝ (Fin d)) {e : Fin (k + 1) → Fin (n + 1)}
     (he : StrictMono e) (S : Finset (Fin (n + 1) × Fin (n + 1)))
@@ -532,11 +576,13 @@ private lemma isPosHomogeneousOn_halfSq_gauge {B : Set E2} (hB : IsCenteredSymme
     LorentzFinsler.IsPosHomogeneousOn 2 Set.univ (halfSq (gauge B)) := fun x _ t ht ↦ by
   rw [halfSq_apply, halfSq_apply, hB.gauge_smul, abs_of_pos ht, Real.rpow_two, smul_eq_mul,
     mul_pow]; ring
+
 private lemma fderiv_halfSq_gauge_self {B : Set E2} (hB : IsCenteredSymmetricConvexBody B)
     {x : E2} (hdiff : DifferentiableAt ℝ (halfSq (gauge B)) x) :
     fderiv ℝ (halfSq (gauge B)) x x = gauge B x ^ 2 := by
   rw [(isPosHomogeneousOn_halfSq_gauge hB).fderiv_apply_self_real (Set.mem_univ x) hdiff,
     two_mul_halfSq]
+
 private lemma fundamentalTensor_gauge_self_left {B : Set E2} (hB : IsCenteredSymmetricConvexBody B)
     {q : E2} (hG : ContDiffAt ℝ 2 (halfSq (gauge B)) q) (v : E2) :
     fundamentalTensor (gauge B) q q v = fderiv ℝ (halfSq (gauge B)) q v := by
@@ -559,16 +605,19 @@ private lemma fundamentalTensor_gauge_self_left {B : Set E2} (hB : IsCenteredSym
           simpa [Real.rpow_two, smul_eq_mul] using hhom (Set.mem_univ y) ht,
           inv_mul_cancel_left₀ (pow_ne_zero 2 ht.ne')])).contDiffWithinAt)
     (hhom.mono (subset_univ _)) ⟨1, one_pos, by simpa using mem_interior_iff_mem_nhds.mpr hU⟩ v
+
 private lemma fundamentalTensor_gauge_self_self {B : Set E2} (hB : IsCenteredSymmetricConvexBody B)
     {q : E2} (hq : q ∈ frontier B) (hG : ContDiffAt ℝ 2 (halfSq (gauge B)) q) :
     fundamentalTensor (gauge B) q q q = 1 := by
   rw [fundamentalTensor_gauge_self_left hB hG,
     fderiv_halfSq_gauge_self hB (hG.differentiableAt (by norm_num)),
     hB.mem_frontier_iff_gauge_eq_one.mp hq, one_pow]
+
 private lemma inner_gradient_halfSq_left (B : Set E2) (x v : E2) :
     ⟪gradient (halfSq (gauge B)) x, v⟫ = fderiv ℝ (halfSq (gauge B)) x v := by
   have h := DFunLike.congr_fun (toDual_gradient (𝕜 := ℝ) (f := halfSq (gauge B)) (x := x)) v
   rwa [InnerProductSpace.toDual_apply_apply] at h
+
 private lemma inner_gradient_halfSq_deriv_frontier_eq_zero {B : Set E2}
     (hB : IsCenteredSymmetricConvexBody B) {c : ℝ → E2} {s₀ : ℝ}
     (hc_front : ∀ᶠ s in 𝓝 s₀, c s ∈ frontier B) (hc_diff : DifferentiableAt ℝ c s₀)
@@ -586,27 +635,37 @@ variable (B : Set (EuclideanSpace ℝ (Fin 2))) (q : EuclideanSpace ℝ (Fin 2))
 $q$, where $g_{B, q}$ is `FinslerGeometry.fundamentalTensor (gauge B) q`. -/
 def finslerOsculatingEllipsoid : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x : EuclideanSpace ℝ (Fin 2) | fundamentalTensor (gauge B) q x x ≤ 1}
+
 theorem finslerOsculatingEllipsoid_def : finslerOsculatingEllipsoid B q =
     {x : EuclideanSpace ℝ (Fin 2) | fundamentalTensor (gauge B) q x x ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_finslerOsculatingEllipsoid_iff (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ finslerOsculatingEllipsoid B q ↔ fundamentalTensor (gauge B) q x x ≤ 1 := Iff.rfl
+
 /-- Determinant $\det(g_{B, q})$ of the osculating fundamental tensor in the standard basis. -/
 noncomputable def finslerOsculatingDet : ℝ := (fundamentalMatrix (gauge B) q).det
+
 theorem finslerOsculatingDet_def :
     finslerOsculatingDet B q = (fundamentalMatrix (gauge B) q).det := rfl
+
 /-- The **Legendre–isoperimetrix dual boundary map**
 $\bar{p}_B(q) = \sigma_B(\top)^{-1} J(\nabla (\frac{1}{2} \gamma_B^2)(q))$. -/
 noncomputable def isoperimetrixDualPoint : EuclideanSpace ℝ (Fin 2) :=
   (busemannSigmaTop B)⁻¹ • rot90 (gradient (halfSq (gauge B)) q)
+
 theorem isoperimetrixDualPoint_def : isoperimetrixDualPoint B q =
     (busemannSigmaTop B)⁻¹ • rot90 (gradient (halfSq (gauge B)) q) := rfl
+
 /-- The dual boundary curve `s ↦ isoperimetrixDualPoint B (c s)` on $\partial T_B$. -/
 noncomputable def isoperimetrixDualCurve (c : ℝ → EuclideanSpace ℝ (Fin 2)) (s : ℝ) :
     EuclideanSpace ℝ (Fin 2) := isoperimetrixDualPoint B (c s)
+
 theorem isoperimetrixDualCurve_def (c : ℝ → EuclideanSpace ℝ (Fin 2)) :
     isoperimetrixDualCurve B c = fun s ↦ isoperimetrixDualPoint B (c s) := rfl
+
 @[simp, grind =] theorem isoperimetrixDualCurve_apply (c : ℝ → EuclideanSpace ℝ (Fin 2))
     (s : ℝ) : isoperimetrixDualCurve B c s = isoperimetrixDualPoint B (c s) := rfl
+
 /-- **Finsler Curvature** $\chi^f_B(\gamma, t)$ of a planar curve $\gamma$ at $t$: Euclidean
 curvature of $\gamma$ with respect to the osculating inner product
 `FinslerGeometry.fundamentalTensor (gauge B) q'` at $q' = \gamma_B(\gamma'(t))^{-1} \gamma'(t)$. -/
@@ -614,11 +673,13 @@ noncomputable def finslerCurvature (γ : ℝ → EuclideanSpace ℝ (Fin 2)) (t 
   let g := fundamentalTensor (gauge B) ((gauge B (deriv γ t))⁻¹ • deriv γ t)
   Real.sqrt (g (deriv γ t) (deriv γ t) * g (deriv (deriv γ) t) (deriv (deriv γ) t) -
       g (deriv γ t) (deriv (deriv γ) t) ^ 2) / Real.sqrt (g (deriv γ t) (deriv γ t)) ^ 3
+
 theorem finslerCurvature_def (γ : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     finslerCurvature B γ t =
       let g := fundamentalTensor (gauge B) ((gauge B (deriv γ t))⁻¹ • deriv γ t)
       Real.sqrt (g (deriv γ t) (deriv γ t) * g (deriv (deriv γ) t) (deriv (deriv γ) t) -
           g (deriv γ t) (deriv (deriv γ) t) ^ 2) / Real.sqrt (g (deriv γ t) (deriv γ t)) ^ 3 := rfl
+
 theorem finslerCurvature_nonneg (γ : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     0 ≤ finslerCurvature B γ t :=
   div_nonneg (Real.sqrt_nonneg _) (pow_nonneg (Real.sqrt_nonneg _) 3)
@@ -686,6 +747,7 @@ theorem isCenteredSymmetricConvexBody_finslerOsculatingEllipsoid
   obtain ⟨Ψ, _, hE⟩ := finslerOsculatingEllipsoid_eq_image hB hq hG
     ((fundamentalMatrix_posDef_iff hG).mpr hpos).det_pos
   rw [hE]; exact (isCenteredSymmetricConvexBody_closedBall one_pos).image_continuousLinearEquiv _
+
 /-- Squared Minkowski gauge of `finslerOsculatingEllipsoid B q` recovers
 `FinslerGeometry.fundamentalTensor (gauge B) q v v`. -/
 theorem gauge_finslerOsculatingEllipsoid_sq (hB : IsCenteredSymmetricConvexBody B)
@@ -698,6 +760,7 @@ theorem gauge_finslerOsculatingEllipsoid_sq (hB : IsCenteredSymmetricConvexBody 
   rw [hE, show gauge (Ψ.symm '' closedBall (0 : E2) 1) v = ‖Ψ v‖ by
       conv_lhs => rw [← Ψ.symm_apply_apply v]
       rw [gauge_image_cle, gauge_closedBall_fin2], hnorm]
+
 /-- **Second-Order Contact Uniqueness of the Fundamental Tensor**: at $q \in \partial B$, any
 symmetric continuous bilinear form $A$ on $\mathbb{R}^2$ with $A(q, q) = 1$, $A(q, w) = 0$ for a
 nonzero tangent $w$ ($D(\frac{1}{2} \gamma_B^2)(q)(w) = 0$), and $A(w, w) = g_{B, q}(w, w)$
@@ -729,6 +792,7 @@ theorem eq_fundamentalTensor_of_contact (hB : IsCenteredSymmetricConvexBody B)
   ext u v; rw [hbasis u, hbasis v]
   simp only [map_add, map_smul, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
     smul_eq_mul, hA_pt, hA_tan, hA_symm w q, hA_sec, hH_pt, hH_tan, fundamentalTensor_symm hG w q]
+
 /-- **Second-Order Contact Uniqueness of the Osculating Ellipsoid**. -/
 theorem eq_finslerOsculatingEllipsoid_of_contact (hB : IsCenteredSymmetricConvexBody B)
     {q w : EuclideanSpace ℝ (Fin 2)} (hq : q ∈ frontier B)
@@ -740,6 +804,7 @@ theorem eq_finslerOsculatingEllipsoid_of_contact (hB : IsCenteredSymmetricConvex
     {x : EuclideanSpace ℝ (Fin 2) | A x x ≤ 1} = finslerOsculatingEllipsoid B q := by
   rw [eq_fundamentalTensor_of_contact hB hq hG hw_ne hw_tan hA_symm hA_pt hA_tan hA_sec,
     finslerOsculatingEllipsoid_def]
+
 /-- Explicit cross-product formula for the squared Finsler curvature. -/
 theorem finslerCurvature_sq_eq_det_mul_cross_sq_div_gauge_pow
     (hB : IsCenteredSymmetricConvexBody B) {γ : ℝ → EuclideanSpace ℝ (Fin 2)} {t : ℝ}
@@ -962,6 +1027,7 @@ theorem busemannCurvature_circle_closedBall {R : ℝ} (hR : 0 < R) (t : ℝ) :
       fun s ↦ WithLp.toLp 2 ![R * Real.cos s, R * Real.sin s] from
       funext fun s ↦ fin2_ext (by simp) (by simp),
     busemannCurvature_closedBall_zero_one, planarCurvature_circle hR]
+
 /-- Non-Euclidean witness: the Minkowski circle $t \mapsto \Phi(R (\cos t, \sin t))$ ($R > 0$) in
 `Convex.ellipticDiskTwo` has constant Busemann curvature $R^{-1}$. -/
 theorem busemannCurvature_circle_ellipticDiskTwo {R : ℝ} (hR : 0 < R) (t : ℝ) :

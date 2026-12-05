@@ -200,6 +200,7 @@ variable {X : Type*} [TopologicalSpace X]
 /-- `SetLike` instance for `BorelSet X`. -/
 instance instSetLikeBorelSet : SetLike (BorelSet X) X where
   coe s := s.carrier; coe_injective s t h := by cases s; cases t; congr
+
 /-- Inclusion partial order on `BorelSet X`. -/
 instance instPartialOrderBorelSet : PartialOrder (BorelSet X) :=
   PartialOrder.ofSetLike (BorelSet X)
@@ -207,10 +208,13 @@ instance instPartialOrderBorelSet : PartialOrder (BorelSet X) :=
 /-- Extensionality for `BorelSet X`. -/
 @[ext] theorem borelSet_ext {s t : BorelSet X} (h : (s : Set X) = t) : s = t :=
   SetLike.coe_injective h
+
 @[simp, norm_cast] theorem borelSet_coe_mk (s : Set X) (hs : @MeasurableSet X (borel X) s) :
     ((⟨s, hs⟩ : BorelSet X) : Set X) = s := rfl
+
 @[simp] theorem borelSet_mem_mk {s : Set X} {hs : @MeasurableSet X (borel X) s} {x : X} :
     x ∈ (⟨s, hs⟩ : BorelSet X) ↔ x ∈ s := Iff.rfl
+
 /-- Every `s : BorelSet X` is Borel measurable. -/
 theorem borelSet_measurableSet (s : BorelSet X) : @MeasurableSet X (borel X) (s : Set X) :=
   s.measurable'
@@ -237,20 +241,27 @@ instance instBooleanAlgebraBorelSet : BooleanAlgebra (BorelSet X) where
 
 /-- Default empty element in `BorelSet X`. -/
 instance instInhabitedBorelSet : Inhabited (BorelSet X) := ⟨⊥⟩
+
 /-- `BorelSet X` is nontrivial whenever `X` is nonempty. -/
 instance instNontrivialBorelSet [Nonempty X] : Nontrivial (BorelSet X) :=
   ⟨⊥, ⊤, fun h ↦ Set.empty_ne_univ (congrArg SetLike.coe h)⟩
 
 @[simp, norm_cast] theorem borelSet_coe_bot : ((⊥ : BorelSet X) : Set X) = ∅ := rfl
+
 @[simp, norm_cast] theorem borelSet_coe_top : ((⊤ : BorelSet X) : Set X) = Set.univ := rfl
+
 @[simp, norm_cast] theorem borelSet_coe_inf (s t : BorelSet X) :
     ((s ⊓ t : BorelSet X) : Set X) = (s : Set X) ∩ t := rfl
+
 @[simp, norm_cast] theorem borelSet_coe_sup (s t : BorelSet X) :
     ((s ⊔ t : BorelSet X) : Set X) = (s : Set X) ∪ t := rfl
+
 @[simp, norm_cast] theorem borelSet_coe_compl (s : BorelSet X) :
     ((sᶜ : BorelSet X) : Set X) = (s : Set X)ᶜ := rfl
+
 @[simp, norm_cast] theorem borelSet_coe_sdiff (s t : BorelSet X) :
     ((s \ t : BorelSet X) : Set X) = (s : Set X) \ t := rfl
+
 @[simp, norm_cast] theorem borelSet_coe_symmDiff (s t : BorelSet X) :
     ((symmDiff s t : BorelSet X) : Set X) = symmDiff (s : Set X) (t : Set X) := rfl
 
@@ -262,6 +273,7 @@ instance instSigmaBooleanAlgebraBorelSet : SigmaBooleanAlgebra (BorelSet X) wher
 
 @[simp, norm_cast] theorem borelSet_coe_csup (s : ℕ → BorelSet X) :
     ((SigmaBooleanAlgebra.csup s : BorelSet X) : Set X) = ⋃ n : ℕ, (s n : Set X) := rfl
+
 @[simp, norm_cast] theorem borelSet_coe_cinf (s : ℕ → BorelSet X) :
     ((SigmaBooleanAlgebra.cinf s : BorelSet X) : Set X) = ⋂ n : ℕ, (s n : Set X) := by
   rw [SigmaBooleanAlgebra.cinf_def, borelSet_coe_compl, borelSet_coe_csup]; ext x; simp
@@ -269,12 +281,15 @@ instance instSigmaBooleanAlgebraBorelSet : SigmaBooleanAlgebra (BorelSet X) wher
 /-- Embed a bundled clopen set into `BorelSet X`. -/
 def borelSetOfClopen (U : TopologicalSpace.Clopens X) : BorelSet X :=
   ⟨(U : Set X), MeasurableSpace.measurableSet_generateFrom U.isClopen.isOpen⟩
+
 /-- Definitional unfolding of `borelSetOfClopen`. -/
 theorem borelSetOfClopen_def (U : TopologicalSpace.Clopens X) :
     borelSetOfClopen U =
       ⟨(U : Set X), MeasurableSpace.measurableSet_generateFrom U.isClopen.isOpen⟩ := by rfl
+
 @[simp] theorem coe_borelSetOfClopen (U : TopologicalSpace.Clopens X) :
     ((borelSetOfClopen U : BorelSet X) : Set X) = (U : Set X) := by rfl
+
 @[simp] theorem mem_borelSetOfClopen {U : TopologicalSpace.Clopens X} {x : X} :
     x ∈ borelSetOfClopen U ↔ x ∈ U := by rfl
 
@@ -735,6 +750,7 @@ def IsOmegaDistributive (B : Type*) [CompleteBooleanAlgebra B] : Prop :=
 theorem isOmegaDistributive_def (B : Type*) [CompleteBooleanAlgebra B] :
     IsOmegaDistributive B =
       (∀ a : ℕ → ℕ → B, (⨅ n : ℕ, ⨆ m : ℕ, a n m) = ⨆ f : ℕ → ℕ, ⨅ n : ℕ, a n (f n)) := by rfl
+
 @[simp, grind =] theorem isOmegaDistributive_iff {B : Type*} [CompleteBooleanAlgebra B] :
     IsOmegaDistributive B ↔
       ∀ a : ℕ → ℕ → B, (⨅ n : ℕ, ⨆ m : ℕ, a n m) = ⨆ f : ℕ → ℕ, ⨅ n : ℕ, a n (f n) := by rfl
@@ -764,9 +780,11 @@ theorem isWeaklyOmegaDistributive_of_isOmegaDistributive {B : Type*} [CompleteBo
 /-- Every complete atomic Boolean algebra is $(\omega, \omega)$-distributive. -/
 theorem isOmegaDistributive_of_completeAtomicBooleanAlgebra (B : Type*)
     [CompleteAtomicBooleanAlgebra B] : IsOmegaDistributive B := fun _ ↦ iInf_iSup_eq
+
 /-- Positive witness: the power set `Set α` is $(\omega, \omega)$-distributive for any type `α`. -/
 theorem isOmegaDistributive_set (α : Type*) : IsOmegaDistributive (Set α) :=
   isOmegaDistributive_of_completeAtomicBooleanAlgebra (Set α)
+
 /-- Positive witness: the two-element Boolean algebra `Bool` is $(\omega, \omega)$-distributive. -/
 theorem isOmegaDistributive_bool : IsOmegaDistributive Bool :=
   isOmegaDistributive_of_completeAtomicBooleanAlgebra Bool
@@ -805,9 +823,11 @@ variable {X : Type*} [MeasurableSpace X]
 /-- `SetLike` instance for `MeasurableSubalgebra X`. -/
 instance instSetLikeMeasurableSubalgebra : SetLike (MeasurableSubalgebra X) X where
   coe s := s.carrier; coe_injective s t h := by cases s; cases t; congr
+
 /-- Inclusion partial order on `MeasurableSubalgebra X`. -/
 instance instPartialOrderMeasurableSubalgebra : PartialOrder (MeasurableSubalgebra X) :=
   PartialOrder.ofSetLike (MeasurableSubalgebra X)
+
 /-- Extensionality for `MeasurableSubalgebra X`. -/
 @[ext] theorem measurableSubalgebra_ext {s t : MeasurableSubalgebra X} (h : (s : Set X) = t) :
     s = t := SetLike.coe_injective h
@@ -834,6 +854,7 @@ instance instBooleanAlgebraMeasurableSubalgebra : BooleanAlgebra (MeasurableSuba
 
 /-- Default empty element in `MeasurableSubalgebra X`. -/
 instance instInhabitedMeasurableSubalgebra : Inhabited (MeasurableSubalgebra X) := ⟨⊥⟩
+
 /-- $\sigma$-Boolean algebra structure on `MeasurableSubalgebra X` via countable unions. -/
 instance instSigmaBooleanAlgebraMeasurableSubalgebra :
     SigmaBooleanAlgebra (MeasurableSubalgebra X) where
@@ -842,16 +863,22 @@ instance instSigmaBooleanAlgebraMeasurableSubalgebra :
 
 @[simp, norm_cast] theorem measurableSubalgebra_coe_bot :
     ((⊥ : MeasurableSubalgebra X) : Set X) = ∅ := rfl
+
 @[simp, norm_cast] theorem measurableSubalgebra_coe_top :
     ((⊤ : MeasurableSubalgebra X) : Set X) = Set.univ := rfl
+
 @[simp, norm_cast] theorem measurableSubalgebra_coe_sup (s t : MeasurableSubalgebra X) :
     ((s ⊔ t : MeasurableSubalgebra X) : Set X) = (s : Set X) ∪ t := rfl
+
 @[simp, norm_cast] theorem measurableSubalgebra_coe_inf (s t : MeasurableSubalgebra X) :
     ((s ⊓ t : MeasurableSubalgebra X) : Set X) = (s : Set X) ∩ t := rfl
+
 @[simp, norm_cast] theorem measurableSubalgebra_coe_compl (s : MeasurableSubalgebra X) :
     ((sᶜ : MeasurableSubalgebra X) : Set X) = (s : Set X)ᶜ := rfl
+
 @[simp, norm_cast] theorem measurableSubalgebra_coe_sdiff (s t : MeasurableSubalgebra X) :
     ((s \ t : MeasurableSubalgebra X) : Set X) = (s : Set X) \ t := rfl
+
 @[simp, norm_cast] theorem measurableSubalgebra_coe_csup (s : ℕ → MeasurableSubalgebra X) :
     ((SigmaBooleanAlgebra.csup s : MeasurableSubalgebra X) : Set X) = ⋃ n : ℕ, (s n : Set X) := rfl
 
@@ -881,6 +908,7 @@ abbrev MeasureNullQuotient {X : Type*} [MeasurableSpace X] (μ : Measure X) : Ty
 def measureNullQuotientMk {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (A : Set X) (hA : MeasurableSet A) : MeasureNullQuotient μ :=
   (measureNullIdeal μ).toIdeal.mkBooleanQuotient ⟨A, hA⟩
+
 /-- Definitional unfolding of `measureNullQuotientMk`. -/
 theorem measureNullQuotientMk_def {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (A : Set X) (hA : MeasurableSet A) :
@@ -896,8 +924,10 @@ def measureNullQuotientMeasure {X : Type*} [MeasurableSpace X] (μ : Measure X) 
 @[simp] theorem measureNullQuotientMeasure_mk {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (A : Set X) (hA : MeasurableSet A) :
     measureNullQuotientMeasure μ (measureNullQuotientMk μ A hA) = μ A := by rfl
+
 @[simp] theorem measureNullQuotientMeasure_bot {X : Type*} [MeasurableSpace X] (μ : Measure X) :
     measureNullQuotientMeasure μ (⊥ : MeasureNullQuotient μ) = 0 := by exact measure_empty
+
 @[simp] theorem measureNullQuotientMeasure_top {X : Type*} [MeasurableSpace X] (μ : Measure X) :
     measureNullQuotientMeasure μ (⊤ : MeasureNullQuotient μ) = μ Set.univ := by rfl
 

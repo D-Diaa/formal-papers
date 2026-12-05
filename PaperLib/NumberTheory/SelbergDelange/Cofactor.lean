@@ -45,49 +45,60 @@ variable {R : Type*} [CommRing R] [BinomialRing R]
 /-- The Selberg--Delange co-factor $g_z(f) := f * \tau_{-z}$ of order $z \in R$. -/
 def selbergDelangeCofactor (z : R) (f : ArithmeticFunction R) : ArithmeticFunction R :=
   f * divisorPow (-z)
+
 /-- Defining Dirichlet convolution formula for `ArithmeticFunction.selbergDelangeCofactor`. -/
 theorem selbergDelangeCofactor_def (z : R) (f : ArithmeticFunction R) :
     selbergDelangeCofactor z f = f * divisorPow (-z) := rfl
+
 /-- At order $0$, `selbergDelangeCofactor 0 f` equals $f$. -/
 @[simp, grind =] theorem selbergDelangeCofactor_zero_left (f : ArithmeticFunction R) :
     selbergDelangeCofactor 0 f = f := by
   rw [selbergDelangeCofactor_def, neg_zero, divisorPow_zero_left, mul_one]
+
 /-- Extracting the order-$z$ co-factor of $\tau_w$ shifts the order to $\tau_{w - z}$. -/
 @[simp] theorem selbergDelangeCofactor_divisorPow (z w : R) :
     selbergDelangeCofactor z (divisorPow w) = divisorPow (w - z) := by
   rw [selbergDelangeCofactor_def, divisorPow_mul, sub_eq_add_neg]
+
 /-- Fundamental reconstruction identity $g_z(f) * \tau_z = f$. -/
 @[simp] theorem selbergDelangeCofactor_mul_divisorPow (z : R) (f : ArithmeticFunction R) :
     selbergDelangeCofactor z f * divisorPow z = f := by
   rw [selbergDelangeCofactor_def, mul_assoc, divisorPow_mul, neg_add_cancel, divisorPow_zero_left,
     mul_one]
+
 /-- Convolving $f$ with $\tau_z$ and extracting the order-$z$ co-factor recovers $f$. -/
 @[simp] theorem mul_divisorPow_selbergDelangeCofactor (z : R) (f : ArithmeticFunction R) :
     selbergDelangeCofactor z (f * divisorPow z) = f := by
   rw [selbergDelangeCofactor_def, mul_assoc, divisorPow_mul, add_neg_cancel, divisorPow_zero_left,
     mul_one]
+
 /-- Unique factorization characterization: $h = g_z(f)$ if and only if $f = h * \tau_z$. -/
 theorem eq_selbergDelangeCofactor_iff {z : R} {f h : ArithmeticFunction R} :
     h = selbergDelangeCofactor z f ↔ f = h * divisorPow z :=
   ⟨fun hh ↦ hh ▸ (selbergDelangeCofactor_mul_divisorPow z f).symm,
    fun hf ↦ hf ▸ (mul_divisorPow_selbergDelangeCofactor z h).symm⟩
+
 /-- Evaluation of `selbergDelangeCofactor z f` at $1$ equals $f(1)$. -/
 @[simp, grind =] theorem selbergDelangeCofactor_one_apply (z : R) (f : ArithmeticFunction R) :
     selbergDelangeCofactor z f 1 = f 1 := by
   rw [selbergDelangeCofactor_def, mul_apply_one, divisorPow_one, mul_one]
+
 /-- `selbergDelangeCofactor z f` is multiplicative if and only if $f$ is multiplicative. -/
 @[simp, grind =] theorem isMultiplicative_selbergDelangeCofactor_iff {z : R}
     {f : ArithmeticFunction R} :
     (selbergDelangeCofactor z f).IsMultiplicative ↔ f.IsMultiplicative :=
   ⟨fun hg ↦ selbergDelangeCofactor_mul_divisorPow z f ▸ hg.mul (isMultiplicative_divisorPow z),
    fun hf ↦ (selbergDelangeCofactor_def z f).symm ▸ hf.mul (isMultiplicative_divisorPow (-z))⟩
+
 /-- Multiplicativity of `selbergDelangeCofactor z f` for multiplicative $f$. -/
 @[arith_mult] theorem IsMultiplicative.selbergDelangeCofactor {f : ArithmeticFunction R}
     (hf : f.IsMultiplicative) (z : R) : (selbergDelangeCofactor z f).IsMultiplicative :=
   isMultiplicative_selbergDelangeCofactor_iff.mpr hf
+
 /-- For multiplicative $f$, `selbergDelangeCofactor z f 1 = 1`. -/
 theorem selbergDelangeCofactor_one {z : R} {f : ArithmeticFunction R} (hf : f.IsMultiplicative) :
     selbergDelangeCofactor z f 1 = 1 := (selbergDelangeCofactor_one_apply z f).trans hf.map_one
+
 /-- Signed binomial formula $g_z(f)(p^k) = \sum_{j = 0}^k (-1)^{k - j} \binom{z}{k - j} f(p^j)$. -/
 theorem selbergDelangeCofactor_prime_pow (z : R) (f : ArithmeticFunction R) {p : ℕ} (hp : p.Prime)
     (k : ℕ) : selbergDelangeCofactor z f (p ^ k) =
@@ -103,6 +114,7 @@ theorem selbergDelangeCofactor_prime_pow (z : R) (f : ArithmeticFunction R) {p :
   have hjk := Finset.mem_range_succ_iff.mp hj
   simp only [Function.Embedding.coeFn_mk, Nat.pow_div hjk hp.pos, divisorPow_prime_pow (-z) hp,
     hmc, mul_comm (f (p ^ j)), Nat.cast_sub hjk]
+
 /-- Prime discrepancy formula: for multiplicative $f$ and prime $p$, $g_z(f)(p) = f(p) - z$. -/
 theorem selbergDelangeCofactor_prime {z : R} {f : ArithmeticFunction R} (hf : f.IsMultiplicative)
     {p : ℕ} (hp : p.Prime) : selbergDelangeCofactor z f p = f p - z := by
@@ -166,6 +178,7 @@ theorem summable_norm_of_prime_pow {R : Type*} [NormedField R] {h : ℕ → R} (
   refine (Finset.sum_le_sum fun p hp ↦ ?_).trans (hP_ind.sum_le_tsum N.primesBelow fun _ _ ↦
     Set.indicator_nonneg (fun _ _ ↦ tsum_nonneg fun _ ↦ norm_nonneg _) _)
   rw [Set.indicator_of_mem (Nat.prime_of_mem_primesBelow hp : p ∈ Pset)]
+
 /-- **Euler product from prime-power summability** (`HasProd` form) over a complete normed field. -/
 theorem eulerProduct_hasProd_of_prime_pow {R : Type*} [NormedField R] [CompleteSpace R] {h : ℕ → R}
     (hh₀ : h 0 = 0) (hh₁ : h 1 = 1) (hmul : ∀ {m n : ℕ}, m.Coprime n → h (m * n) = h m * h n)
@@ -173,6 +186,7 @@ theorem eulerProduct_hasProd_of_prime_pow {R : Type*} [NormedField R] [CompleteS
     (hsum : Summable (fun p : Nat.Primes ↦ ∑' k : ℕ, ‖h ((p : ℕ) ^ (k + 1))‖)) :
     HasProd (fun p : Nat.Primes ↦ ∑' k : ℕ, h ((p : ℕ) ^ k)) (∑' n : ℕ, h n) :=
   eulerProduct_hasProd hh₁ hmul (summable_norm_of_prime_pow hh₀ hh₁ hmul hloc hsum) hh₀
+
 /-- **Euler product from prime-power summability** (`tprod` form) over a complete normed field. -/
 theorem eulerProduct_tprod_of_prime_pow {R : Type*} [NormedField R] [CompleteSpace R] {h : ℕ → R}
     (hh₀ : h 0 = 0) (hh₁ : h 1 = 1) (hmul : ∀ {m n : ℕ}, m.Coprime n → h (m * n) = h m * h n)
@@ -180,6 +194,7 @@ theorem eulerProduct_tprod_of_prime_pow {R : Type*} [NormedField R] [CompleteSpa
     (hsum : Summable (fun p : Nat.Primes ↦ ∑' k : ℕ, ‖h ((p : ℕ) ^ (k + 1))‖)) :
     ∏' p : Nat.Primes, ∑' k : ℕ, h ((p : ℕ) ^ k) = ∑' n : ℕ, h n :=
   (eulerProduct_hasProd_of_prime_pow hh₀ hh₁ hmul hloc hsum).tprod_eq
+
 /-- Evaluation $\prod_p (1 - p^{-2}) = \zeta(2)^{-1} = 6 / \pi^2$ (`HasProd` form). -/
 theorem hasProd_primes_one_sub_inv_sq :
     HasProd (fun p : Nat.Primes ↦ 1 - 1 / (p : ℂ) ^ 2) (6 / (Real.pi : ℂ) ^ 2) := by
@@ -444,23 +459,27 @@ theorem LSeriesSummable_selbergDelangeCofactor {s : ℂ} (hs : σ₀ ≤ s.re) :
     refine (mul_le_mul_of_nonneg_right hfp (by positivity)).trans ?_; rw [add_mul]; gcongr
   refine (add_le_add hp1 (htail p).2).trans ?_; rw [← add_assoc, add_le_add_iff_right]
   linarith only [mul_le_mul_of_nonneg_left hfp_bound hC₁_nn]
+
 /-- Upper bound $\sigma_a(g_z(f)) \le \sigma_0$ on the abscissa of absolute convergence. -/
 theorem abscissaOfAbsConv_selbergDelangeCofactor_le :
     LSeries.abscissaOfAbsConv (selbergDelangeCofactor z f ·) ≤ σ₀ :=
   LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable fun _ hy ↦
     LSeriesSummable_selbergDelangeCofactor hf hσ₀ hprime hpow (by simpa using hy.le)
+
 /-- Holomorphicity of $s \mapsto L(g_z(f), s)$ on $\{\sigma_0 < \mathrm{Re}(s)\}$. -/
 theorem differentiableOn_LSeries_selbergDelangeCofactor :
     DifferentiableOn ℂ (LSeries (selbergDelangeCofactor z f ·)) {s : ℂ | σ₀ < s.re} :=
   (LSeries_differentiableOn _).mono fun _ hs ↦
     (abscissaOfAbsConv_selbergDelangeCofactor_le hf hσ₀ hprime hpow).trans_lt
       (EReal.coe_lt_coe_iff.mpr hs)
+
 /-- When $\sigma_0 \le 1$, $L(f, s)$ converges absolutely on $\mathrm{Re}(s) > 1$. -/
 theorem LSeriesSummable_of_selbergDelangeCofactor (hσ₁ : σ₀ ≤ 1) {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (f ·) s := by
   simpa [selbergDelangeCofactor_mul_divisorPow] using LSeriesSummable_mul
     (LSeriesSummable_selbergDelangeCofactor hf hσ₀ hprime hpow (hσ₁.trans hs.le))
     (LSeriesSummable_divisorPow z hs)
+
 /-- **Selberg--Delange zeta-power factorization**: $L(f, s) = L(g_z(f), s)\,\zeta(s)^z$ on
 $\mathrm{Re}(s) > 1$. -/
 theorem LSeries_eq_mul_riemannZetaPow (hσ₁ : σ₀ ≤ 1) {s : ℂ} (hs : 1 < s.re) :
@@ -469,6 +488,7 @@ theorem LSeries_eq_mul_riemannZetaPow (hσ₁ : σ₀ ≤ 1) {s : ℂ} (hs : 1 <
     (LSeriesSummable_selbergDelangeCofactor hf hσ₀ hprime hpow (hσ₁.trans hs.le))
     (LSeriesSummable_divisorPow z hs)
   rwa [selbergDelangeCofactor_mul_divisorPow, LSeries_divisorPow_eq_riemannZetaPow z hs] at hmul
+
 /-- **Selberg--Delange co-factor Euler product** (`HasProd` form) on $\mathrm{Re}(s) \ge
 \sigma_0$. -/
 theorem LSeries_selbergDelangeCofactor_eulerProduct_hasProd {s : ℂ} (hs : σ₀ ≤ s.re) :
@@ -480,12 +500,14 @@ theorem LSeries_selbergDelangeCofactor_eulerProduct_hasProd {s : ℂ} (hs : σ�
     (TauCeti.LSeries.term_mul_of_coprime fun _ _ hmn ↦ hg.map_mul_of_coprime hmn)
     (LSeriesSummable_selbergDelangeCofactor hf hσ₀ hprime hpow hs).norm (LSeries.term_zero _ _)
   rwa [funext (tsum_term_selbergDelangeCofactor_prime_pow hσ₀ hpow hs)] at hprod
+
 /-- **Selberg--Delange co-factor Euler product** (`tprod` form) on $\mathrm{Re}(s) \ge \sigma_0$. -/
 theorem LSeries_selbergDelangeCofactor_eulerProduct_tprod {s : ℂ} (hs : σ₀ ≤ s.re) :
     ∏' p : Nat.Primes, ((1 - (p : ℂ) ^ (-s)) ^ z *
         ∑' k : ℕ, f ((p : ℕ) ^ k) * ((p : ℂ) ^ (-s)) ^ k) =
       LSeries (selbergDelangeCofactor z f ·) s :=
   (LSeries_selbergDelangeCofactor_eulerProduct_hasProd hf hσ₀ hprime hpow hs).tprod_eq
+
 /-- Specialization of `LSeries_selbergDelangeCofactor_eulerProduct_hasProd` at $s = 1$. -/
 theorem LSeries_selbergDelangeCofactor_one_eulerProduct_hasProd (hσ₁ : σ₀ ≤ 1) :
     HasProd (fun p : Nat.Primes ↦ (1 - 1 / (p : ℂ)) ^ z * ∑' k : ℕ, f ((p : ℕ) ^ k) / (p : ℂ) ^ k)
@@ -494,6 +516,7 @@ theorem LSeries_selbergDelangeCofactor_one_eulerProduct_hasProd (hσ₁ : σ₀ 
     (s := 1) (by simpa using hσ₁)).congr_fun fun _ ↦ ?_
   rw [Complex.cpow_neg_one, ← one_div]
   exact congrArg _ (tsum_congr fun _ ↦ by rw [one_div_pow, mul_one_div])
+
 /-- **Nonvanishing criterion for $L(g_z(f), s)$** when no local prime-power series vanishes. -/
 theorem LSeries_selbergDelangeCofactor_ne_zero {s : ℂ} (hs : σ₀ ≤ s.re)
     (hloc : ∀ p : Nat.Primes, ∑' k : ℕ, f ((p : ℕ) ^ k) * ((p : ℂ) ^ (-s)) ^ k ≠ 0) :
@@ -510,6 +533,7 @@ theorem LSeries_selbergDelangeCofactor_ne_zero {s : ℂ} (hs : σ₀ ≤ s.re)
     Units.val_oneSub _ hpnorm ▸ (Units.oneSub _ hpnorm).ne_zero
   rw [Complex.cpow_def_of_ne_zero hne]
   exact Complex.exp_ne_zero _
+
 /-- Specialization of `LSeries_selbergDelangeCofactor_ne_zero` at $s = 1$. -/
 theorem LSeries_selbergDelangeCofactor_one_ne_zero (hσ₁ : σ₀ ≤ 1)
     (hloc : ∀ p : Nat.Primes, ∑' k : ℕ, f ((p : ℕ) ^ k) / (p : ℂ) ^ k ≠ 0) :

@@ -184,9 +184,12 @@ section SharpnessWitness
 variable {α : ℝ≥0}
 
 private local instance : NormedAddCommGroup (EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ (EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedAddCommGroup
     (EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ
     (EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) := inferInstance
 

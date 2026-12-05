@@ -613,7 +613,9 @@ theorem integrable_smul_newtonianForceKernel {d : ℕ} (hd : 2 ≤ d)
   rw [← integrableOn_univ, ← union_compl_self (ball x 1)]; exact hball.union hcompl
 
 private def glasseyBump (d : ℕ) : ContDiffBump (0 : E d) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+
 private def glasseyCutoff (d : ℕ) (R₁ : ℝ) (z : E d) : ℝ := (glasseyBump d) (R₁⁻¹ • z)
+
 private def glasseyFarKernel (d : ℕ) (R₁ : ℝ) (z : E d) : E d :=
   (1 - glasseyCutoff d R₁ z) • newtonianForceKernel d z
 

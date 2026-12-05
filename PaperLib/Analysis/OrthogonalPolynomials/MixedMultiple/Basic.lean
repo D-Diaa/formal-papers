@@ -74,8 +74,10 @@ theorem multiIndexNorm_def {p : ℕ} (ν : Fin p → ℕ) :
 
 @[simp, grind =] theorem multiIndexNorm_zero (p : ℕ) :
     multiIndexNorm (0 : Fin p → ℕ) = 0 := by simp [multiIndexNorm_def]
+
 @[simp, grind =] theorem multiIndexNorm_fin_zero (ν : Fin 0 → ℕ) :
     multiIndexNorm ν = 0 := by simp [multiIndexNorm_def]
+
 @[simp, grind =] theorem multiIndexNorm_fin_one (ν : Fin 1 → ℕ) :
     multiIndexNorm ν = ν 0 := by simp [multiIndexNorm_def]
 
@@ -107,21 +109,27 @@ theorem linearForm_def {p : ℕ} (w : Fin p → ℝ → ℝ) (A : Fin p → ℝ[
 
 @[simp, grind =] theorem linearForm_zero_dim (w : Fin 0 → ℝ → ℝ) (A : Fin 0 → ℝ[X]) (x : ℝ) :
     linearForm w A x = 0 := by simp [linearForm_def]
+
 @[simp, grind =] theorem linearForm_zero {p : ℕ} (w : Fin p → ℝ → ℝ) (x : ℝ) :
     linearForm w 0 x = 0 := by simp [linearForm_def]
+
 @[simp, grind =] theorem linearForm_add {p : ℕ} (w : Fin p → ℝ → ℝ) (A B : Fin p → ℝ[X])
     (x : ℝ) : linearForm w (A + B) x = linearForm w A x + linearForm w B x := by
   simp only [linearForm_def, Pi.add_apply, eval_add, add_mul, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem linearForm_sub {p : ℕ} (w : Fin p → ℝ → ℝ) (A B : Fin p → ℝ[X])
     (x : ℝ) : linearForm w (A - B) x = linearForm w A x - linearForm w B x := by
   simp only [linearForm_def, Pi.sub_apply, eval_sub, sub_mul, Finset.sum_sub_distrib]
+
 @[simp, grind =] theorem linearForm_neg {p : ℕ} (w : Fin p → ℝ → ℝ) (A : Fin p → ℝ[X]) (x : ℝ) :
     linearForm w (-A) x = -linearForm w A x := by
   simp only [linearForm_def, Pi.neg_apply, eval_neg, neg_mul, Finset.sum_neg_distrib]
+
 @[simp, grind =] theorem linearForm_smul {p : ℕ} (w : Fin p → ℝ → ℝ) (c : ℝ)
     (A : Fin p → ℝ[X]) (x : ℝ) : linearForm w (c • A) x = c * linearForm w A x := by
   simp only [linearForm_def, Pi.smul_apply, smul_eq_C_mul, eval_mul, eval_C, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp, grind =] theorem linearForm_fin_one (w : Fin 1 → ℝ → ℝ) (A : Fin 1 → ℝ[X]) (x : ℝ) :
     linearForm w A x = (A 0).eval x * w 0 x := by simp [linearForm_def]
 
@@ -320,11 +328,15 @@ variable {p : ℕ}
 
 @[simp] theorem coeffVec_apply (ν : Fin p → ℕ) (A : Fin p → ℝ[X])
     (i : Σ a : Fin p, Fin (ν a)) : coeffVec ν A i = (A i.1).coeff i.2.val := rfl
+
 @[simp] theorem coeffVec_zero (ν : Fin p → ℕ) : coeffVec ν 0 = 0 := by ext ⟨a, d⟩; simp
+
 @[simp] theorem coeffVec_add (ν : Fin p → ℕ) (A B : Fin p → ℝ[X]) :
     coeffVec ν (A + B) = coeffVec ν A + coeffVec ν B := by ext ⟨a, d⟩; simp
+
 @[simp] theorem coeffVec_sub (ν : Fin p → ℕ) (A B : Fin p → ℝ[X]) :
     coeffVec ν (A - B) = coeffVec ν A - coeffVec ν B := by ext ⟨a, d⟩; simp
+
 @[simp] theorem coeffVec_smul (ν : Fin p → ℕ) (c : ℝ) (A : Fin p → ℝ[X]) :
     coeffVec ν (c • A) = c • coeffVec ν A := by ext ⟨a, d⟩; simp
 

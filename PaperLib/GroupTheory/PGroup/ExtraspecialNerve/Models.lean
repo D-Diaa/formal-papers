@@ -204,6 +204,7 @@ def equivProd (p n : ℕ) : ExtraspecialPlus p n ≃ (Fin n → ZMod p × ZMod p
 
 @[simp, grind =] theorem equivProd_apply (g : ExtraspecialPlus p n) :
     equivProd p n g = (g.vec, g.z) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply (x : (Fin n → ZMod p × ZMod p) × ZMod p) :
     (equivProd p n).symm x = ⟨x.1, x.2⟩ := rfl
 
@@ -237,28 +238,44 @@ instance : Group (ExtraspecialPlus p n) where
       rw [symplecticCocycle_neg_left]; ring
 
 @[simp, grind =] theorem mul_vec (a b : ExtraspecialPlus p n) : (a * b).vec = a.vec + b.vec := rfl
+
 @[simp, grind =] theorem mul_z (a b : ExtraspecialPlus p n) :
     (a * b).z = a.z + b.z + symplecticCocycle p n a.vec b.vec := rfl
+
 @[simp, grind =] theorem one_vec : (1 : ExtraspecialPlus p n).vec = 0 := rfl
+
 @[simp, grind =] theorem one_z : (1 : ExtraspecialPlus p n).z = 0 := rfl
+
 @[simp, grind =] theorem inv_vec (a : ExtraspecialPlus p n) : a⁻¹.vec = -a.vec := rfl
+
 @[simp, grind =] theorem inv_z (a : ExtraspecialPlus p n) :
     a⁻¹.z = -a.z + symplecticCocycle p n a.vec a.vec := rfl
 
 /-- Canonical central generator `⟨0, 1⟩` of `ExtraspecialPlus p n`. -/
 def centralGen (p n : ℕ) : ExtraspecialPlus p n := ⟨0, 1⟩
+
 theorem centralGen_def (p n : ℕ) : centralGen p n = ⟨0, 1⟩ := rfl
+
 @[simp, grind =] theorem centralGen_vec : (centralGen p n).vec = 0 := rfl
+
 @[simp, grind =] theorem centralGen_z : (centralGen p n).z = 1 := rfl
+
 /-- Standard $x$-generator `⟨Pi.single i (1, 0), 0⟩` of `ExtraspecialPlus p n`. -/
 def xGen (p : ℕ) (i : Fin n) : ExtraspecialPlus p n := ⟨Pi.single i (1, 0), 0⟩
+
 /-- Standard $y$-generator `⟨Pi.single i (0, 1), 0⟩` of `ExtraspecialPlus p n`. -/
 def yGen (p : ℕ) (i : Fin n) : ExtraspecialPlus p n := ⟨Pi.single i (0, 1), 0⟩
+
 theorem xGen_def (p : ℕ) (i : Fin n) : xGen p i = ⟨Pi.single i (1, 0), 0⟩ := rfl
+
 theorem yGen_def (p : ℕ) (i : Fin n) : yGen p i = ⟨Pi.single i (0, 1), 0⟩ := rfl
+
 @[simp, grind =] theorem xGen_vec (i : Fin n) : (xGen p i).vec = Pi.single i (1, 0) := rfl
+
 @[simp, grind =] theorem xGen_z (i : Fin n) : (xGen p i).z = 0 := rfl
+
 @[simp, grind =] theorem yGen_vec (i : Fin n) : (yGen p i).vec = Pi.single i (0, 1) := rfl
+
 @[simp, grind =] theorem yGen_z (i : Fin n) : (yGen p i).z = 0 := rfl
 
 @[simp, grind =] theorem commutatorElement_eq (a b : ExtraspecialPlus p n) :
@@ -321,6 +338,7 @@ def mulEquivHeisenbergGroup (p : ℕ) :
 
 @[simp, grind =] theorem mulEquivHeisenbergGroup_apply (a : ExtraspecialPlus p 1) :
     mulEquivHeisenbergGroup p a = ⟨(a.vec 0).1, (a.vec 0).2, a.z⟩ := rfl
+
 @[simp, grind =] theorem mulEquivHeisenbergGroup_symm_apply
     (h : TauCeti.HeisenbergGroup (ZMod p)) :
     (mulEquivHeisenbergGroup p).symm h = ⟨fun _ ↦ (h.x, h.y), h.z⟩ := rfl
@@ -533,6 +551,7 @@ theorem minusTwoCocycle_def (n : ℕ) (u v : Fin n → ZMod 2 × ZMod 2) :
 
 @[simp, grind =] theorem minusTwoCocycle_zero_left (n : ℕ) (v : Fin n → ZMod 2 × ZMod 2) :
     minusTwoCocycle n 0 v = 0 := by simp [minusTwoCocycle]
+
 @[simp, grind =] theorem minusTwoCocycle_zero_right (n : ℕ) (u : Fin n → ZMod 2 × ZMod 2) :
     minusTwoCocycle n u 0 = 0 := by simp [minusTwoCocycle]
 
@@ -584,6 +603,7 @@ def equivProd (n : ℕ) : ExtraspecialMinusTwo n ≃ (Fin n → ZMod 2 × ZMod 2
 
 @[simp, grind =] theorem equivProd_apply (g : ExtraspecialMinusTwo n) :
     equivProd n g = (g.vec, g.z) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply (x : (Fin n → ZMod 2 × ZMod 2) × ZMod 2) :
     (equivProd n).symm x = ⟨x.1, x.2⟩ := rfl
 
@@ -619,28 +639,44 @@ instance : Group (ExtraspecialMinusTwo n) where
         CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, add_zero]
 
 @[simp, grind =] theorem mul_vec (a b : ExtraspecialMinusTwo n) : (a * b).vec = a.vec + b.vec := rfl
+
 @[simp, grind =] theorem mul_z (a b : ExtraspecialMinusTwo n) :
     (a * b).z = a.z + b.z + minusTwoCocycle n a.vec b.vec := rfl
+
 @[simp, grind =] theorem one_vec : (1 : ExtraspecialMinusTwo n).vec = 0 := rfl
+
 @[simp, grind =] theorem one_z : (1 : ExtraspecialMinusTwo n).z = 0 := rfl
+
 @[simp, grind =] theorem inv_vec (a : ExtraspecialMinusTwo n) : a⁻¹.vec = a.vec := rfl
+
 @[simp, grind =] theorem inv_z (a : ExtraspecialMinusTwo n) :
     a⁻¹.z = a.z + minusTwoCocycle n a.vec a.vec := rfl
 
 /-- Canonical central generator `⟨0, 1⟩` of `ExtraspecialMinusTwo n`. -/
 def centralGen (n : ℕ) : ExtraspecialMinusTwo n := ⟨0, 1⟩
+
 theorem centralGen_def (n : ℕ) : centralGen n = ⟨0, 1⟩ := rfl
+
 @[simp, grind =] theorem centralGen_vec : (centralGen n).vec = 0 := rfl
+
 @[simp, grind =] theorem centralGen_z : (centralGen n).z = 1 := rfl
+
 /-- Standard $x$-generator `⟨Pi.single i (1, 0), 0⟩` of `ExtraspecialMinusTwo n`. -/
 def xGen (i : Fin n) : ExtraspecialMinusTwo n := ⟨Pi.single i (1, 0), 0⟩
+
 /-- Standard $y$-generator `⟨Pi.single i (0, 1), 0⟩` of `ExtraspecialMinusTwo n`. -/
 def yGen (i : Fin n) : ExtraspecialMinusTwo n := ⟨Pi.single i (0, 1), 0⟩
+
 theorem xGen_def (i : Fin n) : xGen i = ⟨Pi.single i (1, 0), 0⟩ := rfl
+
 theorem yGen_def (i : Fin n) : yGen i = ⟨Pi.single i (0, 1), 0⟩ := rfl
+
 @[simp, grind =] theorem xGen_vec (i : Fin n) : (xGen i).vec = Pi.single i (1, 0) := rfl
+
 @[simp, grind =] theorem xGen_z (i : Fin n) : (xGen i).z = 0 := rfl
+
 @[simp, grind =] theorem yGen_vec (i : Fin n) : (yGen i).vec = Pi.single i (0, 1) := rfl
+
 @[simp, grind =] theorem yGen_z (i : Fin n) : (yGen i).z = 0 := rfl
 
 @[simp, grind =] theorem commutatorElement_eq (a b : ExtraspecialMinusTwo n) :
@@ -866,9 +902,12 @@ def zmodTwoToFour : ZMod 2 →+ ZMod 4 where
   map_add' a b := by revert a b; decide
 
 @[simp, grind =] theorem zmodTwoToFour_zero : zmodTwoToFour 0 = 0 := rfl
+
 @[simp, grind =] theorem zmodTwoToFour_one : zmodTwoToFour 1 = 2 := rfl
+
 theorem zmodTwoToFour_injective : Function.Injective zmodTwoToFour := by
   intro a b h; revert a b h; decide
+
 @[simp] theorem two_mul_zmodTwoToFour (c : ZMod 2) : 2 * zmodTwoToFour c = 0 := by revert c; decide
 
 /-- Explicit cocycle model for $E_n^0 = E_n^+(2) \circ \mathbb{Z}/4\mathbb{Z}$ of order
@@ -894,6 +933,7 @@ def equivProd (n : ℕ) : AlmostExtraspecialTwo n ≃ (Fin n → ZMod 2 × ZMod 
 
 @[simp, grind =] theorem equivProd_apply (g : AlmostExtraspecialTwo n) :
     equivProd n g = (g.vec, g.z) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply (x : (Fin n → ZMod 2 × ZMod 2) × ZMod 4) :
     (equivProd n).symm x = ⟨x.1, x.2⟩ := rfl
 
@@ -929,28 +969,44 @@ instance : Group (AlmostExtraspecialTwo n) where
 
 @[simp, grind =] theorem mul_vec (a b : AlmostExtraspecialTwo n) :
     (a * b).vec = a.vec + b.vec := rfl
+
 @[simp, grind =] theorem mul_z (a b : AlmostExtraspecialTwo n) :
     (a * b).z = a.z + b.z + zmodTwoToFour (symplecticCocycle 2 n a.vec b.vec) := rfl
+
 @[simp, grind =] theorem one_vec : (1 : AlmostExtraspecialTwo n).vec = 0 := rfl
+
 @[simp, grind =] theorem one_z : (1 : AlmostExtraspecialTwo n).z = 0 := rfl
+
 @[simp, grind =] theorem inv_vec (a : AlmostExtraspecialTwo n) : a⁻¹.vec = a.vec := rfl
+
 @[simp, grind =] theorem inv_z (a : AlmostExtraspecialTwo n) :
     a⁻¹.z = -a.z + zmodTwoToFour (symplecticCocycle 2 n a.vec a.vec) := rfl
 
 /-- Canonical central commutator generator `⟨0, 2⟩` of `AlmostExtraspecialTwo n`. -/
 def centralGen (n : ℕ) : AlmostExtraspecialTwo n := ⟨0, 2⟩
+
 theorem centralGen_def (n : ℕ) : centralGen n = ⟨0, 2⟩ := rfl
+
 @[simp, grind =] theorem centralGen_vec : (centralGen n).vec = 0 := rfl
+
 @[simp, grind =] theorem centralGen_z : (centralGen n).z = 2 := rfl
+
 /-- Standard $x$-generator `⟨Pi.single i (1, 0), 0⟩` of `AlmostExtraspecialTwo n`. -/
 def xGen (i : Fin n) : AlmostExtraspecialTwo n := ⟨Pi.single i (1, 0), 0⟩
+
 /-- Standard $y$-generator `⟨Pi.single i (0, 1), 0⟩` of `AlmostExtraspecialTwo n`. -/
 def yGen (i : Fin n) : AlmostExtraspecialTwo n := ⟨Pi.single i (0, 1), 0⟩
+
 theorem xGen_def (i : Fin n) : xGen i = ⟨Pi.single i (1, 0), 0⟩ := rfl
+
 theorem yGen_def (i : Fin n) : yGen i = ⟨Pi.single i (0, 1), 0⟩ := rfl
+
 @[simp, grind =] theorem xGen_vec (i : Fin n) : (xGen i).vec = Pi.single i (1, 0) := rfl
+
 @[simp, grind =] theorem xGen_z (i : Fin n) : (xGen i).z = 0 := rfl
+
 @[simp, grind =] theorem yGen_vec (i : Fin n) : (yGen i).vec = Pi.single i (0, 1) := rfl
+
 @[simp, grind =] theorem yGen_z (i : Fin n) : (yGen i).z = 0 := rfl
 
 @[simp, grind =] theorem commutatorElement_eq (a b : AlmostExtraspecialTwo n) :
@@ -1047,6 +1103,7 @@ def ofExtraspecialPlus (n : ℕ) : ExtraspecialPlus 2 n →* AlmostExtraspecialT
 
 @[simp, grind =] theorem ofExtraspecialPlus_apply (g : ExtraspecialPlus 2 n) :
     ofExtraspecialPlus n g = ⟨g.vec, zmodTwoToFour g.z⟩ := rfl
+
 theorem ofExtraspecialPlus_injective (n : ℕ) : Function.Injective (ofExtraspecialPlus n) :=
   fun _ _ h ↦ ExtraspecialPlus.ext (congrArg AlmostExtraspecialTwo.vec h)
     (zmodTwoToFour_injective (congrArg AlmostExtraspecialTwo.z h))

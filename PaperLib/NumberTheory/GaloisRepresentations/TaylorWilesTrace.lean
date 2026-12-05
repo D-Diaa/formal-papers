@@ -1406,33 +1406,43 @@ end Counterexamples
 /-- Concrete integral `2 × 2` matrix algebra quadratic trace. -/
 def matrixTwoIntAlgebraTrace : AlgebraQuadraticTrace (Matrix (Fin 2) (Fin 2) ℤ) ℤ :=
   matrixTwoAlgebraTrace ℤ
+
 /-- Concrete rational `2 × 2` matrix algebra quadratic trace. -/
 def matrixTwoRatAlgebraTrace : AlgebraQuadraticTrace (Matrix (Fin 2) (Fin 2) ℚ) ℚ :=
   matrixTwoAlgebraTrace ℚ
+
 /-- Concrete integral `2 × 2` matrix quadratic pseudorepresentation. -/
 def matrixTwoIntQuadratic : QuadraticPseudorep (Matrix (Fin 2) (Fin 2) ℤ) ℤ :=
   matrixTwoIntAlgebraTrace.toQuadraticPseudorep
+
 /-- Concrete rational `2 × 2` matrix quadratic pseudorepresentation. -/
 def matrixTwoRatQuadratic : QuadraticPseudorep (Matrix (Fin 2) (Fin 2) ℚ) ℚ :=
   matrixTwoRatAlgebraTrace.toQuadraticPseudorep
+
 /-- Concrete integral `2 × 2` matrix central trace functional. -/
 def matrixTwoIntCentralTrace : CentralTrace (Matrix (Fin 2) (Fin 2) ℤ) ℤ :=
   matrixTwoIntQuadratic.toCentralTrace
+
 /-- Concrete rational `2 × 2` matrix central trace functional. -/
 def matrixTwoRatCentralTrace : CentralTrace (Matrix (Fin 2) (Fin 2) ℚ) ℚ :=
   matrixTwoRatQuadratic.toCentralTrace
+
 /-- Sign degree-one pseudorepresentation on `Equiv.Perm (Fin 3)` over `ℤ`. -/
 def permThreeSignDegreeOne : DegreeOnePseudorep (Equiv.Perm (Fin 3)) ℤ :=
   DegreeOnePseudorep.permSignDegreeOne 3
+
 /-- Sign degree-one pseudorepresentation on `Equiv.Perm (Fin 4)` over `ℤ`. -/
 def permFourSignDegreeOne : DegreeOnePseudorep (Equiv.Perm (Fin 4)) ℤ :=
   DegreeOnePseudorep.permSignDegreeOne 4
+
 /-- Rank-two split character-sum pseudorepresentation `sign + 1` on `Equiv.Perm (Fin 3)`. -/
 def permThreeSignCharSum : CharSumPseudorep 2 (Equiv.Perm (Fin 3)) ℤ :=
   ⟨![DegreeOnePseudorep.equivMonoidHom permThreeSignDegreeOne, 1]⟩
+
 /-- Degree-three trivial character-sum `DegreeDPseudorep` on `Multiplicative ℤ` over `ℤ`. -/
 def threeTrivialDegreeD : DegreeDPseudorep 3 (Multiplicative ℤ) ℤ :=
   threeTrivialCharSum.toDegreeDPseudorep
+
 /-- Degree-two `sign + 1` `DegreeDPseudorep` on `Equiv.Perm (Fin 3)` over `ℤ`. -/
 def permThreeSignDegreeTwo : DegreeDPseudorep 2 (Equiv.Perm (Fin 3)) ℤ :=
   permThreeSignCharSum.toDegreeDPseudorep

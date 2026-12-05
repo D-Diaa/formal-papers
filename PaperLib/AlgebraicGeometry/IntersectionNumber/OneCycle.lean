@@ -57,24 +57,29 @@ def pointCycle {X : Scheme.{u}} {d : ℤ} {x : X} (hx : x ∈ pointsOfDimension 
   exact ⟨Function.locallyFinsuppWithin.single x n, mem_cyclesOfDimension_iff.mpr fun y hy ↦ by
     rw [Function.mem_support, Function.locallyFinsuppWithin.single_apply] at hy
     split_ifs at hy with h; exacts [h ▸ hx, absurd rfl hy]⟩
+
 /-- Definitional unfolding of `pointCycle hx n` as the single-point locally finite support cycle. -/
 lemma pointCycle_def {X : Scheme.{u}} {d : ℤ} {x : X} (hx : x ∈ pointsOfDimension X d) (n : ℤ) :
     (pointCycle hx n : AlgebraicCycle X ℤ) =
       @Function.locallyFinsuppWithin.single X _ ℤ (Classical.typeDecidableEq X) _ x n := by
   rw [pointCycle]; rfl
+
 /-- The multiplicity of `pointCycle hx n` at its supporting point `x` is `n`. -/
 @[simp, grind =] lemma pointCycle_apply_self {X : Scheme.{u}} {d : ℤ} {x : X}
     (hx : x ∈ pointsOfDimension X d) (n : ℤ) : (pointCycle hx n : AlgebraicCycle X ℤ) x = n := by
   classical rw [pointCycle_def]; change Function.locallyFinsuppWithin.single x n x = n; simp
+
 /-- The multiplicity of `pointCycle hx n` at any point `y ≠ x` is `0`. -/
 @[simp, grind =] lemma pointCycle_apply_of_ne {X : Scheme.{u}} {d : ℤ} {x y : X}
     (hx : x ∈ pointsOfDimension X d) (n : ℤ) (hy : y ≠ x) :
     (pointCycle hx n : AlgebraicCycle X ℤ) y = 0 := by
   classical rw [pointCycle_def]; change Function.locallyFinsuppWithin.single x n y = 0; simp [hy]
+
 /-- The zero-multiplicity point cycle `pointCycle hx 0` is `0`. -/
 @[simp, grind =] lemma pointCycle_zero {X : Scheme.{u}} {d : ℤ} {x : X}
     (hx : x ∈ pointsOfDimension X d) : pointCycle hx 0 = 0 := by
   apply Subtype.ext; ext y; by_cases hy : y = x <;> simp [hy]
+
 /-- Additivity of `pointCycle hx` in the integer multiplicity `m + n`. -/
 lemma pointCycle_add {X : Scheme.{u}} {d : ℤ} {x : X} (hx : x ∈ pointsOfDimension X d) (m n : ℤ) :
     pointCycle hx (m + n) = pointCycle hx m + pointCycle hx n := by
@@ -93,6 +98,7 @@ private lemma finrank_comap_mul_eq (k : Type u) [Field k] {X C : Scheme.{u}} [C.
     (TauCeti.isEffectiveCartier_mul hI' hJ').isFinite_subschemeι_comp
   rw [← IdealSheafData.IsEffectiveCartier.finrank_mul_subschemeι_comp_of_field (C ↘ Spec (.of k))
     hI' (J.comap ι) default]; exact IdealSheafData.comap_mul I J ι ▸ rfl
+
 private lemma intersectionNumber_mk_eq_neg_inv (k : Type u) [Field k] {X C : Scheme.{u}}
     [C.Over (Spec (.of k))] [IsProper (C ↘ Spec (.of k))] [RelativeDimensionLE 1 (C ↘ Spec (.of k))]
     [FiniteDimensional k (Cohomology (InvertibleSheaf.trivial C).obj 0)]
@@ -118,6 +124,7 @@ theorem intersectionNumber_inv_mk_toInvertibleSheaf_mul {I J : X.IdealSheafData}
       default, intersectionNumber_inv_mk_toInvertibleSheaf k ι hI hI' default,
     intersectionNumber_inv_mk_toInvertibleSheaf k ι hJ hJ' default,
     finrank_comap_mul_eq k ι hI' hJ', Nat.cast_add]
+
 /-- Intersecting `C` with `I * J` for effective Cartier ideals meeting `C` properly is additive. -/
 theorem intersectionNumber_mk_toInvertibleSheaf_mul {I J : X.IdealSheafData}
     (hI : I.IsEffectiveCartier) (hJ : J.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier)
@@ -129,6 +136,7 @@ theorem intersectionNumber_mk_toInvertibleSheaf_mul {I J : X.IdealSheafData}
       (IdealSheafData.comap_mul I J ι ▸ TauCeti.isEffectiveCartier_mul hI' hJ'),
     intersectionNumber_mk_eq_neg_inv k ι hI hI', intersectionNumber_mk_eq_neg_inv k ι hJ hJ',
     intersectionNumber_inv_mk_toInvertibleSheaf_mul k ι hI hJ hI' hJ']; ring
+
 /-- Product-of-classes form of `intersectionNumber_mk_toInvertibleSheaf_mul`. -/
 theorem intersectionNumber_mul_mk_toInvertibleSheaf {I J : X.IdealSheafData}
     (hI : I.IsEffectiveCartier) (hJ : J.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier)
@@ -137,6 +145,7 @@ theorem intersectionNumber_mul_mk_toInvertibleSheaf {I J : X.IdealSheafData}
       intersectionNumber k ι (mk hI.toInvertibleSheaf) +
         intersectionNumber k ι (mk hJ.toInvertibleSheaf) :=
   mk_toInvertibleSheaf_mul hI hJ ▸ intersectionNumber_mk_toInvertibleSheaf_mul k ι hI hJ hI' hJ'
+
 /-- Product-of-inverses form of `intersectionNumber_inv_mk_toInvertibleSheaf_mul`. -/
 theorem intersectionNumber_mul_inv_mk_toInvertibleSheaf {I J : X.IdealSheafData}
     (hI : I.IsEffectiveCartier) (hJ : J.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier)
@@ -146,6 +155,7 @@ theorem intersectionNumber_mul_inv_mk_toInvertibleSheaf {I J : X.IdealSheafData}
         intersectionNumber k ι (mk hJ.toInvertibleSheaf)⁻¹ := by
   rw [← mul_inv, ← mk_toInvertibleSheaf_mul hI hJ]
   exact intersectionNumber_inv_mk_toInvertibleSheaf_mul k ι hI hJ hI' hJ'
+
 /-- Finite-sum additivity for `𝒪_X(∑_{i ∈ s} D_i)` on a proper curve `C` over `k`. -/
 theorem intersectionNumber_inv_mk_toInvertibleSheaf_prod {α : Type*} (s : Finset α)
     {I : α → X.IdealSheafData} (hI : ∀ i ∈ s, (I i).IsEffectiveCartier)
@@ -166,6 +176,7 @@ theorem intersectionNumber_inv_mk_toInvertibleSheaf_prod {α : Type*} (s : Finse
         (IdealSheafData.comap_prod s I ι ▸ TauCeti.isEffectiveCartier_prod hs'),
       ih hs hs', Finset.attach_insert, Finset.sum_insert, Finset.sum_image]
     exacts [fun _ _ _ _ h ↦ Subtype.ext (congrArg Subtype.val h :), by simpa using ha]
+
 /-- Product-of-inverses form of `intersectionNumber_inv_mk_toInvertibleSheaf_prod`. -/
 theorem intersectionNumber_prod_inv_mk_toInvertibleSheaf {α : Type*} (s : Finset α)
     {I : α → X.IdealSheafData} (hI : ∀ i ∈ s, (I i).IsEffectiveCartier)
@@ -174,6 +185,7 @@ theorem intersectionNumber_prod_inv_mk_toInvertibleSheaf {α : Type*} (s : Finse
       ∑ i ∈ s.attach, intersectionNumber k ι (mk (hI i.1 i.2).toInvertibleSheaf)⁻¹ := by
   rw [Finset.prod_inv_distrib, ← mk_toInvertibleSheaf_prod s hI]
   exact intersectionNumber_inv_mk_toInvertibleSheaf_prod k ι s hI hI'
+
 /-- Finite-product additivity for effective Cartier ideal sheaves meeting `C` properly. -/
 theorem intersectionNumber_mk_toInvertibleSheaf_prod {α : Type*} (s : Finset α)
     {I : α → X.IdealSheafData} (hI : ∀ i ∈ s, (I i).IsEffectiveCartier)
@@ -185,6 +197,7 @@ theorem intersectionNumber_mk_toInvertibleSheaf_prod {α : Type*} (s : Finset α
     intersectionNumber_inv_mk_toInvertibleSheaf_prod k ι s hI hI', ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun i _ ↦
     (intersectionNumber_mk_eq_neg_inv k ι (hI i.1 i.2) (hI' i.1 i.2)).symm
+
 /-- Product-of-classes form of `intersectionNumber_mk_toInvertibleSheaf_prod`. -/
 theorem intersectionNumber_prod_mk_toInvertibleSheaf {α : Type*} (s : Finset α)
     {I : α → X.IdealSheafData} (hI : ∀ i ∈ s, (I i).IsEffectiveCartier)
@@ -192,6 +205,7 @@ theorem intersectionNumber_prod_mk_toInvertibleSheaf {α : Type*} (s : Finset α
     intersectionNumber k ι (∏ i ∈ s.attach, mk (hI i.1 i.2).toInvertibleSheaf) =
       ∑ i ∈ s.attach, intersectionNumber k ι (mk (hI i.1 i.2).toInvertibleSheaf) :=
   mk_toInvertibleSheaf_prod s hI ▸ intersectionNumber_mk_toInvertibleSheaf_prod k ι s hI hI'
+
 /-- Multiples `n D` of an effective Cartier divisor meeting `C` properly scale by `n`. -/
 theorem intersectionNumber_inv_mk_toInvertibleSheaf_pow {I : X.IdealSheafData}
     (hI : I.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier) (n : ℕ) :
@@ -202,6 +216,7 @@ theorem intersectionNumber_inv_mk_toInvertibleSheaf_pow {I : X.IdealSheafData}
     (by simp [Finset.prod_const, Finset.card_range]),
     intersectionNumber_inv_mk_toInvertibleSheaf_prod k ι (Finset.range n) (fun _ _ ↦ hI)
       (fun _ _ ↦ hI')]; simp [Finset.sum_const, Finset.card_attach]
+
 /-- Power-of-inverse form of `intersectionNumber_inv_mk_toInvertibleSheaf_pow`. -/
 theorem intersectionNumber_pow_inv_mk_toInvertibleSheaf {I : X.IdealSheafData}
     (hI : I.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier) (n : ℕ) :
@@ -209,6 +224,7 @@ theorem intersectionNumber_pow_inv_mk_toInvertibleSheaf {I : X.IdealSheafData}
       n * intersectionNumber k ι (mk hI.toInvertibleSheaf)⁻¹ :=
   inv_pow (mk hI.toInvertibleSheaf) n ▸ mk_toInvertibleSheaf_pow hI n ▸
     intersectionNumber_inv_mk_toInvertibleSheaf_pow k ι hI hI' n
+
 /-- Powers `I ^ n` of an effective Cartier ideal sheaf meeting `C` properly scale by `n`. -/
 theorem intersectionNumber_mk_toInvertibleSheaf_pow {I : X.IdealSheafData}
     (hI : I.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier) (n : ℕ) :
@@ -218,12 +234,14 @@ theorem intersectionNumber_mk_toInvertibleSheaf_pow {I : X.IdealSheafData}
       (IdealSheafData.comap_pow I ι n ▸ TauCeti.isEffectiveCartier_pow hI' n),
     intersectionNumber_mk_eq_neg_inv k ι hI hI',
     intersectionNumber_inv_mk_toInvertibleSheaf_pow k ι hI hI' n, mul_neg]
+
 /-- Power-of-class form of `intersectionNumber_mk_toInvertibleSheaf_pow`. -/
 theorem intersectionNumber_pow_mk_toInvertibleSheaf {I : X.IdealSheafData}
     (hI : I.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier) (n : ℕ) :
     intersectionNumber k ι (mk hI.toInvertibleSheaf ^ n) =
       n * intersectionNumber k ι (mk hI.toInvertibleSheaf) :=
   mk_toInvertibleSheaf_pow hI n ▸ intersectionNumber_mk_toInvertibleSheaf_pow k ι hI hI' n
+
 /-- **Monotonicity under subscheme containment:** `([𝒪_X(D₂)] · ι)_k ≤ ([𝒪_X(D₁)] · ι)_k`. -/
 theorem intersectionNumber_inv_mk_toInvertibleSheaf_mono {I J : X.IdealSheafData} (hle : I ≤ J)
     (hI : I.IsEffectiveCartier) (hJ : J.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier)
@@ -250,6 +268,7 @@ theorem intersectionNumber_inv_mk_toInvertibleSheaf_mono {I J : X.IdealSheafData
       map_smul' _ _ := by simp only [Algebra.smul_def, map_mul, RingHom.id_apply]; rfl }
   exact Nat.cast_le.mpr (LinearMap.finrank_le_finrank_of_surjective (f := φ)
     (inc.app_surjective ⊤ (isAffineOpen_top _)))
+
 /-- Non-inverted counterpart of `intersectionNumber_inv_mk_toInvertibleSheaf_mono`. -/
 theorem intersectionNumber_mk_toInvertibleSheaf_mono {I J : X.IdealSheafData} (hle : I ≤ J)
     (hI : I.IsEffectiveCartier) (hJ : J.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier)
@@ -257,6 +276,7 @@ theorem intersectionNumber_mk_toInvertibleSheaf_mono {I J : X.IdealSheafData} (h
       intersectionNumber k ι (mk hJ.toInvertibleSheaf) := by
   rw [intersectionNumber_mk_eq_neg_inv k ι hI hI', intersectionNumber_mk_eq_neg_inv k ι hJ hJ',
     neg_le_neg_iff]; exact intersectionNumber_inv_mk_toInvertibleSheaf_mono k ι hle hI hJ hI' hJ'
+
 /-- **Rigidity:** `([𝒪_X(D₂)] · ι)_k = ([𝒪_X(D₁)] · ι)_k ↔ I.comap ι = J.comap ι` for `I ≤ J`. -/
 theorem intersectionNumber_inv_mk_toInvertibleSheaf_eq_iff {I J : X.IdealSheafData} (hle : I ≤ J)
     (hI : I.IsEffectiveCartier) (hJ : J.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier)
@@ -274,6 +294,7 @@ theorem intersectionNumber_inv_mk_toInvertibleSheaf_eq_iff {I J : X.IdealSheafDa
       intersectionNumber_inv_mk_toInvertibleSheaf k ι hJ hJ' default,
       intersectionNumber_inv_mk_toInvertibleSheaf k ι hI hI' default] at heq
   exact Nat.cast_inj.mp heq.symm
+
 /-- Non-inverted counterpart of `intersectionNumber_inv_mk_toInvertibleSheaf_eq_iff`. -/
 theorem intersectionNumber_mk_toInvertibleSheaf_eq_iff {I J : X.IdealSheafData} (hle : I ≤ J)
     (hI : I.IsEffectiveCartier) (hJ : J.IsEffectiveCartier) (hI' : (I.comap ι).IsEffectiveCartier)
@@ -281,6 +302,7 @@ theorem intersectionNumber_mk_toInvertibleSheaf_eq_iff {I J : X.IdealSheafData} 
       intersectionNumber k ι (mk hJ.toInvertibleSheaf) ↔ I.comap ι = J.comap ι := by
   rw [intersectionNumber_mk_eq_neg_inv k ι hI hI', intersectionNumber_mk_eq_neg_inv k ι hJ hJ',
     neg_inj, eq_comm, intersectionNumber_inv_mk_toInvertibleSheaf_eq_iff k ι hle hI hJ hI' hJ']
+
 /-- **Smooth rational section normalization (ideal sheaf):** `([ℐ_s] · id_C)_k = -1`. -/
 theorem intersectionNumber_mk_ker_section (s : Spec (.of k) ⟶ C) [IsClosedImmersion s]
     (hs : s ≫ (C ↘ Spec (.of k)) = 𝟙 _) (U : C.Opens) (hU : Set.range s ⊆ U)
@@ -291,6 +313,7 @@ theorem intersectionNumber_mk_ker_section (s : Spec (.of k) ⟶ C) [IsClosedImme
   rw [intersectionNumber_def, pullback_id, eulerDegree_mk,
     hI.eulerDegree_toInvertibleSheaf k s.ker default,
     congrFun (Scheme.Hom.finrank_ker_comp_eq_one_of_comp_eq_id s hs) default]; rfl
+
 /-- **Smooth rational section normalization:** `([𝒪_C([s])] · id_C)_k = 1`. -/
 theorem intersectionNumber_inv_mk_ker_section (s : Spec (.of k) ⟶ C) [IsClosedImmersion s]
     (hs : s ≫ (C ↘ Spec (.of k)) = 𝟙 _) (U : C.Opens) (hU : Set.range s ⊆ U)
@@ -323,6 +346,7 @@ theorem intersectionNumber_mk_ker_section_of_smooth (s : Spec (.of k) ⟶ C)
   have : SmoothOfRelativeDimension 1 ((⊤ : C.Opens).ι ≫ (C ↘ Spec (.of k))) :=
     inferInstanceAs (SmoothOfRelativeDimension (0 + 1) _)
   exact intersectionNumber_mk_ker_section k s hs ⊤ (Set.subset_univ _)
+
 /-- On a proper curve smooth of relative dimension one over `k`, `([𝒪_C([s])] · id_C)_k = 1`. -/
 theorem intersectionNumber_inv_mk_ker_section_of_smooth (s : Spec (.of k) ⟶ C)
     (hs : s ≫ (C ↘ Spec (.of k)) = 𝟙 _) : intersectionNumber k (𝟙 C)
@@ -387,6 +411,7 @@ private lemma finiteDimensional_cokernel_normalization_zero (k : Type u) [Field 
   exact (Scheme.Modules.finiteDimensional_cohomology_congr k eQ 0).mpr
     ((Scheme.Hom.moduleFinite_cohomology_pushforward_iff ν.conductor.subschemeι k G0 0).mpr
       (Module.Finite.equiv (cohomologyZeroBaseLinearEquiv k C0 G0).symm))
+
 private theorem finiteDimensional_cohomology_trivial_of_isProper_dim_one (k : Type u) [Field k]
     (Z : Scheme.{u}) [Z.Over (Spec (.of k))] [IsIntegral Z] [IsProper (Z ↘ Spec (.of k))]
     (hZ : topologicalKrullDim Z = 1) :
@@ -477,12 +502,14 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
 /-- The **point-closure intersection number** `(a · {x}⁻)_k` of `a ∈ Pic(X)` at `x : X`. -/
 def pointClosureIntersection (x : X) (a : LineBundleClass X) : ℤ :=
   intersectionNumber k (IdealSheafData.vanishingIdeal ⟨closure {x}, isClosed_closure⟩).subschemeι a
+
 /-- Definitional unfolding of `pointClosureIntersection k x a` as `intersectionNumber` along the
 reduced closure subscheme `{x}⁻`. -/
 lemma pointClosureIntersection_def (x : X) (a : LineBundleClass X) : pointClosureIntersection k x
     a = intersectionNumber k
       (IdealSheafData.vanishingIdeal ⟨closure {x}, isClosed_closure⟩).subschemeι a := by
   rw [pointClosureIntersection]
+
 /-- The point-closure intersection number of the trivial line bundle `1` is `0`. -/
 @[simp, grind =] lemma pointClosureIntersection_one (x : X) :
     pointClosureIntersection k x (1 : LineBundleClass X) = 0 := by
@@ -505,11 +532,13 @@ variable {X}
     (α : Chow.cyclesOfDimension X 1) : oneCycleIntersection k X a α =
       ∑ᶠ x, (α : AlgebraicCycle X ℤ) x * pointClosureIntersection k x a := by
   rw [oneCycleIntersection]; rfl
+
 variable (X) in
 /-- Normalization at the trivial bundle: `([𝒪_X] · α)_k = 0` for every `1`-cycle `α`. -/
 @[simp, grind =] lemma oneCycleIntersection_one :
     oneCycleIntersection k X (1 : LineBundleClass X) = 0 := by
   ext α; simp [oneCycleIntersection_apply]
+
 /-- Evaluating `oneCycleIntersection` on a fundamental `1`-cycle `n • [{x}⁻]` yields
 `n * pointClosureIntersection k x a`. -/
 @[simp, grind =] lemma oneCycleIntersection_pointCycle {x : X} (hx : x ∈ Chow.pointsOfDimension X 1)
@@ -517,6 +546,7 @@ variable (X) in
     oneCycleIntersection k X a (Chow.pointCycle hx n) = n * pointClosureIntersection k x a := by
   rw [oneCycleIntersection_apply, finsum_eq_single _ x]; · simp
   intro y hy; simp [hy]
+
 /-- Uniqueness of `oneCycleIntersection` from its values on fundamental `1`-cycles `[{x}⁻]`. -/
 theorem eq_oneCycleIntersection_of_forall_pointCycle (a : LineBundleClass X)
     {φ : Chow.cyclesOfDimension X 1 →+ ℤ} (hφ : ∀ (x : X) (hx : x ∈ Chow.pointsOfDimension X 1),
@@ -569,6 +599,7 @@ theorem pointClosureIntersection_mul_of_finiteDimensional {x : X}
     _).mpr (topologicalKrullDim_vanishingIdeal_closure_singleton hx).le
   rw [pointClosureIntersection_def, pointClosureIntersection_def, pointClosureIntersection_def]
   exact intersectionNumber_mul_of_isIntegral k ZX.subschemeι a b
+
 /-- On a proper `k`-scheme `X`, `pointClosureIntersection` at `x ∈ X_{(1)}` is additive. -/
 theorem pointClosureIntersection_mul_of_mem_pointsOfDimension_one [IsProper (X ↘ Spec (.of k))]
     {x : X} (hx : x ∈ Chow.pointsOfDimension X 1) (a b : LineBundleClass X) :
@@ -580,12 +611,14 @@ theorem pointClosureIntersection_mul_of_mem_pointsOfDimension_one [IsProper (X �
   obtain ⟨_, _⟩ := finiteDimensional_cohomology_trivial_of_isProper_dim_one k ZX.subscheme
     (topologicalKrullDim_vanishingIdeal_closure_singleton hx)
   exact pointClosureIntersection_mul_of_finiteDimensional k hx a b
+
 /-- On a proper `k`-scheme `X`, `(a⁻¹ · {x}⁻)_k = -(a · {x}⁻)_k` for `x ∈ X_{(1)}`. -/
 theorem pointClosureIntersection_inv_of_mem_pointsOfDimension_one [IsProper (X ↘ Spec (.of k))]
     {x : X} (hx : x ∈ Chow.pointsOfDimension X 1) (a : LineBundleClass X) :
     pointClosureIntersection k x a⁻¹ = -pointClosureIntersection k x a := by
   have h := pointClosureIntersection_mul_of_mem_pointsOfDimension_one k hx a⁻¹ a
   rw [inv_mul_cancel, pointClosureIntersection_one] at h; linarith
+
 /-- Additivity of `oneCycleIntersection` in `Pic(X)` under explicit `H⁰, H¹` finiteness on `Z_x`. -/
 theorem oneCycleIntersection_mul_of_forall_finiteDimensional [IsProper (X ↘ Spec (.of k))]
     [CompactSpace X] (h₀ : ∀ x ∈ Chow.pointsOfDimension X 1, FiniteDimensional k (Cohomology
@@ -621,12 +654,14 @@ variable (X) [IsProper (X ↘ Spec (.of k))] [CompactSpace X]
     have h := finiteDimensional_cohomology_trivial_of_isProper_dim_one k ZX.subscheme
       (topologicalKrullDim_vanishingIdeal_closure_singleton hx)
     first | exact h.1 | exact h.2
+
 /-- **Bilinearity on proper schemes (inverse):** `(a⁻¹ · α)_k = -(a · α)_k`. -/
 @[simp, grind =] theorem oneCycleIntersection_inv (a : LineBundleClass X)
     (α : Chow.cyclesOfDimension X 1) :
     oneCycleIntersection k X a⁻¹ α = -oneCycleIntersection k X a α := by
   have h := oneCycleIntersection_mul k X a⁻¹ a α
   rw [inv_mul_cancel, oneCycleIntersection_one, AddMonoidHom.zero_apply] at h; linarith
+
 /-- **Bilinearity on proper schemes (natural power):** `((a ^ n) · α)_k = n * (a · α)_k`. -/
 @[simp, grind =] theorem oneCycleIntersection_pow (a : LineBundleClass X) (n : ℕ)
     (α : Chow.cyclesOfDimension X 1) :
@@ -634,6 +669,7 @@ variable (X) [IsProper (X ↘ Spec (.of k))] [CompactSpace X]
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, oneCycleIntersection_mul, ih]; push_cast; ring
+
 /-- **Bilinearity on proper schemes (integer power):** `((a ^ n) · α)_k = n * (a · α)_k`. -/
 @[simp, grind =] theorem oneCycleIntersection_zpow (a : LineBundleClass X) (n : ℤ)
     (α : Chow.cyclesOfDimension X 1) :
@@ -643,15 +679,18 @@ variable (X) [IsProper (X ↘ Spec (.of k))] [CompactSpace X]
   | negSucc n =>
     rw [zpow_negSucc, oneCycleIntersection_inv, oneCycleIntersection_pow, Int.negSucc_eq]
     push_cast; ring
+
 /-- The **bilinear one-cycle intersection pairing** `Pic(X) × Z_1(X) → ℤ` on a proper `k`-scheme. -/
 def oneCycleIntersectionPairing :
     Additive (LineBundleClass X) →+ Chow.cyclesOfDimension X 1 →+ ℤ where
   toFun a := oneCycleIntersection k X a.toMul; map_zero' := oneCycleIntersection_one k X
   map_add' a b := by ext α; exact oneCycleIntersection_mul k X a.toMul b.toMul α
+
 /-- Definitional unfolding of `oneCycleIntersectionPairing k X a` as `oneCycleIntersection`. -/
 lemma oneCycleIntersectionPairing_def (a : Additive (LineBundleClass X)) :
     oneCycleIntersectionPairing k X a = oneCycleIntersection k X a.toMul := by
   rw [oneCycleIntersectionPairing]; rfl
+
 /-- Pointwise evaluation of `oneCycleIntersectionPairing k X a α`. -/
 @[simp, grind =] lemma oneCycleIntersectionPairing_apply (a : Additive (LineBundleClass X))
     (α : Chow.cyclesOfDimension X 1) :
@@ -676,6 +715,7 @@ private theorem eulerDegree_pullback_of_isIso_over (k : Type u) [Field k] {Y Z :
   exact (Scheme.Modules.eulerCharBelow_congr k ((Scheme.Modules.pullback e).mapIso
     (InvertibleSheaf.trivialObjIsoUnit Z) ≪≫ Scheme.Modules.pullbackObjUnitIso e ≪≫
       (InvertibleSheaf.trivialObjIsoUnit Y).symm) 2).symm
+
 private theorem pointClosure_iso {X Y : Scheme.{u}} (i : X ⟶ Y) [IsClosedImmersion i] (x : X) :
     ∃ e : (IdealSheafData.vanishingIdeal ⟨closure {x}, isClosed_closure⟩).subscheme ≅
       (IdealSheafData.vanishingIdeal ⟨closure {i x}, isClosed_closure⟩).subscheme,
@@ -716,6 +756,7 @@ theorem pointClosureIntersection_apply_closedImmersion (x : X) (b : LineBundleCl
   rw [pointClosureIntersection_def, pointClosureIntersection_def, intersectionNumber_pullback,
     ← he, intersectionNumber_def, intersectionNumber_def, ← pullback_comp,
     eulerDegree_pullback_of_isIso_over k e.hom]
+
 /-- **Projection formula for closed immersions (`cyclesPushforward`).** -/
 theorem oneCycleIntersection_cyclesPushforward [CompactSpace X] [CompactSpace Y]
     (b : LineBundleClass Y) (α : Chow.cyclesOfDimension X 1) :
@@ -733,6 +774,7 @@ theorem oneCycleIntersection_cyclesPushforward [CompactSpace X] [CompactSpace Y]
     Finset.sum_image fun _ _ _ _ h ↦ i.isClosedEmbedding.injective h]
   exact Finset.sum_congr rfl fun x _ ↦ by
     rw [Chow.cyclesPushforward_apply, pointClosureIntersection_apply_closedImmersion k i x b]
+
 /-- **Projection formula for closed immersions (`cyclesMap`):** `(b · i_* α)_k = (i^* b · α)_k`. -/
 @[simp, grind =] theorem oneCycleIntersection_cyclesMap [LocallyOfFiniteType (X ↘ Spec (.of k))]
     [LocallyOfFiniteType (Y ↘ Spec (.of k))] [CompactSpace X] [CompactSpace Y]
@@ -764,28 +806,33 @@ lemma chowOneIntersection_def (a : LineBundleClass X)
     (ha : Chow.RatEquiv X 1 ≤ (oneCycleIntersection k X a).ker) :
     chowOneIntersection k X a ha = Chow.ChowGroup.lift (oneCycleIntersection k X a) ha := by
   rw [chowOneIntersection]
+
 /-- Evaluating `chowOneIntersection` on the rational-equivalence class `[α]` recovers
 `oneCycleIntersection k X a α`. -/
 @[simp, grind =] lemma chowOneIntersection_cycleClass (a : LineBundleClass X)
     (ha : Chow.RatEquiv X 1 ≤ (oneCycleIntersection k X a).ker) (α : Chow.cyclesOfDimension X 1) :
     chowOneIntersection k X a ha (Chow.cycleClass α) = oneCycleIntersection k X a α := by
   rw [chowOneIntersection_def, Chow.ChowGroup.lift_cycleClass]
+
 variable (X) in
 /-- Uniqueness of the Chow-group descent `chowOneIntersection`. -/
 theorem eq_chowOneIntersection {a : LineBundleClass X}
     (ha : Chow.RatEquiv X 1 ≤ (oneCycleIntersection k X a).ker) {ψ : Chow.ChowGroup X 1 →+ ℤ}
     (hψ : ∀ α : Chow.cyclesOfDimension X 1, ψ (Chow.cycleClass α) = oneCycleIntersection k X a α) :
     ψ = chowOneIntersection k X a ha := by ext α; simpa using hψ α
+
 variable (X) in
 /-- **Unconditional Chow-group descent when `X_{(2)} = ∅`.** -/
 def chowOneIntersectionOfPointsTwoEmpty (hX : Chow.pointsOfDimension X 2 = ∅)
     (a : LineBundleClass X) : Chow.ChowGroup X 1 →+ ℤ := chowOneIntersection k X a
   (by rw [Chow.ratEquiv_eq_bot_of_pointsOfDimension_eq_empty X hX]; exact bot_le)
+
 /-- Definitional unfolding of `chowOneIntersectionOfPointsTwoEmpty` via `chowOneIntersection`. -/
 lemma chowOneIntersectionOfPointsTwoEmpty_def (hX : Chow.pointsOfDimension X 2 = ∅)
     (a : LineBundleClass X) : chowOneIntersectionOfPointsTwoEmpty k X hX a = chowOneIntersection k
       X a (by rw [Chow.ratEquiv_eq_bot_of_pointsOfDimension_eq_empty X hX]; exact bot_le) := by
   rw [chowOneIntersectionOfPointsTwoEmpty]
+
 /-- Evaluating `chowOneIntersectionOfPointsTwoEmpty` on `[α]` recovers
 `oneCycleIntersection k X a α`. -/
 @[simp, grind =] lemma chowOneIntersectionOfPointsTwoEmpty_cycleClass
@@ -793,17 +840,20 @@ lemma chowOneIntersectionOfPointsTwoEmpty_def (hX : Chow.pointsOfDimension X 2 =
     (α : Chow.cyclesOfDimension X 1) : chowOneIntersectionOfPointsTwoEmpty k X hX a
       (Chow.cycleClass α) = oneCycleIntersection k X a α := by
   rw [chowOneIntersectionOfPointsTwoEmpty_def, chowOneIntersection_cycleClass]
+
 variable (X) in
 /-- **Unconditional Chow-group descent when `topologicalKrullDim X ≤ 1`.** -/
 def chowOneIntersectionOfDimLEOne (hdim : topologicalKrullDim X ≤ 1) (a : LineBundleClass X) :
     Chow.ChowGroup X 1 →+ ℤ := chowOneIntersectionOfPointsTwoEmpty k X
   (pointsOfDimension_two_eq_empty_of_topologicalKrullDim_le_one X hdim) a
+
 /-- Definitional unfolding of `chowOneIntersectionOfDimLEOne` via
 `chowOneIntersectionOfPointsTwoEmpty`. -/
 lemma chowOneIntersectionOfDimLEOne_def (hdim : topologicalKrullDim X ≤ 1) (a : LineBundleClass X) :
     chowOneIntersectionOfDimLEOne k X hdim a = chowOneIntersectionOfPointsTwoEmpty k X
       (pointsOfDimension_two_eq_empty_of_topologicalKrullDim_le_one X hdim) a := by
   rw [chowOneIntersectionOfDimLEOne]
+
 /-- Evaluating `chowOneIntersectionOfDimLEOne` on `[α]` recovers `oneCycleIntersection k X a α`.
 -/
 @[simp, grind =] lemma chowOneIntersectionOfDimLEOne_cycleClass (hdim : topologicalKrullDim X ≤ 1)
@@ -816,6 +866,7 @@ private lemma genericPoint_mem_pointsOfDimension_projectiveLine_rat :
     genericPoint (projectiveLine ℚ) ∈ Chow.pointsOfDimension (projectiveLine ℚ) 1 :=
   (Chow.mem_pointsOfDimension_iff_eq_genericPoint ℚ (n := 1)
     (Scheme.IsCurveOver.topologicalKrullDim_eq_one ℚ)).mpr rfl
+
 private lemma pointClosureIntersection_genericPoint_projectiveLine_rat
     (a : LineBundleClass (projectiveLine ℚ)) :
     pointClosureIntersection ℚ (genericPoint (projectiveLine ℚ)) a = eulerDegree ℚ a := by
@@ -829,6 +880,7 @@ private lemma pointClosureIntersection_genericPoint_projectiveLine_rat
   have := isIso_of_isClosedImmersion_of_surjective Z.subschemeι
   rw [pointClosureIntersection_def, intersectionNumber_def]
   exact eulerDegree_pullback_of_isIso_over ℚ Z.subschemeι a
+
 /-- **Positive and contrasting witnesses on `ℙ¹_ℚ`:** `[𝒪(1)] · [ℙ¹_ℚ] = 1` vs `1 · [ℙ¹_ℚ] = 0`. -/
 theorem exists_chowOneIntersection_projectiveLine_rat_eq_one_and_eq_zero :
     ∃ (hdim : topologicalKrullDim (projectiveLine ℚ) ≤ 1) (c : Chow.ChowGroup (projectiveLine ℚ) 1)

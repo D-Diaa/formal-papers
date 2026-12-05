@@ -53,11 +53,13 @@ instance uliftLanguageStructure {L : Language.{u, v}} {M : Type w} [L.Structure 
     L.Structure (ULift.{w'} M) where
   funMap f x := ULift.up (Structure.funMap f (ULift.down ∘ x))
   RelMap r x := Structure.RelMap r (ULift.down ∘ x)
+
 /-- Canonical `L`-isomorphism `ULift.{w'} M ≃[L] M` induced by `_root_.Equiv.ulift`. -/
 def Equiv.ulift (L : Language.{u, v}) (M : Type w) [L.Structure M] : ULift.{w'} M ≃[L] M where
   toEquiv := _root_.Equiv.ulift
   map_fun' _ _ := rfl
   map_rel' _ _ := Iff.rfl
+
 /-- Underlying equivalence of `Equiv.ulift L M`. -/
 theorem Equiv.ulift_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     (Equiv.ulift L M : ULift.{w'} M ≃[L] M).toEquiv = _root_.Equiv.ulift := rfl
@@ -67,12 +69,15 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 /-- Function symbols on `ULift M` act by lowering arguments, applying `funMap`, and lifting. -/
 @[simp, grind =] theorem ulift_funMap {n : ℕ} (f : L.Functions n) (x : Fin n → ULift.{w'} M) :
     Structure.funMap f x = ULift.up (Structure.funMap f (ULift.down ∘ x)) := rfl
+
 /-- Relation symbols on `ULift M` hold iff they hold on the lowered tuple in `M`. -/
 @[simp, grind =] theorem ulift_relMap {n : ℕ} (r : L.Relations n) (x : Fin n → ULift.{w'} M) :
     Structure.RelMap r x ↔ Structure.RelMap r (ULift.down ∘ x) := Iff.rfl
+
 /-- Forward evaluation of `Equiv.ulift L M` lowers an element via `ULift.down`. -/
 @[simp] theorem Equiv.ulift_apply (x : ULift.{w'} M) :
     (Equiv.ulift L M : ULift.{w'} M ≃[L] M) x = x.down := rfl
+
 /-- Inverse evaluation of `Equiv.ulift L M` lifts an element via `ULift.up`. -/
 @[simp] theorem Equiv.ulift_symm_apply (x : M) :
     (Equiv.ulift L M : ULift.{w'} M ≃[L] M).symm x = ULift.up x := rfl
@@ -106,6 +111,7 @@ inductive Derives (E : Set L.FinEquation) {α : Type u'} : L.Term α → L.Term 
 theorem Derives.of_mem_self {E : Set L.FinEquation} {e : L.FinEquation} (he : e ∈ E) :
     Derives E e.2.1 e.2.2 := by
   simpa only [Term.subst_var] using Derives.of_mem he Term.var
+
 /-- Equational derivability is closed under arbitrary syntactic term substitutions
 `τ : α → L.Term β`. -/
 theorem Derives.subst {E : Set L.FinEquation} {α : Type u'} {β : Type w'}
@@ -119,11 +125,13 @@ theorem Derives.subst {E : Set L.FinEquation} {α : Type u'} {β : Type w'}
   | symm _ ih => exact ih.symm
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
   | func f _ ih => exact Derives.func f ih
+
 /-- Equational derivability is closed under arbitrary variable relabelling `g : α → β`. -/
 theorem Derives.relabel {E : Set L.FinEquation} {α : Type u'} {β : Type w'}
     {t₁ t₂ : L.Term α} (h : Derives E t₁ t₂) (g : α → β) :
     Derives E (t₁.relabel g) (t₂.relabel g) := by
   rw [Term.relabel_eq_subst, Term.relabel_eq_subst]; exact h.subst (Term.var ∘ g)
+
 /-- Equational derivability is monotone in the axiom set `E`. -/
 theorem Derives.mono {E₁ E₂ : Set L.FinEquation} (hE : E₁ ⊆ E₂) {α : Type u'}
     {t₁ t₂ : L.Term α} (h : Derives E₁ t₁ t₂) : Derives E₂ t₁ t₂ := by
@@ -133,12 +141,14 @@ theorem Derives.mono {E₁ E₂ : Set L.FinEquation} (hE : E₁ ⊆ E₂) {α : 
   | symm _ ih => exact ih.symm
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
   | func f _ ih => exact Derives.func f ih
+
 /-- Substituting pointwise `Derives E`-equivalent terms into any term `t` yields `Derives E`-related
 results. -/
 theorem Derives.subst_congr {E : Set L.FinEquation} {α : Type u'} {β : Type w'}
     {σ₁ σ₂ : β → L.Term α} (hσ : ∀ b, Derives E (σ₁ b) (σ₂ b)) (t : L.Term β) :
     Derives E (t.subst σ₁) (t.subst σ₂) := by
   induction t with | var b => exact hσ b | func f _ ih => exact Derives.func f ih
+
 /-- Cut (transitivity) rule for equational derivability: if every axiom of `E₂` is derivable from
 `E₁`, then every consequence of `E₂` is derivable from `E₁`. -/
 theorem Derives.cut {E₁ E₂ : Set L.FinEquation} {α : Type u'} {t₁ t₂ : L.Term α}
@@ -149,6 +159,7 @@ theorem Derives.cut {E₁ E₂ : Set L.FinEquation} {α : Type u'} {t₁ t₂ : 
   | symm _ ih => exact ih.symm
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
   | func f _ ih => exact Derives.func f ih
+
 /-- **Soundness of Birkhoff's equational calculus**: if an `L`-structure `M` satisfies every axiom
 in `E`, then `M` satisfies every equation derivable from `E`. -/
 theorem Derives.sound {E : Set L.FinEquation} {M : Type w} [L.Structure M]
@@ -167,16 +178,20 @@ theorem Derives.sound {E : Set L.FinEquation} {M : Type w} [L.Structure M]
 def derivesCongruence (E : Set L.FinEquation) (α : Type u') : L.Congruence (L.Term α) where
   toSetoid := ⟨Derives E, ⟨Derives.refl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩⟩
   fun_equiv' := fun f _ _ h ↦ Derives.func f h
+
 /-- Definitional equality for the underlying relation of `derivesCongruence`. -/
 theorem derivesCongruence_def (E : Set L.FinEquation) (α : Type u') :
     (derivesCongruence E α : L.Term α → L.Term α → Prop) = Derives E := rfl
+
 /-- Two terms are related by `derivesCongruence E α` iff `Derives E t₁ t₂`. -/
 @[simp, grind =] theorem derivesCongruence_rel {E : Set L.FinEquation} {α : Type u'}
     {t₁ t₂ : L.Term α} : derivesCongruence E α t₁ t₂ ↔ Derives E t₁ t₂ := Iff.rfl
+
 /-- `derivesCongruence E α` is a fully invariant congruence on `L.Term α`. -/
 @[simp] theorem derivesCongruence_isFullyInvariant (E : Set L.FinEquation) (α : Type u') :
     (derivesCongruence E α).IsFullyInvariant :=
   Congruence.isFullyInvariant_iff_subst.mpr fun σ _ _ h ↦ h.subst σ
+
 /-- The syntactic quotient structure `(derivesCongruence E α).Quotient` satisfies every axiom
 `e ∈ E`. -/
 theorem derivesCongruence_quotient_satisfies (E : Set L.FinEquation) (α : Type u')
@@ -189,6 +204,7 @@ theorem derivesCongruence_quotient_satisfies (E : Set L.FinEquation) (α : Type 
     (derivesCongruence E α).realize_term_quotMk, Term.realize_term_eq_subst,
     Term.realize_term_eq_subst, (derivesCongruence E α).quotMk_eq_iff, derivesCongruence_rel]
   exact Derives.of_mem he σ
+
 /-- An `α`-equation holds in `(derivesCongruence E α).Quotient` iff it is derivable from `E`. -/
 theorem derivesCongruence_quotient_satisfies_iff (E : Set L.FinEquation) {α : Type u'}
     {t₁ t₂ : L.Term α} :
@@ -213,6 +229,7 @@ theorem derives_iff_forall_modelsFinEquations {E : Set L.FinEquation} {α : Type
       (Equiv.ulift L Q).satisfiesEquation_iff.mpr (derivesCongruence_quotient_satisfies E α he)
   exact (derivesCongruence_quotient_satisfies_iff E).mp
     ((Equiv.ulift L Q).satisfiesEquation_iff.mp (hsem QU hQU))
+
 /-- **Birkhoff's Equational Completeness Theorem (finitary specialization)**: a finitary equation
 `t₁ ≈ t₂` over `Fin n` is derivable from `E` iff it holds in every model of `E` in universe
 `max u w`. -/
@@ -221,6 +238,7 @@ theorem derives_fin_iff_forall_modelsFinEquations {E : Set L.FinEquation} {n : �
     Derives E t₁ t₂ ↔
       ∀ A ∈ modelsFinEquations.{u, v, max u w} E, SatisfiesEquation A t₁ t₂ :=
   derives_iff_forall_modelsFinEquations.{u, v, w, 0}
+
 /-- **Birkhoff's Equational Completeness Theorem (small language)**: over `L₀ : Language.{0, 0}` and
 any carrier universe `w`, a finitary equation `t₁ ≈ t₂` is derivable from `E` iff it holds in every
 model of `E` in universe `w`. -/
@@ -228,6 +246,7 @@ theorem derives_fin_iff_forall_modelsFinEquations_zero {L₀ : Language.{0, 0}}
     {E : Set L₀.FinEquation} {n : ℕ} {t₁ t₂ : L₀.Term (Fin n)} :
     Derives E t₁ t₂ ↔ ∀ A ∈ modelsFinEquations.{0, 0, w} E, SatisfiesEquation A t₁ t₂ :=
   derives_fin_iff_forall_modelsFinEquations.{0, 0, w}
+
 /-- Syntactic congruence `derivesCongruence E α` coincides with `equationalCongruence` of
 `modelsFinEquations E` in universe `max u u' w`. -/
 theorem derivesCongruence_eq_equationalCongruence_modelsFinEquations
@@ -236,6 +255,7 @@ theorem derivesCongruence_eq_equationalCongruence_modelsFinEquations
   Congruence.ext fun _ _ ↦ by
     rw [derivesCongruence_rel, equationalCongruence_rel]
     exact derives_iff_forall_modelsFinEquations.{u, v, w, u'}
+
 /-- The finitary equational theory of `modelsFinEquations E` in universe `max u w` consists
 precisely of the finitary equations derivable from `E`. -/
 theorem finEquationalTheory_modelsFinEquations_eq_derives (E : Set L.FinEquation) :
@@ -269,6 +289,7 @@ theorem Derives.exists_finset_subset {E : Set L.FinEquation} {α : Type u'}
     · intro e he; rw [Finset.mem_coe, Finset.mem_biUnion] at he
       obtain ⟨i, _, hei⟩ := he; exact hFE i hei
     · exact Finset.coe_subset.mpr (Finset.subset_biUnion_of_mem F (Finset.mem_univ i))
+
 /-- **Equational Compactness (semantic form)**: if an equation `t₁ ≈ t₂` holds in every model of
 `E` in universe `max u u' w`, then there is a finite subset `F ⊆ E` whose models in every universe
 `w'` satisfy `t₁ ≈ t₂`. -/
@@ -294,12 +315,15 @@ variable {L : Language.{u, v}}
 finitary equations satisfied by `M`. -/
 def finEqTheory (L : Language.{u, v}) (M : Type w) [L.Structure M] : Set L.FinEquation :=
   {e : L.FinEquation | SatisfiesEquation M e.2.1 e.2.2}
+
 /-- Definitional equality for `finEqTheory`. -/
 theorem finEqTheory_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     finEqTheory L M = {e : L.FinEquation | SatisfiesEquation M e.2.1 e.2.2} := rfl
+
 /-- A finitary equation lies in `finEqTheory L M` iff `M` satisfies it. -/
 @[simp, grind =] theorem mem_finEqTheory_iff {M : Type w} [L.Structure M] {e : L.FinEquation} :
     e ∈ finEqTheory L M ↔ SatisfiesEquation M e.2.1 e.2.2 := Iff.rfl
+
 /-- `finEqTheory L M` coincides with `finEquationalTheory {M}` of the singleton bundled class. -/
 theorem finEqTheory_eq_finEquationalTheory_singleton (M : Type w) [L.Structure M] :
     finEqTheory L M =
@@ -307,17 +331,21 @@ theorem finEqTheory_eq_finEquationalTheory_singleton (M : Type w) [L.Structure M
   ext e
   simp only [mem_finEqTheory_iff, mem_finEquationalTheory_iff, Set.mem_singleton_iff, forall_eq]
   rfl
+
 /-- `finEquationalTheory K` is the intersection of `finEqTheory L A` over all `A ∈ K`. -/
 theorem finEquationalTheory_eq_iInter_finEqTheory (K : Set (Bundled.{w} L.Structure)) :
     finEquationalTheory K = ⋂ A ∈ K, finEqTheory L A := by
   ext e; simp only [mem_finEquationalTheory_iff, Set.mem_iInter, mem_finEqTheory_iff]
+
 /-- The terminal structure `PUnit` satisfies every finitary equation. -/
 @[simp] theorem finEqTheory_punit : finEqTheory L PUnit.{w + 1} = Set.univ := by
   ext e; simp only [mem_finEqTheory_iff, Set.mem_univ, iff_true]; exact SatisfiesEquation.punit _ _
+
 /-- `finEqTheory L M` is closed under syntactic derivability `Derives`. -/
 theorem mem_finEqTheory_of_derives {M : Type w} [L.Structure M] {E : Set L.FinEquation}
     (hE : E ⊆ finEqTheory L M) {e : L.FinEquation} (hd : Derives E e.2.1 e.2.2) :
     e ∈ finEqTheory L M := hd.sound fun _ hf ↦ mem_finEqTheory_iff.mp (hE hf)
+
 /-- `finEquationalTheory K` is closed under syntactic derivability `Derives`. -/
 theorem mem_finEquationalTheory_of_derives {K : Set (Bundled.{w} L.Structure)}
     {E : Set L.FinEquation} (hE : E ⊆ finEquationalTheory K) {e : L.FinEquation}
@@ -328,28 +356,35 @@ theorem mem_finEquationalTheory_of_derives {K : Set (Bundled.{w} L.Structure)}
 in `T` is syntactically derivable from `E`. -/
 def IsBasisFor (E T : Set L.FinEquation) : Prop :=
   E ⊆ T ∧ ∀ e ∈ T, Derives E e.2.1 e.2.2
+
 /-- Definitional equality for `IsBasisFor`. -/
 theorem isBasisFor_def (E T : Set L.FinEquation) :
     IsBasisFor E T = (E ⊆ T ∧ ∀ e ∈ T, Derives E e.2.1 e.2.2) := rfl
+
 /-- `IsBasisFor E T` holds iff `E ⊆ T` and every `e ∈ T` is derivable from `E`. -/
 @[grind =] theorem isBasisFor_iff {E T : Set L.FinEquation} :
     IsBasisFor E T ↔ E ⊆ T ∧ ∀ e ∈ T, Derives E e.2.1 e.2.2 := Iff.rfl
+
 /-- Every set of finitary equations is an equational basis for itself. -/
 @[simp] theorem isBasisFor_self (T : Set L.FinEquation) : IsBasisFor T T :=
   ⟨Set.Subset.rfl, fun _ he ↦ Derives.of_mem_self he⟩
+
 /-- Being an equational basis is transitive. -/
 theorem IsBasisFor.trans {E₁ E₂ T : Set L.FinEquation}
     (h₁ : IsBasisFor E₁ E₂) (h₂ : IsBasisFor E₂ T) : IsBasisFor E₁ T :=
   ⟨h₁.1.trans h₂.1, fun e he ↦ (h₂.2 e he).cut h₁.2⟩
+
 /-- Enlarging a basis `E₁` inside `T` preserves being a basis for `T`. -/
 theorem IsBasisFor.mono_left {E₁ E₂ T : Set L.FinEquation}
     (h₁ : IsBasisFor E₁ T) (hsub : E₁ ⊆ E₂) (h₂T : E₂ ⊆ T) : IsBasisFor E₂ T :=
   ⟨h₂T, fun e he ↦ (h₁.2 e he).mono hsub⟩
+
 /-- An equational basis `E` for `T` derives the same equations as `T` over every variable type
 `α`. -/
 theorem IsBasisFor.derives_iff {E T : Set L.FinEquation} (h : IsBasisFor E T) {α : Type u'}
     {t₁ t₂ : L.Term α} : Derives E t₁ t₂ ↔ Derives T t₁ t₂ :=
   ⟨Derives.mono h.1, fun hd ↦ hd.cut h.2⟩
+
 /-- For a deductively closed theory `T`, `E` is a basis for `T` iff `T` consists precisely of the
 finitary equations derivable from `E`. -/
 theorem isBasisFor_iff_forall_iff {E T : Set L.FinEquation}
@@ -357,6 +392,7 @@ theorem isBasisFor_iff_forall_iff {E T : Set L.FinEquation}
     IsBasisFor E T ↔ ∀ e : L.FinEquation, Derives E e.2.1 e.2.2 ↔ e ∈ T :=
   ⟨fun h e ↦ ⟨fun hd ↦ hT e (hd.mono h.1), h.2 e⟩,
    fun h ↦ ⟨fun e he ↦ (h e).mp (Derives.of_mem_self he), fun e he ↦ (h e).mpr he⟩⟩
+
 /-- For a deductively closed theory `T`, `E` is a basis for `T` iff `E` and `T` cut out the exact
 same equational model class in universe `max u w`. -/
 theorem isBasisFor_iff_modelsFinEquations_eq {E T : Set L.FinEquation}
@@ -376,6 +412,7 @@ theorem isBasisFor_iff_modelsFinEquations_eq {E T : Set L.FinEquation}
         _ = T := hT_eq
     · rw [← hT_eq, ← hEq, finEquationalTheory_modelsFinEquations_eq_derives.{u, v, w}] at he
       exact he
+
 /-- `E` is an equational basis for `finEquationalTheory K` iff `Mod(E) = Mod(Id(K))` in universe
 `max u w`. -/
 theorem isBasisFor_finEquationalTheory_iff_modelsFinEquations_eq
@@ -385,6 +422,7 @@ theorem isBasisFor_finEquationalTheory_iff_modelsFinEquations_eq
         modelsFinEquations.{u, v, max u w} (finEquationalTheory K) :=
   isBasisFor_iff_modelsFinEquations_eq.{u, v, w} fun _ hd ↦
     mem_finEquationalTheory_of_derives Set.Subset.rfl hd
+
 /-- Over an algebraic language `L`, `E` is an equational basis for `finEquationalTheory K`
 (`K` in universe `max u w`) iff `Mod(E) = HSP(K)`. -/
 theorem isBasisFor_finEquationalTheory_iff_eq_classHSP [L.IsAlgebraic]
@@ -392,6 +430,7 @@ theorem isBasisFor_finEquationalTheory_iff_eq_classHSP [L.IsAlgebraic]
     IsBasisFor E (finEquationalTheory K) ↔ modelsFinEquations.{u, v, max u w} E = classHSP K := by
   rw [isBasisFor_finEquationalTheory_iff_modelsFinEquations_eq.{u, v, w},
     modelsFinEquations_finEquationalTheory_eq_classHSP]
+
 /-- Any set of finitary equations `E` is an equational basis for the equational theory of its model
 class `Mod(E)` in universe `max u w`. -/
 theorem isBasisFor_finEquationalTheory_modelsFinEquations (E : Set L.FinEquation) :
@@ -403,18 +442,22 @@ theorem isBasisFor_finEquationalTheory_modelsFinEquations (E : Set L.FinEquation
 `F : Finset L.FinEquation`. -/
 def IsFinitelyBasedTheory (T : Set L.FinEquation) : Prop :=
   ∃ F : Finset L.FinEquation, IsBasisFor (F : Set L.FinEquation) T
+
 /-- Definitional equality for `IsFinitelyBasedTheory`. -/
 theorem isFinitelyBasedTheory_def (T : Set L.FinEquation) :
     IsFinitelyBasedTheory T =
       ∃ F : Finset L.FinEquation, IsBasisFor (F : Set L.FinEquation) T := rfl
+
 /-- `IsFinitelyBasedTheory T` holds iff `T` has a `Finset` equational basis. -/
 @[grind =] theorem isFinitelyBasedTheory_iff {T : Set L.FinEquation} :
     IsFinitelyBasedTheory T ↔
       ∃ F : Finset L.FinEquation, IsBasisFor (F : Set L.FinEquation) T := Iff.rfl
+
 /-- Any theory admitting a `Set.Finite` equational basis is finitely based. -/
 theorem IsBasisFor.isFinitelyBasedTheory {E T : Set L.FinEquation}
     (hE : IsBasisFor E T) (hfin : E.Finite) : IsFinitelyBasedTheory T :=
   ⟨hfin.toFinset, by simpa only [Set.Finite.coe_toFinset] using hE⟩
+
 /-- The universal equational theory `Set.univ` is finitely based by the single equation
 `x₀ ≈ x₁`. -/
 @[simp] theorem isFinitelyBasedTheory_univ :
@@ -426,12 +469,15 @@ theorem IsBasisFor.isFinitelyBasedTheory {E T : Set L.FinEquation}
 is finitely based. -/
 def IsFinitelyBased (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   IsFinitelyBasedTheory (finEqTheory L M)
+
 /-- Definitional equality for `IsFinitelyBased`. -/
 theorem isFinitelyBased_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsFinitelyBased L M = IsFinitelyBasedTheory (finEqTheory L M) := rfl
+
 /-- `IsFinitelyBased L M` holds iff `finEqTheory L M` is finitely based. -/
 @[grind =] theorem isFinitelyBased_iff {M : Type w} [L.Structure M] :
     IsFinitelyBased L M ↔ IsFinitelyBasedTheory (finEqTheory L M) := Iff.rfl
+
 /-- The terminal structure `PUnit` is finitely based. -/
 @[simp] theorem isFinitelyBased_punit : IsFinitelyBased L PUnit.{w + 1} := by
   rw [isFinitelyBased_iff, finEqTheory_punit]; exact isFinitelyBasedTheory_univ
@@ -440,20 +486,24 @@ theorem isFinitelyBased_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
 whose equations all use at most `k` variables for some `k : ℕ`. -/
 def IsBoundedVarBased (T : Set L.FinEquation) : Prop :=
   ∃ k : ℕ, ∃ E : Set L.FinEquation, (∀ e ∈ E, e.1 ≤ k) ∧ IsBasisFor E T
+
 /-- Definitional equality for `IsBoundedVarBased`. -/
 theorem isBoundedVarBased_def (T : Set L.FinEquation) :
     IsBoundedVarBased T =
       ∃ k : ℕ, ∃ E : Set L.FinEquation, (∀ e ∈ E, e.1 ≤ k) ∧ IsBasisFor E T := rfl
+
 /-- `IsBoundedVarBased T` holds iff `T` has an equational basis in uniformly bounded arity. -/
 @[grind =] theorem isBoundedVarBased_iff {T : Set L.FinEquation} :
     IsBoundedVarBased T ↔
       ∃ k : ℕ, ∃ E : Set L.FinEquation, (∀ e ∈ E, e.1 ≤ k) ∧ IsBasisFor E T := Iff.rfl
+
 /-- Every finitely based equational theory is bounded-variable based. -/
 theorem IsFinitelyBasedTheory.isBoundedVarBased {T : Set L.FinEquation}
     (h : IsFinitelyBasedTheory T) : IsBoundedVarBased T := by
   obtain ⟨F, hF⟩ := h
   exact ⟨F.sup Sigma.fst, (F : Set L.FinEquation),
     fun e he ↦ Finset.le_sup (f := Sigma.fst) (Finset.mem_coe.mp he), hF⟩
+
 /-- Contrapositive criterion for non-finite basability: a theory that is not bounded-variable based
 cannot be finitely based. -/
 theorem not_isFinitelyBasedTheory_of_not_isBoundedVarBased {T : Set L.FinEquation}
@@ -478,11 +528,13 @@ theorem finEqTheory_freeAlgebra_of_infinite (K : Set (Bundled.{w} L.Structure))
   have hvu : v ∘ emb = u := funext fun i ↦ emb.injective.extend_apply u (fun _ ↦ a₀) i
   simpa only [Term.realize_relabel, hvu] using
     satisfiesEquation_iff.mp ((equationalCongruence_rel.mp hrel) A hA) v
+
 /-- The countably generated relativized free algebra `FreeAlgebra K ℕ` satisfies the exact same
 finitary identities as `K`: `Id(F_K(ℕ)) = Id(K)`. -/
 theorem finEqTheory_freeAlgebra_nat (K : Set (Bundled.{w} L.Structure)) :
     finEqTheory L (FreeAlgebra K ℕ) = finEquationalTheory K :=
   finEqTheory_freeAlgebra_of_infinite K ℕ
+
 /-- `FreeAlgebra K ℕ` is finitely based iff the finitary equational theory of `K` is finitely
 based. -/
 theorem isFinitelyBased_freeAlgebra_nat_iff (K : Set (Bundled.{w} L.Structure)) :
@@ -507,6 +559,7 @@ theorem exists_finset_isBasisFor_of_isFinitelyBased {E T : Set L.FinEquation}
   have hgG : g ∈ G := Finset.mem_coe.mp hg
   exact (hFgd ⟨g, hgG⟩).mono <|
     Finset.coe_subset.mpr (Finset.subset_biUnion_of_mem Fg (Finset.mem_attach G ⟨g, hgG⟩))
+
 /-- Relative to a finite `E₀ ⊆ T`, `T` is finitely based iff `E₀ ∪ F` bases `T` for some finite
 `F`. -/
 theorem isFinitelyBasedTheory_iff_exists_finset_union {E₀ : Finset L.FinEquation}
@@ -517,6 +570,7 @@ theorem isFinitelyBasedTheory_iff_exists_finset_union {E₀ : Finset L.FinEquati
   classical
   exact ⟨fun ⟨F, hF⟩ ↦ ⟨F, hF.mono_left Set.subset_union_right (Set.union_subset hE₀ hF.1)⟩,
     fun ⟨F, hF⟩ ↦ ⟨E₀ ∪ F, by simpa only [Finset.coe_union] using hF⟩⟩
+
 /-- Relative finite-basis compactness: if `E₀ ∪ E` bases a finitely based `T` (`E₀` finite), then
 `E₀ ∪ F` bases `T` for some finite `F ⊆ E`. -/
 theorem exists_finset_subset_union_isBasisFor_of_isFinitelyBased {E₀ : Finset L.FinEquation}
@@ -555,6 +609,7 @@ theorem SatisfiesEquation.prod_iff {M : Type w} {N : Type w'} [L.Structure M] [L
   ⟨fun h ↦ ⟨SatisfiesEquation.of_surjective (Hom.fst L M N) Prod.fst_surjective h,
      SatisfiesEquation.of_surjective (Hom.snd L M N) Prod.snd_surjective h⟩,
    fun ⟨hM, hN⟩ ↦ hM.prod hN⟩
+
 /-- An indexed direct product `∀ i, M i` of nonempty structures satisfies an equation iff every
 factor `M i` satisfies it. -/
 theorem SatisfiesEquation.pi_iff {ι : Type*} {M : ι → Type*} [∀ i, L.Structure (M i)]
@@ -563,24 +618,28 @@ theorem SatisfiesEquation.pi_iff {ι : Type*} {M : ι → Type*} [∀ i, L.Struc
   refine ⟨fun h i ↦ SatisfiesEquation.of_surjective (Hom.proj L M i) ?_ h, SatisfiesEquation.pi⟩
   intro x; classical
   exact ⟨Function.update (fun j ↦ Classical.arbitrary (M j)) i x, by simp⟩
+
 /-- The finitary equational theory of a binary direct product of nonempty structures is the
 intersection of the theories of its factors. -/
 theorem finEqTheory_prod {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     [Nonempty M] [Nonempty N] :
     finEqTheory L (M × N) = finEqTheory L M ∩ finEqTheory L N := by
   ext e; simp only [mem_finEqTheory_iff, Set.mem_inter_iff, SatisfiesEquation.prod_iff]
+
 /-- The finitary equational theory of an indexed direct product of nonempty structures is the
 indexed intersection of the theories of its factors. -/
 theorem finEqTheory_pi {ι : Type*} {M : ι → Type*} [∀ i, L.Structure (M i)]
     [∀ i, Nonempty (M i)] :
     finEqTheory L (∀ i, M i) = ⋂ i, finEqTheory L (M i) := by
   ext e; simp only [mem_finEqTheory_iff, Set.mem_iInter, SatisfiesEquation.pi_iff]
+
 /-- The finitary equational theory of a union of classes is the intersection of their theories. -/
 theorem finEquationalTheory_union {K₁ K₂ : Set (Bundled.{w} L.Structure)} :
     finEquationalTheory (K₁ ∪ K₂) = finEquationalTheory K₁ ∩ finEquationalTheory K₂ := by
   ext e; simp only [mem_finEquationalTheory_iff, Set.mem_union, Set.mem_inter_iff]
   exact ⟨fun h ↦ ⟨fun A hA ↦ h A (Or.inl hA), fun A hA ↦ h A (Or.inr hA)⟩,
     fun ⟨h₁, h₂⟩ A hA ↦ hA.elim (h₁ A) (h₂ A)⟩
+
 /-- For nonempty structures `M, N` in the same universe, `Id(M × N) = Id({M, N})`. -/
 theorem finEqTheory_prod_eq_finEquationalTheory_pair {M N : Type w}
     [L.Structure M] [L.Structure N] [Nonempty M] [Nonempty N] :
@@ -591,6 +650,7 @@ theorem finEqTheory_prod_eq_finEquationalTheory_pair {M N : Type w}
   rw [finEqTheory_prod, finEqTheory_eq_finEquationalTheory_singleton M,
     finEqTheory_eq_finEquationalTheory_singleton N, ← finEquationalTheory_union,
     Set.singleton_union]
+
 /-- Over an algebraic language `L`, the variety generated by a binary product `M × N` of nonempty
 structures equals the variety generated by `{M, N}`: `HSP(M × N) = HSP({M, N})`. -/
 theorem classHSP_singleton_prod [L.IsAlgebraic] {M N : Type (max u w)}
@@ -608,16 +668,19 @@ theorem finEqTheory_prod_eq_left_of_subset {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] [Nonempty M] [Nonempty N]
     (h : finEqTheory L M ⊆ finEqTheory L N) : finEqTheory L (M × N) = finEqTheory L M := by
   rw [finEqTheory_prod, Set.inter_eq_left.mpr h]
+
 /-- **Product absorption (right)**: `Id(N) ⊆ Id(M)` gives `Id(M × N) = Id(N)` (nonempty `M, N`). -/
 theorem finEqTheory_prod_eq_right_of_subset {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] [Nonempty M] [Nonempty N]
     (h : finEqTheory L N ⊆ finEqTheory L M) : finEqTheory L (M × N) = finEqTheory L N := by
   rw [finEqTheory_prod, Set.inter_eq_right.mpr h]
+
 /-- **Finite-basis absorption (left)**: `Id(M) ⊆ Id(N)` gives `IsFinitelyBased` equivalence. -/
 theorem isFinitelyBased_prod_iff_left_of_subset {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] [Nonempty M] [Nonempty N]
     (h : finEqTheory L M ⊆ finEqTheory L N) : IsFinitelyBased L (M × N) ↔ IsFinitelyBased L M := by
   rw [isFinitelyBased_def, isFinitelyBased_def, finEqTheory_prod_eq_left_of_subset h]
+
 /-- **Finite-basis absorption (right)**: `Id(N) ⊆ Id(M)` gives `IsFinitelyBased` equivalence. -/
 theorem isFinitelyBased_prod_iff_right_of_subset {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] [Nonempty M] [Nonempty N]
@@ -628,36 +691,43 @@ theorem isFinitelyBased_prod_iff_right_of_subset {M : Type w} {N : Type w'}
 theorem finEqTheory_subset_of_injective {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (f : N →[L] M) (hf : Function.Injective f) :
     finEqTheory L M ⊆ finEqTheory L N := fun _ he ↦ SatisfiesEquation.of_injective f hf he
+
 /-- `L`-embeddings `N ↪[L] M` induce inclusion `Id(M) ⊆ Id(N)`. -/
 theorem finEqTheory_subset_of_embedding {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (e : N ↪[L] M) : finEqTheory L M ⊆ finEqTheory L N :=
   fun _ he ↦ e.satisfiesEquation he
+
 /-- Surjective `L`-homomorphisms `M →[L] N` induce inclusion `Id(M) ⊆ Id(N)`. -/
 theorem finEqTheory_subset_of_surjective {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (f : M →[L] N) (hf : Function.Surjective f) :
     finEqTheory L M ⊆ finEqTheory L N := fun _ he ↦ SatisfiesEquation.of_surjective f hf he
+
 /-- Product absorption along `e : N ↪[L] M` (`N` nonempty): `Id(M × N) = Id(M)`. -/
 theorem finEqTheory_prod_eq_left_of_embedding {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] [Nonempty N] (e : N ↪[L] M) :
     finEqTheory L (M × N) = finEqTheory L M := by
   have : Nonempty M := ⟨e (Classical.arbitrary N)⟩
   exact finEqTheory_prod_eq_left_of_subset (finEqTheory_subset_of_embedding e)
+
 /-- Finite-basis absorption along `e : N ↪[L] M` (`N` nonempty). -/
 theorem isFinitelyBased_prod_iff_left_of_embedding {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] [Nonempty N] (e : N ↪[L] M) :
     IsFinitelyBased L (M × N) ↔ IsFinitelyBased L M := by
   rw [isFinitelyBased_def, isFinitelyBased_def, finEqTheory_prod_eq_left_of_embedding e]
+
 /-- Product absorption along surjective `f : M →[L] N` (`M` nonempty): `Id(M × N) = Id(M)`. -/
 theorem finEqTheory_prod_eq_left_of_surjective {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] [Nonempty M] (f : M →[L] N) (hf : Function.Surjective f) :
     finEqTheory L (M × N) = finEqTheory L M := by
   have : Nonempty N := ⟨f (Classical.arbitrary M)⟩
   exact finEqTheory_prod_eq_left_of_subset (finEqTheory_subset_of_surjective f hf)
+
 /-- Finite-basis absorption along surjective `f : M →[L] N` (`M` nonempty). -/
 theorem isFinitelyBased_prod_iff_left_of_surjective {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] [Nonempty M] (f : M →[L] N) (hf : Function.Surjective f) :
     IsFinitelyBased L (M × N) ↔ IsFinitelyBased L M := by
   rw [isFinitelyBased_def, isFinitelyBased_def, finEqTheory_prod_eq_left_of_surjective f hf]
+
 /-- Product absorption for `N ∈ classHSP {M}` (`M, N` nonempty): `Id(M × N) = Id(M)`. -/
 theorem finEqTheory_prod_eq_left_of_mem_classHSP {M N : Type w}
     [L.Structure M] [L.Structure N] [Nonempty M] [Nonempty N]
@@ -668,6 +738,7 @@ theorem finEqTheory_prod_eq_left_of_mem_classHSP {M N : Type w}
     (mem_modelsFinEquations_iff.mp
       (classHSP_subset_modelsFinEquations_finEquationalTheory _ hN)) e
       ((finEqTheory_eq_finEquationalTheory_singleton M).subset he)
+
 /-- Finite-basis absorption for `N ∈ classHSP {M}` (`M, N` nonempty). -/
 theorem isFinitelyBased_prod_iff_left_of_mem_classHSP {M N : Type w}
     [L.Structure M] [L.Structure N] [Nonempty M] [Nonempty N]
@@ -680,13 +751,16 @@ theorem isFinitelyBased_prod_iff_left_of_mem_classHSP {M N : Type w}
 theorem Equiv.finEqTheory_eq {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     (e : M ≃[L] N) : finEqTheory L M = finEqTheory L N := by
   ext eq; simp only [mem_finEqTheory_iff]; exact e.satisfiesEquation_iff
+
 /-- Finite basability is invariant under `L`-isomorphism. -/
 theorem Equiv.isFinitelyBased_iff {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     (e : M ≃[L] N) : IsFinitelyBased L M ↔ IsFinitelyBased L N := by
   rw [isFinitelyBased_def, isFinitelyBased_def, e.finEqTheory_eq]
+
 /-- Universe lifting preserves the finitary equational theory of any `L`-structure. -/
 @[simp] theorem finEqTheory_ulift (M : Type w) [L.Structure M] :
     finEqTheory L (ULift.{w'} M) = finEqTheory L M := (Equiv.ulift L M).finEqTheory_eq
+
 /-- Universe lifting preserves finite basability of any `L`-structure. -/
 @[simp] theorem isFinitelyBased_ulift_iff (M : Type w) [L.Structure M] :
     IsFinitelyBased L (ULift.{w'} M) ↔ IsFinitelyBased L M := (Equiv.ulift L M).isFinitelyBased_iff
@@ -705,27 +779,33 @@ theorem ringFinEquations_finite : ringFinEquations.Finite := by
       | .oneMul => 4 | .mulOne => 5 | .leftDistrib => 6 | .rightDistrib => 7)
       (by intro a b h; cases a <;> cases b <;> simp_all)
   rw [ringFinEquations_def]; exact Set.finite_range _
+
 /-- The set `commRingFinEquations` of nine commutative ring axioms is finite. -/
 theorem commRingFinEquations_finite : commRingFinEquations.Finite :=
   ringFinEquations_finite.insert _
+
 /-- `ringFinEquations` is an equational basis for `finEquationalTheory ringClass.{w}`. -/
 theorem isBasisFor_ringFinEquations :
     IsBasisFor ringFinEquations (finEquationalTheory ringClass.{w}) := by
   rw [ringClass_def]; exact isBasisFor_finEquationalTheory_modelsFinEquations.{0, 0, w} _
+
 /-- **Positive basis witness**: `commRingFinEquations` is an equational basis for
 `finEquationalTheory commRingClass.{w}`. -/
 theorem isBasisFor_commRingFinEquations :
     IsBasisFor commRingFinEquations (finEquationalTheory commRingClass.{w}) := by
   rw [commRingClass_def]; exact isBasisFor_finEquationalTheory_modelsFinEquations.{0, 0, w} _
+
 /-- The equational theory of associative unital rings is finitely based. -/
 theorem isFinitelyBasedTheory_ringClass :
     IsFinitelyBasedTheory (finEquationalTheory ringClass.{w}) :=
   isBasisFor_ringFinEquations.isFinitelyBasedTheory ringFinEquations_finite
+
 /-- **Positive finite-basis witness**: the equational theory of commutative rings is finitely
 based. -/
 theorem isFinitelyBasedTheory_commRingClass :
     IsFinitelyBasedTheory (finEquationalTheory commRingClass.{w}) :=
   isBasisFor_commRingFinEquations.isFinitelyBasedTheory commRingFinEquations_finite
+
 /-- `FreeAlgebra commRingClass.{0} ℕ` is a nontrivial commutative ring. -/
 theorem nontrivial_freeAlgebra_commRingClass_nat :
     Nontrivial (FreeAlgebra commRingClass.{0} ℕ) := by
@@ -734,11 +814,13 @@ theorem nontrivial_freeAlgebra_commRingClass_nat :
     (equationalCongruence_rel.mp (FreeAlgebra.quotMk_eq_iff.mp h)) uliftIntBundled.{0}
       uliftIntBundled_mem_commRingClass (fun _ ↦ ULift.up (0 : ℤ))
   omega
+
 /-- **Positive algebra witness**: `FreeAlgebra commRingClass.{0} ℕ` is a nontrivial finitely based
 `Language.ring`-structure. -/
 theorem isFinitelyBased_freeAlgebra_commRingClass_nat :
     IsFinitelyBased Language.ring (FreeAlgebra commRingClass.{0} ℕ) :=
   (isFinitelyBased_freeAlgebra_nat_iff commRingClass.{0}).mpr isFinitelyBasedTheory_commRingClass
+
 /-- **Negative basis witness**: `ringFinEquations` is not an equational basis for
 `finEqTheory Language.ring ℤ`, since `Matrix (Fin 2) (Fin 2) ℤ` models `ringFinEquations` while
 failing multiplicative commutativity. -/
@@ -757,30 +839,38 @@ theorem not_isBasisFor_ringFinEquations_int :
 
 /-- Algebraic language with a single function symbol of every finite arity `n : ℕ`. -/
 def natArityLanguage : Language.{0, 0} := ⟨fun _ ↦ PUnit, fun _ ↦ PEmpty⟩
+
 /-- `natArityLanguage` is an algebraic language. -/
 instance instIsAlgebraicNatArityLanguage : natArityLanguage.IsAlgebraic :=
   fun _ ↦ (inferInstance : IsEmpty PEmpty)
+
 /-- The unique `n`-ary function symbol of `natArityLanguage`. -/
 def natAritySymb (n : ℕ) : natArityLanguage.Functions n := PUnit.unit
+
 /-- Nullary constant term in `natArityLanguage`. -/
 def natArityConstZero (α : Type*) : natArityLanguage.Term α :=
   Term.func (l := 0) (natAritySymb 0) Fin.elim0
+
 /-- Definitional equality for `natArityConstZero`. -/
 theorem natArityConstZero_def (α : Type*) :
     natArityConstZero α = Term.func (l := 0) (natAritySymb 0) Fin.elim0 := rfl
+
 /-- Collapsing identities `f_n(x₀, …, x_{n-1}) ≈ f_0()` over `natArityLanguage`. -/
 def natArityCollapseEquations : Set natArityLanguage.FinEquation :=
   Set.range fun n : ℕ ↦
     (⟨n, Term.func (natAritySymb n) Term.var, natArityConstZero (Fin n)⟩ :
       natArityLanguage.FinEquation)
+
 /-- Definitional equality for `natArityCollapseEquations`. -/
 theorem natArityCollapseEquations_def :
     natArityCollapseEquations = Set.range fun n : ℕ ↦
       (⟨n, Term.func (natAritySymb n) Term.var, natArityConstZero (Fin n)⟩ :
         natArityLanguage.FinEquation) := rfl
+
 /-- The equational theory cut out by `natArityCollapseEquations`. -/
 def natArityCollapseTheory : Set natArityLanguage.FinEquation :=
   finEquationalTheory (modelsFinEquations.{0, 0, 0} natArityCollapseEquations)
+
 /-- Definitional equality for `natArityCollapseTheory`. -/
 theorem natArityCollapseTheory_def :
     natArityCollapseTheory =
@@ -789,6 +879,7 @@ theorem natArityCollapseTheory_def :
 @[instance_reducible]
 private def natArityBoolStruct : natArityLanguage.Structure Bool :=
   ⟨fun _ _ ↦ false, fun r ↦ PEmpty.elim r⟩
+
 private lemma natArityBoolStruct_models :
     @Bundled.of natArityLanguage.Structure Bool natArityBoolStruct ∈
       modelsFinEquations.{0, 0, 0} natArityCollapseEquations := by
@@ -799,6 +890,7 @@ private lemma natArityBoolStruct_models :
 private def natArityFinStruct (m : ℕ) : natArityLanguage.Structure (Fin (m + 3)) :=
   ⟨fun {r} _ x ↦ if h : r = m + 3 then if Function.Injective (h ▸ x) then 1 else 0 else 0,
    fun r ↦ PEmpty.elim r⟩
+
 private lemma natArityFinStruct_funMap_eq (m r : ℕ) (f : natArityLanguage.Functions r)
     (x : Fin r → Fin (m + 3)) :
     @Structure.funMap natArityLanguage (Fin (m + 3)) (natArityFinStruct m) r f x =
@@ -883,10 +975,12 @@ theorem not_isBoundedVarBased_natArityCollapseTheory :
     rw [natArityConstZero_def, Term.realize_func, natArityFinStruct_funMap_eq]; simp
   rw [hlhs, hrhs] at h10
   have hval := congrArg Fin.val h10; simp at hval
+
 /-- **Negative finite-basis witness**: `natArityCollapseTheory` is not finitely based. -/
 theorem not_isFinitelyBasedTheory_natArityCollapseTheory :
     ¬ IsFinitelyBasedTheory natArityCollapseTheory :=
   not_isFinitelyBasedTheory_of_not_isBoundedVarBased not_isBoundedVarBased_natArityCollapseTheory
+
 /-- The countably generated free algebra of `natArityCollapseEquations` is nontrivial. -/
 theorem nontrivial_freeAlgebra_natArityCollapse :
     Nontrivial (FreeAlgebra (modelsFinEquations.{0, 0, 0} natArityCollapseEquations) ℕ) := by
@@ -897,6 +991,7 @@ theorem nontrivial_freeAlgebra_natArityCollapse :
     ((equationalCongruence_rel.mp (FreeAlgebra.quotMk_eq_iff.mp h)) _ natArityBoolStruct_models)
       (fun _ ↦ true)
   exact Bool.noConfusion htf
+
 /-- **Negative algebra witness**: `FreeAlgebra (modelsFinEquations natArityCollapseEquations) ℕ`
 is a nontrivial algebra that is not finitely based. -/
 theorem not_isFinitelyBased_freeAlgebra_natArityCollapse :

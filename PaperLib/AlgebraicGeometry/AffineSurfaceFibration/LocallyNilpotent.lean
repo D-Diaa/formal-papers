@@ -62,6 +62,7 @@ def IsLocallyNilpotent (D : Derivation R A A) : Prop :=
 
 @[simp, grind =] theorem isLocallyNilpotent_iff (D : Derivation R A A) :
     D.IsLocallyNilpotent ↔ ∀ a : A, ∃ n : ℕ, (⇑D)^[n] a = 0 := Iff.rfl
+
 /-- The `R`-subalgebra $\mathrm{Nil}(D) \subseteq A$ consisting of elements annihilated by some
 iterate of `D`. -/
 def locallyNilpotentSubalgebra (D : Derivation R A A) : Subalgebra R A where
@@ -77,6 +78,7 @@ def locallyNilpotentSubalgebra (D : Derivation R A A) : Subalgebra R A where
 
 theorem locallyNilpotentSubalgebra_def (D : Derivation R A A) :
     (D.locallyNilpotentSubalgebra : Set A) = {a : A | ∃ n : ℕ, (⇑D)^[n] a = 0} := rfl
+
 @[simp, grind =] theorem mem_locallyNilpotentSubalgebra_iff (D : Derivation R A A) (a : A) :
     a ∈ D.locallyNilpotentSubalgebra ↔ ∃ n : ℕ, (⇑D)^[n] a = 0 := Iff.rfl
 end Semiring
@@ -124,8 +126,10 @@ def kerSubalgebra (D : Derivation R A A) : Subalgebra R A where
 
 theorem kerSubalgebra_def (D : Derivation R A A) :
     (D.kerSubalgebra : Set A) = {a : A | D a = 0} := rfl
+
 @[simp, grind =] theorem mem_kerSubalgebra_iff (D : Derivation R A A) (a : A) :
     a ∈ D.kerSubalgebra ↔ D a = 0 := Iff.rfl
+
 @[simp, grind =]
 theorem kerSubalgebra_zero : (0 : Derivation R A A).kerSubalgebra = ⊤ := by ext a; simp
 
@@ -149,8 +153,10 @@ def conjAlgEquiv (D : Derivation R A A) (σ : A ≃ₐ[R] A) : Derivation R A A 
 theorem conjAlgEquiv_def (D : Derivation R A A) (σ : A ≃ₐ[R] A) :
     (D.conjAlgEquiv σ).toLinearMap =
       σ.toLinearEquiv.toLinearMap.comp (D.toLinearMap.comp σ.symm.toLinearEquiv.toLinearMap) := rfl
+
 @[simp, grind =] theorem conjAlgEquiv_apply (D : Derivation R A A) (σ : A ≃ₐ[R] A) (a : A) :
     D.conjAlgEquiv σ a = σ (D (σ.symm a)) := rfl
+
 @[simp, grind =]
 theorem conjAlgEquiv_refl (D : Derivation R A A) : D.conjAlgEquiv AlgEquiv.refl = D := by
   ext a; simp
@@ -196,6 +202,7 @@ noncomputable def kerSubalgebraAlgEquiv (D : Derivation R A A) (σ : A ≃ₐ[R]
 @[simp, grind =]
 theorem kerSubalgebraAlgEquiv_apply (D : Derivation R A A) (σ : A ≃ₐ[R] A) (x : D.kerSubalgebra) :
     (D.kerSubalgebraAlgEquiv σ x : A) = σ x.1 := rfl
+
 @[simp, grind =] theorem kerSubalgebraAlgEquiv_symm_apply (D : Derivation R A A) (σ : A ≃ₐ[R] A)
     (y : (D.conjAlgEquiv σ).kerSubalgebra) :
     ((D.kerSubalgebraAlgEquiv σ).symm y : A) = σ.symm y.1 := rfl
@@ -219,8 +226,10 @@ def plinthIdeal (D : Derivation R A A) : Ideal D.kerSubalgebra where
 
 theorem plinthIdeal_def (D : Derivation R A A) :
     (D.plinthIdeal : Set D.kerSubalgebra) = {x : D.kerSubalgebra | ∃ g : A, D g = (x : A)} := rfl
+
 @[simp, grind =] theorem mem_plinthIdeal_iff (D : Derivation R A A) (x : D.kerSubalgebra) :
     x ∈ D.plinthIdeal ↔ ∃ g : A, D g = (x : A) := Iff.rfl
+
 /-- The plinth ideal equals `⊤` if and only if `D` admits a slice `s ∈ A` with `D s = 1`. -/
 theorem plinthIdeal_eq_top_iff (D : Derivation R A A) :
     D.plinthIdeal = ⊤ ↔ ∃ s : A, D s = 1 := by
@@ -393,17 +402,21 @@ noncomputable def slicePolyAlgEquivOfRatAlgebra {D : Derivation R A A} (hD : D.I
 theorem slicePolyAlgEquivOfRatAlgebra_def {D : Derivation R A A} (hD : D.IsLocallyNilpotent)
     {s : A} (hs : D s = 1) :
     (slicePolyAlgEquivOfRatAlgebra hD hs).toAlgHom = Polynomial.aeval s := rfl
+
 @[simp, grind =]
 theorem slicePolyAlgEquivOfRatAlgebra_apply {D : Derivation R A A} (hD : D.IsLocallyNilpotent)
     {s : A} (hs : D s = 1) (P : Polynomial D.kerSubalgebra) :
     slicePolyAlgEquivOfRatAlgebra hD hs P = Polynomial.aeval s P := rfl
+
 @[grind =]
 theorem slicePolyAlgEquivOfRatAlgebra_X {D : Derivation R A A} (hD : D.IsLocallyNilpotent)
     {s : A} (hs : D s = 1) : slicePolyAlgEquivOfRatAlgebra hD hs Polynomial.X = s := by simp
+
 @[grind =]
 theorem slicePolyAlgEquivOfRatAlgebra_C {D : Derivation R A A} (hD : D.IsLocallyNilpotent)
     {s : A} (hs : D s = 1) (c : D.kerSubalgebra) :
     slicePolyAlgEquivOfRatAlgebra hD hs (Polynomial.C c) = (c : A) := by simp
+
 @[simp, grind =]
 theorem slicePolyAlgEquivOfRatAlgebra_symm_self {D : Derivation R A A} (hD : D.IsLocallyNilpotent)
     {s : A} (hs : D s = 1) : (slicePolyAlgEquivOfRatAlgebra hD hs).symm s = Polynomial.X :=
@@ -423,15 +436,19 @@ noncomputable def slicePolyAlgEquiv {D : Derivation k A A} (hD : D.IsLocallyNilp
 
 theorem slicePolyAlgEquiv_def {D : Derivation k A A} (hD : D.IsLocallyNilpotent) {s : A}
     (hs : D s = 1) : (slicePolyAlgEquiv hD hs).toAlgHom = Polynomial.aeval s := rfl
+
 @[simp, grind =]
 theorem slicePolyAlgEquiv_apply {D : Derivation k A A} (hD : D.IsLocallyNilpotent) {s : A}
     (hs : D s = 1) (P : Polynomial D.kerSubalgebra) :
     slicePolyAlgEquiv hD hs P = Polynomial.aeval s P := rfl
+
 @[grind =] theorem slicePolyAlgEquiv_X {D : Derivation k A A} (hD : D.IsLocallyNilpotent) {s : A}
     (hs : D s = 1) : slicePolyAlgEquiv hD hs Polynomial.X = s := by simp
+
 @[grind =] theorem slicePolyAlgEquiv_C {D : Derivation k A A} (hD : D.IsLocallyNilpotent) {s : A}
     (hs : D s = 1) (c : D.kerSubalgebra) :
     slicePolyAlgEquiv hD hs (Polynomial.C c) = (c : A) := by simp
+
 @[simp, grind =]
 theorem slicePolyAlgEquiv_symm_self {D : Derivation k A A} (hD : D.IsLocallyNilpotent) {s : A}
     (hs : D s = 1) : (slicePolyAlgEquiv hD hs).symm s = Polynomial.X :=
@@ -450,6 +467,7 @@ def IsIrreducible (D : Derivation R A A) : Prop :=
 
 @[simp, grind =] theorem isIrreducible_iff (D : Derivation R A A) :
     D.IsIrreducible ↔ ∀ a : A, (∀ x : A, a ∣ D x) → IsUnit a := Iff.rfl
+
 /-- Conjugation by an `R`-algebra automorphism preserves `Derivation.IsIrreducible`. -/
 theorem isIrreducible_conjAlgEquiv_iff (D : Derivation R A A) (σ : A ≃ₐ[R] A) :
     (D.conjAlgEquiv σ).IsIrreducible ↔ D.IsIrreducible := by
@@ -501,6 +519,7 @@ theorem rank_def (D : Derivation R (MvPolynomial ι R) (MvPolynomial ι R)) :
     D.rank = sInf {m : ℕ | m ≤ Fintype.card ι ∧
       ∃ (e : MvPolynomial ι R ≃ₐ[R] MvPolynomial ι R) (s : Finset ι),
         s.card ≤ m ∧ ∀ j : ι, j ∉ s → e (MvPolynomial.X j) ∈ D.kerSubalgebra} := rfl
+
 /-- Characterization of upper bounds on `Derivation.rank`. -/
 theorem rank_le_iff (D : Derivation R (MvPolynomial ι R) (MvPolynomial ι R)) {m : ℕ} :
     D.rank ≤ m ↔

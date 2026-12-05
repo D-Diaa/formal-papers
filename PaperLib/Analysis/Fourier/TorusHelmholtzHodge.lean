@@ -116,8 +116,11 @@ theorem b₂_def (L : Lattice2D) :
     L.b₂ = (2 * Real.pi / L.det) • WithLp.toLp 2 ![-L.a₁ 1, L.a₁ 0] := rfl
 
 @[simp] theorem b₁_apply_zero (L : Lattice2D) : L.b₁ 0 = (2 * Real.pi / L.det) * L.a₂ 1 := rfl
+
 @[simp] theorem b₁_apply_one (L : Lattice2D) : L.b₁ 1 = (2 * Real.pi / L.det) * (-L.a₂ 0) := rfl
+
 @[simp] theorem b₂_apply_zero (L : Lattice2D) : L.b₂ 0 = (2 * Real.pi / L.det) * (-L.a₁ 1) := rfl
+
 @[simp] theorem b₂_apply_one (L : Lattice2D) : L.b₂ 1 = (2 * Real.pi / L.det) * L.a₁ 0 := rfl
 
 private lemma inner_fin2 (x y : EuclideanSpace ℝ (Fin 2)) : ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 := by
@@ -251,6 +254,7 @@ theorem recVec_def (L : Lattice2D) (m : Fin 2 → ℤ) :
     L.recVec m = (m 0 : ℝ) • L.b₁ + (m 1 : ℝ) • L.b₂ := rfl
 
 @[simp] theorem vec_zero (L : Lattice2D) : L.vec 0 = 0 := by simp [vec_def]
+
 @[simp] theorem recVec_zero (L : Lattice2D) : L.recVec 0 = 0 := by simp [recVec_def]
 
 theorem vec_add (L : Lattice2D) (m n : Fin 2 → ℤ) : L.vec (m + n) = L.vec m + L.vec n := by

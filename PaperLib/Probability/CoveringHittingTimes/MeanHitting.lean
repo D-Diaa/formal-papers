@@ -286,6 +286,7 @@ namespace ProbabilityTheory.Kernel
 section PathIdentities
 
 private lemma toENNReal_withTop_zero : ENat.toENNReal (0 : WithTop ℕ) = 0 := ENat.toENNReal_zero
+
 private lemma toENNReal_withTop_top : ENat.toENNReal (⊤ : WithTop ℕ) = ⊤ := ENat.toENNReal_top
 
 /-- **One-step hitting-time shift identity.** The first hitting time of `A` after time `1` along

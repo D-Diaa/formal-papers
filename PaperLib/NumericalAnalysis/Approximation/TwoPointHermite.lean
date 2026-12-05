@@ -523,22 +523,26 @@ theorem twoPointHermiteInterp_one {h : ℝ} (hh : h ≠ 0) (c₀ c₁ : ℕ → 
 
 /-- First cubic Hermite shape function on `[0, h]`: `2 * (t / h) ^ 3 - 3 * (t / h) ^ 2 + 1`. -/
 noncomputable def cubicHermiteN1 (h t : ℝ) : ℝ := 2 * (t / h) ^ 3 - 3 * (t / h) ^ 2 + 1
+
 theorem cubicHermiteN1_def (h t : ℝ) :
     cubicHermiteN1 h t = 2 * (t / h) ^ 3 - 3 * (t / h) ^ 2 + 1 := rfl
 
 /-- Second cubic Hermite shape function on `[0, h]`:
 `h * ((t / h) ^ 3 - 2 * (t / h) ^ 2 + t / h)`. -/
 noncomputable def cubicHermiteN2 (h t : ℝ) : ℝ := h * ((t / h) ^ 3 - 2 * (t / h) ^ 2 + t / h)
+
 theorem cubicHermiteN2_def (h t : ℝ) :
     cubicHermiteN2 h t = h * ((t / h) ^ 3 - 2 * (t / h) ^ 2 + t / h) := rfl
 
 /-- Third cubic Hermite shape function on `[0, h]`: `-2 * (t / h) ^ 3 + 3 * (t / h) ^ 2`. -/
 noncomputable def cubicHermiteN3 (h t : ℝ) : ℝ := -2 * (t / h) ^ 3 + 3 * (t / h) ^ 2
+
 theorem cubicHermiteN3_def (h t : ℝ) :
     cubicHermiteN3 h t = -2 * (t / h) ^ 3 + 3 * (t / h) ^ 2 := rfl
 
 /-- Fourth cubic Hermite shape function on `[0, h]`: `h * ((t / h) ^ 3 - (t / h) ^ 2)`. -/
 noncomputable def cubicHermiteN4 (h t : ℝ) : ℝ := h * ((t / h) ^ 3 - (t / h) ^ 2)
+
 theorem cubicHermiteN4_def (h t : ℝ) :
     cubicHermiteN4 h t = h * ((t / h) ^ 3 - (t / h) ^ 2) := rfl
 

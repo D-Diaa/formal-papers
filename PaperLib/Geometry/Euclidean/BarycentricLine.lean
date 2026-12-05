@@ -46,9 +46,11 @@ variable {R : Type*}
 
 /-- A coordinate triple $(u, v, w) \in R^3$ is non-degenerate if $\neg(u = v \land v = w)$. -/
 def IsBaryNonDegenerate (u v w : R) : Prop := ¬(u = v ∧ v = w)
+
 /-- Definitional unfolding of `EuclideanGeometry.IsBaryNonDegenerate`. -/
 theorem isBaryNonDegenerate_def (u v w : R) :
     IsBaryNonDegenerate u v w = ¬(u = v ∧ v = w) := by rfl
+
 /-- Equivalence unfolding of `EuclideanGeometry.IsBaryNonDegenerate`. -/
 @[simp, grind =] theorem isBaryNonDegenerate_iff {u v w : R} :
     IsBaryNonDegenerate u v w ↔ ¬(u = v ∧ v = w) := by rfl
@@ -61,17 +63,21 @@ variable {R : Type*} [CommRing R]
 (y_1 z_2 - z_1 y_2, z_1 x_2 - x_1 z_2, x_1 y_2 - y_1 x_2)$ on $R \times R \times R$. -/
 def baryCross (p q : R × R × R) : R × R × R :=
   (p.2.1 * q.2.2 - p.2.2 * q.2.1, p.2.2 * q.1 - p.1 * q.2.2, p.1 * q.2.1 - p.2.1 * q.1)
+
 /-- Definitional unfolding of `EuclideanGeometry.baryCross`. -/
 theorem baryCross_def (p q : R × R × R) :
     baryCross p q =
       (p.2.1 * q.2.2 - p.2.2 * q.2.1, p.2.2 * q.1 - p.1 * q.2.2, p.1 * q.2.1 - p.2.1 * q.1) := by
   rfl
+
 /-- First coordinate of `baryCross p q`. -/
 @[simp, grind =] theorem baryCross_fst (p q : R × R × R) :
     (baryCross p q).1 = p.2.1 * q.2.2 - p.2.2 * q.2.1 := by rfl
+
 /-- Second coordinate of `baryCross p q`. -/
 @[simp, grind =] theorem baryCross_snd_fst (p q : R × R × R) :
     (baryCross p q).2.1 = p.2.2 * q.1 - p.1 * q.2.2 := by rfl
+
 /-- Third coordinate of `baryCross p q`. -/
 @[simp, grind =] theorem baryCross_snd_snd (p q : R × R × R) :
     (baryCross p q).2.2 = p.1 * q.2.1 - p.2.1 * q.1 := by rfl
@@ -80,11 +86,13 @@ theorem baryCross_def (p q : R × R × R) :
 over a commutative ring $R$. -/
 def baryDet3 (x₁ y₁ z₁ x₂ y₂ z₂ x₃ y₃ z₃ : R) : R :=
   x₁ * (y₂ * z₃ - z₂ * y₃) + y₁ * (z₂ * x₃ - x₂ * z₃) + z₁ * (x₂ * y₃ - y₂ * x₃)
+
 /-- Definitional function-level unfolding of `EuclideanGeometry.baryDet3`. -/
 theorem baryDet3_def :
     (baryDet3 : R → R → R → R → R → R → R → R → R → R) =
       fun x₁ y₁ z₁ x₂ y₂ z₂ x₃ y₃ z₃ ↦
         x₁ * (y₂ * z₃ - z₂ * y₃) + y₁ * (z₂ * x₃ - x₂ * z₃) + z₁ * (x₂ * y₃ - y₂ * x₃) := by rfl
+
 /-- Pointwise evaluation formula for `EuclideanGeometry.baryDet3`. -/
 @[simp, grind =] theorem baryDet3_apply (x₁ y₁ z₁ x₂ y₂ z₂ x₃ y₃ z₃ : R) :
     baryDet3 x₁ y₁ z₁ x₂ y₂ z₂ x₃ y₃ z₃ =
@@ -94,9 +102,11 @@ theorem baryDet3_def :
 if $\Delta_3(1, 1, 1; u_1, v_1, w_1; u_2, v_2, w_2) = 0$. -/
 def AreBaryParallel (u₁ v₁ w₁ u₂ v₂ w₂ : R) : Prop :=
   baryDet3 1 1 1 u₁ v₁ w₁ u₂ v₂ w₂ = 0
+
 /-- Definitional unfolding of `EuclideanGeometry.AreBaryParallel`. -/
 theorem areBaryParallel_def (u₁ v₁ w₁ u₂ v₂ w₂ : R) :
     AreBaryParallel u₁ v₁ w₁ u₂ v₂ w₂ = (baryDet3 1 1 1 u₁ v₁ w₁ u₂ v₂ w₂ = 0) := by rfl
+
 /-- Equivalence unfolding of `EuclideanGeometry.AreBaryParallel`. -/
 @[simp, grind =] theorem areBaryParallel_iff {u₁ v₁ w₁ u₂ v₂ w₂ : R} :
     AreBaryParallel u₁ v₁ w₁ u₂ v₂ w₂ ↔ baryDet3 1 1 1 u₁ v₁ w₁ u₂ v₂ w₂ = 0 := by rfl
@@ -124,22 +134,28 @@ variable {V P : Type*} [AddCommGroup V] [Module ℝ V] [AddTorsor V P]
 /-- Homogeneous displacement vector $\mathrm{disp}_{A, B, C}(x, y) =
 x(A -_{\mathrm{v}} C) + y(B -_{\mathrm{v}} C) \in V$ relative to $(A, B, C)$ in $P$. -/
 def baryDisp (A B C : P) (x y : ℝ) : V := x • (A -ᵥ C) + y • (B -ᵥ C)
+
 /-- Definitional unfolding of `EuclideanGeometry.baryDisp`. -/
 theorem baryDisp_def (A B C : P) (x y : ℝ) :
     baryDisp A B C x y = x • (A -ᵥ C) + y • (B -ᵥ C) := by rfl
+
 /-- Evaluating `baryDisp A B C` at `(0, 0)` gives `0`. -/
 @[simp, grind =] theorem baryDisp_zero_zero (A B C : P) : baryDisp A B C 0 0 = 0 := by
   simp [baryDisp_def]
+
 /-- Evaluating `baryDisp A B C` at `(1, 0)` gives `A -ᵥ C`. -/
 @[simp, grind =] theorem baryDisp_one_zero (A B C : P) : baryDisp A B C 1 0 = A -ᵥ C := by
   simp [baryDisp_def]
+
 /-- Evaluating `baryDisp A B C` at `(0, 1)` gives `B -ᵥ C`. -/
 @[simp, grind =] theorem baryDisp_zero_one (A B C : P) : baryDisp A B C 0 1 = B -ᵥ C := by
   simp [baryDisp_def]
+
 /-- Scalar multiplication distributes into the coordinates of `EuclideanGeometry.baryDisp`. -/
 @[simp] theorem baryDisp_smul (A B C : P) (r x y : ℝ) :
     r • baryDisp A B C x y = baryDisp A B C (r * x) (r * y) := by
   simp only [baryDisp_def, smul_add, smul_smul]
+
 /-- `EuclideanGeometry.baryDisp` is additive in its coordinate pair `(x, y)`. -/
 @[simp] theorem baryDisp_add (A B C : P) (x₁ y₁ x₂ y₂ : ℝ) :
     baryDisp A B C (x₁ + x₂) (y₁ + y₂) = baryDisp A B C x₁ y₁ + baryDisp A B C x₂ y₂ := by
@@ -641,22 +657,30 @@ variable {R : Type*} [CommRing R]
 
 /-- Conway symbol $S_A(a, b, c) = b^2 + c^2 - a^2$ over a commutative ring $R$. -/
 def conwaySA (a b c : R) : R := b ^ 2 + c ^ 2 - a ^ 2
+
 /-- Definitional function-level unfolding of `EuclideanGeometry.conwaySA`. -/
 theorem conwaySA_def : (conwaySA : R → R → R → R) = fun a b c ↦ b ^ 2 + c ^ 2 - a ^ 2 := by rfl
+
 /-- Pointwise evaluation formula for `EuclideanGeometry.conwaySA`. -/
 @[simp, grind =]
 theorem conwaySA_apply (a b c : R) : conwaySA a b c = b ^ 2 + c ^ 2 - a ^ 2 := by rfl
+
 /-- Conway symbol $S_B(a, b, c) = c^2 + a^2 - b^2$ over a commutative ring $R$. -/
 def conwaySB (a b c : R) : R := c ^ 2 + a ^ 2 - b ^ 2
+
 /-- Definitional function-level unfolding of `EuclideanGeometry.conwaySB`. -/
 theorem conwaySB_def : (conwaySB : R → R → R → R) = fun a b c ↦ c ^ 2 + a ^ 2 - b ^ 2 := by rfl
+
 /-- Pointwise evaluation formula for `EuclideanGeometry.conwaySB`. -/
 @[simp, grind =]
 theorem conwaySB_apply (a b c : R) : conwaySB a b c = c ^ 2 + a ^ 2 - b ^ 2 := by rfl
+
 /-- Conway symbol $S_C(a, b, c) = a^2 + b^2 - c^2$ over a commutative ring $R$. -/
 def conwaySC (a b c : R) : R := a ^ 2 + b ^ 2 - c ^ 2
+
 /-- Definitional function-level unfolding of `EuclideanGeometry.conwaySC`. -/
 theorem conwaySC_def : (conwaySC : R → R → R → R) = fun a b c ↦ a ^ 2 + b ^ 2 - c ^ 2 := by rfl
+
 /-- Pointwise evaluation formula for `EuclideanGeometry.conwaySC`. -/
 @[simp, grind =]
 theorem conwaySC_apply (a b c : R) : conwaySC a b c = a ^ 2 + b ^ 2 - c ^ 2 := by rfl
@@ -665,10 +689,12 @@ theorem conwaySC_apply (a b c : R) : conwaySC a b c = a ^ 2 + b ^ 2 - c ^ 2 := b
 over a commutative ring $R$. -/
 def heronPoly16 (a b c : R) : R :=
   2 * a ^ 2 * b ^ 2 + 2 * b ^ 2 * c ^ 2 + 2 * c ^ 2 * a ^ 2 - a ^ 4 - b ^ 4 - c ^ 4
+
 /-- Definitional function-level unfolding of `EuclideanGeometry.heronPoly16`. -/
 theorem heronPoly16_def :
     (heronPoly16 : R → R → R → R) = fun a b c ↦
       2 * a ^ 2 * b ^ 2 + 2 * b ^ 2 * c ^ 2 + 2 * c ^ 2 * a ^ 2 - a ^ 4 - b ^ 4 - c ^ 4 := by rfl
+
 /-- Pointwise evaluation formula for `EuclideanGeometry.heronPoly16`. -/
 @[simp, grind =] theorem heronPoly16_apply (a b c : R) :
     heronPoly16 a b c =
@@ -680,12 +706,14 @@ def eulerLineForm (a b c x y z : R) : R :=
   conwaySA a b c * (conwaySB a b c - conwaySC a b c) * x +
     conwaySB a b c * (conwaySC a b c - conwaySA a b c) * y +
     conwaySC a b c * (conwaySA a b c - conwaySB a b c) * z
+
 /-- Definitional function-level unfolding of `EuclideanGeometry.eulerLineForm`. -/
 theorem eulerLineForm_def :
     (eulerLineForm : R → R → R → R → R → R → R) = fun a b c x y z ↦
       conwaySA a b c * (conwaySB a b c - conwaySC a b c) * x +
         conwaySB a b c * (conwaySC a b c - conwaySA a b c) * y +
         conwaySC a b c * (conwaySA a b c - conwaySB a b c) * z := by rfl
+
 /-- Pointwise evaluation formula for `EuclideanGeometry.eulerLineForm`. -/
 @[simp, grind =] theorem eulerLineForm_apply (a b c x y z : R) :
     eulerLineForm a b c x y z =
@@ -697,28 +725,34 @@ theorem eulerLineForm_def :
 theorem heronPoly16_eq_factored (a b c : R) :
     heronPoly16 a b c = (a + b + c) * (-a + b + c) * (a - b + c) * (a + b - c) := by
   simp only [heronPoly16_apply]; ring
+
 /-- Conway square identity $H_{16}(a, b, c) = 4 b^2 c^2 - S_A(a, b, c)^2$. -/
 theorem heronPoly16_eq_four_mul_sq_sub_conwaySA_sq (a b c : R) :
     heronPoly16 a b c = 4 * b ^ 2 * c ^ 2 - conwaySA a b c ^ 2 := by
   simp only [heronPoly16_apply, conwaySA_apply]; ring
+
 /-- Quadratic Conway identity $H_{16}(a, b, c) = S_B S_C + S_C S_A + S_A S_B$. -/
 theorem heronPoly16_eq_sum_mul_conway (a b c : R) :
     heronPoly16 a b c = conwaySB a b c * conwaySC a b c + conwaySC a b c * conwaySA a b c +
       conwaySA a b c * conwaySB a b c := by
   simp only [heronPoly16_apply, conwaySA_apply, conwaySB_apply, conwaySC_apply]; ring
+
 /-- Weighted Conway identity $H_{16}(a, b, c) = a^2 S_A + b^2 S_B + c^2 S_C$. -/
 theorem heronPoly16_eq_sum_sq_mul_conway (a b c : R) :
     heronPoly16 a b c = a ^ 2 * conwaySA a b c + b ^ 2 * conwaySB a b c +
       c ^ 2 * conwaySC a b c := by
   simp only [heronPoly16_apply, conwaySA_apply, conwaySB_apply, conwaySC_apply]; ring
+
 /-- `eulerLineForm a b c` vanishes at the centroid coordinate triple $(1, 1, 1)$. -/
 theorem eulerLineForm_one_one_one (a b c : R) : eulerLineForm a b c 1 1 1 = 0 := by
   simp only [eulerLineForm_apply]; ring
+
 /-- `eulerLineForm a b c` vanishes at $(a^2 S_A, b^2 S_B, c^2 S_C)$. -/
 theorem eulerLineForm_circumcenter_weights (a b c : R) :
     eulerLineForm a b c (a ^ 2 * conwaySA a b c) (b ^ 2 * conwaySB a b c)
       (c ^ 2 * conwaySC a b c) = 0 := by
   simp only [eulerLineForm_apply, conwaySA_apply, conwaySB_apply, conwaySC_apply]; ring
+
 /-- `eulerLineForm a b c` vanishes at $(S_B S_C, S_C S_A, S_A S_B)$. -/
 theorem eulerLineForm_orthocenter_weights (a b c : R) :
     eulerLineForm a b c (conwaySB a b c * conwaySC a b c) (conwaySC a b c * conwaySA a b c)

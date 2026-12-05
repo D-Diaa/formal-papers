@@ -111,13 +111,18 @@ def icpBaseInterp : BaseInterp arithLang.withTypePreds fullArithStructure.toWith
   BaseInterp.canonicalTypeBase emptyArithBaseInterp icpGroundPos icpGroundNeg icpGroundRel
 
 lemma icpGroundPos_def : icpGroundPos = fun X ↦ [.ground X] := rfl
+
 lemma icpGroundNeg_def : icpGroundNeg = fun _ ↦ [] := rfl
+
 lemma icpGroundRel_def : icpGroundRel = fun _ x p _ ↦ x = p.1 := rfl
+
 lemma icpBaseInterp_def : icpBaseInterp =
     BaseInterp.canonicalTypeBase emptyArithBaseInterp icpGroundPos icpGroundNeg icpGroundRel := rfl
 
 @[simp] lemma icpGroundPos_apply (X : ArithGround) : icpGroundPos X = [.ground X] := rfl
+
 @[simp] lemma icpGroundNeg_apply (X : ArithGround) : icpGroundNeg X = [] := rfl
+
 @[simp] lemma icpGroundRel_apply (X : ArithGround) (x : arithGroundCarrier X)
     (p : TupleVal arithGroundCarrier [.ground X]) (q : TupleVal arithGroundCarrier []) :
     icpGroundRel X x p q ↔ x = p.1 := Iff.rfl

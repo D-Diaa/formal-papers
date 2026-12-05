@@ -61,6 +61,7 @@ def radical (D : Divisor k F) : Divisor k F := WeilDivisor.ofFinset D.support
 /-- Definitional formula for `TauCeti.Divisor.radical`. -/
 theorem radical_def (D : Divisor k F) : D.radical = WeilDivisor.ofFinset D.support := by
   rw [radical]
+
 /-- Coefficient of `D.radical` at `P`: `0` when `D.coeff P = 0`, and `1` otherwise. -/
 @[simp, grind =] theorem coeff_radical (D : Divisor k F) (P : Place k F) :
     D.radical.coeff P = if D.coeff P = 0 then 0 else 1 := by
@@ -69,16 +70,20 @@ theorem radical_def (D : Divisor k F) : D.radical = WeilDivisor.ofFinset D.suppo
   by_cases hP : P ∈ D.support
   · rw [ite_eq_left hP, ite_eq_right (WeilDivisor.mem_support_iff.mp hP)]
   · rw [ite_eq_right hP, ite_eq_left (not_not.mp (WeilDivisor.mem_support_iff.not.mp hP))]
+
 /-- A place `P` belongs to `D.radical.support` iff `D.coeff P ≠ 0`. -/
 @[grind =] theorem mem_support_radical_iff {D : Divisor k F} {P : Place k F} :
     P ∈ D.radical.support ↔ D.coeff P ≠ 0 := by
   rw [radical_def, WeilDivisor.support_ofFinset, WeilDivisor.mem_support_iff]
+
 /-- The reduced support divisor `D.radical` is effective (`0 ≤ D.radical`). -/
 @[simp] theorem radical_nonneg (D : Divisor k F) : 0 ≤ D.radical := by
   rw [radical_def]; exact WeilDivisor.ofFinset_nonneg D.support
+
 /-- The counted support degree `N₀(D) = deg(rad(D))` is nonnegative. -/
 theorem degree_radical_nonneg (D : Divisor k F) : 0 ≤ D.radical.degree :=
   degree_nonneg D.radical_nonneg
+
 /-- Negating a divisor preserves its reduced support divisor. -/
 @[simp] theorem radical_neg (D : Divisor k F) : (-D).radical = D.radical := by
   classical ext P; simp [coeff_radical]
@@ -109,15 +114,18 @@ def functionRadical (hF : IsFunctionField k F) (u : Fˣ) : Divisor k F := (princ
 /-- Definitional formula for `TauCeti.Divisor.functionRadical`. -/
 theorem functionRadical_def (hF : IsFunctionField k F) (u : Fˣ) :
     functionRadical hF u = (principal hF u).radical := by rw [functionRadical]
+
 /-- Coefficient of `functionRadical hF u` at `P`: `0` when `P.ord u = 0`, and `1` otherwise. -/
 @[simp, grind =] theorem coeff_functionRadical (hF : IsFunctionField k F) (u : Fˣ)
     (P : Place k F) :
     (functionRadical hF u).coeff P = if P.ord (u : F) = 0 then 0 else 1 := by
   rw [functionRadical_def, coeff_radical, coeff_principal]
+
 /-- A place `P` belongs to `(functionRadical hF u).support` iff `P.ord (u : F) ≠ 0`. -/
 @[grind =] theorem mem_support_functionRadical_iff (hF : IsFunctionField k F) {u : Fˣ}
     {P : Place k F} : P ∈ (functionRadical hF u).support ↔ P.ord (u : F) ≠ 0 := by
   rw [functionRadical_def, mem_support_radical_iff, coeff_principal]
+
 /-- Inverting `u : Fˣ` preserves `functionRadical hF u`. -/
 @[simp] theorem functionRadical_inv (hF : IsFunctionField k F) (u : Fˣ) :
     functionRadical hF u⁻¹ = functionRadical hF u := by
@@ -149,6 +157,7 @@ def globalHeight (hF : IsFunctionField k F) (u : Fˣ) : ℕ := (degree (poles hF
 /-- Definitional formula for `TauCeti.Divisor.globalHeight`. -/
 theorem globalHeight_def (hF : IsFunctionField k F) (u : Fˣ) :
     globalHeight hF u = (degree (poles hF u)).toNat := by rw [globalHeight]
+
 /-- Coerced to `ℤ`, `globalHeight hF u` equals the degree of the pole divisor `(u)_∞`. -/
 @[simp, grind =] theorem natCast_globalHeight_eq_degree_poles (hF : IsFunctionField k F) (u : Fˣ) :
     (globalHeight hF u : ℤ) = degree (poles hF u) := by
@@ -197,6 +206,7 @@ theorem one_le_globalHeight_of_transcendental (hF : IsFunctionField k F) {u : F�
     rw [natCast_globalHeight_eq_degree_zeros hF u⁻¹, ← poles_eq_zeros_inv,
       natCast_globalHeight_eq_degree_poles]
   exact_mod_cast hcast
+
 /-- Natural-power scaling `h(u ^ n) = n * h(u)` of global height. -/
 @[simp] theorem globalHeight_pow (hF : IsFunctionField k F) (u : Fˣ) (n : ℕ) :
     globalHeight hF (u ^ n) = n * globalHeight hF u := by
@@ -204,6 +214,7 @@ theorem one_le_globalHeight_of_transcendental (hF : IsFunctionField k F) {u : F�
     rw [natCast_globalHeight_eq_degree_poles, poles_pow, map_nsmul, nsmul_eq_mul,
       ← natCast_globalHeight_eq_degree_poles, Nat.cast_mul]
   exact_mod_cast hcast
+
 /-- Integer-power scaling `h(u ^ m) = |m| * h(u)` of global height. -/
 @[simp] theorem globalHeight_zpow (hF : IsFunctionField k F) (u : Fˣ) (m : ℤ) :
     globalHeight hF (u ^ m) = m.natAbs * globalHeight hF u := by

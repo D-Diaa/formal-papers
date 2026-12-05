@@ -490,8 +490,10 @@ theorem evCopulaKernel_def (H : AngularMeasure 2) (u v : ℝ) : evCopulaKernel H
 
 private def evMaxInt (H : AngularMeasure 2) (r s : ℝ) : ℝ :=
   2 * ∫ w, max (s * w 0) (r * w 1) ∂H.measure
+
 private def evSlopeRight (H : AngularMeasure 2) (r s : ℝ) : ℝ :=
   2 * ∫ w, (if r * w 1 ≤ s * w 0 then w 0 else 0) ∂H.measure
+
 private def evSlopeLeft (H : AngularMeasure 2) (r s : ℝ) : ℝ :=
   2 * ∫ w, (if r * w 1 < s * w 0 then w 0 else 0) ∂H.measure
 

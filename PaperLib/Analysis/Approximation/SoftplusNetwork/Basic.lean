@@ -173,8 +173,11 @@ namespace TwoLayerNetParams
   bias := 0; weights := 0; dirs := 0; thresholds := 0
 
 @[simp, grind =] theorem zero_bias (d m : ℕ) : (zero d m).bias = 0 := rfl
+
 @[simp, grind =] theorem zero_weights (d m : ℕ) : (zero d m).weights = 0 := rfl
+
 @[simp, grind =] theorem zero_dirs (d m : ℕ) : (zero d m).dirs = 0 := rfl
+
 @[simp, grind =] theorem zero_thresholds (d m : ℕ) : (zero d m).thresholds = 0 := rfl
 
 /-- Canonical `Inhabited` instance for `TwoLayerNetParams d m`. -/
@@ -188,8 +191,10 @@ instance instInhabited (d m : ℕ) : Inhabited (TwoLayerNetParams d m) := ⟨zer
 
 @[simp, grind =] theorem toShallowParams_weights {d m : ℕ} (p : TwoLayerNetParams d m) :
     p.toShallowParams.weights = p.weights := rfl
+
 @[simp, grind =] theorem toShallowParams_dirs {d m : ℕ} (p : TwoLayerNetParams d m) :
     p.toShallowParams.dirs = p.dirs := rfl
+
 @[simp, grind =] theorem toShallowParams_biases {d m : ℕ} (p : TwoLayerNetParams d m) (i : Fin m) :
     p.toShallowParams.biases i = -p.thresholds i := rfl
 
@@ -205,10 +210,13 @@ instance instInhabited (d m : ℕ) : Inhabited (TwoLayerNetParams d m) := ⟨zer
 
 @[simp, grind =] theorem paramEquiv_apply_fst {d m : ℕ} (p : TwoLayerNetParams d m) :
     (paramEquiv d m p).1 = p.bias := rfl
+
 @[simp, grind =] theorem paramEquiv_apply_weights {d m : ℕ} (p : TwoLayerNetParams d m) :
     (paramEquiv d m p).2.1 = WithLp.toLp 1 p.weights := rfl
+
 @[simp, grind =] theorem paramEquiv_apply_dirs {d m : ℕ} (p : TwoLayerNetParams d m) (i : Fin m) :
     (paramEquiv d m p).2.2.1 i = WithLp.toLp 1 (p.dirs i).ofLp := rfl
+
 @[simp, grind =] theorem paramEquiv_apply_thresholds {d m : ℕ} (p : TwoLayerNetParams d m) :
     (paramEquiv d m p).2.2.2 = p.thresholds := rfl
 

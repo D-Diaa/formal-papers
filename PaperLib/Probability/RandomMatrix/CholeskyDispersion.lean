@@ -479,16 +479,23 @@ private lemma posDef_twoByTwo_of_entries {M : Matrix (Fin 2) (Fin 2) ℝ} (hsym 
   nlinarith
 
 private noncomputable def soizeB0 : Matrix (Fin 2) (Fin 2) ℝ := of ![![1 / 2, 0], ![0, 0]]
+
 private noncomputable def soizeB1 : Matrix (Fin 2) (Fin 2) ℝ := of ![![0, 0], ![0, 1 / 2]]
+
 private noncomputable def soizeB2 : Matrix (Fin 2) (Fin 2) ℝ :=
   of ![![0, 1 / 2], ![1 / 2, 0]]
 
 private noncomputable def soizeT0p : Matrix (Fin 2) (Fin 2) ℝ := of ![![3 / 2, 0], ![0, 1]]
+
 private noncomputable def soizeT0m : Matrix (Fin 2) (Fin 2) ℝ := of ![![1 / 2, 0], ![0, 1]]
+
 private noncomputable def soizeT1p : Matrix (Fin 2) (Fin 2) ℝ := of ![![1, 0], ![0, 3 / 2]]
+
 private noncomputable def soizeT1m : Matrix (Fin 2) (Fin 2) ℝ := of ![![1, 0], ![0, 1 / 2]]
+
 private noncomputable def soizeT2p : Matrix (Fin 2) (Fin 2) ℝ :=
   of ![![1, 1 / 2], ![1 / 2, 1]]
+
 private noncomputable def soizeT2m : Matrix (Fin 2) (Fin 2) ℝ :=
   of ![![1, -(1 / 2)], ![-(1 / 2), 1]]
 

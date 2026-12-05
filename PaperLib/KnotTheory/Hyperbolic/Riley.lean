@@ -64,9 +64,11 @@ variable {F : Type*} [CommRing F]
 \end{psmallmatrix} \in \mathrm{SL}_2(F)$ for $m \in F^\times$. -/
 def rileyG (m : Fˣ) : SL(2, F) :=
   ⟨Matrix.of ![![(m : F), 1], ![0, (↑m⁻¹ : F)]], by rw [Matrix.det_fin_two_of]; simp⟩
+
 lemma rileyG_def (m : Fˣ) : rileyG m =
     ⟨Matrix.of ![![(m : F), 1], ![0, (↑m⁻¹ : F)]], by rw [Matrix.det_fin_two_of]; simp⟩ := by
   rw [rileyG]
+
 @[simp, grind =] lemma coe_rileyG (m : Fˣ) :
     (rileyG m : Matrix (Fin 2) (Fin 2) F) = Matrix.of ![![(m : F), 1], ![0, (↑m⁻¹ : F)]] := by
   rw [rileyG]
@@ -75,9 +77,11 @@ lemma rileyG_def (m : Fˣ) : rileyG m =
 \end{psmallmatrix} \in \mathrm{SL}_2(F)$ for $m \in F^\times$ and $u \in F$. -/
 def rileyH (m : Fˣ) (u : F) : SL(2, F) :=
   ⟨Matrix.of ![![(m : F), 0], ![u, (↑m⁻¹ : F)]], by rw [Matrix.det_fin_two_of]; simp⟩
+
 lemma rileyH_def (m : Fˣ) (u : F) : rileyH m u =
     ⟨Matrix.of ![![(m : F), 0], ![u, (↑m⁻¹ : F)]], by rw [Matrix.det_fin_two_of]; simp⟩ := by
   rw [rileyH]
+
 @[simp, grind =] lemma coe_rileyH (m : Fˣ) (u : F) :
     (rileyH m u : Matrix (Fin 2) (Fin 2) F) = Matrix.of ![![(m : F), 0], ![u, (↑m⁻¹ : F)]] := by
   rw [rileyH]
@@ -86,21 +90,27 @@ lemma rileyH_def (m : Fˣ) (u : F) : rileyH m u =
 m^{-1} \end{psmallmatrix} \in \mathrm{SL}_2(F)$ for $m \in F^\times$ and $t \in F$. -/
 def rileyCentralizer (m : Fˣ) (t : F) : SL(2, F) :=
   ⟨Matrix.of ![![(m : F), t], ![0, (↑m⁻¹ : F)]], by rw [Matrix.det_fin_two_of]; simp⟩
+
 lemma rileyCentralizer_def (m : Fˣ) (t : F) : rileyCentralizer m t =
     ⟨Matrix.of ![![(m : F), t], ![0, (↑m⁻¹ : F)]], by rw [Matrix.det_fin_two_of]; simp⟩ := by
   rw [rileyCentralizer]
+
 @[simp, grind =] lemma coe_rileyCentralizer (m : Fˣ) (t : F) :
     (rileyCentralizer m t : Matrix (Fin 2) (Fin 2) F) =
       Matrix.of ![![(m : F), t], ![0, (↑m⁻¹ : F)]] := by rw [rileyCentralizer]
+
 @[simp, grind =] lemma rileyCentralizer_one_right (m : Fˣ) : rileyCentralizer m 1 = rileyG m := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 @[simp, grind =] lemma rileyCentralizer_one_zero : rileyCentralizer (1 : Fˣ) 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] lemma rileyCentralizer_mul (m₁ m₂ : Fˣ) (t₁ t₂ : F) :
     rileyCentralizer m₁ t₁ * rileyCentralizer m₂ t₂ =
       rileyCentralizer (m₁ * m₂) ((m₁ : F) * t₂ + t₁ * (↑m₂⁻¹ : F)) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, Units.val_mul, mul_comm]
+
 @[simp, grind =] lemma rileyCentralizer_inv (m : Fˣ) (t : F) :
     (rileyCentralizer m t)⁻¹ = rileyCentralizer m⁻¹ (-t) := by
   symm; refine eq_inv_of_mul_eq_one_left ?_
@@ -215,10 +225,12 @@ theorem commute_rileyG_iff_of_eq {m : Fˣ} (hm : (m : F) = (↑m⁻¹ : F)) (A :
 **reducible** if every $M_i$ shares a common nonzero eigenvector in $F^2$. -/
 def IsReducibleSL2Family {ι : Type*} (M : ι → SL(2, F)) : Prop :=
   ∃ v : Fin 2 → F, v ≠ 0 ∧ ∀ i : ι, ∃ c : F, (M i : Matrix (Fin 2) (Fin 2) F).mulVec v = c • v
+
 lemma isReducibleSL2Family_def {ι : Type*} (M : ι → SL(2, F)) : IsReducibleSL2Family M =
     (∃ v : Fin 2 → F, v ≠ 0 ∧
       ∀ i : ι, ∃ c : F, (M i : Matrix (Fin 2) (Fin 2) F).mulVec v = c • v) := by
   rw [IsReducibleSL2Family]
+
 @[grind =] lemma isReducibleSL2Family_iff {ι : Type*} {M : ι → SL(2, F)} :
     IsReducibleSL2Family M ↔
       ∃ v : Fin 2 → F, v ≠ 0 ∧
@@ -228,8 +240,10 @@ lemma isReducibleSL2Family_def {ι : Type*} (M : ι → SL(2, F)) : IsReducibleS
 /-- Over a field $F$, a group representation $\rho : \Gamma \to \mathrm{SL}_2(F)$ is **reducible**
 if all $\rho(\gamma)$ share a common nonzero eigenvector in $F^2$. -/
 def IsReducibleSL2Rep {Γ : Type*} [Group Γ] (ρ : Γ →* SL(2, F)) : Prop := IsReducibleSL2Family ρ
+
 lemma isReducibleSL2Rep_def {Γ : Type*} [Group Γ] (ρ : Γ →* SL(2, F)) :
     IsReducibleSL2Rep ρ = IsReducibleSL2Family ρ := by rw [IsReducibleSL2Rep]
+
 @[grind =] lemma isReducibleSL2Rep_iff {Γ : Type*} [Group Γ] {ρ : Γ →* SL(2, F)} :
     IsReducibleSL2Rep ρ ↔
       ∃ v : Fin 2 → F, v ≠ 0 ∧
@@ -401,6 +415,7 @@ theorem isReducibleSL2Rep_rileyPair_iff_trace_eq_two (m : Fˣ) (u : F) :
 theorem isReducibleSL2Family_rileyPair_one_zero :
     IsReducibleSL2Family ![rileyG (1 : Fˣ), rileyH (1 : Fˣ) 0] :=
   (isReducibleSL2Family_rileyPair_iff (1 : Fˣ) 0).mpr (Or.inl rfl)
+
 /-- Over any field $F$, the parabolic Riley pair $(G(1), H(1, 1))$ is irreducible. -/
 theorem not_isReducibleSL2Family_rileyPair_one_one :
     ¬ IsReducibleSL2Family ![rileyG (1 : Fˣ), rileyH (1 : Fˣ) 1] := by

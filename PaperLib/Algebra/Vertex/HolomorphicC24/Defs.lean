@@ -124,13 +124,21 @@ open scoped DirectSum VertexOperator
   | .G2 => 4
 
 @[simp] theorem dualCoxeterNat_A (n : ℕ) : dualCoxeterNat (.A n) = n + 1 := rfl
+
 @[simp] theorem dualCoxeterNat_B (n : ℕ) : dualCoxeterNat (.B n) = 2 * n - 1 := rfl
+
 @[simp] theorem dualCoxeterNat_C (n : ℕ) : dualCoxeterNat (.C n) = n + 1 := rfl
+
 @[simp] theorem dualCoxeterNat_D (n : ℕ) : dualCoxeterNat (.D n) = 2 * n - 2 := rfl
+
 @[simp] theorem dualCoxeterNat_E6 : dualCoxeterNat .E6 = 12 := rfl
+
 @[simp] theorem dualCoxeterNat_E7 : dualCoxeterNat .E7 = 18 := rfl
+
 @[simp] theorem dualCoxeterNat_E8 : dualCoxeterNat .E8 = 30 := rfl
+
 @[simp] theorem dualCoxeterNat_F4 : dualCoxeterNat .F4 = 9 := rfl
+
 @[simp] theorem dualCoxeterNat_G2 : dualCoxeterNat .G2 = 4 := rfl
 
 /-- Every valid Dynkin type has dual Coxeter number at least `2`. -/
@@ -153,13 +161,21 @@ theorem rank_lt_dualCoxeterNat {t : DynkinType} (ht : t.Valid) :
   | .G2 => 3
 
 @[simp] theorem lacingNat_A (n : ℕ) : lacingNat (.A n) = 1 := rfl
+
 @[simp] theorem lacingNat_B (n : ℕ) : lacingNat (.B n) = 2 := rfl
+
 @[simp] theorem lacingNat_C (n : ℕ) : lacingNat (.C n) = 2 := rfl
+
 @[simp] theorem lacingNat_D (n : ℕ) : lacingNat (.D n) = 1 := rfl
+
 @[simp] theorem lacingNat_E6 : lacingNat .E6 = 1 := rfl
+
 @[simp] theorem lacingNat_E7 : lacingNat .E7 = 1 := rfl
+
 @[simp] theorem lacingNat_E8 : lacingNat .E8 = 1 := rfl
+
 @[simp] theorem lacingNat_F4 : lacingNat .F4 = 2 := rfl
+
 @[simp] theorem lacingNat_G2 : lacingNat .G2 = 3 := rfl
 
 /-- `lacingNat t` coerces to `TauCeti.DynkinType.lacingNumber`. -/
@@ -179,13 +195,21 @@ theorem lacingNat_le_three (t : DynkinType) : lacingNat t ≤ 3 := by
 @[expose] def lieDimNat (t : DynkinType) : ℕ := t.rank + t.numRoots
 
 @[simp] theorem lieDimNat_A (n : ℕ) : lieDimNat (.A n) = n + n * (n + 1) := rfl
+
 @[simp] theorem lieDimNat_B (n : ℕ) : lieDimNat (.B n) = n + 2 * n ^ 2 := rfl
+
 @[simp] theorem lieDimNat_C (n : ℕ) : lieDimNat (.C n) = n + 2 * n ^ 2 := rfl
+
 @[simp] theorem lieDimNat_D (n : ℕ) : lieDimNat (.D n) = n + 2 * n * (n - 1) := rfl
+
 @[simp] theorem lieDimNat_E6 : lieDimNat .E6 = 78 := rfl
+
 @[simp] theorem lieDimNat_E7 : lieDimNat .E7 = 133 := rfl
+
 @[simp] theorem lieDimNat_E8 : lieDimNat .E8 = 248 := rfl
+
 @[simp] theorem lieDimNat_F4 : lieDimNat .F4 = 52 := rfl
+
 @[simp] theorem lieDimNat_G2 : lieDimNat .G2 = 14 := rfl
 
 /-- Every valid simple Lie algebra has dimension at least `3`. -/
@@ -202,8 +226,10 @@ theorem three_le_lieDimNat {t : DynkinType} (ht : t.Valid) : 3 ≤ lieDimNat t :
 @[expose] def totalRankNat (g : List DynkinType) : ℕ := (g.map DynkinType.rank).sum
 
 @[simp] theorem totalRankNat_nil : totalRankNat [] = 0 := rfl
+
 @[simp] theorem totalRankNat_cons (t : DynkinType) (g : List DynkinType) :
     totalRankNat (t :: g) = t.rank + totalRankNat g := rfl
+
 @[simp] theorem totalRankNat_append (g₁ g₂ : List DynkinType) :
     totalRankNat (g₁ ++ g₂) = totalRankNat g₁ + totalRankNat g₂ := by
   simp [totalRankNat]
@@ -217,8 +243,10 @@ theorem totalRankNat_eq_of_perm {g₁ g₂ : List DynkinType} (h : g₁.Perm g�
 @[expose] def totalDimNat (g : List DynkinType) : ℕ := (g.map lieDimNat).sum
 
 @[simp] theorem totalDimNat_nil : totalDimNat [] = 0 := rfl
+
 @[simp] theorem totalDimNat_cons (t : DynkinType) (g : List DynkinType) :
     totalDimNat (t :: g) = lieDimNat t + totalDimNat g := rfl
+
 @[simp] theorem totalDimNat_append (g₁ g₂ : List DynkinType) :
     totalDimNat (g₁ ++ g₂) = totalDimNat g₁ + totalDimNat g₂ := by
   simp [totalDimNat]
@@ -232,6 +260,7 @@ theorem totalDimNat_eq_of_perm {g₁ g₂ : List DynkinType} (h : g₁.Perm g₂
 @[expose] def listLcmNat (l : List ℕ) : ℕ := l.foldr Nat.lcm 1
 
 @[simp] theorem listLcmNat_nil : listLcmNat [] = 1 := rfl
+
 @[simp] theorem listLcmNat_cons (a : ℕ) (l : List ℕ) :
     listLcmNat (a :: l) = Nat.lcm a (listLcmNat l) := rfl
 

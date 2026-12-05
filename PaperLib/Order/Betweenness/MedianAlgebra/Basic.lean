@@ -99,12 +99,15 @@ variable {M : Type*} [MedianAlgebra M]
 /-- Right majority law: `median x y y = y`. -/
 @[simp, grind =] theorem median_self_right (x y : M) : median x y y = y :=
   (median_comm_left x y y).trans ((median_comm_right y x y).trans (median_self_left y x))
+
 /-- Outer majority law: `median x y x = x`. -/
 @[simp, grind =] theorem median_self_mid (x y : M) : median x y x = x :=
   (median_comm_right x y x).trans (median_self_left x y)
+
 /-- Cyclic rotation of arguments: `median x y z = median y z x`. -/
 theorem median_rotate (x y z : M) : median x y z = median y z x :=
   (median_comm_left x y z).trans (median_comm_right y x z)
+
 /-- Outer transposition of arguments: `median x y z = median z y x`. -/
 theorem median_comm_outer (x y z : M) : median x y z = median z y x :=
   (median_comm_right x y z).trans ((median_comm_left x z y).trans (median_comm_right z x y))
@@ -171,9 +174,12 @@ instance instFunLike : FunLike (MedianHom M N) M N where
 
 /-- Two median algebra homomorphisms are equal if they agree pointwise. -/
 @[ext] theorem ext {f g : MedianHom M N} (h : ∀ x : M, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp] lemma coe_mk (f : M → N)
     (hf : ∀ x y z : M, f (median x y z) = median (f x) (f y) (f z)) : ⇑(mk f hf) = f := rfl
+
 @[simp] lemma toFun_eq_coe (f : MedianHom M N) : f.toFun = f := rfl
+
 /-- Every median algebra homomorphism preserves `median`. -/
 @[simp, grind =] theorem map_median (f : MedianHom M N) (x y z : M) :
     f (median x y z) = median (f x) (f y) (f z) := f.map_median' x y z
@@ -183,6 +189,7 @@ variable (M) in
 @[expose] protected def id : MedianHom M M := ⟨_root_.id, fun _ _ _ ↦ rfl⟩
 
 lemma id_def : ⇑(MedianHom.id M) = _root_.id := rfl
+
 @[simp, grind =] lemma id_apply (x : M) : MedianHom.id M x = x := rfl
 
 /-- Composition of median algebra homomorphisms. -/
@@ -190,10 +197,14 @@ lemma id_def : ⇑(MedianHom.id M) = _root_.id := rfl
   ⟨g ∘ f, fun x y z ↦ by simp⟩
 
 lemma comp_def (g : MedianHom N P) (f : MedianHom M N) : ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp, grind =] lemma comp_apply (g : MedianHom N P) (f : MedianHom M N) (x : M) :
     (g.comp f) x = g (f x) := rfl
+
 @[simp] lemma comp_id (f : MedianHom M N) : f.comp (MedianHom.id M) = f := ext fun _ ↦ rfl
+
 @[simp] lemma id_comp (f : MedianHom M N) : (MedianHom.id N).comp f = f := ext fun _ ↦ rfl
+
 lemma comp_assoc (h : MedianHom P Q) (g : MedianHom N P) (f : MedianHom M N) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
 
@@ -221,10 +232,14 @@ instance instEquivLike : EquivLike (MedianEquiv M N) M N where
 /-- Two median algebra equivalences are equal if they agree pointwise. -/
 @[ext] theorem ext {e₁ e₂ : MedianEquiv M N} (h : ∀ x : M, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp] lemma coe_toEquiv (e : MedianEquiv M N) : ⇑e.toEquiv = e := rfl
+
 @[simp] lemma toFun_eq_coe (e : MedianEquiv M N) : e.toFun = e := rfl
+
 @[simp] lemma coe_mk (e : M ≃ N)
     (he : ∀ x y z : M, e (median x y z) = median (e x) (e y) (e z)) : ⇑(mk e he) = e := rfl
+
 /-- Every median algebra equivalence preserves `median`. -/
 @[simp, grind =] theorem map_median (e : MedianEquiv M N) (x y z : M) :
     e (median x y z) = median (e x) (e y) (e z) := e.map_median' x y z
@@ -233,10 +248,13 @@ instance instEquivLike : EquivLike (MedianEquiv M N) M N where
 @[expose] def toMedianHom (e : MedianEquiv M N) : MedianHom M N := ⟨e, e.map_median'⟩
 
 @[simp] lemma coe_toMedianHom (e : MedianEquiv M N) : ⇑e.toMedianHom = e := rfl
+
 /-- Bijectivity of a median algebra equivalence. -/
 protected theorem bijective (e : MedianEquiv M N) : Function.Bijective e := EquivLike.bijective e
+
 /-- Injectivity of a median algebra equivalence. -/
 protected theorem injective (e : MedianEquiv M N) : Function.Injective e := EquivLike.injective e
+
 /-- Surjectivity of a median algebra equivalence. -/
 protected theorem surjective (e : MedianEquiv M N) : Function.Surjective e :=
   EquivLike.surjective e
@@ -248,7 +266,9 @@ variable (M) in
 
 /-- `MedianEquiv M M` is inhabited by `MedianEquiv.refl M`. -/
 instance instInhabited : Inhabited (MedianEquiv M M) := ⟨refl M⟩
+
 @[simp, grind =] lemma refl_apply (x : M) : refl M x = x := rfl
+
 @[simp] lemma toMedianHom_refl : (refl M).toMedianHom = MedianHom.id M := rfl
 
 /-- Inverse of a median algebra equivalence. -/
@@ -261,18 +281,26 @@ instance instInhabited : Inhabited (MedianEquiv M M) := ⟨refl M⟩
     rw [e.map_median, hr, hr, hr, hr]
 
 @[simp] lemma invFun_eq_symm (e : MedianEquiv M N) : e.invFun = e.symm := rfl
+
 @[simp] lemma coe_symm_mk (e : M ≃ N)
     (he : ∀ x y z : M, e (median x y z) = median (e x) (e y) (e z)) :
     ⇑(mk e he).symm = e.symm := rfl
+
 @[simp] lemma coe_toEquiv_symm (e : MedianEquiv M N) : ⇑e.toEquiv.symm = e.symm := rfl
+
 @[simp, grind =] lemma symm_symm (e : MedianEquiv M N) : e.symm.symm = e := rfl
+
 @[simp, grind =] lemma symm_apply_apply (e : MedianEquiv M N) (x : M) : e.symm (e x) = x :=
   e.toEquiv.symm_apply_apply x
+
 @[simp, grind =] lemma apply_symm_apply (e : MedianEquiv M N) (y : N) : e (e.symm y) = y :=
   e.toEquiv.apply_symm_apply y
+
 @[simp] lemma refl_symm : (refl M).symm = refl M := rfl
+
 theorem symm_apply_eq (e : MedianEquiv M N) {y : N} {x : M} : e.symm y = x ↔ y = e x :=
   e.toEquiv.symm_apply_eq
+
 theorem eq_symm_apply (e : MedianEquiv M N) {y : N} {x : M} : x = e.symm y ↔ e x = y :=
   e.toEquiv.eq_symm_apply
 
@@ -283,16 +311,23 @@ theorem eq_symm_apply (e : MedianEquiv M N) {y : N} {x : M} : x = e.symm y ↔ e
 
 @[simp, grind =] lemma trans_apply (e₁ : MedianEquiv M N) (e₂ : MedianEquiv N P) (x : M) :
     (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 @[simp] lemma toMedianHom_trans (e₁ : MedianEquiv M N) (e₂ : MedianEquiv N P) :
     (e₁.trans e₂).toMedianHom = e₂.toMedianHom.comp e₁.toMedianHom := rfl
+
 @[simp] lemma symm_trans_apply (e₁ : MedianEquiv M N) (e₂ : MedianEquiv N P) (z : P) :
     (e₁.trans e₂).symm z = e₁.symm (e₂.symm z) := rfl
+
 @[simp, grind =] lemma trans_refl (e : MedianEquiv M N) : e.trans (refl N) = e := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma refl_trans (e : MedianEquiv M N) : (refl M).trans e = e := ext fun _ ↦ rfl
+
 lemma trans_assoc (e₁ : MedianEquiv M N) (e₂ : MedianEquiv N P) (e₃ : MedianEquiv P Q) :
     (e₁.trans e₂).trans e₃ = e₁.trans (e₂.trans e₃) := rfl
+
 @[simp, grind =] lemma symm_trans_self (e : MedianEquiv M N) : e.symm.trans e = refl N := by
   ext y; simp
+
 @[simp, grind =] lemma self_trans_symm (e : MedianEquiv M N) : e.trans e.symm = refl M := by
   ext x; simp
 
@@ -303,6 +338,7 @@ lemma trans_assoc (e₁ : MedianEquiv M N) (e₂ : MedianEquiv N P) (e₃ : Medi
 
 @[simp, grind =] lemma ofBijective_apply (f : MedianHom M N) (hf : Function.Bijective f)
     (x : M) : ofBijective f hf x = f x := rfl
+
 @[simp] lemma toMedianHom_ofBijective (f : MedianHom M N) (hf : Function.Bijective f) :
     (ofBijective f hf).toMedianHom = f := MedianHom.ext fun _ ↦ rfl
 
@@ -327,19 +363,27 @@ instance instMedianAlgebra : MedianAlgebra Bool where
 
 lemma median_eq_or_and (a b c : Bool) :
     MedianAlgebra.median a b c = ((a && b) || (b && c) || (c && a)) := rfl
+
 @[simp, grind =] lemma median_false_true (c : Bool) : median false true c = c := by cases c <;> rfl
+
 @[simp, grind =] lemma median_true_false (c : Bool) : median true false c = c := by cases c <;> rfl
+
 @[simp, grind =] lemma median_right_false_true (a : Bool) : median a false true = a := by
   cases a <;> rfl
+
 @[simp, grind =] lemma median_right_true_false (a : Bool) : median a true false = a := by
   cases a <;> rfl
+
 @[simp, grind =] lemma median_false_mid_true (b : Bool) : median false b true = b := by
   cases b <;> rfl
+
 @[simp, grind =] lemma median_true_mid_false (b : Bool) : median true b false = b := by
   cases b <;> rfl
+
 @[simp, grind =] lemma median_eq_true_iff (a b c : Bool) :
     median a b c = true ↔ (a = true ∧ b = true) ∨ (b = true ∧ c = true) ∨ (c = true ∧ a = true) :=
   by cases a <;> cases b <;> cases c <;> decide
+
 @[simp, grind =] lemma median_eq_false_iff (a b c : Bool) :
     median a b c = false ↔
       (a = false ∧ b = false) ∨ (b = false ∧ c = false) ∨ (c = false ∧ a = false) := by
@@ -378,14 +422,20 @@ end ZMod
 
 lemma boolMedianEquivZMod2_def :
     (boolMedianEquivZMod2 : Bool → ZMod 2) = fun b ↦ if b then 1 else 0 := rfl
+
 @[simp, grind =] lemma boolMedianEquivZMod2_apply (b : Bool) :
     boolMedianEquivZMod2 b = if b then 1 else 0 := rfl
+
 lemma boolMedianEquivZMod2_false : boolMedianEquivZMod2 false = 0 := rfl
+
 lemma boolMedianEquivZMod2_true : boolMedianEquivZMod2 true = 1 := rfl
+
 lemma boolMedianEquivZMod2_symm_apply (x : ZMod 2) :
     boolMedianEquivZMod2.symm x = decide (x = 1) := rfl
+
 @[simp, grind =] lemma boolMedianEquivZMod2_symm_zero :
     boolMedianEquivZMod2.symm 0 = false := by decide
+
 @[simp, grind =] lemma boolMedianEquivZMod2_symm_one :
     boolMedianEquivZMod2.symm 1 = true := by decide
 
@@ -413,6 +463,7 @@ instance instMedianAlgebra : MedianAlgebra (∀ i, M i) where
   ⟨fun f ↦ f i, fun _ _ _ ↦ rfl⟩
 
 lemma projMedianHom_def (i : ι) : ⇑(projMedianHom (M := M) i) = Function.eval i := rfl
+
 @[simp, grind =] lemma projMedianHom_apply (i : ι) (f : ∀ i, M i) : projMedianHom i f = f i := rfl
 
 /-- Universal pairing homomorphism into an indexed product of median algebras. -/
@@ -422,8 +473,10 @@ lemma projMedianHom_def (i : ι) : ⇑(projMedianHom (M := M) i) = Function.eval
 
 lemma medianHomPi_def {N : Type*} [MedianAlgebra N] (f : ∀ i, MedianHom N (M i)) :
     ⇑(medianHomPi f) = fun x i ↦ f i x := rfl
+
 @[simp, grind =] lemma medianHomPi_apply {N : Type*} [MedianAlgebra N]
     (f : ∀ i, MedianHom N (M i)) (x : N) (i : ι) : medianHomPi f x i = f i x := rfl
+
 @[simp] lemma projMedianHom_comp_medianHomPi {N : Type*} [MedianAlgebra N]
     (f : ∀ i, MedianHom N (M i)) (i : ι) : (projMedianHom i).comp (medianHomPi f) = f i :=
   MedianHom.ext fun _ ↦ rfl
@@ -456,12 +509,14 @@ instance instMedianAlgebra : MedianAlgebra (M × N) where
 @[expose] def fstMedianHom : MedianHom (M × N) M := ⟨Prod.fst, fun _ _ _ ↦ rfl⟩
 
 lemma fstMedianHom_def : ⇑(fstMedianHom (M := M) (N := N)) = Prod.fst := rfl
+
 @[simp, grind =] lemma fstMedianHom_apply (p : M × N) : fstMedianHom p = p.1 := rfl
 
 /-- Second coordinate projection `MedianHom (M × N) N`. -/
 @[expose] def sndMedianHom : MedianHom (M × N) N := ⟨Prod.snd, fun _ _ _ ↦ rfl⟩
 
 lemma sndMedianHom_def : ⇑(sndMedianHom (M := M) (N := N)) = Prod.snd := rfl
+
 @[simp, grind =] lemma sndMedianHom_apply (p : M × N) : sndMedianHom p = p.2 := rfl
 
 end Prod
@@ -570,6 +625,7 @@ variable {M N : Type*} [MedianAlgebra M] [MedianAlgebra N]
 lemma isMedianSubalgebra_def (S : Set M) :
     IsMedianSubalgebra S = (∀ ⦃x y z : M⦄, x ∈ S → y ∈ S → z ∈ S → median x y z ∈ S) :=
   propext ⟨fun h ↦ h.median_mem, fun h ↦ ⟨h⟩⟩
+
 @[grind =] lemma isMedianSubalgebra_iff (S : Set M) :
     IsMedianSubalgebra S ↔ ∀ ⦃x y z : M⦄, x ∈ S → y ∈ S → z ∈ S → median x y z ∈ S :=
   ⟨fun h ↦ h.median_mem, fun h ↦ ⟨h⟩⟩
@@ -591,42 +647,53 @@ namespace IsMedianSubalgebra
 /-- Canonical subtype inclusion `MedianHom S M` of a median subalgebra `S`. -/
 @[expose] def subtypeHom (S : Set M) [IsMedianSubalgebra S] : MedianHom S M :=
   ⟨Subtype.val, fun _ _ _ ↦ rfl⟩
+
 lemma subtypeHom_def (S : Set M) [IsMedianSubalgebra S] : ⇑(subtypeHom S) = Subtype.val := rfl
+
 @[simp, grind =] lemma subtypeHom_apply (S : Set M) [IsMedianSubalgebra S] (x : S) :
     subtypeHom S x = x := rfl
+
 /-- The whole carrier `Set.univ` is a median subalgebra. -/
 instance univ : IsMedianSubalgebra (Set.univ : Set M) := ⟨fun _ _ _ _ _ _ ↦ trivial⟩
+
 /-- The empty set `∅` is a median subalgebra. -/
 theorem empty : IsMedianSubalgebra (∅ : Set M) := ⟨fun _ _ _ hx _ _ ↦ hx.elim⟩
+
 /-- Every singleton `{x}` is a median subalgebra. -/
 theorem singleton (x : M) : IsMedianSubalgebra ({x} : Set M) where
   median_mem _ _ _ hx hy hz := by
     rw [Set.mem_singleton_iff] at hx hy hz ⊢; rw [hx, hy, hz, MedianAlgebra.median_self_left]
+
 /-- The intersection of two median subalgebras is a median subalgebra. -/
 theorem inter {S T : Set M} (hS : IsMedianSubalgebra S) (hT : IsMedianSubalgebra T) :
     IsMedianSubalgebra (S ∩ T) where
   median_mem _ _ _ hx hy hz := ⟨hS.median_mem hx.1 hy.1 hz.1, hT.median_mem hx.2 hy.2 hz.2⟩
+
 /-- An arbitrary intersection of median subalgebras is a median subalgebra. -/
 theorem sInter {𝔖 : Set (Set M)} (h𝔖 : ∀ S ∈ 𝔖, IsMedianSubalgebra S) :
     IsMedianSubalgebra (⋂₀ 𝔖) where
   median_mem _ _ _ hx hy hz S hS := (h𝔖 S hS).median_mem (hx S hS) (hy S hS) (hz S hS)
+
 /-- An indexed intersection of median subalgebras is a median subalgebra. -/
 theorem iInter {ι : Type*} {S : ι → Set M} (hS : ∀ i, IsMedianSubalgebra (S i)) :
     IsMedianSubalgebra (⋂ i, S i) where
   median_mem _ _ _ hx hy hz :=
     Set.mem_iInter.mpr fun i ↦ (hS i).median_mem (Set.mem_iInter.mp hx i)
       (Set.mem_iInter.mp hy i) (Set.mem_iInter.mp hz i)
+
 /-- The preimage of a median subalgebra under a `MedianHom` is a median subalgebra. -/
 theorem preimage {T : Set N} (hT : IsMedianSubalgebra T) (f : MedianHom M N) :
     IsMedianSubalgebra (f ⁻¹' T) where
   median_mem x y z hx hy hz := by
     rw [Set.mem_preimage, f.map_median]; exact hT.median_mem hx hy hz
+
 /-- The image of a median subalgebra under a `MedianHom` is a median subalgebra. -/
 theorem image {S : Set M} (hS : IsMedianSubalgebra S) (f : MedianHom M N) :
     IsMedianSubalgebra (f '' S) where
   median_mem := by
     rintro _ _ _ ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩ ⟨z, hz, rfl⟩
     exact ⟨median x y z, hS.median_mem hx hy hz, f.map_median x y z⟩
+
 /-- The range `Set.range f` of any `MedianHom` is a median subalgebra. -/
 theorem range (f : MedianHom M N) : IsMedianSubalgebra (Set.range f) := by
   rw [← Set.image_univ]; exact univ.image f
@@ -644,14 +711,21 @@ variable {M : Type*} [MedianAlgebra M]
 /-- The **median interval** between `x` and `y` in a median algebra `M`, consisting of all points
 `u` satisfying `median x y u = u`. -/
 @[expose] def interval (x y : M) : Set M := {u : M | median x y u = u}
+
 lemma interval_def (x y : M) : interval x y = {u : M | median x y u = u} := rfl
+
 @[simp, grind =] lemma mem_interval_iff {x y u : M} : u ∈ interval x y ↔ median x y u = u := Iff.rfl
+
 lemma left_mem_interval (x y : M) : x ∈ interval x y := median_self_mid x y
+
 lemma right_mem_interval (x y : M) : y ∈ interval x y := median_self_right x y
+
 lemma interval_comm (x y : M) : interval x y = interval y x := by
   ext u; simp only [mem_interval_iff, median_comm_left x y u]
+
 lemma interval_self (x : M) : interval x x = {x} := by
   ext u; simp only [mem_interval_iff, median_self_left, Set.mem_singleton_iff, eq_comm]
+
 lemma median_mem_interval (x y z : M) : median x y z ∈ interval x y := median_absorb_right x y z
 end MedianAlgebra
 
@@ -661,6 +735,7 @@ theorem mapsTo_interval {M N : Type*} [MedianAlgebra M] [MedianAlgebra N]
     (f : MedianHom M N) (x y : M) :
     Set.MapsTo f (MedianAlgebra.interval x y) (MedianAlgebra.interval (f x) (f y)) := by
   intro u hu; rw [MedianAlgebra.mem_interval_iff] at hu ⊢; rw [← f.map_median, hu]
+
 /-- The image of `interval x y` under a `MedianHom` is contained in `interval (f x) (f y)`. -/
 theorem image_interval_subset {M N : Type*} [MedianAlgebra M] [MedianAlgebra N]
     (f : MedianHom M N) (x y : M) :
@@ -745,32 +820,42 @@ theorem interval_inter_interval_inter_interval (x y z : M) :
 /-- A subset `C : Set M` of a median algebra `M` is **convex** if it contains `interval x y`
 whenever `x, y ∈ C`. -/
 @[expose] def IsConvex (C : Set M) : Prop := ∀ ⦃x⦄, x ∈ C → ∀ ⦃y⦄, y ∈ C → interval x y ⊆ C
+
 lemma isConvex_def (C : Set M) :
     IsConvex C = (∀ ⦃x⦄, x ∈ C → ∀ ⦃y⦄, y ∈ C → interval x y ⊆ C) := rfl
+
 @[grind =] lemma isConvex_iff {C : Set M} :
     IsConvex C ↔ ∀ ⦃x⦄, x ∈ C → ∀ ⦃y⦄, y ∈ C → interval x y ⊆ C := Iff.rfl
+
 /-- The empty set is convex. -/
 theorem isConvex_empty : IsConvex (∅ : Set M) := fun _ hx ↦ hx.elim
+
 /-- Every singleton `{x}` is convex. -/
 theorem isConvex_singleton (x : M) : IsConvex ({x} : Set M) := by
   intro a ha b hb; rw [Set.mem_singleton_iff] at ha hb; subst ha hb; rw [interval_self]
+
 /-- The universal set `Set.univ` is convex. -/
 theorem isConvex_univ : IsConvex (Set.univ : Set M) := fun _ _ _ _ _ _ ↦ trivial
+
 /-- The intersection of two convex sets is convex. -/
 theorem IsConvex.inter {C D : Set M} (hC : IsConvex C) (hD : IsConvex D) : IsConvex (C ∩ D) :=
   fun _ hx _ hy _ hu ↦ ⟨hC hx.1 hy.1 hu, hD hx.2 hy.2 hu⟩
+
 /-- An arbitrary intersection of convex sets is convex. -/
 theorem IsConvex.sInter {ℭ : Set (Set M)} (hℭ : ∀ C ∈ ℭ, IsConvex C) : IsConvex (⋂₀ ℭ) :=
   fun _ hx _ hy _ hu C hC ↦ hℭ C hC (hx C hC) (hy C hC) hu
+
 /-- An indexed intersection of convex sets is convex. -/
 theorem IsConvex.iInter {ι : Type*} {C : ι → Set M} (hC : ∀ i, IsConvex (C i)) :
     IsConvex (⋂ i, C i) :=
   fun _ hx _ hy _ hu ↦
     Set.mem_iInter.mpr fun i ↦ hC i (Set.mem_iInter.mp hx i) (Set.mem_iInter.mp hy i) hu
+
 /-- The preimage of a convex set under a `MedianHom` is convex. -/
 theorem IsConvex.preimage {N : Type*} [MedianAlgebra N] {D : Set N}
     (hD : IsConvex D) (f : MedianHom M N) : IsConvex (f ⁻¹' D) :=
   fun _ hx _ hy _ hu ↦ hD hx hy (f.mapsTo_interval _ _ hu)
+
 /-- The image of a convex set under a surjective `MedianHom` is convex. -/
 theorem IsConvex.image_of_surjective {N : Type*} [MedianAlgebra N] {C : Set M}
     (hC : IsConvex C) {f : MedianHom M N} (hf : Function.Surjective f) : IsConvex (f '' C) := by
@@ -935,16 +1020,19 @@ private lemma isConvex_eval_false_finTwo (k : Fin 2) :
   rw [Set.mem_ofPred_eq] at hf hg ⊢
   rw [hf, hg, MedianAlgebra.median_self_left] at hk
   exact hk.symm
+
 /-- Positive nontrivial witness: `{f : Fin 2 → Bool | f 0 = false}` is a convex proper subset of
 the nontrivial median algebra `Fin 2 → Bool`. -/
 theorem isConvex_subcube_finTwoBool : MedianAlgebra.IsConvex {f : Fin 2 → Bool | f 0 = false} :=
   isConvex_eval_false_finTwo 0
+
 /-- Positive nontrivial witness: the diagonal `{f : Fin 2 → Bool | f 0 = f 1}` is a median
 subalgebra of `Fin 2 → Bool`. -/
 theorem isMedianSubalgebra_diag_finTwoBool :
     IsMedianSubalgebra {f : Fin 2 → Bool | f 0 = f 1} := by
   refine ⟨fun f g h hf hg hh ↦ ?_⟩
   rw [Set.mem_ofPred_eq] at hf hg hh ⊢; simp only [Pi.median_apply, hf, hg, hh]
+
 /-- Positive nontrivial witness of Helly's theorem on `Fin 2 → Bool`: three pairwise intersecting
 proper convex subcubes have nonempty common intersection. -/
 theorem helly_witness_finTwoBool :
@@ -953,11 +1041,13 @@ theorem helly_witness_finTwoBool :
   MedianAlgebra.iInter_nonempty_of_pairwise_nonempty_inter
     (fun i ↦ isConvex_eval_false_finTwo (Fin.ofNat 2 i.val))
     (fun _ _ ↦ ⟨fun _ ↦ false, rfl, rfl⟩)
+
 private lemma step_finTwo_mem_interval :
     (fun i : Fin 2 ↦ decide (i = 0)) ∈
       MedianAlgebra.interval (fun _ : Fin 2 ↦ false) (fun _ : Fin 2 ↦ true) := by
   rw [MedianAlgebra.mem_interval_iff]; ext i
   match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
+
 /-- Negative witness: `{fun _ : Fin 2 ↦ false, fun _ : Fin 2 ↦ true}` is not convex in
 `Fin 2 → Bool`. -/
 theorem not_isConvex_pair_finTwoBool :
@@ -970,6 +1060,7 @@ theorem not_isConvex_pair_finTwoBool :
   rcases hin with h0 | h1
   · exact absurd (congrFun h0 0) (by decide)
   · exact absurd (congrFun h1 1) (by decide)
+
 /-- Negative separation witness: `{f : Fin 2 → Bool | f 0 = f 1}` is a median subalgebra of
 `Fin 2 → Bool` that is not convex. -/
 theorem not_isConvex_diag_finTwoBool : ¬ MedianAlgebra.IsConvex {f : Fin 2 → Bool | f 0 = f 1} := by
@@ -978,6 +1069,7 @@ theorem not_isConvex_diag_finTwoBool : ¬ MedianAlgebra.IsConvex {f : Fin 2 → 
     (show (fun _ : Fin 2 ↦ true) ∈ {f : Fin 2 → Bool | f 0 = f 1} from rfl)
     step_finTwo_mem_interval
   exact absurd hin (by decide)
+
 /-- Negative operation witness: ternary XOR `fun a b c ↦ xor (xor a b) c` on `Bool` fails
 `median_self_left`. -/
 theorem not_exists_medianAlgebra_xor_bool :
@@ -985,6 +1077,7 @@ theorem not_exists_medianAlgebra_xor_bool :
   rintro ⟨I, hI⟩
   have hself := @MedianAlgebra.median_self_left Bool I true false
   rw [hI] at hself; exact absurd hself (by decide)
+
 /-- Negative boundary witness for the Finset Helly statement when `i = j` is omitted. -/
 theorem not_sInter_finset_nonempty_of_singleton_empty :
     ∃ (s : Finset Unit) (C : Unit → Set Bool),

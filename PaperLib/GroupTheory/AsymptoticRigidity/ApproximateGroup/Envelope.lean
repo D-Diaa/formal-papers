@@ -66,6 +66,7 @@ def BreuillardGreenTaoCosetNilprogression.{u} : Prop :=
         ∃ (X P : Set G) (r s : ℕ),
           X.Finite ∧ X ⊆ A ^ 4 ∧ r ≤ R ∧ s ≤ S ∧ IsCosetNilprogressionInNormalForm P r s Cnf ∧
           P ⊆ A ^ 4 ∧ (X.ncard : ℝ) ≤ Ccov ∧ A ⊆ X * P
+
 /-- Unfolding identity for `Group.BreuillardGreenTaoCosetNilprogression`. -/
 theorem breuillardGreenTaoCosetNilprogression_def.{u} :
     BreuillardGreenTaoCosetNilprogression.{u} =
@@ -199,6 +200,7 @@ def IsVirtuallyNilpotentEnvelope {G : Type*} [Group G] (A : Set G) (G₀ : Subgr
       S₀ ⊆ QuotientGroup.mk' H '' ((Subtype.val : G₀ → G) ⁻¹' (A ^ 4)) ∧ Subgroup.closure S₀ = ⊤) ∧
     IsNilpotentOfStep (G₀ ⧸ H) s ∧
     ∃ Z : Set G, Z.Finite ∧ Z ⊆ A ∧ (Z.ncard : ℝ) ≤ M ∧ A ⊆ Z * (G₀ : Set G)
+
 /-- Unfolding identity for `Group.IsVirtuallyNilpotentEnvelope`. -/
 theorem isVirtuallyNilpotentEnvelope_def {G : Type*} [Group G] (A : Set G) (G₀ : Subgroup G)
     (H : Subgroup G₀) [H.Normal] (r s : ℕ) (M : ℝ) :
@@ -303,6 +305,7 @@ associated to a `Group.CosetNilprogression`. -/
 def CosetNilprogression.envelopeSubgroup {r : ℕ} (D : CosetNilprogression G r) : Subgroup G :=
   (D.quotientProgression.subgroup.comap D.finitePart.normalizerQuotientMk).map
     (Subgroup.normalizer (D.finitePart : Set G)).subtype
+
 /-- Unfolding identity for `Group.CosetNilprogression.envelopeSubgroup`. -/
 theorem CosetNilprogression.envelopeSubgroup_def {r : ℕ} (D : CosetNilprogression G r) :
     D.envelopeSubgroup =

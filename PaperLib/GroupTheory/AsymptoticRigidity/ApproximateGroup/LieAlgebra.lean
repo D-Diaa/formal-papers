@@ -946,10 +946,14 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (LieSpace D) 
   dist_eq _ _ := rfl
 
 @[simp] theorem zero_val : (0 : LieSpace D).val = OneParam.trivial := rfl
+
 @[simp] theorem add_val (x y : LieSpace D) : (x + y).val = D.trotterAdd x.val y.val := rfl
+
 @[simp] theorem neg_val (x : LieSpace D) : (-x).val = x.val.scale (-1) := rfl
+
 @[simp] theorem sub_val (x y : LieSpace D) :
     (x - y).val = D.trotterAdd x.val (y.val.scale (-1)) := rfl
+
 @[simp] theorem norm_def (x : LieSpace D) : ‖x‖ = oneParamNorm D.U₀ x.val := rfl
 
 noncomputable instance instNormedSpace : NormedSpace ℝ (LieSpace D) where

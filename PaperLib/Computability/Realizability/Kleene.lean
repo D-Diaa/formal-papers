@@ -65,51 +65,70 @@ namespace KleeneFirst
 
 /-- Default element `ofNat 0` in `KleeneFirst`. -/
 instance instInhabited : Inhabited KleeneFirst := ⟨⟨0⟩⟩
+
 /-- Nontriviality of `KleeneFirst`, witnessed by `ofNat 0 ≠ ofNat 1`. -/
 instance instNontrivial : Nontrivial KleeneFirst := ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
+
 /-- Canonical equivalence between `KleeneFirst` and `ℕ`. -/
 @[expose] def equivNat : KleeneFirst ≃ ℕ := ⟨toNat, ofNat, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma equivNat_apply (x : KleeneFirst) : equivNat x = x.toNat := rfl
+
 @[simp, grind =] lemma equivNat_symm_apply (n : ℕ) : equivNat.symm n = ofNat n := rfl
+
 /-- Injectivity of `KleeneFirst.ofNat`. -/
 theorem ofNat_injective : Function.Injective ofNat := equivNat.symm.injective
+
 /-- Injectivity of `KleeneFirst.toNat`. -/
 theorem toNat_injective : Function.Injective toNat := equivNat.injective
+
 /-- `KleeneFirst.ofNat` is injective as an equivalence. -/
 @[grind =] lemma ofNat_inj {m n : ℕ} : ofNat m = ofNat n ↔ m = n := ofNat_injective.eq_iff
+
 @[simp, grind =] lemma toNat_inj {x y : KleeneFirst} : x.toNat = y.toNat ↔ x = y :=
   toNat_injective.eq_iff
 
 /-- Partial recursive application $e \cdot x = \varphi_e(x)$ in Kleene's first PCA. -/
 @[expose] def papp (e x : KleeneFirst) : Part KleeneFirst :=
   ((ofNatCode e.toNat).eval x.toNat).map ofNat
+
 lemma papp_def (e x : KleeneFirst) : papp e x = ((ofNatCode e.toNat).eval x.toNat).map ofNat := rfl
+
 @[simp, grind =] lemma dom_papp_iff {e x : KleeneFirst} :
     (papp e x).Dom ↔ ((ofNatCode e.toNat).eval x.toNat).Dom := Iff.rfl
+
 @[simp, grind =] lemma mem_papp_iff {e x w : KleeneFirst} :
     w ∈ papp e x ↔ w.toNat ∈ (ofNatCode e.toNat).eval x.toNat := by
   rw [papp_def, Part.mem_map_iff]; exact ⟨fun ⟨n, hn, h⟩ ↦ h ▸ hn, fun hw ↦ ⟨w.toNat, hw, rfl⟩⟩
+
 private lemma ofNatCode_encodeCode (c : Code) : ofNatCode (encodeCode c) = c := by
   rw [← ofNatCode_eq, ← encodeCode_eq]; exact ofNat_encode c
+
 private lemma computable_ofNatCode : Computable ofNatCode := by
   rw [← ofNatCode_eq]; exact Computable.ofNat Code
+
 private noncomputable def codeOfComputable (f : ℕ → ℕ) (hf : Computable f) : Code :=
   Classical.choose (exists_code.mp (Partrec.nat_iff.mp hf.partrec))
+
 private lemma eval_codeOfComputable {f : ℕ → ℕ} (hf : Computable f) (n : ℕ) :
     (codeOfComputable f hf).eval n = Part.some (f n) :=
   congrFun (Classical.choose_spec (exists_code.mp (Partrec.nat_iff.mp hf.partrec))) n
+
 private lemma computable_curryEncode (c : Code) :
     Computable fun x : ℕ ↦ encodeCode (c.curry x) := by
   rw [← encodeCode_eq]; exact (Primrec.encode.comp (primrec₂_curry.comp (.const c) .id)).to_comp
 
 /-- Underlying `Nat.Partrec.Code` of the constant combinator $\mathsf{k}_1$ in `KleeneFirst`. -/
 noncomputable def kCode : Code := codeOfComputable _ (computable_curryEncode .left)
+
 private lemma papp_kCode (x : KleeneFirst) :
     papp (ofNat (encodeCode kCode)) x = Part.some (ofNat (encodeCode (Code.left.curry x.toNat))) :=
   Part.eq_some_iff.mpr (by simp [kCode, ofNatCode_encodeCode, eval_codeOfComputable])
+
 private def sEvalRaw : ℕ →. ℕ := fun n ↦
   ((ofNatCode n.unpair.1.unpair.1).eval n.unpair.2).bind fun u ↦
     ((ofNatCode n.unpair.1.unpair.2).eval n.unpair.2).bind fun v ↦ (ofNatCode u).eval v
+
 private lemma partrec_sEvalRaw : Nat.Partrec sEvalRaw := by
   rw [← Partrec.nat_iff]; have hu1 := Computable.fst.comp Computable.unpair
   have hx := computable_ofNatCode.comp (Computable.fst.comp (Computable.unpair.comp hu1))
@@ -119,15 +138,20 @@ private lemma partrec_sEvalRaw : Nat.Partrec sEvalRaw := by
     eval_part.comp (computable_ofNatCode.comp (Computable.snd.comp Computable.fst)) Computable.snd
   exact (eval_part.comp hx hz).bind
     (Partrec.bind ((eval_part.comp hy hz).comp Computable.fst) h3.to₂).to₂
+
 private noncomputable def sCode3 : Code := Classical.choose (exists_code.mp partrec_sEvalRaw)
+
 private lemma eval_sCode3 (x y z : ℕ) :
     sCode3.eval (Nat.pair (Nat.pair x y) z) = ((ofNatCode x).eval z).bind fun u ↦
       ((ofNatCode y).eval z).bind fun v ↦ (ofNatCode u).eval v := by
   rw [sCode3, congrFun (Classical.choose_spec (exists_code.mp partrec_sEvalRaw)) _]
   simp only [sEvalRaw, Nat.unpair_pair]
+
 private noncomputable def sCode2 : Code := codeOfComputable _ (computable_curryEncode sCode3)
+
 /-- Underlying `Nat.Partrec.Code` of the substitution combinator $\mathsf{s}_1$ in `KleeneFirst`. -/
 noncomputable def sCode : Code := codeOfComputable _ (computable_curryEncode sCode2)
+
 private lemma mem_papp₂_sCode (x y : KleeneFirst) :
     ofNat (encodeCode (sCode3.curry (Nat.pair x.toNat y.toNat))) ∈
       (papp (ofNat (encodeCode sCode)) x).bind fun u ↦ papp u y :=
@@ -175,11 +199,13 @@ theorem papp₃_sComb_eq (x y z : KleeneFirst) :
 /-- Index in `KleeneFirst` of the everywhere-divergent unary partial recursive function. -/
 noncomputable def divergeElem : KleeneFirst :=
   ofNat (encodeCode (Classical.choose (exists_code.mp Nat.Partrec.none)))
+
 @[simp, grind =] theorem papp_divergeElem (x : KleeneFirst) :
     PartialCombinatoryAlgebra.papp divergeElem x = Part.none := by
   have hc := congrFun (Classical.choose_spec (exists_code.mp Nat.Partrec.none)) x.toNat
   rw [papp_eq, papp_def, divergeElem]; change ((ofNatCode (encodeCode _)).eval _).map ofNat = _
   rw [ofNatCode_encodeCode, hc, Part.map_none]
+
 /-- Strict partiality of `KleeneFirst`: application is not everywhere defined. -/
 theorem exists_not_dom_papp : ∃ e x : KleeneFirst, ¬ (PartialCombinatoryAlgebra.papp e x).Dom :=
   ⟨divergeElem, ofNat 0, by rw [papp_divergeElem]; exact Part.not_none_dom⟩
@@ -224,12 +250,15 @@ theorem computable_numeral_toNat : Computable fun n : ℕ ↦ (numeral n : Kleen
 
 private noncomputable def numeralEqPred (x : ℕ) : ℕ →. Bool := fun m ↦
   Part.some (decide ((numeral m : KleeneFirst).toNat = x))
+
 /-- Partial recursive inverse of Curry-numeral encoding on `ℕ`. -/
 noncomputable def decodeNumeralPart : ℕ →. ℕ := fun x ↦ Nat.rfind (numeralEqPred x)
+
 /-- Partial recursiveness of `KleeneFirst.decodeNumeralPart`. -/
 theorem partrec_decodeNumeralPart : Partrec decodeNumeralPart :=
   Partrec.rfind ((Primrec.beq.to_comp.comp
     (computable_numeral_toNat.comp Computable.snd) Computable.fst).to₂).partrec₂
+
 @[simp, grind =] theorem decodeNumeralPart_numeral (n : ℕ) :
     decodeNumeralPart (numeral n : KleeneFirst).toNat = Part.some n := by
   apply Part.eq_some_iff.mpr; rw [decodeNumeralPart, Nat.mem_rfind]
@@ -239,20 +268,24 @@ theorem partrec_decodeNumeralPart : Partrec decodeNumeralPart :=
 
 private noncomputable def realizerEvalStep : ℕ → ℕ →. ℕ := fun e k ↦
   ((ofNatCode e).eval (numeral k : KleeneFirst).toNat).bind fun u ↦ decodeNumeralPart u
+
 private lemma partrec_realizerEvalUnpaired : Nat.Partrec (Nat.unpaired realizerEvalStep) := by
   rw [Partrec₂.unpaired']
   exact (eval_part.comp (computable_ofNatCode.comp Computable.fst)
     (computable_numeral_toNat.comp Computable.snd)).bind
     (partrec_decodeNumeralPart.comp Computable.snd).to₂
+
 private noncomputable def realizerEvalCode : Code :=
   Classical.choose (exists_code.mp partrec_realizerEvalUnpaired)
 
 /-- Uniform $s$-$m$-$n$ translator mapping a realizer index `e` to a `Nat.Partrec.Code` index. -/
 noncomputable def codeIndexOfRealizer (e : ℕ) : ℕ := encodeCode (realizerEvalCode.curry e)
+
 /-- Combinator translating a Curry-numeral realizer `r` to `numeral m` of a code index `m`. -/
 noncomputable def realizerToCodeComb : KleeneFirst :=
   ofNat (encodeCode
     (codeOfComputable _ (computable_numeral_toNat.comp (computable_curryEncode realizerEvalCode))))
+
 @[simp, grind =] theorem papp_realizerToCodeComb (r : KleeneFirst) :
     PartialCombinatoryAlgebra.papp realizerToCodeComb r =
       Part.some (numeral (codeIndexOfRealizer r.toNat)) := by
@@ -305,29 +338,40 @@ namespace KleeneSecond
 
 /-- Function coercion evaluating an element of `KleeneSecond` at a coordinate `n : ℕ`. -/
 instance instCoeFun : CoeFun KleeneSecond (fun _ ↦ ℕ → ℕ) := ⟨toSeq⟩
+
 /-- Pointwise extensionality for `KleeneSecond`. -/
 @[ext] theorem ext {α β : KleeneSecond} (h : ∀ n : ℕ, α n = β n) : α = β := by
   cases α; cases β; congr; exact funext h
+
 /-- Default constant-zero sequence in `KleeneSecond`. -/
 instance instInhabited : Inhabited KleeneSecond := ⟨⟨fun _ ↦ 0⟩⟩
+
 /-- Nontriviality of `KleeneSecond`, witnessed by the constant-`0` and constant-`1` sequences. -/
 instance instNontrivial : Nontrivial KleeneSecond :=
   ⟨⟨⟨fun _ ↦ 0⟩, ⟨fun _ ↦ 1⟩, fun h ↦ by simpa using congrArg (fun x : KleeneSecond ↦ x 0) h⟩⟩
+
 /-- Canonical equivalence between `KleeneSecond` and `ℕ → ℕ`. -/
 @[expose] def equivSeq : KleeneSecond ≃ (ℕ → ℕ) := ⟨toSeq, ofSeq, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma equivSeq_apply (α : KleeneSecond) : equivSeq α = α.toSeq := rfl
+
 @[simp, grind =] lemma equivSeq_symm_apply (f : ℕ → ℕ) : equivSeq.symm f = ofSeq f := rfl
+
 /-- Baire-space product topology on `KleeneSecond`, induced from `ℕ → ℕ`. -/
 instance instTopologicalSpace : TopologicalSpace KleeneSecond :=
   TopologicalSpace.induced toSeq inferInstance
+
 /-- Canonical homeomorphism between `KleeneSecond` and Baire space `ℕ → ℕ`. -/
 @[expose] def homeomorphSeq : KleeneSecond ≃ₜ (ℕ → ℕ) :=
   ⟨equivSeq, continuous_induced_dom, continuous_induced_rng.mpr continuous_id⟩
 
 /-- Stream prepend operation $(n \mathbin{::} \beta)$ on `ℕ → ℕ`, with head `n` and tail `β`. -/
 @[expose] def consSeq (n : ℕ) (β : ℕ → ℕ) : ℕ → ℕ | 0 => n | m + 1 => β m
+
 @[simp, grind =] lemma consSeq_zero (n : ℕ) (β : ℕ → ℕ) : consSeq n β 0 = n := rfl
+
 @[simp, grind =] lemma consSeq_succ (n : ℕ) (β : ℕ → ℕ) (m : ℕ) : consSeq n β (m + 1) = β m := rfl
+
 private lemma computable₂_consSeq {f : ℕ → ℕ} {g : ℕ → ℕ → ℕ}
     (hf : Computable f) (hg : Computable₂ g) :
     Computable₂ fun n m : ℕ ↦ consSeq (f n) (g n) m := by
@@ -338,26 +382,35 @@ private lemma computable₂_consSeq {f : ℕ → ℕ} {g : ℕ → ℕ → ℕ}
 
 /-- Length-`k` prefix list $[\delta(0), \dots, \delta(k - 1)]$ of a sequence `δ : ℕ → ℕ`. -/
 @[expose] def prefixList (δ : ℕ → ℕ) (k : ℕ) : List ℕ := (List.range k).map δ
+
 lemma prefixList_def (δ : ℕ → ℕ) (k : ℕ) : prefixList δ k = (List.range k).map δ := rfl
+
 @[simp, grind =] lemma prefixList_zero (δ : ℕ → ℕ) : prefixList δ 0 = [] := rfl
+
 @[simp, grind =] lemma length_prefixList (δ : ℕ → ℕ) (k : ℕ) : (prefixList δ k).length = k := by
   simp only [prefixList_def, List.length_map, List.length_range]
+
 lemma getD_prefixList_of_lt (δ : ℕ → ℕ) {k i : ℕ} (hi : i < k) (d : ℕ) :
     (prefixList δ k).getD i d = δ i := by
   simp only [prefixList_def, List.getD_eq_getElem?_getD, List.getElem?_map,
     List.getElem?_range hi, Option.map_some, Option.getD_some]
+
 @[simp, grind =] lemma prefixList_consSeq_succ (n : ℕ) (β : ℕ → ℕ) (k : ℕ) :
     prefixList (consSeq n β) (k + 1) = n :: prefixList β k := by
   apply List.ext_getElem; · simp
   intro i _ _; cases i <;> simp [prefixList_def]
+
 lemma take_prefixList (δ : ℕ → ℕ) {m L : ℕ} (hm : m ≤ L) :
     (prefixList δ L).take m = prefixList δ m := by
   simp only [prefixList_def, ← List.map_take, List.take_range, Nat.min_eq_left hm]
 
 /-- Natural-number code $\overline{\delta}(k)$ of the length-`k` prefix of `δ : ℕ → ℕ`. -/
 @[expose] def prefixCode (δ : ℕ → ℕ) (k : ℕ) : ℕ := encode (prefixList δ k)
+
 lemma prefixCode_def (δ : ℕ → ℕ) (k : ℕ) : prefixCode δ k = encode (prefixList δ k) := rfl
+
 @[simp, grind =] lemma prefixCode_zero (δ : ℕ → ℕ) : prefixCode δ 0 = 0 := rfl
+
 @[simp, grind =] lemma ofNat_prefixCode (δ : ℕ → ℕ) (k : ℕ) :
     ofNat (List ℕ) (prefixCode δ k) = prefixList δ k := ofNat_encode _
 
@@ -366,8 +419,10 @@ Baire space, returning $\alpha(\overline{\beta}(k_0)) - 1$ at the least $k_0$ wi
 $\alpha(\overline{\beta}(k_0)) > 0$. -/
 @[expose] def baireOut (α β : ℕ → ℕ) : Part ℕ := by
   classical exact ⟨∃ k : ℕ, 0 < α (prefixCode β k), fun h ↦ α (prefixCode β (Nat.find h)) - 1⟩
+
 @[simp, grind =] lemma dom_baireOut_iff {α β : ℕ → ℕ} :
     (baireOut α β).Dom ↔ ∃ k : ℕ, 0 < α (prefixCode β k) := Iff.rfl
+
 lemma baireOut_eq_some_of_unique {α β : ℕ → ℕ} {k y : ℕ}
     (hk : α (prefixCode β k) = y + 1) (hmin : ∀ j < k, α (prefixCode β j) = 0) :
     baireOut α β = Part.some y := by
@@ -377,6 +432,7 @@ lemma baireOut_eq_some_of_unique {α β : ℕ → ℕ} {k y : ℕ}
     (by by_contra! hlt; have := hmin _ hlt; have := Nat.find_spec hdom; omega)
   refine Part.eq_some_iff.mpr ⟨hdom, ?_⟩
   change α (prefixCode β (Nat.find hdom)) - 1 = y; rw [hfind, hk]; omega
+
 lemma baireOut_eq_some_of_all_pos {α β : ℕ → ℕ} {y : ℕ}
     (hex : ∃ k : ℕ, 0 < α (prefixCode β k))
     (hall : ∀ k : ℕ, 0 < α (prefixCode β k) → α (prefixCode β k) = y + 1) :
@@ -389,18 +445,23 @@ lemma baireOut_eq_some_of_all_pos {α β : ℕ → ℕ} {y : ℕ}
 @[expose] def papp (α β : KleeneSecond) : Part KleeneSecond :=
   ⟨∀ n : ℕ, (baireOut α.toSeq (consSeq n β.toSeq)).Dom,
     fun h ↦ ofSeq fun n ↦ (baireOut α.toSeq (consSeq n β.toSeq)).get (h n)⟩
+
 lemma papp_def (α β : KleeneSecond) :
     papp α β = ⟨∀ n : ℕ, (baireOut α.toSeq (consSeq n β.toSeq)).Dom,
       fun h ↦ ofSeq fun n ↦ (baireOut α.toSeq (consSeq n β.toSeq)).get (h n)⟩ := rfl
+
 @[simp, grind =] lemma dom_papp_iff {α β : KleeneSecond} :
     (papp α β).Dom ↔ ∀ n : ℕ, (baireOut α.toSeq (consSeq n β.toSeq)).Dom := Iff.rfl
+
 @[simp, grind =] lemma mem_papp_iff {α β γ : KleeneSecond} :
     γ ∈ papp α β ↔ ∀ n : ℕ, γ n ∈ baireOut α.toSeq (consSeq n β.toSeq) :=
   ⟨fun ⟨hdom, hget⟩ n ↦ hget ▸ Part.get_mem (hdom n),
     fun h ↦ ⟨fun n ↦ (h n).fst, ext fun n ↦ (h n).snd⟩⟩
 
 private abbrev pPair := Primrec₂.natPair
+
 private abbrev pOfList := Primrec.ofNat (List ℕ)
+
 private lemma pPair3 {α : Type*} [Primcodable α] {f g h : α → ℕ}
     (hf : Primrec f) (hg : Primrec g) (hh : Primrec h) :
     Primrec fun a ↦ Nat.pair (Nat.pair (f a) (g a)) (h a) :=
@@ -410,6 +471,7 @@ private def waitLenSeq (lenFn : ℕ → ℕ) (valFn : ℕ → List ℕ → ℕ) 
   let l := ofNat (List ℕ) p
   if l.length = 0 then 0
   else if l.tail.length = lenFn (l.getD 0 0) then valFn (l.getD 0 0) l.tail + 1 else 0
+
 private lemma papp_waitLenSeq (lenFn : ℕ → ℕ) (valFn : ℕ → List ℕ → ℕ) (α : KleeneSecond) :
     papp (ofSeq (waitLenSeq lenFn valFn)) α =
       Part.some (ofSeq fun x ↦ valFn x (prefixList α.toSeq (lenFn x))) := by
@@ -423,6 +485,7 @@ private lemma papp_waitLenSeq (lenFn : ℕ → ℕ) (valFn : ℕ → List ℕ �
       have hne : m ≠ lenFn x := by omega
       simp only [waitLenSeq, ofNat_prefixCode, prefixList_consSeq_succ, List.length_cons,
         Nat.succ_ne_zero, ↓reduceIte, List.getD_cons_zero, List.tail_cons, length_prefixList, hne]
+
 private lemma primrec_waitLenSeq {lenFn : ℕ → ℕ} {valFn : ℕ → List ℕ → ℕ}
     (hlen : Primrec lenFn) (hval : Primrec fun p : ℕ × List ℕ ↦ valFn p.1 p.2) :
     Primrec (waitLenSeq lenFn valFn) := by
@@ -437,6 +500,7 @@ def kSeq : ℕ → ℕ :=
   waitLenSeq (fun w ↦ let wl := ofNat (List ℕ) w; if wl.length = 1 then wl.getD 0 0 + 1 else 0)
     (fun w aPref ↦
       let wl := ofNat (List ℕ) w; if wl.length = 1 then aPref.getD (wl.getD 0 0) 0 + 1 else 0)
+
 /-- Primitive recursiveness of `KleeneSecond.kSeq`. -/
 theorem primrec_kSeq : Primrec kSeq := by
   have hlen := Primrec.ite (Primrec.eq.comp (Primrec.list_length.comp pOfList) (.const 1))
@@ -449,11 +513,13 @@ theorem primrec_kSeq : Primrec kSeq := by
 
 private def kAppSeq (α : ℕ → ℕ) (w : ℕ) : ℕ :=
   let wl := ofNat (List ℕ) w; if wl.length = 1 then α (wl.getD 0 0) + 1 else 0
+
 private lemma papp_ofSeq_kSeq (α : KleeneSecond) :
     papp (ofSeq kSeq) α = Part.some (ofSeq (kAppSeq α.toSeq)) := by
   rw [kSeq, papp_waitLenSeq]; congr 2; ext w; dsimp only [kAppSeq]; split_ifs with hw
   · rw [getD_prefixList_of_lt _ (Nat.lt_succ_self _) 0]
   · rfl
+
 private lemma papp_kAppSeq (α β : KleeneSecond) :
     papp (ofSeq (kAppSeq α.toSeq)) β = Part.some α := by
   apply Part.eq_some_iff.mpr; rw [mem_papp_iff]; intro n; rw [← Part.eq_some_iff]
@@ -466,15 +532,20 @@ private lemma papp_kAppSeq (α β : KleeneSecond) :
 /-! #### Explicit Primitive Recursive $\mathsf{s}_2$ Combinator -/
 
 private def consPrefix (x : ℕ) (gPref : List ℕ) : ℕ → List ℕ | 0 => [] | m + 1 => x :: gPref.take m
+
 private lemma consPrefix_prefixList (x : ℕ) (γ : ℕ → ℕ) {m L : ℕ} (hm : m ≤ L) :
     consPrefix x (prefixList γ L) m = prefixList (consSeq x γ) m := by
   cases m with
   | zero => rfl
   | succ r => simp only [consPrefix, prefixList_consSeq_succ, take_prefixList γ (by omega : r ≤ L)]
+
 private lemma primrec_u1 : Primrec fun z : ℕ ↦ z.unpair.1 := Primrec.fst.comp Primrec.unpair
+
 private lemma primrec_u2 : Primrec fun z : ℕ ↦ z.unpair.2 := Primrec.snd.comp Primrec.unpair
+
 private def consPrefixPacked (z : ℕ) : ℕ :=
   encode (consPrefix z.unpair.1.unpair.1 (ofNat (List ℕ) z.unpair.1.unpair.2) z.unpair.2)
+
 private lemma primrec_consPrefixPacked : Primrec consPrefixPacked := by
   have hc := Primrec.ite (Primrec.eq.comp primrec_u2 (.const 0)) (.const ([] : List ℕ))
     (Primrec.list_cons.comp (primrec_u1.comp primrec_u1)
@@ -484,9 +555,11 @@ private lemma primrec_consPrefixPacked : Primrec consPrefixPacked := by
   dsimp only [consPrefixPacked]; cases z.unpair.2 <;> simp [consPrefix]
 
 private def firstNonzero (l : List ℕ) : ℕ := (l.filter (· != 0)).getD 0 0
+
 private lemma primrec_firstNonzero : Primrec firstNonzero :=
   (Primrec.list_getD 0).comp
     (Primrec.listFilter (PrimrecPred.not (Primrec.eq.comp Primrec.id (.const 0)))) (.const 0)
+
 private lemma firstNonzero_pos_exists :
     ∀ {α : Type*} {f : α → ℕ} {l : List α}, 0 < firstNonzero (l.map f) →
       ∃ i : Fin l.length,
@@ -501,12 +574,14 @@ private lemma firstNonzero_pos_exists :
       | succ j' => exact hi₃ j' (Fin.succ_lt_succ_iff.mp hj)
     · have h' : firstNonzero ((a :: t).map f) = f a := by simp [firstNonzero, ha]
       rw [h']; exact ⟨0, rfl, Nat.pos_of_ne_zero ha, fun j hj ↦ (Fin.not_lt_zero j hj).elim⟩
+
 private lemma firstNonzero_map_range_pos {f : ℕ → ℕ} {N : ℕ}
     (h : 0 < firstNonzero ((List.range N).map f)) :
     ∃ m < N, f m = firstNonzero ((List.range N).map f) ∧ 0 < f m ∧ ∀ m' < m, f m' = 0 := by
   obtain ⟨i, hi₁, hi₂, hi₃⟩ := firstNonzero_pos_exists h; have hiN : i.1 < N := by simpa using i.2
   exact ⟨i.1, hiN, by simpa using hi₁, by simpa using hi₂,
     fun m' hm' ↦ by simpa using hi₃ ⟨m', by simp [Nat.lt_trans hm' hiN]⟩ hm'⟩
+
 private lemma firstNonzero_pos_of_exists {f : ℕ → ℕ} {N m : ℕ} (hm : m < N) (hpos : 0 < f m) :
     0 < firstNonzero ((List.range N).map f) := by
   have hmem : f m ∈ ((List.range N).map f).filter (· != 0) :=
@@ -517,6 +592,7 @@ private lemma firstNonzero_pos_of_exists {f : ℕ → ℕ} {N m : ℕ} (hm : m <
   · have hx : x ∈ ((List.range N).map f).filter (· != 0) := by rw [hflt]; simp
     simp only [firstNonzero, hflt, List.getD_cons_zero]
     exact Nat.pos_of_ne_zero (bne_iff_ne.mp (List.mem_filter.mp hx).2)
+
 private lemma firstNonzero_map_range_eq {f : ℕ → ℕ} {N m : ℕ}
     (hm : m < N) (hpos : 0 < f m) (hmin : ∀ m' < m, f m' = 0) :
     firstNonzero ((List.range N).map f) = f m := by
@@ -532,10 +608,13 @@ private def stepChecked (tab : List ℕ) (x : ℕ) (gPref : List ℕ) (m : ℕ) 
     if tab.getD (encode (consPrefix x gPref m)) 0 = 0 then 0
     else tab.getD (encode (consPrefix x gPref m)) 0 + 1
   else 1
+
 private def checkedBaire (tab : List ℕ) (x : ℕ) (gPref : List ℕ) : ℕ :=
   firstNonzero ((List.range (gPref.length + 1)).map (stepChecked tab x gPref))
+
 private def checkedBairePacked (z : ℕ) : ℕ :=
   checkedBaire (ofNat (List ℕ) z.unpair.1.unpair.1) z.unpair.1.unpair.2 (ofNat (List ℕ) z.unpair.2)
+
 private lemma primrec_checkedBairePacked : Primrec checkedBairePacked := by
   have htab : Primrec fun q : ℕ × ℕ ↦ ofNat (List ℕ) q.1.unpair.1.unpair.1 :=
     pOfList.comp ((primrec_u1.comp primrec_u1).comp Primrec.fst)
@@ -559,9 +638,11 @@ private def candOutCode (aCode bCode n gCode k : ℕ) : ℕ :=
   let rawAs := (List.range k).map fun k' ↦ checkedBaire aTab (encode (consPrefix n bList k')) gPref
   let rLast := checkedBaire aTab (encode (consPrefix n bList k)) gPref
   if (∀ r ∈ rawBs, 2 ≤ r) ∧ (∀ r ∈ rawAs, r = 2) ∧ 3 ≤ rLast then rLast - 2 else 0
+
 private def candOutPacked (z : ℕ) : ℕ :=
   candOutCode z.unpair.1.unpair.1 z.unpair.1.unpair.2 z.unpair.2.unpair.1
     z.unpair.2.unpair.2.unpair.1 z.unpair.2.unpair.2.unpair.2
+
 private lemma primrec_candOutPacked : Primrec candOutPacked := by
   have ha := primrec_u1.comp primrec_u1; have hb := primrec_u2.comp primrec_u1
   have hn := primrec_u1.comp primrec_u2; have hg := primrec_u1.comp (primrec_u2.comp primrec_u2)
@@ -588,9 +669,11 @@ private def evalSCodeList (aTab bTab : List ℕ) (c : ℕ) : ℕ :=
   if l.length = 0 then 0
   else firstNonzero ((List.range (l.tail.length + 1)).map
     (candOutCode (encode aTab) (encode bTab) (l.getD 0 0) (encode l.tail)))
+
 private def evalSCodePacked (z : ℕ) : ℕ :=
   evalSCodeList (ofNat (List ℕ) z.unpair.1.unpair.1)
     (ofNat (List ℕ) z.unpair.1.unpair.2) z.unpair.2
+
 private lemma primrec_evalSCodePacked : Primrec evalSCodePacked := by
   have hl := pOfList.comp primrec_u2; have htail := Primrec.list_tail.comp hl
   have hstep : Primrec fun q : ℕ × ℕ ↦ _ := primrec_candOutPacked.comp
@@ -604,12 +687,16 @@ private lemma primrec_evalSCodePacked : Primrec evalSCodePacked := by
     simp only [evalSCodePacked, evalSCodeList, candOutPacked, encode_ofNat, Nat.unpair_pair]
 
 private def prefixLenBound (c : ℕ) : ℕ := (ofNat (List ℕ) c).tail.length
+
 private lemma primrec_prefixLenBound : Primrec prefixLenBound :=
   Primrec.list_length.comp (Primrec.list_tail.comp pOfList)
+
 private def evalSCode (α β : ℕ → ℕ) (c : ℕ) : ℕ :=
   evalSCodeList (prefixList α (prefixLenBound c)) (prefixList β (prefixLenBound c)) c
+
 private def sStage1 (α : ℕ → ℕ) : ℕ → ℕ :=
   waitLenSeq prefixLenBound fun c bPref ↦ evalSCodeList (prefixList α (prefixLenBound c)) bPref c
+
 private def stage1Len (d : ℕ) : ℕ :=
   let dl := ofNat (List ℕ) d; if dl.length = 0 then 0 else prefixLenBound (dl.getD 0 0)
 
@@ -621,6 +708,7 @@ def sSeq : ℕ → ℕ :=
     else if dl.tail.length = prefixLenBound (dl.getD 0 0) then
       evalSCodeList aPref dl.tail (dl.getD 0 0) + 1
     else 0
+
 /-- Primitive recursiveness of `KleeneSecond.sSeq`. -/
 theorem primrec_sSeq : Primrec sSeq := by
   have hlen := Primrec.ite (Primrec.eq.comp (Primrec.list_length.comp pOfList) (.const 0))
@@ -644,6 +732,7 @@ private lemma papp_ofSeq_sSeq (α : KleeneSecond) :
     papp (ofSeq sSeq) α = Part.some (ofSeq (sStage1 α.toSeq)) := by
   rw [sSeq, papp_waitLenSeq]; congr 2; ext d
   dsimp only [sStage1, waitLenSeq, stage1Len]; split_ifs <;> rfl
+
 private lemma papp_sStage1 (α β : KleeneSecond) :
     papp (ofSeq (sStage1 α.toSeq)) β = Part.some (ofSeq (evalSCode α.toSeq β.toSeq)) :=
   papp_waitLenSeq _ _ _
@@ -803,9 +892,11 @@ lemma papp_eq (α β : KleeneSecond) : PartialCombinatoryAlgebra.papp α β = pa
 
 /-- Constant-zero sequence $0^\omega$ in `KleeneSecond`, which diverges on every argument. -/
 @[expose] def divergeElem : KleeneSecond := ofSeq fun _ ↦ 0
+
 @[simp, grind =] theorem papp_divergeElem (β : KleeneSecond) :
     PartialCombinatoryAlgebra.papp divergeElem β = Part.none := by
   rw [Part.eq_none_iff']; simp [papp_eq, divergeElem]
+
 /-- Strict partiality of `KleeneSecond`: application is not everywhere defined. -/
 theorem exists_not_dom_papp : ∃ α β : KleeneSecond, ¬ (PartialCombinatoryAlgebra.papp α β).Dom :=
   ⟨divergeElem, divergeElem, by rw [papp_divergeElem]; exact Part.not_none_dom⟩
@@ -919,12 +1010,14 @@ consisting of all total Turing-computable sequences `α : ℕ → ℕ`. -/
       (computable₂_consSeq Computable.id (hβ.comp Computable.snd).to₂) hw
   kComb_mem' := primrec_kSeq.to_comp
   sComb_mem' := primrec_sSeq.to_comp
+
 @[grind =] lemma mem_effectiveSubPCA_iff {α : KleeneSecond} :
     α ∈ effectiveSubPCA ↔ Computable α.toSeq := Iff.rfl
 
 /-- Diagonal sequence $n \mapsto \varphi_n(n) + 1$ (when defined, else $0$) in Baire space. -/
 noncomputable def diagSeq (n : ℕ) : ℕ := by
   classical exact if h : ((ofNatCode n).eval n).Dom then ((ofNatCode n).eval n).get h + 1 else 0
+
 /-- Cantor diagonalization: `KleeneSecond.diagSeq` is not Turing-computable. -/
 theorem not_computable_diagSeq : ¬ Computable diagSeq := by
   classical
@@ -933,9 +1026,11 @@ theorem not_computable_diagSeq : ¬ Computable diagSeq := by
   have hget := Part.mem_unique (Part.get_mem hdom) (Part.eq_some_iff.mp (hm m))
   have heq : diagSeq m = ((ofNatCode m).eval m).get hdom + 1 := by simp [diagSeq, hdom]
   omega
+
 /-- Existence of an element of `KleeneSecond` outside `effectiveSubPCA`. -/
 theorem exists_not_mem_effectiveSubPCA : ∃ α : KleeneSecond, α ∉ effectiveSubPCA :=
   ⟨ofSeq diagSeq, not_computable_diagSeq⟩
+
 /-- Strict properness `effectiveSubPCA ≠ ⊤` in the lattice of elementary sub-PCAs. -/
 theorem effectiveSubPCA_ne_top : effectiveSubPCA ≠ ⊤ := fun h ↦
   let ⟨α, hα⟩ := exists_not_mem_effectiveSubPCA; hα (h ▸ ElementarySubPCA.mem_top α)
@@ -944,15 +1039,19 @@ theorem effectiveSubPCA_ne_top : effectiveSubPCA ≠ ⊤ := fun h ↦
 
 /-- Constant sequence $m \mapsto n$ in `KleeneSecond`. -/
 @[expose] def constSeq (n : ℕ) : KleeneSecond := ofSeq fun _ ↦ n
+
 @[simp, grind =] lemma constSeq_apply (n m : ℕ) : constSeq n m = n := rfl
+
 @[simp] theorem constSeq_mem_effectiveSubPCA (n : ℕ) : constSeq n ∈ effectiveSubPCA :=
   Computable.const n
 
 private def headDispatch (G : ℕ → KleeneSecond) : KleeneSecond :=
   ofSeq (waitLenSeq (fun _ ↦ 1) fun w bPref ↦ G (bPref.getD 0 0) w)
+
 private lemma papp_headDispatch (G : ℕ → KleeneSecond) (β : KleeneSecond) :
     PartialCombinatoryAlgebra.papp (headDispatch G) β = Part.some (G (β 0)) := by
   rw [papp_eq, headDispatch, papp_waitLenSeq]; rfl
+
 private lemma headDispatch_mem_effectiveSubPCA {G : ℕ → KleeneSecond}
     (hG : Computable₂ fun b w : ℕ ↦ G b w) : headDispatch G ∈ effectiveSubPCA := by
   rw [mem_effectiveSubPCA_iff]
@@ -968,10 +1067,12 @@ private lemma headDispatch_mem_effectiveSubPCA {G : ℕ → KleeneSecond}
 
 private def tailRecHelper (stepArgComb postComb : KleeneSecond) : PCATerm KleeneSecond 3 :=
   .app (.const postComb) (.app (.var 0) (.app (.const stepArgComb) (.var 1)))
+
 private def tailRecComb (zVal testComb stepArgComb postComb : KleeneSecond) : KleeneSecond :=
   fixElem (abst₂ (.app (.app (.app (.app (.const testComb) (.var 1)) (.const (kApp zVal)))
     (.app (.app (.const (abst₃ (tailRecHelper stepArgComb postComb))) (.var 0)) (.var 1)))
     (.const iComb)))
+
 private lemma tailRecComb_mem {zVal testComb stepArgComb postComb : KleeneSecond}
     (hz : zVal ∈ effectiveSubPCA) (ht : testComb ∈ effectiveSubPCA)
     (hs : stepArgComb ∈ effectiveSubPCA) (hp : postComb ∈ effectiveSubPCA) :
@@ -979,6 +1080,7 @@ private lemma tailRecComb_mem {zVal testComb stepArgComb postComb : KleeneSecond
   have hh : abst₃ (tailRecHelper stepArgComb postComb) ∈ effectiveSubPCA :=
     abst₃_mem (by simp [tailRecHelper, hs, hp])
   exact fixElem_mem (abst₂_mem (by simp [hz, ht, hh]))
+
 private lemma papp_tailRecComb_of_true {zVal testComb stepArgComb postComb x : KleeneSecond}
     (ht : PartialCombinatoryAlgebra.papp testComb x = Part.some trueComb) :
     PartialCombinatoryAlgebra.papp (tailRecComb zVal testComb stepArgComb postComb) x =
@@ -987,6 +1089,7 @@ private lemma papp_tailRecComb_of_true {zVal testComb stepArgComb postComb x : K
   simp only [PCATerm.eval_app, PCATerm.eval_const, PCATerm.eval_var, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one, pappPart_some_some, papp_abst₃, papp_abst₃App₁,
     ht, papp_trueComb, papp_kApp, Part.mem_some_iff]
+
 private lemma papp_tailRecComb_of_false {zVal testComb stepArgComb postComb x x' y w : KleeneSecond}
     (ht : PartialCombinatoryAlgebra.papp testComb x = Part.some falseComb)
     (hs : PartialCombinatoryAlgebra.papp stepArgComb x = Part.some x')
@@ -1007,11 +1110,13 @@ private lemma papp_tailRecComb_of_false {zVal testComb stepArgComb postComb x x'
 /-- Effective combinator in `KleeneSecond` decoding `numeral n` to `constSeq n`. -/
 def decodeNumeralComb : KleeneSecond :=
   tailRecComb (constSeq 0) isZeroComb predComb (headDispatch fun b ↦ constSeq (b + 1))
+
 /-- Membership of `KleeneSecond.decodeNumeralComb` in `effectiveSubPCA`. -/
 @[simp] theorem decodeNumeralComb_mem_effectiveSubPCA : decodeNumeralComb ∈ effectiveSubPCA :=
   tailRecComb_mem (constSeq_mem_effectiveSubPCA 0) (isZeroComb_mem effectiveSubPCA)
     (predComb_mem effectiveSubPCA)
     (headDispatch_mem_effectiveSubPCA (Computable.succ.comp Computable.fst).to₂)
+
 /-- Decoding identity in `KleeneSecond`: `decodeNumeralComb` maps `numeral n` to `constSeq n`. -/
 @[simp, grind =] theorem papp_decodeNumeralComb_numeral (n : ℕ) :
     PartialCombinatoryAlgebra.papp decodeNumeralComb (numeral n) = Part.some (constSeq n) := by
@@ -1023,6 +1128,7 @@ def decodeNumeralComb : KleeneSecond :=
 
 private def headTestComb : KleeneSecond :=
   headDispatch fun b ↦ if b = 0 then trueComb else falseComb
+
 private lemma headTestComb_mem : headTestComb ∈ effectiveSubPCA := by
   apply headDispatch_mem_effectiveSubPCA
   have ht := mem_effectiveSubPCA_iff.mp (trueComb_mem effectiveSubPCA)
@@ -1037,11 +1143,13 @@ private lemma headTestComb_mem : headTestComb ∈ effectiveSubPCA := by
 /-- Effective combinator in `KleeneSecond` encoding any sequence `β` into `numeral (β 0)`. -/
 def encodeNumeralComb : KleeneSecond :=
   tailRecComb (numeral 0) headTestComb (headDispatch fun b ↦ constSeq (b - 1)) succComb
+
 /-- Membership of `KleeneSecond.encodeNumeralComb` in `effectiveSubPCA`. -/
 @[simp] theorem encodeNumeralComb_mem_effectiveSubPCA : encodeNumeralComb ∈ effectiveSubPCA :=
   tailRecComb_mem (numeral_mem effectiveSubPCA 0) headTestComb_mem
     (headDispatch_mem_effectiveSubPCA ((Primrec.nat_sub.comp Primrec.fst (.const 1)).to_comp).to₂)
     (succComb_mem effectiveSubPCA)
+
 /-- Encoding identity in `KleeneSecond`: `encodeNumeralComb` sends `β` to
 `Part.some (numeral (β 0))`. -/
 @[simp, grind =] theorem papp_encodeNumeralComb (β : KleeneSecond) :
@@ -1072,6 +1180,7 @@ def encodeNumeralComb : KleeneSecond :=
 /-- Canonical realizer in `KleeneSecond` representing an arbitrary `g : ℕ → ℕ` on Curry numerals. -/
 def natFunRealizer (g : ℕ → ℕ) : KleeneSecond :=
   bCombApp₂ encodeNumeralComb (bCombApp₂ (headDispatch fun b ↦ constSeq (g b)) decodeNumeralComb)
+
 @[simp, grind =] theorem papp_natFunRealizer_numeral (g : ℕ → ℕ) (n : ℕ) :
     PartialCombinatoryAlgebra.papp (natFunRealizer g) (numeral n) = Part.some (numeral (g n)) := by
   apply Part.eq_some_iff.mpr

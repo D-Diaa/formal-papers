@@ -46,22 +46,27 @@ def nlsPhaseGauge (ω : ℝ) (u : ℝ → ℝ → ℂ) (t x : ℝ) : ℂ :=
 /-- Definitional unfolding of `PDE.nlsPhaseGauge`. -/
 lemma nlsPhaseGauge_def (ω : ℝ) (u : ℝ → ℝ → ℂ) :
     nlsPhaseGauge ω u = fun t x : ℝ ↦ Complex.exp (Complex.I * ω * t) * u t x := by rfl
+
 /-- Pointwise evaluation of `PDE.nlsPhaseGauge`. -/
 @[simp, grind =] lemma nlsPhaseGauge_apply (ω : ℝ) (u : ℝ → ℝ → ℂ) (t x : ℝ) :
     nlsPhaseGauge ω u t x = Complex.exp (Complex.I * ω * t) * u t x := by rfl
+
 /-- Zero-frequency phase gauge is the identity on space-time fields. -/
 @[simp, grind =] lemma nlsPhaseGauge_zero (u : ℝ → ℝ → ℂ) : nlsPhaseGauge 0 u = u := by
   ext t x; simp
+
 /-- Composition law $\mathcal{G}_{\omega_1}(\mathcal{G}_{\omega_2}(u)) =
 \mathcal{G}_{\omega_1 + \omega_2}(u)$ for temporal phase gauge transformations. -/
 lemma nlsPhaseGauge_comp (ω₁ ω₂ : ℝ) (u : ℝ → ℝ → ℂ) :
     nlsPhaseGauge ω₁ (nlsPhaseGauge ω₂ u) = nlsPhaseGauge (ω₁ + ω₂) u := by
   ext t x; simp only [nlsPhaseGauge_apply, Complex.ofReal_add]
   rw [← mul_assoc, ← Complex.exp_add]; congr 2; ring
+
 /-- Inverse cancellation $\mathcal{G}_{-\omega}(\mathcal{G}_\omega(u)) = u$. -/
 @[simp, grind =] lemma nlsPhaseGauge_neg_self (ω : ℝ) (u : ℝ → ℝ → ℂ) :
     nlsPhaseGauge (-ω) (nlsPhaseGauge ω u) = u := by
   rw [nlsPhaseGauge_comp, neg_add_cancel, nlsPhaseGauge_zero]
+
 /-- Pointwise modulus invariance $|\mathcal{G}_\omega(u)(t, x)| = |u(t, x)|$. -/
 @[grind =] lemma norm_nlsPhaseGauge (ω : ℝ) (u : ℝ → ℝ → ℂ) (t x : ℝ) :
     ‖nlsPhaseGauge ω u t x‖ = ‖u t x‖ := by
@@ -153,12 +158,14 @@ lemma isLinearizedNLS_def (u w : ℝ → ℝ → ℂ) :
       ((∀ t x : ℝ, DifferentiableAt ℝ (fun s ↦ w s x) t) ∧ (∀ t : ℝ, ContDiff ℝ 2 (w t)) ∧
         ∀ t x : ℝ, Complex.I * deriv (fun s ↦ w s x) t + iteratedDeriv 2 (w t) x +
           (4 * ‖u t x‖ ^ 2 : ℝ) * w t x + 2 * (u t x) ^ 2 * starRingEnd ℂ (w t x) = 0) := by rfl
+
 /-- Equivalence characterization of `PDE.IsLinearizedNLS`. -/
 @[grind =] lemma isLinearizedNLS_iff {u w : ℝ → ℝ → ℂ} :
     IsLinearizedNLS u w ↔
       (∀ t x : ℝ, DifferentiableAt ℝ (fun s ↦ w s x) t) ∧ (∀ t : ℝ, ContDiff ℝ 2 (w t)) ∧
         ∀ t x : ℝ, Complex.I * deriv (fun s ↦ w s x) t + iteratedDeriv 2 (w t) x +
           (4 * ‖u t x‖ ^ 2 : ℝ) * w t x + 2 * (u t x) ^ 2 * starRingEnd ℂ (w t x) = 0 := by rfl
+
 /-- Definitional unfolding of `PDE.IsLinearizedShiftedNLS`. -/
 lemma isLinearizedShiftedNLS_def (u w : ℝ → ℝ → ℂ) :
     IsLinearizedShiftedNLS u w =
@@ -166,6 +173,7 @@ lemma isLinearizedShiftedNLS_def (u w : ℝ → ℝ → ℂ) :
         ∀ t x : ℝ, Complex.I * deriv (fun s ↦ w s x) t + iteratedDeriv 2 (w t) x +
           (4 * ‖u t x‖ ^ 2 - 2 : ℝ) * w t x + 2 * (u t x) ^ 2 * starRingEnd ℂ (w t x) = 0) := by
   rfl
+
 /-- Equivalence characterization of `PDE.IsLinearizedShiftedNLS`. -/
 @[grind =] lemma isLinearizedShiftedNLS_iff {u w : ℝ → ℝ → ℂ} :
     IsLinearizedShiftedNLS u w ↔
@@ -194,6 +202,7 @@ private lemma isLinearizedAux_zero (α : ℝ) (u : ℝ → ℝ → ℂ) : IsLine
 /-- The zero field solves `PDE.IsLinearizedNLS u` around every background $u$. -/
 @[simp] lemma isLinearizedNLS_zero (u : ℝ → ℝ → ℂ) : IsLinearizedNLS u 0 :=
   isLinearizedNLS_iff_aux.mpr (isLinearizedAux_zero 0 u)
+
 /-- The zero field solves `PDE.IsLinearizedShiftedNLS u` around every background $u$. -/
 @[simp] lemma isLinearizedShiftedNLS_zero (u : ℝ → ℝ → ℂ) : IsLinearizedShiftedNLS u 0 :=
   isLinearizedShiftedNLS_iff_aux.mpr (isLinearizedAux_zero (-2) u)
@@ -294,32 +303,39 @@ theorem IsLinearizedNLS.add (hw₁ : IsLinearizedNLS u w₁) (hw₂ : IsLineariz
     IsLinearizedNLS u (w₁ + w₂) :=
   isLinearizedNLS_iff_aux.mpr
     ((isLinearizedNLS_iff_aux.mp hw₁).add (isLinearizedNLS_iff_aux.mp hw₂))
+
 /-- Negation of a solution of `PDE.IsLinearizedNLS u`. -/
 theorem IsLinearizedNLS.neg (hw : IsLinearizedNLS u w) : IsLinearizedNLS u (-w) :=
   isLinearizedNLS_iff_aux.mpr (isLinearizedNLS_iff_aux.mp hw).neg
+
 /-- Difference of two solutions of `PDE.IsLinearizedNLS u`. -/
 theorem IsLinearizedNLS.sub (hw₁ : IsLinearizedNLS u w₁) (hw₂ : IsLinearizedNLS u w₂) :
     IsLinearizedNLS u (w₁ - w₂) :=
   isLinearizedNLS_iff_aux.mpr
     ((isLinearizedNLS_iff_aux.mp hw₁).sub (isLinearizedNLS_iff_aux.mp hw₂))
+
 /-- Real scalar multiple `c • w` of a solution of `PDE.IsLinearizedNLS u`. -/
 theorem IsLinearizedNLS.real_smul (hw : IsLinearizedNLS u w) (c : ℝ) :
     IsLinearizedNLS u (c • w) :=
   isLinearizedNLS_iff_aux.mpr ((isLinearizedNLS_iff_aux.mp hw).real_smul c)
+
 /-- Sum of two solutions of `PDE.IsLinearizedShiftedNLS u`. -/
 theorem IsLinearizedShiftedNLS.add (hw₁ : IsLinearizedShiftedNLS u w₁)
     (hw₂ : IsLinearizedShiftedNLS u w₂) : IsLinearizedShiftedNLS u (w₁ + w₂) :=
   isLinearizedShiftedNLS_iff_aux.mpr
     ((isLinearizedShiftedNLS_iff_aux.mp hw₁).add (isLinearizedShiftedNLS_iff_aux.mp hw₂))
+
 /-- Negation of a solution of `PDE.IsLinearizedShiftedNLS u`. -/
 theorem IsLinearizedShiftedNLS.neg (hw : IsLinearizedShiftedNLS u w) :
     IsLinearizedShiftedNLS u (-w) :=
   isLinearizedShiftedNLS_iff_aux.mpr (isLinearizedShiftedNLS_iff_aux.mp hw).neg
+
 /-- Difference of two solutions of `PDE.IsLinearizedShiftedNLS u`. -/
 theorem IsLinearizedShiftedNLS.sub (hw₁ : IsLinearizedShiftedNLS u w₁)
     (hw₂ : IsLinearizedShiftedNLS u w₂) : IsLinearizedShiftedNLS u (w₁ - w₂) :=
   isLinearizedShiftedNLS_iff_aux.mpr
     ((isLinearizedShiftedNLS_iff_aux.mp hw₁).sub (isLinearizedShiftedNLS_iff_aux.mp hw₂))
+
 /-- Real scalar multiple `c • w` of a solution of `PDE.IsLinearizedShiftedNLS u`. -/
 theorem IsLinearizedShiftedNLS.real_smul (hw : IsLinearizedShiftedNLS u w) (c : ℝ) :
     IsLinearizedShiftedNLS u (c • w) :=
@@ -406,19 +422,26 @@ theorem isLinearizedShiftedNLS_of_param_deriv {μ₀ : ℝ} {u W' : ℝ → ℝ 
 
 /-- The third Pauli matrix $\sigma_3 = \mathrm{diag}(1, -1)$ in $M_2(\mathbb{C})$. -/
 def zsPauli3 : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
+
 /-- Definitional unfolding of `PDE.zsPauli3`. -/
 lemma zsPauli3_def : zsPauli3 = !![1, 0; 0, -1] := by rfl
+
 /-- Entry `(0, 0)` of `PDE.zsPauli3`. -/
 @[simp, grind =] lemma zsPauli3_zero_zero : zsPauli3 0 0 = 1 := by rfl
+
 /-- Entry `(0, 1)` of `PDE.zsPauli3`. -/
 @[simp, grind =] lemma zsPauli3_zero_one : zsPauli3 0 1 = 0 := by rfl
+
 /-- Entry `(1, 0)` of `PDE.zsPauli3`. -/
 @[simp, grind =] lemma zsPauli3_one_zero : zsPauli3 1 0 = 0 := by rfl
+
 /-- Entry `(1, 1)` of `PDE.zsPauli3`. -/
 @[simp, grind =] lemma zsPauli3_one_one : zsPauli3 1 1 = -1 := by rfl
+
 /-- `PDE.zsPauli3` is traceless. -/
 @[simp, grind =] lemma trace_zsPauli3 : zsPauli3.trace = 0 := by
   simp [Matrix.trace, Fin.sum_univ_two]
+
 /-- `PDE.zsPauli3` squares to the $2 \times 2$ identity matrix. -/
 @[simp, grind =] lemma zsPauli3_sq : zsPauli3 ^ 2 = 1 := by
   ext i j; rw [sq, Matrix.mul_apply, Fin.sum_univ_two]; fin_cases i <;> fin_cases j <;> simp
@@ -426,19 +449,25 @@ lemma zsPauli3_def : zsPauli3 = !![1, 0; 0, -1] := by rfl
 /-- Zakharov–Shabat spatial Lax matrix $\mathcal{L}_{\mathrm{ZS}}(u, \lambda)$. -/
 def zsLaxX (u lam : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![-Complex.I * lam, Complex.I * u; Complex.I * starRingEnd ℂ u, Complex.I * lam]
+
 /-- Definitional unfolding of `PDE.zsLaxX`. -/
 lemma zsLaxX_def (u lam : ℂ) :
     zsLaxX u lam =
       !![-Complex.I * lam, Complex.I * u; Complex.I * starRingEnd ℂ u, Complex.I * lam] := by rfl
+
 /-- Entry `(0, 0)` of `PDE.zsLaxX`. -/
 @[simp, grind =] lemma zsLaxX_zero_zero (u lam : ℂ) : zsLaxX u lam 0 0 = -Complex.I * lam := by rfl
+
 /-- Entry `(0, 1)` of `PDE.zsLaxX`. -/
 @[simp, grind =] lemma zsLaxX_zero_one (u lam : ℂ) : zsLaxX u lam 0 1 = Complex.I * u := by rfl
+
 /-- Entry `(1, 0)` of `PDE.zsLaxX`. -/
 @[simp, grind =]
 lemma zsLaxX_one_zero (u lam : ℂ) : zsLaxX u lam 1 0 = Complex.I * starRingEnd ℂ u := by rfl
+
 /-- Entry `(1, 1)` of `PDE.zsLaxX`. -/
 @[simp, grind =] lemma zsLaxX_one_one (u lam : ℂ) : zsLaxX u lam 1 1 = Complex.I * lam := by rfl
+
 /-- The Zakharov–Shabat spatial Lax matrix is traceless. -/
 @[simp, grind =] lemma trace_zsLaxX (u lam : ℂ) : (zsLaxX u lam).trace = 0 := by
   simp [Matrix.trace, Fin.sum_univ_two]
@@ -448,24 +477,30 @@ def zsLaxT (u ux lam : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![-2 * Complex.I * lam ^ 2 + Complex.I * (‖u‖ ^ 2 : ℝ), 2 * Complex.I * lam * u - ux;
     2 * Complex.I * lam * starRingEnd ℂ u + starRingEnd ℂ ux,
     2 * Complex.I * lam ^ 2 - Complex.I * (‖u‖ ^ 2 : ℝ)]
+
 /-- Definitional unfolding of `PDE.zsLaxT`. -/
 lemma zsLaxT_def (u ux lam : ℂ) :
     zsLaxT u ux lam =
       !![-2 * Complex.I * lam ^ 2 + Complex.I * (‖u‖ ^ 2 : ℝ), 2 * Complex.I * lam * u - ux;
         2 * Complex.I * lam * starRingEnd ℂ u + starRingEnd ℂ ux,
         2 * Complex.I * lam ^ 2 - Complex.I * (‖u‖ ^ 2 : ℝ)] := by rfl
+
 /-- Entry `(0, 0)` of `PDE.zsLaxT`. -/
 @[simp, grind =] lemma zsLaxT_zero_zero (u ux lam : ℂ) :
     zsLaxT u ux lam 0 0 = -2 * Complex.I * lam ^ 2 + Complex.I * (‖u‖ ^ 2 : ℝ) := by rfl
+
 /-- Entry `(0, 1)` of `PDE.zsLaxT`. -/
 @[simp, grind =] lemma zsLaxT_zero_one (u ux lam : ℂ) :
     zsLaxT u ux lam 0 1 = 2 * Complex.I * lam * u - ux := by rfl
+
 /-- Entry `(1, 0)` of `PDE.zsLaxT`. -/
 @[simp, grind =] lemma zsLaxT_one_zero (u ux lam : ℂ) :
     zsLaxT u ux lam 1 0 = 2 * Complex.I * lam * starRingEnd ℂ u + starRingEnd ℂ ux := by rfl
+
 /-- Entry `(1, 1)` of `PDE.zsLaxT`. -/
 @[simp, grind =] lemma zsLaxT_one_one (u ux lam : ℂ) :
     zsLaxT u ux lam 1 1 = 2 * Complex.I * lam ^ 2 - Complex.I * (‖u‖ ^ 2 : ℝ) := by rfl
+
 /-- The Zakharov–Shabat temporal Lax matrix is traceless. -/
 @[simp, grind =] lemma trace_zsLaxT (u ux lam : ℂ) : (zsLaxT u ux lam).trace = 0 := by
   simp only [Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply, zsLaxT_zero_zero, zsLaxT_one_one]
@@ -476,26 +511,32 @@ $\mathcal{V}_{\mathrm{ZS}}^{\mathrm{sh}}(u, u_x, \lambda) =
 \mathcal{V}_{\mathrm{ZS}}(u, u_x, \lambda) - i\sigma_3$. -/
 def zsShiftedLaxT (u ux lam : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   zsLaxT u ux lam - Complex.I • zsPauli3
+
 /-- Definitional unfolding of `PDE.zsShiftedLaxT`. -/
 lemma zsShiftedLaxT_def (u ux lam : ℂ) :
     zsShiftedLaxT u ux lam = zsLaxT u ux lam - Complex.I • zsPauli3 := by rfl
+
 /-- Entry `(0, 0)` of `PDE.zsShiftedLaxT`. -/
 @[simp, grind =] lemma zsShiftedLaxT_zero_zero (u ux lam : ℂ) :
     zsShiftedLaxT u ux lam 0 0 = -2 * Complex.I * lam ^ 2 + Complex.I * (‖u‖ ^ 2 - 1 : ℝ) := by
   simp only [zsShiftedLaxT_def, Matrix.sub_apply, Matrix.smul_apply, zsLaxT_zero_zero,
     zsPauli3_zero_zero, smul_eq_mul, Complex.ofReal_sub, Complex.ofReal_one]; ring
+
 /-- Entry `(0, 1)` of `PDE.zsShiftedLaxT`. -/
 @[simp, grind =] lemma zsShiftedLaxT_zero_one (u ux lam : ℂ) :
     zsShiftedLaxT u ux lam 0 1 = 2 * Complex.I * lam * u - ux := by simp [zsShiftedLaxT_def]
+
 /-- Entry `(1, 0)` of `PDE.zsShiftedLaxT`. -/
 @[simp, grind =] lemma zsShiftedLaxT_one_zero (u ux lam : ℂ) :
     zsShiftedLaxT u ux lam 1 0 = 2 * Complex.I * lam * starRingEnd ℂ u + starRingEnd ℂ ux := by
   simp [zsShiftedLaxT_def]
+
 /-- Entry `(1, 1)` of `PDE.zsShiftedLaxT`. -/
 @[simp, grind =] lemma zsShiftedLaxT_one_one (u ux lam : ℂ) :
     zsShiftedLaxT u ux lam 1 1 = 2 * Complex.I * lam ^ 2 - Complex.I * (‖u‖ ^ 2 - 1 : ℝ) := by
   simp only [zsShiftedLaxT_def, Matrix.sub_apply, Matrix.smul_apply, zsLaxT_one_one,
     zsPauli3_one_one, smul_eq_mul, Complex.ofReal_sub, Complex.ofReal_one]; ring
+
 /-- The background-shifted Zakharov–Shabat temporal Lax matrix is traceless. -/
 @[simp, grind =] lemma trace_zsShiftedLaxT (u ux lam : ℂ) : (zsShiftedLaxT u ux lam).trace = 0 := by
   rw [zsShiftedLaxT_def, Matrix.trace_sub, Matrix.trace_smul, trace_zsLaxT, trace_zsPauli3,

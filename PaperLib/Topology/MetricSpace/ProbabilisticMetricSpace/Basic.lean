@@ -112,24 +112,36 @@ lemma toTNorm_inj {T₁ T₂ : ContinuousTNorm} (h : T₁.toTNorm = T₂.toTNorm
 
 lemma assoc (T : ContinuousTNorm) (x y z : unitInterval) : T (T x y) z = T x (T y z) :=
   T.toTNorm.assoc x y z
+
 lemma comm (T : ContinuousTNorm) (x y : unitInterval) : T x y = T y x := T.toTNorm.comm x y
+
 lemma mono (T : ContinuousTNorm) {x₁ x₂ y₁ y₂ : unitInterval} (hx : x₁ ≤ x₂) (hy : y₁ ≤ y₂) :
     T x₁ y₁ ≤ T x₂ y₂ := T.toTNorm.mono hx hy
+
 lemma mono_left (T : ContinuousTNorm) (y : unitInterval) : Monotone (fun x ↦ T x y) :=
   T.toTNorm.mono_left y
+
 lemma mono_right (T : ContinuousTNorm) (x : unitInterval) : Monotone (fun y ↦ T x y) :=
   T.toTNorm.mono_right x
+
 @[simp, grind =] lemma one_left (T : ContinuousTNorm) (x : unitInterval) : T 1 x = x :=
   T.toTNorm.one_left x
+
 @[simp, grind =] lemma one_right (T : ContinuousTNorm) (x : unitInterval) : T x 1 = x :=
   T.toTNorm.one_right x
+
 lemma le_left (T : ContinuousTNorm) (x y : unitInterval) : T x y ≤ x := T.toTNorm.le_left x y
+
 lemma le_right (T : ContinuousTNorm) (x y : unitInterval) : T x y ≤ y := T.toTNorm.le_right x y
+
 lemma le_min (T : ContinuousTNorm) (x y : unitInterval) : T x y ≤ min x y := T.toTNorm.le_min x y
+
 @[simp, grind =] lemma zero_left (T : ContinuousTNorm) (x : unitInterval) : T 0 x = 0 :=
   T.toTNorm.zero_left x
+
 @[simp, grind =] lemma zero_right (T : ContinuousTNorm) (x : unitInterval) : T x 0 = 0 :=
   T.toTNorm.zero_right x
+
 @[grind =] lemma eq_one_iff (T : ContinuousTNorm) {x y : unitInterval} :
     T x y = 1 ↔ x = 1 ∧ y = 1 :=
   T.toTNorm.eq_one_iff
@@ -146,22 +158,30 @@ lemma le_def {T₁ T₂ : ContinuousTNorm} : T₁ ≤ T₂ ↔ ∀ x y, T₁ x y
 /-- The Gödel (minimum) continuous t-norm $T_{\mathrm{G}}(x, y) = \min(x, y)$. -/
 @[expose]
 def godel : ContinuousTNorm := ⟨TNorm.godel, TNorm.continuous_godel⟩
+
 @[simp, grind =] lemma toTNorm_godel : godel.toTNorm = TNorm.godel := rfl
+
 @[simp, grind =] lemma godel_apply (x y : unitInterval) : godel x y = min x y := rfl
+
 @[simp, grind =] lemma coe_godel (x y : unitInterval) : (godel x y : ℝ) = min (x : ℝ) (y : ℝ) := rfl
 
 /-- The product continuous t-norm $T_{\mathrm{P}}(x, y) = x \cdot y$. -/
 @[expose]
 def product : ContinuousTNorm := ⟨TNorm.product, TNorm.continuous_product⟩
+
 @[simp, grind =] lemma toTNorm_product : product.toTNorm = TNorm.product := rfl
+
 @[simp, grind =] lemma product_apply (x y : unitInterval) : product x y = x * y := rfl
+
 @[simp, grind =] lemma coe_product (x y : unitInterval) :
     (product x y : ℝ) = (x : ℝ) * (y : ℝ) := rfl
 
 /-- The Łukasiewicz continuous t-norm $T_{\mathrm{L}}(x, y) = \max(0, x + y - 1)$. -/
 @[expose]
 def lukasiewicz : ContinuousTNorm := ⟨TNorm.lukasiewicz, TNorm.continuous_lukasiewicz⟩
+
 @[simp, grind =] lemma toTNorm_lukasiewicz : lukasiewicz.toTNorm = TNorm.lukasiewicz := rfl
+
 @[simp, grind =] lemma coe_lukasiewicz (x y : unitInterval) :
     (lukasiewicz x y : ℝ) = max 0 ((x : ℝ) + (y : ℝ) - 1) := rfl
 
@@ -176,8 +196,10 @@ instance instOrderTop : OrderTop ContinuousTNorm where
   le_top := le_godel
 
 @[simp, grind =] lemma top_eq_godel : (⊤ : ContinuousTNorm) = godel := rfl
+
 /-- The Łukasiewicz continuous t-norm is weaker than the product continuous t-norm. -/
 theorem lukasiewicz_le_product : lukasiewicz ≤ product := TNorm.lukasiewicz_le_product
+
 /-- The product continuous t-norm is weaker than the Gödel continuous t-norm. -/
 theorem product_le_godel : product ≤ godel := TNorm.product_le_godel
 
@@ -329,15 +351,21 @@ instance instFunLike : FunLike DistanceDistribution ℝ≥0∞ unitInterval wher
 
 @[ext] lemma ext {φ ψ : DistanceDistribution} (h : ∀ t, φ t = ψ t) : φ = ψ :=
   DFunLike.ext φ ψ h
+
 @[simp, grind =] lemma coe_apply (φ : DistanceDistribution) (t : ℝ≥0∞) : φ.toFun t = φ t := rfl
+
 @[simp, grind =]
 lemma coe_mk (f : ℝ≥0∞ → unitInterval) (hmono : Monotone f) (hzero : f 0 = 0) (htop : f ⊤ = 1)
     (hleft : ∀ t : ℝ≥0, 0 < t → ContinuousWithinAt f (Set.Iio (t : ℝ≥0∞)) (t : ℝ≥0∞))
     (t : ℝ≥0∞) : (⟨f, hmono, hzero, htop, hleft⟩ : DistanceDistribution) t = f t := rfl
+
 /-- A distance distribution is monotone on $[0, \infty]$. -/
 lemma monotone (φ : DistanceDistribution) : Monotone φ := φ.monotone'
+
 @[simp, grind =] lemma map_zero (φ : DistanceDistribution) : φ 0 = 0 := φ.map_zero'
+
 @[simp, grind =] lemma map_top (φ : DistanceDistribution) : φ ⊤ = 1 := φ.map_top'
+
 /-- Left-continuity of a distance distribution at every finite $t > 0$. -/
 lemma leftContinuous (φ : DistanceDistribution) {t : ℝ≥0} (ht : 0 < t) :
     ContinuousWithinAt φ (Set.Iio (t : ℝ≥0∞)) (t : ℝ≥0∞) := φ.leftContinuous' t ht
@@ -348,6 +376,7 @@ instance instPartialOrder : PartialOrder DistanceDistribution where
   le_refl _ _ := le_rfl
   le_trans _ _ _ h₁₂ h₂₃ t := le_trans (h₁₂ t) (h₂₃ t)
   le_antisymm _ _ h₁₂ h₂₁ := ext fun t ↦ le_antisymm (h₁₂ t) (h₂₁ t)
+
 lemma le_def {φ ψ : DistanceDistribution} : φ ≤ ψ ↔ ∀ t, φ t ≤ ψ t := Iff.rfl
 
 /-- The Dirac distance distribution $\varepsilon_0$ at $0$, mapping $0 \mapsto 0$ and every
@@ -523,10 +552,13 @@ lemma distProb_self_apply_of_pos {T : ContinuousTNorm} {X : Type*}
 
 @[grind =] lemma distProb_apply_zero {T : ContinuousTNorm} {X : Type*}
     [ProbabilisticMetricSpace T X] (x y : X) : distProb x y 0 = 0 := (distProb x y).map_zero
+
 @[grind =] lemma distProb_apply_top {T : ContinuousTNorm} {X : Type*}
     [ProbabilisticMetricSpace T X] (x y : X) : distProb x y ⊤ = 1 := (distProb x y).map_top
+
 lemma distProb_mono {T : ContinuousTNorm} {X : Type*} [ProbabilisticMetricSpace T X] (x y : X) :
     Monotone (distProb x y) := (distProb x y).monotone
+
 lemma distProb_symm_apply {T : ContinuousTNorm} {X : Type*} [ProbabilisticMetricSpace T X]
     (x y : X) (t : ℝ≥0∞) : distProb x y t = distProb y x t := by rw [distProb_symm]
 
@@ -543,9 +575,11 @@ def IsNonExpansive (f : X → Y) : Prop :=
 
 lemma isNonExpansive_def (f : X → Y) :
     IsNonExpansive f = (∀ x x' : X, ∀ t : ℝ≥0∞, distProb x x' t ≤ distProb (f x) (f x') t) := rfl
+
 @[grind =] lemma isNonExpansive_iff (f : X → Y) :
     IsNonExpansive f ↔ ∀ x x' : X, ∀ t : ℝ≥0∞, distProb x x' t ≤ distProb (f x) (f x') t :=
   Iff.rfl
+
 lemma isNonExpansive_iff_distProb_le (f : X → Y) :
     IsNonExpansive f ↔ ∀ x x' : X, distProb x x' ≤ distProb (f x) (f x') := Iff.rfl
 
@@ -581,10 +615,14 @@ instance instFunLike : FunLike (NonExpansiveMap T X Y) X Y where
   coe_injective f g h := by cases f; cases g; congr
 
 @[ext] lemma ext {f g : NonExpansiveMap T X Y} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] lemma coe_apply (f : NonExpansiveMap T X Y) (x : X) : f.toFun x = f x := rfl
+
 @[simp, grind =] lemma coe_mk (f : X → Y) (hf : IsNonExpansive f) (x : X) :
     (⟨f, hf⟩ : NonExpansiveMap T X Y) x = f x := rfl
+
 lemma nonExpansive (f : NonExpansiveMap T X Y) : IsNonExpansive f := f.nonExpansive'
+
 lemma map_distProb_le (f : NonExpansiveMap T X Y) (x x' : X) (t : ℝ≥0∞) :
     distProb x x' t ≤ distProb (f x) (f x') t := f.nonExpansive' x x' t
 
@@ -604,20 +642,26 @@ def comp {T : ContinuousTNorm} {X Y Z : Type*}
 
 @[simp, grind =] lemma id_apply {T : ContinuousTNorm} (X : Type*) [ProbabilisticMetricSpace T X]
     (x : X) : NonExpansiveMap.id X x = x := rfl
+
 lemma coe_id {T : ContinuousTNorm} (X : Type*) [ProbabilisticMetricSpace T X] :
     ⇑(NonExpansiveMap.id X) = _root_.id := rfl
+
 @[simp, grind =] lemma comp_apply {T : ContinuousTNorm} {X Y Z : Type*}
     [ProbabilisticMetricSpace T X] [ProbabilisticMetricSpace T Y] [ProbabilisticMetricSpace T Z]
     (g : NonExpansiveMap T Y Z) (f : NonExpansiveMap T X Y) (x : X) : g.comp f x = g (f x) := rfl
+
 lemma coe_comp {T : ContinuousTNorm} {X Y Z : Type*}
     [ProbabilisticMetricSpace T X] [ProbabilisticMetricSpace T Y] [ProbabilisticMetricSpace T Z]
     (g : NonExpansiveMap T Y Z) (f : NonExpansiveMap T X Y) : ⇑(g.comp f) = ⇑g ∘ ⇑f := rfl
+
 @[simp] lemma comp_id {T : ContinuousTNorm} {X Y : Type*}
     [ProbabilisticMetricSpace T X] [ProbabilisticMetricSpace T Y]
     (f : NonExpansiveMap T X Y) : f.comp (NonExpansiveMap.id X) = f := ext fun _ ↦ rfl
+
 @[simp] lemma id_comp {T : ContinuousTNorm} {X Y : Type*}
     [ProbabilisticMetricSpace T X] [ProbabilisticMetricSpace T Y]
     (f : NonExpansiveMap T X Y) : (NonExpansiveMap.id Y).comp f = f := ext fun _ ↦ rfl
+
 @[simp] lemma comp_assoc {T : ContinuousTNorm} {W X Y Z : Type*}
     [ProbabilisticMetricSpace T W] [ProbabilisticMetricSpace T X]
     [ProbabilisticMetricSpace T Y] [ProbabilisticMetricSpace T Z]
@@ -756,6 +800,7 @@ private noncomputable def cauchyFun (x y : ℝ) (t : ℝ≥0∞) : unitInterval 
         (add_nonneg t.toNNReal.coe_nonneg (abs_nonneg _))⟩
 
 private lemma cauchyFun_zero (x y : ℝ) : cauchyFun x y 0 = 0 := by classical simp [cauchyFun]
+
 private lemma cauchyFun_top (x y : ℝ) : cauchyFun x y ⊤ = 1 := by classical simp [cauchyFun]
 
 private lemma cauchyFun_coe_pos {x y : ℝ} {t : ℝ≥0∞} (ht0 : t ≠ 0) (htop : t ≠ ⊤) :
@@ -881,9 +926,11 @@ noncomputable def cauchyReal : ProbabilisticMetricSpace ContinuousTNorm.product 
 lemma cauchyReal_distProb_zero (x y : ℝ) :
     @distProb ContinuousTNorm.product ℝ cauchyReal x y 0 = 0 :=
   (@distProb ContinuousTNorm.product ℝ cauchyReal x y).map_zero
+
 lemma cauchyReal_distProb_top (x y : ℝ) :
     @distProb ContinuousTNorm.product ℝ cauchyReal x y ⊤ = 1 :=
   (@distProb ContinuousTNorm.product ℝ cauchyReal x y).map_top
+
 lemma cauchyReal_distProb_coe (x y : ℝ) {t : ℝ≥0} (ht : 0 < t) :
     (@distProb ContinuousTNorm.product ℝ cauchyReal x y (t : ℝ≥0∞) : ℝ) =
       (t : ℝ) / ((t : ℝ) + |x - y|) := by

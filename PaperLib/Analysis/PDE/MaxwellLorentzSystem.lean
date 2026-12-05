@@ -69,6 +69,7 @@ section PlanarVectors
 
 /-- Two-dimensional real Euclidean space `ℝ²`. -/
 public abbrev Vec2 := EuclideanSpace ℝ (Fin 2)
+
 /-- Two-dimensional complex Euclidean space `ℂ²`. -/
 public abbrev CVec2 := EuclideanSpace ℂ (Fin 2)
 
@@ -77,8 +78,10 @@ noncomputable def ofRealVec : Vec2 →ₗ[ℝ] CVec2 where
   toFun v := WithLp.toLp 2 (fun i : Fin 2 ↦ (v i : ℂ))
   map_add' _ _ := by ext i; simp
   map_smul' _ _ := by ext i; simp
+
 /-- Coordinate evaluation of `ofRealVec`. -/
 @[simp] theorem ofRealVec_apply (v : Vec2) (i : Fin 2) : ofRealVec v i = (v i : ℂ) := by rfl
+
 /-- The norm of `ofRealVec v` equals the norm of `v`. -/
 @[simp] theorem norm_ofRealVec (v : Vec2) : ‖ofRealVec v‖ = ‖v‖ := by
   have hsq : ‖ofRealVec v‖ ^ 2 = ‖v‖ ^ 2 := by
@@ -90,6 +93,7 @@ noncomputable def realPartVec : CVec2 →ₗ[ℝ] Vec2 where
   toFun z := WithLp.toLp 2 (fun i : Fin 2 ↦ (z i).re)
   map_add' _ _ := by ext i; simp
   map_smul' _ _ := by ext i; simp
+
 /-- Coordinate evaluation of `realPartVec`. -/
 @[simp] theorem realPartVec_apply (z : CVec2) (i : Fin 2) : realPartVec z i = (z i).re := by rfl
 
@@ -98,17 +102,22 @@ noncomputable def imagPartVec : CVec2 →ₗ[ℝ] Vec2 where
   toFun z := WithLp.toLp 2 (fun i : Fin 2 ↦ (z i).im)
   map_add' _ _ := by ext i; simp
   map_smul' _ _ := by ext i; simp
+
 /-- Coordinate evaluation of `imagPartVec`. -/
 @[simp] theorem imagPartVec_apply (z : CVec2) (i : Fin 2) : imagPartVec z i = (z i).im := by rfl
+
 /-- Taking the real part of `ofRealVec v` recovers `v`. -/
 @[simp] theorem realPartVec_ofRealVec (v : Vec2) : realPartVec (ofRealVec v) = v := by ext i; simp
+
 /-- Taking the imaginary part of `ofRealVec v` gives `0`. -/
 @[simp] theorem imagPartVec_ofRealVec (v : Vec2) : imagPartVec (ofRealVec v) = 0 := by ext i; simp
 
 /-- Matrix representation `!![0, 1; -1, 0]` of the planar `90°` symplectic rotation `J`. -/
 def rotJMat : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
+
 /-- Definitional unfolding of `rotJMat`. -/
 theorem rotJMat_def : rotJMat = !![0, 1; -1, 0] := by rfl
+
 /-- The determinant of `rotJMat` is `1`. -/
 @[simp] theorem rotJMat_det : rotJMat.det = 1 := by
   rw [rotJMat_def, Matrix.det_fin_two_of]; norm_num
@@ -129,27 +138,35 @@ noncomputable def rotJ : Vec2 ≃ₗᵢ[ℝ] Vec2 where
   norm_map' v := norm_eq_of_sq_eq <| by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two]
     simp; ring
+
 /-- First coordinate of `rotJ v`. -/
 @[simp] theorem rotJ_apply_zero (v : Vec2) : rotJ v 0 = v 1 := by rfl
+
 /-- Second coordinate of `rotJ v`. -/
 @[simp] theorem rotJ_apply_one (v : Vec2) : rotJ v 1 = -v 0 := by rfl
+
 /-- Applying `rotJ` twice negates the vector. -/
 @[simp] theorem rotJ_rotJ (v : Vec2) : rotJ (rotJ v) = -v := by ext i; fin_cases i <;> simp
+
 /-- The inverse of `rotJ` is `-rotJ`. -/
 @[simp] theorem rotJ_symm (v : Vec2) : rotJ.symm v = -rotJ v := by
   ext i; fin_cases i
   · rfl
   · change v 0 = -(-v 0); ring
+
 /-- Every vector is orthogonal to its `90°` rotation. -/
 @[simp] theorem inner_rotJ_self (v : Vec2) : inner ℝ (rotJ v) v = 0 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [RCLike.inner_apply]; ring
+
 /-- `rotJ` is skew-adjoint with respect to the Euclidean inner product (left argument). -/
 theorem inner_rotJ_left (u v : Vec2) : inner ℝ (rotJ u) v = -inner ℝ u (rotJ v) := by
   rw [PiLp.inner_apply, PiLp.inner_apply, Fin.sum_univ_two, Fin.sum_univ_two]
   simp [RCLike.inner_apply]
+
 /-- `rotJ` is skew-adjoint with respect to the Euclidean inner product (right argument). -/
 theorem inner_rotJ_right (u v : Vec2) : inner ℝ u (rotJ v) = -inner ℝ (rotJ u) v := by
   rw [inner_rotJ_left, neg_neg]
+
 /-- `rotJ` preserves the Euclidean norm. -/
 theorem norm_rotJ (v : Vec2) : ‖rotJ v‖ = ‖v‖ := rotJ.norm_map v
 
@@ -164,12 +181,16 @@ noncomputable def rotJC : CVec2 ≃ₗᵢ[ℂ] CVec2 where
   norm_map' z := norm_eq_of_sq_eq <| by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two]
     simp; ring
+
 /-- First coordinate of `rotJC z`. -/
 @[simp] theorem rotJC_apply_zero (z : CVec2) : rotJC z 0 = z 1 := by rfl
+
 /-- Second coordinate of `rotJC z`. -/
 @[simp] theorem rotJC_apply_one (z : CVec2) : rotJC z 1 = -z 0 := by rfl
+
 /-- Applying `rotJC` twice negates the complex vector. -/
 @[simp] theorem rotJC_rotJC (z : CVec2) : rotJC (rotJC z) = -z := by ext i; fin_cases i <;> simp
+
 /-- `rotJC` intertwines `ofRealVec` with `rotJ`. -/
 @[simp] theorem rotJC_ofRealVec (v : Vec2) : rotJC (ofRealVec v) = ofRealVec (rotJ v) := by
   ext i; fin_cases i <;> simp
@@ -185,6 +206,7 @@ section LerayProjection
 noncomputable def leraySymbol (k : Vec2) (a : CVec2) : CVec2 :=
   if k = 0 then 0
   else a - (((∑ j : Fin 2, (k j : ℂ) * a j) / ((‖k‖ ^ 2 : ℝ) : ℂ)) • ofRealVec k)
+
 /-- Definitional unfolding of `leraySymbol`. -/
 theorem leraySymbol_def (k : Vec2) (a : CVec2) :
     leraySymbol k a =
@@ -196,12 +218,15 @@ theorem leraySymbol_def (k : Vec2) (a : CVec2) :
 `P_ℝ(k) a = a - (⟨a, k⟩ / ‖k‖²) k` for `k ≠ 0`, and `0` at `k = 0`. -/
 noncomputable def leraySymbolR (k : Vec2) (a : Vec2) : Vec2 :=
   if k = 0 then 0 else a - ((inner ℝ a k / ‖k‖ ^ 2) • k)
+
 /-- Definitional unfolding of `leraySymbolR`. -/
 theorem leraySymbolR_def (k : Vec2) (a : Vec2) :
     leraySymbolR k a = if k = 0 then 0 else a - ((inner ℝ a k / ‖k‖ ^ 2) • k) := by rfl
+
 /-- At zero frequency, `leraySymbol 0 a = 0`. -/
 @[simp] theorem leraySymbol_zero (a : CVec2) : leraySymbol 0 a = 0 := by
   rw [leraySymbol_def]; simp
+
 /-- At zero frequency, `leraySymbolR 0 a = 0`. -/
 @[simp] theorem leraySymbolR_zero (a : Vec2) : leraySymbolR 0 a = 0 := by
   rw [leraySymbolR_def]; simp
@@ -485,6 +510,7 @@ end ChargeDensity
 
 private noncomputable def bump1D (c : ℝ) : ContDiffBump c :=
   ⟨1 / 4, 1 / 2, by norm_num, by norm_num⟩
+
 private noncomputable def radialBump (c : ℝ) : Vec2 → ℝ := fun x ↦ bump1D c (‖x‖ ^ 2)
 
 private theorem radialBump_smooth (c : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (radialBump c) := by
@@ -504,14 +530,18 @@ private theorem radialBump_compactSupport (c : ℝ) : HasCompactSupport (radialB
 
 private theorem radialBump_radial (c : ℝ) (x y : Vec2) (h : ‖x‖ = ‖y‖) :
     radialBump c x = radialBump c y := by simp only [radialBump, h]
+
 private theorem radialBump_nonneg (c : ℝ) (x : Vec2) : 0 ≤ radialBump c x := (bump1D c).nonneg
+
 private theorem radialBump_eq_one (c : ℝ) {x : Vec2} (hx : ‖x‖ ^ 2 = c) : radialBump c x = 1 := by
   simp only [radialBump, hx]
   exact (bump1D c).one_of_mem_closedBall (Metric.mem_closedBall_self (bump1D c).rIn_pos.le)
+
 private theorem radialBump_eq_zero_of_abs (c : ℝ) {x : Vec2} (hx : 1 / 2 ≤ |‖x‖ ^ 2 - c|) :
     radialBump c x = 0 := by
   simp only [radialBump]
   exact (bump1D c).zero_of_le_dist (by simpa [bump1D, Real.dist_eq] using hx)
+
 private theorem radialBump_support_bounds (c : ℝ) {x : Vec2} (hx : radialBump c x ≠ 0) :
     c - 1 / 2 ≤ ‖x‖ ^ 2 ∧ ‖x‖ ^ 2 ≤ c + 1 / 2 := by
   by_contra hnot
@@ -550,6 +580,7 @@ private theorem radialBump_integral_pos {c : ℝ} (hc : 0 ≤ c) :
 private noncomputable def negVec2 : Vec2 ≃ₗᵢ[ℝ] Vec2 where
   toFun x := -x; map_add' := neg_add; map_smul' _ _ := by simp
   invFun x := -x; left_inv := neg_neg; right_inv := neg_neg; norm_map' := norm_neg
+
 private noncomputable def reflectCoord0 : Vec2 ≃ₗᵢ[ℝ] Vec2 where
   toFun x := WithLp.toLp 2 ![-x 0, x 1]
   map_add' _ _ := by ext i; fin_cases i <;> simp; ring
@@ -558,6 +589,7 @@ private noncomputable def reflectCoord0 : Vec2 ≃ₗᵢ[ℝ] Vec2 where
   left_inv _ := by ext i; fin_cases i <;> simp
   right_inv _ := by ext i; fin_cases i <;> simp
   norm_map' x := norm_eq_of_sq_eq <| by rw [norm_sq_vec2, norm_sq_vec2]; simp
+
 private noncomputable def swapCoords : Vec2 ≃ₗᵢ[ℝ] Vec2 where
   toFun x := WithLp.toLp 2 ![x 1, x 0]
   map_add' _ _ := by ext i; fin_cases i <;> simp
@@ -570,12 +602,14 @@ private noncomputable def swapCoords : Vec2 ≃ₗᵢ[ℝ] Vec2 where
 private theorem integral_comp_iso (U : Vec2 ≃ₗᵢ[ℝ] Vec2) (g : Vec2 → ℝ) :
     ∫ x : Vec2, g (U x) = ∫ x : Vec2, g x :=
   U.measurePreserving.integral_comp U.toHomeomorph.measurableEmbedding g
+
 private theorem integral_coord_mul_eq_zero_of_even {f : Vec2 → ℝ}
     (heven : ∀ x : Vec2, f (-x) = f x) (j : Fin 2) : ∫ x : Vec2, x j * f x = 0 := by
   have hcomp := integral_comp_iso negVec2 (fun x : Vec2 ↦ x j * f x)
   rw [show (fun x : Vec2 ↦ (negVec2 x) j * f (negVec2 x)) = fun x : Vec2 ↦ -(x j * f x) by
     ext x; change (-x) j * f (-x) = -(x j * f x); simp [heven x], integral_neg] at hcomp
   linarith
+
 private theorem integral_cross_mul_eq_zero_of_radial {f : Vec2 → ℝ}
     (hrad : ∀ x y : Vec2, ‖x‖ = ‖y‖ → f x = f y) : ∫ x : Vec2, x 0 * x 1 * f x = 0 := by
   have hcomp := integral_comp_iso reflectCoord0 (fun x : Vec2 ↦ x 0 * x 1 * f x)
@@ -584,6 +618,7 @@ private theorem integral_cross_mul_eq_zero_of_radial {f : Vec2 → ℝ}
     ext x; rw [hrad _ _ (reflectCoord0.norm_map x)]
     change (-x 0) * (x 1) * f x = -(x 0 * x 1 * f x); ring, integral_neg] at hcomp
   linarith
+
 private theorem integral_sq_coord_eq_of_radial {f : Vec2 → ℝ}
     (hrad : ∀ x y : Vec2, ‖x‖ = ‖y‖ → f x = f y) :
     ∫ x : Vec2, x 0 * x 0 * f x = ∫ x : Vec2, x 1 * x 1 * f x := by
@@ -977,47 +1012,76 @@ structure PhaseState where
 namespace PhaseState
 
 instance : Zero PhaseState where zero := ⟨0, 0, 0, 0, 0, 0⟩
+
 instance : Add PhaseState where
   add Y₁ Y₂ := ⟨Y₁.A + Y₂.A, Y₁.Pi + Y₂.Pi, Y₁.q + Y₂.q, Y₁.p + Y₂.p, Y₁.φ + Y₂.φ, Y₁.M + Y₂.M⟩
+
 instance : Neg PhaseState where neg Y := ⟨-Y.A, -Y.Pi, -Y.q, -Y.p, -Y.φ, -Y.M⟩
+
 instance : Sub PhaseState where
   sub Y₁ Y₂ := ⟨Y₁.A - Y₂.A, Y₁.Pi - Y₂.Pi, Y₁.q - Y₂.q, Y₁.p - Y₂.p, Y₁.φ - Y₂.φ, Y₁.M - Y₂.M⟩
+
 instance : SMul ℝ PhaseState where
   smul c Y := ⟨c • Y.A, c • Y.Pi, c • Y.q, c • Y.p, c • Y.φ, c • Y.M⟩
 
 @[simp] theorem zero_A : (0 : PhaseState).A = 0 := by rfl
+
 @[simp] theorem zero_Pi : (0 : PhaseState).Pi = 0 := by rfl
+
 @[simp] theorem zero_q : (0 : PhaseState).q = 0 := by rfl
+
 @[simp] theorem zero_p : (0 : PhaseState).p = 0 := by rfl
+
 @[simp] theorem zero_φ : (0 : PhaseState).φ = 0 := by rfl
+
 @[simp] theorem zero_M : (0 : PhaseState).M = 0 := by rfl
 
 @[simp] theorem add_A (Y₁ Y₂ : PhaseState) : (Y₁ + Y₂).A = Y₁.A + Y₂.A := by rfl
+
 @[simp] theorem add_Pi (Y₁ Y₂ : PhaseState) : (Y₁ + Y₂).Pi = Y₁.Pi + Y₂.Pi := by rfl
+
 @[simp] theorem add_q (Y₁ Y₂ : PhaseState) : (Y₁ + Y₂).q = Y₁.q + Y₂.q := by rfl
+
 @[simp] theorem add_p (Y₁ Y₂ : PhaseState) : (Y₁ + Y₂).p = Y₁.p + Y₂.p := by rfl
+
 @[simp] theorem add_φ (Y₁ Y₂ : PhaseState) : (Y₁ + Y₂).φ = Y₁.φ + Y₂.φ := by rfl
+
 @[simp] theorem add_M (Y₁ Y₂ : PhaseState) : (Y₁ + Y₂).M = Y₁.M + Y₂.M := by rfl
 
 @[simp] theorem neg_A (Y : PhaseState) : (-Y).A = -Y.A := by rfl
+
 @[simp] theorem neg_Pi (Y : PhaseState) : (-Y).Pi = -Y.Pi := by rfl
+
 @[simp] theorem neg_q (Y : PhaseState) : (-Y).q = -Y.q := by rfl
+
 @[simp] theorem neg_p (Y : PhaseState) : (-Y).p = -Y.p := by rfl
+
 @[simp] theorem neg_φ (Y : PhaseState) : (-Y).φ = -Y.φ := by rfl
+
 @[simp] theorem neg_M (Y : PhaseState) : (-Y).M = -Y.M := by rfl
 
 @[simp] theorem sub_A (Y₁ Y₂ : PhaseState) : (Y₁ - Y₂).A = Y₁.A - Y₂.A := by rfl
+
 @[simp] theorem sub_Pi (Y₁ Y₂ : PhaseState) : (Y₁ - Y₂).Pi = Y₁.Pi - Y₂.Pi := by rfl
+
 @[simp] theorem sub_q (Y₁ Y₂ : PhaseState) : (Y₁ - Y₂).q = Y₁.q - Y₂.q := by rfl
+
 @[simp] theorem sub_p (Y₁ Y₂ : PhaseState) : (Y₁ - Y₂).p = Y₁.p - Y₂.p := by rfl
+
 @[simp] theorem sub_φ (Y₁ Y₂ : PhaseState) : (Y₁ - Y₂).φ = Y₁.φ - Y₂.φ := by rfl
+
 @[simp] theorem sub_M (Y₁ Y₂ : PhaseState) : (Y₁ - Y₂).M = Y₁.M - Y₂.M := by rfl
 
 @[simp] theorem smul_A (c : ℝ) (Y : PhaseState) : (c • Y).A = c • Y.A := by rfl
+
 @[simp] theorem smul_Pi (c : ℝ) (Y : PhaseState) : (c • Y).Pi = c • Y.Pi := by rfl
+
 @[simp] theorem smul_q (c : ℝ) (Y : PhaseState) : (c • Y).q = c • Y.q := by rfl
+
 @[simp] theorem smul_p (c : ℝ) (Y : PhaseState) : (c • Y).p = c • Y.p := by rfl
+
 @[simp] theorem smul_φ (c : ℝ) (Y : PhaseState) : (c • Y).φ = c * Y.φ := by rfl
+
 @[simp] theorem smul_M (c : ℝ) (Y : PhaseState) : (c • Y).M = c * Y.M := by rfl
 
 instance : AddCommGroup PhaseState where
@@ -1045,6 +1109,7 @@ def MemWeightedFieldSpace (β : ℝ) (A Pi : Vec2 → Vec2) : Prop :=
   IsWeakDivFree A ∧ IsWeakDivFree Pi ∧
     (∃ g₀, HasWeakPartial 0 A g₀) ∧ (∃ g₁, HasWeakPartial 1 A g₁) ∧
     MemPolyWeightedL2 β (weakGrad A) ∧ MemPolyWeightedL2 β Pi
+
 /-- Definitional characterization of `MemWeightedFieldSpace`. -/
 theorem memWeightedFieldSpace_iff (β : ℝ) (A Pi : Vec2 → Vec2) :
     MemWeightedFieldSpace β A Pi ↔
@@ -1055,12 +1120,14 @@ theorem memWeightedFieldSpace_iff (β : ℝ) (A Pi : Vec2 → Vec2) :
 /-- Weighted field norm `‖(A, Pi)‖_{ℱ_β} = ‖∇A‖_{L²_β} + ‖Pi‖_{L²_β}`. -/
 noncomputable def fieldNorm (β : ℝ) (A Pi : Vec2 → Vec2) : ℝ :=
   polyWeightedL2Norm β (weakGrad A) + polyWeightedL2Norm β Pi
+
 /-- Definitional unfolding of `fieldNorm`. -/
 theorem fieldNorm_def (β : ℝ) (A Pi : Vec2 → Vec2) :
     fieldNorm β A Pi = polyWeightedL2Norm β (weakGrad A) + polyWeightedL2Norm β Pi := by rfl
 
 /-- Membership of a phase state `Y` in the weighted phase space `ℰ_β`. -/
 def MemWeightedPhaseSpace (β : ℝ) (Y : PhaseState) : Prop := MemWeightedFieldSpace β Y.A Y.Pi
+
 /-- Definitional characterization of `MemWeightedPhaseSpace`. -/
 theorem memWeightedPhaseSpace_iff (β : ℝ) (Y : PhaseState) :
     MemWeightedPhaseSpace β Y ↔ MemWeightedFieldSpace β Y.A Y.Pi := by rfl
@@ -1068,6 +1135,7 @@ theorem memWeightedPhaseSpace_iff (β : ℝ) (Y : PhaseState) :
 /-- Weighted phase-space norm `‖Y‖_{ℰ_β} = ‖(A, Pi)‖_{ℱ_β} + ‖q‖ + ‖p‖ + |φ| + |M|`. -/
 noncomputable def phaseNorm (β : ℝ) (Y : PhaseState) : ℝ :=
   fieldNorm β Y.A Y.Pi + ‖Y.q‖ + ‖Y.p‖ + |Y.φ| + |Y.M|
+
 /-- Definitional unfolding of `phaseNorm`. -/
 theorem phaseNorm_def (β : ℝ) (Y : PhaseState) :
     phaseNorm β Y = fieldNorm β Y.A Y.Pi + ‖Y.q‖ + ‖Y.p‖ + |Y.φ| + |Y.M| := by rfl
@@ -1075,6 +1143,7 @@ theorem phaseNorm_def (β : ℝ) (Y : PhaseState) :
 /-- Particle center-of-mass velocity `v = m⁻¹ (p - ∫ ρ(x - q) A(x) dx)`. -/
 noncomputable def particleVelocity (P : SystemParams) (Y : PhaseState) : Vec2 :=
   P.mass⁻¹ • (Y.p - ∫ x : Vec2, P.charge.ρ (x - Y.q) • Y.A x)
+
 /-- Definitional unfolding of `particleVelocity`. -/
 theorem particleVelocity_def (P : SystemParams) (Y : PhaseState) :
     particleVelocity P Y = P.mass⁻¹ • (Y.p - ∫ x : Vec2, P.charge.ρ (x - Y.q) • Y.A x) := by rfl
@@ -1082,6 +1151,7 @@ theorem particleVelocity_def (P : SystemParams) (Y : PhaseState) :
 /-- Particle angular velocity `ω = I⁻¹ (M + ∫ ⟨A(x), J ϱ(x - q)⟩ dx)`. -/
 noncomputable def particleAngularVelocity (P : SystemParams) (Y : PhaseState) : ℝ :=
   P.inertia⁻¹ * (Y.M + ∫ x : Vec2, inner ℝ (Y.A x) (rotJ (P.charge.momentField (x - Y.q))))
+
 /-- Definitional unfolding of `particleAngularVelocity`. -/
 theorem particleAngularVelocity_def (P : SystemParams) (Y : PhaseState) :
     particleAngularVelocity P Y =
@@ -1094,6 +1164,7 @@ noncomputable def hamiltonian (P : SystemParams) (Y : PhaseState) : ℝ :=
   (1 / 2 : ℝ) * (∫ x : Vec2, ‖Y.Pi x‖ ^ 2 + ‖weakGrad Y.A x‖ ^ 2) +
     (1 / 2 : ℝ) * P.mass * ‖particleVelocity P Y‖ ^ 2 +
     (1 / 2 : ℝ) * P.inertia * (particleAngularVelocity P Y) ^ 2
+
 /-- Definitional unfolding of `hamiltonian`. -/
 theorem hamiltonian_def (P : SystemParams) (Y : PhaseState) :
     hamiltonian P Y =
@@ -1103,20 +1174,28 @@ theorem hamiltonian_def (P : SystemParams) (Y : PhaseState) :
 
 /-- Canonical symplectic operator `J(A, Pi, q, p, φ, M) = (Pi, -A, p, -q, M, -φ)`. -/
 def symplecticJ (Y : PhaseState) : PhaseState := ⟨Y.Pi, -Y.A, Y.p, -Y.q, Y.M, -Y.φ⟩
+
 /-- Definitional unfolding of `symplecticJ`. -/
 theorem symplecticJ_def (Y : PhaseState) :
     symplecticJ Y = ⟨Y.Pi, -Y.A, Y.p, -Y.q, Y.M, -Y.φ⟩ := by rfl
+
 @[simp] theorem symplecticJ_A (Y : PhaseState) : (symplecticJ Y).A = Y.Pi := by rfl
+
 @[simp] theorem symplecticJ_Pi (Y : PhaseState) : (symplecticJ Y).Pi = -Y.A := by rfl
+
 @[simp] theorem symplecticJ_q (Y : PhaseState) : (symplecticJ Y).q = Y.p := by rfl
+
 @[simp] theorem symplecticJ_p (Y : PhaseState) : (symplecticJ Y).p = -Y.q := by rfl
+
 @[simp] theorem symplecticJ_φ (Y : PhaseState) : (symplecticJ Y).φ = Y.M := by rfl
+
 @[simp] theorem symplecticJ_M (Y : PhaseState) : (symplecticJ Y).M = -Y.φ := by rfl
 
 /-- Canonical symplectic form `Ω(Y₁, Y₂)` on `PhaseState`. -/
 noncomputable def symplecticForm (Y₁ Y₂ : PhaseState) : ℝ :=
   (∫ x : Vec2, inner ℝ (Y₁.A x) (Y₂.Pi x)) - (∫ x : Vec2, inner ℝ (Y₁.Pi x) (Y₂.A x)) +
     inner ℝ Y₁.q Y₂.p - inner ℝ Y₁.p Y₂.q + Y₁.φ * Y₂.M - Y₁.M * Y₂.φ
+
 /-- Definitional unfolding of `symplecticForm`. -/
 theorem symplecticForm_def (Y₁ Y₂ : PhaseState) :
     symplecticForm Y₁ Y₂ =
@@ -1125,6 +1204,7 @@ theorem symplecticForm_def (Y₁ Y₂ : PhaseState) :
 
 /-- Symplectic orthogonality predicate `Ω(Y₁, Y₂) = 0`. -/
 def IsSympOrth (Y₁ Y₂ : PhaseState) : Prop := symplecticForm Y₁ Y₂ = 0
+
 /-- Definitional characterization of `IsSympOrth`. -/
 theorem isSympOrth_iff (Y₁ Y₂ : PhaseState) :
     IsSympOrth Y₁ Y₂ ↔ symplecticForm Y₁ Y₂ = 0 := by rfl
@@ -1133,20 +1213,27 @@ theorem isSympOrth_iff (Y₁ Y₂ : PhaseState) :
 -/
 def phaseTranslate (a : Vec2) (θ : ℝ) (Y : PhaseState) : PhaseState :=
   ⟨fun x ↦ Y.A (x - a), fun x ↦ Y.Pi (x - a), Y.q + a, Y.p, Y.φ + θ, Y.M⟩
+
 /-- Definitional unfolding of `phaseTranslate`. -/
 theorem phaseTranslate_def (a : Vec2) (θ : ℝ) (Y : PhaseState) :
     phaseTranslate a θ Y =
       ⟨fun x ↦ Y.A (x - a), fun x ↦ Y.Pi (x - a), Y.q + a, Y.p, Y.φ + θ, Y.M⟩ := by rfl
+
 @[simp] theorem phaseTranslate_A (a : Vec2) (θ : ℝ) (Y : PhaseState) :
     (phaseTranslate a θ Y).A = fun x ↦ Y.A (x - a) := by rfl
+
 @[simp] theorem phaseTranslate_Pi (a : Vec2) (θ : ℝ) (Y : PhaseState) :
     (phaseTranslate a θ Y).Pi = fun x ↦ Y.Pi (x - a) := by rfl
+
 @[simp] theorem phaseTranslate_q (a : Vec2) (θ : ℝ) (Y : PhaseState) :
     (phaseTranslate a θ Y).q = Y.q + a := by rfl
+
 @[simp] theorem phaseTranslate_p (a : Vec2) (θ : ℝ) (Y : PhaseState) :
     (phaseTranslate a θ Y).p = Y.p := by rfl
+
 @[simp] theorem phaseTranslate_φ (a : Vec2) (θ : ℝ) (Y : PhaseState) :
     (phaseTranslate a θ Y).φ = Y.φ + θ := by rfl
+
 @[simp] theorem phaseTranslate_M (a : Vec2) (θ : ℝ) (Y : PhaseState) :
     (phaseTranslate a θ Y).M = Y.M := by rfl
 

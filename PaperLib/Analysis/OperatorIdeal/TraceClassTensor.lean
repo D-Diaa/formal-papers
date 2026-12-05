@@ -15,16 +15,17 @@ This module constructs the bipartite trace-class operator tensor product
 `PaperLib.HilbertTensor.traceClassTensor` ($\rho_1 \mathbin{\widehat{\otimes}} \rho_2$) and its
 curried continuous bilinear operator `PaperLib.HilbertTensor.traceClassTensorCLM` on
 `PaperLib.OperatorIdeal.TraceClassEnd (HilbertTensor ℂ H₁ H₂)` for arbitrary universe-polymorphic
-complete complex Hilbert spaces `H₁` and `H₂`, under standard Lean axioms and without
-finite-dimensionality or separability assumptions.
+complete complex Hilbert spaces `H₁` and `H₂`, without finite-dimensionality or separability
+assumptions.
 
 ## Main declarations
 
 - `PaperLib.HilbertTensor.isPositive_mapL`: positivity of completed spatial operator tensor
   products.
 - `PaperLib.HilbertTensor.mapL_mem_traceClass`, `PaperLib.HilbertTensor.traceClassTensor`,
-  `PaperLib.HilbertTensor.traceClassTensorCLM`: bipartite trace-class operator tensor product and
-  its curried continuous `ℂ`-bilinear map.
+  `PaperLib.HilbertTensor.traceClassTensorCLM`, `PaperLib.HilbertTensor.norm_traceClassTensor_le`:
+  bipartite trace-class operator tensor product, its curried continuous `ℂ`-bilinear map, and its
+  submultiplicative trace-norm bound.
 - `PaperLib.HilbertTensor.partialTraceRightCLM_traceClassTensor`,
   `PaperLib.HilbertTensor.partialTraceLeftCLM_traceClassTensor`,
   `PaperLib.HilbertTensor.traceClassTraceCLM_traceClassTensor`: partial-trace and operator-trace
@@ -70,6 +71,7 @@ private def toTraceClassCLM (E : Type*) [NormedAddCommGroup E] [InnerProductSpac
   (TauCeti.NuclearOperator.traceClassEquiv ℂ E E).toLinearIsometry.toContinuousLinearMap.comp
     ((TauCeti.NuclearOperator.quotKerEquiv ℂ E E).toLinearIsometry.toContinuousLinearMap.comp
       (TauCeti.CompletedProjectiveTensor.toContinuousLinearMap ℂ E E).ker.mkQL)
+
 private theorem toTraceClassCLM_coe_tmul {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (f : StrongDual ℂ E) (Ψ : E) :
     toTraceClassCLM E ((⟨f ⊗ₜ Ψ⟩ : TauCeti.ProjectiveTensor ℂ (StrongDual ℂ E) E) :
@@ -78,11 +80,13 @@ private theorem toTraceClassCLM_coe_tmul {E : Type*} [NormedAddCommGroup E]
   apply TauCeti.OperatorGauge.Carrier.ext; ext ξ
   simp [toTraceClassCLM, TauCeti.CompletedProjectiveTensor.toContinuousLinearMap_coe_tmul,
     rankOne_apply]
+
 private theorem toTraceClassCLM_surjective (E : Type*) [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] : Function.Surjective (toTraceClassCLM E) :=
   (TauCeti.NuclearOperator.traceClassEquiv ℂ E E).surjective.comp
     ((TauCeti.NuclearOperator.quotKerEquiv ℂ E E).surjective.comp fun q ↦ by
       induction q using Submodule.Quotient.induction_on with | H u => exact ⟨u, rfl⟩)
+
 private theorem traceClassEnd_hom_ext {E M : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] [AddCommGroup M] [Module ℂ M]
     [TopologicalSpace M] [T2Space M] {F G : TraceClassEnd E →L[ℂ] M}
@@ -92,10 +96,12 @@ private theorem traceClassEnd_hom_ext {E M : Type*} [NormedAddCommGroup E]
     TauCeti.CompletedProjectiveTensor.continuousLinearMap_ext fun f Ψ ↦ by
       simp only [ContinuousLinearMap.comp_apply, toTraceClassCLM_coe_tmul]; exact h Ψ _
   ext ρ; obtain ⟨u, rfl⟩ := toTraceClassCLM_surjective E ρ; exact DFunLike.congr_fun hcomp u
+
 private theorem mulLeftCLM_id {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] :
     mulLeftCLM (.id ℂ E) = ContinuousLinearMap.id ℂ (TraceClassEnd E) := by
   ext ρ x; simp
+
 private theorem mulRightCLM_id {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] :
     mulRightCLM (.id ℂ E) = ContinuousLinearMap.id ℂ (TraceClassEnd E) := by

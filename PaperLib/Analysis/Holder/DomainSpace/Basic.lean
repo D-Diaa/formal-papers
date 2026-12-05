@@ -681,54 +681,69 @@ theorem mk_apply (f : TauCeti.HolderSpace α s E) (x : s) :
 
 /-- Zero element of `DomainHolderSpace`. -/
 instance instZero : Zero (DomainHolderSpace α s E) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition on `DomainHolderSpace`. -/
 instance instAdd : Add (DomainHolderSpace α s E) := ⟨fun f g ↦ ⟨f.toHolderSpace + g.toHolderSpace⟩⟩
+
 /-- Pointwise negation on `DomainHolderSpace`. -/
 instance instNeg : Neg (DomainHolderSpace α s E) := ⟨fun f ↦ ⟨-f.toHolderSpace⟩⟩
+
 /-- Pointwise subtraction on `DomainHolderSpace`. -/
 instance instSub : Sub (DomainHolderSpace α s E) := ⟨fun f g ↦ ⟨f.toHolderSpace - g.toHolderSpace⟩⟩
+
 /-- Natural-number scalar multiplication on `DomainHolderSpace`. -/
 instance instSMulNat : SMul ℕ (DomainHolderSpace α s E) := ⟨fun n f ↦ ⟨n • f.toHolderSpace⟩⟩
+
 /-- Integer scalar multiplication on `DomainHolderSpace`. -/
 instance instSMulInt : SMul ℤ (DomainHolderSpace α s E) := ⟨fun n f ↦ ⟨n • f.toHolderSpace⟩⟩
+
 /-- Real scalar multiplication on `DomainHolderSpace`. -/
 instance instSMulReal : SMul ℝ (DomainHolderSpace α s E) := ⟨fun c f ↦ ⟨c • f.toHolderSpace⟩⟩
 
 /-- Projection `toHolderSpace` sends `0` to `0`. -/
 @[simp, grind =]
 theorem toHolderSpace_zero : (0 : DomainHolderSpace α s E).toHolderSpace = 0 := rfl
+
 /-- Projection `toHolderSpace` preserves addition. -/
 @[simp, grind =]
 theorem toHolderSpace_add (f g : DomainHolderSpace α s E) :
     (f + g).toHolderSpace = f.toHolderSpace + g.toHolderSpace := rfl
+
 /-- Projection `toHolderSpace` preserves negation. -/
 @[simp, grind =]
 theorem toHolderSpace_neg (f : DomainHolderSpace α s E) :
     (-f).toHolderSpace = -f.toHolderSpace := rfl
+
 /-- Projection `toHolderSpace` preserves subtraction. -/
 @[simp, grind =]
 theorem toHolderSpace_sub (f g : DomainHolderSpace α s E) :
     (f - g).toHolderSpace = f.toHolderSpace - g.toHolderSpace := rfl
+
 /-- Projection `toHolderSpace` preserves real scalar multiplication. -/
 @[simp, grind =]
 theorem toHolderSpace_smul (c : ℝ) (f : DomainHolderSpace α s E) :
     (c • f).toHolderSpace = c • f.toHolderSpace := rfl
+
 /-- Pointwise evaluation of `0` in `DomainHolderSpace`. -/
 @[simp, grind =]
 theorem zero_apply (x : s) : (0 : DomainHolderSpace α s E) x = 0 :=
   TauCeti.HolderSpace.zero_apply x
+
 /-- Pointwise evaluation of `f + g` in `DomainHolderSpace`. -/
 @[simp, grind =]
 theorem add_apply (f g : DomainHolderSpace α s E) (x : s) : (f + g) x = f x + g x :=
   TauCeti.HolderSpace.add_apply f.toHolderSpace g.toHolderSpace x
+
 /-- Pointwise evaluation of `-f` in `DomainHolderSpace`. -/
 @[simp, grind =]
 theorem neg_apply (f : DomainHolderSpace α s E) (x : s) : (-f) x = -f x :=
   TauCeti.HolderSpace.neg_apply f.toHolderSpace x
+
 /-- Pointwise evaluation of `f - g` in `DomainHolderSpace`. -/
 @[simp, grind =]
 theorem sub_apply (f g : DomainHolderSpace α s E) (x : s) : (f - g) x = f x - g x :=
   TauCeti.HolderSpace.sub_apply f.toHolderSpace g.toHolderSpace x
+
 /-- Pointwise evaluation of `c • f` in `DomainHolderSpace`. -/
 @[simp, grind =]
 theorem smul_apply (c : ℝ) (f : DomainHolderSpace α s E) (x : s) : (c • f) x = c • f x :=
@@ -746,9 +761,11 @@ instance instModule : Module ℝ (DomainHolderSpace α s E) :=
 
 /-- Norm on `DomainHolderSpace` induced from `TauCeti.HolderSpace`. -/
 instance instNorm : Norm (DomainHolderSpace α s E) := ⟨fun f ↦ ‖f.toHolderSpace‖⟩
+
 /-- Distance on `DomainHolderSpace` induced from `TauCeti.HolderSpace`. -/
 instance instDist : Dist (DomainHolderSpace α s E) :=
   ⟨fun f g ↦ dist f.toHolderSpace g.toHolderSpace⟩
+
 /-- Extended distance on `DomainHolderSpace` induced from `TauCeti.HolderSpace`. -/
 instance instEDist : EDist (DomainHolderSpace α s E) :=
   ⟨fun f g ↦ edist f.toHolderSpace g.toHolderSpace⟩
@@ -1097,14 +1114,18 @@ variable {α : ℝ≥0} {X A : Type*} [MetricSpace X] [NormedRing A] [NormedAlge
 
 /-- Pointwise multiplication on `DomainHolderSpace`. -/
 instance instMul : Mul (DomainHolderSpace α s A) := ⟨fun f g ↦ ⟨f.toHolderSpace * g.toHolderSpace⟩⟩
+
 /-- Multiplicative identity (constant `1`) in `DomainHolderSpace`. -/
 instance instOne : One (DomainHolderSpace α s A) := ⟨⟨1⟩⟩
+
 /-- Natural-number cast into `DomainHolderSpace`. -/
 instance instNatCast : NatCast (DomainHolderSpace α s A) :=
   ⟨fun n ↦ ⟨(n : TauCeti.HolderSpace α s A)⟩⟩
+
 /-- Integer cast into `DomainHolderSpace`. -/
 instance instIntCast : IntCast (DomainHolderSpace α s A) :=
   ⟨fun n ↦ ⟨(n : TauCeti.HolderSpace α s A)⟩⟩
+
 /-- Pointwise natural-number power in `DomainHolderSpace`. -/
 instance instPow : Pow (DomainHolderSpace α s A) ℕ := ⟨fun f n ↦ ⟨f.toHolderSpace ^ n⟩⟩
 
@@ -1112,13 +1133,16 @@ instance instPow : Pow (DomainHolderSpace α s A) ℕ := ⟨fun f n ↦ ⟨f.toH
 @[simp, grind =]
 theorem toHolderSpace_mul (f g : DomainHolderSpace α s A) :
     (f * g).toHolderSpace = f.toHolderSpace * g.toHolderSpace := rfl
+
 /-- Projection `toHolderSpace` preserves `1`. -/
 @[simp, grind =]
 theorem toHolderSpace_one : (1 : DomainHolderSpace α s A).toHolderSpace = 1 := rfl
+
 /-- Pointwise evaluation of `f * g` in `DomainHolderSpace`. -/
 @[simp, grind =]
 theorem mul_apply (f g : DomainHolderSpace α s A) (x : s) : (f * g) x = f x * g x :=
   TauCeti.HolderSpace.mul_apply f.toHolderSpace g.toHolderSpace x
+
 /-- Pointwise evaluation of `1` in `DomainHolderSpace`. -/
 @[simp, grind =]
 theorem one_apply (x : s) : (1 : DomainHolderSpace α s A) x = 1 :=

@@ -101,6 +101,7 @@ noncomputable def directrix (F : MvPolynomial (Fin 3) k) : Submodule k (Fin 3 �
 /-- The invariant `τ(F) := dim_k Dir(F) ∈ {0, 1, 2, 3}`. -/
 noncomputable def tau (F : MvPolynomial (Fin 3) k) : ℕ :=
   Module.finrank k (directrix F)
+
 private noncomputable def dotDual :
     (Fin 3 → k) ≃ₗ[k] Module.Dual k (Fin 3 → k) :=
   LinearEquiv.ofLinearMap
@@ -148,6 +149,7 @@ theorem tau_add_finrank_translationSpace (F : MvPolynomial (Fin 3) k) :
 
 theorem tau_le_three (F : MvPolynomial (Fin 3) k) : tau F ≤ 3 := by
   have := tau_add_finrank_translationSpace F; omega
+
 private lemma coeff_eq_zero_of_trans_unit (G : MvPolynomial (Fin 3) k)
     (i : Fin 3)
     (hGeq : aeval (fun j : Fin 3 ↦ (X (Sum.inl j) : MvPolynomial (Fin 3 ⊕ Unit) k) +
@@ -187,6 +189,7 @@ private lemma coeff_eq_zero_of_trans_unit (G : MvPolynomial (Fin 3) k)
   · have h0 : (t.prod fun j m ↦ (if j = i then (0 : MvPolynomial (Fin 3) k) else X j) ^ m) = 0 :=
       Finset.prod_eq_zero (Finsupp.mem_support_iff.mpr hti) (by simp [zero_pow hti])
     rw [h0, mul_zero]; rfl
+
 private lemma trans_coord_change
     (B v : Fin 3 → Fin 3 → k)
     (hBv : ∀ j i : Fin 3, ∑ r : Fin 3, B j r * v i r = if j = i then 1 else 0)
@@ -236,6 +239,7 @@ private lemma trans_coord_change
       exact Finset.sum_congr rfl fun _ _ ↦ by rw [map_mul]; ring
     simp_rw [hterm]; rw [Finset.sum_comm]; simp_rw [hcol]; simp
   rwa [hL, hR] at h1
+
 private lemma fwd_comp_inv_eq_id (B v : Fin 3 → Fin 3 → k)
     (hvB : ∀ s r : Fin 3, ∑ j : Fin 3, B j s * v j r = if s = r then 1 else 0) :
     (aeval (fun j : Fin 3 ↦ lipLinF (B j))).comp
@@ -252,6 +256,7 @@ private lemma fwd_comp_inv_eq_id (B v : Fin 3 → Fin 3 → k)
       (if s = r then X s else (0 : MvPolynomial (Fin 3) k)) := by
     rw [← Finset.sum_mul, ← map_sum, hvB]; split_ifs <;> simp
   simp_rw [hcol]; simp
+
 private lemma exists_basis_extending (W : Submodule k (Fin 3 → k)) :
     ∃ (B : Module.Basis (Fin 3) k (Fin 3 → k)) (S : Finset (Fin 3)),
       (∀ j ∈ S, B j ∈ W) ∧ (∀ L ∈ W, L = ∑ j ∈ S, B.repr L j • B j) := by
@@ -409,9 +414,11 @@ theorem mem_adjoin_linForm_iff (F : MvPolynomial (Fin 3) k) (W : Submodule k (Fi
       · exact hBW j hjS
       · exact absurd (hG_zero j hjS s hs) (Finsupp.mem_support_iff.mp hj)
     exact Subalgebra.pow_mem _ (Algebra.subset_adjoin (Set.mem_image_of_mem lipLinF hBj)) _
+
 private lemma weight_one_eq_degree {σ : Type*} (s : σ →₀ ℕ) :
     Finsupp.weight (1 : σ → ℕ) s = Finsupp.degree s := by
   simp only [Finsupp.weight_apply, Finsupp.sum, Pi.one_apply, smul_eq_mul, mul_one]; rfl
+
 private lemma homogeneousComponent_eq_self_of_isHomogeneous {σ : Type*}
     {p : MvPolynomial σ k} {n : ℕ} (hp : p.IsHomogeneous n) :
     p.homogeneousComponent n = p := by
@@ -419,6 +426,7 @@ private lemma homogeneousComponent_eq_self_of_isHomogeneous {σ : Type*}
   split_ifs with h
   · rfl
   · by_contra hne; exact h (weight_one_eq_degree s ▸ hp (Ne.symm hne))
+
 private lemma homogeneousComponent_eq_zero_of_isHomogeneous {σ : Type*}
     {p : MvPolynomial σ k} {m n : ℕ} (hp : p.IsHomogeneous m) (hne : m ≠ n) :
     p.homogeneousComponent n = 0 := by
@@ -501,10 +509,12 @@ noncomputable def homog2 (m : ℕ) (f : MvPolynomial (Fin 2) k) : MvPolynomial (
   let _ := Classical.decEq (Fin 2 →₀ ℕ)
   ∑ s ∈ f.support,
     monomial (Finsupp.equivFunOnFinite.symm ![s 0, s 1, m - (s 0 + s 1)]) (f.coeff s)
+
 private lemma weight_one_fin3' (s : Fin 3 →₀ ℕ) :
     Finsupp.weight (1 : Fin 3 → ℕ) s = s 0 + s 1 + s 2 := by
   rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (fun _ ↦ by simp), Fin.sum_univ_three]
   simp [add_assoc]
+
 private lemma dehomog2_totalDegree_le {F : MvPolynomial (Fin 3) k} {m : ℕ}
     (hF : F.IsHomogeneous m) : (dehomog2 k F).totalDegree ≤ m := by
   classical

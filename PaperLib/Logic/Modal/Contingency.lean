@@ -288,19 +288,23 @@ variable {K : Type u} {W : Type w} {W₁ : Type w₁} {W₂ : Type w₂}
 
 /-- Derived disjunction $\varphi \lor \psi := \neg(\neg\varphi \land \neg\psi)$. -/
 def or (φ ψ : ContingencyFormula K) : ContingencyFormula K := (φ.neg.and ψ.neg).neg
+
 lemma or_def (φ ψ : ContingencyFormula K) : φ.or ψ = (φ.neg.and ψ.neg).neg := rfl
 
 /-- Derived material implication $\varphi \to \psi := \neg(\varphi \land \neg\psi)$. -/
 def imp (φ ψ : ContingencyFormula K) : ContingencyFormula K := (φ.and ψ.neg).neg
+
 lemma imp_def (φ ψ : ContingencyFormula K) : φ.imp ψ = (φ.and ψ.neg).neg := rfl
 
 /-- Derived material biconditional $\varphi \leftrightarrow \psi := (\varphi \to \psi) \land
 (\psi \to \varphi)$. -/
 def iff (φ ψ : ContingencyFormula K) : ContingencyFormula K := (φ.imp ψ).and (ψ.imp φ)
+
 lemma iff_def (φ ψ : ContingencyFormula K) : φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := rfl
 
 /-- Non-contingency modality $\Delta\varphi := \neg\nabla\varphi$ ("whether $\varphi$"). -/
 def nonCont (φ : ContingencyFormula K) : ContingencyFormula K := φ.cont.neg
+
 lemma nonCont_def (φ : ContingencyFormula K) : φ.nonCont = φ.cont.neg := rfl
 
 /-- Iterated contingency $\nabla^n\varphi$ ($n \in \mathbb{N}$), defined by $\nabla^0\varphi =
@@ -311,7 +315,9 @@ def contIter : ℕ → ContingencyFormula K → ContingencyFormula K
 
 lemma contIter_def (n : ℕ) (φ : ContingencyFormula K) :
     contIter n φ = match n with | 0 => φ | m + 1 => (contIter m φ).cont := by cases n <;> rfl
+
 @[simp, grind =] theorem contIter_zero (φ : ContingencyFormula K) : contIter 0 φ = φ := rfl
+
 @[simp, grind =] theorem contIter_succ (n : ℕ) (φ : ContingencyFormula K) :
     contIter (n + 1) φ = (contIter n φ).cont := rfl
 
@@ -331,16 +337,21 @@ lemma truthSet_def (R : SetRel W W) (V : K → Set W) (φ : ContingencyFormula K
 
 @[simp, grind =] theorem truthSet_var (R : SetRel W W) (V : K → Set W) (k : K) :
     (var k).truthSet R V = V k := rfl
+
 @[simp, grind =] theorem truthSet_neg (R : SetRel W W) (V : K → Set W) (φ : ContingencyFormula K) :
     φ.neg.truthSet R V = (φ.truthSet R V)ᶜ := rfl
+
 @[simp, grind =] theorem truthSet_and (R : SetRel W W) (V : K → Set W)
     (φ ψ : ContingencyFormula K) : (φ.and ψ).truthSet R V = φ.truthSet R V ∩ ψ.truthSet R V := rfl
+
 @[simp, grind =] theorem truthSet_or (R : SetRel W W) (V : K → Set W)
     (φ ψ : ContingencyFormula K) :
     (φ.or ψ).truthSet R V = φ.truthSet R V ∪ ψ.truthSet R V := by ext w; simp [or_def]
+
 @[simp, grind =] theorem truthSet_imp (R : SetRel W W) (V : K → Set W)
     (φ ψ : ContingencyFormula K) :
     (φ.imp ψ).truthSet R V = (φ.truthSet R V)ᶜ ∪ ψ.truthSet R V := by ext w; simp [imp_def]
+
 @[simp, grind =] theorem truthSet_iff (R : SetRel W W) (V : K → Set W)
     (φ ψ : ContingencyFormula K) :
     (φ.iff ψ).truthSet R V = {w : W | w ∈ φ.truthSet R V ↔ w ∈ ψ.truthSet R V} := by
@@ -348,10 +359,13 @@ lemma truthSet_def (R : SetRel W W) (V : K → Set W) (φ : ContingencyFormula K
   simp only [iff_def, truthSet_and, truthSet_imp, Set.mem_inter_iff, Set.mem_union,
     Set.mem_compl_iff, Set.mem_ofPred_eq]
   tauto
+
 @[simp, grind =] theorem truthSet_cont (R : SetRel W W) (V : K → Set W)
     (φ : ContingencyFormula K) : φ.cont.truthSet R V = R.contingent (φ.truthSet R V) := rfl
+
 @[simp, grind =] theorem truthSet_nonCont (R : SetRel W W) (V : K → Set W)
     (φ : ContingencyFormula K) : φ.nonCont.truthSet R V = (R.contingent (φ.truthSet R V))ᶜ := rfl
+
 @[simp, grind =] theorem truthSet_contIter (R : SetRel W W) (V : K → Set W) (n : ℕ)
     (φ : ContingencyFormula K) :
     (contIter n φ).truthSet R V = (R.contingent)^[n] (φ.truthSet R V) := by
@@ -363,33 +377,42 @@ lemma truthSet_def (R : SetRel W W) (V : K → Set W) (φ : ContingencyFormula K
 `φ.truthSet R V`. -/
 def Satisfies (R : SetRel W W) (V : K → Set W) (w : W) (φ : ContingencyFormula K) : Prop :=
   w ∈ φ.truthSet R V
+
 lemma satisfies_def (R : SetRel W W) (V : K → Set W) (w : W) (φ : ContingencyFormula K) :
     φ.Satisfies R V w = (w ∈ φ.truthSet R V) := rfl
+
 lemma satisfies_iff_mem_truthSet {R : SetRel W W} {V : K → Set W} {w : W}
     {φ : ContingencyFormula K} : φ.Satisfies R V w ↔ w ∈ φ.truthSet R V := Iff.rfl
 
 @[simp, grind =] theorem satisfies_var {R : SetRel W W} {V : K → Set W} {w : W} {k : K} :
     (var k).Satisfies R V w ↔ w ∈ V k := Iff.rfl
+
 @[simp, grind =] theorem satisfies_neg {R : SetRel W W} {V : K → Set W} {w : W}
     {φ : ContingencyFormula K} : φ.neg.Satisfies R V w ↔ ¬ φ.Satisfies R V w := Iff.rfl
+
 @[simp, grind =] theorem satisfies_and {R : SetRel W W} {V : K → Set W} {w : W}
     {φ ψ : ContingencyFormula K} :
     (φ.and ψ).Satisfies R V w ↔ φ.Satisfies R V w ∧ ψ.Satisfies R V w := Iff.rfl
+
 @[simp, grind =] theorem satisfies_or {R : SetRel W W} {V : K → Set W} {w : W}
     {φ ψ : ContingencyFormula K} :
     (φ.or ψ).Satisfies R V w ↔ φ.Satisfies R V w ∨ ψ.Satisfies R V w := by simp [satisfies_def]
+
 @[simp, grind =] theorem satisfies_imp {R : SetRel W W} {V : K → Set W} {w : W}
     {φ ψ : ContingencyFormula K} :
     (φ.imp ψ).Satisfies R V w ↔ (φ.Satisfies R V w → ψ.Satisfies R V w) := by
   simp [satisfies_def, imp_iff_not_or]
+
 @[simp, grind =] theorem satisfies_iff {R : SetRel W W} {V : K → Set W} {w : W}
     {φ ψ : ContingencyFormula K} :
     (φ.iff ψ).Satisfies R V w ↔ (φ.Satisfies R V w ↔ ψ.Satisfies R V w) := by simp [satisfies_def]
+
 @[simp, grind =] theorem satisfies_cont {R : SetRel W W} {V : K → Set W} {w : W}
     {φ : ContingencyFormula K} :
     φ.cont.Satisfies R V w ↔
       (∃ t : W, (w, t) ∈ R ∧ φ.Satisfies R V t) ∧
         (∃ u : W, (w, u) ∈ R ∧ ¬ φ.Satisfies R V u) := Iff.rfl
+
 @[simp, grind =] theorem satisfies_nonCont {R : SetRel W W} {V : K → Set W} {w : W}
     {φ : ContingencyFormula K} : φ.nonCont.Satisfies R V w ↔ ¬ φ.cont.Satisfies R V w := Iff.rfl
 
@@ -416,8 +439,10 @@ theorem satisfies_nonCont_iff_forall_iff {R : SetRel W W} {V : K → Set W} {w :
 /-- Model validity $(R, V) \models_\nabla \varphi$: $\varphi$ holds at every world $w \in W$. -/
 def ValidInModel (R : SetRel W W) (V : K → Set W) (φ : ContingencyFormula K) : Prop :=
   ∀ w : W, φ.Satisfies R V w
+
 lemma validInModel_def (R : SetRel W W) (V : K → Set W) (φ : ContingencyFormula K) :
     φ.ValidInModel R V = ∀ w : W, φ.Satisfies R V w := rfl
+
 @[simp, grind =] theorem validInModel_iff {R : SetRel W W} {V : K → Set W}
     {φ : ContingencyFormula K} : φ.ValidInModel R V ↔ ∀ w : W, φ.Satisfies R V w := Iff.rfl
 
@@ -430,8 +455,10 @@ theorem validInModel_iff_truthSet_eq_univ {R : SetRel W W} {V : K → Set W}
 valuation $V$. -/
 def ValidOnFrame (R : SetRel W W) (φ : ContingencyFormula K) : Prop :=
   ∀ V : K → Set W, φ.ValidInModel R V
+
 lemma validOnFrame_def (R : SetRel W W) (φ : ContingencyFormula K) :
     φ.ValidOnFrame R = ∀ V : K → Set W, φ.ValidInModel R V := rfl
+
 @[simp, grind =] theorem validOnFrame_iff {R : SetRel W W} {φ : ContingencyFormula K} :
     φ.ValidOnFrame R ↔ ∀ (V : K → Set W) (w : W), φ.Satisfies R V w := Iff.rfl
 
@@ -449,11 +476,15 @@ lemma toModalFormula_def (φ : ContingencyFormula K) :
       | .var k => .var k | .neg ψ => ψ.toModalFormula.neg
       | .and ψ χ => ψ.toModalFormula.and χ.toModalFormula
       | .cont ψ => ψ.toModalFormula.box.neg.and ψ.toModalFormula.neg.box.neg := by cases φ <;> rfl
+
 @[simp, grind =] theorem toModalFormula_var (k : K) : (var k).toModalFormula = .var k := rfl
+
 @[simp, grind =] theorem toModalFormula_neg (φ : ContingencyFormula K) :
     φ.neg.toModalFormula = φ.toModalFormula.neg := rfl
+
 @[simp, grind =] theorem toModalFormula_and (φ ψ : ContingencyFormula K) :
     (φ.and ψ).toModalFormula = φ.toModalFormula.and ψ.toModalFormula := rfl
+
 @[simp, grind =] theorem toModalFormula_cont (φ : ContingencyFormula K) :
     φ.cont.toModalFormula = φ.toModalFormula.box.neg.and φ.toModalFormula.neg.box.neg := rfl
 

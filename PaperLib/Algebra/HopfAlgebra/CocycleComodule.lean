@@ -79,17 +79,24 @@ def equiv (σ : HopfAlgebra.TwoCocycle R K) (A : Type*) : CocycleDeform σ A ≃
   ⟨ofDeform, toDeform, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem equiv_apply (x : CocycleDeform σ A) : equiv σ A x = x.ofDeform := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (x : A) : (equiv σ A).symm x = toDeform x := rfl
+
 @[simp] theorem ofDeform_toDeform (x : A) : (toDeform (σ := σ) x).ofDeform = x := rfl
+
 @[simp] theorem toDeform_ofDeform (x : CocycleDeform σ A) : toDeform x.ofDeform = x := rfl
+
 @[simp, grind =] theorem ofDeform_inj {x y : CocycleDeform σ A} :
     x.ofDeform = y.ofDeform ↔ x = y :=
   (equiv σ A).injective.eq_iff
 
 instance instNontrivial [Nontrivial A] : Nontrivial (CocycleDeform σ A) := (equiv σ A).nontrivial
+
 instance instSubsingleton [Subsingleton A] : Subsingleton (CocycleDeform σ A) :=
   (equiv σ A).subsingleton
+
 instance instUnique [Unique A] : Unique (CocycleDeform σ A) := (equiv σ A).unique
+
 instance instDecidableEq [DecidableEq A] : DecidableEq (CocycleDeform σ A) :=
   (equiv σ A).decidableEq
 
@@ -119,9 +126,12 @@ section AddCommMonoid
 variable [AddCommMonoid A]
 
 @[simp, grind =] theorem toDeform_zero : toDeform (σ := σ) (0 : A) = 0 := rfl
+
 @[simp, grind =] theorem ofDeform_zero : (0 : CocycleDeform σ A).ofDeform = 0 := rfl
+
 @[simp, grind =] theorem toDeform_add (a b : A) :
     toDeform (σ := σ) (a + b) = toDeform a + toDeform b := rfl
+
 @[simp, grind =] theorem ofDeform_add (a b : CocycleDeform σ A) :
     (a + b).ofDeform = a.ofDeform + b.ofDeform := rfl
 
@@ -142,11 +152,13 @@ variable [Module R A]
 
 @[simp, grind =] theorem toDeform_smul (r : R) (a : A) :
     toDeform (σ := σ) (r • a) = r • toDeform a := rfl
+
 @[simp, grind =] theorem ofDeform_smul (r : R) (a : CocycleDeform σ A) :
     (r • a).ofDeform = r • a.ofDeform := rfl
 
 @[simp, grind =] theorem linearEquiv_apply (x : CocycleDeform σ A) :
     linearEquiv σ A x = x.ofDeform := rfl
+
 @[simp, grind =] theorem linearEquiv_symm_apply (x : A) :
     (linearEquiv σ A).symm x = toDeform x := rfl
 
@@ -555,7 +567,9 @@ noncomputable instance instSemiring {σ : HopfAlgebra.TwoCocycle R K} :
 variable {σ : HopfAlgebra.TwoCocycle R K}
 
 @[simp, grind =] theorem toDeform_one : toDeform (σ := σ) (1 : A) = 1 := rfl
+
 @[simp, grind =] theorem ofDeform_one : (1 : CocycleDeform σ A).ofDeform = 1 := rfl
+
 @[simp, grind =] theorem ofDeform_mul (a b : CocycleDeform σ A) :
     (a * b).ofDeform = deformedMulMap σ A (a.ofDeform ⊗ₜ[R] b.ofDeform) := rfl
 
@@ -815,6 +829,7 @@ instance instAddCommGroup : AddCommGroup (CocycleDeform σ A) where
   neg_add_cancel a := ext (neg_add_cancel a.ofDeform)
 
 @[simp, grind =] theorem ofDeform_neg (a : CocycleDeform σ A) : (-a).ofDeform = -a.ofDeform := rfl
+
 @[simp, grind =] theorem ofDeform_sub (a b : CocycleDeform σ A) :
     (a - b).ofDeform = a.ofDeform - b.ofDeform := rfl
 

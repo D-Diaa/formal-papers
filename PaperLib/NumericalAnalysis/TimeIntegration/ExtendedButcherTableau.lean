@@ -112,9 +112,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 with an autonomous vector field `Φ : E → E`. -/
 noncomputable def exactJets (Φ : E → E) (r : ℕ) : Fin r → E → E :=
   fun k ↦ ODE.autonomousJet Φ (k.1 + 1)
+
 /-- Definitional unfolding of `exactJets`. -/
 lemma exactJets_def (Φ : E → E) (r : ℕ) :
     exactJets Φ r = fun k ↦ ODE.autonomousJet Φ (k.1 + 1) := rfl
+
 /-- Pointwise evaluation of `exactJets`. -/
 @[simp, grind =] lemma exactJets_apply (Φ : E → E) {r : ℕ} (k : Fin r) (u : E) :
     exactJets Φ r k u = ODE.autonomousJet Φ (k.1 + 1) u := rfl
@@ -127,9 +129,11 @@ variable {r s : ℕ}
 /-- An extended Butcher tableau is explicit if `a^{(k+1)}_{l,ν} = 0` whenever `l ≤ ν`. -/
 def IsExplicit (T : ExtendedButcherTableau r s) : Prop :=
   ∀ k : Fin r, ∀ l ν : Fin s, l ≤ ν → T.matrix k l ν = 0
+
 /-- Definitional unfolding of `IsExplicit`. -/
 lemma isExplicit_def (T : ExtendedButcherTableau r s) :
     T.IsExplicit = ∀ k : Fin r, ∀ l ν : Fin s, l ≤ ν → T.matrix k l ν = 0 := rfl
+
 /-- Characterization of `IsExplicit` via strict lower-triangularity of all coupling matrices. -/
 @[simp, grind =] lemma isExplicit_iff {T : ExtendedButcherTableau r s} :
     T.IsExplicit ↔ ∀ k : Fin r, ∀ l ν : Fin s, l ≤ ν → T.matrix k l ν = 0 := Iff.rfl
@@ -137,9 +141,11 @@ lemma isExplicit_def (T : ExtendedButcherTableau r s) :
 /-- An extended Butcher tableau is diagonally implicit if `a^{(k+1)}_{l,ν} = 0` whenever `l < ν`. -/
 def IsDiagonallyImplicit (T : ExtendedButcherTableau r s) : Prop :=
   ∀ k : Fin r, ∀ l ν : Fin s, l < ν → T.matrix k l ν = 0
+
 /-- Definitional unfolding of `IsDiagonallyImplicit`. -/
 lemma isDiagonallyImplicit_def (T : ExtendedButcherTableau r s) :
     T.IsDiagonallyImplicit = ∀ k : Fin r, ∀ l ν : Fin s, l < ν → T.matrix k l ν = 0 := rfl
+
 /-- Characterization of `IsDiagonallyImplicit` via lower-triangularity of all coupling matrices. -/
 @[simp, grind =] lemma isDiagonallyImplicit_iff {T : ExtendedButcherTableau r s} :
     T.IsDiagonallyImplicit ↔ ∀ k : Fin r, ∀ l ν : Fin s, l < ν → T.matrix k l ν = 0 := Iff.rfl
@@ -152,10 +158,12 @@ theorem IsExplicit.isDiagonallyImplicit {T : ExtendedButcherTableau r s} (h : T.
 `l` has value `0`, its node vanishes and row `l` of every coupling matrix vanishes. -/
 def HasExplicitFirstStage (T : ExtendedButcherTableau r s) : Prop :=
   ∀ l : Fin s, l.1 = 0 → T.nodes l = 0 ∧ ∀ k : Fin r, ∀ ν : Fin s, T.matrix k l ν = 0
+
 /-- Definitional unfolding of `HasExplicitFirstStage`. -/
 lemma hasExplicitFirstStage_def (T : ExtendedButcherTableau r s) :
     T.HasExplicitFirstStage =
       ∀ l : Fin s, l.1 = 0 → T.nodes l = 0 ∧ ∀ k : Fin r, ∀ ν : Fin s, T.matrix k l ν = 0 := rfl
+
 /-- Characterization of `HasExplicitFirstStage`. -/
 @[simp, grind =] lemma hasExplicitFirstStage_iff {T : ExtendedButcherTableau r s} :
     T.HasExplicitFirstStage ↔
@@ -177,12 +185,15 @@ theorem isDiagonallyImplicit_one_iff_butcherTableau (T : ExtendedButcherTableau 
 /-- Total absolute matrix entry sum `∑_{k,l,ν} |a^{(k+1)}_{l,ν}|` bounding every stage row sum. -/
 def totalMatrixNorm (T : ExtendedButcherTableau r s) : ℝ :=
   ∑ k : Fin r, ∑ l : Fin s, ∑ ν : Fin s, |T.matrix k l ν|
+
 /-- Definitional unfolding of `totalMatrixNorm`. -/
 lemma totalMatrixNorm_def (T : ExtendedButcherTableau r s) :
     T.totalMatrixNorm = ∑ k : Fin r, ∑ l : Fin s, ∑ ν : Fin s, |T.matrix k l ν| := rfl
+
 /-- Non-negativity of `totalMatrixNorm`. -/
 theorem totalMatrixNorm_nonneg (T : ExtendedButcherTableau r s) : 0 ≤ T.totalMatrixNorm :=
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 /-- For every stage `l : Fin s`, the sum of row norms across `k : Fin r` is bounded by
 `T.totalMatrixNorm`. -/
 theorem sum_abs_matrix_le_totalMatrixNorm (T : ExtendedButcherTableau r s) (l : Fin s) :
@@ -202,16 +213,19 @@ variable {r s : ℕ} {E : Type*} [AddCommGroup E] [Module ℝ E]
 def stageMap (T : ExtendedButcherTableau r s) (D : Fin r → E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) (l : Fin s) : E :=
   y₀ + ∑ k : Fin r, h ^ (k.1 + 1) • ∑ ν : Fin s, T.matrix k l ν • D k (Y ν)
+
 /-- Definitional unfolding of `stageMap`. -/
 lemma stageMap_def (T : ExtendedButcherTableau r s) (D : Fin r → E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) :
     T.stageMap D h y₀ Y = fun l ↦
       y₀ + ∑ k : Fin r, h ^ (k.1 + 1) • ∑ ν : Fin s, T.matrix k l ν • D k (Y ν) := rfl
+
 /-- Componentwise evaluation of `stageMap` at stage `l : Fin s`. -/
 @[simp, grind =] lemma stageMap_apply (T : ExtendedButcherTableau r s) (D : Fin r → E → E)
     (h : ℝ) (y₀ : E) (Y : Fin s → E) (l : Fin s) :
     T.stageMap D h y₀ Y l =
       y₀ + ∑ k : Fin r, h ^ (k.1 + 1) • ∑ ν : Fin s, T.matrix k l ν • D k (Y ν) := rfl
+
 /-- At zero step size `h = 0`, `stageMap` collapses identically to the constant tuple `y₀`. -/
 @[simp, grind =] lemma stageMap_zero_step (T : ExtendedButcherTableau r s) (D : Fin r → E → E)
     (y₀ : E) (Y : Fin s → E) : T.stageMap D 0 y₀ Y = fun _ ↦ y₀ := by ext l; simp [stageMap_apply]
@@ -220,15 +234,18 @@ lemma stageMap_def (T : ExtendedButcherTableau r s) (D : Fin r → E → E) (h :
 def stageOut (T : ExtendedButcherTableau r s) (D : Fin r → E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) : E :=
   y₀ + ∑ k : Fin r, h ^ (k.1 + 1) • ∑ l : Fin s, T.weights k l • D k (Y l)
+
 /-- Definitional unfolding of `stageOut`. -/
 lemma stageOut_def (T : ExtendedButcherTableau r s) (D : Fin r → E → E) (h : ℝ) :
     T.stageOut D h = fun y₀ Y ↦
       y₀ + ∑ k : Fin r, h ^ (k.1 + 1) • ∑ l : Fin s, T.weights k l • D k (Y l) := rfl
+
 /-- Evaluation formula for `stageOut`. -/
 @[simp, grind =] lemma stageOut_apply (T : ExtendedButcherTableau r s) (D : Fin r → E → E)
     (h : ℝ) (y₀ : E) (Y : Fin s → E) :
     T.stageOut D h y₀ Y =
       y₀ + ∑ k : Fin r, h ^ (k.1 + 1) • ∑ l : Fin s, T.weights k l • D k (Y l) := rfl
+
 /-- At zero step size `h = 0`, `stageOut` returns the initial state `y₀`. -/
 @[grind =] theorem stageOut_zero_step (T : ExtendedButcherTableau r s) (D : Fin r → E → E)
     (y₀ : E) (Y : Fin s → E) : T.stageOut D 0 y₀ Y = y₀ := by simp [stageOut_apply]
@@ -238,19 +255,23 @@ of `T.stageMap D h y₀`. -/
 def IsStageSolution (T : ExtendedButcherTableau r s) (D : Fin r → E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) : Prop :=
   T.stageMap D h y₀ Y = Y
+
 /-- Definitional unfolding of `IsStageSolution`. -/
 lemma isStageSolution_def (T : ExtendedButcherTableau r s) (D : Fin r → E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) : T.IsStageSolution D h y₀ Y = (T.stageMap D h y₀ Y = Y) := rfl
+
 /-- Fixed-point characterization of `IsStageSolution`. -/
 @[simp, grind =] lemma isStageSolution_iff {T : ExtendedButcherTableau r s} {D : Fin r → E → E}
     {h : ℝ} {y₀ : E} {Y : Fin s → E} : T.IsStageSolution D h y₀ Y ↔ T.stageMap D h y₀ Y = Y :=
   Iff.rfl
+
 /-- Componentwise characterization of `IsStageSolution`. -/
 theorem isStageSolution_iff_forall {T : ExtendedButcherTableau r s} {D : Fin r → E → E} {h : ℝ}
     {y₀ : E} {Y : Fin s → E} :
     T.IsStageSolution D h y₀ Y ↔ ∀ l : Fin s,
       y₀ + ∑ k : Fin r, h ^ (k.1 + 1) • ∑ ν : Fin s, T.matrix k l ν • D k (Y ν) = Y l :=
   funext_iff
+
 /-- At step size `h = 0`, `Y` solves the stage equations if and only if `Y = fun _ ↦ y₀`. -/
 theorem isStageSolution_zero_step {T : ExtendedButcherTableau r s} {D : Fin r → E → E} {y₀ : E}
     {Y : Fin s → E} : T.IsStageSolution D 0 y₀ Y ↔ Y = fun _ ↦ y₀ := by
@@ -321,9 +342,11 @@ variable {r s : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Exact autonomous multiderivative stage map using `exactJets Φ r`. -/
 noncomputable def exactStageMap (T : ExtendedButcherTableau r s) (Φ : E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) : Fin s → E := T.stageMap (exactJets Φ r) h y₀ Y
+
 /-- Definitional unfolding of `exactStageMap`. -/
 lemma exactStageMap_def (T : ExtendedButcherTableau r s) (Φ : E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) : T.exactStageMap Φ h y₀ Y = T.stageMap (exactJets Φ r) h y₀ Y := rfl
+
 /-- Componentwise evaluation of `exactStageMap`. -/
 @[simp, grind =] lemma exactStageMap_apply (T : ExtendedButcherTableau r s) (Φ : E → E) (h : ℝ)
     (y₀ : E) (Y : Fin s → E) (l : Fin s) :
@@ -333,9 +356,11 @@ lemma exactStageMap_def (T : ExtendedButcherTableau r s) (Φ : E → E) (h : ℝ
 /-- Exact autonomous multiderivative stage readout map using `exactJets Φ r`. -/
 noncomputable def exactStageOut (T : ExtendedButcherTableau r s) (Φ : E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) : E := T.stageOut (exactJets Φ r) h y₀ Y
+
 /-- Definitional unfolding of `exactStageOut`. -/
 lemma exactStageOut_def (T : ExtendedButcherTableau r s) (Φ : E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) : T.exactStageOut Φ h y₀ Y = T.stageOut (exactJets Φ r) h y₀ Y := rfl
+
 /-- Evaluation formula for `exactStageOut`. -/
 @[simp, grind =] lemma exactStageOut_apply (T : ExtendedButcherTableau r s) (Φ : E → E) (h : ℝ)
     (y₀ : E) (Y : Fin s → E) :
@@ -345,14 +370,17 @@ lemma exactStageOut_def (T : ExtendedButcherTableau r s) (Φ : E → E) (h : ℝ
 /-- Exact autonomous stage-solution predicate `T.IsStageSolution (exactJets Φ r) h y₀ Y`. -/
 def IsExactStageSolution (T : ExtendedButcherTableau r s) (Φ : E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) : Prop := T.IsStageSolution (exactJets Φ r) h y₀ Y
+
 /-- Definitional unfolding of `IsExactStageSolution`. -/
 lemma isExactStageSolution_def (T : ExtendedButcherTableau r s) (Φ : E → E) (h : ℝ) (y₀ : E)
     (Y : Fin s → E) : T.IsExactStageSolution Φ h y₀ Y = T.IsStageSolution (exactJets Φ r) h y₀ Y :=
   rfl
+
 /-- Fixed-point characterization of `IsExactStageSolution` in terms of `exactStageMap`. -/
 @[simp, grind =] lemma isExactStageSolution_iff {T : ExtendedButcherTableau r s} {Φ : E → E}
     {h : ℝ} {y₀ : E} {Y : Fin s → E} :
     T.IsExactStageSolution Φ h y₀ Y ↔ T.exactStageMap Φ h y₀ Y = Y := Iff.rfl
+
 /-- Equivalence between `IsExactStageSolution` and `IsStageSolution (exactJets Φ r)`. -/
 theorem isExactStageSolution_iff_isStageSolution {T : ExtendedButcherTableau r s} {Φ : E → E}
     {h : ℝ} {y₀ : E} {Y : Fin s → E} :
@@ -541,6 +569,7 @@ theorem norm_stageOut_sub_of_two_jets_le (T : ExtendedButcherTableau r s)
 noncomputable def localStepThreshold (T : ExtendedButcherTableau r s) (R M L : ℝ) : ℝ :=
   min 1 (min (R / (T.totalMatrixNorm * max M 0 + 1))
     ((1 / 2) / (T.totalMatrixNorm * max L 0 + 1)))
+
 /-- Definitional unfolding of `localStepThreshold`. -/
 lemma localStepThreshold_def (T : ExtendedButcherTableau r s) (R M L : ℝ) :
     T.localStepThreshold R M L = min 1 (min (R / (T.totalMatrixNorm * max M 0 + 1))
@@ -676,21 +705,25 @@ def HasQuadratureOrder (T : ExtendedButcherTableau r s) (q : ℕ) : Prop :=
     (∑ k : Fin r, if k.1 + 1 ≤ m then
       ∑ l : Fin s, T.weights k l * T.nodes l ^ (m - (k.1 + 1)) / ((m - (k.1 + 1)).factorial : ℝ)
     else 0) = 1 / (m.factorial : ℝ)
+
 /-- Definitional unfolding of `HasQuadratureOrder`. -/
 lemma hasQuadratureOrder_def (T : ExtendedButcherTableau r s) (q : ℕ) :
     T.HasQuadratureOrder q = ∀ m ∈ Finset.Icc 1 q,
       (∑ k : Fin r, if k.1 + 1 ≤ m then
         ∑ l : Fin s, T.weights k l * T.nodes l ^ (m - (k.1 + 1)) / ((m - (k.1 + 1)).factorial : ℝ)
       else 0) = 1 / (m.factorial : ℝ) := rfl
+
 /-- Characterization of `HasQuadratureOrder`. -/
 @[simp, grind =] lemma hasQuadratureOrder_iff {T : ExtendedButcherTableau r s} {q : ℕ} :
     T.HasQuadratureOrder q ↔ ∀ m ∈ Finset.Icc 1 q,
       (∑ k : Fin r, if k.1 + 1 ≤ m then
         ∑ l : Fin s, T.weights k l * T.nodes l ^ (m - (k.1 + 1)) / ((m - (k.1 + 1)).factorial : ℝ)
       else 0) = 1 / (m.factorial : ℝ) := Iff.rfl
+
 /-- Every extended Butcher tableau vacuously has quadrature order `0`. -/
 theorem hasQuadratureOrder_zero (T : ExtendedButcherTableau r s) : T.HasQuadratureOrder 0 := by
   simp [hasQuadratureOrder_iff]
+
 /-- Downward monotonicity of `HasQuadratureOrder`. -/
 theorem HasQuadratureOrder.mono {T : ExtendedButcherTableau r s} {q₁ q₂ : ℕ}
     (hq : T.HasQuadratureOrder q₂) (hle : q₁ ≤ q₂) : T.HasQuadratureOrder q₁ :=
@@ -703,21 +736,25 @@ def HasStageOrder (T : ExtendedButcherTableau r s) (q : ℕ) : Prop :=
     (∑ k : Fin r, if k.1 + 1 ≤ m then
       ∑ ν : Fin s, T.matrix k l ν * T.nodes ν ^ (m - (k.1 + 1)) / ((m - (k.1 + 1)).factorial : ℝ)
     else 0) = T.nodes l ^ m / (m.factorial : ℝ)
+
 /-- Definitional unfolding of `HasStageOrder`. -/
 lemma hasStageOrder_def (T : ExtendedButcherTableau r s) (q : ℕ) :
     T.HasStageOrder q = ∀ l : Fin s, ∀ m ∈ Finset.Icc 1 q,
       (∑ k : Fin r, if k.1 + 1 ≤ m then
         ∑ ν : Fin s, T.matrix k l ν * T.nodes ν ^ (m - (k.1 + 1)) / ((m - (k.1 + 1)).factorial : ℝ)
       else 0) = T.nodes l ^ m / (m.factorial : ℝ) := rfl
+
 /-- Characterization of `HasStageOrder`. -/
 @[simp, grind =] lemma hasStageOrder_iff {T : ExtendedButcherTableau r s} {q : ℕ} :
     T.HasStageOrder q ↔ ∀ l : Fin s, ∀ m ∈ Finset.Icc 1 q,
       (∑ k : Fin r, if k.1 + 1 ≤ m then
         ∑ ν : Fin s, T.matrix k l ν * T.nodes ν ^ (m - (k.1 + 1)) / ((m - (k.1 + 1)).factorial : ℝ)
       else 0) = T.nodes l ^ m / (m.factorial : ℝ) := Iff.rfl
+
 /-- Every extended Butcher tableau vacuously has stage order `0`. -/
 theorem hasStageOrder_zero (T : ExtendedButcherTableau r s) : T.HasStageOrder 0 := by
   simp [hasStageOrder_iff]
+
 /-- Downward monotonicity of `HasStageOrder`. -/
 theorem HasStageOrder.mono {T : ExtendedButcherTableau r s} {q₁ q₂ : ℕ}
     (hq : T.HasStageOrder q₂) (hle : q₁ ≤ q₂) : T.HasStageOrder q₁ :=
@@ -746,6 +783,7 @@ def HasConsistencyOrderOn (T : ExtendedButcherTableau r s) (q : ℕ) : Prop :=
         (∀ᶠ h in 𝓝 0, (∀ l : Fin s, Y h l ∈ Metric.closedBall (y t₀) R) ∧
           T.IsExactStageSolution Φ h (y t₀) (Y h)) ∧
         (fun h ↦ T.exactStageOut Φ h (y t₀) (Y h) - y (t₀ + h)) =O[𝓝 0] fun h ↦ h ^ (q + 1)
+
 /-- Definitional unfolding of `HasConsistencyOrderOn`. -/
 lemma hasConsistencyOrderOn_def (T : ExtendedButcherTableau r s) (q : ℕ) :
     T.HasConsistencyOrderOn E q = (∀ (Φ : E → E), ContDiff ℝ (q + r : ℕ) Φ →
@@ -755,6 +793,7 @@ lemma hasConsistencyOrderOn_def (T : ExtendedButcherTableau r s) (q : ℕ) :
             T.IsExactStageSolution Φ h (y t₀) (Y h)) ∧
           (fun h ↦ T.exactStageOut Φ h (y t₀) (Y h) - y (t₀ + h)) =O[𝓝 0] fun h ↦ h ^ (q + 1)) :=
   rfl
+
 /-- Characterization of `HasConsistencyOrderOn`. -/
 @[simp, grind =] lemma hasConsistencyOrderOn_iff {T : ExtendedButcherTableau r s} {q : ℕ} :
     T.HasConsistencyOrderOn E q ↔ ∀ (Φ : E → E), ContDiff ℝ (q + r : ℕ) Φ →
@@ -1156,16 +1195,20 @@ noncomputable def explicitTaylorTableau (r : ℕ) : ExtendedButcherTableau r 1 w
   matrix _ := Matrix.of fun _ _ ↦ 0
   weights k _ := 1 / ((k.1 + 1).factorial : ℝ)
   nodes _ := 0
+
 /-- Definitional unfolding of `explicitTaylorTableau`. -/
 lemma explicitTaylorTableau_def (r : ℕ) :
     explicitTaylorTableau r =
       ⟨fun _ ↦ Matrix.of fun _ _ ↦ 0, fun k _ ↦ 1 / ((k.1 + 1).factorial : ℝ), fun _ ↦ 0⟩ := rfl
+
 /-- Coupling matrix entries of `explicitTaylorTableau r` vanish identically. -/
 @[simp, grind =] lemma explicitTaylorTableau_matrix_apply (r : ℕ) (k : Fin r) (l ν : Fin 1) :
     (explicitTaylorTableau r).matrix k l ν = 0 := rfl
+
 /-- Quadrature weights of `explicitTaylorTableau r` equal `1 / (k + 1)!`. -/
 @[simp, grind =] lemma explicitTaylorTableau_weights_apply (r : ℕ) (k : Fin r) (l : Fin 1) :
     (explicitTaylorTableau r).weights k l = 1 / ((k.1 + 1).factorial : ℝ) := rfl
+
 /-- Stage node of `explicitTaylorTableau r` equals `0`. -/
 @[simp, grind =] lemma explicitTaylorTableau_nodes_apply (r : ℕ) (l : Fin 1) :
     (explicitTaylorTableau r).nodes l = 0 := rfl
@@ -1259,19 +1302,23 @@ noncomputable def implicitTaylorTableau (r : ℕ) : ExtendedButcherTableau r 1 w
   matrix k := Matrix.of fun _ _ ↦ (-1 : ℝ) ^ (k.1 + 2) / ((k.1 + 1).factorial : ℝ)
   weights k _ := (-1 : ℝ) ^ (k.1 + 2) / ((k.1 + 1).factorial : ℝ)
   nodes _ := 1
+
 /-- Definitional unfolding of `implicitTaylorTableau`. -/
 lemma implicitTaylorTableau_def (r : ℕ) :
     implicitTaylorTableau r =
       ⟨fun k ↦ Matrix.of fun _ _ ↦ (-1 : ℝ) ^ (k.1 + 2) / ((k.1 + 1).factorial : ℝ),
         fun k _ ↦ (-1 : ℝ) ^ (k.1 + 2) / ((k.1 + 1).factorial : ℝ), fun _ ↦ 1⟩ := rfl
+
 /-- Coupling matrix entry formula for `implicitTaylorTableau r`. -/
 @[simp, grind =] lemma implicitTaylorTableau_matrix_apply (r : ℕ) (k : Fin r) (l ν : Fin 1) :
     (implicitTaylorTableau r).matrix k l ν =
       (-1 : ℝ) ^ (k.1 + 2) / ((k.1 + 1).factorial : ℝ) := rfl
+
 /-- Quadrature weight formula for `implicitTaylorTableau r`. -/
 @[simp, grind =] lemma implicitTaylorTableau_weights_apply (r : ℕ) (k : Fin r) (l : Fin 1) :
     (implicitTaylorTableau r).weights k l =
       (-1 : ℝ) ^ (k.1 + 2) / ((k.1 + 1).factorial : ℝ) := rfl
+
 /-- Stage node of `implicitTaylorTableau r` equals `1`. -/
 @[simp, grind =] lemma implicitTaylorTableau_nodes_apply (r : ℕ) (l : Fin 1) :
     (implicitTaylorTableau r).nodes l = 1 := rfl

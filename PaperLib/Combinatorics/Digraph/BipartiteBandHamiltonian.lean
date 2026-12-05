@@ -540,6 +540,7 @@ private def bandFiveETable : Fin 6 → Fin 5 → ℤ
   | ⟨5, _⟩, ⟨3, _⟩ => -2 | ⟨5, _⟩, ⟨4, _⟩ =>  1
 
 private def bandFiveDShift (f : Fin 5) (u : ℕ) : ℤ := bandFiveDTable (bandFiveRow u) f
+
 private def bandFiveEShift (f : Fin 5) (v : ℕ) : ℤ := bandFiveETable (bandFiveRow v) f
 
 private lemma bandFiveDTable_mem : ∀ r f, bandFiveDTable r f ∈ ({-2, -1, 0, 1, 2} : Finset ℤ) := by

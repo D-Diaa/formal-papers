@@ -89,29 +89,36 @@ coefficient vector `τ : Fin r → R` by `f : R`. -/
 @[expose] def koszulFactorObstruction {r : ℕ} (f : R) (τ : Fin r → R) :
     Fin r → R ⧸ Ideal.span {f} :=
   fun a ↦ Ideal.Quotient.mk (Ideal.span {f}) (τ a)
+
 /-- Definitional unfolding of `koszulFactorObstruction`. -/
 theorem koszulFactorObstruction_def {r : ℕ} (f : R) (τ : Fin r → R) :
     koszulFactorObstruction f τ = fun a ↦ Ideal.Quotient.mk (Ideal.span {f}) (τ a) := rfl
+
 @[simp, grind =] theorem koszulFactorObstruction_apply {r : ℕ} (f : R) (τ : Fin r → R) (a : Fin r) :
     koszulFactorObstruction f τ a = Ideal.Quotient.mk (Ideal.span {f}) (τ a) := rfl
+
 /-- Vanishing of `τ mod (f)` is equivalent to componentwise membership in `Ideal.span {f}`. -/
 theorem koszulFactorObstruction_eq_zero_iff {r : ℕ} (f : R) (τ : Fin r → R) :
     koszulFactorObstruction f τ = 0 ↔ ∀ a, τ a ∈ Ideal.span {f} := by
   simp [funext_iff, Ideal.Quotient.eq_zero_iff_mem]
+
 /-- `τ : Fin r → R` admits a strict factorization `τ a = f * b a` iff `∀ a, τ a ∈ Ideal.span {f}`.
 -/
 theorem exists_strictFactorization_iff {r : ℕ} (f : R) (τ : Fin r → R) :
     (∃ b : Fin r → R, ∀ a, τ a = f * b a) ↔ ∀ a, τ a ∈ Ideal.span {f} := by
   refine ⟨fun ⟨b, hb⟩ a ↦ Ideal.mem_span_singleton.mpr (hb a ▸ dvd_mul_right f (b a)), fun h ↦ ?_⟩
   choose b hb using fun a ↦ Ideal.mem_span_singleton.mp (h a); exact ⟨b, hb⟩
+
 /-- Strict factorization `τ a = f * b a` is equivalent to `koszulFactorObstruction f τ = 0`. -/
 theorem exists_strictFactorization_iff_obstruction_eq_zero {r : ℕ} (f : R) (τ : Fin r → R) :
     (∃ b : Fin r → R, ∀ a, τ a = f * b a) ↔ koszulFactorObstruction f τ = 0 :=
   (exists_strictFactorization_iff f τ).trans (koszulFactorObstruction_eq_zero_iff f τ).symm
+
 /-- When multiplication by `f` is injective on `R`, the strict factor `b` is unique. -/
 theorem strictFactorization_unique {r : ℕ} {f : R} (hf : Function.Injective (f * ·))
     {τ b₁ b₂ : Fin r → R} (h₁ : ∀ a, τ a = f * b₁ a) (h₂ : ∀ a, τ a = f * b₂ a) : b₁ = b₂ :=
   funext fun a ↦ hf ((h₁ a).symm.trans (h₂ a))
+
 /-- When multiplication by `f` is injective on `R`, any strict factor `b` of a Koszul cocycle `τ`
 (`∑ a, τ a * s a = 0`) is automatically closed (`∑ a, b a * s a = 0`). -/
 theorem strictFactorization_closed {r : ℕ} {f : R} (hf : Function.Injective (f * ·))
@@ -119,12 +126,14 @@ theorem strictFactorization_closed {r : ℕ} {f : R} (hf : Function.Injective (f
     ∑ a, b a * s a = 0 := by
   apply hf; change f * ∑ a, b a * s a = f * 0; rw [mul_zero, Finset.mul_sum]
   exact (Finset.sum_congr rfl fun a _ ↦ by rw [hb a, mul_assoc]).trans hτs
+
 /-- Reduction modulo `f` intertwines left matrix multiplication with `M.map (Quotient.mk _)`. -/
 theorem koszulFactorObstruction_mulVec {r : ℕ} (f : R) (M : Matrix (Fin r) (Fin r) R)
     (τ : Fin r → R) :
     koszulFactorObstruction f (M *ᵥ τ) =
       (M.map (Ideal.Quotient.mk (Ideal.span {f}))) *ᵥ koszulFactorObstruction f τ := by
   ext i; simp [koszulFactorObstruction_apply, Matrix.mulVec, dotProduct, map_sum, map_mul]
+
 /-- Vanishing of the residue obstruction `τ mod (f)` is invariant under `GL (Fin r) R`. -/
 theorem koszulFactorObstruction_mulVec_eq_zero_iff {r : ℕ} (f : R) (M : GL (Fin r) R)
     (τ : Fin r → R) :
@@ -133,6 +142,7 @@ theorem koszulFactorObstruction_mulVec_eq_zero_iff {r : ℕ} (f : R) (M : GL (Fi
   have hinv : (M⁻¹.1 : Matrix (Fin r) (Fin r) R) *ᵥ (M.1 *ᵥ τ) = τ := by
     rw [Matrix.mulVec_mulVec, Units.inv_mul, Matrix.one_mulVec]
   rw [← hinv, koszulFactorObstruction_mulVec, h, Matrix.mulVec_zero]
+
 /-- On `ExteriorAlgebra R (Fin r → R)`, strict factorization `ι R τ = f • g` is equivalent to
 componentwise divisibility `∀ a, τ a ∈ Ideal.span {f}`. -/
 theorem exists_exterior_strictFactorization_iff {r : ℕ} (f : R) (τ : Fin r → R) :
@@ -162,6 +172,7 @@ theorem injective_smul_of_free_grading [∀ p : ℤ, Module.Free R (𝒜 p)] {f 
   rw [map_smul, map_smul, DirectSum.smul_apply, DirectSum.smul_apply] at hp
   simpa only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul] using
     congrArg (fun y ↦ b.repr y i) hp
+
 /-- Exactness of `0 → A →[f • ·] A →[1 ⊗ₜ ·] (R ⧸ Ideal.span {f}) ⊗[R] A → 0`. -/
 theorem exact_smul_quotBaseChange (f : R) (hf : Function.Injective (fun a : A ↦ f • a)) :
     Function.Injective (f • LinearMap.id : A →ₗ[R] A) ∧
@@ -189,6 +200,7 @@ theorem exact_smul_quotBaseChange (f : R) (hf : Function.Injective (fun a : A �
     rw [← TensorProduct.smul_tmul, Algebra.smul_def, mul_one,
       show algebraMap R (R ⧸ Ideal.span {f}) f = 0 from
         Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl), TensorProduct.zero_tmul]
+
 /-- **Homotopy factorization criterion** on a DG `R`-algebra `(𝒜, d)`: when multiplication by `f`
 is injective on `A`, a degree-`p` cycle `ν ∈ 𝒜 p` admits a homotopy factorization
 `ν = f • g + d h` (`g ∈ 𝒜 p`, `d g = 0`, `h ∈ 𝒜 (p - 1)`) iff `[1 ⊗ₜ ν] = 0` in
@@ -238,6 +250,7 @@ theorem exists_homotopyFactorization_iff (hA : IsDGAlgebra 𝒜 d) (f : R)
       have hd0 := congrArg d hdecomp
       rw [hdν, map_add, hA.sq_zero h, add_zero] at hd0; exact hd0.symm
     exact ⟨g, (DirectSum.decompose 𝒜 g₀ p).2, h, (DirectSum.decompose 𝒜 h₀ (p - 1)).2, hdg, hdecomp⟩
+
 /-- Specialization of `exists_homotopyFactorization_iff` to the Koszul DG algebra in degree `-1`. -/
 theorem exists_koszulHomotopyFactorization_iff {r : ℕ} (s : Fin r → R) {f : R}
     (hf : Function.Injective (f * ·)) {τ : Fin r → R} (hτs : ∑ a, τ a * s a = 0) :
@@ -282,6 +295,7 @@ theorem mvPolynomial_euler_identity {σ R : Type*} [Fintype σ] [CommSemiring R]
         Finsupp.notMem_support_iff.mp hi).symm
     rw [hsum, hdeg]
   rw [Finset.sum_congr rfl hterm, ← Finset.smul_sum, ← P.as_sum]
+
 private theorem coeff_X_mul_pderiv_mvPowerSeries {σ R : Type*} [CommSemiring R] (i : σ)
     (f : MvPowerSeries σ R) (d : σ →₀ ℕ) :
     MvPowerSeries.coeff d (MvPowerSeries.X i * MvPowerSeries.pderiv i f) =
@@ -300,6 +314,7 @@ private theorem coeff_X_mul_pderiv_mvPowerSeries {σ R : Type*} [CommSemiring R]
       · subst hji; rw [Finsupp.single_eq_same]; omega
       · rw [Finsupp.single_eq_of_ne hji]; exact Nat.zero_le _
     rw [hzero, Nat.cast_zero, mul_zero]
+
 /-- **Euler's identity for homogeneous power series**: for homogeneous `f : MvPowerSeries σ R` of
 degree `m` over a finite index type `σ`, `∑ i, X i * pderiv i f = (m : R) • f`. -/
 theorem mvPowerSeries_euler_identity {σ R : Type*} [Fintype σ] [CommSemiring R] {m : ℕ}
@@ -315,6 +330,7 @@ theorem mvPowerSeries_euler_identity {σ R : Type*} [Fintype σ] [CommSemiring R
   by_cases hdeg : d.degree = m
   · rw [hdeg, mul_comm]
   · rw [hf.coeff_eq_zero hdeg, zero_mul, mul_zero]
+
 /-- **Order obstruction** to strict factorization in `MvPowerSeries σ R`: if some coordinate `τ a`
 has strictly smaller order than `f`, then `τ` admits no strict factorization `τ a = f * b a`. -/
 theorem not_exists_strictFactorization_of_order_lt {σ R : Type*} [CommSemiring R] {r : ℕ}
@@ -322,6 +338,7 @@ theorem not_exists_strictFactorization_of_order_lt {σ R : Type*} [CommSemiring 
     ¬ ∃ b : Fin r → MvPowerSeries σ R, ∀ a, τ a = f * b a := by
   rintro ⟨b, hb⟩; obtain ⟨a, ha⟩ := h
   exact not_lt_of_ge (hb a ▸ le_trans le_self_add MvPowerSeries.le_order_mul) ha
+
 /-- Every partial derivative drops the order of a multivariate power series by at most `1`. -/
 theorem pred_le_order_pderiv {σ R : Type*} [CommSemiring R] {f : MvPowerSeries σ R} {m : ℕ}
     (hm : (m : ℕ∞) ≤ f.order) (i : σ) :
@@ -331,6 +348,7 @@ theorem pred_le_order_pderiv {σ R : Type*} [CommSemiring R] {f : MvPowerSeries 
     rw [map_add, Finsupp.degree_single]
     exact lt_of_lt_of_le (by exact_mod_cast (show d.degree + 1 < m by omega)) hm
   rw [MvPowerSeries.coeff_of_lt_order hlt, zero_mul]
+
 /-- In characteristic zero (over a domain), any nonzero `f : MvPowerSeries σ k` of order `≥ 1`
 (in particular order `≥ 2`) admits `i : σ` with `(pderiv i f).order = f.order.toNat - 1 < f.order`.
 -/
@@ -367,6 +385,7 @@ theorem exists_pderiv_order_eq_pred {σ k : Type*} [Finite σ] [CommRing k] [IsD
     (hd_deg ▸ MvPowerSeries.order_le (by rwa [MvPowerSeries.coeff_pderiv]))
     (pred_le_order_pderiv hm_eq.le i)
   exact ⟨i, hord, by rw [hord, ← hm_eq]; exact_mod_cast (show m - 1 < m by omega)⟩
+
 /-- **Gradient non-divisibility**: over a characteristic-zero domain `k`, the gradient of a nonzero
 power series `f` of order `≥ 1` (in particular `≥ 2`) admits no strict factorization `f * b i`. -/
 theorem not_exists_gradient_strictFactorization {σ k : Type*} [Finite σ] [CommRing k] [IsDomain k]
@@ -374,6 +393,7 @@ theorem not_exists_gradient_strictFactorization {σ k : Type*} [Finite σ] [Comm
     ¬ ∃ b : σ → MvPowerSeries σ k, ∀ i, MvPowerSeries.pderiv i f = f * b i := by
   rintro ⟨b, hb⟩; obtain ⟨i, -, hlt⟩ := exists_pderiv_order_eq_pred hf0 hf1
   exact not_lt_of_ge (hb i ▸ le_trans le_self_add MvPowerSeries.le_order_mul) hlt
+
 /-- **Fiber-product strict factorization obstruction**: if `φ : R →+* MvPowerSeries σ k` maps `f` to
 a nonzero `f₀` of order `≥ 1` and `K j` to `pderiv j f₀`, then `K` has no strict factorization. -/
 theorem not_exists_fiberProduct_strictFactorization {R σ k : Type*} [Finite σ] [CommRing R]
@@ -384,6 +404,7 @@ theorem not_exists_fiberProduct_strictFactorization {R σ k : Type*} [Finite σ]
   rintro ⟨b, hb⟩
   exact not_exists_gradient_strictFactorization hf0 hf1
     ⟨fun j ↦ φ (b j), fun j ↦ by rw [← hφK j, hb j, map_mul, hφf]⟩
+
 private theorem ιInv_koszulSeqDifferential_mem_span {R : Type*} [CommRing R] {n : ℕ}
     (s : Fin n → R) {h : ExtAlg R (Fin n → R)} (hh : h ∈ koszulGrading R (Fin n → R) (-2))
     (j : Fin n) :
@@ -416,6 +437,7 @@ private theorem ιInv_koszulSeqDifferential_mem_span {R : Type*} [CommRing R] {n
   | add _ _ _ _ ihx ihy => rw [map_add, map_add, Pi.add_apply]; exact Ideal.add_mem _ ihx ihy
   | smul c _ _ ih =>
     rw [map_smul, map_smul, Pi.smul_apply, smul_eq_mul]; exact Ideal.mul_mem_left _ c ih
+
 /-- **Fiber-product homotopy factorization obstruction**: if `φ : R →+* MvPowerSeries (Fin n) k`
 restricts `f` to `f₀ ≠ 0` of order `≥ 1`, maps `K j` to `pderiv j f₀`, and kills every `s j`, then
 `ι R K` admits no homotopy factorization `ι R K = f • g + koszulSeqDifferential s h`. -/
@@ -446,6 +468,7 @@ private theorem mvPolynomial_X_mul_left_cancel {σ R : Type*} [CommSemiring R] (
   have hd := congrArg (fun g : MvPolynomial σ R ↦ g.coeff (Finsupp.single i 1 + d)) h
   simpa only [MvPolynomial.X, MvPolynomial.coeff_monomial_mul', one_mul, le_self_add, ↓reduceIte,
     add_tsub_cancel_left] using hd
+
 private theorem mvPolynomial_X_dvd_of_coeff_zero {σ R : Type*} [CommSemiring R] (i : σ)
     {p : MvPolynomial σ R} (hp : ∀ d : σ →₀ ℕ, d i = 0 → p.coeff d = 0) :
     ∃ q : MvPolynomial σ R, p = MvPolynomial.X i * q := by
@@ -460,6 +483,7 @@ private theorem mvPolynomial_X_dvd_of_coeff_zero {σ R : Type*} [CommSemiring R]
     · subst hji; rw [Finsupp.single_eq_same]; omega
     · rw [Finsupp.single_eq_of_ne hji]; exact Nat.zero_le _
   rw [add_tsub_cancel_of_le hle]
+
 /-- **Nodal symbolic square inclusion**: in `MvPolynomial (Fin (2 + r)) k`, if
 `I = Ideal.span {X 0 * X 1}` and `f ∈ I` satisfies `∀ i, pderiv i f ∈ I`, then `f ∈ I ^ 2`. -/
 theorem mem_nodalIdeal_sq_of_forall_pderiv_mem {k : Type*} [CommRing k] {r : ℕ}
@@ -516,6 +540,7 @@ theorem mem_nodalIdeal_sq_of_forall_pderiv_mem {k : Type*} [CommRing k] {r : ℕ
   obtain ⟨u, rfl⟩ := hq0_dvd
   rw [hh0, pow_two, show x₀ * x₁ * (x₀ * (x₁ * u)) = (x₀ * x₁) * ((x₀ * x₁) * u) by ring]
   exact Ideal.mul_mem_mul (Ideal.subset_span rfl) (Ideal.mul_mem_right u _ (Ideal.subset_span rfl))
+
 private theorem mvPowerSeries_order_ge_of_mem_span {σ R : Type*} [CommRing R] (n : ℕ)
     {S : Set (MvPolynomial σ R)}
     (hS : ∀ g ∈ S, (n : ℕ∞) ≤ (g : MvPowerSeries σ R).order)
@@ -527,6 +552,7 @@ private theorem mvPowerSeries_order_ge_of_mem_span {σ R : Type*} [CommRing R] (
     (fun _ _ _ hx ↦ by
       rw [smul_eq_mul, MvPolynomial.coe_mul]
       exact le_trans (le_trans le_add_self (add_le_add_right hx _)) MvPowerSeries.le_order_mul) hp
+
 private theorem order_ge_mul_X {σ R : Type*} [CommRing R] (u v : σ) :
     (2 : ℕ∞) ≤ (MvPowerSeries.X u * MvPowerSeries.X v : MvPowerSeries σ R).order := by
   have hx : ∀ w : σ, (1 : ℕ∞) ≤ (MvPowerSeries.X w : MvPowerSeries σ R).order := fun w ↦
@@ -534,6 +560,7 @@ private theorem order_ge_mul_X {σ R : Type*} [CommRing R] (u v : σ) :
   calc (2 : ℕ∞) = 1 + 1 := by decide
     _ ≤ _ + _ := add_le_add (hx u) (hx v)
     _ ≤ _ := MvPowerSeries.le_order_mul
+
 /-- **Nodal non-criticality**: over any nontrivial commutative ring `k`, if `I = Ideal.span
 {X 0 * X 1}` in `MvPolynomial (Fin (2 + r)) k` and `f ∈ I`, then the gradient ideal of `f` cannot
 equal `I`. -/
@@ -573,21 +600,27 @@ theorem span_range_pderiv_ne_nodalIdeal {k : Type*} [CommRing k] [Nontrivial k] 
     simp [x₀, x₁, d, MvPolynomial.X, MvPolynomial.monomial_mul_monomial,
       MvPolynomial.coeff_monomial]
   exact one_ne_zero (hcoeff ▸ hzero)
+
 /-- The `(i, j)`-th `2 × 2` minor of a `3 × 3` matrix `M`, obtained by deleting row `i` and
 column `j`. -/
 @[expose] def detMinor2 {A : Type*} [CommRing A] (M : Matrix (Fin 3) (Fin 3) A) (i j : Fin 3) : A :=
   (M.submatrix i.succAbove j.succAbove).det
+
 /-- Definitional unfolding of `detMinor2`. -/
 theorem detMinor2_def {A : Type*} [CommRing A] (M : Matrix (Fin 3) (Fin 3) A) (i j : Fin 3) :
     detMinor2 M i j = (M.submatrix i.succAbove j.succAbove).det := rfl
+
 /-- The ideal `I_2(M)` generated by all nine `2 × 2` minors of a `3 × 3` matrix `M`. -/
 @[expose] def detMinor2Ideal {A : Type*} [CommRing A] (M : Matrix (Fin 3) (Fin 3) A) : Ideal A :=
   Ideal.span (Set.range fun p : Fin 3 × Fin 3 ↦ detMinor2 M p.1 p.2)
+
 /-- Definitional unfolding of `detMinor2Ideal`. -/
 theorem detMinor2Ideal_def {A : Type*} [CommRing A] (M : Matrix (Fin 3) (Fin 3) A) :
     detMinor2Ideal M = Ideal.span (Set.range fun p : Fin 3 × Fin 3 ↦ detMinor2 M p.1 p.2) := rfl
+
 theorem detMinor2_mem_detMinor2Ideal {A : Type*} [CommRing A] (M : Matrix (Fin 3) (Fin 3) A)
     (i j : Fin 3) : detMinor2 M i j ∈ detMinor2Ideal M := Ideal.subset_span ⟨(i, j), rfl⟩
+
 private theorem pair_minor_mem_detMinor2Ideal_of_lt {A : Type*} [CommRing A]
     (M : Matrix (Fin 3) (Fin 3) A) {i a j b : Fin 3} (hia : i < a) (hjb : j < b) :
     M i j * M a b - M i b * M a j ∈ detMinor2Ideal M := by
@@ -608,6 +641,7 @@ private theorem pair_minor_mem_detMinor2Ideal_of_lt {A : Type*} [CommRing A]
   · exact hsub 0 2
   · exact hsub 0 1
   · exact hsub 0 0
+
 private theorem pair_minor_mem_detMinor2Ideal {A : Type*} [CommRing A]
     (M : Matrix (Fin 3) (Fin 3) A) (i a j b : Fin 3) :
     M i j * M a b - M i b * M a j ∈ detMinor2Ideal M := by
@@ -624,6 +658,7 @@ private theorem pair_minor_mem_detMinor2Ideal {A : Type*} [CommRing A]
     · rw [sub_self]; exact zero_mem _
     · have h := pair_minor_mem_detMinor2Ideal_of_lt M hai hbj
       rwa [show M a b * M i j - M a j * M i b = M i j * M a b - M i b * M a j by ring] at h
+
 /-- For every `3 × 3` matrix `M` over a commutative ring `A`, `M.det ∈ detMinor2Ideal M`. -/
 theorem det_mem_detMinor2Ideal {A : Type*} [CommRing A] (M : Matrix (Fin 3) (Fin 3) A) :
     M.det ∈ detMinor2Ideal M := by
@@ -635,6 +670,7 @@ theorem det_mem_detMinor2Ideal {A : Type*} [CommRing A] (M : Matrix (Fin 3) (Fin
     (Ideal.mul_mem_left _ _ (detMinor2_mem_detMinor2Ideal M 0 0))
     (Ideal.mul_mem_left _ _ (detMinor2_mem_detMinor2Ideal M 0 1)))
     (Ideal.mul_mem_left _ _ (detMinor2_mem_detMinor2Ideal M 0 2))
+
 /-- **3 × 3 determinantal symbolic square identity**: for every `3 × 3` matrix `M` over a
 commutative ring `A` and every entry `(i, j)`, `M i j * M.det ∈ (detMinor2Ideal M) ^ 2`. -/
 theorem entry_mul_det_mem_detMinor2Ideal_sq {A : Type*} [CommRing A]
@@ -657,18 +693,23 @@ theorem entry_mul_det_mem_detMinor2Ideal_sq {A : Type*} [CommRing A]
   have hmul := Ideal.mul_mem_left ((detMinor2Ideal M) ^ 2) ((-1 : A) ^ (i.val + j.val)) hmem
   rw [← mul_assoc, ← pow_add, show (i.val + j.val) + (i.val + j.val) = 2 * (i.val + j.val) by omega,
     pow_mul, neg_one_sq, one_pow, one_mul] at hmul; exact hmul
+
 /-- The generic `3 × 3` matrix over `MvPolynomial (Fin 3 × Fin 3) R`. -/
 @[expose] noncomputable def genericMatrix3 (R : Type*) [CommRing R] :
     Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3 × Fin 3) R) :=
   Matrix.of fun i j ↦ MvPolynomial.X (i, j)
+
 /-- Definitional unfolding of `genericMatrix3`. -/
 theorem genericMatrix3_def (R : Type*) [CommRing R] :
     genericMatrix3 R = Matrix.of fun i j ↦ MvPolynomial.X (i, j) := rfl
+
 @[simp, grind =] theorem genericMatrix3_apply (R : Type*) [CommRing R] (i j : Fin 3) :
     genericMatrix3 R i j = MvPolynomial.X (i, j) := rfl
+
 private theorem coe_sub_mvPowerSeries {σ R : Type*} [CommRing R] (p q : MvPolynomial σ R) :
     ((p - q : MvPolynomial σ R) : MvPowerSeries σ R) = (p : MvPowerSeries σ R) - q :=
   map_sub MvPolynomial.coeToMvPowerSeries.ringHom p q
+
 private theorem order_ge_two_of_mem_detMinor2Ideal {R : Type*} [CommRing R]
     {x : MvPolynomial (Fin 3 × Fin 3) R} (hx : x ∈ detMinor2Ideal (genericMatrix3 R)) :
     (2 : ℕ∞) ≤ (x : MvPowerSeries (Fin 3 × Fin 3) R).order := by
@@ -681,6 +722,7 @@ private theorem order_ge_two_of_mem_detMinor2Ideal {R : Type*} [CommRing R]
     MvPolynomial.coe_X, sub_eq_add_neg]
   exact le_trans (le_min (order_ge_mul_X _ _)
     (by rw [MvPowerSeries.order_neg]; exact order_ge_mul_X _ _)) MvPowerSeries.min_order_le_add
+
 private theorem order_ge_four_of_mem_detMinor2Ideal_sq {R : Type*} [CommRing R]
     {g : MvPolynomial (Fin 3 × Fin 3) R} (hg : g ∈ (detMinor2Ideal (genericMatrix3 R)) ^ 2) :
     (4 : ℕ∞) ≤ (g : MvPowerSeries (Fin 3 × Fin 3) R).order := by
@@ -693,6 +735,7 @@ private theorem order_ge_four_of_mem_detMinor2Ideal_sq {R : Type*} [CommRing R]
       _ ≤ _ := MvPowerSeries.le_order_mul)
     (fun _ _ hx hy ↦ by
       rw [MvPolynomial.coe_add]; exact le_trans (le_min hx hy) MvPowerSeries.min_order_le_add)
+
 private theorem coeff_diag_genericMatrix3_det (R : Type*) [CommRing R] :
     (genericMatrix3 R).det.coeff
       (Finsupp.single (0, 0) 1 + Finsupp.single (1, 1) 1 + Finsupp.single (2, 2) 1) = 1 := by
@@ -733,6 +776,7 @@ private theorem coeff_diag_genericMatrix3_det (R : Type*) [CommRing R] :
     ite_eq_right (hne (0, 1) (1, 2) (2, 0) (Or.inl (by decide))),
     ite_eq_right (hne (0, 2) (1, 0) (2, 1) (Or.inl (by decide))),
     ite_eq_right (hne (0, 2) (1, 1) (2, 0) (Or.inl (by decide)))]; ring
+
 /-- Over any nontrivial commutative ring `R`, `(genericMatrix3 R).det ∉ (I_2(X))^2`
 (degree `3 < 4`). -/
 theorem genericMatrix3_det_notMem_detMinor2Ideal_sq (R : Type*) [CommRing R] [Nontrivial R] :
@@ -745,6 +789,7 @@ theorem genericMatrix3_det_notMem_detMinor2Ideal_sq (R : Type*) [CommRing R] [No
     (lt_of_lt_of_le hdeg (order_ge_four_of_mem_detMinor2Ideal_sq hmem))
   rw [MvPolynomial.coeff_coe, coeff_diag_genericMatrix3_det] at hzero
   exact one_ne_zero hzero
+
 /-- If `a` has zero constant term (`MvPolynomial.constantCoeff a = 0`) and `g ∈ (I_2(X))^2`, then
 the gradient ideal of `a * (genericMatrix3 R).det + g` cannot equal `I_2(X)`. -/
 theorem span_range_pderiv_ne_detMinor2Ideal_of_constantCoeff_eq_zero {R : Type*} [CommRing R]
@@ -807,6 +852,7 @@ theorem span_range_pderiv_ne_detMinor2Ideal_of_constantCoeff_eq_zero {R : Type*}
       MvPolynomial.coeff_monomial, ite_eq_right hne, sub_zero]
     exact ite_eq_left rfl
   exact one_ne_zero (hcoeff ▸ hzero)
+
 /-- Partial derivatives of `(genericMatrix3 R).det` are the signed `2 × 2` minors. -/
 theorem pderiv_genericMatrix3_det (R : Type*) [CommRing R] (i j : Fin 3) :
     MvPolynomial.pderiv (i, j) (genericMatrix3 R).det =
@@ -815,6 +861,7 @@ theorem pderiv_genericMatrix3_det (R : Type*) [CommRing R] (i j : Fin 3) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.det_fin_three, detMinor2_def, Matrix.det_fin_two, Fin.succAbove,
       MvPolynomial.pderiv_X] <;> ring
+
 /-- Positive determinantal witness: the gradient ideal of `(genericMatrix3 R).det` equals
 `detMinor2Ideal (genericMatrix3 R)`. -/
 theorem span_range_pderiv_genericMatrix3_det_eq_detMinor2Ideal (R : Type*) [CommRing R] :
@@ -843,35 +890,41 @@ variable (R) in
 @[expose] noncomputable def cotangentStageOneGrading (n : ℕ) :
     ℤ → Submodule R (koszulGrading R (Fin n → R) ᵍ⊗[R] extGrad R (Fin n → R) (-1)) :=
   gtGrad (koszulGrading R (Fin n → R)) (extGrad R (Fin n → R) (-1))
+
 variable (R) in
 /-- Definitional unfolding of `cotangentStageOneGrading`. -/
 theorem cotangentStageOneGrading_def (n : ℕ) :
     cotangentStageOneGrading R n =
       gtGrad (koszulGrading R (Fin n → R)) (extGrad R (Fin n → R) (-1)) := rfl
+
 variable (R) in
 /-- `GradedAlgebra` instance on stage one of the shifted cotangent completion. -/
 noncomputable instance instGradedAlgebraCotangentStageOne (n : ℕ) :
     GradedAlgebra (cotangentStageOneGrading R n) :=
   inferInstanceAs
     (GradedAlgebra (gtGrad (koszulGrading R (Fin n → R)) (extGrad R (Fin n → R) (-1))))
+
 /-- Stage-one differential of the shifted cotangent completion (`δ η_i = f_i`, `δ θ_i = 0`). -/
 @[expose] noncomputable def cotangentStageOneDiff {n : ℕ} (f_x : Fin n → R) :
     (koszulGrading R (Fin n → R) ᵍ⊗[R] extGrad R (Fin n → R) (-1)) →ₗ[R]
       (koszulGrading R (Fin n → R) ᵍ⊗[R] extGrad R (Fin n → R) (-1)) :=
   exteriorTateDifferential (koszulGrading R (Fin n → R)) (koszulSeqDifferential f_x)
     (q := -1) (by decide) (0 : (Fin n → R) →ₗ[R] ExtAlg R (Fin n → R)) (fun _ ↦ zero_mem _)
+
 /-- Definitional unfolding of `cotangentStageOneDiff`. -/
 theorem cotangentStageOneDiff_def {n : ℕ} (f_x : Fin n → R) :
     cotangentStageOneDiff f_x =
       exteriorTateDifferential (koszulGrading R (Fin n → R)) (koszulSeqDifferential f_x)
         (q := -1) (by decide) (0 : (Fin n → R) →ₗ[R] ExtAlg R (Fin n → R)) (fun _ ↦ zero_mem _) :=
   rfl
+
 /-- Stage-one cotangent algebra is a differential graded `R`-algebra. -/
 theorem isDGAlgebra_cotangentStageOne {n : ℕ} (f_x : Fin n → R) :
     IsDGAlgebra (cotangentStageOneGrading R n) (cotangentStageOneDiff f_x) :=
   isDGAlgebra_exteriorTate (isDGAlgebra_koszulSeq f_x) (q := -1) (by decide)
     (z := (0 : (Fin n → R) →ₗ[R] ExtAlg R (Fin n → R))) (fun _ ↦ zero_mem _)
     (fun _ ↦ map_zero (koszulSeqDifferential f_x)) (fun _ _ ↦ by simp)
+
 /-- The Hessian / mixed-derivative cocycle map `v ↦ -∑ i, (∑ α, v α * H α i) • (1 ᵍ⊗ₜ θ_i)`. -/
 @[expose] noncomputable def cotangentHessianMap {n : ℕ} {ι : Type*} [Fintype ι]
     (H : ι → Fin n → R) :
@@ -888,6 +941,7 @@ theorem isDGAlgebra_cotangentStageOne {n : ℕ} (f_x : Fin n → R) :
         c • (fun i : Fin n ↦ ∑ α : ι, v α * H α i) := by
       ext i; simp [mul_assoc, Finset.mul_sum]
     rw [hfun, map_smul, gradedTensor_tmul_smul, smul_neg, RingHom.id_apply]
+
 theorem cotangentHessianMap_mem {n : ℕ} {ι : Type*} [Fintype ι] (H : ι → Fin n → R) (v : ι → R) :
     cotangentHessianMap H v ∈ cotangentStageOneGrading R n ((-2 : ℤ) + 1) := by
   let w : Fin n → R := fun i ↦ ∑ α : ι, v α * H α i
@@ -895,6 +949,7 @@ theorem cotangentHessianMap_mem {n : ℕ} {ι : Type*} [Fintype ι] (H : ι → 
   exact Submodule.neg_mem _ (by
     simpa only [zero_add] using tmul_mem_gradedTensorGrading (koszulGrading R (Fin n → R))
       (extGrad R (Fin n → R) (-1)) (SetLike.one_mem_graded _) (ι_mem_exteriorScaledGrading (-1) w))
+
 theorem cotangentStageOneDiff_hessianMap {n : ℕ} {ι : Type*} [Fintype ι] (f_x : Fin n → R)
     (H : ι → Fin n → R) (v : ι → R) :
     cotangentStageOneDiff f_x (cotangentHessianMap H v) = 0 := by
@@ -903,21 +958,25 @@ theorem cotangentStageOneDiff_hessianMap {n : ℕ} {ι : Type*} [Fintype ι] (f_
     exteriorTateDifferential_one_tmul_ι (isDGAlgebra_koszulSeq f_x) (by decide)
       (fun _ ↦ zero_mem _),
     LinearMap.zero_apply, gradedTensor_zero_tmul, neg_zero]
+
 variable (R) in
 /-- The `ℤ`-grading of the shifted cotangent completion `𝒜_f`. -/
 @[expose] noncomputable def cotangentCompletionGrading (n : ℕ) (ι : Type*) :
     ℤ → Submodule R (cotangentStageOneGrading R n ᵍ⊗[R] dpGrad R (ι → R) (-2)) :=
   gtGrad (cotangentStageOneGrading R n) (dpGrad R (ι → R) (-2))
+
 variable (R) in
 /-- Definitional unfolding of `cotangentCompletionGrading`. -/
 theorem cotangentCompletionGrading_def (n : ℕ) (ι : Type*) :
     cotangentCompletionGrading R n ι =
       gtGrad (cotangentStageOneGrading R n) (dpGrad R (ι → R) (-2)) := rfl
+
 variable (R) in
 /-- `GradedAlgebra` instance on the shifted cotangent completion `𝒜_f`. -/
 noncomputable instance instGradedAlgebraCotangentCompletion (n : ℕ) (ι : Type*) :
     GradedAlgebra (cotangentCompletionGrading R n ι) :=
   inferInstanceAs (GradedAlgebra (gtGrad (cotangentStageOneGrading R n) (dpGrad R (ι → R) (-2))))
+
 /-- The differential of `𝒜_f` (`δ θ_i = 0`, `δ η_i = f_i`, `δ p_α = -∑ i, H α i • θ_i`). -/
 @[expose] noncomputable def cotangentCompletionDiff {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) :
@@ -925,12 +984,14 @@ noncomputable instance instGradedAlgebraCotangentCompletion (n : ℕ) (ι : Type
       (cotangentStageOneGrading R n ᵍ⊗[R] dpGrad R (ι → R) (-2)) :=
   dpTateDifferential (cotangentStageOneGrading R n) (cotangentStageOneDiff f_x) (-2)
     (cotangentHessianMap H)
+
 /-- Definitional unfolding of `cotangentCompletionDiff`. -/
 theorem cotangentCompletionDiff_def {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) :
     cotangentCompletionDiff f_x H =
       dpTateDifferential (cotangentStageOneGrading R n) (cotangentStageOneDiff f_x) (-2)
         (cotangentHessianMap H) := rfl
+
 /-- The shifted cotangent completion `𝒜_f` is a differential graded `R`-algebra (`δ^2 = 0`). -/
 theorem isDGAlgebra_cotangentCompletion {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) :
@@ -939,22 +1000,26 @@ theorem isDGAlgebra_cotangentCompletion {n : ℕ} {ι : Type*} [Fintype ι]
     (isStrictlyGradedCommutative_exteriorTate
       (isStrictlyGradedCommutative_koszulGrading R (Fin n → R)) (by decide))
     (by decide) (cotangentHessianMap_mem H) (cotangentStageOneDiff_hessianMap f_x H)
+
 variable (R) in
 /-- The degree-`-1` generator `η_i` inside the shifted cotangent completion `𝒜_f`. -/
 @[expose] noncomputable def cotangentEta (n : ℕ) (ι : Type*) (i : Fin n) :
     cotangentStageOneGrading R n ᵍ⊗[R] dpGrad R (ι → R) (-2) :=
   (_root_.ExteriorAlgebra.ι R (Pi.single i (1 : R)) ᵍ⊗ₜ[R] 1) ᵍ⊗ₜ[R] 1
+
 variable (R) in
 /-- The degree-`-1` generator `θ_i` inside the shifted cotangent completion `𝒜_f`. -/
 @[expose] noncomputable def cotangentTheta (n : ℕ) (ι : Type*) (i : Fin n) :
     cotangentStageOneGrading R n ᵍ⊗[R] dpGrad R (ι → R) (-2) :=
   ((1 : ExtAlg R (Fin n → R)) ᵍ⊗ₜ[R] _root_.ExteriorAlgebra.ι R (Pi.single i (1 : R))) ᵍ⊗ₜ[R] 1
+
 variable (R) in
 /-- The degree-`-2` generator `p_α` inside the shifted cotangent completion `𝒜_f`. -/
 @[expose] noncomputable def cotangentP (n : ℕ) {ι : Type*} [DecidableEq ι] (α : ι) :
     cotangentStageOneGrading R n ᵍ⊗[R] dpGrad R (ι → R) (-2) :=
   (1 : koszulGrading R (Fin n → R) ᵍ⊗[R] extGrad R (Fin n → R) (-1)) ᵍ⊗ₜ[R]
     DividedPowerAlgebra.dp R 1 (Pi.single α (1 : R))
+
 @[simp, grind =] theorem cotangentCompletionDiff_theta {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) (i : Fin n) :
     cotangentCompletionDiff f_x H (cotangentTheta R n ι i) = 0 := by
@@ -962,6 +1027,7 @@ variable (R) in
     cotangentStageOneDiff_def, exteriorTateDifferential_one_tmul_ι (isDGAlgebra_koszulSeq f_x)
       (by decide) (fun _ ↦ zero_mem _),
     LinearMap.zero_apply, gradedTensor_zero_tmul, gradedTensor_zero_tmul]
+
 @[simp, grind =] theorem cotangentCompletionDiff_eta {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) (i : Fin n) :
     cotangentCompletionDiff f_x H (cotangentEta R n ι i) = algebraMap R _ (f_x i) := by
@@ -972,6 +1038,7 @@ variable (R) in
     simp [Pi.single_apply]
   rw [hsum, Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one,
     gradedTensor_smul_tmul, gradedTensor_smul_tmul]; rfl
+
 /-- On each degree-`-2` cotangent generator `p_α`, `δ p_α = -∑ i, H α i • θ_i`. -/
 @[simp, grind =] theorem cotangentCompletionDiff_p {n : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) (α : ι) :
@@ -995,6 +1062,7 @@ variable (R) in
   rw [hvec, map_neg, map_sum, map_sum, map_sum]
   congr 1; refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [map_smul, map_smul, map_smul]; rfl
+
 /-- The canonical DG algebra inclusion `𝒦_R(f_x) ↪ 𝒜_f`. -/
 @[expose] noncomputable def cotangentCompletionInclude {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) :
@@ -1013,12 +1081,14 @@ variable (R) in
       gradedTensorIncludeLeft_apply, gradedTensorIncludeLeft_apply,
       cotangentCompletionDiff_def, dpTateDifferential_tmul_one, cotangentStageOneDiff_def,
       exteriorTateDifferential_tmul_one]
+
 @[simp, grind =] theorem cotangentCompletionInclude_apply {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) (a : ExtAlg R (Fin n → R)) :
     cotangentCompletionInclude f_x H a = (a ᵍ⊗ₜ[R] 1) ᵍ⊗ₜ[R] 1 := by
   change gradedTensorIncludeLeft (cotangentStageOneGrading R n) (dpGrad R (ι → R) (-2))
     (gradedTensorIncludeLeft (koszulGrading R (Fin n → R)) (extGrad R (Fin n → R) (-1)) a) = _
   rw [gradedTensorIncludeLeft_apply, gradedTensorIncludeLeft_apply]
+
 private theorem exteriorTateDerivation_zero_eq_zero {A M : Type*} [Ring A] [Algebra R A]
     {𝒜 : ℤ → Submodule R A} [GradedAlgebra 𝒜] [AddCommGroup M] [Module R M]
     (u : ExtAlg R M) :
@@ -1031,6 +1101,7 @@ private theorem exteriorTateDerivation_zero_eq_zero {A M : Type*} [Ring A] [Alge
   | mul x y hx hy =>
     rw [exteriorTateDerivation_mul (by decide) (fun _ ↦ zero_mem _), hx, hy, zero_mul, mul_zero,
       add_zero]
+
 private theorem cotangentRetraction_dpTateDerivation_eq_zero {n : ℕ} {ι : Type*} [Fintype ι]
     (H : ι → Fin n → R) (w : DividedPowerAlgebra R (ι → R)) :
     exteriorTateRetraction (dpTateRetraction
@@ -1055,6 +1126,7 @@ private theorem cotangentRetraction_dpTateDerivation_eq_zero {n : ℕ} {ι : Typ
         rw [map_neg, exteriorTateRetraction_tmul, ExteriorAlgebra.algebraMapInv_ι,
           zero_smul, neg_zero]
       rw [hz, smul_zero, mul_zero]
+
 /-- The canonical DG algebra retraction `𝒜_f → 𝒦_R(f_x)` sending `θ_i` and `p_α` to `0`. -/
 @[expose] noncomputable def cotangentCompletionRetraction {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) :
@@ -1089,10 +1161,12 @@ private theorem cotangentRetraction_dpTateDerivation_eq_zero {n : ℕ} {ι : Typ
     simp only [ret0, LinearMap.comp_apply, AlgHom.toLinearMap_apply, cotangentStageOneDiff_def,
       exteriorTateDifferential_tmul, exteriorTateDerivation_zero_eq_zero u, mul_zero, add_zero,
       exteriorTateRetraction_tmul, map_smul]
+
 @[simp, grind =] theorem cotangentCompletionRetraction_apply {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R)
     (x : cotangentStageOneGrading R n ᵍ⊗[R] dpGrad R (ι → R) (-2)) :
     cotangentCompletionRetraction f_x H x = exteriorTateRetraction (dpTateRetraction x) := rfl
+
 /-- The retraction `𝒜_f → 𝒦_R(f_x)` is a left inverse to the inclusion `𝒦_R(f_x) ↪ 𝒜_f`. -/
 @[simp, grind =] theorem cotangentCompletionRetraction_comp_include {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) :
@@ -1102,6 +1176,7 @@ private theorem cotangentRetraction_dpTateDerivation_eq_zero {n : ℕ} {ι : Typ
   rw [DGAlgHom.comp_apply, DGAlgHom.id_apply, cotangentCompletionInclude_apply,
     cotangentCompletionRetraction_apply, dpTateRetraction_tmul, map_one, one_smul,
     exteriorTateRetraction_tmul, map_one, one_smul]
+
 private noncomputable def dgAlgHomCohomologyZero {A B : Type*} [Ring A] [Ring B]
     [Algebra R A] [Algebra R B] {𝒜 : ℤ → Submodule R A} {ℬ : ℤ → Submodule R B}
     [GradedAlgebra 𝒜] [GradedAlgebra ℬ] {dA : A →ₗ[R] A} {dB : B →ₗ[R] B}
@@ -1116,6 +1191,7 @@ private noncomputable def dgAlgHomCohomologyZero {A B : Type*} [Ring A] [Ring B]
     dsimp only
     rw [SetLike.GradeZero.coe_algebraMap, SetLike.GradeZero.coe_algebraMap]
     exact f.cohomologyMap.toAlgHom.commutes r)
+
 private noncomputable def dgAlgHomCohomologyZeroEquiv {A B : Type*} [Ring A] [Ring B]
     [Algebra R A] [Algebra R B] {𝒜 : ℤ → Submodule R A} {ℬ : ℤ → Submodule R B}
     [GradedAlgebra 𝒜] [GradedAlgebra ℬ] {dA : A →ₗ[R] A} {dB : B →ₗ[R] B}
@@ -1150,6 +1226,7 @@ private noncomputable def dgAlgHomCohomologyZeroEquiv {A B : Type*} [Ring A] [Ri
     have hstep := AlgHom.congr_fun hleft c₀
     rw [AlgHom.comp_apply, AlgHom.id_apply] at hstep; rw [hstep]
   exact AlgEquiv.ofAlgHom (dgAlgHomCohomologyZero retr) (dgAlgHomCohomologyZero incl) hleft hright
+
 /-- Canonical `R`-algebra isomorphism `H^0(𝒜_f) ≃ₐ[R] R ⧸ Ideal.span (Set.range f_x)`. -/
 noncomputable def cotangentCompletionCohomologyZeroEquiv {n : ℕ} {ι : Type*} [Fintype ι]
     (f_x : Fin n → R) (H : ι → Fin n → R) :
@@ -1186,14 +1263,18 @@ variable {R : Type*} [CommRing R]
   toFun w := ∑ a : Fin r, c a * w a
   map_add' u v := by simp [mul_add, Finset.sum_add_distrib]
   map_smul' s w := by simp [Finset.mul_sum, mul_left_comm]
+
 /-- Definitional unfolding of `primitiveExtraction`. -/
 theorem primitiveExtraction_def {r : ℕ} (c : Fin r → R) (w : Fin r → R) :
     primitiveExtraction c w = ∑ a : Fin r, c a * w a := rfl
+
 @[simp, grind =] theorem primitiveExtraction_apply {r : ℕ} (c : Fin r → R) (w : Fin r → R) :
     primitiveExtraction c w = ∑ a : Fin r, c a * w a := rfl
+
 /-- When `∑ a, c a * b a = 1`, `primitiveExtraction c b = 1`. -/
 theorem primitiveExtraction_self {r : ℕ} {c b : Fin r → R} (hcb : ∑ a, c a * b a = 1) :
     primitiveExtraction c b = 1 := hcb
+
 /-- When `τ a = f * b a` and `∑ a, c a * b a = 1`, `primitiveExtraction c τ = f`. -/
 theorem primitiveExtraction_factor {r : ℕ} {f : R} {τ b c : Fin r → R}
     (hτ : ∀ a, τ a = f * b a) (hcb : ∑ a, c a * b a = 1) : primitiveExtraction c τ = f := by
@@ -1201,11 +1282,13 @@ theorem primitiveExtraction_factor {r : ℕ} {f : R} {τ b c : Fin r → R}
   calc ∑ a, c a * τ a = ∑ a, f * (c a * b a) := Finset.sum_congr rfl fun a _ ↦ by rw [hτ a]; ring
     _ = f * ∑ a, c a * b a := (Finset.mul_sum _ _ _).symm
     _ = f := by rw [hcb, mul_one]
+
 /-- Overlap uniqueness: if `∑ a, c a * b a = 1` and `∀ a, f₁ * b a = f₂ * b a`, then `f₁ = f₂`. -/
 theorem eq_of_primitive_mul_eq {r : ℕ} {f₁ f₂ : R} {b c : Fin r → R}
     (hcb : ∑ a, c a * b a = 1) (heq : ∀ a, f₁ * b a = f₂ * b a) : f₁ = f₂ :=
   (primitiveExtraction_factor (τ := fun a ↦ f₁ * b a) (fun _ ↦ rfl) hcb).symm.trans
     (primitiveExtraction_factor (τ := fun a ↦ f₁ * b a) heq hcb)
+
 /-- **Primitive extraction variation formula**: for any derivation `D : Derivation R₀ R R`,
 if `τ a = f * b a` and `∑ a, c a * b a = 1`, then `D f = κ(D ∘ τ) - f * κ(D ∘ b)`. -/
 theorem primitiveExtraction_derivation {R₀ : Type*} [CommRing R₀] [Algebra R₀ R]
@@ -1222,6 +1305,7 @@ theorem primitiveExtraction_derivation {R₀ : Type*} [CommRing R₀] [Algebra R
           rw [← Finset.mul_sum, ← Finset.sum_mul]
       _ = f * (∑ a, c a * D (b a)) + D f := by rw [hcb, one_mul]
   rw [hcalc, add_sub_cancel_left]
+
 /-- Independence of the variation formula from the choice of splitting vector `c`. -/
 theorem primitiveExtraction_derivation_indep {R₀ : Type*} [CommRing R₀] [Algebra R₀ R]
     (D : Derivation R₀ R R) {r : ℕ} {f : R} {τ b c₁ c₂ : Fin r → R}
@@ -1229,6 +1313,7 @@ theorem primitiveExtraction_derivation_indep {R₀ : Type*} [CommRing R₀] [Alg
     primitiveExtraction c₁ (D ∘ τ) - f * primitiveExtraction c₁ (D ∘ b) =
       primitiveExtraction c₂ (D ∘ τ) - f * primitiveExtraction c₂ (D ∘ b) :=
   (primitiveExtraction_derivation D hτ hc₁).symm.trans (primitiveExtraction_derivation D hτ hc₂)
+
 /-- On `ExteriorAlgebra R (Fin r → R)`, interior contraction `koszulSeqDifferential c` extracts `1`
 from `ι R b` and `algebraMap R _ f` from `f • ι R b`, while `(ι R b) ^ 2 = 0`. -/
 theorem koszulSeqDifferential_primitive_extract {r : ℕ} {f : R} {b c : Fin r → R}
@@ -1273,6 +1358,7 @@ theorem exists_nontrivial_koszulFactorization_witness :
   simp only [ιInv_ι, map_add, map_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
     Matrix.cons_val_zero] at h0
   omega
+
 /-- Separating witness over `ℤ` showing homotopy factorization is strictly weaker than strict
 factorization. -/
 theorem exists_nontrivial_homotopy_not_strict_witness :
@@ -1299,6 +1385,7 @@ theorem exists_nontrivial_homotopy_not_strict_witness :
     simp [e₁, Fintype.linearCombination_apply, Fin.sum_univ_two]
   rw [h0, h1, map_one, one_mul, map_zero, mul_zero, smul_zero, add_zero]
   congr 1; ext a; fin_cases a <;> simp [e₁]
+
 /-- Nontrivial characteristic-zero witness over `ℚ`: `f = X 0 ^ 3 + X 1 ^ 3` has order `3 ≥ 2`, so
 `pderiv · f` admits no strict factorization `f * b i`. -/
 theorem exists_nontrivial_gradient_obstruction_witness :
@@ -1317,6 +1404,7 @@ theorem exists_nontrivial_gradient_obstruction_witness :
       (le_trans (le_min (hpow 0) (hpow 1)) MvPowerSeries.min_order_le_add)
   exact ⟨f, hf0, hord,
     not_exists_gradient_strictFactorization hf0 (le_trans (by decide : (1 : ℕ∞) ≤ 2) hord)⟩
+
 /-- Nontrivial witness for shifted cotangent completion over `ℚ[x, t]` with `f = x^3 + t * x`. -/
 theorem exists_nontrivial_cotangentCompletion_witness :
     let R := MvPolynomial (Fin 2) ℚ
@@ -1352,6 +1440,7 @@ theorem exists_nontrivial_cotangentCompletion_witness :
     by rw [cotangentCompletionDiff_p, Fin.sum_univ_one, hH0, neg_smul],
     by rw [cotangentCompletionDiff_p, Fin.sum_univ_one, hH1, neg_smul],
     ⟨cotangentCompletionCohomologyZeroEquiv f_x H⟩⟩
+
 /-- Nontrivial witness for primitive odd extraction and variation over `ℚ[t]` with `f = t^2 + 1`. -/
 theorem exists_nontrivial_primitiveExtraction_witness :
     let R := MvPolynomial (Fin 1) ℚ

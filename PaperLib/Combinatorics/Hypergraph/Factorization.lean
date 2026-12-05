@@ -42,9 +42,11 @@ variable {U V : Type*}
 `w : H.Walk u u` whose non-initial basic vertices `w.vertices.tail` cover `V(H)`. -/
 def HasHamiltonBergeCycle (H : Hypergraph V) : Prop :=
   ∃ (u : V) (w : H.Walk u u), w.IsCycle ∧ ∀ v ∈ V(H), v ∈ w.vertices.tail
+
 /-- Definitional unfolding of `Hypergraph.HasHamiltonBergeCycle`. -/
 lemma hasHamiltonBergeCycle_def (H : Hypergraph V) : H.HasHamiltonBergeCycle =
     ∃ (u : V) (w : H.Walk u u), w.IsCycle ∧ ∀ v ∈ V(H), v ∈ w.vertices.tail := by rfl
+
 /-- Logical characterization of `Hypergraph.HasHamiltonBergeCycle`. -/
 @[simp, grind =] theorem hasHamiltonBergeCycle_iff {H : Hypergraph V} : H.HasHamiltonBergeCycle ↔
     ∃ (u : V) (w : H.Walk u u), w.IsCycle ∧ ∀ v ∈ V(H), v ∈ w.vertices.tail := by rfl
@@ -81,6 +83,7 @@ private lemma val_mem_vertices_walkMap_iff {H₁ : Hypergraph U} {H₂ : Hypergr
       (e.walkMap q).vertices ↔ _
     rw [Walk.vertices_cons, List.mem_cons, List.mem_cons]
     exact or_congr (heq ⟨_, H₁.mem_vertexSet_of_mem_edgeSet hf ha⟩) ih
+
 private lemma mapSet_mem_edges_walkMap_iff {H₁ : Hypergraph U} {H₂ : Hypergraph V}
     (e : H₁.Iso H₂) {a b : U} (p : H₁.Walk a b) {f : Set U} (hf : f ⊆ V(H₁)) :
     mapSet e.toEquiv f ∈ (e.walkMap p).edges ↔ f ∈ p.edges := by
@@ -92,6 +95,7 @@ private lemma mapSet_mem_edges_walkMap_iff {H₁ : Hypergraph U} {H₂ : Hypergr
     refine or_congr ⟨fun hEq ↦ ?_, fun hEq ↦ hEq ▸ rfl⟩ ih
     rw [← mapSet_symm_mapSet e.toEquiv hf,
       ← mapSet_symm_mapSet e.toEquiv (H₁.subset_vertexSet_of_mem_edgeSet hg), hEq]
+
 private lemma hasHamiltonBergeCycle_of_iso {H₁ : Hypergraph U} {H₂ : Hypergraph V}
     (e : H₁.Iso H₂) (h : H₁.HasHamiltonBergeCycle) : H₂.HasHamiltonBergeCycle := by
   rcases h with ⟨u, w, hw, hspan⟩
@@ -142,6 +146,7 @@ scoped instance instDecidableEq [DecidableEq V] : DecidableEq (UniformHypergraph
 
 private lemma mem_toHypergraph_vertexSet {H : UniformHypergraph k V} (x : V) :
     x ∈ V(H.toHypergraph) := by simp
+
 private def Iso.toHypergraphEquiv {F : UniformHypergraph k U} {H : UniformHypergraph k V}
     (φ : F.Iso H) : V(F.toHypergraph) ≃ V(H.toHypergraph) where
   toFun x := ⟨φ x.1, mem_toHypergraph_vertexSet _⟩
@@ -175,6 +180,7 @@ lemma mapEquiv_injective (σ : V ≃ W) :
     Function.Injective (mapEquiv σ : UniformHypergraph k V → UniformHypergraph k W) := by
   intro F₁ F₂ h; have h' := congrArg (mapEquiv σ.symm) h
   rwa [mapEquiv_trans, mapEquiv_trans, Equiv.self_trans_symm, mapEquiv_id, mapEquiv_id] at h'
+
 private lemma image_mapEquiv_symm [DecidableEq V] [DecidableEq W] (σ : V ≃ W)
     (ℱ : Finset (UniformHypergraph k V)) :
     (ℱ.image (mapEquiv σ)).image (mapEquiv σ.symm) = ℱ := by
@@ -190,9 +196,11 @@ lemma mapEquiv_union [DecidableEq V] [DecidableEq W] (σ : V ≃ W)
 
 /-- A `k`-uniform hypergraph `H` on `V` is *connected* if `H.toHypergraph` is connected. -/
 def IsConnected (H : UniformHypergraph k V) : Prop := H.toHypergraph.IsConnected
+
 /-- Definitional unfolding of `TauCeti.UniformHypergraph.IsConnected`. -/
 lemma isConnected_def (H : UniformHypergraph k V) :
     H.IsConnected = H.toHypergraph.IsConnected := by rfl
+
 /-- Characterization of `TauCeti.UniformHypergraph.IsConnected` via `H.toHypergraph`. -/
 @[simp, grind =] lemma isConnected_iff {H : UniformHypergraph k V} :
     H.IsConnected ↔ H.toHypergraph.IsConnected := by rfl
@@ -246,9 +254,11 @@ theorem isConnected_complete [Fintype V] [Nonempty V]
 
 /-- A `k`-uniform hypergraph `H` admits a *Hamilton Berge cycle* if `H.toHypergraph` does. -/
 def HasHamiltonBergeCycle (H : UniformHypergraph k V) : Prop := H.toHypergraph.HasHamiltonBergeCycle
+
 /-- Definitional unfolding of `TauCeti.UniformHypergraph.HasHamiltonBergeCycle`. -/
 lemma hasHamiltonBergeCycle_def (H : UniformHypergraph k V) :
     H.HasHamiltonBergeCycle = H.toHypergraph.HasHamiltonBergeCycle := by rfl
+
 /-- Characterization of `TauCeti.UniformHypergraph.HasHamiltonBergeCycle` via `H.toHypergraph`. -/
 @[simp, grind =] lemma hasHamiltonBergeCycle_iff {H : UniformHypergraph k V} :
     H.HasHamiltonBergeCycle ↔ H.toHypergraph.HasHamiltonBergeCycle := by rfl
@@ -284,30 +294,38 @@ theorem hasHamiltonBergeCycle_mapEquiv_iff {σ : V ≃ W} {H : UniformHypergraph
 def finsetUnion [DecidableEq V] (𝒮 : Finset (UniformHypergraph k V)) : UniformHypergraph k V where
   edges := 𝒮.biUnion UniformHypergraph.edges
   edge_card e he := by rcases mem_biUnion.mp he with ⟨F, _, heF⟩; exact F.edge_card e heF
+
 /-- Definitional unfolding of `finsetUnion 𝒮`. -/
 lemma finsetUnion_def [DecidableEq V] (𝒮 : Finset (UniformHypergraph k V)) :
     finsetUnion 𝒮 = ⟨𝒮.biUnion UniformHypergraph.edges, fun e he ↦ by
       rcases mem_biUnion.mp he with ⟨F, _, heF⟩; exact F.edge_card e heF⟩ := by rfl
+
 /-- The hyperedge finset of `finsetUnion 𝒮` is `𝒮.biUnion UniformHypergraph.edges`. -/
 @[simp, grind =] lemma edges_finsetUnion [DecidableEq V] (𝒮 : Finset (UniformHypergraph k V)) :
     (finsetUnion 𝒮).edges = 𝒮.biUnion UniformHypergraph.edges := by rfl
+
 /-- Membership characterization for `(finsetUnion 𝒮).edges`. -/
 @[grind =] lemma mem_edges_finsetUnion_iff [DecidableEq V] {𝒮 : Finset (UniformHypergraph k V)}
     {e : Finset V} : e ∈ (finsetUnion 𝒮).edges ↔ ∃ F ∈ 𝒮, e ∈ F.edges := by
   rw [edges_finsetUnion, mem_biUnion]
+
 /-- The union of the empty family of `k`-uniform hypergraphs is `empty k V`. -/
 @[simp, grind =] lemma finsetUnion_empty [DecidableEq V] :
     finsetUnion (∅ : Finset (UniformHypergraph k V)) = empty k V := by ext e; simp
+
 /-- The union of a singleton family `{F}` equals `F`. -/
 @[simp, grind =] lemma finsetUnion_singleton [DecidableEq V] (F : UniformHypergraph k V) :
     finsetUnion {F} = F := by ext e; simp
+
 /-- The union of `{F₁, F₂}` agrees with the binary union `F₁.union F₂`. -/
 lemma finsetUnion_pair [DecidableEq V] (F₁ F₂ : UniformHypergraph k V) :
     finsetUnion {F₁, F₂} = F₁.union F₂ := by ext e; simp
+
 /-- Every member `F ∈ 𝒮` has its hyperedges contained in `(finsetUnion 𝒮).edges`. -/
 lemma edges_subset_finsetUnion [DecidableEq V] {𝒮 : Finset (UniformHypergraph k V)}
     {F : UniformHypergraph k V} (hF : F ∈ 𝒮) : F.edges ⊆ (finsetUnion 𝒮).edges :=
   fun _ he ↦ mem_edges_finsetUnion_iff.mpr ⟨F, hF, he⟩
+
 /-- Pushing forward a finite family `𝒮` along `σ : V ≃ W` commutes with `finsetUnion`. -/
 lemma finsetUnion_image_mapEquiv [DecidableEq V] [DecidableEq W] (σ : V ≃ W)
     (𝒮 : Finset (UniformHypergraph k V)) :
@@ -317,9 +335,11 @@ lemma finsetUnion_image_mapEquiv [DecidableEq V] [DecidableEq W] (σ : V ≃ W)
 vertex `v : V` belongs to a unique hyperedge `e ∈ F.edges`. -/
 def IsOneFactor (H F : UniformHypergraph k V) : Prop :=
   F.edges ⊆ H.edges ∧ ∀ v : V, ∃! e, e ∈ F.edges ∧ v ∈ e
+
 /-- Definitional unfolding of `H.IsOneFactor F`. -/
 lemma isOneFactor_def (H F : UniformHypergraph k V) :
     H.IsOneFactor F = (F.edges ⊆ H.edges ∧ ∀ v : V, ∃! e, e ∈ F.edges ∧ v ∈ e) := by rfl
+
 /-- Logical characterization of `H.IsOneFactor F`. -/
 @[simp, grind =] lemma isOneFactor_iff {H F : UniformHypergraph k V} :
     H.IsOneFactor F ↔ F.edges ⊆ H.edges ∧ ∀ v : V, ∃! e, e ∈ F.edges ∧ v ∈ e := by rfl
@@ -388,11 +408,13 @@ def IsOneFactorization (H : UniformHypergraph k V) (ℱ : Finset (UniformHypergr
   (∀ F ∈ ℱ, H.IsOneFactor F) ∧
     (ℱ : Set (UniformHypergraph k V)).Pairwise (Disjoint on UniformHypergraph.edges) ∧
     ∀ e, e ∈ H.edges ↔ ∃ F ∈ ℱ, e ∈ F.edges
+
 /-- Definitional unfolding of `H.IsOneFactorization ℱ`. -/
 lemma isOneFactorization_def (H : UniformHypergraph k V) (ℱ : Finset (UniformHypergraph k V)) :
     H.IsOneFactorization ℱ = ((∀ F ∈ ℱ, H.IsOneFactor F) ∧
       (ℱ : Set (UniformHypergraph k V)).Pairwise (Disjoint on UniformHypergraph.edges) ∧
       ∀ e, e ∈ H.edges ↔ ∃ F ∈ ℱ, e ∈ F.edges) := by rfl
+
 /-- Logical characterization of `H.IsOneFactorization ℱ`. -/
 @[simp, grind =] lemma isOneFactorization_iff {H : UniformHypergraph k V}
     {ℱ : Finset (UniformHypergraph k V)} :
@@ -438,6 +460,7 @@ private lemma two_mul_choose_two (n : ℕ) : 2 * n.choose 2 = n * (n - 1) := by
     rcases m with _ | d; · rfl
     rw [Nat.choose_succ_succ, Nat.mul_add, ih, Nat.choose_one_right]
     simp only [Nat.add_sub_cancel]; ring
+
 private lemma six_mul_choose_three (n : ℕ) : 6 * n.choose 3 = n * (n - 1) * (n - 2) := by
   induction n with
   | zero => rfl
@@ -609,6 +632,7 @@ private lemma union_mem_image_isIso_mapEquiv [DecidableEq V] [DecidableEq W] {σ
   exact (isIso_iff.mpr ⟨((F₁.union F₂).isoMapEquiv σ).symm⟩).trans
     ((hiso F₁ hF₁ F₂ hF₂ fun hEq ↦ hne (congrArg (mapEquiv σ) hEq)).trans
       (isIso_iff.mpr ⟨G.isoMapEquiv σ⟩))
+
 private lemma isUniformOneFactorization_mapEquiv [DecidableEq V] [DecidableEq W] {σ : V ≃ W}
     {H : UniformHypergraph k V} {ℱ : Finset (UniformHypergraph k V)}
     (h : H.IsUniformOneFactorization ℱ) :
@@ -783,12 +807,14 @@ private lemma not_isConnected_of_closed_finset {k : ℕ} {V : Type*} [DecidableE
       rcases he with ⟨f, hf, rfl⟩
       exact hcl f hf ⟨_, mem_inter.mpr ⟨mem_coe.mp hze, ih⟩⟩ (mem_coe.mp hye)
   exact hv (hmem hrel hu)
+
 private lemma complete_three_fin3_isOneFactorization :
     (complete 3 (Fin 3)).IsOneFactorization {complete 3 (Fin 3)} := by
   refine isOneFactorization_iff.mpr ⟨fun F hF ↦ ?_, by simp, fun _ ↦ by simp⟩
   rw [mem_singleton.mp hF, isOneFactor_iff]
   exact ⟨Subset.rfl, fun v ↦ ⟨univ, ⟨mem_edges_complete.mpr (by simp), mem_univ v⟩,
     fun e ⟨he, _⟩ ↦ eq_univ_of_card e (mem_edges_complete.mp he)⟩⟩
+
 private lemma empty_three_fin3_isOneFactorization : (empty 3 (Fin 3)).IsOneFactorization ∅ :=
   isOneFactorization_iff.mpr ⟨fun _ h ↦ absurd h (notMem_empty _), by simp, fun _ ↦ by simp⟩
 
@@ -830,20 +856,26 @@ theorem exists_factorization_witnesses_fin_three :
 
 private def factor6A : UniformHypergraph 3 (Fin 6) :=
   ⟨{{0, 1, 2}, {3, 4, 5}}, fun e he ↦ by revert e he; decide⟩
+
 private def factor6B : UniformHypergraph 3 (Fin 6) :=
   ⟨{{0, 1, 3}, {2, 4, 5}}, fun e he ↦ by revert e he; decide⟩
+
 private def factor6C : UniformHypergraph 3 (Fin 6) :=
   ⟨{{0, 2, 4}, {1, 3, 5}}, fun e he ↦ by revert e he; decide⟩
+
 private def twoTrianglesFin6 : UniformHypergraph 2 (Fin 6) :=
   ⟨{{0, 1}, {1, 2}, {0, 2}, {3, 4}, {4, 5}, {3, 5}}, fun e he ↦ by revert e he; decide⟩
+
 private def cyclicPermFin6 : Equiv.Perm (Fin 6) where
   toFun | 0 => 1 | 1 => 3 | 2 => 0 | 3 => 5 | 4 => 2 | 5 => 4
   invFun | 0 => 2 | 1 => 0 | 2 => 4 | 3 => 1 | 4 => 5 | 5 => 3
   left_inv x := by fin_cases x <;> rfl
   right_inv x := by fin_cases x <;> rfl
+
 private lemma factor6A_not_isConnected : ¬ factor6A.IsConnected :=
   not_isConnected_of_closed_finset ({0, 1, 2} : Finset (Fin 6)) 0 3 (by decide) (by decide)
     fun e he hne ↦ by revert e he hne; decide
+
 private lemma factor6AB_isConnected : (factor6A.union factor6B).IsConnected := by
   let U := factor6A.union factor6B
   have reach (a b : Fin 6) (e : Finset (Fin 6)) (h : e ∈ factor6A.edges ∨ e ∈ factor6B.edges)
@@ -861,6 +893,7 @@ private lemma factor6AB_isConnected : (factor6A.union factor6B).IsConnected := b
       h03.trans (reach 3 5 {3, 4, 5} (Or.inl (by decide)) (by decide))]
   exact isConnected_iff.mpr ((Hypergraph.isConnected_def _).mpr
     ⟨⟨0, mem_toHypergraph_vertexSet 0⟩, fun u _ v _ ↦ (h0x u).symm.trans (h0x v)⟩)
+
 private lemma sixEdgeFin6_hasHamiltonBergeCycle :
     (finsetUnion ({factor6A, factor6B, factor6C} : Finset _)).HasHamiltonBergeCycle := by
   set H₆ := finsetUnion ({factor6A, factor6B, factor6C} : Finset _)

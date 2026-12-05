@@ -283,22 +283,32 @@ theorem ofRaw_toRaw (X : WeightedTrajectory κ lam p) :
   rfl
 
 instance instZero : Zero (WeightedTrajectory κ lam p) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (WeightedTrajectory κ lam p) := ⟨fun X Y ↦ ⟨X.toRaw + Y.toRaw⟩⟩
+
 instance instNeg : Neg (WeightedTrajectory κ lam p) := ⟨fun X ↦ ⟨-X.toRaw⟩⟩
+
 instance instSub : Sub (WeightedTrajectory κ lam p) := ⟨fun X Y ↦ ⟨X.toRaw - Y.toRaw⟩⟩
+
 instance instSMulNat : SMul ℕ (WeightedTrajectory κ lam p) :=
   ⟨fun n X ↦ ⟨n • X.toRaw⟩⟩
+
 instance instSMulInt : SMul ℤ (WeightedTrajectory κ lam p) :=
   ⟨fun n X ↦ ⟨n • X.toRaw⟩⟩
+
 instance instSMulReal : SMul ℝ (WeightedTrajectory κ lam p) :=
   ⟨fun c X ↦ ⟨c • X.toRaw⟩⟩
 
 @[simp] theorem toRaw_zero : (0 : WeightedTrajectory κ lam p).toRaw = 0 := rfl
+
 @[simp] theorem toRaw_add (X Y : WeightedTrajectory κ lam p) :
     (X + Y).toRaw = X.toRaw + Y.toRaw := rfl
+
 @[simp] theorem toRaw_neg (X : WeightedTrajectory κ lam p) : (-X).toRaw = -X.toRaw := rfl
+
 @[simp] theorem toRaw_sub (X Y : WeightedTrajectory κ lam p) :
     (X - Y).toRaw = X.toRaw - Y.toRaw := rfl
+
 @[simp] theorem toRaw_smul (c : ℝ) (X : WeightedTrajectory κ lam p) :
     (c • X).toRaw = c • X.toRaw := rfl
 

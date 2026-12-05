@@ -613,8 +613,11 @@ theorem isZLarge_def (K : Type u) [_root_.Field K] :
   rfl
 
 private inductive FieldAuxFun0 : Type | zero | one
+
 private inductive FieldAuxFun1 : Type | neg | resMap | invLift
+
 private inductive FieldAuxFun2 : Type | add | mul
+
 private inductive FieldAuxRel1 : Type | subPred | valPred
 
 private lemma finite_fieldAuxFun0 : Finite FieldAuxFun0 :=

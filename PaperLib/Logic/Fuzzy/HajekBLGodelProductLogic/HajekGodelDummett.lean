@@ -73,35 +73,56 @@ variable {L : Type*} [HajekBLAlgebra L]
 @[expose] def neg (x : L) : L := x ⇨ ⊥
 
 theorem neg_def : (neg : L → L) = fun x ↦ x ⇨ ⊥ := rfl
+
 theorem neg_apply (x : L) : neg x = x ⇨ ⊥ := rfl
+
 @[simp] theorem le_one (x : L) : x ≤ (1 : L) := one_eq_top (L := L) ▸ le_top
+
 theorem le_himp_iff {x y z : L} : y ≤ x ⇨ z ↔ x * y ≤ z :=
   CommResiduatedLattice.mul_le_iff_le_himp.symm
+
 @[simp] theorem himp_eq_top_iff {x y : L} : x ⇨ y = ⊤ ↔ x ≤ y := by
   rw [← one_eq_top (L := L), le_antisymm_iff]; simp [CommResiduatedLattice.one_le_himp_iff]
+
 @[simp] theorem himp_self (x : L) : x ⇨ x = ⊤ := himp_eq_top_iff.mpr le_rfl
+
 @[simp] theorem top_himp (x : L) : (⊤ : L) ⇨ x = x := by
   rw [← one_eq_top (L := L), CommResiduatedLattice.one_himp]
+
 @[simp] theorem himp_top (x : L) : x ⇨ (⊤ : L) = ⊤ := himp_eq_top_iff.mpr le_top
+
 @[simp] theorem bot_himp (x : L) : (⊥ : L) ⇨ x = ⊤ := himp_eq_top_iff.mpr bot_le
+
 @[simp] theorem neg_bot : neg (⊥ : L) = ⊤ := bot_himp ⊥
+
 @[simp] theorem neg_top : neg (⊤ : L) = ⊥ := by simp [neg_apply]
+
 theorem mul_le_left (x y : L) : x * y ≤ x :=
   (ResiduatedLattice.mul_mono le_rfl (le_one y)).trans_eq (mul_one x)
+
 theorem mul_le_right (x y : L) : x * y ≤ y := mul_comm x y ▸ mul_le_left y x
+
 theorem mul_le_inf (x y : L) : x * y ≤ x ⊓ y := le_inf (mul_le_left x y) (mul_le_right x y)
+
 @[simp] theorem mul_bot (x : L) : x * ⊥ = ⊥ := le_bot_iff.mp (mul_le_right x ⊥)
+
 theorem himp_himp_eq_mul_himp (x y z : L) : x ⇨ (y ⇨ z) = (x * y) ⇨ z := by
   simpa [CommResiduatedLattice.ldiv_eq_himp, mul_comm] using (ResiduatedLattice.ldiv_ldiv y x z)
+
 theorem himp_himp_comm (x y z : L) : x ⇨ (y ⇨ z) = y ⇨ (x ⇨ z) := by
   rw [himp_himp_eq_mul_himp, mul_comm, ← himp_himp_eq_mul_himp]
+
 theorem le_neg_neg (x : L) : x ≤ neg (neg x) :=
   le_himp_iff.mpr (CommResiduatedLattice.himp_mul_le x ⊥)
+
 theorem himp_inf (x y z : L) : x ⇨ (y ⊓ z) = (x ⇨ y) ⊓ (x ⇨ z) := by
   simpa [CommResiduatedLattice.ldiv_eq_himp] using (ResiduatedLattice.ldiv_inf x y z)
+
 theorem sup_himp (x y z : L) : (x ⊔ y) ⇨ z = (x ⇨ z) ⊓ (y ⇨ z) := by
   simpa [CommResiduatedLattice.ldiv_eq_himp] using (ResiduatedLattice.sup_ldiv x y z)
+
 theorem mul_sup (x y z : L) : x * (y ⊔ z) = (x * y) ⊔ (x * z) := ResiduatedLattice.mul_sup x y z
+
 theorem sup_mul (x y z : L) : (x ⊔ y) * z = (x * z) ⊔ (y * z) := ResiduatedLattice.sup_mul x y z
 
 private theorem bl_sup_mul_himp_le {y z : L} : (y ⊔ z) * (y ⇨ z) ≤ z :=
@@ -192,12 +213,19 @@ namespace HajekBLHom
 variable {L M N : Type*} [HajekBLAlgebra L] [HajekBLAlgebra M] [HajekBLAlgebra N]
 
 @[ext] theorem ext {f g : HajekBLHom L M} (h : ∀ x : L, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp] theorem map_bot (f : HajekBLHom L M) : f ⊥ = ⊥ := f.map_bot'
+
 @[simp] theorem map_top (f : HajekBLHom L M) : f ⊤ = ⊤ := f.map_top'
+
 @[simp] theorem map_inf (f : HajekBLHom L M) (a b : L) : f (a ⊓ b) = f a ⊓ f b := f.map_inf' a b
+
 @[simp] theorem map_sup (f : HajekBLHom L M) (a b : L) : f (a ⊔ b) = f a ⊔ f b := f.map_sup' a b
+
 @[simp] theorem map_mul (f : HajekBLHom L M) (a b : L) : f (a * b) = f a * f b := f.map_mul' a b
+
 @[simp] theorem map_himp (f : HajekBLHom L M) (a b : L) : f (a ⇨ b) = f a ⇨ f b := f.map_himp' a b
+
 @[simp] theorem map_neg (f : HajekBLHom L M) (a : L) :
     f (HajekBLAlgebra.neg a) = HajekBLAlgebra.neg (f a) := by simp [HajekBLAlgebra.neg_apply]
 
@@ -240,7 +268,9 @@ variable {L M : Type*} [HajekBLAlgebra L] [HajekBLAlgebra M]
     map_sup' := e.map_sup', map_mul' := e.map_mul', map_himp' := e.map_himp' }
 
 @[simp] theorem toHajekBLHom_apply (e : HajekBLEquiv L M) (x : L) : e.toHajekBLHom x = e x := rfl
+
 theorem surjective (e : HajekBLEquiv L M) : Function.Surjective e := EquivLike.surjective e
+
 theorem injective (e : HajekBLEquiv L M) : Function.Injective e := EquivLike.injective e
 
 private theorem symm_op {opL : L → L → L} {opM : M → M → M} (e : HajekBLEquiv L M)
@@ -477,6 +507,7 @@ instance (T : TNorm) : Nontrivial (TNormAlg T) :=
   ⟨⟨0⟩, ⟨1⟩, fun h ↦ zero_ne_one (congrArg (fun z : TNormAlg T ↦ (z.val : ℝ)) h)⟩
 
 @[simp] theorem TNormAlg.le_iff {T : TNorm} {x y : TNormAlg T} : x ≤ y ↔ x.val ≤ y.val := Iff.rfl
+
 @[simp] theorem TNormAlg.lt_iff {T : TNorm} {x y : TNormAlg T} : x < y ↔ x.val < y.val := Iff.rfl
 
 private theorem tnormAlg_inf_val {T : TNorm} (a b : TNormAlg T) :

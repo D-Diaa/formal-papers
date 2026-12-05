@@ -51,16 +51,20 @@ section TrigBasis
 noncomputable def trigCos (k : ℕ) (θ : ℝ) : ℝ := Real.cos ((k : ℝ) * θ)
 
 theorem trigCos_def (k : ℕ) : trigCos k = fun θ ↦ Real.cos ((k : ℝ) * θ) := by rfl
+
 @[simp, grind =] theorem trigCos_apply (k : ℕ) (θ : ℝ) :
     trigCos k θ = Real.cos ((k : ℝ) * θ) := by rfl
+
 theorem trigCos_zero (θ : ℝ) : trigCos 0 θ = 1 := by simp
 
 /-- Sine harmonic `θ ↦ Real.sin (k * θ)` of frequency `k : ℕ`. -/
 noncomputable def trigSin (k : ℕ) (θ : ℝ) : ℝ := Real.sin ((k : ℝ) * θ)
 
 theorem trigSin_def (k : ℕ) : trigSin k = fun θ ↦ Real.sin ((k : ℝ) * θ) := by rfl
+
 @[simp, grind =] theorem trigSin_apply (k : ℕ) (θ : ℝ) :
     trigSin k θ = Real.sin ((k : ℝ) * θ) := by rfl
+
 theorem trigSin_zero (θ : ℝ) : trigSin 0 θ = 0 := by simp
 
 /-- Secular sine function `θ ↦ θ * Real.sin (k * θ)` of frequency `k : ℕ`. -/
@@ -68,8 +72,10 @@ noncomputable def trigThetaSin (k : ℕ) (θ : ℝ) : ℝ := θ * Real.sin ((k :
 
 theorem trigThetaSin_def (k : ℕ) :
     trigThetaSin k = fun θ ↦ θ * Real.sin ((k : ℝ) * θ) := by rfl
+
 @[simp, grind =] theorem trigThetaSin_apply (k : ℕ) (θ : ℝ) :
     trigThetaSin k θ = θ * Real.sin ((k : ℝ) * θ) := by rfl
+
 theorem trigThetaSin_zero (θ : ℝ) : trigThetaSin 0 θ = 0 := by simp
 
 /-- Secular cosine function `θ ↦ θ * Real.cos (k * θ)` of frequency `k : ℕ`. -/
@@ -77,8 +83,10 @@ noncomputable def trigThetaCos (k : ℕ) (θ : ℝ) : ℝ := θ * Real.cos ((k :
 
 theorem trigThetaCos_def (k : ℕ) :
     trigThetaCos k = fun θ ↦ θ * Real.cos ((k : ℝ) * θ) := by rfl
+
 @[simp, grind =] theorem trigThetaCos_apply (k : ℕ) (θ : ℝ) :
     trigThetaCos k θ = θ * Real.cos ((k : ℝ) * θ) := by rfl
+
 theorem trigThetaCos_zero (θ : ℝ) : trigThetaCos 0 θ = θ := by simp
 
 /-- Derivative of `trigCos k` at `θ`: `-k * trigSin k θ`. -/

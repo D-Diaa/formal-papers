@@ -332,22 +332,30 @@ instance instModule : Module 𝕜 (HilbertTensorPower 𝕜 H m) :=
   fast_instance% (addEquiv 𝕜 H m).module 𝕜
 
 @[simp] theorem toTensor_zero : (0 : HilbertTensorPower 𝕜 H m).toTensor = 0 := rfl
+
 @[simp] theorem toTensor_add (x y : HilbertTensorPower 𝕜 H m) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 @[simp] theorem toTensor_neg (x : HilbertTensorPower 𝕜 H m) : (-x).toTensor = -x.toTensor := rfl
+
 @[simp] theorem toTensor_sub (x y : HilbertTensorPower 𝕜 H m) :
     (x - y).toTensor = x.toTensor - y.toTensor := rfl
+
 @[simp] theorem toTensor_smul (c : 𝕜) (x : HilbertTensorPower 𝕜 H m) :
     (c • x).toTensor = c • x.toTensor := rfl
 
 @[simp] theorem ofTensor_zero :
     ofTensor (𝕜 := 𝕜) (H := H) (m := m) (0 : ⨂[𝕜]^m H) = 0 := rfl
+
 @[simp] theorem ofTensor_add (x y : ⨂[𝕜]^m H) :
     ofTensor (𝕜 := 𝕜) (H := H) (m := m) (x + y) = ofTensor x + ofTensor y := rfl
+
 @[simp] theorem ofTensor_neg (x : ⨂[𝕜]^m H) :
     ofTensor (𝕜 := 𝕜) (H := H) (m := m) (-x) = -ofTensor x := rfl
+
 @[simp] theorem ofTensor_sub (x y : ⨂[𝕜]^m H) :
     ofTensor (𝕜 := 𝕜) (H := H) (m := m) (x - y) = ofTensor x - ofTensor y := rfl
+
 @[simp] theorem ofTensor_smul (c : 𝕜) (x : ⨂[𝕜]^m H) :
     ofTensor (𝕜 := 𝕜) (H := H) (m := m) (c • x) = c • ofTensor x := rfl
 

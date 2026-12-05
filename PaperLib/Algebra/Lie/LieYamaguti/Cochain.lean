@@ -1076,19 +1076,28 @@ namespace LieYamagutiDiagCochain
 variable {R L V}
 
 instance instZero : Zero (LieYamagutiDiagCochain R L V) := ⟨⟨0⟩⟩
+
 instance instInhabited : Inhabited (LieYamagutiDiagCochain R L V) := ⟨0⟩
+
 instance instAdd : Add (LieYamagutiDiagCochain R L V) := ⟨fun f g ↦ ⟨f.toCochain + g.toCochain⟩⟩
+
 instance instNeg : Neg (LieYamagutiDiagCochain R L V) := ⟨fun f ↦ ⟨-f.toCochain⟩⟩
+
 instance instSub : Sub (LieYamagutiDiagCochain R L V) := ⟨fun f g ↦ ⟨f.toCochain - g.toCochain⟩⟩
+
 instance instSMul : SMul R (LieYamagutiDiagCochain R L V) := ⟨fun r f ↦ ⟨r • f.toCochain⟩⟩
 
 @[simp] theorem toCochain_zero : (0 : LieYamagutiDiagCochain R L V).toCochain = 0 := rfl
+
 @[simp] theorem toCochain_add (f g : LieYamagutiDiagCochain R L V) :
     (f + g).toCochain = f.toCochain + g.toCochain := rfl
+
 @[simp] theorem toCochain_neg (f : LieYamagutiDiagCochain R L V) :
     (-f).toCochain = -f.toCochain := rfl
+
 @[simp] theorem toCochain_sub (f g : LieYamagutiDiagCochain R L V) :
     (f - g).toCochain = f.toCochain - g.toCochain := rfl
+
 @[simp] theorem toCochain_smul (r : R) (f : LieYamagutiDiagCochain R L V) :
     (r • f).toCochain = r • f.toCochain := rfl
 

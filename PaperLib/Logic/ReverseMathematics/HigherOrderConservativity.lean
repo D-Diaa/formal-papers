@@ -76,20 +76,25 @@ private lemma eq_zero_of_le_one_of_ne_one {M₀ : Type*} [ExpArith M₀] {a : M�
 
 private noncomputable def combK {M : TypeStructure} (hC : M.HasCombinators) (σ τ : SimpleType) :
     M.carrier (σ ⇒ τ ⇒ σ) := Classical.choose (hC.1 σ τ)
+
 private lemma app_combK {M : TypeStructure} (hC : M.HasCombinators) {σ τ : SimpleType}
     (x : M.carrier σ) (y : M.carrier τ) :
     M.app (M.app (combK hC σ τ) x) y = x := Classical.choose_spec (hC.1 σ τ) x y
+
 private noncomputable def combS {M : TypeStructure} (hC : M.HasCombinators) (σ τ ρ : SimpleType) :
     M.carrier ((σ ⇒ τ ⇒ ρ) ⇒ (σ ⇒ τ) ⇒ σ ⇒ ρ) := Classical.choose (hC.2 σ τ ρ)
+
 private lemma app_combS {M : TypeStructure} (hC : M.HasCombinators) {σ τ ρ : SimpleType}
     (x : M.carrier (σ ⇒ τ ⇒ ρ)) (y : M.carrier (σ ⇒ τ)) (z : M.carrier σ) :
     M.app (M.app (M.app (combS hC σ τ ρ) x) y) z = M.app (M.app x z) (M.app y z) :=
   Classical.choose_spec (hC.2 σ τ ρ) x y z
+
 private noncomputable def combB {M : TypeStructure} (hC : M.HasCombinators)
     (σ τ ρ : SimpleType) : M.carrier ((τ ⇒ ρ) ⇒ (σ ⇒ τ) ⇒ σ ⇒ ρ) :=
   M.app (M.app (combS hC (τ ⇒ ρ) (σ ⇒ τ ⇒ ρ) ((σ ⇒ τ) ⇒ σ ⇒ ρ))
     (M.app (combK hC ((σ ⇒ τ ⇒ ρ) ⇒ (σ ⇒ τ) ⇒ σ ⇒ ρ) (τ ⇒ ρ)) (combS hC σ τ ρ)))
     (combK hC (τ ⇒ ρ) σ)
+
 private lemma app_combB {M : TypeStructure} (hC : M.HasCombinators) {σ τ ρ : SimpleType}
     (g : M.carrier (τ ⇒ ρ)) (f : M.carrier (σ ⇒ τ)) (x : M.carrier σ) :
     M.app (M.app (M.app (combB hC σ τ ρ) g) f) x = M.app g (M.app f x) := by
@@ -97,22 +102,28 @@ private lemma app_combB {M : TypeStructure} (hC : M.HasCombinators) {σ τ ρ : 
 
 private noncomputable def opEqInd {M : TypeStructure} (hA : M.HasArithOps) :
     M.carrier (.base ⇒ .base ⇒ .base) := Classical.choose hA.2.2.2.2.2.1
+
 private lemma eval_opEqInd_le {M : TypeStructure} (hA : M.HasArithOps) (x y : M.natCarrier) :
     M.toNat (M.app (M.app (opEqInd hA) (M.ofNat x)) (M.ofNat y)) ≤ 1 :=
   (Classical.choose_spec hA.2.2.2.2.2.1 x y).1
+
 private lemma eval_opEqInd_eq_one_iff {M : TypeStructure} (hA : M.HasArithOps)
     (x y : M.natCarrier) :
     M.toNat (M.app (M.app (opEqInd hA) (M.ofNat x)) (M.ofNat y)) = 1 ↔ x = y :=
   (Classical.choose_spec hA.2.2.2.2.2.1 x y).2
+
 private noncomputable def opLeInd {M : TypeStructure} (hA : M.HasArithOps) :
     M.carrier (.base ⇒ .base ⇒ .base) := Classical.choose hA.2.2.2.2.2.2.1
+
 private lemma eval_opLeInd_le {M : TypeStructure} (hA : M.HasArithOps) (x y : M.natCarrier) :
     M.toNat (M.app (M.app (opLeInd hA) (M.ofNat x)) (M.ofNat y)) ≤ 1 :=
   (Classical.choose_spec hA.2.2.2.2.2.2.1 x y).1
+
 private lemma eval_opLeInd_eq_one_iff {M : TypeStructure} (hA : M.HasArithOps)
     (x y : M.natCarrier) :
     M.toNat (M.app (M.app (opLeInd hA) (M.ofNat x)) (M.ofNat y)) = 1 ↔ x ≤ y :=
   (Classical.choose_spec hA.2.2.2.2.2.2.1 x y).2
+
 private lemma leInd_one_iff_imp {M : TypeStructure} (hA : M.HasArithOps) {a b : M.natCarrier}
     (ha : a ≤ 1) (hb : b ≤ 1) :
     M.toNat (M.app (M.app (opLeInd hA) (M.ofNat a)) (M.ofNat b)) = 1 ↔ (a = 1 → b = 1) := by
@@ -125,14 +136,17 @@ private lemma leInd_one_iff_imp {M : TypeStructure} (hA : M.HasArithOps) {a b : 
 private noncomputable def toBinOp {M : TypeStructure} (hC : M.HasCombinators)
     (hA : M.HasArithOps) : M.carrier ((.base ⇒ .base) ⇒ .base ⇒ .base) :=
   M.app (combB hC .base .base .base) (M.app (opEqInd hA) (M.ofNat 1))
+
 private lemma evalNat1_toBinOp {M : TypeStructure} (hC : M.HasCombinators) (hA : M.HasArithOps)
     (f : M.carrier (.base ⇒ .base)) (x : M.natCarrier) :
     M.evalNat1 (M.app (toBinOp hC hA) f) x =
       M.toNat (M.app (M.app (opEqInd hA) (M.ofNat 1)) (M.ofNat (M.evalNat1 f x))) := by
   rw [M.evalNat1_def, toBinOp, app_combB, ← M.ofNat_toNat (M.app f (M.ofNat x))]; rfl
+
 private lemma isBinSeq_toBinOp {M : TypeStructure} (hC : M.HasCombinators) (hA : M.HasArithOps)
     (f : M.carrier (.base ⇒ .base)) : M.IsBinSeq (M.app (toBinOp hC hA) f) :=
   M.isBinSeq_iff.mpr fun x ↦ by rw [evalNat1_toBinOp]; exact eval_opEqInd_le hA 1 _
+
 private lemma app_toBinOp_of_isBinSeq {M : TypeStructure} (hC : M.HasCombinators)
     (hA : M.HasArithOps) {f : M.carrier (.base ⇒ .base)} (hf : M.IsBinSeq f) :
     M.app (toBinOp hC hA) f = f := by

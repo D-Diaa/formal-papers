@@ -43,6 +43,7 @@ open Filter InnerProductSpace Real Set Topology
 open scoped ENNReal NNReal
 
 private abbrev Plane2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev Sphere2 := Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1
 
 local instance instIsFiniteMeasureToSphereTwo :
@@ -53,6 +54,7 @@ section RealHilbertTransformPV
 
 private lemma ofReal_supp {u : ℝ → ℝ} (hsu : HasCompactSupport u) :
     HasCompactSupport fun t ↦ (u t : ℂ) := hsu.comp_left Complex.ofReal_zero
+
 private lemma ofReal_c1 {u : ℝ → ℝ} (hu : ContDiff ℝ 1 u) :
     ContDiff ℝ 1 fun t ↦ (u t : ℂ) := Complex.ofRealCLM.contDiff.comp hu
 

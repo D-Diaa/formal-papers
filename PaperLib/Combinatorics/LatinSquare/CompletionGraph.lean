@@ -40,30 +40,40 @@ variable {α : Type*}
 
 /-- Embed a row index `r : α` as `(0, r)` in `Fin 3 × α`. -/
 def latinRowVertex (r : α) : Fin 3 × α := (0, r)
+
 /-- Definitional unfolding of `latinRowVertex`. -/
 lemma latinRowVertex_def (r : α) : latinRowVertex r = (0, r) := rfl
+
 /-- The part tag of `latinRowVertex r` is `0`. -/
 @[simp, grind =] lemma latinRowVertex_fst (r : α) : (latinRowVertex r).1 = 0 := rfl
+
 /-- The payload coordinate of `latinRowVertex r` is `r`. -/
 @[simp, grind =] lemma latinRowVertex_snd (r : α) : (latinRowVertex r).2 = r := rfl
+
 /-- `latinRowVertex` is injective. -/
 theorem latinRowVertex_injective : Function.Injective (latinRowVertex (α := α)) :=
   fun _ _ h ↦ (Prod.mk.inj h).2
+
 /-- Equality of row vertices `latinRowVertex r₁ = latinRowVertex r₂` is equivalent to `r₁ = r₂`. -/
 @[simp, grind =] lemma latinRowVertex_inj {r₁ r₂ : α} :
     latinRowVertex r₁ = latinRowVertex r₂ ↔ r₁ = r₂ := latinRowVertex_injective.eq_iff
 
 /-- Embed a column index `c : α` as `(1, c)` in `Fin 3 × α`. -/
 def latinColVertex (c : α) : Fin 3 × α := (1, c)
+
 /-- Definitional unfolding of `latinColVertex`. -/
 lemma latinColVertex_def (c : α) : latinColVertex c = (1, c) := rfl
+
 /-- The part tag of `latinColVertex c` is `1`. -/
 @[simp, grind =] lemma latinColVertex_fst (c : α) : (latinColVertex c).1 = 1 := rfl
+
 /-- The payload coordinate of `latinColVertex c` is `c`. -/
 @[simp, grind =] lemma latinColVertex_snd (c : α) : (latinColVertex c).2 = c := rfl
+
 /-- `latinColVertex` is injective. -/
 theorem latinColVertex_injective : Function.Injective (latinColVertex (α := α)) :=
   fun _ _ h ↦ (Prod.mk.inj h).2
+
 /-- Equality of column vertices `latinColVertex c₁ = latinColVertex c₂` is equivalent to
 `c₁ = c₂`. -/
 @[simp, grind =] lemma latinColVertex_inj {c₁ c₂ : α} :
@@ -71,15 +81,20 @@ theorem latinColVertex_injective : Function.Injective (latinColVertex (α := α)
 
 /-- Embed a symbol `s : α` as `(2, s)` in `Fin 3 × α`. -/
 def latinSymVertex (s : α) : Fin 3 × α := (2, s)
+
 /-- Definitional unfolding of `latinSymVertex`. -/
 lemma latinSymVertex_def (s : α) : latinSymVertex s = (2, s) := rfl
+
 /-- The part tag of `latinSymVertex s` is `2`. -/
 @[simp, grind =] lemma latinSymVertex_fst (s : α) : (latinSymVertex s).1 = 2 := rfl
+
 /-- The payload coordinate of `latinSymVertex s` is `s`. -/
 @[simp, grind =] lemma latinSymVertex_snd (s : α) : (latinSymVertex s).2 = s := rfl
+
 /-- `latinSymVertex` is injective. -/
 theorem latinSymVertex_injective : Function.Injective (latinSymVertex (α := α)) :=
   fun _ _ h ↦ (Prod.mk.inj h).2
+
 /-- Equality of symbol vertices `latinSymVertex s₁ = latinSymVertex s₂` is equivalent to
 `s₁ = s₂`. -/
 @[simp, grind =] lemma latinSymVertex_inj {s₁ s₂ : α} :
@@ -88,9 +103,11 @@ theorem latinSymVertex_injective : Function.Injective (latinSymVertex (α := α)
 /-- Every row vertex is distinct from every column vertex. -/
 @[simp] lemma latinRowVertex_ne_latinColVertex (r c : α) : latinRowVertex r ≠ latinColVertex c :=
   fun h ↦ nomatch (Prod.mk.inj h).1
+
 /-- Every row vertex is distinct from every symbol vertex. -/
 @[simp] lemma latinRowVertex_ne_latinSymVertex (r s : α) : latinRowVertex r ≠ latinSymVertex s :=
   fun h ↦ nomatch (Prod.mk.inj h).1
+
 /-- Every column vertex is distinct from every symbol vertex. -/
 @[simp] lemma latinColVertex_ne_latinSymVertex (c s : α) : latinColVertex c ≠ latinSymVertex s :=
   fun h ↦ nomatch (Prod.mk.inj h).1
@@ -102,16 +119,21 @@ variable (α : Type*) [Fintype α]
 
 /-- Finite part $X_R = \{(0, r) \mid r \in \alpha\}$ of row vertices in `Fin 3 × α`. -/
 def latinRowPart : Finset (Fin 3 × α) := Finset.univ.map ⟨latinRowVertex, latinRowVertex_injective⟩
+
 /-- Definitional unfolding of `latinRowPart`. -/
 lemma latinRowPart_def :
     latinRowPart α = Finset.univ.map ⟨latinRowVertex, latinRowVertex_injective⟩ := rfl
+
 /-- Finite part $Y_C = \{(1, c) \mid c \in \alpha\}$ of column vertices in `Fin 3 × α`. -/
 def latinColPart : Finset (Fin 3 × α) := Finset.univ.map ⟨latinColVertex, latinColVertex_injective⟩
+
 /-- Definitional unfolding of `latinColPart`. -/
 lemma latinColPart_def :
     latinColPart α = Finset.univ.map ⟨latinColVertex, latinColVertex_injective⟩ := rfl
+
 /-- Finite part $Z_S = \{(2, s) \mid s \in \alpha\}$ of symbol vertices in `Fin 3 × α`. -/
 def latinSymPart : Finset (Fin 3 × α) := Finset.univ.map ⟨latinSymVertex, latinSymVertex_injective⟩
+
 /-- Definitional unfolding of `latinSymPart`. -/
 lemma latinSymPart_def :
     latinSymPart α = Finset.univ.map ⟨latinSymVertex, latinSymVertex_injective⟩ := rfl
@@ -119,9 +141,11 @@ lemma latinSymPart_def :
 /-- `latinRowPart α` has cardinality `Fintype.card α`. -/
 @[simp, grind =] theorem card_latinRowPart : (latinRowPart α).card = Fintype.card α := by
   simp [latinRowPart_def]
+
 /-- `latinColPart α` has cardinality `Fintype.card α`. -/
 @[simp, grind =] theorem card_latinColPart : (latinColPart α).card = Fintype.card α := by
   simp [latinColPart_def]
+
 /-- `latinSymPart α` has cardinality `Fintype.card α`. -/
 @[simp, grind =] theorem card_latinSymPart : (latinSymPart α).card = Fintype.card α := by
   simp [latinSymPart_def]
@@ -135,9 +159,11 @@ private lemma mem_part_of_map {i : Fin 3} (emb : α ↪ Fin 3 × α) (h : ∀ a,
 /-- A tagged vertex `v : Fin 3 × α` belongs to `latinRowPart α` if and only if `v.1 = 0`. -/
 @[simp, grind =] lemma mem_latinRowPart_iff {v : Fin 3 × α} : v ∈ latinRowPart α ↔ v.1 = 0 :=
   mem_part_of_map ⟨latinRowVertex, latinRowVertex_injective⟩ fun _ ↦ rfl
+
 /-- A tagged vertex `v : Fin 3 × α` belongs to `latinColPart α` if and only if `v.1 = 1`. -/
 @[simp, grind =] lemma mem_latinColPart_iff {v : Fin 3 × α} : v ∈ latinColPart α ↔ v.1 = 1 :=
   mem_part_of_map ⟨latinColVertex, latinColVertex_injective⟩ fun _ ↦ rfl
+
 /-- A tagged vertex `v : Fin 3 × α` belongs to `latinSymPart α` if and only if `v.1 = 2`. -/
 @[simp, grind =] lemma mem_latinSymPart_iff {v : Fin 3 × α} : v ∈ latinSymPart α ↔ v.1 = 2 :=
   mem_part_of_map ⟨latinSymVertex, latinSymVertex_injective⟩ fun _ ↦ rfl
@@ -170,9 +196,11 @@ variable {α : Type*} [Fintype α]
 /-- Row and column vertex parts are disjoint. -/
 lemma disjoint_latinRowPart_latinColPart : Disjoint (latinRowPart α) (latinColPart α) :=
   disjoint_parts (by decide) (fun _ ↦ mem_latinRowPart_iff) (fun _ ↦ mem_latinColPart_iff)
+
 /-- Row and symbol vertex parts are disjoint. -/
 lemma disjoint_latinRowPart_latinSymPart : Disjoint (latinRowPart α) (latinSymPart α) :=
   disjoint_parts (by decide) (fun _ ↦ mem_latinRowPart_iff) (fun _ ↦ mem_latinSymPart_iff)
+
 /-- Column and symbol vertex parts are disjoint. -/
 lemma disjoint_latinColPart_latinSymPart : Disjoint (latinColPart α) (latinSymPart α) :=
   disjoint_parts (by decide) (fun _ ↦ mem_latinColPart_iff) (fun _ ↦ mem_latinSymPart_iff)
@@ -184,13 +212,16 @@ section FilledAndUsedSets
 /-- Set $F_{\mathrm{row}}(P, r)$ of filled columns in row `r` of a partial array `P`. -/
 def filledColsInRow {α β γ : Type*} [Fintype β] (P : α → β → Option γ) (r : α) : Finset β :=
   Finset.univ.filter (fun c ↦ (P r c).isSome)
+
 /-- Definitional unfolding of `filledColsInRow`. -/
 lemma filledColsInRow_def {α β γ : Type*} [Fintype β] (P : α → β → Option γ) (r : α) :
     filledColsInRow P r = Finset.univ.filter (fun c ↦ (P r c).isSome) := rfl
+
 /-- A column `c` belongs to `filledColsInRow P r` if and only if `P r c ≠ none`. -/
 @[simp, grind =] lemma mem_filledColsInRow_iff {α β γ : Type*} [Fintype β] {P : α → β → Option γ}
     {r : α} {c : β} : c ∈ filledColsInRow P r ↔ P r c ≠ none := by
   simp [filledColsInRow_def, Option.isSome_iff_ne_none]
+
 /-- A column `c` belongs to `filledColsInRow P r` iff `P r c = some s` for some symbol `s`. -/
 lemma mem_filledColsInRow_iff_exists {α β γ : Type*} [Fintype β] {P : α → β → Option γ}
     {r : α} {c : β} : c ∈ filledColsInRow P r ↔ ∃ s, P r c = some s :=
@@ -199,13 +230,16 @@ lemma mem_filledColsInRow_iff_exists {α β γ : Type*} [Fintype β] {P : α →
 /-- Set $F_{\mathrm{col}}(P, c)$ of filled rows in column `c` of a partial array `P`. -/
 def filledRowsInCol {α β γ : Type*} [Fintype α] (P : α → β → Option γ) (c : β) : Finset α :=
   Finset.univ.filter (fun r ↦ (P r c).isSome)
+
 /-- Definitional unfolding of `filledRowsInCol`. -/
 lemma filledRowsInCol_def {α β γ : Type*} [Fintype α] (P : α → β → Option γ) (c : β) :
     filledRowsInCol P c = Finset.univ.filter (fun r ↦ (P r c).isSome) := rfl
+
 /-- A row `r` belongs to `filledRowsInCol P c` if and only if `P r c ≠ none`. -/
 @[simp, grind =] lemma mem_filledRowsInCol_iff {α β γ : Type*} [Fintype α] {P : α → β → Option γ}
     {c : β} {r : α} : r ∈ filledRowsInCol P c ↔ P r c ≠ none := by
   simp [filledRowsInCol_def, Option.isSome_iff_ne_none]
+
 /-- A row `r` belongs to `filledRowsInCol P c` iff `P r c = some s` for some symbol `s`. -/
 lemma mem_filledRowsInCol_iff_exists {α β γ : Type*} [Fintype α] {P : α → β → Option γ}
     {c : β} {r : α} : r ∈ filledRowsInCol P c ↔ ∃ s, P r c = some s :=
@@ -214,10 +248,12 @@ lemma mem_filledRowsInCol_iff_exists {α β γ : Type*} [Fintype α] {P : α →
 /-- Set $U_{\mathrm{row}}(P, r)$ of symbols occurring in row `r` of a partial array `P`. -/
 def usedSymsInRow {α β γ : Type*} [Fintype β] [DecidableEq γ]
     (P : α → β → Option γ) (r : α) : Finset γ := Finset.univ.biUnion (fun c ↦ (P r c).toFinset)
+
 /-- Definitional unfolding of `usedSymsInRow`. -/
 lemma usedSymsInRow_def {α β γ : Type*} [Fintype β] [DecidableEq γ]
     (P : α → β → Option γ) (r : α) :
     usedSymsInRow P r = Finset.univ.biUnion (fun c ↦ (P r c).toFinset) := rfl
+
 /-- A symbol `s` belongs to `usedSymsInRow P r` if and only if `P r c = some s` for some `c`. -/
 @[simp, grind =] lemma mem_usedSymsInRow_iff {α β γ : Type*} [Fintype β] [DecidableEq γ]
     {P : α → β → Option γ} {r : α} {s : γ} :
@@ -226,10 +262,12 @@ lemma usedSymsInRow_def {α β γ : Type*} [Fintype β] [DecidableEq γ]
 /-- Set $U_{\mathrm{col}}(P, c)$ of symbols occurring in column `c` of a partial array `P`. -/
 def usedSymsInCol {α β γ : Type*} [Fintype α] [DecidableEq γ]
     (P : α → β → Option γ) (c : β) : Finset γ := Finset.univ.biUnion (fun r ↦ (P r c).toFinset)
+
 /-- Definitional unfolding of `usedSymsInCol`. -/
 lemma usedSymsInCol_def {α β γ : Type*} [Fintype α] [DecidableEq γ]
     (P : α → β → Option γ) (c : β) :
     usedSymsInCol P c = Finset.univ.biUnion (fun r ↦ (P r c).toFinset) := rfl
+
 /-- A symbol `s` belongs to `usedSymsInCol P c` if and only if `P r c = some s` for some `r`. -/
 @[simp, grind =] lemma mem_usedSymsInCol_iff {α β γ : Type*} [Fintype α] [DecidableEq γ]
     {P : α → β → Option γ} {c : β} {s : γ} :
@@ -277,22 +315,27 @@ lemma partialLatinResidualGraph_adj_iff (P : α → α → Option α) (u v : Fin
 @[simp, grind =] lemma partialLatinResidualGraph_adj_zero_one (P : α → α → Option α) (r c : α) :
     (partialLatinResidualGraph P).Adj (0, r) (1, c) ↔ P r c = none := by
   simp [partialLatinResidualGraph_adj_iff]
+
 /-- Column `(1, c)` and row `(0, r)` are adjacent iff cell `(r, c)` is empty in `P`. -/
 @[simp, grind =] lemma partialLatinResidualGraph_adj_one_zero (P : α → α → Option α) (c r : α) :
     (partialLatinResidualGraph P).Adj (1, c) (0, r) ↔ P r c = none := by
   simp [partialLatinResidualGraph_adj_iff]
+
 /-- Column `(1, c)` and symbol `(2, s)` are adjacent iff `s` does not occur in column `c`. -/
 @[simp, grind =] lemma partialLatinResidualGraph_adj_one_two (P : α → α → Option α) (c s : α) :
     (partialLatinResidualGraph P).Adj (1, c) (2, s) ↔ ∀ r, P r c ≠ some s := by
   simp [partialLatinResidualGraph_adj_iff]
+
 /-- Symbol `(2, s)` and column `(1, c)` are adjacent iff `s` does not occur in column `c`. -/
 @[simp, grind =] lemma partialLatinResidualGraph_adj_two_one (P : α → α → Option α) (s c : α) :
     (partialLatinResidualGraph P).Adj (2, s) (1, c) ↔ ∀ r, P r c ≠ some s := by
   simp [partialLatinResidualGraph_adj_iff]
+
 /-- Symbol `(2, s)` and row `(0, r)` are adjacent iff `s` does not occur in row `r`. -/
 @[simp, grind =] lemma partialLatinResidualGraph_adj_two_zero (P : α → α → Option α) (s r : α) :
     (partialLatinResidualGraph P).Adj (2, s) (0, r) ↔ ∀ c, P r c ≠ some s := by
   simp [partialLatinResidualGraph_adj_iff]
+
 /-- Row `(0, r)` and symbol `(2, s)` are adjacent iff `s` does not occur in row `r`. -/
 @[simp, grind =] lemma partialLatinResidualGraph_adj_zero_two (P : α → α → Option α) (r s : α) :
     (partialLatinResidualGraph P).Adj (0, r) (2, s) ↔ ∀ c, P r c ≠ some s := by
@@ -302,10 +345,12 @@ lemma partialLatinResidualGraph_adj_iff (P : α → α → Option α) (u v : Fin
 @[simp, grind =] lemma partialLatinResidualGraph_adj_row_col (P : α → α → Option α) (r c : α) :
     (partialLatinResidualGraph P).Adj (latinRowVertex r) (latinColVertex c) ↔ P r c = none :=
   partialLatinResidualGraph_adj_zero_one P r c
+
 /-- `latinColVertex c` and `latinSymVertex s` are adjacent iff `s` never occurs in column `c`. -/
 @[simp, grind =] lemma partialLatinResidualGraph_adj_col_sym (P : α → α → Option α) (c s : α) :
     (partialLatinResidualGraph P).Adj (latinColVertex c) (latinSymVertex s) ↔
       ∀ r, P r c ≠ some s := partialLatinResidualGraph_adj_one_two P c s
+
 /-- `latinSymVertex s` and `latinRowVertex r` are adjacent iff `s` never occurs in row `r`. -/
 @[simp, grind =] lemma partialLatinResidualGraph_adj_sym_row (P : α → α → Option α) (s r : α) :
     (partialLatinResidualGraph P).Adj (latinSymVertex s) (latinRowVertex r) ↔
@@ -347,9 +392,11 @@ theorem IsPartialLatinSquare.flip {α β γ : Type*} {P : α → β → Option �
 /-- Number $f_{\mathrm{row}}(r) = |F_{\mathrm{row}}(P, r)|$ of filled cells in row `r` of `P`. -/
 def rowFilledCount {α : Type*} [Fintype α] (P : α → α → Option α) (r : α) : ℕ :=
   (filledColsInRow P r).card
+
 /-- Definitional unfolding of `rowFilledCount`. -/
 lemma rowFilledCount_def {α : Type*} [Fintype α] (P : α → α → Option α) (r : α) :
     rowFilledCount P r = (filledColsInRow P r).card := rfl
+
 /-- `rowFilledCount P r` is bounded above by `Fintype.card α`. -/
 theorem rowFilledCount_le_card {α : Type*} [Fintype α] (P : α → α → Option α) (r : α) :
     rowFilledCount P r ≤ Fintype.card α := Finset.card_le_univ (filledColsInRow P r)
@@ -357,9 +404,11 @@ theorem rowFilledCount_le_card {α : Type*} [Fintype α] (P : α → α → Opti
 /-- Number $f_{\mathrm{col}}(c) = |F_{\mathrm{col}}(P, c)|$ of filled cells in column `c` of `P`. -/
 def colFilledCount {α : Type*} [Fintype α] (P : α → α → Option α) (c : α) : ℕ :=
   (filledRowsInCol P c).card
+
 /-- Definitional unfolding of `colFilledCount`. -/
 lemma colFilledCount_def {α : Type*} [Fintype α] (P : α → α → Option α) (c : α) :
     colFilledCount P c = (filledRowsInCol P c).card := rfl
+
 /-- `colFilledCount P c` is bounded above by `Fintype.card α`. -/
 theorem colFilledCount_le_card {α : Type*} [Fintype α] (P : α → α → Option α) (c : α) :
     colFilledCount P c ≤ Fintype.card α := Finset.card_le_univ (filledRowsInCol P c)
@@ -367,6 +416,7 @@ theorem colFilledCount_le_card {α : Type*} [Fintype α] (P : α → α → Opti
 /-- Number $f_{\mathrm{sym}}(s)$ of filled cells of `P` containing symbol `s`. -/
 def symFilledCount {α : Type*} [Fintype α] [DecidableEq α] (P : α → α → Option α) (s : α) : ℕ :=
   (Finset.univ.filter (fun rc : α × α ↦ P rc.1 rc.2 = some s)).card
+
 /-- Definitional unfolding of `symFilledCount`. -/
 lemma symFilledCount_def {α : Type*} [Fintype α] [DecidableEq α]
     (P : α → α → Option α) (s : α) :
@@ -584,9 +634,11 @@ variable {α : Type*} [DecidableEq α]
 `Fin 3 × α` representing placing symbol `s` in cell `(r, c)`. -/
 def latinCellTriangle (r c s : α) : Finset (Fin 3 × α) :=
   {latinRowVertex r, latinColVertex c, latinSymVertex s}
+
 /-- Definitional unfolding of `latinCellTriangle`. -/
 lemma latinCellTriangle_def (r c s : α) :
     latinCellTriangle r c s = {latinRowVertex r, latinColVertex c, latinSymVertex s} := rfl
+
 /-- Membership of `v` in `latinCellTriangle r c s` characterizes its three tagged vertices. -/
 @[simp, grind =] lemma mem_latinCellTriangle_iff {r c s : α} {v : Fin 3 × α} :
     v ∈ latinCellTriangle r c s ↔
@@ -622,10 +674,12 @@ def partialLatinResidualTriangles (P : α → α → Option α) (L : α → α �
     Finset (Finset (Fin 3 × α)) :=
   (Finset.univ.filter (fun rc : α × α ↦ P rc.1 rc.2 = none)).image
     (fun rc ↦ latinCellTriangle rc.1 rc.2 (L rc.1 rc.2))
+
 /-- Definitional unfolding of `partialLatinResidualTriangles`. -/
 lemma partialLatinResidualTriangles_def (P : α → α → Option α) (L : α → α → α) :
     partialLatinResidualTriangles P L = (Finset.univ.filter (fun rc : α × α ↦
       P rc.1 rc.2 = none)).image (fun rc ↦ latinCellTriangle rc.1 rc.2 (L rc.1 rc.2)) := rfl
+
 /-- Membership of `T` in `partialLatinResidualTriangles P L` holds iff `T` is the cell triangle
 of `L` at some empty cell `(r, c)` of `P`. -/
 @[simp, grind =] lemma mem_partialLatinResidualTriangles_iff {P : α → α → Option α}
@@ -855,12 +909,14 @@ lemma partialLatinCompletionEquiv_def {P : α → α → Option α} (hP : IsPart
             partialExtends_iff.mpr fun _ _ _ hp ↦ partialLatinCompletionTable_of_eq_some 𝓣.2 hp⟩
         left_inv := (partialLatinCompletionEquiv hP).left_inv
         right_inv := (partialLatinCompletionEquiv hP).right_inv } := rfl
+
 /-- Evaluating `partialLatinCompletionEquiv hP` on `L` returns
 `partialLatinResidualTriangles P L.1`. -/
 @[simp, grind =] lemma partialLatinCompletionEquiv_apply {P : α → α → Option α}
     (hP : IsPartialLatinSquare P) (L : {L : LatinSquare α // PartialExtends P L}) :
     ((partialLatinCompletionEquiv hP L).1 : Finset (Finset (Fin 3 × α))) =
       partialLatinResidualTriangles P L.1 := rfl
+
 /-- Evaluating `(partialLatinCompletionEquiv hP).symm 𝓣` at `(r, c)` returns
 `partialLatinCompletionTable 𝓣.2 r c`. -/
 @[simp, grind =] lemma partialLatinCompletionEquiv_symm_apply {P : α → α → Option α}
@@ -905,11 +961,13 @@ lemma latinSquareEquivResidualTriangleDecompNone_def :
          left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl } :
         LatinSquare α ≃ {L : LatinSquare α // PartialExtends (fun _ _ ↦ none) L}).trans
         (partialLatinCompletionEquiv isPartialLatinSquare_none) := rfl
+
 /-- Evaluating `latinSquareEquivResidualTriangleDecompNone` on `L` returns
 `partialLatinResidualTriangles (fun _ _ ↦ none) L`. -/
 @[simp, grind =] lemma latinSquareEquivResidualTriangleDecompNone_apply (L : LatinSquare α) :
     ((latinSquareEquivResidualTriangleDecompNone L).1 : Finset (Finset (Fin 3 × α))) =
       partialLatinResidualTriangles (fun _ _ ↦ none) L := rfl
+
 /-- Evaluating `latinSquareEquivResidualTriangleDecompNone.symm 𝓣` at `(r, c)` returns
 `partialLatinCompletionTable 𝓣.2 r c`. -/
 @[simp, grind =] lemma latinSquareEquivResidualTriangleDecompNone_symm_apply

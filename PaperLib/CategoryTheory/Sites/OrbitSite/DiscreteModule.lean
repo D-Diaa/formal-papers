@@ -380,21 +380,29 @@ noncomputable abbrev ofHom {V W : Type u} [AddCommGroup V] [Module (SkewMonoidAl
   ConcreteCategory.ofHom (C := DiscreteSkewModCat G A) f
 
 @[simp] theorem hom_id {V : DiscreteSkewModCat G A} : (𝟙 V : V ⟶ V).hom = LinearMap.id := rfl
+
 theorem id_apply (V : DiscreteSkewModCat G A) (v : V) : (𝟙 V : V ⟶ V) v = v := by simp
+
 @[simp] theorem hom_comp {V W Z : DiscreteSkewModCat G A} (f : V ⟶ W) (g : W ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 theorem comp_apply {V W Z : DiscreteSkewModCat G A} (f : V ⟶ W) (g : W ⟶ Z) (v : V) :
     (f ≫ g) v = g (f v) := by simp
+
 @[ext] theorem hom_ext {V W : DiscreteSkewModCat G A} {f g : V ⟶ W} (hf : f.hom = g.hom) :
     f = g := Hom.ext hf
+
 @[simp] theorem hom_ofHom {V W : Type u} [AddCommGroup V] [Module (SkewMonoidAlgebra A G) V]
     [IsDiscreteSkewModule G A V] [AddCommGroup W] [Module (SkewMonoidAlgebra A G) W]
     [IsDiscreteSkewModule G A W] (f : V →ₗ[SkewMonoidAlgebra A G] W) :
     (ofHom (G := G) (A := A) f).hom = f := rfl
+
 @[simp] theorem ofHom_hom {V W : DiscreteSkewModCat G A} (f : V ⟶ W) : ofHom f.hom = f := rfl
+
 @[simp] theorem ofHom_id {V : Type u} [AddCommGroup V] [Module (SkewMonoidAlgebra A G) V]
     [IsDiscreteSkewModule G A V] :
     ofHom (G := G) (A := A) LinearMap.id = 𝟙 (of V : DiscreteSkewModCat G A) := rfl
+
 @[simp] theorem ofHom_comp {V W Z : Type u} [AddCommGroup V] [Module (SkewMonoidAlgebra A G) V]
     [IsDiscreteSkewModule G A V] [AddCommGroup W] [Module (SkewMonoidAlgebra A G) W]
     [IsDiscreteSkewModule G A W] [AddCommGroup Z] [Module (SkewMonoidAlgebra A G) Z]
@@ -402,10 +410,12 @@ theorem comp_apply {V W Z : DiscreteSkewModCat G A} (f : V ⟶ W) (g : W ⟶ Z) 
     (g : W →ₗ[SkewMonoidAlgebra A G] Z) :
     ofHom (G := G) (A := A) (g.comp f) =
       ofHom (G := G) (A := A) f ≫ ofHom (G := G) (A := A) g := rfl
+
 theorem ofHom_apply {V W : Type u} [AddCommGroup V] [Module (SkewMonoidAlgebra A G) V]
     [IsDiscreteSkewModule G A V] [AddCommGroup W] [Module (SkewMonoidAlgebra A G) W]
     [IsDiscreteSkewModule G A W] (f : V →ₗ[SkewMonoidAlgebra A G] W) (v : V) :
     ofHom (G := G) (A := A) f v = f v := rfl
+
 noncomputable instance instInhabited : Inhabited (DiscreteSkewModCat G A) :=
   let _ : IsDiscreteSkewModule G A PUnit :=
     ⟨fun _ ↦ by
@@ -548,8 +558,10 @@ private theorem neg_compat (ℳ : SheafOfModules.{u} (OrbitSite.ringSheaf G ℋ 
 noncomputable instance instZero (ℳ : SheafOfModules.{u} (OrbitSite.ringSheaf G ℋ A)) :
     Zero (SkewOrbitColimit ℳ) :=
   ⟨⟨OrbitColimit.const (P := ℳ.val.presheaf ⋙ forget AddCommGrpCat.{u}) (fun _ ↦ 0)⟩⟩
+
 noncomputable instance instAdd (ℳ : SheafOfModules.{u} (OrbitSite.ringSheaf G ℋ A)) :
     Add (SkewOrbitColimit ℳ) := ⟨fun x y ↦ ⟨OrbitColimit.lift₂ (fun _ u v ↦ u + v) x.val y.val⟩⟩
+
 noncomputable instance instNeg (ℳ : SheafOfModules.{u} (OrbitSite.ringSheaf G ℋ A)) :
     Neg (SkewOrbitColimit ℳ) where
   neg x := ⟨OrbitColimit.lift (fun H v ↦ OrbitColimit.mk _ H (-v))
@@ -559,16 +571,20 @@ noncomputable instance instNeg (ℳ : SheafOfModules.{u} (OrbitSite.ringSheaf G 
         OrbitColimit.mk (ℳ.val.presheaf ⋙ forget AddCommGrpCat.{u}) H (-v)
       rw [← neg_compat ℳ h v]
       exact OrbitColimit.mk_inclHom (ℳ.val.presheaf ⋙ forget AddCommGrpCat.{u}) h (-v)) x.val⟩
+
 @[simp] theorem mk_zero {ℳ : SheafOfModules.{u} (OrbitSite.ringSheaf G ℋ A)} (H : OrbitObj G ℋ) :
     mk H (0 : ℳ.val.obj (op H)) = 0 :=
   ext (OrbitColimit.const_eq_mk (P := ℳ.val.presheaf ⋙ forget AddCommGrpCat.{u}) (fun _ ↦ 0)
     (fun {_ _} h ↦ map_zero (ℳ.val.presheaf.map (OrbitObj.inclHom h).op).hom) H).symm
+
 @[simp] theorem mk_add {ℳ : SheafOfModules.{u} (OrbitSite.ringSheaf G ℋ A)} (H : OrbitObj G ℋ)
     (u v : ℳ.val.obj (op H)) : mk H (u + v) = mk H u + mk H v :=
   ext (OrbitColimit.lift₂_mk (P := ℳ.val.presheaf ⋙ forget AddCommGrpCat.{u})
     (fun _ u v ↦ u + v) (add_compat ℳ) H u v).symm
+
 @[simp] theorem mk_neg {ℳ : SheafOfModules.{u} (OrbitSite.ringSheaf G ℋ A)} (H : OrbitObj G ℋ)
     (v : ℳ.val.obj (op H)) : mk H (-v) = -mk H v := rfl
+
 noncomputable instance instAddCommGroup (ℳ : SheafOfModules.{u} (OrbitSite.ringSheaf G ℋ A)) :
     AddCommGroup (SkewOrbitColimit ℳ) where
   nsmul := nsmulRec

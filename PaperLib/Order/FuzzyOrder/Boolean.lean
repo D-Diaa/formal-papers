@@ -85,10 +85,13 @@ instance instEquivLike : EquivLike (FuzzyOrderIso X Y) X Y where
     cases e₁; cases e₂; congr; exact Equiv.coe_fn_injective h₁
 
 @[simp, grind =] lemma coe_toEquiv (e : FuzzyOrderIso X Y) : (e.toEquiv : X → Y) = e := rfl
+
 @[simp, grind =] lemma apply_symm_apply (e : FuzzyOrderIso X Y) (y : Y) :
     e (e.symm y) = y := e.toEquiv.apply_symm_apply y
+
 @[simp, grind =] lemma symm_apply_apply (e : FuzzyOrderIso X Y) (x : X) :
     e.symm (e x) = x := e.toEquiv.symm_apply_apply x
+
 @[simp, grind =] lemma map_hom (e : FuzzyOrderIso X Y) (x x' : X) :
     FuzzyRel.hom (e x) (e x') = FuzzyRel.hom x x' := e.map_hom' x x'
 

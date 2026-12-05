@@ -259,8 +259,10 @@ private noncomputable def pMat (U : Matrix.quditPauliGroup α β (Fin n)) :
   (U.1 : Matrix (Fin n → I → ZMod p) (Fin n → I → ZMod p) ℂ)
 
 private lemma pMat_one : pMat (1 : Matrix.quditPauliGroup α β (Fin n)) = 1 := rfl
+
 private lemma pMat_mul (U V : Matrix.quditPauliGroup α β (Fin n)) :
     pMat (U * V) = pMat U * pMat V := rfl
+
 private lemma pMat_inv (U : Matrix.quditPauliGroup α β (Fin n)) : pMat (U⁻¹) = (pMat U)ᴴ := rfl
 
 private lemma pMat_pow (U : Matrix.quditPauliGroup α β (Fin n)) (k : ℕ) :

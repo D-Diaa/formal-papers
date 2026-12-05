@@ -76,30 +76,37 @@ variable {X β : Type*} [TopologicalSpace X] [Preorder β]
 `f y < f x`, there exists `x' ∈ s` such that `f z < f x'` eventually holds in `𝓝[s] y`. -/
 def IsTransferUpperContinuousOn (f : X → β) (s : Set X) : Prop :=
   ∀ x ∈ s, ∀ y ∈ s, f y < f x → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f z < f x'
+
 /-- A map `f : X → β` is **globally transfer upper continuous** if whenever `f y < f x`, there
 exists `x' : X` such that `f z < f x'` holds eventually in `𝓝 y`. -/
 def IsTransferUpperContinuous (f : X → β) : Prop :=
   ∀ x y : X, f y < f x → ∃ x' : X, ∀ᶠ z in 𝓝 y, f z < f x'
+
 /-- A map `f : X → β` is **weakly transfer upper continuous on `s`** if whenever `x, y ∈ s`
 satisfy `f y < f x`, there exists `x' ∈ s` such that `f z ≤ f x'` eventually holds in `𝓝[s] y`. -/
 def IsTransferWeaklyUpperContinuousOn (f : X → β) (s : Set X) : Prop :=
   ∀ x ∈ s, ∀ y ∈ s, f y < f x → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f z ≤ f x'
+
 /-- A map `f : X → β` is **globally weakly transfer upper continuous** if whenever `f y < f x`,
 there exists `x' : X` such that `f z ≤ f x'` holds eventually in `𝓝 y`. -/
 def IsTransferWeaklyUpperContinuous (f : X → β) : Prop :=
   ∀ x y : X, f y < f x → ∃ x' : X, ∀ᶠ z in 𝓝 y, f z ≤ f x'
+
 /-- A map `f : X → β` is **transfer lower continuous on `s`** if whenever `x, y ∈ s` satisfy
 `f x < f y`, there exists `x' ∈ s` such that `f x' < f z` eventually holds in `𝓝[s] y`. -/
 def IsTransferLowerContinuousOn (f : X → β) (s : Set X) : Prop :=
   ∀ x ∈ s, ∀ y ∈ s, f x < f y → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f x' < f z
+
 /-- A map `f : X → β` is **globally transfer lower continuous** if whenever `f x < f y`, there
 exists `x' : X` such that `f x' < f z` holds eventually in `𝓝 y`. -/
 def IsTransferLowerContinuous (f : X → β) : Prop :=
   ∀ x y : X, f x < f y → ∃ x' : X, ∀ᶠ z in 𝓝 y, f x' < f z
+
 /-- A map `f : X → β` is **weakly transfer lower continuous on `s`** if whenever `x, y ∈ s`
 satisfy `f x < f y`, there exists `x' ∈ s` such that `f x' ≤ f z` eventually holds in `𝓝[s] y`. -/
 def IsTransferWeaklyLowerContinuousOn (f : X → β) (s : Set X) : Prop :=
   ∀ x ∈ s, ∀ y ∈ s, f x < f y → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f x' ≤ f z
+
 /-- A map `f : X → β` is **globally weakly transfer lower continuous** if whenever `f x < f y`,
 there exists `x' : X` such that `f x' ≤ f z` holds eventually in `𝓝 y`. -/
 def IsTransferWeaklyLowerContinuous (f : X → β) : Prop :=
@@ -109,30 +116,37 @@ def IsTransferWeaklyLowerContinuous (f : X → β) : Prop :=
 theorem isTransferUpperContinuousOn_def (f : X → β) (s : Set X) :
     IsTransferUpperContinuousOn f s =
       (∀ x ∈ s, ∀ y ∈ s, f y < f x → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f z < f x') := rfl
+
 /-- Definitional unfolding of `IsTransferUpperContinuous`. -/
 theorem isTransferUpperContinuous_def (f : X → β) :
     IsTransferUpperContinuous f =
       (∀ x y : X, f y < f x → ∃ x' : X, ∀ᶠ z in 𝓝 y, f z < f x') := rfl
+
 /-- Definitional unfolding of `IsTransferWeaklyUpperContinuousOn`. -/
 theorem isTransferWeaklyUpperContinuousOn_def (f : X → β) (s : Set X) :
     IsTransferWeaklyUpperContinuousOn f s =
       (∀ x ∈ s, ∀ y ∈ s, f y < f x → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f z ≤ f x') := rfl
+
 /-- Definitional unfolding of `IsTransferWeaklyUpperContinuous`. -/
 theorem isTransferWeaklyUpperContinuous_def (f : X → β) :
     IsTransferWeaklyUpperContinuous f =
       (∀ x y : X, f y < f x → ∃ x' : X, ∀ᶠ z in 𝓝 y, f z ≤ f x') := rfl
+
 /-- Definitional unfolding of `IsTransferLowerContinuousOn`. -/
 theorem isTransferLowerContinuousOn_def (f : X → β) (s : Set X) :
     IsTransferLowerContinuousOn f s =
       (∀ x ∈ s, ∀ y ∈ s, f x < f y → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f x' < f z) := rfl
+
 /-- Definitional unfolding of `IsTransferLowerContinuous`. -/
 theorem isTransferLowerContinuous_def (f : X → β) :
     IsTransferLowerContinuous f =
       (∀ x y : X, f x < f y → ∃ x' : X, ∀ᶠ z in 𝓝 y, f x' < f z) := rfl
+
 /-- Definitional unfolding of `IsTransferWeaklyLowerContinuousOn`. -/
 theorem isTransferWeaklyLowerContinuousOn_def (f : X → β) (s : Set X) :
     IsTransferWeaklyLowerContinuousOn f s =
       (∀ x ∈ s, ∀ y ∈ s, f x < f y → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f x' ≤ f z) := rfl
+
 /-- Definitional unfolding of `IsTransferWeaklyLowerContinuous`. -/
 theorem isTransferWeaklyLowerContinuous_def (f : X → β) :
     IsTransferWeaklyLowerContinuous f =
@@ -142,30 +156,37 @@ theorem isTransferWeaklyLowerContinuous_def (f : X → β) :
 @[simp low, grind =] theorem isTransferUpperContinuousOn_iff {f : X → β} {s : Set X} :
     IsTransferUpperContinuousOn f s ↔
       ∀ x ∈ s, ∀ y ∈ s, f y < f x → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f z < f x' := Iff.rfl
+
 /-- Global neighborhood characterization of `IsTransferUpperContinuous`. -/
 @[simp low, grind =] theorem isTransferUpperContinuous_iff {f : X → β} :
     IsTransferUpperContinuous f ↔
       ∀ x y : X, f y < f x → ∃ x' : X, ∀ᶠ z in 𝓝 y, f z < f x' := Iff.rfl
+
 /-- Relative neighborhood characterization of `IsTransferWeaklyUpperContinuousOn`. -/
 @[simp low, grind =] theorem isTransferWeaklyUpperContinuousOn_iff {f : X → β} {s : Set X} :
     IsTransferWeaklyUpperContinuousOn f s ↔
       ∀ x ∈ s, ∀ y ∈ s, f y < f x → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f z ≤ f x' := Iff.rfl
+
 /-- Global neighborhood characterization of `IsTransferWeaklyUpperContinuous`. -/
 @[simp low, grind =] theorem isTransferWeaklyUpperContinuous_iff {f : X → β} :
     IsTransferWeaklyUpperContinuous f ↔
       ∀ x y : X, f y < f x → ∃ x' : X, ∀ᶠ z in 𝓝 y, f z ≤ f x' := Iff.rfl
+
 /-- Relative neighborhood characterization of `IsTransferLowerContinuousOn`. -/
 @[simp low, grind =] theorem isTransferLowerContinuousOn_iff {f : X → β} {s : Set X} :
     IsTransferLowerContinuousOn f s ↔
       ∀ x ∈ s, ∀ y ∈ s, f x < f y → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f x' < f z := Iff.rfl
+
 /-- Global neighborhood characterization of `IsTransferLowerContinuous`. -/
 @[simp low, grind =] theorem isTransferLowerContinuous_iff {f : X → β} :
     IsTransferLowerContinuous f ↔
       ∀ x y : X, f x < f y → ∃ x' : X, ∀ᶠ z in 𝓝 y, f x' < f z := Iff.rfl
+
 /-- Relative neighborhood characterization of `IsTransferWeaklyLowerContinuousOn`. -/
 @[simp low, grind =] theorem isTransferWeaklyLowerContinuousOn_iff {f : X → β} {s : Set X} :
     IsTransferWeaklyLowerContinuousOn f s ↔
       ∀ x ∈ s, ∀ y ∈ s, f x < f y → ∃ x' ∈ s, ∀ᶠ z in 𝓝[s] y, f x' ≤ f z := Iff.rfl
+
 /-- Global neighborhood characterization of `IsTransferWeaklyLowerContinuous`. -/
 @[simp low, grind =] theorem isTransferWeaklyLowerContinuous_iff {f : X → β} :
     IsTransferWeaklyLowerContinuous f ↔
@@ -175,13 +196,16 @@ theorem isTransferWeaklyLowerContinuous_def (f : X → β) :
 theorem isTransferLowerContinuousOn_iff_toDual {f : X → β} {s : Set X} :
     IsTransferLowerContinuousOn f s ↔ IsTransferUpperContinuousOn (OrderDual.toDual ∘ f) s :=
   Iff.rfl
+
 /-- Order-dual characterization of `IsTransferLowerContinuous`. -/
 theorem isTransferLowerContinuous_iff_toDual {f : X → β} :
     IsTransferLowerContinuous f ↔ IsTransferUpperContinuous (OrderDual.toDual ∘ f) := Iff.rfl
+
 /-- Order-dual characterization of `IsTransferWeaklyLowerContinuousOn`. -/
 theorem isTransferWeaklyLowerContinuousOn_iff_toDual {f : X → β} {s : Set X} :
     IsTransferWeaklyLowerContinuousOn f s ↔
       IsTransferWeaklyUpperContinuousOn (OrderDual.toDual ∘ f) s := Iff.rfl
+
 /-- Order-dual characterization of `IsTransferWeaklyLowerContinuous`. -/
 theorem isTransferWeaklyLowerContinuous_iff_toDual {f : X → β} :
     IsTransferWeaklyLowerContinuous f ↔
@@ -193,16 +217,19 @@ theorem IsTransferUpperContinuousOn.isTransferWeaklyUpperContinuousOn {f : X →
   fun x hx y hy hlt ↦
     let ⟨x', hx', hev⟩ := hf x hx y hy hlt
     ⟨x', hx', hev.mono fun _ h ↦ le_of_lt h⟩
+
 /-- Global transfer upper continuity implies global weak transfer upper continuity. -/
 theorem IsTransferUpperContinuous.isTransferWeaklyUpperContinuous {f : X → β}
     (hf : IsTransferUpperContinuous f) : IsTransferWeaklyUpperContinuous f :=
   fun x y hlt ↦
     let ⟨x', hev⟩ := hf x y hlt
     ⟨x', hev.mono fun _ h ↦ le_of_lt h⟩
+
 /-- Transfer lower continuity on `s` implies weak transfer lower continuity on `s`. -/
 theorem IsTransferLowerContinuousOn.isTransferWeaklyLowerContinuousOn {f : X → β} {s : Set X}
     (hf : IsTransferLowerContinuousOn f s) : IsTransferWeaklyLowerContinuousOn f s :=
   (isTransferLowerContinuousOn_iff_toDual.mp hf).isTransferWeaklyUpperContinuousOn
+
 /-- Global transfer lower continuity implies global weak transfer lower continuity. -/
 theorem IsTransferLowerContinuous.isTransferWeaklyLowerContinuous {f : X → β}
     (hf : IsTransferLowerContinuous f) : IsTransferWeaklyLowerContinuous f :=
@@ -213,17 +240,20 @@ theorem IsTransferLowerContinuous.isTransferWeaklyLowerContinuous {f : X → β}
     IsTransferUpperContinuousOn f Set.univ ↔ IsTransferUpperContinuous f := by
   simp only [isTransferUpperContinuousOn_iff, isTransferUpperContinuous_iff, mem_univ,
     nhdsWithin_univ, true_and, forall_const]
+
 /-- Weak transfer upper continuity on `Set.univ` is equivalent to global weak transfer upper
 continuity. -/
 @[simp] theorem isTransferWeaklyUpperContinuousOn_univ_iff {f : X → β} :
     IsTransferWeaklyUpperContinuousOn f Set.univ ↔ IsTransferWeaklyUpperContinuous f := by
   simp only [isTransferWeaklyUpperContinuousOn_iff, isTransferWeaklyUpperContinuous_iff,
     mem_univ, nhdsWithin_univ, true_and, forall_const]
+
 /-- Transfer lower continuity on `Set.univ` is equivalent to global transfer lower continuity. -/
 @[simp] theorem isTransferLowerContinuousOn_univ_iff {f : X → β} :
     IsTransferLowerContinuousOn f Set.univ ↔ IsTransferLowerContinuous f := by
   simp only [isTransferLowerContinuousOn_iff_toDual, isTransferLowerContinuous_iff_toDual,
     isTransferUpperContinuousOn_univ_iff]
+
 /-- Weak transfer lower continuity on `Set.univ` is equivalent to global weak transfer lower
 continuity. -/
 @[simp] theorem isTransferWeaklyLowerContinuousOn_univ_iff {f : X → β} :
@@ -250,17 +280,20 @@ private lemma domRestrict_transfer_aux {f : X → β} {s : Set X} (r₁ r₂ : �
 @[simp] theorem isTransferUpperContinuous_domRestrict_iff {f : X → β} {s : Set X} :
     IsTransferUpperContinuous (s.domRestrict f) ↔ IsTransferUpperContinuousOn f s :=
   domRestrict_transfer_aux (· < ·) (· < ·)
+
 /-- Global weak transfer upper continuity of `s.domRestrict f` on `↥s` is equivalent to
 `IsTransferWeaklyUpperContinuousOn f s`. -/
 @[simp] theorem isTransferWeaklyUpperContinuous_domRestrict_iff {f : X → β} {s : Set X} :
     IsTransferWeaklyUpperContinuous (s.domRestrict f) ↔
       IsTransferWeaklyUpperContinuousOn f s :=
   domRestrict_transfer_aux (· < ·) (· ≤ ·)
+
 /-- Global transfer lower continuity of `s.domRestrict f` on `↥s` is equivalent to
 `IsTransferLowerContinuousOn f s`. -/
 @[simp] theorem isTransferLowerContinuous_domRestrict_iff {f : X → β} {s : Set X} :
     IsTransferLowerContinuous (s.domRestrict f) ↔ IsTransferLowerContinuousOn f s :=
   isTransferUpperContinuous_domRestrict_iff (β := βᵒᵈ) (f := OrderDual.toDual ∘ f)
+
 /-- Global weak transfer lower continuity of `s.domRestrict f` on `↥s` is equivalent to
 `IsTransferWeaklyLowerContinuousOn f s`. -/
 @[simp] theorem isTransferWeaklyLowerContinuous_domRestrict_iff {f : X → β} {s : Set X} :
@@ -271,27 +304,34 @@ private lemma domRestrict_transfer_aux {f : X → β} {s : Set X} (r₁ r₂ : �
 /-- Every constant map is transfer upper continuous on `s`. -/
 theorem isTransferUpperContinuousOn_const {c : β} {s : Set X} :
     IsTransferUpperContinuousOn (fun _ : X ↦ c) s := fun _ _ _ _ h ↦ (lt_irrefl c h).elim
+
 /-- Every constant map is globally transfer upper continuous. -/
 theorem isTransferUpperContinuous_const {c : β} :
     IsTransferUpperContinuous (fun _ : X ↦ c) := fun _ _ h ↦ (lt_irrefl c h).elim
+
 /-- Every constant map is weakly transfer upper continuous on `s`. -/
 theorem isTransferWeaklyUpperContinuousOn_const {c : β} {s : Set X} :
     IsTransferWeaklyUpperContinuousOn (fun _ : X ↦ c) s :=
   isTransferUpperContinuousOn_const.isTransferWeaklyUpperContinuousOn
+
 /-- Every constant map is globally weakly transfer upper continuous. -/
 theorem isTransferWeaklyUpperContinuous_const {c : β} :
     IsTransferWeaklyUpperContinuous (fun _ : X ↦ c) :=
   isTransferUpperContinuous_const.isTransferWeaklyUpperContinuous
+
 /-- Every constant map is transfer lower continuous on `s`. -/
 theorem isTransferLowerContinuousOn_const {c : β} {s : Set X} :
     IsTransferLowerContinuousOn (fun _ : X ↦ c) s := fun _ _ _ _ h ↦ (lt_irrefl c h).elim
+
 /-- Every constant map is globally transfer lower continuous. -/
 theorem isTransferLowerContinuous_const {c : β} :
     IsTransferLowerContinuous (fun _ : X ↦ c) := fun _ _ h ↦ (lt_irrefl c h).elim
+
 /-- Every constant map is weakly transfer lower continuous on `s`. -/
 theorem isTransferWeaklyLowerContinuousOn_const {c : β} {s : Set X} :
     IsTransferWeaklyLowerContinuousOn (fun _ : X ↦ c) s :=
   isTransferLowerContinuousOn_const.isTransferWeaklyLowerContinuousOn
+
 /-- Every constant map is globally weakly transfer lower continuous. -/
 theorem isTransferWeaklyLowerContinuous_const {c : β} :
     IsTransferWeaklyLowerContinuous (fun _ : X ↦ c) :=
@@ -310,16 +350,19 @@ namespace Topology
 theorem isTransferUpperContinuousOn_neg_iff {f : X → ℝ} {s : Set X} :
     IsTransferUpperContinuousOn (fun z ↦ -f z) s ↔ IsTransferLowerContinuousOn f s := by
   simp only [isTransferUpperContinuousOn_iff, isTransferLowerContinuousOn_iff, neg_lt_neg_iff]
+
 /-- Negation exchanges global transfer upper and transfer lower continuity. -/
 theorem isTransferUpperContinuous_neg_iff {f : X → ℝ} :
     IsTransferUpperContinuous (fun z ↦ -f z) ↔ IsTransferLowerContinuous f := by
   simp only [isTransferUpperContinuous_iff, isTransferLowerContinuous_iff, neg_lt_neg_iff]
+
 /-- Negation exchanges weak transfer upper and weak transfer lower continuity on `s`. -/
 theorem isTransferWeaklyUpperContinuousOn_neg_iff {f : X → ℝ} {s : Set X} :
     IsTransferWeaklyUpperContinuousOn (fun z ↦ -f z) s ↔
       IsTransferWeaklyLowerContinuousOn f s := by
   simp only [isTransferWeaklyUpperContinuousOn_iff, isTransferWeaklyLowerContinuousOn_iff,
     neg_lt_neg_iff, neg_le_neg_iff]
+
 /-- Negation exchanges global weak transfer upper and weak transfer lower continuity. -/
 theorem isTransferWeaklyUpperContinuous_neg_iff {f : X → ℝ} :
     IsTransferWeaklyUpperContinuous (fun z ↦ -f z) ↔ IsTransferWeaklyLowerContinuous f := by
@@ -335,6 +378,7 @@ theorem IsTransferUpperContinuous.comp_continuous_of_surjective {β : Type*} [Pr
   obtain ⟨x', hev⟩ := hf (g z₁) (g z₂) hlt
   obtain ⟨z', rfl⟩ := hsurj x'
   exact ⟨z', hg.continuousAt.eventually hev⟩
+
 /-- Precomposition with a surjective continuous map preserves global weak transfer upper
 continuity. -/
 theorem IsTransferWeaklyUpperContinuous.comp_continuous_of_surjective {β : Type*} [Preorder β]
@@ -351,6 +395,7 @@ theorem isTransferUpperContinuous_comp_strictMono_iff {β γ : Type*} [LinearOrd
     {φ : β → γ} (hφ : StrictMono φ) {f : X → β} :
     IsTransferUpperContinuous (φ ∘ f) ↔ IsTransferUpperContinuous f := by
   simp only [isTransferUpperContinuous_iff, comp_apply, hφ.lt_iff_lt]
+
 /-- Postcomposition with a strictly increasing map out of a linear order preserves and reflects
 global weak transfer upper continuity. -/
 theorem isTransferWeaklyUpperContinuous_comp_strictMono_iff {β γ : Type*} [LinearOrder β]
@@ -366,6 +411,7 @@ theorem comp_isTransferUpperContinuous {β γ : Type*} [LinearOrder β]
     [Preorder γ] {φ : β → γ} (hφ : StrictMono φ) {f : X → β} (hf : IsTransferUpperContinuous f) :
     IsTransferUpperContinuous (φ ∘ f) :=
   (isTransferUpperContinuous_comp_strictMono_iff hφ).mpr hf
+
 /-- Postcomposition with a strictly increasing map preserves global weak transfer upper
 continuity. -/
 theorem comp_isTransferWeaklyUpperContinuous {β γ : Type*} [LinearOrder β]
@@ -487,18 +533,21 @@ theorem IsTransferWeaklyUpperContinuousOn.exists_isMaxOn {X β : Type*} [Topolog
     [LinearOrder β] {f : X → β} {s : Set X} (hf : IsTransferWeaklyUpperContinuousOn f s)
     (hs : IsCompact s) (hne : s.Nonempty) : ∃ x ∈ s, IsMaxOn f s x :=
   (hs.exists_isMaxOn_iff_isTransferWeaklyUpperContinuousOn hne).mpr hf
+
 /-- Every globally weakly transfer upper continuous map attains its maximum on any nonempty
 compact space `X`. -/
 theorem IsTransferWeaklyUpperContinuous.exists_isMaxOn {X β : Type*} [TopologicalSpace X]
     [CompactSpace X] [Nonempty X] [LinearOrder β] {f : X → β}
     (hf : IsTransferWeaklyUpperContinuous f) : ∃ x : X, IsMaxOn f Set.univ x :=
   exists_isMaxOn_iff_isTransferWeaklyUpperContinuous.mpr hf
+
 /-- Every map transfer upper continuous on a nonempty compact set `s` attains its maximum on
 `s`. -/
 theorem IsTransferUpperContinuousOn.exists_isMaxOn {X β : Type*} [TopologicalSpace X]
     [LinearOrder β] {f : X → β} {s : Set X} (hf : IsTransferUpperContinuousOn f s)
     (hs : IsCompact s) (hne : s.Nonempty) : ∃ x ∈ s, IsMaxOn f s x :=
   hf.isTransferWeaklyUpperContinuousOn.exists_isMaxOn hs hne
+
 /-- Every globally transfer upper continuous map attains its maximum on any nonempty compact
 space `X`. -/
 theorem IsTransferUpperContinuous.exists_isMaxOn {X β : Type*} [TopologicalSpace X]
@@ -530,24 +579,28 @@ theorem exists_isMinOn_iff_isTransferWeaklyLowerContinuous {X β : Type*} [Topol
     [CompactSpace X] [Nonempty X] [LinearOrder β] {f : X → β} :
     (∃ x : X, IsMinOn f Set.univ x) ↔ IsTransferWeaklyLowerContinuous f :=
   exists_isMaxOn_iff_isTransferWeaklyUpperContinuous (β := βᵒᵈ) (f := OrderDual.toDual ∘ f)
+
 /-- Every map weakly transfer lower continuous on a nonempty compact set `s` attains its minimum
 on `s`. -/
 theorem IsTransferWeaklyLowerContinuousOn.exists_isMinOn {X β : Type*} [TopologicalSpace X]
     [LinearOrder β] {f : X → β} {s : Set X} (hf : IsTransferWeaklyLowerContinuousOn f s)
     (hs : IsCompact s) (hne : s.Nonempty) : ∃ x ∈ s, IsMinOn f s x :=
   (hs.exists_isMinOn_iff_isTransferWeaklyLowerContinuousOn hne).mpr hf
+
 /-- Every globally weakly transfer lower continuous map attains its minimum on any nonempty
 compact space `X`. -/
 theorem IsTransferWeaklyLowerContinuous.exists_isMinOn {X β : Type*} [TopologicalSpace X]
     [CompactSpace X] [Nonempty X] [LinearOrder β] {f : X → β}
     (hf : IsTransferWeaklyLowerContinuous f) : ∃ x : X, IsMinOn f Set.univ x :=
   exists_isMinOn_iff_isTransferWeaklyLowerContinuous.mpr hf
+
 /-- Every map transfer lower continuous on a nonempty compact set `s` attains its minimum on
 `s`. -/
 theorem IsTransferLowerContinuousOn.exists_isMinOn {X β : Type*} [TopologicalSpace X]
     [LinearOrder β] {f : X → β} {s : Set X} (hf : IsTransferLowerContinuousOn f s)
     (hs : IsCompact s) (hne : s.Nonempty) : ∃ x ∈ s, IsMinOn f s x :=
   hf.isTransferWeaklyLowerContinuousOn.exists_isMinOn hs hne
+
 /-- Every globally transfer lower continuous map attains its minimum on any nonempty compact
 space `X`. -/
 theorem IsTransferLowerContinuous.exists_isMinOn {X β : Type*} [TopologicalSpace X]
@@ -809,22 +862,27 @@ noncomputable def dirichletIndicator (x : ℝ) : ℝ :=
 /-- Definitional unfolding of `dirichletIndicator`. -/
 theorem dirichletIndicator_def (x : ℝ) :
     dirichletIndicator x = Set.indicator (Set.range ((↑) : ℚ → ℝ)) (fun _ ↦ 1) x := rfl
+
 /-- Conditional expression for `dirichletIndicator` as an `if`-`then`-`else`. -/
 theorem dirichletIndicator_eq_ite (x : ℝ) :
     dirichletIndicator x =
       @ite _ (x ∈ Set.range ((↑) : ℚ → ℝ)) (Classical.propDecidable _) 1 0 := by
   by_cases hx : x ∈ Set.range ((↑) : ℚ → ℝ) <;> simp [dirichletIndicator_def, hx]
+
 /-- Evaluation of `dirichletIndicator` on rational points. -/
 @[simp, grind =] theorem dirichletIndicator_of_mem_range {x : ℝ}
     (hx : x ∈ Set.range ((↑) : ℚ → ℝ)) : dirichletIndicator x = 1 := Set.indicator_of_mem hx _
+
 /-- Evaluation of `dirichletIndicator` on irrational points. -/
 @[simp, grind =] theorem dirichletIndicator_of_notMem_range {x : ℝ}
     (hx : x ∉ Set.range ((↑) : ℚ → ℝ)) : dirichletIndicator x = 0 := Set.indicator_of_notMem hx _
+
 /-- `dirichletIndicator` is bounded above by `1`. -/
 theorem dirichletIndicator_le_one (x : ℝ) : dirichletIndicator x ≤ 1 := by
   by_cases hx : x ∈ Set.range ((↑) : ℚ → ℝ)
   · simp only [dirichletIndicator_of_mem_range hx, le_refl]
   · simp only [dirichletIndicator_of_notMem_range hx, zero_le_one]
+
 /-- Value of `dirichletIndicator` at `0`. -/
 theorem dirichletIndicator_zero : dirichletIndicator 0 = 1 :=
   dirichletIndicator_of_mem_range ⟨0, Rat.cast_zero⟩
@@ -920,17 +978,21 @@ noncomputable def transferNonHereditary (x : ℝ) : ℝ :=
 /-- Definitional unfolding of `transferNonHereditary`. -/
 theorem transferNonHereditary_def (x : ℝ) :
     transferNonHereditary x = if x < 1 then x else if x < 2 then 0 else 10 := rfl
+
 /-- Evaluation of `transferNonHereditary` on `(-∞, 1)`. -/
 @[simp, grind =] theorem transferNonHereditary_of_lt_one {x : ℝ} (hx : x < 1) :
     transferNonHereditary x = x := ite_eq_left hx
+
 /-- Evaluation of `transferNonHereditary` on `[1, 2)`. -/
 @[simp, grind =] theorem transferNonHereditary_of_one_le_of_lt_two {x : ℝ} (hx1 : 1 ≤ x)
     (hx2 : x < 2) : transferNonHereditary x = 0 := by
   rw [transferNonHereditary_def, ite_eq_right hx1.not_gt, ite_eq_left hx2]
+
 /-- Evaluation of `transferNonHereditary` on `[2, ∞)`. -/
 @[simp, grind =] theorem transferNonHereditary_of_two_le {x : ℝ} (hx : 2 ≤ x) :
     transferNonHereditary x = 10 := by
   rw [transferNonHereditary_def, ite_eq_right (by linarith), ite_eq_right hx.not_gt]
+
 /-- On `(-∞, 2)`, `transferNonHereditary` takes values strictly less than `10`. -/
 theorem transferNonHereditary_lt_ten_of_lt_two {x : ℝ} (hx : x < 2) :
     transferNonHereditary x < 10 := by
@@ -939,6 +1001,7 @@ theorem transferNonHereditary_lt_ten_of_lt_two {x : ℝ} (hx : x < 2) :
     linarith
   · rw [transferNonHereditary_of_one_le_of_lt_two (not_lt.mp hx1) hx]
     norm_num
+
 /-- Everywhere on `ℝ`, `transferNonHereditary` is bounded above by `10`. -/
 theorem transferNonHereditary_le_ten (x : ℝ) : transferNonHereditary x ≤ 10 := by
   by_cases hx2 : x < 2

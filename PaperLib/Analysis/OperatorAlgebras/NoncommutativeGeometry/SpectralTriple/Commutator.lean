@@ -45,19 +45,23 @@ variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
 @[expose] def IsOperatorLipschitz (D : H →ₗ.[ℂ] H) (T : H →L[ℂ] H) : Prop :=
   ∃ (hdom : ∀ x : D.domain, T x ∈ D.domain) (C : ℝ),
     0 ≤ C ∧ ∀ x : D.domain, ‖D ⟨T x, hdom x⟩ - T (D x)‖ ≤ C * ‖(x : H)‖
+
 /-- Characterization of `D.IsOperatorLipschitz T` via domain invariance and a uniform commutator
 norm bound on `D.domain`. -/
 @[grind =] theorem isOperatorLipschitz_iff {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H} :
     D.IsOperatorLipschitz T ↔ ∃ (hdom : ∀ x : D.domain, T x ∈ D.domain) (C : ℝ),
       0 ≤ C ∧ ∀ x : D.domain, ‖D ⟨T x, hdom x⟩ - T (D x)‖ ≤ C * ‖(x : H)‖ := Iff.rfl
+
 /-- A `D`-Lipschitz bounded operator maps `D.domain` into `D.domain`. -/
 theorem IsOperatorLipschitz.map_mem_domain {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H}
     (hT : D.IsOperatorLipschitz T) (x : D.domain) : T x ∈ D.domain := hT.choose x
+
 /-- A `D`-Lipschitz bounded operator admits a nonnegative commutator norm bound on `D.domain`. -/
 theorem IsOperatorLipschitz.exists_norm_sub_le {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H}
     (hT : D.IsOperatorLipschitz T) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : D.domain, ‖D ⟨T x, hT.map_mem_domain x⟩ - T (D x)‖ ≤ C * ‖(x : H)‖ :=
   hT.choose_spec
+
 private def commutatorDomainCLM {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H}
     (hT : D.IsOperatorLipschitz T) : D.domain →L[ℂ] H :=
   LinearMap.mkContinuous
@@ -70,15 +74,18 @@ private def commutatorDomainCLM {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H}
         rw [show (⟨T (c • x : D.domain), _⟩ : D.domain) = c • ⟨T x, hT.map_mem_domain x⟩ from
           Subtype.ext (by simp), D.map_smul, D.map_smul, T.map_smul, RingHom.id_apply, smul_sub] }
     hT.exists_norm_sub_le.choose hT.exists_norm_sub_le.choose_spec.2
+
 /-- The unique continuous linear extension `[D, T]_ext : H →L[ℂ] H` from a dense `D.domain`. -/
 def commutatorCLM [CompleteSpace H] (D : H →ₗ.[ℂ] H) {T : H →L[ℂ] H}
     (hdense : Dense (D.domain : Set H)) (hT : D.IsOperatorLipschitz T) : H →L[ℂ] H := by
   classical exact if h : Dense (D.domain : Set H) then
     (commutatorDomainCLM hT).extend (Submodule.subtypeL D.domain) else False.elim (h hdense)
+
 private theorem commutatorCLM_eq_extend [CompleteSpace H] (D : H →ₗ.[ℂ] H) {T : H →L[ℂ] H}
     (hd : Dense (D.domain : Set H)) (hT : D.IsOperatorLipschitz T) :
     D.commutatorCLM hd hT = (commutatorDomainCLM hT).extend (Submodule.subtypeL D.domain) := by
   classical dsimp [commutatorCLM]; split_ifs; rfl
+
 /-- On `x : D.domain`, the extended commutator `D.commutatorCLM hd hT` evaluates to
 `D ⟨T x, hT.map_mem_domain x⟩ - T (D x)`. -/
 @[simp, grind =] theorem commutatorCLM_apply_coe [CompleteSpace H] (D : H →ₗ.[ℂ] H) {T : H →L[ℂ] H}
@@ -86,6 +93,7 @@ private theorem commutatorCLM_eq_extend [CompleteSpace H] (D : H →ₗ.[ℂ] H)
     D.commutatorCLM hd hT (x : H) = D ⟨T x, hT.map_mem_domain x⟩ - T (D x) := by
   rw [commutatorCLM_eq_extend]; exact ContinuousLinearMap.extend_eq (commutatorDomainCLM hT)
     hd.denseRange_val isUniformEmbedding_subtype_val.isUniformInducing x
+
 /-- Uniqueness of `D.commutatorCLM hd hT` on a dense domain. -/
 theorem commutatorCLM_unique [CompleteSpace H] (D : H →ₗ.[ℂ] H) {T K : H →L[ℂ] H}
     (hd : Dense (D.domain : Set H)) (hT : D.IsOperatorLipschitz T)
@@ -93,10 +101,12 @@ theorem commutatorCLM_unique [CompleteSpace H] (D : H →ₗ.[ℂ] H) {T K : H �
     D.commutatorCLM hd hT = K := by
   rw [commutatorCLM_eq_extend]; exact ContinuousLinearMap.extend_unique (commutatorDomainCLM hT)
     hd.denseRange_val isUniformEmbedding_subtype_val.isUniformInducing K (by ext x; exact hK x)
+
 /-- Congruence of `D.commutatorCLM` in the bounded operator argument. -/
 theorem commutatorCLM_congr [CompleteSpace H] {D : H →ₗ.[ℂ] H} {S T : H →L[ℂ] H}
     (hd : Dense (D.domain : Set H)) (hS : D.IsOperatorLipschitz S) (hT : D.IsOperatorLipschitz T)
     (h : S = T) : D.commutatorCLM hd hS = D.commutatorCLM hd hT := by subst h; rfl
+
 /-- Operator-norm bound for `D.commutatorCLM hd hT` from a pointwise bound on `D.domain`. -/
 theorem norm_commutatorCLM_le_of_bound [CompleteSpace H] {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H}
     (hd : Dense (D.domain : Set H)) (hT : D.IsOperatorLipschitz T) {C : ℝ} (hC : 0 ≤ C)
@@ -104,22 +114,27 @@ theorem norm_commutatorCLM_le_of_bound [CompleteSpace H] {D : H →ₗ.[ℂ] H} 
     ‖D.commutatorCLM hd hT‖ ≤ C :=
   (D.commutatorCLM hd hT).opNorm_le_bound hC <| isClosed_property hd.denseRange_val
     (isClosed_le (by fun_prop) (by fun_prop)) fun x ↦ by simpa using hb x
+
 /-- Zero is `D`-Lipschitz for every partial linear operator `D`. -/
 theorem IsOperatorLipschitz.zero (D : H →ₗ.[ℂ] H) : D.IsOperatorLipschitz (0 : H →L[ℂ] H) :=
   ⟨fun _ ↦ D.domain.zero_mem, 0, le_rfl, fun x ↦ by
     rw [show (⟨(0 : H →L[ℂ] H) x, _⟩ : D.domain) = 0 from Subtype.ext (by simp), D.map_zero]; simp⟩
+
 /-- The identity bounded operator `1` is `D`-Lipschitz. -/
 theorem IsOperatorLipschitz.one (D : H →ₗ.[ℂ] H) : D.IsOperatorLipschitz (1 : H →L[ℂ] H) :=
   ⟨fun x ↦ x.2, 0, le_rfl, fun x ↦ by
     rw [show (⟨(1 : H →L[ℂ] H) x, x.2⟩ : D.domain) = x from Subtype.ext (by simp)]; simp⟩
+
 /-- The identity `ContinuousLinearMap.id ℂ H` is `D`-Lipschitz. -/
 theorem IsOperatorLipschitz.id (D : H →ₗ.[ℂ] H) :
     D.IsOperatorLipschitz (ContinuousLinearMap.id ℂ H) := IsOperatorLipschitz.one D
+
 /-- Every bounded operator is `D`-Lipschitz when `D = (F : H →ₗ[ℂ] H).toPMap ⊤`. -/
 theorem IsOperatorLipschitz.toPMap_top (F T : H →L[ℂ] H) :
     ((F : H →ₗ[ℂ] H).toPMap ⊤).IsOperatorLipschitz T :=
   ⟨fun _ ↦ Submodule.mem_top, ‖F * T - T * F‖, norm_nonneg _, fun ⟨x, _⟩ ↦ by
     simpa [_root_.sub_apply, mul_apply_eq_comp] using (F * T - T * F).le_opNorm x⟩
+
 /-- Sum of `D`-Lipschitz bounded operators is `D`-Lipschitz. -/
 theorem IsOperatorLipschitz.add {D : H →ₗ.[ℂ] H} {S T : H →L[ℂ] H} (hS : D.IsOperatorLipschitz S)
     (hT : D.IsOperatorLipschitz T) : D.IsOperatorLipschitz (S + T) := by
@@ -131,6 +146,7 @@ theorem IsOperatorLipschitz.add {D : H →ₗ.[ℂ] H} {S T : H →L[ℂ] H} (hS
     rw [show (⟨(S + T) x, _⟩ : D.domain) = ⟨S x, hS.map_mem_domain x⟩ +
       ⟨T x, hT.map_mem_domain x⟩ from Subtype.ext (by simp), D.map_add, _root_.add_apply]; abel,
     add_mul]; exact (norm_add_le _ _).trans (add_le_add (hCS x) (hCT x))
+
 /-- Scalar multiple of a `D`-Lipschitz bounded operator is `D`-Lipschitz. -/
 theorem IsOperatorLipschitz.smul {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H} (c : ℂ)
     (hT : D.IsOperatorLipschitz T) : D.IsOperatorLipschitz (c • T) := by
@@ -140,13 +156,16 @@ theorem IsOperatorLipschitz.smul {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H} (c :
   rw [show (⟨(c • T) x, _⟩ : D.domain) = c • ⟨T x, hT.map_mem_domain x⟩ from Subtype.ext (by simp),
     D.map_smul, _root_.smul_apply, ← smul_sub, norm_smul, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hC x) (norm_nonneg c)
+
 /-- Negation of a `D`-Lipschitz bounded operator is `D`-Lipschitz. -/
 theorem IsOperatorLipschitz.neg {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H} (hT : D.IsOperatorLipschitz T) :
     D.IsOperatorLipschitz (-T) := by simpa using hT.smul (-1 : ℂ)
+
 /-- Difference of `D`-Lipschitz bounded operators is `D`-Lipschitz. -/
 theorem IsOperatorLipschitz.sub {D : H →ₗ.[ℂ] H} {S T : H →L[ℂ] H} (hS : D.IsOperatorLipschitz S)
     (hT : D.IsOperatorLipschitz T) : D.IsOperatorLipschitz (S - T) :=
   sub_eq_add_neg S T ▸ hS.add hT.neg
+
 /-- Product of `D`-Lipschitz bounded operators is `D`-Lipschitz. -/
 theorem IsOperatorLipschitz.mul {D : H →ₗ.[ℂ] H} {S T : H →L[ℂ] H} (hS : D.IsOperatorLipschitz S)
     (hT : D.IsOperatorLipschitz T) : D.IsOperatorLipschitz (S * T) := by
@@ -169,21 +188,25 @@ variable [CompleteSpace H] {D : H →ₗ.[ℂ] H} {S T : H →L[ℂ] H}
     (h0 : D.IsOperatorLipschitz (0 : H →L[ℂ] H)) : D.commutatorCLM hd h0 = 0 :=
   D.commutatorCLM_unique hd h0 fun x ↦ by
     rw [show (⟨(0 : H →L[ℂ] H) x, _⟩ : D.domain) = 0 from Subtype.ext (by simp), D.map_zero]; simp
+
 /-- The extended commutator of `D` with the identity operator `1` vanishes. -/
 @[simp] theorem commutatorCLM_one (hd : Dense (D.domain : Set H))
     (h1 : D.IsOperatorLipschitz (1 : H →L[ℂ] H)) : D.commutatorCLM hd h1 = 0 :=
   D.commutatorCLM_unique hd h1 fun x ↦ by
     rw [show (⟨(1 : H →L[ℂ] H) x, _⟩ : D.domain) = x from Subtype.ext (by simp)]; simp
+
 /-- The extended commutator of `D` with `ContinuousLinearMap.id ℂ H` vanishes. -/
 theorem commutatorCLM_id (hd : Dense (D.domain : Set H))
     (h1 : D.IsOperatorLipschitz (ContinuousLinearMap.id ℂ H)) : D.commutatorCLM hd h1 = 0 :=
   commutatorCLM_one hd h1
+
 /-- If `T` intertwines `D` with itself, `[D, T]_ext = 0`. -/
 theorem commutatorCLM_eq_zero_of_intertwines (hd : Dense (D.domain : Set H))
     (hT : D.IsOperatorLipschitz T) (hi : D.Intertwines D T) : D.commutatorCLM hd hT = 0 :=
   D.commutatorCLM_unique hd hT fun x ↦ by
     rw [show (⟨T x, hT.map_mem_domain x⟩ : D.domain) = ⟨T x, hi.mem_domain x⟩ from rfl,
       ← hi.apply_eq x, sub_self, _root_.zero_apply]
+
 /-- Additivity of the extended commutator: `[D, S + T]_ext = [D, S]_ext + [D, T]_ext`. -/
 @[simp] theorem commutatorCLM_add (hd : Dense (D.domain : Set H)) (hS : D.IsOperatorLipschitz S)
     (hT : D.IsOperatorLipschitz T) (hST : D.IsOperatorLipschitz (S + T)) :
@@ -192,6 +215,7 @@ theorem commutatorCLM_eq_zero_of_intertwines (hd : Dense (D.domain : Set H))
     rw [_root_.add_apply, commutatorCLM_apply_coe, commutatorCLM_apply_coe,
       show (⟨(S + T) x, _⟩ : D.domain) = ⟨S x, hS.map_mem_domain x⟩ + ⟨T x, hT.map_mem_domain x⟩
         from Subtype.ext (by simp), D.map_add, _root_.add_apply]; abel
+
 /-- Complex scalar homogeneity of the extended commutator: `[D, c • T]_ext = c • [D, T]_ext`. -/
 @[simp] theorem commutatorCLM_smul (hd : Dense (D.domain : Set H)) (c : ℂ)
     (hT : D.IsOperatorLipschitz T) (hcT : D.IsOperatorLipschitz (c • T)) :
@@ -199,16 +223,19 @@ theorem commutatorCLM_eq_zero_of_intertwines (hd : Dense (D.domain : Set H))
   rw [_root_.smul_apply, commutatorCLM_apply_coe, show (⟨(c • T) x, _⟩ : D.domain) =
     c • ⟨T x, hT.map_mem_domain x⟩ from Subtype.ext (by simp), D.map_smul, _root_.smul_apply,
     smul_sub]
+
 /-- Negation rule for the extended commutator: `[D, -T]_ext = -[D, T]_ext`. -/
 @[simp] theorem commutatorCLM_neg (hd : Dense (D.domain : Set H)) (hT : D.IsOperatorLipschitz T)
     (hneg : D.IsOperatorLipschitz (-T)) : D.commutatorCLM hd hneg = -D.commutatorCLM hd hT := by
   simpa using D.commutatorCLM_smul hd (-1 : ℂ) hT (by simpa using hneg)
+
 /-- Subtraction rule for the extended commutator: `[D, S - T]_ext = [D, S]_ext - [D, T]_ext`. -/
 @[simp] theorem commutatorCLM_sub (hd : Dense (D.domain : Set H)) (hS : D.IsOperatorLipschitz S)
     (hT : D.IsOperatorLipschitz T) (hST : D.IsOperatorLipschitz (S - T)) :
     D.commutatorCLM hd hST = D.commutatorCLM hd hS - D.commutatorCLM hd hT := by
   rw [commutatorCLM_congr hd hST (hS.add hT.neg) (sub_eq_add_neg S T),
     D.commutatorCLM_add hd hS hT.neg, D.commutatorCLM_neg hd hT, sub_eq_add_neg]
+
 /-- **Leibniz rule**: `[D, S T]_ext = [D, S]_ext T + S [D, T]_ext`. -/
 @[simp] theorem commutatorCLM_mul (hd : Dense (D.domain : Set H)) (hS : D.IsOperatorLipschitz S)
     (hT : D.IsOperatorLipschitz T) (hST : D.IsOperatorLipschitz (S * T)) :
@@ -219,6 +246,7 @@ theorem commutatorCLM_eq_zero_of_intertwines (hd : Dense (D.domain : Set H))
       D.commutatorCLM_apply_coe hd hT x, S.map_sub,
       show (⟨(S * T) x, hST.map_mem_domain x⟩ : D.domain) = ⟨S tx, hS.map_mem_domain tx⟩ from rfl]
     abel
+
 /-- **Exact resolvent commutator identity**: `T R_z - R_z T = -R_z [D, T]_ext R_z`. -/
 theorem mul_resolvent_sub_resolvent_mul (hd : Dense (D.domain : Set H))
     (hT : D.IsOperatorLipschitz T) {z : ℂ} (hz : z ∈ D.resolventSet) :
@@ -231,6 +259,7 @@ theorem mul_resolvent_sub_resolvent_mul (hd : Dense (D.domain : Set H))
       rw [← D.smul_sub_apply_resolvent hz y, T.map_sub, T.map_smul, commutatorCLM_apply_coe]; abel,
     ContinuousLinearMap.map_sub, show (x : H) = D.resolvent z y from rfl] at hleft
   simp only [_root_.sub_apply, _root_.neg_apply, mul_apply_eq_comp]; rw [← hleft]; abel
+
 /-- Symmetric resolvent commutator identity: `R_z T - T R_z = R_z [D, T]_ext R_z`. -/
 theorem resolvent_mul_sub_mul_resolvent (hd : Dense (D.domain : Set H))
     (hT : D.IsOperatorLipschitz T) {z : ℂ} (hz : z ∈ D.resolventSet) :
@@ -258,6 +287,7 @@ private theorem isOperatorLipschitz_of_inner_pair (hD : IsSelfAdjoint D) (B W : 
   refine ⟨⟨hdom, ‖W‖, norm_nonneg _, fun y ↦ ?_⟩, fun hB ↦ D.commutatorCLM_unique hD.dense_domain
     hB fun y ↦ by rw [heval hB.map_mem_domain y, _root_.neg_apply]; abel⟩
   rw [heval hdom y, sub_sub_cancel_left, norm_neg]; exact W.le_opNorm (y : H)
+
 private theorem inner_star_commutator_pair (hD : IsSelfAdjoint D) (hT : D.IsOperatorLipschitz T)
     (y x : D.domain) :
     ⟪(Star.star T) (D y) - (Star.star (D.commutatorCLM hD.dense_domain hT)) (y : H), (x : H)⟫_ℂ =
@@ -266,25 +296,30 @@ private theorem inner_star_commutator_pair (hD : IsSelfAdjoint D) (hT : D.IsOper
     ContinuousLinearMap.adjoint_inner_left, ContinuousLinearMap.adjoint_inner_left,
     hD.isFormalAdjoint y ⟨T x, hT.map_mem_domain x⟩, ← inner_sub_right, commutatorCLM_apply_coe,
     sub_sub_cancel, ContinuousLinearMap.adjoint_inner_left]
+
 /-- If `D` is self-adjoint and `T` is `D`-Lipschitz, then `star T` is `D`-Lipschitz. -/
 protected theorem IsOperatorLipschitz.star (hD : IsSelfAdjoint D) (hT : D.IsOperatorLipschitz T) :
     D.IsOperatorLipschitz (Star.star T) :=
   (isOperatorLipschitz_of_inner_pair hD _ _ (inner_star_commutator_pair hD hT)).1
+
 /-- For self-adjoint `D`, `[D, star T]_ext = -star [D, T]_ext`. -/
 @[simp] theorem commutatorCLM_star (hD : IsSelfAdjoint D) (hT : D.IsOperatorLipschitz T)
     (hTs : D.IsOperatorLipschitz (Star.star T)) :
     D.commutatorCLM hD.dense_domain hTs = -Star.star (D.commutatorCLM hD.dense_domain hT) :=
   (isOperatorLipschitz_of_inner_pair hD _ _ (inner_star_commutator_pair hD hT)).2 hTs
+
 /-- Taking the Hilbert-space adjoint of `[D, T]_ext` negates `[D, T^*]_ext`. -/
 theorem star_commutatorCLM (hD : IsSelfAdjoint D) (hT : D.IsOperatorLipschitz T) :
     Star.star (D.commutatorCLM hD.dense_domain hT) =
       -D.commutatorCLM hD.dense_domain (hT.star hD) := by
   rw [commutatorCLM_star hD hT (hT.star hD), neg_neg]
+
 /-- Taking the Hilbert-space adjoint preserves the operator norm of the extended commutator. -/
 theorem norm_commutatorCLM_star (hD : IsSelfAdjoint D) (hT : D.IsOperatorLipschitz T)
     (hTs : D.IsOperatorLipschitz (Star.star T)) :
     ‖D.commutatorCLM hD.dense_domain hTs‖ = ‖D.commutatorCLM hD.dense_domain hT‖ := by
   rw [commutatorCLM_star hD hT hTs, norm_neg, norm_star]
+
 /-- The unital `⋆`-subalgebra `Lip(D)` of `D`-Lipschitz bounded operators on `H`. -/
 @[expose] def lipschitzStarSubalgebra (D : H →ₗ.[ℂ] H) (hD : IsSelfAdjoint D) :
     StarSubalgebra ℂ (H →L[ℂ] H) where
@@ -293,9 +328,11 @@ theorem norm_commutatorCLM_star (hD : IsSelfAdjoint D) (hT : D.IsOperatorLipschi
   zero_mem' := IsOperatorLipschitz.zero D; star_mem' ha := ha.star hD
   algebraMap_mem' c := by
     rw [Algebra.algebraMap_eq_smul_one]; exact (IsOperatorLipschitz.one D).smul c
+
 /-- Membership in `D.lipschitzStarSubalgebra hD` is equivalent to `D.IsOperatorLipschitz`. -/
 @[simp, grind =] theorem mem_lipschitzStarSubalgebra_iff {D : H →ₗ.[ℂ] H} (hD : IsSelfAdjoint D)
     {T : H →L[ℂ] H} : T ∈ D.lipschitzStarSubalgebra hD ↔ D.IsOperatorLipschitz T := Iff.rfl
+
 private theorem inner_units_inv_commutator_pair (hD : IsSelfAdjoint D) (u : (H →L[ℂ] H)ˣ)
     (hu : D.IsOperatorLipschitz (u : H →L[ℂ] H)) (y x : D.domain) :
     ⟪(↑u⁻¹ : H →L[ℂ] H) (D y) -
@@ -350,20 +387,24 @@ private theorem inner_units_inv_commutator_pair (hD : IsSelfAdjoint D) (u : (H �
     simpa only [Function.comp_def, mul_apply_eq_comp] using (S.continuous.tendsto _).comp hm
   exact tendsto_nhds_unique (Filter.Tendsto.inner hlim_G tendsto_const_nhds)
     (hlim_rhs.congr' hG_eq.symm)
+
 /-- **Inverse closure of `Lip(D)`**: if `u : (H →L[ℂ] H)ˣ` is `D`-Lipschitz, so is `↑u⁻¹`. -/
 theorem IsOperatorLipschitz.units_inv (hD : IsSelfAdjoint D) (u : (H →L[ℂ] H)ˣ)
     (hu : D.IsOperatorLipschitz (u : H →L[ℂ] H)) : D.IsOperatorLipschitz (↑u⁻¹ : H →L[ℂ] H) :=
   (isOperatorLipschitz_of_inner_pair hD _ _ (inner_units_inv_commutator_pair hD u hu)).1
+
 /-- Inverse closure of `Lip(D)` formulated with `Ring.inverse` under `IsUnit T`. -/
 theorem IsOperatorLipschitz.ringInverse (hD : IsSelfAdjoint D) (hT : D.IsOperatorLipschitz T)
     (hu : IsUnit T) : D.IsOperatorLipschitz (Ring.inverse T) := by
   rcases hu with ⟨u, rfl⟩; rw [Ring.inverse_unit]; exact IsOperatorLipschitz.units_inv hD u hT
+
 /-- Exact commutator formula `[D, u⁻¹]_ext = -u⁻¹ [D, u]_ext u⁻¹` for an invertible `u ∈ Lip(D)`. -/
 theorem commutatorCLM_units_inv (hD : IsSelfAdjoint D) (u : (H →L[ℂ] H)ˣ)
     (hu : D.IsOperatorLipschitz (u : H →L[ℂ] H)) (hi : D.IsOperatorLipschitz (↑u⁻¹ : H →L[ℂ] H)) :
     D.commutatorCLM hD.dense_domain hi =
       -((↑u⁻¹ : H →L[ℂ] H) * D.commutatorCLM hD.dense_domain hu * (↑u⁻¹ : H →L[ℂ] H)) :=
   (isOperatorLipschitz_of_inner_pair hD _ _ (inner_units_inv_commutator_pair hD u hu)).2 hi
+
 /-- Operator-norm estimate `‖[D, u⁻¹]_ext‖ ≤ ‖u⁻¹‖² ‖[D, u]_ext‖`. -/
 theorem norm_commutatorCLM_units_inv_le (hD : IsSelfAdjoint D) (u : (H →L[ℂ] H)ˣ)
     (hu : D.IsOperatorLipschitz (u : H →L[ℂ] H)) (hi : D.IsOperatorLipschitz (↑u⁻¹ : H →L[ℂ] H)) :
@@ -372,6 +413,7 @@ theorem norm_commutatorCLM_units_inv_le (hD : IsSelfAdjoint D) (u : (H →L[ℂ]
   rw [commutatorCLM_units_inv hD u hu hi, norm_neg]
   exact ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _)
     (norm_nonneg _))).trans_eq (by ring)
+
 /-- An element of `D.lipschitzStarSubalgebra hD` is a unit iff its underlying operator is a unit
 in `H →L[ℂ] H`. -/
 @[simp] theorem isUnit_lipschitzStarSubalgebra_mk_iff (hD : IsSelfAdjoint D)
@@ -379,6 +421,7 @@ in `H →L[ℂ] H`. -/
   ⟨fun h ↦ h.map (D.lipschitzStarSubalgebra hD).subtype, fun ⟨u, hu⟩ ↦ by
     subst hu; exact ⟨⟨⟨(u : H →L[ℂ] H), hT⟩, ⟨(↑u⁻¹ : H →L[ℂ] H),
       IsOperatorLipschitz.units_inv hD u hT⟩, Subtype.ext u.val_inv, Subtype.ext u.inv_val⟩, rfl⟩⟩
+
 /-- **Spectral invariance of `Lip(D)`**: the spectrum in `Lip(D)` equals the spectrum in `B(H)`. -/
 @[simp] theorem spectrum_lipschitzStarSubalgebra_mk (hD : IsSelfAdjoint D)
     (hT : D.IsOperatorLipschitz T) :
@@ -396,6 +439,7 @@ private theorem unitaryConj_apply_conjStarAlgEquiv {D : H →ₗ.[ℂ] H} {T : H
     (hy : T (U.symm x) ∈ D.domain) :
     LinearPMap.unitaryConj U D ⟨U.conjStarAlgEquiv T x, hx⟩ = U (D ⟨T (U.symm x), hy⟩) := by
   rw [unitaryConj_apply]; exact congrArg U (congrArg D (Subtype.ext (by simp)))
+
 /-- Unitary conjugation transports `IsOperatorLipschitz` to `LinearPMap.unitaryConj U D`. -/
 theorem IsOperatorLipschitz.unitaryConj {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H} (U : H ≃ₗᵢ[ℂ] H')
     (hT : D.IsOperatorLipschitz T) :
@@ -410,6 +454,7 @@ theorem IsOperatorLipschitz.unitaryConj {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] 
   rw [unitaryConj_apply_conjStarAlgEquiv U x (hdom x) (hT.map_mem_domain y), unitaryConj_apply,
     LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, U.symm_apply_apply, ← U.map_sub, U.norm_map]
   simpa [y] using hC y
+
 /-- Unitary conjugation transports the resolvent operator via `U.conjStarAlgEquiv`. -/
 theorem resolvent_unitaryConj {D : H →ₗ.[ℂ] H} {z : ℂ} (U : H ≃ₗᵢ[ℂ] H')
     (hz : z ∈ D.resolventSet) :
@@ -443,6 +488,7 @@ theorem IsOperatorLipschitz.vadd {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H} (V :
       LinearPMap.vadd_apply (V : H →ₗ[ℂ] H) D x, T.map_add, _root_.sub_apply, mul_apply_eq_comp,
       mul_apply_eq_comp]; simp only [ContinuousLinearMap.coe_coe]; abel, add_mul]
   exact (norm_add_le _ _).trans (add_le_add (hC x) ((V * T - T * V).le_opNorm x))
+
 /-- Commutator formula `[V + D, T]_ext = [D, T]_ext + (V T - T V)`. -/
 theorem commutatorCLM_vadd [CompleteSpace H] {D : H →ₗ.[ℂ] H} {T : H →L[ℂ] H} (V : H →L[ℂ] H)
     (hd : Dense (D.domain : Set H)) (hT : D.IsOperatorLipschitz T)
@@ -453,6 +499,7 @@ theorem commutatorCLM_vadd [CompleteSpace H] {D : H →ₗ.[ℂ] H} {T : H →L[
       LinearPMap.vadd_apply (V : H →ₗ[ℂ] H) D x, T.map_add, _root_.add_apply,
       D.commutatorCLM_apply_coe hd hT x, _root_.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp]
     abel
+
 /-- **Second resolvent identity** `R(z, V + D) = R(z, D) (1 + V R(z, V + D))`. -/
 theorem resolvent_vadd_eq_resolvent_mul {D : H →ₗ.[ℂ] H} {z : ℂ} (V : H →L[ℂ] H)
     (hz : z ∈ D.resolventSet) (hz' : z ∈ ((V : H →ₗ[ℂ] H) +ᵥ D).resolventSet) :
@@ -470,6 +517,7 @@ end VaddPermanence
 
 section NegativeWitness
 private abbrev l2Nat := lp (fun _ : ℕ ↦ ℂ) 2
+
 private def expDiagPMap : l2Nat →ₗ.[ℂ] l2Nat where
   domain :=
     { carrier := {x | Memℓp (fun n : ℕ ↦ ((2 ^ n : ℕ) : ℂ) * x n) 2}
@@ -487,8 +535,10 @@ private def expDiagPMap : l2Nat →ₗ.[ℂ] l2Nat where
       map_smul' c x := by
         ext n; simp only [SetLike.val_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
           RingHom.id_apply, mul_left_comm] }
+
 @[simp] private theorem expDiagPMap_apply_coe (x : expDiagPMap.domain) (n : ℕ) :
     (expDiagPMap x : l2Nat) n = ((2 ^ n : ℕ) : ℂ) * (x : l2Nat) n := rfl
+
 private theorem exp_shift_surjective (s : ℂ) (hs : |s.im| = 1) (φ : l2Nat) :
     ∃ ψ : expDiagPMap.domain, expDiagPMap ψ + s • (ψ : l2Nat) = φ := by
   have hnorm (n : ℕ) : 1 ≤ ‖((2 ^ n : ℕ) : ℂ) + s‖ :=
@@ -515,6 +565,7 @@ private theorem exp_shift_surjective (s : ℂ) (hs : |s.im| = 1) (φ : l2Nat) :
         s * ((((2 ^ n : ℕ) : ℂ) + s)⁻¹ * φ n)
       = (((2 ^ n : ℕ) : ℂ) + s) * (((2 ^ n : ℕ) : ℂ) + s)⁻¹ * φ n := by ring
     _ = φ n := by rw [mul_inv_cancel₀ (hne n), one_mul]
+
 private theorem isSelfAdjoint_expDiagPMap : IsSelfAdjoint expDiagPMap := by
   have hsym : expDiagPMap.IsFormalAdjoint expDiagPMap := fun x y ↦ by
     rw [lp.inner_eq_tsum, lp.inner_eq_tsum]; refine tsum_congr fun n ↦ ?_
@@ -527,6 +578,7 @@ private theorem isSelfAdjoint_expDiagPMap : IsSelfAdjoint expDiagPMap := by
     exact ⟨ψ, by dsimp only; rw [← neg_neg φ, ← hψ]; abel⟩
   · obtain ⟨ψ, hψ⟩ := exp_shift_surjective I (by simp) (-φ)
     exact ⟨ψ, by dsimp only; rw [Complex.conj_I, _root_.neg_smul, ← neg_neg φ, ← hψ]; abel⟩
+
 /-- **Negative witness**: on `ℓ²(ℕ, ℂ)`, there exist an unbounded self-adjoint operator `D` and a
 bounded operator `T` failing `D.IsOperatorLipschitz`. -/
 theorem exists_isSelfAdjoint_not_isOperatorLipschitz_l2 :

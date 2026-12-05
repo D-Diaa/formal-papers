@@ -125,6 +125,7 @@ def scalarToGammaLinear (n : ℕ) (K : Type*) [CommRing K] : Kˣ →* GammaLinea
 /-- Linear component of `scalarToGammaLinear n K u`. -/
 @[simp, grind =] theorem scalarToGammaLinear_left {n : ℕ} {K : Type*} [CommRing K] (u : Kˣ) :
     (scalarToGammaLinear n K u).left = Units.map (Matrix.scalar (Fin n)).toMonoidHom u := rfl
+
 /-- Field-automorphism component of `scalarToGammaLinear n K u`. -/
 @[simp, grind =] theorem scalarToGammaLinear_right {n : ℕ} {K : Type*} [CommRing K] (u : Kˣ) :
     (scalarToGammaLinear n K u).right = 1 := rfl
@@ -177,6 +178,7 @@ def linearToGammaLinear (n : ℕ) (K : Type*) [CommRing K] :
 /-- Linear component of `linearToGammaLinear n K A`. -/
 @[simp, grind =] theorem linearToGammaLinear_left {n : ℕ} {K : Type*} [CommRing K]
     (A : GL (Fin n) K) : (linearToGammaLinear n K A).left = A := rfl
+
 /-- Field-automorphism component of `linearToGammaLinear n K A`. -/
 @[simp, grind =] theorem linearToGammaLinear_right {n : ℕ} {K : Type*} [CommRing K]
     (A : GL (Fin n) K) : (linearToGammaLinear n K A).right = 1 := rfl
@@ -214,6 +216,7 @@ def gammaLinearMapSubmodule (g : GammaLinearGroup n K) (W : Submodule K (Fin n �
 @[simp, grind =] theorem mem_gammaLinearMapSubmodule_iff (g : GammaLinearGroup n K)
     (W : Submodule K (Fin n → K)) (x : Fin n → K) :
     x ∈ gammaLinearMapSubmodule g W ↔ ∃ w ∈ W, g • w = x := Iff.rfl
+
 /-- The identity element of $\Gamma\mathrm{L}_n(K)$ fixes every $K$-submodule. -/
 @[simp, grind =] theorem gammaLinearMapSubmodule_one (W : Submodule K (Fin n → K)) :
     gammaLinearMapSubmodule (1 : GammaLinearGroup n K) W = W := by
@@ -245,6 +248,7 @@ def projectiveGammaMapSubmodule (g : ProjectiveGammaLinearGroup n K)
     (W : Submodule K (Fin n → K)) :
     projectiveGammaMapSubmodule (mkProjectiveGammaLinear n K ĝ) W =
       gammaLinearMapSubmodule ĝ W := rfl
+
 /-- The identity element of $\mathrm{P\Gamma L}_n(K)$ fixes every $K$-submodule. -/
 @[simp, grind =] theorem projectiveGammaMapSubmodule_one (W : Submodule K (Fin n → K)) :
     projectiveGammaMapSubmodule (1 : ProjectiveGammaLinearGroup n K) W = W :=
@@ -327,22 +331,27 @@ def ClassicalSpaceSpec.IsSimpleParam (spec : ClassicalSpaceSpec) (p f : ℕ) : P
 @[simp, grind =] theorem ClassicalSpaceSpec.isSimpleParam_linear (n p f : ℕ) :
     (ClassicalSpaceSpec.linear n).IsSimpleParam p f ↔
       p.Prime ∧ 1 ≤ f ∧ 2 ≤ n ∧ ¬ (n = 2 ∧ p ^ f = 2) ∧ ¬ (n = 2 ∧ p ^ f = 3) := Iff.rfl
+
 /-- Simplicity parameter characterization for the unitary family $\mathrm{PSU}_n(p^f)$. -/
 @[simp, grind =] theorem ClassicalSpaceSpec.isSimpleParam_unitary (n p f : ℕ) :
     (ClassicalSpaceSpec.unitary n).IsSimpleParam p f ↔
       p.Prime ∧ 1 ≤ f ∧ 3 ≤ n ∧ ¬ (n = 3 ∧ p ^ f = 2) := Iff.rfl
+
 /-- Simplicity parameter characterization for the symplectic family $\mathrm{PSp}_{2m}(p^f)$. -/
 @[simp, grind =] theorem ClassicalSpaceSpec.isSimpleParam_symplectic (m p f : ℕ) :
     (ClassicalSpaceSpec.symplectic m).IsSimpleParam p f ↔
       p.Prime ∧ 1 ≤ f ∧ 2 ≤ m ∧ ¬ (m = 2 ∧ p ^ f = 2) := Iff.rfl
+
 /-- Simplicity parameter characterization for odd-dimensional orthogonal type $\epsilon = 0$. -/
 @[simp, grind =] theorem ClassicalSpaceSpec.isSimpleParam_orthogonal_zero (n p f : ℕ) :
     (ClassicalSpaceSpec.orthogonal .zero n).IsSimpleParam p f ↔
       p.Prime ∧ 1 ≤ f ∧ Odd p ∧ Odd n ∧ 7 ≤ n := Iff.rfl
+
 /-- Simplicity parameter characterization for hyperbolic orthogonal type $\epsilon = +$. -/
 @[simp, grind =] theorem ClassicalSpaceSpec.isSimpleParam_orthogonal_plus (n p f : ℕ) :
     (ClassicalSpaceSpec.orthogonal .plus n).IsSimpleParam p f ↔
       p.Prime ∧ 1 ≤ f ∧ Even n ∧ 8 ≤ n := Iff.rfl
+
 /-- Simplicity parameter characterization for elliptic orthogonal type $\epsilon = -$. -/
 @[simp, grind =] theorem ClassicalSpaceSpec.isSimpleParam_orthogonal_minus (n p f : ℕ) :
     (ClassicalSpaceSpec.orthogonal .minus n).IsSimpleParam p f ↔

@@ -446,6 +446,7 @@ theorem generalizedBernoulli_two_mul_eq_zero_of_odd {R : Type*} [CommRing R] [Al
   refine DirichletCharacter.generalizedBernoulli_eq_zero_of_apply_neg_one_eq_neg
     (.inl (by omega)) ?_
   rw [hodd, pow_mul, neg_one_sq, one_pow]
+
 /-- Trivial zeros of an odd Dirichlet character at negative odd integers
 (\label{cor:hl-parity-trivial-zeros}): `L(1 - 2m, χ) = 0` for every `m ≥ 1`. -/
 theorem LFunction_one_sub_two_mul_eq_zero_of_odd {N : ℕ} [NeZero N]
@@ -456,6 +457,7 @@ theorem LFunction_one_sub_two_mul_eq_zero_of_odd {N : ℕ} [NeZero N]
     rfl
   rw [hcast, LFunction_one_sub_nat_eq_neg_generalizedBernoulli_div χ (by omega)]
   rw [generalizedBernoulli_two_mul_eq_zero_of_odd hodd m, neg_zero, zero_div]
+
 /-- For an even Dirichlet character `χ` at modulus `N ≠ 1`, `B_{2m+1,χ} = 0` for every `m : ℕ`
 (\label{cor:hl-parity-trivial-zeros}). -/
 theorem generalizedBernoulli_two_mul_add_one_eq_zero_of_even_of_ne_one {R : Type*} [CommRing R]
@@ -464,6 +466,7 @@ theorem generalizedBernoulli_two_mul_add_one_eq_zero_of_even_of_ne_one {R : Type
     χ.generalizedBernoulli (2 * m + 1) = 0 := by
   refine DirichletCharacter.generalizedBernoulli_eq_zero_of_apply_neg_one_eq_neg (.inr hN) ?_
   rw [heven, pow_add, pow_mul, neg_one_sq, one_pow, one_mul, pow_one, neg_neg]
+
 /-- Trivial zeros (including `s = 0`) of an even Dirichlet character at modulus `N ≠ 1`
 (\label{cor:hl-parity-trivial-zeros}): `L(1 - (2m + 1), χ) = 0` for every `m : ℕ`. -/
 theorem LFunction_one_sub_two_mul_add_one_eq_zero_of_even_of_ne_one {N : ℕ} [NeZero N]
@@ -611,6 +614,7 @@ noncomputable def primUnitaryLValueNeg {D : ℕ} [NeZero D] (χE : DirichletChar
 @[simp] theorem primUnitaryLValueNeg_of_even {D : ℕ} [NeZero D] (χE : DirichletCharacter ℚ D)
     {j : ℕ} (hj : Even j) : primUnitaryLValueNeg χE j = riemannZeta (1 - (j : ℂ)) := by
   rw [primUnitaryLValueNeg, ite_eq_left hj]
+
 /-- Odd-degree simplification of `primUnitaryLValueNeg` (\label{def:hl-prim-unitary-family}). -/
 @[simp] theorem primUnitaryLValueNeg_of_odd {D : ℕ} [NeZero D] (χE : DirichletCharacter ℚ D)
     {j : ℕ} (hj : Odd j) : primUnitaryLValueNeg χE j =
@@ -628,6 +632,7 @@ noncomputable def primUnitaryBernoulliRat {D : ℕ} [NeZero D] (χE : DirichletC
 @[simp] theorem primUnitaryBernoulliRat_of_even {D : ℕ} [NeZero D] (χE : DirichletCharacter ℚ D)
     {j : ℕ} (hj : Even j) : primUnitaryBernoulliRat χE j = -_root_.bernoulli' j / (j : ℚ) := by
   rw [primUnitaryBernoulliRat, ite_eq_left hj]
+
 /-- Odd-degree simplification of `primUnitaryBernoulliRat` (\label{def:hl-prim-unitary-family}). -/
 @[simp] theorem primUnitaryBernoulliRat_of_odd {D : ℕ} [NeZero D] (χE : DirichletCharacter ℚ D)
     {j : ℕ} (hj : Odd j) :
@@ -717,6 +722,7 @@ theorem prod_Icc_primUnitaryBernoulliRat_ne_zero_of_isPrimitive_odd {D : ℕ} [N
     ∏ j ∈ Finset.Icc 1 n, primUnitaryBernoulliRat χE j ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun _ hj ↦
     primUnitaryBernoulliRat_ne_zero_of_isPrimitive_odd hprim hodd (Finset.mem_Icc.mp hj).1
+
 /-- Nonvanishing of the complex rank-`n` unitary `L`-product for a primitive odd character `χE`
 (\label{thm:hl-gross-unitary-rationality}). -/
 theorem prod_Icc_primUnitaryLValueNeg_ne_zero_of_isPrimitive_odd {D : ℕ} [NeZero D]
@@ -724,6 +730,7 @@ theorem prod_Icc_primUnitaryLValueNeg_ne_zero_of_isPrimitive_odd {D : ℕ} [NeZe
     ∏ j ∈ Finset.Icc 1 n, primUnitaryLValueNeg χE j ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun _ hj ↦
     primUnitaryLValueNeg_ne_zero_of_isPrimitive_odd hprim hodd (Finset.mem_Icc.mp hj).1
+
 /-- Real-quadratic parity vanishing of every odd-degree rational unitary factor when `χF` is even
 at modulus `D ≠ 1` (\label{thm:hl-gross-unitary-rationality}). -/
 theorem primUnitaryBernoulliRat_two_mul_add_one_eq_zero_of_even_of_ne_one {D : ℕ} [NeZero D]
@@ -731,6 +738,7 @@ theorem primUnitaryBernoulliRat_two_mul_add_one_eq_zero_of_even_of_ne_one {D : �
     primUnitaryBernoulliRat χF (2 * m + 1) = 0 := by
   rw [primUnitaryBernoulliRat_of_odd χF ⟨m, rfl⟩]
   rw [generalizedBernoulli_two_mul_add_one_eq_zero_of_even_of_ne_one hD heven m, neg_zero, zero_div]
+
 /-- Real-quadratic parity vanishing of every odd-degree complex unitary factor when `χF` is even
 at modulus `D ≠ 1` (\label{thm:hl-gross-unitary-rationality}). -/
 theorem primUnitaryLValueNeg_two_mul_add_one_eq_zero_of_even_of_ne_one {D : ℕ} [NeZero D]
@@ -738,6 +746,7 @@ theorem primUnitaryLValueNeg_two_mul_add_one_eq_zero_of_even_of_ne_one {D : ℕ}
     primUnitaryLValueNeg χF (2 * m + 1) = 0 := by
   rw [primUnitaryLValueNeg_eq_algebraMap_primUnitaryBernoulliRat χF (by omega)]
   rw [primUnitaryBernoulliRat_two_mul_add_one_eq_zero_of_even_of_ne_one hD heven m, map_zero]
+
 /-- Identical vanishing of the rational rank-`n` unitary `L`-product (`n ≥ 1`) for any even
 character `χF` at modulus `D ≠ 1` (\label{thm:hl-gross-unitary-rationality}). -/
 theorem prod_Icc_primUnitaryBernoulliRat_eq_zero_of_even_of_ne_one {D : ℕ} [NeZero D] (hD : D ≠ 1)
@@ -745,6 +754,7 @@ theorem prod_Icc_primUnitaryBernoulliRat_eq_zero_of_even_of_ne_one {D : ℕ} [Ne
     ∏ j ∈ Finset.Icc 1 n, primUnitaryBernoulliRat χF j = 0 := by
   refine Finset.prod_eq_zero (Finset.mem_Icc.mpr ⟨le_rfl, hn⟩) ?_
   simpa using primUnitaryBernoulliRat_two_mul_add_one_eq_zero_of_even_of_ne_one hD heven 0
+
 /-- Identical vanishing of the complex rank-`n` unitary `L`-product (`n ≥ 1`) for any even
 character `χF` at modulus `D ≠ 1` (\label{thm:hl-gross-unitary-rationality}). -/
 theorem prod_Icc_primUnitaryLValueNeg_eq_zero_of_even_of_ne_one {D : ℕ} [NeZero D] (hD : D ≠ 1)
@@ -763,12 +773,15 @@ section ConcreteQuadraticCharacters
 (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 def chiNegThree : DirichletCharacter ℚ 3 :=
   (quadraticChar (ZMod 3)).ringHomComp (Int.castRingHom ℚ)
+
 /-- Complex lift of `χ_{-3}` (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 noncomputable def chiNegThreeComplex : DirichletCharacter ℂ 3 :=
   chiNegThree.ringHomComp (algebraMap ℚ ℂ)
 
 @[local simp] private lemma chiNegThree_apply_zero : chiNegThree 0 = 0 := by simp [chiNegThree]
+
 @[local simp] private lemma chiNegThree_apply_one : chiNegThree 1 = 1 := by simp [chiNegThree]
+
 @[local simp] private lemma chiNegThree_apply_two : chiNegThree 2 = -1 := by
   rw [chiNegThree, MulChar.ringHomComp_apply,
     quadraticChar_neg_one_iff_not_isSquare.mpr (by decide : ¬ IsSquare (2 : ZMod 3))]
@@ -777,23 +790,28 @@ noncomputable def chiNegThreeComplex : DirichletCharacter ℂ 3 :=
 /-- `chiNegThree` is quadratic (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isQuadratic_chiNegThree : chiNegThree.IsQuadratic :=
   (quadraticChar_isQuadratic (ZMod 3)).comp (Int.castRingHom ℚ)
+
 /-- `chiNegThree` is odd (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem odd_chiNegThree : chiNegThree.Odd := by
   rw [DirichletCharacter.Odd, show (-1 : ZMod 3) = 2 by decide]
   exact chiNegThree_apply_two
+
 /-- `chiNegThree` is primitive (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isPrimitive_chiNegThree : chiNegThree.IsPrimitive := by
   rw [DirichletCharacter.isPrimitive_def]
   have hcond := DirichletCharacter.conductor_changeLevel_quadraticChar (R := ℚ) (p := 3)
     (by norm_num) (by decide) (dvd_refl 3)
   rwa [DirichletCharacter.changeLevel_self] at hcond
+
 /-- `chiNegThreeComplex` is quadratic (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isQuadratic_chiNegThreeComplex : chiNegThreeComplex.IsQuadratic :=
   isQuadratic_chiNegThree.comp (algebraMap ℚ ℂ)
+
 /-- `chiNegThreeComplex` is odd (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem odd_chiNegThreeComplex : chiNegThreeComplex.Odd := by
   change (chiNegThree.ringHomComp (algebraMap ℚ ℂ)) (-1) = -1
   rw [MulChar.ringHomComp_apply, odd_chiNegThree, map_neg, map_one]
+
 /-- `chiNegThreeComplex` is primitive (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isPrimitive_chiNegThreeComplex : chiNegThreeComplex.IsPrimitive :=
   (DirichletCharacter.isPrimitive_ringHomComp_iff chiNegThree (algebraMap ℚ ℂ)
@@ -802,26 +820,32 @@ theorem isPrimitive_chiNegThreeComplex : chiNegThreeComplex.IsPrimitive :=
 /-- Gaussian primitive odd quadratic character `χ_{-4} : DirichletCharacter ℚ 4`
 (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 def chiNegFour : DirichletCharacter ℚ 4 := ZMod.χ₄.ringHomComp (Int.castRingHom ℚ)
+
 /-- Complex lift of `χ_{-4}` (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 noncomputable def chiNegFourComplex : DirichletCharacter ℂ 4 :=
   chiNegFour.ringHomComp (algebraMap ℚ ℂ)
 
 @[local simp] private lemma chiNegFour_apply_zero : chiNegFour 0 = 0 := by
   simp [chiNegFour, show ZMod.χ₄ 0 = 0 from rfl]
+
 @[local simp] private lemma chiNegFour_apply_one : chiNegFour 1 = 1 := by
   simp [chiNegFour, show ZMod.χ₄ 1 = 1 from rfl]
+
 @[local simp] private lemma chiNegFour_apply_two : chiNegFour 2 = 0 := by
   simp [chiNegFour, show ZMod.χ₄ 2 = 0 from rfl]
+
 @[local simp] private lemma chiNegFour_apply_three : chiNegFour 3 = -1 := by
   simp [chiNegFour, show ZMod.χ₄ 3 = -1 from rfl]
 
 /-- `chiNegFour` is quadratic (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isQuadratic_chiNegFour : chiNegFour.IsQuadratic :=
   ZMod.isQuadratic_χ₄.comp (Int.castRingHom ℚ)
+
 /-- `chiNegFour` is odd (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem odd_chiNegFour : chiNegFour.Odd := by
   rw [DirichletCharacter.Odd, show (-1 : ZMod 4) = 3 by decide]
   exact chiNegFour_apply_three
+
 /-- `chiNegFour` is primitive (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isPrimitive_chiNegFour : chiNegFour.IsPrimitive := by
   rw [DirichletCharacter.isPrimitive_def]
@@ -830,13 +854,16 @@ theorem isPrimitive_chiNegFour : chiNegFour.IsPrimitive := by
   have h3 : chiNegFour (3 : ℤ) = -1 := chiNegFour_apply_three
   rw [h1, h3]
   norm_num
+
 /-- `chiNegFourComplex` is quadratic (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isQuadratic_chiNegFourComplex : chiNegFourComplex.IsQuadratic :=
   isQuadratic_chiNegFour.comp (algebraMap ℚ ℂ)
+
 /-- `chiNegFourComplex` is odd (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem odd_chiNegFourComplex : chiNegFourComplex.Odd := by
   change (chiNegFour.ringHomComp (algebraMap ℚ ℂ)) (-1) = -1
   rw [MulChar.ringHomComp_apply, odd_chiNegFour, map_neg, map_one]
+
 /-- `chiNegFourComplex` is primitive (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isPrimitive_chiNegFourComplex : chiNegFourComplex.IsPrimitive :=
   (DirichletCharacter.isPrimitive_ringHomComp_iff chiNegFour (algebraMap ℚ ℂ)
@@ -847,6 +874,7 @@ theorem isPrimitive_chiNegFourComplex : chiNegFourComplex.IsPrimitive :=
 def chiPosFive : DirichletCharacter ℚ 5 :=
   have hp5 : Fact (Nat.Prime 5) := ⟨by decide⟩
   (quadraticChar (ZMod 5)).ringHomComp (Int.castRingHom ℚ)
+
 /-- Complex lift of `χ_5` (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 noncomputable def chiPosFiveComplex : DirichletCharacter ℂ 5 :=
   chiPosFive.ringHomComp (algebraMap ℚ ℂ)
@@ -854,19 +882,23 @@ noncomputable def chiPosFiveComplex : DirichletCharacter ℂ 5 :=
 @[local simp] private lemma chiPosFive_apply_zero : chiPosFive 0 = 0 := by
   have hp5 : Fact (Nat.Prime 5) := ⟨by decide⟩
   simp [chiPosFive]
+
 @[local simp] private lemma chiPosFive_apply_one : chiPosFive 1 = 1 := by
   have hp5 : Fact (Nat.Prime 5) := ⟨by decide⟩
   simp [chiPosFive]
+
 @[local simp] private lemma chiPosFive_apply_two : chiPosFive 2 = -1 := by
   have hnsq : ¬ IsSquare (2 : ZMod 5) := by decide
   have hp5 : Fact (Nat.Prime 5) := ⟨by decide⟩
   rw [chiPosFive, MulChar.ringHomComp_apply, quadraticChar_neg_one_iff_not_isSquare.mpr hnsq]
   simp
+
 @[local simp] private lemma chiPosFive_apply_three : chiPosFive 3 = -1 := by
   have hnsq : ¬ IsSquare (3 : ZMod 5) := by decide
   have hp5 : Fact (Nat.Prime 5) := ⟨by decide⟩
   rw [chiPosFive, MulChar.ringHomComp_apply, quadraticChar_neg_one_iff_not_isSquare.mpr hnsq]
   simp
+
 @[local simp] private lemma chiPosFive_apply_four : chiPosFive 4 = 1 := by
   have hsq : IsSquare (4 : ZMod 5) := ⟨2, by decide⟩
   have hne4 : (4 : ZMod 5) ≠ 0 := by decide
@@ -878,10 +910,12 @@ noncomputable def chiPosFiveComplex : DirichletCharacter ℂ 5 :=
 theorem isQuadratic_chiPosFive : chiPosFive.IsQuadratic := by
   have hp5 : Fact (Nat.Prime 5) := ⟨by decide⟩
   exact (quadraticChar_isQuadratic (ZMod 5)).comp (Int.castRingHom ℚ)
+
 /-- `chiPosFive` is even (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem even_chiPosFive : chiPosFive.Even := by
   rw [DirichletCharacter.Even, show (-1 : ZMod 5) = 4 by decide]
   exact chiPosFive_apply_four
+
 /-- `chiPosFive` is primitive (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isPrimitive_chiPosFive : chiPosFive.IsPrimitive := by
   have hp5 : Fact (Nat.Prime 5) := ⟨by decide⟩
@@ -893,16 +927,20 @@ theorem isPrimitive_chiPosFive : chiPosFive.IsPrimitive := by
 /-- Real-quadratic primitive even character `χ_8 : DirichletCharacter ℚ 8`
 (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 def chiPosEight : DirichletCharacter ℚ 8 := ZMod.χ₈.ringHomComp (Int.castRingHom ℚ)
+
 /-- Complex lift of `χ_8` (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 noncomputable def chiPosEightComplex : DirichletCharacter ℂ 8 :=
   chiPosEight.ringHomComp (algebraMap ℚ ℂ)
+
 /-- `chiPosEight` is quadratic (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isQuadratic_chiPosEight : chiPosEight.IsQuadratic :=
   ZMod.isQuadratic_χ₈.comp (Int.castRingHom ℚ)
+
 /-- `chiPosEight` is even (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem even_chiPosEight : chiPosEight.Even := by
   rw [DirichletCharacter.Even, show (-1 : ZMod 8) = 7 by decide]
   simp [chiPosEight, show ZMod.χ₈ 7 = 1 from rfl]
+
 /-- `chiPosEight` is primitive (\label{def:hl-dnv-concrete-quadratic-chars}). -/
 theorem isPrimitive_chiPosEight : chiPosEight.IsPrimitive := by
   rw [DirichletCharacter.isPrimitive_def]
@@ -920,8 +958,10 @@ section ExplicitSpecialValueTables
 
 /-- Exact value `B_1^+ = 1 / 2` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem bernoulli'_one_eq : _root_.bernoulli' 1 = 1 / 2 := _root_.bernoulli'_one
+
 /-- Exact value `B_2^+ = 1 / 6` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem bernoulli'_two_eq : _root_.bernoulli' 2 = 1 / 6 := _root_.bernoulli'_two
+
 /-- Exact value `B_4^+ = -1 / 30` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem bernoulli'_four_eq : _root_.bernoulli' 4 = -1 / 30 := _root_.bernoulli'_four
 
@@ -949,22 +989,27 @@ private lemma riemannZeta_eval_of_bernoulli {j : ℕ} (hj : 1 ≤ j) {s : ℂ} (
 theorem riemannZeta_zero_eq : riemannZeta 0 = -1 / 2 := by
   rw [riemannZeta_eval_of_bernoulli (j := 1) le_rfl (by norm_num), _root_.bernoulli'_one]
   norm_num
+
 /-- Exact value `ζ(-1) = -1 / 12` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem riemannZeta_neg_one_eq : riemannZeta (-1) = -1 / 12 := by
   rw [riemannZeta_eval_of_bernoulli (j := 2) (by decide) (by norm_num), _root_.bernoulli'_two]
   norm_num
+
 /-- Trivial zero `ζ(-2) = 0` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem riemannZeta_neg_two_eq : riemannZeta (-2) = 0 := by
   rw [riemannZeta_eval_of_bernoulli (j := 3) (by decide) (by norm_num), _root_.bernoulli'_three]
   norm_num
+
 /-- Exact value `ζ(-3) = 1 / 120` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem riemannZeta_neg_three_eq : riemannZeta (-3) = 1 / 120 := by
   rw [riemannZeta_eval_of_bernoulli (j := 4) (by decide) (by norm_num), _root_.bernoulli'_four]
   norm_num
+
 /-- Trivial zero `ζ(-4) = 0` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem riemannZeta_neg_four_eq : riemannZeta (-4) = 0 := by
   rw [riemannZeta_eval_of_bernoulli (j := 5) (by decide) (by norm_num), bernoulli'_five_eq_zero]
   norm_num
+
 /-- Exact value `ζ(-5) = -1 / 252` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem riemannZeta_neg_five_eq : riemannZeta (-5) = -1 / 252 := by
   rw [riemannZeta_eval_of_bernoulli (j := 6) (by decide) (by norm_num), bernoulli'_six_eq]
@@ -1039,9 +1084,11 @@ theorem chiNegFour_generalizedBernoulli_one : chiNegFour.generalizedBernoulli 1 
     Nat.cast_ofNat, chiNegFour_apply_zero, chiNegFour_apply_one, chiNegFour_apply_two,
     chiNegFour_apply_three]
   norm_num
+
 /-- Parity vanishing `B_{2, χ_{-4}} = 0` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegFour_generalizedBernoulli_two : chiNegFour.generalizedBernoulli 2 = 0 :=
   generalizedBernoulli_two_mul_eq_zero_of_odd odd_chiNegFour 1
+
 /-- Exact value `B_{3, χ_{-4}} = 3 / 2` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegFour_generalizedBernoulli_three : chiNegFour.generalizedBernoulli 3 = 3 / 2 := by
   rw [generalizedBernoulli_rat_eq_sum_range chiNegFour (by decide)]
@@ -1049,6 +1096,7 @@ theorem chiNegFour_generalizedBernoulli_three : chiNegFour.generalizedBernoulli 
     Nat.cast_ofNat, chiNegFour_apply_zero, chiNegFour_apply_one, chiNegFour_apply_two,
     chiNegFour_apply_three, bernoulli_poly_three_eval]
   norm_num
+
 /-- Exact value `B_{5, χ_{-4}} = -25 / 2` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegFour_generalizedBernoulli_five : chiNegFour.generalizedBernoulli 5 = -25 / 2 := by
   rw [generalizedBernoulli_rat_eq_sum_range chiNegFour (by decide)]
@@ -1062,16 +1110,19 @@ theorem chiNegFourComplex_LFunction_zero : chiNegFourComplex.LFunction 0 = 1 / 2
   rw [chiNegFourComplex, LFunction_lift_eval chiNegFour (j := 1) le_rfl (by norm_num)
     chiNegFour_generalizedBernoulli_one]
   norm_num
+
 /-- Trivial zero `L(-1, χ_{-4}) = 0` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegFourComplex_LFunction_neg_one : chiNegFourComplex.LFunction (-1) = 0 := by
   have h := LFunction_one_sub_two_mul_eq_zero_of_odd odd_chiNegFourComplex (m := 1) le_rfl
   norm_num at h
   exact h
+
 /-- Exact value `L(-2, χ_{-4}) = -1 / 2` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegFourComplex_LFunction_neg_two : chiNegFourComplex.LFunction (-2) = -1 / 2 := by
   rw [chiNegFourComplex, LFunction_lift_eval chiNegFour (j := 3) (by decide) (by norm_num)
     chiNegFour_generalizedBernoulli_three]
   norm_num
+
 /-- Exact value `L(-4, χ_{-4}) = 5 / 2` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegFourComplex_LFunction_neg_four : chiNegFourComplex.LFunction (-4) = 5 / 2 := by
   rw [chiNegFourComplex, LFunction_lift_eval chiNegFour (j := 5) (by decide) (by norm_num)
@@ -1084,6 +1135,7 @@ theorem prod_Icc_primUnitaryBernoulliRat_chiNegFour_one :
   rw [Finset.Icc_self, Finset.prod_singleton, primUnitaryBernoulliRat_of_odd chiNegFour odd_one,
     chiNegFour_generalizedBernoulli_one]
   norm_num
+
 /-- Rank-`2` Gaussian product `-1 / 24` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem prod_Icc_primUnitaryBernoulliRat_chiNegFour_two :
     ∏ j ∈ Finset.Icc 1 2, primUnitaryBernoulliRat chiNegFour j = -1 / 24 := by
@@ -1091,6 +1143,7 @@ theorem prod_Icc_primUnitaryBernoulliRat_chiNegFour_two :
     prod_Icc_primUnitaryBernoulliRat_chiNegFour_one,
     primUnitaryBernoulliRat_of_even chiNegFour (j := 2) even_two, _root_.bernoulli'_two]
   norm_num
+
 /-- Rank-`3` Gaussian product `1 / 48` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem prod_Icc_primUnitaryBernoulliRat_chiNegFour_three :
     ∏ j ∈ Finset.Icc 1 3, primUnitaryBernoulliRat chiNegFour j = 1 / 48 := by
@@ -1099,6 +1152,7 @@ theorem prod_Icc_primUnitaryBernoulliRat_chiNegFour_three :
     primUnitaryBernoulliRat_of_odd chiNegFour (j := 3) (by decide),
     chiNegFour_generalizedBernoulli_three]
   norm_num
+
 /-- Rank-`4` Gaussian product `1 / 5760` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem prod_Icc_primUnitaryBernoulliRat_chiNegFour_four :
     ∏ j ∈ Finset.Icc 1 4, primUnitaryBernoulliRat chiNegFour j = 1 / 5760 := by
@@ -1113,9 +1167,11 @@ theorem chiNegThree_generalizedBernoulli_one : chiNegThree.generalizedBernoulli 
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.cast_zero, Nat.cast_one,
     Nat.cast_ofNat, chiNegThree_apply_zero, chiNegThree_apply_one, chiNegThree_apply_two]
   norm_num
+
 /-- Parity vanishing `B_{2, χ_{-3}} = 0` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegThree_generalizedBernoulli_two : chiNegThree.generalizedBernoulli 2 = 0 :=
   generalizedBernoulli_two_mul_eq_zero_of_odd odd_chiNegThree 1
+
 /-- Exact value `B_{3, χ_{-3}} = 2 / 3` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegThree_generalizedBernoulli_three : chiNegThree.generalizedBernoulli 3 = 2 / 3 := by
   rw [generalizedBernoulli_rat_eq_sum_range chiNegThree (by decide)]
@@ -1123,6 +1179,7 @@ theorem chiNegThree_generalizedBernoulli_three : chiNegThree.generalizedBernoull
     Nat.cast_ofNat, chiNegThree_apply_zero, chiNegThree_apply_one, chiNegThree_apply_two,
     bernoulli_poly_three_eval]
   norm_num
+
 /-- Exact value `B_{5, χ_{-3}} = -10 / 3` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegThree_generalizedBernoulli_five : chiNegThree.generalizedBernoulli 5 = -10 / 3 := by
   rw [generalizedBernoulli_rat_eq_sum_range chiNegThree (by decide)]
@@ -1136,16 +1193,19 @@ theorem chiNegThreeComplex_LFunction_zero : chiNegThreeComplex.LFunction 0 = 1 /
   rw [chiNegThreeComplex, LFunction_lift_eval chiNegThree (j := 1) le_rfl (by norm_num)
     chiNegThree_generalizedBernoulli_one]
   norm_num
+
 /-- Trivial zero `L(-1, χ_{-3}) = 0` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegThreeComplex_LFunction_neg_one : chiNegThreeComplex.LFunction (-1) = 0 := by
   have h := LFunction_one_sub_two_mul_eq_zero_of_odd odd_chiNegThreeComplex (m := 1) le_rfl
   norm_num at h
   exact h
+
 /-- Exact value `L(-2, χ_{-3}) = -2 / 9` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegThreeComplex_LFunction_neg_two : chiNegThreeComplex.LFunction (-2) = -2 / 9 := by
   rw [chiNegThreeComplex, LFunction_lift_eval chiNegThree (j := 3) (by decide) (by norm_num)
     chiNegThree_generalizedBernoulli_three]
   norm_num
+
 /-- Exact value `L(-4, χ_{-3}) = 2 / 3` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiNegThreeComplex_LFunction_neg_four : chiNegThreeComplex.LFunction (-4) = 2 / 3 := by
   rw [chiNegThreeComplex, LFunction_lift_eval chiNegThree (j := 5) (by decide) (by norm_num)
@@ -1158,6 +1218,7 @@ theorem prod_Icc_primUnitaryBernoulliRat_chiNegThree_one :
   rw [Finset.Icc_self, Finset.prod_singleton, primUnitaryBernoulliRat_of_odd chiNegThree odd_one,
     chiNegThree_generalizedBernoulli_one]
   norm_num
+
 /-- Rank-`2` Eisenstein product `-1 / 36` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem prod_Icc_primUnitaryBernoulliRat_chiNegThree_two :
     ∏ j ∈ Finset.Icc 1 2, primUnitaryBernoulliRat chiNegThree j = -1 / 36 := by
@@ -1165,6 +1226,7 @@ theorem prod_Icc_primUnitaryBernoulliRat_chiNegThree_two :
     prod_Icc_primUnitaryBernoulliRat_chiNegThree_one,
     primUnitaryBernoulliRat_of_even chiNegThree (j := 2) even_two, _root_.bernoulli'_two]
   norm_num
+
 /-- Rank-`3` Eisenstein product `1 / 162` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem prod_Icc_primUnitaryBernoulliRat_chiNegThree_three :
     ∏ j ∈ Finset.Icc 1 3, primUnitaryBernoulliRat chiNegThree j = 1 / 162 := by
@@ -1173,6 +1235,7 @@ theorem prod_Icc_primUnitaryBernoulliRat_chiNegThree_three :
     primUnitaryBernoulliRat_of_odd chiNegThree (j := 3) (by decide),
     chiNegThree_generalizedBernoulli_three]
   norm_num
+
 /-- Rank-`4` Eisenstein product `1 / 19440` (\label{prop:hl-explicit-special-value-tables}). -/
 theorem prod_Icc_primUnitaryBernoulliRat_chiNegThree_four :
     ∏ j ∈ Finset.Icc 1 4, primUnitaryBernoulliRat chiNegThree j = 1 / 19440 := by
@@ -1189,6 +1252,7 @@ theorem chiPosFiveComplex_LFunction_one_sub_two_mul_add_one (m : ℕ) :
     change (chiPosFive.ringHomComp (algebraMap ℚ ℂ)) (-1) = 1
     rw [MulChar.ringHomComp_apply, even_chiPosFive, map_one]
   exact LFunction_one_sub_two_mul_add_one_eq_zero_of_even_of_ne_one (by decide : 5 ≠ 1) heven_c m
+
 /-- Sharpness witness for `ℚ(√2)`: `L(1 - (2m + 1), χ_8) = 0` for all `m ≥ 0`
 (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiPosEightComplex_LFunction_one_sub_two_mul_add_one (m : ℕ) :
@@ -1197,6 +1261,7 @@ theorem chiPosEightComplex_LFunction_one_sub_two_mul_add_one (m : ℕ) :
     change (chiPosEight.ringHomComp (algebraMap ℚ ℂ)) (-1) = 1
     rw [MulChar.ringHomComp_apply, even_chiPosEight, map_one]
   exact LFunction_one_sub_two_mul_add_one_eq_zero_of_even_of_ne_one (by decide : 8 ≠ 1) heven_c m
+
 /-- Exact nonvanishing even-weight Bernoulli number `B_{2, χ_5} = 4 / 5`
 (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiPosFive_generalizedBernoulli_two : chiPosFive.generalizedBernoulli 2 = 4 / 5 := by
@@ -1205,6 +1270,7 @@ theorem chiPosFive_generalizedBernoulli_two : chiPosFive.generalizedBernoulli 2 
     Nat.cast_ofNat, chiPosFive_apply_zero, chiPosFive_apply_one, chiPosFive_apply_two,
     chiPosFive_apply_three, chiPosFive_apply_four, bernoulli_poly_two_eval]
   norm_num
+
 /-- Exact nonvanishing value `L(-1, χ_5) = -2 / 5`
 (\label{prop:hl-explicit-special-value-tables}). -/
 theorem chiPosFiveComplex_LFunction_neg_one : chiPosFiveComplex.LFunction (-1) = -2 / 5 := by
@@ -1216,12 +1282,14 @@ theorem chiPosFiveComplex_LFunction_neg_one : chiPosFiveComplex.LFunction (-1) =
 (\label{prop:hl-explicit-special-value-tables}). -/
 noncomputable def imprimitiveChiNegFourModTwenty : DirichletCharacter ℚ 20 :=
   DirichletCharacter.changeLevel (by decide : 4 ∣ 20) chiNegFour
+
 /-- `imprimitiveChiNegFourModTwenty` is odd, yet imprimitive
 (\label{prop:hl-explicit-special-value-tables}). -/
 theorem odd_imprimitiveChiNegFourModTwenty : imprimitiveChiNegFourModTwenty.Odd := by
   rw [DirichletCharacter.Odd, imprimitiveChiNegFourModTwenty,
     DirichletCharacter.changeLevel_apply_neg_one]
   exact odd_chiNegFour
+
 /-- Sharpness of primitivity at `j = 1`: `imprimitiveChiNegFourModTwenty.generalizedBernoulli 1 = 0`
 (\label{prop:hl-explicit-special-value-tables}). -/
 theorem imprimitiveChiNegFourModTwenty_generalizedBernoulli_one :
@@ -1234,6 +1302,7 @@ theorem imprimitiveChiNegFourModTwenty_generalizedBernoulli_one :
   have hfactor0 : (1 : ℚ) - chiNegFour (5 : ℕ) = 0 := by
     rw [show ((5 : ℕ) : ZMod 4) = 1 by decide, chiNegFour_apply_one, sub_self]
   rw [Finset.prod_eq_zero h5_mem hfactor0, mul_zero]
+
 /-- Sharpness of primitivity for `L(0, χ) ≠ 0`: `L(0, imprimitiveChiNegFourModTwenty) = 0`
 (\label{prop:hl-explicit-special-value-tables}). -/
 theorem imprimitiveChiNegFourModTwentyComplex_LFunction_zero :

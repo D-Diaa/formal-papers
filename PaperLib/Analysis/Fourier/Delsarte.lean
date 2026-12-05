@@ -65,15 +65,19 @@ theorem isSymmetricZero_def (A : Set G) :
     A.IsSymmetricZero ↔ 0 ∈ A ∧ ∀ x ∈ A, -x ∈ A := by rfl
 
 theorem IsSymmetricZero.zero_mem {A : Set G} (hA : A.IsSymmetricZero) : 0 ∈ A := hA.1
+
 theorem IsSymmetricZero.neg_mem {A : Set G} (hA : A.IsSymmetricZero) {x : G} (hx : x ∈ A) :
     -x ∈ A := hA.2 x hx
+
 theorem IsSymmetricZero.neg_mem_iff {A : Set G} (hA : A.IsSymmetricZero) {x : G} :
     -x ∈ A ↔ x ∈ A := ⟨fun h ↦ by simpa using hA.neg_mem h, fun h ↦ hA.neg_mem h⟩
+
 theorem IsSymmetricZero.sub_mem_comm {A : Set G} (hA : A.IsSymmetricZero) {x y : G} :
     x - y ∈ A ↔ y - x ∈ A := by rw [← hA.neg_mem_iff, neg_sub]
 
 theorem isSymmetricZero_singleton_zero : ({0} : Set G).IsSymmetricZero :=
   ⟨rfl, fun _ hx ↦ by simp [Set.mem_singleton_iff.mp hx]⟩
+
 theorem isSymmetricZero_univ : (Set.univ : Set G).IsSymmetricZero :=
   ⟨trivial, fun _ _ ↦ trivial⟩
 
@@ -133,6 +137,7 @@ theorem isDifferenceAvoiding_def (A : Set G) (B : Finset G) :
 
 theorem isDifferenceAvoiding_empty (A : Set G) :
     IsDifferenceAvoiding A (∅ : Finset G) := by simp
+
 theorem isDifferenceAvoiding_singleton (A : Set G) (x : G) :
     IsDifferenceAvoiding A ({x} : Finset G) := by simp
 
@@ -289,28 +294,35 @@ theorem dft_ofReal_eq_realDft_neg (f : G → ℝ) (γ : AddChar G ℂ) :
   rw [realDft_eq_dft_neg, neg_neg]
 
 @[simp] theorem realDft_zero : realDft (0 : G → ℝ) = 0 := by ext γ; simp
+
 @[simp] theorem realDftRe_zero : realDftRe (0 : G → ℝ) = 0 := by ext γ; simp
 
 theorem realDft_add (f g : G → ℝ) : realDft (f + g) = realDft f + realDft g := by
   ext γ; simp [Finset.sum_add_distrib, mul_add]
+
 theorem realDft_smul (c : ℝ) (f : G → ℝ) : realDft (c • f) = (c : ℂ) • realDft f := by
   ext γ
   simp only [realDft_apply, Pi.smul_apply, smul_eq_mul, Complex.ofReal_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp] theorem realDft_neg (f : G → ℝ) : realDft (-f) = -realDft f := by
   ext γ; simp [Finset.sum_neg_distrib]
+
 theorem realDft_sub (f g : G → ℝ) : realDft (f - g) = realDft f - realDft g := by
   rw [sub_eq_add_neg, realDft_add, realDft_neg, ← sub_eq_add_neg]
 
 theorem realDftRe_add (f g : G → ℝ) : realDftRe (f + g) = realDftRe f + realDftRe g := by
   ext γ; rw [Pi.add_apply, realDftRe_apply, realDft_add, Pi.add_apply, Complex.add_re]; rfl
+
 theorem realDftRe_smul (c : ℝ) (f : G → ℝ) : realDftRe (c • f) = c • realDftRe f := by
   ext γ
   rw [Pi.smul_apply, realDftRe_apply, realDft_smul, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
   rfl
+
 @[simp] theorem realDftRe_neg (f : G → ℝ) : realDftRe (-f) = -realDftRe f := by
   ext γ; rw [Pi.neg_apply, realDftRe_apply, realDft_neg, Pi.neg_apply, Complex.neg_re]; rfl
+
 theorem realDftRe_sub (f g : G → ℝ) : realDftRe (f - g) = realDftRe f - realDftRe g := by
   rw [sub_eq_add_neg, realDftRe_add, realDftRe_neg, ← sub_eq_add_neg]
 
@@ -533,6 +545,7 @@ theorem isDelsarteWitness_def (A : Set G) (f : G → ℝ) :
 
 theorem IsDelsarteWitness.nonpos_of_notMem {A : Set G} {f : G → ℝ}
     (hf : IsDelsarteWitness A f) {x : G} (hx : x ∉ A) : f x ≤ 0 := hf.1 x hx
+
 theorem IsDelsarteWitness.realDftRe_nonneg {A : Set G} {f : G → ℝ}
     (hf : IsDelsarteWitness A f) (γ : AddChar G ℂ) : 0 ≤ realDftRe f γ := hf.2 γ
 
@@ -580,10 +593,13 @@ theorem isRealDelsarteWitness_def (A : Set G) (f : G → ℝ) :
 
 theorem IsRealDelsarteWitness.nonpos_of_notMem {A : Set G} {f : G → ℝ}
     (hf : IsRealDelsarteWitness A f) {x : G} (hx : x ∉ A) : f x ≤ 0 := hf.1 x hx
+
 theorem IsRealDelsarteWitness.im_realDft_eq_zero {A : Set G} {f : G → ℝ}
     (hf : IsRealDelsarteWitness A f) (γ : AddChar G ℂ) : (realDft f γ).im = 0 := (hf.2 γ).1
+
 theorem IsRealDelsarteWitness.re_realDft_nonneg {A : Set G} {f : G → ℝ}
     (hf : IsRealDelsarteWitness A f) (γ : AddChar G ℂ) : 0 ≤ (realDft f γ).re := (hf.2 γ).2
+
 theorem IsRealDelsarteWitness.isDelsarteWitness {A : Set G} {f : G → ℝ}
     (hf : IsRealDelsarteWitness A f) : IsDelsarteWitness A f :=
   ⟨fun _ hx ↦ hf.nonpos_of_notMem hx, fun γ ↦ hf.re_realDft_nonneg γ⟩
@@ -622,11 +638,14 @@ theorem isDualDelsarteWitness_def (A : Set G) (h : G → ℝ) :
 
 theorem IsDualDelsarteWitness.apply_zero {A : Set G} {h : G → ℝ}
     (hh : IsDualDelsarteWitness A h) : h 0 = 1 := hh.1
+
 theorem IsDualDelsarteWitness.nonneg_of_notMem {A : Set G} {h : G → ℝ}
     (hh : IsDualDelsarteWitness A h) {x : G} (hx : x ∉ A) : 0 ≤ h x := hh.2.1 x hx
+
 theorem IsDualDelsarteWitness.eq_zero_of_mem_of_ne_zero {A : Set G} {h : G → ℝ}
     (hh : IsDualDelsarteWitness A h) {x : G} (hx : x ∈ A) (hne : x ≠ 0) : h x = 0 :=
   hh.2.2.1 x hx hne
+
 theorem IsDualDelsarteWitness.realDftRe_nonneg {A : Set G} {h : G → ℝ}
     (hh : IsDualDelsarteWitness A h) (γ : AddChar G ℂ) : 0 ≤ realDftRe h γ := hh.2.2.2 γ
 
@@ -856,10 +875,15 @@ theorem zmodFourDualWitness_def :
     zmodFourDualWitness x = if x = 0 then 1 else if x = 2 then 0 else (1 : ℝ) / 2 := by rfl
 
 private lemma zmodFour_ne_01 : (0 : ZMod 4) ≠ 1 := by decide
+
 private lemma zmodFour_ne_02 : (0 : ZMod 4) ≠ 2 := by decide
+
 private lemma zmodFour_ne_03 : (0 : ZMod 4) ≠ 3 := by decide
+
 private lemma zmodFour_ne_12 : (1 : ZMod 4) ≠ 2 := by decide
+
 private lemma zmodFour_ne_13 : (1 : ZMod 4) ≠ 3 := by decide
+
 private lemma zmodFour_ne_23 : (2 : ZMod 4) ≠ 3 := by decide
 
 private lemma sum_zmodFour {M : Type*} [AddCommMonoid M] (g : ZMod 4 → M) :
@@ -876,6 +900,7 @@ private lemma zmodFour_neg_eq_two_iff (x : ZMod 4) : -x = 2 ↔ x = 2 := by
 theorem zmodFourPrimalWitness_even (x : ZMod 4) :
     zmodFourPrimalWitness (-x) = zmodFourPrimalWitness x := by
   simp only [zmodFourPrimalWitness_apply, neg_eq_zero, zmodFour_neg_eq_two_iff]
+
 theorem zmodFourDualWitness_even (x : ZMod 4) :
     zmodFourDualWitness (-x) = zmodFourDualWitness x := by
   simp only [zmodFourDualWitness_apply, neg_eq_zero, zmodFour_neg_eq_two_iff]

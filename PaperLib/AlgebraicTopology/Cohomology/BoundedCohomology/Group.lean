@@ -51,6 +51,7 @@ variable {k G H V : Type*} [Semiring k] [Monoid G] [Monoid H]
 some $M \ge 0$ and all $g \in G$, $v \in V$. -/
 def IsUniformlyBounded (ρ : _root_.Representation k G V) : Prop :=
   ∃ M : ℝ, 0 ≤ M ∧ ∀ (g : G) (v : V), ‖ρ g v‖ ≤ M * ‖v‖
+
 /-- Unfolding equivalence for `PaperLib.Representation.IsUniformlyBounded`. -/
 @[grind =] lemma isUniformlyBounded_iff (ρ : _root_.Representation k G V) :
     IsUniformlyBounded ρ ↔ ∃ M : ℝ, 0 ≤ M ∧ ∀ (g : G) (v : V), ‖ρ g v‖ ≤ M * ‖v‖ := by rfl
@@ -107,18 +108,22 @@ private lemma norm_neg_one_pow_smul {k V : Type*} [Ring k] [SeminormedAddCommGro
 $C \ge 0$ and all $g \in G^n$. -/
 def IsBoundedInhomogeneousCochain (G V : Type*) [SeminormedAddCommGroup V] (n : ℕ)
     (f : (Fin n → G) → V) : Prop := ∃ C : ℝ, 0 ≤ C ∧ ∀ g : Fin n → G, ‖f g‖ ≤ C
+
 /-- Unfolding equivalence for `PaperLib.groupCohomology.IsBoundedInhomogeneousCochain`. -/
 @[grind =] lemma isBoundedInhomogeneousCochain_iff {G V : Type*} [SeminormedAddCommGroup V]
     {n : ℕ} (f : (Fin n → G) → V) :
     IsBoundedInhomogeneousCochain G V n f ↔ ∃ C : ℝ, 0 ≤ C ∧ ∀ g : Fin n → G, ‖f g‖ ≤ C := by rfl
+
 /-- The range of norms of a bounded inhomogeneous $n$-cochain is bounded above. -/
 lemma IsBoundedInhomogeneousCochain.bddAbove_range {G V : Type*} [SeminormedAddCommGroup V] {n : ℕ}
     {f : (Fin n → G) → V} (hf : IsBoundedInhomogeneousCochain G V n f) :
     BddAbove (Set.range fun g : Fin n → G ↦ ‖f g‖) := by
   obtain ⟨C, _, hC⟩ := hf; exact ⟨C, by rintro _ ⟨g, rfl⟩; exact hC g⟩
+
 /-- The zero inhomogeneous $n$-cochain is bounded. -/
 lemma isBoundedInhomogeneousCochain_zero (G V : Type*) [SeminormedAddCommGroup V] (n : ℕ) :
     IsBoundedInhomogeneousCochain G V n 0 := ⟨0, le_rfl, fun _ ↦ by simp⟩
+
 /-- Bounded inhomogeneous $n$-cochains are closed under addition. -/
 lemma IsBoundedInhomogeneousCochain.add {G V : Type*} [SeminormedAddCommGroup V] {n : ℕ}
     {f₁ f₂ : (Fin n → G) → V} (hf₁ : IsBoundedInhomogeneousCochain G V n f₁)
@@ -126,11 +131,13 @@ lemma IsBoundedInhomogeneousCochain.add {G V : Type*} [SeminormedAddCommGroup V]
     IsBoundedInhomogeneousCochain G V n (f₁ + f₂) := by
   obtain ⟨C₁, hC₁, h₁⟩ := hf₁; obtain ⟨C₂, hC₂, h₂⟩ := hf₂
   exact ⟨C₁ + C₂, add_nonneg hC₁ hC₂, fun g ↦ (norm_add_le _ _).trans (add_le_add (h₁ g) (h₂ g))⟩
+
 /-- Bounded inhomogeneous $n$-cochains are closed under negation. -/
 lemma IsBoundedInhomogeneousCochain.neg {G V : Type*} [SeminormedAddCommGroup V] {n : ℕ}
     {f : (Fin n → G) → V} (hf : IsBoundedInhomogeneousCochain G V n f) :
     IsBoundedInhomogeneousCochain G V n (-f) := by
   obtain ⟨C, hC, h⟩ := hf; exact ⟨C, hC, fun g ↦ by simpa using h g⟩
+
 /-- Bounded inhomogeneous $n$-cochains are closed under bounded scalar multiplication. -/
 lemma IsBoundedInhomogeneousCochain.smul {k G V : Type*} [SeminormedRing k]
     [SeminormedAddCommGroup V] [Module k V] [IsBoundedSMul k V] {n : ℕ}
@@ -149,16 +156,19 @@ lemma isBoundedInhomogeneousCochain_zero_deg {G V : Type*} [SeminormedAddCommGro
 $n$-cochain $f \colon G^n \to V$. -/
 def inhomogeneousCochainSupSeminorm {G V : Type*} [SeminormedAddCommGroup V] {n : ℕ}
     (f : (Fin n → G) → V) : ℝ := sSup (Set.range fun g : Fin n → G ↦ ‖f g‖)
+
 /-- Definitional characterization of `PaperLib.groupCohomology.inhomogeneousCochainSupSeminorm`.
 -/
 lemma inhomogeneousCochainSupSeminorm_def {G V : Type*} [SeminormedAddCommGroup V] {n : ℕ}
     (f : (Fin n → G) → V) :
     inhomogeneousCochainSupSeminorm f = sSup (Set.range fun g : Fin n → G ↦ ‖f g‖) := by rfl
+
 /-- The supremum seminorm of any inhomogeneous $n$-cochain is nonnegative. -/
 lemma inhomogeneousCochainSupSeminorm_nonneg {G V : Type*} [SeminormedAddCommGroup V] {n : ℕ}
     (f : (Fin n → G) → V) : 0 ≤ inhomogeneousCochainSupSeminorm f := by
   rw [inhomogeneousCochainSupSeminorm_def]
   exact Real.sSup_nonneg (by rintro _ ⟨g, rfl⟩; exact norm_nonneg (f g))
+
 /-- The supremum seminorm of the zero inhomogeneous $n$-cochain on a nonempty type is $0$. -/
 @[simp, grind =] lemma inhomogeneousCochainSupSeminorm_zero {G V : Type*} [Nonempty G]
     [SeminormedAddCommGroup V] {n : ℕ} :
@@ -167,16 +177,19 @@ lemma inhomogeneousCochainSupSeminorm_nonneg {G V : Type*} [SeminormedAddCommGro
   have hrange : (Set.range fun g : Fin n → G ↦ ‖(0 : (Fin n → G) → V) g‖) = {0} := by
     ext x; exact ⟨by rintro ⟨_, rfl⟩; simp, by rintro rfl; exact ⟨g₀, by simp⟩⟩
   rw [inhomogeneousCochainSupSeminorm_def, hrange, csSup_singleton]
+
 /-- The supremum seminorm on inhomogeneous $n$-cochains is invariant under negation. -/
 @[simp, grind =] lemma inhomogeneousCochainSupSeminorm_neg {G V : Type*} [SeminormedAddCommGroup V]
     {n : ℕ} (f : (Fin n → G) → V) :
     inhomogeneousCochainSupSeminorm (-f) = inhomogeneousCochainSupSeminorm f := by
   simp only [inhomogeneousCochainSupSeminorm_def, Pi.neg_apply, norm_neg]
+
 /-- Every evaluation of a bounded inhomogeneous $n$-cochain is bounded in norm by $\|f\|_\infty$. -/
 lemma norm_apply_le_inhomogeneousCochainSupSeminorm {G V : Type*} [SeminormedAddCommGroup V]
     {n : ℕ} {f : (Fin n → G) → V} (hf : IsBoundedInhomogeneousCochain G V n f) (g : Fin n → G) :
     ‖f g‖ ≤ inhomogeneousCochainSupSeminorm f := by
   rw [inhomogeneousCochainSupSeminorm_def]; exact le_csSup hf.bddAbove_range ⟨g, rfl⟩
+
 /-- Pointwise norm bound $\forall g,\, \|f(g)\| \le C$ implies $\|f\|_\infty \le C$. -/
 lemma inhomogeneousCochainSupSeminorm_le {G V : Type*} [Nonempty G] [SeminormedAddCommGroup V]
     {n : ℕ} {f : (Fin n → G) → V} {C : ℝ} (hf : ∀ g : Fin n → G, ‖f g‖ ≤ C) :
@@ -184,6 +197,7 @@ lemma inhomogeneousCochainSupSeminorm_le {G V : Type*} [Nonempty G] [SeminormedA
   rw [inhomogeneousCochainSupSeminorm_def]
   let g₀ : Fin n → G := fun _ ↦ Classical.arbitrary G
   exact csSup_le ⟨‖f g₀‖, g₀, rfl⟩ (by rintro _ ⟨g, rfl⟩; exact hf g)
+
 /-- For a bounded inhomogeneous $n$-cochain $f$, $\|f\|_\infty \le C$ iff $\forall g,\, \|f(g)\| \le
 C$. -/
 lemma inhomogeneousCochainSupSeminorm_le_iff {G V : Type*} [Nonempty G] [SeminormedAddCommGroup V]
@@ -191,6 +205,7 @@ lemma inhomogeneousCochainSupSeminorm_le_iff {G V : Type*} [Nonempty G] [Seminor
     inhomogeneousCochainSupSeminorm f ≤ C ↔ ∀ g : Fin n → G, ‖f g‖ ≤ C :=
   ⟨fun h g ↦ (norm_apply_le_inhomogeneousCochainSupSeminorm hf g).trans h,
     inhomogeneousCochainSupSeminorm_le⟩
+
 /-- Triangle inequality for the supremum seminorm on bounded inhomogeneous $n$-cochains. -/
 lemma inhomogeneousCochainSupSeminorm_add_le {G V : Type*} [Nonempty G] [SeminormedAddCommGroup V]
     {n : ℕ} {f₁ f₂ : (Fin n → G) → V} (hf₁ : IsBoundedInhomogeneousCochain G V n f₁)
@@ -200,6 +215,7 @@ lemma inhomogeneousCochainSupSeminorm_add_le {G V : Type*} [Nonempty G] [Seminor
   inhomogeneousCochainSupSeminorm_le fun g ↦ (norm_add_le _ _).trans
     (add_le_add (norm_apply_le_inhomogeneousCochainSupSeminorm hf₁ g)
       (norm_apply_le_inhomogeneousCochainSupSeminorm hf₂ g))
+
 /-- Submultiplicativity of the supremum seminorm under bounded scalar multiplication. -/
 lemma inhomogeneousCochainSupSeminorm_smul_le {k G V : Type*} [SeminormedRing k] [Nonempty G]
     [SeminormedAddCommGroup V] [Module k V] [IsBoundedSMul k V] {n : ℕ} (r : k)
@@ -207,6 +223,7 @@ lemma inhomogeneousCochainSupSeminorm_smul_le {k G V : Type*} [SeminormedRing k]
     inhomogeneousCochainSupSeminorm (r • f) ≤ ‖r‖ * inhomogeneousCochainSupSeminorm f :=
   inhomogeneousCochainSupSeminorm_le fun g ↦ (norm_smul_le r (f g)).trans
     (mul_le_mul_of_nonneg_left (norm_apply_le_inhomogeneousCochainSupSeminorm hf g) (norm_nonneg r))
+
 /-- In degree $0$, the supremum seminorm of $f \colon G^0 \to V$ equals $\|f(\mathrm{elim0})\|$. -/
 @[simp, grind =] lemma inhomogeneousCochainSupSeminorm_zero_deg {G V : Type*}
     [SeminormedAddCommGroup V] (f : (Fin 0 → G) → V) :
@@ -224,6 +241,7 @@ def boundedInhomogeneousCochainSubmodule (k G V : Type*) [SeminormedCommRing k]
   carrier := {f | IsBoundedInhomogeneousCochain G V n f}
   zero_mem' := isBoundedInhomogeneousCochain_zero G V n
   add_mem' hf₁ hf₂ := hf₁.add hf₂; smul_mem' r _ hf := hf.smul r
+
 /-- Membership in `boundedInhomogeneousCochainSubmodule` is equivalent to
 `IsBoundedInhomogeneousCochain`. -/
 @[simp, grind =] lemma mem_boundedInhomogeneousCochainSubmodule_iff {k G V : Type*}
@@ -281,6 +299,7 @@ lemma inhomogeneousCochainSupSeminorm_d_le_of_isIsometric {ρ : _root_.Represent
   have h1 : ∀ (g : G) (v : V), ‖ρ g v‖ ≤ (1 : ℝ) * ‖v‖ := fun g v ↦ by
     rw [hρ.norm_apply g v, one_mul]
   exact (inhomogeneousCochainSupSeminorm_d_le_of_bound zero_le_one h1 hf).trans_eq (by ring)
+
 /-- Explicit formula for the degree-$0$ inhomogeneous coboundary:
 $(\delta^0 f)(g_0) = \rho(g_0)(f(\mathrm{elim0})) - f(\mathrm{elim0})$. -/
 lemma inhomogeneousCochains_d_zero_apply (ρ : _root_.Representation k G V) (f : (Fin 0 → G) → V)
@@ -290,6 +309,7 @@ lemma inhomogeneousCochains_d_zero_apply (ρ : _root_.Representation k G V) (f :
   simp only [Fin.val_zero, zero_add, pow_one, neg_smul, one_smul, sub_eq_add_neg]
   rw [Subsingleton.elim (fun i : Fin 0 ↦ g i.succ) Fin.elim0,
     Subsingleton.elim (Fin.contractNth 0 (· * ·) g) Fin.elim0]
+
 /-- Explicit formula for the degree-$1$ inhomogeneous coboundary:
 $(\delta^1 f)(g_0, g_1) = \rho(g_0)(f(g_1)) - f(g_0 g_1) + f(g_0)$. -/
 lemma inhomogeneousCochains_d_one_apply (ρ : _root_.Representation k G V) (f : (Fin 1 → G) → V)
@@ -302,6 +322,7 @@ lemma inhomogeneousCochains_d_one_apply (ρ : _root_.Representation k G V) (f : 
   rw [show (fun i : Fin 1 ↦ g i.succ) = fun _ ↦ g 1 by ext i; rw [Subsingleton.elim i 0]; rfl,
     show Fin.contractNth 0 (· * ·) g = fun _ ↦ g 0 * g 1 by ext i; rw [Subsingleton.elim i 0]; rfl,
     show Fin.contractNth 1 (· * ·) g = fun _ ↦ g 0 by ext i; rw [Subsingleton.elim i 0]; rfl]
+
 /-- Explicit formula for the degree-$2$ inhomogeneous coboundary:
 $(\delta^2 f)(g_0, g_1, g_2) = \rho(g_0)(f(g_1, g_2)) - f(g_0 g_1, g_2) + f(g_0, g_1 g_2) -
 f(g_0, g_1)$. -/
@@ -332,6 +353,7 @@ def boundedInhomogeneousCochainsD (ρ : _root_.Representation k G V)
     { toFun f := ⟨inhomogeneousCochains.d (Rep.of ρ) n f.1, isBoundedInhomogeneousCochain_d hρ f.2⟩
       map_add' f₁ f₂ := Subtype.ext (map_add (inhomogeneousCochains.d (Rep.of ρ) n).hom f₁.1 f₂.1)
       map_smul' r f := Subtype.ext (map_smul (inhomogeneousCochains.d (Rep.of ρ) n).hom r f.1) }
+
 /-- The underlying cochain of `boundedInhomogeneousCochainsD ρ hρ n f` is the ordinary coboundary
 `inhomogeneousCochains.d (Rep.of ρ) n f.1`. -/
 @[simp] lemma boundedInhomogeneousCochainsD_hom_apply_coe (ρ : _root_.Representation k G V)
@@ -367,6 +389,7 @@ def boundedInhomogeneousCochainsIncl (ρ : _root_.Representation k G V)
   comm' i j (hij : i + 1 = j) := by
     subst hij; refine ModuleCat.hom_ext (LinearMap.ext fun f ↦ ?_)
     simp [CochainComplex.of.d, boundedInhomogeneousCochainsD]
+
 /-- Applying `boundedInhomogeneousCochainsIncl` in degree $n$ returns the underlying cochain. -/
 @[simp] lemma boundedInhomogeneousCochainsIncl_f_hom_apply (ρ : _root_.Representation k G V)
     (hρ : Representation.IsUniformlyBounded ρ) (n : ℕ)
@@ -389,16 +412,19 @@ def boundedCocyclesSubmodule (ρ : _root_.Representation k G V) (n : ℕ) :
     Submodule k ((Fin n → G) → V) :=
   boundedInhomogeneousCochainSubmodule k G V n ⊓
     LinearMap.ker (inhomogeneousCochains.d (Rep.of ρ) n).hom
+
 /-- Membership in `boundedCocyclesSubmodule` means being a bounded $n$-cochain with vanishing
 coboundary. -/
 @[simp, grind =] lemma mem_boundedCocyclesSubmodule_iff (ρ : _root_.Representation k G V) {n : ℕ}
     (f : (Fin n → G) → V) :
     f ∈ boundedCocyclesSubmodule ρ n ↔
       IsBoundedInhomogeneousCochain G V n f ∧ inhomogeneousCochains.d (Rep.of ρ) n f = 0 := by rfl
+
 /-- Every element of `boundedCocyclesSubmodule` is a bounded inhomogeneous $n$-cochain. -/
 lemma boundedCocyclesSubmodule_isBounded {ρ : _root_.Representation k G V} {n : ℕ}
     (z : boundedCocyclesSubmodule ρ n) : IsBoundedInhomogeneousCochain G V n z.1 :=
   ((mem_boundedCocyclesSubmodule_iff ρ z.1).1 z.2).1
+
 /-- Every element of `boundedCocyclesSubmodule` has vanishing inhomogeneous coboundary. -/
 lemma boundedCocyclesSubmodule_d_eq_zero {ρ : _root_.Representation k G V} {n : ℕ}
     (z : boundedCocyclesSubmodule ρ n) : inhomogeneousCochains.d (Rep.of ρ) n z.1 = 0 :=
@@ -409,11 +435,13 @@ def boundedCocyclesMk {ρ : _root_.Representation k G V} {n : ℕ} (f : (Fin n �
     (hf_bdd : IsBoundedInhomogeneousCochain G V n f)
     (hf_cocycle : inhomogeneousCochains.d (Rep.of ρ) n f = 0) : boundedCocyclesSubmodule ρ n :=
   ⟨f, (mem_boundedCocyclesSubmodule_iff ρ f).2 ⟨hf_bdd, hf_cocycle⟩⟩
+
 /-- Coercing `boundedCocyclesMk f _ _` back to a function recovers `f`. -/
 @[simp, grind =] lemma boundedCocyclesMk_coe {ρ : _root_.Representation k G V} {n : ℕ}
     (f : (Fin n → G) → V) (hf_bdd : IsBoundedInhomogeneousCochain G V n f)
     (hf_cocycle : inhomogeneousCochains.d (Rep.of ρ) n f = 0) :
     (boundedCocyclesMk f hf_bdd hf_cocycle : (Fin n → G) → V) = f := by rfl
+
 /-- The coboundary of any bounded inhomogeneous $n$-cochain is a bounded $(n + 1)$-cocycle. -/
 lemma d_mem_boundedCocyclesSubmodule {ρ : _root_.Representation k G V}
     (hρ : Representation.IsUniformlyBounded ρ) {n : ℕ} {b : (Fin n → G) → V}
@@ -422,6 +450,7 @@ lemma d_mem_boundedCocyclesSubmodule {ρ : _root_.Representation k G V}
   rw [mem_boundedCocyclesSubmodule_iff]
   exact ⟨isBoundedInhomogeneousCochain_d hρ hb,
     by simpa using ConcreteCategory.congr_hom (inhomogeneousCochains.d_comp_d n (Rep.of ρ)) b⟩
+
 /-- The $k$-linear inclusion of bounded $n$-cocycles into bounded $n$-cochains
 $Z_b^n(G, V) \hookrightarrow C_b^n(G, V)$. -/
 def cocyclesToBoundedCochainsLinearMap (ρ : _root_.Representation k G V)
@@ -430,6 +459,7 @@ def cocyclesToBoundedCochainsLinearMap (ρ : _root_.Representation k G V)
   toFun z := ⟨z.1, (mem_boundedInhomogeneousCochainSubmodule_iff z.1).2
     (boundedCocyclesSubmodule_isBounded z)⟩
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- The underlying cochain of `cocyclesToBoundedCochainsLinearMap ρ hρ n z` is `z.1`. -/
 @[simp, grind =] theorem cocyclesToBoundedCochainsLinearMap_apply_val
     (ρ : _root_.Representation k G V) (hρ : Representation.IsUniformlyBounded ρ) (n : ℕ)
@@ -453,6 +483,7 @@ def boundedGroupCohomologyπ (ρ : _root_.Representation k G V)
   (boundedInhomogeneousCochains ρ hρ).moduleCatHomologyClass (m := n + 1)
     (CochainComplex.next ℕ n) (cocyclesToBoundedCochainsLinearMap ρ hρ n)
     (cocyclesToBoundedCochains_d ρ hρ n)
+
 /-- Every bounded group cohomology class is represented by a bounded cocycle. -/
 lemma boundedGroupCohomologyπ_surjective (ρ : _root_.Representation k G V)
     (hρ : Representation.IsUniformlyBounded ρ) (n : ℕ) :
@@ -462,6 +493,7 @@ lemma boundedGroupCohomologyπ_surjective (ρ : _root_.Representation k G V)
     simpa [CochainComplex.of.d, boundedInhomogeneousCochainsD] using congrArg Subtype.val hx
   exact ⟨boundedCocyclesMk x.1 ((mem_boundedInhomogeneousCochainSubmodule_iff x.1).1 x.2) hx',
     Subtype.ext rfl⟩
+
 /-- In degree $0$, the cohomology class projection $Z_b^0(G, V) \to H_b^0(G, V)$ is injective. -/
 lemma boundedGroupCohomologyπ_zero_injective (ρ : _root_.Representation k G V)
     (hρ : Representation.IsUniformlyBounded ρ) :
@@ -473,6 +505,7 @@ lemma boundedGroupCohomologyπ_zero_injective (ρ : _root_.Representation k G V)
     ((boundedInhomogeneousCochains ρ hρ).moduleCat_eq_zero_of_homologyπ_eq_zero (by simp) _ hz)
   rw [HomologicalComplex.iCycles_moduleCatCyclesMk, map_zero] at hz'
   exact Subtype.ext (congrArg (Subtype.val : (boundedInhomogeneousCochains ρ hρ).X 0 → _) hz')
+
 /-- In positive degree $n + 1$, a bounded cocycle vanishes in $H_b^{n+1}(G, V)$ iff it is the
 coboundary of a bounded inhomogeneous $n$-cochain. -/
 lemma boundedGroupCohomologyπ_eq_zero_iff_succ (ρ : _root_.Representation k G V)
@@ -489,6 +522,7 @@ lemma boundedGroupCohomologyπ_eq_zero_iff_succ (ρ : _root_.Representation k G 
     fun ⟨b, hb_bdd, hb⟩ ↦ ⟨⟨b, (mem_boundedInhomogeneousCochainSubmodule_iff b).2 hb_bdd⟩,
       Subtype.ext <| by simpa [CochainComplex.of.d, boundedInhomogeneousCochainsD,
         cocyclesToBoundedCochainsLinearMap] using hb⟩⟩
+
 /-- In positive degree $n + 1$, two bounded cocycles represent the same class in $H_b^{n+1}(G, V)$
 iff their difference is the coboundary of a bounded inhomogeneous $n$-cochain. -/
 lemma boundedGroupCohomologyπ_eq_iff_succ (ρ : _root_.Representation k G V)
@@ -498,6 +532,7 @@ lemma boundedGroupCohomologyπ_eq_iff_succ (ρ : _root_.Representation k G V)
       ∃ b : (Fin n → G) → V, IsBoundedInhomogeneousCochain G V n b ∧
         inhomogeneousCochains.d (Rep.of ρ) n b = z.1 - w.1 := by
   rw [← sub_eq_zero, ← map_sub, boundedGroupCohomologyπ_eq_zero_iff_succ]; rfl
+
 /-- In positive degree $n + 1$, the comparison image $c_G^{n+1}([z]_b)$ vanishes in $H^{n+1}(G, V)$
 iff $z$ is the coboundary of an arbitrary inhomogeneous $n$-cochain. -/
 lemma boundedGroupCohomologyComparison_π_eq_zero_iff_succ (ρ : _root_.Representation k G V)
@@ -527,6 +562,7 @@ def boundedGroupCohomologySeminorm {ρ : _root_.Representation k G V}
     (α : boundedGroupCohomology ρ hρ n) : ℝ :=
   sInf ((fun z : boundedCocyclesSubmodule ρ n ↦ inhomogeneousCochainSupSeminorm z.1) ''
     {z : boundedCocyclesSubmodule ρ n | boundedGroupCohomologyπ ρ hρ n z = α})
+
 /-- Definitional characterization of `PaperLib.groupCohomology.boundedGroupCohomologySeminorm`.
 -/
 lemma boundedGroupCohomologySeminorm_def {ρ : _root_.Representation k G V}
@@ -534,17 +570,20 @@ lemma boundedGroupCohomologySeminorm_def {ρ : _root_.Representation k G V}
     boundedGroupCohomologySeminorm α =
       sInf ((fun z : boundedCocyclesSubmodule ρ n ↦ inhomogeneousCochainSupSeminorm z.1) ''
         {z : boundedCocyclesSubmodule ρ n | boundedGroupCohomologyπ ρ hρ n z = α}) := by rfl
+
 private lemma boundedGroupCohomologySeminorm_set_nonempty {ρ : _root_.Representation k G V}
     {hρ : Representation.IsUniformlyBounded ρ} {n : ℕ} (α : boundedGroupCohomology ρ hρ n) :
     ((fun z : boundedCocyclesSubmodule ρ n ↦ inhomogeneousCochainSupSeminorm z.1) ''
       {z : boundedCocyclesSubmodule ρ n | boundedGroupCohomologyπ ρ hρ n z = α}).Nonempty := by
   obtain ⟨z, hz⟩ := boundedGroupCohomologyπ_surjective ρ hρ n α
   exact ⟨inhomogeneousCochainSupSeminorm z.1, z, hz, rfl⟩
+
 private lemma boundedGroupCohomologySeminorm_set_bddBelow {ρ : _root_.Representation k G V}
     {hρ : Representation.IsUniformlyBounded ρ} {n : ℕ} (α : boundedGroupCohomology ρ hρ n) :
     BddBelow ((fun z : boundedCocyclesSubmodule ρ n ↦ inhomogeneousCochainSupSeminorm z.1) ''
       {z : boundedCocyclesSubmodule ρ n | boundedGroupCohomologyπ ρ hρ n z = α}) :=
   ⟨0, by rintro _ ⟨z, _, rfl⟩; exact inhomogeneousCochainSupSeminorm_nonneg z.1⟩
+
 /-- Gromov's $\ell^\infty$-seminorm of $[z]_b$ is at most the supremum seminorm of $z$. -/
 lemma boundedGroupCohomologySeminorm_π_le {ρ : _root_.Representation k G V}
     {hρ : Representation.IsUniformlyBounded ρ} {n : ℕ} (z : boundedCocyclesSubmodule ρ n) :
@@ -552,6 +591,7 @@ lemma boundedGroupCohomologySeminorm_π_le {ρ : _root_.Representation k G V}
       inhomogeneousCochainSupSeminorm z.1 := by
   rw [boundedGroupCohomologySeminorm_def]
   exact csInf_le (boundedGroupCohomologySeminorm_set_bddBelow _) ⟨z, rfl, rfl⟩
+
 /-- Characterization of lower bounds on `boundedGroupCohomologySeminorm α` via all cocycle
 representatives of $\alpha$. -/
 lemma le_boundedGroupCohomologySeminorm_iff {ρ : _root_.Representation k G V}
@@ -641,6 +681,7 @@ def boundedGroupCohomologyZeroLinearEquivInvariants (ρ : _root_.Representation 
     ⟨boundedGroupCohomologyπ_zero_injective ρ hρ,
       boundedGroupCohomologyπ_surjective ρ hρ 0⟩).symm ≪≫ₗ
     boundedCocyclesZeroLinearEquivInvariants ρ
+
 /-- Evaluating `boundedGroupCohomologyZeroLinearEquivInvariants` on $[z]_b$ gives
 $z(\mathrm{elim0})$. -/
 @[simp] lemma boundedGroupCohomologyZeroLinearEquivInvariants_π (ρ : _root_.Representation k G V)
@@ -653,6 +694,7 @@ $z(\mathrm{elim0})$. -/
   change (boundedCocyclesZeroLinearEquivInvariants ρ
     (e.symm (boundedGroupCohomologyπ ρ hρ 0 z)) : V) = z.1 Fin.elim0
   rw [he]; rfl
+
 /-- Compatibility of the degree-$0$ comparison map $c_G^0$ with `H0Iso` and
 `boundedGroupCohomologyZeroLinearEquivInvariants`. -/
 lemma boundedGroupCohomologyComparison_zero_comp_H0Iso (ρ : _root_.Representation k G V)
@@ -708,6 +750,7 @@ def boundedGroupCohomologyZeroTrivialLinearEquiv
   boundedGroupCohomologyZeroLinearEquivInvariants (_root_.Representation.trivial k G V) hρ ≪≫ₗ
     LinearEquiv.ofTop _
       (_root_.Representation.invariants_eq_top (_root_.Representation.trivial k G V))
+
 /-- Evaluating `boundedGroupCohomologyZeroTrivialLinearEquiv` on $[z]_b$ returns
 $z(\mathrm{elim0})$. -/
 @[simp] lemma boundedGroupCohomologyZeroTrivialLinearEquiv_π
@@ -784,6 +827,7 @@ def boundedCochainsMap {ρH : _root_.Representation k H V}
   comm' i j (hij : i + 1 = j) := by
     subst hij; refine ModuleCat.hom_ext (LinearMap.ext fun f ↦ Subtype.ext ?_); ext g
     simpa [CochainComplex.of.d, boundedInhomogeneousCochainsD] using d_precomp_apply ρH φ i f.1 g
+
 /-- Action of `boundedCochainsMap` on the underlying function of a bounded inhomogeneous
 $n$-cochain. -/
 @[simp] lemma boundedCochainsMap_f_hom_apply_coe {ρH : _root_.Representation k H V}
@@ -792,11 +836,13 @@ $n$-cochain. -/
     (f : boundedInhomogeneousCochainSubmodule k H V n) :
     (((boundedCochainsMap hρH φ hρG).f n).hom f : (Fin n → G) → V) = fun g ↦ f.1 (φ ∘ g) := by
   rfl
+
 /-- Identity functoriality of `boundedCochainsMap`: $(\mathrm{id}_G)^* = \mathrm{id}$. -/
 @[simp] lemma boundedCochainsMap_id {ρG : _root_.Representation k G V}
     (hρG : Representation.IsUniformlyBounded ρG) :
     boundedCochainsMap hρG (MonoidHom.id G) hρG = 𝟙 (boundedInhomogeneousCochains ρG hρG) := by
   ext n f : 3; rfl
+
 /-- Composition functoriality of `boundedCochainsMap`: $(\psi \circ \varphi)^* = \varphi^* \circ
 \psi^*$. -/
 lemma boundedCochainsMap_comp {ρK : _root_.Representation k K V}
@@ -806,6 +852,7 @@ lemma boundedCochainsMap_comp {ρK : _root_.Representation k K V}
       ((ρK.comp ψ).comp φ : _root_.Representation k G V)) :
     boundedCochainsMap hρK (ψ.comp φ) hρG =
       boundedCochainsMap hρK ψ hρH ≫ boundedCochainsMap hρH φ hρG := by ext n f : 3; rfl
+
 /-- Naturality of the bounded cochain subcomplex inclusion with respect to change of groups. -/
 @[reassoc] lemma boundedCochainsMap_comp_incl {ρH : _root_.Representation k H V}
     (hρH : Representation.IsUniformlyBounded ρH) (φ : G →* H)
@@ -859,6 +906,7 @@ $c_G^n \circ \varphi^* = \varphi^* \circ c_H^n$. -/
       HomologicalComplex.homologyMap (cochainsMap φ (𝟙 (Rep.res φ (Rep.of ρH)))) n
   rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
     boundedCochainsMap_comp_incl]
+
 /-- Action of `boundedGroupCohomologyMap` on a bounded cocycle class $[z]_b$. -/
 lemma boundedGroupCohomologyMap_π {ρH : _root_.Representation k H V}
     (hρH : Representation.IsUniformlyBounded ρH) (φ : G →* H) (n : ℕ)
@@ -968,6 +1016,7 @@ section Witnesses
 taking value $1$ at $1 \in \mathrm{Multiplicative}\,\mathbb{Z}$ and $0$ elsewhere. -/
 def intIndicatorOneCochain (g : Fin 1 → Multiplicative ℤ) : ℝ :=
   if Multiplicative.toAdd (g 0) = 0 then 1 else 0
+
 /-- Definitional characterization of `PaperLib.groupCohomology.intIndicatorOneCochain`. -/
 lemma intIndicatorOneCochain_def (g : Fin 1 → Multiplicative ℤ) :
     intIndicatorOneCochain g = if Multiplicative.toAdd (g 0) = 0 then 1 else 0 := by rfl
@@ -998,6 +1047,7 @@ theorem boundedGroupCohomologySeminorm_unitZeroClass_int :
 /-- Negative witness: the homomorphism $n \mapsto (n : \mathbb{R})$ on `Multiplicative ℤ`. -/
 def intCastOneCochain (g : Fin 1 → Multiplicative ℤ) : ℝ :=
   ((Multiplicative.toAdd (g 0) : ℤ) : ℝ)
+
 /-- Evaluation of `PaperLib.groupCohomology.intCastOneCochain` on a $1$-tuple in
 `Multiplicative ℤ`. -/
 @[simp] lemma intCastOneCochain_apply (g : Fin 1 → Multiplicative ℤ) :

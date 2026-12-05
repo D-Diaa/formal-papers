@@ -96,6 +96,7 @@ def unitBump3D : ContDiffBump (0 : Vec3) where
   rIn_lt_rOut := one_lt_two
 
 @[simp, grind =] lemma unitBump3D_rIn : unitBump3D.rIn = 1 := by rfl
+
 @[simp, grind =] lemma unitBump3D_rOut : unitBump3D.rOut = 2 := by rfl
 
 end Bump

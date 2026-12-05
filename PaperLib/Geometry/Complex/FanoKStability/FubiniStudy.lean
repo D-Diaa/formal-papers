@@ -71,7 +71,9 @@ section FubiniStudy
 variable (N : ℕ)
 
 private def homHerm (u v : Fin (N + 1) → ℂ) : ℂ := ∑ j, conj (u j) * v j
+
 private def homNormSq (z : Fin (N + 1) → ℂ) : ℝ := ∑ j, ‖z j‖ ^ 2
+
 private def fubiniStudyHerm (Z U V : Fin (N + 1) → ℂ) : ℂ :=
   ((homNormSq N Z : ℂ) * homHerm N U V - homHerm N U Z * homHerm N Z V) /
     ((Real.pi * (homNormSq N Z) ^ 2 : ℝ) : ℂ)
@@ -79,37 +81,48 @@ private def fubiniStudyHerm (Z U V : Fin (N + 1) → ℂ) : ℂ :=
 private lemma homHerm_self (z : Fin (N + 1) → ℂ) : homHerm N z z = (homNormSq N z : ℂ) := by
   simp only [homHerm, homNormSq, Complex.ofReal_sum, Complex.ofReal_pow]
   exact Finset.sum_congr rfl fun j _ ↦ Complex.conj_mul' (z j)
+
 private lemma homNormSq_insertNth_one_eq (k : Fin (N + 1)) (z : Fin N → ℂ) :
     homNormSq N (Fin.insertNth (α := fun _ ↦ ℂ) k 1 z) = 1 + ∑ j : Fin N, ‖z j‖ ^ 2 := by
   rw [homNormSq, Fin.sum_univ_succAbove _ k]; simp
+
 private lemma homNormSq_insertNth_one_pos (k : Fin (N + 1)) (z : Fin N → ℂ) :
     0 < homNormSq N (Fin.insertNth (α := fun _ ↦ ℂ) k 1 z) := by
   rw [homNormSq_insertNth_one_eq]
   linarith [Finset.sum_nonneg (s := Finset.univ) fun j (_ : j ∈ Finset.univ) ↦ sq_nonneg ‖z j‖]
+
 private lemma homHerm_add_left (U₁ U₂ V : Fin (N + 1) → ℂ) :
     homHerm N (U₁ + U₂) V = homHerm N U₁ V + homHerm N U₂ V := by
   simp only [homHerm, Pi.add_apply, map_add, add_mul, Finset.sum_add_distrib]
+
 private lemma homHerm_add_right (U V₁ V₂ : Fin (N + 1) → ℂ) :
     homHerm N U (V₁ + V₂) = homHerm N U V₁ + homHerm N U V₂ := by
   simp only [homHerm, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 private lemma homHerm_smul_left (c : ℂ) (U V : Fin (N + 1) → ℂ) :
     homHerm N (c • U) V = conj c * homHerm N U V := by
   simp only [homHerm, Pi.smul_apply, smul_eq_mul, map_mul, mul_assoc, Finset.mul_sum]
+
 private lemma homHerm_smul_right (c : ℂ) (U V : Fin (N + 1) → ℂ) :
     homHerm N U (c • V) = c * homHerm N U V := by
   simp only [homHerm, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
+
 private lemma homHerm_conj_swap (U V : Fin (N + 1) → ℂ) : conj (homHerm N U V) = homHerm N V U := by
   simp only [homHerm, map_sum, map_mul, RingHomCompTriple.comp_apply, RingHom.id_apply, mul_comm]
+
 private lemma homNormSq_smul (c : ℂ) (Z : Fin (N + 1) → ℂ) :
     homNormSq N (c • Z) = ‖c‖ ^ 2 * homNormSq N Z := by
   simp only [homNormSq, Pi.smul_apply, smul_eq_mul, norm_mul, mul_pow, Finset.mul_sum]
+
 private lemma insertNth_zero_add (k : Fin (N + 1)) (a b : Fin N → ℂ) :
     Fin.insertNth (α := fun _ ↦ ℂ) k 0 (a + b) = Fin.insertNth k 0 a + Fin.insertNth k 0 b := by
   ext j; induction j using k.succAboveCases <;> simp
+
 private lemma insertNth_zero_smul (k : Fin (N + 1)) (c : ℂ) (a : Fin N → ℂ) :
     Fin.insertNth (α := fun _ ↦ ℂ) k 0 (c • a) = c • Fin.insertNth k 0 a := by
   ext j; induction j using k.succAboveCases <;> simp
+
 private lemma insertNth_zero_rsmul (k : Fin (N + 1)) (r : ℝ) (a : Fin N → ℂ) :
     Fin.insertNth (α := fun _ ↦ ℂ) k 0 (r • a) = (r : ℂ) • Fin.insertNth k 0 a := by
   ext j; induction j using k.succAboveCases <;> simp [Complex.real_smul]
@@ -178,8 +191,10 @@ private def fubiniStudyAlt (k : Fin (N + 1)) (z : Fin N → ℂ) :
 
 private def chartIdx (p : ComplexProjectiveSpace N) : Fin (N + 1) :=
   (exists_mem_affineOpen p).choose
+
 private lemma chartAt_eq_affineChart (p : ComplexProjectiveSpace N) :
     chartAt (Fin N → ℂ) p = affineChart (chartIdx N p) := rfl
+
 private def fubiniStudyRough : RoughForm 𝓘(ℝ, Fin N → ℂ) (ComplexProjectiveSpace N) ℝ 2 :=
   fun p ↦ fubiniStudyAlt N (chartIdx N p) (affineChart (chartIdx N p) p)
 

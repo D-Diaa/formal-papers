@@ -70,12 +70,16 @@ variable {V : Type*} (G : SimpleGraph V) [Fintype G.edgeSet]
 def EdgeOrder : Type _ := Fin (Fintype.card G.edgeSet) ≃ G.edgeSet
 
 instance instMeasurableSpaceEdgeOrder : MeasurableSpace (EdgeOrder G) := ⊤
+
 instance instDiscreteMeasurableSpaceEdgeOrder : DiscreteMeasurableSpace (EdgeOrder G) :=
   ⟨fun _ ↦ trivial⟩
+
 noncomputable instance instFintypeEdgeOrder : Fintype (EdgeOrder G) := by
   classical exact inferInstanceAs (Fintype (Fin (Fintype.card G.edgeSet) ≃ G.edgeSet))
+
 noncomputable instance instDecidableEqEdgeOrder : DecidableEq (EdgeOrder G) := by
   classical exact inferInstanceAs (DecidableEq (Fin (Fintype.card G.edgeSet) ≃ G.edgeSet))
+
 noncomputable instance instNonemptyEdgeOrder : Nonempty (EdgeOrder G) :=
   ⟨(Fintype.equivFin G.edgeSet).symm⟩
 
@@ -91,6 +95,7 @@ def edgeOrderEquiv : EdgeOrder G ≃ (Fin (Fintype.card G.edgeSet) ≃ G.edgeSet
   toFun := EdgeOrder.toEquiv; invFun := EdgeOrder.ofEquiv G; left_inv _ := rfl; right_inv _ := rfl
 
 @[simp] theorem edgeOrderEquiv_apply (π : EdgeOrder G) : edgeOrderEquiv G π = π.toEquiv := rfl
+
 @[simp] theorem edgeOrderEquiv_symm_apply (e : Fin (Fintype.card G.edgeSet) ≃ G.edgeSet) :
     ((edgeOrderEquiv G).symm e : Fin (Fintype.card G.edgeSet) ≃ G.edgeSet) = e := rfl
 

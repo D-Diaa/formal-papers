@@ -63,6 +63,7 @@ variable (Γ : Type*) [Group Γ] [Finite Γ]
 of Brauer relations of a finite group $\Gamma$. -/
 noncomputable def brauerRelations : Submodule ℤ (BurnsideRing Γ) :=
   LinearMap.ker (toRepRing ℚ Γ).toIntLinearMap
+
 /-- Definitional unfolding of `BurnsideRing.brauerRelations`. -/
 lemma brauerRelations_def :
     brauerRelations Γ = LinearMap.ker (toRepRing ℚ Γ).toIntLinearMap := rfl
@@ -211,6 +212,7 @@ theorem toRepRing_ind (H : Subgroup Γ) (a : BurnsideRing H) :
   induction o using OrbitType.ind with | h K =>
     rw [ind_basis_mk, toRepRing_basis_mk, toRepRing_basis_mk, TauCeti.repRingInd_map_subtype]
     exact congrArg _ (map_one _).symm
+
 /-- Induction preserves Brauer relations: if $a \in K(H)$, then
 $\mathrm{Ind}_H^\Gamma(a) \in K(\Gamma)$. -/
 theorem ind_mem_brauerRelations (H : Subgroup Γ) {a : BurnsideRing H}
@@ -684,9 +686,11 @@ $\mathrm{Ind}_K^\Gamma \circ \mathrm{Inf}_{K/N}^K : B(K / N) \to+ B(\Gamma)$ att
 normal pair $N \trianglelefteq K \le \Gamma$. -/
 noncomputable def induf (K : Subgroup Γ) (N : Subgroup K) [N.Normal] :
     BurnsideRing (K ⧸ N) →+ BurnsideRing Γ := (ind K).comp (inf N)
+
 /-- Definitional unfolding of `BurnsideRing.induf`. -/
 lemma induf_def (K : Subgroup Γ) (N : Subgroup K) [N.Normal] :
     induf K N = (ind K).comp (inf N) := rfl
+
 /-- Evaluating `BurnsideRing.induf` on a basis element `OrbitType.mk Q` ($Q \le K/N$) produces
 `OrbitType.mk ((Q.comap (QuotientGroup.mk' N)).map K.subtype)`. -/
 @[simp, grind =]
@@ -694,6 +698,7 @@ theorem induf_basis_comap (K : Subgroup Γ) (N : Subgroup K) [N.Normal] (Q : Sub
     induf K N (basis (OrbitType.mk Q)) =
       basis (OrbitType.mk ((Q.comap (QuotientGroup.mk' N)).map K.subtype)) := by
   rw [induf_def, AddMonoidHom.comp_apply, inf_basis_comap, ind_basis_mk]
+
 /-- `BurnsideRing.induf` preserves Brauer relations: if $a \in K(K / N)$, then
 $\mathrm{Ind}_K^\Gamma \mathrm{Inf}_{K/N}^K(a) \in K(\Gamma)$. -/
 theorem induf_mem_brauerRelations (K : Subgroup Γ) (N : Subgroup K) [N.Normal]

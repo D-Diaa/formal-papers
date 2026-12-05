@@ -62,6 +62,7 @@ no non-degeneracy in `V` is required). -/
 /-- Definitional unfolding of `LieAlgebra.GenWitt.IsNondegenerate`. -/
 theorem isNondegenerate_def (pair : A →+ (V →ₗ[F] F)) :
     IsNondegenerate pair = ∀ a : A, pair a = 0 ↔ a = 0 := rfl
+
 /-- Characterization of `LieAlgebra.GenWitt.IsNondegenerate`. -/
 theorem isNondegenerate_iff {pair : A →+ (V →ₗ[F] F)} :
     IsNondegenerate pair ↔ ∀ a : A, pair a = 0 ↔ a = 0 := Iff.rfl
@@ -70,10 +71,12 @@ theorem isNondegenerate_iff {pair : A →+ (V →ₗ[F] F)} :
 theorem IsNondegenerate.exists_apply_ne_zero {pair : A →+ (V →ₗ[F] F)}
     (hpnd : IsNondegenerate pair) {a : A} (ha : a ≠ 0) : ∃ v : V, pair a v ≠ 0 := by
   by_contra! hzero; exact ha ((hpnd a).mp (LinearMap.ext hzero))
+
 /-- For non-degenerate `pair` and nonzero `a : A`, `pair a` is nonzero. -/
 theorem IsNondegenerate.apply_ne_zero {pair : A →+ (V →ₗ[F] F)}
     (hpnd : IsNondegenerate pair) {a : A} (ha : a ≠ 0) : pair a ≠ 0 :=
   fun h ↦ ha ((hpnd a).mp h)
+
 /-- If `A` is nontrivial and `pair` is non-degenerate, then `V` is nontrivial. -/
 theorem IsNondegenerate.nontrivial_of_nontrivial [Nontrivial A] {pair : A →+ (V →ₗ[F] F)}
     (hpnd : IsNondegenerate pair) : Nontrivial V := by
@@ -282,37 +285,54 @@ variable {F A V : Type*} [CommRing F] [AddCommGroup A] [AddCommGroup V] [Module 
 
 /-- Construct an element of `GenWitt pair` from an element of `AddMonoidAlgebra F A ⊗[F] V`. -/
 @[expose] def ofAlg (x : AddMonoidAlgebra F A ⊗[F] V) : GenWitt pair := ⟨x⟩
+
 @[simp, grind =] theorem toAlg_ofAlg (x : AddMonoidAlgebra F A ⊗[F] V) :
     (ofAlg (pair := pair) x).toAlg = x := rfl
+
 @[simp, grind =] theorem ofAlg_toAlg (x : GenWitt pair) : ofAlg x.toAlg = x := rfl
+
 /-- Injectivity of `LieAlgebra.GenWitt.toAlg`. -/
 theorem toAlg_injective : Function.Injective (toAlg : GenWitt pair → AddMonoidAlgebra F A ⊗[F] V) :=
   fun _ _ h ↦ GenWitt.ext h
 
 noncomputable instance instZero : Zero (GenWitt pair) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd : Add (GenWitt pair) := ⟨fun x y ↦ ⟨x.toAlg + y.toAlg⟩⟩
+
 noncomputable instance instNeg : Neg (GenWitt pair) := ⟨fun x ↦ ⟨-x.toAlg⟩⟩
+
 noncomputable instance instSub : Sub (GenWitt pair) := ⟨fun x y ↦ ⟨x.toAlg - y.toAlg⟩⟩
+
 noncomputable instance instSMulNat : SMul ℕ (GenWitt pair) := ⟨fun n x ↦ ⟨n • x.toAlg⟩⟩
+
 noncomputable instance instSMulInt : SMul ℤ (GenWitt pair) := ⟨fun z x ↦ ⟨z • x.toAlg⟩⟩
+
 noncomputable instance instSMul : SMul F (GenWitt pair) := ⟨fun c x ↦ ⟨c • x.toAlg⟩⟩
+
 noncomputable instance instBracket : Bracket (GenWitt pair) (GenWitt pair) :=
   ⟨fun x y ↦ ⟨genWittBracket pair x.toAlg y.toAlg⟩⟩
 
 @[simp, grind =] theorem toAlg_zero : (0 : GenWitt pair).toAlg = 0 := rfl
+
 @[simp, grind =] theorem toAlg_add (x y : GenWitt pair) : (x + y).toAlg = x.toAlg + y.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_neg (x : GenWitt pair) : (-x).toAlg = -x.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_sub (x y : GenWitt pair) : (x - y).toAlg = x.toAlg - y.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_smul (c : F) (x : GenWitt pair) : (c • x).toAlg = c • x.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_lie (x y : GenWitt pair) :
     ⁅x, y⁆.toAlg = genWittBracket pair x.toAlg y.toAlg := rfl
 
 noncomputable instance instAddCommGroup : AddCommGroup (GenWitt pair) :=
   toAlg_injective.addCommGroup toAlg rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 noncomputable instance instModule : Module F (GenWitt pair) :=
   toAlg_injective.module F { toFun := toAlg, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     fun _ _ ↦ rfl
+
 noncomputable instance instLieRing : LieRing (GenWitt pair) where
   add_lie _ _ _ := toAlg_injective (by simp)
   lie_add _ _ _ := toAlg_injective (by simp)
@@ -322,6 +342,7 @@ noncomputable instance instLieRing : LieRing (GenWitt pair) where
     rw [genWittBracket_skew pair z.toAlg x.toAlg, map_neg,
       genWittBracket_skew pair z.toAlg (genWittBracket pair x.toAlg y.toAlg)] at hj
     simp only [toAlg_lie, toAlg_add]; exact eq_of_sub_eq_zero (by rw [← hj]; abel)
+
 noncomputable instance instLieAlgebra : LieAlgebra F (GenWitt pair) where
   lie_smul _ _ _ := toAlg_injective (by simp)
 
@@ -329,8 +350,10 @@ noncomputable instance instLieAlgebra : LieAlgebra F (GenWitt pair) where
 noncomputable def toAlgEquiv : GenWitt pair ≃ₗ[F] (AddMonoidAlgebra F A ⊗[F] V) :=
   { toFun := toAlg, invFun := ofAlg, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp] theorem toAlgEquiv_apply (x : GenWitt pair) :
     (toAlgEquiv : GenWitt pair ≃ₗ[F] _) x = x.toAlg := by rw [toAlgEquiv]; rfl
+
 @[simp] theorem toAlgEquiv_symm_apply (x : AddMonoidAlgebra F A ⊗[F] V) :
     (toAlgEquiv (pair := pair)).symm x = ofAlg x := by rw [toAlgEquiv]; rfl
 
@@ -343,11 +366,14 @@ noncomputable def toFinsuppEquiv : GenWitt pair ≃ₗ[F] (A →₀ V) :=
 /-- The canonical homogeneous element `genElem a v` (`a ⊗ v`) of `GenWitt pair`. -/
 @[expose] noncomputable def genElem (a : A) (v : V) : GenWitt pair :=
   ⟨AddMonoidAlgebra.single a 1 ⊗ₜ[F] v⟩
+
 /-- Definitional unfolding of `LieAlgebra.GenWitt.genElem`. -/
 theorem genElem_def (a : A) (v : V) :
     (genElem a v : GenWitt pair) = ⟨AddMonoidAlgebra.single a 1 ⊗ₜ[F] v⟩ := rfl
+
 @[simp, grind =] theorem toAlg_genElem (a : A) (v : V) :
     (genElem a v : GenWitt pair).toAlg = AddMonoidAlgebra.single a 1 ⊗ₜ[F] v := rfl
+
 @[simp, grind =] theorem toFinsuppEquiv_genElem (a : A) (v : V) :
     toFinsuppEquiv (genElem a v : GenWitt pair) = Finsupp.single a v := by
   let _ := Classical.decEq A
@@ -355,6 +381,7 @@ theorem genElem_def (a : A) (v : V) :
     (TensorProduct.finsuppScalarLeft_symm_apply_single (R := F) (N := V) (ι := A) a v)
   rw [LinearEquiv.apply_symm_apply] at hfwd
   simpa [toFinsuppEquiv, LinearEquiv.rTensor] using hfwd.symm
+
 @[simp, grind =] theorem toFinsuppEquiv_symm_single (a : A) (v : V) :
     (toFinsuppEquiv : GenWitt pair ≃ₗ[F] (A →₀ V)).symm (Finsupp.single a v) = genElem a v := by
   rw [LinearEquiv.symm_apply_eq, toFinsuppEquiv_genElem]
@@ -367,14 +394,19 @@ noncomputable def genElemLinear (a : A) : V →ₗ[F] GenWitt pair where
 
 @[simp, grind =] theorem genElemLinear_apply (a : A) (v : V) :
     (genElemLinear a : V →ₗ[F] GenWitt pair) v = genElem a v := by simp [genElemLinear]
+
 @[simp] theorem genElem_zero (a : A) : (genElem a (0 : V) : GenWitt pair) = 0 :=
   (genElemLinear a).map_zero
+
 theorem genElem_add (a : A) (v w : V) : (genElem a (v + w) : GenWitt pair) =
     genElem a v + genElem a w := (genElemLinear a).map_add v w
+
 @[simp] theorem genElem_neg (a : A) (v : V) : (genElem a (-v) : GenWitt pair) =
     -(genElem a v : GenWitt pair) := (genElemLinear a).map_neg v
+
 theorem genElem_sub (a : A) (v w : V) : (genElem a (v - w) : GenWitt pair) =
     genElem a v - genElem a w := (genElemLinear a).map_sub v w
+
 theorem genElem_smul (a : A) (c : F) (v : V) : (genElem a (c • v) : GenWitt pair) =
     c • (genElem a v : GenWitt pair) := (genElemLinear a).map_smul c v
 
@@ -469,9 +501,11 @@ variable {F A V : Type*} [CommRing F] [AddCommGroup A] [AddCommGroup V] [Module 
 /-- The additive map `a ↦ pair a v` (`v : V`) induced by `pair : A →+ (V →ₗ[F] F)`. -/
 @[expose] def evalVec (pair : A →+ (V →ₗ[F] F)) (v : V) : A →+ F :=
   (LinearMap.applyₗ v).toAddMonoidHom.comp pair
+
 /-- Definitional unfolding of `LieAlgebra.GenWitt.evalVec`. -/
 theorem evalVec_def (pair : A →+ (V →ₗ[F] F)) (v : V) :
     evalVec pair v = (LinearMap.applyₗ v).toAddMonoidHom.comp pair := rfl
+
 @[simp, grind =] theorem evalVec_apply (pair : A →+ (V →ₗ[F] F)) (v : V) (a : A) :
     evalVec pair v a = pair a v := rfl
 
@@ -498,10 +532,12 @@ noncomputable def coordOfSpan (v : V) (hv : v ≠ 0) (hspan : ∀ u : V, ∃ c :
 /-- Definitional unfolding of `LieAlgebra.GenWitt.coordOfSpan`. -/
 theorem coordOfSpan_def (v : V) (hv : v ≠ 0) (hspan : ∀ u : V, ∃ c : F, c • v = u) :
     coordOfSpan v hv hspan = (spanEquiv v hv hspan).symm.toLinearMap := by rw [coordOfSpan]
+
 /-- Scalar reconstruction `coordOfSpan v hv hspan u • v = u`. -/
 @[simp, grind =] theorem coordOfSpan_smul_self (v : V) (hv : v ≠ 0)
     (hspan : ∀ u : V, ∃ c : F, c • v = u) (u : V) : coordOfSpan v hv hspan u • v = u :=
   (spanEquiv v hv hspan).apply_symm_apply u
+
 /-- Normalization `coordOfSpan v hv hspan v = 1` at the spanning vector `v`. -/
 @[simp, grind =] theorem coordOfSpan_self (v : V) (hv : v ≠ 0)
     (hspan : ∀ u : V, ∃ c : F, c • v = u) : coordOfSpan v hv hspan v = 1 := by

@@ -326,10 +326,13 @@ instance instLinearMapClass : LinearMapClass (RightLeibnizAntiDerivation R A) R 
   map_smulₛₗ D r x := D.toLinearMap.map_smul r x
 
 @[simp] theorem toFun_eq_coe (D : RightLeibnizAntiDerivation R A) : D.toFun = ⇑D := rfl
+
 @[simp, norm_cast] theorem coe_toLinearMap (D : RightLeibnizAntiDerivation R A) :
     ⇑(D : A →ₗ[R] A) = D := rfl
+
 @[simp] theorem mk_apply (f : A →ₗ[R] A) (h) (x : A) :
     (⟨f, h⟩ : RightLeibnizAntiDerivation R A) x = f x := rfl
+
 @[simp] theorem toLinearMap_mk (f : A →ₗ[R] A) (h) :
     ((⟨f, h⟩ : RightLeibnizAntiDerivation R A) : A →ₗ[R] A) = f := rfl
 
@@ -401,20 +404,29 @@ instance instModule : Module R (RightLeibnizAntiDerivation R A) where
   zero_smul _ := ext fun _ ↦ zero_smul R _
 
 @[simp] theorem zero_apply (x : A) : (0 : RightLeibnizAntiDerivation R A) x = 0 := rfl
+
 @[simp] theorem add_apply (D₁ D₂ : RightLeibnizAntiDerivation R A) (x : A) :
     (D₁ + D₂) x = D₁ x + D₂ x := rfl
+
 @[simp] theorem neg_apply (D : RightLeibnizAntiDerivation R A) (x : A) : (-D) x = -D x := rfl
+
 @[simp] theorem sub_apply (D₁ D₂ : RightLeibnizAntiDerivation R A) (x : A) :
     (D₁ - D₂) x = D₁ x - D₂ x := rfl
+
 @[simp] theorem smul_apply (r : R) (D : RightLeibnizAntiDerivation R A) (x : A) :
     (r • D) x = r • D x := rfl
+
 @[simp] theorem toLinearMap_zero : ((0 : RightLeibnizAntiDerivation R A) : A →ₗ[R] A) = 0 := rfl
+
 @[simp] theorem toLinearMap_add (D₁ D₂ : RightLeibnizAntiDerivation R A) :
     ((D₁ + D₂ : _) : A →ₗ[R] A) = (D₁ : A →ₗ[R] A) + D₂ := rfl
+
 @[simp] theorem toLinearMap_neg (D : RightLeibnizAntiDerivation R A) :
     ((-D : _) : A →ₗ[R] A) = -(D : A →ₗ[R] A) := rfl
+
 @[simp] theorem toLinearMap_sub (D₁ D₂ : RightLeibnizAntiDerivation R A) :
     ((D₁ - D₂ : _) : A →ₗ[R] A) = (D₁ : A →ₗ[R] A) - D₂ := rfl
+
 @[simp] theorem toLinearMap_smul (r : R) (D : RightLeibnizAntiDerivation R A) :
     ((r • D : _) : A →ₗ[R] A) = r • (D : A →ₗ[R] A) := rfl
 
@@ -469,7 +481,9 @@ def leftMulAntiDeriv (x : A) : RightLeibnizAntiDerivation R A :=
 variable {R A}
 
 @[simp] theorem leftMul_apply (x y : A) : leftMul R A x y = ⁅x, y⁆ := rfl
+
 @[simp] theorem leftMulAntiDeriv_apply (x y : A) : leftMulAntiDeriv R A x y = ⁅x, y⁆ := rfl
+
 @[simp] theorem toLinearMap_leftMulAntiDeriv (x : A) :
     (leftMulAntiDeriv R A x : A →ₗ[R] A) = leftMul R A x := rfl
 
@@ -558,24 +572,35 @@ instance instBracket : Bracket (RightLeibnizBiderivation R A) (RightLeibnizBider
         rw [h1, h4] }
 
 @[simp] theorem zero_der : (0 : RightLeibnizBiderivation R A).der = 0 := rfl
+
 @[simp] theorem zero_antiDer : (0 : RightLeibnizBiderivation R A).antiDer = 0 := rfl
+
 @[simp] theorem add_der (b₁ b₂ : RightLeibnizBiderivation R A) :
     (b₁ + b₂).der = b₁.der + b₂.der := rfl
+
 @[simp] theorem add_antiDer (b₁ b₂ : RightLeibnizBiderivation R A) :
     (b₁ + b₂).antiDer = b₁.antiDer + b₂.antiDer := rfl
+
 @[simp] theorem neg_der (b : RightLeibnizBiderivation R A) : (-b).der = -b.der := rfl
+
 @[simp] theorem neg_antiDer (b : RightLeibnizBiderivation R A) :
     (-b).antiDer = -b.antiDer := rfl
+
 @[simp] theorem sub_der (b₁ b₂ : RightLeibnizBiderivation R A) :
     (b₁ - b₂).der = b₁.der - b₂.der := rfl
+
 @[simp] theorem sub_antiDer (b₁ b₂ : RightLeibnizBiderivation R A) :
     (b₁ - b₂).antiDer = b₁.antiDer - b₂.antiDer := rfl
+
 @[simp] theorem smul_der (r : R) (b : RightLeibnizBiderivation R A) :
     (r • b).der = r • b.der := rfl
+
 @[simp] theorem smul_antiDer (r : R) (b : RightLeibnizBiderivation R A) :
     (r • b).antiDer = r • b.antiDer := rfl
+
 @[simp] theorem bracket_der (b₁ b₂ : RightLeibnizBiderivation R A) :
     ⁅b₁, b₂⁆.der = ⁅b₁.der, b₂.der⁆ := rfl
+
 @[simp] theorem bracket_antiDer (b₁ b₂ : RightLeibnizBiderivation R A) :
     ⁅b₁, b₂⁆.antiDer = b₁.antiDer.lieDeriv b₂.der := rfl
 

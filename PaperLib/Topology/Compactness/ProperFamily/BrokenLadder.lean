@@ -160,9 +160,12 @@ theorem mem_brokenPathInterval_iff {m : ℕ} {t : ℝ} :
     t ∈ brokenPathInterval m ↔ 0 ≤ t ∧ t ≤ 1 / (m + 1 : ℝ) := Iff.rfl
 
 theorem isClosed_brokenPathInterval (m : ℕ) : IsClosed (brokenPathInterval m) := isClosed_Icc
+
 theorem isCompact_brokenPathInterval (m : ℕ) : IsCompact (brokenPathInterval m) := isCompact_Icc
+
 theorem zero_mem_brokenPathInterval (m : ℕ) : (0 : ℝ) ∈ brokenPathInterval m :=
   ⟨le_rfl, by positivity⟩
+
 theorem inv_succ_mem_brokenPathInterval (m : ℕ) : (1 / (m + 1 : ℝ)) ∈ brokenPathInterval m :=
   ⟨by positivity, le_rfl⟩
 
@@ -676,9 +679,13 @@ noncomputable def ladderSet (m : ℕ) : Set (ℝ × ℝ) :=
   ladderBase ∪ ladderLeftRail m ∪ ladderRightRail m ∪ ⋃ k ≥ m, ladderRung k
 
 theorem ladderBase_def : ladderBase = Icc (0 : ℝ) 1 ×ˢ {(0 : ℝ)} := rfl
+
 theorem ladderLeftRail_def (m : ℕ) : ladderLeftRail m = {(0 : ℝ)} ×ˢ brokenPathInterval m := rfl
+
 theorem ladderRightRail_def (m : ℕ) : ladderRightRail m = {(1 : ℝ)} ×ˢ brokenPathInterval m := rfl
+
 theorem ladderRung_def (k : ℕ) : ladderRung k = Icc (0 : ℝ) 1 ×ˢ {(1 / (k + 1 : ℝ))} := rfl
+
 theorem ladderSet_def (m : ℕ) :
     ladderSet m = ladderBase ∪ ladderLeftRail m ∪ ladderRightRail m ∪ ⋃ k ≥ m, ladderRung k := rfl
 

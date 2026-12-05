@@ -74,16 +74,19 @@ variable {ι χ : Type*}
 noncomputable def rpdPsi (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (c : EuclideanSpace ℝ ι) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) (x : χ) : EuclideanSpace ℝ ι := (f θ x) ^ α • (u θ x - c)
+
 theorem rpdPsi_def (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (c : EuclideanSpace ℝ ι) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) (x : χ) :
     rpdPsi f u c α θ x = (f θ x) ^ α • (u θ x - c) := by
   rw [rpdPsi]
+
 @[simp, grind =] theorem rpdPsi_apply (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (c : EuclideanSpace ℝ ι) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) (x : χ) (j : ι) :
     rpdPsi f u c α θ x j = (f θ x) ^ α * (u θ x j - c j) := by
   rw [rpdPsi_def]; rfl
+
 @[simp, grind =] theorem rpdPsi_zero (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (c : EuclideanSpace ℝ ι)
     (θ : EuclideanSpace ℝ ι) (x : χ) : rpdPsi f u c 0 θ x = u θ x - c := by simp [rpdPsi_def]
@@ -96,9 +99,11 @@ variable {ι χ : Type*} [MeasurableSpace χ]
 /-- Normalization integral $\kappa_\alpha(\theta) = \int f_\theta(x)^{\alpha + 1}\,d\mu(x)$. -/
 noncomputable def rpdKappa (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) : ℝ := ∫ x, (f θ x) ^ (α + 1) ∂μ
+
 theorem rpdKappa_def (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) : rpdKappa μ f α θ = ∫ x, (f θ x) ^ (α + 1) ∂μ := by
   rw [rpdKappa]
+
 @[simp, grind =] theorem rpdKappa_zero (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (θ : EuclideanSpace ℝ ι) : rpdKappa μ f 0 θ = ∫ x, f θ x ∂μ := by simp [rpdKappa_def]
 
@@ -107,14 +112,17 @@ $\kappa_\alpha(\theta)^{-\alpha/(\alpha+1)} \sum_{i=1}^n f_\theta(X_i)^\alpha$. 
 noncomputable def rpdEmpCriterion (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) {n : ℕ} (X : Fin n → χ) : ℝ :=
   (rpdKappa μ f α θ) ^ (-(α / (α + 1))) * ∑ i : Fin n, (f θ (X i)) ^ α
+
 theorem rpdEmpCriterion_def (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) {n : ℕ} (X : Fin n → χ) :
     rpdEmpCriterion μ f α θ X =
       (rpdKappa μ f α θ) ^ (-(α / (α + 1))) * ∑ i : Fin n, (f θ (X i)) ^ α := by
   rw [rpdEmpCriterion]
+
 @[simp, grind =] theorem rpdEmpCriterion_zero_sample (μ : Measure χ)
     (f : EuclideanSpace ℝ ι → χ → ℝ) (α : ℝ) (θ : EuclideanSpace ℝ ι) (X : Fin 0 → χ) :
     rpdEmpCriterion μ f α θ X = 0 := by simp [rpdEmpCriterion_def]
+
 @[simp, grind =] theorem rpdEmpCriterion_zero (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (θ : EuclideanSpace ℝ ι) {n : ℕ} (X : Fin n → χ) :
     rpdEmpCriterion μ f 0 θ X = n := by simp [rpdEmpCriterion_def]
@@ -125,10 +133,12 @@ noncomputable def rpdJMat (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ �
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   Matrix.of fun j k ↦ ∫ x, (f θ x) ^ (α + 1) * u θ x j * u θ x k ∂μ
+
 theorem rpdJMat_def (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι) :
     rpdJMat μ f u α θ = Matrix.of fun j k ↦ ∫ x, (f θ x) ^ (α + 1) * u θ x j * u θ x k ∂μ := by
   rw [rpdJMat]
+
 @[simp, grind =] theorem rpdJMat_apply (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι)
     (j k : ι) : rpdJMat μ f u α θ j k = ∫ x, (f θ x) ^ (α + 1) * u θ x j * u θ x k ∂μ := by
@@ -144,10 +154,12 @@ $\xi_\alpha(\theta) = \int f_\theta(x)^{\alpha + 1} u_\theta(x)\,d\mu(x)$. -/
 noncomputable def rpdXi (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι := ∫ x, (f θ x) ^ (α + 1) • u θ x ∂μ
+
 theorem rpdXi_def (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι) :
     rpdXi μ f u α θ = ∫ x, (f θ x) ^ (α + 1) • u θ x ∂μ := by
   rw [rpdXi]
+
 /-- Coordinate evaluation of `ProbabilityTheory.rpdXi` when the integrand is integrable. -/
 theorem rpdXi_apply {μ : Measure χ} {f : EuclideanSpace ℝ ι → χ → ℝ}
     {u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι} {α : ℝ} {θ : EuclideanSpace ℝ ι}
@@ -159,10 +171,12 @@ theorem rpdXi_apply {μ : Measure χ} {f : EuclideanSpace ℝ ι → χ → ℝ}
 noncomputable def rpdBiasVec (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι := (rpdKappa μ f α θ)⁻¹ • rpdXi μ f u α θ
+
 theorem rpdBiasVec_def (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι) :
     rpdBiasVec μ f u α θ = (rpdKappa μ f α θ)⁻¹ • rpdXi μ f u α θ := by
   rw [rpdBiasVec]
+
 @[simp, grind =] theorem rpdBiasVec_apply (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι) (j : ι) :
     rpdBiasVec μ f u α θ j = (rpdKappa μ f α θ)⁻¹ * rpdXi μ f u α θ j := by
@@ -173,10 +187,12 @@ $\Psi_\alpha(x; \theta) = f_\theta^\alpha(x) (u_\theta(x) - c_\alpha(\theta))$. 
 noncomputable def rpdEstScore (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι)
     (x : χ) : EuclideanSpace ℝ ι := rpdPsi f u (rpdBiasVec μ f u α θ) α θ x
+
 theorem rpdEstScore_def (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι)
     (x : χ) : rpdEstScore μ f u α θ x = rpdPsi f u (rpdBiasVec μ f u α θ) α θ x := by
   rw [rpdEstScore]
+
 @[simp, grind =] theorem rpdEstScore_apply (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι)
     (x : χ) (j : ι) :
@@ -190,11 +206,13 @@ noncomputable def rpdSMat (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ �
     (θ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   rpdJMat μ f u α θ -
     rpdKappa μ f α θ • Matrix.of fun j k ↦ rpdBiasVec μ f u α θ j * rpdBiasVec μ f u α θ k
+
 theorem rpdSMat_def (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι) :
     rpdSMat μ f u α θ = rpdJMat μ f u α θ -
       rpdKappa μ f α θ • Matrix.of fun j k ↦ rpdBiasVec μ f u α θ j * rpdBiasVec μ f u α θ k := by
   rw [rpdSMat]
+
 @[simp, grind =] theorem rpdSMat_apply (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι)
     (j k : ι) : rpdSMat μ f u α θ j k = rpdJMat μ f u α θ j k -
@@ -208,11 +226,13 @@ noncomputable def rpdKMat (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ �
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   Matrix.of fun j k ↦ ∫ x, f θ x * rpdEstScore μ f u α θ x j * rpdEstScore μ f u α θ x k ∂μ
+
 theorem rpdKMat_def (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι) :
     rpdKMat μ f u α θ = Matrix.of fun j k ↦
       ∫ x, f θ x * rpdEstScore μ f u α θ x j * rpdEstScore μ f u α θ x k ∂μ := by
   rw [rpdKMat]
+
 @[simp, grind =] theorem rpdKMat_apply (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι)
     (j k : ι) : rpdKMat μ f u α θ j k =
@@ -226,11 +246,13 @@ noncomputable def rpdSensMat (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ
     (θ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   Matrix.of fun j k ↦ -(∫ x, f θ x * fderiv ℝ (fun t ↦ rpdEstScore μ f u α t x k) θ
     (EuclideanSpace.basisFun ι ℝ j) ∂μ)
+
 theorem rpdSensMat_def (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι) :
     rpdSensMat μ f u α θ = Matrix.of fun j k ↦ -(∫ x, f θ x *
       fderiv ℝ (fun t ↦ rpdEstScore μ f u α t x k) θ (EuclideanSpace.basisFun ι ℝ j) ∂μ) := by
   rw [rpdSensMat]
+
 @[simp, grind =] theorem rpdSensMat_apply (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι)
     (j k : ι) : rpdSensMat μ f u α θ j k = -(∫ x, f θ x *
@@ -248,11 +270,13 @@ noncomputable def rpdSandwichCov (μ : Measure χ) (f : EuclideanSpace ℝ ι �
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ)
     (θ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   (rpdSMat μ f u α θ)⁻¹ * rpdKMat μ f u α θ * (rpdSMat μ f u α θ)⁻¹
+
 theorem rpdSandwichCov_def (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι) :
     rpdSandwichCov μ f u α θ =
       (rpdSMat μ f u α θ)⁻¹ * rpdKMat μ f u α θ * (rpdSMat μ f u α θ)⁻¹ := by
   rw [rpdSandwichCov]
+
 @[simp, grind =] theorem rpdSandwichCov_apply (μ : Measure χ) (f : EuclideanSpace ℝ ι → χ → ℝ)
     (u : EuclideanSpace ℝ ι → χ → EuclideanSpace ℝ ι) (α : ℝ) (θ : EuclideanSpace ℝ ι)
     (j k : ι) : rpdSandwichCov μ f u α θ j k =
@@ -896,6 +920,7 @@ private lemma integrable_gaussianPDFReal_rpow_mul_poly (m : ℝ) {α : ℝ} (hα
 
 private noncomputable def gaussLocF (θ : EuclideanSpace ℝ (Fin 1)) (x : ℝ) : ℝ :=
   gaussianPDFReal (θ 0) 1 x
+
 private noncomputable def gaussLocU (θ : EuclideanSpace ℝ (Fin 1)) (x : ℝ) :
     EuclideanSpace ℝ (Fin 1) := (x - θ 0) • EuclideanSpace.basisFun (Fin 1) ℝ 0
 

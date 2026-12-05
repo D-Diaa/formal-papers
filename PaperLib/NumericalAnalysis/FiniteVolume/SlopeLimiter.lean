@@ -73,6 +73,7 @@ theorem minmod_comm (a b : ℝ) : minmod a b = minmod b a := by
   · simp [ha]
 
 @[simp, grind =] theorem minmod_zero_left (b : ℝ) : minmod 0 b = 0 := by simp [minmod]
+
 @[simp, grind =] theorem minmod_zero_right (a : ℝ) : minmod a 0 = 0 := by simp [minmod]
 
 /-- Oddness: $\mathrm{minmod}(-a, -b) = -\mathrm{minmod}(a, b)$. -/
@@ -117,8 +118,10 @@ theorem abs_minmod_le_min (a b : ℝ) : |minmod a b| ≤ min |a| |b| := by
   · rw [abs_of_neg (max_lt hn.1 hn.2), abs_of_neg hn.1, abs_of_neg hn.2]
     rcases le_total a b with h | h <;> simp [h]
   · rw [abs_zero]; exact le_min (abs_nonneg a) (abs_nonneg b)
+
 theorem abs_minmod_le_left (a b : ℝ) : |minmod a b| ≤ |a| :=
   (abs_minmod_le_min a b).trans (min_le_left _ _)
+
 theorem abs_minmod_le_right (a b : ℝ) : |minmod a b| ≤ |b| :=
   (abs_minmod_le_min a b).trans (min_le_right _ _)
 
@@ -126,11 +129,14 @@ theorem abs_minmod_le_right (a b : ℝ) : |minmod a b| ≤ |b| :=
 theorem minmod_nonneg_of_nonneg {a b : ℝ} (ha : 0 ≤ a) : 0 ≤ minmod a b := by
   unfold minmod; split_ifs with hp hn <;>
     first | exact (lt_min hp.1 hp.2).le | exact le_rfl | linarith
+
 theorem minmod_nonpos_of_nonpos {a b : ℝ} (ha : a ≤ 0) : minmod a b ≤ 0 := by
   unfold minmod; split_ifs with hp hn <;>
     first | exact (max_lt hn.1 hn.2).le | exact le_rfl | linarith
+
 theorem minmod_le_left_of_nonneg {a b : ℝ} (ha : 0 ≤ a) : minmod a b ≤ a := by
   unfold minmod; split_ifs with hp hn <;> first | exact min_le_left a b | exact ha | linarith
+
 theorem minmod_ge_left_of_nonpos {a b : ℝ} (ha : a ≤ 0) : a ≤ minmod a b := by
   unfold minmod; split_ifs with hp hn <;> first | exact le_max_left a b | exact ha | linarith
 
@@ -171,6 +177,7 @@ noncomputable def musclRightMinus (uL uC uR : ℝ) : ℝ :=
 
 theorem musclLeftPlus_def (uL uC uR : ℝ) :
     musclLeftPlus uL uC uR = uC - (1 / 2 : ℝ) * minmod (uC - uL) (uR - uC) := rfl
+
 theorem musclRightMinus_def (uL uC uR : ℝ) :
     musclRightMinus uL uC uR = uC + (1 / 2 : ℝ) * minmod (uC - uL) (uR - uC) := rfl
 
@@ -179,6 +186,7 @@ for $\Delta x > 0$. -/
 theorem musclLeftPlus_eq_of_minmodSlope {dx : ℝ} (hdx : 0 < dx) (uL uC uR : ℝ) :
     musclLeftPlus uL uC uR = uC - (dx / 2) * minmodSlope dx uL uC uR := by
   rw [musclLeftPlus_def, ← dx_mul_minmodSlope hdx]; ring
+
 theorem musclRightMinus_eq_of_minmodSlope {dx : ℝ} (hdx : 0 < dx) (uL uC uR : ℝ) :
     musclRightMinus uL uC uR = uC + (dx / 2) * minmodSlope dx uL uC uR := by
   rw [musclRightMinus_def, ← dx_mul_minmodSlope hdx]; ring
@@ -190,12 +198,14 @@ theorem musclLeftPlus_add_musclRightMinus_div_two (uL uC uR : ℝ) :
 
 @[simp, grind =] theorem musclLeftPlus_const (u : ℝ) : musclLeftPlus u u u = u := by
   simp [musclLeftPlus]
+
 @[simp, grind =] theorem musclRightMinus_const (u : ℝ) : musclRightMinus u u u = u := by
   simp [musclRightMinus]
 
 /-- Exactness of `musclLeftPlus` and `musclRightMinus` on affine states $(a - s, a, a + s)$. -/
 theorem musclLeftPlus_affine (a s : ℝ) :
     musclLeftPlus (a - s) a (a + s) = a - (1 / 2 : ℝ) * s := by rw [musclLeftPlus_def]; simp
+
 theorem musclRightMinus_affine (a s : ℝ) :
     musclRightMinus (a - s) a (a + s) = a + (1 / 2 : ℝ) * s := by rw [musclRightMinus_def]; simp
 
@@ -203,6 +213,7 @@ theorem musclRightMinus_affine (a s : ℝ) :
 theorem musclLeftPlus_const_mul {c : ℝ} (hc : 0 ≤ c) (uL uC uR : ℝ) :
     musclLeftPlus (c * uL) (c * uC) (c * uR) = c * musclLeftPlus uL uC uR := by
   rw [musclLeftPlus_def, musclLeftPlus_def, ← mul_sub, ← mul_sub, minmod_mul_of_nonneg hc]; ring
+
 theorem musclRightMinus_const_mul {c : ℝ} (hc : 0 ≤ c) (uL uC uR : ℝ) :
     musclRightMinus (c * uL) (c * uC) (c * uR) = c * musclRightMinus uL uC uR := by
   rw [musclRightMinus_def, musclRightMinus_def, ← mul_sub, ← mul_sub, minmod_mul_of_nonneg hc]
@@ -213,6 +224,7 @@ reconstructions reduce to first-order $u_C$. -/
 theorem musclLeftPlus_eq_of_extremum {uL uC uR : ℝ} (hext : (uC - uL) * (uR - uC) ≤ 0) :
     musclLeftPlus uL uC uR = uC := by
   rw [musclLeftPlus_def, minmod_eq_zero_of_mul_nonpos hext, mul_zero, sub_zero]
+
 theorem musclRightMinus_eq_of_extremum {uL uC uR : ℝ} (hext : (uC - uL) * (uR - uC) ≤ 0) :
     musclRightMinus uL uC uR = uC := by
   rw [musclRightMinus_def, minmod_eq_zero_of_mul_nonpos hext, mul_zero, add_zero]
@@ -250,6 +262,7 @@ theorem musclLeftPlus_mem_range (uL uC uR : ℝ) :
     le_trans hhi (max_le ((le_max_left _ _).trans (le_max_right _ _)) ?_)⟩
   · linarith [min_le_left uL (min uC uR), (min_le_right uL (min uC uR)).trans (min_le_left uC uR)]
   · linarith [le_max_left uL (max uC uR), (le_max_left uC uR).trans (le_max_right uL (max uC uR))]
+
 theorem musclRightMinus_mem_range (uL uC uR : ℝ) :
     min uL (min uC uR) ≤ musclRightMinus uL uC uR ∧
       musclRightMinus uL uC uR ≤ max uL (max uC uR) := by
@@ -265,6 +278,7 @@ theorem musclRightMinus_mem_range (uL uC uR : ℝ) :
 theorem musclLeftPlus_nonneg {uL uC : ℝ} (huL : 0 ≤ uL) (huC : 0 ≤ uC) (uR : ℝ) :
     0 ≤ musclLeftPlus uL uC uR :=
   le_trans (le_min huC (by linarith)) (musclLeftPlus_mem_uIcc_midpoint uL uC uR).1
+
 theorem musclRightMinus_nonneg (uL : ℝ) {uC uR : ℝ} (huC : 0 ≤ uC) (huR : 0 ≤ uR) :
     0 ≤ musclRightMinus uL uC uR :=
   le_trans (le_min huC (by linarith)) (musclRightMinus_mem_uIcc_midpoint uL uC uR).1
@@ -303,12 +317,16 @@ def IsLayerWeights (l : Fin N → ℝ) : Prop := (∀ α, 0 < l α) ∧ ∑ α, 
 
 theorem isLayerWeights_def (l : Fin N → ℝ) :
     IsLayerWeights l ↔ (∀ α, 0 < l α) ∧ ∑ α, l α = 1 := Iff.rfl
+
 @[simp, grind =] theorem isLayerWeights_iff (l : Fin N → ℝ) :
     IsLayerWeights l ↔ (∀ α, 0 < l α) ∧ ∑ α, l α = 1 := Iff.rfl
+
 theorem IsLayerWeights.pos {l : Fin N → ℝ} (hl : IsLayerWeights l) (α : Fin N) :
     0 < l α := hl.1 α
+
 theorem IsLayerWeights.nonneg {l : Fin N → ℝ} (hl : IsLayerWeights l) (α : Fin N) :
     0 ≤ l α := (hl.1 α).le
+
 theorem IsLayerWeights.sum_eq_one {l : Fin N → ℝ} (hl : IsLayerWeights l) :
     ∑ α, l α = 1 := hl.2
 
@@ -330,6 +348,7 @@ theorem not_isLayerWeights_zero (n : ℕ) : ¬ IsLayerWeights (0 : Fin n → ℝ
 /-- Non-vacuity and non-tautology witnesses on the nontrivial carrier `Fin 2 → ℝ`. -/
 theorem exists_isLayerWeights_two : ∃ l : Fin 2 → ℝ, IsLayerWeights l :=
   ⟨fun _ ↦ (1 : ℝ) / 2, isLayerWeights_uniform (by norm_num : 0 < 2)⟩
+
 theorem exists_not_isLayerWeights_two : ∃ l : Fin 2 → ℝ, ¬ IsLayerWeights l :=
   ⟨0, not_isLayerWeights_zero 2⟩
 
@@ -340,10 +359,13 @@ def cumLayerWeight (l : Fin N → ℝ) (k : Fin (N + 1)) : ℝ :=
 
 theorem cumLayerWeight_def (l : Fin N → ℝ) (k : Fin (N + 1)) :
     cumLayerWeight l k = ∑ α : Fin N, if (α : ℕ) < (k : ℕ) then l α else 0 := rfl
+
 @[simp, grind =] theorem cumLayerWeight_zero (l : Fin N → ℝ) : cumLayerWeight l 0 = 0 := by
   simp [cumLayerWeight]
+
 theorem cumLayerWeight_last (l : Fin N → ℝ) : cumLayerWeight l (Fin.last N) = ∑ α : Fin N, l α :=
   Finset.sum_congr rfl fun α _ ↦ by simp [α.isLt]
+
 theorem cumLayerWeight_last_of_isLayerWeights {l : Fin N → ℝ} (hl : IsLayerWeights l) :
     cumLayerWeight l (Fin.last N) = 1 := by rw [cumLayerWeight_last, hl.2]
 
@@ -371,14 +393,17 @@ theorem cumLayerWeight_mono {l : Fin N → ℝ} (hl : ∀ α, 0 ≤ l α) :
   · exact absurd (lt_of_lt_of_le h1 hij) h2
   · exact hl α
   · exact le_rfl
+
 theorem cumLayerWeight_strictMono {l : Fin N → ℝ} (hl : ∀ α, 0 < l α) :
     StrictMono (cumLayerWeight l) := fun i j hij ↦ by
   let α : Fin N := ⟨i, lt_of_lt_of_le hij (Nat.lt_succ_iff.mp j.isLt)⟩
   have h : cumLayerWeight l α.castSucc < cumLayerWeight l α.succ := by
     rw [cumLayerWeight_succ]; linarith [hl α]
   exact h.trans_le (cumLayerWeight_mono (fun β ↦ (hl β).le) hij)
+
 theorem cumLayerWeight_nonneg {l : Fin N → ℝ} (hl : ∀ α, 0 ≤ l α) (k : Fin (N + 1)) :
     0 ≤ cumLayerWeight l k := by simpa using cumLayerWeight_mono hl (Fin.zero_le k)
+
 theorem cumLayerWeight_le_one {l : Fin N → ℝ} (hl : IsLayerWeights l) (k : Fin (N + 1)) :
     cumLayerWeight l k ≤ 1 := by
   simpa [cumLayerWeight_last_of_isLayerWeights hl] using
@@ -390,14 +415,18 @@ def layerInterface (zb H : ℝ) (l : Fin N → ℝ) (k : Fin (N + 1)) : ℝ :=
 
 theorem layerInterface_def (zb H : ℝ) (l : Fin N → ℝ) (k : Fin (N + 1)) :
     layerInterface zb H l k = zb + cumLayerWeight l k * H := rfl
+
 @[simp, grind =] theorem layerInterface_zero (zb H : ℝ) (l : Fin N → ℝ) :
     layerInterface zb H l 0 = zb := by simp [layerInterface]
+
 theorem layerInterface_last (zb H : ℝ) {l : Fin N → ℝ} (hl : IsLayerWeights l) :
     layerInterface zb H l (Fin.last N) = zb + H := by
   rw [layerInterface_def, cumLayerWeight_last_of_isLayerWeights hl, one_mul]
+
 theorem layerInterface_succ (zb H : ℝ) (l : Fin N → ℝ) (α : Fin N) :
     layerInterface zb H l α.succ = layerInterface zb H l α.castSucc + l α * H := by
   rw [layerInterface_def, layerInterface_def, cumLayerWeight_succ]; ring
+
 @[simp, grind =] theorem layerInterface_succ_sub_castSucc (zb H : ℝ) (l : Fin N → ℝ) (α : Fin N) :
     layerInterface zb H l α.succ - layerInterface zb H l α.castSucc = l α * H := by
   rw [layerInterface_succ, add_sub_cancel_left]
@@ -406,14 +435,17 @@ theorem layerInterface_succ (zb H : ℝ) (l : Fin N → ℝ) (α : Fin N) :
 theorem layerInterface_mono (zb : ℝ) {H : ℝ} {l : Fin N → ℝ} (hl : ∀ α, 0 ≤ l α)
     (hH : 0 ≤ H) : Monotone (layerInterface zb H l) := fun _ _ hij ↦ by
   dsimp only [layerInterface]; linarith [mul_le_mul_of_nonneg_right (cumLayerWeight_mono hl hij) hH]
+
 theorem layerInterface_strictMono (zb : ℝ) {H : ℝ} {l : Fin N → ℝ} (hl : ∀ α, 0 < l α)
     (hH : 0 < H) : StrictMono (layerInterface zb H l) := fun _ _ hij ↦ by
   dsimp only [layerInterface]
   linarith [mul_lt_mul_of_pos_right (cumLayerWeight_strictMono hl hij) hH]
+
 theorem layerInterface_castSucc_le_succ (zb : ℝ) {H : ℝ} {l : Fin N → ℝ}
     (hl : ∀ α, 0 ≤ l α) (hH : 0 ≤ H) (α : Fin N) :
     layerInterface zb H l α.castSucc ≤ layerInterface zb H l α.succ :=
   layerInterface_mono zb hl hH (Fin.castSucc_le_succ α)
+
 theorem layerInterface_mem_Icc (zb : ℝ) {H : ℝ} {l : Fin N → ℝ} (hl : IsLayerWeights l)
     (hH : 0 ≤ H) (k : Fin (N + 1)) : layerInterface zb H l k ∈ Set.Icc zb (zb + H) := by
   refine ⟨by simpa using layerInterface_mono zb hl.nonneg hH (Fin.zero_le k), ?_⟩
@@ -430,13 +462,17 @@ def layerThickness (H : ℝ) (l : Fin N → ℝ) (α : Fin N) : ℝ := l α * H
 
 theorem layerThickness_def (H : ℝ) (l : Fin N → ℝ) (α : Fin N) :
     layerThickness H l α = l α * H := rfl
+
 theorem sum_layerThickness (H : ℝ) {l : Fin N → ℝ} (hl : IsLayerWeights l) :
     ∑ α : Fin N, layerThickness H l α = H := by
   simp only [layerThickness_def]; rw [← Finset.sum_mul, hl.2, one_mul]
+
 theorem layerThickness_nonneg {H : ℝ} {l : Fin N → ℝ} {α : Fin N}
     (hl : 0 ≤ l α) (hH : 0 ≤ H) : 0 ≤ layerThickness H l α := mul_nonneg hl hH
+
 theorem layerThickness_pos {H : ℝ} {l : Fin N → ℝ} {α : Fin N}
     (hl : 0 < l α) (hH : 0 < H) : 0 < layerThickness H l α := mul_pos hl hH
+
 theorem hasDerivAt_layerThickness {H : ℝ → ℝ} {t H' : ℝ} (l : Fin N → ℝ) (α : Fin N)
     (hH : HasDerivAt H H' t) : HasDerivAt (fun τ ↦ layerThickness (H τ) l α) (l α * H') t :=
   hH.const_mul (l α)
@@ -448,9 +484,11 @@ def layerInterval (zb H : ℝ) (l : Fin N → ℝ) (α : Fin N) : Set ℝ :=
 theorem layerInterval_def (zb H : ℝ) (l : Fin N → ℝ) (α : Fin N) :
     layerInterval zb H l α =
       Set.Ioo (layerInterface zb H l α.castSucc) (layerInterface zb H l α.succ) := rfl
+
 @[simp, grind =] theorem mem_layerInterval_iff (zb H : ℝ) (l : Fin N → ℝ) (α : Fin N) (z : ℝ) :
     z ∈ layerInterval zb H l α ↔
       layerInterface zb H l α.castSucc < z ∧ z < layerInterface zb H l α.succ := Iff.rfl
+
 theorem measurableSet_layerInterval (zb H : ℝ) (l : Fin N → ℝ) (α : Fin N) :
     MeasurableSet (layerInterval zb H l α) := measurableSet_Ioo
 
@@ -486,6 +524,7 @@ noncomputable def galerkinProjection (zb H : ℝ) (l : Fin N → ℝ)
 theorem galerkinProjection_def (zb H : ℝ) (l : Fin N → ℝ) (vals : Fin N → ℝ) (z : ℝ) :
     galerkinProjection zb H l vals z =
       ∑ α : Fin N, Set.indicator (layerInterval zb H l α) (fun _ ↦ vals α) z := rfl
+
 @[simp, grind =] theorem galerkinProjection_zero (zb H : ℝ) (l : Fin N → ℝ) (z : ℝ) :
     galerkinProjection zb H l 0 z = 0 := by simp [galerkinProjection]
 
@@ -495,6 +534,7 @@ theorem galerkinProjection_add (zb H : ℝ) (l : Fin N → ℝ) (u v : Fin N →
       galerkinProjection zb H l u z + galerkinProjection zb H l v z := by
   simp only [galerkinProjection_def, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun α _ ↦ by by_cases hz : z ∈ layerInterval zb H l α <;> simp [hz]
+
 theorem galerkinProjection_smul (zb H c : ℝ) (l : Fin N → ℝ) (vals : Fin N → ℝ) (z : ℝ) :
     galerkinProjection zb H l (fun α ↦ c * vals α) z = c * galerkinProjection zb H l vals z := by
   simp only [galerkinProjection_def, Finset.mul_sum]

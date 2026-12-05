@@ -98,6 +98,7 @@ variable {n R : Type*} [Semiring R]
 
 /-- Zero matrix in `Coalgebra.MatrixCoalgebra n R`. -/
 instance instZero : Zero (MatrixCoalgebra n R) := ⟨⟨0⟩⟩
+
 /-- Matrix addition on `Coalgebra.MatrixCoalgebra n R`. -/
 instance instAdd : Add (MatrixCoalgebra n R) := ⟨fun A B ↦ ⟨A.toMatrix + B.toMatrix⟩⟩
 
@@ -162,6 +163,7 @@ variable {n R : Type*} [Ring R]
 
 /-- Entrywise negation on `Coalgebra.MatrixCoalgebra n R`. -/
 instance instNeg : Neg (MatrixCoalgebra n R) := ⟨fun A ↦ ⟨-A.toMatrix⟩⟩
+
 /-- Entrywise subtraction on `Coalgebra.MatrixCoalgebra n R`. -/
 instance instSub : Sub (MatrixCoalgebra n R) := ⟨fun A B ↦ ⟨A.toMatrix - B.toMatrix⟩⟩
 
@@ -478,9 +480,11 @@ variable {R : Type*} [Semiring R]
 
 /-- Zero element of `Coalgebra.DividedPower R`. -/
 instance instZero : Zero (DividedPower R) := ⟨⟨0⟩⟩
+
 /-- Addition on `Coalgebra.DividedPower R`. -/
 noncomputable instance instAdd : Add (DividedPower R) :=
   ⟨fun f g ↦ ⟨f.toFinsupp + g.toFinsupp⟩⟩
+
 /-- Scalar multiplication on `Coalgebra.DividedPower R`. -/
 noncomputable instance instSMul {S : Type*} [SMulZeroClass S R] : SMul S (DividedPower R) :=
   ⟨fun s f ↦ ⟨s • f.toFinsupp⟩⟩
@@ -542,6 +546,7 @@ variable {R : Type*} [Ring R]
 
 /-- Negation on `Coalgebra.DividedPower R` over a ring `R`. -/
 noncomputable instance instNeg : Neg (DividedPower R) := ⟨fun f ↦ ⟨-f.toFinsupp⟩⟩
+
 /-- Subtraction on `Coalgebra.DividedPower R` over a ring `R`. -/
 noncomputable instance instSub : Sub (DividedPower R) :=
   ⟨fun f g ↦ ⟨f.toFinsupp - g.toFinsupp⟩⟩
@@ -921,11 +926,14 @@ variable {R : Type*} [CommRing R]
 
 /-- Zero element of `Coalgebra.TrigCoalgebra R`. -/
 instance instZero : Zero (TrigCoalgebra R) := ⟨⟨0, 0⟩⟩
+
 /-- Coordinatewise addition on `Coalgebra.TrigCoalgebra R`. -/
 instance instAdd : Add (TrigCoalgebra R) :=
   ⟨fun u v ↦ ⟨u.cosCoeff + v.cosCoeff, u.sinCoeff + v.sinCoeff⟩⟩
+
 /-- Coordinatewise negation on `Coalgebra.TrigCoalgebra R`. -/
 instance instNeg : Neg (TrigCoalgebra R) := ⟨fun u ↦ ⟨-u.cosCoeff, -u.sinCoeff⟩⟩
+
 /-- Coordinatewise subtraction on `Coalgebra.TrigCoalgebra R`. -/
 instance instSub : Sub (TrigCoalgebra R) :=
   ⟨fun u v ↦ ⟨u.cosCoeff - v.cosCoeff, u.sinCoeff - v.sinCoeff⟩⟩
@@ -974,6 +982,7 @@ end CommRing
 
 /-- Cosine basis generator $c := (1, 0)$ of `Coalgebra.TrigCoalgebra R`. -/
 def cosGen (R : Type*) [CommRing R] : TrigCoalgebra R := ⟨1, 0⟩
+
 /-- Sine basis generator $s := (0, 1)$ of `Coalgebra.TrigCoalgebra R`. -/
 def sinGen (R : Type*) [CommRing R] : TrigCoalgebra R := ⟨0, 1⟩
 
@@ -1064,6 +1073,7 @@ theorem basis_one {R : Type*} [CommRing R] : basis R 1 = sinGen R := by
 /-- `Coalgebra.TrigCoalgebra R` is a free `R`-module. -/
 instance instModuleFree (R : Type*) [CommRing R] : Module.Free R (TrigCoalgebra R) :=
   Module.Free.of_basis (basis R)
+
 /-- `Coalgebra.TrigCoalgebra R` is a finitely generated `R`-module. -/
 instance instModuleFinite (R : Type*) [CommRing R] : Module.Finite R (TrigCoalgebra R) :=
   Module.Finite.of_basis (basis R)

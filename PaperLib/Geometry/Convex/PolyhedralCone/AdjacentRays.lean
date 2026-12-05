@@ -53,25 +53,33 @@ variable {R V : Type*} [Semiring R] [PartialOrder R] [IsOrderedRing R]
 
 /-- The $R$-linear span of a pointed cone $C \subseteq V$, namely `Submodule.span R (C : Set V)`. -/
 def linearSpan (C : PointedCone R V) : Submodule R V := Submodule.span R (C : Set V)
+
 /-- Definitional unfolding of `PointedCone.linearSpan`. -/
 theorem linearSpan_def (C : PointedCone R V) : C.linearSpan = Submodule.span R (C : Set V) := rfl
+
 /-- Every pointed cone is contained in its linear span. -/
 theorem subset_linearSpan (C : PointedCone R V) : (C : Set V) ⊆ C.linearSpan :=
   Submodule.subset_span
+
 /-- Membership in a pointed cone implies membership in its linear span. -/
 theorem mem_linearSpan_of_mem {C : PointedCone R V} {x : V} (hx : x ∈ C) : x ∈ C.linearSpan :=
   C.subset_linearSpan hx
+
 /-- Passing to the linear span is monotone with respect to cone inclusion. -/
 theorem linearSpan_mono {C₁ C₂ : PointedCone R V} (h : C₁ ≤ C₂) : C₁.linearSpan ≤ C₂.linearSpan :=
   Submodule.span_mono h
+
 /-- The linear span of the zero cone is `⊥`. -/
 @[simp, grind =] theorem linearSpan_bot : (⊥ : PointedCone R V).linearSpan = ⊥ := by
   simp [linearSpan]
+
 /-- The linear span of a conic hull `hull R s` equals the `R`-linear span of `s`. -/
 @[simp, grind =] theorem linearSpan_hull (s : Set V) : (hull R s).linearSpan = Submodule.span R s :=
   Submodule.span_span_of_tower (Nonneg R) R s
+
 /-- The linear span of a conic ray `R ∙₊ v` is the line `R ∙ v`. -/
 theorem linearSpan_ray (v : V) : (R ∙₊ v).linearSpan = R ∙ v := linearSpan_hull {v}
+
 /-- The linear span of a supremum of pointed cones equals the supremum of their linear spans. -/
 @[simp] theorem linearSpan_sup (C₁ C₂ : PointedCone R V) :
     (C₁ ⊔ C₂).linearSpan = C₁.linearSpan ⊔ C₂.linearSpan := by
@@ -80,10 +88,12 @@ theorem linearSpan_ray (v : V) : (R ∙₊ v).linearSpan = R ∙ v := linearSpan
   obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp hx
   exact Submodule.add_mem _ (Submodule.mem_sup_left (mem_linearSpan_of_mem hy))
     (Submodule.mem_sup_right (mem_linearSpan_of_mem hz))
+
 /-- Linear span commutes with mapping a pointed cone along an `R`-linear map. -/
 theorem linearSpan_map {W : Type*} [AddCommMonoid W] [Module R W] (f : V →ₗ[R] W)
     (C : PointedCone R V) : (C.map f).linearSpan = C.linearSpan.map f := by
   rw [linearSpan, linearSpan, Submodule.map_span]; rfl
+
 /-- The linear span of a finitely generated pointed cone is finitely generated as an `R`-module. -/
 theorem FG.linearSpan_fg {C : PointedCone R V} (hC : C.FG) : C.linearSpan.FG := by
   obtain ⟨s, hs⟩ := hC; rw [← hs, linearSpan_hull]; exact Submodule.fg_span s.finite_toSet
@@ -104,6 +114,7 @@ variable {R V : Type*} [Semiring R] [PartialOrder R] [IsOrderedRing R]
 /-- An extremal ray generator of a face $\tau$ of $C$ is an extremal ray generator of $C$. -/
 theorem IsExtremalRayGen.of_isFaceOf {C τ : PointedCone R V} {v : V}
     (hτ : τ.IsFaceOf C) (hv : τ.IsExtremalRayGen v) : C.IsExtremalRayGen v := ⟨hv.1, hv.2.trans hτ⟩
+
 /-- An extremal ray of a face $\tau$ of $C$ is an extremal ray of $C$. -/
 theorem IsExtremalRay.of_isFaceOf {C τ F : PointedCone R V}
     (hτ : τ.IsFaceOf C) (hF : τ.IsExtremalRay F) : C.IsExtremalRay F := by
@@ -113,30 +124,38 @@ theorem IsExtremalRay.of_isFaceOf {C τ F : PointedCone R V}
 of $C$, $R_1 \ne R_2$, and their conic join $R_1 \sqcup R_2$ is a face of $C$. -/
 def AreAdjacentExtremalRays (C R₁ R₂ : PointedCone R V) : Prop :=
   C.IsExtremalRay R₁ ∧ C.IsExtremalRay R₂ ∧ R₁ ≠ R₂ ∧ (R₁ ⊔ R₂).IsFaceOf C
+
 /-- Definitional unfolding of `PointedCone.AreAdjacentExtremalRays`. -/
 theorem areAdjacentExtremalRays_def (C R₁ R₂ : PointedCone R V) :
     C.AreAdjacentExtremalRays R₁ R₂ =
       (C.IsExtremalRay R₁ ∧ C.IsExtremalRay R₂ ∧ R₁ ≠ R₂ ∧ (R₁ ⊔ R₂).IsFaceOf C) := rfl
+
 /-- Characterization of `PointedCone.AreAdjacentExtremalRays`. -/
 @[grind =] theorem areAdjacentExtremalRays_iff {C R₁ R₂ : PointedCone R V} :
     C.AreAdjacentExtremalRays R₁ R₂ ↔
       C.IsExtremalRay R₁ ∧ C.IsExtremalRay R₂ ∧ R₁ ≠ R₂ ∧ (R₁ ⊔ R₂).IsFaceOf C := Iff.rfl
+
 /-- The left ray of an adjacent pair is an extremal ray of $C$. -/
 theorem AreAdjacentExtremalRays.isExtremalRay_left {C R₁ R₂ : PointedCone R V}
     (h : C.AreAdjacentExtremalRays R₁ R₂) : C.IsExtremalRay R₁ := h.1
+
 /-- The right ray of an adjacent pair is an extremal ray of $C$. -/
 theorem AreAdjacentExtremalRays.isExtremalRay_right {C R₁ R₂ : PointedCone R V}
     (h : C.AreAdjacentExtremalRays R₁ R₂) : C.IsExtremalRay R₂ := h.2.1
+
 /-- Adjacent extremal rays are distinct. -/
 theorem AreAdjacentExtremalRays.ne {C R₁ R₂ : PointedCone R V}
     (h : C.AreAdjacentExtremalRays R₁ R₂) : R₁ ≠ R₂ := h.2.2.1
+
 /-- The conic join $R_1 \sqcup R_2$ of adjacent extremal rays is a face of $C$. -/
 theorem AreAdjacentExtremalRays.sup_isFaceOf {C R₁ R₂ : PointedCone R V}
     (h : C.AreAdjacentExtremalRays R₁ R₂) : (R₁ ⊔ R₂).IsFaceOf C := h.2.2.2
+
 /-- Adjacency of extremal rays is symmetric. -/
 theorem AreAdjacentExtremalRays.symm {C R₁ R₂ : PointedCone R V}
     (h : C.AreAdjacentExtremalRays R₁ R₂) : C.AreAdjacentExtremalRays R₂ R₁ :=
   ⟨h.2.1, h.1, h.2.2.1.symm, sup_comm R₁ R₂ ▸ h.2.2.2⟩
+
 /-- Adjacency of extremal rays transfers from a face $\tau$ of $C$ to $C$. -/
 theorem AreAdjacentExtremalRays.of_isFaceOf {C τ R₁ R₂ : PointedCone R V}
     (hτ : τ.IsFaceOf C) (h : τ.AreAdjacentExtremalRays R₁ R₂) : C.AreAdjacentExtremalRays R₁ R₂ :=
@@ -145,21 +164,27 @@ theorem AreAdjacentExtremalRays.of_isFaceOf {C τ R₁ R₂ : PointedCone R V}
 /-- A subcone $\tau$ is a **facet** of a pointed cone $C$ if it is a maximal proper face of $C$. -/
 def IsFacetOf (C τ : PointedCone R V) : Prop :=
   τ.IsFaceOf C ∧ τ ≠ C ∧ ∀ F : PointedCone R V, F.IsFaceOf C → τ ≤ F → F = τ ∨ F = C
+
 /-- Definitional unfolding of `PointedCone.IsFacetOf`. -/
 theorem isFacetOf_def (C τ : PointedCone R V) :
     C.IsFacetOf τ =
       (τ.IsFaceOf C ∧ τ ≠ C ∧ ∀ F : PointedCone R V, F.IsFaceOf C → τ ≤ F → F = τ ∨ F = C) := rfl
+
 /-- Characterization of `PointedCone.IsFacetOf`. -/
 @[grind =] theorem isFacetOf_iff {C τ : PointedCone R V} :
     C.IsFacetOf τ ↔
       τ.IsFaceOf C ∧ τ ≠ C ∧ ∀ F : PointedCone R V, F.IsFaceOf C → τ ≤ F → F = τ ∨ F = C := Iff.rfl
+
 /-- Every facet of $C$ is a face of $C$. -/
 theorem IsFacetOf.isFaceOf {C τ : PointedCone R V} (h : C.IsFacetOf τ) : τ.IsFaceOf C := h.1
+
 /-- Every facet of $C$ is a proper subcone of $C$. -/
 theorem IsFacetOf.ne {C τ : PointedCone R V} (h : C.IsFacetOf τ) : τ ≠ C := h.2.1
+
 /-- Any face of $C$ containing a facet $\tau$ equals either $\tau$ or $C$. -/
 theorem IsFacetOf.eq_or_eq_of_le {C τ F : PointedCone R V} (h : C.IsFacetOf τ)
     (hF : F.IsFaceOf C) (hle : τ ≤ F) : F = τ ∨ F = C := h.2.2 F hF hle
+
 /-- Every face of a finitely generated pointed cone is finitely generated. -/
 theorem IsFaceOf.fg {C F : PointedCone R V} (hF : F.IsFaceOf C) (hC : C.FG) : F.FG := by
   obtain ⟨s, hs⟩ := hC; rw [hF.eq_hull_inter_of_eq_hull hs.symm]
@@ -793,11 +818,14 @@ section ConcreteWitnesses
 
 /-- The standard nonnegative orthant in `Fin 3 → ℝ` (positive `[Nontrivial]` witness). -/
 def finThreeOrthantCone : PointedCone ℝ (Fin 3 → ℝ) := PointedCone.positive ℝ (Fin 3 → ℝ)
+
 /-- Definitional unfolding of `finThreeOrthantCone`. -/
 theorem finThreeOrthantCone_def : finThreeOrthantCone = PointedCone.positive ℝ (Fin 3 → ℝ) := rfl
+
 /-- Membership characterization of `finThreeOrthantCone`. -/
 @[simp, grind =] theorem mem_finThreeOrthantCone_iff {x : Fin 3 → ℝ} :
     x ∈ finThreeOrthantCone ↔ ∀ i : Fin 3, 0 ≤ x i := Iff.rfl
+
 private lemma finThreeOrthantCone_eq_hull :
     finThreeOrthantCone = hull ℝ (Set.range fun i : Fin 3 ↦ Pi.single i (1 : ℝ)) := by
   refine le_antisymm (fun x hx ↦ ?_) (Submodule.span_le.mpr fun _ ⟨i, hi⟩ j ↦ by
@@ -807,13 +835,16 @@ private lemma finThreeOrthantCone_eq_hull :
     (subset_hull (s := Set.range fun j : Fin 3 ↦ Pi.single j (1 : ℝ)) ⟨i, rfl⟩)
   rwa [show x i • Pi.single i (1 : ℝ) = Pi.single i (x i) by
     ext j; by_cases h : j = i <;> simp [h]] at hsmul
+
 /-- `finThreeOrthantCone` is finitely generated by the three standard basis vectors. -/
 theorem fg_finThreeOrthantCone : finThreeOrthantCone.FG :=
   finThreeOrthantCone_eq_hull ▸ Submodule.fg_span (Set.finite_range _)
+
 /-- `finThreeOrthantCone` is salient. -/
 theorem salient_finThreeOrthantCone :
     (finThreeOrthantCone : ConvexCone ℝ (Fin 3 → ℝ)).Salient := fun x hx hne hnx ↦ hne <| by
   ext i; have h1 : 0 ≤ x i := hx i; have h2 : 0 ≤ -x i := hnx i; change x i = 0; linarith
+
 /-- Each standard basis vector `Pi.single i 1` is an extremal ray generator of the orthant. -/
 theorem isExtremalRayGen_finThreeOrthantCone (i : Fin 3) :
     finThreeOrthantCone.IsExtremalRayGen (Pi.single i (1 : ℝ)) := by
@@ -828,10 +859,12 @@ theorem isExtremalRayGen_finThreeOrthantCone (i : Fin 3) :
   refine ⟨mem_hull_singleton.mpr ⟨x i, hx i, ?_⟩, mem_hull_singleton.mpr ⟨y i, hy i, ?_⟩⟩
   · ext j; by_cases h : j = i <;> simp [h, fun h' ↦ (hcoord j h').1]
   · ext j; by_cases h : j = i <;> simp [h, fun h' ↦ (hcoord j h').2]
+
 private lemma finThreeOrthantCone_ray_ne {i j : Fin 3} (hij : i ≠ j) :
     (ℝ ∙₊ (Pi.single i (1 : ℝ) : Fin 3 → ℝ)) ≠ (ℝ ∙₊ (Pi.single j (1 : ℝ) : Fin 3 → ℝ)) := by
   intro hEq; obtain ⟨r, _, hr⟩ := mem_hull_singleton.mp (hEq ▸ subset_hull (Set.mem_singleton _))
   simpa [hij] using congrFun hr i
+
 private lemma finThreeOrthantCone_sup_01_eq_inf_ker :
     finThreeOrthantCone ⊓ PointedCone.ofSubmodule (LinearMap.ker (LinearMap.proj (2 : Fin 3) :
       (Fin 3 → ℝ) →ₗ[ℝ] ℝ)) =
@@ -847,6 +880,7 @@ private lemma finThreeOrthantCone_sup_01_eq_inf_ker :
     subst hj; match j with
     | 0 => exact Submodule.mem_sup_left (subset_hull rfl)
     | 1 => exact Submodule.mem_sup_right (subset_hull rfl) | 2 => simp at hj2
+
 /-- The first two coordinate rays of `finThreeOrthantCone` are adjacent extremal rays. -/
 theorem areAdjacentExtremalRays_finThreeOrthantCone_01 :
     finThreeOrthantCone.AreAdjacentExtremalRays
@@ -855,6 +889,7 @@ theorem areAdjacentExtremalRays_finThreeOrthantCone_01 :
     (isExtremalRayGen_finThreeOrthantCone 1).isExtremalRay,
     finThreeOrthantCone_ray_ne (by decide),
     finThreeOrthantCone_sup_01_eq_inf_ker ▸ PointedCone.isFaceOf_inf_ker fun x hx ↦ hx 2⟩
+
 /-- The coordinate wall spanned by the first two rays is a facet of `finThreeOrthantCone`. -/
 theorem isFacetOf_finThreeOrthantCone_01 :
     finThreeOrthantCone.IsFacetOf
@@ -872,6 +907,7 @@ theorem isFacetOf_finThreeOrthantCone_01 :
       Submodule.span_le.mpr fun _ ⟨⟨j, hj⟩, hjF⟩ ↦ by subst hj; match j with
         | 0 => exact Submodule.mem_sup_left (subset_hull rfl)
         | 1 => exact Submodule.mem_sup_right (subset_hull rfl) | 2 => exact (hF2 hjF).elim) hle
+
 /-- Positive witness of 3-ray linear independence on `finThreeOrthantCone`. -/
 theorem linearIndependent_finThreeOrthantCone_rays :
     LinearIndependent ℝ
@@ -880,6 +916,7 @@ theorem linearIndependent_finThreeOrthantCone_rays :
     (isExtremalRayGen_finThreeOrthantCone 0) (isExtremalRayGen_finThreeOrthantCone 1)
     (isExtremalRayGen_finThreeOrthantCone 2) (finThreeOrthantCone_ray_ne (by decide))
     (finThreeOrthantCone_ray_ne (by decide)) (finThreeOrthantCone_ray_ne (by decide))
+
 /-- Positive witness of Ewald's lemma at the first coordinate ray of `finThreeOrthantCone`. -/
 theorem ewald_finThreeOrthantCone_0 :
     (ℝ ∙₊ (Pi.single 0 (1 : ℝ) : Fin 3 → ℝ)).linearSpan ⊔
@@ -893,15 +930,19 @@ theorem ewald_finThreeOrthantCone_0 :
 /-- The four extremal ray generators of the square-pyramid cone in `Fin 3 → ℝ`. -/
 def finThreeSquarePyramidGen : Fin 4 → (Fin 3 → ℝ)
   | 0 => ![1, 0, 1] | 1 => ![0, 1, 1] | 2 => ![-1, 0, 1] | 3 => ![0, -1, 1]
+
 /-- The square-pyramid cone in `Fin 3 → ℝ` (4 extremal rays, opposite rays non-adjacent). -/
 def finThreeSquarePyramidCone : PointedCone ℝ (Fin 3 → ℝ) :=
   PointedCone.hull ℝ (Set.range finThreeSquarePyramidGen)
+
 /-- Definitional unfolding of `finThreeSquarePyramidCone`. -/
 theorem finThreeSquarePyramidCone_def :
     finThreeSquarePyramidCone = PointedCone.hull ℝ (Set.range finThreeSquarePyramidGen) := rfl
+
 /-- `finThreeSquarePyramidCone` is finitely generated. -/
 theorem fg_finThreeSquarePyramidCone : finThreeSquarePyramidCone.FG :=
   Submodule.fg_span (Set.finite_range finThreeSquarePyramidGen)
+
 /-- `finThreeSquarePyramidCone` is salient. -/
 theorem salient_finThreeSquarePyramidCone :
     (finThreeSquarePyramidCone : ConvexCone ℝ (Fin 3 → ℝ)).Salient := by
@@ -920,6 +961,7 @@ theorem salient_finThreeSquarePyramidCone :
   have hx0 : x 0 = 0 := abs_eq_zero.mp (le_antisymm (hx2 ▸ h1.1) (abs_nonneg _))
   have hx1 : x 1 = 0 := abs_eq_zero.mp (le_antisymm (hx2 ▸ h1.2) (abs_nonneg _))
   apply hne; ext j; fin_cases j <;> simp [hx0, hx1, hx2]
+
 /-- All four generators of `finThreeSquarePyramidCone` are extremal ray generators. -/
 theorem isExtremalRayGen_finThreeSquarePyramidCone (i : Fin 4) :
     finThreeSquarePyramidCone.IsExtremalRayGen (finThreeSquarePyramidGen i) := by
@@ -946,12 +988,14 @@ theorem isExtremalRayGen_finThreeSquarePyramidCone (i : Fin 4) :
     (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr
       ⟨subset_hull ⟨i, rfl⟩, (hl_zero i).mpr rfl⟩))
   exact ⟨hne, hEq ▸ hface_ker⟩
+
 /-- The four extremal rays of `finThreeSquarePyramidCone` are pairwise distinct. -/
 theorem finThreeSquarePyramid_rays_pairwise_ne {i j : Fin 4} (hij : i ≠ j) :
     (ℝ ∙₊ finThreeSquarePyramidGen i) ≠ (ℝ ∙₊ finThreeSquarePyramidGen j) := fun hEq ↦ by
   obtain ⟨r, _, hr⟩ := mem_hull_singleton.mp (hEq ▸ subset_hull (Set.mem_singleton _))
   have h0 := congrFun hr 0; have h1 := congrFun hr 1; have h2 := congrFun hr 2
   fin_cases i <;> fin_cases j <;> simp_all [finThreeSquarePyramidGen] <;> linarith
+
 /-- The opposite extremal rays `![1, 0, 1]` and `![-1, 0, 1]` are not adjacent. -/
 theorem not_areAdjacentExtremalRays_finThreeSquarePyramid_02 :
     ¬ finThreeSquarePyramidCone.AreAdjacentExtremalRays
@@ -965,6 +1009,7 @@ theorem not_areAdjacentExtremalRays_finThreeSquarePyramid_02 :
         (Submodule.mem_sup_left (subset_hull rfl)) (Submodule.mem_sup_right (subset_hull rfl)))
   obtain ⟨a, _, rfl⟩ := mem_hull_singleton.mp hu; obtain ⟨b, _, rfl⟩ := mem_hull_singleton.mp hv
   have h1 := congrFun huv 1; norm_num [finThreeSquarePyramidGen] at h1
+
 /-- **Sharpness counterexample to 3-ray linear independence.** The four extremal ray generators
 of `finThreeSquarePyramidCone` are linearly dependent. -/
 theorem not_linearIndependent_finThreeSquarePyramidGen :

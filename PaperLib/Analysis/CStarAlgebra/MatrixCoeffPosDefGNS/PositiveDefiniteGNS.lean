@@ -54,11 +54,14 @@ variable {G H H₁ H₂ H₃ : Type*} [Group G]
 continuous. -/
 def IsStronglyContinuousRep [TopologicalSpace G] (π : ContRepresentation ℂ G H) : Prop :=
   ∀ v : H, Continuous fun g : G ↦ π g v
+
 lemma isStronglyContinuousRep_def [TopologicalSpace G] (π : ContRepresentation ℂ G H) :
     IsStronglyContinuousRep π = ∀ v : H, Continuous fun g : G ↦ π g v := by rfl
+
 @[simp, grind =]
 theorem isStronglyContinuousRep_iff [TopologicalSpace G] (π : ContRepresentation ℂ G H) :
     IsStronglyContinuousRep π ↔ ∀ v : H, Continuous fun g : G ↦ π g v := by rfl
+
 theorem isStronglyContinuousRep_trivial [TopologicalSpace G] :
     IsStronglyContinuousRep (ContRepresentation.trivial ℂ G H) := fun _ ↦ continuous_const
 
@@ -85,20 +88,24 @@ and every bounded intertwining endomorphism is a scalar multiple of the identity
 def IsIrreducibleUnitaryRep (π : ContRepresentation ℂ G H) : Prop :=
   Nontrivial H ∧ π.IsUnitary ∧
     ∀ T : H →L[ℂ] H, (∀ g : G, T ∘L π g = π g ∘L T) → ∃ c : ℂ, T = c • ContinuousLinearMap.id ℂ H
+
 lemma isIrreducibleUnitaryRep_def (π : ContRepresentation ℂ G H) :
     IsIrreducibleUnitaryRep π =
       (Nontrivial H ∧ π.IsUnitary ∧
         ∀ T : H →L[ℂ] H, (∀ g : G, T ∘L π g = π g ∘L T) →
           ∃ c : ℂ, T = c • ContinuousLinearMap.id ℂ H) := by rfl
+
 @[simp, grind =]
 theorem isIrreducibleUnitaryRep_iff (π : ContRepresentation ℂ G H) :
     IsIrreducibleUnitaryRep π ↔
       Nontrivial H ∧ π.IsUnitary ∧
         ∀ T : H →L[ℂ] H, (∀ g : G, T ∘L π g = π g ∘L T) →
           ∃ c : ℂ, T = c • ContinuousLinearMap.id ℂ H := by rfl
+
 theorem isIrreducibleUnitaryRep_complex {π : ContRepresentation ℂ G ℂ} (hπ : π.IsUnitary) :
     IsIrreducibleUnitaryRep π :=
   ⟨inferInstance, hπ, fun T _ ↦ ⟨T 1, by ext; simp⟩⟩
+
 theorem isIrreducibleUnitaryRep_trivial_complex :
     IsIrreducibleUnitaryRep (ContRepresentation.trivial ℂ G ℂ) :=
   isIrreducibleUnitaryRep_complex ContRepresentation.isUnitary_trivial
@@ -153,24 +160,30 @@ theorem IsIrreducibleUnitaryRep.cyclic_of_ne_zero [CompleteSpace H]
 /-- Unitary equivalence between two continuous representations of $G$. -/
 def IsUnitarilyEquivRep (π₁ : ContRepresentation ℂ G H₁) (π₂ : ContRepresentation ℂ G H₂) : Prop :=
   ∃ U : H₁ ≃ₗᵢ[ℂ] H₂, ∀ (g : G) (v : H₁), U (π₁ g v) = π₂ g (U v)
+
 lemma isUnitarilyEquivRep_def (π₁ : ContRepresentation ℂ G H₁) (π₂ : ContRepresentation ℂ G H₂) :
     IsUnitarilyEquivRep π₁ π₂ =
       ∃ U : H₁ ≃ₗᵢ[ℂ] H₂, ∀ (g : G) (v : H₁), U (π₁ g v) = π₂ g (U v) := by rfl
+
 @[simp, grind =]
 theorem isUnitarilyEquivRep_iff (π₁ : ContRepresentation ℂ G H₁) (π₂ : ContRepresentation ℂ G H₂) :
     IsUnitarilyEquivRep π₁ π₂ ↔
       ∃ U : H₁ ≃ₗᵢ[ℂ] H₂, ∀ (g : G) (v : H₁), U (π₁ g v) = π₂ g (U v) := by rfl
+
 theorem IsUnitarilyEquivRep.refl (π : ContRepresentation ℂ G H₁) : IsUnitarilyEquivRep π π :=
   ⟨LinearIsometryEquiv.refl ℂ H₁, fun _ _ ↦ rfl⟩
+
 theorem IsUnitarilyEquivRep.symm {π₁ : ContRepresentation ℂ G H₁} {π₂ : ContRepresentation ℂ G H₂}
     (h : IsUnitarilyEquivRep π₁ π₂) : IsUnitarilyEquivRep π₂ π₁ := by
   rcases h with ⟨U, hU⟩
   exact ⟨U.symm, fun g w ↦ U.injective (by rw [U.apply_symm_apply, hU, U.apply_symm_apply])⟩
+
 theorem IsUnitarilyEquivRep.trans {π₁ : ContRepresentation ℂ G H₁} {π₂ : ContRepresentation ℂ G H₂}
     {π₃ : ContRepresentation ℂ G H₃} (h₁₂ : IsUnitarilyEquivRep π₁ π₂)
     (h₂₃ : IsUnitarilyEquivRep π₂ π₃) : IsUnitarilyEquivRep π₁ π₃ := by
   rcases h₁₂ with ⟨U, hU⟩; rcases h₂₃ with ⟨V, hV⟩
   exact ⟨U.trans V, fun g v ↦ by simp [hU, hV]⟩
+
 theorem IsUnitarilyEquivRep.isUnitary_iff {π₁ : ContRepresentation ℂ G H₁}
     {π₂ : ContRepresentation ℂ G H₂} (h : IsUnitarilyEquivRep π₁ π₂) :
     π₁.IsUnitary ↔ π₂.IsUnitary := by
@@ -179,6 +192,7 @@ theorem IsUnitarilyEquivRep.isUnitary_iff {π₁ : ContRepresentation ℂ G H₁
   refine ⟨fun h1 g w ↦ ?_, fun h2 g v ↦ by rw [← U.norm_map (π₁ g v), hU, h2, U.norm_map]⟩
   have hEq := hU g (U.symm w); rw [U.apply_symm_apply] at hEq
   rw [← hEq, U.norm_map, h1, U.symm.norm_map]
+
 theorem IsUnitarilyEquivRep.isStronglyContinuousRep_iff [TopologicalSpace G]
     {π₁ : ContRepresentation ℂ G H₁} {π₂ : ContRepresentation ℂ G H₂}
     (h : IsUnitarilyEquivRep π₁ π₂) : IsStronglyContinuousRep π₁ ↔ IsStronglyContinuousRep π₂ := by
@@ -190,6 +204,7 @@ theorem IsUnitarilyEquivRep.isStronglyContinuousRep_iff [TopologicalSpace G]
   · rw [show (fun g : G ↦ π₁ g v) =
     fun g ↦ U.symm (π₂ g (U v)) by ext g; rw [← hU, U.symm_apply_apply]]
     exact U.symm.continuous.comp (h2 (U v))
+
 private lemma isIrreducibleUnitaryRep_of_equiv {π₁ : ContRepresentation ℂ G H₁}
     {π₂ : ContRepresentation ℂ G H₂} (heq : IsUnitarilyEquivRep π₁ π₂)
     (h1 : IsIrreducibleUnitaryRep π₁) : IsIrreducibleUnitaryRep π₂ := by
@@ -213,6 +228,7 @@ private lemma isIrreducibleUnitaryRep_of_equiv {π₁ : ContRepresentation ℂ G
     simpa [S, ContinuousLinearMap.comp_apply, U.apply_symm_apply] using h
   have hy' := congrArg U hy
   simpa [map_smul, U.apply_symm_apply] using hy'
+
 theorem IsUnitarilyEquivRep.isIrreducibleUnitaryRep_iff {π₁ : ContRepresentation ℂ G H₁}
     {π₂ : ContRepresentation ℂ G H₂} (h : IsUnitarilyEquivRep π₁ π₂) :
     IsIrreducibleUnitaryRep π₁ ↔ IsIrreducibleUnitaryRep π₂ :=
@@ -230,8 +246,10 @@ variable {G H : Type*} [Group G] [NormedAddCommGroup H] [InnerProductSpace ℂ H
 $\varphi_{\pi, \xi}(g) = \langle \pi(g)\xi, \xi \rangle_{\mathbb{C}}$
 associated to a representation $\pi$ and vector $\xi$. -/
 def diagMatrixCoeff (π : ContRepresentation ℂ G H) (ξ : H) (g : G) : ℂ := ⟪π g ξ, ξ⟫_ℂ
+
 lemma diagMatrixCoeff_def (π : ContRepresentation ℂ G H) (ξ : H) :
     diagMatrixCoeff π ξ = fun g ↦ ⟪π g ξ, ξ⟫_ℂ := by rfl
+
 @[grind =]
 theorem diagMatrixCoeff_apply (π : ContRepresentation ℂ G H) (ξ : H) (g : G) :
     diagMatrixCoeff π ξ g = ⟪π g ξ, ξ⟫_ℂ := by rfl
@@ -239,23 +257,30 @@ theorem diagMatrixCoeff_apply (π : ContRepresentation ℂ G H) (ξ : H) (g : G)
 /-- Polarized matrix coefficient
 $\varphi_{\pi, \xi, \eta}(g) = \langle \pi(g)\xi, \eta \rangle_{\mathbb{C}}$. -/
 def polarizedMatrixCoeff (π : ContRepresentation ℂ G H) (ξ η : H) (g : G) : ℂ := ⟪π g ξ, η⟫_ℂ
+
 lemma polarizedMatrixCoeff_def (π : ContRepresentation ℂ G H) (ξ η : H) :
     polarizedMatrixCoeff π ξ η = fun g ↦ ⟪π g ξ, η⟫_ℂ := by rfl
+
 @[grind =]
 theorem polarizedMatrixCoeff_apply (π : ContRepresentation ℂ G H) (ξ η : H) (g : G) :
     polarizedMatrixCoeff π ξ η g = ⟪π g ξ, η⟫_ℂ := by rfl
+
 @[simp, grind =]
 theorem polarizedMatrixCoeff_self (π : ContRepresentation ℂ G H) (ξ : H) :
     polarizedMatrixCoeff π ξ ξ = diagMatrixCoeff π ξ := by rfl
+
 @[simp, grind =]
 theorem diagMatrixCoeff_one (π : ContRepresentation ℂ G H) (ξ : H) :
     diagMatrixCoeff π ξ 1 = ((‖ξ‖ ^ 2 : ℝ) : ℂ) := by
   simp [diagMatrixCoeff, inner_self_eq_norm_sq_to_K]
+
 @[simp, grind =]
 theorem polarizedMatrixCoeff_one (π : ContRepresentation ℂ G H) (ξ η : H) :
     polarizedMatrixCoeff π ξ η 1 = ⟪ξ, η⟫_ℂ := by simp [polarizedMatrixCoeff]
+
 theorem diagMatrixCoeff_zero (π : ContRepresentation ℂ G H) : diagMatrixCoeff π 0 = 0 := by
   ext g; simp [diagMatrixCoeff]
+
 theorem diagMatrixCoeff_smul (π : ContRepresentation ℂ G H) (c : ℂ) (ξ : H) (g : G) :
     diagMatrixCoeff π (c • ξ) g = ((‖c‖ ^ 2 : ℝ) : ℂ) * diagMatrixCoeff π ξ g := by
   simp only [diagMatrixCoeff, map_smul, inner_smul_left, inner_smul_right]
@@ -295,9 +320,11 @@ theorem four_mul_polarizedMatrixCoeff (π : ContRepresentation ℂ G H) (ξ η :
     inner_add_left, inner_add_right, inner_sub_left, inner_sub_right,
     inner_smul_left, inner_smul_right, Complex.conj_I]
   ring_nf; simp only [Complex.I_sq]; ring
+
 theorem continuous_polarizedMatrixCoeff [TopologicalSpace G] {π : ContRepresentation ℂ G H}
     (hcont : IsStronglyContinuousRep π) (ξ η : H) : Continuous (polarizedMatrixCoeff π ξ η) :=
   (hcont ξ).inner continuous_const
+
 theorem continuous_diagMatrixCoeff [TopologicalSpace G] {π : ContRepresentation ℂ G H}
     (hcont : IsStronglyContinuousRep π) (ξ : H) : Continuous (diagMatrixCoeff π ξ) :=
   continuous_polarizedMatrixCoeff hcont ξ ξ
@@ -316,14 +343,17 @@ $\sum_{i, j} \overline{c_i}\,c_j\,\varphi(g_i^{-1} g_j)$ is a nonnegative real c
 def IsGroupPosDef (φ : G → ℂ) : Prop :=
   ∀ (n : ℕ) (g : Fin n → G) (c : Fin n → ℂ),
     0 ≤ ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i) * c j * φ ((g i)⁻¹ * g j)
+
 lemma isGroupPosDef_def (φ : G → ℂ) :
     IsGroupPosDef φ =
       ∀ (n : ℕ) (g : Fin n → G) (c : Fin n → ℂ),
         0 ≤ ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i) * c j * φ ((g i)⁻¹ * g j) := by rfl
+
 theorem isGroupPosDef_iff (φ : G → ℂ) :
     IsGroupPosDef φ ↔
       ∀ (n : ℕ) (g : Fin n → G) (c : Fin n → ℂ),
         0 ≤ ∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i) * c j * φ ((g i)⁻¹ * g j) := by rfl
+
 private lemma isGroupPosDef_sum_fintype {φ : G → ℂ} (hφ : IsGroupPosDef φ)
     {ι : Type*} [Fintype ι] (g : ι → G) (c : ι → ℂ) :
     0 ≤ ∑ i : ι, ∑ j : ι, starRingEnd ℂ (c i) * c j * φ ((g i)⁻¹ * g j) := by
@@ -333,14 +363,19 @@ private lemma isGroupPosDef_sum_fintype {φ : G → ℂ} (hφ : IsGroupPosDef φ
       ∑ k : Fin (Fintype.card ι), ∑ l : Fin (Fintype.card ι),
         starRingEnd ℂ (c (e.symm k)) * c (e.symm l) * φ ((g (e.symm k))⁻¹ * g (e.symm l)) from
     Fintype.sum_equiv e _ _ fun i ↦ Fintype.sum_equiv e _ _ fun j ↦ by simp]
+
 theorem IsGroupPosDef.one_nonneg {φ : G → ℂ} (hφ : IsGroupPosDef φ) : 0 ≤ φ 1 := by
   simpa using hφ 1 (fun _ ↦ (1 : G)) (fun _ ↦ (1 : ℂ))
+
 theorem IsGroupPosDef.one_im {φ : G → ℂ} (hφ : IsGroupPosDef φ) : (φ 1).im = 0 :=
   ((Complex.le_def.mp hφ.one_nonneg).2).symm
+
 theorem IsGroupPosDef.one_re_nonneg {φ : G → ℂ} (hφ : IsGroupPosDef φ) : 0 ≤ (φ 1).re :=
   (Complex.le_def.mp hφ.one_nonneg).1
+
 theorem IsGroupPosDef.one_eq_ofReal_re {φ : G → ℂ} (hφ : IsGroupPosDef φ) :
     φ 1 = ((φ 1).re : ℂ) := Complex.ext rfl (by simp [hφ.one_im])
+
 private lemma isGroupPosDef_two_nonneg {φ : G → ℂ} (hφ : IsGroupPosDef φ)
     (a b : G) (c₀ c₁ : ℂ) :
     0 ≤ starRingEnd ℂ c₀ * c₀ * φ (a⁻¹ * a) + starRingEnd ℂ c₀ * c₁ * φ (a⁻¹ * b) +
@@ -362,6 +397,7 @@ theorem IsGroupPosDef.inv_eq_conj {φ : G → ℂ} (hφ : IsGroupPosDef φ) (g :
   simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.neg_im,
     Complex.neg_re, hφ.one_im, zero_mul, one_mul, neg_zero, add_zero, zero_add] at him1 himI
   exact Complex.ext (by simp; linarith) (by simp; linarith)
+
 private lemma posSemidef_of_isGroupPosDef {φ : G → ℂ} (hφ : IsGroupPosDef φ) :
     (Matrix.of fun g h : G ↦ φ (g⁻¹ * h)).PosSemidef := by
   change Matrix.PosSemidef fun g h : G ↦ φ (g⁻¹ * h)
@@ -371,6 +407,7 @@ private lemma posSemidef_of_isGroupPosDef {φ : G → ℂ} (hφ : IsGroupPosDef 
     rw [← hφ.inv_eq_conj (a⁻¹ * b)]; congr 1; group
   · convert isGroupPosDef_sum_fintype hφ v x using 2 with i _
     exact Finset.sum_congr rfl fun j _ ↦ by simp only [RCLike.star_def]; ring
+
 private lemma isGroupPosDef_of_posSemidef {φ : G → ℂ}
     (hφ : (Matrix.of fun g h : G ↦ φ (g⁻¹ * h)).PosSemidef) : IsGroupPosDef φ := by
   change Matrix.PosSemidef fun g h : G ↦ φ (g⁻¹ * h) at hφ
@@ -378,6 +415,7 @@ private lemma isGroupPosDef_of_posSemidef {φ : G → ℂ}
   intro n g c
   convert hφ.2 g c using 2 with i _
   exact Finset.sum_congr rfl fun j _ ↦ by simp only [RCLike.star_def]; ring
+
 theorem IsGroupPosDef.conj {φ : G → ℂ} (hφ : IsGroupPosDef φ) :
     IsGroupPosDef (fun g ↦ starRingEnd ℂ (φ g)) := by
   intro n g c
@@ -392,8 +430,10 @@ theorem IsGroupPosDef.conj {φ : G → ℂ} (hφ : IsGroupPosDef φ) :
   rw [Complex.le_def] at h
   exact ⟨by rw [Complex.conj_re]; exact h.1,
     by rw [Complex.conj_im, ← h.2, Complex.zero_im, neg_zero]⟩
+
 theorem IsGroupPosDef.inv {φ : G → ℂ} (hφ : IsGroupPosDef φ) : IsGroupPosDef (fun g ↦ φ g⁻¹) := by
   simpa [funext hφ.inv_eq_conj] using hφ.conj
+
 theorem IsGroupPosDef.posSemidef_conj_kernel {φ : G → ℂ} (hφ : IsGroupPosDef φ) :
     (Matrix.of fun g h : G ↦ (fun x ↦ starRingEnd ℂ (φ x)) (g⁻¹ * h)).PosSemidef :=
   posSemidef_of_isGroupPosDef hφ.conj
@@ -408,12 +448,16 @@ theorem IsGroupPosDef.norm_le {φ : G → ℂ} (hφ : IsGroupPosDef φ) (g : G) 
     simpa [Complex.normSq_apply] using h
   simp only [inv_one, one_mul, inv_mul_cancel, Complex.normSq_eq_norm_sq] at hsq
   nlinarith [hφ.one_re_nonneg, norm_nonneg (φ g)]
+
 theorem IsGroupPosDef.re_le_one_re {φ : G → ℂ} (hφ : IsGroupPosDef φ) (g : G) :
     (φ g).re ≤ (φ 1).re := (Complex.re_le_norm (φ g)).trans (hφ.norm_le g)
+
 theorem IsGroupPosDef.eq_zero_of_one_eq_zero {φ : G → ℂ} (hφ : IsGroupPosDef φ)
     (h1 : φ 1 = 0) (g : G) : φ g = 0 :=
   norm_le_zero_iff.mp (by have := hφ.norm_le g; rwa [h1, Complex.zero_re] at this)
+
 theorem isGroupPosDef_zero : IsGroupPosDef (fun _ : G ↦ (0 : ℂ)) := fun _ _ _ ↦ by simp
+
 theorem isGroupPosDef_const {c : ℝ} (hc : 0 ≤ c) : IsGroupPosDef (fun _ : G ↦ (c : ℂ)) := by
   intro n _ d
   rw [show (∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (d i) * d j * (c : ℂ)) =
@@ -424,9 +468,11 @@ theorem isGroupPosDef_const {c : ℝ} (hc : 0 ≤ c) : IsGroupPosDef (fun _ : G 
     exact Finset.sum_congr rfl fun j _ ↦ by ring]
   exact mul_nonneg (by rw [Complex.le_def]; simp [hc])
     (by rw [mul_comm, Complex.mul_conj, Complex.le_def]; simp [Complex.normSq_nonneg])
+
 theorem IsGroupPosDef.add {φ ψ : G → ℂ} (hφ : IsGroupPosDef φ) (hψ : IsGroupPosDef ψ) :
     IsGroupPosDef (fun g ↦ φ g + ψ g) := fun n g c ↦ by
   simp only [mul_add, Finset.sum_add_distrib]; exact add_nonneg (hφ n g c) (hψ n g c)
+
 theorem IsGroupPosDef.real_smul {r : ℝ} (hr : 0 ≤ r) {φ : G → ℂ} (hφ : IsGroupPosDef φ) :
     IsGroupPosDef (fun g ↦ (r : ℂ) * φ g) := fun n g c ↦ by
   rw [show (∑ i : Fin n, ∑ j : Fin n, starRingEnd ℂ (c i) * c j * ((r : ℂ) * φ ((g i)⁻¹ * g j))) =
@@ -434,6 +480,7 @@ theorem IsGroupPosDef.real_smul {r : ℝ} (hr : 0 ≤ r) {φ : G → ℂ} (hφ :
     simp_rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring]
   exact mul_nonneg (by rw [Complex.le_def]; simp [hr]) (hφ n g c)
+
 theorem IsGroupPosDef.sum {ι : Type*} (s : Finset ι) {φ : ι → G → ℂ}
     (hφ : ∀ i ∈ s, IsGroupPosDef (φ i)) : IsGroupPosDef (fun g ↦ ∑ i ∈ s, φ i g) := by
   classical
@@ -459,6 +506,7 @@ theorem IsGroupPosDef.mul {φ ψ : G → ℂ} (hφ : IsGroupPosDef φ) (hψ : Is
         if b then ψ (g⁻¹ * h) else φ (g⁻¹ * h) := by
     ext g h; simp
   rwa [heq]
+
 theorem IsGroupPosDef.comp_monoidHom {G' : Type*} [Group G'] (f : G' →* G)
     {φ : G → ℂ} (hφ : IsGroupPosDef φ) : IsGroupPosDef (fun x ↦ φ (f x)) := fun n g c ↦ by
   simpa [map_mul, map_inv] using hφ n (fun i ↦ f (g i)) c
@@ -507,6 +555,7 @@ noncomputable def gnsRep {φ : G → ℂ} (hφ : IsGroupPosDef φ) :
 /-- The canonical cyclic vector $\xi_\varphi \in \mathcal{H}_\varphi$ realizing $\varphi$. -/
 noncomputable def gnsCyclicVec {φ : G → ℂ} (hφ : IsGroupPosDef φ) : gnsHilbertSpace hφ :=
   Matrix.PosSemidef.gnsVector (φ := fun x ↦ starRingEnd ℂ (φ x)) hφ.posSemidef_conj_kernel 1
+
 theorem isUnitary_gnsRep {φ : G → ℂ} (hφ : IsGroupPosDef φ) : (gnsRep hφ).IsUnitary :=
   Matrix.PosSemidef.isUnitary_gnsRepresentation (φ := fun x ↦ starRingEnd ℂ (φ x))
     hφ.posSemidef_conj_kernel
@@ -526,16 +575,19 @@ theorem diagMatrixCoeff_gnsRep_gnsCyclicVec {φ : G → ℂ} (hφ : IsGroupPosDe
     Matrix.PosSemidef.inner_gnsVector_one_gnsRepresentation (φ := fun x ↦ starRingEnd ℂ (φ x))
       hφ.posSemidef_conj_kernel]
   simp
+
 theorem norm_gnsCyclicVec_sq {φ : G → ℂ} (hφ : IsGroupPosDef φ) :
     ‖gnsCyclicVec hφ‖ ^ 2 = (φ 1).re := by
   have h1 := diagMatrixCoeff_gnsRep_gnsCyclicVec hφ 1
   rw [diagMatrixCoeff_one] at h1; exact_mod_cast congrArg Complex.re h1
+
 theorem inner_gnsRep_gnsCyclicVec {φ : G → ℂ} (hφ : IsGroupPosDef φ) (g h : G) :
     ⟪gnsRep hφ g (gnsCyclicVec hφ), gnsRep hφ h (gnsCyclicVec hφ)⟫_ℂ = φ (h⁻¹ * g) := by
   rw [(isUnitary_gnsRep hφ).inner_map_right]
   have hmul : gnsRep hφ h⁻¹ (gnsRep hφ g (gnsCyclicVec hφ)) =
       gnsRep hφ (h⁻¹ * g) (gnsCyclicVec hφ) := by rw [map_mul]; rfl
   rw [hmul]; exact diagMatrixCoeff_gnsRep_gnsCyclicVec hφ (h⁻¹ * g)
+
 theorem gnsCyclicVec_dense {φ : G → ℂ} (hφ : IsGroupPosDef φ) :
     (Submodule.span ℂ (Set.range fun g : G ↦ gnsRep hφ g (gnsCyclicVec hφ))).topologicalClosure =
       ⊤ :=
@@ -671,6 +723,7 @@ theorem isStronglyContinuousRep_gnsRep [TopologicalSpace G] [IsTopologicalGroup 
     exact (neg_le_abs _).trans (Complex.abs_re_le_norm _)
   nlinarith [norm_nonneg (gnsRep hφ g (gnsRep hφ h (gnsCyclicVec hφ)) -
     gnsRep hφ 1 (gnsRep hφ h (gnsCyclicVec hφ)))]
+
 private lemma conj_inner_of_diag {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     {π : ContRepresentation ℂ G V} {η : V} {φ : G → ℂ} (hreal : ∀ g, diagMatrixCoeff π η g = φ g)
     (g : G) : ⟪η, π g η⟫_ℂ = starRingEnd ℂ (φ g) := by
@@ -687,13 +740,16 @@ realizing the same positive-definite function $\varphi$. -/
 noncomputable def gnsUnitaryEquiv : gnsHilbertSpace hφ ≃ₗᵢ[ℂ] V :=
   Matrix.PosSemidef.gnsEquiv (φ := fun x ↦ starRingEnd ℂ (φ x))
     hφ.posSemidef_conj_kernel hπ (conj_inner_of_diag hreal) hcyc
+
 theorem gnsUnitaryEquiv_cyclicVec : gnsUnitaryEquiv hφ hπ η hreal hcyc (gnsCyclicVec hφ) = η := by
   simp [gnsUnitaryEquiv, gnsCyclicVec]
+
 theorem gnsUnitaryEquiv_intertwines (g : G) (x : gnsHilbertSpace hφ) :
     gnsUnitaryEquiv hφ hπ η hreal hcyc (gnsRep hφ g x) =
       π g (gnsUnitaryEquiv hφ hπ η hreal hcyc x) :=
   Matrix.PosSemidef.gnsEquiv_gnsRepresentation (φ := fun x ↦ starRingEnd ℂ (φ x))
     hφ.posSemidef_conj_kernel hπ (conj_inner_of_diag hreal) hcyc g x
+
 theorem gnsUnitaryEquiv_unique (U : gnsHilbertSpace hφ ≃ₗᵢ[ℂ] V)
     (hU_vec : U (gnsCyclicVec hφ) = η) (hU_int : ∀ g x, U (gnsRep hφ g x) = π g (U x)) :
     U = gnsUnitaryEquiv hφ hπ η hreal hcyc := by
@@ -710,6 +766,7 @@ theorem gnsUnitaryEquiv_unique (U : gnsHilbertSpace hφ ≃ₗᵢ[ℂ] V)
   change U.toLinearIsometry x = _; rw [hT]
   exact (congrFun (Matrix.PosSemidef.coe_gnsEquiv (φ := fun x ↦ starRingEnd ℂ (φ x))
     hφ.posSemidef_conj_kernel hπ (conj_inner_of_diag hreal) hcyc) x).symm
+
 include hπ η hreal hcyc in
 theorem isUnitarilyEquivRep_gnsRep_of_cyclic : IsUnitarilyEquivRep (gnsRep hφ) π :=
   ⟨gnsUnitaryEquiv hφ hπ η hreal hcyc, gnsUnitaryEquiv_intertwines hφ hπ η hreal hcyc⟩
@@ -723,6 +780,7 @@ section ContinuousPosDefCone
 /-- The convex cone $\mathcal{P}(G)$ of continuous positive-definite functions on $G$. -/
 def ContinuousPosDef (G : Type*) [Group G] [TopologicalSpace G] : Set (G → ℂ) :=
   {φ | Continuous φ ∧ IsGroupPosDef φ}
+
 lemma continuousPosDef_def (G : Type*) [Group G] [TopologicalSpace G] :
     ContinuousPosDef G = {φ | Continuous φ ∧ IsGroupPosDef φ} := by rfl
 
@@ -730,6 +788,7 @@ lemma continuousPosDef_def (G : Type*) [Group G] [TopologicalSpace G] :
 ($\varphi(1) = 1$). -/
 def NormalizedContinuousPosDef (G : Type*) [Group G] [TopologicalSpace G] : Set (G → ℂ) :=
   {φ ∈ ContinuousPosDef G | φ 1 = 1}
+
 lemma normalizedContinuousPosDef_def (G : Type*) [Group G] [TopologicalSpace G] :
     NormalizedContinuousPosDef G = {φ ∈ ContinuousPosDef G | φ 1 = 1} := by rfl
 
@@ -737,6 +796,7 @@ lemma normalizedContinuousPosDef_def (G : Type*) [Group G] [TopologicalSpace G] 
 functions ($\mathrm{Re}\varphi(1) \le 1$). -/
 def ContinuousPosDefLeOne (G : Type*) [Group G] [TopologicalSpace G] : Set (G → ℂ) :=
   {φ ∈ ContinuousPosDef G | (φ 1).re ≤ 1}
+
 lemma continuousPosDefLeOne_def (G : Type*) [Group G] [TopologicalSpace G] :
     ContinuousPosDefLeOne G = {φ ∈ ContinuousPosDef G | (φ 1).re ≤ 1} := by rfl
 
@@ -744,48 +804,61 @@ variable {G : Type u} [Group G] [TopologicalSpace G]
 @[simp, grind =]
 theorem mem_continuousPosDef_iff {φ : G → ℂ} :
     φ ∈ ContinuousPosDef G ↔ Continuous φ ∧ IsGroupPosDef φ := by rfl
+
 @[simp, grind =]
 theorem mem_normalizedContinuousPosDef_iff {φ : G → ℂ} :
     φ ∈ NormalizedContinuousPosDef G ↔ Continuous φ ∧ IsGroupPosDef φ ∧ φ 1 = 1 := by
   simp [NormalizedContinuousPosDef, ContinuousPosDef, and_assoc]
+
 @[simp, grind =]
 theorem mem_continuousPosDefLeOne_iff {φ : G → ℂ} :
     φ ∈ ContinuousPosDefLeOne G ↔ Continuous φ ∧ IsGroupPosDef φ ∧ (φ 1).re ≤ 1 := by
   simp [ContinuousPosDefLeOne, ContinuousPosDef, and_assoc]
+
 theorem zero_mem_continuousPosDef : (0 : G → ℂ) ∈ ContinuousPosDef G :=
   ⟨continuous_const, isGroupPosDef_zero⟩
+
 theorem const_one_mem_normalizedContinuousPosDef :
     (fun _ : G ↦ (1 : ℂ)) ∈ NormalizedContinuousPosDef G :=
   ⟨⟨continuous_const, isGroupPosDef_const zero_le_one⟩, rfl⟩
+
 theorem ContinuousPosDef.add {φ ψ : G → ℂ} (hφ : φ ∈ ContinuousPosDef G)
     (hψ : ψ ∈ ContinuousPosDef G) : (φ + ψ) ∈ ContinuousPosDef G := ⟨hφ.1.add hψ.1, hφ.2.add hψ.2⟩
+
 theorem ContinuousPosDef.real_smul {r : ℝ} (hr : 0 ≤ r) {φ : G → ℂ}
     (hφ : φ ∈ ContinuousPosDef G) : (r • φ) ∈ ContinuousPosDef G :=
   ⟨continuous_const.smul hφ.1, by
     simpa [show (r • φ) = fun g ↦ (r : ℂ) * φ g by ext g; simp [Complex.real_smul]] using
       hφ.2.real_smul hr⟩
+
 theorem ContinuousPosDef.mul {φ ψ : G → ℂ} (hφ : φ ∈ ContinuousPosDef G)
     (hψ : ψ ∈ ContinuousPosDef G) : (fun g ↦ φ g * ψ g) ∈ ContinuousPosDef G :=
   ⟨hφ.1.mul hψ.1, hφ.2.mul hψ.2⟩
+
 theorem ContinuousPosDef.conj {φ : G → ℂ} (hφ : φ ∈ ContinuousPosDef G) :
     (fun g ↦ starRingEnd ℂ (φ g)) ∈ ContinuousPosDef G :=
   ⟨Complex.continuous_conj.comp hφ.1, hφ.2.conj⟩
+
 theorem ContinuousPosDef.inv [ContinuousInv G] {φ : G → ℂ} (hφ : φ ∈ ContinuousPosDef G) :
     (fun g ↦ φ g⁻¹) ∈ ContinuousPosDef G := ⟨hφ.1.comp continuous_inv, hφ.2.inv⟩
+
 theorem convex_continuousPosDef : Convex ℝ (ContinuousPosDef G) :=
   fun _ hφ _ hψ _ _ ha hb _ ↦ ContinuousPosDef.add (ContinuousPosDef.real_smul ha hφ)
     (ContinuousPosDef.real_smul hb hψ)
+
 theorem convex_normalizedContinuousPosDef : Convex ℝ (NormalizedContinuousPosDef G) := by
   intro φ hφ ψ hψ a b ha hb hab
   refine ⟨convex_continuousPosDef hφ.1 hψ.1 ha hb hab, ?_⟩
   simp only [Pi.add_apply, Pi.smul_apply, Complex.real_smul, hφ.2, hψ.2, mul_one]
   exact_mod_cast hab
+
 theorem convex_continuousPosDefLeOne : Convex ℝ (ContinuousPosDefLeOne G) := by
   intro φ hφ ψ hψ a b ha hb hab
   refine ⟨convex_continuousPosDef hφ.1 hψ.1 ha hb hab, ?_⟩
   simp only [Pi.add_apply, Pi.smul_apply, Complex.add_re, Complex.real_smul,
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
   nlinarith [hφ.2, hψ.2]
+
 theorem zero_mem_extremePoints_continuousPosDefLeOne :
     (0 : G → ℂ) ∈ (ContinuousPosDefLeOne G).extremePoints ℝ := by
   refine ⟨⟨zero_mem_continuousPosDef, by simp⟩, fun φ hφ ψ hψ ⟨a, b, ha, hb, _, hab⟩ ↦ ?_⟩
@@ -906,6 +979,7 @@ private lemma isGroupPosDef_re_sum_swap {ψ : G → ℂ} (hψ : IsGroupPosDef ψ
               starRingEnd ℂ (f g) * f h * starRingEnd ℂ (ψ (g⁻¹ * h)))
       _ = _ := Finset.sum_congr rfl fun g _ ↦ Finset.sum_congr rfl fun h _ ↦ by
           rw [← hψ.inv_eq_conj]; congr 2; group] at hre
+
 private lemma norm_linearCombination_sq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {π : ContRepresentation ℂ G H} (hπ : π.IsUnitary) (ξ : H) (f : G →₀ ℂ) :
     ‖Finsupp.linearCombination ℂ (fun g : G ↦ π g ξ) f‖ ^ 2 =
@@ -1038,6 +1112,7 @@ theorem exists_intertwiner_of_posDef_sub {H : Type*} [NormedAddCommGroup H]
     rw [ContinuousLinearMap.adjoint_inner_left, hR_orbit g,
       show R ξ = ξψ by simpa using hR_orbit 1]
     exact (diagMatrixCoeff_gnsRep_gnsCyclicVec hψ g).symm
+
 private lemma isGroupPosDef_of_pos_intertwiner {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {π : ContRepresentation ℂ G H} (hπ : π.IsUnitary)
     {S : H →L[ℂ] H} (hS_comm : ∀ g : G, S ∘L π g = π g ∘L S)
@@ -1058,6 +1133,7 @@ private lemma isGroupPosDef_of_pos_intertwiner {H : Type*} [NormedAddCommGroup H
       rw [hπ.inner_map_left, inv_inv, ← hcomm]
     rw [h1]; ring]
   exact hS_pos v
+
 private lemma eq_smul_id_of_sa_intertwiner_pure [TopologicalSpace G] [IsTopologicalGroup G]
     {φ : G → ℂ} (hφ : φ ∈ NormalizedContinuousPosDef G)
     (hextr : φ ∈ (NormalizedContinuousPosDef G).extremePoints ℝ)

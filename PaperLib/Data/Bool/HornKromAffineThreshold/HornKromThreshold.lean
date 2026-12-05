@@ -1029,9 +1029,12 @@ theorem ClosedUnderAffineXor.inter {S₁ S₂ : Set (Fin n → Bool)}
   fun x ⟨hx₁, hx₂⟩ y ⟨hy₁, hy₂⟩ z ⟨hz₁, hz₂⟩ ↦ ⟨h₁ x hx₁ y hy₁ z hz₁, h₂ x hx₂ y hy₂ z hz₂⟩
 
 private def boolToZMod (b : Bool) : ZMod 2 := if b then 1 else 0
+
 private def zmodToBool (z : ZMod 2) : Bool := z == 1
+
 private lemma boolToZMod_zmodToBool (z : ZMod 2) : boolToZMod (zmodToBool z) = z := by
   fin_cases z <;> rfl
+
 private lemma zmodToBool_boolToZMod (b : Bool) : zmodToBool (boolToZMod b) = b := by
   cases b <;> rfl
 

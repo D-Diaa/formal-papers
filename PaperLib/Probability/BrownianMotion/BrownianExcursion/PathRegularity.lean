@@ -1144,18 +1144,22 @@ private lemma volume_sInf_norm_add_eq_zero {p q : unitInterval} (hpq : p ≤ q)
   simpa [Measure.restrict_apply_univ] using hfalse
 
 private def disjointVar (q₁ p₂ q₂ : unitInterval) : ℝ := ((p₂ : ℝ) - (q₁ : ℝ))⁻¹ + (1 - (q₂ : ℝ))⁻¹
+
 private def disjointWeight (q₁ p₂ q₂ t : unitInterval) : ℝ :=
   ((p₂ : ℝ) - (q₁ : ℝ))⁻¹ * ((min (t : ℝ) (p₂ : ℝ) - (t : ℝ) * (p₂ : ℝ)) -
     (min (t : ℝ) (q₁ : ℝ) - (t : ℝ) * (q₁ : ℝ))) +
   (1 - (q₂ : ℝ))⁻¹ * (min (t : ℝ) (q₂ : ℝ) - (t : ℝ) * (q₂ : ℝ))
+
 private def disjointX (q₁ p₂ q₂ : unitInterval) (γ : C(unitInterval, ℝ)) : ℝ :=
   (disjointVar q₁ p₂ q₂)⁻¹ * (((p₂ : ℝ) - (q₁ : ℝ))⁻¹ * (γ p₂ - γ q₁) + (1 - (q₂ : ℝ))⁻¹ * γ q₂)
+
 private lemma continuous_disjointWeight (q₁ p₂ q₂ : unitInterval) :
     Continuous (disjointWeight q₁ p₂ q₂) := by
   have hc (u : unitInterval) : Continuous fun t : unitInterval ↦
       min (t : ℝ) (u : ℝ) - (t : ℝ) * (u : ℝ) :=
     (continuous_subtype_val.min continuous_const).sub (continuous_subtype_val.mul continuous_const)
   exact (continuous_const.mul ((hc p₂).sub (hc q₁))).add (continuous_const.mul (hc q₂))
+
 private def disjointDecouple (q₁ p₂ q₂ : unitInterval) (γ : C(unitInterval, ℝ)) :
     C(unitInterval, ℝ) :=
   ⟨fun t ↦ γ t - disjointWeight q₁ p₂ q₂ t * disjointX q₁ p₂ q₂ γ,

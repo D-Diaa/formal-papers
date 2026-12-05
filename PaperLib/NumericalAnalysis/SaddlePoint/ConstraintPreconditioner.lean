@@ -69,10 +69,13 @@ theorem constraintPrecond_def [Zero R] (E : Matrix n n R) (A : Matrix m n R) :
 
 @[simp, grind =] theorem constraintPrecond_toBlocks₁₁ [Zero R] (E : Matrix n n R)
     (A : Matrix m n R) : (constraintPrecond E A).toBlocks₁₁ = E := by rfl
+
 @[simp, grind =] theorem constraintPrecond_toBlocks₁₂ [Zero R] (E : Matrix n n R)
     (A : Matrix m n R) : (constraintPrecond E A).toBlocks₁₂ = Aᵀ := by rfl
+
 @[simp, grind =] theorem constraintPrecond_toBlocks₂₁ [Zero R] (E : Matrix n n R)
     (A : Matrix m n R) : (constraintPrecond E A).toBlocks₂₁ = A := by rfl
+
 @[simp, grind =] theorem constraintPrecond_toBlocks₂₂ [Zero R] (E : Matrix n n R)
     (A : Matrix m n R) : (constraintPrecond E A).toBlocks₂₂ = 0 := by rfl
 

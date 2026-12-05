@@ -68,7 +68,9 @@ open PaperLib.Matrix
 section SchattenOneBound
 
 private lemma neg_pi_lt_pi : -Real.pi < Real.pi := neg_lt_self Real.pi_pos
+
 private lemma neg_pi_le_pi : -Real.pi ≤ Real.pi := neg_pi_lt_pi.le
+
 private lemma two_pi_pos : (0 : ℝ) < 2 * Real.pi := mul_pos two_pos Real.pi_pos
 
 private def entryL2OpCLM {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]

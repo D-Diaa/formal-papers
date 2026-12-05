@@ -77,13 +77,16 @@ variable {R : Type*} [Semiring R]
 diagonal entry equals `1` and every entry strictly below the diagonal vanishes. -/
 def IsUnitUpperTriangular (n : ℕ) (U : Matrix (Fin (n + 1)) (Fin (n + 1)) R) : Prop :=
   (∀ i : Fin (n + 1), U i i = 1) ∧ ∀ i j : Fin (n + 1), j < i → U i j = 0
+
 @[scoped simp] theorem isUnitUpperTriangular_iff {n : ℕ}
     {U : Matrix (Fin (n + 1)) (Fin (n + 1)) R} :
     IsUnitUpperTriangular n U ↔
       (∀ i : Fin (n + 1), U i i = 1) ∧ ∀ i j : Fin (n + 1), j < i → U i j = 0 := Iff.rfl
+
 /-- Every unit upper-triangular matrix is upper-triangular (`Matrix.IsUpperTriangular`). -/
 theorem IsUnitUpperTriangular.isUpperTriangular {n : ℕ} {U : Matrix (Fin (n + 1)) (Fin (n + 1)) R}
     (hU : IsUnitUpperTriangular n U) : U.IsUpperTriangular := fun i j hij ↦ hU.2 i j hij
+
 /-- The `(n + 1) × (n + 1)` identity matrix is unit upper-triangular. -/
 theorem isUnitUpperTriangular_one (n : ℕ) :
     IsUnitUpperTriangular n (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :=
@@ -117,9 +120,11 @@ theorem IsUnitUpperTriangular.pow {n : ℕ} {U : Matrix (Fin (n + 1)) (Fin (n + 
 /-- Elementary superdiagonal unipotent matrix `I_{n+1} + t E_{i, i+1}` for `i : Fin n`, `t : R`. -/
 def elemUnip {n : ℕ} (i : Fin n) (t : R) : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
   1 + Matrix.single i.castSucc i.succ t
+
 /-- Matrix decomposition `elemUnip i t = 1 + Matrix.single i.castSucc i.succ t`. -/
 theorem elemUnip_def {n : ℕ} (i : Fin n) (t : R) :
     elemUnip i t = 1 + Matrix.single i.castSucc i.succ t := rfl
+
 @[scoped simp] theorem elemUnip_apply {n : ℕ} (i : Fin n) (t : R) (r c : Fin (n + 1)) :
     elemUnip i t r c =
       (if r = c then (1 : R) else 0) +
@@ -183,20 +188,25 @@ theorem mul_castSucc_succ_of_isUnitUpperTriangular {n : ℕ}
 /-- The superdiagonal trace `∑ i : Fin n, M_{i, i+1}` of an `(n + 1) × (n + 1)` matrix. -/
 def superdiagSum (n : ℕ) (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) : R :=
   ∑ i : Fin n, M i.castSucc i.succ
+
 /-- Explicit sum formula for `superdiagSum`. -/
 theorem superdiagSum_def (n : ℕ) (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
     superdiagSum n M = ∑ i : Fin n, M i.castSucc i.succ := rfl
+
 @[scoped simp] theorem superdiagSum_zero (n : ℕ) :
     superdiagSum n (0 : Matrix (Fin (n + 1)) (Fin (n + 1)) R) = 0 := by simp [superdiagSum]
+
 @[scoped simp] theorem superdiagSum_one (n : ℕ) :
     superdiagSum n (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) R) = 0 := by
   rw [superdiagSum]
   refine Finset.sum_eq_zero fun i _ ↦ Matrix.one_apply_ne fun h ↦ ?_
   have hv : (i : ℕ) = (i : ℕ) + 1 := congrArg Fin.val h
   omega
+
 @[scoped simp] theorem superdiagSum_add (n : ℕ) (A B : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
     superdiagSum n (A + B) = superdiagSum n A + superdiagSum n B := by
   simp [superdiagSum, Finset.sum_add_distrib]
+
 @[scoped simp] theorem superdiagSum_elemUnip {n : ℕ} (i : Fin n) (t : R) :
     superdiagSum n (elemUnip i t) = t := by
   rw [superdiagSum]
@@ -214,9 +224,11 @@ theorem superdiagSum_mul_of_isUnitUpperTriangular {n : ℕ}
 /-- The `c`-weighted superdiagonal functional `∑ i : Fin n, c_i * M_{i, i+1}`. -/
 def weightedSuperdiag {n : ℕ} (c : Fin n → R) (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) : R :=
   ∑ i : Fin n, c i * M i.castSucc i.succ
+
 @[scoped simp] theorem weightedSuperdiag_zero {n : ℕ} (c : Fin n → R) :
     weightedSuperdiag c (0 : Matrix (Fin (n + 1)) (Fin (n + 1)) R) = 0 := by
   simp [weightedSuperdiag]
+
 @[scoped simp] theorem weightedSuperdiag_one {n : ℕ} (c : Fin n → R) :
     weightedSuperdiag c (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) R) = 0 := by
   rw [weightedSuperdiag]
@@ -226,10 +238,12 @@ def weightedSuperdiag {n : ℕ} (c : Fin n → R) (M : Matrix (Fin (n + 1)) (Fin
       have hv : (i : ℕ) = (i : ℕ) + 1 := congrArg Fin.val h
       omega
   rw [h0, mul_zero]
+
 @[scoped simp] theorem weightedSuperdiag_const_one {n : ℕ}
     (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
     weightedSuperdiag (fun _ : Fin n ↦ (1 : R)) M = superdiagSum n M := by
   simp [weightedSuperdiag, superdiagSum]
+
 @[scoped simp] theorem weightedSuperdiag_elemUnip {n : ℕ} (c : Fin n → R) (i : Fin n) (t : R) :
     weightedSuperdiag c (elemUnip i t) = c i * t := by
   rw [weightedSuperdiag]
@@ -289,6 +303,7 @@ theorem superdiagSum_inv_of_isUnitUpperTriangular {n : ℕ}
 def diagConj {n : ℕ} (d : Fin (n + 1) → Rˣ)
     (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
   Matrix.diagonal (fun i ↦ (d i).val) * M * Matrix.diagonal (fun i ↦ ((d i)⁻¹).val)
+
 @[scoped simp] theorem diagConj_apply {n : ℕ} (d : Fin (n + 1) → Rˣ)
     (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (i j : Fin (n + 1)) :
     diagConj d M i j = (d i).val * M i j * ((d j)⁻¹).val := by
@@ -412,10 +427,12 @@ additive character `ψ : AddChar R ℂ`. -/
 def genericWhittakerChar {R : Type*} [Semiring R] (n : ℕ) (ψ : AddChar R ℂ)
     (U : Matrix (Fin (n + 1)) (Fin (n + 1)) R) : ℂ :=
   ψ (superdiagSum n U)
+
 /-- Evaluation of `genericWhittakerChar` via `superdiagSum`. -/
 theorem genericWhittakerChar_apply {R : Type*} [Semiring R] (n : ℕ) (ψ : AddChar R ℂ)
     (U : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
     genericWhittakerChar n ψ U = ψ (superdiagSum n U) := rfl
+
 @[scoped simp] theorem genericWhittakerChar_one {R : Type*} [Semiring R] (n : ℕ)
     (ψ : AddChar R ℂ) : genericWhittakerChar n ψ 1 = 1 := by
   rw [genericWhittakerChar, superdiagSum_one, AddChar.map_zero_eq_one]
@@ -562,12 +579,15 @@ def unipShear2 (x : R) : Matrix.GeneralLinearGroup (Fin 2) R where
   inv_val := by
     rw [← Matrix.ext_iff, Fin.forall_fin_two]
     simp [Fin.forall_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+
 @[scoped simp] theorem coe_unipShear2 (x : R) :
     (unipShear2 x : Matrix (Fin 2) (Fin 2) R) = Matrix.of ![![1, x], ![0, 1]] := rfl
+
 @[scoped simp] theorem unipShear2_zero : unipShear2 (0 : R) = 1 := by
   apply Units.ext
   rw [coe_unipShear2, Units.val_one, ← Matrix.ext_iff, Fin.forall_fin_two]
   simp [Fin.forall_fin_two]
+
 /-- Additive homomorphism law `n(x + y) = n(x) * n(y)` for `unipShear2`. -/
 theorem unipShear2_add (x y : R) :
     unipShear2 (x + y) = unipShear2 x * unipShear2 y := by
@@ -575,6 +595,7 @@ theorem unipShear2_add (x y : R) :
   rw [coe_unipShear2, Units.val_mul, coe_unipShear2, coe_unipShear2, ← Matrix.ext_iff,
     Fin.forall_fin_two]
   simp [Fin.forall_fin_two, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
+
 @[scoped simp] theorem unipShear2_inv (x : R) : (unipShear2 x)⁻¹ = unipShear2 (-x) :=
   Units.ext rfl
 
@@ -606,12 +627,15 @@ def diagLift2 (a : Rˣ) : Matrix.GeneralLinearGroup (Fin 2) R where
   inv_val := by
     rw [← Matrix.ext_iff, Fin.forall_fin_two]
     simp [Fin.forall_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+
 @[scoped simp] theorem coe_diagLift2 (a : Rˣ) :
     (diagLift2 a : Matrix (Fin 2) (Fin 2) R) = Matrix.of ![![a.val, 0], ![0, 1]] := rfl
+
 @[scoped simp] theorem diagLift2_one : diagLift2 (1 : Rˣ) = 1 := by
   apply Units.ext
   rw [coe_diagLift2, Units.val_one, ← Matrix.ext_iff, Fin.forall_fin_two]
   simp [Fin.forall_fin_two]
+
 /-- Multiplicative homomorphism law `t(a * b) = t(a) * t(b)`. -/
 theorem diagLift2_mul (a b : Rˣ) :
     diagLift2 (a * b) = diagLift2 a * diagLift2 b := by
@@ -620,6 +644,7 @@ theorem diagLift2_mul (a b : Rˣ) :
     (diagLift2 a : Matrix (Fin 2) (Fin 2) R) * (diagLift2 b : Matrix (Fin 2) (Fin 2) R)
   rw [coe_diagLift2, coe_diagLift2, coe_diagLift2, ← Matrix.ext_iff, Fin.forall_fin_two]
   simp [Fin.forall_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+
 @[scoped simp] theorem diagLift2_inv (a : Rˣ) : (diagLift2 a)⁻¹ = diagLift2 a⁻¹ := Units.ext rfl
 
 /-- Mirabolic commutation law `t(a) * n(x) = n(a * x) * t(a)` in `GL_2(R)`. -/
@@ -645,10 +670,12 @@ variable {Fq : Type*} [Field Fq]
 `diagLift2 a` for all `a : Fqˣ`. -/
 def IsMirabolicTorusInvariant2 (f : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ) : Prop :=
   ∀ (a : Fqˣ) (g : Matrix.GeneralLinearGroup (Fin 2) Fq), f (diagLift2 a * g) = f g
+
 @[scoped simp] theorem isMirabolicTorusInvariant2_iff
     {f : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ} :
     IsMirabolicTorusInvariant2 f ↔
       ∀ (a : Fqˣ) (g : Matrix.GeneralLinearGroup (Fin 2) Fq), f (diagLift2 a * g) = f g := Iff.rfl
+
 /-- Mirabolic torus invariance is preserved under right `GL_2(Fq)` translation. -/
 theorem IsMirabolicTorusInvariant2.rightTranslate {f : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ}
     (hf : IsMirabolicTorusInvariant2 f) (h : Matrix.GeneralLinearGroup (Fin 2) Fq) :
@@ -660,11 +687,13 @@ theorem IsMirabolicTorusInvariant2.rightTranslate {f : Matrix.GeneralLinearGroup
 def IsWhittakerFunction2 (ψ : AddChar Fq ℂ)
     (W : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ) : Prop :=
   ∀ (x : Fq) (g : Matrix.GeneralLinearGroup (Fin 2) Fq), W (unipShear2 x * g) = ψ x * W g
+
 @[scoped simp] theorem isWhittakerFunction2_iff {ψ : AddChar Fq ℂ}
     {W : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ} :
     IsWhittakerFunction2 ψ W ↔
       ∀ (x : Fq) (g : Matrix.GeneralLinearGroup (Fin 2) Fq), W (unipShear2 x * g) = ψ x * W g :=
   Iff.rfl
+
 /-- Right `GL_2(Fq)` translation preserves the `ψ`-Whittaker transformation law. -/
 theorem IsWhittakerFunction2.rightTranslate {ψ : AddChar Fq ℂ}
     {W : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ} (hW : IsWhittakerFunction2 ψ W)
@@ -681,17 +710,21 @@ variable {Fq : Type*} [Field Fq] [Fintype Fq]
 unipotent subgroup `unipShear2` vanishes at every `g : GL_2(Fq)`. -/
 def IsUnipotentCuspidal2 (f : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ) : Prop :=
   ∀ g : Matrix.GeneralLinearGroup (Fin 2) Fq, ∑ x : Fq, f (unipShear2 x * g) = 0
+
 @[scoped simp] theorem isUnipotentCuspidal2_iff {f : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ} :
     IsUnipotentCuspidal2 f ↔
       ∀ g : Matrix.GeneralLinearGroup (Fin 2) Fq, ∑ x : Fq, f (unipShear2 x * g) = 0 := Iff.rfl
+
 /-- The zero function on `GL_2(Fq)` is left-unipotent cuspidal. -/
 theorem isUnipotentCuspidal2_zero :
     IsUnipotentCuspidal2 (0 : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ) := fun _ ↦ by simp
+
 /-- Left-unipotent cuspidal functions are closed under addition. -/
 theorem IsUnipotentCuspidal2.add {f₁ f₂ : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ}
     (hf₁ : IsUnipotentCuspidal2 f₁) (hf₂ : IsUnipotentCuspidal2 f₂) :
     IsUnipotentCuspidal2 (f₁ + f₂) := fun g ↦ by
   simp [Pi.add_apply, Finset.sum_add_distrib, hf₁ g, hf₂ g]
+
 /-- Left-unipotent cuspidal functions are closed under right `GL_2(Fq)` translation. -/
 theorem IsUnipotentCuspidal2.rightTranslate {f : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ}
     (hf : IsUnipotentCuspidal2 f) (h : Matrix.GeneralLinearGroup (Fin 2) Fq) :
@@ -762,11 +795,13 @@ variable {Fq : Type*} [Field Fq] [Fintype Fq] [DecidableEq Fq]
 noncomputable def mirabolicLift2 (W : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ)
     (g : Matrix.GeneralLinearGroup (Fin 2) Fq) : ℂ :=
   ∑ a : Fqˣ, W (diagLift2 a * g)
+
 /-- Weighted mirabolic Poincaré series `P_Φ(W)(g) = ∑ a : Fqˣ, Φ a * W (diagLift2 a * g)`. -/
 noncomputable def mirabolicPoincare2 (Φ : Fqˣ → ℂ)
     (W : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ)
     (g : Matrix.GeneralLinearGroup (Fin 2) Fq) : ℂ :=
   ∑ a : Fqˣ, Φ a * W (diagLift2 a * g)
+
 @[scoped simp] theorem mirabolicPoincare2_const_one (W : Matrix.GeneralLinearGroup (Fin 2) Fq → ℂ)
     (g : Matrix.GeneralLinearGroup (Fin 2) Fq) :
     mirabolicPoincare2 (fun _ : Fqˣ ↦ (1 : ℂ)) W g = mirabolicLift2 W g := by
@@ -1039,13 +1074,16 @@ theorem heisenbergMat3_mul {R : Type*} [Semiring R] (a₁ b₁ c₁ a₂ b₂ c�
     superdiagSum 2 (heisenbergMat3 a b c) = a + b := by
   rw [superdiagSum, Fin.sum_univ_two]
   rfl
+
 /-- Concrete ground producer 1 for `IsUnitUpperTriangular`: integer Heisenberg matrix. -/
 theorem isUnitUpperTriangular_heisenberg3_int :
     IsUnitUpperTriangular 2 (heisenbergMat3 (1 : ℤ) 2 3) := isUnitUpperTriangular_heisenberg3 1 2 3
+
 /-- Concrete ground producer 2 for `IsUnitUpperTriangular`: `ZMod 3` Heisenberg matrix. -/
 theorem isUnitUpperTriangular_heisenberg3_zmod3 :
     IsUnitUpperTriangular 2 (heisenbergMat3 (1 : ZMod 3) 2 1) :=
   isUnitUpperTriangular_heisenberg3 1 2 1
+
 /-- Concrete ground producer 3 for `IsUnitUpperTriangular`: `ZMod 5` Heisenberg matrix. -/
 theorem isUnitUpperTriangular_heisenberg3_zmod5 :
     IsUnitUpperTriangular 2 (heisenbergMat3 (2 : ZMod 5) 3 4) :=
@@ -1103,6 +1141,7 @@ theorem stdAddChar_ne_one_of_one_lt (N : ℕ) [Fact (1 < N)] :
 private lemma stdAddChar_zmod3_ne_one : (ZMod.stdAddChar : AddChar (ZMod 3) ℂ) ≠ 1 :=
   let _ : Fact (1 < 3) := ⟨by decide⟩
   stdAddChar_ne_one_of_one_lt 3
+
 private lemma stdAddChar_zmod5_ne_one : (ZMod.stdAddChar : AddChar (ZMod 5) ℂ) ≠ 1 :=
   let _ : Fact (1 < 5) := ⟨by decide⟩
   stdAddChar_ne_one_of_one_lt 5
@@ -1111,6 +1150,7 @@ private lemma stdAddChar_zmod5_ne_one : (ZMod.stdAddChar : AddChar (ZMod 5) ℂ)
 def stdWhittakerAtom2 {Fq : Type*} [Field Fq] [DecidableEq Fq] (ψ : AddChar Fq ℂ)
     (g : Matrix.GeneralLinearGroup (Fin 2) Fq) : ℂ :=
   if g 0 0 = 1 ∧ g 1 0 = 0 ∧ g 1 1 = 1 then ψ (g 0 1) else 0
+
 @[scoped simp] theorem stdWhittakerAtom2_one {Fq : Type*} [Field Fq] [DecidableEq Fq]
     (ψ : AddChar Fq ℂ) :
     stdWhittakerAtom2 ψ (1 : Matrix.GeneralLinearGroup (Fin 2) Fq) = 1 := by
@@ -1164,10 +1204,12 @@ def weylSwap2 {R : Type*} [CommRing R] : Matrix.GeneralLinearGroup (Fin 2) R whe
 noncomputable def stdMirabolicWave2 {Fq : Type*} [Field Fq] [Fintype Fq] [DecidableEq Fq]
     (ψ : AddChar Fq ℂ) (g : Matrix.GeneralLinearGroup (Fin 2) Fq) : ℂ :=
   mirabolicLift2 (stdWhittakerAtom2 ψ) g
+
 /-- Weyl-translated mirabolic cuspidal wavefunction supported on `P_2(Fq) * weylSwap2`. -/
 noncomputable def weylMirabolicWave2 {Fq : Type*} [Field Fq] [Fintype Fq] [DecidableEq Fq]
     (ψ : AddChar Fq ℂ) (g : Matrix.GeneralLinearGroup (Fin 2) Fq) : ℂ :=
   stdMirabolicWave2 ψ (g * weylSwap2)
+
 @[scoped simp] theorem stdMirabolicWave2_one {Fq : Type*} [Field Fq] [Fintype Fq] [DecidableEq Fq]
     (ψ : AddChar Fq ℂ) :
     stdMirabolicWave2 ψ (1 : Matrix.GeneralLinearGroup (Fin 2) Fq) = 1 := by
@@ -1185,12 +1227,14 @@ theorem isWhittakerFunction2_stdWhittakerAtom2_zmod3 :
       (stdWhittakerAtom2 (ZMod.stdAddChar : AddChar (ZMod 3) ℂ)) ∧
       stdWhittakerAtom2 (ZMod.stdAddChar : AddChar (ZMod 3) ℂ) 1 = 1 :=
   ⟨isWhittakerFunction2_stdWhittakerAtom2 _, stdWhittakerAtom2_one _⟩
+
 /-- Concrete ground producer 2 for `IsWhittakerFunction2`: `stdWhittakerAtom2` on `GL_2(ZMod 5)`. -/
 theorem isWhittakerFunction2_stdWhittakerAtom2_zmod5 :
     IsWhittakerFunction2 (ZMod.stdAddChar : AddChar (ZMod 5) ℂ)
       (stdWhittakerAtom2 (ZMod.stdAddChar : AddChar (ZMod 5) ℂ)) ∧
       stdWhittakerAtom2 (ZMod.stdAddChar : AddChar (ZMod 5) ℂ) 1 = 1 :=
   ⟨isWhittakerFunction2_stdWhittakerAtom2 _, stdWhittakerAtom2_one _⟩
+
 /-- Concrete ground producer 3 for `IsWhittakerFunction2`: right Weyl-translated atom on
 `GL_2(ZMod 3)`. -/
 theorem isWhittakerFunction2_weylAtom2_zmod3 :
@@ -1219,6 +1263,7 @@ theorem isUnipotentCuspidal2_stdMirabolicWave2_zmod3 :
   ⟨isUnipotentCuspidal2_mirabolicLift2 stdAddChar_zmod3_ne_one
       (isWhittakerFunction2_stdWhittakerAtom2 _),
     isMirabolicTorusInvariant2_mirabolicLift2 _, stdMirabolicWave2_one _⟩
+
 /-- Concrete ground producer 2 for `IsUnipotentCuspidal2` and `IsMirabolicTorusInvariant2`:
 `stdMirabolicWave2` on `GL_2(ZMod 5)`. -/
 theorem isUnipotentCuspidal2_stdMirabolicWave2_zmod5 :
@@ -1228,6 +1273,7 @@ theorem isUnipotentCuspidal2_stdMirabolicWave2_zmod5 :
   ⟨isUnipotentCuspidal2_mirabolicLift2 stdAddChar_zmod5_ne_one
       (isWhittakerFunction2_stdWhittakerAtom2 _),
     isMirabolicTorusInvariant2_mirabolicLift2 _, stdMirabolicWave2_one _⟩
+
 /-- Concrete ground producer 3 for `IsUnipotentCuspidal2` and `IsMirabolicTorusInvariant2`:
 `weylMirabolicWave2` on `GL_2(ZMod 3)`. -/
 theorem isUnipotentCuspidal2_weylMirabolicWave2_zmod3 :

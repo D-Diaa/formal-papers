@@ -79,12 +79,15 @@ theorem isLogConcavePDF_iff {f : ℝ → ℝ} : IsLogConcavePDF f ↔
 
 /-- Pointwise nonnegativity of an `IsLogConcavePDF`. -/
 theorem IsLogConcavePDF.nonneg {f : ℝ → ℝ} (hf : IsLogConcavePDF f) (x : ℝ) : 0 ≤ f x := hf.1 x
+
 /-- Lebesgue integrability of an `IsLogConcavePDF`. -/
 theorem IsLogConcavePDF.integrable {f : ℝ → ℝ} (hf : IsLogConcavePDF f) : Integrable f volume :=
   hf.2.1
+
 /-- Unit Lebesgue integral of an `IsLogConcavePDF`. -/
 theorem IsLogConcavePDF.integral_eq_one {f : ℝ → ℝ} (hf : IsLogConcavePDF f) : ∫ x, f x = 1 :=
   hf.2.2.1
+
 /-- `ℝ≥0∞`-lifted log-concavity of an `IsLogConcavePDF`. -/
 theorem IsLogConcavePDF.logConcave {f : ℝ → ℝ} (hf : IsLogConcavePDF f) :
     TauCeti.LogConcave (fun x ↦ ENNReal.ofReal (f x)) := hf.2.2.2
@@ -96,6 +99,7 @@ theorem IsLogConcavePDF.isProbabilityMeasure_withDensity {f : ℝ → ℝ} (hf :
     rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
       ← ofReal_integral_eq_lintegral_ofReal hf.integrable (ae_of_all _ hf.nonneg),
       hf.integral_eq_one, ENNReal.ofReal_one]
+
 private theorem isLogConcavePDF_of_eq_withDensity {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {f : ℝ → ℝ} (hμ : μ = volume.withDensity fun x ↦ ENNReal.ofReal (f x)) (hmeas : Measurable f)
     (hnn : ∀ x, 0 ≤ f x) (hlc : TauCeti.LogConcave fun x ↦ ENNReal.ofReal (f x)) :
@@ -105,12 +109,14 @@ private theorem isLogConcavePDF_of_eq_withDensity {μ : Measure ℝ} [IsProbabil
   have hm := TauCeti.Probability.measureReal_withDensity_ofReal (μ := volume) (s := Set.univ)
     (ae_of_all _ hnn) MeasurableSet.univ hmeas.aemeasurable.restrict
   rw [Measure.restrict_univ, ← hμ, probReal_univ] at hm; exact ⟨hnn, hint, hm.symm, hlc⟩
+
 /-- Presentation of `uniformMeasure a b` via its real-valued density `uniformPDFReal a b`. -/
 theorem uniformMeasure_eq_withDensity_uniformPDFReal (a b : ℝ) :
     TauCeti.Probability.uniformMeasure a b =
       volume.withDensity fun x ↦ ENNReal.ofReal (TauCeti.Probability.uniformPDFReal a b x) :=
   TauCeti.Probability.uniformMeasure_eq_withDensity.trans
     (withDensity_congr_ae (ae_of_all _ TauCeti.Probability.uniformPDF_eq_ofReal_uniformPDFReal))
+
 /-- The real-valued uniform density `uniformPDFReal a b` satisfies `IsLogConcavePDF` for `a < b`. -/
 theorem isLogConcavePDF_uniformPDFReal {a b : ℝ} (hab : a < b) :
     IsLogConcavePDF (TauCeti.Probability.uniformPDFReal a b) := by
@@ -957,21 +963,26 @@ theorem diCrescenzoPDF_of_pos (μ ν : Measure ℝ) {v : ℝ} (hv : 0 < v) :
 @[simp, grind =]
 theorem diCrescenzoPDF_of_nonpos (μ ν : Measure ℝ) {v : ℝ} (hv : v ≤ 0) :
     diCrescenzoPDF μ ν v = 0 := by rw [diCrescenzoPDF_def, ite_eq_right (not_lt.mpr hv)]
+
 /-- `diCrescenzoPDF μ ν` is Borel measurable for all measures `μ, ν`. -/
 @[fun_prop]
 theorem measurable_diCrescenzoPDF (μ ν : Measure ℝ) : Measurable (diCrescenzoPDF μ ν) := by
   rw [funext (diCrescenzoPDF_def μ ν)]
   exact Measurable.ite measurableSet_Ioi
     (((measurable_survivalFun ν).sub (measurable_survivalFun μ)).div_const _) measurable_const
+
 /-- Di Crescenzo's auxiliary measure weighted by `diCrescenzoPDF μ ν` against Lebesgue measure. -/
 noncomputable def diCrescenzoMeasure (μ ν : Measure ℝ) : Measure ℝ :=
   volume.withDensity (fun v ↦ ENNReal.ofReal (diCrescenzoPDF μ ν v))
+
 /-- Definitional expansion of `diCrescenzoMeasure`. -/
 theorem diCrescenzoMeasure_def (μ ν : Measure ℝ) : diCrescenzoMeasure μ ν =
     volume.withDensity (fun v ↦ ENNReal.ofReal (diCrescenzoPDF μ ν v)) := by rfl
+
 /-- `diCrescenzoMeasure μ ν` is atomless (`NullSingletonClass`) for all `μ, ν`. -/
 instance nullSingletonClass_diCrescenzoMeasure (μ ν : Measure ℝ) :
     NullSingletonClass (diCrescenzoMeasure μ ν) := by rw [diCrescenzoMeasure_def]; infer_instance
+
 /-- `diCrescenzoMeasure μ ν` puts zero mass on `(-∞, 0)`. -/
 @[simp, grind =]
 theorem diCrescenzoMeasure_Iio_zero (μ ν : Measure ℝ) :
@@ -1035,6 +1046,7 @@ theorem isProbabilityMeasure_diCrescenzoMeasure {μ ν : Measure ℝ}
         integral_survivalFun_Ioi_zero_eq_integral hμ0 hμ, div_self hΔ.ne']
     rw [diCrescenzoMeasure_def, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
       ← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ hnn), hone, ENNReal.ofReal_one]
+
 private theorem lintegral_enorm_indicator_Ioo_eq_survivalFun {η : Measure ℝ}
     [IsProbabilityMeasure η] {g : ℝ → ℝ} (hg : Measurable g) :
     ∫⁻ x, (∫⁻ v in Set.Ioi (0 : ℝ), (Set.Ioo 0 x).indicator (fun v ↦ ‖g v‖ₑ) v) ∂η =

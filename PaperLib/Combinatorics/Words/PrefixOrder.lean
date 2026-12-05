@@ -145,6 +145,7 @@ lemma not_strictPrefix_nil_right (x : List α) : ¬ StrictPrefix x [] := fun h �
   omega
 
 lemma StrictPrefix.isInfix {x y : List α} (h : StrictPrefix x y) : x <:+: y := h.isPrefix.isInfix
+
 lemma StrictPrefix.sublist {x y : List α} (h : StrictPrefix x y) : x <+ y := h.isPrefix.sublist
 
 lemma StrictPrefix.map (f : α → β) {x y : List α} (h : StrictPrefix x y) :

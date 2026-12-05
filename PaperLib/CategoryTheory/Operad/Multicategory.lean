@@ -95,25 +95,31 @@ variable {C : Type u} [SymmetricMulticategory.{v, u} C] {I I' : Type} [Finite I]
 /-- Transport multimorphisms along an equality of input profiles `X₁ = X₂`. -/
 def congrProfile {X₁ X₂ : I → C} {Y : C} (h : X₁ = X₂) : Multihom X₁ Y ≃ Multihom X₂ Y :=
   h ▸ .refl _
+
 /-- Unfolding definition of `congrProfile`. -/
 lemma congrProfile_def {X₁ X₂ : I → C} {Y : C} (h : X₁ = X₂) :
     congrProfile (Y := Y) h = (h ▸ Equiv.refl (Multihom X₁ Y)) := rfl
+
 /-- Transporting a multimorphism along `rfl` is the identity. -/
 @[simp, grind =] lemma congrProfile_rfl {X : I → C} {Y : C} (θ : Multihom X Y) :
     congrProfile (rfl : X = X) θ = θ := rfl
+
 /-- Transporting a multimorphism along any self-equality of profiles is the identity. -/
 lemma congrProfile_apply_self {X : I → C} {Y : C} (h : X = X) (θ : Multihom X Y) :
     congrProfile h θ = θ := by obtain rfl : h = rfl := Subsingleton.elim _ _; rfl
+
 /-- Contravariant reindexing commutes with profile transport `congrProfile`. -/
 lemma reindex_congrProfile {X₁ X₂ : I → C} {Y : C} (e : I' ≃ I) (h : X₁ = X₂) (θ : Multihom X₁ Y) :
     reindex e (congrProfile h θ) =
       congrProfile (funext fun i' ↦ congrArg (fun F : I → C ↦ F (e i')) h) (reindex e θ) := by
   subst h; rfl
+
 /-- Equality of reindexed multimorphisms along equal bijections into a common profile `X'`. -/
 lemma reindex_eq_of_eq {X : I → C} {Y : C} {e₁ e₂ : I' ≃ I} (he : e₁ = e₂) {X' : I' → C}
     (h₁ : (fun i' ↦ X (e₁ i')) = X') (h₂ : (fun i' ↦ X (e₂ i')) = X') (θ : Multihom X Y) :
     congrProfile h₁ (reindex e₁ θ) = congrProfile h₂ (reindex e₂ θ) := by
   subst he; obtain rfl : h₁ = h₂ := Subsingleton.elim _ _; rfl
+
 private lemma congrProfile_reindex_eq_self {X : I → C} {Y : C} {e : I ≃ I} (he : e = Equiv.refl I)
     (h : (fun i ↦ X (e i)) = X) (θ : Multihom X Y) : congrProfile h (reindex e θ) = θ := by
   subst he; exact reindex_refl θ
@@ -128,27 +134,34 @@ def reindexEquiv {X : I → C} {Y : C} (e : I' ≃ I) :
   right_inv θ' := by
     dsimp only; rw [reindex_congrProfile, ← reindex_trans]
     exact congrProfile_reindex_eq_self e.self_trans_symm _ θ'
+
 /-- Unfolding of the forward map of `reindexEquiv e` as `reindex e`. -/
 lemma reindexEquiv_def {X : I → C} {Y : C} (e : I' ≃ I) :
     (reindexEquiv e : Multihom X Y ≃ Multihom (fun i' ↦ X (e i')) Y).toFun = reindex e := rfl
+
 /-- Applying `reindexEquiv e` evaluates to `reindex e`. -/
 @[simp, grind =] lemma reindexEquiv_apply {X : I → C} {Y : C} (e : I' ≃ I) (θ : Multihom X Y) :
     reindexEquiv e θ = reindex e θ := rfl
+
 /-- Applying `(reindexEquiv e).symm` reindexes along `e.symm` and transports the input profile. -/
 @[simp, grind =] lemma reindexEquiv_symm_apply {X : I → C} {Y : C} (e : I' ≃ I)
     (θ' : Multihom (fun i' ↦ X (e i')) Y) : (reindexEquiv e).symm θ' =
       congrProfile (funext fun i ↦ congrArg X (e.apply_symm_apply i)) (reindex e.symm θ') := rfl
+
 /-- Reindexing along any bijection of finite input sets is bijective. -/
 theorem reindex_bijective {X : I → C} {Y : C} (e : I' ≃ I) :
     Function.Bijective (reindex (X := X) (Y := Y) e) := (reindexEquiv e).bijective
+
 /-- Reindexing along any bijection of finite input sets is injective. -/
 theorem reindex_injective {X : I → C} {Y : C} (e : I' ≃ I) :
     Function.Injective (reindex (X := X) (Y := Y) e) := (reindexEquiv e).injective
+
 /-- On a constant input profile, reindexing along `e` followed by `e.symm` is the identity. -/
 @[simp, grind =] theorem reindex_symm_reindex_const {X Y : C} (e : I' ≃ I)
     (θ : Multihom (fun _ : I ↦ X) Y) : reindex e.symm (reindex e θ) = θ :=
   (reindex_trans e.symm e θ).symm.trans <|
     (reindex_eq_of_eq e.symm_trans_self rfl rfl θ).trans (reindex_refl θ)
+
 /-- On a constant input profile, reindexing along `e.symm` followed by `e` is the identity. -/
 @[simp, grind =] theorem reindex_reindex_symm_const {X Y : C} (e : I' ≃ I)
     (θ : Multihom (fun _ : I' ↦ X) Y) : reindex e (reindex e.symm θ) = θ :=
@@ -157,12 +170,15 @@ theorem reindex_injective {X : I → C} {Y : C} (e : I' ≃ I) :
 /-- Right scalar multiplication of `(Equiv.Perm I)ᵐᵒᵖ` on constant-profile multimorphisms. -/
 instance instSMulPermMultihom {X Y : C} : SMul (Equiv.Perm I)ᵐᵒᵖ (Multihom (fun _ : I ↦ X) Y) :=
   ⟨fun s θ ↦ reindex s.unop θ⟩
+
 /-- Definition of the `(Equiv.Perm I)ᵐᵒᵖ`-action on constant-profile multimorphisms. -/
 lemma smul_def {X Y : C} (s : (Equiv.Perm I)ᵐᵒᵖ) (θ : Multihom (fun _ : I ↦ X) Y) :
     s • θ = reindex s.unop θ := rfl
+
 /-- Action of `MulOpposite.op σ` on a constant-profile multimorphism is reindexing along `σ`. -/
 @[simp, grind =] lemma op_smul_eq_reindex {X Y : C} (σ : Equiv.Perm I)
     (θ : Multihom (fun _ : I ↦ X) Y) : MulOpposite.op σ • θ = reindex σ θ := rfl
+
 /-- Right symmetric group action `MulAction (Equiv.Perm I)ᵐᵒᵖ (Multihom (fun _ : I ↦ X) Y)`. -/
 instance instMulActionPermMultihom {X Y : C} :
     MulAction (Equiv.Perm I)ᵐᵒᵖ (Multihom (fun _ : I ↦ X) Y) where
@@ -184,6 +200,7 @@ theorem unary_postcomp_assoc {X : I → C} {Y Z W : C} (θ : Multihom X Y)
     (reindex_trans _ _ _).symm).trans ((reindex_eq_of_eq (Equiv.ext fun _ ↦ rfl) rfl rfl _).trans
       ((congrArg (reindex uI) (comp_reindex (fun _ : PUnit ↦ uI) h
         (fun _ ↦ comp g (fun _ ↦ θ)))).trans (reindex_trans _ _ _).symm).symm)
+
 /-- Associativity of precomposing an `I`-ary multimorphism with two unary families. -/
 theorem unary_precomp_assoc {X Y Z : I → C} {W : C}
     (f : (i : I) → Multihom (fun _ : PUnit ↦ X i) (Y i))
@@ -201,6 +218,7 @@ theorem unary_precomp_assoc {X Y Z : I → C} {W : C}
       (comp_assoc θ g (fun i _ ↦ f i))).trans
         (reindex_trans _ (Equiv.sigmaAssoc fun (_ : I) (_ : PUnit) ↦ PUnit) _).symm).trans
     (reindex_trans _ _ _).symm).symm
+
 /-- Interchange of unary postcomposition and unary precomposition around an `I`-ary arrow. -/
 theorem unary_postcomp_precomp {X Y : I → C} {Z W : C}
     (f : (i : I) → Multihom (fun _ : PUnit ↦ X i) (Y i))
@@ -250,6 +268,7 @@ namespace Multifunctor
 @[simps] def id (C : Type u₁) [SymmetricMulticategory.{v₁, u₁} C] : Multifunctor C C :=
   { obj := fun X ↦ X, map := fun θ ↦ θ,
     map_id := fun _ ↦ rfl, map_reindex := fun _ _ ↦ rfl, map_comp := fun _ _ ↦ rfl }
+
 /-- Object-map characterization of the identity multifunctor `Multifunctor.id C`. -/
 lemma id_def (C : Type u₁) [SymmetricMulticategory.{v₁, u₁} C] :
     (Multifunctor.id C).obj = _root_.id := rfl
@@ -265,16 +284,21 @@ theorem ext {F G : Multifunctor C D} (h_obj : ∀ X, F.obj X = G.obj X)
   rcases F with ⟨objF, mapF, _, _, _⟩; rcases G with ⟨objG, mapG, _, _, _⟩
   obtain rfl : objF = objG := funext h_obj
   simp only [mk.injEq, true_and]; apply heq_of_eq; funext I _ X Y θ; exact eq_of_heq (h_map θ)
+
 /-- Composition of multifunctors `F : Multifunctor C D` and `G : Multifunctor D E`. -/
 @[simps] def comp (F : Multifunctor C D) (G : Multifunctor D E) : Multifunctor C E :=
   { obj := fun X ↦ G.obj (F.obj X), map := fun θ ↦ G.map (F.map θ),
     map_id := by simp, map_reindex := by simp, map_comp := by simp }
+
 /-- Object-map characterization of composite multifunctors `F.comp G`. -/
 lemma comp_def (F : Multifunctor C D) (G : Multifunctor D E) : (F.comp G).obj = G.obj ∘ F.obj := rfl
+
 /-- Left unitality of multifunctor composition. -/
 @[simp, grind =] theorem id_comp (F : Multifunctor C D) : (Multifunctor.id C).comp F = F := rfl
+
 /-- Right unitality of multifunctor composition. -/
 @[simp, grind =] theorem comp_id (F : Multifunctor C D) : F.comp (Multifunctor.id D) = F := rfl
+
 /-- Strict associativity of multifunctor composition. -/
 theorem comp_assoc (F : Multifunctor C D) (G : Multifunctor D E) (H : Multifunctor E K) :
     (F.comp G).comp H = F.comp (G.comp H) := rfl
@@ -317,12 +341,15 @@ instance instCategory : Category.{max u₁ v₂} (Multifunctor C D) where
       (SymmetricMulticategory.comp_id (η.app X))
   comp_id η := by ext X; exact SymmetricMulticategory.id_comp (η.app X)
   assoc η₁ η₂ η₃ := by ext X; exact (unary_postcomp_assoc (η₁.app X) (η₂.app X) (η₃.app X)).symm
+
 /-- Extensionality for morphisms in `Multifunctor C D` by componentwise equality. -/
 @[ext] lemma hom_ext {F G : Multifunctor C D} {η ζ : F ⟶ G} (h : ∀ X, η.app X = ζ.app X) : η = ζ :=
   MultinatTrans.ext (funext h)
+
 /-- Component of the identity multinatural transformation at `X`. -/
 @[simp, grind =] lemma id_app (F : Multifunctor C D) (X : C) :
     MultinatTrans.app (𝟙 F) X = SymmetricMulticategory.id (F.obj X) := rfl
+
 /-- Component of a vertical composite of multinatural transformations at `X`. -/
 @[simp, grind =] lemma comp_app {F G H : Multifunctor C D} (η : F ⟶ G) (ζ : G ⟶ H) (X : C) :
     (η ≫ ζ).app X = reindex (Equiv.uniqueSigma (α := PUnit) (fun _ ↦ PUnit)).symm
@@ -347,10 +374,13 @@ instance instCategory : Category.{v, u} (UnderlyingCat C) where
       (SymmetricMulticategory.comp_id f)
   comp_id f := SymmetricMulticategory.id_comp f
   assoc f g h := (unary_postcomp_assoc f g h).symm
+
 /-- Definition of morphisms in `UnderlyingCat C` as unary multimorphisms. -/
 lemma hom_def (X Y : UnderlyingCat C) : (X ⟶ Y) = Multihom (fun _ : PUnit ↦ X.as) Y.as := rfl
+
 /-- Definition of the identity morphism in `UnderlyingCat C`. -/
 lemma id_def (X : UnderlyingCat C) : 𝟙 X = SymmetricMulticategory.id X.as := rfl
+
 /-- Definition of morphism composition in `UnderlyingCat C`. -/
 lemma comp_def {X Y Z : UnderlyingCat C} (f : X ⟶ Y) (g : Y ⟶ Z) :
     f ≫ g = reindex (Equiv.uniqueSigma (α := PUnit) (fun _ ↦ PUnit)).symm
@@ -364,9 +394,11 @@ variable {C : Type u₁} [SymmetricMulticategory.{v₁, u₁} C]
 @[simps] def Multifunctor.toFunctor (F : Multifunctor C D) : UnderlyingCat C ⥤ UnderlyingCat D where
   obj X := ⟨F.obj X.as⟩; map f := F.map f; map_id X := F.map_id X.as
   map_comp f g := (F.map_reindex _ _).trans (congrArg (reindex _) (F.map_comp g (fun _ ↦ f)))
+
 /-- Object-map characterization of the restricted ordinary functor `F.toFunctor`. -/
 lemma Multifunctor.toFunctor_def (F : Multifunctor C D) :
     F.toFunctor.obj = fun X ↦ ⟨F.obj X.as⟩ := rfl
+
 /-- Restriction to underlying ordinary categories preserves composition of multifunctors. -/
 @[simp, grind =] lemma Multifunctor.toFunctor_comp (F : Multifunctor C D) (G : Multifunctor D E) :
     (F.comp G).toFunctor = F.toFunctor ⋙ G.toFunctor := rfl
@@ -374,6 +406,7 @@ end Restriction
 /-- Restriction to underlying ordinary categories sends the identity multifunctor to `𝟭`. -/
 @[simp, grind =] lemma Multifunctor.toFunctor_id (C : Type u₁) [SymmetricMulticategory.{v₁, u₁} C] :
     (Multifunctor.id C).toFunctor = 𝟭 (UnderlyingCat C) := rfl
+
 /-- Restriction 2-functor `Multifunctor C D ⥤ (UnderlyingCat C ⥤ UnderlyingCat D)`. -/
 @[simps] def underlying2Functor (C : Type u₁) [SymmetricMulticategory.{v₁, u₁} C]
     (D : Type u₂) [SymmetricMulticategory.{v₂, u₂} D] :
@@ -384,6 +417,7 @@ end Restriction
       naturality := fun {X _} f ↦ (η.naturality f).trans <|
         reindex_eq_of_eq (Equiv.ext fun ⟨⟩ ↦ rfl) rfl rfl
           (SymmetricMulticategory.comp (G.map f) (fun _ ↦ η.app X.as)) }
+
 /-- Object-map characterization of `underlying2Functor C D`. -/
 lemma underlying2Functor_def (C : Type u₁) [SymmetricMulticategory.{v₁, u₁} C]
     (D : Type u₂) [SymmetricMulticategory.{v₂, u₂} D] :
@@ -393,6 +427,7 @@ lemma underlying2Functor_def (C : Type u₁) [SymmetricMulticategory.{v₁, u₁
 @[ext] structure UnaryMulticat (A : Type u) : Type u where
   /-- The underlying object in `A`. -/
   as : A
+
 /-- Multimorphisms in `UnaryMulticat A`, consisting of `equiv : I ≃ PUnit` and `hom` in `A`. -/
 structure UnaryMultihom {A : Type u} [Category.{v, u} A]
     {I : Type} (X : I → UnaryMulticat A) (Y : UnaryMulticat A) : Type v where
@@ -400,6 +435,7 @@ structure UnaryMultihom {A : Type u} [Category.{v, u} A]
   equiv : I ≃ PUnit.{1}
   /-- Family of morphisms in `A` from `(X i).as` to `Y.as`. -/
   hom : (i : I) → (X i).as ⟶ Y.as
+
 /-- Extensionality for `UnaryMultihom` by equality of the underlying morphism families. -/
 @[ext] lemma UnaryMultihom.ext {A : Type u} [Category.{v, u} A] {I : Type}
     {X : I → UnaryMulticat A} {Y : UnaryMulticat A} {θ₁ θ₂ : UnaryMultihom X Y}
@@ -422,23 +458,29 @@ instance instSymmetricMulticategory : SymmetricMulticategory.{v, u} (UnaryMultic
   comp_id _ := UnaryMultihom.ext fun _ ↦ Category.id_comp _
   reindex_comp _ _ _ := UnaryMultihom.ext fun _ ↦ rfl
   comp_reindex _ _ _ := UnaryMultihom.ext fun _ ↦ rfl
+
 /-- The bijection field of the unary identity in `UnaryMulticat A` is `Equiv.refl PUnit`. -/
 @[simp, grind =] lemma id_equiv (X : UnaryMulticat A) :
     (SymmetricMulticategory.id X).equiv = Equiv.refl PUnit := rfl
+
 /-- The morphism family of the unary identity in `UnaryMulticat A` is constantly `𝟙 X.as`. -/
 @[simp, grind =] lemma id_hom (X : UnaryMulticat A) (u : PUnit) :
     (SymmetricMulticategory.id X).hom u = 𝟙 X.as := rfl
+
 /-- Bijection field of a reindexed multimorphism in `UnaryMulticat A`. -/
 @[simp, grind =] lemma reindex_equiv {X : I → UnaryMulticat A} {Y : UnaryMulticat A}
     (d : I' ≃ I) (θ : Multihom X Y) : (reindex d θ).equiv = d.trans θ.equiv := rfl
+
 /-- Morphism component of a reindexed multimorphism in `UnaryMulticat A`. -/
 @[simp, grind =] lemma reindex_hom {X : I → UnaryMulticat A} {Y : UnaryMulticat A}
     (d : I' ≃ I) (θ : Multihom X Y) (i' : I') : (reindex d θ).hom i' = θ.hom (d i') := rfl
+
 /-- Morphism component of a simultaneous composite in `UnaryMulticat A`. -/
 @[simp, grind =] lemma comp_hom {J : I → Type} [∀ i, Finite (J i)]
     {Y : I → UnaryMulticat A} {Z : UnaryMulticat A} {X : (i : I) → J i → UnaryMulticat A}
     (θ : Multihom Y Z) (φ : (i : I) → Multihom (X i) (Y i)) (p : Σ i, J i) :
     (SymmetricMulticategory.comp θ φ).hom p = (φ p.1).hom p.2 ≫ θ.hom p.1 := rfl
+
 /-- Binary multimorphism sets in `UnaryMulticat A` on `Fin 2` are empty. -/
 instance instIsEmptyMultihomFinTwo (X : Fin 2 → UnaryMulticat A) (Y : UnaryMulticat A) :
     IsEmpty (Multihom (I := Fin 2) X Y) :=
@@ -457,9 +499,11 @@ def underlyingUnaryEquiv (A : Type u) [Category.{v, u} A] :
       Iso.refl_hom, Category.comp_id, Category.id_comp]; exact UnaryMultihom.ext fun ⟨⟩ ↦ rfl
   counitIso := Iso.refl (𝟭 A)
   functor_unitIso_comp _ := Category.comp_id _
+
 /-- Object-map characterization of the forward functor of `underlyingUnaryEquiv A`. -/
 lemma underlyingUnaryEquiv_def (A : Type u) [Category.{v, u} A] :
     (underlyingUnaryEquiv A).functor.obj = fun X ↦ X.as.as := rfl
+
 /-- Morphism component of the inverse functor of `underlyingUnaryEquiv A`. -/
 @[simp, grind =] lemma underlyingUnaryEquiv_inverse_map_hom {A : Type u} [Category.{v, u} A]
     {X Y : A} (f : X ⟶ Y) (u : PUnit) : ((underlyingUnaryEquiv A).inverse.map f).hom u = f := rfl
@@ -468,12 +512,14 @@ variable {A : Type u₁} [Category.{v₁, u₁} A] {D : Type u₂} [SymmetricMul
 private lemma equiv_sigma_punit_eq {α : Type} (d₁ d₂ : α ≃ Σ _ : PUnit.{1}, PUnit.{1}) : d₁ = d₂ :=
   Equiv.ext fun x ↦ Sigma.ext (Subsingleton.elim (d₁ x).1 (d₂ x).1)
     (heq_of_eq (Subsingleton.elim (d₁ x).2 (d₂ x).2))
+
 private lemma exists_eq_const_profile {I : Type} [Finite I] {X : I → UnaryMulticat A}
     {Y : UnaryMulticat A} (θ : Multihom X Y) :
     ∃ X₀ : A, (fun _ : I ↦ (⟨X₀⟩ : UnaryMulticat A)) = X :=
   ⟨(X (θ.equiv.symm PUnit.unit)).as, funext fun i ↦
     congrArg (fun j ↦ (⟨(X j).as⟩ : UnaryMulticat A))
       (θ.equiv.injective (Subsingleton.elim (θ.equiv i) _)).symm⟩
+
 private lemma exists_eq_mk_const {I : Type} [Finite I] {X₀ : A} {Y : UnaryMulticat A}
     (θ : Multihom (fun _ : I ↦ (⟨X₀⟩ : UnaryMulticat A)) Y) :
     ∃ (e : I ≃ PUnit) (f : X₀ ⟶ Y.as), (⟨e, fun _ ↦ f⟩ : Multihom (fun _ : I ↦ ⟨X₀⟩) Y) = θ :=
@@ -516,9 +562,11 @@ private lemma exists_eq_mk_const {I : Type} [Finite I] {X₀ : A} {Y : UnaryMult
     exact ((comp_reindex (fun i ↦ (φ i).equiv) (reindex e (H.map g)) (fun _ ↦ H.map f₀)).trans <|
       (congrArg (reindex (Equiv.sigmaCongrRight fun i ↦ (φ i).equiv))
         (reindex_comp e (H.map g) (fun _ ↦ H.map f₀))).trans (reindex_trans _ _ _).symm).symm
+
 /-- Object-map characterization of `UnaryMulticat.liftMultifunctor H`. -/
 lemma UnaryMulticat.liftMultifunctor_def (H : A ⥤ UnderlyingCat D) :
     (UnaryMulticat.liftMultifunctor H).obj = fun X ↦ (H.obj X.as).as := rfl
+
 /-- Roundtrip identity for `UnaryMulticat.liftMultifunctor` on multifunctors. -/
 theorem UnaryMulticat.liftMultifunctor_comp_toFunctor (F : Multifunctor (UnaryMulticat A) D) :
     UnaryMulticat.liftMultifunctor ((underlyingUnaryEquiv A).inverse ⋙ F.toFunctor) = F := by
@@ -527,10 +575,12 @@ theorem UnaryMulticat.liftMultifunctor_comp_toFunctor (F : Multifunctor (UnaryMu
   exact heq_of_eq <| (congrProfile_apply_self _ _).trans <|
     (F.map_reindex e (⟨Equiv.refl PUnit, fun _ ↦ f⟩ : UnaryMultihom (fun _ ↦ ⟨X₀⟩) _)).symm.trans
       (congrArg F.map (UnaryMultihom.ext fun _ ↦ rfl))
+
 private lemma eqToHom_app_of_obj_eq {M₁ M₂ : Multifunctor (UnaryMulticat A) D} (hM : M₁ = M₂)
     (Z : UnaryMulticat A) (hZ : M₁.obj Z = M₂.obj Z) :
     (eqToHom hM).app Z = congrProfile (funext fun _ ↦ hZ.symm)
       (SymmetricMulticategory.id (M₂.obj Z)) := by subst hM; rfl
+
 private lemma eqToHom_lift_app (F : Multifunctor (UnaryMulticat A) D) (Z : UnaryMulticat A) :
     (eqToHom (UnaryMulticat.liftMultifunctor_comp_toFunctor F).symm).app Z =
       MultinatTrans.app (𝟙 F) Z :=
@@ -582,6 +632,7 @@ def unaryMultifunctorEquiv (A : Type u₁) [Category.{v₁, u₁} A]
       (Category.comp_id (β.app X)).trans (Category.id_comp (β.app X)).symm
   functor_unitIso_comp F := by
     exact NatTrans.ext <| funext fun X ↦ (Category.comp_id _).trans (eqToHom_lift_app F ⟨X⟩)
+
 /-- Action of the forward functor of `unaryMultifunctorEquiv A D` on objects. -/
 lemma unaryMultifunctorEquiv_def {A : Type u₁} [Category.{v₁, u₁} A]
     {D : Type u₂} [SymmetricMulticategory.{v₂, u₂} D] (F : Multifunctor (UnaryMulticat A) D) :
@@ -662,13 +713,16 @@ instance instSymmetricMulticategoryType : SymmetricMulticategory.{v, v + 1} (Typ
     obtain ⟨j', rfl⟩ := (τ i).surjective j; rw [Equiv.piCongrLeft_apply_apply]
     exact (Equiv.piCongrLeft_apply_apply (fun p : Σ i, J i ↦ X p.1 p.2)
       (Equiv.sigmaCongrRight τ) x ⟨i, j'⟩).symm
+
 /-- Evaluation of the unary identity multimorphism in `Type v`. -/
 @[simp, grind =] lemma type_id_apply (X : Type v) (x : PUnit → X) :
     SymmetricMulticategory.id X x = x PUnit.unit := rfl
+
 /-- Evaluation of contravariant bijection reindexing in `Type v`. -/
 @[simp, grind =] lemma type_reindex_apply {I I' : Type} [Finite I] [Finite I']
     {X : I → Type v} {Y : Type v} (e : I' ≃ I) (θ : Multihom X Y) (x : (i' : I') → X (e i')) :
     reindex e θ x = θ (e.piCongrLeft X x) := rfl
+
 /-- Evaluation of simultaneous composition in `Type v`. -/
 @[simp, grind =] lemma type_comp_apply {I : Type} [Finite I] {J : I → Type} [∀ i, Finite (J i)]
     {Y : I → Type v} {Z : Type v} {X : (i : I) → J i → Type v} (θ : Multihom Y Z)
@@ -685,11 +739,14 @@ instance instSymmetricMulticategoryType : SymmetricMulticategory.{v, v + 1} (Typ
     exact funext fun x ↦ congrArg f (funext fun ⟨⟩ ↦ rfl)
   counitIso := Iso.refl (𝟭 (Type v))
   functor_unitIso_comp _ := rfl
+
 /-- Object-map characterization of the forward functor of `underlyingTypeEquiv`. -/
 lemma underlyingTypeEquiv_def : underlyingTypeEquiv.{v}.functor.obj = UnderlyingCat.as := rfl
+
 /-- Evaluation of the forward functor of `underlyingTypeEquiv` on a unary multimorphism. -/
 @[simp, grind =] lemma underlyingTypeEquiv_functor_map_apply {X Y : UnderlyingCat (Type v)}
     (f : X ⟶ Y) (x : X.as) : underlyingTypeEquiv.functor.map f x = f fun _ ↦ x := rfl
+
 /-- Evaluation of the inverse functor of `underlyingTypeEquiv` on a function `X ⟶ Y`. -/
 @[simp, grind =] lemma underlyingTypeEquiv_inverse_map_apply {X Y : Type v}
     (f : X ⟶ Y) (x : PUnit → X) : underlyingTypeEquiv.inverse.map f x = f (x PUnit.unit) := rfl
@@ -703,21 +760,25 @@ namespace CartesianMulticat
 variable {C : Type u} [Category.{v, u} C] [HasFiniteProducts C]
 private lemma pi_π_comp_eqToHom {J : Type} [Finite J] (G : J → C) {j₁ j₂ : J} (hj : j₁ = j₂)
     (hG : G j₁ = G j₂) : Pi.π G j₁ ≫ eqToHom hG = Pi.π G j₂ := by subst hj; exact Category.comp_id _
+
 /-- Coordinate-permuting morphism `(∏ᶜ fun i' ↦ F (e i')) ⟶ (∏ᶜ F)` induced by `e : I' ≃ I`. -/
 noncomputable def piReindex {I I' : Type} [Finite I] [Finite I'] (F : I → C) (e : I' ≃ I) :
     (∏ᶜ fun i' ↦ F (e i')) ⟶ ∏ᶜ F :=
   Pi.lift fun i : I ↦
     Pi.π (fun i' ↦ F (e i')) (e.symm i) ≫ eqToHom (congrArg F (e.apply_symm_apply i))
+
 /-- Projecting after `piReindex F e` at `e i'` recovers the `i'`-th product projection. -/
 @[reassoc (attr := simp)]
 lemma piReindex_π_apply {I I' : Type} [Finite I] [Finite I'] (F : I → C) (e : I' ≃ I) (i' : I') :
     piReindex F e ≫ Pi.π F (e i') = Pi.π (fun j' ↦ F (e j')) i' := by
   rw [piReindex, Pi.lift_comp_π]
   exact pi_π_comp_eqToHom (fun j' ↦ F (e j')) (e.symm_apply_apply i') _
+
 /-- Reindexing a finite product along the identity bijection is the identity morphism. -/
 @[simp] lemma piReindex_refl {I : Type} [Finite I] (F : I → C) :
     piReindex F (Equiv.refl I) = 𝟙 (∏ᶜ F) :=
   Pi.hom_ext _ _ fun i ↦ by simpa using piReindex_π_apply F (Equiv.refl I) i
+
 /-- Functoriality of `piReindex` under composition of bijections. -/
 @[reassoc] lemma piReindex_trans {I₁ I₂ I₃ : Type} [Finite I₁] [Finite I₂] [Finite I₃]
     (F : I₃ → C) (e₁ : I₁ ≃ I₂) (e₂ : I₂ ≃ I₃) :
@@ -726,6 +787,7 @@ lemma piReindex_π_apply {I I' : Type} [Finite I] [Finite I'] (F : I → C) (e :
     obtain ⟨i₁, rfl⟩ := (e₁.trans e₂).surjective i₃
     simpa [Equiv.trans_apply] using (piReindex_π_apply F (e₁.trans e₂) i₁).trans
       (piReindex_π_apply (fun i₂ ↦ F (e₂ i₂)) e₁ i₁).symm
+
 private lemma comp_piLift_π {A B : C} {I : Type} [Finite I] {F : I → C}
     (r : A ⟶ B) (f : (i : I) → B ⟶ F i) (i : I) : (r ≫ Pi.lift f) ≫ Pi.π F i = r ≫ f i :=
   (Category.assoc r (Pi.lift f) (Pi.π F i)).trans (congrArg (r ≫ ·) (Pi.lift_comp_π f i))
@@ -789,16 +851,20 @@ noncomputable instance instSymmetricMulticategory :
       (fun p : Σ i, J i ↦ (X p.1 p.2).as) (Equiv.sigmaCongrRight τ) ⟨i, j'⟩).trans (Eq.symm ?_)
     exact (Category.assoc _ _ _).trans <|
       (congrArg _ (piReindex_π_apply (fun j ↦ (X i j).as) (τ i) j')).trans (Pi.lift_comp_π _ j')
+
 /-- Definition of multimorphisms in `CartesianMulticat C` as morphisms out of a finite product. -/
 lemma multihom_def {I : Type} [Finite I] (X : I → CartesianMulticat C) (Y : CartesianMulticat C) :
     Multihom X Y = ((∏ᶜ fun i ↦ (X i).as) ⟶ Y.as) := rfl
+
 /-- The unary identity multimorphism in `CartesianMulticat C` is the singleton projection. -/
 @[simp] lemma id_eq (X : CartesianMulticat C) :
     SymmetricMulticategory.id X = Pi.π (fun _ : PUnit ↦ X.as) PUnit.unit := rfl
+
 /-- Reindexing in `CartesianMulticat C` precomposes with `piReindex`. -/
 @[simp] lemma reindex_eq {I I' : Type} [Finite I] [Finite I']
     {X : I → CartesianMulticat C} {Y : CartesianMulticat C} (e : I' ≃ I) (θ : Multihom X Y) :
     reindex e θ = piReindex (fun i ↦ (X i).as) e ≫ θ := rfl
+
 /-- Simultaneous composition in `CartesianMulticat C` as a product lift followed by `θ`. -/
 @[simp] lemma comp_eq {I : Type} [Finite I] {J : I → Type} [∀ i, Finite (J i)]
     {Y : I → CartesianMulticat C} {Z : CartesianMulticat C}
@@ -845,6 +911,7 @@ noncomputable def underlyingCartesianEquiv (C : Type u) [Category.{v, u} C]
   counitIso := NatIso.ofComponents (fun X ↦ Iso.refl X) fun _ ↦ by simp
   functor_unitIso_comp X :=
     (Category.comp_id _).trans (Pi.lift_comp_π (fun _ : PUnit.{1} ↦ 𝟙 X.as.as) PUnit.unit)
+
 /-- Object-map characterization of the forward functor of `underlyingCartesianEquiv C`. -/
 lemma underlyingCartesianEquiv_def (C : Type u) [Category.{v, u} C] [HasFiniteProducts C] :
     (underlyingCartesianEquiv C).functor.obj = fun X ↦ X.as.as := rfl
@@ -877,6 +944,7 @@ finite-product-preserving functor `F : C ⥤ D`. -/
     refine Pi.hom_ext _ _ fun j ↦ ?_
     simp only [Category.assoc, piComparison_comp_π, Pi.lift_comp_π, ← F.map_comp,
       inv_piComparison_comp_map_π]
+
 /-- Object-map characterization of `Multifunctor.ofPreservesFiniteProducts F`. -/
 lemma Multifunctor.ofPreservesFiniteProducts_def :
     (Multifunctor.ofPreservesFiniteProducts F).obj = fun X ↦ ⟨F.obj X.as⟩ := rfl
@@ -911,14 +979,17 @@ instance instSymmetricMulticategory :
     congrFun (reindex_comp (C := Type v) σ θ.toFun (fun i ↦ (φ i).toFun)) m
   comp_reindex τ θ φ := MultilinearMap.ext fun m ↦
     congrFun (comp_reindex (C := Type v) τ θ.toFun (fun i ↦ (φ i).toFun)) m
+
 /-- Evaluation of the unary identity multimorphism in `SemimoduleCat.{v} R`. -/
 @[simp, grind =] lemma multihom_id_apply (M : SemimoduleCat.{v} R) (m : PUnit → M) :
     MultilinearMap.toFun (SymmetricMulticategory.id M) m = m PUnit.unit := rfl
+
 /-- Evaluation of contravariant bijection reindexing in `SemimoduleCat.{v} R`. -/
 @[simp, grind =] lemma multihom_reindex_apply {I I' : Type} [Finite I] [Finite I']
     {M : I → SemimoduleCat.{v} R} {N : SemimoduleCat.{v} R} (e : I' ≃ I) (θ : Multihom M N)
     (m : (i' : I') → M (e i')) : MultilinearMap.toFun (reindex e θ) m =
       MultilinearMap.toFun θ (e.piCongrLeft (fun i ↦ (M i : Type v)) m) := rfl
+
 /-- Evaluation of simultaneous multilinear composition in `SemimoduleCat.{v} R`. -/
 @[simp, grind =] lemma multihom_comp_apply {I : Type} [Finite I]
     {J : I → Type} [∀ i, Finite (J i)] {N : I → SemimoduleCat.{v} R} {P : SemimoduleCat.{v} R}
@@ -934,13 +1005,16 @@ variable (R : Type u) [Semiring R]
 @[simps] def forgetMultilinear : Multifunctor (SemimoduleCat.{v} R) (Type v) :=
   { obj := fun M ↦ M, map := fun θ ↦ θ.toFun,
     map_id := fun _ ↦ rfl, map_reindex := fun _ _ ↦ rfl, map_comp := fun _ _ ↦ rfl }
+
 /-- Object-map characterization of `forgetMultilinear R`. -/
 lemma forgetMultilinear_def : (forgetMultilinear.{v, u} R).obj = SemimoduleCat.carrier := rfl
+
 /-- The forgetful multifunctor `forgetMultilinear R` is injective on all multimorphism types. -/
 theorem forgetMultilinear_map_injective {I : Type} [Finite I]
     {M : I → SemimoduleCat.{v} R} {N : SemimoduleCat.{v} R} :
     Function.Injective ((forgetMultilinear.{v, u} R).map (I := I) (X := M) (Y := N)) :=
   fun _ _ h ↦ MultilinearMap.ext (congrFun h)
+
 /-- The underlying ordinary functor of `forgetMultilinear R` is faithful. -/
 instance instFaithfulForgetMultilinearToFunctor :
     (forgetMultilinear.{v, u} R).toFunctor.Faithful := ⟨fun h ↦ forgetMultilinear_map_injective R h⟩
@@ -960,14 +1034,17 @@ def underlyingSemimoduleEquiv :
   unitIso := NatIso.ofComponents (fun M ↦ Iso.refl M) fun _ ↦ by simp
   counitIso := NatIso.ofComponents (fun M ↦ Iso.refl M) fun _ ↦ by simp
   functor_unitIso_comp _ := by ext; rfl
+
 /-- Object-map characterization of the forward functor of `underlyingSemimoduleEquiv R`. -/
 lemma underlyingSemimoduleEquiv_def :
     (underlyingSemimoduleEquiv.{v, u} R).functor.obj = UnderlyingCat.as := rfl
+
 variable {R} in
 /-- Evaluation of the forward functor of `underlyingSemimoduleEquiv R` on a unary multimorphism. -/
 @[simp, grind =] lemma underlyingSemimoduleEquiv_functor_map_apply
     {M N : UnderlyingCat (SemimoduleCat.{v} R)} (f : M ⟶ N) (x : M.as) :
     (underlyingSemimoduleEquiv.{v, u} R).functor.map f x = MultilinearMap.toFun f fun _ ↦ x := rfl
+
 variable {R} in
 /-- Evaluation of the inverse functor of `underlyingSemimoduleEquiv R` on a linear morphism. -/
 @[simp, grind =] lemma underlyingSemimoduleEquiv_inverse_map_apply
@@ -981,14 +1058,17 @@ def intMulMultihom : Multihom (fun _ : Fin 2 ↦ SemimoduleCat.of ℤ ℤ) (Semi
   map_update_add' m i x y := by match i with | ⟨0, _⟩ => simp [add_mul] | ⟨1, _⟩ => simp [mul_add]
   map_update_smul' m i c x := by
     match i with | ⟨0, _⟩ => simp [mul_assoc] | ⟨1, _⟩ => simp [mul_left_comm]
+
 /-- Evaluation of `intMulMultihom` on a pair of integers. -/
 @[simp, grind =] lemma intMulMultihom_apply (m : Fin 2 → ℤ) :
     MultilinearMap.toFun intMulMultihom m = m 0 * m 1 := rfl
+
 /-- Multiplication `(m 0) * (m 1)` on `ℤ` lifts to a binary multimorphism under
 `forgetMultilinear ℤ`. -/
 theorem exists_multihom_int_mul :
     ∃ θ : Multihom (fun _ : Fin 2 ↦ SemimoduleCat.of ℤ ℤ) (SemimoduleCat.of ℤ ℤ),
       (forgetMultilinear.{0, 0} ℤ).map θ = fun m : Fin 2 → ℤ ↦ m 0 * m 1 := ⟨intMulMultihom, rfl⟩
+
 /-- The constant binary map `fun _ : Fin 2 → ℤ ↦ (1 : ℤ)` in `Type 0` does not lift to any binary
 multimorphism on `SemimoduleCat.of ℤ ℤ` in the multilinear symmetric multicategory. -/
 theorem not_exists_multihom_int_const_one :

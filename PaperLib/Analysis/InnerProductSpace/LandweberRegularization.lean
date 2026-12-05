@@ -65,18 +65,23 @@ variable {H₁ H₂ : Type*} [SeminormedAddCommGroup H₁] [NormedSpace ℝ H₁
 
 /-- The affine least-squares residual `y - (y₀ + A x)` for `A : H₁ →L[ℝ] H₂`. -/
 def affineResidual (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) : H₂ := y - (y₀ + A x)
+
 theorem affineResidual_def (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) :
     A.affineResidual y₀ y = fun x ↦ y - (y₀ + A x) := rfl
+
 @[simp, grind =] theorem affineResidual_apply (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) :
     A.affineResidual y₀ y x = y - (y₀ + A x) := rfl
 
 /-- The affine least-squares misfit functional `(1 / 2) * ‖y - (y₀ + A x)‖ ^ 2`. -/
 noncomputable def affineMisfit (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) : ℝ :=
   (1 / 2 : ℝ) * ‖y - (y₀ + A x)‖ ^ 2
+
 theorem affineMisfit_def (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) :
     A.affineMisfit y₀ y = fun x ↦ (1 / 2 : ℝ) * ‖y - (y₀ + A x)‖ ^ 2 := rfl
+
 @[simp, grind =] theorem affineMisfit_apply (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) :
     A.affineMisfit y₀ y x = (1 / 2 : ℝ) * ‖y - (y₀ + A x)‖ ^ 2 := rfl
+
 theorem affineMisfit_nonneg (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) :
     0 ≤ A.affineMisfit y₀ y x := by rw [affineMisfit_apply]; positivity
 
@@ -116,8 +121,10 @@ theorem gradient_affineMisfit (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H�
 `A.adjoint (A x) = A.adjoint (y - y₀)`. -/
 def IsNormalSolution (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) : Prop :=
   A.adjoint (A x) = A.adjoint (y - y₀)
+
 theorem isNormalSolution_def (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) :
     A.IsNormalSolution y₀ y x = (A.adjoint (A x) = A.adjoint (y - y₀)) := rfl
+
 @[simp, grind =] theorem isNormalSolution_iff (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) :
     A.IsNormalSolution y₀ y x ↔ A.adjoint (A x) = A.adjoint (y - y₀) := Iff.rfl
 
@@ -214,16 +221,23 @@ private lemma norm_adjoint_apply_le {A : H₁ →L[ℝ] H₂} (hA : ‖A‖ ≤ 
 
 /-- The source Gram operator `A.adjoint ∘L A : H₁ →L[ℝ] H₁`. -/
 noncomputable def gramOp (A : H₁ →L[ℝ] H₂) : H₁ →L[ℝ] H₁ := A.adjoint.comp A
+
 theorem gramOp_def (A : H₁ →L[ℝ] H₂) : A.gramOp = A.adjoint ∘L A := rfl
+
 @[simp, grind =] theorem gramOp_apply (A : H₁ →L[ℝ] H₂) (x : H₁) :
     A.gramOp x = A.adjoint (A x) := rfl
+
 theorem isPositive_gramOp (A : H₁ →L[ℝ] H₂) : A.gramOp.IsPositive := isPositive_adjoint_comp_self A
+
 theorem isSelfAdjoint_gramOp (A : H₁ →L[ℝ] H₂) : IsSelfAdjoint A.gramOp :=
   A.isPositive_gramOp.isSelfAdjoint
+
 theorem nonneg_gramOp (A : H₁ →L[ℝ] H₂) : 0 ≤ A.gramOp :=
   nonneg_iff_isPositive.mpr A.isPositive_gramOp
+
 theorem opNorm_gramOp (A : H₁ →L[ℝ] H₂) : ‖A.gramOp‖ = ‖A‖ ^ 2 := by
   rw [gramOp_def, norm_adjoint_comp_self, sq]
+
 theorem ker_gramOp (A : H₁ →L[ℝ] H₂) :
     LinearMap.ker (A.gramOp : H₁ →ₗ[ℝ] H₁) = LinearMap.ker (A : H₁ →ₗ[ℝ] H₂) :=
   ker_adjoint_comp_self A
@@ -238,13 +252,18 @@ theorem gramOp_le_one_of_opNorm_le_one (A : H₁ →L[ℝ] H₂) (hA : ‖A‖ �
 
 /-- The Landweber error propagation operator `1 - A.adjoint ∘L A : H₁ →L[ℝ] H₁`. -/
 noncomputable def landweberErrorOp (A : H₁ →L[ℝ] H₂) : H₁ →L[ℝ] H₁ := 1 - A.adjoint.comp A
+
 theorem landweberErrorOp_def (A : H₁ →L[ℝ] H₂) : A.landweberErrorOp = 1 - A.adjoint ∘L A := rfl
+
 @[simp, grind =] theorem landweberErrorOp_apply (A : H₁ →L[ℝ] H₂) (x : H₁) :
     A.landweberErrorOp x = x - A.adjoint (A x) := rfl
+
 theorem isSelfAdjoint_landweberErrorOp (A : H₁ →L[ℝ] H₂) : IsSelfAdjoint A.landweberErrorOp :=
   (IsSelfAdjoint.one _).sub A.isSelfAdjoint_gramOp
+
 theorem nonneg_landweberErrorOp (A : H₁ →L[ℝ] H₂) (hA : ‖A‖ ≤ 1) : 0 ≤ A.landweberErrorOp :=
   sub_nonneg.mpr (A.gramOp_le_one_of_opNorm_le_one hA)
+
 theorem landweberErrorOp_le_one (A : H₁ →L[ℝ] H₂) : A.landweberErrorOp ≤ 1 :=
   sub_le_self 1 A.nonneg_gramOp
 
@@ -312,19 +331,24 @@ theorem landweberErrorOp_pow_mem_orthogonal_ker (A : H₁ →L[ℝ] H₂) {x : H
 /-- One Landweber iteration step `x ↦ x + A.adjoint (y - (y₀ + A x))`. -/
 noncomputable def landweberStep (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) : H₁ :=
   x + A.adjoint (y - (y₀ + A x))
+
 theorem landweberStep_def (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) :
     A.landweberStep y₀ y x = x + A.adjoint (y - (y₀ + A x)) := rfl
+
 @[simp, grind =] theorem landweberStep_sub (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x₁ x₂ : H₁) :
     A.landweberStep y₀ y x₁ - A.landweberStep y₀ y x₂ = A.landweberErrorOp (x₁ - x₂) := by
   simp only [landweberStep_def, landweberErrorOp_apply, map_sub, map_add]; abel
+
 theorem landweberStep_sub_add (A : H₁ →L[ℝ] H₂) (y₀ y₁ y₂ : H₂) (x₁ x₂ : H₁) :
     A.landweberStep y₀ y₁ x₁ - A.landweberStep y₀ y₂ x₂ =
       A.landweberErrorOp (x₁ - x₂) + A.adjoint (y₁ - y₂) := by
   simp only [landweberStep_def, landweberErrorOp_apply, map_sub, map_add]; abel
+
 @[simp] theorem landweberStep_eq_self_iff (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x : H₁) :
     A.landweberStep y₀ y x = x ↔ A.IsNormalSolution y₀ y x := by
   rw [landweberStep_def, add_eq_left, isNormalSolution_iff_adjoint_affineResidual_eq_zero,
     affineResidual_apply]
+
 @[grind =] theorem landweberStep_eq_self_of_isNormalSolution (A : H₁ →L[ℝ] H₂)
     {y₀ y : H₂} {x : H₁} (hx : A.IsNormalSolution y₀ y x) : A.landweberStep y₀ y x = x :=
   (A.landweberStep_eq_self_iff y₀ y x).mpr hx
@@ -332,11 +356,14 @@ theorem landweberStep_sub_add (A : H₁ →L[ℝ] H₂) (y₀ y₁ y₂ : H₂) 
 /-- The `k`-th Landweber iterate starting from `x₀`, defined via `Nat.iterate`. -/
 noncomputable def landweberIter (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x₀ : H₁) (k : ℕ) : H₁ :=
   (A.landweberStep y₀ y)^[k] x₀
+
 @[simp, grind =] theorem landweberIter_zero (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x₀ : H₁) :
     A.landweberIter y₀ y x₀ 0 = x₀ := rfl
+
 @[simp, grind =] theorem landweberIter_succ (A : H₁ →L[ℝ] H₂) (y₀ y : H₂) (x₀ : H₁) (k : ℕ) :
     A.landweberIter y₀ y x₀ (k + 1) = A.landweberStep y₀ y (A.landweberIter y₀ y x₀ k) :=
   Function.iterate_succ_apply' (A.landweberStep y₀ y) k x₀
+
 @[grind =] theorem landweberIter_fixed_of_isNormalSolution (A : H₁ →L[ℝ] H₂)
     {y₀ y : H₂} {x₀ : H₁} (hx₀ : A.IsNormalSolution y₀ y x₀) (k : ℕ) :
     A.landweberIter y₀ y x₀ k = x₀ := by

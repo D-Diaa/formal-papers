@@ -57,31 +57,40 @@ section Minkowski
 variable {n : ℕ} (x y z : Euc[n + 1])
 theorem minkowskiInner_def :
     minkowskiInner x y = -(x 0 * y 0) + ∑ i : Fin n, x i.succ * y i.succ := rfl
+
 /-- Symmetry of the Minkowski bilinear form. -/
 theorem minkowskiInner_comm : minkowskiInner x y = minkowskiInner y x := by
   simp only [minkowskiInner_def, mul_comm]
+
 @[simp, grind =] theorem minkowskiInner_zero_left : minkowskiInner (0 : Euc[n + 1]) y = 0 := by
   simp [minkowskiInner_def]
+
 @[simp, grind =] theorem minkowskiInner_zero_right : minkowskiInner x (0 : Euc[n + 1]) = 0 := by
   simp [minkowskiInner_def]
+
 /-- Left additivity of the Minkowski bilinear form. -/
 theorem minkowskiInner_add_left :
     minkowskiInner (x + y) z = minkowskiInner x z + minkowskiInner y z := by
   simp only [minkowskiInner_def, PiLp.add_apply, add_mul, Finset.sum_add_distrib]; ring
+
 /-- Right additivity of the Minkowski bilinear form. -/
 theorem minkowskiInner_add_right :
     minkowskiInner x (y + z) = minkowskiInner x y + minkowskiInner x z := by
   rw [minkowskiInner_comm, minkowskiInner_add_left, minkowskiInner_comm y, minkowskiInner_comm z]
+
 /-- Left homogeneity of the Minkowski bilinear form. -/
 theorem minkowskiInner_smul_left (c : ℝ) : minkowskiInner (c • x) y = c * minkowskiInner x y := by
   simp only [minkowskiInner_def, PiLp.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]; ring
+
 /-- Right homogeneity of the Minkowski bilinear form. -/
 theorem minkowskiInner_smul_right (c : ℝ) : minkowskiInner x (c • y) = c * minkowskiInner x y := by
   rw [minkowskiInner_comm, minkowskiInner_smul_left, minkowskiInner_comm]
+
 /-- Left-subtraction distributivity of the Minkowski bilinear form. -/
 theorem minkowskiInner_sub_left :
     minkowskiInner (x - y) z = minkowskiInner x z - minkowskiInner y z := by
   simp only [minkowskiInner_def, PiLp.sub_apply, sub_mul, Finset.sum_sub_distrib]; ring
+
 /-- Right-subtraction distributivity of the Minkowski bilinear form. -/
 theorem minkowskiInner_sub_right :
     minkowskiInner x (y - z) = minkowskiInner x y - minkowskiInner x z := by
@@ -90,19 +99,24 @@ end Minkowski
 
 /-- Hyperbolic `n`-space `ℍⁿ` modeled as `{x ∈ ℝ^{n+1} : x₀ > 0 ∧ ⟨x, x⟩_M = -1}`. -/
 def HyperbolicSpace (n : ℕ) : Type := {x : Euc[n + 1] // 0 < x 0 ∧ minkowskiInner x x = -1}
+
 /-- Subspace topology on `HyperbolicSpace n` inherited from `ℝ^{n+1}`. -/
 noncomputable instance instTopologicalSpaceHyperbolicSpace (n : ℕ) :
     TopologicalSpace (HyperbolicSpace n) :=
   inferInstanceAs (TopologicalSpace {x : Euc[n + 1] // 0 < x 0 ∧ minkowskiInner x x = -1})
+
 /-- Ambient Euclidean bornology on `HyperbolicSpace n`. -/
 noncomputable instance instBornologyHyperbolicSpace (n : ℕ) : Bornology (HyperbolicSpace n) :=
   inferInstanceAs (Bornology {x : Euc[n + 1] // 0 < x 0 ∧ minkowskiInner x x = -1})
+
 /-- The canonical basepoint `(1, 0, …, 0) ∈ ℍⁿ`. -/
 noncomputable def hypOrigin (n : ℕ) : HyperbolicSpace n :=
   ⟨EuclideanSpace.single 0 (1 : ℝ), by
     refine ⟨by simp, ?_⟩; simp [minkowskiInner_def, Fin.succ_ne_zero]⟩
+
 @[simp, grind =] theorem coe_hypOrigin (n : ℕ) :
     (hypOrigin n).1 = EuclideanSpace.single 0 (1 : ℝ) := rfl
+
 /-- Hyperbolic space `ℍ^{n+1}` is nontrivial. -/
 theorem nontrivial_hyperbolicSpace (n : ℕ) : Nontrivial (HyperbolicSpace (n + 1)) := by
   let qVec : Euc[n + 2] :=
@@ -141,6 +155,7 @@ private lemma minkowskiInner_hyperbolic_decomp :
   have hinner : inner ℝ px qx = ∑ i : Fin n, p.1 i.succ * q.1 i.succ := by
     rw [PiLp.inner_apply]; exact Finset.sum_congr rfl fun i _ ↦ by simp [px, qx, mul_comm]
   exact ⟨hnorm_eq p, hnorm_eq q, by rw [minkowskiInner_def, hinner]⟩
+
 /-- Reverse Cauchy–Schwarz inequality on `ℍⁿ`: `⟨p, q⟩_M ≤ -1`. -/
 theorem minkowskiInner_le_neg_one : minkowskiInner p.1 q.1 ≤ -1 := by
   set px : Euc[n] := WithLp.toLp 2 (fun i : Fin n ↦ p.1 i.succ)
@@ -151,6 +166,7 @@ theorem minkowskiInner_le_neg_one : minkowskiInner p.1 q.1 ≤ -1 := by
     nlinarith [sq_nonneg (‖px‖ - ‖qx‖)]
   nlinarith [mul_nonneg p.2.1.le q.2.1.le, (by positivity : 0 ≤ 1 + ‖px‖ * ‖qx‖),
     real_inner_le_norm px qx]
+
 /-- Equality holds in `⟨p, q⟩_M ≤ -1` if and only if `p = q`. -/
 theorem minkowskiInner_eq_neg_one_iff : minkowskiInner p.1 q.1 = -1 ↔ p = q := by
   refine ⟨fun heq ↦ ?_, fun h ↦ h ▸ p.2.2⟩
@@ -172,15 +188,21 @@ theorem minkowskiInner_eq_neg_one_iff : minkowskiInner p.1 q.1 = -1 ↔ p = q :=
     (by rw [norm_sub_sq_real, heq_inner, hnorm_eq]; ring)))
   apply Subtype.ext; ext i
   exact Fin.cases h0_eq (fun j ↦ congrFun (congrArg WithLp.ofLp hpx_eq) j) i
+
 /-- Geodesic distance on `ℍⁿ`: `d_ℍ(p, q) = arcosh(-⟨p, q⟩_M)`. -/
 noncomputable def hypDist : ℝ := Real.arcosh (-minkowskiInner p.1 q.1)
+
 theorem hypDist_def : hypDist p q = Real.arcosh (-minkowskiInner p.1 q.1) := rfl
+
 /-- Hyperbolic geodesic distance is nonnegative. -/
 theorem hypDist_nonneg : 0 ≤ hypDist p q :=
   Real.arcosh_nonneg (by linarith [minkowskiInner_le_neg_one p q])
+
 @[simp, grind =] theorem hypDist_self : hypDist p p = 0 := by simp [hypDist_def, p.2.2]
+
 /-- Symmetry of hyperbolic geodesic distance. -/
 theorem hypDist_comm : hypDist p q = hypDist q p := by simp only [hypDist_def, minkowskiInner_comm]
+
 /-- Hyperbolic geodesic distance vanishes if and only if the points coincide. -/
 theorem hypDist_eq_zero_iff : hypDist p q = 0 ↔ p = q := by
   rw [hypDist_def, Real.arcosh_eq_zero_iff (by linarith [minkowskiInner_le_neg_one p q]),
@@ -215,10 +237,12 @@ noncomputable def hyperbolicToModelMetric (n : ℕ) :
     apply _root_.SpaceForm.HyperbolicSpace.ext; apply
       PaperLib.Geometry.Hyperbolic.HyperboloidSpace.ext
     ext <;> simp [_root_.SpaceForm.HyperbolicSpace.toHyperboloid_def]
+
 @[simp, grind =] theorem coe_toHyperboloid_hyperbolicToModelMetric {n : ℕ}
     (p : HyperbolicSpace n) : ((hyperbolicToModelMetric n p).toHyperboloid : ℝ × Euc[n]) =
       (p.1 0, WithLp.toLp 2 (fun i : Fin n ↦ p.1 i.succ)) := by
   rw [_root_.SpaceForm.HyperbolicSpace.toHyperboloid_def]; rfl
+
 /-- `hyperbolicToModelMetric n` preserves geodesic distance identically. -/
 @[simp, grind =] theorem dist_hyperbolicToModelMetric {n : ℕ} (p q : HyperbolicSpace n) :
     dist (hyperbolicToModelMetric n p) (hyperbolicToModelMetric n q) = hypDist p q := by
@@ -230,6 +254,7 @@ noncomputable def hyperbolicToModelMetric (n : ℕ) :
   have heq : Real.cosh (dist (hyperbolicToModelMetric n p) (hyperbolicToModelMetric n q)) =
       -minkowskiInner p.1 q.1 := by linarith [(minkowskiInner_hyperbolic_decomp p q).2.2]
   rw [hypDist_def, ← heq, Real.arcosh_cosh dist_nonneg]
+
 /-- Triangle inequality for the geodesic distance `hypDist` on `ℍⁿ`. -/
 theorem hypDist_triangle {n : ℕ} (p q r : HyperbolicSpace n) :
     hypDist p r ≤ hypDist p q + hypDist q r := by
@@ -242,11 +267,14 @@ variable {n : ℕ} (p q : HyperbolicSpace n)
 /-- Parallel transport along the unique geodesic in `ℍⁿ` from `p` to `q`. -/
 noncomputable def hypParallelTransport (v : Euc[n + 1]) : Euc[n + 1] :=
   v + (minkowskiInner v q.1 / (1 - minkowskiInner p.1 q.1)) • (p.1 + q.1)
+
 theorem hypParallelTransport_def (v : Euc[n + 1]) : hypParallelTransport p q v =
     v + (minkowskiInner v q.1 / (1 - minkowskiInner p.1 q.1)) • (p.1 + q.1) := rfl
+
 /-- Parallel transport from `p` to `p` acts as the identity on `T_p ℍⁿ`. -/
 theorem hypParallelTransport_self {v : Euc[n + 1]} (hv : minkowskiInner v p.1 = 0) :
     hypParallelTransport p p v = v := by simp [hypParallelTransport_def, hv]
+
 /-- Parallel transport maps every ambient vector into `T_q ℍⁿ`. -/
 theorem minkowskiInner_hypParallelTransport_target_eq_zero (v : Euc[n + 1]) :
     minkowskiInner (hypParallelTransport p q v) q.1 = 0 := by
@@ -254,6 +282,7 @@ theorem minkowskiInner_hypParallelTransport_target_eq_zero (v : Euc[n + 1]) :
   rw [hypParallelTransport_def, minkowskiInner_add_left, minkowskiInner_smul_left,
     minkowskiInner_add_left, q.2.2]
   field_simp [hden]; ring
+
 /-- Parallel transport along the unique geodesic in `ℍⁿ` preserves the Minkowski inner product. -/
 theorem minkowskiInner_hypParallelTransport {u v : Euc[n + 1]}
     (hu : minkowskiInner u p.1 = 0) (hv : minkowskiInner v p.1 = 0) :
@@ -271,6 +300,7 @@ theorem minkowskiInner_hypParallelTransport {u v : Euc[n + 1]}
     minkowskiInner_add_right, minkowskiInner_add_right, minkowskiInner_smul_right,
     minkowskiInner_smul_left, minkowskiInner_smul_left, minkowskiInner_smul_right, hupq, hvpq, hpq]
   field_simp [hden]; ring
+
 private lemma minkowskiInner_hyperbolic_tangent_aux {v : Euc[n + 1]}
     (hv : minkowskiInner p.1 v = 0) :
     let vx : Euc[n] := WithLp.toLp 2 (fun i : Fin n ↦ v i.succ)
@@ -290,11 +320,13 @@ private lemma minkowskiInner_hyperbolic_tangent_aux {v : Euc[n + 1]}
     rw [← hpv, ← mul_pow]
     simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm px vx) 2
   constructor <;> nlinarith [hp, hvM, hcs]
+
 /-- The Minkowski quadratic form is nonnegative on every tangent space `T_p ℍⁿ`. -/
 theorem minkowskiInner_self_nonneg_of_tangent {v : Euc[n + 1]} (hv : minkowskiInner p.1 v = 0) :
     0 ≤ minkowskiInner v v := by
   nlinarith [(minkowskiInner_hyperbolic_tangent_aux p hv).1, sq_pos_of_pos p.2.1,
     sq_nonneg ‖(WithLp.toLp 2 (fun i : Fin n ↦ v i.succ) : Euc[n])‖]
+
 /-- A tangent vector `v ∈ T_p ℍⁿ` is null for the Minkowski form if and only if `v = 0`. -/
 theorem minkowskiInner_self_eq_zero_iff_of_tangent {v : Euc[n + 1]}
     (hv : minkowskiInner p.1 v = 0) : minkowskiInner v v = 0 ↔ v = 0 := by
@@ -310,18 +342,23 @@ end HyperbolicParallelTransport
 
 /-- The open northern hemisphere `𝕊ⁿ₊ = {x ∈ ℝ^{n+1} : ‖x‖ = 1 ∧ x₀ > 0}`. -/
 def OpenHemisphere (n : ℕ) : Type := {x : Euc[n + 1] // ‖x‖ = 1 ∧ 0 < x 0}
+
 /-- Subspace topology on `OpenHemisphere n` inherited from `ℝ^{n+1}`. -/
 noncomputable instance instTopologicalSpaceOpenHemisphere (n : ℕ) :
     TopologicalSpace (OpenHemisphere n) :=
   inferInstanceAs (TopologicalSpace {x : Euc[n + 1] // ‖x‖ = 1 ∧ 0 < x 0})
+
 /-- Ambient Euclidean bornology on `OpenHemisphere n`. -/
 noncomputable instance instBornologyOpenHemisphere (n : ℕ) : Bornology (OpenHemisphere n) :=
   inferInstanceAs (Bornology {x : Euc[n + 1] // ‖x‖ = 1 ∧ 0 < x 0})
+
 /-- The north pole `(1, 0, …, 0) ∈ 𝕊ⁿ₊`. -/
 noncomputable def hemisphereNorthPole (n : ℕ) : OpenHemisphere n :=
   ⟨EuclideanSpace.single 0 (1 : ℝ), by simp⟩
+
 @[simp, grind =] theorem coe_hemisphereNorthPole (n : ℕ) :
     (hemisphereNorthPole n).1 = EuclideanSpace.single 0 (1 : ℝ) := rfl
+
 /-- The open hemisphere `𝕊^{n+1}_+` is nontrivial. -/
 theorem nontrivial_openHemisphere (n : ℕ) : Nontrivial (OpenHemisphere (n + 1)) := by
   let qVec : Euc[n + 2] := (3 / 5 : ℝ) • EuclideanSpace.single 0 (1 : ℝ) +
@@ -350,28 +387,37 @@ theorem neg_one_lt_inner_openHemisphere : -1 < inner ℝ p.1 q.1 := by
   have h0 : p.1 0 + q.1 0 = 0 := by
     simpa using congrFun (congrArg WithLp.ofLp (norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm))) 0
   linarith [p.2.2, q.2.2]
+
 /-- Any two points in the open hemisphere have inner product at most `1`. -/
 theorem inner_openHemisphere_le_one : inner ℝ p.1 q.1 ≤ 1 := by
   have h := real_inner_le_norm p.1 q.1; rwa [p.2.1, q.2.1, mul_one] at h
+
 /-- Two points in the open hemisphere have inner product `1` if and only if they coincide. -/
 theorem inner_openHemisphere_eq_one_iff : inner ℝ p.1 q.1 = 1 ↔ p = q := by
   refine ⟨fun heq ↦ ?_, fun h ↦ by rw [h, real_inner_self_eq_norm_sq, q.2.1, one_pow]⟩
   have hnorm : ‖p.1 - q.1‖ ^ 2 = 0 := by rw [norm_sub_sq_real, p.2.1, q.2.1, heq]; ring
   exact Subtype.ext (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm)))
+
 /-- Geodesic distance on the open hemisphere: `d_𝕊(p, q) = arccos⟨p, q⟩`. -/
 noncomputable def hemisphereDist : ℝ := Real.arccos (inner ℝ p.1 q.1)
+
 theorem hemisphereDist_def : hemisphereDist p q = Real.arccos (inner ℝ p.1 q.1) := rfl
+
 /-- Spherical geodesic distance on `𝕊ⁿ₊` is nonnegative. -/
 theorem hemisphereDist_nonneg : 0 ≤ hemisphereDist p q := Real.arccos_nonneg _
+
 @[simp, grind =] theorem hemisphereDist_self : hemisphereDist p p = 0 := by
   rw [hemisphereDist_def, real_inner_self_eq_norm_sq, p.2.1, one_pow, Real.arccos_one]
+
 /-- Symmetry of geodesic distance on `𝕊ⁿ₊`. -/
 theorem hemisphereDist_comm : hemisphereDist p q = hemisphereDist q p := by
   simp only [hemisphereDist_def, real_inner_comm]
+
 /-- Geodesic distance on `𝕊ⁿ₊` vanishes if and only if the points coincide. -/
 theorem hemisphereDist_eq_zero_iff : hemisphereDist p q = 0 ↔ p = q := by
   rw [hemisphereDist_def, Real.arccos_eq_zero, ← inner_openHemisphere_eq_one_iff]
   exact ⟨fun h ↦ le_antisymm (inner_openHemisphere_le_one p q) h, fun h ↦ h.ge⟩
+
 /-- Geodesic distance on the open hemisphere is strictly less than `π`. -/
 theorem hemisphereDist_lt_pi : hemisphereDist p q < Real.pi :=
   Real.arccos_lt_pi.mpr (neg_one_lt_inner_openHemisphere p q)
@@ -380,16 +426,20 @@ end Hemisphere
 /-- Explicit isometric inclusion `𝕊ⁿ₊ → SpaceForm.SphereSpace n 1` into the unit sphere. -/
 def openHemisphereToSphereSpace (n : ℕ) (p : OpenHemisphere n) :
     _root_.SpaceForm.SphereSpace n 1 := ⟨⟨p.1, by simp [p.2.1]⟩⟩
+
 theorem openHemisphereToSphereSpace_def {n : ℕ} (p : OpenHemisphere n) :
     openHemisphereToSphereSpace n p = ⟨⟨p.1, by simp [p.2.1]⟩⟩ := rfl
+
 @[simp, grind =] theorem coe_val_openHemisphereToSphereSpace {n : ℕ} (p : OpenHemisphere n) :
     ((openHemisphereToSphereSpace n p).val : Euc[n + 1]) = p.1 := rfl
+
 /-- `openHemisphereToSphereSpace n` preserves geodesic distance identically. -/
 @[simp, grind =] theorem dist_openHemisphereToSphereSpace {n : ℕ} (p q : OpenHemisphere n) :
     dist (openHemisphereToSphereSpace n p) (openHemisphereToSphereSpace n q) =
       hemisphereDist p q := by
   rw [_root_.SpaceForm.SphereSpace.dist_eq_of_pos zero_lt_one, Real.sqrt_one, div_one,
     coe_val_openHemisphereToSphereSpace, coe_val_openHemisphereToSphereSpace, hemisphereDist_def]
+
 /-- Triangle inequality for the geodesic distance `hemisphereDist` on `𝕊ⁿ₊`. -/
 theorem hemisphereDist_triangle {n : ℕ} (p q r : OpenHemisphere n) :
     hemisphereDist p r ≤ hemisphereDist p q + hemisphereDist q r := by
@@ -402,11 +452,14 @@ variable {n : ℕ} (p q : OpenHemisphere n)
 /-- Parallel transport along the unique minimizing geodesic in `𝕊ⁿ₊` from `p` to `q`. -/
 noncomputable def hemisphereParallelTransport (v : Euc[n + 1]) : Euc[n + 1] :=
   v - (inner ℝ v q.1 / (1 + inner ℝ p.1 q.1)) • (p.1 + q.1)
+
 theorem hemisphereParallelTransport_def (v : Euc[n + 1]) : hemisphereParallelTransport p q v =
     v - (inner ℝ v q.1 / (1 + inner ℝ p.1 q.1)) • (p.1 + q.1) := rfl
+
 /-- Parallel transport from `p` to `p` acts as the identity on `T_p 𝕊ⁿ₊`. -/
 theorem hemisphereParallelTransport_self {v : Euc[n + 1]} (hv : inner ℝ v p.1 = 0) :
     hemisphereParallelTransport p p v = v := by simp [hemisphereParallelTransport_def, hv]
+
 /-- Parallel transport maps every ambient vector into `T_q 𝕊ⁿ₊`. -/
 theorem inner_hemisphereParallelTransport_target_eq_zero (v : Euc[n + 1]) :
     inner ℝ (hemisphereParallelTransport p q v) q.1 = 0 := by
@@ -414,6 +467,7 @@ theorem inner_hemisphereParallelTransport_target_eq_zero (v : Euc[n + 1]) :
   rw [hemisphereParallelTransport_def, inner_sub_left, real_inner_smul_left, inner_add_left,
     real_inner_self_eq_norm_sq, q.2.1, one_pow]
   field_simp [hden]; ring
+
 /-- Parallel transport along the unique geodesic in `𝕊ⁿ₊` preserves the Euclidean inner product. -/
 theorem inner_hemisphereParallelTransport {u v : Euc[n + 1]}
     (hu : inner ℝ u p.1 = 0) (hv : inner ℝ v p.1 = 0) :
@@ -438,38 +492,46 @@ end HemisphereParallelTransport
 inductive SpaceFormKind : Type where
   | euclidean | hyperbolic | openHemisphere
   deriving DecidableEq
+
 /-- The underlying point carrier of the `n`-dimensional space form of kind `k`. -/
 def SpaceForm : SpaceFormKind → ℕ → Type
   | .euclidean, n => Euc[n]
   | .hyperbolic, n => HyperbolicSpace n
   | .openHemisphere, n => OpenHemisphere n
+
 /-- The ambient Euclidean space carrying tangent vectors for the space form of kind `k`. -/
 def SpaceFormAmbient : SpaceFormKind → ℕ → Type
   | .euclidean, n => Euc[n]
   | .hyperbolic, n => Euc[n + 1]
   | .openHemisphere, n => Euc[n + 1]
+
 /-- Canonical topology on `SpaceForm k n`, induced from the ambient Euclidean topology. -/
 noncomputable instance instTopologicalSpaceSpaceForm (k : SpaceFormKind) (n : ℕ) :
     TopologicalSpace (SpaceForm k n) := match k with
   | .euclidean => inferInstanceAs (TopologicalSpace Euc[n])
   | .hyperbolic => inferInstanceAs (TopologicalSpace (HyperbolicSpace n))
   | .openHemisphere => inferInstanceAs (TopologicalSpace (OpenHemisphere n))
+
 /-- Canonical bornology on `SpaceForm k n`, induced from the ambient Euclidean norm. -/
 noncomputable instance instBornologySpaceForm (k : SpaceFormKind) (n : ℕ) :
     Bornology (SpaceForm k n) := match k with
   | .euclidean => inferInstanceAs (Bornology Euc[n])
   | .hyperbolic => inferInstanceAs (Bornology (HyperbolicSpace n))
   | .openHemisphere => inferInstanceAs (Bornology (OpenHemisphere n))
+
 /-- Geodesic distance on the unified space form `𝕄ⁿ_+`. -/
 noncomputable def spaceFormDist : {k : SpaceFormKind} → {n : ℕ} →
     SpaceForm k n → SpaceForm k n → ℝ
   | .euclidean, n, p, q => @dist Euc[n] _ p q
   | .hyperbolic, _, p, q => hypDist p q
   | .openHemisphere, _, p, q => hemisphereDist p q
+
 @[simp, grind =] theorem spaceFormDist_euclidean {n : ℕ} (p q : Euc[n]) :
     spaceFormDist (k := .euclidean) p q = dist p q := rfl
+
 @[simp, grind =] theorem spaceFormDist_hyperbolic {n : ℕ} (p q : HyperbolicSpace n) :
     spaceFormDist (k := .hyperbolic) p q = hypDist p q := rfl
+
 @[simp, grind =] theorem spaceFormDist_openHemisphere {n : ℕ} (p q : OpenHemisphere n) :
     spaceFormDist (k := .openHemisphere) p q = hemisphereDist p q := rfl
 
@@ -479,39 +541,52 @@ variable {k : SpaceFormKind} {n : ℕ}
 theorem spaceFormDist_nonneg (p q : SpaceForm k n) : 0 ≤ spaceFormDist p q := by
   cases k <;> [exact @dist_nonneg Euc[n] _ p q; exact hypDist_nonneg p q;
     exact hemisphereDist_nonneg p q]
+
 @[simp, grind =] theorem spaceFormDist_self (p : SpaceForm k n) : spaceFormDist p p = 0 := by
   cases k <;> [exact @dist_self Euc[n] _ p; exact hypDist_self p; exact hemisphereDist_self p]
+
 /-- Symmetry of unified space-form geodesic distance. -/
 theorem spaceFormDist_comm (p q : SpaceForm k n) : spaceFormDist p q = spaceFormDist q p := by
   cases k <;> [exact @dist_comm Euc[n] _ p q; exact hypDist_comm p q;
     exact hemisphereDist_comm p q]
+
 /-- Unified space-form geodesic distance vanishes if and only if the points coincide. -/
 theorem spaceFormDist_eq_zero_iff (p q : SpaceForm k n) : spaceFormDist p q = 0 ↔ p = q := by
   cases k <;> [exact @dist_eq_zero Euc[n] _ p q; exact hypDist_eq_zero_iff p q;
     exact hemisphereDist_eq_zero_iff p q]
+
 /-- Triangle inequality for `spaceFormDist` across all three space forms. -/
 theorem spaceFormDist_triangle (p q r : SpaceForm k n) :
     spaceFormDist p r ≤ spaceFormDist p q + spaceFormDist q r := by
   cases k <;> [exact @dist_triangle Euc[n] _ p q r; exact hypDist_triangle p q r;
     exact hemisphereDist_triangle p q r]
+
 /-- Open geodesic ball `B_r^d(c)` in `𝕄ⁿ_+`. -/
 def spaceFormBall (c : SpaceForm k n) (r : ℝ) : Set (SpaceForm k n) := {p | spaceFormDist p c < r}
+
 theorem spaceFormBall_def (c : SpaceForm k n) (r : ℝ) :
     spaceFormBall c r = {p | spaceFormDist p c < r} := rfl
+
 @[simp, grind =] theorem mem_spaceFormBall_iff {c p : SpaceForm k n} {r : ℝ} :
     p ∈ spaceFormBall c r ↔ spaceFormDist p c < r := Iff.rfl
+
 /-- Closed geodesic ball `B̄_r^d(c)` in `𝕄ⁿ_+`. -/
 def spaceFormClosedBall (c : SpaceForm k n) (r : ℝ) : Set (SpaceForm k n) :=
   {p | spaceFormDist p c ≤ r}
+
 theorem spaceFormClosedBall_def (c : SpaceForm k n) (r : ℝ) :
     spaceFormClosedBall c r = {p | spaceFormDist p c ≤ r} := rfl
+
 @[simp, grind =] theorem mem_spaceFormClosedBall_iff {c p : SpaceForm k n} {r : ℝ} :
     p ∈ spaceFormClosedBall c r ↔ spaceFormDist p c ≤ r := Iff.rfl
+
 /-- Geodesic sphere `∂B_r^d(c)` in `𝕄ⁿ_+`. -/
 def spaceFormSphere (c : SpaceForm k n) (r : ℝ) : Set (SpaceForm k n) :=
   {p | spaceFormDist p c = r}
+
 theorem spaceFormSphere_def (c : SpaceForm k n) (r : ℝ) :
     spaceFormSphere c r = {p | spaceFormDist p c = r} := rfl
+
 @[simp, grind =] theorem mem_spaceFormSphere_iff {c p : SpaceForm k n} {r : ℝ} :
     p ∈ spaceFormSphere c r ↔ spaceFormDist p c = r := Iff.rfl
 end UnifiedSpaceForm
@@ -519,6 +594,7 @@ end UnifiedSpaceForm
 /-- Every closed geodesic ball in Euclidean space `ℝⁿ` is compact. -/
 theorem isCompact_spaceFormClosedBall_euclidean {n : ℕ} (c : Euc[n]) (r : ℝ) :
     IsCompact (spaceFormClosedBall (k := .euclidean) c r) := isCompact_closedBall c r
+
 private lemma continuous_minkowskiInner_self (n : ℕ) :
     Continuous (fun x : Euc[n + 1] ↦ minkowskiInner x x) := by
   simp only [minkowskiInner_def]
@@ -526,12 +602,14 @@ private lemma continuous_minkowskiInner_self (n : ℕ) :
     (EuclideanSpace.proj (𝕜 := ℝ) 0).continuous).neg).add
     ((ContDiff.sum (n := (1 : ℕ)) fun i _ ↦ (EuclideanSpace.proj (𝕜 := ℝ) i.succ).contDiff.mul
       (EuclideanSpace.proj (𝕜 := ℝ) i.succ).contDiff).continuous)
+
 private lemma continuous_minkowskiInner_left {n : ℕ} (y : Euc[n + 1]) :
     Continuous (fun x : Euc[n + 1] ↦ minkowskiInner x y) := by
   simp only [minkowskiInner_def]
   exact (((EuclideanSpace.proj (𝕜 := ℝ) 0).continuous.mul continuous_const).neg).add
     ((ContDiff.sum (n := (1 : ℕ)) fun i _ ↦
       (EuclideanSpace.proj (𝕜 := ℝ) i.succ).contDiff.mul contDiff_const).continuous)
+
 /-- Every closed geodesic ball in hyperbolic space `ℍⁿ` is compact. -/
 theorem isCompact_spaceFormClosedBall_hyperbolic {n : ℕ} (c : HyperbolicSpace n) (r : ℝ) :
     IsCompact (spaceFormClosedBall (k := .hyperbolic) c r) := by
@@ -585,10 +663,12 @@ theorem isCompact_spaceFormClosedBall_hyperbolic {n : ℕ} (c : HyperbolicSpace 
         rw [Real.norm_eq_abs, sq_abs, hsum]; linarith
       nlinarith [Real.one_le_cosh (r + hypDist c (hypOrigin n)), norm_nonneg p.1, p.2.1]
     exact Metric.isCompact_iff_isClosed_bounded.mpr ⟨hclosed, hbdd⟩
+
 private lemma arccos_le_iff_cos_le {x y : ℝ} (hx : x ∈ Set.Icc (-1 : ℝ) 1) (hy0 : 0 ≤ y)
     (hyπ : y ≤ Real.pi) : Real.arccos x ≤ y ↔ Real.cos y ≤ x := by
   conv_lhs => rw [← Real.arccos_cos hy0 hyπ]
   exact Real.strictAntiOn_arccos.le_iff_ge hx (Real.cos_mem_Icc y)
+
 /-- Every closed geodesic ball `B̄_r^d(c)` in `𝕊ⁿ_+` with `d_𝕊(c, o_𝕊) + r < π / 2` is compact. -/
 theorem isCompact_spaceFormClosedBall_openHemisphere {n : ℕ} {c : OpenHemisphere n} {r : ℝ}
     (hr : hemisphereDist c (hemisphereNorthPole n) + r < Real.pi / 2) :
@@ -642,41 +722,48 @@ noncomputable def spaceFormParallelTransport : {k : SpaceFormKind} → {n : ℕ}
   | .euclidean, _, _, _, v => v
   | .hyperbolic, _, p, q, v => hypParallelTransport p q v
   | .openHemisphere, _, p, q, v => hemisphereParallelTransport p q v
+
 /-- Canonical normed additive commutative group structure on `SpaceFormAmbient k n`. -/
 noncomputable instance instNormedAddCommGroupSpaceFormAmbient (k : SpaceFormKind) (n : ℕ) :
     NormedAddCommGroup (SpaceFormAmbient k n) := match k with
   | .euclidean => inferInstanceAs (NormedAddCommGroup Euc[n])
   | .hyperbolic => inferInstanceAs (NormedAddCommGroup Euc[n + 1])
   | .openHemisphere => inferInstanceAs (NormedAddCommGroup Euc[n + 1])
+
 /-- Canonical real inner product space structure on `SpaceFormAmbient k n`. -/
 noncomputable instance instInnerProductSpaceSpaceFormAmbient (k : SpaceFormKind) (n : ℕ) :
     InnerProductSpace ℝ (SpaceFormAmbient k n) := match k with
   | .euclidean => inferInstanceAs (InnerProductSpace ℝ Euc[n])
   | .hyperbolic => inferInstanceAs (InnerProductSpace ℝ Euc[n + 1])
   | .openHemisphere => inferInstanceAs (InnerProductSpace ℝ Euc[n + 1])
+
 /-- Canonical ambient embedding of `SpaceForm k n` into `SpaceFormAmbient k n`. -/
 def spaceFormVal {k : SpaceFormKind} {n : ℕ} : SpaceForm k n → SpaceFormAmbient k n := match k with
   | .euclidean => fun (p : Euc[n]) ↦ p
   | .hyperbolic => fun (p : HyperbolicSpace n) ↦ p.1
   | .openHemisphere => fun (p : OpenHemisphere n) ↦ p.1
+
 /-- Intrinsic space-form inner product on `SpaceFormAmbient k n`. -/
 noncomputable def spaceFormInner (k : SpaceFormKind) (n : ℕ) :
     SpaceFormAmbient k n → SpaceFormAmbient k n → ℝ := match k with
   | .euclidean => fun (u v : Euc[n]) ↦ inner ℝ u v
   | .hyperbolic => fun (u v : Euc[n + 1]) ↦ minkowskiInner u v
   | .openHemisphere => fun (u v : Euc[n + 1]) ↦ inner ℝ u v
+
 /-- Intrinsic Riemannian tangent norm on `T_p 𝕄ⁿ_+`. -/
 noncomputable def spaceFormTangentNorm (k : SpaceFormKind) (n : ℕ) : SpaceFormAmbient k n → ℝ :=
   match k with
   | .euclidean => fun (v : Euc[n]) ↦ ‖v‖
   | .hyperbolic => fun (v : Euc[n + 1]) ↦ Real.sqrt (minkowskiInner v v)
   | .openHemisphere => fun (v : Euc[n + 1]) ↦ ‖v‖
+
 /-- Tangency condition asserting that an ambient vector `v` lies in `T_p 𝕄ⁿ_+`. -/
 def IsSpaceFormTangent {k : SpaceFormKind} {n : ℕ} :
     SpaceForm k n → SpaceFormAmbient k n → Prop := match k with
   | .euclidean => fun _ _ ↦ True
   | .hyperbolic => fun (p : HyperbolicSpace n) v ↦ minkowskiInner p.1 v = 0
   | .openHemisphere => fun (p : OpenHemisphere n) (v : Euc[n + 1]) ↦ inner ℝ p.1 v = 0
+
 /-- Orthogonal projection of an ambient vector `v` onto `T_p 𝕄ⁿ_+`. -/
 noncomputable def spaceFormTangentProj {k : SpaceFormKind} {n : ℕ} :
     SpaceForm k n → SpaceFormAmbient k n → SpaceFormAmbient k n := match k with
@@ -688,41 +775,58 @@ section SpaceFormTangentSimp
 variable {n : ℕ}
 @[simp, grind =] theorem spaceFormParallelTransport_euclidean (p q v : Euc[n]) :
     spaceFormParallelTransport (k := .euclidean) p q v = v := rfl
+
 @[simp, grind =] theorem spaceFormParallelTransport_hyperbolic (p q : HyperbolicSpace n)
     (v : Euc[n + 1]) :
     spaceFormParallelTransport (k := .hyperbolic) p q v = hypParallelTransport p q v := rfl
+
 @[simp, grind =] theorem spaceFormParallelTransport_openHemisphere (p q : OpenHemisphere n)
     (v : Euc[n + 1]) :
     spaceFormParallelTransport (k := .openHemisphere) p q v = hemisphereParallelTransport p q v :=
   rfl
+
 @[simp, grind =] theorem spaceFormVal_euclidean (p : Euc[n]) :
     spaceFormVal (k := .euclidean) p = p := rfl
+
 @[simp, grind =] theorem spaceFormVal_hyperbolic (p : HyperbolicSpace n) :
     spaceFormVal (k := .hyperbolic) p = p.1 := rfl
+
 @[simp, grind =] theorem spaceFormVal_openHemisphere (p : OpenHemisphere n) :
     spaceFormVal (k := .openHemisphere) p = p.1 := rfl
+
 @[simp, grind =] theorem spaceFormInner_euclidean (u v : Euc[n]) :
     spaceFormInner .euclidean n u v = inner ℝ u v := rfl
+
 @[simp, grind =] theorem spaceFormInner_hyperbolic (u v : Euc[n + 1]) :
     spaceFormInner .hyperbolic n u v = minkowskiInner u v := rfl
+
 @[simp, grind =] theorem spaceFormInner_openHemisphere (u v : Euc[n + 1]) :
     spaceFormInner .openHemisphere n u v = inner ℝ u v := rfl
+
 @[simp, grind =] theorem spaceFormTangentNorm_euclidean (v : Euc[n]) :
     spaceFormTangentNorm .euclidean n v = ‖v‖ := rfl
+
 @[simp, grind =] theorem spaceFormTangentNorm_hyperbolic (v : Euc[n + 1]) :
     spaceFormTangentNorm .hyperbolic n v = Real.sqrt (minkowskiInner v v) := rfl
+
 @[simp, grind =] theorem spaceFormTangentNorm_openHemisphere (v : Euc[n + 1]) :
     spaceFormTangentNorm .openHemisphere n v = ‖v‖ := rfl
+
 @[simp] theorem isSpaceFormTangent_euclidean (p v : Euc[n]) :
     IsSpaceFormTangent (k := .euclidean) p v := trivial
+
 @[simp, grind =] theorem isSpaceFormTangent_hyperbolic (p : HyperbolicSpace n) (v : Euc[n + 1]) :
     IsSpaceFormTangent (k := .hyperbolic) p v ↔ minkowskiInner p.1 v = 0 := Iff.rfl
+
 @[simp, grind =] theorem isSpaceFormTangent_openHemisphere (p : OpenHemisphere n) (v : Euc[n + 1]) :
     IsSpaceFormTangent (k := .openHemisphere) p v ↔ inner ℝ p.1 v = 0 := Iff.rfl
+
 @[simp, grind =] theorem spaceFormTangentProj_euclidean (p v : Euc[n]) :
     spaceFormTangentProj (k := .euclidean) p v = v := rfl
+
 @[simp, grind =] theorem spaceFormTangentProj_hyperbolic (p : HyperbolicSpace n) (v : Euc[n + 1]) :
     spaceFormTangentProj (k := .hyperbolic) p v = v + minkowskiInner p.1 v • p.1 := rfl
+
 @[simp, grind =] theorem spaceFormTangentProj_openHemisphere (p : OpenHemisphere n)
     (v : Euc[n + 1]) :
     spaceFormTangentProj (k := .openHemisphere) p v = v - inner ℝ p.1 v • p.1 := rfl
@@ -733,6 +837,7 @@ theorem spaceFormTangentNorm_nonneg (k : SpaceFormKind) (n : ℕ) (v : SpaceForm
     0 ≤ spaceFormTangentNorm k n v := by
   cases k <;> [exact norm_nonneg (v : Euc[n]); exact Real.sqrt_nonneg _;
     exact norm_nonneg (v : Euc[n + 1])]
+
 @[simp] theorem spaceFormTangentNorm_zero (k : SpaceFormKind) (n : ℕ) :
     spaceFormTangentNorm k n 0 = 0 := by
   cases k with
@@ -741,6 +846,7 @@ theorem spaceFormTangentNorm_nonneg (k : SpaceFormKind) (n : ℕ) (v : SpaceForm
     rw [norm_eq_zero.mp (@norm_zero (SpaceFormAmbient .hyperbolic n) _)]
     exact (by simp : Real.sqrt (minkowskiInner (0 : Euc[n + 1]) 0) = 0)
   | openHemisphere => exact norm_zero
+
 @[simp] theorem isSpaceFormTangent_zero {k : SpaceFormKind} {n : ℕ} (p : SpaceForm k n) :
     IsSpaceFormTangent p 0 := by
   cases k with
@@ -751,10 +857,12 @@ theorem spaceFormTangentNorm_nonneg (k : SpaceFormKind) (n : ℕ) (v : SpaceForm
   | openHemisphere =>
     rw [norm_eq_zero.mp (@norm_zero (SpaceFormAmbient .openHemisphere n) _)]
     exact inner_zero_right (spaceFormVal (k := .openHemisphere) p)
+
 /-- Negative witness: the position vector of `hypOrigin n` is not tangent to `ℍⁿ`. -/
 theorem not_isSpaceFormTangent_hypOrigin_self (n : ℕ) :
     ¬ IsSpaceFormTangent (k := .hyperbolic) (hypOrigin n) (hypOrigin n).1 := by
   rw [isSpaceFormTangent_hyperbolic, (hypOrigin n).2.2]; norm_num
+
 /-- Geodesic parallel transport from `p` to `p` fixes every tangent vector at `p`. -/
 @[simp] theorem spaceFormParallelTransport_self {k : SpaceFormKind} {n : ℕ}
     {p : SpaceForm k n} {v : SpaceFormAmbient k n} (hv : IsSpaceFormTangent p v) :
@@ -767,6 +875,7 @@ theorem not_isSpaceFormTangent_hypOrigin_self (n : ℕ) :
   | openHemisphere => exact (show ∀ (p : OpenHemisphere n) (v : Euc[n + 1]),
       inner ℝ p.1 v = 0 → hemisphereParallelTransport p p v = v from fun p _ h ↦
         hemisphereParallelTransport_self p (by rwa [real_inner_comm])) p v hv
+
 /-- Orthogonal projection always lands in `T_p 𝕄ⁿ_+`. -/
 theorem isSpaceFormTangent_spaceFormTangentProj {k : SpaceFormKind} {n : ℕ}
     (p : SpaceForm k n) (v : SpaceFormAmbient k n) :
@@ -779,6 +888,7 @@ theorem isSpaceFormTangent_spaceFormTangentProj {k : SpaceFormKind} {n : ℕ}
   | openHemisphere => exact (show ∀ (p : OpenHemisphere n) (v : Euc[n + 1]),
       inner ℝ p.1 (v - inner ℝ p.1 v • p.1) = 0 from fun p v ↦ by
         rw [inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq, p.2.1]; ring) p v
+
 /-- Orthogonal tangent projection fixes every tangent vector. -/
 theorem spaceFormTangentProj_of_tangent {k : SpaceFormKind} {n : ℕ}
     {p : SpaceForm k n} {v : SpaceFormAmbient k n} (hv : IsSpaceFormTangent p v) :
@@ -791,6 +901,7 @@ theorem spaceFormTangentProj_of_tangent {k : SpaceFormKind} {n : ℕ}
   | openHemisphere => exact (show ∀ (p : OpenHemisphere n) (v : Euc[n + 1]),
       inner ℝ p.1 v = 0 → v - inner ℝ p.1 v • p.1 = v from
       fun _ _ h ↦ by rw [h, zero_smul, sub_zero]) p v hv
+
 /-- A tangent vector has zero intrinsic norm if and only if it is the zero vector. -/
 theorem spaceFormTangentNorm_eq_zero_iff_of_tangent {k : SpaceFormKind} {n : ℕ}
     {p : SpaceForm k n} {v : SpaceFormAmbient k n} (hv : IsSpaceFormTangent p v) :
@@ -804,6 +915,7 @@ theorem spaceFormTangentNorm_eq_zero_iff_of_tangent {k : SpaceFormKind} {n : ℕ
         rw [Real.sqrt_eq_zero (minkowskiInner_self_nonneg_of_tangent p h),
           minkowskiInner_self_eq_zero_iff_of_tangent p h]) p v hv
   | openHemisphere => exact norm_eq_zero
+
 /-- The square of the intrinsic tangent norm equals the intrinsic inner product with itself. -/
 theorem spaceFormTangentNorm_sq_of_tangent {k : SpaceFormKind} {n : ℕ}
     {p : SpaceForm k n} {v : SpaceFormAmbient k n} (hv : IsSpaceFormTangent p v) :
@@ -811,6 +923,7 @@ theorem spaceFormTangentNorm_sq_of_tangent {k : SpaceFormKind} {n : ℕ}
   cases k <;> [exact (real_inner_self_eq_norm_sq (v : Euc[n])).symm;
     exact Real.sq_sqrt (minkowskiInner_self_nonneg_of_tangent p hv);
     exact (real_inner_self_eq_norm_sq (v : Euc[n + 1])).symm]
+
 /-- Scaling a tangent vector scales its intrinsic norm by `|c|`. -/
 theorem spaceFormTangentNorm_smul_of_tangent {k : SpaceFormKind} {n : ℕ}
     {p : SpaceForm k n} {v : SpaceFormAmbient k n} (hv : IsSpaceFormTangent p v) (c : ℝ) :
@@ -825,6 +938,7 @@ theorem spaceFormTangentNorm_smul_of_tangent {k : SpaceFormKind} {n : ℕ}
         Real.sqrt_sq_eq_abs]) p v hv
   | openHemisphere => exact (show ∀ u : Euc[n + 1], ‖c • u‖ = |c| * ‖u‖ from
       fun _ ↦ by rw [norm_smul, Real.norm_eq_abs]) v
+
 /-- Parallel transport preserves the intrinsic tangent norm on `T_p 𝕄ⁿ_+`. -/
 theorem spaceFormTangentNorm_spaceFormParallelTransport {k : SpaceFormKind} {n : ℕ}
     (p q : SpaceForm k n) {v : SpaceFormAmbient k n} (hv : IsSpaceFormTangent p v) :
@@ -854,6 +968,7 @@ noncomputable def spaceFormExp (k : SpaceFormKind) (n : ℕ) :
       if t = 0 then p.1 else Real.cosh t • p.1 + (Real.sinh t / t) • v
   | .openHemisphere => fun (p : OpenHemisphere n) (v : Euc[n + 1]) ↦
       let t := ‖v‖; if t = 0 then p.1 else Real.cos t • p.1 + (Real.sin t / t) • v
+
 @[simp] theorem spaceFormExp_zero (k : SpaceFormKind) (n : ℕ) (p : SpaceForm k n) :
     spaceFormExp k n p 0 = spaceFormVal p := by
   cases k with
@@ -869,6 +984,7 @@ noncomputable def spaceFormExp (k : SpaceFormKind) (n : ℕ) :
     rw [norm_eq_zero.mp (@norm_zero (SpaceFormAmbient .openHemisphere n) _)]
     exact (show ∀ q : OpenHemisphere n, (let t := ‖(0 : Euc[n + 1])‖
       if t = 0 then q.1 else Real.cos t • q.1 + (Real.sin t / t) • 0) = q.1 from fun _ ↦ by simp) p
+
 /-- For every tangent vector `v ∈ T_p ℍⁿ`, `exp_p(v)` lies in `ℍⁿ`. -/
 theorem spaceFormExp_hyp_mem {n : ℕ} (p : HyperbolicSpace n) {v : Euc[n + 1]}
     (hv : IsSpaceFormTangent (k := .hyperbolic) p v) :
@@ -896,6 +1012,7 @@ theorem spaceFormExp_hyp_mem {n : ℕ} (p : HyperbolicSpace n) {v : Euc[n + 1]}
         minkowskiInner_smul_right, minkowskiInner_smul_left, minkowskiInner_smul_right,
         minkowskiInner_smul_left, minkowskiInner_smul_right, p.2.2, hv, hv_comm, ← ht_sq]
       field_simp [ht]; linear_combination -t * Real.cosh_sq_sub_sinh_sq t
+
 /-- For every tangent vector `v ∈ T_p 𝕊ⁿ_+`, `exp_p(v)` has unit Euclidean norm. -/
 theorem spaceFormExp_hemisphere_norm {n : ℕ} (p : OpenHemisphere n) {v : Euc[n + 1]}
     (hv : IsSpaceFormTangent (k := .openHemisphere) p v) :
@@ -912,6 +1029,7 @@ theorem spaceFormExp_hemisphere_norm {n : ℕ} (p : OpenHemisphere n) {v : Euc[n
       exact Real.cos_sq_add_sin_sq t
     exact (sq_eq_one_iff.mp hsq).resolve_right
       (by linarith [norm_nonneg (Real.cos t • p.1 + (Real.sin t / t) • v)])
+
 private lemma exp_smul_unit_aux {E : Type*} [AddCommGroup E] [Module ℝ E]
     {c s : ℝ → ℝ} (hc0 : c 0 = 1) (hs0 : s 0 = 0) (heven : ∀ x, c |x| = c x)
     (hodd : ∀ x, s (-x) = -s x) (p u : E) (t : ℝ) :
@@ -923,6 +1041,7 @@ private lemma exp_smul_unit_aux {E : Type*} [AddCommGroup E] [Module ℝ E]
       · rw [abs_of_neg hneg, hodd]; field_simp [hneg.ne]
       · rw [abs_of_pos hpos]; field_simp [hpos.ne]
     simp only [abs_ne_zero.mpr ht, ↓reduceIte, heven, smul_smul, hmul]
+
 /-- Unified unit-speed geodesic formula for `spaceFormExp k n p (t • u)`. -/
 theorem spaceFormExp_smul_unit {k : SpaceFormKind} {n : ℕ} (p : SpaceForm k n)
     {u : SpaceFormAmbient k n} (hu : IsSpaceFormTangent p u)
@@ -962,16 +1081,19 @@ noncomputable def spaceFormSphereOutwardNormal (k : SpaceFormKind) (n : ℕ) :
   | .euclidean => fun (c : Euc[n]) r (p : Euc[n]) ↦ r⁻¹ • (p - c)
   | .hyperbolic => fun (c : HyperbolicSpace n) r p ↦ (Real.sinh r)⁻¹ • (Real.cosh r • p.1 - c.1)
   | .openHemisphere => fun (c : OpenHemisphere n) r p ↦ (Real.sin r)⁻¹ • (Real.cos r • p.1 - c.1)
+
 private lemma hyp_mem_sphere_inner {n : ℕ} {c p : HyperbolicSpace n} {r : ℝ}
     (hp : hypDist p c = r) : minkowskiInner p.1 c.1 = -Real.cosh r := by
   have h := Real.cosh_arcosh (x := -minkowskiInner p.1 c.1)
     (by linarith [minkowskiInner_le_neg_one p c])
   rw [← hypDist_def, hp] at h; linarith
+
 private lemma hemi_mem_sphere_inner {n : ℕ} {c p : OpenHemisphere n} {r : ℝ}
     (hp : hemisphereDist p c = r) : inner ℝ p.1 c.1 = Real.cos r := by
   have h := Real.cos_arccos (neg_one_lt_inner_openHemisphere p c).le
     (inner_openHemisphere_le_one p c)
   rw [← hemisphereDist_def, hp] at h; exact h.symm
+
 /-- The outward normal to `∂B_r^d(c)` at `p` lies in `T_p 𝕄ⁿ_+`. -/
 theorem isSpaceFormTangent_spaceFormSphereOutwardNormal {k : SpaceFormKind} {n : ℕ}
     {c p : SpaceForm k n} {r : ℝ} (hp : p ∈ spaceFormSphere c r) :
@@ -986,6 +1108,7 @@ theorem isSpaceFormTangent_spaceFormSphereOutwardNormal {k : SpaceFormKind} {n :
       inner ℝ p.1 ((Real.sin r)⁻¹ • (Real.cos r • p.1 - c.1)) = 0 from fun _ p hp ↦ by
         rw [real_inner_smul_right, inner_sub_right, real_inner_smul_right,
           real_inner_self_eq_norm_sq, p.2.1, hemi_mem_sphere_inner hp]; ring) c p hp
+
 /-- The outward normal of `∂B_r^d(c)` (`r > 0`) has unit intrinsic tangent norm. -/
 theorem spaceFormTangentNorm_spaceFormSphereOutwardNormal {k : SpaceFormKind} {n : ℕ}
     {c p : SpaceForm k n} {r : ℝ} (hr : 0 < r) (hp : p ∈ spaceFormSphere c r) :
@@ -1021,8 +1144,10 @@ theorem spaceFormTangentNorm_spaceFormSphereOutwardNormal {k : SpaceFormKind} {n
 /-- Ambient Minkowski gradient of `Ψ : ℝ^{n+1} → ℝ` at `x`, negating coordinate `0`. -/
 noncomputable def minkowskiGrad {n : ℕ} (Ψ : Euc[n + 1] → ℝ) (x : Euc[n + 1]) : Euc[n + 1] :=
   WithLp.toLp 2 (fun i : Fin (n + 1) ↦ if i = 0 then -(gradient Ψ x 0) else gradient Ψ x i)
+
 theorem minkowskiGrad_def {n : ℕ} (Ψ : Euc[n + 1] → ℝ) (x : Euc[n + 1]) : minkowskiGrad Ψ x =
     WithLp.toLp 2 (fun i : Fin (n + 1) ↦ if i = 0 then -(gradient Ψ x 0) else gradient Ψ x i) := rfl
+
 /-- `minkowskiInner (minkowskiGrad Ψ x) v` equals `inner ℝ (gradient Ψ x) v`. -/
 theorem minkowskiInner_minkowskiGrad {n : ℕ} (Ψ : Euc[n + 1] → ℝ) (x v : Euc[n + 1]) :
     minkowskiInner (minkowskiGrad Ψ x) v = inner ℝ (gradient Ψ x) v := by
@@ -1030,10 +1155,13 @@ theorem minkowskiInner_minkowskiGrad {n : ℕ} (Ψ : Euc[n + 1] → ℝ) (x v : 
   simp only [minkowskiGrad_def, Fin.succ_ne_zero, ↓reduceIte, RCLike.inner_apply, conj_trivial,
     PiLp.toLp_apply]; ring_nf; congr 1
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 @[simp] theorem minkowskiGrad_const {n : ℕ} (c : ℝ) (x : Euc[n + 1]) :
     minkowskiGrad (fun _ ↦ c) x = 0 := by ext i; simp [minkowskiGrad_def]
+
 @[simp, grind =] theorem minkowskiGrad_zero {n : ℕ} (x : Euc[n + 1]) :
     minkowskiGrad (0 : Euc[n + 1] → ℝ) x = 0 := minkowskiGrad_const 0 x
+
 /-- Intrinsic space-form Riemannian gradient `∇_𝕄 Ψ(p) ∈ T_p 𝕄ⁿ_+` of `Ψ` at `p`. -/
 noncomputable def spaceFormGrad (k : SpaceFormKind) (n : ℕ) :
     SpaceForm k n → (SpaceFormAmbient k n → ℝ) → SpaceFormAmbient k n := match k with
@@ -1046,12 +1174,14 @@ noncomputable def spaceFormGrad (k : SpaceFormKind) (n : ℕ) :
     let f : OpenHemisphere n → (Euc[n + 1] → ℝ) → Euc[n + 1] := fun p Ψ ↦
       let g : Euc[n + 1] := gradient Ψ p.1
       spaceFormTangentProj (k := .openHemisphere) p g; f
+
 /-- The intrinsic space-form gradient always lies in `T_p 𝕄ⁿ_+`. -/
 theorem isSpaceFormTangent_spaceFormGrad (k : SpaceFormKind) (n : ℕ)
     (p : SpaceForm k n) (Ψ : SpaceFormAmbient k n → ℝ) :
     IsSpaceFormTangent p (spaceFormGrad k n p Ψ) := by
   cases k <;> [trivial; exact isSpaceFormTangent_spaceFormTangentProj p _;
     exact isSpaceFormTangent_spaceFormTangentProj p _]
+
 @[simp] theorem spaceFormGrad_const (k : SpaceFormKind) (n : ℕ) (p : SpaceForm k n) (c : ℝ) :
     spaceFormGrad k n p (fun _ ↦ c) = 0 := by
   cases k with
@@ -1068,8 +1198,10 @@ theorem isSpaceFormTangent_spaceFormGrad (k : SpaceFormKind) (n : ℕ)
           gradient_const (𝕜 := ℝ) (F := Euc[n + 1]) q.1 c
         (congrArg (spaceFormTangentProj (k := .openHemisphere) q) hg).trans
           (spaceFormTangentProj_of_tangent (isSpaceFormTangent_zero (k := .openHemisphere) q))) p
+
 @[simp, grind =] theorem spaceFormGrad_zero (k : SpaceFormKind) (n : ℕ) (p : SpaceForm k n) :
     spaceFormGrad k n p 0 = 0 := spaceFormGrad_const k n p 0
+
 /-- Intrinsic tangential gradient of `Ψ` along `spaceFormSphere c r` at `p`. -/
 noncomputable def spaceFormSphereTangentialGrad (k : SpaceFormKind) (n : ℕ)
     (c : SpaceForm k n) (r : ℝ) (p : SpaceForm k n) (Ψ : SpaceFormAmbient k n → ℝ) :
@@ -1077,20 +1209,24 @@ noncomputable def spaceFormSphereTangentialGrad (k : SpaceFormKind) (n : ℕ)
   spaceFormGrad k n p Ψ -
     spaceFormInner k n (spaceFormGrad k n p Ψ) (spaceFormSphereOutwardNormal k n c r p) •
       spaceFormSphereOutwardNormal k n c r p
+
 theorem spaceFormSphereTangentialGrad_def (k : SpaceFormKind) (n : ℕ)
     (c : SpaceForm k n) (r : ℝ) (p : SpaceForm k n) (Ψ : SpaceFormAmbient k n → ℝ) :
     spaceFormSphereTangentialGrad k n c r p Ψ = spaceFormGrad k n p Ψ -
       spaceFormInner k n (spaceFormGrad k n p Ψ) (spaceFormSphereOutwardNormal k n c r p) •
         spaceFormSphereOutwardNormal k n c r p := rfl
+
 private lemma spaceFormInner_zero_left (k : SpaceFormKind) (n : ℕ) (v : SpaceFormAmbient k n) :
     spaceFormInner k n 0 v = 0 := by
   cases k <;> [exact inner_zero_left (v : Euc[n]); exact minkowskiInner_zero_left (v : Euc[n + 1]);
     exact inner_zero_left (v : Euc[n + 1])]
+
 @[simp] theorem spaceFormSphereTangentialGrad_const (k : SpaceFormKind) (n : ℕ)
     (c : SpaceForm k n) (r : ℝ) (p : SpaceForm k n) (a : ℝ) :
     spaceFormSphereTangentialGrad k n c r p (fun _ ↦ a) = 0 := by
   rw [spaceFormSphereTangentialGrad_def, spaceFormGrad_const, spaceFormInner_zero_left,
     zero_smul, sub_zero]
+
 @[simp, grind =] theorem spaceFormSphereTangentialGrad_zero (k : SpaceFormKind) (n : ℕ)
     (c : SpaceForm k n) (r : ℝ) (p : SpaceForm k n) :
     spaceFormSphereTangentialGrad k n c r p 0 = 0 := spaceFormSphereTangentialGrad_const k n c r p 0

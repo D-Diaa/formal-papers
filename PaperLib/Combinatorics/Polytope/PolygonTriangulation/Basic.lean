@@ -610,10 +610,13 @@ private def baseRightLift {n : ℕ} (k : Fin (n - 2)) :
 
 private lemma baseLeftLift_lo {n : ℕ} (k : Fin (n - 2)) (e) :
     (baseLeftLift k e).lo.val = e.lo.val := rfl
+
 private lemma baseLeftLift_hi {n : ℕ} (k : Fin (n - 2)) (e) :
     (baseLeftLift k e).hi.val = e.hi.val := rfl
+
 private lemma baseRightLift_lo {n : ℕ} (k : Fin (n - 2)) (e) :
     (baseRightLift k e).lo.val = e.lo.val + (k.val + 1) := rfl
+
 private lemma baseRightLift_hi {n : ℕ} (k : Fin (n - 2)) (e) :
     (baseRightLift k e).hi.val = e.hi.val + (k.val + 1) := rfl
 

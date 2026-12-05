@@ -466,12 +466,16 @@ variable {K : Set X}
 
 /-- The underlying open set of an open neighborhood of `K`. -/
 def opens (U : SubsetOpenNhds K) : Opens X := U.1
+
 /-- Definitional unfolding of `TopCat.Presheaf.SubsetOpenNhds.opens`. -/
 theorem opens_def (U : SubsetOpenNhds K) : U.opens = U.1 := rfl
+
 /-- Inclusion `K ⊆ U.opens` for `U : SubsetOpenNhds K`. -/
 theorem subset_opens (U : SubsetOpenNhds K) : K ⊆ (U.opens : Set X) := U.2
+
 /-- Construct an element of `SubsetOpenNhds K` from `U : Opens X` and `hKU : K ⊆ U`. -/
 def mk (U : Opens X) (hKU : K ⊆ (U : Set X)) : SubsetOpenNhds K := ⟨U, hKU⟩
+
 /-- Definitional unfolding of `TopCat.Presheaf.SubsetOpenNhds.mk`. -/
 theorem mk_def (U : Opens X) (hKU : K ⊆ (U : Set X)) : mk U hKU = ⟨U, hKU⟩ := rfl
 

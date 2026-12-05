@@ -78,28 +78,38 @@ local notation "Mat" => Matrix (Fin n) (Fin n) ℝ
 
 /-- Frobenius norm $\|M\|_F = (\sum_{i,j} M_{ij}^2)^{1/2}$ of a real $n \times n$ matrix. -/
 @[expose] def matFrobNorm (M : Mat) : ℝ := Real.sqrt (∑ i : Fin n, ∑ j : Fin n, (M i j) ^ 2)
+
 theorem matFrobNorm_def (M : Mat) :
     matFrobNorm M = Real.sqrt (∑ i : Fin n, ∑ j : Fin n, (M i j) ^ 2) := rfl
+
 /-- Identification and basic algebraic properties of `matFrobNorm`. -/
 theorem matFrobNorm_eq_norm (M : Mat) : matFrobNorm M = ‖M‖ := by
   rw [matFrobNorm, Matrix.frobenius_norm_def, Real.sqrt_eq_rpow]; congr 1
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Real.norm_eq_abs, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, sq_abs]
+
 private lemma matFrobNorm_sq (M : Mat) :
     matFrobNorm M ^ 2 = ∑ i : Fin n, ∑ j : Fin n, (M i j) ^ 2 :=
   Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 private lemma sum_sq_eq_trace_transpose_mul (M : Mat) :
     ∑ i : Fin n, ∑ j : Fin n, (M i j) ^ 2 = (Mᵀ * M).trace := by
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem matFrobNorm_nonneg (M : Mat) : 0 ≤ matFrobNorm M := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem matFrobNorm_zero : matFrobNorm (0 : Mat) = 0 := by simp [matFrobNorm]
+
 @[simp, grind =] theorem matFrobNorm_neg (M : Mat) :
     matFrobNorm (-M) = matFrobNorm M := by simp [matFrobNorm]
+
 theorem matFrobNorm_smul (c : ℝ) (M : Mat) :
     matFrobNorm (c • M) = |c| * matFrobNorm M := by simp [matFrobNorm_eq_norm, norm_smul]
+
 theorem matFrobNorm_add_le (M N : Mat) : matFrobNorm (M + N) ≤ matFrobNorm M + matFrobNorm N := by
   simpa only [matFrobNorm_eq_norm] using norm_add_le M N
+
 /-- Orthogonal conjugation invariance: $\|O^\top M O\|_F = \|M\|_F$ when $O^\top O = I_n$. -/
 theorem matFrobNorm_conj_orthogonal {M O : Mat} (hO : Oᵀ * O = 1) :
     matFrobNorm (Oᵀ * M * O) = matFrobNorm M := by
@@ -111,9 +121,11 @@ theorem matFrobNorm_conj_orthogonal {M O : Mat} (hO : Oᵀ * O = 1) :
         simp [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc O Oᵀ, hO']
     _ = ((O * Oᵀ) * Mᵀ * M).trace := by rw [Matrix.trace_mul_comm]; simp [Matrix.mul_assoc]
     _ = (Mᵀ * M).trace := by rw [hO', Matrix.one_mul]
+
 /-- Entrywise and spectral identities for `matFrobNorm`. -/
 theorem abs_entry_le_matFrobNorm (M : Mat) (i j : Fin n) : |M i j| ≤ matFrobNorm M := by
   simpa [matFrobNorm_eq_norm, Real.norm_eq_abs] using Matrix.norm_apply_le_frobenius_norm M i j
+
 theorem matFrobNorm_le_of_entry_le {M : Mat} {C : ℝ} (hC : 0 ≤ C) (h : ∀ i j, |M i j| ≤ C) :
     matFrobNorm M ≤ (n : ℝ) * C := by
   have hsum : ∑ i : Fin n, ∑ j : Fin n, (M i j) ^ 2 ≤ ((n : ℝ) * C) ^ 2 :=
@@ -121,6 +133,7 @@ theorem matFrobNorm_le_of_entry_le {M : Mat} {C : ℝ} (hC : 0 ≤ C) (h : ∀ i
       simpa [sq_abs] using sq_le_sq.mpr ((h i j).trans_eq (abs_of_nonneg hC).symm)).trans_eq
       (by simp [mul_pow]; ring)
   exact (Real.sqrt_le_sqrt hsum).trans_eq (Real.sqrt_sq (mul_nonneg (Nat.cast_nonneg n) hC))
+
 theorem matFrobNorm_sq_eq_sum_eigenvalues_sq {M : Mat} (hM : M.IsHermitian) :
     matFrobNorm M ^ 2 = ∑ i : Fin n, (hM.eigenvalues i) ^ 2 := by
   set U : Mat := (hM.eigenvectorUnitary : Mat)
@@ -139,9 +152,11 @@ theorem matFrobNorm_sq_eq_sum_eigenvalues_sq {M : Mat} (hM : M.IsHermitian) :
 $P_{c, p, M, x_0}(x) = c + \langle p, x - x_0 \rangle + \frac{1}{2}(x - x_0)^\top M (x - x_0)$. -/
 @[expose] def matQuadPoly (c : ℝ) (p : E) (M : Mat) (x₀ x : E) : ℝ :=
   c + inner ℝ p (x - x₀) + (1 / 2 : ℝ) * ∑ i : Fin n, ∑ j : Fin n, M i j * (x - x₀) i * (x - x₀) j
+
 theorem matQuadPoly_def (c : ℝ) (p : E) (M : Mat) (x₀ x : E) : matQuadPoly c p M x₀ x =
     c + inner ℝ p (x - x₀) +
       (1 / 2 : ℝ) * ∑ i : Fin n, ∑ j : Fin n, M i j * (x - x₀) i * (x - x₀) j := rfl
+
 @[simp, grind =] theorem matQuadPoly_self (c : ℝ) (p : E) (M : Mat) (x₀ : E) :
     matQuadPoly c p M x₀ x₀ = c := by simp [matQuadPoly]
 
@@ -149,6 +164,7 @@ theorem matQuadPoly_def (c : ℝ) (p : E) (M : Mat) (x₀ x : E) : matQuadPoly c
 theorem matQuadPoly_neg (c : ℝ) (p : E) (M : Mat) (x₀ x : E) :
     -matQuadPoly c p M x₀ x = matQuadPoly (-c) (-p) (-M) x₀ x := by
   simp only [matQuadPoly, inner_neg_left, Matrix.neg_apply, neg_mul, Finset.sum_neg_distrib]; ring
+
 theorem matQuadPoly_add_smul_one (c : ℝ) (p : E) (M : Mat) (ε : ℝ) (x₀ x : E) :
     matQuadPoly c p M x₀ x + (ε / 2) * ‖x - x₀‖ ^ 2 = matQuadPoly c p (M + ε • (1 : Mat)) x₀ x := by
   have hnorm : ∑ i : Fin n, ∑ j : Fin n, (ε • (1 : Mat)) i j * (x - x₀) i * (x - x₀) j =
@@ -159,10 +175,12 @@ theorem matQuadPoly_add_smul_one (c : ℝ) (p : E) (M : Mat) (ε : ℝ) (x₀ x 
       · intro j _ hji; simp [hji.symm]
       · intro hi; exact absurd (Finset.mem_univ i) hi
   simp only [matQuadPoly, Matrix.add_apply, add_mul, Finset.sum_add_distrib, hnorm]; ring
+
 private lemma matQuadPoly_add (c₁ c₂ : ℝ) (p₁ p₂ : E) (M₁ M₂ : Mat) (x₀ x : E) :
     matQuadPoly c₁ p₁ M₁ x₀ x + matQuadPoly c₂ p₂ M₂ x₀ x =
       matQuadPoly (c₁ + c₂) (p₁ + p₂) (M₁ + M₂) x₀ x := by
   simp only [matQuadPoly, inner_add_left, Matrix.add_apply, add_mul, Finset.sum_add_distrib]; ring
+
 theorem matQuadPoly_recenter (c : ℝ) (p : E) {M : Mat} (hM : M.IsHermitian) (x₀ x₁ x : E) :
     matQuadPoly c p M x₀ x = matQuadPoly (matQuadPoly c p M x₀ x₁)
       (p + WithLp.toLp 2 (M *ᵥ (x₁ - x₀).ofLp)) M x₁ x := by
@@ -190,6 +208,7 @@ theorem matQuadPoly_recenter (c : ℝ) (p : E) {M : Mat} (hM : M.IsHermitian) (x
   unfold matQuadPoly
   rw [show x - x₀ = d + a by simp [d, a], show x₁ - x₀ = a from rfl, show x - x₁ = d from rfl,
     inner_add_right, inner_add_left, hlin, hquad]; ring
+
 theorem contDiff_matQuadPoly (m : WithTop ℕ∞) (c : ℝ) (p : E) (M : Mat) (x₀ : E) :
     ContDiff ℝ m (matQuadPoly c p M x₀) := by
   have hcoord : ∀ i : Fin n, ContDiff ℝ m (fun x : E ↦ (x - x₀) i) := fun i ↦
@@ -197,6 +216,7 @@ theorem contDiff_matQuadPoly (m : WithTop ℕ∞) (c : ℝ) (p : E) (M : Mat) (x
   exact (contDiff_const.add ((innerSL ℝ p).contDiff.comp (contDiff_id.sub contDiff_const))).add
     (contDiff_const.mul (ContDiff.sum fun i _ ↦ ContDiff.sum fun j _ ↦
       (contDiff_const.mul (hcoord i)).mul (hcoord j)))
+
 theorem hessianMatrix_matQuadPoly (c : ℝ) (p : E) {M : Mat} (hM : M.IsHermitian) (x₀ x : E) :
     TauCeti.PDE.euclidHessian (matQuadPoly c p M x₀) x = M := by
   have hsymm : ∀ i j, M j i = M i j := fun i j ↦ by
@@ -253,9 +273,11 @@ theorem hessianMatrix_matQuadPoly (c : ℝ) (p : E) {M : Mat} (hM : M.IsHermitia
 /-- Quadratic blowup rescaling $w(z) = r^{-2}(u(y + r z) - P_{c, p, M, y}(y + r z))$. -/
 @[expose] def matQuadRescale (u : E → ℝ) (c : ℝ) (p : E) (M : Mat) (y : E) (r : ℝ) (z : E) : ℝ :=
   r⁻¹ ^ 2 * (u (y + r • z) - matQuadPoly c p M y (y + r • z))
+
 theorem matQuadRescale_def (u : E → ℝ) (c : ℝ) (p : E) (M : Mat) (y : E) (r : ℝ) (z : E) :
     matQuadRescale u c p M y r z = r⁻¹ ^ 2 * (u (y + r • z) - matQuadPoly c p M y (y + r • z)) :=
   rfl
+
 @[simp, grind =] theorem matQuadRescale_zero (u : E → ℝ) (c : ℝ) (p : E) (M : Mat) (y : E) (r : ℝ) :
     matQuadRescale u c p M y r 0 = r⁻¹ ^ 2 * (u y - c) := by simp [matQuadRescale]
 
@@ -266,6 +288,7 @@ theorem continuousOn_matQuadRescale {u : E → ℝ} {Ω U : Set E} {y : E} {r : 
   have haff : Continuous fun z : E ↦ y + r • z := by fun_prop
   exact continuousOn_const.mul ((hu.comp haff.continuousOn hmaps).sub
     (((contDiff_matQuadPoly 0 c p M y).continuous.comp haff).continuousOn))
+
 private lemma hessianMatrix_comp_affine {u : E → ℝ} {Ω : Set E} (hΩ : IsOpen Ω)
     (hu : ContDiffOn ℝ 2 u Ω) (y : E) (r : ℝ) {z : E} (hz : y + r • z ∈ Ω) :
     TauCeti.PDE.euclidHessian (fun w ↦ u (y + r • w)) z =
@@ -297,6 +320,7 @@ private lemma hessianMatrix_comp_affine {u : E → ℝ} {Ω : Set E} (hΩ : IsOp
   rw [hc2.fderiv]
   simp only [Lr, smul_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
     smul_eq_mul, map_smul]; ring
+
 theorem hessianMatrix_matQuadRescale {u : E → ℝ} {Ω : Set E} (hΩ : IsOpen Ω)
     (hu : ContDiffOn ℝ 2 u Ω) (c : ℝ) (p : E) {M : Mat} (hM : M.IsHermitian) (y : E)
     {r : ℝ} (hr : r ≠ 0) {z : E} (hz : y + r • z ∈ Ω) :
@@ -322,11 +346,13 @@ theorem hessianMatrix_matQuadRescale {u : E → ℝ} {Ω : Set E} (hΩ : IsOpen 
     (∀ x ∈ Ω, |u x| ≤ C ∧ ‖fderiv ℝ u x‖ ≤ C ∧ matFrobNorm (TauCeti.PDE.euclidHessian u x) ≤ C) ∧
     ∀ x ∈ Ω, ∀ y ∈ Ω,
       matFrobNorm (TauCeti.PDE.euclidHessian u x - TauCeti.PDE.euclidHessian u y) ≤ C * ‖x - y‖ ^ α
+
 theorem hasC2AlphaBound_def (α : ℝ) (Ω : Set E) (u : E → ℝ) (C : ℝ) : HasC2AlphaBound α Ω u C =
     (ContDiffOn ℝ 2 u Ω ∧ (∀ x ∈ Ω, |u x| ≤ C ∧ ‖fderiv ℝ u x‖ ≤ C ∧
       matFrobNorm (TauCeti.PDE.euclidHessian u x) ≤ C) ∧ ∀ x ∈ Ω, ∀ y ∈ Ω,
         matFrobNorm (TauCeti.PDE.euclidHessian u x - TauCeti.PDE.euclidHessian u y) ≤
           C * ‖x - y‖ ^ α) := rfl
+
 @[grind =] theorem hasC2AlphaBound_iff (α : ℝ) (Ω : Set E) (u : E → ℝ) (C : ℝ) :
     HasC2AlphaBound α Ω u C ↔ ContDiffOn ℝ 2 u Ω ∧ (∀ x ∈ Ω, |u x| ≤ C ∧ ‖fderiv ℝ u x‖ ≤ C ∧
       matFrobNorm (TauCeti.PDE.euclidHessian u x) ≤ C) ∧ ∀ x ∈ Ω, ∀ y ∈ Ω,
@@ -338,55 +364,72 @@ theorem hasC2AlphaBound_def (α : ℝ) (Ω : Set E) (u : E → ℝ) (C : ℝ) : 
 /-- Degenerate ellipticity of $F$ on $K$: $F(M) \le F(M + N)$ for $M \in K$ and $N \ge 0$. -/
 @[expose] def IsSymmDegenerateEllipticOn (K : Set Mat) (F : Mat → ℝ) : Prop :=
   ∀ M ∈ K, ∀ N : Mat, N.PosSemidef → F M ≤ F (M + N)
+
 theorem isSymmDegenerateEllipticOn_def (K : Set Mat) (F : Mat → ℝ) :
     IsSymmDegenerateEllipticOn K F = (∀ M ∈ K, ∀ N : Mat, N.PosSemidef → F M ≤ F (M + N)) := rfl
+
 @[grind =] theorem isSymmDegenerateEllipticOn_iff (K : Set Mat) (F : Mat → ℝ) :
     IsSymmDegenerateEllipticOn K F ↔ ∀ M ∈ K, ∀ N : Mat, N.PosSemidef → F M ≤ F (M + N) := Iff.rfl
+
 /-- Degenerate ellipticity of $F$ on all real symmetric $n \times n$ matrices. -/
 @[expose] def IsSymmDegenerateElliptic (F : Mat → ℝ) : Prop :=
   IsSymmDegenerateEllipticOn {M | M.IsHermitian} F
+
 theorem isSymmDegenerateElliptic_def (F : Mat → ℝ) :
     IsSymmDegenerateElliptic F = IsSymmDegenerateEllipticOn {M | M.IsHermitian} F := rfl
+
 @[grind =] theorem isSymmDegenerateElliptic_iff (F : Mat → ℝ) : IsSymmDegenerateElliptic F ↔
     ∀ M : Mat, M.IsHermitian → ∀ N : Mat, N.PosSemidef → F M ≤ F (M + N) := Iff.rfl
+
 /-- Uniform ellipticity of $F$ in a Frobenius neighborhood of $0$ among real symmetric matrices. -/
 @[expose] def IsUniformlyEllipticNearZero (F : Mat → ℝ) : Prop :=
   ∃ ρ > 0, ∃ lam > 0, ∃ Lam > 0, ∀ M N : Mat, M.IsHermitian → matFrobNorm M ≤ ρ →
     N.PosSemidef → matFrobNorm N ≤ ρ →
       lam * N.trace ≤ F (M + N) - F M ∧ F (M + N) - F M ≤ Lam * N.trace
+
 theorem isUniformlyEllipticNearZero_def (F : Mat → ℝ) : IsUniformlyEllipticNearZero F =
     (∃ ρ > 0, ∃ lam > 0, ∃ Lam > 0, ∀ M N : Mat, M.IsHermitian → matFrobNorm M ≤ ρ → N.PosSemidef →
       matFrobNorm N ≤ ρ → lam * N.trace ≤ F (M + N) - F M ∧ F (M + N) - F M ≤ Lam * N.trace) := rfl
+
 @[grind =] theorem isUniformlyEllipticNearZero_iff (F : Mat → ℝ) :
     IsUniformlyEllipticNearZero F ↔ ∃ ρ > 0, ∃ lam > 0, ∃ Lam > 0, ∀ M N : Mat, M.IsHermitian →
       matFrobNorm M ≤ ρ → N.PosSemidef → matFrobNorm N ≤ ρ →
         lam * N.trace ≤ F (M + N) - F M ∧ F (M + N) - F M ≤ Lam * N.trace := Iff.rfl
+
 /-- Viscosity subsolution of the autonomous Hessian equation $F(D^2 u) = 0$ on $\Omega$. -/
 @[expose] def IsMatrixViscositySubsolution (F : Mat → ℝ) (Ω : Set E) (u : E → ℝ) : Prop :=
   ∀ x₀ ∈ Ω, ∀ (p : E) (M : Mat),
     M.IsHermitian → (∀ᶠ x in 𝓝 x₀, u x ≤ matQuadPoly (u x₀) p M x₀ x) → 0 ≤ F M
+
 theorem isMatrixViscositySubsolution_def (F : Mat → ℝ) (Ω : Set E) (u : E → ℝ) :
     IsMatrixViscositySubsolution F Ω u = (∀ x₀ ∈ Ω, ∀ (p : E) (M : Mat),
       M.IsHermitian → (∀ᶠ x in 𝓝 x₀, u x ≤ matQuadPoly (u x₀) p M x₀ x) → 0 ≤ F M) := rfl
+
 @[grind =] theorem isMatrixViscositySubsolution_iff (F : Mat → ℝ) (Ω : Set E) (u : E → ℝ) :
     IsMatrixViscositySubsolution F Ω u ↔ ∀ x₀ ∈ Ω, ∀ (p : E) (M : Mat),
       M.IsHermitian → (∀ᶠ x in 𝓝 x₀, u x ≤ matQuadPoly (u x₀) p M x₀ x) → 0 ≤ F M := Iff.rfl
+
 /-- Viscosity supersolution of the autonomous Hessian equation $F(D^2 u) = 0$ on $\Omega$. -/
 @[expose] def IsMatrixViscositySupersolution (F : Mat → ℝ) (Ω : Set E) (u : E → ℝ) : Prop :=
   ∀ x₀ ∈ Ω, ∀ (p : E) (M : Mat),
     M.IsHermitian → (∀ᶠ x in 𝓝 x₀, matQuadPoly (u x₀) p M x₀ x ≤ u x) → F M ≤ 0
+
 theorem isMatrixViscositySupersolution_def (F : Mat → ℝ) (Ω : Set E) (u : E → ℝ) :
     IsMatrixViscositySupersolution F Ω u = (∀ x₀ ∈ Ω, ∀ (p : E) (M : Mat),
       M.IsHermitian → (∀ᶠ x in 𝓝 x₀, matQuadPoly (u x₀) p M x₀ x ≤ u x) → F M ≤ 0) := rfl
+
 @[grind =] theorem isMatrixViscositySupersolution_iff (F : Mat → ℝ) (Ω : Set E) (u : E → ℝ) :
     IsMatrixViscositySupersolution F Ω u ↔ ∀ x₀ ∈ Ω, ∀ (p : E) (M : Mat),
       M.IsHermitian → (∀ᶠ x in 𝓝 x₀, matQuadPoly (u x₀) p M x₀ x ≤ u x) → F M ≤ 0 := Iff.rfl
+
 /-- Viscosity solution of $F(D^2 u) = 0$ on $\Omega$. -/
 @[expose] def IsMatrixViscositySolution (F : Mat → ℝ) (Ω : Set E) (u : E → ℝ) : Prop :=
   IsMatrixViscositySubsolution F Ω u ∧ IsMatrixViscositySupersolution F Ω u
+
 theorem isMatrixViscositySolution_def (F : Mat → ℝ) (Ω : Set E) (u : E → ℝ) :
     IsMatrixViscositySolution F Ω u =
       (IsMatrixViscositySubsolution F Ω u ∧ IsMatrixViscositySupersolution F Ω u) := rfl
+
 @[simp, grind =] theorem isMatrixViscositySolution_iff (F : Mat → ℝ) (Ω : Set E) (u : E → ℝ) :
     IsMatrixViscositySolution F Ω u ↔
       IsMatrixViscositySubsolution F Ω u ∧ IsMatrixViscositySupersolution F Ω u := Iff.rfl
@@ -395,17 +438,21 @@ theorem isMatrixViscositySolution_def (F : Mat → ℝ) (Ω : Set E) (u : E → 
 theorem IsMatrixViscositySubsolution.mono {F : Mat → ℝ} {Ω₁ Ω₂ : Set E} {u : E → ℝ}
     (h : IsMatrixViscositySubsolution F Ω₂ u) (hsub : Ω₁ ⊆ Ω₂) :
     IsMatrixViscositySubsolution F Ω₁ u := fun x₀ hx₀ ↦ h x₀ (hsub hx₀)
+
 theorem IsMatrixViscositySupersolution.mono {F : Mat → ℝ} {Ω₁ Ω₂ : Set E} {u : E → ℝ}
     (h : IsMatrixViscositySupersolution F Ω₂ u) (hsub : Ω₁ ⊆ Ω₂) :
     IsMatrixViscositySupersolution F Ω₁ u := fun x₀ hx₀ ↦ h x₀ (hsub hx₀)
+
 theorem IsMatrixViscositySolution.mono {F : Mat → ℝ} {Ω₁ Ω₂ : Set E} {u : E → ℝ}
     (h : IsMatrixViscositySolution F Ω₂ u) (hsub : Ω₁ ⊆ Ω₂) :
     IsMatrixViscositySolution F Ω₁ u := ⟨h.1.mono hsub, h.2.mono hsub⟩
+
 theorem isMatrixViscositySubsolution_neg {F : Mat → ℝ} {Ω : Set E} {u : E → ℝ}
     (h : IsMatrixViscositySupersolution F Ω u) :
     IsMatrixViscositySubsolution (fun M ↦ -F (-M)) Ω (fun x ↦ -u x) :=
   fun x₀ hx₀ p M hM htouch ↦ neg_nonneg.mpr (h x₀ hx₀ (-p) (-M) hM.neg (htouch.mono fun x hx ↦ by
     have hneg := matQuadPoly_neg (-u x₀) p M x₀ x; rw [neg_neg] at hneg; linarith))
+
 theorem isMatrixViscositySupersolution_neg {F : Mat → ℝ} {Ω : Set E} {u : E → ℝ}
     (h : IsMatrixViscositySubsolution F Ω u) :
     IsMatrixViscositySupersolution (fun M ↦ -F (-M)) Ω (fun x ↦ -u x) :=
@@ -415,10 +462,13 @@ theorem isMatrixViscositySupersolution_neg {F : Mat → ℝ} {Ω : Set E} {u : E
 /-- Zero-extension of a matrix operator $G$ outside an admissibility set $K$. -/
 @[expose] def coneZeroExtend (K : Set Mat) (G : Mat → ℝ) (M : Mat) : ℝ :=
   @dite ℝ (M ∈ K) (Classical.propDecidable _) (fun _ ↦ G M) (fun _ ↦ 0)
+
 theorem coneZeroExtend_def (K : Set Mat) (G : Mat → ℝ) (M : Mat) : coneZeroExtend K G M =
     @dite ℝ (M ∈ K) (Classical.propDecidable _) (fun _ ↦ G M) (fun _ ↦ 0) := rfl
+
 @[simp, grind =] theorem coneZeroExtend_of_mem {K : Set Mat} {G : Mat → ℝ} {M : Mat} (hM : M ∈ K) :
     coneZeroExtend K G M = G M := dite_eq_left hM
+
 @[simp, grind =] theorem coneZeroExtend_of_notMem {K : Set Mat} {G : Mat → ℝ} {M : Mat}
     (hM : M ∉ K) : coneZeroExtend K G M = 0 := dite_eq_right hM
 
@@ -432,6 +482,7 @@ theorem isSymmDegenerateElliptic_coneZeroExtend {K : Set Mat} {G : Mat → ℝ}
   · rw [coneZeroExtend_of_notMem hM]; by_cases hMN : M + N ∈ K
     · rw [coneZeroExtend_of_mem hMN]; exact hG_nonneg (M + N) hMN
     · rw [coneZeroExtend_of_notMem hMN]
+
 theorem continuousOn_hermitian_coneZeroExtend {K : Set Mat} {G : Mat → ℝ}
     (hK_sub : K ⊆ {M | M.IsHermitian}) (hK_open : ∀ M ∈ K, K ∈ 𝓝[{A : Mat | A.IsHermitian}] M)
     (hG_cont : ContinuousOn G (closure K ∩ {A | A.IsHermitian}))
@@ -511,6 +562,7 @@ private lemma matQuadPoly_rescale_pullback (c : ℝ) (q : E) (N : Mat) (y z₀ x
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ ?_
     simp only [PiLp.smul_apply, smul_eq_mul]; field_simp [hr]
   unfold matQuadPoly; rw [hdiff, mul_add, mul_add, hlin, hquad]
+
 private lemma isMatrixViscositySubsolution_matQuadRescale {F : Mat → ℝ} {Ω U : Set E} {u : E → ℝ}
     (hsub : IsMatrixViscositySubsolution F Ω u) (c : ℝ) (p : E) {M : Mat} (hM : M.IsHermitian)
     (y : E) {r : ℝ} (hr : r ≠ 0) (hmaps : ∀ z ∈ U, y + r • z ∈ Ω) :
@@ -536,6 +588,7 @@ private lemma isMatrixViscositySubsolution_matQuadRescale {F : Mat → ℝ} {Ω 
     rw [matQuadPoly_rescale_pullback _ _ _ _ _ _ hr, matQuadPoly_recenter c p hM y x₀ x,
       add_comm, matQuadPoly_add, hc_eq]
   linarith
+
 theorem isMatrixViscositySolution_matQuadRescale {F : Mat → ℝ} {Ω U : Set E} {u : E → ℝ}
     (hsol : IsMatrixViscositySolution F Ω u) (c : ℝ) (p : E) {M : Mat} (hM : M.IsHermitian)
     (y : E) {r : ℝ} (hr : r ≠ 0) (hmaps : ∀ z ∈ U, y + r • z ∈ Ω) :
@@ -549,6 +602,7 @@ theorem isMatrixViscositySolution_matQuadRescale {F : Mat → ℝ} {Ω U : Set E
   have hF_eq : (fun N ↦ -(-F (-(-M + -N)))) = fun N ↦ F (M + N) := by
     ext N; rw [neg_neg, neg_add_rev, neg_neg, neg_neg, add_comm]
   rwa [hneg_eq, hF_eq] at hsup
+
 theorem isMatrixViscositySolution_comp_iff {F : Mat → ℝ} {Φ : ℝ → ℝ}
     (hΦ : ∀ M : Mat, M.IsHermitian → (0 ≤ Φ (F M) ↔ 0 ≤ F M) ∧ (Φ (F M) ≤ 0 ↔ F M ≤ 0))
     {Ω : Set E} {u : E → ℝ} :
@@ -557,43 +611,56 @@ theorem isMatrixViscositySolution_comp_iff {F : Mat → ℝ} {Φ : ℝ → ℝ}
       fun x₀ hx₀ p M hM ht ↦ (hΦ M hM).2.mp (hsup x₀ hx₀ p M hM ht)⟩,
    fun ⟨hsub, hsup⟩ ↦ ⟨fun x₀ hx₀ p M hM ht ↦ (hΦ M hM).1.mpr (hsub x₀ hx₀ p M hM ht),
       fun x₀ hx₀ p M hM ht ↦ (hΦ M hM).2.mpr (hsup x₀ hx₀ p M hM ht)⟩⟩
+
 /-- Second-order Taylor expansion of $u$ at $y$ with gradient $p$ and symmetric Hessian $M$. -/
 @[expose] def HasSecondOrderTaylorAt (u : E → ℝ) (y p : E) (M : Mat) : Prop :=
   M.IsHermitian ∧ (fun x ↦ u x - matQuadPoly (u y) p M y x) =o[𝓝 y] fun x ↦ ‖x - y‖ ^ 2
+
 theorem hasSecondOrderTaylorAt_def (u : E → ℝ) (y p : E) (M : Mat) :
     HasSecondOrderTaylorAt u y p M =
       (M.IsHermitian ∧ (fun x ↦ u x - matQuadPoly (u y) p M y x) =o[𝓝 y] fun x ↦ ‖x - y‖ ^ 2) := rfl
+
 @[simp, grind =] theorem hasSecondOrderTaylorAt_iff (u : E → ℝ) (y p : E) (M : Mat) :
     HasSecondOrderTaylorAt u y p M ↔
       M.IsHermitian ∧ (fun x ↦ u x - matQuadPoly (u y) p M y x) =o[𝓝 y] fun x ↦ ‖x - y‖ ^ 2 :=
   Iff.rfl
+
 /-- Pointwise Alexandrov twice differentiability of $u$ at $y$. -/
 @[expose] def IsAlexandrovTwiceDiffAt (u : E → ℝ) (y : E) : Prop :=
   ∃ p M, HasSecondOrderTaylorAt u y p M
+
 theorem isAlexandrovTwiceDiffAt_def (u : E → ℝ) (y : E) :
     IsAlexandrovTwiceDiffAt u y = (∃ p M, HasSecondOrderTaylorAt u y p M) := rfl
+
 @[grind =] theorem isAlexandrovTwiceDiffAt_iff (u : E → ℝ) (y : E) :
     IsAlexandrovTwiceDiffAt u y ↔ ∃ p M, HasSecondOrderTaylorAt u y p M := Iff.rfl
+
 /-- Lebesgue-almost-everywhere Alexandrov twice differentiability of $u$ on $\Omega$. -/
 @[expose] def IsAlexandrovTwiceDiffAE (Ω : Set E) (u : E → ℝ) : Prop :=
   ∀ᵐ y ∂(MeasureTheory.volume.restrict Ω), IsAlexandrovTwiceDiffAt u y
+
 theorem isAlexandrovTwiceDiffAE_def (Ω : Set E) (u : E → ℝ) : IsAlexandrovTwiceDiffAE Ω u =
     (∀ᵐ y ∂(MeasureTheory.volume.restrict Ω), IsAlexandrovTwiceDiffAt u y) := rfl
+
 @[grind =] theorem isAlexandrovTwiceDiffAE_iff (Ω : Set E) (u : E → ℝ) :
     IsAlexandrovTwiceDiffAE Ω u ↔
       ∀ᵐ y ∂(MeasureTheory.volume.restrict Ω), IsAlexandrovTwiceDiffAt u y := Iff.rfl
+
 theorem IsAlexandrovTwiceDiffAE.mono {Ω₁ Ω₂ : Set E} {u : E → ℝ}
     (h : IsAlexandrovTwiceDiffAE Ω₂ u) (hsub : Ω₁ ⊆ Ω₂) : IsAlexandrovTwiceDiffAE Ω₁ u :=
   MeasureTheory.ae_mono (MeasureTheory.Measure.restrict_mono hsub le_rfl) h
+
 private lemma isHermitian_smul_real (c : ℝ) {M : Mat} (hM : M.IsHermitian) :
     (c • M).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, RCLike.star_def, conj_trivial, hM.eq]
+
 private lemma tendsto_add_smul_one_nhdsWithin (M : Mat) (hM : M.IsHermitian) (s : ℝ) :
     Tendsto (fun ε : ℝ ↦ M + (s * ε) • (1 : Mat)) (𝓝[>] 0) (𝓝[{A : Mat | A.IsHermitian}] M) := by
   refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
     (Filter.Eventually.of_forall fun _ ↦ hM.add (isHermitian_smul_real _ Matrix.isHermitian_one))
   have hcont : Continuous fun ε : ℝ ↦ M + (s * ε) • (1 : Mat) := by fun_prop
   simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
+
 /-- Pointwise evaluation at Taylor points and existence of Alexandrov points on open balls. -/
 theorem eq_zero_of_isMatrixViscositySolution_of_hasSecondOrderTaylorAt
     {F : Mat → ℝ} (hF_cont : ContinuousOn F {A | A.IsHermitian}) {Ω : Set E} {u : E → ℝ}
@@ -612,6 +679,7 @@ theorem eq_zero_of_isMatrixViscositySolution_of_hasSecondOrderTaylorAt
       ((hT.2.bound (half_pos hε)).mono fun x hx ↦ by
         rw [Real.norm_eq_abs, norm_pow, norm_norm] at hx
         rw [one_mul, ← matQuadPoly_add_smul_one]; linarith [(abs_le.mp hx).2])))
+
 theorem exists_mem_ball_isAlexandrovTwiceDiffAt {x₀ : E} {r : ℝ} (hr : 0 < r) {u : E → ℝ}
     (hae : IsAlexandrovTwiceDiffAE (Metric.ball x₀ r) u) :
     ∃ y ∈ Metric.ball x₀ r, IsAlexandrovTwiceDiffAt u y := by
@@ -630,11 +698,13 @@ under positive scaling and coordinate permutations, containing $(0, \infty)^n$. 
     (∀ {t : ℝ}, 0 < t → ∀ {lam : Fin n → ℝ}, lam ∈ Γ → t • lam ∈ Γ) ∧
     (∀ (σ : Equiv.Perm (Fin n)) {lam : Fin n → ℝ}, lam ∈ Γ → (lam ∘ σ) ∈ Γ) ∧
     {lam : Fin n → ℝ | ∀ i : Fin n, 0 < lam i} ⊆ Γ
+
 theorem isSymmetricOpenConvexCone_def (Γ : Set (Fin n → ℝ)) :
     IsSymmetricOpenConvexCone Γ = (IsOpen Γ ∧ Convex ℝ Γ ∧ (0 : Fin n → ℝ) ∉ Γ ∧
       (∀ {t : ℝ}, 0 < t → ∀ {lam : Fin n → ℝ}, lam ∈ Γ → t • lam ∈ Γ) ∧
       (∀ (σ : Equiv.Perm (Fin n)) {lam : Fin n → ℝ}, lam ∈ Γ → (lam ∘ σ) ∈ Γ) ∧
       {lam : Fin n → ℝ | ∀ i : Fin n, 0 < lam i} ⊆ Γ) := rfl
+
 @[grind =] theorem isSymmetricOpenConvexCone_iff (Γ : Set (Fin n → ℝ)) :
     IsSymmetricOpenConvexCone Γ ↔ IsOpen Γ ∧ Convex ℝ Γ ∧ (0 : Fin n → ℝ) ∉ Γ ∧
       (∀ {t : ℝ}, 0 < t → ∀ {lam : Fin n → ℝ}, lam ∈ Γ → t • lam ∈ Γ) ∧
@@ -644,18 +714,24 @@ theorem isSymmetricOpenConvexCone_def (Γ : Set (Fin n → ℝ)) :
 /-- Coordinate partial derivative $\partial f / \partial \lambda_i$ on $\mathbb{R}^n$. -/
 @[expose] def vecPartial (f : (Fin n → ℝ) → ℝ) (lam : Fin n → ℝ) (i : Fin n) : ℝ :=
   fderiv ℝ f lam (Pi.single i 1)
+
 theorem vecPartial_def (f : (Fin n → ℝ) → ℝ) (lam : Fin n → ℝ) (i : Fin n) :
     vecPartial f lam i = fderiv ℝ f lam (Pi.single i 1) := rfl
+
 @[simp, grind =] theorem vecPartial_apply (f : (Fin n → ℝ) → ℝ) (lam : Fin n → ℝ) (i : Fin n) :
     vecPartial f lam i = fderiv ℝ f lam (Pi.single i 1) := rfl
+
 /-- Zero-extension of a vector function $g : \mathbb{R}^n \to \mathbb{R}$ outside $\Gamma$. -/
 @[expose] def coneZeroExtendVec (Γ : Set (Fin n → ℝ)) (g : (Fin n → ℝ) → ℝ) (lam : Fin n → ℝ) : ℝ :=
   @dite ℝ (lam ∈ Γ) (Classical.propDecidable _) (fun _ ↦ g lam) (fun _ ↦ 0)
+
 theorem coneZeroExtendVec_def (Γ : Set (Fin n → ℝ)) (g : (Fin n → ℝ) → ℝ) (lam : Fin n → ℝ) :
     coneZeroExtendVec Γ g lam =
       @dite ℝ (lam ∈ Γ) (Classical.propDecidable _) (fun _ ↦ g lam) (fun _ ↦ 0) := rfl
+
 @[simp, grind =] theorem coneZeroExtendVec_of_mem {Γ : Set (Fin n → ℝ)} {g : (Fin n → ℝ) → ℝ}
     {lam : Fin n → ℝ} (h : lam ∈ Γ) : coneZeroExtendVec Γ g lam = g lam := dite_eq_left h
+
 @[simp, grind =] theorem coneZeroExtendVec_of_notMem {Γ : Set (Fin n → ℝ)} {g : (Fin n → ℝ) → ℝ}
     {lam : Fin n → ℝ} (h : lam ∉ Γ) : coneZeroExtendVec Γ g lam = 0 := dite_eq_right h
 
@@ -666,6 +742,7 @@ theorem coneZeroExtendVec_def (Γ : Set (Fin n → ℝ)) (g : (Fin n → ℝ) �
     ((∀ lam ∈ Γ, 0 < f lam) ∧ (∀ lam ∈ frontier Γ, f lam = 0)) ∧
     (∀ lam ∈ Γ, ∀ i : Fin n, 0 < vecPartial f lam i) ∧ ConcaveOn ℝ Γ f ∧
     (∀ {t : ℝ}, 0 < t → ∀ lam ∈ Γ, f (t • lam) = t * f lam)
+
 theorem isConcaveHomogeneousSpectralOp_def (Γ : Set (Fin n → ℝ)) (f : (Fin n → ℝ) → ℝ) :
     IsConcaveHomogeneousSpectralOp Γ f =
       (IsSymmetricOpenConvexCone Γ ∧ ContinuousOn f (closure Γ) ∧ ContDiffOn ℝ 2 f Γ ∧
@@ -673,6 +750,7 @@ theorem isConcaveHomogeneousSpectralOp_def (Γ : Set (Fin n → ℝ)) (f : (Fin 
         ((∀ lam ∈ Γ, 0 < f lam) ∧ (∀ lam ∈ frontier Γ, f lam = 0)) ∧
         (∀ lam ∈ Γ, ∀ i : Fin n, 0 < vecPartial f lam i) ∧ ConcaveOn ℝ Γ f ∧
         (∀ {t : ℝ}, 0 < t → ∀ lam ∈ Γ, f (t • lam) = t * f lam)) := rfl
+
 @[grind =] theorem isConcaveHomogeneousSpectralOp_iff (Γ : Set (Fin n → ℝ))
     (f : (Fin n → ℝ) → ℝ) : IsConcaveHomogeneousSpectralOp Γ f ↔
       IsSymmetricOpenConvexCone Γ ∧ ContinuousOn f (closure Γ) ∧ ContDiffOn ℝ 2 f Γ ∧
@@ -688,10 +766,12 @@ under the coordinatewise partial order. -/
   IsOpen Γ ∧ Convex ℝ Γ ∧ Γ.Nonempty ∧ (0 : Fin n → ℝ) ∉ Γ ∧
     (∀ (σ : Equiv.Perm (Fin n)) {lam : Fin n → ℝ}, lam ∈ Γ → (lam ∘ σ) ∈ Γ) ∧
     (∀ {lam mu : Fin n → ℝ}, lam ∈ Γ → (∀ i : Fin n, lam i ≤ mu i) → mu ∈ Γ)
+
 theorem isAdmissibleSpectralDomain_def (Γ : Set (Fin n → ℝ)) :
     IsAdmissibleSpectralDomain Γ = (IsOpen Γ ∧ Convex ℝ Γ ∧ Γ.Nonempty ∧ (0 : Fin n → ℝ) ∉ Γ ∧
       (∀ (σ : Equiv.Perm (Fin n)) {lam : Fin n → ℝ}, lam ∈ Γ → (lam ∘ σ) ∈ Γ) ∧
       (∀ {lam mu : Fin n → ℝ}, lam ∈ Γ → (∀ i : Fin n, lam i ≤ mu i) → mu ∈ Γ)) := rfl
+
 @[grind =] theorem isAdmissibleSpectralDomain_iff (Γ : Set (Fin n → ℝ)) :
     IsAdmissibleSpectralDomain Γ ↔ IsOpen Γ ∧ Convex ℝ Γ ∧ Γ.Nonempty ∧ (0 : Fin n → ℝ) ∉ Γ ∧
       (∀ (σ : Equiv.Perm (Fin n)) {lam : Fin n → ℝ}, lam ∈ Γ → (lam ∘ σ) ∈ Γ) ∧
@@ -705,6 +785,7 @@ trace-ellipticity (not requiring positive $1$-homogeneity or cone scaling). -/
     ((∀ lam ∈ Γ, 0 < f lam) ∧ (∀ lam ∈ frontier Γ, f lam = 0)) ∧
     (∀ lam ∈ Γ, ∀ i : Fin n, 0 < vecPartial f lam i) ∧ ConcaveOn ℝ Γ f ∧
     (∀ μ ∈ Γ, ∃ c₀ > 0, ∀ lam ∈ Γ, f lam ≤ f μ → c₀ ≤ ∑ i : Fin n, vecPartial f lam i)
+
 theorem isConcaveSpectralOp_def (Γ : Set (Fin n → ℝ)) (f : (Fin n → ℝ) → ℝ) :
     IsConcaveSpectralOp Γ f =
       (IsAdmissibleSpectralDomain Γ ∧ ContinuousOn f (closure Γ) ∧ ContDiffOn ℝ 2 f Γ ∧
@@ -712,6 +793,7 @@ theorem isConcaveSpectralOp_def (Γ : Set (Fin n → ℝ)) (f : (Fin n → ℝ) 
         ((∀ lam ∈ Γ, 0 < f lam) ∧ (∀ lam ∈ frontier Γ, f lam = 0)) ∧
         (∀ lam ∈ Γ, ∀ i : Fin n, 0 < vecPartial f lam i) ∧ ConcaveOn ℝ Γ f ∧
         (∀ μ ∈ Γ, ∃ c₀ > 0, ∀ lam ∈ Γ, f lam ≤ f μ → c₀ ≤ ∑ i : Fin n, vecPartial f lam i)) := rfl
+
 @[grind =] theorem isConcaveSpectralOp_iff (Γ : Set (Fin n → ℝ)) (f : (Fin n → ℝ) → ℝ) :
     IsConcaveSpectralOp Γ f ↔
       IsAdmissibleSpectralDomain Γ ∧ ContinuousOn f (closure Γ) ∧ ContDiffOn ℝ 2 f Γ ∧
@@ -723,73 +805,95 @@ theorem isConcaveSpectralOp_def (Γ : Set (Fin n → ℝ)) (f : (Fin n → ℝ) 
 
 /-- Symmetric part $\mathrm{symm}(M) = \frac{1}{2}(M + M^\top)$ of a real $n \times n$ matrix. -/
 @[expose] def spectralSymmPart (M : Mat) : Mat := (1 / 2 : ℝ) • (M + Mᵀ)
+
 theorem spectralSymmPart_def (M : Mat) : spectralSymmPart M = (1 / 2 : ℝ) • (M + Mᵀ) := rfl
+
 @[simp, grind =] theorem spectralSymmPart_apply (M : Mat) (i j : Fin n) :
     spectralSymmPart M i j = (1 / 2 : ℝ) * (M i j + M j i) := by simp [spectralSymmPart_def]
+
 theorem isHermitian_spectralSymmPart (M : Mat) : (spectralSymmPart M).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
   ext i j; simp [spectralSymmPart_apply, add_comm]
+
 @[grind =] theorem spectralSymmPart_of_isHermitian {M : Mat} (hM : M.IsHermitian) :
     spectralSymmPart M = M := by
   have hsym : ∀ i j, M j i = M i j := fun i j ↦ by
     simpa [Matrix.conjTranspose_apply] using congrFun (congrFun hM i) j
   ext i j; simp [spectralSymmPart_apply, hsym i j]; ring
+
 @[simp] theorem spectralSymmPart_of_isSymm {M : Mat} (hM : M.IsSymm) : spectralSymmPart M = M :=
   spectralSymmPart_of_isHermitian (Matrix.isHermitian_iff_isSymm.mpr hM)
+
 @[grind =] theorem spectralSymmPart_zero : spectralSymmPart (0 : Mat) = 0 := by
   ext i j; simp [spectralSymmPart_apply]
+
 @[simp, grind =] theorem spectralSymmPart_transpose (M : Mat) :
     spectralSymmPart Mᵀ = spectralSymmPart M := by ext i j; simp [spectralSymmPart_apply, add_comm]
+
 @[simp, grind =] theorem spectralSymmPart_add (M N : Mat) :
     spectralSymmPart (M + N) = spectralSymmPart M + spectralSymmPart N := by
   ext i j; simp [spectralSymmPart_apply]; ring
+
 @[simp, grind =] theorem spectralSymmPart_smul (a : ℝ) (M : Mat) :
     spectralSymmPart (a • M) = a • spectralSymmPart M := by
   ext i j; simp [spectralSymmPart_apply]; ring
+
 /-- Spectral matrix cone $\mathcal{K}_\Gamma$. -/
 @[expose] def spectralMatrixCone (Γ : Set (Fin n → ℝ)) : Set Mat :=
   {M | M.IsHermitian ∧ (isHermitian_spectralSymmPart M).eigenvalues ∈ Γ}
+
 theorem spectralMatrixCone_def (Γ : Set (Fin n → ℝ)) : spectralMatrixCone Γ =
     {M | M.IsHermitian ∧ (isHermitian_spectralSymmPart M).eigenvalues ∈ Γ} := rfl
+
 @[simp, grind =] theorem mem_spectralMatrixCone_iff {Γ : Set (Fin n → ℝ)} {M : Mat} :
     M ∈ spectralMatrixCone Γ ↔
       M.IsHermitian ∧ (isHermitian_spectralSymmPart M).eigenvalues ∈ Γ := Iff.rfl
+
 private lemma spectralSymmPart_eigs_eq {M S : Mat} (hS : S.IsHermitian)
     (hMS : spectralSymmPart M = S) :
     (isHermitian_spectralSymmPart M).eigenvalues = hS.eigenvalues := by subst hMS; rfl
+
 theorem mem_spectralMatrixCone_iff_eigenvalues {Γ : Set (Fin n → ℝ)} {M : Mat}
     (hM : M.IsHermitian) : M ∈ spectralMatrixCone Γ ↔ hM.eigenvalues ∈ Γ := by
   rw [mem_spectralMatrixCone_iff, spectralSymmPart_eigs_eq hM (spectralSymmPart_of_isHermitian hM)]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨hM, h⟩⟩
+
 /-- Lifted spectral matrix operator $F_{\Gamma, f}(M) =
 \widetilde{f}_\Gamma(\lambda(\mathrm{symm}(M)))$. -/
 @[expose] def spectralMatrixOp (Γ : Set (Fin n → ℝ)) (f : (Fin n → ℝ) → ℝ) (M : Mat) : ℝ :=
   coneZeroExtendVec Γ f (isHermitian_spectralSymmPart M).eigenvalues
+
 theorem spectralMatrixOp_def (Γ : Set (Fin n → ℝ)) (f : (Fin n → ℝ) → ℝ) (M : Mat) :
     spectralMatrixOp Γ f M =
       coneZeroExtendVec Γ f (isHermitian_spectralSymmPart M).eigenvalues := rfl
+
 @[simp, grind =] theorem spectralMatrixOp_of_mem {Γ : Set (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ}
     {M : Mat} (hM : (isHermitian_spectralSymmPart M).eigenvalues ∈ Γ) :
     spectralMatrixOp Γ f M = f (isHermitian_spectralSymmPart M).eigenvalues :=
   coneZeroExtendVec_of_mem hM
+
 @[simp, grind =] theorem spectralMatrixOp_of_notMem {Γ : Set (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ}
     {M : Mat} (hM : (isHermitian_spectralSymmPart M).eigenvalues ∉ Γ) :
     spectralMatrixOp Γ f M = 0 := coneZeroExtendVec_of_notMem hM
+
 theorem spectralMatrixOp_eq_apply_eigenvalues {Γ : Set (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ}
     {M : Mat} (hM : M.IsHermitian) (hMΓ : M ∈ spectralMatrixCone Γ) :
     spectralMatrixOp Γ f M = f hM.eigenvalues := by
   rw [spectralMatrixOp_of_mem hMΓ.2,
     spectralSymmPart_eigs_eq hM (spectralSymmPart_of_isHermitian hM)]
+
 @[simp, grind =] theorem spectralMatrixOp_spectralSymmPart (Γ : Set (Fin n → ℝ))
     (f : (Fin n → ℝ) → ℝ) (M : Mat) :
     spectralMatrixOp Γ f (spectralSymmPart M) = spectralMatrixOp Γ f M := by
   rw [spectralMatrixOp_def, spectralMatrixOp_def, spectralSymmPart_eigs_eq
     (isHermitian_spectralSymmPart M)
     (spectralSymmPart_of_isHermitian (isHermitian_spectralSymmPart M))]
+
 @[simp, grind =] theorem spectralMatrixOp_transpose (Γ : Set (Fin n → ℝ))
     (f : (Fin n → ℝ) → ℝ) (M : Mat) : spectralMatrixOp Γ f Mᵀ = spectralMatrixOp Γ f M := by
   rw [← spectralMatrixOp_spectralSymmPart Γ f Mᵀ, spectralSymmPart_transpose,
     spectralMatrixOp_spectralSymmPart]
+
 theorem coneZeroExtend_spectralMatrixOp_eq {Γ : Set (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ}
     {M : Mat} (hM : M.IsHermitian) :
     coneZeroExtend (spectralMatrixCone Γ) (spectralMatrixOp Γ f) M = spectralMatrixOp Γ f M := by
@@ -802,39 +906,50 @@ theorem coneZeroExtend_spectralMatrixOp_eq {Γ : Set (Fin n → ℝ)} {f : (Fin 
 @[expose] def IsC11OnClosedBall (x₀ : E) (R : ℝ) (ψ : E → ℝ) : Prop :=
   ContDiffOn ℝ 1 ψ (Metric.closedBall x₀ R) ∧ ∃ K : NNReal,
     LipschitzOnWith K (fderivWithin ℝ ψ (Metric.closedBall x₀ R)) (Metric.closedBall x₀ R)
+
 theorem isC11OnClosedBall_def (x₀ : E) (R : ℝ) (ψ : E → ℝ) : IsC11OnClosedBall x₀ R ψ =
     (ContDiffOn ℝ 1 ψ (Metric.closedBall x₀ R) ∧ ∃ K : NNReal,
       LipschitzOnWith K (fderivWithin ℝ ψ (Metric.closedBall x₀ R)) (Metric.closedBall x₀ R)) := rfl
+
 @[grind =] theorem isC11OnClosedBall_iff (x₀ : E) (R : ℝ) (ψ : E → ℝ) :
     IsC11OnClosedBall x₀ R ψ ↔ ContDiffOn ℝ 1 ψ (Metric.closedBall x₀ R) ∧ ∃ K : NNReal,
       LipschitzOnWith K (fderivWithin ℝ ψ (Metric.closedBall x₀ R)) (Metric.closedBall x₀ R) :=
   Iff.rfl
+
 /-- Classical $C^{3,1}(\overline{B_R(x_0)})$ regularity on closed balls. -/
 @[expose] def IsC31OnClosedBall (x₀ : E) (R : ℝ) (g : E → ℝ) : Prop :=
   ContDiffOn ℝ 3 g (Metric.closedBall x₀ R) ∧ ∃ K : NNReal,
     LipschitzOnWith K (iteratedFDerivWithin ℝ 3 g (Metric.closedBall x₀ R)) (Metric.closedBall x₀ R)
+
 theorem isC31OnClosedBall_def (x₀ : E) (R : ℝ) (g : E → ℝ) : IsC31OnClosedBall x₀ R g =
     (ContDiffOn ℝ 3 g (Metric.closedBall x₀ R) ∧ ∃ K : NNReal, LipschitzOnWith K
       (iteratedFDerivWithin ℝ 3 g (Metric.closedBall x₀ R)) (Metric.closedBall x₀ R)) := rfl
+
 @[grind =] theorem isC31OnClosedBall_iff (x₀ : E) (R : ℝ) (g : E → ℝ) :
     IsC31OnClosedBall x₀ R g ↔ ContDiffOn ℝ 3 g (Metric.closedBall x₀ R) ∧ ∃ K : NNReal,
       LipschitzOnWith K (iteratedFDerivWithin ℝ 3 g (Metric.closedBall x₀ R))
         (Metric.closedBall x₀ R) := Iff.rfl
+
 /-- Boundary $C^{3,1}(\partial B_R(x_0))$ regularity via $C^{3,1}$ closed-ball extension. -/
 @[expose] def IsC31OnSphere (x₀ : E) (R : ℝ) (φ : E → ℝ) : Prop :=
   ∃ g : E → ℝ, Set.EqOn g φ (Metric.sphere x₀ R) ∧ IsC31OnClosedBall x₀ R g
+
 theorem isC31OnSphere_def (x₀ : E) (R : ℝ) (φ : E → ℝ) : IsC31OnSphere x₀ R φ =
     (∃ g : E → ℝ, Set.EqOn g φ (Metric.sphere x₀ R) ∧ IsC31OnClosedBall x₀ R g) := rfl
+
 @[grind =] theorem isC31OnSphere_iff (x₀ : E) (R : ℝ) (φ : E → ℝ) : IsC31OnSphere x₀ R φ ↔
     ∃ g : E → ℝ, Set.EqOn g φ (Metric.sphere x₀ R) ∧ IsC31OnClosedBall x₀ R g := Iff.rfl
+
 /-- Classical $C^{3,\alpha}(\overline{B_R(x_0)})$ regularity on closed balls. -/
 @[expose] def IsC3AlphaOnClosedBall (α : NNReal) (x₀ : E) (R : ℝ) (v : E → ℝ) : Prop :=
   ContDiffOn ℝ 3 v (Metric.closedBall x₀ R) ∧ ∃ K : NNReal,
     HolderOnWith K α (iteratedFDerivWithin ℝ 3 v (Metric.closedBall x₀ R)) (Metric.closedBall x₀ R)
+
 theorem isC3AlphaOnClosedBall_def (α : NNReal) (x₀ : E) (R : ℝ) (v : E → ℝ) :
     IsC3AlphaOnClosedBall α x₀ R v = (ContDiffOn ℝ 3 v (Metric.closedBall x₀ R) ∧ ∃ K : NNReal,
       HolderOnWith K α (iteratedFDerivWithin ℝ 3 v (Metric.closedBall x₀ R))
         (Metric.closedBall x₀ R)) := rfl
+
 @[grind =] theorem isC3AlphaOnClosedBall_iff (α : NNReal) (x₀ : E) (R : ℝ) (v : E → ℝ) :
     IsC3AlphaOnClosedBall α x₀ R v ↔ ContDiffOn ℝ 3 v (Metric.closedBall x₀ R) ∧ ∃ K : NNReal,
       HolderOnWith K α (iteratedFDerivWithin ℝ 3 v (Metric.closedBall x₀ R))
@@ -852,14 +967,18 @@ theorem uniqueDiffOn_closedBall_of_pos (hn : 1 ≤ n) {x₀ : E} {R : ℝ} (hR :
     simpa using congrArg (fun v : E ↦ v ⟨0, hn⟩) h⟩
   refine uniqueDiffOn_convex (convex_closedBall x₀ R) ?_
   rw [interior_closedBall']; exact ⟨x₀, Metric.mem_ball_self hR⟩
+
 theorem IsC31OnClosedBall.isC31OnSphere {x₀ : E} {R : ℝ} {g : E → ℝ}
     (hg : IsC31OnClosedBall x₀ R g) : IsC31OnSphere x₀ R g := ⟨g, Set.eqOn_refl g _, hg⟩
+
 theorem IsC3AlphaOnClosedBall.continuousOn {α : NNReal} {x₀ : E} {R : ℝ} {v : E → ℝ}
     (hv : IsC3AlphaOnClosedBall α x₀ R v) : ContinuousOn v (Metric.closedBall x₀ R) :=
   hv.1.continuousOn
+
 theorem IsC3AlphaOnClosedBall.contDiffOn_ball {α : NNReal} {x₀ : E} {R : ℝ} {v : E → ℝ}
     (hv : IsC3AlphaOnClosedBall α x₀ R v) : ContDiffOn ℝ 3 v (Metric.ball x₀ R) :=
   hv.1.mono Metric.ball_subset_closedBall
+
 theorem IsC31OnClosedBall.isC3AlphaOnClosedBall {α : NNReal} (hα : α ≤ 1) {x₀ : E} {R : ℝ}
     (hR : 0 < R) {g : E → ℝ} (hg : IsC31OnClosedBall x₀ R g) : IsC3AlphaOnClosedBall α x₀ R g := by
   obtain ⟨hcd, K, hlip⟩ := hg
@@ -909,6 +1028,7 @@ theorem isC11OnClosedBall_of_contDiffOn_two {x₀ : E} {R : ℝ} (hR : 0 < R) {U
   exact (convex_closedBall x₀ R).norm_image_sub_le_of_norm_fderiv_le
     (fun z hz ↦ (hψ'.contDiffAt (hU.mem_nhds (hsub hz))).differentiableAt one_ne_zero)
     (fun z hz ↦ (hM₀ z hz).trans (le_max_left M₀ 0)) hy hx
+
 theorem isC31OnClosedBall_of_contDiffOn_four {x₀ : E} {R : ℝ} (hR : 0 < R) {U : Set E}
     (hU : IsOpen U) (hsub : Metric.closedBall x₀ R ⊆ U) {φ : E → ℝ} (hφ : ContDiffOn ℝ 4 φ U) :
     IsC31OnClosedBall x₀ R φ := by

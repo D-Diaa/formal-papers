@@ -47,19 +47,25 @@ open scoped ContDiff ENNReal Interval NNReal
 
 /-- Closed space-time slab `[t₀, t₁] × ℝ ⊆ ℝ × ℝ`. -/
 def spaceTimeSlab (t₀ t₁ : ℝ) : Set (ℝ × ℝ) := Icc t₀ t₁ ×ˢ univ
+
 /-- Defining equation for `spaceTimeSlab`. -/
 theorem spaceTimeSlab_def (t₀ t₁ : ℝ) : spaceTimeSlab t₀ t₁ = Icc t₀ t₁ ×ˢ univ := by rfl
+
 @[simp, grind =] theorem mem_spaceTimeSlab {t₀ t₁ : ℝ} {p : ℝ × ℝ} :
     p ∈ spaceTimeSlab t₀ t₁ ↔ t₀ ≤ p.1 ∧ p.1 ≤ t₁ := by simp [spaceTimeSlab]
 
 /-- Half-open forward time horizon `[t₀, t₀ + T)` for `T : ℝ≥0∞` (`[t₀, ∞)` when `T = ⊤`). -/
 def halfOpenHorizon (t₀ : ℝ) (T : ℝ≥0∞) : Set ℝ := {t : ℝ | t₀ ≤ t ∧ ENNReal.ofReal (t - t₀) < T}
+
 /-- Defining equation for `halfOpenHorizon`. -/
 theorem halfOpenHorizon_def (t₀ : ℝ) (T : ℝ≥0∞) :
     halfOpenHorizon t₀ T = {t : ℝ | t₀ ≤ t ∧ ENNReal.ofReal (t - t₀) < T} := by rfl
+
 @[simp, grind =] theorem mem_halfOpenHorizon {t₀ : ℝ} {T : ℝ≥0∞} {t : ℝ} :
     t ∈ halfOpenHorizon t₀ T ↔ t₀ ≤ t ∧ ENNReal.ofReal (t - t₀) < T := by rfl
+
 @[simp, grind =] theorem halfOpenHorizon_zero (t₀ : ℝ) : halfOpenHorizon t₀ 0 = ∅ := by ext t; simp
+
 @[simp, grind =] theorem halfOpenHorizon_ofReal (t₀ : ℝ) {R : ℝ} (hR : 0 ≤ R) :
     halfOpenHorizon t₀ (ENNReal.ofReal R) = Ico t₀ (t₀ + R) := by
   ext t; simp only [mem_halfOpenHorizon, mem_Ico]
@@ -68,8 +74,10 @@ theorem halfOpenHorizon_def (t₀ : ℝ) (T : ℝ≥0∞) :
   have hRpos : 0 < R := by
     by_contra hle; obtain rfl : R = 0 := le_antisymm (not_lt.mp hle) hR; simp at hlt
   linarith [(ENNReal.ofReal_lt_ofReal_iff hRpos).mp hlt]
+
 @[simp, grind =] theorem halfOpenHorizon_top (t₀ : ℝ) : halfOpenHorizon t₀ ⊤ = Ici t₀ := by
   ext t; simp [ENNReal.ofReal_lt_top]
+
 /-- The base time `t₀` belongs to `halfOpenHorizon t₀ T` if and only if `0 < T`. -/
 @[grind =] theorem mem_halfOpenHorizon_self {t₀ : ℝ} {T : ℝ≥0∞} :
     t₀ ∈ halfOpenHorizon t₀ T ↔ 0 < T := by simp [pos_iff_ne_zero]
@@ -77,13 +85,16 @@ theorem halfOpenHorizon_def (t₀ : ℝ) (T : ℝ≥0∞) :
 section SlabSliceHelpers
 private lemma uniqueDiffOn_spaceTimeSlab {t₀ t₁ : ℝ} (ht : t₀ < t₁) :
     UniqueDiffOn ℝ (spaceTimeSlab t₀ t₁) := (uniqueDiffOn_Icc ht).prod uniqueDiffOn_univ
+
 private lemma derivWithin_Icc_self (f : ℝ → ℝ) (t : ℝ) : derivWithin f (Icc t t) t = 0 := by
   rw [Icc_self]; exact derivWithin_zero_of_not_accPt fun h ↦
     (accPt_iff_frequently.mp h) (Eventually.of_forall fun _ ⟨hne, hy⟩ ↦ hne hy)
+
 private lemma contDiffOn_coord {n : ℕ} {u : ℝ → ℝ → (Fin n → ℝ)} {t₀ t₁ : ℝ}
     (hu : ContDiffOn ℝ 1 (uncurry u) (spaceTimeSlab t₀ t₁)) (i : Fin n) :
     ContDiffOn ℝ 1 (uncurry fun t x ↦ u t x i) (spaceTimeSlab t₀ t₁) :=
   ((ContinuousLinearMap.proj (R := ℝ) i).contDiff.comp_contDiffOn hu).congr fun _ _ ↦ rfl
+
 private lemma hasDerivWithinAt_fderivWithin_time {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {F : ℝ → ℝ → E} {t₀ t₁ : ℝ}
     (hF : ContDiffOn ℝ 1 (uncurry F) (spaceTimeSlab t₀ t₁)) {p : ℝ × ℝ}
@@ -94,6 +105,7 @@ private lemma hasDerivWithinAt_fderivWithin_time {E : Type*} [NormedAddCommGroup
     fun τ hτ ↦ ⟨hτ, mem_univ p.2⟩
   exact hdf.comp_hasDerivWithinAt p.1
     ((hasDerivAt_id' p.1).prodMk (hasDerivAt_const p.1 p.2)).hasDerivWithinAt hmap
+
 private lemma continuousOn_derivWithin_time_of_contDiffOn {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {F : ℝ → ℝ → E} {t₀ t₁ : ℝ} (ht₀₁ : t₀ < t₁)
     (hF : ContDiffOn ℝ 1 (uncurry F) (spaceTimeSlab t₀ t₁)) : ContinuousOn
@@ -101,6 +113,7 @@ private lemma continuousOn_derivWithin_time_of_contDiffOn {E : Type*} [NormedAdd
   ((hF.continuousOn_fderivWithin (uniqueDiffOn_spaceTimeSlab ht₀₁) le_rfl).clm_apply
     (continuousOn_const (c := ((1 : ℝ), (0 : ℝ))))).congr fun p hp ↦
     (hasDerivWithinAt_fderivWithin_time hF hp).derivWithin (uniqueDiffOn_Icc ht₀₁ p.1 hp.1)
+
 private lemma continuousOn_deriv_space_of_contDiffOn {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {F : ℝ → ℝ → E} {t₀ t₁ : ℝ} (ht₀₁ : t₀ < t₁)
     (hF : ContDiffOn ℝ 1 (uncurry F) (spaceTimeSlab t₀ t₁)) :
@@ -123,26 +136,32 @@ def IsBoundedC1Slab (u : ℝ → ℝ → (Fin n → ℝ)) (t₀ t₁ : ℝ) : Pr
   t₀ ≤ t₁ ∧ ContDiffOn ℝ 1 (uncurry u) (spaceTimeSlab t₀ t₁) ∧ ∃ M ≥ 0, ∀ t ∈ Icc t₀ t₁,
     ∀ x : ℝ, ∀ i : Fin n, |u t x i| ≤ M ∧ |derivWithin (fun τ ↦ u τ x i) (Icc t₀ t₁) t| ≤ M ∧
       |deriv (fun y ↦ u t y i) x| ≤ M
+
 /-- Defining equation for `IsBoundedC1Slab`. -/
 theorem isBoundedC1Slab_def (u : ℝ → ℝ → (Fin n → ℝ)) (t₀ t₁ : ℝ) :
     IsBoundedC1Slab u t₀ t₁ = (t₀ ≤ t₁ ∧ ContDiffOn ℝ 1 (uncurry u) (spaceTimeSlab t₀ t₁) ∧
       ∃ M ≥ 0, ∀ t ∈ Icc t₀ t₁, ∀ x : ℝ, ∀ i : Fin n, |u t x i| ≤ M ∧
         |derivWithin (fun τ ↦ u τ x i) (Icc t₀ t₁) t| ≤ M ∧ |deriv (fun y ↦ u t y i) x| ≤ M) := by
   rfl
+
 @[simp, grind =] theorem isBoundedC1Slab_iff : IsBoundedC1Slab u t₀ t₁ ↔
     t₀ ≤ t₁ ∧ ContDiffOn ℝ 1 (uncurry u) (spaceTimeSlab t₀ t₁) ∧
       ∃ M ≥ 0, ∀ t ∈ Icc t₀ t₁, ∀ x : ℝ, ∀ i : Fin n, |u t x i| ≤ M ∧
         |derivWithin (fun τ ↦ u τ x i) (Icc t₀ t₁) t| ≤ M ∧ |deriv (fun y ↦ u t y i) x| ≤ M :=
   by rfl
+
 /-- Time-ordering projection from `IsBoundedC1Slab`. -/
 theorem IsBoundedC1Slab.le (hu : IsBoundedC1Slab u t₀ t₁) : t₀ ≤ t₁ := hu.1
+
 /-- Slab `C^1` regularity projection from `IsBoundedC1Slab`. -/
 theorem IsBoundedC1Slab.contDiffOn (hu : IsBoundedC1Slab u t₀ t₁) :
     ContDiffOn ℝ 1 (uncurry u) (spaceTimeSlab t₀ t₁) := hu.2.1
+
 /-- Uniform `C^1` bound extraction from `IsBoundedC1Slab`. -/
 theorem IsBoundedC1Slab.exists_bound (hu : IsBoundedC1Slab u t₀ t₁) :
     ∃ M ≥ 0, ∀ t ∈ Icc t₀ t₁, ∀ x : ℝ, ∀ i : Fin n, |u t x i| ≤ M ∧
       |derivWithin (fun τ ↦ u τ x i) (Icc t₀ t₁) t| ≤ M ∧ |deriv (fun y ↦ u t y i) x| ≤ M := hu.2.2
+
 /-- Restriction of `IsBoundedC1Slab` to a sub-slab `[s₀, s₁] ⊆ [t₀, t₁]`. -/
 theorem IsBoundedC1Slab.mono (hu : IsBoundedC1Slab u t₀ t₁) (hs : s₀ ≤ s₁)
     (hsub : Icc s₀ s₁ ⊆ Icc t₀ t₁) : IsBoundedC1Slab u s₀ s₁ := by
@@ -166,6 +185,7 @@ def IsClassicalDiagSolOn (U : Set (Fin n → ℝ)) (lam g : ℝ → ℝ → (Fin
     ∀ t ∈ Icc t₀ t₁, ∀ x : ℝ, ∀ i : Fin n, ∃ qt qx : ℝ,
       HasDerivWithinAt (fun τ ↦ u τ x i) qt (Icc t₀ t₁) t ∧
       HasDerivAt (fun y ↦ u t y i) qx x ∧ qt + lam t x (u t x) i * qx = g t x (u t x) i
+
 /-- Defining equation for `IsClassicalDiagSolOn`. -/
 theorem isClassicalDiagSolOn_def (U : Set (Fin n → ℝ))
     (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)) (u₀ : ℝ → (Fin n → ℝ)) (t₀ t₁ : ℝ)
@@ -176,6 +196,7 @@ theorem isClassicalDiagSolOn_def (U : Set (Fin n → ℝ))
           HasDerivWithinAt (fun τ ↦ u τ x i) qt (Icc t₀ t₁) t ∧
           HasDerivAt (fun y ↦ u t y i) qx x ∧ qt + lam t x (u t x) i * qx = g t x (u t x) i) := by
   rfl
+
 @[simp, grind =] theorem isClassicalDiagSolOn_iff : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u ↔
     t₀ ≤ t₁ ∧ ContDiffOn ℝ 1 (uncurry u) (spaceTimeSlab t₀ t₁) ∧
       (∀ t ∈ Icc t₀ t₁, ∀ x : ℝ, u t x ∈ U) ∧ (∀ x : ℝ, u t₀ x = u₀ x) ∧
@@ -183,22 +204,28 @@ theorem isClassicalDiagSolOn_def (U : Set (Fin n → ℝ))
         HasDerivWithinAt (fun τ ↦ u τ x i) qt (Icc t₀ t₁) t ∧
         HasDerivAt (fun y ↦ u t y i) qx x ∧ qt + lam t x (u t x) i * qx = g t x (u t x) i := by
   rfl
+
 /-- Time-ordering projection from `IsClassicalDiagSolOn`. -/
 theorem IsClassicalDiagSolOn.le (hu : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u) : t₀ ≤ t₁ := hu.1
+
 /-- Slab `C^1` regularity projection from `IsClassicalDiagSolOn`. -/
 theorem IsClassicalDiagSolOn.contDiffOn (hu : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u) :
     ContDiffOn ℝ 1 (uncurry u) (spaceTimeSlab t₀ t₁) := hu.2.1
+
 /-- State-domain enclosure projection from `IsClassicalDiagSolOn`. -/
 theorem IsClassicalDiagSolOn.mem_domain (hu : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u)
     (ht : t ∈ Icc t₀ t₁) (x : ℝ) : u t x ∈ U := hu.2.2.1 t ht x
+
 /-- Initial-condition projection from `IsClassicalDiagSolOn`. -/
 theorem IsClassicalDiagSolOn.init (hu : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u) (x : ℝ) :
     u t₀ x = u₀ x := hu.2.2.2.1 x
+
 /-- Spatial-slice differentiability of a classical diagonal solution. -/
 theorem IsClassicalDiagSolOn.hasDerivAt_space (hu : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u)
     (ht : t ∈ Icc t₀ t₁) (x : ℝ) (i : Fin n) :
     HasDerivAt (fun y ↦ u t y i) (deriv (fun y ↦ u t y i) x) x := by
   obtain ⟨_, qx, _, hqx, _⟩ := hu.2.2.2.2 t ht x i; rwa [hqx.deriv]
+
 /-- Relative time-slice differentiability on `[t₀, t₁]` when `t₀ < t₁`. -/
 theorem IsClassicalDiagSolOn.hasDerivWithinAt_time (hu : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u)
     (ht₀₁ : t₀ < t₁) (ht : t ∈ Icc t₀ t₁) (x : ℝ) (i : Fin n) :
@@ -206,6 +233,7 @@ theorem IsClassicalDiagSolOn.hasDerivWithinAt_time (hu : IsClassicalDiagSolOn U 
       (Icc t₀ t₁) t := by
   obtain ⟨qt, _, hqt, _, _⟩ := hu.2.2.2.2 t ht x i
   rwa [hqt.derivWithin (uniqueDiffOn_Icc ht₀₁ t ht)]
+
 /-- Pointwise diagonal PDE identity in terms of `derivWithin` and `deriv` when `t₀ < t₁`. -/
 theorem IsClassicalDiagSolOn.pde_of_lt (hu : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u)
     (ht₀₁ : t₀ < t₁) (ht : t ∈ Icc t₀ t₁) (x : ℝ) (i : Fin n) :
@@ -213,6 +241,7 @@ theorem IsClassicalDiagSolOn.pde_of_lt (hu : IsClassicalDiagSolOn U lam g u₀ t
       lam t x (u t x) i * deriv (fun y ↦ u t y i) x = g t x (u t x) i := by
   obtain ⟨qt, qx, hqt, hqx, hpde⟩ := hu.2.2.2.2 t ht x i
   rwa [hqt.derivWithin (uniqueDiffOn_Icc ht₀₁ t ht), hqx.deriv]
+
 /-- Pointwise diagonal PDE identity at interior times `t ∈ (t₀, t₁)` in terms of `deriv`. -/
 theorem IsClassicalDiagSolOn.pde_interior (hu : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u)
     (ht : t ∈ Ioo t₀ t₁) (x : ℝ) (i : Fin n) :
@@ -220,6 +249,7 @@ theorem IsClassicalDiagSolOn.pde_interior (hu : IsClassicalDiagSolOn U lam g u�
       g t x (u t x) i := by
   obtain ⟨qt, qx, hqt, hqx, hpde⟩ := hu.2.2.2.2 t (Ioo_subset_Icc_self ht) x i
   rwa [(hqt.hasDerivAt (Icc_mem_nhds ht.1 ht.2)).deriv, hqx.deriv]
+
 /-- Restriction of `IsClassicalDiagSolOn` to `[s₀, s₁] ⊆ [t₀, t₁]` with initial data `u s₀`. -/
 theorem IsClassicalDiagSolOn.mono (hu : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u) (hs : s₀ ≤ s₁)
     (hsub : Icc s₀ s₁ ⊆ Icc t₀ t₁) : IsClassicalDiagSolOn U lam g (u s₀) s₀ s₁ u := by
@@ -234,27 +264,33 @@ def IsCompactlyEnclosedDiagSolOn (U : Set (Fin n → ℝ))
     (u : ℝ → ℝ → (Fin n → ℝ)) : Prop :=
   IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u ∧ IsBoundedC1Slab u t₀ t₁ ∧
     ∃ K : Set (Fin n → ℝ), IsCompact K ∧ K ⊆ U ∧ ∀ t ∈ Icc t₀ t₁, ∀ x : ℝ, u t x ∈ K
+
 /-- Defining equation for `IsCompactlyEnclosedDiagSolOn`. -/
 theorem isCompactlyEnclosedDiagSolOn_def (U : Set (Fin n → ℝ))
     (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)) (u₀ : ℝ → (Fin n → ℝ)) (t₀ t₁ : ℝ)
     (u : ℝ → ℝ → (Fin n → ℝ)) : IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ t₁ u =
       (IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u ∧ IsBoundedC1Slab u t₀ t₁ ∧
         ∃ K : Set (Fin n → ℝ), IsCompact K ∧ K ⊆ U ∧ ∀ t ∈ Icc t₀ t₁, ∀ x : ℝ, u t x ∈ K) := by rfl
+
 @[simp, grind =] theorem isCompactlyEnclosedDiagSolOn_iff :
     IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ t₁ u ↔
       IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u ∧ IsBoundedC1Slab u t₀ t₁ ∧
         ∃ K : Set (Fin n → ℝ), IsCompact K ∧ K ⊆ U ∧ ∀ t ∈ Icc t₀ t₁, ∀ x : ℝ, u t x ∈ K := by rfl
+
 /-- Projection to `IsClassicalDiagSolOn` from `IsCompactlyEnclosedDiagSolOn`. -/
 theorem IsCompactlyEnclosedDiagSolOn.isClassicalDiagSolOn
     (hu : IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ t₁ u) :
     IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u := hu.1
+
 /-- Projection to `IsBoundedC1Slab` from `IsCompactlyEnclosedDiagSolOn`. -/
 theorem IsCompactlyEnclosedDiagSolOn.isBoundedC1Slab
     (hu : IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ t₁ u) : IsBoundedC1Slab u t₀ t₁ := hu.2.1
+
 /-- Compact state-enclosure extraction from `IsCompactlyEnclosedDiagSolOn`. -/
 theorem IsCompactlyEnclosedDiagSolOn.exists_compact
     (hu : IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ t₁ u) :
     ∃ K : Set (Fin n → ℝ), IsCompact K ∧ K ⊆ U ∧ ∀ t ∈ Icc t₀ t₁, ∀ x : ℝ, u t x ∈ K := hu.2.2
+
 /-- Restriction of `IsCompactlyEnclosedDiagSolOn` to `[s₀, s₁] ⊆ [t₀, t₁]`. -/
 theorem IsCompactlyEnclosedDiagSolOn.mono (hu : IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ t₁ u)
     (hs : s₀ ≤ s₁) (hsub : Icc s₀ s₁ ⊆ Icc t₀ t₁) :
@@ -266,11 +302,13 @@ theorem IsCompactlyEnclosedDiagSolOn.mono (hu : IsCompactlyEnclosedDiagSolOn U l
 def IsLocalDiagSolOn (U : Set (Fin n → ℝ)) (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ))
     (u₀ : ℝ → (Fin n → ℝ)) (t₀ : ℝ) (T : ℝ≥0∞) (u : ℝ → ℝ → (Fin n → ℝ)) : Prop :=
   ∀ t₁ ∈ halfOpenHorizon t₀ T, IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ t₁ u
+
 /-- Defining equation for `IsLocalDiagSolOn`. -/
 theorem isLocalDiagSolOn_def (U : Set (Fin n → ℝ))
     (lam g : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)) (u₀ : ℝ → (Fin n → ℝ)) (t₀ : ℝ) (T : ℝ≥0∞)
     (u : ℝ → ℝ → (Fin n → ℝ)) : IsLocalDiagSolOn U lam g u₀ t₀ T u =
       ∀ t₁ ∈ halfOpenHorizon t₀ T, IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ t₁ u := by rfl
+
 @[simp, grind =] theorem isLocalDiagSolOn_iff : IsLocalDiagSolOn U lam g u₀ t₀ T u ↔
     ∀ t₁ ∈ halfOpenHorizon t₀ T, IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ t₁ u := by rfl
 end Predicates
@@ -326,6 +364,7 @@ theorem hasFDerivWithinAt_spaceTimeSlab_of_partials {F q p : ℝ → ℝ → E} 
         add_le_add (mul_le_mul_of_nonneg_left (norm_fst_le (z - (t, x))) (half_pos hc).le)
           (mul_le_mul_of_nonneg_left (norm_snd_le (z - (t, x))) (half_pos hc).le)
     _ = c * ‖z - (t, x)‖ := by ring
+
 /-- On `spaceTimeSlab t₀ t₁` (`t₀ < t₁`), continuous relative time and space partial derivatives
 imply `ContDiffOn ℝ 1 (Function.uncurry F) (spaceTimeSlab t₀ t₁)`. -/
 theorem contDiffOn_spaceTimeSlab_of_partials {F q p : ℝ → ℝ → E} {t₀ t₁ : ℝ} (ht₀₁ : t₀ < t₁)
@@ -343,6 +382,7 @@ theorem contDiffOn_spaceTimeSlab_of_partials {F q p : ℝ → ℝ → E} {t₀ t
       (ContinuousLinearMap.fst ℝ ℝ ℝ)).continuous.comp_continuousOn hq_cont).add
     ((ContinuousLinearMap.smulRightL ℝ (ℝ × ℝ) E
       (ContinuousLinearMap.snd ℝ ℝ ℝ)).continuous.comp_continuousOn hp_cont)
+
 omit [NormedSpace ℝ E] in
 private lemma continuousOn_if_le_spaceTimeSlab {f₁ f₂ : ℝ → ℝ → E} {t₀ t₁ t₂ : ℝ}
     (hf₁ : ContinuousOn (uncurry f₁) (spaceTimeSlab t₀ t₁))
@@ -376,13 +416,17 @@ end NormedSpace
 /-- Time-glued slab field coinciding with `u₁` for `t ≤ t₁` and `u₂` for `t > t₁`. -/
 def glueSlabField {n : ℕ} (t₁ : ℝ) (u₁ u₂ : ℝ → ℝ → (Fin n → ℝ)) (t x : ℝ) : Fin n → ℝ :=
   if t ≤ t₁ then u₁ t x else u₂ t x
+
 /-- Defining equation for `glueSlabField`. -/
 theorem glueSlabField_def {n : ℕ} (t₁ : ℝ) (u₁ u₂ : ℝ → ℝ → (Fin n → ℝ)) (t x : ℝ) :
     glueSlabField t₁ u₁ u₂ t x = if t ≤ t₁ then u₁ t x else u₂ t x := by rfl
+
 @[simp, grind =] theorem glueSlabField_of_le {n : ℕ} {t₁ t : ℝ} (u₁ u₂ : ℝ → ℝ → (Fin n → ℝ))
     (x : ℝ) (ht : t ≤ t₁) : glueSlabField t₁ u₁ u₂ t x = u₁ t x := ite_eq_left ht
+
 @[simp, grind =] theorem glueSlabField_of_gt {n : ℕ} {t₁ t : ℝ} (u₁ u₂ : ℝ → ℝ → (Fin n → ℝ))
     (x : ℝ) (ht : t₁ < t) : glueSlabField t₁ u₁ u₂ t x = u₂ t x := ite_eq_right (not_le.mpr ht)
+
 private lemma glueSlabField_of_ge {n : ℕ} {t₁ t : ℝ} {u₁ u₂ : ℝ → ℝ → (Fin n → ℝ)} {x : ℝ}
     (hmatch : u₁ t₁ x = u₂ t₁ x) (ht : t₁ ≤ t) : glueSlabField t₁ u₁ u₂ t x = u₂ t x := by
   rcases eq_or_lt_of_le ht with rfl | hgt; · simp [glueSlabField, hmatch]
@@ -410,6 +454,7 @@ private lemma IsCompactlyEnclosedDiagSolOn.congr_slab {a b : ℝ} {v₁ v₂ : �
       derivWithin_congr (fun τ hτ ↦ congrFun (heq τ hτ x) i) (congrFun (heq t ht x) i),
       show (fun y ↦ v₂ t y i) = fun y ↦ v₁ t y i from funext fun y ↦ congrFun (heq t ht y) i]
     exact ⟨hval, hdt, hdx⟩
+
 /-- Time-slab gluing of classical compactly enclosed `C^1_b` slab solutions across `t₁` (`t₀ ≤ t₁`
 and `t₁ ≤ t₂`), without requiring continuity of `lam` or `g`. -/
 theorem IsCompactlyEnclosedDiagSolOn.glue (hu₁ : IsCompactlyEnclosedDiagSolOn U lam g u₀ t₀ t₁ u₁)
@@ -520,6 +565,7 @@ private lemma scalar_lip_of_deriv_bound
   convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le
     (fun y _ ↦ (hF_deriv s hs y).hasDerivWithinAt)
     (fun y _ ↦ by simpa only [Real.norm_eq_abs] using hFₓ_bound s hs y) (mem_univ y₂) (mem_univ y₁)
+
 /-- Liouville–Jacobi spatial variational formula for a 1D nonautonomous ODE flow:
 `∂_x Φ(τ; t, x) = exp (∫ σ in t..τ, Fₓ σ (Φ(σ; t, x)))`. -/
 theorem hasDerivAt_nonautFlow_space_scalar (ht : t ∈ Icc a b) (hτ : τ ∈ Icc a b)
@@ -627,6 +673,7 @@ theorem hasDerivAt_nonautFlow_space_scalar (ht : t ∈ Icc a b) (hτ : τ ∈ Ic
   have hGτ_eq : G τ = ∫ σ in t..τ, Fₓ σ (ODE.nonautFlow F a b t x σ) := integral_congr fun σ hσ ↦
     by dsimp only [g_ext]; rw [projIcc_of_mem hab (uIcc_subset_Icc ht hτ hσ)]
   rw [← hGτ_eq, ← hJτ_exp]; exact hJ_eq τ hτ
+
 /-- Spatial derivative value of a 1D nonautonomous ODE flow. -/
 theorem deriv_nonautFlow_space_scalar (ht : t ∈ Icc a b) (hτ : τ ∈ Icc a b)
     (hF_cont : ContinuousOn (uncurry F) (Icc a b ×ˢ univ))
@@ -636,6 +683,7 @@ theorem deriv_nonautFlow_space_scalar (ht : t ∈ Icc a b) (hτ : τ ∈ Icc a b
     deriv (fun y : ℝ ↦ ODE.nonautFlow F a b t y τ) x =
       Real.exp (∫ σ in t..τ, Fₓ σ (ODE.nonautFlow F a b t x σ)) :=
   (hasDerivAt_nonautFlow_space_scalar ht hτ hF_cont hFₓ_cont hF_deriv hFₓ_bound x).deriv
+
 /-- Strict positivity of the spatial derivative of a 1D nonautonomous ODE flow. -/
 theorem deriv_nonautFlow_space_scalar_pos (ht : t ∈ Icc a b) (hτ : τ ∈ Icc a b)
     (hF_cont : ContinuousOn (uncurry F) (Icc a b ×ˢ univ))
@@ -644,6 +692,7 @@ theorem deriv_nonautFlow_space_scalar_pos (ht : t ∈ Icc a b) (hτ : τ ∈ Icc
     (hFₓ_bound : ∀ s ∈ Icc a b, ∀ y : ℝ, |Fₓ s y| ≤ K) (x : ℝ) :
     0 < deriv (fun y : ℝ ↦ ODE.nonautFlow F a b t y τ) x :=
   deriv_nonautFlow_space_scalar ht hτ hF_cont hFₓ_cont hF_deriv hFₓ_bound x ▸ Real.exp_pos _
+
 /-- Backward-Kolmogorov initial-time variational formula for a 1D nonautonomous ODE flow. -/
 theorem hasDerivWithinAt_nonautFlow_initTime_scalar (ht : t ∈ Icc a b) (hτ : τ ∈ Icc a b)
     (hF_cont : ContinuousOn (uncurry F) (Icc a b ×ˢ univ))
@@ -666,14 +715,17 @@ section CharacteristicDuhamel
 def diagCharFlow {n : ℕ} (lam : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ))
     (u : ℝ → ℝ → (Fin n → ℝ)) (i : Fin n) (t₀ t₁ t x τ : ℝ) : ℝ :=
   ODE.nonautFlow (fun σ y ↦ lam σ y (u σ y) i) t₀ t₁ t x τ
+
 /-- Defining equation for `diagCharFlow`. -/
 theorem diagCharFlow_def {n : ℕ} (lam : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ))
     (u : ℝ → ℝ → (Fin n → ℝ)) (i : Fin n) (t₀ t₁ t x τ : ℝ) :
     diagCharFlow lam u i t₀ t₁ t x τ =
       ODE.nonautFlow (fun σ y ↦ lam σ y (u σ y) i) t₀ t₁ t x τ := by rfl
+
 @[simp, grind =] theorem diagCharFlow_self {n : ℕ} (lam : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ))
     (u : ℝ → ℝ → (Fin n → ℝ)) (i : Fin n) {t₀ t₁ t : ℝ} (ht : t ∈ Icc t₀ t₁) (x : ℝ) :
     diagCharFlow lam u i t₀ t₁ t x t = x := ODE.nonautFlow_init _ ht x
+
 /-- Sub-slab invariance of `diagCharFlow`: restricting from `[t₀, t₁]` to `[s₀, s₁] ⊆ [t₀, t₁]`
 leaves the characteristic trajectory unchanged at every `τ ∈ [s₀, s₁]`. -/
 theorem diagCharFlow_congr_slab {n : ℕ} {lam : ℝ → ℝ → (Fin n → ℝ) → (Fin n → ℝ)}
@@ -754,6 +806,7 @@ theorem IsClassicalDiagSolOn.eq_add_charIntegral (hu : IsClassicalDiagSolOn U la
         (hrhs_cont.mono (uIcc_subset_Icc ht hτ)).intervalIntegrable]; ring
   have hψt : ψ t = u t x i := by simp [ψ, Φ, ht]
   linarith
+
 /-- Initial-time specialization of the characteristic Duhamel representation (`τ = t₀`). -/
 theorem IsClassicalDiagSolOn.eq_u₀_add_charIntegral (hu : IsClassicalDiagSolOn U lam g u₀ t₀ t₁ u)
     (i : Fin n) (hlam_cont : ContinuousOn (fun p : ℝ × ℝ × (Fin n → ℝ) ↦ lam p.1 p.2.1 p.2.2 i)
@@ -775,12 +828,15 @@ section Witnesses
 `u(t, x) = exp(-μ (t - t₀)) * sin(x - c₀ (t - t₀))`. -/
 def dampedTransportWitness (c₀ μ t₀ t x : ℝ) : Fin 1 → ℝ :=
   fun _ ↦ Real.exp (-μ * (t - t₀)) * sin (x - c₀ * (t - t₀))
+
 /-- Defining equation for `dampedTransportWitness`. -/
 theorem dampedTransportWitness_def (c₀ μ t₀ t x : ℝ) : dampedTransportWitness c₀ μ t₀ t x =
     fun _ ↦ Real.exp (-μ * (t - t₀)) * sin (x - c₀ * (t - t₀)) := by rfl
+
 @[simp, grind =] theorem dampedTransportWitness_apply (c₀ μ t₀ t x : ℝ) (i : Fin 1) :
     dampedTransportWitness c₀ μ t₀ t x i =
       Real.exp (-μ * (t - t₀)) * sin (x - c₀ * (t - t₀)) := by rfl
+
 /-- `dampedTransportWitness c₀ μ t₀` is a classical compactly enclosed `C^1_b` slab solution of
 `∂_t u + c₀ ∂_x u = -μ u` in `univ` on `[t₀, t₁]` (`t₀ ≤ t₁`) with initial data `sin x`. -/
 theorem isCompactlyEnclosedDiagSolOn_dampedTransportWitness (c₀ μ t₀ : ℝ) {t₁ : ℝ}
@@ -839,12 +895,16 @@ theorem isCompactlyEnclosedDiagSolOn_dampedTransportWitness (c₀ μ t₀ : ℝ)
     rw [Real.norm_eq_abs, dampedTransportWitness_apply, abs_mul, abs_of_pos (Real.exp_pos _)]
     exact (mul_le_mul (hexp_le t ht) (abs_sin_le_one _) (abs_nonneg _)
       (Real.exp_pos _).le).trans_eq (mul_one E)
+
 /-- Stationary scalar wave profile `(t, x) ↦ sin x` (`Fin 1 → ℝ`). -/
 def stationarySinField : ℝ → ℝ → (Fin 1 → ℝ) := fun _ x _ ↦ sin x
+
 /-- Defining equation for `stationarySinField`. -/
 theorem stationarySinField_def : stationarySinField = fun (_ x : ℝ) (_ : Fin 1) ↦ sin x := by rfl
+
 @[simp, grind =] theorem stationarySinField_apply (t x : ℝ) (i : Fin 1) :
     stationarySinField t x i = sin x := by rfl
+
 /-- Non-solution separation: on `[t₀, t₁]` (`t₀ < t₁`), `stationarySinField` fails to solve
 `∂_t u + c₀ ∂_x u = -μ u` whenever `c₀ ≠ 0` or `μ ≠ 0`. -/
 theorem not_isClassicalDiagSolOn_stationarySinField {c₀ μ t₀ t₁ : ℝ} (ht₀₁ : t₀ < t₁)

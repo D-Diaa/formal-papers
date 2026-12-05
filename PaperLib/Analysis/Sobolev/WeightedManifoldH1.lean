@@ -143,19 +143,28 @@ def SmoothCompactFun.mk (f : C^∞⟮I, M; ℝ⟯) (hsupp : HasCompactSupport (f
 
 @[ext] theorem SmoothCompactFun.ext {u v : SmoothCompactFun I M} (h : ∀ x, u x = v x) : u = v :=
   DFunLike.ext u v h
+
 @[simp] theorem SmoothCompactFun.coe_zero : ⇑(0 : SmoothCompactFun I M) = 0 := rfl
+
 @[simp] theorem SmoothCompactFun.coe_add (u v : SmoothCompactFun I M) : ⇑(u + v) = ⇑u + ⇑v := rfl
+
 @[simp] theorem SmoothCompactFun.coe_neg (u : SmoothCompactFun I M) : ⇑(-u) = -⇑u := rfl
+
 @[simp] theorem SmoothCompactFun.coe_sub (u v : SmoothCompactFun I M) : ⇑(u - v) = ⇑u - ⇑v := rfl
+
 @[simp] theorem SmoothCompactFun.coe_smul (c : ℝ) (u : SmoothCompactFun I M) :
     ⇑(c • u) = c • ⇑u := rfl
+
 @[simp] theorem SmoothCompactFun.coe_mk (f : C^∞⟮I, M; ℝ⟯) (hsupp : HasCompactSupport (f : M → ℝ)) :
     ⇑(SmoothCompactFun.mk (I := I) (M := M) f hsupp) = (f : M → ℝ) := by
   rw [SmoothCompactFun.mk]; rfl
+
 theorem SmoothCompactFun.contMDiff (u : SmoothCompactFun I M) : ContMDiff I 𝓘(ℝ) ∞ (u : M → ℝ) :=
   u.1.contMDiff
+
 theorem SmoothCompactFun.continuous (u : SmoothCompactFun I M) : Continuous (u : M → ℝ) :=
   u.contMDiff.continuous
+
 @[simp] theorem SmoothCompactFun.hasCompactSupport (u : SmoothCompactFun I M) :
     HasCompactSupport (u : M → ℝ) := mem_smoothCompactSubmodule_iff.1 u.2
 
@@ -189,6 +198,7 @@ def ofPre : PreWeightedSobolevH1 I M V ≃ₗ[ℝ] SmoothCompactFun I M := toPre
 
 @[simp] theorem toPre_ofPre (u : PreWeightedSobolevH1 I M V) : toPre (ofPre u) = u := by
   rw [toPre, ofPre]; rfl
+
 @[simp] theorem ofPre_toPre (u : SmoothCompactFun I M) : ofPre (toPre (V := V) u) = u := by
   rw [toPre, ofPre]; rfl
 
@@ -523,27 +533,35 @@ def dirichletForm : WeightedSobolevH1 I M V →L[ℝ] WeightedSobolevH1 I M V �
 
 @[simp] theorem potentialForm_apply (w v : WeightedSobolevH1 I M V) :
     potentialForm w v = ⟪toWeightedL2 w, toWeightedL2 v⟫_ℝ := by rw [potentialForm]; rfl
+
 @[simp] theorem dirichletForm_apply (w v : WeightedSobolevH1 I M V) :
     dirichletForm w v = ⟪w, v⟫_ℝ - potentialForm w v := by rw [dirichletForm, potentialForm]; rfl
+
 theorem inner_eq_dirichletForm_add_potentialForm (w v : WeightedSobolevH1 I M V) :
     ⟪w, v⟫_ℝ = dirichletForm w v + potentialForm w v := by rw [dirichletForm_apply, sub_add_cancel]
+
 theorem potentialForm_ofSmoothCompact (u v : SmoothCompactFun I M) :
     potentialForm (ofSmoothCompact (V := V) u) (ofSmoothCompact (V := V) v) =
       ∫ x, V x * (u x * v x) ∂riemannianVolume I M := by
   rw [potentialForm_apply, inner_toWeightedL2_ofSmoothCompact]
+
 theorem dirichletForm_ofSmoothCompact (u v : SmoothCompactFun I M) :
     dirichletForm (ofSmoothCompact (V := V) u) (ofSmoothCompact (V := V) v) =
       ∫ x, ⟪mgradient I (u : M → ℝ) x, mgradient I (v : M → ℝ) x⟫_ℝ ∂riemannianVolume I M := by
   rw [dirichletForm_apply, inner_ofSmoothCompact, potentialForm_ofSmoothCompact,
     add_sub_cancel_right]
+
 theorem potentialForm_comm (w v : WeightedSobolevH1 I M V) :
     potentialForm w v = potentialForm v w := by
   rw [potentialForm_apply, potentialForm_apply, real_inner_comm]
+
 theorem dirichletForm_comm (w v : WeightedSobolevH1 I M V) :
     dirichletForm w v = dirichletForm v w := by
   rw [dirichletForm_apply, dirichletForm_apply, real_inner_comm, potentialForm_comm]
+
 theorem potentialForm_self_nonneg (w : WeightedSobolevH1 I M V) : 0 ≤ potentialForm w w := by
   rw [potentialForm_apply]; exact real_inner_self_nonneg
+
 theorem dirichletForm_self_nonneg (w : WeightedSobolevH1 I M V) : 0 ≤ dirichletForm w w :=
   induction_on w (isClosed_le continuous_const (by fun_prop)) fun _ ↦ by
     rw [dirichletForm_ofSmoothCompact]; exact integral_nonneg fun _ ↦ real_inner_self_nonneg
@@ -1011,9 +1029,11 @@ def absPart (w : WeightedSobolevH1 I M V) : WeightedSobolevH1 I M V := posPart w
 
 @[simp] theorem absPart_apply (w : WeightedSobolevH1 I M V) : absPart w = posPart w + negPart w :=
   by rw [absPart]
+
 theorem toL2_posPart_ae (w : WeightedSobolevH1 I M V) :
     toL2 (posPart w) =ᵐ[riemannianVolume I M] fun x ↦ max (toL2 w x) 0 :=
   (exists_posPart_negPart w).choose_spec.choose_spec.1
+
 theorem toL2_negPart_ae (w : WeightedSobolevH1 I M V) :
     toL2 (negPart w) =ᵐ[riemannianVolume I M] fun x ↦ max (-toL2 w x) 0 :=
   (exists_posPart_negPart w).choose_spec.choose_spec.2.1

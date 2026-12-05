@@ -119,6 +119,7 @@ noncomputable def XElem : NonstandardElem NonnegIntPoly :=
 
 /-- Definitional equation unfolding `NonnegIntPoly.XElem`. -/
 theorem XElem_def : XElem = ⟨NonnegIntPoly.X, NonnegIntPoly.X_notMem_range_natCast⟩ := rfl
+
 /-- Underlying `NonnegIntPoly` value of `NonnegIntPoly.XElem`. -/
 @[simp, grind =] theorem coe_XElem : (XElem : NonnegIntPoly) = NonnegIntPoly.X := rfl
 
@@ -127,6 +128,7 @@ noncomputable def XGalaxy : NonstandardGalaxy NonnegIntPoly := galaxyMk XElem
 
 /-- Definitional equation unfolding `NonnegIntPoly.XGalaxy`. -/
 theorem XGalaxy_def : XGalaxy = galaxyMk XElem := rfl
+
 /-- Quotient representative equation `galaxyMk XElem = XGalaxy`. -/
 @[simp, grind =] theorem galaxyMk_XElem : galaxyMk XElem = XGalaxy := rfl
 

@@ -48,16 +48,22 @@ section SplitsNonpos
 /-- A real polynomial splits with nonpositive roots if it splits over `ℝ` and all roots are `≤ 0`.
 -/
 def SplitsNonpos (f : ℝ[X]) : Prop := f.Splits ∧ ∀ r ∈ f.roots, r ≤ 0
+
 lemma splitsNonpos_def (f : ℝ[X]) : f.SplitsNonpos = (f.Splits ∧ ∀ r ∈ f.roots, r ≤ 0) := by rfl
+
 @[simp, grind =] lemma splitsNonpos_iff (f : ℝ[X]) :
     f.SplitsNonpos ↔ f.Splits ∧ ∀ r ∈ f.roots, r ≤ 0 := Iff.rfl
+
 /-- The zero polynomial splits with nonpositive roots. -/
 lemma splitsNonpos_zero : (0 : ℝ[X]).SplitsNonpos := ⟨Splits.zero, by simp⟩
+
 /-- Every constant polynomial splits with nonpositive roots. -/
 lemma splitsNonpos_C (c : ℝ) : (C c).SplitsNonpos := ⟨Splits.C c, by simp⟩
+
 /-- The indeterminate `X` splits with nonpositive roots. -/
 lemma splitsNonpos_X : (X : ℝ[X]).SplitsNonpos :=
   ⟨Splits.X, fun r hr ↦ by simp [roots_X] at hr; linarith⟩
+
 /-- Products of polynomials that split with nonpositive roots split with nonpositive roots. -/
 lemma splitsNonpos_mul {f g : ℝ[X]} (hf : f.SplitsNonpos) (hg : g.SplitsNonpos) :
     (f * g).SplitsNonpos := by
@@ -65,31 +71,38 @@ lemma splitsNonpos_mul {f g : ℝ[X]} (hf : f.SplitsNonpos) (hg : g.SplitsNonpos
   by_cases hg0 : g = 0; · subst hg0; simp
   refine ⟨hf.1.mul hg.1, fun r hr ↦ ?_⟩
   rw [roots_mul (mul_ne_zero hf0 hg0), Multiset.mem_add] at hr; exact hr.elim (hf.2 r) (hg.2 r)
+
 /-- Scaling by a constant preserves `SplitsNonpos`. -/
 lemma splitsNonpos_C_mul (c : ℝ) {f : ℝ[X]} (hf : f.SplitsNonpos) : (C c * f).SplitsNonpos :=
   splitsNonpos_mul (splitsNonpos_C c) hf
+
 private lemma splitsNonpos_neg_iff (f : ℝ[X]) : (-f).SplitsNonpos ↔ f.SplitsNonpos := by
   simp only [splitsNonpos_iff, roots_neg]
   exact ⟨fun ⟨hs, hr⟩ ↦ ⟨by simpa using hs.neg, hr⟩, fun ⟨hs, hr⟩ ↦ ⟨hs.neg, hr⟩⟩
+
 /-- Monomial powers `X ^ k` split with nonpositive roots. -/
 lemma splitsNonpos_X_pow (k : ℕ) : (X ^ k : ℝ[X]).SplitsNonpos := by
   induction k with | zero => simp | succ k ih =>
     rw [pow_succ']; exact splitsNonpos_mul splitsNonpos_X ih
+
 /-- Every nonpositive real-rooted polynomial splits with nonpositive roots. -/
 lemma IsNonposRealRooted.splitsNonpos {f : ℝ[X]} (hf : f.IsNonposRealRooted) :
     f.SplitsNonpos := ⟨hf.splits, fun _ hr ↦ hf.root_le_zero hr⟩
+
 /-- For polynomials with strictly positive leading coefficient, `SplitsNonpos` is equivalent to
 `IsNonposRealRooted`. -/
 lemma splitsNonpos_iff_isNonposRealRooted_of_pos {f : ℝ[X]} (hf : 0 < f.leadingCoeff) :
     f.SplitsNonpos ↔ f.IsNonposRealRooted :=
   ⟨fun h ↦ (isNonposRealRooted_iff f).mpr ⟨(isPosLeadRealRooted_iff f).mpr ⟨h.1, hf⟩, h.2⟩,
     IsNonposRealRooted.splitsNonpos⟩
+
 /-- Any splitting polynomial with nonnegative coefficients splits with nonpositive roots. -/
 theorem splitsNonpos_of_splits_of_coeff_nonneg {f : ℝ[X]} (hf : f.Splits)
     (hcoeff : ∀ k, 0 ≤ f.coeff k) : f.SplitsNonpos := by
   by_cases hf0 : f = 0; · subst hf0; exact splitsNonpos_zero
   exact (IsPosLeadRealRooted.isNonposRealRooted_of_coeff_nonneg ((isPosLeadRealRooted_iff f).mpr
     ⟨hf, leadingCoeff_pos_of_coeff_nonneg hf0 hcoeff⟩) hcoeff).splitsNonpos
+
 /-- Precomposing a `SplitsNonpos` polynomial with `a * X + d` (`a > 0`, `d ≥ 0`) preserves
 `SplitsNonpos`. -/
 theorem splitsNonpos_comp_linear {f : ℝ[X]} (hf : f.SplitsNonpos) {a d : ℝ} (ha : 0 < a)
@@ -118,25 +131,31 @@ private lemma linearMap_eq_of_X_pow {R : Type*} [Semiring R] {M : Type*} [AddCom
     [Module R M] {f g : R[X] →ₗ[R] M} (h : ∀ n, f (X ^ n) = g (X ^ n)) : f = g :=
   lhom_ext' fun n ↦ LinearMap.ext fun a ↦ by
     simp only [LinearMap.comp_apply, ← C_mul_X_pow_eq_monomial, ← smul_eq_C_mul, map_smul, h]
+
 /-- The `R`-linear basis transformation `p ↦ ∑ k, p.coeff k • B k` sending `X^k ↦ B k`. -/
 noncomputable def basisTransform {R : Type*} [Semiring R] (B : ℕ → R[X]) : R[X] →ₗ[R] R[X] :=
   lsum fun k ↦ LinearMap.toSpanSingleton R R[X] (B k)
+
 lemma basisTransform_def {R : Type*} [Semiring R] (B : ℕ → R[X]) (p : R[X]) :
     basisTransform B p = ∑ k ∈ p.support, C (p.coeff k) * B k := by
   simp [basisTransform, lsum_apply, sum_def, smul_eq_C_mul]
+
 @[simp] lemma basisTransform_X_pow {R : Type*} [Semiring R] (B : ℕ → R[X]) (k : ℕ) :
     basisTransform B (X ^ k) = B k := by
   rw [← monomial_one_right_eq_X_pow, basisTransform, lsum_apply]; simp
+
 /-- Action of `basisTransform B` on a scaled monomial `C a * X ^ k`. -/
 lemma basisTransform_C_mul_X_pow {R : Type*} [Semiring R] (B : ℕ → R[X]) (a : R) (k : ℕ) :
     basisTransform B (C a * X ^ k) = C a * B k := by
   rw [← smul_eq_C_mul, map_smul, basisTransform_X_pow, smul_eq_C_mul]
+
 /-- Expansion of `basisTransform B p` over `Finset.range (p.natDegree + 1)`. -/
 lemma basisTransform_eq_sum {R : Type*} [Semiring R] (B : ℕ → R[X]) (p : R[X]) :
     basisTransform B p = ∑ k ∈ Finset.range (p.natDegree + 1), C (p.coeff k) * B k := by
   rw [basisTransform_def]; exact Finset.sum_subset (fun k hk ↦ Finset.mem_range.mpr
     (Nat.lt_succ_of_le (le_natDegree_of_mem_supp k hk))) fun k _ hk ↦ by
       simp [notMem_support_iff.mp hk]
+
 private lemma basisTransform_eq_sum_of_natDegree_le {R : Type*} [Semiring R] (B : ℕ → R[X])
     {p : R[X]} {n : ℕ} (hn : p.natDegree ≤ n) :
     basisTransform B p = ∑ k ∈ Finset.range (n + 1), C (p.coeff k) * B k := by
@@ -144,6 +163,7 @@ private lemma basisTransform_eq_sum_of_natDegree_le {R : Type*} [Semiring R] (B 
   exact Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hn)) fun k _ hnot ↦ by
     simp only [Finset.mem_range, not_lt] at hnot
     rw [coeff_eq_zero_of_natDegree_lt hnot, map_zero, zero_mul]
+
 /-- Precomposing a polynomial basis `B` with `g` intertwines `basisTransform` with `.comp g`. -/
 theorem basisTransform_comp {R : Type*} [CommSemiring R] (B : ℕ → R[X]) (p g : R[X]) :
     basisTransform (fun k ↦ (B k).comp g) p = (basisTransform B p).comp g := by
@@ -158,28 +178,37 @@ section Triangular
 /-- Triangular product `(triMul M N) n k = ∑ i ∈ Icc k n, M n i * N i k`. -/
 def triMul {R : Type*} [Semiring R] (M N : Matrix ℕ ℕ R) : Matrix ℕ ℕ R :=
   fun n k ↦ ∑ i ∈ Finset.Icc k n, M n i * N i k
+
 lemma triMul_def {R : Type*} [Semiring R] (M N : Matrix ℕ ℕ R) :
     triMul M N = fun n k ↦ ∑ i ∈ Finset.Icc k n, M n i * N i k := by rfl
+
 @[simp] lemma triMul_apply {R : Type*} [Semiring R] (M N : Matrix ℕ ℕ R) (n k : ℕ) :
     triMul M N n k = ∑ i ∈ Finset.Icc k n, M n i * N i k := by rfl
+
 /-- Iterated triangular power `triPow M r` under `Matrix.triMul`. -/
 def triPow {R : Type*} [Semiring R] (M : Matrix ℕ ℕ R) : ℕ → Matrix ℕ ℕ R
   | 0 => 1
   | r + 1 => triMul (triPow M r) M
+
 lemma triPow_def {R : Type*} [Semiring R] (M : Matrix ℕ ℕ R) (r : ℕ) :
     triPow M r = Nat.rec 1 (fun _ P ↦ triMul P M) r := by
   induction r with | zero => rfl | succ r ih => simp [triPow, ih]
+
 @[simp] lemma triPow_zero {R : Type*} [Semiring R] (M : Matrix ℕ ℕ R) : triPow M 0 = 1 := by rfl
+
 @[simp] lemma triPow_succ {R : Type*} [Semiring R] (M : Matrix ℕ ℕ R) (r : ℕ) :
     triPow M (r + 1) = triMul (triPow M r) M := by rfl
+
 /-- Every product `triMul M N` is lower triangular. -/
 lemma isLowerTriangular_triMul {R : Type*} [Semiring R] (M N : Matrix ℕ ℕ R) :
     (triMul M N).IsLowerTriangular := fun _ _ hnk ↦ by
   simp [triMul_apply, Finset.Icc_eq_empty_of_lt (OrderDual.toDual_lt_toDual.mp hnk)]
+
 /-- Every iterated power `triPow M r` is lower triangular. -/
 lemma isLowerTriangular_triPow {R : Type*} [Semiring R] (M : Matrix ℕ ℕ R) (r : ℕ) :
     (triPow M r).IsLowerTriangular := by
   cases r with | zero => exact blockTriangular_one | succ r => exact isLowerTriangular_triMul _ _
+
 /-- Associativity of lower-triangular matrix multiplication `triMul`. -/
 theorem triMul_assoc {R : Type*} [Semiring R] (M N P : Matrix ℕ ℕ R) :
     triMul (triMul M N) P = triMul M (triMul N P) := by
@@ -191,6 +220,7 @@ theorem triMul_assoc {R : Type*} [Semiring R] (M N P : Matrix ℕ ℕ R) :
   exact Finset.sum_congr rfl fun i hi ↦ by
     rw [show Finset.Icc k i = (Finset.Icc k n).filter (· ≤ i) from by
       ext j; simp only [Finset.mem_Icc, Finset.mem_filter] at hi ⊢; omega, Finset.sum_filter]
+
 /-- Right identity `triMul M 1 = M` for lower-triangular matrices. -/
 lemma triMul_one {R : Type*} [Semiring R] {M : Matrix ℕ ℕ R} (hM : M.IsLowerTriangular) :
     triMul M 1 = M := by
@@ -199,6 +229,7 @@ lemma triMul_one {R : Type*} [Semiring R] {M : Matrix ℕ ℕ R} (hM : M.IsLower
       fun hk ↦ (hk (Finset.mem_Icc.mpr ⟨le_rfl, hkn⟩)).elim]; simp
   · rw [Finset.Icc_eq_empty_of_lt (Nat.lt_of_not_ge hkn), Finset.sum_empty]
     exact (hM (OrderDual.toDual_lt_toDual.mpr (Nat.lt_of_not_ge hkn))).symm
+
 /-- Left identity `triMul 1 M = M` for lower-triangular matrices. -/
 lemma one_triMul {R : Type*} [Semiring R] {M : Matrix ℕ ℕ R} (hM : M.IsLowerTriangular) :
     triMul 1 M = M := by
@@ -207,25 +238,31 @@ lemma one_triMul {R : Type*} [Semiring R] {M : Matrix ℕ ℕ R} (hM : M.IsLower
       fun hn ↦ (hn (Finset.mem_Icc.mpr ⟨hkn, le_rfl⟩)).elim]; simp
   · rw [Finset.Icc_eq_empty_of_lt (Nat.lt_of_not_ge hkn), Finset.sum_empty]
     exact (hM (OrderDual.toDual_lt_toDual.mpr (Nat.lt_of_not_ge hkn))).symm
+
 /-- The `n`-th row generating polynomial `∑ k ≤ n, M n k * X^k`. -/
 noncomputable def rowGenPoly {R : Type*} [Semiring R] (M : Matrix ℕ ℕ R) (n : ℕ) : Polynomial R :=
   ∑ k ∈ Finset.range (n + 1), C (M n k) * X ^ k
+
 lemma rowGenPoly_def {R : Type*} [Semiring R] (M : Matrix ℕ ℕ R) (n : ℕ) :
     rowGenPoly M n = ∑ k ∈ Finset.range (n + 1), C (M n k) * X ^ k := by rfl
+
 @[simp] lemma coeff_rowGenPoly {R : Type*} [Semiring R] (M : Matrix ℕ ℕ R) (n k : ℕ) :
     (rowGenPoly M n).coeff k = if k ≤ n then M n k else 0 := by
   rw [rowGenPoly_def, finsetSum_coeff]; simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one,
     mul_zero, Finset.sum_ite_eq, Finset.mem_range, Nat.lt_succ_iff]
+
 /-- For a lower-triangular matrix `M`, `(rowGenPoly M n).coeff k = M n k` for all `k`. -/
 lemma coeff_rowGenPoly_of_isLowerTriangular {R : Type*} [Semiring R] {M : Matrix ℕ ℕ R}
     (hM : M.IsLowerTriangular) (n k : ℕ) : (rowGenPoly M n).coeff k = M n k := by
   rw [coeff_rowGenPoly]; split_ifs with hkn
   · rfl
   · exact (hM (OrderDual.toDual_lt_toDual.mpr (Nat.lt_of_not_ge hkn))).symm
+
 @[simp] lemma rowGenPoly_one {R : Type*} [Semiring R] (n : ℕ) :
     rowGenPoly (1 : Matrix ℕ ℕ R) n = X ^ n := by
   rw [rowGenPoly_def, Finset.sum_eq_single n (fun k _ hkn ↦ by simp [one_apply_ne hkn.symm])
     fun hn ↦ (hn (Finset.mem_range.mpr (Nat.lt_succ_self n))).elim]; simp
+
 /-- Multiplicativity of row generating polynomials under triangular matrix multiplication:
 `rowGenPoly (triMul M N) n = basisTransform (rowGenPoly N) (rowGenPoly M n)`. -/
 theorem rowGenPoly_triMul {R : Type*} [Semiring R] (M N : Matrix ℕ ℕ R) (n : ℕ) :
@@ -246,6 +283,7 @@ theorem rowGenPoly_triMul {R : Type*} [Semiring R] (M N : Matrix ℕ ℕ R) (n :
   exact Finset.sum_congr rfl fun i hi ↦ by
     rw [show Finset.range (i + 1) = (Finset.range (n + 1)).filter (· ≤ i) from by
       ext k; simp only [Finset.mem_filter, Finset.mem_range] at hi ⊢; omega, Finset.sum_filter]
+
 /-- Right multiplication by `1` preserves row generating polynomials for arbitrary matrices. -/
 @[simp] lemma rowGenPoly_triMul_one {R : Type*} [Semiring R] (M : Matrix ℕ ℕ R) (n : ℕ) :
     rowGenPoly (triMul M 1) n = rowGenPoly M n := by
@@ -267,10 +305,13 @@ noncomputable def stirlingThetaOp (lam : ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] where
   toFun p := (X + C lam) * p + X * p.derivative
   map_add' p q := by rw [derivative_add]; ring
   map_smul' r p := by simp only [RingHom.id_apply, smul_eq_C_mul, derivative_C_mul]; ring
+
 lemma stirlingThetaOp_def (lam : ℝ) (p : ℝ[X]) :
     stirlingThetaOp lam p = (X + C lam) * p + X * p.derivative := by rfl
+
 @[simp] lemma stirlingThetaOp_apply (lam : ℝ) (p : ℝ[X]) :
     stirlingThetaOp lam p = (X + C lam) * p + X * p.derivative := by rfl
+
 /-- Action of `stirlingThetaOp lam` on a monomial `X ^ k`. -/
 lemma stirlingThetaOp_X_pow (lam : ℝ) (k : ℕ) :
     stirlingThetaOp lam (X ^ k) = X ^ (k + 1) + C (lam + k) * X ^ k := by
@@ -306,6 +347,7 @@ private lemma exists_hasDerivAt_eq_zero_Ioi {f f' : ℝ → ℝ} {a : ℝ} (hf :
         (by simpa using htop.neg) (fun x hx ↦ (hdiff x hx).fun_neg) hx₀a (neg_pos.mpr hneg)
       exact ⟨c, hc, neg_eq_zero.mp hfc⟩
     · exact hpos f f' x₀ hf ha0 htop hdiff hx₀a hgt
+
 private lemma tendsto_rpow_eval_mul_exp_neg_atTop (P : ℝ[X]) (γ : ℝ) :
     Filter.Tendsto (fun t : ℝ ↦ t ^ γ * Real.exp (-t) * P.eval (-t)) Filter.atTop (nhds 0) := by
   have hev : (fun t : ℝ ↦ t ^ γ * Real.exp (-t) * P.eval (-t)) =ᶠ[Filter.atTop] fun t : ℝ ↦
@@ -318,16 +360,19 @@ private lemma tendsto_rpow_eval_mul_exp_neg_atTop (P : ℝ[X]) (γ : ℝ) :
   exact tendsto_finsetSum (Finset.range (P.natDegree + 1)) fun k _ ↦ by
     simpa using (_root_.tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero
       (γ + k) 1 zero_lt_one).const_mul (P.coeff k * (-1 : ℝ) ^ k)
+
 private lemma finset_sort_le_of_le {s : Finset ℝ} {i j : ℕ}
     (hi : i < (s.sort (· ≤ ·)).length) (hj : j < (s.sort (· ≤ ·)).length) (hij : i ≤ j) :
     (s.sort (· ≤ ·))[i] ≤ (s.sort (· ≤ ·))[j] :=
   (eq_or_lt_of_le hij).elim (fun h ↦ by subst h; exact le_rfl)
     fun h ↦ List.pairwise_iff_getElem.mp (Finset.pairwise_sort s (· ≤ ·)) i j hi hj h
+
 private lemma finset_sort_strict {s : Finset ℝ} {i j : ℕ}
     (hi : i < (s.sort (· ≤ ·)).length) (hj : j < (s.sort (· ≤ ·)).length) (hij : i < j) :
     (s.sort (· ≤ ·))[i] < (s.sort (· ≤ ·))[j] :=
   lt_of_le_of_ne (finset_sort_le_of_le hi hj hij.le) fun heq ↦ by
     have := (List.Nodup.getElem_inj_iff (Finset.sort_nodup s (· ≤ ·))).mp heq; omega
+
 private lemma rootMultiplicity_linear_add_deriv {P Q : ℝ[X]} (hP : P ≠ 0) (hQ : Q ≠ 0)
     {a b c d : ℝ} (hQeq : Q = (C a * X + C b) * P + (C c * X + C d) * P.derivative)
     {r : ℝ} (hr : P.eval r = 0) (hcd : c * r + d ≠ 0) :
@@ -350,6 +395,7 @@ private lemma rootMultiplicity_linear_add_deriv {P Q : ℝ[X]} (hP : P ≠ 0) (h
       fun h0 ↦ hUr (dvd_iff_isRoot.mpr h0))
   rw [hQfac, rootMultiplicity_mul (hQfac ▸ hQ), rootMultiplicity_X_sub_C_pow,
     rootMultiplicity_eq_zero_iff.mpr fun h0 ↦ (hVr h0).elim, add_zero]
+
 private lemma rolle_split_nonneg {P Q : ℝ[X]} (δ : ℕ) (hP : P.IsNonposRealRooted) (hQ : Q ≠ 0)
     (hdeg : Q.natDegree = P.natDegree + δ) (hlc : 0 < Q.leadingCoeff)
     (hmult : ∀ r, P.eval r = 0 → Q.rootMultiplicity r = P.rootMultiplicity r - 1)
@@ -568,8 +614,10 @@ section StirlingSecond
 /-- The `n`-th Stirling polynomial of the second kind `S_{n,2}(X) = ∑ k ≤ n, S₂(n, k) X^k`. -/
 noncomputable def stirlingSecondPoly (R : Type*) [Semiring R] (n : ℕ) : R[X] :=
   ∑ k ∈ Finset.range (n + 1), C (Nat.stirlingSecond n k : R) * X ^ k
+
 lemma stirlingSecondPoly_def (R : Type*) [Semiring R] (n : ℕ) : stirlingSecondPoly R n =
     ∑ k ∈ Finset.range (n + 1), C (Nat.stirlingSecond n k : R) * X ^ k := by rfl
+
 @[simp, grind =] lemma coeff_stirlingSecondPoly (R : Type*) [Semiring R] (n k : ℕ) :
     (stirlingSecondPoly R n).coeff k = (Nat.stirlingSecond n k : R) := by
   rw [stirlingSecondPoly_def, finsetSum_coeff]
@@ -578,8 +626,10 @@ lemma stirlingSecondPoly_def (R : Type*) [Semiring R] (n : ℕ) : stirlingSecond
   split_ifs with hk
   · rfl
   · symm; simp [Nat.stirlingSecond_eq_zero_of_lt (by omega : n < k)]
+
 @[simp] lemma stirlingSecondPoly_zero (R : Type*) [Semiring R] : stirlingSecondPoly R 0 = 1 := by
   simp [stirlingSecondPoly_def]
+
 /-- Differential recurrence `S_{n+1,2}(X) = X (S_{n,2}(X) + S'_{n,2}(X))` for Stirling polynomials
 of the second kind. -/
 lemma stirlingSecondPoly_succ (R : Type*) [Semiring R] (n : ℕ) :
@@ -592,10 +642,13 @@ lemma stirlingSecondPoly_succ (R : Type*) [Semiring R] (n : ℕ) :
 
 /-- Linear map sending `⟨X⟩_n ↦ X^n` (equivalently `X^n ↦ stirlingSecondPoly ℝ n`). -/
 noncomputable def descToMonomial : ℝ[X] →ₗ[ℝ] ℝ[X] := basisTransform (stirlingSecondPoly ℝ)
+
 lemma descToMonomial_def (p : ℝ[X]) :
     descToMonomial p = basisTransform (stirlingSecondPoly ℝ) p := by rfl
+
 /-- Linear map sending `X^n ↦ ⟨X⟩_n`. -/
 noncomputable def monomialToDesc : ℝ[X] →ₗ[ℝ] ℝ[X] := basisTransform (descPochhammer ℝ)
+
 lemma monomialToDesc_def (p : ℝ[X]) :
     monomialToDesc p = basisTransform (descPochhammer ℝ) p := by rfl
 
@@ -611,6 +664,7 @@ theorem descToMonomial_monomialToDesc (p : ℝ[X]) : descToMonomial (monomialToD
       rw [LinearMap.comp_apply, LinearMap.id_apply, monomialToDesc, basisTransform_X_pow,
         descPochhammer_eq_sum_signedStirlingFirst, map_sum]
       simp_rw [map_zsmul]; exact (hinv n).symm) p
+
 /-- `monomialToDesc` is a left inverse to `descToMonomial`. -/
 theorem monomialToDesc_descToMonomial (p : ℝ[X]) : monomialToDesc (descToMonomial p) = p :=
   DFunLike.congr_fun (linearMap_eq_of_X_pow (f := monomialToDesc.comp descToMonomial)
@@ -618,6 +672,7 @@ theorem monomialToDesc_descToMonomial (p : ℝ[X]) : monomialToDesc (descToMonom
       simp only [LinearMap.comp_apply, LinearMap.id_apply, descToMonomial, basisTransform_X_pow,
         stirlingSecondPoly, map_sum, ← smul_eq_C_mul, map_smul, monomialToDesc]
       exact (X_pow_eq_sum_stirlingSecond_descPochhammer ℝ n).symm) p
+
 /-- Intertwining relation between multiplication by `X + C lam` and `stirlingThetaOp lam` under
 `descToMonomial`. -/
 lemma descToMonomial_X_add_C_mul (lam : ℝ) (q : ℝ[X]) :
@@ -638,6 +693,7 @@ lemma descToMonomial_X_add_C_mul (lam : ℝ) (q : ℝ[X]) :
           r • (X ^ (k + 1) + C (lam + k) * X ^ k) by simp only [smul_eq_C_mul],
         ← stirlingThetaOp_X_pow lam k, ← map_smul]
   simpa [monomialToDesc_descToMonomial] using h1 (descToMonomial q)
+
 private lemma prod_X_add_C_induction (s : Multiset ℝ) (hs : ∀ α ∈ s, 0 ≤ α) :
     ∀ c : ℝ, 0 < c → (descToMonomial (C c * (s.map fun α ↦ X + C α).prod)).IsNonposRealRooted := by
   induction s using Multiset.induction_on with
@@ -652,6 +708,7 @@ private lemma prod_X_add_C_induction (s : Multiset ℝ) (hs : ∀ α ∈ s, 0 �
       rw [Multiset.map_cons, Multiset.prod_cons]; ring, descToMonomial_X_add_C_mul]
     exact isNonposRealRooted_stirlingThetaOp (hs α (Multiset.mem_cons_self α s))
       (ih (fun β hβ ↦ hs β (Multiset.mem_cons_of_mem hβ)) c hc)
+
 /-- **Brenti's Falling-Factorial Theorem (`IsNonposRealRooted` form)**: `descToMonomial` preserves
 `IsNonposRealRooted`. -/
 theorem isNonposRealRooted_descToMonomial {p : ℝ[X]} (hp : p.IsNonposRealRooted) :
@@ -663,6 +720,7 @@ theorem isNonposRealRooted_descToMonomial {p : ℝ[X]} (hp : p.IsNonposRealRoote
   rw [hp_eq]; exact prod_X_add_C_induction s (fun α hα ↦ by
     rcases Multiset.mem_map.mp hα with ⟨r, hr, rfl⟩; linarith [hp.root_le_zero hr])
     p.leadingCoeff hp.leadingCoeff_pos
+
 /-- **Brenti's Falling-Factorial Theorem (`SplitsNonpos` form)**: if `f = ∑ a_k ⟨x⟩_k` splits with
 nonpositive roots, then `∑ a_k x^k = descToMonomial f` splits with nonpositive roots. -/
 theorem splitsNonpos_descToMonomial {p : ℝ[X]} (hp : p.SplitsNonpos) :
@@ -674,10 +732,12 @@ theorem splitsNonpos_descToMonomial {p : ℝ[X]} (hp : p.SplitsNonpos) :
     rwa [map_neg, splitsNonpos_neg_iff] at hres
   · exact (isNonposRealRooted_descToMonomial
       ((splitsNonpos_iff_isNonposRealRooted_of_pos hpos).mp hp)).splitsNonpos
+
 /-- The Stirling second-kind basis transform `X^k ↦ S_{k,2}(X)` preserves `IsNonposRealRooted`. -/
 theorem isNonposRealRooted_stirlingSecondTransform {p : ℝ[X]} (hp : p.IsNonposRealRooted) :
     (basisTransform (stirlingSecondPoly ℝ) p).IsNonposRealRooted :=
   isNonposRealRooted_descToMonomial hp
+
 /-- The Stirling second-kind basis transform `X^k ↦ S_{k,2}(X)` preserves `SplitsNonpos`. -/
 theorem splitsNonpos_stirlingSecondTransform {p : ℝ[X]} (hp : p.SplitsNonpos) :
     (basisTransform (stirlingSecondPoly ℝ) p).SplitsNonpos :=
@@ -733,14 +793,18 @@ section GenAscPochhammer
 noncomputable def genAscPochhammer (R : Type*) [Semiring R] (μ : R) : ℕ → R[X]
   | 0 => 1
   | n + 1 => genAscPochhammer R μ n * (X + C ((n : R) * μ))
+
 lemma genAscPochhammer_def (R : Type*) [Semiring R] (μ : R) (n : ℕ) :
     genAscPochhammer R μ n = Nat.rec 1 (fun k p ↦ p * (X + C ((k : R) * μ))) n := by
   induction n with | zero => rfl | succ n ih => simp [genAscPochhammer, ih]
+
 @[simp] lemma genAscPochhammer_zero (R : Type*) [Semiring R] (μ : R) :
     genAscPochhammer R μ 0 = 1 := by rfl
+
 /-- Right step recurrence `(X | μ)_{n+1} = (X | μ)_n (X + n μ)`. -/
 @[simp] lemma genAscPochhammer_succ (R : Type*) [Semiring R] (μ : R) (n : ℕ) :
     genAscPochhammer R μ (n + 1) = genAscPochhammer R μ n * (X + C ((n : R) * μ)) := by rfl
+
 /-- Left shift recurrence `(X | μ)_{n+1} = X ((X + μ) | μ)_n`. -/
 lemma genAscPochhammer_succ_left (R : Type*) [CommSemiring R] (μ : R) (n : ℕ) :
     genAscPochhammer R μ (n + 1) = X * (genAscPochhammer R μ n).comp (X + C μ) := by
@@ -749,13 +813,16 @@ lemma genAscPochhammer_succ_left (R : Type*) [CommSemiring R] (μ : R) (n : ℕ)
     conv_rhs => rw [genAscPochhammer_succ, mul_comp, add_comp, X_comp, C_comp]
     rw [mul_assoc]; congr 1
     rw [Nat.cast_succ, add_mul, one_mul, map_add, add_assoc, add_comm (C μ)]
+
 /-- Su--Yang--Zhang shift operator `Q ↦ X * Q(X + μ) + lam * Q`. -/
 noncomputable def suShiftOp (μ lam : ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] where
   toFun Q := X * Q.comp (X + C μ) + C lam * Q
   map_add' P Q := by rw [add_comp]; ring
   map_smul' r Q := by simp only [RingHom.id_apply, smul_eq_C_mul, mul_comp, C_comp]; ring
+
 lemma suShiftOp_def (μ lam : ℝ) (Q : ℝ[X]) :
     suShiftOp μ lam Q = X * Q.comp (X + C μ) + C lam * Q := by rfl
+
 @[simp] lemma suShiftOp_apply (μ lam : ℝ) (Q : ℝ[X]) :
     suShiftOp μ lam Q = X * Q.comp (X + C μ) + C lam * Q := by rfl
 
@@ -791,6 +858,7 @@ private lemma eval_sign_between_sortedRootsDesc {Q : ℝ[X]} (hQ : Q.Splits)
     Q.leadingCoeff * ((-1 : ℝ) ^ k * ∏ j ∈ sLt, (x - r[j.val])) *
       ∏ j ∈ sLtᶜ, (x - r[j.val]) by ring]
   exact mul_pos (mul_pos hlead hneg) hpos
+
 private lemma exists_root_Ioo_of_mul_neg {f : ℝ[X]} {u v : ℝ} (huv : u < v)
     (hneg : f.eval u * f.eval v < 0) : ∃ r, u < r ∧ r < v ∧ f.eval r = 0 := by
   rcases lt_or_gt_of_ne (left_ne_zero_of_mul hneg.ne) with hu | hu
@@ -798,6 +866,7 @@ private lemma exists_root_Ioo_of_mul_neg {f : ℝ[X]} {u v : ℝ} (huv : u < v)
       ⟨hu, by nlinarith⟩; exact ⟨r, hr.1, hr.2, hfr⟩
   · obtain ⟨r, hr, hfr⟩ := intermediate_value_Ioo' huv.le f.continuous.continuousOn
       ⟨by nlinarith, hu⟩; exact ⟨r, hr.1, hr.2, hfr⟩
+
 private lemma sortedRootsDesc_of_strictAnti_roots {S : ℝ[X]} {d : ℕ} (hS : S ≠ 0)
     (hdeg : S.natDegree = d) (y : Fin d → ℝ) (hy_root : ∀ k, S.eval (y k) = 0)
     (hy_anti : ∀ i j : Fin d, i < j → y j < y i) :
@@ -826,6 +895,7 @@ private lemma sortedRootsDesc_of_strictAnti_roots {S : ℝ[X]} {d : ℕ} (hS : S
     (List.pairwise_iff_getElem.mpr fun i j hi hj hij ↦ by
       simp only [List.getElem_ofFn]; exact (hy_anti ⟨i, by simpa using hi⟩
         ⟨j, by simpa using hj⟩ hij).le)
+
 private lemma strictAnti_of_gap {n : ℕ} {μ : ℝ} (hμ : 0 < μ) (y : Fin n → ℝ)
     (hgap : ∀ (k : ℕ) (hk : k + 1 < n), y ⟨k + 1, hk⟩ + μ ≤ y ⟨k, by omega⟩) :
     ∀ i j : Fin n, i < j → y j < y i := by
@@ -836,6 +906,7 @@ private lemma strictAnti_of_gap {n : ℕ} {μ : ℝ} (hμ : 0 < μ) (y : Fin n �
     · linarith [hgap a hb]
     · exact (by linarith [hgap b hb] : y ⟨b + 1, hb⟩ < y ⟨b, by omega⟩).trans
         (ih a ha (by omega) hlt)
+
 private lemma suShiftOp_deg_lc {μ lam : ℝ} {Q : ℝ[X]} (hQ : Q ≠ 0) :
     (suShiftOp μ lam Q).natDegree = Q.natDegree + 1 ∧
       (suShiftOp μ lam Q).leadingCoeff = Q.leadingCoeff := by
@@ -851,6 +922,7 @@ private lemma suShiftOp_deg_lc {μ lam : ℝ} {Q : ℝ[X]} (hQ : Q ≠ 0) :
       (monic_X_add_C μ).leadingCoeff, one_pow, mul_one]
   rw [suShiftOp_apply]; exact ⟨by rw [natDegree_add_eq_left_of_natDegree_lt hlt, hX_deg],
     by rw [add_comm, leadingCoeff_add_of_degree_lt (degree_lt_degree hlt), hX_lc]⟩
+
 private lemma suShiftOp_zero_lam {μ : ℝ} (hμ : 0 < μ) {Q : ℝ[X]} (hQ : Q.IsNonposRealRooted)
     (hgap : ∀ (i : ℕ) (hi : i + 1 < Q.sortedRootsDesc.length),
       Q.sortedRootsDesc[i + 1] + μ ≤ Q.sortedRootsDesc[i]) :
@@ -896,6 +968,7 @@ private lemma suShiftOp_zero_lam {μ : ℝ} (hμ : 0 < μ) {Q : ℝ[X]} (hQ : Q.
   · rw [← mem_sortedRootsDesc, hS_sort, List.mem_ofFn] at hr; rcases hr with ⟨k, rfl⟩; exact hy_nn k
   · change S.sortedRootsDesc[i + 1] + μ ≤ S.sortedRootsDesc[i]
     simp only [hS_sort, List.getElem_ofFn]; exact hy_gap i (hSlen ▸ hi)
+
 private lemma suShiftOp_bot_root {μ lam : ℝ} (hμ : 0 < μ) (hlam : 0 < lam) {Q : ℝ[X]}
     (hQ : Q.IsNonposRealRooted) (hd : 0 < Q.natDegree) :
     ∃ yb, yb < Q.sortedRootsDesc[Q.natDegree - 1]'(by
@@ -930,6 +1003,7 @@ private lemma suShiftOp_bot_root {μ lam : ℝ} (hμ : 0 < μ) (hlam : 0 < lam) 
   obtain ⟨yb, _, hy2, hyS⟩ := exists_root_Ioo_of_mul_neg (by linarith : -t < b)
     (by nlinarith [mul_neg_of_neg_of_pos hS_M hS_b])
   exact ⟨yb, hy2, hyS⟩
+
 private lemma suShiftOp_mid_root {μ lam : ℝ} (hμ : 0 < μ) (hlam : 0 < lam) {Q : ℝ[X]}
     (hQ : Q.IsNonposRealRooted) (hgap : ∀ (i : ℕ) (hi : i + 1 < Q.sortedRootsDesc.length),
       Q.sortedRootsDesc[i + 1] + μ ≤ Q.sortedRootsDesc[i]) {i : ℕ} (hi : i + 1 < Q.natDegree) :

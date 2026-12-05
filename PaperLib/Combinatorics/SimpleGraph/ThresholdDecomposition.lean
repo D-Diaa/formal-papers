@@ -61,15 +61,18 @@ theorem not_isThresholdGraph_twoK2Graph : ¬ twoK2Graph.IsThresholdGraph := by
 theorem IsThresholdGraph.isEmpty_pathGraph_four_embedding (hG : G.IsThresholdGraph) :
     IsEmpty (pathGraph 4 ↪g G) :=
   ⟨fun f ↦ not_isThresholdGraph_pathGraph_four (f.isThresholdGraph hG)⟩
+
 /-- No threshold graph on an arbitrary vertex type contains `cycleGraph 4` as an induced subgraph.
 -/
 theorem IsThresholdGraph.isEmpty_cycleGraph_four_embedding (hG : G.IsThresholdGraph) :
     IsEmpty (cycleGraph 4 ↪g G) :=
   ⟨fun f ↦ not_isThresholdGraph_cycleGraph_four (f.isThresholdGraph hG)⟩
+
 /-- No threshold graph on an arbitrary vertex type contains `twoK2Graph` as an induced subgraph. -/
 theorem IsThresholdGraph.isEmpty_twoK2Graph_embedding (hG : G.IsThresholdGraph) :
     IsEmpty (twoK2Graph ↪g G) :=
   ⟨fun f ↦ not_isThresholdGraph_twoK2Graph (f.isThresholdGraph hG)⟩
+
 /-- Every threshold graph on an arbitrary (possibly infinite) vertex type is a cograph (`P₄`-free).
 -/
 theorem IsThresholdGraph.isCograph (hG : G.IsThresholdGraph) : G.IsCograph :=
@@ -240,19 +243,23 @@ def thresholdSeqGraph {n : ℕ} (b : Fin n → Bool) : SimpleGraph (Fin n) where
 instance instDecidableRelThresholdSeqGraphAdj {n : ℕ} (b : Fin n → Bool) :
     DecidableRel (thresholdSeqGraph b).Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u ≠ v ∧ b (max u v) = true))
+
 /-- Definitional expansion of `SimpleGraph.thresholdSeqGraph`. -/
 lemma thresholdSeqGraph_def {n : ℕ} (b : Fin n → Bool) :
     thresholdSeqGraph b =
       { Adj := fun u v ↦ u ≠ v ∧ b (max u v) = true
         symm := ⟨fun u v h ↦ ⟨h.1.symm, max_comm u v ▸ h.2⟩⟩
         loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := rfl
+
 /-- Adjacency characterization of `SimpleGraph.thresholdSeqGraph`. -/
 @[simp, grind =] theorem thresholdSeqGraph_adj {n : ℕ} {b : Fin n → Bool} {u v : Fin n} :
     (thresholdSeqGraph b).Adj u v ↔ u ≠ v ∧ b (max u v) = true := Iff.rfl
+
 /-- For `u < v` in `Fin n`, `u` and `v` are adjacent in `thresholdSeqGraph b` iff `b v = true`. -/
 theorem thresholdSeqGraph_adj_of_lt {n : ℕ} {b : Fin n → Bool} {u v : Fin n} (huv : u < v) :
     (thresholdSeqGraph b).Adj u v ↔ b v = true := by
   rw [thresholdSeqGraph_adj, max_eq_right huv.le, and_iff_right huv.ne]
+
 /-- `thresholdSeqGraph b` depends only on `b i` at positive indices `0 < i.val`. -/
 theorem thresholdSeqGraph_congr_of_pos {n : ℕ} {b₁ b₂ : Fin n → Bool}
     (h : ∀ i : Fin n, 0 < i.val → b₁ i = b₂ i) :
@@ -263,10 +270,12 @@ theorem thresholdSeqGraph_congr_of_pos {n : ℕ} {b₁ b₂ : Fin n → Bool}
     · rw [max_eq_right hlt.le]; exact Nat.lt_of_le_of_lt (Nat.zero_le u.val) hlt
     · rw [max_eq_left hgt.le]; exact Nat.lt_of_le_of_lt (Nat.zero_le v.val) hgt
   rw [h _ hpos]
+
 /-- Updating `b` at index `⟨0, hn⟩` leaves `thresholdSeqGraph b` unchanged. -/
 @[simp] theorem thresholdSeqGraph_update_zero {n : ℕ} (hn : 0 < n) (b : Fin n → Bool) (c : Bool) :
     thresholdSeqGraph (Function.update b ⟨0, hn⟩ c) = thresholdSeqGraph b :=
   thresholdSeqGraph_congr_of_pos fun _ hi ↦ Function.update_of_ne (Fin.ne_of_gt hi) c b
+
 /-- Explicit exponential real-weight realization of `thresholdSeqGraph b` with weights `± 2 ^ i`
 and threshold `0`. -/
 theorem thresholdSeqGraph_eq_weightedThresholdGraph {n : ℕ} (b : Fin n → Bool) :
@@ -280,11 +289,13 @@ theorem thresholdSeqGraph_eq_weightedThresholdGraph {n : ℕ} (b : Fin n → Boo
   have hpos : (0 : ℝ) < (2 : ℝ) ^ u.val := pow_pos (by norm_num) u.val
   have hpow : (2 : ℝ) ^ u.val < (2 : ℝ) ^ v.val := pow_lt_pow_right₀ (by norm_num) huv
   cases b v <;> cases b u <;> simp <;> linarith
+
 /-- Every creation-sequence graph `thresholdSeqGraph b` is a threshold graph. -/
 @[simp] theorem isThresholdGraph_thresholdSeqGraph {n : ℕ} (b : Fin n → Bool) :
     (thresholdSeqGraph b).IsThresholdGraph := by
   rw [thresholdSeqGraph_eq_weightedThresholdGraph]
   exact isThresholdGraph_weightedThresholdGraph _ _
+
 /-- Complementation of `thresholdSeqGraph b` negates every bit of `b`. -/
 theorem compl_thresholdSeqGraph {n : ℕ} (b : Fin n → Bool) :
     (thresholdSeqGraph b)ᶜ = thresholdSeqGraph (fun i ↦ !b i) := by
@@ -295,20 +306,25 @@ theorem compl_thresholdSeqGraph {n : ℕ} (b : Fin n → Bool) :
 and `false` encodes an independent-union (`∪`) bag, starting with `startJoin` at `i = 0`. -/
 def thresholdBagType (startJoin : Bool) (i : ℕ) : Bool :=
   if i % 2 = 0 then startJoin else !startJoin
+
 /-- Definitional expansion of `SimpleGraph.thresholdBagType`. -/
 lemma thresholdBagType_def (startJoin : Bool) (i : ℕ) :
     thresholdBagType startJoin i = (if i % 2 = 0 then startJoin else !startJoin) := rfl
+
 /-- At bag index `0`, `thresholdBagType startJoin 0` equals `startJoin`. -/
 @[simp] theorem thresholdBagType_zero (startJoin : Bool) :
     thresholdBagType startJoin 0 = startJoin := rfl
+
 /-- When `startJoin = false`, bag `i` is a join bag (`true`) if and only if `i % 2 = 1`. -/
 @[simp] theorem thresholdBagType_false_eq_true_iff {i : ℕ} :
     thresholdBagType false i = true ↔ i % 2 = 1 := by
   rw [thresholdBagType_def]; rcases Nat.mod_two_eq_zero_or_one i with h | h <;> simp [h]
+
 /-- When `startJoin = true`, bag `i` is a join bag (`true`) if and only if `i % 2 = 0`. -/
 @[simp] theorem thresholdBagType_true_eq_true_iff {i : ℕ} :
     thresholdBagType true i = true ↔ i % 2 = 0 := by
   rw [thresholdBagType_def]; rcases Nat.mod_two_eq_zero_or_one i with h | h <;> simp [h]
+
 /-- Advancing from bag `i` to bag `i + 1` flips `thresholdBagType`. -/
 theorem thresholdBagType_succ (startJoin : Bool) (i : ℕ) :
     thresholdBagType startJoin (i + 1) = !thresholdBagType startJoin i := by
@@ -318,6 +334,7 @@ theorem thresholdBagType_succ (startJoin : Bool) (i : ℕ) :
     cases startJoin <;> simp [h, h1]
   · have h1 : (i + 1) % 2 = 0 := by omega
     cases startJoin <;> simp [h, h1]
+
 /-- Negating `thresholdBagType startJoin i` flips the initial flag `startJoin`. -/
 theorem not_thresholdBagType (startJoin : Bool) (i : ℕ) :
     (!thresholdBagType startJoin i) = thresholdBagType (!startJoin) i := by
@@ -330,10 +347,12 @@ def thresholdBagGraph {r : ℕ} (startJoin : Bool) (a : Fin r → ℕ) :
   Adj u v := u ≠ v ∧ thresholdBagType startJoin (max u.1 v.1).val = true
   symm := ⟨fun u v h ↦ ⟨h.1.symm, max_comm u.1 v.1 ▸ h.2⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 /-- Decidable adjacency instance for `SimpleGraph.thresholdBagGraph`. -/
 instance instDecidableRelThresholdBagGraphAdj {r : ℕ} (startJoin : Bool) (a : Fin r → ℕ) :
     DecidableRel (thresholdBagGraph startJoin a).Adj := fun u v ↦
   inferInstanceAs (Decidable (u ≠ v ∧ thresholdBagType startJoin (max u.1 v.1).val = true))
+
 /-- Definitional expansion of `SimpleGraph.thresholdBagGraph`. -/
 lemma thresholdBagGraph_def {r : ℕ} (startJoin : Bool) (a : Fin r → ℕ) :
     thresholdBagGraph startJoin a =
@@ -382,13 +401,16 @@ def thresholdBagSuccEquiv {r : ℕ} (a : Fin (r + 1) → ℕ) :
     (i : Fin r) (x : Fin (a i.castSucc)) :
     thresholdBagSuccEquiv a ⟨i.castSucc, x⟩ = .inl ⟨i, x⟩ := by
   simp [thresholdBagSuccEquiv]
+
 @[simp, grind =] theorem thresholdBagSuccEquiv_apply_last {r : ℕ} (a : Fin (r + 1) → ℕ)
     (x : Fin (a (Fin.last r))) :
     thresholdBagSuccEquiv a ⟨Fin.last r, x⟩ = .inr x := by
   simp [thresholdBagSuccEquiv]
+
 @[simp, grind =] theorem thresholdBagSuccEquiv_symm_inl {r : ℕ} (a : Fin (r + 1) → ℕ)
     (u : Σ i : Fin r, Fin ((a ∘ Fin.castSucc) i)) :
     (thresholdBagSuccEquiv a).symm (.inl u) = ⟨u.1.castSucc, u.2⟩ := rfl
+
 @[simp, grind =] theorem thresholdBagSuccEquiv_symm_inr {r : ℕ} (a : Fin (r + 1) → ℕ)
     (x : Fin (a (Fin.last r))) :
     (thresholdBagSuccEquiv a).symm (.inr x) = ⟨Fin.last r, x⟩ := rfl
@@ -419,16 +441,19 @@ def thresholdBagGraphSuccIsoSumBot {r : ℕ} {startJoin : Bool} (a : Fin (r + 1)
     (x : Fin (a i.castSucc)) :
     thresholdBagGraphSuccIsoSumBot a htype ⟨i.castSucc, x⟩ = .inl ⟨i, x⟩ := by
   simp [thresholdBagGraphSuccIsoSumBot]
+
 @[simp] theorem thresholdBagGraphSuccIsoSumBot_apply_last {r : ℕ} {startJoin : Bool}
     (a : Fin (r + 1) → ℕ) (htype : thresholdBagType startJoin r = false)
     (x : Fin (a (Fin.last r))) :
     thresholdBagGraphSuccIsoSumBot a htype ⟨Fin.last r, x⟩ = .inr x := by
   simp [thresholdBagGraphSuccIsoSumBot]
+
 @[simp] theorem thresholdBagGraphSuccIsoSumBot_symm_inl {r : ℕ} {startJoin : Bool}
     (a : Fin (r + 1) → ℕ) (htype : thresholdBagType startJoin r = false)
     (u : Σ i : Fin r, Fin ((a ∘ Fin.castSucc) i)) :
     (thresholdBagGraphSuccIsoSumBot a htype).symm (.inl u) = ⟨u.1.castSucc, u.2⟩ := by
   simp [thresholdBagGraphSuccIsoSumBot]
+
 @[simp] theorem thresholdBagGraphSuccIsoSumBot_symm_inr {r : ℕ} {startJoin : Bool}
     (a : Fin (r + 1) → ℕ) (htype : thresholdBagType startJoin r = false)
     (x : Fin (a (Fin.last r))) :
@@ -464,16 +489,19 @@ def thresholdBagGraphSuccIsoJoinTop {r : ℕ} {startJoin : Bool} (a : Fin (r + 1
     (x : Fin (a i.castSucc)) :
     thresholdBagGraphSuccIsoJoinTop a htype ⟨i.castSucc, x⟩ = .inl ⟨i, x⟩ := by
   simp [thresholdBagGraphSuccIsoJoinTop]
+
 @[simp] theorem thresholdBagGraphSuccIsoJoinTop_apply_last {r : ℕ} {startJoin : Bool}
     (a : Fin (r + 1) → ℕ) (htype : thresholdBagType startJoin r = true)
     (x : Fin (a (Fin.last r))) :
     thresholdBagGraphSuccIsoJoinTop a htype ⟨Fin.last r, x⟩ = .inr x := by
   simp [thresholdBagGraphSuccIsoJoinTop]
+
 @[simp] theorem thresholdBagGraphSuccIsoJoinTop_symm_inl {r : ℕ} {startJoin : Bool}
     (a : Fin (r + 1) → ℕ) (htype : thresholdBagType startJoin r = true)
     (u : Σ i : Fin r, Fin ((a ∘ Fin.castSucc) i)) :
     (thresholdBagGraphSuccIsoJoinTop a htype).symm (.inl u) = ⟨u.1.castSucc, u.2⟩ := by
   simp [thresholdBagGraphSuccIsoJoinTop]
+
 @[simp] theorem thresholdBagGraphSuccIsoJoinTop_symm_inr {r : ℕ} {startJoin : Bool}
     (a : Fin (r + 1) → ℕ) (htype : thresholdBagType startJoin r = true)
     (x : Fin (a (Fin.last r))) :
@@ -503,11 +531,13 @@ private def finSuccSumOneEquiv (n : ℕ) : Fin (n + 1) ≃ Fin n ⊕ Fin 1 where
   invFun | .inl j => j.castSucc | .inr _ => Fin.last n
   left_inv := Fin.lastCases (by simp) (fun _ ↦ by simp)
   right_inv | .inl _ => by simp | .inr i => by simp [Subsingleton.elim 0 i]
+
 private lemma max_castSucc_eq {n : ℕ} (i j : Fin n) :
     max i.castSucc j.castSucc = (max i j).castSucc := by
   rcases le_total i j with h | h
   · rw [max_eq_right h, max_eq_right (Fin.castSucc_le_castSucc_iff.mpr h)]
   · rw [max_eq_left h, max_eq_left (Fin.castSucc_le_castSucc_iff.mpr h)]
+
 private def thresholdSeqSnocFalseIso {n : ℕ} (b' : Fin n → Bool) :
     thresholdSeqGraph (Fin.snoc b' false) ≃g thresholdSeqGraph b' ⊕g (⊥ : SimpleGraph (Fin 1)) where
   toEquiv := finSuccSumOneEquiv n
@@ -519,6 +549,7 @@ private def thresholdSeqSnocFalseIso {n : ℕ} (b' : Fin n → Bool) :
         (by simp [finSuccSumOneEquiv, max_eq_right (Fin.le_last _)])
         (fun _ ↦ by simp [finSuccSumOneEquiv, max_castSucc_eq,
           (Fin.castSucc_injective n).ne_iff]) v
+
 private def thresholdSeqSnocTrueIso {n : ℕ} (b' : Fin n → Bool) :
     thresholdSeqGraph (Fin.snoc b' true) ≃g
       (thresholdSeqGraph b').join (⊤ : SimpleGraph (Fin 1)) where
@@ -533,20 +564,24 @@ private def thresholdSeqSnocTrueIso {n : ℕ} (b' : Fin n → Bool) :
           (Fin.castSucc_lt_last i).ne])
         (fun _ ↦ by simp [finSuccSumOneEquiv, max_castSucc_eq,
           (Fin.castSucc_injective n).ne_iff]) v
+
 private def sumCongrRightBot {V₁ V₂ W₁ W₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (eG : G₁ ≃g G₂) (eW : W₁ ≃ W₂) : G₁ ⊕g (⊥ : SimpleGraph W₁) ≃g G₂ ⊕g (⊥ : SimpleGraph W₂) where
   toEquiv := Equiv.sumCongr eG.toEquiv eW
   map_rel_iff' {x y} := by cases x <;> cases y <;> simp [eG.map_adj_iff]
+
 private def joinCongrRightTop {V₁ V₂ W₁ W₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (eG : G₁ ≃g G₂) (eW : W₁ ≃ W₂) :
     G₁.join (⊤ : SimpleGraph W₁) ≃g G₂.join (⊤ : SimpleGraph W₂) where
   toEquiv := Equiv.sumCongr eG.toEquiv eW
   map_rel_iff' {x y} := by cases x <;> cases y <;> simp [eG.map_adj_iff, eW.injective.ne_iff]
+
 private def sumBotAddOneIso {V : Type*} (G : SimpleGraph V) (m : ℕ) :
     (G ⊕g (⊥ : SimpleGraph (Fin m))) ⊕g (⊥ : SimpleGraph (Fin 1)) ≃g
       G ⊕g (⊥ : SimpleGraph (Fin (m + 1))) where
   toEquiv := (Equiv.sumAssoc V (Fin m) (Fin 1)).trans (Equiv.sumCongr (Equiv.refl V) finSumFinEquiv)
   map_rel_iff' {x y} := by rcases x with (u | i) | i <;> rcases y with (v | j) | j <;> simp
+
 private def joinTopAddOneIso {V : Type*} (G : SimpleGraph V) (m : ℕ) :
     (G.join (⊤ : SimpleGraph (Fin m))).join (⊤ : SimpleGraph (Fin 1)) ≃g
       G.join (⊤ : SimpleGraph (Fin (m + 1))) where
@@ -555,6 +590,7 @@ private def joinTopAddOneIso {V : Type*} (G : SimpleGraph V) (m : ℕ) :
     rcases x with (u | i) | i <;> rcases y with (v | j) | j <;>
       simp [-finSumFinEquiv_apply_left, -finSumFinEquiv_apply_right,
         finSumFinEquiv.injective.ne_iff]
+
 private def thresholdBagGraphCongr {r : ℕ} (startJoin : Bool) {a₁ a₂ : Fin r → ℕ}
     (h : a₁ = a₂) : thresholdBagGraph startJoin a₁ ≃g thresholdBagGraph startJoin a₂ :=
   h ▸ Iso.refl
@@ -833,24 +869,28 @@ section Witnesses
 
 /-- `twoK2Graph` is a cograph (`P₄`-free), being the disjoint sum of two complete graphs. -/
 theorem isCograph_twoK2Graph : twoK2Graph.IsCograph := isCograph_top.sum isCograph_top
+
 /-- `twoK2Graph` is a cograph (`P₄`-free) and `C₄`-free yet not a threshold graph. -/
 theorem isCograph_and_c4Free_not_isThresholdGraph_twoK2Graph :
     twoK2Graph.IsCograph ∧ IsEmpty (cycleGraph 4 ↪g twoK2Graph) ∧
       ¬ twoK2Graph.IsThresholdGraph :=
   ⟨isCograph_twoK2Graph, isEmpty_cycleGraph_four_embedding_twoK2Graph,
     not_isThresholdGraph_twoK2Graph⟩
+
 /-- `cycleGraph 4` is a cograph (`P₄`-free) and `2K₂`-free yet not a threshold graph. -/
 theorem isCograph_and_twoK2Free_not_isThresholdGraph_cycleGraph_four :
     (cycleGraph 4).IsCograph ∧ IsEmpty (twoK2Graph ↪g cycleGraph 4) ∧
       ¬ (cycleGraph 4).IsThresholdGraph :=
   ⟨isCograph_cycleGraph_four, isEmpty_twoK2Graph_embedding_cycleGraph_four,
     not_isThresholdGraph_cycleGraph_four⟩
+
 /-- `pathGraph 4` is a split graph (hence `C₄`-free and `2K₂`-free) yet not a threshold graph. -/
 theorem isSplit_and_c4Free_twoK2Free_not_isThresholdGraph_pathGraph_four :
     (pathGraph 4).IsSplit ∧ IsEmpty (cycleGraph 4 ↪g pathGraph 4) ∧
       IsEmpty (twoK2Graph ↪g pathGraph 4) ∧ ¬ (pathGraph 4).IsThresholdGraph :=
   ⟨isSplit_pathGraph_four, isSplit_pathGraph_four.isEmpty_cycleGraph_four_embedding,
     isSplit_pathGraph_four.isEmpty_twoK2Graph_embedding, not_isThresholdGraph_pathGraph_four⟩
+
 /-- Explicit isomorphism `diamondGraph ≃g thresholdSeqGraph ![false, false, true, true]`. -/
 def diamondGraphIsoThresholdSeqGraph :
     diamondGraph ≃g thresholdSeqGraph ![false, false, true, true] where
@@ -859,14 +899,17 @@ def diamondGraphIsoThresholdSeqGraph :
   left_inv u := by fin_cases u <;> rfl
   right_inv u := by fin_cases u <;> rfl
   map_rel_iff' := by intro u v; fin_cases u <;> fin_cases v <;> decide
+
 @[simp, grind =] theorem diamondGraphIsoThresholdSeqGraph_apply (u : Fin 4) :
     diamondGraphIsoThresholdSeqGraph u =
       if u = 0 then 0 else if u = 1 then 2 else if u = 2 then 3 else 1 := by
   fin_cases u <;> rfl
+
 @[simp, grind =] theorem diamondGraphIsoThresholdSeqGraph_symm_apply (u : Fin 4) :
     diamondGraphIsoThresholdSeqGraph.symm u =
       if u = 0 then 0 else if u = 1 then 3 else if u = 2 then 1 else 2 := by
   fin_cases u <;> rfl
+
 /-- Explicit isomorphism identifying `diamondGraph` with `thresholdBagGraph false ![2, 2]`. -/
 def diamondGraphIsoThresholdBagGraph : diamondGraph ≃g thresholdBagGraph false ![2, 2] where
   toFun | 0 => ⟨0, ⟨0, by decide⟩⟩ | 1 => ⟨1, ⟨0, by decide⟩⟩
@@ -876,6 +919,7 @@ def diamondGraphIsoThresholdBagGraph : diamondGraph ≃g thresholdBagGraph false
   left_inv u := by fin_cases u <;> rfl
   right_inv := fun ⟨i, x⟩ ↦ by fin_cases i <;> fin_cases x <;> rfl
   map_rel_iff' := by intro u v; fin_cases u <;> fin_cases v <;> decide
+
 @[simp, grind =] theorem diamondGraphIsoThresholdBagGraph_apply (u : Fin 4) :
     diamondGraphIsoThresholdBagGraph u =
       if u = 0 then ⟨0, ⟨0, Nat.zero_lt_two⟩⟩
@@ -883,12 +927,14 @@ def diamondGraphIsoThresholdBagGraph : diamondGraph ≃g thresholdBagGraph false
       else if u = 2 then ⟨1, ⟨1, Nat.one_lt_two⟩⟩
       else ⟨0, ⟨1, Nat.one_lt_two⟩⟩ := by
   fin_cases u <;> rfl
+
 @[simp, grind =] theorem diamondGraphIsoThresholdBagGraph_symm_apply
     (u : Σ i : Fin 2, Fin ((![2, 2] : Fin 2 → ℕ) i)) :
     diamondGraphIsoThresholdBagGraph.symm u =
       if u.1 = 0 then (if u.2.val = 0 then 0 else 3)
       else (if u.2.val = 0 then 1 else 2) := by
   rcases u with ⟨i, x⟩; fin_cases i <;> fin_cases x <;> rfl
+
 /-- Concrete non-degenerate connected witness: `thresholdBagGraph false ![2, 2]` is connected. -/
 theorem connected_thresholdBagGraph_diamond : (thresholdBagGraph false ![2, 2]).Connected :=
   (connected_thresholdBagGraph_false_iff (by omega)

@@ -161,41 +161,52 @@ section PerimeterVolume
 variable (n : ℕ) (Ω : Set Euc[n + 1])
 /-- The `n`-dimensional Euclidean perimeter of `Ω ⊆ ℝ^{n+1}`, defined via `μHE[n]`. -/
 noncomputable def euclideanPerimeter : ℝ := (μHE[n] (frontier Ω)).toReal
+
 lemma euclideanPerimeter_def : euclideanPerimeter n Ω = (μHE[n] (frontier Ω)).toReal := rfl
+
 /-- The Euclidean perimeter of any set is nonnegative. -/
 lemma euclideanPerimeter_nonneg : 0 ≤ euclideanPerimeter n Ω := ENNReal.toReal_nonneg
+
 /-- Positive scaling by `r > 0` scales the boundary Hausdorff measure `μHE[n]` by `r ^ n`. -/
 theorem euclideanHausdorffMeasure_frontier_smul {r : ℝ} (hr : 0 < r) :
     μHE[n] (frontier (r • Ω)) = ENNReal.ofReal (r ^ n) * μHE[n] (frontier Ω) := by
   rw [frontier_smul_of_pos hr, Measure.euclideanHausdorffMeasure_smul₀ n hr.ne', ENNReal.smul_def,
     smul_eq_mul, ENNReal.ofReal_pow hr.le, ENNReal.ofReal_eq_coe_nnreal hr.le, ← ENNReal.coe_pow]
   exact congrArg (fun a : NNReal ↦ (a ^ n : ENNReal) * _) (Real.nnNorm_of_nonneg hr.le)
+
 /-- Positive scaling by `r > 0` scales Euclidean perimeter by `r ^ n`. -/
 theorem euclideanPerimeter_smul {r : ℝ} (hr : 0 < r) :
     euclideanPerimeter n (r • Ω) = r ^ n * euclideanPerimeter n Ω := by
   rw [euclideanPerimeter_def, euclideanPerimeter_def,
     euclideanHausdorffMeasure_frontier_smul n Ω hr, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (pow_nonneg hr.le n)]
+
 /-- Translating a set preserves its Euclidean perimeter. -/
 @[simp] theorem euclideanPerimeter_vadd (v : Euc[n + 1]) :
     euclideanPerimeter n (v +ᵥ Ω) = euclideanPerimeter n Ω := by
   rw [euclideanPerimeter_def, euclideanPerimeter_def, frontier_vadd, measure_vadd]
+
 /-- Any Euclidean isometry preserves Euclidean perimeter. -/
 @[simp] theorem euclideanPerimeter_image_isometry (e : Euc[n + 1] ≃ᵢ Euc[n + 1]) :
     euclideanPerimeter n (e '' Ω) = euclideanPerimeter n Ω := by
   rw [euclideanPerimeter_def, euclideanPerimeter_def,
     show frontier (e '' Ω) = e '' frontier Ω from (e.toHomeomorph.image_frontier Ω).symm,
     e.isometry.euclideanHausdorffMeasure_image]
+
 /-- The `(n + 1)`-dimensional Euclidean volume of `Ω ⊆ ℝ^{n+1}`, defined as `(volume Ω).toReal`. -/
 noncomputable def euclideanVolume : ℝ := (volume Ω).toReal
+
 lemma euclideanVolume_def : euclideanVolume n Ω = (volume Ω).toReal := rfl
+
 /-- The Euclidean volume of any set is nonnegative. -/
 lemma euclideanVolume_nonneg : 0 ≤ euclideanVolume n Ω := ENNReal.toReal_nonneg
+
 /-- Positive scaling by `r > 0` scales Euclidean volume by `r ^ (n + 1)`. -/
 theorem euclideanVolume_smul {r : ℝ} (hr : 0 < r) :
     euclideanVolume n (r • Ω) = r ^ (n + 1) * euclideanVolume n Ω := by
   rw [euclideanVolume_def, euclideanVolume_def, Measure.addHaar_smul_of_nonneg volume hr.le Ω,
     finrank_euclideanSpace_fin, ENNReal.toReal_mul, ENNReal.toReal_ofReal (pow_nonneg hr.le _)]
+
 /-- Translating a set preserves its Euclidean volume. -/
 @[simp] theorem euclideanVolume_vadd (v : Euc[n + 1]) :
     euclideanVolume n (v +ᵥ Ω) = euclideanVolume n Ω := by
@@ -222,17 +233,23 @@ theorem euclideanVolume_biUnion_of_disjoint {ι : Type*} (n : ℕ) (J : Finset �
 
 /-- Volume of the unit ball in `ℝ^{n+1}`. -/
 noncomputable def unitBallVolume (n : ℕ) : ℝ := euclideanVolume n (ball (0 : Euc[n + 1]) 1)
+
 lemma unitBallVolume_def (n : ℕ) : unitBallVolume n = euclideanVolume n (ball 0 1) := rfl
+
 /-- Perimeter of the unit ball in `ℝ^{n+1}`. -/
 noncomputable def unitBallPerimeter (n : ℕ) : ℝ := euclideanPerimeter n (ball (0 : Euc[n + 1]) 1)
+
 lemma unitBallPerimeter_def (n : ℕ) : unitBallPerimeter n = euclideanPerimeter n (ball 0 1) := rfl
+
 /-- The unit ball in `ℝ^{n+1}` has strictly positive volume. -/
 theorem unitBallVolume_pos (n : ℕ) : 0 < unitBallVolume n :=
   ENNReal.toReal_pos (Metric.measure_ball_pos volume _ zero_lt_one).ne' measure_ball_lt_top.ne
+
 /-- The `n`-dimensional Euclidean Hausdorff measure of the unit sphere in `ℝ^{n+1}` is finite. -/
 theorem measure_sphere_ne_top (n : ℕ) : μHE[n] (sphere (0 : Euc[n + 1]) 1) ≠ ⊤ := by
   rw [TauCeti.euclideanHausdorffMeasure_sphere_eq_ofReal_roundSphereVolume
     finrank_euclideanSpace_fin]; exact ENNReal.ofReal_ne_top
+
 /-- The `n`-dimensional perimeter of the unit ball in `ℝ^{n+1}` equals `(n + 1) * |B_1|`. -/
 theorem unitBallPerimeter_eq_succ_mul_unitBallVolume (n : ℕ) :
     unitBallPerimeter n = (n + 1 : ℝ) * unitBallVolume n := by
@@ -240,6 +257,7 @@ theorem unitBallPerimeter_eq_succ_mul_unitBallVolume (n : ℕ) :
   rw [finrank_euclideanSpace_fin, Nat.add_sub_cancel] at h
   rw [unitBallPerimeter_def, euclideanPerimeter_def, frontier_ball _ one_ne_zero, h,
     ENNReal.toReal_mul, ENNReal.toReal_natCast, Nat.cast_add, Nat.cast_one]; rfl
+
 /-- The unit ball in `ℝ^{n+1}` has strictly positive `n`-dimensional perimeter. -/
 theorem unitBallPerimeter_pos (n : ℕ) : 0 < unitBallPerimeter n := by
   rw [unitBallPerimeter_eq_succ_mul_unitBallVolume]
@@ -253,19 +271,23 @@ theorem euclideanVolume_ball_eq {r : ℝ} (hr : 0 < r) :
   rw [euclideanVolume_def, unitBallVolume_def, euclideanVolume_def,
     Measure.addHaar_ball volume c hr.le, finrank_euclideanSpace_fin,
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (pow_nonneg hr.le (n + 1))]
+
 /-- Any open ball of positive radius has strictly positive volume. -/
 theorem euclideanVolume_ball_pos {r : ℝ} (hr : 0 < r) : 0 < euclideanVolume n (ball c r) := by
   rw [euclideanVolume_ball_eq n c hr]; exact mul_pos (pow_pos hr (n + 1)) (unitBallVolume_pos n)
+
 /-- The `n`-dimensional Euclidean Hausdorff measure of any sphere of positive radius is finite. -/
 theorem measure_frontier_ball_ne_top {r : ℝ} (hr : 0 < r) : μHE[n] (frontier (ball c r)) ≠ ⊤ := by
   rw [ball_eq_vadd_smul c hr, frontier_vadd, measure_vadd,
     euclideanHausdorffMeasure_frontier_smul n _ hr, frontier_ball _ one_ne_zero]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_sphere_ne_top n)
+
 /-- The perimeter of `Metric.ball c r` (`r > 0`) equals `r ^ n * unitBallPerimeter n`. -/
 theorem euclideanPerimeter_ball_eq {r : ℝ} (hr : 0 < r) :
     euclideanPerimeter n (ball c r) = r ^ n * unitBallPerimeter n := by
   rw [ball_eq_vadd_smul c hr, euclideanPerimeter_vadd, euclideanPerimeter_smul n _ hr,
     unitBallPerimeter_def]
+
 /-- Any open ball of positive radius has strictly positive perimeter. -/
 theorem euclideanPerimeter_ball_pos {r : ℝ} (hr : 0 < r) : 0 < euclideanPerimeter n (ball c r) := by
   rw [euclideanPerimeter_ball_eq n c hr]; exact mul_pos (pow_pos hr n) (unitBallPerimeter_pos n)
@@ -277,15 +299,20 @@ section SpheresAndBalls
 variable {n : ℕ}
 /-- A subset of `ℝ^{n+1}` is a Euclidean sphere if it equals `Metric.sphere c r` (`r > 0`). -/
 def IsSphere (S : Set Euc[n + 1]) : Prop := ∃ c : Euc[n + 1], ∃ r > 0, S = sphere c r
+
 @[simp] lemma isSphere_iff (S : Set Euc[n + 1]) :
     IsSphere S ↔ ∃ c : Euc[n + 1], ∃ r > 0, S = sphere c r := Iff.rfl
+
 /-- A subset of `ℝ^{n+1}` is an open Euclidean ball if it equals `Metric.ball c r` (`r > 0`). -/
 def IsOpenBall (Ω : Set Euc[n + 1]) : Prop := ∃ c : Euc[n + 1], ∃ r > 0, Ω = ball c r
+
 @[simp] lemma isOpenBall_iff (Ω : Set Euc[n + 1]) :
     IsOpenBall Ω ↔ ∃ c : Euc[n + 1], ∃ r > 0, Ω = ball c r := Iff.rfl
+
 /-- Every metric sphere of positive radius satisfies `IsSphere`. -/
 theorem isSphere_sphere (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r) : IsSphere (sphere c r) :=
   ⟨c, r, hr, rfl⟩
+
 /-- The empty set is not a Euclidean sphere. -/
 theorem not_isSphere_empty (n : ℕ) : ¬ IsSphere (∅ : Set Euc[n + 1]) := by
   rintro ⟨c, r, hr, h⟩
@@ -293,20 +320,25 @@ theorem not_isSphere_empty (n : ℕ) : ¬ IsSphere (∅ : Set Euc[n + 1]) := by
     rw [mem_sphere, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_pos hr]
     simp [PiLp.norm_single]
   rw [← h] at hx; exact hx
+
 /-- Every open metric ball of positive radius satisfies `IsOpenBall`. -/
 theorem isOpenBall_ball (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r) : IsOpenBall (ball c r) :=
   ⟨c, r, hr, rfl⟩
+
 /-- The empty set is not an open Euclidean ball. -/
 theorem not_isOpenBall_empty (n : ℕ) : ¬ IsOpenBall (∅ : Set Euc[n + 1]) := by
   rintro ⟨c, r, hr, h⟩; have hx : c ∈ ball c r := mem_ball_self hr; rw [← h] at hx; exact hx
+
 /-- The frontier of an open Euclidean ball is a Euclidean sphere. -/
 theorem isSphere_frontier_of_isOpenBall {Ω : Set Euc[n + 1]} (hΩ : IsOpenBall Ω) :
     IsSphere (frontier Ω) := by
   rcases hΩ with ⟨c, r, hr, rfl⟩; exact ⟨c, r, hr, frontier_ball c hr.ne'⟩
+
 /-- Euclidean isometries preserve `IsSphere`. -/
 theorem isSphere_image_isometry {S : Set Euc[n + 1]} (e : Euc[n + 1] ≃ᵢ Euc[n + 1])
     (hS : IsSphere S) : IsSphere (e '' S) := by
   rcases hS with ⟨c, r, hr, rfl⟩; exact ⟨e c, r, hr, e.image_sphere c r⟩
+
 /-- Euclidean isometries preserve `IsOpenBall`. -/
 theorem isOpenBall_image_isometry {Ω : Set Euc[n + 1]} (e : Euc[n + 1] ≃ᵢ Euc[n + 1])
     (hΩ : IsOpenBall Ω) : IsOpenBall (e '' Ω) := by
@@ -316,12 +348,15 @@ end SpheresAndBalls
 /-- A map `ι : M → ℝ^{n+1}` is an embedded sphere image if it is injective with spherical range. -/
 def IsEmbeddedSphereImage {n : ℕ} {M : Type*} (ι : M → Euc[n + 1]) : Prop :=
   Function.Injective ι ∧ IsSphere (range ι)
+
 @[simp] lemma isEmbeddedSphereImage_iff {n : ℕ} {M : Type*} (ι : M → Euc[n + 1]) :
     IsEmbeddedSphereImage ι ↔ Function.Injective ι ∧ IsSphere (range ι) := Iff.rfl
+
 /-- The canonical inclusion of a positive-radius Euclidean sphere is an embedded sphere image. -/
 theorem isEmbeddedSphereImage_sphere_subtype {n : ℕ} (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r) :
     IsEmbeddedSphereImage (Subtype.val : sphere c r → Euc[n + 1]) :=
   ⟨Subtype.val_injective, c, r, hr, Subtype.range_val⟩
+
 /-- Any non-injective map `ι : M → ℝ^{n+1}` fails `IsEmbeddedSphereImage`. -/
 theorem not_isEmbeddedSphereImage_of_not_injective {n : ℕ} {M : Type*} {ι : M → Euc[n + 1]}
     (h : ¬ Function.Injective ι) : ¬ IsEmbeddedSphereImage ι := fun hE ↦ h hE.1
@@ -332,16 +367,19 @@ def IsC2BoundedOpen (n : ℕ) (Ω : Set Euc[n + 1]) : Prop :=
     ∀ x ∈ frontier Ω, ∃ U, IsOpen U ∧ x ∈ U ∧ ∃ φ : Euc[n + 1] → ℝ,
       ContDiffOn ℝ 2 φ U ∧ (∀ y ∈ U, y ∈ Ω ↔ φ y < 0) ∧
       (∀ y ∈ U, y ∈ frontier Ω ↔ φ y = 0) ∧ gradient φ x ≠ 0
+
 lemma isC2BoundedOpen_iff (n : ℕ) (Ω : Set Euc[n + 1]) :
     IsC2BoundedOpen n Ω ↔ IsOpen Ω ∧ Bornology.IsBounded Ω ∧ Ω.Nonempty ∧
       ∀ x ∈ frontier Ω, ∃ U, IsOpen U ∧ x ∈ U ∧ ∃ φ : Euc[n + 1] → ℝ,
         ContDiffOn ℝ 2 φ U ∧ (∀ y ∈ U, y ∈ Ω ↔ φ y < 0) ∧
         (∀ y ∈ U, y ∈ frontier Ω ↔ φ y = 0) ∧ gradient φ x ≠ 0 := Iff.rfl
+
 /-- Every open Euclidean ball of positive radius is a `C^2` bounded nonempty open set. -/
 theorem isC2BoundedOpen_ball (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r) :
     IsC2BoundedOpen n (ball c r) :=
   ⟨isOpen_ball, isBounded_ball, nonempty_ball.mpr hr, fun x hx ↦
     ⟨univ, isOpen_univ, mem_univ x, fun y ↦ ‖y - c‖ ^ 2 - r ^ 2, ball_defining_fn c hr hx⟩⟩
+
 /-- The empty set is not a `C^2` bounded nonempty open set. -/
 theorem not_isC2BoundedOpen_empty (n : ℕ) : ¬ IsC2BoundedOpen n ∅ :=
   fun h ↦ Set.not_nonempty_empty h.2.2.1
@@ -352,22 +390,27 @@ def IsC2BoundedDomain (n : ℕ) (Ω : Set Euc[n + 1]) : Prop :=
     ∀ x ∈ frontier Ω, ∃ U, IsOpen U ∧ x ∈ U ∧ ∃ φ : Euc[n + 1] → ℝ,
       ContDiffOn ℝ 2 φ U ∧ (∀ y ∈ U, y ∈ Ω ↔ φ y < 0) ∧
       (∀ y ∈ U, y ∈ frontier Ω ↔ φ y = 0) ∧ gradient φ x ≠ 0
+
 lemma isC2BoundedDomain_iff (n : ℕ) (Ω : Set Euc[n + 1]) :
     IsC2BoundedDomain n Ω ↔ IsOpen Ω ∧ Bornology.IsBounded Ω ∧ Ω.Nonempty ∧ IsPreconnected Ω ∧
       ∀ x ∈ frontier Ω, ∃ U, IsOpen U ∧ x ∈ U ∧ ∃ φ : Euc[n + 1] → ℝ,
         ContDiffOn ℝ 2 φ U ∧ (∀ y ∈ U, y ∈ Ω ↔ φ y < 0) ∧
         (∀ y ∈ U, y ∈ frontier Ω ↔ φ y = 0) ∧ gradient φ x ≠ 0 := Iff.rfl
+
 /-- Every `C^2` bounded connected domain is in particular a `C^2` bounded nonempty open set. -/
 theorem isC2BoundedOpen_of_isC2BoundedDomain {n : ℕ} {Ω : Set Euc[n + 1]}
     (h : IsC2BoundedDomain n Ω) : IsC2BoundedOpen n Ω := ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2⟩
+
 /-- Every open Euclidean ball of positive radius is a `C^2` bounded connected domain. -/
 theorem isC2BoundedDomain_ball (n : ℕ) (c : Euc[n + 1]) {r : ℝ} (hr : 0 < r) :
     IsC2BoundedDomain n (ball c r) :=
   ⟨isOpen_ball, isBounded_ball, nonempty_ball.mpr hr, (convex_ball c r).isPreconnected, fun x hx ↦
     ⟨univ, isOpen_univ, mem_univ x, fun y ↦ ‖y - c‖ ^ 2 - r ^ 2, ball_defining_fn c hr hx⟩⟩
+
 /-- The empty set is not a `C^2` bounded domain. -/
 theorem not_isC2BoundedDomain_empty (n : ℕ) : ¬ IsC2BoundedDomain n ∅ :=
   fun h ↦ Set.not_nonempty_empty h.2.2.1
+
 /-- Two disjoint open balls of positive radius do not form a connected `C^2` bounded domain. -/
 theorem not_isC2BoundedDomain_two_disjoint_balls (n : ℕ) {c₁ c₂ : Euc[n + 1]} {r : ℝ}
     (hr : 0 < r) (hdist : 2 * r < dist c₁ c₂) :

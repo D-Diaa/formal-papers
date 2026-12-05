@@ -55,33 +55,41 @@ section CosinePhaseHelpers
 
 private lemma cos_two_pi_div_three : cos (2 * π / 3) = -1 / 2 := by
   rw [show 2 * π / 3 = π - π / 3 by ring, cos_pi_sub, cos_pi_div_three]; ring
+
 private lemma cos_four_pi_div_three : cos (4 * π / 3) = -1 / 2 := by
   rw [show 4 * π / 3 = π / 3 + π by ring, cos_add_pi, cos_pi_div_three]; ring
+
 private lemma cos_add_two_pi_div_three (α : ℝ) :
     cos (α + 2 * π / 3) = -1 / 2 * cos α - √3 / 2 * sin α := by
   rw [cos_add, cos_two_pi_div_three, show 2 * π / 3 = π - π / 3 by ring, sin_pi_sub,
     sin_pi_div_three]; ring
+
 private lemma cos_add_four_pi_div_three (α : ℝ) :
     cos (α + 4 * π / 3) = -1 / 2 * cos α + √3 / 2 * sin α := by
   rw [cos_add, cos_four_pi_div_three, show 4 * π / 3 = π / 3 + π by ring, sin_add_pi,
     sin_pi_div_three]; ring
+
 private lemma cos_phase_sum (α : ℝ) :
     cos α + cos (α + 2 * π / 3) + cos (α + 4 * π / 3) = 0 := by
   rw [cos_add_two_pi_div_three, cos_add_four_pi_div_three]; ring
+
 private lemma cos_phase_mul_sum (α : ℝ) :
     cos α * cos (α + 2 * π / 3) + cos (α + 2 * π / 3) * cos (α + 4 * π / 3) +
       cos (α + 4 * π / 3) * cos α = -3 / 4 := by
   rw [cos_add_two_pi_div_three, cos_add_four_pi_div_three]
   linear_combination -(sin α ^ 2 / 4) * sq_sqrt (by norm_num : (0 : ℝ) ≤ 3) -
     (3 / 4) * sin_sq_add_cos_sq α
+
 private lemma cos_phase_prod (α : ℝ) :
     cos α * cos (α + 2 * π / 3) * cos (α + 4 * π / 3) = cos (3 * α) / 4 := by
   rw [cos_add_two_pi_div_three, cos_add_four_pi_div_three, cos_three_mul]
   linear_combination -(cos α * sin α ^ 2 / 4) * sq_sqrt (by norm_num : (0 : ℝ) ≤ 3) -
     (3 * cos α / 4) * sin_sq_add_cos_sq α
+
 private lemma cos_add_four_pi_div_three_eq (θ : ℝ) :
     cos ((θ + 2 * π * 2) / 3) = cos ((2 * π - θ) / 3) := by
   rw [show (θ + 2 * π * 2) / 3 = 2 * π - (2 * π - θ) / 3 by ring, cos_two_pi_sub]
+
 private lemma cos_viete_bounds_of_pos_of_le_pi {θ : ℝ} (h0 : 0 < θ) (hπ : θ ≤ π) :
     cos ((θ + 2 * π * (1 : ℕ)) / 3) < -1 / 2 ∧ -1 / 2 < cos ((θ + 2 * π * (2 : ℕ)) / 3) ∧
       cos ((θ + 2 * π * (0 : ℕ)) / 3) < 1 :=
@@ -91,6 +99,7 @@ private lemma cos_viete_bounds_of_pos_of_le_pi {θ : ℝ} (h0 : 0 < θ) (hπ : �
       exact cos_lt_cos_of_nonneg_of_le_pi (by linarith) (by linarith) (by linarith),
    by rw [Nat.cast_zero, mul_zero, add_zero, ← cos_zero]
       exact cos_lt_cos_of_nonneg_of_le_pi le_rfl (by linarith) (by linarith)⟩
+
 private lemma cos_viete_bounds_of_nonneg_of_lt_pi {θ : ℝ} (h0 : 0 ≤ θ) (hπ : θ < π) :
     -1 < cos ((θ + 2 * π * (1 : ℕ)) / 3) ∧ cos ((θ + 2 * π * (2 : ℕ)) / 3) < 1 / 2 ∧
       1 / 2 < cos ((θ + 2 * π * (0 : ℕ)) / 3) :=
@@ -100,6 +109,7 @@ private lemma cos_viete_bounds_of_nonneg_of_lt_pi {θ : ℝ} (h0 : 0 ≤ θ) (h�
       exact cos_lt_cos_of_nonneg_of_le_pi (by linarith) (by linarith) (by linarith),
    by rw [Nat.cast_zero, mul_zero, add_zero, ← cos_pi_div_three]
       exact cos_lt_cos_of_nonneg_of_le_pi (by linarith) (by linarith) (by linarith)⟩
+
 private lemma cos_pi_div_two_viete :
     cos ((π / 2 + 2 * π * (0 : ℕ)) / 3) = √3 / 2 ∧
       cos ((π / 2 + 2 * π * (1 : ℕ)) / 3) = -√3 / 2 ∧
@@ -117,11 +127,14 @@ section VieteDepressed
 
 /-- **Viète angle** `arccos ((3 * q) / (2 * p) * √(-3 / p))` for `x ^ 3 + p * x + q = 0`. -/
 noncomputable def vieteAngle (p q : ℝ) : ℝ := arccos ((3 * q) / (2 * p) * √(-3 / p))
+
 /-- Definitional expansion of `Real.vieteAngle`. -/
 theorem vieteAngle_def (p q : ℝ) : vieteAngle p q = arccos ((3 * q) / (2 * p) * √(-3 / p)) := rfl
+
 /-- Evaluation `vieteAngle p 0 = π / 2` at `q = 0` for every `p : ℝ`. -/
 @[simp, grind =] theorem vieteAngle_zero_right (p : ℝ) : vieteAngle p 0 = π / 2 := by
   simp [vieteAngle_def]
+
 /-- Reflection identity `vieteAngle p (-q) = π - vieteAngle p q` under `q ↦ -q`. -/
 theorem vieteAngle_neg_q (p q : ℝ) : vieteAngle p (-q) = π - vieteAngle p q := by
   rw [vieteAngle_def, vieteAngle_def,
@@ -131,15 +144,18 @@ theorem vieteAngle_neg_q (p q : ℝ) : vieteAngle p (-q) = π - vieteAngle p q :
 `2 * √(-p / 3) * cos ((vieteAngle p q + 2 * π * k) / 3)` for `x ^ 3 + p * x + q = 0` (`k ∈ ℕ`). -/
 noncomputable def vieteRoot (p q : ℝ) (k : ℕ) : ℝ :=
   2 * √(-p / 3) * cos ((vieteAngle p q + 2 * π * (k : ℝ)) / 3)
+
 /-- Definitional expansion of `Real.vieteRoot`. -/
 theorem vieteRoot_def (p q : ℝ) (k : ℕ) :
     vieteRoot p q k = 2 * √(-p / 3) * cos ((vieteAngle p q + 2 * π * (k : ℝ)) / 3) := rfl
+
 /-- Periodicity `vieteRoot p q (k + 3) = vieteRoot p q k` in the branch index `k`. -/
 @[simp, grind =] theorem vieteRoot_add_three (p q : ℝ) (k : ℕ) :
     vieteRoot p q (k + 3) = vieteRoot p q k := by
   rw [vieteRoot_def, vieteRoot_def, Nat.cast_add, Nat.cast_ofNat,
     show (vieteAngle p q + 2 * π * ((k : ℝ) + 3)) / 3 =
       (vieteAngle p q + 2 * π * (k : ℝ)) / 3 + 2 * π by ring, cos_add_two_pi]
+
 /-- Reduction `vieteRoot p q (k % 3) = vieteRoot p q k` of the branch index modulo `3`. -/
 @[simp, grind =] theorem vieteRoot_mod_three (p q : ℝ) (k : ℕ) :
     vieteRoot p q (k % 3) = vieteRoot p q k := by
@@ -178,6 +194,7 @@ theorem one_sub_vieteCosArg_sq {p : ℝ} (hp : p < 0) (q : ℝ) :
     1 - ((3 * q) / (2 * p) * √(-3 / p)) ^ 2 = depressedCubicDiscriminant p q / (-4 * p ^ 3) := by
   rw [mul_pow, sq_sqrt (div_nonneg_of_nonpos (by norm_num) hp.le), depressedCubicDiscriminant_def]
   field_simp [hp.ne]; ring
+
 /-- For `p < 0`, `(3 * q) / (2 * p) * √(-3 / p)` lies in `[-1, 1]` iff
 `0 ≤ depressedCubicDiscriminant p q`. -/
 theorem vieteCosArg_mem_Icc_iff {p : ℝ} (hp : p < 0) (q : ℝ) :
@@ -189,19 +206,23 @@ theorem vieteCosArg_mem_Icc_iff {p : ℝ} (hp : p < 0) (q : ℝ) :
       hden.le
     rwa [div_mul_cancel₀ _ hden.ne'] at hmul
   · exact ⟨by nlinarith [div_nonneg hΔ hden.le], by nlinarith [div_nonneg hΔ hden.le]⟩
+
 /-- When `p < 0` and `0 ≤ depressedCubicDiscriminant p q`, the Viète cosine argument lies in
 `[-1, 1]`. -/
 theorem vieteCosArg_mem_Icc {p q : ℝ} (hp : p < 0) (hΔ : 0 ≤ depressedCubicDiscriminant p q) :
     (3 * q) / (2 * p) * √(-3 / p) ∈ Set.Icc (-1) 1 :=
   (vieteCosArg_mem_Icc_iff hp q).mpr hΔ
+
 /-- When `p < 0` and `0 ≤ depressedCubicDiscriminant p q`, `cos (vieteAngle p q)` recovers the
 Viète cosine argument. -/
 theorem cos_vieteAngle {p q : ℝ} (hp : p < 0) (hΔ : 0 ≤ depressedCubicDiscriminant p q) :
     cos (vieteAngle p q) = (3 * q) / (2 * p) * √(-3 / p) :=
   cos_arccos (vieteCosArg_mem_Icc hp hΔ).1 (vieteCosArg_mem_Icc hp hΔ).2
+
 /-- `Real.vieteAngle p q` always lies in `[0, π]`. -/
 theorem vieteAngle_mem_Icc (p q : ℝ) : vieteAngle p q ∈ Set.Icc 0 π :=
   ⟨arccos_nonneg _, arccos_le_pi _⟩
+
 /-- For `p < 0`, `(3 * q) / (2 * p) * √(-3 / p)` lies in `(-1, 1)` iff
 `0 < depressedCubicDiscriminant p q`. -/
 theorem vieteCosArg_mem_Ioo_iff {p : ℝ} (hp : p < 0) (q : ℝ) :
@@ -212,6 +233,7 @@ theorem vieteCosArg_mem_Ioo_iff {p : ℝ} (hp : p < 0) (q : ℝ) :
   · have hmul := mul_pos (show 0 < depressedCubicDiscriminant p q / (-4 * p ^ 3) by nlinarith) hden
     rwa [div_mul_cancel₀ _ hden.ne'] at hmul
   · exact ⟨by nlinarith [div_pos hΔ hden], by nlinarith [div_pos hΔ hden]⟩
+
 /-- For `p < 0`, `vieteAngle p q ∈ (0, π)` iff `0 < depressedCubicDiscriminant p q`. -/
 theorem vieteAngle_mem_Ioo_iff {p : ℝ} (hp : p < 0) (q : ℝ) :
     vieteAngle p q ∈ Set.Ioo 0 π ↔ 0 < depressedCubicDiscriminant p q := by
@@ -239,6 +261,7 @@ theorem depressedCubic_vieteRoot {p q : ℝ} (hp : p < 0)
   rw [hcube, hcos3, show -(2 * p / 3) * √(-p / 3) * ((3 * q) / (2 * p) * √(-3 / p)) + q =
       -(q * (2 * p) / (2 * p)) * (√(-p / 3) * √(-3 / p)) + q by ring,
     mul_div_cancel_right₀ q (by linarith), sqrt_neg_div_three_mul_sqrt_neg_three_div hp]; ring
+
 /-- Triple product identity `vieteRoot p q 0 * vieteRoot p q 1 * vieteRoot p q 2 = -q` when
 `p < 0` and `0 ≤ depressedCubicDiscriminant p q`. -/
 theorem vieteRoot_mul_prod {p q : ℝ} (hp : p < 0) (hΔ : 0 ≤ depressedCubicDiscriminant p q) :
@@ -255,6 +278,7 @@ theorem vieteRoot_mul_prod {p q : ℝ} (hp : p < 0) (hΔ : 0 ≤ depressedCubicD
     cos_vieteAngle hp hΔ, show 8 * (-p / 3) * √(-p / 3) * (((3 * q) / (2 * p) * √(-3 / p)) / 4) =
       -(q * (2 * p) / (2 * p)) * (√(-p / 3) * √(-3 / p)) by ring,
     mul_div_cancel_right₀ q (by linarith), sqrt_neg_div_three_mul_sqrt_neg_three_div hp]; ring
+
 /-- Complete linear factorization of `Real.depressedCubic p q` into its three Viète factors when
 `p < 0` and `0 ≤ depressedCubicDiscriminant p q`. -/
 theorem depressedCubic_eq_prod_vieteRoot {p q : ℝ} (hp : p < 0)
@@ -264,6 +288,7 @@ theorem depressedCubic_eq_prod_vieteRoot {p q : ℝ} (hp : p < 0)
   rw [depressedCubic_def]
   linear_combination x ^ 2 * vieteRoot_zero_add_one_add_two p q -
     x * vieteRoot_mul_sum hp.le q + vieteRoot_mul_prod hp hΔ
+
 /-- When `p < 0` and `0 ≤ depressedCubicDiscriminant p q`, `depressedCubic p q x = 0` iff
 `x` equals `vieteRoot p q 0`, `vieteRoot p q 1`, or `vieteRoot p q 2`. -/
 theorem depressedCubic_eq_zero_iff_vieteRoot {p q : ℝ} (hp : p < 0)
@@ -305,6 +330,7 @@ theorem vieteRoot_one_mem_Ioo {p q : ℝ} (hp : p < 0) (hΔ : 0 < depressedCubic
   have hc1 := (cos_viete_bounds_of_nonneg_of_lt_pi hθ0.le hθπ).1
   have hc2 := (cos_viete_bounds_of_pos_of_le_pi hθ0 hθπ.le).1
   rw [Set.mem_Ioo, vieteRoot_def]; exact ⟨by nlinarith, by nlinarith⟩
+
 /-- When `p < 0` and `0 < Δ`, `vieteRoot p q 2 ∈ (-√(-p / 3), √(-p / 3))`. -/
 theorem vieteRoot_two_mem_Ioo {p q : ℝ} (hp : p < 0) (hΔ : 0 < depressedCubicDiscriminant p q) :
     vieteRoot p q 2 ∈ Set.Ioo (-√(-p / 3)) (√(-p / 3)) := by
@@ -313,6 +339,7 @@ theorem vieteRoot_two_mem_Ioo {p q : ℝ} (hp : p < 0) (hΔ : 0 < depressedCubic
   have hc1 := (cos_viete_bounds_of_pos_of_le_pi hθ0 hθπ.le).2.1
   have hc2 := (cos_viete_bounds_of_nonneg_of_lt_pi hθ0.le hθπ).2.1
   rw [Set.mem_Ioo, vieteRoot_def]; exact ⟨by nlinarith, by nlinarith⟩
+
 /-- When `p < 0` and `0 < Δ`, `vieteRoot p q 0 ∈ (√(-p / 3), 2 * √(-p / 3))`. -/
 theorem vieteRoot_zero_mem_Ioo {p q : ℝ} (hp : p < 0) (hΔ : 0 < depressedCubicDiscriminant p q) :
     vieteRoot p q 0 ∈ Set.Ioo (√(-p / 3)) (2 * √(-p / 3)) := by
@@ -321,14 +348,17 @@ theorem vieteRoot_zero_mem_Ioo {p q : ℝ} (hp : p < 0) (hΔ : 0 < depressedCubi
   have hc1 := (cos_viete_bounds_of_nonneg_of_lt_pi hθ0.le hθπ).2.2
   have hc2 := (cos_viete_bounds_of_pos_of_le_pi hθ0 hθπ.le).2.2
   rw [Set.mem_Ioo, vieteRoot_def]; exact ⟨by nlinarith, by nlinarith⟩
+
 /-- Strict ordering `vieteRoot p q 1 < vieteRoot p q 2` when `p < 0` and `0 < Δ`. -/
 theorem vieteRoot_one_lt_two {p q : ℝ} (hp : p < 0) (hΔ : 0 < depressedCubicDiscriminant p q) :
     vieteRoot p q 1 < vieteRoot p q 2 :=
   (vieteRoot_one_mem_Ioo hp hΔ).2.trans (vieteRoot_two_mem_Ioo hp hΔ).1
+
 /-- Strict ordering `vieteRoot p q 2 < vieteRoot p q 0` when `p < 0` and `0 < Δ`. -/
 theorem vieteRoot_two_lt_zero {p q : ℝ} (hp : p < 0) (hΔ : 0 < depressedCubicDiscriminant p q) :
     vieteRoot p q 2 < vieteRoot p q 0 :=
   (vieteRoot_two_mem_Ioo hp hΔ).2.trans (vieteRoot_zero_mem_Ioo hp hΔ).1
+
 /-- Strict ordering `vieteRoot p q 1 < vieteRoot p q 0` when `p < 0` and `0 < Δ`. -/
 theorem vieteRoot_one_lt_zero {p q : ℝ} (hp : p < 0) (hΔ : 0 < depressedCubicDiscriminant p q) :
     vieteRoot p q 1 < vieteRoot p q 0 :=
@@ -422,34 +452,42 @@ section MonicQuadCubic
 
 /-- Evaluation of the monic quadratic-term cubic polynomial `x ↦ x ^ 3 + a₀ * x ^ 2 + a₂`. -/
 def monicQuadCubic (a₀ a₂ x : ℝ) : ℝ := x ^ 3 + a₀ * x ^ 2 + a₂
+
 /-- Definitional expansion of `Real.monicQuadCubic`. -/
 theorem monicQuadCubic_def (a₀ a₂ x : ℝ) : monicQuadCubic a₀ a₂ x = x ^ 3 + a₀ * x ^ 2 + a₂ := rfl
+
 /-- Evaluation `monicQuadCubic a₀ a₂ 0 = a₂` at `x = 0`. -/
 @[simp, grind =] theorem monicQuadCubic_zero (a₀ a₂ : ℝ) : monicQuadCubic a₀ a₂ 0 = a₂ := by
   simp [monicQuadCubic_def]
+
 /-- At `x = -a₀`, `monicQuadCubic a₀ a₂ (-a₀) = a₂`. -/
 theorem monicQuadCubic_neg_first (a₀ a₂ : ℝ) : monicQuadCubic a₀ a₂ (-a₀) = a₂ := by
   rw [monicQuadCubic_def]; ring
+
 /-- Evaluation of `Real.monicQuadCubic` at the critical point `-2 * a₀ / 3`. -/
 theorem monicQuadCubic_critical (a₀ a₂ : ℝ) :
     monicQuadCubic a₀ a₂ (-2 * a₀ / 3) = (4 * a₀ ^ 3 + 27 * a₂) / 27 := by
   rw [monicQuadCubic_def]; ring
+
 /-- Critical-point decomposition
 `x ^ 3 + a₀ * x ^ 2 + a₂ = (x + 2 * a₀ / 3) ^ 2 * (x - a₀ / 3) + (4 * a₀ ^ 3 + 27 * a₂) / 27`. -/
 theorem monicQuadCubic_eq_sq_mul_add (a₀ a₂ x : ℝ) :
     monicQuadCubic a₀ a₂ x =
       (x + 2 * a₀ / 3) ^ 2 * (x - a₀ / 3) + (4 * a₀ ^ 3 + 27 * a₂) / 27 := by
   rw [monicQuadCubic_def]; ring
+
 /-- Tschirnhaus shift `x = y - a₀ / 3` reducing `monicQuadCubic a₀ a₂` to `Real.depressedCubic`. -/
 theorem monicQuadCubic_sub_div_three (a₀ a₂ y : ℝ) :
     monicQuadCubic a₀ a₂ (y - a₀ / 3) =
       depressedCubic (-(a₀ ^ 2) / 3) (2 * a₀ ^ 3 / 27 + a₂) y := by
   rw [monicQuadCubic_def, depressedCubic_def]; ring
+
 /-- Representation of `monicQuadCubic a₀ a₂ x` via `Real.depressedCubic` at `x + a₀ / 3`. -/
 theorem monicQuadCubic_eq_depressedCubic (a₀ a₂ x : ℝ) :
     monicQuadCubic a₀ a₂ x =
       depressedCubic (-(a₀ ^ 2) / 3) (2 * a₀ ^ 3 / 27 + a₂) (x + a₀ / 3) := by
   rw [← monicQuadCubic_sub_div_three]; congr 1; ring
+
 /-- Exact discriminant identity `-a₂ * (4 * a₀ ^ 3 + 27 * a₂)` for the depressed cubic associated
 to `monicQuadCubic a₀ a₂`. -/
 theorem depressedCubicDiscriminant_monicQuadCubic (a₀ a₂ : ℝ) :
@@ -502,23 +540,28 @@ theorem strictMonoOn_monicQuadCubic_Ici {a₀ : ℝ} (ha₀ : a₀ ≤ 0) (a₂ 
 /-- **Shifted Viète angle** `arccos (1 + 27 * a₂ / (2 * a₀ ^ 3))` for `x ^ 3 + a₀ * x ^ 2 + a₂ = 0`.
 -/
 noncomputable def vieteShiftAngle (a₀ a₂ : ℝ) : ℝ := arccos (1 + 27 * a₂ / (2 * a₀ ^ 3))
+
 /-- Definitional expansion of `Real.vieteShiftAngle`. -/
 theorem vieteShiftAngle_def (a₀ a₂ : ℝ) :
     vieteShiftAngle a₀ a₂ = arccos (1 + 27 * a₂ / (2 * a₀ ^ 3)) := rfl
+
 /-- **Shifted Viète root expression**
 `-(a₀ / 3) * (2 * cos ((vieteShiftAngle a₀ a₂ + 2 * π * k) / 3) + 1)` (`k ∈ ℕ`). -/
 noncomputable def vieteShiftRoot (a₀ a₂ : ℝ) (k : ℕ) : ℝ :=
   -(a₀ / 3) * (2 * cos ((vieteShiftAngle a₀ a₂ + 2 * π * (k : ℝ)) / 3) + 1)
+
 /-- Definitional expansion of `Real.vieteShiftRoot`. -/
 theorem vieteShiftRoot_def (a₀ a₂ : ℝ) (k : ℕ) :
     vieteShiftRoot a₀ a₂ k =
       -(a₀ / 3) * (2 * cos ((vieteShiftAngle a₀ a₂ + 2 * π * (k : ℝ)) / 3) + 1) := rfl
+
 /-- Periodicity `vieteShiftRoot a₀ a₂ (k + 3) = vieteShiftRoot a₀ a₂ k` in `k`. -/
 @[simp, grind =] theorem vieteShiftRoot_add_three (a₀ a₂ : ℝ) (k : ℕ) :
     vieteShiftRoot a₀ a₂ (k + 3) = vieteShiftRoot a₀ a₂ k := by
   rw [vieteShiftRoot_def, vieteShiftRoot_def, Nat.cast_add, Nat.cast_ofNat,
     show (vieteShiftAngle a₀ a₂ + 2 * π * ((k : ℝ) + 3)) / 3 =
       (vieteShiftAngle a₀ a₂ + 2 * π * (k : ℝ)) / 3 + 2 * π by ring, cos_add_two_pi]
+
 /-- Sum of the three shifted Viète branches equals `-a₀`. -/
 theorem vieteShiftRoot_zero_add_one_add_two (a₀ a₂ : ℝ) :
     vieteShiftRoot a₀ a₂ 0 + vieteShiftRoot a₀ a₂ 1 + vieteShiftRoot a₀ a₂ 2 = -a₀ := by
@@ -546,21 +589,25 @@ theorem vieteShiftCosArg_mem_Icc_iff {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : ℝ
     exact ⟨by linarith, hmul2⟩
   · exact ⟨by linarith [div_nonneg_of_nonpos hΔ hden.le],
       by linarith [div_nonpos_of_nonneg_of_nonpos (show 0 ≤ 27 * a₂ by linarith) hden.le]⟩
+
 /-- When `a₀ < 0`, `0 ≤ a₂`, and `4 * a₀ ^ 3 + 27 * a₂ ≤ 0`, `1 + 27 * a₂ / (2 * a₀ ^ 3)` belongs
 to `[-1, 1]`. -/
 theorem vieteShiftCosArg_mem_Icc {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 ≤ a₂)
     (hΔ : 4 * a₀ ^ 3 + 27 * a₂ ≤ 0) :
     1 + 27 * a₂ / (2 * a₀ ^ 3) ∈ Set.Icc (-1) 1 :=
   (vieteShiftCosArg_mem_Icc_iff ha₀ a₂).mpr ⟨ha₂, hΔ⟩
+
 /-- When `a₀ < 0`, `0 ≤ a₂`, and `4 * a₀ ^ 3 + 27 * a₂ ≤ 0`, `cos (vieteShiftAngle a₀ a₂)`
 recovers `1 + 27 * a₂ / (2 * a₀ ^ 3)`. -/
 theorem cos_vieteShiftAngle {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 ≤ a₂)
     (hΔ : 4 * a₀ ^ 3 + 27 * a₂ ≤ 0) :
     cos (vieteShiftAngle a₀ a₂) = 1 + 27 * a₂ / (2 * a₀ ^ 3) :=
   cos_arccos (vieteShiftCosArg_mem_Icc ha₀ ha₂ hΔ).1 (vieteShiftCosArg_mem_Icc ha₀ ha₂ hΔ).2
+
 /-- `Real.vieteShiftAngle a₀ a₂` always lies in `[0, π]`. -/
 theorem vieteShiftAngle_mem_Icc (a₀ a₂ : ℝ) : vieteShiftAngle a₀ a₂ ∈ Set.Icc 0 π :=
   ⟨arccos_nonneg _, arccos_le_pi _⟩
+
 private lemma vieteShiftAngle_pos_iff {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : ℝ) :
     0 < vieteShiftAngle a₀ a₂ ↔ 0 < a₂ := by
   have hden : 2 * a₀ ^ 3 < 0 := by linarith [Odd.pow_neg (by decide : Odd 3) ha₀]
@@ -569,6 +616,7 @@ private lemma vieteShiftAngle_pos_iff {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : �
     by linarith [div_neg_of_pos_of_neg (show 0 < 27 * a₂ by linarith) hden]⟩
   have hmul := mul_pos_of_neg_of_neg (show 27 * a₂ / (2 * a₀ ^ 3) < 0 by linarith) hden
   rw [div_mul_cancel₀ _ hden.ne] at hmul; linarith
+
 private lemma vieteShiftAngle_lt_pi_iff {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : ℝ) :
     vieteShiftAngle a₀ a₂ < π ↔ 4 * a₀ ^ 3 + 27 * a₂ < 0 := by
   have hden : 2 * a₀ ^ 3 < 0 := by linarith [Odd.pow_neg (by decide : Odd 3) ha₀]
@@ -579,10 +627,12 @@ private lemma vieteShiftAngle_lt_pi_iff {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : 
   have hmul := mul_neg_of_pos_of_neg
     (show 0 < (4 * a₀ ^ 3 + 27 * a₂) / (2 * a₀ ^ 3) by linarith) hden
   rwa [div_mul_cancel₀ _ hden.ne] at hmul
+
 /-- For `a₀ < 0`, `vieteShiftAngle a₀ a₂ ∈ (0, π)` iff `0 < a₂` and `4 * a₀ ^ 3 + 27 * a₂ < 0`. -/
 theorem vieteShiftAngle_mem_Ioo_iff {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : ℝ) :
     vieteShiftAngle a₀ a₂ ∈ Set.Ioo 0 π ↔ 0 < a₂ ∧ 4 * a₀ ^ 3 + 27 * a₂ < 0 :=
   and_congr (vieteShiftAngle_pos_iff ha₀ a₂) (vieteShiftAngle_lt_pi_iff ha₀ a₂)
+
 /-- Exact equality `vieteShiftAngle a₀ a₂ = vieteAngle (-(a₀ ^ 2) / 3) (2 * a₀ ^ 3 / 27 + a₂)`
 whenever `a₀ < 0`. -/
 theorem vieteShiftAngle_eq_vieteAngle {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : ℝ) :
@@ -590,6 +640,7 @@ theorem vieteShiftAngle_eq_vieteAngle {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : �
   rw [vieteShiftAngle_def, vieteAngle_def]; congr 1
   rw [show -3 / (-(a₀ ^ 2) / 3) = (-3 / a₀) ^ 2 by field_simp [ha₀.ne],
     sqrt_sq (div_nonneg_of_nonpos (by norm_num) ha₀.le)]; field_simp [ha₀.ne]; ring
+
 /-- Exact shift relation expressing `vieteShiftRoot a₀ a₂ k` via `Real.vieteRoot` for `a₀ < 0`. -/
 theorem vieteShiftRoot_eq_sub {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : ℝ) (k : ℕ) :
     vieteShiftRoot a₀ a₂ k =
@@ -607,6 +658,7 @@ theorem monicQuadCubic_vieteShiftRoot {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha�
     rw [depressedCubicDiscriminant_monicQuadCubic]; nlinarith
   rw [vieteShiftRoot_eq_sub ha₀ a₂ k, monicQuadCubic_sub_div_three]
   exact depressedCubic_vieteRoot hp hdisc k
+
 /-- Complete linear factorization of `monicQuadCubic a₀ a₂` into its three shifted Viète factors
 when `a₀ < 0`, `0 ≤ a₂`, and `4 * a₀ ^ 3 + 27 * a₂ ≤ 0`. -/
 theorem monicQuadCubic_eq_prod_vieteShiftRoot {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 ≤ a₂)
@@ -619,6 +671,7 @@ theorem monicQuadCubic_eq_prod_vieteShiftRoot {a₀ a₂ : ℝ} (ha₀ : a₀ < 
     rw [depressedCubicDiscriminant_monicQuadCubic]; nlinarith
   rw [monicQuadCubic_eq_depressedCubic, depressedCubic_eq_prod_vieteRoot hp hdisc]
   simp only [vieteShiftRoot_eq_sub ha₀ a₂]; ring
+
 /-- When `a₀ < 0`, `0 ≤ a₂`, and `4 * a₀ ^ 3 + 27 * a₂ ≤ 0`, `monicQuadCubic a₀ a₂ x = 0` iff `x`
 equals `vieteShiftRoot a₀ a₂ 0`, `vieteShiftRoot a₀ a₂ 1`, or `vieteShiftRoot a₀ a₂ 2`. -/
 theorem monicQuadCubic_eq_zero_iff_vieteShiftRoot {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 ≤ a₂)
@@ -634,46 +687,54 @@ theorem vieteShiftRoot_one_neg {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 <
   have hc := (cos_viete_bounds_of_pos_of_le_pi ((vieteShiftAngle_pos_iff ha₀ a₂).mpr ha₂)
     (vieteShiftAngle_mem_Icc a₀ a₂).2).1
   rw [vieteShiftRoot_def]; nlinarith
+
 /-- Whenever `a₀ < 0` and `0 < a₂`, `0 < vieteShiftRoot a₀ a₂ 2`. -/
 theorem vieteShiftRoot_two_pos {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 < a₂) :
     0 < vieteShiftRoot a₀ a₂ 2 := by
   have hc := (cos_viete_bounds_of_pos_of_le_pi ((vieteShiftAngle_pos_iff ha₀ a₂).mpr ha₂)
     (vieteShiftAngle_mem_Icc a₀ a₂).2).2.1
   rw [vieteShiftRoot_def]; nlinarith
+
 /-- Whenever `a₀ < 0` and `0 < a₂`, `vieteShiftRoot a₀ a₂ 0 < -a₀`. -/
 theorem vieteShiftRoot_zero_lt_neg_first {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 < a₂) :
     vieteShiftRoot a₀ a₂ 0 < -a₀ := by
   have hc := (cos_viete_bounds_of_pos_of_le_pi ((vieteShiftAngle_pos_iff ha₀ a₂).mpr ha₂)
     (vieteShiftAngle_mem_Icc a₀ a₂).2).2.2
   rw [vieteShiftRoot_def]; nlinarith
+
 /-- Whenever `a₀ < 0` and `4 * a₀ ^ 3 + 27 * a₂ < 0`, `a₀ / 3 < vieteShiftRoot a₀ a₂ 1`. -/
 theorem div_three_lt_vieteShiftRoot_one {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (hΔ : 4 * a₀ ^ 3 + 27 * a₂ < 0) :
     a₀ / 3 < vieteShiftRoot a₀ a₂ 1 := by
   have hc := (cos_viete_bounds_of_nonneg_of_lt_pi (vieteShiftAngle_mem_Icc a₀ a₂).1
     ((vieteShiftAngle_lt_pi_iff ha₀ a₂).mpr hΔ)).1
   rw [vieteShiftRoot_def]; nlinarith
+
 /-- Whenever `a₀ < 0` and `4 * a₀ ^ 3 + 27 * a₂ < 0`, `vieteShiftRoot a₀ a₂ 2 < -2 * a₀ / 3`. -/
 theorem vieteShiftRoot_two_lt_critical {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (hΔ : 4 * a₀ ^ 3 + 27 * a₂ < 0) :
     vieteShiftRoot a₀ a₂ 2 < -2 * a₀ / 3 := by
   have hc := (cos_viete_bounds_of_nonneg_of_lt_pi (vieteShiftAngle_mem_Icc a₀ a₂).1
     ((vieteShiftAngle_lt_pi_iff ha₀ a₂).mpr hΔ)).2.1
   rw [vieteShiftRoot_def]; nlinarith
+
 /-- Whenever `a₀ < 0` and `4 * a₀ ^ 3 + 27 * a₂ < 0`, `-2 * a₀ / 3 < vieteShiftRoot a₀ a₂ 0`. -/
 theorem critical_lt_vieteShiftRoot_zero {a₀ a₂ : ℝ} (ha₀ : a₀ < 0)
     (hΔ : 4 * a₀ ^ 3 + 27 * a₂ < 0) : -2 * a₀ / 3 < vieteShiftRoot a₀ a₂ 0 := by
   have hc := (cos_viete_bounds_of_nonneg_of_lt_pi (vieteShiftAngle_mem_Icc a₀ a₂).1
     ((vieteShiftAngle_lt_pi_iff ha₀ a₂).mpr hΔ)).2.2
   rw [vieteShiftRoot_def]; nlinarith
+
 /-- In the strict regime (`a₀ < 0`, `0 < a₂`, `4 * a₀ ^ 3 + 27 * a₂ < 0`), `vieteShiftRoot a₀ a₂ 1`
 lies strictly in `(a₀ / 3, 0)`. -/
 theorem vieteShiftRoot_one_mem_Ioo {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 < a₂)
     (hΔ : 4 * a₀ ^ 3 + 27 * a₂ < 0) : vieteShiftRoot a₀ a₂ 1 ∈ Set.Ioo (a₀ / 3) 0 :=
   ⟨div_three_lt_vieteShiftRoot_one ha₀ hΔ, vieteShiftRoot_one_neg ha₀ ha₂⟩
+
 /-- In the strict regime (`a₀ < 0`, `0 < a₂`, `4 * a₀ ^ 3 + 27 * a₂ < 0`), `vieteShiftRoot a₀ a₂ 2`
 lies strictly in `(0, -2 * a₀ / 3)` (supercritical branch). -/
 theorem vieteShiftRoot_two_mem_Ioo {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 < a₂)
     (hΔ : 4 * a₀ ^ 3 + 27 * a₂ < 0) : vieteShiftRoot a₀ a₂ 2 ∈ Set.Ioo 0 (-2 * a₀ / 3) :=
   ⟨vieteShiftRoot_two_pos ha₀ ha₂, vieteShiftRoot_two_lt_critical ha₀ hΔ⟩
+
 /-- In the strict regime (`a₀ < 0`, `0 < a₂`, `4 * a₀ ^ 3 + 27 * a₂ < 0`), `vieteShiftRoot a₀ a₂ 0`
 lies strictly in `(-2 * a₀ / 3, -a₀)` (subcritical branch). -/
 theorem vieteShiftRoot_zero_mem_Ioo {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 < a₂)
@@ -691,6 +752,7 @@ theorem monicQuadCubic_eq_zero_iff_of_mem_Icc {a₀ a₂ x : ℝ} (ha₀ : a₀ 
   refine ⟨fun hroot ↦ ?_, fun h ↦ h ▸ monicQuadCubic_vieteShiftRoot ha₀ ha₂.le hΔ.le 2⟩
   rcases (monicQuadCubic_eq_zero_iff_vieteShiftRoot ha₀ ha₂.le hΔ.le x).mp hroot with
       rfl | rfl | rfl <;> first | rfl | linarith
+
 /-- For `a₀ < 0`, `0 < a₂`, and `4 * a₀ ^ 3 + 27 * a₂ < 0`, `x ∈ (0, -2 * a₀ / 3)` is a root of
 `monicQuadCubic a₀ a₂` iff `x = vieteShiftRoot a₀ a₂ 2`. -/
 theorem monicQuadCubic_eq_zero_iff_eq_vieteShiftRoot_two {a₀ a₂ : ℝ} (ha₀ : a₀ < 0)
@@ -700,6 +762,7 @@ theorem monicQuadCubic_eq_zero_iff_eq_vieteShiftRoot_two {a₀ a₂ : ℝ} (ha�
     (monicQuadCubic_eq_zero_iff_of_mem_Icc ha₀ ha₂ hΔ (Set.Ioo_subset_Icc_self hx)).mp hroot,
     fun h ↦ h ▸ ⟨vieteShiftRoot_two_mem_Ioo ha₀ ha₂ hΔ,
       monicQuadCubic_vieteShiftRoot ha₀ ha₂.le hΔ.le 2⟩⟩
+
 /-- Unique existence of the supercritical root `vieteShiftRoot a₀ a₂ 2` of `monicQuadCubic a₀ a₂`
 in `(0, -2 * a₀ / 3)` when `a₀ < 0`, `0 < a₂`, and `4 * a₀ ^ 3 + 27 * a₂ < 0`. -/
 theorem existsUnique_monicQuadCubic_eq_zero_Ioo {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 < a₂)
@@ -720,6 +783,7 @@ theorem monicQuadCubic_eq_zero_iff_of_mem_Ici {a₀ a₂ x : ℝ} (ha₀ : a₀ 
   refine ⟨fun hroot ↦ ?_, fun h ↦ h ▸ monicQuadCubic_vieteShiftRoot ha₀ ha₂.le hΔ.le 0⟩
   rcases (monicQuadCubic_eq_zero_iff_vieteShiftRoot ha₀ ha₂.le hΔ.le x).mp hroot with
       rfl | rfl | rfl <;> first | rfl | linarith
+
 /-- For `a₀ < 0`, `0 < a₂`, and `4 * a₀ ^ 3 + 27 * a₂ < 0`, `x ∈ (-2 * a₀ / 3, ∞)` is a root of
 `monicQuadCubic a₀ a₂` iff `x = vieteShiftRoot a₀ a₂ 0`. -/
 theorem monicQuadCubic_eq_zero_iff_eq_vieteShiftRoot_zero {a₀ a₂ : ℝ} (ha₀ : a₀ < 0)
@@ -729,6 +793,7 @@ theorem monicQuadCubic_eq_zero_iff_eq_vieteShiftRoot_zero {a₀ a₂ : ℝ} (ha�
     (monicQuadCubic_eq_zero_iff_of_mem_Ici ha₀ ha₂ hΔ (Set.Ioi_subset_Ici_self hx)).mp hroot,
     fun h ↦ h ▸ ⟨critical_lt_vieteShiftRoot_zero ha₀ hΔ,
       monicQuadCubic_vieteShiftRoot ha₀ ha₂.le hΔ.le 0⟩⟩
+
 /-- Unique existence of the subcritical root `vieteShiftRoot a₀ a₂ 0` of `monicQuadCubic a₀ a₂`
 in `(-2 * a₀ / 3, ∞)` when `a₀ < 0`, `0 < a₂`, and `4 * a₀ ^ 3 + 27 * a₂ < 0`. -/
 theorem existsUnique_monicQuadCubic_eq_zero_Ioi {a₀ a₂ : ℝ} (ha₀ : a₀ < 0) (ha₂ : 0 < a₂)
@@ -744,25 +809,30 @@ theorem vieteShiftAngle_of_critical {a₀ a₂ : ℝ} (ha₀ : a₀ < 0)
   have hval : 1 + 27 * a₂ / (2 * a₀ ^ 3) = -1 := by
     rw [show 27 * a₂ = -4 * a₀ ^ 3 by linarith]; field_simp [ha₀.ne]; ring
   rw [vieteShiftAngle_def, hval, arccos_neg_one]
+
 /-- At `4 * a₀ ^ 3 + 27 * a₂ = 0` (`a₀ < 0`), `vieteShiftRoot a₀ a₂ 0 = -2 * a₀ / 3`. -/
 theorem vieteShiftRoot_zero_of_critical {a₀ a₂ : ℝ} (ha₀ : a₀ < 0)
     (hcrit : 4 * a₀ ^ 3 + 27 * a₂ = 0) : vieteShiftRoot a₀ a₂ 0 = -2 * a₀ / 3 := by
   rw [vieteShiftRoot_def, vieteShiftAngle_of_critical ha₀ hcrit, Nat.cast_zero, mul_zero, add_zero,
     cos_pi_div_three]; ring
+
 /-- At `4 * a₀ ^ 3 + 27 * a₂ = 0` (`a₀ < 0`), `vieteShiftRoot a₀ a₂ 2 = -2 * a₀ / 3`. -/
 theorem vieteShiftRoot_two_of_critical {a₀ a₂ : ℝ} (ha₀ : a₀ < 0)
     (hcrit : 4 * a₀ ^ 3 + 27 * a₂ = 0) : vieteShiftRoot a₀ a₂ 2 = -2 * a₀ / 3 := by
   rw [vieteShiftRoot_def, vieteShiftAngle_of_critical ha₀ hcrit, Nat.cast_ofNat,
     cos_add_four_pi_div_three_eq, show (2 * π - π) / 3 = π / 3 by ring, cos_pi_div_three]; ring
+
 /-- At `4 * a₀ ^ 3 + 27 * a₂ = 0` (`a₀ < 0`), `vieteShiftRoot a₀ a₂ 1 = a₀ / 3`. -/
 theorem vieteShiftRoot_one_of_critical {a₀ a₂ : ℝ} (ha₀ : a₀ < 0)
     (hcrit : 4 * a₀ ^ 3 + 27 * a₂ = 0) : vieteShiftRoot a₀ a₂ 1 = a₀ / 3 := by
   rw [vieteShiftRoot_def, vieteShiftAngle_of_critical ha₀ hcrit,
     show (π + 2 * π * (1 : ℕ)) / 3 = π by push_cast; ring, cos_pi]; ring
+
 /-- Whenever `4 * a₀ ^ 3 + 27 * a₂ = 0`, `signedCbrt (2 * a₂) = -2 * a₀ / 3`. -/
 theorem signedCbrt_two_mul_of_critical {a₀ a₂ : ℝ} (hcrit : 4 * a₀ ^ 3 + 27 * a₂ = 0) :
     signedCbrt (2 * a₂) = -2 * a₀ / 3 := by
   rw [show 2 * a₂ = (-2 * a₀ / 3) ^ 3 by linarith, signedCbrt_cube]
+
 /-- At the critical boundary `4 * a₀ ^ 3 + 27 * a₂ = 0` with `a₀ < 0`, any `x ≥ 0` satisfies
 `monicQuadCubic a₀ a₂ x = 0` iff `x = -2 * a₀ / 3`. -/
 theorem monicQuadCubic_eq_zero_iff_of_nonneg_of_critical {a₀ a₂ x : ℝ} (ha₀ : a₀ < 0)
@@ -770,19 +840,23 @@ theorem monicQuadCubic_eq_zero_iff_of_nonneg_of_critical {a₀ a₂ x : ℝ} (ha
     monicQuadCubic a₀ a₂ x = 0 ↔ x = -2 * a₀ / 3 := by
   rw [monicQuadCubic_eq_sq_mul_add, hcrit, zero_div, add_zero, mul_eq_zero, sq_eq_zero_iff]
   exact ⟨fun h ↦ by rcases h with h | h <;> linarith, fun h ↦ Or.inl (by linarith)⟩
+
 /-- Evaluation `vieteShiftAngle a₀ 0 = 0` at `a₂ = 0` for every `a₀ : ℝ`. -/
 @[simp, grind =] theorem vieteShiftAngle_zero_right (a₀ : ℝ) : vieteShiftAngle a₀ 0 = 0 := by
   simp [vieteShiftAngle_def]
+
 /-- Evaluation `vieteShiftRoot a₀ 0 0 = -a₀` at `a₂ = 0` for every `a₀ : ℝ`. -/
 @[simp, grind =] theorem vieteShiftRoot_zero_right_zero (a₀ : ℝ) :
     vieteShiftRoot a₀ 0 0 = -a₀ := by
   rw [vieteShiftRoot_def, vieteShiftAngle_zero_right, Nat.cast_zero, mul_zero, add_zero, zero_div,
     cos_zero]; ring
+
 /-- Evaluation `vieteShiftRoot a₀ 0 1 = 0` at `a₂ = 0` for every `a₀ : ℝ`. -/
 @[simp, grind =] theorem vieteShiftRoot_zero_right_one (a₀ : ℝ) :
     vieteShiftRoot a₀ 0 1 = 0 := by
   rw [vieteShiftRoot_def, vieteShiftAngle_zero_right,
     show (0 + 2 * π * (1 : ℕ)) / 3 = 2 * π / 3 by push_cast; ring, cos_two_pi_div_three]; ring
+
 /-- Evaluation `vieteShiftRoot a₀ 0 2 = 0` at `a₂ = 0` for every `a₀ : ℝ`. -/
 @[simp, grind =] theorem vieteShiftRoot_zero_right_two (a₀ : ℝ) :
     vieteShiftRoot a₀ 0 2 = 0 := by
@@ -795,6 +869,7 @@ theorem monicQuadCubic_pos_of_nonneg {a₀ a₂ x : ℝ} (ha₀ : a₀ < 0)
     (hΔ : 0 < 4 * a₀ ^ 3 + 27 * a₂) (hx : 0 ≤ x) : 0 < monicQuadCubic a₀ a₂ x := by
   rw [monicQuadCubic_eq_sq_mul_add]
   linarith [mul_nonneg (sq_nonneg (x + 2 * a₀ / 3)) (show 0 ≤ x - a₀ / 3 by linarith)]
+
 /-- For `a₀ < 0`, `monicQuadCubic a₀ a₂` has a root in `[0, ∞)` iff `4 * a₀ ^ 3 + 27 * a₂ ≤ 0`. -/
 theorem exists_nonneg_monicQuadCubic_eq_zero_iff {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : ℝ) :
     (∃ x : ℝ, 0 ≤ x ∧ monicQuadCubic a₀ a₂ x = 0) ↔ 4 * a₀ ^ 3 + 27 * a₂ ≤ 0 := by
@@ -819,6 +894,7 @@ theorem exists_nonneg_monicQuadCubic_eq_zero_iff {a₀ : ℝ} (ha₀ : a₀ < 0)
           · exact (Odd.pow_neg (by decide : Odd 3) hneg).le
         linarith [mul_nonpos_of_nonpos_of_nonneg ha₀.le (sq_nonneg x)]
       exact ⟨x, hx_pos.le, hroot⟩
+
 /-- For `a₀ < 0`, `monicQuadCubic a₀ a₂` has a root in `(0, ∞)` iff `4 * a₀ ^ 3 + 27 * a₂ ≤ 0`. -/
 theorem exists_pos_monicQuadCubic_eq_zero_iff {a₀ : ℝ} (ha₀ : a₀ < 0) (a₂ : ℝ) :
     (∃ x : ℝ, 0 < x ∧ monicQuadCubic a₀ a₂ x = 0) ↔ 4 * a₀ ^ 3 + 27 * a₂ ≤ 0 := by

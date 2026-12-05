@@ -48,9 +48,11 @@ namespace Computability
 private lemma pfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst {α β αΓ βΓ : Type} [Finite αΓ] {ea : α → List αΓ} {eb : β → List βΓ}
     (b : β) : ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
 
@@ -67,7 +69,9 @@ lemma decodeBinaryBits_def (bs : List Bool) : decodeBinaryBits bs =
     | [] => 0
     | b :: rest => cond b 1 0 + 2 * decodeBinaryBits rest := by
   cases bs <;> rfl
+
 @[simp, grind =] lemma decodeBinaryBits_nil : decodeBinaryBits [] = 0 := by rfl
+
 @[simp, grind =] lemma decodeBinaryBits_cons (b : Bool) (bs : List Bool) :
     decodeBinaryBits (b :: bs) = cond b 1 0 + 2 * decodeBinaryBits bs := by rfl
 

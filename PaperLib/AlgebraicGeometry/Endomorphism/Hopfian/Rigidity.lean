@@ -307,6 +307,7 @@ private lemma appTop_comp_symm {A B : Scheme.{u}} (π : A ⟶ B) (hπ : Function
     π.appTop ≫ CommRingCat.ofHom (RingEquiv.ofBijective π.appTop.hom hπ).symm.toRingHom =
       𝟙 Γ(B, ⊤) :=
   CommRingCat.hom_ext (RingHom.ext (RingEquiv.ofBijective π.appTop.hom hπ).symm_apply_apply)
+
 private lemma symm_comp_appTop {A B : Scheme.{u}} (π : A ⟶ B) (hπ : Function.Bijective π.appTop) :
     CommRingCat.ofHom (RingEquiv.ofBijective π.appTop.hom hπ).symm.toRingHom ≫ π.appTop =
       𝟙 Γ(A, ⊤) :=

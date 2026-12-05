@@ -57,10 +57,15 @@ namespace BinaryTree
 def corolla : BinaryTree Unit := .node () .nil .nil
 
 theorem corolla_def : corolla = .nil △ .nil := rfl
+
 @[simp, grind =] theorem numNodes_corolla : corolla.numNodes = 1 := rfl
+
 @[simp, grind =] theorem numLeaves_corolla : corolla.numLeaves = 2 := rfl
+
 @[simp] theorem corolla_ne_nil : corolla ≠ .nil := by simp [corolla]
+
 @[simp] theorem left_corolla : corolla.left = .nil := rfl
+
 @[simp] theorem right_corolla : corolla.right = .nil := rfl
 
 /-- The subtype of non-leaf planar binary trees (trees with at least one internal vertex). -/
@@ -71,6 +76,7 @@ def NonLeafTree.corolla : NonLeafTree := ⟨BinaryTree.corolla, corolla_ne_nil�
 
 /-- `NonLeafTree` is inhabited by the corolla. -/
 instance : Nonempty NonLeafTree := ⟨NonLeafTree.corolla⟩
+
 /-- `NonLeafTree` has at least two distinct trees (the corolla and `leftComb 2`). -/
 instance : Nontrivial NonLeafTree :=
   ⟨⟨⟨corolla, corolla_ne_nil⟩, ⟨corolla △ .nil, by simp⟩, by simp [corolla]⟩⟩
@@ -100,15 +106,19 @@ def under : BinaryTree Unit → BinaryTree Unit → BinaryTree Unit
   | .node _ l r, v => l △ (under r v)
 
 @[simp, grind =] theorem over_nil (u : BinaryTree Unit) : u.over .nil = u := rfl
+
 @[simp, grind =] theorem over_node (u l r : BinaryTree Unit) : u.over (l △ r) = (u.over l) △ r :=
   rfl
+
 @[simp, grind =] theorem nil_over (v : BinaryTree Unit) : (.nil : BinaryTree Unit).over v = v := by
   induction v using BinaryTree.unitRecOn <;> simp [*]
 
 @[simp, grind =] theorem nil_under (v : BinaryTree Unit) : (.nil : BinaryTree Unit).under v = v :=
   rfl
+
 @[simp, grind =] theorem under_node (l r v : BinaryTree Unit) : (l △ r).under v = l △ (r.under v) :=
   rfl
+
 @[simp, grind =] theorem under_nil (u : BinaryTree Unit) : u.under .nil = u := by
   induction u using BinaryTree.unitRecOn <;> simp [*]
 
@@ -136,6 +146,7 @@ theorem under_eq_nil_iff {u v : BinaryTree Unit} : u.under v = .nil ↔ u = .nil
     numNodes_eq_zero_iff, numNodes_eq_zero_iff]
 
 @[simp] theorem over_corolla (u : BinaryTree Unit) : u.over corolla = u △ .nil := rfl
+
 @[simp] theorem corolla_under (v : BinaryTree Unit) : corolla.under v = .nil △ v := rfl
 
 /-- Root grafting factors as `l △ r = l.over (corolla.under r)`. -/
@@ -182,16 +193,22 @@ def mirror : BinaryTree Unit → BinaryTree Unit
   | .node _ l r => (mirror r) △ (mirror l)
 
 @[simp, grind =] theorem mirror_nil : mirror .nil = .nil := rfl
+
 @[simp, grind =] theorem mirror_node (l r : BinaryTree Unit) :
     mirror (l △ r) = (mirror r) △ (mirror l) := rfl
+
 @[simp, grind =] theorem mirror_corolla : mirror corolla = corolla := rfl
+
 @[simp, grind =] theorem mirror_mirror (t : BinaryTree Unit) : t.mirror.mirror = t := by
   induction t using BinaryTree.unitRecOn <;> simp [*]
 
 theorem mirror_involutive : Function.Involutive mirror := mirror_mirror
+
 theorem mirror_injective : Function.Injective mirror := mirror_involutive.injective
+
 @[simp] theorem mirror_inj {u v : BinaryTree Unit} : u.mirror = v.mirror ↔ u = v :=
   mirror_injective.eq_iff
+
 @[simp, grind =] theorem mirror_eq_nil_iff {t : BinaryTree Unit} : t.mirror = .nil ↔ t = .nil :=
   ⟨fun h ↦ mirror_injective (by simpa using h), fun h ↦ by simp [h]⟩
 
@@ -247,10 +264,13 @@ theorem under_left_injective (v : BinaryTree Unit) :
 
 @[simp] theorem over_left_inj {u₁ u₂ v : BinaryTree Unit} : u₁.over v = u₂.over v ↔ u₁ = u₂ :=
   (over_left_injective v).eq_iff
+
 @[simp] theorem over_right_inj {u v₁ v₂ : BinaryTree Unit} : u.over v₁ = u.over v₂ ↔ v₁ = v₂ :=
   (over_right_injective u).eq_iff
+
 @[simp] theorem under_left_inj {u₁ u₂ v : BinaryTree Unit} : u₁.under v = u₂.under v ↔ u₁ = u₂ :=
   (under_left_injective v).eq_iff
+
 @[simp] theorem under_right_inj {u v₁ v₂ : BinaryTree Unit} : u.under v₁ = u.under v₂ ↔ v₁ = v₂ :=
   (under_right_injective u).eq_iff
 
@@ -265,10 +285,14 @@ def rightComb : ℕ → BinaryTree Unit
   | n + 1 => .nil △ (rightComb n)
 
 @[simp, grind =] theorem leftComb_zero : leftComb 0 = .nil := rfl
+
 @[simp, grind =] theorem leftComb_succ (n : ℕ) : leftComb (n + 1) = (leftComb n) △ .nil := rfl
+
 @[grind =] theorem leftComb_one : leftComb 1 = corolla := rfl
+
 @[simp, grind =] theorem numNodes_leftComb (n : ℕ) : (leftComb n).numNodes = n := by
   induction n <;> simp [*]
+
 @[simp, grind =] theorem leftComb_eq_nil_iff {n : ℕ} : leftComb n = .nil ↔ n = 0 := by
   rw [← numNodes_eq_zero_iff, numNodes_leftComb]
 
@@ -280,14 +304,19 @@ theorem leftComb_add (m n : ℕ) : leftComb (m + n) = (leftComb m).over (leftCom
 
 theorem leftComb_injective : Function.Injective leftComb := fun _ _ h ↦ by
   simpa using congrArg numNodes h
+
 @[simp] theorem leftComb_inj {m n : ℕ} : leftComb m = leftComb n ↔ m = n :=
   leftComb_injective.eq_iff
 
 @[simp, grind =] theorem rightComb_zero : rightComb 0 = .nil := rfl
+
 @[simp, grind =] theorem rightComb_succ (n : ℕ) : rightComb (n + 1) = .nil △ (rightComb n) := rfl
+
 @[grind =] theorem rightComb_one : rightComb 1 = corolla := rfl
+
 @[simp, grind =] theorem numNodes_rightComb (n : ℕ) : (rightComb n).numNodes = n := by
   induction n <;> simp [*]
+
 @[simp, grind =] theorem rightComb_eq_nil_iff {n : ℕ} : rightComb n = .nil ↔ n = 0 := by
   rw [← numNodes_eq_zero_iff, numNodes_rightComb]
 
@@ -299,11 +328,13 @@ theorem rightComb_add (m n : ℕ) : rightComb (m + n) = (rightComb m).under (rig
 
 theorem rightComb_injective : Function.Injective rightComb := fun _ _ h ↦ by
   simpa using congrArg numNodes h
+
 @[simp] theorem rightComb_inj {m n : ℕ} : rightComb m = rightComb n ↔ m = n :=
   rightComb_injective.eq_iff
 
 @[simp] theorem mirror_leftComb (n : ℕ) : (leftComb n).mirror = rightComb n := by
   induction n <;> simp [*]
+
 @[simp] theorem mirror_rightComb (n : ℕ) : (rightComb n).mirror = leftComb n := by
   induction n <;> simp [*]
 
@@ -315,7 +346,9 @@ def numRightLeaves : BinaryTree Unit → ℕ
   | .node _ l r => numRightLeaves l + numRightLeaves r
 
 @[simp, grind =] theorem numRightLeaves_nil : numRightLeaves .nil = 0 := rfl
+
 @[simp, grind =] theorem numRightLeaves_corolla : numRightLeaves corolla = 1 := rfl
+
 @[simp, grind =] theorem numRightLeaves_node_nil (l : BinaryTree Unit) :
     numRightLeaves (l △ .nil) = numRightLeaves l + 1 := rfl
 
@@ -393,10 +426,13 @@ generating series for non-leaf trees `t ≠ .nil`. -/
 def rightLeafExcess (t : BinaryTree Unit) : ℕ := t.numRightLeaves - 1
 
 theorem rightLeafExcess_def (t : BinaryTree Unit) : t.rightLeafExcess = t.numRightLeaves - 1 := rfl
+
 theorem rightLeafExcess_add_one {t : BinaryTree Unit} (ht : t ≠ .nil) :
     t.rightLeafExcess + 1 = t.numRightLeaves :=
   Nat.sub_add_cancel (one_le_numRightLeaves_of_ne_nil ht)
+
 @[simp, grind =] theorem rightLeafExcess_nil : rightLeafExcess .nil = 0 := rfl
+
 @[simp, grind =] theorem rightLeafExcess_corolla : rightLeafExcess corolla = 0 := rfl
 
 theorem rightLeafExcess_node_nil {l : BinaryTree Unit} (hl : l ≠ .nil) :
@@ -430,6 +466,7 @@ theorem rightLeafExcess_under {u v : BinaryTree Unit} (hu : u ≠ .nil) (hv : v 
 
 @[simp] theorem rightLeafExcess_leftComb (n : ℕ) : (leftComb n).rightLeafExcess = n - 1 := by
   simp [rightLeafExcess]
+
 @[simp] theorem rightLeafExcess_rightComb (n : ℕ) : (rightComb n).rightLeafExcess = 0 := by
   cases n with
   | zero => rfl
@@ -450,14 +487,18 @@ def overDecomp : BinaryTree Unit → List (BinaryTree Unit × BinaryTree Unit)
   | .node _ l r => ((overDecomp l).map fun p ↦ (p.1, p.2 △ r)) ++ [(l △ r, .nil)]
 
 @[simp, grind =] theorem underDecomp_nil : underDecomp .nil = [(.nil, .nil)] := rfl
+
 @[simp, grind =] theorem underDecomp_node (l r : BinaryTree Unit) :
     underDecomp (l △ r) = (.nil, l △ r) :: (underDecomp r).map fun p ↦ (l △ p.1, p.2) := rfl
+
 @[simp] theorem underDecomp_corolla :
     underDecomp corolla = [(.nil, corolla), (corolla, .nil)] := rfl
 
 @[simp, grind =] theorem overDecomp_nil : overDecomp .nil = [(.nil, .nil)] := rfl
+
 @[simp, grind =] theorem overDecomp_node (l r : BinaryTree Unit) :
     overDecomp (l △ r) = ((overDecomp l).map fun p ↦ (p.1, p.2 △ r)) ++ [(l △ r, .nil)] := rfl
+
 @[simp] theorem overDecomp_corolla :
     overDecomp corolla = [(.nil, corolla), (corolla, .nil)] := rfl
 
@@ -527,8 +568,11 @@ theorem nodup_overDecomp (t : BinaryTree Unit) : t.overDecomp.Nodup := by
     rcases hp with ⟨⟨a, b⟩, _, rfl⟩; subst hq; simp
 
 theorem nil_self_mem_underDecomp (t : BinaryTree Unit) : (.nil, t) ∈ t.underDecomp := by simp
+
 theorem self_nil_mem_underDecomp (t : BinaryTree Unit) : (t, .nil) ∈ t.underDecomp := by simp
+
 theorem nil_self_mem_overDecomp (t : BinaryTree Unit) : (.nil, t) ∈ t.overDecomp := by simp
+
 theorem self_nil_mem_overDecomp (t : BinaryTree Unit) : (t, .nil) ∈ t.overDecomp := by simp
 
 private lemma erase_self_nil_fst_lt {t : BinaryTree Unit} {p : BinaryTree Unit × BinaryTree Unit}
@@ -758,8 +802,11 @@ theorem isOverPrime_iff_irreducible {t : BinaryTree Unit} :
       rw [← mirror_under, huv, mirror_mirror])
 
 theorem isUnderPrime_corolla : IsUnderPrime corolla := ⟨.nil, rfl⟩
+
 theorem isOverPrime_corolla : IsOverPrime corolla := ⟨.nil, rfl⟩
+
 theorem not_isUnderPrime_corolla_node_corolla : ¬ IsUnderPrime (corolla △ corolla) := by simp
+
 theorem not_isOverPrime_corolla_node_corolla : ¬ IsOverPrime (corolla △ corolla) := by simp
 
 /-- Splits a planar binary tree along its right spine into the list of left subtrees. -/
@@ -773,21 +820,29 @@ def ofUnderFactors : List (BinaryTree Unit) → BinaryTree Unit
   | l :: ls => l △ ofUnderFactors ls
 
 @[simp, grind =] theorem underFactors_nil : underFactors .nil = [] := rfl
+
 @[simp, grind =] theorem underFactors_node (l r : BinaryTree Unit) :
     underFactors (l △ r) = l :: underFactors r := rfl
+
 @[simp, grind =] theorem ofUnderFactors_nil : ofUnderFactors [] = .nil := rfl
+
 @[simp, grind =] theorem ofUnderFactors_cons (l : BinaryTree Unit) (ls : List (BinaryTree Unit)) :
     ofUnderFactors (l :: ls) = l △ ofUnderFactors ls := rfl
+
 @[simp, grind =] theorem ofUnderFactors_underFactors (t : BinaryTree Unit) :
     ofUnderFactors (underFactors t) = t := by induction t using BinaryTree.unitRecOn <;> simp [*]
+
 @[simp, grind =] theorem underFactors_ofUnderFactors (ls : List (BinaryTree Unit)) :
     underFactors (ofUnderFactors ls) = ls := by induction ls <;> simp [*]
+
 @[simp, grind =] theorem underFactors_under (u v : BinaryTree Unit) :
     (u.under v).underFactors = u.underFactors ++ v.underFactors := by
   induction u using BinaryTree.unitRecOn <;> simp [*]
+
 @[simp, grind =] theorem ofUnderFactors_append (ls₁ ls₂ : List (BinaryTree Unit)) :
     ofUnderFactors (ls₁ ++ ls₂) = (ofUnderFactors ls₁).under (ofUnderFactors ls₂) := by
   induction ls₁ <;> simp [*]
+
 @[simp] theorem underFactors_eq_nil_iff {t : BinaryTree Unit} : t.underFactors = [] ↔ t = .nil := by
   cases t with | nil => simp | node u _ _ => cases u; simp
 
@@ -801,6 +856,7 @@ def underFactorsEquiv : BinaryTree Unit ≃ List (BinaryTree Unit) where
 
 @[simp] theorem underFactorsEquiv_apply (t : BinaryTree Unit) :
     underFactorsEquiv t = underFactors t := rfl
+
 @[simp] theorem underFactorsEquiv_symm_apply (ls : List (BinaryTree Unit)) :
     underFactorsEquiv.symm ls = ofUnderFactors ls := rfl
 
@@ -819,21 +875,29 @@ def ofOverFactors : List (BinaryTree Unit) → BinaryTree Unit
   | r :: rs => (corolla.under r).over (ofOverFactors rs)
 
 @[simp, grind =] theorem overFactors_nil : overFactors .nil = [] := rfl
+
 @[simp, grind =] theorem overFactors_node (l r : BinaryTree Unit) :
     overFactors (l △ r) = overFactors l ++ [r] := rfl
+
 @[simp, grind =] theorem ofOverFactors_nil : ofOverFactors [] = .nil := rfl
+
 @[simp, grind =] theorem ofOverFactors_cons (r : BinaryTree Unit) (rs : List (BinaryTree Unit)) :
     ofOverFactors (r :: rs) = (corolla.under r).over (ofOverFactors rs) := rfl
+
 @[simp, grind =] theorem overFactors_over (u v : BinaryTree Unit) :
     (u.over v).overFactors = u.overFactors ++ v.overFactors := by
   induction v using BinaryTree.unitRecOn <;> simp [*, List.append_assoc]
+
 @[simp, grind =] theorem ofOverFactors_append (ls₁ ls₂ : List (BinaryTree Unit)) :
     ofOverFactors (ls₁ ++ ls₂) = (ofOverFactors ls₁).over (ofOverFactors ls₂) := by
   induction ls₁ <;> simp [*, over_assoc]
+
 @[simp, grind =] theorem ofOverFactors_overFactors (t : BinaryTree Unit) :
     ofOverFactors (overFactors t) = t := by induction t using BinaryTree.unitRecOn <;> simp [*]
+
 @[simp, grind =] theorem overFactors_ofOverFactors (ls : List (BinaryTree Unit)) :
     overFactors (ofOverFactors ls) = ls := by induction ls <;> simp [*]
+
 @[simp] theorem overFactors_eq_nil_iff {t : BinaryTree Unit} : t.overFactors = [] ↔ t = .nil := by
   cases t with | nil => simp | node u _ _ => cases u; simp
 
@@ -847,6 +911,7 @@ def overFactorsEquiv : BinaryTree Unit ≃ List (BinaryTree Unit) where
 
 @[simp] theorem overFactorsEquiv_apply (t : BinaryTree Unit) :
     overFactorsEquiv t = overFactors t := rfl
+
 @[simp] theorem overFactorsEquiv_symm_apply (ls : List (BinaryTree Unit)) :
     overFactorsEquiv.symm ls = ofOverFactors ls := rfl
 
@@ -867,9 +932,13 @@ the central corolla: `vTree p q = (leftComb p).over (corolla.under (rightComb q)
 def vTree (p q : ℕ) : BinaryTree Unit := (leftComb p).over (corolla.under (rightComb q))
 
 theorem vTree_def (p q : ℕ) : vTree p q = (leftComb p).over (corolla.under (rightComb q)) := rfl
+
 @[grind =] theorem vTree_eq_node (p q : ℕ) : vTree p q = leftComb p △ rightComb q := rfl
+
 @[simp, grind =] theorem vTree_zero_zero : vTree 0 0 = corolla := rfl
+
 @[simp] theorem vTree_ne_nil (p q : ℕ) : vTree p q ≠ .nil := by simp [vTree_eq_node]
+
 @[simp, grind =] theorem numNodes_vTree (p q : ℕ) : (vTree p q).numNodes = p + q + 1 := by
   simp [vTree_eq_node]
 
@@ -883,6 +952,7 @@ theorem numRightLeaves_vTree (p q : ℕ) : (vTree p q).numRightLeaves = p + 1 :=
 
 @[simp, grind =] theorem rightLeafExcess_vTree (p q : ℕ) : (vTree p q).rightLeafExcess = p := by
   simp only [rightLeafExcess, numRightLeaves_vTree, Nat.add_sub_cancel]
+
 @[simp, grind =] theorem mirror_vTree (p q : ℕ) : (vTree p q).mirror = vTree q p := by
   simp [vTree_eq_node]
 
@@ -913,7 +983,9 @@ theorem isVTree_iff {t : BinaryTree Unit} :
       cases u; simp only [left, right] at hl hr; exact ⟨p, q, by simp [hl, hr, vTree_eq_node]⟩⟩
 
 theorem isVTree_corolla : IsVTree corolla := ⟨0, 0, rfl⟩
+
 theorem not_isVTree_nil : ¬ IsVTree .nil := by simp
+
 theorem not_isVTree_non_comb : ¬ IsVTree ((.nil △ corolla) △ .nil) := by
   rintro ⟨p, q, h⟩; simp only [vTree_eq_node, BinaryTree.node.injEq, true_and] at h
   cases p with | zero => simp at h | succ _ => simp [corolla] at h

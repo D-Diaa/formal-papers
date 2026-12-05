@@ -140,6 +140,7 @@ private lemma card_one_vadd_quadNonresidues_inter_quadResidues {p : ℕ} [Fact p
   have h := card_one_vadd_quadNonresidues_inter_eq (p := p)
   have hsum := card_one_vadd_quadNonresidues_inter_add hp4
   omega
+
 private lemma card_one_vadd_quadNonresidues_inter_quadNonresidues {p : ℕ} [Fact p.Prime]
     (hp4 : p % 4 = 3) :
     #(((1 : ZMod p) +ᵥ quadNonresidues p) ∩ quadNonresidues p) = (p - 3) / 4 :=
@@ -215,15 +216,18 @@ private lemma card_one_vadd_quadResidues_inter_quadNonresidues {p : ℕ} [Fact p
 private lemma mul_mem_quadResidues_iff_of_isQuadResidue {p : ℕ} {u x : ZMod p} [NeZero p]
     (hu : u.IsQuadResidue) : x ∈ quadResidues p ↔ u * x ∈ quadResidues p := by
   rw [mem_quadResidues, mem_quadResidues, isQuadResidue_mul_iff_right hu]
+
 private lemma mul_mem_quadNonresidues_iff_of_isQuadResidue {p : ℕ} {u x : ZMod p} [NeZero p]
     (hu : u.IsQuadResidue) : x ∈ quadNonresidues p ↔ u * x ∈ quadNonresidues p := by
   rw [mem_quadNonresidues, mem_quadNonresidues, isQuadNonresidue_mul_iff_right hu]
+
 private lemma mul_mem_quadNonresidues_iff_of_isQuadNonresidue {p : ℕ} [Fact p.Prime] {u x : ZMod p}
     (hu : u.IsQuadNonresidue) : x ∈ quadResidues p ↔ u * x ∈ quadNonresidues p := by
   simp only [mem_quadResidues, mem_quadNonresidues]
   refine ⟨hu.mul_isQuadResidue, fun h ↦ ?_⟩
   have h' := hu.inv.mul_isQuadNonresidue h
   rwa [← mul_assoc, inv_mul_cancel₀ hu.isUnit.ne_zero, one_mul] at h'
+
 private lemma mul_mem_quadResidues_iff_of_isQuadNonresidue {p : ℕ} [Fact p.Prime] {u x : ZMod p}
     (hu : u.IsQuadNonresidue) : x ∈ quadNonresidues p ↔ u * x ∈ quadResidues p := by
   simp only [mem_quadResidues, mem_quadNonresidues]
@@ -883,6 +887,7 @@ theorem quadPeriodDiff_sq_eq_neg_prime_and_formulas {p ℓ : ℕ} [Fact p.Prime]
   · rw [hmul2, map_sub, map_neg, map_one, hδ]; linear_combination hsum
 
 private lemma isQuadResidue_two_zmod_seven : (2 : ZMod 7).IsQuadResidue := by decide
+
 private lemma isPrimitiveRoot_two_zmod_seven : IsPrimitiveRoot (2 : ZMod 7) 3 := by
   refine IsPrimitiveRoot.mk_of_lt (2 : ZMod 7) (by decide) (by decide) fun m hm0 hm3 hm ↦ ?_
   interval_cases m <;> revert hm <;> decide

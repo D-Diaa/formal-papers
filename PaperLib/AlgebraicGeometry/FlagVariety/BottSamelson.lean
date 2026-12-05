@@ -60,20 +60,25 @@ variable {G : Type u} [Group G] (T : TitsSystem G)
 
 /-- The **minimal (rank-one) standard parabolic subgroup** $P_s \coloneqq P_{\{s\}} \le G$. -/
 noncomputable def minimalParabolic (s : T.simple) : Subgroup G := T.standardParabolic {s}
+
 /-- Definitional unfolding of `TauCeti.TitsSystem.minimalParabolic`. -/
 theorem minimalParabolic_def (s : T.simple) : T.minimalParabolic s = T.standardParabolic {s} := rfl
+
 /-- The Borel subgroup $B$ is contained in every minimal parabolic subgroup $P_s$. -/
 theorem subgroupB_le_minimalParabolic (s : T.simple) : T.subgroupB ≤ T.minimalParabolic s :=
   T.subgroupB_le_standardParabolic {s}
+
 /-- Set-theoretic Bruhat decomposition $P_s = B \cup B s B$. -/
 theorem coe_minimalParabolic (s : T.simple) :
     (T.minimalParabolic s : Set G) = (T.subgroupB : Set G) ∪ T.bruhatCell (s : T.WeylGroup) :=
   T.coe_standardParabolic_singleton s
+
 /-- Membership criterion for a minimal parabolic subgroup: $g \in P_s$ iff $g \in B$ or
 $g \in B s B$. -/
 @[simp, grind =] theorem mem_minimalParabolic_iff {s : T.simple} {g : G} :
     g ∈ T.minimalParabolic s ↔ g ∈ T.subgroupB ∨ g ∈ T.bruhatCell (s : T.WeylGroup) := by
   simpa [SetLike.mem_coe] using Set.ext_iff.mp (T.coe_minimalParabolic s) g
+
 /-- For every simple reflection $s \in S$, $B$ and $B s B$ are disjoint. -/
 theorem disjoint_subgroupB_bruhatCell_simple (s : T.simple) :
     Disjoint (T.subgroupB : Set G) (T.bruhatCell (s : T.WeylGroup)) :=
@@ -83,10 +88,12 @@ theorem disjoint_subgroupB_bruhatCell_simple (s : T.simple) :
 /-- The product $P_{s_1} \times \cdots \times P_{s_m}$ attached to $Q = (s_1, \dots, s_m)$. -/
 def BottSamelsonTuple (Q : List T.simple) : Type u :=
   ∀ i : Fin Q.length, T.minimalParabolic (Q.get i)
+
 /-- Coercion of `T.BottSamelsonTuple Q` to its dependent coordinate function. -/
 instance instCoeFunBottSamelsonTuple (Q : List T.simple) :
     CoeFun (T.BottSamelsonTuple Q) (fun _ ↦ ∀ i : Fin Q.length, T.minimalParabolic (Q.get i)) where
   coe p := p
+
 /-- Extensionality for `T.BottSamelsonTuple Q`. -/
 @[ext] theorem bottSamelsonTuple_ext {Q : List T.simple} {p q : T.BottSamelsonTuple Q}
     (h : ∀ i : Fin Q.length, (p i : G) = (q i : G)) : p = q := funext fun i ↦ Subtype.ext (h i)
@@ -122,16 +129,20 @@ $\mathrm{BS}(Q) \coloneqq (P_{s_1} \times \cdots \times P_{s_m}) / B^m$ associat
 $Q = (s_1, \dots, s_m)$ of simple reflections in a Tits system. -/
 noncomputable def BottSamelson (Q : List T.simple) : Type u :=
   MulAction.orbitRel.Quotient (Fin Q.length → T.subgroupB) (T.BottSamelsonTuple Q)
+
 /-- Canonical quotient projection $P_{s_1} \times \cdots \times P_{s_m} \to \mathrm{BS}(Q)$. -/
 noncomputable def bottSamelsonMk (Q : List T.simple) (p : T.BottSamelsonTuple Q) :
     T.BottSamelson Q := Quotient.mk'' p
+
 /-- Definitional unfolding of `TauCeti.TitsSystem.bottSamelsonMk`. -/
 theorem bottSamelsonMk_def (Q : List T.simple) (p : T.BottSamelsonTuple Q) :
     T.bottSamelsonMk Q p = Quotient.mk'' p := rfl
+
 /-- Equality of Bott--Samelson classes is equivalence under the middle $B^m$-action. -/
 @[simp, grind =] theorem bottSamelsonMk_eq_iff {Q : List T.simple} {p q : T.BottSamelsonTuple Q} :
     T.bottSamelsonMk Q p = T.bottSamelsonMk Q q ↔ ∃ b : Fin Q.length → T.subgroupB, b • q = p := by
   change Quotient.mk'' p = Quotient.mk'' q ↔ _; rw [Quotient.eq'']; exact Iff.rfl
+
 /-- Surjectivity of the quotient projection `bottSamelsonMk Q`. -/
 theorem bottSamelsonMk_surjective (Q : List T.simple) : Function.Surjective (T.bottSamelsonMk Q) :=
   Quotient.mk''_surjective
@@ -139,11 +150,13 @@ theorem bottSamelsonMk_surjective (Q : List T.simple) : Function.Surjective (T.b
 /-- The ordered product $p_1 \cdots p_m \in G$ of a Bott--Samelson tuple. -/
 def bottSamelsonTupleProd {Q : List T.simple} (p : T.BottSamelsonTuple Q) : G :=
   (List.ofFn fun i : Fin Q.length ↦ (p i : G)).prod
+
 /-- Definitional unfolding of `TauCeti.TitsSystem.bottSamelsonTupleProd`. -/
 theorem bottSamelsonTupleProd_def {Q : List T.simple} (p : T.BottSamelsonTuple Q) :
     T.bottSamelsonTupleProd p = (List.ofFn fun i : Fin Q.length ↦ (p i : G)).prod := rfl
 
 private theorem tupleProd_nil (p : T.BottSamelsonTuple []) : T.bottSamelsonTupleProd p = 1 := rfl
+
 private theorem tupleProd_cons {s : T.simple} {Q : List T.simple}
     (p : T.BottSamelsonTuple (s :: Q)) : T.bottSamelsonTupleProd p =
       (p 0 : G) * T.bottSamelsonTupleProd (show T.BottSamelsonTuple Q from fun i ↦ p i.succ) := by
@@ -208,6 +221,7 @@ noncomputable def bottSamelsonLeftBAct {Q : List T.simple} (b₀ : T.subgroupB)
   fun k ↦ if k.1 = 0 then
     ⟨(b₀ : G) * (p k : G),
       (T.minimalParabolic _).mul_mem (T.subgroupB_le_minimalParabolic _ b₀.2) (p k).2⟩ else p k
+
 /-- Coordinatewise formula for `bottSamelsonLeftBAct`. -/
 @[simp, grind =] theorem bottSamelsonLeftBAct_apply {Q : List T.simple} (b₀ : T.subgroupB)
     (p : T.BottSamelsonTuple Q) (k : Fin Q.length) :
@@ -314,6 +328,7 @@ noncomputable def bottSamelsonSubwordTuple (rep : T.simple → T.subgroupN)
     (hrep : ∀ s, (QuotientGroup.mk (rep s) : T.WeylGroup) = s)
     (Q : List T.simple) (σ : Fin Q.length → Bool) : T.BottSamelsonTuple Q :=
   fun k ↦ if σ k then ⟨(rep (Q.get k) : G), T.rep_mem_minimalParabolic (hrep (Q.get k))⟩ else 1
+
 /-- Coordinatewise formula for `bottSamelsonSubwordTuple`. -/
 @[simp, grind =] theorem bottSamelsonSubwordTuple_apply (rep : T.simple → T.subgroupN)
     (hrep : ∀ s, (QuotientGroup.mk (rep s) : T.WeylGroup) = s)
@@ -328,6 +343,7 @@ noncomputable def bottSamelsonSubwordPt (rep : T.simple → T.subgroupN)
     (hrep : ∀ s, (QuotientGroup.mk (rep s) : T.WeylGroup) = s)
     (Q : List T.simple) (σ : Fin Q.length → Bool) : T.BottSamelson Q :=
   T.bottSamelsonMk Q (T.bottSamelsonSubwordTuple rep hrep Q σ)
+
 /-- Definitional unfolding of `TauCeti.TitsSystem.bottSamelsonSubwordPt`. -/
 theorem bottSamelsonSubwordPt_def (rep : T.simple → T.subgroupN)
     (hrep : ∀ s, (QuotientGroup.mk (rep s) : T.WeylGroup) = s)
@@ -557,10 +573,12 @@ theorem bijOn_bottSamelsonMap_parabolicSchubertCell {Q : List T.simple}
 points $x \in \mathrm{BS}(Q)$ sharing their image with some $x' \neq x$. -/
 def bottSamelsonManyToOneLocus (Q : List T.simple) : Set (T.BottSamelson Q) :=
   {x | ∃ x' ≠ x, T.bottSamelsonMap Q x' = T.bottSamelsonMap Q x}
+
 /-- Definitional unfolding of `TauCeti.TitsSystem.bottSamelsonManyToOneLocus`. -/
 theorem bottSamelsonManyToOneLocus_def (Q : List T.simple) :
     T.bottSamelsonManyToOneLocus Q =
       {x | ∃ x' ≠ x, T.bottSamelsonMap Q x' = T.bottSamelsonMap Q x} := rfl
+
 /-- Membership characterization for `TauCeti.TitsSystem.bottSamelsonManyToOneLocus`. -/
 @[simp, grind =] theorem mem_bottSamelsonManyToOneLocus_iff {Q : List T.simple}
     {x : T.BottSamelson Q} : x ∈ T.bottSamelsonManyToOneLocus Q ↔
@@ -570,10 +588,12 @@ theorem bottSamelsonManyToOneLocus_def (Q : List T.simple) :
 points $x \in \mathrm{BS}(Q)$ uniquely determined by $\mu_Q(x)$. -/
 def bottSamelsonOneToOneLocus (Q : List T.simple) : Set (T.BottSamelson Q) :=
   {x | ∀ x', T.bottSamelsonMap Q x' = T.bottSamelsonMap Q x → x' = x}
+
 /-- Definitional unfolding of `TauCeti.TitsSystem.bottSamelsonOneToOneLocus`. -/
 theorem bottSamelsonOneToOneLocus_def (Q : List T.simple) :
     T.bottSamelsonOneToOneLocus Q =
       {x | ∀ x', T.bottSamelsonMap Q x' = T.bottSamelsonMap Q x → x' = x} := rfl
+
 /-- Membership characterization for `TauCeti.TitsSystem.bottSamelsonOneToOneLocus`. -/
 @[simp, grind =] theorem mem_bottSamelsonOneToOneLocus_iff {Q : List T.simple}
     {x : T.BottSamelson Q} : x ∈ T.bottSamelsonOneToOneLocus Q ↔
@@ -603,6 +623,7 @@ theorem smul_mem_bottSamelsonOneToOneLocus_iff (Q : List T.simple) (b : T.subgro
     inv_smul_eq_iff.mp (hy _ (by rw [T.bottSamelsonMap_smul, h, T.bottSamelsonMap_smul,
       inv_smul_smul]))
   exact ⟨fun h ↦ by simpa [inv_smul_smul] using hfwd b⁻¹ h, hfwd b⟩
+
 /-- Left $B$-invariance of `bottSamelsonOneToOneLocus Q` as a set. -/
 theorem smul_bottSamelsonOneToOneLocus (Q : List T.simple) (b : T.subgroupB) :
     b • T.bottSamelsonOneToOneLocus Q = T.bottSamelsonOneToOneLocus Q := by
@@ -614,6 +635,7 @@ theorem smul_mem_bottSamelsonManyToOneLocus_iff (Q : List T.simple) (b : T.subgr
     b • x ∈ T.bottSamelsonManyToOneLocus Q ↔ x ∈ T.bottSamelsonManyToOneLocus Q := by
   rw [← T.compl_bottSamelsonOneToOneLocus_eq, Set.mem_compl_iff, Set.mem_compl_iff,
     T.smul_mem_bottSamelsonOneToOneLocus_iff]
+
 /-- Left $B$-invariance of `bottSamelsonManyToOneLocus Q` as a set. -/
 theorem smul_bottSamelsonManyToOneLocus (Q : List T.simple) (b : T.subgroupB) :
     b • T.bottSamelsonManyToOneLocus Q = T.bottSamelsonManyToOneLocus Q := by
@@ -628,6 +650,7 @@ theorem smul_mem_image_bottSamelsonManyToOneLocus_iff (Q : List T.simple) (b : T
       by rw [T.bottSamelsonMap_smul, hxy, inv_smul_smul]⟩,
     fun ⟨x, hx, hxy⟩ ↦ ⟨b • x, (T.smul_mem_bottSamelsonManyToOneLocus_iff Q b).mpr hx,
       by rw [T.bottSamelsonMap_smul, hxy]⟩⟩
+
 /-- Left $B$-invariance of `T.bottSamelsonMap Q '' T.bottSamelsonManyToOneLocus Q` as a set. -/
 theorem smul_image_bottSamelsonManyToOneLocus (Q : List T.simple) (b : T.subgroupB) :
     b • (T.bottSamelsonMap Q '' T.bottSamelsonManyToOneLocus Q) =
@@ -813,22 +836,28 @@ variable {X Y Z : Scheme.{u}}
 
 /-- The **one-to-one locus** `f.oneToOneLocus := f ⁻¹ᵁ f.maxIsoOpen` of `f : X ⟶ Y`. -/
 def oneToOneLocus (f : X ⟶ Y) : X.Opens := f ⁻¹ᵁ f.maxIsoOpen
+
 /-- Definitional unfolding of `Scheme.Hom.oneToOneLocus`. -/
 theorem oneToOneLocus_def (f : X ⟶ Y) : f.oneToOneLocus = f ⁻¹ᵁ f.maxIsoOpen := rfl
+
 /-- A point `x : X` lies in `f.oneToOneLocus` if and only if `f x ∈ f.maxIsoOpen`. -/
 @[simp, grind =] theorem mem_oneToOneLocus_iff (f : X ⟶ Y) {x : X} :
     x ∈ f.oneToOneLocus ↔ f x ∈ f.maxIsoOpen := Iff.rfl
+
 /-- The restriction `f ∣_ f.maxIsoOpen : f.oneToOneLocus ⟶ f.maxIsoOpen` is an isomorphism. -/
 theorem isIso_morphismRestrict_oneToOneLocus (f : X ⟶ Y) :
     IsIso (show f.oneToOneLocus.toScheme ⟶ f.maxIsoOpen.toScheme from f ∣_ f.maxIsoOpen) :=
   f.isIso_morphismRestrict_maxIsoOpen
+
 /-- The complement of `f.oneToOneLocus` in `X` is `f.exceptionalLocus`. -/
 @[simp, grind =] theorem compl_oneToOneLocus_eq_exceptionalLocus (f : X ⟶ Y) :
     (f.oneToOneLocus : Set X)ᶜ = f.exceptionalLocus := rfl
+
 /-- For an isomorphism of schemes, the one-to-one locus is the whole source `⊤`. -/
 @[simp, grind =] theorem oneToOneLocus_eq_top_of_isIso (f : X ⟶ Y) [IsIso f] :
     f.oneToOneLocus = ⊤ := by
   rw [oneToOneLocus_def, f.maxIsoOpen_eq_top_iff.mpr ‹_›, f.preimage_top]
+
 /-- The open immersion `f.oneToOneLocus.ι ≫ f : f.oneToOneLocus ⟶ Y`. -/
 instance isOpenImmersion_oneToOneLocus_ι_comp (f : X ⟶ Y) :
     IsOpenImmersion (f.oneToOneLocus.ι ≫ f) := by
@@ -865,11 +894,13 @@ theorem maxIsoOpen_of_iso {X' Y' : Scheme.{u}} {f : X ⟶ Y} {f' : X' ⟶ Y'}
 theorem maxIsoOpen_equivariant (f : X ⟶ Y) (gX : X ≅ X) (gY : Y ≅ Y)
     (hcomm : gX.hom ≫ f = f ≫ gY.hom) : gY.hom ⁻¹ᵁ f.maxIsoOpen = f.maxIsoOpen :=
   maxIsoOpen_of_iso gX gY hcomm.symm
+
 /-- **Equivariant invariance of `oneToOneLocus`** under intertwining scheme automorphisms. -/
 theorem oneToOneLocus_equivariant (f : X ⟶ Y) (gX : X ≅ X) (gY : Y ≅ Y)
     (hcomm : gX.hom ≫ f = f ≫ gY.hom) : gX.hom ⁻¹ᵁ f.oneToOneLocus = f.oneToOneLocus := by
   rw [oneToOneLocus_def, ← Scheme.Hom.comp_preimage, hcomm, Scheme.Hom.comp_preimage,
     f.maxIsoOpen_equivariant gX gY hcomm]
+
 /-- **Equivariant invariance of `exceptionalLocus`** under intertwining scheme automorphisms. -/
 theorem exceptionalLocus_equivariant (f : X ⟶ Y) (gX : X ≅ X) (gY : Y ≅ Y)
     (hcomm : gX.hom ≫ f = f ≫ gY.hom) : gX.hom ⁻¹' f.exceptionalLocus = f.exceptionalLocus := by
@@ -923,12 +954,14 @@ theorem isIso_pullback_snd_of_disjoint_image_exceptionalLocus (f : X ⟶ Y) [Sur
     IsIso (pullback.snd f ι) :=
   f.isIso_pullback_snd_of_range_subset_maxIsoOpen ι fun y hy ↦ by_contra fun hnot ↦ by
     obtain ⟨x, rfl⟩ := f.surjective y; exact Set.disjoint_left.mp hdisj hy ⟨x, hnot, rfl⟩
+
 /-- The canonical isomorphism `pullback f ι ≅ Z` when `f` is surjective and `Set.range ι` is
 disjoint from `f '' f.exceptionalLocus`. -/
 noncomputable def pullbackIsoOfDisjointImageExceptionalLocus (f : X ⟶ Y) [Surjective f]
     (ι : Z ⟶ Y) (hdisj : Disjoint (Set.range ι) (f '' f.exceptionalLocus)) : pullback f ι ≅ Z :=
   have := f.isIso_pullback_snd_of_disjoint_image_exceptionalLocus ι hdisj
   asIso (pullback.snd f ι)
+
 /-- The forward morphism of `pullbackIsoOfDisjointImageExceptionalLocus` is `pullback.snd f ι`. -/
 @[simp, grind =] theorem pullbackIsoOfDisjointImageExceptionalLocus_hom (f : X ⟶ Y) [Surjective f]
     (ι : Z ⟶ Y) (hdisj : Disjoint (Set.range ι) (f '' f.exceptionalLocus)) :

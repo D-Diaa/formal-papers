@@ -187,20 +187,25 @@ variable {μ : Measure X} {g : ℝ → ℝ} {c₁ c₂ r₀ : ℝ} {K : Set X}
 /-- Strict positivity $c_1 > 0$ of the lower gauge-Ahlfors constant. -/
 theorem IsGaugeAhlforsRegularUpTo.c₁_pos (h : IsGaugeAhlforsRegularUpTo μ g c₁ c₂ r₀ K) :
     0 < c₁ := h.1
+
 /-- Strict positivity $c_2 > 0$ of the upper gauge-Ahlfors constant. -/
 theorem IsGaugeAhlforsRegularUpTo.c₂_pos (h : IsGaugeAhlforsRegularUpTo μ g c₁ c₂ r₀ K) :
     0 < c₂ := h.2.1
+
 /-- Strict positivity $r_0 > 0$ of the gauge-Ahlfors scale horizon. -/
 theorem IsGaugeAhlforsRegularUpTo.r₀_pos (h : IsGaugeAhlforsRegularUpTo μ g c₁ c₂ r₀ K) :
     0 < r₀ := h.2.2.1
+
 /-- Support nullity $\mu(K^c) = 0$. -/
 theorem IsGaugeAhlforsRegularUpTo.measure_compl (h : IsGaugeAhlforsRegularUpTo μ g c₁ c₂ r₀ K) :
     μ Kᶜ = 0 := h.2.2.2.1
+
 /-- Lower closed-ball bound $c_1 g(r) \le \mu(\overline{B}(x, r))$. -/
 theorem IsGaugeAhlforsRegularUpTo.le_measure_closedBall
     (h : IsGaugeAhlforsRegularUpTo μ g c₁ c₂ r₀ K) {x : X} (hx : x ∈ K) {r : ℝ} (hr : 0 < r)
     (hr0 : r ≤ r₀) : ENNReal.ofReal (c₁ * g r) ≤ μ (Metric.closedBall x r) :=
   (h.2.2.2.2 x hx r hr hr0).1
+
 /-- Upper closed-ball bound $\mu(\overline{B}(x, r)) \le c_2 g(r)$. -/
 theorem IsGaugeAhlforsRegularUpTo.measure_closedBall_le
     (h : IsGaugeAhlforsRegularUpTo μ g c₁ c₂ r₀ K) {x : X} (hx : x ∈ K) {r : ℝ} (hr : 0 < r)

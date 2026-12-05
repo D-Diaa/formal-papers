@@ -188,10 +188,12 @@ theorem gcdPrimesCongrOne_def (m n : ℕ) :
 @[simp, grind =]
 theorem gcdPrimesCongrOne_zero_left (n : ℕ) : gcdPrimesCongrOne 0 n = 1 := by
   simp [gcdPrimesCongrOne_def]
+
 /-- At $m = 1$, the restricted radical $(1, \mathcal{P}_n)$ equals $1$. -/
 @[simp, grind =]
 theorem gcdPrimesCongrOne_one_left (n : ℕ) : gcdPrimesCongrOne 1 n = 1 := by
   simp [gcdPrimesCongrOne_def]
+
 /-- At modulus $n = 1$, $(m, \mathcal{P}_1)$ equals the full radical $\prod_{p \mid m} p$. -/
 theorem gcdPrimesCongrOne_one_right (m : ℕ) : gcdPrimesCongrOne m 1 = m.primeFactors.prod id := by
   simp [gcdPrimesCongrOne_def, Nat.modEq_one]

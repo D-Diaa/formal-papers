@@ -50,6 +50,7 @@ private lemma isCompl_dualAnnihilator_of_bijective_compl₁₂ (q : M →ₗ[R] 
     have huv := DFunLike.congr_fun hu ⟨v, hv⟩
     simp only [LinearMap.compl₁₂_apply, Submodule.subtype_apply, LinearMap.comp_apply] at huv
     simp [map_sub, huv]
+
 /-- Submodules `U ⊆ M` and `V ⊆ N` are perfectly complementary with respect to `p` iff the
 restricted bilinear pairing `p.compl₁₂ U.subtype V.subtype` is perfect. -/
 theorem isPerfectCompl_iff_isPerfPair_compl₁₂
@@ -70,56 +71,73 @@ variable {ι R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommG
 /-- A subset `Ψ ⊆ ι` of root indices is symmetric if `P.reflectionPerm i i ∈ Ψ` for all `i ∈ Ψ`. -/
 def IsSymmetricSet (P : RootPairing ι R M N) (Ψ : Set ι) : Prop :=
   ∀ ⦃i⦄, i ∈ Ψ → P.reflectionPerm i i ∈ Ψ
+
 /-- A subset `Ψ ⊆ ι` is symmetric iff `P.reflectionPerm i i ∈ Ψ` for every `i ∈ Ψ`. -/
 @[simp, grind =] theorem isSymmetricSet_iff {P : RootPairing ι R M N} {Ψ : Set ι} :
     P.IsSymmetricSet Ψ ↔ ∀ ⦃i⦄, i ∈ Ψ → P.reflectionPerm i i ∈ Ψ := (Iff.rfl)
+
 /-- The empty subset of root indices is symmetric. -/
 theorem isSymmetricSet_empty (P : RootPairing ι R M N) : P.IsSymmetricSet ∅ := by simp
+
 /-- The full set of root indices is symmetric. -/
 theorem isSymmetricSet_univ (P : RootPairing ι R M N) : P.IsSymmetricSet univ := by simp
+
 /-- Symmetry of a root subset is invariant under exchanging roots and coroots. -/
 theorem isSymmetricSet_flip_iff {P : RootPairing ι R M N} {Ψ : Set ι} :
     P.flip.IsSymmetricSet Ψ ↔ P.IsSymmetricSet Ψ := (Iff.rfl)
+
 /-- Binary intersection preserves `RootPairing.IsSymmetricSet`. -/
 theorem IsSymmetricSet.inter {P : RootPairing ι R M N} {Ψ₁ Ψ₂ : Set ι}
     (h₁ : P.IsSymmetricSet Ψ₁) (h₂ : P.IsSymmetricSet Ψ₂) : P.IsSymmetricSet (Ψ₁ ∩ Ψ₂) :=
   fun _ ⟨hi₁, hi₂⟩ ↦ ⟨h₁ hi₁, h₂ hi₂⟩
+
 /-- Arbitrary set intersection preserves `RootPairing.IsSymmetricSet`. -/
 theorem isSymmetricSet_sInter {P : RootPairing ι R M N} {S : Set (Set ι)}
     (hS : ∀ Ψ ∈ S, P.IsSymmetricSet Ψ) : P.IsSymmetricSet (⋂₀ S) :=
   fun _ hi Ψ hΨ ↦ hS Ψ hΨ (hi Ψ hΨ)
+
 /-- Arbitrary indexed intersection preserves `RootPairing.IsSymmetricSet`. -/
 theorem isSymmetricSet_iInter {κ : Sort*} {P : RootPairing ι R M N} {f : κ → Set ι}
     (hf : ∀ a, P.IsSymmetricSet (f a)) : P.IsSymmetricSet (⋂ a, f a) :=
   fun _ hi ↦ mem_iInter.mpr fun a ↦ hf a (mem_iInter.mp hi a)
+
 /-- A subset `Ψ ⊆ ι` is reflection-closed if `P.reflectionPerm i j ∈ Ψ` for all `i, j ∈ Ψ`. -/
 def IsReflectionClosed (P : RootPairing ι R M N) (Ψ : Set ι) : Prop :=
   ∀ ⦃i⦄, i ∈ Ψ → ∀ ⦃j⦄, j ∈ Ψ → P.reflectionPerm i j ∈ Ψ
+
 /-- A subset `Ψ ⊆ ι` is reflection-closed iff `P.reflectionPerm i j ∈ Ψ` for all `i, j ∈ Ψ`. -/
 @[simp, grind =] theorem isReflectionClosed_iff {P : RootPairing ι R M N} {Ψ : Set ι} :
     P.IsReflectionClosed Ψ ↔ ∀ ⦃i⦄, i ∈ Ψ → ∀ ⦃j⦄, j ∈ Ψ → P.reflectionPerm i j ∈ Ψ := (Iff.rfl)
+
 /-- The empty subset of root indices is reflection-closed. -/
 theorem isReflectionClosed_empty (P : RootPairing ι R M N) : P.IsReflectionClosed ∅ := by simp
+
 /-- The full set of root indices is reflection-closed. -/
 theorem isReflectionClosed_univ (P : RootPairing ι R M N) : P.IsReflectionClosed univ := by simp
+
 /-- Reflection-closure of a root subset is invariant under exchanging roots and coroots. -/
 theorem isReflectionClosed_flip_iff {P : RootPairing ι R M N} {Ψ : Set ι} :
     P.flip.IsReflectionClosed Ψ ↔ P.IsReflectionClosed Ψ := (Iff.rfl)
+
 /-- Every reflection-closed subset of root indices is symmetric. -/
 theorem IsReflectionClosed.isSymmetricSet {P : RootPairing ι R M N} {Ψ : Set ι}
     (hΨ : P.IsReflectionClosed Ψ) : P.IsSymmetricSet Ψ := fun _ hi ↦ hΨ hi hi
+
 /-- Binary intersection preserves `RootPairing.IsReflectionClosed`. -/
 theorem IsReflectionClosed.inter {P : RootPairing ι R M N} {Ψ₁ Ψ₂ : Set ι}
     (h₁ : P.IsReflectionClosed Ψ₁) (h₂ : P.IsReflectionClosed Ψ₂) :
     P.IsReflectionClosed (Ψ₁ ∩ Ψ₂) := fun _ ⟨hi₁, hi₂⟩ _ ⟨hj₁, hj₂⟩ ↦ ⟨h₁ hi₁ hj₁, h₂ hi₂ hj₂⟩
+
 /-- Arbitrary set intersection preserves `RootPairing.IsReflectionClosed`. -/
 theorem isReflectionClosed_sInter {P : RootPairing ι R M N} {S : Set (Set ι)}
     (hS : ∀ Ψ ∈ S, P.IsReflectionClosed Ψ) : P.IsReflectionClosed (⋂₀ S) :=
   fun _ hi _ hj Ψ hΨ ↦ hS Ψ hΨ (hi Ψ hΨ) (hj Ψ hΨ)
+
 /-- Arbitrary indexed intersection preserves `RootPairing.IsReflectionClosed`. -/
 theorem isReflectionClosed_iInter {κ : Sort*} {P : RootPairing ι R M N} {f : κ → Set ι}
     (hf : ∀ a, P.IsReflectionClosed (f a)) : P.IsReflectionClosed (⋂ a, f a) :=
   fun _ hi _ hj ↦ mem_iInter.mpr fun a ↦ hf a (mem_iInter.mp hi a) (mem_iInter.mp hj a)
+
 /-- Restricted involutive reflection permutation on a reflection-closed root subset `Ψ`. -/
 def IsReflectionClosed.reflectionPermEquiv {P : RootPairing ι R M N} {Ψ : Set ι}
     (hΨ : P.IsReflectionClosed Ψ) (i : Ψ) : Ψ ≃ Ψ :=
@@ -127,36 +145,46 @@ def IsReflectionClosed.reflectionPermEquiv {P : RootPairing ι R M N} {Ψ : Set 
     invFun := fun j ↦ ⟨P.reflectionPerm i.1 j.1, hΨ i.2 j.2⟩
     left_inv := fun j ↦ Subtype.ext (P.reflectionPerm_self i.1 j.1)
     right_inv := fun j ↦ Subtype.ext (P.reflectionPerm_self i.1 j.1) }
+
 /-- Coercing `hΨ.reflectionPermEquiv i j` to `ι` yields `P.reflectionPerm i.1 j.1`. -/
 @[simp, grind =] theorem IsReflectionClosed.coe_reflectionPermEquiv_apply
     {P : RootPairing ι R M N} {Ψ : Set ι} (hΨ : P.IsReflectionClosed Ψ) (i j : Ψ) :
     (hΨ.reflectionPermEquiv i j : ι) = P.reflectionPerm i.1 j.1 := (rfl)
+
 /-- The restricted reflection permutation `hΨ.reflectionPermEquiv i` is its own inverse. -/
 @[simp] theorem IsReflectionClosed.reflectionPermEquiv_symm
     {P : RootPairing ι R M N} {Ψ : Set ι} (hΨ : P.IsReflectionClosed Ψ) (i : Ψ) :
     (hΨ.reflectionPermEquiv i).symm = hΨ.reflectionPermEquiv i := (rfl)
+
 /-- `Ψ ⊆ ι` is additively closed if `P.root k = P.root i + P.root j` (`i, j ∈ Ψ`) gives `k ∈ Ψ`. -/
 def IsAddClosed (P : RootPairing ι R M N) (Ψ : Set ι) : Prop :=
   ∀ ⦃i⦄, i ∈ Ψ → ∀ ⦃j⦄, j ∈ Ψ → ∀ ⦃k⦄, P.root k = P.root i + P.root j → k ∈ Ψ
+
 /-- `Ψ ⊆ ι` is additively closed iff `P.root k = P.root i + P.root j` (`i, j ∈ Ψ`) gives `k ∈ Ψ`. -/
 @[simp, grind =] theorem isAddClosed_iff {P : RootPairing ι R M N} {Ψ : Set ι} : P.IsAddClosed Ψ ↔
     ∀ ⦃i⦄, i ∈ Ψ → ∀ ⦃j⦄, j ∈ Ψ → ∀ ⦃k⦄, P.root k = P.root i + P.root j → k ∈ Ψ := (Iff.rfl)
+
 /-- The empty subset of root indices is additively closed. -/
 theorem isAddClosed_empty (P : RootPairing ι R M N) : P.IsAddClosed ∅ := by simp
+
 /-- The full set of root indices is additively closed. -/
 theorem isAddClosed_univ (P : RootPairing ι R M N) : P.IsAddClosed univ := by simp
+
 /-- Binary intersection preserves `RootPairing.IsAddClosed`. -/
 theorem IsAddClosed.inter {P : RootPairing ι R M N} {Ψ₁ Ψ₂ : Set ι}
     (h₁ : P.IsAddClosed Ψ₁) (h₂ : P.IsAddClosed Ψ₂) : P.IsAddClosed (Ψ₁ ∩ Ψ₂) :=
   fun _ ⟨hi₁, hi₂⟩ _ ⟨hj₁, hj₂⟩ _ hk ↦ ⟨h₁ hi₁ hj₁ hk, h₂ hi₂ hj₂ hk⟩
+
 /-- Arbitrary set intersection preserves `RootPairing.IsAddClosed`. -/
 theorem isAddClosed_sInter {P : RootPairing ι R M N} {S : Set (Set ι)}
     (hS : ∀ Ψ ∈ S, P.IsAddClosed Ψ) : P.IsAddClosed (⋂₀ S) :=
   fun _ hi _ hj _ hk Ψ hΨ ↦ hS Ψ hΨ (hi Ψ hΨ) (hj Ψ hΨ) hk
+
 /-- Arbitrary indexed intersection preserves `RootPairing.IsAddClosed`. -/
 theorem isAddClosed_iInter {κ : Sort*} {P : RootPairing ι R M N} {f : κ → Set ι}
     (hf : ∀ a, P.IsAddClosed (f a)) : P.IsAddClosed (⋂ a, f a) :=
   fun _ hi _ hj _ hk ↦ mem_iInter.mpr fun a ↦ hf a (mem_iInter.mp hi a) (mem_iInter.mp hj a) hk
+
 private lemma mem_of_nsmul_add_mem_aux {P : RootPairing ι R M N} {Ψ : Set ι}
     (hAdd : P.IsAddClosed Ψ) {i j : ι} (hi : i ∈ Ψ) (hj : j ∈ Ψ) :
     ∀ n : ℕ, (∀ m ≤ n, P.root j + m • P.root i ∈ range P.root) →
@@ -167,6 +195,7 @@ private lemma mem_of_nsmul_add_mem_aux {P : RootPairing ι R M N} {Ψ : Set ι}
     exact hAdd (mem_of_nsmul_add_mem_aux hAdd hi hj n
       (fun m hm ↦ hchain m (hm.trans (Nat.le_succ n))) hl) hi
       (by rw [hk, hl, add_nsmul, one_nsmul, add_assoc])
+
 /-- **Bourbaki's closure theorem**: in a finite crystallographic reduced root pairing over an
 integral domain of characteristic zero, every symmetric additively closed subset is closed. -/
 theorem IsAddClosed.isReflectionClosed {P : RootPairing ι R M N}
@@ -203,30 +232,39 @@ variable {ι R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 /-- The `S`-submodule of `M` spanned by the roots indexed by `Ψ ⊆ ι`. -/
 def subrootSpan (S : Type*) [Semiring S] [Module S M] (Ψ : Set ι) : Submodule S M :=
   span S (P.root '' Ψ)
+
 /-- Definitional characterization of `RootPairing.subrootSpan`. -/
 theorem subrootSpan_def (S : Type*) [Semiring S] [Module S M] (Ψ : Set ι) :
     P.subrootSpan S Ψ = span S (P.root '' Ψ) := (rfl)
+
 /-- The `S`-submodule of `N` spanned by the coroots indexed by `Ψ ⊆ ι`. -/
 def subcorootSpan (S : Type*) [Semiring S] [Module S N] (Ψ : Set ι) : Submodule S N :=
   span S (P.coroot '' Ψ)
+
 /-- Definitional characterization of `RootPairing.subcorootSpan`. -/
 theorem subcorootSpan_def (S : Type*) [Semiring S] [Module S N] (Ψ : Set ι) :
     P.subcorootSpan S Ψ = span S (P.coroot '' Ψ) := (rfl)
+
 /-- Every root indexed by `i ∈ Ψ` belongs to `P.subrootSpan S Ψ`. -/
 @[simp] theorem root_mem_subrootSpan (S : Type*) [Semiring S] [Module S M] {Ψ : Set ι} {i : ι}
     (hi : i ∈ Ψ) : P.root i ∈ P.subrootSpan S Ψ := subset_span ⟨i, hi, rfl⟩
+
 /-- Every coroot indexed by `i ∈ Ψ` belongs to `P.subcorootSpan S Ψ`. -/
 @[simp] theorem coroot_mem_subcorootSpan (S : Type*) [Semiring S] [Module S N] {Ψ : Set ι} {i : ι}
     (hi : i ∈ Ψ) : P.coroot i ∈ P.subcorootSpan S Ψ := subset_span ⟨i, hi, rfl⟩
+
 /-- The `S`-span of roots indexed by the empty set is `⊥`. -/
 @[simp] theorem subrootSpan_empty (S : Type*) [Semiring S] [Module S M] :
     P.subrootSpan S ∅ = ⊥ := by simp [subrootSpan]
+
 /-- The `S`-span of coroots indexed by the empty set is `⊥`. -/
 @[simp] theorem subcorootSpan_empty (S : Type*) [Semiring S] [Module S N] :
     P.subcorootSpan S ∅ = ⊥ := by simp [subcorootSpan]
+
 /-- The `S`-span of roots indexed by `Set.univ` equals `P.rootSpan S`. -/
 @[simp] theorem subrootSpan_univ (S : Type*) [CommRing S] [Module S M] :
     P.subrootSpan S univ = P.rootSpan S := by simp [subrootSpan]
+
 /-- The `S`-span of coroots indexed by `Set.univ` equals `P.corootSpan S`. -/
 @[simp] theorem subcorootSpan_univ (S : Type*) [CommRing S] [Module S N] :
     P.subcorootSpan S univ = P.corootSpan S := by simp [subcorootSpan]
@@ -241,6 +279,7 @@ private lemma rootForm_self_eq_zero_of_coroot'_eq_zero {ι K M N : Type*} [Field
     (by rintro _ ⟨i, hi, rfl⟩
         simpa [toInvariantForm_form, hcor i hi] using P.toInvariantForm.two_mul_apply_root x i)
     (by simp) (fun _ _ _ _ hy hz ↦ by simp [hy, hz]) (fun _ _ _ hy ↦ by simp [hy]) hx
+
 private def subspanBasis {ι K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {U : Submodule K V} {I₀ : Set ι} [Fintype I₀] {f : ι → V} (hfU : ∀ i : I₀, f i.1 ∈ U)
     (hlin : LinearIndepOn K f I₀) (hspan : span K (f '' I₀) = U) : Basis I₀ K U :=
@@ -249,6 +288,7 @@ private def subspanBasis {ι K V : Type*} [Field K] [AddCommGroup V] [Module K V
   Basis.mk hv fun ⟨x, hx⟩ _ ↦ by
     rw [← hspan, image_eq_range] at hx; obtain ⟨c, rfl⟩ := (mem_span_range_iff_exists_fun K).mp hx
     exact (mem_span_range_iff_exists_fun K).mpr ⟨c, Subtype.ext (by simp [v])⟩
+
 private lemma isPerfectCompl_subrootSpan_of_anisotropic
     {ι K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
     (P : RootPairing ι K M N) [Fintype ι] [P.IsAnisotropic]
@@ -301,6 +341,7 @@ private lemma isPerfectCompl_subrootSpan_of_anisotropic
     rw [Module.finrank_eq_card_basis bM, Subspace.dual_finrank_eq, Module.finrank_eq_card_basis bN]
   exact .of_bijective _
     ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hfin).mp hinj⟩
+
 /-- Over a field `K` of characteristic zero, the `K`-spans of the roots and coroots of any subset
 `Ψ ⊆ ι` of a finite crystallographic root pairing are automatically perfectly complementary. -/
 theorem isPerfectCompl_subrootSpan_subcorootSpan {ι K M N : Type*} [Field K] [CharZero K]
@@ -348,6 +389,7 @@ theorem isPerfectCompl_subrootSpan_subcorootSpan {ι K M N : Type*} [Field K] [C
   have hc0 : c = 0 := by
     by_contra hc_ne; exact hGK_det (Matrix.exists_vecMul_eq_zero_iff.mp ⟨c, hc_ne, hcG⟩)
   simp [hc0]
+
 /-- Over any linearly ordered field `K`, the `K`-spans of the roots and coroots of any subset
 `Ψ ⊆ ι` of a finite root pairing are automatically perfectly complementary. -/
 theorem isPerfectCompl_subrootSpan_subcorootSpan_of_linearOrder
@@ -365,6 +407,7 @@ variable {ι R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   [AddCommGroup N] [Module R N] (P : RootPairing ι R M N) {Ψ : Set ι}
 private def subsystemWeylSubgroup (Ψ : Set ι) : Subgroup (Aut P) :=
   Subgroup.closure (range fun i : Ψ ↦ Equiv.reflection P i.1)
+
 open scoped Pointwise in
 private lemma subsystemWeylSubgroup_toSubmonoid (Ψ : Set ι) :
     (subsystemWeylSubgroup P Ψ).toSubmonoid =
@@ -372,12 +415,14 @@ private lemma subsystemWeylSubgroup_toSubmonoid (Ψ : Set ι) :
   have hinv : (range fun i : Ψ ↦ Equiv.reflection P i.1)⁻¹ =
       range fun i : Ψ ↦ Equiv.reflection P i.1 := by ext; simp [← inv_eq_iff_eq_inv]
   rw [subsystemWeylSubgroup, Subgroup.closure_toSubmonoid, hinv, union_self]
+
 private lemma map_mem_span_image {V : Type*} [AddCommGroup V] [Module R V] {v : ι → V}
     (f : V →ₗ[R] V) (hf : ∀ j ∈ Ψ, f (v j) ∈ span R (v '' Ψ)) :
     ∀ x ∈ span R (v '' Ψ), f x ∈ span R (v '' Ψ) := fun _ hx ↦
   Submodule.span_induction (by rintro _ ⟨j, hj, rfl⟩; exact hf j hj) (by simp)
     (fun _ _ _ _ hy hz ↦ by rw [map_add]; exact add_mem hy hz)
     (fun c _ _ hy ↦ by rw [map_smul]; exact smul_mem _ c hy) hx
+
 private lemma subsystemWeyl_invariant (hΨ : P.IsReflectionClosed Ψ) {g : Aut P}
     (hg : g ∈ subsystemWeylSubgroup P Ψ) :
     (∀ x ∈ P.subrootSpan R Ψ, g.weightEquiv x ∈ P.subrootSpan R Ψ) ∧
@@ -402,6 +447,7 @@ private lemma subsystemWeyl_invariant (hΨ : P.IsReflectionClosed Ψ) {g : Aut P
     rw [LinearMap.apply_symm_toPerfPair_self]
     exact (Submodule.mem_dualAnnihilator _).mp hf _ (subset_span ⟨i.1, i.2, rfl⟩)
   exact show P.reflection i.1 (P.toLinearMap.toPerfPair.symm f) = _ by simp [reflection_apply, h0]
+
 private lemma subsystemWeylSubgroup_le_weylGroup (Ψ : Set ι) :
     subsystemWeylSubgroup P Ψ ≤ P.weylGroup :=
   Subgroup.closure_le _ |>.mpr <| by rintro _ ⟨i, rfl⟩; exact P.reflection_mem_weylGroup i.1
@@ -424,28 +470,36 @@ def subsystem : RootPairing Ψ R (P.subrootSpan R Ψ) (P.subcorootSpan R Ψ) whe
   reflectionPerm := hΨ.reflectionPermEquiv
   reflectionPerm_root i j := Subtype.ext (P.reflectionPerm_root i.1 j.1)
   reflectionPerm_coroot i j := Subtype.ext (P.reflectionPerm_coroot i.1 j.1)
+
 /-- The bilinear pairing of `P.subsystem hΨ hCompl` restricts `P.toLinearMap`. -/
 @[simp, grind =] theorem subsystem_toLinearMap_apply
     (x : P.subrootSpan R Ψ) (y : P.subcorootSpan R Ψ) :
     (P.subsystem hΨ hCompl).toLinearMap x y = P.toLinearMap x.1 y.1 := (rfl)
+
 /-- Coercing a root of `P.subsystem hΨ hCompl` to `M` recovers `P.root i.1`. -/
 @[simp, grind =] theorem coe_subsystem_root (i : Ψ) :
     ((P.subsystem hΨ hCompl).root i : M) = P.root i.1 := (rfl)
+
 /-- Coercing a coroot of `P.subsystem hΨ hCompl` to `N` recovers `P.coroot i.1`. -/
 @[simp, grind =] theorem coe_subsystem_coroot (i : Ψ) :
     ((P.subsystem hΨ hCompl).coroot i : N) = P.coroot i.1 := (rfl)
+
 /-- Pairings in `P.subsystem hΨ hCompl` agree with pairings in `P`. -/
 @[simp, grind =] theorem subsystem_pairing (i j : Ψ) :
     (P.subsystem hΨ hCompl).pairing i j = P.pairing i.1 j.1 := (rfl)
+
 /-- Reflection permutations of `P.subsystem hΨ hCompl` equal `hΨ.reflectionPermEquiv`. -/
 @[simp, grind =] theorem subsystem_reflectionPerm_eq (i : Ψ) :
     (P.subsystem hΨ hCompl).reflectionPerm i = hΨ.reflectionPermEquiv i := (rfl)
+
 /-- Coercing a subsystem reflection applied to `x` to `M` yields `P.reflection i.1 x.1`. -/
 @[simp, grind =] theorem coe_subsystem_reflection_apply (i : Ψ) (x : P.subrootSpan R Ψ) :
     ((P.subsystem hΨ hCompl).reflection i x : M) = P.reflection i.1 x.1 := (rfl)
+
 /-- Coercing a subsystem coreflection applied to `y` to `N` yields `P.coreflection i.1 y.1`. -/
 @[simp, grind =] theorem coe_subsystem_coreflection_apply (i : Ψ) (y : P.subcorootSpan R Ψ) :
     ((P.subsystem hΨ hCompl).coreflection i y : N) = P.coreflection i.1 y.1 := (rfl)
+
 /-- `P.subsystem hΨ hCompl` spans its ambient submodules, hence is a root system. -/
 instance instIsRootSystemSubsystem : (P.subsystem hΨ hCompl).IsRootSystem where
   span_root_eq_top := eq_top_iff.mpr fun ⟨_, hx⟩ _ ↦ Submodule.span_induction
@@ -454,9 +508,11 @@ instance instIsRootSystemSubsystem : (P.subsystem hΨ hCompl).IsRootSystem where
   span_coroot_eq_top := eq_top_iff.mpr fun ⟨_, hy⟩ _ ↦ Submodule.span_induction
     (fun _ ⟨i, hi, h⟩ ↦ by subst h; exact subset_span ⟨⟨i, hi⟩, rfl⟩) (zero_mem _)
     (fun _ _ _ _ ↦ add_mem) (fun c _ _ ↦ smul_mem _ c) hy
+
 /-- The induced root system `P.subsystem hΨ hCompl` inherits `S`-valued pairings from `P`. -/
 instance instIsValuedInSubsystem {S : Type*} [CommRing S] [Algebra S R] [P.IsValuedIn S] :
     (P.subsystem hΨ hCompl).IsValuedIn S where exists_value i j := P.exists_value i.1 j.1
+
 /-- `S`-valued pairings in `P.subsystem hΨ hCompl` agree with those in `P`. -/
 @[simp] theorem subsystem_pairingIn (S : Type*) [CommRing S] [Algebra S R] [FaithfulSMul S R]
     [P.IsValuedIn S] (i j : Ψ) :
@@ -464,11 +520,13 @@ instance instIsValuedInSubsystem {S : Type*} [CommRing S] [Algebra S R] [P.IsVal
   FaithfulSMul.algebraMap_injective S R <|
     ((P.subsystem hΨ hCompl).algebraMap_pairingIn S i j).trans
       (P.algebraMap_pairingIn S i.1 j.1).symm
+
 /-- The induced root system `P.subsystem hΨ hCompl` inherits reducedness from `P`. -/
 instance instIsReducedSubsystem [P.IsReduced] : (P.subsystem hΨ hCompl).IsReduced where
   eq_or_eq_neg i j hdep := (IsReduced.eq_or_eq_neg (P := P) i.1 j.1 fun hli ↦ hdep <|
     LinearIndependent.of_comp (P.subrootSpan R Ψ).subtype <| by
       convert hli using 1; ext k; fin_cases k <;> rfl).imp Subtype.ext Subtype.ext
+
 private def restrictToSubsystemEndHom :
     subsystemWeylSubgroup P Ψ →* End (P.subsystem hΨ hCompl) where
   toFun g :=
@@ -489,10 +547,12 @@ private def restrictToSubsystemEndHom :
       coroot_coweightMap := by ext j; exact Hom.coroot_coweightMap_apply P P j.1 g.1.toHom }
   map_one' := by ext <;> rfl
   map_mul' _ _ := by ext <;> rfl
+
 private def restrictToSubsystemHom :
     subsystemWeylSubgroup P Ψ →* Aut (P.subsystem hΨ hCompl) :=
   ((Equiv.toEndUnit (P.subsystem hΨ hCompl)).symm.toMonoidHom.comp
     (Units.map (restrictToSubsystemEndHom P hΨ hCompl))).comp toUnits.toMonoidHom
+
 private lemma restrictToSubsystemHom_injective :
     Injective (restrictToSubsystemHom P hΨ hCompl) := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]; intro g hg
@@ -505,10 +565,12 @@ private lemma restrictToSubsystemHom_injective :
       Submodule.codisjoint_iff_exists_add_eq.mp hCompl.isCompl_left.codisjoint m
     exact show g.1.weightEquiv (u + v) = u + v by rw [map_add, hw_sub u hu, hinv.2.2.2 v hv]
   exact Subtype.ext (Equiv.weightHom_injective P (hw_all.trans (map_one _).symm))
+
 private lemma restrictToSubsystemHom_reflection (i : Ψ) :
     restrictToSubsystemHom P hΨ hCompl ⟨Equiv.reflection P i.1, Subgroup.subset_closure ⟨i, rfl⟩⟩ =
       Equiv.reflection (P.subsystem hΨ hCompl) i := by
   refine Equiv.ext ?_ ?_ ?_ <;> { ext ⟨_, _⟩; rfl }
+
 private lemma range_restrictToSubsystemHom :
     (restrictToSubsystemHom P hΨ hCompl).range = (P.subsystem hΨ hCompl).weylGroup := by
   refine le_antisymm ?_ (by rw [weylGroup, Subgroup.closure_le]; rintro _ ⟨i, rfl⟩; exact
@@ -527,21 +589,25 @@ private lemma range_restrictToSubsystemHom :
         subsystemWeylSubgroup P Ψ)
       ⟨g₂, by rwa [← Subgroup.mem_toSubmonoid, subsystemWeylSubgroup_toSubmonoid]⟩).symm ▸
       mul_mem ih₁ ih₂) hg'
+
 private def subsystemWeylGroupEquiv :
     subsystemWeylSubgroup P Ψ ≃* (P.subsystem hΨ hCompl).weylGroup :=
   (MulEquiv.ofBijective (restrictToSubsystemHom P hΨ hCompl).rangeRestrict
     ⟨fun _ _ h ↦ restrictToSubsystemHom_injective P hΨ hCompl (congrArg Subtype.val h),
      (restrictToSubsystemHom P hΨ hCompl).rangeRestrict_surjective⟩).trans
     (MulEquiv.subgroupCongr (range_restrictToSubsystemHom P hΨ hCompl))
+
 /-- Canonical group homomorphism from the Weyl group of `P.subsystem hΨ hCompl` into `P.weylGroup`
 sending the reflection at `i : Ψ` to `weylGroup.ofIdx P i.1`. -/
 def subsystemWeylGroupHom : (P.subsystem hΨ hCompl).weylGroup →* P.weylGroup :=
   (Subgroup.inclusion (subsystemWeylSubgroup_le_weylGroup P Ψ)).comp
     (subsystemWeylGroupEquiv P hΨ hCompl).symm.toMonoidHom
+
 /-- The canonical Weyl group homomorphism `RootPairing.subsystemWeylGroupHom` is injective. -/
 theorem subsystemWeylGroupHom_injective : Injective (P.subsystemWeylGroupHom hΨ hCompl) :=
   (Subgroup.inclusion_injective (subsystemWeylSubgroup_le_weylGroup P Ψ)).comp
     (MulEquiv.injective _)
+
 /-- `RootPairing.subsystemWeylGroupHom` maps `weylGroup.ofIdx _ i` to `weylGroup.ofIdx P i.1`. -/
 @[simp] theorem subsystemWeylGroupHom_ofIdx (i : Ψ) :
     P.subsystemWeylGroupHom hΨ hCompl (weylGroup.ofIdx (P.subsystem hΨ hCompl) i) =
@@ -563,26 +629,34 @@ variable {ι R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 `P.root i ∈ Submodule.span ℤ (P.root '' J)`. -/
 def leviSet (J : Set ι) : Set ι :=
   {i | P.root i ∈ span ℤ (P.root '' J)}
+
 /-- Definitional characterization of `RootPairing.leviSet`. -/
 theorem leviSet_def (J : Set ι) : P.leviSet J = {i | P.root i ∈ span ℤ (P.root '' J)} := (rfl)
+
 /-- Membership characterization for `P.leviSet J`. -/
 @[simp, grind =] theorem mem_leviSet_iff {J : Set ι} {i : ι} :
     i ∈ P.leviSet J ↔ P.root i ∈ span ℤ (P.root '' J) := (Iff.rfl)
+
 /-- Every index in `J` belongs to `P.leviSet J`. -/
 theorem self_mem_leviSet {J : Set ι} {j : ι} (hj : j ∈ J) : j ∈ P.leviSet J :=
   subset_span ⟨j, hj, rfl⟩
+
 /-- For every subset `J ⊆ ι`, `P.leviSet J` is symmetric. -/
 theorem isSymmetricSet_leviSet (J : Set ι) : P.IsSymmetricSet (P.leviSet J) := fun i hi ↦ by
   rw [mem_leviSet_iff, P.root_reflectionPerm, P.reflection_apply_self]; exact neg_mem hi
+
 /-- For every subset `J ⊆ ι`, `P.leviSet J` is additively closed. -/
 theorem isAddClosed_leviSet (J : Set ι) : P.IsAddClosed (P.leviSet J) := fun _ hi _ hj k hk ↦ by
   rw [mem_leviSet_iff, hk]; exact add_mem hi hj
+
 /-- Whenever `2 ≠ 0` in `R`, the Levi root subset generated by `∅` is empty. -/
 @[simp] theorem leviSet_empty [NeZero (2 : R)] : P.leviSet ∅ = ∅ := by
   ext i; simp [P.ne_zero i]
+
 private def leviSupport (J : Finset ι) : Finset (P.leviSet J) :=
   J.attach.map ⟨fun j ↦ ⟨j.1, P.self_mem_leviSet j.2⟩,
     fun _ _ h ↦ Subtype.ext (by simpa using congrArg Subtype.val h)⟩
+
 private lemma mem_leviSupport_iff {J : Finset ι} {i : P.leviSet J} :
     i ∈ leviSupport P J ↔ i.1 ∈ J :=
   ⟨fun h ↦ by rcases Finset.mem_map.mp h with ⟨j, -, hj⟩; exact (congrArg Subtype.val hj) ▸ j.2,
@@ -605,6 +679,7 @@ private lemma subtype_mem_closure_image {ι R V : Type*} [CommRing R] [AddCommGr
           ⟨s, Finset.mem_coe.mpr hsS, Subtype.ext ((hvSub s).trans (congrArg v hs_eq))⟩)
     (fun _ ↦ zero_mem _)
     (fun _ _ hx₁ hx₂ ih₁ ih₂ _ ↦ add_mem (ih₁ (hsub hx₁)) (ih₂ (hsub hx₂))) hx hxΨ
+
 private lemma mem_of_sum_mem_span_image {ι S V : Type*} [CommRing S] [AddCommGroup V] [Module S V]
     {v : ι → V} {B : Finset ι} (hli : LinearIndepOn S v B) {J : Set ι} (hJ : J ⊆ B)
     {f : ι → S} (hmem : ∑ s ∈ B, f s • v s ∈ span S (v '' J))
@@ -626,9 +701,11 @@ variable {ι R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 /-- A subset `Ψ ⊆ ι` of root indices is standard Levi with respect to `b : P.Base` if
 `Ψ = P.leviSet J` for some subset `J ⊆ b.support` of simple roots. -/
 def IsStandardLevi (Ψ : Set ι) : Prop := ∃ J ⊆ (b.support : Set ι), Ψ = P.leviSet J
+
 /-- Characterization of `b.IsStandardLevi Ψ` as `∃ J ⊆ b.support, Ψ = P.leviSet J`. -/
 @[simp, grind =] theorem isStandardLevi_iff {Ψ : Set ι} :
     b.IsStandardLevi Ψ ↔ ∃ J ⊆ (b.support : Set ι), Ψ = P.leviSet J := (Iff.rfl)
+
 /-- The Levi root subset generated by the full support `b.support` is `univ`. -/
 @[simp] theorem leviSet_support : P.leviSet b.support = univ :=
   eq_univ_iff_forall.mpr fun i ↦ b.root_mem_span_int i
@@ -646,6 +723,7 @@ private lemma sum_nsmul_mem_closure_of_mem_span {J : Set ι} (hJ : J ⊆ b.suppo
   · exact nsmul_mem (AddSubmonoid.subset_closure (mem_image_of_mem P.root
       (mem_of_sum_mem_span_image (b.linearIndepOn_root.restrict_scalars' ℤ) hJ hfZ hsB
         (Int.natCast_ne_zero.mpr hfs)))) (f s)
+
 /-- In characteristic zero, for `J ⊆ b.support`, `i ∈ P.leviSet J` iff `P.root i` or `-P.root i`
 lies in `AddSubmonoid.closure (P.root '' J)`. -/
 theorem mem_leviSet_iff_mem_closure_or_neg_mem {J : Set ι} (hJ : J ⊆ b.support) {i : ι} :
@@ -658,6 +736,7 @@ theorem mem_leviSet_iff_mem_closure_or_neg_mem {J : Set ι} (hJ : J ⊆ b.suppor
   · rw [mem_leviSet_iff, ← span_span_of_tower (R := ℕ)]
     simp only [← span_nat_eq_addSubmonoidClosure, mem_toAddSubmonoid] at h
     exact h.elim (fun h' ↦ subset_span h') fun h' ↦ neg_mem_iff.mp (subset_span h')
+
 /-- In characteristic zero, for every subset `J ⊆ b.support`, `P.leviSet J` is reflection-closed. -/
 theorem isReflectionClosed_leviSet {J : Set ι} (hJ : J ⊆ b.support) :
     P.IsReflectionClosed (P.leviSet J) := by
@@ -701,6 +780,7 @@ private lemma coroot_mem_span_int_of_root_mem_span_int {J : Set ι} (hJ : J ⊆ 
   · exact zsmul_mem (subset_span (mem_image_of_mem P.coroot
       (mem_of_sum_mem_span_image b.linearIndepOn_coroot hJ hdR hsB
         (mul_ne_zero (IsAnisotropic.rootForm_root_ne_zero i) (Int.cast_ne_zero.mpr hds))))) (d s)
+
 /-- In a finite crystallographic root pairing over an integral domain of characteristic zero, for
 `J ⊆ b.support`, `P.coroot i ∈ span ℤ (P.coroot '' J)` iff `i ∈ P.leviSet J`. -/
 theorem coroot_mem_span_int_iff_mem_leviSet {J : Set ι} (hJ : J ⊆ b.support) {i : ι} :
@@ -738,9 +818,11 @@ def leviBase : (P.subsystem (b.isReflectionClosed_leviSet hJ) hCompl).Base where
     ((b.flip.mem_leviSet_iff_mem_closure_or_neg_mem hJ).mp hi_cor).imp
       (fun h ↦ subtype_mem_closure_image P.coroot Q.coroot (fun _ ↦ rfl) hJS h (Q.coroot i).2)
       (fun h ↦ subtype_mem_closure_image P.coroot Q.coroot (fun _ ↦ rfl) hJS h (-Q.coroot i).2)
+
 /-- Support membership characterization for `RootPairing.Base.leviBase`. -/
 @[simp] theorem mem_support_leviBase_iff {i : P.leviSet J} :
     i ∈ (b.leviBase hJ hCompl).support ↔ i.1 ∈ J := mem_leviSupport_iff P
+
 /-- The `S`-valued Cartan matrix of `b.leviBase hJ hCompl` agrees entrywise with the principal
 `J × J` submatrix of `b.cartanMatrixIn S`. -/
 @[simp] theorem leviBase_cartanMatrixIn_apply {S : Type*} [CommRing S] [Algebra S R]
@@ -749,6 +831,7 @@ def leviBase : (P.subsystem (b.isReflectionClosed_leviSet hJ) hCompl).Base where
       b.cartanMatrixIn S ⟨i.1.1, hJ ((b.mem_support_leviBase_iff hJ hCompl).mp i.2)⟩
         ⟨j.1.1, hJ ((b.mem_support_leviBase_iff hJ hCompl).mp j.2)⟩ :=
   P.subsystem_pairingIn (b.isReflectionClosed_leviSet hJ) hCompl S i.1 j.1
+
 /-- The integer Cartan matrix of `b.leviBase hJ hCompl` agrees entrywise with the principal
 `J × J` submatrix of `b.cartanMatrix`. -/
 theorem leviBase_cartanMatrix_apply (i j : (b.leviBase hJ hCompl).support) :
@@ -777,14 +860,17 @@ def a2HighestRootPair : Set (Fin (DynkinType.A 2).numRoots) :=
   let P := (DynkinType.A 2).rationalRootSystem (by decide)
   let b := (DynkinType.A 2).rationalBase (by decide)
   {b.highestRoot, P.reflectionPerm b.highestRoot b.highestRoot}
+
 /-- Definitional characterization of `RootPairing.a2HighestRootPair`. -/
 theorem a2HighestRootPair_def : a2HighestRootPair =
     {((DynkinType.A 2).rationalBase (by decide)).highestRoot,
      ((DynkinType.A 2).rationalRootSystem (by decide)).reflectionPerm
        ((DynkinType.A 2).rationalBase (by decide)).highestRoot
        ((DynkinType.A 2).rationalBase (by decide)).highestRoot} := (rfl)
+
 /-- The highest-root pair `{θ, -θ}` in type `A₂` is nonempty. -/
 theorem a2HighestRootPair_nonempty : a2HighestRootPair.Nonempty := ⟨_, mem_insert _ _⟩
+
 /-- The highest-root pair `{θ, -θ}` in type `A₂` is symmetric. -/
 theorem isSymmetricSet_a2HighestRootPair :
     ((DynkinType.A 2).rationalRootSystem (by decide)).IsSymmetricSet a2HighestRootPair := by
@@ -795,6 +881,7 @@ theorem isSymmetricSet_a2HighestRootPair :
   · refine Or.inl (P.root.injective ?_)
     have h1 := P.root_reflectionPerm (P.reflectionPerm θ θ) (P.reflectionPerm θ θ)
     rw [h1, P.reflection_apply_self, P.root_reflectionPerm, P.reflection_apply_self, neg_neg]
+
 /-- The highest-root pair `{θ, -θ}` in type `A₂` is additively closed. -/
 theorem isAddClosed_a2HighestRootPair :
     ((DynkinType.A 2).rationalRootSystem (by decide)).IsAddClosed a2HighestRootPair := by
@@ -808,10 +895,12 @@ theorem isAddClosed_a2HighestRootPair :
       (by rw [hk, P.root_reflectionPerm, P.reflection_apply_self, neg_add_cancel])).elim
   · exact (P.nsmul_notMem_range_root
       ⟨k, hk.trans (two_nsmul (P.root (P.reflectionPerm θ θ))).symm⟩).elim
+
 /-- The highest-root pair `{θ, -θ}` in type `A₂` is reflection-closed. -/
 theorem isReflectionClosed_a2HighestRootPair :
     ((DynkinType.A 2).rationalRootSystem (by decide)).IsReflectionClosed a2HighestRootPair :=
   isAddClosed_a2HighestRootPair.isReflectionClosed isSymmetricSet_a2HighestRootPair
+
 private lemma exists_a2_sum_simple_roots (ht : (DynkinType.A 2).Valid) :
     ∃ γ : Fin (DynkinType.A 2).numRoots,
       ((DynkinType.A 2).rationalRootSystem ht).root γ =
@@ -843,6 +932,7 @@ private lemma exists_a2_sum_simple_roots (ht : (DynkinType.A 2).Valid) :
   refine ⟨γ, hγ', ?_⟩
   rw [Base.height_add _ hγ', Base.height_one_of_mem_support (DynkinType.simpleIndex_mem_support i₀),
     Base.height_one_of_mem_support (DynkinType.simpleIndex_mem_support i₁)]; norm_num
+
 /-- **Separation of closed and standard Levi subsystems**: in the type `A₂` rational root system,
 `{θ, -θ}` is reflection-closed and additively closed but not standard Levi. -/
 theorem not_isStandardLevi_a2HighestRootPair :
@@ -871,10 +961,12 @@ theorem not_isStandardLevi_a2HighestRootPair :
     change b.height (P.reflectionPerm b.highestRoot b.highestRoot) = -b.height b.highestRoot
       at hht_neg
     rw [mem_singleton_iff.mp h2, hht_neg] at hht_α₁; omega
+
 /-- Positive witness for `RootPairing.Base.IsStandardLevi` on the type `A₂` rational root system. -/
 theorem isStandardLevi_univ_a2 : ((DynkinType.A 2).rationalBase (by decide)).IsStandardLevi univ :=
   ⟨((DynkinType.A 2).rationalBase (by decide)).support, Subset.rfl,
     ((DynkinType.A 2).rationalBase (by decide)).leviSet_support.symm⟩
+
 /-- Negative witness for `RootPairing.IsSymmetricSet` on type `A₂`: `{α₁}` is not symmetric. -/
 theorem not_isSymmetricSet_a2SimpleSingleton :
     ¬ ((DynkinType.A 2).rationalRootSystem (by decide)).IsSymmetricSet
@@ -884,11 +976,13 @@ theorem not_isSymmetricSet_a2SimpleSingleton :
   have heq : P.reflectionPerm α₁ α₁ = α₁ := mem_singleton_iff.mp (hSymm (mem_singleton α₁))
   have h := congrArg (fun j ↦ P.pairing j α₁) heq
   rw [P.pairing_reflectionPerm_self_left, P.pairing_same] at h; norm_num at h
+
 /-- Negative witness for `RootPairing.IsReflectionClosed` on type `A₂`: `{α₁}` is not closed. -/
 theorem not_isReflectionClosed_a2SimpleSingleton :
     ¬ ((DynkinType.A 2).rationalRootSystem (by decide)).IsReflectionClosed
       {(DynkinType.A 2).simpleIndex (by decide) ⟨0, by decide⟩} :=
   fun h ↦ not_isSymmetricSet_a2SimpleSingleton h.isSymmetricSet
+
 /-- Negative witness for `RootPairing.IsAddClosed` on type `A₂`: `{α₁, α₂}` is not add-closed. -/
 theorem not_isAddClosed_a2SimplePair :
     ¬ ((DynkinType.A 2).rationalRootSystem (by decide)).IsAddClosed

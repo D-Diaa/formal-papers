@@ -254,10 +254,13 @@ variable {X W U Z Y : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
 /-- Exogenous-to-performance channel `P₁₁`. -/
 def plantP11 (P : GeneralizedPlant X W U Z Y) : StateSpaceLTI X W Z := ⟨P.A, P.B₁, P.C₁, P.D₁₁⟩
+
 /-- Control-to-performance channel `P₁₂`. -/
 def plantP12 (P : GeneralizedPlant X W U Z Y) : StateSpaceLTI X U Z := ⟨P.A, P.B₂, P.C₁, P.D₁₂⟩
+
 /-- Exogenous-to-measurement channel `P₂₁`. -/
 def plantP21 (P : GeneralizedPlant X W U Z Y) : StateSpaceLTI X W Y := ⟨P.A, P.B₁, P.C₂, P.D₂₁⟩
+
 /-- Control-to-measurement channel `P₂₂`. -/
 def plantP22 (P : GeneralizedPlant X W U Z Y) : StateSpaceLTI X U Y := ⟨P.A, P.B₂, P.C₂, P.D₂₂⟩
 
@@ -416,26 +419,34 @@ end LowerLFTDefs
 
 /-- Output sensitivity operator `S = (I + G ∘ K)⁻¹`. -/
 def sensitivityOp (G : U →L[𝕜] Y) (K : Y →L[𝕜] U) : Y →L[𝕜] Y := Ring.inverse (1 + G.comp K)
+
 /-- Input sensitivity operator `Sᵢ = (I + K ∘ G)⁻¹`. -/
 def inputSensitivityOp (G : U →L[𝕜] Y) (K : Y →L[𝕜] U) : U →L[𝕜] U := Ring.inverse (1 + K.comp G)
+
 /-- Complementary sensitivity operator `T = G ∘ K ∘ S`. -/
 def complementarySensitivityOp (G : U →L[𝕜] Y) (K : Y →L[𝕜] U) : Y →L[𝕜] Y :=
   (G.comp K).comp (sensitivityOp G K)
+
 /-- Control sensitivity operator `K ∘ S`. -/
 def controlSensitivityOp (G : U →L[𝕜] Y) (K : Y →L[𝕜] U) : Y →L[𝕜] U :=
   K.comp (sensitivityOp G K)
+
 /-- Load disturbance sensitivity operator `G ∘ Sᵢ`. -/
 def loadDisturbanceOp (G : U →L[𝕜] Y) (K : Y →L[𝕜] U) : U →L[𝕜] Y :=
   G.comp (inputSensitivityOp G K)
 
 theorem sensitivityOp_def (G : U →L[𝕜] Y) (K : Y →L[𝕜] U) :
     sensitivityOp G K = Ring.inverse (1 + G.comp K) := rfl
+
 theorem inputSensitivityOp_def (G : U →L[𝕜] Y) (K : Y →L[𝕜] U) :
     inputSensitivityOp G K = Ring.inverse (1 + K.comp G) := rfl
+
 theorem complementarySensitivityOp_def (G : U →L[𝕜] Y) (K : Y →L[𝕜] U) :
     complementarySensitivityOp G K = (G.comp K).comp (sensitivityOp G K) := rfl
+
 theorem controlSensitivityOp_def (G : U →L[𝕜] Y) (K : Y →L[𝕜] U) :
     controlSensitivityOp G K = K.comp (sensitivityOp G K) := rfl
+
 theorem loadDisturbanceOp_def (G : U →L[𝕜] Y) (K : Y →L[𝕜] U) :
     loadDisturbanceOp G K = G.comp (inputSensitivityOp G K) := rfl
 

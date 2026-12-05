@@ -113,10 +113,13 @@ def invHomeomorph : C(B, G) ≃ₜ C(B, G) :=
 /-- Underlying-function formula for `PaperLib.ContinuousMap.invHomeomorph`. -/
 @[to_additive /-- Underlying-function formula for `PaperLib.ContinuousMap.negHomeomorph`. -/]
 theorem invHomeomorph_def : (invHomeomorph : C(B, G) → C(B, G)) = Inv.inv := by rfl
+
 @[to_additive (attr := simp, grind =)]
 theorem invHomeomorph_apply (f : C(B, G)) : invHomeomorph f = f⁻¹ := by rfl
+
 @[to_additive (attr := simp, grind =)]
 theorem invHomeomorph_symm : (invHomeomorph : C(B, G) ≃ₜ C(B, G)).symm = invHomeomorph := by rfl
+
 @[to_additive (attr := simp, grind =)]
 theorem invHomeomorph_trans_self :
     (invHomeomorph : C(B, G) ≃ₜ C(B, G)).trans invHomeomorph = Homeomorph.refl C(B, G) :=
@@ -157,6 +160,7 @@ def mappingSpaceConstMonoidHom (B : Type*) [TopologicalSpace B] : G →* C(B, G)
 /-- Underlying-function formula for `PaperLib.mappingSpaceConstMonoidHom`. -/
 theorem mappingSpaceConstMonoidHom_def (B : Type*) [TopologicalSpace B] :
     (mappingSpaceConstMonoidHom B : G → C(B, G)) = _root_.ContinuousMap.const B := by rfl
+
 @[simp, grind =]
 theorem mappingSpaceConstMonoidHom_apply (B : Type*) [TopologicalSpace B] (g : G) :
     mappingSpaceConstMonoidHom B g = _root_.ContinuousMap.const B g := by rfl
@@ -172,13 +176,16 @@ def mappingSpaceConstContinuousMonoidHom (B : Type*) [TopologicalSpace B] : G �
 /-- Underlying-function formula for `PaperLib.mappingSpaceConstContinuousMonoidHom`. -/
 theorem mappingSpaceConstContinuousMonoidHom_def (B : Type*) [TopologicalSpace B] :
     (mappingSpaceConstContinuousMonoidHom B : G → C(B, G)) = _root_.ContinuousMap.const B := by rfl
+
 @[simp, grind =] theorem mappingSpaceConstContinuousMonoidHom_apply
     (B : Type*) [TopologicalSpace B] (g : G) :
     mappingSpaceConstContinuousMonoidHom B g = _root_.ContinuousMap.const B g := by rfl
+
 @[simp, grind =] theorem coe_toMonoidHom_mappingSpaceConstContinuousMonoidHom
     (B : Type*) [TopologicalSpace B] :
     (mappingSpaceConstContinuousMonoidHom (G := G) B : G →* C(B, G)) =
       mappingSpaceConstMonoidHom B := by rfl
+
 @[simp, grind =] theorem coe_toContinuousMap_mappingSpaceConstContinuousMonoidHom
     (B : Type*) [TopologicalSpace B] :
     (mappingSpaceConstContinuousMonoidHom (G := G) B : C(G, C(B, G))) =
@@ -195,6 +202,7 @@ def mappingSpaceEvalMonoidHom (b₀ : B) : C(B, G) →* G :=
 /-- Underlying-function formula for `PaperLib.mappingSpaceEvalMonoidHom`. -/
 theorem mappingSpaceEvalMonoidHom_def (b₀ : B) :
     (mappingSpaceEvalMonoidHom b₀ : C(B, G) → G) = fun f ↦ f b₀ := by rfl
+
 @[simp, grind =] theorem mappingSpaceEvalMonoidHom_apply (b₀ : B) (f : C(B, G)) :
     mappingSpaceEvalMonoidHom b₀ f = f b₀ := by rfl
 
@@ -224,11 +232,14 @@ def mappingSpaceEvalContinuousMonoidHom (b₀ : B) : C(B, G) →ₜ* G :=
 /-- Underlying-function formula for `PaperLib.mappingSpaceEvalContinuousMonoidHom`. -/
 theorem mappingSpaceEvalContinuousMonoidHom_def (b₀ : B) :
     (mappingSpaceEvalContinuousMonoidHom b₀ : C(B, G) → G) = fun f ↦ f b₀ := by rfl
+
 @[simp, grind =] theorem mappingSpaceEvalContinuousMonoidHom_apply (b₀ : B) (f : C(B, G)) :
     mappingSpaceEvalContinuousMonoidHom b₀ f = f b₀ := by rfl
+
 @[simp, grind =] theorem coe_toMonoidHom_mappingSpaceEvalContinuousMonoidHom (b₀ : B) :
     (mappingSpaceEvalContinuousMonoidHom (G := G) b₀ : C(B, G) →* G) =
       mappingSpaceEvalMonoidHom b₀ := by rfl
+
 @[simp, grind =] theorem coe_toContinuousMap_mappingSpaceEvalContinuousMonoidHom (b₀ : B) :
     (mappingSpaceEvalContinuousMonoidHom (G := G) b₀ : C(C(B, G), G)) = mappingSpaceEval b₀ := by
   ext f; simp
@@ -258,6 +269,7 @@ def basedMapSubgroup (B : Type*) [TopologicalSpace B] (b₀ : B) : Subgroup C(B,
 /-- Underlying-set formula for `PaperLib.basedMapSubgroup`. -/
 theorem basedMapSubgroup_def (B : Type*) [TopologicalSpace B] (b₀ : B) :
     (basedMapSubgroup (G := G) B b₀ : Set C(B, G)) = {f : C(B, G) | f b₀ = 1} := by rfl
+
 @[simp, grind =] theorem mem_basedMapSubgroup_iff {B : Type*} [TopologicalSpace B] {b₀ : B}
     {f : C(B, G)} : f ∈ basedMapSubgroup B b₀ ↔ f b₀ = 1 := Iff.rfl
 
@@ -281,6 +293,7 @@ section One
 variable {B G : Type*} [TopologicalSpace B] [TopologicalSpace G] [One G] {b₀ : B}
 /-- Identity element of `TauCeti.BasedMap B G b₀ 1`, given by the constant map at `1`. -/
 scoped instance instOne : One (TauCeti.BasedMap B G b₀ 1) := ⟨⟨1, rfl⟩⟩
+
 @[simp] theorem val_one : (1 : TauCeti.BasedMap B G b₀ 1).1 = 1 := by rfl
 end One
 
@@ -291,25 +304,33 @@ variable {B G : Type*} [TopologicalSpace B] [TopologicalSpace G] [Group G] [IsTo
 /-- Pointwise multiplication on `TauCeti.BasedMap B G b₀ 1`. -/
 scoped instance instMul : Mul (TauCeti.BasedMap B G b₀ 1) :=
   ⟨fun f g ↦ ⟨f.1 * g.1, by simp [f.2, g.2]⟩⟩
+
 /-- Pointwise inversion on `TauCeti.BasedMap B G b₀ 1`. -/
 scoped instance instInv : Inv (TauCeti.BasedMap B G b₀ 1) := ⟨fun f ↦ ⟨f.1⁻¹, by simp [f.2]⟩⟩
+
 /-- Pointwise division on `TauCeti.BasedMap B G b₀ 1`. -/
 scoped instance instDiv : Div (TauCeti.BasedMap B G b₀ 1) :=
   ⟨fun f g ↦ ⟨f.1 / g.1, by simp [f.2, g.2]⟩⟩
+
 /-- Pointwise natural-number power on `TauCeti.BasedMap B G b₀ 1`. -/
 scoped instance instPow : Pow (TauCeti.BasedMap B G b₀ 1) ℕ :=
   ⟨fun f n ↦ ⟨f.1 ^ n, by simp [f.2]⟩⟩
+
 /-- Pointwise integer power on `TauCeti.BasedMap B G b₀ 1`. -/
 scoped instance instZPow : Pow (TauCeti.BasedMap B G b₀ 1) ℤ :=
   ⟨fun f z ↦ ⟨f.1 ^ z, by simp [f.2]⟩⟩
 
 @[simp, grind =] theorem val_mul (f g : TauCeti.BasedMap B G b₀ 1) :
     (f * g).1 = f.1 * g.1 := by rfl
+
 @[simp, grind =] theorem val_inv (f : TauCeti.BasedMap B G b₀ 1) : (f⁻¹).1 = f.1⁻¹ := by rfl
+
 @[simp, grind =] theorem val_div (f g : TauCeti.BasedMap B G b₀ 1) :
     (f / g).1 = f.1 / g.1 := by rfl
+
 @[simp, grind =] theorem val_pow (f : TauCeti.BasedMap B G b₀ 1) (n : ℕ) :
     (f ^ n).1 = f.1 ^ n := by rfl
+
 @[simp, grind =] theorem val_zpow (f : TauCeti.BasedMap B G b₀ 1) (z : ℤ) :
     (f ^ z).1 = f.1 ^ z := by rfl
 
@@ -331,11 +352,14 @@ def invHomeomorph : TauCeti.BasedMap B G b₀ 1 ≃ₜ TauCeti.BasedMap B G b₀
 /-- Underlying-function formula for `PaperLib.BasedMap.invHomeomorph`. -/
 theorem invHomeomorph_def :
     (invHomeomorph : TauCeti.BasedMap B G b₀ 1 → TauCeti.BasedMap B G b₀ 1) = Inv.inv := by rfl
+
 @[simp, grind =] theorem invHomeomorph_apply (f : TauCeti.BasedMap B G b₀ 1) :
     invHomeomorph f = f⁻¹ := by rfl
+
 @[simp, grind =] theorem invHomeomorph_symm :
     (invHomeomorph : TauCeti.BasedMap B G b₀ 1 ≃ₜ TauCeti.BasedMap B G b₀ 1).symm =
       invHomeomorph := by rfl
+
 @[simp, grind =] theorem invHomeomorph_trans_self :
     (invHomeomorph : TauCeti.BasedMap B G b₀ 1 ≃ₜ TauCeti.BasedMap B G b₀ 1).trans invHomeomorph =
       Homeomorph.refl (TauCeti.BasedMap B G b₀ 1) := Homeomorph.ext inv_inv
@@ -390,13 +414,16 @@ def mapContinuousMonoidHom (φ : G →ₜ* H) :
 theorem mapContinuousMonoidHom_def (φ : G →ₜ* H) :
     (mapContinuousMonoidHom φ : TauCeti.BasedMap B G b₀ 1 → TauCeti.BasedMap B H b₀ 1) =
       TauCeti.BasedMap.map φ.toContinuousMap (map_one φ) := by rfl
+
 @[simp, grind =] theorem val_mapContinuousMonoidHom (φ : G →ₜ* H) (f : TauCeti.BasedMap B G b₀ 1) :
     (mapContinuousMonoidHom φ f).1 = φ.toContinuousMap.comp f.1 := by
   ext b; exact TauCeti.BasedMap.map_apply φ.toContinuousMap (map_one φ) f b
+
 @[simp, grind =] theorem mapContinuousMonoidHom_id :
     mapContinuousMonoidHom (B := B) (b₀ := b₀) (ContinuousMonoidHom.id G) =
       ContinuousMonoidHom.id (TauCeti.BasedMap B G b₀ 1) := by
   ext f : 1; apply Subtype.ext; ext b; simp
+
 @[simp, grind =] theorem mapContinuousMonoidHom_comp (ψ : H →ₜ* K) (φ : G →ₜ* H) :
     mapContinuousMonoidHom (B := B) (b₀ := b₀) (ψ.comp φ) =
       (mapContinuousMonoidHom ψ).comp (mapContinuousMonoidHom φ) := by
@@ -430,17 +457,21 @@ theorem leftTranslateHomeomorph_def (b₀ : B) (g₁ g₂ : G) :
     (leftTranslateHomeomorph b₀ g₁ g₂ :
         TauCeti.BasedMap B G b₀ g₁ → TauCeti.BasedMap B G b₀ g₂) =
       fun f ↦ ⟨_root_.ContinuousMap.const B (g₂ * g₁⁻¹) * f.1, by simp [f.2]⟩ := by rfl
+
 @[simp, grind =] theorem leftTranslateHomeomorph_apply
     (b₀ : B) (g₁ g₂ : G) (f : TauCeti.BasedMap B G b₀ g₁) :
     (leftTranslateHomeomorph b₀ g₁ g₂ f).1 =
       _root_.ContinuousMap.const B (g₂ * g₁⁻¹) * f.1 := by rfl
+
 /-- Inverting `PaperLib.BasedMap.leftTranslateHomeomorph b₀ g₁ g₂` swaps `g₁` and `g₂`. -/
 @[simp, grind =] theorem leftTranslateHomeomorph_symm (b₀ : B) (g₁ g₂ : G) :
     (leftTranslateHomeomorph b₀ g₁ g₂).symm = leftTranslateHomeomorph b₀ g₂ g₁ := by rfl
+
 /-- Left translation from `g` to `g` is `Homeomorph.refl` on `TauCeti.BasedMap B G b₀ g`. -/
 @[simp, grind =] theorem leftTranslateHomeomorph_refl (b₀ : B) (g : G) :
     leftTranslateHomeomorph b₀ g g = Homeomorph.refl (TauCeti.BasedMap B G b₀ g) := by
   ext f : 1; apply Subtype.ext; ext b; simp
+
 /-- Groupoid composition law for `PaperLib.BasedMap.leftTranslateHomeomorph` across
 `g₁, g₂, g₃ : G`. -/
 @[simp, grind =] theorem leftTranslateHomeomorph_trans (b₀ : B) (g₁ g₂ g₃ : G) :
@@ -546,18 +577,22 @@ theorem mappingSpaceCommGroupContinuousMulEquiv_def (b₀ : B) :
     (mappingSpaceCommGroupContinuousMulEquiv b₀ :
         G × TauCeti.BasedMap B G b₀ 1 → C(B, G)) =
       mappingSpaceGroupHomeomorph b₀ := by rfl
+
 @[simp, grind =] theorem mappingSpaceCommGroupContinuousMulEquiv_toHomeomorph (b₀ : B) :
     (mappingSpaceCommGroupContinuousMulEquiv (G := G) b₀).toHomeomorph =
       mappingSpaceGroupHomeomorph b₀ := by rfl
+
 @[simp, grind =] theorem mappingSpaceCommGroupContinuousMulEquiv_apply
     (b₀ : B) (p : G × TauCeti.BasedMap B G b₀ 1) :
     mappingSpaceCommGroupContinuousMulEquiv b₀ p =
       _root_.ContinuousMap.const B p.1 * p.2.1 := by
   simp [mappingSpaceCommGroupContinuousMulEquiv]
+
 @[simp, grind =] theorem mappingSpaceCommGroupContinuousMulEquiv_symm_fst
     (b₀ : B) (f : C(B, G)) :
     ((mappingSpaceCommGroupContinuousMulEquiv b₀).symm f).1 = f b₀ := by
   change ((mappingSpaceGroupHomeomorph b₀).symm f).1 = f b₀; simp
+
 @[simp, grind =] theorem mappingSpaceCommGroupContinuousMulEquiv_symm_snd_val
     (b₀ : B) (f : C(B, G)) :
     ((mappingSpaceCommGroupContinuousMulEquiv b₀).symm f).2.1 =
@@ -586,28 +621,38 @@ def homeomorphProd : PosRealAffine ≃ₜ {a : ℝ // 0 < a} × ℝ :=
 /-- Underlying-function formula for `PaperLib.PosRealAffine.homeomorphProd`. -/
 theorem homeomorphProd_def :
     (homeomorphProd : PosRealAffine → {a : ℝ // 0 < a} × ℝ) = id := by rfl
+
 @[simp, grind =] theorem homeomorphProd_apply (p : PosRealAffine) :
     homeomorphProd p = p := by rfl
+
 @[simp, grind =] theorem homeomorphProd_symm_apply (p : {a : ℝ // 0 < a} × ℝ) :
     homeomorphProd.symm p = p := by rfl
+
 /-- Coordinatewise extensionality on `PaperLib.PosRealAffine`. -/
 @[ext] theorem ext {p q : PosRealAffine} (h₁ : (p.1 : ℝ) = q.1) (h₂ : p.2 = q.2) : p = q :=
   Prod.ext (Subtype.ext h₁) h₂
 
 /-- Identity affine transformation `(1, 0)`. -/
 noncomputable instance instOne : One PosRealAffine := ⟨(⟨1, zero_lt_one⟩, 0)⟩
+
 /-- Semidirect affine multiplication `(a₁, b₁) * (a₂, b₂) = (a₁ * a₂, b₁ + a₁ * b₂)`. -/
 noncomputable instance instMul : Mul PosRealAffine :=
   ⟨fun p q ↦ (⟨p.1.1 * q.1.1, mul_pos p.1.2 q.1.2⟩, p.2 + p.1.1 * q.2)⟩
+
 /-- Affine group inverse `(a, b)⁻¹ = (a⁻¹, -a⁻¹ * b)`. -/
 noncomputable instance instInv : Inv PosRealAffine :=
   ⟨fun p ↦ (⟨p.1.1⁻¹, inv_pos.mpr p.1.2⟩, -p.1.1⁻¹ * p.2)⟩
 
 @[simp, grind =] theorem one_fst_val : ((1 : PosRealAffine).1 : ℝ) = 1 := by rfl
+
 @[simp, grind =] theorem one_snd : (1 : PosRealAffine).2 = 0 := by rfl
+
 @[simp, grind =] theorem mul_fst_val (p q : PosRealAffine) : ((p * q).1 : ℝ) = p.1 * q.1 := by rfl
+
 @[simp, grind =] theorem mul_snd (p q : PosRealAffine) : (p * q).2 = p.2 + p.1 * q.2 := by rfl
+
 @[simp, grind =] theorem inv_fst_val (p : PosRealAffine) : ((p⁻¹).1 : ℝ) = (p.1 : ℝ)⁻¹ := by rfl
+
 @[simp, grind =] theorem inv_snd (p : PosRealAffine) : (p⁻¹).2 = -(p.1 : ℝ)⁻¹ * p.2 := by rfl
 
 /-- Group structure on `PaperLib.PosRealAffine = ℝ_{>0} ⋉ ℝ`. -/
@@ -687,8 +732,10 @@ noncomputable def circleLoop : TauCeti.BasedMap Circle PosRealAffine 1 1 :=
 theorem circleLoop_def :
     (circleLoop.1 : Circle → PosRealAffine) =
       fun z : Circle ↦ ((⟨1, zero_lt_one⟩, 1 - (z : ℂ).re) : PosRealAffine) := by rfl
+
 @[simp, grind =] theorem circleLoop_fst_val (z : Circle) :
     ((circleLoop.1 z).1 : ℝ) = 1 := by rfl
+
 @[simp, grind =] theorem circleLoop_snd (z : Circle) :
     (circleLoop.1 z).2 = 1 - (z : ℂ).re := by rfl
 
@@ -697,7 +744,9 @@ noncomputable def scaleTwo : PosRealAffine := (⟨2, two_pos⟩, 0)
 
 /-- Definitional formula for `PaperLib.PosRealAffine.scaleTwo`. -/
 theorem scaleTwo_def : scaleTwo = ((⟨2, two_pos⟩, 0) : PosRealAffine) := by rfl
+
 @[simp, grind =] theorem scaleTwo_fst_val : (scaleTwo.1 : ℝ) = 2 := by rfl
+
 @[simp, grind =] theorem scaleTwo_snd : scaleTwo.2 = 0 := by rfl
 end PosRealAffine
 
@@ -754,14 +803,18 @@ theorem prodEquiv_def (X Y : Type*) [TopologicalSpace X] [TopologicalSpace Y] :
       _root_.ZerothHomotopy.lift (fun p ↦ (.mk p.1, .mk p.2)) (fun _ _ γ ↦
         Prod.ext (_root_.ZerothHomotopy.sound (γ.map continuous_fst))
           (_root_.ZerothHomotopy.sound (γ.map continuous_snd))) := by rfl
+
 @[simp, grind =] theorem prodEquiv_mk {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (p : X × Y) : prodEquiv X Y (.mk p) = (.mk p.1, .mk p.2) := by rfl
+
 @[simp, grind =] theorem prodEquiv_symm_mk {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (x : X) (y : Y) : (prodEquiv X Y).symm (.mk x, .mk y) = .mk (x, y) := by rfl
+
 @[simp, grind =] theorem prodEquiv_fst {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (c : _root_.ZerothHomotopy (X × Y)) :
     (prodEquiv X Y c).1 = PaperLib.ZerothHomotopy.map ⟨Prod.fst, continuous_fst⟩ c :=
   _root_.ZerothHomotopy.rec (fun _ ↦ by rfl) c
+
 @[simp, grind =] theorem prodEquiv_snd {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (c : _root_.ZerothHomotopy (X × Y)) :
     (prodEquiv X Y c).2 = PaperLib.ZerothHomotopy.map ⟨Prod.snd, continuous_snd⟩ c :=
@@ -788,10 +841,12 @@ theorem zerothHomotopyMappingSpaceGroupEquiv_def (b₀ : B) :
     zerothHomotopyMappingSpaceGroupEquiv (G := G) b₀ =
       (mappingSpaceGroupHomeomorph b₀).symm.zerothHomotopyCongr.trans
         (PaperLib.ZerothHomotopy.prodEquiv G (TauCeti.BasedMap B G b₀ 1)) := by rfl
+
 @[simp, grind =] theorem zerothHomotopyMappingSpaceGroupEquiv_mk (b₀ : B) (f : C(B, G)) :
     zerothHomotopyMappingSpaceGroupEquiv b₀ (.mk f) =
       (.mk (f b₀), .mk ((mappingSpaceGroupHomeomorph b₀).symm f).2) := by
   simp [zerothHomotopyMappingSpaceGroupEquiv]
+
 @[simp, grind =] theorem zerothHomotopyMappingSpaceGroupEquiv_symm_mk (b₀ : B) (g : G)
     (f : TauCeti.BasedMap B G b₀ 1) :
     (zerothHomotopyMappingSpaceGroupEquiv b₀).symm (.mk g, .mk f) =

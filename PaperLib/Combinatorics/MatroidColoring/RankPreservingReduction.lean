@@ -355,9 +355,12 @@ variable {α : Type*}
 
 private lemma zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
   fin_cases x; exacts [Or.inl rfl, Or.inr rfl]
+
 private lemma zmod_two_ne_zero_iff (x : ZMod 2) : x ≠ 0 ↔ x = 1 := by
   rcases zmod_two_eq_zero_or_one x with rfl | rfl <;> simp
+
 private lemma zmod_two_add_self (x : ZMod 2) : x + x = 0 := by fin_cases x <;> (dsimp; decide)
+
 private lemma eval_finset_sum_finsupp {ι β : Type*} {s : Finset ι} (f : ι → β →₀ ZMod 2) (b : β) :
     (∑ i ∈ s, f i) b = ∑ i ∈ s, f i b := map_sum (Finsupp.lapply (R := ZMod 2) b) f s
 
@@ -529,10 +532,13 @@ private lemma exists_proper_flat_of_outClosed {M N : Matroid α} [M.Finite]
     disjointSum_restrict_contract_isRankPreservingReduction hFE⟩
 
 private def cycNext {k : ℕ} (hk : 0 < k) (i : Fin k) : Fin k := ⟨(i.1 + 1) % k, Nat.mod_lt _ hk⟩
+
 private def cycPrev {k : ℕ} (hk : 0 < k) (j : Fin k) : Fin k :=
   ⟨(j.1 + k - 1) % k, Nat.mod_lt _ hk⟩
+
 private lemma cycNext_lt {k : ℕ} (hk : 0 < k) {i : Fin k} (hi : i.1 + 1 < k) :
     (cycNext hk i).1 = i.1 + 1 := Nat.mod_eq_of_lt hi
+
 private lemma cycNext_last {k : ℕ} (hk : 0 < k) :
     cycNext hk ⟨k - 1, Nat.sub_lt hk zero_lt_one⟩ = ⟨0, hk⟩ := by
   ext; dsimp [cycNext]; have h1 : k - 1 + 1 = k := by omega
@@ -571,6 +577,7 @@ private lemma cycNext_ne_self {k : ℕ} (hk : 0 < k) (hk2 : 2 ≤ k) (i : Fin k)
 
 private def cycShift {k : ℕ} (hk : 0 < k) (s : ℕ) (t : Fin k) : Fin k :=
   ⟨(t.1 + s % k) % k, Nat.mod_lt _ hk⟩
+
 private def cycUnshift {k : ℕ} (hk : 0 < k) (s : ℕ) (j : Fin k) : Fin k :=
   ⟨(j.1 + k - s % k) % k, Nat.mod_lt _ hk⟩
 

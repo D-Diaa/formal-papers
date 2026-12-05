@@ -72,26 +72,32 @@ def rankGaussianTheta (d : ℕ) (t : ℝ) : ℝ :=
 /-- Definitional unfolding of `oneDimGaussianTheta` (`\label{def:us-ltb-one-dim-theta}`). -/
 theorem oneDimGaussianTheta_def (t : ℝ) :
     oneDimGaussianTheta t = ∑' (m : ℤ), Real.exp (-Real.pi * t ^ 2 * (m : ℝ) ^ 2) := rfl
+
 /-- Definitional unfolding of `nonzeroGaussianTail` (`\label{def:us-ltb-one-dim-theta}`). -/
 theorem nonzeroGaussianTail_def (t : ℝ) :
     nonzeroGaussianTail t =
       ∑' (m : ℕ), 2 * Real.exp (-Real.pi * t ^ 2 * ((m + 1 : ℕ) : ℝ) ^ 2) := rfl
+
 /-- Definitional unfolding of `rankGaussianTheta` (`\label{def:us-ltb-one-dim-theta}`). -/
 theorem rankGaussianTheta_def (d : ℕ) (t : ℝ) :
     rankGaussianTheta d t =
       ∑' (v : Fin d → ℤ), Real.exp (-Real.pi * t ^ 2 * ∑ i, (v i : ℝ) ^ 2) := rfl
+
 /-- Sign invariance of `oneDimGaussianTheta` (`\label{def:us-ltb-one-dim-theta}`). -/
 @[simp] theorem oneDimGaussianTheta_neg (t : ℝ) :
     oneDimGaussianTheta (-t) = oneDimGaussianTheta t := by simp [oneDimGaussianTheta]
+
 /-- Sign invariance of `nonzeroGaussianTail` (`\label{def:us-ltb-one-dim-theta}`). -/
 @[simp] theorem nonzeroGaussianTail_neg (t : ℝ) :
     nonzeroGaussianTail (-t) = nonzeroGaussianTail t := by simp [nonzeroGaussianTail]
+
 /-- Sign invariance of `rankGaussianTheta` (`\label{def:us-ltb-one-dim-theta}`). -/
 @[simp] theorem rankGaussianTheta_neg (d : ℕ) (t : ℝ) :
     rankGaussianTheta d (-t) = rankGaussianTheta d t := by simp [rankGaussianTheta]
 
 private lemma not_summable_const_nat {c : ℝ} (hc : c ≠ 0) : ¬ Summable (fun _ : ℕ => c) :=
   fun hs => hc (tendsto_const_nhds_iff.mp hs.tendsto_atTop_zero)
+
 private lemma not_summable_const_int {c : ℝ} (hc : c ≠ 0) : ¬ Summable (fun _ : ℤ => c) :=
   fun hs => not_summable_const_nat hc (hs.comp_injective Nat.cast_injective)
 
@@ -101,31 +107,37 @@ private lemma not_summable_const_int {c : ℝ} (hc : c ≠ 0) : ¬ Summable (fun
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, zero_mul,
     Real.exp_zero]
   exact tsum_eq_zero_of_not_summable (not_summable_const_int one_ne_zero)
+
 /-- At `t = 0`, `nonzeroGaussianTail 0 = 0` (`\label{def:us-ltb-one-dim-theta}`). -/
 @[simp] theorem nonzeroGaussianTail_zero : nonzeroGaussianTail 0 = 0 := by
   rw [nonzeroGaussianTail]
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, zero_mul,
     Real.exp_zero, mul_one]
   exact tsum_eq_zero_of_not_summable (not_summable_const_nat two_ne_zero)
+
 /-- In rank zero, `rankGaussianTheta 0 t = 1` (`\label{def:us-ltb-one-dim-theta}`). -/
 @[simp] theorem rankGaussianTheta_zero_rank (t : ℝ) : rankGaussianTheta 0 t = 1 := by
   rw [rankGaussianTheta, tsum_fintype]
   simp
 
 private def realGaussianProfile (t x : ℝ) : ℝ := Real.exp (-Real.pi * t ^ 2 * x ^ 2)
+
 private lemma realGaussianProfile_nonneg (t x : ℝ) : 0 ≤ realGaussianProfile t x :=
   Real.exp_nonneg _
+
 private lemma realGaussianProfile_antiOn (t : ℝ) : AntitoneOn (realGaussianProfile t) (Ici 0) := by
   intro x hx y _ hxy
   have hmul : (Real.pi * t ^ 2) * x ^ 2 ≤ (Real.pi * t ^ 2) * y ^ 2 :=
     mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx hxy 2) (by positivity)
   exact Real.exp_le_exp.mpr (by linarith)
+
 private lemma integrableOn_realGaussianProfile_Ioi {t : ℝ} (ht : t ≠ 0) :
     IntegrableOn (realGaussianProfile t) (Ioi 0) := by
   have hb : 0 < Real.pi * t ^ 2 := mul_pos Real.pi_pos (sq_pos_of_ne_zero ht)
   refine ((integrable_exp_neg_mul_sq hb).integrableOn (s := Ioi 0)).congr_fun
     (fun x _ => ?_) measurableSet_Ioi
   simp [realGaussianProfile, neg_mul]
+
 private lemma summable_realGaussianProfile_nat {t : ℝ} (ht : t ≠ 0) :
     Summable (fun n : ℕ => realGaussianProfile t n) :=
   (realGaussianProfile_antiOn t).summable_of_integrableOn_Ioi_zero
@@ -135,6 +147,7 @@ private lemma summable_realGaussianProfile_nat {t : ℝ} (ht : t ≠ 0) :
 theorem gaussianSummand_even (t : ℝ) :
     Function.Even (fun m : ℤ => Real.exp (-Real.pi * t ^ 2 * (m : ℝ) ^ 2)) :=
   fun m => by simp
+
 /-- Unconditional summability of the 1D lattice Gaussian family for `t ≠ 0`
 (`\label{lem:us-ltb-summable-symmetry}`). -/
 theorem summable_oneDimGaussian {t : ℝ} (ht : t ≠ 0) :
@@ -143,6 +156,7 @@ theorem summable_oneDimGaussian {t : ℝ} (ht : t ≠ 0) :
   have hnat : Summable (fun n : ℕ => Real.exp (-Real.pi * t ^ 2 * ((n : ℤ) : ℝ) ^ 2)) := by
     simpa [realGaussianProfile] using summable_realGaussianProfile_nat ht
   exact ⟨hnat, hnat.congr (fun _ => by simp)⟩
+
 /-- Summability of `nonzeroGaussianTail` for `t ≠ 0` (`\label{lem:us-ltb-summable-symmetry}`). -/
 theorem summable_nonzeroGaussianTail {t : ℝ} (ht : t ≠ 0) :
     Summable (fun m : ℕ => 2 * Real.exp (-Real.pi * t ^ 2 * ((m + 1 : ℕ) : ℝ) ^ 2)) :=
@@ -173,22 +187,27 @@ theorem oneDimGaussianTheta_eq_one_add_tail {t : ℝ} (ht : t ≠ 0) :
 /-- Nonnegativity of `oneDimGaussianTheta` (`\label{lem:us-ltb-positivity-mono}`). -/
 theorem oneDimGaussianTheta_nonneg (t : ℝ) : 0 ≤ oneDimGaussianTheta t :=
   tsum_nonneg (fun _ => Real.exp_nonneg _)
+
 /-- Nonnegativity of `nonzeroGaussianTail` (`\label{lem:us-ltb-positivity-mono}`). -/
 theorem nonzeroGaussianTail_nonneg (t : ℝ) : 0 ≤ nonzeroGaussianTail t :=
   tsum_nonneg (fun _ => mul_nonneg zero_le_two (Real.exp_nonneg _))
+
 /-- Strict positivity of `nonzeroGaussianTail` (`\label{lem:us-ltb-positivity-mono}`). -/
 theorem nonzeroGaussianTail_pos {t : ℝ} (ht : t ≠ 0) : 0 < nonzeroGaussianTail t := by
   have hle : 2 * Real.exp (-Real.pi * t ^ 2 * ((0 + 1 : ℕ) : ℝ) ^ 2) ≤ nonzeroGaussianTail t :=
     (summable_nonzeroGaussianTail ht).le_tsum 0
       (fun _ _ => mul_nonneg zero_le_two (Real.exp_nonneg _))
   exact lt_of_lt_of_le (mul_pos zero_lt_two (Real.exp_pos _)) hle
+
 /-- Strict origin lower bound `1 < θ₁(t)` for `t ≠ 0` (`\label{lem:us-ltb-positivity-mono}`). -/
 theorem one_lt_oneDimGaussianTheta {t : ℝ} (ht : t ≠ 0) : 1 < oneDimGaussianTheta t := by
   rw [oneDimGaussianTheta_eq_one_add_tail ht]
   linarith [nonzeroGaussianTail_pos ht]
+
 /-- Origin lower bound `1 ≤ θ₁(t)` for `t ≠ 0` (`\label{lem:us-ltb-positivity-mono}`). -/
 theorem one_le_oneDimGaussianTheta {t : ℝ} (ht : t ≠ 0) : 1 ≤ oneDimGaussianTheta t :=
   (one_lt_oneDimGaussianTheta ht).le
+
 /-- Dilation antitonicity of `nonzeroGaussianTail` (`\label{lem:us-ltb-positivity-mono}`). -/
 theorem nonzeroGaussianTail_le_of_le {t₁ t₂ : ℝ} (ht₁ : 0 < t₁) (hle : t₁ ≤ t₂) :
     nonzeroGaussianTail t₂ ≤ nonzeroGaussianTail t₁ := by
@@ -199,12 +218,14 @@ theorem nonzeroGaussianTail_le_of_le {t₁ t₂ : ℝ} (ht₁ : 0 < t₁) (hle :
   have hmul := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ht₁.le hle 2)
     (by positivity : 0 ≤ Real.pi * ((m + 1 : ℕ) : ℝ) ^ 2)
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) zero_le_two
+
 /-- Dilation antitonicity of `oneDimGaussianTheta` (`\label{lem:us-ltb-positivity-mono}`). -/
 theorem oneDimGaussianTheta_le_of_le {t₁ t₂ : ℝ} (ht₁ : 0 < t₁) (hle : t₁ ≤ t₂) :
     oneDimGaussianTheta t₂ ≤ oneDimGaussianTheta t₁ := by
   rw [oneDimGaussianTheta_eq_one_add_tail (ht₁.trans_le hle).ne',
     oneDimGaussianTheta_eq_one_add_tail ht₁.ne']
   linarith [nonzeroGaussianTail_le_of_le ht₁ hle]
+
 /-- `oneDimGaussianTheta` is antitone on `Set.Ioi 0` (`\label{lem:us-ltb-positivity-mono}`). -/
 theorem oneDimGaussianTheta_antiOn : AntitoneOn oneDimGaussianTheta (Ioi 0) :=
   fun _ hx _ _ hle => oneDimGaussianTheta_le_of_le hx hle
@@ -266,18 +287,22 @@ theorem rankGaussianTheta_eq_pow (d : ℕ) (t : ℝ) :
   induction d with
   | zero => simp
   | succ d ih => rw [rankGaussianTheta_succ, ih, pow_succ']
+
 /-- Upper bound `Θ_d(t) ≤ θ₁(t)^d` (`\label{prop:us-ltb-rank-factorization}`). -/
 theorem rankGaussianTheta_le_pow (d : ℕ) (t : ℝ) :
     rankGaussianTheta d t ≤ oneDimGaussianTheta t ^ d := (rankGaussianTheta_eq_pow d t).le
+
 /-- Nonnegativity of `rankGaussianTheta d t` (`\label{prop:us-ltb-rank-factorization}`). -/
 theorem rankGaussianTheta_nonneg (d : ℕ) (t : ℝ) : 0 ≤ rankGaussianTheta d t := by
   rw [rankGaussianTheta_eq_pow]
   exact pow_nonneg (oneDimGaussianTheta_nonneg t) d
+
 /-- Origin lower bound `1 ≤ Θ_d(t)` for `t ≠ 0` (`\label{prop:us-ltb-rank-factorization}`). -/
 theorem one_le_rankGaussianTheta (d : ℕ) {t : ℝ} (ht : t ≠ 0) :
     1 ≤ rankGaussianTheta d t := by
   rw [rankGaussianTheta_eq_pow]
   exact one_le_pow₀ (one_le_oneDimGaussianTheta ht)
+
 /-- Antitonicity of `rankGaussianTheta d` (`\label{prop:us-ltb-rank-factorization}`). -/
 theorem rankGaussianTheta_le_of_le (d : ℕ) {t₁ t₂ : ℝ} (ht₁ : 0 < t₁) (hle : t₁ ≤ t₂) :
     rankGaussianTheta d t₂ ≤ rankGaussianTheta d t₁ := by
@@ -309,11 +334,13 @@ theorem nonzeroGaussianTail_le_inv {t : ℝ} (ht : 0 < t) : nonzeroGaussianTail 
     rfl
   have hmul : 2 * (1 / (2 * t)) = 1 / t := by field_simp [ht.ne']
   linarith
+
 /-- Textbook Gaussian-integral cusp bound `θ₁(t) ≤ 1 + 1 / t` (`\label{thm:us-ltb-cusp-upper}`). -/
 theorem oneDimGaussianTheta_le_one_add_inv {t : ℝ} (ht : 0 < t) :
     oneDimGaussianTheta t ≤ 1 + 1 / t := by
   rw [oneDimGaussianTheta_eq_one_add_tail ht.ne']
   linarith [nonzeroGaussianTail_le_inv ht]
+
 /-- Rank-`d` cusp bound `Θ_d(t) ≤ (1 + 1 / t)^d` (`\label{thm:us-ltb-cusp-upper}`). -/
 theorem rankGaussianTheta_le_one_add_inv_pow (d : ℕ) {t : ℝ} (ht : 0 < t) :
     rankGaussianTheta d t ≤ (1 + 1 / t) ^ d := by
@@ -337,11 +364,13 @@ theorem one_div_two_mul_le_oneDimGaussianTheta {t : ℝ} (ht : 0 < t) :
     rfl
   rw [oneDimGaussianTheta_eq_one_add_tail ht.ne', htail]
   linarith
+
 /-- Rank-`d` cusp lower bound `(1 / (2 * t))^d ≤ Θ_d(t)` (`\label{thm:us-ltb-cusp-lower}`). -/
 theorem one_div_two_mul_pow_le_rankGaussianTheta (d : ℕ) {t : ℝ} (ht : 0 < t) :
     (1 / (2 * t)) ^ d ≤ rankGaussianTheta d t := by
   rw [rankGaussianTheta_eq_pow]
   exact pow_le_pow_left₀ (by positivity) (one_div_two_mul_le_oneDimGaussianTheta ht) d
+
 /-- Lattice-box lower bound `(1 + 2 * ⌊1 / t⌋) * exp(-π) ≤ θ₁(t)`
 (`\label{thm:us-ltb-cusp-lower}`). -/
 theorem latticeBox_mul_exp_neg_pi_le_oneDimGaussianTheta {t : ℝ} (ht : 0 < t) :
@@ -411,6 +440,7 @@ theorem nonzeroGaussianTail_le_geom {t : ℝ} (ht : 0 < t) :
   have hgeom_eval : (∑' m : ℕ, 2 * q * q ^ m) = 2 * q / (1 - q) := by
     rw [tsum_mul_left, tsum_geometric_of_lt_one hq0 hq1, div_eq_mul_inv]
   exact hle.trans_eq hgeom_eval
+
 /-- Large-`t` upper bound `θ₁(t) ≤ 1 + 2 / (π t²)` (`\label{thm:us-ltb-exp-tail}`). -/
 theorem oneDimGaussianTheta_le_one_add_two_div_pi_sq {t : ℝ} (ht : 0 < t) :
     oneDimGaussianTheta t ≤ 1 + 2 / (Real.pi * t ^ 2) := by
@@ -429,6 +459,7 @@ theorem oneDimGaussianTheta_le_one_add_two_div_pi_sq {t : ℝ} (ht : 0 < t) :
   rw [hnx] at hg
   rw [oneDimGaussianTheta_eq_one_add_tail ht.ne']
   exact add_le_add_right (hg.trans hratio) 1
+
 /-- Exponential tail decay `θ₁^{≠0}(t) ≤ C(t₀) exp(-π t²)` for `t ≥ t₀ > 0`
 (`\label{thm:us-ltb-exp-tail}`). -/
 theorem nonzeroGaussianTail_le_exp_cutoff {t₀ t : ℝ} (ht₀ : 0 < t₀) (ht : t₀ ≤ t) :
@@ -451,6 +482,7 @@ theorem nonzeroGaussianTail_le_exp_cutoff {t₀ t : ℝ} (ht₀ : 0 < t₀) (ht 
     _ = (2 / (1 - Real.exp (-Real.pi * t ^ 2))) * Real.exp (-Real.pi * t ^ 2) := by ring
     _ ≤ (2 / (1 - Real.exp (-Real.pi * t₀ ^ 2))) * Real.exp (-Real.pi * t ^ 2) :=
         mul_le_mul_of_nonneg_right hdiv_le (Real.exp_nonneg _)
+
 private lemma pow_sub_one_le_mul_pow_pred (d : ℕ) {u : ℝ} (hu : 1 ≤ u) :
     u ^ d - 1 ≤ (d : ℝ) * u ^ (d - 1) * (u - 1) := by
   induction d with
@@ -472,6 +504,7 @@ private lemma pow_sub_one_le_mul_pow_pred (d : ℕ) {u : ℝ} (hu : 1 ≤ u) :
         _ = ((k + 2 : ℕ) : ℝ) * u ^ (k + 1) * (u - 1) := by
             push_cast
             ring
+
 /-- Multi-dimensional nonzero lattice exponential decay `Θ_d(t) - 1 = O_{d, t₀}(exp(-π t²))`
 for `t ≥ t₀ > 0` (`\label{thm:us-ltb-exp-tail}`). -/
 theorem rankGaussianTheta_sub_one_le_exp_cutoff (d : ℕ) {t₀ t : ℝ}
@@ -522,6 +555,7 @@ theorem wittTorusThetaMajorant_def (r m₀ n : ℕ) (t : Fin r → ℝ) :
     wittTorusThetaMajorant r m₀ n t =
       rankGaussianTheta (2 * m₀ * n) 1 *
         ∏ i : Fin r, (rankGaussianTheta (2 * n) (t i)⁻¹ * rankGaussianTheta (2 * n) (t i)) := rfl
+
 /-- Definitional unfolding of `wittLatticeThetaSeries` (`\label{def:us-ltb-witt-majorant}`). -/
 theorem wittLatticeThetaSeries_def (r m₀ n : ℕ) (t : Fin r → ℝ) :
     wittLatticeThetaSeries r m₀ n t =
@@ -530,18 +564,22 @@ theorem wittLatticeThetaSeries_def (r m₀ n : ℕ) (t : Fin r → ℝ) :
           (∑ i : Fin r, (t i)⁻¹ ^ 2 * ∑ j : Fin (2 * n), (p.1 i j : ℝ) ^ 2) +
           (∑ k : Fin (2 * m₀ * n), (p.2.1 k : ℝ) ^ 2) +
           (∑ i : Fin r, (t i) ^ 2 * ∑ j : Fin (2 * n), (p.2.2 i j : ℝ) ^ 2))) := rfl
+
 /-- On an anisotropic space (`r = 0`), `wittTorusThetaMajorant` is constant
 (`\label{def:us-ltb-witt-majorant}`). -/
 @[simp] theorem wittTorusThetaMajorant_zero_witt (m₀ n : ℕ) (t : Fin 0 → ℝ) :
     wittTorusThetaMajorant 0 m₀ n t = rankGaussianTheta (2 * m₀ * n) 1 := by
   simp [wittTorusThetaMajorant]
+
 /-- Degree `n = 0` identity (`\label{def:us-ltb-witt-majorant}`). -/
 @[simp] theorem wittTorusThetaMajorant_zero_deg (r m₀ : ℕ) (t : Fin r → ℝ) :
     wittTorusThetaMajorant r m₀ 0 t = 1 := by simp [wittTorusThetaMajorant]
+
 /-- Sign invariance `t ↦ -t` of `wittTorusThetaMajorant` (`\label{def:us-ltb-witt-majorant}`). -/
 @[simp] theorem wittTorusThetaMajorant_neg (r m₀ n : ℕ) (t : Fin r → ℝ) :
     wittTorusThetaMajorant r m₀ n (-t) = wittTorusThetaMajorant r m₀ n t := by
   simp only [wittTorusThetaMajorant, Pi.neg_apply, inv_neg, rankGaussianTheta_neg]
+
 /-- Weyl inversion symmetry `tᵢ ↦ tᵢ⁻¹` (`\label{def:us-ltb-witt-majorant}`). -/
 @[simp] theorem wittTorusThetaMajorant_inv (r m₀ n : ℕ) (t : Fin r → ℝ) :
     wittTorusThetaMajorant r m₀ n (fun i => (t i)⁻¹) = wittTorusThetaMajorant r m₀ n t := by
@@ -638,6 +676,7 @@ theorem wittTorusThetaMajorant_nonneg (r m₀ n : ℕ) (t : Fin r → ℝ) :
   rw [wittTorusThetaMajorant]
   refine mul_nonneg (rankGaussianTheta_nonneg _ 1) (Finset.prod_nonneg (fun _ _ => ?_))
   exact mul_nonneg (rankGaussianTheta_nonneg _ _) (rankGaussianTheta_nonneg _ _)
+
 /-- Origin lower bound `1 ≤ wittTorusThetaMajorant` (`\label{prop:us-ltb-witt-fubini}`). -/
 theorem one_le_wittTorusThetaMajorant (r m₀ n : ℕ) {t : Fin r → ℝ} (ht : ∀ i, t i ≠ 0) :
     1 ≤ wittTorusThetaMajorant r m₀ n t := by
@@ -710,6 +749,7 @@ theorem wittTorusThetaMajorant_le_cutoff_prod (r m₀ n : ℕ) {t₀ : ℝ} (ht�
           (by positivity)
     _ = (2 : ℝ) ^ (2 * m₀ * n) * (1 + 1 / t₀) ^ (4 * r * n) * ∏ i : Fin r, (t i) ^ (2 * n) := by
         ring
+
 /-- Full lattice theta series moderation bound (`\label{thm:us-ltb-weil-torus-upper}`). -/
 theorem wittLatticeThetaSeries_le_cutoff_prod (r m₀ n : ℕ) {t₀ : ℝ} (ht₀ : 0 < t₀)
     {t : Fin r → ℝ} (ht : ∀ i, t₀ ≤ t i) :
@@ -757,6 +797,7 @@ theorem cutoff_prod_le_wittTorusThetaMajorant (r m₀ n : ℕ) {t : Fin r → �
         mul_le_mul hcore hprod
           (mul_nonneg (by positivity) (Finset.prod_nonneg (fun i _ => pow_nonneg (ht i).le _)))
           (rankGaussianTheta_nonneg _ 1)
+
 /-- Combined two-sided polynomial growth equivalence (`\label{thm:us-ltb-weil-torus-lower}`). -/
 theorem exists_wittTorusThetaMajorant_growth_bounds (r m₀ n : ℕ) {t₀ : ℝ} (ht₀ : 0 < t₀) :
     ∃ C_min > 0, ∃ C_maj > 0, ∀ t : Fin r → ℝ, (∀ i, t₀ ≤ t i) →
@@ -774,21 +815,25 @@ theorem oneDimGaussianTheta_witness_unit :
     1 < oneDimGaussianTheta 1 ∧ oneDimGaussianTheta 1 ≤ 2 :=
   ⟨one_lt_oneDimGaussianTheta one_ne_zero,
     (oneDimGaussianTheta_le_one_add_inv zero_lt_one).trans (by norm_num)⟩
+
 /-- Concrete cusp enclosure `2 ≤ θ₁(1 / 4) ≤ 5` (`\label{prop:us-ltb-concrete-witnesses}`). -/
 theorem oneDimGaussianTheta_witness_quarter :
     2 ≤ oneDimGaussianTheta (1 / 4) ∧ oneDimGaussianTheta (1 / 4) ≤ 5 := by
   have ht : (0 : ℝ) < 1 / 4 := by norm_num
   exact ⟨le_trans (by norm_num) (one_div_two_mul_le_oneDimGaussianTheta ht),
     (oneDimGaussianTheta_le_one_add_inv ht).trans (by norm_num)⟩
+
 /-- Concrete enclosure `0 < θ₁^{≠0}(1) ≤ 1` (`\label{prop:us-ltb-concrete-witnesses}`). -/
 theorem nonzeroGaussianTail_witness_unit :
     0 < nonzeroGaussianTail 1 ∧ nonzeroGaussianTail 1 ≤ 1 :=
   ⟨nonzeroGaussianTail_pos one_ne_zero,
     (nonzeroGaussianTail_le_inv zero_lt_one).trans (by norm_num)⟩
+
 /-- Concrete enclosure `0 < θ₁^{≠0}(2) ≤ 1 / 2` (`\label{prop:us-ltb-concrete-witnesses}`). -/
 theorem nonzeroGaussianTail_witness_two :
     0 < nonzeroGaussianTail 2 ∧ nonzeroGaussianTail 2 ≤ 1 / 2 :=
   ⟨nonzeroGaussianTail_pos two_ne_zero, nonzeroGaussianTail_le_inv zero_lt_two⟩
+
 /-- Concrete enclosure `1 < Θ₂(1) ≤ 4` (`\label{prop:us-ltb-concrete-witnesses}`). -/
 theorem rankGaussianTheta_witness_quad :
     1 < rankGaussianTheta 2 1 ∧ rankGaussianTheta 2 1 ≤ 4 := by
@@ -796,6 +841,7 @@ theorem rankGaussianTheta_witness_quad :
   have h1 := one_lt_oneDimGaussianTheta (t := 1) one_ne_zero
   have h2 := oneDimGaussianTheta_witness_unit.2
   exact ⟨by nlinarith, by nlinarith [oneDimGaussianTheta_nonneg 1]⟩
+
 /-- Concrete enclosure `16 ≤ Θ₄(1 / 4) ≤ 625` (`\label{prop:us-ltb-concrete-witnesses}`). -/
 theorem rankGaussianTheta_witness_dim_four :
     16 ≤ rankGaussianTheta 4 (1 / 4) ∧ rankGaussianTheta 4 (1 / 4) ≤ 625 := by
@@ -865,6 +911,7 @@ theorem wittLatticeThetaSeries_witness_u21 :
       wittLatticeThetaSeries 1 1 1 (fun _ => 2) ≤ 81 := by
   rw [wittLatticeThetaSeries_eq_majorant 1 1 1 (fun _ => two_ne_zero)]
   exact wittTorusThetaMajorant_witness_u21
+
 /-- Concrete witness for `wittLatticeThetaSeries` on anisotropic `U(2, 0)` (`r = 0, m₀ = 2, n = 1`)
 (`\label{prop:us-ltb-concrete-witnesses}`). -/
 theorem wittLatticeThetaSeries_witness_anisotropic :

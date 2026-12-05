@@ -191,8 +191,11 @@ private noncomputable def bmComb (c0 c1 c2 c3 : ℂ) :
   c0 • lagDistOp 0 + c1 • lagDistOp 1 + c2 • lagDistOp 2 + c3 • lagDistOp 3
 
 private noncomputable def lagProj14 := bmComb (1 / 135) (1 / 135) (1 / 135) (1 / 135)
+
 private noncomputable def lagProj5 := bmComb (7 / 27) (5 / 54) (1 / 108) (-7 / 216)
+
 private noncomputable def lagProjM1 := bmComb (28 / 45) (-2 / 45) (-2 / 45) (7 / 180)
+
 private noncomputable def lagProjM7 := bmComb (1 / 9) (-1 / 18) (1 / 36) (-1 / 72)
 
 private lemma bmComb_comm_sp6F2LagRep (c0 c1 c2 c3 : ℂ) (g : GLSymplecticFin 3 (ZMod 2)) :

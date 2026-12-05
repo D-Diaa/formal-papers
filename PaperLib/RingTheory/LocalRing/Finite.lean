@@ -660,10 +660,15 @@ private lemma add_sq_f4 (a b : GaloisField 2 2) : (a + b) ^ 2 = a ^ 2 + b ^ 2 :=
   add_pow_char a b 2
 
 noncomputable instance : Zero F4SkewDual := ⟨⟨0, 0⟩⟩
+
 noncomputable instance : One F4SkewDual := ⟨⟨1, 0⟩⟩
+
 noncomputable instance : Add F4SkewDual := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 noncomputable instance : Neg F4SkewDual := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 noncomputable instance : Sub F4SkewDual := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 noncomputable instance : Mul F4SkewDual :=
   ⟨fun x y ↦ ⟨x.fst * y.fst, x.fst * y.snd + x.snd * y.fst ^ 2⟩⟩
 

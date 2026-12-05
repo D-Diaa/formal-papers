@@ -55,24 +55,30 @@ noncomputable def sparseDensity (p : ℝ) (X Y : Finset V) : ℝ := (G.edgeDensi
 /-- Definitional equality unfolding `G.sparseDensity p X Y`. -/
 lemma sparseDensity_def (p : ℝ) (X Y : Finset V) :
     G.sparseDensity p X Y = (G.edgeDensity X Y : ℝ) / p := by rfl
+
 /-- At `p = 1`, sparse edge density agrees with `G.edgeDensity X Y`. -/
 @[simp, grind =] lemma sparseDensity_one (X Y : Finset V) :
     G.sparseDensity 1 X Y = (G.edgeDensity X Y : ℝ) := by simp [sparseDensity_def]
+
 /-- Sparse edge density is symmetric in the vertex sets `X` and `Y`. -/
 lemma sparseDensity_comm (p : ℝ) (X Y : Finset V) :
     G.sparseDensity p X Y = G.sparseDensity p Y X := by simp [sparseDensity_def, G.edgeDensity_comm]
+
 /-- Sparse edge density is nonnegative whenever `0 ≤ p`. -/
 lemma sparseDensity_nonneg {p : ℝ} (hp : 0 ≤ p) (X Y : Finset V) : 0 ≤ G.sparseDensity p X Y :=
   div_nonneg (Rat.cast_nonneg.mpr (G.edgeDensity_nonneg X Y)) hp
+
 /-- The empty graph has zero sparse density on every pair `(X, Y)`. -/
 @[simp, grind =] lemma sparseDensity_bot (p : ℝ) (X Y : Finset V) :
     (⊥ : SimpleGraph V).sparseDensity p X Y = 0 := by
   have h : (⊥ : SimpleGraph V).interedges X Y = ∅ :=
     eq_empty_iff_forall_notMem.mpr fun _ hx ↦ ((⊥ : SimpleGraph V).mem_interedges_iff.mp hx).2.2
   simp [sparseDensity_def, edgeDensity_def, h]
+
 /-- Sparse density vanishes when the left vertex set is empty. -/
 @[simp, grind =] lemma sparseDensity_empty_left (p : ℝ) (Y : Finset V) :
     G.sparseDensity p ∅ Y = 0 := by simp [sparseDensity_def]
+
 /-- Sparse density vanishes when the right vertex set is empty. -/
 @[simp, grind =] lemma sparseDensity_empty_right (p : ℝ) (X : Finset V) :
     G.sparseDensity p X ∅ = 0 := by simp [sparseDensity_def]
@@ -82,11 +88,13 @@ lemma sparseDensity_nonneg {p : ℝ} (hp : 0 ≤ p) (X Y : Finset V) : 0 ≤ G.s
 def IsSparseRegular (ε p : ℝ) (X Y : Finset V) : Prop :=
   ∀ X' ⊆ X, ∀ Y' ⊆ Y, ε * (#X : ℝ) ≤ (#X' : ℝ) → ε * (#Y : ℝ) ≤ (#Y' : ℝ) →
     |G.sparseDensity p X' Y' - G.sparseDensity p X Y| ≤ ε
+
 /-- Definitional equality unfolding `G.IsSparseRegular ε p X Y`. -/
 lemma isSparseRegular_def (ε p : ℝ) (X Y : Finset V) :
     G.IsSparseRegular ε p X Y =
       (∀ X' ⊆ X, ∀ Y' ⊆ Y, ε * (#X : ℝ) ≤ (#X' : ℝ) → ε * (#Y : ℝ) ≤ (#Y' : ℝ) →
         |G.sparseDensity p X' Y' - G.sparseDensity p X Y| ≤ ε) := by rfl
+
 /-- `(ε, p)`-sparse-regularity is symmetric in `(X, Y)`. -/
 lemma isSparseRegular_comm (ε p : ℝ) (X Y : Finset V) :
     G.IsSparseRegular ε p X Y ↔ G.IsSparseRegular ε p Y X :=
@@ -94,9 +102,11 @@ lemma isSparseRegular_comm (ε p : ℝ) (X Y : Finset V) :
       rw [G.sparseDensity_comm p Y' X', G.sparseDensity_comm p Y X]; exact h X' hX' Y' hY' hcX hcY,
     fun h X' hX' Y' hY' hcX hcY ↦ by
       rw [G.sparseDensity_comm p X' Y', G.sparseDensity_comm p X Y]; exact h Y' hY' X' hX' hcY hcX⟩
+
 /-- In the empty graph, every pair `(X, Y)` is `(ε, p)`-sparse-regular for `0 ≤ ε`. -/
 lemma isSparseRegular_bot {ε p : ℝ} (hε : 0 ≤ ε) (X Y : Finset V) :
     (⊥ : SimpleGraph V).IsSparseRegular ε p X Y := fun _ _ _ _ _ _ ↦ by simp [hε]
+
 /-- Every pair `(X, Y)` is `(ε, p)`-sparse-regular when `1 ≤ ε`. -/
 lemma isSparseRegular_of_one_le {ε p : ℝ} (hε : 1 ≤ ε) (X Y : Finset V) :
     G.IsSparseRegular ε p X Y := fun X' hX' Y' hY' hcX hcY ↦ by
@@ -111,16 +121,19 @@ def IsUpperUniform [Fintype V] (η b p : ℝ) : Prop :=
   ∀ U W : Finset V, Disjoint U W →
     η * (Fintype.card V : ℝ) ≤ (#U : ℝ) → η * (Fintype.card V : ℝ) ≤ (#W : ℝ) →
     (G.edgeDensity U W : ℝ) ≤ b * p
+
 /-- Definitional equality unfolding `G.IsUpperUniform η b p`. -/
 lemma isUpperUniform_def [Fintype V] (η b p : ℝ) :
     G.IsUpperUniform η b p =
       (∀ U W : Finset V, Disjoint U W →
         η * (Fintype.card V : ℝ) ≤ (#U : ℝ) → η * (Fintype.card V : ℝ) ≤ (#W : ℝ) →
         (G.edgeDensity U W : ℝ) ≤ b * p) := by rfl
+
 /-- Every graph is `(η, b, 1)`-upper-uniform whenever `1 ≤ b`. -/
 lemma isUpperUniform_one_of_one_le [Fintype V] {η b : ℝ} (hb : 1 ≤ b) :
     G.IsUpperUniform η b 1 := fun U W _ _ _ ↦ by
   rw [mul_one]; exact (Rat.cast_le.mpr (G.edgeDensity_le_one U W)).trans (by simpa using hb)
+
 /-- The empty graph is `(η, b, p)`-upper-uniform whenever `0 ≤ b` and `0 ≤ p`. -/
 lemma isUpperUniform_bot [Fintype V] {η b p : ℝ} (hb : 0 ≤ b) (hp : 0 ≤ p) :
     (⊥ : SimpleGraph V).IsUpperUniform η b p := fun U W _ _ _ ↦ by
@@ -132,6 +145,7 @@ lemma isUpperUniform_bot [Fintype V] {η b p : ℝ} (hb : 0 ≤ b) (hp : 0 ≤ p
 noncomputable def irregularSparsePairs [Fintype V] [DecidableEq V] (ε p : ℝ)
     (P : Finpartition (Finset.univ : Finset V)) : Finset (Finset V × Finset V) := by
   classical exact P.parts.offDiag.filter fun x ↦ ¬ G.IsSparseRegular ε p x.1 x.2
+
 /-- The empty graph has no `(ε, p)`-irregular off-diagonal pairs for `0 ≤ ε`. -/
 lemma irregularSparsePairs_bot [Fintype V] [DecidableEq V] {ε p : ℝ} (hε : 0 ≤ ε)
     (P : Finpartition (Finset.univ : Finset V)) :
@@ -147,9 +161,11 @@ variable {G}
     G.IsSparseRegular ε p X Y ↔
       ∀ X' ⊆ X, ∀ Y' ⊆ Y, ε * (#X : ℝ) ≤ (#X' : ℝ) → ε * (#Y : ℝ) ≤ (#Y' : ℝ) →
         |G.sparseDensity p X' Y' - G.sparseDensity p X Y| ≤ ε := Iff.rfl
+
 /-- Symmetry of `G.IsSparseRegular ε p X Y` in `X` and `Y`. -/
 lemma IsSparseRegular.symm {ε p : ℝ} {X Y : Finset V} (h : G.IsSparseRegular ε p X Y) :
     G.IsSparseRegular ε p Y X := (G.isSparseRegular_comm ε p X Y).mp h
+
 /-- Monotonicity of `G.IsSparseRegular ε p X Y` in the tolerance `ε`. -/
 lemma IsSparseRegular.mono_eps {ε ε' p : ℝ} {X Y : Finset V} (h : G.IsSparseRegular ε p X Y)
     (hε : ε ≤ ε') : G.IsSparseRegular ε' p X Y := fun X' hX' Y' hY' hcX hcY ↦
@@ -178,11 +194,13 @@ theorem IsSparseRegular.isUniform_of_lt {ε ε' : ℝ} {X Y : Finset V}
       ∀ U W : Finset V, Disjoint U W →
         η * (Fintype.card V : ℝ) ≤ (#U : ℝ) → η * (Fintype.card V : ℝ) ≤ (#W : ℝ) →
         (G.edgeDensity U W : ℝ) ≤ b * p := Iff.rfl
+
 /-- Upper-uniformity bounds `G.sparseDensity p U W ≤ b` on large disjoint pairs for `0 < p`. -/
 lemma IsUpperUniform.sparseDensity_le [Fintype V] {η b p : ℝ} (h : G.IsUpperUniform η b p)
     (hp : 0 < p) {U W : Finset V} (hd : Disjoint U W) (hU : η * (Fintype.card V : ℝ) ≤ (#U : ℝ))
     (hW : η * (Fintype.card V : ℝ) ≤ (#W : ℝ)) : G.sparseDensity p U W ≤ b := by
   rw [G.sparseDensity_def, div_le_iff₀ hp]; exact h U W hd hU hW
+
 /-- Membership characterization for `G.irregularSparsePairs ε p P`. -/
 @[simp, grind =] lemma mem_irregularSparsePairs_iff [Fintype V] [DecidableEq V] {ε p : ℝ}
     {P : Finpartition (Finset.univ : Finset V)} {x : Finset V × Finset V} :
@@ -963,6 +981,7 @@ lemma isKlrGoodOutcome_def {m : ℕ} (F : SimpleGraph (Fin m)) (ε d β : ℝ) (
             (#(H.edgeFinset \ H'.edgeFinset) : ℝ) ≤ β * p * (n : ℝ) ^ 2 →
             ∃ f : Fin m → Fin (m * n),
               (∀ i, f i ∈ V i) ∧ ∀ i j : Fin m, F.Adj i j → H'.Adj (f i) (f j)) := by rfl
+
 /-- Equivalence characterization of `F.IsKlrGoodOutcome ε d β n p G`. -/
 @[simp, grind =] lemma isKlrGoodOutcome_iff {m : ℕ} {F : SimpleGraph (Fin m)} {ε d β : ℝ}
     {n : ℕ} {p : ℝ} {G : SimpleGraph (Fin (m * n))} :
@@ -982,6 +1001,7 @@ noncomputable def klrGoodProb {m : ℕ} (F : SimpleGraph (Fin m)) (ε d β : ℝ
   ∑ E ∈ (⊤ : SimpleGraph (Fin (m * n))).edgeFinset.powerset,
     Set.indicator {E | F.IsKlrGoodOutcome ε d β n p (edgeSampleGraph E)}
       (Finset.bernoulliWeight p (⊤ : SimpleGraph (Fin (m * n))).edgeFinset) E
+
 /-- Definitional equality unfolding `F.klrGoodProb ε d β n p`. -/
 lemma klrGoodProb_def {m : ℕ} (F : SimpleGraph (Fin m)) (ε d β : ℝ) (n : ℕ) (p : ℝ) :
     F.klrGoodProb ε d β n p =
@@ -1138,10 +1158,12 @@ def starGraphFin3 : SimpleGraph (Fin 3) where
 scoped instance instDecidableRelStarGraphFin3 : DecidableRel starGraphFin3.Adj := fun i j ↦
   inferInstanceAs (Decidable ((i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨
     (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0)))
+
 /-- Adjacency characterization for `starGraphFin3`. -/
 lemma starGraphFin3_adj {i j : Fin 3} :
     starGraphFin3.Adj i j ↔ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨
       (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) := Iff.rfl
+
 /-- `starGraphFin3` has exactly `2` edges. -/
 lemma card_edgeFinset_starGraphFin3 : #starGraphFin3.edgeFinset = 2 := by
   have heq : starGraphFin3.edgeFinset = {s(0, 1), s(0, 2)} := by

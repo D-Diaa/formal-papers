@@ -101,28 +101,35 @@ noncomputable def rightHomEquivOfIsComplement' {K : Subgroup E}
 theorem rightHomEquivOfIsComplement'_def {K : Subgroup E} (hK : S.inl.range.IsComplement' K) :
     rightHomEquivOfIsComplement' hK = MulEquiv.ofBijective (S.rightHom.comp K.subtype)
       (bijective_rightHom_comp_of_isComplement' hK) := (rfl)
+
 @[simp, grind =] theorem rightHomEquivOfIsComplement'_apply {K : Subgroup E}
     (hK : S.inl.range.IsComplement' K) (k : K) :
     rightHomEquivOfIsComplement' hK k = S.rightHom (k : E) := (rfl)
+
 /-- Homomorphic splitting of `S` associated to a complement `K` of `S.inl.range` in `E`. -/
 noncomputable def splittingOfIsComplement' {K : Subgroup E} (hK : S.inl.range.IsComplement' K) :
     S.Splitting where
   toMonoidHom := K.subtype.comp (rightHomEquivOfIsComplement' hK).symm.toMonoidHom
   rightInverse_rightHom g := (rightHomEquivOfIsComplement' hK).apply_symm_apply g
+
 theorem splittingOfIsComplement'_def {K : Subgroup E} (hK : S.inl.range.IsComplement' K) :
     (S.splittingOfIsComplement' hK).toMonoidHom =
       K.subtype.comp (rightHomEquivOfIsComplement' hK).symm.toMonoidHom := (rfl)
+
 @[simp] theorem splittingOfIsComplement'_range {K : Subgroup E}
     (hK : S.inl.range.IsComplement' K) : (S.splittingOfIsComplement' hK).toMonoidHom.range = K := by
   rw [splittingOfIsComplement'_def, MonoidHom.range_comp]; simp [← MonoidHom.range_eq_map]
+
 @[simp] theorem splittingOfIsComplement'_rightHom {K : Subgroup E}
     (hK : S.inl.range.IsComplement' K) (k : K) :
     S.splittingOfIsComplement' hK (S.rightHom (k : E)) = k := by
   change ((rightHomEquivOfIsComplement' hK).symm (rightHomEquivOfIsComplement' hK k) : E) = k
   rw [MulEquiv.symm_apply_apply]
+
 @[simp] theorem splittingOfIsComplement'_range_self (s : S.Splitting) :
     S.splittingOfIsComplement' s.isComplement'_range = s :=
   Splitting.eq_of_range_eq _ _ (splittingOfIsComplement'_range s.isComplement'_range)
+
 variable (S) in
 /-- Canonical bijection between homomorphic splittings of `S` and subgroup complements of
 `S.inl.range` in `E`, with no commutativity assumptions on `N`. -/
@@ -132,17 +139,22 @@ noncomputable def splittingEquivIsComplement' :
   invFun K := S.splittingOfIsComplement' K.2
   left_inv s := S.splittingOfIsComplement'_range_self s
   right_inv K := Subtype.ext (S.splittingOfIsComplement'_range K.2)
+
 theorem splittingEquivIsComplement'_def (s : S.Splitting) :
     S.splittingEquivIsComplement' s = ⟨s.toMonoidHom.range, s.isComplement'_range⟩ := (rfl)
+
 @[simp, grind =] theorem splittingEquivIsComplement'_apply_coe (s : S.Splitting) :
     (S.splittingEquivIsComplement' s : Subgroup E) = s.toMonoidHom.range := (rfl)
+
 @[simp, grind =] theorem splittingEquivIsComplement'_symm_apply
     (K : {K : Subgroup E // S.inl.range.IsComplement' K}) :
     S.splittingEquivIsComplement'.symm K = S.splittingOfIsComplement' K.2 := (rfl)
+
 /-- The kernel image `S.inl.range` admits a subgroup complement in `E` iff `S` splits. -/
 theorem exists_isComplement'_iff_nonempty_splitting :
     (∃ K : Subgroup E, S.inl.range.IsComplement' K) ↔ Nonempty S.Splitting := by
   rw [← nonempty_subtype]; exact S.splittingEquivIsComplement'.nonempty_congr.symm
+
 /-- Two splittings of `S` satisfy `S.IsConj s₁ s₂` iff their ranges are
 `S.inl.range`-conjugate complements in `E`. -/
 theorem isConj_iff_exists_mem_conjAct_smul_eq (s₁ s₂ : S.Splitting) :
@@ -163,11 +175,13 @@ theorem isConj_iff_exists_mem_conjAct_smul_eq (s₁ s₂ : S.Splitting) :
     obtain ⟨g', hg'⟩ := hmem; have hgg' : g' = g := by simpa using congrArg S.rightHom hg'
     have hres : s₁ g = S.inl n * s₂ g * (S.inl n)⁻¹ := by simpa [hgg'] using hg'
     exact hres
+
 /-- Two splittings of `S` satisfy `S.IsConj s₁ s₂` iff their ranges are `E`-conjugate. -/
 theorem isConj_iff_exists_conjAct_smul_eq (s₁ s₂ : S.Splitting) :
     S.IsConj s₁ s₂ ↔
       ∃ e : E, ConjAct.toConjAct e • s₂.toMonoidHom.range = s₁.toMonoidHom.range := by
   rw [isConj_iff_exists_mem_conjAct_smul_eq, s₂.isComplement'_range.exists_conjAct_smul_eq_iff]
+
 private lemma quotientExtension_isConj_iff_isConj
     (t₁ t₂ : S.inl.range.quotientExtension.Splitting) :
     S.inl.range.quotientExtension.IsConj t₁ t₂ ↔
@@ -176,6 +190,7 @@ private lemma quotientExtension_isConj_iff_isConj
   rw [Subgroup.quotientExtension_isConj_iff_exists_mem_conjAct_smul_eq,
     isConj_iff_exists_mem_conjAct_smul_eq]
   simp [splittingEquivIsComplement'_symm_apply, splittingOfIsComplement'_range]
+
 private noncomputable def quotientConjClassesEquivConjClasses (S : GroupExtension N E G) :
     S.inl.range.quotientExtension.ConjClasses ≃ S.ConjClasses :=
   Equiv.ofBijective
@@ -192,6 +207,7 @@ private noncomputable def quotientConjClassesEquivConjClasses (S : GroupExtensio
           S.ConjClasses) = Quotient.mk _ s
         rw [S.inl.range.quotientSplittingEquiv.apply_symm_apply,
           S.splittingEquivIsComplement'.symm_apply_apply]⟩⟩
+
 variable (S) in
 /-- Canonical bijection between `S.inl.range`-conjugacy classes of complements of `S.inl.range`
 and `N`-conjugacy classes of splittings `S.ConjClasses`. -/
@@ -199,6 +215,7 @@ noncomputable def complementConjClassesEquivConjClasses :
     S.inl.range.ComplementConjClasses ≃ S.ConjClasses :=
   S.inl.range.complementConjClassesEquivQuotientConjClasses.trans
     (quotientConjClassesEquivConjClasses S)
+
 @[simp] theorem complementConjClassesEquivConjClasses_mk
     (K : {K : Subgroup E // S.inl.range.IsComplement' K}) :
     S.complementConjClassesEquivConjClasses (Quotient.mk _ K) =
@@ -210,6 +227,7 @@ noncomputable def complementConjClassesEquivConjClasses :
     (S.inl.range.quotientSplittingEquiv (S.inl.range.quotientSplittingEquiv.symm K))) :
     S.ConjClasses) = _
   rw [S.inl.range.quotientSplittingEquiv.apply_symm_apply]
+
 @[simp] theorem complementConjClassesEquivConjClasses_symm_mk (s : S.Splitting) :
     S.complementConjClassesEquivConjClasses.symm (Quotient.mk _ s) =
       Quotient.mk _ (S.splittingEquivIsComplement' s) := by
@@ -239,10 +257,12 @@ def derivationComplement (d : G → M) (hd : IsMulCocycle₁ d) : Subgroup E :=
 
 theorem derivationComplement_def (d : G → M) (hd : IsMulCocycle₁ d) :
     s.derivationComplement hact d hd = (s.ofMulCocycle₁ hact ⟨d, hd⟩).toMonoidHom.range := (rfl)
+
 @[simp, grind =] theorem mem_derivationComplement_iff (d : G → M) (hd : IsMulCocycle₁ d) (e : E) :
     e ∈ s.derivationComplement hact d hd ↔ ∃ g : G, S.inl (d g) * s g = e := by
   rw [derivationComplement_def]
   simp only [MonoidHom.mem_range, toMonoidHom_apply, ofMulCocycle₁_apply]
+
 /-- Quantifier-free characterization of membership in `s.derivationComplement hact d hd`. -/
 theorem mem_derivationComplement_iff_eq (d : G → M) (hd : IsMulCocycle₁ d) (e : E) :
     e ∈ s.derivationComplement hact d hd ↔ S.inl (d (S.rightHom e)) * s (S.rightHom e) = e := by
@@ -250,13 +270,16 @@ theorem mem_derivationComplement_iff_eq (d : G → M) (hd : IsMulCocycle₁ d) (
   have hr : S.rightHom e = g := by
     rw [← hg, map_mul, S.rightHom_inl, one_mul, s.rightHom_splitting]
   rw [hr, hg]
+
 @[simp] theorem derivationComplement_one (hd : IsMulCocycle₁ (1 : G → M)) :
     s.derivationComplement hact 1 hd = s.toMonoidHom.range := by
   ext e; simp [mem_derivationComplement_iff, MonoidHom.mem_range]
+
 /-- The subgroup `s.derivationComplement hact d hd` complements `S.inl.range` in `E`. -/
 theorem isComplement'_derivationComplement (d : G → M) (hd : IsMulCocycle₁ d) :
     S.inl.range.IsComplement' (s.derivationComplement hact d hd) :=
   (s.ofMulCocycle₁ hact ⟨d, hd⟩).isComplement'_range
+
 /-- Distinct derivations produce distinct complements of `S.inl.range`. -/
 theorem derivationComplement_injective {d₁ d₂ : G → M}
     (hd₁ : IsMulCocycle₁ d₁) (hd₂ : IsMulCocycle₁ d₂)
@@ -265,24 +288,29 @@ theorem derivationComplement_injective {d₁ d₂ : G → M}
       (s.mulCocycle₁Equiv hact).symm ⟨d₂, hd₂⟩ := by
     rw [mulCocycle₁Equiv_symm_apply, mulCocycle₁Equiv_symm_apply]; exact eq_of_range_eq _ _ h
   exact congrArg Subtype.val ((s.mulCocycle₁Equiv hact).symm.injective heq)
+
 /-- Canonical equivalence between derivations (`IsMulCocycle₁`) and subgroup complements of
 `S.inl.range` in `E`, relative to `s`. -/
 noncomputable def derivationComplementEquiv :
     {d : G → M // IsMulCocycle₁ d} ≃ {K : Subgroup E // S.inl.range.IsComplement' K} :=
   (s.mulCocycle₁Equiv hact).symm.trans S.splittingEquivIsComplement'
+
 theorem derivationComplementEquiv_def :
     s.derivationComplementEquiv hact =
       (s.mulCocycle₁Equiv hact).symm.trans S.splittingEquivIsComplement' := (rfl)
+
 @[simp, grind =] theorem derivationComplementEquiv_apply_coe (d : {d : G → M // IsMulCocycle₁ d}) :
     (s.derivationComplementEquiv hact d : Subgroup E) = s.derivationComplement hact d.1 d.2 := by
   change (S.splittingEquivIsComplement' ((s.mulCocycle₁Equiv hact).symm d) : Subgroup E) = _
   rw [splittingEquivIsComplement'_apply_coe, mulCocycle₁Equiv_symm_apply, derivationComplement_def]
+
 @[simp, grind =] theorem derivationComplementEquiv_symm_apply
     (K : {K : Subgroup E // S.inl.range.IsComplement' K}) :
     (s.derivationComplementEquiv hact).symm K =
       s.toMulCocycle₁ hact (S.splittingOfIsComplement' K.2) := by
   change (s.mulCocycle₁Equiv hact) (S.splittingEquivIsComplement'.symm K) = _
   rw [splittingEquivIsComplement'_symm_apply, mulCocycle₁Equiv_apply]
+
 /-- **Existence and presentation of complements via derivations**: `K ≤ E` complements
 `S.inl.range` iff `K = s.derivationComplement hact d hd` for a derivation `d`. -/
 theorem isComplement'_iff_exists_derivationComplement (K : Subgroup E) :
@@ -292,6 +320,7 @@ theorem isComplement'_iff_exists_derivationComplement (K : Subgroup E) :
   let d := (s.derivationComplementEquiv hact).symm ⟨K, hK⟩; refine ⟨d.1, d.2, ?_⟩
   rw [← s.derivationComplementEquiv_apply_coe hact d]
   exact congrArg Subtype.val ((s.derivationComplementEquiv hact).apply_symm_apply ⟨K, hK⟩)
+
 /-- **Uniqueness and existence of the derivation of a complement**: every complement `K` of
 `S.inl.range` in `E` arises from a unique multiplicative $1$-cocycle `d : G → M`. -/
 theorem existsUnique_isMulCocycle₁_derivationComplement_eq {K : Subgroup E}
@@ -304,6 +333,7 @@ theorem existsUnique_isMulCocycle₁_derivationComplement_eq {K : Subgroup E}
   · have hsub : (s.derivationComplementEquiv hact d : Subgroup E) = K := by
       rw [s.derivationComplementEquiv_apply_coe hact d]; exact hd
     exact (s.derivationComplementEquiv hact).eq_symm_apply.mpr (Subtype.ext hsub)
+
 /-- Bridge to crossed projections: for `K = s.derivationComplement hact d hd`, the crossed
 projection of `s g` with respect to `S.inl.range` and `K` equals `S.inl (d g)⁻¹`. -/
 theorem coe_crossedProjection_derivationComplement_splitting (d : G → M) (hd : IsMulCocycle₁ d)
@@ -316,6 +346,7 @@ theorem coe_crossedProjection_derivationComplement_splitting (d : G → M) (hd :
   have hcp := (s.isComplement'_derivationComplement hact d hd).crossedProjection_mul
     ⟨S.inl (d g)⁻¹, (d g)⁻¹, rfl⟩ ⟨S.inl (d g) * s g, hmemK⟩
   rw [← hdecomp] at hcp; exact congrArg Subtype.val hcp
+
 /-- Fixed-element conjugacy of derivation complements: `ConjAct.toConjAct (S.inl m)` conjugates
 `s.derivationComplement hact d₁ hd₁` to `s.derivationComplement hact d₂ hd₂` iff
 `d₂ g / d₁ g = g • m⁻¹ / m⁻¹` for all `g : G`. -/
@@ -350,6 +381,7 @@ theorem conjAct_inl_smul_derivationComplement_eq_iff {d₁ d₂ : G → M}
       rw [← ofMulCocycle₁_apply s hact ⟨d₂, hd₂⟩ g, ht g, hg]; group
     · rw [← ofMulCocycle₁_apply s hact ⟨d₂, hd₂⟩ g] at hg
       rw [← ofMulCocycle₁_apply s hact ⟨d₁, hd₁⟩ g, ← hg, ht g]; group
+
 /-- Two derivation complements of `S.inl.range` are `M`-conjugate iff `d₂ / d₁` is a
 multiplicative $1$-coboundary. -/
 theorem exists_conjAct_inl_smul_derivationComplement_eq_iff {d₁ d₂ : G → M}
@@ -358,6 +390,7 @@ theorem exists_conjAct_inl_smul_derivationComplement_eq_iff {d₁ d₂ : G → M
         s.derivationComplement hact d₂ hd₂) ↔ IsMulCoboundary₁ (d₂ / d₁) := by
   simp only [conjAct_inl_smul_derivationComplement_eq_iff, IsMulCoboundary₁, Pi.div_apply]
   exact (_root_.Equiv.inv M).exists_congr fun m ↦ forall_congr' fun g ↦ by simp [eq_comm]
+
 /-- Two derivation complements of `S.inl.range` are `E`-conjugate iff `d₂ / d₁` is a
 multiplicative $1$-coboundary. -/
 theorem exists_conjAct_smul_derivationComplement_eq_iff {d₁ d₂ : G → M}
@@ -377,9 +410,11 @@ and `groupCohomology.H1 (Rep.ofMulDistribMulAction G M)`, sending `⟦s.toMonoid
 noncomputable def complementConjClassesEquivH1 :
     S.inl.range.ComplementConjClasses ≃ H1 (Rep.ofMulDistribMulAction G M) :=
   S.complementConjClassesEquivConjClasses.trans (s.conjClassesEquivH1 hact)
+
 theorem complementConjClassesEquivH1_def :
     s.complementConjClassesEquivH1 hact =
       S.complementConjClassesEquivConjClasses.trans (s.conjClassesEquivH1 hact) := (rfl)
+
 @[simp] theorem complementConjClassesEquivH1_mk_self :
     s.complementConjClassesEquivH1 hact
         (Quotient.mk _ ⟨s.toMonoidHom.range, s.isComplement'_range⟩) = 0 := by
@@ -389,12 +424,14 @@ theorem complementConjClassesEquivH1_def :
   have hinv := S.complementConjClassesEquivConjClasses.apply_symm_apply
     (Quotient.mk (IsConj.setoid S) s : S.ConjClasses)
   rw [hinv]; exact s.conjClassesEquivH1_mk_self hact
+
 @[simp] theorem complementConjClassesEquivH1_symm_zero :
     (s.complementConjClassesEquivH1 hact).symm 0 =
       Quotient.mk _ ⟨s.toMonoidHom.range, s.isComplement'_range⟩ :=
   (s.complementConjClassesEquivH1 hact).injective <|
     ((s.complementConjClassesEquivH1 hact).apply_symm_apply 0).trans
       (s.complementConjClassesEquivH1_mk_self hact).symm
+
 @[simp] theorem complementConjClassesEquivH1_mk_derivationComplement
     (d : G → M) (hd : IsMulCocycle₁ d) :
     s.complementConjClassesEquivH1 hact (Quotient.mk _
@@ -408,6 +445,7 @@ theorem complementConjClassesEquivH1_def :
   rw [hinv, conjClassesEquivH1_mk, toH1_def]; congr 1; ext g
   exact congrArg Additive.ofMul
     (congrFun (congrArg Subtype.val (s.toMulCocycle₁_ofMulCocycle₁ hact ⟨d, hd⟩)) g)
+
 omit s hact in
 /-- All complements of `S.inl.range` in `E` are `S.inl.range`-conjugate (equivalently
 `E`-conjugate) iff $H^1(G, M)$ is trivial. -/
@@ -499,6 +537,7 @@ private lemma splitting_twistedGraph_left_mul (K : {K : Subgroup (N ⋊[φ] G) /
   intro s; have hmul : s (g * h) = s g * s h := map_mul s.toMonoidHom g h
   have hr : (s g).right = g := s.rightHom_splitting g
   have hl := congrArg SemidirectProduct.left hmul; rw [mul_left, hr] at hl; exact hl
+
 /-- Canonical bijection between crossed homomorphisms `d : G → N` and subgroup complements of
 `(inl : N →* N ⋊[φ] G).range` in `N ⋊[φ] G`, with no commutativity assumption on `N`. -/
 noncomputable def twistedGraphEquivIsComplement' :
@@ -525,17 +564,21 @@ noncomputable def twistedGraphEquivIsComplement' :
     have hrg : g = x.right := by
       rw [← s.rightHom_splitting g]; exact congrArg SemidirectProduct.right hg'
     exact congrArg SemidirectProduct.left (hg'.symm.trans (congrArg s hrg))
+
 theorem twistedGraphEquivIsComplement'_def
     (d : {d : G → N // ∀ g h : G, d (g * h) = d g * φ g (d h)}) :
     twistedGraphEquivIsComplement' φ d =
       ⟨twistedGraph φ d.1 d.2, isComplement'_inl_range_twistedGraph φ d.1 d.2⟩ := (rfl)
+
 @[simp, grind =] theorem twistedGraphEquivIsComplement'_apply_coe
     (d : {d : G → N // ∀ g h : G, d (g * h) = d g * φ g (d h)}) :
     (twistedGraphEquivIsComplement' φ d : Subgroup (N ⋊[φ] G)) = twistedGraph φ d.1 d.2 := (rfl)
+
 @[simp, grind =] theorem twistedGraphEquivIsComplement'_symm_apply_apply
     (K : {K : Subgroup (N ⋊[φ] G) // (inl : N →* N ⋊[φ] G).range.IsComplement' K}) (g : G) :
     ((twistedGraphEquivIsComplement' φ).symm K).1 g =
       ((toGroupExtension φ).splittingOfIsComplement' K.2 g).left := (rfl)
+
 /-- A subgroup `K ≤ N ⋊[φ] G` complements `inl.range` iff `K = twistedGraph φ d hd`. -/
 theorem isComplement'_inl_range_iff_exists_twistedGraph (K : Subgroup (N ⋊[φ] G)) :
     (inl : N →* N ⋊[φ] G).range.IsComplement' K ↔
@@ -544,6 +587,7 @@ theorem isComplement'_inl_range_iff_exists_twistedGraph (K : Subgroup (N ⋊[φ]
   let d := (twistedGraphEquivIsComplement' φ).symm ⟨K, hK⟩; refine ⟨d.1, d.2, ?_⟩
   rw [← twistedGraphEquivIsComplement'_apply_coe φ d]
   exact congrArg Subtype.val ((twistedGraphEquivIsComplement' φ).apply_symm_apply ⟨K, hK⟩)
+
 /-- Every complement of `inl.range` in `N ⋊[φ] G` is the twisted graph of a unique crossed
 homomorphism. -/
 theorem existsUnique_twistedGraph_eq {K : Subgroup (N ⋊[φ] G)}
@@ -557,6 +601,7 @@ theorem existsUnique_twistedGraph_eq {K : Subgroup (N ⋊[φ] G)}
   · have hsub : (twistedGraphEquivIsComplement' φ d : Subgroup (N ⋊[φ] G)) = K := by
       rw [twistedGraphEquivIsComplement'_apply_coe φ d]; exact hd
     exact (twistedGraphEquivIsComplement' φ).eq_symm_apply.mpr (Subtype.ext hsub)
+
 /-- Conjugation of twisted graphs by `inl n` in `N ⋊[φ] G`:
 `ConjAct.toConjAct (inl n) • twistedGraph φ d₁ hd₁ = twistedGraph φ d₂ hd₂` iff
 `d₂ g = n * d₁ g * φ g n⁻¹` for all `g : G`. -/
@@ -596,6 +641,7 @@ theorem conjAct_inl_smul_twistedGraph_eq_iff_comm {d₁ d₂ : G → M}
   rw [conjAct_inl_smul_twistedGraph_eq_iff]; refine forall_congr' fun g ↦ ?_
   rw [div_eq_iff_eq_mul, div_eq_mul_inv, inv_inv]
   exact ⟨fun h ↦ by rw [h]; ac_rfl, fun h ↦ by rw [h]; ac_rfl⟩
+
 /-- For abelian `M`, two twisted graphs are conjugate in `M ⋊[φ] G` iff `d₂ / d₁` is a principal
 `φ`-derivation `g ↦ φ g m / m`. -/
 theorem exists_conjAct_smul_twistedGraph_eq_iff {d₁ d₂ : G → M}
@@ -618,12 +664,15 @@ def derivationComplement (d : G → M) (hd : IsMulCocycle₁ d) :
     Subgroup (M ⋊[MulDistribMulAction.toMulAut G M] G) :=
   twistedGraph (MulDistribMulAction.toMulAut G M) d fun g h ↦ by
     simpa [MulDistribMulAction.toMulAut_apply, mul_comm] using hd g h
+
 theorem derivationComplement_def (d : G → M) (hd : IsMulCocycle₁ d) :
     derivationComplement d hd = twistedGraph (MulDistribMulAction.toMulAut G M) d fun g h ↦ by
       simpa [MulDistribMulAction.toMulAut_apply, mul_comm] using hd g h := (rfl)
+
 @[simp, grind =] theorem mem_derivationComplement_iff (d : G → M) (hd : IsMulCocycle₁ d)
     (x : M ⋊[MulDistribMulAction.toMulAut G M] G) :
     x ∈ derivationComplement d hd ↔ x.left = d x.right := Iff.rfl
+
 /-- Agreement of `SemidirectProduct.derivationComplement` with
 `GroupExtension.Splitting.derivationComplement` at `inr_splitting`. -/
 theorem derivationComplement_eq_splitting (d : G → M) (hd : IsMulCocycle₁ d) :
@@ -634,18 +683,22 @@ theorem derivationComplement_eq_splitting (d : G → M) (hd : IsMulCocycle₁ d)
   refine ⟨fun hx ↦ ⟨x.right, ?_⟩, fun ⟨g, hg⟩ ↦ ?_⟩
   · change inl (d x.right) * inr x.right = x; ext <;> simp [hx]
   · have hg' : inl (d g) * inr g = x := hg; rw [← hg']; simp
+
 @[simp] theorem derivationComplement_one (hd : IsMulCocycle₁ (1 : G → M)) :
     derivationComplement 1 hd = (inr : G →* M ⋊[MulDistribMulAction.toMulAut G M] G).range := by
   rw [derivationComplement_def, twistedGraph_one]
+
 /-- Every derivation complement `derivationComplement d hd` complements `inl.range` in `M ⋊ G`. -/
 theorem isComplement'_inl_range_derivationComplement (d : G → M) (hd : IsMulCocycle₁ d) :
     (inl : M →* M ⋊[MulDistribMulAction.toMulAut G M] G).range.IsComplement'
       (derivationComplement d hd) := isComplement'_inl_range_twistedGraph _ d _
+
 /-- Distinct derivations produce distinct derivation complements in `M ⋊ G`. -/
 theorem derivationComplement_injective {d₁ d₂ : G → M}
     (hd₁ : IsMulCocycle₁ d₁) (hd₂ : IsMulCocycle₁ d₂)
     (h : derivationComplement d₁ hd₁ = derivationComplement d₂ hd₂) : d₁ = d₂ :=
   twistedGraph_injective _ _ _ h
+
 variable (G M) in
 /-- Canonical bijection between multiplicative $1$-cocycles `d : G → M` and subgroup complements of
 `inl.range` in `M ⋊[MulDistribMulAction.toMulAut G M] G`. -/
@@ -655,10 +708,12 @@ noncomputable def derivationComplementEquiv :
         (inl : M →* M ⋊[MulDistribMulAction.toMulAut G M] G).range.IsComplement' K} :=
   (inr_splitting (MulDistribMulAction.toMulAut G M)).derivationComplementEquiv
     inducesAction_toGroupExtension
+
 theorem derivationComplementEquiv_def :
     derivationComplementEquiv G M =
       (inr_splitting (MulDistribMulAction.toMulAut G M)).derivationComplementEquiv
         inducesAction_toGroupExtension := (rfl)
+
 @[simp, grind =] theorem derivationComplementEquiv_apply_coe
     (d : {d : G → M // IsMulCocycle₁ d}) :
     (derivationComplementEquiv G M d :
@@ -667,6 +722,7 @@ theorem derivationComplementEquiv_def :
     inducesAction_toGroupExtension d : Subgroup (M ⋊[MulDistribMulAction.toMulAut G M] G)) = _
   rw [GroupExtension.Splitting.derivationComplementEquiv_apply_coe]
   rw [← derivationComplement_eq_splitting]
+
 @[simp, grind =] theorem derivationComplementEquiv_symm_apply_apply
     (K : {K : Subgroup (M ⋊[MulDistribMulAction.toMulAut G M] G) //
       (inl : M →* M ⋊[MulDistribMulAction.toMulAut G M] G).range.IsComplement' K}) (g : G) :
@@ -686,6 +742,7 @@ theorem derivationComplementEquiv_def :
         (inr_splitting (MulDistribMulAction.toMulAut G M)).toSection g) = inl (s g).left := by
     rw [hinl]; change s g * (inr g)⁻¹ = inl (s g).left; ext <;> simp [hr]
   exact inl_injective h1
+
 /-- A subgroup `K ≤ M ⋊ G` complements `inl.range` iff `K = derivationComplement d hd`. -/
 theorem isComplement'_inl_range_iff_exists_derivationComplement
     (K : Subgroup (M ⋊[MulDistribMulAction.toMulAut G M] G)) :
@@ -694,6 +751,7 @@ theorem isComplement'_inl_range_iff_exists_derivationComplement
   rw [← toGroupExtension_inl (MulDistribMulAction.toMulAut G M),
     (inr_splitting _).isComplement'_iff_exists_derivationComplement inducesAction_toGroupExtension]
   simp_rw [← derivationComplement_eq_splitting]
+
 /-- Every complement of `inl.range` in `M ⋊ G` is the graph of a unique derivation `d : G → M`. -/
 theorem existsUnique_isMulCocycle₁_derivationComplement_eq
     {K : Subgroup (M ⋊[MulDistribMulAction.toMulAut G M] G)}
@@ -703,6 +761,7 @@ theorem existsUnique_isMulCocycle₁_derivationComplement_eq
     |>.existsUnique_isMulCocycle₁_derivationComplement_eq
       inducesAction_toGroupExtension (K := K) hK
   simpa only [← derivationComplement_eq_splitting] using h
+
 /-- Fixed-element conjugacy of derivation complements in `M ⋊ G`. -/
 theorem conjAct_inl_smul_derivationComplement_eq_iff {d₁ d₂ : G → M}
     (hd₁ : IsMulCocycle₁ d₁) (hd₂ : IsMulCocycle₁ d₂) (m : M) :
@@ -711,6 +770,7 @@ theorem conjAct_inl_smul_derivationComplement_eq_iff {d₁ d₂ : G → M}
       ∀ g : G, d₂ g / d₁ g = g • m⁻¹ / m⁻¹ := by
   rw [derivationComplement_def, derivationComplement_def,
     conjAct_inl_smul_twistedGraph_eq_iff_comm]; rfl
+
 /-- Two derivation complements in `M ⋊ G` are `M`-conjugate iff `d₂ / d₁` is a
 multiplicative $1$-coboundary. -/
 theorem exists_conjAct_inl_smul_derivationComplement_eq_iff {d₁ d₂ : G → M}
@@ -721,6 +781,7 @@ theorem exists_conjAct_inl_smul_derivationComplement_eq_iff {d₁ d₂ : G → M
   rw [derivationComplement_eq_splitting, derivationComplement_eq_splitting]
   exact (inr_splitting _).exists_conjAct_inl_smul_derivationComplement_eq_iff
     inducesAction_toGroupExtension hd₁ hd₂
+
 /-- Two derivation complements in `M ⋊ G` are conjugate in `M ⋊ G` iff `d₂ / d₁` is a
 multiplicative $1$-coboundary. -/
 theorem exists_conjAct_smul_derivationComplement_eq_iff {d₁ d₂ : G → M}
@@ -742,20 +803,24 @@ noncomputable def complementConjClassesEquivH1 :
       H1 (Rep.ofMulDistribMulAction G M) :=
   (inr_splitting (MulDistribMulAction.toMulAut G M)).complementConjClassesEquivH1
     inducesAction_toGroupExtension
+
 theorem complementConjClassesEquivH1_def :
     complementConjClassesEquivH1 G M =
       (inr_splitting (MulDistribMulAction.toMulAut G M)).complementConjClassesEquivH1
         inducesAction_toGroupExtension := (rfl)
+
 @[simp] theorem complementConjClassesEquivH1_mk_inr :
     complementConjClassesEquivH1 G M
         (Quotient.mk _ ⟨(inr : G →* M ⋊[MulDistribMulAction.toMulAut G M] G).range,
           (inr_splitting (MulDistribMulAction.toMulAut G M)).isComplement'_range⟩) = 0 :=
   (inr_splitting _).complementConjClassesEquivH1_mk_self inducesAction_toGroupExtension
+
 @[simp] theorem complementConjClassesEquivH1_symm_zero :
     (complementConjClassesEquivH1 G M).symm 0 =
       Quotient.mk _ ⟨(inr : G →* M ⋊[MulDistribMulAction.toMulAut G M] G).range,
         (inr_splitting (MulDistribMulAction.toMulAut G M)).isComplement'_range⟩ :=
   (inr_splitting _).complementConjClassesEquivH1_symm_zero inducesAction_toGroupExtension
+
 variable {G M} in
 @[simp] theorem complementConjClassesEquivH1_mk_derivationComplement
     (d : G → M) (hd : IsMulCocycle₁ d) :
@@ -779,6 +844,7 @@ variable {G M} in
   rw [heq]
   exact (inr_splitting (MulDistribMulAction.toMulAut G M))
     |>.complementConjClassesEquivH1_mk_derivationComplement inducesAction_toGroupExtension d hd
+
 /-- Every complement of `inl.range` in `M ⋊ G` is conjugate to `inr.range` iff $H^1(G, M)$ is
 trivial. -/
 theorem subsingleton_complementConjClasses_iff :

@@ -364,17 +364,22 @@ variable {A E Ω : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] {μ : Meas
 
 /-- Zero element of `WithCStarModuleLp A E μ`. -/
 noncomputable instance instZero : Zero (WithCStarModuleLp A E μ) where zero := ⟨0⟩
+
 /-- Pointwise addition on `WithCStarModuleLp A E μ`. -/
 noncomputable instance instAdd : Add (WithCStarModuleLp A E μ) where
   add f g := ⟨f.toLp + g.toLp⟩
+
 /-- Pointwise negation on `WithCStarModuleLp A E μ`. -/
 noncomputable instance instNeg : Neg (WithCStarModuleLp A E μ) where neg f := ⟨-f.toLp⟩
+
 /-- Pointwise subtraction on `WithCStarModuleLp A E μ`. -/
 noncomputable instance instSub : Sub (WithCStarModuleLp A E μ) where
   sub f g := ⟨f.toLp - g.toLp⟩
+
 /-- Natural-number scalar action on `WithCStarModuleLp A E μ`. -/
 noncomputable instance instSMulNat : SMul ℕ (WithCStarModuleLp A E μ) where
   smul n f := ⟨n • f.toLp⟩
+
 /-- Integer scalar action on `WithCStarModuleLp A E μ`. -/
 noncomputable instance instSMulInt : SMul ℤ (WithCStarModuleLp A E μ) where
   smul n f := ⟨n • f.toLp⟩
@@ -383,9 +388,12 @@ lemma toLp_injective : Function.Injective (toLp : WithCStarModuleLp A E μ → L
   fun _ _ h ↦ WithCStarModuleLp.ext h
 
 @[simp, grind =] lemma toLp_zero : (0 : WithCStarModuleLp A E μ).toLp = 0 := rfl
+
 @[simp, grind =] lemma toLp_add (f g : WithCStarModuleLp A E μ) :
     (f + g).toLp = f.toLp + g.toLp := rfl
+
 @[simp, grind =] lemma toLp_neg (f : WithCStarModuleLp A E μ) : (-f).toLp = -f.toLp := rfl
+
 @[simp, grind =] lemma toLp_sub (f g : WithCStarModuleLp A E μ) :
     (f - g).toLp = f.toLp - g.toLp := rfl
 

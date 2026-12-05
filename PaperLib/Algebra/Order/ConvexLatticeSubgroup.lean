@@ -365,6 +365,7 @@ def polar (s : Set G) : AddSubgroup G where
       _ ≤ (|a| ⊓ |x|) + (|b| ⊓ |x|) + (|a| ⊓ |x|) := add_le_add_left h3 _
       _ = 0 := by rw [ha x hx, hb x hx, add_zero, add_zero]
   neg_mem' {a} ha x hx := by simpa [abs_neg] using ha x hx
+
 /-- Membership characterization of `AddSubgroup.polar s`. -/
 @[simp, grind =] theorem mem_polar_iff {s : Set G} {g : G} :
     g ∈ polar s ↔ ∀ x ∈ s, |g| ⊓ |x| = 0 := Iff.rfl

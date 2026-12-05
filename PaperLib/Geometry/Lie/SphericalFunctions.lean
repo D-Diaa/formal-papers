@@ -748,9 +748,12 @@ theorem shortRootMult_quaternionic {q : ℕ} (hq : 2 ≤ q) :
 @[simp] theorem shortRootMult_octonionic : shortRootMult octonionic = 8 := rfl
 
 @[simp] theorem longRootMult_real {q : ℕ} (hq : 2 ≤ q) : longRootMult (real q hq) = 0 := rfl
+
 @[simp] theorem longRootMult_complex {q : ℕ} (hq : 2 ≤ q) : longRootMult (complex q hq) = 1 := rfl
+
 @[simp] theorem longRootMult_quaternionic {q : ℕ} (hq : 2 ≤ q) :
     longRootMult (quaternionic q hq) = 3 := rfl
+
 @[simp] theorem longRootMult_octonionic : longRootMult octonionic = 7 := rfl
 
 /-- Rank-one Iwasawa dimension identity `1 + m_α + m_{2α} = dim X`. -/

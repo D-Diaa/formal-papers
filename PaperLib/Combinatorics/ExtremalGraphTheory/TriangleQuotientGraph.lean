@@ -148,15 +148,20 @@ variable {k g : ℕ} {N : Subgroup (TauCeti.TriangleGroup 2 k g)} [N.Normal]
 
 private abbrev qx (k g : ℕ) (N : Subgroup (TauCeti.TriangleGroup 2 k g)) :
     TauCeti.TriangleGroup 2 k g ⧸ N := QuotientGroup.mk (x 2 k g)
+
 private abbrev qy (k g : ℕ) (N : Subgroup (TauCeti.TriangleGroup 2 k g)) :
     TauCeti.TriangleGroup 2 k g ⧸ N := QuotientGroup.mk (y 2 k g)
+
 private abbrev ySub (k g : ℕ) (N : Subgroup (TauCeti.TriangleGroup 2 k g)) [N.Normal] :
     Subgroup (TauCeti.TriangleGroup 2 k g ⧸ N) := Subgroup.zpowers (qy k g N)
 
 private lemma x_mul_x : x 2 k g * x 2 k g = 1 := by rw [← pow_two, x_pow]
+
 private lemma x_inv_eq : (x 2 k g)⁻¹ = x 2 k g := inv_eq_of_mul_eq_one_right x_mul_x
+
 private lemma qx_mul_qx : qx k g N * qx k g N = 1 := by
   rw [qx, ← QuotientGroup.mk_mul, x_mul_x, QuotientGroup.mk_one]
+
 private lemma qy_pow_k : qy k g N ^ k = 1 := by
   rw [qy, ← QuotientGroup.mk_pow, y_pow, QuotientGroup.mk_one]
 

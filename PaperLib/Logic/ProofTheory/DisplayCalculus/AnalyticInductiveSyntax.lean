@@ -175,22 +175,27 @@ section LatticeBounds
 private theorem evalFC_atom {sig : LESig.{u}} {α : Type w} (C : CompleteLEAlgebra.{u, v} sig)
     (val : α → C.Carrier) (a : α) : evalFormula C.toLEAlgebra val (.atom a) = val a :=
   evalFormula_atom C.toLEAlgebra val a
+
 private theorem evalFC_bot {sig : LESig.{u}} {α : Type w} (C : CompleteLEAlgebra.{u, v} sig)
     (val : α → C.Carrier) : evalFormula C.toLEAlgebra val .bot = (⊥ : C.Carrier) :=
   evalFormula_bot C.toLEAlgebra val
+
 private theorem evalFC_top {sig : LESig.{u}} {α : Type w} (C : CompleteLEAlgebra.{u, v} sig)
     (val : α → C.Carrier) : evalFormula C.toLEAlgebra val .top = (⊤ : C.Carrier) :=
   evalFormula_top C.toLEAlgebra val
+
 private theorem evalFC_and {sig : LESig.{u}} {α : Type w} (C : CompleteLEAlgebra.{u, v} sig)
     (val : α → C.Carrier) (φ ψ : Formula sig α) :
     evalFormula C.toLEAlgebra val (.and φ ψ) =
       evalFormula C.toLEAlgebra val φ ⊓ evalFormula C.toLEAlgebra val ψ :=
   evalFormula_and C.toLEAlgebra val φ ψ
+
 private theorem evalFC_or {sig : LESig.{u}} {α : Type w} (C : CompleteLEAlgebra.{u, v} sig)
     (val : α → C.Carrier) (φ ψ : Formula sig α) :
     evalFormula C.toLEAlgebra val (.or φ ψ) =
       evalFormula C.toLEAlgebra val φ ⊔ evalFormula C.toLEAlgebra val ψ :=
   evalFormula_or C.toLEAlgebra val φ ψ
+
 private theorem evalFC_app {sig : LESig.{u}} {α : Type w} (C : CompleteLEAlgebra.{u, v} sig)
     (val : α → C.Carrier) {s : SortTag} (o : sig.Op s)
     (args : Fin (sig.arity o) → Formula sig α) :
@@ -201,20 +206,25 @@ private theorem evalFC_app {sig : LESig.{u}} {α : Type w} (C : CompleteLEAlgebr
 variable {L : Type v}
 private theorem orientedLe_refl [Preorder L] (s : SortTag) (x : L) : orientedLe s x x := by
   cases s <;> simp
+
 private theorem orientedLe_trans [Preorder L] {s : SortTag} {x y z : L}
     (h₁ : orientedLe s x y) (h₂ : orientedLe s y z) : orientedLe s x z := by
   cases s <;> simp only [orientedLe_fSort, orientedLe_gSort] at h₁ h₂ ⊢
   · exact le_trans h₁ h₂
   · exact le_trans h₂ h₁
+
 private theorem eq_of_orientedLe_iff [PartialOrder L] (s : SortTag) {a b : L}
     (h : ∀ z, orientedLe s a z ↔ orientedLe s b z) : a = b := by
   cases s <;> simp only [orientedLe_fSort, orientedLe_gSort] at h
   · exact le_antisymm ((h b).mpr le_rfl) ((h a).mp le_rfl)
   · exact le_antisymm ((h a).mp le_rfl) ((h b).mpr le_rfl)
+
 private noncomputable def setBound [CompleteLattice L] : SortTag → Set L → L
   | .fSort, S => sSup S | .gSort, S => sInf S
+
 private noncomputable def iBound [CompleteLattice L] : SortTag → Set L → (L → L) → L
   | .fSort, S, f => ⨆ x ∈ S, f x | .gSort, S, f => ⨅ x ∈ S, f x
+
 private theorem orientedLe_iBound_iff [CompleteLattice L] (s : SortTag) (S : Set L)
     (f : L → L) (z : L) : orientedLe s (iBound s S f) z ↔ ∀ x ∈ S, orientedLe s (f x) z := by
   cases s <;> simp [iBound]
@@ -253,10 +263,13 @@ theorem listBound_singleton [CompleteLattice L] (s : SortTag) (x : L) :
 
 private theorem listBound_nil_fSort [CompleteLattice L] : listBound .fSort ([] : List L) = ⊥ := by
   simp [listBound, setBound, Set.ofPred_false]
+
 private theorem listBound_nil_gSort [CompleteLattice L] : listBound .gSort ([] : List L) = ⊤ := by
   simp [listBound, setBound, Set.ofPred_false]
+
 private theorem listBound_flip_fSort [CompleteLattice L] (xs : List L) :
     listBound SortTag.fSort.flip xs = listBound .gSort xs := by rw [SortTag.flip_fSort]
+
 private theorem listBound_flip_gSort [CompleteLattice L] (xs : List L) :
     listBound SortTag.gSort.flip xs = listBound .fSort xs := by rw [SortTag.flip_gSort]
 
@@ -284,18 +297,21 @@ private theorem listBound_pair_of_orientedLe [CompleteLattice L] {s : SortTag} {
     exact ⟨fun H => H y (by simp), fun Hy w hw => by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
       exact hw.elim (fun e => e ▸ orientedLe_trans h Hy) (fun e => e ▸ Hy)⟩
+
 private theorem listBound_append_fSort [CompleteLattice L] (xs ys : List L) :
     listBound .fSort (xs ++ ys) = listBound .fSort xs ⊔ listBound .fSort ys :=
   eq_of_orientedLe_iff .fSort fun z => by
     rw [orientedLe_listBound_iff, orientedLe_fSort, sup_le_iff, ← orientedLe_fSort,
       orientedLe_listBound_iff, ← orientedLe_fSort, orientedLe_listBound_iff]
     simp only [orientedLe_fSort, List.mem_append, or_imp, forall_and]
+
 private theorem listBound_append_gSort [CompleteLattice L] (xs ys : List L) :
     listBound .gSort (xs ++ ys) = listBound .gSort xs ⊓ listBound .gSort ys :=
   eq_of_orientedLe_iff .gSort fun z => by
     rw [orientedLe_listBound_iff, orientedLe_gSort, le_inf_iff, ← orientedLe_gSort,
       orientedLe_listBound_iff, ← orientedLe_gSort, orientedLe_listBound_iff]
     simp only [orientedLe_gSort, List.mem_append, or_imp, forall_and]
+
 private theorem op_listBound_fin [CompleteLattice L] (s : SortTag) :
     ∀ {n : ℕ} (ot : Fin n → OrderType) (F : (Fin n → L) → L)
       (_ : ∀ (j : Fin n) (v : Fin n → L) (S : Set L),
@@ -413,6 +429,7 @@ def SkelTree.eval (C : CompleteLEAlgebra.{u, v} sig) (val : α → C.Carrier) :
 @[simp] theorem SkelTree.eval_leaf (C : CompleteLEAlgebra.{u, v} sig) (val : α → C.Carrier)
     {s : SortTag} (φ : Formula sig α) :
     (SkelTree.leaf (s := s) φ).eval C val = evalFormula C.toLEAlgebra val φ := by rfl
+
 /-- Evaluation of a compound `SkelTree`. -/
 @[simp] theorem SkelTree.eval_app (C : CompleteLEAlgebra.{u, v} sig) (val : α → C.Carrier)
     {s : SortTag} (o : sig.Op s)
@@ -428,6 +445,7 @@ def SkelTree.AllLeaves (P : SortTag → Formula sig α → Prop) :
 /-- `AllLeaves` on a leaf `SkelTree`. -/
 @[simp] theorem SkelTree.allLeaves_leaf (P : SortTag → Formula sig α → Prop) {s : SortTag}
     (φ : Formula sig α) : (SkelTree.leaf (s := s) φ).AllLeaves P ↔ P s φ := by rfl
+
 /-- `AllLeaves` on a compound `SkelTree`. -/
 @[simp] theorem SkelTree.allLeaves_app (P : SortTag → Formula sig α → Prop) {s : SortTag}
     (o : sig.Op s) (args : (i : Fin (sig.arity o)) → SkelTree sig α (s.act (sig.ot o i))) :
@@ -455,12 +473,16 @@ noncomputable def splitSkel (critSort : α → SortTag) (rank : α → ℕ)
 
 private theorem not_isAnalyticPIA_fSort_bot (c : α → SortTag) (r : α → ℕ) :
     ¬ Formula.IsAnalyticPIA (sig := sig) c r .fSort .bot := by rintro ⟨⟨⟩⟩
+
 private theorem not_isAnalyticPIA_gSort_top (c : α → SortTag) (r : α → ℕ) :
     ¬ Formula.IsAnalyticPIA (sig := sig) c r .gSort .top := by rintro ⟨⟨⟩⟩
+
 private theorem not_isAnalyticPIA_fSort_or (c : α → SortTag) (r : α → ℕ) (φ₁ φ₂ : Formula sig α) :
     ¬ Formula.IsAnalyticPIA c r .fSort (.or φ₁ φ₂) := by rintro ⟨⟨⟩⟩
+
 private theorem not_isAnalyticPIA_gSort_and (c : α → SortTag) (r : α → ℕ) (φ₁ φ₂ : Formula sig α) :
     ¬ Formula.IsAnalyticPIA c r .gSort (.and φ₁ φ₂) := by rintro ⟨⟨⟩⟩
+
 private theorem not_isAnalyticPIA_app_self (critSort : α → SortTag) (rank : α → ℕ)
     {s : SortTag} (o : sig.Op s) (args : Fin (sig.arity o) → Formula sig α) :
     ¬ Formula.IsAnalyticPIA critSort rank s (.app o args) := by
@@ -472,6 +494,7 @@ private theorem not_isAnalyticPIA_app_self (critSort : α → SortTag) (rank : �
     | _ => cases hφ
   | app _ _ _ _ _ _ => injection hφ with hs; exact hflip hs.symm
   | _ => cases hφ
+
 private theorem splitSkel_app_eq (critSort : α → SortTag) (rank : α → ℕ)
     {s : SortTag} (o : sig.Op s) (args : Fin (sig.arity o) → Formula sig α) :
     splitSkel critSort rank s (.app o args) =
@@ -701,16 +724,19 @@ def MStruct'.eval (C : CompleteLEAlgebra.{u, v} sig)
 @[simp] theorem MStruct'.eval_mvar (C : CompleteLEAlgebra.{u, v} sig)
     (ρ : (t : SortTag) → ℕ → C.Carrier) (val : α → C.Carrier) (s : SortTag) (id : ℕ) :
     (MStruct'.mvar (sig := sig) (α := α) s id).eval C ρ val = ρ s id := by rfl
+
 /-- Evaluation of a propositional variable in `MStruct'`. -/
 @[simp] theorem MStruct'.eval_pvar (C : CompleteLEAlgebra.{u, v} sig)
     (ρ : (t : SortTag) → ℕ → C.Carrier) (val : α → C.Carrier) (s : SortTag) (a : α) :
     (MStruct'.pvar (sig := sig) s a).eval C ρ val = val a := by rfl
+
 /-- Evaluation of a structural connective application in `MStruct'`. -/
 @[simp] theorem MStruct'.eval_op (C : CompleteLEAlgebra.{u, v} sig)
     (ρ : (t : SortTag) → ℕ → C.Carrier) (val : α → C.Carrier) {s : SortTag} (o : StructOp sig s)
     (args : (i : Fin o.arity) → MStruct' sig α (s.act (o.ot i))) :
     (MStruct'.op o args).eval C ρ val = C.interpStructOp o (fun i => (args i).eval C ρ val) := by
   rfl
+
 /-- Evaluation commutes with `MStruct'.cast`. -/
 @[simp] theorem MStruct'.eval_cast (C : CompleteLEAlgebra.{u, v} sig)
     (ρ : (t : SortTag) → ℕ → C.Carrier) (val : α → C.Carrier) {s₁ s₂ : SortTag} (h : s₁ = s₂)
@@ -728,14 +754,17 @@ def MStruct'.AllVars (Pm : SortTag → ℕ → Prop) (Pp : SortTag → α → Pr
 @[simp] theorem MStruct'.allVars_mvar (Pm : SortTag → ℕ → Prop) (Pp : SortTag → α → Prop)
     (s : SortTag) (id : ℕ) : (MStruct'.mvar (sig := sig) (α := α) s id).AllVars Pm Pp ↔ Pm s id :=
   by rfl
+
 /-- `AllVars` on a propositional variable. -/
 @[simp] theorem MStruct'.allVars_pvar (Pm : SortTag → ℕ → Prop) (Pp : SortTag → α → Prop)
     (s : SortTag) (a : α) : (MStruct'.pvar (sig := sig) s a).AllVars Pm Pp ↔ Pp s a := by rfl
+
 /-- `AllVars` on a structural connective application. -/
 @[simp] theorem MStruct'.allVars_op (Pm : SortTag → ℕ → Prop) (Pp : SortTag → α → Prop)
     {s : SortTag} (o : StructOp sig s)
     (args : (i : Fin o.arity) → MStruct' sig α (s.act (o.ot i))) :
     (MStruct'.op o args).AllVars Pm Pp ↔ ∀ i, (args i).AllVars Pm Pp := by rfl
+
 /-- `AllVars` is invariant under `MStruct'.cast`. -/
 @[simp] theorem MStruct'.allVars_cast (Pm : SortTag → ℕ → Prop) (Pp : SortTag → α → Prop)
     {s₁ s₂ : SortTag} (h : s₁ = s₂) (M : MStruct' sig α s₁) :

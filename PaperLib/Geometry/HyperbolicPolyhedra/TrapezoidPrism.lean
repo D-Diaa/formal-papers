@@ -48,15 +48,18 @@ section Helpers
 private lemma lorentzForm_fin2 (u v : ℝ × EuclideanSpace ℝ (Fin 2)) :
     lorentzForm u v = u.2 0 * v.2 0 + u.2 1 * v.2 1 - u.1 * v.1 := by
   rw [lorentzForm_apply, PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm]
+
 private lemma lorentzForm_fin3 (u v : ℝ × EuclideanSpace ℝ (Fin 3)) :
     lorentzForm u v = u.2 0 * v.2 0 + u.2 1 * v.2 1 + u.2 2 * v.2 2 - u.1 * v.1 := by
   rw [lorentzForm_apply, PiLp.inner_apply, Fin.sum_univ_three]; simp [mul_comm]
+
 private lemma mem_hyperboloid_fin2 {t x y : ℝ} (ht : 0 < t) (hsq : t ^ 2 - (x ^ 2 + y ^ 2) = 1) :
     (t, WithLp.toLp 2 ![x, y]) ∈ hyperboloid (EuclideanSpace ℝ (Fin 2)) := by
   refine mem_hyperboloid.mpr ⟨ht, ?_⟩
   have h := lorentzForm_self (t, WithLp.toLp 2 ![x, y]); rw [lorentzForm_fin2] at h
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
   linarith [sq x, sq y, sq t]
+
 private lemma mem_hyperboloid_fin3 {t x y z : ℝ} (ht : 0 < t)
     (hsq : t ^ 2 - (x ^ 2 + y ^ 2 + z ^ 2) = 1) :
     (t, WithLp.toLp 2 ![x, y, z]) ∈ hyperboloid (EuclideanSpace ℝ (Fin 3)) := by
@@ -64,16 +67,19 @@ private lemma mem_hyperboloid_fin3 {t x y z : ℝ} (ht : 0 < t)
   have h := lorentzForm_self (t, WithLp.toLp 2 ![x, y, z]); rw [lorentzForm_fin3] at h
   have h2 : (![x, y, z] : Fin 3 → ℝ) 2 = z := rfl
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, h2] at h; linarith [sq x, sq y, sq z, sq t]
+
 private lemma mem_positiveLightCone_fin2 {t x y : ℝ} (ht : 0 < t) (hsq : t ^ 2 = x ^ 2 + y ^ 2) :
     (t, WithLp.toLp 2 ![x, y]) ∈ positiveLightCone (EuclideanSpace ℝ (Fin 2)) := by
   refine mem_positiveLightCone.mpr ⟨ht, ?_⟩
   have h := lorentzForm_self (t, WithLp.toLp 2 ![x, y]); rw [lorentzForm_fin2] at h
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
   linarith [sq x, sq y, sq t]
+
 private lemma sinh_abs_eq_abs_sinh (x : ℝ) : Real.sinh |x| = |Real.sinh x| := by
   rcases le_total 0 x with h | h
   · rw [abs_of_nonneg h, abs_of_nonneg (Real.sinh_nonneg_iff.mpr h)]
   · rw [abs_of_nonpos h, Real.sinh_neg, abs_of_nonpos (Real.sinh_nonpos_iff.mpr h)]
+
 private lemma cosh_artanh_of_mem_Ioo {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     Real.cosh (Real.artanh x) = (Real.sqrt (1 - x ^ 2))⁻¹ := by
   have h1 : 0 < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
@@ -84,11 +90,13 @@ private lemma cosh_artanh_of_mem_Ioo {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
   have hid := Real.cosh_sq_sub_sinh_sq (Real.artanh x); rw [hsh] at hid
   exact eq_inv_of_mul_eq_one_left ((sq_eq_sq₀ (by positivity) zero_le_one).mp
     (by rw [mul_pow, Real.sq_sqrt h1.le, one_pow]; linear_combination hid))
+
 private lemma sinh_artanh_of_mem_Ioo {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     Real.sinh (Real.artanh x) = x / Real.sqrt (1 - x ^ 2) := by
   have ht := Real.tanh_artanh hx; rw [Real.tanh_eq_sinh_div_cosh] at ht
   rw [← div_mul_cancel₀ (Real.sinh (Real.artanh x)) (Real.cosh_pos _).ne', ht,
     cosh_artanh_of_mem_Ioo hx, div_eq_mul_inv]
+
 private lemma artanh_nonneg_of_mem {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
     0 ≤ Real.artanh x := by
   by_contra hlt; push Not at hlt
@@ -96,12 +104,15 @@ private lemma artanh_nonneg_of_mem {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
     rw [Real.tanh_eq_sinh_div_cosh]
     exact div_neg_of_neg_of_pos (Real.sinh_neg_iff.mpr hlt) (Real.cosh_pos _)
   rw [Real.tanh_artanh ⟨by linarith, hx1⟩] at hneg; linarith
+
 private lemma abs_tanh_lt_one (x : ℝ) : |Real.tanh x| < 1 := by
   rw [Real.tanh_eq_sinh_div_cosh, abs_div, abs_of_pos (Real.cosh_pos x),
     div_lt_one (Real.cosh_pos x), ← sinh_abs_eq_abs_sinh, ← Real.cosh_abs]
   exact Real.sinh_lt_cosh _
+
 private lemma one_lt_cosh_of_pos {x : ℝ} (hx : 0 < x) : 1 < Real.cosh x := by
   rw [← Real.cosh_zero]; exact Real.cosh_lt_cosh.mpr (by rw [abs_zero, abs_of_pos hx]; exact hx)
+
 private lemma hasDerivAt_exp_affine (a b x : ℝ) :
     HasDerivAt (fun t : ℝ ↦ Real.exp (a * t + b)) (a * Real.exp (a * x + b)) x := by
   have hlin : HasDerivAt (fun t : ℝ ↦ a * t + b) a x := by
@@ -116,10 +127,13 @@ end Helpers
 section FermiH2
 /-- Unit spacelike normal `(0, (0, 1))` defining the horizontal baseline geodesic in `ℍ²`. -/
 def baseNormalH2 : ℝ × EuclideanSpace ℝ (Fin 2) := (0, WithLp.toLp 2 ![0, 1])
+
 lemma baseNormalH2_def : baseNormalH2 = (0, WithLp.toLp 2 ![0, 1]) := by rfl
+
 /-- `baseNormalH2` is a unit spacelike normal in `ℝ × EuclideanSpace ℝ (Fin 2)`. -/
 theorem isSpacelikeUnit_baseNormalH2 : IsSpacelikeUnit baseNormalH2 := by
   rw [isSpacelikeUnit_iff, baseNormalH2_def, lorentzForm_fin2]; simp
+
 /-- Point in `hyperboloid (EuclideanSpace ℝ (Fin 2))` with Fermi coordinates `(a, r)` along
 `hyperboloidGeodesic baseNormalH2`. -/
 noncomputable def fermiPointH2 (a r : ℝ) : hyperboloid (EuclideanSpace ℝ (Fin 2)) :=
@@ -127,40 +141,49 @@ noncomputable def fermiPointH2 (a r : ℝ) : hyperboloid (EuclideanSpace ℝ (Fi
     mem_hyperboloid_fin2 (mul_pos (Real.cosh_pos r) (Real.cosh_pos a)) (by
       linear_combination Real.cosh r ^ 2 * Real.cosh_sq_sub_sinh_sq a +
         Real.cosh_sq_sub_sinh_sq r)⟩
+
 lemma fermiPointH2_def (a r : ℝ) :
     (fermiPointH2 a r : ℝ × EuclideanSpace ℝ (Fin 2)) =
       (Real.cosh r * Real.cosh a, WithLp.toLp 2 ![Real.cosh r * Real.sinh a, Real.sinh r]) := by rfl
+
 /-- Lorentz pairing of `fermiPointH2 a r` with `baseNormalH2` equals `sinh r`. -/
 theorem lorentzForm_fermiPointH2_baseNormalH2 (a r : ℝ) :
     lorentzForm (fermiPointH2 a r : ℝ × EuclideanSpace ℝ (Fin 2)) baseNormalH2 = Real.sinh r := by
   rw [fermiPointH2_def, baseNormalH2_def, lorentzForm_fin2]; simp
+
 @[simp, grind =] theorem sdistPointPlane_fermiPointH2 (a r : ℝ) :
     sdistPointPlane (fermiPointH2 a r) baseNormalH2 = -r := by
   rw [sdistPointPlane_def, lorentzForm_fermiPointH2_baseNormalH2, ← Real.sinh_neg, Real.arsinh_sinh]
+
 private lemma fermiPointH2_zero_mem_hyperboloidGeodesic (a : ℝ) :
     fermiPointH2 a 0 ∈ hyperboloidGeodesic baseNormalH2 := by
   rw [mem_hyperboloidGeodesic, lorentzForm_fermiPointH2_baseNormalH2, Real.sinh_zero]
+
 /-- Lorentz pairing between two Fermi points in `ℍ²`. -/
 theorem lorentzForm_fermiPointH2 (a₁ r₁ a₂ r₂ : ℝ) :
     lorentzForm (fermiPointH2 a₁ r₁ : ℝ × EuclideanSpace ℝ (Fin 2)) (fermiPointH2 a₂ r₂) =
       Real.sinh r₁ * Real.sinh r₂ - Real.cosh r₁ * Real.cosh r₂ * Real.cosh (a₁ - a₂) := by
   rw [fermiPointH2_def, fermiPointH2_def, lorentzForm_fin2, Real.cosh_sub]; simp; ring
+
 /-- Hyperbolic cosine of the distance between two Fermi points in `ℍ²`. -/
 theorem cosh_hyperboloidDist_fermiPointH2 (a₁ r₁ a₂ r₂ : ℝ) :
     Real.cosh (hyperboloidDist (fermiPointH2 a₁ r₁) (fermiPointH2 a₂ r₂)) =
       Real.cosh r₁ * Real.cosh r₂ * Real.cosh (a₁ - a₂) - Real.sinh r₁ * Real.sinh r₂ := by
   rw [cosh_hyperboloidDist, lorentzForm_fermiPointH2]; ring
+
 @[simp, grind =] theorem hyperboloidDist_fermiPointH2_zero (a₁ a₂ : ℝ) :
     hyperboloidDist (fermiPointH2 a₁ 0) (fermiPointH2 a₂ 0) = |a₁ - a₂| := by
   rw [hyperboloidDist_def, lorentzForm_fermiPointH2]
   simp only [Real.sinh_zero, Real.cosh_zero, mul_zero, one_mul, zero_sub, neg_neg]
   rw [← Real.cosh_abs, Real.arcosh_cosh (abs_nonneg _)]
+
 @[simp, grind =] theorem hyperboloidDist_fermiPointH2_same (a r₁ r₂ : ℝ) :
     hyperboloidDist (fermiPointH2 a r₁) (fermiPointH2 a r₂) = |r₁ - r₂| := by
   rw [hyperboloidDist_def, lorentzForm_fermiPointH2]
   have hsub := Real.cosh_sub r₁ r₂; simp only [sub_self, Real.cosh_zero, mul_one]
   rw [show -(Real.sinh r₁ * Real.sinh r₂ - Real.cosh r₁ * Real.cosh r₂) = Real.cosh |r₁ - r₂| by
     rw [Real.cosh_abs]; linarith, Real.arcosh_cosh (abs_nonneg _)]
+
 @[simp, grind =] theorem geodesicProj_fermiPointH2 (a r : ℝ) :
     geodesicProj isSpacelikeUnit_baseNormalH2 (fermiPointH2 a r) = fermiPointH2 a 0 := by
   symm
@@ -169,34 +192,42 @@ theorem cosh_hyperboloidDist_fermiPointH2 (a₁ r₁ a₂ r₂ : ℝ) :
   rw [hyperboloidDist_fermiPointH2_same, sub_zero,
     ← abs_sdistPointPlane_eq_hyperboloidDist_geodesicProj _ isSpacelikeUnit_baseNormalH2,
     sdistPointPlane_fermiPointH2, abs_neg]
+
 /-- The hyperbolic distance from `fermiPointH2 a r` to its base projection equals `|r|`. -/
 @[grind =] theorem hyperboloidDist_fermiPointH2_geodesicProj (a r : ℝ) :
     hyperboloidDist (fermiPointH2 a r)
       (geodesicProj isSpacelikeUnit_baseNormalH2 (fermiPointH2 a r)) = |r| := by
   rw [geodesicProj_fermiPointH2, hyperboloidDist_fermiPointH2_same, sub_zero]
+
 /-- Positive light-cone vector whose baseline projection is `fermiPointH2 a 0` and whose horocycle
 lies at signed distance `r` from the baseline. -/
 noncomputable def fermiIdealLightH2 (a r : ℝ) : ℝ × EuclideanSpace ℝ (Fin 2) :=
   (Real.exp r * Real.cosh a, WithLp.toLp 2 ![Real.exp r * Real.sinh a, Real.exp r])
+
 lemma fermiIdealLightH2_def (a r : ℝ) :
     fermiIdealLightH2 a r =
       (Real.exp r * Real.cosh a, WithLp.toLp 2 ![Real.exp r * Real.sinh a, Real.exp r]) := by rfl
+
 /-- `fermiIdealLightH2 a r` lies in `positiveLightCone (EuclideanSpace ℝ (Fin 2))`. -/
 theorem fermiIdealLightH2_mem_positiveLightCone (a r : ℝ) :
     fermiIdealLightH2 a r ∈ positiveLightCone (EuclideanSpace ℝ (Fin 2)) :=
   mem_positiveLightCone_fin2 (mul_pos (Real.exp_pos r) (Real.cosh_pos a))
     (by linear_combination Real.exp r ^ 2 * Real.cosh_sq_sub_sinh_sq a)
+
 private lemma lorentzForm_baseNormalH2_fermiIdealLightH2 (a r : ℝ) :
     lorentzForm baseNormalH2 (fermiIdealLightH2 a r) = Real.exp r := by
   rw [baseNormalH2_def, fermiIdealLightH2_def, lorentzForm_fin2]; simp
+
 /-- Nonvanishing of `lorentzForm baseNormalH2 (fermiIdealLightH2 a r)`. -/
 theorem lorentzForm_baseNormalH2_fermiIdealLightH2_ne_zero (a r : ℝ) :
     lorentzForm baseNormalH2 (fermiIdealLightH2 a r) ≠ 0 := by
   rw [lorentzForm_baseNormalH2_fermiIdealLightH2]; exact (Real.exp_pos r).ne'
+
 @[simp, grind =] theorem sdistPlaneHorosphere_fermiIdealLightH2 (a r : ℝ) :
     sdistPlaneHorosphere baseNormalH2 (fermiIdealLightH2 a r) = r := by
   rw [sdistPlaneHorosphere_def, lorentzForm_baseNormalH2_fermiIdealLightH2,
     abs_of_pos (Real.exp_pos r), Real.log_exp]
+
 @[simp, grind =] theorem planeHorosphereProj_fermiIdealLightH2 (a r : ℝ) :
     planeHorosphereProj isSpacelikeUnit_baseNormalH2
       (fermiIdealLightH2_mem_positiveLightCone a r)
@@ -206,11 +237,13 @@ theorem lorentzForm_baseNormalH2_fermiIdealLightH2_ne_zero (a r : ℝ) :
     abs_of_pos (Real.exp_pos r), fermiIdealLightH2_def, baseNormalH2_def, fermiPointH2_def]
   apply Prod.ext; · simp [(Real.exp_pos r).ne']
   · ext i; fin_cases i <;> simp [(Real.exp_pos r).ne']
+
 private lemma lorentzForm_fermiIdealLightH2 (a₁ r₁ a₂ r₂ : ℝ) :
     lorentzForm (fermiIdealLightH2 a₁ r₁) (fermiIdealLightH2 a₂ r₂) =
       Real.exp (r₁ + r₂) * (1 - Real.cosh (a₁ - a₂)) := by
   rw [fermiIdealLightH2_def, fermiIdealLightH2_def, lorentzForm_fin2, Real.cosh_sub, Real.exp_add]
   simp; ring
+
 private lemma areNonConcentric_fermiIdealLightH2_iff (a₁ r₁ a₂ r₂ : ℝ) :
     AreNonConcentric (fermiIdealLightH2 a₁ r₁) (fermiIdealLightH2 a₂ r₂) ↔ a₁ ≠ a₂ := by
   rw [← lorentzForm_lt_zero_iff_areNonConcentric (fermiIdealLightH2_mem_positiveLightCone a₁ r₁)
@@ -219,10 +252,12 @@ private lemma areNonConcentric_fermiIdealLightH2_iff (a₁ r₁ a₂ r₂ : ℝ)
   have hgt : 1 < Real.cosh (a₁ - a₂) := by
     rw [← Real.cosh_abs]; exact one_lt_cosh_of_pos (abs_pos.mpr (sub_ne_zero.mpr hne))
   nlinarith [Real.exp_pos (r₁ + r₂)]
+
 private lemma lorentzForm_fermiPointH2_fermiIdealLightH2 (a₂ r₂ a₁ r₁ : ℝ) :
     lorentzForm (fermiPointH2 a₂ r₂ : ℝ × EuclideanSpace ℝ (Fin 2)) (fermiIdealLightH2 a₁ r₁) =
       Real.exp r₁ * (Real.sinh r₂ - Real.cosh r₂ * Real.cosh (a₁ - a₂)) := by
   rw [fermiPointH2_def, fermiIdealLightH2_def, lorentzForm_fin2, Real.cosh_sub]; simp; ring
+
 private lemma sdistPointHorosphere_fermiPointH2_zero_fermiIdealLightH2 (a₁ a₂ r₂ : ℝ) :
     sdistPointHorosphere (fermiPointH2 a₁ 0) (fermiIdealLightH2 a₂ r₂) =
       r₂ + Real.log (Real.cosh (a₁ - a₂)) := by
@@ -231,20 +266,24 @@ private lemma sdistPointHorosphere_fermiPointH2_zero_fermiIdealLightH2 (a₁ a�
   rw [Real.cosh_sub, Real.cosh_sub, Real.log_mul (Real.exp_pos r₂).ne'
     (by rw [← Real.cosh_sub]; exact (Real.cosh_pos _).ne'), Real.log_exp]
   congr 2; ring
+
 /-- Point at signed arc length `l` along the upper geodesic at height `ρ`. -/
 noncomputable def upperGeodesicPointH2 (ρ l : ℝ) : hyperboloid (EuclideanSpace ℝ (Fin 2)) :=
   ⟨(Real.cosh ρ * Real.cosh l, WithLp.toLp 2 ![Real.sinh l, Real.sinh ρ * Real.cosh l]),
     mem_hyperboloid_fin2 (mul_pos (Real.cosh_pos ρ) (Real.cosh_pos l)) (by
       linear_combination Real.cosh l ^ 2 * Real.cosh_sq_sub_sinh_sq ρ + Real.cosh_sq_sub_sinh_sq l)⟩
+
 lemma upperGeodesicPointH2_def (ρ l : ℝ) :
     (upperGeodesicPointH2 ρ l : ℝ × EuclideanSpace ℝ (Fin 2)) =
       (Real.cosh ρ * Real.cosh l, WithLp.toLp 2 ![Real.sinh l, Real.sinh ρ * Real.cosh l]) := by rfl
+
 @[simp, grind =] theorem hyperboloidDist_upperGeodesicPointH2 (ρ l₁ l₂ : ℝ) :
     hyperboloidDist (upperGeodesicPointH2 ρ l₁) (upperGeodesicPointH2 ρ l₂) = |l₁ - l₂| := by
   rw [hyperboloidDist_def, upperGeodesicPointH2_def, upperGeodesicPointH2_def, lorentzForm_fin2]
   convert Real.arcosh_cosh (abs_nonneg (l₁ - l₂)) using 2; rw [Real.cosh_abs]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   linear_combination Real.cosh l₁ * Real.cosh l₂ * Real.cosh_sq_sub_sinh_sq ρ - Real.cosh_sub l₁ l₂
+
 /-- The upper geodesic meets the vertical geodesic through `fermiPointH2 0 ρ` orthogonally. -/
 theorem hyperboloidAngle_upperGeodesicPointH2_eq_pi_div_two (ρ l : ℝ) :
     hyperboloidAngle (fermiPointH2 0 ρ) (fermiPointH2 0 0) (upperGeodesicPointH2 ρ l) =
@@ -260,6 +299,7 @@ theorem hyperboloidAngle_upperGeodesicPointH2_eq_pi_div_two (ρ l : ℝ) :
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
     Real.sinh_zero, Real.cosh_zero]
   linear_combination Real.cosh ρ * Real.cosh l * Real.cosh_sq_sub_sinh_sq ρ
+
 private lemma upperGeodesicPointH2_eq_fermiPointH2 (ρ l : ℝ) :
     upperGeodesicPointH2 ρ l =
       fermiPointH2 (Real.artanh (Real.tanh l / Real.cosh ρ))
@@ -286,31 +326,39 @@ private lemma upperGeodesicPointH2_eq_fermiPointH2 (ρ l : ℝ) :
         simp only [x, Real.tanh_eq_sinh_div_cosh, div_div, mul_comm (Real.cosh l)]]
       field_simp [hcρ.ne', hcl.ne', hcr₁.ne']
     · simp [r₁]
+
 /-- Positive ideal endpoint `exp t • (cosh ρ, (1, sinh ρ))` of the upper geodesic at height `ρ`. -/
 noncomputable def upperGeodesicIdealH2 (ρ t : ℝ) : ℝ × EuclideanSpace ℝ (Fin 2) :=
   Real.exp t • (Real.cosh ρ, WithLp.toLp 2 ![1, Real.sinh ρ])
+
 lemma upperGeodesicIdealH2_def (ρ t : ℝ) :
     upperGeodesicIdealH2 ρ t = Real.exp t • (Real.cosh ρ, WithLp.toLp 2 ![1, Real.sinh ρ]) := by rfl
+
 /-- Opposite ideal endpoint `exp t • (cosh ρ, (-1, sinh ρ))` of the upper geodesic at height `ρ`. -/
 noncomputable def upperGeodesicIdealOppH2 (ρ t : ℝ) : ℝ × EuclideanSpace ℝ (Fin 2) :=
   Real.exp t • (Real.cosh ρ, WithLp.toLp 2 ![-1, Real.sinh ρ])
+
 lemma upperGeodesicIdealOppH2_def (ρ t : ℝ) :
     upperGeodesicIdealOppH2 ρ t =
       Real.exp t • (Real.cosh ρ, WithLp.toLp 2 ![-1, Real.sinh ρ]) := by rfl
+
 /-- `upperGeodesicIdealH2 ρ t` lies in `positiveLightCone (EuclideanSpace ℝ (Fin 2))`. -/
 theorem upperGeodesicIdealH2_mem_positiveLightCone (ρ t : ℝ) :
     upperGeodesicIdealH2 ρ t ∈ positiveLightCone (EuclideanSpace ℝ (Fin 2)) :=
   smul_mem_positiveLightCone (Real.exp_pos t)
     (mem_positiveLightCone_fin2 (Real.cosh_pos ρ) (by linarith [Real.cosh_sq_sub_sinh_sq ρ]))
+
 /-- `upperGeodesicIdealOppH2 ρ t` lies in `positiveLightCone (EuclideanSpace ℝ (Fin 2))`. -/
 theorem upperGeodesicIdealOppH2_mem_positiveLightCone (ρ t : ℝ) :
     upperGeodesicIdealOppH2 ρ t ∈ positiveLightCone (EuclideanSpace ℝ (Fin 2)) :=
   smul_mem_positiveLightCone (Real.exp_pos t)
     (mem_positiveLightCone_fin2 (Real.cosh_pos ρ) (by linarith [Real.cosh_sq_sub_sinh_sq ρ]))
+
 /-- Nonvanishing of `lorentzForm baseNormalH2 (upperGeodesicIdealH2 ρ t)` when `0 < ρ`. -/
 theorem lorentzForm_baseNormalH2_upperGeodesicIdealH2_ne_zero {ρ : ℝ} (hρ : 0 < ρ) (t : ℝ) :
     lorentzForm baseNormalH2 (upperGeodesicIdealH2 ρ t) ≠ 0 := by
   rw [baseNormalH2_def, upperGeodesicIdealH2_def, lorentzForm_fin2]; simp [hρ.ne']
+
 @[simp, grind =] theorem sdistHorosphere_upperGeodesicIdealH2_opp (ρ t₁ t₂ : ℝ) :
     sdistHorosphere (upperGeodesicIdealH2 ρ t₁) (upperGeodesicIdealOppH2 ρ t₂) = t₁ + t₂ := by
   rw [sdistHorosphere_def, upperGeodesicIdealH2_def, upperGeodesicIdealOppH2_def, lorentzForm_fin2]
@@ -318,6 +366,7 @@ theorem lorentzForm_baseNormalH2_upperGeodesicIdealH2_ne_zero {ρ : ℝ} (hρ : 
   simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul, PiLp.smul_apply, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one]
   linear_combination (Real.exp t₁ * Real.exp t₂ / 2) * Real.cosh_sq_sub_sinh_sq ρ
+
 private lemma upperGeodesicIdealH2_eq_fermiIdealLightH2 {ρ : ℝ} (hρ : 0 < ρ) (t : ℝ) :
     upperGeodesicIdealH2 ρ t =
       fermiIdealLightH2 (Real.artanh (Real.cosh ρ)⁻¹) (Real.log (Real.sinh ρ * Real.exp t)) := by
@@ -353,6 +402,7 @@ theorem sinh_dist_upperGeodesicPointH2 {r₂ : ℝ} (hr₂ : 0 < r₂) (l₁₂ 
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, mul_zero, mul_one,
     zero_add, sub_zero]
   exact abs_of_pos (mul_pos (Real.sinh_pos_iff.mpr hr₂) (Real.cosh_pos l₁₂))
+
 /-- **Right-angled finite trapezoid base law**: `tanh a₁₂ = tanh l₁₂ / cosh r₂`. -/
 theorem tanh_projDist_upperGeodesicPointH2 (r₂ : ℝ) {l₁₂ : ℝ} (hl₁₂ : 0 ≤ l₁₂) :
     Real.tanh (hyperboloidDist (fermiPointH2 0 0)
@@ -368,12 +418,14 @@ theorem tanh_projDist_upperGeodesicPointH2 (r₂ : ℝ) {l₁₂ : ℝ} (hl₁�
   rw [upperGeodesicPointH2_eq_fermiPointH2, geodesicProj_fermiPointH2,
     hyperboloidDist_fermiPointH2_zero, zero_sub, abs_neg,
     abs_of_nonneg (artanh_nonneg_of_mem hx0 hdiv_lt), Real.tanh_artanh ⟨by linarith, hdiv_lt⟩]
+
 /-- **Right-angled semi-ideal trapezoid height law**: `exp r₁ = sinh r₂ * exp l₁₂`. -/
 theorem exp_sdistPlaneHorosphere_upperGeodesicIdealH2 {r₂ : ℝ} (hr₂ : 0 < r₂) (l₁₂ : ℝ) :
     Real.exp (sdistPlaneHorosphere baseNormalH2 (upperGeodesicIdealH2 r₂ l₁₂)) =
       Real.sinh r₂ * Real.exp l₁₂ := by
   rw [upperGeodesicIdealH2_eq_fermiIdealLightH2 hr₂ l₁₂, sdistPlaneHorosphere_fermiIdealLightH2,
     Real.exp_log (mul_pos (Real.sinh_pos_iff.mpr hr₂) (Real.exp_pos l₁₂))]
+
 /-- **Right-angled semi-ideal trapezoid base law**: `tanh a₁₂ = (cosh r₂)⁻¹`. -/
 theorem tanh_projDist_upperGeodesicIdealH2 {r₂ : ℝ} (hr₂ : 0 < r₂) (l₁₂ : ℝ) :
     Real.tanh (hyperboloidDist (fermiPointH2 0 0)
@@ -391,6 +443,7 @@ theorem tanh_projDist_upperGeodesicIdealH2 {r₂ : ℝ} (hr₂ : 0 < r₂) (l₁
       planeHorosphereProj_fermiIdealLightH2]
   rw [hproj, hyperboloidDist_fermiPointH2_zero, zero_sub, abs_neg,
     abs_of_nonneg (artanh_nonneg_of_mem hx0 hx1), Real.tanh_artanh ⟨by linarith, hx1⟩]
+
 /-- Asymptotic ratio limit `sinh (r₁ + x) / cosh (l₁₂ + x) → exp (r₁ - l₁₂)` as `x → +∞`. -/
 theorem tendsto_sinh_add_div_cosh_add_eq_exp_sub (r₁ l₁₂ : ℝ) :
     Tendsto (fun x : ℝ ↦ Real.sinh (r₁ + x) / Real.cosh (l₁₂ + x)) atTop
@@ -411,6 +464,7 @@ theorem tendsto_sinh_add_div_cosh_add_eq_exp_sub (r₁ l₁₂ : ℝ) :
   have hden : Tendsto (fun x : ℝ ↦ Real.exp l₁₂ + Real.exp (-l₁₂) * Real.exp (-(2 * x))) atTop
       (𝓝 (Real.exp l₁₂)) := by simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul h2x)
   exact hnum.div hden (Real.exp_pos l₁₂).ne'
+
 /-- Asymptotic limit `tanh (l₁₂ + x) / cosh r₂ → (cosh r₂)⁻¹` as `x → +∞`. -/
 theorem tendsto_tanh_add_div_cosh_eq_inv_cosh (l₁₂ r₂ : ℝ) :
     Tendsto (fun x : ℝ ↦ Real.tanh (l₁₂ + x) / Real.cosh r₂) atTop (𝓝 (Real.cosh r₂)⁻¹) := by
@@ -418,6 +472,7 @@ theorem tendsto_tanh_add_div_cosh_eq_inv_cosh (l₁₂ r₂ : ℝ) :
     simpa [Real.tanh_eq_sinh_div_cosh, sub_self, Real.exp_zero] using
       tendsto_sinh_add_div_cosh_add_eq_exp_sub l₁₂ l₁₂
   simpa [one_div] using h1.div_const (Real.cosh r₂)
+
 /-- Lower-edge hyperbolic cosine law for an ordinary trapezoid with finite lateral edges. -/
 theorem cosh_lowerEdge_ordinaryTrapezoid {r₁ r₂ a₁₂ l₁₂ : ℝ}
     (h : hyperboloidDist (fermiPointH2 0 r₁) (fermiPointH2 a₁₂ r₂) = l₁₂) :
@@ -426,6 +481,7 @@ theorem cosh_lowerEdge_ordinaryTrapezoid {r₁ r₂ a₁₂ l₁₂ : ℝ}
   have hcosh := congrArg Real.cosh h
   rw [cosh_hyperboloidDist_fermiPointH2, zero_sub, Real.cosh_neg] at hcosh
   rw [eq_div_iff (mul_pos (Real.cosh_pos r₁) (Real.cosh_pos r₂)).ne']; linarith
+
 /-- **Existence and uniqueness** of the lower edge length `a₁₂ > 0` of an ordinary trapezoid. -/
 theorem existsUnique_ordinaryTrapezoid_lowerEdge {r₁ r₂ l₁₂ : ℝ} (h : |r₁ - r₂| < l₁₂) :
     ∃! a₁₂ : ℝ, 0 < a₁₂ ∧ hyperboloidDist (fermiPointH2 0 r₁) (fermiPointH2 a₁₂ r₂) = l₁₂ := by
@@ -445,6 +501,7 @@ theorem existsUnique_ordinaryTrapezoid_lowerEdge {r₁ r₂ l₁₂ : ℝ} (h : 
     have h := congrArg Real.arcosh hcc
     rwa [Real.arcosh_cosh (hyperboloidDist_nonneg _ _), Real.arcosh_cosh hl_pos.le] at h
   · rw [← Real.arcosh_cosh ha.le, cosh_lowerEdge_ordinaryTrapezoid hdist]
+
 /-- Lower-edge hyperbolic cosine law for a one-ideal trapezoid. -/
 theorem cosh_lowerEdge_oneIdealTrapezoid {r₁ r₂ a₁₂ l₁₂ : ℝ}
     (h : sdistPointHorosphere (fermiPointH2 a₁₂ r₂) (fermiIdealLightH2 0 r₁) = l₁₂) :
@@ -457,6 +514,7 @@ theorem cosh_lowerEdge_oneIdealTrapezoid {r₁ r₂ a₁₂ l₁₂ : ℝ}
   have h1 : Real.cosh r₂ * Real.cosh a₁₂ - Real.sinh r₂ = Real.exp l₁₂ / Real.exp r₁ := by
     rw [eq_div_iff (Real.exp_pos r₁).ne']; linarith
   linarith
+
 /-- **Existence and uniqueness** of the lower edge length `a₁₂ > 0` of a one-ideal trapezoid. -/
 theorem existsUnique_oneIdealTrapezoid_lowerEdge {r₁ r₂ l₁₂ : ℝ} (h : r₁ - r₂ < l₁₂) :
     ∃! a₁₂ : ℝ, 0 < a₁₂ ∧
@@ -474,41 +532,55 @@ theorem existsUnique_oneIdealTrapezoid_lowerEdge {r₁ r₂ l₁₂ : ℝ} (h : 
     convert Real.log_exp l₁₂ using 2
     dsimp only [c]; rw [Real.exp_sub]; field_simp [hc₂.ne', (Real.exp_pos r₁).ne']; ring
   · rw [← Real.arcosh_cosh ha.le, cosh_lowerEdge_oneIdealTrapezoid hdist]
+
 /-- Canonical lower edge length `arcosh (1 + 2 * exp (l₁₂ - r₁ - r₂))` of a semi-ideal trapezoid. -/
 noncomputable def semiIdealLowerEdge (r₁ r₂ l₁₂ : ℝ) : ℝ :=
   Real.arcosh (1 + 2 * Real.exp (l₁₂ - r₁ - r₂))
+
 lemma semiIdealLowerEdge_def (r₁ r₂ l₁₂ : ℝ) :
     semiIdealLowerEdge r₁ r₂ l₁₂ = Real.arcosh (1 + 2 * Real.exp (l₁₂ - r₁ - r₂)) := by rfl
+
 /-- Canonical minimum distance `arsinh (exp ((r₁ + r₂ - l₁₂) / 2))` to the baseline. -/
 noncomputable def semiIdealMinDist (r₁ r₂ l₁₂ : ℝ) : ℝ :=
   Real.arsinh (Real.exp ((r₁ + r₂ - l₁₂) / 2))
+
 lemma semiIdealMinDist_def (r₁ r₂ l₁₂ : ℝ) :
     semiIdealMinDist r₁ r₂ l₁₂ = Real.arsinh (Real.exp ((r₁ + r₂ - l₁₂) / 2)) := by rfl
+
 /-- Squared horocycle arc length `exp (r₂ - r₁ - l₁₂) + exp (-2 * r₁)` at the first ideal vertex. -/
 noncomputable def trapezoidHorocycleArcSq (r₁ r₂ l₁₂ : ℝ) : ℝ :=
   Real.exp (r₂ - r₁ - l₁₂) + Real.exp (-2 * r₁)
+
 lemma trapezoidHorocycleArcSq_def (r₁ r₂ l₁₂ : ℝ) :
     trapezoidHorocycleArcSq r₁ r₂ l₁₂ = Real.exp (r₂ - r₁ - l₁₂) + Real.exp (-2 * r₁) := by rfl
+
 /-- Horocycle arc length `√(exp (r₂ - r₁ - l₁₂) + exp (-2 * r₁))` at the first ideal vertex. -/
 noncomputable def trapezoidHorocycleArc (r₁ r₂ l₁₂ : ℝ) : ℝ :=
   Real.sqrt (trapezoidHorocycleArcSq r₁ r₂ l₁₂)
+
 lemma trapezoidHorocycleArc_def (r₁ r₂ l₁₂ : ℝ) :
     trapezoidHorocycleArc r₁ r₂ l₁₂ = Real.sqrt (trapezoidHorocycleArcSq r₁ r₂ l₁₂) := by rfl
+
 /-- Positivity of `semiIdealLowerEdge`. -/
 theorem semiIdealLowerEdge_pos (r₁ r₂ l₁₂ : ℝ) : 0 < semiIdealLowerEdge r₁ r₂ l₁₂ :=
   Real.arcosh_pos (by linarith [Real.exp_pos (l₁₂ - r₁ - r₂)])
+
 /-- Positivity of `semiIdealMinDist`. -/
 theorem semiIdealMinDist_pos (r₁ r₂ l₁₂ : ℝ) : 0 < semiIdealMinDist r₁ r₂ l₁₂ := by
   rw [semiIdealMinDist_def, Real.arsinh_pos_iff]; exact Real.exp_pos _
+
 /-- Positivity of `trapezoidHorocycleArcSq`. -/
 theorem trapezoidHorocycleArcSq_pos (r₁ r₂ l₁₂ : ℝ) : 0 < trapezoidHorocycleArcSq r₁ r₂ l₁₂ := by
   rw [trapezoidHorocycleArcSq_def]; positivity
+
 /-- Positivity of `trapezoidHorocycleArc`. -/
 theorem trapezoidHorocycleArc_pos (r₁ r₂ l₁₂ : ℝ) : 0 < trapezoidHorocycleArc r₁ r₂ l₁₂ :=
   Real.sqrt_pos.mpr (trapezoidHorocycleArcSq_pos r₁ r₂ l₁₂)
+
 @[simp, grind =] theorem sq_trapezoidHorocycleArc (r₁ r₂ l₁₂ : ℝ) :
     trapezoidHorocycleArc r₁ r₂ l₁₂ ^ 2 = trapezoidHorocycleArcSq r₁ r₂ l₁₂ :=
   Real.sq_sqrt (trapezoidHorocycleArcSq_pos r₁ r₂ l₁₂).le
+
 /-- Strict lower bound `exp (-r₁) < trapezoidHorocycleArc r₁ r₂ l₁₂`. -/
 theorem exp_neg_lt_trapezoidHorocycleArc (r₁ r₂ l₁₂ : ℝ) :
     Real.exp (-r₁) < trapezoidHorocycleArc r₁ r₂ l₁₂ := by
@@ -516,12 +588,15 @@ theorem exp_neg_lt_trapezoidHorocycleArc (r₁ r₂ l₁₂ : ℝ) :
   rw [sq_trapezoidHorocycleArc, trapezoidHorocycleArcSq_def, ← Real.exp_nat_mul,
     show (2 : ℕ) * (-r₁) = -2 * r₁ by push_cast; ring]
   linarith [Real.exp_pos (r₂ - r₁ - l₁₂)]
+
 @[simp, grind =] theorem sinh_semiIdealMinDist (r₁ r₂ l₁₂ : ℝ) :
     Real.sinh (semiIdealMinDist r₁ r₂ l₁₂) = Real.exp ((r₁ + r₂ - l₁₂) / 2) := Real.sinh_arsinh _
+
 /-- **Semi-ideal trapezoid lower-edge cosine law**: `cosh a₁₂ = 1 + 2 * exp (l₁₂ - r₁ - r₂)`. -/
 theorem cosh_semiIdealLowerEdge (r₁ r₂ l₁₂ : ℝ) :
     Real.cosh (semiIdealLowerEdge r₁ r₂ l₁₂) = 1 + 2 * Real.exp (l₁₂ - r₁ - r₂) :=
   Real.cosh_arcosh (by linarith [Real.exp_pos (l₁₂ - r₁ - r₂)])
+
 /-- **Semi-ideal trapezoid half-edge sine law**: `sinh (a₁₂ / 2) = exp ((l₁₂ - r₁ - r₂) / 2)`. -/
 theorem sinh_half_semiIdealLowerEdge (r₁ r₂ l₁₂ : ℝ) :
     Real.sinh (semiIdealLowerEdge r₁ r₂ l₁₂ / 2) = Real.exp ((l₁₂ - r₁ - r₂) / 2) := by
@@ -532,6 +607,7 @@ theorem sinh_half_semiIdealLowerEdge (r₁ r₂ l₁₂ : ℝ) :
   rw [← Real.exp_nat_mul, show (2 : ℕ) * ((l₁₂ - r₁ - r₂) / 2) = l₁₂ - r₁ - r₂ by push_cast; ring]
   linarith [cosh_semiIdealLowerEdge r₁ r₂ l₁₂,
     Real.cosh_sq_sub_sinh_sq (semiIdealLowerEdge r₁ r₂ l₁₂ / 2)]
+
 /-- General half-angle identity: `tanh (a₁₂ / 2) = (cosh ρ₁₂)⁻¹` implies
 `cosh a₁₂ = 1 + 2 / sinh² ρ₁₂`. -/
 theorem cosh_eq_one_add_two_div_sinh_sq_of_tanh_half {a₁₂ ρ₁₂ : ℝ} (hρ : 0 < ρ₁₂)
@@ -549,6 +625,7 @@ theorem cosh_eq_one_add_two_div_sinh_sq_of_tanh_half {a₁₂ ρ₁₂ : ℝ} (h
       field_simp [hcρ]; linarith [Real.cosh_sq_sub_sinh_sq ρ₁₂],
     div_div_div_cancel_right₀ (pow_ne_zero 2 hcρ)]
   field_simp [hsρ]; linarith [Real.cosh_sq_sub_sinh_sq ρ₁₂]
+
 /-- **Semi-ideal trapezoid minimum-distance law**: `cosh a₁₂ = 1 + 2 / sinh² ρ₁₂`. -/
 theorem cosh_semiIdealLowerEdge_eq_one_add_two_div_sinh_sq (r₁ r₂ l₁₂ : ℝ) :
     Real.cosh (semiIdealLowerEdge r₁ r₂ l₁₂) =
@@ -556,6 +633,7 @@ theorem cosh_semiIdealLowerEdge_eq_one_add_two_div_sinh_sq (r₁ r₂ l₁₂ : 
   rw [cosh_semiIdealLowerEdge, sinh_semiIdealMinDist, ← Real.exp_nat_mul,
     show (2 : ℕ) * ((r₁ + r₂ - l₁₂) / 2) = -(l₁₂ - r₁ - r₂) by push_cast; ring, Real.exp_neg,
     div_inv_eq_mul]
+
 /-- **Semi-ideal trapezoid half-edge tangent law**: `tanh (a₁₂ / 2) = (cosh ρ₁₂)⁻¹`. -/
 theorem tanh_half_semiIdealLowerEdge (r₁ r₂ l₁₂ : ℝ) :
     Real.tanh (semiIdealLowerEdge r₁ r₂ l₁₂ / 2) =
@@ -581,6 +659,7 @@ theorem tanh_half_semiIdealLowerEdge (r₁ r₂ l₁₂ : ℝ) :
     show (2 : ℕ) * ((l₁₂ - r₁ - r₂) / 2) = l₁₂ - r₁ - r₂ by push_cast; ring,
     show r₁ + r₂ - l₁₂ = -(l₁₂ - r₁ - r₂) by ring, Real.exp_neg]
   field_simp [(Real.exp_pos (l₁₂ - r₁ - r₂)).ne']; ring
+
 /-- **Existence and uniqueness** of the lower edge length `a₁₂ > 0` of a semi-ideal trapezoid. -/
 theorem existsUnique_semiIdealTrapezoid_lowerEdge (r₁ r₂ l₁₂ : ℝ) :
     ∃! a₁₂ : ℝ, 0 < a₁₂ ∧
@@ -601,6 +680,7 @@ theorem existsUnique_semiIdealTrapezoid_lowerEdge (r₁ r₂ l₁₂ : ℝ) :
       rw [show l₁₂ - r₁ - r₂ = l₁₂ - (r₁ + r₂) by ring, Real.exp_sub]
       field_simp [(Real.exp_pos (r₁ + r₂)).ne']; linarith
     rw [semiIdealLowerEdge_def, ← hcosh, Real.arcosh_cosh ha.le]
+
 /-- **Uniqueness of glued semi-ideal trapezoid parameters** `(a₁₂, ρ₁₂)` from `(r₁, r₂, l₁₂)`. -/
 theorem existsUnique_semiIdealTrapezoid_params (r₁ r₂ l₁₂ : ℝ) :
     ∃! p : ℝ × ℝ, 0 < p.1 ∧ 0 < p.2 ∧
@@ -628,6 +708,7 @@ theorem existsUnique_semiIdealTrapezoid_params (r₁ r₂ l₁₂ : ℝ) :
     rw [hρ_eq, ← cosh_semiIdealLowerEdge_eq_one_add_two_div_sinh_sq r₁ r₂ l₁₂,
       cosh_semiIdealLowerEdge] at hc
     exact Prod.ext (by rw [semiIdealLowerEdge_def, ← hc, Real.arcosh_cosh ha.le]) hρ_eq
+
 /-- **Horocycle-arc formula for a semi-ideal trapezoid**: squared horocycle arc at `A₁` equals
 `exp (r₂ - r₁ - l₁₂) + exp (-2 * r₁)`. -/
 theorem idealTriangleHorocycleArcSq_fermiIdealLightH2 {a₁ a₂ : ℝ} (hne : a₁ ≠ a₂) (r₁ r₂ : ℝ) :
@@ -653,6 +734,7 @@ theorem idealTriangleHorocycleArcSq_fermiIdealLightH2 {a₁ a₂ : ℝ} (hne : a
     Real.exp_log (Real.cosh_pos _), hcosh, trapezoidHorocycleArcSq_def, mul_add, mul_one,
     mul_left_comm, ← Real.exp_add, show (r₂ - r₁ - l₁₂) + (l₁₂ - r₁ - r₂) = -2 * r₁ by ring]
   ring
+
 /-- A **semi-ideal ultraparallel hyperbolic trapezoid** determined up to isometry by
 `(r₁, r₂, l₁₂)`. -/
 @[ext]
@@ -667,33 +749,45 @@ structure SemiIdealTrapezoid where
 namespace SemiIdealTrapezoid
 /-- Lower edge length `a₁₂` of `T`. -/
 noncomputable def lowerEdge (T : SemiIdealTrapezoid) : ℝ := semiIdealLowerEdge T.r₁ T.r₂ T.l₁₂
+
 /-- Minimum distance `ρ₁₂` from the upper geodesic of `T` to its baseline. -/
 noncomputable def minDist (T : SemiIdealTrapezoid) : ℝ := semiIdealMinDist T.r₁ T.r₂ T.l₁₂
+
 /-- Squared horocycle arc length at the first ideal vertex of `T`. -/
 noncomputable def horocycleArcSq (T : SemiIdealTrapezoid) : ℝ :=
   trapezoidHorocycleArcSq T.r₁ T.r₂ T.l₁₂
+
 /-- Horocycle arc length at the first ideal vertex of `T`. -/
 noncomputable def horocycleArc (T : SemiIdealTrapezoid) : ℝ :=
   trapezoidHorocycleArc T.r₁ T.r₂ T.l₁₂
+
 /-- Canonical realization of the first ideal vertex in `ℝ × EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def upperIdeal₁ (T : SemiIdealTrapezoid) : ℝ × EuclideanSpace ℝ (Fin 2) :=
   fermiIdealLightH2 0 T.r₁
+
 /-- Canonical realization of the second ideal vertex in `ℝ × EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def upperIdeal₂ (T : SemiIdealTrapezoid) : ℝ × EuclideanSpace ℝ (Fin 2) :=
   fermiIdealLightH2 T.lowerEdge T.r₂
+
 /-- Canonical first lower vertex (baseline foot of `T.upperIdeal₁`). -/
 noncomputable def lowerFoot₁ (_T : SemiIdealTrapezoid) : hyperboloid (EuclideanSpace ℝ (Fin 2)) :=
   fermiPointH2 0 0
+
 /-- Canonical second lower vertex (baseline foot of `T.upperIdeal₂`). -/
 noncomputable def lowerFoot₂ (T : SemiIdealTrapezoid) : hyperboloid (EuclideanSpace ℝ (Fin 2)) :=
   fermiPointH2 T.lowerEdge 0
+
 lemma lowerEdge_def (T : SemiIdealTrapezoid) :
     T.lowerEdge = semiIdealLowerEdge T.r₁ T.r₂ T.l₁₂ := by rfl
+
 lemma minDist_def (T : SemiIdealTrapezoid) : T.minDist = semiIdealMinDist T.r₁ T.r₂ T.l₁₂ := by rfl
+
 lemma horocycleArcSq_def (T : SemiIdealTrapezoid) :
     T.horocycleArcSq = trapezoidHorocycleArcSq T.r₁ T.r₂ T.l₁₂ := by rfl
+
 lemma horocycleArc_def (T : SemiIdealTrapezoid) :
     T.horocycleArc = trapezoidHorocycleArc T.r₁ T.r₂ T.l₁₂ := by rfl
+
 @[simp, grind =] theorem sdistHorosphere_upperIdeals (T : SemiIdealTrapezoid) :
     sdistHorosphere T.upperIdeal₁ T.upperIdeal₂ = T.l₁₂ := by
   rw [upperIdeal₁, upperIdeal₂, lowerEdge_def, sdistHorosphere_def, lorentzForm_fermiIdealLightH2,
@@ -701,10 +795,12 @@ lemma horocycleArc_def (T : SemiIdealTrapezoid) :
   convert Real.log_exp T.l₁₂ using 2
   rw [show T.l₁₂ - T.r₁ - T.r₂ = T.l₁₂ - (T.r₁ + T.r₂) by ring, Real.exp_sub]
   field_simp [(Real.exp_pos (T.r₁ + T.r₂)).ne']; ring
+
 @[simp, grind =] theorem hyperboloidDist_lowerFeet (T : SemiIdealTrapezoid) :
     hyperboloidDist T.lowerFoot₁ T.lowerFoot₂ = T.lowerEdge := by
   rw [lowerFoot₁, lowerFoot₂, hyperboloidDist_fermiPointH2_zero, zero_sub, abs_neg,
     lowerEdge_def, abs_of_pos (semiIdealLowerEdge_pos T.r₁ T.r₂ T.l₁₂)]
+
 /-- The canonical realization of `T` has squared horocycle arc `T.horocycleArcSq`. -/
 theorem idealTriangleHorocycleArcSq_eq (T : SemiIdealTrapezoid) :
     idealTriangleHorocycleArcSq T.upperIdeal₁ T.upperIdeal₂
@@ -736,6 +832,7 @@ theorem hasDerivAt_trapezoidHorocycleArc_r₁ (r₁ r₂ l₁₂ : ℝ) :
         -(trapezoidHorocycleArc r₁ r₂ l₁₂) ^ 2 - Real.exp (-2 * r₁) by
       rw [sq_trapezoidHorocycleArc, trapezoidHorocycleArcSq_def]; ring] at hadd
   exact hsq.sqrt (trapezoidHorocycleArcSq_pos r₁ r₂ l₁₂).ne'
+
 /-- Exact partial derivative of `trapezoidHorocycleArc` with respect to `r₂`. -/
 theorem hasDerivAt_trapezoidHorocycleArc_r₂ (r₁ r₂ l₁₂ : ℝ) :
     HasDerivAt (fun y ↦ trapezoidHorocycleArc r₁ y l₁₂)
@@ -752,6 +849,7 @@ theorem hasDerivAt_trapezoidHorocycleArc_r₂ (r₁ r₂ l₁₂ : ℝ) :
         (trapezoidHorocycleArc r₁ r₂ l₁₂) ^ 2 - Real.exp (-2 * r₁) by
       rw [sq_trapezoidHorocycleArc, trapezoidHorocycleArcSq_def]; ring] at hadd
   exact hsq.sqrt (trapezoidHorocycleArcSq_pos r₁ r₂ l₁₂).ne'
+
 /-- Uniform upper-to-lower decay: large `semiIdealMinDist` forces arbitrarily small lower edge. -/
 theorem exists_semiIdealLowerEdge_lt_of_minDist_gt {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ r₁ r₂ l₁₂ : ℝ,
@@ -782,26 +880,32 @@ section DihedralH3
 /-- Unit spacelike normal `(0, (0, -sin χ, cos χ))` to a plane `M₁ ⊂ ℍ³` at dihedral angle `χ`. -/
 noncomputable def dihedralPlaneNormal (χ : ℝ) : ℝ × EuclideanSpace ℝ (Fin 3) :=
   (0, WithLp.toLp 2 ![0, -Real.sin χ, Real.cos χ])
+
 lemma dihedralPlaneNormal_def (χ : ℝ) :
     dihedralPlaneNormal χ = (0, WithLp.toLp 2 ![0, -Real.sin χ, Real.cos χ]) := by rfl
+
 /-- `dihedralPlaneNormal χ` is a unit spacelike normal. -/
 theorem isSpacelikeUnit_dihedralPlaneNormal (χ : ℝ) :
     IsSpacelikeUnit (dihedralPlaneNormal χ) := by
   rw [isSpacelikeUnit_iff, dihedralPlaneNormal_def, lorentzForm_fin3]
   have h2 : (![0, -Real.sin χ, Real.cos χ] : Fin 3 → ℝ) 2 = Real.cos χ := rfl
   simp [h2, ← sq, Real.sin_sq_add_cos_sq]
+
 /-- Lorentz pairing between `dihedralPlaneNormal χ` and `unitNormalH2` equals `cos χ`. -/
 theorem lorentzForm_dihedralPlaneNormal_unitNormalH2 (χ : ℝ) :
     lorentzForm (dihedralPlaneNormal χ) unitNormalH2 = Real.cos χ := by
   rw [dihedralPlaneNormal_def, lorentzForm_fin3]
   have h2 : (![0, -Real.sin χ, Real.cos χ] : Fin 3 → ℝ) 2 = Real.cos χ := rfl; simp [h2]
+
 /-- Point `(cosh s, (sinh s, 0, 0))` at arc length `s` along `l = M₁ ∩ M₂`. -/
 noncomputable def dihedralLineProj (s : ℝ) : hyperboloid (EuclideanSpace ℝ (Fin 3)) :=
   ⟨(Real.cosh s, WithLp.toLp 2 ![Real.sinh s, 0, 0]),
     mem_hyperboloid_fin3 (Real.cosh_pos s) (by linarith [Real.cosh_sq_sub_sinh_sq s])⟩
+
 lemma dihedralLineProj_def (s : ℝ) :
     (dihedralLineProj s : ℝ × EuclideanSpace ℝ (Fin 3)) =
       (Real.cosh s, WithLp.toLp 2 ![Real.sinh s, 0, 0]) := by rfl
+
 /-- Point on `M₁ = hyperboloidGeodesic (dihedralPlaneNormal χ)` at `(s, d_l)`. -/
 noncomputable def dihedralPlanePoint (s d_l χ : ℝ) : hyperboloid (EuclideanSpace ℝ (Fin 3)) :=
   ⟨(Real.cosh d_l * Real.cosh s,
@@ -810,11 +914,13 @@ noncomputable def dihedralPlanePoint (s d_l χ : ℝ) : hyperboloid (EuclideanSp
     mem_hyperboloid_fin3 (mul_pos (Real.cosh_pos d_l) (Real.cosh_pos s)) (by
       linear_combination Real.cosh d_l ^ 2 * Real.cosh_sq_sub_sinh_sq s -
         Real.sinh d_l ^ 2 * Real.sin_sq_add_cos_sq χ + Real.cosh_sq_sub_sinh_sq d_l)⟩
+
 lemma dihedralPlanePoint_def (s d_l χ : ℝ) :
     (dihedralPlanePoint s d_l χ : ℝ × EuclideanSpace ℝ (Fin 3)) =
       (Real.cosh d_l * Real.cosh s,
         WithLp.toLp 2 ![Real.cosh d_l * Real.sinh s, Real.sinh d_l * Real.cos χ,
           Real.sinh d_l * Real.sin χ]) := by rfl
+
 /-- `dihedralPlanePoint s d_l χ` lies in `hyperboloidGeodesic (dihedralPlaneNormal χ)`. -/
 theorem dihedralPlanePoint_mem_dihedralPlaneNormal (s d_l χ : ℝ) :
     dihedralPlanePoint s d_l χ ∈ hyperboloidGeodesic (dihedralPlaneNormal χ) := by
@@ -823,6 +929,7 @@ theorem dihedralPlanePoint_mem_dihedralPlaneNormal (s d_l χ : ℝ) :
     Real.sinh d_l * Real.sin χ] : Fin 3 → ℝ) 2 = Real.sinh d_l * Real.sin χ := rfl
   have h2b : (![0, -Real.sin χ, Real.cos χ] : Fin 3 → ℝ) 2 = Real.cos χ := rfl
   simp [h2a, h2b]; ring
+
 @[simp, grind =] theorem hyperboloidDist_dihedralLineProj (s d_l χ : ℝ) :
     hyperboloidDist (dihedralPlanePoint s d_l χ) (dihedralLineProj s) = |d_l| := by
   rw [hyperboloidDist_def, dihedralPlanePoint_def, dihedralLineProj_def, lorentzForm_fin3]
@@ -832,6 +939,7 @@ theorem dihedralPlanePoint_mem_dihedralPlaneNormal (s d_l χ : ℝ) :
   have h2b : (![Real.sinh s, 0, 0] : Fin 3 → ℝ) 2 = 0 := rfl
   rw [Real.cosh_abs]; simp only [Matrix.cons_val_zero, Matrix.cons_val_one, h2a, h2b]
   linear_combination Real.cosh d_l * Real.cosh_sq_sub_sinh_sq s
+
 /-- `dihedralLineProj s` minimizes distance along the intersection geodesic `l`. -/
 theorem le_hyperboloidDist_dihedralLineProj (s t d_l χ : ℝ) :
     |d_l| ≤ hyperboloidDist (dihedralPlanePoint s d_l χ) (dihedralLineProj t) := by
@@ -846,6 +954,7 @@ theorem le_hyperboloidDist_dihedralLineProj (s t d_l χ : ℝ) :
     nlinarith [Real.cosh_pos d_l, Real.cosh_sub s t, Real.one_le_cosh (s - t)]
   rw [← Real.arcosh_cosh (abs_nonneg d_l), ← Real.arcosh_cosh (hyperboloidDist_nonneg _ _)]
   exact (Real.arcosh_le_arcosh (Real.cosh_pos _) (Real.cosh_pos _)).mpr hcosh
+
 /-- **Dihedral right-triangle law of sines**: `sinh dist(x, M₂) = sinh |d_l| * |sin χ|`. -/
 theorem sinh_hyperboloidDist_dihedralPlaneProjM2 (s d_l χ : ℝ) :
     Real.sinh (hyperboloidDist (dihedralPlanePoint s d_l χ)
@@ -855,6 +964,7 @@ theorem sinh_hyperboloidDist_dihedralPlaneProjM2 (s d_l χ : ℝ) :
   have h2 : (![Real.cosh d_l * Real.sinh s, Real.sinh d_l * Real.cos χ,
     Real.sinh d_l * Real.sin χ] : Fin 3 → ℝ) 2 = Real.sinh d_l * Real.sin χ := rfl
   simp [h2, abs_mul, sinh_abs_eq_abs_sinh]
+
 /-- Strict monotonicity of `dist(x, M₂)` in `d_l` when `0 < sin χ`. -/
 theorem hyperboloidDist_dihedralPlaneProjM2_lt {s₁ s₂ d₁ d₂ χ : ℝ}
     (hχ : 0 < Real.sin χ) (hd₁ : 0 ≤ d₁) (hd : d₁ < d₂) :
@@ -874,31 +984,38 @@ section SmallHyperbolicTriangle
 /-- Hyperbolic law-of-cosines vertex cosine `(cosh a * cosh b - cosh c) / (sinh a * sinh b)`. -/
 noncomputable def hyperbolicLawCosAngle (a b c : ℝ) : ℝ :=
   (Real.cosh a * Real.cosh b - Real.cosh c) / (Real.sinh a * Real.sinh b)
+
 lemma hyperbolicLawCosAngle_def (a b c : ℝ) :
     hyperbolicLawCosAngle a b c =
       (Real.cosh a * Real.cosh b - Real.cosh c) / (Real.sinh a * Real.sinh b) := by rfl
+
 /-- Hyperbolic law-of-cosines vertex angle `arccos (hyperbolicLawCosAngle a b c)`. -/
 noncomputable def hyperbolicLawAngle (a b c : ℝ) : ℝ := Real.arccos (hyperbolicLawCosAngle a b c)
+
 lemma hyperbolicLawAngle_def (a b c : ℝ) :
     hyperbolicLawAngle a b c = Real.arccos (hyperbolicLawCosAngle a b c) := by rfl
+
 /-- Bridge from intrinsic `hyperboloidCosAngle` to `hyperbolicLawCosAngle`. -/
 theorem hyperboloidCosAngle_eq_hyperbolicLawCosAngle {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (p q r : hyperboloid E) :
     hyperboloidCosAngle p q r =
       hyperbolicLawCosAngle (hyperboloidDist p q) (hyperboloidDist p r) (hyperboloidDist q r) := by
   rw [hyperboloidCosAngle_eq_cosh, hyperbolicLawCosAngle_def]
+
 /-- Bridge from intrinsic `hyperboloidAngle` to `hyperbolicLawAngle`. -/
 theorem hyperboloidAngle_eq_hyperbolicLawAngle {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (p q r : hyperboloid E) :
     hyperboloidAngle p q r =
       hyperbolicLawAngle (hyperboloidDist p q) (hyperboloidDist p r) (hyperboloidDist q r) := by
   rw [hyperboloidAngle_def, hyperbolicLawAngle_def, hyperboloidCosAngle_eq_hyperbolicLawCosAngle]
+
 private lemma cosh_sub_cosh_eq_two_mul_sinh_mul_sinh (x y : ℝ) :
     Real.cosh x - Real.cosh y = 2 * Real.sinh ((x + y) / 2) * Real.sinh ((x - y) / 2) := by
   have h1 := Real.cosh_add ((x + y) / 2) ((x - y) / 2)
   have h2 := Real.cosh_sub ((x + y) / 2) ((x - y) / 2)
   rw [show (x + y) / 2 + (x - y) / 2 = x by ring] at h1
   rw [show (x + y) / 2 - (x - y) / 2 = y by ring] at h2; linarith
+
 private lemma sinh_sum_sub_three_eq_four_mul_sinh (a b c : ℝ) :
     Real.sinh ((a + b + c) / 2) - Real.sinh ((a + b - c) / 2) - Real.sinh ((a - b + c) / 2) -
       Real.sinh ((-a + b + c) / 2) =
@@ -914,6 +1031,7 @@ private lemma sinh_sum_sub_three_eq_four_mul_sinh (a b c : ℝ) :
   rw [show ((a + b) / 2 + (b - a) / 2) / 2 = b / 2 by ring,
     show ((a + b) / 2 - (b - a) / 2) / 2 = a / 2 by ring] at hcosh
   linear_combination hdiff₁ - hdiff₂ + 2 * Real.sinh (c / 2) * hcosh
+
 private lemma half_hyperbolicLawAngle_sin_cos {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hab : c < a + b) (hbc : a < b + c) (hca : b < c + a) :
     let s := (a + b + c) / 2
@@ -965,6 +1083,7 @@ private lemma half_hyperbolicLawAngle_sin_cos {a b c : ℝ} (ha : 0 < a) (hb : 0
       (by rw [h2sin, Real.sq_sqrt (by positivity)]),
     (sq_eq_sq₀ (Real.cos_pos_of_mem_Ioo ⟨by linarith [hh_mem.1, Real.pi_pos], hh_mem.2⟩).le
       (Real.sqrt_nonneg _)).mp (by rw [h2cos', Real.sq_sqrt (by positivity)])⟩
+
 /-- **Cagnoli's formula** for the half-defect `sin ((π - α - β - γ) / 2)` of a hyperbolic triangle
 with strictly positive side lengths `a, b, c` satisfying the strict triangle inequalities. -/
 theorem sin_half_hyperbolicLawAngle_defect {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -1038,6 +1157,7 @@ theorem sin_half_hyperbolicLawAngle_defect {a b c : ℝ} (ha : 0 < a) (hb : 0 < 
   rw [hsh2 a, hsh2 b, hsh2 c]; field_simp [hne, (by positivity :
     Real.cosh (a / 2) * Real.cosh (b / 2) * Real.cosh (c / 2) ≠ 0)]
   linear_combination Δ * hnum
+
 /-- **Strict angle-sum defect**: the interior angle sum of any nondegenerate hyperbolic triangle
 is strictly less than `π`. -/
 theorem hyperbolicLawAngle_sum_lt_pi {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -1064,6 +1184,7 @@ theorem hyperbolicLawAngle_sum_lt_pi {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc
     exact neg_nonpos.mpr (Real.sin_nonneg_of_nonneg_of_le_pi (by linarith)
       (by linarith [hA.2, hB.2, hC.2]))
   linarith
+
 /-- Explicit upper bound `π - (α + β + γ) ≤ (π / 2) * sinh (3 * δ / 2) ^ 2` for any hyperbolic
 triangle whose sides are bounded by `δ`. -/
 theorem pi_sub_hyperbolicLawAngle_sum_le {a b c δ : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -1112,6 +1233,7 @@ theorem pi_sub_hyperbolicLawAngle_sum_le {a b c δ : ℝ} (ha : 0 < a) (hb : 0 <
   have h2θ : Real.pi - (hyperbolicLawAngle b c a + hyperbolicLawAngle c a b +
       hyperbolicLawAngle a b c) = 2 * θ := by dsimp only [θ]; ring
   linarith
+
 /-- **Uniform small hyperbolic triangle angle-sum bound**: for every `ν > 0`, there exists `δ > 0`
 such that every nondegenerate hyperbolic triangle with sides `< δ` has angle sum `> π - ν`. -/
 theorem exists_delta_hyperbolicTriangle_angle_sum_gt_pi_sub {ν : ℝ} (hν : 0 < ν) :
@@ -1147,6 +1269,7 @@ section Witnesses
 /-- `SemiIdealTrapezoid` admits distinct parameter configurations. -/
 instance instNontrivialSemiIdealTrapezoid : Nontrivial SemiIdealTrapezoid :=
   ⟨⟨0, 0, 0⟩, ⟨1, 0, 0⟩, fun h ↦ zero_ne_one (congrArg SemiIdealTrapezoid.r₁ h)⟩
+
 /-- Concrete non-vacuity witness for `SemiIdealTrapezoid` at `(r₁, r₂, l₁₂) = (0, 0, 0)`. -/
 theorem exists_semiIdealTrapezoid_witness :
     ∃ T : SemiIdealTrapezoid, 0 < T.lowerEdge ∧ 0 < T.minDist ∧
@@ -1156,6 +1279,7 @@ theorem exists_semiIdealTrapezoid_witness :
     SemiIdealTrapezoid.sdistHorosphere_upperIdeals _⟩
   · rw [SemiIdealTrapezoid.lowerEdge_def, cosh_semiIdealLowerEdge]; norm_num
   · rw [SemiIdealTrapezoid.horocycleArcSq_def, trapezoidHorocycleArcSq_def]; norm_num
+
 /-- Concrete non-vacuity witness for strict monotonicity of intersecting-plane distances in `ℍ³`. -/
 theorem exists_dihedralPlanePoint_strictMono_witness :
     ∃ χ d₁ d₂ : ℝ, 0 < Real.sin χ ∧ 0 ≤ d₁ ∧ d₁ < d₂ ∧
@@ -1165,6 +1289,7 @@ theorem exists_dihedralPlanePoint_strictMono_witness :
           (geodesicProj isSpacelikeUnit_unitNormalH2 (dihedralPlanePoint 0 d₂ χ)) :=
   ⟨Real.pi / 2, 1, 2, by simp, zero_le_one, one_lt_two,
     hyperboloidDist_dihedralPlaneProjM2_lt (by simp) zero_le_one one_lt_two⟩
+
 /-- Concrete non-vacuity witness of an equilateral hyperbolic triangle in `ℍ²` with angle sum
 strictly in `(π - 1/2, π)`. -/
 theorem exists_smallHyperbolicTriangle_witness :

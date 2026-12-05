@@ -78,15 +78,24 @@ namespace OrderType
   | .dual => false
 
 @[simp] theorem opp_pos : opp .pos = .dual := rfl
+
 @[simp] theorem opp_dual : opp .dual = .pos := rfl
+
 @[simp] theorem opp_opp (ε : OrderType) : ε.opp.opp = ε := by cases ε <;> rfl
+
 @[simp] theorem pos_mul (ε : OrderType) : mul .pos ε = ε := rfl
+
 @[simp] theorem dual_mul (ε : OrderType) : mul .dual ε = ε.opp := rfl
+
 @[simp] theorem mul_pos (ε : OrderType) : mul ε .pos = ε := by cases ε <;> rfl
+
 @[simp] theorem mul_dual (ε : OrderType) : mul ε .dual = ε.opp := by cases ε <;> rfl
+
 @[simp] theorem mul_self (ε : OrderType) : mul ε ε = .pos := by cases ε <;> rfl
+
 @[simp] theorem mul_opp (ε₁ ε₂ : OrderType) : mul ε₁ ε₂.opp = (mul ε₁ ε₂).opp := by
   cases ε₁ <;> cases ε₂ <;> rfl
+
 @[simp] theorem opp_mul (ε₁ ε₂ : OrderType) : mul ε₁.opp ε₂ = (mul ε₁ ε₂).opp := by
   cases ε₁ <;> cases ε₂ <;> rfl
 
@@ -99,7 +108,9 @@ theorem mul_assoc (ε₁ ε₂ ε₃ : OrderType) : mul (mul ε₁ ε₂) ε₃ 
   cases ε₁ <;> cases ε₂ <;> cases ε₃ <;> rfl
 
 @[simp] theorem toBool_pos : toBool .pos = true := rfl
+
 @[simp] theorem toBool_dual : toBool .dual = false := rfl
+
 @[simp] theorem toBool_opp (ε : OrderType) : toBool ε.opp = !(toBool ε) := by cases ε <;> rfl
 
 end OrderType
@@ -121,9 +132,13 @@ namespace SortTag
   if s₁ = s₂ then .pos else .dual
 
 @[simp] theorem flip_fSort : flip .fSort = .gSort := rfl
+
 @[simp] theorem flip_gSort : flip .gSort = .fSort := rfl
+
 @[simp] theorem flip_flip (s : SortTag) : s.flip.flip = s := by cases s <;> rfl
+
 @[simp] theorem act_pos (s : SortTag) : s.act .pos = s := rfl
+
 @[simp] theorem act_dual (s : SortTag) : s.act .dual = s.flip := rfl
 
 @[simp] theorem act_act (s : SortTag) (ε₁ ε₂ : OrderType) :
@@ -137,15 +152,21 @@ namespace SortTag
   cases s <;> cases ε <;> rfl
 
 @[simp] theorem diff_self (s : SortTag) : diff s s = .pos := by cases s <;> rfl
+
 @[simp] theorem diff_fSort_gSort : diff .fSort .gSort = .dual := rfl
+
 @[simp] theorem diff_gSort_fSort : diff .gSort .fSort = .dual := rfl
+
 @[simp] theorem diff_flip_left (s₁ s₂ : SortTag) : diff s₁.flip s₂ = (diff s₁ s₂).opp := by
   cases s₁ <;> cases s₂ <;> rfl
+
 @[simp] theorem diff_flip_right (s₁ s₂ : SortTag) : diff s₁ s₂.flip = (diff s₁ s₂).opp := by
   cases s₁ <;> cases s₂ <;> rfl
+
 @[simp] theorem diff_act_right (s₁ s₂ : SortTag) (ε : OrderType) :
     diff s₁ (s₂.act ε) = (diff s₁ s₂).mul ε := by
   cases s₁ <;> cases s₂ <;> cases ε <;> rfl
+
 @[simp] theorem diff_act_left (s₁ s₂ : SortTag) (ε : OrderType) :
     diff (s₁.act ε) s₂ = (diff s₁ s₂).mul ε := by
   cases s₁ <;> cases s₂ <;> cases ε <;> rfl
@@ -281,14 +302,19 @@ def isPrim : {s : SortTag} → StructOp sig s → Prop
   | _, .res _ _ _ => False
 
 @[simp] theorem arity_prim {s : SortTag} (o : sig.Op s) : (prim o).arity = sig.arity o := rfl
+
 @[simp] theorem arity_res {s : SortTag} (o : sig.Op s) (k : Fin (sig.arity o))
     (h : sig.primRes o k = none) : (res o k h).arity = sig.arity o := rfl
+
 @[simp] theorem ot_prim {s : SortTag} (o : sig.Op s) (i : Fin (sig.arity o)) :
     (prim o).ot i = sig.ot o i := rfl
+
 @[simp] theorem ot_res {s : SortTag} (o : sig.Op s) (k : Fin (sig.arity o))
     (h : sig.primRes o k = none) (i : Fin (sig.arity o)) :
     (res o k h).ot i = OrderType.resOT (sig.ot o) k i := rfl
+
 @[simp] theorem isPrim_prim {s : SortTag} (o : sig.Op s) : (prim o).isPrim := by trivial
+
 @[simp] theorem isPrim_res {s : SortTag} (o : sig.Op s) (k : Fin (sig.arity o))
     (h : sig.primRes o k = none) : ¬ (res o k h).isPrim := by intro h'; exact h'
 
@@ -528,8 +554,10 @@ connective of `sig` to a primitive operational connective. -/
         hnone
 
 @[simp] theorem star_Op (sig : LESig.{u}) (s : SortTag) : sig.star.Op s = StructOp sig s := rfl
+
 @[simp] theorem star_arity (sig : LESig.{u}) {s : SortTag} (so : StructOp sig s) :
     sig.star.arity so = so.arity := rfl
+
 @[simp] theorem star_ot (sig : LESig.{u}) {s : SortTag} (so : StructOp sig s) (i : Fin so.arity) :
     sig.star.ot so i = so.ot i := rfl
 
@@ -587,10 +615,15 @@ def size : Formula sig α → ℕ
   | .app _ args => 1 + ∑ i, (args i).size
 
 @[simp] theorem size_atom (a : α) : (Formula.atom (sig := sig) a).size = 1 := by rfl
+
 @[simp] theorem size_bot : (Formula.bot (sig := sig) (α := α)).size = 1 := by rfl
+
 @[simp] theorem size_top : (Formula.top (sig := sig) (α := α)).size = 1 := by rfl
+
 @[simp] theorem size_and (φ ψ : Formula sig α) : (φ.and ψ).size = φ.size + ψ.size + 1 := by rfl
+
 @[simp] theorem size_or (φ ψ : Formula sig α) : (φ.or ψ).size = φ.size + ψ.size + 1 := by rfl
+
 @[simp] theorem size_app {s : SortTag} (o : sig.Op s) (args : Fin (sig.arity o) → Formula sig α) :
     (Formula.app o args).size = 1 + ∑ i, (args i).size := by rfl
 
@@ -618,14 +651,19 @@ def subst (σ : α → Formula sig β) : Formula sig α → Formula sig β
 
 @[simp] theorem subst_atom (σ : α → Formula sig β) (a : α) :
     (Formula.atom a).subst σ = σ a := by rfl
+
 @[simp] theorem subst_bot (σ : α → Formula sig β) :
     (Formula.bot : Formula sig α).subst σ = .bot := by rfl
+
 @[simp] theorem subst_top (σ : α → Formula sig β) :
     (Formula.top : Formula sig α).subst σ = .top := by rfl
+
 @[simp] theorem subst_and (σ : α → Formula sig β) (φ ψ : Formula sig α) :
     (φ.and ψ).subst σ = (φ.subst σ).and (ψ.subst σ) := by rfl
+
 @[simp] theorem subst_or (σ : α → Formula sig β) (φ ψ : Formula sig α) :
     (φ.or ψ).subst σ = (φ.subst σ).or (ψ.subst σ) := by rfl
+
 @[simp] theorem subst_app (σ : α → Formula sig β) {s : SortTag} (o : sig.Op s)
     (args : Fin (sig.arity o) → Formula sig α) :
     (Formula.app o args).subst σ = .app o (fun i => (args i).subst σ) := by rfl
@@ -640,12 +678,17 @@ def toStar : Formula sig α → Formula sig.star α
   | .app o args => .app (.prim o) (fun i => (args i).toStar)
 
 @[simp] theorem toStar_atom (a : α) : (Formula.atom (sig := sig) a).toStar = .atom a := by rfl
+
 @[simp] theorem toStar_bot : (Formula.bot (sig := sig) (α := α)).toStar = .bot := by rfl
+
 @[simp] theorem toStar_top : (Formula.top (sig := sig) (α := α)).toStar = .top := by rfl
+
 @[simp] theorem toStar_and (φ ψ : Formula sig α) :
     (φ.and ψ).toStar = φ.toStar.and ψ.toStar := by rfl
+
 @[simp] theorem toStar_or (φ ψ : Formula sig α) :
     (φ.or ψ).toStar = φ.toStar.or ψ.toStar := by rfl
+
 @[simp] theorem toStar_app {s : SortTag} (o : sig.Op s)
     (args : Fin (sig.arity o) → Formula sig α) :
     (Formula.app o args).toStar = .app (.prim o) (fun i => (args i).toStar) := by rfl
@@ -667,14 +710,19 @@ abbrev negVars (φ : Formula sig α) : Set α := φ.vars .dual
 
 @[simp] theorem vars_atom (pol : OrderType) (a : α) :
     (Formula.atom (sig := sig) a).vars pol = if pol = .pos then {a} else ∅ := by rfl
+
 @[simp] theorem vars_bot (pol : OrderType) :
     (Formula.bot (sig := sig) (α := α)).vars pol = ∅ := by rfl
+
 @[simp] theorem vars_top (pol : OrderType) :
     (Formula.top (sig := sig) (α := α)).vars pol = ∅ := by rfl
+
 @[simp] theorem vars_and (pol : OrderType) (φ ψ : Formula sig α) :
     (φ.and ψ).vars pol = φ.vars pol ∪ ψ.vars pol := by rfl
+
 @[simp] theorem vars_or (pol : OrderType) (φ ψ : Formula sig α) :
     (φ.or ψ).vars pol = φ.vars pol ∪ ψ.vars pol := by rfl
+
 @[simp] theorem vars_app (pol : OrderType) {s : SortTag} (o : sig.Op s)
     (args : Fin (sig.arity o) → Formula sig α) :
     (Formula.app o args).vars pol = ⋃ i, (args i).vars (pol.mul (sig.ot o i)) := by rfl
@@ -723,10 +771,13 @@ def subst (σ : α → Formula sig β) : {s : SortTag} → Struct sig α s → S
 
 @[simp] theorem subst_form (σ : α → Formula sig β) (s : SortTag) (A : Formula sig α) :
     (Struct.form s A).subst σ = .form s (A.subst σ) := by rfl
+
 @[simp] theorem subst_topHat (σ : α → Formula sig β) :
     (Struct.topHat (sig := sig)).subst σ = .topHat := by rfl
+
 @[simp] theorem subst_botCheck (σ : α → Formula sig β) :
     (Struct.botCheck (sig := sig)).subst σ = .botCheck := by rfl
+
 @[simp] theorem subst_op (σ : α → Formula sig β) {s : SortTag} (o : StructOp sig s)
     (args : (i : Fin o.arity) → Struct sig α (s.act (o.ot i))) :
     (Struct.op o args).subst σ = .op o (fun i => (args i).subst σ) := by rfl
@@ -747,10 +798,13 @@ def toStar : {s : SortTag} → Struct sig α s → Struct sig.star α s
 
 @[simp] theorem toStar_form (s : SortTag) (A : Formula sig α) :
     (Struct.form s A).toStar = .form s A.toStar := by rfl
+
 @[simp] theorem toStar_topHat :
     (Struct.topHat (sig := sig) (α := α)).toStar = .topHat := by rfl
+
 @[simp] theorem toStar_botCheck :
     (Struct.botCheck (sig := sig) (α := α)).toStar = .botCheck := by rfl
+
 @[simp] theorem toStar_op {s : SortTag} (o : StructOp sig s)
     (args : (i : Fin o.arity) → Struct sig α (s.act (o.ot i))) :
     (Struct.op o args).toStar = .op (.prim o) (fun i => (args i).toStar) := by rfl
@@ -770,10 +824,13 @@ abbrev negVars {s : SortTag} (X : Struct sig α s) : Set α := X.vars .dual
 
 @[simp] theorem vars_form (pol : OrderType) (s : SortTag) (A : Formula sig α) :
     (Struct.form s A).vars pol = A.vars pol := by rfl
+
 @[simp] theorem vars_topHat (pol : OrderType) :
     (Struct.topHat (sig := sig) (α := α)).vars pol = ∅ := by rfl
+
 @[simp] theorem vars_botCheck (pol : OrderType) :
     (Struct.botCheck (sig := sig) (α := α)).vars pol = ∅ := by rfl
+
 @[simp] theorem vars_op (pol : OrderType) {s : SortTag} (o : StructOp sig s)
     (args : (i : Fin o.arity) → Struct sig α (s.act (o.ot i))) :
     (Struct.op o args).vars pol = ⋃ i, (args i).vars (pol.mul (o.ot i)) := by rfl

@@ -395,8 +395,10 @@ variable {N : ℕ}
 
 theorem isVerticallySymmetricSet_def (U : Set (EuclideanSpace ℝ (Fin (N + 1)))) :
     IsVerticallySymmetricSet U ↔ ∀ x ∈ U, reflectVertical x ∈ U := Iff.rfl
+
 theorem isVerticallySymmetricSet_iff (U : Set (EuclideanSpace ℝ (Fin (N + 1)))) :
     IsVerticallySymmetricSet U ↔ ∀ x ∈ U, reflectVertical x ∈ U := Iff.rfl
+
 theorem isVerticallySymmetricSet_univ :
     IsVerticallySymmetricSet (Set.univ : Set (EuclideanSpace ℝ (Fin (N + 1)))) :=
   fun _ _ ↦ Set.mem_univ _
@@ -405,6 +407,7 @@ theorem isVerticallySymmetricSet_univ :
 theorem isVerticallySymmetricSet_ball (r : ℝ) :
     IsVerticallySymmetricSet (ball (0 : EuclideanSpace ℝ (Fin (N + 1))) r) := fun x hx ↦ by
   simpa [mem_ball_zero_iff] using mem_ball_zero_iff.mp hx
+
 theorem isVerticallySymmetricSet_closedBall (r : ℝ) :
     IsVerticallySymmetricSet (closedBall (0 : EuclideanSpace ℝ (Fin (N + 1))) r) :=
   fun x hx ↦ by simpa [mem_closedBall_zero_iff] using mem_closedBall_zero_iff.mp hx
@@ -446,30 +449,37 @@ variable {a : ℝ} {U : Set (EuclideanSpace ℝ (Fin (N + 1)))}
 theorem isLocalizedThinObstacleSupersol_def : IsLocalizedThinObstacleSupersol a U φ u ↔
     ContinuousOn u (closure U) ∧ (∀ x ∈ U ∩ thinHyperplane N, φ x ≤ u x) ∧
       (∀ x ∈ U, u (reflectVertical x) = u x) ∧ IsNeumannDistributionalLaSupersol a U u := Iff.rfl
+
 theorem isLocalizedThinObstacleSupersol_iff :
     IsLocalizedThinObstacleSupersol a U φ u ↔
       ContinuousOn u (closure U) ∧ (∀ x ∈ U ∩ thinHyperplane N, φ x ≤ u x) ∧
         (∀ x ∈ U, u (reflectVertical x) = u x) ∧
         IsNeumannDistributionalLaSupersol a U u := Iff.rfl
+
 theorem solvesLocalizedThinObstacle_def : SolvesLocalizedThinObstacle a U φ u ↔
     IsLocalizedThinObstacleSupersol a U φ u ∧
       IsNeumannDistributionalLaHarmonic a (U \ thinCoincidenceSet φ u) u := Iff.rfl
+
 theorem solvesLocalizedThinObstacle_iff : SolvesLocalizedThinObstacle a U φ u ↔
     IsLocalizedThinObstacleSupersol a U φ u ∧
       IsNeumannDistributionalLaHarmonic a (U \ thinCoincidenceSet φ u) u := Iff.rfl
+
 theorem solvesGlobalThinObstacle_def : SolvesGlobalThinObstacle a u ↔
     Continuous u ∧ (∀ x', 0 ≤ u (thinEmbed x')) ∧ IsVerticallyEven u ∧
       IsNeumannDistributionalLaHarmonic a (zeroCoincidenceSet u)ᶜ u ∧
       IsNeumannDistributionalLaSupersol a Set.univ u := Iff.rfl
+
 theorem solvesGlobalThinObstacle_iff : SolvesGlobalThinObstacle a u ↔
     Continuous u ∧ (∀ x', 0 ≤ u (thinEmbed x')) ∧ IsVerticallyEven u ∧
       IsNeumannDistributionalLaHarmonic a (zeroCoincidenceSet u)ᶜ u ∧
       IsNeumannDistributionalLaSupersol a Set.univ u := Iff.rfl
+
 theorem solvesThinObstacleZeroAtInfty_def : SolvesThinObstacleZeroAtInfty a ψ v ↔
     Continuous v ∧ (∀ x', ψ (thinEmbed x') ≤ v (thinEmbed x')) ∧ IsVerticallyEven v ∧
       IsNeumannDistributionalLaHarmonic a (thinCoincidenceSet ψ v)ᶜ v ∧
       IsNeumannDistributionalLaSupersol a Set.univ v ∧
       Tendsto v (Filter.comap norm atTop) (𝓝 0) := Iff.rfl
+
 theorem solvesThinObstacleZeroAtInfty_iff :
     SolvesThinObstacleZeroAtInfty a ψ v ↔
       Continuous v ∧ (∀ x', ψ (thinEmbed x') ≤ v (thinEmbed x')) ∧ IsVerticallyEven v ∧
@@ -548,12 +558,14 @@ theorem perronSupersolFamily_def (a : ℝ) (ψ : EuclideanSpace ℝ (Fin (N + 1)
       {v | Continuous v ∧ IsNeumannDistributionalLaSupersol a Set.univ v ∧ IsVerticallyEven v ∧
         (∀ x', ψ (thinEmbed x') ≤ v (thinEmbed x')) ∧
         Tendsto v (Filter.comap norm atTop) (𝓝 0)} := rfl
+
 theorem mem_perronSupersolFamily_iff {a : ℝ}
     {ψ v : EuclideanSpace ℝ (Fin (N + 1)) → ℝ} :
     v ∈ perronSupersolFamily a ψ ↔
       Continuous v ∧ IsNeumannDistributionalLaSupersol a Set.univ v ∧ IsVerticallyEven v ∧
         (∀ x', ψ (thinEmbed x') ≤ v (thinEmbed x')) ∧
         Tendsto v (Filter.comap norm atTop) (𝓝 0) := Iff.rfl
+
 theorem perronInfimum_def (a : ℝ) (ψ : EuclideanSpace ℝ (Fin (N + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (N + 1))) :
     perronInfimum a ψ x = sInf ((fun v ↦ v x) '' perronSupersolFamily a ψ) := rfl

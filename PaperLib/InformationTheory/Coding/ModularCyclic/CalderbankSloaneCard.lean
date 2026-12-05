@@ -718,6 +718,7 @@ theorem natCard_calderbankSloane_sq_ideal {p n : ℕ} [Fact p.Prime] [NeZero n]
 section ConcreteWitnesses
 
 local instance instFactPrime2_CalderbankSloaneCard : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrime3_CalderbankSloaneCard : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Concrete witness for `\label{thm:calderbank-sloane-card}` and

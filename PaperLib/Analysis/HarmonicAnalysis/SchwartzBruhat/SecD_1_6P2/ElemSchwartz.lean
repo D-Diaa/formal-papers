@@ -64,18 +64,24 @@ namespace ElemAbelianSchwartz
 /-- The rapid-decay weight `1 + ‖x‖ + ‖ν‖` on `(Fin m → ℝ) × (Fin r → ℤ)`. -/
 @[expose] def weight {m r : ℕ} (x : Fin m → ℝ) (ν : Fin r → ℤ) : ℝ :=
   1 + ‖x‖ + ‖fun i : Fin r ↦ (ν i : ℝ)‖
+
 theorem weight_def {m r : ℕ} (x : Fin m → ℝ) (ν : Fin r → ℤ) :
     weight x ν = 1 + ‖x‖ + ‖fun i : Fin r ↦ (ν i : ℝ)‖ := rfl
+
 theorem one_le_weight {m r : ℕ} (x : Fin m → ℝ) (ν : Fin r → ℤ) : 1 ≤ weight x ν := by
   have := norm_nonneg x; have := norm_nonneg (fun i : Fin r ↦ (ν i : ℝ)); rw [weight_def]; linarith
+
 theorem weight_pos {m r : ℕ} (x : Fin m → ℝ) (ν : Fin r → ℤ) : 0 < weight x ν :=
   lt_of_lt_of_le zero_lt_one (one_le_weight x ν)
+
 theorem weight_nonneg {m r : ℕ} (x : Fin m → ℝ) (ν : Fin r → ℤ) : 0 ≤ weight x ν :=
   (weight_pos x ν).le
+
 @[simp, grind =] theorem weight_neg {m r : ℕ} (x : Fin m → ℝ) (ν : Fin r → ℤ) :
     weight (-x) (-ν) = weight x ν := by
   have hν : (fun i : Fin r ↦ ((-ν) i : ℝ)) = -fun i : Fin r ↦ (ν i : ℝ) := funext fun _ ↦ by simp
   rw [weight_def, weight_def, norm_neg, hν, norm_neg]
+
 theorem weight_add_le {m r : ℕ} (x x₀ : Fin m → ℝ) (ν ν₀ : Fin r → ℤ) :
     weight (x + x₀) (ν + ν₀) ≤ weight x₀ ν₀ * weight x ν := by
   have hx := norm_add_le x x₀
@@ -87,12 +93,15 @@ theorem weight_add_le {m r : ℕ} (x x₀ : Fin m → ℝ) (ν ν₀ : Fin r →
   have := norm_nonneg x; have := norm_nonneg x₀
   have := norm_nonneg (fun i : Fin r ↦ (ν i : ℝ)); have := norm_nonneg (fun i : Fin r ↦ (ν₀ i : ℝ))
   rw [weight_def, weight_def, weight_def]; nlinarith
+
 theorem weight_le_mul_add {m r : ℕ} (x x₀ : Fin m → ℝ) (ν ν₀ : Fin r → ℤ) :
     weight x ν ≤ weight x₀ ν₀ * weight (x₀ + x) (ν₀ + ν) := by
   simpa [add_comm, add_left_comm, weight_neg] using weight_add_le (x₀ + x) (-x₀) (ν₀ + ν) (-ν₀)
+
 @[simp] theorem weight_zero_right {m : ℕ} (x : Fin m → ℝ) (ν : Fin 0 → ℤ) :
     weight x ν = 1 + ‖x‖ := by
   simp [weight_def, Subsingleton.elim (fun i : Fin 0 ↦ (ν i : ℝ)) 0]
+
 theorem weight_zero_zero (x : Fin 0 → ℝ) (ν : Fin 0 → ℤ) : weight x ν = 1 := by
   simp [weight_zero_right, Subsingleton.elim x 0]
 
@@ -105,11 +114,14 @@ private lemma one_add_pow_le_two_pow_mul {a : ℝ} (ha : 0 ≤ a) (k : ℕ) :
 @[expose] def liftFun {m n r : ℕ} {F : Type*} (f : ElemAbelianModel m n r F → ℂ) (ν : Fin r → ℤ)
     (a : F) (p : (Fin m → ℝ) × (Fin n → ℝ)) : ℂ :=
   f (p.1, (fun i ↦ (p.2 i : UnitAddCircle)), ν, a)
+
 theorem liftFun_def {m n r : ℕ} {F : Type*} (f : ElemAbelianModel m n r F → ℂ) (ν : Fin r → ℤ)
     (a : F) : liftFun f ν a = fun p ↦ f (p.1, (fun i ↦ (p.2 i : UnitAddCircle)), ν, a) := rfl
+
 @[simp, grind =] theorem liftFun_apply {m n r : ℕ} {F : Type*} (f : ElemAbelianModel m n r F → ℂ)
     (ν : Fin r → ℤ) (a : F) (p : (Fin m → ℝ) × (Fin n → ℝ)) :
     liftFun f ν a p = f (p.1, (fun i ↦ (p.2 i : UnitAddCircle)), ν, a) := rfl
+
 theorem periodic_liftFun {m n r : ℕ} {F : Type*} (f : ElemAbelianModel m n r F → ℂ) (ν : Fin r → ℤ)
     (a : F) (k : Fin n → ℤ) :
     Function.Periodic (liftFun f ν a) ((0 : Fin m → ℝ), fun i ↦ (k i : ℝ)) := fun ⟨x, θ⟩ ↦ by
@@ -125,34 +137,42 @@ def DecayBound {m n r : ℕ} {F : Type*} (k N : ℕ) (C : ℝ) (f : ElemAbelianM
     Prop :=
   0 ≤ C ∧ ∀ (x : Fin m → ℝ) (θ : Fin n → ℝ) (ν : Fin r → ℤ) (a : F), ∀ j ≤ N,
     (weight x ν) ^ k * ‖iteratedFDeriv ℝ j (liftFun f ν a) (x, θ)‖ ≤ C
+
 theorem decayBound_iff {m n r : ℕ} {F : Type*} {k N : ℕ} {C : ℝ}
     {f : ElemAbelianModel m n r F → ℂ} :
     DecayBound k N C f ↔ 0 ≤ C ∧ ∀ (x : Fin m → ℝ) (θ : Fin n → ℝ) (ν : Fin r → ℤ) (a : F),
       ∀ j ≤ N, (weight x ν) ^ k * ‖iteratedFDeriv ℝ j (liftFun f ν a) (x, θ)‖ ≤ C := Iff.rfl
+
 theorem DecayBound.nonneg {m n r : ℕ} {F : Type*} {k N : ℕ} {C : ℝ}
     {f : ElemAbelianModel m n r F → ℂ} (h : DecayBound k N C f) : 0 ≤ C := h.1
+
 theorem DecayBound.bound {m n r : ℕ} {F : Type*} {k N : ℕ} {C : ℝ}
     {f : ElemAbelianModel m n r F → ℂ} (h : DecayBound k N C f) (x : Fin m → ℝ) (θ : Fin n → ℝ)
     (ν : Fin r → ℤ) (a : F) {j : ℕ} (hj : j ≤ N) :
     (weight x ν) ^ k * ‖iteratedFDeriv ℝ j (liftFun f ν a) (x, θ)‖ ≤ C := h.2 x θ ν a j hj
+
 theorem DecayBound.mono {m n r : ℕ} {F : Type*} {k N : ℕ} {C C' : ℝ}
     {f : ElemAbelianModel m n r F → ℂ} (h : DecayBound k N C f) (hC : C ≤ C') :
     DecayBound k N C' f := ⟨h.1.trans hC, fun x θ ν a j hj ↦ (h.2 x θ ν a j hj).trans hC⟩
+
 theorem DecayBound.of_le {m n r : ℕ} {F : Type*} {k k' N N' : ℕ} {C : ℝ}
     {f : ElemAbelianModel m n r F → ℂ} (h : DecayBound k N C f) (hk : k' ≤ k) (hN : N' ≤ N) :
     DecayBound k' N' C f :=
   ⟨h.1, fun x θ ν a j hj ↦
     (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_weight x ν) hk) (norm_nonneg _)).trans
       (h.2 x θ ν a j (hj.trans hN))⟩
+
 theorem decayBound_zero {m n r : ℕ} {F : Type*} (k N : ℕ) :
     DecayBound k N 0 (0 : ElemAbelianModel m n r F → ℂ) :=
   ⟨le_rfl, fun x θ ν a j _ ↦ by
     have h0 : liftFun (0 : ElemAbelianModel m n r F → ℂ) ν a = 0 := rfl; simp [h0]⟩
+
 theorem DecayBound.neg {m n r : ℕ} {F : Type*} {k N : ℕ} {C : ℝ}
     {f : ElemAbelianModel m n r F → ℂ} (h : DecayBound k N C f) : DecayBound k N C (-f) :=
   ⟨h.1, fun x θ ν a j hj ↦ by
     have hneg : liftFun (-f) ν a = -liftFun f ν a := rfl
     rw [hneg, iteratedFDeriv_neg_apply, norm_neg]; exact h.2 x θ ν a j hj⟩
+
 theorem DecayBound.add {m n r : ℕ} {F : Type*} {k N : ℕ} {C₁ C₂ : ℝ}
     {f g : ElemAbelianModel m n r F → ℂ}
     (hf : ∀ ν a, ContDiff ℝ ∞ (liftFun f ν a)) (hg : ∀ ν a, ContDiff ℝ ∞ (liftFun g ν a))
@@ -163,6 +183,7 @@ theorem DecayBound.add {m n r : ℕ} {F : Type*} {k N : ℕ} {C₁ C₂ : ℝ}
       ((hg ν a).contDiffAt.of_le (mod_cast le_top))]
     exact ((mul_le_mul_of_nonneg_left (norm_add_le _ _) (pow_nonneg (weight_nonneg x ν) k)).trans_eq
       (mul_add _ _ _)).trans (add_le_add (h₁.2 x θ ν a j hj) (h₂.2 x θ ν a j hj))⟩
+
 theorem DecayBound.const_smul {m n r : ℕ} {F : Type*} {k N : ℕ} {C : ℝ}
     {f : ElemAbelianModel m n r F → ℂ} (hf : ∀ ν a, ContDiff ℝ ∞ (liftFun f ν a))
     (h : DecayBound k N C f) (c : ℂ) : DecayBound k N (‖c‖ * C) (c • f) :=
@@ -222,21 +243,27 @@ variable {m n r : ℕ} {F : Type*} [Fintype F]
 
 instance instFunLike : FunLike (ElemAbelianSchwartz m n r F) (ElemAbelianModel m n r F) ℂ where
   coe f := f.toFun; coe_injective f g h := by cases f; cases g; congr
+
 @[ext] theorem ext {f g : ElemAbelianSchwartz m n r F} (h : ∀ p, f p = g p) : f = g :=
   DFunLike.ext f g h
+
 @[simp, grind =] theorem coe_mk (f : ElemAbelianModel m n r F → ℂ)
     (hs : ∀ ν a, ContDiff ℝ ∞ (liftFun f ν a))
     (hd : ∀ k N : ℕ, ∃ C : ℝ, ∀ x θ ν a, ∀ j ≤ N,
       (weight x ν) ^ k * ‖iteratedFDeriv ℝ j (liftFun f ν a) (x, θ)‖ ≤ C) :
     ⇑(⟨f, hs, hd⟩ : ElemAbelianSchwartz m n r F) = f := rfl
+
 /-- The lift of `f` on fiber `(ν, a)` to `(Fin m → ℝ) × (Fin n → ℝ)`. -/
 @[expose] def lift (f : ElemAbelianSchwartz m n r F) (ν : Fin r → ℤ) (a : F)
     (p : (Fin m → ℝ) × (Fin n → ℝ)) : ℂ := liftFun f ν a p
+
 theorem lift_def (f : ElemAbelianSchwartz m n r F) (ν : Fin r → ℤ) (a : F) :
     f.lift ν a = liftFun f ν a := rfl
+
 @[simp, grind =] theorem lift_apply (f : ElemAbelianSchwartz m n r F) (ν : Fin r → ℤ) (a : F)
     (p : (Fin m → ℝ) × (Fin n → ℝ)) :
     f.lift ν a p = f (p.1, (fun i ↦ (p.2 i : UnitAddCircle)), ν, a) := rfl
+
 @[fun_prop] theorem contDiff_lift (f : ElemAbelianSchwartz m n r F) (ν : Fin r → ℤ) (a : F) :
     ContDiff ℝ ∞ (f.lift ν a) := f.smooth' ν a
 
@@ -267,25 +294,31 @@ theorem exists_decayBound (f : ElemAbelianSchwartz m n r F) (k N : ℕ) :
 instance instZero : Zero (ElemAbelianSchwartz m n r F) :=
   ⟨⟨0, fun _ _ ↦ contDiff_const,
     fun k N ↦ ⟨0, fun x θ ν a _ hj ↦ (decayBound_zero k N).bound x θ ν a hj⟩⟩⟩
+
 instance instInhabited : Inhabited (ElemAbelianSchwartz m n r F) := ⟨0⟩
+
 instance instAdd : Add (ElemAbelianSchwartz m n r F) :=
   ⟨fun f g ↦ ⟨⇑f + ⇑g, fun ν a ↦ (f.smooth' ν a).add (g.smooth' ν a), fun k N ↦ by
     obtain ⟨C₁, hC₁⟩ := f.exists_decayBound k N; obtain ⟨C₂, hC₂⟩ := g.exists_decayBound k N
     exact ⟨C₁ + C₂, fun x θ ν a _ hj ↦ (hC₁.add f.smooth' g.smooth' hC₂).bound x θ ν a hj⟩⟩⟩
+
 instance instNeg : Neg (ElemAbelianSchwartz m n r F) :=
   ⟨fun f ↦ ⟨-⇑f, fun ν a ↦ (f.smooth' ν a).neg, fun k N ↦ by
     obtain ⟨C, hC⟩ := f.exists_decayBound k N
     exact ⟨C, fun x θ ν a _ hj ↦ hC.neg.bound x θ ν a hj⟩⟩⟩
+
 instance instSub : Sub (ElemAbelianSchwartz m n r F) :=
   ⟨fun f g ↦ ⟨⇑f - ⇑g, fun ν a ↦ (f.smooth' ν a).sub (g.smooth' ν a), fun k N ↦ by
     obtain ⟨C₁, hC₁⟩ := f.exists_decayBound k N; obtain ⟨C₂, hC₂⟩ := g.exists_decayBound k N
     have hgn : ∀ ν a, ContDiff ℝ ∞ (liftFun (-⇑g) ν a) := fun ν a ↦ (g.smooth' ν a).neg
     refine ⟨C₁ + C₂, fun x θ ν a _ hj ↦ ?_⟩; rw [sub_eq_add_neg]
     exact (hC₁.add f.smooth' hgn hC₂.neg).bound x θ ν a hj⟩⟩
+
 instance instSMul : SMul ℂ (ElemAbelianSchwartz m n r F) :=
   ⟨fun c f ↦ ⟨c • ⇑f, fun ν a ↦ (f.smooth' ν a).const_smul c, fun k N ↦ by
     obtain ⟨C, hC⟩ := f.exists_decayBound k N
     exact ⟨‖c‖ * C, fun x θ ν a _ hj ↦ (hC.const_smul f.smooth' c).bound x θ ν a hj⟩⟩⟩
+
 instance instNSMul : SMul ℕ (ElemAbelianSchwartz m n r F) :=
   ⟨fun c f ↦ ⟨c • ⇑f, fun ν a ↦
       (show liftFun (c • ⇑f) ν a = (c : ℂ) • liftFun f ν a from funext fun _ ↦ by simp [liftFun]) ▸
@@ -294,6 +327,7 @@ instance instNSMul : SMul ℕ (ElemAbelianSchwartz m n r F) :=
       exact ⟨‖(c : ℂ)‖ * C, fun x θ ν a _ hj ↦
         (show c • (f : ElemAbelianModel m n r F → ℂ) = (c : ℂ) • ⇑f from funext fun _ ↦ by simp) ▸
           (hC.const_smul f.smooth' (c : ℂ)).bound x θ ν a hj⟩⟩⟩
+
 instance instZSMul : SMul ℤ (ElemAbelianSchwartz m n r F) :=
   ⟨fun c f ↦ ⟨c • ⇑f, fun ν a ↦
       (show liftFun (c • ⇑f) ν a = (c : ℂ) • liftFun f ν a from funext fun _ ↦ by simp [liftFun]) ▸
@@ -302,6 +336,7 @@ instance instZSMul : SMul ℤ (ElemAbelianSchwartz m n r F) :=
       exact ⟨‖(c : ℂ)‖ * C, fun x θ ν a _ hj ↦
         (show c • (f : ElemAbelianModel m n r F → ℂ) = (c : ℂ) • ⇑f from funext fun _ ↦ by simp) ▸
           (hC.const_smul f.smooth' (c : ℂ)).bound x θ ν a hj⟩⟩⟩
+
 noncomputable instance instSMulReal : SMul ℝ (ElemAbelianSchwartz m n r F) :=
   ⟨fun c f ↦ ⟨c • ⇑f, fun ν a ↦
       (show liftFun (c • ⇑f) ν a = (c : ℂ) • liftFun f ν a from funext fun _ ↦ Complex.real_smul) ▸
@@ -311,17 +346,23 @@ noncomputable instance instSMulReal : SMul ℝ (ElemAbelianSchwartz m n r F) :=
         (show c • (f : ElemAbelianModel m n r F → ℂ) = (c : ℂ) • ⇑f from
           funext fun _ ↦ Complex.real_smul) ▸
           (hC.const_smul f.smooth' (c : ℂ)).bound x θ ν a hj⟩⟩⟩
+
 instance instAddCommGroup : AddCommGroup (ElemAbelianSchwartz m n r F) :=
   DFunLike.coe_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule : Module ℂ (ElemAbelianSchwartz m n r F) :=
   DFunLike.coe_injective.module ℂ ⟨⟨DFunLike.coe, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ rfl)
+
 noncomputable instance instModuleReal : Module ℝ (ElemAbelianSchwartz m n r F) :=
   DFunLike.coe_injective.module ℝ ⟨⟨DFunLike.coe, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ rfl)
+
 instance instIsScalarTower : IsScalarTower ℝ ℂ (ElemAbelianSchwartz m n r F) where
   smul_assoc r c f := by ext p; exact smul_assoc r c (f p)
+
 instance instSMulCommClass : SMulCommClass ℝ ℂ (ElemAbelianSchwartz m n r F) where
   smul_comm r c f := by ext p; exact smul_comm r c (f p)
+
 instance instMul : Mul (ElemAbelianSchwartz m n r F) :=
   ⟨fun f g ↦ ⟨⇑f * ⇑g, fun ν a ↦ (f.smooth' ν a).mul (g.smooth' ν a), fun k N ↦ by
     obtain ⟨C₁, hC₁⟩ := f.exists_decayBound k N; obtain ⟨C₂, hC₂⟩ := g.exists_decayBound 0 N
@@ -329,14 +370,21 @@ instance instMul : Mul (ElemAbelianSchwartz m n r F) :=
     rw [add_zero] at hmul; exact ⟨_, fun x θ ν a _ hj ↦ hmul.bound x θ ν a hj⟩⟩⟩
 
 @[simp, grind =] theorem coe_zero : ⇑(0 : ElemAbelianSchwartz m n r F) = 0 := rfl
+
 @[simp, grind =] theorem coe_add (f g : ElemAbelianSchwartz m n r F) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp, grind =] theorem coe_neg (f : ElemAbelianSchwartz m n r F) : ⇑(-f) = -⇑f := rfl
+
 @[simp, grind =] theorem coe_sub (f g : ElemAbelianSchwartz m n r F) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp, grind =] theorem coe_smul (c : ℂ) (f : ElemAbelianSchwartz m n r F) :
     ⇑(c • f) = c • ⇑f := rfl
+
 @[simp, grind =] theorem coe_real_smul (c : ℝ) (f : ElemAbelianSchwartz m n r F) :
     ⇑(c • f) = c • ⇑f := rfl
+
 @[simp, grind =] theorem coe_mul (f g : ElemAbelianSchwartz m n r F) : ⇑(f * g) = ⇑f * ⇑g := rfl
+
 @[simp, grind =] theorem coe_sum {ι : Type*} (s : Finset ι) (f : ι → ElemAbelianSchwartz m n r F) :
     ⇑(∑ i ∈ s, f i) = ∑ i ∈ s, ⇑(f i) :=
   map_sum (⟨⟨DFunLike.coe, coe_zero⟩, coe_add⟩ :
@@ -346,14 +394,17 @@ instance instMul : Mul (ElemAbelianSchwartz m n r F) :=
 
 private noncomputable def seminormFun (k N : ℕ) (f : ElemAbelianSchwartz m n r F) : ℝ :=
   sInf {C : ℝ | DecayBound k N C f}
+
 private lemma decayBound_seminormFun (k N : ℕ) (f : ElemAbelianSchwartz m n r F) :
     DecayBound k N (seminormFun k N f) f :=
   ⟨le_csInf (f.exists_decayBound k N) fun _ hC ↦ hC.nonneg,
     fun x θ ν a j hj ↦ le_csInf (f.exists_decayBound k N) fun _ hC ↦ hC.2 x θ ν a j hj⟩
+
 private lemma seminormFun_le_iff {k N : ℕ} {f : ElemAbelianSchwartz m n r F} {C : ℝ} :
     seminormFun k N f ≤ C ↔ DecayBound k N C f :=
   ⟨fun h ↦ (decayBound_seminormFun k N f).mono h,
     fun h ↦ csInf_le ⟨0, fun _ hC ↦ hC.nonneg⟩ h⟩
+
 private lemma seminormFun_smul (k N : ℕ) (c : ℂ) (f : ElemAbelianSchwartz m n r F) :
     seminormFun k N (c • f) = ‖c‖ * seminormFun k N f := by
   refine le_antisymm
@@ -378,35 +429,44 @@ noncomputable def seminorm (k N : ℕ) : Seminorm ℂ (ElemAbelianSchwartz m n r
     (seminormFun_le_iff.2 (by
       simpa only [coe_neg, neg_neg] using (decayBound_seminormFun k N (-f)).neg))
   smul' := seminormFun_smul k N
+
 theorem seminorm_def (k N : ℕ) (f : ElemAbelianSchwartz m n r F) :
     seminorm k N f = sInf {C : ℝ | DecayBound k N C f} := (rfl)
+
 theorem decayBound_seminorm (k N : ℕ) (f : ElemAbelianSchwartz m n r F) :
     DecayBound k N (seminorm k N f) f := decayBound_seminormFun k N f
+
 theorem seminorm_le_iff {k N : ℕ} {f : ElemAbelianSchwartz m n r F} {C : ℝ} :
     seminorm k N f ≤ C ↔ DecayBound k N C f := seminormFun_le_iff
+
 theorem weight_pow_mul_norm_iteratedFDeriv_le_seminorm (k N j : ℕ) (hj : j ≤ N)
     (f : ElemAbelianSchwartz m n r F) (x : Fin m → ℝ) (θ : Fin n → ℝ) (ν : Fin r → ℤ) (a : F) :
     (weight x ν) ^ k * ‖iteratedFDeriv ℝ j (f.lift ν a) (x, θ)‖ ≤ seminorm k N f :=
   (decayBound_seminorm k N f).bound x θ ν a hj
+
 theorem norm_iteratedFDeriv_le_seminorm (k N j : ℕ) (hj : j ≤ N)
     (f : ElemAbelianSchwartz m n r F) (x : Fin m → ℝ) (θ : Fin n → ℝ) (ν : Fin r → ℤ) (a : F) :
     ‖iteratedFDeriv ℝ j (f.lift ν a) (x, θ)‖ ≤ seminorm k N f :=
   ((one_mul _).symm.trans_le (mul_le_mul_of_nonneg_right (one_le_pow₀ (one_le_weight x ν))
     (norm_nonneg _))).trans (weight_pow_mul_norm_iteratedFDeriv_le_seminorm k N j hj f x θ ν a)
+
 theorem weight_pow_mul_norm_apply_le_seminorm (k N : ℕ) (f : ElemAbelianSchwartz m n r F)
     (x : Fin m → ℝ) (θ : UnitAddTorus (Fin n)) (ν : Fin r → ℤ) (a : F) :
     (weight x ν) ^ k * ‖f (x, θ, ν, a)‖ ≤ seminorm k N f := by
   obtain ⟨y, rfl⟩ := TauCeti.UnitAddTorus.surjective_coe θ
   simpa [lift_apply, norm_iteratedFDeriv_zero] using
     weight_pow_mul_norm_iteratedFDeriv_le_seminorm k N 0 (Nat.zero_le N) f x y ν a
+
 theorem norm_apply_le_seminorm (k N : ℕ) (f : ElemAbelianSchwartz m n r F)
     (p : ElemAbelianModel m n r F) : ‖f p‖ ≤ seminorm k N f := by
   rcases p with ⟨x, θ, ν, a⟩
   exact ((one_mul _).symm.trans_le (mul_le_mul_of_nonneg_right (one_le_pow₀ (one_le_weight x ν))
     (norm_nonneg _))).trans (weight_pow_mul_norm_apply_le_seminorm k N f x θ ν a)
+
 theorem seminorm_mono {k₁ k₂ N₁ N₂ : ℕ} (hk : k₁ ≤ k₂) (hN : N₁ ≤ N₂) :
     seminorm (m := m) (n := n) (r := r) (F := F) k₁ N₁ ≤ seminorm k₂ N₂ := fun f ↦
   seminorm_le_iff.2 ((decayBound_seminorm k₂ N₂ f).of_le hk hN)
+
 theorem seminorm_mul_le (k₁ k₂ N : ℕ) (f g : ElemAbelianSchwartz m n r F) :
     seminorm (k₁ + k₂) N (f * g) ≤ (2 : ℝ) ^ N * (seminorm k₁ N f * seminorm k₂ N g) :=
   seminorm_le_iff.2 <|
@@ -415,8 +475,10 @@ theorem seminorm_mul_le (k₁ k₂ N : ℕ) (f g : ElemAbelianSchwartz m n r F) 
 /-- The `ℕ × ℕ`-indexed family of canonical Schwartz–Bruhat seminorms. -/
 noncomputable def seminormFamily : SeminormFamily ℂ (ElemAbelianSchwartz m n r F) (ℕ × ℕ) :=
   fun p ↦ seminorm p.1 p.2
+
 @[simp, grind =] theorem seminormFamily_apply (k N : ℕ) (f : ElemAbelianSchwartz m n r F) :
     seminormFamily (m := m) (n := n) (r := r) (F := F) (k, N) f = seminorm k N f := (rfl)
+
 theorem monotone_seminorm_diag :
     Monotone (fun k : ℕ ↦ seminorm (m := m) (n := n) (r := r) (F := F) k k) :=
   fun _ _ h ↦ seminorm_mono h h
@@ -425,44 +487,56 @@ theorem monotone_seminorm_diag :
 
 noncomputable instance instTopologicalSpace : TopologicalSpace (ElemAbelianSchwartz m n r F) :=
   (SeminormFamily.moduleFilterBasis (seminormFamily (m := m) (n := n) (r := r) (F := F))).topology'
+
 theorem withSeminorms : WithSeminorms (seminormFamily (m := m) (n := n) (r := r) (F := F)) := ⟨rfl⟩
+
 theorem withSeminorms_diag :
     WithSeminorms (fun k : ℕ ↦ seminorm (m := m) (n := n) (r := r) (F := F) k k) := by
   refine (withSeminorms (m := m) (n := n) (r := r) (F := F)).congr
     (fun k ↦ ⟨{(k, k)}, 1, fun f ↦ by simp⟩) fun ⟨k, N⟩ ↦ ⟨{max k N}, 1, fun f ↦ ?_⟩
   rw [Finset.sup_singleton, one_smul]; exact seminorm_mono (le_max_left k N) (le_max_right k N) f
+
 instance instContinuousSMul : ContinuousSMul ℂ (ElemAbelianSchwartz m n r F) :=
   (SeminormFamily.moduleFilterBasis
     (seminormFamily (m := m) (n := n) (r := r) (F := F))).continuousSMul
+
 instance instContinuousSMulReal : ContinuousSMul ℝ (ElemAbelianSchwartz m n r F) where
   continuous_smul := by
     have h : (fun p : ℝ × ElemAbelianSchwartz m n r F ↦ p.1 • p.2) = fun p ↦ (p.1 : ℂ) • p.2 :=
       funext fun ⟨c, f⟩ ↦ by ext q; exact Complex.real_smul
     rw [h]; exact (Complex.continuous_ofReal.comp continuous_fst).smul continuous_snd
+
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (ElemAbelianSchwartz m n r F) :=
   (SeminormFamily.addGroupFilterBasis
     (seminormFamily (m := m) (n := n) (r := r) (F := F))).isTopologicalAddGroup
+
 noncomputable instance instUniformSpace : UniformSpace (ElemAbelianSchwartz m n r F) :=
   fast_instance%
     (SeminormFamily.addGroupFilterBasis
       (seminormFamily (m := m) (n := n) (r := r) (F := F))).uniformSpace
+
 instance instIsUniformAddGroup : IsUniformAddGroup (ElemAbelianSchwartz m n r F) :=
   (SeminormFamily.addGroupFilterBasis
     (seminormFamily (m := m) (n := n) (r := r) (F := F))).isUniformAddGroup
+
 instance instUniformContinuousConstSMul :
     UniformContinuousConstSMul ℂ (ElemAbelianSchwartz m n r F) where
   uniformContinuous_const_smul c := uniformContinuous_of_continuousAt_zero
     (LinearMap.lsmul ℂ (ElemAbelianSchwartz m n r F) c).toAddMonoidHom
     (continuous_const_smul c).continuousAt
+
 instance instUniformContinuousConstSMulReal :
     UniformContinuousConstSMul ℝ (ElemAbelianSchwartz m n r F) where
   uniformContinuous_const_smul c := uniformContinuous_of_continuousAt_zero
     (LinearMap.lsmul ℝ (ElemAbelianSchwartz m n r F) c).toAddMonoidHom
     (continuous_const_smul c).continuousAt
+
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ (ElemAbelianSchwartz m n r F) :=
   withSeminorms.toLocallyConvexSpace
+
 instance instPolynormableSpace : PolynormableSpace ℂ (ElemAbelianSchwartz m n r F) :=
   withSeminorms.toPolynormableSpace
+
 instance instFirstCountableTopology : FirstCountableTopology (ElemAbelianSchwartz m n r F) :=
   withSeminorms.firstCountableTopology
 
@@ -482,9 +556,12 @@ instance instT2Space : T2Space (ElemAbelianSchwartz m n r F) :=
 section Completeness
 
 private local instance instFactOneLeTopElemSchwartz : Fact (1 ≤ (⊤ : ENNReal)) := ⟨le_top⟩
+
 private abbrev JetIdx (m n r : ℕ) (F : Type*) := ((Fin m → ℝ) × (Fin n → ℝ)) × (Fin r → ℤ) × F
+
 private abbrev JetSpace (m n j : ℕ) :=
   ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ (Fin m → ℝ) × (Fin n → ℝ)) ℂ
+
 private noncomputable abbrev JetLInf (m n r : ℕ) (F : Type*) (j : ℕ) :=
   lp (fun _ : JetIdx m n r F ↦ JetSpace m n j) (⊤ : ENNReal)
 
@@ -666,8 +743,10 @@ noncomputable def evalCLM (p : ElemAbelianModel m n r F) :
   toFun f := f p; map_add' _ _ := rfl; map_smul' _ _ := rfl
   cont := continuous_of_norm_le_seminorm ⟨⟨fun f ↦ f p, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩ 0 0 1
     fun f ↦ by simpa using norm_apply_le_seminorm 0 0 f p
+
 @[simp, grind =] theorem evalCLM_apply (p : ElemAbelianModel m n r F)
     (f : ElemAbelianSchwartz m n r F) : evalCLM p f = f p := (rfl)
+
 theorem norm_evalCLM_le (p : ElemAbelianModel m n r F) (f : ElemAbelianSchwartz m n r F) :
     ‖evalCLM p f‖ ≤ seminorm 0 0 f := norm_apply_le_seminorm 0 0 f p
 
@@ -713,14 +792,18 @@ noncomputable def translateCLM (g : ElemAbelianModel m n r F) :
       fun ⟨k, N⟩ ↦ ⟨{(k, N)}, ⟨(weight g.1 g.2.2.1) ^ k, pow_nonneg (weight_nonneg _ _) k⟩,
         fun f ↦ by
           rw [Finset.sup_singleton]; exact seminorm_le_iff.2 (decayBound_translate g f k N)⟩ }
+
 @[simp, grind =] theorem translateCLM_apply (g : ElemAbelianModel m n r F)
     (f : ElemAbelianSchwartz m n r F) (p : ElemAbelianModel m n r F) :
     translateCLM g f p = f (g + p) := (rfl)
+
 @[simp] theorem translateCLM_zero (f : ElemAbelianSchwartz m n r F) : translateCLM 0 f = f := by
   ext p; simp
+
 theorem translateCLM_add (g₁ g₂ : ElemAbelianModel m n r F) (f : ElemAbelianSchwartz m n r F) :
     translateCLM (g₁ + g₂) f = translateCLM g₁ (translateCLM g₂ f) := by
   ext p; simp [add_assoc, add_left_comm]
+
 theorem seminorm_translateCLM_le (g : ElemAbelianModel m n r F) (k N : ℕ)
     (f : ElemAbelianSchwartz m n r F) :
     seminorm k N (translateCLM g f) ≤ (weight g.1 g.2.2.1) ^ k * seminorm k N f :=
@@ -787,8 +870,10 @@ noncomputable def finZeroTorusEquiv (n : ℕ) :
       continuous_invFun := WithSeminorms.continuous_of_isBounded SmoothTorus.withSeminorms
         withSeminorms invLM fun ⟨k, N⟩ ↦ ⟨{N}, 1, fun g ↦ by
           rw [Finset.sup_singleton, one_smul]; exact seminorm_le_iff.2 (hinv_bd g k N)⟩ }
+
 @[simp, grind =] theorem finZeroTorusEquiv_apply (n : ℕ) (f : ElemAbelianSchwartz 0 n 0 PUnit)
     (θ : UnitAddTorus (Fin n)) : finZeroTorusEquiv n f θ = f (0, θ, 0, PUnit.unit) := (rfl)
+
 @[simp, grind =] theorem finZeroTorusEquiv_symm_apply (n : ℕ) (g : SmoothTorus (Fin n))
     (p : ElemAbelianModel 0 n 0 PUnit) : (finZeroTorusEquiv n).symm g p = g p.2.1 := (rfl)
 
@@ -868,10 +953,12 @@ noncomputable def embedSchwartzCLM (a₀ : F) :
           change seminorm k N (toLM φ) ≤
             (2 : ℝ) ^ (k + 1) * (Finset.Iic (k, N)).sup (schwartzSeminormFamily ℂ (Fin m → ℝ) ℂ) φ
           exact seminorm_le_iff.2 (decayBound_embedSchwartz a₀ φ k N)⟩ }
+
 theorem embedSchwartzCLM_apply (a₀ : F) (φ : 𝓢(Fin m → ℝ, ℂ))
     (x : Fin m → ℝ) (θ : UnitAddTorus (Fin n)) (ν : Fin r → ℤ) (a : F) :
     embedSchwartzCLM (n := n) (r := r) a₀ φ (x, θ, ν, a) =
       @ite ℂ (ν = 0 ∧ a = a₀) (Classical.propDecidable _) (φ x) 0 := (rfl)
+
 @[simp] theorem embedSchwartzCLM_apply_zero_self (a₀ : F) (φ : 𝓢(Fin m → ℝ, ℂ))
     (x : Fin m → ℝ) (θ : UnitAddTorus (Fin n)) :
     embedSchwartzCLM (n := n) (r := r) a₀ φ (x, θ, 0, a₀) = φ x := by
@@ -911,10 +998,12 @@ noncomputable def schwartzEquivElem (m : ℕ) :
         (schwartz_withSeminorms ℂ (Fin m → ℝ) ℂ) invLM fun ⟨k, j⟩ ↦ ⟨{(k, j)}, 1, fun f ↦ by
           rw [Finset.sup_singleton, one_smul]
           exact SchwartzMap.seminorm_le_bound ℂ k j (invLM f) (apply_nonneg _ _) (hbd f k j)⟩ }
+
 @[simp, grind =] theorem schwartzEquivElem_apply (m : ℕ) (φ : 𝓢(Fin m → ℝ, ℂ))
     (p : ElemAbelianModel m 0 0 PUnit) : schwartzEquivElem m φ p = φ p.1 := by
   rcases p with ⟨x, θ, ν, a⟩; rw [Subsingleton.elim ν 0]; cases a
   exact embedSchwartzCLM_apply_zero_self PUnit.unit φ x θ
+
 @[simp, grind =] theorem schwartzEquivElem_symm_apply (m : ℕ) (f : ElemAbelianSchwartz m 0 0 PUnit)
     (x : Fin m → ℝ) : (schwartzEquivElem m).symm f x = f (x, 0, 0, PUnit.unit) := (rfl)
 
@@ -923,13 +1012,17 @@ noncomputable def gaussianWitness (a₀ : F) : ElemAbelianSchwartz m n r F :=
   embedSchwartzCLM a₀
     (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (EuclideanSpace.equiv (Fin m) ℝ).symm
       (SchwartzMap.gaussian (V := EuclideanSpace ℝ (Fin m)) (b := 1) (by simp)))
+
 @[simp] theorem gaussianWitness_apply_zero (a₀ : F) :
     gaussianWitness (m := m) (n := n) (r := r) a₀ (0, 0, 0, a₀) = 1 := by simp [gaussianWitness]
+
 theorem gaussianWitness_ne_zero (a₀ : F) :
     gaussianWitness (m := m) (n := n) (r := r) a₀ ≠ 0 := fun h ↦ by
   have h0 := DFunLike.congr_fun h (0, 0, 0, a₀); simp at h0
+
 instance instNontrivial [Nonempty F] : Nontrivial (ElemAbelianSchwartz m n r F) :=
   let a₀ : F := Classical.arbitrary F; ⟨⟨gaussianWitness a₀, 0, gaussianWitness_ne_zero a₀⟩⟩
+
 theorem nontrivial [Nonempty F] : Nontrivial (ElemAbelianSchwartz m n r F) := instNontrivial
 
 end CanonicalIdentifications

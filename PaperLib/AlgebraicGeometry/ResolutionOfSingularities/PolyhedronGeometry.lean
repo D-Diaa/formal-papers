@@ -12,19 +12,18 @@ import Mathlib.RingTheory.MvPolynomial.Basic
 import TauCeti.RingTheory.Ideal.Order
 
 /-!
-# Weighted Filtrations, Directrix, Ridge Theorem, and Completion Derivations
+# Vanishing Orders, Initial Forms, and Weighted Filtrations
 
-Pure commutative-algebra engine for 3-dimensional regular local rings `(S, 𝔪)`:
+Commutative-algebra toolkit for 3-dimensional regular local rings `(S, 𝔪)`:
 
-1. Maximal-ideal vanishing order (`ordMax`), homogeneous initial forms (`initialForm`),
-   rational weighted filtrations (`weightedIdeal`, `weightedIdealGT`), weighted initial forms
-   (`weightedInitialForm`), and section-based Taylor expansions (`taylorCoeff`).
-2. Directrix `directrix F` and invariant `tau F` for homogeneous forms in three variables over
-   an arbitrary (possibly imperfect) field `k`, the arbitrary-field Ridge Theorem in `ℙ²_k`
-   (`ridge_theorem_proj2`), and its affine-blowup corollaries for `τ = 3`, `τ = 2`, and `τ = 1`.
-3. Continuous extension of `ℤ`-derivations to the `𝔪`-adic completion (`derivationAdicCompletion`)
-   and the 3-line Derivation Lemma (`not_sq_dvd_adicCompletion_of_derivation`,
-   `height_comap_eq_two_of_mem_sq_adicCompletion`).
+* Maximal-ideal vanishing order (`ordMax`) and its multiplicativity and completion invariance.
+* Homogeneous initial forms (`initialForm`) via the tangent cone isomorphism `tangentConeEquiv3`
+  and section-based polynomial lifting (`residueSection`, `liftForm`).
+* Rational `(α, β, 1)`-weighted filtrations (`weightedIdeal`, `weightedIdealGT`) and their
+  compatibility with `𝔪`-adic completion (`weightedIdealQuotientEquivAdicCompletion`).
+* Section-based Taylor expansions (`taylorRemainder`, `taylorCoeff`, `taylorPoly`), weighted
+  membership criteria (`mem_weightedIdeal_iff_taylorCoeff`, `mem_weightedIdealGT_iff_taylorCoeff`),
+  and weighted initial forms (`weightedInitialForm`).
 -/
 
 universe u
@@ -114,7 +113,9 @@ end OrdMax
 @[expose] def paramTuple {α : Type*} (u v z : α) : Fin 3 → α := ![u, v, z]
 
 @[simp] theorem paramTuple_zero {α : Type*} (u v z : α) : paramTuple u v z 0 = u := rfl
+
 @[simp] theorem paramTuple_one {α : Type*} (u v z : α) : paramTuple u v z 1 = v := rfl
+
 @[simp] theorem paramTuple_two {α : Type*} (u v z : α) : paramTuple u v z 2 = z := rfl
 
 theorem range_paramTuple {α : Type*} (u v z : α) :

@@ -67,25 +67,31 @@ variable {P : Type*} {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → 
 /-- Canonical axial projection $\pi_l : P \to l$ mapping $p$ to its orthogonal foot on $l \in L$. -/
 @[expose] noncomputable def IsNeutralGeometry.axialProj (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) (p : P) : l := ⟨hN.perpFoot hl p, hN.perpFoot_mem hl p⟩
+
 lemma IsNeutralGeometry.axialProj_def (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     (p : P) :
     IsNeutralGeometry.axialProj hN hl p = ⟨hN.perpFoot hl p, hN.perpFoot_mem hl p⟩ := rfl
+
 @[simp, grind =] lemma IsNeutralGeometry.coe_axialProj (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) (p : P) :
     ((IsNeutralGeometry.axialProj hN hl p : l) : P) = hN.perpFoot hl p := rfl
+
 /-- On points $p \in l$, `axialProj` acts as the identity into $l$. -/
 theorem IsNeutralGeometry.axialProj_of_mem (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) {p : P} (hp : p ∈ l) : IsNeutralGeometry.axialProj hN hl p = ⟨p, hp⟩ :=
   Subtype.ext ((hN.perpFoot_eq_self_iff hl).mpr hp)
+
 @[simp, grind =] lemma IsNeutralGeometry.axialProj_coe (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) (x : l) : IsNeutralGeometry.axialProj hN hl x.1 = x :=
   IsNeutralGeometry.axialProj_of_mem hN hl x.2
+
 /-- Characterization of `IsNeutralGeometry.axialProj hN hl p = q` via
 `BirkhoffGeometry.IsPerpFoot`. -/
 theorem IsNeutralGeometry.axialProj_eq_iff (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) {p : P} {q : l} :
     IsNeutralGeometry.axialProj hN hl p = q ↔ IsPerpFoot L ang p l q.1 :=
   ⟨fun h ↦ h ▸ hN.perpFoot_spec hl p, fun hq ↦ Subtype.ext (hN.perpFoot_unique hl hq).symm⟩
+
 /-- For $p \notin l$, the line joining $p$ to `(IsNeutralGeometry.axialProj hN hl p).1` is
 perpendicular to $l$. -/
 theorem IsNeutralGeometry.arePerpendicular_lineThrough_axialProj (hN : IsNeutralGeometry L d ang)
@@ -100,10 +106,12 @@ vanishing at $o$. -/
     (o : P) (lx ly : Set P) (fx : lx → ℝ) (fy : ly → ℝ) : Prop :=
   ArePerpendicular L ang lx ly ∧ ∃ (hox : o ∈ lx) (hoy : o ∈ ly),
     IsRulerFor d lx fx ∧ fx ⟨o, hox⟩ = 0 ∧ IsRulerFor d ly fy ∧ fy ⟨o, hoy⟩ = 0
+
 lemma isOrthogonalAxes_def (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ)
     (o : P) (lx ly : Set P) (fx : lx → ℝ) (fy : ly → ℝ) : IsOrthogonalAxes L d ang o lx ly fx fy =
       (ArePerpendicular L ang lx ly ∧ ∃ (hox : o ∈ lx) (hoy : o ∈ ly),
         IsRulerFor d lx fx ∧ fx ⟨o, hox⟩ = 0 ∧ IsRulerFor d ly fy ∧ fy ⟨o, hoy⟩ = 0) := rfl
+
 @[grind =] lemma isOrthogonalAxes_iff {o : P} {lx ly : Set P} {fx : lx → ℝ} {fy : ly → ℝ} :
     IsOrthogonalAxes L d ang o lx ly fx fy ↔
       ArePerpendicular L ang lx ly ∧ ∃ (hox : o ∈ lx) (hoy : o ∈ ly),
@@ -114,39 +122,51 @@ variable {o : P} {lx ly : Set P} {fx : lx → ℝ} {fy : ly → ℝ}
 /-- The axes of an orthogonal coordinate axis system are perpendicular. -/
 theorem IsOrthogonalAxes.arePerpendicular (h : IsOrthogonalAxes L d ang o lx ly fx fy) :
     ArePerpendicular L ang lx ly := h.1
+
 /-- The first coordinate axis $l_x$ belongs to $L$. -/
 theorem IsOrthogonalAxes.lineX_mem (h : IsOrthogonalAxes L d ang o lx ly fx fy) : lx ∈ L :=
   h.arePerpendicular.mem_left
+
 /-- The second coordinate axis $l_y$ belongs to $L$. -/
 theorem IsOrthogonalAxes.lineY_mem (h : IsOrthogonalAxes L d ang o lx ly fx fy) : ly ∈ L :=
   h.arePerpendicular.mem_right
+
 /-- The origin $o$ belongs to $l_x$. -/
 theorem IsOrthogonalAxes.origin_mem_left (h : IsOrthogonalAxes L d ang o lx ly fx fy) : o ∈ lx :=
   h.2.choose
+
 /-- The origin $o$ belongs to $l_y$. -/
 theorem IsOrthogonalAxes.origin_mem_right (h : IsOrthogonalAxes L d ang o lx ly fx fy) : o ∈ ly :=
   h.2.choose_spec.choose
+
 /-- The origin $o$ belongs to $l_x \cap l_y$. -/
 theorem IsOrthogonalAxes.origin_mem_inter (h : IsOrthogonalAxes L d ang o lx ly fx fy) :
     o ∈ lx ∩ ly := ⟨h.origin_mem_left, h.origin_mem_right⟩
+
 /-- The map $f_x$ is a coordinate ruler for $(l_x, d)$. -/
 theorem IsOrthogonalAxes.isRulerFor_left (h : IsOrthogonalAxes L d ang o lx ly fx fy) :
     IsRulerFor d lx fx := h.2.choose_spec.choose_spec.1
+
 /-- The map $f_y$ is a coordinate ruler for $(l_y, d)$. -/
 theorem IsOrthogonalAxes.isRulerFor_right (h : IsOrthogonalAxes L d ang o lx ly fx fy) :
     IsRulerFor d ly fy := h.2.choose_spec.choose_spec.2.2.1
+
 /-- The first coordinate ruler $f_x$ vanishes at $o \in l_x$. -/
 theorem IsOrthogonalAxes.ruler_origin_left_of_mem (h : IsOrthogonalAxes L d ang o lx ly fx fy)
     (hox : o ∈ lx) : fx ⟨o, hox⟩ = 0 := h.2.choose_spec.choose_spec.2.1
+
 /-- Evaluation `fx ⟨o, h.origin_mem_left⟩ = 0`. -/
 theorem IsOrthogonalAxes.ruler_origin_left (h : IsOrthogonalAxes L d ang o lx ly fx fy) :
     fx ⟨o, h.origin_mem_left⟩ = 0 := h.ruler_origin_left_of_mem h.origin_mem_left
+
 /-- The second coordinate ruler $f_y$ vanishes at $o \in l_y$. -/
 theorem IsOrthogonalAxes.ruler_origin_right_of_mem (h : IsOrthogonalAxes L d ang o lx ly fx fy)
     (hoy : o ∈ ly) : fy ⟨o, hoy⟩ = 0 := h.2.choose_spec.choose_spec.2.2.2
+
 /-- Evaluation `fy ⟨o, h.origin_mem_right⟩ = 0`. -/
 theorem IsOrthogonalAxes.ruler_origin_right (h : IsOrthogonalAxes L d ang o lx ly fx fy) :
     fy ⟨o, h.origin_mem_right⟩ = 0 := h.ruler_origin_right_of_mem h.origin_mem_right
+
 /-- Swapping $(l_x, f_x)$ and $(l_y, f_y)$ preserves `PaperLib.BirkhoffGeometry.IsOrthogonalAxes`.
 -/
 theorem IsOrthogonalAxes.symm (hsym : ∀ x y z : P, ang x y z = ang z y x)
@@ -159,11 +179,13 @@ end AxisProjections
 @[expose] noncomputable def IsNeutralGeometry.rectCoordMap (hN : IsNeutralGeometry L d ang)
     {lx ly : Set P} (hlx : lx ∈ L) (hly : ly ∈ L) (fx : lx → ℝ) (fy : ly → ℝ) (p : P) : ℝ × ℝ :=
   (fx (IsNeutralGeometry.axialProj hN hlx p), fy (IsNeutralGeometry.axialProj hN hly p))
+
 lemma IsNeutralGeometry.rectCoordMap_def (hN : IsNeutralGeometry L d ang) {lx ly : Set P}
     (hlx : lx ∈ L) (hly : ly ∈ L) (fx : lx → ℝ) (fy : ly → ℝ) :
     IsNeutralGeometry.rectCoordMap hN hlx hly fx fy =
       fun p ↦ (fx (IsNeutralGeometry.axialProj hN hlx p),
         fy (IsNeutralGeometry.axialProj hN hly p)) := rfl
+
 @[simp, grind =] lemma IsNeutralGeometry.rectCoordMap_apply (hN : IsNeutralGeometry L d ang)
     {lx ly : Set P} (hlx : lx ∈ L) (hly : ly ∈ L) (fx : lx → ℝ) (fy : ly → ℝ) (p : P) :
     IsNeutralGeometry.rectCoordMap hN hlx hly fx fy p =
@@ -176,6 +198,7 @@ section ParallelProjection
 variable {P : Type*} {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → P → ℝ}
 
 private abbrev mltL (L : Set (Set P)) (a b : P) := mem_lineThrough_left L a b
+
 private abbrev mltR (L : Set (Set P)) (a b : P) := mem_lineThrough_right L a b
 
 private lemma exists_mem_sdiff_line (hM : IsMetricGeometry L d) {l : Set P} (hl : l ∈ L) (p : P) :
@@ -478,48 +501,58 @@ Euclidean neutral geometry. -/
   Equiv.ofBijective
     (IsNeutralGeometry.rectCoordMap hE.isNeutralGeometry hAxes.lineX_mem hAxes.lineY_mem fx fy)
     (IsEuclideanNeutralGeometry.bijective_rectCoordMap hE hAxes)
+
 lemma IsEuclideanNeutralGeometry.rectCoordEquiv_def (hE : IsEuclideanNeutralGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) :
     IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes = Equiv.ofBijective
       (IsNeutralGeometry.rectCoordMap hE.isNeutralGeometry hAxes.lineX_mem hAxes.lineY_mem fx fy)
       (IsEuclideanNeutralGeometry.bijective_rectCoordMap hE hAxes) := rfl
+
 lemma IsEuclideanNeutralGeometry.rectCoordEquiv_apply (hE : IsEuclideanNeutralGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) (p : P) :
     IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes p =
       (fx (IsNeutralGeometry.axialProj hE.isNeutralGeometry hAxes.lineX_mem p),
        fy (IsNeutralGeometry.axialProj hE.isNeutralGeometry hAxes.lineY_mem p)) := rfl
+
 @[simp, grind =] lemma IsEuclideanNeutralGeometry.rectCoordEquiv_fst
     (hE : IsEuclideanNeutralGeometry L d ang) (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy)
     (p : P) : (IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes p).1 =
       fx (IsNeutralGeometry.axialProj hE.isNeutralGeometry hAxes.lineX_mem p) := rfl
+
 @[simp, grind =] lemma IsEuclideanNeutralGeometry.rectCoordEquiv_snd
     (hE : IsEuclideanNeutralGeometry L d ang) (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy)
     (p : P) : (IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes p).2 =
       fy (IsNeutralGeometry.axialProj hE.isNeutralGeometry hAxes.lineY_mem p) := rfl
+
 @[simp, grind =] lemma IsEuclideanNeutralGeometry.rectCoordEquiv_origin
     (hE : IsEuclideanNeutralGeometry L d ang) (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) :
     IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes o = (0, 0) :=
   IsNeutralGeometry.rectCoordMap_origin hE.isNeutralGeometry hAxes
+
 /-- Evaluation of `rectCoordEquiv` at any point $a \in l_x$. -/
 theorem IsEuclideanNeutralGeometry.rectCoordEquiv_of_mem_left
     (hE : IsEuclideanNeutralGeometry L d ang) (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy)
     {a : P} (ha : a ∈ lx) :
     IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes a = (fx ⟨a, ha⟩, 0) :=
   IsNeutralGeometry.rectCoordMap_of_mem_left hE.isNeutralGeometry hAxes ha
+
 @[simp, grind =] lemma IsEuclideanNeutralGeometry.rectCoordEquiv_coe_left
     (hE : IsEuclideanNeutralGeometry L d ang) (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy)
     (a : lx) : IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes a.1 = (fx a, 0) :=
   IsEuclideanNeutralGeometry.rectCoordEquiv_of_mem_left hE hAxes a.2
+
 /-- Evaluation of `rectCoordEquiv` at any point $b \in l_y$. -/
 theorem IsEuclideanNeutralGeometry.rectCoordEquiv_of_mem_right
     (hE : IsEuclideanNeutralGeometry L d ang) (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy)
     {b : P} (hb : b ∈ ly) :
     IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes b = (0, fy ⟨b, hb⟩) :=
   IsNeutralGeometry.rectCoordMap_of_mem_right hE.isNeutralGeometry hAxes hb
+
 @[simp, grind =] lemma IsEuclideanNeutralGeometry.rectCoordEquiv_coe_right
     (hE : IsEuclideanNeutralGeometry L d ang) (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy)
     (b : ly) : IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes b.1 = (0, fy b) :=
   IsEuclideanNeutralGeometry.rectCoordEquiv_of_mem_right hE hAxes b.2
+
 @[simp, grind =] lemma IsEuclideanNeutralGeometry.rectCoordEquiv_symm_zero
     (hE : IsEuclideanNeutralGeometry L d ang) (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) :
     (IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes).symm (0, 0) = o :=
@@ -532,48 +565,59 @@ theorem IsBirkhoffGeometry.bijective_rectCoordMap (hB : IsBirkhoffGeometry L d a
     Function.Bijective
       (IsNeutralGeometry.rectCoordMap hB.isNeutralGeometry hAxes.lineX_mem hAxes.lineY_mem fx fy) :=
   IsEuclideanNeutralGeometry.bijective_rectCoordMap hB.isEuclideanNeutralGeometry hAxes
+
 /-- Bundled rectangular coordinate equivalence $P \simeq \mathbb{R} \times \mathbb{R}$ in a Birkhoff
 geometry. -/
 @[expose] noncomputable def IsBirkhoffGeometry.rectCoordEquiv (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) : P ≃ ℝ × ℝ :=
   IsEuclideanNeutralGeometry.rectCoordEquiv hB.isEuclideanNeutralGeometry hAxes
+
 lemma IsBirkhoffGeometry.rectCoordEquiv_def (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) :
     hB.rectCoordEquiv hAxes =
       IsEuclideanNeutralGeometry.rectCoordEquiv hB.isEuclideanNeutralGeometry hAxes := rfl
+
 lemma IsBirkhoffGeometry.rectCoordEquiv_apply (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) (p : P) : hB.rectCoordEquiv hAxes p =
       (fx (IsNeutralGeometry.axialProj hB.isNeutralGeometry hAxes.lineX_mem p),
        fy (IsNeutralGeometry.axialProj hB.isNeutralGeometry hAxes.lineY_mem p)) := rfl
+
 @[simp, grind =] lemma IsBirkhoffGeometry.rectCoordEquiv_fst (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) (p : P) :
     (hB.rectCoordEquiv hAxes p).1 =
       fx (IsNeutralGeometry.axialProj hB.isNeutralGeometry hAxes.lineX_mem p) := rfl
+
 @[simp, grind =] lemma IsBirkhoffGeometry.rectCoordEquiv_snd (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) (p : P) :
     (hB.rectCoordEquiv hAxes p).2 =
       fy (IsNeutralGeometry.axialProj hB.isNeutralGeometry hAxes.lineY_mem p) := rfl
+
 @[simp, grind =] lemma IsBirkhoffGeometry.rectCoordEquiv_origin (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) : hB.rectCoordEquiv hAxes o = (0, 0) :=
   IsEuclideanNeutralGeometry.rectCoordEquiv_origin hB.isEuclideanNeutralGeometry hAxes
+
 /-- Evaluation of `IsBirkhoffGeometry.rectCoordEquiv` at any point $a \in l_x$. -/
 theorem IsBirkhoffGeometry.rectCoordEquiv_of_mem_left (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) {a : P} (ha : a ∈ lx) :
     hB.rectCoordEquiv hAxes a = (fx ⟨a, ha⟩, 0) :=
   IsEuclideanNeutralGeometry.rectCoordEquiv_of_mem_left hB.isEuclideanNeutralGeometry hAxes ha
+
 @[simp, grind =] lemma IsBirkhoffGeometry.rectCoordEquiv_coe_left (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) (a : lx) :
     hB.rectCoordEquiv hAxes a.1 = (fx a, 0) :=
   IsEuclideanNeutralGeometry.rectCoordEquiv_coe_left hB.isEuclideanNeutralGeometry hAxes a
+
 /-- Evaluation of `IsBirkhoffGeometry.rectCoordEquiv` at any point $b \in l_y$. -/
 theorem IsBirkhoffGeometry.rectCoordEquiv_of_mem_right (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) {b : P} (hb : b ∈ ly) :
     hB.rectCoordEquiv hAxes b = (0, fy ⟨b, hb⟩) :=
   IsEuclideanNeutralGeometry.rectCoordEquiv_of_mem_right hB.isEuclideanNeutralGeometry hAxes hb
+
 @[simp, grind =] lemma IsBirkhoffGeometry.rectCoordEquiv_coe_right (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) (b : ly) :
     hB.rectCoordEquiv hAxes b.1 = (0, fy b) :=
   IsEuclideanNeutralGeometry.rectCoordEquiv_coe_right hB.isEuclideanNeutralGeometry hAxes b
+
 @[simp, grind =] lemma IsBirkhoffGeometry.rectCoordEquiv_symm_zero (hB : IsBirkhoffGeometry L d ang)
     (hAxes : IsOrthogonalAxes L d ang o lx ly fx fy) : (hB.rectCoordEquiv hAxes).symm (0, 0) = o :=
   IsEuclideanNeutralGeometry.rectCoordEquiv_symm_zero hB.isEuclideanNeutralGeometry hAxes

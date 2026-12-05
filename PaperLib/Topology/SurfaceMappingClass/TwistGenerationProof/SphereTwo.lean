@@ -463,19 +463,24 @@ end OnePointExtensions
 section TwoHemisphereAlexander
 
 private def onePointDiskIn : Set (OnePoint ℂ) := ((↑) : ℂ → OnePoint ℂ) '' closedBall 0 1
+
 private def onePointDiskOut : Set (OnePoint ℂ) :=
   insert ∞ (((↑) : ℂ → OnePoint ℂ) '' {z : ℂ | 1 ≤ ‖z‖})
 
 private lemma isClosed_onePointDiskIn : IsClosed onePointDiskIn :=
   ((isCompact_closedBall (0 : ℂ) 1).image OnePoint.continuous_coe).isClosed
+
 private lemma onePointDiskOut_eq_compl_ball :
     onePointDiskOut = (((↑) : ℂ → OnePoint ℂ) '' ball (0 : ℂ) 1)ᶜ := by
   ext x; induction x using OnePoint.rec <;> simp [onePointDiskOut, not_lt]
+
 private lemma isClosed_onePointDiskOut : IsClosed onePointDiskOut :=
   onePointDiskOut_eq_compl_ball ▸ (OnePoint.isOpen_image_coe.mpr isOpen_ball).isClosed_compl
+
 private lemma onePointDiskIn_union_out : onePointDiskIn ∪ onePointDiskOut = univ := by
   ext x; induction x using OnePoint.rec <;>
     [simp [onePointDiskOut]; simpa [onePointDiskIn, onePointDiskOut] using le_total ‖_‖ 1]
+
 private lemma onePointDiskIn_inter_out :
     onePointDiskIn ∩ onePointDiskOut = ((↑) : ℂ → OnePoint ℂ) '' sphere (0 : ℂ) 1 := by
   ext x; induction x using OnePoint.rec <;>

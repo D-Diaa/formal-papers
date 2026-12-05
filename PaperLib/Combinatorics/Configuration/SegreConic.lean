@@ -370,25 +370,31 @@ private lemma isArcTangentLine_image_mapProj {p : ℕ} [Fact p.Prime]
 
 private noncomputable def e0 (p : ℕ) [Fact p.Prime] : ℙ (ZMod p) (Fin 3 → ZMod p) :=
   Projectivization.mk (ZMod p) (![1, 0, 0] : Fin 3 → ZMod p) (by simp)
+
 private noncomputable def e1 (p : ℕ) [Fact p.Prime] : ℙ (ZMod p) (Fin 3 → ZMod p) :=
   Projectivization.mk (ZMod p) (![0, 1, 0] : Fin 3 → ZMod p) (by simp)
+
 private noncomputable def e2 (p : ℕ) [Fact p.Prime] : ℙ (ZMod p) (Fin 3 → ZMod p) :=
   Projectivization.mk (ZMod p) (![0, 0, 1] : Fin 3 → ZMod p) (by simp)
 
 private lemma e0_ne_e1 (p : ℕ) [Fact p.Prime] : e0 p ≠ e1 p := fun h ↦ by
   dsimp only [e0, e1] at h; rw [Projectivization.mk_eq_mk_iff] at h; rcases h with ⟨c, hc⟩
   exact (one_ne_zero : (1 : ZMod p) ≠ 0) (by simpa [Units.smul_def] using (congr_fun hc 0).symm)
+
 private lemma e0_ne_e2 (p : ℕ) [Fact p.Prime] : e0 p ≠ e2 p := fun h ↦ by
   dsimp only [e0, e2] at h; rw [Projectivization.mk_eq_mk_iff] at h; rcases h with ⟨c, hc⟩
   exact (one_ne_zero : (1 : ZMod p) ≠ 0) (by simpa [Units.smul_def] using (congr_fun hc 0).symm)
+
 private lemma e1_ne_e2 (p : ℕ) [Fact p.Prime] : e1 p ≠ e2 p := fun h ↦ by
   dsimp only [e1, e2] at h; rw [Projectivization.mk_eq_mk_iff] at h; rcases h with ⟨c, hc⟩
   exact (one_ne_zero : (1 : ZMod p) ≠ 0) (by simpa [Units.smul_def] using (congr_fun hc 1).symm)
 
 private noncomputable def mkL0 {p : ℕ} [Fact p.Prime] (a : ZMod p) : ℙ (ZMod p) (Fin 3 → ZMod p) :=
   Projectivization.mk (ZMod p) (![0, 1, -a] : Fin 3 → ZMod p) (by simp)
+
 private noncomputable def mkL1 {p : ℕ} [Fact p.Prime] (a : ZMod p) : ℙ (ZMod p) (Fin 3 → ZMod p) :=
   Projectivization.mk (ZMod p) (![-a, 0, 1] : Fin 3 → ZMod p) (by simp)
+
 private noncomputable def mkL2 {p : ℕ} [Fact p.Prime] (a : ZMod p) : ℙ (ZMod p) (Fin 3 → ZMod p) :=
   Projectivization.mk (ZMod p) (![1, -a, 0] : Fin 3 → ZMod p) (by simp)
 

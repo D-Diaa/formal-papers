@@ -58,10 +58,13 @@ namespace PositiveWeight
 variable {ι : Type*} {w : ι → ℝ}
 
 theorem pos_apply [PositiveWeight w] (i : ι) : 0 < w i := PositiveWeight.pos i
+
 theorem nonneg_apply [PositiveWeight w] (i : ι) : 0 ≤ w i := (pos_apply i).le
+
 theorem ne_zero_apply [PositiveWeight w] (i : ι) : w i ≠ 0 := (pos_apply i).ne'
 
 instance instConstOne : PositiveWeight (fun _ : ι ↦ (1 : ℝ)) := ⟨fun _ ↦ one_pos⟩
+
 instance instOne : PositiveWeight (1 : ι → ℝ) := ⟨fun _ ↦ one_pos⟩
 
 theorem of_geometric {η : ℝ} (hη : 0 < η) : PositiveWeight (fun n : ℕ ↦ η ^ n) :=
@@ -155,8 +158,11 @@ instance instAddCommGroup : AddCommGroup (WeightedLpOne w E) where
   add_comm _ _ := ext fun _ ↦ add_comm _ _
 
 @[simp, grind =] theorem coe_zero : ⇑(0 : WeightedLpOne w E) = 0 := by rfl
+
 @[simp, grind =] theorem coe_add (u v : WeightedLpOne w E) : ⇑(u + v) = ⇑u + ⇑v := by rfl
+
 @[simp, grind =] theorem coe_neg (u : WeightedLpOne w E) : ⇑(-u) = -⇑u := by rfl
+
 @[simp, grind =] theorem coe_sub (u v : WeightedLpOne w E) : ⇑(u - v) = ⇑u - ⇑v := by rfl
 
 @[simp, grind =] theorem coe_sum {α : Type*} (s : Finset α) (f : α → WeightedLpOne w E) :

@@ -36,10 +36,15 @@ open scoped Matrix
 namespace Matrix
 
 private abbrev SpIdx (m : ℕ) := Fin m ⊕ Fin m
+
 private abbrev SpMat (m d : ℕ) := Matrix (SpIdx m) (Fin d) ℂ
+
 private abbrev SpSq (m : ℕ) := Matrix (SpIdx m) (SpIdx m) ℂ
+
 private abbrev SpPoly (m d : ℕ) := MvPolynomial (SpIdx m × Fin d) ℂ
+
 private abbrev SpFVec (m : ℕ) := Fin (m + m) → ℂ
+
 private abbrev SpFSq (m : ℕ) := Matrix (Fin (m + m)) (Fin (m + m)) ℂ
 
 private abbrev IsSpInv {m d : ℕ} (P : SpPoly m d) : Prop :=

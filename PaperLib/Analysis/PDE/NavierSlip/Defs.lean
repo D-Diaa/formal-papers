@@ -51,7 +51,9 @@ open TauCeti TauCeti.PDE TauCeti.PDE.ChannelStokes
 open scoped ContDiff ENNReal InnerProductSpace Gradient Topology
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e₀ : E2 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private abbrev e₁ : E2 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 /-! ### Planar coordinates, slab domains, periodicity, symmetry, and Navier-slip conditions -/
@@ -60,7 +62,9 @@ private abbrev e₁ : E2 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 def pt2 (x₁ x₂ : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![x₁, x₂]
 
 theorem pt2_def : pt2 = fun x₁ x₂ : ℝ ↦ WithLp.toLp 2 ![x₁, x₂] := by unfold pt2; rfl
+
 @[simp, grind =] theorem pt2_apply_zero (x₁ x₂ : ℝ) : pt2 x₁ x₂ 0 = x₁ := by unfold pt2; rfl
+
 @[simp, grind =] theorem pt2_apply_one (x₁ x₂ : ℝ) : pt2 x₁ x₂ 1 = x₂ := by unfold pt2; rfl
 
 /-- Reconstructing any point of `EuclideanSpace ℝ (Fin 2)` from its two coordinates. -/

@@ -87,8 +87,10 @@ variable {X ι : Type*}
 minimizing `f x` over the fiber `{x : X | (x, y) ∈ F}`. -/
 noncomputable def copySubproblemVal (F : Set (X × (ι → ℝ))) (f : X → ℝ) (y : ι → ℝ) : ℝ :=
   sInf (f '' {x | (x, y) ∈ F})
+
 lemma copySubproblemVal_def (F : Set (X × (ι → ℝ))) (f : X → ℝ) (y : ι → ℝ) :
     copySubproblemVal F f y = sInf (f '' {x | (x, y) ∈ F}) := rfl
+
 @[simp, grind =] lemma copySubproblemVal_apply (F : Set (X × (ι → ℝ))) (f : X → ℝ) (y : ι → ℝ) :
     copySubproblemVal F f y = sInf (f '' {x | (x, y) ∈ F}) := rfl
 
@@ -119,8 +121,10 @@ theorem copySubproblemVal_le_of_subset {F₁ F₂ : Set (X × (ι → ℝ))} {f 
 noncomputable def copyLagrangianVal [Fintype ι]
     (F : Set (X × (ι → ℝ))) (f : X → ℝ) (π : ι → ℝ) : ℝ :=
   sInf ((fun p : X × (ι → ℝ) ↦ f p.1 - π ⬝ᵥ p.2) '' F)
+
 lemma copyLagrangianVal_def [Fintype ι] (F : Set (X × (ι → ℝ))) (f : X → ℝ) (π : ι → ℝ) :
     copyLagrangianVal F f π = sInf ((fun p : X × (ι → ℝ) ↦ f p.1 - π ⬝ᵥ p.2) '' F) := rfl
+
 @[simp, grind =] lemma copyLagrangianVal_apply [Fintype ι]
     (F : Set (X × (ι → ℝ))) (f : X → ℝ) (π : ι → ℝ) :
     copyLagrangianVal F f π = sInf ((fun p : X × (ι → ℝ) ↦ f p.1 - π ⬝ᵥ p.2) '' F) := rfl
@@ -151,8 +155,10 @@ theorem le_copyLagrangianVal_of_subset [Fintype ι] {F₁ F₂ : Set (X × (ι �
 /-- Strengthened (Lagrangian) affine optimality cut `y ↦ η + π ⬝ᵥ y` with intercept `η` and
 multiplier `π`. -/
 def strengthenedAffineCut [Fintype ι] (η : ℝ) (π y : ι → ℝ) : ℝ := η + π ⬝ᵥ y
+
 lemma strengthenedAffineCut_def [Fintype ι] (η : ℝ) (π y : ι → ℝ) :
     strengthenedAffineCut η π y = η + π ⬝ᵥ y := rfl
+
 @[simp, grind =] lemma strengthenedAffineCut_apply [Fintype ι] (η : ℝ) (π y : ι → ℝ) :
     strengthenedAffineCut η π y = η + π ⬝ᵥ y := rfl
 
@@ -691,8 +697,10 @@ variable {ι : Type*} [Fintype ι]
 /-- Core-point affine optimality cut `y ↦ ρ + α ⬝ᵥ (y - yCore)` centered at `yCore` with value `ρ`
 and subgradient `α`. -/
 def coreAffineCut (ρ : ℝ) (α yCore y : ι → ℝ) : ℝ := ρ + α ⬝ᵥ (y - yCore)
+
 lemma coreAffineCut_def (ρ : ℝ) (α yCore y : ι → ℝ) :
     coreAffineCut ρ α yCore y = ρ + α ⬝ᵥ (y - yCore) := rfl
+
 @[simp, grind =] lemma coreAffineCut_apply (ρ : ℝ) (α yCore y : ι → ℝ) :
     coreAffineCut ρ α yCore y = ρ + α ⬝ᵥ (y - yCore) := rfl
 
@@ -720,10 +728,12 @@ variable {m n ι : Type*}
 def copyLPFeasibleSet [Fintype n] [Fintype ι]
     (A : Matrix m n ℝ) (B : Matrix m ι ℝ) (b : m → ℝ) : Set ((n → ℝ) × (ι → ℝ)) :=
   {p | A *ᵥ p.1 + B *ᵥ p.2 = b ∧ (∀ j, 0 ≤ p.1 j) ∧ IsUnitIntervalVec p.2}
+
 lemma copyLPFeasibleSet_def [Fintype n] [Fintype ι]
     (A : Matrix m n ℝ) (B : Matrix m ι ℝ) (b : m → ℝ) :
     copyLPFeasibleSet A B b =
       {p | A *ᵥ p.1 + B *ᵥ p.2 = b ∧ (∀ j, 0 ≤ p.1 j) ∧ IsUnitIntervalVec p.2} := rfl
+
 @[simp, grind =] lemma mem_copyLPFeasibleSet_iff [Fintype n] [Fintype ι]
     {A : Matrix m n ℝ} {B : Matrix m ι ℝ} {b : m → ℝ} {p : (n → ℝ) × (ι → ℝ)} :
     p ∈ copyLPFeasibleSet A B b ↔
@@ -735,11 +745,13 @@ yP = y, x ≥ 0, yP ∈ [0, 1]^ι}` with equality multipliers `(π, α)` and uni
 def IsCopyLPDualFeasible [Fintype m]
     (A : Matrix m n ℝ) (B : Matrix m ι ℝ) (c : n → ℝ) (π : m → ℝ) (α μ ν : ι → ℝ) : Prop :=
   (∀ i, 0 ≤ μ i) ∧ (∀ i, 0 ≤ ν i) ∧ (∀ j, (Aᵀ *ᵥ π) j ≤ c j) ∧ Bᵀ *ᵥ π + α + μ - ν = 0
+
 lemma isCopyLPDualFeasible_def [Fintype m]
     (A : Matrix m n ℝ) (B : Matrix m ι ℝ) (c : n → ℝ) (π : m → ℝ) (α μ ν : ι → ℝ) :
     IsCopyLPDualFeasible A B c π α μ ν =
       ((∀ i, 0 ≤ μ i) ∧ (∀ i, 0 ≤ ν i) ∧ (∀ j, (Aᵀ *ᵥ π) j ≤ c j) ∧
         Bᵀ *ᵥ π + α + μ - ν = 0) := rfl
+
 @[simp, grind =] lemma isCopyLPDualFeasible_iff [Fintype m]
     {A : Matrix m n ℝ} {B : Matrix m ι ℝ} {c : n → ℝ} {π : m → ℝ} {α μ ν : ι → ℝ} :
     IsCopyLPDualFeasible A B c π α μ ν ↔
@@ -750,9 +762,11 @@ lemma isCopyLPDualFeasible_def [Fintype m]
 def copyLPDualObj [Fintype m] [Fintype ι]
     (b : m → ℝ) (y : ι → ℝ) (π : m → ℝ) (α ν : ι → ℝ) : ℝ :=
   b ⬝ᵥ π + y ⬝ᵥ α - ∑ i : ι, ν i
+
 lemma copyLPDualObj_def [Fintype m] [Fintype ι]
     (b : m → ℝ) (y : ι → ℝ) (π : m → ℝ) (α ν : ι → ℝ) :
     copyLPDualObj b y π α ν = b ⬝ᵥ π + y ⬝ᵥ α - ∑ i : ι, ν i := rfl
+
 @[simp, grind =] lemma copyLPDualObj_apply [Fintype m] [Fintype ι]
     (b : m → ℝ) (y : ι → ℝ) (π : m → ℝ) (α ν : ι → ℝ) :
     copyLPDualObj b y π α ν = b ⬝ᵥ π + y ⬝ᵥ α - ∑ i : ι, ν i := rfl

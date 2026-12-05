@@ -195,11 +195,14 @@ local instance instIsKrullSchmidtFinDimPropERT {k Λ : Type u} [Field k] [Ring �
     ⟨isNoetherian_of_tower k inferInstance, isArtinian_of_tower k inferInstance⟩
 
 private abbrev krQ : Type := Kronecker (Fin 2)
+
 private abbrev krAlg (k : Type u) [Field k] : Type u := pathAlgebra k krQ
+
 private abbrev krFM (k : Type u) [Field k] : Type (u + 1) :=
   (ModuleCat.finDimProp k (krAlg k)).FullSubcategory
 
 private abbrev c₀ : CyclicQuiver 1 := cyclicVertex 1 0
+
 private abbrev p₀ : Paths (CyclicQuiver 1) := (Paths.of (CyclicQuiver 1)).obj c₀
 
 private lemma cyclicQuiver_one_subsingleton (u v : CyclicQuiver 1) : u = v := by
@@ -1140,6 +1143,7 @@ end KroneckerBaseCase
 section AlgebraicClosureSharpness
 
 private abbrev krQ_rat : Type := Kronecker (Fin 2)
+
 private abbrev krAlg_rat : Type := pathAlgebra ℚ krQ_rat
 
 private noncomputable def jLinearRat : (Fin 2 → ℚ) →ₗ[ℚ] (Fin 2 → ℚ) where

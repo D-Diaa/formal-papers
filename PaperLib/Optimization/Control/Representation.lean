@@ -85,6 +85,7 @@ theorem seqShift_def {V : Type*} (k : ℤ) (w : ℤ → V) : seqShift k w = fun 
 
 @[simp, grind =] theorem seqShift_apply {V : Type*} (k : ℤ) (w : ℤ → V) (t : ℤ) :
     seqShift k w t = w (t + k) := by rfl
+
 @[simp] theorem seqShift_zero {V : Type*} (w : ℤ → V) : seqShift 0 w = w := by ext t; simp
 
 /-- Shifting by `n` and then by `m` equals shifting by `m + n`. -/
@@ -93,8 +94,10 @@ theorem seqShift_add {V : Type*} (m n : ℤ) (w : ℤ → V) :
 
 @[simp] theorem seqShift_neg_add {V : Type*} (k : ℤ) (w : ℤ → V) :
     seqShift (-k) (seqShift k w) = w := by rw [seqShift_add, neg_add_cancel, seqShift_zero]
+
 @[simp] theorem seqShift_add_neg {V : Type*} (k : ℤ) (w : ℤ → V) :
     seqShift k (seqShift (-k) w) = w := by rw [seqShift_add, add_neg_cancel, seqShift_zero]
+
 @[simp] theorem seqShift_smul {R V : Type*} [SMul R V] (k : ℤ) (r : R) (w : ℤ → V) :
     seqShift k (r • w) = r • seqShift k w := by rfl
 
@@ -109,8 +112,10 @@ def seqShiftLM (k : ℤ) : Module.End R (ℤ → V) where
 
 /-- Definitional equation for `PaperLib.BehavioralControl.seqShiftLM`. -/
 theorem seqShiftLM_def (k : ℤ) (w : ℤ → V) : seqShiftLM R k w = seqShift k w := by rfl
+
 @[simp, grind =] theorem seqShiftLM_apply (k : ℤ) (w : ℤ → V) :
     seqShiftLM R k w = seqShift k w := by rfl
+
 @[simp] theorem seqShiftLM_zero : seqShiftLM R (V := V) 0 = 1 := by ext w t; simp
 
 /-- Composition of shift endomorphisms adds the shift offsets. -/
@@ -132,11 +137,14 @@ def seqShiftUnit : (Module.End R (ℤ → V))ˣ where
 
 /-- Definitional equation for `PaperLib.BehavioralControl.seqShiftUnit`. -/
 theorem seqShiftUnit_def : (seqShiftUnit R V : Module.End R (ℤ → V)) = seqShiftLM R 1 := by rfl
+
 @[simp] theorem seqShiftUnit_val :
     (seqShiftUnit R V : Module.End R (ℤ → V)) = seqShiftLM R 1 := by rfl
+
 @[simp] theorem seqShiftUnit_inv :
     (((seqShiftUnit R V)⁻¹ : (Module.End R (ℤ → V))ˣ) : Module.End R (ℤ → V)) =
       seqShiftLM R (-1) := by rfl
+
 @[simp] theorem seqShiftUnit_zpow_val (k : ℤ) :
     (((seqShiftUnit R V ^ k : (Module.End R (ℤ → V))ˣ) : Module.End R (ℤ → V))) =
       seqShiftLM R k := by
@@ -181,12 +189,15 @@ theorem laurentOp_mul (p q : R[T;T⁻¹]) (w : ℤ → M) :
     laurentOp (M := M) (LaurentPolynomial.C r) w = r • w := by
   rw [laurentOp_def, laurentOpAlgHom_def, AlgHom.apply_laurentPolynomial_C,
     Module.algebraMap_end_apply]
+
 @[simp, grind =] theorem laurentOp_T (k : ℤ) (w : ℤ → M) :
     laurentOp (M := M) (LaurentPolynomial.T k : R[T;T⁻¹]) w = seqShift k w := by
   rw [laurentOp_def, laurentOpAlgHom_def, TauCeti.laurentEval_T, seqShiftUnit_zpow_val,
     seqShiftLM_apply]
+
 @[simp] theorem laurentOp_one (w : ℤ → M) : laurentOp (M := M) (1 : R[T;T⁻¹]) w = w := by
   rw [laurentOp_def, map_one]; rfl
+
 @[simp] theorem laurentOp_zero (w : ℤ → M) : laurentOp (M := M) (0 : R[T;T⁻¹]) w = 0 := by
   rw [laurentOp_def, map_zero, LinearMap.zero_apply]
 
@@ -284,6 +295,7 @@ noncomputable def laurentMatrixOp {κ ι : Type*} [Fintype ι] (H : Matrix κ ι
 theorem laurentMatrixOp_def {κ ι : Type*} [Fintype ι] (H : Matrix κ ι R[T;T⁻¹])
     (w : ℤ → (ι → R)) :
     laurentMatrixOp H w = fun t i ↦ ∑ j : ι, laurentOp (H i j) (fun s ↦ w s j) t := by rfl
+
 @[simp, grind =] theorem laurentMatrixOp_apply {κ ι : Type*} [Fintype ι]
     (H : Matrix κ ι R[T;T⁻¹]) (w : ℤ → (ι → R)) (t : ℤ) (i : κ) :
     laurentMatrixOp H w t i = ∑ j : ι, laurentOp (H i j) (fun s ↦ w s j) t := by rfl
@@ -312,6 +324,7 @@ theorem laurentMatrixOp_mul {κ μ ι : Type*} [Fintype μ] [Fintype ι]
   · simp
   · intro j _ hji; simp [hji.symm]
   · exact fun hmem ↦ False.elim (hmem (Finset.mem_univ _))
+
 @[simp] theorem laurentMatrixOp_zero {κ ι : Type*} [Fintype ι] (w : ℤ → (ι → R)) :
     laurentMatrixOp (0 : Matrix κ ι R[T;T⁻¹]) w = 0 := by ext t i; simp
 
@@ -348,9 +361,11 @@ noncomputable def laurentMatrixOpEquiv {ι : Type*} [Fintype ι] [DecidableEq ι
 theorem laurentMatrixOpEquiv_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (U : (Matrix ι ι R[T;T⁻¹])ˣ) (w : ℤ → (ι → R)) :
     laurentMatrixOpEquiv U w = laurentMatrixOp (U : Matrix ι ι R[T;T⁻¹]) w := by rfl
+
 @[simp, grind =] theorem laurentMatrixOpEquiv_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
     (U : (Matrix ι ι R[T;T⁻¹])ˣ) (w : ℤ → (ι → R)) :
     laurentMatrixOpEquiv U w = laurentMatrixOp (U : Matrix ι ι R[T;T⁻¹]) w := by rfl
+
 @[simp, grind =] theorem laurentMatrixOpEquiv_symm_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
     (U : (Matrix ι ι R[T;T⁻¹])ˣ) (w : ℤ → (ι → R)) :
     (laurentMatrixOpEquiv U).symm w = laurentMatrixOp (↑U⁻¹ : Matrix ι ι R[T;T⁻¹]) w := by rfl
@@ -363,8 +378,10 @@ noncomputable def laurentAdjointMat {κ ι : Type*} (H : Matrix κ ι R[T;T⁻¹
 /-- Definitional equation for `PaperLib.BehavioralControl.laurentAdjointMat`. -/
 theorem laurentAdjointMat_def {κ ι : Type*} (H : Matrix κ ι R[T;T⁻¹]) :
     laurentAdjointMat H = Matrix.of fun j i ↦ LaurentPolynomial.invert (H i j) := by rfl
+
 @[simp, grind =] theorem laurentAdjointMat_apply {κ ι : Type*} (H : Matrix κ ι R[T;T⁻¹])
     (j : ι) (i : κ) : laurentAdjointMat H j i = LaurentPolynomial.invert (H i j) := by rfl
+
 @[simp] theorem laurentAdjointMat_adjoint {κ ι : Type*} (H : Matrix κ ι R[T;T⁻¹]) :
     laurentAdjointMat (laurentAdjointMat H) = H := by ext i j; simp
 
@@ -393,9 +410,11 @@ noncomputable def imageBehavior {ι μ : Type*} [Fintype μ] (M_mat : Matrix ι 
 /-- Definitional equation for `PaperLib.BehavioralControl.imageBehavior`. -/
 theorem imageBehavior_def {ι μ : Type*} [Fintype μ] (M_mat : Matrix ι μ R[T;T⁻¹]) :
     imageBehavior M_mat = LinearMap.range (laurentMatrixOp M_mat) := by rfl
+
 @[simp, grind =] theorem mem_kernelBehavior_iff {κ ι : Type*} [Fintype ι]
     (R_mat : Matrix κ ι R[T;T⁻¹]) (w : ℤ → (ι → R)) :
     w ∈ kernelBehavior R_mat ↔ laurentMatrixOp R_mat w = 0 := Iff.rfl
+
 @[grind =] theorem mem_imageBehavior_iff {ι μ : Type*} [Fintype μ]
     (M_mat : Matrix ι μ R[T;T⁻¹]) (w : ℤ → (ι → R)) :
     w ∈ imageBehavior M_mat ↔ ∃ ℓ : ℤ → (μ → R), laurentMatrixOp M_mat ℓ = w := Iff.rfl
@@ -436,6 +455,7 @@ theorem imageBehavior_eq_top_of_isUnit {ι : Type*} [Fintype ι] [DecidableEq ι
 
 @[simp] theorem imageBehavior_zero {ι μ : Type*} [Fintype μ] :
     imageBehavior (0 : Matrix ι μ R[T;T⁻¹]) = ⊥ := by ext w; simp [mem_imageBehavior_iff, eq_comm]
+
 @[simp] theorem kernelBehavior_zero {κ ι : Type*} [Fintype ι] :
     kernelBehavior (0 : Matrix κ ι R[T;T⁻¹]) = ⊤ := by ext w; simp
 
@@ -448,6 +468,7 @@ def IsControllableBehavior {ι : Type*} (B : Submodule R (ℤ → (ι → R))) :
 theorem isControllableBehavior_def {ι : Type*} (B : Submodule R (ℤ → (ι → R))) :
     IsControllableBehavior B =
       ∃ (m : ℕ) (M_mat : Matrix ι (Fin m) R[T;T⁻¹]), B = imageBehavior M_mat := by rfl
+
 @[grind =] theorem isControllableBehavior_iff {ι : Type*} (B : Submodule R (ℤ → (ι → R))) :
     IsControllableBehavior B ↔
       ∃ (m : ℕ) (M_mat : Matrix ι (Fin m) R[T;T⁻¹]), B = imageBehavior M_mat := Iff.rfl
@@ -492,6 +513,7 @@ def IsUnimodularLaurent {g : ℕ} (U : Matrix (Fin g) (Fin g) R[T;T⁻¹]) : Pro
 /-- Definitional equation for `PaperLib.BehavioralControl.IsUnimodularLaurent`. -/
 theorem isUnimodularLaurent_def {g : ℕ} (U : Matrix (Fin g) (Fin g) R[T;T⁻¹]) :
     IsUnimodularLaurent U = IsUnit U := by rfl
+
 @[simp, grind =] theorem isUnimodularLaurent_iff {g : ℕ} (U : Matrix (Fin g) (Fin g) R[T;T⁻¹]) :
     IsUnimodularLaurent U ↔ IsUnit U := Iff.rfl
 

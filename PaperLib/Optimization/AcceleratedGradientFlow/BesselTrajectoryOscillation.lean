@@ -56,19 +56,23 @@ namespace Optimization
 /-- Closed-form scalar trajectory solving `X''(t) + (r / t) X'(t) + lam * (X(t) - xStar) = 0`. -/
 def besselDampedTrajectory (r lam xStar x₀ t : ℝ) : ℝ := xStar + Real.Gamma ((r + 1) / 2) *
   Real.besselJOrderReduced ((r - 1) / 2) (lam * t ^ 2) * (x₀ - xStar)
+
 /-- Defining formula for `Optimization.besselDampedTrajectory`. -/
 theorem besselDampedTrajectory_def (r lam xStar x₀ t : ℝ) : besselDampedTrajectory r lam xStar x₀ t
   = xStar + Real.Gamma ((r + 1) / 2) * Real.besselJOrderReduced ((r - 1) / 2) (lam * t ^ 2) * (x₀ -
   xStar) := rfl
+
 /-- Stationary equilibrium evaluation `besselDampedTrajectory r lam xStar xStar t = xStar`. -/
 @[simp] theorem besselDampedTrajectory_self (r lam xStar t : ℝ) :
     besselDampedTrajectory r lam xStar xStar t = xStar := by simp [besselDampedTrajectory_def]
+
 /-- Initial value `besselDampedTrajectory r lam xStar x₀ 0 = x₀` for `r > 0`. -/
 @[simp] theorem besselDampedTrajectory_zero {r : ℝ} (hr : 0 < r) (lam xStar x₀ : ℝ) :
     besselDampedTrajectory r lam xStar x₀ 0 = x₀ := by
   have hgam : Real.Gamma ((r + 1) / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'; rw
     [besselDampedTrajectory_def, sq, mul_zero, mul_zero, Real.besselJOrderReduced_zero, show (r -
     1) / 2 + 1 = (r + 1) / 2 by ring, mul_inv_cancel₀ hgam, one_mul, add_sub_cancel]
+
 /-- Representation in terms of `Real.besselJ ((r - 1) / 2)` for `lam > 0` and `t > 0`. -/
 theorem besselDampedTrajectory_eq_besselJ (r : ℝ) {lam : ℝ} (hlam : 0 < lam) (xStar x₀ : ℝ) {t : ℝ}
     (ht : 0 < t) : besselDampedTrajectory r lam xStar x₀ t = xStar + Real.Gamma ((r + 1) / 2) * (t
@@ -81,6 +85,7 @@ theorem besselDampedTrajectory_eq_besselJ (r : ℝ) {lam : ℝ} (hlam : 0 < lam)
     (by rw [← Real.rpow_add hu, show -(r - 1) / 2 + (r - 1) / 2 = 0 by ring, Real.rpow_zero]);
     linear_combination Real.Gamma ((r + 1) / 2) * Real.besselJOrderReduced ((r - 1) / 2) (lam * t ^
     2) * (x₀ - xStar) * (-hrp)
+
 /-- Order-one Bessel specialization at friction `r = 3` for `lam > 0` and `t > 0`. -/
 theorem besselDampedTrajectory_three_eq_besselJ_one {lam : ℝ} (hlam : 0 < lam) (xStar x₀ : ℝ) {t :
     ℝ} (ht : 0 < t) : besselDampedTrajectory 3 lam xStar x₀ t = xStar + 2 * (x₀ - xStar) / (t *
@@ -88,6 +93,7 @@ theorem besselDampedTrajectory_three_eq_besselJ_one {lam : ℝ} (hlam : 0 < lam)
   rw [besselDampedTrajectory_eq_besselJ 3 hlam xStar x₀ ht, show ((3 : ℝ) + 1) / 2 = 2 by norm_num,
     show ((3 : ℝ) - 1) / 2 = 1 by norm_num, show -((3 : ℝ) - 1) / 2 = -1 by norm_num,
     Real.Gamma_two, Real.rpow_neg_one]; field_simp [ht.ne', (Real.sqrt_pos.2 hlam).ne']
+
 private lemma hasDerivAt_besselJOrderReduced (ν w : ℝ) : HasDerivAt (Real.besselJOrderReduced ν)
     (-Real.besselJOrderReduced (ν + 1) w / 4) w := by
   have hq : HasDerivAt (fun y : ℝ ↦ -y / 4) (-1 / 4) w :=
@@ -100,6 +106,7 @@ private lemma hasDerivAt_besselJOrderReduced (ν w : ℝ) : HasDerivAt (Real.bes
     hq).congr_of_eventuallyEq (Eventually.of_forall fun _ ↦
     by dsimp only [Function.comp_apply]; congr 2; push_cast; ring)).congr_deriv ?_
   rw [show ((-w / 4 : ℝ) : ℂ) = -(w : ℂ) / 4 by push_cast; ring]; ring
+
 private lemma besselJOrderReduced_ode (ν w : ℝ) : 4 * w * deriv (deriv (Real.besselJOrderReduced
     ν)) w + 4 * (ν + 1) * deriv (Real.besselJOrderReduced ν) w + Real.besselJOrderReduced ν w = 0
     := by
@@ -116,6 +123,7 @@ private lemma besselJOrderReduced_ode (ν w : ℝ) : 4 * w * deriv (deriv (Real.
     at hc; rw [hd2.deriv, hd1 w, Real.besselJOrderReduced_def, Real.besselJOrderReduced_def,
     Real.besselJOrderReduced_def, show (ν : ℂ) + 1 = (((ν + 1 : ℝ)) : ℂ) by push_cast; ring, hc];
     ring
+
 private lemma hasDerivAt_besselDampedTrajectory (r lam xStar x₀ t : ℝ) : HasDerivAt
     (besselDampedTrajectory r lam xStar x₀) (Real.Gamma ((r + 1) / 2) * (2 * lam * t * deriv
     (Real.besselJOrderReduced ((r - 1) / 2)) (lam * t ^ 2)) * (x₀ - xStar)) t := by
@@ -125,9 +133,11 @@ private lemma hasDerivAt_besselDampedTrajectory (r lam xStar x₀ t : ℝ) : Has
     hq; exact ((((hc.const_mul (Real.Gamma ((r + 1) / 2))).mul_const (x₀ - xStar)).const_add
     xStar).congr_of_eventuallyEq (Eventually.of_forall fun _ ↦
     by simp [besselDampedTrajectory_def, Function.comp_apply])).congr_deriv (by ring)
+
 private lemma deriv_besselDampedTrajectory_zero (r lam xStar x₀ : ℝ) : deriv
   (besselDampedTrajectory r lam xStar x₀) 0 = 0 :=
   by rw [(hasDerivAt_besselDampedTrajectory r lam xStar x₀ 0).deriv]; ring
+
 private lemma hasDerivAt_deriv_besselDampedTrajectory (r lam xStar x₀ t : ℝ) : HasDerivAt (deriv
     (besselDampedTrajectory r lam xStar x₀)) (Real.Gamma ((r + 1) / 2) * (2 * lam * deriv
     (Real.besselJOrderReduced ((r - 1) / 2)) (lam * t ^ 2) + 4 * lam ^ 2 * t ^ 2 * deriv (deriv
@@ -144,6 +154,7 @@ private lemma hasDerivAt_deriv_besselDampedTrajectory (r lam xStar x₀ t : ℝ)
     (by simpa [mul_one] using (hasDerivAt_id' t).const_mul (2 * lam)); exact (((hlin.mul
     (hd.hasDerivAt.comp t hq)).const_mul (Real.Gamma ((r + 1) / 2))).mul_const (x₀ -
     xStar)).congr_deriv (by dsimp only [Function.comp_apply, ν]; ring)
+
 /-- Global solution theorem for `besselDampedTrajectory` for every `r > 0` and `lam, xStar, x₀`. -/
 theorem isSingularDampedGradSol_besselDampedTrajectory {r : ℝ} (hr : 0 < r) (lam xStar x₀ : ℝ) :
     IsSingularDampedGradSol r (fun x : ℝ ↦ lam * (x - xStar)) x₀ (besselDampedTrajectory r lam
@@ -165,6 +176,7 @@ theorem isSingularDampedGradSol_besselDampedTrajectory {r : ℝ} (hr : 0 < r) (l
     t ^ 2)) * (x₀ - xStar)) = 2 * r * lam * Real.Gamma ((r + 1) / 2) * deriv f0 (lam * t ^ 2) * (x₀
     - xStar) by rw [smul_eq_mul]; field_simp [ht.ne']]; linear_combination lam * Real.Gamma ((r +
     1) / 2) * (x₀ - xStar) * besselJOrderReduced_ode ((r - 1) / 2) (lam * t ^ 2)
+
 /-- Uniqueness identification of `besselDampedTrajectory` with `singularDampedFlow` on `[0, ∞)`. -/
 theorem eqOn_singularDampedFlow_besselDampedTrajectory {r lam : ℝ} (hr : 0 < r) (hlam : 0 ≤ lam)
     (xStar x₀ : ℝ) : EqOn (besselDampedTrajectory r lam xStar x₀) (singularDampedFlow r (fun x : ℝ
@@ -173,6 +185,7 @@ theorem eqOn_singularDampedFlow_besselDampedTrajectory {r lam : ℝ} (hr : 0 < r
   eqOn_singularDampedFlow_of_isSingularDampedGradSol hr hlam (fun x y ↦ by
     rw [show lam * (x - xStar) - lam * (y - xStar) = lam * (x - y) by ring, norm_mul,
       Real.norm_of_nonneg hlam]) (isSingularDampedGradSol_besselDampedTrajectory hr lam xStar x₀)
+
 /-- Pointwise evaluation of `singularDampedFlow` on a scalar linear restoring field (`t ≥ 0`). -/
 theorem singularDampedFlow_linear_apply {r lam : ℝ} (hr : 0 < r) (hlam : 0 ≤ lam) (xStar x₀ : ℝ) {t
   : ℝ} (ht : 0 ≤ t) : singularDampedFlow r (fun x : ℝ ↦ lam * (x - xStar)) x₀ t =
@@ -184,21 +197,27 @@ theorem singularDampedFlow_linear_apply {r lam : ℝ} (hr : 0 < r) (hlam : 0 ≤
 /-- Separable diagonal quadratic objective `∑ i, (lam i / 2) * (x i - xStar i)^2`. -/
 def diagQuadObj {n : ℕ} (lam : Fin n → ℝ) (xStar x : EuclideanSpace ℝ (Fin n)) : ℝ := ∑ i : Fin n,
   lam i / 2 * (x i - xStar i) ^ 2
+
 /-- Defining formula for `Optimization.diagQuadObj`. -/
 theorem diagQuadObj_def {n : ℕ} (lam : Fin n → ℝ) (xStar x : EuclideanSpace ℝ (Fin n)) :
   diagQuadObj lam xStar x = ∑ i : Fin n, lam i / 2 * (x i - xStar i) ^ 2 := rfl
+
 /-- Minimizer evaluation `diagQuadObj lam xStar xStar = 0`. -/
 @[simp] theorem diagQuadObj_self {n : ℕ} (lam : Fin n → ℝ) (xStar : EuclideanSpace ℝ (Fin n)) :
     diagQuadObj lam xStar xStar = 0 := by simp [diagQuadObj_def]
+
 /-- Gradient map `x ↦ (lam i * (x i - xStar i))_i` of `diagQuadObj lam xStar`. -/
 def diagQuadGrad {n : ℕ} (lam : Fin n → ℝ) (xStar x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ
   (Fin n) := WithLp.toLp 2 fun i ↦ lam i * (x i - xStar i)
+
 /-- Defining formula for `Optimization.diagQuadGrad`. -/
 theorem diagQuadGrad_def {n : ℕ} (lam : Fin n → ℝ) (xStar x : EuclideanSpace ℝ (Fin n)) :
   diagQuadGrad lam xStar x = WithLp.toLp 2 fun i ↦ lam i * (x i - xStar i) := rfl
+
 /-- Coordinate evaluation of `Optimization.diagQuadGrad`. -/
 @[simp] theorem diagQuadGrad_apply {n : ℕ} (lam : Fin n → ℝ) (xStar x : EuclideanSpace ℝ (Fin n))
   (i : Fin n) : diagQuadGrad lam xStar x i = lam i * (x i - xStar i) := rfl
+
 /-- Exact Fréchet gradient `HasGradientAt` of `diagQuadObj` on `EuclideanSpace ℝ (Fin n)`. -/
 theorem hasGradientAt_diagQuadObj {n : ℕ} (lam : Fin n → ℝ) (xStar x : EuclideanSpace ℝ (Fin n)) :
     HasGradientAt (diagQuadObj lam xStar) (diagQuadGrad lam xStar x) x := by
@@ -212,10 +231,12 @@ theorem hasGradientAt_diagQuadObj {n : ℕ} (lam : Fin n → ℝ) (xStar x : Euc
       := hsq.comp_hasFDerivAt x hp; exact hc
   refine (HasFDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) ↦ hterm i).congr_fderiv ?_
   ext v; simp [p, PiLp.inner_apply, PiLp.proj_apply, diagQuadGrad_apply, mul_comm]
+
 /-- Identification `gradient (diagQuadObj lam xStar) = diagQuadGrad lam xStar`. -/
 @[simp] theorem gradient_diagQuadObj {n : ℕ} (lam : Fin n → ℝ) (xStar : EuclideanSpace ℝ (Fin n)) :
   gradient (diagQuadObj lam xStar) = diagQuadGrad lam xStar :=
   by ext x i; rw [(hasGradientAt_diagQuadObj lam xStar x).gradient]
+
 private lemma norm_diagQuadGrad_sub_le {n : ℕ} {lam : Fin n → ℝ} {L : ℝ} (hL : 0 ≤ L) (hlam : ∀ i :
     Fin n, |lam i| ≤ L) (xStar x y : EuclideanSpace ℝ (Fin n)) : ‖diagQuadGrad lam xStar x -
     diagQuadGrad lam xStar y‖ ≤ L * ‖x - y‖ := by
@@ -228,9 +249,11 @@ private lemma norm_diagQuadGrad_sub_le {n : ℕ} {lam : Fin n → ℝ} {L : ℝ}
     rw [← sq_abs (lam i), ← sq_abs L, abs_of_nonneg hL]; exact pow_le_pow_left₀ (abs_nonneg _)
       (hlam i) 2
   rw [sq, sq] at hsq; exact nonneg_le_nonneg_of_sq_le_sq (by positivity) hsq
+
 private lemma toLp_eq_sum_single {n : ℕ} (a : Fin n → ℝ) :
     (WithLp.toLp 2 a : EuclideanSpace ℝ (Fin n)) =
       ∑ i : Fin n, a i • EuclideanSpace.single i (1 : ℝ) := by ext j; simp [Pi.single_apply]
+
 /-- Coordinate decomposition of `singularDampedFlow r (diagQuadGrad lam xStar) x₀` (`t ≥ 0`). -/
 theorem singularDampedFlow_diagQuadGrad_apply {n : ℕ} {r : ℝ} (hr : 0 < r) {lam : Fin n → ℝ} (hlam
     : ∀ i : Fin n, 0 ≤ lam i) (xStar x₀ : EuclideanSpace ℝ (Fin n)) {t : ℝ} (ht : 0 ≤ t) (i : Fin
@@ -263,6 +286,7 @@ theorem singularDampedFlow_diagQuadGrad_apply {n : ℕ} {r : ℝ} (hr : 0 < r) {
     (Finset.mem_univ j)); exact congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v i)
     ((eqOn_singularDampedFlow_of_isSingularDampedGradSol hr hL (norm_diagQuadGrad_sub_le hL hle
     xStar) hsol).1 ht).symm
+
 /-- Coordinate formula for `singularDampedFlow 3 (gradient (diagQuadObj lam xStar)) x₀`. -/
 theorem singularDampedFlow_three_gradient_diagQuadObj_apply {n : ℕ} {lam : Fin n → ℝ} (hlam : ∀ i :
     Fin n, 0 ≤ lam i) (xStar x₀ : EuclideanSpace ℝ (Fin n)) {t : ℝ} (ht : 0 ≤ t) (i : Fin n) :
@@ -270,6 +294,7 @@ theorem singularDampedFlow_three_gradient_diagQuadObj_apply {n : ℕ} {lam : Fin
     i) (xStar i) (x₀ i) t := by
   rw [gradient_diagQuadObj]; exact singularDampedFlow_diagQuadGrad_apply (by norm_num) hlam xStar
     x₀ ht i
+
 private lemma diagQuadObj_singularDampedFlow_three_eq {n : ℕ} {lam : Fin n → ℝ} (hlam : ∀ i : Fin
     n, 0 < lam i) (xStar x₀ : EuclideanSpace ℝ (Fin n)) {t : ℝ} (ht : 0 < t) : diagQuadObj lam
     xStar (singularDampedFlow 3 (diagQuadGrad lam xStar) x₀ t) - diagQuadObj lam xStar xStar = ∑ i
@@ -278,6 +303,7 @@ private lemma diagQuadObj_singularDampedFlow_three_eq {n : ℕ} {lam : Fin n →
   rw [singularDampedFlow_diagQuadGrad_apply (by norm_num) (fun j ↦ (hlam j).le) xStar x₀ ht.le i,
     besselDampedTrajectory_three_eq_besselJ_one (hlam i) (xStar i) (x₀ i) ht]; field_simp [ht.ne',
     (Real.sqrt_pos.2 (hlam i)).ne']; rw [Real.sq_sqrt (hlam i).le]; ring
+
 private lemma exists_abs_besselJ_one_le_div_sqrt : ∃ M : ℝ, 0 ≤ M ∧ ∀ x : ℝ, 0 < x → |Real.besselJ
     1 x| ≤ M / Real.sqrt x := by
   obtain ⟨C, _, hbd⟩ := Real.exists_abs_besselJ_le_rpow_neg_half_of_hankel (ν := 1) (by norm_num);
@@ -290,6 +316,7 @@ private lemma exists_abs_besselJ_one_le_div_sqrt : ∃ M : ℝ, 0 ≤ M ∧ ∀ 
     exact (by simpa using Real.abs_besselJ_int_le_one 1 x : |Real.besselJ 1 x| ≤ 1).trans
       (((one_le_div hs).2 (Real.sqrt_le_one.2 hx1.le)).trans (div_le_div_of_nonneg_right
       (le_max_right C 1) hs.le))
+
 /-- Inverse-cubic `O(1 / t^3)` objective upper bound along `singularDampedFlow 3`. -/
 theorem exists_diagQuadObj_sub_le_inv_cube {n : ℕ} {lam : Fin n → ℝ} {lam_min : ℝ} (hmin : 0 <
     lam_min) (hlam : ∀ i : Fin n, lam_min ≤ lam i) (xStar x₀ : EuclideanSpace ℝ (Fin n)) : ∃ C ≥ 0,
@@ -312,6 +339,7 @@ theorem exists_diagQuadObj_sub_le_inv_cube {n : ℕ} {lam : Fin n → ℝ} {lam_
     _ ≤ 2 * M ^ 2 * (x₀ - xStar) i ^ 2 / (t ^ 3 * Real.sqrt lam_min) :=
         div_le_div_of_nonneg_left (by positivity) (by positivity)
           (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (hlam i)) (by positivity))
+
 private lemma exists_abs_mul_besselJ_one_sq_sub_cos_sq_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, 1 ≤ x → |x *
     Real.besselJ 1 x ^ 2 - 2 / Real.pi * Real.cos (Real.hankelPhase 1 x) ^ 2| ≤ C / Real.sqrt x :=
     by
@@ -362,6 +390,7 @@ private lemma exists_abs_mul_besselJ_one_sq_sub_cos_sq_le : ∃ C : ℝ, 0 ≤ C
     _ ≤ K₁ * K₂ / Real.sqrt x := div_le_div_of_nonneg_left (by positivity) (Real.sqrt_pos.2 hx0)
         ((le_mul_of_one_le_right (Real.sqrt_nonneg x) (Real.one_le_sqrt.2 hx)).trans_eq
           (Real.mul_self_sqrt hx0.le))
+
 private lemma tendsto_cesaro_mul_besselJ_one_sq_unit : Tendsto (fun R : ℝ ↦ (1 / R) * ∫ y in 0..R,
     y * Real.besselJ 1 y ^ 2) atTop (𝓝 (1 / Real.pi)) := by
   obtain ⟨C, hC, hrem⟩ := exists_abs_mul_besselJ_one_sq_sub_cos_sq_le
@@ -432,6 +461,7 @@ private lemma tendsto_cesaro_mul_besselJ_one_sq_unit : Tendsto (fun R : ℝ ↦ 
         (by field_simp [hR0.ne', (Real.sqrt_pos.2 hR0).ne']; rw [Real.sq_sqrt hR0.le]; ring)
     exact (abs_add_le _ _).trans (add_le_add h1_le h2_le)
   simpa only [g₁, Int.cast_one] using htot
+
 private lemma tendsto_cesaro_mul_besselJ_one_sq {w : ℝ} (hw : 0 < w) : Tendsto (fun t : ℝ ↦ (1 / t)
     * ∫ u in 0..t, u * Real.besselJ 1 (u * w) ^ 2) atTop (𝓝 (1 / (Real.pi * w))) := by
   have hcomp := (tendsto_cesaro_mul_besselJ_one_sq_unit.comp (Filter.tendsto_id.const_mul_atTop'
@@ -445,6 +475,7 @@ private lemma tendsto_cesaro_mul_besselJ_one_sq {w : ℝ} (hw : 0 < w) : Tendsto
     rw [← intervalIntegral.integral_const_mul]
     exact intervalIntegral.integral_congr fun _ _ ↦ by field_simp [hw.ne'], hsub, smul_eq_mul]
   field_simp [hw.ne', ht.ne']
+
 /-- Exact Hankel Cesàro limit along `singularDampedFlow 3` for separable quadratics. -/
 theorem tendsto_cesaro_cube_mul_diagQuadObj_sub {n : ℕ} {lam : Fin n → ℝ} (hlam : ∀ i : Fin n, 0 <
     lam i) (xStar x₀ : EuclideanSpace ℝ (Fin n)) : Tendsto (fun t : ℝ ↦ (1 / t) * ∫ u in 0..t, u ^
@@ -490,6 +521,7 @@ theorem tendsto_cesaro_cube_mul_diagQuadObj_sub {n : ℕ} {lam : Fin n → ℝ} 
   rw [intervalIntegral.integral_congr hpoint, hint_sum Finset.univ, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   dsimp only [f]; rw [intervalIntegral.integral_const_mul]; simp only [Int.cast_one]; ring
+
 /-- Spectral lower bound on the Hankel Cesàro limit when `∀ i, 0 < lam i ∧ lam i ≤ L`. -/
 theorem norm_sq_div_sqrt_le_sum_diagQuad_cesaro {n : ℕ} {lam : Fin n → ℝ} {L : ℝ} (hlam : ∀ i : Fin
     n, 0 < lam i ∧ lam i ≤ L) (xStar x₀ : EuclideanSpace ℝ (Fin n)) : 2 * ‖x₀ - xStar‖ ^ 2 /
@@ -502,6 +534,7 @@ theorem norm_sq_div_sqrt_le_sum_diagQuad_cesaro {n : ℕ} {lam : Fin n → ℝ} 
     simp only [PiLp.sub_apply]
     exact div_le_div_of_nonneg_left (by positivity) (mul_pos Real.pi_pos (Real.sqrt_pos.2 (hlam
       i).1)) (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (hlam i).2) Real.pi_pos.le)
+
 /-- Frequent-oscillation `limsup` lower bound along `singularDampedFlow 3`. -/
 theorem exists_ge_cube_mul_diagQuadObj_sub_ge {n : ℕ} {lam : Fin n → ℝ} {L : ℝ} (hlam : ∀ i : Fin
     n, 0 < lam i ∧ lam i ≤ L) (xStar x₀ : EuclideanSpace ℝ (Fin n)) {ε T : ℝ} (hε : 0 < ε) (hT : 0
@@ -550,11 +583,13 @@ private lemma deriv_nonpos_of_nonneg_Ioo {f : ℝ → ℝ} {a b d : ℝ} (hab : 
   refine le_of_tendsto (hasDerivAt_iff_tendsto_slope_left_right.1 hd).1 ?_
   filter_upwards [Ioo_mem_nhdsLT hab] with x hx; rw [slope_def_field, hfb, sub_zero]; exact
     div_nonpos_of_nonneg_of_nonpos (hf x hx) (sub_nonpos.2 hx.2.le)
+
 private lemma deriv_nonneg_of_nonneg_Ioo {f : ℝ → ℝ} {a b d : ℝ} (hab : a < b) (hd : HasDerivAt f d
     a) (hfa : f a = 0) (hf : ∀ x ∈ Ioo a b, 0 ≤ f x) : 0 ≤ d := by
   refine ge_of_tendsto (hasDerivAt_iff_tendsto_slope_left_right.1 hd).2 ?_
   filter_upwards [Ioo_mem_nhdsGT hab] with x hx; rw [slope_def_field, hfa, sub_zero]; exact
     div_nonneg (hf x hx) (sub_nonneg.2 hx.1.le)
+
 private lemma exists_sign_pos_on_Ioo {f : ℝ → ℝ} {a b : ℝ} (hab : a < b) (hcont : ContinuousOn f
     (Icc a b)) (hne : ∀ t ∈ Ioo a b, f t ≠ 0) : ∃ s : ℝ, (s = 1 ∨ s = -1) ∧ (∀ t ∈ Ioo a b, 0 < s *
     f t) ∧ 0 ≤ s * f a ∧ 0 ≤ s * f b := by
@@ -578,13 +613,16 @@ private lemma exists_sign_pos_on_Ioo {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     (eventually_nhdsWithin_of_forall fun t ht ↦ (hs_pos t ht).le), le_of_tendsto_of_tendsto
     tendsto_const_nhds (((continuousOn_const.mul hcont) b (right_mem_Icc.2 hab.le)).mono
     Ioo_subset_Icc_self).tendsto (eventually_nhdsWithin_of_forall fun t ht ↦ (hs_pos t ht).le)⟩
+
 private lemma besselJNatZero_one_zero : Real.besselJNatZero 1 0 = 0 :=
   by rw [← Real.besselJOrderZero_natCast, Real.besselJOrderZero_zero]
+
 private lemma besselJNatZero_one_succ_le_of_eq_zero {m : ℕ} {r : ℝ} (hgt : Real.besselJNatZero 1 m
     < r) (hz : Real.besselJ 1 r = 0) : Real.besselJNatZero 1 (m + 1) ≤ r := by
   rw [← Real.besselJOrderZero_natCast, Real.besselJOrderZero_succ]; refine csInf_le
     ⟨Real.besselJOrderZero ((1 : ℕ) : ℝ) m, fun _ hy ↦ hy.1.le⟩ ?_
   rw [Real.besselJOrderZero_natCast, Nat.cast_one]; exact ⟨hgt, hz⟩
+
 private lemma besselJ_one_pos_of_lt_first {r : ℝ} (hr0 : 0 < r) (hr1 : r < Real.besselJNatZero 1 1)
     : 0 < Real.besselJ 1 r := by
   rw [Real.besselJ_eq_rpow_mul_besselJOrderReduced, Real.rpow_one]; refine mul_pos (half_pos hr0)
@@ -603,6 +641,7 @@ private lemma besselJ_one_pos_of_lt_first {r : ℝ} (hr0 : 0 < r) (hr1 : r < Rea
       rw [Real.besselJ_eq_rpow_mul_besselJOrderReduced]; change (c / 2) ^ (1 : ℝ) * f c = 0; rw
         [hfc, mul_zero]
     linarith [hc.2, besselJNatZero_one_succ_le_of_eq_zero (by rwa [besselJNatZero_one_zero]) hzc]
+
 private lemma besselJ_one_upper_neg : Real.besselJ 1 3.83174 < 0 := by
   let x₀ : ℝ := 3.83174
   let t : ℕ → ℝ := fun j ↦ (-1 : ℝ) ^ j * (x₀ / 2) ^ (2 * j + 1) / ((j ! : ℝ) * ((j + 1)! : ℝ))
@@ -639,6 +678,7 @@ private lemma besselJ_one_upper_neg : Real.besselJ 1 3.83174 < 0 := by
     rw [← htail.tsum_eq, ← tsum_even_add_odd hse hso, ← hse.tsum_add hso]; simpa using (hse.add
       hso).tsum_le_tsum hpair summable_zero
   change Real.besselJ 1 x₀ < 0; linarith
+
 /-- Strict numerical upper bound `j_{1, 1} < 3.83174` on the first positive zero of `J_1`. -/
 theorem besselJNatZero_one_one_lt : Real.besselJNatZero 1 1 < 3.83174 := by
   have hlow := Real.two_mul_sqrt_lt_besselJOrderZero_one (ν := ((1 : ℕ) : ℝ)) (by norm_num); rw
@@ -651,20 +691,26 @@ theorem besselJNatZero_one_one_lt : Real.besselJNatZero 1 1 < 3.83174 := by
     hj1_pos.le⟩; exact (besselJNatZero_one_succ_le_of_eq_zero (m := 0)
     (by rw [besselJNatZero_one_zero]; linarith [hc.1]) hfc).trans_lt (lt_of_le_of_ne hc.2 fun h ↦
     by subst h; linarith [besselJ_one_upper_neg])
+
 /-- Twice the first positive zero of `J_1` satisfies `2 * j_{1, 1} < 7.6635`. -/
 theorem two_mul_besselJNatZero_one_one_lt : 2 * Real.besselJNatZero 1 1 < 7.6635 :=
   by linarith [besselJNatZero_one_one_lt]
+
 private lemma contDiff_besselJ_one : ContDiff ℝ ∞ (Real.besselJ 1) :=
   by simpa using Real.contDiff_besselJ_int 1
+
 private def besselLiouville (y : ℝ) : ℝ := Real.sqrt y * Real.besselJ 1 y
+
 private def besselLiouvilleDerivExt (y : ℝ) : ℝ := Real.sqrt y / 4 * Real.besselJOrderReduced 1 (y
   ^ 2) + Real.sqrt y * deriv (Real.besselJ 1) y
+
 private lemma hasDerivAt_besselLiouville {y : ℝ} (hy : 0 < y) : HasDerivAt besselLiouville
     (besselLiouvilleDerivExt y) y := by
   refine ((Real.hasDerivAt_sqrt hy.ne').mul (contDiff_besselJ_one.differentiable (by decide)
     y).hasDerivAt).congr_deriv ?_
   dsimp only [besselLiouvilleDerivExt]; rw [Real.besselJ_eq_rpow_mul_besselJOrderReduced 1 y,
     Real.rpow_one]; field_simp [(Real.sqrt_pos.2 hy).ne']; rw [Real.sq_sqrt hy.le]; ring
+
 private lemma hasDerivAt_besselLiouvilleDerivExt {y : ℝ} (hy : 0 < y) : HasDerivAt
     besselLiouvilleDerivExt (-((1 - 3 / (4 * y ^ 2)) * besselLiouville y)) y := by
   have hd1 := ((Real.hasDerivAt_sqrt hy.ne').div_const 4).mul (((Real.contDiff_besselJOrderReduced
@@ -681,15 +727,18 @@ private lemma hasDerivAt_besselLiouvilleDerivExt {y : ℝ} (hy : 0 < y) : HasDer
     show 4 * (1 : ℝ) ^ 2 - 1 = 3 by norm_num] at hode; have hd2 : deriv besselLiouvilleDerivExt y =
     -((1 - 3 / (4 * y ^ 2)) * besselLiouville y) :=
     (by rw [hev.deriv_eq]; unfold besselLiouville at *; linarith); exact hd2 ▸ hd_diff.hasDerivAt
+
 private lemma hasDerivAt_shifted_besselLiouville (a : ℝ) {t : ℝ} (hy : 0 < t + a) : HasDerivAt (fun
     s ↦ besselLiouville (s + a)) (besselLiouvilleDerivExt (t + a)) t := by
   simpa [Function.comp_def, mul_one] using (hasDerivAt_besselLiouville hy).comp t ((hasDerivAt_id'
     t).add_const a)
+
 private lemma hasDerivAt_shifted_besselLiouvilleDerivExt (a : ℝ) {t : ℝ} (hy : 0 < t + a) :
     HasDerivAt (fun s ↦ besselLiouvilleDerivExt (s + a)) (-((1 - 3 / (4 * (t + a) ^ 2)) *
     besselLiouville (t + a))) t := by
   simpa [Function.comp_def, mul_one] using (hasDerivAt_besselLiouvilleDerivExt hy).comp t
     ((hasDerivAt_id' t).add_const a)
+
 private lemma isSturmLiouvilleSolOn_shifted_besselLiouville {a : ℝ} {S : Set ℝ} (hS : ∀ t ∈ S, 0 <
     t + a) : ODE.IsSturmLiouvilleSolOn (fun _ ↦ 1) (fun t ↦ 1 - 3 / (4 * (t + a) ^ 2)) (fun t ↦
     besselLiouville (t + a)) (fun t ↦ besselLiouvilleDerivExt (t + a)) S := by
@@ -697,19 +746,23 @@ private lemma isSturmLiouvilleSolOn_shifted_besselLiouville {a : ℝ} {S : Set �
     ((hasDerivAt_shifted_besselLiouville a (hS t ht)).congr_deriv (div_one
     _).symm).hasDerivWithinAt, (hasDerivAt_shifted_besselLiouvilleDerivExt a (hS t
     ht)).hasDerivWithinAt⟩
+
 private lemma besselLiouville_besselJNatZero {m : ℕ} (hm : 1 ≤ m) : besselLiouville
     (Real.besselJNatZero 1 m) = 0 := by
   have h := Real.besselJ_besselJOrderZero (ν := ((1 : ℕ) : ℝ)) (by norm_num) hm; rw
     [Real.besselJOrderZero_natCast, Nat.cast_one] at h; simp [besselLiouville, h]
+
 private lemma besselLiouville_ne_zero_mem_Ioo {m : ℕ} (hm : 1 ≤ m) {y : ℝ} (hy : y ∈ Ioo
   (Real.besselJNatZero 1 m) (Real.besselJNatZero 1 (m + 1))) : besselLiouville y ≠ 0 := mul_ne_zero
   (Real.sqrt_pos.2 ((Real.besselJNatZero_pos 1 hm).trans hy.1)).ne' fun hz ↦ hy.2.not_ge
   (besselJNatZero_one_succ_le_of_eq_zero hy.1 hz)
+
 private lemma continuousOn_besselPotential {a δ : ℝ} (hp : ∀ t ∈ Icc 0 δ, 0 < t + a) : ContinuousOn
     (fun t : ℝ ↦ 1 - 3 / (4 * (t + a) ^ 2)) (Icc 0 δ) :=
   continuousOn_const.sub (continuousOn_const.div
     (continuousOn_const.mul ((continuousOn_id.add continuousOn_const).pow 2))
     fun t ht ↦ by have hpt := hp t ht; positivity)
+
 /-- Strict lower bound `π < j_{1, m + 1} - j_{1, m}` for all positive zeros of `J_1` (`m ≥ 1`). -/
 theorem pi_lt_besselJNatZero_one_succ_sub {m : ℕ} (hm : 1 ≤ m) : Real.pi < Real.besselJNatZero 1 (m
     + 1) - Real.besselJNatZero 1 m := by
@@ -730,6 +783,7 @@ theorem pi_lt_besselJNatZero_one_succ_sub {m : ℕ} (hm : 1 ≤ m) : Real.pi < R
       besselLiouville_ne_zero_mem_Ioo hm ⟨by linarith, by dsimp only [δ]; linarith⟩⟩
   by_contra! hle_pi
   exact (Real.sin_pos_of_pos_of_lt_pi ht₀.1 (ht₀.2.trans_le hle_pi)).ne' hsin
+
 /-- Strict decrease of consecutive gaps `j_{1, m + 2} - j_{1, m + 1} < j_{1, m + 1} - j_{1, m}`. -/
 theorem besselJNatZero_one_gap_strictAnti {m : ℕ} (hm : 1 ≤ m) : Real.besselJNatZero 1 (m + 2) -
     Real.besselJNatZero 1 (m + 1) < Real.besselJNatZero 1 (m + 1) - Real.besselJNatZero 1 m := by
@@ -754,6 +808,7 @@ theorem besselJNatZero_one_gap_strictAnti {m : ℕ} (hm : 1 ≤ m) : Real.bessel
     simpa [besselLiouville] using (mul_eq_zero.1 hv0).resolve_left (Real.sqrt_pos.2
       (by linarith [ht₀.1])).ne'
   linarith [ht₀.2, besselJNatZero_one_succ_le_of_eq_zero (m := m + 1) (by linarith [ht₀.1]) hJ0]
+
 /-- Every consecutive positive-zero gap of `J_1` (`m ≥ 1`) is strictly smaller than `j_{1, 1}`. -/
 theorem besselJNatZero_one_succ_sub_lt_first {m : ℕ} (hm : 1 ≤ m) : Real.besselJNatZero 1 (m + 1) -
     Real.besselJNatZero 1 m < Real.besselJNatZero 1 1 := by
@@ -807,11 +862,13 @@ theorem singularDampedFlow_stationary {H : Type*} [NormedAddCommGroup H] [Normed
     simp [hg_star]
   have heq := eqOn_singularDampedFlow_of_isSingularDampedGradSol hr hL hg_lip hsol; exact ⟨fun _ ht
     ↦ (heq.1 ht).symm, fun _ ht ↦ (heq.2 ht).symm⟩
+
 /-- Degenerate stationary trajectory witness at friction `r = 3` (`x₀ = xStar`). -/
 theorem singularDampedFlow_three_stationary {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
   [CompleteSpace H] {L : ℝ} (hL : 0 ≤ L) {g : H → H} (hg_lip : ∀ x y : H, ‖g x - g y‖ ≤ L * ‖x -
   y‖) {xStar : H} (hg_star : g xStar = 0) {t : ℝ} (ht : 0 ≤ t) : singularDampedFlow 3 g xStar t =
   xStar := (singularDampedFlow_stationary (by norm_num) hL hg_lip hg_star).1 t ht
+
 private lemma vel_ne_zero_of_isSingularDampedGradSol {r L : ℝ} (hr : 0 < r) (hL : 0 ≤ L) {g : ℝ →
     ℝ} (hg_lip : ∀ x y : ℝ, |g x - g y| ≤ L * |x - y|) {xStar x₀ : ℝ} (hg_star : g xStar = 0) (hx₀
     : x₀ ≠ xStar) {X X' : ℝ → ℝ} (hsol : IsSingularDampedGradSol r g x₀ X X') {t₀ : ℝ} (ht₀ : 0 <
@@ -876,6 +933,7 @@ theorem singularDampedVel_ne_zero_of_eq (hr : 0 < r) (hL : 0 ≤ L) (hg_lip : �
   vel_ne_zero_of_isSingularDampedGradSol hr hL hg_lip hg_star hx₀
   (isSingularDampedGradSol_singularDampedFlow hr hL (by simpa [Real.norm_eq_abs] using hg_lip) x₀)
   ht₀ hXt₀
+
 private lemma eventually_singularDampedFlow_ne_of_eq (hr : 0 < r) (hL : 0 ≤ L) (hg_lip : ∀ x y : ℝ,
     |g x - g y| ≤ L * |x - y|) (hg_star : g xStar = 0) (hx₀ : x₀ ≠ xStar) {t₀ : ℝ} (ht₀ : 0 < t₀)
     (hXt₀ : singularDampedFlow r g x₀ t₀ = xStar) : ∀ᶠ t in 𝓝[≠] t₀, singularDampedFlow r g x₀ t ≠
@@ -885,6 +943,7 @@ private lemma eventually_singularDampedFlow_ne_of_eq (hr : 0 < r) (hL : 0 ≤ L)
     ht₀).tendsto_slope.eventually (eventually_ne_nhds (singularDampedVel_ne_zero_of_eq hr hL hg_lip
     hg_star hx₀ ht₀ hXt₀))] with _ ht hXt; exact ht
     (by rw [slope_def_field, hXt, hXt₀, sub_self, zero_div])
+
 /-- Discreteness of `{t : ℝ | 0 < t ∧ singularDampedFlow r g x₀ t = xStar}` when `x₀ ≠ xStar`. -/
 theorem discreteTopology_posRoots_singularDampedFlow (hr : 0 < r) (hL : 0 ≤ L)
     (hg_lip : ∀ x y : ℝ, |g x - g y| ≤ L * |x - y|) (hg_star : g xStar = 0) (hx₀ : x₀ ≠ xStar) :
@@ -895,33 +954,44 @@ theorem discreteTopology_posRoots_singularDampedFlow (hr : 0 < r) (hL : 0 ≤ L)
     [isOpen_induced_iff]; refine ⟨Metric.ball t₀ ε, Metric.isOpen_ball, ?_⟩; ext ⟨t, _, hXt⟩; simp
     only [mem_preimage, Metric.mem_ball, mem_singleton_iff, Subtype.mk.injEq]; exact ⟨fun hdist ↦
     by_contra fun hne ↦ hball hdist hne hXt, fun heq ↦ by subst heq; simp [hε]⟩
+
 /-- Strong monotonicity (`0 < μ`) and `L`-Lipschitz continuity (`μ ≤ L`) of a scalar restoring map
 `g : ℝ → ℝ` with equilibrium `g xStar = 0`. -/
 def IsStronglyMonotoneLipschitz (μ L : ℝ) (g : ℝ → ℝ) (xStar : ℝ) : Prop := 0 < μ ∧ μ ≤ L ∧ (∀ x y
   : ℝ, |g x - g y| ≤ L * |x - y|) ∧ (∀ x y : ℝ, μ * (x - y) ^ 2 ≤ (g x - g y) * (x - y)) ∧ g xStar
   = 0
+
 /-- Defining formula for `Optimization.IsStronglyMonotoneLipschitz`. -/
 theorem isStronglyMonotoneLipschitz_def (μ L : ℝ) (g : ℝ → ℝ) (xStar : ℝ) :
   IsStronglyMonotoneLipschitz μ L g xStar = (0 < μ ∧ μ ≤ L ∧ (∀ x y : ℝ, |g x - g y| ≤ L * |x - y|)
   ∧ (∀ x y : ℝ, μ * (x - y) ^ 2 ≤ (g x - g y) * (x - y)) ∧ g xStar = 0) := rfl
+
 /-- Unfolding equivalence for `Optimization.IsStronglyMonotoneLipschitz`. -/
 @[simp] theorem isStronglyMonotoneLipschitz_iff {μ L : ℝ} {g : ℝ → ℝ} {xStar : ℝ} :
   IsStronglyMonotoneLipschitz μ L g xStar ↔ 0 < μ ∧ μ ≤ L ∧ (∀ x y : ℝ, |g x - g y| ≤ L * |x - y|)
   ∧ (∀ x y : ℝ, μ * (x - y) ^ 2 ≤ (g x - g y) * (x - y)) ∧ g xStar = 0 := Iff.rfl
+
 private lemma IsStronglyMonotoneLipschitz.μ_pos (h : IsStronglyMonotoneLipschitz μ L g xStar) : 0 <
   μ := h.1
+
 private lemma IsStronglyMonotoneLipschitz.μ_le (h : IsStronglyMonotoneLipschitz μ L g xStar) : μ ≤
   L := h.2.1
+
 private lemma IsStronglyMonotoneLipschitz.L_pos (h : IsStronglyMonotoneLipschitz μ L g xStar) : 0 <
   L := h.1.trans_le h.2.1
+
 private lemma IsStronglyMonotoneLipschitz.L_nonneg (h : IsStronglyMonotoneLipschitz μ L g xStar) :
   0 ≤ L := h.L_pos.le
+
 private lemma IsStronglyMonotoneLipschitz.lip (h : IsStronglyMonotoneLipschitz μ L g xStar) : ∀ x y
   : ℝ, |g x - g y| ≤ L * |x - y| := h.2.2.1
+
 private lemma IsStronglyMonotoneLipschitz.strong (h : IsStronglyMonotoneLipschitz μ L g xStar) : ∀
   x y : ℝ, μ * (x - y) ^ 2 ≤ (g x - g y) * (x - y) := h.2.2.2.1
+
 private lemma IsStronglyMonotoneLipschitz.star (h : IsStronglyMonotoneLipschitz μ L g xStar) : g
   xStar = 0 := h.2.2.2.2
+
 private lemma sturm_damped_wronskian_zero {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) {u du Fu v dv Fv : ℝ
     → ℝ} (hu_cont : ContinuousOn u (Icc a b)) (hdu_cont : ContinuousOn du (Icc a b)) (hv_cont :
     ContinuousOn v (Icc a b)) (hdv_cont : ContinuousOn dv (Icc a b)) (hu_deriv : ∀ t : ℝ, 0 < t →
@@ -979,6 +1049,7 @@ private lemma sturm_damped_wronskian_zero {a b : ℝ} (ha : 0 ≤ a) (hab : a < 
   rw [hW_end a ha_pos (hua.resolve_left ha_pos.ne'), neg_eq_zero, mul_eq_zero, mul_eq_zero]
     at hWa0; exact (mul_eq_zero.1 (hWa0.resolve_left (not_or.2 ⟨by positivity, mul_ne_zero hsu_ne
     hdua_ne⟩))).resolve_left hsv_ne
+
 private lemma besselDampedTrajectory_three_eq_zero_iff {κ : ℝ} (hκ : 0 < κ) {t : ℝ} (ht : 0 < t) :
     besselDampedTrajectory 3 κ 0 1 t = 0 ↔ ∃ m : ℕ, 1 ≤ m ∧ t = Real.besselJNatZero 1 m / Real.sqrt
     κ := by
@@ -988,10 +1059,12 @@ private lemma besselDampedTrajectory_three_eq_zero_iff {κ : ℝ} (hκ : 0 < κ)
     by norm_num, Real.besselJ_natCast_eq_zero_iff_exists_besselJNatZero 1 hts]; exact ⟨fun ⟨m, hm,
     heq⟩ ↦ ⟨m, hm, (eq_div_iff hs_pos.ne').2 heq⟩, fun ⟨m, hm, heq⟩ ↦ ⟨m, hm, (eq_div_iff
     hs_pos.ne').1 heq⟩⟩
+
 private lemma hasDerivAt_cube_mul_vel {X X' F : ℝ → ℝ} (hsol : IsSingularDampedGradSol 3 F x₀ X X')
   {t : ℝ} (ht : 0 < t) : HasDerivAt (fun s ↦ s ^ 3 * X' s) (-(t ^ 3 * F (X t))) t :=
   ((hasDerivAt_pow 3 t).mul (hsol.hasDerivAt_vel ht)).congr_deriv
   (by simp only [smul_eq_mul]; field_simp [ht.ne']; ring)
+
 private lemma IsStronglyMonotoneLipschitz.exists_eq_mem_Ioc (hP : IsStronglyMonotoneLipschitz μ L g
     xStar) (hx₀ : x₀ ≠ xStar) (m : ℕ) : ∃ t ∈ Ioc (Real.besselJNatZero 1 m / Real.sqrt μ)
     (Real.besselJNatZero 1 (m + 1) / Real.sqrt μ), singularDampedFlow 3 g x₀ t = xStar ∧
@@ -1045,12 +1118,14 @@ private lemma IsStronglyMonotoneLipschitz.exists_eq_mem_Ioc (hP : IsStronglyMono
       have hgv := nonneg_of_mul_nonneg_left hprod (hsv_pos t ht)
       have hu_pos := hsu_pos t ht; nlinarith).1
   exact ⟨b, ⟨hab, le_rfl⟩, sub_eq_zero.1 hvb⟩
+
 /-- Sharp first positive root bound in `(0, j_{1, 1} / √μ]` when `x₀ ≠ xStar`. -/
 theorem exists_first_posRoot_singularDampedFlow_mem_Ioc (hg : IsStronglyMonotoneLipschitz μ L g
     xStar) (hx₀ : x₀ ≠ xStar) : ∃ t₁ ∈ Ioc 0 (Real.besselJNatZero 1 1 / Real.sqrt μ),
     singularDampedFlow 3 g x₀ t₁ = xStar := by
   obtain ⟨t₁, ht₁, hXt₁, _⟩ := hg.exists_eq_mem_Ioc hx₀ 0; rw [besselJNatZero_one_zero, zero_div]
     at ht₁; exact ⟨t₁, ht₁, hXt₁⟩
+
 /-- First positive root inside `(0, 2 * j_{1, 1} / √μ)` (hence `< 7.6635 / √μ`). -/
 theorem exists_first_posRoot_singularDampedFlow_mem_Ioo (hg : IsStronglyMonotoneLipschitz μ L g
     xStar) (hx₀ : x₀ ≠ xStar) : ∃ t₁ ∈ Ioo 0 (2 * Real.besselJNatZero 1 1 / Real.sqrt μ),
@@ -1058,12 +1133,14 @@ theorem exists_first_posRoot_singularDampedFlow_mem_Ioo (hg : IsStronglyMonotone
   obtain ⟨t₁, ht₁, hXt₁⟩ := exists_first_posRoot_singularDampedFlow_mem_Ioc hg hx₀; have hj_pos : 0
     < Real.besselJNatZero 1 1 := Real.besselJNatZero_pos 1 le_rfl; exact ⟨t₁, ⟨ht₁.1,
     ht₁.2.trans_lt (div_lt_div_of_pos_right (by linarith) (Real.sqrt_pos.2 hg.μ_pos))⟩, hXt₁⟩
+
 /-- Nonemptiness of `{t : ℝ | 0 < t ∧ singularDampedFlow 3 g x₀ t = xStar}` when `x₀ ≠ xStar`. -/
 theorem nonempty_posRoots_singularDampedFlow
     (hg : IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀ ≠ xStar) :
     {t : ℝ | 0 < t ∧ singularDampedFlow 3 g x₀ t = xStar}.Nonempty :=
   let ⟨t₁, ht₁, hXt₁⟩ := exists_first_posRoot_singularDampedFlow_mem_Ioc hg hx₀
   ⟨t₁, ht₁.1, hXt₁⟩
+
 /-- Unboundedness of `{t : ℝ | 0 < t ∧ singularDampedFlow 3 g x₀ t = xStar}` when `x₀ ≠ xStar`. -/
 theorem not_bddAbove_posRoots_singularDampedFlow
     (hg : IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀ ≠ xStar) :
@@ -1073,6 +1150,7 @@ theorem not_bddAbove_posRoots_singularDampedFlow
     μ); obtain ⟨t, ht, hXt, _⟩ := hg.exists_eq_mem_Ioc hx₀ m; have ht_gt : max B 0 < t :=
     ((le_div_iff₀ hs_pos).2 (hm m le_rfl)).trans_lt ht.1; exact ⟨t, ⟨(le_max_right B 0).trans_lt
     ht_gt, hXt⟩, (le_max_left B 0).trans_lt ht_gt⟩
+
 private lemma IsStronglyMonotoneLipschitz.sInf_gt_spec
     (hP : IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀ ≠ xStar) {a : ℝ} (ha : 0 ≤ a) :
     let S := {t : ℝ | a < t ∧ singularDampedFlow 3 g x₀ t = xStar}
@@ -1102,42 +1180,50 @@ private lemma IsStronglyMonotoneLipschitz.sInf_gt_spec
     hX_ne))); obtain ⟨t₁, ht₁, _⟩ := (csInf_lt_iff hbdd hS_ne).1 (lt_add_of_pos_right (sInf S) hε);
     exact hball (by rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.2 (csInf_le hbdd ht₁))]; linarith)
     (ha.trans ht₁.1.le) ht₁.2
+
 /-- Strictly increasing enumeration `0 < t₀ < t₁ < ⋯` of positive roots of `X(t) = xStar`. -/
 def oscillationRoot (g : ℝ → ℝ) (xStar x₀ : ℝ) : ℕ → ℝ
   | 0 => sInf {t : ℝ | 0 < t ∧ singularDampedFlow 3 g x₀ t = xStar}
   | i + 1 => sInf {t : ℝ | oscillationRoot g xStar x₀ i < t ∧
       singularDampedFlow 3 g x₀ t = xStar}
+
 /-- Defining recurrence for `Optimization.oscillationRoot`. -/
 theorem oscillationRoot_def (g : ℝ → ℝ) (xStar x₀ : ℝ) (i : ℕ) :
     oscillationRoot g xStar x₀ i = match i with
       | 0 => sInf {t : ℝ | 0 < t ∧ singularDampedFlow 3 g x₀ t = xStar}
       | k + 1 => sInf {t : ℝ | oscillationRoot g xStar x₀ k < t ∧
           singularDampedFlow 3 g x₀ t = xStar} := by cases i <;> rfl
+
 /-- Base-index formula for `oscillationRoot g xStar x₀ 0`. -/
 @[simp] theorem oscillationRoot_zero (g : ℝ → ℝ) (xStar x₀ : ℝ) :
     oscillationRoot g xStar x₀ 0 =
       sInf {t : ℝ | 0 < t ∧ singularDampedFlow 3 g x₀ t = xStar} := rfl
+
 /-- Step recurrence for `oscillationRoot g xStar x₀ (i + 1)`. -/
 @[simp] theorem oscillationRoot_succ (g : ℝ → ℝ) (xStar x₀ : ℝ) (i : ℕ) :
     oscillationRoot g xStar x₀ (i + 1) =
       sInf {t : ℝ | oscillationRoot g xStar x₀ i < t ∧
         singularDampedFlow 3 g x₀ t = xStar} := rfl
+
 /-- Strict positivity `0 < oscillationRoot g xStar x₀ i` for all `i : ℕ`. -/
 theorem oscillationRoot_pos (hg : IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀ ≠ xStar) (i :
     ℕ) : 0 < oscillationRoot g xStar x₀ i := by
   induction i with
   | zero => exact (hg.sInf_gt_spec hx₀ le_rfl).1
   | succ _ ih => exact ih.trans (hg.sInf_gt_spec hx₀ ih.le).1
+
 /-- Strict monotonicity `StrictMono (oscillationRoot g xStar x₀)`. -/
 theorem strictMono_oscillationRoot (hg : IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀ ≠
   xStar) : StrictMono (oscillationRoot g xStar x₀) := strictMono_nat_of_lt_succ fun i ↦
   (hg.sInf_gt_spec hx₀ (oscillationRoot_pos hg hx₀ i).le).1
+
 /-- Every `oscillationRoot g xStar x₀ i` is a root of `singularDampedFlow 3 g x₀ t = xStar`. -/
 theorem singularDampedFlow_oscillationRoot (hg : IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀
     ≠ xStar) (i : ℕ) : singularDampedFlow 3 g x₀ (oscillationRoot g xStar x₀ i) = xStar := by
   cases i with
   | zero => exact (hg.sInf_gt_spec hx₀ le_rfl).2
   | succ k => exact (hg.sInf_gt_spec hx₀ (oscillationRoot_pos hg hx₀ k).le).2
+
 /-- Divergence `lim_{i → ∞} oscillationRoot g xStar x₀ i = ∞`. -/
 theorem tendsto_oscillationRoot_atTop (hg : IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀ ≠
     xStar) : Tendsto (oscillationRoot g xStar x₀) atTop atTop := by
@@ -1159,6 +1245,7 @@ theorem tendsto_oscillationRoot_atTop (hg : IsStronglyMonotoneLipschitz μ L g x
     hXL)); obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.1 hlim_seq) ε hε; exact hball (hN N le_rfl)
     ((hmono (Nat.lt_succ_self N)).trans_le (le_ciSup hbdd (N + 1))).ne
     (singularDampedFlow_oscillationRoot hg hx₀ N)
+
 /-- Complete characterization of positive roots via `oscillationRoot`. -/
 theorem singularDampedFlow_eq_iff_exists_oscillationRoot (hg : IsStronglyMonotoneLipschitz μ L g
     xStar) (hx₀ : x₀ ≠ xStar) {t : ℝ} (ht : 0 < t) : singularDampedFlow 3 g x₀ t = xStar ↔ ∃ i : ℕ,
@@ -1178,6 +1265,7 @@ theorem singularDampedFlow_eq_iff_exists_oscillationRoot (hg : IsStronglyMonoton
       exact lt_of_le_of_ne (csInf_le hbdd ⟨ih, hXt⟩) (hne (k + 1)).symm
   obtain ⟨N, hN⟩ := (tendsto_atTop_atTop.1 (tendsto_oscillationRoot_atTop hg hx₀)) t; exact
     (hlt_all N).not_ge (hN N le_rfl)
+
 /-- Sharp first positive root bound `oscillationRoot g xStar x₀ 0 ≤ j_{1, 1} / √μ`. -/
 theorem oscillationRoot_zero_le_besselJNatZero_div_sqrt (hg : IsStronglyMonotoneLipschitz μ L g
     xStar) (hx₀ : x₀ ≠ xStar) : oscillationRoot g xStar x₀ 0 ≤ Real.besselJNatZero 1 1 / Real.sqrt
@@ -1186,11 +1274,13 @@ theorem oscillationRoot_zero_le_besselJNatZero_div_sqrt (hg : IsStronglyMonotone
   have hbdd : BddBelow {t : ℝ | 0 < t ∧ singularDampedFlow 3 g x₀ t = xStar} :=
     ⟨0, fun _ hy ↦ hy.1.le⟩
   rw [oscillationRoot_zero]; exact (csInf_le hbdd ⟨ht₁.1, hXt₁⟩).trans ht₁.2
+
 /-- Numerical upper bound `oscillationRoot g xStar x₀ 0 < 7.6635 / √μ` on the first root. -/
 theorem oscillationRoot_zero_lt (hg : IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀ ≠ xStar) :
   oscillationRoot g xStar x₀ 0 < 7.6635 / Real.sqrt μ :=
   (oscillationRoot_zero_le_besselJNatZero_div_sqrt hg hx₀).trans_lt (div_lt_div_of_pos_right
   (by linarith [besselJNatZero_one_one_lt]) (Real.sqrt_pos.2 hg.μ_pos))
+
 /-- Sharp Bessel bound `< 2 * j_{1, 1} / √μ` on consecutive positive roots. -/
 theorem oscillationRoot_succ_sub_lt_two_mul_besselJNatZero_div_sqrt (hg :
     IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀ ≠ xStar) (i : ℕ) : oscillationRoot g xStar
@@ -1221,11 +1311,13 @@ theorem oscillationRoot_succ_sub_lt_two_mul_besselJNatZero_div_sqrt (hg :
     · exact (besselJNatZero_one_succ_sub_lt_first hm_pos).le
   exact ((sub_le_sub_right hsucc_le ti).trans (sub_le_sub hr.2 hti_gt.le)).trans_lt <| by
     rw [← sub_div]; exact div_lt_div_of_pos_right (by linarith) hs_pos
+
 /-- Numerical upper bound `< 7.6635 / √μ` on consecutive positive roots. -/
 theorem oscillationRoot_succ_sub_lt (hg : IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀ ≠
   xStar) (i : ℕ) : oscillationRoot g xStar x₀ (i + 1) - oscillationRoot g xStar x₀ i < 7.6635 /
   Real.sqrt μ := (oscillationRoot_succ_sub_lt_two_mul_besselJNatZero_div_sqrt hg hx₀ i).trans
   (div_lt_div_of_pos_right two_mul_besselJNatZero_one_one_lt (Real.sqrt_pos.2 hg.μ_pos))
+
 private lemma exists_bessel_zero_between_consecutive_oscillationRoots (hg :
     IsStronglyMonotoneLipschitz μ L g xStar) (hx₀ : x₀ ≠ xStar) (i : ℕ) : (∃ s ∈ Ioo
     (oscillationRoot g xStar x₀ i) (oscillationRoot g xStar x₀ (i + 1)), besselDampedTrajectory 3 L
@@ -1268,6 +1360,7 @@ private lemma exists_bessel_zero_between_consecutive_oscillationRoots (hg :
         hv_pos.le).trans_eq (by ring)
   exact ⟨hboth.2 ha (singularDampedVel_ne_zero_of_eq (by norm_num) hg.L_nonneg hg.lip hg.star hx₀
     ha hXa), hboth.1⟩
+
 /-- Strict two-step root-gap lower bound `π / √L < t_{i + 2} - t_i` for all `i : ℕ`. -/
 theorem pi_div_sqrt_lt_oscillationRoot_add_two_sub (hg : IsStronglyMonotoneLipschitz μ L g xStar)
     (hx₀ : x₀ ≠ xStar) (i : ℕ) : Real.pi / Real.sqrt L < oscillationRoot g xStar x₀ (i + 2) -
@@ -1299,6 +1392,7 @@ theorem pi_div_sqrt_lt_oscillationRoot_add_two_sub (hg : IsStronglyMonotoneLipsc
     _ ≤ (Real.besselJNatZero 1 m₂ - Real.besselJNatZero 1 m₁) / Real.sqrt L :=
         div_le_div_of_nonneg_right (by linarith) hsL.le
     _ ≤ t₂ - t₀ := (sub_div _ _ _).trans_le (sub_le_sub hs₂.2 hs₁.1)
+
 /-- Complete 1D `C^1` strongly convex `L`-smooth oscillation theorem for `f : ℝ → ℝ` with
 derivative `g` (`∀ x, HasDerivAt f (g x) x`), `0 < μ ≤ L`, `g xStar = 0`, and `x₀ ≠ xStar`. -/
 theorem oscillationRoot_bounds_of_hasDerivAt {f : ℝ → ℝ} (hf : ∀ x : ℝ, HasDerivAt f (g x) x) (hμ :

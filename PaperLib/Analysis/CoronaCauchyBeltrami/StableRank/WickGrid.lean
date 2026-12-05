@@ -714,7 +714,8 @@ def topStripEval (δ : ℝ) (K₀ : ℕ) (inDom : RefCell → Prop) (g₁ : ℂ 
     ((polarWrap (cellθMid δ S) (Complex.arg z) - (cellAngInt δ S).left) / cellΔθ δ S)
     (g₁ (edgeMidT δ S)) (g₁ z)
 
-/-- Global raw skeleton function on `ball 0 (1 + D.sigma)`. -/
+/-- Global raw skeleton function on `ball 0 (1 + D.sigma)`, defined piecewise on the core disk
+`‖z‖ ≤ rMin δ`, valid refined cells via `cellEval`, and top extruded strips via `topStripEval`. -/
 def rawSkeleton {δ K_bdy K_coarse : ℝ} {g₁ : ℂ → ℂ}
     (D : CarlesonDomain δ g₁ K_bdy K_coarse) (xc : RefCell → ℝ) (z : ℂ) : ℂ :=
   if ‖z‖ ≤ rMin δ then
@@ -936,19 +937,29 @@ lemma cellEval_eq_edgeT {δ K_bdy K_coarse : ℝ} {g₁ : ℂ → ℂ}
       edgeInterp_false_false, ite_self]
 
 lemma rTopGrid_eq (K₀ : ℕ) : rTopGrid K₀ = 1 - 1 / (2 : ℝ) ^ (K₀ + 1) := rfl
+
 lemma cellRMid_eq (δ : ℝ) (S : RefCell) : cellRMid δ S = (cellRBot δ S + cellRTop δ S) / 2 := rfl
+
 lemma cellΔr_eq (δ : ℝ) (S : RefCell) : cellΔr δ S = cellRTop δ S - cellRBot δ S := rfl
+
 lemma cellθMid_eq (δ : ℝ) (S : RefCell) :
     cellθMid δ S = ((cellAngInt δ S).left + (cellAngInt δ S).right) / 2 := rfl
+
 lemma cellΔθ_eq (δ : ℝ) (S : RefCell) : cellΔθ δ S = (cellAngInt δ S).len := rfl
+
 lemma edgeMidB_eq (δ : ℝ) (S : RefCell) : edgeMidB δ S = polar (cellRBot δ S) (cellθMid δ S) := rfl
+
 lemma edgeMidR_eq (δ : ℝ) (S : RefCell) :
     edgeMidR δ S = polar (cellRMid δ S) (cellAngInt δ S).right := rfl
+
 lemma edgeMidL_eq (δ : ℝ) (S : RefCell) :
     edgeMidL δ S = polar (cellRMid δ S) (cellAngInt δ S).left := rfl
+
 lemma edgeMidT_eq (δ : ℝ) (S : RefCell) : edgeMidT δ S = polar (cellRTop δ S) (cellθMid δ S) := rfl
+
 lemma edgeMidTL_eq (δ : ℝ) (S : RefCell) :
     edgeMidTL δ S = polar (cellRTop δ S) (((cellAngInt δ S).left + cellθMid δ S) / 2) := rfl
+
 lemma edgeMidTR_eq (δ : ℝ) (S : RefCell) :
     edgeMidTR δ S = polar (cellRTop δ S) ((cellθMid δ S + (cellAngInt δ S).right) / 2) := rfl
 

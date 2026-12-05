@@ -47,12 +47,14 @@ quermassintegrals `k ↦ ∑ i ∈ range (k + 1), choose k i * Wtilde i`. -/
 @[expose]
 def unmodifiedTransform (Wtilde : ℕ → ℝ) (k : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (k + 1), (Nat.choose k i : ℝ) * Wtilde i
+
 theorem unmodifiedTransform_def (Wtilde : ℕ → ℝ) (k : ℕ) :
     unmodifiedTransform Wtilde k =
       ∑ i ∈ Finset.range (k + 1), (Nat.choose k i : ℝ) * Wtilde i := rfl
 
 @[simp, grind =] theorem unmodifiedTransform_zero (Wtilde : ℕ → ℝ) :
     unmodifiedTransform Wtilde 0 = Wtilde 0 := by simp [unmodifiedTransform_def]
+
 @[simp, grind =] theorem unmodifiedTransform_one (Wtilde : ℕ → ℝ) :
     unmodifiedTransform Wtilde 1 = Wtilde 0 + Wtilde 1 := by
   simp [unmodifiedTransform_def, Finset.sum_range_succ]
@@ -61,22 +63,27 @@ theorem unmodifiedTransform_def (Wtilde : ℕ → ℝ) (k : ℕ) :
     modifiedQuermass (fun i ↦ W₁ i + W₂ i) k =
       modifiedQuermass W₁ k + modifiedQuermass W₂ k := by
   simp only [modifiedQuermass_def, mul_add, Finset.sum_add_distrib]
+
 @[simp] theorem modifiedQuermass_sub (W₁ W₂ : ℕ → ℝ) (k : ℕ) :
     modifiedQuermass (fun i ↦ W₁ i - W₂ i) k =
       modifiedQuermass W₁ k - modifiedQuermass W₂ k := by
   simp only [modifiedQuermass_def, mul_sub, Finset.sum_sub_distrib]
+
 @[simp] theorem modifiedQuermass_smul (c : ℝ) (W : ℕ → ℝ) (k : ℕ) :
     modifiedQuermass (fun i ↦ c * W i) k = c * modifiedQuermass W k := by
   simp only [modifiedQuermass_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp] theorem unmodifiedTransform_add (W₁ W₂ : ℕ → ℝ) (k : ℕ) :
     unmodifiedTransform (fun i ↦ W₁ i + W₂ i) k =
       unmodifiedTransform W₁ k + unmodifiedTransform W₂ k := by
   simp only [unmodifiedTransform_def, mul_add, Finset.sum_add_distrib]
+
 @[simp] theorem unmodifiedTransform_sub (W₁ W₂ : ℕ → ℝ) (k : ℕ) :
     unmodifiedTransform (fun i ↦ W₁ i - W₂ i) k =
       unmodifiedTransform W₁ k - unmodifiedTransform W₂ k := by
   simp only [unmodifiedTransform_def, mul_sub, Finset.sum_sub_distrib]
+
 @[simp] theorem unmodifiedTransform_smul (c : ℝ) (Wtilde : ℕ → ℝ) (k : ℕ) :
     unmodifiedTransform (fun i ↦ c * Wtilde i) k = c * unmodifiedTransform Wtilde k := by
   simp only [unmodifiedTransform_def, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
@@ -158,6 +165,7 @@ $\mathbb{S}^n \subset \mathbb{R}^{n+1}$. -/
 @[expose]
 noncomputable def unitSphereArea (n : ℕ) : ℝ :=
   2 * Real.pi ^ (((n : ℝ) + 1) / 2) / Real.Gamma (((n : ℝ) + 1) / 2)
+
 theorem unitSphereArea_def (n : ℕ) :
     unitSphereArea n =
       2 * Real.pi ^ (((n : ℝ) + 1) / 2) / Real.Gamma (((n : ℝ) + 1) / 2) := rfl
@@ -172,6 +180,7 @@ $f_i(r) = \omega \int_0^r \sinh^{n-i} t \cosh^i t \, dt$. -/
 @[expose]
 noncomputable def hypBallQuermass (ω : ℝ) (n i : ℕ) (r : ℝ) : ℝ :=
   ω * ∫ t in (0 : ℝ)..r, Real.sinh t ^ (n - i) * Real.cosh t ^ i
+
 theorem hypBallQuermass_def (ω : ℝ) (n i : ℕ) (r : ℝ) :
     hypBallQuermass ω n i r =
       ω * ∫ t in (0 : ℝ)..r, Real.sinh t ^ (n - i) * Real.cosh t ^ i := rfl
@@ -181,6 +190,7 @@ $\tilde{f}_i(r) = \omega \int_0^r \sinh^{n-i} t \, e^{-i t} \, dt$. -/
 @[expose]
 noncomputable def hypBallModQuermass (ω : ℝ) (n i : ℕ) (r : ℝ) : ℝ :=
   ω * ∫ t in (0 : ℝ)..r, Real.sinh t ^ (n - i) * Real.exp (-(i : ℝ) * t)
+
 theorem hypBallModQuermass_def (ω : ℝ) (n i : ℕ) (r : ℝ) :
     hypBallModQuermass ω n i r =
       ω * ∫ t in (0 : ℝ)..r, Real.sinh t ^ (n - i) * Real.exp (-(i : ℝ) * t) := rfl
@@ -189,16 +199,20 @@ theorem hypBallModQuermass_def (ω : ℝ) (n i : ℕ) (r : ℝ) :
 @[expose]
 noncomputable def steinerWeight (n k : ℕ) (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..t, Real.sinh s ^ k * Real.cosh s ^ (n - k)
+
 theorem steinerWeight_def (n k : ℕ) (t : ℝ) :
     steinerWeight n k t =
       ∫ s in (0 : ℝ)..t, Real.sinh s ^ k * Real.cosh s ^ (n - k) := rfl
 
 @[simp, grind =] theorem hypBallQuermass_zero (ω : ℝ) (n i : ℕ) :
     hypBallQuermass ω n i 0 = 0 := by simp [hypBallQuermass_def]
+
 @[simp, grind =] theorem hypBallModQuermass_zero (ω : ℝ) (n i : ℕ) :
     hypBallModQuermass ω n i 0 = 0 := by simp [hypBallModQuermass_def]
+
 @[simp, grind =] theorem steinerWeight_zero (n k : ℕ) :
     steinerWeight n k 0 = 0 := by simp [steinerWeight_def]
+
 @[simp, grind =] theorem hypBallModQuermass_order_zero (ω : ℝ) (n : ℕ) (r : ℝ) :
     hypBallModQuermass ω n 0 r = hypBallQuermass ω n 0 r := by
   simp [hypBallModQuermass_def, hypBallQuermass_def]
@@ -511,6 +525,7 @@ noncomputable def afDeficitReductionConst (k l : ℕ) (rLo : ℝ) : ℝ :=
   if l = 0 then (k : ℝ)⁻¹
   else 1 + ((l : ℝ) / ((k : ℝ) - (l : ℝ))) *
     ∑ i ∈ Finset.range (k + 1), (Nat.choose k i : ℝ) * (Real.exp (-rLo) / Real.sinh rLo) ^ i
+
 theorem afDeficitReductionConst_def (k l : ℕ) (rLo : ℝ) :
     afDeficitReductionConst k l rLo =
       if l = 0 then (k : ℝ)⁻¹

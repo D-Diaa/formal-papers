@@ -250,13 +250,18 @@ theorem ext {φ ψ : NCPSUMap M N} (h : ∀ x : M.alg, φ x = ψ x) : φ = ψ :=
 theorem toCP_apply (φ : NCPSUMap M N) (x : M.alg) : φ.toCP x = φ x := rfl
 
 theorem map_zero (φ : NCPSUMap M N) : φ 0 = 0 := _root_.map_zero φ.toCP
+
 theorem map_add (φ : NCPSUMap M N) (x y : M.alg) : φ (x + y) = φ x + φ y :=
   _root_.map_add φ.toCP x y
+
 theorem map_smul (φ : NCPSUMap M N) (c : ℂ) (x : M.alg) : φ (c • x) = c • φ x :=
   _root_.map_smul φ.toCP c x
+
 theorem map_nonneg (φ : NCPSUMap M N) {x : M.alg} (hx : 0 ≤ x) : 0 ≤ φ x :=
   cp_map_nonneg φ.toCP hx
+
 theorem monotone (φ : NCPSUMap M N) : Monotone φ := OrderHomClass.mono φ
+
 theorem map_one_le (φ : NCPSUMap M N) : φ 1 ≤ 1 := φ.subunital'
 
 /-- Restriction of an `NCPSUMap` to the operator unit intervals `[0, 1]_M → [0, 1]_N`. -/

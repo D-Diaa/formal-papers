@@ -163,10 +163,13 @@ def actLeftEquiv (M : MatchedPair H K) (k : K) : Equiv.Perm H where
 
 theorem actLeftEquiv_def (M : MatchedPair H K) (k : K) : ⇑(M.actLeftEquiv k) = M.actLeft k := by
   rfl
+
 @[simp, grind =] theorem actLeftEquiv_apply (M : MatchedPair H K) (k : K) (h : H) :
     M.actLeftEquiv k h = M.actLeft k h := by rfl
+
 @[simp, grind =] theorem actLeftEquiv_symm_apply (M : MatchedPair H K) (k : K) (h : H) :
     (M.actLeftEquiv k).symm h = M.actLeft k⁻¹ h := by rfl
+
 @[simp] theorem actLeftEquiv_one (M : MatchedPair H K) : M.actLeftEquiv 1 = 1 := by ext h; simp
 
 /-- The left action of any $k \in K$ in a matched pair is a bijection on $H$. -/
@@ -194,10 +197,13 @@ def actRightEquiv (M : MatchedPair H K) (h : H) : Equiv.Perm K where
 
 theorem actRightEquiv_def (M : MatchedPair H K) (h : H) :
     ⇑(M.actRightEquiv h) = fun k ↦ M.actRight k h := by rfl
+
 @[simp, grind =] theorem actRightEquiv_apply (M : MatchedPair H K) (h : H) (k : K) :
     M.actRightEquiv h k = M.actRight k h := by rfl
+
 @[simp, grind =] theorem actRightEquiv_symm_apply (M : MatchedPair H K) (h : H) (k : K) :
     (M.actRightEquiv h).symm k = M.actRight k h⁻¹ := by rfl
+
 @[simp] theorem actRightEquiv_one (M : MatchedPair H K) : M.actRightEquiv 1 = 1 := by ext k; simp
 
 /-- The right action of any $h \in H$ in a matched pair is a bijection on $K$. -/
@@ -358,8 +364,11 @@ variable {H K : Type*} [Group H] [Group K] {M : MatchedPair H K}
 instance instOne : One (ZappaSzepProduct M) where one := ⟨1, 1⟩
 
 theorem one_def : (1 : ZappaSzepProduct M) = ⟨1, 1⟩ := by rfl
+
 @[simp, grind =] theorem one_fst : (1 : ZappaSzepProduct M).fst = 1 := by rfl
+
 @[simp, grind =] theorem one_snd : (1 : ZappaSzepProduct M).snd = 1 := by rfl
+
 @[simp, grind =] theorem mk_one_one : (⟨1, 1⟩ : ZappaSzepProduct M) = 1 := by rfl
 
 /-- Knit multiplication $(h_1, k_1)(h_2, k_2) = (h_1 (k_1 \triangleright h_2),
@@ -369,10 +378,13 @@ instance instMul : Mul (ZappaSzepProduct M) where
 
 theorem mul_def (x y : ZappaSzepProduct M) :
     x * y = ⟨x.fst * M.actLeft x.snd y.fst, M.actRight x.snd y.fst * y.snd⟩ := by rfl
+
 @[simp, grind =] theorem mul_fst (x y : ZappaSzepProduct M) :
     (x * y).fst = x.fst * M.actLeft x.snd y.fst := by rfl
+
 @[simp, grind =] theorem mul_snd (x y : ZappaSzepProduct M) :
     (x * y).snd = M.actRight x.snd y.fst * y.snd := by rfl
+
 @[simp, grind =] theorem mk_mul_mk (h₁ h₂ : H) (k₁ k₂ : K) :
     (⟨h₁, k₁⟩ : ZappaSzepProduct M) * ⟨h₂, k₂⟩ =
       ⟨h₁ * M.actLeft k₁ h₂, M.actRight k₁ h₂ * k₂⟩ := by rfl
@@ -384,10 +396,13 @@ instance instInv : Inv (ZappaSzepProduct M) where
 
 theorem inv_def (x : ZappaSzepProduct M) :
     x⁻¹ = ⟨M.actLeft x.snd⁻¹ x.fst⁻¹, M.actRight x.snd⁻¹ x.fst⁻¹⟩ := by rfl
+
 @[simp, grind =] theorem inv_fst (x : ZappaSzepProduct M) :
     x⁻¹.fst = M.actLeft x.snd⁻¹ x.fst⁻¹ := by rfl
+
 @[simp, grind =] theorem inv_snd (x : ZappaSzepProduct M) :
     x⁻¹.snd = M.actRight x.snd⁻¹ x.fst⁻¹ := by rfl
+
 @[simp, grind =] theorem inv_mk (h : H) (k : K) :
     (⟨h, k⟩ : ZappaSzepProduct M)⁻¹ = ⟨M.actLeft k⁻¹ h⁻¹, M.actRight k⁻¹ h⁻¹⟩ := by rfl
 
@@ -416,8 +431,10 @@ def equivProd (M : MatchedPair H K) : ZappaSzepProduct M ≃ H × K where
   right_inv _ := rfl
 
 theorem equivProd_def (M : MatchedPair H K) : ⇑(equivProd M) = fun x ↦ (x.fst, x.snd) := by rfl
+
 @[simp, grind =] theorem equivProd_apply (M : MatchedPair H K) (x : ZappaSzepProduct M) :
     equivProd M x = (x.fst, x.snd) := by rfl
+
 @[simp, grind =] theorem equivProd_symm_apply (M : MatchedPair H K) (p : H × K) :
     (equivProd M).symm p = ⟨p.1, p.2⟩ := by rfl
 
@@ -460,7 +477,9 @@ def inl (M : MatchedPair H K) : H →* ZappaSzepProduct M where
   map_mul' h₁ h₂ := by ext <;> simp
 
 theorem inl_def (M : MatchedPair H K) (h : H) : inl M h = ⟨h, 1⟩ := by rfl
+
 @[simp, grind =] theorem inl_fst (M : MatchedPair H K) (h : H) : (inl M h).fst = h := by rfl
+
 @[simp, grind =] theorem inl_snd (M : MatchedPair H K) (h : H) : (inl M h).snd = 1 := by rfl
 
 /-- The left factor embedding `inl M` is injective. -/
@@ -477,7 +496,9 @@ def inr (M : MatchedPair H K) : K →* ZappaSzepProduct M where
   map_mul' k₁ k₂ := by ext <;> simp
 
 theorem inr_def (M : MatchedPair H K) (k : K) : inr M k = ⟨1, k⟩ := by rfl
+
 @[simp, grind =] theorem inr_fst (M : MatchedPair H K) (k : K) : (inr M k).fst = 1 := by rfl
+
 @[simp, grind =] theorem inr_snd (M : MatchedPair H K) (k : K) : (inr M k).snd = k := by rfl
 
 /-- The right factor embedding `inr M` is injective. -/
@@ -666,15 +687,19 @@ def mulEquivSemidirectProduct (φ : K →* MulAut H) :
 
 theorem mulEquivSemidirectProduct_def (φ : K →* MulAut H) :
     ⇑(mulEquivSemidirectProduct φ) = fun x ↦ ⟨x.fst, x.snd⟩ := by rfl
+
 @[simp, grind =] theorem mulEquivSemidirectProduct_apply (φ : K →* MulAut H)
     (x : ZappaSzepProduct (MatchedPair.ofSemidirect φ)) :
     mulEquivSemidirectProduct φ x = ⟨x.fst, x.snd⟩ := by rfl
+
 @[simp, grind =] theorem mulEquivSemidirectProduct_symm_apply (φ : K →* MulAut H) (x : H ⋊[φ] K) :
     (mulEquivSemidirectProduct φ).symm x = ⟨x.left, x.right⟩ := by rfl
+
 /-- `mulEquivSemidirectProduct φ` maps the left embedding `inl` to `SemidirectProduct.inl`. -/
 theorem mulEquivSemidirectProduct_inl (φ : K →* MulAut H) (h : H) :
     mulEquivSemidirectProduct φ (inl (MatchedPair.ofSemidirect φ) h) = SemidirectProduct.inl h := by
   ext <;> simp
+
 /-- `mulEquivSemidirectProduct φ` maps the right embedding `inr` to `SemidirectProduct.inr`. -/
 theorem mulEquivSemidirectProduct_inr (φ : K →* MulAut H) (k : K) :
     mulEquivSemidirectProduct φ (inr (MatchedPair.ofSemidirect φ) k) = SemidirectProduct.inr k := by
@@ -692,13 +717,17 @@ def mulEquivProd : ZappaSzepProduct (MatchedPair.trivial H K) ≃* H × K where
 
 variable (H K) in
 theorem mulEquivProd_def : ⇑(mulEquivProd H K) = fun x ↦ (x.fst, x.snd) := by rfl
+
 @[simp, grind =] theorem mulEquivProd_apply (x : ZappaSzepProduct (MatchedPair.trivial H K)) :
     mulEquivProd H K x = (x.fst, x.snd) := by rfl
+
 @[simp, grind =] theorem mulEquivProd_symm_apply (p : H × K) :
     (mulEquivProd H K).symm p = ⟨p.1, p.2⟩ := by rfl
+
 /-- `mulEquivProd H K` maps the left embedding `inl` to `MonoidHom.inl H K`. -/
 theorem mulEquivProd_inl (h : H) :
     mulEquivProd H K (inl (MatchedPair.trivial H K) h) = MonoidHom.inl H K h := by ext <;> simp
+
 /-- `mulEquivProd H K` maps the right embedding `inr` to `MonoidHom.inr H K`. -/
 theorem mulEquivProd_inr (k : K) :
     mulEquivProd H K (inr (MatchedPair.trivial H K) k) = MonoidHom.inr H K k := by ext <;> simp
@@ -798,14 +827,18 @@ noncomputable def zappaSzepMulEquiv (hHK : H.IsComplement' K) :
 
 theorem zappaSzepMulEquiv_def (hHK : H.IsComplement' K) :
     ⇑hHK.zappaSzepMulEquiv = fun x ↦ (x.fst : G) * x.snd := by rfl
+
 @[simp, grind =] theorem zappaSzepMulEquiv_apply (hHK : H.IsComplement' K)
     (x : ZappaSzepProduct hHK.matchedPair) :
     hHK.zappaSzepMulEquiv x = (x.fst : G) * x.snd := by rfl
+
 @[simp, grind =] theorem zappaSzepMulEquiv_symm_apply (hHK : H.IsComplement' K) (g : G) :
     hHK.zappaSzepMulEquiv.symm g = ⟨(hHK.equiv g).1, (hHK.equiv g).2⟩ := by rfl
+
 /-- `hHK.zappaSzepMulEquiv` restricts on the left embedding `inl` to the inclusion `H → G`. -/
 theorem zappaSzepMulEquiv_inl (hHK : H.IsComplement' K) (h : H) :
     hHK.zappaSzepMulEquiv (ZappaSzepProduct.inl hHK.matchedPair h) = h := by simp
+
 /-- `hHK.zappaSzepMulEquiv` restricts on the right embedding `inr` to the inclusion `K → G`. -/
 theorem zappaSzepMulEquiv_inr (hHK : H.IsComplement' K) (k : K) :
     hHK.zappaSzepMulEquiv (ZappaSzepProduct.inr hHK.matchedPair k) = k := by simp
@@ -854,6 +887,7 @@ def permFinFourCycle : Equiv.Perm (Fin 4) where
   right_inv i := sub_add_cancel i 1
 
 theorem permFinFourCycle_def : ⇑permFinFourCycle = fun i : Fin 4 ↦ i + 1 := by rfl
+
 @[simp, grind =] theorem permFinFourCycle_apply (i : Fin 4) : permFinFourCycle i = i + 1 := by rfl
 
 @[simp, grind =]
@@ -865,6 +899,7 @@ def stabThree : Subgroup (Equiv.Perm (Fin 4)) :=
   MulAction.stabilizer (Equiv.Perm (Fin 4)) (3 : Fin 4)
 
 theorem stabThree_def : stabThree = MulAction.stabilizer (Equiv.Perm (Fin 4)) (3 : Fin 4) := by rfl
+
 @[simp, grind =] theorem mem_stabThree_iff {σ : Equiv.Perm (Fin 4)} : σ ∈ stabThree ↔ σ 3 = 3 :=
   Iff.rfl
 

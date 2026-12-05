@@ -76,9 +76,11 @@ theorem integral_rademacher_convexOn_le {φ : ℝ → ℝ} (hφ : ConvexOn ℝ S
 /-! ### 2. Coordinate-Replacement Convex Symmetrization -/
 
 private abbrev SymmSp {n : ℕ} (α : Fin n → Type*) := (∀ i, α i) × (∀ i, α i) × (Fin n → ℝ)
+
 private noncomputable abbrev symmM {n : ℕ} {α : Fin n → Type*} [∀ i, MeasurableSpace (α i)]
     (μ : ∀ i, Measure (α i)) : Measure (SymmSp α) :=
   (Measure.pi μ).prod ((Measure.pi μ).prod (Measure.pi fun _ : Fin n ↦ rademacherMeasure))
+
 private abbrev radSum {n : ℕ} {α : Fin n → Type*} (F : ∀ i, α i → α i → ℝ) (p : SymmSp α) : ℝ :=
   ∑ i : Fin n, p.2.2 i * F i (p.1 i) (p.2.1 i)
 

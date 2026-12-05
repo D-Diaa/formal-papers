@@ -60,6 +60,7 @@ private theorem addSubgroupOf_sup_of_le {G : Type*} [AddCommGroup G] (L : AddSub
   rw [AddSubgroup.map_sup, AddSubgroup.addSubgroupOf_map_subtype,
     AddSubgroup.addSubgroupOf_map_subtype, AddSubgroup.addSubgroupOf_map_subtype,
     inf_eq_left.mpr hHM, sup_comm L H, sup_inf_assoc_of_le L hHM, sup_comm H]
+
 private noncomputable def subgroupQuotientOrderIso {A Q : Type*} [AddCommGroup A] [AddCommGroup Q]
     {M H : AddSubgroup A} (π : M →+ Q) (hπ : Function.Surjective π)
     (hker : π.ker = H.addSubgroupOf M) (hHM : H ≤ M) :
@@ -82,6 +83,7 @@ private noncomputable def subgroupQuotientOrderIso {A Q : Type*} [AddCommGroup A
   map_rel_iff' {Kbar₁ Kbar₂} := by
     change (Kbar₁.comap π).map M.subtype ≤ (Kbar₂.comap π).map M.subtype ↔ Kbar₁ ≤ Kbar₂
     rw [AddSubgroup.map_subtype_le_map_subtype, AddSubgroup.comap_le_comap_of_surjective hπ]
+
 private noncomputable def addEquivOfSurjectiveOfKerEq {G Q₁ Q₂ : Type*}
     [AddCommGroup G] [AddCommGroup Q₁] [AddCommGroup Q₂]
     (f : G →+ Q₁) (hf : Function.Surjective f) (g : G →+ Q₂) (hg : Function.Surjective g)
@@ -89,6 +91,7 @@ private noncomputable def addEquivOfSurjectiveOfKerEq {G Q₁ Q₂ : Type*}
   (QuotientAddGroup.quotientKerEquivOfSurjective f hf).symm.trans
     ((QuotientAddGroup.quotientAddEquivOfEq hker).trans
       (QuotientAddGroup.quotientKerEquivOfSurjective g hg))
+
 private theorem addEquivOfSurjectiveOfKerEq_apply {G Q₁ Q₂ : Type*}
     [AddCommGroup G] [AddCommGroup Q₁] [AddCommGroup Q₂]
     (f : G →+ Q₁) (hf : Function.Surjective f) (g : G →+ Q₂) (hg : Function.Surjective g)

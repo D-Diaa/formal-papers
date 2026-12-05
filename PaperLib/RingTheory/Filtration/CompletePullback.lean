@@ -75,16 +75,20 @@ section BasicAPI
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 lemma antitone (F : DescendingFiltration R M) : Antitone F.step := F.antitone'
+
 lemma step_le_step (F : DescendingFiltration R M) {i j : ℤ} (hij : i ≤ j) :
     F.step j ≤ F.step i := F.antitone' hij
+
 lemma step_succ_le (F : DescendingFiltration R M) (i : ℤ) :
     F.step (i + 1) ≤ F.step i := F.antitone' (le_add_of_nonneg_right zero_le_one)
 
 /-- Pullback of `F.step (i + 1)` into `F.step i` along `(F.step i).subtype`. -/
 def grSubmodule (F : DescendingFiltration R M) (i : ℤ) : Submodule R (F.step i) :=
   (F.step (i + 1)).comap (F.step i).subtype
+
 lemma grSubmodule_def (F : DescendingFiltration R M) (i : ℤ) :
     F.grSubmodule i = (F.step (i + 1)).comap (F.step i).subtype := (rfl)
+
 @[simp, grind =] lemma mem_grSubmodule_iff (F : DescendingFiltration R M) (i : ℤ) (x : F.step i) :
     x ∈ F.grSubmodule i ↔ x.1 ∈ F.step (i + 1) := by
   rw [grSubmodule_def, Submodule.mem_comap, Submodule.subtype_apply]
@@ -95,26 +99,33 @@ abbrev gr (F : DescendingFiltration R M) (i : ℤ) : Type _ := F.step i ⧸ F.gr
 /-- Canonical surjective `R`-linear projection `F.step i →ₗ[R] F.gr i`. -/
 def grMk (F : DescendingFiltration R M) (i : ℤ) : F.step i →ₗ[R] F.gr i :=
   Submodule.mkQ (F.grSubmodule i)
+
 lemma grMk_def (F : DescendingFiltration R M) (i : ℤ) :
     F.grMk i = Submodule.mkQ (F.grSubmodule i) := (rfl)
+
 /-- The canonical projection `F.grMk i` onto `F.gr i` is surjective. -/
 theorem grMk_surjective (F : DescendingFiltration R M) (i : ℤ) :
     Function.Surjective (F.grMk i) := Submodule.mkQ_surjective (F.grSubmodule i)
+
 @[simp, grind =] lemma grMk_eq_zero_iff (F : DescendingFiltration R M) (i : ℤ) (x : F.step i) :
     F.grMk i x = 0 ↔ x.1 ∈ F.step (i + 1) := by
   rw [grMk_def, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, mem_grSubmodule_iff]
 
 /-- A `ℤ`-indexed descending filtration `F` is exhaustive if `(⨆ i : ℤ, F.step i) = ⊤`. -/
 def IsExhaustive (F : DescendingFiltration R M) : Prop := (⨆ i : ℤ, F.step i) = ⊤
+
 lemma isExhaustive_def (F : DescendingFiltration R M) :
     F.IsExhaustive = ((⨆ i : ℤ, F.step i) = ⊤) := (rfl)
+
 @[grind =] lemma isExhaustive_iff (F : DescendingFiltration R M) :
     F.IsExhaustive ↔ (⨆ i : ℤ, F.step i) = ⊤ := Iff.rfl
 
 /-- A `ℤ`-indexed descending filtration `F` is separated if `(⨅ i : ℤ, F.step i) = ⊥`. -/
 def IsSeparated (F : DescendingFiltration R M) : Prop := (⨅ i : ℤ, F.step i) = ⊥
+
 lemma isSeparated_def (F : DescendingFiltration R M) :
     F.IsSeparated = ((⨅ i : ℤ, F.step i) = ⊥) := (rfl)
+
 @[grind =] lemma isSeparated_iff (F : DescendingFiltration R M) :
     F.IsSeparated ↔ (⨅ i : ℤ, F.step i) = ⊥ := Iff.rfl
 
@@ -138,12 +149,16 @@ theorem eq_zero_of_forall_mem_step {F : DescendingFiltration R M} (hF : F.IsSepa
 
 /-- A `ℤ`-indexed descending filtration `F` is nonnegative if `F.step i = ⊤` for `i ≤ 0`. -/
 def IsNonnegative (F : DescendingFiltration R M) : Prop := ∀ i : ℤ, i ≤ 0 → F.step i = ⊤
+
 lemma isNonnegative_def (F : DescendingFiltration R M) :
     F.IsNonnegative = (∀ i : ℤ, i ≤ 0 → F.step i = ⊤) := (rfl)
+
 @[grind =] lemma isNonnegative_iff (F : DescendingFiltration R M) :
     F.IsNonnegative ↔ ∀ i : ℤ, i ≤ 0 → F.step i = ⊤ := Iff.rfl
+
 lemma IsNonnegative.step_zero {F : DescendingFiltration R M} (hF : F.IsNonnegative) :
     F.step 0 = ⊤ := hF 0 le_rfl
+
 /-- Every nonnegative descending filtration is exhaustive. -/
 theorem IsNonnegative.isExhaustive {F : DescendingFiltration R M} (hF : F.IsNonnegative) :
     F.IsExhaustive := eq_top_iff.mpr <| hF.step_zero ▸ le_iSup (fun i : ℤ ↦ F.step i) 0
@@ -162,13 +177,17 @@ def ofIdealPow (I : Ideal R) (M : Type*) [AddCommGroup M] [Module R M] :
       simp only [hi, hj, ↓reduceIte]
       exact Submodule.smul_mono_left (Ideal.pow_le_pow_right (Int.toNat_le_toNat hij))
     · simp only [hi, ↓reduceIte, le_top]
+
 lemma ofIdealPow_def (I : Ideal R) (M : Type*) [AddCommGroup M] [Module R M] (i : ℤ) :
     (ofIdealPow I M).step i = if 0 ≤ i then I ^ i.toNat • ⊤ else ⊤ := (rfl)
+
 @[simp, grind =] lemma ofIdealPow_step_of_nonneg (I : Ideal R) (M : Type*) [AddCommGroup M]
     [Module R M] {i : ℤ} (hi : 0 ≤ i) : (ofIdealPow I M).step i = I ^ i.toNat • ⊤ := by
   simp [ofIdealPow_def, hi]
+
 @[grind =] lemma ofIdealPow_step_nat (I : Ideal R) (M : Type*) [AddCommGroup M] [Module R M]
     (n : ℕ) : (ofIdealPow I M).step n = I ^ n • ⊤ := by simp
+
 @[simp, grind =] lemma ofIdealPow_step_of_nonpos (I : Ideal R) (M : Type*) [AddCommGroup M]
     [Module R M] {i : ℤ} (hi : i ≤ 0) : (ofIdealPow I M).step i = ⊤ := by
   rcases eq_or_lt_of_le hi with rfl | hlt
@@ -206,6 +225,7 @@ lemma comap_def (f : M →ₗ[R] N) (G : DescendingFiltration R N) :
 
 @[simp, grind =] lemma comap_step (f : M →ₗ[R] N) (G : DescendingFiltration R N) (i : ℤ) :
     (G.comap f).step i = (G.step i).comap f := (rfl)
+
 /-- Pullback of a nonnegative filtration along any linear map is nonnegative. -/
 theorem IsNonnegative.comap {G : DescendingFiltration R N} (hG : G.IsNonnegative)
     (f : M →ₗ[R] N) : (G.comap f).IsNonnegative := fun i hi ↦ by
@@ -215,15 +235,19 @@ theorem IsNonnegative.comap {G : DescendingFiltration R N} (hG : G.IsNonnegative
 (`F.step i ≤ (G.step i).comap f`). -/
 def IsFilteredHom (F : DescendingFiltration R M) (G : DescendingFiltration R N)
     (f : M →ₗ[R] N) : Prop := ∀ i : ℤ, F.step i ≤ (G.step i).comap f
+
 lemma isFilteredHom_def (F : DescendingFiltration R M) (G : DescendingFiltration R N)
     (f : M →ₗ[R] N) :
     IsFilteredHom F G f = (∀ i : ℤ, F.step i ≤ (G.step i).comap f) := (rfl)
+
 @[grind =] lemma isFilteredHom_iff (F : DescendingFiltration R M) (G : DescendingFiltration R N)
     (f : M →ₗ[R] N) :
     IsFilteredHom F G f ↔ ∀ i : ℤ, F.step i ≤ (G.step i).comap f := Iff.rfl
+
 /-- The identity linear map is filtered for any descending filtration `F`. -/
 theorem isFilteredHom_id (F : DescendingFiltration R M) :
     IsFilteredHom F F LinearMap.id := fun _ _ hx ↦ hx
+
 /-- The composition of filtered linear maps is filtered. -/
 theorem IsFilteredHom.comp {F : DescendingFiltration R M} {G : DescendingFiltration R N}
     {H : DescendingFiltration R P} {g : N →ₗ[R] P} {f : M →ₗ[R] N}
@@ -237,12 +261,15 @@ def grMap (F : DescendingFiltration R M) (G : DescendingFiltration R N) (f : M �
   Submodule.mapQ (F.grSubmodule i) (G.grSubmodule i)
     (LinearMap.restrict f ((isFilteredHom_iff F G f).mp hf i))
     (fun _ hx ↦ (isFilteredHom_iff F G f).mp hf (i + 1) hx)
+
 @[simp, grind =] lemma grMap_grMk (F : DescendingFiltration R M) (G : DescendingFiltration R N)
     (f : M →ₗ[R] N) (hf : IsFilteredHom F G f) (i : ℤ) (x : F.step i) :
     grMap F G f hf i (F.grMk i x) = G.grMk i ⟨f x.1, (isFilteredHom_iff F G f).mp hf i x.2⟩ :=
   (rfl)
+
 @[simp] lemma grMap_id (F : DescendingFiltration R M) (i : ℤ) :
     grMap F F LinearMap.id (isFilteredHom_id F) i = LinearMap.id := by ext x; rfl
+
 /-- Functoriality of `grMap` under composition of filtered linear maps. -/
 theorem grMap_comp {F : DescendingFiltration R M} {G : DescendingFiltration R N}
     {H : DescendingFiltration R P} {g : N →ₗ[R] P} {f : M →ₗ[R] N}
@@ -260,6 +287,7 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGrou
 def transition (F : DescendingFiltration R M) {m n : ℕ} (hmn : m ≤ n) :
     (M ⧸ F.step n) →ₗ[R] (M ⧸ F.step m) :=
   Submodule.factor (F.step_le_step (Int.ofNat_le.mpr hmn))
+
 @[simp, grind =] lemma transition_mk (F : DescendingFiltration R M) {m n : ℕ} (hmn : m ≤ n)
     (x : M) : F.transition hmn (Submodule.Quotient.mk x) = Submodule.Quotient.mk x := (rfl)
 
@@ -270,6 +298,7 @@ def completionSubmodule (F : DescendingFiltration R M) :
   zero_mem' := fun _ _ _ ↦ by simp
   add_mem' := fun {_ _} hx hy m n hmn ↦ by simp [hx m n hmn, hy m n hmn]
   smul_mem' := fun _ _ hx m n hmn ↦ by simp [hx m n hmn]
+
 @[simp, grind =] lemma mem_completionSubmodule_iff (F : DescendingFiltration R M)
     (x : ∀ n : ℕ, M ⧸ F.step n) :
     x ∈ F.completionSubmodule ↔
@@ -283,11 +312,14 @@ def eval (F : DescendingFiltration R M) (n : ℕ) : F.Completion →ₗ[R] (M �
   toFun x := x.1 n
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp, grind =] lemma eval_apply (F : DescendingFiltration R M) (n : ℕ) (x : F.Completion) :
     F.eval n x = x.1 n := (rfl)
+
 /-- Extensionality for `F.Completion` via levelwise evaluations `F.eval n`. -/
 theorem completion_ext {F : DescendingFiltration R M} {x y : F.Completion}
     (h : ∀ n : ℕ, F.eval n x = F.eval n y) : x = y := Subtype.ext (funext h)
+
 @[grind =] lemma transition_eval (F : DescendingFiltration R M) {m n : ℕ} (hmn : m ≤ n)
     (x : F.Completion) : F.transition hmn (F.eval n x) = F.eval m x :=
   (F.mem_completionSubmodule_iff x.1).mp x.2 m n hmn
@@ -298,8 +330,10 @@ def toCompletion (F : DescendingFiltration R M) : M →ₗ[R] F.Completion where
     ⟨fun _ ↦ Submodule.Quotient.mk m, (F.mem_completionSubmodule_iff _).mpr fun _ _ _ ↦ rfl⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[grind =] lemma eval_toCompletion (F : DescendingFiltration R M) (n : ℕ) (m : M) :
     F.eval n (F.toCompletion m) = Submodule.Quotient.mk m := (rfl)
+
 /-- Every evaluation map `F.eval n : F.Completion →ₗ[R] M ⧸ F.step n` is surjective. -/
 theorem eval_surjective (F : DescendingFiltration R M) (n : ℕ) :
     Function.Surjective (F.eval n) := fun q ↦ by
@@ -319,10 +353,13 @@ theorem toCompletion_injective_iff (F : DescendingFiltration R M) :
 
 /-- Predicate that `F` is complete, i.e., `F.toCompletion` is bijective. -/
 def IsComplete (F : DescendingFiltration R M) : Prop := Function.Bijective F.toCompletion
+
 lemma isComplete_def (F : DescendingFiltration R M) :
     F.IsComplete = Function.Bijective F.toCompletion := (rfl)
+
 @[grind =] lemma isComplete_iff (F : DescendingFiltration R M) :
     F.IsComplete ↔ Function.Bijective F.toCompletion := Iff.rfl
+
 /-- Every complete descending filtration is separated. -/
 theorem IsComplete.isSeparated {F : DescendingFiltration R M} (hF : F.IsComplete) :
     F.IsSeparated := F.toCompletion_injective_iff.mp hF.1
@@ -338,14 +375,18 @@ def completionFiltration (F : DescendingFiltration R M) : DescendingFiltration R
       intro x hx; rw [LinearMap.mem_ker] at hx ⊢
       rw [← F.transition_eval (Int.toNat_le_toNat hij) x, hx, map_zero]
     · simp only [hi, ↓reduceIte, le_top]
+
 lemma completionFiltration_step_def (F : DescendingFiltration R M) (i : ℤ) :
     F.completionFiltration.step i = if 0 ≤ i then LinearMap.ker (F.eval i.toNat) else ⊤ := (rfl)
+
 @[simp, grind =] lemma mem_completionFiltration_step_of_nonneg (F : DescendingFiltration R M)
     {i : ℤ} (hi : 0 ≤ i) (x : F.Completion) :
     x ∈ F.completionFiltration.step i ↔ F.eval i.toNat x = 0 := by
   simp [completionFiltration_step_def, hi]
+
 @[grind =] lemma mem_completionFiltration_step_nat (F : DescendingFiltration R M) (n : ℕ)
     (x : F.Completion) : x ∈ F.completionFiltration.step n ↔ F.eval n x = 0 := by simp
+
 @[simp, grind =] lemma completionFiltration_step_of_neg (F : DescendingFiltration R M) {i : ℤ}
     (hi : i < 0) : F.completionFiltration.step i = ⊤ := by
   simp [completionFiltration_step_def, not_le.mpr hi]

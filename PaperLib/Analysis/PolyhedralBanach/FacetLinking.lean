@@ -52,33 +52,45 @@ section IteratedSubfacetsBasic
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 /-- The **facet set** `{F | IsFacet P F}` of a subset `P`. -/
 def facets (P : Set E) : Set (Set E) := {F | IsFacet P F}
+
 theorem facets_def (P : Set E) : facets P = {F | IsFacet P F} := rfl
+
 @[simp, grind =] theorem mem_facets_iff {P F : Set E} : F ∈ facets P ↔ IsFacet P F := Iff.rfl
+
 @[simp] theorem facets_empty : facets (∅ : Set E) = ∅ := by
   ext F; simp only [mem_facets_iff, isFacet_iff, mem_empty_iff_false, iff_false, not_and]
   intro hF ⟨x, hx⟩ _ _; exact hF.subset hx
+
 @[simp] theorem facets_singleton (x : E) : facets ({x} : Set E) = ∅ := by
   ext F; simp only [mem_facets_iff, isFacet_iff, affineDim_singleton, mem_empty_iff_false,
     iff_false, not_and]; intro _ _ _ hdim; omega
+
 /-- **Iterated subfacets** of depth `k` of a subset `P`: `iteratedSubfacets 0 P = {P}` and
 `iteratedSubfacets (k + 1) P = ⋃ F ∈ iteratedSubfacets k P, facets F`. -/
 def iteratedSubfacets : ℕ → Set E → Set (Set E)
   | 0, P => {P}
   | k + 1, P => ⋃ F ∈ iteratedSubfacets k P, facets F
+
 theorem iteratedSubfacets_def (k : ℕ) (P : Set E) :
     iteratedSubfacets k P = match k with
       | 0 => {P}
       | m + 1 => ⋃ F ∈ iteratedSubfacets m P, facets F := by cases k <;> rfl
+
 @[simp] theorem iteratedSubfacets_zero (P : Set E) : iteratedSubfacets 0 P = {P} := rfl
+
 theorem iteratedSubfacets_succ (k : ℕ) (P : Set E) :
     iteratedSubfacets (k + 1) P = ⋃ F ∈ iteratedSubfacets k P, facets F := rfl
+
 @[simp] theorem iteratedSubfacets_one (P : Set E) : iteratedSubfacets 1 P = facets P := by
   simp [iteratedSubfacets_succ]
+
 @[grind =] theorem mem_iteratedSubfacets_zero_iff {P F : Set E} :
     F ∈ iteratedSubfacets 0 P ↔ F = P := Set.mem_singleton_iff
+
 theorem mem_iteratedSubfacets_succ_iff {k : ℕ} {P G : Set E} :
     G ∈ iteratedSubfacets (k + 1) P ↔ ∃ F ∈ iteratedSubfacets k P, IsFacet F G := by
   simp only [iteratedSubfacets_succ, Set.mem_iUnion, mem_facets_iff, exists_prop]
+
 /-- Every iterated subfacet of a convex polytope is again a convex polytope. -/
 theorem IsPolytope.of_mem_iteratedSubfacets {P F : Set E} {k : ℕ}
     (hP : IsPolytope P) (hF : F ∈ iteratedSubfacets k P) : IsPolytope F := by
@@ -94,6 +106,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- A convex polytope has only finitely many facets (`(facets P).Finite`). -/
 theorem IsPolytope.facets_finite {P : Set E} (hP : IsPolytope P) : (facets P).Finite :=
   hP.finite_facets
+
 /-- For every `k : ℕ`, a convex polytope has only finitely many `k`-th iterated subfacets. -/
 theorem IsPolytope.finite_iteratedSubfacets {P : Set E} (hP : IsPolytope P) (k : ℕ) :
     (iteratedSubfacets k P).Finite := by
@@ -111,6 +124,7 @@ theorem facets_image_affineEquiv {E' : Type*} [NormedAddCommGroup E'] [NormedSpa
     fun ⟨F, hF, hFG⟩ ↦ hFG ▸ hF.image_affineEquiv e⟩
   have heq : e '' (e.symm '' G) = G := by rw [← Set.image_comp]; simp
   exact (isFacet_image_affineEquiv_iff e P (e.symm '' G)).mp (heq.symm ▸ hG)
+
 private lemma mem_iteratedSubfacets_imp {P F : Set E} {k : ℕ}
     (hP : IsPolytope P) (hF : F ∈ iteratedSubfacets k P) :
     IsFace P F ∧ ((k = 0 ∧ F = P) ∨ (1 ≤ k ∧ F.Nonempty ∧ affineDim F + k = affineDim P)) := by
@@ -122,11 +136,13 @@ private lemma mem_iteratedSubfacets_imp {P F : Set E} {k : ℕ}
     obtain ⟨hPG, hG_cases⟩ := ih hG; obtain ⟨hGF_face, hFne, _, _⟩ := isFacet_iff.mp hGF
     refine ⟨hPG.trans hP hGF_face, Or.inr ⟨by omega, hFne, ?_⟩⟩
     rcases hG_cases with ⟨rfl, rfl⟩ | ⟨_, _, _⟩ <;> omega
+
 /-- When `affineDim P < k`, the `k`-th iterated subfacet set of a polytope `P` is empty. -/
 theorem IsPolytope.iteratedSubfacets_eq_empty_of_gt {P : Set E} {k : ℕ}
     (hP : IsPolytope P) (hk : affineDim P < k) : iteratedSubfacets k P = ∅ := by
   ext F; simp only [mem_empty_iff_false, iff_false]; intro hF
   rcases (mem_iteratedSubfacets_imp hP hF).2 with ⟨rfl, _⟩ | ⟨_, _, _⟩ <;> omega
+
 /-- **Graded-face characterization of iterated subfacets**: for a nonempty convex polytope `P` and
 `k ≤ affineDim P`, the `k`-th iterated subfacets of `P` are precisely the `(affineDim P - k)`-faces
 of `P`. -/
@@ -160,9 +176,11 @@ finset `V` when `(P.extremePoints ℝ).Finite`, and `0` otherwise. -/
 noncomputable def vertexBarycenter (P : Set E) : E :=
   @dite _ ((P.extremePoints ℝ).Finite) (Classical.propDecidable _)
     (fun h ↦ h.toFinset.centroid ℝ id) (fun _ ↦ 0)
+
 theorem vertexBarycenter_def (P : Set E) :
     vertexBarycenter P = @dite _ ((P.extremePoints ℝ).Finite) (Classical.propDecidable _)
       (fun h ↦ h.toFinset.centroid ℝ id) (fun _ ↦ 0) := rfl
+
 /-- If a `Finset` `V` represents `P.extremePoints ℝ`, then `vertexBarycenter P = V.centroid ℝ id`.
 -/
 theorem vertexBarycenter_eq_centroid {P : Set E} {V : Finset E}
@@ -170,6 +188,7 @@ theorem vertexBarycenter_eq_centroid {P : Set E} {V : Finset E}
   have hfin : (P.extremePoints ℝ).Finite := hV ▸ V.finite_toSet
   have hto : hfin.toFinset = V := Finset.coe_inj.mp (hfin.coe_toFinset.trans hV.symm)
   rw [vertexBarycenter_def, dite_eq_left_of_eq_true (eq_true hfin), hto]
+
 /-- Explicit arithmetic-mean formula `(V.card : ℝ)⁻¹ • ∑ v ∈ V, v` for `vertexBarycenter P` when
 `V` is nonempty and `(V : Set E) = P.extremePoints ℝ`. -/
 theorem vertexBarycenter_eq_smul_sum {P : Set E} {V : Finset E}
@@ -179,6 +198,7 @@ theorem vertexBarycenter_eq_smul_sum {P : Set E} {V : Finset E}
   simp only [Finset.centroidWeights_apply, id_eq, Finset.sum_const, nsmul_eq_mul]
   rw [mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hVne.card_ne_zero), inv_one, one_smul,
     ← Finset.smul_sum]
+
 @[simp] theorem vertexBarycenter_singleton (x : E) : vertexBarycenter ({x} : Set E) = x := by
   classical
   rw [vertexBarycenter_eq_smul_sum (V := {x}) (by simp) (Finset.singleton_nonempty x)]; simp
@@ -223,6 +243,7 @@ theorem IsPolytope.vertexBarycenter_mem_intrinsicInterior {P : Set E}
       = (ε * (1 + ε)⁻¹ + (1 + ε)⁻¹ * (1 - (1 + ε))) • (pW : E) +
           ((1 + ε)⁻¹ * (1 + ε)) • V.centroid ℝ id := by module
     _ = V.centroid ℝ id := by rw [hc1, hc2]; simp
+
 /-- For every convex polytope `P` with nonempty interior, `vertexBarycenter P ∈ interior P`. -/
 theorem IsPolytope.vertexBarycenter_mem_interior {P : Set E}
     (hP : IsPolytope P) (hPint : (interior P).Nonempty) : vertexBarycenter P ∈ interior P := by
@@ -232,6 +253,7 @@ theorem IsPolytope.vertexBarycenter_mem_interior {P : Set E}
     (hP.vertexBarycenter_mem_intrinsicInterior (hPint.mono interior_subset))).2
   exact mem_interior_iff_mem_nhds.mpr
     (hx.mono fun y hy ↦ hy (htop.symm ▸ AffineSubspace.mem_top ℝ E y))
+
 /-- For every nonempty convex polytope `P`, `vertexBarycenter P ∈ P`. -/
 theorem IsPolytope.vertexBarycenter_mem {P : Set E}
     (hP : IsPolytope P) (hPne : P.Nonempty) : vertexBarycenter P ∈ P :=
@@ -246,17 +268,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private lemma affineDim_convexHull_eq (S : Set E) : affineDim (convexHull ℝ S) = affineDim S := by
   rw [affineDim_def, affineDim_def, ← direction_affineSpan, affineSpan_convexHull,
     direction_affineSpan]
+
 private lemma convexHull_insert_eq_pyramid (A : Set E) (p : E) :
     convexHull ℝ (insert p A) = pyramid (convexHull ℝ A) p := by
   rw [pyramid_def]
   exact Subset.antisymm (convexHull_mono (insert_subset_insert (subset_convexHull ℝ A)))
     (convexHull_min (insert_subset (subset_convexHull ℝ _ (mem_insert p A))
       (convexHull_mono (subset_insert p A))) (convex_convexHull ℝ _))
+
 private lemma affineDim_eq_finrank_of_nonempty_interior {S : Set E} (hS : (interior S).Nonempty) :
     affineDim S = Module.finrank ℝ E := by
   rw [affineDim_def, ← direction_affineSpan,
     eq_top_iff.mpr ((isOpen_interior.affineSpan_eq_top hS).symm.le.trans
       (affineSpan_mono ℝ interior_subset)), AffineSubspace.direction_top, finrank_top]
+
 private lemma notMem_affineSpan_of_affineDim_insert_eq {S : Set E} {p : E}
     (hdim : affineDim (insert p S) = affineDim S + 1) : p ∉ affineSpan ℝ S := fun hp ↦ by
   have hspan : affineSpan ℝ (insert p S) = affineSpan ℝ S :=
@@ -264,6 +289,7 @@ private lemma notMem_affineSpan_of_affineDim_insert_eq {S : Set E} {p : E}
       (affineSpan_mono ℝ (subset_insert p S))
   rw [affineDim_eq_finrank_direction_affineSpan, affineDim_eq_finrank_direction_affineSpan,
     hspan] at hdim; omega
+
 private lemma isPolytope_convexHull_range_union {F : Set E} (hF : IsPolytope F) {n : ℕ}
     (x : Fin n → E) : IsPolytope (convexHull ℝ (Set.range x ∪ F)) := by
   classical
@@ -301,6 +327,7 @@ private lemma nonempty_interior_iff_nonempty_and_affineDim_eq {S : Set E} (hS : 
     Submodule.eq_top_of_finrank_eq (by rwa [direction_affineSpan, ← affineDim_def])
   exact AffineSubspace.ext_of_direction_eq (by rw [hdir, AffineSubspace.direction_top])
     ⟨x₀, subset_affineSpan ℝ S hx₀, AffineSubspace.mem_top ℝ E x₀⟩
+
 /-- **Facet classification of a pyramid**: if `F` is a nonempty convex polytope with
 `1 ≤ affineDim F` and `x ∉ affineSpan ℝ F`, then the facets of `pyramid F x` are the base `F`
 together with the pyramids `pyramid G x` over the facets `G` of `F`. -/
@@ -328,6 +355,7 @@ theorem facets_pyramid_of_one_le_affineDim {F : Set E} (hF : IsPolytope F) (hFne
         rw [affineDim_pyramid hGne hxG, hdimG]
       exact isFacet_iff.mpr ⟨isFace_pyramid_of_isFace hF.convex hFne hx hGF,
         ⟨x, apex_mem_pyramid G x⟩, fun heq ↦ by rw [heq] at hdimPG; omega, by omega⟩
+
 /-- For a facet `F` of `P` and `x ∈ interior P`, `pyramid F x` has full affine dimension
 `Module.finrank ℝ E`. -/
 theorem IsFacet.affineDim_pyramid_of_mem_interior {P F : Set E}
@@ -335,11 +363,13 @@ theorem IsFacet.affineDim_pyramid_of_mem_interior {P F : Set E}
     affineDim (pyramid F x) = Module.finrank ℝ E := by
   rw [affineDim_pyramid (isFacet_iff.mp hF).2.1 (hF.notMem_affineSpan_of_mem_interior hx),
     (isFacet_iff.mp hF).2.2.2, affineDim_eq_finrank_of_nonempty_interior ⟨x, hx⟩]
+
 /-- For a facet `F` of `P` and `x ∈ interior P`, `pyramid F x` has nonempty interior. -/
 theorem IsFacet.nonempty_interior_pyramid_of_mem_interior {P F : Set E}
     (hF : IsFacet P F) {x : E} (hx : x ∈ interior P) : (interior (pyramid F x)).Nonempty :=
   (nonempty_interior_iff_nonempty_and_affineDim_eq (convex_pyramid F x)).mpr
     ⟨⟨x, apex_mem_pyramid F x⟩, hF.affineDim_pyramid_of_mem_interior hx⟩
+
 /-- Interior-point pyramid facet theorem: in dimension `≥ 2`, for any polytope `P`, facet `F` of
 `P`, and `x ∈ interior P`, `x ∉ affineSpan ℝ F`, `pyramid F x` is full-dimensional with nonempty
 interior, and `facets (pyramid F x) = insert F ((fun G ↦ pyramid G x) '' facets F)`. -/
@@ -355,6 +385,7 @@ theorem facets_pyramid_of_isFacet_of_mem_interior {P F : Set E} (hdim : 2 ≤ Mo
     hF.nonempty_interior_pyramid_of_mem_interior hx,
     facets_pyramid_of_one_le_affineDim (hP.of_isFace (isFacet_iff.mp hF).1)
       (isFacet_iff.mp hF).2.1 hdimF hx_not⟩
+
 /-- The facets of a nondegenerate segment `pyramid {v} x` (`x ≠ v`) are `{v}` and `{x}`. -/
 theorem facets_pyramid_singleton {v x : E} (hxv : x ≠ v) :
     facets (pyramid {v} x) = {{v}, {x}} := by
@@ -385,6 +416,7 @@ theorem facets_pyramid_singleton {v x : E} (hxv : x ≠ v) :
     · exact ⟨isFace_apex_pyramid (convex_singleton v) (singleton_nonempty v) hx_not,
         singleton_nonempty x, fun h ↦ by rw [← h, affineDim_singleton] at hdim1; omega,
         by rw [affineDim_singleton]⟩
+
 private lemma affineDim_insert_le {S : Set E} (hSne : S.Nonempty) (p : E) :
     affineDim (insert p S) ≤ affineDim S + 1 := by
   by_cases hp : p ∈ affineSpan ℝ S
@@ -394,6 +426,7 @@ private lemma affineDim_insert_le {S : Set E} (hSne : S.Nonempty) (p : E) :
     rw [affineDim_eq_finrank_direction_affineSpan, affineDim_eq_finrank_direction_affineSpan,
       hspan]; omega
   · rw [← affineDim_convexHull_eq, ← pyramid_def, affineDim_pyramid hSne hp]
+
 private lemma affineDim_range_union_le {n : ℕ} {S : Set E} (hSne : S.Nonempty) (x : Fin n → E) :
     affineDim (Set.range x ∪ S) ≤ affineDim S + n := by
   induction n with
@@ -412,6 +445,7 @@ private lemma affineDim_range_union_le {n : ℕ} {S : Set E} (hSne : S.Nonempty)
     have h1 := affineDim_insert_le (S := Set.range (x ∘ Fin.castSucc) ∪ S)
       (hSne.mono subset_union_right) (x (Fin.last m))
     have h2 := ih (x ∘ Fin.castSucc); omega
+
 /-- **Iterated-pyramid affine independence step**: if `F` is nonempty and adding `x : Fin n → E`
 increases the affine dimension of `F` by `n`, then `x` is injective and every `x i` lies outside
 the affine span of `(Set.range x \ {x i}) ∪ F`. -/
@@ -449,6 +483,7 @@ theorem injective_and_notMem_affineSpan_of_affineDim_eq {F : Set E} {n : ℕ} (h
   have hle2 := affineDim_insert_le (S := (Set.range x \ {x i}) ∪ F)
     (hFne.mono subset_union_right) (x i)
   exact notMem_affineSpan_of_affineDim_insert_eq (by rw [hins, hdim] at hle2 ⊢; omega)
+
 /-- **Iterated pyramid facet theorem**: for a nonempty convex polytope `F` with `1 ≤ affineDim F`
 and `x : Fin n → E` satisfying `affineDim (convexHull ℝ (Set.range x ∪ F)) = affineDim F + n`,
 the facets of `convexHull ℝ (Set.range x ∪ F)` are the `n` base-side hulls omitting one `x i`
@@ -508,6 +543,7 @@ theorem facets_convexHull_range_union_of_affineDim_eq {F : Set E} {n : ℕ}
         · left; dsimp [P', p]; rw [hrange_x']
     · rw [← image_comp]; congr 1; funext G; dsimp only [Function.comp_apply]
       rw [← convexHull_insert_eq_pyramid, ← insert_union, ← hrange_ins]
+
 /-- Facet-count upper bound for an `n`-fold iterated pyramid over a polytope `F` with
 `1 ≤ affineDim F`: `(facets (convexHull ℝ (Set.range x ∪ F))).ncard ≤ n + (facets F).ncard`. -/
 theorem ncard_facets_convexHull_range_union_le {F : Set E} {n : ℕ}
@@ -522,6 +558,7 @@ theorem ncard_facets_convexHull_range_union_le {F : Set E} {n : ℕ}
     rw [show A = ↑(Finset.univ.image fun i : Fin n ↦ convexHull ℝ ((Set.range x \ {x i}) ∪ F)) by
       simp [A], Set.ncard_coe_finset]; exact Finset.card_image_le.trans (by simp)
   exact (Set.ncard_union_le A B).trans (Nat.add_le_add hAle (Set.ncard_image_le hF.facets_finite))
+
 /-- **Facets of an `n`-simplex (`1 ≤ n`)**: the facets of `s.closedSimplex` are precisely the
 convex hulls obtained by omitting one vertex `s.points j` (`j : Fin (n + 1)`). -/
 theorem facets_closedSimplex {n : ℕ} (hn : 1 ≤ n) (s : Affine.Simplex ℝ E n) :
@@ -575,6 +612,7 @@ theorem facets_closedSimplex {n : ℕ} (hn : 1 ≤ n) (s : Affine.Simplex ℝ E 
     exact ⟨(isFace_closedSimplex_iff s).mpr ⟨I₀, rfl⟩,
       ((Finset.coe_nonempty.mpr hI₀_ne).image s.points).convexHull,
       fun heq ↦ by rw [heq, hdimS] at hdimF; omega, by rw [hdimF]; omega⟩
+
 /-- **Facets of a full-dimensional simplex**: in a nontrivial finite-dimensional real normed space,
 the facets of `σ` (`IsSimplex σ`) are the convex hulls of `σ.extremePoints ℝ \ {v}` for
 `v ∈ σ.extremePoints ℝ`. -/
@@ -585,6 +623,7 @@ theorem IsSimplex.facets_eq [Nontrivial E] {σ : Set E} (hσ : IsSimplex σ) :
   rw [facets_closedSimplex hn s, extremePoints_closedSimplex s]
   ext F; simp only [mem_range, mem_image]
   exact ⟨fun ⟨j, hj⟩ ↦ ⟨s.points j, ⟨j, rfl⟩, hj⟩, fun ⟨_, ⟨j, rfl⟩, hj⟩ ↦ ⟨j, hj⟩⟩
+
 /-- Every full-dimensional simplex in a nontrivial finite-dimensional real normed space has exactly
 `Module.finrank ℝ E + 1` facets. -/
 theorem IsSimplex.ncard_facets [Nontrivial E] {σ : Set E} (hσ : IsSimplex σ) :
@@ -613,32 +652,42 @@ have disjoint interiors. -/
 def IsProperPolytopeDivision (P : Set E) (𝒟 : Set (Set E)) : Prop :=
   𝒟.Finite ∧ (∀ D ∈ 𝒟, IsPolytope D ∧ (interior D).Nonempty) ∧
     (⋃ D ∈ 𝒟, D) = P ∧ 𝒟.PairwiseDisjoint interior
+
 theorem isProperPolytopeDivision_def (P : Set E) (𝒟 : Set (Set E)) :
     IsProperPolytopeDivision P 𝒟 = (𝒟.Finite ∧ (∀ D ∈ 𝒟, IsPolytope D ∧ (interior D).Nonempty) ∧
       (⋃ D ∈ 𝒟, D) = P ∧ 𝒟.PairwiseDisjoint interior) := rfl
+
 @[simp, grind =] theorem isProperPolytopeDivision_iff {P : Set E} {𝒟 : Set (Set E)} :
     IsProperPolytopeDivision P 𝒟 ↔ 𝒟.Finite ∧ (∀ D ∈ 𝒟, IsPolytope D ∧ (interior D).Nonempty) ∧
       (⋃ D ∈ 𝒟, D) = P ∧ 𝒟.PairwiseDisjoint interior := Iff.rfl
+
 theorem IsProperPolytopeDivision.finite {P : Set E} {𝒟 : Set (Set E)}
     (h : IsProperPolytopeDivision P 𝒟) : 𝒟.Finite := h.1
+
 theorem IsProperPolytopeDivision.isPolytope_of_mem {P : Set E} {𝒟 : Set (Set E)}
     (h : IsProperPolytopeDivision P 𝒟) {D : Set E} (hD : D ∈ 𝒟) : IsPolytope D := (h.2.1 D hD).1
+
 theorem IsProperPolytopeDivision.nonempty_interior_of_mem {P : Set E} {𝒟 : Set (Set E)}
     (h : IsProperPolytopeDivision P 𝒟) {D : Set E} (hD : D ∈ 𝒟) : (interior D).Nonempty :=
   (h.2.1 D hD).2
+
 theorem IsProperPolytopeDivision.biUnion_eq {P : Set E} {𝒟 : Set (Set E)}
     (h : IsProperPolytopeDivision P 𝒟) : (⋃ D ∈ 𝒟, D) = P := h.2.2.1
+
 theorem IsProperPolytopeDivision.subset_of_mem {P : Set E} {𝒟 : Set (Set E)}
     (h : IsProperPolytopeDivision P 𝒟) {D : Set E} (hD : D ∈ 𝒟) : D ⊆ P :=
   fun _ hx ↦ h.2.2.1 ▸ mem_iUnion₂.mpr ⟨D, hD, hx⟩
+
 theorem IsProperPolytopeDivision.pairwiseDisjoint_interior {P : Set E} {𝒟 : Set (Set E)}
     (h : IsProperPolytopeDivision P 𝒟) : 𝒟.PairwiseDisjoint interior := h.2.2.2
 
 /-- The **facet-linking operator** `facetLinking p P`: the family of pyramids `pyramid F p` over all
 facets `F` of `P`. -/
 def facetLinking (p : E) (P : Set E) : Set (Set E) := (fun F ↦ pyramid F p) '' facets P
+
 theorem facetLinking_def (p : E) (P : Set E) :
     facetLinking p P = (fun F ↦ pyramid F p) '' facets P := rfl
+
 @[simp, grind =] theorem mem_facetLinking_iff {p : E} {P D : Set E} :
     D ∈ facetLinking p P ↔ ∃ F ∈ facets P, pyramid F p = D := Iff.rfl
 end ProperDivisionBasic
@@ -648,9 +697,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- For every convex polytope `P` and point `p`, `facetLinking p P` is finite. -/
 theorem IsPolytope.finite_facetLinking {P : Set E} (hP : IsPolytope P) (p : E) :
     (facetLinking p P).Finite := hP.facets_finite.image _
+
 /-- For every convex polytope `P` and point `p`, `(facetLinking p P).ncard ≤ (facets P).ncard`. -/
 theorem ncard_facetLinking_le {P : Set E} (hP : IsPolytope P) (p : E) :
     (facetLinking p P).ncard ≤ (facets P).ncard := Set.ncard_image_le hP.facets_finite
+
 private lemma ray_base_of_pyramid_eq {p w q : E} {t : ℝ} (h1t : 0 < 1 - t)
     (hw : w = (1 - t) • q + t • p) : q = (1 - (1 - t)⁻¹) • p + (1 - t)⁻¹ • w := by
   rw [hw]
@@ -659,6 +710,7 @@ private lemma ray_base_of_pyramid_eq {p w q : E} {t : ℝ} (h1t : 0 < 1 - t)
   calc q = ((1 - t)⁻¹ * (1 - t)) • q + ((1 - (1 - t)⁻¹) + (1 - t)⁻¹ * t) • p := by
         rw [hc1, hc2]; simp
     _ = (1 - (1 - t)⁻¹) • p + (1 - t)⁻¹ • ((1 - t) • q + t • p) := by module
+
 private lemma not_ray_param_lt_of_isFacet {P F₁ F₂ : Set E} {p w q₁ q₂ : E} {s₁ s₂ : ℝ}
     (hp : p ∈ interior P) (hF₁ : IsFacet P F₁) (hF₂ : IsFacet P F₂)
     (hq₁ : q₁ ∈ F₁) (hq₂ : q₂ ∈ F₂) (hs₁ : 0 < s₁) (hs₂ : 0 < s₂)
@@ -690,6 +742,7 @@ theorem isProperPolytopeDivision_iff_affineDim {P : Set E} {𝒟 : Set (Set E)} 
       nonempty_interior_iff_nonempty_and_affineDim_eq hD.convex
   · exact ⟨fun h D hD D' hD' hne ↦ Set.disjoint_iff_inter_eq_empty.mp (h hD hD' hne),
       fun h D hD D' hD' hne ↦ Set.disjoint_iff_inter_eq_empty.mpr (h D hD D' hD' hne)⟩
+
 /-- **Simplex closure under facet-linking**: for a full-dimensional simplex `σ` (`IsSimplex σ`) and
 an interior point `p ∈ interior σ`, every pyramid `D ∈ facetLinking p σ` is again a simplex. -/
 theorem IsSimplex.isSimplex_of_mem_facetLinking {σ D : Set E} {p : E}
@@ -716,6 +769,7 @@ theorem IsSimplex.isSimplex_of_mem_facetLinking {σ D : Set E} {p : E}
   congr 1; ext z; simp only [mem_range, Function.comp_apply]
   exact ⟨fun ⟨j, hj⟩ ↦ ⟨Fin.cast hcast.symm j, by simpa using hj⟩,
     fun ⟨i, hi⟩ ↦ ⟨Fin.cast hcast i, hi⟩⟩
+
 private lemma notMem_interior_pyramid_apex {Q : Set E} (hQ : Convex ℝ Q) (hQne : Q.Nonempty)
     {p : E} (hp : p ∉ affineSpan ℝ Q) : p ∉ interior (pyramid Q p) := by
   obtain ⟨l, hl⟩ := isFace_apex_pyramid hQ hQne hp (singleton_nonempty p)
@@ -730,6 +784,7 @@ private lemma notMem_interior_pyramid_apex {Q : Set E} (hQ : Convex ℝ Q) (hQne
     interior_mono (fun y hy ↦ hp_max.2 y hy) hp_int
   rw [ContinuousLinearMap.interior_supportingHalfspace hl_ne (l p)] at hsub
   change l p < l p at hsub; linarith
+
 private lemma eq_of_interior_pyramid_inter_nonempty {P F₁ F₂ : Set E} {p : E}
     (hP : IsPolytope P) (hp : p ∈ interior P) (hF₁ : IsFacet P F₁) (hF₂ : IsFacet P F₂)
     (hinter : (interior (pyramid F₁ p) ∩ interior (pyramid F₂ p)).Nonempty) : F₁ = F₂ := by
@@ -774,6 +829,7 @@ private lemma eq_of_interior_pyramid_inter_nonempty {P F₁ F₂ : Set E} {p : E
   have hface_F₁_F₂ : IsFace F₂ F₁ := isFace_iff.mpr
     ((isFace_iff.mp (isFacet_iff.mp hF₁).1).mono (isFacet_iff.mp hF₂).1.subset hsub₁₂)
   by_contra hne; have := affineDim_lt_of_isFace_ne hconv₂ hface_F₁_F₂ hne₁ hne; omega
+
 /-- **Facet-linking division theorem**: in a nontrivial finite-dimensional real normed space, for
 every convex polytope `P` and interior point `p ∈ interior P`, `facetLinking p P` is a proper
 polytope division of `P`. -/
@@ -825,6 +881,7 @@ theorem IsPolytope.isProperPolytopeDivision_facetLinking [Nontrivial E] {P : Set
     exact Set.disjoint_iff_inter_eq_empty.mpr (Set.eq_empty_iff_forall_notMem.mpr fun z hz ↦
       hne (congrArg (fun F ↦ pyramid F p)
         (eq_of_interior_pyramid_inter_nonempty hP hp hF₁ hF₂ ⟨z, hz⟩)))
+
 /-- For a convex polytope `P` and `p ∈ interior P` in a finite-dimensional real normed space,
 `F ↦ pyramid F p` is injective on `facets P`, so
 `(facetLinking p P).ncard = (facets P).ncard`. -/
@@ -834,6 +891,7 @@ theorem IsPolytope.ncard_facetLinking_eq {P : Set E} {p : E}
   rw [facetLinking_def]; refine Set.InjOn.ncard_image fun F₁ hF₁ F₂ hF₂ heq ↦ ?_
   obtain ⟨z, hz⟩ := (mem_facets_iff.mp hF₁).nonempty_interior_pyramid_of_mem_interior hp
   exact eq_of_interior_pyramid_inter_nonempty hP hp hF₁ hF₂ ⟨z, hz, heq ▸ hz⟩
+
 /-- **Local refinement of a proper polytope division**: replacing a cell `D ∈ 𝒟` by
 `facetLinking q D` at an interior point `q ∈ interior D` produces a proper polytope division of `P`.
 -/
@@ -856,6 +914,7 @@ theorem IsProperPolytopeDivision.refine [Nontrivial E] {P D : Set E} {𝒟 : Set
     · exact (h𝒟.pairwiseDisjoint_interior hD hC₂.1 (Ne.symm hC₂.2)).mono_left
         (interior_mono (hFL.subset_of_mem hC₁))
     · exact hFL.pairwiseDisjoint_interior hC₁ hC₂ hne
+
 /-- Refining a cell `D ∈ 𝒟` of a proper polytope division at its canonical `vertexBarycenter D`
 produces a proper polytope division of `P`. -/
 theorem IsProperPolytopeDivision.refine_vertexBarycenter [Nontrivial E]
@@ -906,6 +965,7 @@ theorem isProperPolytopeDivision_facetLinking_closedBall_fin_two :
     rw [← Nat.card_coe_set_eq]; exact NormedSpace.natCard_facets_closedBall_fin_two
   exact ⟨by rw [vertexBarycenter_eq_smul_sum hV_fin.coe_toFinset hVne, hsum0, smul_zero],
     hP.isProperPolytopeDivision_facetLinking h0_int, (hP.ncard_facetLinking_eq h0_int).trans hncard⟩
+
 /-- Sharpness witness on `Fin 2 → ℝ`: at the boundary point `![1, 0] ∈ [-1, 1]²`,
 `facetLinking ![1, 0] [-1, 1]²` contains a degenerate `1`-dimensional cell with empty interior and
 hence fails `IsProperPolytopeDivision`, showing `p ∈ interior P` cannot be weakened to `p ∈ P`. -/
@@ -937,6 +997,7 @@ theorem not_isProperPolytopeDivision_facetLinking_boundary_fin_two :
   have hz_eq := (StrongDual.mem_normExposedFace_iff.mp (interior_subset hz_int)).2
   have hz'_eq := (StrongDual.mem_normExposedFace_iff.mp hz'_mem).2
   change z 0 = 1 at hz_eq; change z 0 + r / 2 * 1 = 1 at hz'_eq; linarith
+
 /-- Negative witness on `Fin 2 → ℝ`: the overlapping family `{[-1, 1]², [-1/2, 1/2]²}` covers
 `[-1, 1]²` by full-dimensional polytopes yet fails `IsProperPolytopeDivision` because their
 interiors both contain `0`. -/
@@ -955,6 +1016,7 @@ theorem not_isProperPolytopeDivision_overlapping_closedBalls_fin_two :
     (mem_insert_of_mem P (mem_singleton Q)) hPQ)
     (Metric.ball_subset_interior_closedBall (Metric.mem_ball_self zero_lt_one))
     (Metric.ball_subset_interior_closedBall (Metric.mem_ball_self (by norm_num : (0 : ℝ) < 1 / 2)))
+
 /-- Sharpness witness on `Fin 2 → ℝ` for `1 ≤ n` in `facets_closedSimplex`: a `0`-simplex has
 `facets s.closedSimplex = ∅`, whereas omitting its unique vertex yields `{∅} ≠ ∅`. -/
 theorem not_facets_closedSimplex_zero_fin_two :

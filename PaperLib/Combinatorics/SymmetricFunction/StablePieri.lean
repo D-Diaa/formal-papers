@@ -48,6 +48,7 @@ instance decidableInterlacedBy (μ ν : YoungDiagram) : Decidable (μ.Interlaced
           rowLen_eq_zero_of_colLen_le hν, rowLen_eq_zero_of_colLen_le hμ]
         exact ⟨le_rfl, le_rfl⟩,
      fun h i _ ↦ interlacedBy_iff.mp h i⟩
+
 /-- Bounded row-length decidability of vertical-strip containment `μ.IsVerticalStrip ν`. -/
 instance decidableIsVerticalStrip (μ ν : YoungDiagram) : Decidable (μ.IsVerticalStrip ν) :=
   decidable_of_iff
@@ -92,6 +93,7 @@ theorem of_stableHsymm_mul_of_stableSchur (r : ℕ) (ν : n.Partition) :
     exact (Finset.sum_congr (by ext μ; simp) fun _ _ ↦ rfl).trans
       (Finset.sum_congr rfl fun μ _ ↦ by
         rw [specialization_of, coe_stableSymmetricProj_stableSchur])
+
 /-- **Stable vertical-strip (dual) Pieri rule** in $\Lambda_R$: for every commutative semiring $R$,
 $r \in \mathbb{N}$, and $\nu \vdash n$, $e_r \cdot s_\nu = \sum_\mu s_\mu$ summed over all
 partitions $\mu \vdash n + r$ for which $\mu / \nu$ is a vertical strip. -/
@@ -118,6 +120,7 @@ theorem stableSymmetricMul_stableSchur_stableHsymm (ν : n.Partition) (r : ℕ) 
       coe_stableSymmetricProj_stableSchur, hsymm_fin_mul_schurPoly, map_sum, Submodule.coe_sum]
     exact (Finset.sum_congr (by ext μ; simp) fun _ _ ↦ rfl).trans
       (Finset.sum_congr rfl fun μ _ ↦ (coe_stableSymmetricProj_stableSchur d μ).symm)
+
 /-- Homogeneous vertical-strip Pieri rule in `stableSymmetricSubmodule R (n + r)`. -/
 theorem stableSymmetricMul_stableSchur_stableEsymm (ν : n.Partition) (r : ℕ) :
     stableSymmetricMul R n r (stableSchur R ν) (stableEsymm R r) =
@@ -145,6 +148,7 @@ private theorem stableSchurBasis_repr_sum_filter {m : ℕ} (P : m.Partition → 
   · rw [ite_eq_right hμ]
     exact Finset.sum_eq_zero fun κ hκ ↦
       ite_eq_right fun hEq : κ = μ ↦ hμ (hEq ▸ (Finset.mem_filter.mp hκ).2)
+
 private theorem stableSchurBasis_repr_sum_of_filter_cast {a b : ℕ} (hab : a = b)
     (Q : YoungDiagram → Prop) [DecidablePred Q] (μ : b.Partition) :
     (stableSchurBasis R b).repr
@@ -153,6 +157,7 @@ private theorem stableSchurBasis_repr_sum_of_filter_cast {a b : ℕ} (hab : a = 
       if Q (ofPartition μ) then 1 else 0 := by
   subst hab; rw [DirectSum.sum_apply]; simp only [DirectSum.of_eq_same]
   exact stableSchurBasis_repr_sum_filter (fun κ ↦ Q (ofPartition κ)) μ
+
 /-- Schur-basis coordinate of $s_\nu \cdot h_r$ in $\Lambda_R^{n+r}$. -/
 @[simp, grind =]
 theorem stableSchurBasis_repr_stableSchur_mul_stableHsymm (ν : n.Partition) (r : ℕ)
@@ -161,6 +166,7 @@ theorem stableSchurBasis_repr_stableSchur_mul_stableHsymm (ν : n.Partition) (r 
         (stableSymmetricMul R n r (stableSchur R ν) (stableHsymm R r)) μ =
       if (ofPartition μ).InterlacedBy (ofPartition ν) then 1 else 0 := by
   rw [stableSymmetricMul_stableSchur_stableHsymm, stableSchurBasis_repr_sum_filter]
+
 /-- Schur-basis coordinate of $s_\nu \cdot e_r$ in $\Lambda_R^{n+r}$. -/
 @[simp, grind =]
 theorem stableSchurBasis_repr_stableSchur_mul_stableEsymm (ν : n.Partition) (r : ℕ)
@@ -169,6 +175,7 @@ theorem stableSchurBasis_repr_stableSchur_mul_stableEsymm (ν : n.Partition) (r 
         (stableSymmetricMul R n r (stableSchur R ν) (stableEsymm R r)) μ =
       if (ofPartition μ).IsVerticalStrip (ofPartition ν) then 1 else 0 := by
   rw [stableSymmetricMul_stableSchur_stableEsymm, stableSchurBasis_repr_sum_filter]
+
 /-- Schur-basis coordinate of the degree-$(n+r)$ component of $h_r \cdot s_\nu$ in $\Lambda_R$. -/
 @[simp, grind =]
 theorem stableSchurBasis_repr_of_stableHsymm_mul_of_stableSchur (r : ℕ) (ν : n.Partition)
@@ -179,6 +186,7 @@ theorem stableSchurBasis_repr_of_stableHsymm_mul_of_stableSchur (r : ℕ) (ν : 
       if (ofPartition μ).InterlacedBy (ofPartition ν) then 1 else 0 := by
   rw [SymmetricFunction.of_stableHsymm_mul_of_stableSchur]
   exact stableSchurBasis_repr_sum_of_filter_cast rfl (·.InterlacedBy (ofPartition ν)) μ
+
 /-- Schur-basis coordinate of the degree-$(n+r)$ component of $e_r \cdot s_\nu$ in $\Lambda_R$. -/
 @[simp, grind =]
 theorem stableSchurBasis_repr_of_stableEsymm_mul_of_stableSchur (r : ℕ) (ν : n.Partition)
@@ -201,12 +209,14 @@ private theorem sort_replicate_ge (k c : ℕ) :
   | succ k ih =>
     rw [Multiset.replicate_succ, Multiset.sort_cons c (Multiset.replicate k c) (· ≥ ·)
       fun b hb ↦ by rw [Multiset.eq_of_mem_replicate hb], ih, List.replicate_succ]
+
 private theorem card_filter_replicate (p : ℕ → Prop) [DecidablePred p] (k c : ℕ) :
     ((Multiset.replicate k c).filter p).card = if p c then k else 0 := by
   induction k with
   | zero => simp
   | succ k ih =>
     rw [Multiset.replicate_succ, Multiset.filter_cons]; split_ifs with h <;> simp [ih, h]
+
 /-- The partition $(a, 2^k)$ of $a + 2k$ ($a \ge 2$), with parts `a ::ₘ Multiset.replicate k 2`. -/
 def twoRowTail (a k : ℕ) (ha : 2 ≤ a) : (a + 2 * k).Partition where
   parts := a ::ₘ Multiset.replicate k 2
@@ -215,16 +225,20 @@ def twoRowTail (a k : ℕ) (ha : 2 ≤ a) : (a + 2 * k).Partition where
     · omega
     · rw [Multiset.eq_of_mem_replicate hx]; omega
   parts_sum := by simp [mul_comm]
+
 @[simp, grind =] theorem twoRowTail_parts (a k : ℕ) (ha : 2 ≤ a) :
     (twoRowTail a k ha).parts = a ::ₘ Multiset.replicate k 2 := (rfl)
+
 /-- Number of parts of `twoRowTail a k ha`: $\ell(a, 2^k) = k + 1$. -/
 theorem card_parts_twoRowTail (a k : ℕ) (ha : 2 ≤ a) :
     (twoRowTail a k ha).parts.card = k + 1 := by simp
+
 /-- Decreasingly sorted parts of `twoRowTail a k ha`: `a :: List.replicate k 2`. -/
 theorem sort_parts_twoRowTail (a k : ℕ) (ha : 2 ≤ a) :
     (twoRowTail a k ha).parts.sort (· ≥ ·) = a :: List.replicate k 2 := by
   rw [twoRowTail_parts, Multiset.sort_cons a (Multiset.replicate k 2) (· ≥ ·)
     fun b hb ↦ by rw [Multiset.eq_of_mem_replicate hb]; exact ha, sort_replicate_ge]
+
 /-- Row lengths of $(a, 2^k)$: $a$ at row $0$, $2$ for $1 \le i \le k$, and $0$ for $i > k$. -/
 @[grind =] theorem rowLen_ofPartition_twoRowTail (a k : ℕ) (ha : 2 ≤ a) (i : ℕ) :
     (ofPartition (twoRowTail a k ha)).rowLen i =
@@ -237,6 +251,7 @@ theorem sort_parts_twoRowTail (a k : ℕ) (ha : 2 ≤ a) :
     · rw [ite_eq_left (by omega), List.getD_eq_getElem _ _ (by simpa using hi),
         List.getElem_replicate]
     · rw [ite_eq_right (by omega), List.getD_eq_default _ _ (by simpa using not_lt.mp hi)]
+
 /-- Column lengths of $(a, 2^k)$: $k + 1$ for $j < 2$, $1$ for $2 \le j < a$, $0$ for $j \ge a$. -/
 @[grind =] theorem colLen_ofPartition_twoRowTail (a k : ℕ) (ha : 2 ≤ a) (j : ℕ) :
     (ofPartition (twoRowTail a k ha)).colLen j =
@@ -245,9 +260,11 @@ theorem sort_parts_twoRowTail (a k : ℕ) (ha : 2 ≤ a) :
   by_cases hj2 : j < 2
   · simp [hj2, hj2.trans_le ha, card_filter_replicate, add_comm]
   · by_cases hja : j < a <;> simp [hj2, hja, card_filter_replicate]
+
 /-- Number of cells of `ofPartition (twoRowTail a k ha)`. -/
 theorem card_ofPartition_twoRowTail (a k : ℕ) (ha : 2 ≤ a) :
     (ofPartition (twoRowTail a k ha)).card = a + 2 * k := YoungDiagram.card_ofPartition _
+
 /-- The two-column partition $(2^k, 1^m)$ of $2k + m$, with parts
 `Multiset.replicate k 2 + Multiset.replicate m 1`. -/
 def twoOne (k m : ℕ) : (2 * k + m).Partition where
@@ -255,10 +272,13 @@ def twoOne (k m : ℕ) : (2 * k + m).Partition where
   parts_pos {x} hx := by
     rcases Multiset.mem_add.mp hx with hx | hx <;> · rw [Multiset.eq_of_mem_replicate hx]; omega
   parts_sum := by simp [mul_comm]
+
 @[simp, grind =] theorem twoOne_parts (k m : ℕ) :
     (twoOne k m).parts = Multiset.replicate k 2 + Multiset.replicate m 1 := (rfl)
+
 /-- Number of parts of `twoOne k m`: $\ell(2^k, 1^m) = k + m$. -/
 theorem card_parts_twoOne (k m : ℕ) : (twoOne k m).parts.card = k + m := by simp
+
 /-- Decreasingly sorted parts of `twoOne k m`: `List.replicate k 2 ++ List.replicate m 1`. -/
 theorem sort_parts_twoOne (k m : ℕ) :
     (twoOne k m).parts.sort (· ≥ ·) = List.replicate k 2 ++ List.replicate m 1 := by
@@ -272,6 +292,7 @@ theorem sort_parts_twoOne (k m : ℕ) :
         · rw [Multiset.eq_of_mem_replicate hb]
         · rw [Multiset.eq_of_mem_replicate hb]; omega,
       ih, List.replicate_succ, List.cons_append]
+
 /-- Row lengths of $(2^k, 1^m)$: $2$ for $i < k$, $1$ for $k \le i < k + m$, and $0$ otherwise. -/
 @[grind =] theorem rowLen_ofPartition_twoOne (k m i : ℕ) :
     (ofPartition (twoOne k m)).rowLen i =
@@ -286,6 +307,7 @@ theorem sort_parts_twoOne (k m : ℕ) :
         List.getElem_append_right (by simpa using not_lt.mp hik)]
       simp
     · rw [ite_eq_right him, List.getD_eq_default _ _ (by simpa using not_lt.mp him)]
+
 /-- Column lengths of $(2^k, 1^m)$: $k + m$ at $j = 0$, $k$ at $j = 1$, and $0$ for $j \ge 2$. -/
 @[grind =] theorem colLen_ofPartition_twoOne (k m j : ℕ) :
     (ofPartition (twoOne k m)).colLen j =
@@ -293,6 +315,7 @@ theorem sort_parts_twoOne (k m : ℕ) :
   rw [YoungDiagram.colLen_ofPartition, twoOne_parts, Multiset.filter_add, Multiset.card_add,
     card_filter_replicate, card_filter_replicate]
   rcases j with _ | _ | j <;> simp
+
 /-- Number of cells of `ofPartition (twoOne k m)`. -/
 theorem card_ofPartition_twoOne (k m : ℕ) :
     (ofPartition (twoOne k m)).card = 2 * k + m := YoungDiagram.card_ofPartition _
@@ -305,6 +328,7 @@ variable {R : Type*} [CommRing R]
 private theorem sum_range_rowLen_le_card (D : YoungDiagram) (M : ℕ) :
     ∑ i ∈ Finset.range M, D.rowLen i ≤ D.card := by
   rw [D.sum_range_rowLen_eq_card_filter_fst]; exact Finset.card_filter_le _ _
+
 private theorem isVerticalStrip_twoRowTail_iff {D : YoungDiagram} {j k : ℕ} :
     D.IsVerticalStrip (ofPartition (Nat.Partition.twoRowTail (j + 2) k (by omega))) ↔
       (j + 2 ≤ D.rowLen 0 ∧ D.rowLen 0 ≤ j + 3) ∧
@@ -328,6 +352,7 @@ private theorem isVerticalStrip_twoRowTail_iff {D : YoungDiagram} {j k : ℕ} :
       by_cases hik : i ≤ k
       · rw [ite_eq_left hik]; exact hmid i (by omega) hik
       · rw [ite_eq_right hik]; exact ⟨Nat.zero_le _, htail i (by omega)⟩
+
 private theorem eq_twoOne_of_rowLen_zero_eq_two {k m : ℕ} {μ : (2 * (k + 1) + m).Partition}
     (h0 : (ofPartition μ).rowLen 0 = 2)
     (hmid : ∀ i, 1 ≤ i → i ≤ k → 2 ≤ (ofPartition μ).rowLen i ∧ (ofPartition μ).rowLen i ≤ 3)
@@ -382,6 +407,7 @@ private theorem eq_twoOne_of_rowLen_zero_eq_two {k m : ℕ} {μ : (2 * (k + 1) +
         (sum_range_rowLen_le_card D (i + 1))
       have hcardD : D.card = 2 * (k + 1) + m := YoungDiagram.card_ofPartition μ
       omega
+
 private theorem sum_alternating_isVerticalStrip_twoRowTail (k m : ℕ)
     (μ : (2 * (k + 1) + m).Partition) :
     (∑ j ∈ Finset.range (m + 1),
@@ -477,6 +503,7 @@ theorem sum_alternating_stableEsymm_mul_stableSchur_twoRowTail (k m : ℕ) :
     have hjm : j ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
     have hne : d ≠ (m - j) + (j + 2 + 2 * k) := by omega
     rw [DirectSum.smul_apply, DirectSum.of_mul_of, DirectSum.of_eq_of_ne _ _ _ hne, smul_zero]
+
 /-- `k ≥ 1` formulation of `sum_alternating_stableEsymm_mul_stableSchur_twoRowTail`:
 $\sum_{j=0}^m (-1)^j e_{m-j} s_{(j+2, 2^{k-1})} = s_{(2^k, 1^m)}$ for all $k \ge 1$ and
 $m \in \mathbb{N}$. -/
@@ -506,6 +533,7 @@ private theorem coeff_monomial_mul' {S : Type*} [Semiring S] (k d : ℕ) (r : S)
     exact Finset.sum_eq_zero fun x hx ↦ by
       rw [Polynomial.coeff_monomial, Finsupp.single_apply,
         ite_eq_right (by have := Finset.mem_antidiagonal.mp hx; omega), zero_mul]
+
 private theorem of_stableSchur_twoRowTail_congr {R : Type*} [CommSemiring R] {a₁ a₂ k : ℕ}
     (ha₁ : 2 ≤ a₁) (h : a₁ = a₂) :
     (DirectSum.of _ (a₁ + 2 * k) (stableSchur R (Nat.Partition.twoRowTail a₁ k ha₁)) :
@@ -526,6 +554,7 @@ noncomputable def cycleKLSym (n : ℕ) : Polynomial (SymmetricFunction R) :=
           (stableSchur R (Nat.Partition.twoRowTail (n - 2 * i.1) i.1
             (by have := Finset.mem_range.mp i.2; omega))))
   else Polynomial.C (DirectSum.of _ n (stableHsymm R n))
+
 /-- Definitional expansion of `TauCeti.SymmetricFunction.cycleKLSym`. -/
 theorem cycleKLSym_def (n : ℕ) :
     cycleKLSym R n =
@@ -536,12 +565,14 @@ theorem cycleKLSym_def (n : ℕ) :
               (stableSchur R (Nat.Partition.twoRowTail (n - 2 * i.1) i.1
                 (by have := Finset.mem_range.mp i.2; omega))))
       else Polynomial.C (DirectSum.of _ n (stableHsymm R n)) := (rfl)
+
 /-- **Equivariant $Z$-polynomial symmetric function of the cycle matroid $C_n$**:
 $Z_n(t) = h_n t^{n-1} + \sum_{k=0}^{n-2} h_k t^k C_{n-k}(t) \in \Lambda_R[t]$. -/
 noncomputable def cycleZSym (n : ℕ) : Polynomial (SymmetricFunction R) :=
   Polynomial.monomial (n - 1) (DirectSum.of _ n (stableHsymm R n)) +
     ∑ k ∈ Finset.range (n - 1),
       Polynomial.monomial k (DirectSum.of _ k (stableHsymm R k)) * cycleKLSym R (n - k)
+
 /-- Definitional expansion of `TauCeti.SymmetricFunction.cycleZSym`. -/
 theorem cycleZSym_def (n : ℕ) :
     cycleZSym R n =
@@ -554,11 +585,14 @@ variable {R}
 theorem cycleKLSym_of_lt_two {n : ℕ} (hn : n < 2) :
     cycleKLSym R n = Polynomial.C (DirectSum.of _ n (stableHsymm R n)) := by
   rw [cycleKLSym_def, ite_eq_right (not_le.mpr hn)]
+
 @[simp, grind =] theorem cycleKLSym_zero : cycleKLSym R 0 = 1 := by
   rw [cycleKLSym_of_lt_two (by omega), stableHsymm_zero, of_stableSymmetricOne, map_one]
+
 @[simp, grind =]
 theorem cycleKLSym_one : cycleKLSym R 1 = Polynomial.C (DirectSum.of _ 1 (stableHsymm R 1)) :=
   cycleKLSym_of_lt_two (by omega)
+
 /-- Explicit $t^d$-coefficient of `cycleKLSym R n` for $n \ge 2$. -/
 theorem coeff_cycleKLSym_of_two_le {n : ℕ} (hn : 2 ≤ n) (d : ℕ) :
     (cycleKLSym R n).coeff d =
@@ -575,11 +609,13 @@ theorem coeff_cycleKLSym_of_two_le {n : ℕ} (hn : 2 ≤ n) (d : ℕ) :
   · rw [dite_eq_right hd]
     exact Finset.sum_eq_zero fun b _ ↦
       Polynomial.coeff_monomial_of_ne _ fun hEq ↦ hd (hEq ▸ Finset.mem_range.mp b.2)
+
 /-- **Kazhdan–Lusztig degree bound for cycle matroids**: for every $n \ge 2$ and $d \in \mathbb{N}$
 with $n - 1 \le 2d$, the $t^d$-coefficient of `cycleKLSym R n` vanishes. -/
 theorem coeff_cycleKLSym_eq_zero_of_le {n d : ℕ} (hn : 2 ≤ n) (hd : n - 1 ≤ 2 * d) :
     (cycleKLSym R n).coeff d = 0 := by
   rw [coeff_cycleKLSym_of_two_le hn, dite_eq_right (by omega)]
+
 @[simp, grind =] theorem coeff_cycleKLSym_zero_of_two_le {n : ℕ} (hn : 2 ≤ n) :
     (cycleKLSym R n).coeff 0 = DirectSum.of _ n (stableHsymm R n) := by
   rw [coeff_cycleKLSym_of_two_le hn, dite_eq_left (by omega)]
@@ -590,10 +626,13 @@ theorem coeff_cycleKLSym_eq_zero_of_le {n d : ℕ} (hn : 2 ≤ n) (hd : n - 1 �
   have hp : Nat.Partition.twoRowTail n 0 hn = _root_.Nat.Partition.indiscrete n :=
     _root_.Nat.Partition.ext (by simp [_root_.Nat.Partition.indiscrete_parts (by omega : n ≠ 0)])
   rw [hp]; simp
+
 @[simp, grind =] theorem cycleZSym_zero : cycleZSym R 0 = 1 := by rw [cycleZSym_def]; simp
+
 @[simp, grind =]
 theorem cycleZSym_one : cycleZSym R 1 = Polynomial.C (DirectSum.of _ 1 (stableHsymm R 1)) := by
   rw [cycleZSym_def]; simp [Polynomial.monomial_zero_left]
+
 /-- **$Z$-polynomial degree bound for cycle matroids**: for all $n, d \in \mathbb{N}$ with
 $n - 1 < d$, `(cycleZSym R n).coeff d = 0`. -/
 theorem coeff_cycleZSym_eq_zero_of_lt {n d : ℕ} (hd : n - 1 < d) :
@@ -606,6 +645,7 @@ theorem coeff_cycleZSym_eq_zero_of_lt {n d : ℕ} (hd : n - 1 < d) :
   · rw [coeff_monomial_mul', ite_eq_left hkd,
       coeff_cycleKLSym_eq_zero_of_le (by omega) (by omega), mul_zero]
   · rw [coeff_monomial_mul', ite_eq_right hkd]
+
 @[simp, grind =] theorem coeff_cycleZSym_zero (n : ℕ) :
     (cycleZSym R n).coeff 0 = DirectSum.of _ n (stableHsymm R n) := by
   rcases lt_or_ge n 2 with hn | hn
@@ -616,6 +656,7 @@ theorem coeff_cycleZSym_eq_zero_of_lt {n d : ℕ} (hd : n - 1 < d) :
         (fun hnot ↦ absurd (Finset.mem_range.mpr (by omega)) hnot),
       coeff_monomial_mul', ite_eq_left le_rfl, Nat.sub_zero, Nat.sub_zero,
       coeff_cycleKLSym_zero_of_two_le hn, stableHsymm_zero, of_stableSymmetricOne, one_mul]
+
 @[simp, grind =] theorem coeff_cycleZSym_pred (n : ℕ) :
     (cycleZSym R n).coeff (n - 1) = DirectSum.of _ n (stableHsymm R n) := by
   rw [cycleZSym_def, Polynomial.coeff_add, Polynomial.coeff_monomial_same,
@@ -623,6 +664,7 @@ theorem coeff_cycleZSym_eq_zero_of_lt {n d : ℕ} (hd : n - 1 < d) :
   have hkn : k < n - 1 := Finset.mem_range.mp hk
   rw [coeff_monomial_mul', ite_eq_left hkn.le,
     coeff_cycleKLSym_eq_zero_of_le (by omega) (by omega), mul_zero]
+
 private theorem coeff_cycleZSym_interior {n d : ℕ} (hd1 : 1 ≤ d) (hd2 : d ≤ n - 2) :
     (cycleZSym R n).coeff d =
       ∑ i ∈ (Finset.range (min d (n - 2 - d) + 1)).attach,
@@ -694,6 +736,7 @@ private theorem interlacedBy_twoRowTail_iff {D : YoungDiagram} {a i : ℕ} (ha :
       · rw [ite_eq_right hti]
         exact ⟨Nat.le_zero.mpr (Nat.eq_zero_of_le_zero
           ((D.rowLen_anti (i + 2) (t + 1) (by omega)).trans hzero.le)), Nat.zero_le _⟩
+
 private theorem card_eq_rowLen_zero_add_one_add_colLen {D : YoungDiagram}
     (h1 : 2 ≤ D.rowLen 1) (h2 : D.rowLen 2 ≤ 2) :
     D.card + 4 = D.rowLen 0 + D.rowLen 1 + D.colLen 0 + D.colLen 1 := by
@@ -720,6 +763,7 @@ private theorem card_eq_rowLen_zero_add_one_add_colLen {D : YoungDiagram}
       omega
     rw [Finset.sum_congr rfl hEq, Finset.sum_const, Nat.card_Ico, smul_eq_mul, mul_one]
   omega
+
 private theorem cycle_dual_conditions {n d : ℕ} (hd1 : 1 ≤ d) (hd2 : d ≤ n - 2)
     {D : YoungDiagram} (hcardD : D.card = n) {i : ℕ} (hi : i ≤ min d (n - 2 - d))
     (hint : D.InterlacedBy (ofPartition (Nat.Partition.twoRowTail (n - d - i) i
@@ -770,6 +814,7 @@ private theorem cycle_dual_conditions {n d : ℕ} (hd1 : 1 ≤ d) (hd2 : d ≤ n
     dsimp only
     exact ⟨by omega, ⟨by omega, by omega⟩, by omega, ⟨by omega, by omega⟩,
       fun t ht1 ht0 ↦ absurd ht1 (by omega), by rwa [hi'_eq]⟩
+
 private theorem card_interlacedBy_cycle_step {n d : ℕ} (hd1 : 1 ≤ d) (hd2 : d ≤ n - 2)
     {D : YoungDiagram} (hcardD : D.card = n) {i : ℕ} (hi : i ≤ min d (n - 2 - d))
     (hint : D.InterlacedBy (ofPartition (Nat.Partition.twoRowTail (n - d - i) i
@@ -887,6 +932,7 @@ theorem coeff_one_cycleKLSym_four_ne_zero : (cycleKLSym R 4).coeff 1 ≠ 0 := by
   simp only [DirectSum.of_eq_same, ← stableSchurBasis_apply, Module.Basis.repr_self,
     Finsupp.single_eq_same, DirectSum.zero_apply, map_zero, Finsupp.zero_apply] at hrepr
   exact one_ne_zero hrepr
+
 /-- Over any nontrivial commutative ring $R$, `(cycleZSym R 4).coeff 1 ≠ (cycleZSym R 4).coeff 0`.
 Its $s_{(2, 2)}$-coordinate is $1$, whereas that of $h_4 = s_{(4)}$ is $0$. -/
 theorem coeff_one_cycleZSym_four_ne_coeff_zero :

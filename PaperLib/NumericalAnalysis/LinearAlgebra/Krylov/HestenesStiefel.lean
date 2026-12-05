@@ -52,39 +52,52 @@ variable {I : Type*} [Fintype I]
 /-- Preconditioned step size $\alpha = (r^{\mathsf{T}} S r) / (p^{\mathsf{T}} H p)$. -/
 noncomputable def PCGState.alpha (H S : Matrix I I ℝ) (st : PCGState I) : ℝ :=
   (st.r ⬝ᵥ (S *ᵥ st.r)) / (st.p ⬝ᵥ (H *ᵥ st.p))
+
 theorem PCGState.alpha_def (H S : Matrix I I ℝ) (st : PCGState I) :
     st.alpha H S = (st.r ⬝ᵥ (S *ᵥ st.r)) / (st.p ⬝ᵥ (H *ᵥ st.p)) := rfl
+
 /-- Unpreconditioned CG step size $(r^{\mathsf{T}} r) / (p^{\mathsf{T}} H p)$. -/
 noncomputable def PCGState.cgAlpha (H : Matrix I I ℝ) (st : PCGState I) : ℝ :=
   (st.r ⬝ᵥ st.r) / (st.p ⬝ᵥ (H *ᵥ st.p))
+
 theorem PCGState.cgAlpha_def (H : Matrix I I ℝ) (st : PCGState I) :
     st.cgAlpha H = (st.r ⬝ᵥ st.r) / (st.p ⬝ᵥ (H *ᵥ st.p)) := rfl
+
 /-- Preconditioned conjugation scalar $((r')^{\mathsf{T}} S r') / (r^{\mathsf{T}} S r)$. -/
 noncomputable def pcgBeta (S : Matrix I I ℝ) (r rNext : I → ℝ) : ℝ :=
   (rNext ⬝ᵥ (S *ᵥ rNext)) / (r ⬝ᵥ (S *ᵥ r))
+
 theorem pcgBeta_def (S : Matrix I I ℝ) (r rNext : I → ℝ) :
     pcgBeta S r rNext = (rNext ⬝ᵥ (S *ᵥ rNext)) / (r ⬝ᵥ (S *ᵥ r)) := rfl
+
 /-- Unpreconditioned conjugation scalar $((r')^{\mathsf{T}} r') / (r^{\mathsf{T}} r)$. -/
 noncomputable def cgBeta (r rNext : I → ℝ) : ℝ := (rNext ⬝ᵥ rNext) / (r ⬝ᵥ r)
+
 theorem cgBeta_def (r rNext : I → ℝ) : cgBeta r rNext = (rNext ⬝ᵥ rNext) / (r ⬝ᵥ r) := rfl
+
 /-- Initial state $(y_0, r_0, -S r_0)$ with $r_0 = g + H y_0$ for preconditioned CG. -/
 noncomputable def pcgInit (H S : Matrix I I ℝ) (g y₀ : I → ℝ) : PCGState I :=
   let r₀ := g + H *ᵥ y₀; ⟨y₀, r₀, -(S *ᵥ r₀)⟩
+
 /-- Initial state $(y_0, r_0, -r_0)$ with $r_0 = g + H y_0$ for unpreconditioned CG. -/
 noncomputable def cgInit (H : Matrix I I ℝ) (g y₀ : I → ℝ) : PCGState I :=
   let r₀ := g + H *ᵥ y₀; ⟨y₀, r₀, -r₀⟩
+
 /-- Single step $(y, r, p) \mapsto (y', r', -S r' + \beta_S(r, r') p)$ of preconditioned CG. -/
 noncomputable def pcgStep (H S : Matrix I I ℝ) (g : I → ℝ) (st : PCGState I) : PCGState I :=
   let α := st.alpha H S; let y' := st.y + α • st.p; let r' := g + H *ᵥ y'
   ⟨y', r', -(S *ᵥ r') + pcgBeta S st.r r' • st.p⟩
+
 /-- Single step $(y, r, p) \mapsto (y', r', -r' + \beta(r, r') p)$ of unpreconditioned CG. -/
 noncomputable def cgStep (H : Matrix I I ℝ) (g : I → ℝ) (st : PCGState I) : PCGState I :=
   let α := st.cgAlpha H; let y' := st.y + α • st.p; let r' := g + H *ᵥ y'
   ⟨y', r', -r' + cgBeta st.r r' • st.p⟩
+
 /-- Iterated Hestenes–Stiefel preconditioned Conjugate Gradient state sequence. -/
 noncomputable def pcgRun (H S : Matrix I I ℝ) (g y₀ : I → ℝ) : ℕ → PCGState I
   | 0 => H.pcgInit S g y₀
   | k + 1 => H.pcgStep S g (H.pcgRun S g y₀ k)
+
 /-- Iterated Hestenes–Stiefel unpreconditioned Conjugate Gradient state sequence. -/
 noncomputable def cgRun (H : Matrix I I ℝ) (g y₀ : I → ℝ) : ℕ → PCGState I
   | 0 => H.cgInit g y₀
@@ -93,22 +106,33 @@ noncomputable def cgRun (H : Matrix I I ℝ) (g y₀ : I → ℝ) : ℕ → PCGS
 section BasicSimp
 variable (H S : Matrix I I ℝ) (g y₀ : I → ℝ)
 theorem pcgInit_def : H.pcgInit S g y₀ = ⟨y₀, g + H *ᵥ y₀, -(S *ᵥ (g + H *ᵥ y₀))⟩ := rfl
+
 @[simp, grind =] theorem pcgInit_r : (H.pcgInit S g y₀).r = g + H *ᵥ y₀ := rfl
+
 @[simp, grind =] theorem pcgInit_p : (H.pcgInit S g y₀).p = -(S *ᵥ (g + H *ᵥ y₀)) := rfl
+
 @[simp, grind =] theorem pcgInit_zero_right : H.pcgInit S g 0 = ⟨0, g, -(S *ᵥ g)⟩ := by
   simp [pcgInit_def]
+
 theorem cgInit_def : H.cgInit g y₀ = ⟨y₀, g + H *ᵥ y₀, -(g + H *ᵥ y₀)⟩ := rfl
+
 @[simp, grind =] theorem cgInit_zero_right : H.cgInit g 0 = ⟨0, g, -g⟩ := by simp [cgInit_def]
+
 theorem pcgStep_def (st : PCGState I) : H.pcgStep S g st =
     (let α := st.alpha H S; let y' := st.y + α • st.p; let r' := g + H *ᵥ y'
       ⟨y', r', -(S *ᵥ r') + pcgBeta S st.r r' • st.p⟩) := rfl
+
 theorem cgStep_def (st : PCGState I) : H.cgStep g st =
     (let α := st.cgAlpha H; let y' := st.y + α • st.p; let r' := g + H *ᵥ y'
       ⟨y', r', -r' + cgBeta st.r r' • st.p⟩) := rfl
+
 @[simp, grind =] theorem pcgRun_zero : H.pcgRun S g y₀ 0 = H.pcgInit S g y₀ := rfl
+
 @[simp, grind =] theorem pcgRun_succ (k : ℕ) :
     H.pcgRun S g y₀ (k + 1) = H.pcgStep S g (H.pcgRun S g y₀ k) := rfl
+
 @[simp, grind =] theorem cgRun_zero : H.cgRun g y₀ 0 = H.cgInit g y₀ := rfl
+
 @[simp, grind =] theorem cgRun_succ (k : ℕ) :
     H.cgRun g y₀ (k + 1) = H.cgStep g (H.cgRun g y₀ k) := rfl
 end BasicSimp
@@ -117,12 +141,16 @@ section OneBridges
 variable [DecidableEq I] (H : Matrix I I ℝ) (g y₀ : I → ℝ)
 @[simp, grind =] theorem PCGState.alpha_one (st : PCGState I) : st.alpha H 1 = st.cgAlpha H := by
   simp [PCGState.alpha_def, PCGState.cgAlpha_def]
+
 @[simp, grind =] theorem pcgBeta_one (r rNext : I → ℝ) :
     pcgBeta (1 : Matrix I I ℝ) r rNext = cgBeta r rNext := by simp [pcgBeta_def, cgBeta_def]
+
 @[simp, grind =] theorem pcgInit_one : H.pcgInit 1 g y₀ = H.cgInit g y₀ := by
   ext <;> simp [pcgInit_def, cgInit_def]
+
 @[simp, grind =] theorem pcgStep_one (st : PCGState I) : H.pcgStep 1 g st = H.cgStep g st := by
   ext <;> simp [pcgStep_def, cgStep_def]
+
 /-- Preconditioned CG with identity preconditioner `S = 1` agrees at every step with `cgRun`. -/
 @[simp, grind =] theorem pcgRun_one (k : ℕ) : H.pcgRun 1 g y₀ k = H.cgRun g y₀ k := by
   induction k with
@@ -135,29 +163,37 @@ variable (H S : Matrix I I ℝ) (g y₀ : I → ℝ)
 /-- Primal iterate update $y_{k+1} = y_k + \alpha_k p_k$ for `Matrix.pcgRun`. -/
 theorem pcgRun_y_succ (k : ℕ) : (H.pcgRun S g y₀ (k + 1)).y =
     (H.pcgRun S g y₀ k).y + (H.pcgRun S g y₀ k).alpha H S • (H.pcgRun S g y₀ k).p := rfl
+
 /-- Primal iterate update $y_{k+1} = y_k + \alpha_k^{\mathrm{CG}} p_k$ for `Matrix.cgRun`. -/
 theorem cgRun_y_succ (k : ℕ) : (H.cgRun g y₀ (k + 1)).y =
     (H.cgRun g y₀ k).y + (H.cgRun g y₀ k).cgAlpha H • (H.cgRun g y₀ k).p := rfl
+
 /-- Exact residual invariant $r_k = g + H y_k$ for `Matrix.pcgRun`. -/
 theorem pcgRun_r_eq (k : ℕ) : (H.pcgRun S g y₀ k).r = g + H *ᵥ (H.pcgRun S g y₀ k).y := by
   cases k <;> rfl
+
 /-- Exact residual invariant $r_k = g + H y_k$ for `Matrix.cgRun`. -/
 theorem cgRun_r_eq (k : ℕ) : (H.cgRun g y₀ k).r = g + H *ᵥ (H.cgRun g y₀ k).y := by
   cases k <;> rfl
+
 /-- Incremental residual recurrence $r_{k+1} = r_k + \alpha_k H p_k$ for `Matrix.pcgRun`. -/
 theorem pcgRun_r_succ (k : ℕ) : (H.pcgRun S g y₀ (k + 1)).r =
     (H.pcgRun S g y₀ k).r + (H.pcgRun S g y₀ k).alpha H S • (H *ᵥ (H.pcgRun S g y₀ k).p) := by
   rw [pcgRun_r_eq, pcgRun_y_succ, mulVec_add, mulVec_smul, ← add_assoc, ← pcgRun_r_eq]
+
 /-- Incremental residual recurrence $r_{k+1} = r_k + \alpha_k^{\mathrm{CG}} H p_k$ for `cgRun`. -/
 theorem cgRun_r_succ (k : ℕ) : (H.cgRun g y₀ (k + 1)).r =
     (H.cgRun g y₀ k).r + (H.cgRun g y₀ k).cgAlpha H • (H *ᵥ (H.cgRun g y₀ k).p) := by
   rw [cgRun_r_eq, cgRun_y_succ, mulVec_add, mulVec_smul, ← add_assoc, ← cgRun_r_eq]
+
 /-- Search-direction recurrence $p_{k+1} = -S r_{k+1} + \beta_S(r_k, r_{k+1}) p_k$ for `pcgRun`. -/
 theorem pcgRun_p_succ (k : ℕ) : (H.pcgRun S g y₀ (k + 1)).p = -(S *ᵥ (H.pcgRun S g y₀ (k + 1)).r) +
     pcgBeta S (H.pcgRun S g y₀ k).r (H.pcgRun S g y₀ (k + 1)).r • (H.pcgRun S g y₀ k).p := rfl
+
 /-- Search-direction recurrence $p_{k+1} = -r_{k+1} + \beta(r_k, r_{k+1}) p_k$ for `cgRun`. -/
 theorem cgRun_p_succ (k : ℕ) : (H.cgRun g y₀ (k + 1)).p = -(H.cgRun g y₀ (k + 1)).r +
     cgBeta (H.cgRun g y₀ k).r (H.cgRun g y₀ (k + 1)).r • (H.cgRun g y₀ k).p := rfl
+
 /-- Displacement $y_k - y_0 \in \mathrm{span}\{p_0, \dots, p_{k-1}\}$ for `Matrix.pcgRun`. -/
 theorem pcgRun_y_sub_mem_span (k : ℕ) : (H.pcgRun S g y₀ k).y - y₀ ∈
     Submodule.span ℝ ((fun j ↦ (H.pcgRun S g y₀ j).p) '' Set.Iio k) := by
@@ -178,6 +214,7 @@ theorem pcgRun_p_eq_zero_of_r_eq_zero {H S : Matrix I I ℝ} {g y₀ : I → ℝ
   | zero => change -(S *ᵥ (H.pcgRun S g y₀ 0).r) = 0; rw [hr, mulVec_zero, neg_zero]
   | succ k => rw [pcgRun_p_succ, hr, pcgBeta_def, mulVec_zero, neg_zero, zero_dotProduct,
       zero_div, zero_smul, add_zero]
+
 /-- Post-convergence stationarity of `Matrix.pcgRun` for all $m \ge k$ once $r_k = 0$. -/
 theorem pcgRun_stationary_of_r_eq_zero {H S : Matrix I I ℝ} {g y₀ : I → ℝ} {k m : ℕ}
     (hr : (H.pcgRun S g y₀ k).r = 0) (hkm : k ≤ m) :
@@ -193,6 +230,7 @@ theorem pcgRun_stationary_of_r_eq_zero {H S : Matrix I I ℝ} {g y₀ : I → �
       rw [pcgRun_y_succ, hα, zero_smul, add_zero, hy]
     have hr' : (H.pcgRun S g y₀ (m + 1)).r = 0 := by rw [pcgRun_r_eq, hy', ← pcgRun_r_eq, hr]
     exact ⟨hy', hr', pcgRun_p_eq_zero_of_r_eq_zero hr'⟩
+
 /-- Post-convergence stationarity of `Matrix.cgRun` for all $m \ge k$ once $r_k = 0$. -/
 theorem cgRun_stationary_of_r_eq_zero {H : Matrix I I ℝ} {g y₀ : I → ℝ} {k m : ℕ}
     (hr : (H.cgRun g y₀ k).r = 0) (hkm : k ≤ m) :
@@ -211,9 +249,11 @@ variable {I : Type*} [Fintype I] {H S : Matrix I I ℝ}
 private lemma dotProduct_mulVec_symm {M : Matrix I I ℝ} (hM : M.IsSymm) (u v : I → ℝ) :
     u ⬝ᵥ (M *ᵥ v) = v ⬝ᵥ (M *ᵥ u) := by
   rw [dotProduct_mulVec, ← mulVec_transpose, hM.eq, dotProduct_comm]
+
 private lemma dotProduct_mulVec_pos_of_posDef {M : Matrix I I ℝ} (hM : M.PosDef) {v : I → ℝ}
     (hv : v ≠ 0) : 0 < v ⬝ᵥ (M *ᵥ v) := by
   simpa only [star_trivial] using hM.dotProduct_mulVec_pos hv
+
 private lemma dotProduct_eq_zero_of_mem_span {r w : I → ℝ} {s : Set (I → ℝ)}
     (hw : w ∈ Submodule.span ℝ s) (hs : ∀ v ∈ s, r ⬝ᵥ v = 0) : r ⬝ᵥ w = 0 := by
   let f : (I → ℝ) →ₗ[ℝ] ℝ :=
@@ -295,6 +335,7 @@ theorem pcgRun_orthog_of_pos_curv (hH : H.IsSymm) (hS : S.PosDef) (g y₀ : I �
             pcgBeta_def, inv_div]
           field_simp [hrSi.ne', hpk_curv.ne']; ring
     exact ⟨hrS_succ, hpH_succ, hrp_succ, halign_succ⟩
+
 /-- Unpreconditioned CG specialization of `Matrix.pcgRun_orthog_of_pos_curv` (no `[DecidableEq I]`).
 -/
 theorem cgRun_orthog_of_pos_curv (hH : H.IsSymm) (g y₀ : I → ℝ) {k : ℕ}
@@ -306,6 +347,7 @@ theorem cgRun_orthog_of_pos_curv (hH : H.IsSymm) (g y₀ : I → ℝ) {k : ℕ}
   classical
   simpa only [pcgRun_one, one_mulVec] using pcgRun_orthog_of_pos_curv hH Matrix.PosDef.one g y₀
     (k := k) (by simpa only [pcgRun_one] using hcurv)
+
 /-- Active-curvature identity $g^{\mathsf{T}} y_k = -y_k^{\mathsf{T}} H y_k$ for `pcgRun` at
 $y_0 = 0$. -/
 theorem pcgRun_dotProduct_grad_eq_neg_quad_of_pos_curv (hH : H.IsSymm) (hS : S.PosDef) (g : I → ℝ)
@@ -317,6 +359,7 @@ theorem pcgRun_dotProduct_grad_eq_neg_quad_of_pos_curv (hH : H.IsSymm) (hS : S.P
   have hry := dotProduct_eq_zero_of_mem_span hy_mem (by
     rintro _ ⟨j, hj, rfl⟩; exact (pcgRun_orthog_of_pos_curv hH hS g 0 hcurv).2.2.1 j hj)
   rw [pcgRun_r_eq, add_dotProduct, dotProduct_comm (H *ᵥ _) _] at hry; linarith
+
 /-- Active-curvature identity $g^{\mathsf{T}} y_k = -y_k^{\mathsf{T}} H y_k$ for `cgRun` at
 $y_0 = 0$. -/
 theorem cgRun_dotProduct_grad_eq_neg_quad_of_pos_curv (hH : H.IsSymm) (g : I → ℝ) {k : ℕ}
@@ -342,6 +385,7 @@ theorem pcgRun_pos_of_r_ne_zero (hH : H.PosDef) (hS : S.PosDef) {g y₀ : I → 
       rw [hp0, dotProduct_zero] at halign; linarith
     have hpH := dotProduct_mulVec_pos_of_posDef hH hpk
     exact ⟨hpk, hrS, hpH, div_pos hrS hpH⟩
+
 /-- **Unconditional bi-orthogonality, $H$-conjugacy, and alignment for `Matrix.pcgRun`**. -/
 theorem pcgRun_orthog (hH : H.PosDef) (hS : S.PosDef) (g y₀ : I → ℝ) (k : ℕ) :
     (∀ i j, i < j → j ≤ k → (H.pcgRun S g y₀ i).r ⬝ᵥ (S *ᵥ (H.pcgRun S g y₀ j).r) = 0) ∧
@@ -372,6 +416,7 @@ theorem pcgRun_orthog (hH : H.PosDef) (hS : S.PosDef) (g y₀ : I → ℝ) (k : 
           dotProduct_zero]
     · rw [hstat_k.2.1, zero_dotProduct]
     · rw [hstat_k.2.1, zero_dotProduct, zero_dotProduct, neg_zero]
+
 private lemma pcgRun_p_dotProduct_mulVec_eq_zero (hH : H.PosDef) (hS : S.PosDef) (g y₀ : I → ℝ)
     {i j : ℕ} (hij : i ≠ j) : (H.pcgRun S g y₀ i).p ⬝ᵥ (H *ᵥ (H.pcgRun S g y₀ j).p) = 0 := by
   rcases lt_trichotomy i j with hlt | rfl | hgt
@@ -379,12 +424,14 @@ private lemma pcgRun_p_dotProduct_mulVec_eq_zero (hH : H.PosDef) (hS : S.PosDef)
   · exact absurd rfl hij
   · rw [dotProduct_mulVec_symm (isSymm_of_posDef hH)]
     exact (pcgRun_orthog hH hS g y₀ i).2.1 j i hgt le_rfl
+
 /-- Equivalent step-size formula $\alpha_k = -(p_k^{\mathsf{T}} r_k) / (p_k^{\mathsf{T}} H p_k)$. -/
 theorem pcgRun_alpha_eq_neg_dotProduct_div (hH : H.PosDef) (hS : S.PosDef) (g y₀ : I → ℝ) (k : ℕ) :
     (H.pcgRun S g y₀ k).alpha H S = -((H.pcgRun S g y₀ k).p ⬝ᵥ (H.pcgRun S g y₀ k).r) /
       ((H.pcgRun S g y₀ k).p ⬝ᵥ (H *ᵥ (H.pcgRun S g y₀ k).p)) := by
   rw [PCGState.alpha_def, dotProduct_comm (H.pcgRun S g y₀ k).p (H.pcgRun S g y₀ k).r,
     (pcgRun_orthog hH hS g y₀ k).2.2.2, neg_neg]
+
 private lemma pcgRun_qpObj_lineSearch_sub (hH : H.PosDef) (hS : S.PosDef) {g y₀ : I → ℝ} {k : ℕ}
     (hr : (H.pcgRun S g y₀ k).r ≠ 0) (α : ℝ) :
     Optimization.qpObj H g ((H.pcgRun S g y₀ k).y + α • (H.pcgRun S g y₀ k).p) -
@@ -396,6 +443,7 @@ private lemma pcgRun_qpObj_lineSearch_sub (hH : H.PosDef) (hS : S.PosDef) {g y�
     dotProduct_smul, dotProduct_smul, mulVec_smul, smul_dotProduct, dotProduct_smul, mulVec_smul,
     smul_dotProduct, dotProduct_smul, (pcgRun_orthog hH hS g y₀ k).2.2.2]
   simp only [smul_eq_mul]; rw [PCGState.alpha_def]; field_simp [hpH.ne']; ring
+
 /-- Strict 1D line-search optimality: $\alpha \ne \alpha_k$ gives
 $C(y_{k+1}) < C(y_k + \alpha p_k)$. -/
 theorem qpObj_pcgRun_succ_lt_lineSearch (hH : H.PosDef) (hS : S.PosDef) {g y₀ : I → ℝ} {k : ℕ}
@@ -407,6 +455,7 @@ theorem qpObj_pcgRun_succ_lt_lineSearch (hH : H.PosDef) (hS : S.PosDef) {g y₀ 
       (α - (H.pcgRun S g y₀ k).alpha H S) ^ 2 :=
     mul_pos (mul_pos (by norm_num) hpH) (sq_pos_of_ne_zero (sub_ne_zero.mpr hα))
   linarith [pcgRun_qpObj_lineSearch_sub hH hS hr α]
+
 /-- Unique global 1D line-search minimizer of $\alpha \mapsto C(y_k + \alpha p_k)$ at $\alpha_k$. -/
 theorem existsUnique_isMinOn_qpObj_pcgRun_lineSearch (hH : H.PosDef) (hS : S.PosDef)
     {g y₀ : I → ℝ} {k : ℕ} (hr : (H.pcgRun S g y₀ k).r ≠ 0) :
@@ -442,6 +491,7 @@ private lemma apply_mem_krylovSubspace_succ {V : Type*} [AddCommGroup V] [Module
     rw [← mul_apply_eq_comp, ← pow_succ']
     exact Module.End.pow_apply_mem_krylovSubspace f v (Nat.succ_lt_succ hm)
   exact hle hu
+
 private lemma krylovSubspace_finrank_le_gen {V : Type*} [AddCommGroup V] [Module ℝ V]
     (f : Module.End ℝ V) (v : V) (k : ℕ) :
     Module.finrank ℝ (Module.End.krylovSubspace f v k) ≤ k := by
@@ -552,6 +602,7 @@ theorem span_pcgRun_p_eq_krylovSubspace (hH : H.PosDef) (hS : S.PosDef) (g y₀ 
         exact Submodule.smul_mem _ _ (Submodule.sub_mem _ hsr_j1 hsr_j)
       rw [hspan_eq_k₀, hspan₀, Module.End.krylovSubspace_eq_of_succ_eq
         ((Module.End.krylovSubspace_succ_eq_self_iff hk₀1).mpr hinv) hk₀_lt.le]
+
 /-- **Krylov subspace span equality for `Matrix.cgRun`** ($H \succ 0$). -/
 theorem span_cgRun_p_eq_krylovSubspace (hH : H.PosDef) (g y₀ : I → ℝ) (k : ℕ) :
     Submodule.span ℝ ((fun j ↦ (H.cgRun g y₀ j).p) '' Set.Iio k) =
@@ -571,6 +622,7 @@ private lemma qpObj_sub_pcgRun_eq (hH : H.PosDef) (hS : S.PosDef) {g y₀ y : I 
   have horth := dotProduct_eq_zero_of_mem_span hdiff
     (by rintro _ ⟨j, hj, rfl⟩; exact (pcgRun_orthog hH hS g y₀ k).2.2.1 j hj)
   rw [Optimization.qpObj_sub_eq (isSymm_of_posDef hH), ← pcgRun_r_eq, horth, zero_add]
+
 /-- **Expanding-subspace unique quadratic optimality of `Matrix.pcgRun`**. -/
 theorem existsUnique_isMinOn_affineSpan_pcgRun (hH : H.PosDef) (hS : S.PosDef) (g y₀ : I → ℝ)
     (k : ℕ) :
@@ -587,6 +639,7 @@ theorem existsUnique_isMinOn_affineSpan_pcgRun (hH : H.PosDef) (hS : S.PosDef) (
   have hpos := dotProduct_mulVec_pos_of_posDef hH (sub_ne_zero.mpr hne)
   have hle : Optimization.qpObj H g y ≤ Optimization.qpObj H g (H.pcgRun S g y₀ k).y := hy_min hmem
   linarith [qpObj_sub_pcgRun_eq hH hS hy]
+
 /-- Exact one-step quadratic decrease formula for `Matrix.pcgRun` when $r_k \ne 0$. -/
 theorem qpObj_pcgRun_succ_eq (hH : H.PosDef) (hS : S.PosDef) {g y₀ : I → ℝ} {k : ℕ}
     (hr : (H.pcgRun S g y₀ k).r ≠ 0) :
@@ -603,6 +656,7 @@ theorem qpObj_pcgRun_succ_eq (hH : H.PosDef) (hS : S.PosDef) {g y₀ : I → ℝ
       (1 / 2 : ℝ) * ((H.pcgRun S g y₀ k).r ⬝ᵥ (S *ᵥ (H.pcgRun S g y₀ k).r)) ^ 2 /
         ((H.pcgRun S g y₀ k).p ⬝ᵥ (H *ᵥ (H.pcgRun S g y₀ k).p)) := by field_simp [hpH.ne']
   linarith
+
 /-- Strict one-step quadratic cost reduction $C(y_{k+1}) < C(y_k)$ for `pcgRun` when $r_k \ne 0$. -/
 theorem qpObj_pcgRun_succ_lt_of_r_ne_zero (hH : H.PosDef) (hS : S.PosDef) {g y₀ : I → ℝ} {k : ℕ}
     (hr : (H.pcgRun S g y₀ k).r ≠ 0) :
@@ -613,6 +667,7 @@ theorem qpObj_pcgRun_succ_lt_of_r_ne_zero (hH : H.PosDef) (hS : S.PosDef) {g y�
   have hpos : 0 < (1 / 2 : ℝ) * ((H.pcgRun S g y₀ k).r ⬝ᵥ (S *ᵥ (H.pcgRun S g y₀ k).r)) ^ 2 /
       ((H.pcgRun S g y₀ k).p ⬝ᵥ (H *ᵥ (H.pcgRun S g y₀ k).p)) := by positivity
   linarith
+
 /-- Monotone non-increase of `Optimization.qpObj H g` along `Matrix.pcgRun`. -/
 theorem antitone_qpObj_pcgRun (hH : H.PosDef) (hS : S.PosDef) (g y₀ : I → ℝ) :
     Antitone (fun k : ℕ ↦ Optimization.qpObj H g (H.pcgRun S g y₀ k).y) :=
@@ -620,6 +675,7 @@ theorem antitone_qpObj_pcgRun (hH : H.PosDef) (hS : S.PosDef) (g y₀ : I → �
     by_cases hr : (H.pcgRun S g y₀ k).r = 0
     · rw [(pcgRun_stationary_of_r_eq_zero hr (Nat.le_succ k)).1]
     · exact (qpObj_pcgRun_succ_lt_of_r_ne_zero hH hS hr).le
+
 /-- **Zero-initial-point identity $g^{\mathsf{T}} y_k = -y_k^{\mathsf{T}} H y_k$ for `pcgRun`**. -/
 theorem pcgRun_dotProduct_grad_eq_neg_quad (hH : H.PosDef) (hS : S.PosDef) (g : I → ℝ) (k : ℕ) :
     g ⬝ᵥ (H.pcgRun S g 0 k).y = -((H.pcgRun S g 0 k).y ⬝ᵥ (H *ᵥ (H.pcgRun S g 0 k).y)) := by
@@ -629,15 +685,18 @@ theorem pcgRun_dotProduct_grad_eq_neg_quad (hH : H.PosDef) (hS : S.PosDef) (g : 
   have hry := dotProduct_eq_zero_of_mem_span hy_mem
     (by rintro _ ⟨j, hj, rfl⟩; exact (pcgRun_orthog hH hS g 0 k).2.2.1 j hj)
   rw [pcgRun_r_eq, add_dotProduct, dotProduct_comm (H *ᵥ _) _] at hry; linarith
+
 /-- **Zero-initial-point identity $g^{\mathsf{T}} y_k = -y_k^{\mathsf{T}} H y_k$ for `cgRun`**. -/
 theorem cgRun_dotProduct_grad_eq_neg_quad (hH : H.PosDef) (g : I → ℝ) (k : ℕ) :
     g ⬝ᵥ (H.cgRun g 0 k).y = -((H.cgRun g 0 k).y ⬝ᵥ (H *ᵥ (H.cgRun g 0 k).y)) := by
   classical
   simpa only [pcgRun_one] using pcgRun_dotProduct_grad_eq_neg_quad hH Matrix.PosDef.one g k
+
 private lemma qpObj_pcgRun_zero_init_eq (hH : H.PosDef) (hS : S.PosDef) (g : I → ℝ) (k : ℕ) :
     Optimization.qpObj H g (H.pcgRun S g 0 k).y =
       -(1 / 2 : ℝ) * ((H.pcgRun S g 0 k).y ⬝ᵥ (H *ᵥ (H.pcgRun S g 0 k).y)) := by
   rw [Optimization.qpObj_def, pcgRun_dotProduct_grad_eq_neg_quad hH hS g k]; ring
+
 /-- Strict negative objective $C(y_k) < 0$ for `pcgRun` from $y_0 = 0$ ($g \ne 0$, $0 < k$). -/
 theorem qpObj_pcgRun_zero_init_lt_zero (hH : H.PosDef) (hS : S.PosDef) {g : I → ℝ} (hg : g ≠ 0)
     {k : ℕ} (hk : 0 < k) : Optimization.qpObj H g (H.pcgRun S g 0 k).y < 0 := by
@@ -645,19 +704,23 @@ theorem qpObj_pcgRun_zero_init_lt_zero (hH : H.PosDef) (hS : S.PosDef) {g : I �
   have h1 : Optimization.qpObj H g (H.pcgRun S g 0 1).y < 0 := by
     simpa using qpObj_pcgRun_succ_lt_of_r_ne_zero hH hS hr0
   exact (antitone_qpObj_pcgRun hH hS g 0 (Nat.succ_le_of_lt hk)).trans_lt h1
+
 /-- Strict negative objective $C(y_k) < 0$ for `cgRun` from $y_0 = 0$ ($g \ne 0$, $0 < k$). -/
 theorem qpObj_cgRun_zero_init_lt_zero (hH : H.PosDef) {g : I → ℝ} (hg : g ≠ 0) {k : ℕ}
     (hk : 0 < k) : Optimization.qpObj H g (H.cgRun g 0 k).y < 0 := by
   classical simpa only [pcgRun_one] using qpObj_pcgRun_zero_init_lt_zero hH Matrix.PosDef.one hg hk
+
 /-- Strict half-curvature bound $-\tfrac{1}{2} y_k^{\mathsf{T}} H y_k < 0$ for `pcgRun`. -/
 theorem pcgRun_neg_half_quad_lt_zero (hH : H.PosDef) (hS : S.PosDef) {g : I → ℝ} (hg : g ≠ 0)
     {k : ℕ} (hk : 0 < k) :
     -(1 / 2 : ℝ) * ((H.pcgRun S g 0 k).y ⬝ᵥ (H *ᵥ (H.pcgRun S g 0 k).y)) < 0 := by
   rw [← qpObj_pcgRun_zero_init_eq hH hS g k]; exact qpObj_pcgRun_zero_init_lt_zero hH hS hg hk
+
 /-- Strict half-curvature bound $-\tfrac{1}{2} y_k^{\mathsf{T}} H y_k < 0$ for `cgRun`. -/
 theorem cgRun_neg_half_quad_lt_zero (hH : H.PosDef) {g : I → ℝ} (hg : g ≠ 0) {k : ℕ}
     (hk : 0 < k) : -(1 / 2 : ℝ) * ((H.cgRun g 0 k).y ⬝ᵥ (H *ᵥ (H.cgRun g 0 k).y)) < 0 := by
   classical simpa only [pcgRun_one] using pcgRun_neg_half_quad_lt_zero hH Matrix.PosDef.one hg hk
+
 /-- Strict directional descent $g^{\mathsf{T}} y_k < -\tfrac{1}{2} y_k^{\mathsf{T}} H y_k$
 (`pcgRun`). -/
 theorem pcgRun_dotProduct_grad_lt_neg_half_quad (hH : H.PosDef) (hS : S.PosDef) {g : I → ℝ}
@@ -666,6 +729,7 @@ theorem pcgRun_dotProduct_grad_lt_neg_half_quad (hH : H.PosDef) (hS : S.PosDef) 
       -(1 / 2 : ℝ) * ((H.pcgRun S g 0 k).y ⬝ᵥ (H *ᵥ (H.pcgRun S g 0 k).y)) := by
   have hnh := pcgRun_neg_half_quad_lt_zero hH hS hg hk
   rw [pcgRun_dotProduct_grad_eq_neg_quad hH hS g k]; linarith
+
 /-- Strict directional descent $g^{\mathsf{T}} y_k < -\tfrac{1}{2} y_k^{\mathsf{T}} H y_k$
 (`cgRun`). -/
 theorem cgRun_dotProduct_grad_lt_neg_half_quad (hH : H.PosDef) {g : I → ℝ} (hg : g ≠ 0) {k : ℕ}
@@ -673,11 +737,13 @@ theorem cgRun_dotProduct_grad_lt_neg_half_quad (hH : H.PosDef) {g : I → ℝ} (
     g ⬝ᵥ (H.cgRun g 0 k).y < -(1 / 2 : ℝ) * ((H.cgRun g 0 k).y ⬝ᵥ (H *ᵥ (H.cgRun g 0 k).y)) := by
   classical
   simpa only [pcgRun_one] using pcgRun_dotProduct_grad_lt_neg_half_quad hH Matrix.PosDef.one hg hk
+
 /-- Strict negative directional derivative $g^{\mathsf{T}} y_k < 0$ for `pcgRun` ($y_0 = 0$). -/
 theorem pcgRun_dotProduct_grad_lt_zero (hH : H.PosDef) (hS : S.PosDef) {g : I → ℝ} (hg : g ≠ 0)
     {k : ℕ} (hk : 0 < k) : g ⬝ᵥ (H.pcgRun S g 0 k).y < 0 :=
   (pcgRun_dotProduct_grad_lt_neg_half_quad hH hS hg hk).trans
     (pcgRun_neg_half_quad_lt_zero hH hS hg hk)
+
 /-- Strict negative directional derivative $g^{\mathsf{T}} y_k < 0$ for `cgRun` ($y_0 = 0$). -/
 theorem cgRun_dotProduct_grad_lt_zero (hH : H.PosDef) {g : I → ℝ} (hg : g ≠ 0) {k : ℕ}
     (hk : 0 < k) : g ⬝ᵥ (H.cgRun g 0 k).y < 0 :=
@@ -691,15 +757,18 @@ private lemma isUnit_sqrt_posDef {M : Matrix I I ℝ} (hM : M.PosDef) : IsUnit (
     rw [hM.posSemidef.det_sqrt, RCLike.sqrt_of_nonneg hM.posSemidef.det_nonneg]
     exact (Real.sqrt_pos.mpr hM.det_pos).ne'
   exact (CFC.sqrt M).isUnit_iff_isUnit_det.mpr hdet.isUnit
+
 private lemma toEuclideanLin_mul_apply_real (M N : Matrix I I ℝ) (v : EuclideanSpace ℝ I) :
     (M * N).toEuclideanLin v = M.toEuclideanLin (N.toEuclideanLin v) := by
   simp only [toEuclideanLin, ← LinearMap.comp_apply, ← toLpLin_mul_same]
+
 private lemma toEuclideanLin_inv_cancel {M : Matrix I I ℝ} (hM : IsUnit M)
     (v : EuclideanSpace ℝ I) :
     M⁻¹.toEuclideanLin (M.toEuclideanLin v) = v ∧ M.toEuclideanLin (M⁻¹.toEuclideanLin v) = v := by
   have hdet : IsUnit M.det := M.isUnit_iff_isUnit_det.mp hM
   exact ⟨by rw [← toEuclideanLin_mul_apply_real, nonsing_inv_mul M hdet]; simp [toEuclideanLin],
     by rw [← toEuclideanLin_mul_apply_real, mul_nonsing_inv M hdet]; simp [toEuclideanLin]⟩
+
 /-- **Petrov–Galerkin variational identification for `Matrix.pcgRun`**. -/
 theorem toLp_pcgRun_y_eq_pcgIterate (hH : H.PosDef) (hS : S.PosDef) (g y₀ : I → ℝ) (k : ℕ) :
     WithLp.toLp 2 (H.pcgRun S g y₀ k).y =
@@ -774,6 +843,7 @@ theorem toLp_pcgRun_y_eq_pcgIterate (hH : H.PosDef) (hS : S.PosDef) (g y₀ : I 
   have hyhat_eq : yhat = Hhat.cgIterate bhat y0hat k :=
     ((existsUnique_cgIterate_orthog hHhat bhat y0hat k).2 yhat hy_sub_mem).2.mp horth_hat
   rw [pcgIterate_def, ← hyhat_eq]; exact ((toEuclideanLin_inv_cancel hM_unit _).2).symm
+
 /-- **Petrov–Galerkin variational identification for `Matrix.cgRun`** ($H \succ 0$). -/
 theorem toLp_cgRun_y_eq_cgIterate (hH : H.PosDef) (g y₀ : I → ℝ) (k : ℕ) :
     WithLp.toLp 2 (H.cgRun g y₀ k).y = H.cgIterate (WithLp.toLp 2 (-g)) (WithLp.toLp 2 y₀) k := by
@@ -791,6 +861,7 @@ private lemma posDef_inv_real {R : Matrix I I ℝ} (hR : R.PosDef) : R⁻¹.PosD
   rw [hfac]
   exact hR.mul_mul_conjTranspose_same (Matrix.vecMul_injective_iff_isUnit.mpr
     (R⁻¹.isUnit_iff_isUnit_det.mpr (by rw [det_nonsing_inv]; exact hdet.ringInverse)))
+
 private lemma pcgIterate_neg_eq_neg_inv_mulVec_of_cgIterate_eq {H S : Matrix I I ℝ}
     (hH : H.PosDef) (hS : S.PosDef) (g y₀ : I → ℝ) {k : ℕ}
     (hcg : (H.pcgPrecondMatrix S).cgIterate
@@ -822,11 +893,13 @@ theorem pcgRun_eq_neg_inv_mulVec_of_card_le {H S : Matrix I I ℝ} (hH : H.PosDe
     (H.pcgRun S g y₀ k).y = -(H⁻¹ *ᵥ g) ∧ (H.pcgRun S g y₀ k).r = 0 :=
   pcgIterate_neg_eq_neg_inv_mulVec_of_cgIterate_eq hH hS g y₀
     (cgIterate_eq_of_card_le (posDef_pcgPrecondMatrix hH hS) _ _ hk)
+
 /-- **Natural finite termination of `Matrix.cgRun`** in at most $|I|$ steps ($|I| \le k$). -/
 theorem cgRun_eq_neg_inv_mulVec_of_card_le {H : Matrix I I ℝ} (hH : H.PosDef) (g y₀ : I → ℝ)
     {k : ℕ} (hk : Fintype.card I ≤ k) :
     (H.cgRun g y₀ k).y = -(H⁻¹ *ᵥ g) ∧ (H.cgRun g y₀ k).r = 0 := by
   simpa only [pcgRun_one] using pcgRun_eq_neg_inv_mulVec_of_card_le hH Matrix.PosDef.one g y₀ hk
+
 private lemma finrank_range_sub_one_toEuclideanLin_le_rank {R : Matrix I I ℝ} (hR : R.PosDef)
     (U : Matrix I I ℝ) :
     Module.finrank ℝ (LinearMap.range ((R + U).pcgPrecondMatrix R⁻¹ - 1).toEuclideanLin) ≤
@@ -852,6 +925,7 @@ private lemma finrank_range_sub_one_toEuclideanLin_le_rank {R : Matrix I I ℝ} 
       fun ⟨_, ⟨v, rfl⟩, hx⟩ ↦ ⟨WithLp.toLp 2 v, hx⟩⟩
   rw [hmap, LinearEquiv.finrank_map_eq]; change A.rank ≤ U.rank; rw [show A = M * U * M from hsub]
   exact (Matrix.rank_mul_le_left (M * U) M).trans (Matrix.rank_mul_le_right M U)
+
 private lemma mem_invtSubmodule_of_range_sub_one_le {A : Matrix I I ℝ}
     {V : Submodule ℝ (EuclideanSpace ℝ I)} (hV : LinearMap.range (A - 1).toEuclideanLin ≤ V) :
     V ∈ Module.End.invtSubmodule (A.toEuclideanLin : Module.End ℝ (EuclideanSpace ℝ I)) := by
@@ -859,6 +933,7 @@ private lemma mem_invtSubmodule_of_range_sub_one_le {A : Matrix I I ℝ}
   have hdiff : A.toEuclideanLin x - x ∈ V := hV ⟨x, by
     apply WithLp.ofLp_injective 2; simp [toEuclideanLin]⟩
   exact Submodule.mem_comap.mpr (by simpa only [add_sub_cancel] using Submodule.add_mem V hx hdiff)
+
 /-- **Identity-plus-low-rank PCG termination** in $\mathrm{rank}(U) + 1$ steps from any $y_0$. -/
 theorem pcgRun_add_eq_of_rank_add_one_le {R U : Matrix I I ℝ} (hR : R.PosDef)
     (hRU : (R + U).PosDef) (g y₀ : I → ℝ) {k : ℕ} (hk : U.rank + 1 ≤ k) :
@@ -881,6 +956,7 @@ theorem pcgRun_add_eq_of_rank_add_one_le {R U : Matrix I I ℝ} (hR : R.PosDef)
   exact pcgIterate_neg_eq_neg_inv_mulVec_of_cgIterate_eq hRU hRinv g y₀
     (cgIterate_eq_of_finrank_le (posDef_pcgPrecondMatrix hRU hRinv) bhat y0hat
       (show Module.finrank ℝ (Module.End.krylovSubmodule Hhat.toEuclideanLin r0hat) ≤ k by omega))
+
 /-- **One-step-faster identity-plus-low-rank PCG termination** in $\mathrm{rank}(U)$ steps from
 $y_0 = -R^{-1} g$. -/
 theorem pcgRun_add_diagInit_eq_of_rank_le {R U : Matrix I I ℝ} (hR : R.PosDef)
@@ -941,6 +1017,7 @@ theorem exists_cgRun_strict_descent_fin_two :
     by rw [hy1, hHinv_g]; intro h; have h0 := congr_fun h 0; norm_num at h0,
     by rw [hy1, Optimization.qpObj_def]; simp [H, g, Matrix.mulVec, dotProduct]; norm_num,
     by rw [hy1]; simp [g, dotProduct, Fin.sum_univ_two], hterm2.1.trans hHinv_g, hterm2.1, hterm2.2⟩
+
 /-- **Concrete `Fin 3` low-rank PCG termination sharpness witness**: for $R = \mathrm{diag}(1,2,3)$,
 rank-$1$ PSD $U = \mathrm{diag}(1,0,0)$, and $g = (2,1,1)^{\mathsf{T}}$, PCG from $y_0 = 0$ takes
 $\mathrm{rank}(U) + 1 = 2$ steps, whereas from $y_0 = -R^{-1} g$ it terminates in $1$ step. -/

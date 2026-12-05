@@ -84,19 +84,24 @@ theorem IsW0.curvatureTensor_apply_J (h : S.IsW0) (x : M) (u v w : TangentSpace 
 theorem IsW0.curv_apply_J_right (h : S.IsW0) (x : M) (u v w z : TangentSpace I x) :
     S.curv x u v (S.J x w) z = S.curv x u v w (S.J x z) := by
   rw [curv_apply, h.curvatureTensor_apply_J x u v w, S.metric_J_apply, curv_apply]
+
 theorem IsW0.curv_apply_J_J_right (h : S.IsW0) (x : M) (u v w z : TangentSpace I x) :
     S.curv x u v (S.J x w) (S.J x z) = -S.curv x u v w z := by
   rw [curv_apply, h.curvatureTensor_apply_J x u v w, S.metric_J_J, curv_apply]
+
 theorem IsW0.curv_apply_J_left (h : S.IsW0) (x : M) (u v w z : TangentSpace I x) :
     S.curv x (S.J x u) v w z = S.curv x u (S.J x v) w z := by
   rw [S.curv_swap_pairs, h.curv_apply_J_right x w z u v, ← S.curv_swap_pairs]
+
 theorem IsW0.curv_apply_J_J_left (h : S.IsW0) (x : M) (u v w z : TangentSpace I x) :
     S.curv x (S.J x u) (S.J x v) w z = -S.curv x u v w z := by
   rw [S.curv_swap_pairs, h.curv_apply_J_J_right x w z u v, ← S.curv_swap_pairs]
+
 theorem IsW0.curv_self_J (h : S.IsW0) (x : M) (u w z : TangentSpace I x) :
     S.curv x u (S.J x u) w z = 0 := by
   have h1 := h.curv_apply_J_left x u u w z
   have h2 := S.curv_antisymm_first x (S.J x u) u w z; linarith
+
 theorem IsW0.ricci_apply_J_left (h : S.IsW0) (x : M) (u v : TangentSpace I x) :
     S.ricci x (S.J x u) v = S.ricci x u (S.J x v) := by
   let b := Module.finBasis ℝ (TangentSpace I x)
@@ -114,17 +119,21 @@ theorem IsW0.ricci_apply_J_left (h : S.IsW0) (x : M) (u v : TangentSpace I x) :
   change ∑ i, S.curv x (d i) (S.J x u) v (b i) = ∑ i, S.curv x (d i) u (S.J x v) (b i)
   simp_rw [h1]; rw [hsh]
   exact Finset.sum_congr rfl fun i _ ↦ (h.curv_apply_J_right x _ u v (b i)).symm
+
 theorem IsW0.ricci_apply_J_J (h : S.IsW0) (x : M) (u v : TangentSpace I x) :
     S.ricci x (S.J x u) (S.J x v) = -S.ricci x u v := by
   rw [h.ricci_apply_J_left, S.J_apply_J, map_neg]
+
 theorem IsW0.secondAssociatedScalarCurv_eq_neg_scalarCurv (h : S.IsW0) (x : M) :
     S.secondAssociatedScalarCurv x = -S.scalarCurv x := by
   let b := Module.finBasis ℝ (TangentSpace I x)
   rw [S.secondAssociatedScalarCurv_eq_sum_dualBasis x b, S.scalarCurv_eq_double_sum_dualBasis x b]
   simp_rw [h.curv_apply_J_J_right, Finset.sum_neg_distrib]
+
 theorem IsW0.scalarCurv_add_secondAssociatedScalarCurv_eq_zero (h : S.IsW0) (x : M) :
     S.scalarCurv x + S.secondAssociatedScalarCurv x = 0 := by
   rw [h.secondAssociatedScalarCurv_eq_neg_scalarCurv, add_neg_cancel]
+
 theorem IsW0.hasPointwiseConstHolomorphicSectionalCurv_zero (h : S.IsW0) (x : M) :
     S.HasPointwiseConstHolomorphicSectionalCurv x 0 := by
   rw [hasPointwiseConstHolomorphicSectionalCurv_iff]
@@ -172,17 +181,20 @@ theorem stdNordenStructure4_curvatureTensor_eq_zero (x : EuclideanSpace ℝ (Fin
 theorem stdNordenStructure4_curv_eq_zero (x : EuclideanSpace ℝ (Fin 4)) :
     stdNordenStructure4.curv x = 0 := by
   ext u v w z; simp [stdNordenStructure4_curvatureTensor_eq_zero x]
+
 /-- Flat neutral `ℝ⁴` is Ricci-flat. -/
 theorem stdNordenStructure4_ricci_eq_zero (x : EuclideanSpace ℝ (Fin 4)) :
     stdNordenStructure4.ricci x = 0 := by
   rw [ricci_def]
   exact stdNordenStructure4.cov.ricciTensor_eq_zero_of_curvatureTensor_eq_zero x
     (stdNordenStructure4_curvatureTensor_eq_zero x)
+
 /-- Flat neutral `ℝ⁴` is scalar-flat (`τ = 0`). -/
 theorem stdNordenStructure4_scalarCurv_eq_zero (x : EuclideanSpace ℝ (Fin 4)) :
     stdNordenStructure4.scalarCurv x = 0 := by
   rw [scalarCurv_eq_metricTrace, stdNordenStructure4_ricci_eq_zero x,
     LinearMap.BilinForm.metricTrace_zero]
+
 /-- Flat neutral `ℝ⁴` has vanishing associated scalar curvature (`τ* = 0`). -/
 theorem stdNordenStructure4_associatedScalarCurv_eq_zero (x : EuclideanSpace ℝ (Fin 4)) :
     stdNordenStructure4.associatedScalarCurv x = 0 := by
@@ -192,11 +204,13 @@ theorem stdNordenStructure4_associatedScalarCurv_eq_zero (x : EuclideanSpace ℝ
       (stdNordenStructure4.J x).toLinearMap = 0 := by
     ext u v; rfl
   rw [hz, LinearMap.BilinForm.metricTrace_zero]
+
 /-- Flat neutral `ℝ⁴` has vanishing second associated scalar curvature (`τ** = 0`). -/
 theorem stdNordenStructure4_secondAssociatedScalarCurv_eq_zero (x : EuclideanSpace ℝ (Fin 4)) :
     stdNordenStructure4.secondAssociatedScalarCurv x = 0 := by
   rw [isW0_stdNordenStructure4.secondAssociatedScalarCurv_eq_neg_scalarCurv x,
     stdNordenStructure4_scalarCurv_eq_zero x, neg_zero]
+
 /-- Flat neutral `ℝ⁴` has vanishing Weyl conformal curvature tensor. -/
 theorem stdNordenStructure4_weylTensor_eq_zero (x : EuclideanSpace ℝ (Fin 4)) :
     stdNordenStructure4.weylTensor x = 0 := by
@@ -204,6 +218,7 @@ theorem stdNordenStructure4_weylTensor_eq_zero (x : EuclideanSpace ℝ (Fin 4)) 
   rw [weylTensor_apply, stdNordenStructure4_curv_eq_zero x,
     stdNordenStructure4_ricci_eq_zero x, stdNordenStructure4_scalarCurv_eq_zero x]
   simp [psi1_apply]
+
 /-- Flat neutral `ℝ⁴` has pointwise constant holomorphic sectional curvature `0`. -/
 theorem stdNordenStructure4_hasPointwiseConstHolomorphicSectionalCurv_zero
     (x : EuclideanSpace ℝ (Fin 4)) :

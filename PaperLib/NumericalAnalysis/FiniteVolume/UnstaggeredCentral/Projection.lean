@@ -79,48 +79,66 @@ variable {E : Type*} [AddCommGroup E]
 
 /-- Horizontal primal cell-interface jump $u_{i+1,j} - u_{i,j}$. -/
 def jumpX (u : ℤ → ℤ → E) (i j : ℤ) : E := u (i + 1) j - u i j
+
 /-- Vertical primal cell-interface jump $u_{i,j+1} - u_{i,j}$. -/
 def jumpY (u : ℤ → ℤ → E) (i j : ℤ) : E := u i (j + 1) - u i j
+
 /-- Horizontal staggered jump $v_{i,j} - v_{i-1,j}$ across primal center $x_i$. -/
 def stagJumpX (v : ℤ → ℤ → E) (i j : ℤ) : E := v i j - v (i - 1) j
+
 /-- Vertical staggered jump $v_{i,j} - v_{i,j-1}$ across primal center $y_j$. -/
 def stagJumpY (v : ℤ → ℤ → E) (i j : ℤ) : E := v i j - v i (j - 1)
 
 theorem jumpX_def (u : ℤ → ℤ → E) (i j : ℤ) : jumpX u i j = u (i + 1) j - u i j := by rfl
+
 theorem jumpY_def (u : ℤ → ℤ → E) (i j : ℤ) : jumpY u i j = u i (j + 1) - u i j := by rfl
+
 theorem stagJumpX_def (v : ℤ → ℤ → E) (i j : ℤ) :
     stagJumpX v i j = v i j - v (i - 1) j := by rfl
+
 theorem stagJumpY_def (v : ℤ → ℤ → E) (i j : ℤ) :
     stagJumpY v i j = v i j - v i (j - 1) := by rfl
 
 /-- Staggered horizontal jump equals the shifted primal horizontal jump. -/
 theorem stagJumpX_eq_jumpX (v : ℤ → ℤ → E) (i j : ℤ) :
     stagJumpX v i j = jumpX v (i - 1) j := by rw [stagJumpX_def, jumpX_def, sub_add_cancel]
+
 /-- Staggered vertical jump equals the shifted primal vertical jump. -/
 theorem stagJumpY_eq_jumpY (v : ℤ → ℤ → E) (i j : ℤ) :
     stagJumpY v i j = jumpY v i (j - 1) := by rw [stagJumpY_def, jumpY_def, sub_add_cancel]
 
 @[simp, grind =] theorem jumpX_zero (i j : ℤ) :
     jumpX (0 : ℤ → ℤ → E) i j = 0 := by simp [jumpX]
+
 @[simp, grind =] theorem jumpY_zero (i j : ℤ) :
     jumpY (0 : ℤ → ℤ → E) i j = 0 := by simp [jumpY]
+
 @[simp, grind =] theorem stagJumpX_zero (i j : ℤ) :
     stagJumpX (0 : ℤ → ℤ → E) i j = 0 := by rw [stagJumpX_eq_jumpX]; simp
+
 @[simp, grind =] theorem stagJumpY_zero (i j : ℤ) :
     stagJumpY (0 : ℤ → ℤ → E) i j = 0 := by rw [stagJumpY_eq_jumpY]; simp
+
 @[simp] theorem jumpX_const (c : E) (i j : ℤ) : jumpX (fun _ _ ↦ c) i j = 0 := by simp [jumpX]
+
 @[simp] theorem jumpY_const (c : E) (i j : ℤ) : jumpY (fun _ _ ↦ c) i j = 0 := by simp [jumpY]
+
 @[simp] theorem stagJumpX_const (c : E) (i j : ℤ) :
     stagJumpX (fun _ _ ↦ c) i j = 0 := by simp [stagJumpX_eq_jumpX]
+
 @[simp] theorem stagJumpY_const (c : E) (i j : ℤ) :
     stagJumpY (fun _ _ ↦ c) i j = 0 := by simp [stagJumpY_eq_jumpY]
+
 @[simp, grind =] theorem jumpX_add (u₁ u₂ : ℤ → ℤ → E) (i j : ℤ) :
     jumpX (u₁ + u₂) i j = jumpX u₁ i j + jumpX u₂ i j := by simp [jumpX]; abel
+
 @[simp, grind =] theorem jumpY_add (u₁ u₂ : ℤ → ℤ → E) (i j : ℤ) :
     jumpY (u₁ + u₂) i j = jumpY u₁ i j + jumpY u₂ i j := by simp [jumpY]; abel
+
 @[simp, grind =] theorem stagJumpX_add (v₁ v₂ : ℤ → ℤ → E) (i j : ℤ) :
     stagJumpX (v₁ + v₂) i j = stagJumpX v₁ i j + stagJumpX v₂ i j := by
   simp only [stagJumpX_eq_jumpX, jumpX_add]
+
 @[simp, grind =] theorem stagJumpY_add (v₁ v₂ : ℤ → ℤ → E) (i j : ℤ) :
     stagJumpY (v₁ + v₂) i j = stagJumpY v₁ i j + stagJumpY v₂ i j := by
   simp only [stagJumpY_eq_jumpY, jumpY_add]
@@ -133,88 +151,118 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- Horizontal primal cell-interface average $\frac{1}{2}(u_{i,j} + u_{i+1,j})$. -/
 def avgX (u : ℤ → ℤ → E) (i j : ℤ) : E := (1 / 2 : ℝ) • (u i j + u (i + 1) j)
+
 /-- Vertical primal cell-interface average $\frac{1}{2}(u_{i,j} + u_{i,j+1})$. -/
 def avgY (u : ℤ → ℤ → E) (i j : ℤ) : E := (1 / 2 : ℝ) • (u i j + u i (j + 1))
+
 /-- Horizontal staggered average $\frac{1}{2}(v_{i-1,j} + v_{i,j})$ centered at $x_i$. -/
 def stagAvgX (v : ℤ → ℤ → E) (i j : ℤ) : E := (1 / 2 : ℝ) • (v (i - 1) j + v i j)
+
 /-- Vertical staggered average $\frac{1}{2}(v_{i,j-1} + v_{i,j})$ centered at $y_j$. -/
 def stagAvgY (v : ℤ → ℤ → E) (i j : ℤ) : E := (1 / 2 : ℝ) • (v i (j - 1) + v i j)
+
 /-- Forward finite difference in $x$: $\Delta x^{-1}(u_{i+1,j} - u_{i,j})$. -/
 def forwardDiffX (dx : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) : E := dx⁻¹ • (u (i + 1) j - u i j)
+
 /-- Forward finite difference in $y$: $\Delta y^{-1}(u_{i,j+1} - u_{i,j})$. -/
 def forwardDiffY (dy : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) : E := dy⁻¹ • (u i (j + 1) - u i j)
 
 theorem avgX_def (u : ℤ → ℤ → E) (i j : ℤ) :
     avgX u i j = (1 / 2 : ℝ) • (u i j + u (i + 1) j) := by rfl
+
 theorem avgY_def (u : ℤ → ℤ → E) (i j : ℤ) :
     avgY u i j = (1 / 2 : ℝ) • (u i j + u i (j + 1)) := by rfl
+
 theorem stagAvgX_def (v : ℤ → ℤ → E) (i j : ℤ) :
     stagAvgX v i j = (1 / 2 : ℝ) • (v (i - 1) j + v i j) := by rfl
+
 theorem stagAvgY_def (v : ℤ → ℤ → E) (i j : ℤ) :
     stagAvgY v i j = (1 / 2 : ℝ) • (v i (j - 1) + v i j) := by rfl
+
 theorem forwardDiffX_def (dx : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     forwardDiffX dx u i j = dx⁻¹ • (u (i + 1) j - u i j) := by rfl
+
 theorem forwardDiffY_def (dy : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     forwardDiffY dy u i j = dy⁻¹ • (u i (j + 1) - u i j) := by rfl
 
 /-- Staggered horizontal average equals the shifted primal horizontal average. -/
 theorem stagAvgX_eq_avgX (v : ℤ → ℤ → E) (i j : ℤ) :
     stagAvgX v i j = avgX v (i - 1) j := by rw [stagAvgX_def, avgX_def, sub_add_cancel]
+
 /-- Staggered vertical average equals the shifted primal vertical average. -/
 theorem stagAvgY_eq_avgY (v : ℤ → ℤ → E) (i j : ℤ) :
     stagAvgY v i j = avgY v i (j - 1) := by rw [stagAvgY_def, avgY_def, sub_add_cancel]
+
 /-- Relation between `forwardDiffX` and `jumpX`. -/
 theorem forwardDiffX_eq_smul_jumpX (dx : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     forwardDiffX dx u i j = dx⁻¹ • jumpX u i j := by rfl
+
 /-- Relation between `forwardDiffY` and `jumpY`. -/
 theorem forwardDiffY_eq_smul_jumpY (dy : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     forwardDiffY dy u i j = dy⁻¹ • jumpY u i j := by rfl
+
 /-- Slice compatibility between `forwardDiffX` and 1D `forwardDiff`. -/
 theorem forwardDiffX_eq_forwardDiff (dx : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     forwardDiffX dx u i j = forwardDiff dx (fun k ↦ u k j) i := by
   rw [forwardDiffX_def, forwardDiff_def]
+
 /-- Slice compatibility between `forwardDiffY` and 1D `forwardDiff`. -/
 theorem forwardDiffY_eq_forwardDiff (dy : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     forwardDiffY dy u i j = forwardDiff dy (fun l ↦ u i l) j := by
   rw [forwardDiffY_def, forwardDiff_def]
 
 @[simp, grind =] theorem avgX_zero (i j : ℤ) : avgX (0 : ℤ → ℤ → E) i j = 0 := by simp [avgX]
+
 @[simp, grind =] theorem avgY_zero (i j : ℤ) : avgY (0 : ℤ → ℤ → E) i j = 0 := by simp [avgY]
+
 @[simp, grind =] theorem stagAvgX_zero (i j : ℤ) :
     stagAvgX (0 : ℤ → ℤ → E) i j = 0 := by rw [stagAvgX_eq_avgX]; simp
+
 @[simp, grind =] theorem stagAvgY_zero (i j : ℤ) :
     stagAvgY (0 : ℤ → ℤ → E) i j = 0 := by rw [stagAvgY_eq_avgY]; simp
+
 @[simp, grind =] theorem forwardDiffX_zero (dx : ℝ) (i j : ℤ) :
     forwardDiffX dx (0 : ℤ → ℤ → E) i j = 0 := by simp [forwardDiffX]
+
 @[simp, grind =] theorem forwardDiffY_zero (dy : ℝ) (i j : ℤ) :
     forwardDiffY dy (0 : ℤ → ℤ → E) i j = 0 := by simp [forwardDiffY]
 
 @[simp] theorem avgX_const (c : E) (i j : ℤ) : avgX (fun _ _ ↦ c) i j = c := by
   rw [avgX_def, ← two_smul ℝ c, smul_smul]; norm_num
+
 @[simp] theorem avgY_const (c : E) (i j : ℤ) : avgY (fun _ _ ↦ c) i j = c := by
   rw [avgY_def, ← two_smul ℝ c, smul_smul]; norm_num
+
 @[simp] theorem stagAvgX_const (c : E) (i j : ℤ) :
     stagAvgX (fun _ _ ↦ c) i j = c := by simp [stagAvgX_eq_avgX]
+
 @[simp] theorem stagAvgY_const (c : E) (i j : ℤ) :
     stagAvgY (fun _ _ ↦ c) i j = c := by simp [stagAvgY_eq_avgY]
+
 @[simp] theorem forwardDiffX_const (dx : ℝ) (c : E) (i j : ℤ) :
     forwardDiffX dx (fun _ _ ↦ c) i j = 0 := by simp [forwardDiffX]
+
 @[simp] theorem forwardDiffY_const (dy : ℝ) (c : E) (i j : ℤ) :
     forwardDiffY dy (fun _ _ ↦ c) i j = 0 := by simp [forwardDiffY]
 
 @[simp, grind =] theorem avgX_add (u₁ u₂ : ℤ → ℤ → E) (i j : ℤ) :
     avgX (u₁ + u₂) i j = avgX u₁ i j + avgX u₂ i j := by
   simp only [avgX_def, Pi.add_apply, ← smul_add]; congr 1; abel
+
 @[simp, grind =] theorem avgY_add (u₁ u₂ : ℤ → ℤ → E) (i j : ℤ) :
     avgY (u₁ + u₂) i j = avgY u₁ i j + avgY u₂ i j := by
   simp only [avgY_def, Pi.add_apply, ← smul_add]; congr 1; abel
+
 @[simp, grind =] theorem stagAvgX_add (v₁ v₂ : ℤ → ℤ → E) (i j : ℤ) :
     stagAvgX (v₁ + v₂) i j = stagAvgX v₁ i j + stagAvgX v₂ i j := by simp [stagAvgX_eq_avgX]
+
 @[simp, grind =] theorem stagAvgY_add (v₁ v₂ : ℤ → ℤ → E) (i j : ℤ) :
     stagAvgY (v₁ + v₂) i j = stagAvgY v₁ i j + stagAvgY v₂ i j := by simp [stagAvgY_eq_avgY]
+
 @[simp, grind =] theorem forwardDiffX_add (dx : ℝ) (u₁ u₂ : ℤ → ℤ → E) (i j : ℤ) :
     forwardDiffX dx (u₁ + u₂) i j = forwardDiffX dx u₁ i j + forwardDiffX dx u₂ i j := by
   simp only [forwardDiffX_eq_smul_jumpX, jumpX_add, smul_add]
+
 @[simp, grind =] theorem forwardDiffY_add (dy : ℝ) (u₁ u₂ : ℤ → ℤ → E) (i j : ℤ) :
     forwardDiffY dy (u₁ + u₂) i j = forwardDiffY dy u₁ i j + forwardDiffY dy u₂ i j := by
   simp only [forwardDiffY_eq_smul_jumpY, jumpY_add, smul_add]
@@ -222,24 +270,33 @@ theorem forwardDiffY_eq_forwardDiff (dy : ℝ) (u : ℤ → ℤ → E) (i j : �
 @[simp, grind =] theorem avgX_smul (c : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     avgX (c • u) i j = c • avgX u i j := by
   simp only [avgX_def, Pi.smul_apply, ← smul_add, smul_comm (1 / 2 : ℝ) c]
+
 @[simp, grind =] theorem avgY_smul (c : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     avgY (c • u) i j = c • avgY u i j := by
   simp only [avgY_def, Pi.smul_apply, ← smul_add, smul_comm (1 / 2 : ℝ) c]
+
 @[simp, grind =] theorem stagAvgX_smul (c : ℝ) (v : ℤ → ℤ → E) (i j : ℤ) :
     stagAvgX (c • v) i j = c • stagAvgX v i j := by simp [stagAvgX_eq_avgX]
+
 @[simp, grind =] theorem stagAvgY_smul (c : ℝ) (v : ℤ → ℤ → E) (i j : ℤ) :
     stagAvgY (c • v) i j = c • stagAvgY v i j := by simp [stagAvgY_eq_avgY]
+
 @[simp, grind =] theorem jumpX_smul (c : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     jumpX (c • u) i j = c • jumpX u i j := by simp [jumpX_def, smul_sub]
+
 @[simp, grind =] theorem jumpY_smul (c : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     jumpY (c • u) i j = c • jumpY u i j := by simp [jumpY_def, smul_sub]
+
 @[simp, grind =] theorem stagJumpX_smul (c : ℝ) (v : ℤ → ℤ → E) (i j : ℤ) :
     stagJumpX (c • v) i j = c • stagJumpX v i j := by simp [stagJumpX_eq_jumpX]
+
 @[simp, grind =] theorem stagJumpY_smul (c : ℝ) (v : ℤ → ℤ → E) (i j : ℤ) :
     stagJumpY (c • v) i j = c • stagJumpY v i j := by simp [stagJumpY_eq_jumpY]
+
 @[simp, grind =] theorem forwardDiffX_smul (dx c : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     forwardDiffX dx (c • u) i j = c • forwardDiffX dx u i j := by
   simp only [forwardDiffX_eq_smul_jumpX, jumpX_smul, smul_comm dx⁻¹ c]
+
 @[simp, grind =] theorem forwardDiffY_smul (dy c : ℝ) (u : ℤ → ℤ → E) (i j : ℤ) :
     forwardDiffY dy (c • u) i j = c • forwardDiffY dy u i j := by
   simp only [forwardDiffY_eq_smul_jumpY, jumpY_smul, smul_comm dy⁻¹ c]
@@ -262,6 +319,7 @@ theorem forwardProj2D_def (u ux uy : ℤ → ℤ → E) (i j : ℤ) :
     forwardProj2D u ux uy i j = (1 / 2 : ℝ) • (avgX u i j + avgX u i (j + 1)) -
       (1 / 16 : ℝ) • (jumpX ux i j + jumpX ux i (j + 1)) -
       (1 / 16 : ℝ) • (jumpY uy i j + jumpY uy (i + 1) j) := by rfl
+
 theorem backwardProj2D_def (v vx vy : ℤ → ℤ → E) (i j : ℤ) :
     backwardProj2D v vx vy i j = (1 / 2 : ℝ) • (stagAvgX v i (j - 1) + stagAvgX v i j) -
       (1 / 16 : ℝ) • (stagJumpX vx i (j - 1) + stagJumpX vx i j) -
@@ -286,33 +344,42 @@ theorem forwardProj2D_eq_avgY (u ux uy : ℤ → ℤ → E) (i j : ℤ) :
 
 @[simp, grind =] theorem forwardProj2D_zero (i j : ℤ) :
     forwardProj2D (0 : ℤ → ℤ → E) 0 0 i j = 0 := by simp [forwardProj2D]
+
 @[simp, grind =] theorem backwardProj2D_zero (i j : ℤ) :
     backwardProj2D (0 : ℤ → ℤ → E) 0 0 i j = 0 := by simp [backwardProj2D_eq_forwardProj2D]
+
 @[simp] theorem forwardProj2D_const (c cx cy : E) (i j : ℤ) :
     forwardProj2D (fun _ _ ↦ c) (fun _ _ ↦ cx) (fun _ _ ↦ cy) i j = c := by
   rw [forwardProj2D_def, avgX_const, avgX_const, jumpX_const, jumpX_const, jumpY_const,
     jumpY_const, ← two_smul ℝ c, smul_smul]; norm_num
+
 @[simp] theorem backwardProj2D_const (c cx cy : E) (i j : ℤ) :
     backwardProj2D (fun _ _ ↦ c) (fun _ _ ↦ cx) (fun _ _ ↦ cy) i j = c := by
   simp [backwardProj2D_eq_forwardProj2D]
+
 @[simp] theorem forwardProj2D_const_zero_slopes (c : E) (i j : ℤ) :
     forwardProj2D (fun _ _ ↦ c) 0 0 i j = c := by
   rw [forwardProj2D_def, avgX_const, avgX_const, jumpX_zero, jumpX_zero, jumpY_zero,
     jumpY_zero, ← two_smul ℝ c, smul_smul]; norm_num
+
 @[simp] theorem backwardProj2D_const_zero_slopes (c : E) (i j : ℤ) :
     backwardProj2D (fun _ _ ↦ c) 0 0 i j = c := by simp [backwardProj2D_eq_forwardProj2D]
+
 @[simp, grind =] theorem forwardProj2D_add (u₁ u₂ ux₁ ux₂ uy₁ uy₂ : ℤ → ℤ → E) (i j : ℤ) :
     forwardProj2D (u₁ + u₂) (ux₁ + ux₂) (uy₁ + uy₂) i j =
       forwardProj2D u₁ ux₁ uy₁ i j + forwardProj2D u₂ ux₂ uy₂ i j := by
   simp only [forwardProj2D_def, avgX_add, jumpX_add, jumpY_add, smul_add]; abel
+
 @[simp, grind =] theorem backwardProj2D_add (v₁ v₂ vx₁ vx₂ vy₁ vy₂ : ℤ → ℤ → E) (i j : ℤ) :
     backwardProj2D (v₁ + v₂) (vx₁ + vx₂) (vy₁ + vy₂) i j =
       backwardProj2D v₁ vx₁ vy₁ i j + backwardProj2D v₂ vx₂ vy₂ i j := by
   simp [backwardProj2D_eq_forwardProj2D]
+
 @[simp, grind =] theorem forwardProj2D_smul (c : ℝ) (u ux uy : ℤ → ℤ → E) (i j : ℤ) :
     forwardProj2D (c • u) (c • ux) (c • uy) i j = c • forwardProj2D u ux uy i j := by
   simp only [forwardProj2D_def, avgX_smul, jumpX_smul, jumpY_smul, ← smul_add,
     smul_sub, smul_comm _ c]
+
 @[simp, grind =] theorem backwardProj2D_smul (c : ℝ) (v vx vy : ℤ → ℤ → E) (i j : ℤ) :
     backwardProj2D (c • v) (c • vx) (c • vy) i j = c • backwardProj2D v vx vy i j := by
   simp [backwardProj2D_eq_forwardProj2D]
@@ -379,6 +446,7 @@ def stagRecon2D (dx dy : ℝ) (v vx vy : ℤ → ℤ → E) (i j : ℤ) (x y : �
 theorem cellRecon2D_def (dx dy : ℝ) (u ux uy : ℤ → ℤ → E) (i j : ℤ) (x y : ℝ) :
     cellRecon2D dx dy u ux uy i j x y = u i j + ((x - cellCenter dx i) / dx) • ux i j +
       ((y - cellCenter dy j) / dy) • uy i j := by rfl
+
 theorem stagRecon2D_def (dx dy : ℝ) (v vx vy : ℤ → ℤ → E) (i j : ℤ) (x y : ℝ) :
     stagRecon2D dx dy v vx vy i j x y = v i j + ((x - cellRightEdge dx i) / dx) • vx i j +
       ((y - cellRightEdge dy j) / dy) • vy i j := by rfl
@@ -386,32 +454,41 @@ theorem stagRecon2D_def (dx dy : ℝ) (v vx vy : ℤ → ℤ → E) (i j : ℤ) 
 @[simp, grind =] theorem cellRecon2D_center (dx dy : ℝ) (u ux uy : ℤ → ℤ → E) (i j : ℤ) :
     cellRecon2D dx dy u ux uy i j (cellCenter dx i) (cellCenter dy j) = u i j := by
   simp [cellRecon2D]
+
 @[simp, grind =] theorem stagRecon2D_center (dx dy : ℝ) (v vx vy : ℤ → ℤ → E) (i j : ℤ) :
     stagRecon2D dx dy v vx vy i j (cellRightEdge dx i) (cellRightEdge dy j) = v i j := by
   simp [stagRecon2D]
+
 @[simp, grind =] theorem cellRecon2D_zero (dx dy : ℝ) (i j : ℤ) (x y : ℝ) :
     cellRecon2D dx dy (0 : ℤ → ℤ → E) 0 0 i j x y = 0 := by simp [cellRecon2D]
+
 @[simp, grind =] theorem stagRecon2D_zero (dx dy : ℝ) (i j : ℤ) (x y : ℝ) :
     stagRecon2D dx dy (0 : ℤ → ℤ → E) 0 0 i j x y = 0 := by simp [stagRecon2D]
+
 @[simp] theorem cellRecon2D_const (dx dy : ℝ) (c : E) (i j : ℤ) (x y : ℝ) :
     cellRecon2D dx dy (fun _ _ ↦ c) 0 0 i j x y = c := by simp [cellRecon2D]
+
 @[simp] theorem stagRecon2D_const (dx dy : ℝ) (c : E) (i j : ℤ) (x y : ℝ) :
     stagRecon2D dx dy (fun _ _ ↦ c) 0 0 i j x y = c := by simp [stagRecon2D]
+
 @[simp, grind =] theorem cellRecon2D_add (dx dy : ℝ) (u₁ u₂ ux₁ ux₂ uy₁ uy₂ : ℤ → ℤ → E)
     (i j : ℤ) (x y : ℝ) :
     cellRecon2D dx dy (u₁ + u₂) (ux₁ + ux₂) (uy₁ + uy₂) i j x y =
       cellRecon2D dx dy u₁ ux₁ uy₁ i j x y + cellRecon2D dx dy u₂ ux₂ uy₂ i j x y := by
   simp only [cellRecon2D_def, Pi.add_apply, smul_add]; abel
+
 @[simp, grind =] theorem stagRecon2D_add (dx dy : ℝ) (v₁ v₂ vx₁ vx₂ vy₁ vy₂ : ℤ → ℤ → E)
     (i j : ℤ) (x y : ℝ) :
     stagRecon2D dx dy (v₁ + v₂) (vx₁ + vx₂) (vy₁ + vy₂) i j x y =
       stagRecon2D dx dy v₁ vx₁ vy₁ i j x y + stagRecon2D dx dy v₂ vx₂ vy₂ i j x y := by
   simp only [stagRecon2D_def, Pi.add_apply, smul_add]; abel
+
 @[simp, grind =] theorem cellRecon2D_smul (dx dy c : ℝ) (u ux uy : ℤ → ℤ → E)
     (i j : ℤ) (x y : ℝ) :
     cellRecon2D dx dy (c • u) (c • ux) (c • uy) i j x y =
       c • cellRecon2D dx dy u ux uy i j x y := by
   simp only [cellRecon2D_def, Pi.smul_apply, smul_add, smul_comm _ c]
+
 @[simp, grind =] theorem stagRecon2D_smul (dx dy c : ℝ) (v vx vy : ℤ → ℤ → E)
     (i j : ℤ) (x y : ℝ) :
     stagRecon2D dx dy (c • v) (c • vx) (c • vy) i j x y =

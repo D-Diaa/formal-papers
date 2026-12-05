@@ -231,6 +231,7 @@ def ofPair {w v : α} (h : v ≠ w) : RootedSet α where
   root_notMem_stem := by simpa using h
 
 @[simp] theorem ofPair_stem {w v : α} (h : v ≠ w) : (ofPair h).stem = {w} := rfl
+
 @[simp] theorem ofPair_root {w v : α} (h : v ≠ w) : (ofPair h).root = v := rfl
 
 theorem isSingletonStem_ofPair {w v : α} (h : v ≠ w) : (ofPair h).IsSingletonStem := by

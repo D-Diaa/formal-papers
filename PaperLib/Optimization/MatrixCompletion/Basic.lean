@@ -60,16 +60,21 @@ section MaskAndMinimizer
 /-- Entrywise agreement of matrices `X` and `M` on an observation mask `Ω ⊆ I × J`. -/
 def AgreesOnMask {I J α : Type*} (Ω : Set (I × J)) (X M : Matrix I J α) : Prop :=
   ∀ i j, (i, j) ∈ Ω → X i j = M i j
+
 theorem agreesOnMask_def {I J α : Type*} (Ω : Set (I × J)) (X M : Matrix I J α) :
     AgreesOnMask Ω X M ↔ ∀ i j, (i, j) ∈ Ω → X i j = M i j := Iff.rfl
+
 @[simp, grind =] theorem agreesOnMask_iff {I J α : Type*} (Ω : Set (I × J)) (X M : Matrix I J α) :
     AgreesOnMask Ω X M ↔ ∀ i j, (i, j) ∈ Ω → X i j = M i j := Iff.rfl
+
 /-- Reflexivity of `Matrix.AgreesOnMask`. -/
 theorem agreesOnMask_refl {I J α : Type*} (Ω : Set (I × J)) (M : Matrix I J α) :
     AgreesOnMask Ω M M := fun _ _ _ ↦ rfl
+
 /-- Symmetry of `Matrix.AgreesOnMask`. -/
 theorem agreesOnMask_symm {I J α : Type*} {Ω : Set (I × J)} {X M : Matrix I J α}
     (h : AgreesOnMask Ω X M) : AgreesOnMask Ω M X := fun i j hij ↦ (h i j hij).symm
+
 /-- Transitivity of `Matrix.AgreesOnMask`. -/
 theorem agreesOnMask_trans {I J α : Type*} {Ω : Set (I × J)} {X Y Z : Matrix I J α}
     (h₁ : AgreesOnMask Ω X Y) (h₂ : AgreesOnMask Ω Y Z) : AgreesOnMask Ω X Z :=
@@ -80,10 +85,12 @@ on `Ω` and minimizes `Matrix.nuclearNorm` over all matrices agreeing with `M` o
 def IsNuclearCompletionMinimizer {I J : Type*} [Fintype I] [Fintype J] [DecidableEq J]
     (Ω : Set (I × J)) (M X : Matrix I J ℝ) : Prop :=
   AgreesOnMask Ω X M ∧ ∀ Y, AgreesOnMask Ω Y M → Matrix.nuclearNorm X ≤ Matrix.nuclearNorm Y
+
 theorem isNuclearCompletionMinimizer_def {I J : Type*} [Fintype I] [Fintype J] [DecidableEq J]
     (Ω : Set (I × J)) (M X : Matrix I J ℝ) : IsNuclearCompletionMinimizer Ω M X ↔
       AgreesOnMask Ω X M ∧ ∀ Y, AgreesOnMask Ω Y M → Matrix.nuclearNorm X ≤ Matrix.nuclearNorm Y :=
   Iff.rfl
+
 @[simp, grind =] theorem isNuclearCompletionMinimizer_iff {I J : Type*} [Fintype I] [Fintype J]
     [DecidableEq J] (Ω : Set (I × J)) (M X : Matrix I J ℝ) : IsNuclearCompletionMinimizer Ω M X ↔
       AgreesOnMask Ω X M ∧ ∀ Y, AgreesOnMask Ω Y M → Matrix.nuclearNorm X ≤ Matrix.nuclearNorm Y :=
@@ -101,9 +108,11 @@ variable {n₁ n₂ r r' : ℕ} {U : Matrix (Fin n₁) (Fin r) ℝ} {σ : Fin r 
 def IsPosCompactSVD (U : Matrix (Fin n₁) (Fin r) ℝ) (σ : Fin r → ℝ)
     (V : Matrix (Fin n₂) (Fin r) ℝ) (M : Matrix (Fin n₁) (Fin n₂) ℝ) : Prop :=
   Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧ (∀ k, 0 < σ k) ∧ M = U * Matrix.diagonal σ * Vᵀ
+
 theorem isPosCompactSVD_def (U : Matrix (Fin n₁) (Fin r) ℝ) (σ : Fin r → ℝ)
     (V : Matrix (Fin n₂) (Fin r) ℝ) (M : Matrix (Fin n₁) (Fin n₂) ℝ) : IsPosCompactSVD U σ V M ↔
       Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧ (∀ k, 0 < σ k) ∧ M = U * Matrix.diagonal σ * Vᵀ := Iff.rfl
+
 @[simp, grind =] theorem isPosCompactSVD_iff (U : Matrix (Fin n₁) (Fin r) ℝ) (σ : Fin r → ℝ)
     (V : Matrix (Fin n₂) (Fin r) ℝ) (M : Matrix (Fin n₁) (Fin n₂) ℝ) : IsPosCompactSVD U σ V M ↔
       Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧ (∀ k, 0 < σ k) ∧ M = U * Matrix.diagonal σ * Vᵀ := Iff.rfl
@@ -235,11 +244,13 @@ def HasSubspaceCoherence (M : Matrix (Fin n₁) (Fin n₂) ℝ) (r : ℕ) (μ₀
   0 ≤ μ₀ ∧ ∃ (U : Matrix (Fin n₁) (Fin r) ℝ) (σ : Fin r → ℝ) (V : Matrix (Fin n₂) (Fin r) ℝ),
     IsPosCompactSVD U σ V M ∧ (∀ i : Fin n₁, (n₁ : ℝ) * (U * Uᵀ) i i ≤ μ₀ * (r : ℝ)) ∧
       (∀ j : Fin n₂, (n₂ : ℝ) * (V * Vᵀ) j j ≤ μ₀ * (r : ℝ))
+
 theorem hasSubspaceCoherence_def (M : Matrix (Fin n₁) (Fin n₂) ℝ) (r : ℕ) (μ₀ : ℝ) :
     M.HasSubspaceCoherence r μ₀ ↔ 0 ≤ μ₀ ∧
       ∃ (U : Matrix (Fin n₁) (Fin r) ℝ) (σ : Fin r → ℝ) (V : Matrix (Fin n₂) (Fin r) ℝ),
         IsPosCompactSVD U σ V M ∧ (∀ i : Fin n₁, (n₁ : ℝ) * (U * Uᵀ) i i ≤ μ₀ * (r : ℝ)) ∧
           (∀ j : Fin n₂, (n₂ : ℝ) * (V * Vᵀ) j j ≤ μ₀ * (r : ℝ)) := Iff.rfl
+
 @[simp, grind =] theorem hasSubspaceCoherence_iff (M : Matrix (Fin n₁) (Fin n₂) ℝ) (r : ℕ)
     (μ₀ : ℝ) : M.HasSubspaceCoherence r μ₀ ↔ 0 ≤ μ₀ ∧
       ∃ (U : Matrix (Fin n₁) (Fin r) ℝ) (σ : Fin r → ℝ) (V : Matrix (Fin n₂) (Fin r) ℝ),
@@ -251,11 +262,13 @@ def HasJointCoherence (M : Matrix (Fin n₁) (Fin n₂) ℝ) (r : ℕ) (μ₁ : 
   0 ≤ μ₁ ∧ ∃ (U : Matrix (Fin n₁) (Fin r) ℝ) (σ : Fin r → ℝ) (V : Matrix (Fin n₂) (Fin r) ℝ),
     IsPosCompactSVD U σ V M ∧ ∀ (i : Fin n₁) (j : Fin n₂),
       |(U * Vᵀ) i j| ≤ μ₁ * Real.sqrt ((r : ℝ) / ((n₁ : ℝ) * (n₂ : ℝ)))
+
 theorem hasJointCoherence_def (M : Matrix (Fin n₁) (Fin n₂) ℝ) (r : ℕ) (μ₁ : ℝ) :
     M.HasJointCoherence r μ₁ ↔ 0 ≤ μ₁ ∧
       ∃ (U : Matrix (Fin n₁) (Fin r) ℝ) (σ : Fin r → ℝ) (V : Matrix (Fin n₂) (Fin r) ℝ),
         IsPosCompactSVD U σ V M ∧ ∀ (i : Fin n₁) (j : Fin n₂),
           |(U * Vᵀ) i j| ≤ μ₁ * Real.sqrt ((r : ℝ) / ((n₁ : ℝ) * (n₂ : ℝ))) := Iff.rfl
+
 @[simp, grind =] theorem hasJointCoherence_iff (M : Matrix (Fin n₁) (Fin n₂) ℝ) (r : ℕ) (μ₁ : ℝ) :
     M.HasJointCoherence r μ₁ ↔ 0 ≤ μ₁ ∧
       ∃ (U : Matrix (Fin n₁) (Fin r) ℝ) (σ : Fin r → ℝ) (V : Matrix (Fin n₂) (Fin r) ℝ),
@@ -265,6 +278,7 @@ theorem hasJointCoherence_def (M : Matrix (Fin n₁) (Fin n₂) ℝ) (r : ℕ) (
 /-- Any matrix satisfying `HasSubspaceCoherence r μ₀` has rank `r`. -/
 theorem HasSubspaceCoherence.rank_eq {μ₀ : ℝ} (h : M.HasSubspaceCoherence r μ₀) : M.rank = r := by
   rcases h with ⟨_, _, _, _, hsvd, _, _⟩; exact hsvd.rank_eq
+
 /-- Any matrix satisfying `HasJointCoherence r μ₁` has rank `r`. -/
 theorem HasJointCoherence.rank_eq {μ₁ : ℝ} (h : M.HasJointCoherence r μ₁) : M.rank = r := by
   rcases h with ⟨_, _, _, _, hsvd, _⟩; exact hsvd.rank_eq
@@ -466,7 +480,9 @@ section Ensembles
 
 /-- The set of observation masks `Ω : Finset (Fin n₁ × Fin n₂)` of fixed cardinality `m`. -/
 def uniformSampleSet (n₁ n₂ m : ℕ) : Set (Finset (Fin n₁ × Fin n₂)) := {Ω | Ω.card = m}
+
 theorem uniformSampleSet_def (n₁ n₂ m : ℕ) : uniformSampleSet n₁ n₂ m = {Ω | Ω.card = m} := rfl
+
 @[simp, grind =] theorem mem_uniformSampleSet_iff {n₁ n₂ m : ℕ} {Ω : Finset (Fin n₁ × Fin n₂)} :
     Ω ∈ uniformSampleSet n₁ n₂ m ↔ Ω.card = m := Iff.rfl
 
@@ -479,6 +495,7 @@ theorem uniformSampleSet_def (n₁ n₂ m : ℕ) : uniformSampleSet n₁ n₂ m 
 /-- Uniform probability measure on subsets of `Fin n₁ × Fin n₂` of fixed cardinality `m`. -/
 noncomputable def uniformSampleMeasure (n₁ n₂ m : ℕ) : Measure (Finset (Fin n₁ × Fin n₂)) :=
   ProbabilityTheory.uniformOn (uniformSampleSet n₁ n₂ m)
+
 theorem uniformSampleMeasure_def (n₁ n₂ m : ℕ) :
     uniformSampleMeasure n₁ n₂ m = ProbabilityTheory.uniformOn (uniformSampleSet n₁ n₂ m) := rfl
 
@@ -564,8 +581,10 @@ theorem uniformSampleMeasure_real_notMem {n₁ n₂ m : ℕ} (hn₁ : 1 ≤ n₁
 /-- Normalized Haar probability measure on the compact real orthogonal group `O(N)`. -/
 noncomputable def orthogonalHaarProb (N : ℕ) : Measure (Matrix.orthogonalGroup (Fin N) ℝ) :=
   (TauCeti.orthogonalGroupMeasure N Set.univ)⁻¹ • TauCeti.orthogonalGroupMeasure N
+
 theorem orthogonalHaarProb_def (N : ℕ) : orthogonalHaarProb N =
     (TauCeti.orthogonalGroupMeasure N Set.univ)⁻¹ • TauCeti.orthogonalGroupMeasure N := rfl
+
 @[simp, grind =] theorem orthogonalHaarProb_apply (N : ℕ)
     (S : Set (Matrix.orthogonalGroup (Fin N) ℝ)) : orthogonalHaarProb N S =
       (TauCeti.orthogonalGroupMeasure N Set.univ)⁻¹ * TauCeti.orthogonalGroupMeasure N S := rfl
@@ -587,15 +606,19 @@ instance instIsMulLeftInvariantOrthogonalHaarProb (N : ℕ) :
 def stiefelProj {N r : ℕ} (hr : r ≤ N) (g : Matrix.orthogonalGroup (Fin N) ℝ) :
     Matrix (Fin N) (Fin r) ℝ :=
   Matrix.of fun i k ↦ (g : Matrix (Fin N) (Fin N) ℝ) i (Fin.castLE hr k)
+
 theorem stiefelProj_def {N r : ℕ} (hr : r ≤ N) (g : Matrix.orthogonalGroup (Fin N) ℝ) :
     stiefelProj hr g = Matrix.of fun i k ↦ (g : Matrix (Fin N) (Fin N) ℝ) i (Fin.castLE hr k) := rfl
+
 @[simp, grind =] theorem stiefelProj_apply {N r : ℕ} (hr : r ≤ N)
     (g : Matrix.orthogonalGroup (Fin N) ℝ) (i : Fin N) (k : Fin r) :
     stiefelProj hr g i k = (g : Matrix (Fin N) (Fin N) ℝ) i (Fin.castLE hr k) := rfl
+
 /-- Continuity of `Matrix.stiefelProj`. -/
 @[fun_prop] theorem continuous_stiefelProj {N r : ℕ} (hr : r ≤ N) : Continuous (stiefelProj hr) :=
   continuous_matrix fun i k ↦
     (continuous_apply (Fin.castLE hr k)).comp ((continuous_apply i).comp continuous_subtype_val)
+
 /-- Borel measurability of `Matrix.stiefelProj`. -/
 @[fun_prop] theorem measurable_stiefelProj {N r : ℕ} (hr : r ≤ N) : Measurable (stiefelProj hr) :=
   (continuous_stiefelProj hr).measurable
@@ -618,6 +641,7 @@ theorem stiefelProj_def {N r : ℕ} (hr : r ≤ N) (g : Matrix.orthogonalGroup (
 /-- Stiefel Haar probability measure on `Matrix (Fin N) (Fin r) ℝ` (`r ≤ N`). -/
 noncomputable def stiefelHaarProb (N r : ℕ) (hr : r ≤ N) : Measure (Matrix (Fin N) (Fin r) ℝ) :=
   (orthogonalHaarProb N).map (stiefelProj hr)
+
 theorem stiefelHaarProb_def (N r : ℕ) (hr : r ≤ N) :
     stiefelHaarProb N r hr = (orthogonalHaarProb N).map (stiefelProj hr) := rfl
 
@@ -655,6 +679,7 @@ theorem map_mul_left_stiefelHaarProb {N r : ℕ} (hr : r ≤ N)
 noncomputable def randomOrthogonalMeasure (n₁ n₂ r m : ℕ) (hr₁ : r ≤ n₁) (hr₂ : r ≤ n₂) :
     Measure (Matrix (Fin n₁) (Fin r) ℝ × Matrix (Fin n₂) (Fin r) ℝ × Finset (Fin n₁ × Fin n₂)) :=
   (stiefelHaarProb n₁ r hr₁).prod ((stiefelHaarProb n₂ r hr₂).prod (uniformSampleMeasure n₁ n₂ m))
+
 theorem randomOrthogonalMeasure_def (n₁ n₂ r m : ℕ) (hr₁ : r ≤ n₁) (hr₂ : r ≤ n₂) :
     randomOrthogonalMeasure n₁ n₂ r m hr₁ hr₂ = (stiefelHaarProb n₁ r hr₁).prod
       ((stiefelHaarProb n₂ r hr₂).prod (uniformSampleMeasure n₁ n₂ m)) := rfl
@@ -802,9 +827,11 @@ open scoped Matrix.Norms.L2Operator
 def IsCompletionDualCert {I J : Type*} [Fintype I] [Fintype J] [DecidableEq J]
     (Ω : Set (I × J)) (M G : Matrix I J ℝ) : Prop :=
   G ∈ Matrix.nuclearNormSubdiff M ∧ ∀ i j, (i, j) ∉ Ω → G i j = 0
+
 theorem isCompletionDualCert_def {I J : Type*} [Fintype I] [Fintype J] [DecidableEq J]
     (Ω : Set (I × J)) (M G : Matrix I J ℝ) : IsCompletionDualCert Ω M G ↔
       G ∈ Matrix.nuclearNormSubdiff M ∧ ∀ i j, (i, j) ∉ Ω → G i j = 0 := Iff.rfl
+
 @[simp, grind =] theorem isCompletionDualCert_iff {I J : Type*} [Fintype I] [Fintype J]
     [DecidableEq J] (Ω : Set (I × J)) (M G : Matrix I J ℝ) : IsCompletionDualCert Ω M G ↔
       G ∈ Matrix.nuclearNormSubdiff M ∧ ∀ i j, (i, j) ∉ Ω → G i j = 0 := Iff.rfl

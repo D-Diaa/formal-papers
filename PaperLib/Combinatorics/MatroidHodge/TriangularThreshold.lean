@@ -1040,8 +1040,10 @@ private noncomputable def extendedDist {X : Type*} [MetricSpace X] (a b : Option
 
 private lemma extendedDist_self {X : Type*} [MetricSpace X] (a : Option X) :
     extendedDist a a = 0 := by cases a <;> simp [extendedDist]
+
 private lemma extendedDist_symm {X : Type*} [MetricSpace X] (a b : Option X) :
     extendedDist a b = extendedDist b a := by cases a <;> cases b <;> simp [extendedDist, dist_comm]
+
 private lemma extendedDist_nonneg {X : Type*} [MetricSpace X] (a b : Option X) :
     0 ≤ extendedDist a b := by cases a <;> cases b <;> simp [extendedDist, dist_nonneg]
 

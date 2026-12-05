@@ -1280,13 +1280,19 @@ open MeasureTheory
 open scoped PaperLib.Finpartition
 
 private def p3_21 : Nat.Partition 3 := _root_.Nat.Partition.ofSums 3 {2, 1} rfl
+
 private def p4_31 : Nat.Partition 4 := _root_.Nat.Partition.ofSums 4 {3, 1} rfl
+
 private def p4_22 : Nat.Partition 4 := _root_.Nat.Partition.ofSums 4 {2, 2} rfl
+
 private def p4_211 : Nat.Partition 4 := _root_.Nat.Partition.ofSums 4 {2, 1, 1} rfl
 
 private lemma p3_21_parts : p3_21.parts = {2, 1} := by simp [p3_21, Multiset.filter_eq_self]
+
 private lemma p4_31_parts : p4_31.parts = {3, 1} := by simp [p4_31, Multiset.filter_eq_self]
+
 private lemma p4_22_parts : p4_22.parts = {2, 2} := by simp [p4_22, Multiset.filter_eq_self]
+
 private lemma p4_211_parts : p4_211.parts = {2, 1, 1} := by simp [p4_211, Multiset.filter_eq_self]
 
 private lemma setPartitionCount_ofSums_eq {n : ℕ} (l : Multiset ℕ) (hl : l.sum = n)

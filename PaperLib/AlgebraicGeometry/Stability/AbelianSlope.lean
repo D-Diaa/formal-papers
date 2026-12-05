@@ -63,27 +63,33 @@ variable {C : Type u} [Category.{v} C] {G : Type*} [Semiring G] [Preorder G]
 for every monomorphism `i : Y ⟶ X`. -/
 def IsRudakovSemistable (rk : C → ℕ) (deg : C → G) (X : C) : Prop :=
   ¬ IsZero X ∧ ∀ ⦃Y : C⦄ (i : Y ⟶ X) [Mono i], deg Y * (rk X : G) ≤ deg X * (rk Y : G)
+
 /-- Definitional expansion of `CategoryTheory.IsRudakovSemistable`. -/
 theorem isRudakovSemistable_def (rk : C → ℕ) (deg : C → G) (X : C) :
     IsRudakovSemistable rk deg X = (¬ IsZero X ∧
       ∀ ⦃Y : C⦄ (i : Y ⟶ X) [Mono i], deg Y * (rk X : G) ≤ deg X * (rk Y : G)) := (rfl)
+
 /-- Characterization of Rudakov slope-semistability. -/
 @[grind =] theorem isRudakovSemistable_iff {rk : C → ℕ} {deg : C → G} {X : C} :
     IsRudakovSemistable rk deg X ↔ ¬ IsZero X ∧
       ∀ ⦃Y : C⦄ (i : Y ⟶ X) [Mono i], deg Y * (rk X : G) ≤ deg X * (rk Y : G) := Iff.rfl
+
 /-- An object `X` is Rudakov slope-stable if `¬ IsZero X` and `deg Y * rk X < deg X * rk Y` for
 every non-isomorphic monomorphism `i : Y ⟶ X` with `¬ IsZero Y`. -/
 def IsRudakovStable (rk : C → ℕ) (deg : C → G) (X : C) : Prop :=
   ¬ IsZero X ∧ ∀ ⦃Y : C⦄ (i : Y ⟶ X) [Mono i],
     ¬ IsZero Y → ¬ IsIso i → deg Y * (rk X : G) < deg X * (rk Y : G)
+
 /-- Definitional expansion of `CategoryTheory.IsRudakovStable`. -/
 theorem isRudakovStable_def (rk : C → ℕ) (deg : C → G) (X : C) :
     IsRudakovStable rk deg X = (¬ IsZero X ∧ ∀ ⦃Y : C⦄ (i : Y ⟶ X) [Mono i],
       ¬ IsZero Y → ¬ IsIso i → deg Y * (rk X : G) < deg X * (rk Y : G)) := (rfl)
+
 /-- Characterization of Rudakov slope-stability. -/
 @[grind =] theorem isRudakovStable_iff {rk : C → ℕ} {deg : C → G} {X : C} :
     IsRudakovStable rk deg X ↔ ¬ IsZero X ∧ ∀ ⦃Y : C⦄ (i : Y ⟶ X) [Mono i],
       ¬ IsZero Y → ¬ IsIso i → deg Y * (rk X : G) < deg X * (rk Y : G) := Iff.rfl
+
 /-- Every simple object is Rudakov slope-stable for any `(rk, deg)`. -/
 theorem IsRudakovStable.of_simple [HasZeroMorphisms C] (rk : C → ℕ) (deg : C → G) (X : C)
     [Simple X] : IsRudakovStable rk deg X :=
@@ -99,19 +105,23 @@ private lemma shortExact_of_isZero {X : C} (hX : IsZero X) :
     (ShortComplex.mk (0 : X ⟶ X) (0 : X ⟶ X) comp_zero).ShortExact :=
   ShortComplex.ShortExact.mk' (ShortComplex.exact_of_isZero_X₂ _ hX)
     ⟨fun _ _ _ ↦ hX.eq_of_tgt _ _⟩ ⟨fun _ _ _ ↦ hX.eq_of_src _ _⟩
+
 /-- Any zero object has rank `0` under an additive rank-degree pair. -/
 theorem IsAdditiveRankDegree.rk_eq_zero_of_isZero (rk : C → ℕ) (deg : C → G)
     [IsAdditiveRankDegree rk deg] {X : C} (hX : IsZero X) : rk X = 0 := by
   have h := IsAdditiveRankDegree.rk_shortExact (rk := rk) (deg := deg) (shortExact_of_isZero hX)
   dsimp at h; omega
+
 /-- Any zero object has degree `0` under an additive rank-degree pair. -/
 theorem IsAdditiveRankDegree.deg_eq_zero_of_isZero (rk : C → ℕ) (deg : C → G)
     [IsAdditiveRankDegree rk deg] {X : C} (hX : IsZero X) : deg X = 0 := by
   have h := IsAdditiveRankDegree.deg_shortExact (rk := rk) (deg := deg) (shortExact_of_isZero hX)
   dsimp at h; exact left_eq_add.mp h
+
 private lemma shortExact_cokernel {Y X : C} (i : Y ⟶ X) [Mono i] :
     (ShortComplex.mk i (cokernel.π i) (cokernel.condition i)).ShortExact :=
   ShortComplex.ShortExact.mk' (ShortComplex.exact_cokernel i) inferInstance inferInstance
+
 private lemma shortExact_kernel {X Q : C} (p : X ⟶ Q) [Epi p] :
     (ShortComplex.mk (kernel.ι p) p (kernel.condition p)).ShortExact :=
   ShortComplex.ShortExact.mk' (ShortComplex.exact_kernel p) inferInstance inferInstance
@@ -131,16 +141,19 @@ theorem IsRudakovStable.isRudakovSemistable {X : C} (hX : IsRudakovStable rk deg
     · rw [IsAdditiveRankDegree.rk_congr (rk := rk) (deg := deg) (asIso i),
         IsAdditiveRankDegree.deg_congr (rk := rk) (deg := deg) (asIso i)]
     · exact (hX.2 i hY hi).le
+
 /-- Rudakov slope-semistability is invariant under isomorphism. -/
 theorem IsRudakovSemistable.of_iso {X X' : C} (hX : IsRudakovSemistable rk deg X) (e : X ≅ X') :
     IsRudakovSemistable rk deg X' :=
   ⟨fun h0 ↦ hX.1 (h0.of_iso e), fun _ i _ ↦ by
     rw [← IsAdditiveRankDegree.rk_congr (rk := rk) (deg := deg) e,
       ← IsAdditiveRankDegree.deg_congr (rk := rk) (deg := deg) e]; exact hX.2 (i ≫ e.inv)⟩
+
 /-- Isomorphic objects have equivalent Rudakov slope-semistability. -/
 theorem isRudakovSemistable_congr {X X' : C} (e : X ≅ X') :
     IsRudakovSemistable rk deg X ↔ IsRudakovSemistable rk deg X' :=
   ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Rudakov slope-stability is invariant under isomorphism. -/
 theorem IsRudakovStable.of_iso {X X' : C} (hX : IsRudakovStable rk deg X) (e : X ≅ X') :
     IsRudakovStable rk deg X' := by
@@ -149,6 +162,7 @@ theorem IsRudakovStable.of_iso {X X' : C} (hX : IsRudakovStable rk deg X) (e : X
     ← IsAdditiveRankDegree.deg_congr (rk := rk) (deg := deg) e]
   refine hX.2 (i ≫ e.inv) hY fun hIso ↦ hi ?_
   simpa using (inferInstance : IsIso ((i ≫ e.inv) ≫ e.hom))
+
 /-- Isomorphic objects have equivalent Rudakov slope-stability. -/
 theorem isRudakovStable_congr {X X' : C} (e : X ≅ X') :
     IsRudakovStable rk deg X ↔ IsRudakovStable rk deg X' :=
@@ -175,6 +189,7 @@ theorem isRudakovSemistable_iff_epi {X : C} :
   · linarith [hquot (cokernel.π i), cross_sub_eq_of_add
       (IsAdditiveRankDegree.rk_shortExact (rk := rk) (deg := deg) (shortExact_cokernel i))
       (IsAdditiveRankDegree.deg_shortExact (rk := rk) (deg := deg) (shortExact_cokernel i))]
+
 /-- Epimorphism characterization of Rudakov slope-stability. -/
 theorem isRudakovStable_iff_epi {X : C} :
     IsRudakovStable rk deg X ↔ ¬ IsZero X ∧ ∀ ⦃Q : C⦄ (p : X ⟶ Q) [Epi p],
@@ -194,6 +209,7 @@ theorem isRudakovStable_iff_epi {X : C} :
     linarith [hquot (cokernel.π i) hQ0 hQiso, cross_sub_eq_of_add
       (IsAdditiveRankDegree.rk_shortExact (rk := rk) (deg := deg) (shortExact_cokernel i))
       (IsAdditiveRankDegree.deg_shortExact (rk := rk) (deg := deg) (shortExact_cokernel i))]
+
 /-- Torsion-freeness of positive-rank Rudakov slope-semistable objects. -/
 theorem IsRudakovSemistable.rk_pos_of_mono {X : C} (hX : IsRudakovSemistable rk deg X)
     (hrkX : 0 < rk X) ⦃Y : C⦄ (i : Y ⟶ X) [Mono i] (hY : ¬ IsZero Y) : 0 < rk Y := by
@@ -201,12 +217,14 @@ theorem IsRudakovSemistable.rk_pos_of_mono {X : C} (hX : IsRudakovSemistable rk 
   have hdegY := IsAdditiveRankDegree.deg_pos_of_rk_eq_zero (rk := rk) (deg := deg) hrkY hY
   have hle := hX.2 i; rw [hrkY, Nat.cast_zero, mul_zero] at hle
   exact (mul_pos hdegY (Nat.cast_pos.mpr hrkX)).not_ge hle
+
 /-- A rank-zero object `X` is Rudakov slope-semistable if and only if `¬ IsZero X`. -/
 theorem isRudakovSemistable_iff_of_rk_eq_zero {X : C} (hrkX : rk X = 0) :
     IsRudakovSemistable rk deg X ↔ ¬ IsZero X :=
   ⟨fun h ↦ h.1, fun hX ↦ ⟨hX, fun Y i _ ↦ by
     have hrk := IsAdditiveRankDegree.rk_shortExact (rk := rk) (deg := deg)
       (shortExact_cokernel i); dsimp at hrk; simp [hrkX, show rk Y = 0 by omega]⟩⟩
+
 /-- A rank-zero object `X` is Rudakov slope-stable if and only if `X` is simple. -/
 theorem isRudakovStable_iff_simple_of_rk_eq_zero {X : C} (hrkX : rk X = 0) :
     IsRudakovStable rk deg X ↔ Simple X := by
@@ -219,6 +237,7 @@ theorem isRudakovStable_iff_simple_of_rk_eq_zero {X : C} (hrkX : rk X = 0) :
     have hlt := hX.2 i (fun hZ ↦ hi0 (hZ.eq_of_src i 0)) hnotIso
     have hrk := IsAdditiveRankDegree.rk_shortExact (rk := rk) (deg := deg)
       (shortExact_cokernel i); dsimp at hrk; simp [hrkX, show rk Y = 0 by omega] at hlt
+
 /-- Hom-vanishing for Rudakov slope-semistable objects: if `deg Y * rk X < deg X * rk Y`, every
 morphism `f : X ⟶ Y` vanishes. -/
 theorem IsRudakovSemistable.hom_eq_zero {X Y : C} (hX : IsRudakovSemistable rk deg X)
@@ -238,6 +257,7 @@ theorem IsRudakovSemistable.hom_eq_zero {X Y : C} (hX : IsRudakovSemistable rk d
   · linarith [mul_lt_mul_of_pos_right hslope (Nat.cast_pos.mpr hrkI),
       mul_le_mul_of_nonneg_right hXI (Nat.cast_nonneg (rk Y)),
       mul_le_mul_of_nonneg_right hIY (Nat.cast_nonneg (rk X))]
+
 /-- Equal-slope rigidity for Rudakov slope-stable objects: if `deg X * rk Y = deg Y * rk X`, every
 nonzero morphism `f : X ⟶ Y` is an isomorphism. -/
 theorem IsRudakovStable.isIso_of_ne_zero {X Y : C} (hX : IsRudakovStable rk deg X)
@@ -269,9 +289,11 @@ theorem IsRudakovStable.isIso_of_ne_zero {X Y : C} (hX : IsRudakovStable rk deg 
       linarith [mul_lt_mul_of_pos_right (hY.2 (Limits.image.ι f) hI hnm) (Nat.cast_pos.mpr hrkX),
         mul_le_mul_of_nonneg_right hXI (Nat.cast_nonneg (rk Y)), h₃]
     rw [← Limits.image.fac f]; exact IsIso.comp_isIso
+
 /-- Every nonzero endomorphism of a Rudakov slope-stable object is an isomorphism. -/
 theorem IsRudakovStable.isIso_end_of_ne_zero {X : C} (hX : IsRudakovStable rk deg X)
     {f : X ⟶ X} (hf : f ≠ 0) : IsIso f := hX.isIso_of_ne_zero hX rfl hf
+
 /-- An endomorphism of a Rudakov slope-stable object is an isomorphism iff it is nonzero. -/
 theorem IsRudakovStable.isIso_end_iff_ne_zero {X : C} (hX : IsRudakovStable rk deg X)
     (f : X ⟶ X) : IsIso f ↔ f ≠ 0 := by
@@ -279,6 +301,7 @@ theorem IsRudakovStable.isIso_end_iff_ne_zero {X : C} (hX : IsRudakovStable rk d
   let e : X ≅ X := asIso f
   exact hX.1 ((IsZero.iff_id_eq_zero X).mpr
     (by rw [← e.hom_inv_id, show e.hom = f from rfl, hf0, zero_comp]))
+
 /-- The endomorphism ring `End X` of a Rudakov slope-stable object `X` is a division ring. -/
 @[instance_reducible]
 noncomputable def IsRudakovStable.endDivisionRing {X : C} (hX : IsRudakovStable rk deg X) :
@@ -301,6 +324,7 @@ theorem IsRudakovStable.finrank_end_eq_one {X : C} [FiniteDimensional k (End X)]
   have := End.linearEquiv (R := k) (X := X) |>.finiteDimensional
   (End.linearEquiv (R := k) (X := X)).finrank_eq.trans
     (finrank_endomorphism_eq_one k hX.isIso_end_iff_ne_zero)
+
 /-- Over an algebraically closed field `k`, `algebraMap k (End X)` is bijective for any Rudakov
 slope-stable `X` with `FiniteDimensional k (End X)`. -/
 theorem IsRudakovStable.bijective_algebraMap_end {X : C} [FiniteDimensional k (End X)]
@@ -311,6 +335,7 @@ theorem IsRudakovStable.bijective_algebraMap_end {X : C} [FiniteDimensional k (E
     RingHom.injective (algebraMap k (End X))
   have hfin := (Module.finrank_self k).trans (hX.finrank_end_eq_one k).symm
   exact ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hfin).mp hinj⟩
+
 /-- Scalar `k`-algebra isomorphism `k ≃ₐ[k] End X` sending `c ↦ c • 𝟙 X` for Rudakov slope-stable
 `X` over algebraically closed `k`. -/
 noncomputable def IsRudakovStable.scalarEndAlgEquiv {X : C} (hX : IsRudakovStable rk deg X)
@@ -318,6 +343,7 @@ noncomputable def IsRudakovStable.scalarEndAlgEquiv {X : C} (hX : IsRudakovStabl
   AlgEquiv.ofBijective (Algebra.ofId k (End X)) <| by
     rw [show ⇑(Algebra.ofId k (End X)) = algebraMap k (End X) from funext (Algebra.ofId_apply _)]
     exact hX.bijective_algebraMap_end k
+
 /-- `k`-algebra isomorphism `End X ≃ₐ[k] k` inverse to `algebraMap k (End X)` for Rudakov
 slope-stable `X` over algebraically closed `k`. -/
 noncomputable def IsRudakovStable.endAlgEquiv {X : C} (hX : IsRudakovStable rk deg X)
@@ -328,10 +354,12 @@ variable {k}
     (hX : IsRudakovStable rk deg X) [FiniteDimensional k (End X)] (c : k) :
     hX.scalarEndAlgEquiv k c = algebraMap k (End X) c := by
   rw [scalarEndAlgEquiv, AlgEquiv.ofBijective_apply, Algebra.ofId_apply]
+
 /-- The inverse of `endAlgEquiv` sends `c : k` to `algebraMap k (End X) c`. -/
 @[simp, grind =] theorem IsRudakovStable.endAlgEquiv_symm_apply {X : C}
     (hX : IsRudakovStable rk deg X) [FiniteDimensional k (End X)] (c : k) :
     (hX.endAlgEquiv k).symm c = algebraMap k (End X) c := hX.scalarEndAlgEquiv_apply c
+
 /-- Scaling `𝟙 X` by `hX.endAlgEquiv k f` recovers the underlying morphism `f.asHom`. -/
 @[simp, grind =] theorem IsRudakovStable.endAlgEquiv_smul_id {X : C}
     (hX : IsRudakovStable rk deg X) [FiniteDimensional k (End X)] (f : End X) :
@@ -339,6 +367,7 @@ variable {k}
   have h := (hX.endAlgEquiv k).symm_apply_apply f
   rw [endAlgEquiv_symm_apply, Algebra.algebraMap_eq_smul_one] at h
   simpa using congr_arg End.asHom h
+
 /-- Characterization of `hX.endAlgEquiv k f = c` in terms of `f.asHom = c • 𝟙 X`. -/
 theorem IsRudakovStable.endAlgEquiv_apply_eq_iff {X : C} (hX : IsRudakovStable rk deg X)
     [FiniteDimensional k (End X)] (f : End X) (c : k) :
@@ -367,6 +396,7 @@ namespace AbelianStabilityFunction
 theorem ext_of {Z₁ Z₂ : AbelianStabilityFunction C}
     (h : ∀ X : C, Z₁.charge (TauCeti.AbelianK0.of X) = Z₂.charge (TauCeti.AbelianK0.of X)) :
     Z₁ = Z₂ := AbelianStabilityFunction.ext (TauCeti.AbelianK0.hom_ext h)
+
 /-- Canonical stability function `Z_{rk, deg} : K₀(C) →+ ℂ` attached to `(rk, deg : C → ℤ)`,
 sending `[E] ↦ -deg(E) + i rk(E)`. -/
 noncomputable def ofRankDegree (rk : C → ℕ) (deg : C → ℤ) [IsAdditiveRankDegree rk deg] :
@@ -383,11 +413,13 @@ noncomputable def ofRankDegree (rk : C → ℕ) (deg : C → ℤ) [IsAdditiveRan
     exact (Nat.eq_zero_or_pos (rk E)).elim
       (fun hrk ↦ Or.inr ⟨hrk,
         IsAdditiveRankDegree.deg_pos_of_rk_eq_zero (rk := rk) (deg := deg) hrk hE⟩) Or.inl
+
 /-- On `[E]`, the charge of `ofRankDegree rk deg` is `Complex.mumfordCharge (rk E) (deg E)`. -/
 @[simp, grind =] theorem ofRankDegree_charge_of (rk : C → ℕ) (deg : C → ℤ)
     [IsAdditiveRankDegree rk deg] (E : C) :
     (ofRankDegree rk deg).charge (TauCeti.AbelianK0.of E) = Complex.mumfordCharge (rk E) (deg E) :=
   TauCeti.AbelianK0.lift_of _ E
+
 /-- Explicit formula `(ofRankDegree rk deg).charge [E] = -deg E + rk E * I`. -/
 theorem ofRankDegree_charge_of_eq (rk : C → ℕ) (deg : C → ℤ) [IsAdditiveRankDegree rk deg]
     (E : C) : (ofRankDegree rk deg).charge (TauCeti.AbelianK0.of E) =
@@ -400,32 +432,38 @@ def IsZSemistable (Z : AbelianStabilityFunction C) (E : C) : Prop :=
   ¬ IsZero E ∧ ∀ ⦃F : C⦄ (i : F ⟶ E) [Mono i], ¬ IsZero F →
     (Z.charge (TauCeti.AbelianK0.of F)).bridgelandPhase ≤
       (Z.charge (TauCeti.AbelianK0.of E)).bridgelandPhase
+
 /-- Definitional expansion of `CategoryTheory.IsZSemistable`. -/
 theorem isZSemistable_def (Z : AbelianStabilityFunction C) (E : C) :
     IsZSemistable Z E = (¬ IsZero E ∧ ∀ ⦃F : C⦄ (i : F ⟶ E) [Mono i], ¬ IsZero F →
       (Z.charge (TauCeti.AbelianK0.of F)).bridgelandPhase ≤
         (Z.charge (TauCeti.AbelianK0.of E)).bridgelandPhase) := (rfl)
+
 /-- Characterization of `Z`-semistability. -/
 @[grind =] theorem isZSemistable_iff {Z : AbelianStabilityFunction C} {E : C} :
     IsZSemistable Z E ↔ ¬ IsZero E ∧ ∀ ⦃F : C⦄ (i : F ⟶ E) [Mono i], ¬ IsZero F →
       (Z.charge (TauCeti.AbelianK0.of F)).bridgelandPhase ≤
         (Z.charge (TauCeti.AbelianK0.of E)).bridgelandPhase := Iff.rfl
+
 /-- An object `E` is `Z`-stable if `¬ IsZero E` and `φ(Z([F])) < φ(Z([E]))` for every proper
 nonzero subobject `i : F ⟶ E`. -/
 def IsZStable (Z : AbelianStabilityFunction C) (E : C) : Prop :=
   ¬ IsZero E ∧ ∀ ⦃F : C⦄ (i : F ⟶ E) [Mono i], ¬ IsZero F → ¬ IsIso i →
     (Z.charge (TauCeti.AbelianK0.of F)).bridgelandPhase <
       (Z.charge (TauCeti.AbelianK0.of E)).bridgelandPhase
+
 /-- Definitional expansion of `CategoryTheory.IsZStable`. -/
 theorem isZStable_def (Z : AbelianStabilityFunction C) (E : C) :
     IsZStable Z E = (¬ IsZero E ∧ ∀ ⦃F : C⦄ (i : F ⟶ E) [Mono i], ¬ IsZero F → ¬ IsIso i →
       (Z.charge (TauCeti.AbelianK0.of F)).bridgelandPhase <
         (Z.charge (TauCeti.AbelianK0.of E)).bridgelandPhase) := (rfl)
+
 /-- Characterization of `Z`-stability. -/
 @[grind =] theorem isZStable_iff {Z : AbelianStabilityFunction C} {E : C} :
     IsZStable Z E ↔ ¬ IsZero E ∧ ∀ ⦃F : C⦄ (i : F ⟶ E) [Mono i], ¬ IsZero F → ¬ IsIso i →
       (Z.charge (TauCeti.AbelianK0.of F)).bridgelandPhase <
         (Z.charge (TauCeti.AbelianK0.of E)).bridgelandPhase := Iff.rfl
+
 /-- Every `Z`-stable object is `Z`-semistable. -/
 theorem IsZStable.isZSemistable {Z : AbelianStabilityFunction C} {E : C} (hE : IsZStable Z E) :
     IsZSemistable Z E := by
@@ -433,14 +471,17 @@ theorem IsZStable.isZSemistable {Z : AbelianStabilityFunction C} {E : C} (hE : I
   by_cases hi : IsIso i
   · rw [TauCeti.AbelianK0.of_congr (asIso i)]
   · exact (hE.2 i hF hi).le
+
 /-- `Z`-semistability is invariant under isomorphism. -/
 theorem IsZSemistable.of_iso {Z : AbelianStabilityFunction C} {E E' : C}
     (hE : IsZSemistable Z E) (e : E ≅ E') : IsZSemistable Z E' :=
   ⟨fun h0 ↦ hE.1 (h0.of_iso e), fun _ i _ hF ↦ by
     rw [← TauCeti.AbelianK0.of_congr e]; exact hE.2 (i ≫ e.inv) hF⟩
+
 /-- Isomorphic objects have equivalent `Z`-semistability. -/
 theorem isZSemistable_congr {Z : AbelianStabilityFunction C} {E E' : C} (e : E ≅ E') :
     IsZSemistable Z E ↔ IsZSemistable Z E' := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- `Z`-stability is invariant under isomorphism. -/
 theorem IsZStable.of_iso {Z : AbelianStabilityFunction C} {E E' : C}
     (hE : IsZStable Z E) (e : E ≅ E') : IsZStable Z E' := by
@@ -448,14 +489,17 @@ theorem IsZStable.of_iso {Z : AbelianStabilityFunction C} {E E' : C}
   rw [← TauCeti.AbelianK0.of_congr e]
   refine hE.2 (i ≫ e.inv) hF fun hIso ↦ hi ?_
   simpa using (inferInstance : IsIso ((i ≫ e.inv) ≫ e.hom))
+
 /-- Isomorphic objects have equivalent `Z`-stability. -/
 theorem isZStable_congr {Z : AbelianStabilityFunction C} {E E' : C} (e : E ≅ E') :
     IsZStable Z E ↔ IsZStable Z E' := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 private lemma mumfordCharge_mem_of_not_isZero (rk : C → ℕ) (deg : C → ℤ)
     [IsAdditiveRankDegree rk deg] {X : C} (hX : ¬ IsZero X) :
     (Complex.mumfordCharge (rk X) (deg X)).MemSemiClosedUpperHalfPlane := by
   have h := (AbelianStabilityFunction.ofRankDegree rk deg).charge_mem_upperHalfPlane hX
   rwa [AbelianStabilityFunction.ofRankDegree_charge_of] at h
+
 /-- `Z_{rk, deg}`-semistability coincides with Rudakov slope-semistability. -/
 theorem isZSemistable_ofRankDegree_iff (rk : C → ℕ) (deg : C → ℤ)
     [IsAdditiveRankDegree rk deg] (E : C) :
@@ -470,6 +514,7 @@ theorem isZSemistable_ofRankDegree_iff (rk : C → ℕ) (deg : C → ℤ)
         (mumfordCharge_mem_of_not_isZero rk deg hE)] using hZ i hF
   · simpa [Complex.bridgelandPhase_mumfordCharge_le_iff (mumfordCharge_mem_of_not_isZero rk deg hF)
       (mumfordCharge_mem_of_not_isZero rk deg hE)] using hR i
+
 /-- `Z_{rk, deg}`-stability coincides with Rudakov slope-stability. -/
 theorem isZStable_ofRankDegree_iff (rk : C → ℕ) (deg : C → ℤ)
     [IsAdditiveRankDegree rk deg] (E : C) :
@@ -516,12 +561,14 @@ def HasSupportProperty (σ : BridgelandPreStability D) {V : Type*} [SeminormedAd
     (v : TauCeti.TriangulatedK0 D →+ V) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℝ) ⦃E : D⦄, σ.slicing.slice φ E → ¬ IsZero E →
     ‖v (TauCeti.TriangulatedK0.of E)‖ ≤ C * ‖σ.charge (TauCeti.TriangulatedK0.of E)‖
+
 /-- Definitional expansion of `BridgelandPreStability.HasSupportProperty`. -/
 theorem hasSupportProperty_def (σ : BridgelandPreStability D) {V : Type*}
     [SeminormedAddCommGroup V] (v : TauCeti.TriangulatedK0 D →+ V) :
     σ.HasSupportProperty v =
       (∃ C : ℝ, 0 < C ∧ ∀ (φ : ℝ) ⦃E : D⦄, σ.slicing.slice φ E → ¬ IsZero E →
         ‖v (TauCeti.TriangulatedK0.of E)‖ ≤ C * ‖σ.charge (TauCeti.TriangulatedK0.of E)‖) := (rfl)
+
 /-- Characterization of `BridgelandPreStability.HasSupportProperty`. -/
 @[grind =] theorem hasSupportProperty_iff {σ : BridgelandPreStability D} {V : Type*}
     [SeminormedAddCommGroup V] {v : TauCeti.TriangulatedK0 D →+ V} :
@@ -529,6 +576,7 @@ theorem hasSupportProperty_def (σ : BridgelandPreStability D) {V : Type*}
       ∃ C : ℝ, 0 < C ∧ ∀ (φ : ℝ) ⦃E : D⦄, σ.slicing.slice φ E → ¬ IsZero E →
         ‖v (TauCeti.TriangulatedK0.of E)‖ ≤ C * ‖σ.charge (TauCeti.TriangulatedK0.of E)‖ :=
   Iff.rfl
+
 /-- For `φ ∈ (0, 1]` and nonzero `E ∈ σ.slicing.slice φ`, `σ.charge [E]` lies in `ℍ`. -/
 theorem charge_mem_upperHalfPlane_of_slice (σ : BridgelandPreStability D) {φ : ℝ}
     (hφ : φ ∈ Set.Ioc 0 1) {E : D} (hslice : σ.slicing.slice φ E) (hE : ¬ IsZero E) :
@@ -537,6 +585,7 @@ theorem charge_mem_upperHalfPlane_of_slice (σ : BridgelandPreStability D) {φ :
   rw [hZ, show (Real.pi * φ : ℂ) * Complex.I = ((φ * Real.pi : ℝ) : ℂ) * Complex.I by
     push_cast; ring]
   exact Complex.memSemiClosedUpperHalfPlane_mul_exp_pi_mul_I hm hφ
+
 /-- For `φ ∈ (0, 1]` and nonzero `E ∈ σ.slicing.slice φ`, `φ(σ.charge [E]) = φ`. -/
 theorem bridgelandPhase_charge_of_slice (σ : BridgelandPreStability D) {φ : ℝ}
     (hφ : φ ∈ Set.Ioc 0 1) {E : D} (hslice : σ.slicing.slice φ E) (hE : ¬ IsZero E) :
@@ -545,6 +594,7 @@ theorem bridgelandPhase_charge_of_slice (σ : BridgelandPreStability D) {φ : �
   rw [hZ, show (Real.pi * φ : ℂ) * Complex.I = ((φ * Real.pi : ℝ) : ℂ) * Complex.I by
     push_cast; ring]
   exact Complex.bridgelandPhase_mul_exp_pi_mul_I hm hφ
+
 /-- In the triangulated Grothendieck group `K₀(D)`, the class of `E` equals the sum of the
 classes of the graded pieces of any Harder–Narasimhan tower for `E`. -/
 theorem triangulatedK0_of_tower {slice : ℝ → ObjectProperty D} {E : D}
@@ -560,6 +610,7 @@ theorem triangulatedK0_of_tower {slice : ℝ → ObjectProperty D} {E : D}
   | succ k ih =>
     intro hk; have hΔ := TauCeti.TriangulatedK0.of_distTriang (T.distinguished ⟨k, hk⟩)
     dsimp at hΔ; rw [hΔ, ih (Nat.le_of_succ_le hk), Fin.sum_univ_castSucc]; rfl
+
 private lemma exists_tower_phase_mem_Ioc (σ : BridgelandPreStability D) {E : D}
     (hIoc : σ.slicing.sliceIoc 0 1 E) (hE : ¬ IsZero E) :
     ∃ T : HarderNarasimhanTower σ.slicing.slice E,
@@ -572,6 +623,7 @@ private lemma exists_tower_phase_mem_Ioc (σ : BridgelandPreStability D) {E : D}
   exact ⟨T₁, hm₁, fun i ↦ ⟨hT₁ i,
     (T₁.phase_strictAnti.antitone (Fin.mk_le_mk.mpr (Nat.zero_le i.1))).trans
       (htop.le.trans (hT₂ ⟨0, hm₂⟩))⟩⟩
+
 private lemma sum_mem_upperHalfPlane_and_phase_le :
     ∀ (m : ℕ) (z : Fin m → ℂ), (∀ i, (z i).MemSemiClosedUpperHalfPlane) →
       (StrictAnti fun i ↦ (z i).bridgelandPhase) → ∀ (hm : 0 < m),
@@ -589,6 +641,7 @@ private lemma sum_mem_upperHalfPlane_and_phase_le :
         rw [add_comm]; exact (Complex.bridgelandPhase_add_lt_iff hsum' (hz 0)).mpr
           (hle'.trans_lt (hanti (Fin.mk_lt_mk.mpr zero_lt_one)))
       rw [Fin.sum_univ_succ]; exact ⟨(hz 0).add hsum', hlt_sum.le, fun _ ↦ hlt_sum⟩
+
 private lemma tower_charge_sum_spec (σ : BridgelandPreStability D) {E : D}
     (T : HarderNarasimhanTower σ.slicing.slice E) (hm : 0 < T.length)
     (hT : ∀ i : Fin T.length, T.phase i ∈ Set.Ioc 0 1) :
@@ -607,17 +660,20 @@ private lemma tower_charge_sum_spec (σ : BridgelandPreStability D) {E : D}
   rwa [← map_sum, ← triangulatedK0_of_tower T,
     σ.bridgelandPhase_charge_of_slice (hT ⟨0, hm⟩) (T.grade_mem ⟨0, hm⟩)
       (T.not_isZero_grade ⟨0, hm⟩)] at hspec
+
 /-- Every nonzero object `E` in `σ.slicing.sliceIoc 0 1` has `σ.charge [E] ∈ ℍ`. -/
 theorem charge_mem_upperHalfPlane_of_sliceIoc (σ : BridgelandPreStability D) {E : D}
     (hIoc : σ.slicing.sliceIoc 0 1 E) (hE : ¬ IsZero E) :
     (σ.charge (TauCeti.TriangulatedK0.of E)).MemSemiClosedUpperHalfPlane := by
   obtain ⟨T, hm, hT⟩ := σ.exists_tower_phase_mem_Ioc hIoc hE
   exact (σ.tower_charge_sum_spec T hm hT).1
+
 private lemma bridgelandPhase_le_topPhase_of_sliceIoc (σ : BridgelandPreStability D) {E : D}
     (hIoc : σ.slicing.sliceIoc 0 1 E) (hE : ¬ IsZero E) :
     (σ.charge (TauCeti.TriangulatedK0.of E)).bridgelandPhase ≤ σ.slicing.topPhase E hE := by
   obtain ⟨T, hm, hT⟩ := σ.exists_tower_phase_mem_Ioc hIoc hE
   rw [σ.slicing.topPhase_eq_tower_phase hE T]; exact (σ.tower_charge_sum_spec T hm hT).2.1
+
 /-- Shift-and-scale symmetry `(c (-1)^n Z, P.translate n)` of `σ` for `n : ℤ` and `0 < c`. -/
 noncomputable def shiftScale (σ : BridgelandPreStability D) (n : ℤ) (c : ℝ) (hc : 0 < c) :
     BridgelandPreStability D where
@@ -637,17 +693,21 @@ noncomputable def shiftScale (σ : BridgelandPreStability D) (n : ℤ) (c : ℝ)
       rw [hsub, Complex.exp_sub, Complex.exp_int_mul, Complex.exp_pi_mul_I,
         mul_div_cancel₀ _ (zpow_ne_zero n (by norm_num))]
     dsimp; rw [hZ, Complex.ofReal_mul, ← hexp]; ring
+
 /-- Evaluation formula for the central charge of `σ.shiftScale n c hc`. -/
 @[simp, grind =] theorem shiftScale_charge_apply (σ : BridgelandPreStability D) (n : ℤ) {c : ℝ}
     (hc : 0 < c) (x : TauCeti.TriangulatedK0 D) :
     (σ.shiftScale n c hc).charge x = (c : ℂ) * (-1 : ℂ) ^ n * σ.charge x := (rfl)
+
 /-- The underlying slicing of `σ.shiftScale n c hc` is `σ.slicing.translate n`. -/
 @[simp, grind =] theorem shiftScale_slicing (σ : BridgelandPreStability D) (n : ℤ) {c : ℝ}
     (hc : 0 < c) : (σ.shiftScale n c hc).slicing = σ.slicing.translate n := (rfl)
+
 /-- Shifting by `0` and scaling by `1` leaves a Bridgeland pre-stability condition unchanged. -/
 @[simp, grind =] theorem shiftScale_zero_one (σ : BridgelandPreStability D) :
     σ.shiftScale 0 1 zero_lt_one = σ :=
   BridgelandPreStability.ext (AddMonoidHom.ext fun _ ↦ by simp) (by simp)
+
 /-- Composition law for shift-and-scale symmetries of Bridgeland pre-stability conditions. -/
 theorem shiftScale_shiftScale (σ : BridgelandPreStability D) (n₁ n₂ : ℤ) {c₁ c₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) :
@@ -656,6 +716,7 @@ theorem shiftScale_shiftScale (σ : BridgelandPreStability D) (n₁ n₂ : ℤ) 
   refine BridgelandPreStability.ext (AddMonoidHom.ext fun x ↦ ?_) (by simp [Int.cast_add])
   simp only [shiftScale_charge_apply, Complex.ofReal_mul, zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0)]
   ring
+
 /-- Shift-and-scale symmetry preserves `HasSupportProperty`. -/
 theorem HasSupportProperty.shiftScale {σ : BridgelandPreStability D} {V : Type*}
     [SeminormedAddCommGroup V] {v : TauCeti.TriangulatedK0 D →+ V}
@@ -671,6 +732,7 @@ theorem HasSupportProperty.shiftScale {σ : BridgelandPreStability D} {V : Type*
   have hcancel : B / c * (c * ‖σ.charge (TauCeti.TriangulatedK0.of E)‖) =
       B * ‖σ.charge (TauCeti.TriangulatedK0.of E)‖ := by field_simp
   rw [hnorm, hcancel]; exact hbound (φ - n) hslice hE
+
 /-- Exact invariance of `HasSupportProperty` under shift-and-scale symmetries. -/
 theorem hasSupportProperty_shiftScale_iff (σ : BridgelandPreStability D) (n : ℤ)
     {c : ℝ} (hc : 0 < c) {V : Type*} [SeminormedAddCommGroup V]
@@ -720,6 +782,7 @@ private lemma tower_first_step (σ : BridgelandPreStability D) {A : D}
   have h0c : (liftQ ≫ (Triangle.mk f g h).invRotate.mor₁ : X₁ ⟶ X₁) = 0 := by
     rw [hlift0]; exact zero_comp
   exact hX₁_nz ((IsZero.iff_id_eq_zero X₁).mpr (hliftQ.trans h0c))
+
 /-- Heart stability characterization of semistable slices: in a triangulated category `D`, for
 `φ ∈ (0, 1]` and `E ∈ σ.slicing.sliceIoc 0 1`, `E` lies in `σ.slicing.slice φ` iff either
 `IsZero E`, or `φ(σ.charge [E]) = φ` and `φ(σ.charge [F]) ≤ φ(σ.charge [E])` for every
@@ -786,11 +849,14 @@ attribute [local instance] HasDerivedCategory.standard
 /-- Canonical `EssentiallySmall` instance on `FGModuleCat.{0} (AlgebraicClosure ℚ)`. -/
 local instance instEssentiallySmallFGAlgClosQ :
     EssentiallySmall.{1} (FGModuleCat.{0} (AlgebraicClosure ℚ)) := essentiallySmallSelf.{0} _
+
 /-- Canonical `EssentiallySmall` instance on `DerivedCategory.Bounded (FGModuleCat.{0} ℚ)`. -/
 local instance instEssentiallySmallBoundedDerivedRat :
     EssentiallySmall.{1} (DerivedCategory.Bounded (FGModuleCat.{0} ℚ)) :=
   essentiallySmallSelf.{0} _
+
 private abbrev AlgQ := AlgebraicClosure ℚ
+
 private lemma isZero_fg_iff {k : Type} [Field k] {V : FGModuleCat.{0} k} :
     IsZero V ↔ Module.finrank k V = 0 :=
   ⟨fun hV ↦ by
@@ -800,11 +866,14 @@ private lemma isZero_fg_iff {k : Type} [Field k] {V : FGModuleCat.{0} k} :
     fun h0 ↦ by
       have : Subsingleton V := Module.finrank_zero_iff.mp h0
       rw [IsZero.iff_id_eq_zero]; ext x; exact Subsingleton.elim _ _⟩
+
 /-- Constant-zero rank map on `FGModuleCat.{0} (AlgebraicClosure ℚ)`. -/
 def fgAlgClosZeroRank : FGModuleCat.{0} (AlgebraicClosure ℚ) → ℕ := fun _ ↦ 0
+
 /-- Dimension degree `(dim V : ℤ)` on `FGModuleCat.{0} (AlgebraicClosure ℚ)`. -/
 noncomputable def fgAlgClosDimDegree (V : FGModuleCat.{0} (AlgebraicClosure ℚ)) : ℤ :=
   Module.finrank (AlgebraicClosure ℚ) V
+
 /-- `(fgAlgClosZeroRank, fgAlgClosDimDegree)` is an additive rank-degree pair. -/
 scoped instance instIsAdditiveRankDegreeFGAlgClos :
     IsAdditiveRankDegree fgAlgClosZeroRank fgAlgClosDimDegree where
@@ -818,6 +887,7 @@ scoped instance instIsAdditiveRankDegreeFGAlgClos :
     simpa [fgAlgClosDimDegree] using hK0
   deg_pos_of_rk_eq_zero _ _ hV :=
     Int.natCast_pos.mpr (Nat.pos_of_ne_zero (mt isZero_fg_iff.mpr hV))
+
 /-- Positive, strict-separation, and negative Rudakov/`Z`-stability witnesses. -/
 theorem rudakov_and_zStability_witnesses :
     let L := FGModuleCat.of (AlgebraicClosure ℚ) (AlgebraicClosure ℚ)
@@ -863,15 +933,18 @@ theorem rudakov_and_zStability_witnesses :
   have hdT : Module.finrank AlgQ (T true) = 1 := Module.finrank_self AlgQ
   rw [hrT, hdT] at hle
   norm_num at hle
+
 /-- Euler-characteristic dimension homomorphism `K₀(Dᵇ(FGModuleCat.{0} ℚ)) →+ ℤ`. -/
 noncomputable def boundedDerivedRatRankHom :
     TauCeti.TriangulatedK0 (DerivedCategory.Bounded (FGModuleCat.{0} ℚ)) →+ ℤ :=
   (TauCeti.AbelianK0.finrank ℚ).comp
     (TauCeti.AbelianK0.boundedDerivedK0Equiv (FGModuleCat.{0} ℚ)).symm.toAddMonoidHom
+
 /-- Real-valued normed lattice map `K₀(Dᵇ(FGModuleCat.{0} ℚ)) →+ ℝ`. -/
 noncomputable def boundedDerivedRatNormMap :
     TauCeti.TriangulatedK0 (DerivedCategory.Bounded (FGModuleCat.{0} ℚ)) →+ ℝ :=
   (Int.castAddHom ℝ).comp boundedDerivedRatRankHom
+
 /-- Canonical integral Bridgeland pre-stability condition on
 `DerivedCategory.Bounded (FGModuleCat.{0} ℚ)`. -/
 noncomputable def boundedDerivedRatPreStability :
@@ -926,10 +999,12 @@ noncomputable def boundedDerivedRatPreStability :
       ((Module.finrank ℚ Hn : ℝ) : ℂ) *
         Complex.exp (Real.pi * ((1 - (n : ℝ) : ℝ) : ℂ) * Complex.I)
     rw [hrk, Int.cast_mul, Int.cast_natCast, hpow, hexp, Complex.ofReal_natCast]; ring
+
 /-- The space `ℚ` in degree `0` of `DerivedCategory.Bounded (FGModuleCat.{0} ℚ)`. -/
 noncomputable def boundedDerivedRatLineObj : DerivedCategory.Bounded (FGModuleCat.{0} ℚ) :=
   ⟨(DerivedCategory.singleFunctor (FGModuleCat.{0} ℚ) 0).obj (FGModuleCat.of ℚ ℚ),
     ⟨0, inferInstance⟩, ⟨0, inferInstance⟩⟩
+
 /-- Positive and negative Bridgeland pre-stability witnesses on
 `DerivedCategory.Bounded (FGModuleCat.{0} ℚ)`. -/
 theorem hasSupportProperty_boundedDerivedRatPreStability :

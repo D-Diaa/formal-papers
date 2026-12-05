@@ -88,34 +88,47 @@ theorem val_injective : Function.Injective (HermMatrix.val : HermMatrix n → Ma
 
 /-- Zero Hermitian matrix. -/
 instance instZero : Zero (HermMatrix n) := ⟨⟨0, isHermitian_zero⟩⟩
+
 /-- Identity Hermitian matrix. -/
 instance instOne [DecidableEq n] : One (HermMatrix n) := ⟨⟨1, isHermitian_one⟩⟩
+
 /-- Entrywise sum of two Hermitian matrices. -/
 instance instAdd : Add (HermMatrix n) := ⟨fun A B ↦ ⟨A.val + B.val, A.isHerm.add B.isHerm⟩⟩
+
 /-- Entrywise negation of a Hermitian matrix. -/
 instance instNeg : Neg (HermMatrix n) := ⟨fun A ↦ ⟨-A.val, A.isHerm.neg⟩⟩
+
 /-- Entrywise difference of two Hermitian matrices. -/
 instance instSub : Sub (HermMatrix n) := ⟨fun A B ↦ ⟨A.val - B.val, A.isHerm.sub B.isHerm⟩⟩
+
 /-- Natural scalar multiplication on `HermMatrix n`. -/
 instance instSMulNat : SMul ℕ (HermMatrix n) := ⟨fun k A ↦ ⟨k • A.val, by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, A.isHerm.eq]⟩⟩
+
 /-- Integer scalar multiplication on `HermMatrix n`. -/
 instance instSMulInt : SMul ℤ (HermMatrix n) := ⟨fun k A ↦ ⟨k • A.val, by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, A.isHerm.eq]⟩⟩
+
 /-- Real scalar multiplication on `HermMatrix n`. -/
 instance instSMulReal : SMul ℝ (HermMatrix n) := ⟨fun c A ↦ ⟨c • A.val, by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, A.isHerm.eq]⟩⟩
 
 @[simp] theorem val_zero : (0 : HermMatrix n).val = 0 := rfl
+
 @[simp] theorem val_one [DecidableEq n] : (1 : HermMatrix n).val = 1 := rfl
+
 @[simp] theorem val_add (A B : HermMatrix n) : (A + B).val = A.val + B.val := rfl
+
 @[simp] theorem val_neg (A : HermMatrix n) : (-A).val = -A.val := rfl
+
 @[simp] theorem val_sub (A B : HermMatrix n) : (A - B).val = A.val - B.val := rfl
+
 @[simp] theorem val_smul (c : ℝ) (A : HermMatrix n) : (c • A).val = c • A.val := rfl
 
 /-- Additive commutative group structure on `HermMatrix n`. -/
 instance instAddCommGroup : AddCommGroup (HermMatrix n) := val_injective.addCommGroup
   HermMatrix.val rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real vector space structure on `HermMatrix n`. -/
 instance instModuleReal : Module ℝ (HermMatrix n) := val_injective.module ℝ
   { toFun := HermMatrix.val, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } (fun _ _ ↦ rfl)
@@ -228,6 +241,7 @@ instance instInnerProductSpaceCore : InnerProductSpace.Core ℝ (HermMatrix n) w
 /-- The Frobenius normed additive commutative group structure on `HermMatrix n`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (HermMatrix n) :=
   InnerProductSpace.Core.toNormedAddCommGroup (𝕜 := ℝ)
+
 /-- The Frobenius inner product space structure on `HermMatrix n`. -/
 instance instInnerProductSpace : InnerProductSpace ℝ (HermMatrix n) :=
   InnerProductSpace.ofCore _
@@ -777,12 +791,15 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 `hermPosDefCone n`. -/
 instance instRegularSpaceComplexHadamard : RegularSpace (ComplexHadamard n) :=
   (WithMetric.homeomorph (hermTraceMetric n)).isInducing.regularSpace
+
 /-- `T0Space` instance on `ComplexHadamard n` pulled back from `hermPosDefCone n`. -/
 instance instT0SpaceComplexHadamard : T0Space (ComplexHadamard n) :=
   (WithMetric.homeomorph (hermTraceMetric n)).isEmbedding.t0Space
+
 /-- Contractibility of `ComplexHadamard n` inherited from `hermPosDefCone n`. -/
 instance instContractibleSpaceComplexHadamard : ContractibleSpace (ComplexHadamard n) :=
   (WithMetric.homeomorph (hermTraceMetric n)).contractibleSpace
+
 /-- Simple connectedness of `ComplexHadamard n` inherited from contractibility. -/
 instance instSimplyConnectedSpaceComplexHadamard :
     SimplyConnectedSpace (ComplexHadamard n) :=
@@ -793,6 +810,7 @@ sharing its manifold topology definitionally and avoiding `Subtype.pseudoMetricS
 @[reducible] instance instMetricSpaceComplexHadamard :
     MetricSpace (ComplexHadamard n) :=
   TauCeti.MetricSpace.ofRiemannianMetric 𝓘(ℝ, HermMatrix n) (ComplexHadamard n)
+
 /-- Riemannian manifold structure on `ComplexHadamard n` for `hermTraceMetric`. -/
 instance instIsRiemannianManifoldComplexHadamard :
     IsRiemannianManifold 𝓘(ℝ, HermMatrix n) (ComplexHadamard n) := inferInstance
@@ -823,9 +841,11 @@ theorem ComplexHadamard.mk_def (P : HermMatrix n) (hP : P.val.PosDef) :
 /-- Positive definiteness of `P.mat`. -/
 theorem ComplexHadamard.posDef (P : ComplexHadamard n) : P.mat.PosDef :=
   mem_hermPosDefCone_iff.mp P.ofWithMetric.2
+
 /-- Hermiticity of `P.mat`. -/
 theorem ComplexHadamard.isHermitian (P : ComplexHadamard n) : P.mat.IsHermitian :=
   P.ofWithMetric.1.isHerm
+
 /-- Extensionality of points in `ComplexHadamard n` via their underlying complex matrices. -/
 @[ext] theorem ComplexHadamard.ext {P Q : ComplexHadamard n} (h : P.mat = Q.mat) :
     P = Q :=
@@ -833,21 +853,27 @@ theorem ComplexHadamard.isHermitian (P : ComplexHadamard n) : P.mat.IsHermitian 
 
 @[simp] theorem ComplexHadamard.val_herm (P : ComplexHadamard n) :
     P.herm.val = P.mat := by rw [ComplexHadamard.herm_def, ComplexHadamard.mat_def]
+
 @[simp] theorem ComplexHadamard.ofWithMetric_mk (P : HermMatrix n) (hP : P.val.PosDef) :
     (ComplexHadamard.mk P hP).ofWithMetric = ⟨P, mem_hermPosDefCone_iff.mpr hP⟩ := by
   rw [ComplexHadamard.mk_def, WithMetric.ofWithMetric_toWithMetric]
+
 @[simp] theorem ComplexHadamard.herm_mk (P : HermMatrix n) (hP : P.val.PosDef) :
     (ComplexHadamard.mk P hP).herm = P := by
   rw [ComplexHadamard.herm_def, ComplexHadamard.ofWithMetric_mk]
+
 @[simp] theorem ComplexHadamard.mat_mk (P : HermMatrix n) (hP : P.val.PosDef) :
     (ComplexHadamard.mk P hP).mat = P.val := by
   rw [ComplexHadamard.mat_def, ComplexHadamard.ofWithMetric_mk]
+
 @[simp] theorem ComplexHadamard.mk_herm (P : ComplexHadamard n) (h : P.herm.val.PosDef) :
     ComplexHadamard.mk P.herm h = P := by
   exact ComplexHadamard.ext ((ComplexHadamard.mat_mk P.herm h).trans P.val_herm)
+
 @[simp] theorem ComplexHadamard.herm_toWithMetric (P : hermPosDefCone n) :
     ComplexHadamard.herm (WithMetric.toWithMetric (hermTraceMetric n) P) = P.1 := by
   rw [ComplexHadamard.herm_def, WithMetric.ofWithMetric_toWithMetric]
+
 @[simp] theorem ComplexHadamard.mat_toWithMetric (P : hermPosDefCone n) :
     ComplexHadamard.mat (WithMetric.toWithMetric (hermTraceMetric n) P) = P.1.val := by
   rw [ComplexHadamard.mat_def, WithMetric.ofWithMetric_toWithMetric]
@@ -859,6 +885,7 @@ instance instOneComplexHadamard : One (ComplexHadamard n) :=
 @[simp] theorem ComplexHadamard.mat_one : ((1 : ComplexHadamard n).mat) = 1 := by
   change (ComplexHadamard.mk 1 Matrix.PosDef.one).mat = 1
   rw [ComplexHadamard.mat_mk, HermMatrix.val_one]
+
 @[simp] theorem ComplexHadamard.herm_one : ((1 : ComplexHadamard n).herm) = 1 := by
   change (ComplexHadamard.mk 1 Matrix.PosDef.one).herm = 1
   rw [ComplexHadamard.herm_mk]

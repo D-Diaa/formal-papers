@@ -454,21 +454,33 @@ theorem zero_notMem_residualIdonealSet : 0 ∉ residualIdonealSet :=
   fun h ↦ not_isEulerIdoneal_zero (isEulerIdoneal_of_mem_residualIdonealSet h)
 
 private def idonealBlock1 : Finset ℕ := {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+
 private def idonealBlock2 : Finset ℕ :=
   {12, 13, 15, 16, 18, 21, 22, 24, 25, 28, 30, 33, 37, 40, 42, 45}
+
 private def idonealBlock3 : Finset ℕ := {48, 57, 58, 60, 70, 72}
+
 private def idonealBlock4 : Finset ℕ := {78, 85, 88, 93, 102, 105}
+
 private def idonealBlock5 : Finset ℕ := {112, 120, 130, 133}
+
 private def idonealBlock6 : Finset ℕ := {165, 168, 177, 190}
+
 private def idonealBlock7 : Finset ℕ := {210, 232}
+
 private def idonealBlock8 : Finset ℕ := {240, 253}
+
 private def idonealBlock9 : Finset ℕ := {273, 280}
+
 private def idonealBlock10 : Finset ℕ := {312, 330, 345, 357, 385, 408}
+
 private def idonealBlock11 : Finset ℕ := {462, 520, 760, 840, 1320, 1365, 1848}
 
 private def eulerIdonealPart1 : Finset ℕ := idonealBlock1 ∪ idonealBlock2 ∪ idonealBlock3
+
 private def eulerIdonealPart2 : Finset ℕ :=
   idonealBlock4 ∪ idonealBlock5 ∪ idonealBlock6 ∪ idonealBlock7 ∪ idonealBlock8 ∪ idonealBlock9
+
 private def eulerIdonealPart3 : Finset ℕ := idonealBlock10 ∪ idonealBlock11
 
 private lemma eulerIdonealFinset_eq_blocks :

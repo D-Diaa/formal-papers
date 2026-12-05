@@ -76,9 +76,11 @@ section KuhnSimplicialAndCubicalSpernerDeterminants
 vertices `w : Fin d → α`. -/
 def facetDet {d : ℕ} {α : Type*} (s : α → Fin d → ℤ) (w : Fin d → α) : ℤ :=
   Matrix.det (Matrix.of fun q i : Fin d ↦ s (w q) i)
+
 /-- Definitional equality for `Dynamics.facetDet`. -/
 theorem facetDet_def {d : ℕ} {α : Type*} (s : α → Fin d → ℤ) :
     facetDet s = fun w ↦ Matrix.det (Matrix.of fun q i : Fin d ↦ s (w q) i) := rfl
+
 /-- Pointwise evaluation formula for `Dynamics.facetDet`. -/
 @[simp, grind =] theorem facetDet_apply {d : ℕ} {α : Type*} (s : α → Fin d → ℤ) (w : Fin d → α) :
     facetDet s w = Matrix.det (Matrix.of fun q i : Fin d ↦ s (w q) i) := rfl
@@ -93,10 +95,12 @@ theorem facetDet_congr {d : ℕ} {α : Type*} {s₁ s₂ : α → Fin d → ℤ}
 `facetDet s` over its $d + 1$ facets. -/
 def simplexDet {d : ℕ} {α : Type*} (s : α → Fin d → ℤ) (v : Fin (d + 1) → α) : ℤ :=
   ∑ p : Fin (d + 1), (-1 : ℤ) ^ (p : ℕ) * facetDet s (v ∘ p.succAbove)
+
 /-- Definitional equality for `Dynamics.simplexDet`. -/
 theorem simplexDet_def {d : ℕ} {α : Type*} (s : α → Fin d → ℤ) :
     simplexDet s = fun v ↦ ∑ p : Fin (d + 1), (-1 : ℤ) ^ (p : ℕ) * facetDet s (v ∘ p.succAbove) :=
   rfl
+
 /-- Pointwise evaluation formula for `Dynamics.simplexDet`. -/
 @[simp, grind =] theorem simplexDet_apply {d : ℕ} {α : Type*} (s : α → Fin d → ℤ)
     (v : Fin (d + 1) → α) :
@@ -212,10 +216,12 @@ theorem simplexDet_spernerVec_eq_zero_of_const_coord {d : ℕ} {α : Type*}
 `m : Fin d → ℤ` for `σ : Equiv.Perm (Fin d)`. -/
 def kuhnVertex {d : ℕ} (m : Fin d → ℤ) (σ : Equiv.Perm (Fin d)) (r : Fin (d + 1)) (i : Fin d) :
     ℤ := m i + if (σ.symm i : ℕ) < (r : ℕ) then 1 else 0
+
 /-- Definitional equality for `Dynamics.kuhnVertex`. -/
 theorem kuhnVertex_def {d : ℕ} (m : Fin d → ℤ) (σ : Equiv.Perm (Fin d)) :
     kuhnVertex m σ = fun (r : Fin (d + 1)) i ↦ m i + if (σ.symm i : ℕ) < (r : ℕ) then 1 else 0 :=
   rfl
+
 /-- Pointwise coordinate evaluation formula for `Dynamics.kuhnVertex`. -/
 @[simp, grind =] theorem kuhnVertex_apply {d : ℕ} (m : Fin d → ℤ) (σ : Equiv.Perm (Fin d))
     (r : Fin (d + 1)) (i : Fin d) :
@@ -242,9 +248,11 @@ theorem kuhnVertex_of_le {d : ℕ} (m : Fin d → ℤ) (σ : Equiv.Perm (Fin d))
 /-- Predicate asserting that `v : Fin d → ℤ` is one of the $2^d$ vertices of the unit cube at
 `m : Fin d → ℤ`. -/
 def InCubeVertices {d : ℕ} (m v : Fin d → ℤ) : Prop := ∀ i : Fin d, v i = m i ∨ v i = m i + 1
+
 /-- Definitional equality for `Dynamics.InCubeVertices`. -/
 theorem inCubeVertices_def {d : ℕ} (m v : Fin d → ℤ) :
     InCubeVertices m v = (∀ i : Fin d, v i = m i ∨ v i = m i + 1) := rfl
+
 /-- Coordinatewise characterization of `Dynamics.InCubeVertices`. -/
 @[simp, grind =] theorem inCubeVertices_iff {d : ℕ} (m v : Fin d → ℤ) :
     InCubeVertices m v ↔ ∀ i : Fin d, v i = m i ∨ v i = m i + 1 := Iff.rfl
@@ -298,11 +306,13 @@ theorem kuhnVertex_succ_eq_finRotate {n : ℕ} (m : Fin (n + 1) → ℤ)
 cube at `m : Fin d → ℤ`. -/
 def cubeIndex {d : ℕ} (s : (Fin d → ℤ) → (Fin d → ℤ)) (m : Fin d → ℤ) : ℤ :=
   ∑ σ : Equiv.Perm (Fin d), (Equiv.Perm.sign σ : ℤ) * simplexDet s (kuhnVertex m σ)
+
 /-- Definitional equality for `Dynamics.cubeIndex`. -/
 theorem cubeIndex_def {d : ℕ} (s : (Fin d → ℤ) → (Fin d → ℤ)) :
     cubeIndex s =
       fun m ↦ ∑ σ : Equiv.Perm (Fin d), (Equiv.Perm.sign σ : ℤ) * simplexDet s (kuhnVertex m σ) :=
   rfl
+
 /-- Pointwise evaluation formula for `Dynamics.cubeIndex`. -/
 @[simp, grind =] theorem cubeIndex_apply {d : ℕ} (s : (Fin d → ℤ) → (Fin d → ℤ)) (m : Fin d → ℤ) :
     cubeIndex s m =
@@ -320,11 +330,13 @@ def kuhnBotFacet {n : ℕ} (s : (Fin (n + 1) → ℤ) → (Fin (n + 1) → ℤ))
     (m : Fin (n + 1) → ℤ) (σ : Equiv.Perm (Fin (n + 1))) : ℤ :=
   (-1 : ℤ) ^ n * (Equiv.Perm.sign σ : ℤ) *
     facetDet s (kuhnVertex m σ ∘ (Fin.last (n + 1)).succAbove)
+
 /-- Definitional equality for `Dynamics.kuhnBotFacet`. -/
 theorem kuhnBotFacet_def {n : ℕ} (s : (Fin (n + 1) → ℤ) → (Fin (n + 1) → ℤ))
     (m : Fin (n + 1) → ℤ) :
     kuhnBotFacet s m = fun σ ↦ (-1 : ℤ) ^ n * (Equiv.Perm.sign σ : ℤ) *
       facetDet s (kuhnVertex m σ ∘ (Fin.last (n + 1)).succAbove) := rfl
+
 /-- Pointwise evaluation formula for `Dynamics.kuhnBotFacet`. -/
 @[simp, grind =] theorem kuhnBotFacet_apply {n : ℕ} (s : (Fin (n + 1) → ℤ) → (Fin (n + 1) → ℤ))
     (m : Fin (n + 1) → ℤ) (σ : Equiv.Perm (Fin (n + 1))) :
@@ -456,6 +468,7 @@ theorem sum_cubeIndex_eq_of_eq_outside {d : ℕ} {s₁ s₂ : (Fin d → ℤ) �
 m_i + 1\}$ of a cube index `m : Fin d → ℤ`. -/
 def cubeNeighborhood {d : ℕ} (m : Fin d → ℤ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun i ↦ Finset.Icc (m i - 1) (m i + 1)
+
 /-- Definitional unfolding of `cubeNeighborhood`. -/
 theorem cubeNeighborhood_def {d : ℕ} (m : Fin d → ℤ) :
     cubeNeighborhood m = Fintype.piFinset fun i ↦ Finset.Icc (m i - 1) (m i + 1) := rfl

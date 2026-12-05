@@ -299,10 +299,15 @@ private theorem StredAns.esubDepth_le {V : Type u} [DecidableEq V] [Infinite V]
     rw [SubCtx.esubDepth_plug L _ _ hinc]
 
 private def ceV1 : PreTerm ℕ := .lam 1 (.var 1)
+
 private def ceV4 : PreTerm ℕ := .lam 4 (.var 4)
+
 private def ceV5 : PreTerm ℕ := .lam 5 (.var 5)
+
 private def ceV6 : PreTerm ℕ := .lam 6 (.var 6)
+
 private def ceU0 : PreTerm ℕ := .app (.lam 2 (.app (.lam 3 (.var 3)) ceV4)) ceV5
+
 private def ceE0 : PreTerm ℕ := .app (.lam 0 ceV1) ceU0
 
 /-- Outer shape preserved by all non-erasing weak and applicative structural reducts of `ceE0`. -/
@@ -387,6 +392,7 @@ private theorem ce_good_stepStredApp {m m' : Term ℕ}
     · exact Or.inr ⟨u₁, rfl⟩
 
 private def ceS0 : SillyMAMState ℕ := ⟨[], ceE0, [], []⟩
+
 private def ceS10 : SillyMAMState ℕ := ⟨[(ceV4, 2), (ceV6, 3), (ceV1, 0)], ceV5, [], []⟩
 
 private theorem ce_init : (sillyMAM (V := ℕ)).init (Term.mk ceE0) ceS0 := by

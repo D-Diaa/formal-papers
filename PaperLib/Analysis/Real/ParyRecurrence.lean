@@ -54,38 +54,49 @@ variable {p : ℕ}
 
 /-- Total sum `A = ∑ j : Fin p, γ j` of a `p`-ary weight tuple `γ : Fin p → ℝ`. -/
 def paryWeightSum (γ : Fin p → ℝ) : ℝ := ∑ j : Fin p, γ j
+
 /-- Definitional expansion of `Real.paryWeightSum`. -/
 theorem paryWeightSum_def (γ : Fin p → ℝ) : paryWeightSum γ = ∑ j : Fin p, γ j := rfl
+
 /-- Lower partial sum `A_k^- = ∑_{0 ≤ j < p, j < k} γ j` of a `p`-ary weight tuple. -/
 def paryLowerSum (γ : Fin p → ℝ) (k : ℕ) : ℝ := ∑ j : Fin p, if (j : ℕ) < k then γ j else 0
+
 /-- Definitional expansion of `Real.paryLowerSum`. -/
 theorem paryLowerSum_def (γ : Fin p → ℝ) (k : ℕ) :
     paryLowerSum γ k = ∑ j : Fin p, if (j : ℕ) < k then γ j else 0 := rfl
+
 /-- Upper partial sum `A_k^+ = ∑_{0 ≤ j < p, k ≤ j} γ j` of a `p`-ary weight tuple. -/
 def paryUpperSum (γ : Fin p → ℝ) (k : ℕ) : ℝ := ∑ j : Fin p, if k ≤ (j : ℕ) then γ j else 0
+
 /-- Definitional expansion of `Real.paryUpperSum`. -/
 theorem paryUpperSum_def (γ : Fin p → ℝ) (k : ℕ) :
     paryUpperSum γ k = ∑ j : Fin p, if k ≤ (j : ℕ) then γ j else 0 := rfl
+
 /-- Zero-threshold lower sum `A_0^- = 0`. -/
 @[simp, grind =] theorem paryLowerSum_zero (γ : Fin p → ℝ) : paryLowerSum γ 0 = 0 := by
   simp [paryLowerSum_def]
+
 /-- Zero-threshold upper sum `A_0^+ = A`. -/
 @[simp, grind =] theorem paryUpperSum_zero (γ : Fin p → ℝ) :
     paryUpperSum γ 0 = paryWeightSum γ := by simp [paryUpperSum_def, paryWeightSum_def]
+
 /-- Saturation `A_k^- = A` for `p ≤ k`. -/
 @[simp, grind =] theorem paryLowerSum_of_le (γ : Fin p → ℝ) {k : ℕ} (hk : p ≤ k) :
     paryLowerSum γ k = paryWeightSum γ :=
   Finset.sum_congr rfl fun j _ ↦ by simp [lt_of_lt_of_le j.isLt hk]
+
 /-- Vanishing `A_k^+ = 0` for `p ≤ k`. -/
 @[simp, grind =] theorem paryUpperSum_of_le (γ : Fin p → ℝ) {k : ℕ} (hk : p ≤ k) :
     paryUpperSum γ k = 0 :=
   Finset.sum_eq_zero fun j _ ↦ by simp [not_le_of_gt (lt_of_lt_of_le j.isLt hk)]
+
 /-- Complementary partition `A_k^- + A_k^+ = A` for any threshold `k : ℕ`. -/
 @[simp, grind =] theorem paryLowerSum_add_paryUpperSum (γ : Fin p → ℝ) (k : ℕ) :
     paryLowerSum γ k + paryUpperSum γ k = paryWeightSum γ := by
   simp only [paryLowerSum_def, paryUpperSum_def, paryWeightSum_def, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun j _ ↦ by
     by_cases h : (j : ℕ) < k <;> simp [h, not_le_of_gt, le_of_not_gt]
+
 /-- Single-index step `A_{k+1}^- = A_k^- + γ k` for `k < p`. -/
 theorem paryLowerSum_succ_eq_add (γ : Fin p → ℝ) {k : ℕ} (hk : k < p) :
     paryLowerSum γ (k + 1) = paryLowerSum γ k + γ ⟨k, hk⟩ := by
@@ -99,27 +110,33 @@ theorem paryLowerSum_succ_eq_add (γ : Fin p → ℝ) {k : ℕ} (hk : k < p) :
       · have hne : (j : ℕ) ≠ k := fun hv ↦ heq (Fin.ext hv)
         simp [hj, heq, show ¬ (j : ℕ) < k + 1 by omega]
   simp_rw [hsplit]; rw [Finset.sum_add_distrib, Finset.sum_ite_eq']; simp
+
 /-- Single-index step `A_k^+ = γ k + A_{k+1}^+` for `k < p`. -/
 theorem paryUpperSum_eq_add_succ (γ : Fin p → ℝ) {k : ℕ} (hk : k < p) :
     paryUpperSum γ k = γ ⟨k, hk⟩ + paryUpperSum γ (k + 1) := by
   linarith [paryLowerSum_add_paryUpperSum γ k, paryLowerSum_add_paryUpperSum γ (k + 1),
     paryLowerSum_succ_eq_add γ hk]
+
 /-- Evaluation `A_{p - 1}^+ = γ (p - 1)` when `0 < p`. -/
 theorem paryUpperSum_sub_one (hp0 : 0 < p) (γ : Fin p → ℝ) :
     paryUpperSum γ (p - 1) = γ ⟨p - 1, Nat.sub_one_lt_of_lt hp0⟩ := by
   have h := paryUpperSum_eq_add_succ γ (Nat.sub_one_lt_of_lt hp0)
   rwa [Nat.sub_add_cancel hp0, paryUpperSum_of_le γ le_rfl, add_zero] at h
+
 /-- Positivity of `paryWeightSum γ` for `p > 0` and positive weights `γ`. -/
 theorem paryWeightSum_pos (hp0 : 0 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) :
     0 < paryWeightSum γ := Finset.sum_pos (fun j _ ↦ hγ j) ⟨⟨0, hp0⟩, Finset.mem_univ _⟩
+
 /-- Nonnegativity of `paryUpperSum γ k` for nonnegative weights `γ`. -/
 theorem paryUpperSum_nonneg {γ : Fin p → ℝ} (hγ : ∀ j, 0 ≤ γ j) (k : ℕ) : 0 ≤ paryUpperSum γ k :=
   Finset.sum_nonneg fun j _ ↦ by split_ifs <;> [exact hγ j; exact le_rfl]
+
 /-- Upper bound `paryUpperSum γ k ≤ paryWeightSum γ` for nonnegative weights `γ`. -/
 theorem paryUpperSum_le_paryWeightSum {γ : Fin p → ℝ} (hγ : ∀ j, 0 ≤ γ j) (k : ℕ) :
     paryUpperSum γ k ≤ paryWeightSum γ := by
   linarith [paryLowerSum_add_paryUpperSum γ k,
     show 0 ≤ paryLowerSum γ k from Finset.sum_nonneg fun j _ ↦ by split_ifs <;> [exact hγ j; rfl]]
+
 /-- For `p > 1` and positive weights `γ`, every individual weight is strictly smaller than `A`. -/
 theorem lt_paryWeightSum (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) (j : Fin p) :
     γ j < paryWeightSum γ := by
@@ -197,15 +214,19 @@ noncomputable def paryApprox (hp : 1 < p) (γ : Fin p → ℝ) : ℕ → ℝ →
       let j' : Fin p := ⟨min ⌊(p : ℝ) * t⌋₊ (p - 1), by omega⟩
       (γ ⟨p - 1 - (j' : ℕ), by omega⟩ * paryApprox hp γ k ((p : ℝ) * t - (j' : ℝ)) +
           paryUpperSum γ (p - (j' : ℕ))) / paryWeightSum γ
+
 /-- Base iterate `paryApprox hp γ 0 t = t` on `[0, 1]`. -/
 theorem paryApprox_zero_of_mem_Icc (hp : 1 < p) (γ : Fin p → ℝ) {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
     paryApprox hp γ 0 t = t := by simp [paryApprox, min_eq_right ht.2, max_eq_right ht.1]
+
 /-- Endpoint evaluation `paryApprox hp γ k 0 = 0`. -/
 @[simp, grind =] theorem paryApprox_zero_arg (hp : 1 < p) (γ : Fin p → ℝ) (k : ℕ) :
     paryApprox hp γ k 0 = 0 := by cases k <;> simp [paryApprox]
+
 /-- Endpoint evaluation `paryApprox hp γ k 1 = 1`. -/
 @[simp, grind =] theorem paryApprox_one_arg (hp : 1 < p) (γ : Fin p → ℝ) (k : ℕ) :
     paryApprox hp γ k 1 = 1 := by cases k <;> simp [paryApprox]
+
 /-- Branch formula for `paryApprox hp γ (k + 1) t` on `[j / p, (j + 1) / p]`. -/
 theorem paryApprox_succ_piece (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) (k : ℕ) (j : Fin p)
     {t : ℝ} (ht : t ∈ Set.Icc ((j : ℝ) / (p : ℝ)) (((j : ℝ) + 1) / (p : ℝ))) :
@@ -254,6 +275,7 @@ theorem paryApprox_succ_piece (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 
       simp only [paryApprox, not_le.mpr ht_pos,
         not_le.mpr (lt_of_lt_of_le hlt_right ((div_le_one hp_pos).mpr (by exact_mod_cast hj_lt))),
         ↓reduceIte, hfl, min_eq_left (show (j : ℕ) ≤ p - 1 by omega)]
+
 /-- Every iterate `paryApprox hp γ k` maps `[0, 1]` into `[0, 1]`. -/
 theorem paryApprox_mem_Icc (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) (k : ℕ) {t : ℝ}
     (ht : t ∈ Set.Icc 0 1) : paryApprox hp γ k t ∈ Set.Icc 0 1 := by
@@ -303,9 +325,11 @@ private lemma cont_and_mono_paryApprox (hp : 1 < p) {γ : Fin p → ℝ} (hγ : 
 /-- Continuity of `paryApprox hp γ k` on `[0, 1]`. -/
 theorem continuousOn_paryApprox (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) (k : ℕ) :
     ContinuousOn (paryApprox hp γ k) (Set.Icc 0 1) := (cont_and_mono_paryApprox hp hγ k).1
+
 /-- Strict monotonicity of `paryApprox hp γ k` on `[0, 1]`. -/
 theorem strictMonoOn_paryApprox (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) (k : ℕ) :
     StrictMonoOn (paryApprox hp γ k) (Set.Icc 0 1) := (cont_and_mono_paryApprox hp hγ k).2
+
 /-- Uniform contraction bound `|φ_{k+1}(t) - φ_k(t)| ≤ (max_j γ_j / A) ^ k` on `[0, 1]`. -/
 theorem abs_paryApprox_succ_sub_le (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) (k : ℕ) {t : ℝ}
     (ht : t ∈ Set.Icc 0 1) : |paryApprox hp γ (k + 1) t - paryApprox hp γ k t| ≤
@@ -379,6 +403,7 @@ theorem paryApprox_padic_sum (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 <
 /-- Limit scaling function `φ : ℝ → ℝ` on `[0, 1]` defined via its telescoping uniform series. -/
 noncomputable def paryPhi (hp : 1 < p) (γ : Fin p → ℝ) (t : ℝ) : ℝ :=
   paryApprox hp γ 0 t + ∑' k : ℕ, (paryApprox hp γ (k + 1) t - paryApprox hp γ k t)
+
 /-- Definitional expansion of `Real.paryPhi`. -/
 theorem paryPhi_def (hp : 1 < p) (γ : Fin p → ℝ) (t : ℝ) : paryPhi hp γ t =
     paryApprox hp γ 0 t + ∑' k : ℕ, (paryApprox hp γ (k + 1) t - paryApprox hp γ k t) := rfl
@@ -405,32 +430,39 @@ theorem tendstoUniformlyOn_paryApprox (hp : 1 < p) {γ : Fin p → ℝ} (hγ : �
   rw [Metric.tendstoUniformlyOn_iff] at htsum ⊢
   intro ε hε; filter_upwards [htsum ε hε] with N hN t ht
   simpa [paryPhi_def, ← htel N t, dist_eq_norm] using hN t ht
+
 /-- Pointwise convergence `paryApprox hp γ k t → paryPhi hp γ t` for every `t ∈ [0, 1]`. -/
 theorem tendsto_paryApprox (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) {t : ℝ}
     (ht : t ∈ Set.Icc 0 1) : Tendsto (fun k ↦ paryApprox hp γ k t) atTop (𝓝 (paryPhi hp γ t)) :=
   (tendstoUniformlyOn_paryApprox hp hγ).tendsto_at ht
+
 /-- Endpoint evaluation `paryPhi hp γ 0 = 0`. -/
 @[simp, grind =] theorem paryPhi_zero (hp : 1 < p) (γ : Fin p → ℝ) : paryPhi hp γ 0 = 0 := by
   simp [paryPhi_def]
+
 /-- Endpoint evaluation `paryPhi hp γ 1 = 1`. -/
 @[simp, grind =] theorem paryPhi_one (hp : 1 < p) (γ : Fin p → ℝ) : paryPhi hp γ 1 = 1 := by
   simp [paryPhi_def]
+
 /-- `paryPhi hp γ` maps `[0, 1]` into `[0, 1]`. -/
 theorem paryPhi_mem_Icc (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) {t : ℝ}
     (ht : t ∈ Set.Icc 0 1) : paryPhi hp γ t ∈ Set.Icc 0 1 :=
   ⟨ge_of_tendsto' (tendsto_paryApprox hp hγ ht) fun k ↦ (paryApprox_mem_Icc hp hγ k ht).1,
    le_of_tendsto' (tendsto_paryApprox hp hγ ht) fun k ↦ (paryApprox_mem_Icc hp hγ k ht).2⟩
+
 /-- Continuity of `paryPhi hp γ` on `[0, 1]`. -/
 theorem continuousOn_paryPhi (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) :
     ContinuousOn (paryPhi hp γ) (Set.Icc 0 1) :=
   (tendstoUniformlyOn_paryApprox hp hγ).continuousOn
     (Frequently.of_forall fun k ↦ continuousOn_paryApprox hp hγ k)
+
 /-- Weak monotonicity of `paryPhi hp γ` on `[0, 1]`. -/
 theorem monotoneOn_paryPhi (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) :
     MonotoneOn (paryPhi hp γ) (Set.Icc 0 1) :=
   fun _ hx _ hy hxy ↦ le_of_tendsto_of_tendsto (tendsto_paryApprox hp hγ hx)
     (tendsto_paryApprox hp hγ hy)
     (Eventually.of_forall fun k ↦ (strictMonoOn_paryApprox hp hγ k).monotoneOn hx hy hxy)
+
 /-- The `p`-branch affine functional equation satisfied by `paryPhi hp γ` on
 `[j / p, (j + 1) / p]`. -/
 theorem paryPhi_piece (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) (j : Fin p) {t : ℝ}
@@ -450,6 +482,7 @@ theorem paryPhi_piece (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) 
   rw [show (fun k ↦ paryApprox hp γ (k + 1) t) = _ from
     funext fun k ↦ paryApprox_succ_piece hp hγ k j ht] at h_lhs
   exact tendsto_nhds_unique h_lhs h_rhs
+
 /-- Uniqueness of `paryPhi hp γ` among bounded solutions of the `p`-branch functional equation. -/
 theorem paryPhi_eq_of_functional_eq (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) {ψ : ℝ → ℝ}
     (hbdd : BddAbove ((fun t ↦ |ψ t - paryPhi hp γ t|) '' Set.Icc 0 1))
@@ -483,6 +516,7 @@ theorem paryPhi_eq_of_functional_eq (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀
       (le_csSup hbdd ⟨_, hs, rfl⟩) (abs_nonneg _) hr0.le
   have hM_zero : M = 0 := by nlinarith [hr1, csSup_le hne (forall_mem_image.mpr hbound)]
   exact fun t ht ↦ sub_eq_zero.mp (abs_nonpos_iff.mp (hM_zero ▸ le_csSup hbdd ⟨t, ht, rfl⟩))
+
 /-- For any finite `p`-adic sum of length `M` and `N ≥ M`, `paryPhi` agrees with `paryApprox N`. -/
 theorem paryPhi_eq_paryApprox_of_padic (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j)
     {M N : ℕ} (hMN : M ≤ N) (b : ℕ → Fin p) :
@@ -499,6 +533,7 @@ theorem paryPhi_eq_paryApprox_of_padic (hp : 1 < p) {γ : Fin p → ℝ} (hγ : 
       show (p : ℝ) * (((b 0 : ℝ) + ∑ j ∈ Finset.range M, (b (j + 1) : ℝ) * (p : ℝ)⁻¹ ^ (j + 1)) /
         (p : ℝ)) - (b 0 : ℝ) = ∑ j ∈ Finset.range M, (b (j + 1) : ℝ) * (p : ℝ)⁻¹ ^ (j + 1) by
         rw [mul_div_cancel₀ _ hp_ne]; ring, hih]
+
 /-- Summability of the explicit radix series for `paryPhi hp γ (Real.ofDigits b)`. -/
 theorem summable_paryPhi_series (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) (b : ℕ → Fin p) :
     Summable (fun j : ℕ ↦ (paryWeightSum γ)⁻¹ ^ (j + 1) * paryUpperSum γ (p - (b j : ℕ)) *
@@ -528,6 +563,7 @@ theorem summable_paryPhi_series (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 
       _ = (M / paryWeightSum γ) ^ j := by
           rw [pow_succ, mul_assoc ((paryWeightSum γ)⁻¹ ^ j), inv_mul_cancel₀ hA_pos.ne', mul_one,
             div_pow, inv_pow, div_eq_inv_mul]
+
 /-- Explicit radix series representation of `paryPhi hp γ (Real.ofDigits b)` for an **arbitrary**
 digit stream `b : ℕ → Fin p` (including both proper and improper expansions). -/
 theorem paryPhi_ofDigits (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) (b : ℕ → Fin p) :
@@ -625,25 +661,32 @@ variable {p : ℕ}
 /-- Predicate stating that `f n = ∑ j : Fin p, γ j * f ((n + j) / p)` for all `n ≥ p`. -/
 def IsParyRecurrence (p : ℕ) (γ : Fin p → ℝ) (f : ℕ → ℝ) : Prop :=
   ∀ n ≥ p, f n = ∑ j : Fin p, γ j * f ((n + (j : ℕ)) / p)
+
 /-- Definitional expansion of `Real.IsParyRecurrence`. -/
 theorem isParyRecurrence_def (p : ℕ) (γ : Fin p → ℝ) (f : ℕ → ℝ) :
     IsParyRecurrence p γ f = ∀ n ≥ p, f n = ∑ j : Fin p, γ j * f ((n + (j : ℕ)) / p) := rfl
+
 /-- Equivalence form of `Real.IsParyRecurrence`. -/
 @[simp, grind =] theorem isParyRecurrence_iff {γ : Fin p → ℝ} {f : ℕ → ℝ} :
     IsParyRecurrence p γ f ↔ ∀ n ≥ p, f n = ∑ j : Fin p, γ j * f ((n + (j : ℕ)) / p) := Iff.rfl
+
 /-- Predicate stating that `f j = paryUpperSum γ (p - j)` for `1 ≤ j < p`. -/
 def HasParyInitialValues (p : ℕ) (γ : Fin p → ℝ) (f : ℕ → ℝ) : Prop :=
   ∀ j : ℕ, 1 ≤ j → j < p → f j = paryUpperSum γ (p - j)
+
 /-- Definitional expansion of `Real.HasParyInitialValues`. -/
 theorem hasParyInitialValues_def (p : ℕ) (γ : Fin p → ℝ) (f : ℕ → ℝ) :
     HasParyInitialValues p γ f = ∀ j : ℕ, 1 ≤ j → j < p → f j = paryUpperSum γ (p - j) := rfl
+
 /-- Equivalence form of `Real.HasParyInitialValues`. -/
 @[simp, grind =] theorem hasParyInitialValues_iff {γ : Fin p → ℝ} {f : ℕ → ℝ} :
     HasParyInitialValues p γ f ↔ ∀ j : ℕ, 1 ≤ j → j < p → f j = paryUpperSum γ (p - j) := Iff.rfl
+
 /-- Continuous `φ`-interpolated real extension
 `F(x) = (1 - φ({x})) * f ⌊x⌋₊ + φ({x}) * f (⌊x⌋₊ + 1)` of `f : ℕ → ℝ`. -/
 noncomputable def paryRealExt (hp : 1 < p) (γ : Fin p → ℝ) (f : ℕ → ℝ) (x : ℝ) : ℝ :=
   (1 - paryPhi hp γ (Int.fract x)) * f ⌊x⌋₊ + paryPhi hp γ (Int.fract x) * f (⌊x⌋₊ + 1)
+
 /-- Definitional expansion of `Real.paryRealExt`. -/
 theorem paryRealExt_def (hp : 1 < p) (γ : Fin p → ℝ) (f : ℕ → ℝ) (x : ℝ) : paryRealExt hp γ f x =
     (1 - paryPhi hp γ (Int.fract x)) * f ⌊x⌋₊ + paryPhi hp γ (Int.fract x) * f (⌊x⌋₊ + 1) := rfl
@@ -657,6 +700,7 @@ private lemma natFloor_add_fract {x : ℝ} (hx : 0 ≤ x) : (⌊x⌋₊ : ℝ) +
     paryRealExt hp γ f (n : ℝ) = f n := by
   have hfr : Int.fract (n : ℝ) = 0 := by rw [← Int.cast_natCast n]; exact Int.fract_intCast (n : ℤ)
   simp [paryRealExt_def, hfr]
+
 /-- Interpolation formula `paryRealExt hp γ f (n + t) = (1 - φ t) * f n + φ t * f (n + 1)` for
 `n : ℕ` and `t ∈ [0, 1]`. -/
 theorem paryRealExt_natCast_add (hp : 1 < p) (γ : Fin p → ℝ) (f : ℕ → ℝ) (n : ℕ) {t : ℝ}
@@ -669,6 +713,7 @@ theorem paryRealExt_natCast_add (hp : 1 < p) (γ : Fin p → ℝ) (f : ℕ → �
       rw [add_comm, ← Int.cast_natCast n, Int.fract_add_intCast, Int.fract_eq_self.mpr ⟨ht.1, hlt1⟩]
     simp [paryRealExt_def, hfr,
       Nat.floor_eq_on_Ico n ((n : ℝ) + t) ⟨by linarith [ht.1], by linarith⟩]
+
 /-- Continuity of `paryRealExt hp γ f` on `[1, ∞)`. -/
 theorem continuousOn_paryRealExt (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) (f : ℕ → ℝ) :
     ContinuousOn (paryRealExt hp γ f) (Set.Ici 1) := by
@@ -690,6 +735,7 @@ theorem continuousOn_paryRealExt (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j,
   have hcN : ContinuousOn (paryRealExt hp γ f) (Set.Icc 0 (N : ℝ)) := by simpa using hcover N
   exact (hcN.continuousWithinAt ⟨hx0, hx_lt.le⟩).mono_of_mem_nhdsWithin (mem_nhdsWithin.mpr
     ⟨Set.Iio (N : ℝ), isOpen_Iio, hx_lt, fun _ ⟨hy_lt, hy1⟩ ↦ ⟨le_trans zero_le_one hy1, hy_lt.le⟩⟩)
+
 /-- Discrete two-term reduction `f (p * n + j) = A_{p - j}^- * f n + A_{p - j}^+ * f (n + 1)` for
 `1 ≤ n` and `j ≤ p` when `p > 0` and `IsParyRecurrence p γ f` holds. -/
 theorem IsParyRecurrence.apply_mul_add (hp0 : 0 < p) {γ : Fin p → ℝ} {f : ℕ → ℝ}
@@ -715,6 +761,7 @@ theorem IsParyRecurrence.apply_mul_add (hp0 : 0 < p) {γ : Fin p → ℝ} {f : �
       paryWeightSum_def, Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ ↦ by
       rw [Nat.mul_add_div hp0, Nat.div_eq_zero_iff.mpr (Or.inr i.isLt), add_zero]
+
 /-- Exact multiplicative homogeneity `paryRealExt hp γ f x = A * paryRealExt hp γ f (x / p)` for
 all real `x ≥ p` under `IsParyRecurrence p γ f`. -/
 theorem paryRealExt_eq_mul_div (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) {f : ℕ → ℝ}
@@ -764,21 +811,26 @@ theorem paryRealExt_eq_mul_div (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0
 /-- Periodic oscillation profile `𝒫(t) = A ^ (-{t}) * F(p ^ {t})` of a `p`-ary recurrence. -/
 noncomputable def paryPeriodic (hp : 1 < p) (γ : Fin p → ℝ) (f : ℕ → ℝ) (t : ℝ) : ℝ :=
   (paryWeightSum γ) ^ (-Int.fract t) * paryRealExt hp γ f ((p : ℝ) ^ Int.fract t)
+
 /-- Definitional expansion of `Real.paryPeriodic`. -/
 theorem paryPeriodic_def (hp : 1 < p) (γ : Fin p → ℝ) (f : ℕ → ℝ) (t : ℝ) : paryPeriodic hp γ f t =
     (paryWeightSum γ) ^ (-Int.fract t) * paryRealExt hp γ f ((p : ℝ) ^ Int.fract t) := rfl
+
 /-- Integer evaluation `paryPeriodic hp γ f (m : ℝ) = f 1`. -/
 @[simp, grind =] theorem paryPeriodic_intCast (hp : 1 < p) (γ : Fin p → ℝ) (f : ℕ → ℝ) (m : ℤ) :
     paryPeriodic hp γ f (m : ℝ) = f 1 := by
   rw [paryPeriodic_def, Int.fract_intCast, neg_zero, rpow_zero, one_mul, rpow_zero]
   simpa using paryRealExt_natCast hp γ f 1
+
 /-- Zero evaluation `paryPeriodic hp γ f 0 = f 1`. -/
 @[simp, grind =] theorem paryPeriodic_zero (hp : 1 < p) (γ : Fin p → ℝ) (f : ℕ → ℝ) :
     paryPeriodic hp γ f 0 = f 1 := by simpa using paryPeriodic_intCast hp γ f 0
+
 /-- `paryPeriodic hp γ f` is `1`-periodic on `ℝ`. -/
 theorem periodic_paryPeriodic (hp : 1 < p) (γ : Fin p → ℝ) (f : ℕ → ℝ) :
     Function.Periodic (paryPeriodic hp γ f) 1 := fun t ↦ by
   simp [paryPeriodic_def, Int.fract_add_one]
+
 /-- Continuity of `paryPeriodic hp γ f` on all of `ℝ` under `IsParyRecurrence p γ f`. -/
 theorem continuous_paryPeriodic (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) {f : ℕ → ℝ}
     (hf : IsParyRecurrence p γ f) : Continuous (paryPeriodic hp γ f) := by
@@ -818,6 +870,7 @@ theorem continuous_paryPeriodic (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 
     rw [← Set.Icc_union_Icc_eq_Icc (show (m : ℝ) - 1 ≤ (m : ℝ) by linarith) (by linarith)]
     exact hleft.union_of_isClosed (hunit m) isClosed_Icc isClosed_Icc
   exact hglue.continuousAt (Icc_mem_nhds (by linarith [Int.floor_le t]) (Int.lt_floor_add_one t))
+
 /-- Continuous power-periodic representation
 `paryRealExt hp γ f x = x ^ (logb p A) * paryPeriodic hp γ f (logb p x)` for all real `x ≥ 1`. -/
 theorem paryRealExt_eq_rpow_mul_paryPeriodic (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j)
@@ -859,6 +912,7 @@ theorem paryRealExt_eq_rpow_mul_paryPeriodic (hp : 1 < p) {γ : Fin p → ℝ} (
       linarith [natFloor_add_fract hlog_nn], rpow_natCast]
   rw [hiter k hpk_le, paryPeriodic_def, show (p : ℝ) ^ Int.fract (logb (p : ℝ) x) = y by
       rw [hfr_log, rpow_logb hp_pos hp_ne1 hy_pos], ← hcomm_rpow, hk_pow]; ring
+
 /-- Exact periodic-power representation `f n = n ^ (logb p A) * 𝒫(logb p n)` for `n ≥ 1`. -/
 theorem eq_rpow_mul_paryPeriodic (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j) {f : ℕ → ℝ}
     (hf : IsParyRecurrence p γ f) {n : ℕ} (hn : 1 ≤ n) :
@@ -923,6 +977,7 @@ theorem paryPeriodic_eq_rpow_mul_paryPhi (hp : 1 < p) {γ : Fin p → ℝ} (hγ 
   rw [paryPeriodic_def, paryRealExt_eq_mul_paryPhi_div hp hγ hf hinit hγ_last hpow_Icc,
     ← mul_assoc, hmulA, show (p : ℝ) ^ Int.fract t / (p : ℝ) = (p : ℝ) ^ (Int.fract t - 1) by
       rw [rpow_sub hp_pos, rpow_one]]
+
 /-- Sharpness characterization: under `IsParyRecurrence` and `HasParyInitialValues`,
 `𝒫(t) = A ^ (1 - {t}) * φ(p ^ ({t} - 1))` holds for all `t` iff `γ (p - 1) = 1`. -/
 theorem paryPeriodic_eq_rpow_mul_paryPhi_iff (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j)
@@ -977,6 +1032,7 @@ theorem isGreatest_paryPeriodic_Icc (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀
     IsGreatest (paryPeriodic hp γ f '' Set.Icc 0 1) (sSup (paryPeriodic hp γ f '' Set.Icc 0 1)) :=
   (isCompact_Icc.image (continuous_paryPeriodic hp hγ hf)).isGreatest_sSup
     (nonempty_Icc.mpr zero_le_one |>.image _)
+
 /-- `paryPeriodic hp γ f` attains its minimum `sInf (paryPeriodic hp γ f '' Set.Icc 0 1)`. -/
 theorem isLeast_paryPeriodic_Icc (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j)
     {f : ℕ → ℝ} (hf : IsParyRecurrence p γ f) :
@@ -1124,11 +1180,13 @@ theorem limsup_div_rpow_eq_sSup_paryPeriodic (hp : 1 < p) {γ : Fin p → ℝ} (
     {f : ℕ → ℝ} (hf : IsParyRecurrence p γ f) :
     limsup (fun n : ℕ ↦ f n / (n : ℝ) ^ logb (p : ℝ) (paryWeightSum γ)) atTop =
       sSup (paryPeriodic hp γ f '' Set.Icc 0 1) := (sSup_and_limsup_div_rpow hp hγ hf).2
+
 /-- Global `sSup` of `f n / n ^ (logb p A)` over `n ≥ 1` equals `sSup (paryPeriodic '' Icc 0 1)`. -/
 theorem sSup_div_rpow_eq_sSup_paryPeriodic (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j)
     {f : ℕ → ℝ} (hf : IsParyRecurrence p γ f) :
     sSup ((fun n : ℕ ↦ f n / (n : ℝ) ^ logb (p : ℝ) (paryWeightSum γ)) '' Set.Ici 1) =
       sSup (paryPeriodic hp γ f '' Set.Icc 0 1) := (sSup_and_limsup_div_rpow hp hγ hf).1
+
 /-- Equality of global `sSup` over `n ≥ 1` and asymptotic `limsup` of `f n / n ^ (logb p A)`. -/
 theorem sSup_div_rpow_eq_limsup (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j)
     {f : ℕ → ℝ} (hf : IsParyRecurrence p γ f) :
@@ -1136,16 +1194,19 @@ theorem sSup_div_rpow_eq_limsup (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 
       limsup (fun n : ℕ ↦ f n / (n : ℝ) ^ logb (p : ℝ) (paryWeightSum γ)) atTop :=
   (sSup_div_rpow_eq_sSup_paryPeriodic hp hγ hf).trans
     (limsup_div_rpow_eq_sSup_paryPeriodic hp hγ hf).symm
+
 /-- Asymptotic `liminf` of `f n / n ^ (logb p A)` equals `sInf (paryPeriodic '' Icc 0 1)`. -/
 theorem liminf_div_rpow_eq_sInf_paryPeriodic (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j)
     {f : ℕ → ℝ} (hf : IsParyRecurrence p γ f) :
     liminf (fun n : ℕ ↦ f n / (n : ℝ) ^ logb (p : ℝ) (paryWeightSum γ)) atTop =
       sInf (paryPeriodic hp γ f '' Set.Icc 0 1) := (sInf_and_liminf_div_rpow hp hγ hf).2
+
 /-- Global `sInf` of `f n / n ^ (logb p A)` over `n ≥ 1` equals `sInf (paryPeriodic '' Icc 0 1)`. -/
 theorem sInf_div_rpow_eq_sInf_paryPeriodic (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j)
     {f : ℕ → ℝ} (hf : IsParyRecurrence p γ f) :
     sInf ((fun n : ℕ ↦ f n / (n : ℝ) ^ logb (p : ℝ) (paryWeightSum γ)) '' Set.Ici 1) =
       sInf (paryPeriodic hp γ f '' Set.Icc 0 1) := (sInf_and_liminf_div_rpow hp hγ hf).1
+
 /-- Equality of global `sInf` over `n ≥ 1` and asymptotic `liminf` of `f n / n ^ (logb p A)`. -/
 theorem sInf_div_rpow_eq_liminf (hp : 1 < p) {γ : Fin p → ℝ} (hγ : ∀ j, 0 < γ j)
     {f : ℕ → ℝ} (hf : IsParyRecurrence p γ f) :
@@ -1202,6 +1263,7 @@ theorem paryPhi_const_one (hp : 1 < p) {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
   exact (paryPhi_eq_of_functional_eq hp hγ (ψ := id)
     (isCompact_Icc.image_of_continuousOn hcont).bddAbove (fun j s _ ↦ by
       rw [hA, paryUpperSum_const_one (j : ℕ) j.isLt.le]; dsimp; field_simp; ring) ht).symm
+
 /-- Witness: `f n = n` satisfies `IsParyRecurrence` and `HasParyInitialValues` for `γ = 1`. -/
 theorem isParyRecurrence_natCast (hp : 1 < p) :
     IsParyRecurrence p (fun _ : Fin p ↦ (1 : ℝ)) (fun n : ℕ ↦ (n : ℝ)) ∧
@@ -1224,6 +1286,7 @@ theorem isParyRecurrence_natCast (hp : 1 < p) :
   simp_rw [hval, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, ← paryUpperSum_def, paryUpperSum_const_one r hr.le]
   rw [hn_eq]; push_cast; ring
+
 /-- Non-triviality witness: not every sequence satisfies `IsParyRecurrence` or
 `HasParyInitialValues`. -/
 theorem exists_not_isParyRecurrence_and_not_hasParyInitialValues (hp : 1 < p) {γ : Fin p → ℝ}

@@ -158,9 +158,13 @@ namespace IsMultiplicativeFlowCocycle
 variable {g : ℝ → X → X} {J J₁ J₂ : ℝ → X → ℝ}
 
 lemma zero_apply (hJ : IsMultiplicativeFlowCocycle g J) (v : X) : J 0 v = 1 := hJ.1 v
+
 lemma pos (hJ : IsMultiplicativeFlowCocycle g J) (t : ℝ) (v : X) : 0 < J t v := hJ.2.1 t v
+
 lemma ne_zero (hJ : IsMultiplicativeFlowCocycle g J) (t : ℝ) (v : X) : J t v ≠ 0 := (hJ.pos t v).ne'
+
 lemma nonneg (hJ : IsMultiplicativeFlowCocycle g J) (t : ℝ) (v : X) : 0 ≤ J t v := (hJ.pos t v).le
+
 lemma mul_add (hJ : IsMultiplicativeFlowCocycle g J) (s t : ℝ) (v : X) :
     J (s + t) v = J s (g t v) * J t v := hJ.2.2 s t v
 
@@ -169,46 +173,57 @@ theorem neg_apply (hJ : IsMultiplicativeFlowCocycle g J) (t : ℝ) (v : X) :
     J (-t) v = (J t (g (-t) v))⁻¹ := by
   have h := hJ.mul_add t (-t) v; rw [add_neg_cancel, hJ.zero_apply] at h
   exact eq_inv_of_mul_eq_one_right h.symm
+
 /-- Inverse cocycle identity `(J t v)⁻¹ = J (-t) (g t v)`. -/
 theorem inv_apply (hJ : IsMultiplicativeFlowCocycle g J) (t : ℝ) (v : X) :
     (J t v)⁻¹ = J (-t) (g t v) := by
   have h := hJ.mul_add (-t) t v; rw [neg_add_cancel, hJ.zero_apply] at h
   exact (eq_inv_of_mul_eq_one_left h.symm).symm
+
 /-- Quotient cocycle identity `J (s - t) (g t v) = J s v / J t v`. -/
 theorem sub_apply (hJ : IsMultiplicativeFlowCocycle g J) (s t : ℝ) (v : X) :
     J (s - t) (g t v) = J s v / J t v := by
   have h := hJ.mul_add (s - t) t v; rw [sub_add_cancel] at h
   exact eq_div_of_mul_eq (hJ.ne_zero t v) h.symm
+
 lemma log_zero (hJ : IsMultiplicativeFlowCocycle g J) (v : X) : Real.log (J 0 v) = 0 := by
   rw [hJ.zero_apply, Real.log_one]
+
 /-- Additive logarithmic cocycle law. -/
 theorem log_add (hJ : IsMultiplicativeFlowCocycle g J) (s t : ℝ) (v : X) :
     Real.log (J (s + t) v) = Real.log (J s (g t v)) + Real.log (J t v) := by
   rw [hJ.mul_add, Real.log_mul (hJ.ne_zero s (g t v)) (hJ.ne_zero t v)]
+
 lemma log_neg (hJ : IsMultiplicativeFlowCocycle g J) (t : ℝ) (v : X) :
     Real.log (J (-t) v) = -Real.log (J t (g (-t) v)) := by rw [hJ.neg_apply, Real.log_inv]
+
 lemma log_neg_apply (hJ : IsMultiplicativeFlowCocycle g J) (t : ℝ) (v : X) :
     Real.log (J (-t) (g t v)) = -Real.log (J t v) := by rw [← hJ.inv_apply, Real.log_inv]
+
 lemma log_sub_apply (hJ : IsMultiplicativeFlowCocycle g J) (s t : ℝ) (v : X) :
     Real.log (J (s - t) (g t v)) = Real.log (J s v) - Real.log (J t v) := by
   rw [hJ.sub_apply, Real.log_div (hJ.ne_zero s v) (hJ.ne_zero t v)]
+
 /-- Pointwise product of multiplicative flow cocycles is a multiplicative flow cocycle. -/
 theorem mul (h₁ : IsMultiplicativeFlowCocycle g J₁) (h₂ : IsMultiplicativeFlowCocycle g J₂) :
     IsMultiplicativeFlowCocycle g (fun t v ↦ J₁ t v * J₂ t v) :=
   ⟨fun v ↦ by dsimp only; rw [h₁.zero_apply, h₂.zero_apply, mul_one],
    fun t v ↦ mul_pos (h₁.pos t v) (h₂.pos t v),
    fun s t v ↦ by dsimp only; rw [h₁.mul_add, h₂.mul_add]; ring⟩
+
 /-- Pointwise inverse of a multiplicative flow cocycle is a multiplicative flow cocycle. -/
 theorem inv (hJ : IsMultiplicativeFlowCocycle g J) :
     IsMultiplicativeFlowCocycle g (fun t v ↦ (J t v)⁻¹) :=
   ⟨fun v ↦ by dsimp only; rw [hJ.zero_apply, inv_one],
    fun t v ↦ inv_pos.mpr (hJ.pos t v), fun s t v ↦ by dsimp only; rw [hJ.mul_add, mul_inv]⟩
+
 /-- Any real power `J ^ r` of a multiplicative flow cocycle is a multiplicative flow cocycle. -/
 theorem rpow (hJ : IsMultiplicativeFlowCocycle g J) (r : ℝ) :
     IsMultiplicativeFlowCocycle g (fun t v ↦ (J t v) ^ r) :=
   ⟨fun v ↦ by dsimp only; rw [hJ.zero_apply, Real.one_rpow],
    fun t v ↦ Real.rpow_pos_of_pos (hJ.pos t v) r, fun s t v ↦ by
      dsimp only; rw [hJ.mul_add, Real.mul_rpow (hJ.nonneg s (g t v)) (hJ.nonneg t v)]⟩
+
 /-- Periodic-orbit power law `J (n * T) v = (J T v) ^ n` for `n : ℕ`. -/
 theorem nat_mul_period (hJ : IsMultiplicativeFlowCocycle g J)
     (hadd : ∀ s t x, g (s + t) x = g s (g t x)) {T : ℝ} {v : X} (hper : g T v = v) (n : ℕ) :
@@ -221,11 +236,13 @@ theorem nat_mul_period (hJ : IsMultiplicativeFlowCocycle g J)
     | succ m =>
       have hs : (((m + 1 + 1 : ℕ) : ℝ) * T) = T + (((m + 1 : ℕ) : ℝ) * T) := by push_cast; ring
       rw [hs, hJ.mul_add, flow_nat_mul_period hadd hper (m + 1) (by omega), ih]; ring
+
 /-- Logarithmic periodic-orbit scaling `log (J (n * T) v) = n * log (J T v)` for `n : ℕ`. -/
 theorem log_nat_mul_period (hJ : IsMultiplicativeFlowCocycle g J)
     (hadd : ∀ s t x, g (s + t) x = g s (g t x)) {T : ℝ} {v : X} (hper : g T v = v) (n : ℕ) :
     Real.log (J ((n : ℝ) * T) v) = (n : ℝ) * Real.log (J T v) := by
   rw [hJ.nat_mul_period hadd hper n, Real.log_pow]
+
 /-- Integer-multiple periodic-orbit power law `J (k * T) v = (J T v) ^ k` for `k : ℤ`. -/
 theorem zpow_mul_period (hJ : IsMultiplicativeFlowCocycle g J)
     (hadd : ∀ s t x, g (s + t) x = g s (g t x)) {T : ℝ} {v : X}
@@ -243,13 +260,16 @@ namespace IsExpandingCocycle
 variable {g : ℝ → X → X} {J : ℝ → X → ℝ}
 
 lemma one_le (hexp : IsExpandingCocycle J) {t : ℝ} (ht : 0 ≤ t) (v : X) : 1 ≤ J t v := hexp t ht v
+
 lemma log_nonneg (hexp : IsExpandingCocycle J) {t : ℝ} (ht : 0 ≤ t) (v : X) :
     0 ≤ Real.log (J t v) := Real.log_nonneg (hexp.one_le ht v)
+
 /-- A multiplicative expanding cocycle satisfies `J t v ≤ 1` for all `t ≤ 0`. -/
 theorem le_one_of_nonpos (hJ : IsMultiplicativeFlowCocycle g J) (hexp : IsExpandingCocycle J)
     {t : ℝ} (ht : t ≤ 0) (v : X) : J t v ≤ 1 := by
   have h1 : 1 ≤ J (-t) (g t v) := hexp.one_le (neg_nonneg.mpr ht) (g t v)
   rw [← hJ.inv_apply] at h1; exact (one_le_inv₀ (hJ.pos t v)).mp h1
+
 /-- A multiplicative expanding cocycle is monotone in time along every orbit. -/
 theorem monotone (hJ : IsMultiplicativeFlowCocycle g J) (hexp : IsExpandingCocycle J) (v : X) :
     Monotone (fun t : ℝ ↦ J t v) := fun t₁ t₂ ht ↦ by
@@ -257,6 +277,7 @@ theorem monotone (hJ : IsMultiplicativeFlowCocycle g J) (hexp : IsExpandingCocyc
   have hs : t₂ = (t₂ - t₁) + t₁ := by ring
   rw [hs, hJ.mul_add]
   exact le_mul_of_one_le_left (hJ.nonneg t₁ v) (hexp.one_le (sub_nonneg.mpr ht) (g t₁ v))
+
 /-- The logarithm of a multiplicative expanding cocycle is monotone in time along every orbit. -/
 theorem monotone_log (hJ : IsMultiplicativeFlowCocycle g J) (hexp : IsExpandingCocycle J) (v : X) :
     Monotone (fun t : ℝ ↦ Real.log (J t v)) :=
@@ -291,28 +312,34 @@ theorem flowGeometricPotential_congr_nhds {J₁ J₂ : ℝ → X → ℝ} {v : X
     flowGeometricPotential J₁ v = flowGeometricPotential J₂ v := by
   rw [flowGeometricPotential_def, flowGeometricPotential_def]
   exact congrArg Neg.neg (Filter.EventuallyEq.deriv_eq (h.fun_comp Real.log))
+
 /-- If `J 0 v = 1` and `t ↦ J t v` has derivative `d` at `0`, then `φ^(u)(v) = -d`. -/
 theorem flowGeometricPotential_eq_neg_of_hasDerivAt {J : ℝ → X → ℝ} {v : X} {d : ℝ}
     (h0 : J 0 v = 1) (hd : HasDerivAt (fun t : ℝ ↦ J t v) d 0) :
     flowGeometricPotential J v = -d := by
   have hlog := hd.log (by rw [h0]; exact one_ne_zero)
   rw [h0, div_one] at hlog; rw [flowGeometricPotential_def, hlog.deriv]
+
 /-- Equivalent form via `deriv (J · v) 0` when `J 0 v = 1` and differentiable at `0`. -/
 theorem flowGeometricPotential_eq_neg_deriv {J : ℝ → X → ℝ} {v : X}
     (h0 : J 0 v = 1) (hdiff : DifferentiableAt ℝ (fun t : ℝ ↦ J t v) 0) :
     flowGeometricPotential J v = -deriv (fun t : ℝ ↦ J t v) 0 :=
   flowGeometricPotential_eq_neg_of_hasDerivAt h0 hdiff.hasDerivAt
+
 /-- Vanishing when `J t v = 1` in a neighborhood of `0`. -/
 theorem flowGeometricPotential_eq_zero_of_eventually_eq_one {J : ℝ → X → ℝ} {v : X}
     (h : ∀ᶠ t : ℝ in 𝓝 (0 : ℝ), J t v = 1) : flowGeometricPotential J v = 0 := by
   rw [flowGeometricPotential_congr_nhds (J₂ := fun _ _ ↦ 1) h, flowGeometricPotential_def]; simp
+
 /-- Vanishing on an isometric / flat orbit (`∀ t, J t v = 1`). -/
 theorem flowGeometricPotential_eq_zero_of_eq_one {J : ℝ → X → ℝ} {v : X}
     (h : ∀ t : ℝ, J t v = 1) : flowGeometricPotential J v = 0 :=
   flowGeometricPotential_eq_zero_of_eventually_eq_one (Eventually.of_forall h)
+
 @[simp, grind =] theorem flowGeometricPotential_one (v : X) :
     flowGeometricPotential (fun (_ : ℝ) (_ : X) ↦ (1 : ℝ)) v = 0 :=
   flowGeometricPotential_eq_zero_of_eq_one fun _ ↦ rfl
+
 /-- Additivity of `flowGeometricPotential` under pointwise cocycle multiplication. -/
 theorem flowGeometricPotential_mul {J₁ J₂ : ℝ → X → ℝ} {v : X}
     (h₁0 : J₁ 0 v = 1) (h₂0 : J₂ 0 v = 1) (h₁d : DifferentiableAt ℝ (fun t : ℝ ↦ J₁ t v) 0)
@@ -324,12 +351,14 @@ theorem flowGeometricPotential_mul {J₁ J₂ : ℝ → X → ℝ} {v : X}
   rw [flowGeometricPotential_eq_neg_of_hasDerivAt h0 hmul,
     flowGeometricPotential_eq_neg_deriv h₁0 h₁d,
     flowGeometricPotential_eq_neg_deriv h₂0 h₂d, h₁0, h₂0]; ring
+
 /-- Negation of `flowGeometricPotential` under pointwise cocycle inversion. -/
 theorem flowGeometricPotential_inv (J : ℝ → X → ℝ) (v : X) :
     flowGeometricPotential (fun t x ↦ (J t x)⁻¹) v = -flowGeometricPotential J v := by
   have hlog : (fun t : ℝ ↦ Real.log ((J t v)⁻¹)) = -(fun t : ℝ ↦ Real.log (J t v)) := by
     ext t; exact Real.log_inv (J t v)
   rw [flowGeometricPotential_def, hlog, deriv.neg, flowGeometricPotential_def]
+
 /-- Scalar homogeneity of `flowGeometricPotential` under real powers `J ^ r`. -/
 theorem flowGeometricPotential_rpow {J : ℝ → X → ℝ} {v : X} (r : ℝ)
     (h0 : J 0 v = 1) (hpos : ∀ t : ℝ, 0 < J t v)
@@ -339,6 +368,7 @@ theorem flowGeometricPotential_rpow {J : ℝ → X → ℝ} {v : X} (r : ℝ)
     ext t; rw [Real.log_rpow (hpos t)]
   rw [flowGeometricPotential_def, hlog, deriv_const_mul _ (hd.log (by rw [h0]; exact one_ne_zero)),
     flowGeometricPotential_def]; ring
+
 /-- Nonpositivity of `flowGeometricPotential J v` when `J 0 v = 1` and `1 ≤ J t v` on `𝓝[>] 0`. -/
 theorem flowGeometricPotential_nonpos_of_eventually_one_le {J : ℝ → X → ℝ} {v : X}
     (h0 : J 0 v = 1) (hexp : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), 1 ≤ J t v)
@@ -354,6 +384,7 @@ theorem flowGeometricPotential_nonpos_of_eventually_one_le {J : ℝ → X → �
     simp only [slope_def_field, h0, Real.log_one, sub_zero]
     exact div_nonneg (Real.log_nonneg ht) (le_of_lt htpos)
   rw [flowGeometricPotential_eq_neg_deriv h0 hd]; linarith [ge_of_tendsto hsl hnonneg]
+
 /-- Nonpositivity of `flowGeometricPotential` for expanding multiplicative cocycles. -/
 theorem IsExpandingCocycle.flowGeometricPotential_nonpos {g : ℝ → X → X} {J : ℝ → X → ℝ}
     (hJ : IsMultiplicativeFlowCocycle g J) (hexp : IsExpandingCocycle J) {v : X}
@@ -380,12 +411,14 @@ theorem hasDerivAt_log (hJ : IsMultiplicativeFlowCocycle g J) {v : X} {t : ℝ}
   have hu : u = (u - t) + t := by ring
   conv_lhs => rw [hu]
   exact hJ.log_add (u - t) t v
+
 /-- Companion derivative identity: `u ↦ J u v` has derivative `-φ^(u)(g t v) * J t v` at `t`. -/
 theorem hasDerivAt_apply (hJ : IsMultiplicativeFlowCocycle g J) {v : X} {t : ℝ}
     (hdiff : DifferentiableAt ℝ (fun s : ℝ ↦ J s (g t v)) 0) :
     HasDerivAt (fun u : ℝ ↦ J u v) (-flowGeometricPotential J (g t v) * J t v) t := by
   have hexp := (hJ.hasDerivAt_log hdiff).exp; rw [Real.exp_log (hJ.pos t v), mul_comm] at hexp
   exact hexp.congr_of_eventuallyEq (Eventually.of_forall fun u ↦ (Real.exp_log (hJ.pos u v)).symm)
+
 /-- Fundamental cocycle-to-integral identity (sharp interval-integrable version). -/
 theorem log_eq_neg_flowBirkhoff_of_integrable
     (hJ : IsMultiplicativeFlowCocycle g J) {v : X} {T : ℝ}
@@ -396,6 +429,7 @@ theorem log_eq_neg_flowBirkhoff_of_integrable
     (fun t ht ↦ hJ.hasDerivAt_log (hdiff t ht)) hint.neg
   rw [hJ.log_zero, sub_zero, intervalIntegral.integral_neg] at hftc
   rw [flowBirkhoffIntegral_def, hftc]
+
 /-- Uniform expansion lower bound: `φ^(u)(g t v) ≤ -c` on `[0, T]` implies `c * T ≤ log (J T v)`. -/
 theorem mul_le_log_of_flowGeometricPotential_le (hJ : IsMultiplicativeFlowCocycle g J)
     {v : X} {T c : ℝ} (hT : 0 ≤ T)
@@ -418,14 +452,17 @@ theorem log_eq_neg_flowBirkhoffIntegral (T : ℝ) :
     Real.log (J T v) = -flowBirkhoffIntegral g (flowGeometricPotential J) T v :=
   hJ.log_eq_neg_flowBirkhoff_of_integrable (fun t _ ↦ hdiff t)
     (hcont.intervalIntegrable v 0 T)
+
 /-- Equivalently, `flowBirkhoffIntegral g (flowGeometricPotential J) T v = -log (J T v)`. -/
 theorem flowBirkhoffIntegral_flowGeometricPotential (T : ℝ) :
     flowBirkhoffIntegral g (flowGeometricPotential J) T v = -Real.log (J T v) := by
   linarith [hJ.log_eq_neg_flowBirkhoffIntegral hdiff hcont T]
+
 /-- Exponential recovery `J T v = exp (-flowBirkhoffIntegral g (flowGeometricPotential J) T v)`. -/
 theorem eq_exp_neg_flowBirkhoffIntegral (T : ℝ) :
     J T v = Real.exp (-flowBirkhoffIntegral g (flowGeometricPotential J) T v) := by
   rw [← hJ.log_eq_neg_flowBirkhoffIntegral hdiff hcont T, Real.exp_log (hJ.pos T v)]
+
 /-- Birkhoff average of `flowGeometricPotential J` equals `-(1 / T) * log (J T v)`. -/
 theorem birkhoffAverage_flowGeometricPotential (T : ℝ) :
     (1 / T) * flowBirkhoffIntegral g (flowGeometricPotential J) T v =
@@ -496,6 +533,7 @@ theorem IsMultiplicativeFlowCocycle.integral_log_eq_neg_mul_integral :
   have hlog : ∀ v, Real.log (J T v) = -flowBirkhoffIntegral g (flowGeometricPotential J) T v :=
     fun v ↦ hJ.log_eq_neg_flowBirkhoff_of_integrable (hdiff v) (hint v)
   simp_rw [hlog]; rw [integral_neg, integral_flowBirkhoffIntegral T hmp hφ hmeas]; ring
+
 /-- Time-`T` integral recovery of `∫ φ^(u) dμ` for any `T ≠ 0`. -/
 theorem IsMultiplicativeFlowCocycle.integral_potential_eq_neg_div_integral_log
     (hT : T ≠ 0) :
@@ -543,47 +581,58 @@ lemma isLyapunovRegular_def (J : ℝ → X → ℝ) (v : X) (χ : ℝ) :
 /-- The lower Lyapunov exponent never exceeds the upper Lyapunov exponent. -/
 theorem lowerLyapunovExp_le_upperLyapunovExp (J : ℝ → X → ℝ) (v : X) :
     lowerLyapunovExp J v ≤ upperLyapunovExp J v := liminf_le_limsup
+
 /-- Uniqueness of the Lyapunov exponent at a Lyapunov-regular point. -/
 theorem IsLyapunovRegular.unique {J : ℝ → X → ℝ} {v : X} {χ₁ χ₂ : ℝ}
     (h₁ : IsLyapunovRegular J v χ₁) (h₂ : IsLyapunovRegular J v χ₂) : χ₁ = χ₂ :=
   tendsto_nhds_unique h₁ h₂
+
 lemma IsLyapunovRegular.upperLyapunovExp_eq {J : ℝ → X → ℝ} {v : X} {χ : ℝ}
     (h : IsLyapunovRegular J v χ) : upperLyapunovExp J v = (χ : EReal) :=
   (EReal.tendsto_coe.mpr h).limsup_eq
+
 lemma IsLyapunovRegular.lowerLyapunovExp_eq {J : ℝ → X → ℝ} {v : X} {χ : ℝ}
     (h : IsLyapunovRegular J v χ) : lowerLyapunovExp J v = (χ : EReal) :=
   (EReal.tendsto_coe.mpr h).liminf_eq
+
 /-- Exact characterization: `IsLyapunovRegular J v χ` iff upper and lower exponents equal `χ`. -/
 theorem isLyapunovRegular_iff_upper_lower_eq {J : ℝ → X → ℝ} {v : X} {χ : ℝ} :
     IsLyapunovRegular J v χ ↔
       upperLyapunovExp J v = (χ : EReal) ∧ lowerLyapunovExp J v = (χ : EReal) :=
   ⟨fun h ↦ ⟨h.upperLyapunovExp_eq, h.lowerLyapunovExp_eq⟩,
    fun ⟨hu, hl⟩ ↦ EReal.tendsto_coe.mp (tendsto_of_le_liminf_of_limsup_le hl.ge hu.le)⟩
+
 /-- Nonnegativity of `lowerLyapunovExp` for expanding cocycles. -/
 theorem IsExpandingCocycle.lowerLyapunovExp_nonneg {J : ℝ → X → ℝ}
     (hexp : IsExpandingCocycle J) (v : X) : (0 : EReal) ≤ lowerLyapunovExp J v :=
   le_liminf_of_le (by isBoundedDefault) ((eventually_gt_atTop (0 : ℝ)).mono fun _ ht ↦
     EReal.coe_nonneg.mpr (div_nonneg (hexp.log_nonneg ht.le v) ht.le))
+
 /-- Nonnegativity of `upperLyapunovExp` for expanding cocycles. -/
 theorem IsExpandingCocycle.upperLyapunovExp_nonneg {J : ℝ → X → ℝ}
     (hexp : IsExpandingCocycle J) (v : X) : (0 : EReal) ≤ upperLyapunovExp J v :=
   (hexp.lowerLyapunovExp_nonneg v).trans (lowerLyapunovExp_le_upperLyapunovExp J v)
+
 /-- Every Lyapunov-regular point of an expanding cocycle has nonnegative exponent `0 ≤ χ`. -/
 theorem IsExpandingCocycle.lyapunovExp_nonneg {J : ℝ → X → ℝ}
     (hexp : IsExpandingCocycle J) {v : X} {χ : ℝ} (hreg : IsLyapunovRegular J v χ) : 0 ≤ χ := by
   have h := hexp.lowerLyapunovExp_nonneg v; rw [hreg.lowerLyapunovExp_eq] at h
   exact EReal.coe_nonneg.mp h
+
 /-- Isometric orbit regularity when `J t v = 1` eventually as `t → +∞`. -/
 theorem isLyapunovRegular_zero_of_eventually_eq_one {J : ℝ → X → ℝ} {v : X}
     (h : ∀ᶠ t : ℝ in atTop, J t v = 1) : IsLyapunovRegular J v 0 :=
   tendsto_const_nhds.congr' (h.mono fun _ ht ↦ by simp [ht])
+
 /-- Isometric orbit regularity when `∀ t, J t v = 1`. -/
 theorem isLyapunovRegular_zero_of_eq_one {J : ℝ → X → ℝ} {v : X}
     (h : ∀ t : ℝ, J t v = 1) : IsLyapunovRegular J v 0 :=
   isLyapunovRegular_zero_of_eventually_eq_one (Eventually.of_forall h)
+
 @[simp] theorem upperLyapunovExp_one (v : X) :
     upperLyapunovExp (fun (_ : ℝ) (_ : X) ↦ (1 : ℝ)) v = 0 :=
   (isLyapunovRegular_zero_of_eq_one fun _ ↦ rfl).upperLyapunovExp_eq
+
 @[simp] theorem lowerLyapunovExp_one (v : X) :
     lowerLyapunovExp (fun (_ : ℝ) (_ : X) ↦ (1 : ℝ)) v = 0 :=
   (isLyapunovRegular_zero_of_eq_one fun _ ↦ rfl).lowerLyapunovExp_eq
@@ -676,16 +725,19 @@ theorem upperLyapunovExp_flow_apply (s : ℝ) (v : X) :
     upperLyapunovExp J (g s v) = upperLyapunovExp J v :=
   le_antisymm (limsup_coe_le_of_mul_shift (mul_shift_log_div_fwd hJ s v))
     (limsup_coe_le_of_mul_shift (mul_shift_log_div_bwd hJ s v))
+
 /-- Unconditional flow-invariance of the lower Lyapunov exponent (including `⊥` and `⊤`). -/
 theorem lowerLyapunovExp_flow_apply (s : ℝ) (v : X) :
     lowerLyapunovExp J (g s v) = lowerLyapunovExp J v :=
   le_antisymm (le_liminf_coe_of_mul_shift (mul_shift_log_div_bwd hJ s v))
     (le_liminf_coe_of_mul_shift (mul_shift_log_div_fwd hJ s v))
+
 /-- Flow-invariance of Lyapunov regularity along `g`. -/
 theorem isLyapunovRegular_flow_apply_iff (s : ℝ) (v : X) (χ : ℝ) :
     IsLyapunovRegular J (g s v) χ ↔ IsLyapunovRegular J v χ := by
   rw [isLyapunovRegular_iff_upper_lower_eq, isLyapunovRegular_iff_upper_lower_eq,
     hJ.upperLyapunovExp_flow_apply s v, hJ.lowerLyapunovExp_flow_apply s v]
+
 /-- Periodic-orbit Lyapunov regularity under boundedness of `log (J r v)` on `[0, T]`. -/
 theorem isLyapunovRegular_of_periodic_of_bdd (hadd : ∀ s t x, g (s + t) x = g s (g t x))
     {T : ℝ} (hT : 0 < T) {v : X} (hper : g T v = v) {C : ℝ}
@@ -716,6 +768,7 @@ theorem isLyapunovRegular_of_periodic_of_bdd (hadd : ∀ s t x, g (s + t) x = g 
       rw [abs_mul, abs_of_nonneg hr0]; gcongr; exact hbdd r ⟨hr0, hrT.le⟩)
   have hbig : (C + T * |L|) / ε < t := lt_of_lt_of_le (lt_add_one _) ((le_max_right T _).trans ht)
   exact (div_lt_iff₀ ht0).mpr (hnum.trans_lt (by simpa [mul_comm] using (div_lt_iff₀ hε).mp hbig))
+
 /-- Periodic-orbit Lyapunov regularity when `r ↦ J r v` is continuous on `[0, T]`. -/
 theorem isLyapunovRegular_of_periodic_of_continuousOn (hadd : ∀ s t x, g (s + t) x = g s (g t x))
     {T : ℝ} (hT : 0 < T) {v : X} (hper : g T v = v)
@@ -724,12 +777,14 @@ theorem isLyapunovRegular_of_periodic_of_continuousOn (hadd : ∀ s t x, g (s + 
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hcont.log fun r _ ↦ hJ.ne_zero r v)
   exact hJ.isLyapunovRegular_of_periodic_of_bdd hadd hT hper (C := C)
     fun r hr ↦ by simpa [Real.norm_eq_abs] using hC r hr
+
 /-- Periodic-orbit Lyapunov regularity for expanding cocycles without continuity assumptions. -/
 theorem isLyapunovRegular_of_periodic_of_isExpanding (hexp : IsExpandingCocycle J)
     (hadd : ∀ s t x, g (s + t) x = g s (g t x)) {T : ℝ} (hT : 0 < T) {v : X} (hper : g T v = v) :
     IsLyapunovRegular J v (Real.log (J T v) / T) :=
   hJ.isLyapunovRegular_of_periodic_of_bdd hadd hT hper (C := Real.log (J T v)) fun r hr ↦ by
     rw [abs_of_nonneg (hexp.log_nonneg hr.1 v)]; exact hexp.monotone_log hJ v hr.2
+
 /-- Equivalence between Lyapunov regularity and Birkhoff-average convergence of `φ^(u)`. -/
 theorem isLyapunovRegular_iff_tendsto_birkhoffAverage {v : X}
     (hdiff : ∀ t : ℝ, DifferentiableAt ℝ (fun s : ℝ ↦ J s (g t v)) 0)
@@ -757,11 +812,13 @@ theorem measureFreeEnergy_smul (f : M → M) (t : ℝ) (φ : M → ℝ) (μ : Me
   have hs : ∫ x, (t • φ) x ∂μ = t * ∫ x, φ x ∂μ := by
     simpa [Pi.smul_apply, smul_eq_mul] using integral_const_mul t φ
   rw [hs]
+
 /-- Fundamental affine identity: `h_μ + t ∫ φ dμ = (1 - t) h_μ + t (h_μ + ∫ φ dμ)`. -/
 theorem measureFreeEnergy_smul_eq_affine (f : M → M) (t : ℝ) (φ : M → ℝ) (μ : Measure M) :
     measureFreeEnergy f (t • φ) μ =
       (1 - t) * (MeasureTheory.kolmogorovSinaiEntropy f μ).toReal +
         t * measureFreeEnergy f φ μ := by rw [measureFreeEnergy_smul, measureFreeEnergy_def]; ring
+
 /-- Exact affine combination law in the temperature parameter when `a + b = 1`. -/
 theorem measureFreeEnergy_smul_affine_comb (f : M → M) (φ : M → ℝ) (μ : Measure M)
     {a b : ℝ} (hab : a + b = 1) (t₁ t₂ : ℝ) :
@@ -769,18 +826,21 @@ theorem measureFreeEnergy_smul_affine_comb (f : M → M) (φ : M → ℝ) (μ : 
       a * measureFreeEnergy f (t₁ • φ) μ + b * measureFreeEnergy f (t₂ • φ) μ := by
   rw [measureFreeEnergy_smul, measureFreeEnergy_smul, measureFreeEnergy_smul]
   linear_combination (MeasureTheory.kolmogorovSinaiEntropy f μ).toReal * hab.symm
+
 /-- Under Pesin's identity `measureFreeEnergy f φ μ = 0`, `F_μ(t • φ) = (1 - t) h_μ(f).toReal`. -/
 theorem measureFreeEnergy_smul_of_pesin {f : M → M} {φ : M → ℝ} {μ : Measure M}
     (hpesin : measureFreeEnergy f φ μ = 0) (t : ℝ) :
     measureFreeEnergy f (t • φ) μ =
       (1 - t) * (MeasureTheory.kolmogorovSinaiEntropy f μ).toReal := by
   rw [measureFreeEnergy_smul_eq_affine, hpesin, mul_zero, add_zero]
+
 /-- If `measureFreeEnergy f φ μ = 0` and `h_μ(f).toReal > 0`, then `F_μ(t • φ) > 0` for `t < 1`. -/
 theorem measureFreeEnergy_smul_pos_of_pesin {f : M → M} {φ : M → ℝ} {μ : Measure M}
     (hpesin : measureFreeEnergy f φ μ = 0)
     (hpos : 0 < (MeasureTheory.kolmogorovSinaiEntropy f μ).toReal) {t : ℝ} (ht : t < 1) :
     0 < measureFreeEnergy f (t • φ) μ := by
   rw [measureFreeEnergy_smul_of_pesin hpesin t]; exact mul_pos (sub_pos.mpr ht) hpos
+
 /-- Antitonicity of `t ↦ measureFreeEnergy f (t • φ) μ` when `∫ φ dμ ≤ 0`. -/
 theorem measureFreeEnergy_smul_antitone_of_integral_nonpos {f : M → M} {φ : M → ℝ} {μ : Measure M}
     (hneg : ∫ x, φ x ∂μ ≤ 0) {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) :
@@ -810,17 +870,20 @@ theorem flowInvariantProbMeasures_smul_of_ne_zero (g : ℝ → M → M) (Λ : Se
   ext μ; simp only [mem_flowInvariantProbMeasures_iff]
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
   exact ⟨fun h ↦ by simpa [inv_smul_smul₀ ht] using h.smul t⁻¹, fun h ↦ h.smul t⟩
+
 /-- Every admissible measure for `φ` is admissible for `0`. -/
 theorem flowInvariantProbMeasures_subset_zero (g : ℝ → M → M) (Λ : Set M) (φ : M → ℝ) :
     flowInvariantProbMeasures g Λ φ ⊆ flowInvariantProbMeasures g Λ 0 := fun μ hμ ↦ by
   simp only [mem_flowInvariantProbMeasures_iff] at hμ ⊢
   exact ⟨hμ.1, hμ.2.1, hμ.2.2.1, integrable_zero M ℝ μ⟩
+
 /-- Any measure admissible for `φ` is admissible for `t • φ` for every `t : ℝ`. -/
 theorem mem_flowInvariantProbMeasures_smul {μ : Measure M}
     (hμ : μ ∈ flowInvariantProbMeasures g Λ φ) (t : ℝ) :
     μ ∈ flowInvariantProbMeasures g Λ (t • φ) := by
   simp only [mem_flowInvariantProbMeasures_iff] at hμ ⊢
   exact ⟨hμ.1, hμ.2.1, hμ.2.2.1, hμ.2.2.2.smul t⟩
+
 /-- Bounded measurable potentials have the same admissible invariant probability measures as `0`. -/
 theorem flowInvariantProbMeasures_eq_zero_of_bounded (hmeas : Measurable φ) {C : ℝ}
     (hbdd : ∀ x ∈ Λ, |φ x| ≤ C) :
@@ -829,6 +892,7 @@ theorem flowInvariantProbMeasures_eq_zero_of_bounded (hmeas : Measurable φ) {C 
   rintro μ ⟨hprob, hinv, hsupp, _⟩
   exact ⟨hprob, hinv, hsupp, Integrable.of_bound hmeas.aestronglyMeasurable C
     ((ae_iff.mpr hsupp).mono fun x hx ↦ by simpa [Real.norm_eq_abs] using hbdd x hx)⟩
+
 private lemma flowInvariantProbMeasures_smul_eq_zero_of_bounded (hmeas : Measurable φ) {C : ℝ}
     (hbdd : ∀ x ∈ Λ, |φ x| ≤ C) (s : ℝ) :
     flowInvariantProbMeasures g Λ (s • φ) = flowInvariantProbMeasures g Λ 0 := by
@@ -836,6 +900,7 @@ private lemma flowInvariantProbMeasures_smul_eq_zero_of_bounded (hmeas : Measura
   · simp [hs]
   · rw [flowInvariantProbMeasures_smul_of_ne_zero g Λ φ hs,
       flowInvariantProbMeasures_eq_zero_of_bounded hmeas hbdd]
+
 /-- Ruelle's inequality plus a Pesin equilibrium state implies zero variational pressure. -/
 theorem flowMeasureVarPressure_eq_zero_of_ruelle_pesin
     (hruelle : ∀ μ ∈ flowInvariantProbMeasures g Λ φ, measureFreeEnergy (g 1) φ μ ≤ 0)
@@ -846,6 +911,7 @@ theorem flowMeasureVarPressure_eq_zero_of_ruelle_pesin
   refine le_antisymm ?_ (hpesin ▸ le_flowMeasureVarPressure_of_bddAbove hbdd hμ₀)
   rw [flowMeasureVarPressure_def]
   exact csSup_le ⟨_, μ₀, hμ₀, rfl⟩ (by rintro _ ⟨μ, hμ, rfl⟩; exact hruelle μ hμ)
+
 /-- Lower bound on variational pressure `P(t • φ)` from a Pesin measure `μ₀`. -/
 theorem le_flowMeasureVarPressure_smul_of_pesin {μ₀ : Measure M}
     (hμ₀ : μ₀ ∈ flowInvariantProbMeasures g Λ φ) (hpesin : measureFreeEnergy (g 1) φ μ₀ = 0)
@@ -855,6 +921,7 @@ theorem le_flowMeasureVarPressure_smul_of_pesin {μ₀ : Measure M}
       flowMeasureVarPressure g Λ (t • φ) := by
   rw [← measureFreeEnergy_smul_of_pesin hpesin t]
   exact le_flowMeasureVarPressure_of_bddAbove hbdd (mem_flowInvariantProbMeasures_smul hμ₀ t)
+
 /-- Strict positivity of `P(t • φ)` for `t < 1` given a positive-entropy Pesin measure `μ₀`. -/
 theorem flowMeasureVarPressure_smul_pos_of_pesin {μ₀ : Measure M}
     (hμ₀ : μ₀ ∈ flowInvariantProbMeasures g Λ φ) (hpesin : measureFreeEnergy (g 1) φ μ₀ = 0)
@@ -863,6 +930,7 @@ theorem flowMeasureVarPressure_smul_pos_of_pesin {μ₀ : Measure M}
       flowInvariantProbMeasures g Λ (t • φ))) : 0 < flowMeasureVarPressure g Λ (t • φ) :=
   (mul_pos (sub_pos.mpr ht) hpos).trans_le
     (le_flowMeasureVarPressure_smul_of_pesin hμ₀ hpesin t hbdd)
+
 /-- Nonpositive potential pressure-gap bound for `0 ≤ t` from a Pesin measure `μ₀`. -/
 theorem flowMeasureVarPressure_smul_sub_sSup_nonneg_of_pesin (hne : Λ.Nonempty)
     (hnonpos : ∀ x ∈ Λ, φ x ≤ 0) {μ₀ : Measure M} (hμ₀ : μ₀ ∈ flowInvariantProbMeasures g Λ φ)
@@ -874,6 +942,7 @@ theorem flowMeasureVarPressure_smul_sub_sSup_nonneg_of_pesin (hne : Λ.Nonempty)
   have hsup_le : sSup ((t • φ) '' Λ) ≤ 0 := csSup_le (hne.image _) fun _ ⟨x, hx, he⟩ ↦
     he ▸ mul_nonpos_of_nonneg_of_nonpos ht0 (hnonpos x hx)
   linarith [le_flowMeasureVarPressure_smul_of_pesin hμ₀ hpesin t hbdd]
+
 /-- Sharp pressure-gap lower bound for `t < 0` when `φ ≤ 0` on `Λ`. -/
 theorem le_flowMeasureVarPressure_smul_sub_sSup_of_neg (hne : Λ.Nonempty)
     (hnonpos : ∀ x ∈ Λ, φ x ≤ 0) (hbdd_below : BddBelow (φ '' Λ)) {t : ℝ} (ht : t < 0)
@@ -888,6 +957,7 @@ theorem le_flowMeasureVarPressure_smul_sub_sSup_of_neg (hne : Λ.Nonempty)
   have hae : ∀ᵐ x ∂μ, φ x ≤ 0 := (ae_iff.mpr hμ.2.2.1).mono fun x hx ↦ hnonpos x hx
   have ht0 : 0 ≤ t * ∫ x, φ x ∂μ := mul_nonneg_of_nonpos_of_nonpos ht.le (integral_nonpos_of_ae hae)
   linarith
+
 /-- Supremum pressure-gap lower bound for `t < 0`:
 `P(0) + (-t) * sInf (φ '' Λ) ≤ P(t • φ) - sSup ((t • φ) '' Λ)`. -/
 theorem flowMeasureVarPressure_smul_sub_sSup_ge_of_neg (hne : Λ.Nonempty) (hmeas : Measurable φ)
@@ -907,6 +977,7 @@ theorem flowMeasureVarPressure_smul_sub_sSup_ge_of_neg (hne : Λ.Nonempty) (hmea
     linarith [le_flowMeasureVarPressure_smul_sub_sSup_of_neg hne hnonpos hbb ht
       (heq.symm ▸ hμ0) hbdd]
   linarith
+
 /-- Convexity of `t ↦ flowMeasureVarPressure g Λ (t • φ)` for bounded measurable `φ`. -/
 theorem flowMeasureVarPressure_smul_convex_comb (hmeas : Measurable φ) {C : ℝ}
     (hbdd_phi : ∀ x ∈ Λ, |φ x| ≤ C) (hI_ne : (flowInvariantProbMeasures g Λ 0).Nonempty)
@@ -923,6 +994,7 @@ theorem flowMeasureVarPressure_smul_convex_comb (hmeas : Measurable φ) {C : ℝ
   have h1 := le_flowMeasureVarPressure_of_bddAbove hbdd₁ ((heq t₁).symm ▸ hμ0)
   have h2 := le_flowMeasureVarPressure_of_bddAbove hbdd₂ ((heq t₂).symm ▸ hμ0)
   nlinarith
+
 /-- Antitonicity of `t ↦ flowMeasureVarPressure g Λ (t • φ)` when `φ ≤ 0` is bounded measurable. -/
 theorem antitone_flowMeasureVarPressure_smul_of_nonpos (hmeas : Measurable φ)
     (hnonpos : ∀ x ∈ Λ, φ x ≤ 0) {C : ℝ} (hbdd_phi : ∀ x ∈ Λ, |φ x| ≤ C)
@@ -959,11 +1031,13 @@ theorem isMultiplicativeFlowCocycle_expCocycle (g : ℝ → X → X) (lam : ℝ)
     IsMultiplicativeFlowCocycle g (expCocycle lam) :=
   ⟨fun _ ↦ by simp, fun _ _ ↦ Real.exp_pos _, fun s t _ ↦ by
     simp only [expCocycle_apply, ← Real.exp_add]; ring_nf⟩
+
 /-- On any nonempty space `X`, `expCocycle lam` is expanding iff `0 ≤ lam`. -/
 theorem isExpandingCocycle_expCocycle_iff [Nonempty X] (lam : ℝ) :
     IsExpandingCocycle (expCocycle (X := X) lam) ↔ 0 ≤ lam := by
   refine ⟨fun hexp ↦ ?_, fun hlam t ht _ ↦ Real.one_le_exp (mul_nonneg hlam ht)⟩
   obtain ⟨v⟩ := ‹Nonempty X›; simpa using Real.one_le_exp_iff.mp (hexp.one_le zero_le_one v)
+
 @[simp] theorem flowGeometricPotential_expCocycle (lam : ℝ) (v : X) :
     flowGeometricPotential (expCocycle lam) v = -lam := by
   have hd : HasDerivAt (fun t : ℝ ↦ Real.exp (lam * t)) (lam * Real.exp (lam * 0)) 0 := by
@@ -971,12 +1045,14 @@ theorem isExpandingCocycle_expCocycle_iff [Nonempty X] (lam : ℝ) :
       simpa using (hasDerivAt_id (0 : ℝ)).const_mul lam
     simpa [mul_comm] using hmul.exp
   exact flowGeometricPotential_eq_neg_of_hasDerivAt (by simp) (by simpa [expCocycle_apply] using hd)
+
 /-- `expCocycle lam` is Lyapunov regular with exponent `lam` at every point. -/
 theorem isLyapunovRegular_expCocycle (lam : ℝ) (v : X) :
     IsLyapunovRegular (expCocycle lam) v lam := by
   rw [isLyapunovRegular_iff]
   refine tendsto_const_nhds.congr' ((eventually_gt_atTop (0 : ℝ)).mono fun t ht ↦ ?_)
   simp only [expCocycle_apply, Real.log_exp]; field_simp [ht.ne']
+
 /-- Exact Birkhoff-integral recovery on `expCocycle lam`. -/
 theorem log_expCocycle_eq_neg_birkhoff (g : ℝ → X → X) (lam T : ℝ) (v : X) :
     Real.log (expCocycle lam T v) =
@@ -984,6 +1060,7 @@ theorem log_expCocycle_eq_neg_birkhoff (g : ℝ → X → X) (lam T : ℝ) (v : 
   have hpot : flowGeometricPotential (expCocycle (X := X) lam) = fun _ ↦ -lam := by
     ext x; exact flowGeometricPotential_expCocycle lam x
   rw [expCocycle_apply, Real.log_exp, hpot, flowBirkhoffIntegral_const]; ring
+
 /-- Positive expanding witness on the nontrivial carrier `ℝ`. -/
 theorem exists_expanding_multiplicativeFlowCocycle_real :
     ∃ J : ℝ → ℝ → ℝ, IsMultiplicativeFlowCocycle (fun t x ↦ x + t) J ∧
@@ -992,16 +1069,19 @@ theorem exists_expanding_multiplicativeFlowCocycle_real :
   ⟨expCocycle 1, isMultiplicativeFlowCocycle_expCocycle _ 1,
     (isExpandingCocycle_expCocycle_iff (X := ℝ) 1).mpr zero_le_one,
     fun v ↦ flowGeometricPotential_expCocycle 1 v, fun v ↦ isLyapunovRegular_expCocycle 1 v⟩
+
 /-- Separation witness (non-cocycle): the zero function on `ℝ` is not a flow cocycle. -/
 theorem not_isMultiplicativeFlowCocycle_zero_real :
     ¬ IsMultiplicativeFlowCocycle (fun t (x : ℝ) ↦ x + t) (fun _ _ ↦ 0) := fun h ↦ by
   have h0 : (0 : ℝ) = 1 := h.zero_apply 0; norm_num at h0
+
 /-- Separation witness (non-expanding cocycle): `expCocycle (-1)` on `ℝ` is not expanding. -/
 theorem exists_isMultiplicativeFlowCocycle_not_isExpandingCocycle_real :
     ∃ J : ℝ → ℝ → ℝ, IsMultiplicativeFlowCocycle (fun t x ↦ x + t) J ∧
       ¬ IsExpandingCocycle J :=
   ⟨expCocycle (-1), isMultiplicativeFlowCocycle_expCocycle _ (-1), by
     rw [isExpandingCocycle_expCocycle_iff]; norm_num⟩
+
 /-- Separation witness (non-regular exponent): `exp (t * sin t)` on `ℝ` is not Lyapunov regular. -/
 theorem not_isLyapunovRegular_exp_mul_sin_real :
     ¬ ∃ χ : ℝ, IsLyapunovRegular (fun t (_ : ℝ) ↦ Real.exp (t * Real.sin t)) 0 χ := by

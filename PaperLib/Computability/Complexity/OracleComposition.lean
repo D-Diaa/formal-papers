@@ -55,6 +55,7 @@ open Computability StateTransition
 /-! ### Section 1: Oracle-Subroutine Substitution (`compOracle`) -/
 
 private abbrev SubOK (K₁ K₂ : Type) := (K₁ ⊕ K₂) ⊕ Fin 6
+
 private abbrev SubOΛ (Λ₁ Λ₂ : Type) := (Λ₁ × Fin 5) ⊕ (Λ₁ × Λ₂ × Fin 6)
 
 private abbrev subOΓ {K₁ K₂ : Type} (Γ₁ : K₁ → Type) (Γ₂ : K₂ → Type)
@@ -585,6 +586,7 @@ private lemma run_liftFinTM2_phase {K₀ Λ₀ σ₀ : Type} [DecidableEq K₀]
         rw [htr.2, OracleFinTM2.runCost_step_some _ _ _ hst1, OracleFinTM2.runCost_zero]; omega⟩
 
 private abbrev BranchK (K₀ KT KF : Type) := ((K₀ ⊕ KT) ⊕ KF) ⊕ Fin 9
+
 private abbrev BranchΛ (Λ₀ ΛT ΛF : Type) := (Λ₀ ⊕ ((ΛT × Fin 6) ⊕ (ΛF × Fin 6))) ⊕ Fin 10
 
 private abbrev branchΓ {K₀ KT KF : Type} (Γ₀ : K₀ → Type) (ΓT : KT → Type) (ΓF : KF → Type)

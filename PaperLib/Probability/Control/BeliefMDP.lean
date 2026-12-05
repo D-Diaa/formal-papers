@@ -1236,17 +1236,22 @@ private noncomputable def witnessBoolPmf (pFalse pTrue : ℝ≥0∞) (h : pFalse
     witnessBoolPmf pFalse pTrue h true = pTrue := rfl
 
 private noncomputable def ennRat (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
+
 private lemma ennRat_add (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     ennRat a + ennRat b = ennRat (a + b) := (ENNReal.ofReal_add ha hb).symm
+
 private lemma ennRat_half_mul (q : ℝ) (hq : 0 ≤ q) :
     ennRat (1 / 2) * ennRat q = ennRat (q / 2) := by
   have _ := hq; rw [ennRat, ennRat, ennRat, ← ENNReal.ofReal_mul (by norm_num)]; congr 1; ring
+
 private lemma ennRat_toReal (q : ℝ) (hq : 0 ≤ q) : (ennRat q).toReal = q := ENNReal.toReal_ofReal hq
+
 private lemma ennRat_one : ennRat 1 = 1 := ENNReal.ofReal_one
 
 private noncomputable def witnessLowBelief : PMF Bool :=
   witnessBoolPmf (ennRat (3 / 4)) (ennRat (1 / 4))
     (by rw [ennRat_add (3 / 4) (1 / 4) (by norm_num) (by norm_num)]; norm_num [ennRat_one])
+
 private noncomputable def witnessHighBelief : PMF Bool :=
   witnessBoolPmf (ennRat (1 / 4)) (ennRat (3 / 4))
     (by rw [ennRat_add (1 / 4) (3 / 4) (by norm_num) (by norm_num)]; norm_num [ennRat_one])
@@ -1263,6 +1268,7 @@ private noncomputable def witnessResetPairPMF : PMF (Bool × Bool) :=
       ennRat_add (1 / 8) (3 / 8) (by norm_num) (by norm_num),
       ennRat_add _ _ (by norm_num) (by norm_num)]
     norm_num [ennRat_one])
+
 private noncomputable def witnessPomdpKernel : Bool → Bool → PMF (Bool × Bool)
   | _, false => witnessResetPairPMF
   | false, true =>
@@ -1275,14 +1281,18 @@ private noncomputable def witnessPomdpKernel : Bool → Bool → PMF (Bool × Bo
         rw [Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool]
         simp only [Bool.false_eq_true, ↓reduceIte, add_zero]
         rw [ennRat_add (1 / 2) (1 / 2) (by norm_num) (by norm_num)]; norm_num [ennRat_one])
+
 private def witnessPomdpCost : Bool → Bool → ℝ
   | _, false => 1
   | false, true => 0
   | true, true => 3
+
 private lemma tsum_bool_ennreal (f : Bool → ℝ≥0∞) : (∑' b : Bool, f b) = f false + f true := by
   rw [tsum_fintype, Fintype.sum_bool, add_comm]
+
 private lemma tsum_bool_real (f : Bool → ℝ) : (∑' b : Bool, f b) = f false + f true := by
   rw [tsum_fintype, Fintype.sum_bool, add_comm]
+
 private lemma inf'_bool_real (f : Bool → ℝ) :
     Finset.univ.inf' Finset.univ_nonempty f = min (f false) (f true) := by
   refine le_antisymm ?_ ?_
@@ -1292,6 +1302,7 @@ private lemma inf'_bool_real (f : Bool → ℝ) :
     cases b
     · exact min_le_left _ _
     · exact min_le_right _ _
+
 private lemma witnessObsKernel_eq (π : PMF Bool) (a z : Bool) :
     pomdpObsKernel witnessPomdpKernel π a z = ennRat (1 / 2) := by
   have hsum : π false + π true = 1 := by rw [← tsum_bool_ennreal, π.tsum_coe]
@@ -1302,6 +1313,7 @@ private lemma witnessObsKernel_eq (π : PMF Bool) (a z : Bool) :
       ennRat_add (3 / 8) (1 / 8) (by norm_num) (by norm_num),
       ennRat_add (1 / 8) (3 / 8) (by norm_num) (by norm_num)] <;>
     norm_num <;> rw [← add_mul, hsum, one_mul]
+
 private lemma witnessBeliefUpdate_false_false (π : PMF Bool) :
     pomdpBeliefUpdate witnessPomdpKernel π false false = witnessLowBelief := by
   have hsum : π false + π true = 1 := by rw [← tsum_bool_ennreal, π.tsum_coe]
@@ -1313,6 +1325,7 @@ private lemma witnessBeliefUpdate_false_false (π : PMF Bool) :
       witnessBoolPmf_false, witnessBoolPmf_true, PMF.ofFintype_apply,
       ennRat_half_mul (3 / 4) (by norm_num), ennRat_half_mul (1 / 4) (by norm_num)] <;>
     norm_num <;> rw [← add_mul, hsum, one_mul]
+
 private lemma witnessBeliefUpdate_false_true (π : PMF Bool) :
     pomdpBeliefUpdate witnessPomdpKernel π false true = witnessHighBelief := by
   have hsum : π false + π true = 1 := by rw [← tsum_bool_ennreal, π.tsum_coe]
@@ -1324,6 +1337,7 @@ private lemma witnessBeliefUpdate_false_true (π : PMF Bool) :
       witnessBoolPmf_false, witnessBoolPmf_true, PMF.ofFintype_apply,
       ennRat_half_mul (1 / 4) (by norm_num), ennRat_half_mul (3 / 4) (by norm_num)] <;>
     norm_num <;> rw [← add_mul, hsum, one_mul]
+
 private lemma witnessBeliefUpdate_true (π : PMF Bool) (z : Bool) :
     pomdpBeliefUpdate witnessPomdpKernel π true z = π := by
   refine (pomdpBeliefUpdate_eq_of_mul_eq witnessPomdpKernel π true z

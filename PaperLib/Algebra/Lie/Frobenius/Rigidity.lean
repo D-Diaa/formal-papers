@@ -849,6 +849,7 @@ def seriesComp (φ ψ : ℕ → (M →ₗ[R] M)) : ℕ → (M →ₗ[R] M) :=
 def seriesId : ℕ → (M →ₗ[R] M) := fun n ↦ if n = 0 then LinearMap.id else 0
 
 @[simp] theorem seriesId_zero : seriesId (R := R) (M := M) 0 = LinearMap.id := rfl
+
 @[simp] theorem seriesId_succ (n : ℕ) : seriesId (R := R) (M := M) (n + 1) = 0 := rfl
 
 @[simp] theorem seriesLinearMap_seriesId :

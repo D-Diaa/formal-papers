@@ -45,6 +45,7 @@ private lemma prabhakarKernel_one_one_eq (α ω x : ℝ) :
     Real.prabhakarKernel α 1 ω 1 x = Real.mittagLefflerOne α (ω * x ^ α) := by
   rw [Real.prabhakarKernel_def, sub_self, Real.rpow_zero, one_mul, Real.prabhakar_one_gamma,
     Real.mittagLefflerOne_def]
+
 private lemma kernel_identity_ab {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {d : ℝ} (hd : 0 < d) :
     Real.prabhakarKernel α 1 (-α / (1 - α)) 1 d +
         (α / (1 - α)) * Real.prabhakarKernel α (α + 1) (-α / (1 - α)) 1 d = 1 := by
@@ -57,14 +58,17 @@ private lemma kernel_identity_ab {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {d :
       -((-α / (1 - α) * d ^ α) * Real.mittagLeffler α (α + 1) (-α / (1 - α) * d ^ α)) := by
     field_simp [h1α]
   rw [hid, hml]; ring
+
 private lemma mapsTo_add_sub_Icc (a b : ℝ) : MapsTo (fun s : ℝ ↦ a + b - s) (Icc a b) (Icc a b) :=
   fun _ hs ↦ ⟨by linarith [hs.2], by linarith [hs.1]⟩
+
 private lemma continuousOn_deriv_comp_add_sub {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {a b : ℝ} {f : ℝ → E} (hf_d : ContinuousOn (deriv f) (Icc a b)) :
     ContinuousOn (deriv fun s ↦ f (a + b - s)) (Icc a b) := by
   rw [show (deriv fun s ↦ f (a + b - s)) = fun s ↦ -deriv f (a + b - s) from funext fun s ↦ by
     simpa [iteratedDeriv_one] using congrFun (iteratedDeriv_comp_const_sub 1 f (a + b)) s]
   exact (hf_d.comp (continuousOn_const.sub continuousOn_id) (mapsTo_add_sub_Icc a b)).neg
+
 private lemma hasDerivAt_rlIntegral_one {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] {a b x : ℝ} {f : ℝ → E} (hx : x ∈ Ioo a b)
     (hf_cont : ContinuousOn f (Ioo a b)) (hf_int : IntervalIntegrable f volume a b) :
@@ -77,23 +81,27 @@ private lemma hasDerivAt_rlIntegral_one {E : Type*} [NormedAddCommGroup E] [Norm
   filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
   rw [MeasureTheory.riemannLiouvilleIntegral_one, intervalIntegral.integral_of_le hy.1.le,
     integral_Ioc_eq_integral_Ioo]
+
 private lemma integrableOn_rpow_sub_Ioo_local {α a x : ℝ} (hα : 0 < α) (hax : a ≤ x) :
     IntegrableOn (fun u : ℝ ↦ (u - a) ^ (α - 1)) (Ioo a x) :=
   (intervalIntegrable_iff_integrableOn_Ioo_of_le hax).mp (by
     simpa [sub_self] using ((intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := x - a)
       (r := α - 1) (by linarith)).comp_sub_right a))
+
 private lemma integral_Ioo_indicator_lt_right_local {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {c d t : ℝ} (ht : t ∈ Ioo c d) (G : ℝ × ℝ → F) :
     (∫ u in Ioo c d, ({p : ℝ × ℝ | p.2 < p.1}.indicator G) (t, u)) = ∫ u in Ioo c t, G (t, u) := by
   rw [← Measure.restrict_restrict_of_subset (Ioo_subset_Ioo_right ht.2.le),
     ← integral_indicator (s := Ioo c t) measurableSet_Ioo]
   exact setIntegral_congr_fun measurableSet_Ioo fun u hu ↦ by by_cases h : u < t <;> simp [h, hu.1]
+
 private lemma integral_Ioo_indicator_lt_left_local {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {c d u : ℝ} (hu : u ∈ Ioo c d) (G : ℝ × ℝ → F) :
     (∫ t in Ioo c d, ({p : ℝ × ℝ | p.2 < p.1}.indicator G) (t, u)) = ∫ t in Ioo u d, G (t, u) := by
   rw [← Measure.restrict_restrict_of_subset (Ioo_subset_Ioo_left hu.1.le),
     ← integral_indicator (s := Ioo u d) measurableSet_Ioo]
   exact setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ by by_cases h : u < t <;> simp [h, ht.2]
+
 private lemma integral_Ioo_swap_rpow_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {α c d : ℝ} (hα : 0 < α) {H : ℝ × ℝ → F} (hH : ContinuousOn H (Icc c d ×ˢ Icc c d)) :
     (∫ t in Ioo c d, ∫ u in Ioo c t, (t - u) ^ (α - 1) • H (t, u)) =
@@ -160,18 +168,22 @@ private lemma integral_Ioo_swap_rpow_smul {F : Type*} [NormedAddCommGroup F] [No
     setIntegral_prod (fun p : ℝ × ℝ ↦ S.indicator G p.swap) hG_int.swap]
   exact setIntegral_congr_fun measurableSet_Ioo fun u hu ↦ by
     simpa only [Prod.swap_prod_mk] using integral_Ioo_indicator_lt_left_local hu G
+
 private lemma integral_Ioo_swap_continuousOn {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {c d : ℝ} {G : ℝ × ℝ → F} (hG : ContinuousOn G (Icc c d ×ˢ Icc c d)) :
     (∫ t in Ioo c d, ∫ u in Ioo c t, G (t, u)) = ∫ u in Ioo c d, ∫ t in Ioo u d, G (t, u) := by
   simpa only [sub_self, Real.rpow_zero, one_smul] using integral_Ioo_swap_rpow_smul zero_lt_one hG
+
 private lemma inner_setIntegral_right {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] {s : Set ℝ} {f : ℝ → H} (v : H) (hf : IntegrableOn f s) :
     ⟪v, ∫ u in s, f u⟫_ℝ = ∫ u in s, ⟪v, f u⟫_ℝ := by
   simpa only [innerSL_apply_apply] using ((innerSL ℝ v).integral_comp_comm hf).symm
+
 private lemma inner_setIntegral_left {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] {s : Set ℝ} {f : ℝ → H} (v : H) (hf : IntegrableOn f s) :
     ⟪∫ u in s, f u, v⟫_ℝ = ∫ u in s, ⟪f u, v⟫_ℝ := by
   rw [real_inner_comm, inner_setIntegral_right v hf]; congr 1; ext u; exact real_inner_comm (f u) v
+
 private lemma swap_inner_kernel {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] {a b : ℝ} {K : ℝ → ℝ} {f g : ℝ → H}
     (hK : Continuous K) (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc a b)) :
@@ -206,57 +218,70 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 Adapter reordering $(\alpha, B)$ over `MeasureTheory.atanganaBaleanuIntegral`. -/
 noncomputable def abIntegral (α B a : ℝ) (f : ℝ → E) (t : ℝ) : E :=
   atanganaBaleanuIntegral B α a f t
+
 /-- Bridge identifying `MeasureTheory.abIntegral` with `MeasureTheory.atanganaBaleanuIntegral`. -/
 theorem abIntegral_eq_atanganaBaleanuIntegral (α B a : ℝ) (f : ℝ → E) (t : ℝ) :
     abIntegral α B a f t = atanganaBaleanuIntegral B α a f t := by rfl
+
 /-- Definitional unfolding of `MeasureTheory.abIntegral`. -/
 lemma abIntegral_def (α B a : ℝ) (f : ℝ → E) (t : ℝ) :
     abIntegral α B a f t = ((1 - α) / B) • f t + (α / B) • riemannLiouvilleIntegral α a f t := by
   rw [abIntegral_eq_atanganaBaleanuIntegral, atanganaBaleanuIntegral_def]
+
 /-- Whenever $t \le a$, `abIntegral α B a f t = ((1 - α) / B) • f t`. -/
 @[grind =] theorem abIntegral_of_le {α B a t : ℝ} (h : t ≤ a) (f : ℝ → E) :
     abIntegral α B a f t = ((1 - α) / B) • f t := by
   rw [abIntegral_eq_atanganaBaleanuIntegral]; exact atanganaBaleanuIntegral_of_le h f
+
 /-- At the basepoint $t = a$, `abIntegral α B a f a = ((1 - α) / B) • f a`. -/
 @[simp, grind =] theorem abIntegral_same (α B a : ℝ) (f : ℝ → E) :
     abIntegral α B a f a = ((1 - α) / B) • f a := abIntegral_of_le le_rfl f
+
 /-- `abIntegral` maps the zero function to `0`. -/
 @[simp, grind =] theorem abIntegral_zero (α B a t : ℝ) : abIntegral α B a (0 : ℝ → E) t = 0 := by
   rw [abIntegral_eq_atanganaBaleanuIntegral]; exact atanganaBaleanuIntegral_zero B α a t
+
 /-- `abIntegral` commutes with negation. -/
 @[simp, grind =] theorem abIntegral_neg (α B a : ℝ) (f : ℝ → E) (t : ℝ) :
     abIntegral α B a (-f) t = -abIntegral α B a f t := by
   rw [abIntegral_eq_atanganaBaleanuIntegral, abIntegral_eq_atanganaBaleanuIntegral]
   exact atanganaBaleanuIntegral_neg B α a f t
+
 /-- `abIntegral` commutes with real scalar multiplication. -/
 @[simp, grind =] theorem abIntegral_const_smul (α B a c : ℝ) (f : ℝ → E) (t : ℝ) :
     abIntegral α B a (c • f) t = c • abIntegral α B a f t := by
   rw [abIntegral_eq_atanganaBaleanuIntegral, abIntegral_eq_atanganaBaleanuIntegral]
   exact atanganaBaleanuIntegral_const_smul B α a c f t
+
 /-- At order $\alpha = 1$, `abIntegral 1 B a f t = B⁻¹ • ∫ u in Ioo a t, f u`. -/
 theorem abIntegral_one (B a : ℝ) (f : ℝ → E) (t : ℝ) :
     abIntegral 1 B a f t = B⁻¹ • ∫ u in Ioo a t, f u := by
   rw [abIntegral_def, sub_self, zero_div, zero_smul, zero_add, one_div,
     riemannLiouvilleIntegral_one]
+
 /-- Additivity of `abIntegral` on Riemann–Liouville integrable functions. -/
 theorem abIntegral_add {α B a t : ℝ} {f g : ℝ → E} (hf : RiemannLiouvilleIntegrable α a f t)
     (hg : RiemannLiouvilleIntegrable α a g t) :
     abIntegral α B a (f + g) t = abIntegral α B a f t + abIntegral α B a g t := by
   simpa only [abIntegral_eq_atanganaBaleanuIntegral] using atanganaBaleanuIntegral_add hf hg
+
 /-- Subtractivity of `abIntegral` on Riemann–Liouville integrable functions. -/
 theorem abIntegral_sub {α B a t : ℝ} {f g : ℝ → E} (hf : RiemannLiouvilleIntegrable α a f t)
     (hg : RiemannLiouvilleIntegrable α a g t) :
     abIntegral α B a (f - g) t = abIntegral α B a f t - abIntegral α B a g t := by
   simpa only [abIntegral_eq_atanganaBaleanuIntegral] using atanganaBaleanuIntegral_sub hf hg
+
 /-- Local congruence of `abIntegral` from pointwise equality at $t$ and on $(a, t)$. -/
 theorem abIntegral_congr {α B a t : ℝ} {f g : ℝ → E} (hf_eq : f t = g t) (h : EqOn f g (Ioo a t)) :
     abIntegral α B a f t = abIntegral α B a g t := by
   rw [abIntegral_def, abIntegral_def, hf_eq, riemannLiouvilleIntegral_congr h]
+
 /-- Continuity of `abIntegral` on $[a, b]$. -/
 theorem ContinuousOn.abIntegral {α B a b : ℝ} {f : ℝ → E} (hα : 0 < α) (hab : a ≤ b)
     (hf : ContinuousOn f (Icc a b)) : ContinuousOn (abIntegral α B a f) (Icc a b) := by
   simpa only [funext (abIntegral_eq_atanganaBaleanuIntegral α B a f)] using
     continuousOn_atanganaBaleanuIntegral hα hab hf
+
 /-- Quantitative $L^\infty$ norm bound for `abIntegral` on $[a, t]$. -/
 theorem norm_abIntegral_le {α B a t M : ℝ} {f : ℝ → E} (hα : 0 < α) (hα1 : α ≤ 1) (hB : 0 < B)
     (hat : a ≤ t) (hM : ∀ s ∈ Icc a t, ‖f s‖ ≤ M) :
@@ -272,52 +297,64 @@ theorem norm_abIntegral_le {α B a t M : ℝ} {f : ℝ → E} (hα : 0 < α) (h�
     rw [norm_smul, Real.norm_of_nonneg h2]; refine (mul_le_mul_of_nonneg_left hrl h2).trans_eq ?_
     rw [Real.Gamma_add_one hα.ne']; field_simp [hα.ne', hB.ne', hG.ne']
   rw [abIntegral_def]; exact (norm_add_le _ _).trans ((add_le_add hterm1 hterm2).trans_eq (by ring))
+
 /-- Right-sided Atangana–Baleanu fractional integral anchored at $b$. -/
 noncomputable def abIntegralRight (α B b : ℝ) (f : ℝ → E) (t : ℝ) : E :=
   ((1 - α) / B) • f t + (α / B) • riemannLiouvilleIntegralRight α b f t
+
 /-- Definitional unfolding of `MeasureTheory.abIntegralRight`. -/
 lemma abIntegralRight_def (α B b : ℝ) (f : ℝ → E) (t : ℝ) :
     abIntegralRight α B b f t =
       ((1 - α) / B) • f t + (α / B) • riemannLiouvilleIntegralRight α b f t := by rfl
+
 /-- Whenever $b \le t$, `abIntegralRight α B b f t = ((1 - α) / B) • f t`. -/
 @[grind =] theorem abIntegralRight_of_le {α B b t : ℝ} (h : b ≤ t) (f : ℝ → E) :
     abIntegralRight α B b f t = ((1 - α) / B) • f t := by
   rw [abIntegralRight_def, riemannLiouvilleIntegralRight_of_le h, smul_zero, add_zero]
+
 /-- At the right basepoint $t = b$, `abIntegralRight α B b f b = ((1 - α) / B) • f b`. -/
 @[simp, grind =] theorem abIntegralRight_same (α B b : ℝ) (f : ℝ → E) :
     abIntegralRight α B b f b = ((1 - α) / B) • f b := abIntegralRight_of_le le_rfl f
+
 /-- `abIntegralRight` maps the zero function to `0`. -/
 @[simp, grind =] theorem abIntegralRight_zero (α B b t : ℝ) :
     abIntegralRight α B b (0 : ℝ → E) t = 0 := by simp [abIntegralRight_def]
+
 /-- `abIntegralRight` commutes with negation. -/
 @[simp, grind =] theorem abIntegralRight_neg (α B b : ℝ) (f : ℝ → E) (t : ℝ) :
     abIntegralRight α B b (-f) t = -abIntegralRight α B b f t := by
   simp [abIntegralRight_def, smul_neg]; abel
+
 /-- `abIntegralRight` commutes with real scalar multiplication. -/
 @[simp, grind =] theorem abIntegralRight_const_smul (α B b c : ℝ) (f : ℝ → E) (t : ℝ) :
     abIntegralRight α B b (c • f) t = c • abIntegralRight α B b f t := by
   simp [abIntegralRight_def, smul_comm _ c, smul_add]
+
 /-- Additivity of `abIntegralRight` on right Riemann–Liouville integrable functions. -/
 theorem abIntegralRight_add {α B b t : ℝ} {f g : ℝ → E}
     (hf : RiemannLiouvilleIntegrableRight α b f t) (hg : RiemannLiouvilleIntegrableRight α b g t) :
     abIntegralRight α B b (f + g) t = abIntegralRight α B b f t + abIntegralRight α B b g t := by
   simp only [abIntegralRight_def, Pi.add_apply, riemannLiouvilleIntegralRight_add hf hg, smul_add]
   abel
+
 /-- Subtractivity of `abIntegralRight` on right Riemann–Liouville integrable functions. -/
 theorem abIntegralRight_sub {α B b t : ℝ} {f g : ℝ → E}
     (hf : RiemannLiouvilleIntegrableRight α b f t) (hg : RiemannLiouvilleIntegrableRight α b g t) :
     abIntegralRight α B b (f - g) t = abIntegralRight α B b f t - abIntegralRight α B b g t := by
   simp only [abIntegralRight_def, Pi.sub_apply, riemannLiouvilleIntegralRight_sub hf hg, smul_sub]
   abel
+
 /-- Local congruence of `abIntegralRight` from pointwise equality at $t$ and on $(t, b)$. -/
 theorem abIntegralRight_congr {α B b t : ℝ} {f g : ℝ → E} (hf_eq : f t = g t)
     (h : EqOn f g (Ioo t b)) : abIntegralRight α B b f t = abIntegralRight α B b g t := by
   rw [abIntegralRight_def, abIntegralRight_def, hf_eq, riemannLiouvilleIntegralRight_congr h]
+
 /-- Reflection symmetry relating `abIntegralRight` and `abIntegral` via $s \mapsto a + b - s$. -/
 theorem abIntegralRight_eq_left_comp_sub (α B a b : ℝ) (f : ℝ → E) (t : ℝ) :
     abIntegralRight α B b f t = abIntegral α B a (fun s ↦ f (a + b - s)) (a + b - t) := by
   rw [abIntegralRight_def, abIntegral_def,
     riemannLiouvilleIntegralRight_eq_left_comp_sub α a b f t, show a + b - (a + b - t) = t by ring]
+
 /-- Continuity of `abIntegralRight` on $[a, b]$. -/
 theorem ContinuousOn.abIntegralRight {α B a b : ℝ} {f : ℝ → E} (hα : 0 < α) (hab : a ≤ b)
     (hf : ContinuousOn f (Icc a b)) : ContinuousOn (abIntegralRight α B b f) (Icc a b) := by
@@ -327,6 +364,7 @@ theorem ContinuousOn.abIntegralRight {α B a b : ℝ} {f : ℝ → E} (hα : 0 <
   exact (ContinuousOn.abIntegral hα hab (hf.comp (continuousOn_const.sub continuousOn_id)
     (mapsTo_add_sub_Icc a b))).comp (continuousOn_const.sub continuousOn_id)
     (mapsTo_add_sub_Icc a b)
+
 /-- Quantitative $L^\infty$ norm bound for `abIntegralRight` on $[t, b]$. -/
 theorem norm_abIntegralRight_le {α B b t M : ℝ} {f : ℝ → E} (hα : 0 < α) (hα1 : α ≤ 1)
     (hB : 0 < B) (htb : t ≤ b) (hM : ∀ s ∈ Icc t b, ‖f s‖ ≤ M) :
@@ -343,51 +381,63 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 Adapter reordering $(\alpha, B)$ over `MeasureTheory.atanganaBaleanuCaputoDeriv`. -/
 noncomputable def abcDeriv (α B a : ℝ) (f : ℝ → E) (t : ℝ) : E :=
   atanganaBaleanuCaputoDeriv B α a f t
+
 /-- Bridge identifying `MeasureTheory.abcDeriv` with
 `MeasureTheory.atanganaBaleanuCaputoDeriv`. -/
 theorem abcDeriv_eq_atanganaBaleanuCaputoDeriv (α B a : ℝ) (f : ℝ → E) (t : ℝ) :
     abcDeriv α B a f t = atanganaBaleanuCaputoDeriv B α a f t := by rfl
+
 /-- Definitional unfolding of `MeasureTheory.abcDeriv` as a Prabhakar fractional integral. -/
 lemma abcDeriv_def (α B a : ℝ) (f : ℝ → E) (t : ℝ) :
     abcDeriv α B a f t =
       (B / (1 - α)) • prabhakarIntegral α 1 (-α / (1 - α)) 1 a (deriv f) t := by
   rw [abcDeriv_eq_atanganaBaleanuCaputoDeriv, atanganaBaleanuCaputoDeriv_eq_prabhakarIntegral,
     neg_div]
+
 /-- Right-sided Atangana–Baleanu–Caputo (ABC) fractional derivative anchored at $b$. -/
 noncomputable def abcDerivRight (α B b : ℝ) (f : ℝ → E) (t : ℝ) : E :=
   (-(B / (1 - α))) • ∫ θ in Ioo t b,
     Real.mittagLefflerOne α (-α / (1 - α) * (θ - t) ^ α) • deriv f θ
+
 /-- Definitional unfolding of `MeasureTheory.abcDerivRight`. -/
 lemma abcDerivRight_def (α B b : ℝ) (f : ℝ → E) (t : ℝ) :
     abcDerivRight α B b f t = (-(B / (1 - α))) • ∫ θ in Ioo t b,
       Real.mittagLefflerOne α (-α / (1 - α) * (θ - t) ^ α) • deriv f θ := by rfl
+
 /-- Whenever $t \le a$, `abcDeriv α B a f t = 0`. -/
 @[grind =] theorem abcDeriv_of_le {α B a t : ℝ} (h : t ≤ a) (f : ℝ → E) :
     abcDeriv α B a f t = 0 := by
   rw [abcDeriv_eq_atanganaBaleanuCaputoDeriv]; exact atanganaBaleanuCaputoDeriv_of_le h f
+
 /-- At the basepoint $t = a$, `abcDeriv α B a f a = 0`. -/
 @[simp, grind =] theorem abcDeriv_same (α B a : ℝ) (f : ℝ → E) : abcDeriv α B a f a = 0 :=
   abcDeriv_of_le le_rfl f
+
 /-- `abcDeriv` annihilates constant functions. -/
 @[simp] theorem abcDeriv_const (α B a : ℝ) (c : E) (t : ℝ) : abcDeriv α B a (fun _ ↦ c) t = 0 := by
   rw [abcDeriv_eq_atanganaBaleanuCaputoDeriv]; exact atanganaBaleanuCaputoDeriv_const B α a c t
+
 /-- `abcDeriv` maps the zero function to `0`. -/
 @[simp, grind =] theorem abcDeriv_zero (α B a t : ℝ) : abcDeriv α B a (0 : ℝ → E) t = 0 :=
   abcDeriv_const α B a 0 t
+
 /-- `abcDeriv` commutes with negation. -/
 @[simp, grind =] theorem abcDeriv_neg (α B a : ℝ) (f : ℝ → E) (t : ℝ) :
     abcDeriv α B a (-f) t = -abcDeriv α B a f t := by
   rw [abcDeriv_eq_atanganaBaleanuCaputoDeriv, abcDeriv_eq_atanganaBaleanuCaputoDeriv]
   exact atanganaBaleanuCaputoDeriv_neg B α a f t
+
 /-- `abcDeriv` commutes with real scalar multiplication. -/
 @[simp, grind =] theorem abcDeriv_const_smul (α B a c : ℝ) (f : ℝ → E) (t : ℝ) :
     abcDeriv α B a (c • f) t = c • abcDeriv α B a f t := by
   rw [abcDeriv_eq_atanganaBaleanuCaputoDeriv, abcDeriv_eq_atanganaBaleanuCaputoDeriv]
   exact atanganaBaleanuCaputoDeriv_const_smul B α a c f t
+
 /-- Whenever $b \le t$, `abcDerivRight α B b f t = 0`. -/
 @[grind =] theorem abcDerivRight_of_le {α B b t : ℝ} (h : b ≤ t) (f : ℝ → E) :
     abcDerivRight α B b f t = 0 := by
   rw [abcDerivRight_def, Ioo_eq_empty_of_le h, setIntegral_empty, smul_zero]
+
 /-- Reflection symmetry relating `abcDerivRight` and `abcDeriv` via $s \mapsto a + b - s$. -/
 theorem abcDerivRight_eq_left_comp_sub (α B a b : ℝ) (f : ℝ → E) (t : ℝ) :
     abcDerivRight α B b f t = abcDeriv α B a (fun s ↦ f (a + b - s)) (a + b - t) := by
@@ -404,28 +454,34 @@ theorem abcDerivRight_eq_left_comp_sub (α B a b : ℝ) (f : ℝ → E) (t : ℝ
     have hderiv : deriv (fun s ↦ f (a + b - s)) u = -deriv f (a + b - u) := by
       simpa [iteratedDeriv_one] using congrFun (iteratedDeriv_comp_const_sub 1 f (a + b)) u
     rw [hderiv, smul_neg, prabhakarKernel_one_one_eq, show a + b - t - u = a + b - u - t by ring]
+
 /-- At the right basepoint $t = b$, `abcDerivRight α B b f b = 0`. -/
 @[simp, grind =] theorem abcDerivRight_same (α B b : ℝ) (f : ℝ → E) : abcDerivRight α B b f b = 0 :=
   abcDerivRight_of_le le_rfl f
+
 /-- `abcDerivRight` annihilates constant functions. -/
 @[simp] theorem abcDerivRight_const (α B b : ℝ) (c : E) (t : ℝ) :
     abcDerivRight α B b (fun _ ↦ c) t = 0 := by
   rw [abcDerivRight_eq_left_comp_sub α B 0 b (fun _ ↦ c) t, abcDeriv_const]
+
 /-- `abcDerivRight` maps the zero function to `0`. -/
 @[simp, grind =] theorem abcDerivRight_zero (α B b t : ℝ) :
     abcDerivRight α B b (0 : ℝ → E) t = 0 := abcDerivRight_const α B b 0 t
+
 /-- `abcDerivRight` commutes with negation. -/
 @[simp, grind =] theorem abcDerivRight_neg (α B b : ℝ) (f : ℝ → E) (t : ℝ) :
     abcDerivRight α B b (-f) t = -abcDerivRight α B b f t := by
   simpa only [Pi.neg_apply] using (abcDerivRight_eq_left_comp_sub α B 0 b (-f) t).trans
     ((abcDeriv_neg α B 0 (fun s ↦ f (0 + b - s)) (0 + b - t)).trans
       (congrArg Neg.neg (abcDerivRight_eq_left_comp_sub α B 0 b f t).symm))
+
 /-- `abcDerivRight` commutes with real scalar multiplication. -/
 @[simp, grind =] theorem abcDerivRight_const_smul (α B b c : ℝ) (f : ℝ → E) (t : ℝ) :
     abcDerivRight α B b (c • f) t = c • abcDerivRight α B b f t := by
   simpa only [Pi.smul_apply] using (abcDerivRight_eq_left_comp_sub α B 0 b (c • f) t).trans
     ((abcDeriv_const_smul α B 0 c (fun s ↦ f (0 + b - s)) (0 + b - t)).trans
       (congrArg (c • ·) (abcDerivRight_eq_left_comp_sub α B 0 b f t).symm))
+
 /-- Additivity of `abcDeriv` on $(a, t)$. -/
 theorem abcDeriv_add {α B a t : ℝ} {f g : ℝ → E}
     (hf_diff : DifferentiableOn ℝ f (Ioo a t)) (hg_diff : DifferentiableOn ℝ g (Ioo a t))
@@ -438,6 +494,7 @@ theorem abcDeriv_add {α B a t : ℝ} {f g : ℝ → E}
   congr 1; exact prabhakarIntegral_congr fun u hu ↦
     deriv_add (hf_diff.differentiableAt (Ioo_mem_nhds hu.1 hu.2))
       (hg_diff.differentiableAt (Ioo_mem_nhds hu.1 hu.2))
+
 /-- Subtractivity of `abcDeriv` on $(a, t)$. -/
 theorem abcDeriv_sub {α B a t : ℝ} {f g : ℝ → E}
     (hf_diff : DifferentiableOn ℝ f (Ioo a t)) (hg_diff : DifferentiableOn ℝ g (Ioo a t))
@@ -450,10 +507,12 @@ theorem abcDeriv_sub {α B a t : ℝ} {f g : ℝ → E}
   congr 1; exact prabhakarIntegral_congr fun u hu ↦
     deriv_sub (hf_diff.differentiableAt (Ioo_mem_nhds hu.1 hu.2))
       (hg_diff.differentiableAt (Ioo_mem_nhds hu.1 hu.2))
+
 /-- Local congruence of `abcDeriv` from equality on $(a, t)$. -/
 theorem abcDeriv_congr {α B a t : ℝ} {f g : ℝ → E} (h : EqOn f g (Ioo a t)) :
     abcDeriv α B a f t = abcDeriv α B a g t := by
   rw [abcDeriv_def, abcDeriv_def]; congr 1; exact prabhakarIntegral_congr (h.deriv isOpen_Ioo)
+
 /-- Additivity of `abcDerivRight` on $(t, b)$. -/
 theorem abcDerivRight_add {α B b t : ℝ} {f g : ℝ → E}
     (hf_diff : DifferentiableOn ℝ f (Ioo t b)) (hg_diff : DifferentiableOn ℝ g (Ioo t b))
@@ -467,6 +526,7 @@ theorem abcDerivRight_add {α B b t : ℝ} {f g : ℝ → E}
   congr 1; refine setIntegral_congr_fun measurableSet_Ioo fun θ hθ ↦ ?_
   rw [deriv_add (hf_diff.differentiableAt (Ioo_mem_nhds hθ.1 hθ.2))
     (hg_diff.differentiableAt (Ioo_mem_nhds hθ.1 hθ.2)), smul_add]
+
 /-- Subtractivity of `abcDerivRight` on $(t, b)$. -/
 theorem abcDerivRight_sub {α B b t : ℝ} {f g : ℝ → E}
     (hf_diff : DifferentiableOn ℝ f (Ioo t b)) (hg_diff : DifferentiableOn ℝ g (Ioo t b))
@@ -480,16 +540,19 @@ theorem abcDerivRight_sub {α B b t : ℝ} {f g : ℝ → E}
   congr 1; refine setIntegral_congr_fun measurableSet_Ioo fun θ hθ ↦ ?_
   rw [deriv_sub (hf_diff.differentiableAt (Ioo_mem_nhds hθ.1 hθ.2))
     (hg_diff.differentiableAt (Ioo_mem_nhds hθ.1 hθ.2)), smul_sub]
+
 /-- Local congruence of `abcDerivRight` from equality on $(t, b)$. -/
 theorem abcDerivRight_congr {α B b t : ℝ} {f g : ℝ → E} (h : EqOn f g (Ioo t b)) :
     abcDerivRight α B b f t = abcDerivRight α B b g t := by
   rw [abcDerivRight_def, abcDerivRight_def]; congr 1
   exact setIntegral_congr_fun measurableSet_Ioo fun θ hθ ↦ by rw [h.deriv isOpen_Ioo hθ]
+
 /-- Continuity of `abcDeriv` on $[a, b]$. -/
 theorem ContinuousOn.abcDeriv {α B a b : ℝ} {f : ℝ → E} (hα0 : 0 < α) (hab : a ≤ b)
     (hf_d : ContinuousOn (deriv f) (Icc a b)) : ContinuousOn (abcDeriv α B a f) (Icc a b) := by
   simpa only [funext (abcDeriv_eq_atanganaBaleanuCaputoDeriv α B a f)] using
     continuousOn_atanganaBaleanuCaputoDeriv hα0 hab (hf_d.intervalIntegrable_of_Icc hab)
+
 /-- Continuity of `abcDerivRight` on $[a, b]$. -/
 theorem ContinuousOn.abcDerivRight {α B a b : ℝ} {f : ℝ → E} (hα0 : 0 < α) (hab : a ≤ b)
     (hf_d : ContinuousOn (deriv f) (Icc a b)) :
@@ -544,6 +607,7 @@ theorem abIntegral_abcDeriv [CompleteSpace E] {α B a b t : ℝ} {f : ℝ → E}
     (hf_cont.mono (Icc_subset_Icc_right ht.2))
     (fun s hs ↦ (hf_diff s ⟨hs.1, hs.2.trans_le ht.2⟩).hasDerivAt)
     (hf_at.intervalIntegrable_of_Icc ht.1)
+
 /-- **Left-inverse / initial-value defect for ABC derivatives**: on a real Banach space $E$, for
 $0 < \alpha < 1$, $B \ne 0$, $g \in C^1([a, b]; E)$, and $t \in [a, b]$,
 $(\prescript{\mathrm{ABC}}{a}D^\alpha (\prescript{\mathrm{AB}}{a}I^\alpha g))(t) =
@@ -666,6 +730,7 @@ theorem abcDeriv_abIntegral [CompleteSpace E] {α B a b t : ℝ} {g : ℝ → E}
     rw [show (α / (1 - α)) * Real.prabhakarKernel α (α + 1) ω 1 (t - a) =
         1 - Real.mittagLefflerOne α (ω * (t - a) ^ α) by linarith, sub_smul, one_smul]
   rw [abcDeriv_def, hsplit, smul_add, smul_add, add_right_comm, hp13, hp2]; abel
+
 /-- **Right-sided Volterra right-inverse for ABC derivatives**: for $0 < \alpha < 1$, $B \ne 0$,
 $f \in C^1([a, b]; E)$, and $t \in [a, b]$,
 $(\prescript{\mathrm{AB}}{}I_{b^-}^\alpha (\prescript{\mathrm{ABC}}{}D_{b^-}^\alpha f))(t) =
@@ -686,6 +751,7 @@ theorem abIntegralRight_abcDerivRight [CompleteSpace E] {α B a b t : ℝ} {f : 
         (differentiableAt_id.const_sub (a + b)))
       (continuousOn_deriv_comp_add_sub hf_deriv) (mapsTo_add_sub_Icc a b ht)]
   dsimp only [g]; rw [show a + b - (a + b - t) = t by ring, show a + b - a = b by ring]
+
 /-- **Right-sided left-inverse / terminal-value defect for ABC derivatives**: for $0 < \alpha < 1$,
 $B \ne 0$, $g \in C^1([a, b]; E)$, and $t \in [a, b]$,
 $(\prescript{\mathrm{ABC}}{}D_{b^-}^\alpha (\prescript{\mathrm{AB}}{}I_{b^-}^\alpha g))(t) =
@@ -708,6 +774,7 @@ theorem abcDerivRight_abIntegralRight [CompleteSpace E] {α B a b t : ℝ} {g : 
       (continuousOn_deriv_comp_add_sub hg_deriv) (mapsTo_add_sub_Icc a b ht)]
   dsimp only [h]; rw [show a + b - (a + b - t) = t by ring,
     show a + b - t - a = b - t by ring, show a + b - a = b by ring]
+
 /-- **Positivity barrier**: if $f \in C^1([a, t_0]; \mathbb{R})$ satisfies $f \ge 0$ on $(a, t_0)$
 and $f(t_0) = 0$ at $t_0 > a$, then for $0 < \alpha < 1$ and $B \ge 0$,
 $(\prescript{\mathrm{ABC}}{a}D^\alpha f)(t_0) \le
@@ -768,6 +835,7 @@ theorem abcDeriv_nonpos_of_nonneg_of_eq_zero {α B a t₀ : ℝ} {f : ℝ → �
       -(Real.mittagLefflerOne α (-α / (1 - α) * (t₀ - a) ^ α) * f a) - ∫ θ in a..t₀, K' θ * f θ ≤
         -(Real.mittagLefflerOne α (-α / (1 - α) * (t₀ - a) ^ α) * f a))
     (div_nonneg hB (sub_pos.mpr hα1).le)).trans_eq (by ring)
+
 private lemma integral_inner_rlIntegral_eq {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {α a b : ℝ} {p g : ℝ → H} (hα0 : 0 < α) (hab : a ≤ b)
     (hp_cont : ContinuousOn p (Icc a b)) (hg_cont : ContinuousOn g (Icc a b)) :
@@ -799,6 +867,7 @@ private lemma integral_inner_rlIntegral_eq {H : Type*} [NormedAddCommGroup H]
   exact setIntegral_congr_fun measurableSet_Ioo fun t _ ↦ by
     dsimp only [F]; rw [inner_smul_left, smul_eq_mul, div_eq_mul_inv]
     simp only [RCLike.conj_to_real]; ring
+
 /-- **$L^2$ adjointness of left- and right-sided AB fractional integrals** on a real Hilbert space
 $H$: for $\alpha > 0$, $a \le b$, and continuous $p, g$ on $[a, b]$,
 $\int_a^b \langle p(t), (\prescript{\mathrm{AB}}{a}I^\alpha g)(t)\rangle\,\mathrm{d}t =
@@ -842,6 +911,7 @@ theorem integral_inner_abIntegral_eq {H : Type*} [NormedAddCommGroup H] [InnerPr
     intervalIntegral.integral_add h1_int h2_rhs,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
     integral_inner_rlIntegral_eq hα0 hab hp_cont hg_cont]
+
 /-- **Fractional inner-product integration by parts** for ABC derivatives: if $x, p \in C^1([a, b])$
 with $p(b) = 0$ and $\alpha > 0$, then $\int_a^b \langle p(t), (\prescript{\mathrm{ABC}}{a}D^\alpha
 x)(t)\rangle\,\mathrm{d}t = \int_a^b \langle (\prescript{\mathrm{ABC}}{}D_{b^-}^\alpha p)(t),

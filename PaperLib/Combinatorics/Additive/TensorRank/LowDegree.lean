@@ -60,14 +60,17 @@ section LowDegreeCount
 /-- Number of `n`-tuples `a : Fin n → Fin Q` whose coordinate sum is at most `D`. -/
 def lowDegreeCount (Q n D : ℕ) : ℕ :=
   (Finset.univ.filter fun a : Fin n → Fin Q ↦ (∑ i : Fin n, (a i : ℕ)) ≤ D).card
+
 /-- Definitional unfolding of `lowDegreeCount` as a filtered finite-set cardinality. -/
 theorem lowDegreeCount_def (Q n D : ℕ) :
     lowDegreeCount Q n D =
       (Finset.univ.filter fun a : Fin n → Fin Q ↦ (∑ i : Fin n, (a i : ℕ)) ≤ D).card := by rfl
+
 /-- In dimension `0`, there is a unique empty tuple of coordinate sum `0 ≤ D`. -/
 @[simp, grind =]
 theorem lowDegreeCount_zero_dim (Q D : ℕ) : lowDegreeCount Q 0 D = 1 := by
   rw [lowDegreeCount_def, Finset.filter_true_of_mem (fun _ _ ↦ by simp)]; simp
+
 /-- For `1 ≤ Q` and degree threshold `0`, only the all-zero tuple contributes. -/
 @[simp, grind =]
 theorem lowDegreeCount_zero_deg {Q : ℕ} (hQ : 1 ≤ Q) (n : ℕ) : lowDegreeCount Q n 0 = 1 := by
@@ -79,16 +82,19 @@ theorem lowDegreeCount_zero_deg {Q : ℕ} (hQ : 1 ≤ Q) (n : ℕ) : lowDegreeCo
       Finset.sum_eq_zero_iff, Finset.mem_singleton]
     exact ⟨fun ha ↦ funext fun i ↦ Fin.ext (ha i trivial), fun ha i _ ↦ ha ▸ rfl⟩
   rw [huniq, Finset.card_singleton]
+
 /-- Over a singleton alphabet `Fin 1`, the unique `n`-tuple has coordinate sum `0 ≤ D`. -/
 @[simp, grind =]
 theorem lowDegreeCount_one_base (n D : ℕ) : lowDegreeCount 1 n D = 1 := by
   rw [lowDegreeCount_def, Finset.filter_true_of_mem (fun a _ ↦ by simp [Fin.eq_zero (a _)])]; simp
+
 /-- Monotonicity of `lowDegreeCount` in the degree threshold `D`. -/
 theorem lowDegreeCount_mono {Q n D₁ D₂ : ℕ} (hD : D₁ ≤ D₂) :
     lowDegreeCount Q n D₁ ≤ lowDegreeCount Q n D₂ := by
   rw [lowDegreeCount_def, lowDegreeCount_def]
   exact Finset.card_le_card fun a ha ↦
     Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp ha).2.trans hD⟩
+
 /-- Trivial upper bound `lowDegreeCount Q n D ≤ Q ^ n`. -/
 theorem lowDegreeCount_le_pow (Q n D : ℕ) : lowDegreeCount Q n D ≤ Q ^ n := by
   rw [lowDegreeCount_def]; exact (Finset.card_filter_le _ _).trans_eq (by simp)
@@ -99,10 +105,13 @@ section Kappa
 
 private noncomputable def kappaObj (Q : ℕ) (α ρ : ℝ) : ℝ :=
   (∑ j ∈ Finset.range Q, ρ ^ j) * ρ ^ (-α)
+
 private lemma kappaObj_nonneg (Q : ℕ) (α : ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ) : 0 ≤ kappaObj Q α ρ :=
   mul_nonneg (Finset.sum_nonneg fun _ _ ↦ pow_nonneg hρ _) (Real.rpow_nonneg hρ _)
+
 private lemma kappa_bddBelow (Q : ℕ) (α : ℝ) : BddBelow ((kappaObj Q α) '' Set.Ioo (0 : ℝ) 1) :=
   ⟨0, by rintro y ⟨ρ, hρ, rfl⟩; exact kappaObj_nonneg Q α hρ.1.le⟩
+
 private lemma kappa_image_nonempty (Q : ℕ) (α : ℝ) :
     ((kappaObj Q α) '' Set.Ioo (0 : ℝ) 1).Nonempty :=
   ⟨kappaObj Q α (1 / 2), 1 / 2, by norm_num, rfl⟩
@@ -112,15 +121,18 @@ private lemma kappa_image_nonempty (Q : ℕ) (α : ℝ) :
 `lowDegreeCount Q n ⌊α * n⌋₊`. -/
 noncomputable def kappa (Q : ℕ) (α : ℝ) : ℝ :=
   sInf ((fun ρ : ℝ ↦ (∑ j ∈ Finset.range Q, ρ ^ j) * ρ ^ (-α)) '' Set.Ioo (0 : ℝ) 1)
+
 /-- Definitional unfolding of `kappa` as an infimum over `Set.Ioo (0 : ℝ) 1`. -/
 theorem kappa_def (Q : ℕ) (α : ℝ) :
     kappa Q α =
       sInf ((fun ρ : ℝ ↦ (∑ j ∈ Finset.range Q, ρ ^ j) * ρ ^ (-α)) '' Set.Ioo (0 : ℝ) 1) := by
   rfl
+
 /-- Evaluating at any `ρ ∈ Set.Ioo (0 : ℝ) 1` gives an upper bound on `kappa Q α`. -/
 theorem kappa_le_of_mem_Ioo {Q : ℕ} {α ρ : ℝ} (hρ : ρ ∈ Set.Ioo (0 : ℝ) 1) :
     kappa Q α ≤ (∑ j ∈ Finset.range Q, ρ ^ j) * ρ ^ (-α) :=
   csInf_le (kappa_bddBelow Q α) ⟨ρ, hρ, rfl⟩
+
 /-- A uniform lower bound over `Set.Ioo (0 : ℝ) 1` yields a lower bound on `kappa Q α`. -/
 theorem le_kappa_of_forall_mem_Ioo {Q : ℕ} {α c : ℝ}
     (hc : ∀ ρ ∈ Set.Ioo (0 : ℝ) 1, c ≤ (∑ j ∈ Finset.range Q, ρ ^ j) * ρ ^ (-α)) :
@@ -331,12 +343,15 @@ section ReduceField
 /-- Exponent reduction over a finite field of order `q`: `0 ↦ 0` and positive
 `k ↦ 1 + (k - 1) % (q - 1)`. -/
 def reduceExpField (q k : ℕ) : ℕ := if k = 0 then 0 else 1 + (k - 1) % (q - 1)
+
 /-- Definitional unfolding of `reduceExpField`. -/
 theorem reduceExpField_def (q k : ℕ) :
     reduceExpField q k = if k = 0 then 0 else 1 + (k - 1) % (q - 1) := by rfl
+
 /-- Zero exponent reduces to `0` under `reduceExpField`. -/
 @[simp, grind =]
 theorem reduceExpField_zero (q : ℕ) : reduceExpField q 0 = 0 := by simp [reduceExpField_def]
+
 /-- `reduceExpField q k` never exceeds `k`. -/
 theorem reduceExpField_le (q k : ℕ) : reduceExpField q k ≤ k := by
   rw [reduceExpField_def]; split_ifs with hk
@@ -344,6 +359,7 @@ theorem reduceExpField_le (q k : ℕ) : reduceExpField q k ≤ k := by
   · by_cases hq : q ≤ 1
     · rw [show q - 1 = 0 by omega, Nat.mod_zero]; omega
     · have := Nat.mod_le (k - 1) (q - 1); omega
+
 /-- For `2 ≤ q`, `reduceExpField q k < q` for all `k`. -/
 theorem reduceExpField_lt {q : ℕ} (hq : 2 ≤ q) (k : ℕ) : reduceExpField q k < q := by
   rw [reduceExpField_def]; split_ifs with hk
@@ -354,31 +370,37 @@ theorem reduceExpField_lt {q : ℕ} (hq : 2 ≤ q) (k : ℕ) : reduceExpField q 
 noncomputable def reduceModField {σ F : Type*} [CommSemiring F] (q : ℕ)
     (f : MvPolynomial σ F) : MvPolynomial σ F :=
   ∑ m ∈ f.support, monomial (m.mapRange (reduceExpField q) (reduceExpField_zero q)) (f.coeff m)
+
 /-- Definitional unfolding of `reduceModField` as a monomial sum over `f.support`. -/
 theorem reduceModField_def {σ F : Type*} [CommSemiring F] (q : ℕ) (f : MvPolynomial σ F) :
     reduceModField q f =
       ∑ m ∈ f.support,
         monomial (m.mapRange (reduceExpField q) (reduceExpField_zero q)) (f.coeff m) := by rfl
+
 /-- `reduceModField` maps the zero polynomial to `0`. -/
 @[simp, grind =]
 theorem reduceModField_zero {σ F : Type*} [CommSemiring F] (q : ℕ) :
     reduceModField q (0 : MvPolynomial σ F) = 0 := by simp [reduceModField_def]
+
 /-- Every monomial `m ∈ (reduceModField q f).support` has coordinates `< q` when `2 ≤ q`. -/
 theorem mem_support_reduceModField_lt {σ F : Type*} [CommSemiring F] {q : ℕ} (hq : 2 ≤ q)
     {f : MvPolynomial σ F} {m : σ →₀ ℕ} (hm : m ∈ (reduceModField q f).support) (i : σ) :
     m i < q := mem_support_mapRange_lt (reduceExpField_zero q) (reduceExpField_lt hq) hm i
+
 /-- Over a finite field `F`, every `m ∈ (reduceModField (Fintype.card F) f).support` has
 coordinates `< Fintype.card F`. -/
 theorem mem_support_reduceModField_lt_card {σ F : Type*} [Field F] [Fintype F]
     {f : MvPolynomial σ F} {m : σ →₀ ℕ}
     (hm : m ∈ (reduceModField (Fintype.card F) f).support) (i : σ) : m i < Fintype.card F :=
   mem_support_reduceModField_lt Fintype.one_lt_card hm i
+
 /-- Bounding the reduced exponent sum on `f.support` bounds `(reduceModField q f).totalDegree`. -/
 theorem totalDegree_reduceModField_le_of_support {σ F : Type*} [CommSemiring F] {q D : ℕ}
     {f : MvPolynomial σ F}
     (hD : ∀ m ∈ f.support, (∑ i ∈ m.support, reduceExpField q (m i)) ≤ D) :
     (reduceModField q f).totalDegree ≤ D :=
   totalDegree_mapRange_le_of_support (reduceExpField_zero q) hD
+
 /-- Exponent reduction via `reduceModField` does not increase `totalDegree`. -/
 theorem totalDegree_reduceModField_le {σ F : Type*} [CommSemiring F] (q : ℕ)
     (f : MvPolynomial σ F) : (reduceModField q f).totalDegree ≤ f.totalDegree :=
@@ -410,13 +432,17 @@ section ReduceTorus
 
 /-- Exponent reduction on the multiplicative torus `Fˣ`: reduces `k` to `k % (q - 1)`. -/
 def reduceExpTorus (q k : ℕ) : ℕ := k % (q - 1)
+
 /-- Definitional unfolding of `reduceExpTorus`. -/
 theorem reduceExpTorus_def (q k : ℕ) : reduceExpTorus q k = k % (q - 1) := by rfl
+
 /-- Zero exponent reduces to `0` under `reduceExpTorus`. -/
 @[simp, grind =]
 theorem reduceExpTorus_zero (q : ℕ) : reduceExpTorus q 0 = 0 := by simp [reduceExpTorus_def]
+
 /-- `reduceExpTorus q k` never exceeds `k`. -/
 theorem reduceExpTorus_le (q k : ℕ) : reduceExpTorus q k ≤ k := Nat.mod_le k (q - 1)
+
 /-- For `2 ≤ q`, `reduceExpTorus q k < q - 1` for all `k`. -/
 theorem reduceExpTorus_lt {q : ℕ} (hq : 2 ≤ q) (k : ℕ) : reduceExpTorus q k < q - 1 :=
   Nat.mod_lt k (by omega)
@@ -425,19 +451,23 @@ theorem reduceExpTorus_lt {q : ℕ} (hq : 2 ≤ q) (k : ℕ) : reduceExpTorus q 
 noncomputable def reduceModTorus {σ F : Type*} [CommSemiring F] (q : ℕ)
     (f : MvPolynomial σ F) : MvPolynomial σ F :=
   ∑ m ∈ f.support, monomial (m.mapRange (reduceExpTorus q) (reduceExpTorus_zero q)) (f.coeff m)
+
 /-- Definitional unfolding of `reduceModTorus` as a monomial sum over `f.support`. -/
 theorem reduceModTorus_def {σ F : Type*} [CommSemiring F] (q : ℕ) (f : MvPolynomial σ F) :
     reduceModTorus q f =
       ∑ m ∈ f.support,
         monomial (m.mapRange (reduceExpTorus q) (reduceExpTorus_zero q)) (f.coeff m) := by rfl
+
 /-- `reduceModTorus` maps the zero polynomial to `0`. -/
 @[simp, grind =]
 theorem reduceModTorus_zero {σ F : Type*} [CommSemiring F] (q : ℕ) :
     reduceModTorus q (0 : MvPolynomial σ F) = 0 := by simp [reduceModTorus_def]
+
 /-- Every monomial `m ∈ (reduceModTorus q f).support` has coordinates `< q - 1` when `2 ≤ q`. -/
 theorem mem_support_reduceModTorus_lt {σ F : Type*} [CommSemiring F] {q : ℕ} (hq : 2 ≤ q)
     {f : MvPolynomial σ F} {m : σ →₀ ℕ} (hm : m ∈ (reduceModTorus q f).support) (i : σ) :
     m i < q - 1 := mem_support_mapRange_lt (reduceExpTorus_zero q) (reduceExpTorus_lt hq) hm i
+
 /-- Over a finite field `F`, every `m ∈ (reduceModTorus (Fintype.card F) f).support` has
 coordinates `< Fintype.card F - 1`. -/
 theorem mem_support_reduceModTorus_lt_card {σ F : Type*} [Field F] [Fintype F]

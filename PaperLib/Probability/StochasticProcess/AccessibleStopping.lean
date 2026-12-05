@@ -67,17 +67,21 @@ theorem strictlyPriorSigma_def (ℱ : Filtration ι mΩ) (τ : Ω → WithTop ι
     ℱ.strictlyPriorSigma τ = ℱ ⊥ ⊔ MeasurableSpace.generateFrom
       {A | ∃ (s : ι) (C : Set Ω), MeasurableSet[ℱ s] C ∧ A = C ∩ {ω | (s : WithTop ι) < τ ω}} :=
   rfl
+
 theorem le_strictlyPriorSigma_bot (ℱ : Filtration ι mΩ) (τ : Ω → WithTop ι) :
     ℱ ⊥ ≤ ℱ.strictlyPriorSigma τ := le_sup_left
+
 theorem measurableSet_inter_lt_strictlyPriorSigma (ℱ : Filtration ι mΩ) (τ : Ω → WithTop ι)
     {s : ι} {C : Set Ω} (hC : MeasurableSet[ℱ s] C) :
     MeasurableSet[ℱ.strictlyPriorSigma τ] (C ∩ {ω | (s : WithTop ι) < τ ω}) :=
   (le_sup_right : _ ≤ ℱ.strictlyPriorSigma τ) _
     (MeasurableSpace.measurableSet_generateFrom ⟨s, C, hC, rfl⟩)
+
 /-- Monotonicity of `strictlyPriorSigma` in the filtration. -/
 theorem strictlyPriorSigma_mono_filtration (h : ℱ ≤ 𝒢) (τ : Ω → WithTop ι) :
     ℱ.strictlyPriorSigma τ ≤ 𝒢.strictlyPriorSigma τ :=
   sup_le_sup (h ⊥) <| MeasurableSpace.generateFrom_mono fun _ ⟨s, C, hC, hA⟩ ↦ ⟨s, C, h s C hC, hA⟩
+
 /-- At deterministic time `t`, `ℱ.strictlyPriorSigma (fun _ ↦ t) = ℱ ⊥ ⊔ ⨆ s < t, ℱ s`. -/
 theorem strictlyPriorSigma_const (ℱ : Filtration ι mΩ) (t : ι) :
     ℱ.strictlyPriorSigma (fun _ ↦ (t : WithTop ι)) = ℱ ⊥ ⊔ ⨆ s < t, ℱ s := by
@@ -91,10 +95,12 @@ theorem strictlyPriorSigma_const (ℱ : Filtration ι mΩ) (t : ι) :
       (le_iSup₂ (f := fun u (_ : u < t) ↦ ℱ u) s hst C hC)
   · rw [show C ∩ {ω : Ω | (s : WithTop ι) < (t : WithTop ι)} = ∅ by ext; simp [hst]]
     exact @MeasurableSet.empty Ω (ℱ ⊥ ⊔ ⨆ s < t, ℱ s)
+
 @[simp] theorem strictlyPriorSigma_bot (ℱ : Filtration ι mΩ) :
     ℱ.strictlyPriorSigma (fun _ ↦ (⊥ : WithTop ι)) = ℱ ⊥ := by
   change ℱ.strictlyPriorSigma (fun _ ↦ ((⊥ : ι) : WithTop ι)) = ℱ ⊥; rw [strictlyPriorSigma_const]
   exact le_antisymm (sup_le le_rfl (iSup₂_le fun _ hs ↦ False.elim (not_lt_bot hs))) le_sup_left
+
 @[simp] theorem strictlyPriorSigma_top (ℱ : Filtration ι mΩ) :
     ℱ.strictlyPriorSigma (fun _ ↦ (⊤ : WithTop ι)) = ⨆ s, ℱ s :=
   le_antisymm (sup_le (le_iSup ℱ ⊥) <| MeasurableSpace.generateFrom_le fun _ ⟨s, C, hC, hA⟩ ↦
@@ -120,9 +126,11 @@ theorem strictlyPriorSigma_le_measurableSpace (hτ : IsStoppingTime ℱ τ) :
       ext ω; simp only [mem_inter_iff, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and,
         not_le]; exact fun h1 ↦ (WithTop.coe_le_coe.mpr (le_of_not_gt hst)).trans_lt h1.2) ▸
       @MeasurableSet.empty Ω (ℱ t)
+
 /-- For any `ℱ`-stopping time `τ` on a bottomed linear order, `ℱ.strictlyPriorSigma τ ≤ mΩ`. -/
 theorem strictlyPriorSigma_le (hτ : IsStoppingTime ℱ τ) : ℱ.strictlyPriorSigma τ ≤ mΩ :=
   (strictlyPriorSigma_le_measurableSpace hτ).trans hτ.measurableSpace_le
+
 /-- Monotonicity of `strictlyPriorSigma` in the random time when `σ` is an `ℱ`-stopping time. -/
 theorem strictlyPriorSigma_mono_time (hσ : IsStoppingTime ℱ σ) (hle : σ ≤ τ) :
     ℱ.strictlyPriorSigma σ ≤ ℱ.strictlyPriorSigma τ :=
@@ -160,27 +168,34 @@ variable [Preorder ι] [OrderBot ι] {ℱ 𝒢 : Filtration ι mΩ} {P Q : Measu
 theorem isAccessibleStoppingTime_def (ℱ : Filtration ι mΩ) (P : Measure Ω) (τ : Ω → WithTop ι) :
     IsAccessibleStoppingTime ℱ P τ = (IsStoppingTime ℱ τ ∧ ∃ seq : ℕ → Ω → WithTop ι,
       (∀ n, IsPredictableStoppingTime ℱ (seq n)) ∧ ∀ᵐ ω ∂P, τ ω < ⊤ → ∃ n, τ ω = seq n ω) := rfl
+
 @[simp, grind =] theorem isAccessibleStoppingTime_iff :
     IsAccessibleStoppingTime ℱ P τ ↔ IsStoppingTime ℱ τ ∧ ∃ seq : ℕ → Ω → WithTop ι,
       (∀ n, IsPredictableStoppingTime ℱ (seq n)) ∧ ∀ᵐ ω ∂P, τ ω < ⊤ → ∃ n, τ ω = seq n ω := .rfl
+
 theorem IsAccessibleStoppingTime.isStoppingTime (hτ : IsAccessibleStoppingTime ℱ P τ) :
     IsStoppingTime ℱ τ := hτ.1
+
 /-- Every predictable stopping time is accessible for every measure `P`. -/
 theorem IsPredictableStoppingTime.isAccessibleStoppingTime (P : Measure Ω)
     (hτ : IsPredictableStoppingTime ℱ τ) : IsAccessibleStoppingTime ℱ P τ :=
   ⟨hτ.isStoppingTime, fun _ ↦ τ, fun _ ↦ hτ, .of_forall fun _ _ ↦ ⟨0, rfl⟩⟩
+
 /-- The infinite time `⊤` is accessible. -/
 theorem isAccessibleStoppingTime_top (ℱ : Filtration ι mΩ) (P : Measure Ω) :
     IsAccessibleStoppingTime ℱ P (fun _ ↦ (⊤ : WithTop ι)) :=
   (isPredictableStoppingTime_top ℱ).isAccessibleStoppingTime P
+
 /-- Accessibility is preserved under filtration refinement `ℱ ≤ 𝒢`. -/
 theorem IsAccessibleStoppingTime.mono_filtration (hτ : IsAccessibleStoppingTime ℱ P τ)
     (h : ℱ ≤ 𝒢) : IsAccessibleStoppingTime 𝒢 P τ :=
   let ⟨hst, u, hu, hae⟩ := hτ; ⟨hst.mono_filtration h, u, fun n ↦ (hu n).mono_filtration h, hae⟩
+
 /-- Accessibility is preserved under passing to an absolutely continuous measure `Q ≪ P`. -/
 theorem IsAccessibleStoppingTime.of_absolutelyContinuous (hτ : IsAccessibleStoppingTime ℱ P τ)
     (hQP : Q ≪ P) : IsAccessibleStoppingTime ℱ Q τ :=
   let ⟨hst, u, hu, hae⟩ := hτ; ⟨hst, u, hu, hQP.ae_le hae⟩
+
 /-- An `ℱ`-stopping time agreeing `P`-a.e. with an accessible stopping time is accessible. -/
 theorem IsAccessibleStoppingTime.congr_ae (hσ : IsAccessibleStoppingTime ℱ P σ)
     (hτ : IsStoppingTime ℱ τ) (h : σ =ᵐ[P] τ) : IsAccessibleStoppingTime ℱ P τ :=
@@ -192,6 +207,7 @@ end PreorderAccessible
 theorem isAccessibleStoppingTime_bot [LinearOrder ι] [OrderBot ι] (ℱ : Filtration ι mΩ)
     (P : Measure Ω) : IsAccessibleStoppingTime ℱ P (fun _ ↦ (⊥ : WithTop ι)) :=
   (isPredictableStoppingTime_bot ℱ).isAccessibleStoppingTime P
+
 /-- Every deterministic finite time `c : ℝ≥0` is accessible. -/
 theorem isAccessibleStoppingTime_const_nnreal (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (c : ℝ≥0) :
     IsAccessibleStoppingTime ℱ P (fun _ ↦ (c : WithTop ℝ≥0)) :=
@@ -200,13 +216,16 @@ theorem isAccessibleStoppingTime_const_nnreal (ℱ : Filtration ℝ≥0 mΩ) (P 
 /-- Disjointification of `seq`, sending `seq n ω` to `⊤` if it equals `seq k ω` for some `k < n`. -/
 noncomputable def disjointifyStoppingSeq (seq : ℕ → Ω → WithTop ι) (n : ℕ) (ω : Ω) : WithTop ι :=
   have := Classical.propDecidable; if ∀ k < n, seq n ω ≠ seq k ω then seq n ω else ⊤
+
 theorem disjointifyStoppingSeq_def (seq : ℕ → Ω → WithTop ι) (n : ℕ) (ω : Ω) :
     disjointifyStoppingSeq seq n ω =
       have := Classical.propDecidable
       if ∀ k < n, seq n ω ≠ seq k ω then seq n ω else ⊤ := rfl
+
 theorem disjointifyStoppingSeq_of_forall_ne {seq : ℕ → Ω → WithTop ι} {n : ℕ} {ω : Ω}
     (hne : ∀ k < n, seq n ω ≠ seq k ω) : disjointifyStoppingSeq seq n ω = seq n ω := by
   rw [disjointifyStoppingSeq_def]; exact ite_eq_left hne
+
 /-- Distinct terms of `disjointifyStoppingSeq seq` have disjoint stochastic graphs. -/
 theorem disjointifyStoppingSeq_pairwiseDisjoint (seq : ℕ → Ω → WithTop ι) {m n : ℕ} (hmn : m ≠ n) :
     Disjoint (stochasticGraph (disjointifyStoppingSeq seq m))
@@ -220,6 +239,7 @@ theorem disjointifyStoppingSeq_pairwiseDisjoint (seq : ℕ → Ω → WithTop ι
     · exact hn m hlt (hpn.symm.trans hpm)
     · exact WithTop.coe_ne_top hpn
   · exact WithTop.coe_ne_top hpm
+
 /-- Every value hit by `seq` is hit by `disjointifyStoppingSeq seq` at its first hitting index. -/
 theorem exists_disjointifyStoppingSeq_eq {seq : ℕ → Ω → WithTop ι} {ω : Ω} {x : WithTop ι}
     (h : ∃ n, x = seq n ω) : ∃ n, x = disjointifyStoppingSeq seq n ω := by
@@ -228,6 +248,7 @@ theorem exists_disjointifyStoppingSeq_eq {seq : ℕ → Ω → WithTop ι} {ω :
     rw [disjointifyStoppingSeq_of_forall_ne fun k hk heq ↦
       Nat.find_min h hk ((Nat.find_spec h).trans heq)]
     exact Nat.find_spec h⟩
+
 /-- Graph identity: `⟦disjointifyStoppingSeq seq n⟧ = ⟦seq n⟧ \ ⋃ k < n, ⟦seq k⟧`. -/
 theorem stochasticGraph_disjointifyStoppingSeq (seq : ℕ → Ω → WithTop ι) (n : ℕ) :
     stochasticGraph (disjointifyStoppingSeq seq n) =
@@ -257,6 +278,7 @@ theorem isStoppingTime_disjointifyStoppingSeq {ℱ : Filtration ι mΩ} {seq : �
     · rw [disjointifyStoppingSeq_of_forall_ne h, eventStoppingTime_of_mem (hm.mpr h)]
     · rw [eventStoppingTime_of_notMem (mt hm.mp h), disjointifyStoppingSeq_def, ite_eq_right h])
     ▸ (hseq n).eventStoppingTime hA
+
 /-- Disjointifying a sequence of predictable stopping times preserves predictability. -/
 theorem isPredictableStoppingTime_disjointifyStoppingSeq {ℱ : Filtration ι mΩ}
     {seq : ℕ → Ω → WithTop ι} (hseq : ∀ n, IsPredictableStoppingTime ℱ (seq n)) (n : ℕ) :
@@ -267,6 +289,7 @@ theorem isPredictableStoppingTime_disjointifyStoppingSeq {ℱ : Filtration ι m�
   exact (hseq n).measurableSet_predictable_stochasticGraph.diff <|
     MeasurableSet.iUnion fun k ↦ MeasurableSet.iUnion fun _ ↦
       (hseq k).measurableSet_predictable_stochasticGraph
+
 /-- **Pairwise-disjoint enveloping refinement**: every `(ℱ, P)`-accessible stopping time admits a
 sequence of `ℱ`-predictable stopping times with pairwise disjoint graphs covering `{τ < ⊤}` a.s. -/
 theorem IsAccessibleStoppingTime.exists_pairwiseDisjoint_enveloping {ℱ : Filtration ι mΩ}
@@ -300,23 +323,29 @@ theorem isTotallyInaccessibleStoppingTime_def (ℱ : Filtration ι mΩ) (P : Mea
     (τ : Ω → WithTop ι) :
     IsTotallyInaccessibleStoppingTime ℱ P τ = (IsStoppingTime ℱ τ ∧
       ∀ σ : Ω → WithTop ι, IsPredictableStoppingTime ℱ σ → P {ω | τ ω = σ ω ∧ τ ω < ⊤} = 0) := rfl
+
 @[simp, grind =] theorem isTotallyInaccessibleStoppingTime_iff :
     IsTotallyInaccessibleStoppingTime ℱ P τ ↔ IsStoppingTime ℱ τ ∧
       ∀ σ : Ω → WithTop ι, IsPredictableStoppingTime ℱ σ → P {ω | τ ω = σ ω ∧ τ ω < ⊤} = 0 := .rfl
+
 theorem IsTotallyInaccessibleStoppingTime.isStoppingTime
     (hτ : IsTotallyInaccessibleStoppingTime ℱ P τ) : IsStoppingTime ℱ τ := hτ.1
+
 /-- The infinite time `⊤` is totally inaccessible. -/
 theorem isTotallyInaccessibleStoppingTime_top (ℱ : Filtration ι mΩ) (P : Measure Ω) :
     IsTotallyInaccessibleStoppingTime ℱ P (fun _ ↦ (⊤ : WithTop ι)) :=
   ⟨(isPredictableStoppingTime_top ℱ).isStoppingTime, fun _ _ ↦ by simp⟩
+
 /-- Total inaccessibility descends to smaller filtrations `ℱ ≤ 𝒢` for which `τ` is stopping. -/
 theorem IsTotallyInaccessibleStoppingTime.anti_filtration
     (hτ : IsTotallyInaccessibleStoppingTime 𝒢 P τ) (h : ℱ ≤ 𝒢) (hstop : IsStoppingTime ℱ τ) :
     IsTotallyInaccessibleStoppingTime ℱ P τ := ⟨hstop, fun σ hσ ↦ hτ.2 σ (hσ.mono_filtration h)⟩
+
 /-- Total inaccessibility is preserved under passing to `Q ≪ P`. -/
 theorem IsTotallyInaccessibleStoppingTime.of_absolutelyContinuous
     (hτ : IsTotallyInaccessibleStoppingTime ℱ P τ) (hQP : Q ≪ P) :
     IsTotallyInaccessibleStoppingTime ℱ Q τ := ⟨hτ.1, fun σ hσ ↦ hQP (hτ.2 σ hσ)⟩
+
 /-- An `ℱ`-stopping time agreeing `P`-a.e. with a totally inaccessible time is totally
 inaccessible. -/
 theorem IsTotallyInaccessibleStoppingTime.congr_ae
@@ -326,6 +355,7 @@ theorem IsTotallyInaccessibleStoppingTime.congr_ae
   exact ⟨hτ, fun ρ hρ ↦ measure_mono_null (t := {ω | σ ω ≠ τ ω} ∪ {ω | σ ω = ρ ω ∧ σ ω < ⊤})
     (fun ω ⟨heq, hlt⟩ ↦ if hst : σ ω = τ ω then Or.inr ⟨hst.trans heq, hst ▸ hlt⟩ else Or.inl hst)
     (measure_union_null (ae_iff.mp h) (hσ.2 ρ hρ))⟩
+
 /-- A totally inaccessible time and an accessible time have `P`-null finite overlap. -/
 theorem IsTotallyInaccessibleStoppingTime.measure_eq_of_isAccessibleStoppingTime
     (hτ : IsTotallyInaccessibleStoppingTime ℱ P τ) (hσ : IsAccessibleStoppingTime ℱ P σ) :
@@ -351,6 +381,7 @@ theorem IsTotallyInaccessibleStoppingTime.measure_eq_const_zero
     ext ω; simp only [mem_ofPred_eq, iff_self_and]; intro h; rw [h]; exact WithTop.coe_lt_top c) ▸
     hτ.2 (fun _ ↦ (c : WithTop ℝ≥0))
       (isAnnouncedStoppingTime_const_nnreal ℱ c).isPredictableStoppingTime
+
 /-- A totally inaccessible stopping time on `ℝ≥0` has `P`-null finite coincidence with any
 independent measurable random time `σ : Ω → WithTop ℝ≥0`. -/
 theorem IsTotallyInaccessibleStoppingTime.measure_eq_of_indep [IsProbabilityMeasure P]
@@ -384,10 +415,12 @@ variable {P : Measure Ω} [IsProbabilityMeasure P] {𝒢 ℱ ℋ : Filtration �
 
 private noncomputable def dyadicRoundUp (T : ℝ≥0) (m : ℕ) (x : ℝ≥0) : ℝ≥0 :=
   min (((Nat.floor (x * (2 : ℝ≥0) ^ m) + 1 : ℕ) : ℝ≥0) / (2 : ℝ≥0) ^ m) T
+
 private lemma dyadicRoundUp_ge {T : ℝ≥0} (m : ℕ) {x : ℝ≥0} (hx : x ≤ T) :
     x ≤ dyadicRoundUp T m x :=
   le_min ((le_div_iff₀ (pow_pos two_pos m)).mpr <| by
     rw [Nat.cast_add, Nat.cast_one]; exact (Nat.lt_floor_add_one _).le) hx
+
 private lemma tendsto_dyadicRoundUp {T : ℝ≥0} {x : ℝ≥0} (hx : x ≤ T) :
     Tendsto (fun m ↦ dyadicRoundUp T m x) atTop (𝓝 x) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
@@ -397,6 +430,7 @@ private lemma tendsto_dyadicRoundUp {T : ℝ≥0} {x : ℝ≥0} (hx : x ≤ T) :
       (div_le_iff₀ (pow_pos two_pos m)).mpr <| by
         rw [add_mul, inv_mul_cancel₀ (pow_pos two_pos m).ne', Nat.cast_add, Nat.cast_one]
         exact add_le_add_left (Nat.floor_le zero_le) 1
+
 private lemma isStoppingTime_dyadicRoundUp {η : Ω → WithTop ℝ≥0}
     (hη : IsStoppingTime 𝒢 η) {T : ℝ≥0} (hT : ∀ ω, η ω ≤ T) (m : ℕ) :
     IsStoppingTime 𝒢 (fun ω ↦ (dyadicRoundUp T m (η ω).untopA : WithTop ℝ≥0)) := by
@@ -787,11 +821,13 @@ theorem isStoppingTimeDecomp_def (ℱ : Filtration ι mΩ) (P : Measure Ω)
     IsStoppingTimeDecomp ℱ P τ τAcc τTi = (IsAccessibleStoppingTime ℱ P τAcc ∧
       IsTotallyInaccessibleStoppingTime ℱ P τTi ∧
       (∀ ω, τ ω = min (τAcc ω) (τTi ω)) ∧ (∀ ω, τAcc ω < ⊤ → τTi ω = ⊤)) := rfl
+
 @[simp, grind =] theorem isStoppingTimeDecomp_iff {ℱ : Filtration ι mΩ} {P : Measure Ω}
     {τ τAcc τTi : Ω → WithTop ι} :
     IsStoppingTimeDecomp ℱ P τ τAcc τTi ↔ IsAccessibleStoppingTime ℱ P τAcc ∧
       IsTotallyInaccessibleStoppingTime ℱ P τTi ∧
       (∀ ω, τ ω = min (τAcc ω) (τTi ω)) ∧ (∀ ω, τAcc ω < ⊤ → τTi ω = ⊤) := .rfl
+
 theorem IsStoppingTimeDecomp.isStoppingTime {ℱ : Filtration ι mΩ} {P : Measure Ω}
     {τ τAcc τTi : Ω → WithTop ι} (h : IsStoppingTimeDecomp ℱ P τ τAcc τTi) :
     IsStoppingTime ℱ τ :=

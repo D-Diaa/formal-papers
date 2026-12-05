@@ -84,12 +84,15 @@ def dowkerLeft (r : SetRel X Y) : PreAbstractSimplicialComplex X where
 /-- Definitional unfolding of `PreAbstractSimplicialComplex.dowkerLeft`. -/
 lemma dowkerLeft_def (r : SetRel X Y) :
     (dowkerLeft r).faces = {σ : Finset X | σ.Nonempty ∧ ∃ y : Y, ∀ x ∈ σ, (x, y) ∈ r} := rfl
+
 @[simp, grind =]
 lemma mem_dowkerLeft_iff {r : SetRel X Y} {σ : Finset X} :
     σ ∈ dowkerLeft r ↔ σ.Nonempty ∧ ∃ y : Y, ∀ x ∈ σ, (x, y) ∈ r := Iff.rfl
+
 /-- Inclusion of relations induces inclusion of left Dowker precomplexes. -/
 theorem dowkerLeft_mono {r r' : SetRel X Y} (h : r ≤ r') : dowkerLeft r ≤ dowkerLeft r' :=
   fun _ ⟨hσ, y, hy⟩ ↦ ⟨hσ, y, fun x hx ↦ h (hy x hx)⟩
+
 /-- The right Dowker simplicial precomplex of a binary relation `r : SetRel X Y`: faces are
 nonempty finite subsets `τ ⊆ Y` whose elements share at least one `r`-related element `x : X`. -/
 def dowkerRight (r : SetRel X Y) : PreAbstractSimplicialComplex Y where
@@ -97,18 +100,23 @@ def dowkerRight (r : SetRel X Y) : PreAbstractSimplicialComplex Y where
   isRelLowerSet_faces := by
     rintro τ ⟨hτ, x, hx⟩
     exact ⟨hτ, fun σ hστ hσ ↦ ⟨hσ, x, fun y hy ↦ hx y (hστ hy)⟩⟩
+
 /-- Definitional unfolding of `PreAbstractSimplicialComplex.dowkerRight`. -/
 lemma dowkerRight_def (r : SetRel X Y) :
     (dowkerRight r).faces = {τ : Finset Y | τ.Nonempty ∧ ∃ x : X, ∀ y ∈ τ, (x, y) ∈ r} := rfl
+
 @[simp, grind =]
 lemma mem_dowkerRight_iff {r : SetRel X Y} {τ : Finset Y} :
     τ ∈ dowkerRight r ↔ τ.Nonempty ∧ ∃ x : X, ∀ y ∈ τ, (x, y) ∈ r := Iff.rfl
+
 /-- Inclusion of relations induces inclusion of right Dowker precomplexes. -/
 theorem dowkerRight_mono {r r' : SetRel X Y} (h : r ≤ r') : dowkerRight r ≤ dowkerRight r' :=
   fun _ ⟨hτ, x, hx⟩ ↦ ⟨hτ, x, fun y hy ↦ h (hx y hy)⟩
+
 /-- The left Dowker complex of the transpose relation `r.inv` equals `dowkerRight r`. -/
 @[simp]
 theorem dowkerLeft_inv (r : SetRel X Y) : dowkerLeft r.inv = dowkerRight r := rfl
+
 /-- The right Dowker complex of the transpose relation `r.inv` equals `dowkerLeft r`. -/
 @[simp]
 theorem dowkerRight_inv (r : SetRel X Y) : dowkerRight r.inv = dowkerLeft r := rfl
@@ -121,12 +129,15 @@ private lemma isIso_homologyMap_of_quasiIso {C : Type*} [Category* C] [Abelian C
     {K L : ChainComplex C ℕ} (φ : K ⟶ L) (h : QuasiIso φ) (n : ℕ) :
     IsIso (HomologicalComplex.homologyMap φ n) :=
   (quasiIsoAt_iff_isIso_homologyMap φ n).mp ((quasiIso_iff φ).mp h n)
+
 private lemma neg_one_pow_comm {R : Type v} [Ring R] (a b : ℕ) :
     (-1 : R) ^ a * (-1 : R) ^ b = (-1 : R) ^ b * (-1 : R) ^ a := by
   rw [← pow_add, ← pow_add, add_comm]
+
 private lemma neg_one_pow_mul_smul {R : Type v} [Ring R] {M : Type*} [AddCommGroup M] [Module R M]
     (a b : ℕ) (x : M) : (-1 : R) ^ a • ((-1 : R) ^ b • x) = ((-1 : R) ^ a * (-1 : R) ^ b) • x :=
   smul_smul _ _ _
+
 /-- Vertex inclusion map induced by an inclusion `K ≤ K'` of simplicial precomplexes. -/
 def inclusionVertexMap {X : Type u} [LinearOrder X]
     {K K' : PreAbstractSimplicialComplex X} (h : K ≤ K') :
@@ -136,11 +147,13 @@ def inclusionVertexMap {X : Type u} [LinearOrder X]
   castSimplicialMap (d₁ := Subtype.instDecidableEq) (d₂ := LinearOrder.toDecidableEq)
     (@SimplicialMap.onVertexComplex X X LinearOrder.toDecidableEq K K'
       LinearOrder.toDecidableEq (@SimplicialMap.inclusion X K K' LinearOrder.toDecidableEq h))
+
 @[simp]
 private lemma inclusionVertexMap_apply {X : Type u} [LinearOrder X]
     {K K' : PreAbstractSimplicialComplex X} (h : K ≤ K') (v : K.vertices) :
     inclusionVertexMap h v = ⟨v.1, vertices_mono h v.2⟩ := by
   simp [inclusionVertexMap]
+
 private lemma strictMono_inclusionVertexMap {X : Type u} [LinearOrder X]
     {K K' : PreAbstractSimplicialComplex X} (h : K ≤ K') :
     StrictMono (inclusionVertexMap h) :=
@@ -541,16 +554,19 @@ private lemma horizBoundary_embedRight_tupleChain (R : Type v) [Ring R] {X Y : T
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [embedRight_single R fun x hx y hy ↦ hc x (c.face_val_subset i hx) y hy]
   · simp [TauCeti.OrderedSimplicialChain.tupleChain_eq_zero_of_not_injective hinj]
+
 private def consVert {X Y : Type u} [LinearOrder X] [LinearOrder Y]
     {r : SetRel X Y} {p q : ℕ} (b : DowkerBicell r p q) (i : Fin (p + 2)) :
     (dowkerLeft r).vertices :=
   Fin.cases (xWitness b.right) (fun j ↦ b.left.vertexEmbedding j) i
+
 private def dowkerHorizCone (R : Type v) [Ring R] {X Y : Type u}
     [LinearOrder X] [LinearOrder Y] (r : SetRel X Y) (p q : ℕ) :
     DowkerChain R r p q →ₗ[R] DowkerChain R r (p + 1) q :=
   Finsupp.linearCombination R fun b ↦
     embedRight R r (p + 1) b.right
       (TauCeti.OrderedSimplicialChain.tupleChain R (consVert b))
+
 private lemma dowkerHorizCone_single (R : Type v) [Ring R] {X Y : Type u}
     [LinearOrder X] [LinearOrder Y] {r : SetRel X Y} {p q : ℕ}
     (b : DowkerBicell r p q) (a : R) :
@@ -558,6 +574,7 @@ private lemma dowkerHorizCone_single (R : Type v) [Ring R] {X Y : Type u}
       a • embedRight R r (p + 1) b.right
         (TauCeti.OrderedSimplicialChain.tupleChain R (consVert b)) := by
   simp [dowkerHorizCone]
+
 private lemma fin_cons_mem_dowkerLeft {X Y : Type u} [LinearOrder X] [LinearOrder Y]
     {r : SetRel X Y} {p q : ℕ} (b : DowkerBicell r p q) :
     @Finset.image (Fin (p + 2)) (dowkerLeft r).vertices LinearOrder.toDecidableEq
@@ -572,11 +589,13 @@ private lemma fin_cons_mem_dowkerLeft {X Y : Type u} [LinearOrder X] [LinearOrde
   obtain ⟨i, -, rfl⟩ := (@Finset.mem_image _ _ LinearOrder.toDecidableEq _ _ _).mp hv
   refine Fin.cases (xWitness_mem_rel b.right y₀ hy₀) (fun j ↦ ?_) i
   exact b.mem_rel _ (b.left.vertexEmbedding_mem j) y₀ hy₀
+
 private lemma fin_cons_mem_rel {X Y : Type u} [LinearOrder X] [LinearOrder Y]
     {r : SetRel X Y} {p q : ℕ} (b : DowkerBicell r p q) :
     ∀ i : Fin (p + 2), ∀ y ∈ b.right.1.1, ((consVert b i).1, y.1) ∈ r :=
   fun i y hy ↦ Fin.cases (xWitness_mem_rel b.right y hy)
     (fun j ↦ b.mem_rel _ (b.left.vertexEmbedding_mem j) y hy) i
+
 private lemma horizBoundary_horizCone_zero (R : Type v) [Ring R] {X Y : Type u}
     [LinearOrder X] [LinearOrder Y] {r : SetRel X Y} {q : ℕ} (z : DowkerChain R r 0 q)
     (hz : dowkerHorizAug R r q z = 0) :
@@ -652,6 +671,7 @@ private lemma horizBoundary_horizCone_zero (R : Type v) [Ring R] {X Y : Type u}
     refine Finset.sum_eq_zero fun d _ ↦ ?_
     simp [hz]
   rw [hsum, hvanish, sub_zero]
+
 private lemma horizBoundary_horizCone_succ (R : Type v) [Ring R] {X Y : Type u}
     [LinearOrder X] [LinearOrder Y] {r : SetRel X Y} {m q : ℕ} (z : DowkerChain R r (m + 1) q) :
     dowkerHorizBoundary R r (m + 1) q (dowkerHorizCone R r (m + 1) q z) +
@@ -1053,6 +1073,7 @@ def dowkerHomologyIso (R : Type v) [Ring R] {X Y : Type u} [LinearOrder X] [Line
     ((HomologicalComplex.homologyFunctor _ _ k).mapIso
       ((dowkerBicomplex R r).totalFlipIso (ComplexShape.down ℕ))) ≪≫
     dowkerTotalToRightHomologyIso R r k
+
 /-- **Naturality of the Ordered Dowker Isomorphism**: for every inclusion of relations `r ≤ r'`,
 `dowkerHomologyIso` commutes with the morphisms induced by the canonical inclusions
 `dowkerLeft r ≤ dowkerLeft r'` and `dowkerRight r ≤ dowkerRight r'`. -/
@@ -1128,6 +1149,7 @@ theorem dowkerHomologyIso_hom_naturality (R : Type v) [Ring R] {X Y : Type u}
   conv_lhs => arg 2; arg 2; rw [← Category.assoc, h3, Category.assoc,
     dowkerTotalToRightHomologyIso_hom_naturality R h k]
   simp only [Category.assoc]
+
 /-- **Functorial Dowker Theorem (Order-Free Homology)**: for any binary relation `r : SetRel X Y`
 on arbitrary vertex sets and any associative unital ring `R`,
 `precomplexHomologyOrderFree R (dowkerLeft r) k ≅
@@ -1137,6 +1159,7 @@ def dowkerHomologyOrderFreeIso (R : Type v) [Ring R] {X Y : Type u}
     precomplexHomologyOrderFree R (dowkerLeft r) k ≅
       precomplexHomologyOrderFree R (dowkerRight r) k :=
   @dowkerHomologyIso R _ X Y (wellOrderLinearOrder X) (wellOrderLinearOrder Y) r k
+
 /-- **Naturality of the Order-Free Dowker Isomorphism**: for every inclusion of relations `r ≤ r'`,
 `dowkerHomologyOrderFreeIso` commutes with the morphisms induced on `precomplexHomologyOrderFree`
 by the canonical inclusions `dowkerLeft r ≤ dowkerLeft r'` and `dowkerRight r ≤ dowkerRight r'`. -/
@@ -1152,6 +1175,7 @@ theorem dowkerHomologyOrderFreeIso_hom_naturality (R : Type v) [Ring R] {X Y : T
   obtain rfl := Subsingleton.elim dX instX.toDecidableEq
   obtain rfl := Subsingleton.elim dY instY.toDecidableEq
   exact @dowkerHomologyIso_hom_naturality R _ X Y instX instY r r' h k
+
 /-- **Persistent Dowker Duality (Antitone Filtrations)**: for any antitone family of relations
 `F : ℝ → SetRel X Y` (`δ' ≤ δ → F δ ≤ F δ'`), the degree-`k` order-free persistent homology
 diagrams of `t ↦ dowkerLeft (F (-t))` and `t ↦ dowkerRight (F (-t))` are naturally isomorphic. -/
@@ -1172,6 +1196,7 @@ def dowkerLeftAntitoneDiagramIsoDowkerRight (R : Type v) [Ring R] {X Y : Type u}
       rw [← homOfLE_leOfHom h, contravariantPrecomplexHomologyDiagram_map,
         contravariantPrecomplexHomologyDiagram_map]
       exact dowkerHomologyOrderFreeIso_hom_naturality R (hF (neg_le_neg (leOfHom h))) k)
+
 /-- **Persistent Dowker Duality (Monotone Filtrations)**: for any monotone family of relations
 `F : ℝ → SetRel X Y` (`t' ≤ t → F t' ≤ F t`), the degree-`k` order-free persistent homology
 diagrams of `t ↦ dowkerLeft (F t)` and `t ↦ dowkerRight (F t)` are naturally isomorphic. -/
@@ -1201,12 +1226,14 @@ theorem dowkerLeft_empty (X : Type*) (Y : Type*) :
     dowkerLeft (∅ : SetRel X Y) = ⊥ := by
   ext σ
   exact ⟨fun ⟨⟨x, hx⟩, _, hy⟩ ↦ hy x hx, False.elim⟩
+
 /-- The right Dowker complex of the empty relation `∅ : SetRel X Y` is empty. -/
 @[simp]
 theorem dowkerRight_empty (X : Type*) (Y : Type*) :
     dowkerRight (∅ : SetRel X Y) = ⊥ := by
   ext τ
   exact ⟨fun ⟨⟨y, hy'⟩, _, hy⟩ ↦ hy y hy', False.elim⟩
+
 private lemma subsingleton_precomplexHomology_bot (R : Type v) [Ring R]
     {X : Type u} [LinearOrder X] (k : ℕ) :
     Subsingleton (precomplexHomology R (⊥ : PreAbstractSimplicialComplex X) k) := by
@@ -1225,6 +1252,7 @@ private lemma subsingleton_precomplexHomology_bot (R : Type v) [Ring R]
     change Subsingleton (LinearMap.ker S.g.hom ⧸ LinearMap.range S.moduleCatToCycles)
     infer_instance
   exact S.moduleCatHomologyIso.toLinearEquiv.toEquiv.subsingleton
+
 /-- On the empty relation `∅`, the order-free Dowker homology vanishes in every degree `k`. -/
 theorem subsingleton_dowkerHomologyOrderFree_empty (R : Type v) [Ring R]
     (X Y : Type u) (k : ℕ) :
@@ -1274,13 +1302,16 @@ private lemma cycleEdge_mem (a b y : Fin 4)
   rcases hx with rfl | rfl <;> assumption
 
 private theorem zero_eq_three_add_one : (0 : Fin 4) = 3 + 1 := by decide
+
 private lemma pair_img {V : Type u} [DecidableEq V] (u w : V) :
     Finset.univ.image (![u, w] : Fin 2 → V) = {u, w} := by
   ext z; simp [Fin.exists_fin_two, eq_comm]
+
 private lemma pair_inj_img {V : Type u} [DecidableEq V] {K : AbstractSimplicialComplex V}
     {u w : V} (huw : u ≠ w) (hmem : ({u, w} : Finset V) ∈ K) :
     Function.Injective (![u, w] : Fin 2 → V) ∧ Finset.univ.image (![u, w] : Fin 2 → V) ∈ K :=
   ⟨fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all, (pair_img u w).symm ▸ hmem⟩
+
 private lemma tupleChain_pair_ne_zero {V : Type u} [LinearOrder V]
     {K : AbstractSimplicialComplex V} (R : Type v) [Ring R] [Nontrivial R]
     {u w : V} (huw : u ≠ w) (hmem : ({u, w} : Finset V) ∈ K) :
@@ -1290,6 +1321,7 @@ private lemma tupleChain_pair_ne_zero {V : Type u} [LinearOrder V]
   rw [hσ, TauCeti.OrderedSimplicialChain.tupleChain_vertexEmbedding_comp, Units.smul_def,
     ← Int.cast_smul_eq_zsmul R, Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.single_ne_zero]
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h1 | hm1 <;> simp [*]
+
 private lemma tupleChain_pair_apply_eq_zero {V : Type u} [LinearOrder V]
     {K : AbstractSimplicialComplex V} (R : Type v) [Ring R]
     {u w : V} (huw : u ≠ w) (hmem : ({u, w} : Finset V) ∈ K)
@@ -1312,6 +1344,7 @@ private lemma tupleChain_pair_apply_eq_zero {V : Type u} [LinearOrder V]
   rw [hσ, TauCeti.OrderedSimplicialChain.tupleChain_vertexEmbedding_comp, Units.smul_def,
     ← Int.cast_smul_eq_zsmul R, Finsupp.smul_single, smul_eq_mul, mul_one,
     Finsupp.single_eq_of_ne hne.symm]
+
 private theorem boundary_edge_pair {V : Type u} [LinearOrder V]
     {K : AbstractSimplicialComplex V} (R : Type v) [Ring R]
     {u w : V} (hmem : ({u, w} : Finset V) ∈ K) :

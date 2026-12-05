@@ -53,37 +53,51 @@ variable {V W : Type*} [Fintype V]
 
 /-- The maximum outdegree `Finset.univ.sup D.outDegree` of a finite digraph `D`. -/
 noncomputable def maxOutDegree (D : Digraph V) : ℕ := Finset.univ.sup D.outDegree
+
 lemma maxOutDegree_def (D : Digraph V) : D.maxOutDegree = Finset.univ.sup D.outDegree := rfl
+
 /-- The maximum indegree `Finset.univ.sup D.inDegree` of a finite digraph `D`. -/
 noncomputable def maxInDegree (D : Digraph V) : ℕ := Finset.univ.sup D.inDegree
+
 lemma maxInDegree_def (D : Digraph V) : D.maxInDegree = Finset.univ.sup D.inDegree := rfl
+
 /-- Every vertex outdegree is bounded above by `D.maxOutDegree`. -/
 theorem outDegree_le_maxOutDegree (D : Digraph V) (v : V) : D.outDegree v ≤ D.maxOutDegree :=
   Finset.le_sup (f := D.outDegree) (Finset.mem_univ v)
+
 /-- Every vertex indegree is bounded above by `D.maxInDegree`. -/
 theorem inDegree_le_maxInDegree (D : Digraph V) (v : V) : D.inDegree v ≤ D.maxInDegree :=
   Finset.le_sup (f := D.inDegree) (Finset.mem_univ v)
+
 @[grind =] theorem maxOutDegree_le_iff {D : Digraph V} {k : ℕ} :
     D.maxOutDegree ≤ k ↔ ∀ v : V, D.outDegree v ≤ k := by simp [maxOutDegree_def]
+
 @[grind =] theorem maxInDegree_le_iff {D : Digraph V} {k : ℕ} :
     D.maxInDegree ≤ k ↔ ∀ v : V, D.inDegree v ≤ k := by simp [maxInDegree_def]
+
 /-- The maximum outdegree of `D.reverse` equals the maximum indegree of `D`. -/
 @[simp, grind =] theorem maxOutDegree_reverse (D : Digraph V) :
     D.reverse.maxOutDegree = D.maxInDegree := Finset.sup_congr rfl fun v _ ↦ D.outDegree_reverse v
+
 /-- The maximum indegree of `D.reverse` equals the maximum outdegree of `D`. -/
 @[simp, grind =] theorem maxInDegree_reverse (D : Digraph V) :
     D.reverse.maxInDegree = D.maxOutDegree := Finset.sup_congr rfl fun v _ ↦ D.inDegree_reverse v
+
 @[simp] theorem maxOutDegree_bot : (⊥ : Digraph V).maxOutDegree = 0 := by simp [maxOutDegree_def]
+
 @[simp] theorem maxInDegree_bot : (⊥ : Digraph V).maxInDegree = 0 := by simp [maxInDegree_def]
+
 /-- In a balanced finite digraph, the maximum indegree equals the maximum outdegree. -/
 theorem IsBalanced.maxInDegree_eq_maxOutDegree {D : Digraph V} (h : D.IsBalanced) :
     D.maxInDegree = D.maxOutDegree := Finset.sup_congr rfl fun v _ ↦ h.inDegree_eq_outDegree v
+
 /-- Digraph isomorphisms preserve maximum outdegree. -/
 theorem Iso.maxOutDegree_eq [Fintype W] {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     E.maxOutDegree = D.maxOutDegree := by
   refine le_antisymm (maxOutDegree_le_iff.mpr fun w ↦ ?_) (maxOutDegree_le_iff.mpr fun v ↦ ?_)
   · obtain ⟨v, rfl⟩ := φ.surjective w; rw [φ.outDegree_eq v]; exact D.outDegree_le_maxOutDegree v
   · rw [← φ.outDegree_eq v]; exact E.outDegree_le_maxOutDegree (φ v)
+
 /-- Digraph isomorphisms preserve maximum indegree. -/
 theorem Iso.maxInDegree_eq [Fintype W] {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     E.maxInDegree = D.maxInDegree := by
@@ -158,32 +172,40 @@ private lemma iso_sInf_ratio_eq [Fintype W] (e : V ≃ W) (f : Finset V → ℕ)
 noncomputable def outVertexIsoperimetric (D : Digraph V) : ℝ :=
   sInf {r : ℝ | ∃ A : Finset V, 0 < A.card ∧ 2 * A.card ≤ Fintype.card V ∧
     r = ((D.extBoundary (A : Set V)).ncard : ℝ) / A.card}
+
 lemma outVertexIsoperimetric_def (D : Digraph V) :
     D.outVertexIsoperimetric =
       sInf {r : ℝ | ∃ A : Finset V, 0 < A.card ∧ 2 * A.card ≤ Fintype.card V ∧
         r = ((D.extBoundary (A : Set V)).ncard : ℝ) / A.card} := rfl
+
 /-- The in-vertex-isoperimetric number of a finite digraph `D`, equal to
 `D.reverse.outVertexIsoperimetric`. -/
 noncomputable def inVertexIsoperimetric (D : Digraph V) : ℝ := D.reverse.outVertexIsoperimetric
+
 lemma inVertexIsoperimetric_def (D : Digraph V) :
     D.inVertexIsoperimetric = D.reverse.outVertexIsoperimetric := rfl
+
 @[simp, grind =] theorem outVertexIsoperimetric_reverse (D : Digraph V) :
     D.reverse.outVertexIsoperimetric = D.inVertexIsoperimetric := rfl
+
 @[simp, grind =] theorem inVertexIsoperimetric_reverse (D : Digraph V) :
     D.reverse.inVertexIsoperimetric = D.outVertexIsoperimetric := by
   rw [inVertexIsoperimetric_def, reverse_reverse]
+
 /-- Every valid subset `A` (`0 < |A|` and `2|A| ≤ |V|`) bounds `D.outVertexIsoperimetric` above. -/
 theorem outVertexIsoperimetric_le_div (D : Digraph V) {A : Finset V} (hpos : 0 < A.card)
     (hhalf : 2 * A.card ≤ Fintype.card V) :
     D.outVertexIsoperimetric ≤ ((D.extBoundary (A : Set V)).ncard : ℝ) / A.card := by
   rw [outVertexIsoperimetric_def]
   exact csInf_le ⟨0, by rintro _ ⟨_, _, _, rfl⟩; positivity⟩ ⟨A, hpos, hhalf, rfl⟩
+
 /-- When `2 ≤ Fintype.card V`, `D.outVertexIsoperimetric` is attained by a valid subset `A`. -/
 theorem exists_finset_outVertexIsoperimetric_eq (D : Digraph V) (hcard : 2 ≤ Fintype.card V) :
     ∃ A : Finset V, 0 < A.card ∧ 2 * A.card ≤ Fintype.card V ∧
       D.outVertexIsoperimetric = ((D.extBoundary (A : Set V)).ncard : ℝ) / A.card := by
   rw [outVertexIsoperimetric_def]
   exact exists_finset_sInf_ratio_eq hcard fun B ↦ (D.extBoundary (B : Set V)).ncard
+
 /-- Lower-bound characterization of `D.outVertexIsoperimetric` when `2 ≤ Fintype.card V`. -/
 theorem le_outVertexIsoperimetric_iff (D : Digraph V) (hcard : 2 ≤ Fintype.card V) {c : ℝ} :
     c ≤ D.outVertexIsoperimetric ↔
@@ -192,6 +214,7 @@ theorem le_outVertexIsoperimetric_iff (D : Digraph V) (hcard : 2 ≤ Fintype.car
   refine ⟨fun hc A hpos hhalf ↦ hc.trans (D.outVertexIsoperimetric_le_div hpos hhalf), fun h ↦ ?_⟩
   obtain ⟨A, hpos, hhalf, hA⟩ := D.exists_finset_outVertexIsoperimetric_eq hcard
   exact hA ▸ h A hpos hhalf
+
 /-- The out-vertex-isoperimetric number is always nonnegative. -/
 theorem outVertexIsoperimetric_nonneg (D : Digraph V) : 0 ≤ D.outVertexIsoperimetric := by
   by_cases hcard : 2 ≤ Fintype.card V
@@ -200,9 +223,11 @@ theorem outVertexIsoperimetric_nonneg (D : Digraph V) : 0 ≤ D.outVertexIsoperi
         r = ((D.extBoundary (A : Set V)).ncard : ℝ) / A.card} = ∅ :=
       Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨_, h1, h2, _⟩ ↦ by omega
     rw [outVertexIsoperimetric_def, hempty, Real.sInf_empty]
+
 /-- The in-vertex-isoperimetric number is always nonnegative. -/
 theorem inVertexIsoperimetric_nonneg (D : Digraph V) : 0 ≤ D.inVertexIsoperimetric :=
   D.reverse.outVertexIsoperimetric_nonneg
+
 /-- Every strongly connected finite digraph on `≥ 2` vertices has `0 < D.outVertexIsoperimetric`. -/
 theorem IsStronglyConnected.outVertexIsoperimetric_pos {D : Digraph V}
     (hsc : D.IsStronglyConnected) (hcard : 2 ≤ Fintype.card V) :
@@ -217,10 +242,12 @@ theorem IsStronglyConnected.outVertexIsoperimetric_pos {D : Digraph V}
   have hBpos : 0 < (D.extBoundary (A : Set V)).ncard :=
     (Set.ncard_pos (Set.toFinite _)).mpr ⟨v, ⟨u, hu, huv⟩, hv⟩
   positivity
+
 /-- Deleting self-loops leaves `D.outVertexIsoperimetric` unchanged. -/
 @[simp] theorem outVertexIsoperimetric_loopless (D : Digraph V) :
     D.loopless.outVertexIsoperimetric = D.outVertexIsoperimetric := by
   simp only [outVertexIsoperimetric_def, extBoundary_loopless]
+
 /-- Digraph isomorphisms preserve `outVertexIsoperimetric`. -/
 theorem Iso.outVertexIsoperimetric_eq [Fintype W] {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     E.outVertexIsoperimetric = D.outVertexIsoperimetric :=
@@ -229,6 +256,7 @@ theorem Iso.outVertexIsoperimetric_eq [Fintype W] {D : Digraph V} {E : Digraph W
       have hcoe : ((A.map φ.toEquiv.toEmbedding : Finset W) : Set W) = φ '' (A : Set V) := by
         ext w; simp
       rw [hcoe, φ.extBoundary_image, Set.ncard_image_of_injective _ φ.injective]
+
 /-- Digraph isomorphisms preserve `inVertexIsoperimetric`. -/
 theorem Iso.inVertexIsoperimetric_eq [Fintype W] {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     E.inVertexIsoperimetric = D.inVertexIsoperimetric := φ.reverse.outVertexIsoperimetric_eq
@@ -257,12 +285,14 @@ theorem outVertexIsoperimetric_le_ceil_div_floor (D : Digraph V) (hcard : 3 ≤ 
       D.outVertexIsoperimetric_le_div (by omega) (by omega)
     _ ≤ (((Fintype.card V + 1) / 2 : ℕ) : ℝ) / ((Fintype.card V / 2 : ℕ) : ℝ) := by
       rw [hAcard]; gcongr
+
 /-- Universal upper bound `D.outVertexIsoperimetric ≤ 2` for every digraph on `≥ 3` vertices. -/
 theorem outVertexIsoperimetric_le_two (D : Digraph V) (hcard : 3 ≤ Fintype.card V) :
     D.outVertexIsoperimetric ≤ 2 := by
   refine (D.outVertexIsoperimetric_le_ceil_div_floor hcard).trans ?_
   rw [div_le_iff₀ (by exact_mod_cast (by omega : 0 < Fintype.card V / 2))]
   exact_mod_cast (show (Fintype.card V + 1) / 2 ≤ 2 * (Fintype.card V / 2) by omega)
+
 /-- For every digraph on an even number `≥ 2` of vertices, `D.outVertexIsoperimetric ≤ 1`. -/
 theorem outVertexIsoperimetric_le_one_of_even (D : Digraph V) (hcard : 2 ≤ Fintype.card V)
     (heven : Even (Fintype.card V)) : D.outVertexIsoperimetric ≤ 1 := by
@@ -313,6 +343,7 @@ variable {V : Type*} [Fintype V]
 @[simp] theorem outDegree_toDigraph (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
     G.toDigraph.outDegree v = G.degree v := by
   rw [Digraph.outDegree_def, ← G.ncard_neighborSet]; congr 1
+
 /-- The maximum outdegree of `G.toDigraph` equals `G.maxDegree`. -/
 @[simp, grind =] theorem maxOutDegree_toDigraph (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.toDigraph.maxOutDegree = G.maxDegree :=
@@ -320,6 +351,7 @@ variable {V : Type*} [Fintype V]
       rw [outDegree_toDigraph]; exact G.degree_le_maxDegree v)
     (G.maxDegree_le_of_forall_degree_le _ fun v ↦
       outDegree_toDigraph G v ▸ G.toDigraph.outDegree_le_maxOutDegree v)
+
 @[simp] theorem maxInDegree_toDigraph (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.toDigraph.maxInDegree = G.maxDegree := by
   rw [← Digraph.maxOutDegree_reverse, reverse_toDigraph, maxOutDegree_toDigraph]
@@ -330,10 +362,13 @@ variable {V W : Type*}
 
 /-- The exterior vertex boundary `G.toDigraph.extBoundary A` of `A` in a simple graph `G`. -/
 def extBoundarySet (G : SimpleGraph V) (A : Set V) : Set V := G.toDigraph.extBoundary A
+
 lemma extBoundarySet_def (G : SimpleGraph V) (A : Set V) :
     G.extBoundarySet A = G.toDigraph.extBoundary A := rfl
+
 @[simp, grind =] theorem mem_extBoundarySet_iff {G : SimpleGraph V} {A : Set V} {v : V} :
     v ∈ G.extBoundarySet A ↔ (∃ u ∈ A, G.Adj u v) ∧ v ∉ A := by simp [extBoundarySet_def]
+
 theorem Iso.extBoundarySet_image {G : SimpleGraph V} {H : SimpleGraph W} (φ : G ≃g H)
     (A : Set V) : H.extBoundarySet (φ '' A) = φ '' G.extBoundarySet A := by
   let ψ : G.toDigraph.Iso H.toDigraph := { toEquiv := φ.toEquiv, map_rel_iff' := φ.map_rel_iff }
@@ -347,16 +382,20 @@ variable {V W : Type*} [Fintype V]
 -/
 noncomputable def vertexIsoperimetric (G : SimpleGraph V) : ℝ :=
   G.toDigraph.outVertexIsoperimetric
+
 lemma vertexIsoperimetric_def (G : SimpleGraph V) :
     G.vertexIsoperimetric = G.toDigraph.outVertexIsoperimetric := rfl
+
 /-- The unnormalized edge-isoperimetric number `h_E(G)` of a finite simple graph `G`. -/
 noncomputable def edgeIsoperimetric (G : SimpleGraph V) : ℝ :=
   sInf {r : ℝ | ∃ A : Finset V, 0 < A.card ∧ 2 * A.card ≤ Fintype.card V ∧
     r = (G.toDigraph.outCutArcCount A : ℝ) / A.card}
+
 lemma edgeIsoperimetric_def (G : SimpleGraph V) :
     G.edgeIsoperimetric =
       sInf {r : ℝ | ∃ A : Finset V, 0 < A.card ∧ 2 * A.card ≤ Fintype.card V ∧
         r = (G.toDigraph.outCutArcCount A : ℝ) / A.card} := rfl
+
 /-- `G.toDigraph.outCutArcCount A` equals the number of crossing edges between `A` and `Aᶜ`. -/
 theorem outCutArcCount_toDigraph_eq_card_crossingEdges [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (A : Finset V) :
@@ -375,32 +414,38 @@ theorem outCutArcCount_toDigraph_eq_card_crossingEdges [DecidableEq V] (G : Simp
     (fun e he ↦ by
       obtain ⟨heG, u, hu, v, hv, rfl⟩ := Finset.mem_filter.mp he
       exact ⟨(u, v), by simp [hu, hv, (G.mem_edgeSet).mp (G.mem_edgeFinset.mp heG)], rfl⟩)
+
 /-- Every valid subset `A` yields an upper bound on `G.vertexIsoperimetric`. -/
 theorem vertexIsoperimetric_le_div (G : SimpleGraph V) {A : Finset V} (hpos : 0 < A.card)
     (hhalf : 2 * A.card ≤ Fintype.card V) :
     G.vertexIsoperimetric ≤ ((G.extBoundarySet (A : Set V)).ncard : ℝ) / A.card :=
   G.toDigraph.outVertexIsoperimetric_le_div hpos hhalf
+
 /-- When `2 ≤ Fintype.card V`, `G.vertexIsoperimetric` is attained by a valid subset `A`. -/
 theorem exists_finset_vertexIsoperimetric_eq (G : SimpleGraph V) (hcard : 2 ≤ Fintype.card V) :
     ∃ A : Finset V, 0 < A.card ∧ 2 * A.card ≤ Fintype.card V ∧
       G.vertexIsoperimetric = ((G.extBoundarySet (A : Set V)).ncard : ℝ) / A.card :=
   G.toDigraph.exists_finset_outVertexIsoperimetric_eq hcard
+
 /-- Every valid subset `A` yields an upper bound on `G.edgeIsoperimetric`. -/
 theorem edgeIsoperimetric_le_div (G : SimpleGraph V) {A : Finset V} (hpos : 0 < A.card)
     (hhalf : 2 * A.card ≤ Fintype.card V) :
     G.edgeIsoperimetric ≤ (G.toDigraph.outCutArcCount A : ℝ) / A.card := by
   rw [edgeIsoperimetric_def]
   exact csInf_le ⟨0, by rintro _ ⟨_, _, _, rfl⟩; positivity⟩ ⟨A, hpos, hhalf, rfl⟩
+
 /-- When `2 ≤ Fintype.card V`, `G.edgeIsoperimetric` is attained by a valid subset `A`. -/
 theorem exists_finset_edgeIsoperimetric_eq (G : SimpleGraph V) (hcard : 2 ≤ Fintype.card V) :
     ∃ A : Finset V, 0 < A.card ∧ 2 * A.card ≤ Fintype.card V ∧
       G.edgeIsoperimetric = (G.toDigraph.outCutArcCount A : ℝ) / A.card :=
   Digraph.exists_finset_sInf_ratio_eq hcard G.toDigraph.outCutArcCount
+
 /-- Graph isomorphisms preserve `vertexIsoperimetric`. -/
 theorem Iso.vertexIsoperimetric_eq [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W}
     (φ : G ≃g H) : H.vertexIsoperimetric = G.vertexIsoperimetric := by
   let ψ : G.toDigraph.Iso H.toDigraph := { toEquiv := φ.toEquiv, map_rel_iff' := φ.map_rel_iff }
   exact ψ.outVertexIsoperimetric_eq
+
 /-- Graph isomorphisms preserve `edgeIsoperimetric`. -/
 theorem Iso.edgeIsoperimetric_eq [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W}
     (φ : G ≃g H) : H.edgeIsoperimetric = G.edgeIsoperimetric :=
@@ -424,6 +469,7 @@ theorem Iso.edgeIsoperimetric_eq [Fintype W] {G : SimpleGraph V} {H : SimpleGrap
             fun hv ↦ hq.2.1 ⟨φ.symm q.2, hv, φ.apply_symm_apply q.2⟩,
             (toDigraph_adj G _ _).mpr (φ.map_rel_iff.mp (by simpa [huq] using hq.2.2))⟩,
             Prod.ext huq (φ.apply_symm_apply q.2)⟩)).symm
+
 /-- If `∀ v, G.degree v ≤ d`, then `G.edgeIsoperimetric ≤ d * G.vertexIsoperimetric`. -/
 theorem edgeIsoperimetric_le_mul_vertexIsoperimetric (G : SimpleGraph V) [DecidableRel G.Adj]
     {d : ℕ} (hdeg : ∀ v : V, G.degree v ≤ d) (hcard : 2 ≤ Fintype.card V) :
@@ -434,6 +480,7 @@ theorem edgeIsoperimetric_le_mul_vertexIsoperimetric (G : SimpleGraph V) [Decida
       have h := Digraph.outCutArcCount_le_mul_ncard_extBoundary G.toDigraph A fun v ↦ by
         rw [← Digraph.outDegree_reverse, reverse_toDigraph, outDegree_toDigraph]; exact hdeg v
       exact_mod_cast h
+
 /-- Specialization of `edgeIsoperimetric_le_mul_vertexIsoperimetric` to `d = G.maxDegree`. -/
 theorem edgeIsoperimetric_le_maxDegree_mul_vertexIsoperimetric (G : SimpleGraph V)
     [DecidableRel G.Adj] (hcard : 2 ≤ Fintype.card V) :
@@ -481,6 +528,7 @@ theorem IsBalanced.ncard_extBoundary_reverse_le {D : Digraph V} (hbal : D.IsBala
       ⟨(v, u), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hvA, hu, (reverse_adj D u v).mp hvu⟩, rfl⟩
   exact hrev.trans ((isBalanced_iff_forall_outCutArcCount_eq_inCutArcCount.mp hbal Af).symm ▸
     outCutArcCount_le_mul_ncard_extBoundary D Af D.inDegree_le_maxInDegree)
+
 /-- In a finite balanced digraph `D`, the undirected vertex boundary of `A` in
 `D.toSimpleGraphInclusive` has size at most `(D.maxInDegree + 1) * |∂⁺ A|`. -/
 theorem IsBalanced.ncard_extBoundarySet_toSimpleGraphInclusive_le {D : Digraph V}
@@ -494,6 +542,7 @@ theorem IsBalanced.ncard_extBoundarySet_toSimpleGraphInclusive_le {D : Digraph V
     _ ≤ (D.extBoundary A).ncard + D.maxInDegree * (D.extBoundary A).ncard :=
       Nat.add_le_add_left (hbal.ncard_extBoundary_reverse_le A) _
     _ = (D.maxInDegree + 1) * (D.extBoundary A).ncard := by ring
+
 /-- `D.outVertexIsoperimetric ≤ D.toSimpleGraphInclusive.vertexIsoperimetric`. -/
 theorem outVertexIsoperimetric_le_toSimpleGraphInclusive (D : Digraph V) :
     D.outVertexIsoperimetric ≤ D.toSimpleGraphInclusive.vertexIsoperimetric := by
@@ -512,11 +561,13 @@ theorem outVertexIsoperimetric_le_toSimpleGraphInclusive (D : Digraph V) :
           r = (f A : ℝ) / A.card} = ∅ := fun f ↦ Set.eq_empty_iff_forall_notMem.mpr
       fun _ ⟨_, h1, h2, _⟩ ↦ by omega
     rw [hempty, hempty]
+
 /-- `D.inVertexIsoperimetric ≤ D.toSimpleGraphInclusive.vertexIsoperimetric`. -/
 theorem inVertexIsoperimetric_le_toSimpleGraphInclusive (D : Digraph V) :
     D.inVertexIsoperimetric ≤ D.toSimpleGraphInclusive.vertexIsoperimetric := by
   rw [inVertexIsoperimetric_def, ← toSimpleGraphInclusive_reverse]
   exact D.reverse.outVertexIsoperimetric_le_toSimpleGraphInclusive
+
 /-- In a finite balanced digraph on `≥ 2` vertices,
 `D.toSimpleGraphInclusive.vertexIsoperimetric ≤ (D.maxInDegree + 1) * D.outVertexIsoperimetric`. -/
 theorem IsBalanced.vertexIsoperimetric_toSimpleGraphInclusive_le {D : Digraph V}
@@ -528,6 +579,7 @@ theorem IsBalanced.vertexIsoperimetric_toSimpleGraphInclusive_le {D : Digraph V}
     (fun A ↦ (D.toSimpleGraphInclusive.toDigraph.extBoundary (A : Set V)).ncard)
     (fun A ↦ (D.extBoundary (A : Set V)).ncard) fun A _ _ ↦ by
       exact_mod_cast hbal.ncard_extBoundarySet_toSimpleGraphInclusive_le (A : Set V)
+
 /-- In a finite balanced digraph on `≥ 2` vertices,
 `D.inVertexIsoperimetric ≤ D.maxInDegree * D.outVertexIsoperimetric`. -/
 theorem IsBalanced.inVertexIsoperimetric_le {D : Digraph V} (hbal : D.IsBalanced)
@@ -538,6 +590,7 @@ theorem IsBalanced.inVertexIsoperimetric_le {D : Digraph V} (hbal : D.IsBalanced
     (fun A ↦ (D.reverse.extBoundary (A : Set V)).ncard)
     (fun A ↦ (D.extBoundary (A : Set V)).ncard) fun A _ _ ↦ by
       exact_mod_cast hbal.ncard_extBoundary_reverse_le (A : Set V)
+
 /-- In a finite balanced digraph on `≥ 2` vertices,
 `D.toSimpleGraphInclusive.vertexIsoperimetric ≤ (D.maxOutDegree + 1) * D.inVertexIsoperimetric`. -/
 theorem IsBalanced.vertexIsoperimetric_toSimpleGraphInclusive_le_inVertexIsoperimetric
@@ -546,6 +599,7 @@ theorem IsBalanced.vertexIsoperimetric_toSimpleGraphInclusive_le_inVertexIsoperi
       (D.maxOutDegree + 1 : ℝ) * D.inVertexIsoperimetric := by
   simpa only [toSimpleGraphInclusive_reverse, maxInDegree_reverse, outVertexIsoperimetric_reverse]
     using hbal.reverse.vertexIsoperimetric_toSimpleGraphInclusive_le hcard
+
 /-- In a strongly connected balanced finite digraph on `≥ 2` vertices,
 `D.outVertexIsoperimetric / D.maxOutDegree ≤ D.inVertexIsoperimetric`. -/
 theorem IsBalanced.outVertexIsoperimetric_div_le_inVertexIsoperimetric {D : Digraph V}
@@ -573,15 +627,18 @@ theorem isVertexTransitive_top : (⊤ : SimpleGraph V).IsVertexTransitive := by
   classical
   exact fun u v ↦
     ⟨{ toEquiv := Equiv.swap u v, map_rel_iff' := by simp }, Equiv.swap_apply_left u v⟩
+
 theorem isVertexTransitive_bot : (⊥ : SimpleGraph V).IsVertexTransitive := by
   classical
   exact fun u v ↦
     ⟨{ toEquiv := Equiv.swap u v, map_rel_iff' := by simp }, Equiv.swap_apply_left u v⟩
+
 /-- Graph isomorphisms preserve and reflect vertex-transitivity. -/
 theorem Iso.isVertexTransitive_iff {G : SimpleGraph V} {H : SimpleGraph W} (φ : G ≃g H) :
     G.IsVertexTransitive ↔ H.IsVertexTransitive :=
   ⟨fun h x y ↦ let ⟨ψ, hψ⟩ := h (φ.symm x) (φ.symm y); ⟨φ.symm.trans (ψ.trans φ), by simp [hψ]⟩,
    fun h u v ↦ let ⟨ψ, hψ⟩ := h (φ u) (φ v); ⟨φ.trans (ψ.trans φ.symm), by simp [hψ]⟩⟩
+
 /-- Nontrivial positive and negative witnesses for `SimpleGraph.IsVertexTransitive` on `Fin 3`. -/
 theorem exists_fin_three_isVertexTransitive_and_not_isVertexTransitive :
     (∃ G : SimpleGraph (Fin 3), G.IsVertexTransitive) ∧
@@ -849,6 +906,7 @@ theorem cycleFinThree_balanced_and_maxDegrees :
       ((hout 0).ge.trans (cycleFinThree.outDegree_le_maxOutDegree 0)),
     le_antisymm (maxInDegree_le_iff.mpr fun v ↦ (hin v).le)
       ((hin 0).ge.trans (cycleFinThree.inDegree_le_maxInDegree 0))⟩
+
 /-- `cycleFinThree` is strongly connected, has `outVertexIsoperimetric = 1`,
 `inVertexIsoperimetric = 1`, and underlying simple graph `⊤` with `vertexIsoperimetric = 2`
 (attaining both the `n = 3` half-set bound `2` and the Eulerian factor `maxInDegree + 1 = 2`). -/

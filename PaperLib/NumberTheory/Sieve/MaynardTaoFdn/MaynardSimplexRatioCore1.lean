@@ -611,7 +611,7 @@ theorem maynardSup_ge_two_mul_div (k : ℕ) :
   rw [← simplexRatio_const_one k]
   exact simplexRatio_le_maynardSup h1
 
-/-! ### Product Test Functions and Chebyshev Lower Bound -/
+/-! ### Product Test Functions and Box Integral Helpers -/
 
 /-- Symmetric product test function `F(t) = ∏_i g(t_i)`. -/
 def prodTestFn (k : ℕ) (g : ℝ → ℝ) (t : Fin k → ℝ) : ℝ :=

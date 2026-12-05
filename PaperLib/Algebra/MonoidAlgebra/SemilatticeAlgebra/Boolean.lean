@@ -189,6 +189,7 @@ theorem toFinsupp_injective : Function.Injective (toFinsupp (R := R) (L := L))
 
 /-- Coordinate of `x : SemilatticeAlgebra R L` at `l : L`. -/
 @[expose] def coeff (x : SemilatticeAlgebra R L) (l : L) : R := x.toFinsupp l
+
 lemma coeff_def (x : SemilatticeAlgebra R L) (l : L) : x.coeff l = x.toFinsupp l := rfl
 
 /-- Coordinatewise extensionality for `SemilatticeAlgebra R L`. -/
@@ -197,28 +198,40 @@ theorem ext_coeff {x y : SemilatticeAlgebra R L} (h : ∀ l : L, x.coeff l = y.c
 
 /-- Construct an element of `SemilatticeAlgebra R L` from `f : L →₀ R`. -/
 @[expose] def ofFinsupp (f : L →₀ R) : SemilatticeAlgebra R L := ⟨f⟩
+
 lemma ofFinsupp_def (f : L →₀ R) : ofFinsupp f = ⟨f⟩ := rfl
+
 @[simp, grind =] theorem toFinsupp_ofFinsupp (f : L →₀ R) : (ofFinsupp f).toFinsupp = f := rfl
+
 @[simp, grind =] theorem ofFinsupp_toFinsupp (x : SemilatticeAlgebra R L) :
     ofFinsupp x.toFinsupp = x := rfl
+
 @[simp, grind =] theorem coeff_ofFinsupp (f : L →₀ R) (l : L) : (ofFinsupp f).coeff l = f l := rfl
 
 /-- Scalar-weighted basis element `r · e_l` in `SemilatticeAlgebra R L`. -/
 @[expose] noncomputable def single (l : L) (r : R) : SemilatticeAlgebra R L := ⟨Finsupp.single l r⟩
+
 lemma single_def (l : L) (r : R) : single l r = ⟨Finsupp.single l r⟩ := rfl
+
 @[simp, grind =] theorem toFinsupp_single (l : L) (r : R) :
     (single l r).toFinsupp = Finsupp.single l r := rfl
 
 /-- Unit basis vector `e_l = 1 · l` in `SemilatticeAlgebra R L`. -/
 @[expose] noncomputable def of (l : L) : SemilatticeAlgebra R L := ⟨Finsupp.single l 1⟩
+
 lemma of_def (l : L) : of (R := R) l = ⟨Finsupp.single l 1⟩ := rfl
+
 theorem single_one_eq_of (l : L) : single l (1 : R) = of l := rfl
+
 @[simp, grind =] theorem toFinsupp_of (l : L) :
     (of (R := R) l).toFinsupp = Finsupp.single l 1 := rfl
+
 @[simp, grind =] theorem coeff_of_self (l : L) : (of (R := R) l).coeff l = 1 :=
   Finsupp.single_eq_same
+
 @[simp, grind =] theorem coeff_of [DecidableEq L] (l m : L) :
     (of (R := R) l).coeff m = if l = m then 1 else 0 := Finsupp.single_apply
+
 theorem coeff_of_of_ne {l m : L} (h : l ≠ m) : (of (R := R) l).coeff m = 0 :=
   Finsupp.single_eq_of_ne h.symm
 
@@ -231,7 +244,9 @@ theorem coeff_of_of_ne {l m : L} (h : l ≠ m) : (of (R := R) l).coeff m = 0 :=
 
 /-- Finite support `{l ∈ L | x.coeff l ≠ 0}` of `x : SemilatticeAlgebra R L`. -/
 @[expose] def support (x : SemilatticeAlgebra R L) : Finset L := x.toFinsupp.support
+
 lemma support_def (x : SemilatticeAlgebra R L) : x.support = x.toFinsupp.support := rfl
+
 @[simp, grind =] theorem mem_support_iff {x : SemilatticeAlgebra R L} {l : L} :
     l ∈ x.support ↔ x.coeff l ≠ 0 := Finsupp.mem_support_iff
 
@@ -254,13 +269,18 @@ noncomputable instance instAddCommMonoid : AddCommMonoid (SemilatticeAlgebra R L
   add_comm x y := toFinsupp_injective (add_comm x.toFinsupp y.toFinsupp)
 
 @[simp, grind =] theorem toFinsupp_zero : (0 : SemilatticeAlgebra R L).toFinsupp = 0 := rfl
+
 @[simp, grind =] theorem toFinsupp_add (x y : SemilatticeAlgebra R L) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_nsmul (n : ℕ) (x : SemilatticeAlgebra R L) :
     (n • x).toFinsupp = n • x.toFinsupp := rfl
+
 @[simp, grind =] theorem coeff_zero (l : L) : (0 : SemilatticeAlgebra R L).coeff l = 0 := rfl
+
 @[simp, grind =] theorem coeff_add (x y : SemilatticeAlgebra R L) (l : L) :
     (x + y).coeff l = x.coeff l + y.coeff l := rfl
+
 @[simp, grind =] theorem coeff_nsmul (n : ℕ) (x : SemilatticeAlgebra R L) (l : L) :
     (n • x).coeff l = n • x.coeff l := rfl
 
@@ -269,6 +289,7 @@ noncomputable instance instAddCommMonoid : AddCommMonoid (SemilatticeAlgebra R L
 
 @[simp, grind =] theorem support_zero : (0 : SemilatticeAlgebra R L).support = ∅ :=
   Finsupp.support_zero
+
 @[simp, grind =] theorem support_eq_empty {x : SemilatticeAlgebra R L} :
     x.support = ∅ ↔ x = 0 :=
   ⟨fun h ↦ toFinsupp_injective (Finsupp.support_eq_empty.mp h), fun h ↦ h ▸ support_zero⟩
@@ -299,8 +320,10 @@ noncomputable instance instModule : Module R (SemilatticeAlgebra R L) where
 
 @[simp, grind =] theorem toFinsupp_smul (r : R) (x : SemilatticeAlgebra R L) :
     (r • x).toFinsupp = r • x.toFinsupp := rfl
+
 @[simp, grind =] theorem coeff_smul (r : R) (x : SemilatticeAlgebra R L) (l : L) :
     (r • x).coeff l = r * x.coeff l := rfl
+
 @[simp, grind =] theorem smul_of (r : R) (l : L) : r • of (R := R) l = single l r :=
   ext_coeff fun _ ↦ by simp [coeff_def, of_def, single_def]
 
@@ -434,10 +457,13 @@ noncomputable instance instAddCommGroup : AddCommGroup (SemilatticeAlgebra R L) 
 
 @[simp, grind =] theorem toFinsupp_neg (x : SemilatticeAlgebra R L) :
     (-x).toFinsupp = -x.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_sub (x y : SemilatticeAlgebra R L) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := rfl
+
 @[simp, grind =] theorem coeff_neg (x : SemilatticeAlgebra R L) (l : L) :
     (-x).coeff l = -x.coeff l := rfl
+
 @[simp, grind =] theorem coeff_sub (x y : SemilatticeAlgebra R L) (l : L) :
     (x - y).coeff l = x.coeff l - y.coeff l := rfl
 
@@ -460,7 +486,9 @@ variable {R L : Type*} [Semiring R] [SemilatticeInf L] [OrderTop L]
 
 /-- Multiplicative identity `1 = of ⊤` on `SemilatticeAlgebra R L` when `[OrderTop L]`. -/
 noncomputable instance instOne : One (SemilatticeAlgebra R L) where one := of ⊤
+
 theorem one_def : (1 : SemilatticeAlgebra R L) = of ⊤ := rfl
+
 @[simp, grind =] theorem toFinsupp_one :
     (1 : SemilatticeAlgebra R L).toFinsupp = Finsupp.single ⊤ 1 := rfl
 
@@ -510,9 +538,11 @@ noncomputable def equivFormalSumAlgebra :
 variable (R L) in
 lemma equivFormalSumAlgebra_def (x : SemilatticeAlgebra R L) :
     (equivFormalSumAlgebra R L x).toFinsupp = x.toFinsupp := by rfl
+
 variable (R L) in
 @[simp, grind =] theorem toFinsupp_equivFormalSumAlgebra (x : SemilatticeAlgebra R L) :
     (equivFormalSumAlgebra R L x).toFinsupp = x.toFinsupp := by rfl
+
 variable (R L) in
 @[simp, grind =] theorem equivFormalSumAlgebra_of (l : L) :
     equivFormalSumAlgebra R L (of l) = FormalSumAlgebra.single l := by rfl
@@ -558,8 +588,10 @@ private lemma zmod_two_mul_self (r : ZMod 2) : r * r = r := by
 
 @[simp, grind =] theorem neg_eq_self (x : SemilatticeAlgebra (ZMod 2) L) : -x = x := by
   rw [neg_eq_iff_add_eq_zero, add_self]
+
 theorem sub_eq_add (x y : SemilatticeAlgebra (ZMod 2) L) : x - y = x + y := by
   rw [sub_eq_add_neg, neg_eq_self]
+
 theorem add_eq_zero_iff_eq {x y : SemilatticeAlgebra (ZMod 2) L} : x + y = 0 ↔ x = y := by
   rw [add_eq_zero_iff_eq_neg, neg_eq_self]
 
@@ -584,6 +616,7 @@ theorem add_eq_zero_iff_eq {x y : SemilatticeAlgebra (ZMod 2) L} : x + y = 0 ↔
 
 theorem coeff_eq_one_iff_mem_support {x : SemilatticeAlgebra (ZMod 2) L} {l : L} :
     x.coeff l = 1 ↔ l ∈ x.support := by rw [mem_support_iff, zmod_two_ne_zero_iff]
+
 theorem coeff_eq_zero_iff_notMem_support {x : SemilatticeAlgebra (ZMod 2) L} {l : L} :
     x.coeff l = 0 ↔ l ∉ x.support := by rw [mem_support_iff, not_not]
 
@@ -624,12 +657,16 @@ noncomputable def supportEquiv : SemilatticeAlgebra (ZMod 2) L ≃ Finset L wher
 
 variable (L) in
 lemma supportEquiv_def (x : SemilatticeAlgebra (ZMod 2) L) : supportEquiv L x = x.support := by rfl
+
 @[simp, grind =] theorem supportEquiv_apply (x : SemilatticeAlgebra (ZMod 2) L) :
     supportEquiv L x = x.support := by rfl
+
 @[simp, grind =] theorem supportEquiv_symm_apply (s : Finset L) :
     (supportEquiv L).symm s = ∑ l ∈ s, of l := by rfl
+
 @[simp, grind =] theorem sum_support_of (x : SemilatticeAlgebra (ZMod 2) L) :
     ∑ l ∈ x.support, of l = x := (supportEquiv L).left_inv x
+
 @[simp, grind =] theorem support_sum_of (s : Finset L) :
     (∑ l ∈ s, of (R := ZMod 2) l).support = s := (supportEquiv L).right_inv s
 
@@ -717,12 +754,17 @@ noncomputable instance instBooleanAlgebra : BooleanAlgebra (SemilatticeAlgebra (
   _root_.BooleanRing.toBooleanAlgebra
 
 @[simp, grind =] theorem top_eq_one : (⊤ : SemilatticeAlgebra (ZMod 2) L) = 1 := rfl
+
 @[simp, grind =] theorem bot_eq_zero : (⊥ : SemilatticeAlgebra (ZMod 2) L) = 0 := rfl
+
 @[simp, grind =] theorem inf_eq_mul (x y : SemilatticeAlgebra (ZMod 2) L) : x ⊓ y = x * y := rfl
+
 @[simp, grind =] theorem sup_eq_add_add_mul (x y : SemilatticeAlgebra (ZMod 2) L) :
     x ⊔ y = x + y + x * y := rfl
+
 @[simp, grind =] theorem compl_eq_one_add (x : SemilatticeAlgebra (ZMod 2) L) :
     xᶜ = 1 + x := rfl
+
 @[grind =] theorem le_iff_mul_eq_left {x y : SemilatticeAlgebra (ZMod 2) L} :
     x ≤ y ↔ x * y = x := by rw [← inf_eq_left, inf_eq_mul]
 

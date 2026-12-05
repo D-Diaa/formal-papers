@@ -55,20 +55,26 @@ def Ideal.IsLinkedMod (G J K : Ideal R) : Prop :=
 @[grind =]
 theorem Ideal.isLinkedMod_iff {G J K : Ideal R} :
     G.IsLinkedMod J K ↔ G ≤ J ∧ G ≤ K ∧ K = G.colon J ∧ J = G.colon K := Iff.rfl
+
 /-- Left containment `G ≤ J` for ideals linked modulo `G`. -/
 theorem Ideal.IsLinkedMod.le_left {G J K : Ideal R} (h : G.IsLinkedMod J K) : G ≤ J := h.1
+
 /-- Right containment `G ≤ K` for ideals linked modulo `G`. -/
 theorem Ideal.IsLinkedMod.le_right {G J K : Ideal R} (h : G.IsLinkedMod J K) : G ≤ K := h.2.1
+
 /-- Left colon recovery `K = G.colon J` for ideals linked modulo `G`. -/
 theorem Ideal.IsLinkedMod.eq_colon_left {G J K : Ideal R} (h : G.IsLinkedMod J K) : K = G.colon J :=
   h.2.2.1
+
 /-- Right colon recovery `J = G.colon K` for ideals linked modulo `G`. -/
 theorem Ideal.IsLinkedMod.eq_colon_right {G J K : Ideal R} (h : G.IsLinkedMod J K) :
     J = G.colon K := h.2.2.2
+
 /-- Symmetry of algebraic linkage modulo `G`. -/
 @[symm]
 theorem Ideal.IsLinkedMod.symm {G J K : Ideal R} (h : G.IsLinkedMod J K) : G.IsLinkedMod K J :=
   ⟨h.2.1, h.1, h.2.2.2, h.2.2.1⟩
+
 /-- Commutativity equivalence `G.IsLinkedMod J K ↔ G.IsLinkedMod K J`. -/
 theorem Ideal.isLinkedMod_comm {G J K : Ideal R} : G.IsLinkedMod J K ↔ G.IsLinkedMod K J :=
   ⟨Ideal.IsLinkedMod.symm, Ideal.IsLinkedMod.symm⟩
@@ -77,13 +83,16 @@ theorem Ideal.isLinkedMod_comm {G J K : Ideal R} : G.IsLinkedMod J K ↔ G.IsLin
 theorem Ideal.IsLinkedMod.right_unique {G J K₁ K₂ : Ideal R}
     (h₁ : G.IsLinkedMod J K₁) (h₂ : G.IsLinkedMod J K₂) : K₁ = K₂ :=
   h₁.eq_colon_left.trans h₂.eq_colon_left.symm
+
 /-- Left partner uniqueness: if `J₁` and `J₂` are both linked modulo `G` to `K`, then `J₁ = J₂`. -/
 theorem Ideal.IsLinkedMod.left_unique {G J₁ J₂ K : Ideal R}
     (h₁ : G.IsLinkedMod J₁ K) (h₂ : G.IsLinkedMod J₂ K) : J₁ = J₂ :=
   h₁.eq_colon_right.trans h₂.eq_colon_right.symm
+
 /-- Any ideal `J` participating in `G.IsLinkedMod J K` equals `G.colon (G.colon J)`. -/
 theorem Ideal.IsLinkedMod.colon_colon_left {G J K : Ideal R} (h : G.IsLinkedMod J K) :
     G.colon (G.colon J) = J := by rw [← h.eq_colon_left, ← h.eq_colon_right]
+
 /-- Any ideal `K` participating in `G.IsLinkedMod J K` equals `G.colon (G.colon K)`. -/
 theorem Ideal.IsLinkedMod.colon_colon_right {G J K : Ideal R} (h : G.IsLinkedMod J K) :
     G.colon (G.colon K) = K := h.symm.colon_colon_left
@@ -489,12 +498,15 @@ theorem Ideal.notMem_of_isLinkedMod_sup_span {G Q : Ideal R} {F : R}
 /-- Over any commutative semiring `R`, the ideals `⊥` and `⊤` are linked modulo `⊥`. -/
 theorem Ideal.isLinkedMod_bot_top : (⊥ : Ideal R).IsLinkedMod ⊥ ⊤ :=
   ⟨bot_le, bot_le, (Ideal.colon_set_self ⊥).symm, (Ideal.colon_set_top ⊥).symm⟩
+
 /-- Over any commutative semiring `R`, the ideals `⊤` and `⊥` are linked modulo `⊥`. -/
 theorem Ideal.isLinkedMod_top_bot : (⊥ : Ideal R).IsLinkedMod ⊤ ⊥ := Ideal.isLinkedMod_bot_top.symm
+
 /-- Negative nontrivial witness: over any nontrivial commutative semiring `R`, the zero ideal `⊥` is
 not self-linked modulo `⊥`. -/
 theorem Ideal.not_isLinkedMod_bot_bot [Nontrivial R] : ¬ (⊥ : Ideal R).IsLinkedMod ⊥ ⊥ :=
   fun h ↦ bot_ne_top (h.eq_colon_left.trans (Ideal.colon_set_self ⊥))
+
 /-- Negative nontrivial witness: over any nontrivial commutative semiring `R`, the unit ideal `⊤` is
 not self-linked modulo `⊥`. -/
 theorem Ideal.not_isLinkedMod_bot_top_top [Nontrivial R] : ¬ (⊥ : Ideal R).IsLinkedMod ⊤ ⊤ :=

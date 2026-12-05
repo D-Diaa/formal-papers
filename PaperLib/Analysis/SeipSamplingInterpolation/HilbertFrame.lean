@@ -47,11 +47,13 @@ variable (𝕜) in
 `(‖⟪v i, x⟫_𝕜‖ ^ 2)` is summable with sum at most `B * ‖x‖ ^ 2`. -/
 def IsBesselFamily (v : ι → H) (B : ℝ) : Prop :=
   0 ≤ B ∧ ∀ x : H, Summable (fun i ↦ ‖⟪v i, x⟫_𝕜‖ ^ 2) ∧ (∑' i, ‖⟪v i, x⟫_𝕜‖ ^ 2) ≤ B * ‖x‖ ^ 2
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.IsBesselFamily`. -/
 theorem isBesselFamily_def (v : ι → H) (B : ℝ) : IsBesselFamily 𝕜 v B =
     (0 ≤ B ∧ ∀ x : H, Summable (fun i ↦ ‖⟪v i, x⟫_𝕜‖ ^ 2) ∧
       (∑' i, ‖⟪v i, x⟫_𝕜‖ ^ 2) ≤ B * ‖x‖ ^ 2) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsBesselFamily`. -/
 @[simp, grind =] theorem isBesselFamily_iff {v : ι → H} {B : ℝ} : IsBesselFamily 𝕜 v B ↔
     0 ≤ B ∧ ∀ x : H, Summable (fun i ↦ ‖⟪v i, x⟫_𝕜‖ ^ 2) ∧
@@ -59,9 +61,11 @@ theorem isBesselFamily_def (v : ι → H) (B : ℝ) : IsBesselFamily 𝕜 v B =
 
 /-- Nonnegativity of the Bessel bound `B` for a `B`-Bessel family. -/
 theorem IsBesselFamily.nonneg {v : ι → H} {B : ℝ} (hv : IsBesselFamily 𝕜 v B) : 0 ≤ B := hv.1
+
 /-- Summability of squared inner products `i ↦ ‖⟪v i, x⟫_𝕜‖ ^ 2` for a Bessel family. -/
 theorem IsBesselFamily.summable {v : ι → H} {B : ℝ} (hv : IsBesselFamily 𝕜 v B) (x : H) :
     Summable (fun i ↦ ‖⟪v i, x⟫_𝕜‖ ^ 2) := (hv.2 x).1
+
 /-- Bessel upper bound `(∑' i, ‖⟪v i, x⟫_𝕜‖ ^ 2) ≤ B * ‖x‖ ^ 2`. -/
 theorem IsBesselFamily.tsum_le {v : ι → H} {B : ℝ} (hv : IsBesselFamily 𝕜 v B) (x : H) :
     (∑' i, ‖⟪v i, x⟫_𝕜‖ ^ 2) ≤ B * ‖x‖ ^ 2 := (hv.2 x).2
@@ -84,11 +88,13 @@ variable (𝕜) in
 def IsHilbertFrame (v : ι → H) (A B : ℝ) : Prop :=
   0 < A ∧ A ≤ B ∧ ∀ x : H, Summable (fun i ↦ ‖⟪v i, x⟫_𝕜‖ ^ 2) ∧
     A * ‖x‖ ^ 2 ≤ (∑' i, ‖⟪v i, x⟫_𝕜‖ ^ 2) ∧ (∑' i, ‖⟪v i, x⟫_𝕜‖ ^ 2) ≤ B * ‖x‖ ^ 2
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.IsHilbertFrame`. -/
 theorem isHilbertFrame_def (v : ι → H) (A B : ℝ) : IsHilbertFrame 𝕜 v A B =
     (0 < A ∧ A ≤ B ∧ ∀ x : H, Summable (fun i ↦ ‖⟪v i, x⟫_𝕜‖ ^ 2) ∧
       A * ‖x‖ ^ 2 ≤ (∑' i, ‖⟪v i, x⟫_𝕜‖ ^ 2) ∧ (∑' i, ‖⟪v i, x⟫_𝕜‖ ^ 2) ≤ B * ‖x‖ ^ 2) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsHilbertFrame`. -/
 @[simp, grind =] theorem isHilbertFrame_iff {v : ι → H} {A B : ℝ} : IsHilbertFrame 𝕜 v A B ↔
     0 < A ∧ A ≤ B ∧ ∀ x : H, Summable (fun i ↦ ‖⟪v i, x⟫_𝕜‖ ^ 2) ∧
@@ -110,9 +116,11 @@ theorem IsHilbertFrame.eq_zero_of_forall_inner_eq_zero {v : ι → H} {A B : ℝ
 variable (𝕜) in
 /-- An `A`-tight frame is an `(A, A)`-Hilbert frame. -/
 def IsTightFrame (v : ι → H) (A : ℝ) : Prop := IsHilbertFrame 𝕜 v A A
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.IsTightFrame`. -/
 theorem isTightFrame_def (v : ι → H) (A : ℝ) : IsTightFrame 𝕜 v A = IsHilbertFrame 𝕜 v A A := by rfl
+
 /-- Characterization of `InnerProductSpace.IsTightFrame`. -/
 @[simp, grind =] theorem isTightFrame_iff {v : ι → H} {A : ℝ} :
     IsTightFrame 𝕜 v A ↔ IsHilbertFrame 𝕜 v A A := by rfl
@@ -120,9 +128,11 @@ theorem isTightFrame_def (v : ι → H) (A : ℝ) : IsTightFrame 𝕜 v A = IsHi
 variable (𝕜) in
 /-- A Parseval frame is a `(1, 1)`-Hilbert frame. -/
 def IsParsevalFrame (v : ι → H) : Prop := IsHilbertFrame 𝕜 v 1 1
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.IsParsevalFrame`. -/
 theorem isParsevalFrame_def (v : ι → H) : IsParsevalFrame 𝕜 v = IsHilbertFrame 𝕜 v 1 1 := by rfl
+
 /-- Characterization of `InnerProductSpace.IsParsevalFrame`. -/
 @[simp, grind =] theorem isParsevalFrame_iff {v : ι → H} :
     IsParsevalFrame 𝕜 v ↔ IsHilbertFrame 𝕜 v 1 1 := by rfl
@@ -134,12 +144,14 @@ def IsRieszSequence (v : ι → H) (A B : ℝ) : Prop :=
   0 < A ∧ A ≤ B ∧ ∀ c : ι →₀ 𝕜,
     A * (∑ i ∈ c.support, ‖c i‖ ^ 2) ≤ ‖∑ i ∈ c.support, c i • v i‖ ^ 2 ∧
       ‖∑ i ∈ c.support, c i • v i‖ ^ 2 ≤ B * (∑ i ∈ c.support, ‖c i‖ ^ 2)
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.IsRieszSequence`. -/
 theorem isRieszSequence_def (v : ι → H) (A B : ℝ) : IsRieszSequence 𝕜 v A B =
     (0 < A ∧ A ≤ B ∧ ∀ c : ι →₀ 𝕜,
       A * (∑ i ∈ c.support, ‖c i‖ ^ 2) ≤ ‖∑ i ∈ c.support, c i • v i‖ ^ 2 ∧
         ‖∑ i ∈ c.support, c i • v i‖ ^ 2 ≤ B * (∑ i ∈ c.support, ‖c i‖ ^ 2)) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsRieszSequence`. -/
 @[simp, grind =] theorem isRieszSequence_iff {v : ι → H} {A B : ℝ} : IsRieszSequence 𝕜 v A B ↔
     0 < A ∧ A ≤ B ∧ ∀ c : ι →₀ 𝕜,
@@ -183,10 +195,12 @@ variable (𝕜) in
 /-- An `(A, B)`-Riesz basis of `H` is an `(A, B)`-Riesz sequence with dense `𝕜`-linear span. -/
 def IsRieszBasis (v : ι → H) (A B : ℝ) : Prop :=
   IsRieszSequence 𝕜 v A B ∧ Dense (Submodule.span 𝕜 (Set.range v) : Set H)
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.IsRieszBasis`. -/
 theorem isRieszBasis_def (v : ι → H) (A B : ℝ) : IsRieszBasis 𝕜 v A B =
     (IsRieszSequence 𝕜 v A B ∧ Dense (Submodule.span 𝕜 (Set.range v) : Set H)) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsRieszBasis`. -/
 @[simp, grind =] theorem isRieszBasis_iff {v : ι → H} {A B : ℝ} : IsRieszBasis 𝕜 v A B ↔
     IsRieszSequence 𝕜 v A B ∧ Dense (Submodule.span 𝕜 (Set.range v) : Set H) := by rfl
@@ -543,6 +557,7 @@ variable {𝕜 H ι : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductS
 /-- Bounded linear synthesis operator `T_v^* : ℓ²(ι, 𝕜) →L[𝕜] H` of a `B`-Bessel family. -/
 def IsBesselFamily.synthesisCLM (hv : IsBesselFamily 𝕜 v B) : lp (fun _ : ι ↦ 𝕜) 2 →L[𝕜] H :=
   hv.analysisCLM.adjoint
+
 /-- Definitional equation for `IsBesselFamily.synthesisCLM`. -/
 theorem IsBesselFamily.synthesisCLM_def (hv : IsBesselFamily 𝕜 v B) :
     hv.synthesisCLM = hv.analysisCLM.adjoint := by rfl
@@ -587,9 +602,11 @@ theorem IsBesselFamily.norm_synthesisCLM_le (hv : IsBesselFamily 𝕜 v B) :
 /-- Bounded linear frame operator `S_v := T_v^* ∘ T_v : H →L[𝕜] H` of a Bessel family. -/
 def IsBesselFamily.frameCLM (hv : IsBesselFamily 𝕜 v B) : H →L[𝕜] H :=
   hv.synthesisCLM.comp hv.analysisCLM
+
 /-- Definitional equation for `IsBesselFamily.frameCLM`. -/
 theorem IsBesselFamily.frameCLM_def (hv : IsBesselFamily 𝕜 v B) :
     hv.frameCLM = hv.synthesisCLM.comp hv.analysisCLM := by rfl
+
 /-- Pointwise application `hv.frameCLM x = hv.synthesisCLM (hv.analysisCLM x)`. -/
 theorem IsBesselFamily.frameCLM_apply (hv : IsBesselFamily 𝕜 v B) (x : H) :
     hv.frameCLM x = hv.synthesisCLM (hv.analysisCLM x) := by rfl
@@ -649,12 +666,15 @@ def IsHilbertFrame.frameEquiv (hf : IsHilbertFrame 𝕜 v A B) : H ≃L[𝕜] H 
 /-- Underlying continuous linear map of `hf.frameEquiv` is `hf.isBesselFamily.frameCLM`. -/
 @[simp] theorem IsHilbertFrame.coe_frameEquiv (hf : IsHilbertFrame 𝕜 v A B) :
     (hf.frameEquiv : H →L[𝕜] H) = hf.isBesselFamily.frameCLM := coe_coerciveGramEquiv _ _ _
+
 /-- Pointwise application of `hf.frameEquiv` agrees with `hf.isBesselFamily.frameCLM`. -/
 @[simp] theorem IsHilbertFrame.frameEquiv_apply (hf : IsHilbertFrame 𝕜 v A B) (x : H) :
     hf.frameEquiv x = hf.isBesselFamily.frameCLM x := by rfl
+
 /-- Left inverse identity `S_v⁻¹ (S_v x) = x`. -/
 @[simp] theorem IsHilbertFrame.frameEquiv_symm_frameCLM (hf : IsHilbertFrame 𝕜 v A B) (x : H) :
     hf.frameEquiv.symm (hf.isBesselFamily.frameCLM x) = x := hf.frameEquiv.symm_apply_apply x
+
 /-- Right inverse identity `S_v (S_v⁻¹ x) = x`. -/
 @[simp] theorem IsHilbertFrame.frameCLM_frameEquiv_symm (hf : IsHilbertFrame 𝕜 v A B) (x : H) :
     hf.isBesselFamily.frameCLM (hf.frameEquiv.symm x) = x := hf.frameEquiv.apply_symm_apply x
@@ -684,9 +704,11 @@ theorem IsHilbertFrame.isPositive_frameEquiv_symm (hf : IsHilbertFrame 𝕜 v A 
 
 /-- Canonical dual family `i ↦ S_v⁻¹ (v i)` of an `(A, B)`-Hilbert frame. -/
 def IsHilbertFrame.dualFamily (hf : IsHilbertFrame 𝕜 v A B) (i : ι) : H := hf.frameEquiv.symm (v i)
+
 /-- Definitional equation for `IsHilbertFrame.dualFamily`. -/
 theorem IsHilbertFrame.dualFamily_def (hf : IsHilbertFrame 𝕜 v A B) :
     hf.dualFamily = fun i ↦ hf.frameEquiv.symm (v i) := by rfl
+
 /-- Pointwise evaluation `hf.dualFamily i = hf.frameEquiv.symm (v i)`. -/
 @[simp, grind =] theorem IsHilbertFrame.dualFamily_apply (hf : IsHilbertFrame 𝕜 v A B) (i : ι) :
     hf.dualFamily i = hf.frameEquiv.symm (v i) := by rfl

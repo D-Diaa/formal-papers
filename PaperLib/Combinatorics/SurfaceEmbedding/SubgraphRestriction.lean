@@ -84,8 +84,10 @@ def subDartIncl {H : K.Subgraph} (d : H.coe.Dart) : K.Dart := ⟨(d.fst.1, d.snd
 
 @[simp]
 theorem subDartIncl_fst {H : K.Subgraph} (d : H.coe.Dart) : (subDartIncl d).fst = d.fst.1 := rfl
+
 @[simp]
 theorem subDartIncl_snd {H : K.Subgraph} (d : H.coe.Dart) : (subDartIncl d).snd = d.snd.1 := rfl
+
 @[simp] theorem subDartIncl_symm {H : K.Subgraph} (d : H.coe.Dart) :
     subDartIncl d.symm = (subDartIncl d).symm := rfl
 

@@ -115,6 +115,7 @@ def sigmaEquiv : Γ.Meadow ≃ Σ i : L, Γ.ring i where
   right_inv := fun ⟨_, _⟩ ↦ rfl
 
 @[simp, grind =] theorem sigmaEquiv_apply (x : Γ.Meadow) : Γ.sigmaEquiv x = ⟨x.idx, x.elem⟩ := rfl
+
 @[simp, grind =] theorem sigmaEquiv_symm_apply (p : Σ i : L, Γ.ring i) :
     Γ.sigmaEquiv.symm p = ⟨p.1, p.2⟩ := rfl
 
@@ -130,33 +131,49 @@ theorem ext_hom {x y : Γ.Meadow} (h : x.idx = y.idx) (helem : x.elem = Γ.hom h
 
 /-- Additive neutral element `⟨⊤, 0⟩` of `Γ.Meadow`. -/
 instance instZero : Zero Γ.Meadow := ⟨⟨⊤, 0⟩⟩
+
 /-- Multiplicative neutral element `⟨⊤, 1⟩` of `Γ.Meadow`. -/
 instance instOne : One Γ.Meadow := ⟨⟨⊤, 1⟩⟩
+
 /-- Addition on `Γ.Meadow` via transition to the meet index `x.idx ⊓ y.idx`. -/
 instance instAdd : Add Γ.Meadow :=
   ⟨fun x y ↦ ⟨x.idx ⊓ y.idx, Γ.hom inf_le_left x.elem + Γ.hom inf_le_right y.elem⟩⟩
+
 /-- Fiberwise unary negation on `Γ.Meadow`. -/
 instance instNeg : Neg Γ.Meadow := ⟨fun x ↦ ⟨x.idx, -x.elem⟩⟩
+
 /-- Subtraction on `Γ.Meadow` via transition to the meet index `x.idx ⊓ y.idx`. -/
 instance instSub : Sub Γ.Meadow :=
   ⟨fun x y ↦ ⟨x.idx ⊓ y.idx, Γ.hom inf_le_left x.elem - Γ.hom inf_le_right y.elem⟩⟩
+
 /-- Multiplication on `Γ.Meadow` via transition to the meet index `x.idx ⊓ y.idx`. -/
 instance instMul : Mul Γ.Meadow :=
   ⟨fun x y ↦ ⟨x.idx ⊓ y.idx, Γ.hom inf_le_left x.elem * Γ.hom inf_le_right y.elem⟩⟩
 
 @[simp, grind =] theorem zero_idx : (0 : Γ.Meadow).idx = ⊤ := rfl
+
 @[simp, grind =] theorem zero_elem : (0 : Γ.Meadow).elem = 0 := rfl
+
 @[simp, grind =] theorem one_idx : (1 : Γ.Meadow).idx = ⊤ := rfl
+
 @[simp, grind =] theorem one_elem : (1 : Γ.Meadow).elem = 1 := rfl
+
 @[simp, grind =] theorem add_idx (x y : Γ.Meadow) : (x + y).idx = x.idx ⊓ y.idx := rfl
+
 @[simp, grind =] theorem add_elem (x y : Γ.Meadow) :
     (x + y).elem = Γ.hom inf_le_left x.elem + Γ.hom inf_le_right y.elem := rfl
+
 @[simp, grind =] theorem neg_idx (x : Γ.Meadow) : (-x).idx = x.idx := rfl
+
 @[simp, grind =] theorem neg_elem (x : Γ.Meadow) : (-x).elem = -x.elem := rfl
+
 @[simp, grind =] theorem sub_idx (x y : Γ.Meadow) : (x - y).idx = x.idx ⊓ y.idx := rfl
+
 @[simp, grind =] theorem sub_elem (x y : Γ.Meadow) :
     (x - y).elem = Γ.hom inf_le_left x.elem - Γ.hom inf_le_right y.elem := rfl
+
 @[simp, grind =] theorem mul_idx (x y : Γ.Meadow) : (x * y).idx = x.idx ⊓ y.idx := rfl
+
 @[simp, grind =] theorem mul_elem (x y : Γ.Meadow) :
     (x * y).elem = Γ.hom inf_le_left x.elem * Γ.hom inf_le_right y.elem := rfl
 
@@ -245,6 +262,7 @@ instance instPreMeadowWithA : PreMeadowWithA Γ.Meadow where
 theorem abf_def : (PreMeadowWithA.abf : Γ.Meadow) = ⟨⊥, 0⟩ := rfl
 
 @[simp, grind =] theorem abf_idx : (PreMeadowWithA.abf : Γ.Meadow).idx = ⊥ := rfl
+
 @[simp, grind =] theorem abf_elem : (PreMeadowWithA.abf : Γ.Meadow).elem = 0 := rfl
 
 end Meadow
@@ -275,6 +293,7 @@ def zeroMulOrderIso : PreMeadow.ZeroMul Γ.Meadow ≃o L where
 
 @[simp, grind =] theorem zeroMulOrderIso_apply (e : PreMeadow.ZeroMul Γ.Meadow) :
     Γ.zeroMulOrderIso e = e.val.idx := rfl
+
 @[simp, grind =] theorem val_zeroMulOrderIso_symm (i : L) :
     (Γ.zeroMulOrderIso.symm i).val = ⟨i, 0⟩ := rfl
 
@@ -324,6 +343,7 @@ def fiberRingEquiv (i : L) :
 
 @[simp, grind =] theorem val_fiberRingEquiv_symm (i : L) (r : Γ.ring i) :
     ((Γ.fiberRingEquiv i).symm r).val = ⟨i, r⟩ := rfl
+
 @[simp, grind =] theorem fiberRingEquiv_mk (i : L) (r : Γ.ring i) :
     Γ.fiberRingEquiv i ⟨⟨i, r⟩, Meadow.zero_mul_mk i r⟩ = r := Γ.hom_self _ r
 
@@ -384,6 +404,7 @@ def fiberLattice (P : Type u) [PreMeadowWithA P] : DirectedRingLattice (ZeroMul 
 
 @[simp] theorem fiberLattice_ring (P : Type u) [PreMeadowWithA P] (e : ZeroMul P) :
     (fiberLattice P).ring e = Fiber P e := rfl
+
 @[simp] theorem fiberLattice_hom (P : Type u) [PreMeadowWithA P] {d e : ZeroMul P} (h : d ≤ e) :
     (fiberLattice P).hom h = transitionMap h := rfl
 
@@ -405,6 +426,7 @@ def meadowEquiv (P : Type u) [PreMeadowWithA P] : PreMeadowEquiv (fiberLattice P
 
 @[simp, grind =] theorem meadowEquiv_apply {P : Type u} [PreMeadowWithA P]
     (m : (fiberLattice P).Meadow) : meadowEquiv P m = m.elem.val := rfl
+
 @[simp, grind =] theorem meadowEquiv_symm_apply {P : Type u} [PreMeadowWithA P] (x : P) :
     (meadowEquiv P).symm x = ⟨zeroMulOf x, fiberOf x⟩ := rfl
 
@@ -921,14 +943,20 @@ def mk (I : Ideal R) (x : R ⧸ I) : RingIdealMeadow R := ⟨OrderDual.toDual I,
 def mkOf (I : Ideal R) (r : R) : RingIdealMeadow R := mk I (Ideal.Quotient.mk I r)
 
 @[simp, grind =] theorem idx_mk (I : Ideal R) (x : R ⧸ I) : (mk I x).idx = OrderDual.toDual I := rfl
+
 @[simp, grind =] theorem elem_mk (I : Ideal R) (x : R ⧸ I) : (mk I x).elem = x := rfl
+
 @[simp, grind =] theorem mk_eq_mkOf (I : Ideal R) (r : R) :
     mk I (Ideal.Quotient.mk I r) = mkOf I r := rfl
+
 @[simp, grind =] theorem idx_mkOf (I : Ideal R) (r : R) :
     (mkOf I r).idx = OrderDual.toDual I := rfl
+
 @[simp, grind =] theorem elem_mkOf (I : Ideal R) (r : R) :
     (mkOf I r).elem = Ideal.Quotient.mk I r := rfl
+
 @[simp, grind =] theorem mkOf_bot_zero : mkOf (⊥ : Ideal R) 0 = (0 : RingIdealMeadow R) := rfl
+
 @[simp, grind =] theorem mkOf_bot_one : mkOf (⊥ : Ideal R) 1 = (1 : RingIdealMeadow R) := rfl
 
 /-- In `RingIdealMeadow R`, the absorbent element `abf` is the coset `0 + ⊤ ∈ R ⧸ ⊤`. -/

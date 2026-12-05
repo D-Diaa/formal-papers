@@ -68,23 +68,28 @@ section Connectives
 variable {S : Type u}
 
 instance instInhabited : Inhabited (Expr S) := ⟨.star⟩
+
 instance instNontrivial : Nontrivial (Expr S) := ⟨⟨.star, .neg .star, nofun⟩⟩
 
 /-- Derived empty standpoint $\bot \coloneqq \neg \ast$. -/
 def bot : Expr S := .neg .star
+
 lemma bot_def : (bot : Expr S) = .neg .star := rfl
 
 /-- Derived standpoint disjunction $e_1 \lor e_2 \coloneqq \neg(\neg e_1 \land \neg e_2)$. -/
 def or (e₁ e₂ : Expr S) : Expr S := .neg (.and (.neg e₁) (.neg e₂))
+
 lemma or_def (e₁ e₂ : Expr S) : e₁.or e₂ = .neg (.and (.neg e₁) (.neg e₂)) := rfl
 
 /-- Derived standpoint implication $e_1 \to e_2 \coloneqq \neg(e_1 \land \neg e_2)$. -/
 def imp (e₁ e₂ : Expr S) : Expr S := .neg (.and e₁ (.neg e₂))
+
 lemma imp_def (e₁ e₂ : Expr S) : e₁.imp e₂ = .neg (.and e₁ (.neg e₂)) := rfl
 
 /-- Derived standpoint equivalence
 $e_1 \leftrightarrow e_2 \coloneqq (e_1 \to e_2) \land (e_2 \to e_1)$. -/
 def iff (e₁ e₂ : Expr S) : Expr S := .and (e₁.imp e₂) (e₂.imp e₁)
+
 lemma iff_def (e₁ e₂ : Expr S) : e₁.iff e₂ = .and (e₁.imp e₂) (e₂.imp e₁) := rfl
 
 end Connectives
@@ -109,15 +114,22 @@ lemma sigSet_def (e : Expr S) :
   cases e <;> rfl
 
 @[simp, grind =] theorem sigSet_star : (star : Expr S).sigSet = ∅ := rfl
+
 @[simp, grind =] theorem sigSet_atom (s : S) : (atom s : Expr S).sigSet = {s} := rfl
+
 @[simp, grind =] theorem sigSet_neg (e : Expr S) : e.neg.sigSet = e.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_and (e₁ e₂ : Expr S) :
     (e₁.and e₂).sigSet = e₁.sigSet ∪ e₂.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_bot : (bot : Expr S).sigSet = ∅ := rfl
+
 @[simp, grind =] theorem sigSet_or (e₁ e₂ : Expr S) :
     (e₁.or e₂).sigSet = e₁.sigSet ∪ e₂.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_imp (e₁ e₂ : Expr S) :
     (e₁.imp e₂).sigSet = e₁.sigSet ∪ e₂.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_iff (e₁ e₂ : Expr S) :
     (e₁.iff e₂).sigSet = e₁.sigSet ∪ e₂.sigSet := by
   simp [iff_def, Set.union_comm]
@@ -138,16 +150,23 @@ lemma sig_def [DecidableEq S] (e : Expr S) :
   cases e <;> rfl
 
 @[simp, grind =] theorem sig_star [DecidableEq S] : (star : Expr S).sig = ∅ := rfl
+
 @[simp, grind =] theorem sig_atom [DecidableEq S] (s : S) :
     (atom s : Expr S).sig = {s} := rfl
+
 @[simp, grind =] theorem sig_neg [DecidableEq S] (e : Expr S) : e.neg.sig = e.sig := rfl
+
 @[simp, grind =] theorem sig_and [DecidableEq S] (e₁ e₂ : Expr S) :
     (e₁.and e₂).sig = e₁.sig ∪ e₂.sig := rfl
+
 @[simp, grind =] theorem sig_bot [DecidableEq S] : (bot : Expr S).sig = ∅ := rfl
+
 @[simp, grind =] theorem sig_or [DecidableEq S] (e₁ e₂ : Expr S) :
     (e₁.or e₂).sig = e₁.sig ∪ e₂.sig := rfl
+
 @[simp, grind =] theorem sig_imp [DecidableEq S] (e₁ e₂ : Expr S) :
     (e₁.imp e₂).sig = e₁.sig ∪ e₂.sig := rfl
+
 @[simp, grind =] theorem sig_iff [DecidableEq S] (e₁ e₂ : Expr S) :
     (e₁.iff e₂).sig = e₁.sig ∪ e₂.sig := by
   simp [iff_def, Finset.union_comm]
@@ -193,18 +212,25 @@ lemma mapNames_def (fS : S → S') (e : Expr S) :
 
 @[simp, grind =] theorem mapNames_star (fS : S → S') :
     (star : Expr S).mapNames fS = .star := rfl
+
 @[simp, grind =] theorem mapNames_atom (fS : S → S') (s : S) :
     (atom s : Expr S).mapNames fS = .atom (fS s) := rfl
+
 @[simp, grind =] theorem mapNames_neg (fS : S → S') (e : Expr S) :
     e.neg.mapNames fS = (e.mapNames fS).neg := rfl
+
 @[simp, grind =] theorem mapNames_and (fS : S → S') (e₁ e₂ : Expr S) :
     (e₁.and e₂).mapNames fS = (e₁.mapNames fS).and (e₂.mapNames fS) := rfl
+
 @[simp, grind =] theorem mapNames_bot (fS : S → S') :
     (bot : Expr S).mapNames fS = bot := rfl
+
 @[simp, grind =] theorem mapNames_or (fS : S → S') (e₁ e₂ : Expr S) :
     (e₁.or e₂).mapNames fS = (e₁.mapNames fS).or (e₂.mapNames fS) := rfl
+
 @[simp, grind =] theorem mapNames_imp (fS : S → S') (e₁ e₂ : Expr S) :
     (e₁.imp e₂).mapNames fS = (e₁.mapNames fS).imp (e₂.mapNames fS) := rfl
+
 @[simp, grind =] theorem mapNames_iff (fS : S → S') (e₁ e₂ : Expr S) :
     (e₁.iff e₂).mapNames fS = (e₁.mapNames fS).iff (e₂.mapNames fS) := rfl
 
@@ -262,17 +288,23 @@ lemma eval_def (σ : S → Set Pi) (e : Expr S) :
   cases e <;> rfl
 
 @[simp, grind =] theorem eval_star (σ : S → Set Pi) : (star : Expr S).eval σ = Set.univ := rfl
+
 @[simp, grind =] theorem eval_atom (σ : S → Set Pi) (s : S) :
     (atom s : Expr S).eval σ = σ s := rfl
+
 @[simp, grind =] theorem eval_neg (σ : S → Set Pi) (e : Expr S) :
     e.neg.eval σ = (e.eval σ)ᶜ := rfl
+
 @[simp, grind =] theorem eval_and (σ : S → Set Pi) (e₁ e₂ : Expr S) :
     (e₁.and e₂).eval σ = e₁.eval σ ∩ e₂.eval σ := rfl
+
 @[simp, grind =] theorem eval_bot (σ : S → Set Pi) : (bot : Expr S).eval σ = ∅ := by
   simp [bot_def]
+
 @[simp, grind =] theorem eval_or (σ : S → Set Pi) (e₁ e₂ : Expr S) :
     (e₁.or e₂).eval σ = e₁.eval σ ∪ e₂.eval σ := by
   ext π; simp [or_def]
+
 @[simp, grind =] theorem eval_imp (σ : S → Set Pi) (e₁ e₂ : Expr S) :
     (e₁.imp e₂).eval σ = (e₁.eval σ)ᶜ ∪ e₂.eval σ := by
   ext π; simp [imp_def]
@@ -337,35 +369,43 @@ section Connectives
 variable {C R S : Type u}
 
 instance instInhabited : Inhabited (Concept C R S) := ⟨.top⟩
+
 instance instNontrivial : Nontrivial (Concept C R S) := ⟨⟨.top, .neg .top, nofun⟩⟩
 
 /-- Derived bottom concept $\bot \coloneqq \neg \top$. -/
 def bot : Concept C R S := .neg .top
+
 lemma bot_def : (bot : Concept C R S) = .neg .top := rfl
 
 /-- Derived concept disjunction $C \sqcup D \coloneqq \neg(\neg C \sqcap \neg D)$. -/
 def or (c d : Concept C R S) : Concept C R S := .neg (.and (.neg c) (.neg d))
+
 lemma or_def (c d : Concept C R S) : c.or d = .neg (.and (.neg c) (.neg d)) := rfl
 
 /-- Derived concept implication $C \to D \coloneqq \neg(C \sqcap \neg D)$. -/
 def imp (c d : Concept C R S) : Concept C R S := .neg (.and c (.neg d))
+
 lemma imp_def (c d : Concept C R S) : c.imp d = .neg (.and c (.neg d)) := rfl
 
 /-- Derived concept equivalence $C \leftrightarrow D \coloneqq (C \to D) \sqcap (D \to C)$. -/
 def iff (c d : Concept C R S) : Concept C R S := .and (c.imp d) (d.imp c)
+
 lemma iff_def (c d : Concept C R S) : c.iff d = .and (c.imp d) (d.imp c) := rfl
 
 /-- Derived universal role restriction $\forall r. C \coloneqq \neg \exists r. \neg C$. -/
 def forallRole (r : R) (c : Concept C R S) : Concept C R S := .neg (.existsRole r (.neg c))
+
 lemma forallRole_def (r : R) (c : Concept C R S) :
     forallRole r c = .neg (.existsRole r (.neg c)) := rfl
 
 /-- Derived universal-role value restriction $\forall U. C \coloneqq \neg \exists U. \neg C$. -/
 def forallUniv (c : Concept C R S) : Concept C R S := .neg (.existsUniv (.neg c))
+
 lemma forallUniv_def (c : Concept C R S) : c.forallUniv = .neg (.existsUniv (.neg c)) := rfl
 
 /-- Derived standpoint possibility $\Diamond_e C \coloneqq \neg \Box_e \neg C$. -/
 def dia (e : Expr S) (c : Concept C R S) : Concept C R S := .neg (.box e (.neg c))
+
 lemma dia_def (e : Expr S) (c : Concept C R S) : dia e c = .neg (.box e (.neg c)) := rfl
 
 end Connectives
@@ -398,28 +438,41 @@ lemma sigSet_def (c : Concept C R S) :
 
 @[simp, grind =] theorem sigSet_atom (a : C) :
     (atom a : Concept C R S).sigSet = {Sum.inl a} := rfl
+
 @[simp, grind =] theorem sigSet_top : (top : Concept C R S).sigSet = ∅ := rfl
+
 @[simp, grind =] theorem sigSet_and (c d : Concept C R S) :
     (c.and d).sigSet = c.sigSet ∪ d.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_neg (c : Concept C R S) : c.neg.sigSet = c.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_existsRole (r : R) (c : Concept C R S) :
     (existsRole r c).sigSet = insert (Sum.inr (Sum.inl r)) c.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_existsUniv (c : Concept C R S) :
     c.existsUniv.sigSet = c.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_box (e : Expr S) (c : Concept C R S) :
     (box e c).sigSet = (Sum.inr ∘ Sum.inr '' e.sigSet) ∪ c.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_bot : (bot : Concept C R S).sigSet = ∅ := rfl
+
 @[simp, grind =] theorem sigSet_or (c d : Concept C R S) :
     (c.or d).sigSet = c.sigSet ∪ d.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_imp (c d : Concept C R S) :
     (c.imp d).sigSet = c.sigSet ∪ d.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_iff (c d : Concept C R S) :
     (c.iff d).sigSet = c.sigSet ∪ d.sigSet := by
   simp [iff_def, Set.union_comm]
+
 @[simp, grind =] theorem sigSet_forallRole (r : R) (c : Concept C R S) :
     (forallRole r c).sigSet = insert (Sum.inr (Sum.inl r)) c.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_forallUniv (c : Concept C R S) :
     c.forallUniv.sigSet = c.sigSet := rfl
+
 @[simp, grind =] theorem sigSet_dia (e : Expr S) (c : Concept C R S) :
     (dia e c).sigSet = (Sum.inr ∘ Sum.inr '' e.sigSet) ∪ c.sigSet := rfl
 
@@ -447,17 +500,23 @@ lemma sig_def [DecidableEq C] [DecidableEq R] [DecidableEq S] (c : Concept C R S
 
 @[simp, grind =] theorem sig_atom [DecidableEq C] [DecidableEq R] [DecidableEq S] (a : C) :
     (atom a : Concept C R S).sig = {Sum.inl a} := rfl
+
 @[simp, grind =] theorem sig_top [DecidableEq C] [DecidableEq R] [DecidableEq S] :
     (top : Concept C R S).sig = ∅ := rfl
+
 @[simp, grind =] theorem sig_and [DecidableEq C] [DecidableEq R] [DecidableEq S]
     (c d : Concept C R S) : (c.and d).sig = c.sig ∪ d.sig := rfl
+
 @[simp, grind =] theorem sig_neg [DecidableEq C] [DecidableEq R] [DecidableEq S]
     (c : Concept C R S) : c.neg.sig = c.sig := rfl
+
 @[simp, grind =] theorem sig_existsRole [DecidableEq C] [DecidableEq R] [DecidableEq S]
     (r : R) (c : Concept C R S) :
     (existsRole r c).sig = insert (Sum.inr (Sum.inl r)) c.sig := rfl
+
 @[simp, grind =] theorem sig_existsUniv [DecidableEq C] [DecidableEq R] [DecidableEq S]
     (c : Concept C R S) : c.existsUniv.sig = c.sig := rfl
+
 @[simp, grind =] theorem sig_box [DecidableEq C] [DecidableEq R] [DecidableEq S]
     (e : Expr S) (c : Concept C R S) :
     (box e c).sig = e.sig.image (Sum.inr ∘ Sum.inr) ∪ c.sig := rfl
@@ -483,21 +542,27 @@ theorem sigSet_finite (c : Concept C R S) : c.sigSet.Finite := by
 
 /-- Concept-name projection of `c.sigSet`. -/
 def conceptNameSet (c : Concept C R S) : Set C := Sum.inl ⁻¹' c.sigSet
+
 lemma conceptNameSet_def (c : Concept C R S) : c.conceptNameSet = Sum.inl ⁻¹' c.sigSet := rfl
+
 @[simp, grind =] theorem mem_conceptNameSet_iff {c : Concept C R S} {a : C} :
     a ∈ c.conceptNameSet ↔ Sum.inl a ∈ c.sigSet := Iff.rfl
 
 /-- Role-name projection of `c.sigSet`. -/
 def roleNameSet (c : Concept C R S) : Set R := (Sum.inr ∘ Sum.inl) ⁻¹' c.sigSet
+
 lemma roleNameSet_def (c : Concept C R S) :
     c.roleNameSet = (Sum.inr ∘ Sum.inl) ⁻¹' c.sigSet := rfl
+
 @[simp, grind =] theorem mem_roleNameSet_iff {c : Concept C R S} {r : R} :
     r ∈ c.roleNameSet ↔ Sum.inr (Sum.inl r) ∈ c.sigSet := Iff.rfl
 
 /-- Standpoint-name projection of `c.sigSet`. -/
 def standpointNameSet (c : Concept C R S) : Set S := (Sum.inr ∘ Sum.inr) ⁻¹' c.sigSet
+
 lemma standpointNameSet_def (c : Concept C R S) :
     c.standpointNameSet = (Sum.inr ∘ Sum.inr) ⁻¹' c.sigSet := rfl
+
 @[simp, grind =] theorem mem_standpointNameSet_iff {c : Concept C R S} {s : S} :
     s ∈ c.standpointNameSet ↔ Sum.inr (Sum.inr s) ∈ c.sigSet := Iff.rfl
 
@@ -618,40 +683,53 @@ lemma mapNames_def (fC : C → C') (fR : R → R') (fS : S → S') (c : Concept 
 
 @[simp, grind =] theorem mapNames_atom (fC : C → C') (fR : R → R') (fS : S → S') (a : C) :
     (atom a : Concept C R S).mapNames fC fR fS = .atom (fC a) := rfl
+
 @[simp, grind =] theorem mapNames_top (fC : C → C') (fR : R → R') (fS : S → S') :
     (top : Concept C R S).mapNames fC fR fS = .top := rfl
+
 @[simp, grind =] theorem mapNames_and (fC : C → C') (fR : R → R') (fS : S → S')
     (c d : Concept C R S) :
     (c.and d).mapNames fC fR fS = (c.mapNames fC fR fS).and (d.mapNames fC fR fS) := rfl
+
 @[simp, grind =] theorem mapNames_neg (fC : C → C') (fR : R → R') (fS : S → S')
     (c : Concept C R S) :
     c.neg.mapNames fC fR fS = (c.mapNames fC fR fS).neg := rfl
+
 @[simp, grind =] theorem mapNames_existsRole (fC : C → C') (fR : R → R') (fS : S → S')
     (r : R) (c : Concept C R S) :
     (existsRole r c).mapNames fC fR fS = .existsRole (fR r) (c.mapNames fC fR fS) := rfl
+
 @[simp, grind =] theorem mapNames_existsUniv (fC : C → C') (fR : R → R') (fS : S → S')
     (c : Concept C R S) :
     c.existsUniv.mapNames fC fR fS = (c.mapNames fC fR fS).existsUniv := rfl
+
 @[simp, grind =] theorem mapNames_box (fC : C → C') (fR : R → R') (fS : S → S')
     (e : Expr S) (c : Concept C R S) :
     (box e c).mapNames fC fR fS = .box (e.mapNames fS) (c.mapNames fC fR fS) := rfl
+
 @[simp, grind =] theorem mapNames_bot (fC : C → C') (fR : R → R') (fS : S → S') :
     (bot : Concept C R S).mapNames fC fR fS = bot := rfl
+
 @[simp, grind =] theorem mapNames_or (fC : C → C') (fR : R → R') (fS : S → S')
     (c d : Concept C R S) :
     (c.or d).mapNames fC fR fS = (c.mapNames fC fR fS).or (d.mapNames fC fR fS) := rfl
+
 @[simp, grind =] theorem mapNames_imp (fC : C → C') (fR : R → R') (fS : S → S')
     (c d : Concept C R S) :
     (c.imp d).mapNames fC fR fS = (c.mapNames fC fR fS).imp (d.mapNames fC fR fS) := rfl
+
 @[simp, grind =] theorem mapNames_iff (fC : C → C') (fR : R → R') (fS : S → S')
     (c d : Concept C R S) :
     (c.iff d).mapNames fC fR fS = (c.mapNames fC fR fS).iff (d.mapNames fC fR fS) := rfl
+
 @[simp, grind =] theorem mapNames_forallRole (fC : C → C') (fR : R → R') (fS : S → S')
     (r : R) (c : Concept C R S) :
     (forallRole r c).mapNames fC fR fS = forallRole (fR r) (c.mapNames fC fR fS) := rfl
+
 @[simp, grind =] theorem mapNames_forallUniv (fC : C → C') (fR : R → R') (fS : S → S')
     (c : Concept C R S) :
     c.forallUniv.mapNames fC fR fS = (c.mapNames fC fR fS).forallUniv := rfl
+
 @[simp, grind =] theorem mapNames_dia (fC : C → C') (fR : R → R') (fS : S → S')
     (e : Expr S) (c : Concept C R S) :
     (dia e c).mapNames fC fR fS = dia (e.mapNames fS) (c.mapNames fC fR fS) := rfl
@@ -710,15 +788,21 @@ lemma ofALCS_def (c : ALCS.Concept C R) :
 
 @[simp, grind =] theorem ofALCS_atom (a : C) :
     (ofALCS (.atom a) : Concept C R S) = .atom a := rfl
+
 @[simp, grind =] theorem ofALCS_top : (ofALCS .top : Concept C R S) = .top := rfl
+
 @[simp, grind =] theorem ofALCS_and (c d : ALCS.Concept C R) :
     (ofALCS (c.and d) : Concept C R S) = (ofALCS c).and (ofALCS d) := rfl
+
 @[simp, grind =] theorem ofALCS_neg (c : ALCS.Concept C R) :
     (ofALCS c.neg : Concept C R S) = (ofALCS c).neg := rfl
+
 @[simp, grind =] theorem ofALCS_existsRole (r : R) (c : ALCS.Concept C R) :
     (ofALCS (.existsRole r c) : Concept C R S) = .existsRole r (ofALCS c) := rfl
+
 @[simp, grind =] theorem ofALCS_existsUniv (c : ALCS.Concept C R) :
     (ofALCS c.existsUniv : Concept C R S) = (ofALCS c).existsUniv := rfl
+
 @[simp, grind =] theorem ofALCS_dia (c : ALCS.Concept C R) :
     (ofALCS c.dia : Concept C R S) = dia .star (ofALCS c) := rfl
 
@@ -753,6 +837,7 @@ section Basics
 variable {C R S : Type u} {C' R' S' : Type v}
 
 instance instInhabited : Inhabited (Inclusion C R S) := ⟨⟨.star, .top, .top⟩⟩
+
 instance instNontrivial : Nontrivial (Inclusion C R S) :=
   ⟨⟨⟨.star, .top, .top⟩, ⟨.star, .top, .neg .top⟩, by intro h; cases h⟩⟩
 
@@ -862,6 +947,7 @@ def ulift {C R S : Type u} (M : Structure.{u, w₁, w₂} C R S) :
 
 lemma ulift_Pi {C R S : Type u} (M : Structure.{u, w₁, w₂} C R S) :
     (ulift.{v₁, v₂} M).Pi = ULift.{v₁, w₁} M.Pi := rfl
+
 lemma ulift_D {C R S : Type u} (M : Structure.{u, w₁, w₂} C R S) :
     (ulift.{v₁, v₂} M).D = ULift.{v₂, w₂} M.D := rfl
 
@@ -893,6 +979,7 @@ def comap {C R S : Type u} {C' R' S' : Type v} (fC : C → C') (fR : R → R') (
 lemma comap_Pi {C R S : Type u} {C' R' S' : Type v} (fC : C → C') (fR : R → R')
     (fS : S → S') (M : Structure.{v, w₁, w₂} C' R' S') :
     (M.comap fC fR fS).Pi = M.Pi := rfl
+
 lemma comap_D {C R S : Type u} {C' R' S' : Type v} (fC : C → C') (fR : R → R')
     (fS : S → S') (M : Structure.{v, w₁, w₂} C' R' S') :
     (M.comap fC fR fS).D = M.D := rfl
@@ -945,48 +1032,61 @@ lemma satisfies_def (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D)
 
 @[simp, grind =] theorem satisfies_atom (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D)
     (a : C) : (atom a : Concept C R S).Satisfies M π d ↔ d ∈ M.interpC π a := Iff.rfl
+
 @[simp, grind =] theorem satisfies_top (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D) :
     (top : Concept C R S).Satisfies M π d ↔ True := Iff.rfl
+
 @[simp, grind =] theorem satisfies_and (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D)
     (c₁ c₂ : Concept C R S) :
     (c₁.and c₂).Satisfies M π d ↔ c₁.Satisfies M π d ∧ c₂.Satisfies M π d := Iff.rfl
+
 @[simp, grind =] theorem satisfies_neg (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D)
     (c : Concept C R S) : c.neg.Satisfies M π d ↔ ¬ c.Satisfies M π d := Iff.rfl
+
 @[simp, grind =] theorem satisfies_existsRole (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi)
     (d : M.D) (r : R) (c : Concept C R S) :
     (existsRole r c).Satisfies M π d ↔
       ∃ d' : M.D, (d, d') ∈ M.interpR π r ∧ c.Satisfies M π d' := Iff.rfl
+
 @[simp, grind =] theorem satisfies_existsUniv (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi)
     (d : M.D) (c : Concept C R S) :
     c.existsUniv.Satisfies M π d ↔ ∃ d' : M.D, c.Satisfies M π d' := Iff.rfl
+
 @[simp, grind =] theorem satisfies_box (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D)
     (e : Expr S) (c : Concept C R S) :
     (box e c).Satisfies M π d ↔ ∀ π' ∈ e.eval M.sigma, c.Satisfies M π' d := Iff.rfl
+
 @[simp, grind =] theorem satisfies_bot (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D) :
     (bot : Concept C R S).Satisfies M π d ↔ False := by
   simp [bot_def]
+
 @[simp, grind =] theorem satisfies_or (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D)
     (c₁ c₂ : Concept C R S) :
     (c₁.or c₂).Satisfies M π d ↔ c₁.Satisfies M π d ∨ c₂.Satisfies M π d := by
   simp only [or_def, satisfies_neg, satisfies_and]; tauto
+
 @[simp, grind =] theorem satisfies_imp (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D)
     (c₁ c₂ : Concept C R S) :
     (c₁.imp c₂).Satisfies M π d ↔ (c₁.Satisfies M π d → c₂.Satisfies M π d) := by
   simp only [imp_def, satisfies_neg, satisfies_and]; tauto
+
 @[simp, grind =] theorem satisfies_iff (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D)
     (c₁ c₂ : Concept C R S) :
     (c₁.iff c₂).Satisfies M π d ↔ (c₁.Satisfies M π d ↔ c₂.Satisfies M π d) := by
   rw [iff_def, satisfies_and, satisfies_imp, satisfies_imp]
   exact iff_iff_implies_and_implies.symm
+
 @[simp, grind =] theorem satisfies_forallRole (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi)
     (d : M.D) (r : R) (c : Concept C R S) :
     (forallRole r c).Satisfies M π d ↔
       ∀ d' : M.D, (d, d') ∈ M.interpR π r → c.Satisfies M π d' := by
   simp [forallRole_def]
+
 @[simp, grind =] theorem satisfies_forallUniv (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi)
     (d : M.D) (c : Concept C R S) :
     c.forallUniv.Satisfies M π d ↔ ∀ d' : M.D, c.Satisfies M π d' := by
   simp [forallUniv_def]
+
 @[simp, grind =] theorem satisfies_dia (M : Structure.{u, w₁, w₂} C R S) (π : M.Pi) (d : M.D)
     (e : Expr S) (c : Concept C R S) :
     (dia e c).Satisfies M π d ↔ ∃ π' ∈ e.eval M.sigma, c.Satisfies M π' d := by

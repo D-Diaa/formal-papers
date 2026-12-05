@@ -108,6 +108,7 @@ def endConnection (conn : Connection R A L M) : Connection R A L (Module.End A M
 
 /-- `conn.endConnection` is definitionally the internal `Hom` connection `conn.hom conn`. -/
 theorem endConnection_def (conn : Connection R A L M) : conn.endConnection = conn.hom conn := rfl
+
 @[simp, grind =] theorem endConnection_apply (conn : Connection R A L M) (x : L)
     (T : Module.End A M) (m : M) : conn.endConnection x T m = conn x (T m) - T (conn x m) := rfl
 
@@ -161,6 +162,7 @@ def dual (conn : Connection R A L M) : Connection R A L (Module.Dual A M) := con
 
 /-- `conn.dual` is definitionally the internal `Hom` connection `conn.hom Connection.self`. -/
 theorem dual_def (conn : Connection R A L M) : conn.dual = conn.hom self := rfl
+
 @[simp, grind =] theorem dual_apply (conn : Connection R A L M) (x : L) (φ : Module.Dual A M)
     (m : M) : conn.dual x φ m = ⁅x, φ m⁆ - φ (conn x m) := rfl
 

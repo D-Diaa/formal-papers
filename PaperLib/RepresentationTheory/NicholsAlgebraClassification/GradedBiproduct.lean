@@ -269,8 +269,11 @@ private lemma comul_proj₀ (x : GrH K H D) :
   LinearMap.congr_fun (CoalgHomClass.map_comp_comul (proj₀ D)) x
 
 private lemma ι₀_proj₀ (x : GrH K H D) : ι₀ D (proj₀ D x) = GrH.π D 0 x := ι₀_proj₀Lin x
+
 private lemma proj₀_ι₀ (a : MonoidAlgebra K (GroupLike K H)) : proj₀ D (ι₀ D a) = a := proj₀Lin_ι₀ a
+
 private lemma proj₀_π_zero (x : GrH K H D) : proj₀ D (GrH.π D 0 x) = proj₀ D x := proj₀Lin_π_zero x
+
 private lemma proj₀_π_pos {n : ℕ} (hn : 0 < n) (x : GrH K H D) :
     proj₀ D (GrH.π D n x) = 0 := proj₀Lin_π_pos hn x
 

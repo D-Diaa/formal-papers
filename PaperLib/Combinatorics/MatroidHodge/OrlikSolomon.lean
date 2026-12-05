@@ -73,11 +73,13 @@ noncomputable def rationalCohomologyBetti (X : Type u) [TopologicalSpace X] (i :
   Module.finrank (ULift.{u} ℚ) ((TopCat.of X).singularCohomology
     (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) (ULift.{u} ℚ)
     (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) i)
+
 /-- Definitional unfolding of `rationalCohomologyBetti`. -/
 lemma rationalCohomologyBetti_def (X : Type u) [TopologicalSpace X] (i : ℕ) :
     rationalCohomologyBetti X i = Module.finrank (ULift.{u} ℚ) ((TopCat.of X).singularCohomology
       (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) (ULift.{u} ℚ)
       (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) i) := rfl
+
 /-- By universal coefficients over `ULift.{u} ℚ`, `rationalCohomologyBetti X i` agrees with the
 singular homology Betti number `TauCeti.bettiNumber (ULift.{u} ℚ) X i`. -/
 theorem rationalCohomologyBetti_eq_bettiNumber (X : Type u) [TopologicalSpace X] (i : ℕ) :
@@ -96,6 +98,7 @@ private noncomputable def homotopyEquivCohomologyLinearEquiv {X Y : Type u}
   (asIso (TopCat.singularCohomologyMap (R := ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ))
     (k := ULift.{u} ℚ) (M := ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ))
     (TopCat.ofHom e.toFun) i)).toLinearEquiv
+
 /-- Finite-dimensionality of rational singular cohomology is homotopy invariant. -/
 theorem ContinuousMap.HomotopyEquiv.finite_rationalSingularCohomology_iff {X Y : Type u}
     [TopologicalSpace X] [TopologicalSpace Y] (e : ContinuousMap.HomotopyEquiv X Y) (i : ℕ) :
@@ -106,11 +109,13 @@ theorem ContinuousMap.HomotopyEquiv.finite_rationalSingularCohomology_iff {X Y :
         (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) (ULift.{u} ℚ)
         (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) i) :=
   (Module.Finite.equiv_iff (homotopyEquivCohomologyLinearEquiv e i)).symm
+
 /-- Homotopy equivalent spaces have identical rational singular cohomology Betti numbers. -/
 theorem ContinuousMap.HomotopyEquiv.rationalCohomologyBetti_eq {X Y : Type u}
     [TopologicalSpace X] [TopologicalSpace Y] (e : ContinuousMap.HomotopyEquiv X Y) (i : ℕ) :
     rationalCohomologyBetti X i = rationalCohomologyBetti Y i :=
   (homotopyEquivCohomologyLinearEquiv e i).finrank_eq.symm
+
 /-- Finite-dimensionality of rational singular cohomology is invariant under homeomorphism. -/
 theorem Homeomorph.finite_rationalSingularCohomology_iff {X Y : Type u}
     [TopologicalSpace X] [TopologicalSpace Y] (e : X ≃ₜ Y) (i : ℕ) :
@@ -121,6 +126,7 @@ theorem Homeomorph.finite_rationalSingularCohomology_iff {X Y : Type u}
         (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) (ULift.{u} ℚ)
         (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) i) :=
   e.toHomotopyEquiv.finite_rationalSingularCohomology_iff i
+
 /-- Homeomorphic spaces have identical rational singular cohomology Betti numbers. -/
 theorem Homeomorph.rationalCohomologyBetti_eq {X Y : Type u}
     [TopologicalSpace X] [TopologicalSpace Y] (e : X ≃ₜ Y) (i : ℕ) :
@@ -137,6 +143,7 @@ theorem finite_rationalSingularCohomology_of_isEmpty (X : Type u) [TopologicalSp
     (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) (ULift.{u} ℚ)
     (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) (TopCat.of X) i)
   infer_instance
+
 /-- Every rational singular cohomology Betti number of an empty space is zero. -/
 @[simp] theorem rationalCohomologyBetti_of_isEmpty (X : Type u) [TopologicalSpace X]
     [IsEmpty X] (i : ℕ) : rationalCohomologyBetti X i = 0 := by
@@ -153,6 +160,7 @@ private noncomputable def pointRationalCohomologyZeroEquiv :
       (TopCat.of PUnit.{u + 1})).toLinearEquiv).trans
     (ModuleCat.homLinearEquiv.trans
       (LinearMap.ringLmapEquivSelf (ULift.{u} ℚ) (ULift.{u} ℚ) (ULift.{u} ℚ)))
+
 /-- Rational singular cohomology of a contractible space is finite-dimensional in every degree. -/
 theorem finite_rationalSingularCohomology_of_contractibleSpace (X : Type u) [TopologicalSpace X]
     [ContractibleSpace X] (i : ℕ) :
@@ -168,6 +176,7 @@ theorem finite_rationalSingularCohomology_of_contractibleSpace (X : Type u) [Top
         (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) (ULift.{u} ℚ)
         (ModuleCat.of (ULift.{u} ℚ) (ULift.{u} ℚ)) (TopCat.of X) hi)
     infer_instance
+
 /-- A contractible space has rational Betti number `1` in degree `0` and `0` in positive degrees. -/
 @[simp] theorem rationalCohomologyBetti_of_contractibleSpace (X : Type u) [TopologicalSpace X]
     [ContractibleSpace X] (i : ℕ) : rationalCohomologyBetti X i = if i = 0 then 1 else 0 := by
@@ -191,17 +200,21 @@ namespace Submodule
 x_e \neq 0\}$ of a complex subspace $L \le \mathbb{C}^E$, carrying the subtype topology. -/
 abbrev arrangementComplement {E : Type u} (L : Submodule ℂ (E → ℂ)) : Type u :=
   {x : L // ∀ e : E, x.1 e ≠ 0}
+
 /-- Definitional unfolding of `Submodule.arrangementComplement`. -/
 lemma arrangementComplement_def {E : Type u} (L : Submodule ℂ (E → ℂ)) :
     L.arrangementComplement = {x : L // ∀ e : E, x.1 e ≠ 0} := rfl
+
 /-- The projective hyperplane arrangement complement
 $\mathbb{P}\mathring{L} = \{[x] \in \mathbb{P}(L) : \forall e \in E,\; x_e \neq 0\}$
 of a complex subspace $L \le \mathbb{C}^E$, carrying the subtype topology of `Projectivization`. -/
 abbrev projArrangementComplement {E : Type u} (L : Submodule ℂ (E → ℂ)) : Type u :=
   {p : Projectivization ℂ L // ∀ e : E, p.rep.1 e ≠ 0}
+
 /-- Definitional unfolding of `Submodule.projArrangementComplement`. -/
 lemma projArrangementComplement_def {E : Type u} (L : Submodule ℂ (E → ℂ)) :
     L.projArrangementComplement = {p : Projectivization ℂ L // ∀ e : E, p.rep.1 e ≠ 0} := rfl
+
 /-- Well-definedness of `Submodule.projArrangementComplement`: the nonvanishing condition on
 `p.rep` for `p = Projectivization.mk ℂ v hv` is equivalent to coordinatewise nonvanishing of `v`,
 independent of the choice of homogeneous representative. -/
@@ -234,6 +247,7 @@ def SatisfiesOrlikSolomonBetti {E : Type u} (L : Submodule ℂ (E → ℂ)) : Pr
       (-1 : ℤ) ^ i * L.realizedMatroid.charPoly.coeff (L.realizedMatroid.rank - i) else 0) ∧
   (∀ i : ℕ, (rationalCohomologyBetti L.projArrangementComplement i : ℤ) =
     if i < L.realizedMatroid.rank then L.realizedMatroid.reducedCharCoeff i else 0)
+
 /-- Definitional unfolding of `Submodule.SatisfiesOrlikSolomonBetti`. -/
 lemma satisfiesOrlikSolomonBetti_def {E : Type u} (L : Submodule ℂ (E → ℂ)) :
     L.SatisfiesOrlikSolomonBetti =
@@ -249,6 +263,7 @@ lemma satisfiesOrlikSolomonBetti_def {E : Type u} (L : Submodule ℂ (E → ℂ)
           (-1 : ℤ) ^ i * L.realizedMatroid.charPoly.coeff (L.realizedMatroid.rank - i) else 0) ∧
       (∀ i : ℕ, (rationalCohomologyBetti L.projArrangementComplement i : ℤ) =
         if i < L.realizedMatroid.rank then L.realizedMatroid.reducedCharCoeff i else 0)) := rfl
+
 /-- Logical unfolding of `Submodule.SatisfiesOrlikSolomonBetti`. -/
 @[simp, grind =] theorem satisfiesOrlikSolomonBetti_iff {E : Type u}
     (L : Submodule ℂ (E → ℂ)) :
@@ -335,6 +350,7 @@ private lemma eq_emptyOn_of_ground_eq_empty {α : Type*} {M : Matroid α} (hE : 
     M = Matroid.emptyOn α :=
   Matroid.ext_indep hE fun I hI ↦ by
     obtain rfl : I = ∅ := Set.subset_empty_iff.mp (hE ▸ hI); simp
+
 private lemma rank_emptyOn_eq_zero (α : Type*) : (Matroid.emptyOn α).rank = 0 := by
   rw [← Matroid.rk_ground, Matroid.emptyOn_ground, Matroid.rk_empty]
 
@@ -544,6 +560,7 @@ theorem orlik_solomon_betti_all {E : Type u} [Finite E] (L : Submodule ℂ (E �
   by_cases hL : L.realizedMatroid.Loopless
   · exact orlik_solomon_betti L
   · exact satisfiesOrlikSolomonBetti_of_not_loopless L hL
+
 /-- For every complex subspace `L` with loopless realized matroid `M = L.realizedMatroid`, the
 affine complement Betti numbers are the unsigned Whitney numbers of the first kind:
 $b_i(\mathring{L}) = w_i^+(M)$ for $i \le r(M)$ and $0$ for $i > r(M)$. -/
@@ -555,6 +572,7 @@ theorem rationalCohomologyBetti_arrangementComplement_of_loopless {E : Type u} [
   · rw [Matroid.coeff_charPoly_sub_eq_whitneyFirst L.realizedMatroid hi,
       ← Matroid.unsignedWhitneyFirst_def]
   · rfl
+
 /-- For every complex subspace `L : Submodule ℂ (E → ℂ)` (loopless or not), the projective
 complement Betti numbers satisfy $b_i(\mathbb{P}\mathring{L}) = \mu^i(M(L))$ for $i < r(M(L))$
 and $0$ for $r(M(L)) \le i$. -/
@@ -563,6 +581,7 @@ theorem rationalCohomologyBetti_projArrangementComplement {E : Type u} [Finite E
     (rationalCohomologyBetti L.projArrangementComplement i : ℤ) =
       if i < L.realizedMatroid.rank then L.realizedMatroid.reducedCharCoeff i else 0 :=
   (orlik_solomon_betti_all L).2.2.2 i
+
 /-- Künneth Betti splitting $b_i(\mathring{L}) = b_{i - 1}(\mathbb{P}\mathring{L}) +
 b_i(\mathbb{P}\mathring{L})$ for every complex subspace `L` and every degree `1 ≤ i`, reflecting
 the product splitting $\mathring{L} \simeq_t \mathbb{P}\mathring{L} \times \mathbb{C}^\times$. -/
@@ -593,6 +612,7 @@ theorem rationalCohomologyBetti_arrangementComplement_eq_add_proj {E : Type u} [
     have hOS := satisfiesOrlikSolomonBetti_of_not_loopless L hL
     rw [hOS.2.2.1 i, hOS.2.2.2 (i - 1), hOS.2.2.2 i, hloop.charPoly_eq_zero]
     simp [Matroid.reducedCharCoeff_def, Matroid.reducedCharPoly_def, hloop.charPoly_eq_zero]
+
 /-- Top-degree projective Betti number identity: for every complex subspace `L` with
 `1 ≤ L.realizedMatroid.rank`, $b_{r - 1}(\mathbb{P}\mathring{L}) = T_{M(L)}(1, 0)$. -/
 theorem rationalCohomologyBetti_projArrangementComplement_top {E : Type u} [Finite E]
@@ -610,6 +630,7 @@ theorem rationalCohomologyBetti_projArrangementComplement_top {E : Type u} [Fini
     rw [Matroid.reducedCharCoeff_def, Matroid.reducedCharPoly_def, hloop.charPoly_eq_zero,
       zero_divByMonic, coeff_zero, mul_zero, hloop.tuttePoly_eq, map_mul, MvPolynomial.eval_X]
     simp
+
 /-- Signed alternating sum of projective Betti numbers: for every complex subspace `L` with
 `1 ≤ L.realizedMatroid.rank`,
 $\sum_{i = 0}^{r - 1} (-1)^{r - 1 - i} b_i(\mathbb{P}\mathring{L}) =

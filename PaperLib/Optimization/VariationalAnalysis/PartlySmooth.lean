@@ -83,10 +83,12 @@ private lemma ereal_liminf_mono {α : Type*} {l : Filter α} {u v : α → EReal
     Filter.liminf u l ≤ Filter.liminf v l := by
   rw [liminf_eq, liminf_eq]
   exact sSup_le_sSup fun _ ha ↦ (ha.and h).mono fun _ ⟨h₁, h₂⟩ ↦ h₁.trans h₂
+
 private lemma liminf_le_liminf_comp_of_tendsto {α β : Type*} {l : Filter α} {l' : Filter β}
     {Φ : α → β} (hΦ : Tendsto Φ l l') (g : β → EReal) :
     Filter.liminf g l' ≤ Filter.liminf (fun x ↦ g (Φ x)) l := by
   rw [liminf_eq, liminf_eq]; exact sSup_le_sSup fun _ ha ↦ hΦ.eventually ha
+
 private lemma ereal_mul_add_coe_split {τ : ℝ} (hτ : 0 < τ) (a : EReal) (b c : ℝ) :
     ((τ⁻¹ : ℝ) : EReal) * (a + ((b + c : ℝ) : EReal)) =
       ((τ⁻¹ : ℝ) : EReal) * (a + (b : EReal)) + ((τ⁻¹ * c : ℝ) : EReal) := by
@@ -97,6 +99,7 @@ private lemma ereal_mul_add_coe_split {τ : ℝ} (hτ : 0 < τ) (a : EReal) (b c
   | coe r =>
     rw [← EReal.coe_add, ← EReal.coe_mul, ← EReal.coe_add, ← EReal.coe_mul, ← EReal.coe_add]
     congr 1; ring
+
 private lemma ereal_neg_add_coe_lt {a b : EReal} (r : ℝ) (h : -a < b) :
     -(a + (r : EReal)) < b + ((-r : ℝ) : EReal) := by
   cases a with
@@ -115,16 +118,20 @@ private lemma ereal_neg_add_coe_lt {a b : EReal} (r : ℝ) (h : -a < b) :
     | coe t =>
       rw [← EReal.coe_neg, EReal.coe_lt_coe_iff] at h
       rw [← EReal.coe_add, EReal.coe_lt_coe_iff]; linarith
+
 private lemma toDual_eq_innerSL {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (g : H) : InnerProductSpace.toDual ℝ H g = innerSL ℝ g := by ext v; rfl
+
 private lemma innerSL_toDual_symm {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (ξ : H →L[ℝ] ℝ) :
     innerSL ℝ ((InnerProductSpace.toDual ℝ H).symm ξ) = ξ := by
   rw [← toDual_eq_innerSL, LinearIsometryEquiv.apply_symm_apply]
+
 private lemma innerSL_injective {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
     Function.Injective (innerSL ℝ : H → H →L[ℝ] ℝ) := fun x y hxy ↦ by
   have h1 := DFunLike.congr_fun hxy (x - y); simp only [innerSL_apply_apply] at h1
   exact sub_eq_zero.1 (inner_self_eq_zero (𝕜 := ℝ).1 (by rw [inner_sub_left, h1, sub_self]))
+
 private lemma hasFDerivAt_norm_of_ne_zero {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {y : H} (hy : y ≠ 0) :
     HasFDerivAt (fun w : H ↦ ‖w‖) ((‖y‖)⁻¹ • innerSL ℝ y) y := by

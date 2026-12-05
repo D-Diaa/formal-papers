@@ -167,26 +167,40 @@ section Algebraic
 variable {a b : ℝ} {E : Type*} [NormedAddCommGroup E]
 
 instance : Zero (IntervalH2 a b E) := ⟨⟨0, 0, 0⟩⟩
+
 instance : Add (IntervalH2 a b E) :=
   ⟨fun u v ↦ ⟨u.valA + v.valA, u.derivA + v.derivA, u.deriv2 + v.deriv2⟩⟩
+
 instance : Neg (IntervalH2 a b E) := ⟨fun u ↦ ⟨-u.valA, -u.derivA, -u.deriv2⟩⟩
+
 instance : Sub (IntervalH2 a b E) :=
   ⟨fun u v ↦ ⟨u.valA - v.valA, u.derivA - v.derivA, u.deriv2 - v.deriv2⟩⟩
 
 @[simp, grind =] theorem zero_valA : (0 : IntervalH2 a b E).valA = 0 := rfl
+
 @[simp, grind =] theorem zero_derivA : (0 : IntervalH2 a b E).derivA = 0 := rfl
+
 @[simp, grind =] theorem zero_deriv2 : (0 : IntervalH2 a b E).deriv2 = 0 := rfl
+
 @[simp, grind =] theorem add_valA (u v : IntervalH2 a b E) : (u + v).valA = u.valA + v.valA := rfl
+
 @[simp, grind =] theorem add_derivA (u v : IntervalH2 a b E) :
     (u + v).derivA = u.derivA + v.derivA := rfl
+
 @[simp, grind =] theorem add_deriv2 (u v : IntervalH2 a b E) :
     (u + v).deriv2 = u.deriv2 + v.deriv2 := rfl
+
 @[simp, grind =] theorem neg_valA (u : IntervalH2 a b E) : (-u).valA = -u.valA := rfl
+
 @[simp, grind =] theorem neg_derivA (u : IntervalH2 a b E) : (-u).derivA = -u.derivA := rfl
+
 @[simp, grind =] theorem neg_deriv2 (u : IntervalH2 a b E) : (-u).deriv2 = -u.deriv2 := rfl
+
 @[simp, grind =] theorem sub_valA (u v : IntervalH2 a b E) : (u - v).valA = u.valA - v.valA := rfl
+
 @[simp, grind =] theorem sub_derivA (u v : IntervalH2 a b E) :
     (u - v).derivA = u.derivA - v.derivA := rfl
+
 @[simp, grind =] theorem sub_deriv2 (u v : IntervalH2 a b E) :
     (u - v).deriv2 = u.deriv2 - v.deriv2 := rfl
 
@@ -228,10 +242,13 @@ theorem integral_norm_deriv2_le (hab : a ≤ b) (u : IntervalH2 a b E) :
 variable [NormedSpace ℝ E]
 
 instance : SMul ℝ (IntervalH2 a b E) := ⟨fun c u ↦ ⟨c • u.valA, c • u.derivA, c • u.deriv2⟩⟩
+
 @[simp, grind =] theorem smul_valA (c : ℝ) (u : IntervalH2 a b E) :
     (c • u).valA = c • u.valA := rfl
+
 @[simp, grind =] theorem smul_derivA (c : ℝ) (u : IntervalH2 a b E) :
     (c • u).derivA = c • u.derivA := rfl
+
 @[simp, grind =] theorem smul_deriv2 (c : ℝ) (u : IntervalH2 a b E) :
     (c • u).deriv2 = c • u.deriv2 := rfl
 
@@ -276,6 +293,7 @@ end ExplicitDefs
 variable {a b : ℝ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 instance : NormedAddCommGroup (IntervalH2 a b E) := (innerCore a b E).toNormedAddCommGroup
+
 instance : InnerProductSpace ℝ (IntervalH2 a b E) :=
   InnerProductSpace.ofCore (innerCore a b E).toCore
 
@@ -358,10 +376,13 @@ def eval (u : IntervalH2 a b E) (t : ℝ) : E := u.valA + ∫ r in a..t, u.deriv
 
 theorem deriv1_def (u : IntervalH2 a b E) (t : ℝ) :
     u.deriv1 t = u.derivA + ∫ s in a..t, u.deriv2 s := rfl
+
 theorem eval_def (u : IntervalH2 a b E) (t : ℝ) :
     u.eval t = u.valA + ∫ r in a..t, u.deriv1 r := rfl
+
 @[simp, grind =] theorem deriv1_left (u : IntervalH2 a b E) : u.deriv1 a = u.derivA := by
   simp [deriv1_def]
+
 @[simp, grind =] theorem eval_left (u : IntervalH2 a b E) : u.eval a = u.valA := by
   simp [eval_def]
 
@@ -599,10 +620,13 @@ theorem _root_.SmoothingSpline.intervalSobolevNorm_mono (a b : ℝ) {m₁ m₂ :
 
 /-- Affine element $t \mapsto c_0 + t \cdot c_1$ in `IntervalH2 a b E`. -/
 def affine (a b : ℝ) (c₀ c₁ : E) : IntervalH2 a b E := ⟨c₀ + a • c₁, c₁, 0⟩
+
 @[simp, grind =] theorem affine_valA (a b : ℝ) (c₀ c₁ : E) :
     (affine a b c₀ c₁).valA = c₀ + a • c₁ := rfl
+
 @[simp, grind =] theorem affine_derivA (a b : ℝ) (c₀ c₁ : E) :
     (affine a b c₀ c₁).derivA = c₁ := rfl
+
 @[simp, grind =] theorem affine_deriv2 (a b : ℝ) (c₀ c₁ : E) :
     (affine a b c₀ c₁).deriv2 = 0 := rfl
 
@@ -669,9 +693,11 @@ def mapIsometry {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 @[simp, grind =] theorem mapIsometry_valA {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (Q : E ≃ₗᵢ[ℝ] F) (u : IntervalH2 a b E) :
     (mapIsometry Q u).valA = Q u.valA := rfl
+
 @[simp, grind =] theorem mapIsometry_derivA {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (Q : E ≃ₗᵢ[ℝ] F) (u : IntervalH2 a b E) :
     (mapIsometry Q u).derivA = Q u.derivA := rfl
+
 @[simp, grind =] theorem mapIsometry_deriv2 {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (Q : E ≃ₗᵢ[ℝ] F) (u : IntervalH2 a b E) :
     (mapIsometry Q u).deriv2 =
@@ -1030,8 +1056,10 @@ variable {a b : ℝ} {N : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductS
 
 /-- Total sum of node weights $\sum_{i=0}^{N-1} \omega_i$. -/
 def smoothingSplineWeightSum (ω : Fin N → ℝ) : ℝ := ∑ i : Fin N, ω i
+
 theorem smoothingSplineWeightSum_def (ω : Fin N → ℝ) :
     smoothingSplineWeightSum ω = ∑ i : Fin N, ω i := rfl
+
 theorem smoothingSplineWeightSum_pos [Nonempty (Fin N)] {ω : Fin N → ℝ} (hω : ∀ i, 0 < ω i) :
     0 < smoothingSplineWeightSum ω := Finset.sum_pos (fun i _ ↦ hω i) Finset.univ_nonempty
 

@@ -50,23 +50,28 @@ keeping indices `≤ k` unchanged and shifting indices `> k + 1` down by `1`. -/
 def insertFinKnot {p m : ℕ} (u : Fin (m + p + 2) → ℝ) (k : ℕ) (z : ℝ)
     (j : Fin (m + 1 + p + 2)) : ℝ :=
   if j.1 ≤ k then extendFinSeq u j.1 else if j.1 = k + 1 then z else u ⟨j.1 - 1, by omega⟩
+
 theorem insertFinKnot_def {p m : ℕ} (u : Fin (m + p + 2) → ℝ) (k : ℕ) (z : ℝ) :
     insertFinKnot u k z = fun j ↦
       if j.1 ≤ k then extendFinSeq u j.1
       else if j.1 = k + 1 then z else u ⟨j.1 - 1, by omega⟩ := rfl
+
 @[simp, grind =] theorem insertFinKnot_apply {p m : ℕ} (u : Fin (m + p + 2) → ℝ) (k : ℕ) (z : ℝ)
     (j : Fin (m + 1 + p + 2)) : insertFinKnot u k z j =
       if j.1 ≤ k then extendFinSeq u j.1
       else if j.1 = k + 1 then z else u ⟨j.1 - 1, by omega⟩ := rfl
+
 /-- Evaluation of `BSpline.insertFinKnot` for indices `j.1 ≤ k` inside `Fin (m + p + 2)`. -/
 theorem insertFinKnot_of_le {p m : ℕ} (u : Fin (m + p + 2) → ℝ) {k : ℕ} (z : ℝ)
     {j : Fin (m + 1 + p + 2)} (hjk : j.1 ≤ k) (hj : j.1 < m + p + 2) :
     insertFinKnot u k z j = u ⟨j.1, hj⟩ := by
   rw [insertFinKnot_apply, ite_eq_left hjk, extendFinSeq_of_lt u hj]
+
 /-- Evaluation of `BSpline.insertFinKnot` at the newly inserted index `k + 1`. -/
 theorem insertFinKnot_eq_inserted {p m : ℕ} (u : Fin (m + p + 2) → ℝ) {k : ℕ} (z : ℝ)
     {j : Fin (m + 1 + p + 2)} (hj : j.1 = k + 1) : insertFinKnot u k z j = z := by
   rw [insertFinKnot_apply, ite_eq_right (by omega), ite_eq_left hj]
+
 /-- Evaluation of `BSpline.insertFinKnot` above the inserted index (`k + 1 < j.1`). -/
 theorem insertFinKnot_of_gt {p m : ℕ} (u : Fin (m + p + 2) → ℝ) {k : ℕ} (z : ℝ)
     {j : Fin (m + 1 + p + 2)} (hj : k + 1 < j.1) :
@@ -106,6 +111,7 @@ theorem toZKnot_insertFinKnot {p m : ℕ} (u : Fin (m + p + 2) → ℝ) {k : ℕ
 private lemma toZKnot_sub_p_le_iff {p m : ℕ} (u : Fin (m + p + 2) → ℝ) {k : ℕ}
     (hk : k < m + p + 2) (z : ℝ) : toZKnot u ((k : ℤ) - (p : ℤ)) ≤ z ↔ u ⟨k, hk⟩ ≤ z := by
   rw [toZKnot_natCast_sub_p, extendFinSeq_of_lt u hk]
+
 private lemma le_toZKnot_sub_p_add_one_iff {p m : ℕ} (u : Fin (m + p + 2) → ℝ) {k : ℕ}
     (hk : k + 1 < m + p + 2) (z : ℝ) :
     z ≤ toZKnot u ((k : ℤ) - (p : ℤ) + 1) ↔ z ≤ u ⟨k + 1, hk⟩ := by
@@ -170,11 +176,13 @@ noncomputable def finBoehmWeight {p m : ℕ} (u : Fin (m + p + 2) → ℝ) (k : 
     ℝ :=
   if q + p ≤ k then 1
   else if q ≤ k then (z - extendFinSeq u q) / (extendFinSeq u (q + p) - extendFinSeq u q) else 0
+
 theorem finBoehmWeight_def {p m : ℕ} (u : Fin (m + p + 2) → ℝ) (k : ℕ) (z : ℝ) (q : ℕ) :
     finBoehmWeight u k z q =
       if q + p ≤ k then 1
       else if q ≤ k then (z - extendFinSeq u q) / (extendFinSeq u (q + p) - extendFinSeq u q)
       else 0 := rfl
+
 /-- Bridge from `BSpline.finBoehmWeight` to `BSpline.boehmWeight` via `BSpline.toZKnot`. -/
 theorem finBoehmWeight_eq_boehmWeight {p m : ℕ} (u : Fin (m + p + 2) → ℝ) (k : ℕ) (z : ℝ)
     (q : ℕ) : finBoehmWeight u k z q =
@@ -192,10 +200,12 @@ noncomputable def finBoehmMatrix {p m : ℕ} (u : Fin (m + p + 2) → ℝ) (k : 
   Matrix.of fun ℓ q ↦
     if ℓ.1 = q.1 then finBoehmWeight u k z q.1
     else if ℓ.1 = q.1 + 1 then 1 - finBoehmWeight u k z (q.1 + 1) else 0
+
 theorem finBoehmMatrix_def {p m : ℕ} (u : Fin (m + p + 2) → ℝ) (k : ℕ) (z : ℝ) :
     finBoehmMatrix u k z = Matrix.of fun ℓ q ↦
       if ℓ.1 = q.1 then finBoehmWeight u k z q.1
       else if ℓ.1 = q.1 + 1 then 1 - finBoehmWeight u k z (q.1 + 1) else 0 := rfl
+
 @[simp, grind =] theorem finBoehmMatrix_apply {p m : ℕ} (u : Fin (m + p + 2) → ℝ) (k : ℕ) (z : ℝ)
     (ℓ : Fin (m + 2)) (q : Fin (m + 1)) : finBoehmMatrix u k z ℓ q =
       if ℓ.1 = q.1 then finBoehmWeight u k z q.1
@@ -290,6 +300,7 @@ private lemma strictMono_val_le {n₁ n₂ : ℕ} {g : Fin n₁ → Fin n₂} (h
     have hprev : c ≤ (g ⟨c, by omega⟩).1 := strictMono_val_le hg ⟨c, by omega⟩
     have hlt : (g ⟨c, by omega⟩).1 < (g ⟨c + 1, hc⟩).1 := hg (Fin.lt_def.mpr (by dsimp; omega))
     dsimp; omega
+
 private lemma strictMono_perm_eq_one {n : ℕ} {σ : Equiv.Perm (Fin n)} (hσ : StrictMono σ) :
     σ = 1 := by
   have hsymm : StrictMono σ.symm := fun a b hab ↦ hσ.lt_iff_lt.mp (by simpa using hab)
@@ -608,6 +619,7 @@ end BlockSingularity
 private noncomputable def multDeficiency (p : ℕ) {m s : ℕ} (u : Fin (m + p + 2) → ℝ)
     (t : Fin (s + 1) → ℝ) : ℕ :=
   ∑ r ∈ Finset.univ.filter (fun r : Fin (s + 1) ↦ 1 ≤ r.1 ∧ r.1 < s), (p - finKnotMult u (t r))
+
 private lemma multDeficiency_def (p : ℕ) {m s : ℕ} (u : Fin (m + p + 2) → ℝ)
     (t : Fin (s + 1) → ℝ) : multDeficiency p u t =
       ∑ r ∈ Finset.univ.filter (fun r : Fin (s + 1) ↦ 1 ≤ r.1 ∧ r.1 < s),
@@ -623,6 +635,7 @@ private lemma finBoehmMatrix_diag_pos_of_lt {p m : ℕ} {u : Fin (m + p + 2) →
     have hlt_u : u ⟨k + 1, hk⟩ ≤ u ⟨q.1 + p, by omega⟩ := hu (Fin.le_def.mpr (by dsimp; omega))
     exact div_pos (sub_pos.mpr hqz) (sub_pos.mpr (hqz.trans (hright.trans_le hlt_u)))
   · exfalso; linarith [hu (Fin.le_def.mpr (by dsimp; omega) : ⟨k + 1, hk⟩ ≤ ⟨q.1, by omega⟩)]
+
 private lemma finBoehmMatrix_subdiag_pos_of_lt {p m : ℕ} {u : Fin (m + p + 2) → ℝ}
     (hu : Monotone u) {k : ℕ} (hk : k < m + p + 2) {z : ℝ}
     (hleft : u ⟨k, hk⟩ ≤ z) (q : Fin (m + 1)) (hzq : z < u ⟨q.1 + p + 1, by omega⟩) :

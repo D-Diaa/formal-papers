@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
-# Smooth Radial Mollification of Bounded $k$-Subharmonic Functions
+# Smooth Radial Mollification and Radial Mean-Value Identities
 
 Constructs a standard smooth radially symmetric mollifier `radMollifier ε` on
 `E = EuclideanSpace ℝ (Fin (n + 1))` and proves:
@@ -33,14 +33,11 @@ Constructs a standard smooth radially symmetric mollifier `radMollifier ε` on
    `pvMoll ε f`.
 2. First-order integration by parts `kh_int_mul_pDeriv_eq_neg` and second-order Green's
    identity `integral_mul_laplacian_eq_integral_laplacian_mul` on open subsets of `E`.
-3. Radial Green potential `F ‖x‖` giving the exact harmonic radial mean-value identity and
-   monotonicity `pvMoll ε₁ v ≤ pvMoll ε₂ v` for `C²` subharmonic functions, without polar
+3. Classical harmonic ball Dirichlet solver `exists_ball_harmonic_classical_sol`, radial Green
+   potential giving the harmonic radial mean-value identity `integral_harmonic_mul_radial`,
+   monotonicity `mollify_mono_of_contDiffOn_subharmonic` for `C²` subharmonic functions, and
+   the sub-mean-value Laplacian criterion `laplacian_nonneg_of_le_mollify`, without polar
    coordinates or spherical surface integrals.
-4. Shell-partition radial mean-value inequality for bounded upper semicontinuous functions
-   satisfying harmonic comparison on balls, via Moreau–Yosida inf-convolution and Stone–Weierstrass
-   approximation.
-5. Preservation of `k`-admissibility, monotonicity in `ε`, upper bound `uR ≤ pvMoll ε uR`, and
-   pointwise convergence `pvMoll ε uR x ↓ uR x` for bounded viscosity `k`-subharmonic functions.
 -/
 
 public section

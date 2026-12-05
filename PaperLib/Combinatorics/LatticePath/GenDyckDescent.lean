@@ -597,9 +597,12 @@ private theorem sum_map_stepDelta_eq_neg_revDelta (m : ℕ) :
     cases s <;> simp [revDelta] <;> ring
 
 private def revBlock (c : ℕ) : List GenDyckStep := List.replicate c .fall ++ [.rise]
+
 private def flattenRevBlocks (cs : List ℕ) : List GenDyckStep := (cs.map revBlock).flatten
+
 private theorem flattenRevBlocks_cons (c : ℕ) (cs : List ℕ) :
     flattenRevBlocks (c :: cs) = revBlock c ++ flattenRevBlocks cs := rfl
+
 private theorem flattenRevBlocks_append (as bs : List ℕ) :
     flattenRevBlocks (as ++ bs) = flattenRevBlocks as ++ flattenRevBlocks bs := by
   simp [flattenRevBlocks]

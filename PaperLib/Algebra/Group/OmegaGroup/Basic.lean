@@ -92,6 +92,7 @@ lemma ofAlgebraicSignature_def (F : ℕ → Type u) :
 /-- Function symbols of `FirstOrder.Language.ofAlgebraicSignature F` in arity `n`. -/
 @[simp] lemma functions_ofAlgebraicSignature (F : ℕ → Type u) (n : ℕ) :
     (ofAlgebraicSignature F).Functions n = F n := rfl
+
 /-- Relation symbols of `FirstOrder.Language.ofAlgebraicSignature F` in arity `n` are `Empty`. -/
 @[simp] lemma relations_ofAlgebraicSignature (F : ℕ → Type u) (n : ℕ) :
     (ofAlgebraicSignature F).Relations n = Empty := rfl
@@ -146,26 +147,31 @@ namespace IsOmegaGroup
 lemma isPolyadditiveMap_funMap (hG : IsOmegaGroup L G) {n : ℕ} (ω : L.Functions n) :
     IsPolyadditiveMap (Language.Structure.funMap ω : (Fin n → G) → G) :=
   isPolyadditiveMap_iff.mpr (hG ω)
+
 /-- Distributivity of $\omega$ over addition in coordinate $i$. -/
 lemma funMap_update_add (hG : IsOmegaGroup L G) {n : ℕ} (ω : L.Functions n) (i : Fin n)
     (a : Fin n → G) (x y : G) :
     Language.Structure.funMap ω (Function.update a i (x + y)) =
       Language.Structure.funMap ω (Function.update a i x) +
         Language.Structure.funMap ω (Function.update a i y) := hG ω i a x y
+
 /-- Updating coordinate $i$ with $0$ in an $\Omega$-group operation yields $0$. -/
 lemma funMap_update_zero (hG : IsOmegaGroup L G) {n : ℕ} (ω : L.Functions n) (i : Fin n)
     (a : Fin n → G) : Language.Structure.funMap ω (Function.update a i 0) = 0 :=
   (hG.isPolyadditiveMap_funMap ω).map_update_zero i a
+
 /-- If any coordinate $a_i$ of a tuple $a$ is $0$, then $\omega^G(a) = 0$. -/
 lemma funMap_eq_zero_of_eq_zero (hG : IsOmegaGroup L G) {n : ℕ} (ω : L.Functions n)
     {a : Fin n → G} (i : Fin n) (hi : a i = 0) : Language.Structure.funMap ω a = 0 :=
   (hG.isPolyadditiveMap_funMap ω).map_eq_zero_of_eq_zero i hi
+
 /-- Updating coordinate $i$ with $-x$ in an $\Omega$-group operation negates the result. -/
 lemma funMap_update_neg (hG : IsOmegaGroup L G) {n : ℕ} (ω : L.Functions n) (i : Fin n)
     (a : Fin n → G) (x : G) :
     Language.Structure.funMap ω (Function.update a i (-x)) =
       -Language.Structure.funMap ω (Function.update a i x) :=
   (hG.isPolyadditiveMap_funMap ω).map_update_neg i a x
+
 /-- Updating coordinate $i$ with $x - y$ in an $\Omega$-group operation subtracts the results. -/
 lemma funMap_update_sub (hG : IsOmegaGroup L G) {n : ℕ} (ω : L.Functions n) (i : Fin n)
     (a : Fin n → G) (x y : G) :
@@ -173,12 +179,14 @@ lemma funMap_update_sub (hG : IsOmegaGroup L G) {n : ℕ} (ω : L.Functions n) (
       Language.Structure.funMap ω (Function.update a i x) -
         Language.Structure.funMap ω (Function.update a i y) :=
   (hG.isPolyadditiveMap_funMap ω).map_update_sub i a x y
+
 /-- Updating coordinate $i$ with $m \bullet x$ ($m \in \mathbb{N}$) scales the result by $m$. -/
 lemma funMap_update_nsmul (hG : IsOmegaGroup L G) {n : ℕ} (ω : L.Functions n) (i : Fin n)
     (a : Fin n → G) (m : ℕ) (x : G) :
     Language.Structure.funMap ω (Function.update a i (m • x)) =
       m • Language.Structure.funMap ω (Function.update a i x) :=
   (hG.isPolyadditiveMap_funMap ω).map_update_nsmul i a m x
+
 /-- Updating coordinate $i$ with $k \bullet x$ ($k \in \mathbb{Z}$) scales the result by $k$. -/
 lemma funMap_update_zsmul (hG : IsOmegaGroup L G) {n : ℕ} (ω : L.Functions n) (i : Fin n)
     (a : Fin n → G) (k : ℤ) (x : G) :
@@ -265,6 +273,7 @@ lemma isOmegaGroupHom_def (f : G →+ H) :
 lemma IsOmegaGroupHom.map_funMap {f : G →+ H} (hf : IsOmegaGroupHom L f) {n : ℕ}
     (ω : L.Functions n) (a : Fin n → G) :
     f (Language.Structure.funMap ω a) = Language.Structure.funMap ω (f ∘ a) := hf.1 ω a
+
 /-- Relation-symbol compatibility projection of `IsOmegaGroupHom`. -/
 lemma IsOmegaGroupHom.map_relMap {f : G →+ H} (hf : IsOmegaGroupHom L f) {n : ℕ}
     (r : L.Relations n) (a : Fin n → G) (ha : Language.Structure.RelMap r a) :

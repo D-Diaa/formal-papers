@@ -460,27 +460,34 @@ variable {exitTime : Set (EuclideanSpace ℝ (Fin d)) → Ω → ℝ≥0∞}
 /-- Dimension positivity $1 \le d$ for an isotropic stable exit process. -/
 lemma one_le_dim (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime) :
     1 ≤ d := h.1
+
 /-- Positivity $0 < \alpha$ of the stability index. -/
 lemma alpha_pos (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime) :
     0 < α := h.2.1
+
 /-- Upper bound $\alpha \le 2$ on the stability index. -/
 lemma alpha_le_two (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime) :
     α ≤ 2 := h.2.2.1
+
 /-- Underlying conservative killed heat-kernel family property. -/
 lemma killedFamily (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime) :
     IsConservativeKilledHeatKernelFamily p pD := h.2.2.2.1
+
 /-- Spatial translation invariance of the whole-space transition density $p$. -/
 lemma translate (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {t : ℝ} (ht : 0 < t) (x y v : EuclideanSpace ℝ (Fin d)) :
     p t (x + v) (y + v) = p t x y := h.2.2.2.2.1 t ht x y v
+
 /-- Rotational (orthogonal isometry) invariance of the whole-space transition density $p$. -/
 lemma linearIsometryEquiv (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {t : ℝ} (ht : 0 < t) (L : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
     (x y : EuclideanSpace ℝ (Fin d)) :
     p t (L x) (L y) = p t x y := h.2.2.2.2.2.1 t ht L x y
+
 /-- Uniform spatial boundedness of $p(t, \cdot, \cdot)$ at each positive time $t > 0$. -/
 lemma exists_upperBound (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {t : ℝ} (ht : 0 < t) : ∃ M > 0, ∀ x y, p t x y ≤ M := h.2.2.2.2.2.2.1 t ht
+
 /-- Gaussian ($\alpha = 2$) or Bochner-subordinated ($\alpha < 2$) representation of $p$. -/
 lemma bochner_or_brownian (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime) :
     (α = 2 ∧ p = gaussianWholeSpaceKernel (d := d) ∧ subDensity = 0) ∨
@@ -492,20 +499,25 @@ lemma bochner_or_brownian (h : IsIsotropicStableExitProcess α p pD subDensity p
             Real.exp (-(t * u ^ (α / 2)))) ∧
           ∀ x y, p t x y = ∫ s in Ioi 0, gaussianWholeSpaceKernel (2 * s) x y * subDensity t s)) :=
   h.2.2.2.2.2.2.2.1
+
 /-- Each path law $\mathbb{P}_x$ is a probability measure on $\Omega$. -/
 lemma isProbabilityMeasure (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     (x : EuclideanSpace ℝ (Fin d)) : IsProbabilityMeasure (prob x) := h.2.2.2.2.2.2.2.2.1 x
+
 /-- Vanishing of the coordinate process $X_t$ at negative times $t < 0$. -/
 lemma X_eq_zero_of_neg (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {t : ℝ} (ht : t < 0) : X t = 0 := h.2.2.2.2.2.2.2.2.2.1 t ht
+
 /-- Measurability of $X_t$ for every nonnegative time $t \ge 0$. -/
 lemma measurable_X (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {t : ℝ} (ht : 0 ≤ t) : Measurable (X t) := h.2.2.2.2.2.2.2.2.2.2.1 t ht
+
 /-- Almost-sure initial position $X_0 = x$ and right-continuity of paths under $\mathbb{P}_x$. -/
 lemma ae_start_rightCont (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     (x : EuclideanSpace ℝ (Fin d)) :
     ∀ᵐ ω ∂(prob x), X 0 ω = x ∧ ∀ t₀ ≥ 0, ContinuousWithinAt (fun t ↦ X t ω) (Ici t₀) t₀ :=
   h.2.2.2.2.2.2.2.2.2.2.2.1 x
+
 /-- Finite-dimensional Markov cylinder transition law for $X$. -/
 lemma markov_cylinder (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {m : ℕ} (r : Fin m → ℝ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 < t)
@@ -516,32 +528,38 @@ lemma markov_cylinder (h : IsIsotropicStableExitProcess α p pD subDensity prob 
     (prob x).real {ω | (∀ i, X (r i) ω ∈ A i) ∧ X (s + t) ω ∈ B} =
       ∫ ω in {ω | ∀ i, X (r i) ω ∈ A i}, (∫ y in B, p t (X s ω) y) ∂(prob x) :=
   h.2.2.2.2.2.2.2.2.2.2.2.2.1 m r s t hs ht (fun i ↦ (hr i).1) (fun i ↦ (hr i).2) A hA B hB x
+
 /-- Default vanishing of `exitTime D` when $D$ is not open. -/
 lemma exitTime_eq_zero_of_not_isOpen
     (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : ¬ IsOpen D) : exitTime D = 0 :=
   h.2.2.2.2.2.2.2.2.2.2.2.2.2.1 D hD
+
 /-- Measurability of the first exit time `exitTime D` for every open set $D$. -/
 lemma measurable_exitTime (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) : Measurable (exitTime D) :=
   h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 D hD
+
 /-- Almost-sure identification of `exitTime D` with the first hitting time of $D^c$. -/
 lemma ae_exitTime_eq_sInf (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (x : EuclideanSpace ℝ (Fin d)) :
     ∀ᵐ ω ∂(prob x),
       exitTime D ω = sInf {r : ℝ≥0∞ | ∃ s : ℝ, 0 ≤ s ∧ r = ENNReal.ofReal s ∧ X s ω ∉ D} :=
   h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 D hD x
+
 /-- Almost-sure finiteness of `exitTime D` for every bounded open set $D$. -/
 lemma ae_exitTime_lt_top (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (hbdd : Bornology.IsBounded D)
     (x : EuclideanSpace ℝ (Fin d)) : ∀ᵐ ω ∂(prob x), exitTime D ω < ⊤ :=
   h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 D hD hbdd x
+
 /-- Identification of the killed transition law with the spatial integral of `pD D`. -/
 lemma killed_transition_law (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {D B : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (hB : MeasurableSet B) (hBD : B ⊆ D)
     {t : ℝ} (ht : 0 < t) (x : EuclideanSpace ℝ (Fin d)) :
     (prob x).real {ω | ENNReal.ofReal t < exitTime D ω ∧ X t ω ∈ B} = ∫ y in B, pD D t x y :=
   h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 D hD B hB hBD t ht x
+
 /-- Exhaustion and dyadic skeleton approximation of survival probabilities on open domains $D$. -/
 lemma exhaustion_tendsto (h : IsIsotropicStableExitProcess α p pD subDensity prob X exitTime)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D)

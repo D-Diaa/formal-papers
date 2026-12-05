@@ -66,57 +66,75 @@ variable {V : Type*}
 /-- The spanning subdigraph of `D` retaining all arcs `(u, v)` with both endpoints outside `S`. -/
 def deleteVertices (D : Digraph V) (S : Set V) : Digraph V where
   Adj u v := u ∉ S ∧ v ∉ S ∧ D.Adj u v
+
 /-- Definitional unfolding of `Digraph.deleteVertices`. -/
 lemma deleteVertices_def (D : Digraph V) (S : Set V) :
     D.deleteVertices S = ⟨fun u v ↦ u ∉ S ∧ v ∉ S ∧ D.Adj u v⟩ := rfl
+
 @[simp, grind =] theorem deleteVertices_adj (D : Digraph V) (S : Set V) (u v : V) :
     (D.deleteVertices S).Adj u v ↔ u ∉ S ∧ v ∉ S ∧ D.Adj u v := .rfl
+
 /-- Deleting the empty set of vertices leaves `D` unchanged. -/
 @[simp] theorem deleteVertices_empty (D : Digraph V) : D.deleteVertices ∅ = D := by ext; simp
+
 /-- Deleting all vertices yields the empty digraph `⊥`. -/
 @[simp] theorem deleteVertices_univ (D : Digraph V) : D.deleteVertices Set.univ = ⊥ := by ext; simp
+
 @[simp] theorem bot_deleteVertices (S : Set V) : (⊥ : Digraph V).deleteVertices S = ⊥ := by
   ext; simp
+
 /-- Vertex deletion yields a spanning subdigraph of `D`. -/
 theorem deleteVertices_le (D : Digraph V) (S : Set V) : D.deleteVertices S ≤ D := fun _ _ h ↦ h.2.2
+
 /-- Vertex deletion is monotone in the ambient digraph `D`. -/
 @[gcongr, mono] theorem deleteVertices_mono_left {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) (S : Set V) :
     D₁.deleteVertices S ≤ D₂.deleteVertices S := fun _ _ h' ↦ ⟨h'.1, h'.2.1, h h'.2.2⟩
+
 /-- Vertex deletion is antitone in the deleted vertex set `S`. -/
 theorem deleteVertices_anti (D : Digraph V) : Antitone D.deleteVertices :=
   fun _ _ hsub _ _ h ↦ ⟨fun hu ↦ h.1 (hsub hu), fun hv ↦ h.2.1 (hsub hv), h.2.2⟩
+
 /-- Successive vertex deletions combine into deletion of the union. -/
 @[simp] theorem deleteVertices_deleteVertices (D : Digraph V) (S T : Set V) :
     (D.deleteVertices S).deleteVertices T = D.deleteVertices (S ∪ T) := by
   ext; simp only [deleteVertices_adj, Set.mem_union, not_or]; tauto
+
 /-- Deleting a union of vertex sets is equivalent to deleting them sequentially. -/
 theorem deleteVertices_union (D : Digraph V) (S T : Set V) :
     D.deleteVertices (S ∪ T) = (D.deleteVertices S).deleteVertices T :=
   (deleteVertices_deleteVertices D S T).symm
+
 /-- Deleting a union of vertex sets equals the infimum of the individual deletions. -/
 theorem deleteVertices_union_eq_inf (D : Digraph V) (S T : Set V) :
     D.deleteVertices (S ∪ T) = D.deleteVertices S ⊓ D.deleteVertices T := by
   ext; simp only [deleteVertices_adj, inf_adj, Set.mem_union, not_or]; tauto
+
 /-- Vertex deletion commutes with arc reversal. -/
 @[simp] theorem deleteVertices_reverse (D : Digraph V) (S : Set V) :
     (D.deleteVertices S).reverse = D.reverse.deleteVertices S := by
   ext; simp only [reverse_adj, deleteVertices_adj]; tauto
+
 @[simp] theorem deleteVertices_sup (D₁ D₂ : Digraph V) (S : Set V) :
     (D₁ ⊔ D₂).deleteVertices S = D₁.deleteVertices S ⊔ D₂.deleteVertices S := by
   ext; simp only [deleteVertices_adj, sup_adj]; tauto
+
 @[simp] theorem deleteVertices_inf (D₁ D₂ : Digraph V) (S : Set V) :
     (D₁ ⊓ D₂).deleteVertices S = D₁.deleteVertices S ⊓ D₂.deleteVertices S := by
   ext; simp only [deleteVertices_adj, inf_adj]; tauto
+
 /-- Vertex deletion commutes with loopless truncation. -/
 theorem deleteVertices_loopless (D : Digraph V) (S : Set V) :
     D.loopless.deleteVertices S = (D.deleteVertices S).loopless := by
   ext; simp only [deleteVertices_adj, loopless_adj]; tauto
+
 /-- Deleting vertices from a loopless digraph preserves looplessness. -/
 theorem IsLoopless.deleteVertices {D : Digraph V} (h : D.IsLoopless) (S : Set V) :
     (D.deleteVertices S).IsLoopless := h.anti (D.deleteVertices_le S)
+
 /-- Deleting vertices from a symmetric digraph preserves symmetry. -/
 theorem IsSymmetric.deleteVertices {D : Digraph V} (h : D.IsSymmetric) (S : Set V) :
     (D.deleteVertices S).IsSymmetric := fun _ _ hadj ↦ ⟨hadj.2.1, hadj.1, h hadj.2.2⟩
+
 /-- Deleting vertices from an oriented digraph preserves asymmetry (`IsOriented`). -/
 theorem IsOriented.deleteVertices {D : Digraph V} (h : D.IsOriented) (S : Set V) :
     (D.deleteVertices S).IsOriented := h.anti (D.deleteVertices_le S)
@@ -124,22 +142,27 @@ theorem IsOriented.deleteVertices {D : Digraph V} (h : D.IsOriented) (S : Set V)
 /-- Every deleted vertex has empty out-neighborhood in `D.deleteVertices S`. -/
 theorem outNeighborSet_deleteVertices_of_mem {D : Digraph V} {S : Set V} {v : V} (hv : v ∈ S) :
     (D.deleteVertices S).outNeighborSet v = ∅ := by ext; simp [hv]
+
 /-- For `v ∉ S`, the out-neighborhood of `v` in `D.deleteVertices S` is `D.outNeighborSet v \ S`.
 -/
 theorem outNeighborSet_deleteVertices_of_notMem {D : Digraph V} {S : Set V} {v : V} (hv : v ∉ S) :
     (D.deleteVertices S).outNeighborSet v = D.outNeighborSet v \ S := by ext; simp [hv, and_comm]
+
 /-- Every deleted vertex has empty in-neighborhood in `D.deleteVertices S`. -/
 theorem inNeighborSet_deleteVertices_of_mem {D : Digraph V} {S : Set V} {v : V} (hv : v ∈ S) :
     (D.deleteVertices S).inNeighborSet v = ∅ := by ext; simp [hv]
+
 /-- For `v ∉ S`, the in-neighborhood of `v` in `D.deleteVertices S` is `D.inNeighborSet v \ S`. -/
 theorem inNeighborSet_deleteVertices_of_notMem {D : Digraph V} {S : Set V} {v : V} (hv : v ∉ S) :
     (D.deleteVertices S).inNeighborSet v = D.inNeighborSet v \ S := by ext; simp [hv, and_comm]
+
 /-- The arc set of `D.deleteVertices S` is `D.arcSet ∩ (Sᶜ ×ˢ Sᶜ)`. -/
 theorem arcSet_deleteVertices (D : Digraph V) (S : Set V) :
     (D.deleteVertices S).arcSet = D.arcSet ∩ (Sᶜ ×ˢ Sᶜ) := by
   ext ⟨u, v⟩
   simp only [mem_arcSet_iff, deleteVertices_adj, Set.mem_inter_iff, Set.mem_prod, Set.mem_compl_iff]
   tauto
+
 /-- Inducing `D.deleteVertices S` on the complement `Sᶜ` recovers `D.induce Sᶜ`. -/
 @[simp] theorem induce_compl_deleteVertices (D : Digraph V) (S : Set V) :
     (D.deleteVertices S).induce Sᶜ = D.induce Sᶜ := by
@@ -153,11 +176,14 @@ def induceComplEmbedding (D : Digraph V) (S : Set V) :
   inj' := Subtype.val_injective
   map_rel_iff' {u v} := by
     simp only [induce_adj, deleteVertices_adj]; exact ⟨fun h ↦ h.2.2, fun h ↦ ⟨u.2, v.2, h⟩⟩
+
 /-- Definitional unfolding of `Digraph.induceComplEmbedding`. -/
 lemma induceComplEmbedding_def (D : Digraph V) (S : Set V) :
     (D.induceComplEmbedding S : (Sᶜ : Set V) → V) = Subtype.val := rfl
+
 @[simp, grind =] theorem induceComplEmbedding_apply (D : Digraph V) (S : Set V)
     (u : (Sᶜ : Set V)) : D.induceComplEmbedding S u = u.1 := rfl
+
 /-- The arc set of `D.deleteVertices S` is the image of `(D.induce Sᶜ).arcSet` under
 `Prod.map Subtype.val Subtype.val`. -/
 theorem arcSet_deleteVertices_eq_image_induce (D : Digraph V) (S : Set V) :
@@ -175,11 +201,14 @@ def Iso.deleteVertices {W : Type*} {D : Digraph V} {E : Digraph W} (φ : D.Iso E
   map_rel_iff' {u v} := by
     change (φ u ∉ φ '' S ∧ φ v ∉ φ '' S ∧ E.Adj (φ u) (φ v)) ↔ (u ∉ S ∧ v ∉ S ∧ D.Adj u v)
     simp only [φ.injective.mem_set_image, φ.map_rel_iff]
+
 /-- Definitional unfolding of `Digraph.Iso.deleteVertices`. -/
 lemma Iso.deleteVertices_def {W : Type*} {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     (S : Set V) : (φ.deleteVertices S).toEquiv = φ.toEquiv := rfl
+
 @[simp, grind =] theorem Iso.deleteVertices_apply {W : Type*} {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (S : Set V) (v : V) : φ.deleteVertices S v = φ v := rfl
+
 @[simp] theorem Iso.deleteVertices_symm_apply {W : Type*} {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (S : Set V) (w : W) : (φ.deleteVertices S).symm w = φ.symm w := rfl
 
@@ -191,20 +220,25 @@ variable {V : Type*} [Fintype V]
 /-- Deleting vertices cannot increase the outdegree of any vertex. -/
 theorem outDegree_deleteVertices_le (D : Digraph V) (S : Set V) (v : V) :
     (D.deleteVertices S).outDegree v ≤ D.outDegree v := outDegree_mono (D.deleteVertices_le S) v
+
 /-- Deleting vertices cannot increase the indegree of any vertex. -/
 theorem inDegree_deleteVertices_le (D : Digraph V) (S : Set V) (v : V) :
     (D.deleteVertices S).inDegree v ≤ D.inDegree v := inDegree_mono (D.deleteVertices_le S) v
+
 /-- Every deleted vertex has outdegree `0` in `D.deleteVertices S`. -/
 theorem outDegree_deleteVertices_of_mem {D : Digraph V} {S : Set V} {v : V} (hv : v ∈ S) :
     (D.deleteVertices S).outDegree v = 0 := by
   rw [outDegree_def, outNeighborSet_deleteVertices_of_mem hv, Set.ncard_empty]
+
 /-- Every deleted vertex has indegree `0` in `D.deleteVertices S`. -/
 theorem inDegree_deleteVertices_of_mem {D : Digraph V} {S : Set V} {v : V} (hv : v ∈ S) :
     (D.deleteVertices S).inDegree v = 0 := by
   rw [inDegree_def, inNeighborSet_deleteVertices_of_mem hv, Set.ncard_empty]
+
 /-- Deleting vertices cannot increase the total arc count. -/
 theorem arcCount_deleteVertices_le (D : Digraph V) (S : Set V) :
     (D.deleteVertices S).arcCount ≤ D.arcCount := arcCount_mono (D.deleteVertices_le S)
+
 /-- On a finite vertex type, `D.deleteVertices S` and `D.induce Sᶜ` have the same arc count. -/
 theorem arcCount_deleteVertices_eq_arcCount_induce (D : Digraph V) (S : Set V)
     [Fintype (Sᶜ : Set V)] : (D.deleteVertices S).arcCount = (D.induce Sᶜ).arcCount := by
@@ -214,9 +248,11 @@ theorem arcCount_deleteVertices_eq_arcCount_induce (D : Digraph V) (S : Set V)
 /-- Every vertex has outdegree at most `Fintype.card V`. -/
 theorem outDegree_le_card (D : Digraph V) (v : V) : D.outDegree v ≤ Fintype.card V :=
   (outDegree_mono (le_top : D ≤ ⊤) v).trans_eq (outDegree_top v)
+
 /-- Every vertex has indegree at most `Fintype.card V`. -/
 theorem inDegree_le_card (D : Digraph V) (v : V) : D.inDegree v ≤ Fintype.card V :=
   (inDegree_mono (le_top : D ≤ ⊤) v).trans_eq (inDegree_top v)
+
 /-- In a loopless finite digraph, every vertex has outdegree strictly less than `Fintype.card V`.
 -/
 theorem outDegree_lt_card {D : Digraph V} (h : D.IsLoopless) (v : V) :
@@ -227,10 +263,12 @@ theorem outDegree_lt_card {D : Digraph V} (h : D.IsLoopless) (v : V) :
     (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.filter_subset _ _, fun heq ↦ ?_⟩)
   have hv : v ∈ Finset.univ.filter fun w ↦ D.Adj v w := by rw [heq]; exact Finset.mem_univ v
   exact h v (Finset.mem_filter.mp hv).2
+
 /-- In a loopless finite digraph, every vertex has indegree strictly less than `Fintype.card V`. -/
 theorem inDegree_lt_card {D : Digraph V} (h : D.IsLoopless) (v : V) :
     D.inDegree v < Fintype.card V := by
   simpa [outDegree_reverse] using outDegree_lt_card (isLoopless_reverse_iff.mpr h) v
+
 /-- Every vertex in `(⊤ : Digraph V).loopless` has outdegree `Fintype.card V - 1`. -/
 theorem outDegree_loopless_top (v : V) :
     ((⊤ : Digraph V).loopless).outDegree v = Fintype.card V - 1 := by
@@ -239,22 +277,27 @@ theorem outDegree_loopless_top (v : V) :
   have hset : (Finset.univ.filter fun w : V ↦ (⊤ : Digraph V).loopless.Adj v w) =
       Finset.univ.erase v := by ext w; simp [ne_comm]
   rw [hset, Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ]
+
 /-- The loopless complete digraph on `V` has `Fintype.card V * (Fintype.card V - 1)` arcs. -/
 @[simp] theorem arcCount_loopless_top :
     ((⊤ : Digraph V).loopless).arcCount = Fintype.card V * (Fintype.card V - 1) := by
   rw [← sum_outDegree_eq_arcCount]; simp [outDegree_loopless_top]
+
 /-- Every vertex in `diagDigraph V` has outdegree `1`. -/
 theorem outDegree_diagDigraph (v : V) : (diagDigraph V).outDegree v = 1 := by
   rw [outDegree_def]
   have hset : (diagDigraph V).outNeighborSet v = {v} := by ext w; simp [eq_comm]
   rw [hset, Set.ncard_singleton]
+
 /-- The diagonal digraph `diagDigraph V` has `Fintype.card V` arcs (one self-loop per vertex). -/
 @[simp] theorem arcCount_diagDigraph : (diagDigraph V).arcCount = Fintype.card V := by
   rw [← sum_outDegree_eq_arcCount]; simp [outDegree_diagDigraph]
+
 /-- The total arc count of any finite digraph is at most `Fintype.card V * Fintype.card V`. -/
 theorem arcCount_le_card_mul_card (D : Digraph V) :
     D.arcCount ≤ Fintype.card V * Fintype.card V :=
   (arcCount_mono (le_top : D ≤ ⊤)).trans_eq arcCount_top
+
 /-- The total arc count of a loopless finite digraph is at most
 `Fintype.card V * (Fintype.card V - 1)`. -/
 theorem arcCount_le_card_mul_pred {D : Digraph V} (h : D.IsLoopless) :
@@ -383,44 +426,56 @@ namespace OutStar
 def zero (D : Digraph V) (v : V) : D.OutStar 0 where
   center := v; leaves := ∅; notMem_leaves := by simp
   card_leaves := rfl; adj_leaves := fun _ hv ↦ (Finset.notMem_empty _ hv).elim
+
 /-- Definitional unfolding of `Digraph.OutStar.zero`. -/
 lemma zero_def (D : Digraph V) (v : V) : (zero D v).center = v ∧ (zero D v).leaves = ∅ := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem zero_center (D : Digraph V) (v : V) : (zero D v).center = v := rfl
+
 @[simp, grind =] theorem zero_leaves (D : Digraph V) (v : V) : (zero D v).leaves = ∅ := rfl
 
 /-- The finite vertex set `{s.center} ∪ s.leaves` of `s`, defined classically so callers need not
 supply `[DecidableEq V]`. -/
 noncomputable def vertices {D : Digraph V} {k : ℕ} (s : D.OutStar k) : Finset V := by
   classical exact insert s.center s.leaves
+
 /-- Set-level definitional characterization of `OutStar.vertices`. -/
 lemma vertices_def {D : Digraph V} {k : ℕ} (s : D.OutStar k) :
     (s.vertices : Set V) = insert s.center (s.leaves : Set V) := by
   classical
   change ((insert s.center s.leaves : Finset V) : Set V) = _
   exact Finset.coe_insert s.center s.leaves
+
 /-- On a vertex type with `[DecidableEq V]`, `s.vertices` equals `insert s.center s.leaves`. -/
 theorem vertices_eq_insert [DecidableEq V] {D : Digraph V} {k : ℕ} (s : D.OutStar k) :
     s.vertices = insert s.center s.leaves := by ext v; simp only [vertices, Finset.mem_insert]
+
 /-- Membership characterization for `OutStar.vertices`. -/
 @[simp, grind =] theorem mem_vertices_iff {D : Digraph V} {k : ℕ} (s : D.OutStar k) {v : V} :
     v ∈ s.vertices ↔ v = s.center ∨ v ∈ s.leaves := by
   classical rw [vertices_eq_insert, Finset.mem_insert]
+
 /-- The center vertex belongs to `s.vertices`. -/
 theorem center_mem_vertices {D : Digraph V} {k : ℕ} (s : D.OutStar k) : s.center ∈ s.vertices :=
   s.mem_vertices_iff.mpr (.inl rfl)
+
 /-- The leaf set is a subset of `s.vertices`. -/
 theorem leaves_subset_vertices {D : Digraph V} {k : ℕ} (s : D.OutStar k) :
     s.leaves ⊆ s.vertices := fun _ hv ↦ s.mem_vertices_iff.mpr (.inr hv)
+
 /-- Every leaf vertex is distinct from the center vertex. -/
 theorem ne_center_of_mem_leaves {D : Digraph V} {k : ℕ} (s : D.OutStar k) {v : V}
     (hv : v ∈ s.leaves) : v ≠ s.center := fun h ↦ s.notMem_leaves (h ▸ hv)
+
 /-- A `k`-out-star spans exactly `k + 1` vertices. -/
 @[simp] theorem card_vertices {D : Digraph V} {k : ℕ} (s : D.OutStar k) :
     s.vertices.card = k + 1 := by
   classical rw [vertices_eq_insert, Finset.card_insert_of_notMem s.notMem_leaves, s.card_leaves]
+
 /-- The vertex set of any out-star is nonempty. -/
 theorem vertices_nonempty {D : Digraph V} {k : ℕ} (s : D.OutStar k) : s.vertices.Nonempty :=
   ⟨s.center, s.center_mem_vertices⟩
+
 /-- Disjointness of `s.vertices` from `T` splits into `s.center ∉ T` and disjointness of
 `s.leaves` from `T`. -/
 theorem disjoint_vertices_left {D : Digraph V} {k : ℕ} (s : D.OutStar k) {T : Finset V} :
@@ -433,16 +488,22 @@ theorem disjoint_vertices_left {D : Digraph V} {k : ℕ} (s : D.OutStar k) {T : 
 def ofLe {D₁ D₂ : Digraph V} {k : ℕ} (s : D₁.OutStar k) (h : D₁ ≤ D₂) : D₂.OutStar k where
   center := s.center; leaves := s.leaves; notMem_leaves := s.notMem_leaves
   card_leaves := s.card_leaves; adj_leaves := fun v hv ↦ h (s.adj_leaves v hv)
+
 /-- Definitional unfolding of `Digraph.OutStar.ofLe`. -/
 lemma ofLe_def {D₁ D₂ : Digraph V} {k : ℕ} (s : D₁.OutStar k) (h : D₁ ≤ D₂) :
     (s.ofLe h).center = s.center ∧ (s.ofLe h).leaves = s.leaves := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem ofLe_center {D₁ D₂ : Digraph V} {k : ℕ} (s : D₁.OutStar k)
     (h : D₁ ≤ D₂) : (s.ofLe h).center = s.center := rfl
+
 @[simp, grind =] theorem ofLe_leaves {D₁ D₂ : Digraph V} {k : ℕ} (s : D₁.OutStar k)
     (h : D₁ ≤ D₂) : (s.ofLe h).leaves = s.leaves := rfl
+
 @[simp] theorem ofLe_vertices {D₁ D₂ : Digraph V} {k : ℕ} (s : D₁.OutStar k) (h : D₁ ≤ D₂) :
     (s.ofLe h).vertices = s.vertices := rfl
+
 @[simp] theorem ofLe_refl {D : Digraph V} {k : ℕ} (s : D.OutStar k) : s.ofLe le_rfl = s := rfl
+
 @[simp] theorem ofLe_trans {D₁ D₂ D₃ : Digraph V} {k : ℕ} (s : D₁.OutStar k) (h₁ : D₁ ≤ D₂)
     (h₂ : D₂ ≤ D₃) : (s.ofLe h₁).ofLe h₂ = s.ofLe (h₁.trans h₂) := rfl
 
@@ -457,16 +518,20 @@ def mapIso {W : Type*} {D : Digraph V} {E : Digraph W} {k : ℕ} (s : D.OutStar 
   card_leaves := by simp [s.card_leaves]
   adj_leaves := fun w hw ↦ by
     obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hw; exact φ.map_rel_iff.mpr (s.adj_leaves v hv)
+
 /-- Definitional unfolding of `Digraph.OutStar.mapIso`. -/
 lemma mapIso_def {W : Type*} {D : Digraph V} {E : Digraph W} {k : ℕ} (s : D.OutStar k)
     (φ : D.Iso E) :
     (s.mapIso φ).center = φ s.center ∧
       (s.mapIso φ).leaves = s.leaves.map φ.toEquiv.toEmbedding := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem mapIso_center {W : Type*} {D : Digraph V} {E : Digraph W} {k : ℕ}
     (s : D.OutStar k) (φ : D.Iso E) : (s.mapIso φ).center = φ s.center := rfl
+
 @[simp, grind =] theorem mapIso_leaves {W : Type*} {D : Digraph V} {E : Digraph W} {k : ℕ}
     (s : D.OutStar k) (φ : D.Iso E) :
     (s.mapIso φ).leaves = s.leaves.map φ.toEquiv.toEmbedding := rfl
+
 /-- Transporting an out-star along a digraph isomorphism maps its vertex set by `φ`. -/
 @[simp] theorem mapIso_vertices {W : Type*} {D : Digraph V} {E : Digraph W} {k : ℕ}
     (s : D.OutStar k) (φ : D.Iso E) :
@@ -477,12 +542,14 @@ lemma mapIso_def {W : Type*} {D : Digraph V} {E : Digraph W} {k : ℕ} (s : D.Ou
   exact ⟨fun h ↦ h.elim (fun h ↦ ⟨s.center, .inl rfl, h.symm⟩)
       (fun ⟨v, hv, hw⟩ ↦ ⟨v, .inr hv, hw⟩),
     fun ⟨v, hv, hw⟩ ↦ hv.elim (fun h ↦ .inl (h ▸ hw.symm)) (fun hv ↦ .inr ⟨v, hv, hw⟩)⟩
+
 @[simp] theorem mapIso_symm_mapIso {W : Type*} {D : Digraph V} {E : Digraph W} {k : ℕ}
     (s : D.OutStar k) (φ : D.Iso E) : (s.mapIso φ).mapIso φ.symm = s := by
   refine OutStar.ext (φ.symm_apply_apply s.center) ?_
   ext v; simp only [mapIso_leaves, Finset.mem_map, Equiv.coe_toEmbedding, RelIso.coe_fn_toEquiv]
   exact ⟨fun ⟨w, ⟨u, hu, hwu⟩, hvw⟩ ↦ by rwa [← hvw, ← hwu, φ.symm_apply_apply],
     fun hv ↦ ⟨φ v, ⟨v, hv, rfl⟩, φ.symm_apply_apply v⟩⟩
+
 /-- Digraph isomorphisms preserve and reflect vertex disjointness of out-stars. -/
 theorem disjoint_mapIso_vertices_iff {W : Type*} {D : Digraph V} {E : Digraph W} {k₁ k₂ : ℕ}
     (φ : D.Iso E) (s₁ : D.OutStar k₁) (s₂ : D.OutStar k₂) :

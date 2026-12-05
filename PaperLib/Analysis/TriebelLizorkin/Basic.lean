@@ -287,18 +287,24 @@ theorem schwartzConvVal_def (K : 𝓢(E, ℂ)) (u : 𝓢'(E, F)) (x : E) :
 
 @[simp] theorem schwartzConvVal_zero_kernel (u : 𝓢'(E, F)) (x : E) :
     schwartzConvVal (0 : 𝓢(E, ℂ)) u x = 0 := by simp [schwartzConvVal]
+
 @[simp] theorem schwartzConvVal_zero (K : 𝓢(E, ℂ)) (x : E) :
     schwartzConvVal K (0 : 𝓢'(E, F)) x = 0 := by simp [schwartzConvVal]
+
 @[simp] theorem schwartzConvVal_add (K : 𝓢(E, ℂ)) (u v : 𝓢'(E, F)) (x : E) :
     schwartzConvVal K (u + v) x = schwartzConvVal K u x + schwartzConvVal K v x := by
   simp [schwartzConvVal]
+
 @[simp] theorem schwartzConvVal_neg (K : 𝓢(E, ℂ)) (u : 𝓢'(E, F)) (x : E) :
     schwartzConvVal K (-u) x = -schwartzConvVal K u x := by simp [schwartzConvVal]
+
 @[simp] theorem schwartzConvVal_sub (K : 𝓢(E, ℂ)) (u v : 𝓢'(E, F)) (x : E) :
     schwartzConvVal K (u - v) x = schwartzConvVal K u x - schwartzConvVal K v x := by
   simp [schwartzConvVal]
+
 @[simp] theorem schwartzConvVal_smul (K : 𝓢(E, ℂ)) (c : ℂ) (u : 𝓢'(E, F)) (x : E) :
     schwartzConvVal K (c • u) x = c • schwartzConvVal K u x := by simp [schwartzConvVal]
+
 @[simp] theorem schwartzConvVal_sum {ι : Type*} (K : 𝓢(E, ℂ)) (s : Finset ι)
     (u : ι → 𝓢'(E, F)) (x : E) :
     schwartzConvVal K (∑ i ∈ s, u i) x = ∑ i ∈ s, schwartzConvVal K (u i) x := by
@@ -337,16 +343,21 @@ theorem lpBlockVal_def (φ : ContDiffBump (0 : E)) (j : ℕ) (u : 𝓢'(E, F)) (
 
 @[simp] theorem lpBlockVal_zero (φ : ContDiffBump (0 : E)) (j : ℕ) (x : E) :
     lpBlockVal φ j (0 : 𝓢'(E, F)) x = 0 := schwartzConvVal_zero _ x
+
 @[simp] theorem lpBlockVal_add (φ : ContDiffBump (0 : E)) (j : ℕ) (u v : 𝓢'(E, F)) (x : E) :
     lpBlockVal φ j (u + v) x = lpBlockVal φ j u x + lpBlockVal φ j v x :=
   schwartzConvVal_add _ u v x
+
 @[simp] theorem lpBlockVal_neg (φ : ContDiffBump (0 : E)) (j : ℕ) (u : 𝓢'(E, F)) (x : E) :
     lpBlockVal φ j (-u) x = -lpBlockVal φ j u x := schwartzConvVal_neg _ u x
+
 @[simp] theorem lpBlockVal_sub (φ : ContDiffBump (0 : E)) (j : ℕ) (u v : 𝓢'(E, F)) (x : E) :
     lpBlockVal φ j (u - v) x = lpBlockVal φ j u x - lpBlockVal φ j v x :=
   schwartzConvVal_sub _ u v x
+
 @[simp] theorem lpBlockVal_smul (φ : ContDiffBump (0 : E)) (j : ℕ) (c : ℂ) (u : 𝓢'(E, F))
     (x : E) : lpBlockVal φ j (c • u) x = c • lpBlockVal φ j u x := schwartzConvVal_smul _ c u x
+
 @[simp] theorem lpBlockVal_sum {ι : Type*} (φ : ContDiffBump (0 : E)) (j : ℕ) (s : Finset ι)
     (u : ι → 𝓢'(E, F)) (x : E) :
     lpBlockVal φ j (∑ i ∈ s, u i) x = ∑ i ∈ s, lpBlockVal φ j (u i) x :=
@@ -768,16 +779,20 @@ theorem eBesovNorm_translateCLM (φ : ContDiffBump (0 : E)) (s : ℝ) (p q : ℝ
 
 theorem MemBesovFull.zero {φ : ContDiffBump (0 : E)} {s : ℝ} {p q : ℝ≥0∞} :
     (0 : 𝓢'(E, F)).MemBesovFull φ s p q := by simp [MemBesovFull]
+
 theorem MemBesovFull.add {φ : ContDiffBump (0 : E)} {s : ℝ} {p q : ℝ≥0∞} {u v : 𝓢'(E, F)}
     (hu : u.MemBesovFull φ s p q) (hv : v.MemBesovFull φ s p q) :
     (u + v).MemBesovFull φ s p q := (eBesovNorm_add_le φ s p q u v).trans_lt <|
   ENNReal.mul_lt_top (ENNReal.mul_lt_top (ENNReal.LpAddConst_lt_top q)
     (ENNReal.LpAddConst_lt_top p)) (ENNReal.add_lt_top.2 ⟨hu, hv⟩)
+
 theorem MemBesovFull.smul {φ : ContDiffBump (0 : E)} {s : ℝ} {p q : ℝ≥0∞} {u : 𝓢'(E, F)}
     (hu : u.MemBesovFull φ s p q) (c : ℂ) : (c • u).MemBesovFull φ s p q := by
   rw [memBesovFull_iff, eBesovNorm_smul]; exact ENNReal.mul_lt_top eNorm_lt_top hu
+
 theorem MemBesovFull.neg {φ : ContDiffBump (0 : E)} {s : ℝ} {p q : ℝ≥0∞} {u : 𝓢'(E, F)}
     (hu : u.MemBesovFull φ s p q) : (-u).MemBesovFull φ s p q := by simpa using hu.smul (-1)
+
 theorem MemBesovFull.sub {φ : ContDiffBump (0 : E)} {s : ℝ} {p q : ℝ≥0∞} {u v : 𝓢'(E, F)}
     (hu : u.MemBesovFull φ s p q) (hv : v.MemBesovFull φ s p q) :
     (u - v).MemBesovFull φ s p q := by simpa [sub_eq_add_neg] using hu.add hv.neg
@@ -895,18 +910,22 @@ theorem eTriebelLizorkinNorm_translateCLM (φ : ContDiffBump (0 : E)) (s : ℝ) 
 
 theorem MemTriebelLizorkin.zero {φ : ContDiffBump (0 : E)} {s : ℝ} {p q : ℝ≥0∞} :
     (0 : 𝓢'(E, F)).MemTriebelLizorkin φ s p q := by simp [MemTriebelLizorkin]
+
 theorem MemTriebelLizorkin.add {φ : ContDiffBump (0 : E)} {s : ℝ} {p q : ℝ≥0∞}
     {u v : 𝓢'(E, F)} (hu : u.MemTriebelLizorkin φ s p q) (hv : v.MemTriebelLizorkin φ s p q) :
     (u + v).MemTriebelLizorkin φ s p q := (eTriebelLizorkinNorm_add_le φ s p q u v).trans_lt <|
   ENNReal.mul_lt_top (ENNReal.mul_lt_top (ENNReal.LpAddConst_lt_top p)
     (ENNReal.LpAddConst_lt_top q)) (ENNReal.add_lt_top.2 ⟨hu, hv⟩)
+
 theorem MemTriebelLizorkin.smul {φ : ContDiffBump (0 : E)} {s : ℝ} {p q : ℝ≥0∞}
     {u : 𝓢'(E, F)} (hu : u.MemTriebelLizorkin φ s p q) (c : ℂ) :
     (c • u).MemTriebelLizorkin φ s p q := by
   rw [memTriebelLizorkin_iff, eTriebelLizorkinNorm_smul]; exact ENNReal.mul_lt_top eNorm_lt_top hu
+
 theorem MemTriebelLizorkin.neg {φ : ContDiffBump (0 : E)} {s : ℝ} {p q : ℝ≥0∞}
     {u : 𝓢'(E, F)} (hu : u.MemTriebelLizorkin φ s p q) : (-u).MemTriebelLizorkin φ s p q := by
   simpa using hu.smul (-1)
+
 theorem MemTriebelLizorkin.sub {φ : ContDiffBump (0 : E)} {s : ℝ} {p q : ℝ≥0∞}
     {u v : 𝓢'(E, F)} (hu : u.MemTriebelLizorkin φ s p q) (hv : v.MemTriebelLizorkin φ s p q) :
     (u - v).MemTriebelLizorkin φ s p q := by simpa [sub_eq_add_neg] using hu.add hv.neg

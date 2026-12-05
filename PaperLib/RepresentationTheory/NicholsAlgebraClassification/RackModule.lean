@@ -43,8 +43,10 @@ def unitToLinearEquiv (u : Kˣ) : K ≃ₗ[K] K where
   left_inv r := by dsimp; rw [← mul_assoc, Units.inv_mul, one_mul]
   right_inv r := by dsimp; rw [← mul_assoc, Units.mul_inv, one_mul]
   map_add' _ _ := mul_add _ _ _; map_smul' _ _ := by simp [mul_left_comm]
+
 @[simp, grind =] lemma unitToLinearEquiv_apply (u : Kˣ) (r : K) :
     unitToLinearEquiv K u r = (u : K) * r := rfl
+
 @[simp, grind =] lemma unitToLinearEquiv_symm_apply (u : Kˣ) (r : K) :
     (unitToLinearEquiv K u).symm r = ((u⁻¹ : Kˣ) : K) * r := rfl
 
@@ -52,12 +54,15 @@ def unitToLinearEquiv (u : Kˣ) : K ≃ₗ[K] K where
 def IsOpRackCocycle [Shelf X] (q : X → X → (W ≃ₗ[K] W)) : Prop :=
   ∀ x y z : X, (q x (y ◃ z)).toLinearMap ∘ₗ (q y z).toLinearMap =
     (q (x ◃ y) (x ◃ z)).toLinearMap ∘ₗ (q x z).toLinearMap
+
 lemma isOpRackCocycle_def [Shelf X] (q : X → X → (W ≃ₗ[K] W)) : IsOpRackCocycle K q =
     (∀ x y z : X, (q x (y ◃ z)).toLinearMap ∘ₗ (q y z).toLinearMap =
       (q (x ◃ y) (x ◃ z)).toLinearMap ∘ₗ (q x z).toLinearMap) := rfl
+
 @[simp, grind =] lemma isOpRackCocycle_iff [Shelf X] (q : X → X → (W ≃ₗ[K] W)) :
     IsOpRackCocycle K q ↔ ∀ x y z : X, (q x (y ◃ z)).toLinearMap ∘ₗ (q y z).toLinearMap =
       (q (x ◃ y) (x ◃ z)).toLinearMap ∘ₗ (q x z).toLinearMap := Iff.rfl
+
 lemma isOpRackCocycle_iff_apply [Shelf X] (q : X → X → (W ≃ₗ[K] W)) : IsOpRackCocycle K q ↔
     ∀ (x y z : X) (w : W), q x (y ◃ z) (q y z w) = q (x ◃ y) (x ◃ z) (q x z w) :=
   ⟨fun h x y z w ↦ LinearMap.congr_fun (h x y z) w, fun h x y z ↦ LinearMap.ext fun w ↦ h x y z w⟩
@@ -65,8 +70,10 @@ lemma isOpRackCocycle_iff_apply [Shelf X] (q : X → X → (W ≃ₗ[K] W)) : Is
 /-- A scalar-valued rack 2-cocycle `q : X → X → Kˣ` on a shelf `X`. -/
 def IsScalarRackCocycle [Shelf X] (q : X → X → Kˣ) : Prop :=
   ∀ x y z : X, q x (y ◃ z) * q y z = q (x ◃ y) (x ◃ z) * q x z
+
 lemma isScalarRackCocycle_def [Shelf X] (q : X → X → Kˣ) : IsScalarRackCocycle K q =
     (∀ x y z : X, q x (y ◃ z) * q y z = q (x ◃ y) (x ◃ z) * q x z) := rfl
+
 @[simp, grind =] lemma isScalarRackCocycle_iff [Shelf X] (q : X → X → Kˣ) :
     IsScalarRackCocycle K q ↔ ∀ x y z : X, q x (y ◃ z) * q y z = q (x ◃ y) (x ◃ z) * q x z :=
   Iff.rfl
@@ -74,26 +81,33 @@ lemma isScalarRackCocycle_def [Shelf X] (q : X → X → Kˣ) : IsScalarRackCocy
 /-- Convert a scalar rack 2-cocycle `X → X → Kˣ` to an operator-valued one on `K`. -/
 def scalarToOpCocycle (q : X → X → Kˣ) : X → X → (K ≃ₗ[K] K) :=
   fun x y ↦ unitToLinearEquiv K (q x y)
+
 @[simp, grind =] lemma scalarToOpCocycle_apply (q : X → X → Kˣ) (x y : X) (r : K) :
     scalarToOpCocycle K q x y r = (q x y : K) * r := rfl
+
 /-- Every scalar rack 2-cocycle defines an operator-valued rack 2-cocycle on `K`. -/
 theorem isOpRackCocycle_scalarToOpCocycle [Shelf X] {q : X → X → Kˣ}
     (hq : IsScalarRackCocycle K q) : IsOpRackCocycle K (scalarToOpCocycle K q) :=
   (isOpRackCocycle_iff_apply K _).mpr fun x y z r ↦ by
     simp only [scalarToOpCocycle_apply, ← mul_assoc, ← Units.val_mul, hq x y z]
+
 /-- Any constant unit defines a scalar rack 2-cocycle. -/
 theorem isScalarRackCocycle_const [Shelf X] (c : Kˣ) :
     IsScalarRackCocycle K (fun _ _ : X ↦ c) := fun _ _ _ ↦ rfl
+
 /-- Any constant linear automorphism defines an operator-valued rack 2-cocycle. -/
 theorem isOpRackCocycle_const [Shelf X] (e : W ≃ₗ[K] W) :
     IsOpRackCocycle K (fun _ _ : X ↦ e) := fun _ _ _ ↦ rfl
+
 /-- `Fact` instance recording that every constant automorphism defines an operator-valued rack
 2-cocycle. -/
 instance instFactIsOpRackCocycleConst [Shelf X] (e : W ≃ₗ[K] W) :
     Fact (IsOpRackCocycle K (fun _ _ : X ↦ e)) := ⟨isOpRackCocycle_const K e⟩
+
 /-- `Fact` instance recording that every constant unit defines a scalar rack 2-cocycle. -/
 instance instFactIsScalarRackCocycleConst [Shelf X] (c : Kˣ) :
     Fact (IsScalarRackCocycle K (fun _ _ : X ↦ c)) := ⟨isScalarRackCocycle_const K c⟩
+
 /-- `Fact` instance lifting a scalar rack 2-cocycle `q` to an operator-valued rack 2-cocycle on
 `K`. -/
 instance instFactIsOpRackCocycleScalar [Shelf X] (q : X → X → Kˣ)
@@ -103,9 +117,11 @@ instance instFactIsOpRackCocycleScalar [Shelf X] (q : X → X → Kˣ)
 /-- Gauge (cohomological) equivalence between operator-valued rack 2-cocycles `q` and `q'`. -/
 def IsCohomologousOpRackCocycle [Shelf X] (q q' : X → X → (W ≃ₗ[K] W)) : Prop :=
   ∃ φ : X → (W ≃ₗ[K] W), ∀ x y : X, q' x y = (φ y).symm.trans ((q x y).trans (φ (x ◃ y)))
+
 lemma isCohomologousOpRackCocycle_def [Shelf X] (q q' : X → X → (W ≃ₗ[K] W)) :
     IsCohomologousOpRackCocycle K q q' = (∃ φ : X → (W ≃ₗ[K] W), ∀ x y : X,
       q' x y = (φ y).symm.trans ((q x y).trans (φ (x ◃ y)))) := rfl
+
 @[simp, grind =] lemma isCohomologousOpRackCocycle_iff [Shelf X] (q q' : X → X → (W ≃ₗ[K] W)) :
     IsCohomologousOpRackCocycle K q q' ↔ ∃ φ : X → (W ≃ₗ[K] W), ∀ x y : X,
       q' x y = (φ y).symm.trans ((q x y).trans (φ (x ◃ y))) := Iff.rfl
@@ -135,6 +151,7 @@ noncomputable instance instAddCommMonoid : AddCommMonoid (RackModuleBraidedSpace
   add_comm _ _ := RackModuleBraidedSpace.ext (add_comm _ _)
   nsmul n a := ⟨n • a.toFinsupp⟩; nsmul_zero _ := RackModuleBraidedSpace.ext (zero_nsmul _)
   nsmul_succ _ _ := RackModuleBraidedSpace.ext (succ_nsmul _ _)
+
 /-- `Module K` instance on `RackModuleBraidedSpace K X W q`. -/
 noncomputable instance instModule : Module K (RackModuleBraidedSpace K X W q) where
   smul r a := ⟨r • a.toFinsupp⟩; one_smul _ := RackModuleBraidedSpace.ext (one_smul _ _)
@@ -143,31 +160,43 @@ noncomputable instance instModule : Module K (RackModuleBraidedSpace K X W q) wh
   smul_add _ _ _ := RackModuleBraidedSpace.ext (smul_add _ _ _)
   add_smul _ _ _ := RackModuleBraidedSpace.ext (add_smul _ _ _)
   zero_smul _ := RackModuleBraidedSpace.ext (zero_smul _ _)
+
 @[simp, grind =] lemma toFinsupp_zero : (0 : RackModuleBraidedSpace K X W q).toFinsupp = 0 := rfl
+
 @[simp, grind =] lemma toFinsupp_add (a b : RackModuleBraidedSpace K X W q) :
     (a + b).toFinsupp = a.toFinsupp + b.toFinsupp := rfl
+
 @[simp, grind =] lemma toFinsupp_smul (r : K) (a : RackModuleBraidedSpace K X W q) :
     (r • a).toFinsupp = r • a.toFinsupp := rfl
+
 variable (q) in
 /-- Canonical `K`-linear equivalence `RackModuleBraidedSpace K X W q ≃ₗ[K] (X →₀ W)`. -/
 def equivFinsupp : RackModuleBraidedSpace K X W q ≃ₗ[K] (X →₀ W) where
   toFun := toFinsupp; invFun := mk; left_inv _ := rfl; right_inv _ := rfl
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] lemma equivFinsupp_apply (a : RackModuleBraidedSpace K X W q) :
     equivFinsupp q a = a.toFinsupp := rfl
+
 @[simp, grind =] lemma equivFinsupp_symm_apply (f : X →₀ W) : (equivFinsupp q).symm f = ⟨f⟩ := rfl
+
 variable (q) in
 /-- Generator `single q x w` corresponding to `x ⊗ w` in `RackModuleBraidedSpace K X W q`. -/
 noncomputable def single (x : X) (w : W) : RackModuleBraidedSpace K X W q := ⟨Finsupp.single x w⟩
+
 @[simp, grind =] lemma toFinsupp_single (x : X) (w : W) :
     (single q x w).toFinsupp = Finsupp.single x w := rfl
+
 variable (q) in
 /-- Linear embedding `w ↦ single q x w` at a rack element `x : X`. -/
 noncomputable def lsingle (x : X) : W →ₗ[K] RackModuleBraidedSpace K X W q :=
   (equivFinsupp q).symm.toLinearMap ∘ₗ Finsupp.lsingle x
+
 @[simp, grind =] lemma lsingle_apply (x : X) (w : W) : lsingle q x w = single q x w := rfl
+
 lemma lsingle_injective (x : X) : Function.Injective (lsingle q x) := fun _ _ h ↦
   Finsupp.single_injective x (congrArg toFinsupp h)
+
 /-- Extensionality for linear maps out of `RackModuleBraidedSpace K X W q`. -/
 lemma linearMap_ext {M : Type*} [AddCommMonoid M] [Module K M]
     {f₁ f₂ : RackModuleBraidedSpace K X W q →ₗ[K] M}
@@ -177,25 +206,30 @@ lemma linearMap_ext {M : Type*} [AddCommMonoid M] [Module K M]
       (Finsupp.lhom_ext' fun x ↦ LinearMap.ext fun w ↦ h x w :
         f₁.comp (equivFinsupp q).symm.toLinearMap = f₂.comp (equivFinsupp q).symm.toLinearMap)
       a.toFinsupp
+
 /-- Extensionality for linear maps out of `V ⊗ V` for `V = RackModuleBraidedSpace K X W q`. -/
 lemma tensor2_ext {M : Type*} [AddCommMonoid M] [Module K M]
     {f₁ f₂ : (RackModuleBraidedSpace K X W q ⊗[K] RackModuleBraidedSpace K X W q) →ₗ[K] M}
     (h : ∀ (x y : X) (u v : W), f₁ (single q x u ⊗ₜ[K] single q y v) =
       f₂ (single q x u ⊗ₜ[K] single q y v)) : f₁ = f₂ :=
   TensorProduct.ext (linearMap_ext fun x u ↦ linearMap_ext fun y v ↦ h x y u v)
+
 /-- `RackModuleBraidedSpace K X W q` is nontrivial whenever `X` is nonempty and `W` is
 nontrivial. -/
 instance instNontrivial [Nonempty X] [Nontrivial W] :
     Nontrivial (RackModuleBraidedSpace K X W q) := by
   obtain ⟨x⟩ := ‹Nonempty X›; obtain ⟨u, v, huv⟩ := exists_pair_ne W
   exact ⟨⟨single q x u, single q x v, fun h ↦ huv (lsingle_injective x h)⟩⟩
+
 /-- `RackModuleBraidedSpace K X W q` is a finite `K`-module whenever `X` is finite and `W` is
 `Module.Finite K W`. -/
 instance instModuleFinite [Finite X] [Module.Finite K W] :
     Module.Finite K (RackModuleBraidedSpace K X W q) := Module.Finite.equiv (equivFinsupp q).symm
+
 /-- `RackModuleBraidedSpace K X W q` is a subsingleton whenever `X` is empty. -/
 instance instSubsingletonOfIsEmpty [IsEmpty X] : Subsingleton (RackModuleBraidedSpace K X W q) :=
   (equivFinsupp q).toEquiv.subsingleton
+
 /-- Bilinear lift on `V ⊗ V` for `V = RackModuleBraidedSpace K X W q` from generators. -/
 noncomputable def liftTensor2
     (F : X → X → W →ₗ[K] (W →ₗ[K] RackModuleBraidedSpace K X W q ⊗[K]
@@ -210,11 +244,13 @@ noncomputable def liftTensor2
       (fun _ _ _ ↦ by simp only [LinearMap.comp_apply, Finsupp.lsum_apply, Finsupp.sum, map_smul,
         LinearMap.smul_apply, Finset.smul_sum])
       (fun _ _ _ ↦ map_add _ _ _) (fun _ _ _ ↦ map_smul _ _ _)).comp (equivFinsupp q).toLinearMap)
+
 @[simp] lemma liftTensor2_single_tmul
     (F : X → X → W →ₗ[K] (W →ₗ[K] RackModuleBraidedSpace K X W q ⊗[K]
       RackModuleBraidedSpace K X W q)) (x y : X) (u v : W) :
     liftTensor2 (q := q) F (single q x u ⊗ₜ[K] single q y v) = F x y u v := by
   simp [-Finsupp.coe_lsum, liftTensor2, Finsupp.lsum_single]
+
 variable (q) in
 /-- Underlying braiding linear automorphism on `V ⊗ V` for `V = RackModuleBraidedSpace K X W q`. -/
 noncomputable def braidEquiv :
@@ -235,9 +271,11 @@ noncomputable def braidEquiv :
         (fun _ _ _ ↦ by rw [map_smul, TensorProduct.smul_tmul']))
     (tensor2_ext fun _ _ _ _ ↦ by simp [Rack.act_invAct_eq])
     (tensor2_ext fun _ _ _ _ ↦ by simp [Rack.invAct_act_eq])
+
 @[simp] lemma braidEquiv_single_tmul (x y : X) (u v : W) :
     braidEquiv q (single q x u ⊗ₜ[K] single q y v) =
       single q (x ◃ y) (q x y v) ⊗ₜ[K] single q x u := liftTensor2_single_tmul _ x y u v
+
 /-- Canonical `BraidedVectorSpace` instance on `RackModuleBraidedSpace K X W q`. -/
 noncomputable instance instBraidedVectorSpace [Fact (IsOpRackCocycle K q)] :
     BraidedVectorSpace K (RackModuleBraidedSpace K X W q) where
@@ -252,6 +290,7 @@ noncomputable instance instBraidedVectorSpace [Fact (IsOpRackCocycle K q)] :
     simp only [ybLeft_tmul, ybRight_tmul, LinearEquiv.coe_coe, braidEquiv_single_tmul,
       TensorProduct.assoc_tmul]
     rw [← Shelf.self_distrib, (isOpRackCocycle_iff_apply K q).mp hq x y z w]
+
 @[simp, grind =] lemma braid_single_tmul [Fact (IsOpRackCocycle K q)] (x y : X) (u v : W) :
     BraidedVectorSpace.braid (single q x u ⊗ₜ[K] single q y v) =
       single q (x ◃ y) (q x y v) ⊗ₜ[K] single q x u := braidEquiv_single_tmul x y u v
@@ -283,10 +322,12 @@ noncomputable def mapShelfGauge (f : X →◃ Y) (φ : X → (W →ₗ[K] W'))
     (q : X → X → (W ≃ₗ[K] W)) (q' : Y → Y → (W' ≃ₗ[K] W')) :
     RackModuleBraidedSpace K X W q →ₗ[K] RackModuleBraidedSpace K Y W' q' :=
   (Finsupp.lsum K fun x : X ↦ lsingle q' (f x) ∘ₗ φ x).comp (equivFinsupp q).toLinearMap
+
 @[simp, grind =] lemma mapShelfGauge_single (f : X →◃ Y) (φ : X → (W →ₗ[K] W'))
     (q : X → X → (W ≃ₗ[K] W)) (q' : Y → Y → (W' ≃ₗ[K] W')) (x : X) (w : W) :
     mapShelfGauge f φ q q' (single q x w) = single q' (f x) (φ x w) := by
   simp [-Finsupp.coe_lsum, mapShelfGauge, Finsupp.lsum_single]
+
 /-- `mapShelfGauge f φ q q'` is braided under the cocycle intertwining identity. -/
 theorem isBraidedLinearMap_mapShelfGauge (f : X →◃ Y) (φ : X → (W →ₗ[K] W'))
     {q : X → X → (W ≃ₗ[K] W)} {q' : Y → Y → (W' ≃ₗ[K] W')}
@@ -294,6 +335,7 @@ theorem isBraidedLinearMap_mapShelfGauge (f : X →◃ Y) (φ : X → (W →ₗ[
     (hinter : ∀ (x y : X) (w : W), q' (f x) (f y) (φ y w) = φ (x ◃ y) (q x y w)) :
     IsBraidedLinearMap K (mapShelfGauge f φ q q') := by
   rw [isBraidedLinearMap_iff]; exact tensor2_ext fun x y _ v ↦ by simp [f.map_act, hinter x y v]
+
 /-- `mapShelfGauge f φ q q'` is injective whenever `f` and every `φ x` are injective. -/
 theorem mapShelfGauge_injective {f : X →◃ Y} (hf : Function.Injective f)
     {φ : X → (W →ₗ[K] W')} (hφ : ∀ x, Function.Injective (φ x))
@@ -323,6 +365,7 @@ noncomputable def mapShelfGaugeEquiv (f : X →◃ Y) (finv : Y → X)
       (equivFinsupp q').toLinearMap)
     (linearMap_ext fun y _ ↦ by simp [-Finsupp.coe_lsum, Finsupp.lsum_single, hffinv y])
     (linearMap_ext fun x _ ↦ by simp [-Finsupp.coe_lsum, Finsupp.lsum_single, hfinv x])
+
 @[simp, grind =] lemma mapShelfGaugeEquiv_single (f : X →◃ Y) (finv : Y → X)
     (hfinv : ∀ x, finv (f x) = x) (hffinv : ∀ y, f (finv y) = y) (φ : X → (W ≃ₗ[K] W'))
     (q : X → X → (W ≃ₗ[K] W)) (q' : Y → Y → (W' ≃ₗ[K] W')) (x : X) (w : W) :
@@ -333,9 +376,11 @@ noncomputable def mapShelfGaugeEquiv (f : X →◃ Y) (finv : Y → X)
 noncomputable def gaugeEquiv {q q' : X → X → (W ≃ₗ[K] W)} (φ : X → (W ≃ₗ[K] W)) :
     RackModuleBraidedSpace K X W q ≃ₗ[K] RackModuleBraidedSpace K X W q' :=
   mapShelfGaugeEquiv (ShelfHom.id X) id (fun _ ↦ rfl) (fun _ ↦ rfl) φ q q'
+
 @[simp, grind =] lemma gaugeEquiv_single {q q' : X → X → (W ≃ₗ[K] W)} (φ : X → (W ≃ₗ[K] W))
     (x : X) (w : W) : gaugeEquiv φ (single q x w) = single q' x (φ x w) :=
   mapShelfGaugeEquiv_single _ _ _ _ _ _ _ _ _
+
 /-- `gaugeEquiv φ` is braided whenever `q' x y = (φ y).symm.trans ((q x y).trans (φ (x ◃ y)))`. -/
 theorem isBraidedLinearMap_gaugeEquiv {q q' : X → X → (W ≃ₗ[K] W)}
     [Fact (IsOpRackCocycle K q)] [Fact (IsOpRackCocycle K q')] (φ : X → (W ≃ₗ[K] W))
@@ -350,6 +395,7 @@ lemma isOpRackCocycle_conjFiber {q : X → X → (W ≃ₗ[K] W)} (hq : IsOpRack
   (isOpRackCocycle_iff_apply K _).mpr fun x y z w ↦ by
     simp only [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
     exact congrArg e ((isOpRackCocycle_iff_apply K q).mp hq x y z (e.symm w))
+
 /-- Pullback of an operator-valued rack 2-cocycle along a shelf homomorphism `f : X →◃ Y`. -/
 lemma isOpRackCocycle_comap {q : Y → Y → (W ≃ₗ[K] W)} (hq : IsOpRackCocycle K q) (f : X →◃ Y) :
     IsOpRackCocycle K (fun x y ↦ q (f x) (f y)) :=
@@ -374,10 +420,12 @@ def CollapsesRack (K : Type u) (X : Type v) [Field K] [Rack X] : Prop :=
   ∀ (W : Type u) [AddCommGroup W] [Module K W] [Module.Finite K W] [Nontrivial W]
     (q : X → X → (W ≃ₗ[K] W)) [Fact (IsOpRackCocycle K q)],
     ¬ Module.Finite K (BraidedNicholsAlgebra K (RackModuleBraidedSpace K X W q))
+
 lemma collapsesRack_def (K : Type u) (X : Type v) [Field K] [Rack X] : CollapsesRack K X =
     (∀ (W : Type u) [AddCommGroup W] [Module K W] [Module.Finite K W] [Nontrivial W]
       (q : X → X → (W ≃ₗ[K] W)) [Fact (IsOpRackCocycle K q)],
       ¬ Module.Finite K (BraidedNicholsAlgebra K (RackModuleBraidedSpace K X W q))) := rfl
+
 @[simp, grind =] lemma collapsesRack_iff (K : Type u) (X : Type v) [Field K] [Rack X] :
     CollapsesRack K X ↔ ∀ (W : Type u) [AddCommGroup W] [Module K W] [Module.Finite K W]
       [Nontrivial W] (q : X → X → (W ≃ₗ[K] W)) [Fact (IsOpRackCocycle K q)],
@@ -483,11 +531,13 @@ variable (G) in
 /-- Canonical coset section `s : conjClass G g → G` with `conjAct (s x) g = x.1`, `s ⟨g, _⟩ = 1`. -/
 noncomputable def conjSection (g : G) (x : conjClass G g) : G :=
   let _ := Classical.decEq G; if x.1 = g then 1 else x.2.choose
+
 @[simp, grind =] lemma conjSection_spec (g : G) (x : conjClass G g) :
     conjAct (conjSection G g x) g = x.1 := by
   classical simp only [conjSection]; split_ifs with h
   · rw [conjAct_one_left, h]
   · exact x.2.choose_spec
+
 @[simp, grind =] lemma conjSection_self (g : G) :
     conjSection G g ⟨g, self_mem_conjClass g⟩ = 1 := by classical simp [conjSection]
 
@@ -503,12 +553,15 @@ noncomputable def conjActionCocycle (g a : G) (y : conjClass G g) :
       rw [conjAct_inv_cancel] at h2
       exact ((conjAct_eq_self_iff_commute _ g).mp (by
         rw [conjAct_mul_left, conjAct_mul_left, conjSection_spec]; exact h2.symm)).symm⟩
+
 @[simp, grind =] lemma conjActionCocycle_coe (g a : G) (y : conjClass G g) :
     (conjActionCocycle g a y : G) =
       (conjSection G g ⟨conjAct a y.1, conjAct_mem_conjClass a y.2⟩)⁻¹ * a * conjSection G g y :=
   rfl
+
 lemma conjActionCocycle_one (g : G) (y : conjClass G g) : conjActionCocycle g 1 y = 1 :=
   Subtype.ext (by simp)
+
 lemma conjActionCocycle_mul (g a b : G) (y : conjClass G g) :
     conjActionCocycle g (a * b) y =
       conjActionCocycle g a ⟨conjAct b y.1, conjAct_mem_conjClass b y.2⟩ *
@@ -521,8 +574,10 @@ lemma conjActionCocycle_mul (g a b : G) (y : conjClass G g) :
 /-- Centralizer-valued rack 2-cocycle `conjCocycleAux g x y = s(x ◃ y)⁻¹ * x.1 * s(y) ∈ C_G(g)`. -/
 noncomputable def conjCocycleAux (g : G) (x y : conjClass G g) :
     Subgroup.centralizer ({g} : Set G) := conjActionCocycle g x.1 y
+
 @[simp, grind =] lemma conjCocycleAux_coe (g : G) (x y : conjClass G g) :
     (conjCocycleAux g x y : G) = (conjSection G g (x ◃ y))⁻¹ * x.1 * conjSection G g y := rfl
+
 lemma conjCocycleAux_self (g : G) :
     (conjCocycleAux g ⟨g, self_mem_conjClass g⟩ ⟨g, self_mem_conjClass g⟩ : G) = g := by
   simp [conjCocycleAux_coe]
@@ -531,6 +586,7 @@ lemma conjCocycleAux_self (g : G) :
 noncomputable def conjCocycle {K W : Type*} [CommSemiring K] [AddCommMonoid W] [Module K W]
     {g : G} (ρ : Subgroup.centralizer ({g} : Set G) →* (W ≃ₗ[K] W))
     (x y : conjClass G g) : W ≃ₗ[K] W := ρ (conjCocycleAux g x y)
+
 lemma conjCocycle_def {K W : Type*} [CommSemiring K] [AddCommMonoid W] [Module K W] {g : G}
     (ρ : Subgroup.centralizer ({g} : Set G) →* (W ≃ₗ[K] W)) (x y : conjClass G g) :
     conjCocycle ρ x y = ρ (conjCocycleAux g x y) := rfl
@@ -547,6 +603,7 @@ theorem isOpRackCocycle_conjCocycle {K W : Type*} [CommSemiring K] [AddCommMonoi
       rw [← conjActionCocycle_mul, ← conjActionCocycle_mul,
         show conjAct x.1 y.1 * x.1 = x.1 * y.1 by simp only [conjAct_apply]; group]
     simpa only [conjCocycle_def, map_mul, mul_apply_eq_comp] using congrArg (fun c ↦ ρ c w) heq
+
 /-- `Fact` instance recording that `conjCocycle ρ` is an operator-valued rack 2-cocycle. -/
 instance instFactIsOpRackCocycleConjCocycle {K W : Type*} [CommSemiring K] [AddCommMonoid W]
     [Module K W] {g : G} (ρ : Subgroup.centralizer ({g} : Set G) →* (W ≃ₗ[K] W)) :
@@ -569,6 +626,7 @@ variable (ρ) in
 /-- Generator `single ρ x w` supported at `x : conjClass G g` with fiber vector `w : W`. -/
 noncomputable abbrev single (x : conjClass G g) (w : W) : InducedYDModule K G g ρ :=
   RackModuleBraidedSpace.single (conjCocycle ρ) x w
+
 variable (ρ) in
 /-- Linear embedding `w ↦ single ρ x w` at `x : conjClass G g`. -/
 noncomputable abbrev lsingle (x : conjClass G g) : W →ₗ[K] InducedYDModule K G g ρ :=
@@ -593,12 +651,14 @@ noncomputable def actHom : G →* Module.End K (InducedYDModule K G g ρ) where
 noncomputable instance instModuleMonoidAlgebra :
     Module (MonoidAlgebra K G) (InducedYDModule K G g ρ) :=
   Module.compHom (InducedYDModule K G g ρ) (MonoidAlgebra.lift K _ G (actHom ρ)).toRingHom
+
 /-- `IsScalarTower K (MonoidAlgebra K G)` instance on `InducedYDModule K G g ρ`. -/
 instance instIsScalarTower : IsScalarTower K (MonoidAlgebra K G) (InducedYDModule K G g ρ) :=
   ⟨fun r a m ↦ by
     change MonoidAlgebra.lift K (Module.End K _) G (actHom ρ) (r • a) m =
       r • (MonoidAlgebra.lift K (Module.End K _) G (actHom ρ) a m)
     rw [map_smul]; rfl⟩
+
 @[simp, grind =] lemma single_one_smul_single (a : G) (x : conjClass G g) (w : W) :
     MonoidAlgebra.single a (1 : K) • single ρ x w =
       single ρ ⟨conjAct a x.1, conjAct_mem_conjClass a x.2⟩ (ρ (conjActionCocycle g a x) w) := by
@@ -682,6 +742,7 @@ variable (ρ) in
 noncomputable def equivRackModule :
     InducedYDModule K G g ρ ≃ₗ[K]
       RackModuleBraidedSpace K (conjClass G g) W (conjCocycle ρ) := LinearEquiv.refl K _
+
 /-- `InducedYDModule.equivRackModule ρ` is a braided linear equivalence. -/
 theorem isBraidedLinearMap_equivRackModule :
     IsBraidedLinearMap K (equivRackModule ρ).toLinearMap := by
@@ -703,6 +764,7 @@ noncomputable def inducedEmbed (g : G) :
   (Finsupp.lsum K fun x : conjClass G g ↦ (ydActEquiv K G V (conjSection G g x)).toLinearMap ∘ₗ
     (TauCeti.Comodule.weightSpace K G V g).subtype).comp
     (RackModuleBraidedSpace.equivFinsupp _).toLinearMap
+
 @[simp, grind =] lemma inducedEmbed_single (g : G) (x : conjClass G g)
     (w : TauCeti.Comodule.weightSpace K G V g) :
     inducedEmbed K G V g (InducedYDModule.single _ x w) =
@@ -825,6 +887,7 @@ theorem isIrreducibleCentralizerRep_centralizerRep_of_isSimpleYDModule
       InducedYDModule.weightProj_apply_of_mem (self_mem_conjClass g), inducedEmbed_single,
       conjSection_self, single_one_one_smul, TauCeti.Comodule.weightProj_of_mem w.2] at hwp
     exact (Subtype.ext hwp : m.toFinsupp ⟨g, self_mem_conjClass g⟩ = w) ▸ hmS _
+
 /-- Every simple group Yetter–Drinfeld module is realized via `inducedEmbed` from some `g` in its
 support with irreducible `centralizerRep K G V g`. -/
 theorem exists_inducedYDModule_equiv_of_isSimpleYDModule (hsimp : IsSimpleYDModule K G V) :
@@ -846,14 +909,17 @@ def IsCohomologousToCentralizerCocycle (g : G)
     (q : conjClass G g → conjClass G g → (W ≃ₗ[K] W)) : Prop :=
   ∃ (ρ : Subgroup.centralizer ({g} : Set G) →* (W ≃ₗ[K] W)),
     IsCohomologousOpRackCocycle K (conjCocycle ρ) q
+
 lemma isCohomologousToCentralizerCocycle_def (g : G)
     (q : conjClass G g → conjClass G g → (W ≃ₗ[K] W)) : IsCohomologousToCentralizerCocycle g q =
     (∃ (ρ : Subgroup.centralizer ({g} : Set G) →* (W ≃ₗ[K] W)),
       IsCohomologousOpRackCocycle K (conjCocycle ρ) q) := rfl
+
 @[simp, grind =] lemma isCohomologousToCentralizerCocycle_iff (g : G)
     (q : conjClass G g → conjClass G g → (W ≃ₗ[K] W)) : IsCohomologousToCentralizerCocycle g q ↔
     ∃ (ρ : Subgroup.centralizer ({g} : Set G) →* (W ≃ₗ[K] W)),
       IsCohomologousOpRackCocycle K (conjCocycle ρ) q := Iff.rfl
+
 /-- Positive witness: every `conjCocycle ρ` is cohomologous to a centralizer cocycle. -/
 theorem isCohomologousToCentralizerCocycle_conjCocycle (g : G)
     (ρ : Subgroup.centralizer ({g} : Set G) →* (W ≃ₗ[K] W)) :

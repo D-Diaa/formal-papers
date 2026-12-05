@@ -228,17 +228,24 @@ private lemma stableSubmod_ext {x y : StableSubmod e V hV} (h : x.val = y.val) :
   cases x; cases y; congr
 
 private noncomputable instance : Zero (StableSubmod e V hV) := ⟨⟨0, V.zero_mem⟩⟩
+
 private noncomputable instance : Add (StableSubmod e V hV) :=
   ⟨fun x y ↦ ⟨x.val + y.val, V.add_mem x.mem y.mem⟩⟩
+
 private noncomputable instance : Neg (StableSubmod e V hV) := ⟨fun x ↦ ⟨-x.val, V.neg_mem x.mem⟩⟩
+
 private noncomputable instance : Sub (StableSubmod e V hV) :=
   ⟨fun x y ↦ ⟨x.val - y.val, V.sub_mem x.mem y.mem⟩⟩
+
 private noncomputable instance : SMul ℕ (StableSubmod e V hV) :=
   ⟨fun n x ↦ ⟨n • x.val, V.nsmul_mem x.mem n⟩⟩
+
 private noncomputable instance : SMul ℤ (StableSubmod e V hV) :=
   ⟨fun n x ↦ ⟨n • x.val, by rw [← Int.cast_smul_eq_zsmul L]; exact V.smul_mem (n : L) x.mem⟩⟩
+
 private noncomputable instance : SMul L (StableSubmod e V hV) :=
   ⟨fun a x ↦ ⟨a • x.val, V.smul_mem a x.mem⟩⟩
+
 private noncomputable instance : SMul K (StableSubmod e V hV) :=
   ⟨fun a x ↦ ⟨a • x.val, by
     simpa only [algebraMap_smul] using V.smul_mem (algebraMap K L a) x.mem⟩⟩

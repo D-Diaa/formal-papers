@@ -713,9 +713,13 @@ lemma idTanhANN_def (d : ℕ) (h : ℝ) :
       ANN.mk d d (ANNChain.cons (idTanhLayer₁ d h) (ANNChain.single (idTanhLayer₂ d h))) := rfl
 
 @[simp, grind =] lemma inDim_idTanhANN (d : ℕ) (h : ℝ) : (idTanhANN d h).inDim = d := rfl
+
 @[simp, grind =] lemma outDim_idTanhANN (d : ℕ) (h : ℝ) : (idTanhANN d h).outDim = d := rfl
+
 @[simp, grind =] lemma length_idTanhANN (d : ℕ) (h : ℝ) : (idTanhANN d h).length = 2 := rfl
+
 @[simp, grind =] lemma dims_idTanhANN (d : ℕ) (h : ℝ) : (idTanhANN d h).dims = [d, d, d] := rfl
+
 @[simp, grind =] lemma dimAt_idTanhANN_one (d : ℕ) (h : ℝ) : (idTanhANN d h).dimAt 1 = d := rfl
 
 @[simp, grind =]
@@ -793,9 +797,13 @@ lemma mulTanhANN_def (h : ℝ) :
       ANN.mk 2 1 (ANNChain.cons (mulTanhLayer₁ h) (ANNChain.single (mulTanhLayer₂ h))) := rfl
 
 @[simp, grind =] lemma inDim_mulTanhANN (h : ℝ) : (mulTanhANN h).inDim = 2 := rfl
+
 @[simp, grind =] lemma outDim_mulTanhANN (h : ℝ) : (mulTanhANN h).outDim = 1 := rfl
+
 @[simp, grind =] lemma length_mulTanhANN (h : ℝ) : (mulTanhANN h).length = 2 := rfl
+
 @[simp, grind =] lemma dims_mulTanhANN (h : ℝ) : (mulTanhANN h).dims = [2, 4, 1] := rfl
+
 @[simp, grind =] lemma dimAt_mulTanhANN_one (h : ℝ) : (mulTanhANN h).dimAt 1 = 4 := rfl
 
 @[simp, grind =]

@@ -703,6 +703,7 @@ private lemma theta_error_bounds {Q : ℝ} (hQ : 15500 ≤ Q) :
 /-! ### Rational geometric-bucket certificates for $B = 36$, $\rho = 7/8$ -/
 
 private def rQ (j : ℕ) : ℚ := (7 / 8 : ℚ) ^ (36 - j)
+
 private def dQ (j : ℕ) : ℚ := (5 * (36 - j : ℚ)) / 336
 
 private lemma rQ_0_le : rQ 0 ≤ 82 / 10000 := by norm_num [rQ]

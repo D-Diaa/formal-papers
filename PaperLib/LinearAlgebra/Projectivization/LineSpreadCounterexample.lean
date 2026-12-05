@@ -230,18 +230,31 @@ private local instance instFieldDseGF16 : Field DseGF16 where
   qsmul_def := fun _ _ ↦ rfl
 
 @[local simp] private theorem dseGF4_t_mul_t : DseGF4.t * DseGF4.t = DseGF4.t1 := rfl
+
 @[local simp] private theorem dseGF4_t1_mul_t1 : DseGF4.t1 * DseGF4.t1 = DseGF4.t := rfl
+
 @[local simp] private theorem dseGF4_t_mul_t1 : DseGF4.t * DseGF4.t1 = 1 := rfl
+
 @[local simp] private theorem dseGF4_t1_mul_t : DseGF4.t1 * DseGF4.t = 1 := rfl
+
 @[local simp] private theorem dseGF4_t_add_one : DseGF4.t + 1 = DseGF4.t1 := rfl
+
 @[local simp] private theorem dseGF4_one_add_t : 1 + DseGF4.t = DseGF4.t1 := rfl
+
 @[local simp] private theorem dseGF4_t1_add_one : DseGF4.t1 + 1 = DseGF4.t := rfl
+
 @[local simp] private theorem dseGF4_one_add_t1 : 1 + DseGF4.t1 = DseGF4.t := rfl
+
 @[local simp] private theorem dseGF4_t_add_t1 : DseGF4.t + DseGF4.t1 = 1 := rfl
+
 @[local simp] private theorem dseGF4_t1_add_t : DseGF4.t1 + DseGF4.t = 1 := rfl
+
 @[local simp] private theorem dseGF16_one_re : (1 : DseGF16).re = 1 := rfl
+
 @[local simp] private theorem dseGF16_one_im : (1 : DseGF16).im = 0 := rfl
+
 @[local simp] private theorem dseGF16_zero_re : (0 : DseGF16).re = 0 := rfl
+
 @[local simp] private theorem dseGF16_zero_im : (0 : DseGF16).im = 0 := rfl
 
 private local instance instModuleDseGF4GF16 : Module DseGF4 DseGF16 where

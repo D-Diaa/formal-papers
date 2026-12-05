@@ -1096,6 +1096,7 @@ end OddLikeWords
 section ConcreteWitnesses
 
 local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Positive `IsOddLike` / negative `IsEvenLike` witness on `Fin 3 → ZMod 2`. -/

@@ -129,6 +129,7 @@ def ofLinearOrder [LinearOrder G] [MulLeftMono G] : LeftPositiveCone G where
   trichotomy' x := (lt_trichotomy 1 x).elim (fun hpos ↦ Or.inr (Or.inl hpos)) fun h ↦
     h.elim (fun heq ↦ Or.inl heq.symm) fun hneg ↦ Or.inr (Or.inr
       (lt_of_le_of_ne (Left.one_le_inv_iff.mpr hneg.le) fun h ↦ hneg.ne (inv_eq_one.mp h.symm)))
+
 /-- Membership in `LeftPositiveCone.ofLinearOrder G` means `1 < x`. -/
 @[simp, grind =] theorem mem_ofLinearOrder_iff [LinearOrder G] [MulLeftMono G] {x : G} :
     x ∈ ofLinearOrder G ↔ 1 < x := Iff.rfl
@@ -153,6 +154,7 @@ def comap (P : LeftPositiveCone H) (φ : G →* H) (hφ : Function.Injective φ)
   trichotomy' x := (P.trichotomy (φ x)).elim (fun h1 ↦ Or.inl (hφ (h1.trans (map_one φ).symm)))
     fun h ↦ h.elim (fun hpos ↦ Or.inr (Or.inl hpos)) fun hneg ↦
       Or.inr (Or.inr (by change φ x⁻¹ ∈ P; rw [map_inv]; exact hneg))
+
 /-- Membership in `P.comap φ hφ` means `φ x ∈ P`. -/
 @[simp, grind =] theorem mem_comap_iff {P : LeftPositiveCone H} {φ : G →* H}
     {hφ : Function.Injective φ} {x : G} : x ∈ P.comap φ hφ ↔ φ x ∈ P := Iff.rfl
@@ -173,6 +175,7 @@ def prodLex (P : LeftPositiveCone G) (Q : LeftPositiveCone H) : LeftPositiveCone
         fun hp2inv ↦ Or.inr (Or.inr (Or.inr ⟨by simp [h1], hp2inv⟩)))
     fun h ↦ h.elim (fun hp1 ↦ Or.inr (Or.inl (Or.inl hp1)))
       fun hp1inv ↦ Or.inr (Or.inr (Or.inl hp1inv))
+
 /-- Membership in `P.prodLex Q` holds iff `p.1 ∈ P` or `p.1 = 1 ∧ p.2 ∈ Q`. -/
 @[simp, grind =] theorem mem_prodLex_iff {P : LeftPositiveCone G} {Q : LeftPositiveCone H}
     {p : G × H} : p ∈ P.prodLex Q ↔ p.1 ∈ P ∨ (p.1 = 1 ∧ p.2 ∈ Q) := Iff.rfl
@@ -238,6 +241,7 @@ def ofLinearOrder [LinearOrder G] [MulLeftMono G] [MulRightMono G] : BiPositiveC
       calc (1 : G) = g⁻¹ * 1 * g := by group
         _ = g⁻¹ * (g * x * g⁻¹) * g := by rw [← h]
         _ = x := by group
+
 /-- Membership in `BiPositiveCone.ofLinearOrder G` means `1 < x`. -/
 @[simp, grind =] theorem mem_ofLinearOrder_iff [LinearOrder G] [MulLeftMono G] [MulRightMono G]
     {x : G} : x ∈ ofLinearOrder G ↔ 1 < x := Iff.rfl
@@ -259,6 +263,7 @@ def comap (B : BiPositiveCone H) (φ : G →* H) (hφ : Function.Injective φ) :
   toLeftPositiveCone := B.toLeftPositiveCone.comap φ hφ
   conj_mem' g {x} hx := by
     change φ (g * x * g⁻¹) ∈ B; rw [map_mul, map_mul, map_inv]; exact B.conj_mem (φ g) hx
+
 /-- Membership in `B.comap φ hφ` means `φ x ∈ B`. -/
 @[simp, grind =] theorem mem_comap_iff {B : BiPositiveCone H} {φ : G →* H}
     {hφ : Function.Injective φ} {x : G} : x ∈ B.comap φ hφ ↔ φ x ∈ B := Iff.rfl
@@ -268,6 +273,7 @@ def prodLex (B₁ : BiPositiveCone G) (B₂ : BiPositiveCone H) : BiPositiveCone
   toLeftPositiveCone := B₁.toLeftPositiveCone.prodLex B₂.toLeftPositiveCone
   conj_mem' g {x} hx := hx.elim (fun h1 ↦ Or.inl (B₁.conj_mem g.1 h1))
     fun ⟨h1, h2⟩ ↦ Or.inr ⟨by simp [h1], B₂.conj_mem g.2 h2⟩
+
 /-- Membership in `B₁.prodLex B₂` holds iff `p.1 ∈ B₁` or `p.1 = 1 ∧ p.2 ∈ B₂`. -/
 @[simp, grind =] theorem mem_prodLex_iff {B₁ : BiPositiveCone G} {B₂ : BiPositiveCone H}
     {p : G × H} : p ∈ B₁.prodLex B₂ ↔ p.1 ∈ B₁ ∨ (p.1 = 1 ∧ p.2 ∈ B₂) := Iff.rfl
@@ -304,6 +310,7 @@ def leftPositiveConeOfPreimage (Q : Set F) (hQ_disj : ∀ r ∈ N, r ∉ Q)
     obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective x
     exact (hQ_tot u fun hu ↦ hx ((QuotientGroup.eq_one_iff u).mpr hu)).elim
       (fun huQ ↦ Or.inr (Or.inl ⟨u, huQ, rfl⟩)) fun huinvQ ↦ Or.inr (Or.inr ⟨u⁻¹, huinvQ, rfl⟩)
+
 /-- Membership in `leftPositiveConeOfPreimage` holds iff `x` has a representative in `Q`. -/
 @[simp, grind =] theorem mem_leftPositiveConeOfPreimage_iff {Q : Set F} {hQ_disj : ∀ r ∈ N, r ∉ Q}
     {hQ_mul : ∀ {u v : F}, u ∈ Q → v ∈ Q → u * v ∈ Q} {hQ_tot : ∀ u : F, u ∉ N → u ∈ Q ∨ u⁻¹ ∈ Q}
@@ -327,6 +334,7 @@ def biPositiveConeOfPreimage (Q : Set F) (hQ_disj : ∀ r ∈ N, r ∉ Q)
     rcases hx with ⟨u, huQ, rfl⟩
     obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective g
     exact ⟨v * u * v⁻¹, hQ_conj v huQ, by simp⟩
+
 /-- Membership in `biPositiveConeOfPreimage` holds iff `x` has a representative in `Q`. -/
 @[simp, grind =] theorem mem_biPositiveConeOfPreimage_iff {Q : Set F} {hQ_disj : ∀ r ∈ N, r ∉ Q}
     {hQ_mul : ∀ {u v : F}, u ∈ Q → v ∈ Q → u * v ∈ Q} {hQ_tot : ∀ u : F, u ∉ N → u ∈ Q ∨ u⁻¹ ∈ Q}
@@ -402,6 +410,7 @@ theorem isBiOrderable_of_subsingleton [Subsingleton G] : IsBiOrderable G :=
   isBiOrderable_iff_nonempty_biPositiveCone.mpr
     ⟨⟨⟨∅, False.elim, Set.notMem_empty 1, fun x ↦ Or.inl (Subsingleton.elim x 1)⟩,
       fun _ _ ↦ False.elim⟩⟩
+
 /-- Every subsingleton group is left-orderable. -/
 theorem isLeftOrderable_of_subsingleton [Subsingleton G] : IsLeftOrderable G :=
   isBiOrderable_of_subsingleton.isLeftOrderable
@@ -413,6 +422,7 @@ theorem not_isLeftOrderable_multiplicative_zmod_two :
     ¬ IsLeftOrderable (Multiplicative (ZMod 2)) := fun h ↦
   (by decide : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1) <|
     h.pow_eq_one (by decide : (2 : ℕ) ≠ 0) (by decide : (Multiplicative.ofAdd (1 : ZMod 2)) ^ 2 = 1)
+
 /-- The cyclic group of order `2` (`Multiplicative (ZMod 2)`) is not bi-orderable. -/
 theorem not_isBiOrderable_multiplicative_zmod_two : ¬ IsBiOrderable (Multiplicative (ZMod 2)) :=
   fun h ↦ not_isLeftOrderable_multiplicative_zmod_two h.isLeftOrderable
@@ -424,6 +434,7 @@ namespace TauCeti.HeisenbergGroup
 /-- Embedding of `HeisenbergGroup R` into `Lex (R × Lex (R × R))`. -/
 def toLexTriple {R : Type*} (a : HeisenbergGroup R) : Lex (R × Lex (R × R)) :=
   toLex (a.x, toLex (a.y, a.z))
+
 /-- Evaluating `HeisenbergGroup.toLexTriple` unpacks the coordinates `(a.x, (a.y, a.z))`. -/
 @[simp, grind =] theorem toLexTriple_apply {R : Type*} (a : HeisenbergGroup R) :
     a.toLexTriple = toLex (a.x, toLex (a.y, a.z)) := (rfl)
@@ -465,26 +476,37 @@ variable {R : Type*} [Ring R]
 
 /-- First standard generator `(1, 0, 0)` of `HeisenbergGroup R`. -/
 def genX : HeisenbergGroup R := ⟨1, 0, 0⟩
+
 /-- Second standard generator `(0, 1, 0)` of `HeisenbergGroup R`. -/
 def genY : HeisenbergGroup R := ⟨0, 1, 0⟩
+
 /-- Central commutator generator `(0, 0, 1)` of `HeisenbergGroup R`. -/
 def genZ : HeisenbergGroup R := ⟨0, 0, 1⟩
+
 /-- The `x`-coordinate of `HeisenbergGroup.genX` is `1`. -/
 @[simp, grind =] theorem genX_x : (genX : HeisenbergGroup R).x = 1 := (rfl)
+
 /-- The `y`-coordinate of `HeisenbergGroup.genX` is `0`. -/
 @[simp, grind =] theorem genX_y : (genX : HeisenbergGroup R).y = 0 := (rfl)
+
 /-- The `z`-coordinate of `HeisenbergGroup.genX` is `0`. -/
 @[simp, grind =] theorem genX_z : (genX : HeisenbergGroup R).z = 0 := (rfl)
+
 /-- The `x`-coordinate of `HeisenbergGroup.genY` is `0`. -/
 @[simp, grind =] theorem genY_x : (genY : HeisenbergGroup R).x = 0 := (rfl)
+
 /-- The `y`-coordinate of `HeisenbergGroup.genY` is `1`. -/
 @[simp, grind =] theorem genY_y : (genY : HeisenbergGroup R).y = 1 := (rfl)
+
 /-- The `z`-coordinate of `HeisenbergGroup.genY` is `0`. -/
 @[simp, grind =] theorem genY_z : (genY : HeisenbergGroup R).z = 0 := (rfl)
+
 /-- The `x`-coordinate of `HeisenbergGroup.genZ` is `0`. -/
 @[simp, grind =] theorem genZ_x : (genZ : HeisenbergGroup R).x = 0 := (rfl)
+
 /-- The `y`-coordinate of `HeisenbergGroup.genZ` is `0`. -/
 @[simp, grind =] theorem genZ_y : (genZ : HeisenbergGroup R).y = 0 := (rfl)
+
 /-- The `z`-coordinate of `HeisenbergGroup.genZ` is `1`. -/
 @[simp, grind =] theorem genZ_z : (genZ : HeisenbergGroup R).z = 1 := (rfl)
 
@@ -506,6 +528,7 @@ theorem not_isCommTransitive [Nontrivial R] : ¬ Group.IsCommTransitive (Heisenb
 /-- Standard `n`-element family in `HeisenbergGroup R` sending `0 ↦ genX`, `1 ↦ genY`, else `1`. -/
 def genFamily (n : ℕ) (i : Fin n) : HeisenbergGroup R :=
   if i.1 = 0 then genX else if i.1 = 1 then genY else 1
+
 /-- `HeisenbergGroup.genFamily n i` equals `genX` at `0`, `genY` at `1`, and `1` otherwise. -/
 @[simp, grind =] theorem genFamily_apply (n : ℕ) (i : Fin n) :
     (genFamily n i : HeisenbergGroup R) =
@@ -639,6 +662,7 @@ theorem not_isIndicable_multiplicative_zmod_two : ¬ IsIndicable (Multiplicative
   rcases Multiplicative.ofAdd.surjective x with ⟨z, rfl⟩
   have hx2 : (Multiplicative.ofAdd z) ^ 2 = 1 := match z with | 0 => rfl | 1 => rfl
   exact (by decide : (Multiplicative.ofAdd (1 : ℤ)) ^ 2 ≠ 1) (by rw [← hx, ← map_pow, hx2, map_one])
+
 /-- The cyclic group of order `2` (`Multiplicative (ZMod 2)`) is not locally indicable. -/
 theorem not_isLocallyIndicable_multiplicative_zmod_two :
     ¬ IsLocallyIndicable (Multiplicative (ZMod 2)) := fun h ↦
@@ -652,6 +676,7 @@ universe u
 /-- The finite residual of `G` is the intersection of all finite-index normal subgroups of `G`. -/
 def finiteResidual (G : Type*) [Group G] : Subgroup G :=
   ⨅ H : FiniteIndexNormalSubgroup G, H.toSubgroup
+
 /-- Explicit infimum formula for `Group.finiteResidual`. -/
 theorem finiteResidual_def (G : Type*) [Group G] :
     finiteResidual G = ⨅ H : FiniteIndexNormalSubgroup G, H.toSubgroup := (rfl)
@@ -740,6 +765,7 @@ end FiniteResidual
 /-- Partial multiplication homomorphism on `F ⊆ G` preserving products inside `F`. -/
 def IsPartialMulHom {G H : Type*} [Mul G] [Mul H] (F : Set G) (f : G → H) : Prop :=
   ∀ x ∈ F, ∀ y ∈ F, x * y ∈ F → f (x * y) = f x * f y
+
 /-- Simp unfolding of `Group.IsPartialMulHom`. -/
 @[simp, grind =] theorem isPartialMulHom_iff {G H : Type*} [Mul G] [Mul H] {F : Set G} {f : G → H} :
     IsPartialMulHom F f ↔ ∀ x ∈ F, ∀ y ∈ F, x * y ∈ F → f (x * y) = f x * f y := Iff.rfl
@@ -771,6 +797,7 @@ variable (G) in
 def IsLEF : Prop :=
   ∀ F : Finset G, ∃ (Q : Type u) (_ : Group Q) (_ : Finite Q) (φ : G → Q),
     Set.InjOn φ (F : Set G) ∧ ∀ x ∈ F, ∀ y ∈ F, φ (x * y) = φ x * φ y
+
 /-- Simp unfolding of `Group.IsLEF`. -/
 @[simp, grind =] theorem isLEF_iff :
     IsLEF G ↔ ∀ F : Finset G, ∃ (Q : Type u) (_ : Group Q) (_ : Finite Q) (φ : G → Q),
@@ -919,8 +946,10 @@ end LEF
 /-- Unit vertical shift `(k, n) ↦ (k, n + 1)` on `ℤ × ℤ`. -/
 def permIntProdA : Equiv.Perm (ℤ × ℤ) :=
   ⟨fun p ↦ (p.1, p.2 + 1), fun p ↦ (p.1, p.2 - 1), fun ⟨_, _⟩ ↦ by simp, fun ⟨_, _⟩ ↦ by simp⟩
+
 /-- Evaluating `Group.permIntProdA` at `p` shifts the second coordinate by `+1`. -/
 @[simp, grind =] theorem permIntProdA_apply (p : ℤ × ℤ) : permIntProdA p = (p.1, p.2 + 1) := (rfl)
+
 /-- Evaluating `Group.permIntProdA.symm` at `p` shifts the second coordinate by `-1`. -/
 @[simp, grind =] theorem permIntProdA_symm_apply (p : ℤ × ℤ) :
     permIntProdA.symm p = (p.1, p.2 - 1) := (rfl)
@@ -929,9 +958,11 @@ def permIntProdA : Equiv.Perm (ℤ × ℤ) :=
 def permIntProdB : Equiv.Perm (ℤ × ℤ) :=
   ⟨fun p ↦ (p.1 / 2, 2 * p.2 + p.1 % 2), fun p ↦ (2 * p.1 + p.2 % 2, p.2 / 2),
     fun ⟨_, _⟩ ↦ by ext <;> (dsimp; omega), fun ⟨_, _⟩ ↦ by ext <;> (dsimp; omega)⟩
+
 /-- Evaluating `Group.permIntProdB` at `p` gives `(p.1 / 2, 2 * p.2 + p.1 % 2)`. -/
 @[simp, grind =] theorem permIntProdB_apply (p : ℤ × ℤ) :
     permIntProdB p = (p.1 / 2, 2 * p.2 + p.1 % 2) := (rfl)
+
 /-- Evaluating `Group.permIntProdB.symm` at `p` gives `(2 * p.1 + p.2 % 2, p.2 / 2)`. -/
 @[simp, grind =] theorem permIntProdB_symm_apply (p : ℤ × ℤ) :
     permIntProdB.symm p = (2 * p.1 + p.2 % 2, p.2 / 2) := (rfl)
@@ -940,9 +971,11 @@ def permIntProdB : Equiv.Perm (ℤ × ℤ) :=
 def permIntProdC : Equiv.Perm (ℤ × ℤ) :=
   ⟨fun p ↦ (p.1 + p.2 % 2, p.2), fun p ↦ (p.1 - p.2 % 2, p.2),
     fun ⟨_, _⟩ ↦ by simp, fun ⟨_, _⟩ ↦ by simp⟩
+
 /-- Evaluating `Group.permIntProdC` at `p` gives `(p.1 + p.2 % 2, p.2)`. -/
 @[simp, grind =] theorem permIntProdC_apply (p : ℤ × ℤ) :
     permIntProdC p = (p.1 + p.2 % 2, p.2) := (rfl)
+
 /-- Evaluating `Group.permIntProdC.symm` at `p` gives `(p.1 - p.2 % 2, p.2)`. -/
 @[simp, grind =] theorem permIntProdC_symm_apply (p : ℤ × ℤ) :
     permIntProdC.symm p = (p.1 - p.2 % 2, p.2) := (rfl)
@@ -982,6 +1015,7 @@ theorem not_residuallyFinite_perm_int_prod : ¬ ResiduallyFinite (Equiv.Perm (�
 theorem exists_isLEF_nontrivial :
     ∃ (G : Type) (_ : Group G) (_ : Nontrivial G), IsLEF G :=
   ⟨Multiplicative (ZMod 2), inferInstance, inferInstance, IsLEF.of_finite⟩
+
 /-- Nontrivial group witness refuting `Group.IsLEF`. -/
 theorem exists_not_isLEF_nontrivial :
     ∃ (G : Type) (_ : Group G) (_ : Nontrivial G), ¬ IsLEF G :=

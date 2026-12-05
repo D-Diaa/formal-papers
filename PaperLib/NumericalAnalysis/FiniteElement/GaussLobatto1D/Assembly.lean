@@ -103,8 +103,10 @@ def glLocalToGlobal (bc : BoundaryCondition) {M k : ℕ} (e : Fin M) (l : Fin (k
 
 @[simp, grind =] theorem glLocalToGlobal_dirichlet {M k : ℕ} (e : Fin M) (l : Fin (k + 1)) :
     glLocalToGlobal .dirichlet e l = glLocalToGlobalDirichlet e l := rfl
+
 @[simp, grind =] theorem glLocalToGlobal_neumann {M k : ℕ} (e : Fin M) (l : Fin (k + 1)) :
     glLocalToGlobal .neumann e l = some (glLocalToGlobalNeumann e l) := rfl
+
 @[simp, grind =] theorem glLocalToGlobal_periodic {M k : ℕ} (e : Fin M) (l : Fin (k + 1)) :
     glLocalToGlobal .periodic e l =
       if h : 0 < M * k then some ⟨(e.val * k + l.val) % (M * k), Nat.mod_lt _ h⟩ else none := rfl
@@ -121,9 +123,11 @@ noncomputable def glDofNode (bc : BoundaryCondition) (a b : ℝ) (M k : ℕ)
     (i : Fin (glDofCount M k .dirichlet)) :
     glDofNode .dirichlet a b M k i =
       glGlobalNode a b M k ⟨i.val + 1, by have := i.isLt; simp at this; omega⟩ := rfl
+
 @[simp, grind =] theorem glDofNode_neumann (a b : ℝ) (M k : ℕ)
     (i : Fin (glDofCount M k .neumann)) :
     glDofNode .neumann a b M k i = glGlobalNode a b M k ⟨i.val, i.isLt⟩ := rfl
+
 @[simp, grind =] theorem glDofNode_periodic (a b : ℝ) (M k : ℕ)
     (i : Fin (glDofCount M k .periodic)) :
     glDofNode .periodic a b M k i =
@@ -141,9 +145,11 @@ noncomputable def glMassDiag (bc : BoundaryCondition) (a b : ℝ) (M k : ℕ) :
     (i : Fin (glDofCount M k .dirichlet)) :
     glMassDiag .dirichlet a b M k i =
       glGlobalWeight a b M k ⟨i.val + 1, by have := i.isLt; simp at this; omega⟩ := rfl
+
 @[simp, grind =] theorem glMassDiag_neumann (a b : ℝ) (M k : ℕ)
     (i : Fin (glDofCount M k .neumann)) :
     glMassDiag .neumann a b M k i = glGlobalWeight a b M k ⟨i.val, i.isLt⟩ := rfl
+
 @[simp, grind =] theorem glMassDiag_periodic (a b : ℝ) (M k : ℕ)
     (i : Fin (glDofCount M k .periodic)) :
     glMassDiag .periodic a b M k i = glPeriodicWeight a b M k ⟨i.val, i.isLt⟩ := rfl

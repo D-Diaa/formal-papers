@@ -186,42 +186,53 @@ def vecConvect2D (u : PeriodicVecField2D L 1) (v : PeriodicVecField2D L 2) :
 theorem vecConvect2D_def (u : PeriodicVecField2D L 1) (v : PeriodicVecField2D L 2) :
     vecConvect2D L hL u v = WithLp.toLp 2 fun i ↦ ∑ j : Fin 2, mulH1ToL2 L hL (u j)
       (partialDeriv2D L j 1 (inclusion (by norm_num : (1 : ℝ) + 1 ≤ 2) (v i))) := by rfl
+
 @[simp] theorem vecConvect2D_apply (u : PeriodicVecField2D L 1) (v : PeriodicVecField2D L 2)
     (i : Fin 2) : vecConvect2D L hL u v i = ∑ j : Fin 2, mulH1ToL2 L hL (u j)
       (partialDeriv2D L j 1 (inclusion (by norm_num : (1 : ℝ) + 1 ≤ 2) (v i))) := by rfl
+
 @[grind =] theorem vecConvect2D_coeff (u : PeriodicVecField2D L 1)
     (v : PeriodicVecField2D L 2) (i : Fin 2) (k : Fin 2 → ℤ) :
     ((vecConvect2D L hL u v) i).coeff k = ∑ j : Fin 2, ∑' m : Fin 2 → ℤ,
       (u j).coeff m * (Complex.I * (freq L (k - m) j : ℂ) * (v i).coeff (k - m)) := by
   simp only [vecConvect2D_apply, sum_coeff, mulH1ToL2_coeff, partialDeriv2D_coeff, inclusion_coeff]
+
 @[simp] theorem vecConvect2D_zero_left (v : PeriodicVecField2D L 2) :
     vecConvect2D L hL 0 v = 0 := vecField2D_ext fun _ _ ↦ by simp [vecConvect2D_apply]
+
 @[simp] theorem vecConvect2D_zero_right (u : PeriodicVecField2D L 1) :
     vecConvect2D L hL u 0 = 0 := vecField2D_ext fun _ _ ↦ by simp [vecConvect2D_apply]
+
 theorem vecConvect2D_add_left (u₁ u₂ : PeriodicVecField2D L 1) (v : PeriodicVecField2D L 2) :
     vecConvect2D L hL (u₁ + u₂) v = vecConvect2D L hL u₁ v + vecConvect2D L hL u₂ v :=
   vecField2D_ext fun _ _ ↦ by
     simp only [PiLp.add_apply, vecConvect2D_apply, map_add, add_apply, Finset.sum_add_distrib]
+
 theorem vecConvect2D_add_right (u : PeriodicVecField2D L 1) (v₁ v₂ : PeriodicVecField2D L 2) :
     vecConvect2D L hL u (v₁ + v₂) = vecConvect2D L hL u v₁ + vecConvect2D L hL u v₂ :=
   vecField2D_ext fun _ _ ↦ by
     simp only [PiLp.add_apply, vecConvect2D_apply, map_add, Finset.sum_add_distrib]
+
 theorem vecConvect2D_sub_left (u₁ u₂ : PeriodicVecField2D L 1) (v : PeriodicVecField2D L 2) :
     vecConvect2D L hL (u₁ - u₂) v = vecConvect2D L hL u₁ v - vecConvect2D L hL u₂ v :=
   vecField2D_ext fun _ _ ↦ by
     simp only [PiLp.sub_apply, vecConvect2D_apply, map_sub, sub_apply, Finset.sum_sub_distrib]
+
 theorem vecConvect2D_sub_right (u : PeriodicVecField2D L 1) (v₁ v₂ : PeriodicVecField2D L 2) :
     vecConvect2D L hL u (v₁ - v₂) = vecConvect2D L hL u v₁ - vecConvect2D L hL u v₂ :=
   vecField2D_ext fun _ _ ↦ by
     simp only [PiLp.sub_apply, vecConvect2D_apply, map_sub, Finset.sum_sub_distrib]
+
 theorem vecConvect2D_smul_left (c : ℂ) (u : PeriodicVecField2D L 1) (v : PeriodicVecField2D L 2) :
     vecConvect2D L hL (c • u) v = c • vecConvect2D L hL u v :=
   vecField2D_ext fun _ _ ↦ by
     simp only [PiLp.smul_apply, vecConvect2D_apply, map_smul, smul_apply, Finset.smul_sum]
+
 theorem vecConvect2D_smul_right (c : ℂ) (u : PeriodicVecField2D L 1) (v : PeriodicVecField2D L 2) :
     vecConvect2D L hL u (c • v) = c • vecConvect2D L hL u v :=
   vecField2D_ext fun _ _ ↦ by
     simp only [PiLp.smul_apply, vecConvect2D_apply, map_smul, Finset.smul_sum]
+
 theorem isRealVec_vecConvect2D {u : PeriodicVecField2D L 1} {v : PeriodicVecField2D L 2}
     (hu : IsRealVec2D u) (hv : IsRealVec2D v) : IsRealVec2D (vecConvect2D L hL u v) :=
   (isRealVec2D_iff_conj _).2 fun i ↦ by
@@ -290,56 +301,69 @@ def weakConvectForm2D (u v w : PeriodicVecField2D L 1) : ℝ :=
   -(∑ i : Fin 2, ∑ j : Fin 2,
     (⟪mulH1ToL2 L hL (u j) (v i),
       partialDeriv2D L j 0 (inclusion (by norm_num : (0 : ℝ) + 1 ≤ 1) (w i))⟫_ℂ).re)
+
 theorem weakConvectForm2D_def (u v w : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL u v w = -(∑ i : Fin 2, ∑ j : Fin 2,
       (⟪mulH1ToL2 L hL (u j) (v i),
         partialDeriv2D L j 0 (inclusion (by norm_num : (0 : ℝ) + 1 ≤ 1) (w i))⟫_ℂ).re) := by rfl
+
 @[simp] theorem weakConvectForm2D_zero_left (v w : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL 0 v w = 0 := by simp [weakConvectForm2D_def]
+
 @[simp] theorem weakConvectForm2D_zero_mid (u w : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL u 0 w = 0 := by simp [weakConvectForm2D_def]
+
 @[simp] theorem weakConvectForm2D_zero_right (u v : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL u v 0 = 0 := by simp [weakConvectForm2D_def]
+
 theorem weakConvectForm2D_add_left (u₁ u₂ v w : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL (u₁ + u₂) v w =
       weakConvectForm2D L hL u₁ v w + weakConvectForm2D L hL u₂ v w := by
   simp only [weakConvectForm2D_def, PiLp.add_apply, map_add, add_apply, inner_add_left,
     Complex.add_re, Finset.sum_add_distrib, neg_add]
+
 theorem weakConvectForm2D_add_mid (u v₁ v₂ w : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL u (v₁ + v₂) w =
       weakConvectForm2D L hL u v₁ w + weakConvectForm2D L hL u v₂ w := by
   simp only [weakConvectForm2D_def, PiLp.add_apply, map_add, inner_add_left, Complex.add_re,
     Finset.sum_add_distrib, neg_add]
+
 theorem weakConvectForm2D_add_right (u v w₁ w₂ : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL u v (w₁ + w₂) =
       weakConvectForm2D L hL u v w₁ + weakConvectForm2D L hL u v w₂ := by
   simp only [weakConvectForm2D_def, PiLp.add_apply, map_add, inner_add_right, Complex.add_re,
     Finset.sum_add_distrib, neg_add]
+
 theorem weakConvectForm2D_smul_real_left (c : ℝ) (u v w : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL (c • u) v w = c * weakConvectForm2D L hL u v w := by
   rw [show c • u = (c : ℂ) • u from rfl, weakConvectForm2D_def, weakConvectForm2D_def]
   simp only [PiLp.smul_apply, map_smul, smul_apply, inner_smul_left, Complex.conj_ofReal,
     Complex.re_ofReal_mul, ← Finset.mul_sum, mul_neg]
+
 theorem weakConvectForm2D_smul_real_mid (c : ℝ) (u v w : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL u (c • v) w = c * weakConvectForm2D L hL u v w := by
   rw [show c • v = (c : ℂ) • v from rfl, weakConvectForm2D_def, weakConvectForm2D_def]
   simp only [PiLp.smul_apply, map_smul, inner_smul_left, Complex.conj_ofReal,
     Complex.re_ofReal_mul, ← Finset.mul_sum, mul_neg]
+
 theorem weakConvectForm2D_smul_real_right (c : ℝ) (u v w : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL u v (c • w) = c * weakConvectForm2D L hL u v w := by
   rw [show c • w = (c : ℂ) • w from rfl, weakConvectForm2D_def, weakConvectForm2D_def]
   simp only [PiLp.smul_apply, map_smul, inner_smul_right, Complex.re_ofReal_mul,
     ← Finset.mul_sum, mul_neg]
+
 theorem weakConvectForm2D_sub_left (u₁ u₂ v w : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL (u₁ - u₂) v w =
       weakConvectForm2D L hL u₁ v w - weakConvectForm2D L hL u₂ v w := by
   rw [sub_eq_add_neg, show -u₂ = (-1 : ℝ) • u₂ by simp, weakConvectForm2D_add_left,
     weakConvectForm2D_smul_real_left]; ring
+
 theorem weakConvectForm2D_sub_mid (u v₁ v₂ w : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL u (v₁ - v₂) w =
       weakConvectForm2D L hL u v₁ w - weakConvectForm2D L hL u v₂ w := by
   rw [sub_eq_add_neg, show -v₂ = (-1 : ℝ) • v₂ by simp, weakConvectForm2D_add_mid,
     weakConvectForm2D_smul_real_mid]; ring
+
 theorem weakConvectForm2D_sub_right (u v w₁ w₂ : PeriodicVecField2D L 1) :
     weakConvectForm2D L hL u v (w₁ - w₂) =
       weakConvectForm2D L hL u v w₁ - weakConvectForm2D L hL u v w₂ := by
@@ -794,11 +818,13 @@ def dualPairH1 {L : Fin 2 → ℝ} (f : PeriodicVecField2D L (-1))
     (w : PeriodicVecField2D L 1) : ℂ :=
   ∑' k : Fin 2 → ℤ, (boxVol L : ℂ) *
     (starRingEnd ℂ ((f 0).coeff k) * (w 0).coeff k + starRingEnd ℂ ((f 1).coeff k) * (w 1).coeff k)
+
 theorem dualPairH1_def {L : Fin 2 → ℝ} (f : PeriodicVecField2D L (-1))
     (w : PeriodicVecField2D L 1) :
     dualPairH1 f w = ∑' k : Fin 2 → ℤ, (boxVol L : ℂ) *
       (starRingEnd ℂ ((f 0).coeff k) * (w 0).coeff k +
         starRingEnd ℂ ((f 1).coeff k) * (w 1).coeff k) := by rfl
+
 theorem dualPairH1_inclusionVec_left {L : Fin 2 → ℝ} (g : PeriodicVecField2D L 0)
     (w : PeriodicVecField2D L 1) :
     dualPairH1 (inclusionVec2D (by norm_num : (-1 : ℝ) ≤ 0) g) w =
@@ -846,17 +872,21 @@ theorem norm_dualPairH1_le {L : Fin 2 → ℝ} (f : PeriodicVecField2D L (-1))
 def weakConvectDual2D (u v : PeriodicVecField2D L 1) : PeriodicVecField2D L (-1) :=
   WithLp.toLp 2 fun i ↦ ∑ j : Fin 2, partialDeriv2D L j (-1)
     (inclusion (by norm_num : (-1 : ℝ) + 1 ≤ 0) (mulH1ToL2 L hL (u j) (v i)))
+
 theorem weakConvectDual2D_def (u v : PeriodicVecField2D L 1) :
     weakConvectDual2D L hL u v = WithLp.toLp 2 fun i ↦ ∑ j : Fin 2, partialDeriv2D L j (-1)
       (inclusion (by norm_num : (-1 : ℝ) + 1 ≤ 0) (mulH1ToL2 L hL (u j) (v i))) := by rfl
+
 @[simp] theorem weakConvectDual2D_apply (u v : PeriodicVecField2D L 1) (i : Fin 2) :
     weakConvectDual2D L hL u v i = ∑ j : Fin 2, partialDeriv2D L j (-1)
       (inclusion (by norm_num : (-1 : ℝ) + 1 ≤ 0) (mulH1ToL2 L hL (u j) (v i))) := by rfl
+
 @[grind =] theorem weakConvectDual2D_coeff (u v : PeriodicVecField2D L 1)
     (i : Fin 2) (k : Fin 2 → ℤ) :
     ((weakConvectDual2D L hL u v) i).coeff k =
       ∑ j : Fin 2, Complex.I * (freq L k j : ℂ) * (mulH1ToL2 L hL (u j) (v i)).coeff k := by
   simp only [weakConvectDual2D_apply, sum_coeff, partialDeriv2D_coeff, inclusion_coeff]
+
 theorem isRealVec_weakConvectDual2D {u v : PeriodicVecField2D L 1} (hu : IsRealVec2D u)
     (hv : IsRealVec2D v) : IsRealVec2D (weakConvectDual2D L hL u v) :=
   (isRealVec2D_iff_conj _).2 fun i ↦ by
@@ -872,6 +902,7 @@ theorem isRealVec_weakConvectDual2D {u v : PeriodicVecField2D L 1} (hu : IsRealV
       simpa [conj_coeff] using h
     rw [weakConvectDual2D_apply, Fin.sum_univ_two, conj_add, conj_partialDeriv2D,
       conj_partialDeriv2D, hm 0, hm 1]
+
 theorem isZeroMeanVec_weakConvectDual2D (u v : PeriodicVecField2D L 1) :
     IsZeroMeanVec2D (weakConvectDual2D L hL u v) :=
   (isZeroMeanVec2D_iff _).2 ⟨by simp, by simp⟩
@@ -951,13 +982,16 @@ section Witness
 `u(x) = (0, 2 cos(2π x₀ / L₀))` in `PeriodicVecField2D L s`. -/
 def solenoidalWitness2D (L : Fin 2 → ℝ) (s : ℝ) : PeriodicVecField2D L s :=
   WithLp.toLp 2 ![0, single L s ![1, 0] 1 + single L s ![-1, 0] 1]
+
 theorem solenoidalWitness2D_def (L : Fin 2 → ℝ) (s : ℝ) :
     solenoidalWitness2D L s =
       WithLp.toLp 2 ![0, single L s ![1, 0] 1 + single L s ![-1, 0] 1] := by rfl
+
 theorem solenoidalWitness2D_ne_zero (L : Fin 2 → ℝ) (s : ℝ) : solenoidalWitness2D L s ≠ 0 := by
   intro h; have h1 := congrArg (fun u : PeriodicVecField2D L s ↦ (u 1).coeff ![1, 0]) h
   have hne : (![1, 0] : Fin 2 → ℤ) ≠ ![-1, 0] := fun e ↦ by have := congrFun e 0; norm_num at this
   simp [solenoidalWitness2D_def, hne] at h1
+
 theorem isSolenoidal2D_solenoidalWitness2D (L : Fin 2 → ℝ) (s : ℝ) :
     IsSolenoidal2D (solenoidalWitness2D L s) := by
   have hneg : -(![1, 0] : Fin 2 → ℤ) = ![-1, 0] := by ext j; fin_cases j <;> rfl
@@ -983,6 +1017,7 @@ theorem isSolenoidal2D_solenoidalWitness2D (L : Fin 2 → ℝ) (s : ℝ) :
     · by_cases h2 : k = ![-1, 0]
       · subst h2; simp [freq_def]
       · simp [h1, h2]
+
 theorem lerayProj2D_solenoidalWitness2D (L : Fin 2 → ℝ) (s : ℝ) :
     lerayProj2D L s (solenoidalWitness2D L s) = solenoidalWitness2D L s :=
   lerayProj2D_eq_self L s ((isSolenoidal2D_iff _).1 (isSolenoidal2D_solenoidalWitness2D L s)).2.1

@@ -275,21 +275,27 @@ variable (S : Type*) [CommRing S] (J : Set b.support)
 
 /-- Effective quantum coefficient `S`-algebra `S[Eff_J]`. -/
 abbrev EffectiveQuantumCoeff : Type _ := AddMonoidAlgebra S (b.effectiveCorootMonoid J)
+
 /-- Localized quantum coefficient `S`-algebra `S[Q^∨ / Q_J^∨]`. -/
 abbrev LocalizedQuantumCoeff : Type _ := AddMonoidAlgebra S (b.CorootQuotient J)
 
 /-- Localized quantum monomial `q^β = AddMonoidAlgebra.single β 1` in `S[Q^∨ / Q_J^∨]`. -/
 noncomputable def quantumMonomial (β : b.CorootQuotient J) : b.LocalizedQuantumCoeff S J :=
   AddMonoidAlgebra.single β 1
+
 theorem quantumMonomial_def (β : b.CorootQuotient J) :
     b.quantumMonomial S J β = AddMonoidAlgebra.single β 1 := (rfl)
+
 @[simp] theorem quantumMonomial_zero : b.quantumMonomial S J 0 = 1 := (rfl)
+
 @[simp] theorem quantumMonomial_add (β₁ β₂ : b.CorootQuotient J) :
     b.quantumMonomial S J (β₁ + β₂) = b.quantumMonomial S J β₁ * b.quantumMonomial S J β₂ := by
   simp [quantumMonomial_def, AddMonoidAlgebra.single_mul_single]
+
 theorem quantumMonomial_mul_neg (β : b.CorootQuotient J) :
     b.quantumMonomial S J β * b.quantumMonomial S J (-β) = 1 := by
   rw [← quantumMonomial_add, add_neg_cancel, quantumMonomial_zero]
+
 theorem quantumMonomial_coroot_eq_one_of_mem {J : Set b.support} {j : b.support} (hj : j ∈ J) :
     b.quantumMonomial S J (b.corootQuotientMk J (P.corootSpanMem ℤ j.1)) = 1 := by
   rw [b.corootQuotientMk_coroot_eq_zero_of_mem hj, quantumMonomial_zero]
@@ -298,13 +304,16 @@ theorem quantumMonomial_coroot_eq_one_of_mem {J : Set b.support} {j : b.support}
 noncomputable def quantumCoeffToLocalizedAlgHom :
     b.EffectiveQuantumCoeff S J →ₐ[S] b.LocalizedQuantumCoeff S J :=
   AddMonoidAlgebra.mapDomainAlgHom S S (b.effectiveCorootMonoid J).subtype
+
 theorem quantumCoeffToLocalizedAlgHom_def :
     b.quantumCoeffToLocalizedAlgHom S J =
       AddMonoidAlgebra.mapDomainAlgHom S S (b.effectiveCorootMonoid J).subtype := (rfl)
+
 @[simp, grind =] theorem quantumCoeffToLocalizedAlgHom_single (β : b.effectiveCorootMonoid J)
     (s : S) :
     b.quantumCoeffToLocalizedAlgHom S J (AddMonoidAlgebra.single β s) =
       AddMonoidAlgebra.single β.1 s := by simp [quantumCoeffToLocalizedAlgHom_def]
+
 theorem quantumCoeffToLocalizedAlgHom_injective : Injective (b.quantumCoeffToLocalizedAlgHom S J) :=
   AddMonoidAlgebra.mapDomain_injective Subtype.val_injective
 
@@ -350,6 +359,7 @@ instance instFiniteParabolicCosetRep (J : Set b.support) : Finite (b.ParabolicCo
 
 noncomputable instance instOneParabolicCosetRep (J : Set b.support) :
     One (b.ParabolicCosetRep J) := ⟨⟨1, (TauCeti.weylCoxeterSystem P b).isMinimalCosetRep_one J⟩⟩
+
 @[simp] theorem coe_one_parabolicCosetRep (J : Set b.support) :
     ((1 : b.ParabolicCosetRep J) : P.weylGroup) = 1 := (rfl)
 
@@ -358,10 +368,12 @@ noncomputable def minParabolicCosetRep (J : Set b.support) (w : P.weylGroup) :
     b.ParabolicCosetRep J :=
   ⟨(TauCeti.weylCoxeterSystem P b).minimalCosetRep J w,
     (TauCeti.weylCoxeterSystem P b).isMinimalCosetRep_minimalCosetRep J w⟩
+
 theorem minParabolicCosetRep_def (J : Set b.support) (w : P.weylGroup) :
     b.minParabolicCosetRep J w =
       ⟨(TauCeti.weylCoxeterSystem P b).minimalCosetRep J w,
         (TauCeti.weylCoxeterSystem P b).isMinimalCosetRep_minimalCosetRep J w⟩ := (rfl)
+
 theorem coe_minParabolicCosetRep (J : Set b.support) (w : P.weylGroup) :
     (b.minParabolicCosetRep J w : P.weylGroup) =
       (TauCeti.weylCoxeterSystem P b).minimalCosetRep J w := (rfl)
@@ -381,8 +393,10 @@ theorem minParabolicCosetRep_eq_self {J : Set b.support} {v : P.weylGroup}
     (hv : (TauCeti.weylCoxeterSystem P b).IsMinimalCosetRep J v) :
     b.minParabolicCosetRep J v = ⟨v, hv⟩ :=
   Subtype.ext (hv.minimalCosetRep_eq (TauCeti.weylCoxeterSystem P b))
+
 @[simp] theorem minParabolicCosetRep_coe (J : Set b.support) (v : b.ParabolicCosetRep J) :
     b.minParabolicCosetRep J v.1 = v := b.minParabolicCosetRep_eq_self v.2
+
 @[simp] theorem minParabolicCosetRep_one (J : Set b.support) : b.minParabolicCosetRep J 1 = 1 :=
   b.minParabolicCosetRep_coe J 1
 
@@ -414,29 +428,37 @@ variable (S : Type*) [CommRing S] (J : Set b.support)
 
 /-- Underlying free `S`-module `H_T(G/P_J) = ⨁_{v ∈ W^J} S σ_v`. -/
 abbrev EquivariantFlagModule : Type _ := b.ParabolicCosetRep J →₀ S
+
 /-- Equivariant Schubert class `σ_v ∈ b.EquivariantFlagModule S J` (`v ∈ W^J`). -/
 noncomputable def equivariantSchubertClass (v : b.ParabolicCosetRep J) :
     b.EquivariantFlagModule S J := Finsupp.single v 1
+
 theorem equivariantSchubertClass_def (v : b.ParabolicCosetRep J) :
     b.equivariantSchubertClass S J v = Finsupp.single v 1 := (rfl)
+
 /-- Canonical `S`-basis `{σ_v}_{v ∈ W^J}` of `b.EquivariantFlagModule S J`. -/
 noncomputable def equivariantSchubertBasis :
     Module.Basis (b.ParabolicCosetRep J) S (b.EquivariantFlagModule S J) := Finsupp.basisSingleOne
+
 @[simp, grind =] theorem equivariantSchubertBasis_apply (v : b.ParabolicCosetRep J) :
     b.equivariantSchubertBasis S J v = b.equivariantSchubertClass S J v :=
   congrFun Finsupp.coe_basisSingleOne v
 
 /-- Underlying free `S[Eff_J]`-module `⨁_{v ∈ W^J} S[Eff_J] σ_v` of `QH_T(G/P_J)`. -/
 abbrev QuantumSchubertModule : Type _ := b.ParabolicCosetRep J →₀ b.EffectiveQuantumCoeff S J
+
 /-- Quantum Schubert class `σ_v ∈ b.QuantumSchubertModule S J` (`v ∈ W^J`). -/
 noncomputable def quantumSchubertClass (v : b.ParabolicCosetRep J) :
     b.QuantumSchubertModule S J := Finsupp.single v 1
+
 theorem quantumSchubertClass_def (v : b.ParabolicCosetRep J) :
     b.quantumSchubertClass S J v = Finsupp.single v 1 := (rfl)
+
 /-- Canonical `S[Eff_J]`-basis `{σ_v}_{v ∈ W^J}` of `b.QuantumSchubertModule S J`. -/
 noncomputable def quantumSchubertBasis :
     Module.Basis (b.ParabolicCosetRep J) (b.EffectiveQuantumCoeff S J)
       (b.QuantumSchubertModule S J) := Finsupp.basisSingleOne
+
 @[simp, grind =] theorem quantumSchubertBasis_apply (v : b.ParabolicCosetRep J) :
     b.quantumSchubertBasis S J v = b.quantumSchubertClass S J v :=
   congrFun Finsupp.coe_basisSingleOne v
@@ -444,15 +466,19 @@ noncomputable def quantumSchubertBasis :
 /-- Underlying free `S[Q^∨ / Q_J^∨]`-module of localized quantum cohomology
 `QH_T(G/P_J)[Eff_J⁻¹]`. -/
 abbrev LocalizedQuantumModule : Type _ := b.ParabolicCosetRep J →₀ b.LocalizedQuantumCoeff S J
+
 /-- Localized Schubert class `σ_v ∈ b.LocalizedQuantumModule S J` (`v ∈ W^J`). -/
 noncomputable def localizedSchubertClass (v : b.ParabolicCosetRep J) :
     b.LocalizedQuantumModule S J := Finsupp.single v 1
+
 theorem localizedSchubertClass_def (v : b.ParabolicCosetRep J) :
     b.localizedSchubertClass S J v = Finsupp.single v 1 := (rfl)
+
 /-- Canonical `S[Q^∨ / Q_J^∨]`-basis `{σ_v}_{v ∈ W^J}` of `b.LocalizedQuantumModule S J`. -/
 noncomputable def localizedSchubertBasis :
     Module.Basis (b.ParabolicCosetRep J) (b.LocalizedQuantumCoeff S J)
       (b.LocalizedQuantumModule S J) := Finsupp.basisSingleOne
+
 @[simp, grind =] theorem localizedSchubertBasis_apply (v : b.ParabolicCosetRep J) :
     b.localizedSchubertBasis S J v = b.localizedSchubertClass S J v :=
   congrFun Finsupp.coe_basisSingleOne v
@@ -461,21 +487,26 @@ noncomputable def localizedSchubertBasis :
 noncomputable def quantumToLocalizedLinearMap :
     b.QuantumSchubertModule S J →ₗ[S] b.LocalizedQuantumModule S J :=
   Finsupp.mapRange.linearMap (b.quantumCoeffToLocalizedAlgHom S J).toLinearMap
+
 theorem quantumToLocalizedLinearMap_def :
     b.quantumToLocalizedLinearMap S J =
       Finsupp.mapRange.linearMap (b.quantumCoeffToLocalizedAlgHom S J).toLinearMap := (rfl)
+
 @[simp, grind =] theorem quantumToLocalizedLinearMap_apply (x : b.QuantumSchubertModule S J)
     (v : b.ParabolicCosetRep J) :
     b.quantumToLocalizedLinearMap S J x v = b.quantumCoeffToLocalizedAlgHom S J (x v) := (rfl)
+
 @[simp] theorem quantumToLocalizedLinearMap_quantumSchubertClass (v : b.ParabolicCosetRep J) :
     b.quantumToLocalizedLinearMap S J (b.quantumSchubertClass S J v) =
       b.localizedSchubertClass S J v := by
   simp [quantumToLocalizedLinearMap_def, quantumSchubertClass_def, localizedSchubertClass_def]
+
 @[simp] theorem quantumToLocalizedLinearMap_smul (c : b.EffectiveQuantumCoeff S J)
     (x : b.QuantumSchubertModule S J) :
     b.quantumToLocalizedLinearMap S J (c • x) =
       b.quantumCoeffToLocalizedAlgHom S J c • b.quantumToLocalizedLinearMap S J x := by
   ext v; simp [map_mul]
+
 theorem quantumToLocalizedLinearMap_injective : Injective (b.quantumToLocalizedLinearMap S J) :=
   Finsupp.mapRange_injective _ (map_zero _) (b.quantumCoeffToLocalizedAlgHom_injective S J)
 
@@ -483,9 +514,11 @@ theorem quantumToLocalizedLinearMap_injective : Injective (b.quantumToLocalizedL
 noncomputable def equivariantToLocalizedLinearMap :
     b.EquivariantFlagModule S J →ₗ[S] b.LocalizedQuantumModule S J :=
   Finsupp.mapRange.linearMap (AddMonoidAlgebra.lsingle 0)
+
 theorem equivariantToLocalizedLinearMap_def :
     b.equivariantToLocalizedLinearMap S J =
       Finsupp.mapRange.linearMap (AddMonoidAlgebra.lsingle 0) := (rfl)
+
 @[simp] theorem equivariantToLocalizedLinearMap_equivariantSchubertClass
     (v : b.ParabolicCosetRep J) :
     b.equivariantToLocalizedLinearMap S J (b.equivariantSchubertClass S J v) =
@@ -501,12 +534,14 @@ noncomputable def localizedGeneratingSeriesEquiv :
     Finsupp.domLCongr (Equiv.prodComm (b.CorootQuotient J) (b.ParabolicCosetRep J)) ≪≫ₗ
     Finsupp.curryLinearEquiv S ≪≫ₗ
     Finsupp.mapRange.linearEquiv (AddMonoidAlgebra.coeffLinearEquiv S).symm
+
 theorem localizedGeneratingSeriesEquiv_def :
     b.localizedGeneratingSeriesEquiv S J =
       ((Finsupp.curryLinearEquiv S).symm ≪≫ₗ
         Finsupp.domLCongr (Equiv.prodComm (b.CorootQuotient J) (b.ParabolicCosetRep J)) ≪≫ₗ
         Finsupp.curryLinearEquiv S ≪≫ₗ
         Finsupp.mapRange.linearEquiv (AddMonoidAlgebra.coeffLinearEquiv S).symm) := (rfl)
+
 @[simp, grind =] theorem coeff_localizedGeneratingSeriesEquiv_apply
     (evPush : b.CorootQuotient J →₀ b.EquivariantFlagModule S J)
     (v : b.ParabolicCosetRep J) (β : b.CorootQuotient J) :
@@ -564,8 +599,10 @@ section SMul
 variable {R A : Type*} [SMul R A] {α q : A}
 
 instance instSMul : SMul R (EquivariantQuantumP1 A α q) := ⟨fun r u ↦ ⟨r • u.c₀, r • u.c₁⟩⟩
+
 @[simp, grind =] theorem smul_c₀ (r : R) (u : EquivariantQuantumP1 A α q) :
     (r • u).c₀ = r • u.c₀ := (rfl)
+
 @[simp, grind =] theorem smul_c₁ (r : R) (u : EquivariantQuantumP1 A α q) :
     (r • u).c₁ = r • u.c₁ := (rfl)
 
@@ -576,36 +613,58 @@ section RingAndAlgebra
 variable {R A : Type*} [CommRing A] {α q : A}
 
 instance instZero : Zero (EquivariantQuantumP1 A α q) := ⟨⟨0, 0⟩⟩
+
 instance instOne : One (EquivariantQuantumP1 A α q) := ⟨⟨1, 0⟩⟩
+
 instance instAdd : Add (EquivariantQuantumP1 A α q) := ⟨fun u v ↦ ⟨u.c₀ + v.c₀, u.c₁ + v.c₁⟩⟩
+
 instance instNeg : Neg (EquivariantQuantumP1 A α q) := ⟨fun u ↦ ⟨-u.c₀, -u.c₁⟩⟩
+
 instance instSub : Sub (EquivariantQuantumP1 A α q) := ⟨fun u v ↦ ⟨u.c₀ - v.c₀, u.c₁ - v.c₁⟩⟩
+
 instance instMul : Mul (EquivariantQuantumP1 A α q) :=
   ⟨fun u v ↦ ⟨u.c₀ * v.c₀ + q * u.c₁ * v.c₁, u.c₀ * v.c₁ + u.c₁ * v.c₀ + α * u.c₁ * v.c₁⟩⟩
+
 instance instNatCast : NatCast (EquivariantQuantumP1 A α q) := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 instance instIntCast : IntCast (EquivariantQuantumP1 A α q) := ⟨fun n ↦ ⟨n, 0⟩⟩
 
 @[simp, grind =] theorem zero_c₀ : (0 : EquivariantQuantumP1 A α q).c₀ = 0 := (rfl)
+
 @[simp, grind =] theorem zero_c₁ : (0 : EquivariantQuantumP1 A α q).c₁ = 0 := (rfl)
+
 @[simp, grind =] theorem one_c₀ : (1 : EquivariantQuantumP1 A α q).c₀ = 1 := (rfl)
+
 @[simp, grind =] theorem one_c₁ : (1 : EquivariantQuantumP1 A α q).c₁ = 0 := (rfl)
+
 @[simp, grind =] theorem add_c₀ (u v : EquivariantQuantumP1 A α q) :
     (u + v).c₀ = u.c₀ + v.c₀ := (rfl)
+
 @[simp, grind =] theorem add_c₁ (u v : EquivariantQuantumP1 A α q) :
     (u + v).c₁ = u.c₁ + v.c₁ := (rfl)
+
 @[simp, grind =] theorem neg_c₀ (u : EquivariantQuantumP1 A α q) : (-u).c₀ = -u.c₀ := (rfl)
+
 @[simp, grind =] theorem neg_c₁ (u : EquivariantQuantumP1 A α q) : (-u).c₁ = -u.c₁ := (rfl)
+
 @[simp, grind =] theorem sub_c₀ (u v : EquivariantQuantumP1 A α q) :
     (u - v).c₀ = u.c₀ - v.c₀ := (rfl)
+
 @[simp, grind =] theorem sub_c₁ (u v : EquivariantQuantumP1 A α q) :
     (u - v).c₁ = u.c₁ - v.c₁ := (rfl)
+
 @[simp, grind =] theorem mul_c₀ (u v : EquivariantQuantumP1 A α q) :
     (u * v).c₀ = u.c₀ * v.c₀ + q * u.c₁ * v.c₁ := (rfl)
+
 @[simp, grind =] theorem mul_c₁ (u v : EquivariantQuantumP1 A α q) :
     (u * v).c₁ = u.c₀ * v.c₁ + u.c₁ * v.c₀ + α * u.c₁ * v.c₁ := (rfl)
+
 @[simp, grind =] theorem natCast_c₀ (n : ℕ) : (n : EquivariantQuantumP1 A α q).c₀ = n := (rfl)
+
 @[simp, grind =] theorem natCast_c₁ (n : ℕ) : (n : EquivariantQuantumP1 A α q).c₁ = 0 := (rfl)
+
 @[simp, grind =] theorem intCast_c₀ (n : ℤ) : (n : EquivariantQuantumP1 A α q).c₀ = n := (rfl)
+
 @[simp, grind =] theorem intCast_c₁ (n : ℤ) : (n : EquivariantQuantumP1 A α q).c₁ = 0 := (rfl)
 
 instance instCommRing : CommRing (EquivariantQuantumP1 A α q) where
@@ -653,16 +712,21 @@ instance instIsScalarTower [SMul R A] [IsScalarTower R A A] :
 
 @[grind =] theorem algebraMap_apply [CommSemiring R] [Algebra R A] (r : R) :
     algebraMap R (EquivariantQuantumP1 A α q) r = ⟨algebraMap R A r, 0⟩ := (rfl)
+
 @[simp, grind =] theorem algebraMap_c₀ [CommSemiring R] [Algebra R A] (r : R) :
     (algebraMap R (EquivariantQuantumP1 A α q) r).c₀ = algebraMap R A r := (rfl)
+
 @[simp, grind =] theorem algebraMap_c₁ [CommSemiring R] [Algebra R A] (r : R) :
     (algebraMap R (EquivariantQuantumP1 A α q) r).c₁ = 0 := (rfl)
 
 variable (A α q) in
 /-- Simple-reflection Schubert generator `σ_s = ⟨0, 1⟩` in `EquivariantQuantumP1 A α q`. -/
 def sigmaS : EquivariantQuantumP1 A α q := ⟨0, 1⟩
+
 theorem sigmaS_def : sigmaS A α q = ⟨0, 1⟩ := (rfl)
+
 @[simp, grind =] theorem sigmaS_c₀ : (sigmaS A α q).c₀ = 0 := (rfl)
+
 @[simp, grind =] theorem sigmaS_c₁ : (sigmaS A α q).c₁ = 1 := (rfl)
 
 /-- Fundamental equivariant quantum relation `σ_s * σ_s = α • σ_s + q • 1`. -/
@@ -680,6 +744,7 @@ theorem sigmaS_mul_sub_smul_one :
 
 theorem sigmaS_ne_zero [Nontrivial A] : sigmaS A α q ≠ 0 := fun h ↦
   one_ne_zero (by simpa using congrArg EquivariantQuantumP1.c₁ h : (1 : A) = 0)
+
 instance instNontrivial [Nontrivial A] : Nontrivial (EquivariantQuantumP1 A α q) :=
   ⟨⟨sigmaS A α q, 0, sigmaS_ne_zero⟩⟩
 
@@ -700,10 +765,13 @@ variable (A α q) in
 /-- Free rank-two Schubert `A`-basis `{1, sigmaS}` of `EquivariantQuantumP1 A α q`. -/
 noncomputable def schubertBasis : Module.Basis (Fin 2) A (EquivariantQuantumP1 A α q) :=
   Module.Basis.ofRepr ((coordEquivFun A α q) ≪≫ₗ (Finsupp.linearEquivFunOnFinite A A (Fin 2)).symm)
+
 @[simp] theorem schubertBasis_zero : schubertBasis A α q 0 = 1 := by
   ext <;> simp [schubertBasis, coordEquivFun]
+
 @[simp] theorem schubertBasis_one : schubertBasis A α q 1 = sigmaS A α q := by
   ext <;> simp [schubertBasis, coordEquivFun]
+
 instance instModuleFree : Module.Free A (EquivariantQuantumP1 A α q) :=
   Module.Free.of_basis (schubertBasis A α q)
 
@@ -718,8 +786,10 @@ def equivSmallQuantumP1 : EquivariantQuantumP1 A 0 q ≃ₐ[A] SmallQuantumP1 A 
   map_mul' u v := by ext <;> simp
   map_add' u v := by ext <;> rfl
   commutes' _ := by ext <;> rfl
+
 @[simp, grind =] theorem equivSmallQuantumP1_sigmaS :
     equivSmallQuantumP1 A q (sigmaS A 0 q) = SmallQuantumP1.gen A q := (rfl)
+
 @[simp, grind =] theorem equivSmallQuantumP1_symm_gen :
     (equivSmallQuantumP1 A q).symm (SmallQuantumP1.gen A q) = sigmaS A 0 q := (rfl)
 
@@ -809,12 +879,15 @@ variable (S : Type*) [CommRing S] (α : S)
 /-- Canonical injective `S`-algebra inclusion `S[q] = Polynomial S →ₐ[S] AddMonoidAlgebra S ℤ`. -/
 noncomputable def polyToLaurentAlgHom : Polynomial S →ₐ[S] AddMonoidAlgebra S ℤ :=
   AddMonoidAlgebra.mapDomainAlgHom S S Int.ofNatHom
+
 theorem polyToLaurentAlgHom_injective : Injective (polyToLaurentAlgHom S) :=
   AddMonoidAlgebra.mapDomain_injective Int.ofNat_injective
+
 @[simp] theorem polyToLaurentAlgHom_C (s : S) :
     polyToLaurentAlgHom S (Polynomial.C s) = AddMonoidAlgebra.single 0 s := by
   change AddMonoidAlgebra.mapDomain Int.ofNatHom (AddMonoidAlgebra.single 0 s) = _
   simp
+
 @[simp] theorem polyToLaurentAlgHom_X :
     polyToLaurentAlgHom S Polynomial.X = AddMonoidAlgebra.single 1 1 := by
   change AddMonoidAlgebra.mapDomain Int.ofNatHom (AddMonoidAlgebra.single 1 1) = _
@@ -831,15 +904,18 @@ noncomputable def toLocalizedAlgHom :
   map_zero' := by refine EquivariantQuantumP1.ext ?_ ?_ <;> simp
   map_add' u v := by refine EquivariantQuantumP1.ext ?_ ?_ <;> simp [map_add]
   commutes' s := by refine EquivariantQuantumP1.ext (by simp [Polynomial.algebraMap_eq]) (by simp)
+
 @[simp, grind =] theorem toLocalizedAlgHom_sigmaS :
     toLocalizedAlgHom S α (sigmaS (Polynomial S) (Polynomial.C α) Polynomial.X) =
       sigmaS (AddMonoidAlgebra S ℤ) (AddMonoidAlgebra.single 0 α)
         (AddMonoidAlgebra.single 1 1) := by
   refine EquivariantQuantumP1.ext ?_ ?_ <;> simp [toLocalizedAlgHom]
+
 theorem toLocalizedAlgHom_injective : Injective (toLocalizedAlgHom S α) := fun _ _ h ↦
   EquivariantQuantumP1.ext
     (polyToLaurentAlgHom_injective S (congrArg c₀ h))
     (polyToLaurentAlgHom_injective S (congrArg c₁ h))
+
 theorem isUnit_quantumParam_localized :
     IsUnit (algebraMap (AddMonoidAlgebra S ℤ)
       (EquivariantQuantumP1 (AddMonoidAlgebra S ℤ) (AddMonoidAlgebra.single 0 α)

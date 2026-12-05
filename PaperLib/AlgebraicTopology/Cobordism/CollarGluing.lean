@@ -47,10 +47,14 @@ abbrev ClosedSymUnitInterval : Type := Set.Icc (-1 : ℝ) 1
 namespace ClosedSymUnitInterval
 /-- Canonical midpoint $0 \in [-1, 1]$ of `ClosedSymUnitInterval`. -/
 noncomputable def midpoint : ClosedSymUnitInterval := ⟨0, by norm_num, by norm_num⟩
+
 lemma midpoint_def : midpoint = ⟨0, by norm_num, by norm_num⟩ := rfl
+
 @[simp, grind =] lemma coe_midpoint : (midpoint : ℝ) = 0 := rfl
+
 /-- `ClosedSymUnitInterval` is inhabited by its midpoint $0$. -/
 noncomputable scoped instance instInhabited : Inhabited ClosedSymUnitInterval := ⟨midpoint⟩
+
 /-- `ClosedSymUnitInterval` is nontrivial ($-1 \neq 1$). -/
 scoped instance instNontrivial : Nontrivial ClosedSymUnitInterval :=
   ⟨⟨⟨-1, by norm_num, by norm_num⟩, ⟨1, by norm_num, by norm_num⟩,
@@ -63,14 +67,19 @@ abbrev OpenSymUnitInterval : Type := Set.Ioo (-1 : ℝ) 1
 namespace OpenSymUnitInterval
 /-- Canonical midpoint $0 \in (-1, 1)$ of `OpenSymUnitInterval`. -/
 noncomputable def midpoint : OpenSymUnitInterval := ⟨0, by norm_num, by norm_num⟩
+
 lemma midpoint_def : midpoint = ⟨0, by norm_num, by norm_num⟩ := rfl
+
 @[simp, grind =] lemma coe_midpoint : (midpoint : ℝ) = 0 := rfl
+
 /-- `OpenSymUnitInterval` is inhabited by its midpoint $0$. -/
 noncomputable scoped instance instInhabited : Inhabited OpenSymUnitInterval := ⟨midpoint⟩
+
 /-- `OpenSymUnitInterval` is nontrivial ($-1/2 \neq 1/2$). -/
 scoped instance instNontrivial : Nontrivial OpenSymUnitInterval :=
   ⟨⟨⟨-1 / 2, by norm_num, by norm_num⟩, ⟨1 / 2, by norm_num, by norm_num⟩,
     fun h ↦ by have hv : (-1 / 2 : ℝ) = 1 / 2 := congrArg Subtype.val h; norm_num at hv⟩⟩
+
 /-- Orientation-reversing self-homeomorphism $t \mapsto -t$ of `OpenSymUnitInterval`. -/
 def symmHomeomorph : OpenSymUnitInterval ≃ₜ OpenSymUnitInterval where
   toFun t := ⟨-t.1, neg_lt.mp (by simpa using t.2.2), neg_lt.mpr (by simpa using t.2.1)⟩
@@ -79,12 +88,16 @@ def symmHomeomorph : OpenSymUnitInterval ≃ₜ OpenSymUnitInterval where
   right_inv t := by ext; simp
   continuous_toFun := continuous_subtype_val.neg.subtype_mk _
   continuous_invFun := continuous_subtype_val.neg.subtype_mk _
+
 lemma symmHomeomorph_def (t : OpenSymUnitInterval) :
     symmHomeomorph t =
       ⟨-t.1, neg_lt.mp (by simpa using t.2.2), neg_lt.mpr (by simpa using t.2.1)⟩ := rfl
+
 @[simp, grind =] lemma coe_symmHomeomorph (t : OpenSymUnitInterval) :
     (symmHomeomorph t : ℝ) = -(t : ℝ) := rfl
+
 @[simp, grind =] lemma symmHomeomorph_symm : symmHomeomorph.symm = symmHomeomorph := rfl
+
 @[simp, grind =] lemma symmHomeomorph_symmHomeomorph (t : OpenSymUnitInterval) :
     symmHomeomorph (symmHomeomorph t) = t := by ext; simp
 end OpenSymUnitInterval
@@ -117,10 +130,13 @@ noncomputable def openSymUnitIntervalHomeomorphReal : OpenSymUnitInterval ≃ₜ
       have hpos : 0 < 1 + |y| := by positivity
       exact abs_lt.mp (by change |y / (1 + |y|)| < 1; rw [abs_div, abs_of_pos hpos, div_lt_one hpos]
                           linarith)
+
 lemma openSymUnitIntervalHomeomorphReal_def (t : OpenSymUnitInterval) :
     openSymUnitIntervalHomeomorphReal t = (t : ℝ) / (1 - |(t : ℝ)|) := rfl
+
 @[simp, grind =] lemma openSymUnitIntervalHomeomorphReal_apply (t : OpenSymUnitInterval) :
     openSymUnitIntervalHomeomorphReal t = (t : ℝ) / (1 - |(t : ℝ)|) := rfl
+
 @[simp, grind =] lemma coe_openSymUnitIntervalHomeomorphReal_symm (y : ℝ) :
     (openSymUnitIntervalHomeomorphReal.symm y : ℝ) = y / (1 + |y|) := rfl
 
@@ -148,38 +164,53 @@ variable {M : Type u} [TopologicalSpace M] (G : CollarGluing M)
 
 /-- The zero-level seam $M_0 = f^{-1}(0)$ of a topological collar gluing `G`. -/
 abbrev seam : Type u := {x : M // (G.height x : ℝ) = 0}
+
 /-- The left open collar piece $M_1 = f^{-1}([-1, 1))$ as a subspace of `M`. -/
 abbrev leftPiece : Type u := {x : M // (G.height x : ℝ) < 1}
+
 /-- The right open collar piece $M_2 = f^{-1}((-1, 1])$ as a subspace of `M`. -/
 abbrev rightPiece : Type u := {x : M // -1 < (G.height x : ℝ)}
+
 /-- The open collar band $f^{-1}((-1, 1))$ as a subspace of `M`. -/
 abbrev collarBand : Type u := {x : M // -1 < (G.height x : ℝ) ∧ (G.height x : ℝ) < 1}
 
 /-- The left open collar piece $M_1 = f^{-1}([-1, 1)) \subseteq M$ as a subset of `M`. -/
 def leftPieceSet : Set M := {x : M | (G.height x : ℝ) < 1}
+
 lemma leftPieceSet_def : G.leftPieceSet = {x : M | (G.height x : ℝ) < 1} := rfl
+
 @[simp, grind =] lemma mem_leftPieceSet_iff (x : M) :
     x ∈ G.leftPieceSet ↔ (G.height x : ℝ) < 1 := Iff.rfl
+
 /-- The right open collar piece $M_2 = f^{-1}((-1, 1]) \subseteq M$ as a subset of `M`. -/
 def rightPieceSet : Set M := {x : M | -1 < (G.height x : ℝ)}
+
 lemma rightPieceSet_def : G.rightPieceSet = {x : M | -1 < (G.height x : ℝ)} := rfl
+
 @[simp, grind =] lemma mem_rightPieceSet_iff (x : M) :
     x ∈ G.rightPieceSet ↔ -1 < (G.height x : ℝ) := Iff.rfl
+
 /-- The open collar band $f^{-1}((-1, 1)) \subseteq M$ as a subset of `M`. -/
 def collarBandSet : Set M := {x : M | -1 < (G.height x : ℝ) ∧ (G.height x : ℝ) < 1}
+
 lemma collarBandSet_def :
     G.collarBandSet = {x : M | -1 < (G.height x : ℝ) ∧ (G.height x : ℝ) < 1} := rfl
+
 @[simp, grind =] lemma mem_collarBandSet_iff (x : M) :
     x ∈ G.collarBandSet ↔ -1 < (G.height x : ℝ) ∧ (G.height x : ℝ) < 1 := Iff.rfl
+
 /-- The left piece $M_1 = f^{-1}([-1, 1))$ is open in `M`. -/
 theorem isOpen_leftPieceSet : IsOpen G.leftPieceSet :=
   isOpen_lt (continuous_subtype_val.comp G.height.continuous) continuous_const
+
 /-- The right piece $M_2 = f^{-1}((-1, 1])$ is open in `M`. -/
 theorem isOpen_rightPieceSet : IsOpen G.rightPieceSet :=
   isOpen_lt continuous_const (continuous_subtype_val.comp G.height.continuous)
+
 /-- The collar band $f^{-1}((-1, 1))$ is open in `M`. -/
 theorem isOpen_collarBandSet : IsOpen G.collarBandSet :=
   G.isOpen_rightPieceSet.inter G.isOpen_leftPieceSet
+
 /-- The open pieces $M_1 = f^{-1}([-1, 1))$ and $M_2 = f^{-1}((-1, 1])$ cover `M`. -/
 theorem leftPieceSet_union_rightPieceSet : G.leftPieceSet ∪ G.rightPieceSet = Set.univ := by
   ext x; simp only [Set.mem_union, mem_leftPieceSet_iff, mem_rightPieceSet_iff, Set.mem_univ,
@@ -187,20 +218,25 @@ theorem leftPieceSet_union_rightPieceSet : G.leftPieceSet ∪ G.rightPieceSet = 
   by_cases hx : (G.height x : ℝ) < 1
   · exact Or.inl hx
   · exact Or.inr (by linarith)
+
 /-- The intersection $M_1 \cap M_2$ equals the open collar band $f^{-1}((-1, 1))$. -/
 theorem leftPieceSet_inter_rightPieceSet : G.leftPieceSet ∩ G.rightPieceSet = G.collarBandSet := by
   ext x; simp only [Set.mem_inter_iff, mem_leftPieceSet_iff, mem_rightPieceSet_iff,
     mem_collarBandSet_iff]; exact and_comm
+
 /-- Canonical homeomorphism $f^{-1}((-1, 1)) \xrightarrow{\sim} M_0 \times \mathbb{R}$ identifying
 the open collar band with the real cylinder over the seam $M_0 = f^{-1}(0)$. -/
 noncomputable def collarBandHomeomorphReal : G.collarBand ≃ₜ G.seam × ℝ :=
   G.triv.trans ((Homeomorph.refl G.seam).prodCongr openSymUnitIntervalHomeomorphReal)
+
 lemma collarBandHomeomorphReal_def :
     G.collarBandHomeomorphReal =
       G.triv.trans ((Homeomorph.refl G.seam).prodCongr openSymUnitIntervalHomeomorphReal) := rfl
+
 @[simp, grind =] lemma collarBandHomeomorphReal_apply (x : G.collarBand) :
     G.collarBandHomeomorphReal x = ((G.triv x).1, openSymUnitIntervalHomeomorphReal (G.triv x).2) :=
   rfl
+
 @[simp, grind =] lemma collarBandHomeomorphReal_symm_apply (p : G.seam × ℝ) :
     G.collarBandHomeomorphReal.symm p =
       G.triv.symm (p.1, openSymUnitIntervalHomeomorphReal.symm p.2) := rfl
@@ -221,6 +257,7 @@ noncomputable def unitIntervalCollarGluing : CollarGluing ClosedSymUnitInterval 
         ((continuous_subtype_val.comp continuous_snd).subtype_mk _).subtype_mk _ }
   triv_snd := fun _ ↦ rfl
   triv_zero := fun ⟨_, hx⟩ ↦ Prod.ext (Subtype.ext (Subtype.ext hx.symm)) (Subtype.ext hx)
+
 @[simp, grind =] lemma unitIntervalCollarGluing_height (t : ClosedSymUnitInterval) :
     unitIntervalCollarGluing.height t = t := rfl
 
@@ -245,6 +282,7 @@ noncomputable def productCollarGluing (X : Type u) [TopologicalSpace X] :
   triv_snd := fun _ ↦ rfl
   triv_zero := fun ⟨⟨_, _⟩, ht⟩ ↦
     Prod.ext (Subtype.ext (Prod.ext rfl (Subtype.ext ht.symm))) (Subtype.ext ht)
+
 @[simp, grind =] lemma productCollarGluing_height (X : Type u) [TopologicalSpace X]
     (p : X × ClosedSymUnitInterval) : (productCollarGluing X).height p = p.2 := rfl
 
@@ -276,10 +314,12 @@ variable {A B C : Type u} (f : A → B) (g : A → C)
 
 /-- Left canonical map $B \to B \sqcup_A C$ into `TypePushout f g`. -/
 def inl (b : B) : TypePushout f g := Quot.mk (TypePushoutRel f g) (Sum.inl b)
+
 lemma inl_def (b : B) : inl f g b = Quot.mk (TypePushoutRel f g) (Sum.inl b) := rfl
 
 /-- Right canonical map $C \to B \sqcup_A C$ into `TypePushout f g`. -/
 def inr (c : C) : TypePushout f g := Quot.mk (TypePushoutRel f g) (Sum.inr c)
+
 lemma inr_def (c : C) : inr f g c = Quot.mk (TypePushoutRel f g) (Sum.inr c) := rfl
 
 /-- Pushout gluing identity $\mathrm{inl}(f(a)) = \mathrm{inr}(g(a))$ in `TypePushout f g`. -/
@@ -288,10 +328,13 @@ theorem glue (a : A) : inl f g (f a) = inr f g (g a) := Quot.sound (TypePushoutR
 /-- Universal eliminator $B \sqcup_A C \to Z$ induced by maps agreeing on $A$. -/
 def desc {Z : Type v} (u : B → Z) (v : C → Z) (h : ∀ a : A, u (f a) = v (g a)) :
     TypePushout f g → Z := Quot.lift (Sum.elim u v) (by rintro _ _ ⟨a⟩; exact h a)
+
 lemma desc_def {Z : Type v} (u : B → Z) (v : C → Z) (h : ∀ a : A, u (f a) = v (g a)) :
     desc f g u v h = Quot.lift (Sum.elim u v) (by rintro _ _ ⟨a⟩; exact h a) := rfl
+
 @[simp, grind =] lemma desc_inl {Z : Type v} (u : B → Z) (v : C → Z)
     (h : ∀ a : A, u (f a) = v (g a)) (b : B) : desc f g u v h (inl f g b) = u b := rfl
+
 @[simp, grind =] lemma desc_inr {Z : Type v} (u : B → Z) (v : C → Z)
     (h : ∀ a : A, u (f a) = v (g a)) (c : C) : desc f g u v h (inr f g c) = v c := rfl
 
@@ -327,17 +370,23 @@ def inlSumEquiv (f : A → B) : TypePushout f (Sum.inl : A → A ⊕ C) ≃ B �
     · exact glue f Sum.inl a
     · rfl
   right_inv s := by rcases s with b | c <;> rfl
+
 lemma inlSumEquiv_def (f : A → B) :
     (inlSumEquiv (C := C) f : TypePushout f (Sum.inl : A → A ⊕ C) → B ⊕ C) =
       desc f Sum.inl Sum.inl (Sum.elim (Sum.inl ∘ f) Sum.inr) (fun _ ↦ rfl) := rfl
+
 @[simp, grind =] lemma inlSumEquiv_inl (f : A → B) (b : B) :
     inlSumEquiv (C := C) f (inl f Sum.inl b) = Sum.inl b := rfl
+
 @[simp, grind =] lemma inlSumEquiv_inr_inl (f : A → B) (a : A) :
     inlSumEquiv (C := C) f (inr f Sum.inl (Sum.inl a)) = Sum.inl (f a) := rfl
+
 @[simp, grind =] lemma inlSumEquiv_inr_inr (f : A → B) (c : C) :
     inlSumEquiv (C := C) f (inr f Sum.inl (Sum.inr c)) = Sum.inr c := rfl
+
 @[simp, grind =] lemma inlSumEquiv_symm_inl (f : A → B) (b : B) :
     (inlSumEquiv (C := C) f).symm (Sum.inl b) = inl f Sum.inl b := rfl
+
 @[simp, grind =] lemma inlSumEquiv_symm_inr (f : A → B) (c : C) :
     (inlSumEquiv (C := C) f).symm (Sum.inr c) = inr f Sum.inl (Sum.inr c) := rfl
 
@@ -357,6 +406,7 @@ def collarDefectCospan (f₁ : N₀ → N₁) (c₂ : N₀ → M₂) (b₂ : B�
   leftLeg := Arrow.homMk (TypeCat.ofHom c₂) (TypeCat.ofHom (TypePushout.inl f₁ c₂))
     (by ext a; exact (TypePushout.glue f₁ c₂ a).symm)
   rightLeg := Arrow.homMk (TypeCat.ofHom b₂) (𝟙 (TypePushout f₁ c₂)) (by ext _; rfl)
+
 lemma collarDefectCospan_def (f₁ : N₀ → N₁) (c₂ : N₀ → M₂) (b₂ : B₂ → M₂) :
     collarDefectCospan f₁ c₂ b₂ =
       ⟨Arrow.mk (TypeCat.ofHom (TypePushout.inr f₁ c₂)),
@@ -376,6 +426,7 @@ def pairOfPantsCospan (k : ℕ) (b : B → D) (c : Fin k × B → C) (bOut : B �
     Arrow.Cospan (Arrow.mk (TypeCat.ofHom (Prod.map (id : Fin k → Fin k) b)))
       (Arrow.mk (TypeCat.ofHom (TypePushout.inr (Prod.map (id : Fin k → Fin k) b) c ∘ bOut))) :=
   collarDefectCospan (Prod.map (id : Fin k → Fin k) b) c bOut
+
 lemma pairOfPantsCospan_def (k : ℕ) (b : B → D) (c : Fin k × B → C) (bOut : B → C) :
     pairOfPantsCospan k b c bOut = collarDefectCospan (Prod.map (id : Fin k → Fin k) b) c bOut :=
   rfl
@@ -418,21 +469,29 @@ abbrev gluedSpace : Type u := TypePushout D.c₁ D.c₂
 
 /-- Combined boundary map $B_1 \oplus M_0 \to M_1$ on the left piece. -/
 def leftBoundaryMap : B₁ ⊕ M₀ → M₁ := Sum.elim D.b₁ D.c₁
+
 lemma leftBoundaryMap_def : D.leftBoundaryMap = Sum.elim D.b₁ D.c₁ := rfl
+
 @[simp, grind =] lemma leftBoundaryMap_inl (x : B₁) : D.leftBoundaryMap (Sum.inl x) = D.b₁ x := rfl
+
 @[simp, grind =] lemma leftBoundaryMap_inr (x : M₀) : D.leftBoundaryMap (Sum.inr x) = D.c₁ x := rfl
 
 /-- Combined boundary map $M_0 \oplus B_2 \to M_2$ on the right piece. -/
 def rightBoundaryMap : M₀ ⊕ B₂ → M₂ := Sum.elim D.c₂ D.b₂
+
 lemma rightBoundaryMap_def : D.rightBoundaryMap = Sum.elim D.c₂ D.b₂ := rfl
+
 @[simp, grind =] lemma rightBoundaryMap_inl (x : M₀) : D.rightBoundaryMap (Sum.inl x) = D.c₂ x :=
   rfl
+
 @[simp, grind =] lemma rightBoundaryMap_inr (x : B₂) : D.rightBoundaryMap (Sum.inr x) = D.b₂ x :=
   rfl
 
 /-- Canonical seam map $M_0 \to D.\mathrm{gluedSpace}$ factoring through $M_1$. -/
 def seamMap : M₀ → D.gluedSpace := TypePushout.inl D.c₁ D.c₂ ∘ D.c₁
+
 lemma seamMap_def : D.seamMap = TypePushout.inl D.c₁ D.c₂ ∘ D.c₁ := rfl
+
 @[simp, grind =] lemma seamMap_apply (x₀ : M₀) :
     D.seamMap x₀ = TypePushout.inl D.c₁ D.c₂ (D.c₁ x₀) := rfl
 
@@ -443,18 +502,24 @@ theorem seamMap_eq_inr (x₀ : M₀) : D.seamMap x₀ = TypePushout.inr D.c₁ D
 /-- Exterior boundary map $B_1 \oplus B_2 \to D.\mathrm{gluedSpace}$. -/
 def exteriorBoundaryMap : B₁ ⊕ B₂ → D.gluedSpace :=
   Sum.elim (TypePushout.inl D.c₁ D.c₂ ∘ D.b₁) (TypePushout.inr D.c₁ D.c₂ ∘ D.b₂)
+
 lemma exteriorBoundaryMap_def : D.exteriorBoundaryMap =
     Sum.elim (TypePushout.inl D.c₁ D.c₂ ∘ D.b₁) (TypePushout.inr D.c₁ D.c₂ ∘ D.b₂) := rfl
+
 @[simp, grind =] lemma exteriorBoundaryMap_inl (x : B₁) :
     D.exteriorBoundaryMap (Sum.inl x) = TypePushout.inl D.c₁ D.c₂ (D.b₁ x) := rfl
+
 @[simp, grind =] lemma exteriorBoundaryMap_inr (x : B₂) :
     D.exteriorBoundaryMap (Sum.inr x) = TypePushout.inr D.c₁ D.c₂ (D.b₂ x) := rfl
 
 /-- Exterior-plus-seam boundary map $(B_1 \oplus B_2) \oplus M_0 \to D.\mathrm{gluedSpace}$. -/
 def seamBoundaryMap : (B₁ ⊕ B₂) ⊕ M₀ → D.gluedSpace := Sum.elim D.exteriorBoundaryMap D.seamMap
+
 lemma seamBoundaryMap_def : D.seamBoundaryMap = Sum.elim D.exteriorBoundaryMap D.seamMap := rfl
+
 @[simp, grind =] lemma seamBoundaryMap_inl (b : B₁ ⊕ B₂) :
     D.seamBoundaryMap (Sum.inl b) = D.exteriorBoundaryMap b := rfl
+
 @[simp, grind =] lemma seamBoundaryMap_inr (x₀ : M₀) :
     D.seamBoundaryMap (Sum.inr x₀) = D.seamMap x₀ := rfl
 
@@ -462,10 +527,13 @@ lemma seamBoundaryMap_def : D.seamBoundaryMap = Sum.elim D.exteriorBoundaryMap D
 D.\mathrm{gluedSpace}$ sending all $k + 1$ copies of $M_0$ via `seamMap`. -/
 def multiSeamBoundaryMap (k : ℕ) : (B₁ ⊕ B₂) ⊕ (Fin (k + 1) × M₀) → D.gluedSpace :=
   Sum.elim D.exteriorBoundaryMap (fun p ↦ D.seamMap p.2)
+
 lemma multiSeamBoundaryMap_def (k : ℕ) :
     D.multiSeamBoundaryMap k = Sum.elim D.exteriorBoundaryMap (fun p ↦ D.seamMap p.2) := rfl
+
 @[simp, grind =] lemma multiSeamBoundaryMap_inl (k : ℕ) (b : B₁ ⊕ B₂) :
     D.multiSeamBoundaryMap k (Sum.inl b) = D.exteriorBoundaryMap b := rfl
+
 @[simp, grind =] lemma multiSeamBoundaryMap_inr (k : ℕ) (p : Fin (k + 1) × M₀) :
     D.multiSeamBoundaryMap k (Sum.inr p) = D.seamMap p.2 := rfl
 
@@ -514,20 +582,26 @@ def barCylinderPrefixAux : (k : ℕ) → Σ T : Type u, M₀ → T
 
 /-- The $k$-cylinder prefix $\partial M_1 \sqcup_{M_0} \partial(M_0 \times I)^{\sqcup_{M_0} k}$. -/
 def barCylinderPrefix (k : ℕ) : Type u := (barCylinderPrefixAux B₁ M₀ k).1
+
 lemma barCylinderPrefix_def (k : ℕ) :
     barCylinderPrefix B₁ M₀ k = (barCylinderPrefixAux B₁ M₀ k).1 := rfl
+
 lemma barCylinderPrefix_zero : barCylinderPrefix B₁ M₀ 0 = (B₁ ⊕ M₀) := rfl
 
 /-- The rightmost seam inclusion $M_0 \to \mathrm{barCylinderPrefix}\, B_1\, M_0\, k$. -/
 def barCylinderPrefixRight (k : ℕ) : M₀ → barCylinderPrefix B₁ M₀ k :=
   (barCylinderPrefixAux B₁ M₀ k).2
+
 lemma barCylinderPrefixRight_def (k : ℕ) :
     barCylinderPrefixRight B₁ M₀ k = (barCylinderPrefixAux B₁ M₀ k).2 := rfl
+
 lemma barCylinderPrefix_succ (k : ℕ) :
     barCylinderPrefix B₁ M₀ (k + 1) =
       TypePushout (barCylinderPrefixRight B₁ M₀ k) (Sum.inl : M₀ → M₀ ⊕ M₀) := rfl
+
 @[simp, grind =] lemma barCylinderPrefixRight_zero (x₀ : M₀) :
     barCylinderPrefixRight B₁ M₀ 0 x₀ = Sum.inr x₀ := rfl
+
 @[simp, grind =] lemma barCylinderPrefixRight_succ (k : ℕ) (x₀ : M₀) :
     barCylinderPrefixRight B₁ M₀ (k + 1) x₀ =
       TypePushout.inr (barCylinderPrefixRight B₁ M₀ k) (Sum.inl : M₀ → M₀ ⊕ M₀) (Sum.inr x₀) := rfl
@@ -536,6 +610,7 @@ lemma barCylinderPrefix_succ (k : ℕ) :
 $\partial M_1 \sqcup_{M_0} \partial(M_0 \times I)^{\sqcup_{M_0} k} \sqcup_{M_0} \partial M_2$. -/
 def iteratedBarBoundary (k : ℕ) : Type u :=
   TypePushout (barCylinderPrefixRight B₁ M₀ k) (Sum.inl : M₀ → M₀ ⊕ B₂)
+
 lemma iteratedBarBoundary_def (k : ℕ) :
     iteratedBarBoundary B₁ B₂ M₀ k =
       TypePushout (barCylinderPrefixRight B₁ M₀ k) (Sum.inl : M₀ → M₀ ⊕ B₂) := rfl
@@ -550,18 +625,24 @@ def cocechBoundaryAux : (k : ℕ) → Σ T : Type u, E → T
 /-- The degree-$k$ co-Čech boundary nerve
 $(E \oplus M_0) \sqcup_E \cdots \sqcup_E (E \oplus M_0)$ ($k + 1$ copies). -/
 def cocechBoundary (k : ℕ) : Type u := (cocechBoundaryAux E M₀ k).1
+
 lemma cocechBoundary_def (k : ℕ) : cocechBoundary E M₀ k = (cocechBoundaryAux E M₀ k).1 := rfl
+
 lemma cocechBoundary_zero : cocechBoundary E M₀ 0 = (E ⊕ M₀) := rfl
 
 /-- Canonical exterior augmentation $E \to \mathrm{cocechBoundary}\, E\, M_0\, k$. -/
 def cocechAugmentation (k : ℕ) : E → cocechBoundary E M₀ k := (cocechBoundaryAux E M₀ k).2
+
 lemma cocechAugmentation_def (k : ℕ) :
     cocechAugmentation E M₀ k = (cocechBoundaryAux E M₀ k).2 := rfl
+
 lemma cocechBoundary_succ (k : ℕ) :
     cocechBoundary E M₀ (k + 1) =
       TypePushout (cocechAugmentation E M₀ k) (Sum.inl : E → E ⊕ M₀) := rfl
+
 @[simp, grind =] lemma cocechAugmentation_zero (e : E) :
     cocechAugmentation E M₀ 0 e = Sum.inl e := rfl
+
 @[simp, grind =] lemma cocechAugmentation_succ (k : ℕ) (e : E) :
     cocechAugmentation E M₀ (k + 1) e =
       TypePushout.inr (cocechAugmentation E M₀ k) (Sum.inl : E → E ⊕ M₀) (Sum.inl e) := rfl
@@ -572,10 +653,13 @@ def barCylinderPrefixEquiv : (k : ℕ) → barCylinderPrefix B₁ M₀ k ≃ B�
   | k + 1 =>
     (TypePushout.inlSumEquiv (barCylinderPrefixRight B₁ M₀ k)).trans
       (((barCylinderPrefixEquiv k).sumCongr (Equiv.refl M₀)).trans (sumSnocEquiv B₁ M₀ k))
+
 @[simp, grind =] lemma barCylinderPrefixEquiv_zero_inl (b₁ : B₁) :
     barCylinderPrefixEquiv B₁ M₀ 0 (Sum.inl b₁) = Sum.inl b₁ := rfl
+
 @[simp, grind =] lemma barCylinderPrefixEquiv_zero_inr (x₀ : M₀) :
     barCylinderPrefixEquiv B₁ M₀ 0 (Sum.inr x₀) = Sum.inr (0, x₀) := rfl
+
 @[simp, grind =] lemma barCylinderPrefixEquiv_apply_right :
     ∀ (k : ℕ) (x₀ : M₀),
       barCylinderPrefixEquiv B₁ M₀ k (barCylinderPrefixRight B₁ M₀ k x₀) =
@@ -589,6 +673,7 @@ def iteratedBarBoundaryEquiv (k : ℕ) :
   (TypePushout.inlSumEquiv (barCylinderPrefixRight B₁ M₀ k)).trans
     (((barCylinderPrefixEquiv B₁ M₀ k).sumCongr (Equiv.refl B₂)).trans
       (sumSwapRightEquiv B₁ (Fin (k + 1) × M₀) B₂))
+
 lemma iteratedBarBoundaryEquiv_def (k : ℕ) :
     iteratedBarBoundaryEquiv B₁ B₂ M₀ k =
       (TypePushout.inlSumEquiv (barCylinderPrefixRight B₁ M₀ k)).trans
@@ -601,10 +686,13 @@ def cocechBoundaryEquiv : (k : ℕ) → cocechBoundary E M₀ k ≃ E ⊕ (Fin (
   | k + 1 =>
     (TypePushout.inlSumEquiv (cocechAugmentation E M₀ k)).trans
       (((cocechBoundaryEquiv k).sumCongr (Equiv.refl M₀)).trans (sumSnocEquiv E M₀ k))
+
 @[simp, grind =] lemma cocechBoundaryEquiv_zero_inl (e : E) :
     cocechBoundaryEquiv E M₀ 0 (Sum.inl e) = Sum.inl e := rfl
+
 @[simp, grind =] lemma cocechBoundaryEquiv_zero_inr (x₀ : M₀) :
     cocechBoundaryEquiv E M₀ 0 (Sum.inr x₀) = Sum.inr (0, x₀) := rfl
+
 @[simp, grind =] lemma cocechBoundaryEquiv_augmentation :
     ∀ (k : ℕ) (e : E), cocechBoundaryEquiv E M₀ k (cocechAugmentation E M₀ k e) = Sum.inl e
   | 0, _ => rfl
@@ -618,10 +706,12 @@ co-Čech boundary nerve. -/
 def iteratedBarBoundaryEquivCocech (k : ℕ) :
     iteratedBarBoundary B₁ B₂ M₀ k ≃ cocechBoundary (B₁ ⊕ B₂) M₀ k :=
   (iteratedBarBoundaryEquiv B₁ B₂ M₀ k).trans (cocechBoundaryEquiv (B₁ ⊕ B₂) M₀ k).symm
+
 lemma iteratedBarBoundaryEquivCocech_def (k : ℕ) :
     iteratedBarBoundaryEquivCocech B₁ B₂ M₀ k =
       (iteratedBarBoundaryEquiv B₁ B₂ M₀ k).trans (cocechBoundaryEquiv (B₁ ⊕ B₂) M₀ k).symm :=
   rfl
+
 @[simp, grind =] lemma cocechBoundaryEquiv_iteratedBarBoundaryEquivCocech (k : ℕ)
     (z : iteratedBarBoundary B₁ B₂ M₀ k) :
     cocechBoundaryEquiv (B₁ ⊕ B₂) M₀ k (iteratedBarBoundaryEquivCocech B₁ B₂ M₀ k z) =
@@ -648,18 +738,23 @@ def barCylinderPrefixMapAux :
 /-- Canonical boundary map `barCylinderPrefix B₁ M₀ k → D.gluedSpace`. -/
 def barCylinderPrefixMap (k : ℕ) : barCylinderPrefix B₁ M₀ k → D.gluedSpace :=
   (barCylinderPrefixMapAux D k).1
+
 lemma barCylinderPrefixMap_def (k : ℕ) :
     barCylinderPrefixMap D k = (barCylinderPrefixMapAux D k).1 := rfl
+
 @[simp, grind =] lemma barCylinderPrefixMap_zero (s : B₁ ⊕ M₀) :
     barCylinderPrefixMap D 0 s = TypePushout.inl D.c₁ D.c₂ (D.leftBoundaryMap s) := rfl
+
 @[simp, grind =] lemma barCylinderPrefixMap_succ_inl (k : ℕ) (w : barCylinderPrefix B₁ M₀ k) :
     barCylinderPrefixMap D (k + 1)
       (TypePushout.inl (barCylinderPrefixRight B₁ M₀ k) (Sum.inl : M₀ → M₀ ⊕ M₀) w) =
       barCylinderPrefixMap D k w := rfl
+
 @[simp, grind =] lemma barCylinderPrefixMap_succ_inr (k : ℕ) (s : M₀ ⊕ M₀) :
     barCylinderPrefixMap D (k + 1)
       (TypePushout.inr (barCylinderPrefixRight B₁ M₀ k) (Sum.inl : M₀ → M₀ ⊕ M₀) s) =
       Sum.elim D.seamMap D.seamMap s := rfl
+
 @[simp, grind =] lemma barCylinderPrefixMap_right (k : ℕ) (x₀ : M₀) :
     barCylinderPrefixMap D k (barCylinderPrefixRight B₁ M₀ k x₀) = D.seamMap x₀ :=
   (barCylinderPrefixMapAux D k).2 x₀
@@ -669,15 +764,18 @@ def iteratedBarBoundaryMap (k : ℕ) : iteratedBarBoundary B₁ B₂ M₀ k → 
   TypePushout.desc (barCylinderPrefixRight B₁ M₀ k) (Sum.inl : M₀ → M₀ ⊕ B₂)
     (barCylinderPrefixMap D k) (TypePushout.inr D.c₁ D.c₂ ∘ D.rightBoundaryMap)
     (fun x₀ ↦ (barCylinderPrefixMap_right D k x₀).trans (D.seamMap_eq_inr x₀))
+
 lemma iteratedBarBoundaryMap_def (k : ℕ) :
     iteratedBarBoundaryMap D k =
       TypePushout.desc (barCylinderPrefixRight B₁ M₀ k) (Sum.inl : M₀ → M₀ ⊕ B₂)
         (barCylinderPrefixMap D k) (TypePushout.inr D.c₁ D.c₂ ∘ D.rightBoundaryMap)
         (fun x₀ ↦ (barCylinderPrefixMap_right D k x₀).trans (D.seamMap_eq_inr x₀)) := rfl
+
 @[simp, grind =] lemma iteratedBarBoundaryMap_inl (k : ℕ) (z : barCylinderPrefix B₁ M₀ k) :
     iteratedBarBoundaryMap D k
       (TypePushout.inl (barCylinderPrefixRight B₁ M₀ k) (Sum.inl : M₀ → M₀ ⊕ B₂) z) =
       barCylinderPrefixMap D k z := rfl
+
 @[simp, grind =] lemma iteratedBarBoundaryMap_inr (k : ℕ) (s : M₀ ⊕ B₂) :
     iteratedBarBoundaryMap D k
       (TypePushout.inr (barCylinderPrefixRight B₁ M₀ k) (Sum.inl : M₀ → M₀ ⊕ B₂) s) =
@@ -697,19 +795,24 @@ def cocechNerveBoundaryMapAux :
 /-- Canonical boundary map `cocechBoundary (B₁ ⊕ B₂) M₀ k → D.gluedSpace`. -/
 def cocechNerveBoundaryMap (k : ℕ) : cocechBoundary (B₁ ⊕ B₂) M₀ k → D.gluedSpace :=
   (cocechNerveBoundaryMapAux D k).1
+
 lemma cocechNerveBoundaryMap_def (k : ℕ) :
     cocechNerveBoundaryMap D k = (cocechNerveBoundaryMapAux D k).1 := rfl
+
 @[simp, grind =] lemma cocechNerveBoundaryMap_zero (s : (B₁ ⊕ B₂) ⊕ M₀) :
     cocechNerveBoundaryMap D 0 s = D.seamBoundaryMap s := rfl
+
 @[simp, grind =] lemma cocechNerveBoundaryMap_succ_inl (k : ℕ)
     (w : cocechBoundary (B₁ ⊕ B₂) M₀ k) :
     cocechNerveBoundaryMap D (k + 1)
       (TypePushout.inl (cocechAugmentation (B₁ ⊕ B₂) M₀ k)
         (Sum.inl : B₁ ⊕ B₂ → (B₁ ⊕ B₂) ⊕ M₀) w) = cocechNerveBoundaryMap D k w := rfl
+
 @[simp, grind =] lemma cocechNerveBoundaryMap_succ_inr (k : ℕ) (s : (B₁ ⊕ B₂) ⊕ M₀) :
     cocechNerveBoundaryMap D (k + 1)
       (TypePushout.inr (cocechAugmentation (B₁ ⊕ B₂) M₀ k)
         (Sum.inl : B₁ ⊕ B₂ → (B₁ ⊕ B₂) ⊕ M₀) s) = D.seamBoundaryMap s := rfl
+
 @[simp, grind =] lemma cocechNerveBoundaryMap_augmentation (k : ℕ) (b : B₁ ⊕ B₂) :
     cocechNerveBoundaryMap D k (cocechAugmentation (B₁ ⊕ B₂) M₀ k b) =
       D.exteriorBoundaryMap b := (cocechNerveBoundaryMapAux D k).2 b

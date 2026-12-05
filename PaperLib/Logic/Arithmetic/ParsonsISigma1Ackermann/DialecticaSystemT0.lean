@@ -25,6 +25,7 @@ namespace Logic.ParsonsGLDialectica
 open FirstOrder Language Structure BoundedFormula FirstOrder.Arithmetic
 
 private abbrev ATerm (k : ℕ) := Language.arithmetic.Term (Empty ⊕ Fin k)
+
 private abbrev AForm (k : ℕ) := Language.arithmetic.BoundedFormula Empty k
 
 section DialecticaParsons
@@ -559,6 +560,7 @@ theorem isT0Def_snoc {k : ℕ} {Γ : List T0Type} {xs : Fin k → T0Env Γ → �
 /-- Positive Dialectica type of an arithmetic formula. -/
 abbrev arithDialPos {k : ℕ} (φ : Language.arithmetic.BoundedFormula Empty k) : DType :=
     (arithDialPN φ).1
+
 /-- Negative Dialectica type of an arithmetic formula. -/
 abbrev arithDialNeg {k : ℕ} (φ : Language.arithmetic.BoundedFormula Empty k) : DType :=
     (arithDialPN φ).2
@@ -580,20 +582,24 @@ abbrev arithDialNeg {k : ℕ} (φ : Language.arithmetic.BoundedFormula Empty k) 
 
 @[simp, grind =] theorem arithDialMat_falsum {k : ℕ} (xs : Fin k → ℕ) (p : PUnit) (n : PUnit) :
     arithDialMat (⊥ : Language.arithmetic.BoundedFormula Empty k) xs p n = false := rfl
+
 @[simp, grind =] theorem arithDialMat_imp {k : ℕ} (φ ψ : Language.arithmetic.BoundedFormula Empty k)
     (xs : Fin k → ℕ) (p : (arithDialPos (φ ⟹ ψ)).eval) (n : (arithDialNeg (φ ⟹ ψ)).eval) :
     arithDialMat (φ ⟹ ψ) xs p n =
       (!(arithDialMat φ xs n.1 (dApply _ _ p.2 n)) ||
         arithDialMat ψ xs (dApply _ _ p.1 n.1) n.2) := rfl
+
 @[simp, grind =] theorem arithDialMat_all {k : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty (k + 1)) (xs : Fin k → ℕ)
     (p : (arithDialPos (∀' φ)).eval) (n : (arithDialNeg (∀' φ)).eval) :
     arithDialMat (∀' φ) xs p n = arithDialMat φ (Fin.snoc xs n.1) (dApply _ _ p n.1) n.2 := rfl
+
 @[simp, grind =] theorem arithDialMat_not {k : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty k) (xs : Fin k → ℕ)
     (p : (arithDialPos (∼φ)).eval) (n : (arithDialNeg (∼φ)).eval) :
     arithDialMat (∼φ) xs p n = !(arithDialMat φ xs n.1 (dApply _ _ p.2 n)) := by
   simp only [BoundedFormula.not, arithDialMat_imp, arithDialMat_falsum, Bool.or_false]
+
 @[simp, grind =] theorem arithDialMat_ex {k : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty (k + 1)) (xs : Fin k → ℕ)
     (p : (arithDialPos (∃' φ)).eval) (n : (arithDialNeg (∃' φ)).eval) :
@@ -1176,17 +1182,21 @@ private lemma dValid_id {k : ℕ} (φ : Language.arithmetic.BoundedFormula Empty
     : ArithDValid (φ ⟹ φ) :=
   arithDValid_mp (arithDValid_mp (dValid_propS φ (φ ⟹ φ) φ) (dValid_propK φ (φ ⟹ φ)))
     (dValid_propK φ φ)
+
 private lemma dValid_imp_trans {k : ℕ} {φ ψ χ : AForm k} (h1 : ArithDValid (φ ⟹ ψ))
     (h2 : ArithDValid (ψ ⟹ χ)) : ArithDValid (φ ⟹ χ) :=
   arithDValid_mp (arithDValid_mp (dValid_propS φ ψ χ) (arithDValid_mp (dValid_propK _ φ) h2)) h1
+
 private lemma dValid_swap {k : ℕ} {φ ψ χ : AForm k} (h : ArithDValid (φ ⟹ ψ ⟹ χ)) :
     ArithDValid (ψ ⟹ φ ⟹ χ) :=
   arithDValid_mp (arithDValid_mp (dValid_propS ψ (φ ⟹ ψ) (φ ⟹ χ))
     (dValid_imp_trans (arithDValid_mp (dValid_propK _ ψ) h) (dValid_propS φ ψ χ)))
       (dValid_propK ψ φ)
+
 private lemma dValid_comp {k : ℕ} (φ ψ χ : AForm k) :
     ArithDValid ((ψ ⟹ χ) ⟹ (φ ⟹ ψ) ⟹ (φ ⟹ χ)) :=
   dValid_imp_trans (dValid_propK (ψ ⟹ χ) φ) (dValid_propS φ ψ χ)
+
 private lemma dValid_contra {k : ℕ} (φ ψ : Language.arithmetic.BoundedFormula Empty k)
     : ArithDValid ((φ ⟹ ψ) ⟹ ∼ψ ⟹ ∼φ) :=
   dValid_swap (dValid_comp φ ψ ⊥)

@@ -965,6 +965,7 @@ theorem isNormalPoly_X_sq_add_X_add_one_zmod_two :
         have hneg1 : (-1 : ZMod 2) = 1 := by decide
         rw [sub_eq_add_neg, ← C_1, ← C_neg, hneg1]))
   exact (isNormalPoly_iff_fqOrder_eq (ZMod 2) (by decide) hp_deg).mpr ⟨hp_mon, hord_eq⟩
+
 /-- Negative witness: `(X + 1) ^ 2 : (ZMod 2)[X]` is reducible and hence not a normal
 polynomial over `ZMod 2`. -/
 theorem not_isNormalPoly_X_add_one_sq_zmod_two :

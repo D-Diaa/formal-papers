@@ -59,11 +59,14 @@ noncomputable def expMemoryAux (lam : ℝ) (u : ℝ → E) (t : ℝ) : E :=
 
 lemma expMemoryAux_def (lam : ℝ) (u : ℝ → E) (t : ℝ) :
     expMemoryAux lam u t = ∫ s in (0 : ℝ)..t, Real.exp (-lam * (t - s)) • u s := rfl
+
 @[simp, grind =] lemma expMemoryAux_zero (lam : ℝ) (u : ℝ → E) : expMemoryAux lam u 0 = 0 := by
   simp only [expMemoryAux_def, intervalIntegral.integral_same]
+
 @[simp, grind =] lemma expMemoryAux_zero_fun (lam : ℝ) (t : ℝ) :
     expMemoryAux lam (0 : ℝ → E) t = 0 := by
   simp only [expMemoryAux_def, Pi.zero_apply, smul_zero, intervalIntegral.integral_zero]
+
 @[simp, grind =] lemma expMemoryAux_zero_rate (u : ℝ → E) (t : ℝ) :
     expMemoryAux 0 u t = ∫ s in (0 : ℝ)..t, u s := by
   simp only [expMemoryAux_def, neg_zero, zero_mul, Real.exp_zero, one_smul]
@@ -97,6 +100,7 @@ theorem expMemoryAux_add (lam : ℝ) {u v : ℝ → E} {t : ℝ}
   simp only [expMemoryAux_def, Pi.add_apply, smul_add]
   exact intervalIntegral.integral_add
     (intervalIntegrable_exp_smul lam hu) (intervalIntegrable_exp_smul lam hv)
+
 @[simp, grind =] lemma expMemoryAux_neg (lam : ℝ) (u : ℝ → E) (t : ℝ) :
     expMemoryAux lam (-u) t = -expMemoryAux lam u t := by
   simp only [expMemoryAux_def, Pi.neg_apply, smul_neg, intervalIntegral.integral_neg]

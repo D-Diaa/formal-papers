@@ -54,29 +54,36 @@ variable {Ω E : Type*}
 processes `X, Y : ℝ≥0 → Ω → E`. -/
 noncomputable def couplingTime (X Y : ℝ≥0 → Ω → E) (ω : Ω) : ℝ≥0∞ :=
   ⨅ (t : ℝ≥0) (_ : 0 < t) (_ : X t ω = Y t ω), (t : ℝ≥0∞)
+
 lemma couplingTime_def (X Y : ℝ≥0 → Ω → E) (ω : Ω) :
     couplingTime X Y ω = ⨅ (t : ℝ≥0) (_ : 0 < t) (_ : X t ω = Y t ω), (t : ℝ≥0∞) := rfl
+
 /-- Order characterization of lower bounds on `ProbabilityTheory.couplingTime`. -/
 lemma le_couplingTime_iff {X Y : ℝ≥0 → Ω → E} {ω : Ω} {a : ℝ≥0∞} :
     a ≤ couplingTime X Y ω ↔ ∀ t : ℝ≥0, 0 < t → X t ω = Y t ω → a ≤ (t : ℝ≥0∞) := by
   simp only [couplingTime_def, le_iInf_iff]
+
 /-- Strict upper-bound characterization of `ProbabilityTheory.couplingTime`. -/
 lemma couplingTime_lt_iff {X Y : ℝ≥0 → Ω → E} {ω : Ω} {a : ℝ≥0∞} :
     couplingTime X Y ω < a ↔ ∃ t : ℝ≥0, 0 < t ∧ X t ω = Y t ω ∧ (t : ℝ≥0∞) < a := by
   simp only [couplingTime_def, iInf_lt_iff, exists_prop]
+
 /-- `couplingTime X Y ω = ⊤` if and only if the trajectories never meet at any positive time. -/
 lemma couplingTime_eq_top_iff {X Y : ℝ≥0 → Ω → E} {ω : Ω} :
     couplingTime X Y ω = ⊤ ↔ ∀ t : ℝ≥0, 0 < t → X t ω ≠ Y t ω := by
   simp only [couplingTime_def, iInf_eq_top, ENNReal.coe_ne_top, imp_false]
+
 /-- If `X t ω = Y t ω` at a positive time `t > 0`, then `couplingTime X Y ω ≤ t`. -/
 lemma couplingTime_le_of_eq {X Y : ℝ≥0 → Ω → E} {ω : Ω} {t : ℝ≥0} (ht : 0 < t)
     (heq : X t ω = Y t ω) : couplingTime X Y ω ≤ (t : ℝ≥0∞) :=
   le_couplingTime_iff.mp le_rfl t ht heq
+
 /-- Symmetry of `ProbabilityTheory.couplingTime` in the two processes. -/
 theorem couplingTime_symm (X Y : ℝ≥0 → Ω → E) (ω : Ω) :
     couplingTime X Y ω = couplingTime Y X ω := by
   refine le_antisymm ?_ ?_ <;>
     exact le_couplingTime_iff.mpr fun t ht heq ↦ couplingTime_le_of_eq ht heq.symm
+
 /-- A process coupled synchronously with itself has coupling time identically `0`. -/
 @[simp] theorem couplingTime_self (X : ℝ≥0 → Ω → E) (ω : Ω) : couplingTime X X ω = 0 := by
   refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_) bot_le
@@ -86,19 +93,25 @@ theorem couplingTime_symm (X Y : ℝ≥0 → Ω → E) (ω : Ω) :
 they stay identical forever. -/
 def IsCoalescent (X Y : ℝ≥0 → Ω → E) : Prop :=
   ∀ ω (t : ℝ≥0), couplingTime X Y ω < (t : ℝ≥0∞) → X t ω = Y t ω
+
 lemma isCoalescent_def (X Y : ℝ≥0 → Ω → E) :
     IsCoalescent X Y = ∀ ω (t : ℝ≥0), couplingTime X Y ω < (t : ℝ≥0∞) → X t ω = Y t ω := rfl
+
 @[simp, grind =] lemma isCoalescent_iff {X Y : ℝ≥0 → Ω → E} :
     IsCoalescent X Y ↔ ∀ ω (t : ℝ≥0), couplingTime X Y ω < (t : ℝ≥0∞) → X t ω = Y t ω := Iff.rfl
+
 /-- Symmetry of `ProbabilityTheory.IsCoalescent`. -/
 theorem IsCoalescent.symm {X Y : ℝ≥0 → Ω → E} (h : IsCoalescent X Y) : IsCoalescent Y X :=
   fun ω t ht ↦ (h ω t (by rwa [couplingTime_symm])).symm
+
 /-- Every process coupled with itself is coalescent. -/
 theorem isCoalescent_self (X : ℝ≥0 → Ω → E) : IsCoalescent X X := fun _ _ _ ↦ rfl
 
 /-- Deterministic initial-state predicate `∀ ω, X 0 ω = x`. -/
 def StartsAt (X : ℝ≥0 → Ω → E) (x : E) : Prop := ∀ ω, X 0 ω = x
+
 lemma startsAt_def (X : ℝ≥0 → Ω → E) (x : E) : StartsAt X x = ∀ ω, X 0 ω = x := rfl
+
 @[simp, grind =] lemma startsAt_iff {X : ℝ≥0 → Ω → E} {x : E} :
     StartsAt X x ↔ ∀ ω, X 0 ω = x := Iff.rfl
 
@@ -107,12 +120,15 @@ marginal families `νX, νY`. -/
 def IsProcessCoupling [MeasurableSpace Ω] [MeasurableSpace E] (μ : Measure Ω)
     (X Y : ℝ≥0 → Ω → E) (νX νY : ℝ≥0 → Measure E) : Prop :=
   ∀ t : ℝ≥0, μ.map (X t) = νX t ∧ μ.map (Y t) = νY t
+
 lemma isProcessCoupling_def [MeasurableSpace Ω] [MeasurableSpace E] (μ : Measure Ω)
     (X Y : ℝ≥0 → Ω → E) (νX νY : ℝ≥0 → Measure E) :
     IsProcessCoupling μ X Y νX νY = ∀ t : ℝ≥0, μ.map (X t) = νX t ∧ μ.map (Y t) = νY t := rfl
+
 @[simp, grind =] lemma isProcessCoupling_iff [MeasurableSpace Ω] [MeasurableSpace E]
     {μ : Measure Ω} {X Y : ℝ≥0 → Ω → E} {νX νY : ℝ≥0 → Measure E} :
     IsProcessCoupling μ X Y νX νY ↔ ∀ t : ℝ≥0, μ.map (X t) = νX t ∧ μ.map (Y t) = νY t := Iff.rfl
+
 /-- Symmetry of `ProbabilityTheory.IsProcessCoupling`. -/
 theorem IsProcessCoupling.symm [MeasurableSpace Ω] [MeasurableSpace E] {μ : Measure Ω}
     {X Y : ℝ≥0 → Ω → E} {νX νY : ℝ≥0 → Measure E} (h : IsProcessCoupling μ X Y νX νY) :
@@ -121,11 +137,14 @@ theorem IsProcessCoupling.symm [MeasurableSpace Ω] [MeasurableSpace E] {μ : Me
 /-- A coupling `(X, Y)` on `(Ω, μ)` is successful if `μ {ω | couplingTime X Y ω < ⊤} = 1`. -/
 def IsSuccessfulCoupling [MeasurableSpace Ω] (μ : Measure Ω) (X Y : ℝ≥0 → Ω → E) : Prop :=
   μ {ω | couplingTime X Y ω < ⊤} = 1
+
 lemma isSuccessfulCoupling_def [MeasurableSpace Ω] (μ : Measure Ω) (X Y : ℝ≥0 → Ω → E) :
     IsSuccessfulCoupling μ X Y = (μ {ω | couplingTime X Y ω < ⊤} = 1) := rfl
+
 @[simp, grind =] lemma isSuccessfulCoupling_iff [MeasurableSpace Ω] {μ : Measure Ω}
     {X Y : ℝ≥0 → Ω → E} :
     IsSuccessfulCoupling μ X Y ↔ μ {ω | couplingTime X Y ω < ⊤} = 1 := Iff.rfl
+
 /-- Symmetry of `ProbabilityTheory.IsSuccessfulCoupling`. -/
 theorem IsSuccessfulCoupling.symm [MeasurableSpace Ω] {μ : Measure Ω} {X Y : ℝ≥0 → Ω → E}
     (h : IsSuccessfulCoupling μ X Y) : IsSuccessfulCoupling μ Y X := by
@@ -481,6 +500,7 @@ noncomputable def wangConstDriftBound (a b r₀ t : ℝ) : ℝ :=
     sInf {v : ℝ | ∃ s > r₀,
       v = (scaleFunction (fun _ ↦ b) (fun _ ↦ 2 * a) 0 s)⁻¹ +
         Real.exp (b * s / a) / Real.sqrt (a * Real.pi * t)}
+
 lemma wangConstDriftBound_def (a b r₀ t : ℝ) :
     wangConstDriftBound a b r₀ t =
       scaleFunction (fun _ ↦ b) (fun _ ↦ 2 * a) 0 r₀ *
@@ -632,36 +652,46 @@ variable {V W : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 (parallel transport) with orthogonal reflection across the hyperplane `(ℝ ∙ u)ᗮ`. -/
 noncomputable def mirrorMap (P : V →ₗᵢ[ℝ] W) (u : W) : V →ₗᵢ[ℝ] W :=
   (Submodule.reflection (ℝ ∙ u)ᗮ).toLinearIsometry.comp P
+
 lemma mirrorMap_def (P : V →ₗᵢ[ℝ] W) (u : W) :
     mirrorMap P u = (Submodule.reflection (ℝ ∙ u)ᗮ).toLinearIsometry.comp P := rfl
+
 @[simp, grind =] lemma mirrorMap_apply (P : V →ₗᵢ[ℝ] W) (u : W) (v : V) :
     mirrorMap P u v = Submodule.reflection (ℝ ∙ u)ᗮ (P v) := rfl
+
 /-- Explicit Householder formula `mirrorMap P u v = P v - (2 * inner ℝ u (P v) / ‖u‖ ^ 2) • u`. -/
 theorem mirrorMap_apply_eq (P : V →ₗᵢ[ℝ] W) (u : W) (v : V) :
     mirrorMap P u v = P v - (2 * inner ℝ u (P v) / ‖u‖ ^ 2) • u := by
   rw [mirrorMap_apply, Submodule.reflection_orthogonal_apply, Submodule.reflection_singleton_apply]
   simp only [RCLike.ofReal_real_eq_id, id_eq, neg_sub]
   rw [two_smul, ← add_smul]; congr 2; ring
+
 /-- `ProbabilityTheory.mirrorMap` preserves vector norms. -/
 theorem norm_mirrorMap (P : V →ₗᵢ[ℝ] W) (u : W) (v : V) :
     ‖mirrorMap P u v‖ = ‖v‖ := (mirrorMap P u).norm_map v
+
 /-- `ProbabilityTheory.mirrorMap` preserves real inner products. -/
 theorem inner_mirrorMap (P : V →ₗᵢ[ℝ] W) (u : W) (v₁ v₂ : V) :
     inner ℝ (mirrorMap P u v₁) (mirrorMap P u v₂) = inner ℝ v₁ v₂ :=
   (mirrorMap P u).inner_map_map v₁ v₂
+
 /-- `ProbabilityTheory.mirrorMap` reverses any tangent vector mapped by `P` to `u`. -/
 theorem mirrorMap_eq_neg_of_apply {P : V →ₗᵢ[ℝ] W} {u : W} {v : V} (hv : P v = u) :
     mirrorMap P u v = -u := by
   rw [mirrorMap_apply, hv, Submodule.reflection_orthogonalComplement_singleton_eq_neg]
+
 /-- `ProbabilityTheory.mirrorMap` fixes vectors whose image under `P` is orthogonal to `u`. -/
 theorem mirrorMap_of_inner_eq_zero {P : V →ₗᵢ[ℝ] W} {u : W} {v : V} (h : inner ℝ u (P v) = 0) :
     mirrorMap P u v = P v := by
   rw [mirrorMap_apply_eq, h]; simp
+
 /-- Fixed-vector characterization: `mirrorMap P u v = P v ↔ P v ∈ (ℝ ∙ u)ᗮ`. -/
 theorem mirrorMap_eq_apply_iff {P : V →ₗᵢ[ℝ] W} {u : W} {v : V} :
     mirrorMap P u v = P v ↔ P v ∈ (ℝ ∙ u)ᗮ := Submodule.reflection_eq_self_iff (P v)
+
 @[simp] theorem mirrorMap_zero_vec (P : V →ₗᵢ[ℝ] W) : mirrorMap P 0 = P := by
   ext v; rw [mirrorMap_apply_eq]; simp
+
 /-- Self-mirror map across a reflection hyperplane is an involution. -/
 theorem mirrorMap_id_involutive (u v : W) :
     mirrorMap LinearIsometry.id u (mirrorMap LinearIsometry.id u v) = v := by simp [mirrorMap_apply]
@@ -669,10 +699,13 @@ theorem mirrorMap_id_involutive (u v : W) :
 /-- Bundled `LinearIsometryEquiv` mirror map `P.trans (Submodule.reflection (ℝ ∙ u)ᗮ)`. -/
 noncomputable def mirrorMapEquiv (P : V ≃ₗᵢ[ℝ] W) (u : W) : V ≃ₗᵢ[ℝ] W :=
   P.trans (Submodule.reflection (ℝ ∙ u)ᗮ)
+
 lemma mirrorMapEquiv_def (P : V ≃ₗᵢ[ℝ] W) (u : W) :
     mirrorMapEquiv P u = P.trans (Submodule.reflection (ℝ ∙ u)ᗮ) := rfl
+
 @[simp, grind =] lemma mirrorMapEquiv_apply (P : V ≃ₗᵢ[ℝ] W) (u : W) (v : V) :
     mirrorMapEquiv P u v = Submodule.reflection (ℝ ∙ u)ᗮ (P v) := rfl
+
 /-- `ProbabilityTheory.mirrorMapEquiv` reverses `P.symm u` to `-u`. -/
 theorem mirrorMapEquiv_symm_apply (P : V ≃ₗᵢ[ℝ] W) (u : W) :
     mirrorMapEquiv P u (P.symm u) = -u := by

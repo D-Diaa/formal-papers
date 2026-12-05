@@ -58,13 +58,18 @@ variable {m m₁ m₂ m₃ : ℕ} {V R : Type*}
 /-- Reindex an order-`m₁` hypermatrix along an order equality `h : m₁ = m₂`. -/
 def castOrder (h : m₁ = m₂) (A : Hypermatrix m₁ V R) : Hypermatrix m₂ V R :=
   fun idx ↦ A (idx ∘ Fin.cast h)
+
 theorem castOrder_def (h : m₁ = m₂) (A : Hypermatrix m₁ V R) :
     castOrder h A = fun idx ↦ A (idx ∘ Fin.cast h) := rfl
+
 @[simp, grind =] theorem castOrder_apply (h : m₁ = m₂) (A : Hypermatrix m₁ V R)
     (idx : Fin m₂ → V) : castOrder h A idx = A (idx ∘ Fin.cast h) := rfl
+
 @[simp] theorem castOrder_rfl (A : Hypermatrix m V R) : castOrder rfl A = A := rfl
+
 @[simp] theorem castOrder_castOrder (h₁₂ : m₁ = m₂) (h₂₃ : m₂ = m₃) (A : Hypermatrix m₁ V R) :
     castOrder h₂₃ (castOrder h₁₂ A) = castOrder (h₁₂.trans h₂₃) A := by subst h₁₂ h₂₃; rfl
+
 theorem isNonneg_castOrder_iff [Zero R] [LE R] (h : m₁ = m₂) (A : Hypermatrix m₁ V R) :
     (castOrder h A).IsNonneg ↔ A.IsNonneg := by subst h; rfl
 
@@ -80,10 +85,13 @@ section Majorization
 /-- Multi-index `(i, j, …, j) : Fin m → V` placing `i` in mode `0` and `j` in all modes `≥ 1`. -/
 def majorizationIdx (m : ℕ) {V : Type*} (i j : V) : Fin m → V :=
   fun k ↦ if (k : ℕ) = 0 then i else j
+
 theorem majorizationIdx_def (m : ℕ) {V : Type*} (i j : V) :
     majorizationIdx m i j = fun k : Fin m ↦ if (k : ℕ) = 0 then i else j := rfl
+
 @[simp, grind =] theorem majorizationIdx_apply (m : ℕ) {V : Type*} (i j : V) (k : Fin m) :
     majorizationIdx m i j k = if (k : ℕ) = 0 then i else j := rfl
+
 /-- For `m = d + 1`, `majorizationIdx (d + 1) i j` coincides with `Fin.cons i (fun _ ↦ j)`. -/
 theorem majorizationIdx_succ (d : ℕ) {V : Type*} (i j : V) :
     majorizationIdx (d + 1) i j = Fin.cons i (fun _ ↦ j) :=
@@ -95,16 +103,21 @@ variable {m m₁ m₂ : ℕ} {V R : Type*}
 `A (i, j, …, j)`. -/
 def majorizationMatrix (A : Hypermatrix m V R) : Matrix V V R :=
   Matrix.of fun i j ↦ A (majorizationIdx m i j)
+
 theorem majorizationMatrix_def (A : Hypermatrix m V R) :
     majorizationMatrix A = Matrix.of fun i j ↦ A (majorizationIdx m i j) := rfl
+
 @[simp, grind =] theorem majorizationMatrix_apply (A : Hypermatrix m V R) (i j : V) :
     majorizationMatrix A i j = A (majorizationIdx m i j) := rfl
+
 @[simp] theorem majorizationMatrix_castOrder (h : m₁ = m₂) (A : Hypermatrix m₁ V R) :
     majorizationMatrix (castOrder h A) = majorizationMatrix A := rfl
+
 /-- Entry formula for `majorizationMatrix` on successor order `d + 1` via `Fin.cons`. -/
 theorem majorizationMatrix_succ_apply {d : ℕ} (A : Hypermatrix (d + 1) V R) (i j : V) :
     majorizationMatrix A i j = A (Fin.cons i (fun _ ↦ j)) := by
   rw [majorizationMatrix_apply, majorizationIdx_succ]
+
 /-- Every entry of the majorization matrix of a nonnegative hypermatrix is nonnegative. -/
 theorem majorizationMatrix_nonneg_of_isNonneg [Zero R] [LE R] {A : Hypermatrix m V R}
     (hA : A.IsNonneg) (i j : V) : 0 ≤ majorizationMatrix A i j := hA (majorizationIdx m i j)
@@ -124,15 +137,20 @@ theorem majorizationMatrix_nonneg_of_isNonneg [Zero R] [LE R] {A : Hypermatrix m
 
 /-- View a matrix `M : Matrix V V R` as an order-`2` hypermatrix on `V`. -/
 def ofMatrix (M : Matrix V V R) : Hypermatrix 2 V R := fun idx ↦ M (idx 0) (idx 1)
+
 theorem ofMatrix_def (M : Matrix V V R) : ofMatrix M = fun idx ↦ M (idx 0) (idx 1) := rfl
+
 @[simp, grind =] theorem ofMatrix_apply (M : Matrix V V R) (idx : Fin 2 → V) :
     ofMatrix M idx = M (idx 0) (idx 1) := rfl
+
 @[simp] theorem majorizationMatrix_ofMatrix (M : Matrix V V R) :
     majorizationMatrix (ofMatrix M) = M := by ext i j; rfl
+
 @[simp] theorem ofMatrix_majorizationMatrix (A : Hypermatrix 2 V R) :
     ofMatrix (majorizationMatrix A) = A := by
   funext idx; simp only [ofMatrix_apply, majorizationMatrix_apply]
   congr 1; funext k; fin_cases k <;> rfl
+
 theorem isNonneg_ofMatrix_iff [Zero R] [LE R] (M : Matrix V V R) :
     (ofMatrix M).IsNonneg ↔ ∀ i j : V, 0 ≤ M i j :=
   ⟨fun h i j ↦ h (majorizationIdx 2 i j), fun h idx ↦ h (idx 0) (idx 1)⟩
@@ -147,26 +165,33 @@ theorem contract_ofMatrix [Fintype V] [CommSemiring R] (M : Matrix V V R) (x : V
 `(k : ℕ) ≠ 0` are not all equal vanishes. -/
 def IsMajorizationSupported [Zero R] (A : Hypermatrix m V R) : Prop :=
   ∀ idx : Fin m → V, (∃ j k : Fin m, (j : ℕ) ≠ 0 ∧ (k : ℕ) ≠ 0 ∧ idx j ≠ idx k) → A idx = 0
+
 theorem isMajorizationSupported_def [Zero R] (A : Hypermatrix m V R) :
     A.IsMajorizationSupported = ∀ idx : Fin m → V,
       (∃ j k : Fin m, (j : ℕ) ≠ 0 ∧ (k : ℕ) ≠ 0 ∧ idx j ≠ idx k) → A idx = 0 := rfl
+
 @[simp, grind =] theorem isMajorizationSupported_iff [Zero R] (A : Hypermatrix m V R) :
     A.IsMajorizationSupported ↔ ∀ idx : Fin m → V,
       (∃ j k : Fin m, (j : ℕ) ≠ 0 ∧ (k : ℕ) ≠ 0 ∧ idx j ≠ idx k) → A idx = 0 := Iff.rfl
+
 theorem isMajorizationSupported_castOrder_iff [Zero R] (h : m₁ = m₂)
     (A : Hypermatrix m₁ V R) :
     (castOrder h A).IsMajorizationSupported ↔ A.IsMajorizationSupported := by subst h; rfl
+
 /-- Every hypermatrix of order `m ≤ 2` is vacuously majorization-supported. -/
 theorem isMajorizationSupported_of_le_two [Zero R] (hm : m ≤ 2) (A : Hypermatrix m V R) :
     A.IsMajorizationSupported := by
   rintro idx ⟨j, k, hj, hk, hne⟩; exact absurd (congrArg idx (Fin.ext (by omega))) hne
+
 /-- Every order-`2` hypermatrix is majorization-supported. -/
 theorem isMajorizationSupported_two [Zero R] (A : Hypermatrix 2 V R) : A.IsMajorizationSupported :=
   isMajorizationSupported_of_le_two le_rfl A
+
 /-- Every diagonal hypermatrix is majorization-supported. -/
 theorem isMajorizationSupported_diagonalTensor [DecidableEq V] [Zero R] (r : ℕ) (d : V → R) :
     (diagonalTensor r d).IsMajorizationSupported := by
   rintro idx ⟨_, _, -, -, hne⟩; exact diagonalTensor_apply_of_ne d hne
+
 /-- Every unit hypermatrix is majorization-supported. -/
 theorem isMajorizationSupported_unitTensor [DecidableEq V] [Zero R] [One R] (r : ℕ) :
     (unitTensor r V : Hypermatrix r V R).IsMajorizationSupported := by
@@ -181,12 +206,14 @@ noncomputable def ofMajorizationMatrix [Zero R] (m : ℕ) (M : Matrix V V R) :
     exact if h0 : 0 < m then if h1 : 1 < m then
       if (∀ j k : Fin m, (j : ℕ) ≠ 0 → (k : ℕ) ≠ 0 → idx j = idx k) then
         M (idx ⟨0, h0⟩) (idx ⟨1, h1⟩) else 0 else 0 else 0
+
 theorem ofMajorizationMatrix_def [Zero R] (m : ℕ) (M : Matrix V V R) :
     ofMajorizationMatrix m M = fun idx ↦ by
       classical
       exact if h0 : 0 < m then if h1 : 1 < m then
         if (∀ j k : Fin m, (j : ℕ) ≠ 0 → (k : ℕ) ≠ 0 → idx j = idx k) then
           M (idx ⟨0, h0⟩) (idx ⟨1, h1⟩) else 0 else 0 else 0 := rfl
+
 @[simp, grind =] theorem ofMajorizationMatrix_apply [Zero R] (m : ℕ) (M : Matrix V V R)
     (idx : Fin m → V) :
     ofMajorizationMatrix m M idx = by
@@ -202,12 +229,14 @@ theorem ofMajorizationMatrix_def [Zero R] (m : ℕ) (M : Matrix V V R) :
   rw [majorizationMatrix_apply, ofMajorizationMatrix_apply]
   split_ifs with h0 h1 hall <;>
     [simp; exact absurd (fun a b ha hb ↦ by simp [ha, hb]) hall; omega; omega]
+
 /-- `ofMajorizationMatrix m M` is majorization-supported for every `m`. -/
 theorem isMajorizationSupported_ofMajorizationMatrix [Zero R] (m : ℕ) (M : Matrix V V R) :
     (ofMajorizationMatrix m M).IsMajorizationSupported := by
   rintro idx ⟨j, k, hj, hk, hne⟩; classical
   rw [ofMajorizationMatrix_apply]
   split_ifs with h0 h1 hall <;> [exact absurd (hall j k hj hk) hne; rfl; rfl; rfl]
+
 theorem isNonneg_ofMajorizationMatrix_iff [Zero R] [Preorder R] (hm : 2 ≤ m)
     (M : Matrix V V R) : (ofMajorizationMatrix m M).IsNonneg ↔ ∀ i j : V, 0 ≤ M i j := by
   refine ⟨fun h i j ↦ ?_, fun h idx ↦ ?_⟩
@@ -372,8 +401,10 @@ noncomputable def shaoPow :
 @[simp] theorem shaoPow_zero [DecidableEq V] {m : ℕ} (A : Hypermatrix m V R) :
     shaoPow A 0 = unitTensor 2 V := by
   cases m <;> exact congrArg (@unitTensor R _ _ 2 V) (Subsingleton.elim _ _)
+
 @[simp, grind =] theorem shaoPow_zero_order_succ (A : Hypermatrix 0 V R) (k : ℕ) :
     shaoPow A (k + 1) = 0 := rfl
+
 @[simp, grind =] theorem shaoPow_succ {d : ℕ} (A : Hypermatrix (d + 1) V R) (k : ℕ) :
     shaoPow A (k + 1) = generalMulTensor (shaoPow A k) A := rfl
 
@@ -384,13 +415,16 @@ theorem shaoPow_one {m : ℕ} (hm : 1 ≤ m) (A : Hypermatrix m V R) :
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' hm
   change generalMulTensor (r := 1) (shaoPow A 0) A = _
   rw [shaoPow_zero, generalMulTensor_unitTensor_left]; rfl
+
 /-- Majorization matrix of `shaoPow A 1` (`1 ≤ m`) equals `majorizationMatrix A`. -/
 @[simp] theorem majorizationMatrix_shaoPow_one {m : ℕ} (hm : 1 ≤ m) (A : Hypermatrix m V R) :
     majorizationMatrix (shaoPow A 1) = majorizationMatrix A := by
   rw [shaoPow_one hm, majorizationMatrix_castOrder]
+
 /-- Contracting `shaoPow A 1` (`1 ≤ m`) equals contracting `A`. -/
 @[simp] theorem contract_shaoPow_one {m : ℕ} (hm : 1 ≤ m) (A : Hypermatrix m V R) (x : V → R) :
     contract (shaoPow A 1) x = contract A x := by rw [shaoPow_one hm, contract_castOrder]
+
 /-- Exponent addition law `𝒜^{a + b} = 𝒜^a 𝒜^b` (up to `castOrder`) for `1 ≤ m`. -/
 theorem shaoPow_add {m : ℕ} (hm : 1 ≤ m) (A : Hypermatrix m V R) (a b : ℕ) :
     shaoPow A (a + b) =
@@ -437,23 +471,27 @@ theorem majorizationMatrix_shaoPow_add {m : ℕ} (hm : 1 ≤ m) (A : Hypermatrix
     majorizationMatrix (shaoPow A (a + b)) u j =
       contract (shaoPow A a) (fun v ↦ majorizationMatrix (shaoPow A b) v j) u := by
   rw [shaoPow_add hm, majorizationMatrix_castOrder, majorizationMatrix_generalMulTensor]
+
 /-- Left majorization recurrence `M(𝒜^{k + 1})_{u, j} = (𝒜 (M(𝒜^k)_{·, j}))_u` for `1 ≤ m`. -/
 theorem majorizationMatrix_shaoPow_succ {m : ℕ} (hm : 1 ≤ m) (A : Hypermatrix m V R)
     (k : ℕ) (u j : V) :
     majorizationMatrix (shaoPow A (k + 1)) u j =
       contract A (fun v ↦ majorizationMatrix (shaoPow A k) v j) u := by
   rw [Nat.add_comm k 1, majorizationMatrix_shaoPow_add hm A 1 k u j, contract_shaoPow_one hm]
+
 /-- Right majorization recurrence `M(𝒜^{k + 1})_{u, j} = (𝒜^k (M(𝒜)_{·, j}))_u` for `1 ≤ m`. -/
 theorem majorizationMatrix_shaoPow_succ_right {m : ℕ} (hm : 1 ≤ m) (A : Hypermatrix m V R)
     (k : ℕ) (u j : V) :
     majorizationMatrix (shaoPow A (k + 1)) u j =
       contract (shaoPow A k) (fun v ↦ majorizationMatrix A v j) u := by
   rw [majorizationMatrix_shaoPow_add hm A k 1 u j, majorizationMatrix_shaoPow_one hm]
+
 /-- Contraction of `shaoPow A (a + b)` (`1 ≤ m`) composes contractions of `shaoPow A a` and
 `shaoPow A b`. -/
 theorem contract_shaoPow_add {m : ℕ} (hm : 1 ≤ m) (A : Hypermatrix m V R) (a b : ℕ) (x : V → R) :
     contract (shaoPow A (a + b)) x = contract (shaoPow A a) (contract (shaoPow A b) x) := by
   rw [shaoPow_add hm, contract_castOrder, contract_generalMulTensor]
+
 /-- Contraction recurrence `contract (shaoPow A (k + 1)) x = contract A (contract (shaoPow A k) x)`
 for `1 ≤ m`. -/
 theorem contract_shaoPow_succ {m : ℕ} (hm : 1 ≤ m) (A : Hypermatrix m V R) (k : ℕ) (x : V → R) :
@@ -507,9 +545,11 @@ variable {m : ℕ} {V : Type*} [Fintype V]
 nonzero nonnegative vector strictly into the positive orthant under `contract A`. -/
 def IsEssentiallyPositive (A : Hypermatrix m V ℝ) : Prop :=
   A.IsNonneg ∧ ∀ x : V → ℝ, (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < contract A x i
+
 theorem isEssentiallyPositive_def (A : Hypermatrix m V ℝ) :
     A.IsEssentiallyPositive =
       (A.IsNonneg ∧ ∀ x : V → ℝ, (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < contract A x i) := rfl
+
 @[simp, grind =] theorem isEssentiallyPositive_iff (A : Hypermatrix m V ℝ) :
     A.IsEssentiallyPositive ↔
       A.IsNonneg ∧ ∀ x : V → ℝ, (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < contract A x i := Iff.rfl
@@ -570,26 +610,33 @@ theorem isEssentiallyPositive_iff_contract_single_pos [DecidableEq V] (hm : 2 �
 /-- The Chang–Pearson–Zhang homogeneous map `T_𝒜(x)_i = ((𝒜 x)_i)^{1/(m - 1)}`. -/
 noncomputable def changMap (A : Hypermatrix m V ℝ) (x : V → ℝ) : V → ℝ :=
   fun i ↦ (contract A x i) ^ (1 / ((m - 1 : ℕ) : ℝ))
+
 theorem changMap_def (A : Hypermatrix m V ℝ) (x : V → ℝ) :
     changMap A x = fun i ↦ (contract A x i) ^ (1 / ((m - 1 : ℕ) : ℝ)) := rfl
+
 @[simp, grind =] theorem changMap_apply (A : Hypermatrix m V ℝ) (x : V → ℝ) (i : V) :
     changMap A x i = (contract A x i) ^ (1 / ((m - 1 : ℕ) : ℝ)) := rfl
+
 /-- A real hypermatrix `A` is *primitive* (in the sense of Chang–Pearson–Zhang and Shao) if `A` is
 entrywise nonnegative and some positive iterate `(changMap A)^[r]` (`0 < r`) maps every nonzero
 nonnegative vector strictly into the positive orthant. -/
 def IsPrimitive (A : Hypermatrix m V ℝ) : Prop :=
   A.IsNonneg ∧ ∃ r : ℕ, 0 < r ∧
     ∀ x : V → ℝ, (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < (changMap A)^[r] x i
+
 theorem isPrimitive_def (A : Hypermatrix m V ℝ) :
     A.IsPrimitive = (A.IsNonneg ∧ ∃ r : ℕ, 0 < r ∧
       ∀ x : V → ℝ, (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < (changMap A)^[r] x i) := rfl
+
 @[simp, grind =] theorem isPrimitive_iff (A : Hypermatrix m V ℝ) :
     A.IsPrimitive ↔ A.IsNonneg ∧ ∃ r : ℕ, 0 < r ∧
       ∀ x : V → ℝ, (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < (changMap A)^[r] x i := Iff.rfl
+
 /-- The *primitive degree* `γ(𝒜)` of `A`, defined as the least positive `r : ℕ` for which
 `(changMap A)^[r]` maps every nonzero nonnegative vector into the positive orthant. -/
 noncomputable def primitiveDegree (A : Hypermatrix m V ℝ) : ℕ :=
   sInf { r : ℕ | 0 < r ∧ ∀ x : V → ℝ, (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < (changMap A)^[r] x i }
+
 theorem primitiveDegree_def (A : Hypermatrix m V ℝ) : A.primitiveDegree =
     sInf { r : ℕ | 0 < r ∧ ∀ x : V → ℝ, (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < (changMap A)^[r] x i } :=
   rfl
@@ -604,9 +651,11 @@ private lemma contract_pos_iff {d : ℕ} {B : Hypermatrix (d + 1) V ℝ} (hB : B
       fun l ↦ lt_of_le_of_ne (hy (t l)) fun h0 ↦ ?_⟩
     rw [Finset.prod_eq_zero (Finset.mem_univ l) h0.symm, mul_zero] at ht; exact lt_irrefl 0 ht
   · exact mul_pos hBt (Finset.prod_pos fun l _ ↦ hyt l)
+
 private lemma rpow_pos_iff_of_nonneg {u α : ℝ} (hu : 0 ≤ u) (hα : α ≠ 0) : 0 < u ^ α ↔ 0 < u :=
   ⟨fun h ↦ lt_of_le_of_ne hu fun h0 ↦ by rw [← h0, Real.zero_rpow hα] at h; exact lt_irrefl 0 h,
     fun h ↦ Real.rpow_pos_of_pos h α⟩
+
 private lemma isEssentiallyPositive_shaoPow_iff_majorizationMatrix_pos (hm : 2 ≤ m)
     {A : Hypermatrix m V ℝ} (hA : A.IsNonneg) (r : ℕ) :
     (shaoPow A r).IsEssentiallyPositive ↔ ∀ i j : V, 0 < majorizationMatrix (shaoPow A r) i j := by
@@ -623,6 +672,7 @@ theorem changMap_iterate_nonneg {A : Hypermatrix m V ℝ} (hA : A.IsNonneg) {r :
   | succ r ih =>
     rw [Function.iterate_succ_apply', changMap_apply]
     exact Real.rpow_nonneg (contract_nonneg hA ih i) _
+
 /-- For `2 ≤ m`, `A.IsNonneg`, and `x ≥ 0`, coordinatewise strict positivity of `(changMap A)^[r] x`
 is equivalent to coordinatewise strict positivity of `contract (shaoPow A r) x`. -/
 theorem changMap_iterate_pos_iff_contract_shaoPow_pos (hm : 2 ≤ m) {A : Hypermatrix m V ℝ}
@@ -642,6 +692,7 @@ theorem changMap_iterate_pos_iff_contract_shaoPow_pos (hm : 2 ≤ m) {A : Hyperm
       contract_pos_iff hA (changMap_iterate_nonneg hA hx) i,
       contract_pos_iff hA (contract_nonneg (hA.shaoPow r) hx) i]
     exact exists_congr fun t ↦ and_congr_right fun _ ↦ forall_congr' fun l ↦ ih (t l)
+
 /-- For `2 ≤ m` and nonnegative `A`, `(changMap A)^[r]` maps every nonzero nonnegative vector into
 the positive orthant if and only if `shaoPow A r` is essentially positive. -/
 theorem forall_changMap_iterate_pos_iff_isEssentiallyPositive_shaoPow (hm : 2 ≤ m)
@@ -653,6 +704,7 @@ theorem forall_changMap_iterate_pos_iff_isEssentiallyPositive_shaoPow (hm : 2 �
       (changMap_iterate_pos_iff_contract_shaoPow_pos hm hA hx i).mp (h x hx hne i)⟩,
     fun ⟨_, h⟩ x hx hne i ↦
       (changMap_iterate_pos_iff_contract_shaoPow_pos hm hA hx i).mpr (h x hx hne i)⟩
+
 /-- **Shao's tensor-power primitivity characterization**: for `2 ≤ m`, `A` is primitive if and only
 if `A` is nonnegative and admits a positive Shao power `shaoPow A r` (`0 < r`) that is essentially
 positive. -/
@@ -662,6 +714,7 @@ theorem isPrimitive_iff_exists_shaoPow_isEssentiallyPositive (hm : 2 ≤ m)
   rw [isPrimitive_iff]
   exact and_congr_right fun hA ↦ exists_congr fun r ↦ and_congr_right fun _ ↦
     forall_changMap_iterate_pos_iff_isEssentiallyPositive_shaoPow hm hA
+
 /-- **Shao's majorization-matrix primitivity characterization**: for `2 ≤ m`, `A` is primitive if
 and only if `A` is nonnegative and `majorizationMatrix (shaoPow A r)` is entrywise strictly
 positive for some `0 < r`. -/
@@ -678,6 +731,7 @@ theorem IsPrimitive.primitiveDegree_pos {A : Hypermatrix m V ℝ} (h : A.IsPrimi
   rw [primitiveDegree_def]
   exact (Nat.sInf_mem (s := { r : ℕ | 0 < r ∧ ∀ x : V → ℝ,
     (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < (changMap A)^[r] x i }) h.2).1
+
 /-- If `A` is primitive, `(changMap A)^[A.primitiveDegree]` maps every nonzero nonnegative vector
 strictly into the positive orthant. -/
 theorem IsPrimitive.changMap_iterate_primitiveDegree_pos {A : Hypermatrix m V ℝ}
@@ -686,12 +740,14 @@ theorem IsPrimitive.changMap_iterate_primitiveDegree_pos {A : Hypermatrix m V �
   rw [primitiveDegree_def]
   exact (Nat.sInf_mem (s := { r : ℕ | 0 < r ∧ ∀ x : V → ℝ,
     (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < (changMap A)^[r] x i }) h.2).2 x hx hne i
+
 /-- If `2 ≤ m` and `A` is primitive, `shaoPow A A.primitiveDegree` is essentially positive. -/
 theorem IsPrimitive.isEssentiallyPositive_shaoPow_primitiveDegree (hm : 2 ≤ m)
     {A : Hypermatrix m V ℝ} (h : A.IsPrimitive) :
     (shaoPow A A.primitiveDegree).IsEssentiallyPositive :=
   (forall_changMap_iterate_pos_iff_isEssentiallyPositive_shaoPow hm h.1).mp
     fun _ hx hne i ↦ h.changMap_iterate_primitiveDegree_pos hx hne i
+
 /-- If `2 ≤ m` and `A` is primitive, `majorizationMatrix (shaoPow A A.primitiveDegree)` has
 strictly positive entries. -/
 theorem IsPrimitive.majorizationMatrix_shaoPow_primitiveDegree_pos (hm : 2 ≤ m)
@@ -699,16 +755,19 @@ theorem IsPrimitive.majorizationMatrix_shaoPow_primitiveDegree_pos (hm : 2 ≤ m
     0 < majorizationMatrix (shaoPow A A.primitiveDegree) i j :=
   (isEssentiallyPositive_shaoPow_iff_majorizationMatrix_pos hm h.1 _).mp
     (h.isEssentiallyPositive_shaoPow_primitiveDegree hm) i j
+
 /-- Upper bound on `primitiveDegree` from strict positivity of `(changMap A)^[r]`. -/
 theorem primitiveDegree_le_of_changMap_iterate_pos {A : Hypermatrix m V ℝ} {r : ℕ} (hr : 0 < r)
     (hpos : ∀ x : V → ℝ, (∀ i, 0 ≤ x i) → x ≠ 0 → ∀ i, 0 < (changMap A)^[r] x i) :
     A.primitiveDegree ≤ r := Nat.sInf_le ⟨hr, hpos⟩
+
 /-- Upper bound on `primitiveDegree` from essential positivity of `shaoPow A r`. -/
 theorem primitiveDegree_le_of_isEssentiallyPositive_shaoPow (hm : 2 ≤ m) {A : Hypermatrix m V ℝ}
     (hA : A.IsNonneg) {r : ℕ} (hr : 0 < r) (hpos : (shaoPow A r).IsEssentiallyPositive) :
     A.primitiveDegree ≤ r :=
   primitiveDegree_le_of_changMap_iterate_pos hr
     ((forall_changMap_iterate_pos_iff_isEssentiallyPositive_shaoPow hm hA).mpr hpos)
+
 /-- Upper bound on `primitiveDegree` from entrywise strict positivity of
 `majorizationMatrix (shaoPow A r)`. -/
 theorem primitiveDegree_le_of_majorizationMatrix_shaoPow_pos (hm : 2 ≤ m) {A : Hypermatrix m V ℝ}
@@ -716,11 +775,13 @@ theorem primitiveDegree_le_of_majorizationMatrix_shaoPow_pos (hm : 2 ≤ m) {A :
     (hpos : ∀ i j : V, 0 < majorizationMatrix (shaoPow A r) i j) : A.primitiveDegree ≤ r :=
   primitiveDegree_le_of_isEssentiallyPositive_shaoPow hm hA hr
     ((isEssentiallyPositive_shaoPow_iff_majorizationMatrix_pos hm hA r).mpr hpos)
+
 /-- Characterization of `primitiveDegree` via essential positivity of `shaoPow A r` (`2 ≤ m`). -/
 theorem primitiveDegree_eq_sInf_shaoPow (hm : 2 ≤ m) {A : Hypermatrix m V ℝ} (hA : A.IsNonneg) :
     A.primitiveDegree = sInf { r : ℕ | 0 < r ∧ (shaoPow A r).IsEssentiallyPositive } := by
   rw [primitiveDegree_def]; congr 1; ext r
   exact and_congr_right fun _ ↦ forall_changMap_iterate_pos_iff_isEssentiallyPositive_shaoPow hm hA
+
 /-- Characterization of `primitiveDegree` via entrywise positivity of
 `majorizationMatrix (shaoPow A r)` (`2 ≤ m`). -/
 theorem primitiveDegree_eq_sInf_majorizationMatrix (hm : 2 ≤ m) {A : Hypermatrix m V ℝ}
@@ -728,6 +789,7 @@ theorem primitiveDegree_eq_sInf_majorizationMatrix (hm : 2 ≤ m) {A : Hypermatr
       sInf { r : ℕ | 0 < r ∧ ∀ i j : V, 0 < majorizationMatrix (shaoPow A r) i j } := by
   rw [primitiveDegree_eq_sInf_shaoPow hm hA]; congr 1; ext r
   exact and_congr_right fun _ ↦ isEssentiallyPositive_shaoPow_iff_majorizationMatrix_pos hm hA r
+
 /-- Every essentially positive hypermatrix of order `2 ≤ m` is primitive. -/
 theorem IsEssentiallyPositive.isPrimitive (hm : 2 ≤ m) {A : Hypermatrix m V ℝ}
     (h : A.IsEssentiallyPositive) : A.IsPrimitive := by
@@ -735,6 +797,7 @@ theorem IsEssentiallyPositive.isPrimitive (hm : 2 ≤ m) {A : Hypermatrix m V �
   obtain ⟨hA, hM⟩ := (isEssentiallyPositive_iff_majorizationMatrix_pos hm A).mp h
   exact ⟨hA, 1, zero_lt_one, fun i j ↦ by
     rw [majorizationMatrix_shaoPow_one (by omega : 1 ≤ m)]; exact hM i j⟩
+
 /-- Every essentially positive hypermatrix of order `2 ≤ m` has primitive degree `1`. -/
 theorem IsEssentiallyPositive.primitiveDegree_eq_one (hm : 2 ≤ m) {A : Hypermatrix m V ℝ}
     (h : A.IsEssentiallyPositive) : A.primitiveDegree = 1 := by
@@ -805,14 +868,17 @@ where `A idx ≠ 0`. -/
 noncomputable def zeroPattern {m : ℕ} {V R S : Type*} [Zero R] [Zero S] [One S]
     (A : Hypermatrix m V R) : Hypermatrix m V S :=
   fun idx ↦ by classical exact if A idx = 0 then 0 else 1
+
 theorem zeroPattern_def {m : ℕ} {V R S : Type*} [Zero R] [Zero S] [One S]
     (A : Hypermatrix m V R) :
     (zeroPattern A : Hypermatrix m V S) =
       fun idx ↦ by classical exact if A idx = 0 then 0 else 1 := rfl
+
 @[simp, grind =] theorem zeroPattern_apply {m : ℕ} {V R S : Type*} [Zero R] [Zero S] [One S]
     (A : Hypermatrix m V R) (idx : Fin m → V) :
     (zeroPattern A : Hypermatrix m V S) idx =
       by classical exact if A idx = 0 then 0 else 1 := rfl
+
 /-- The `{0, 1}`-valued `zeroPattern` of any hypermatrix is entrywise nonnegative. -/
 theorem isNonneg_zeroPattern {m : ℕ} {V R S : Type*} [Zero R] [Zero S] [One S] [Preorder S]
     [ZeroLEOneClass S] (A : Hypermatrix m V R) :
@@ -841,6 +907,7 @@ theorem majorizationMatrix_shaoPow_zeroPattern_pos_iff {m : ℕ} {V : Type*} [Fi
       contract_pos_iff hZ (fun v ↦ majorizationMatrix_nonneg_of_isNonneg (hZ.shaoPow r) v j) u,
       contract_pos_iff hA (fun v ↦ majorizationMatrix_nonneg_of_isNonneg (hA.shaoPow r) v j) u]
     exact exists_congr fun t ↦ and_congr (hentry _) (forall_congr' fun l ↦ ih (t l))
+
 /-- For `2 ≤ m` and nonnegative `A`, primitivity depends only on `zeroPattern A`. -/
 theorem isPrimitive_zeroPattern_iff {m : ℕ} {V : Type*} [Fintype V] (hm : 2 ≤ m)
     {A : Hypermatrix m V ℝ} (hA : A.IsNonneg) :
@@ -851,6 +918,7 @@ theorem isPrimitive_zeroPattern_iff {m : ℕ} {V : Type*} [Fintype V] (hm : 2 �
       (majorizationMatrix_shaoPow_zeroPattern_pos_iff (by omega) hA i j).mp (hpos i j)⟩,
     fun ⟨_, r, hr, hpos⟩ ↦ ⟨isNonneg_zeroPattern A, r, hr, fun i j ↦
       (majorizationMatrix_shaoPow_zeroPattern_pos_iff (by omega) hA i j).mpr (hpos i j)⟩⟩
+
 /-- For `2 ≤ m` and nonnegative `A`, `zeroPattern A` and `A` have the same `primitiveDegree`. -/
 theorem primitiveDegree_zeroPattern {m : ℕ} {V : Type*} [Fintype V] (hm : 2 ≤ m)
     {A : Hypermatrix m V ℝ} (hA : A.IsNonneg) :
@@ -921,6 +989,7 @@ theorem isPrimitive_iff_exists_majorizationMatrix_pow_pos {m : ℕ} {V : Type*} 
   exact and_congr_right fun hA ↦ exists_congr fun r ↦ and_congr_right fun _ ↦
     forall_congr' fun i ↦ forall_congr' fun j ↦
       majorizationMatrix_shaoPow_pos_iff_pow_pos hm hA hsupp i j
+
 /-- For `2 ≤ m` and nonnegative majorization-supported `A`, `primitiveDegree` equals the primitive
 exponent of `majorizationMatrix A`. -/
 theorem primitiveDegree_eq_sInf_majorizationMatrix_pow {m : ℕ} {V : Type*} [Fintype V]
@@ -942,14 +1011,17 @@ theorem isEssentiallyPositive_allOnesTensor {m : ℕ} {V : Type*} [Fintype V] (h
     (allOnesTensor m V : Hypermatrix m V ℝ).IsEssentiallyPositive := by
   rw [isEssentiallyPositive_iff_majorizationMatrix_pos hm]
   exact ⟨isNonneg_allOnesTensor m V, fun _ _ ↦ by simp⟩
+
 /-- For `2 ≤ m`, the all-ones hypermatrix `allOnesTensor m V` is primitive. -/
 theorem isPrimitive_allOnesTensor {m : ℕ} {V : Type*} [Fintype V] (hm : 2 ≤ m) :
     (allOnesTensor m V : Hypermatrix m V ℝ).IsPrimitive :=
   (isEssentiallyPositive_allOnesTensor hm).isPrimitive hm
+
 /-- For `2 ≤ m`, the all-ones hypermatrix `allOnesTensor m V` has primitive degree `1`. -/
 @[simp] theorem primitiveDegree_allOnesTensor {m : ℕ} {V : Type*} [Fintype V] (hm : 2 ≤ m) :
     (allOnesTensor m V : Hypermatrix m V ℝ).primitiveDegree = 1 :=
   (isEssentiallyPositive_allOnesTensor hm).primitiveDegree_eq_one hm
+
 /-- On a nontrivial finite index type `V` (`2 ≤ m`), `unitTensor m V` is not primitive. -/
 theorem not_isPrimitive_unitTensor {m : ℕ} {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
     (hm : 2 ≤ m) : ¬ (unitTensor m V : Hypermatrix m V ℝ).IsPrimitive := by
@@ -958,12 +1030,15 @@ theorem not_isPrimitive_unitTensor {m : ℕ} {V : Type*} [Fintype V] [DecidableE
   have hij_pos := hpos i j
   rw [majorizationMatrix_unitTensor hm, one_pow, Matrix.one_apply] at hij_pos
   simp [hij] at hij_pos
+
 /-- Concrete non-primitivity witness: `unitTensor 3 (Fin 2)` is nonnegative and not primitive. -/
 theorem not_isPrimitive_unitTensor_fin_two :
     ¬ (unitTensor 3 (Fin 2) : Hypermatrix 3 (Fin 2) ℝ).IsPrimitive :=
   not_isPrimitive_unitTensor (by decide)
+
 theorem exists_isPrimitive_fin_two : ∃ A : Hypermatrix 3 (Fin 2) ℝ, A.IsPrimitive :=
   ⟨allOnesTensor 3 (Fin 2), isPrimitive_allOnesTensor (by decide)⟩
+
 theorem exists_isNonneg_not_isPrimitive_fin_two :
     ∃ A : Hypermatrix 3 (Fin 2) ℝ, A.IsNonneg ∧ ¬ A.IsPrimitive :=
   ⟨unitTensor 3 (Fin 2), isNonneg_unitTensor 3 (Fin 2), not_isPrimitive_unitTensor_fin_two⟩

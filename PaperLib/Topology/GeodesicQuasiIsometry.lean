@@ -92,6 +92,7 @@ theorem IsGeodesicSpace.isRoughlyGeodesicWith_one [IsGeodesicSpace X] :
       field_simp [hN_pos.ne'],
     abs_of_nonneg (mul_nonneg (div_nonneg hij_nn hN_pos.le) (sub_nonneg.mpr hd_le_N))]
   nlinarith [(div_le_one hN_pos).mpr hij_le, div_nonneg hij_nn hN_pos.le]
+
 /-- Low-priority instance upgrading every geodesic pseudometric space to `Metric.IsRoughlyGeodesic`.
 -/
 instance (priority := low) IsGeodesicSpace.toIsRoughlyGeodesic [IsGeodesicSpace X] :
@@ -108,29 +109,35 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 /-- Exact equivalence between `Metric.IsGromovHyperbolicWith` and `Metric.IsDeltaHyperbolic`. -/
 @[grind =] theorem isGromovHyperbolicWith_iff_isDeltaHyperbolic {δ : ℝ} :
     IsGromovHyperbolicWith δ X ↔ IsDeltaHyperbolic X δ := Iff.rfl
+
 variable (X) in
 /-- Exact equivalence between `Metric.IsGromovHyperbolic` and `Metric.IsGromovHyperbolicSpace`. -/
 @[grind =] theorem isGromovHyperbolic_iff_isGromovHyperbolicSpace :
     IsGromovHyperbolic X ↔ IsGromovHyperbolicSpace X := by
   rw [isGromovHyperbolic_iff, isGromovHyperbolicSpace_iff]; rfl
+
 /-- Convert `Metric.IsGromovHyperbolic X` into `Metric.IsGromovHyperbolicSpace X`. -/
 theorem IsGromovHyperbolic.toIsGromovHyperbolicSpace (h : IsGromovHyperbolic X) :
     IsGromovHyperbolicSpace X := (isGromovHyperbolic_iff_isGromovHyperbolicSpace X).mp h
+
 /-- Convert `Metric.IsGromovHyperbolicSpace X` into `Metric.IsGromovHyperbolic X`. -/
 theorem IsGromovHyperbolicSpace.toIsGromovHyperbolic (h : IsGromovHyperbolicSpace X) :
     IsGromovHyperbolic X := (isGromovHyperbolic_iff_isGromovHyperbolicSpace X).mpr h
+
 variable (X) in
 /-- On a geodesic space, `IsGromovHyperbolic X` holds iff `X` is Rips $\delta$-hyperbolic. -/
 theorem isGromovHyperbolic_iff_exists_isRipsHyperbolic [TauCeti.IsGeodesicSpace X] :
     IsGromovHyperbolic X ↔ ∃ δ : ℝ, IsRipsHyperbolic X δ :=
   (isGromovHyperbolic_iff_isGromovHyperbolicSpace X).trans
     (isGromovHyperbolicSpace_iff_exists_isRipsHyperbolic X)
+
 variable (X) in
 /-- On a geodesic space, `IsGromovHyperbolic X` holds iff `∃ δ ≥ 0, IsRipsHyperbolic X δ`. -/
 theorem isGromovHyperbolic_iff_exists_nonneg_isRipsHyperbolic [TauCeti.IsGeodesicSpace X] :
     IsGromovHyperbolic X ↔ ∃ δ : ℝ, 0 ≤ δ ∧ IsRipsHyperbolic X δ := by
   rw [isGromovHyperbolic_iff_exists_isRipsHyperbolic]
   exact ⟨fun ⟨δ, hδ⟩ ↦ ⟨δ, hδ.nonneg, hδ⟩, fun ⟨δ, _, hδ⟩ ↦ ⟨δ, hδ⟩⟩
+
 variable (X) in
 /-- Open-`Metric.thickening` slim-triangle characterization of Gromov hyperbolicity on a geodesic
 pseudometric space. -/
@@ -155,6 +162,7 @@ theorem isGromovHyperbolic_iff_exists_thickening_slim [TauCeti.IsGeodesicSpace X
       fun t ht ↦ let ⟨q, hq, hd⟩ := mem_thickening_iff.mp (h1 t ht); ⟨q, hq, hd.le⟩,
       fun t ht ↦ let ⟨q, hq, hd⟩ := mem_thickening_iff.mp (h2 t ht); ⟨q, hq, hd.le⟩,
       fun t ht ↦ let ⟨q, hq, hd⟩ := mem_thickening_iff.mp (h3 t ht); ⟨q, hq, hd.le⟩⟩
+
 variable (X) in
 /-- Set-inclusion form of `Metric.isGromovHyperbolic_iff_exists_thickening_slim`. -/
 theorem isGromovHyperbolic_iff_exists_image_subset_thickening [TauCeti.IsGeodesicSpace X] :
@@ -168,16 +176,19 @@ theorem isGromovHyperbolic_iff_exists_image_subset_thickening [TauCeti.IsGeodesi
           γxz '' Icc 0 1 ⊆ thickening δ (γxy '' Icc 0 1 ∪ γyz '' Icc 0 1) := by
   simp only [image_subset_iff]; simp only [subset_def, mem_preimage]
   exact isGromovHyperbolic_iff_exists_thickening_slim X
+
 /-- Pullback of Gromov hyperbolicity along a quasi-isometric embedding between geodesic spaces. -/
 theorem IsQuasiIsometricEmbedding.isGromovHyperbolic_of_isGeodesicSpace
     [TauCeti.IsGeodesicSpace X] [TauCeti.IsGeodesicSpace Y] [IsGromovHyperbolic Y]
     {L C : ℝ} {f : X → Y} (hf : IsQuasiIsometricEmbedding L C f) : IsGromovHyperbolic X :=
   hf.isGromovHyperbolic_of_isRoughlyGeodesic
+
 /-- Quasi-isometry invariance of Gromov hyperbolicity on geodesic spaces (map form). -/
 theorem IsQuasiIsometry.isGromovHyperbolic_iff_of_isGeodesicSpace
     [TauCeti.IsGeodesicSpace X] [TauCeti.IsGeodesicSpace Y]
     {L C : ℝ} {f : X → Y} (hf : IsQuasiIsometry L C f) :
     IsGromovHyperbolic X ↔ IsGromovHyperbolic Y := hf.isGromovHyperbolic_iff
+
 /-- Quasi-isometry invariance of Gromov hyperbolicity on geodesic spaces (existential form). -/
 theorem IsQuasiIsometric.isGromovHyperbolic_iff_of_isGeodesicSpace
     [TauCeti.IsGeodesicSpace X] [TauCeti.IsGeodesicSpace Y]
@@ -200,25 +211,32 @@ noncomputable def SimpleGraph.toUnitMetricGraph :
   tgt e := (Quot.out e.1).2
   edgeLenPos _ := ⟨1, zero_lt_one⟩
   rayOrigin := Empty.elim
+
 lemma SimpleGraph.toUnitMetricGraph_def :
     Γ.toUnitMetricGraph =
       ⟨fun e ↦ (Quot.out e.1).1, fun e ↦ (Quot.out e.1).2, fun _ ↦ ⟨1, zero_lt_one⟩,
         Empty.elim⟩ := rfl
+
 @[simp, grind =] lemma SimpleGraph.toUnitMetricGraph_edgeLen (e : { p : Sym2 V // p ∈ Γ.edgeSet }) :
     Γ.toUnitMetricGraph.edgeLen e = 1 := rfl
+
 @[simp, grind =] lemma SimpleGraph.toUnitMetricGraph_endpoints
     (e : { p : Sym2 V // p ∈ Γ.edgeSet }) :
     s(Γ.toUnitMetricGraph.src e, Γ.toUnitMetricGraph.tgt e) = e.1 := Quot.out_eq e.1
+
 /-- Every bounded edge of `Γ.toUnitMetricGraph` joins adjacent vertices of `Γ`. -/
 theorem SimpleGraph.toUnitMetricGraph_adj (e : { p : Sym2 V // p ∈ Γ.edgeSet }) :
     Γ.Adj (Γ.toUnitMetricGraph.src e) (Γ.toUnitMetricGraph.tgt e) :=
   Γ.mem_edgeSet.mp ((Γ.toUnitMetricGraph_endpoints e).symm ▸ e.2)
+
 /-- `Γ.toUnitMetricGraph` has positive infimal edge length (`ℓ₀ = 1`). -/
 theorem SimpleGraph.toUnitMetricGraph_hasPosInfEdgeLen : Γ.toUnitMetricGraph.HasPosInfEdgeLen :=
   ⟨1, zero_lt_one, fun _ ↦ le_rfl⟩
+
 /-- Canonical `Fact` instance witnessing `HasPosInfEdgeLen` for `Γ.toUnitMetricGraph`. -/
 instance SimpleGraph.instFactHasPosInfEdgeLenToUnitMetricGraph :
     Fact Γ.toUnitMetricGraph.HasPosInfEdgeLen := ⟨Γ.toUnitMetricGraph_hasPosInfEdgeLen⟩
+
 /-- Convert a combinatorial walk in `Γ` into a `MetricGraph.Walk` in `Γ.toUnitMetricGraph`. -/
 noncomputable def SimpleGraph.Walk.toUnitMetricGraphWalk {Γ : SimpleGraph V} :
     ∀ {u v : V}, Γ.Walk u v → Γ.toUnitMetricGraph.Walk u v
@@ -230,6 +248,7 @@ noncomputable def SimpleGraph.Walk.toUnitMetricGraphWalk {Γ : SimpleGraph V} :
     exact if hc : Γ.toUnitMetricGraph.src e = u ∧ Γ.toUnitMetricGraph.tgt e = w then
       .consFwd e hc.1 hc.2 p.toUnitMetricGraphWalk
     else let hc' := hor.resolve_left hc; .consBwd e hc'.2 hc'.1 p.toUnitMetricGraphWalk
+
 @[simp, grind =]
 theorem SimpleGraph.length_toUnitMetricGraphWalk {Γ : SimpleGraph V} {u v : V} (p : Γ.Walk u v) :
     p.toUnitMetricGraphWalk.length = (p.length : ℝ) := by
@@ -240,6 +259,7 @@ theorem SimpleGraph.length_toUnitMetricGraphWalk {Γ : SimpleGraph V} {u v : V} 
     simp only [SimpleGraph.Walk.toUnitMetricGraphWalk, SimpleGraph.Walk.length_cons, Nat.cast_add,
       Nat.cast_one]
     split_ifs <;> simp [ih, add_comm]
+
 /-- Convert a `MetricGraph.Walk` in `Γ.toUnitMetricGraph` back to a `SimpleGraph.Walk` in `Γ`. -/
 noncomputable def SimpleGraph.ofUnitMetricGraphWalk {Γ : SimpleGraph V} :
     ∀ {u v : V}, Γ.toUnitMetricGraph.Walk u v → Γ.Walk u v
@@ -248,6 +268,7 @@ noncomputable def SimpleGraph.ofUnitMetricGraphWalk {Γ : SimpleGraph V} :
     .cons (hs ▸ ht ▸ Γ.toUnitMetricGraph_adj e) (SimpleGraph.ofUnitMetricGraphWalk p)
   | _, _, .consBwd e ht hs p =>
     .cons (ht ▸ hs ▸ (Γ.toUnitMetricGraph_adj e).symm) (SimpleGraph.ofUnitMetricGraphWalk p)
+
 @[simp, grind =]
 theorem SimpleGraph.length_ofUnitMetricGraphWalk {Γ : SimpleGraph V} {u v : V}
     (p : Γ.toUnitMetricGraph.Walk u v) :
@@ -256,26 +277,32 @@ theorem SimpleGraph.length_ofUnitMetricGraphWalk {Γ : SimpleGraph V} {u v : V}
   | nil _ => simp [SimpleGraph.ofUnitMetricGraphWalk]
   | consFwd _ _ _ _ ih | consBwd _ _ _ _ ih =>
     simp [SimpleGraph.ofUnitMetricGraphWalk, ih, add_comm]
+
 /-- `Γ.toUnitMetricGraph` is walk-preconnected iff `Γ` is preconnected. -/
 theorem SimpleGraph.isPreconnected_toUnitMetricGraph_iff :
     Γ.toUnitMetricGraph.IsPreconnected ↔ Γ.Preconnected :=
   ⟨fun h u v ↦ let ⟨p⟩ := h u v; ⟨SimpleGraph.ofUnitMetricGraphWalk p⟩,
    fun h u v ↦ let ⟨w⟩ := h u v; ⟨w.toUnitMetricGraphWalk⟩⟩
+
 /-- `Γ.toUnitMetricGraph` is connected iff `Γ` is connected. -/
 theorem SimpleGraph.isConnected_toUnitMetricGraph_iff :
     Γ.toUnitMetricGraph.IsConnected ↔ Γ.Connected := by
   rw [MetricGraph.isConnected_iff, Γ.isPreconnected_toUnitMetricGraph_iff]
   exact ⟨fun ⟨h1, h2⟩ ↦ { preconnected := h2, nonempty := h1 },
     fun h ↦ ⟨h.nonempty, h.preconnected⟩⟩
+
 /-- Canonical `Fact` instance for `Γ.toUnitMetricGraph.IsPreconnected` when `[Fact Γ.Connected]`. -/
 instance SimpleGraph.instFactIsPreconnectedToUnitMetricGraph [hconn : Fact Γ.Connected] :
     Fact Γ.toUnitMetricGraph.IsPreconnected :=
   ⟨Γ.isPreconnected_toUnitMetricGraph_iff.mpr hconn.out.preconnected⟩
+
 /-- Vertex inclusion `SimpleGraph.WithGraphDist Γ → Γ.toUnitMetricGraph.Point`. -/
 def SimpleGraph.toUnitMetricGraphVertex (x : Γ.WithGraphDist) : Γ.toUnitMetricGraph.Point :=
   .vertex x.toVert
+
 lemma SimpleGraph.toUnitMetricGraphVertex_def (x : Γ.WithGraphDist) :
     Γ.toUnitMetricGraphVertex x = .vertex x.toVert := rfl
+
 @[simp, grind =] lemma SimpleGraph.toUnitMetricGraphVertex_ofVert (v : V) :
     Γ.toUnitMetricGraphVertex (.ofVert v) = .vertex v := rfl
 
@@ -292,6 +319,7 @@ private noncomputable def segWalkParam {BEdge : Type*} {G : MetricGraph V BEdge 
       if u < |t - s| then G.edgeMap e (s + (max 0 u / |t - s|) * (t - s))
       else segWalkParam q (u - |t - s|)
   | _, _, .raySeg r _ _ _ _ _ => Empty.elim r
+
 private lemma segWalkParam_of_le_zero {BEdge : Type*} {G : MetricGraph V BEdge Empty}
     {x y : G.Point} (p : G.SegWalk x y) {u : ℝ} (hu : u ≤ 0) : segWalkParam p u = x := by
   induction p generalizing u with
@@ -304,6 +332,7 @@ private lemma segWalkParam_of_le_zero {BEdge : Type*} {G : MetricGraph V BEdge E
         (le_antisymm (by linarith [abs_nonneg (t - s)]) (abs_nonneg _)))
       subst hst; simp only [sub_self, abs_zero] at hlt
       simp only [segWalkParam, sub_self, abs_zero, sub_zero, hlt, ↓reduceIte]; exact ih hu
+
 private lemma segWalkParam_of_length_le {BEdge : Type*} {G : MetricGraph V BEdge Empty}
     {x y : G.Point} (p : G.SegWalk x y) {u : ℝ} (hu : p.length ≤ u) : segWalkParam p u = y := by
   induction p generalizing u with
@@ -313,6 +342,7 @@ private lemma segWalkParam_of_length_le {BEdge : Type*} {G : MetricGraph V BEdge
     simp only [MetricGraph.SegWalk.length_edgeSeg] at hu
     have hlt : ¬ u < |t - s| := not_lt.mpr (by linarith [q.length_nonneg])
     simp only [segWalkParam, hlt, ↓reduceIte]; exact ih (by linarith)
+
 private lemma dist_segWalkParam_le {BEdge : Type*} {G : MetricGraph V BEdge Empty}
     [Fact G.IsPreconnected] {x y : G.Point} (p : G.SegWalk x y) (u v : ℝ) :
     dist (segWalkParam p u) (segWalkParam p v) ≤ |v - u| := by
@@ -358,6 +388,7 @@ private lemma dist_segWalkParam_le {BEdge : Type*} {G : MetricGraph V BEdge Empt
           _ ≤ (|t - s| - u) + (v - |t - s|) := add_le_add (hhead_dist hud le_rfl) (by
               rw [htail le_rfl, htail hdv]; exact (ih _ _ (by linarith)).trans_eq (by ring))
           _ = v - u := by ring
+
 private lemma segWalk_exit_edge_le {BEdge : Type*} {G : MetricGraph V BEdge Empty}
     [Fact G.IsPreconnected] (e : BEdge) :
     ∀ {x y : G.Point} (γ : G.SegWalk x y), y ∉ G.openEdgeSet e →
@@ -395,11 +426,13 @@ private lemma segWalk_exit_edge_le {BEdge : Type*} {G : MetricGraph V BEdge Empt
           exact (min_le_left _ _).trans (by linarith [neg_le_abs (b - s.1)])
         · rw [min_eq_right h] at hq
           exact (min_le_right _ _).trans (by linarith [le_abs_self (b - s.1)])
+
 private noncomputable def unitEdgeSeg {Γ : SimpleGraph V} (e : { p : Sym2 V // p ∈ Γ.edgeSet })
     (a b : ℝ) (ha : a ∈ Icc (0 : ℝ) (Γ.toUnitMetricGraph.edgeLen e))
     (hb : b ∈ Icc (0 : ℝ) (Γ.toUnitMetricGraph.edgeLen e)) {x y : Γ.toUnitMetricGraph.Point}
     (hx : Γ.toUnitMetricGraph.edgeMap e a = x) (hy : Γ.toUnitMetricGraph.edgeMap e b = y) :
     Γ.toUnitMetricGraph.SegWalk x y := (MetricGraph.SegWalk.edgeSeg e a b ha hb (.nil _)).cast hx hy
+
 @[simp] private lemma length_unitEdgeSeg {Γ : SimpleGraph V} (e : { p : Sym2 V // p ∈ Γ.edgeSet })
     (a b : ℝ) (ha : a ∈ Icc (0 : ℝ) (Γ.toUnitMetricGraph.edgeLen e))
     (hb : b ∈ Icc (0 : ℝ) (Γ.toUnitMetricGraph.edgeLen e)) {x y : Γ.toUnitMetricGraph.Point}
@@ -438,6 +471,7 @@ theorem SimpleGraph.dist_toUnitMetricGraph_vertex_vertex (u v : V) :
           (abs_nonneg _)).trans_eq (mul_one _))
       (fun r ↦ Empty.elim r) (.vertex u) (.vertex v)
     simpa [fV, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) (Γ.dist u v))] using hlip
+
 /-- Every closed edge of `Γ.toUnitMetricGraph` embeds isometrically via `edgeMap`. -/
 theorem SimpleGraph.dist_toUnitMetricGraph_edgeMap_eq_abs_sub
     (e : { p : Sym2 V // p ∈ Γ.edgeSet }) {s t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
@@ -450,6 +484,7 @@ theorem SimpleGraph.dist_toUnitMetricGraph_edgeMap_eq_abs_sub
   rw [Γ.toUnitMetricGraph.dist_edgeMap_eq_min e hs ht, Γ.toUnitMetricGraph_edgeLen e, hd]
   have hts : |t - s| ≤ 1 := abs_le.mpr ⟨by linarith [hs.2, ht.1], by linarith [hs.1, ht.2]⟩
   exact min_eq_left (by linarith)
+
 /-- Exact distance from an interior edge point `(.edge e s)` to any point outside `openEdgeSet e`:
 every shortest path exits `e` through `src e` (cost `s`) or `tgt e` (cost `1 - s`). -/
 theorem SimpleGraph.dist_toUnitMetricGraph_edge_of_notMem_openEdgeSet
@@ -470,6 +505,7 @@ theorem SimpleGraph.dist_toUnitMetricGraph_edge_of_notMem_openEdgeSet
     rw [G.edgeMap_coe_Ioo e s, G.edgeMap_edgeLen e] at h
     have habs : |G.edgeLen e - s.1| = 1 - s.1 := abs_of_pos (sub_pos.mpr s.2.2)
     linarith [dist_triangle (MetricGraph.Point.edge e s) (.vertex (G.tgt e)) y, habs]
+
 /-- Exact vertex-to-edge distance in `Γ.toUnitMetricGraph.Point`. -/
 theorem SimpleGraph.dist_toUnitMetricGraph_vertex_edge (u : V)
     (e : { p : Sym2 V // p ∈ Γ.edgeSet }) (t : Ioo (0 : ℝ) (Γ.toUnitMetricGraph.edgeLen e)) :
@@ -484,6 +520,7 @@ theorem SimpleGraph.dist_toUnitMetricGraph_vertex_edge (u : V)
     SimpleGraph.dist_toUnitMetricGraph_vertex_vertex,
     SimpleGraph.dist_toUnitMetricGraph_vertex_vertex, Γ.dist_comm (u := Γ.toUnitMetricGraph.src e),
     Γ.dist_comm (u := Γ.toUnitMetricGraph.tgt e), add_comm t.1, add_comm (1 - t.1)]
+
 /-- Every pair of points in `Γ.toUnitMetricGraph.Point` (for connected `Γ`) is joined by a
 piecewise segment walk realizing the exact shortest-path distance. -/
 theorem SimpleGraph.exists_segWalk_length_eq_dist_toUnitMetricGraph
@@ -545,6 +582,7 @@ theorem SimpleGraph.exists_segWalk_length_eq_dist_toUnitMetricGraph
           (G.edgeMap_edgeLen e)).append q, by
           rw [MetricGraph.SegWalk.length_append, length_unitEdgeSeg, hq, hdist, min_eq_right hle,
             abs_of_pos (sub_pos.mpr s.2.2)]; rfl⟩
+
 /-- For any connected simple graph `Γ`, its unit-edge metric graph realization is geodesic. -/
 instance SimpleGraph.instIsGeodesicSpaceToUnitMetricGraph :
     TauCeti.IsGeodesicSpace Γ.toUnitMetricGraph.Point where
@@ -555,12 +593,14 @@ instance SimpleGraph.instIsGeodesicSpaceToUnitMetricGraph :
         (by rw [one_mul, segWalkParam_of_length_le p hp.le])
         fun s _ t _ hst ↦ (dist_segWalkParam_le p (s * Dist.dist x y) (t * Dist.dist x y)).trans ?_⟩
     rw [← sub_mul, abs_mul, abs_of_nonneg (sub_nonneg.mpr hst), abs_of_nonneg dist_nonneg]
+
 /-- The vertex inclusion `Γ.WithGraphDist → Γ.toUnitMetricGraph.Point` is an exact isometry. -/
 theorem SimpleGraph.isometry_toUnitMetricGraphVertex : Isometry Γ.toUnitMetricGraphVertex :=
   Isometry.of_dist_eq fun x y ↦ by
     rw [SimpleGraph.toUnitMetricGraphVertex_def, SimpleGraph.toUnitMetricGraphVertex_def,
       SimpleGraph.dist_toUnitMetricGraph_vertex_vertex, SimpleGraph.dist_withGraphDist,
       SimpleGraph.realDist_def]
+
 /-- Every point of `Γ.toUnitMetricGraph.Point` lies within distance `1 / 2` of some vertex. -/
 theorem SimpleGraph.exists_vertex_dist_le_half (p : Γ.toUnitMetricGraph.Point) :
     ∃ v : V, Dist.dist (MetricGraph.Point.vertex v : Γ.toUnitMetricGraph.Point) p ≤ 1 / 2 := by
@@ -577,21 +617,25 @@ theorem SimpleGraph.exists_vertex_dist_le_half (p : Γ.toUnitMetricGraph.Point) 
       rw [Γ.toUnitMetricGraph.edgeMap_edgeLen, Γ.toUnitMetricGraph.edgeMap_coe_Ioo, abs_sub_comm,
         abs_of_pos (sub_pos.mpr t.2.2)] at hd
       change Dist.dist _ _ ≤ 1 - t.1 at hd; exact ⟨Γ.toUnitMetricGraph.tgt e, by linarith⟩
+
 /-- The vertex inclusion `Γ.WithGraphDist → Γ.toUnitMetricGraph.Point` is a `(1, 1/2)`-QI. -/
 theorem SimpleGraph.isQuasiIsometry_toUnitMetricGraphVertex_half :
     Metric.IsQuasiIsometry 1 (1 / 2) Γ.toUnitMetricGraphVertex :=
   ⟨(SimpleGraph.isometry_toUnitMetricGraphVertex.isRoughIsometricEmbedding_zero).mono (by norm_num),
    fun p ↦ let ⟨v, hv⟩ := SimpleGraph.exists_vertex_dist_le_half p; ⟨.ofVert v, hv⟩⟩
+
 /-- The vertex inclusion `Γ.WithGraphDist → Γ.toUnitMetricGraph.Point` is a `(1, 1)`-QI. -/
 theorem SimpleGraph.isQuasiIsometry_toUnitMetricGraphVertex :
     Metric.IsQuasiIsometry 1 1 Γ.toUnitMetricGraphVertex :=
   ⟨(SimpleGraph.isometry_toUnitMetricGraphVertex.isRoughIsometricEmbedding_zero).mono zero_le_one,
    fun p ↦ let ⟨v, hv⟩ := SimpleGraph.exists_vertex_dist_le_half p
      ⟨.ofVert v, hv.trans (by norm_num)⟩⟩
+
 /-- `Γ.WithGraphDist` and `Γ.toUnitMetricGraph.Point` are quasi-isometric. -/
 theorem SimpleGraph.isQuasiIsometric_withGraphDist_toUnitMetricGraph :
     Metric.IsQuasiIsometric Γ.WithGraphDist Γ.toUnitMetricGraph.Point :=
   SimpleGraph.isQuasiIsometry_toUnitMetricGraphVertex.isQuasiIsometric
+
 /-- A connected simple graph `Γ` is Gromov hyperbolic iff `Γ.toUnitMetricGraph.Point` is. -/
 theorem SimpleGraph.isGromovHyperbolic_withGraphDist_iff_toUnitMetricGraph :
     Metric.IsGromovHyperbolic Γ.WithGraphDist ↔
@@ -617,6 +661,7 @@ private lemma walk_inv_mul_mem_cayleyBall {S : Set G} (hSymm : S⁻¹ = S) {x y 
       · exact h₁
       · rw [← hSymm, Set.mem_inv, mul_inv_rev, inv_inv]; exact h₂
     exact ⟨u⁻¹ * v, huv, v⁻¹ * z, ih, by group⟩
+
 private lemma exists_walk_mulCayley_of_mem_cayleyBall {S : Set G} :
     ∀ (n : ℕ) {x y : G}, x⁻¹ * y ∈ cayleyBall S n →
       ∃ w : (SimpleGraph.mulCayley S).Walk x y, w.length ≤ n
@@ -632,6 +677,7 @@ private lemma exists_walk_mulCayley_of_mem_cayleyBall {S : Set G} :
         rw [mul_inv_rev, mul_assoc, ← (has : a * s = x⁻¹ * y), inv_mul_cancel_left]
       exact ⟨w.concat ((SimpleGraph.mulCayley_adj S (x * a) y).mpr ⟨hzy, Or.inl (hcalc ▸ hs)⟩),
         by rw [SimpleGraph.Walk.length_concat]; omega⟩
+
 /-- For any `Group.IsFiniteSymmGenSet S`, `SimpleGraph.mulCayley S` is connected. -/
 theorem IsFiniteSymmGenSet.connected_mulCayley {S : Set G} (hS : IsFiniteSymmGenSet S) :
     (SimpleGraph.mulCayley S).Connected where
@@ -639,6 +685,7 @@ theorem IsFiniteSymmGenSet.connected_mulCayley {S : Set G} (hS : IsFiniteSymmGen
     let ⟨n, hn⟩ := hS.exists_mem_cayleyBall (x⁻¹ * y)
     let ⟨w, _⟩ := exists_walk_mulCayley_of_mem_cayleyBall n hn; ⟨w⟩
   nonempty := ⟨1⟩
+
 /-- Shortest-path distance in `SimpleGraph.mulCayley S` equals `Group.cayleyWordDist S`. -/
 theorem IsFiniteSymmGenSet.dist_mulCayley_eq_cayleyWordDist {S : Set G}
     (hS : IsFiniteSymmGenSet S) (x y : G) :
@@ -649,6 +696,7 @@ theorem IsFiniteSymmGenSet.dist_mulCayley_eq_cayleyWordDist {S : Set G}
     exact (SimpleGraph.dist_le w).trans hw
   · obtain ⟨w, hw⟩ := hS.connected_mulCayley.exists_walk_length_eq_dist x y
     rw [← hw]; exact cayleyWordLength_le_of_mem (walk_inv_mul_mem_cayleyBall hS.inv_eq_self w)
+
 /-- Explicit isometric equivalence between `(G, hS.wordMetricSpace)` and `Group.WithWordDist S`. -/
 noncomputable def IsFiniteSymmGenSet.wordMetricEquivWithWordDist {S : Set G}
     (hS : IsFiniteSymmGenSet S) :
@@ -664,6 +712,7 @@ noncomputable def IsFiniteSymmGenSet.wordMetricEquivWithWordDist {S : Set G}
         WithWordDist.toGroup_ofGroup]
       change (wordLength S (x⁻¹ * y) : ℝ) = (cayleyWordDist S x y : ℝ)
       rw [cayleyWordDist_def, cayleyWordLength_eq_wordLength hS.one_mem hS.inv_eq_self] }
+
 /-- Explicit isometric equivalence between `(G, hS.wordMetricSpace)` and
 `SimpleGraph.WithGraphDist (SimpleGraph.mulCayley S)`. -/
 noncomputable def IsFiniteSymmGenSet.wordMetricEquivWithGraphDist {S : Set G}
@@ -679,6 +728,7 @@ noncomputable def IsFiniteSymmGenSet.wordMetricEquivWithGraphDist {S : Set G}
       rw [SimpleGraph.dist_withGraphDist, SimpleGraph.realDist_def,
         SimpleGraph.WithGraphDist.toVert_ofVert, SimpleGraph.WithGraphDist.toVert_ofVert,
         hS.dist_mulCayley_eq_cayleyWordDist x y]; rfl }
+
 /-- For any `Group.IsFiniteSymmGenSet S`, `(G, hS.wordMetricSpace)` is $0$-roughly geodesic. -/
 theorem IsFiniteSymmGenSet.isRoughlyGeodesicWith_zero {S : Set G} (hS : IsFiniteSymmGenSet S) :
     @Metric.IsRoughlyGeodesicWith 0 G hS.wordMetricSpace.toPseudoMetricSpace := by
@@ -692,11 +742,13 @@ theorem IsFiniteSymmGenSet.isRoughlyGeodesicWith_zero {S : Set G} (hS : IsFinite
   have hdist : dist (γ i).toGroup (γ j).toGroup = dist (γ i) (γ j) :=
     (hS.wordMetricEquivWithWordDist.dist_eq (γ i).toGroup (γ j).toGroup).symm
   simpa only [hdist] using hγ hij hjN
+
 /-- For any `Group.IsFiniteSymmGenSet S`, `(G, hS.wordMetricSpace)` is roughly geodesic. -/
 theorem IsFiniteSymmGenSet.isRoughlyGeodesic {S : Set G} (hS : IsFiniteSymmGenSet S) :
     @Metric.IsRoughlyGeodesic G hS.wordMetricSpace.toPseudoMetricSpace :=
   @Metric.IsRoughlyGeodesicWith.isRoughlyGeodesic 0 G hS.wordMetricSpace.toPseudoMetricSpace
     hS.isRoughlyGeodesicWith_zero
+
 private lemma subset_symmUnit_pow_of_isFiniteSymmGenSet {S₁ S₂ : Set G}
     (hS₁ : IsFiniteSymmGenSet S₁) (hS₂ : IsFiniteSymmGenSet S₂) :
     ∃ m : ℕ, S₁ ⊆ symmUnit S₂ ^ m := by
@@ -708,6 +760,7 @@ private lemma subset_symmUnit_pow_of_isFiniteSymmGenSet {S₁ S₂ : Set G}
     rw [symmUnit_def, hS₂.inv_eq_self, Set.union_self,
       Set.union_eq_left.mpr (Set.singleton_subset_iff.mpr hS₂.one_mem)]
   simpa [hsym, cayleyBall_def] using hmem
+
 /-- Any two `IsFiniteSymmGenSet`s on `G` induce quasi-isometric word metrics. -/
 theorem IsFiniteSymmGenSet.isQuasiIsometric_wordMetricSpace {S₁ S₂ : Set G}
     (hS₁ : IsFiniteSymmGenSet S₁) (hS₂ : IsFiniteSymmGenSet S₂) :
@@ -728,6 +781,7 @@ theorem IsFiniteSymmGenSet.isQuasiIsometric_wordMetricSpace {S₁ S₂ : Set G}
         _ hS₂.wordMetricSpace.toPseudoMetricSpace
         (@IsometryEquiv.symm G (WithWordDist S₂)
           hS₂.wordMetricSpace.toPseudoEMetricSpace _ hS₂.wordMetricEquivWithWordDist)))
+
 /-- Generator independence of Gromov hyperbolicity for finite symmetric generating sets. -/
 theorem IsFiniteSymmGenSet.isGromovHyperbolic_iff_of_isFiniteSymmGenSet {S₁ S₂ : Set G}
     (hS₁ : IsFiniteSymmGenSet S₁) (hS₂ : IsFiniteSymmGenSet S₂) :
@@ -753,6 +807,7 @@ private lemma image_cayleyBall_mulEquiv (e : G ≃* H) (S : Set G) (n : ℕ) :
       exact ⟨e a, ⟨a, ha, rfl⟩, e b, ⟨b, hb, rfl⟩, (map_mul e a b).symm⟩
     · rintro ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, rfl⟩
       exact ⟨a * b, ⟨a, ha, b, hb, rfl⟩, map_mul e a b⟩
+
 private lemma isFiniteSymmGenSet_image_mulEquiv (e : G ≃* H) {S : Set G}
     (hS : Group.IsFiniteSymmGenSet S) : Group.IsFiniteSymmGenSet (e '' S) := by
   refine ⟨hS.finite.image e, ⟨1, hS.one_mem, map_one e⟩, ?_, ?_⟩
@@ -768,6 +823,7 @@ private lemma isFiniteSymmGenSet_image_mulEquiv (e : G ≃* H) {S : Set G}
       (by rw [map_one]; exact one_mem _)
       (fun _ _ _ _ ha hb ↦ by rw [map_mul]; exact mul_mem ha hb)
       (fun _ _ ha ↦ by rw [map_inv]; exact inv_mem ha) hmem
+
 private lemma isWordHyperbolicGroup_of_mulEquiv (e : G ≃* H)
     (hG : TauCeti.IsWordHyperbolicGroup G) : TauCeti.IsWordHyperbolicGroup H := by
   obtain ⟨_, S, hS, hhyp⟩ := hG
@@ -786,10 +842,12 @@ private lemma isWordHyperbolicGroup_of_mulEquiv (e : G ≃* H)
     change (Group.cayleyWordDist (e '' S) (e x) (e y) : ℝ) = (Group.cayleyWordDist S x y : ℝ)
     rw [Group.cayleyWordDist_def, Group.cayleyWordDist_def, ← map_inv, ← map_mul, hlen]⟩
   exact iso.isGromovHyperbolic_iff.mp hhyp
+
 /-- Group isomorphisms preserve word-hyperbolicity (`TauCeti.IsWordHyperbolicGroup`). -/
 theorem MulEquiv.isWordHyperbolicGroup_iff (e : G ≃* H) :
     TauCeti.IsWordHyperbolicGroup G ↔ TauCeti.IsWordHyperbolicGroup H :=
   ⟨isWordHyperbolicGroup_of_mulEquiv e, isWordHyperbolicGroup_of_mulEquiv e.symm⟩
+
 private lemma isCATZeroGroup_of_mulEquiv (e : G ≃* H) (hG : TauCeti.IsCATZeroGroup G) :
     TauCeti.IsCATZeroGroup H := by
   rcases hG with ⟨X, hne, hMS, hPS, hCAT, hAct, hIso, hPD, K, hK, hcov⟩
@@ -802,6 +860,7 @@ private lemma isCATZeroGroup_of_mulEquiv (e : G ≃* H) (hG : TauCeti.IsCATZeroG
   refine ⟨X, hne, hMS, hPS, hCAT, actH, isoH, pdH, K, hK, fun x ↦ ?_⟩
   obtain ⟨g, hg⟩ := hcov x; refine ⟨e g, ?_⟩
   change e.symm (e g) • x ∈ K; rwa [e.symm_apply_apply]
+
 /-- Group isomorphisms preserve the $\mathrm{CAT}(0)$ group property (`TauCeti.IsCATZeroGroup`). -/
 theorem MulEquiv.isCATZeroGroup_iff (e : G ≃* H) :
     TauCeti.IsCATZeroGroup G ↔ TauCeti.IsCATZeroGroup H :=
@@ -818,12 +877,14 @@ theorem IsWordHyperbolicGroup.isGromovHyperbolic (hG : IsWordHyperbolicGroup G) 
     (hS : Group.IsFiniteSymmGenSet S) :
     @Metric.IsGromovHyperbolic G hS.wordMetricSpace.toPseudoMetricSpace :=
   let ⟨_, _, hS₀, hhyp⟩ := hG; (hS₀.isGromovHyperbolic_iff_of_isFiniteSymmGenSet hS).mp hhyp
+
 /-- Given `hS : Group.IsFiniteSymmGenSet S`, `G` is word-hyperbolic iff `(G, d_S)` is hyperbolic. -/
 theorem isWordHyperbolicGroup_iff_of_isFiniteSymmGenSet {S : Set G}
     (hS : Group.IsFiniteSymmGenSet S) :
     IsWordHyperbolicGroup G ↔
       @Metric.IsGromovHyperbolic G hS.wordMetricSpace.toPseudoMetricSpace :=
   ⟨fun hG ↦ hG.isGromovHyperbolic hS, fun h ↦ ⟨hS.fg, S, hS, h⟩⟩
+
 /-- Word-hyperbolicity from a QI embedding into a roughly geodesic Gromov-hyperbolic space. -/
 theorem isWordHyperbolicGroup_of_isQuasiIsometricEmbedding {Y : Type*} [PseudoMetricSpace Y]
     [Metric.IsRoughlyGeodesic Y] [Metric.IsGromovHyperbolic Y]
@@ -833,6 +894,7 @@ theorem isWordHyperbolicGroup_of_isQuasiIsometricEmbedding {Y : Type*} [PseudoMe
   (isWordHyperbolicGroup_iff_of_isFiniteSymmGenSet hS).mpr
     (@Metric.IsQuasiIsometricEmbedding.isGromovHyperbolic_of_isRoughlyGeodesic G Y
       hS.wordMetricSpace.toPseudoMetricSpace _ hS.isRoughlyGeodesic _ _ L C f hf)
+
 /-- Obstruction to word-hyperbolicity via a QI embedding of a non-hyperbolic space into `(G, d_S)`.
 -/
 theorem not_isWordHyperbolicGroup_of_isQuasiIsometricEmbedding {X : Type*} [PseudoMetricSpace X]
@@ -843,6 +905,7 @@ theorem not_isWordHyperbolicGroup_of_isQuasiIsometricEmbedding {X : Type*} [Pseu
   hX (@Metric.IsQuasiIsometricEmbedding.isGromovHyperbolic_of_isRoughlyGeodesic X G
     _ hS.wordMetricSpace.toPseudoMetricSpace _ hS.isRoughlyGeodesic (hG.isGromovHyperbolic hS)
     L C f hf)
+
 /-- `G` is word-hyperbolic iff `(SimpleGraph.mulCayley S).toUnitMetricGraph.Point` is hyperbolic. -/
 theorem isWordHyperbolicGroup_iff_toUnitMetricGraph_mulCayley {S : Set G}
     (hS : Group.IsFiniteSymmGenSet S) :
@@ -854,14 +917,17 @@ theorem isWordHyperbolicGroup_iff_toUnitMetricGraph_mulCayley {S : Set G}
   exact (@IsometryEquiv.isGromovHyperbolic_iff G (SimpleGraph.mulCayley S).WithGraphDist
     hS.wordMetricSpace.toPseudoMetricSpace _ hS.wordMetricEquivWithGraphDist).trans
     SimpleGraph.isGromovHyperbolic_withGraphDist_iff_toUnitMetricGraph
+
 private lemma insertOne_isFiniteSymmGenSet {S : Set G} (hfin : S.Finite) (hSymm : S⁻¹ = S)
     (hgen : Subgroup.closure S = ⊤) : Group.IsFiniteSymmGenSet (insert (1 : G) S) :=
   ⟨hfin.insert 1, Set.mem_insert 1 S, by rw [Set.inv_insert, inv_one, hSymm],
     by rw [Subgroup.closure_insert_one, hgen]⟩
+
 private lemma isGromovHyperbolic_toUnitMetricGraph_congr {V : Type*} {Γ₁ Γ₂ : SimpleGraph V}
     (h : Γ₁ = Γ₂) [Fact Γ₁.Connected] [Fact Γ₂.Connected] :
     Metric.IsGromovHyperbolic Γ₁.toUnitMetricGraph.Point ↔
       Metric.IsGromovHyperbolic Γ₂.toUnitMetricGraph.Point := by subst h; rfl
+
 variable (G) in
 /-- Metric Cayley graph characterization of word-hyperbolic groups without requiring `1 ∈ S`. -/
 theorem isWordHyperbolicGroup_iff_exists_unitMetricGraph_mulCayley :
@@ -899,10 +965,12 @@ noncomputable def euclideanFinTwoIsoComplex : EuclideanSpace ℝ (Fin 2) ≃ᵢ 
     rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, Complex.dist_eq, Complex.sq_norm, Complex.normSq_apply,
       EuclideanSpace.dist_sq_eq]
     simp only [Fin.sum_univ_two, Real.dist_eq, sq_abs, Complex.sub_re, Complex.sub_im]; ring
+
 @[simp, grind =] lemma norm_euclideanFinTwoIsoComplex (v : EuclideanSpace ℝ (Fin 2)) :
     ‖euclideanFinTwoIsoComplex v‖ = ‖v‖ := by
   have h0 : euclideanFinTwoIsoComplex 0 = 0 := Complex.ext rfl rfl
   simpa [h0, dist_zero_right] using euclideanFinTwoIsoComplex.dist_eq v 0
+
 /-- Induced isometric equivalence `PoincareBall (EuclideanSpace ℝ (Fin 2)) ≃ᵢ PoincareBall ℂ`. -/
 noncomputable def poincareBallFinTwoIsoComplex :
     PoincareBall (EuclideanSpace ℝ (Fin 2)) ≃ᵢ PoincareBall ℂ where
@@ -937,8 +1005,10 @@ noncomputable def toPoincareBall (z : UpperHalfPlane) :
     simpa only [Metric.PoincareBall.val_ofBall, heq] using
       (UpperHalfPlane.discCoordinateHomeomorph z).symm_apply_apply τ
   right_inv w := Subtype.ext <| UpperHalfPlane.discCoordinate_discCoordinateHomeomorph_symm z _
+
 @[simp, grind =] lemma val_toPoincareBall (z τ : UpperHalfPlane) :
     (toPoincareBall z τ).1 = UpperHalfPlane.discCoordinate z τ := rfl
+
 /-- Exact distance doubling under `UpperHalfPlane.toPoincareBall`:
 `dist τ σ = 2 * dist (toPoincareBall z τ) (toPoincareBall z σ)`. -/
 theorem dist_toPoincareBall (z τ σ : UpperHalfPlane) :
@@ -994,6 +1064,7 @@ noncomputable def isoUpperHalfPlane :
     rw [UpperHalfPlane.dist_toPoincareBall ⟨Complex.I, by simp⟩, e.apply_symm_apply,
       e.apply_symm_apply, Metric.poincareBallFinTwoIsoComplex.dist_eq,
       dist_hyperboloidToPoincare]
+
 /-- Every hyperboloid space `HyperboloidSpace E` is Gromov hyperbolic. -/
 instance instIsGromovHyperbolic {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     Metric.IsGromovHyperbolic (HyperboloidSpace E) := Metric.IsCATNegOneSpace.isGromovHyperbolic
@@ -1006,14 +1077,17 @@ namespace UpperHalfPlane
 noncomputable def isoHyperboloidSpace :
     UpperHalfPlane ≃ᵢ HyperboloidSpace (EuclideanSpace ℝ (Fin 2)) :=
   HyperboloidSpace.isoUpperHalfPlane.symm
+
 /-- `UpperHalfPlane` is a geodesic metric space (`TauCeti.IsGeodesicSpace`). -/
 instance instIsGeodesicSpace : TauCeti.IsGeodesicSpace UpperHalfPlane :=
   TauCeti.IsGeodesicSpace.of_isometryEquiv HyperboloidSpace.isoUpperHalfPlane
+
 /-- `UpperHalfPlane` is Gromov $\mathrm{arcosh}(3 / 2)$-hyperbolic. -/
 theorem isGromovHyperbolicWith_arcosh :
     Metric.IsGromovHyperbolicWith (Real.arcosh (3 / 2)) UpperHalfPlane :=
   isoHyperboloidSpace.isometry.isGromovHyperbolicWith
     Metric.IsCATNegOneSpace.isGromovHyperbolicWith
+
 /-- `UpperHalfPlane` is Gromov hyperbolic (`Metric.IsGromovHyperbolic`). -/
 instance instIsGromovHyperbolic : Metric.IsGromovHyperbolic UpperHalfPlane :=
   isGromovHyperbolicWith_arcosh.isGromovHyperbolic
@@ -1028,6 +1102,7 @@ namespace Metric
 theorem isRoughlyGeodesicWith_one_and_isGromovHyperbolic_real :
     IsRoughlyGeodesicWith 1 ℝ ∧ IsGromovHyperbolic ℝ :=
   ⟨TauCeti.IsGeodesicSpace.isRoughlyGeodesicWith_one, inferInstance⟩
+
 /-- Witness that `EuclideanSpace ℝ (Fin 2)` is $1$-roughly geodesic while non-hyperbolic. -/
 theorem isRoughlyGeodesic_and_not_isGromovHyperbolic_euclideanSpace_fin_two :
     IsRoughlyGeodesicWith 1 (EuclideanSpace ℝ (Fin 2)) ∧
@@ -1044,15 +1119,18 @@ namespace Group
 def intProdSymmGenSet : Set (Multiplicative (ℤ × ℤ)) :=
   {Multiplicative.ofAdd (0, 0), Multiplicative.ofAdd (1, 0), Multiplicative.ofAdd (-1, 0),
     Multiplicative.ofAdd (0, 1), Multiplicative.ofAdd (0, -1)}
+
 lemma intProdSymmGenSet_def :
     intProdSymmGenSet =
       {Multiplicative.ofAdd (0, 0), Multiplicative.ofAdd (1, 0), Multiplicative.ofAdd (-1, 0),
         Multiplicative.ofAdd (0, 1), Multiplicative.ofAdd (0, -1)} := rfl
+
 @[simp, grind =] lemma mem_intProdSymmGenSet_iff {x : Multiplicative (ℤ × ℤ)} :
     x ∈ intProdSymmGenSet ↔
       x = Multiplicative.ofAdd (0, 0) ∨ x = Multiplicative.ofAdd (1, 0) ∨
       x = Multiplicative.ofAdd (-1, 0) ∨ x = Multiplicative.ofAdd (0, 1) ∨
       x = Multiplicative.ofAdd (0, -1) := by simp [intProdSymmGenSet_def]
+
 /-- `Group.intProdSymmGenSet` is a finite symmetric generating set of `Multiplicative (ℤ × ℤ)`. -/
 theorem isFiniteSymmGenSet_intProdSymmGenSet : IsFiniteSymmGenSet intProdSymmGenSet := by
   refine ⟨?_, mem_intProdSymmGenSet_iff.mpr (Or.inl rfl), ?_, ?_⟩
@@ -1071,6 +1149,7 @@ theorem isFiniteSymmGenSet_intProdSymmGenSet : IsFiniteSymmGenSet intProdSymmGen
       Multiplicative.toAdd.injective (by simp [toAdd_mul, toAdd_zpow, Prod.smul_mk])]
     exact Subgroup.mul_mem _ (Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) _)
       (Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) _)
+
 private lemma mem_cayleyBall_intProdSymmGenSet_iff (n : ℕ) (x : Multiplicative (ℤ × ℤ)) :
     x ∈ cayleyBall intProdSymmGenSet n ↔
       (Multiplicative.toAdd x).1.natAbs + (Multiplicative.toAdd x).2.natAbs ≤ n := by
@@ -1102,6 +1181,7 @@ private lemma mem_cayleyBall_intProdSymmGenSet_iff (n : ℕ) (x : Multiplicative
           rcases lt_or_gt_of_ne hb0 with _ | _ <;>
             [exact step (a, b + 1) (0, -1) (by omega) (by simp) (by omega) (by omega);
              exact step (a, b - 1) (0, 1) (by omega) (by simp) (by omega) (by omega)]
+
 /-- Exact $\ell^1$ Manhattan formula for Cayley word length on `Multiplicative (ℤ × ℤ)`. -/
 theorem cayleyWordLength_intProdSymmGenSet (x : Multiplicative (ℤ × ℤ)) :
     cayleyWordLength intProdSymmGenSet x =
@@ -1152,6 +1232,7 @@ theorem not_isWordHyperbolicGroup_multiplicative_int_prod :
   have hfl0 := hfl (x 0) (y 0); have hfl1 := hfl (x 1) (y 1)
   have h0_le := hcoord 0; have h1_le := hcoord 1
   rw [hdist]; exact ⟨by linarith [dist_nonneg (x := x) (y := y)], by linarith⟩
+
 /-- Negative witness: `Multiplicative ℤ × Multiplicative ℤ` is not word-hyperbolic. -/
 theorem not_isWordHyperbolicGroup_prod_multiplicative_int :
     ¬ IsWordHyperbolicGroup (Multiplicative ℤ × Multiplicative ℤ) := by

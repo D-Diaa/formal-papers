@@ -183,10 +183,12 @@ theorem IsStrictlyLowerTriangular.comp {deg : I → ℝ} {Γ₁ Γ₂ : (∀ a, 
     IsStrictlyLowerTriangular deg (Γ₁.comp Γ₂) := fun τ b hτ ↦ by
   rw [comp_apply, hΓ₁ (Γ₂ τ) b fun a hba ↦ ?_, hΓ₂ τ b hτ]
   rw [hΓ₂ τ a fun c hac ↦ hτ c (hba.trans hac), hτ a hba]
+
 private lemma strict_sub_id_vanish {deg : I → ℝ} {Γ : (∀ a, T a) →L[ℝ] (∀ a, T a)}
     (hΓ : IsStrictlyLowerTriangular deg Γ) (τ : ∀ a, T a) (b : I)
     (hτ : ∀ a : I, deg b < deg a → τ a = 0) :
     (Γ - ContinuousLinearMap.id ℝ (∀ a, T a)) τ b = 0 := by simp [sub_apply, hΓ τ b hτ]
+
 private lemma pow_sub_id_vanish_of_vanish_gt {deg : I → ℝ}
     {Γ : (∀ a, T a) →L[ℝ] (∀ a, T a)} (hΓ : IsStrictlyLowerTriangular deg Γ) :
     ∀ {k : ℕ}, 0 < k → ∀ (τ : ∀ a, T a) (b : I), (∀ a : I, deg b < deg a → τ a = 0) →
@@ -243,6 +245,7 @@ lemma triangularInv_def (Γ : (∀ a, T a) →L[ℝ] (∀ a, T a)) :
     · simp [one_def]
     · intro k _ hk0; simp [zero_pow hk0]
     · exact fun h0 ↦ absurd (mem_range.mpr (Nat.pos_of_ne_zero hcard)) h0
+
 private lemma one_add_mul_neumann_sum {M : Type*} [Ring M] [Module ℝ M]
     [SMulCommClass ℝ M M] [IsScalarTower ℝ M M] (N : M) :
     ∀ m : ℕ, (1 + N) * (∑ k ∈ range m, (-1 : ℝ) ^ k • N ^ k) = 1 - (-1 : ℝ) ^ m • N ^ m
@@ -250,6 +253,7 @@ private lemma one_add_mul_neumann_sum {M : Type*} [Ring M] [Module ℝ M]
   | m + 1 => by
     rw [sum_range_succ, mul_add, one_add_mul_neumann_sum N m, mul_smul_comm, add_mul, one_mul,
       ← pow_succ', pow_succ (-1 : ℝ) m, mul_neg_one, neg_smul, smul_add]; abel
+
 private lemma neumann_sum_mul_one_add {M : Type*} [Ring M] [Module ℝ M]
     [SMulCommClass ℝ M M] [IsScalarTower ℝ M M] (N : M) :
     ∀ m : ℕ, (∑ k ∈ range m, (-1 : ℝ) ^ k • N ^ k) * (1 + N) = 1 - (-1 : ℝ) ^ m • N ^ m
@@ -310,6 +314,7 @@ lower-triangularity, diagonal vanishing $P_x(x) = 0$, and algebraic recentering.
   (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, (Γ x y).comp (Γ y z) = Γ x z) ∧
   (∀ x ∈ S, ∀ y ∈ S, IsStrictlyLowerTriangular deg (Γ x y)) ∧ (∀ x ∈ S, P x x = 0) ∧
   (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, ∀ τ, P x z (Γ x y τ) - P x y (Γ x y τ) = P y z τ - P y y τ)
+
 /-- Definitional unfolding of `IsAlgebraicModelOn`. -/
 lemma isAlgebraicModelOn_def (deg : I → ℝ) (S : Set X)
     (P : X → X → ((∀ a, T a) →L[ℝ] E)) (Γ : X → X → ((∀ a, T a) →L[ℝ] (∀ a, T a))) :
@@ -617,6 +622,7 @@ theorem isStrictlyLowerTriangular_polyTaylorTransport (N : ℕ) (x y : ℝ) :
       simp only [polyIntDeg_apply]; linarith [Nat.cast_lt (α := ℝ).mpr hkm]
     simp [hτ m hdeg]
   · exact fun hk ↦ absurd (mem_filter.mpr ⟨mem_univ k, le_rfl⟩) hk
+
 private lemma sum_filter_le_flip {N : ℕ} (F : Fin (N + 1) → Fin (N + 1) → ℝ) :
     (∑ k : Fin (N + 1), ∑ m ∈ univ.filter (k ≤ ·), F k m) =
       ∑ m : Fin (N + 1), ∑ k ∈ univ.filter (· ≤ m), F k m := by
@@ -626,6 +632,7 @@ private lemma sum_filter_le_flip {N : ℕ} (F : Fin (N + 1) → Fin (N + 1) → 
   · rintro ⟨k, m⟩ hp; simp only [mem_sigma, mem_univ, mem_filter, true_and] at hp ⊢; exact hp
   · rintro ⟨m, k⟩ hp; simp only [mem_sigma, mem_univ, mem_filter, true_and] at hp
     exact ⟨⟨k, m⟩, mem_sigma.mpr ⟨mem_univ _, mem_filter.mpr ⟨mem_univ _, hp⟩⟩, rfl⟩
+
 private lemma choose_mul_choose_eq (m l k : ℕ) (hkl : k ≤ l) :
     (l.choose k : ℝ) * (m.choose l : ℝ) = (m.choose k : ℝ) * ((m - k).choose (l - k) : ℝ) := by
   have hr : (m.choose l : ℝ) * (l.choose k : ℝ) =
@@ -675,6 +682,7 @@ theorem polyTaylorTransport_comp (N : ℕ) (x y z : ℝ) :
         rw [choose_mul_choose_eq m.1 l.1 k.1 hkl,
           show m.1 - k.1 - (l.1 - k.1) = m.1 - l.1 by omega]; ring
   rw [hbij, ← add_pow (x - y) (y - z) (m.1 - k.1), show x - y + (y - z) = x - z by ring]; ring
+
 private lemma polyTaylor_binom_recenter_term (m : ℕ) (x y z : ℝ) :
     ∑ k ∈ range (m + 1), (m.choose k : ℝ) * (x - y) ^ (m - k) *
         (((z - x) ^ (k + 1) - (y - x) ^ (k + 1)) / ((k : ℝ) + 1)) =
@@ -740,6 +748,7 @@ theorem polyTaylorIncrement_sub_eq (N : ℕ) (x y z : ℝ) (τ : Fin (N + 1) →
         mem_filter.mpr ⟨mem_univ _, Nat.lt_succ_iff.mp (mem_range.mp hj)⟩, rfl⟩)
       (fun _ _ ↦ rfl)
   rw [hbij, polyTaylor_binom_recenter_term, mul_div_assoc]
+
 private lemma norm_polyTaylorIncrement_single_le {N : ℕ} (x y : ℝ) (k : Fin (N + 1))
     (τ : Fin (N + 1) → ℝ) (hτ : ∀ c : Fin (N + 1), c ≠ k → τ c = 0) :
     ‖polyTaylorIncrement N x y τ‖ ≤ 1 * ‖τ k‖ * dist x y ^ polyIntDeg k := by
@@ -752,6 +761,7 @@ private lemma norm_polyTaylorIncrement_single_le {N : ℕ} (x y : ℝ) (k : Fin 
       (by exact_mod_cast Nat.succ_pos k.1)
   · intro c _ hck; simp [hτ c hck]
   · exact fun hk ↦ absurd (mem_univ k) hk
+
 private lemma norm_polyTaylorTransport_single_le {N : ℕ} (x y : ℝ) (a b : Fin (N + 1))
     (hba : polyIntDeg b < polyIntDeg a) (τ : Fin (N + 1) → ℝ)
     (hτ : ∀ c : Fin (N + 1), c ≠ a → τ c = 0) :
@@ -798,6 +808,7 @@ variable {I : Type*} {T : I → Type*}
 /-- Two-point local increment germ $A_f(s, t) = P_s(t)(f(s))$ of $P$ and $f$. -/
 def modelLocalGerm (P : ℝ → ℝ → ((∀ a, T a) →L[ℝ] E)) (f : ℝ → ∀ a, T a) (s t : ℝ) : E :=
   P s t (f s)
+
 /-- Definitional unfolding of `modelLocalGerm`. -/
 lemma modelLocalGerm_def (P : ℝ → ℝ → ((∀ a, T a) →L[ℝ] E)) (f : ℝ → ∀ a, T a) :
     modelLocalGerm P f = fun s t ↦ P s t (f s) := by rfl

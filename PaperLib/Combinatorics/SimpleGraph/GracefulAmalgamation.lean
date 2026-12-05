@@ -74,6 +74,7 @@ theorem vertexAmalgamSetoid_r_iff {V W : Type*} {v₀ : V} {u₀ : W} {x y : V �
 with `u₀ : W`. -/
 def VertexAmalgamCarrier {V W : Type*} (v₀ : V) (u₀ : W) : Type _ :=
   Quotient (vertexAmalgamSetoid v₀ u₀)
+
 theorem vertexAmalgamCarrier_def {V W : Type*} (v₀ : V) (u₀ : W) :
     VertexAmalgamCarrier v₀ u₀ = Quotient (vertexAmalgamSetoid v₀ u₀) := by rfl
 
@@ -91,14 +92,17 @@ private lemma amalgam_mk_inl_eq_inl {V W : Type*} {v₀ : V} {u₀ : W} {x x' : 
     (Quotient.mk (vertexAmalgamSetoid v₀ u₀) (Sum.inl x) =
       Quotient.mk (vertexAmalgamSetoid v₀ u₀) (Sum.inl x')) ↔ x = x' := by
   rw [Quotient.eq]; simp [vertexAmalgamSetoid_r_iff]
+
 private lemma amalgam_mk_inr_eq_inr {V W : Type*} {v₀ : V} {u₀ : W} {y y' : W} :
     (Quotient.mk (vertexAmalgamSetoid v₀ u₀) (Sum.inr y) =
       Quotient.mk (vertexAmalgamSetoid v₀ u₀) (Sum.inr y')) ↔ y = y' := by
   rw [Quotient.eq]; simp [vertexAmalgamSetoid_r_iff]
+
 private lemma amalgam_mk_inl_eq_inr {V W : Type*} {v₀ : V} {u₀ : W} {x : V} {y : W} :
     (Quotient.mk (vertexAmalgamSetoid v₀ u₀) (Sum.inl x) =
       Quotient.mk (vertexAmalgamSetoid v₀ u₀) (Sum.inr y)) ↔ x = v₀ ∧ y = u₀ := by
   rw [Quotient.eq]; simp [vertexAmalgamSetoid_r_iff]
+
 private lemma amalgam_mk_inr_eq_inl {V W : Type*} {v₀ : V} {u₀ : W} {y : W} {x : V} :
     (Quotient.mk (vertexAmalgamSetoid v₀ u₀) (Sum.inr y) =
       Quotient.mk (vertexAmalgamSetoid v₀ u₀) (Sum.inl x)) ↔ y = u₀ ∧ x = v₀ := by
@@ -158,6 +162,7 @@ theorem vertexAmalgamInl_eq_inr {V W : Type*} (G : SimpleGraph V) (v₀ : V)
     {H : SimpleGraph W} {u₀ : W} {x : V} {y : W} :
     vertexAmalgamInl G v₀ H u₀ x = vertexAmalgamInr G v₀ H u₀ y ↔ x = v₀ ∧ y = u₀ :=
   amalgam_mk_inl_eq_inr
+
 @[simp, grind =] theorem vertexAmalgamInr_eq_inl_iff {V W : Type*} {G : SimpleGraph V} {v₀ : V}
     {H : SimpleGraph W} {u₀ : W} {y : W} {x : V} :
     vertexAmalgamInr G v₀ H u₀ y = vertexAmalgamInl G v₀ H u₀ x ↔ y = u₀ ∧ x = v₀ :=
@@ -189,6 +194,7 @@ theorem vertexAmalgam_adj {V W : Type*} {G : SimpleGraph V} {v₀ : V}
   · rintro (⟨hy, hG⟩ | ⟨hx, hH⟩)
     · exact Or.inl ⟨x, v₀, rfl, hy ▸ (vertexAmalgamInl_eq_inr G v₀ H u₀).symm, hG⟩
     · exact Or.inr ⟨u₀, y, hx ▸ vertexAmalgamInl_eq_inr G v₀ H u₀, rfl, hH⟩
+
 @[simp, grind =] theorem vertexAmalgam_adj_inr_inl {V W : Type*} {G : SimpleGraph V} {v₀ : V}
     {H : SimpleGraph W} {u₀ : W} {y : W} {x : V} :
     (vertexAmalgam G v₀ H u₀).Adj (vertexAmalgamInr G v₀ H u₀ y)
@@ -218,6 +224,7 @@ def vertexAmalgamLift {V W α : Type*} {v₀ : V} {u₀ : W}
 @[simp, grind =] theorem vertexAmalgamLift_inl {V W α : Type*} {G : SimpleGraph V} {v₀ : V}
     {H : SimpleGraph W} {u₀ : W} (f : V → α) (g : W → α) (h : f v₀ = g u₀) (x : V) :
     vertexAmalgamLift f g h (vertexAmalgamInl G v₀ H u₀ x) = f x := by rfl
+
 @[simp, grind =] theorem vertexAmalgamLift_inr {V W α : Type*} {G : SimpleGraph V} {v₀ : V}
     {H : SimpleGraph W} {u₀ : W} (f : V → α) (g : W → α) (h : f v₀ = g u₀) (y : W) :
     vertexAmalgamLift f g h (vertexAmalgamInr G v₀ H u₀ y) = g y := by rfl
@@ -241,10 +248,12 @@ def vertexAmalgamSymmIso {V W : Type*} (G : SimpleGraph V) (v₀ : V)
     (H : SimpleGraph W) (u₀ : W) (x : V) :
     vertexAmalgamSymmIso G v₀ H u₀ (vertexAmalgamInl G v₀ H u₀ x) =
       vertexAmalgamInr H u₀ G v₀ x := by rfl
+
 @[simp, grind =] theorem vertexAmalgamSymmIso_inr {V W : Type*} (G : SimpleGraph V) (v₀ : V)
     (H : SimpleGraph W) (u₀ : W) (y : W) :
     vertexAmalgamSymmIso G v₀ H u₀ (vertexAmalgamInr G v₀ H u₀ y) =
       vertexAmalgamInl H u₀ G v₀ y := by rfl
+
 @[simp] theorem vertexAmalgamSymmIso_symm {V W : Type*} (G : SimpleGraph V) (v₀ : V)
     (H : SimpleGraph W) (u₀ : W) :
     (vertexAmalgamSymmIso G v₀ H u₀).symm = vertexAmalgamSymmIso H u₀ G v₀ := by rfl
@@ -273,16 +282,19 @@ def vertexAmalgamCongr {V V' W W' : Type*} {G : SimpleGraph V} {G' : SimpleGraph
     {u₀ : W} {u₀' : W'} (eG : G ≃g G') (hv₀ : eG v₀ = v₀') (eH : H ≃g H') (hu₀ : eH u₀ = u₀')
     (x : V) : vertexAmalgamCongr eG hv₀ eH hu₀ (vertexAmalgamInl G v₀ H u₀ x) =
       vertexAmalgamInl G' v₀' H' u₀' (eG x) := by rfl
+
 @[simp, grind =] theorem vertexAmalgamCongr_inr {V V' W W' : Type*} {G : SimpleGraph V}
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} {H : SimpleGraph W} {H' : SimpleGraph W'}
     {u₀ : W} {u₀' : W'} (eG : G ≃g G') (hv₀ : eG v₀ = v₀') (eH : H ≃g H') (hu₀ : eH u₀ = u₀')
     (y : W) : vertexAmalgamCongr eG hv₀ eH hu₀ (vertexAmalgamInr G v₀ H u₀ y) =
       vertexAmalgamInr G' v₀' H' u₀' (eH y) := by rfl
+
 @[simp, grind =] theorem vertexAmalgamCongr_symm_inl {V V' W W' : Type*} {G : SimpleGraph V}
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} {H : SimpleGraph W} {H' : SimpleGraph W'}
     {u₀ : W} {u₀' : W'} (eG : G ≃g G') (hv₀ : eG v₀ = v₀') (eH : H ≃g H') (hu₀ : eH u₀ = u₀')
     (x' : V') : (vertexAmalgamCongr eG hv₀ eH hu₀).symm (vertexAmalgamInl G' v₀' H' u₀' x') =
       vertexAmalgamInl G v₀ H u₀ (eG.symm x') := by rfl
+
 @[simp, grind =] theorem vertexAmalgamCongr_symm_inr {V V' W W' : Type*} {G : SimpleGraph V}
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} {H : SimpleGraph W} {H' : SimpleGraph W'}
     {u₀ : W} {u₀' : W'} (eG : G ≃g G') (hv₀ : eG v₀ = v₀') (eH : H ≃g H') (hu₀ : eH u₀ = u₀')
@@ -400,14 +412,17 @@ def attachCycleIsoVertexAmalgam {V : Type*} (G : SimpleGraph V) (v₀ : V) {m : 
     (v₀ : V) {m : ℕ} (hm : 3 ≤ m) (x : V) :
     attachCycleIsoVertexAmalgam G v₀ hm (Sum.inl x) =
       vertexAmalgamInl G v₀ (cycleGraph m) ⟨0, by omega⟩ x := by rfl
+
 @[simp, grind =] theorem attachCycleIsoVertexAmalgam_apply_inr {V : Type*} (G : SimpleGraph V)
     (v₀ : V) {m : ℕ} (hm : 3 ≤ m) (i : Fin (m - 1)) :
     attachCycleIsoVertexAmalgam G v₀ hm (Sum.inr i) =
       vertexAmalgamInr G v₀ (cycleGraph m) ⟨0, by omega⟩ ⟨i.val + 1, by omega⟩ := by rfl
+
 @[simp, grind =] theorem attachCycleIsoVertexAmalgam_symm_inl {V : Type*} (G : SimpleGraph V)
     (v₀ : V) {m : ℕ} (hm : 3 ≤ m) (x : V) :
     (attachCycleIsoVertexAmalgam G v₀ hm).symm
         (vertexAmalgamInl G v₀ (cycleGraph m) ⟨0, by omega⟩ x) = Sum.inl x := by rfl
+
 @[simp, grind =] theorem attachCycleIsoVertexAmalgam_symm_inr {V : Type*} (G : SimpleGraph V)
     (v₀ : V) {m : ℕ} (hm : 3 ≤ m) (k : Fin m) :
     (attachCycleIsoVertexAmalgam G v₀ hm).symm
@@ -427,16 +442,19 @@ def attachCycleIsoVertexAmalgamAt {V : Type*} (G : SimpleGraph V) (v₀ : V) {m 
     (v₀ : V) {m : ℕ} (hm : 3 ≤ m) (u₀ : Fin m) (x : V) :
     attachCycleIsoVertexAmalgamAt G v₀ hm u₀ (Sum.inl x) =
       vertexAmalgamInl G v₀ (cycleGraph m) u₀ x := by simp [attachCycleIsoVertexAmalgamAt]
+
 @[simp, grind =] theorem attachCycleIsoVertexAmalgamAt_apply_inr {V : Type*} (G : SimpleGraph V)
     (v₀ : V) {m : ℕ} (hm : 3 ≤ m) (u₀ : Fin m) (i : Fin (m - 1)) :
     attachCycleIsoVertexAmalgamAt G v₀ hm u₀ (Sum.inr i) =
       vertexAmalgamInr G v₀ (cycleGraph m) u₀ (⟨i.val + 1, by omega⟩ + u₀) := by
   simp [attachCycleIsoVertexAmalgamAt]
+
 @[simp, grind =] theorem attachCycleIsoVertexAmalgamAt_symm_inl {V : Type*} (G : SimpleGraph V)
     (v₀ : V) {m : ℕ} (hm : 3 ≤ m) (u₀ : Fin m) (x : V) :
     (attachCycleIsoVertexAmalgamAt G v₀ hm u₀).symm
         (vertexAmalgamInl G v₀ (cycleGraph m) u₀ x) = Sum.inl x := by
   simp [attachCycleIsoVertexAmalgamAt]
+
 @[simp, grind =] theorem attachCycleIsoVertexAmalgamAt_symm_inr {V : Type*} (G : SimpleGraph V)
     (v₀ : V) {m : ℕ} (hm : 3 ≤ m) (u₀ k : Fin m) :
     (attachCycleIsoVertexAmalgamAt G v₀ hm u₀).symm
@@ -478,6 +496,7 @@ noncomputable def vertexAmalgamLabeling {V W : Type*} (G : SimpleGraph V) (v₀ 
       (if fH u₀ ≤ w then fH u₀ else fH u₀ + G.edgeSet.ncard) (fG x + w))
     (fun y ↦ if fH y ≤ w then fH y else fH y + G.edgeSet.ncard)
     (by classical simp)
+
 theorem vertexAmalgamLabeling_def {V W : Type*} (G : SimpleGraph V) (v₀ : V) (fG : V → ℕ)
     (u₀ : W) (fH : W → ℕ) (w : ℕ) :
     vertexAmalgamLabeling G v₀ fG u₀ fH w =
@@ -486,6 +505,7 @@ theorem vertexAmalgamLabeling_def {V W : Type*} (G : SimpleGraph V) (v₀ : V) (
           (if fH u₀ ≤ w then fH u₀ else fH u₀ + G.edgeSet.ncard) (fG x + w))
         (fun y ↦ if fH y ≤ w then fH y else fH y + G.edgeSet.ncard)
         (by classical simp) := by rfl
+
 @[simp, grind =] theorem vertexAmalgamLabeling_inr {V W : Type*} (G : SimpleGraph V) (v₀ : V)
     (fG : V → ℕ) (H : SimpleGraph W) (u₀ : W) (fH : W → ℕ) (w : ℕ) (y : W) :
     vertexAmalgamLabeling G v₀ fG u₀ fH w (vertexAmalgamInr G v₀ H u₀ y) =

@@ -346,17 +346,24 @@ theorem inner_rankOne (h₁ h₂ : E) (y₁ y₂ : F) :
   ContinuousLinearMap.hilbertSchmidtInner_rankOne h₁ h₂ y₁ y₂
 
 @[simp] theorem rankOne_zero_left (y : F) : rankOne (𝕜 := 𝕜) (0 : E) y = 0 := by ext x; simp
+
 @[simp] theorem rankOne_zero_right (h : E) : rankOne (𝕜 := 𝕜) h (0 : F) = 0 := by ext x; simp
+
 theorem rankOne_add_left (h₁ h₂ : E) (y : F) :
     rankOne (𝕜 := 𝕜) (h₁ + h₂) y = rankOne h₁ y + rankOne h₂ y := by ext x; simp [add_smul]
+
 theorem rankOne_add_right (h : E) (y₁ y₂ : F) :
     rankOne (𝕜 := 𝕜) h (y₁ + y₂) = rankOne h y₁ + rankOne h y₂ := by ext x; simp [smul_add]
+
 theorem rankOne_sub_left (h₁ h₂ : E) (y : F) :
     rankOne (𝕜 := 𝕜) (h₁ - h₂) y = rankOne h₁ y - rankOne h₂ y := by ext x; simp [sub_smul]
+
 theorem rankOne_sub_right (h : E) (y₁ y₂ : F) :
     rankOne (𝕜 := 𝕜) h (y₁ - y₂) = rankOne h y₁ - rankOne h y₂ := by ext x; simp [smul_sub]
+
 @[simp] theorem rankOne_smul_left (c : 𝕜) (h : E) (y : F) :
     rankOne (𝕜 := 𝕜) (c • h) y = starRingEnd 𝕜 c • rankOne h y := by ext x; simp [mul_smul]
+
 @[simp] theorem rankOne_smul_right (c : 𝕜) (h : E) (y : F) :
     rankOne (𝕜 := 𝕜) h (c • y) = c • rankOne h y := by ext x; simp [smul_comm _ c]
 
@@ -757,9 +764,11 @@ theorem inner_pureTensor :
 
 @[simp] theorem pureTensor_zero_right {i : ℕ} (h : Fin i → H) :
     pureTensor (𝕜 := 𝕜) h (0 : Y) = 0 := by apply toContinuousMultilinearMap_injective; ext k; simp
+
 theorem pureTensor_add_right {i : ℕ} (h : Fin i → H) (y₁ y₂ : Y) :
     pureTensor (𝕜 := 𝕜) h (y₁ + y₂) = pureTensor h y₁ + pureTensor h y₂ := by
   apply toContinuousMultilinearMap_injective; ext k; simp [smul_add]
+
 @[simp] theorem pureTensor_smul_right {i : ℕ} (c : 𝕜) (h : Fin i → H) (y : Y) :
     pureTensor (𝕜 := 𝕜) h (c • y) = c • pureTensor h y := by
   apply toContinuousMultilinearMap_injective; ext k; simp [smul_comm _ c]

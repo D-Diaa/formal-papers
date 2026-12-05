@@ -48,19 +48,26 @@ namespace BSpline
 
 /-- Centered uniform knot sequence `k - (p - 1) / 2` of degree `p : ℕ`. -/
 noncomputable def cardinalKnot (p : ℕ) (k : ℤ) : ℝ := (k : ℝ) - ((p : ℝ) - 1) / 2
+
 theorem cardinalKnot_def (p : ℕ) : cardinalKnot p = fun k : ℤ ↦ (k : ℝ) - ((p : ℝ) - 1) / 2 := rfl
+
 @[simp, grind =] theorem cardinalKnot_apply (p : ℕ) (k : ℤ) :
     cardinalKnot p k = (k : ℝ) - ((p : ℝ) - 1) / 2 := rfl
+
 theorem cardinalKnot_add_int (p : ℕ) (k n : ℤ) :
     cardinalKnot p (k + n) = cardinalKnot p k + (n : ℝ) := by
   simp only [cardinalKnot_apply, Int.cast_add]; ring
+
 theorem cardinalKnot_succ (p : ℕ) (k : ℤ) :
     cardinalKnot (p + 1) k = cardinalKnot p k - 1 / 2 := by
   simp only [cardinalKnot_apply, Nat.cast_add, Nat.cast_one]; ring
+
 theorem cardinalKnot_mono (p : ℕ) : Monotone (cardinalKnot p) := fun _ _ hij ↦ by
   simp only [cardinalKnot_apply]; linarith [Int.cast_le (R := ℝ).mpr hij]
+
 theorem cardinalKnot_strictMono (p : ℕ) : StrictMono (cardinalKnot p) := fun _ _ hij ↦ by
   simp only [cardinalKnot_apply]; linarith [Int.cast_lt (R := ℝ).mpr hij]
+
 theorem isKnotVector_cardinalKnot (p : ℕ) : IsKnotVector (cardinalKnot p) := by
   refine ⟨cardinalKnot_mono p, Filter.tendsto_atBot_atBot.mpr fun r ↦ ?_,
     Filter.tendsto_atTop_atTop.mpr fun r ↦ ?_⟩
@@ -73,7 +80,9 @@ theorem isKnotVector_cardinalKnot (p : ℕ) : IsKnotVector (cardinalKnot p) := b
 
 /-- Centered cardinal B-spline `M_{p+1}(x)` of degree `p : ℕ` (order `p + 1`). -/
 noncomputable def cardinalBasis (p : ℕ) (x : ℝ) : ℝ := zBasis (cardinalKnot p) p 0 x
+
 theorem cardinalBasis_def (p : ℕ) : cardinalBasis p = fun x ↦ zBasis (cardinalKnot p) p 0 x := rfl
+
 @[grind =] theorem cardinalBasis_apply (p : ℕ) (x : ℝ) :
     cardinalBasis p x = zBasis (cardinalKnot p) p 0 x := rfl
 
@@ -149,20 +158,26 @@ theorem mem_Ico_of_cardinalBasis_ne_zero {p : ℕ} {x : ℝ} (hx : cardinalBasis
 theorem cardinalBasis_eq_zero_of_lt_left (p : ℕ) {x : ℝ} (hx : x < -(((p : ℝ) + 1) / 2)) :
     cardinalBasis p x = 0 := by
   by_contra hne; exact not_le_of_gt hx (mem_Ico_of_cardinalBasis_ne_zero hne).1
+
 theorem cardinalBasis_eq_zero_of_right_le (p : ℕ) {x : ℝ} (hx : ((p : ℝ) + 1) / 2 ≤ x) :
     cardinalBasis p x = 0 := by
   by_contra hne; exact not_lt_of_ge hx (mem_Ico_of_cardinalBasis_ne_zero hne).2
+
 theorem cardinalBasis_eq_zero_of_not_mem_Ico (p : ℕ) {x : ℝ}
     (hx : x ∉ Set.Ico (-(((p : ℝ) + 1) / 2)) (((p : ℝ) + 1) / 2)) :
     cardinalBasis p x = 0 := by by_contra hne; exact hx (mem_Ico_of_cardinalBasis_ne_zero hne)
+
 theorem support_cardinalBasis_subset_Ico (p : ℕ) :
     Function.support (cardinalBasis p) ⊆ Set.Ico (-(((p : ℝ) + 1) / 2)) (((p : ℝ) + 1) / 2) :=
   fun _ hx ↦ mem_Ico_of_cardinalBasis_ne_zero hx
+
 theorem support_cardinalBasis_subset_Icc (p : ℕ) :
     Function.support (cardinalBasis p) ⊆ Set.Icc (-(((p : ℝ) + 1) / 2)) (((p : ℝ) + 1) / 2) :=
   (support_cardinalBasis_subset_Ico p).trans Set.Ico_subset_Icc_self
+
 theorem cardinalBasis_nonneg (p : ℕ) (x : ℝ) : 0 ≤ cardinalBasis p x :=
   zBasis_nonneg (cardinalKnot_mono p) p 0 x
+
 theorem cardinalBasis_le_one (p : ℕ) (x : ℝ) : cardinalBasis p x ≤ 1 :=
   zBasis_le_one (cardinalKnot_mono p) p 0 x
 
@@ -199,6 +214,7 @@ theorem cardinalBasis_pos_of_mem_Ioo (p : ℕ) {x : ℝ}
 /-- Finite set of active integer shift indices at `x : ℝ` for degree `p : ℕ`. -/
 noncomputable def activeCardinalIndices (p : ℕ) (x : ℝ) : Finset ℤ :=
   Finset.Icc (⌊x + ((p : ℝ) + 1) / 2⌋ - (p : ℤ)) ⌊x + ((p : ℝ) + 1) / 2⌋
+
 theorem activeCardinalIndices_def (p : ℕ) (x : ℝ) : activeCardinalIndices p x =
     Finset.Icc (⌊x + ((p : ℝ) + 1) / 2⌋ - (p : ℤ)) ⌊x + ((p : ℝ) + 1) / 2⌋ := rfl
 

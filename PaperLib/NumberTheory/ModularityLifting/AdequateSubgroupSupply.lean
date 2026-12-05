@@ -106,14 +106,17 @@ def adZeroHModLinearEquivTraceZero (k : Type*) [CommRing k] (n : ℕ)
   invFun X := ⟨X.1, TraceZeroPairing.mem_traceZeroSubmodule_iff.mp X.2⟩
   left_inv _ := ThorneAdequacy.AdZeroHMod.ext rfl
   right_inv _ := Subtype.ext rfl
+
 /-- Underlying matrix of `adZeroHModLinearEquivTraceZero k n H x`. -/
 @[simp] theorem coe_adZeroHModLinearEquivTraceZero_apply {k : Type*} [CommRing k] {n : ℕ}
     (H : Subgroup (GeneralLinearGroup (Fin n) k)) (x : ThorneAdequacy.AdZeroHMod k n H) :
     (adZeroHModLinearEquivTraceZero k n H x : Matrix (Fin n) (Fin n) k) = x.val := rfl
+
 /-- Underlying matrix of `(adZeroHModLinearEquivTraceZero k n H).symm X`. -/
 @[simp] theorem val_adZeroHModLinearEquivTraceZero_symm_apply {k : Type*} [CommRing k] {n : ℕ}
     (H : Subgroup (GeneralLinearGroup (Fin n) k)) (X : TraceZeroPairing.traceZeroSubmodule k n) :
     ((adZeroHModLinearEquivTraceZero k n H).symm X).val = X.1 := rfl
+
 /-- $H$-equivariance of `adZeroHModLinearEquivTraceZero` intertwining subgroup conjugation with
 `TraceZeroPairing.traceZeroConjLinearEquiv`. -/
 theorem adZeroHModLinearEquivTraceZero_smul {k : Type*} [CommRing k] {n : ℕ}
@@ -125,6 +128,7 @@ theorem adZeroHModLinearEquivTraceZero_smul {k : Type*} [CommRing k] {n : ℕ}
     TraceZeroPairing.coe_traceZeroConjLinearEquiv_apply,
     coe_adZeroHModLinearEquivTraceZero_apply, ThorneAdequacy.AdZeroHMod.val_conj_smul,
     TraceZeroPairing.conjAct_def]
+
 /-- Canonical $k$-linear isomorphism identifying `ThorneAdequacy.AdZeroHMod k n H` with
 `tracelessAdjointSubmodule H.subtype`. -/
 def adZeroHModEquivTracelessSubtype (k : Type*) [CommRing k] {n : ℕ}
@@ -132,14 +136,17 @@ def adZeroHModEquivTracelessSubtype (k : Type*) [CommRing k] {n : ℕ}
     ThorneAdequacy.AdZeroHMod k n H ≃ₗ[k] tracelessAdjointSubmodule H.subtype :=
   (adZeroHModLinearEquivTraceZero k n H).trans
     (TraceZeroPairing.tracelessAdjointLinearEquiv H.subtype).symm
+
 /-- Underlying matrix of `adZeroHModEquivTracelessSubtype k H x`. -/
 @[simp] theorem toMatrix_adZeroHModEquivTracelessSubtype_apply {k : Type*} [CommRing k] {n : ℕ}
     (H : Subgroup (GeneralLinearGroup (Fin n) k)) (x : ThorneAdequacy.AdZeroHMod k n H) :
     ((adZeroHModEquivTracelessSubtype k H x).1).toMatrix = x.val := rfl
+
 /-- Underlying matrix of `(adZeroHModEquivTracelessSubtype k H).symm y`. -/
 @[simp] theorem val_adZeroHModEquivTracelessSubtype_symm_apply {k : Type*} [CommRing k] {n : ℕ}
     (H : Subgroup (GeneralLinearGroup (Fin n) k)) (y : tracelessAdjointSubmodule H.subtype) :
     ((adZeroHModEquivTracelessSubtype k H).symm y).val = y.1.toMatrix := rfl
+
 /-- $H$-equivariance of `adZeroHModEquivTracelessSubtype` intertwining subgroup conjugation. -/
 theorem adZeroHModEquivTracelessSubtype_smul {k : Type*} [CommRing k] {n : ℕ}
     (H : Subgroup (GeneralLinearGroup (Fin n) k)) (h : H) (x : ThorneAdequacy.AdZeroHMod k n H) :
@@ -151,11 +158,13 @@ theorem adZeroHModEquivTracelessSubtype_smul {k : Type*} [CommRing k] {n : ℕ}
   rw [toMatrix_adZeroHModEquivTracelessSubtype_apply, ThorneAdequacy.AdZeroHMod.val_conj_smul,
     AdjointModule.smul_toMatrix, toMatrix_adZeroHModEquivTracelessSubtype_apply]
   rfl
+
 /-- The scalar $R$-submodule $R \cdot I_n$ inside `AdjointModule ρ₀`. -/
 def scalarAdjointSubmodule {R : Type*} [CommRing R] {G : Type*} [Monoid G] {n : ℕ}
     (ρ₀ : G →* GeneralLinearGroup (Fin n) R) : Submodule R (AdjointModule ρ₀) :=
   (TraceZeroPairing.scalarMatrixSubmodule R n).comap
     (TraceZeroPairing.adjointModuleLinearEquiv ρ₀).toLinearMap
+
 /-- Membership in `scalarAdjointSubmodule ρ₀` agrees with membership of `x.toMatrix` in
 `TraceZeroPairing.scalarMatrixSubmodule R n`. -/
 @[simp] theorem mem_scalarAdjointSubmodule_iff {R : Type*} [CommRing R] {G : Type*} [Monoid G]
@@ -172,6 +181,7 @@ theorem finrank_adZeroHMod {k : Type*} [Field k] {n : ℕ} (hn : 1 ≤ n)
     Module.finrank k (ThorneAdequacy.AdZeroHMod k n H) = n ^ 2 - 1 := by
   rw [LinearEquiv.finrank_eq (adZeroHModLinearEquivTraceZero k n H)]
   exact TraceZeroPairing.finrank_traceZeroSubmodule k hn
+
 /-- Vector-space dimension $\dim_k \mathrm{Ad}^0(\rho_0) = n^2 - 1$ of
 `tracelessAdjointSubmodule ρ₀` over any field $k$ for $n \ge 1$. -/
 theorem finrank_tracelessAdjointSubmodule {k G : Type*} [Field k] [Monoid G] {n : ℕ} (hn : 1 ≤ n)
@@ -179,6 +189,7 @@ theorem finrank_tracelessAdjointSubmodule {k G : Type*} [Field k] [Monoid G] {n 
     Module.finrank k (tracelessAdjointSubmodule ρ₀) = n ^ 2 - 1 := by
   rw [LinearEquiv.finrank_eq (TraceZeroPairing.tracelessAdjointLinearEquiv ρ₀)]
   exact TraceZeroPairing.finrank_traceZeroSubmodule k hn
+
 /-- Internal direct-sum splitting $\mathrm{Ad}(\rho_0) = k \cdot I_n \oplus \mathrm{Ad}^0(\rho_0)$
 on `AdjointModule ρ₀` whenever $(n : k) \neq 0$. -/
 theorem isCompl_scalarAdjointSubmodule_tracelessAdjointSubmodule
@@ -200,6 +211,7 @@ theorem isCompl_scalarAdjointSubmodule_tracelessAdjointSubmodule
     refine ⟨⟨u⟩, ⟨v⟩, hu,
       TraceZeroPairing.mem_tracelessAdjointSubmodule_iff_mem_traceZeroSubmodule.mpr hv, ?_⟩
     exact AdjointModule.ext huv
+
 /-- Contragredient self-duality isomorphism $\mathrm{ad}^0_n(k) \simeq_k (\mathrm{ad}^0_n(k))^*$ on
 `ThorneAdequacy.AdZeroHMod k n H` induced by `adZeroTraceBilin` whenever $(n : k) \neq 0$. -/
 noncomputable def adZeroHModSelfDualEquiv {k : Type*} [Field k] {n : ℕ} (hn : (n : k) ≠ 0)
@@ -208,10 +220,12 @@ noncomputable def adZeroHModSelfDualEquiv {k : Type*} [Field k] {n : ℕ} (hn : 
   (adZeroHModLinearEquivTraceZero k n H).trans <|
     (TraceZeroPairing.adZeroSelfDualEquiv k n hn).trans
       (adZeroHModLinearEquivTraceZero k n H).dualMap
+
 /-- Explicit trace evaluation formula for `adZeroHModSelfDualEquiv`. -/
 @[simp] theorem adZeroHModSelfDualEquiv_apply {k : Type*} [Field k] {n : ℕ} (hn : (n : k) ≠ 0)
     (H : Subgroup (GeneralLinearGroup (Fin n) k)) (x y : ThorneAdequacy.AdZeroHMod k n H) :
     adZeroHModSelfDualEquiv hn H x y = (x.val * y.val).trace := rfl
+
 /-- Contragredient $H$-equivariance of `adZeroHModSelfDualEquiv`:
 $\Phi(h \cdot x)(y) = \Phi(x)(h^{-1} \cdot y)$. -/
 theorem adZeroHModSelfDualEquiv_smul_apply {k : Type*} [Field k] {n : ℕ} (hn : (n : k) ≠ 0)
@@ -245,6 +259,7 @@ def equivariantCocycleLinearMap (eG : G₁ ≃* G₂) (eM : M₁ ≃ₗ[R] M₂)
     rw [hc, map_add, heq, eG.apply_symm_apply]⟩
   map_add' c₁ c₂ := Subtype.ext <| funext fun _ ↦ map_add eM (c₁.1 _) (c₂.1 _)
   map_smul' r c := Subtype.ext <| funext fun _ ↦ map_smul eM r (c.1 _)
+
 /-- Pushforward on `FirstCohomology` induced by `equivariantCocycleLinearMap`. -/
 def equivariantH1LinearMap (eG : G₁ ≃* G₂) (eM : M₁ ≃ₗ[R] M₂)
     (heq : ∀ (g : G₁) (m : M₁), eM (g • m) = eG g • eM m) :
@@ -263,6 +278,7 @@ def equivariantH1LinearMap (eG : G₁ ≃* G₂) (eM : M₁ ≃ₗ[R] M₂)
       change eG.symm g₂ • m - m = c.1 (eG.symm g₂) at hmg
       change eM (c.1 (eG.symm g₂)) = g₂ • eM m - eM m
       rw [← hmg, map_sub, heq, eG.apply_symm_apply])
+
 /-- Transport of `FirstCohomology` as an $R$-linear isomorphism along `eG : G₁ ≃* G₂` and an
 `eG`-equivariant linear isomorphism `eM : M₁ ≃ₗ[R] M₂`. -/
 def firstCohomologyEquivOfLinearEquiv (eG : G₁ ≃* G₂) (eM : M₁ ≃ₗ[R] M₂)
@@ -291,6 +307,7 @@ def firstCohomologyEquivOfLinearEquiv (eG : G₁ ≃* G₂) (eM : M₁ ≃ₗ[R]
         funext g₂
         change eM (eM.symm (c.1 (eG (eG.symm g₂)))) = c.1 g₂
         rw [eG.apply_symm_apply, eM.apply_symm_apply] }
+
 /-- Action of `firstCohomologyEquivOfLinearEquiv` on classes represented by $1$-cocycles. -/
 theorem firstCohomologyEquivOfLinearEquiv_mk (eG : G₁ ≃* G₂) (eM : M₁ ≃ₗ[R] M₂)
     (heq : ∀ (g : G₁) (m : M₁), eM (g • m) = eG g • eM m) (c : oneCocycleSubmodule R G₁ M₁) :
@@ -305,6 +322,7 @@ def firstCohomologyAdZeroLinearEquiv (k : Type*) [CommRing k] {n : ℕ}
       FirstCohomology H (tracelessAdjointSubmodule H.subtype) :=
   firstCohomologyEquivOfLinearEquiv (MulEquiv.refl H)
     (adZeroHModEquivTracelessSubtype k H) (adZeroHModEquivTracelessSubtype_smul H)
+
 /-- Explicit evaluation of `firstCohomologyAdZeroLinearEquiv` on cocycle classes. -/
 theorem firstCohomologyAdZeroLinearEquiv_mk (k : Type*) [CommRing k] {n : ℕ}
     (H : Subgroup (GeneralLinearGroup (Fin n) k))
@@ -314,6 +332,7 @@ theorem firstCohomologyAdZeroLinearEquiv_mk (k : Type*) [CommRing k] {n : ℕ}
       firstCohomologyLinearMk k H (tracelessAdjointSubmodule H.subtype)
         (equivariantCocycleLinearMap (MulEquiv.refl H) (adZeroHModEquivTracelessSubtype k H)
           (adZeroHModEquivTracelessSubtype_smul H) c) := rfl
+
 /-- When `ThorneAdequacy.IsThorneAdequate k H`, the degree-one trace-zero cohomology
 `FirstCohomology H (tracelessAdjointSubmodule H.subtype)` vanishes. -/
 theorem subsingleton_firstCohomology_tracelessAdjoint_of_isThorneAdequate {k : Type*} [Field k]
@@ -321,6 +340,7 @@ theorem subsingleton_firstCohomology_tracelessAdjoint_of_isThorneAdequate {k : T
     (hH : ThorneAdequacy.IsThorneAdequate k H) :
     Subsingleton (FirstCohomology H (tracelessAdjointSubmodule H.subtype)) :=
   (Equiv.subsingleton_congr (firstCohomologyAdZeroLinearEquiv k H).toEquiv).mp hH.h1_adZero
+
 /-- Vanishing of $H^0(G, \mathrm{Ad}^0(\rho_0))$ for any representation $\rho_0 : G \to
 \mathrm{GL}_n(k)$ whose image contains a Thorne-adequate subgroup $H$ when $(n : k) \neq 0$. -/
 theorem fixedPoints_tracelessAdjoint_eq_bot_of_exists_isThorneAdequate_le_range
@@ -353,6 +373,7 @@ theorem fixedPoints_tracelessAdjoint_eq_bot_of_exists_isThorneAdequate_le_range
   apply AdjointModule.ext
   rw [hc, hc0, map_zero]
   rfl
+
 /-- Specialization of `fixedPoints_tracelessAdjoint_eq_bot_of_exists_isThorneAdequate_le_range`
 when `ρ₀.range` itself is Thorne adequate. -/
 theorem fixedPoints_tracelessAdjoint_eq_bot_of_isThorneAdequate_range
@@ -360,6 +381,7 @@ theorem fixedPoints_tracelessAdjoint_eq_bot_of_isThorneAdequate_range
     (hρ₀ : ThorneAdequacy.IsThorneAdequate k ρ₀.range) (hn : (n : k) ≠ 0) :
     fixedPointsSubmodule k G (tracelessAdjointSubmodule ρ₀) = ⊥ :=
   fixedPoints_tracelessAdjoint_eq_bot_of_exists_isThorneAdequate_le_range hρ₀ le_rfl hn
+
 /-- Irreducibility of the standard $k[G]$-representation $k^n$ whenever `ρ₀.range` contains a
 Thorne-adequate subgroup $H \le \mathrm{GL}_n(k)$. -/
 theorem irreducible_stdRep_of_exists_isThorneAdequate_le_range
@@ -380,6 +402,7 @@ private theorem one_le_of_natCast_ne_zero {R : Type*} [AddGroupWithOne R] {m : �
   have hzero : m = 0 := Nat.lt_one_iff.mp (Nat.lt_of_not_ge hlt)
   subst hzero
   exact hm Nat.cast_zero
+
 /-- **Unified Thorne Adequacy, Self-Dual $\mathfrak{sl}_n(k)$, and Mazur $(H_4)$ Deformation
 Rigidity Theorem** (Mazur 1989, §1.2, and Thorne 2012, Definition 2.3): if $\rho_0 : G \to
 \mathrm{GL}_n(k)$ has residual image containing an adequate subgroup $H \le \mathrm{GL}_n(k)$ and
@@ -430,6 +453,7 @@ theorem thorneAdequate_selfDuality_and_mazurRigidity
     ⟨irreducible_stdRep_of_exists_isThorneAdequate_le_range hH hle, hscal,
       preservesSurjectivePullbacks_deformationFunctor_of_hasScalarCentralizer hscal,
       ThorneAdequacy.h4_deformationFunctor_of_exists_isThorneAdequate_le_range hH hle⟩⟩
+
 /-- Direct specialization of `thorneAdequate_selfDuality_and_mazurRigidity` when the residual
 image `ρ₀.range` itself is Thorne adequate over $k$ with $(n : k) \neq 0$. -/
 theorem thorneAdequate_range_selfDuality_and_mazurRigidity
@@ -445,6 +469,7 @@ theorem thorneAdequate_range_selfDuality_and_mazurRigidity
     HasScalarCentralizer ρ₀ ∧ SatisfiesH4 (deformationFunctor (Λ := Λ) ρ₀) := by
   have h := thorneAdequate_selfDuality_and_mazurRigidity (Λ := Λ) hρ₀ le_rfl hn
   exact ⟨h.1.1, h.1.2.2, h.2.1.1, h.2.2.1.2.1, h.2.2.1.2.2.2.2.2, h.2.2.2.2.1, h.2.2.2.2.2.2⟩
+
 /-- **Coprime-Order Adequacy, Self-Duality, and Mazur $(H_4)$ Synthesis** (Thorne 2012, Lemma 2.4):
 if $H \le \mathrm{GL}_n(k)$ is finite with $(|H| : k) \neq 0$, $\mathrm{span}_k(H) = M_n(k)$,
 $H \le \rho_0.\mathrm{range}$, and $(n : k) \neq 0$, then $H$ is Thorne adequate, $\mathfrak{sl}_n$
@@ -501,6 +526,7 @@ theorem sum_smul_eigenProjector_eq {k : Type*} [Field k] {n : ℕ}
     _ = P.val * (∑ i : Fin n, d i • Matrix.single i i (1 : k)) * P⁻¹.val := by
           rw [Finset.mul_sum, Finset.sum_mul]
     _ = P.val * Matrix.diagonal d * P⁻¹.val := by rw [hdiag]
+
 /-- **Rank-One Eigenprojector Avoidance for Split Regular Semisimple Spanning Sets**
 (Thorne 2012, Proposition 2.5): if $S \subseteq M_n(k)$ consists of split regular semisimple
 matrices spanning $M_n(k)$, then for every nonzero $\psi \in M_n(k)$ there exist $A \in S$, a
@@ -534,6 +560,7 @@ theorem exists_eigenProjector_trace_mul_ne_zero {k : Type*} [Field k] {n : ℕ}
   rw [hspan] at hle
   refine hψ (Matrix.ext_iff_trace_mul_left.mpr fun X ↦ ?_)
   simpa [trPsi] using hle (Submodule.mem_top : X ∈ ⊤)
+
 /-- Specialization of `exists_eigenProjector_trace_mul_ne_zero` to nonzero trace-zero elements
 $\psi \in \mathfrak{sl}_n(k)$. -/
 theorem exists_eigenProjector_trace_mul_ne_zero_of_mem_traceZero {k : Type*} [Field k] {n : ℕ}
@@ -584,6 +611,7 @@ theorem exists_spectralIdempotent_trace_mul_traceZero_cocycle_ne_zero
     RegularSemisimpleProjector.exists_spectralIdempotent_trace_mul_ne_zero hS hspan
       (fun h0 ↦ hcσ (Subtype.ext h0))
   exact ⟨σ, hσN, A, hAS, α, e, he, htr⟩
+
 /-- **Regular Semisimple Rank-One Eigenprojector Cocycle Avoidance on $M_n(k)$**: strengthening
 `RegularSemisimpleProjector.exists_spectralIdempotent_trace_mul_cocycle_ne_zero` when $S \subseteq
 M_n(k)$ consists of split regular semisimple matrices spanning $M_n(k)$, producing a rank-one
@@ -609,6 +637,7 @@ theorem exists_eigenProjector_trace_mul_cocycle_ne_zero
   obtain ⟨A, hAS, P, d, i, hd, hA, hSpec, hRank1, hCorner, htr⟩ :=
     exists_eigenProjector_trace_mul_ne_zero hS hspan hcσ
   exact ⟨σ, hσN, A, hAS, P, d, i, hd, hA, hSpec, hRank1, hCorner, htr⟩
+
 /-- **Regular Semisimple Rank-One Eigenprojector Cocycle Avoidance on $\mathfrak{sl}_n(k)$**. -/
 theorem exists_eigenProjector_trace_mul_traceZero_cocycle_ne_zero
     [DistribMulAction G (TraceZeroPairing.traceZeroSubmodule k n)]
@@ -643,16 +672,19 @@ theorem ker_smul_adjointModule_eq_self {R G : Type*} [CommRing R] [Group G] {n :
   apply AdjointModule.ext
   rw [AdjointModule.smul_toMatrix, MonoidHom.mem_ker.mp hσ]
   simp
+
 /-- Elements of `ρ₀.ker` act trivially on `tracelessAdjointSubmodule ρ₀`. -/
 theorem ker_smul_tracelessAdjointSubmodule_eq_self {R G : Type*} [CommRing R] [Group G]
     {n : ℕ} (ρ₀ : G →* GeneralLinearGroup (Fin n) R) {σ : G} (hσ : σ ∈ ρ₀.ker)
     (x : tracelessAdjointSubmodule ρ₀) : σ • x = x :=
   Subtype.ext (ker_smul_adjointModule_eq_self ρ₀ hσ x.1)
+
 /-- Induced distributive `G ⧸ ρ₀.ker`-action on `AdjointModule ρ₀`. -/
 abbrev quotientKerDistribMulActionAdjoint {R G : Type*} [CommRing R] [Group G] {n : ℕ}
     (ρ₀ : G →* GeneralLinearGroup (Fin n) R) : DistribMulAction (G ⧸ ρ₀.ker) (AdjointModule ρ₀) :=
   RegularSemisimpleProjector.quotientDistribMulAction
     (N := ρ₀.ker) (fun _ hσ x ↦ ker_smul_adjointModule_eq_self ρ₀ hσ x)
+
 /-- Induced `SMulCommClass` for `G ⧸ ρ₀.ker` on `AdjointModule ρ₀`. -/
 abbrev quotientKerSMulCommAdjoint {R G : Type*} [CommRing R] [Group G] {n : ℕ}
     (ρ₀ : G →* GeneralLinearGroup (Fin n) R) :
@@ -660,12 +692,14 @@ abbrev quotientKerSMulCommAdjoint {R G : Type*} [CommRing R] [Group G] {n : ℕ}
       (quotientKerDistribMulActionAdjoint ρ₀).toSMul _ :=
   RegularSemisimpleProjector.quotientSMulCommClass
     (N := ρ₀.ker) (fun _ hσ x ↦ ker_smul_adjointModule_eq_self ρ₀ hσ x)
+
 /-- Induced distributive `G ⧸ ρ₀.ker`-action on `tracelessAdjointSubmodule ρ₀`. -/
 abbrev quotientKerDistribMulActionTraceless {R G : Type*} [CommRing R] [Group G] {n : ℕ}
     (ρ₀ : G →* GeneralLinearGroup (Fin n) R) :
     DistribMulAction (G ⧸ ρ₀.ker) (tracelessAdjointSubmodule ρ₀) :=
   RegularSemisimpleProjector.quotientDistribMulAction
     (N := ρ₀.ker) (fun _ hσ x ↦ ker_smul_tracelessAdjointSubmodule_eq_self ρ₀ hσ x)
+
 /-- Induced `SMulCommClass` for `G ⧸ ρ₀.ker` on `tracelessAdjointSubmodule ρ₀`. -/
 abbrev quotientKerSMulCommTraceless {R G : Type*} [CommRing R] [Group G] {n : ℕ}
     (ρ₀ : G →* GeneralLinearGroup (Fin n) R) :
@@ -682,10 +716,12 @@ def quotientKerAdjointLinearEquiv {R G : Type*} [CommRing R] [Group G] {n : ℕ}
     AdjointModule ρ₀ ≃ₗ[R] AdjointModule ρ₀.range.subtype :=
   (TraceZeroPairing.adjointModuleLinearEquiv ρ₀).trans
     (TraceZeroPairing.adjointModuleLinearEquiv ρ₀.range.subtype).symm
+
 /-- Underlying matrix of `quotientKerAdjointLinearEquiv ρ₀ x`. -/
 @[simp] theorem quotientKerAdjointLinearEquiv_apply_toMatrix {R G : Type*} [CommRing R] [Group G]
     {n : ℕ} (ρ₀ : G →* GeneralLinearGroup (Fin n) R) (x : AdjointModule ρ₀) :
     (quotientKerAdjointLinearEquiv ρ₀ x).toMatrix = x.toMatrix := rfl
+
 /-- Canonical $R$-linear isomorphism identifying `tracelessAdjointSubmodule ρ₀` with
 `tracelessAdjointSubmodule ρ₀.range.subtype`. -/
 def quotientKerTracelessLinearEquiv {R G : Type*} [CommRing R] [Group G] {n : ℕ}
@@ -693,10 +729,12 @@ def quotientKerTracelessLinearEquiv {R G : Type*} [CommRing R] [Group G] {n : �
     tracelessAdjointSubmodule ρ₀ ≃ₗ[R] tracelessAdjointSubmodule ρ₀.range.subtype :=
   (TraceZeroPairing.tracelessAdjointLinearEquiv ρ₀).trans
     (TraceZeroPairing.tracelessAdjointLinearEquiv ρ₀.range.subtype).symm
+
 /-- Underlying matrix of `quotientKerTracelessLinearEquiv ρ₀ x`. -/
 @[simp] theorem quotientKerTracelessLinearEquiv_apply_toMatrix {R G : Type*} [CommRing R] [Group G]
     {n : ℕ} (ρ₀ : G →* GeneralLinearGroup (Fin n) R) (x : tracelessAdjointSubmodule ρ₀) :
     (quotientKerTracelessLinearEquiv ρ₀ x).1.toMatrix = x.1.toMatrix := rfl
+
 /-- Canonical $R$-linear isomorphism between `FirstCohomology (G ⧸ ρ₀.ker) (AdjointModule ρ₀)` and
 `FirstCohomology ρ₀.range (AdjointModule ρ₀.range.subtype)` along `quotientKerEquivRange ρ₀`. -/
 noncomputable def quotientKerAdjointH1LinearEquiv {R G : Type*} [CommRing R] [Group G] {n : ℕ}
@@ -712,6 +750,7 @@ noncomputable def quotientKerAdjointH1LinearEquiv {R G : Type*} [CommRing R] [Gr
       rw [AdjointModule.smul_toMatrix, AdjointModule.smul_toMatrix,
         quotientKerAdjointLinearEquiv_apply_toMatrix]
       rfl)
+
 /-- Canonical $R$-linear isomorphism between
 `FirstCohomology (G ⧸ ρ₀.ker) (tracelessAdjointSubmodule ρ₀)` and
 `FirstCohomology ρ₀.range (tracelessAdjointSubmodule ρ₀.range.subtype)`. -/
@@ -735,12 +774,14 @@ theorem subsingleton_quotientKer_firstCohomology_adjoint_of_isThorneAdequate
     Subsingleton (FirstCohomology (G ⧸ ρ₀.ker) (AdjointModule ρ₀)) :=
   (Equiv.subsingleton_congr (quotientKerAdjointH1LinearEquiv ρ₀).toEquiv).mpr
     hρ₀.subsingleton_firstCohomology_adjointModule
+
 /-- **Quotient Trace-Zero Adjoint $H^1$ Vanishing from Thorne Adequacy**. -/
 theorem subsingleton_quotientKer_firstCohomology_tracelessAdjoint_of_isThorneAdequate
     (hρ₀ : ThorneAdequacy.IsThorneAdequate k ρ₀.range) :
     Subsingleton (FirstCohomology (G ⧸ ρ₀.ker) (tracelessAdjointSubmodule ρ₀)) :=
   (Equiv.subsingleton_congr (quotientKerTracelessAdjointH1LinearEquiv ρ₀).toEquiv).mpr
     (subsingleton_firstCohomology_tracelessAdjoint_of_isThorneAdequate hρ₀)
+
 /-- **Injectivity of Kernel Restriction on Full Adjoint $H^1$** from `IsThorneAdequate`. -/
 theorem restriction_ker_adjoint_injective_of_isThorneAdequate
     (hρ₀ : ThorneAdequacy.IsThorneAdequate k ρ₀.range) :
@@ -749,6 +790,7 @@ theorem restriction_ker_adjoint_injective_of_isThorneAdequate
   @RegularSemisimpleProjector.restriction_injective_of_subsingleton_quotient_h1
     k G (AdjointModule ρ₀) _ _ _ _ _ _ ρ₀.ker _ _ _ (fun _ _ ↦ rfl)
     (subsingleton_quotientKer_firstCohomology_adjoint_of_isThorneAdequate hρ₀)
+
 /-- **Injectivity of Kernel Restriction on Trace-Zero Adjoint $H^1$** from `IsThorneAdequate`. -/
 theorem restriction_ker_tracelessAdjoint_injective_of_isThorneAdequate
     (hρ₀ : ThorneAdequacy.IsThorneAdequate k ρ₀.range) :
@@ -757,6 +799,7 @@ theorem restriction_ker_tracelessAdjoint_injective_of_isThorneAdequate
   @RegularSemisimpleProjector.restriction_injective_of_subsingleton_quotient_h1
     k G (tracelessAdjointSubmodule ρ₀) _ _ _ _ _ _ ρ₀.ker _ _ _ (fun _ _ ↦ rfl)
     (subsingleton_quotientKer_firstCohomology_tracelessAdjoint_of_isThorneAdequate hρ₀)
+
 /-- **Thorne's Coset-Shift Frobenius Avoidance Theorem** (Thorne 2012, Proposition 2.5 and
 Lemma 2.7): suppose `IsThorneAdequate k ρ₀.range`, $G_1 \le G$ contains $\ker \rho_0$, and
 $S \subseteq \{\rho_0(g) \mid g \in G_1\}$ consists of split-diagonalizable matrices spanning
@@ -795,6 +838,7 @@ theorem thorneAdequate_frobenius_coset_avoidance
       congrArg (fun z : tracelessAdjointSubmodule ρ₀ ↦ z.1.toMatrix) hcoc
     rw [hmat, Matrix.mul_add, Matrix.trace_add, htrg₀, add_zero]
     exact htrσ
+
 /-- **Intrinsic Adequacy Semisimple-Carrier Frobenius Avoidance**: when every matrix in
 `semisimpleSubgroupCarrier k n ρ₀.range` splits over $k$, `IsThorneAdequate k ρ₀.range` alone
 produces $\gamma \in G$ and a spectral idempotent $e$ of $\rho_0(\gamma)$ with
@@ -856,6 +900,7 @@ theorem admitsLevelAuxiliaryPlace_of_frobenius_realization {G : Type*} [Group G]
   obtain ⟨γ, _, α, e, he, htr⟩ :=
     thorneAdequate_semisimpleCarrier_frobenius_avoidance hρ₀ hSplit (hClassInj ψ hψ hψNe)
   exact hChebotarev N S_avoid ψ γ α e hψ he htr
+
 /-- **Unified Adequacy Rigidity and Level-$N$ Auxiliary Prime Supply (`|Q_N| ≤ r`)**: given an
 adequate subgroup $H \le \rho_0.\mathrm{range}$ with $(n : k) \neq 0$ and
 `AdmitsLevelAuxiliaryPlace`, Mazur's Condition $(H_4)$ and trace-zero self-duality hold, and for
@@ -881,6 +926,7 @@ theorem taylorWiles_level_supply_le_finrank_of_isThorneAdequate
     TraceZeroPairing.nondegenerate_adZeroTraceBilin_of_ne_zero hn,
     fun N S_bad ↦
       SelmerAnnihilation.exists_taylorWiles_prime_set_le_finrank B locDual L twLine hSupply N S_bad⟩
+
 /-- **Unified Taylor–Wiles Level-$N$ Auxiliary Prime Supply and Balanced Tangent Rank Theorem**
 (Wiles 1995, Proposition 1.2, Diamond 1997, §2, and Thorne 2012, Proposition 4.4): given an adequate
 residual representation $\rho_0 : G \to \mathrm{GL}_n(k)$ with $(n : k) \neq 0$ and a Selmer
@@ -938,6 +984,7 @@ theorem taylorWiles_level_supply_and_balanced_tangent_of_isThorneAdequate
     fun _ hcard ↦
       SelmerAnnihilation.dual_selmer_ne_bot_of_card_lt_finrank B locDual twLine L
         (fun q _ ↦ hfdLine q) (fun q _ ↦ hLine q) hcard⟩
+
 /-- **Uniform Level-Indexed Taylor–Wiles Prime Family (`Q : ℕ → Finset V`)**: extracts a global
 sequence of auxiliary prime sets across all levels $N \in \mathbb{N}$ simultaneously having constant
 cardinality $r = \dim_k H^1_{L^\perp}$, vanishing dual Selmer groups, and constant level-independent
@@ -975,6 +1022,7 @@ theorem exists_level_taylorWiles_prime_family
     fun N ↦ SelmerAnnihilation.exists_taylorWiles_prime_set_balanced_tangent B loc locDual L
       twLine hSupply hfdLine hLine N S_bad (hGW N)
   exact ⟨fun N ↦ Classical.choose (hall N), fun N ↦ Classical.choose_spec (hall N)⟩
+
 /-- **Unobstructed Minimal Base Specialization (`S(L) = ⊥ → S(L^{Q_N}) = ⊥`)**: when the base
 primal Selmer tangent space vanishes, the level-$N$ Taylor–Wiles family `Q N` simultaneously kills
 both the dual Selmer group and the augmented primal Selmer group at every level $N$. -/
@@ -1013,6 +1061,7 @@ theorem exists_level_taylorWiles_prime_family_primal_eq_bot
       k V Hloc HlocDual Hglob HglobDual _ _ _ _ _ _ _ _ _ B loc locDual L twLine (Q N) hfdN
       (hGW N (Q N) hDisj hLev) hPrimalBot hCard hDualBot
   exact ⟨hDisj, hCard, hLev, hDualBot, hPrimBot⟩
+
 /-- **Poitou–Tate Exactness to Balanced Tangent Rank Bridge**: deduces the exact augmented tangent
 dimension $\dim_k S(L^Q) + \dim_k S^\perp(L) = \dim_k S(L) + |Q|$ directly from a four-term
 Poitou–Tate exact sequence `0 → S(L) → S(L^Q) → LocSurplus → DualObs → 0` when $S^\perp(L^Q) = ⊥$.
@@ -1063,14 +1112,18 @@ private lemma mat2_ext {R : Type*} {A B : Matrix (Fin 2) (Fin 2) R}
   · fin_cases j
     · exact h10
     · exact h11
+
 /-- Explicit Lagrange rank-one spectral idempotent `Matrix.of ![![1, 4], ![0, 0]] ∈ M_2(ZMod 5)` of
 `RegularSemisimpleProjector.frobModFive` for eigenvalue `1`. -/
 def frobModFiveProjector : Matrix (Fin 2) (Fin 2) (ZMod 5) := Matrix.of ![![1, 4], ![0, 0]]
+
 /-- `frobModFiveProjector` is idempotent. -/
 @[simp] theorem frobModFiveProjector_mul_self :
     frobModFiveProjector * frobModFiveProjector = frobModFiveProjector := by decide
+
 /-- `frobModFiveProjector` has trace `1` in `ZMod 5`. -/
 @[simp] theorem trace_frobModFiveProjector : frobModFiveProjector.trace = 1 := by decide
+
 /-- `frobModFiveProjector` is a spectral idempotent of `frobModFive` for eigenvalue `1`. -/
 theorem isSpectralIdempotentOf_frobModFiveProjector :
     IsSpectralIdempotentOf RegularSemisimpleProjector.frobModFive frobModFiveProjector 1 := by
@@ -1087,10 +1140,12 @@ theorem isSpectralIdempotentOf_frobModFiveProjector :
   rw [hlin]
   exact add_mem (Subalgebra.smul_mem _ (one_mem _) 3)
     (Subalgebra.smul_mem _ (Algebra.self_mem_adjoin_singleton (ZMod 5) _) 3)
+
 /-- `frobModFiveProjector` is a rank-one trace-`1` idempotent over `ZMod 5`. -/
 theorem isRankOneTraceIdempotent_frobModFiveProjector :
     IsRankOneTraceIdempotent frobModFiveProjector :=
   ⟨frobModFiveProjector_mul_self, trace_frobModFiveProjector⟩
+
 /-- **End-to-End Rank-2 Non-Abelian Dihedral $D_8 \le \mathrm{GL}_2(\mathbb{F}_5)$ Master Witness**:
 unconditionally packages (a) Thorne adequacy, cardinality $8$, non-abelianity, scalar centralizer,
 and Mazur $(H_4)$ for $D_8(\mathbb{F}_5)$, (b) non-degeneracy of `adZeroTraceBilin`,
@@ -1154,6 +1209,7 @@ theorem dihedralEight_zmod_five_endToEnd_witness :
       SelmerAnnihilation.zmodFiveSplit_dual_eq_bot_level_two,
       SelmerAnnihilation.exists_zmodFiveSplit_level_prime_set⟩,
     SelmerAnnihilation.zmodFiveSplit_dual_ne_bot_singleton⟩
+
 /-- **Characteristic-Zero End-to-End Rank-2 Master Witness over $\mathbb{Q}$**: unconditionally
 packages Thorne adequacy and Mazur $(H_4)$ for $D_8(\mathbb{Q})$, non-degeneracy and dimension $3$
 of $\mathfrak{sl}_2(\mathbb{Q})$ with Chevalley Gram determinant $-2$, split regular semisimplicity
@@ -1208,16 +1264,19 @@ theorem dihedralEight_rat_endToEnd_witness :
     ⟨⟨hvand.1, hvand.2.1, hvand.2.2.1, hvand.2.2.2.1⟩,
       SelmerAnnihilation.exists_ratVandermonde_level_prime_set⟩,
     SelmerAnnihilation.ratVandermonde_dual_ne_bot_singleton⟩
+
 private def diagNegOneGL (k : Type*) [Field k] : GeneralLinearGroup (Fin 2) k :=
   ⟨Matrix.of ![![1, 0], ![0, -1]],
     Matrix.of ![![1, 0], ![0, -1]],
     mat2_ext (by simp) (by simp) (by simp) (by simp),
     mat2_ext (by simp) (by simp) (by simp) (by simp)⟩
+
 private def upperUnitShearGL (k : Type*) [Field k] : GeneralLinearGroup (Fin 2) k :=
   ⟨Matrix.of ![![1, 1], ![0, 1]],
     Matrix.of ![![1, -1], ![0, 1]],
     mat2_ext (by simp) (by simp) (by simp) (by simp),
     mat2_ext (by simp) (by simp) (by simp) (by simp)⟩
+
 /-- Over any field $k$ with `(2 : k) ≠ 0`, the reducible upper-triangular Borel subgroup
 `borelTwoSubgroup k` nevertheless has scalar centralizer in $M_2(k)$. -/
 theorem hasScalarCentralizer_borelTwoSubgroup {k : Type*} [Field k] (h2 : (2 : k) ≠ 0) :
@@ -1241,6 +1300,7 @@ theorem hasScalarCentralizer_borelTwoSubgroup {k : Type*} [Field k] (h2 : (2 : k
       congrArg (fun M : Matrix (Fin 2) (Fin 2) k ↦ M 0 1) hu_comm
   have h11 : C 1 1 = C 0 0 := by linear_combination hdiag_eq
   exact ⟨C 0 0, mat2_ext (by simp) (by simp [h01]) (by simp [h10]) (by simp [h11])⟩
+
 /-- **Strict Separation Between Mazur Scalar Rigidity and Thorne Adequacy**: whenever `(2 : k) ≠ 0`,
 `borelTwoSubgroup k` satisfies `HasScalarCentralizer` and Schlessinger's Condition $(H_4)$ on its
 deformation functor, yet fails `IsThorneAdequate k` because its semisimple elements cannot span
@@ -1253,6 +1313,7 @@ theorem borelTwoSubgroup_h4_yet_not_isThorneAdequate
   have hscal := hasScalarCentralizer_borelTwoSubgroup h2
   exact ⟨hscal, satisfiesH4_deformationFunctor_of_hasScalarCentralizer hscal,
     ThorneAdequacy.not_isThorneAdequate_borelTwoSubgroup k⟩
+
 /-- Over every field $k$, the upper unipotent subgroup `unipotentTwoSubgroup k` fails
 `HasScalarCentralizer` because it is abelian and commutes with `Matrix.of ![![1, 1], ![0, 1]]`. -/
 theorem not_hasScalarCentralizer_unipotentTwoSubgroup (k : Type*) [Field k] :
@@ -1270,6 +1331,7 @@ theorem not_hasScalarCentralizer_unipotentTwoSubgroup (k : Type*) [Field k] :
   obtain ⟨c, hc⟩ := hscal U hcomm
   have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) k ↦ M 0 1) hc
   simp [U] at h01
+
 /-- **Universal Unipotent Shear Projector Sharpness**: over every field $k$, the unipotent shear
 `shearTwo k` is neither split diagonalizable nor split regular semisimple, and
 `Algebra.adjoin k {shearTwo k}` contains no rank-one trace-`1` idempotent. -/
@@ -1283,6 +1345,7 @@ theorem sharpness_unipotent_shear (k : Type*) [Field k] :
   ⟨RegularSemisimpleProjector.not_isSplitDiagonalizable_shearTwo k,
     RegularSemisimpleProjector.not_isSplitRegularSemisimple_shearTwo k,
     RegularSemisimpleProjector.not_exists_mem_adjoin_shearTwo_isRankOneTraceIdempotent k⟩
+
 /-- **Unified Sharpness Suite across All Four Sub-Pillars**: packages (a) $p \mid n$ (`ZMod 2`,
 $n = 2$ and `ZMod 3`, $n = 3$) trace-form degeneracy, failure of scalar-traceless complementation,
 and non-vanishing of $H^0(H, \mathrm{ad}^0_2(\mathbb{F}_2))$, (b) Borel and unipotent failures of

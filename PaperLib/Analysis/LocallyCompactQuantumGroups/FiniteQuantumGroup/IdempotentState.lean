@@ -56,32 +56,42 @@ variable {A : Type*} [CStarHopfAlgebra A]
 **group-like** if $p \neq 0$ and $\Delta(p)(1_A \otimes p) = p \otimes p$. -/
 def IsGroupLikeProj (p : A) : Prop :=
   IsStarProjection p ∧ p ≠ 0 ∧ Coalgebra.comul (R := ℂ) p * (1 ⊗ₜ[ℂ] p) = p ⊗ₜ[ℂ] p
+
 /-- Definitional unfolding of `CStarHopfAlgebra.IsGroupLikeProj`. -/
 theorem isGroupLikeProj_def (p : A) : IsGroupLikeProj p =
     (IsStarProjection p ∧ p ≠ 0 ∧ Coalgebra.comul (R := ℂ) p * (1 ⊗ₜ[ℂ] p) = p ⊗ₜ[ℂ] p) := rfl
+
 @[simp, grind =] theorem isGroupLikeProj_iff {p : A} : IsGroupLikeProj p ↔
     IsStarProjection p ∧ p ≠ 0 ∧ Coalgebra.comul (R := ℂ) p * (1 ⊗ₜ[ℂ] p) = p ⊗ₜ[ℂ] p := Iff.rfl
+
 /-- Every group-like projection is a $*$-projection. -/
 theorem IsGroupLikeProj.isStarProjection {p : A} (hp : IsGroupLikeProj p) :
     IsStarProjection p := hp.1
+
 /-- Every group-like projection is nonzero. -/
 theorem IsGroupLikeProj.ne_zero {p : A} (hp : IsGroupLikeProj p) : p ≠ 0 := hp.2.1
+
 /-- Right absorption $\Delta(p)(1_A \otimes p) = p \otimes p$ of a group-like projection. -/
 theorem IsGroupLikeProj.comul_mul_one_tmul {p : A} (hp : IsGroupLikeProj p) :
     Coalgebra.comul (R := ℂ) p * (1 ⊗ₜ[ℂ] p) = p ⊗ₜ[ℂ] p := hp.2.2
+
 theorem IsGroupLikeProj.mul_self {p : A} (hp : IsGroupLikeProj p) : p * p = p :=
   hp.isStarProjection.isIdempotentElem.eq
+
 theorem IsGroupLikeProj.star_eq {p : A} (hp : IsGroupLikeProj p) : star p = p :=
   hp.isStarProjection.isSelfAdjoint.star_eq
+
 /-- Adjoint left absorption $(1_A \otimes p)\Delta(p) = p \otimes p$ of a group-like projection. -/
 theorem IsGroupLikeProj.one_tmul_mul_comul {p : A} (hp : IsGroupLikeProj p) :
     (1 ⊗ₜ[ℂ] p) * Coalgebra.comul (R := ℂ) p = p ⊗ₜ[ℂ] p := by
   simpa only [star_mul, TensorProduct.star_tmul, star_one, hp.star_eq,
     ← TauCeti.StarCoalgebra.comul_star] using congrArg star hp.comul_mul_one_tmul
+
 /-- The multiplicative identity $1_A$ is a group-like $*$-projection. -/
 theorem isGroupLikeProj_one : IsGroupLikeProj (1 : A) :=
   ⟨IsStarProjection.one A, one_ne_zero, by
     rw [Bialgebra.comul_one, ← Algebra.TensorProduct.one_def, mul_one]⟩
+
 private lemma lid_rTensor_comul_mul_self {p : A} (hp : IsGroupLikeProj p) (φ : A →ₗ[ℂ] ℂ) :
     TensorProduct.lid ℂ A (φ.rTensor A (Coalgebra.comul (R := ℂ) p)) * p = φ p • p := by
   let r := ℛ ℂ p; let L : A ⊗[ℂ] A →ₗ[ℂ] A := TensorProduct.lid ℂ A ∘ₗ φ.rTensor A
@@ -93,6 +103,7 @@ private lemma lid_rTensor_comul_mul_self {p : A} (hp : IsGroupLikeProj p) (φ : 
     simp only [L, Algebra.TensorProduct.tmul_mul_tmul, mul_one, LinearMap.comp_apply,
       LinearEquiv.coe_coe, LinearMap.rTensor_tmul, TensorProduct.lid_tmul, smul_mul_assoc]
   rw [hlhs] at h; exact h.trans (by simp [L])
+
 /-- Every group-like projection $p$ has counit $\varepsilon(p) = 1$. -/
 theorem IsGroupLikeProj.counit_eq_one {p : A} (hp : IsGroupLikeProj p) :
     Coalgebra.counit (R := ℂ) p = 1 := by
@@ -100,6 +111,7 @@ theorem IsGroupLikeProj.counit_eq_one {p : A} (hp : IsGroupLikeProj p) :
   rw [Coalgebra.rTensor_counit_comul, TensorProduct.lid_tmul, one_smul, hp.mul_self] at h
   have hsub : (Coalgebra.counit (R := ℂ) p - 1) • p = 0 := by rw [sub_smul, one_smul, ← h, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp hsub).resolve_right hp.ne_zero)
+
 /-- Slicing a group-like projection $p$ against $\nu$ satisfies $T_\nu(p) p = \nu(p) p$. -/
 theorem IsGroupLikeProj.markovSlice_mul_self {p : A} (hp : IsGroupLikeProj p)
     (ν : WeakDual ℂ A) : markovSlice ν p * p = ν p • p :=
@@ -112,10 +124,12 @@ variable {A : Type*} [CStarHopfAlgebra A] [PartialOrder A] [StarOrderedRing A]
 private def haarTensorHaar : A ⊗[ℂ] A →ₗ[ℂ] ℂ :=
   (WeakDual.toStrongDual (haarState A) : A →ₗ[ℂ] ℂ) ∘ₗ
     TensorProduct.lid ℂ A ∘ₗ (WeakDual.toStrongDual (haarState A) : A →ₗ[ℂ] ℂ).rTensor A
+
 private lemma haarTensorHaar_tmul (x y : A) :
     haarTensorHaar (x ⊗ₜ[ℂ] y) = haarState A x * haarState A y := by
   simp only [haarTensorHaar, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.rTensor_tmul,
     TensorProduct.lid_tmul, map_smul, smul_eq_mul]; rfl
+
 private lemma haarTensorHaar_mul_comm (u v : A ⊗[ℂ] A) :
     haarTensorHaar (u * v) = haarTensorHaar (v * u) := by
   let B₁ := (LinearMap.mul ℂ (A ⊗[ℂ] A)).compr₂ haarTensorHaar
@@ -170,6 +184,7 @@ private lemma conv_apply_eq_haarTensorHaar {p : A} (φ : WeakDual ℂ A) (c : �
   rw [WeakDual.conv_apply_repr _ _ r, ← r.eq, Finset.sum_mul, map_sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [Algebra.TensorProduct.tmul_mul_tmul, haarTensorHaar_tmul, hφ, hφ]; ring
+
 private lemma haarTensorHaar_star_mul_self_eq_zero_iff {u : A ⊗[ℂ] A} :
     haarTensorHaar (star u * u) = 0 ↔ u = 0 := by
   refine ⟨fun hu0 ↦ ?_, fun hu ↦ by simp [hu]⟩
@@ -226,16 +241,20 @@ theorem isGroupLikeProj_haarProjection : IsGroupLikeProj (haarProjection A) := b
           rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, mul_haarProjection,
             TensorProduct.tmul_smul, TensorProduct.smul_tmul']
     _ = haarProjection A ⊗ₜ[ℂ] haarProjection A := by rw [← TensorProduct.sum_tmul, hrcounit]
+
 /-- Strict positivity $\pi(p) > 0$ (in the complex order) of the Haar state on $p$. -/
 theorem IsGroupLikeProj.haarState_pos {p : A} (hp : IsGroupLikeProj p) : 0 < haarState A p :=
   (WeakDual.isFaithful_iff_forall_nonneg_pos isPositive_haarState).mp
     isFaithful_haarState p hp.isStarProjection.nonneg hp.ne_zero
+
 /-- Strict positivity $\mathrm{Re}\,\pi(p) > 0$ of the Haar state on a group-like projection $p$. -/
 theorem IsGroupLikeProj.haarState_re_pos {p : A} (hp : IsGroupLikeProj p) :
     0 < (haarState A p).re := (Complex.lt_def.mp hp.haarState_pos).1
+
 /-- Nonvanishing $\pi(p) \neq 0$ of the Haar state on a group-like projection $p$. -/
 theorem IsGroupLikeProj.haarState_ne_zero {p : A} (hp : IsGroupLikeProj p) :
     haarState A p ≠ 0 := hp.haarState_pos.ne'
+
 private lemma comul_mul_eq_tmul_self_of_leg {p : A} (hp_proj : IsStarProjection p)
     (h0 : Coalgebra.comul (R := ℂ) (1 - p) * (p ⊗ₜ[ℂ] p) = 0)
     (q : A ⊗[ℂ] A) (hq_star : star q = q) (hq_idem : q * q = q)
@@ -264,6 +283,7 @@ private lemma comul_mul_eq_tmul_self_of_leg {p : A} (hp_proj : IsStarProjection 
     rw [hquad, map_sub, hxx, haarTensorHaar_mul_comm, mul_assoc, hq_idem, hH_q,
       haarTensorHaar_tmul, sub_self]
   exact sub_eq_zero.mp (haarTensorHaar_star_mul_self_eq_zero_iff.mp hH0)
+
 private lemma comul_mul_one_tmul_of_comul_one_sub_mul_tmul_self {p : A}
     (hp_proj : IsStarProjection p) (h0 : Coalgebra.comul (R := ℂ) (1 - p) * (p ⊗ₜ[ℂ] p) = 0) :
     Coalgebra.comul (R := ℂ) p * (1 ⊗ₜ[ℂ] p) = p ⊗ₜ[ℂ] p :=
@@ -271,6 +291,7 @@ private lemma comul_mul_one_tmul_of_comul_one_sub_mul_tmul_self {p : A}
     (by rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, hp_proj.isIdempotentElem.eq])
     (by rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, hp_proj.isIdempotentElem.eq])
     (haarTensorHaar_comul_mul_one_tmul p p)
+
 /-- **Characterizations of group-like projections** for nonzero $p \in \mathcal{P}(A)$. -/
 theorem isGroupLikeProj_tfae {p : A} (hp_proj : IsStarProjection p) (hp_ne : p ≠ 0) :
     List.TFAE [IsGroupLikeProj p, Coalgebra.comul (R := ℂ) p * (1 ⊗ₜ[ℂ] p) = p ⊗ₜ[ℂ] p,
@@ -316,22 +337,27 @@ theorem isGroupLikeProj_tfae {p : A} (hp_proj : IsStarProjection p) (hp_ne : p �
     (by rw [Algebra.TensorProduct.tmul_mul_tmul, hp_idem, mul_one])
     (haarTensorHaar_comul_mul_tmul_one p p)
   tfae_finish
+
 /-- Left-leg right absorption $\Delta(p)(p \otimes 1_A) = p \otimes p$ for group-like $p$. -/
 theorem IsGroupLikeProj.comul_mul_tmul_one {p : A} (hp : IsGroupLikeProj p) :
     Coalgebra.comul (R := ℂ) p * (p ⊗ₜ[ℂ] 1) = p ⊗ₜ[ℂ] p :=
   ((isGroupLikeProj_tfae hp.isStarProjection hp.ne_zero).out 1 4).mp hp
+
 /-- Left-leg left absorption $(p \otimes 1_A)\Delta(p) = p \otimes p$ for group-like $p$. -/
 theorem IsGroupLikeProj.tmul_one_mul_comul {p : A} (hp : IsGroupLikeProj p) :
     (p ⊗ₜ[ℂ] 1) * Coalgebra.comul (R := ℂ) p = p ⊗ₜ[ℂ] p :=
   ((isGroupLikeProj_tfae hp.isStarProjection hp.ne_zero).out 1 5).mp hp
+
 /-- Annihilation $\Delta(1_A - p)(p \otimes p) = 0$ for group-like $p$. -/
 theorem IsGroupLikeProj.comul_one_sub_mul_tmul_self {p : A} (hp : IsGroupLikeProj p) :
     Coalgebra.comul (R := ℂ) (1 - p) * (p ⊗ₜ[ℂ] p) = 0 :=
   ((isGroupLikeProj_tfae hp.isStarProjection hp.ne_zero).out 1 6).mp hp
+
 /-- Symmetric left identity $(p \otimes 1_A)\Delta(p) = (1_A \otimes p)\Delta(p)$. -/
 theorem IsGroupLikeProj.tmul_one_mul_comul_eq_one_tmul_mul_comul {p : A} (hp : IsGroupLikeProj p) :
     (p ⊗ₜ[ℂ] 1) * Coalgebra.comul (R := ℂ) p = (1 ⊗ₜ[ℂ] p) * Coalgebra.comul (R := ℂ) p := by
   rw [hp.tmul_one_mul_comul, hp.one_tmul_mul_comul]
+
 /-- Symmetric right identity $\Delta(p)(p \otimes 1_A) = \Delta(p)(1_A \otimes p)$. -/
 theorem IsGroupLikeProj.comul_mul_tmul_one_eq_comul_mul_one_tmul {p : A} (hp : IsGroupLikeProj p) :
     Coalgebra.comul (R := ℂ) p * (p ⊗ₜ[ℂ] 1) = Coalgebra.comul (R := ℂ) p * (1 ⊗ₜ[ℂ] p) := by
@@ -346,17 +372,22 @@ variable {A : Type*} [CStarHopfAlgebra A] [PartialOrder A] [FiniteDimensional �
 /-- A state $\varphi \in S(A)$ on a finite-dimensional complex $C^*$-Hopf algebra is an
 **idempotent state** if $\varphi \star \varphi = \varphi$. -/
 def IsIdempotentState (φ : WeakDual ℂ A) : Prop := φ ∈ TauCeti.stateSpace A ∧ φ.conv φ = φ
+
 /-- Definitional unfolding of `WeakDual.IsIdempotentState`. -/
 theorem isIdempotentState_def (φ : WeakDual ℂ A) :
     φ.IsIdempotentState = (φ ∈ TauCeti.stateSpace A ∧ φ.conv φ = φ) := rfl
+
 @[simp, grind =] theorem isIdempotentState_iff {φ : WeakDual ℂ A} :
     φ.IsIdempotentState ↔ φ ∈ TauCeti.stateSpace A ∧ φ.conv φ = φ := Iff.rfl
+
 /-- Every idempotent state belongs to `TauCeti.stateSpace A`. -/
 theorem IsIdempotentState.mem_stateSpace {φ : WeakDual ℂ A} (hφ : φ.IsIdempotentState) :
     φ ∈ TauCeti.stateSpace A := hφ.1
+
 /-- Convolution idempotence $\varphi \star \varphi = \varphi$ of an idempotent state. -/
 theorem IsIdempotentState.conv_self {φ : WeakDual ℂ A} (hφ : φ.IsIdempotentState) :
     φ.conv φ = φ := hφ.2
+
 /-- Every idempotent state is a positive weak-$*$ functional. -/
 theorem IsIdempotentState.isPositive {φ : WeakDual ℂ A} (hφ : φ.IsIdempotentState) :
     φ.IsPositive := isPositive_of_mem_stateSpace hφ.mem_stateSpace
@@ -365,9 +396,11 @@ section StarOrdered
 variable [StarOrderedRing A]
 theorem IsIdempotentState.map_one {φ : WeakDual ℂ A} (hφ : φ.IsIdempotentState) : φ 1 = 1 :=
   TauCeti.map_one_of_mem_stateSpace hφ.mem_stateSpace
+
 /-- The Van Daele Haar state `haarState A` is an idempotent state. -/
 theorem isIdempotentState_haarState : (CStarHopfAlgebra.haarState A).IsIdempotentState :=
   ⟨CStarHopfAlgebra.haarState_mem_stateSpace, CStarHopfAlgebra.haarState_conv_self⟩
+
 /-- The counit state `counitState A` is an idempotent state. -/
 theorem isIdempotentState_counitState :
     (CStarHopfAlgebra.counitState A).IsIdempotentState :=
@@ -385,15 +418,19 @@ variable {A : Type*} [CStarHopfAlgebra A] [PartialOrder A] [StarOrderedRing A]
 projection $p \in \mathcal{P}(A)$. -/
 def IsGroupLikeProj.idempotentState (_hp : IsGroupLikeProj p) : WeakDual ℂ A :=
   (rieszDensityEquiv A).symm ((haarState A p)⁻¹ • p)
+
 /-- Definitional unfolding of `CStarHopfAlgebra.IsGroupLikeProj.idempotentState`. -/
 theorem IsGroupLikeProj.idempotentState_def (hp : IsGroupLikeProj p) :
     hp.idempotentState = (rieszDensityEquiv A).symm ((haarState A p)⁻¹ • p) := rfl
+
 @[simp, grind =] theorem IsGroupLikeProj.idempotentState_apply (hp : IsGroupLikeProj p) (a : A) :
     hp.idempotentState a = (haarState A p)⁻¹ * haarState A (a * p) := by
   rw [idempotentState_def, rieszDensityEquiv_symm_apply, mul_smul_comm, map_smul, smul_eq_mul]
+
 @[simp, grind =] theorem IsGroupLikeProj.rieszDensity_idempotentState (hp : IsGroupLikeProj p) :
     hp.idempotentState.rieszDensity = (haarState A p)⁻¹ • p :=
   WeakDual.rieszDensity_rieszDensityEquiv_symm _
+
 /-- For every group-like projection $p$, `hp.idempotentState` belongs to the state space $S(A)$. -/
 theorem IsGroupLikeProj.idempotentState_mem_stateSpace (hp : IsGroupLikeProj p) :
     hp.idempotentState ∈ TauCeti.stateSpace A := by
@@ -403,10 +440,12 @@ theorem IsGroupLikeProj.idempotentState_mem_stateSpace (hp : IsGroupLikeProj p) 
   refine ⟨?_, by rw [map_smul, smul_eq_mul, inv_mul_cancel₀ hp.haarState_ne_zero]⟩
   rw [hre_eq, ← Complex.ofReal_inv, Complex.coe_smul]
   exact smul_nonneg (inv_nonneg.mpr hp.haarState_re_pos.le) hp.isStarProjection.nonneg
+
 /-- Positivity of `hp.idempotentState`. -/
 theorem IsGroupLikeProj.isPositive_idempotentState (hp : IsGroupLikeProj p) :
     hp.idempotentState.IsPositive :=
   WeakDual.isPositive_of_mem_stateSpace hp.idempotentState_mem_stateSpace
+
 @[grind =] theorem IsGroupLikeProj.idempotentState_apply_self (hp : IsGroupLikeProj p) :
     hp.idempotentState p = 1 := by
   rw [hp.idempotentState_apply, hp.mul_self, inv_mul_cancel₀ hp.haarState_ne_zero]
@@ -431,12 +470,14 @@ theorem IsGroupLikeProj.isPositive_idempotentState (hp : IsGroupLikeProj p) :
     (h0.resolve_left (inv_ne_zero hp.haarState_ne_zero))
   exact (hp.isStarProjection.le_iff_mul_eq_right hq).mpr
     (sub_eq_zero.mp (by simpa only [u, sub_mul, one_mul] using hu0)).symm
+
 /-- Membership in $N_{\varphi_p}$ is equivalent to right-annihilation $x p = 0$. -/
 @[grind =] theorem IsGroupLikeProj.mem_leftNullIdeal_idempotentState_iff
     (hp : IsGroupLikeProj p) (hpos : hp.idempotentState.IsPositive) {x : A} :
     x ∈ hp.idempotentState.leftNullIdeal hpos ↔ x * p = 0 := by
   rw [WeakDual.mem_leftNullIdeal_iff, WeakDual.apply_star_mul_self_eq_zero_iff _ hpos,
     hp.supportProjection_idempotentState hpos]
+
 /-- Convolution idempotence $\varphi_p \star \varphi_p = \varphi_p$ of `hp.idempotentState`. -/
 @[simp, grind =] theorem IsGroupLikeProj.conv_idempotentState (hp : IsGroupLikeProj p) :
     hp.idempotentState.conv hp.idempotentState = hp.idempotentState :=
@@ -448,6 +489,7 @@ theorem IsGroupLikeProj.isPositive_idempotentState (hp : IsGroupLikeProj p) :
         = ((haarState A p)⁻¹ * haarState A (a * p)) * ((haarState A p)⁻¹ * haarState A p) := by ring
       _ = (haarState A p)⁻¹ * haarState A (a * p) := by
           rw [inv_mul_cancel₀ hp.haarState_ne_zero, mul_one]
+
 /-- Every group-like projection $p$ induces an idempotent state `hp.idempotentState`. -/
 theorem IsGroupLikeProj.isIdempotentState_idempotentState (hp : IsGroupLikeProj p) :
     hp.idempotentState.IsIdempotentState :=
@@ -476,10 +518,12 @@ theorem isIdempotentState_iff_markovSlice_comp_self {φ : WeakDual ℂ A}
       (CStarHopfAlgebra.markovSlice φ).comp (CStarHopfAlgebra.markovSlice φ) =
         CStarHopfAlgebra.markovSlice φ := by
   rw [isIdempotentState_iff, and_iff_right hφs, conv_self_eq_iff_markovSlice_comp_self]
+
 /-- For every idempotent state $\varphi$, `markovSlice φ` is an idempotent operator. -/
 theorem IsIdempotentState.markovSlice_comp_self {φ : WeakDual ℂ A} (hφ : φ.IsIdempotentState) :
     (CStarHopfAlgebra.markovSlice φ).comp (CStarHopfAlgebra.markovSlice φ) =
       CStarHopfAlgebra.markovSlice φ := conv_self_eq_iff_markovSlice_comp_self.mp hφ.conv_self
+
 @[grind =] theorem IsIdempotentState.markovSlice_markovSlice {φ : WeakDual ℂ A}
     (hφ : φ.IsIdempotentState) (a : A) :
     CStarHopfAlgebra.markovSlice φ (CStarHopfAlgebra.markovSlice φ a) =
@@ -499,6 +543,7 @@ theorem IsIdempotentState.markovSlice_eq_cesaroProjection {φ : WeakDual ℂ A}
   exact ((hT.cesaroProjection_eq_self_iff hπ hfaith).mpr (hφ.markovSlice_markovSlice a)).symm.trans
     (hT.cesaroProjection_apply_map hπ hfaith
       (CStarHopfAlgebra.haarState_markovSlice hφ.mem_stateSpace) a)
+
 /-- **Franz--Skalski symmetry theorem**: every idempotent state $\varphi \in S(A)$ on a
 finite-dimensional complex $C^*$-Hopf algebra is symmetric ($\varphi \circ S = \varphi$). -/
 @[grind =] theorem IsIdempotentState.antipodePullback_eq_self {φ : WeakDual ℂ A}
@@ -520,6 +565,7 @@ finite-dimensional complex $C^*$-Hopf algebra is symmetric ($\varphi \circ S = \
   refine DFunLike.ext _ _ fun b ↦ ?_
   rw [← CStarHopfAlgebra.counit_markovSlice φ.antipodePullback b, hslice_eq b,
     CStarHopfAlgebra.counit_markovSlice]
+
 /-- Every group-like projection $p$ is antipode-invariant: $S(p) = p$. -/
 theorem _root_.CStarHopfAlgebra.IsGroupLikeProj.antipode_eq_self {p : A}
     (hp : CStarHopfAlgebra.IsGroupLikeProj p) : HopfAlgebra.antipode ℂ p = p := by
@@ -527,15 +573,18 @@ theorem _root_.CStarHopfAlgebra.IsGroupLikeProj.antipode_eq_self {p : A}
     hp.isIdempotentState_idempotentState.antipodePullback_eq_self
   rw [hp.rieszDensity_idempotentState, map_smul] at hS
   exact smul_right_injective A (inv_ne_zero hp.haarState_ne_zero) hS
+
 /-- Right absorption $f_\omega p_\omega = f_\omega$ of the Riesz density by `supportProjection`. -/
 theorem rieszDensity_mul_supportProjection (ω : WeakDual ℂ A) (hω : ω.IsPositive) :
     ω.rieszDensity * ω.supportProjection hω = ω.rieszDensity := eq_rieszDensity_iff.mpr fun a ↦ by
   rw [← mul_assoc, CStarHopfAlgebra.haarState_mul_comm, ← mul_assoc,
     CStarHopfAlgebra.haarState_mul_rieszDensity, apply_supportProjection_mul]
+
 /-- Left absorption $p_\omega f_\omega = f_\omega$ of the Riesz density by `supportProjection`. -/
 theorem supportProjection_mul_rieszDensity (ω : WeakDual ℂ A) (hω : ω.IsPositive) :
     ω.supportProjection hω * ω.rieszDensity = ω.rieszDensity := eq_rieszDensity_iff.mpr fun a ↦ by
   rw [← mul_assoc, CStarHopfAlgebra.haarState_mul_rieszDensity, apply_mul_supportProjection]
+
 /-- **Riesz density formula for idempotent states**: $f_\varphi = \pi(p_\varphi)^{-1} p_\varphi$. -/
 theorem IsIdempotentState.rieszDensity_eq {φ : WeakDual ℂ A} (hφ : φ.IsIdempotentState)
     (hpos : φ.IsPositive) : φ.rieszDensity =
@@ -570,6 +619,7 @@ theorem IsIdempotentState.rieszDensity_eq {φ : WeakDual ℂ A} (hφ : φ.IsIdem
     have h1 := congrArg (CStarHopfAlgebra.haarState A) hfp
     rwa [CStarHopfAlgebra.haarState_rieszDensity, hφ.map_one, map_smul, smul_eq_mul, eq_comm] at h1
   exact hfp.trans (by rw [eq_inv_of_mul_eq_one_left hprod])
+
 /-- **Franz--Skalski theorem**: the support projection $p_\varphi$ of every idempotent state
 $\varphi \in S(A)$ is a group-like $*$-projection. -/
 theorem IsIdempotentState.isGroupLikeProj_supportProjection {φ : WeakDual ℂ A}
@@ -614,11 +664,13 @@ theorem IsIdempotentState.isGroupLikeProj_supportProjection {φ : WeakDual ℂ A
     exact CStarHopfAlgebra.haarTensorHaar_star_mul_self_eq_zero_iff.mp hHw
   exact ⟨hp_proj, hp_ne,
     CStarHopfAlgebra.comul_mul_one_tmul_of_comul_one_sub_mul_tmul_self hp_proj h0⟩
+
 /-- Every idempotent state $\varphi$ coincides with `idempotentState` of its support projection. -/
 theorem IsIdempotentState.eq_idempotentState {φ : WeakDual ℂ A} (hφ : φ.IsIdempotentState)
     (hpos : φ.IsPositive) : φ = (hφ.isGroupLikeProj_supportProjection hpos).idempotentState :=
   rieszDensity_injective <| (hφ.rieszDensity_eq hpos).trans
     (hφ.isGroupLikeProj_supportProjection hpos).rieszDensity_idempotentState.symm
+
 /-- An idempotent state $\varphi$ equals `haarState A` iff its support projection is $1_A$. -/
 theorem IsIdempotentState.eq_haarState_iff_supportProjection_eq_one {φ : WeakDual ℂ A}
     (hφ : φ.IsIdempotentState) (hpos : φ.IsPositive) :
@@ -648,6 +700,7 @@ def idempotentStateEquivGroupLikeProj :
   invFun p := ⟨p.2.idempotentState, p.2.isIdempotentState_idempotentState⟩
   left_inv φ := Subtype.ext (φ.2.eq_idempotentState φ.2.isPositive).symm
   right_inv p := Subtype.ext (p.2.supportProjection_idempotentState p.2.isPositive_idempotentState)
+
 /-- Definitional unfolding of `CStarHopfAlgebra.idempotentStateEquivGroupLikeProj`. -/
 theorem idempotentStateEquivGroupLikeProj_def : idempotentStateEquivGroupLikeProj A =
     { toFun := fun φ ↦ ⟨φ.1.supportProjection φ.2.isPositive,
@@ -656,9 +709,11 @@ theorem idempotentStateEquivGroupLikeProj_def : idempotentStateEquivGroupLikePro
       left_inv := fun φ ↦ Subtype.ext (φ.2.eq_idempotentState φ.2.isPositive).symm
       right_inv := fun p ↦ Subtype.ext
         (p.2.supportProjection_idempotentState p.2.isPositive_idempotentState) } := rfl
+
 @[simp, grind =] theorem idempotentStateEquivGroupLikeProj_apply
     (φ : {φ : WeakDual ℂ A // φ.IsIdempotentState}) :
     (idempotentStateEquivGroupLikeProj A φ : A) = φ.1.supportProjection φ.2.isPositive := rfl
+
 @[simp, grind =] theorem idempotentStateEquivGroupLikeProj_symm_apply
     (p : {p : A // IsGroupLikeProj p}) :
     ((idempotentStateEquivGroupLikeProj A).symm p : WeakDual ℂ A) = p.2.idempotentState := rfl
@@ -790,27 +845,32 @@ theorem IsGroupLikeProj.mem_center_iff_leftNullIdeal_mul_mem (hp : IsGroupLikePr
     (hpos : hp.idempotentState.IsPositive) : p ∈ Subalgebra.center ℂ A ↔
       ∀ x ∈ hp.idempotentState.leftNullIdeal hpos, ∀ a : A,
         x * a ∈ hp.idempotentState.leftNullIdeal hpos := (hp.mem_center_tfae hpos).out 1 2
+
 /-- Centrality of $p$ is equivalent to $N_{\varphi_p}$ being self-adjoint. -/
 theorem IsGroupLikeProj.mem_center_iff_leftNullIdeal_star_mem (hp : IsGroupLikeProj p)
     (hpos : hp.idempotentState.IsPositive) : p ∈ Subalgebra.center ℂ A ↔
       ∀ x ∈ hp.idempotentState.leftNullIdeal hpos,
         star x ∈ hp.idempotentState.leftNullIdeal hpos := (hp.mem_center_tfae hpos).out 1 3
+
 /-- Centrality of $p$ is equivalent to $N_{\varphi_p}$ being $S$-invariant. -/
 theorem IsGroupLikeProj.mem_center_iff_leftNullIdeal_antipode_mem (hp : IsGroupLikeProj p)
     (hpos : hp.idempotentState.IsPositive) : p ∈ Subalgebra.center ℂ A ↔
       ∀ x ∈ hp.idempotentState.leftNullIdeal hpos,
         HopfAlgebra.antipode ℂ x ∈ hp.idempotentState.leftNullIdeal hpos :=
   (hp.mem_center_tfae hpos).out 1 4
+
 /-- Centrality of $p$ is equivalent to traciality of `hp.idempotentState`. -/
 theorem IsGroupLikeProj.mem_center_iff_idempotentState_mul_comm (hp : IsGroupLikeProj p) :
     p ∈ Subalgebra.center ℂ A ↔
       ∀ a b : A, hp.idempotentState (a * b) = hp.idempotentState (b * a) :=
   (hp.mem_center_tfae hp.isPositive_idempotentState).out 1 5
+
 /-- Centrality of $p$ is equivalent to $p \otimes p$ commuting with $\Delta(a)$ for all $a$. -/
 theorem IsGroupLikeProj.mem_center_iff_comul_mul_tmul_self_comm (hp : IsGroupLikeProj p) :
     p ∈ Subalgebra.center ℂ A ↔ ∀ a : A, Coalgebra.comul (R := ℂ) a * (p ⊗ₜ[ℂ] p) =
       (p ⊗ₜ[ℂ] p) * Coalgebra.comul (R := ℂ) a :=
   (hp.mem_center_tfae hp.isPositive_idempotentState).out 1 6
+
 /-- Centrality of $p$ is equivalent to multiplicativity of corner compression $a \mapsto p a p$. -/
 theorem IsGroupLikeProj.mem_center_iff_corner_mul (hp : IsGroupLikeProj p) :
     p ∈ Subalgebra.center ℂ A ↔ ∀ a b : A, p * (a * b) * p = (p * a * p) * (p * b * p) :=
@@ -823,10 +883,12 @@ variable {A : Type*} [CStarHopfAlgebra A] {p : A}
 group-like projection $p \in Z(A)$, equipped with identity $p$. -/
 def SubgroupCorner (hp : IsGroupLikeProj p) (_hp_center : p ∈ Subalgebra.center ℂ A) : Type _ :=
   hp.isStarProjection.corner
+
 /-- Unital $C^*$-algebra structure on `SubgroupCorner hp hp_center`. -/
 instance instCStarAlgebraSubgroupCorner (hp : IsGroupLikeProj p)
     (hp_center : p ∈ Subalgebra.center ℂ A) : CStarAlgebra (SubgroupCorner hp hp_center) :=
   inferInstanceAs (CStarAlgebra hp.isStarProjection.corner)
+
 /-- Finite-dimensionality of `SubgroupCorner hp hp_center`. -/
 instance instFiniteDimensionalSubgroupCorner [FiniteDimensional ℂ A] (hp : IsGroupLikeProj p)
     (hp_center : p ∈ Subalgebra.center ℂ A) : FiniteDimensional ℂ (SubgroupCorner hp hp_center) :=
@@ -835,19 +897,26 @@ namespace SubgroupCorner
 variable {hp : IsGroupLikeProj p} {hp_center : p ∈ Subalgebra.center ℂ A}
 /-- Underlying element of $A$ of an element in `SubgroupCorner hp hp_center`. -/
 @[coe] def val (x : SubgroupCorner hp hp_center) : A := Subtype.val x
+
 /-- Coercion from `SubgroupCorner hp hp_center` into the ambient $C^*$-Hopf algebra $A$. -/
 instance instCoeOut : CoeOut (SubgroupCorner hp hp_center) A := ⟨val⟩
+
 theorem val_injective : Function.Injective (val (hp := hp) (hp_center := hp_center)) :=
   Subtype.val_injective
+
 @[ext] theorem ext {x y : SubgroupCorner hp hp_center} (h : (x : A) = (y : A)) : x = y :=
   Subtype.ext h
+
 theorem corner_eq (x : SubgroupCorner hp hp_center) : p * (x : A) * p = (x : A) := x.2
+
 theorem mul_proj (x : SubgroupCorner hp hp_center) : (x : A) * p = (x : A) := by
   calc (x : A) * p = (p * (x : A) * p) * p := by rw [x.corner_eq]
     _ = (x : A) := by rw [mul_assoc, hp.mul_self, x.corner_eq]
+
 variable (hp hp_center) in
 /-- Linear inclusion `SubgroupCorner hp hp_center →ₗ[ℂ] A`. -/
 def incl : SubgroupCorner hp hp_center →ₗ[ℂ] A := ⟨⟨val, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem incl_apply (x : SubgroupCorner hp hp_center) :
     incl hp hp_center x = (x : A) := rfl
 end SubgroupCorner
@@ -875,19 +944,24 @@ def subgroupCornerProj : A →⋆ₐ[ℂ] SubgroupCorner hp hp_center where
 @[simp, grind =] theorem val_subgroupCornerProj (a : A) :
     (subgroupCornerProj hp hp_center a : A) = a * p := by
   change p * a * p = a * p; rw [← Subalgebra.mem_center_iff.mp hp_center a, mul_assoc, hp.mul_self]
+
 @[simp, grind =] theorem subgroupCornerProj_val (x : SubgroupCorner hp hp_center) :
     subgroupCornerProj hp hp_center (x : A) = x :=
   SubgroupCorner.ext <| (val_subgroupCornerProj hp hp_center (x : A)).trans x.mul_proj
+
 @[simp, grind =] theorem subgroupCornerProj_self : subgroupCornerProj hp hp_center p = 1 :=
   SubgroupCorner.ext <| (val_subgroupCornerProj hp hp_center p).trans hp.mul_self
+
 /-- Surjectivity of `subgroupCornerProj hp hp_center`. -/
 theorem surjective_subgroupCornerProj : Function.Surjective (subgroupCornerProj hp hp_center) :=
   fun x ↦ ⟨(x : A), subgroupCornerProj_val hp hp_center x⟩
+
 /-- The kernel of `subgroupCornerProj hp hp_center` is `{x : A | x * p = 0}`. -/
 theorem ker_subgroupCornerProj :
     (RingHom.ker (subgroupCornerProj hp hp_center) : Set A) = {x : A | x * p = 0} := by
   ext x; change subgroupCornerProj hp hp_center x = 0 ↔ x * p = 0
   rw [← SubgroupCorner.val_injective.eq_iff, val_subgroupCornerProj]; rfl
+
 /-- The kernel of `subgroupCornerProj hp hp_center` equals $N_{\varphi_p}$ as sets. -/
 theorem ker_subgroupCornerProj_eq_leftNullIdeal (hpos : hp.idempotentState.IsPositive) :
     (RingHom.ker (subgroupCornerProj hp hp_center) : Set A) =
@@ -901,9 +975,11 @@ def subgroupCornerComulLinear : SubgroupCorner hp hp_center →ₗ[ℂ]
   TensorProduct.map (subgroupCornerProj hp hp_center).toLinearMap
     (subgroupCornerProj hp hp_center).toLinearMap ∘ₗ
     Coalgebra.comul (R := ℂ) ∘ₗ SubgroupCorner.incl hp hp_center
+
 /-- Linear counit on `SubgroupCorner hp hp_center`. -/
 def subgroupCornerCounitLinear : SubgroupCorner hp hp_center →ₗ[ℂ] ℂ :=
   Coalgebra.counit (R := ℂ) ∘ₗ SubgroupCorner.incl hp hp_center
+
 /-- Linear antipode on `SubgroupCorner hp hp_center`. -/
 def subgroupCornerAntipodeLinear : SubgroupCorner hp hp_center →ₗ[ℂ] SubgroupCorner hp hp_center :=
   (subgroupCornerProj hp hp_center).toLinearMap ∘ₗ
@@ -939,11 +1015,13 @@ private lemma subgroupCornerComul_proj (a : A) :
     map_mul (Algebra.TensorProduct.map ρ.toAlgHom ρ.toAlgHom) u v
   change TensorProduct.map ρ.toLinearMap ρ.toLinearMap (Coalgebra.comul (R := ℂ) (ρ a : A)) = _
   rw [val_subgroupCornerProj, Bialgebra.comul_mul, hmap_mul, hρ_comul_p, mul_one]
+
 private lemma subgroupCornerCounit_proj (a : A) :
     subgroupCornerCounitLinear hp hp_center (subgroupCornerProj hp hp_center a) =
       Coalgebra.counit (R := ℂ) a := by
   change Coalgebra.counit (R := ℂ) (subgroupCornerProj hp hp_center a : A) = _
   rw [val_subgroupCornerProj, Bialgebra.counit_mul, hp.counit_eq_one, mul_one]
+
 private lemma subgroupCornerAntipode_proj (a : A) :
     subgroupCornerAntipodeLinear hp hp_center (subgroupCornerProj hp hp_center a) =
       subgroupCornerProj hp hp_center (HopfAlgebra.antipode ℂ a) :=
@@ -953,6 +1031,7 @@ private lemma subgroupCornerAntipode_proj (a : A) :
     rw [val_subgroupCornerProj, val_subgroupCornerProj, val_subgroupCornerProj,
       HopfAlgebra.antipode_mul_antidistrib, hp.antipode_eq_self,
       ← Subalgebra.mem_center_iff.mp hp_center (HopfAlgebra.antipode ℂ a), mul_assoc, hp.mul_self]
+
 /-- Coalgebra structure on `SubgroupCorner hp hp_center`. -/
 instance instCoalgebraSubgroupCorner : Coalgebra ℂ (SubgroupCorner hp hp_center) where
   comul := subgroupCornerComulLinear hp hp_center
@@ -1036,6 +1115,7 @@ private lemma subgroupCornerMul_map_proj :
       (subgroupCornerProj hp hp_center).toLinearMap =
       (subgroupCornerProj hp hp_center).toLinearMap ∘ₗ LinearMap.mul' ℂ A :=
   TensorProduct.ext' fun u v ↦ (map_mul (subgroupCornerProj hp hp_center) u v).symm
+
 /-- Hopf algebra structure on `SubgroupCorner hp hp_center`. -/
 instance instHopfAlgebraSubgroupCorner : HopfAlgebra ℂ (SubgroupCorner hp hp_center) where
   __ := instBialgebraSubgroupCorner hp hp_center
@@ -1072,6 +1152,7 @@ instance instHopfAlgebraSubgroupCorner : HopfAlgebra ℂ (SubgroupCorner hp hp_c
     simp only [LinearMap.comp_apply] at h1 h2
     rw [h1, h2, HopfAlgebra.mul_antipode_lTensor_comul_apply]
     exact ρ.toAlgHom.commutes (Coalgebra.counit (R := ℂ) (x : A))
+
 /-- $*$-coalgebra compatibility on `SubgroupCorner hp hp_center`. -/
 instance instStarCoalgebraSubgroupCorner :
     TauCeti.StarCoalgebra ℂ (SubgroupCorner hp hp_center) where
@@ -1087,6 +1168,7 @@ instance instStarCoalgebraSubgroupCorner :
       star (subgroupCornerComulLinear hp hp_center (ρ (x : A)))
     rw [subgroupCornerComul_proj, subgroupCornerComul_proj, TauCeti.StarCoalgebra.comul_star,
       hstar_map]
+
 /-- **Quotient $C^*$-Hopf algebra instance** on `SubgroupCorner hp hp_center`. -/
 instance instCStarHopfAlgebraSubgroupCorner : CStarHopfAlgebra (SubgroupCorner hp hp_center) where
   __ := instCStarAlgebraSubgroupCorner hp hp_center
@@ -1100,17 +1182,21 @@ theorem comul_subgroupCornerProj (a : A) :
       TensorProduct.map (subgroupCornerProj hp hp_center).toLinearMap
         (subgroupCornerProj hp hp_center).toLinearMap (Coalgebra.comul (R := ℂ) a) :=
   subgroupCornerComul_proj hp hp_center a
+
 /-- `subgroupCornerProj` intertwines the counit: $\varepsilon_{p A p}(\rho(a)) = \varepsilon(a)$. -/
 @[grind =] theorem counit_subgroupCornerProj (a : A) :
     Coalgebra.counit (R := ℂ) (subgroupCornerProj hp hp_center a) = Coalgebra.counit (R := ℂ) a :=
   subgroupCornerCounit_proj hp hp_center a
+
 @[simp, grind =] theorem counit_subgroupCorner_eq (x : SubgroupCorner hp hp_center) :
     Coalgebra.counit (R := ℂ) x = Coalgebra.counit (R := ℂ) (x : A) := rfl
+
 /-- `subgroupCornerProj` intertwines the antipode: $S_{p A p}(\rho(a)) = \rho(S(a))$. -/
 theorem antipode_subgroupCornerProj (a : A) :
     HopfAlgebra.antipode ℂ (subgroupCornerProj hp hp_center a) =
       subgroupCornerProj hp hp_center (HopfAlgebra.antipode ℂ a) :=
   subgroupCornerAntipode_proj hp hp_center a
+
 @[simp, grind =] theorem val_antipode_subgroupCorner (x : SubgroupCorner hp hp_center) :
     ((HopfAlgebra.antipode ℂ x : SubgroupCorner hp hp_center) : A) =
       HopfAlgebra.antipode ℂ (x : A) := by
@@ -1209,12 +1295,14 @@ def cesaroLimitState (ν : WeakDual ℂ A) (hν : ν ∈ TauCeti.stateSpace A) :
     ((CStarHopfAlgebra.isSchwarzMap_markovSlice hν).cesaroProjection
       CStarHopfAlgebra.haarState_mem_stateSpace
       (isFaithful_iff.mp CStarHopfAlgebra.isFaithful_haarState))).toContinuousLinearMap)
+
 /-- Definitional unfolding of `WeakDual.cesaroLimitState`. -/
 theorem cesaroLimitState_def (ν : WeakDual ℂ A) (hν : ν ∈ TauCeti.stateSpace A) :
     ν.cesaroLimitState hν = StrongDual.toWeakDual (((Coalgebra.counit (R := ℂ)).comp
       ((CStarHopfAlgebra.isSchwarzMap_markovSlice hν).cesaroProjection
         CStarHopfAlgebra.haarState_mem_stateSpace
         (isFaithful_iff.mp CStarHopfAlgebra.isFaithful_haarState))).toContinuousLinearMap) := rfl
+
 @[simp, grind =] theorem cesaroLimitState_apply (ν : WeakDual ℂ A) (hν : ν ∈ TauCeti.stateSpace A)
     (a : A) : ν.cesaroLimitState hν a = Coalgebra.counit (R := ℂ)
       ((CStarHopfAlgebra.isSchwarzMap_markovSlice hν).cesaroProjection
@@ -1241,6 +1329,7 @@ theorem cesaroAvg_mem_stateSpace {ν : WeakDual ℂ A} (hν : ν ∈ TauCeti.sta
               TauCeti.map_one_of_mem_stateSpace (ν.convPow_mem_stateSpace hν j)
         _ = (n : ℂ) := by rw [Finset.sum_const, Nat.card_Icc]; simp [show n + 1 - 1 = n by omega]
     rw [weakDual_sum_eval, hsum1]; exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (by omega))
+
 /-- **Cesàro convergence of convolution powers** (`Icc 1 n`, real scaling). -/
 theorem tendsto_cesaro_convPow_Icc {ν : WeakDual ℂ A} (hν : ν ∈ TauCeti.stateSpace A) :
     Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, ν.convPow k)
@@ -1260,6 +1349,7 @@ theorem tendsto_cesaro_convPow_Icc {ν : WeakDual ℂ A} (hν : ν ∈ TauCeti.s
     rw [← CStarHopfAlgebra.markovSlice_convPow, CStarHopfAlgebra.counit_markovSlice]
   simp_rw [hpow]; change (n : ℂ)⁻¹ * _ = (n : ℝ)⁻¹ • ((∑ k ∈ Finset.Icc 1 n, ν.convPow k) a)
   rw [weakDual_sum_eval, Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_natCast]
+
 /-- **Cesàro convergence of convolution powers** (`Icc 1 n`, complex scaling). -/
 theorem tendsto_cesaro_convPow_Icc_complex {ν : WeakDual ℂ A} (hν : ν ∈ TauCeti.stateSpace A) :
     Tendsto (fun n : ℕ ↦ (n : ℂ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, ν.convPow k)
@@ -1268,15 +1358,18 @@ theorem tendsto_cesaro_convPow_Icc_complex {ν : WeakDual ℂ A} (hν : ν ∈ T
     change (n : ℝ)⁻¹ • ((∑ k ∈ Finset.Icc 1 n, ν.convPow k) a) =
       (n : ℂ)⁻¹ * ((∑ k ∈ Finset.Icc 1 n, ν.convPow k) a)
     rw [Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_natCast]
+
 /-- `ν.cesaroLimitState hν` belongs to the state space $S(A)$. -/
 theorem cesaroLimitState_mem_stateSpace {ν : WeakDual ℂ A} (hν : ν ∈ TauCeti.stateSpace A) :
     ν.cesaroLimitState hν ∈ TauCeti.stateSpace A :=
   TauCeti.isCompact_stateSpace.isClosed.mem_of_tendsto (tendsto_cesaro_convPow_Icc_complex hν)
     (by filter_upwards [eventually_ge_atTop 1] with n hn; exact cesaroAvg_mem_stateSpace hν hn)
+
 /-- Positivity of `ν.cesaroLimitState hν`. -/
 theorem isPositive_cesaroLimitState {ν : WeakDual ℂ A} (hν : ν ∈ TauCeti.stateSpace A) :
     (ν.cesaroLimitState hν).IsPositive :=
   isPositive_of_mem_stateSpace (cesaroLimitState_mem_stateSpace hν)
+
 /-- Left convolution invariance $\nu \star \nu_{\mathrm{Ces}} = \nu_{\mathrm{Ces}}$. -/
 @[simp, grind =] theorem conv_cesaroLimitState {ν : WeakDual ℂ A} (hν : ν ∈ TauCeti.stateSpace A) :
     ν.conv (ν.cesaroLimitState hν) = ν.cesaroLimitState hν :=
@@ -1286,6 +1379,7 @@ theorem isPositive_cesaroLimitState {ν : WeakDual ℂ A} (hν : ν ∈ TauCeti.
         CStarHopfAlgebra.haarState_mem_stateSpace
         (isFaithful_iff.mp CStarHopfAlgebra.isFaithful_haarState)
         (CStarHopfAlgebra.haarState_markovSlice hν)]
+
 /-- **Idempotence of the Cesàro limit state**: `ν.cesaroLimitState hν` is an idempotent state. -/
 theorem isIdempotentState_cesaroLimitState {ν : WeakDual ℂ A} (hν : ν ∈ TauCeti.stateSpace A) :
     (ν.cesaroLimitState hν).IsIdempotentState := by

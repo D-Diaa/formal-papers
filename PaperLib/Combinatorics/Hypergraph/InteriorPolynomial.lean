@@ -50,10 +50,12 @@ variable {V E : Type*}
 noncomputable def elemTransfer (f : E → ℕ) (e₁ e₂ : E) : E → ℕ :=
   let f₁ := @Function.update E _ (Classical.decEq E) f e₁ (f e₁ - 1)
   @Function.update E _ (Classical.decEq E) f₁ e₂ (f₁ e₂ + 1)
+
 /-- Definitional unfolding of `elemTransfer f e₁ e₂`. -/
 lemma elemTransfer_def (f : E → ℕ) (e₁ e₂ : E) : elemTransfer f e₁ e₂ =
     let f₁ := @Function.update E _ (Classical.decEq E) f e₁ (f e₁ - 1)
     @Function.update E _ (Classical.decEq E) f₁ e₂ (f₁ e₂ + 1) := rfl
+
 private lemma elemTransfer_eq_update [DecidableEq E] (f : E → ℕ) (e₁ e₂ : E) :
     elemTransfer f e₁ e₂ =
       let f₁ := Function.update f e₁ (f e₁ - 1); Function.update f₁ e₂ (f₁ e₂ + 1) := by
@@ -115,6 +117,7 @@ variable {V E : Type*} [LinearOrder E]
 spanning hypertree of `H`. -/
 def IsInternallyPassive (H : MultiHypergraph V E) (f : E → ℕ) (e : E) : Prop :=
   e ∈ H.edges ∧ 1 ≤ f e ∧ ∃ e' ∈ H.edges, e' < e ∧ H.IsHypertree (elemTransfer f e e')
+
 /-- Definitional unfolding of `H.IsInternallyPassive f e`. -/
 lemma isInternallyPassive_def (H : MultiHypergraph V E) (f : E → ℕ) (e : E) :
     H.IsInternallyPassive f e ↔
@@ -443,6 +446,7 @@ end OrderedActivity
 section CompleteTwoThree
 
 private def unitBasis (i : Fin 3) : Fin 3 → ℕ := fun j ↦ if j = i then 1 else 0
+
 private lemma unitBasis_injective : Function.Injective unitBasis := fun i j h ↦ by
   by_contra hij; have := congrFun h i; simp [unitBasis, hij] at this
 

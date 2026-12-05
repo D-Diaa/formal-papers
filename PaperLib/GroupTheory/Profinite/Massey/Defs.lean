@@ -144,11 +144,13 @@ theorem cohomFpOfContinuousHom_def (χ : G →ₜ* Multiplicative (ZMod p)) :
     (χ : G →ₜ* Multiplicative (ZMod p)) (g : G) :
     cohomFpEval p G (cohomFpOfContinuousHom p G χ) g = Multiplicative.toAdd (χ g) := by
   rw [cohomFpEval_def, cohomFpOfContinuousHom_def, LinearEquiv.apply_symm_apply, toMul_ofMul]
+
 @[simp, grind =] theorem cohomFpContinuousHom_cohomFpOfContinuousHom
     (χ : G →ₜ* Multiplicative (ZMod p)) :
     cohomFpContinuousHom p G (cohomFpOfContinuousHom p G χ) = χ := by
   rw [cohomFpContinuousHom_def, cohomFpOfContinuousHom_def, LinearEquiv.apply_symm_apply,
     toMul_ofMul]
+
 @[simp, grind =] theorem cohomFpOfContinuousHom_cohomFpContinuousHom (α : cohomFp p G 1) :
     cohomFpOfContinuousHom p G (cohomFpContinuousHom p G α) = α := by
   rw [cohomFpOfContinuousHom_def, cohomFpContinuousHom_def, ofMul_toMul,
@@ -156,13 +158,16 @@ theorem cohomFpOfContinuousHom_def (χ : G →ₜ* Multiplicative (ZMod p)) :
 
 @[simp, grind =] theorem cohomFpEval_zero (g : G) : cohomFpEval p G 0 g = 0 := by
   rw [cohomFpEval_def, map_zero, toMul_zero]; simp
+
 @[simp, grind =] theorem cohomFpEval_add (α β : cohomFp p G 1) (g : G) :
     cohomFpEval p G (α + β) g = cohomFpEval p G α g + cohomFpEval p G β g := by
   rw [cohomFpEval_def, map_add, toMul_add, ContinuousMonoidHom.mul_apply, toAdd_mul,
     cohomFpEval_def, cohomFpEval_def]
+
 @[simp, grind =] theorem cohomFpEval_neg (α : cohomFp p G 1) (g : G) :
     cohomFpEval p G (-α) g = -cohomFpEval p G α g := by
   rw [eq_neg_iff_add_eq_zero, ← cohomFpEval_add, neg_add_cancel, cohomFpEval_zero]
+
 @[simp, grind =] theorem cohomFpEval_sub (α β : cohomFp p G 1) (g : G) :
     cohomFpEval p G (α - β) g = cohomFpEval p G α g - cohomFpEval p G β g := by
   rw [sub_eq_add_neg, cohomFpEval_add, cohomFpEval_neg, ← sub_eq_add_neg]
@@ -183,21 +188,27 @@ theorem cohomFpOfContinuousHom_def (χ : G →ₜ* Multiplicative (ZMod p)) :
 
 @[simp, grind =] theorem cohomFpEval_one (α : cohomFp p G 1) : cohomFpEval p G α 1 = 0 := by
   rw [cohomFpEval_def, map_one, toAdd_one]
+
 @[simp, grind =] theorem cohomFpEval_mul (α : cohomFp p G 1) (g h : G) :
     cohomFpEval p G α (g * h) = cohomFpEval p G α g + cohomFpEval p G α h := by
   rw [cohomFpEval_def, map_mul, toAdd_mul, cohomFpEval_def, cohomFpEval_def]
+
 @[simp, grind =] theorem cohomFpEval_inv (α : cohomFp p G 1) (g : G) :
     cohomFpEval p G α g⁻¹ = -cohomFpEval p G α g := by
   rw [cohomFpEval_def, map_inv, toAdd_inv, cohomFpEval_def]
+
 @[simp, grind =] theorem cohomFpEval_div (α : cohomFp p G 1) (g h : G) :
     cohomFpEval p G α (g / h) = cohomFpEval p G α g - cohomFpEval p G α h := by
   rw [div_eq_mul_inv, cohomFpEval_mul, cohomFpEval_inv, ← sub_eq_add_neg]
+
 @[simp, grind =] theorem cohomFpEval_pow (α : cohomFp p G 1) (g : G) (n : ℕ) :
     cohomFpEval p G α (g ^ n) = n • cohomFpEval p G α g := by
   rw [cohomFpEval_def, map_pow, toAdd_pow, cohomFpEval_def]
+
 @[simp, grind =] theorem cohomFpEval_zpow (α : cohomFp p G 1) (g : G) (n : ℤ) :
     cohomFpEval p G α (g ^ n) = n • cohomFpEval p G α g := by
   rw [cohomFpEval_def, map_zpow, toAdd_zpow, cohomFpEval_def]
+
 @[simp, grind =] theorem cohomFpEval_commutatorElement (α : cohomFp p G 1) (x y : G) :
     cohomFpEval p G α ⁅x, y⁆ = 0 := by
   rw [commutatorElement_def, cohomFpEval_mul, cohomFpEval_mul, cohomFpEval_mul, cohomFpEval_inv,
@@ -273,9 +284,11 @@ precomposition with `φ`. -/
     cohomFpEval p H (cohomFpMap p φ 1 α) h = cohomFpEval p G α (φ h) := by
   rw [cohomFpEval_def, cohomFpEval_def, cohomFpLinearEquivContinuousZModDual_cohomFpMap,
     ContinuousMonoidHom.toMul_continuousZModDualMap_apply]
+
 @[simp, grind =] theorem cohomFpContinuousHom_cohomFpMap (φ : H →ₜ* G) (α : cohomFp p G 1) :
     cohomFpContinuousHom p H (cohomFpMap p φ 1 α) = (cohomFpContinuousHom p G α).comp φ := by
   ext h; exact congrArg Multiplicative.ofAdd (cohomFpEval_cohomFpMap p φ α h)
+
 @[simp, grind =] theorem cohomFpEval_trivialFpResMap (S : Subgroup G) (α : cohomFp p G 1)
     (s : S) : cohomFpEval p S (trivialFpResMap p G S 1 α) s = cohomFpEval p G α s := by
   rw [← cohomFpMap_subgroupSubtype, cohomFpEval_cohomFpMap]; rfl
@@ -537,6 +550,7 @@ theorem masseyCocycleFun_def (C : MasseyCochains p G α) (q : G × G) :
 @[simp, grind =] theorem masseyCocycleFun_apply (C : MasseyCochains p G α) (g₁ g₂ : G) :
     C.masseyCocycleFun (g₁, g₂) =
       ∑ k ∈ Finset.Ioo 0 (Fin.last n), C.entry 0 k g₁ * C.entry k (Fin.last n) g₂ := rfl
+
 /-- `masseyCocycleFun` vanishes when its left argument is `1`. -/
 @[grind =] theorem masseyCocycleFun_one_left (C : MasseyCochains p G α) (g : G) :
     C.masseyCocycleFun (1, g) = 0 := by simp

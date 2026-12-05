@@ -48,6 +48,7 @@ private lemma map_adjDividedDiff_aux {S₁ S₂ : Type*} [CommRing S₁] [CommRi
   symm; rw [PaperLib.MvPolynomial.adjDividedDiff_eq_iff]
   simpa only [map_mul, map_sub, MvPolynomial.map_X, MvPolynomial.map_rename] using
     congrArg (MvPolynomial.map ψ) (PaperLib.MvPolynomial.mul_adjDividedDiff (R := S₁) r f)
+
 private lemma map_permDividedDiff_aux {S₁ S₂ : Type*} [CommRing S₁] [CommRing S₂] {n : ℕ}
     (ψ : S₁ →+* S₂) (w : Equiv.Perm (Fin n)) (f : MvPolynomial (Fin n) S₁) :
     MvPolynomial.map ψ (PaperLib.MvPolynomial.permDividedDiff S₁ w f) =
@@ -87,17 +88,21 @@ $R[x; y]$. -/
 noncomputable def topDoubleSchubert (n : ℕ) : DoublePoly R :=
   ∏ p ∈ (Finset.range n ×ˢ Finset.range n).filter (fun p ↦ p.1 + p.2 < n),
     (xPoly p.1 - yPoly p.2)
+
 variable (R) in
 lemma topDoubleSchubert_def (n : ℕ) :
     topDoubleSchubert R n =
       ∏ p ∈ (Finset.range n ×ˢ Finset.range n).filter (fun p ↦ p.1 + p.2 < n),
         (xPoly p.1 - yPoly p.2) := rfl
+
 @[simp] theorem topDoubleSchubert_zero : topDoubleSchubert R 0 = 1 := by
   simp [topDoubleSchubert_def]
+
 /-- Evaluation of the first top double Schubert polynomial: $\Delta_1(x; y) = x_0 - y_0$. -/
 theorem topDoubleSchubert_one : topDoubleSchubert R 1 = xPoly 0 - yPoly 0 := by
   rw [topDoubleSchubert_def, show ((Finset.range 1 ×ˢ Finset.range 1).filter
       (fun p ↦ p.1 + p.2 < 1)) = {(0, 0)} by ext ⟨a, b⟩; simp, Finset.prod_singleton]
+
 /-- The code diagram of `longestPerm n` is $\{(i, j) \in \mathbb{N}_0^2 \mid i + j < n\}$. -/
 theorem codeDiagram_longestPerm (n : ℕ) :
     codeDiagram (longestPerm n) =
@@ -107,10 +112,12 @@ theorem codeDiagram_longestPerm (n : ℕ) :
   by_cases hi : i ≤ n
   · rw [lehmerCode_longestPerm_of_le hi]; omega
   · rw [lehmerCode_longestPerm_of_gt (by omega)]; omega
+
 /-- The top double Schubert polynomial as a product over the code diagram of `longestPerm n`. -/
 theorem topDoubleSchubert_eq_prod_codeDiagram (n : ℕ) :
     topDoubleSchubert R n = ∏ p ∈ codeDiagram (longestPerm n), (xPoly p.1 - yPoly p.2) := by
   rw [topDoubleSchubert_def, codeDiagram_longestPerm]
+
 /-- Base change of `topDoubleSchubert` under any ring homomorphism $\varphi : R \to S$. -/
 theorem map_topDoubleSchubert {S : Type*} [CommRing S] (φ : R →+* S) (n : ℕ) :
     MvPolynomial.map (MvPolynomial.map φ) (topDoubleSchubert R n) = topDoubleSchubert S n := by
@@ -119,9 +126,11 @@ theorem map_topDoubleSchubert {S : Type*} [CommRing S] (φ : R →+* S) (n : ℕ
 private noncomputable def stabFinset (n r : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.range (n + 1) ×ˢ Finset.range (n + 1)).filter
     fun p ↦ p.1 + p.2 < n ∨ (r ≤ p.1 ∧ p.1 + p.2 = n)
+
 variable (R) in
 private noncomputable def stabProd (n r : ℕ) : DoublePoly R :=
   ∏ p ∈ stabFinset n r, (xPoly p.1 - yPoly p.2)
+
 private lemma adjNatDivDiff_stabProd {n r : ℕ} (hr : r ≤ n) :
     adjNatDivDiff (MvPolynomial ℕ R) r (stabProd R n r) = stabProd R n (r + 1) := by
   have hnotmem : (r, n - r) ∉ stabFinset n (r + 1) := by simp [stabFinset]; omega
@@ -134,9 +143,11 @@ private lemma adjNatDivDiff_stabProd {n r : ℕ} (hr : r ≤ n) :
   rw [stabProd, hinsert, Finset.prod_insert hnotmem, ← stabProd, mul_comm,
     adjNatDivDiff_mul_of_swap_eq r hsymm, map_sub, xPoly_def, yPoly_def,
     adjNatDivDiff_X_self, adjNatDivDiff_C, sub_zero, mul_one]
+
 private lemma choose_two_succ (n : ℕ) :
     (n + 1 + 1).choose 2 = (n + 1).choose 2 + (n + 1) := by
   rw [Nat.choose_succ_succ (n + 1) 1, Nat.choose_one_right, add_comm]
+
 private lemma coxeterLength_longestPerm_mul_longestPerm_succ (n : ℕ) :
     coxeterLength (longestPerm n * longestPerm (n + 1)) = n + 1 := by
   have hadd := coxeterLength_inv_mul_longestPerm_add
@@ -181,9 +192,11 @@ private lemma divDiff_topDoubleSchubert_of_le {m n : ℕ} (hmn : m ≤ n) {u : S
     have h4 := choose_two_succ k
     rw [hfac, ← divDiff_mul_of_length_add_apply (by rw [← hfac]; omega),
       divDiff_longestPerm_mul_succ_topDoubleSchubert, ih]
+
 private noncomputable def schubertBound (u : SymmInf) : ℕ :=
   @Nat.find (fun n ↦ u ∈ symmSubgroup (n + 1)) (Classical.decPred _) <|
     let ⟨n, hn⟩ := exists_mem_symmSubgroup u; ⟨n, symmSubgroup_mono (Nat.le_succ n) hn⟩
+
 private theorem mem_symmSubgroup_schubertBound (u : SymmInf) :
     u ∈ symmSubgroup (schubertBound u + 1) :=
   @Nat.find_spec (fun n ↦ u ∈ symmSubgroup (n + 1)) (Classical.decPred _) _
@@ -205,15 +218,18 @@ theorem doubleSchubert_eq_of_mem_symmSubgroup {n : ℕ} {u : SymmInf}
   exact (divDiff_topDoubleSchubert_of_le (R := R) (le_max_left (schubertBound u) n)
       (mem_symmSubgroup_schubertBound u)).symm.trans
     (divDiff_topDoubleSchubert_of_le (R := R) (le_max_right (schubertBound u) n) hu)
+
 /-- Normalization at the identity: $\mathfrak{S}_1(x; y) = 1$. -/
 @[simp] theorem doubleSchubert_one : doubleSchubert R 1 = 1 := by
   rw [doubleSchubert_eq_of_mem_symmSubgroup (n := 0) (one_mem (symmSubgroup 1)),
     inv_one, one_mul, longestPerm_zero, topDoubleSchubert_zero, divDiff_one, one_apply_eq_self]
+
 /-- Top double Schubert polynomial identity: $\mathfrak{S}_{w_0(n)}(x; y) = \Delta_n(x; y)$. -/
 @[simp] theorem doubleSchubert_longestPerm (n : ℕ) :
     doubleSchubert R (longestPerm n) = topDoubleSchubert R n := by
   rw [doubleSchubert_eq_of_mem_symmSubgroup (longestPerm_mem_symmSubgroup n),
     inv_mul_cancel, divDiff_one, one_apply_eq_self]
+
 /-- Base change of `doubleSchubert` under any ring homomorphism $\varphi : R \to S$. -/
 theorem map_doubleSchubert {S : Type*} [CommRing S] (φ : R →+* S) (u : SymmInf) :
     MvPolynomial.map (MvPolynomial.map φ) (doubleSchubert R u) = doubleSchubert S u := by
@@ -430,6 +446,7 @@ private lemma vars_adjNatDivDiff_lt {S : Type*} [CommRing S] {m j : ℕ} {P : Mv
       | mul_X _ i hp => simp [map_mul, hp, splitFinAlgEquiv_X_of_lt S i.isLt]
     rw [hQeq]; intro x hx
     obtain ⟨i, -, rfl⟩ := MvPolynomial.mem_vars_rename Fin.val _ hx; exact i.isLt
+
 private lemma vars_prod_adjNatDivDiff_lt {S : Type*} [CommRing S] (L : List ℕ) :
     ∀ {m : ℕ} {P : MvPolynomial ℕ S}, (∀ x ∈ P.vars, x < m) →
       ∀ x ∈ (((L.map (adjNatDivDiff S)).prod) P).vars, x < m + L.length := by
@@ -550,6 +567,7 @@ noncomputable def doubleSchubertBasis :
     exact Submodule.sum_mem _ fun w _ ↦ by
       rw [← MvPolynomial.smul_eq_C_mul]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨w.1, rfl⟩)
+
 @[simp, grind =] theorem doubleSchubertBasis_apply (w : SymmInf) :
     doubleSchubertBasis R w = doubleSchubert R w := by simp [doubleSchubertBasis]
 
@@ -581,13 +599,16 @@ variable (R) in
 $c_{u, v}^w(y; z) = \partial_u^w(\mathfrak{S}_v(y; z)) \in R[y; z]$. -/
 noncomputable def doubleSchubertCoeff (u v w : SymmInf) : DoublePoly R :=
   skewDivDiff (MvPolynomial ℕ R) u w (doubleSchubert R v)
+
 variable (R) in
 lemma doubleSchubertCoeff_def (u v w : SymmInf) :
     doubleSchubertCoeff R u v w = skewDivDiff (MvPolynomial ℕ R) u w (doubleSchubert R v) := rfl
+
 /-- Vanishing of double Schubert structure constants when $\ell(w) < \ell(u)$. -/
 theorem doubleSchubertCoeff_eq_zero_of_length_lt {u v w : SymmInf}
     (h : coxeterLength w < coxeterLength u) : doubleSchubertCoeff R u v w = 0 := by
   rw [doubleSchubertCoeff_def, skewDivDiff_eq_zero_of_length_lt h, LinearMap.zero_apply]
+
 private lemma evalDiag_map_C_doublePoly (P : DoublePoly R) :
     evalDiag (MvPolynomial ℕ R) (MvPolynomial.map MvPolynomial.C P) = P := by
   induction P using MvPolynomial.induction_on with
@@ -634,6 +655,7 @@ theorem doubleSchubert_mul_doubleSchubert_eq_sum (u v : SymmInf) :
 linear-difference positivity subsemiring $\mathcal{C}^+(y; z)$. -/
 def HasDiffNonnegStructureConstant (u v w : SymmInf) : Prop :=
   doubleSchubertCoeff ℤ u v w ∈ diffSubsemiring
+
 @[simp, grind =] theorem hasDiffNonnegStructureConstant_iff (u v w : SymmInf) :
     HasDiffNonnegStructureConstant u v w ↔ doubleSchubertCoeff ℤ u v w ∈ diffSubsemiring :=
   Iff.rfl
@@ -643,6 +665,7 @@ $c_{u, v}^w(y; z) \in \mathbb{Z}[y; z]$ belongs to the subsemiring $\mathcal{C}^
 generated by $\{y_i - z_j \mid i, j \in \mathbb{N}_0\}$. -/
 def DoubleSchubertPositivityConjecture : Prop :=
   ∀ u v w : SymmInf, HasDiffNonnegStructureConstant u v w
+
 theorem doubleSchubertPositivityConjecture_def :
     DoubleSchubertPositivityConjecture ↔
       ∀ u v w : SymmInf, HasDiffNonnegStructureConstant u v w := Iff.rfl
@@ -658,14 +681,17 @@ variable (R) in
 $\mathfrak{S}_{w_{\mu; m}}(x; y)$ when $\mu'_0 \le m$ and $0$ otherwise. -/
 noncomputable def factorialSchur (μ : YoungDiagram) (m : ℕ) : DoublePoly R :=
   if μ.colLen 0 ≤ m then doubleSchubert R (grassmannianPerm μ m) else 0
+
 variable (R) in
 lemma factorialSchur_def (μ : YoungDiagram) (m : ℕ) :
     factorialSchur R μ m =
       if μ.colLen 0 ≤ m then doubleSchubert R (grassmannianPerm μ m) else 0 := rfl
+
 /-- When $\mu'_0 \le m$, `factorialSchur R μ m` equals $\mathfrak{S}_{w_{\mu; m}}(x; y)$. -/
 theorem factorialSchur_of_le {μ : YoungDiagram} {m : ℕ} (hm : μ.colLen 0 ≤ m) :
     factorialSchur R μ m = doubleSchubert R (grassmannianPerm μ m) := by
   rw [factorialSchur_def, ite_eq_left hm]
+
 /-- When $m < \mu'_0$, `factorialSchur R μ m` vanishes by definition. -/
 theorem factorialSchur_of_lt {μ : YoungDiagram} {m : ℕ} (hm : m < μ.colLen 0) :
     factorialSchur R μ m = 0 := by rw [factorialSchur_def, ite_eq_right (not_le.mpr hm)]
@@ -743,6 +769,7 @@ theorem doubleSchubert_domApprox (v : SymmInf) :
 @[no_expose] noncomputable def chevalleyCovers (u : SymmInf) (i : ℕ) : Finset ℕ :=
   (Finset.range (max (schubertBound u + 1) (i + 1) + 1)).filter fun q ↦
     q ≠ i ∧ coxeterLength (u * swapPerm i q) = coxeterLength u + 1
+
 @[simp, grind =] theorem mem_chevalleyCovers_iff {u : SymmInf} {i q : ℕ} :
     q ∈ chevalleyCovers u i ↔ q ≠ i ∧ coxeterLength (u * swapPerm i q) = coxeterLength u + 1 := by
   simp only [chevalleyCovers, Finset.mem_filter, Finset.mem_range, and_iff_right_iff_imp]
@@ -818,20 +845,25 @@ variable (R) in
 $\mathfrak{S}_{c_{p, k}}(x; y)$ when $0 \le p \le k$ and $0$ otherwise. -/
 noncomputable def factElemSymm (p : ℤ) (k : ℕ) : DoublePoly R :=
   if 0 ≤ p ∧ p ≤ k then doubleSchubert R (elemCyclePerm p.toNat k) else 0
+
 variable (R) in
 lemma factElemSymm_def (p : ℤ) (k : ℕ) :
     factElemSymm R p k =
       if 0 ≤ p ∧ p ≤ k then doubleSchubert R (elemCyclePerm p.toNat k) else 0 := rfl
+
 /-- Vanishing of $E_{p, k}(x; y)$ for $p < 0$. -/
 theorem factElemSymm_of_neg {p : ℤ} {k : ℕ} (hp : p < 0) : factElemSymm R p k = 0 := by
   rw [factElemSymm_def, ite_eq_right (fun h ↦ by omega)]
+
 /-- Vanishing of $E_{p, k}(x; y)$ for $p > k$. -/
 theorem factElemSymm_of_gt {p : ℤ} {k : ℕ} (hpk : (k : ℤ) < p) : factElemSymm R p k = 0 := by
   rw [factElemSymm_def, ite_eq_right (fun h ↦ by omega)]
+
 /-- For $0 \le p \le k$, $E_{p, k}(x; y) = \mathfrak{S}_{c_{p, k}}(x; y)$. -/
 theorem factElemSymm_of_le {p k : ℕ} (hpk : p ≤ k) :
     factElemSymm R (p : ℤ) k = doubleSchubert R (elemCyclePerm p k) := by
   rw [factElemSymm_def, ite_eq_left ⟨Int.natCast_nonneg p, Int.ofNat_le.mpr hpk⟩, Int.toNat_natCast]
+
 @[simp] theorem factElemSymm_zero_left (k : ℕ) : factElemSymm R 0 k = 1 := by
   simpa using factElemSymm_of_le (R := R) (Nat.zero_le k)
 
@@ -864,9 +896,11 @@ $0 \le p \le k$, $E_{p, k}(x; y) = M_{p, k}(x; y)$. -/
 theorem factElemSymm_eq_molevSaganElemSum {p k : ℕ} (hpk : p ≤ k) :
     factElemSymm R (p : ℤ) k = molevSaganElemSum R p k :=
   (factElemSymm_eq_cauchyElemSum hpk).trans (cauchyElemSum_eq_molevSaganElemSum R p k)
+
 /-- Top factorial elementary symmetric polynomial: $E_{k, k}(x; y) = E_k(x; y_0)$. -/
 theorem factElemSymm_self (k : ℕ) : factElemSymm R (k : ℤ) k = linearFactElem R k 0 :=
   (factElemSymm_eq_cauchyElemSum le_rfl).trans (cauchyElemSum_self k)
+
 /-- Simple reflection Schubert polynomial:
 $\mathfrak{S}_{s_i}(x; y) = \sum_{r = 0}^i (x_r - y_r)$. -/
 theorem doubleSchubert_simpleReflection (i : ℕ) :
@@ -880,6 +914,7 @@ theorem doubleSchubert_simpleReflection (i : ℕ) :
     Finset.filter_true_of_mem fun a _ x y _ ↦ le_of_eq (congrArg a (Subsingleton.elim x y)),
     ← Fin.sum_univ_eq_sum_range]
   exact Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin (i + 1))) _ _ fun _ ↦ by simp
+
 /-- Identification of $E_{p, k}(x; y)$ with the single-column factorial Schur polynomial
 $s_{(1^p)}(x_0, \dots, x_{k-1}; y)$ for $p \le k$. -/
 theorem factElemSymm_eq_factorialSchur {p k : ℕ} (hpk : p ≤ k) :
@@ -892,11 +927,13 @@ theorem factElemSymm_eq_factorialSchur {p k : ℕ} (hpk : p ≤ k) :
         ite_eq_left hj]; exact Nat.one_pos
   rw [factElemSymm_of_le hpk, factorialSchur_of_le (hcol.symm ▸ hpk),
     elemCyclePerm_eq_grassmannianPerm hpk]
+
 /-- Positivity in $\mathcal{C}^+(y; z)$ under sorted variable substitution for $|A| \ge k$. -/
 theorem substSubvars_factElemSymm_mem_diffSubsemiring {p k : ℕ} (hpk : p ≤ k) (A : Finset ℕ)
     (hA : k ≤ A.card) : substSubvars ℤ A (factElemSymm ℤ (p : ℤ) k) ∈ diffSubsemiring :=
   factElemSymm_eq_molevSaganElemSum (R := ℤ) hpk ▸
     substSubvars_molevSaganElemSum_mem_diffSubsemiring A hA
+
 /-- Graham positivity in $\mathcal{G}^+(y)$ under sorted substitution and diagonal specialization
 for $|A| \ge k$. -/
 theorem evalDiag_substSubvars_factElemSymm_mem_grahamSubsemiring {p k : ℕ} (hpk : p ≤ k)
@@ -914,17 +951,20 @@ variable {R : Type*} [CommRing R]
 theorem doubleSchubert_simpleReflection_zero :
     doubleSchubert R (simpleReflection 0) = xPoly 0 - yPoly 0 := by
   rw [doubleSchubert_simpleReflection, Finset.sum_range_one]
+
 /-- Concrete non-vanishing witness over `ℤ`: $\mathfrak{S}_{s_0}(x; y) \neq 0$. -/
 theorem doubleSchubert_int_simpleReflection_zero_ne_zero :
     doubleSchubert ℤ (simpleReflection 0) ≠ 0 := by
   rw [doubleSchubert_simpleReflection_zero]; intro h0
   have h1 := congrArg (fun P ↦ MvPolynomial.eval (fun _ ↦ (1 : ℤ)) (evalCoeffZero ℤ P)) h0
   simp at h1
+
 /-- Concrete witness for $E_{1, 2}(x; y) = (x_0 - y_0) + (x_1 - y_1)$. -/
 theorem factElemSymm_one_two :
     factElemSymm R 1 2 = (xPoly 0 - yPoly 0) + (xPoly 1 - yPoly 1) := by
   rw [show (1 : ℤ) = (1 : ℕ) from rfl, factElemSymm_eq_cauchyElemSum (by omega),
     cauchyElemSum_one_two]
+
 /-- Non-vacuity witness for `HasDiffNonnegStructureConstant`:
 $c_{1, s_0}^1(y; z) = y_0 - z_0 \in \mathcal{C}^+(y; z)$. -/
 theorem hasDiffNonnegStructureConstant_one_simpleReflection_zero_one :

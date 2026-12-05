@@ -86,8 +86,10 @@ variable {ι : Type*}
 /-- Product Bernoulli weight `∏ i, if x i then v i else 1 - v i` on `x : ι → Bool`. -/
 def bernoulliProdWeight [Fintype ι] (v : ι → ℝ) (x : ι → Bool) : ℝ :=
   ∏ i : ι, if x i then v i else 1 - v i
+
 theorem bernoulliProdWeight_def [Fintype ι] (v : ι → ℝ) :
     bernoulliProdWeight v = fun x ↦ ∏ i : ι, if x i then v i else 1 - v i := rfl
+
 @[simp, grind =] lemma bernoulliProdWeight_apply [Fintype ι] (v : ι → ℝ) (x : ι → Bool) :
     bernoulliProdWeight v x = ∏ i : ι, if x i then v i else 1 - v i := rfl
 
@@ -158,8 +160,10 @@ theorem expectedHammingWeight_bernoulliProdWeight [Fintype ι] [DecidableEq ι] 
 /-- Product Bernoulli probability measure on `ι → Bool` with parameters `v : ι → unitInterval`. -/
 noncomputable def bernoulliProdMeasure [Fintype ι] (v : ι → unitInterval) : Measure (ι → Bool) :=
   Measure.pi fun i ↦ bernoulliMeasure true false (v i)
+
 theorem bernoulliProdMeasure_def [Fintype ι] (v : ι → unitInterval) :
     bernoulliProdMeasure v = Measure.pi fun i ↦ bernoulliMeasure true false (v i) := rfl
+
 instance instIsProbabilityMeasureBernoulliProdMeasure [Fintype ι] (v : ι → unitInterval) :
     IsProbabilityMeasure (bernoulliProdMeasure v) := by
   rw [bernoulliProdMeasure_def]; infer_instance
@@ -198,11 +202,13 @@ noncomputable def bernoulliProdPMF [Fintype ι] [DecidableEq ι] (v : ι → ℝ
   PMF.ofFintype (fun x ↦ ENNReal.ofReal (bernoulliProdWeight v x)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun x _ ↦ bernoulliProdWeight_nonneg hv x),
       sum_bernoulliProdWeight_eq_one, ENNReal.ofReal_one])
+
 theorem bernoulliProdPMF_def [Fintype ι] [DecidableEq ι] (v : ι → ℝ)
     (hv : PaperLib.UnitCommitment.IsUnitBoxVec v) :
     bernoulliProdPMF v hv = PMF.ofFintype (fun x ↦ ENNReal.ofReal (bernoulliProdWeight v x)) (by
       rw [← ENNReal.ofReal_sum_of_nonneg (fun x _ ↦ bernoulliProdWeight_nonneg hv x),
         sum_bernoulliProdWeight_eq_one, ENNReal.ofReal_one]) := rfl
+
 @[simp, grind =] lemma bernoulliProdPMF_apply [Fintype ι] [DecidableEq ι] (v : ι → ℝ)
     (hv : PaperLib.UnitCommitment.IsUnitBoxVec v) (x : ι → Bool) :
     bernoulliProdPMF v hv x = ENNReal.ofReal (bernoulliProdWeight v x) := by
@@ -237,6 +243,7 @@ variable {ι κ : Type*}
 
 /-- Total sample weight `∑ k, w k`. -/
 def eliteWeightSum [Fintype κ] (w : κ → ℝ) : ℝ := ∑ k : κ, w k
+
 theorem eliteWeightSum_def [Fintype κ] (w : κ → ℝ) : eliteWeightSum w = ∑ k : κ, w k := rfl
 
 /-- Nonnegativity of `eliteWeightSum w` under coordinatewise nonnegativity. -/
@@ -246,8 +253,10 @@ theorem eliteWeightSum_nonneg [Fintype κ] {w : κ → ℝ} (hw : ∀ k, 0 ≤ w
 /-- Weighted empirical coordinate mean `(∑ k, w k * if X k j then 1 else 0) / eliteWeightSum w`. -/
 noncomputable def eliteMean [Fintype κ] (X : κ → ι → Bool) (w : κ → ℝ) (j : ι) : ℝ :=
   (∑ k : κ, w k * if X k j then 1 else 0) / eliteWeightSum w
+
 theorem eliteMean_def [Fintype κ] (X : κ → ι → Bool) (w : κ → ℝ) :
     eliteMean X w = fun j ↦ (∑ k : κ, w k * if X k j then 1 else 0) / eliteWeightSum w := rfl
+
 @[simp, grind =] lemma eliteMean_apply [Fintype κ] (X : κ → ι → Bool) (w : κ → ℝ) (j : ι) :
     eliteMean X w j = (∑ k : κ, w k * if X k j then 1 else 0) / eliteWeightSum w := rfl
 
@@ -324,21 +333,28 @@ theorem sum_eliteMean_eq_of_card_eq [Fintype ι] [Fintype κ] {X : κ → ι →
 
 /-- Boundary support condition: `q > 0` whenever `p > 0` and `q < 1` whenever `p < 1`. -/
 def IsSupportedProb (p q : ℝ) : Prop := (0 < p → 0 < q) ∧ (p < 1 → q < 1)
+
 theorem isSupportedProb_def (p q : ℝ) :
     IsSupportedProb p q = ((0 < p → 0 < q) ∧ (p < 1 → q < 1)) := rfl
+
 @[simp, grind =] lemma isSupportedProb_iff (p q : ℝ) :
     IsSupportedProb p q ↔ (0 < p → 0 < q) ∧ (p < 1 → q < 1) := Iff.rfl
+
 lemma isSupportedProb_self (p : ℝ) : IsSupportedProb p p := ⟨id, id⟩
+
 lemma isSupportedProb_of_mem_Ioo (p : ℝ) {q : ℝ} (hq : q ∈ Set.Ioo (0 : ℝ) 1) :
     IsSupportedProb p q := ⟨fun _ ↦ hq.1, fun _ ↦ hq.2⟩
 
 /-- Scalar Bernoulli coordinate log-likelihood `p * Real.log q + (1 - p) * Real.log (1 - q)`. -/
 noncomputable def bernoulliCoordLogLik (p q : ℝ) : ℝ :=
   p * Real.log q + (1 - p) * Real.log (1 - q)
+
 theorem bernoulliCoordLogLik_def (p q : ℝ) :
     bernoulliCoordLogLik p q = p * Real.log q + (1 - p) * Real.log (1 - q) := rfl
+
 @[simp] lemma bernoulliCoordLogLik_zero_left (q : ℝ) :
     bernoulliCoordLogLik 0 q = Real.log (1 - q) := by simp [bernoulliCoordLogLik_def]
+
 @[simp] lemma bernoulliCoordLogLik_one_left (q : ℝ) :
     bernoulliCoordLogLik 1 q = Real.log q := by simp [bernoulliCoordLogLik_def]
 
@@ -346,6 +362,7 @@ theorem bernoulliCoordLogLik_def (p q : ℝ) :
 noncomputable def bernoulliWeightedLogLik [Fintype ι] [Fintype κ] (X : κ → ι → Bool)
     (w : κ → ℝ) (v : ι → ℝ) : ℝ :=
   ∑ k : κ, w k * Real.log (bernoulliProdWeight v (X k))
+
 theorem bernoulliWeightedLogLik_def [Fintype ι] [Fintype κ] (X : κ → ι → Bool) (w : κ → ℝ)
     (v : ι → ℝ) :
     bernoulliWeightedLogLik X w v = ∑ k : κ, w k * Real.log (bernoulliProdWeight v (X k)) := rfl
@@ -354,9 +371,11 @@ theorem bernoulliWeightedLogLik_def [Fintype ι] [Fintype κ] (X : κ → ι →
 noncomputable def bernoulliLogLik [Fintype ι] [Fintype κ] (X : κ → ι → Bool) (w : κ → ℝ)
     (v : ι → ℝ) : ℝ :=
   (∑ k : κ, w k * Real.log (bernoulliProdWeight v (X k))) / (Fintype.card κ : ℝ)
+
 theorem bernoulliLogLik_def [Fintype ι] [Fintype κ] (X : κ → ι → Bool) (w : κ → ℝ) (v : ι → ℝ) :
     bernoulliLogLik X w v =
       (∑ k : κ, w k * Real.log (bernoulliProdWeight v (X k))) / (Fintype.card κ : ℝ) := rfl
+
 theorem bernoulliLogLik_eq_bernoulliWeightedLogLik_div [Fintype ι] [Fintype κ] (X : κ → ι → Bool)
     (w : κ → ℝ) (v : ι → ℝ) :
     bernoulliLogLik X w v = bernoulliWeightedLogLik X w v / (Fintype.card κ : ℝ) := rfl
@@ -707,12 +726,16 @@ variable {ι : Type*}
 /-- Smoothed Cross-Entropy parameter update `α * vElite + (1 - α) * vPrev`. -/
 def smoothUpdate (α : ℝ) (vElite vPrev : ι → ℝ) : ι → ℝ :=
   fun j ↦ α * vElite j + (1 - α) * vPrev j
+
 theorem smoothUpdate_def (α : ℝ) (vElite vPrev : ι → ℝ) :
     smoothUpdate α vElite vPrev = fun j ↦ α * vElite j + (1 - α) * vPrev j := rfl
+
 @[simp, grind =] lemma smoothUpdate_apply (α : ℝ) (vElite vPrev : ι → ℝ) (j : ι) :
     smoothUpdate α vElite vPrev j = α * vElite j + (1 - α) * vPrev j := rfl
+
 @[simp] lemma smoothUpdate_zero (vElite vPrev : ι → ℝ) : smoothUpdate 0 vElite vPrev = vPrev := by
   ext j; simp
+
 @[simp] lemma smoothUpdate_one (vElite vPrev : ι → ℝ) : smoothUpdate 1 vElite vPrev = vElite := by
   ext j; simp
 
@@ -720,8 +743,10 @@ theorem smoothUpdate_def (α : ℝ) (vElite vPrev : ι → ℝ) :
 def smoothTrajectory (α : ℝ) (v₀ : ι → ℝ) (vElite : ℕ → ι → ℝ) : ℕ → ι → ℝ
   | 0 => v₀
   | n + 1 => smoothUpdate α (vElite n) (smoothTrajectory α v₀ vElite n)
+
 @[simp, grind =] lemma smoothTrajectory_zero (α : ℝ) (v₀ : ι → ℝ) (vElite : ℕ → ι → ℝ) :
     smoothTrajectory α v₀ vElite 0 = v₀ := rfl
+
 @[simp, grind =] lemma smoothTrajectory_succ (α : ℝ) (v₀ : ι → ℝ) (vElite : ℕ → ι → ℝ) (n : ℕ) :
     smoothTrajectory α v₀ vElite (n + 1) =
       smoothUpdate α (vElite n) (smoothTrajectory α v₀ vElite n) := rfl
@@ -850,14 +875,17 @@ theorem smoothTrajectory_const_binary_dist_eq [Fintype ι] {α : ℝ} (hα : α 
 /-- Coordinatewise `ℓ^∞` `ε`-closeness to a binary vector. -/
 def IsEpsBinary (ε : ℝ) (v : ι → ℝ) : Prop :=
   ∃ z : ι → ℝ, PaperLib.UnitCommitment.IsBinaryVec z ∧ ∀ j : ι, |v j - z j| ≤ ε
+
 theorem isEpsBinary_def (ε : ℝ) (v : ι → ℝ) :
     IsEpsBinary ε v =
       (∃ z : ι → ℝ, PaperLib.UnitCommitment.IsBinaryVec z ∧ ∀ j : ι, |v j - z j| ≤ ε) :=
   rfl
+
 @[simp, grind =] lemma isEpsBinary_iff (ε : ℝ) (v : ι → ℝ) :
     IsEpsBinary ε v ↔
       ∃ z : ι → ℝ, PaperLib.UnitCommitment.IsBinaryVec z ∧ ∀ j : ι, |v j - z j| ≤ ε :=
   Iff.rfl
+
 lemma isEpsBinary_zero_iff (v : ι → ℝ) :
     IsEpsBinary 0 v ↔ PaperLib.UnitCommitment.IsBinaryVec v := by
   refine ⟨fun ⟨z, hz, hle⟩ ↦ ?_, fun hv ↦ ⟨v, hv, fun j ↦ by simp⟩⟩
@@ -911,8 +939,10 @@ variable {ι : Type*}
 /-- The `m`-element order-statistic elite index slice under sorting permutation `σ`. -/
 def eliteSliceIndices {N : ℕ} (σ : Equiv.Perm (Fin N)) (m : ℕ) : Finset (Fin N) :=
   Finset.univ.filter fun i : Fin N ↦ (σ.symm i).1 < m
+
 theorem eliteSliceIndices_def {N : ℕ} (σ : Equiv.Perm (Fin N)) (m : ℕ) :
     eliteSliceIndices σ m = Finset.univ.filter fun i : Fin N ↦ (σ.symm i).1 < m := rfl
+
 @[simp, grind =] lemma mem_eliteSliceIndices_iff {N : ℕ} (σ : Equiv.Perm (Fin N)) (m : ℕ)
     (i : Fin N) : i ∈ eliteSliceIndices σ m ↔ (σ.symm i).1 < m := by simp [eliteSliceIndices_def]
 
@@ -939,8 +969,10 @@ theorem card_eliteSliceIndices {N : ℕ} (σ : Equiv.Perm (Fin N)) (m : ℕ) :
 noncomputable def eliteLevelSet {N : ℕ} (S : (ι → Bool) → ℝ) (X : Fin N → ι → Bool) (γ : ℝ) :
     Finset (Fin N) :=
   Finset.univ.filter fun i : Fin N ↦ S (X i) ≤ γ
+
 theorem eliteLevelSet_def {N : ℕ} (S : (ι → Bool) → ℝ) (X : Fin N → ι → Bool) (γ : ℝ) :
     eliteLevelSet S X γ = Finset.univ.filter fun i : Fin N ↦ S (X i) ≤ γ := rfl
+
 @[simp, grind =] lemma mem_eliteLevelSet_iff {N : ℕ} (S : (ι → Bool) → ℝ) (X : Fin N → ι → Bool)
     (γ : ℝ) (i : Fin N) : i ∈ eliteLevelSet S X γ ↔ S (X i) ≤ γ := by simp [eliteLevelSet_def]
 

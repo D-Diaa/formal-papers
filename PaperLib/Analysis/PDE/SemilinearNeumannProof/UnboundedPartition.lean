@@ -42,12 +42,15 @@ namespace PaperLib.PDE
 
 private local instance instNormedGradU (n : ℕ) :
     NormedAddCommGroup (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedSpaceGradU (n : ℕ) :
     NormedSpace ℝ (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedHessU (n : ℕ) :
     NormedAddCommGroup
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=
   inferInstance
+
 private local instance instNormedSpaceHessU (n : ℕ) :
     NormedSpace ℝ
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=

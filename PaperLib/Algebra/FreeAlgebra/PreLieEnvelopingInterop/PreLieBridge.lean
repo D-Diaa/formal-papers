@@ -868,14 +868,20 @@ namespace TwoDimAffinePreLie
 variable {K R : Type*}
 
 instance instZero [Zero R] : Zero (TwoDimAffinePreLie R) := ⟨⟨0, 0⟩⟩
+
 instance instInhabited [Zero R] : Inhabited (TwoDimAffinePreLie R) := ⟨0⟩
+
 instance instAdd [Add R] : Add (TwoDimAffinePreLie R) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 instance instNeg [Neg R] : Neg (TwoDimAffinePreLie R) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 instance instSub [Sub R] : Sub (TwoDimAffinePreLie R) :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 instance instSMul [SMul K R] : SMul K (TwoDimAffinePreLie R) :=
   ⟨fun r x ↦ ⟨r • x.fst, r • x.snd⟩⟩
+
 instance instMul [Zero R] [Mul R] : Mul (TwoDimAffinePreLie R) :=
   ⟨fun x y ↦ ⟨0, x.fst * y.snd⟩⟩
 

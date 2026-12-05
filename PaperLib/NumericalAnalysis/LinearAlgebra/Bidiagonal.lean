@@ -49,19 +49,24 @@ def IsUpperBidiagonal {m n : ℕ} (B : Matrix (Fin m) (Fin n) R) : Prop :=
 theorem isUpperBidiagonal_def {m n : ℕ} (B : Matrix (Fin m) (Fin n) R) :
     B.IsUpperBidiagonal ↔
       ∀ (i : Fin m) (j : Fin n), (j : ℕ) ≠ (i : ℕ) ∧ (j : ℕ) ≠ (i : ℕ) + 1 → B i j = 0 := Iff.rfl
+
 @[simp, grind =] theorem isUpperBidiagonal_iff {m n : ℕ} {B : Matrix (Fin m) (Fin n) R} :
     B.IsUpperBidiagonal ↔
       ∀ (i : Fin m) (j : Fin n), (j : ℕ) ≠ (i : ℕ) ∧ (j : ℕ) ≠ (i : ℕ) + 1 → B i j = 0 := Iff.rfl
+
 /-- The zero matrix is upper bidiagonal. -/
 theorem isUpperBidiagonal_zero {m n : ℕ} :
     (0 : Matrix (Fin m) (Fin n) R).IsUpperBidiagonal := fun _ _ _ ↦ rfl
+
 /-- Every diagonal matrix is upper bidiagonal. -/
 theorem isUpperBidiagonal_diagonal {n : ℕ} (d : Fin n → R) : (diagonal d).IsUpperBidiagonal :=
   fun _ _ hij ↦ diagonal_apply_ne d fun h ↦ hij.1 (congrArg Fin.val h.symm)
+
 /-- Scalar multiplication preserves `Matrix.IsUpperBidiagonal`. -/
 theorem IsUpperBidiagonal.smul {S : Type*} [SMulZeroClass S R] {m n : ℕ} (c : S)
     {B : Matrix (Fin m) (Fin n) R} (hB : B.IsUpperBidiagonal) : (c • B).IsUpperBidiagonal :=
   fun i j hij ↦ by rw [Matrix.smul_apply, hB i j hij, smul_zero]
+
 /-- Every square upper bidiagonal matrix is tridiagonal. -/
 theorem IsUpperBidiagonal.isTridiagonal {n : ℕ} {B : Matrix (Fin n) (Fin n) R}
     (hB : B.IsUpperBidiagonal) : B.IsTridiagonal :=
@@ -76,9 +81,11 @@ def IsLowerBidiagonal {m n : ℕ} (B : Matrix (Fin m) (Fin n) R) : Prop :=
 theorem isLowerBidiagonal_def {m n : ℕ} (B : Matrix (Fin m) (Fin n) R) :
     B.IsLowerBidiagonal ↔
       ∀ (i : Fin m) (j : Fin n), (i : ℕ) ≠ (j : ℕ) ∧ (i : ℕ) ≠ (j : ℕ) + 1 → B i j = 0 := Iff.rfl
+
 @[simp, grind =] theorem isLowerBidiagonal_iff {m n : ℕ} {B : Matrix (Fin m) (Fin n) R} :
     B.IsLowerBidiagonal ↔
       ∀ (i : Fin m) (j : Fin n), (i : ℕ) ≠ (j : ℕ) ∧ (i : ℕ) ≠ (j : ℕ) + 1 → B i j = 0 := Iff.rfl
+
 /-- A matrix transpose `Bᵀ` is lower bidiagonal if and only if `B` is upper bidiagonal. -/
 theorem isLowerBidiagonal_transpose_iff {m n : ℕ} {B : Matrix (Fin m) (Fin n) R} :
     Bᵀ.IsLowerBidiagonal ↔ B.IsUpperBidiagonal :=
@@ -91,22 +98,28 @@ def upperBidiag : Matrix (Fin n) (Fin n) R :=
   of fun (i j : Fin n) ↦
     if (i : ℕ) = (j : ℕ) then d i
     else if h : (i : ℕ) + 1 = (j : ℕ) then e ⟨(i : ℕ), by omega⟩ else 0
+
 /-- Definitional expansion of `Matrix.upperBidiag`. -/
 theorem upperBidiag_def : upperBidiag d e = of fun (i j : Fin n) ↦
     if (i : ℕ) = (j : ℕ) then d i
     else if h : (i : ℕ) + 1 = (j : ℕ) then e ⟨(i : ℕ), by omega⟩ else 0 := rfl
+
 @[simp, grind =] theorem upperBidiag_apply_self (i : Fin n) : upperBidiag d e i i = d i := by
   simp [upperBidiag]
+
 @[simp, grind =] theorem upperBidiag_apply_superdiag (i : Fin (n - 1)) :
     upperBidiag d e ⟨i, by omega⟩ ⟨(i : ℕ) + 1, by omega⟩ = e i := by simp [upperBidiag]
+
 /-- Superdiagonal entry `(i, j)` of `Matrix.upperBidiag d e` when `j = i + 1`. -/
 theorem upperBidiag_apply_of_eq_add_one {i j : Fin n} (hij : (j : ℕ) = (i : ℕ) + 1) :
     upperBidiag d e i j = e ⟨(i : ℕ), by omega⟩ := by
   simp [upperBidiag, show (i : ℕ) ≠ (j : ℕ) by omega, hij.symm]
+
 /-- Off-band entries of `Matrix.upperBidiag d e` vanish. -/
 theorem upperBidiag_apply_of_ne {i j : Fin n} (hij : (j : ℕ) ≠ i ∧ (j : ℕ) ≠ (i : ℕ) + 1) :
     upperBidiag d e i j = 0 := by
   simp [upperBidiag, show (i : ℕ) ≠ (j : ℕ) by omega, show (i : ℕ) + 1 ≠ (j : ℕ) by omega]
+
 /-- `Matrix.upperBidiag d e` is upper bidiagonal. -/
 theorem isUpperBidiagonal_upperBidiag : (upperBidiag d e).IsUpperBidiagonal :=
   fun _ _ hij ↦ upperBidiag_apply_of_ne d e hij
@@ -119,17 +132,22 @@ superdiagonal `e` at `(i, i + 1)`. -/
 def rectUpperBidiag : Matrix (Fin k) (Fin (k + 1)) R :=
   of fun (i : Fin k) (j : Fin (k + 1)) ↦
     if (j : ℕ) = (i : ℕ) then d i else if (j : ℕ) = (i : ℕ) + 1 then e i else 0
+
 /-- Definitional expansion of `Matrix.rectUpperBidiag`. -/
 theorem rectUpperBidiag_def : rectUpperBidiag d e = of fun (i : Fin k) (j : Fin (k + 1)) ↦
     if (j : ℕ) = (i : ℕ) then d i else if (j : ℕ) = (i : ℕ) + 1 then e i else 0 := rfl
+
 @[simp, grind =] theorem rectUpperBidiag_apply_castSucc (i : Fin k) :
     rectUpperBidiag d e i i.castSucc = d i := by simp [rectUpperBidiag]
+
 @[simp, grind =] theorem rectUpperBidiag_apply_succ (i : Fin k) :
     rectUpperBidiag d e i i.succ = e i := by simp [rectUpperBidiag]
+
 /-- Off-band entries of `Matrix.rectUpperBidiag d e` vanish. -/
 theorem rectUpperBidiag_apply_of_ne {i : Fin k} {j : Fin (k + 1)}
     (hij : (j : ℕ) ≠ i ∧ (j : ℕ) ≠ (i : ℕ) + 1) : rectUpperBidiag d e i j = 0 := by
   simp [rectUpperBidiag, hij.1, hij.2]
+
 /-- `Matrix.rectUpperBidiag d e` is upper bidiagonal. -/
 theorem isUpperBidiagonal_rectUpperBidiag : (rectUpperBidiag d e).IsUpperBidiagonal :=
   fun _ _ hij ↦ rectUpperBidiag_apply_of_ne d e hij
@@ -249,13 +267,17 @@ def perfectShuffleEquiv (n : ℕ) : Fin (2 * n) ≃ Fin n ⊕ Fin n where
 theorem perfectShuffleEquiv_def (n : ℕ) (r : Fin (2 * n)) :
     perfectShuffleEquiv n r = if (r : ℕ) % 2 = 0 then Sum.inr ⟨(r : ℕ) / 2, by omega⟩
       else Sum.inl ⟨(r : ℕ) / 2, by omega⟩ := rfl
+
 @[simp] theorem perfectShuffleEquiv_symm_inl {n : ℕ} (k : Fin n) :
     (perfectShuffleEquiv n).symm (Sum.inl k) = ⟨2 * (k : ℕ) + 1, by omega⟩ := rfl
+
 @[simp] theorem perfectShuffleEquiv_symm_inr {n : ℕ} (k : Fin n) :
     (perfectShuffleEquiv n).symm (Sum.inr k) = ⟨2 * (k : ℕ), by omega⟩ := rfl
+
 @[simp] theorem perfectShuffleEquiv_even {n : ℕ} (k : Fin n) :
     perfectShuffleEquiv n ⟨2 * (k : ℕ), by omega⟩ = Sum.inr k :=
   (perfectShuffleEquiv n).apply_symm_apply (Sum.inr k)
+
 @[simp] theorem perfectShuffleEquiv_odd {n : ℕ} (k : Fin n) :
     perfectShuffleEquiv n ⟨2 * (k : ℕ) + 1, by omega⟩ = Sum.inl k :=
   (perfectShuffleEquiv n).apply_symm_apply (Sum.inl k)
@@ -265,14 +287,18 @@ variable (n : ℕ) (R : Type*) [Semiring R]
 /-- The `(2 * n) × (Fin n ⊕ Fin n)` permutation matrix for `Matrix.perfectShuffleEquiv`. -/
 def perfectShuffleMatrix : Matrix (Fin (2 * n)) (Fin n ⊕ Fin n) R :=
   of fun r c ↦ if perfectShuffleEquiv n r = c then 1 else 0
+
 /-- Definitional expansion of `Matrix.perfectShuffleMatrix`. -/
 theorem perfectShuffleMatrix_def :
     perfectShuffleMatrix n R = of fun r c ↦ if perfectShuffleEquiv n r = c then 1 else 0 := rfl
+
 @[simp, grind =] theorem perfectShuffleMatrix_apply (r : Fin (2 * n)) (c : Fin n ⊕ Fin n) :
     perfectShuffleMatrix n R r c = if perfectShuffleEquiv n r = c then 1 else 0 := rfl
+
 @[simp] theorem perfectShuffleMatrix_mul_transpose :
     perfectShuffleMatrix n R * (perfectShuffleMatrix n R)ᵀ = 1 :=
   equivPermMatrix_mul_transpose (perfectShuffleEquiv n)
+
 @[simp] theorem transpose_mul_perfectShuffleMatrix :
     (perfectShuffleMatrix n R)ᵀ * perfectShuffleMatrix n R = 1 :=
   transpose_mul_equivPermMatrix (perfectShuffleEquiv n)
@@ -284,21 +310,27 @@ variable {R : Type*} [Zero R] {n : ℕ} (B : Matrix (Fin n) (Fin n) R)
 conjugating `fromBlocks 0 B Bᵀ 0` by `Matrix.perfectShuffleEquiv`. -/
 def golubKahanMatrix : Matrix (Fin (2 * n)) (Fin (2 * n)) R :=
   of fun r s ↦ fromBlocks 0 B Bᵀ 0 (perfectShuffleEquiv n r) (perfectShuffleEquiv n s)
+
 /-- Definitional expansion of `Matrix.golubKahanMatrix`. -/
 theorem golubKahanMatrix_def : golubKahanMatrix B =
     of fun r s ↦ fromBlocks 0 B Bᵀ 0 (perfectShuffleEquiv n r) (perfectShuffleEquiv n s) := rfl
+
 @[simp, grind =] theorem golubKahanMatrix_apply (r s : Fin (2 * n)) : golubKahanMatrix B r s =
     fromBlocks 0 B Bᵀ 0 (perfectShuffleEquiv n r) (perfectShuffleEquiv n s) := rfl
+
 /-- `Matrix.golubKahanMatrix B` is symmetric. -/
 theorem isSymm_golubKahanMatrix : (golubKahanMatrix B).IsSymm :=
   isSymm_shuffle_blocks (perfectShuffleEquiv n) B
+
 /-- The diagonal entries of `Matrix.golubKahanMatrix B` vanish. -/
 theorem golubKahanMatrix_diag_zero (r : Fin (2 * n)) : golubKahanMatrix B r r = 0 :=
   shuffle_blocks_diag_zero (perfectShuffleEquiv n) B r
+
 /-- Entry `(2 * k, 2 * k + 1)` of `Matrix.golubKahanMatrix B` equals `B k k`. -/
 theorem golubKahanMatrix_even_odd (k : Fin n) :
     golubKahanMatrix B ⟨2 * (k : ℕ), by omega⟩ ⟨2 * (k : ℕ) + 1, by omega⟩ = B k k := by
   rw [golubKahanMatrix_apply, perfectShuffleEquiv_even, perfectShuffleEquiv_odd]; rfl
+
 /-- Entry `(2 * k + 1, 2 * (k + 1))` of `Matrix.golubKahanMatrix B` equals `B k (k + 1)`. -/
 theorem golubKahanMatrix_odd_even_succ (k : Fin (n - 1)) :
     golubKahanMatrix B ⟨2 * (k : ℕ) + 1, by omega⟩ ⟨2 * ((k : ℕ) + 1), by omega⟩ =
@@ -312,10 +344,12 @@ theorem golubKahanMatrix_eq_perm_conj {R : Type*} [Semiring R] {n : ℕ}
     (B : Matrix (Fin n) (Fin n) R) : golubKahanMatrix B =
       perfectShuffleMatrix n R * fromBlocks 0 B Bᵀ 0 * (perfectShuffleMatrix n R)ᵀ :=
   submatrix_equiv_eq_perm_conj (perfectShuffleEquiv n) (fromBlocks 0 B Bᵀ 0)
+
 /-- Over `ℝ`, `Matrix.golubKahanMatrix B` is Hermitian. -/
 theorem isHermitian_golubKahanMatrix {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) :
     (golubKahanMatrix B).IsHermitian := by
   rw [IsHermitian, conjTranspose_eq_transpose_of_trivial]; exact isSymm_golubKahanMatrix B
+
 /-- If `B` is upper bidiagonal, then `golubKahanMatrix B` is tridiagonal. -/
 theorem IsUpperBidiagonal.isTridiagonal_golubKahanMatrix {R : Type*} [Zero R] {n : ℕ}
     {B : Matrix (Fin n) (Fin n) R} (hB : B.IsUpperBidiagonal) :
@@ -327,6 +361,7 @@ theorem IsUpperBidiagonal.isTridiagonal_golubKahanMatrix {R : Type*} [Zero R] {n
   · exact hB ⟨(s : ℕ) / 2, by omega⟩ ⟨(r : ℕ) / 2, by omega⟩ ⟨by dsimp; omega, by dsimp; omega⟩
   · exact hB ⟨(r : ℕ) / 2, by omega⟩ ⟨(s : ℕ) / 2, by omega⟩ ⟨by dsimp; omega, by dsimp; omega⟩
   · rfl
+
 /-- `golubKahanMatrix` commutes with scalar multiplication. -/
 theorem golubKahanMatrix_smul {S R : Type*} [Zero R] [SMulZeroClass S R] {n : ℕ} (c : S)
     (B : Matrix (Fin n) (Fin n) R) : golubKahanMatrix (c • B) = c • golubKahanMatrix B := by
@@ -351,13 +386,17 @@ def oddPerfectShuffleEquiv (k : ℕ) : Fin (2 * k + 1) ≃ Fin k ⊕ Fin (k + 1)
 theorem oddPerfectShuffleEquiv_def (k : ℕ) (r : Fin (2 * k + 1)) :
     oddPerfectShuffleEquiv k r = if h : (r : ℕ) % 2 = 0 then Sum.inr ⟨(r : ℕ) / 2, by omega⟩
       else Sum.inl ⟨(r : ℕ) / 2, by omega⟩ := rfl
+
 @[simp] theorem oddPerfectShuffleEquiv_symm_inl {k : ℕ} (j : Fin k) :
     (oddPerfectShuffleEquiv k).symm (Sum.inl j) = ⟨2 * (j : ℕ) + 1, by omega⟩ := rfl
+
 @[simp] theorem oddPerfectShuffleEquiv_symm_inr {k : ℕ} (j : Fin (k + 1)) :
     (oddPerfectShuffleEquiv k).symm (Sum.inr j) = ⟨2 * (j : ℕ), by omega⟩ := rfl
+
 @[simp] theorem oddPerfectShuffleEquiv_even {k : ℕ} (j : Fin (k + 1)) :
     oddPerfectShuffleEquiv k ⟨2 * (j : ℕ), by omega⟩ = Sum.inr j :=
   (oddPerfectShuffleEquiv k).apply_symm_apply (Sum.inr j)
+
 @[simp] theorem oddPerfectShuffleEquiv_odd {k : ℕ} (j : Fin k) :
     oddPerfectShuffleEquiv k ⟨2 * (j : ℕ) + 1, by omega⟩ = Sum.inl j :=
   (oddPerfectShuffleEquiv k).apply_symm_apply (Sum.inl j)
@@ -368,15 +407,19 @@ variable (k : ℕ) (R : Type*) [Semiring R]
 `Matrix.oddPerfectShuffleEquiv`. -/
 def oddPerfectShuffleMatrix : Matrix (Fin (2 * k + 1)) (Fin k ⊕ Fin (k + 1)) R :=
   of fun r c ↦ if oddPerfectShuffleEquiv k r = c then 1 else 0
+
 /-- Definitional expansion of `Matrix.oddPerfectShuffleMatrix`. -/
 theorem oddPerfectShuffleMatrix_def : oddPerfectShuffleMatrix k R =
     of fun r c ↦ if oddPerfectShuffleEquiv k r = c then 1 else 0 := rfl
+
 @[simp, grind =] theorem oddPerfectShuffleMatrix_apply (r : Fin (2 * k + 1))
     (c : Fin k ⊕ Fin (k + 1)) :
     oddPerfectShuffleMatrix k R r c = if oddPerfectShuffleEquiv k r = c then 1 else 0 := rfl
+
 @[simp] theorem oddPerfectShuffleMatrix_mul_transpose :
     oddPerfectShuffleMatrix k R * (oddPerfectShuffleMatrix k R)ᵀ = 1 :=
   equivPermMatrix_mul_transpose (oddPerfectShuffleEquiv k)
+
 @[simp] theorem transpose_mul_oddPerfectShuffleMatrix :
     (oddPerfectShuffleMatrix k R)ᵀ * oddPerfectShuffleMatrix k R = 1 :=
   transpose_mul_equivPermMatrix (oddPerfectShuffleEquiv k)
@@ -388,16 +431,20 @@ variable {R : Type*} [Zero R] {k : ℕ} (B : Matrix (Fin k) (Fin (k + 1)) R)
 `B`. -/
 def oddGolubKahanMatrix : Matrix (Fin (2 * k + 1)) (Fin (2 * k + 1)) R :=
   of fun r s ↦ fromBlocks 0 B Bᵀ 0 (oddPerfectShuffleEquiv k r) (oddPerfectShuffleEquiv k s)
+
 /-- Definitional expansion of `Matrix.oddGolubKahanMatrix`. -/
 theorem oddGolubKahanMatrix_def : oddGolubKahanMatrix B =
     of fun r s ↦ fromBlocks 0 B Bᵀ 0 (oddPerfectShuffleEquiv k r) (oddPerfectShuffleEquiv k s) :=
   rfl
+
 @[simp, grind =] theorem oddGolubKahanMatrix_apply (r s : Fin (2 * k + 1)) :
     oddGolubKahanMatrix B r s =
       fromBlocks 0 B Bᵀ 0 (oddPerfectShuffleEquiv k r) (oddPerfectShuffleEquiv k s) := rfl
+
 /-- `Matrix.oddGolubKahanMatrix B` is symmetric. -/
 theorem isSymm_oddGolubKahanMatrix : (oddGolubKahanMatrix B).IsSymm :=
   isSymm_shuffle_blocks (oddPerfectShuffleEquiv k) B
+
 /-- The diagonal entries of `Matrix.oddGolubKahanMatrix B` vanish. -/
 theorem oddGolubKahanMatrix_diag_zero (r : Fin (2 * k + 1)) :
     oddGolubKahanMatrix B r r = 0 := shuffle_blocks_diag_zero (oddPerfectShuffleEquiv k) B r
@@ -408,10 +455,12 @@ theorem oddGolubKahanMatrix_eq_perm_conj {R : Type*} [Semiring R] {k : ℕ}
     (B : Matrix (Fin k) (Fin (k + 1)) R) : oddGolubKahanMatrix B =
       oddPerfectShuffleMatrix k R * fromBlocks 0 B Bᵀ 0 * (oddPerfectShuffleMatrix k R)ᵀ :=
   submatrix_equiv_eq_perm_conj (oddPerfectShuffleEquiv k) (fromBlocks 0 B Bᵀ 0)
+
 /-- Over `ℝ`, `Matrix.oddGolubKahanMatrix B` is Hermitian. -/
 theorem isHermitian_oddGolubKahanMatrix {k : ℕ} (B : Matrix (Fin k) (Fin (k + 1)) ℝ) :
     (oddGolubKahanMatrix B).IsHermitian := by
   rw [IsHermitian, conjTranspose_eq_transpose_of_trivial]; exact isSymm_oddGolubKahanMatrix B
+
 /-- If `B : Matrix (Fin k) (Fin (k + 1)) R` is upper bidiagonal, then `oddGolubKahanMatrix B` is
 tridiagonal. -/
 theorem IsUpperBidiagonal.isTridiagonal_oddGolubKahanMatrix {R : Type*} [Zero R] {k : ℕ}
@@ -448,13 +497,17 @@ section GKSign
 variable (m : ℕ) (R : Type*) [Ring R]
 /-- The alternating sign diagonal matrix `J_m = diag((-1)^0, (-1)^1, ..., (-1)^(m - 1))`. -/
 def gkSignMatrix : Matrix (Fin m) (Fin m) R := diagonal fun i : Fin m ↦ (-1 : R) ^ (i : ℕ)
+
 /-- Definitional expansion of `Matrix.gkSignMatrix`. -/
 theorem gkSignMatrix_def :
     gkSignMatrix m R = diagonal fun i : Fin m ↦ (-1 : R) ^ (i : ℕ) := rfl
+
 @[simp, grind =] theorem gkSignMatrix_apply_self (i : Fin m) :
     gkSignMatrix m R i i = (-1 : R) ^ (i : ℕ) := by simp [gkSignMatrix]
+
 @[simp] theorem gkSignMatrix_transpose : (gkSignMatrix m R)ᵀ = gkSignMatrix m R :=
   diagonal_transpose _
+
 @[simp] theorem gkSignMatrix_mul_self : gkSignMatrix m R * gkSignMatrix m R = 1 := by
   rw [gkSignMatrix_def, diagonal_mul_diagonal]
   convert diagonal_one (n := Fin m) (α := R) with i
@@ -579,6 +632,7 @@ noncomputable def oddGolubKahanBasis : Matrix (Fin k ⊕ Fin (k + 1)) (Fin k ⊕
     | Sum.inr i, Sum.inl j => -((1 / Real.sqrt 2) * V i j)
     | Sum.inr i, Sum.inr (Sum.inl _) => z i
     | Sum.inr i, Sum.inr (Sum.inr j) => (1 / Real.sqrt 2) * V i j
+
 /-- Definitional expansion of `Matrix.oddGolubKahanBasis`. -/
 theorem oddGolubKahanBasis_def : oddGolubKahanBasis U V z = of fun r c ↦ match r, c with
     | Sum.inl i, Sum.inl j => (1 / Real.sqrt 2) * U i j
@@ -587,16 +641,22 @@ theorem oddGolubKahanBasis_def : oddGolubKahanBasis U V z = of fun r c ↦ match
     | Sum.inr i, Sum.inl j => -((1 / Real.sqrt 2) * V i j)
     | Sum.inr i, Sum.inr (Sum.inl _) => z i
     | Sum.inr i, Sum.inr (Sum.inr j) => (1 / Real.sqrt 2) * V i j := rfl
+
 @[simp] theorem oddGolubKahanBasis_inl_inl (i j : Fin k) :
     oddGolubKahanBasis U V z (Sum.inl i) (Sum.inl j) = (1 / Real.sqrt 2) * U i j := rfl
+
 @[simp] theorem oddGolubKahanBasis_inl_mid (i : Fin k) (u : Unit) :
     oddGolubKahanBasis U V z (Sum.inl i) (Sum.inr (Sum.inl u)) = 0 := rfl
+
 @[simp] theorem oddGolubKahanBasis_inl_inr (i j : Fin k) :
     oddGolubKahanBasis U V z (Sum.inl i) (Sum.inr (Sum.inr j)) = (1 / Real.sqrt 2) * U i j := rfl
+
 @[simp] theorem oddGolubKahanBasis_inr_inl (i : Fin (k + 1)) (j : Fin k) :
     oddGolubKahanBasis U V z (Sum.inr i) (Sum.inl j) = -((1 / Real.sqrt 2) * V i j) := rfl
+
 @[simp] theorem oddGolubKahanBasis_inr_mid (i : Fin (k + 1)) (u : Unit) :
     oddGolubKahanBasis U V z (Sum.inr i) (Sum.inr (Sum.inl u)) = z i := rfl
+
 @[simp] theorem oddGolubKahanBasis_inr_inr (i : Fin (k + 1)) (j : Fin k) :
     oddGolubKahanBasis U V z (Sum.inr i) (Sum.inr (Sum.inr j)) = (1 / Real.sqrt 2) * V i j := rfl
 end OddBasis

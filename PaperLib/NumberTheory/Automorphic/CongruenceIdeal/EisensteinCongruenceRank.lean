@@ -18,29 +18,24 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Quantitative $U(3)$ Eisenstein Congruence Rank Reductions and Radical Level Invariance
+# Quantitative $U(3)$ Eisenstein Congruence Rank Reductions
 
-Develops squarefree level-radical algebra, multi-eigenpacket norm-product divisibility bounds for
-reducible $U(3)$ Eisenstein congruences on concrete cohomological automorphic packets, and
-exponential-growth sharpness obstructions under standard Lean axioms alone:
+Develops multi-eigenpacket norm-product divisibility bounds for reducible $U(3)$ Eisenstein
+congruences, specializes them to split-prime Hecke trace families and polynomial-rank
+`plusTateShafarevich` logarithmic sums, and records an exponential-growth obstruction for
+compositum degrees:
 
-1. **Squarefree Radical `natRadical` Prime-Divisor Invariance**: proves evaluation at
-   `0` and `1`, prime-divisor characterization, coprimality of primes exceeding `natRadical n`,
-   power invariance `natRadical (n ^ k) = natRadical n`, and invariance under identical prime
-   supports.
-2. **Multi-Eigenpacket Norm Product Divisibility Under Standard Lean Axioms**: for any indexed
-   family of Ramanujan-tempered $U(3)$ Hecke eigenpackets `(K_f i, A i)` (`i : Fin r`), proves that
-   multiplying rational norms of `eisensteinCongruenceElt e (A i) ζ q` across all $d$-th roots of
-   unity (`d = [E : ℚ]`) yields an $\ell$-independent positive integer bounding the logarithmic sum
-   of multi-component congruence exponents across primes coprime to `2 N`.
-3. **Cohomological $U(3)$ Packet Congruence Reductions**: specializes the multi-packet norm bound
-   directly to concrete `IsCohomologicalU3Packet` families on `cmUnitaryGroup E I_3`
-   (`sum_log_mul_le_of_splitHeckePackets`) and derives the polynomial Hecke-rank
-   logarithmic `plusTateShafarevich` reduction
-   (`plusTateShafarevich_log_sum_le_of_polynomial_packets`).
-4. **Compositum-Degree Sharpness Obstruction Under Standard Lean Axioms**: proves that exponential
-   compositum degrees `2 ^ r` of `r` quadratic Hecke fields cannot be bounded by any polynomial
-   `C * r ^ B` (`not_exists_poly_bound_compositum_two_pow`).
+1. **Multi-Eigenpacket Norm Product Divisibility**: for any indexed family of Ramanujan-tempered
+   $U(3)$ Hecke eigenvalue systems `(K_f i, A i)` (`i : Fin r`), multiplying rational norms of
+   `eisensteinCongruenceElt e (A i) ζ q` across all $d$-th roots of unity yields an
+   $\ell$-independent positive integer bounding the logarithmic sum of multi-component congruence
+   exponents (`sum_log_mul_le_of_multiPacket_congruence`).
+2. **Split-Prime Hecke Packet and `plusTateShafarevich` Reductions**: specializes the multi-packet
+   norm bound to split-prime Hecke trace families `c₁ j : HeightOneSpectrum (𝓞 E) → 𝓞 (K_f j)`
+   (`sum_log_mul_le_of_splitHeckePackets`) and derives the polynomial Hecke-rank logarithmic
+   `plusTateShafarevich` reduction (`plusTateShafarevich_log_sum_le_of_polynomial_packets`).
+3. **Exponential-Growth Obstruction**: proves that `∏ _i : Fin r, (2 : ℕ)` (`= 2 ^ r`) cannot be
+   bounded by any polynomial `C * r ^ B` for `r ≥ 1` (`not_exists_poly_bound_compositum_two_pow`).
 
 ## References
 
@@ -63,7 +58,7 @@ open scoped BigOperators NumberField
 
 namespace PaperLib.NumberTheory.Automorphic.CongruenceIdeal
 
-/-! ### 2. Multi-Eigenpacket Congruence Norm Products Under Standard Lean Axioms -/
+/-! ### 1. Multi-Eigenpacket Congruence Norm Products -/
 
 section MultiPacketCongruence
 
@@ -294,16 +289,16 @@ theorem sum_log_mul_le_of_multiPacket_congruence
 
 end MultiPacketCongruence
 
-/-! ### 3. Cohomological $U(3)$ Packet Congruence Reductions Under Standard Lean Axioms -/
+/-! ### 2. Split-Prime Hecke Packet and `plusTateShafarevich` Reductions -/
 
 section CohomologicalPacketCongruenceReduction
 
 /-- **Multi-packet congruence norm bound for split-prime $U(3)$ Hecke trace families**: given a
-CM number field `E`, level `N ≥ 1`, regular weight `e ≥ 1`, and a finite family of split-prime
-Hecke trace maps `c₁ j : HeightOneSpectrum (𝓞 E) → 𝓞 (K_f j)` satisfying unit-circle degree-$3$
-Satake purity at primes $q \nmid 2 N$ split in $E$, congruences at two distinct split primes
-`5 ≤ q₁ < q₂` coprime to `2 * N` bound `∑_{p ∈ L} log p * len p` by
-`4 * [E : ℚ] * (∑ j, [K_f j : ℚ]) * (2 * e + 1) * log q₂`. -/
+number field `E`, level `N`, weight `e ≥ 1`, and a finite family of split-prime Hecke trace maps
+`c₁ j : HeightOneSpectrum (𝓞 E) → 𝓞 (K_f j)` satisfying unit-circle degree-$3$ Satake purity at
+primes $q \nmid 2 N$ admitting a prime of norm `q` in `𝓞 E`, congruences at two distinct primes
+`5 ≤ q₁ < q₂` coprime to `2 * N` admitting primes of norm `q₁, q₂` bound `∑_{p ∈ L} log p * len p`
+by `4 * [E : ℚ] * (∑ j, [K_f j : ℚ]) * (2 * e + 1) * log q₂`. -/
 theorem sum_log_mul_le_of_splitHeckePackets
     (E : Type*) [Field E] [NumberField E]
     {N e r : ℕ} (he : 1 ≤ e)
@@ -441,13 +436,13 @@ theorem plusTateShafarevich_log_sum_le_of_polynomial_packets
 
 end CohomologicalPacketCongruenceReduction
 
-/-! ### 4. Sharpness Counterexamples and Concrete Witnesses Under Standard Lean Axioms -/
+/-! ### 3. Exponential-Growth Obstruction and Base Witness -/
 
 section SharpnessAndWitnesses
 
-/-- **Compositum-degree sharpness under standard Lean axioms**: the product $\prod_{i < r} 2 = 2^r$
-of $r$ quadratic Hecke fields cannot be bounded by any polynomial $C r^B$ ($r \ge 1$), proving that
-per-eigenform degree summation $\sum_{i < r} [K_{f, i} : \mathbb{Q}]$ is essential. -/
+/-- The exponential product `∏ _i : Fin r, (2 : ℕ)` (equal to `2 ^ r`) is not bounded by any
+polynomial `C * r ^ B` for `r ≥ 1`, illustrating super-polynomial growth of compositum degrees
+relative to linear degree summation across `r` packets. -/
 theorem not_exists_poly_bound_compositum_two_pow :
     ¬ ∃ C B : ℕ, ∀ r : ℕ, 1 ≤ r → (∏ _i : Fin r, (2 : ℕ)) ≤ C * r ^ B := by
   rintro ⟨C, B, hCB⟩

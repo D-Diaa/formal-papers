@@ -259,6 +259,7 @@ def toLieAlgebroid : TauCeti.LieAlgebroid I F V where
       anchorDeriv_apply] using congr($(L.subadjacentBracket_smul_right a b f) x)
 
 @[simp] theorem toLieAlgebroid_anchor : L.toLieAlgebroid.anchor = L.anchor := (rfl)
+
 @[simp] theorem toLieAlgebroid_bracket : L.toLieAlgebroid.bracket = L.subadjacentBracket := (rfl)
 
 @[simp] theorem toLieAlgebroid_anchorField : L.toLieAlgebroid.anchorField = L.anchorField := by
@@ -305,14 +306,18 @@ namespace Sections
 
 /-- Additive commutative group structure on `L.Sections`. -/
 instance instAddCommGroup : AddCommGroup L.Sections := inferInstanceAs (AddCommGroup Cₛ^∞⟮I; F, V⟯)
+
 /-- Real vector space structure on `L.Sections`. -/
 instance instModule : Module ℝ L.Sections := inferInstanceAs (Module ℝ Cₛ^∞⟮I; F, V⟯)
+
 /-- `C^∞(M, ℝ)`-module structure on `L.Sections`. -/
 instance instModuleContMDiffMap : Module C^∞⟮I, M; ℝ⟯ L.Sections :=
   inferInstanceAs (Module C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯)
+
 /-- Scalar tower compatibility between `ℝ` and `C^∞(M, ℝ)` on `L.Sections`. -/
 instance instIsScalarTower : IsScalarTower ℝ C^∞⟮I, M; ℝ⟯ L.Sections :=
   inferInstanceAs (IsScalarTower ℝ C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯)
+
 /-- Commutativity of `ℝ` and `C^∞(M, ℝ)` scalar actions on `L.Sections`. -/
 instance instSMulCommClass : SMulCommClass ℝ C^∞⟮I, M; ℝ⟯ L.Sections :=
   inferInstanceAs (SMulCommClass ℝ C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯)

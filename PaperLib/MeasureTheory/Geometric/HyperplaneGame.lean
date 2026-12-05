@@ -52,17 +52,21 @@ variable {d : ℕ}
 is nonempty and `Module.finrank ℝ L.direction + 1 = d`. -/
 def IsCodimOneHyperplane (L : AffineSubspace ℝ (EuclideanSpace ℝ (Fin d))) : Prop :=
   (L : Set (EuclideanSpace ℝ (Fin d))).Nonempty ∧ Module.finrank ℝ L.direction + 1 = d
+
 @[simp, grind =] theorem isCodimOneHyperplane_iff
     (L : AffineSubspace ℝ (EuclideanSpace ℝ (Fin d))) : IsCodimOneHyperplane L ↔
       (L : Set (EuclideanSpace ℝ (Fin d))).Nonempty ∧ Module.finrank ℝ L.direction + 1 = d := .rfl
+
 /-- Every codimension-$1$ affine hyperplane is nonempty. -/
 theorem IsCodimOneHyperplane.nonempty {L : AffineSubspace ℝ (EuclideanSpace ℝ (Fin d))}
     (hL : IsCodimOneHyperplane L) : (L : Set (EuclideanSpace ℝ (Fin d))).Nonempty := hL.1
+
 /-- The direction of a codimension-$1$ affine hyperplane satisfies $\dim L_{\mathrm{dir}} + 1 = d$.
 -/
 theorem IsCodimOneHyperplane.finrank_direction_add_one
     {L : AffineSubspace ℝ (EuclideanSpace ℝ (Fin d))} (hL : IsCodimOneHyperplane L) :
     Module.finrank ℝ L.direction + 1 = d := hL.2
+
 /-- A codimension-$1$ affine hyperplane in $\mathbb{R}^d$ exists only when $d > 0$. -/
 theorem IsCodimOneHyperplane.pos_dim {L : AffineSubspace ℝ (EuclideanSpace ℝ (Fin d))}
     (hL : IsCodimOneHyperplane L) : 0 < d := by have := hL.2; omega
@@ -72,19 +76,23 @@ $\|u\| = 1$). -/
 noncomputable def hyperplaneOfNormal (u : EuclideanSpace ℝ (Fin d)) (c : ℝ) :
     AffineSubspace ℝ (EuclideanSpace ℝ (Fin d)) :=
   AffineSubspace.mk' (c • u) (Submodule.span ℝ ({u} : Set (EuclideanSpace ℝ (Fin d))))ᗮ
+
 theorem hyperplaneOfNormal_def (u : EuclideanSpace ℝ (Fin d)) (c : ℝ) :
     hyperplaneOfNormal u c =
       AffineSubspace.mk' (c • u) (Submodule.span ℝ ({u} : Set (EuclideanSpace ℝ (Fin d))))ᗮ := rfl
+
 /-- When $\|u\| = 1$, $x \in \mathrm{hyperplaneOfNormal}\,u\,c$ iff $\langle u, x \rangle = c$. -/
 @[simp, grind =] theorem mem_hyperplaneOfNormal_iff {u : EuclideanSpace ℝ (Fin d)} (hu : ‖u‖ = 1)
     (c : ℝ) (x : EuclideanSpace ℝ (Fin d)) : x ∈ hyperplaneOfNormal u c ↔ inner ℝ u x = c := by
   rw [hyperplaneOfNormal_def, AffineSubspace.mem_mk',
     Submodule.mem_orthogonal_singleton_iff_inner_right, vsub_eq_sub, inner_sub_right,
     inner_smul_right, real_inner_self_eq_norm_sq, hu, one_pow, mul_one, sub_eq_zero]
+
 /-- Set-level equation for `hyperplaneOfNormal u c` when $\|u\| = 1$. -/
 theorem coe_hyperplaneOfNormal {u : EuclideanSpace ℝ (Fin d)} (hu : ‖u‖ = 1) (c : ℝ) :
     (hyperplaneOfNormal u c : Set (EuclideanSpace ℝ (Fin d))) = {x | inner ℝ u x = c} := by
   ext x; exact mem_hyperplaneOfNormal_iff hu c x
+
 /-- For any unit vector $u \in \mathbb{R}^d$ and $c \in \mathbb{R}$, `hyperplaneOfNormal u c` is a
 codimension-$1$ affine hyperplane. -/
 theorem isCodimOneHyperplane_hyperplaneOfNormal {u : EuclideanSpace ℝ (Fin d)} (hu : ‖u‖ = 1)
@@ -162,6 +170,7 @@ private lemma mem_cthickening_iff_infDist_le {s : Set (EuclideanSpace ℝ (Fin d
     x ∈ Metric.cthickening ε s ↔ Metric.infDist x s ≤ ε := by
   rw [Metric.mem_cthickening_iff, Metric.infDist, ← ENNReal.ofReal_le_ofReal_iff hε,
     ENNReal.ofReal_toReal (Metric.infEDist_ne_top hs)]
+
 private lemma disjoint_closedBall_cthickening_of_notMem {s : Set (EuclideanSpace ℝ (Fin d))}
     (hs : s.Nonempty) {y : EuclideanSpace ℝ (Fin d)} {δ ε ρ : ℝ} (hδ : 0 ≤ δ) (hε : 0 ≤ ε)
     (hy : y ∉ Metric.cthickening δ s) (hsum : ε + ρ ≤ δ) :
@@ -191,6 +200,7 @@ theorem isCodimOneHyperplane_fin_one_iff (L : AffineSubspace ℝ (EuclideanSpace
 
 private noncomputable def firstUnitVec (d : ℕ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun i : Fin d ↦ if i.val = 0 then (1 : ℝ) else 0)
+
 private lemma norm_firstUnitVec (hd : 0 < d) : ‖firstUnitVec d‖ = 1 := by
   rw [EuclideanSpace.norm_eq, Finset.sum_eq_single ⟨0, hd⟩]
   · simp [firstUnitVec]
@@ -282,9 +292,12 @@ variable {d : ℕ} (A : HyperplaneMove d)
 /-- The underlying closed thickening `Metric.cthickening A.width (A.subspace : Set _)`. -/
 noncomputable def toSet : Set (EuclideanSpace ℝ (Fin d)) :=
   Metric.cthickening A.width (A.subspace : Set (EuclideanSpace ℝ (Fin d)))
+
 theorem toSet_def : A.toSet = Metric.cthickening A.width (A.subspace : Set _) := rfl
+
 @[simp, grind =] theorem mem_toSet_iff {A : HyperplaneMove d} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ A.toSet ↔ x ∈ Metric.cthickening A.width (A.subspace : Set _) := .rfl
+
 /-- Every hyperplane move represents a closed subset of $\mathbb{R}^d$. -/
 theorem isClosed_toSet : IsClosed A.toSet := Metric.isClosed_cthickening
 end HyperplaneMove
@@ -294,6 +307,7 @@ variable {d : ℕ}
 /-- Alice's move `A` is a legal $\gamma$-hyperplane move inside Bob's ball `B`. -/
 def IsLegalHyperplaneMove (γ : ℝ) (B : ClosedBall d) (A : HyperplaneMove d) : Prop :=
   IsCodimOneHyperplane A.subspace ∧ 0 < A.width ∧ A.width ≤ γ * B.radius
+
 @[simp, grind =] theorem isLegalHyperplaneMove_iff (γ : ℝ) (B : ClosedBall d)
     (A : HyperplaneMove d) : IsLegalHyperplaneMove γ B A ↔
       IsCodimOneHyperplane A.subspace ∧ 0 < A.width ∧ A.width ≤ γ * B.radius := .rfl
@@ -302,6 +316,7 @@ def IsLegalHyperplaneMove (γ : ℝ) (B : ClosedBall d) (A : HyperplaneMove d) :
 def IsLegalHyperplaneBobMove (K : Set (EuclideanSpace ℝ (Fin d))) (γ : ℝ)
     (B : ClosedBall d) (A : HyperplaneMove d) (B' : ClosedBall d) : Prop :=
   IsPosBall B' ∧ B'.center ∈ K ∧ B'.toSet ⊆ B.toSet \ A.toSet ∧ γ * B.radius ≤ B'.radius
+
 @[simp, grind =] theorem isLegalHyperplaneBobMove_iff (K : Set (EuclideanSpace ℝ (Fin d)))
     (γ : ℝ) (B : ClosedBall d) (A : HyperplaneMove d) (B' : ClosedBall d) :
     IsLegalHyperplaneBobMove K γ B A B' ↔ IsPosBall B' ∧ B'.center ∈ K ∧
@@ -310,16 +325,20 @@ def IsLegalHyperplaneBobMove (K : Set (EuclideanSpace ℝ (Fin d))) (γ : ℝ)
 /-- Full-history strategy for Alice in the hyperplane absolute game on $\mathbb{R}^d$. -/
 abbrev HyperplaneAliceStrategy (d : ℕ) :=
   ∀ n : ℕ, (Fin (n + 1) → ClosedBall d) → HyperplaneMove d
+
 /-- Sequence of Alice's responses under `τ` against Bob's sequence `B`. -/
 def playHyperplaneAlice (τ : HyperplaneAliceStrategy d) (B : ℕ → ClosedBall d) (n : ℕ) :
     HyperplaneMove d := τ n (fun i : Fin (n + 1) ↦ B i.val)
+
 @[simp, grind =] theorem playHyperplaneAlice_apply (τ : HyperplaneAliceStrategy d)
     (B : ℕ → ClosedBall d) (n : ℕ) :
     playHyperplaneAlice τ B n = τ n (fun i : Fin (n + 1) ↦ B i.val) := rfl
+
 /-- Finite prefix of Alice's responses under `τ` to Bob's length-`(n + 1)` prefix `B`. -/
 def prefixHyperplaneAlice (τ : HyperplaneAliceStrategy d) {n : ℕ}
     (B : Fin (n + 1) → ClosedBall d) (k : Fin n) : HyperplaneMove d :=
   τ k.val (fun i : Fin (k.val + 1) ↦ B ⟨i.val, by omega⟩)
+
 @[simp, grind =] theorem prefixHyperplaneAlice_apply (τ : HyperplaneAliceStrategy d) {n : ℕ}
     (B : Fin (n + 1) → ClosedBall d) (k : Fin n) :
     prefixHyperplaneAlice τ B k = τ k.val (fun i : Fin (k.val + 1) ↦ B ⟨i.val, by omega⟩) := rfl
@@ -331,6 +350,7 @@ def IsLegalHyperplaneBobPrefix (n : ℕ) (B : Fin (n + 1) → ClosedBall d)
     (A : Fin n → HyperplaneMove d) : Prop :=
   IsPosBall (B 0) ∧ (B 0).center ∈ K ∧ (∀ k : Fin n, IsLegalHyperplaneMove γ (B k.castSucc) (A k)) ∧
     (∀ k : Fin n, IsLegalHyperplaneBobMove K γ (B k.castSucc) (A k) (B k.succ))
+
 @[simp, grind =] theorem isLegalHyperplaneBobPrefix_iff (n : ℕ) (B : Fin (n + 1) → ClosedBall d)
     (A : Fin n → HyperplaneMove d) : IsLegalHyperplaneBobPrefix K γ n B A ↔
       IsPosBall (B 0) ∧ (B 0).center ∈ K ∧
@@ -341,6 +361,7 @@ def IsLegalHyperplaneBobPrefix (n : ℕ) (B : Fin (n + 1) → ClosedBall d)
 def IsLegalHyperplanePlay (B : ℕ → ClosedBall d) (A : ℕ → HyperplaneMove d) : Prop :=
   IsPosBall (B 0) ∧ (B 0).center ∈ K ∧ (∀ n : ℕ, IsLegalHyperplaneMove γ (B n) (A n)) ∧
     (∀ n : ℕ, IsLegalHyperplaneBobMove K γ (B n) (A n) (B (n + 1)))
+
 @[simp, grind =] theorem isLegalHyperplanePlay_iff (B : ℕ → ClosedBall d)
     (A : ℕ → HyperplaneMove d) : IsLegalHyperplanePlay K γ B A ↔
       IsPosBall (B 0) ∧ (B 0).center ∈ K ∧ (∀ n : ℕ, IsLegalHyperplaneMove γ (B n) (A n)) ∧
@@ -351,6 +372,7 @@ def IsLegalHyperplaneAliceStrategy (τ : HyperplaneAliceStrategy d) : Prop :=
   ∀ (n : ℕ) (B : Fin (n + 1) → ClosedBall d),
     IsLegalHyperplaneBobPrefix K γ n B (prefixHyperplaneAlice τ B) →
       IsLegalHyperplaneMove γ (B (Fin.last n)) (τ n B)
+
 @[simp, grind =] theorem isLegalHyperplaneAliceStrategy_iff (τ : HyperplaneAliceStrategy d) :
     IsLegalHyperplaneAliceStrategy K γ τ ↔ ∀ n B,
       IsLegalHyperplaneBobPrefix K γ n B (prefixHyperplaneAlice τ B) →
@@ -361,6 +383,7 @@ def IsWinningHyperplaneAliceStrategy (S : Set (EuclideanSpace ℝ (Fin d)))
     (τ : HyperplaneAliceStrategy d) : Prop :=
   IsLegalHyperplaneAliceStrategy K γ τ ∧ ∀ B : ℕ → ClosedBall d,
     IsLegalHyperplanePlay K γ B (playHyperplaneAlice τ B) → ((⋂ n, (B n).toSet) ∩ S).Nonempty
+
 @[simp, grind =] theorem isWinningHyperplaneAliceStrategy_iff
     (S : Set (EuclideanSpace ℝ (Fin d))) (τ : HyperplaneAliceStrategy d) :
     IsWinningHyperplaneAliceStrategy K γ S τ ↔ IsLegalHyperplaneAliceStrategy K γ τ ∧ ∀ B,
@@ -372,6 +395,7 @@ end Preds
 def IsHyperplaneAbsWinningOn (K : Set (EuclideanSpace ℝ (Fin d))) (γ : ℝ)
     (S : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ τ : HyperplaneAliceStrategy d, IsWinningHyperplaneAliceStrategy K γ S τ
+
 @[simp, grind =] theorem isHyperplaneAbsWinningOn_iff (K : Set (EuclideanSpace ℝ (Fin d)))
     (γ : ℝ) (S : Set (EuclideanSpace ℝ (Fin d))) : IsHyperplaneAbsWinningOn K γ S ↔
       ∃ τ : HyperplaneAliceStrategy d, IsWinningHyperplaneAliceStrategy K γ S τ := .rfl
@@ -380,6 +404,7 @@ def IsHyperplaneAbsWinningOn (K : Set (EuclideanSpace ℝ (Fin d))) (γ : ℝ)
 is $\gamma$-HAW on $K$ for every $0 < \gamma \le \gamma_0$. -/
 def IsHAWOn (K S : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ → IsHyperplaneAbsWinningOn K γ S
+
 @[simp, grind =] theorem isHAWOn_iff (K S : Set (EuclideanSpace ℝ (Fin d))) : IsHAWOn K S ↔
     ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ → IsHyperplaneAbsWinningOn K γ S := .rfl
 
@@ -390,6 +415,7 @@ def IsHyperplaneDiffuseWith (γ : ℝ) (E : Set (EuclideanSpace ℝ (Fin d))) : 
   0 < γ ∧ ∃ r₀ > 0, ∀ ⦃x : EuclideanSpace ℝ (Fin d)⦄, x ∈ E → ∀ ⦃r : ℝ⦄, 0 < r → r ≤ r₀ →
     ∀ ⦃L : AffineSubspace ℝ (EuclideanSpace ℝ (Fin d))⦄, IsCodimOneHyperplane L →
       (E ∩ (Metric.ball x r \ Metric.cthickening (γ * r) (L : Set _))).Nonempty
+
 @[simp, grind =] theorem isHyperplaneDiffuseWith_iff (γ : ℝ) (E : Set (EuclideanSpace ℝ (Fin d))) :
     IsHyperplaneDiffuseWith γ E ↔ 0 < γ ∧ ∃ r₀ > 0, ∀ ⦃x : EuclideanSpace ℝ (Fin d)⦄, x ∈ E →
       ∀ ⦃r : ℝ⦄, 0 < r → r ≤ r₀ → ∀ ⦃L : AffineSubspace ℝ (EuclideanSpace ℝ (Fin d))⦄,
@@ -400,6 +426,7 @@ def IsHyperplaneDiffuseWith (γ : ℝ) (E : Set (EuclideanSpace ℝ (Fin d))) : 
 for some $\gamma > 0$. -/
 def IsHyperplaneDiffuse (E : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ γ : ℝ, IsHyperplaneDiffuseWith γ E
+
 @[simp, grind =] theorem isHyperplaneDiffuse_iff (E : Set (EuclideanSpace ℝ (Fin d))) :
     IsHyperplaneDiffuse E ↔ ∃ γ : ℝ, IsHyperplaneDiffuseWith γ E := .rfl
 
@@ -414,27 +441,33 @@ private lemma isPosBall_hyperplane_prefix {n : ℕ} {B : Fin (n + 1) → ClosedB
     {A : Fin n → HyperplaneMove d} (hpre : IsLegalHyperplaneBobPrefix K γ n B A)
     (i : Fin (n + 1)) : IsPosBall (B i) := by
   cases i using Fin.cases with | zero => exact hpre.1 | succ k => exact (hpre.2.2.2 k).1
+
 private lemma center_hyperplane_prefix_mem {n : ℕ} {B : Fin (n + 1) → ClosedBall d}
     {A : Fin n → HyperplaneMove d} (hpre : IsLegalHyperplaneBobPrefix K γ n B A)
     (i : Fin (n + 1)) : (B i).center ∈ K := by
   cases i using Fin.cases with | zero => exact hpre.2.1 | succ k => exact (hpre.2.2.2 k).2.1
+
 private lemma isPosBall_hyperplane_play {B : ℕ → ClosedBall d} {A : ℕ → HyperplaneMove d}
     (hplay : IsLegalHyperplanePlay K γ B A) : ∀ n, IsPosBall (B n)
   | 0 => hplay.1 | n + 1 => (hplay.2.2.2 n).1
+
 private lemma antitone_hyperplane_play {B : ℕ → ClosedBall d} {A : ℕ → HyperplaneMove d}
     (hplay : IsLegalHyperplanePlay K γ B A) : Antitone (fun n ↦ (B n).toSet) :=
   antitone_nat_of_succ_le fun n ↦ (hplay.2.2.2 n).2.2.1.trans Set.sdiff_subset
+
 private lemma nonempty_iInter_hyperplane_play {B : ℕ → ClosedBall d} {A : ℕ → HyperplaneMove d}
     (hplay : IsLegalHyperplanePlay K γ B A) : (⋂ n, (B n).toSet).Nonempty :=
   IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed (fun n ↦ (B n).toSet)
     (fun n ↦ (hplay.2.2.2 n).2.2.1.trans Set.sdiff_subset)
     (fun n ↦ (isPosBall_hyperplane_play hplay n).nonempty_toSet)
     (B 0).isCompact_toSet (fun n ↦ (B n).isClosed_toSet)
+
 private lemma isLegalHyperplaneBobPrefix_of_play {σ : HyperplaneAliceStrategy d}
     {B : ℕ → ClosedBall d} (hplay : IsLegalHyperplanePlay K γ B (playHyperplaneAlice σ B))
     (n : ℕ) : IsLegalHyperplaneBobPrefix K γ n (fun i : Fin (n + 1) ↦ B i.val)
       (prefixHyperplaneAlice σ (fun i : Fin (n + 1) ↦ B i.val)) :=
   ⟨hplay.1, hplay.2.1, fun j ↦ hplay.2.2.1 j.val, fun j ↦ hplay.2.2.2 j.val⟩
+
 private lemma isLegalHyperplanePlay_of_prefixes {σ : HyperplaneAliceStrategy d}
     {B : ℕ → ClosedBall d}
     (hpref : ∀ m : ℕ, IsLegalHyperplaneBobPrefix K γ m (fun i : Fin (m + 1) ↦ B i.val)
@@ -448,6 +481,7 @@ theorem IsHyperplaneAbsWinningOn.mono_set (hE : IsHyperplaneAbsWinningOn K γ E)
     IsHyperplaneAbsWinningOn K γ F :=
   let ⟨τ, hleg, hwin⟩ := hE
   ⟨τ, hleg, fun B hplay ↦ (hwin B hplay).mono (Set.inter_subset_inter_right _ hEF)⟩
+
 /-- Hyperplane absolute winning is upward-closed under target set inclusion. -/
 theorem IsHAWOn.mono_set (hE : IsHAWOn K E) (hEF : E ⊆ F) : IsHAWOn K F :=
   let ⟨γ₀, hγ₀, h⟩ := hE; ⟨γ₀, hγ₀, fun γ hγ0 hγγ₀ ↦ (h γ hγ0 hγγ₀).mono_set hEF⟩
@@ -737,17 +771,21 @@ end HAWToSchmidt
 section HAWCountableIntersection
 
 private def hypScheduleIdx (k m : ℕ) : ℕ := 2 ^ k * (2 * m + 1) - 1
+
 private lemma hypScheduleIdx_add_one (k m : ℕ) : hypScheduleIdx k m + 1 = 2 ^ k * (2 * m + 1) := by
   have : 1 ≤ 2 ^ k * (2 * m + 1) := Nat.mul_pos (Nat.two_pow_pos k) (Nat.succ_pos _)
   dsimp [hypScheduleIdx]; omega
+
 private lemma hypScheduleIdx_succ (k m : ℕ) :
     hypScheduleIdx k (m + 1) = hypScheduleIdx k m + 2 ^ (k + 1) := by
   have h1 := hypScheduleIdx_add_one k (m + 1); have h2 := hypScheduleIdx_add_one k m
   have : 2 ^ k * (2 * (m + 1) + 1) = 2 ^ k * (2 * m + 1) + 2 ^ (k + 1) := by ring
   omega
+
 private lemma hypScheduleIdx_strictMono (k : ℕ) : StrictMono (hypScheduleIdx k) :=
   strictMono_nat_of_lt_succ fun m ↦ by
     rw [hypScheduleIdx_succ]; exact Nat.lt_add_of_pos_right (Nat.two_pow_pos (k + 1))
+
 private lemma hypScheduleIdx_zero (m : ℕ) : hypScheduleIdx 0 m = 2 * m := by
   dsimp [hypScheduleIdx]; omega
 
@@ -755,6 +793,7 @@ private def hypTwoAdicSplit : ℕ → ℕ × ℕ
   | 0 => (0, 0)
   | n + 1 =>
     if (n + 1) % 2 = 0 then let p := hypTwoAdicSplit ((n + 1) / 2); (p.1 + 1, p.2) else (0, n / 2)
+
 private lemma hypTwoAdicSplit_spec (N : ℕ) (hN : 0 < N) :
     2 ^ (hypTwoAdicSplit N).1 * (2 * (hypTwoAdicSplit N).2 + 1) = N := by
   induction N using Nat.strong_induction_on with
@@ -767,6 +806,7 @@ private lemma hypTwoAdicSplit_spec (N : ℕ) (hN : 0 < N) :
         have hih := ih ((n + 1) / 2) (Nat.div_lt_self (Nat.succ_pos n) (by decide)) (by omega)
         rw [pow_succ', mul_assoc, hih]; omega
       · simp only [he, ↓reduceIte, pow_zero, one_mul]; omega
+
 private lemma hypTwoAdicSplit_mul_odd (k m : ℕ) :
     hypTwoAdicSplit (2 ^ k * (2 * m + 1)) = (k, m) := by
   induction k with
@@ -781,10 +821,13 @@ private lemma hypTwoAdicSplit_mul_odd (k m : ℕ) :
     obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le' hpos
     rw [show 2 ^ (k + 1) * (2 * m + 1) = n + 1 by omega, hypTwoAdicSplit,
       show n + 1 = 2 ^ (k + 1) * (2 * m + 1) by omega]; simp only [hev, ↓reduceIte, hdiv, ih]
+
 private def hypSched (n : ℕ) : ℕ × ℕ := hypTwoAdicSplit (n + 1)
+
 private lemma hypScheduleIdx_sched (n : ℕ) : hypScheduleIdx (hypSched n).1 (hypSched n).2 = n := by
   have := hypScheduleIdx_add_one (hypSched n).1 (hypSched n).2
   have := hypTwoAdicSplit_spec (n + 1) (Nat.succ_pos n); dsimp [hypSched] at *; omega
+
 private lemma hypSched_scheduleIdx (k m : ℕ) : hypSched (hypScheduleIdx k m) = (k, m) := by
   dsimp [hypSched]; rw [hypScheduleIdx_add_one]; exact hypTwoAdicSplit_mul_odd k m
 
@@ -798,6 +841,7 @@ private lemma hyperplane_prefix_subset_of_le {d : ℕ} {K : Set (EuclideanSpace 
   | succ m hm ih =>
     exact ((hpre.2.2.2 ⟨m, Nat.lt_of_succ_lt_succ hv⟩).2.2.1.trans Set.sdiff_subset).trans
       (ih (lt_trans (Nat.lt_succ_self m) hv))
+
 private lemma hyperplane_prefix_radius_ge {d : ℕ} {K : Set (EuclideanSpace ℝ (Fin d))} {γ : ℝ}
     (hγ0 : 0 ≤ γ) {n : ℕ} {B : Fin (n + 1) → ClosedBall d} {A : Fin n → HyperplaneMove d}
     (hpre : IsLegalHyperplaneBobPrefix K γ n B A) {i j : Fin (n + 1)} (hij : i.val ≤ j.val) :
@@ -821,12 +865,14 @@ private noncomputable def interleaveHyperplaneStrategy {d : ℕ} (γ : ℝ)
       B ⟨hypScheduleIdx (k + 1) i.val, Nat.lt_succ_of_le (by
         have hle := (hypScheduleIdx_strictMono (k + 1)).monotone (Nat.lt_succ_iff.mp i.isLt)
         have hEq := hypScheduleIdx_sched n; rw [h] at hEq; exact hle.trans_eq hEq)⟩
+
 private lemma hyperplaneStrategy_eval_eq {d : ℕ} (τ : ℕ → HyperplaneAliceStrategy d)
     {k₁ k₂ m₁ m₂ : ℕ} (hk : k₁ = k₂) (hm : m₁ = m₂)
     {B₁ : Fin (m₁ + 1) → ClosedBall d} {B₂ : Fin (m₂ + 1) → ClosedBall d}
     (hB : ∀ i : ℕ, (h1 : i < m₁ + 1) → (h2 : i < m₂ + 1) → B₁ ⟨i, h1⟩ = B₂ ⟨i, h2⟩) :
     τ k₁ m₁ B₁ = τ k₂ m₂ B₂ := by
   subst hk; subst hm; congr 1; funext i; exact hB i.val i.isLt i.isLt
+
 private lemma interleaveHyperplaneStrategy_at_zero {d : ℕ} (γ : ℝ)
     (τ : ℕ → HyperplaneAliceStrategy d) (m : ℕ)
     (B : Fin (hypScheduleIdx 0 m + 1) → ClosedBall d) :
@@ -839,6 +885,7 @@ private lemma interleaveHyperplaneStrategy_at_zero {d : ℕ} (γ : ℝ)
   split
   · rfl
   · rename_i k hk'; exact absurd (hk.symm.trans hk') (Nat.zero_ne_add_one k)
+
 private lemma playHyperplaneAlice_interleave_even {d : ℕ} (γ : ℝ)
     (τ : ℕ → HyperplaneAliceStrategy d) (B : ℕ → ClosedBall d) (m : ℕ) :
     playHyperplaneAlice (interleaveHyperplaneStrategy γ τ) B (2 * m) =
@@ -849,6 +896,7 @@ private lemma playHyperplaneAlice_interleave_even {d : ℕ} (γ : ℝ)
       (B₂ := fun i : Fin (hypScheduleIdx 0 m + 1) ↦ B i.val) (fun _ _ _ ↦ rfl),
     interleaveHyperplaneStrategy_at_zero]
   simp only [Fin.val_last, hypScheduleIdx_zero]
+
 private lemma interleaveHyperplaneStrategy_at_succ {d : ℕ} (γ : ℝ)
     (τ : ℕ → HyperplaneAliceStrategy d) (k m : ℕ)
     (B : Fin (hypScheduleIdx (k + 1) m + 1) → ClosedBall d) :

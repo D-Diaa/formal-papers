@@ -713,8 +713,10 @@ theorem cimaThreeDimField_def (x : EuclideanSpace ℝ (Fin 3)) :
 
 @[simp, grind =] theorem cimaThreeDimField_apply_zero (x : EuclideanSpace ℝ (Fin 3)) :
     cimaThreeDimField x 0 = -x 0 + x 2 * (x 0 + x 1 * x 2) ^ 2 := rfl
+
 @[simp, grind =] theorem cimaThreeDimField_apply_one (x : EuclideanSpace ℝ (Fin 3)) :
     cimaThreeDimField x 1 = -x 1 - (x 0 + x 1 * x 2) ^ 2 := rfl
+
 @[simp, grind =] theorem cimaThreeDimField_apply_two (x : EuclideanSpace ℝ (Fin 3)) :
     cimaThreeDimField x 2 = -x 2 := rfl
 
@@ -795,8 +797,10 @@ theorem cimaRunawayCurve_def (t : ℝ) :
 
 @[simp, grind =] theorem cimaRunawayCurve_apply_zero (t : ℝ) :
     cimaRunawayCurve t 0 = 18 * Real.exp t := rfl
+
 @[simp, grind =] theorem cimaRunawayCurve_apply_one (t : ℝ) :
     cimaRunawayCurve t 1 = -12 * Real.exp (2 * t) := rfl
+
 @[simp, grind =] theorem cimaRunawayCurve_apply_two (t : ℝ) :
     cimaRunawayCurve t 2 = Real.exp (-t) := rfl
 
@@ -871,6 +875,7 @@ theorem planarExpDriftField_def (x : EuclideanSpace ℝ (Fin 2)) :
 
 @[simp, grind =] theorem planarExpDriftField_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     planarExpDriftField x 0 = -Real.exp (x 0) := rfl
+
 @[simp, grind =] theorem planarExpDriftField_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
     planarExpDriftField x 1 = -Real.exp (x 1) := rfl
 
@@ -920,6 +925,7 @@ theorem planarExpDriftCurve_def (t : ℝ) :
 
 @[simp, grind =] theorem planarExpDriftCurve_apply_zero (t : ℝ) :
     planarExpDriftCurve t 0 = -Real.log (1 + t) := rfl
+
 @[simp, grind =] theorem planarExpDriftCurve_apply_one (t : ℝ) :
     planarExpDriftCurve t 1 = -Real.log (1 + t) := rfl
 
@@ -967,6 +973,7 @@ theorem planarCenterField_def (x : EuclideanSpace ℝ (Fin 2)) :
 
 @[simp, grind =] theorem planarCenterField_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     planarCenterField x 0 = -x 1 := rfl
+
 @[simp, grind =] theorem planarCenterField_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
     planarCenterField x 1 = x 0 := rfl
 
@@ -1033,6 +1040,7 @@ theorem planarCenterOrbit_def (t : ℝ) :
 
 @[simp, grind =] theorem planarCenterOrbit_apply_zero (t : ℝ) :
     planarCenterOrbit t 0 = Real.cos t := rfl
+
 @[simp, grind =] theorem planarCenterOrbit_apply_one (t : ℝ) :
     planarCenterOrbit t 1 = Real.sin t := rfl
 

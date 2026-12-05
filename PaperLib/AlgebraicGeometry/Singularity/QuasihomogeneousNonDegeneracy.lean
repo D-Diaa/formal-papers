@@ -80,17 +80,21 @@ private lemma extend_subtype_zero (σ K : Type*) {p : σ → Prop} [Zero K] :
 unique affine critical point of `f`, i.e. `(∀ i, eval x (pderiv i f) = 0) ↔ x = 0`. -/
 def IsNonDegenerateAtOrigin [CommSemiring K] (f : MvPolynomial σ K) : Prop :=
   ∀ x : σ → K, (∀ i : σ, eval x (pderiv i f) = 0) ↔ x = 0
+
 /-- Definitional expansion of `MvPolynomial.IsNonDegenerateAtOrigin`. -/
 theorem isNonDegenerateAtOrigin_def [CommSemiring K] (f : MvPolynomial σ K) :
     f.IsNonDegenerateAtOrigin = (∀ x : σ → K, (∀ i : σ, eval x (pderiv i f) = 0) ↔ x = 0) := by
   rfl
+
 /-- Characterization of `MvPolynomial.IsNonDegenerateAtOrigin`. -/
 theorem isNonDegenerateAtOrigin_iff [CommSemiring K] {f : MvPolynomial σ K} :
     f.IsNonDegenerateAtOrigin ↔ ∀ x : σ → K, (∀ i : σ, eval x (pderiv i f) = 0) ↔ x = 0 := by rfl
+
 /-- Any critical point of a polynomial satisfying `IsNonDegenerateAtOrigin` equals `0`. -/
 theorem IsNonDegenerateAtOrigin.eq_zero_of_pderiv [CommSemiring K] {f : MvPolynomial σ K}
     (hf : f.IsNonDegenerateAtOrigin) {x : σ → K} (hx : ∀ i : σ, eval x (pderiv i f) = 0) :
     x = 0 := (hf x).mp hx
+
 /-- Every coordinate partial derivative of a polynomial satisfying `IsNonDegenerateAtOrigin`
 vanishes at `0`. -/
 theorem IsNonDegenerateAtOrigin.eval_zero_pderiv [CommSemiring K] {f : MvPolynomial σ K}
@@ -126,27 +130,35 @@ diagonal action `g : σ → K`, sending `X i` to `X ⟨i, h⟩` when `h : g i = 
 noncomputable def fixedLocusRestrict [CommSemiring K] (g : σ → K) (f : MvPolynomial σ K) :
     MvPolynomial {i : σ // g i = 1} K := by
   classical exact aeval (fun i ↦ if h : g i = 1 then X ⟨i, h⟩ else 0) f
+
 /-- Definitional expansion of `MvPolynomial.fixedLocusRestrict`. -/
 theorem fixedLocusRestrict_def [CommSemiring K] (g : σ → K) [DecidablePred fun i ↦ g i = 1]
     (f : MvPolynomial σ K) :
     fixedLocusRestrict g f = aeval (fun i ↦ if h : g i = 1 then X ⟨i, h⟩ else 0) f := by
   unfold fixedLocusRestrict; congr 1; refine algHom_ext fun i ↦ ?_; simp only [aeval_X]
   split_ifs <;> rfl
+
 @[simp, grind =] theorem fixedLocusRestrict_C [CommSemiring K] (g : σ → K) (a : K) :
     fixedLocusRestrict g (C a) = C a := by classical simp [fixedLocusRestrict_def]
+
 @[simp] theorem fixedLocusRestrict_zero [CommSemiring K] (g : σ → K) :
     fixedLocusRestrict g (0 : MvPolynomial σ K) = 0 := by classical simp [fixedLocusRestrict_def]
+
 @[simp] theorem fixedLocusRestrict_one [CommSemiring K] (g : σ → K) :
     fixedLocusRestrict g (1 : MvPolynomial σ K) = 1 := by classical simp [fixedLocusRestrict_def]
+
 @[simp] theorem fixedLocusRestrict_add [CommSemiring K] (g : σ → K) (p q : MvPolynomial σ K) :
     fixedLocusRestrict g (p + q) = fixedLocusRestrict g p + fixedLocusRestrict g q := by
   classical simp [fixedLocusRestrict_def]
+
 @[simp] theorem fixedLocusRestrict_mul [CommSemiring K] (g : σ → K) (p q : MvPolynomial σ K) :
     fixedLocusRestrict g (p * q) = fixedLocusRestrict g p * fixedLocusRestrict g q := by
   classical simp [fixedLocusRestrict_def]
+
 @[simp, grind =] theorem fixedLocusRestrict_X_of_eq_one [CommSemiring K] {g : σ → K} {i : σ}
     (hi : g i = 1) : fixedLocusRestrict g (X i : MvPolynomial σ K) = X ⟨i, hi⟩ := by
   classical simp [fixedLocusRestrict_def, hi]
+
 @[simp, grind =] theorem fixedLocusRestrict_X_of_ne_one [CommSemiring K] {g : σ → K} {i : σ}
     (hi : g i ≠ 1) : fixedLocusRestrict g (X i : MvPolynomial σ K) = 0 := by
   classical simp [fixedLocusRestrict_def, hi]
@@ -228,27 +240,34 @@ variable {ι : Type*}
 
 /-- Monomial exponent vectors in `ι →₀ ℕ` supported inside `J : Finset ι`. -/
 def supportedIn (J : Finset ι) : Set (ι →₀ ℕ) := {α | ∀ i, i ∉ J → α i = 0}
+
 /-- Definitional expansion of `MvPolynomial.supportedIn`. -/
 theorem supportedIn_def (J : Finset ι) : supportedIn J = {α | ∀ i, i ∉ J → α i = 0} := by rfl
+
 @[simp] theorem mem_supportedIn_iff {J : Finset ι} {α : ι →₀ ℕ} :
     α ∈ supportedIn J ↔ ∀ i, i ∉ J → α i = 0 := by rfl
+
 /-- `supportedIn` is monotone with respect to subset inclusion on `Finset ι`. -/
 theorem supportedIn_mono {J₁ J₂ : Finset ι} (h : J₁ ⊆ J₂) : supportedIn J₁ ⊆ supportedIn J₂ :=
   fun _ hα i hi ↦ hα i fun hi₁ ↦ hi (h hi₁)
 
 /-- Monomial exponent vectors in `ι →₀ ℕ` of weighted degree `k` with respect to `v : ι → ℕ`. -/
 def weightedLattice (v : ι → ℕ) (k : ℕ) : Set (ι →₀ ℕ) := {α | Finsupp.weight v α = k}
+
 /-- Definitional expansion of `MvPolynomial.weightedLattice`. -/
 theorem weightedLattice_def (v : ι → ℕ) (k : ℕ) :
     weightedLattice v k = {α | Finsupp.weight v α = k} := by rfl
+
 @[simp, grind =] theorem mem_weightedLattice_iff {v : ι → ℕ} {k : ℕ} {α : ι →₀ ℕ} :
     α ∈ weightedLattice v k ↔ Finsupp.weight v α = k := by rfl
 
 /-- Downward coordinate shift `R_k = {α ∈ ℕ^ι | α + e_k ∈ R}` of `R` along `k : ι`. -/
 def shiftSupport (R : Set (ι →₀ ℕ)) (k : ι) : Set (ι →₀ ℕ) := {α | α + Finsupp.single k 1 ∈ R}
+
 /-- Definitional expansion of `MvPolynomial.shiftSupport`. -/
 theorem shiftSupport_def (R : Set (ι →₀ ℕ)) (k : ι) :
     shiftSupport R k = {α | α + Finsupp.single k 1 ∈ R} := by rfl
+
 @[simp, grind =] theorem mem_shiftSupport_iff {R : Set (ι →₀ ℕ)} {k : ι} {α : ι →₀ ℕ} :
     α ∈ shiftSupport R k ↔ α + Finsupp.single k 1 ∈ R := by rfl
 
@@ -259,11 +278,13 @@ def SatisfiesC1At (R : Set (ι →₀ ℕ)) (J : Finset ι) : Prop :=
   (∃ α ∈ R, α ∈ supportedIn J) ∨
     ∃ K : Finset ι, Disjoint K J ∧ K.card = J.card ∧
       ∀ k ∈ K, ∃ α ∈ shiftSupport R k, α ∈ supportedIn J
+
 /-- Definitional expansion of `MvPolynomial.SatisfiesC1At`. -/
 theorem satisfiesC1At_def (R : Set (ι →₀ ℕ)) (J : Finset ι) :
     SatisfiesC1At R J = ((∃ α ∈ R, α ∈ supportedIn J) ∨
       ∃ K : Finset ι, Disjoint K J ∧ K.card = J.card ∧
         ∀ k ∈ K, ∃ α ∈ shiftSupport R k, α ∈ supportedIn J) := by rfl
+
 /-- Characterization of `MvPolynomial.SatisfiesC1At`. -/
 theorem satisfiesC1At_iff {R : Set (ι →₀ ℕ)} {J : Finset ι} :
     SatisfiesC1At R J ↔ (∃ α ∈ R, α ∈ supportedIn J) ∨
@@ -273,9 +294,11 @@ theorem satisfiesC1At_iff {R : Set (ι →₀ ℕ)} {J : Finset ι} :
 /-- Hertling--Kurbel combinatorial condition `(C1)`: `SatisfiesC1At R J` holds for all nonempty
 `J : Finset ι`. -/
 def SatisfiesC1 (R : Set (ι →₀ ℕ)) : Prop := ∀ J : Finset ι, J.Nonempty → SatisfiesC1At R J
+
 /-- Definitional expansion of `MvPolynomial.SatisfiesC1`. -/
 theorem satisfiesC1_def (R : Set (ι →₀ ℕ)) :
     SatisfiesC1 R = ∀ J : Finset ι, J.Nonempty → SatisfiesC1At R J := by rfl
+
 /-- Characterization of `MvPolynomial.SatisfiesC1`. -/
 theorem satisfiesC1_iff {R : Set (ι →₀ ℕ)} :
     SatisfiesC1 R ↔ ∀ J : Finset ι, J.Nonempty → SatisfiesC1At R J := by rfl
@@ -284,10 +307,12 @@ theorem satisfiesC1_iff {R : Set (ι →₀ ℕ)} :
 `J : Finset ι` with `2 * J.card ≤ Fintype.card ι + 1`. -/
 def SatisfiesC1Prime [Fintype ι] (R : Set (ι →₀ ℕ)) : Prop :=
   ∀ J : Finset ι, J.Nonempty → 2 * J.card ≤ Fintype.card ι + 1 → SatisfiesC1At R J
+
 /-- Definitional expansion of `MvPolynomial.SatisfiesC1Prime`. -/
 theorem satisfiesC1Prime_def [Fintype ι] (R : Set (ι →₀ ℕ)) :
     SatisfiesC1Prime R =
       ∀ J : Finset ι, J.Nonempty → 2 * J.card ≤ Fintype.card ι + 1 → SatisfiesC1At R J := by rfl
+
 /-- Characterization of `MvPolynomial.SatisfiesC1Prime`. -/
 theorem satisfiesC1Prime_iff [Fintype ι] {R : Set (ι →₀ ℕ)} :
     SatisfiesC1Prime R ↔
@@ -297,11 +322,13 @@ theorem satisfiesC1Prime_iff [Fintype ι] {R : Set (ι →₀ ℕ)} :
 `J.card` such that `shiftSupport R k` meets `supportedIn J` for every `k ∈ K`. -/
 def SatisfiesC2At (R : Set (ι →₀ ℕ)) (J : Finset ι) : Prop :=
   ∃ K : Finset ι, K.card = J.card ∧ ∀ k ∈ K, ∃ α ∈ shiftSupport R k, α ∈ supportedIn J
+
 /-- Definitional expansion of `MvPolynomial.SatisfiesC2At`. -/
 theorem satisfiesC2At_def (R : Set (ι →₀ ℕ)) (J : Finset ι) :
     SatisfiesC2At R J =
       ∃ K : Finset ι, K.card = J.card ∧ ∀ k ∈ K, ∃ α ∈ shiftSupport R k, α ∈ supportedIn J := by
   rfl
+
 /-- Characterization of `MvPolynomial.SatisfiesC2At`. -/
 theorem satisfiesC2At_iff {R : Set (ι →₀ ℕ)} {J : Finset ι} :
     SatisfiesC2At R J ↔
@@ -311,9 +338,11 @@ theorem satisfiesC2At_iff {R : Set (ι →₀ ℕ)} {J : Finset ι} :
 /-- Hertling--Kurbel combinatorial condition `(C2)`: `SatisfiesC2At R J` holds for all nonempty
 `J : Finset ι`. -/
 def SatisfiesC2 (R : Set (ι →₀ ℕ)) : Prop := ∀ J : Finset ι, J.Nonempty → SatisfiesC2At R J
+
 /-- Definitional expansion of `MvPolynomial.SatisfiesC2`. -/
 theorem satisfiesC2_def (R : Set (ι →₀ ℕ)) :
     SatisfiesC2 R = ∀ J : Finset ι, J.Nonempty → SatisfiesC2At R J := by rfl
+
 /-- Characterization of `MvPolynomial.SatisfiesC2`. -/
 theorem satisfiesC2_iff {R : Set (ι →₀ ℕ)} :
     SatisfiesC2 R ↔ ∀ J : Finset ι, J.Nonempty → SatisfiesC2At R J := by rfl
@@ -322,10 +351,12 @@ theorem satisfiesC2_iff {R : Set (ι →₀ ℕ)} :
 `J : Finset ι` with `2 * J.card ≤ Fintype.card ι + 1`. -/
 def SatisfiesC2Prime [Fintype ι] (R : Set (ι →₀ ℕ)) : Prop :=
   ∀ J : Finset ι, J.Nonempty → 2 * J.card ≤ Fintype.card ι + 1 → SatisfiesC2At R J
+
 /-- Definitional expansion of `MvPolynomial.SatisfiesC2Prime`. -/
 theorem satisfiesC2Prime_def [Fintype ι] (R : Set (ι →₀ ℕ)) :
     SatisfiesC2Prime R =
       ∀ J : Finset ι, J.Nonempty → 2 * J.card ≤ Fintype.card ι + 1 → SatisfiesC2At R J := by rfl
+
 /-- Characterization of `MvPolynomial.SatisfiesC2Prime`. -/
 theorem satisfiesC2Prime_iff [Fintype ι] {R : Set (ι →₀ ℕ)} :
     SatisfiesC2Prime R ↔
@@ -443,19 +474,23 @@ theorem satisfiesC1_iff_satisfiesC2 [Finite ι] {v : ι → ℕ} {d : ℕ} {R : 
     (hv : ∀ i, v i < d) (hR : ∀ α ∈ R, Finsupp.weight v α = d) :
     SatisfiesC1 R ↔ SatisfiesC2 R :=
   ⟨satisfiesC2_of_satisfiesC1 hv hR, fun h J hJ ↦ (h J hJ).satisfiesC1At⟩
+
 /-- Equivalence of `SatisfiesC1` and `SatisfiesC2Prime` for degree-`d` weighted exponent sets. -/
 theorem satisfiesC1_iff_satisfiesC2Prime [Fintype ι] {v : ι → ℕ} {d : ℕ} {R : Set (ι →₀ ℕ)}
     (hv : ∀ i, v i < d) (hR : ∀ α ∈ R, Finsupp.weight v α = d) :
     SatisfiesC1 R ↔ SatisfiesC2Prime R := (tfae_combinatorialConditions hv hR).out 1 4
+
 /-- Equivalence of `SatisfiesC1Prime` and `SatisfiesC2` for degree-`d` weighted exponent sets. -/
 theorem satisfiesC1Prime_iff_satisfiesC2 [Fintype ι] {v : ι → ℕ} {d : ℕ} {R : Set (ι →₀ ℕ)}
     (hv : ∀ i, v i < d) (hR : ∀ α ∈ R, Finsupp.weight v α = d) :
     SatisfiesC1Prime R ↔ SatisfiesC2 R := (tfae_combinatorialConditions hv hR).out 2 3
+
 /-- Equivalence of `SatisfiesC1Prime` and `SatisfiesC2Prime` for degree-`d` weighted exponent sets.
 -/
 theorem satisfiesC1Prime_iff_satisfiesC2Prime [Fintype ι] {v : ι → ℕ} {d : ℕ} {R : Set (ι →₀ ℕ)}
     (hv : ∀ i, v i < d) (hR : ∀ α ∈ R, Finsupp.weight v α = d) :
     SatisfiesC1Prime R ↔ SatisfiesC2Prime R := (tfae_combinatorialConditions hv hR).out 2 4
+
 /-- Equivalence of `SatisfiesC2` and `SatisfiesC2Prime` for degree-`d` weighted exponent sets. -/
 theorem satisfiesC2_iff_satisfiesC2Prime [Fintype ι] {v : ι → ℕ} {d : ℕ} {R : Set (ι →₀ ℕ)}
     (hv : ∀ i, v i < d) (hR : ∀ α ∈ R, Finsupp.weight v α = d) :
@@ -574,6 +609,7 @@ section SufficiencyOfC1
 `R : Finset (ι →₀ ℕ)` and a coefficient vector `c : R → K`. -/
 noncomputable def polyOfCoeff {ι K : Type*} [CommSemiring K] (R : Finset (ι →₀ ℕ)) (c : R → K) :
     MvPolynomial ι K := ∑ α : R, monomial α.1 (c α)
+
 /-- Definitional expansion of `MvPolynomial.polyOfCoeff`. -/
 theorem polyOfCoeff_def {ι K : Type*} [CommSemiring K] (R : Finset (ι →₀ ℕ)) (c : R → K) :
     polyOfCoeff R c = ∑ α : R, monomial α.1 (c α) := by rfl
@@ -1292,6 +1328,7 @@ section Witnesses
 /-- The quasihomogeneous planar cusp polynomial `X 0 ^ 3 + X 1 ^ 2` in `MvPolynomial (Fin 2) K`. -/
 noncomputable def cuspWitnessPoly (K : Type*) [CommSemiring K] : MvPolynomial (Fin 2) K :=
   X 0 ^ 3 + X 1 ^ 2
+
 /-- Definitional expansion of `MvPolynomial.cuspWitnessPoly`. -/
 theorem cuspWitnessPoly_def (K : Type*) [CommSemiring K] :
     cuspWitnessPoly K = X 0 ^ 3 + X 1 ^ 2 := by rfl
@@ -1356,6 +1393,7 @@ theorem satisfiesC1_support_cuspWitnessPoly (K : Type*) [Field K] :
 `X 0 ^ 6 * X 3 + X 1 ^ 9 * X 2 + X 2 ^ 3 * X 3 + X 3 ^ 7` of weight `63` for `![9, 5, 18, 9]`. -/
 noncomputable def hkDegenerateWitnessPoly (K : Type*) [CommSemiring K] : MvPolynomial (Fin 4) K :=
   X 0 ^ 6 * X 3 + X 1 ^ 9 * X 2 + X 2 ^ 3 * X 3 + X 3 ^ 7
+
 /-- Definitional expansion of `MvPolynomial.hkDegenerateWitnessPoly`. -/
 theorem hkDegenerateWitnessPoly_def (K : Type*) [CommSemiring K] :
     hkDegenerateWitnessPoly K = X 0 ^ 6 * X 3 + X 1 ^ 9 * X 2 + X 2 ^ 3 * X 3 + X 3 ^ 7 := by rfl

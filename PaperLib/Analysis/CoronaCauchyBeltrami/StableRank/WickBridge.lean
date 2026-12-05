@@ -76,8 +76,11 @@ lemma coneWidth_le_add {c σ₀ : ℝ} (hc : 0 ≤ c) (hσ₀ : 0 ≤ σ₀) (r 
   nlinarith [abs_nonneg (1 - r), hσ₀]
 
 private lemma dyadic_len_eq (I : DyadicInt) : I.len = 2 * π / (2 : ℝ) ^ I.level := rfl
+
 private lemma dyadic_left_eq (I : DyadicInt) : I.left = (I.idx : ℝ) * I.len := rfl
+
 private lemma dyadic_toSet_eq (I : DyadicInt) : I.toSet = Ico I.left I.right := rfl
+
 private lemma dyadic_toIcc_eq (I : DyadicInt) : I.toIcc = Icc I.left I.right := rfl
 
 private lemma dyadic_zero_toSet : (DyadicInt.mk 0 0).toSet = Ico (0 : ℝ) (2 * π) := by

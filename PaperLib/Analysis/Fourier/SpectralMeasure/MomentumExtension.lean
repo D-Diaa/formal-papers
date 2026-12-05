@@ -102,29 +102,40 @@ def posExpChar (lam x : EuclideanSpace ℝ (Fin d)) : ℂ := expChar (-lam) x
 
 theorem posExpChar_def (lam x : EuclideanSpace ℝ (Fin d)) :
     posExpChar lam x = expChar (-lam) x := (rfl)
+
 theorem posExpChar_eq_exp (lam x : EuclideanSpace ℝ (Fin d)) :
     posExpChar lam x = Complex.exp ((2 * Real.pi * Complex.I) * (⟪lam, x⟫_ℝ : ℂ)) := by
   rw [posExpChar_def, expChar_def, inner_neg_left, Complex.ofReal_neg, mul_neg, neg_mul, neg_neg]
+
 @[simp] theorem norm_posExpChar (lam x : EuclideanSpace ℝ (Fin d)) :
     ‖posExpChar lam x‖ = 1 := norm_expChar (-lam) x
+
 @[simp] theorem posExpChar_ne_zero (lam x : EuclideanSpace ℝ (Fin d)) :
     posExpChar lam x ≠ 0 := expChar_ne_zero (-lam) x
+
 @[simp] theorem posExpChar_zero_left (x : EuclideanSpace ℝ (Fin d)) :
     posExpChar 0 x = 1 := by simp [posExpChar_def]
+
 @[simp] theorem posExpChar_zero_right (lam : EuclideanSpace ℝ (Fin d)) :
     posExpChar lam 0 = 1 := by simp [posExpChar_def]
+
 @[simp] theorem star_posExpChar (lam x : EuclideanSpace ℝ (Fin d)) :
     star (posExpChar lam x) = expChar lam x := by rw [posExpChar_def, star_expChar, neg_neg]
+
 @[simp] theorem posExpChar_neg_left (lam x : EuclideanSpace ℝ (Fin d)) :
     posExpChar (-lam) x = expChar lam x := by rw [posExpChar_def, neg_neg]
+
 theorem posExpChar_add_left (lam₁ lam₂ x : EuclideanSpace ℝ (Fin d)) :
     posExpChar (lam₁ + lam₂) x = posExpChar lam₁ x * posExpChar lam₂ x := by
   rw [posExpChar_def, neg_add_rev, add_comm, expChar_add_left]; rfl
+
 theorem posExpChar_add_right (lam x₁ x₂ : EuclideanSpace ℝ (Fin d)) :
     posExpChar lam (x₁ + x₂) = posExpChar lam x₁ * posExpChar lam x₂ :=
   expChar_add_right (-lam) x₁ x₂
+
 @[fun_prop] theorem continuous_posExpChar (lam : EuclideanSpace ℝ (Fin d)) :
     Continuous (posExpChar lam) := continuous_expChar (-lam)
+
 @[fun_prop] theorem measurable_posExpChar (lam : EuclideanSpace ℝ (Fin d)) :
     Measurable (posExpChar lam) := measurable_expChar (-lam)
 
@@ -322,8 +333,10 @@ theorem hasLebesgueSpectrum_def (Ω Λ : Set (EuclideanSpace ℝ (Fin d))) :
 
 theorem HasLebesgueSpectrum.measurableSet {Ω Λ : Set (EuclideanSpace ℝ (Fin d))}
     (h : HasLebesgueSpectrum Ω Λ) : MeasurableSet Ω := h.1
+
 theorem HasLebesgueSpectrum.volume_pos {Ω Λ : Set (EuclideanSpace ℝ (Fin d))}
     (h : HasLebesgueSpectrum Ω Λ) : 0 < volume Ω := h.2.1
+
 theorem HasLebesgueSpectrum.volume_lt_top {Ω Λ : Set (EuclideanSpace ℝ (Fin d))}
     (h : HasLebesgueSpectrum Ω Λ) : volume Ω < ⊤ := h.2.2.1
 
@@ -763,9 +776,11 @@ theorem isCommutingMomentumExtension_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
 theorem IsCommutingMomentumExtension.isSelfAdjoint {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {H : Fin d → Lp ℂ 2 (volume.restrict Ω) →ₗ.[ℂ] Lp ℂ 2 (volume.restrict Ω)}
     (h : IsCommutingMomentumExtension Ω H) (j : Fin d) : IsSelfAdjoint (H j) := h.1 j
+
 theorem IsCommutingMomentumExtension.coreMomentumOp_le {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {H : Fin d → Lp ℂ 2 (volume.restrict Ω) →ₗ.[ℂ] Lp ℂ 2 (volume.restrict Ω)}
     (h : IsCommutingMomentumExtension Ω H) (j : Fin d) : coreMomentumOp Ω j ≤ H j := h.2.1 j
+
 theorem IsCommutingMomentumExtension.stronglyCommute {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {H : Fin d → Lp ℂ 2 (volume.restrict Ω) →ₗ.[ℂ] Lp ℂ 2 (volume.restrict Ω)}
     (h : IsCommutingMomentumExtension Ω H) (j k : Fin d) : (H j).StronglyCommute (H k) := h.2.2 j k
@@ -801,14 +816,20 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 include hU
 
 theorem map_zero : U 0 = 1 := hU.1
+
 theorem map_add (t₁ t₂ : EuclideanSpace ℝ (Fin d)) : U (t₁ + t₂) = U t₁ * U t₂ := hU.2.1 t₁ t₂
+
 theorem continuous_apply (f : E) : Continuous fun t ↦ U t f := hU.2.2.1 f
+
 theorem inner_map_map (t : EuclideanSpace ℝ (Fin d)) (f g : E) :
     ⟪U t f, U t g⟫_ℂ = ⟪f, g⟫_ℂ := hU.2.2.2 t f g
+
 theorem commute (t₁ t₂ : EuclideanSpace ℝ (Fin d)) : Commute (U t₁) (U t₂) := by
   rw [Commute, SemiconjBy, ← hU.map_add, ← hU.map_add, add_comm]
+
 theorem mul_neg (t : EuclideanSpace ℝ (Fin d)) : U t * U (-t) = 1 := by
   rw [← hU.map_add, add_neg_cancel, hU.map_zero]
+
 theorem neg_mul (t : EuclideanSpace ℝ (Fin d)) : U (-t) * U t = 1 := by
   rw [← hU.map_add, neg_add_cancel, hU.map_zero]
 

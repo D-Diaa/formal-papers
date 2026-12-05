@@ -101,8 +101,10 @@ variable {C : Type u} [Category.{v} C] [Abelian C] {D : Type u'} [Category.{v'} 
 /-- Every Serre class in an abelian category is a weak Serre class. -/
 instance instIsWeakSerreClassOfIsSerreClass (P : ObjectProperty C) [P.IsSerreClass] :
     P.IsWeakSerreClass where
+
 /-- The top object property `⊤` on an abelian category is a weak Serre class. -/
 instance instIsWeakSerreClassTop : (⊤ : ObjectProperty C).IsWeakSerreClass := inferInstance
+
 /-- The zero-object property `IsZero` on an abelian category is a weak Serre class. -/
 instance instIsWeakSerreClassIsZero : IsWeakSerreClass (IsZero (C := C)) := inferInstance
 
@@ -235,17 +237,22 @@ variable {C : Type u} [Category.{v} C] [Abelian C] (P : ObjectProperty C) [P.IsW
 /-- Every weak Serre class in an abelian category is closed under binary products. -/
 instance instIsClosedUnderBinaryProductsOfIsWeakSerreClass : P.IsClosedUnderBinaryProducts :=
   P.isClosedUnderBinaryProducts_of_prop_biprod fun _ _ h₁ h₂ ↦ P.prop_biprod h₁ h₂
+
 /-- Every weak Serre class in an abelian category is closed under finite products. -/
 instance instIsClosedUnderFiniteProductsOfIsWeakSerreClass : P.IsClosedUnderFiniteProducts := .mk'
+
 /-- The full subcategory of a weak Serre class in an abelian category is an abelian category. -/
 noncomputable instance instAbelianFullSubcategoryOfIsWeakSerreClass : Abelian P.FullSubcategory :=
   inferInstance
+
 /-- The full subcategory of a weak Serre class has a zero object. -/
 theorem hasZeroObject_fullSubcategory_of_isWeakSerreClass : HasZeroObject P.FullSubcategory :=
   inferInstance
+
 /-- The full subcategory of a weak Serre class has binary biproducts. -/
 theorem hasBinaryBiproducts_fullSubcategory_of_isWeakSerreClass :
     HasBinaryBiproducts P.FullSubcategory := Abelian.hasBinaryBiproducts
+
 /-- The full subcategory of a weak Serre class has all finite biproducts. -/
 theorem hasFiniteBiproducts_fullSubcategory_of_isWeakSerreClass :
     HasFiniteBiproducts P.FullSubcategory := Abelian.hasFiniteBiproducts
@@ -308,9 +315,11 @@ complexes `K` whose degree-`n` cohomology `(DerivedCategory.homologyFunctor C n)
 `P` for every `n : ℤ`. -/
 def cohomological : ObjectProperty (DerivedCategory C) :=
   fun K ↦ ∀ n : ℤ, P ((DerivedCategory.homologyFunctor C n).obj K)
+
 /-- Definitional unfolding of `DerivedCategory.cohomological`. -/
 theorem cohomological_def :
     cohomological P = fun K ↦ ∀ n : ℤ, P ((DerivedCategory.homologyFunctor C n).obj K) := rfl
+
 /-- Membership in `cohomological P` holds on `K` iff every cohomology object
 `(DerivedCategory.homologyFunctor C n).obj K` (`n : ℤ`) satisfies `P`. -/
 @[grind =] theorem cohomological_iff (K : DerivedCategory C) :
@@ -319,9 +328,11 @@ theorem cohomological_def :
 /-- The bounded-below cohomological derived object property `D⁺_P(C) = D_P(C) ⊓ D⁺(C)`. -/
 def cohomologicalPlus : ObjectProperty (DerivedCategory C) :=
   cohomological P ⊓ DerivedCategory.TStructure.t.plus
+
 /-- Definitional unfolding of `DerivedCategory.cohomologicalPlus`. -/
 theorem cohomologicalPlus_def :
     cohomologicalPlus P = cohomological P ⊓ DerivedCategory.TStructure.t.plus := rfl
+
 /-- Membership in `cohomologicalPlus P` holds on `K` iff `K` lies in `cohomological P` and in
 `DerivedCategory.TStructure.t.plus`. -/
 @[simp, grind =] theorem cohomologicalPlus_iff (K : DerivedCategory C) :
@@ -330,9 +341,11 @@ theorem cohomologicalPlus_def :
 /-- The bounded-above cohomological derived object property `D⁻_P(C) = D_P(C) ⊓ D⁻(C)`. -/
 def cohomologicalMinus : ObjectProperty (DerivedCategory C) :=
   cohomological P ⊓ DerivedCategory.TStructure.t.minus
+
 /-- Definitional unfolding of `DerivedCategory.cohomologicalMinus`. -/
 theorem cohomologicalMinus_def :
     cohomologicalMinus P = cohomological P ⊓ DerivedCategory.TStructure.t.minus := rfl
+
 /-- Membership in `cohomologicalMinus P` holds on `K` iff `K` lies in `cohomological P` and in
 `DerivedCategory.TStructure.t.minus`. -/
 @[simp, grind =] theorem cohomologicalMinus_iff (K : DerivedCategory C) :
@@ -341,9 +354,11 @@ theorem cohomologicalMinus_def :
 /-- The bounded cohomological derived object property `Dᵇ_P(C) = D_P(C) ⊓ Dᵇ(C)`. -/
 def cohomologicalBounded : ObjectProperty (DerivedCategory C) :=
   cohomological P ⊓ DerivedCategory.TStructure.t.bounded
+
 /-- Definitional unfolding of `DerivedCategory.cohomologicalBounded`. -/
 theorem cohomologicalBounded_def :
     cohomologicalBounded P = cohomological P ⊓ DerivedCategory.TStructure.t.bounded := rfl
+
 /-- Membership in `cohomologicalBounded P` holds on `K` iff `K` lies in `cohomological P` and in
 `DerivedCategory.TStructure.t.bounded`. -/
 @[simp, grind =] theorem cohomologicalBounded_iff (K : DerivedCategory C) :
@@ -364,10 +379,12 @@ instance instIsClosedUnderIsomorphismsCohomological :
 instance instIsClosedUnderIsomorphismsCohomologicalPlus :
     (cohomologicalPlus P).IsClosedUnderIsomorphisms := by
   rw [cohomologicalPlus_def]; infer_instance
+
 /-- Closure of `cohomologicalMinus P` under isomorphisms when `P` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsCohomologicalMinus :
     (cohomologicalMinus P).IsClosedUnderIsomorphisms := by
   rw [cohomologicalMinus_def]; infer_instance
+
 /-- Closure of `cohomologicalBounded P` under isomorphisms when `P` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsCohomologicalBounded :
     (cohomologicalBounded P).IsClosedUnderIsomorphisms := by
@@ -462,20 +479,25 @@ instance instIsTriangulatedClosed₂Cohomological : (cohomological P).IsTriangul
 
 /-- For a weak Serre class `P`, `cohomological P` is a strictly full triangulated subcategory. -/
 instance instIsTriangulatedCohomological : (cohomological P).IsTriangulated where
+
 /-- Closure of `cohomological P` in the first vertex of distinguished triangles. -/
 instance instIsTriangulatedClosed₁Cohomological : (cohomological P).IsTriangulatedClosed₁ :=
   inferInstance
+
 /-- Closure of `cohomological P` in the third vertex of distinguished triangles. -/
 instance instIsTriangulatedClosed₃Cohomological : (cohomological P).IsTriangulatedClosed₃ :=
   inferInstance
+
 /-- First-vertex two-out-of-three closure for `cohomological P` in distinguished triangles. -/
 theorem cohomological_ext₁ {T : Triangle (DerivedCategory C)} (hT : T ∈ distTriang _)
     (h₂ : cohomological P T.obj₂) (h₃ : cohomological P T.obj₃) : cohomological P T.obj₁ :=
   (cohomological P).ext_of_isTriangulatedClosed₁ T hT h₂ h₃
+
 /-- Middle-vertex two-out-of-three closure for `cohomological P` in distinguished triangles. -/
 theorem cohomological_ext₂ {T : Triangle (DerivedCategory C)} (hT : T ∈ distTriang _)
     (h₁ : cohomological P T.obj₁) (h₃ : cohomological P T.obj₃) : cohomological P T.obj₂ :=
   (cohomological P).ext_of_isTriangulatedClosed₂ T hT h₁ h₃
+
 /-- Third-vertex two-out-of-three closure for `cohomological P` in distinguished triangles. -/
 theorem cohomological_ext₃ {T : Triangle (DerivedCategory C)} (hT : T ∈ distTriang _)
     (h₁ : cohomological P T.obj₁) (h₂ : cohomological P T.obj₂) : cohomological P T.obj₃ :=
@@ -522,24 +544,29 @@ instance instHasInducedTStructureCohomological :
 /-- `cohomologicalPlus P` is a triangulated subcategory of `DerivedCategory C`. -/
 instance instIsTriangulatedCohomologicalPlus : (cohomologicalPlus P).IsTriangulated := by
   rw [cohomologicalPlus_def]; infer_instance
+
 /-- `cohomologicalPlus P` inherits the canonical `t`-structure from
 `DerivedCategory.TStructure.t`. -/
 instance instHasInducedTStructureCohomologicalPlus :
     (cohomologicalPlus P).HasInducedTStructure DerivedCategory.TStructure.t :=
   inferInstanceAs ((cohomological P ⊓ DerivedCategory.TStructure.t.plus).HasInducedTStructure
     DerivedCategory.TStructure.t)
+
 /-- `cohomologicalMinus P` is a triangulated subcategory of `DerivedCategory C`. -/
 instance instIsTriangulatedCohomologicalMinus : (cohomologicalMinus P).IsTriangulated := by
   rw [cohomologicalMinus_def]; infer_instance
+
 /-- `cohomologicalMinus P` inherits the canonical `t`-structure from
 `DerivedCategory.TStructure.t`. -/
 instance instHasInducedTStructureCohomologicalMinus :
     (cohomologicalMinus P).HasInducedTStructure DerivedCategory.TStructure.t :=
   inferInstanceAs ((cohomological P ⊓ DerivedCategory.TStructure.t.minus).HasInducedTStructure
     DerivedCategory.TStructure.t)
+
 /-- `cohomologicalBounded P` is a triangulated subcategory of `DerivedCategory C`. -/
 instance instIsTriangulatedCohomologicalBounded : (cohomologicalBounded P).IsTriangulated := by
   rw [cohomologicalBounded_def]; infer_instance
+
 /-- `cohomologicalBounded P` inherits the canonical `t`-structure from
 `DerivedCategory.TStructure.t`. -/
 instance instHasInducedTStructureCohomologicalBounded :
@@ -577,17 +604,20 @@ noncomputable def fromCohomologicalHeart :
       P.FullSubcategory :=
   P.lift ((((cohomological P).tStructure DerivedCategory.TStructure.t).heart).ι ⋙
     (cohomological P).ι ⋙ DerivedCategory.homologyFunctor C 0) (fun K ↦ K.obj.property 0)
+
 /-- Definitional unfolding of `DerivedCategory.fromCohomologicalHeart`. -/
 theorem fromCohomologicalHeart_def :
     fromCohomologicalHeart P =
       P.lift ((((cohomological P).tStructure DerivedCategory.TStructure.t).heart).ι ⋙
         (cohomological P).ι ⋙ DerivedCategory.homologyFunctor C 0) (fun K ↦ K.obj.property 0) := rfl
+
 /-- On objects, the underlying object of `(fromCohomologicalHeart P).obj K` is
 `(DerivedCategory.homologyFunctor C 0).obj K.obj.obj`. -/
 @[simp, grind =] theorem fromCohomologicalHeart_obj_obj
     (K : ((cohomological P).tStructure DerivedCategory.TStructure.t).heart.FullSubcategory) :
     ((fromCohomologicalHeart P).obj K).obj = (DerivedCategory.homologyFunctor C 0).obj K.obj.obj :=
   rfl
+
 /-- On morphisms, the underlying morphism of `(fromCohomologicalHeart P).map f` is
 `(DerivedCategory.homologyFunctor C 0).map f.hom.hom`. -/
 @[simp, grind =] theorem fromCohomologicalHeart_map_hom
@@ -626,6 +656,7 @@ noncomputable def toCohomologicalHeart :
     ((cohomological P).lift (P.ι ⋙ DerivedCategory.singleFunctor C 0)
       (fun E ↦ (cohomological_singleFunctor_obj_iff P 0 E.obj).2 E.property))
     (single_mem_cohomological_heart P)
+
 /-- Definitional unfolding of `DerivedCategory.toCohomologicalHeart`. -/
 theorem toCohomologicalHeart_def :
     toCohomologicalHeart P =
@@ -633,11 +664,13 @@ theorem toCohomologicalHeart_def :
         ((cohomological P).lift (P.ι ⋙ DerivedCategory.singleFunctor C 0)
           (fun E ↦ (cohomological_singleFunctor_obj_iff P 0 E.obj).2 E.property))
         (single_mem_cohomological_heart P) := rfl
+
 /-- On objects, the underlying derived object of `(toCohomologicalHeart P).obj E` is
 `(DerivedCategory.singleFunctor C 0).obj E.obj`. -/
 @[simp, grind =] theorem toCohomologicalHeart_obj_obj_obj (E : P.FullSubcategory) :
     (((toCohomologicalHeart P).obj E).obj).obj = (DerivedCategory.singleFunctor C 0).obj E.obj :=
   rfl
+
 /-- On morphisms, the underlying derived morphism of `(toCohomologicalHeart P).map f` is
 `(DerivedCategory.singleFunctor C 0).map f.hom`. -/
 @[simp, grind =] theorem toCohomologicalHeart_map_hom_hom {E₁ E₂ : P.FullSubcategory}
@@ -685,9 +718,11 @@ noncomputable def cohomologicalHeartEquiv :
         Functor.rightUnitor P.ι ≪≫ (Functor.leftUnitor P.ι).symm)
   F.asEquivalence.changeInverse
     (Iso.inverseCompIso (G := F.asEquivalence) (η_inv ≪≫ (Functor.rightUnitor _).symm).symm)
+
 /-- The forward functor of `cohomologicalHeartEquiv P` is `toCohomologicalHeart P`. -/
 @[simp, grind =] theorem cohomologicalHeartEquiv_functor :
     (cohomologicalHeartEquiv P).functor = toCohomologicalHeart P := rfl
+
 /-- The inverse functor of `cohomologicalHeartEquiv P` is `fromCohomologicalHeart P`. -/
 @[simp, grind =] theorem cohomologicalHeartEquiv_inverse :
     (cohomologicalHeartEquiv P).inverse = fromCohomologicalHeart P := rfl
@@ -841,9 +876,11 @@ section BoundedExponentNonWeakSerre
 /-- The object property on `AddCommGrpCat.{u}` of abelian groups annihilated by `d : ℕ`. -/
 def isKilledBy (d : ℕ) : ObjectProperty AddCommGrpCat.{u} :=
   fun (M : AddCommGrpCat.{u}) ↦ ∀ x : M, d • x = 0
+
 /-- Definitional unfolding of `AddCommGrpCat.isKilledBy`. -/
 theorem isKilledBy_def (d : ℕ) :
     isKilledBy.{u} d = fun (M : AddCommGrpCat.{u}) ↦ ∀ x : M, d • x = 0 := rfl
+
 /-- An abelian group `M` satisfies `isKilledBy d` iff `d • x = 0` for every `x : M`. -/
 @[grind =] theorem isKilledBy_iff (d : ℕ) (M : AddCommGrpCat.{u}) :
     isKilledBy d M ↔ ∀ x : M, d • x = 0 :=
@@ -869,9 +906,11 @@ instance instIsClosedUnderQuotientsIsKilledBy (d : ℕ) :
 /-- `isKilledBy d` is closed under isomorphisms in `AddCommGrpCat.{u}`. -/
 instance instIsClosedUnderIsomorphismsIsKilledBy (d : ℕ) :
     (isKilledBy.{u} d).IsClosedUnderIsomorphisms := inferInstance
+
 /-- `isKilledBy d` is closed under kernels in `AddCommGrpCat.{u}`. -/
 instance instIsClosedUnderKernelsIsKilledBy (d : ℕ) :
     (isKilledBy.{u} d).IsClosedUnderKernels := inferInstance
+
 /-- `isKilledBy d` is closed under cokernels in `AddCommGrpCat.{u}`. -/
 instance instIsClosedUnderCokernelsIsKilledBy (d : ℕ) :
     (isKilledBy.{u} d).IsClosedUnderCokernels := inferInstance

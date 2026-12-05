@@ -54,58 +54,76 @@ variable {L : Language.{u, v}} {α : Type u₁} {β : Type u₂}
 variable (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M]
 /-- `φ(x; y)` shatters `S ⊆ M^α` in `M` when every `U ⊆ S` equals `S ∩ φ.fiber M b` for some `b`. -/
 def Shatters (S : Set (α → M)) : Prop := ∀ U ⊆ S, ∃ b : β → M, S ∩ φ.fiber M b = U
+
 /-- Definitional equality for `Formula.Shatters`. -/
 theorem shatters_def (S : Set (α → M)) :
     φ.Shatters M S = ∀ U ⊆ S, ∃ b : β → M, S ∩ φ.fiber M b = U := rfl
+
 /-- The family `{S ∩ φ.fiber M b | b : β → M}` of definable traces cut out on `S ⊆ M^α` in `M`. -/
 def traceFamily (S : Set (α → M)) : Set (Set (α → M)) := {T | ∃ b : β → M, T = S ∩ φ.fiber M b}
+
 /-- Definitional equality for `Formula.traceFamily`. -/
 theorem traceFamily_def (S : Set (α → M)) :
     φ.traceFamily M S = {T | ∃ b : β → M, T = S ∩ φ.fiber M b} := rfl
+
 /-- `φ(x; y)` shatters a `d`-set in `M` when it shatters some `S : Finset (α → M)` of card `d`. -/
 def HasShatteredSetOfCard (d : ℕ) : Prop :=
   ∃ S : Finset (α → M), S.card = d ∧ φ.Shatters M (S : Set (α → M))
+
 /-- Definitional equality for `Formula.HasShatteredSetOfCard`. -/
 theorem hasShatteredSetOfCard_def (d : ℕ) : φ.HasShatteredSetOfCard M d =
     ∃ S : Finset (α → M), S.card = d ∧ φ.Shatters M (S : Set (α → M)) := rfl
+
 /-- `φ(x; y)` has the independence property (`IP`) in `M` if it shatters a `d`-set for all `d`. -/
 def HasIPIn : Prop := ∀ d : ℕ, φ.HasShatteredSetOfCard M d
+
 /-- Definitional equality for `Formula.HasIPIn`. -/
 theorem hasIPIn_def : φ.HasIPIn M = ∀ d : ℕ, φ.HasShatteredSetOfCard M d := rfl
+
 /-- `φ(x; y)` is `NIP` (dependent) in `M` if it fails to shatter a `d`-set for some `d : ℕ`. -/
 def IsNIPIn : Prop := ∃ d : ℕ, ¬ φ.HasShatteredSetOfCard M d
+
 /-- Definitional equality for `Formula.IsNIPIn`. -/
 theorem isNIPIn_def : φ.IsNIPIn M = ∃ d : ℕ, ¬ φ.HasShatteredSetOfCard M d := rfl
 variable {φ M}
 /-- Unfolding equivalence for `Formula.Shatters`. -/
 @[simp, grind =] theorem shatters_iff {S : Set (α → M)} :
     φ.Shatters M S ↔ ∀ U ⊆ S, ∃ b : β → M, S ∩ φ.fiber M b = U := Iff.rfl
+
 /-- Downward monotonicity of `Formula.Shatters` under subset inclusion `S₁ ⊆ S₂`. -/
 theorem Shatters.mono {S₁ S₂ : Set (α → M)} (hS : S₁ ⊆ S₂) (h : φ.Shatters M S₂) :
     φ.Shatters M S₁ := fun U hU ↦ let ⟨b, hb⟩ := h U (hU.trans hS)
   ⟨b, Set.ext fun _ ↦ ⟨fun ⟨hx₁, hxf⟩ ↦ hb ▸ ⟨hS hx₁, hxf⟩, fun hxU ↦ ⟨hU hxU, (hb.symm ▸ hxU).2⟩⟩⟩
+
 /-- Membership characterization for `Formula.traceFamily`. -/
 @[simp, grind =] theorem mem_traceFamily_iff {S T : Set (α → M)} :
     T ∈ φ.traceFamily M S ↔ ∃ b : β → M, T = S ∩ φ.fiber M b := Iff.rfl
+
 private lemma traceFamily_subset_powerset (S : Set (α → M)) : φ.traceFamily M S ⊆ 𝒫 S := by
   rintro _ ⟨_, rfl⟩; exact Set.inter_subset_left
+
 private lemma shatters_iff_traceFamily_eq_powerset {S : Set (α → M)} :
     φ.Shatters M S ↔ φ.traceFamily M S = 𝒫 S :=
   ⟨fun h ↦ Set.Subset.antisymm (traceFamily_subset_powerset S) fun U hU ↦
       let ⟨b, hb⟩ := h U hU; ⟨b, hb.symm⟩,
     fun h U hU ↦ let ⟨b, hb⟩ := (h.symm ▸ hU : U ∈ φ.traceFamily M S); ⟨b, hb.symm⟩⟩
+
 /-- Unfolding equivalence for `Formula.HasShatteredSetOfCard`. -/
 @[simp, grind =] theorem hasShatteredSetOfCard_iff {d : ℕ} : φ.HasShatteredSetOfCard M d ↔
     ∃ S : Finset (α → M), S.card = d ∧ φ.Shatters M (S : Set (α → M)) := Iff.rfl
+
 /-- Downward monotonicity of `HasShatteredSetOfCard` in the cardinality `d`. -/
 theorem HasShatteredSetOfCard.mono {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂)
     (h : φ.HasShatteredSetOfCard M d₂) : φ.HasShatteredSetOfCard M d₁ :=
   let ⟨_, hc, hs⟩ := h; let ⟨S₁, hsub, hc₁⟩ := Finset.exists_subset_card_eq (hc ▸ hd)
   ⟨S₁, hc₁, hs.mono (Finset.coe_subset.mpr hsub)⟩
+
 /-- Unfolding equivalence for `Formula.HasIPIn`. -/
 @[simp, grind =] theorem hasIPIn_iff : φ.HasIPIn M ↔ ∀ d : ℕ, φ.HasShatteredSetOfCard M d := Iff.rfl
+
 /-- Unfolding equivalence for `Formula.IsNIPIn`. -/
 @[simp, grind =] theorem isNIPIn_iff : φ.IsNIPIn M ↔ ∃ d, ¬ φ.HasShatteredSetOfCard M d := Iff.rfl
+
 /-- `φ` is `NIP` in `M` if and only if `φ` does not have `IP` in `M`. -/
 theorem isNIPIn_iff_not_hasIPIn : φ.IsNIPIn M ↔ ¬ φ.HasIPIn M := not_forall.symm
 end Shattering
@@ -129,6 +147,7 @@ private lemma exists_bit_family_of_hasShatteredSetOfCard {φ : L.Formula (α ⊕
     and_iff_right (e i).2
   rw [← Formula.mem_fiber_iff, ← hmem, hb ε]
   exact ⟨fun ⟨j, hj, hja⟩ ↦ ha_inj hja ▸ hj, fun hi ↦ ⟨i, hi, rfl⟩⟩
+
 private lemma hasShatteredSetOfCard_of_bit_family {φ : L.Formula (α ⊕ β)} {M : Type w}
     [L.Structure M] {d : ℕ} (a : Fin d → α → M) (b : (Fin d → Bool) → β → M)
     (hab : ∀ (i : Fin d) (ε : Fin d → Bool), φ.Realize (Sum.elim (a i) (b ε)) ↔ ε i = true) :
@@ -148,19 +167,25 @@ private lemma hasShatteredSetOfCard_of_bit_family {φ : L.Formula (α ⊕ β)} {
   · rintro ⟨⟨i, rfl⟩, hx⟩; exact of_decide_eq_true ((hab i _).mp hx)
   · rcases Finset.mem_image.mp (Finset.mem_coe.mp (hU hxU)) with ⟨i, -, rfl⟩
     exact ⟨⟨i, rfl⟩, (hab i _).mpr (decide_eq_true hxU)⟩
+
 private abbrev ShatterConst (d) (α : Type u₁) (β : Type u₂) := (Fin d × α) ⊕ ((Fin d → Bool) × β)
+
 private abbrev shatInl (d) (α : Type u₁) (β : Type u₂) (i : Fin d) (x : α) : ShatterConst d α β :=
   Sum.inl (i, x)
+
 private abbrev shatInr (d) (α : Type u₁) (β : Type u₂) (ε : Fin d → Bool) (y : β) :
     ShatterConst d α β := Sum.inr (ε, y)
+
 private def shatterAtom (φ : L.Formula (α ⊕ β)) {d : ℕ} (i : Fin d) (ε : Fin d → Bool) :
     L[[ShatterConst d α β]].Sentence :=
   ((L.lhomWithConstants (ShatterConst d α β)).onFormula φ).subst
     (Sum.elim (fun x ↦ (L.con (shatInl d α β i x)).term)
       (fun y ↦ (L.con (shatInr d α β ε y)).term))
+
 private def shatterSigned (φ : L.Formula (α ⊕ β)) {d : ℕ} (p : Fin d × (Fin d → Bool)) :
     L[[ShatterConst d α β]].Sentence :=
   if p.2 p.1 then shatterAtom φ p.1 p.2 else ∼(shatterAtom φ p.1 p.2)
+
 private lemma realize_shatterSigned {M : Type w} [L.Structure M] {d : ℕ}
     [L[[ShatterConst d α β]].Structure M]
     [(L.lhomWithConstants (ShatterConst d α β)).IsExpansionOn M]
@@ -174,6 +199,7 @@ private lemma realize_shatterSigned {M : Type w} [L.Structure M] {d : ℕ}
     exact iff_of_eq (congrArg (fun v ↦ BoundedFormula.Realize φ v default)
       (funext fun z ↦ by cases z <;> simp))
   dsimp only [shatterSigned]; by_cases hε : ε i = true <;> simp [hatom, hε]
+
 private lemma exists_hasShatteredSetOfCard_model {T : L.Theory} {φ : L.Formula (α ⊕ β)} {d : ℕ}
     {M : Type w} [L.Structure M] [Nonempty M] [M ⊨ T] (h : φ.HasShatteredSetOfCard M d) :
     ∃ (N : Type (max u v u₁ u₂)) (_ : L.Structure N) (_ : Nonempty N) (_ : N ⊨ T),
@@ -206,31 +232,40 @@ variable {L : Language.{u, v}} {α : Type u₁} {β : Type u₂}
 def HasIP (T : L.Theory) (φ : L.Formula (α ⊕ β)) : Prop :=
   ∀ d : ℕ, ∃ (M : Type (max u v u₁ u₂)) (_ : L.Structure M) (_ : Nonempty M) (_ : M ⊨ T),
     φ.HasShatteredSetOfCard M d
+
 /-- Definitional equality for `Theory.HasIP`. -/
 theorem hasIP_def (T : L.Theory) (φ : L.Formula (α ⊕ β)) : T.HasIP φ =
     ∀ d : ℕ, ∃ (M : Type (max u v u₁ u₂)) (_ : L.Structure M) (_ : Nonempty M) (_ : M ⊨ T),
       φ.HasShatteredSetOfCard M d := rfl
+
 /-- Unfolding equivalence for `Theory.HasIP`. -/
 @[simp, grind =] theorem hasIP_iff {T : L.Theory} {φ : L.Formula (α ⊕ β)} : T.HasIP φ ↔
     ∀ d : ℕ, ∃ (M : Type (max u v u₁ u₂)) (_ : L.Structure M) (_ : Nonempty M) (_ : M ⊨ T),
       φ.HasShatteredSetOfCard M d := Iff.rfl
+
 /-- Universe-polymorphic introduction rule for `Theory.HasIP` from any nonempty model `M ⊨ T`. -/
 theorem HasIP.of_model {T : L.Theory} {φ : L.Formula (α ⊕ β)}
     {M : Type w} [L.Structure M] [Nonempty M] [M ⊨ T] (h : φ.HasIPIn M) : T.HasIP φ :=
   fun d ↦ exists_hasShatteredSetOfCard_model (h d)
+
 /-- A partitioned formula `φ(x; y)` is `NIP` in a theory `T` when `φ` does not have `IP` in `T`. -/
 def IsNIPFormula (T : L.Theory) (φ : L.Formula (α ⊕ β)) : Prop := ¬ T.HasIP φ
+
 /-- Definitional equality for `Theory.IsNIPFormula`. -/
 theorem isNIPFormula_def (T : L.Theory) (φ : L.Formula (α ⊕ β)) : T.IsNIPFormula φ = ¬ T.HasIP φ :=
   rfl
+
 /-- Unfolding equivalence for `Theory.IsNIPFormula`. -/
 @[simp, grind =] theorem isNIPFormula_iff {T : L.Theory} {φ : L.Formula (α ⊕ β)} :
     T.IsNIPFormula φ ↔ ¬ T.HasIP φ := Iff.rfl
+
 /-- `T` is `NIP` when every partitioned `L`-formula in finite variable tuples is `NIP` in `T`. -/
 def IsNIP (T : L.Theory) : Prop := ∀ (m n : ℕ) (φ : L.Formula (Fin m ⊕ Fin n)), T.IsNIPFormula φ
+
 /-- Definitional equality for `Theory.IsNIP`. -/
 theorem isNIP_def (T : L.Theory) :
     T.IsNIP = ∀ (m n : ℕ) (φ : L.Formula (Fin m ⊕ Fin n)), T.IsNIPFormula φ := rfl
+
 /-- Unfolding equivalence for `Theory.IsNIP`. -/
 @[simp, grind =] theorem isNIP_iff {T : L.Theory} :
     T.IsNIP ↔ ∀ (m n : ℕ) (φ : L.Formula (Fin m ⊕ Fin n)), T.IsNIPFormula φ := Iff.rfl
@@ -260,18 +295,24 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {A : Set M} {α : Ty
 instance instFunLike : FunLike (L.KeislerMeasure A α) (L.DefinableSet A α) ℝ where
   coe := toFun
   coe_injective f g h := by cases f; cases g; congr
+
 /-- Two Keisler measures are equal if they agree on every `A`-definable set. -/
 @[ext] theorem ext {μ ν : L.KeislerMeasure A α} (h : ∀ D : L.DefinableSet A α, μ D = ν D) :
     μ = ν := DFunLike.ext μ ν h
+
 /-- A Keisler measure assigns `0` to the empty definable set `⊥`. -/
 @[simp, grind =] theorem map_bot (μ : L.KeislerMeasure A α) : μ ⊥ = 0 := μ.map_bot'
+
 /-- A Keisler measure assigns `1` to the ambient definable set `⊤`. -/
 @[simp, grind =] theorem map_top (μ : L.KeislerMeasure A α) : μ ⊤ = 1 := μ.map_top'
+
 /-- Every Keisler measure takes nonnegative values on all definable sets. -/
 theorem apply_nonneg (μ : L.KeislerMeasure A α) (D : L.DefinableSet A α) : 0 ≤ μ D := μ.nonneg' D
+
 /-- Finite additivity of a Keisler measure on disjoint definable sets. -/
 theorem map_sup_disjoint (μ : L.KeislerMeasure A α) {D E : L.DefinableSet A α}
     (h : Disjoint D E) : μ (D ⊔ E) = μ D + μ E := μ.map_sup_disjoint' D E h
+
 variable (L A α) in
 /-- The Dirac Keisler measure `δ_a` concentrated at `a : α → M`. -/
 noncomputable def dirac (a : α → M) : L.KeislerMeasure A α where
@@ -283,16 +324,20 @@ noncomputable def dirac (a : α → M) : L.KeislerMeasure A α where
     have hdisj : Disjoint (D : Set (α → M)) (E : Set (α → M)) :=
       Set.disjoint_iff.mpr fun _ ⟨hxD, hxE⟩ ↦ DefinableSet.notMem_bot (h.le_bot ⟨hxD, hxE⟩)
     simpa using congrFun (Set.indicator_union_of_disjoint hdisj (1 : (α → M) → ℝ)) a
+
 variable (L A α) in
 /-- Definitional equality for `KeislerMeasure.dirac`. -/
 theorem dirac_def (a : α → M) :
     (dirac L A α a).toFun = fun (D : L.DefinableSet A α) ↦ (D : Set (α → M)).indicator 1 a := rfl
+
 /-- Evaluation of `KeislerMeasure.dirac` as the indicator function of `D` at `a`. -/
 @[simp, grind =] theorem dirac_apply (a : α → M) (D : L.DefinableSet A α) :
     dirac L A α a D = (D : Set (α → M)).indicator 1 a := rfl
+
 /-- Evaluating `KeislerMeasure.dirac` at a definable set containing `a` gives `1`. -/
 theorem dirac_apply_of_mem (a : α → M) {D : L.DefinableSet A α} (ha : a ∈ D) :
     dirac L A α a D = 1 := Set.indicator_of_mem ha 1
+
 /-- Evaluating `KeislerMeasure.dirac` at a definable set not containing `a` gives `0`. -/
 theorem dirac_apply_of_notMem (a : α → M) {D : L.DefinableSet A α} (ha : a ∉ D) :
     dirac L A α a D = 0 := Set.indicator_of_notMem ha 1
@@ -307,6 +352,7 @@ variable {L : Language.{u, v}} {α : Type u₁} {β : Type u₂}
 theorem Formula.finite_traceFamily (φ : L.Formula (α ⊕ β)) {M : Type w} [L.Structure M]
     {S : Set (α → M)} (hS : S.Finite) : (φ.traceFamily M S).Finite :=
   hS.powerset.subset (Formula.traceFamily_subset_powerset S)
+
 /-- **Sauer–Shelah Trace Bound**: if `1 ≤ d` and `φ(x; y)` shatters no `d`-set in `M`, then for
 every finite `S ⊆ M^α`, `(φ.traceFamily M S).ncard ≤ ∑ i ∈ Finset.range d, S.ncard.choose i`. -/
 theorem Formula.ncard_traceFamily_le_sum_choose {φ : L.Formula (α ⊕ β)} {M : Type w}
@@ -352,6 +398,7 @@ theorem Formula.ncard_traceFamily_le_sum_choose {φ : L.Formula (α ⊕ β)} {M 
     Set.ncard_eq_toFinset_card S hS, ← Fintype.card_coe S₀, ← hrange]
   exact (Finset.card_le_card_shatterer 𝒜).trans (Finset.card_shatterer_le_sum_vcDim.trans
     (Finset.sum_le_sum_of_subset (Finset.Iic_subset_Iic.mpr hvc)))
+
 private lemma of_opp_two_pow {φ : L.Formula (α ⊕ β)} {M : Type w} [L.Structure M] {d : ℕ}
     (h : φ.opp.HasShatteredSetOfCard M (2 ^ d)) : φ.HasShatteredSetOfCard M d := by
   classical
@@ -359,11 +406,13 @@ private lemma of_opp_two_pow {φ : L.Formula (α ⊕ β)} {M : Type w} [L.Struct
   let eqv : (Fin d → Bool) ≃ Fin (2 ^ d) := Fintype.equivOfCardEq (by simp)
   exact hasShatteredSetOfCard_of_bit_family (fun r ↦ a₀ fun j ↦ (eqv.symm j) r)
     (fun ε ↦ b₀ (eqv ε)) fun r ε ↦ by rw [← Formula.realize_opp, hba (eqv ε) _]; simp
+
 /-- **Assouad Dual Shatter Bound**: if `φ(x; y)` shatters no `d`-set in `M`, then `φ.opp(y; x)`
 shatters no `2 ^ d`-set in `M`. -/
 theorem Formula.not_hasShatteredSetOfCard_opp_two_pow {φ : L.Formula (α ⊕ β)} {M : Type w}
     [L.Structure M] {d : ℕ} (h : ¬ φ.HasShatteredSetOfCard M d) :
     ¬ φ.opp.HasShatteredSetOfCard M (2 ^ d) := fun hopp ↦ h (of_opp_two_pow hopp)
+
 /-- Variable-swap symmetry of `Formula.IsNIPIn`. -/
 theorem Formula.isNIPIn_opp_iff {φ : L.Formula (α ⊕ β)} {M : Type w} [L.Structure M] :
     φ.opp.IsNIPIn M ↔ φ.IsNIPIn M := by
@@ -371,21 +420,25 @@ theorem Formula.isNIPIn_opp_iff {φ : L.Formula (α ⊕ β)} {M : Type w} [L.Str
   refine not_congr ⟨fun h d ↦ of_opp_two_pow (h (2 ^ d)), fun h d ↦ ?_⟩
   have hd : φ.opp.opp.HasShatteredSetOfCard M (2 ^ d) := by rw [Formula.opp_opp]; exact h (2 ^ d)
   exact of_opp_two_pow hd
+
 private lemma hasIP_opp {T : L.Theory} {φ : L.Formula (α ⊕ β)} (h : T.HasIP φ) : T.HasIP φ.opp := by
   intro d; obtain ⟨M, hStr, hNe, hMod, hd⟩ := h (2 ^ d)
   let _ : L.Structure M := hStr; have _ : Nonempty M := hNe; have _ : M ⊨ T := hMod
   have hd' : φ.opp.opp.HasShatteredSetOfCard M (2 ^ d) := by rwa [Formula.opp_opp]
   exact exists_hasShatteredSetOfCard_model (of_opp_two_pow hd')
+
 /-- Variable-swap symmetry of `Theory.IsNIPFormula`. -/
 theorem Theory.isNIPFormula_opp_iff {T : L.Theory} {φ : L.Formula (α ⊕ β)} :
     T.IsNIPFormula φ.opp ↔ T.IsNIPFormula φ :=
   not_congr ⟨fun h ↦ by simpa using hasIP_opp h, hasIP_opp⟩
+
 /-- Shattering a `d`-element set in `M` implies the `d`-order property in `M`. -/
 theorem Formula.HasShatteredSetOfCard.hasOrderPropertyAt {φ : L.Formula (α ⊕ β)} {M : Type w}
     [L.Structure M] {d : ℕ} (h : φ.HasShatteredSetOfCard M d) : φ.HasOrderPropertyAt M d := by
   obtain ⟨a, b, hab⟩ := exists_bit_family_of_hasShatteredSetOfCard h
   rw [Formula.hasOrderPropertyAt_iff]
   exact ⟨a, fun j ↦ b fun i ↦ decide (i < j), fun i j ↦ by rw [hab]; exact decide_eq_true_iff⟩
+
 /-- Every formula stable in `T` is `NIP` in `T`. -/
 theorem Theory.IsStableFormula.isNIPFormula {T : L.Theory} {φ : L.Formula (α ⊕ β)}
     (h : T.IsStableFormula φ) : T.IsNIPFormula φ := by
@@ -393,9 +446,11 @@ theorem Theory.IsStableFormula.isNIPFormula {T : L.Theory} {φ : L.Formula (α �
   refine fun hip ↦ h (Theory.hasOrderProperty_iff_forall_nat.mpr fun k ↦ ?_)
   obtain ⟨M, hStr, hNe, hMod, hk⟩ := hip k; let _ : L.Structure M := hStr
   exact ⟨M, hStr, hNe, hMod, hk.hasOrderPropertyAt⟩
+
 /-- Every stable first-order theory is `NIP`. -/
 theorem Theory.IsStable.isNIP {T : L.Theory} (h : T.IsStable) : T.IsNIP := by
   rw [Theory.isStable_iff] at h; rw [Theory.isNIP_iff]; exact fun m n φ ↦ (h m n φ).isNIPFormula
+
 private lemma shatters_not {φ : L.Formula (α ⊕ β)} {M : Type w} [L.Structure M]
     {S : Set (α → M)} (h : φ.Shatters M S) : Formula.Shatters (∼φ) M S := by
   intro U hU; obtain ⟨b, hb⟩ := h (S \ U) Set.sdiff_subset; refine ⟨b, ?_⟩
@@ -403,22 +458,26 @@ private lemma shatters_not {φ : L.Formula (α ⊕ β)} {M : Type w} [L.Structur
   refine Set.ext fun x ↦ ⟨fun ⟨hxS, hxf⟩ ↦ ?_, fun hxU ↦ ⟨hU hxU, fun hxf ↦ ?_⟩⟩
   · by_contra hxU; have hx_diff : x ∈ S \ U := ⟨hxS, hxU⟩; rw [← hb] at hx_diff; exact hxf hx_diff.2
   · have hx_in : x ∈ S ∩ φ.fiber M b := ⟨hU hxU, hxf⟩; rw [hb] at hx_in; exact hx_in.2 hxU
+
 private lemma hasShatteredSetOfCard_not_iff {φ : L.Formula (α ⊕ β)} {M : Type w}
     [L.Structure M] {d : ℕ} :
     Formula.HasShatteredSetOfCard (∼φ) M d ↔ φ.HasShatteredSetOfCard M d := by
   refine exists_congr fun _ ↦ and_congr_right fun _ ↦ ⟨fun h U hU ↦ ?_, shatters_not⟩
   obtain ⟨b, hb⟩ := shatters_not h U hU
   rw [Formula.fiber_not, Formula.fiber_not, compl_compl] at hb; exact ⟨b, hb⟩
+
 /-- Negation invariance of `Formula.IsNIPIn`. -/
 theorem Formula.isNIPIn_not_iff {φ : L.Formula (α ⊕ β)} {M : Type w} [L.Structure M] :
     Formula.IsNIPIn (∼φ) M ↔ φ.IsNIPIn M :=
   exists_congr fun _ ↦ not_congr hasShatteredSetOfCard_not_iff
+
 /-- Negation invariance of `Theory.IsNIPFormula`. -/
 theorem Theory.isNIPFormula_not_iff {T : L.Theory} {φ : L.Formula (α ⊕ β)} :
     T.IsNIPFormula (∼φ) ↔ T.IsNIPFormula φ :=
   not_congr <| forall_congr' fun _ ↦ exists_congr fun M ↦ exists_congr fun hStr ↦ by
     let _ : L.Structure M := hStr
     exact exists_congr fun _ ↦ exists_congr fun _ ↦ hasShatteredSetOfCard_not_iff
+
 private lemma mul_succ_le_two_pow_succ : ∀ n : ℕ, (n + 1) * n ≤ 2 ^ (n + 1)
   | 0 | 1 | 2 => by decide
   | n + 3 => by
@@ -429,6 +488,7 @@ private lemma mul_succ_le_two_pow_succ : ∀ n : ℕ, (n + 1) * n ≤ 2 ^ (n + 1
         _ ≤ (n + 3) * (n + 2) + (n + 3) * (n + 2) := Nat.add_le_add_left hle _
         _ ≤ 2 * 2 ^ (n + 3) := by rw [← two_mul]; exact Nat.mul_le_mul_left 2 ih
         _ = 2 ^ (n + 4) := by ring
+
 private lemma sum_range_choose_le_mul_pow {d D : ℕ} (hD : 1 ≤ D) :
     ∑ i ∈ Finset.range d, D.choose i ≤ d * D ^ d := by
   calc ∑ i ∈ Finset.range d, D.choose i ≤ ∑ _i ∈ Finset.range d, D ^ d :=
@@ -438,7 +498,9 @@ private lemma sum_range_choose_le_mul_pow {d D : ℕ} (hD : 1 ≤ D) :
           |>.trans (Nat.descFactorial_le_pow D i)).trans
           (Nat.pow_le_pow_right hD (Finset.mem_range.mp hi).le)
     _ = d * D ^ d := by simp
+
 private def nipInfBound (d₁ d₂ : ℕ) := 2 ^ ((max d₁ 1 + max d₂ 1) + max d₁ 1 * max d₂ 1 + 2)
+
 private lemma not_hasShatteredSetOfCard_inf {φ₁ φ₂ : L.Formula (α ⊕ β)} {M : Type w}
     [L.Structure M] {d₁ d₂ : ℕ} (h₁ : ¬ φ₁.HasShatteredSetOfCard M d₁)
     (h₂ : ¬ φ₂.HasShatteredSetOfCard M d₂) :
@@ -493,23 +555,27 @@ private lemma not_hasShatteredSetOfCard_inf {φ₁ φ₂ : L.Formula (α ⊕ β)
     (fun h ↦ h₂ (h.mono (le_max_left d₂ 1))) S.finite_toSet
   rw [Set.ncard_coe_finset, hcard] at hb₁ hb₂
   exact hlt.not_ge (hpow_ncard ▸ hprod_le.trans (Nat.mul_le_mul hb₁ hb₂))
+
 /-- Conjunction closure of `Formula.IsNIPIn`: if `φ₁` and `φ₂` are `NIP` in `M`, so is `φ₁ ⊓ φ₂`. -/
 theorem Formula.IsNIPIn.inf {φ₁ φ₂ : L.Formula (α ⊕ β)} {M : Type w} [L.Structure M]
     (h₁ : φ₁.IsNIPIn M) (h₂ : φ₂.IsNIPIn M) : (φ₁ ⊓ φ₂).IsNIPIn M :=
   let ⟨d₁, hd₁⟩ := h₁; let ⟨d₂, hd₂⟩ := h₂
   ⟨nipInfBound d₁ d₂, not_hasShatteredSetOfCard_inf hd₁ hd₂⟩
+
 private lemma shatters_sup_iff_not_inf_not {φ₁ φ₂ : L.Formula (α ⊕ β)} {M : Type w}
     [L.Structure M] {S : Set (α → M)} :
     (φ₁ ⊔ φ₂).Shatters M S ↔ Formula.Shatters (∼(∼φ₁ ⊓ ∼φ₂)) M S := by
   have hfib : ∀ b : β → M, (φ₁ ⊔ φ₂).fiber M b = Formula.fiber (∼(∼φ₁ ⊓ ∼φ₂)) M b :=
     fun b ↦ by ext x; simp
   simp only [Formula.shatters_iff, hfib]
+
 /-- Disjunction closure of `Formula.IsNIPIn`: if `φ₁` and `φ₂` are `NIP` in `M`, so is `φ₁ ⊔ φ₂`. -/
 theorem Formula.IsNIPIn.sup {φ₁ φ₂ : L.Formula (α ⊕ β)} {M : Type w} [L.Structure M]
     (h₁ : φ₁.IsNIPIn M) (h₂ : φ₂.IsNIPIn M) : (φ₁ ⊔ φ₂).IsNIPIn M :=
   let ⟨d, hd⟩ := Formula.isNIPIn_not_iff.mpr
     ((Formula.isNIPIn_not_iff.mpr h₁).inf (Formula.isNIPIn_not_iff.mpr h₂))
   ⟨d, fun ⟨S, hc, hs⟩ ↦ hd ⟨S, hc, shatters_sup_iff_not_inf_not.mp hs⟩⟩
+
 /-- Conjunction closure of `Theory.IsNIPFormula`. -/
 theorem Theory.IsNIPFormula.inf {T : L.Theory} {φ₁ φ₂ : L.Formula (α ⊕ β)}
     (h₁ : T.IsNIPFormula φ₁) (h₂ : T.IsNIPFormula φ₂) : T.IsNIPFormula (φ₁ ⊓ φ₂) := by
@@ -518,6 +584,7 @@ theorem Theory.IsNIPFormula.inf {T : L.Theory} {φ₁ φ₂ : L.Formula (α ⊕ 
   refine ⟨nipInfBound d₁ d₂, fun ⟨M, hStr, hNe, hMod, hshat⟩ ↦ ?_⟩; let _ : L.Structure M := hStr
   exact not_hasShatteredSetOfCard_inf
     (fun h ↦ hd₁ ⟨M, hStr, hNe, hMod, h⟩) (fun h ↦ hd₂ ⟨M, hStr, hNe, hMod, h⟩) hshat
+
 /-- Disjunction closure of `Theory.IsNIPFormula`. -/
 theorem Theory.IsNIPFormula.sup {T : L.Theory} {φ₁ φ₂ : L.Formula (α ⊕ β)}
     (h₁ : T.IsNIPFormula φ₁) (h₂ : T.IsNIPFormula φ₂) : T.IsNIPFormula (φ₁ ⊔ φ₂) := by
@@ -538,9 +605,11 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {A : Set M} {α : Ty
 theorem map_compl (μ : L.KeislerMeasure A α) (D : L.DefinableSet A α) : μ Dᶜ = 1 - μ D := by
   have h := μ.map_sup_disjoint (D := D) (E := Dᶜ) disjoint_compl_right
   rw [sup_compl_eq_top, μ.map_top] at h; linarith
+
 /-- Every Keisler measure is bounded above by `1`. -/
 theorem le_one (μ : L.KeislerMeasure A α) (D : L.DefinableSet A α) : μ D ≤ 1 := by
   have h := μ.apply_nonneg Dᶜ; rw [μ.map_compl] at h; linarith
+
 /-- Monotonicity of a Keisler measure with respect to `≤` on definable sets. -/
 theorem mono (μ : L.KeislerMeasure A α) {D E : L.DefinableSet A α} (h : D ≤ E) : μ D ≤ μ E := by
   have hsup : D ⊔ (E \ D) = E := SetLike.ext fun a ↦ by
@@ -550,6 +619,7 @@ theorem mono (μ : L.KeislerMeasure A α) {D E : L.DefinableSet A α} (h : D ≤
       fun hE ↦ if hD : a ∈ D then Or.inl hD else Or.inr ⟨hE, hD⟩⟩
   have hadd := μ.map_sup_disjoint (D := D) (E := E \ D) disjoint_sdiff_self_right
   rw [hsup] at hadd; linarith [μ.apply_nonneg (E \ D)]
+
 /-- Symmetric-difference Lipschitz bound: `|μ D - μ E| ≤ μ ((D \ E) ⊔ (E \ D))`. -/
 theorem abs_sub_le_symmDiff (μ : L.KeislerMeasure A α) (D E : L.DefinableSet A α) :
     |μ D - μ E| ≤ μ ((D \ E) ⊔ (E \ D)) := by
@@ -563,14 +633,17 @@ theorem abs_sub_le_symmDiff (μ : L.KeislerMeasure A α) (D E : L.DefinableSet A
   have hD := hdecomp D E; have hE := hdecomp E D; rw [inf_comm] at hE
   have hsymm := μ.map_sup_disjoint (D := D \ E) (E := E \ D) disjoint_sdiff_sdiff
   rw [abs_le]; constructor <;> linarith [μ.apply_nonneg (D \ E), μ.apply_nonneg (E \ D)]
+
 private lemma mem_finset_inf_iff {ι : Type*} (s : Finset ι)
     (g : ι → L.DefinableSet A α) (a : α → M) : a ∈ s.inf g ↔ ∀ i ∈ s, a ∈ g i := by
   classical
   induction s using Finset.induction_on with | empty => simp | insert _ _ _ ih => simp [ih]
+
 private lemma mem_finset_sup_iff {ι : Type*} (s : Finset ι)
     (g : ι → L.DefinableSet A α) (a : α → M) : a ∈ s.sup g ↔ ∃ i ∈ s, a ∈ g i := by
   classical
   induction s using Finset.induction_on with | empty => simp | insert _ _ _ ih => simp [ih]
+
 private lemma map_finset_sup_disjoint {ι : Type*} (μ : L.KeislerMeasure A α)
     (s : Finset ι) (g : ι → L.DefinableSet A α) (hdisj : (s : Set ι).PairwiseDisjoint g) :
     μ (s.sup g) = ∑ i ∈ s, μ (g i) := by
@@ -583,6 +656,7 @@ private lemma map_finset_sup_disjoint {ι : Type*} (μ : L.KeislerMeasure A α)
         (ne_of_mem_of_not_mem hj hi₀).symm
     rw [Finset.sup_insert, μ.map_sup_disjoint hdisj_i₀, Finset.sum_insert hi₀,
       ih (hdisj.subset (Finset.coe_subset.mpr (Finset.subset_insert i₀ s)))]
+
 /-- **Bounded-Alternation Total Variation Bound**: if `D : Fin (k + 1) → L.DefinableSet A α` has at
 most `N` symmetric-difference memberships at every `a : α → M`, then both
 `∑ r, |μ (D r.castSucc) - μ (D r.succ)|` and
@@ -656,16 +730,19 @@ end KeislerMeasure
 section AlternationAndConvergence
 variable {L : Language.{u, v}} {α : Type u₁} {β : Type u₂}
 private def parityTarget (η : Bool) (r : ℕ) : Bool := if r % 2 = 0 then η else !η
+
 private lemma parityTarget_succ (η : Bool) (r : ℕ) :
     parityTarget η (r + 1) = !(parityTarget η r) := by
   dsimp only [parityTarget]; by_cases h : r % 2 = 0
   · simp [h, show (r + 1) % 2 ≠ 0 by omega]
   · simp [h, show (r + 1) % 2 = 0 by omega]
+
 private def spacerBlocks (η : Bool) (u : ℕ → Bool) : ℕ → List ℕ
   | 0 => []
   | m + 1 =>
     let prev := spacerBlocks η u m
     if parityTarget η prev.length = u m then prev ++ [2 * m + 1] else prev ++ [2 * m, 2 * m + 1]
+
 private lemma spacerBlocks_spec (η : Bool) (u : ℕ → Bool) :
     ∀ m : ℕ, m ≤ (spacerBlocks η u m).length ∧ (spacerBlocks η u m).length ≤ 2 * m ∧
       (∀ x ∈ spacerBlocks η u m, x < 2 * m) ∧ (spacerBlocks η u m).Pairwise (· < ·)
@@ -685,6 +762,7 @@ private lemma spacerBlocks_spec (η : Bool) (u : ℕ → Bool) :
           rcases hx with hx | rfl | rfl <;> [have := hlt x hx; skip; skip] <;> omega
         · simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
           have := hlt x hx; rcases hy with rfl | rfl <;> omega
+
 private lemma exists_spacer_selection (η : Bool) (d : ℕ) (u : ℕ → Bool) :
     ∃ g : Fin (2 * d) → Fin (4 * d), StrictMono g ∧
       ∀ m : Fin d, ∃ r : Fin (2 * d),
@@ -714,6 +792,7 @@ private lemma exists_spacer_selection (η : Bool) (d : ℕ) (u : ℕ → Bool) :
       simp [spacerBlocks, prev, hpar]
     exact ⟨⟨prev.length + 1, by omega⟩, by
       dsimp only [g]; rw [← hpref.getElem (by rw [hstep]; simp)]; simp [hstep], hpar'⟩
+
 /-- **Shelah's Indiscernible Alternation Bound**: if `β` is finite, `1 ≤ d`, and `φ(x; y)` shatters
 no `d`-set in `M`, then along any `∅`-indiscernible sequence `a : I → α → M` indexed by an infinite
 linear order `I`, no `b : β → M` and strictly monotone `f : Fin (2 * d) → I` can alternate
@@ -770,6 +849,7 @@ theorem Formula.not_forall_alternating_of_not_hasShatteredSetOfCard [Finite β]
     exact (hy r).trans (by rw [hpr]; simp [m.isLt])
   choose b_fam hb_fam using hex_b
   exact hshat (hasShatteredSetOfCard_of_bit_family oddElem b_fam fun m ε ↦ hb_fam ε m)
+
 private lemma exists_alternating_subseq_of_flip_card (P : ℕ → Prop) [DecidablePred P] :
     ∀ (k m : ℕ), m ≤ ((Finset.range k).filter fun r ↦ decide (¬ (P r ↔ P (r + 1)))).card →
       ∃ f : Fin (m + 1) → ℕ, StrictMono f ∧ f (Fin.last m) ≤ k ∧ (P (f (Fin.last m)) ↔ P k) ∧
@@ -815,6 +895,7 @@ private lemma exists_alternating_subseq_of_flip_card (P : ℕ → Prop) [Decidab
           exists_alternating_subseq_of_flip_card P k m hm
         exact ⟨f, hf_mono, hf_le.trans (Nat.le_succ k),
           hf_last.trans (Decidable.of_not_not hflip), hf_alt⟩
+
 /-- **Bounded Total Variation and Convergence of Global Keisler Measures**: if `α` is finite and
 `φ(x; y)` is `NIP` in `M`, then for every global Keisler measure `μ` on
 `L.DefinableSet Set.univ α` and every `∅`-indiscernible sequence `b : ℕ → β → M`, the sequence
@@ -917,43 +998,53 @@ theorem not_hasShatteredSetOfCard_leFormula_int_two :
   rcases lt_or_gt_of_ne hne_val with hlt | hgt
   · exact cut_impossible (x := u₀) (y := u₁) (by simp) (by simp) hlt
   · exact cut_impossible (x := u₁) (y := u₀) (by simp) (by simp) hgt
+
 /-- In `(ℤ, ≤)`, the order formula `x ≤ y` is `NIP` (yet unstable). -/
 theorem isNIPIn_leFormula_int :
     @Formula.IsNIPIn Language.order Unit Unit leFormula ℤ (Language.orderStructure ℤ) :=
   ⟨2, not_hasShatteredSetOfCard_leFormula_int_two⟩
+
 /-- Nontrivial separation witness: on `ℤ`, `leFormula` (`x ≤ y`) is `NIP` yet unstable. -/
 theorem exists_nontrivial_isNIPIn_and_not_isStableIn :
     ∃ (M : Type) (_ : Nontrivial M) (_ : Language.order.Structure M)
       (φ : Language.order.Formula (Unit ⊕ Unit)), φ.IsNIPIn M ∧ ¬ φ.IsStableIn M :=
   ⟨ℤ, inferInstance, Language.orderStructure ℤ, leFormula,
     isNIPIn_leFormula_int, not_isStableIn_leFormula_int⟩
+
 /-- Relation symbol family for `bitLanguage`, consisting of a single binary relation `bit`. -/
 inductive BitRel : ℕ → Type
   /-- The unique binary relation symbol of `bitLanguage`. -/
   | bit : BitRel 2
   deriving DecidableEq
+
 /-- The relational first-order language with a single binary relation symbol `BitRel.bit`. -/
 def bitLanguage : Language.{0, 0} := ⟨fun _ ↦ Empty, BitRel⟩
+
 /-- Definitional equality for `bitLanguage`. -/
 theorem bitLanguage_def : bitLanguage = ⟨fun _ ↦ Empty, BitRel⟩ := rfl
+
 /-- The `bitLanguage`-structure on `ℕ` interpreting `BitRel.bit(x, y)` as `(y / 2 ^ x) % 2 = 1`. -/
 @[instance_reducible]
 def natBitStructure : bitLanguage.Structure ℕ where
   funMap f := Empty.elim f
   RelMap {n} r v := match n, r with | 2, .bit => (v 1 / 2 ^ v 0) % 2 = 1
+
 /-- The partitioned binary bit-membership formula `BitRel.bit(x; y)` in `bitLanguage`. -/
 def bitFormula : bitLanguage.Formula (Unit ⊕ Unit) :=
   Relations.boundedFormula₂ BitRel.bit (Term.var (Sum.inl (Sum.inl ())))
     (Term.var (Sum.inl (Sum.inr ())))
+
 /-- Definitional equality for `bitFormula`. -/
 theorem bitFormula_def :
     bitFormula = Relations.boundedFormula₂ BitRel.bit (Term.var (Sum.inl (Sum.inl ())))
       (Term.var (Sum.inl (Sum.inr ()))) := rfl
+
 /-- Realization of `bitFormula` in `(ℕ, bit)` tests the `x`-th binary bit of `y`. -/
 @[simp, grind =] theorem realize_bitFormula_nat (v : Unit ⊕ Unit → ℕ) :
     @Formula.Realize bitLanguage ℕ natBitStructure (Unit ⊕ Unit) bitFormula v ↔
       (v (Sum.inr ()) / 2 ^ v (Sum.inl ())) % 2 = 1 := by
   let _ : bitLanguage.Structure ℕ := natBitStructure; exact Iff.rfl
+
 /-- On `(ℕ, bit)`, `bitFormula` shatters `{0, …, d - 1}` for every `d : ℕ`. -/
 theorem shatters_bitFormula_nat (d : ℕ) :
     @Formula.Shatters bitLanguage Unit Unit bitFormula ℕ natBitStructure
@@ -979,17 +1070,20 @@ theorem shatters_bitFormula_nat (d : ℕ) :
   · rintro ⟨⟨i, _, rfl⟩, _, hxU⟩; exact hxU
   · rcases Finset.mem_image.mp (Finset.mem_coe.mp (hU hxU)) with ⟨i, hi_mem, rfl⟩
     exact ⟨⟨i, Finset.mem_range.mp hi_mem, rfl⟩, Finset.mem_range.mp hi_mem, hxU⟩
+
 /-- On `(ℕ, bit)`, `bitFormula` has the independence property (`IP`). -/
 theorem hasIPIn_bitFormula_nat :
     @Formula.HasIPIn bitLanguage Unit Unit bitFormula ℕ natBitStructure := fun d ↦ by
   let _ : bitLanguage.Structure ℕ := natBitStructure
   refine ⟨(Finset.range d).image fun i (_ : Unit) ↦ i, ?_, shatters_bitFormula_nat d⟩
   rw [Finset.card_image_of_injective _ (fun _ _ h ↦ congrFun h ()), Finset.card_range]
+
 /-- On `(ℕ, bit)`, `bitFormula` is not `NIP`. -/
 theorem not_isNIPIn_bitFormula_nat :
     ¬ @Formula.IsNIPIn bitLanguage Unit Unit bitFormula ℕ natBitStructure := by
   let _ : bitLanguage.Structure ℕ := natBitStructure
   rw [Formula.isNIPIn_iff_not_hasIPIn, not_not]; exact hasIPIn_bitFormula_nat
+
 /-- Negative `[Nontrivial]` witness: on `ℕ`, `bitFormula` has `IP` (is not `NIP`). -/
 theorem exists_nontrivial_not_isNIPIn :
     ∃ (L : Language.{0, 0}) (M : Type) (_ : Nontrivial M) (_ : L.Structure M)

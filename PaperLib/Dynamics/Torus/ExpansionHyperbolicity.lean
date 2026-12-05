@@ -41,12 +41,19 @@ namespace Dynamics
 open PaperLib.Dynamics
 
 private abbrev T2 := UnitAddTorus (Fin 2)
+
 private noncomputable abbrev M2 := Manifold.unitTorusModel (Fin 2)
+
 private noncomputable abbrev TS2 (x : T2) := TangentSpace M2 x
+
 private abbrev R2 := Fin 2 → ℝ
+
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev mkT2 : R2 → T2 := UnitAddTorus.torusMk
+
 private noncomputable abbrev volT2 : Measure T2 := volume
+
 private noncomputable abbrev torusMfderiv (g : T2 → T2) (y : T2) := mfderiv M2 M2 g y
 
 /-! ### 1. Tangent-space isometry, local derivative cocycle, and uniform bounds -/

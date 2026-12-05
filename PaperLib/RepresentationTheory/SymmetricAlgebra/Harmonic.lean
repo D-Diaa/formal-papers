@@ -59,6 +59,7 @@ theorem symmetricAlgebra_apolarAction (g : G) (D : SymmetricAlgebra R (Module.Du
       one_apply_eq_self]
   have hmap := SymmetricAlgebra.apolarAction_map (ρ g) (ρ.dual.symmetricAlgebra g D) f
   rw [← symmetricAlgebra_apply, ← symmetricAlgebra_apply, hcancel] at hmap; exact hmap.symm
+
 /-- Contragredient $G$-invariance of `SymmetricAlgebra.apolarPairing`. -/
 theorem apolarPairing_symmetricAlgebra (g : G) (D : SymmetricAlgebra R (Module.Dual R M))
     (f : SymmetricAlgebra R M) :
@@ -67,6 +68,7 @@ theorem apolarPairing_symmetricAlgebra (g : G) (D : SymmetricAlgebra R (Module.D
   have hdual : (ρ g).dualMap = ρ.dual g⁻¹ := by rw [dual_apply, inv_inv]; rfl
   rw [ρ.symmetricAlgebra_apply, SymmetricAlgebra.apolarPairing_map, hdual, ← symmetricAlgebra_apply,
     ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
+
 /-- The differential $G$-harmonic $R$-submodule $\mathcal{H}_G(\rho) \le \mathrm{Sym}_R(M)$,
 consisting of elements annihilated under `SymmetricAlgebra.apolarAction` by $I_G(\rho^\vee)$. -/
 noncomputable def symmetricAlgebraHarmonic : Submodule R (SymmetricAlgebra R M) where
@@ -75,20 +77,24 @@ noncomputable def symmetricAlgebraHarmonic : Submodule R (SymmetricAlgebra R M) 
   zero_mem' _ _ := map_zero _
   add_mem' {_ _} h₁ h₂ D hD := by rw [map_add, h₁ D hD, h₂ D hD, add_zero]
   smul_mem' r {_} hf D hD := by rw [map_smul, hf D hD, smul_zero]
+
 /-- Carrier characterization of `Representation.symmetricAlgebraHarmonic`. -/
 theorem symmetricAlgebraHarmonic_def : (ρ.symmetricAlgebraHarmonic : Set (SymmetricAlgebra R M)) =
     {f | ∀ D ∈ ρ.dual.symmetricAlgebraHilbertIdeal,
       SymmetricAlgebra.apolarAction R M D f = 0} := by rfl
+
 /-- Membership criterion for `Representation.symmetricAlgebraHarmonic`. -/
 @[simp, grind =] theorem mem_symmetricAlgebraHarmonic {f : SymmetricAlgebra R M} :
     f ∈ ρ.symmetricAlgebraHarmonic ↔
       ∀ D ∈ ρ.dual.symmetricAlgebraHilbertIdeal, SymmetricAlgebra.apolarAction R M D f = 0 := by rfl
+
 /-- Macaulay apolar-annihilator characterization of `Representation.symmetricAlgebraHarmonic`. -/
 theorem mem_symmetricAlgebraHarmonic_iff_hilbertIdeal_le_apolarAnnihilator
     {f : SymmetricAlgebra R M} : f ∈ ρ.symmetricAlgebraHarmonic ↔
       ρ.dual.symmetricAlgebraHilbertIdeal ≤ SymmetricAlgebra.apolarAnnihilator {f} := by
   simp only [mem_symmetricAlgebraHarmonic, IsConcreteLE.le_iff,
     SymmetricAlgebra.mem_apolarAnnihilator_singleton_iff]
+
 /-- Invariant-generator criterion for `Representation.symmetricAlgebraHarmonic`. -/
 theorem mem_symmetricAlgebraHarmonic_iff_forall_invariants_irrelevant {f : SymmetricAlgebra R M} :
     f ∈ ρ.symmetricAlgebraHarmonic ↔ ∀ D ∈ ρ.dual.symmetricAlgebraInvariants,
@@ -97,6 +103,7 @@ theorem mem_symmetricAlgebraHarmonic_iff_forall_invariants_irrelevant {f : Symme
   rw [mem_symmetricAlgebraHarmonic_iff_hilbertIdeal_le_apolarAnnihilator,
     ρ.dual.symmetricAlgebraHilbertIdeal_le_iff]
   simp only [SymmetricAlgebra.mem_apolarAnnihilator_singleton_iff]
+
 /-- $\mathcal{H}_G(\rho)$ is stable under `Representation.symmetricAlgebra`. -/
 theorem symmetricAlgebra_mem_symmetricAlgebraHarmonic (g : G) {f : SymmetricAlgebra R M}
     (hf : f ∈ ρ.symmetricAlgebraHarmonic) :
@@ -109,6 +116,7 @@ theorem symmetricAlgebra_mem_symmetricAlgebraHarmonic (g : G) {f : SymmetricAlge
   have hinv : ρ.dual.symmetricAlgebra g (ρ.dual.symmetricAlgebra g⁻¹ D) = D := by
     rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   rw [hinv, hf _ hD', map_zero] at heq; exact heq.symm
+
 /-- $\mathcal{H}_G(\rho)$ is homogeneous with respect to `homogeneousSubmodule`. -/
 theorem isHomogeneous_symmetricAlgebraHarmonic :
     DirectSum.SetLike.IsHomogeneous (homogeneousSubmodule R M) ρ.symmetricAlgebraHarmonic := by
@@ -140,25 +148,30 @@ theorem isHomogeneous_symmetricAlgebraHarmonic :
     · have hfn : decomp n = 0 := by simpa [decomp, DFinsupp.mem_support_toFun] using hn
       change SymmetricAlgebra.apolarAction R M D (decomp n : SymmetricAlgebra R M) = 0
       rw [hfn, ZeroMemClass.coe_zero, map_zero]
+
 /-- The subrepresentation of `Representation.symmetricAlgebra` on $\mathcal{H}_G(\rho)$. -/
 noncomputable def symmetricAlgebraHarmonicRep : Representation R G ρ.symmetricAlgebraHarmonic :=
   Subrepresentation.toRepresentation
     ⟨ρ.symmetricAlgebraHarmonic, fun g _ ↦ ρ.symmetricAlgebra_mem_symmetricAlgebraHarmonic g⟩
+
 /-- Defining subrepresentation construction of `Representation.symmetricAlgebraHarmonicRep`. -/
 theorem symmetricAlgebraHarmonicRep_def : ρ.symmetricAlgebraHarmonicRep =
     Subrepresentation.toRepresentation ⟨ρ.symmetricAlgebraHarmonic,
       fun g _ ↦ ρ.symmetricAlgebra_mem_symmetricAlgebraHarmonic g⟩ := by rfl
+
 /-- Coercing `ρ.symmetricAlgebraHarmonicRep g f` to `SymmetricAlgebra R M` recovers
 `ρ.symmetricAlgebra g f`. -/
 @[simp, grind =] theorem coe_symmetricAlgebraHarmonicRep_apply (g : G)
     (f : ρ.symmetricAlgebraHarmonic) :
     (ρ.symmetricAlgebraHarmonicRep g f : SymmetricAlgebra R M) = ρ.symmetricAlgebra g f := by rfl
+
 /-- The subrepresentation on $\mathcal{H}_{G, n}(\rho)$. -/
 noncomputable def symmetricAlgebraHarmonicHomogeneous (n : ℕ) :
     Representation R G ↥(ρ.symmetricAlgebraHarmonic ⊓ homogeneousSubmodule R M n) :=
   Subrepresentation.toRepresentation ⟨ρ.symmetricAlgebraHarmonic ⊓ homogeneousSubmodule R M n,
     fun g _ hf ↦ ⟨ρ.symmetricAlgebra_mem_symmetricAlgebraHarmonic g hf.1,
       ρ.symmetricAlgebra_mem_homogeneousSubmodule g hf.2⟩⟩
+
 /-- Defining subrepresentation construction of
 `Representation.symmetricAlgebraHarmonicHomogeneous`. -/
 theorem symmetricAlgebraHarmonicHomogeneous_def (n : ℕ) :
@@ -166,6 +179,7 @@ theorem symmetricAlgebraHarmonicHomogeneous_def (n : ℕ) :
       ⟨ρ.symmetricAlgebraHarmonic ⊓ homogeneousSubmodule R M n, fun g _ hf ↦
         ⟨ρ.symmetricAlgebra_mem_symmetricAlgebraHarmonic g hf.1,
           ρ.symmetricAlgebra_mem_homogeneousSubmodule g hf.2⟩⟩ := by rfl
+
 /-- Coercing `ρ.symmetricAlgebraHarmonicHomogeneous n g f` to `SymmetricAlgebra R M` recovers
 `ρ.symmetricAlgebra g f`. -/
 @[simp, grind =] theorem coe_symmetricAlgebraHarmonicHomogeneous_apply (n : ℕ) (g : G)
@@ -185,6 +199,7 @@ private theorem sym_homogeneous_eq_prod_ofFn {R M κ : Type*} [CommSemiring R] [
       ∏ r : Fin n, SymmetricAlgebra.ι R M (b (q r)) := by
   rw [Module.Basis.coe_symmetricAlgebraHomogeneous_apply, Sym.coe_ofFn, Multiset.map_coe,
     Multiset.prod_coe, List.map_ofFn, List.prod_ofFn]; rfl
+
 private theorem card_filter_eq_stabilizer_of_ofFn_eq {κ : Type*} [DecidableEq κ] {n : ℕ}
     {p q : Fin n → κ} (hst : Sym.ofFn p = Sym.ofFn q) :
     (Finset.univ.filter fun σ : Equiv.Perm (Fin n) ↦ q ∘ σ = p).card =
@@ -199,6 +214,7 @@ private theorem card_filter_eq_stabilizer_of_ofFn_eq {κ : Type*} [DecidableEq �
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hσ ⊢
         exact funext fun r ↦ (congrFun hτ (σ r)).trans (congrFun hσ r), by simp⟩)
   rw [hcard, Sym.card_filter_stabilizer_ofFn]
+
 private theorem filter_comp_eq_empty_of_ofFn_ne {κ : Type*} [DecidableEq κ] {n : ℕ}
     {p q : Fin n → κ} (hst : Sym.ofFn p ≠ Sym.ofFn q) :
     (Finset.univ.filter fun σ : Equiv.Perm (Fin n) ↦ q ∘ σ = p) = ∅ :=
@@ -209,18 +225,22 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 \langle \mathrm{Sym}_R(B)(f), h \rangle_{\mathrm{apol}}$ on $\mathrm{Sym}_R(M)$ induced by $B$. -/
 noncomputable def bilinApolarForm (B : LinearMap.BilinForm R M) :
     LinearMap.BilinForm R (SymmetricAlgebra R M) := (apolarPairing R M).comp (map R B).toLinearMap
+
 /-- Defining composition formula for `SymmetricAlgebra.bilinApolarForm`. -/
 theorem bilinApolarForm_def (B : LinearMap.BilinForm R M) :
     bilinApolarForm B = (apolarPairing R M).comp (map R B).toLinearMap := by rfl
+
 /-- Evaluating `SymmetricAlgebra.bilinApolarForm B` pairs `map R B f` with `h` under
 `apolarPairing`. -/
 @[simp, grind =] theorem bilinApolarForm_apply (B : LinearMap.BilinForm R M)
     (f h : SymmetricAlgebra R M) : bilinApolarForm B f h = apolarPairing R M (map R B f) h := by rfl
+
 /-- On degree-one generators, `SymmetricAlgebra.bilinApolarForm B` recovers $B$. -/
 @[grind =] theorem bilinApolarForm_ι_ι (B : LinearMap.BilinForm R M) (x y : M) :
     bilinApolarForm B (ι R M x) (ι R M y) = B x y := by
   rw [bilinApolarForm_apply, map_apply_ι, apolarPairing_apply, apolarAction_ι_apply, pderiv_ι,
     AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply]
+
 private theorem bilinApolarForm_prod_ι_symm {B : LinearMap.BilinForm R M} (hB : B.IsSymm)
     {m n : ℕ} (u : Fin m → M) (v : Fin n → M) :
     bilinApolarForm B (∏ i : Fin m, ι R M (u i)) (∏ j : Fin n, ι R M (v j)) =
@@ -241,6 +261,7 @@ private theorem bilinApolarForm_prod_ι_symm {B : LinearMap.BilinForm R M} (hB :
     rw [bilinApolarForm_apply, bilinApolarForm_apply,
       apolarPairing_eq_zero_of_ne (map_mem_homogeneousSubmodule B hu) hv hmn,
       apolarPairing_eq_zero_of_ne (map_mem_homogeneousSubmodule B hv) hu (Ne.symm hmn)]
+
 private theorem span_prod_ι_eq_top : Submodule.span R {x : SymmetricAlgebra R M |
     ∃ (m : ℕ) (u : Fin m → M), x = ∏ i : Fin m, ι R M (u i)} = ⊤ := by
   let S : Set (SymmetricAlgebra R M) :=
@@ -258,6 +279,7 @@ private theorem span_prod_ι_eq_top : Submodule.span R {x : SymmetricAlgebra R M
       refine Submodule.subset_span ⟨m + n, Fin.append u v, ?_⟩
       rw [Fin.prod_univ_add]; simp [Fin.append_left, Fin.append_right]
     exact hmul (Submodule.mul_mem_mul hx hy)
+
 /-- If $B$ is symmetric on $M$, then `SymmetricAlgebra.bilinApolarForm B` is symmetric. -/
 theorem isSymm_bilinApolarForm {B : LinearMap.BilinForm R M} (hB : B.IsSymm) :
     (bilinApolarForm B).IsSymm := by
@@ -265,11 +287,13 @@ theorem isSymm_bilinApolarForm {B : LinearMap.BilinForm R M} (hB : B.IsSymm) :
   refine LinearMap.ext_on (span_prod_ι_eq_top (R := R) (M := M)) ?_; rintro _ ⟨m, u, rfl⟩
   refine LinearMap.ext_on (span_prod_ι_eq_top (R := R) (M := M)) ?_; rintro _ ⟨n, v, rfl⟩
   exact bilinApolarForm_prod_ι_symm hB u v
+
 /-- `SymmetricAlgebra.bilinApolarForm B` is symmetric if and only if $B$ is symmetric. -/
 @[simp, grind =] theorem isSymm_bilinApolarForm_iff {B : LinearMap.BilinForm R M} :
     (bilinApolarForm B).IsSymm ↔ B.IsSymm :=
   ⟨fun h ↦ ⟨fun x y ↦ by rw [← bilinApolarForm_ι_ι B, ← bilinApolarForm_ι_ι B, h.eq]⟩,
     isSymm_bilinApolarForm⟩
+
 private theorem bilinApolarForm_ortho_basis_homogeneous {κ : Type*} [DecidableEq κ]
     {B : LinearMap.BilinForm R M} (e : Module.Basis κ R M) (he_ortho : B.IsOrthoᵢ e)
     (n : ℕ) (s t : Sym κ n) :
@@ -326,6 +350,7 @@ private theorem bilinApolarForm_homogeneous_self_pos {B : LinearMap.BilinForm K 
     by_contra! hall; exact hg (bn.ext_elem fun s ↦ by simp [hall s])
   exact Finset.sum_pos' (fun s _ ↦ mul_nonneg (sq_nonneg _) (le_of_lt (hdiag_pos s)))
     ⟨s₀, Finset.mem_univ s₀, mul_pos (sq_pos_of_ne_zero hs₀) (hdiag_pos s₀)⟩
+
 /-- Strict positive-definiteness of `SymmetricAlgebra.bilinApolarForm`. -/
 theorem bilinApolarForm_self_pos {B : LinearMap.BilinForm K M} (hB_symm : B.IsSymm)
     (hB_pos : ∀ x ≠ 0, 0 < B x x) {f : SymmetricAlgebra K M} (hf : f ≠ 0) :
@@ -347,11 +372,13 @@ theorem bilinApolarForm_self_pos {B : LinearMap.BilinForm K M} (hB_symm : B.IsSy
   rw [Finset.sum_congr rfl hortho]
   exact Finset.sum_pos (fun n hn ↦ bilinApolarForm_homogeneous_self_pos hB_symm hB_pos
     (by simpa [decomp, DFinsupp.mem_support_toFun] using hn)) hsupp
+
 /-- Nonnegativity of `SymmetricAlgebra.bilinApolarForm` on the diagonal. -/
 theorem bilinApolarForm_self_nonneg {B : LinearMap.BilinForm K M} (hB_symm : B.IsSymm)
     (hB_pos : ∀ x ≠ 0, 0 < B x x) (f : SymmetricAlgebra K M) : 0 ≤ bilinApolarForm B f f := by
   rcases eq_or_ne f 0 with rfl | hf; · simp
   exact le_of_lt (bilinApolarForm_self_pos hB_symm hB_pos hf)
+
 /-- Anisotropy of `SymmetricAlgebra.bilinApolarForm`: $\langle f, f \rangle_B = 0 \iff f = 0$. -/
 theorem bilinApolarForm_self_eq_zero_iff {B : LinearMap.BilinForm K M} (hB_symm : B.IsSymm)
     (hB_pos : ∀ x ≠ 0, 0 < B x x) {f : SymmetricAlgebra K M} : bilinApolarForm B f f = 0 ↔ f = 0 :=
@@ -391,6 +418,7 @@ private theorem apolarPairing_homogeneous_eq_zero_iff {K M : Type*} [Field K] [C
     exact (mul_eq_zero.mp h0).resolve_right
       (Nat.cast_ne_zero.mpr s.multiplicityFactorial_ne_zero)
   · exact Finsupp.notMem_support_iff.mp hs
+
 -- Universe-polymorphic (`K : Type*`) counterpart to `forall_apolarPairing_eq_zero_iff`
 -- (which specializes `R : Type` in `Apolarity.lean`).
 private theorem forall_apolarPairing_eq_zero_iff_field {K M : Type*} [Field K] [CharZero K]
@@ -411,12 +439,14 @@ private theorem forall_apolarPairing_eq_zero_iff_field {K M : Type*} [Field K] [
   · have hfn : decomp n = 0 := by simpa [decomp, DFinsupp.mem_support_toFun] using hn
     change SymmetricAlgebra.apolarPairing K M D.1 (decomp n : SymmetricAlgebra K M) = 0
     rw [hfn, ZeroMemClass.coe_zero, map_zero]
+
 private noncomputable def homogeneousApolarToDual {K M : Type*} [CommSemiring K]
     [AddCommMonoid M] [Module K M] (n : ℕ) :
     homogeneousSubmodule K M n →ₗ[K] Module.Dual K (homogeneousSubmodule K (Module.Dual K M) n) :=
   { toFun := fun f ↦ ((SymmetricAlgebra.apolarPairing K M).flip f.1).comp
       (homogeneousSubmodule K (Module.Dual K M) n).subtype
     map_add' := fun _ _ ↦ by ext; simp, map_smul' := fun _ _ ↦ by ext; simp }
+
 private theorem homogeneousApolarToDual_bijective {K M : Type*} [Field K] [CharZero K]
     [AddCommGroup M] [Module K M] [FiniteDimensional K M] (n : ℕ) :
     Function.Bijective (homogeneousApolarToDual (K := K) (M := M) n) := by
@@ -445,6 +475,7 @@ theorem mem_symmetricAlgebraHarmonic_iff_forall_apolarPairing {f : SymmetricAlge
     fun hf D hD ↦ forall_apolarPairing_eq_zero_iff_field.mp fun E ↦ ?_⟩
   rw [SymmetricAlgebra.apolarPairing_apply, ← SymmetricAlgebra.apolarAction_mul_apply,
     ← SymmetricAlgebra.apolarPairing_apply]; exact hf (E * D) (Ideal.mul_mem_left _ E hD)
+
 private noncomputable def harmonicToCoinvariantDualLinearMap : ρ.symmetricAlgebraHarmonic →ₗ[K]
     Module.Dual K (SymmetricAlgebra K (Module.Dual K M) ⧸ ρ.dual.symmetricAlgebraHilbertIdeal) where
   toFun f := (ρ.dual.symmetricAlgebraHilbertIdeal.restrictScalars K).liftQ
@@ -455,6 +486,7 @@ private noncomputable def harmonicToCoinvariantDualLinearMap : ρ.symmetricAlgeb
     map_add (SymmetricAlgebra.apolarPairing K M D) f₁.1 f₂.1
   map_smul' c f := LinearMap.ext fun x ↦ Quot.inductionOn x fun D ↦
     map_smul (SymmetricAlgebra.apolarPairing K M D) c f.1
+
 private noncomputable def harmonicHomogeneousToDualMap (n : ℕ) :
     (ρ.symmetricAlgebraHarmonicHomogeneous n).IntertwiningMap
       (ρ.dual.coinvariantAlgebraHomogeneous n).dual where
@@ -523,11 +555,13 @@ private theorem harmonicHomogeneousToDualMap_bijective (n : ℕ) :
     refine ⟨⟨f₀.1, hf₀_harm, f₀.2⟩, LinearMap.ext fun x ↦ ?_⟩
     obtain ⟨D, hD, hDx⟩ := (mem_quotientPiece_iff _ _).mp x.2
     rw [show x = qn ⟨D, hD⟩ from Subtype.ext hDx.symm]; exact DFunLike.congr_fun hf₀ ⟨D, hD⟩
+
 /-- Over characteristic zero and finite-dimensional $\rho$, `SymmetricAlgebra.apolarPairing` yields
 $\mathcal{H}_{G, n}(\rho) \simeq_{K, G} (\mathrm{Coinv}_{K, n}(\rho^\vee))^*$. -/
 noncomputable def symmetricAlgebraHarmonicHomogeneousDualEquiv (n : ℕ) :
     (ρ.symmetricAlgebraHarmonicHomogeneous n).Equiv (ρ.dual.coinvariantAlgebraHomogeneous n).dual :=
   (harmonicHomogeneousToDualMap ρ n).ofBijective (harmonicHomogeneousToDualMap_bijective ρ n)
+
 /-- Defining lifted-pairing formula for
 `Representation.symmetricAlgebraHarmonicHomogeneousDualEquiv`. -/
 theorem symmetricAlgebraHarmonicHomogeneousDualEquiv_def (n : ℕ)
@@ -539,6 +573,7 @@ theorem symmetricAlgebraHarmonicHomogeneousDualEquiv_def (n : ℕ)
             f.2.1 D hD, map_zero]).comp
         (quotientPiece (homogeneousSubmodule K (Module.Dual K M))
           ρ.dual.symmetricAlgebraHilbertIdeal n).subtype := by rfl
+
 /-- Evaluating `Representation.symmetricAlgebraHarmonicHomogeneousDualEquiv` on the coinvariant
 quotient class of $D \in \mathrm{Sym}_K(M^*)$ recovers `SymmetricAlgebra.apolarPairing K M D f`. -/
 @[simp, grind =] theorem symmetricAlgebraHarmonicHomogeneousDualEquiv_apply_mk (n : ℕ)
@@ -549,6 +584,7 @@ quotient class of $D \in \mathrm{Sym}_K(M^*)$ recovers `SymmetricAlgebra.apolarP
     ρ.symmetricAlgebraHarmonicHomogeneousDualEquiv n f
         ⟨Ideal.Quotient.mk ρ.dual.symmetricAlgebraHilbertIdeal D, hD⟩ =
       SymmetricAlgebra.apolarPairing K M D (f : SymmetricAlgebra K M) := by rfl
+
 /-- Over a characteristic-zero field $K$ and finite-dimensional $\rho$ of any group $G$,
 $\dim_K \mathcal{H}_{G, n}(\rho) = \dim_K \mathrm{Coinv}_{K, n}(\rho^\vee)$. -/
 theorem finrank_symmetricAlgebraHarmonicHomogeneous (n : ℕ) :
@@ -572,18 +608,22 @@ noncomputable def equivDualOfBilinForm {B : LinearMap.BilinForm K M} (hB : B.Non
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.BilinForm.toDual_def,
       dual_apply, Module.Dual.transpose_apply]; have h := hB_inv g x (ρ g⁻¹ y)
     rwa [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h
+
 /-- Underlying linear equivalence of `Representation.equivDualOfBilinForm` is `B.toDual hB`. -/
 theorem equivDualOfBilinForm_def {B : LinearMap.BilinForm K M} (hB : B.Nondegenerate)
     (hB_inv : ∀ g x y, B (ρ g x) (ρ g y) = B x y) :
     (ρ.equivDualOfBilinForm hB hB_inv).toLinearEquiv = B.toDual hB := by rfl
+
 /-- Evaluating `ρ.equivDualOfBilinForm hB hB_inv` at `x` returns the linear functional `B x`. -/
 @[simp, grind =] theorem equivDualOfBilinForm_apply {B : LinearMap.BilinForm K M}
     (hB : B.Nondegenerate) (hB_inv : ∀ g x y, B (ρ g x) (ρ g y) = B x y) (x : M) :
     ρ.equivDualOfBilinForm hB hB_inv x = B x := by rfl
+
 /-- Inverse of `ρ.equivDualOfBilinForm hB hB_inv` agrees with `(B.toDual hB).symm`. -/
 @[simp, grind =] theorem equivDualOfBilinForm_symm_apply {B : LinearMap.BilinForm K M}
     (hB : B.Nondegenerate) (hB_inv : ∀ g x y, B (ρ g x) (ρ g y) = B x y) (φ : Module.Dual K M) :
     (ρ.equivDualOfBilinForm hB hB_inv).symm φ = (B.toDual hB).symm φ := by rfl
+
 /-- For nondegenerate $G$-invariant $B$, `SymmetricAlgebra.map K B` maps $I_G(\rho)$ onto
 $I_G(\rho^\vee)$. -/
 theorem map_symmetricAlgebraHilbertIdeal_of_bilinForm {B : LinearMap.BilinForm K M}
@@ -591,6 +631,7 @@ theorem map_symmetricAlgebraHilbertIdeal_of_bilinForm {B : LinearMap.BilinForm K
     Ideal.map (SymmetricAlgebra.map K B) ρ.symmetricAlgebraHilbertIdeal =
       ρ.dual.symmetricAlgebraHilbertIdeal :=
   Equiv.map_symmetricAlgebraHilbertIdeal (ρ.equivDualOfBilinForm hB hB_inv)
+
 /-- Under nondegenerate $G$-invariant $B$, $\mathrm{Sym}_K(B)(f) \in I_G(\rho^\vee) \iff
 f \in I_G(\rho)$. -/
 theorem mem_symmetricAlgebraHilbertIdeal_dual_map_iff {B : LinearMap.BilinForm K M}
@@ -610,6 +651,7 @@ theorem mem_symmetricAlgebraHilbertIdeal_dual_map_iff {B : LinearMap.BilinForm K
     RingHom.ext fun x ↦ E.symm_apply_apply x
   have hlhs : E.symm.toAlgHom.toRingHom (E.toAlgHom.toRingHom f) = f := E.symm_apply_apply f
   rwa [hid, Ideal.map_id, hlhs] at h1
+
 /-- Over characteristic zero, nondegenerate $G$-invariant $B$ identifies $\mathcal{H}_G(\rho)$
 with the right orthogonal complement of $I_G(\rho)$ under `SymmetricAlgebra.bilinApolarForm B`. -/
 theorem symmetricAlgebraHarmonic_eq_orthogonal [CharZero K] {B : LinearMap.BilinForm K M}
@@ -662,6 +704,7 @@ private theorem isCompl_hilbertIdeal_harmonic_piece {B : LinearMap.BilinForm K M
   rw [hHn_eq, LinearMap.BilinForm.isCompl_orthogonal_iff_disjoint hBn_refl, Submodule.disjoint_def]
   exact fun x hxI hxO ↦ Subtype.ext <|
     (SymmetricAlgebra.bilinApolarForm_self_eq_zero_iff hB_symm hB_pos).mp (hxO x hxI)
+
 /-- **Steinberg's orthogonal harmonic decomposition**: over a strict ordered field $K$ with
 $G$-invariant positive-definite symmetric $B$, $I_G(\rho)$ and $\mathcal{H}_G(\rho)$ split. -/
 theorem isCompl_symmetricAlgebraHilbertIdeal_symmetricAlgebraHarmonic {B : LinearMap.BilinForm K M}
@@ -680,6 +723,7 @@ theorem isCompl_symmetricAlgebraHilbertIdeal_symmetricAlgebraHarmonic {B : Linea
     obtain ⟨u, hu, v, hv, huv⟩ := Submodule.mem_sup.mp
       (hpiece.symm ▸ Submodule.mem_top (x := DirectSum.decompose (homogeneousSubmodule K M) f n))
     rw [← congrArg Subtype.val huv]; exact Submodule.mem_sup.mpr ⟨u.1, hu, v.1, hv, rfl⟩
+
 /-- Restricting the coinvariant quotient projection to $\mathcal{H}_G(\rho)$ yields a canonical
 $G$-equivariant isomorphism $\mathcal{H}_G(\rho) \simeq_{K, G} \mathrm{Coinv}_K(\rho)$. -/
 noncomputable def symmetricAlgebraHarmonicCoinvariantEquiv {B : LinearMap.BilinForm K M}
@@ -699,6 +743,7 @@ noncomputable def symmetricAlgebraHarmonicCoinvariantEquiv {B : LinearMap.BilinF
         (hcompl.codisjoint.eq_top.symm ▸ Submodule.mem_top (x := p))
       refine ⟨⟨v, hv⟩, ?_⟩; change Ideal.Quotient.mk _ v = Ideal.Quotient.mk _ (u + v)
       rw [map_add, Ideal.Quotient.eq_zero_iff_mem.mpr hu, zero_add]⟩
+
 /-- Underlying linear map of `Representation.symmetricAlgebraHarmonicCoinvariantEquiv`. -/
 theorem symmetricAlgebraHarmonicCoinvariantEquiv_def {B : LinearMap.BilinForm K M}
     (hB_symm : B.IsSymm) (hB_pos : ∀ x ≠ 0, 0 < B x x)
@@ -706,6 +751,7 @@ theorem symmetricAlgebraHarmonicCoinvariantEquiv_def {B : LinearMap.BilinForm K 
     (ρ.symmetricAlgebraHarmonicCoinvariantEquiv hB_symm hB_pos hB_inv).toLinearMap =
       (Ideal.Quotient.mkₐ K ρ.symmetricAlgebraHilbertIdeal).toLinearMap.comp
         ρ.symmetricAlgebraHarmonic.subtype := by rfl
+
 /-- Evaluating `ρ.symmetricAlgebraHarmonicCoinvariantEquiv` sends `f` to its coinvariant quotient
 class. -/
 @[simp, grind =] theorem symmetricAlgebraHarmonicCoinvariantEquiv_apply
@@ -713,6 +759,7 @@ class. -/
     (hB_inv : ∀ g x y, B (ρ g x) (ρ g y) = B x y) (f : ρ.symmetricAlgebraHarmonic) :
     ρ.symmetricAlgebraHarmonicCoinvariantEquiv hB_symm hB_pos hB_inv f =
       Ideal.Quotient.mk ρ.symmetricAlgebraHilbertIdeal (f : SymmetricAlgebra K M) := by rfl
+
 /-- Degreewise $G$-equivariant $K$-linear isomorphism
 $\mathcal{H}_{G, n}(\rho) \simeq_{K, G} \mathrm{Coinv}_{K, n}(\rho)$ under $G$-invariant $B$. -/
 noncomputable def symmetricAlgebraHarmonicHomogeneousCoinvariantEquiv {B : LinearMap.BilinForm K M}
@@ -743,6 +790,7 @@ noncomputable def symmetricAlgebraHarmonicHomogeneousCoinvariantEquiv {B : Linea
       have hu0 : Ideal.Quotient.mk ρ.symmetricAlgebraHilbertIdeal u.1 = 0 :=
         Ideal.Quotient.eq_zero_iff_mem.mpr hu
       rw [← hpy, ← hpuv, map_add, hu0, zero_add]⟩
+
 /-- Underlying linear map of
 `Representation.symmetricAlgebraHarmonicHomogeneousCoinvariantEquiv`. -/
 theorem symmetricAlgebraHarmonicHomogeneousCoinvariantEquiv_def {B : LinearMap.BilinForm K M}
@@ -752,6 +800,7 @@ theorem symmetricAlgebraHarmonicHomogeneousCoinvariantEquiv_def {B : LinearMap.B
       ((Ideal.Quotient.mkₐ K ρ.symmetricAlgebraHilbertIdeal).toLinearMap.comp
         (ρ.symmetricAlgebraHarmonic ⊓ homogeneousSubmodule K M n).subtype).codRestrict _
         fun f ↦ mk_mem_quotientPiece _ _ f.2.2 := by rfl
+
 /-- Coercing `ρ.symmetricAlgebraHarmonicHomogeneousCoinvariantEquiv` to the coinvariant algebra
 returns the quotient class of `f`. -/
 @[simp, grind =] theorem coe_symmetricAlgebraHarmonicHomogeneousCoinvariantEquiv_apply
@@ -761,6 +810,7 @@ returns the quotient class of `f`. -/
     (ρ.symmetricAlgebraHarmonicHomogeneousCoinvariantEquiv hB_symm hB_pos hB_inv n f :
         SymmetricAlgebra K M ⧸ ρ.symmetricAlgebraHilbertIdeal) =
       Ideal.Quotient.mk ρ.symmetricAlgebraHilbertIdeal (f : SymmetricAlgebra K M) := by rfl
+
 /-- **Chevalley's harmonic tensor-product decomposition**: for finite $G$ and flat invariants,
 $\mathrm{Sym}_K(M)$ is a base change of $\mathcal{H}_G(\rho)$ along $\mathrm{Sym}_K(M)^G$. -/
 theorem isBaseChange_subtype_symmetricAlgebraHarmonic [Finite G]
@@ -771,6 +821,7 @@ theorem isBaseChange_subtype_symmetricAlgebraHarmonic [Finite G]
   ρ.isBaseChange_subtype_of_isHomogeneous_isCompl ρ.symmetricAlgebraHarmonic
     ρ.isHomogeneous_symmetricAlgebraHarmonic
     (ρ.isCompl_symmetricAlgebraHilbertIdeal_symmetricAlgebraHarmonic hB_symm hB_pos hB_inv)
+
 /-- When $G$ is finite, $\rho$ is faithful, and $\mathrm{Sym}_K(M)$ is flat over
 $\mathrm{Sym}_K(M)^G$, the harmonic module $\mathcal{H}_G(\rho)$ has $K$-dimension $|G|$. -/
 theorem finrank_symmetricAlgebraHarmonic_of_flat [Finite G]
@@ -807,6 +858,7 @@ theorem ι_one_mem_symmetricAlgebraHarmonic_cyclicTwoSign :
     have hφ1 : φ 1 = (0 : Module.Dual ℚ ℚ) 1 := by simp; linarith
     rw [LinearMap.ext_ring hφ1, map_zero, map_zero, LinearMap.zero_apply]
   · exact SymmetricAlgebra.apolarAction_eq_zero_of_lt hDd (ι_mem_homogeneousSubmodule ℚ ℚ 1) hd2
+
 /-- For `ofLinearCharacter (TauCeti.cyclicTwoSign ℚˣ)` on $\mathbb{Q}$,
 $\iota(1)^2 \notin \mathcal{H}_G(\rho)$. -/
 theorem ι_one_sq_not_mem_symmetricAlgebraHarmonic_cyclicTwoSign :
@@ -828,6 +880,7 @@ theorem ι_one_sq_not_mem_symmetricAlgebraHarmonic_cyclicTwoSign :
     (fun g x y ↦ by rcases g.eq_one_or_eq_ofAdd_one with rfl | rfl <;> simp [ρ])
   exact fun hharm ↦ pow_ne_zero 2 hne1
     (hcompl.disjoint.le_bot ⟨ρ.mem_symmetricAlgebraHilbertIdeal_of_mem hinv hirr, hharm⟩)
+
 /-- Non-vacuity and non-tautology witness over $\mathbb{Q}$ for
 `ofLinearCharacter (TauCeti.cyclicTwoSign ℚˣ)`. -/
 theorem exists_mem_and_not_mem_symmetricAlgebraHarmonic_cyclicTwoSign :
@@ -840,6 +893,7 @@ theorem exists_mem_and_not_mem_symmetricAlgebraHarmonic_cyclicTwoSign :
   exact ⟨⟨SymmetricAlgebra.ι ℚ ℚ 1, hne1, ι_one_mem_symmetricAlgebraHarmonic_cyclicTwoSign⟩,
     ⟨(SymmetricAlgebra.ι ℚ ℚ 1) ^ 2, pow_ne_zero 2 hne1,
       ι_one_sq_not_mem_symmetricAlgebraHarmonic_cyclicTwoSign⟩⟩
+
 /-- Over $\mathbb{F}_2$, $\iota(1, 0)^2 + \iota(0, 1)^2$ is nonzero. -/
 theorem zmodTwoSwapRep_sq_sum_ne_zero : SymmetricAlgebra.ι (ZMod 2) (ZMod 2 × ZMod 2) (1, 0) ^ 2 +
       SymmetricAlgebra.ι (ZMod 2) (ZMod 2 × ZMod 2) (0, 1) ^ 2 ≠ 0 := fun h0 ↦ by
@@ -848,6 +902,7 @@ theorem zmodTwoSwapRep_sq_sum_ne_zero : SymmetricAlgebra.ι (ZMod 2) (ZMod 2 × 
   simp only [map_add, map_pow, SymmetricAlgebra.map_apply_ι, LinearMap.fst_apply, map_zero,
     zero_pow two_ne_zero, add_zero] at hfst
   exact SymmetricAlgebra.ι_one_sq_zmod_two_ne_zero hfst
+
 /-- Over $\mathbb{F}_2$, $\iota(1, 0)^2 + \iota(0, 1)^2 \in I_{C_2}(\rho)$ for
 `zmodTwoSwapRep (ZMod 2)`. -/
 theorem zmodTwoSwapRep_sq_sum_mem_symmetricAlgebraHilbertIdeal :
@@ -863,6 +918,7 @@ theorem zmodTwoSwapRep_sq_sum_mem_symmetricAlgebraHilbertIdeal :
   · rw [mem_irrelevant_iff_algebraMapInv_eq_zero, map_add, map_pow, map_pow,
       SymmetricAlgebra.algebraMapInv_ι, SymmetricAlgebra.algebraMapInv_ι, zero_pow two_ne_zero,
       add_zero]
+
 private theorem apolarAction_sq_zmod_two (v : ZMod 2 × ZMod 2)
     (D : SymmetricAlgebra (ZMod 2) (Module.Dual (ZMod 2) (ZMod 2 × ZMod 2))) :
     SymmetricAlgebra.apolarAction (ZMod 2) (ZMod 2 × ZMod 2) D
@@ -881,6 +937,7 @@ private theorem apolarAction_sq_zmod_two (v : ZMod 2 × ZMod 2)
   | add A B hA hB => rw [map_add, LinearMap.add_apply, hA, hB, map_add, add_smul]
   | mul A B hA hB =>
     rw [SymmetricAlgebra.apolarAction_mul_apply, hB, map_smul, hA, smul_smul, map_mul, mul_comm]
+
 /-- Over $\mathbb{F}_2$, $\iota(1, 0)^2 + \iota(0, 1)^2 \in \mathcal{H}_{C_2}(\rho)$ for
 `zmodTwoSwapRep (ZMod 2)`. -/
 theorem zmodTwoSwapRep_sq_sum_mem_symmetricAlgebraHarmonic :
@@ -892,6 +949,7 @@ theorem zmodTwoSwapRep_sq_sum_mem_symmetricAlgebraHarmonic :
     ((zmodTwoSwapRep (ZMod 2)).dual.symmetricAlgebraHilbertIdeal_le_irrelevant hD)
   rw [map_add, apolarAction_sq_zmod_two, apolarAction_sq_zmod_two, hirr, zero_smul, zero_smul,
     add_zero]
+
 /-- **Characteristic-$2$ modular obstruction**: for `Representation.zmodTwoSwapRep (ZMod 2)` over
 $\mathbb{F}_2$, $I_{C_2}(\rho)$ and $\mathcal{H}_{C_2}(\rho)$ are not complementary subspaces. -/
 theorem not_isCompl_symmetricAlgebraHilbertIdeal_symmetricAlgebraHarmonic_zmodTwoSwapRep :

@@ -80,6 +80,7 @@ private lemma ereal_limsup_le_of_eventually_le {α : Type*} {l : Filter α} [l.N
   refine le_of_le_of_eq ?_ (Filter.limsup_const (f := l) b)
   rw [Filter.limsup_eq, Filter.limsup_eq]
   exact sInf_le_sInf fun _ hc ↦ (h.and hc).mono fun _ ⟨h₁, h₂⟩ ↦ h₁.trans h₂
+
 private lemma lowerSemicontinuousAt_coe_iff {X : Type*} [TopologicalSpace X] {g : X → ℝ} {x : X} :
     LowerSemicontinuousAt (fun z ↦ (g z : EReal)) x ↔ LowerSemicontinuousAt g x := by
   refine ⟨fun h y hy ↦ (h (y : EReal) (EReal.coe_lt_coe_iff.2 hy)).mono fun _ hz ↦
@@ -88,6 +89,7 @@ private lemma lowerSemicontinuousAt_coe_iff {X : Type*} [TopologicalSpace X] {g 
   | bot => exact Eventually.of_forall fun z ↦ EReal.bot_lt_coe (g z)
   | top => exact absurd ha (not_lt_of_ge le_top)
   | coe r => exact (h r (EReal.coe_lt_coe_iff.1 ha)).mono fun _ hz ↦ EReal.coe_lt_coe_iff.2 hz
+
 private lemma ereal_le_add_of_inv_mul_sub_le {a : EReal} {b t L : ℝ} (ht : 0 < t)
     (hle : ((t⁻¹ : ℝ) : EReal) * (a - (b : EReal)) ≤ (L : EReal)) :
     a ≤ ((b + t * L : ℝ) : EReal) := by
@@ -101,6 +103,7 @@ private lemma ereal_le_add_of_inv_mul_sub_le {a : EReal} {b t L : ℝ} (ht : 0 <
     have hm := mul_le_mul_of_nonneg_left hle ht.le
     rw [← mul_assoc, mul_inv_cancel₀ ht.ne', one_mul] at hm
     exact EReal.coe_le_coe_iff.2 (by linarith)
+
 private lemma ereal_inv_mul_sub_le_of_le_add {a : EReal} {b t L : ℝ} (ht : 0 < t)
     (hle : a ≤ ((b + t * L : ℝ) : EReal)) :
     ((t⁻¹ : ℝ) : EReal) * (a - (b : EReal)) ≤ (L : EReal) := by
@@ -112,6 +115,7 @@ private lemma ereal_inv_mul_sub_le_of_le_add {a : EReal} {b t L : ℝ} (ht : 0 <
     rw [← EReal.coe_sub, ← EReal.coe_mul, EReal.coe_le_coe_iff]
     have hr : r - b ≤ t * L := by linarith [EReal.coe_le_coe_iff.1 hle]
     exact (mul_le_mul_of_nonneg_left hr (inv_pos.2 ht).le).trans_eq (inv_mul_cancel_left₀ ht.ne' L)
+
 private lemma continuousAt_sup' {X ι : Type*} [TopologicalSpace X] {s : Finset ι}
     (hs : s.Nonempty) {g : ι → X → ℝ} {xBar : X} (hcont : ∀ i ∈ s, ContinuousAt (g i) xBar) :
     ContinuousAt (fun x ↦ s.sup' hs (fun i ↦ g i x)) xBar := by
@@ -122,6 +126,7 @@ private lemma continuousAt_sup' {X ι : Type*} [TopologicalSpace X] {s : Finset 
     simp_rw [Finset.sup'_cons ht]
     exact (hcont a (Finset.mem_cons_self a t)).max
       (ih fun i hi ↦ hcont i (Finset.mem_cons_of_mem hi))
+
 private lemma exists_pos_cube_lt_and_mul_cube_lt {r : ℝ} (hr : 0 < r) (L : ℝ) :
     ∃ s > (0 : ℝ), s ^ 3 < r ∧ L * s ^ 3 < s := by
   let M : ℝ := max L 0 + 1
@@ -151,36 +156,44 @@ section AttentiveAndSlope
 /-- The `f`-attentive neighborhood filter `𝓝 xBar ⊓ Filter.comap f (𝓝 (f xBar))` at `xBar : E`. -/
 noncomputable def nhdsAttentive {E : Type*} [TopologicalSpace E] (f : E → EReal) (xBar : E) :
     Filter E := 𝓝 xBar ⊓ Filter.comap f (𝓝 (f xBar))
+
 /-- Definitional unfolding of `VariationalAnalysis.nhdsAttentive`. -/
 theorem nhdsAttentive_def {E : Type*} [TopologicalSpace E] (f : E → EReal) (xBar : E) :
     nhdsAttentive f xBar = 𝓝 xBar ⊓ Filter.comap f (𝓝 (f xBar)) := rfl
+
 /-- Filter-membership characterization for `VariationalAnalysis.nhdsAttentive`. -/
 @[simp, grind =] theorem mem_nhdsAttentive_iff {E : Type*} [TopologicalSpace E] {f : E → EReal}
     {xBar : E} {s : Set E} :
     s ∈ nhdsAttentive f xBar ↔ s ∈ 𝓝 xBar ⊓ Filter.comap f (𝓝 (f xBar)) := Iff.rfl
+
 /-- `nhdsAttentive f xBar` is nontrivial because it contains `pure xBar`. -/
 instance instNeBotNhdsAttentive {E : Type*} [TopologicalSpace E] (f : E → EReal) (xBar : E) :
     (nhdsAttentive f xBar).NeBot := by
   refine Filter.neBot_of_le (f := pure xBar) (le_inf (pure_le_nhds xBar) ?_)
   rintro s ⟨t, ht, hts⟩; exact Filter.mem_pure.2 (hts (show f xBar ∈ t from mem_of_mem_nhds ht))
+
 /-- When `g : E → ℝ` is continuous at `xBar`, `nhdsAttentive (g · : EReal) xBar = 𝓝 xBar`. -/
 theorem nhdsAttentive_coe_eq_nhds_of_continuousAt {E : Type*} [TopologicalSpace E] {g : E → ℝ}
     {xBar : E} (hg : ContinuousAt g xBar) :
     nhdsAttentive (fun x ↦ (g x : EReal)) xBar = 𝓝 xBar :=
   inf_eq_left.2 <| Filter.tendsto_iff_comap.1 <|
     (continuous_coe_real_ereal.tendsto (g xBar)).comp hg.tendsto
+
 /-- Extended-real directional difference quotient `t⁻¹ * (f (z + t • v) - (f z).toReal)` at
 `p = (z, v, t) : E × E × ℝ`. -/
 noncomputable def dirLipSlope {E : Type*} [Add E] [SMul ℝ E] (f : E → EReal) (p : E × E × ℝ) :
     EReal := ((p.2.2⁻¹ : ℝ) : EReal) * (f (p.1 + p.2.2 • p.2.1) - ((f p.1).toReal : EReal))
+
 /-- Definitional unfolding of `VariationalAnalysis.dirLipSlope`. -/
 theorem dirLipSlope_def {E : Type*} [Add E] [SMul ℝ E] (f : E → EReal) (p : E × E × ℝ) :
     dirLipSlope f p =
       ((p.2.2⁻¹ : ℝ) : EReal) * (f (p.1 + p.2.2 • p.2.1) - ((f p.1).toReal : EReal)) := rfl
+
 /-- Pointwise evaluation formula for `VariationalAnalysis.dirLipSlope`. -/
 @[simp, grind =] theorem dirLipSlope_apply {E : Type*} [Add E] [SMul ℝ E] (f : E → EReal)
     (p : E × E × ℝ) : dirLipSlope f p =
       ((p.2.2⁻¹ : ℝ) : EReal) * (f (p.1 + p.2.2 • p.2.1) - ((f p.1).toReal : EReal)) := rfl
+
 /-- For `g : E → ℝ`, `dirLipSlope (g · : EReal) p` equals the coerced real difference quotient. -/
 theorem dirLipSlope_coe {E : Type*} [Add E] [SMul ℝ E] (g : E → ℝ) (p : E × E × ℝ) :
     dirLipSlope (fun x ↦ (g x : EReal)) p =
@@ -197,69 +210,88 @@ every point in a neighborhood of `xBar`, satisfies `‖u‖ = 1`, and has upper 
 def IsDirectionallyLipschitzAlongAt (f : E → EReal) (xBar u : E) : Prop :=
   (∀ x, f x ≠ ⊥) ∧ f xBar ≠ ⊤ ∧ (∀ᶠ x in 𝓝 xBar, LowerSemicontinuousAt f x) ∧ ‖u‖ = 1 ∧
     Filter.limsup (dirLipSlope f) (nhdsAttentive f xBar ×ˢ 𝓝 u ×ˢ 𝓝[>] (0 : ℝ)) < ⊤
+
 /-- Definitional unfolding of `VariationalAnalysis.IsDirectionallyLipschitzAlongAt`. -/
 theorem isDirectionallyLipschitzAlongAt_def (f : E → EReal) (xBar u : E) :
     IsDirectionallyLipschitzAlongAt f xBar u ↔
       (∀ x, f x ≠ ⊥) ∧ f xBar ≠ ⊤ ∧ (∀ᶠ x in 𝓝 xBar, LowerSemicontinuousAt f x) ∧ ‖u‖ = 1 ∧
         Filter.limsup (dirLipSlope f) (nhdsAttentive f xBar ×ˢ 𝓝 u ×ˢ 𝓝[>] (0 : ℝ)) < ⊤ := Iff.rfl
+
 /-- Logical characterization of `VariationalAnalysis.IsDirectionallyLipschitzAlongAt`. -/
 @[simp, grind =] theorem isDirectionallyLipschitzAlongAt_iff {f : E → EReal} {xBar u : E} :
     IsDirectionallyLipschitzAlongAt f xBar u ↔
       (∀ x, f x ≠ ⊥) ∧ f xBar ≠ ⊤ ∧ (∀ᶠ x in 𝓝 xBar, LowerSemicontinuousAt f x) ∧ ‖u‖ = 1 ∧
         Filter.limsup (dirLipSlope f) (nhdsAttentive f xBar ×ˢ 𝓝 u ×ˢ 𝓝[>] (0 : ℝ)) < ⊤ := Iff.rfl
+
 /-- If `IsDirectionallyLipschitzAlongAt f xBar u`, then `f x ≠ ⊥` for every `x : E`. -/
 theorem IsDirectionallyLipschitzAlongAt.ne_bot {f : E → EReal} {xBar u : E}
     (hf : IsDirectionallyLipschitzAlongAt f xBar u) (x : E) : f x ≠ ⊥ := hf.1 x
+
 /-- If `IsDirectionallyLipschitzAlongAt f xBar u`, then `f xBar ≠ ⊤`. -/
 theorem IsDirectionallyLipschitzAlongAt.ne_top {f : E → EReal} {xBar u : E}
     (hf : IsDirectionallyLipschitzAlongAt f xBar u) : f xBar ≠ ⊤ := hf.2.1
+
 /-- If `IsDirectionallyLipschitzAlongAt f xBar u`, then `f` is lower semicontinuous eventually
 near `xBar`. -/
 theorem IsDirectionallyLipschitzAlongAt.eventually_lowerSemicontinuousAt {f : E → EReal}
     {xBar u : E} (hf : IsDirectionallyLipschitzAlongAt f xBar u) :
     ∀ᶠ x in 𝓝 xBar, LowerSemicontinuousAt f x := hf.2.2.1
+
 /-- If `IsDirectionallyLipschitzAlongAt f xBar u`, then `f` is lower semicontinuous at `xBar`. -/
 theorem IsDirectionallyLipschitzAlongAt.lowerSemicontinuousAt {f : E → EReal} {xBar u : E}
     (hf : IsDirectionallyLipschitzAlongAt f xBar u) : LowerSemicontinuousAt f xBar :=
   hf.eventually_lowerSemicontinuousAt.self_of_nhds
+
 /-- If `IsDirectionallyLipschitzAlongAt f xBar u`, then `u` is a unit vector (`‖u‖ = 1`). -/
 theorem IsDirectionallyLipschitzAlongAt.norm_eq_one {f : E → EReal} {xBar u : E}
     (hf : IsDirectionallyLipschitzAlongAt f xBar u) : ‖u‖ = 1 := hf.2.2.2.1
+
 /-- Directional Lipschitzness of `f : E → EReal` at `xBar : E` along some unit vector `u : E`. -/
 def IsDirectionallyLipschitzAt (f : E → EReal) (xBar : E) : Prop :=
   ∃ u : E, IsDirectionallyLipschitzAlongAt f xBar u
+
 /-- Definitional unfolding of `VariationalAnalysis.IsDirectionallyLipschitzAt`. -/
 theorem isDirectionallyLipschitzAt_def (f : E → EReal) (xBar : E) :
     IsDirectionallyLipschitzAt f xBar ↔ ∃ u : E, IsDirectionallyLipschitzAlongAt f xBar u := Iff.rfl
+
 /-- Logical characterization of `VariationalAnalysis.IsDirectionallyLipschitzAt`. -/
 @[simp, grind =] theorem isDirectionallyLipschitzAt_iff {f : E → EReal} {xBar : E} :
     IsDirectionallyLipschitzAt f xBar ↔ ∃ u : E, IsDirectionallyLipschitzAlongAt f xBar u := Iff.rfl
+
 /-- If `IsDirectionallyLipschitzAt f xBar`, then `f x ≠ ⊥` for every `x : E`. -/
 theorem IsDirectionallyLipschitzAt.ne_bot {f : E → EReal} {xBar : E}
     (hf : IsDirectionallyLipschitzAt f xBar) (x : E) : f x ≠ ⊥ := let ⟨_, hu⟩ := hf; hu.ne_bot x
+
 /-- If `IsDirectionallyLipschitzAt f xBar`, then `f xBar ≠ ⊤`. -/
 theorem IsDirectionallyLipschitzAt.ne_top {f : E → EReal} {xBar : E}
     (hf : IsDirectionallyLipschitzAt f xBar) : f xBar ≠ ⊤ := let ⟨_, hu⟩ := hf; hu.ne_top
+
 /-- If `IsDirectionallyLipschitzAt f xBar`, then `f` is lower semicontinuous near `xBar`. -/
 theorem IsDirectionallyLipschitzAt.eventually_lowerSemicontinuousAt {f : E → EReal} {xBar : E}
     (hf : IsDirectionallyLipschitzAt f xBar) : ∀ᶠ x in 𝓝 xBar, LowerSemicontinuousAt f x :=
   let ⟨_, hu⟩ := hf; hu.eventually_lowerSemicontinuousAt
+
 /-- If `IsDirectionallyLipschitzAt f xBar`, then `f` is lower semicontinuous at `xBar`. -/
 theorem IsDirectionallyLipschitzAt.lowerSemicontinuousAt {f : E → EReal} {xBar : E}
     (hf : IsDirectionallyLipschitzAt f xBar) : LowerSemicontinuousAt f xBar :=
   let ⟨_, hu⟩ := hf; hu.lowerSemicontinuousAt
+
 /-- Global directional Lipschitzness of `f : E → EReal` at every `x : E`. -/
 def IsDirectionallyLipschitz (f : E → EReal) : Prop := ∀ x : E, IsDirectionallyLipschitzAt f x
+
 /-- Definitional unfolding of `VariationalAnalysis.IsDirectionallyLipschitz`. -/
 theorem isDirectionallyLipschitz_def (f : E → EReal) :
     IsDirectionallyLipschitz f ↔ ∀ x : E, IsDirectionallyLipschitzAt f x := Iff.rfl
+
 /-- Logical characterization of `VariationalAnalysis.IsDirectionallyLipschitz`. -/
 @[simp, grind =] theorem isDirectionallyLipschitz_iff {f : E → EReal} :
     IsDirectionallyLipschitz f ↔ ∀ x : E, IsDirectionallyLipschitzAt f x := Iff.rfl
+
 /-- Every globally directionally Lipschitzian function `f : E → EReal` is lower semicontinuous. -/
 theorem IsDirectionallyLipschitz.lowerSemicontinuous {f : E → EReal}
     (hf : IsDirectionallyLipschitz f) : LowerSemicontinuous f :=
   fun x ↦ (hf x).lowerSemicontinuousAt
+
 /-- If `(g · : EReal)` is globally directionally Lipschitzian, then `g` is lower semicontinuous. -/
 theorem lowerSemicontinuous_of_isDirectionallyLipschitz_coe {g : E → ℝ}
     (hg : IsDirectionallyLipschitz (fun x ↦ (g x : EReal))) : LowerSemicontinuous g :=
@@ -339,6 +371,7 @@ theorem isDirectionallyLipschitzAlongAt_iff_exists_pos_le {f : E → EReal} {xBa
       rw [Metric.mem_ball, Real.dist_eq, abs_lt]; exact ⟨by linarith, by linarith⟩
     exact ereal_inv_mul_sub_le_of_le_add ht_Ioc.1
       (hbd v hv_ball z hz_ball hfz_top hfz_ball t ht_Ioc)
+
 /-- Real-valued quantitative ball characterization of `IsDirectionallyLipschitzAlongAt` for
 `x ↦ (g x : EReal)`: eventual lower semicontinuity near `xBar`, `‖u‖ = 1`, and existence of
 `δ > 0` and `L : ℝ` such that `g (z + t • v) - g z ≤ t * L` whenever `v ∈ ball u δ`,
@@ -357,6 +390,7 @@ theorem isDirectionallyLipschitzAlongAt_coe_iff_exists_pos_le {g : E → ℝ} {x
     forall₂_congr fun v _ ↦ forall₂_congr fun z _ ↦ ?_
   exact ⟨fun h hgz t ht ↦ by linarith [h (EReal.coe_ne_top (g z)) hgz t ht],
     fun h _ hgz t ht ↦ by linarith [h hgz t ht]⟩
+
 /-- Existential ball-estimate projection from `IsDirectionallyLipschitzAt` for extended-real
 functions. -/
 theorem IsDirectionallyLipschitzAt.exists_ball_le {f : E → EReal} {xBar : E}
@@ -367,6 +401,7 @@ theorem IsDirectionallyLipschitzAt.exists_ball_le {f : E → EReal} {xBar : E}
   let ⟨u, hu⟩ := hf
   let ⟨_, _, _, hnorm, hball⟩ := isDirectionallyLipschitzAlongAt_iff_exists_pos_le.1 hu
   ⟨u, hnorm, hball⟩
+
 /-- Existential ball-estimate projection from `IsDirectionallyLipschitzAt` for real-valued
 functions coerced to `EReal`. -/
 theorem IsDirectionallyLipschitzAt.exists_ball_coe_sub_le {g : E → ℝ} {xBar : E}
@@ -377,6 +412,7 @@ theorem IsDirectionallyLipschitzAt.exists_ball_coe_sub_le {g : E → ℝ} {xBar 
   let ⟨u, hu⟩ := hg
   let ⟨_, hnorm, hball⟩ := isDirectionallyLipschitzAlongAt_coe_iff_exists_pos_le.1 hu
   ⟨u, hnorm, hball⟩
+
 /-- Every function `g : E → ℝ` locally Lipschitz at `xBar` is directionally Lipschitzian at `xBar`
 along every unit vector `u : E`. -/
 theorem IsLocallyLipschitzAt.isDirectionallyLipschitzAlongAt_coe {g : E → ℝ} {xBar u : E}
@@ -414,6 +450,7 @@ theorem IsLocallyLipschitzAt.isDirectionallyLipschitzAlongAt_coe {g : E → ℝ}
       _ ≤ K * ‖z + t • v - z‖ := hlip _ hztvU _ hzU
       _ = t * (K * ‖v‖) := by rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht.1.le]; ring
       _ ≤ t * (2 * K) := mul_le_mul_of_nonneg_left (by nlinarith [hK_nn, hv_norm]) ht.1.le
+
 /-- On any nontrivial real normed space `E`, every function `g : E → ℝ` locally Lipschitz at
 `xBar` is directionally Lipschitzian at `xBar`. -/
 theorem IsLocallyLipschitzAt.isDirectionallyLipschitzAt_coe [Nontrivial E] {g : E → ℝ} {xBar : E}
@@ -466,6 +503,7 @@ theorem IsDirectionallyLipschitzAlongAt.add_coe {ψ φ : E → ℝ} {xBar u : E}
     z (Metric.ball_subset_ball (hδ_le_η.trans (min_le_right _ _)) hz) hφ_ball
     t ⟨ht.1, ht.2.trans (hδ_le_η.trans (min_le_right _ _))⟩
   linarith
+
 private lemma dirLip_max_strict_left {ψ φ : E → ℝ} {xBar u : E} {δ₂ L₂ : ℝ}
     (hu : ‖u‖ = 1) (hδ₂ : 0 < δ₂) (hlt : ψ xBar < φ xBar)
     (hψ_cont : ContinuousAt ψ xBar) (hφ_lsc : LowerSemicontinuousAt φ xBar)
@@ -507,6 +545,7 @@ private lemma dirLip_max_strict_left {ψ φ : E → ℝ} {xBar u : E} {δ₂ L�
   rw [hmax_eq (z + t • v) hztvr, hmax_eq z hzr]
   exact hbd₂ v (Metric.ball_subset_ball hδ_le₂ hv) z (Metric.ball_subset_ball hδ_le₂ hz)
     (Metric.ball_subset_ball hδ_le₂ hmax_z) t ⟨ht.1, ht.2.trans hδ_le₂⟩
+
 /-- Pointwise maximum rule for real-valued directionally Lipschitzian functions along a common unit
 vector `u : E`: assuming continuity only of whichever branch is strictly inactive at `xBar`
 (`ψ xBar < φ xBar → ContinuousAt ψ xBar` and `φ xBar < ψ xBar → ContinuousAt φ xBar`),
@@ -562,6 +601,7 @@ theorem IsDirectionallyLipschitzAlongAt.max_coe {ψ φ : E → ℝ} {xBar u : E}
     refine ⟨δ, hδ, L, fun v hv z hz hmax_z t ht ↦ ?_⟩
     rw [max_comm (ψ z), max_comm (ψ xBar)] at hmax_z
     simpa only [max_comm (ψ (z + t • v)), max_comm (ψ z)] using hbd v hv z hz hmax_z t ht
+
 /-- Pointwise maximum rule along `u` when both `ψ` and `φ` are continuous at `xBar`. -/
 theorem IsDirectionallyLipschitzAlongAt.max_coe_of_continuousAt {ψ φ : E → ℝ} {xBar u : E}
     (hψ : IsDirectionallyLipschitzAlongAt (fun x ↦ (ψ x : EReal)) xBar u)
@@ -569,6 +609,7 @@ theorem IsDirectionallyLipschitzAlongAt.max_coe_of_continuousAt {ψ φ : E → �
     (hψc : ContinuousAt ψ xBar) (hφc : ContinuousAt φ xBar) :
     IsDirectionallyLipschitzAlongAt (fun x ↦ ((max (ψ x) (φ x) : ℝ) : EReal)) xBar u :=
   hψ.max_coe hφ (fun _ ↦ hψc) (fun _ ↦ hφc)
+
 /-- Pointwise maximum rule along `u` at a tie point `ψ xBar = φ xBar`, requiring no continuity
 beyond directional Lipschitzness. -/
 theorem IsDirectionallyLipschitzAlongAt.max_coe_of_eq {ψ φ : E → ℝ} {xBar u : E}
@@ -577,6 +618,7 @@ theorem IsDirectionallyLipschitzAlongAt.max_coe_of_eq {ψ φ : E → ℝ} {xBar 
     (heq : ψ xBar = φ xBar) :
     IsDirectionallyLipschitzAlongAt (fun x ↦ ((max (ψ x) (φ x) : ℝ) : EReal)) xBar u :=
   hψ.max_coe hφ (fun h ↦ absurd heq h.ne) (fun h ↦ absurd heq.symm h.ne)
+
 /-- Finite `Finset.sup'` maximum rule along a common unit direction `u : E` for families of
 real-valued functions continuous at `xBar`. -/
 theorem isDirectionallyLipschitzAlongAt_sup'_coe_of_continuousAt {ι : Type*} {s : Finset ι}
@@ -607,19 +649,23 @@ with `‖v - u‖ < ε`, and every `t ∈ Set.Ioo 0 ε`. -/
 def IsClarkeHypertangentAt (Ω : Set E) (xBar u : E) : Prop :=
   xBar ∈ Ω ∧ ∃ ε > (0 : ℝ), ∀ y ∈ Ω, ‖y - xBar‖ < ε →
     ∀ v, ‖v - u‖ < ε → ∀ t ∈ Set.Ioo (0 : ℝ) ε, y + t • v ∈ Ω
+
 /-- Definitional unfolding of `VariationalAnalysis.IsClarkeHypertangentAt`. -/
 theorem isClarkeHypertangentAt_def (Ω : Set E) (xBar u : E) :
     IsClarkeHypertangentAt Ω xBar u ↔
       xBar ∈ Ω ∧ ∃ ε > (0 : ℝ), ∀ y ∈ Ω, ‖y - xBar‖ < ε →
         ∀ v, ‖v - u‖ < ε → ∀ t ∈ Set.Ioo (0 : ℝ) ε, y + t • v ∈ Ω := Iff.rfl
+
 /-- Logical characterization of `VariationalAnalysis.IsClarkeHypertangentAt`. -/
 @[simp, grind =] theorem isClarkeHypertangentAt_iff {Ω : Set E} {xBar u : E} :
     IsClarkeHypertangentAt Ω xBar u ↔
       xBar ∈ Ω ∧ ∃ ε > (0 : ℝ), ∀ y ∈ Ω, ‖y - xBar‖ < ε →
         ∀ v, ‖v - u‖ < ε → ∀ t ∈ Set.Ioo (0 : ℝ) ε, y + t • v ∈ Ω := Iff.rfl
+
 /-- Base-point membership projection `IsClarkeHypertangentAt Ω xBar u → xBar ∈ Ω`. -/
 theorem IsClarkeHypertangentAt.mem {Ω : Set E} {xBar u : E}
     (hhyp : IsClarkeHypertangentAt Ω xBar u) : xBar ∈ Ω := hhyp.1
+
 /-- For a convex set `Ω : Set E` containing `xBar`, any direction `u : E` admitting `c > 0` with
 `xBar + c • u ∈ interior Ω` is a Clarke hypertangent to `Ω` at `xBar`. -/
 theorem isClarkeHypertangentAt_of_convex_of_mem_interior {Ω : Set E} (hΩ : Convex ℝ Ω) {xBar u : E}
@@ -645,6 +691,7 @@ theorem isClarkeHypertangentAt_of_convex_of_mem_interior {Ω : Set E} (hΩ : Con
     hΩ hy hw_mem (sub_nonneg.2 htc_lt.le) htc_pos.le (sub_add_cancel 1 (t / c))
   convert hconv using 1
   rw [sub_smul, one_smul, smul_add, smul_smul, div_mul_cancel₀ t hc.ne']; abel
+
 /-- **Exact metric-distance penalization under directional Lipschitzness and hypertangent
 inwardness**: if `Ω` is closed, `xBar` is a local minimizer of `f` on `Ω`, `f` is continuous at
 `xBar`, and `f` is directionally Lipschitzian at `xBar` along a Clarke hypertangent `u` to `Ω` at
@@ -776,6 +823,7 @@ theorem IsLocallyLipschitzWithAt.isLocalMin_add_mul_infDist {Ω : Set E} {K τ :
       (by rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith)
   nlinarith [(hball hs_ball).2 hsΩ,
     mul_le_mul_of_nonneg_right hKτ (Metric.infDist_nonneg (x := y) (s := Ω))]
+
 /-- If `xBar ∈ Ω`, `IsLocalMinOn f Ω xBar`, and `IsLocallyLipschitzAt f xBar`, then there exists a
 strictly positive threshold `τ₀ > 0` such that `x ↦ f x + τ * Metric.infDist x Ω` has an
 unconstrained local minimum at `xBar` for all `τ ≥ τ₀`. -/
@@ -795,24 +843,30 @@ section RealCbrt
 `-((-x) ^ (1 / 3 : ℝ))`. -/
 noncomputable def realCbrt (x : ℝ) : ℝ :=
   if 0 ≤ x then x ^ (1 / 3 : ℝ) else -((-x) ^ (1 / 3 : ℝ))
+
 /-- Definitional unfolding of `VariationalAnalysis.realCbrt`. -/
 theorem realCbrt_def (x : ℝ) :
     realCbrt x = if 0 ≤ x then x ^ (1 / 3 : ℝ) else -((-x) ^ (1 / 3 : ℝ)) := rfl
+
 /-- At `0`, `realCbrt 0 = 0`. -/
 @[simp, grind =] theorem realCbrt_zero : realCbrt 0 = 0 := by simp [realCbrt_def]
+
 /-- On `[0, ∞)`, `realCbrt x = x ^ (1 / 3 : ℝ)`. -/
 theorem realCbrt_of_nonneg {x : ℝ} (hx : 0 ≤ x) : realCbrt x = x ^ (1 / 3 : ℝ) := by
   simp [realCbrt_def, hx]
+
 /-- On `(-∞, 0]`, `realCbrt x = -((-x) ^ (1 / 3 : ℝ))`. -/
 theorem realCbrt_of_nonpos {x : ℝ} (hx : x ≤ 0) : realCbrt x = -((-x) ^ (1 / 3 : ℝ)) := by
   rcases eq_or_lt_of_le hx with rfl | hlt; · simp
   · simp [realCbrt_def, not_le.2 hlt]
+
 /-- Odd symmetry of `realCbrt`: `realCbrt (-x) = -realCbrt x` for all `x : ℝ`. -/
 @[simp, grind =] theorem realCbrt_neg (x : ℝ) : realCbrt (-x) = -realCbrt x := by
   rcases lt_trichotomy x 0 with hx | rfl | hx
   · rw [realCbrt_of_nonneg (by linarith), realCbrt_of_nonpos hx.le, neg_neg]
   · simp
   · rw [realCbrt_of_nonpos (by linarith), realCbrt_of_nonneg hx.le, neg_neg]
+
 /-- Right-inverse cubing identity: `(realCbrt x) ^ 3 = x` for every `x : ℝ`. -/
 @[simp, grind =] theorem pow_three_realCbrt (x : ℝ) : realCbrt x ^ 3 = x := by
   rcases le_or_gt 0 x with hx | hx
@@ -821,20 +875,24 @@ theorem realCbrt_of_nonpos {x : ℝ} (hx : x ≤ 0) : realCbrt x = -((-x) ^ (1 /
     have h1 : realCbrt (-x) ^ 3 = -x := by
       rw [realCbrt_of_nonneg hpos, ← Real.rpow_natCast, ← Real.rpow_mul hpos]; norm_num
     rw [realCbrt_neg, Odd.neg_pow (by decide : Odd 3)] at h1; linarith
+
 /-- Left-inverse cubing identity: `realCbrt (x ^ 3) = x` for every `x : ℝ`. -/
 @[simp, grind =] theorem realCbrt_pow_three (x : ℝ) : realCbrt (x ^ 3) = x :=
   (Odd.strictMono_pow (by decide : Odd 3)).injective (pow_three_realCbrt (x ^ 3))
+
 /-- `realCbrt` is continuous on `ℝ`. -/
 theorem continuous_realCbrt : Continuous realCbrt := by
   have hc : Continuous (fun x : ℝ ↦ x ^ (1 / 3 : ℝ)) :=
     Real.continuous_rpow_const (by norm_num : (0 : ℝ) ≤ 1 / 3)
   refine Continuous.if_le hc (hc.comp continuous_neg).neg continuous_const continuous_id ?_
   rintro x rfl; simp
+
 /-- `realCbrt` is strictly increasing on `ℝ`. -/
 theorem strictMono_realCbrt : StrictMono realCbrt := fun x y hxy ↦ by
   by_contra hle
   have hcube := (Odd.strictMono_pow (by decide : Odd 3)).monotone (not_lt.1 hle)
   rw [pow_three_realCbrt, pow_three_realCbrt] at hcube; linarith
+
 private lemma hasStrictDerivAt_realCbrt {x : ℝ} (hx : x ≠ 0) :
     HasStrictDerivAt realCbrt (1 / (3 * realCbrt x ^ 2)) x := by
   have hne : realCbrt x ≠ 0 := fun h0 ↦ hx (by rw [← pow_three_realCbrt x, h0]; norm_num)
@@ -843,9 +901,11 @@ private lemma hasStrictDerivAt_realCbrt {x : ℝ} (hx : x ≠ 0) :
   rw [one_div]
   exact HasStrictDerivAt.of_local_left_inverse continuous_realCbrt.continuousAt hpow
     (mul_ne_zero three_ne_zero (pow_ne_zero 2 hne)) (Eventually.of_forall pow_three_realCbrt)
+
 /-- Away from `0`, `realCbrt` has derivative `1 / (3 * realCbrt x ^ 2)` at `x`. -/
 theorem hasDerivAt_realCbrt {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt realCbrt (1 / (3 * realCbrt x ^ 2)) x := (hasStrictDerivAt_realCbrt hx).hasDerivAt
+
 /-- At every nonzero point `x ≠ 0`, `realCbrt` is locally Lipschitz. -/
 theorem isLocallyLipschitzAt_realCbrt_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
     IsLocallyLipschitzAt realCbrt x := by
@@ -862,6 +922,7 @@ theorem isLocallyLipschitzAt_realCbrt_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
     simpa [sub_add_cancel] using abs_add_le (realCbrt y - realCbrt z - L (y - z)) (L (y - z))
   have h2 : |L (y - z)| ≤ ‖L‖ * ‖y - z‖ := by simpa [Real.norm_eq_abs] using L.le_opNorm (y - z)
   linarith
+
 /-- At `0`, `realCbrt` is not locally Lipschitz because its difference quotients blow up at rate
 `t ^ (-2 / 3)`. -/
 theorem not_isLocallyLipschitzAt_realCbrt_zero : ¬ IsLocallyLipschitzAt realCbrt 0 := by
@@ -875,6 +936,7 @@ theorem not_isLocallyLipschitzAt_realCbrt_zero : ¬ IsLocallyLipschitzAt realCbr
   have hineq := hlipU (s ^ 3) hs3_mem 0 (hball (Metric.mem_ball_self hr))
   rw [realCbrt_pow_three, realCbrt_zero, sub_zero, sub_zero, Real.norm_eq_abs,
     abs_of_pos hs_pos, abs_of_pos (pow_pos hs_pos 3)] at hineq; linarith
+
 /-- Despite failing to be locally Lipschitz at `0`, `realCbrt` is directionally Lipschitzian at `0`
 along `-1` because `realCbrt` is monotone increasing and steps near `-1` decrease the argument. -/
 theorem isDirectionallyLipschitzAlongAt_realCbrt_zero_neg_one :
@@ -884,6 +946,7 @@ theorem isDirectionallyLipschitzAlongAt_realCbrt_zero_neg_one :
     by norm_num, 1 / 2, by norm_num, 0, fun v hv z _ _ t ht ↦ ?_⟩
   have hv_neg : v < 0 := by rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hv; linarith
   linarith [strictMono_realCbrt (show z + t • v < z by rw [smul_eq_mul]; nlinarith [ht.1])]
+
 /-- Along the opposite unit direction `+1`, `realCbrt` is not directionally Lipschitzian at `0`. -/
 theorem not_isDirectionallyLipschitzAlongAt_realCbrt_zero_one :
     ¬ IsDirectionallyLipschitzAlongAt (fun x : ℝ ↦ (realCbrt x : EReal)) 0 1 := by
@@ -894,15 +957,18 @@ theorem not_isDirectionallyLipschitzAlongAt_realCbrt_zero_one :
     (by rw [realCbrt_zero]; exact Metric.mem_ball_self hδ) (s ^ 3) ⟨pow_pos hs_pos 3, hs3_lt_δ.le⟩
   rw [zero_add, smul_eq_mul, mul_one, realCbrt_pow_three, realCbrt_zero, sub_zero] at hineq
   linarith
+
 /-- `x ↦ (realCbrt x : EReal)` is globally directionally Lipschitzian on `ℝ`, strictly separating
 `IsDirectionallyLipschitz` from `LocallyLipschitz`. -/
 theorem isDirectionallyLipschitz_realCbrt :
     IsDirectionallyLipschitz (fun x : ℝ ↦ (realCbrt x : EReal)) := fun x ↦
   (eq_or_ne x 0).elim (fun h ↦ h ▸ ⟨-1, isDirectionallyLipschitzAlongAt_realCbrt_zero_neg_one⟩)
     fun hx ↦ (isLocallyLipschitzAt_realCbrt_of_ne_zero hx).isDirectionallyLipschitzAt_coe
+
 /-- On `Set.Ici (0 : ℝ)`, `0` is a global minimizer of `realCbrt`. -/
 theorem isMinOn_realCbrt_Ici_zero : IsMinOn realCbrt (Set.Ici (0 : ℝ)) 0 := fun _ hx ↦ by
   simpa using strictMono_realCbrt.monotone hx
+
 /-- `-1` is not a Clarke hypertangent to `Set.Ici (0 : ℝ)` at `0`. -/
 theorem not_isClarkeHypertangentAt_Ici_zero_neg_one :
     ¬ IsClarkeHypertangentAt (Set.Ici (0 : ℝ)) 0 (-1) := by
@@ -910,6 +976,7 @@ theorem not_isClarkeHypertangentAt_Ici_zero_neg_one :
   have hmem := hin 0 (le_rfl : (0 : ℝ) ∈ Set.Ici 0) (by simpa using hε) (-1)
     (by simpa using hε) (ε / 2) ⟨half_pos hε, half_lt_self hε⟩
   rw [zero_add, smul_eq_mul, mul_neg_one, mem_Ici] at hmem; linarith
+
 /-- Sharpness of the common hypertangent direction in
 `exists_penalty_isLocalMin_add_mul_infDist_of_isClarkeHypertangentAt`: although `Set.Ici (0 : ℝ)`
 is closed, `0` minimizes the continuous function `realCbrt` on `Set.Ici (0 : ℝ)`, and `realCbrt` is

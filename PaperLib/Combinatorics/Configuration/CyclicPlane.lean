@@ -64,6 +64,7 @@ private lemma card_filter_add_mem_eq_card_filter_sub_eq {G : Type*} [AddCommGrou
   · rintro ⟨a, b⟩ hp; rw [mem_filter, mem_product] at hp; dsimp at hp
     have hab : b + x = a := by rw [← hp.2]; abel
     exact ⟨b, mem_filter.mpr ⟨hp.1.2, hab.symm ▸ hp.1.1⟩, Prod.ext hab rfl⟩
+
 /-- Any `(v, q + 1, 1)`-difference set in a finite group of order `v` satisfies
 `v = q ^ 2 + q + 1`. -/
 theorem IsDifferenceSet.eq_sq_add_self_add_one {G : Type*} [AddGroup G] [Fintype G]
@@ -73,6 +74,7 @@ theorem IsDifferenceSet.eq_sq_add_self_add_one {G : Type*} [AddGroup G] [Fintype
   have hmul := hD.mul_sub_one_eq; simp only [add_tsub_cancel_right, one_mul] at hmul
   have hq : (q + 1) * q + 1 = q ^ 2 + q + 1 := by ring
   omega
+
 /-- Every `(v, k, 1)`-difference set on a finite group of cardinality `v > 1` satisfies `2 ≤ k` and
 `k < v`. -/
 theorem IsDifferenceSet.two_le_and_lt_of_one {G : Type*} [AddGroup G] [Fintype G]
@@ -94,22 +96,27 @@ theorem isPairwiseBalanced_of_isDifferenceSet {v k m : ℕ} [NeZero v] {D : Fins
     (hD : D.IsDifferenceSet v k m) : IsPairwiseBalanced (ZMod v) (CyclicLine v D) m :=
   isPairwiseBalanced_of_filter_card_eq fun x hx ↦
     (Finset.card_filter_add_mem_eq_card_filter_sub_eq D x).trans (hD.card_filter_sub_eq hx)
+
 /-- Every `(v, k, m)`-difference set `D` on `ZMod v` (`[NeZero v]`) makes `(ZMod v, CyclicLine v D)`
 a `(k, m)`-block design. -/
 theorem isBlockDesign_of_isDifferenceSet {v k m : ℕ} [NeZero v] {D : Finset (ZMod v)}
     (hD : D.IsDifferenceSet v k m) : IsBlockDesign (ZMod v) (CyclicLine v D) k m where
   pointCount_eq l := (pointCount_eq D l).trans hD.card
   pairLineCount_eq hne := (isPairwiseBalanced_of_isDifferenceSet hD).pairLineCount_eq hne
+
 private lemma exists_notMem_of_card_lt {α : Type*} [Fintype α] {s : Finset α}
     (hs : #s < Fintype.card α) : ∃ x : α, x ∉ s :=
   let ⟨x, _, hx⟩ := Finset.exists_mem_notMem_of_card_lt_card (Finset.card_univ (α := α) ▸ hs)
   ⟨x, hx⟩
+
 private lemma card_filter_mem_line {n : ℕ} [NeZero n] (D : Finset (ZMod n)) (l : CyclicLine n D) :
     #(Finset.univ.filter fun p : ZMod n ↦ p ∈ l) = #D := by
   simpa [pointCount, Nat.card_eq_fintype_card, Fintype.card_subtype] using pointCount_eq D l
+
 private lemma card_filter_mem_point {n : ℕ} [NeZero n] (D : Finset (ZMod n)) (p : ZMod n) :
     #(Finset.univ.filter fun l : CyclicLine n D ↦ p ∈ l) = #D := by
   simpa [lineCount, Nat.card_eq_fintype_card, Fintype.card_subtype] using lineCount_eq D p
+
 /-- A planar `(v, q + 1, 1)`-difference set `D` on `ZMod v` with `2 ≤ q` and `v = q ^ 2 + q + 1`
 makes `(ZMod v, CyclicLine v D)` nondegenerate. -/
 theorem nondegenerate_of_isDifferenceSet {q v : ℕ} [NeZero v] {D : Finset (ZMod v)}
@@ -124,6 +131,7 @@ theorem nondegenerate_of_isDifferenceSet {q v : ℕ} [NeZero v] {D : Finset (ZMo
   · obtain ⟨l, hl⟩ := exists_notMem_of_card_lt (s := Finset.univ.filter (p ∈ ·))
       (by rw [card_filter_mem_point, hD.card, fintypeCard_eq]; exact hlt)
     exact ⟨l, fun hpl ↦ hl (Finset.mem_filter.mpr ⟨Finset.mem_univ l, hpl⟩)⟩
+
 /-- A planar `(v, q + 1, 1)`-difference set `D` on `ZMod v` with `2 ≤ q` and `v = q ^ 2 + q + 1`
 equips `(ZMod v, CyclicLine v D)` with `Configuration.HasLines`. -/
 @[instance_reducible]
@@ -136,6 +144,7 @@ noncomputable def hasLinesOfIsDifferenceSet {q v : ℕ} [NeZero v] {D : Finset (
       (IsPairwiseBalanced.existsUnique_line (L := CyclicLine v D) hne)
     mkLine_ax := fun hne ↦ (Classical.choose_spec
       (IsPairwiseBalanced.existsUnique_line (L := CyclicLine v D) hne)).1 }
+
 /-- Existence of a general-position witness configuration in `(ZMod v, CyclicLine v D)` for any
 planar `(v, q + 1, 1)`-difference set `D` with `2 ≤ q` and `v = q ^ 2 + q + 1`. -/
 theorem exists_config_of_isDifferenceSet {q v : ℕ} [NeZero v] {D : Finset (ZMod v)}
@@ -166,6 +175,7 @@ theorem exists_config_of_isDifferenceSet {q v : ℕ} [NeZero v] {D : Finset (ZMo
       (by rw [card_filter_mem_point, card_filter_mem_point, hD.card, fintypeCard_eq]; exact hlt2)
   simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, not_or] at hl₁
   exact ⟨p₁, p₂, p₃, l₁, l₂, l₃, hp₁.1, hp₁.2, hl₁.1, hp₂l₂, hl₃mem.2.2, hl₁.2, hp₃l₂, hp₃l₃⟩
+
 /-- A planar `(v, q + 1, 1)`-difference set `D` on `ZMod v` with `2 ≤ q` and `v = q ^ 2 + q + 1`
 makes `(ZMod v, CyclicLine v D)` a `Configuration.ProjectivePlane`. -/
 @[instance_reducible]
@@ -177,6 +187,7 @@ noncomputable def projectivePlaneOfIsDifferenceSet {q v : ℕ} [NeZero v] {D : F
     HasLines.hasPoints ((ZMod.card v).trans (fintypeCard_eq v D).symm)
   { ‹HasPoints (ZMod v) (CyclicLine v D)›, ‹HasLines (ZMod v) (CyclicLine v D)› with
     exists_config := exists_config_of_isDifferenceSet hq hv hD }
+
 /-- The cyclic projective plane constructed from a `(q ^ 2 + q + 1, q + 1, 1)`-difference set `D`
 (`2 ≤ q`) has projective order equal to `q`. -/
 theorem order_eq_of_isDifferenceSet {q v : ℕ} [NeZero v] {D : Finset (ZMod v)}
@@ -186,6 +197,7 @@ theorem order_eq_of_isDifferenceSet {q v : ℕ} [NeZero v] {D : Finset (ZMod v)}
   let : ProjectivePlane (ZMod v) (CyclicLine v D) := projectivePlaneOfIsDifferenceSet hq hv hD
   have hdeg := ProjectivePlane.lineCount_eq (CyclicLine v D) (0 : ZMod v)
   rw [lineCount_eq D 0, hD.card] at hdeg; exact Nat.add_right_cancel hdeg.symm
+
 /-- Conversely, whenever `(ZMod v, CyclicLine v D)` (`[NeZero v]`) is a projective plane of order
 `q := ProjectivePlane.order (ZMod v) (CyclicLine v D)`, one has `2 ≤ q`, `v = q ^ 2 + q + 1`,
 `#D = q + 1`, and `D.IsDifferenceSet v (q + 1) 1`. -/
@@ -204,6 +216,7 @@ theorem isDifferenceSet_of_projectivePlane {v : ℕ} [NeZero v] (D : Finset (ZMo
   have hpair := IsPairwiseBalanced.pairLineCount_eq (L := CyclicLine v D) (m := 1) (p₁ := 0)
     (p₂ := d) hd.symm
   rwa [pairLineCount_eq, sub_zero] at hpair
+
 /-- Necessary and sufficient difference-set criterion for `(ZMod v, CyclicLine v D)` (`[NeZero v]`)
 to admit a `Configuration.ProjectivePlane` structure. -/
 theorem nonempty_projectivePlane_iff {v : ℕ} [NeZero v] {D : Finset (ZMod v)} :
@@ -230,16 +243,19 @@ noncomputable def isoDifferenceSetDevelopmentOfLt {v k m : ℕ} [NeZero v] {D : 
     change p ∈ D.image (· + l.shift) ↔ p - l.shift ∈ D; simp only [Finset.mem_image]
     exact ⟨fun ⟨d, hd, hEq⟩ ↦ by rwa [← hEq, add_sub_cancel_right],
       fun hp ↦ ⟨p - l.shift, hp, sub_add_cancel p l.shift⟩⟩
+
 /-- Incidence isomorphism between `(ZMod v, CyclicLine v D)` and
 `(ZMod v, D.differenceSetDevelopment)` for any `(v, k, 1)`-difference set with `1 < v`. -/
 noncomputable def isoDifferenceSetDevelopment {v k : ℕ} [NeZero v] {D : Finset (ZMod v)}
     (hv : 1 < v) (hD : D.IsDifferenceSet v k 1) :
     Iso (ZMod v) (CyclicLine v D) (ZMod v) D.differenceSetDevelopment :=
   isoDifferenceSetDevelopmentOfLt hD (hD.two_le_and_lt_of_one hv).1 (hD.two_le_and_lt_of_one hv).2
+
 /-- `CyclicLine.isoDifferenceSetDevelopment` acts as the identity on points of `ZMod v`. -/
 @[simp, grind =] lemma isoDifferenceSetDevelopment_pointEquiv_apply {v k : ℕ} [NeZero v]
     {D : Finset (ZMod v)} (hv : 1 < v) (hD : D.IsDifferenceSet v k 1) (x : ZMod v) :
     (isoDifferenceSetDevelopment hv hD).pointEquiv x = x := rfl
+
 /-- `CyclicLine.isoDifferenceSetDevelopment` maps a cyclic line `l` to `D.image (· + l.shift)`. -/
 @[simp, grind =] lemma coe_isoDifferenceSetDevelopment_lineEquiv_apply {v k : ℕ} [NeZero v]
     {D : Finset (ZMod v)} (hv : 1 < v) (hD : D.IsDifferenceSet v k 1) (l : CyclicLine v D) :
@@ -262,6 +278,7 @@ noncomputable def IsDifferenceSet.projectivePlaneDifferenceSetDevelopment {q v :
     Configuration.CyclicLine.projectivePlaneOfIsDifferenceSet hq hv hD
   exact (Configuration.CyclicLine.isoDifferenceSetDevelopment (by rw [hv]; nlinarith)
     hD).projectivePlane
+
 /-- The projective plane `(ZMod v, D.differenceSetDevelopment)` induced by a planar
 `(q ^ 2 + q + 1, q + 1, 1)`-difference set `D` (`2 ≤ q`) has order `q`. -/
 theorem IsDifferenceSet.order_differenceSetDevelopment_eq {q v : ℕ} [NeZero v]
@@ -290,6 +307,7 @@ def cyclicPolarity (n : ℕ) (D : Finset (ZMod n)) :
     ⟨fun l ↦ Dual.toDual (-l.shift), fun p ↦ ⟨-(Dual.ofDual p)⟩,
       fun _ ↦ CyclicLine.ext (neg_neg _), fun p ↦ Dual.ofDual.injective (neg_neg (Dual.ofDual p))⟩
     fun {p l} ↦ by change -l.shift - -p ∈ D ↔ p - l.shift ∈ D; rw [neg_sub_neg]
+
 /-- Definitional unfolding of `Configuration.cyclicPolarity`. -/
 lemma cyclicPolarity_def (n : ℕ) (D : Finset (ZMod n)) :
     cyclicPolarity n D =
@@ -302,12 +320,14 @@ lemma cyclicPolarity_def (n : ℕ) (D : Finset (ZMod n)) :
           fun p ↦ Dual.ofDual.injective (neg_neg (Dual.ofDual p))⟩
         (@Iso.mem_iff' _ _ _ _ _
           (Configuration.instMembershipDual (ZMod n) (CyclicLine n D)) (cyclicPolarity n D)) := rfl
+
 /-- Definitional unfolding of `(Configuration.cyclicPolarity n D).pointEquiv`. -/
 lemma cyclicPolarity_pointEquiv_def (n : ℕ) (D : Finset (ZMod n)) :
     @Iso.pointEquiv _ _ _ _ _ (Configuration.instMembershipDual (ZMod n) (CyclicLine n D))
       (cyclicPolarity n D) =
       ⟨fun p ↦ Dual.toDual (⟨-p⟩ : CyclicLine n D), fun l ↦ -(Dual.ofDual l).shift, neg_neg,
         fun _ ↦ Dual.ofDual.injective (CyclicLine.ext (neg_neg _))⟩ := rfl
+
 /-- Definitional unfolding of `(Configuration.cyclicPolarity n D).lineEquiv`. -/
 lemma cyclicPolarity_lineEquiv_def (n : ℕ) (D : Finset (ZMod n)) :
     @Iso.lineEquiv _ _ _ _ _ (Configuration.instMembershipDual (ZMod n) (CyclicLine n D))
@@ -315,32 +335,38 @@ lemma cyclicPolarity_lineEquiv_def (n : ℕ) (D : Finset (ZMod n)) :
       ⟨fun l ↦ Dual.toDual (-l.shift), fun p ↦ (⟨-(Dual.ofDual p)⟩ : CyclicLine n D),
         fun _ ↦ CyclicLine.ext (neg_neg _),
         fun p ↦ Dual.ofDual.injective (neg_neg (Dual.ofDual p))⟩ := rfl
+
 /-- Evaluation of `(Configuration.cyclicPolarity n D).pointEquiv` on `p : ZMod n`. -/
 @[simp, grind =] lemma cyclicPolarity_pointEquiv_apply (n : ℕ) (D : Finset (ZMod n)) (p : ZMod n) :
     Dual.ofDual (@Iso.pointEquiv _ _ _ _ _
       (Configuration.instMembershipDual (ZMod n) (CyclicLine n D))
       (cyclicPolarity n D) p) = (⟨-p⟩ : CyclicLine n D) := rfl
+
 /-- Evaluation of `(Configuration.cyclicPolarity n D).lineEquiv` on `l : CyclicLine n D`. -/
 @[simp, grind =] lemma cyclicPolarity_lineEquiv_apply (n : ℕ) (D : Finset (ZMod n))
     (l : CyclicLine n D) :
     Dual.ofDual (@Iso.lineEquiv _ _ _ _ _
       (Configuration.instMembershipDual (ZMod n) (CyclicLine n D))
       (cyclicPolarity n D) l) = -l.shift := rfl
+
 /-- `Configuration.cyclicPolarity n D` is an involutive incidence polarity on
 `(ZMod n, CyclicLine n D)`. -/
 theorem isPolarity_cyclicPolarity (n : ℕ) (D : Finset (ZMod n)) : IsPolarity (cyclicPolarity n D) :=
   fun p ↦ Dual.ofDual.injective (neg_neg p)
+
 /-- A point `x : ZMod n` is absolute under `Configuration.cyclicPolarity n D` iff `2 * x ∈ D`. -/
 @[grind =] lemma isAbsolutePoint_cyclicPolarity_iff {n : ℕ} {D : Finset (ZMod n)}
     {x : ZMod n} : IsAbsolutePoint (cyclicPolarity n D) x ↔ 2 * x ∈ D := by
   rw [isAbsolutePoint_iff, cyclicPolarity_pointEquiv_apply, CyclicLine.mem_iff]
   rw [show x - -x = 2 * x by ring]
+
 /-- A line `l : CyclicLine n D` is absolute under `Configuration.cyclicPolarity n D` iff
 `-(2 * l.shift) ∈ D`. -/
 @[grind =] lemma isAbsoluteLine_cyclicPolarity_iff {n : ℕ} {D : Finset (ZMod n)}
     {l : CyclicLine n D} : IsAbsoluteLine (cyclicPolarity n D) l ↔ -(2 * l.shift) ∈ D := by
   rw [isAbsoluteLine_iff, cyclicPolarity_lineEquiv_apply, CyclicLine.mem_iff]
   rw [show -l.shift - l.shift = -(2 * l.shift) by ring]
+
 /-- For odd nonzero `n`, doubling `x ↦ 2 * x` restricts to an equivalence between the absolute
 points of `Configuration.cyclicPolarity n D` and the elements of `D`. -/
 noncomputable def cyclicPolarityAbsolutePointEquiv {n : ℕ} [NeZero n] (hn : Odd n)
@@ -355,27 +381,32 @@ noncomputable def cyclicPolarityAbsolutePointEquiv {n : ℕ} [NeZero n] (hn : Od
       rw [← he₂, e₂.apply_symm_apply]; exact d.2⟩,
     fun p ↦ Subtype.ext <| by dsimp; rw [← he₂, e₂.symm_apply_apply],
     fun d ↦ Subtype.ext <| by dsimp; rw [← he₂, e₂.apply_symm_apply]⟩
+
 /-- Forward evaluation of `Configuration.cyclicPolarityAbsolutePointEquiv` multiplies the absolute
 point coordinate by `2`. -/
 @[simp, grind =] lemma coe_cyclicPolarityAbsolutePointEquiv {n : ℕ} [NeZero n] (hn : Odd n)
     (D : Finset (ZMod n)) (p : {x : ZMod n // IsAbsolutePoint (cyclicPolarity n D) x}) :
     (cyclicPolarityAbsolutePointEquiv hn D p : ZMod n) = 2 * p.1 := rfl
+
 /-- For odd nonzero `n`, `Configuration.cyclicPolarity n D` has `#D` absolute points. -/
 theorem card_absolutePoints_cyclicPolarity {n : ℕ} [NeZero n] (hn : Odd n) (D : Finset (ZMod n)) :
     Nat.card {x : ZMod n // IsAbsolutePoint (cyclicPolarity n D) x} = #D := by
   rw [Nat.card_congr (cyclicPolarityAbsolutePointEquiv hn D), Nat.card_eq_fintype_card,
     Fintype.card_coe]
+
 /-- For odd nonzero `n`, `Configuration.cyclicPolarity n D` has `#D` absolute lines. -/
 theorem card_absoluteLines_cyclicPolarity {n : ℕ} [NeZero n] (hn : Odd n) (D : Finset (ZMod n)) :
     Nat.card {l : CyclicLine n D // IsAbsoluteLine (cyclicPolarity n D) l} = #D := by
   rw [← Nat.card_congr (isPolarity_cyclicPolarity n D).absoluteEquiv,
     card_absolutePoints_cyclicPolarity hn D]
+
 /-- When `v = q ^ 2 + q + 1` and `#D = q + 1`, `Configuration.cyclicPolarity v D` has `q + 1`
 absolute points. -/
 theorem card_absolutePoints_cyclicPolarity_of_card_eq {q v : ℕ} [NeZero v] {D : Finset (ZMod v)}
     (hv : v = q ^ 2 + q + 1) (hcard : #D = q + 1) :
     Nat.card {x : ZMod v // IsAbsolutePoint (cyclicPolarity v D) x} = q + 1 := by
   rw [card_absolutePoints_cyclicPolarity (hv ▸ Nat.odd_sq_add_self_add_one q) D, hcard]
+
 /-- In any cyclic projective plane `(ZMod v, CyclicLine v D)` (`[NeZero v]`), the canonical
 polarity `Configuration.cyclicPolarity v D` has `order + 1` absolute points. -/
 theorem card_absolutePoints_cyclicPolarity_of_projectivePlane {v : ℕ} [NeZero v]
@@ -384,6 +415,7 @@ theorem card_absolutePoints_cyclicPolarity_of_projectivePlane {v : ℕ} [NeZero 
       ProjectivePlane.order (ZMod v) (CyclicLine v D) + 1 :=
   let ⟨_, hv, hcard, _⟩ := CyclicLine.isDifferenceSet_of_projectivePlane D
   card_absolutePoints_cyclicPolarity_of_card_eq hv hcard
+
 /-- In any cyclic projective plane `(ZMod v, CyclicLine v D)` (`[NeZero v]`), the canonical
 polarity `Configuration.cyclicPolarity v D` has `order + 1` absolute lines. -/
 theorem card_absoluteLines_cyclicPolarity_of_projectivePlane {v : ℕ} [NeZero v]
@@ -403,6 +435,7 @@ def singerRecurrence {R : Type*} [Semiring R] (a₁ a₂ a₃ : R) : ℕ → R
   | 0 => 0 | 1 => 0 | 2 => 1
   | k + 3 => a₁ * singerRecurrence a₁ a₂ a₃ (k + 2) +
       a₂ * singerRecurrence a₁ a₂ a₃ (k + 1) + a₃ * singerRecurrence a₁ a₂ a₃ k
+
 /-- Equation lemma unfolding `FiniteField.singerRecurrence` by cases on `k : ℕ`. -/
 lemma singerRecurrence_def {R : Type*} [Semiring R] (a₁ a₂ a₃ : R) (k : ℕ) :
     singerRecurrence a₁ a₂ a₃ k = match k with
@@ -410,20 +443,25 @@ lemma singerRecurrence_def {R : Type*} [Semiring R] (a₁ a₂ a₃ : R) (k : �
       | m + 3 => a₁ * singerRecurrence a₁ a₂ a₃ (m + 2) +
           a₂ * singerRecurrence a₁ a₂ a₃ (m + 1) + a₃ * singerRecurrence a₁ a₂ a₃ m := by
   rcases k with _ | _ | _ | k <;> rfl
+
 /-- Initial value `singerRecurrence a₁ a₂ a₃ 0 = 0`. -/
 @[simp, grind =] lemma singerRecurrence_zero {R : Type*} [Semiring R] (a₁ a₂ a₃ : R) :
     singerRecurrence a₁ a₂ a₃ 0 = 0 := rfl
+
 /-- Initial value `singerRecurrence a₁ a₂ a₃ 1 = 0`. -/
 @[simp, grind =] lemma singerRecurrence_one {R : Type*} [Semiring R] (a₁ a₂ a₃ : R) :
     singerRecurrence a₁ a₂ a₃ 1 = 0 := rfl
+
 /-- Initial value `singerRecurrence a₁ a₂ a₃ 2 = 1`. -/
 @[simp, grind =] lemma singerRecurrence_two {R : Type*} [Semiring R] (a₁ a₂ a₃ : R) :
     singerRecurrence a₁ a₂ a₃ 2 = 1 := rfl
+
 /-- Three-step recurrence step for `FiniteField.singerRecurrence`. -/
 @[simp, grind =] lemma singerRecurrence_add_three {R : Type*} [Semiring R] (a₁ a₂ a₃ : R) (k : ℕ) :
     singerRecurrence a₁ a₂ a₃ (k + 3) =
       a₁ * singerRecurrence a₁ a₂ a₃ (k + 2) +
         a₂ * singerRecurrence a₁ a₂ a₃ (k + 1) + a₃ * singerRecurrence a₁ a₂ a₃ k := rfl
+
 /-- If `γ : A` satisfies the cubic relation `γ ^ 3 = a₁ • γ ^ 2 + a₂ • γ + a₃ • 1` and an
 `R`-linear functional `φ : A →ₗ[R] R` satisfies `φ 1 = 0`, `φ γ = 0`, and `φ (γ ^ 2) = 1`, then
 `φ (γ ^ k) = singerRecurrence a₁ a₂ a₃ k` for every `k : ℕ`. -/
@@ -500,10 +538,12 @@ private lemma mem_range_algebraMap_iff_pow_eq_one {F E : Type*} [Field F] [Finty
       rw [hpow, sub_self]
     rw [← hEq, Finset.mem_val, Finset.mem_image] at hz_root
     rcases hz_root with ⟨c, -, rfl⟩; exact ⟨c, rfl⟩
+
 private lemma card_F_cubed_sub_one {q : ℕ} (hq2 : 2 ≤ q) :
     q ^ 3 - 1 = (q ^ 2 + q + 1) * (q - 1) := by
   have hq1 : 1 ≤ q := by omega
   have hq3 : 1 ≤ q ^ 3 := Nat.one_le_pow 3 q hq1; zify [hq1, hq3]; ring
+
 private lemma zpow_mem_range_algebraMap_iff_dvd {F E : Type*} [Field F] [Fintype F] [Field E]
     [Fintype E] [Algebra F E] (hcardE : Fintype.card E = Fintype.card F ^ 3)
     {g : Eˣ} (hg : Subgroup.zpowers g = ⊤) (z : ℤ) :
@@ -519,6 +559,7 @@ private lemma zpow_mem_range_algebraMap_iff_dvd {F E : Type*} [Field F] [Fintype
     rw [← Units.val_pow_eq_pow_val, Units.val_eq_one, ← zpow_natCast (g ^ z), ← zpow_mul]
   rw [hpow, ← orderOf_dvd_iff_zpow_eq_one, hord, Nat.cast_mul]
   exact mul_dvd_mul_iff_right (by omega : ((q - 1 : ℕ) : ℤ) ≠ 0)
+
 private lemma mem_range_algebraMap_of_stabilize_hyperplane {F E : Type*} [Field F] [Field E]
     [Algebra F E] [FiniteDimensional F E] (hdimE : Module.finrank F E = 3)
     {H : Submodule F E} (hdimH : Module.finrank F H = 2) {x : E}
@@ -576,6 +617,7 @@ private lemma mem_range_algebraMap_of_stabilize_hyperplane {F E : Type*} [Field 
     Submodule.eq_of_le_of_finrank_eq hspan_le (by omega)
   have hxS : x ∈ S := hx; rw [← hSeq, Submodule.mem_span_singleton] at hxS
   rcases hxS with ⟨c, rfl⟩; exact ⟨c, (Algebra.smul_def c 1).trans (mul_one _) |>.symm⟩
+
 private lemma linearIndependent_pow_three_of_zpowers_eq_top {F E : Type*} [Field F] [Field E]
     [Finite E] [Algebra F E] (hdimE : Module.finrank F E = 3)
     {g : Eˣ} (hg : Subgroup.zpowers g = ⊤) :
@@ -631,6 +673,7 @@ private lemma linearIndependent_pow_three_of_zpowers_eq_top {F E : Type*} [Field
   have hle : Module.finrank F W ≤ 2 :=
     (finrank_span_finset_le_card s).trans (Finset.card_insert_le _ _)
   rw [hW_top, finrank_top, hdimE] at hle; omega
+
 private noncomputable def projectiveRayUnitsEquiv {F E : Type*} [Field F] [Fintype F] [Field E]
     [Fintype E] [Algebra F E] {v : ℕ} [NeZero v]
     (hv : v = Fintype.card F ^ 2 + Fintype.card F + 1)
@@ -658,6 +701,7 @@ private noncomputable def projectiveRayUnitsEquiv {F E : Type*} [Field F] [Finty
     rw [Fintype.card_prod, ZMod.card, Fintype.card_units, Fintype.card_units, hcardE, hv,
       card_F_cubed_sub_one Fintype.one_lt_card]
   exact Equiv.ofBijective ψ ((Fintype.bijective_iff_injective_and_card ψ).mpr ⟨hψ_inj, hcard_dom⟩)
+
 private lemma coe_projectiveRayUnitsEquiv {F E : Type*} [Field F] [Fintype F] [Field E]
     [Fintype E] [Algebra F E] {v : ℕ} [NeZero v]
     (hv : v = Fintype.card F ^ 2 + Fintype.card F + 1)
@@ -665,6 +709,7 @@ private lemma coe_projectiveRayUnitsEquiv {F E : Type*} [Field F] [Fintype F] [F
     (kc : ZMod v × Fˣ) :
     ((projectiveRayUnitsEquiv hv hcardE hg kc : Eˣ) : E) =
       (kc.2 : F) • ((g : E) ^ kc.1.val) := by simp [projectiveRayUnitsEquiv, Algebra.smul_def]
+
 private lemma card_units_mem_submodule {F E : Type*} [Field F] [Fintype F] [Field E] [Fintype E]
     [DecidableEq E] [Algebra F E] (U : Submodule F E)
     [DecidablePred fun u : Eˣ ↦ (u : E) ∈ U] :
@@ -677,6 +722,7 @@ private lemma card_units_mem_submodule {F E : Type*} [Field F] [Fintype F] [Fiel
       left_inv := fun u ↦ Subtype.ext (Units.ext rfl), right_inv := fun _ ↦ rfl }
   rw [← Fintype.card_subtype, Fintype.card_congr eu, Fintype.card_subtype_compl,
     Fintype.card_subtype_eq (0 : U), hcardU]
+
 private lemma isDifferenceSet_filter_ker_of_cubic {F E : Type*} [Field F] [Fintype F] [Field E]
     [Fintype E] [Algebra F E] [FiniteDimensional F E] {v : ℕ} [NeZero v]
     (hv : v = Fintype.card F ^ 2 + Fintype.card F + 1) (hdimE : Module.finrank F E = 3)
@@ -845,6 +891,7 @@ private lemma exists_isDifferenceSet_planar_of_field (F : Type*) [Field F] [Fint
   subst hq
   obtain ⟨a₁, a₂, a₃, -, hD⟩ := FiniteField.exists_singerRecurrence_isDifferenceSet F
   exact ⟨_, hD⟩
+
 /-- **Singer's Planar Difference Set Theorem**: for every prime power `q`, there exists a planar
 `(q ^ 2 + q + 1, q + 1, 1)`-difference set in `ZMod (q ^ 2 + q + 1)`. -/
 theorem exists_isDifferenceSet_planar_of_isPrimePow {q : ℕ} (hq : IsPrimePow q) :
@@ -856,10 +903,12 @@ theorem exists_isDifferenceSet_planar_of_isPrimePow {q : ℕ} (hq : IsPrimePow q
   have hcard : Fintype.card (GaloisField p e) = q := by
     rw [← Nat.card_eq_fintype_card, GaloisField.card p e he.ne', hpe]
   exact exists_isDifferenceSet_planar_of_field (GaloisField p e) hcard
+
 /-- Degenerate `q = 0` planar difference set `{0}` in `ZMod 1`. -/
 theorem exists_isDifferenceSet_planar_zero :
     ∃ D : Finset (ZMod 1), D.IsDifferenceSet 1 1 1 :=
   ⟨{0}, ZMod.card 1, card_singleton 0, fun d hd ↦ False.elim (hd (Subsingleton.elim d 0))⟩
+
 /-- Degenerate `q = 1` planar difference set `{0, 1}` in `ZMod 3`. -/
 theorem exists_isDifferenceSet_planar_one : ∃ D : Finset (ZMod 3), D.IsDifferenceSet 3 2 1 :=
   ⟨{0, 1}, by rw [isDifferenceSet_iff, ZMod.card 3]; decide⟩
@@ -875,6 +924,7 @@ theorem exists_cyclicProjectivePlane_of_isPrimePow {q : ℕ} (hq : IsPrimePow q)
         Nonempty (ProjectivePlane (ZMod (q ^ 2 + q + 1)) (CyclicLine (q ^ 2 + q + 1) D)) := by
   obtain ⟨D, hD⟩ := Finset.exists_isDifferenceSet_planar_of_isPrimePow hq
   exact ⟨D, hD, ⟨CyclicLine.projectivePlaneOfIsDifferenceSet hq.two_le rfl hD⟩⟩
+
 /-- Strengthened form of `Configuration.exists_cyclicProjectivePlane_of_isPrimePow` recording that
 the constructed cyclic projective plane has order equal to `q`. -/
 theorem exists_cyclicProjectivePlane_order_eq_of_isPrimePow {q : ℕ} (hq : IsPrimePow q) :
@@ -886,36 +936,46 @@ theorem exists_cyclicProjectivePlane_order_eq_of_isPrimePow {q : ℕ} (hq : IsPr
   obtain ⟨D, hD⟩ := Finset.exists_isDifferenceSet_planar_of_isPrimePow hq
   exact ⟨D, CyclicLine.projectivePlaneOfIsDifferenceSet hq.two_le rfl hD, hD,
     CyclicLine.order_eq_of_isDifferenceSet hq.two_le rfl hD⟩
+
 /-- Singer's planar `(13, 4, 1)`-difference set `{0, 1, 3, 9}` in `ZMod 13`, realizing the cyclic
 projective plane `PG(2, 3)` of order `3`. -/
 def singerThirteenDiffSet : Finset (ZMod 13) := {0, 1, 3, 9}
+
 /-- Definitional unfolding of `Configuration.singerThirteenDiffSet`. -/
 lemma singerThirteenDiffSet_def : singerThirteenDiffSet = ({0, 1, 3, 9} : Finset (ZMod 13)) := rfl
+
 /-- Membership characterization for `Configuration.singerThirteenDiffSet`. -/
 @[simp, grind =] lemma mem_singerThirteenDiffSet {x : ZMod 13} :
     x ∈ singerThirteenDiffSet ↔ x = 0 ∨ x = 1 ∨ x = 3 ∨ x = 9 := by simp [singerThirteenDiffSet]
+
 /-- The Singer difference set `{0, 1, 3, 9}` in `ZMod 13` has cardinality `4`. -/
 @[simp, grind =] lemma card_singerThirteenDiffSet : #singerThirteenDiffSet = 4 := by decide
+
 /-- `{0, 1, 3, 9}` is a planar `(13, 4, 1)`-difference set in `ZMod 13`. -/
 theorem isDifferenceSet_singerThirteenDiffSet : singerThirteenDiffSet.IsDifferenceSet 13 4 1 := by
   rw [Finset.isDifferenceSet_iff, ZMod.card 13, singerThirteenDiffSet_def]; decide
+
 /-- Over `ZMod 3`, the zero locus in `ZMod 13` of `FiniteField.singerRecurrence 0 1 2` is
 `Configuration.singerThirteenDiffSet = {0, 1, 3, 9}`. -/
 theorem singerRecurrence_filter_eq_singerThirteenDiffSet :
     ((Finset.univ : Finset (ZMod 13)).filter fun k ↦
       FiniteField.singerRecurrence (0 : ZMod 3) 1 2 k.val = 0) = singerThirteenDiffSet := by
   rw [singerThirteenDiffSet_def]; decide
+
 /-- Line type of the cyclic projective plane `PG(2, 3)` on `ZMod 13`. -/
 abbrev SingerThirteenCyclicLine : Type := CyclicLine 13 singerThirteenDiffSet
+
 /-- `(ZMod 13, SingerThirteenCyclicLine)` is a `Configuration.ProjectivePlane`. -/
 noncomputable instance instProjectivePlaneSingerThirteen :
     ProjectivePlane (ZMod 13) SingerThirteenCyclicLine :=
   CyclicLine.projectivePlaneOfIsDifferenceSet (q := 3) (by decide) (by decide)
     isDifferenceSet_singerThirteenDiffSet
+
 /-- The cyclic projective plane `(ZMod 13, SingerThirteenCyclicLine)` has order `3`. -/
 theorem order_singerThirteen_eq : ProjectivePlane.order (ZMod 13) SingerThirteenCyclicLine = 3 :=
   CyclicLine.order_eq_of_isDifferenceSet (q := 3) (by decide) (by decide)
     isDifferenceSet_singerThirteenDiffSet
+
 /-- Under `Configuration.cyclicPolarity 13 singerThirteenDiffSet`, `0` is an absolute point while
 `1` is not an absolute point. -/
 theorem exists_absolute_and_nonAbsolute_singerThirteen :
@@ -923,11 +983,13 @@ theorem exists_absolute_and_nonAbsolute_singerThirteen :
       ¬ IsAbsolutePoint (cyclicPolarity 13 singerThirteenDiffSet) (1 : ZMod 13) := by
   rw [isAbsolutePoint_cyclicPolarity_iff, isAbsolutePoint_cyclicPolarity_iff,
     singerThirteenDiffSet_def]; decide
+
 /-- Negative non-tautology witness on `ZMod 13`: `{0, 1, 2, 3}` has cardinality `4` on
 `[Nontrivial]` carrier `ZMod 13`, yet fails to be a `(13, 4, 1)`-difference set. -/
 theorem not_isDifferenceSet_zero_one_two_three_zmod_thirteen :
     ¬ ({0, 1, 2, 3} : Finset (ZMod 13)).IsDifferenceSet 13 4 1 := by
   rw [Finset.isDifferenceSet_iff, ZMod.card 13]; decide
+
 /-- Negative geometric witness on `ZMod 13`: `(ZMod 13, CyclicLine 13 {0, 1, 2, 3})` admits no
 `Configuration.ProjectivePlane` structure. -/
 theorem not_nonempty_projectivePlane_zero_one_two_three_zmod_thirteen :

@@ -104,17 +104,27 @@ variable {M : VonNeumannAlgebra H}
 def equiv : Ultraweak M ≃ M := ⟨toElem, ofElem, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 instance : AddCommGroup (Ultraweak M) := equiv.addCommGroup
+
 noncomputable instance : Module ℂ (Ultraweak M) := equiv.addEquiv.module ℂ
+
 noncomputable instance : Ring (Ultraweak M) := equiv.ring
+
 noncomputable instance : StarRing (Ultraweak M) := equiv.starRing
 
 @[simp] theorem toElem_zero : (0 : Ultraweak M).toElem = 0 := rfl
+
 @[simp] theorem toElem_one : (1 : Ultraweak M).toElem = 1 := rfl
+
 @[simp] theorem toElem_add (x y : Ultraweak M) : (x + y).toElem = x.toElem + y.toElem := rfl
+
 @[simp] theorem toElem_neg (x : Ultraweak M) : (-x).toElem = -x.toElem := rfl
+
 @[simp] theorem toElem_sub (x y : Ultraweak M) : (x - y).toElem = x.toElem - y.toElem := rfl
+
 @[simp] theorem toElem_mul (x y : Ultraweak M) : (x * y).toElem = x.toElem * y.toElem := rfl
+
 @[simp] theorem toElem_star (x : Ultraweak M) : (star x).toElem = star x.toElem := rfl
+
 @[simp] theorem toElem_smul (c : ℂ) (x : Ultraweak M) : (c • x).toElem = c • x.toElem := rfl
 
 /-- Linear inclusion of `Ultraweak M` into `ContinuousLinearMapUltraweak ℂ H H`. -/

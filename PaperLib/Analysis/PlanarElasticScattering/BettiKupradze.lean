@@ -55,43 +55,54 @@ section BettiDefinitions
 
 /-- Complex-bilinear dot pairing `w • z = w_0 z_0 + w_1 z_1` on `EuclideanSpace ℂ (Fin 2)`. -/
 def planarBilinDot (w z : EuclideanSpace ℂ (Fin 2)) : ℂ := w 0 * z 0 + w 1 * z 1
+
 /-- Definitional unfolding of `planarBilinDot`. -/
 lemma planarBilinDot_def (w z : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot w z = w 0 * z 0 + w 1 * z 1 := rfl
+
 /-- The complex-bilinear dot pairing vanishes when the left argument is `0`. -/
 @[simp, grind =] lemma planarBilinDot_zero_left (z : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot 0 z = 0 := by simp [planarBilinDot_def]
+
 /-- The complex-bilinear dot pairing vanishes when the right argument is `0`. -/
 @[simp, grind =] lemma planarBilinDot_zero_right (w : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot w 0 = 0 := by simp [planarBilinDot_def]
+
 /-- Symmetry `w • z = z • w` of `planarBilinDot`. -/
 lemma planarBilinDot_comm (w z : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot w z = planarBilinDot z w := by
   rw [planarBilinDot_def, planarBilinDot_def]; ring
+
 /-- Left additivity of `planarBilinDot`. -/
 lemma planarBilinDot_add_left (w₁ w₂ z : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot (w₁ + w₂) z = planarBilinDot w₁ z + planarBilinDot w₂ z := by
   simp only [planarBilinDot_def, PiLp.add_apply]; ring
+
 /-- Right additivity of `planarBilinDot`. -/
 lemma planarBilinDot_add_right (w z₁ z₂ : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot w (z₁ + z₂) = planarBilinDot w z₁ + planarBilinDot w z₂ := by
   simp only [planarBilinDot_def, PiLp.add_apply]; ring
+
 /-- Left subtractivity of `planarBilinDot`. -/
 lemma planarBilinDot_sub_left (w₁ w₂ z : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot (w₁ - w₂) z = planarBilinDot w₁ z - planarBilinDot w₂ z := by
   simp only [planarBilinDot_def, PiLp.sub_apply]; ring
+
 /-- Right subtractivity of `planarBilinDot`. -/
 lemma planarBilinDot_sub_right (w z₁ z₂ : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot w (z₁ - z₂) = planarBilinDot w z₁ - planarBilinDot w z₂ := by
   simp only [planarBilinDot_def, PiLp.sub_apply]; ring
+
 /-- Left complex scalar homogeneity of `planarBilinDot`. -/
 @[simp, grind =] lemma planarBilinDot_smul_left (c : ℂ) (w z : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot (c • w) z = c * planarBilinDot w z := by
   simp only [planarBilinDot_def, PiLp.smul_apply, smul_eq_mul]; ring
+
 /-- Right complex scalar homogeneity of `planarBilinDot`. -/
 @[simp, grind =] lemma planarBilinDot_smul_right (c : ℂ) (w z : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot w (c • z) = c * planarBilinDot w z := by
   simp only [planarBilinDot_def, PiLp.smul_apply, smul_eq_mul]; ring
+
 /-- Evaluation of `planarBilinDot` on vectors constructed via `planarVecMk`. -/
 @[simp, grind =] lemma planarBilinDot_planarVecMk (w₀ w₁ z₀ z₁ : ℂ) :
     planarBilinDot (planarVecMk w₀ w₁) (planarVecMk z₀ z₁) = w₀ * z₀ + w₁ * z₁ := by
@@ -119,6 +130,7 @@ noncomputable def bettiCurrentBilin (lam mu : ℝ)
   planarVecMk
     (∑ i : Fin 2, (cauchyStress lam mu u x i 0 * v x i - u x i * cauchyStress lam mu v x i 0))
     (∑ i : Fin 2, (cauchyStress lam mu u x i 1 * v x i - u x i * cauchyStress lam mu v x i 1))
+
 /-- Definitional unfolding of `bettiCurrentBilin`. -/
 lemma bettiCurrentBilin_def (lam mu : ℝ)
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -127,6 +139,7 @@ lemma bettiCurrentBilin_def (lam mu : ℝ)
         (∑ i : Fin 2, (cauchyStress lam mu u x i 0 * v x i - u x i * cauchyStress lam mu v x i 0))
         (∑ i : Fin 2,
           (cauchyStress lam mu u x i 1 * v x i - u x i * cauchyStress lam mu v x i 1)) := rfl
+
 /-- Coordinate evaluation of the complex-bilinear Betti current `bettiCurrentBilin`. -/
 @[simp, grind =] lemma bettiCurrentBilin_apply (lam mu : ℝ)
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -134,6 +147,7 @@ lemma bettiCurrentBilin_def (lam mu : ℝ)
     bettiCurrentBilin lam mu u v x j =
       ∑ i : Fin 2, (cauchyStress lam mu u x i j * v x i - u x i * cauchyStress lam mu v x i j) := by
   fin_cases j <;> rfl
+
 /-- The complex-bilinear Betti current vanishes identically on the diagonal `u = v`. -/
 @[simp, grind =] lemma bettiCurrentBilin_self (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -157,6 +171,7 @@ noncomputable def bettiCurrentSesq (lam mu : ℝ)
       (star (cauchyStress lam mu u x i 0) * v x i - star (u x i) * cauchyStress lam mu v x i 0))
     (∑ i : Fin 2,
       (star (cauchyStress lam mu u x i 1) * v x i - star (u x i) * cauchyStress lam mu v x i 1))
+
 /-- Definitional unfolding of `bettiCurrentSesq`. -/
 lemma bettiCurrentSesq_def (lam mu : ℝ)
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -166,6 +181,7 @@ lemma bettiCurrentSesq_def (lam mu : ℝ)
           (star (cauchyStress lam mu u x i 0) * v x i - star (u x i) * cauchyStress lam mu v x i 0))
         (∑ i : Fin 2, (star (cauchyStress lam mu u x i 1) * v x i -
           star (u x i) * cauchyStress lam mu v x i 1)) := rfl
+
 /-- Coordinate evaluation of the Hermitian Betti current `bettiCurrentSesq`. -/
 @[simp, grind =] lemma bettiCurrentSesq_apply (lam mu : ℝ)
     (u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -193,10 +209,12 @@ noncomputable def elasticPowerFlux (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (nu x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (⟪u x, conormalTraction lam mu u nu x⟫_ℂ).im
+
 /-- Definitional unfolding of `elasticPowerFlux`. -/
 lemma elasticPowerFlux_def (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (nu x : EuclideanSpace ℝ (Fin 2)) :
     elasticPowerFlux lam mu u nu x = (⟪u x, conormalTraction lam mu u nu x⟫_ℂ).im := rfl
+
 /-- The outward elastic power flux vanishes across the zero normal vector. -/
 @[simp, grind =] lemma elasticPowerFlux_zero_normal (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -213,6 +231,7 @@ noncomputable def elasticPoyntingVec (lam mu : ℝ)
   planarRealVecMk
     (∑ i : Fin 2, star (u x i) * cauchyStress lam mu u x i 0).im
     (∑ i : Fin 2, star (u x i) * cauchyStress lam mu u x i 1).im
+
 /-- Definitional unfolding of `elasticPoyntingVec`. -/
 lemma elasticPoyntingVec_def (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -220,12 +239,14 @@ lemma elasticPoyntingVec_def (lam mu : ℝ)
       planarRealVecMk
         (∑ i : Fin 2, star (u x i) * cauchyStress lam mu u x i 0).im
         (∑ i : Fin 2, star (u x i) * cauchyStress lam mu u x i 1).im := rfl
+
 /-- Coordinate evaluation of the elastic Poynting energy-flux vector `elasticPoyntingVec`. -/
 @[simp, grind =] lemma elasticPoyntingVec_apply (lam mu : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) (j : Fin 2) :
     elasticPoyntingVec lam mu u x j =
       (∑ i : Fin 2, star (u x i) * cauchyStress lam mu u x i j).im := by fin_cases j <;> rfl
+
 private lemma star_sub_self_eq_neg_two_I_mul_im (z : ℂ) :
     star z - z = -(2 : ℂ) * Complex.I * (z.im : ℂ) := by
   refine Complex.ext (by simp) (by simp; ring)
@@ -249,17 +270,20 @@ lemma bettiCurrentSesq_self_apply (lam mu : ℝ)
 noncomputable def planarRealDiv (F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   fderiv ℝ (fun y ↦ F y 0) x (planarBasis 0) + fderiv ℝ (fun y ↦ F y 1) x (planarBasis 1)
+
 /-- Definitional unfolding of `planarRealDiv`. -/
 lemma planarRealDiv_def (F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarRealDiv F x =
       fderiv ℝ (fun y ↦ F y 0) x (planarBasis 0) +
         fderiv ℝ (fun y ↦ F y 1) x (planarBasis 1) := rfl
+
 /-- Sum form `∑ j : Fin 2, ∂_j F_j(x)` of the real planar divergence `planarRealDiv`. -/
 lemma planarRealDiv_eq_sum (F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) :
     planarRealDiv F x = ∑ j : Fin 2, fderiv ℝ (fun y ↦ F y j) x (planarBasis j) := by
   rw [Fin.sum_univ_two, planarRealDiv_def]
+
 /-- The real planar divergence of the zero vector field vanishes. -/
 @[simp, grind =] lemma planarRealDiv_zero (x : EuclideanSpace ℝ (Fin 2)) :
     planarRealDiv 0 x = 0 := by simp [planarRealDiv_def]
@@ -285,6 +309,7 @@ private lemma differentiableAt_cauchyStress_entry (lam mu : ℝ)
   rw [heq]
   exact ((hdiv.const_mul (lam : ℂ)).mul_const _).add
     (((hpart i j).add (hpart j i)).const_mul (mu : ℂ))
+
 private lemma differentiableAt_star_fn {f : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (hf : DifferentiableAt ℝ f x) :
     DifferentiableAt ℝ (fun y ↦ star (f y)) x :=
@@ -401,6 +426,7 @@ theorem planarDiv_bettiCurrentSesq (lam mu : ℝ)
       ext y; simp [star_mul', mul_comm]
     rw [hsub, planarPartial_sub j hf1 hf2, hstar_fn, planarPartial_star]
   rw [hdiv, hb1, hb2]; ring
+
 private lemma contDiffAt_conjPlanarVec {n : ℕ∞ω}
     {u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
     {x : EuclideanSpace ℝ (Fin 2)} (hu : ContDiffAt ℝ n u x) :
@@ -416,6 +442,7 @@ private lemma contDiffAt_conjPlanarVec {n : ℕ∞ω}
     Complex.conjCLE.toContinuousLinearMap).continuousLinearMap_comp (L 0)).add
     (((hu.coord 1).continuousLinearMap_comp
       Complex.conjCLE.toContinuousLinearMap).continuousLinearMap_comp (L 1))
+
 private lemma lameNavierOp_conjPlanarVec (lam mu : ℝ)
     {u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
     {x : EuclideanSpace ℝ (Fin 2)} (hu : ContDiffAt ℝ 2 u x) :
@@ -568,11 +595,13 @@ section KupradzeRadiation
 noncomputable def longitudinalProj (xhat : EuclideanSpace ℝ (Fin 2))
     (w : EuclideanSpace ℂ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   (planarBilinDot (planarVecMk (xhat 0 : ℂ) (xhat 1 : ℂ)) w) • planarVecMk (xhat 0 : ℂ) (xhat 1 : ℂ)
+
 /-- Definitional unfolding of `longitudinalProj`. -/
 lemma longitudinalProj_def (xhat : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℂ (Fin 2)) :
     longitudinalProj xhat w =
       (planarBilinDot (planarVecMk (xhat 0 : ℂ) (xhat 1 : ℂ)) w) •
         planarVecMk (xhat 0 : ℂ) (xhat 1 : ℂ) := rfl
+
 /-- Coordinate evaluation of the longitudinal projection `longitudinalProj xhat w`. -/
 @[simp, grind =] lemma longitudinalProj_apply (xhat : EuclideanSpace ℝ (Fin 2))
     (w : EuclideanSpace ℂ (Fin 2)) (i : Fin 2) :
@@ -589,16 +618,19 @@ theorem longitudinalProj_eq_inner_smul (xhat : EuclideanSpace ℝ (Fin 2))
 /-- The longitudinal projection maps `0` to `0`. -/
 @[simp, grind =] lemma longitudinalProj_zero (xhat : EuclideanSpace ℝ (Fin 2)) :
     longitudinalProj xhat 0 = 0 := by simp [longitudinalProj_def]
+
 /-- Additivity of `longitudinalProj`. -/
 lemma longitudinalProj_add (xhat : EuclideanSpace ℝ (Fin 2)) (w₁ w₂ : EuclideanSpace ℂ (Fin 2)) :
     longitudinalProj xhat (w₁ + w₂) = longitudinalProj xhat w₁ + longitudinalProj xhat w₂ := by
   rw [longitudinalProj_def, planarBilinDot_add_right, add_smul, ← longitudinalProj_def,
     ← longitudinalProj_def]
+
 /-- Subtractivity of `longitudinalProj`. -/
 lemma longitudinalProj_sub (xhat : EuclideanSpace ℝ (Fin 2)) (w₁ w₂ : EuclideanSpace ℂ (Fin 2)) :
     longitudinalProj xhat (w₁ - w₂) = longitudinalProj xhat w₁ - longitudinalProj xhat w₂ := by
   rw [longitudinalProj_def, planarBilinDot_sub_right, sub_smul, ← longitudinalProj_def,
     ← longitudinalProj_def]
+
 /-- Complex scalar homogeneity of `longitudinalProj`. -/
 @[simp, grind =] lemma longitudinalProj_smul (xhat : EuclideanSpace ℝ (Fin 2)) (c : ℂ)
     (w : EuclideanSpace ℂ (Fin 2)) :
@@ -609,33 +641,41 @@ lemma longitudinalProj_sub (xhat : EuclideanSpace ℝ (Fin 2)) (w₁ w₂ : Eucl
 `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def transverseProj (xhat : EuclideanSpace ℝ (Fin 2))
     (w : EuclideanSpace ℂ (Fin 2)) : EuclideanSpace ℂ (Fin 2) := w - longitudinalProj xhat w
+
 /-- Definitional unfolding of `transverseProj`. -/
 lemma transverseProj_def (xhat : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℂ (Fin 2)) :
     transverseProj xhat w = w - longitudinalProj xhat w := rfl
+
 /-- Coordinate evaluation of the transverse projection `transverseProj xhat w`. -/
 @[simp, grind =] lemma transverseProj_apply (xhat : EuclideanSpace ℝ (Fin 2))
     (w : EuclideanSpace ℂ (Fin 2)) (i : Fin 2) :
     transverseProj xhat w i = w i - longitudinalProj xhat w i := rfl
+
 /-- Completeness identity `Π_p(x̂) w + Π_s(x̂) w = w` for the complementary projections. -/
 @[simp, grind =] lemma longitudinalProj_add_transverseProj (xhat : EuclideanSpace ℝ (Fin 2))
     (w : EuclideanSpace ℂ (Fin 2)) : longitudinalProj xhat w + transverseProj xhat w = w := by
   rw [transverseProj_def, add_sub_cancel]
+
 /-- The transverse projection maps `0` to `0`. -/
 @[simp, grind =] lemma transverseProj_zero (xhat : EuclideanSpace ℝ (Fin 2)) :
     transverseProj xhat 0 = 0 := by simp [transverseProj_def]
+
 /-- Additivity of `transverseProj`. -/
 lemma transverseProj_add (xhat : EuclideanSpace ℝ (Fin 2)) (w₁ w₂ : EuclideanSpace ℂ (Fin 2)) :
     transverseProj xhat (w₁ + w₂) = transverseProj xhat w₁ + transverseProj xhat w₂ := by
   rw [transverseProj_def, transverseProj_def, transverseProj_def, longitudinalProj_add]; abel
+
 /-- Subtractivity of `transverseProj`. -/
 lemma transverseProj_sub (xhat : EuclideanSpace ℝ (Fin 2)) (w₁ w₂ : EuclideanSpace ℂ (Fin 2)) :
     transverseProj xhat (w₁ - w₂) = transverseProj xhat w₁ - transverseProj xhat w₂ := by
   rw [transverseProj_def, transverseProj_def, transverseProj_def, longitudinalProj_sub]; abel
+
 /-- Complex scalar homogeneity of `transverseProj`. -/
 @[simp, grind =] lemma transverseProj_smul (xhat : EuclideanSpace ℝ (Fin 2)) (c : ℂ)
     (w : EuclideanSpace ℂ (Fin 2)) :
     transverseProj xhat (c • w) = c • transverseProj xhat w := by
   rw [transverseProj_def, longitudinalProj_smul, ← smul_sub, ← transverseProj_def]
+
 private lemma norm_sq_eq_one_coords {xhat : EuclideanSpace ℝ (Fin 2)} (hx : ‖xhat‖ = 1) :
     (xhat 0 : ℂ) ^ 2 + (xhat 1 : ℂ) ^ 2 = 1 := by
   have hsq : ‖xhat‖ ^ 2 = 1 := by rw [hx]; norm_num
@@ -735,18 +775,21 @@ noncomputable def radiationImpedanceOp (lam mu kp ks : ℝ) (xhat : EuclideanSpa
     (w : EuclideanSpace ℂ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   (((lam + 2 * mu) * kp : ℝ) : ℂ) • longitudinalProj xhat w +
     ((mu * ks : ℝ) : ℂ) • transverseProj xhat w
+
 /-- Definitional unfolding of `radiationImpedanceOp`. -/
 lemma radiationImpedanceOp_def (lam mu kp ks : ℝ) (xhat : EuclideanSpace ℝ (Fin 2))
     (w : EuclideanSpace ℂ (Fin 2)) :
     radiationImpedanceOp lam mu kp ks xhat w =
       (((lam + 2 * mu) * kp : ℝ) : ℂ) • longitudinalProj xhat w +
         ((mu * ks : ℝ) : ℂ) • transverseProj xhat w := rfl
+
 /-- Coordinate evaluation of the radiation impedance operator `radiationImpedanceOp`. -/
 @[simp, grind =] lemma radiationImpedanceOp_apply (lam mu kp ks : ℝ)
     (xhat : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℂ (Fin 2)) (i : Fin 2) :
     radiationImpedanceOp lam mu kp ks xhat w i =
       (((lam + 2 * mu) * kp : ℝ) : ℂ) * longitudinalProj xhat w i +
         ((mu * ks : ℝ) : ℂ) * transverseProj xhat w i := rfl
+
 /-- The radiation impedance operator maps `0` to `0`. -/
 @[simp, grind =] lemma radiationImpedanceOp_zero (lam mu kp ks : ℝ)
     (xhat : EuclideanSpace ℝ (Fin 2)) :
@@ -760,6 +803,7 @@ lemma longitudinalProj_radiationImpedanceOp {lam mu kp ks : ℝ}
   rw [radiationImpedanceOp_def, longitudinalProj_add, longitudinalProj_smul,
     longitudinalProj_smul, longitudinalProj_idem hx, longitudinalProj_transverseProj hx,
     smul_zero, add_zero]
+
 /-- Transverse eigenvalue action `Π_s(x̂) (Z(x̂) w) = μ k_s Π_s(x̂) w` for `‖x̂‖ = 1`. -/
 lemma transverseProj_radiationImpedanceOp {lam mu kp ks : ℝ}
     {xhat : EuclideanSpace ℝ (Fin 2)} (hx : ‖xhat‖ = 1) (w : EuclideanSpace ℂ (Fin 2)) :
@@ -775,6 +819,7 @@ noncomputable def kupradzeTractionResidual (lam mu kp ks : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (xhat x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   conormalTraction lam mu u xhat x - Complex.I • radiationImpedanceOp lam mu kp ks xhat (u x)
+
 /-- Definitional unfolding of `kupradzeTractionResidual`. -/
 lemma kupradzeTractionResidual_def (lam mu kp ks : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -782,6 +827,7 @@ lemma kupradzeTractionResidual_def (lam mu kp ks : ℝ)
     kupradzeTractionResidual lam mu kp ks u xhat x =
       conormalTraction lam mu u xhat x -
         Complex.I • radiationImpedanceOp lam mu kp ks xhat (u x) := rfl
+
 /-- Coordinate evaluation of the outgoing Kupradze traction residual `kupradzeTractionResidual`. -/
 @[simp, grind =] lemma kupradzeTractionResidual_apply (lam mu kp ks : ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -799,6 +845,7 @@ lemma longitudinalProj_kupradzeTractionResidual {lam mu kp ks : ℝ}
         Complex.I • (((lam + 2 * mu) * kp : ℝ) : ℂ) • longitudinalProj xhat (u x) := by
   rw [kupradzeTractionResidual_def, longitudinalProj_sub, longitudinalProj_smul,
     longitudinalProj_radiationImpedanceOp hx]
+
 /-- Transverse projection of the outgoing Kupradze traction residual for `‖x̂‖ = 1`. -/
 lemma transverseProj_kupradzeTractionResidual {lam mu kp ks : ℝ}
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
@@ -814,22 +861,27 @@ lemma transverseProj_kupradzeTractionResidual {lam mu kp ks : ℝ}
 noncomputable def radialDerivVec (w : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   if x = 0 then 0 else fderiv ℝ w x (‖x‖⁻¹ • x)
+
 /-- Definitional unfolding of `radialDerivVec`. -/
 lemma radialDerivVec_def (w : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) :
     radialDerivVec w x = if x = 0 then 0 else fderiv ℝ w x (‖x‖⁻¹ • x) := rfl
+
 /-- The radial directional derivative is defined to be `0` at the origin `x = 0`. -/
 @[simp, grind =] lemma radialDerivVec_zero_pt
     (w : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) :
     radialDerivVec w 0 = 0 := by simp [radialDerivVec_def]
+
 /-- Away from the origin (`x ≠ 0`), `radialDerivVec w x` evaluates the Fréchet derivative along
 `‖x‖⁻¹ • x`. -/
 lemma radialDerivVec_of_ne_zero (w : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2))
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
     radialDerivVec w x = fderiv ℝ w x (‖x‖⁻¹ • x) := by simp [radialDerivVec_def, hx]
+
 /-- The radial directional derivative of a constant vector field vanishes. -/
 @[simp] lemma radialDerivVec_const (c : EuclideanSpace ℂ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
     radialDerivVec (fun _ ↦ c) x = 0 := by simp [radialDerivVec_def]
+
 /-- The radial directional derivative of the zero vector field vanishes. -/
 @[simp, grind =] lemma radialDerivVec_zero (x : EuclideanSpace ℝ (Fin 2)) :
     radialDerivVec 0 x = 0 := by simp [radialDerivVec_def]
@@ -929,6 +981,7 @@ theorem not_isKupradzeRadiating_const {kp : ℝ} (ks : ℝ) {c : EuclideanSpace 
       (cocompact (EuclideanSpace ℝ (Fin 2))) atTop :=
     (Real.tendsto_sqrt_atTop.comp tendsto_norm_cocompact_atTop).atTop_mul_const hpos
   exact not_tendsto_nhds_of_tendsto_atTop hatTop 0 h1
+
 private lemma norm_sub_I_smul_div_eq {Z : ℝ} (hZ : 0 < Z) (a b : EuclideanSpace ℂ (Fin 2)) :
     ‖a - Complex.I • (Z : ℂ) • b‖ ^ 2 / Z = ‖a‖ ^ 2 / Z + Z * ‖b‖ ^ 2 - 2 * (⟪b, a⟫_ℂ).im := by
   have hZne : Z ≠ 0 := hZ.ne'
@@ -1009,6 +1062,7 @@ theorem eq_zero_and_conormalTraction_eq_zero_of_powerFlux_nonpos {lam mu kp ks :
     rw [← norm_sq_longitudinalProj_add_transverseProj hxhat (u x), hu_p_sq, hu_s_sq, add_zero])
   rw [kupradzeTractionResidual_def, hux, radiationImpedanceOp_zero, smul_zero, sub_zero] at hres
   exact ⟨hux, hres⟩
+
 private lemma conormalTraction_add (lam mu : ℝ)
     {u v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
     (nu : EuclideanSpace ℝ (Fin 2)) {x : EuclideanSpace ℝ (Fin 2)}

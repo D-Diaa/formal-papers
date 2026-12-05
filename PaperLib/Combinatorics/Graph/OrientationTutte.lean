@@ -603,6 +603,7 @@ section TotallyCyclicOrientations
 variable {V : Type u} {E : Type v} {G : Graph V E}
 
 local instance instFiniteOrientationTC [Finite E(G)] : Finite G.Orientation := Orientation.finite G
+
 local instance instFiniteSignedTC [Finite E(G)] : Finite G.SignedOrientation :=
   SignedOrientation.finite G
 

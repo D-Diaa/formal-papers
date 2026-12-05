@@ -43,6 +43,7 @@ def koszul2D1 (u v : M →ₗ[R] M) : M × M →ₗ[R] M :=
   v.comp (LinearMap.fst R M M) - u.comp (LinearMap.snd R M M)
 
 @[simp] theorem koszul2D0_apply (u v : M →ₗ[R] M) (x : M) : koszul2D0 u v x = (u x, v x) := rfl
+
 @[simp] theorem koszul2D1_apply (u v : M →ₗ[R] M) (xy : M × M) :
     koszul2D1 u v xy = v xy.1 - u xy.2 := rfl
 
@@ -208,8 +209,10 @@ def koszul3D2 (u v w : M →ₗ[R] M) : M × M × M →ₗ[R] M where
 
 @[simp] theorem koszul3D0_apply (u v w : M →ₗ[R] M) (x : M) :
     koszul3D0 u v w x = (u x, v x, w x) := rfl
+
 @[simp] theorem koszul3D1_apply (u v w : M →ₗ[R] M) (x : M × M × M) :
     koszul3D1 u v w x = (w x.2.1 - v x.2.2, w x.1 - u x.2.2, u x.2.1 - v x.1) := rfl
+
 @[simp] theorem koszul3D2_apply (u v w : M →ₗ[R] M) (x : M × M × M) :
     koszul3D2 u v w x = u x.1 - v x.2.1 - w x.2.2 := rfl
 
@@ -232,6 +235,7 @@ theorem koszul3_d2_comp_d1 {u v w : M →ₗ[R] M}
 
 @[simp] theorem koszul3Deg1Equiv_apply (x : M × M × M) :
     koszul3Deg1Equiv (R := R) M x = ((x.1, x.2.1), x.2.2) := rfl
+
 @[simp] theorem koszul3Deg2Equiv_apply (x : M × M × M) :
     koszul3Deg2Equiv (R := R) M x = (-x.2.2, (x.2.1, x.1)) := rfl
 
@@ -267,9 +271,11 @@ def twistedKoszul3D2 (c : R) (φ γ δ : M →ₗ[R] M) : M × M × M →ₗ[R] 
 
 @[simp] theorem twistedKoszul3D0_apply (φ γ δ : M →ₗ[R] M) (x : M) :
     twistedKoszul3D0 φ γ δ x = ((φ - 1) x, (γ - 1) x, δ x) := rfl
+
 @[simp] theorem twistedKoszul3D1_apply (c : R) (φ γ δ : M →ₗ[R] M) (x : M × M × M) :
     twistedKoszul3D1 c φ γ δ x =
       (δ x.2.1 - (γ - 1) x.2.2, δ x.1 - (c • φ - 1) x.2.2, (φ - 1) x.2.1 - (γ - 1) x.1) := rfl
+
 @[simp] theorem twistedKoszul3D2_apply (c : R) (φ γ δ : M →ₗ[R] M) (x : M × M × M) :
     twistedKoszul3D2 c φ γ δ x = (c • φ - 1) x.1 - (γ - 1) x.2.1 - δ x.2.2 := rfl
 

@@ -250,6 +250,7 @@ theorem propSize_literalToProp_le (l : Literal ℕ) : propSize (literalToProp l)
   | l :: C => Proposition.or (literalToProp l) (clauseToProp C)
 
 @[simp] theorem clauseToProp_nil : clauseToProp [] = ⊥ := rfl
+
 @[simp] theorem clauseToProp_cons (l : Literal ℕ) (C : Clause ℕ) :
     clauseToProp (l :: C) = Proposition.or (literalToProp l) (clauseToProp C) := rfl
 

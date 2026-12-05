@@ -66,21 +66,26 @@ noncomputable def sleepSuccessProb (lam : ℝ) : unitInterval :=
   ⟨1 / (1 + max lam 0),
     div_nonneg zero_le_one (by linarith [le_max_right lam 0]),
     (div_le_one (by linarith [le_max_right lam 0])).mpr (by linarith [le_max_right lam 0])⟩
+
 /-- Real value of `sleepSuccessProb lam` when `0 ≤ lam`. -/
 theorem sleepSuccessProb_coe {lam : ℝ} (hlam : 0 ≤ lam) :
     (sleepSuccessProb lam : ℝ) = 1 / (1 + lam) := by simp [sleepSuccessProb, max_eq_left hlam]
+
 /-- `sleepSuccessProb lam` is strictly positive as a real number for every `lam : ℝ`. -/
 theorem sleepSuccessProb_pos (lam : ℝ) : 0 < (sleepSuccessProb lam : ℝ) :=
   div_pos zero_lt_one (by linarith [le_max_right lam 0])
+
 /-- `sleepSuccessProb lam` is nonzero in `unitInterval` for every `lam : ℝ`. -/
 @[simp] theorem sleepSuccessProb_ne_zero (lam : ℝ) : sleepSuccessProb lam ≠ 0 := fun h ↦
   ne_of_gt (sleepSuccessProb_pos lam) (congrArg Subtype.val h)
+
 /-- Complement probability `1 - p = lam / (1 + lam)` for `0 ≤ lam`. -/
 theorem one_sub_sleepSuccessProb_coe {lam : ℝ} (hlam : 0 ≤ lam) :
     1 - (sleepSuccessProb lam : ℝ) = lam / (1 + lam) := by
   rw [sleepSuccessProb_coe hlam]
   have : (1 : ℝ) + lam ≠ 0 := by linarith
   field_simp; ring
+
 /-- At sleep rate `0`, the geometric success probability is `1`. -/
 @[simp] theorem sleepSuccessProb_zero : sleepSuccessProb 0 = 1 := by ext; simp [sleepSuccessProb]
 end SleepParam
@@ -91,48 +96,63 @@ variable {V : Type*} [MeasurableSpace V]
 /-- Single-step movement distribution at site `x`: the uniform measure on `adj x`. -/
 noncomputable def siteMoveStepMeasure (adj : V → Finset V) (x : V) : Measure V :=
   uniformOn (adj x : Set V)
+
 /-- Site-wise i.i.d. movement stack measure on `ℕ → V` at site `x`. -/
 noncomputable def siteMoveStackMeasure (adj : V → Finset V) (x : V) : Measure (ℕ → V) :=
   Measure.infinitePi (fun _ : ℕ ↦ siteMoveStepMeasure adj x)
+
 /-- Product movement stack measure on `V → ℕ → V`. -/
 noncomputable def moveStackMeasure (adj : V → Finset V) : Measure (V → ℕ → V) :=
   Measure.infinitePi (fun x : V ↦ siteMoveStackMeasure adj x)
+
 /-- Site-wise i.i.d. geometric sleep-count stack measure on `ℕ → ℕ` at rate `lam`. -/
 noncomputable def siteSleepStackMeasure (lam : ℝ) : Measure (ℕ → ℕ) :=
   Measure.infinitePi (fun _ : ℕ ↦ geometricMeasure (sleepSuccessProb lam))
+
 /-- Product sleep-count stack measure on `V → ℕ → ℕ` at rate `lam`. -/
 noncomputable def sleepStackMeasure (V : Type*) (lam : ℝ) : Measure (V → ℕ → ℕ) :=
   Measure.infinitePi (fun _ : V ↦ siteSleepStackMeasure lam)
+
 /-- Canonical product measure on `ARWStack V` pushed forward along `(arwStackEquiv V).symm`. -/
 noncomputable def arwStackMeasure (adj : V → Finset V) (lam : ℝ) : Measure (ARWStack V) :=
   ((moveStackMeasure adj).prod (sleepStackMeasure V lam)).map (arwStackEquiv V).symm
+
 /-- `siteSleepStackMeasure lam` is always a probability measure. -/
 instance instIsProbabilityMeasureSiteSleepStackMeasure (lam : ℝ) :
     IsProbabilityMeasure (siteSleepStackMeasure lam) := by
   unfold siteSleepStackMeasure; infer_instance
+
 /-- `sleepStackMeasure V lam` is always a probability measure. -/
 instance instIsProbabilityMeasureSleepStackMeasure (V : Type*) (lam : ℝ) :
     IsProbabilityMeasure (sleepStackMeasure V lam) := by unfold sleepStackMeasure; infer_instance
+
 private lemma measurable_arwStackEquiv : Measurable (arwStackEquiv V) :=
   (arwStackMeasurableEquiv V).measurable
+
 private lemma measurable_arwStackEquiv_symm : Measurable (arwStackEquiv V).symm :=
   (arwStackMeasurableEquiv V).symm.measurable
+
 private lemma measurable_move_site (x : V) : Measurable (fun ω : ARWStack V ↦ ω.move x) :=
   (measurable_pi_apply x).comp measurable_move
+
 private lemma measurable_move_eval (x : V) (k : ℕ) :
     Measurable (fun ω : ARWStack V ↦ ω.move x k) :=
   (measurable_pi_apply k).comp (measurable_move_site x)
+
 private lemma measurable_sleep_site (x : V) : Measurable (fun ω : ARWStack V ↦ ω.sleep x) :=
   (measurable_pi_apply x).comp measurable_sleep
+
 private lemma measurable_sleep_eval (x : V) (k : ℕ) :
     Measurable (fun ω : ARWStack V ↦ ω.sleep x k) :=
   (measurable_pi_apply k).comp (measurable_sleep_site x)
+
 /-- Pushing `arwStackMeasure adj lam` along `arwStackEquiv V` recovers the product law. -/
 theorem map_arwStackEquiv_arwStackMeasure (adj : V → Finset V) (lam : ℝ) :
     (arwStackMeasure adj lam).map (arwStackEquiv V) =
       (moveStackMeasure adj).prod (sleepStackMeasure V lam) := by
   rw [arwStackMeasure, Measure.map_map measurable_arwStackEquiv measurable_arwStackEquiv_symm,
     Equiv.self_comp_symm, Measure.map_id]
+
 /-- `arwStackEquiv V` is measure-preserving from `arwStackMeasure adj lam` to the product law. -/
 theorem measurePreserving_arwStackEquiv (adj : V → Finset V) (lam : ℝ) :
     MeasurePreserving (arwStackEquiv V) (arwStackMeasure adj lam)
@@ -143,15 +163,18 @@ variable [MeasurableSingletonClass V]
 theorem isProbabilityMeasure_siteMoveStepMeasure {adj : V → Finset V} {x : V}
     (hx : (adj x).Nonempty) : IsProbabilityMeasure (siteMoveStepMeasure adj x) :=
   isProbabilityMeasure_uniformOn (adj x).finite_toSet (Finset.coe_nonempty.mpr hx)
+
 /-- `siteMoveStackMeasure adj x` is a probability measure whenever `adj x` is nonempty. -/
 theorem isProbabilityMeasure_siteMoveStackMeasure {adj : V → Finset V} {x : V}
     (hx : (adj x).Nonempty) : IsProbabilityMeasure (siteMoveStackMeasure adj x) := by
   have _ := isProbabilityMeasure_siteMoveStepMeasure hx; unfold siteMoveStackMeasure; infer_instance
+
 /-- `moveStackMeasure adj` is a probability measure whenever every `adj x` is nonempty. -/
 theorem isProbabilityMeasure_moveStackMeasure {adj : V → Finset V}
     (hadj : ∀ x, (adj x).Nonempty) : IsProbabilityMeasure (moveStackMeasure adj) := by
   have _ := fun x ↦ isProbabilityMeasure_siteMoveStackMeasure (hadj x)
   unfold moveStackMeasure; infer_instance
+
 /-- `arwStackMeasure adj lam` is a probability measure whenever every `adj x` is nonempty. -/
 theorem isProbabilityMeasure_arwStackMeasure {adj : V → Finset V}
     (hadj : ∀ x, (adj x).Nonempty) (lam : ℝ) :
@@ -179,6 +202,7 @@ theorem map_move_arwStackMeasure :
   change (arwStackMeasure adj lam).map (Prod.fst ∘ arwStackEquiv V) = _
   rw [← Measure.map_map measurable_fst measurable_arwStackEquiv,
     map_arwStackEquiv_arwStackMeasure, Measure.map_fst_prod, measure_univ, one_smul]
+
 /-- The sleep-count marginal of `arwStackMeasure adj lam` is `sleepStackMeasure V lam`. -/
 theorem map_sleep_arwStackMeasure :
     (arwStackMeasure adj lam).map ARWStack.sleep = sleepStackMeasure V lam := by
@@ -186,6 +210,7 @@ theorem map_sleep_arwStackMeasure :
   change (arwStackMeasure adj lam).map (Prod.snd ∘ arwStackEquiv V) = _
   rw [← Measure.map_map measurable_snd measurable_arwStackEquiv,
     map_arwStackEquiv_arwStackMeasure, Measure.map_snd_prod, measure_univ, one_smul]
+
 /-- Movement stacks and sleep-count stacks are independent under `arwStackMeasure adj lam`. -/
 theorem indepFun_move_sleep_arwStackMeasure :
     IndepFun ARWStack.move ARWStack.sleep (arwStackMeasure adj lam) := by
@@ -194,6 +219,7 @@ theorem indepFun_move_sleep_arwStackMeasure :
     measurable_sleep.aemeasurable, map_move_arwStackMeasure hadj lam,
     map_sleep_arwStackMeasure hadj lam]
   exact map_arwStackEquiv_arwStackMeasure adj lam
+
 /-- Single-site movement stack marginal at site `x`. -/
 theorem map_move_site_arwStackMeasure (x : V) :
     (arwStackMeasure adj lam).map (fun ω ↦ ω.move x) = siteMoveStackMeasure adj x := by
@@ -201,6 +227,7 @@ theorem map_move_site_arwStackMeasure (x : V) :
   change (arwStackMeasure adj lam).map ((fun ξ : V → ℕ → V ↦ ξ x) ∘ ARWStack.move) = _
   rw [← Measure.map_map (measurable_pi_apply x) measurable_move,
     map_move_arwStackMeasure hadj lam, moveStackMeasure, Measure.infinitePi_map_eval]
+
 /-- Single-step movement marginal at `(x, k)`. -/
 theorem map_move_eval_arwStackMeasure (x : V) (k : ℕ) :
     (arwStackMeasure adj lam).map (fun ω ↦ ω.move x k) = siteMoveStepMeasure adj x := by
@@ -208,12 +235,14 @@ theorem map_move_eval_arwStackMeasure (x : V) (k : ℕ) :
   change (arwStackMeasure adj lam).map ((fun s : ℕ → V ↦ s k) ∘ fun ω ↦ ω.move x) = _
   rw [← Measure.map_map (measurable_pi_apply k) (measurable_move_site x),
     map_move_site_arwStackMeasure hadj lam x, siteMoveStackMeasure, Measure.infinitePi_map_eval]
+
 /-- Single-site sleep-count stack marginal at site `x`. -/
 theorem map_sleep_site_arwStackMeasure (x : V) :
     (arwStackMeasure adj lam).map (fun ω ↦ ω.sleep x) = siteSleepStackMeasure lam := by
   change (arwStackMeasure adj lam).map ((fun g : V → ℕ → ℕ ↦ g x) ∘ ARWStack.sleep) = _
   rw [← Measure.map_map (measurable_pi_apply x) measurable_sleep,
     map_sleep_arwStackMeasure hadj lam, sleepStackMeasure, Measure.infinitePi_map_eval]
+
 /-- Single-step sleep-count marginal at `(x, k)`. -/
 theorem map_sleep_eval_arwStackMeasure (x : V) (k : ℕ) :
     (arwStackMeasure adj lam).map (fun ω ↦ ω.sleep x k) =
@@ -221,28 +250,33 @@ theorem map_sleep_eval_arwStackMeasure (x : V) (k : ℕ) :
   change (arwStackMeasure adj lam).map ((fun s : ℕ → ℕ ↦ s k) ∘ fun ω ↦ ω.sleep x) = _
   rw [← Measure.map_map (measurable_pi_apply k) (measurable_sleep_site x),
     map_sleep_site_arwStackMeasure hadj lam x, siteSleepStackMeasure, Measure.infinitePi_map_eval]
+
 private lemma measure_move_eq_uniformOn (x y : V) (k : ℕ) :
     arwStackMeasure adj lam {ω | ω.move x k = y} = uniformOn (adj x : Set V) {y} := by
   rw [show {ω : ARWStack V | ω.move x k = y} = (fun ω ↦ ω.move x k) ⁻¹' {y} from rfl,
     ← Measure.map_apply (measurable_move_eval x k) (measurableSet_singleton y),
     map_move_eval_arwStackMeasure hadj lam x k, siteMoveStepMeasure]
+
 /-- Exact probability that the `k`-th movement from `x` hits a neighbor `y ∈ adj x`. -/
 theorem measure_move_eq_inv_card {x y : V} (hy : y ∈ adj x) (k : ℕ) :
     arwStackMeasure adj lam {ω | ω.move x k = y} = ((adj x).card : ℝ≥0∞)⁻¹ := by
   classical
   rw [measure_move_eq_uniformOn hadj lam x y k, Finset.uniformOn_coe_finset_apply_singleton,
     ite_eq_left hy]
+
 /-- Probability `0` that the `k`-th movement from `x` hits a non-neighbor `y ∉ adj x`. -/
 theorem measure_move_eq_zero_of_notMem {x y : V} (hy : y ∉ adj x) (k : ℕ) :
     arwStackMeasure adj lam {ω | ω.move x k = y} = 0 := by
   classical
   rw [measure_move_eq_uniformOn hadj lam x y k, Finset.uniformOn_coe_finset_apply_singleton,
     ite_eq_right hy]
+
 /-- Real-valued probability that the `k`-th movement from `x` hits `y ∈ adj x`. -/
 theorem measureReal_move_eq {x y : V} (hy : y ∈ adj x) (k : ℕ) :
     (arwStackMeasure adj lam).real {ω | ω.move x k = y} = 1 / ((adj x).card : ℝ) := by
   rw [measureReal_def, measure_move_eq_inv_card hadj lam hy k, ENNReal.toReal_inv,
     ENNReal.toReal_natCast, one_div]
+
 /-- Almost surely under `arwStackMeasure`, the `k`-th movement from `x` lands in `adj x`. -/
 theorem ae_move_mem_adj (x : V) (k : ℕ) :
     ∀ᵐ ω ∂arwStackMeasure adj lam, ω.move x k ∈ adj x := by
@@ -254,11 +288,13 @@ theorem ae_move_mem_adj (x : V) (k : ℕ) :
     measure_compl (adj x).measurableSet (measure_ne_top _ _),
     uniformOn_self (adj x).finite_toSet (Finset.coe_nonempty.mpr (hadj x)),
     measure_univ, tsub_self]
+
 /-- For any finite `Λ`, almost every stack satisfies `ω.move x k ∈ adj x` for `x ∈ Λ, k : ℕ`. -/
 theorem ae_forall_move_mem_adj_finset (Λ : Finset V) :
     ∀ᵐ ω ∂arwStackMeasure adj lam, ∀ x ∈ Λ, ∀ k : ℕ, ω.move x k ∈ adj x :=
   (ae_ball_iff Λ.countable_toSet).mpr fun x _ ↦ ae_all_iff.mpr fun k ↦
     ae_move_mem_adj hadj lam x k
+
 /-- When `V` is countable, almost every stack satisfies `ω.move x k ∈ adj x` for all `x, k`. -/
 theorem ae_forall_move_mem_adj [Countable V] :
     ∀ᵐ ω ∂arwStackMeasure adj lam, ∀ x : V, ∀ k : ℕ, ω.move x k ∈ adj x :=
@@ -277,10 +313,12 @@ theorem measure_sleep_eq (x : V) (k n : ℕ) :
     map_sleep_eval_arwStackMeasure hadj lam x k,
     geometricMeasure_singleton (sleepSuccessProb_ne_zero lam) n,
     one_sub_sleepSuccessProb_coe hlam, sleepSuccessProb_coe hlam]
+
 /-- Probability that no sleep instructions precede the `k`-th movement at `x`, for `0 ≤ lam`. -/
 theorem measure_sleep_zero (x : V) (k : ℕ) :
     arwStackMeasure adj lam {ω | ω.sleep x k = 0} = ENNReal.ofReal (1 / (1 + lam)) := by
   simpa using measure_sleep_eq hadj hlam x k 0
+
 /-- Real-valued probability that `sleepInd ω.sleep x k = 1`, for `0 ≤ lam`. -/
 theorem measureReal_sleepInd_eq_one (x : V) (k : ℕ) :
     (arwStackMeasure adj lam).real {ω | sleepInd ω.sleep x k = 1} = lam / (1 + lam) := by
@@ -293,6 +331,7 @@ theorem measureReal_sleepInd_eq_one (x : V) (k : ℕ) :
     map_sleep_eval_arwStackMeasure hadj lam x k, ← measureReal_def,
     TauCeti.Probability.geometricMeasure_real_Ici (sleepSuccessProb_ne_zero lam) 1,
     pow_one, one_sub_sleepSuccessProb_coe hlam]
+
 /-- Expectation of the real-valued sleep indicator `sleepInd ω.sleep x k`, for `0 ≤ lam`. -/
 theorem integral_sleepInd_eq (x : V) (k : ℕ) :
     ∫ ω, (sleepInd ω.sleep x k : ℝ) ∂arwStackMeasure adj lam = lam / (1 + lam) := by
@@ -320,6 +359,7 @@ private lemma iIndepFun_comp_of_measurePreserving {Ω Ω' ι : Type*} {β : ι �
   rw [← Measure.map_map (by fun_prop) hφ.measurable, hφ.map_eq,
     (iIndepFun_iff_map_fun_eq_infinitePi_map mX).mp hX]
   congr 1; funext i; rw [← hφ.map_eq, Measure.map_map (mX i) hφ.measurable]; rfl
+
 private lemma indepFun_comp_of_measurePreserving {Ω Ω' α β : Type*}
     [MeasurableSpace Ω] [MeasurableSpace Ω'] [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure Ω} {ν : Measure Ω'} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
@@ -346,6 +386,7 @@ theorem iIndepFun_move_site_step (x : V) :
     ⟨measurable_move_site x, map_move_site_arwStackMeasure hadj lam x⟩
     (fun k ↦ measurable_pi_apply k)
     (TauCeti.Probability.iIndepFun_eval_infinitePi (fun _ : ℕ ↦ siteMoveStepMeasure adj x))
+
 /-- The site-wise movement stacks `ω.move x` (`x : V`) are mutually independent. -/
 theorem iIndepFun_move_sites :
     iIndepFun (fun x (ω : ARWStack V) ↦ ω.move x) (arwStackMeasure adj lam) := by
@@ -355,6 +396,7 @@ theorem iIndepFun_move_sites :
   exact iIndepFun_comp_of_measurePreserving ⟨measurable_move, map_move_arwStackMeasure hadj lam⟩
     (fun x ↦ measurable_pi_apply x)
     (TauCeti.Probability.iIndepFun_eval_infinitePi (siteMoveStackMeasure adj))
+
 /-- The doubly indexed movement field `(x, k) ↦ ω.move x k` is mutually independent. -/
 theorem iIndepFun_move_uncurry :
     iIndepFun (fun p : V × ℕ ↦ fun ω : ARWStack V ↦ ω.move p.1 p.2) (arwStackMeasure adj lam) := by
@@ -364,6 +406,7 @@ theorem iIndepFun_move_uncurry :
   exact iIndepFun_comp_of_measurePreserving ⟨measurable_move, map_move_arwStackMeasure hadj lam⟩
     (fun p ↦ by fun_prop) (iIndepFun_uncurry_infinitePi'
       (μ := fun x _ ↦ siteMoveStepMeasure adj x) (X := fun _ _ ↦ id) (fun _ _ ↦ measurable_id))
+
 /-- The site-wise sleep-count stacks `ω.sleep x` (`x : V`) are mutually independent. -/
 theorem iIndepFun_sleep_sites :
     iIndepFun (fun x (ω : ARWStack V) ↦ ω.sleep x) (arwStackMeasure adj lam) := by
@@ -371,6 +414,7 @@ theorem iIndepFun_sleep_sites :
   exact iIndepFun_comp_of_measurePreserving ⟨measurable_sleep, map_sleep_arwStackMeasure hadj lam⟩
     (fun x ↦ measurable_pi_apply x)
     (TauCeti.Probability.iIndepFun_eval_infinitePi (fun _ : V ↦ siteSleepStackMeasure lam))
+
 /-- The doubly indexed sleep counts `(x, k) ↦ ω.sleep x k` are mutually independent. -/
 theorem iIndepFun_sleep_site_step :
     iIndepFun (fun p : V × ℕ ↦ fun ω : ARWStack V ↦ ω.sleep p.1 p.2) (arwStackMeasure adj lam) := by
@@ -379,6 +423,7 @@ theorem iIndepFun_sleep_site_step :
     (fun p ↦ by fun_prop) (iIndepFun_uncurry_infinitePi'
       (μ := fun (_ : V) (_ : ℕ) ↦ geometricMeasure (sleepSuccessProb lam))
       (X := fun _ _ ↦ id) (fun _ _ ↦ measurable_id))
+
 /-- For deterministic `m : V → ℕ`, `(sleepInd ω.sleep x (m x) : ℝ)` (`x : V`) are independent. -/
 theorem iIndepFun_sleepInd_at (m : V → ℕ) :
     iIndepFun (fun x (ω : ARWStack V) ↦ (sleepInd ω.sleep x (m x) : ℝ))
@@ -391,6 +436,7 @@ theorem iIndepFun_sleepInd_at (m : V → ℕ) :
       fun x (ω : ARWStack V) ↦ (sleepInd ω.sleep x (m x) : ℝ) := by
     funext x ω; rw [sleepInd_eq_ite]; by_cases h : 0 < ω.sleep x (m x) <;> simp [f, h]
   simpa only [Function.comp_def, heq] using (iIndepFun_sleep_sites hadj lam).comp f hf
+
 /-- For disjoint `S, T : Set V`, restricted movement σ-algebras on `S` and `T` are independent. -/
 theorem indep_comap_move_restrict_of_disjoint {S T : Set V} (hST : Disjoint S T) :
     Indep (MeasurableSpace.comap (fun ω : ARWStack V ↦ fun x : S ↦ ω.move x) inferInstance)
@@ -400,6 +446,7 @@ theorem indep_comap_move_restrict_of_disjoint {S T : Set V} (hST : Disjoint S T)
     measurable_move_site hST
   rwa [TauCeti.Probability.blockSigma_eq_comap_restrict,
     TauCeti.Probability.blockSigma_eq_comap_restrict] at hind
+
 /-- For disjoint `S, T : Finset V`, the restricted movement σ-algebras are independent. -/
 theorem indep_comap_move_finset_restrict_of_disjoint {S T : Finset V} (hST : Disjoint S T) :
     Indep (MeasurableSpace.comap (fun ω : ARWStack V ↦ fun x : S ↦ ω.move x) inferInstance)
@@ -414,6 +461,7 @@ variable {V : Type*}
 /-- Finite prefix of movement targets on `Λ : Finset V` up to counts `m : V → ℕ`. -/
 def movePrefix (Λ : Finset V) (m : V → ℕ) (ω : ARWStack V) : (x : Λ) → Fin (m x) → V :=
   fun x k ↦ ω.move x k
+
 /-- Pointwise evaluation of `movePrefix`. -/
 @[simp] theorem movePrefix_apply (Λ : Finset V) (m : V → ℕ) (ω : ARWStack V)
     (x : Λ) (k : Fin (m x)) : movePrefix Λ m ω x k = ω.move x k := rfl
@@ -423,6 +471,7 @@ private lemma measurable_pi_of_mem {Ω α : Type*} {γ : α → Type*} {mΩ : Me
     (hf : ∀ a, Measurable[mΩ] (fun ω ↦ f ω a)) : Measurable[mΩ] f := by
   rw [measurable_iff_comap_le, MeasurableSpace.pi, MeasurableSpace.comap_iSup]
   exact iSup_le fun a ↦ by rw [MeasurableSpace.comap_comp]; exact (hf a).comap_le
+
 private lemma measurePreserving_shiftCoord {V α : Type*} [MeasurableSpace α]
     (ρ : V → Measure α) [∀ x, IsProbabilityMeasure (ρ x)] (m : V → ℕ) :
     MeasurePreserving (fun (ξ : V → ℕ → α) x k ↦ ξ x (m x + k))
@@ -437,6 +486,7 @@ variable {V : Type*} [MeasurableSpace V]
 @[fun_prop] theorem measurable_movePrefix (Λ : Finset V) (m : V → ℕ) :
     Measurable (movePrefix Λ m) :=
   Measurable.of_eval fun x ↦ Measurable.of_eval fun k ↦ measurable_move_eval (x : V) (k : ℕ)
+
 /-- Shifting each site stack forward by `m x` movement blocks is measurable. -/
 @[fun_prop] theorem measurable_shiftStack (m : V → ℕ) : Measurable (shiftStack m) := by
   have hm : Measurable (fun ω : ARWStack V ↦ (shiftStack m ω).move) :=
@@ -579,12 +629,15 @@ variable {V : Type*} [AddCommGroup V] [MeasurableSpace V] [MeasurableAdd V]
 /-- Forward evaluation of `arwStackIncrementEquiv`. -/
 @[simp] theorem arwStackIncrementEquiv_apply (ω : ARWStack V) (x : V) :
     arwStackIncrementEquiv V ω x = (fun k ↦ ω.move x k - x, ω.sleep x) := rfl
+
 /-- Movement entry of `(arwStackIncrementEquiv V).symm`. -/
 @[simp] theorem arwStackIncrementEquiv_symm_move (f : V → (ℕ → V) × (ℕ → ℕ)) (x : V) (k : ℕ) :
     ((arwStackIncrementEquiv V).symm f).move x k = (f x).1 k + x := rfl
+
 /-- Sleep-count entry of `(arwStackIncrementEquiv V).symm`. -/
 @[simp] theorem arwStackIncrementEquiv_symm_sleep (f : V → (ℕ → V) × (ℕ → ℕ)) (x : V) (k : ℕ) :
     ((arwStackIncrementEquiv V).symm f).sleep x k = (f x).2 k := rfl
+
 /-- Pushing `arwStackMeasure adj lam` along `arwStackIncrementEquiv V` gives an i.i.d. product. -/
 theorem map_arwStackIncrementEquiv_eq_infinitePi [DecidableEq V] [MeasurableSingletonClass V]
     {adj : V → Finset V} (hadj : ∀ x, (adj x).Nonempty)
@@ -623,6 +676,7 @@ theorem map_arwStackIncrementEquiv_eq_infinitePi [DecidableEq V] [MeasurableSing
     ← Measure.map_prod_map (moveStackMeasure adj) (sleepStackMeasure V lam)
       hmShiftInc measurable_id, Measure.map_id, hmap_move, sleepStackMeasure,
     map_zip_prod_infinitePi]
+
 /-- `arwStackIncrementEquiv V` preserves `arwStackMeasure adj lam` into the i.i.d. product law. -/
 theorem measurePreserving_arwStackIncrementEquiv [DecidableEq V] [MeasurableSingletonClass V]
     {adj : V → Finset V} (hadj : ∀ x, (adj x).Nonempty)
@@ -637,32 +691,39 @@ variable {d : ℕ}
 /-- Spatial lattice shift by `h : Fin d → ℤ` on `ARWStack (Fin d → ℤ)`. -/
 def arwLatticeShift (h : Fin d → ℤ) (ω : ARWStack (Fin d → ℤ)) : ARWStack (Fin d → ℤ) :=
   ⟨fun x k ↦ ω.move (x + h) k - h, fun x k ↦ ω.sleep (x + h) k⟩
+
 /-- Movement entry of `arwLatticeShift h ω`. -/
 @[simp] theorem arwLatticeShift_move (h : Fin d → ℤ) (ω : ARWStack (Fin d → ℤ))
     (x : Fin d → ℤ) (k : ℕ) : (arwLatticeShift h ω).move x k = ω.move (x + h) k - h := rfl
+
 /-- Sleep-count entry of `arwLatticeShift h ω`. -/
 @[simp] theorem arwLatticeShift_sleep (h : Fin d → ℤ) (ω : ARWStack (Fin d → ℤ))
     (x : Fin d → ℤ) (k : ℕ) : (arwLatticeShift h ω).sleep x k = ω.sleep (x + h) k := rfl
+
 /-- Shifting an ARW stack by `0` is the identity. -/
 @[simp] theorem arwLatticeShift_zero (ω : ARWStack (Fin d → ℤ)) :
     arwLatticeShift (0 : Fin d → ℤ) ω = ω :=
   ARWStack.ext (funext fun _ ↦ funext fun _ ↦ by simp) (funext fun _ ↦ funext fun _ ↦ by simp)
+
 /-- Additive shift law for `arwLatticeShift`. -/
 theorem arwLatticeShift_add (h₁ h₂ : Fin d → ℤ) (ω : ARWStack (Fin d → ℤ)) :
     arwLatticeShift (h₁ + h₂) ω = arwLatticeShift h₁ (arwLatticeShift h₂ ω) := by
   refine ARWStack.ext (funext fun x ↦ funext fun k ↦ ?_) (funext fun x ↦ funext fun k ↦ ?_)
   · simp only [arwLatticeShift_move, ← add_assoc, sub_sub, add_comm h₂ h₁]
   · simp only [arwLatticeShift_sleep, add_assoc]
+
 /-- Composing two lattice shifts adds their offsets. -/
 @[simp] theorem arwLatticeShift_arwLatticeShift (h₁ h₂ : Fin d → ℤ) (ω : ARWStack (Fin d → ℤ)) :
     arwLatticeShift h₁ (arwLatticeShift h₂ ω) = arwLatticeShift (h₁ + h₂) ω :=
   (arwLatticeShift_add h₁ h₂ ω).symm
+
 /-- `arwStackIncrementEquiv` intertwines `arwLatticeShift h` with `fun f x ↦ f (x + h)`. -/
 theorem arwStackIncrementEquiv_arwLatticeShift (h : Fin d → ℤ) (ω : ARWStack (Fin d → ℤ)) :
     arwStackIncrementEquiv (Fin d → ℤ) (arwLatticeShift h ω) =
       fun x ↦ arwStackIncrementEquiv (Fin d → ℤ) ω (x + h) := by
   funext x; refine Prod.ext (funext fun k ↦ ?_) rfl
   simp only [arwStackIncrementEquiv_apply, arwLatticeShift_move]; abel
+
 private lemma arwLatticeShift_eq_conj (h : Fin d → ℤ) :
     arwLatticeShift h = (arwStackIncrementEquiv (Fin d → ℤ)).symm ∘
       (fun (f : (Fin d → ℤ) → (ℕ → Fin d → ℤ) × (ℕ → ℕ)) x ↦ f (x + h)) ∘
@@ -670,6 +731,7 @@ private lemma arwLatticeShift_eq_conj (h : Fin d → ℤ) :
   funext ω; exact (arwStackIncrementEquiv (Fin d → ℤ)).injective (by
     simp only [Function.comp_apply, MeasurableEquiv.apply_symm_apply]
     exact arwStackIncrementEquiv_arwLatticeShift h ω)
+
 /-- `arwLatticeShift h` is measurable on `ARWStack (Fin d → ℤ)`. -/
 @[fun_prop] theorem measurable_arwLatticeShift (h : Fin d → ℤ) :
     Measurable (arwLatticeShift h) := by
@@ -677,6 +739,7 @@ private lemma arwLatticeShift_eq_conj (h : Fin d → ℤ) :
   exact (arwStackIncrementEquiv (Fin d → ℤ)).symm.measurable.comp
     ((Measurable.of_eval fun x ↦ measurable_pi_apply (x + h)).comp
       (arwStackIncrementEquiv (Fin d → ℤ)).measurable)
+
 /-- Spatial shift invariance of `arwStackMeasure adj lam` for translation-equivariant `adj`. -/
 theorem measurePreserving_arwLatticeShift {adj : (Fin d → ℤ) → Finset (Fin d → ℤ)}
     (hadj : ∀ x, (adj x).Nonempty) (htrans : ∀ x h, adj (x + h) = (adj x).image (· + h))
@@ -700,6 +763,7 @@ theorem measurePreserving_arwStackIncrementEquiv_latticeNeighbors (d : ℕ) [NeZ
         (siteMoveStackMeasure (latticeNeighbors d) 0).prod (siteSleepStackMeasure lam)) :=
   measurePreserving_arwStackIncrementEquiv (latticeNeighbors_nonempty d) (latticeNeighbors_add d)
     lam
+
 /-- Specialization of `measurePreserving_arwLatticeShift` to `latticeNeighbors d` (`d ≥ 1`). -/
 theorem measurePreserving_arwLatticeShift_latticeNeighbors (d : ℕ) [NeZero d] (lam : ℝ)
     (h : Fin d → ℤ) :

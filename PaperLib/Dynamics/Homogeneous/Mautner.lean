@@ -59,14 +59,17 @@ def forwardHorosphericalSubgroup (a : G) : Subgroup G where
   inv_mem' {u} hu := by
     rw [Set.mem_ofPred_eq, show (fun n : ℕ ↦ a ^ n * u⁻¹ * (a ^ n)⁻¹) =
       fun n ↦ (a ^ n * u * (a ^ n)⁻¹)⁻¹ by funext n; group, ← inv_one]; exact hu.inv
+
 /-- Definitional carrier formula for `Dynamics.forwardHorosphericalSubgroup`. -/
 lemma forwardHorosphericalSubgroup_def (a : G) : (forwardHorosphericalSubgroup a : Set G) =
     {u : G | Tendsto (fun n : ℕ ↦ a ^ n * u * (a ^ n)⁻¹) atTop (𝓝 1)} := by
   rw [forwardHorosphericalSubgroup]; rfl
+
 /-- Membership characterization of `Dynamics.forwardHorosphericalSubgroup`. -/
 @[simp, grind =] lemma mem_forwardHorosphericalSubgroup_iff {a u : G} :
     u ∈ forwardHorosphericalSubgroup a ↔ Tendsto (fun n : ℕ ↦ a ^ n * u * (a ^ n)⁻¹) atTop (𝓝 1) :=
   by rw [← SetLike.mem_coe, forwardHorosphericalSubgroup_def]; rfl
+
 /-- The **backward-contracted horospherical subgroup** `U⁻(a)` of `G`, consisting of `u : G` with
 `(a ^ n)⁻¹ * u * a ^ n → 1` as `n → ∞`. -/
 def backwardHorosphericalSubgroup (a : G) : Subgroup G where
@@ -79,38 +82,48 @@ def backwardHorosphericalSubgroup (a : G) : Subgroup G where
   inv_mem' {u} hu := by
     rw [Set.mem_ofPred_eq, show (fun n : ℕ ↦ (a ^ n)⁻¹ * u⁻¹ * a ^ n) =
       fun n ↦ ((a ^ n)⁻¹ * u * a ^ n)⁻¹ by funext n; group, ← inv_one]; exact hu.inv
+
 /-- Definitional carrier formula for `Dynamics.backwardHorosphericalSubgroup`. -/
 lemma backwardHorosphericalSubgroup_def (a : G) : (backwardHorosphericalSubgroup a : Set G) =
     {u : G | Tendsto (fun n : ℕ ↦ (a ^ n)⁻¹ * u * a ^ n) atTop (𝓝 1)} := by
   rw [backwardHorosphericalSubgroup]; rfl
+
 /-- Membership characterization of `Dynamics.backwardHorosphericalSubgroup`. -/
 @[simp, grind =] lemma mem_backwardHorosphericalSubgroup_iff {a u : G} :
     u ∈ backwardHorosphericalSubgroup a ↔ Tendsto (fun n : ℕ ↦ (a ^ n)⁻¹ * u * a ^ n) atTop (𝓝 1) :=
   by rw [← SetLike.mem_coe, backwardHorosphericalSubgroup_def]; rfl
+
 /-- Inversion swaps `forwardHorosphericalSubgroup` with `backwardHorosphericalSubgroup`. -/
 @[simp] lemma forwardHorosphericalSubgroup_inv (a : G) :
     forwardHorosphericalSubgroup a⁻¹ = backwardHorosphericalSubgroup a := by ext u; simp [inv_pow]
+
 /-- Inversion swaps `backwardHorosphericalSubgroup` with `forwardHorosphericalSubgroup`. -/
 @[simp] lemma backwardHorosphericalSubgroup_inv (a : G) :
     backwardHorosphericalSubgroup a⁻¹ = forwardHorosphericalSubgroup a := by ext u; simp [inv_pow]
+
 /-- The **Mautner horospherical subgroup** `M(a)`, defined as the topological closure of
 `forwardHorosphericalSubgroup a ⊔ backwardHorosphericalSubgroup a`. -/
 def mautnerSubgroup (a : G) : Subgroup G :=
   (forwardHorosphericalSubgroup a ⊔ backwardHorosphericalSubgroup a).topologicalClosure
+
 /-- Definitional formula for `Dynamics.mautnerSubgroup`. -/
 lemma mautnerSubgroup_def (a : G) : mautnerSubgroup a = (forwardHorosphericalSubgroup a ⊔
     backwardHorosphericalSubgroup a).topologicalClosure := by rw [mautnerSubgroup]
+
 /-- `forwardHorosphericalSubgroup a` is contained in `mautnerSubgroup a`. -/
 lemma forwardHorosphericalSubgroup_le_mautnerSubgroup (a : G) :
     forwardHorosphericalSubgroup a ≤ mautnerSubgroup a :=
   (mautnerSubgroup_def a).symm ▸ le_sup_left.trans (Subgroup.le_topologicalClosure _)
+
 /-- `backwardHorosphericalSubgroup a` is contained in `mautnerSubgroup a`. -/
 lemma backwardHorosphericalSubgroup_le_mautnerSubgroup (a : G) :
     backwardHorosphericalSubgroup a ≤ mautnerSubgroup a :=
   (mautnerSubgroup_def a).symm ▸ le_sup_right.trans (Subgroup.le_topologicalClosure _)
+
 /-- `mautnerSubgroup a` is a closed subgroup of `G`. -/
 lemma isClosed_mautnerSubgroup (a : G) : IsClosed (mautnerSubgroup a : Set G) :=
   (mautnerSubgroup_def a).symm ▸ Subgroup.isClosed_topologicalClosure _
+
 /-- `mautnerSubgroup` is invariant under replacing `a` by `a⁻¹`. -/
 @[simp] lemma mautnerSubgroup_inv (a : G) : mautnerSubgroup a⁻¹ = mautnerSubgroup a := by
   rw [mautnerSubgroup_def, mautnerSubgroup_def, forwardHorosphericalSubgroup_inv,
@@ -126,17 +139,21 @@ variable {𝕜 G V : Type*} [RCLike 𝕜] [Monoid G] [TopologicalSpace G]
 converges to `0` along `Filter.cocompact G` for all `v, w : V`. -/
 def HasC0MatrixCoeffs (π : ContRepresentation 𝕜 G V) : Prop :=
   ∀ v w : V, Tendsto (fun g : G ↦ ⟪π g v, w⟫_𝕜) (cocompact G) (𝓝 0)
+
 /-- Definitional unfolding of `ContRepresentation.HasC0MatrixCoeffs`. -/
 lemma hasC0MatrixCoeffs_def (π : ContRepresentation 𝕜 G V) : π.HasC0MatrixCoeffs =
     ∀ v w : V, Tendsto (fun g : G ↦ ⟪π g v, w⟫_𝕜) (cocompact G) (𝓝 0) := by rw [HasC0MatrixCoeffs]
+
 /-- Logical characterization of `ContRepresentation.HasC0MatrixCoeffs`. -/
 @[simp, grind =] lemma hasC0MatrixCoeffs_iff {π : ContRepresentation 𝕜 G V} : π.HasC0MatrixCoeffs ↔
     ∀ v w : V, Tendsto (fun g : G ↦ ⟪π g v, w⟫_𝕜) (cocompact G) (𝓝 0) := by
   rw [hasC0MatrixCoeffs_def]
+
 /-- Matrix coefficients of a `HasC0MatrixCoeffs` representation tend to `0` along `cocompact G`. -/
 lemma HasC0MatrixCoeffs.tendsto_inner {π : ContRepresentation 𝕜 G V} (hπ : π.HasC0MatrixCoeffs)
     (v w : V) : Tendsto (fun g : G ↦ ⟪π g v, w⟫_𝕜) (cocompact G) (𝓝 0) :=
   hasC0MatrixCoeffs_iff.mp hπ v w
+
 /-- Compact-exhaustion `ε`-characterization of `ContRepresentation.HasC0MatrixCoeffs`. -/
 lemma hasC0MatrixCoeffs_iff_forall_pos_exists_isCompact {π : ContRepresentation 𝕜 G V} :
     π.HasC0MatrixCoeffs ↔ ∀ (v w : V) {ε : ℝ}, 0 < ε →
@@ -154,17 +171,20 @@ def HasHoweMooreProperty (𝕜 : Type v) (G : Type w) [RCLike 𝕜] [Group G] [T
     Prop := ∀ (V : Type u) [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] [CompleteSpace V]
       (π : ContRepresentation 𝕜 G V),
       π.IsUnitary → π.IsJointlyContinuous → π.invariants = ⊥ → π.HasC0MatrixCoeffs
+
 /-- Definitional unfolding of `ContRepresentation.HasHoweMooreProperty`. -/
 lemma hasHoweMooreProperty_def (𝕜 : Type v) (G : Type w) [RCLike 𝕜] [Group G] [TopologicalSpace G] :
     HasHoweMooreProperty.{u} 𝕜 G = ∀ (V : Type u) [NormedAddCommGroup V] [InnerProductSpace 𝕜 V]
       [CompleteSpace V] (π : ContRepresentation 𝕜 G V), π.IsUnitary → π.IsJointlyContinuous →
       π.invariants = ⊥ → π.HasC0MatrixCoeffs := by rw [HasHoweMooreProperty]
+
 /-- Logical characterization of `ContRepresentation.HasHoweMooreProperty`. -/
 @[simp, grind =] lemma hasHoweMooreProperty_iff {𝕜 : Type v} {G : Type w} [RCLike 𝕜] [Group G]
     [TopologicalSpace G] : HasHoweMooreProperty.{u} 𝕜 G ↔ ∀ (V : Type u) [NormedAddCommGroup V]
       [InnerProductSpace 𝕜 V] [CompleteSpace V] (π : ContRepresentation 𝕜 G V), π.IsUnitary →
       π.IsJointlyContinuous → π.invariants = ⊥ → π.HasC0MatrixCoeffs := by
   rw [hasHoweMooreProperty_def]
+
 /-- Strongly continuous unitary representations of a Howe–Moore group (`invariants = ⊥`) are C₀. -/
 lemma HasHoweMooreProperty.hasC0MatrixCoeffs {𝕜 : Type v} {G : Type w} {V : Type u} [RCLike 𝕜]
     [Group G] [TopologicalSpace G] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] [CompleteSpace V]
@@ -181,6 +201,7 @@ theorem isClosed_stabilizerSubgroup_of_continuous {π : ContRepresentation R G V
     IsClosed (π.toRepresentation.stabilizerSubgroup v : Set G) := by
   rw [show (π.toRepresentation.stabilizerSubgroup v : Set G) = {g : G | π g v = v} by ext g; simp]
   exact isClosed_singleton.preimage hv
+
 /-- For strongly continuous `π`, every `π.toRepresentation.stabilizerSubgroup v` is closed. -/
 lemma IsJointlyContinuous.isClosed_stabilizerSubgroup {π : ContRepresentation R G V}
     (hsc : π.IsJointlyContinuous) (v : V) :
@@ -202,12 +223,14 @@ private lemma apply_eq_self_of_tendsto_norm_sub_and_weak {𝕜 G V : Type*} [RCL
     simpa only [inner_sub_left] using hu_wk.sub (hweak z)
   exact tendsto_nhds_unique hsub <| squeeze_zero_norm (fun m ↦ norm_inner_le_norm _ z)
     (by simpa only [zero_mul] using hnorm.mul_const ‖z‖)
+
 private lemma apply_pow_of_smul {𝕜 G V : Type*} [RCLike 𝕜] [Group G] [NormedAddCommGroup V]
     [InnerProductSpace 𝕜 V] {π : ContRepresentation 𝕜 G V} {a : G} {v : V} {c : 𝕜}
     (heig : π a v = c • v) : ∀ n : ℕ, π (a ^ n) v = (c ^ n) • v
   | 0 => by simp
   | n + 1 => by rw [pow_succ, map_mul, mul_apply_eq_comp, heig, map_smul, apply_pow_of_smul heig n,
       smul_smul, pow_succ']
+
 private lemma apply_pow_inv_of_smul {𝕜 G V : Type*} [RCLike 𝕜] [Group G] [NormedAddCommGroup V]
     [InnerProductSpace 𝕜 V] {π : ContRepresentation 𝕜 G V} {a : G} {v : V} {c : 𝕜}
     (heig : π a v = c • v) (hc0 : c ≠ 0) (n : ℕ) : π ((a ^ n)⁻¹) v = (c ^ n)⁻¹ • v := by
@@ -216,6 +239,7 @@ private lemma apply_pow_inv_of_smul {𝕜 G V : Type*} [RCLike 𝕜] [Group G] [
     _ = (c ^ n)⁻¹ • π ((a ^ n)⁻¹) (π (a ^ n) v) := by rw [map_smul, apply_pow_of_smul heig n]
     _ = (c ^ n)⁻¹ • v := by
         rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
+
 private lemma tendsto_norm_conj_sub_zero {𝕜 G V : Type*} [RCLike 𝕜] [Group G] [TopologicalSpace G]
     [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] {π : ContRepresentation 𝕜 G V} (hπ : π.IsUnitary)
     {u : G} {g : ℕ → G} {v : V} (hconj : Tendsto (fun k : ℕ ↦ g k * u * (g k)⁻¹) atTop (𝓝 1))
@@ -239,6 +263,7 @@ theorem IsUnitary.tendsto_norm_apply_pow_inv_sub (hπ : π.IsUnitary) (hsc : π.
     Tendsto (fun n : ℕ ↦ ‖π u (π ((a ^ n)⁻¹) v) - π ((a ^ n)⁻¹) v‖) atTop (𝓝 0) :=
   tendsto_norm_conj_sub_zero hπ (Dynamics.mem_forwardHorosphericalSubgroup_iff.mp hu)
     (hsc.continuous_apply v)
+
 /-- **Weak-limit horospherical invariance.** In a strongly continuous unitary representation `π`, if
 `k m → ∞` and `π ((a ^ k m)⁻¹) v` converges weakly to `w`, then `π u w = w` for `u ∈ U⁺(a)`. -/
 theorem IsUnitary.apply_eq_self_of_tendsto_weak_pow_inv (hπ : π.IsUnitary)
@@ -247,6 +272,7 @@ theorem IsUnitary.apply_eq_self_of_tendsto_weak_pow_inv (hπ : π.IsUnitary)
     (hw : ∀ z : V, Tendsto (fun m : ℕ ↦ ⟪π ((a ^ k m)⁻¹) v, z⟫_𝕜) atTop (𝓝 ⟪w, z⟫_𝕜)) : π u w = w :=
   apply_eq_self_of_tendsto_norm_sub_and_weak hπ
     ((hπ.tendsto_norm_apply_pow_inv_sub hsc hu v).comp hk) hw
+
 /-- **Mautner's phenomenon on `U⁺(a)` for unit-modulus eigenvectors**: in a strongly continuous
 unitary representation `π`, `π a v = c • v` with `‖c‖ = 1` implies `π u v = v` on `U⁺(a)`. -/
 theorem IsUnitary.apply_eq_self_of_mem_forwardHorosphericalSubgroup_of_smul (hπ : π.IsUnitary)
@@ -258,6 +284,7 @@ theorem IsUnitary.apply_eq_self_of_mem_forwardHorosphericalSubgroup_of_smul (hπ
     funext fun n ↦ by rw [apply_pow_inv_of_smul heig hc0 n, map_smul, ← smul_sub, norm_smul,
       norm_inv, norm_pow, hc, one_pow, inv_one, one_mul]] at hlim
   exact sub_eq_zero.mp (norm_eq_zero.mp (tendsto_nhds_unique tendsto_const_nhds hlim))
+
 /-- **Mautner's phenomenon on `U⁻(a)` for unit-modulus eigenvectors**: in a strongly continuous
 unitary representation `π`, `π a v = c • v` with `‖c‖ = 1` implies `π u v = v` on `U⁻(a)`. -/
 theorem IsUnitary.apply_eq_self_of_mem_backwardHorosphericalSubgroup_of_smul (hπ : π.IsUnitary)
@@ -267,6 +294,7 @@ theorem IsUnitary.apply_eq_self_of_mem_backwardHorosphericalSubgroup_of_smul (h�
   refine hπ.apply_eq_self_of_mem_forwardHorosphericalSubgroup_of_smul hsc
     (by rwa [Dynamics.forwardHorosphericalSubgroup_inv])
     (by simpa only [pow_one] using apply_pow_inv_of_smul heig hc0 1) (by rw [norm_inv, hc, inv_one])
+
 /-- **Mautner's phenomenon on `M(a)` for unit-modulus eigenvectors**: in a strongly continuous
 unitary representation `π`, `π a v = c • v` with `‖c‖ = 1` implies `π h v = v` on `M(a)`. -/
 theorem IsUnitary.apply_eq_self_of_mem_mautnerSubgroup_of_smul (hπ : π.IsUnitary)
@@ -280,11 +308,13 @@ theorem IsUnitary.apply_eq_self_of_mem_mautnerSubgroup_of_smul (hπ : π.IsUnita
         simpa using hπ.apply_eq_self_of_mem_backwardHorosphericalSubgroup_of_smul hsc hu heig hc)))
       (hsc.isClosed_stabilizerSubgroup v)
   simpa using Representation.mem_stabilizerSubgroup_iff.mp (hle hh)
+
 /-- Fixed-vector Mautner phenomenon: `π a v = v` implies `π h v = v` on `mautnerSubgroup a`. -/
 theorem IsUnitary.apply_eq_self_of_mem_mautnerSubgroup (hπ : π.IsUnitary)
     (hsc : π.IsJointlyContinuous) {a h : G} (hh : h ∈ Dynamics.mautnerSubgroup a) {v : V}
     (hv : π a v = v) : π h v = v :=
   hπ.apply_eq_self_of_mem_mautnerSubgroup_of_smul hsc hh (c := (1 : 𝕜)) (by simpa using hv) norm_one
+
 /-- **Stabilizer propagation**: if `∀ a ∈ A, π a v = v`, `π.toRepresentation.stabilizerSubgroup v`
 contains the closed subgroup generated by `A` and `U⁺(a) ∪ U⁻(a)` (`a ∈ A`). -/
 theorem IsUnitary.mautnerClosure_le_stabilizerSubgroup (hπ : π.IsUnitary)
@@ -312,72 +342,91 @@ section SL2Mautner
 noncomputable def sl2Geodesic (t : ℝ) : SL(2, ℝ) :=
   ⟨Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 0 then Real.exp t else
     if i = 1 ∧ j = 1 then Real.exp (-t) else 0, by rw [Matrix.det_fin_two]; simp [← Real.exp_add]⟩
+
 /-- Definitional matrix formula for `Dynamics.sl2Geodesic`. -/
 lemma sl2Geodesic_def (t : ℝ) : (sl2Geodesic t : Matrix (Fin 2) (Fin 2) ℝ) = Matrix.of
     fun i j : Fin 2 ↦ if i = 0 ∧ j = 0 then Real.exp t else if i = 1 ∧ j = 1 then Real.exp (-t)
       else 0 := by rw [sl2Geodesic]
+
 /-- Matrix entry formula for `Dynamics.sl2Geodesic`. -/
 @[simp, grind =] lemma sl2Geodesic_apply (t : ℝ) (i j : Fin 2) : sl2Geodesic t i j =
     if i = 0 ∧ j = 0 then Real.exp t else if i = 1 ∧ j = 1 then Real.exp (-t) else 0 := by
   rw [sl2Geodesic_def, Matrix.of_apply]
+
 /-- At parameter $0$, `sl2Geodesic 0` is the identity in $\mathrm{SL}_2(\mathbb{R})$. -/
 @[simp, grind =] theorem sl2Geodesic_zero : sl2Geodesic 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- Addition of real parameters maps to matrix multiplication under `sl2Geodesic`. -/
 theorem sl2Geodesic_add (s t : ℝ) : sl2Geodesic (s + t) = sl2Geodesic s * sl2Geodesic t := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Real.exp_add, add_comm]
+
 /-- Inversion negates the parameter of `Dynamics.sl2Geodesic`. -/
 @[simp] lemma sl2Geodesic_inv (t : ℝ) : (sl2Geodesic t)⁻¹ = sl2Geodesic (-t) :=
   inv_eq_of_mul_eq_one_right (by rw [← sl2Geodesic_add, add_neg_cancel, sl2Geodesic_zero])
+
 /-- Natural-number powers scale the parameter of `Dynamics.sl2Geodesic`. -/
 @[simp] lemma sl2Geodesic_pow (t : ℝ) (n : ℕ) : sl2Geodesic t ^ n = sl2Geodesic (n * t) := by
   induction n with
   | zero => simp
   | succ m ih => rw [pow_succ, ih, ← sl2Geodesic_add]; congr 1; push_cast; ring
+
 /-- The planar **upper unipotent horocycle matrix** `u⁺(s) = I + s E_{0,1}` in `SL(2, ℝ)`. -/
 def sl2UpperHorocycle (s : ℝ) : SL(2, ℝ) := ⟨Matrix.of fun i j : Fin 2 ↦
   if i = j then 1 else if i = 0 ∧ j = 1 then s else 0, by rw [Matrix.det_fin_two]; simp⟩
+
 /-- Definitional matrix formula for `Dynamics.sl2UpperHorocycle`. -/
 lemma sl2UpperHorocycle_def (s : ℝ) : (sl2UpperHorocycle s : Matrix (Fin 2) (Fin 2) ℝ) = Matrix.of
     fun i j : Fin 2 ↦ if i = j then 1 else if i = 0 ∧ j = 1 then s else 0 := by
   rw [sl2UpperHorocycle]
+
 /-- Matrix entry formula for `Dynamics.sl2UpperHorocycle`. -/
 @[simp, grind =] lemma sl2UpperHorocycle_apply (s : ℝ) (i j : Fin 2) : sl2UpperHorocycle s i j =
     if i = j then 1 else if i = 0 ∧ j = 1 then s else 0 := by
   rw [sl2UpperHorocycle_def, Matrix.of_apply]
+
 /-- At parameter $0$, `sl2UpperHorocycle 0` is the identity in $\mathrm{SL}_2(\mathbb{R})$. -/
 @[simp] lemma sl2UpperHorocycle_zero : sl2UpperHorocycle 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- Addition of real parameters maps to matrix multiplication under `sl2UpperHorocycle`. -/
 theorem sl2UpperHorocycle_add (s₁ s₂ : ℝ) :
     sl2UpperHorocycle (s₁ + s₂) = sl2UpperHorocycle s₁ * sl2UpperHorocycle s₂ := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, add_comm]
+
 /-- Inversion negates the parameter of `sl2UpperHorocycle`. -/
 @[simp, grind =] lemma sl2UpperHorocycle_inv (s : ℝ) :
     (sl2UpperHorocycle s)⁻¹ = sl2UpperHorocycle (-s) :=
   inv_eq_of_mul_eq_one_right
     (by rw [← sl2UpperHorocycle_add, add_neg_cancel, sl2UpperHorocycle_zero])
+
 /-- The upper horocycle one-parameter map `sl2UpperHorocycle` is continuous. -/
 lemma continuous_sl2UpperHorocycle : Continuous sl2UpperHorocycle := by
   refine continuous_induced_rng.mpr (continuous_pi_iff.mpr fun i ↦ continuous_pi_iff.mpr fun j ↦ ?_)
   fin_cases i <;> fin_cases j <;> first | exact continuous_const | exact continuous_id
+
 /-- The planar **lower unipotent horocycle matrix** `u⁻(s) = I + s E_{1,0}` in `SL(2, ℝ)`. -/
 def sl2LowerHorocycle (s : ℝ) : SL(2, ℝ) := ⟨Matrix.of fun i j : Fin 2 ↦
   if i = j then 1 else if i = 1 ∧ j = 0 then s else 0, by rw [Matrix.det_fin_two]; simp⟩
+
 /-- Definitional matrix formula for `Dynamics.sl2LowerHorocycle`. -/
 lemma sl2LowerHorocycle_def (s : ℝ) : (sl2LowerHorocycle s : Matrix (Fin 2) (Fin 2) ℝ) = Matrix.of
     fun i j : Fin 2 ↦ if i = j then 1 else if i = 1 ∧ j = 0 then s else 0 := by
   rw [sl2LowerHorocycle]
+
 /-- Matrix entry formula for `Dynamics.sl2LowerHorocycle`. -/
 @[simp, grind =] lemma sl2LowerHorocycle_apply (s : ℝ) (i j : Fin 2) : sl2LowerHorocycle s i j =
     if i = j then 1 else if i = 1 ∧ j = 0 then s else 0 := by
   rw [sl2LowerHorocycle_def, Matrix.of_apply]
+
 /-- At parameter $0$, `sl2LowerHorocycle 0` is the identity in $\mathrm{SL}_2(\mathbb{R})$. -/
 @[simp] lemma sl2LowerHorocycle_zero : sl2LowerHorocycle 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 private lemma continuous_sl2LowerHorocycle : Continuous sl2LowerHorocycle := by
   refine continuous_induced_rng.mpr (continuous_pi_iff.mpr fun i ↦ continuous_pi_iff.mpr fun j ↦ ?_)
   fin_cases i <;> fin_cases j <;> first | exact continuous_const | exact continuous_id
+
 private lemma sl2Geodesic_conj_sl2UpperHorocycle (t s : ℝ) :
     sl2Geodesic t * sl2UpperHorocycle s * (sl2Geodesic t)⁻¹ =
       sl2UpperHorocycle (Real.exp (2 * t) * s) := by
@@ -385,11 +434,13 @@ private lemma sl2Geodesic_conj_sl2UpperHorocycle (t s : ℝ) :
     rw [mul_right_comm, ← Real.exp_add, two_mul]
   rw [sl2Geodesic_inv]; ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, ← Real.exp_add, hexp]
+
 /-- Iterated geodesic conjugation scales `sl2UpperHorocycle s` by `exp (2 * n * t)`. -/
 theorem sl2Geodesic_pow_conj_sl2UpperHorocycle (t s : ℝ) (n : ℕ) :
     sl2Geodesic t ^ n * sl2UpperHorocycle s * (sl2Geodesic t ^ n)⁻¹ =
       sl2UpperHorocycle (Real.exp (2 * n * t) * s) := by
   rw [sl2Geodesic_pow, sl2Geodesic_conj_sl2UpperHorocycle]; ring_nf
+
 private lemma sl2Geodesic_conj_sl2LowerHorocycle (t s : ℝ) :
     sl2Geodesic t * sl2LowerHorocycle s * (sl2Geodesic t)⁻¹ =
       sl2LowerHorocycle (Real.exp (-(2 * t)) * s) := by
@@ -397,22 +448,26 @@ private lemma sl2Geodesic_conj_sl2LowerHorocycle (t s : ℝ) :
     rw [mul_right_comm, ← Real.exp_add]; ring_nf
   rw [sl2Geodesic_inv]; ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, ← Real.exp_add, hexp]
+
 /-- Iterated geodesic conjugation scales `sl2LowerHorocycle s` by `exp (-(2 * n * t))`. -/
 theorem sl2Geodesic_pow_conj_sl2LowerHorocycle (t s : ℝ) (n : ℕ) :
     sl2Geodesic t ^ n * sl2LowerHorocycle s * (sl2Geodesic t ^ n)⁻¹ =
       sl2LowerHorocycle (Real.exp (-(2 * n * t)) * s) := by
   rw [sl2Geodesic_pow, sl2Geodesic_conj_sl2LowerHorocycle]; ring_nf
+
 private lemma tendsto_exp_neg_two_mul_nat_mul_zero {t : ℝ} (ht : 0 < t) (s : ℝ) :
     Tendsto (fun n : ℕ ↦ Real.exp (-(2 * n * t)) * s) atTop (𝓝 0) := by
   simpa only [Function.comp_def, zero_mul] using (Real.tendsto_exp_atBot.comp <|
     tendsto_neg_atTop_atBot.comp <| (tendsto_natCast_atTop_atTop.atTop_mul_const
       (by positivity : 0 < 2 * t)).congr fun n ↦ by ring).mul_const s
+
 private lemma sl2LowerHorocycle_mem_forwardHorosphericalSubgroup {t : ℝ} (ht : 0 < t) (s : ℝ) :
     sl2LowerHorocycle s ∈ forwardHorosphericalSubgroup (sl2Geodesic t) := by
   rw [mem_forwardHorosphericalSubgroup_iff]
   simp_rw [sl2Geodesic_pow_conj_sl2LowerHorocycle, ← sl2LowerHorocycle_zero]
   simpa only [Function.comp_def] using continuous_sl2LowerHorocycle.continuousAt.tendsto.comp
     (tendsto_exp_neg_two_mul_nat_mul_zero ht s)
+
 private lemma sl2UpperHorocycle_mem_forwardHorosphericalSubgroup {t : ℝ} (ht : t < 0) (s : ℝ) :
     sl2UpperHorocycle s ∈ forwardHorosphericalSubgroup (sl2Geodesic t) := by
   rw [mem_forwardHorosphericalSubgroup_iff, show
@@ -421,6 +476,7 @@ private lemma sl2UpperHorocycle_mem_forwardHorosphericalSubgroup {t : ℝ} (ht :
         rw [sl2Geodesic_pow_conj_sl2UpperHorocycle]; ring_nf, ← sl2UpperHorocycle_zero]
   simpa only [Function.comp_def] using continuous_sl2UpperHorocycle.continuousAt.tendsto.comp
     (tendsto_exp_neg_two_mul_nat_mul_zero (neg_pos.mpr ht) s)
+
 /-- For `t ≠ 0`, `sl2UpperHorocycle s` belongs to `U⁺(sl2Geodesic t) ∪ U⁻(sl2Geodesic t)`. -/
 theorem sl2UpperHorocycle_mem_horospherical_union {t : ℝ} (ht : t ≠ 0) (s : ℝ) :
     sl2UpperHorocycle s ∈ (forwardHorosphericalSubgroup (sl2Geodesic t) : Set SL(2, ℝ)) ∪
@@ -428,6 +484,7 @@ theorem sl2UpperHorocycle_mem_horospherical_union {t : ℝ} (ht : t ≠ 0) (s : 
   (lt_or_gt_of_ne ht).elim (fun h ↦ Or.inl (sl2UpperHorocycle_mem_forwardHorosphericalSubgroup h s))
     fun h ↦ Or.inr <| by rw [← forwardHorosphericalSubgroup_inv, sl2Geodesic_inv]; exact
       sl2UpperHorocycle_mem_forwardHorosphericalSubgroup (neg_lt_zero.mpr h) s
+
 /-- For `t ≠ 0`, `sl2LowerHorocycle s` belongs to `U⁺(sl2Geodesic t) ∪ U⁻(sl2Geodesic t)`. -/
 theorem sl2LowerHorocycle_mem_horospherical_union {t : ℝ} (ht : t ≠ 0) (s : ℝ) :
     sl2LowerHorocycle s ∈ (forwardHorosphericalSubgroup (sl2Geodesic t) : Set SL(2, ℝ)) ∪
@@ -435,11 +492,14 @@ theorem sl2LowerHorocycle_mem_horospherical_union {t : ℝ} (ht : t ≠ 0) (s : 
   (fun h ↦ Or.inr <| by rw [← forwardHorosphericalSubgroup_inv, sl2Geodesic_inv]; exact
     sl2LowerHorocycle_mem_forwardHorosphericalSubgroup (neg_pos.mpr h) s)
   fun h ↦ Or.inl (sl2LowerHorocycle_mem_forwardHorosphericalSubgroup h s)
+
 private noncomputable def sl2DiagElem (a : ℝ) (ha : a ≠ 0) : SL(2, ℝ) :=
   ⟨Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 0 then a else if i = 1 ∧ j = 1 then a⁻¹ else 0,
     by rw [Matrix.det_fin_two]; simp [mul_inv_cancel₀ ha]⟩
+
 @[simp] private lemma sl2DiagElem_apply (a : ℝ) (ha : a ≠ 0) (i j : Fin 2) :
     sl2DiagElem a ha i j = if i = 0 ∧ j = 0 then a else if i = 1 ∧ j = 1 then a⁻¹ else 0 := rfl
+
 private lemma sl2_eq_bruhat_of_apply_zero_zero_ne_zero {M : SL(2, ℝ)} (ha : M 0 0 ≠ 0) :
     M = sl2LowerHorocycle (M 1 0 * (M 0 0)⁻¹) * sl2DiagElem (M 0 0) ha *
       sl2UpperHorocycle ((M 0 0)⁻¹ * M 0 1) := by
@@ -450,6 +510,7 @@ private lemma sl2_eq_bruhat_of_apply_zero_zero_ne_zero {M : SL(2, ℝ)} (ha : M 
       Matrix.mul_apply, Fin.sum_univ_two, sl2LowerHorocycle_apply, sl2DiagElem_apply,
       sl2UpperHorocycle_apply, zero_ne_one, one_ne_zero, and_self, and_false, false_and, ↓reduceIte]
      field_simp; linarith)
+
 /-- **Gauss–Bruhat horocycle generation of `SL(2, ℝ)`.** The upper and lower unipotent horocycle
 subgroups generate the entire special linear group `SL(2, ℝ)`. -/
 theorem closure_range_sl2Horocycles_eq_top :
@@ -482,6 +543,7 @@ theorem closure_range_sl2Horocycles_eq_top :
     rw [show M = sl2UpperHorocycle (-1) * (sl2UpperHorocycle 1 * M) by
       rw [← mul_assoc, ← sl2UpperHorocycle_add, neg_add_cancel, sl2UpperHorocycle_zero, one_mul]]
     exact H.mul_mem (hu_pos (-1)) (hmem_of_ne hshift_ne)
+
 private lemma mautnerSubgroup_sl2Geodesic_eq_top {t : ℝ} (ht : t ≠ 0) :
     mautnerSubgroup (sl2Geodesic t) = ⊤ := by
   have hsub {g : SL(2, ℝ)} (h : g ∈ (forwardHorosphericalSubgroup (sl2Geodesic t) : Set _) ∪
@@ -492,6 +554,7 @@ private lemma mautnerSubgroup_sl2Geodesic_eq_top {t : ℝ} (ht : t ≠ 0) :
   rintro g (⟨s, rfl⟩ | ⟨s, rfl⟩)
   · exact hsub (sl2UpperHorocycle_mem_horospherical_union ht s)
   · exact hsub (sl2LowerHorocycle_mem_horospherical_union ht s)
+
 private lemma sl2_horocycle_geodesic_one_identity {ε : ℝ} (hε : ε ≠ 0) :
     sl2UpperHorocycle ((Real.exp 1 - 1) / ε) * sl2LowerHorocycle ε *
       sl2UpperHorocycle (-Real.exp (-1) * ((Real.exp 1 - 1) / ε)) =
@@ -509,10 +572,13 @@ private lemma sl2_horocycle_geodesic_one_identity {ε : ℝ} (hε : ε ≠ 0) :
   · linear_combination -s * hexp - Real.exp (-1) * s * hsε
   · linear_combination -ε * hexp
   · linear_combination -hexp - Real.exp (-1) * hsε
+
 private def sl2Weyl : SL(2, ℝ) := ⟨Matrix.of fun i j : Fin 2 ↦
   if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0, by rw [Matrix.det_fin_two]; simp⟩
+
 @[simp] private lemma sl2Weyl_apply (i j : Fin 2) :
     sl2Weyl i j = if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0 := rfl
+
 private lemma sl2UpperHorocycle_mul_sl2Weyl (s : ℝ) :
     sl2UpperHorocycle s * sl2Weyl = sl2Weyl * sl2LowerHorocycle (-s) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
@@ -526,10 +592,12 @@ theorem sl2_apply_eq_self_of_sl2Geodesic_smul (hπ : π.IsUnitary) (hsc : π.IsJ
     (g : SL(2, ℝ)) : π g v = v :=
   hπ.apply_eq_self_of_mem_mautnerSubgroup_of_smul hsc
     (by rw [mautnerSubgroup_sl2Geodesic_eq_top ht]; trivial) heig hc
+
 /-- Fixed-vector `SL(2, ℝ)` Mautner phenomenon: `π (sl2Geodesic t) v = v` (`t ≠ 0`) fixes `v`. -/
 theorem sl2_apply_eq_self_of_sl2Geodesic_eq (hπ : π.IsUnitary) (hsc : π.IsJointlyContinuous)
     {t : ℝ} (ht : t ≠ 0) {v : V} (hv : π (sl2Geodesic t) v = v) (g : SL(2, ℝ)) : π g v = v :=
   sl2_apply_eq_self_of_sl2Geodesic_smul hπ hsc ht (c := (1 : 𝕜)) (by simpa using hv) norm_one g
+
 /-- **Planar `SL(2, ℝ)` upper-horocycle Mautner phenomenon**: in strongly continuous unitary `π`,
 invariance under `sl2UpperHorocycle s` (`s : ℝ`) forces `SL(2, ℝ)`-invariance. -/
 theorem sl2_apply_eq_self_of_forall_sl2UpperHorocycle_eq (hπ : π.IsUnitary)
@@ -562,6 +630,7 @@ theorem sl2_apply_eq_self_of_forall_sl2UpperHorocycle_eq (hπ : π.IsUnitary)
       inner_self_eq_norm_sq (𝕜 := 𝕜), sub_self]
   exact sl2_apply_eq_self_of_sl2Geodesic_eq hπ hsc one_ne_zero
     (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hsq))) g
+
 /-- **Planar `SL(2, ℝ)` lower-horocycle Mautner phenomenon**: in strongly continuous unitary `π`,
 invariance under `sl2LowerHorocycle s` (`s : ℝ`) forces `SL(2, ℝ)`-invariance. -/
 theorem sl2_apply_eq_self_of_forall_sl2LowerHorocycle_eq (hπ : π.IsUnitary)
@@ -574,6 +643,7 @@ theorem sl2_apply_eq_self_of_forall_sl2LowerHorocycle_eq (hπ : π.IsUnitary)
     mul_apply_eq_comp, mul_apply_eq_comp,
     sl2_apply_eq_self_of_forall_sl2UpperHorocycle_eq hπ hsc hw_up (sl2Weyl * g * sl2Weyl⁻¹),
     ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
+
 /-- **Weak-limit upper-horocycle invariance along `sl2Geodesic`**: if `τ k → +∞` and
 `π (sl2Geodesic (τ k)) v` converges weakly to `w`, then `sl2UpperHorocycle s` fixes `w`. -/
 theorem sl2UpperHorocycle_apply_eq_self_of_tendsto_weak_sl2Geodesic (hπ : π.IsUnitary)
@@ -590,6 +660,7 @@ theorem sl2UpperHorocycle_apply_eq_self_of_tendsto_weak_sl2Geodesic (hπ : π.Is
   exact ContRepresentation.apply_eq_self_of_tendsto_norm_sub_and_weak hπ
     (by simpa only [sl2Geodesic_inv, neg_neg] using
       ContRepresentation.tendsto_norm_conj_sub_zero hπ hconj (hsc.continuous_apply v)) hw
+
 /-- **Weak-limit lower-horocycle invariance along `sl2Geodesic`**: if `τ k → -∞` and
 `π (sl2Geodesic (τ k)) v` converges weakly to `w`, then `sl2LowerHorocycle s` fixes `w`. -/
 theorem sl2LowerHorocycle_apply_eq_self_of_tendsto_weak_sl2Geodesic (hπ : π.IsUnitary)
@@ -606,6 +677,7 @@ theorem sl2LowerHorocycle_apply_eq_self_of_tendsto_weak_sl2Geodesic (hπ : π.Is
   exact ContRepresentation.apply_eq_self_of_tendsto_norm_sub_and_weak hπ
     (by simpa only [sl2Geodesic_inv, neg_neg] using
       ContRepresentation.tendsto_norm_conj_sub_zero hπ hconj (hsc.continuous_apply v)) hw
+
 /-- **Full `SL(2, ℝ)` invariance of forward geodesic weak limits**: if `τ k → +∞` and
 `π (sl2Geodesic (τ k)) v` converges weakly to `w`, then `π g w = w` for all `g : SL(2, ℝ)`. -/
 theorem sl2_apply_eq_self_of_tendsto_weak_sl2Geodesic_atTop (hπ : π.IsUnitary)
@@ -614,6 +686,7 @@ theorem sl2_apply_eq_self_of_tendsto_weak_sl2Geodesic_atTop (hπ : π.IsUnitary)
     (g : SL(2, ℝ)) : π g w = w :=
   sl2_apply_eq_self_of_forall_sl2UpperHorocycle_eq hπ hsc
     (sl2UpperHorocycle_apply_eq_self_of_tendsto_weak_sl2Geodesic hπ hsc hτ hw) g
+
 /-- **Full `SL(2, ℝ)` invariance of backward geodesic weak limits**: if `τ k → -∞` and
 `π (sl2Geodesic (τ k)) v` converges weakly to `w`, then `π g w = w` for all `g : SL(2, ℝ)`. -/
 theorem sl2_apply_eq_self_of_tendsto_weak_sl2Geodesic_atBot (hπ : π.IsUnitary)
@@ -649,6 +722,7 @@ theorem IsUnitary.hasC0MatrixCoeffs_of_dense [Monoid G] [TopologicalSpace G]
     (mul_lt_mul_of_pos_left hw₀ (by positivity : 0 < ‖v₀‖ + 1)).trans_eq (by field_simp)
   rw [show ⟪π g v, w⟫_𝕜 = ⟪π g (v - v₀), w⟫_𝕜 + ⟪π g v₀, w - w₀⟫_𝕜 + ⟪π g v₀, w₀⟫_𝕜 by
     rw [map_sub, inner_sub_left, inner_sub_right]; ring]; exact norm_add₃_le.trans_lt (by linarith)
+
 /-- **Absence of non-compactly stabilized nonzero vectors**: if `π.HasC0MatrixCoeffs` and `H ≤ G` is
 contained in no compact subset of `G`, then `∀ h ∈ H, ‖⟪π h v, v⟫_𝕜‖ = ‖v‖ ^ 2` forces `v = 0`. -/
 theorem HasC0MatrixCoeffs.eq_zero_of_forall_norm_inner_eq_sq [Group G] [TopologicalSpace G]
@@ -658,6 +732,7 @@ theorem HasC0MatrixCoeffs.eq_zero_of_forall_norm_inner_eq_sq [Group G] [Topologi
   by_contra hv0; obtain ⟨K, hK, hlt⟩ := (hasC0MatrixCoeffs_iff_forall_pos_exists_isCompact.mp hπ)
     v v (sq_pos_of_pos (norm_pos_iff.mpr hv0))
   obtain ⟨h, hhH, hhK⟩ := not_subset.mp (hH K hK); exact (hlt h hhK).ne (hv h hhH)
+
 /-- **Trivial `H`-invariants of `C₀` representations**: if `π.HasC0MatrixCoeffs` and `H ≤ G` is
 contained in no compact subset of `G`, then `(π.restrict H.subtype).invariants = ⊥`. -/
 theorem HasC0MatrixCoeffs.invariants_restrict_eq_bot [Group G] [TopologicalSpace G]
@@ -686,6 +761,7 @@ theorem HasHoweMooreProperty.hasC0MatrixCoeffs_koopmanMeanZeroRep.{u, v} {𝕜 :
     ErgodicSMul.aeconst_of_forall_preimage_smul_ae_eq hA fun g ↦ hinv ⟨g, Subgroup.mem_top g⟩⟩
   refine hm.hasC0MatrixCoeffs hu0 hsc0 ?_; rw [← invariants_restrict_top]
   exact (ergodicSMul_subgroup_iff_invariants_meanZeroLp_eq_bot 𝕜 ν _).mp herg_top
+
 private lemma ergodic_smul_of_ergodicSMul_zpowers {G X : Type*} [Group G] [MeasurableSpace X]
     [MulAction G X] [MeasurableConstSMul G X] {ν : Measure X} [SMulInvariantMeasure G X ν] {h : G}
     (herg : ErgodicSMul (Subgroup.zpowers h) X ν) : Ergodic (h • ·) ν := by
@@ -707,17 +783,20 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [MeasurableSpace X] {ν : Measure X} [Is
 private lemma lp_const_eq_smul_one (c : 𝕜) : Lp.const 2 ν c =
     c • indicatorConstLp 2 MeasurableSet.univ (measure_ne_top ν Set.univ) (1 : 𝕜) := by
   rw [indicatorConstLp_univ]; simpa using (Lp.constₗ 2 ν 𝕜).map_smul c (1 : 𝕜)
+
 private lemma inner_const_left_eq_zero_of_mem_meanZeroLp (c : 𝕜) {u : Lp 𝕜 2 ν}
     (hu : u ∈ meanZeroLp 𝕜 ν) : ⟪Lp.const 2 ν c, u⟫_𝕜 = 0 := by
   rw [lp_const_eq_smul_one c, inner_smul_left, L2.inner_indicatorConstLp_one .univ
     (measure_ne_top ν _) u, Measure.restrict_univ,
     (mem_meanZeroLp_iff 𝕜 ν).mp hu, mul_zero]
+
 private lemma sub_integral_const_mem_meanZeroLp (f : Lp 𝕜 2 ν) :
     f - Lp.const 2 ν (∫ x, f x ∂ν) ∈ meanZeroLp 𝕜 ν := by
   rw [mem_meanZeroLp_iff, integral_congr_ae (Lp.coeFn_sub f _),
     integral_sub' ((Lp.memLp f).integrable one_le_two) ((Lp.memLp _).integrable one_le_two),
     ← indicatorConstLp_univ, integral_indicatorConstLp .univ (measure_ne_top ν _), probReal_univ,
     one_smul, sub_self]
+
 private lemma koopmanRep_const {G : Type*} [Group G] [MulAction G X] [MeasurableConstSMul G X]
     [SMulInvariantMeasure G X ν] (g : G) (c : 𝕜) :
     koopmanRep G ν 𝕜 𝕜 g (Lp.const 2 ν c) = Lp.const 2 ν c := by
@@ -735,6 +814,7 @@ theorem HasC0MatrixCoeffs.ergodicSMul_subgroup (hc0 : (koopmanMeanZeroRep 𝕜 �
     {H : Subgroup G} (hH : ∀ K : Set G, IsCompact K → ¬ (H : Set G) ⊆ K) : ErgodicSMul H X ν :=
   (ergodicSMul_subgroup_iff_invariants_meanZeroLp_eq_bot 𝕜 ν H).mpr
     (hc0.invariants_restrict_eq_bot hH)
+
 private lemma tendsto_inner_koopmanRep (hc0 : (koopmanMeanZeroRep 𝕜 ν G).HasC0MatrixCoeffs)
     {g : ℕ → G} (hg : Tendsto g atTop (cocompact G)) (φ ψ : Lp 𝕜 2 ν) :
     Tendsto (fun n : ℕ ↦ ⟪koopmanRep G ν 𝕜 𝕜 (g n) φ, ψ⟫_𝕜) atTop
@@ -759,6 +839,7 @@ private lemma tendsto_inner_koopmanRep (hc0 : (koopmanMeanZeroRep 𝕜 ν G).Has
     rw [horth1, horth2, hconst, Submodule.coe_inner, coe_koopmanMeanZeroRep_apply]; ring
   simp_rw [hid]; simpa only [Function.comp_def, add_zero] using
     tendsto_const_nhds.add ((hc0.tendsto_inner φ₀ ψ₀).comp hg)
+
 /-- **Howe–Moore correlation decay**: on a probability space `(X, ν)` with `C₀` mean-zero Koopman
 coefficients and `g n → cocompact G`, `∫ φ((g n)⁻¹ • x) * star (ψ x) ∂ν → (∫ φ) * star (∫ ψ)`. -/
 theorem HasC0MatrixCoeffs.tendsto_integral_smul_mul_star
@@ -774,6 +855,7 @@ theorem HasC0MatrixCoeffs.tendsto_integral_smul_mul_star
     fun x hx ↦ ?_)
   dsimp only at hx ⊢; rw [hx, RCLike.inner_apply, map_mul, RingHomCompTriple.comp_apply,
     RingHom.id_apply, ← RCLike.star_def, mul_comm]
+
 /-- **Howe–Moore asymptotic set-independence (`ν.real`)**: for `(koopmanMeanZeroRep 𝕜 ν G)` `C₀` and
 `g n → cocompact G`, `ν.real (((g n • ·) ⁻¹' A) ∩ B) → ν.real A * ν.real B`. -/
 theorem HasC0MatrixCoeffs.tendsto_measureReal_preimage_smul_inter [IsTopologicalGroup G]
@@ -800,6 +882,7 @@ theorem HasC0MatrixCoeffs.tendsto_measureReal_preimage_smul_inter [IsTopological
       simpa [uB, RCLike.ofReal_alg] using integral_indicatorConstLp hB (measure_ne_top ν B) (1 : 𝕜)
     rw [hIA, hIB, RCLike.star_def, RCLike.conj_ofReal, ← RCLike.ofReal_mul, RCLike.ofReal_re]
   simpa only [Function.comp_def, hterm, hrhs] using hlim
+
 /-- **Howe–Moore asymptotic set-independence (`ν`)**: for `(koopmanMeanZeroRep 𝕜 ν G)` `C₀` and
 `g n → cocompact G`, `ν (((g n • ·) ⁻¹' A) ∩ B) → ν A * ν B`. -/
 theorem HasC0MatrixCoeffs.tendsto_measure_preimage_smul_inter [IsTopologicalGroup G]
@@ -811,6 +894,7 @@ theorem HasC0MatrixCoeffs.tendsto_measure_preimage_smul_inter [IsTopologicalGrou
     (hc0.tendsto_measureReal_preimage_smul_inter hg hA hB)
   rw [ENNReal.ofReal_mul measureReal_nonneg, ofReal_measureReal, ofReal_measureReal] at hreal
   exact hreal.congr fun n ↦ by simp [Function.comp_apply, ofReal_measureReal]
+
 /-- **Howe–Moore strong mixing** on `(X, ν)` when `(koopmanMeanZeroRep 𝕜 ν G)` is `C₀`. -/
 theorem HasC0MatrixCoeffs.isStronglyMixing_smul [IsTopologicalGroup G]
     (hc0 : (koopmanMeanZeroRep 𝕜 ν G).HasC0MatrixCoeffs) {h : G}
@@ -880,10 +964,12 @@ theorem hasC0MatrixCoeffs_of_compactSpace {𝕜 G V : Type*} [RCLike 𝕜] [Mono
     [TopologicalSpace G] [CompactSpace G] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V]
     (π : ContRepresentation 𝕜 G V) : π.HasC0MatrixCoeffs :=
   hasC0MatrixCoeffs_iff.mpr fun _ _ ↦ by rw [cocompact_eq_bot]; exact tendsto_bot
+
 /-- **Compact groups have the Howe–Moore property** (`cocompact G = ⊥`). -/
 theorem hasHoweMooreProperty_of_compactSpace.{u, v, w} {𝕜 : Type v} {G : Type w} [RCLike 𝕜]
     [Group G] [TopologicalSpace G] [CompactSpace G] : HasHoweMooreProperty.{u} 𝕜 G :=
   hasHoweMooreProperty_iff.mpr fun _ _ _ _ π _ _ _ ↦ hasC0MatrixCoeffs_of_compactSpace π
+
 /-- `[Nontrivial]` positive witness for `HasHoweMooreProperty` on `Circle` (with active `π`). -/
 theorem exists_nontrivial_hasHoweMooreProperty.{u} :
     Nontrivial Circle ∧ HasHoweMooreProperty.{u} ℂ Circle ∧
@@ -905,6 +991,7 @@ theorem exists_nontrivial_hasHoweMooreProperty.{u} :
   have hm0 : HasHoweMooreProperty.{0} ℂ Circle := hasHoweMooreProperty_of_compactSpace
   exact ⟨hnt, hasHoweMooreProperty_of_compactSpace, π, hu, hsc, hinv,
     hm0.hasC0MatrixCoeffs hu hsc hinv⟩
+
 /-- **Abelian failure**: `Multiplicative ℝ` fails `HasHoweMooreProperty.{0} ℂ`. -/
 theorem not_hasHoweMooreProperty_multiplicative_real :
     ¬ HasHoweMooreProperty.{0} ℂ (Multiplicative ℝ) := fun hm ↦ by
@@ -924,6 +1011,7 @@ theorem not_hasHoweMooreProperty_multiplicative_real :
     rw [toAdd_ofAdd, Real.norm_of_nonneg (by linarith : 0 ≤ M + 1)] at hle; linarith
   have h1 := hlt g₀ hg₀; rw [expAddCharRep_apply, mul_one, RCLike.inner_apply, one_mul,
     Complex.norm_conj, Complex.norm_exp_ofReal_mul_I] at h1; norm_num at h1
+
 /-- `[Nontrivial]` negative witness: the trivial unitary representation of `Multiplicative ℝ` on
 `ℂ` does not have `C₀` matrix coefficients. -/
 theorem not_hasC0MatrixCoeffs_trivial_multiplicative_real :
@@ -937,6 +1025,7 @@ theorem not_hasC0MatrixCoeffs_trivial_multiplicative_real :
     have hle := hM _ ⟨g₀, hmem, rfl⟩
     rw [toAdd_ofAdd, Real.norm_of_nonneg (by linarith : 0 ≤ M + 1)] at hle; linarith
   have h1 := hlt g₀ hg₀; simp at h1; norm_num at h1
+
 private lemma hasC0MatrixCoeffs_lpPerm_int (𝕜 : Type*) [RCLike 𝕜] :
     (lpPerm 𝕜 (Multiplicative ℤ) ℤ).HasC0MatrixCoeffs := by
   refine (isUnitary_lpPerm 𝕜 (Multiplicative ℤ) ℤ).hasC0MatrixCoeffs_of_dense
@@ -961,6 +1050,7 @@ private lemma hasC0MatrixCoeffs_lpPerm_int (𝕜 : Type*) [RCLike 𝕜] :
       exact Multiplicative.toAdd.injective
         (by change b - (-Multiplicative.toAdd g + b) = Multiplicative.toAdd g; ring)
     rw [hva, inner_zero_left]
+
 /-- `[Nontrivial]` positive/negative witnesses for `HasC0MatrixCoeffs` on `Multiplicative ℤ`. -/
 theorem exists_nontrivial_hasC0MatrixCoeffs_and_not :
     Nontrivial (Multiplicative ℤ) ∧ Nontrivial (lp (fun _ : ℤ ↦ ℂ) 2) ∧

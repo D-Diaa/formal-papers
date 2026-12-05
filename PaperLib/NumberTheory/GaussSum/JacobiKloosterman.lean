@@ -40,9 +40,11 @@ section Definitions
 /-- Normalized index-$2$ shifted Gauss sum $f(c, a, r) = e_{4c}(-r) G(2a, a - r, c) / \sqrt{c}$. -/
 noncomputable def shiftedGaussSum (c : ℕ) (a r : ℤ) : ℂ :=
   modAddExp (4 * (c : ℤ)) (-r) / (Real.sqrt c : ℂ) * genQuadGaussSum (2 * a) (a - r) (c : ℤ)
+
 /-- Defining formula for `GaussSum.shiftedGaussSum`. -/
 theorem shiftedGaussSum_def (c : ℕ) (a r : ℤ) : shiftedGaussSum c a r = modAddExp (4 * (c : ℤ))
     (-r) / (Real.sqrt c : ℂ) * genQuadGaussSum (2 * a) (a - r) (c : ℤ) := rfl
+
 /-- At modulus $c = 0$, $f(0, a, r) = 0$. -/
 @[simp, grind =] theorem shiftedGaussSum_zero_left (a r : ℤ) : shiftedGaussSum 0 a r = 0 := by
   simp [shiftedGaussSum]
@@ -50,9 +52,11 @@ theorem shiftedGaussSum_def (c : ℕ) (a r : ℤ) : shiftedGaussSum c a r = modA
 /-- Antisymmetrized shifted Gauss sum difference $F(c, a, r) := f(c, a, r) - f(c, a, -r)$. -/
 noncomputable def shiftedGaussDiff (c : ℕ) (a r : ℤ) : ℂ :=
   shiftedGaussSum c a r - shiftedGaussSum c a (-r)
+
 /-- Defining formula for `GaussSum.shiftedGaussDiff`. -/
 theorem shiftedGaussDiff_def (c : ℕ) (a r : ℤ) :
     shiftedGaussDiff c a r = shiftedGaussSum c a r - shiftedGaussSum c a (-r) := rfl
+
 /-- At modulus $c = 0$, $F(0, a, r) = 0$. -/
 @[simp, grind =] theorem shiftedGaussDiff_zero_left (a r : ℤ) : shiftedGaussDiff 0 a r = 0 := by
   simp [shiftedGaussDiff]
@@ -61,6 +65,7 @@ theorem shiftedGaussDiff_def (c : ℕ) (a r : ℤ) :
 noncomputable def dedekindPhaseTerm (c : ℕ) (a d r : ℤ) : ℂ :=
   I * (TauCeti.kroneckerSym (-4) r : ℂ) * modAddExp (8 * (c : ℤ)) (d * (1 - r ^ 2)) *
     exp (-3 * π * I * (dedekindSum a (c : ℤ) : ℂ))
+
 /-- Defining formula for `GaussSum.dedekindPhaseTerm`. -/
 theorem dedekindPhaseTerm_def (c : ℕ) (a d r : ℤ) : dedekindPhaseTerm c a d r =
     I * (TauCeti.kroneckerSym (-4) r : ℂ) * modAddExp (8 * (c : ℤ)) (d * (1 - r ^ 2)) *
@@ -93,17 +98,20 @@ theorem modAddExp_eight_mul_one_sub_sq {c : ℕ} (hc : 0 < c) (d : ℤ) {r : ℤ
   have hc0 : (c : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hc.ne'
   rw [hk, Int.mul_ediv_cancel_left k (by decide : (8 : ℤ) ≠ 0), modAddExp_def, modAddExp_def]
   congr 1; push_cast; field_simp
+
 /-- Index-$m$ Jacobi-Kloosterman sum $K_c^{(m)}(n, r, n', r'; \psi)$ via Bézout inverse `gcdA`. -/
 noncomputable def jacobiKloostermanSum (m : ℤ) (c : ℕ) (n r n' r' : ℤ) (ψ : ℤ → ℂ) : ℂ :=
   modAddExp (2 * m * (c : ℤ)) (-r * r') * ∑ d ∈ (range c).filter (·.Coprime c), ψ (d : ℤ) *
     ∑ l ∈ range c, modAddExp (c : ℤ) (m * d.gcdA c * (l : ℤ) ^ 2 + n' * (d : ℤ) - r' * (l : ℤ) +
       d.gcdA c * n + d.gcdA c * r * (l : ℤ))
+
 /-- Defining formula for `GaussSum.jacobiKloostermanSum`. -/
 theorem jacobiKloostermanSum_def (m : ℤ) (c : ℕ) (n r n' r' : ℤ) (ψ : ℤ → ℂ) :
     jacobiKloostermanSum m c n r n' r' ψ = modAddExp (2 * m * (c : ℤ)) (-r * r') *
       ∑ d ∈ (range c).filter (·.Coprime c), ψ (d : ℤ) * ∑ l ∈ range c, modAddExp (c : ℤ)
         (m * d.gcdA c * (l : ℤ) ^ 2 + n' * (d : ℤ) - r' * (l : ℤ) + d.gcdA c * n +
           d.gcdA c * r * (l : ℤ)) := rfl
+
 /-- At modulus $c = 0$, $K_0^{(m)}(n, r, n', r'; \psi) = 0$. -/
 @[simp, grind =] theorem jacobiKloostermanSum_zero_modulus (m n r n' r' : ℤ) (ψ : ℤ → ℂ) :
     jacobiKloostermanSum m 0 n r n' r' ψ = 0 := by simp [jacobiKloostermanSum]
@@ -132,9 +140,11 @@ theorem jacobiKloostermanSum_eq_of_forall_inv (m : ℤ) (c : ℕ) (n r n' r' : �
 /-- Index-$2$ Jacobi-Kloosterman sum $K_c^{(2)}(n, r, n', r'; \psi)$ modulo $c \in \mathbb{N}$. -/
 noncomputable def indexTwoJacobiKloostermanSum (c : ℕ) (n r n' r' : ℤ) (ψ : ℤ → ℂ) : ℂ :=
   jacobiKloostermanSum 2 c n r n' r' ψ
+
 /-- Defining formula for `GaussSum.indexTwoJacobiKloostermanSum`. -/
 theorem indexTwoJacobiKloostermanSum_def (c : ℕ) (n r n' r' : ℤ) (ψ : ℤ → ℂ) :
     indexTwoJacobiKloostermanSum c n r n' r' ψ = jacobiKloostermanSum 2 c n r n' r' ψ := rfl
+
 /-- At modulus $c = 0$, $K_0^{(2)}(n, r, n', r'; \psi) = 0$. -/
 @[simp, grind =] theorem indexTwoJacobiKloostermanSum_zero_left (n r n' r' : ℤ) (ψ : ℤ → ℂ) :
     indexTwoJacobiKloostermanSum 0 n r n' r' ψ = 0 := by simp [indexTwoJacobiKloostermanSum]
@@ -143,11 +153,13 @@ theorem indexTwoJacobiKloostermanSum_def (c : ℕ) (n r n' r' : ℤ) (ψ : ℤ �
 noncomputable def etaInvCubeKloostermanSum (k : ℤ) (c : ℕ) (ψ : ℤ → ℂ) : ℂ :=
   ∑ d ∈ (range c).filter (·.Coprime c), exp (-3 * π * I * (dedekindSum (d : ℤ) (c : ℤ) : ℂ)) *
     ψ (d : ℤ) * modAddExp (c : ℤ) (k * (d : ℤ))
+
 /-- Defining formula for `GaussSum.etaInvCubeKloostermanSum`. -/
 theorem etaInvCubeKloostermanSum_def (k : ℤ) (c : ℕ) (ψ : ℤ → ℂ) :
     etaInvCubeKloostermanSum k c ψ = ∑ d ∈ (range c).filter (·.Coprime c),
       exp (-3 * π * I * (dedekindSum (d : ℤ) (c : ℤ) : ℂ)) * ψ (d : ℤ) *
         modAddExp (c : ℤ) (k * (d : ℤ)) := rfl
+
 /-- At modulus $c = 0$, $S_{\eta^{-3}}(k, 0; \psi) = 0$. -/
 @[simp, grind =] theorem etaInvCubeKloostermanSum_zero_modulus (k : ℤ) (ψ : ℤ → ℂ) :
     etaInvCubeKloostermanSum k 0 ψ = 0 := by simp [etaInvCubeKloostermanSum]
@@ -160,17 +172,21 @@ private lemma kroneckerSym_neg_four_neg_right (r : ℤ) :
   by_cases hr2 : 2 ∣ r
   · rw [ite_eq_left (dvd_neg.mpr hr2), ite_eq_left hr2, neg_zero]
   · rw [ite_eq_right (mt dvd_neg.mp hr2), ite_eq_right hr2]; split_ifs with h1 h2 h2 <;> omega
+
 /-- Antisymmetry of `GaussSum.shiftedGaussDiff`: $F(c, a, -r) = -F(c, a, r)$. -/
 theorem shiftedGaussDiff_neg_right (c : ℕ) (a r : ℤ) :
     shiftedGaussDiff c a (-r) = -shiftedGaussDiff c a r := by
   simp only [shiftedGaussDiff, neg_neg, neg_sub]
+
 /-- Antisymmetry of `GaussSum.dedekindPhaseTerm` in $r$: $g_0(c, a, d, -r) = -g_0(c, a, d, r)$. -/
 theorem dedekindPhaseTerm_neg_right (c : ℕ) (a d r : ℤ) :
     dedekindPhaseTerm c a d (-r) = -dedekindPhaseTerm c a d r := by
   simp only [dedekindPhaseTerm, kroneckerSym_neg_four_neg_right, neg_sq, Int.cast_neg]; ring
+
 /-- Vanishing of `GaussSum.dedekindPhaseTerm` at even $r$: if $2 \mid r$, $g_0(c, a, d, r) = 0$. -/
 theorem dedekindPhaseTerm_of_even (c : ℕ) (a d : ℤ) {r : ℤ} (hr : 2 ∣ r) :
     dedekindPhaseTerm c a d r = 0 := by simp [dedekindPhaseTerm, kroneckerSym_neg_four_left, hr]
+
 /-- Vanishing of `GaussSum.shiftedGaussDiff` at even $r$ for coprime $(|a|, c)$ with $c > 0$. -/
 theorem shiftedGaussDiff_eq_zero_of_even {c : ℕ} (hc : 0 < c) {a : ℤ}
     (ha : Nat.Coprime a.natAbs c) {r : ℤ} (hr : 2 ∣ r) : shiftedGaussDiff c a r = 0 := by
@@ -217,10 +233,12 @@ theorem shiftedGaussDiff_eq_zero_of_even {c : ℕ} (hc : 0 < c) {a : ℤ}
       field_simp; ring
     rw [shiftedGaussDiff, shiftedGaussSum, shiftedGaussSum, neg_neg, sub_neg_eq_add, hgauss]
     linear_combination (genQuadGaussSum (2 * a) (a + 2 * r₀) (c : ℤ) / (Real.sqrt c : ℂ)) * hexp
+
 /-- At modulus $c = 1$, $F(1, a, r) = e_4(-r) - e_4(r)$. -/
 theorem shiftedGaussDiff_one_left_eq_sub (a r : ℤ) :
     shiftedGaussDiff 1 a r = modAddExp 4 (-r) - modAddExp 4 r := by
   simp [shiftedGaussDiff, shiftedGaussSum]
+
 /-- At modulus $c = 1$, $F(1, a, r) = -2 i \left(\frac{-4}{r}\right)$. -/
 theorem shiftedGaussDiff_one_left_eq_kroneckerSym (a r : ℤ) :
     shiftedGaussDiff 1 a r = -2 * I * (TauCeti.kroneckerSym (-4) r : ℂ) := by
@@ -245,6 +263,7 @@ theorem shiftedGaussDiff_one_left_eq_kroneckerSym (a r : ℤ) :
       show modAddExp 4 (-3) = modAddExp 4 1 by simpa using modAddExp_add_mul h4 1 (-1),
       show modAddExp 4 3 = modAddExp 4 (-1) by simpa using modAddExp_add_mul h4 (-1) 1,
       hpos1, hneg1]; push_cast; ring
+
 /-- Base evaluation at modulus $c = 1$: $F(1, a, r) = -2\,g_0(1, a, d, r)$. -/
 theorem shiftedGaussDiff_one_left (a d r : ℤ) :
     shiftedGaussDiff 1 a r = -2 * dedekindPhaseTerm 1 a d r := by
@@ -257,19 +276,23 @@ theorem shiftedGaussDiff_one_left (a d r : ℤ) :
     simp only [Nat.cast_one, mul_one] at h8
     rw [h8, show modAddExp 1 (d * ((1 - r ^ 2) / 8)) = 1 by
       simpa using modAddExp_add_mul one_ne_zero 0 (d * ((1 - r ^ 2) / 8))]; ring
+
 /-- Cusp translation invariance of `GaussSum.shiftedGaussSum`: $f(c, a + q c, r) = f(c, a, r)$. -/
 @[simp, grind =] theorem shiftedGaussSum_add_mul (c : ℕ) (a q r : ℤ) :
     shiftedGaussSum c (a + q * (c : ℤ)) r = shiftedGaussSum c a r := by
   rw [shiftedGaussSum, shiftedGaussSum, genQuadGaussSum_congr_coeffs (a₂ := 2 * a) (b₂ := a - r)
     (Int.modEq_iff_dvd.mpr ⟨-2 * q, by ring⟩) (Int.modEq_iff_dvd.mpr ⟨-q, by ring⟩)]
+
 /-- Cusp translation invariance of `GaussSum.shiftedGaussDiff`: $F(c, a + q c, r) = F(c, a, r)$. -/
 @[simp, grind =] theorem shiftedGaussDiff_add_mul (c : ℕ) (a q r : ℤ) :
     shiftedGaussDiff c (a + q * (c : ℤ)) r = shiftedGaussDiff c a r := by
   rw [shiftedGaussDiff, shiftedGaussDiff, shiftedGaussSum_add_mul, shiftedGaussSum_add_mul]
+
 /-- Shifting $a$ by $q c$ preserves the modular-inverse congruence $a d \equiv 1 \pmod{c}$. -/
 theorem mul_modEq_one_add_mul {c : ℕ} {a d : ℤ} (q : ℤ) (had : a * d ≡ 1 [ZMOD (c : ℤ)]) :
     (a + q * (c : ℤ)) * d ≡ 1 [ZMOD (c : ℤ)] :=
   (Int.modEq_iff_dvd.mpr ⟨-q * d, by ring⟩).trans had
+
 /-- Cusp translation invariance of `GaussSum.dedekindPhaseTerm` for $c > 0$. -/
 theorem dedekindPhaseTerm_add_mul {c : ℕ} (hc : 0 < c) (a d q r : ℤ) :
     dedekindPhaseTerm c (a + q * (c : ℤ)) d r = dedekindPhaseTerm c a d r := by
@@ -281,6 +304,7 @@ theorem dedekindPhaseTerm_add_mul {c : ℕ} (hc : 0 < c) (a d q r : ℤ) :
       (a : ℚ) * (k : ℚ) / (c : ℚ) + ((q * (k : ℤ) : ℤ) : ℚ) by push_cast; field_simp,
       Rat.periodicBernoulli_add_intCast]
   rw [dedekindPhaseTerm, dedekindPhaseTerm, hsum]
+
 /-- Modular-inverse congruence invariance of `GaussSum.dedekindPhaseTerm` for $c > 0$. -/
 theorem dedekindPhaseTerm_congr_inv {c : ℕ} (hc : 0 < c) (a : ℤ) {d₁ d₂ : ℤ}
     (hd : d₁ ≡ d₂ [ZMOD (c : ℤ)]) (r : ℤ) :
@@ -361,6 +385,7 @@ theorem indexTwoJacobiKloostermanSum_zero_one_eq_of_inv {c : ℕ} (hc : 0 < c) (
     exact sum_congr rfl fun l _ ↦ by rw [← modAddExp_def, ← modAddExp_add]; congr 1; ring
   rw [hinner, shiftedGaussSum, show (2 : ℤ) * 2 * (c : ℤ) = 4 * (c : ℤ) by ring,
     show -(1 : ℤ) * r' = -r' by ring]; field_simp
+
 /-- Shifted Gauss sum decomposition of $K_c^{(2)}(0, 1, n', r'; \psi)$ for $c > 0$. -/
 theorem indexTwoJacobiKloostermanSum_zero_one_eq {c : ℕ} (hc : 0 < c) (n' r' : ℤ) (ψ : ℤ → ℂ) :
     indexTwoJacobiKloostermanSum c 0 1 n' r' ψ = (Real.sqrt c : ℂ) *
@@ -368,6 +393,7 @@ theorem indexTwoJacobiKloostermanSum_zero_one_eq {c : ℕ} (hc : 0 < c) (n' r' :
         ψ (d : ℤ) * modAddExp (c : ℤ) (n' * (d : ℤ)) * shiftedGaussSum c (d.gcdA c) r' :=
   indexTwoJacobiKloostermanSum_zero_one_eq_of_inv hc n' r' ψ (·.gcdA c) fun d hd ↦ by
     simpa [(mem_filter.mp hd).2.gcd_eq_one] using Int.gcd_a_modEq d c
+
 /-- Antisymmetric shifted Gauss difference decomposition of $K_c^{(2)}$ for any inverse `dbar`. -/
 theorem indexTwoJacobiKloostermanSum_sub_neg_eq_of_inv {c : ℕ} (hc : 0 < c) (n' r' : ℤ)
     (ψ : ℤ → ℂ) (dbar : ℕ → ℤ)
@@ -381,6 +407,7 @@ theorem indexTwoJacobiKloostermanSum_sub_neg_eq_of_inv {c : ℕ} (hc : 0 < c) (n
     indexTwoJacobiKloostermanSum_zero_one_eq_of_inv hc n' (-r') ψ dbar hdbar,
     ← mul_sub, ← mul_assoc, one_div_mul_cancel hsqrt_ne, one_mul, ← sum_sub_distrib]
   exact sum_congr rfl fun d _ ↦ by rw [shiftedGaussDiff]; ring
+
 /-- Antisymmetric shifted Gauss difference decomposition of $K_c^{(2)}$ using `Nat.gcdA d c`. -/
 theorem indexTwoJacobiKloostermanSum_sub_neg_eq {c : ℕ} (hc : 0 < c) (n' r' : ℤ) (ψ : ℤ → ℂ) :
     (1 / (Real.sqrt c : ℂ)) * (indexTwoJacobiKloostermanSum c 0 1 n' r' ψ -
@@ -462,6 +489,7 @@ theorem norm_sq_genQuadGaussSum_le (u v : ℤ) (c : ℕ) :
           rw [norm_mul, ← ZMod.natCast_zmod_val z, ← Int.cast_natCast,
             ← modAddExp_natCast_eq_stdAddChar, norm_modAddExp, one_mul]; split_ifs <;> simp
     _ = (c : ℝ) * (g : ℝ) := by rw [← sum_filter, sum_const, nsmul_eq_mul, hcard, mul_comm]
+
 /-- Totient-weighted Weyl norm bound for general index-$m$ Jacobi-Kloosterman sums. -/
 theorem norm_jacobiKloostermanSum_le_totient (m : ℤ) (c : ℕ) (n r n' r' : ℤ) {ψ : ℤ → ℂ}
     (hψ : ∀ d ∈ (range c).filter (·.Coprime c), ‖ψ (d : ℤ)‖ ≤ 1) :
@@ -493,6 +521,7 @@ theorem norm_jacobiKloostermanSum_le_totient (m : ℤ) (c : ℕ) (n r n' r' : �
   have htot : ((range c).filter (·.Coprime c)).card = Nat.totient c := by
     rw [Nat.totient_eq_card_coprime]; congr 1; ext d; simp [Nat.coprime_comm]
   exact (norm_sum_le _ _).trans ((sum_le_sum hterm).trans (by rw [sum_const, htot, nsmul_eq_mul]))
+
 /-- Uniform $O(c^{3/2})$ norm bound for nonzero-index Jacobi-Kloosterman sums. -/
 theorem norm_jacobiKloostermanSum_le {m : ℤ} (hm : m ≠ 0) (c : ℕ) (n r n' r' : ℤ) {ψ : ℤ → ℂ}
     (hψ : ∀ d ∈ (range c).filter (·.Coprime c), ‖ψ (d : ℤ)‖ ≤ 1) :

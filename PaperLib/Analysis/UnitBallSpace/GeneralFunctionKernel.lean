@@ -27,8 +27,10 @@ namespace Complex
 open PaperLib.Complex
 
 private abbrev Cn (n : ℕ) := EuclideanSpace ℂ (Fin n)
+
 private abbrev halfBall (n : ℕ) (a : Cn n) : Set (Cn n) :=
   {z ∈ unitBall n | ‖unitBallAut a z‖ ≤ 1 / 2}
+
 private noncomputable abbrev gfsPhi {n : ℕ} (p q s : ℝ) (f : Cn n → ℂ) (a z : Cn n) : ℝ :=
   ‖radialDeriv f z‖ ^ p * (1 - ‖z‖ ^ 2) ^ q * unitBallGreen a z ^ s
 

@@ -51,6 +51,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Inscribed boundary radius $R_1(\Omega, \bar x) = \inf_{x \in \partial\Omega} \|x - \bar x\|$. -/
 noncomputable def minBoundaryDist (Ω : Set E) (xb : E) : ℝ :=
   sInf ((fun x ↦ ‖x - xb‖) '' frontier Ω)
+
 lemma minBoundaryDist_def (Ω : Set E) (xb : E) :
     minBoundaryDist Ω xb = sInf ((fun x ↦ ‖x - xb‖) '' frontier Ω) := rfl
 
@@ -58,6 +59,7 @@ lemma minBoundaryDist_def (Ω : Set E) (xb : E) :
 $R_2(\Omega, \bar x) = \sup_{x \in \partial\Omega} \|x - \bar x\|$. -/
 noncomputable def maxBoundaryDist (Ω : Set E) (xb : E) : ℝ :=
   sSup ((fun x ↦ ‖x - xb‖) '' frontier Ω)
+
 lemma maxBoundaryDist_def (Ω : Set E) (xb : E) :
     maxBoundaryDist Ω xb = sSup ((fun x ↦ ‖x - xb‖) '' frontier Ω) := rfl
 
@@ -1213,17 +1215,24 @@ noncomputable def reflectAxis1 :
 
 lemma reflectAxis0_def (x : EuclideanSpace ℝ (Fin 2)) :
     reflectAxis0 x = WithLp.toLp 2 ![-x 0, x 1] := rfl
+
 lemma reflectAxis1_def (x : EuclideanSpace ℝ (Fin 2)) :
     reflectAxis1 x = WithLp.toLp 2 ![x 0, -x 1] := rfl
+
 @[simp, grind =] lemma reflectAxis0_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     reflectAxis0 x 0 = -x 0 := rfl
+
 @[simp, grind =] lemma reflectAxis0_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
     reflectAxis0 x 1 = x 1 := rfl
+
 @[simp, grind =] lemma reflectAxis1_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     reflectAxis1 x 0 = x 0 := rfl
+
 @[simp, grind =] lemma reflectAxis1_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
     reflectAxis1 x 1 = -x 1 := rfl
+
 @[simp] lemma reflectAxis0_symm : reflectAxis0.symm = reflectAxis0 := rfl
+
 @[simp] lemma reflectAxis1_symm : reflectAxis1.symm = reflectAxis1 := rfl
 
 theorem zero_mem_openEllipse (a b : ℝ) : (0 : EuclideanSpace ℝ (Fin 2)) ∈ openEllipse a b := by
@@ -1307,18 +1316,23 @@ theorem hasSmoothBoundary_openEllipse {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 
 theorem reflectAxis0_mem_openEllipse_iff (a b : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     reflectAxis0 x ∈ openEllipse a b ↔ x ∈ openEllipse a b := by simp [mem_openEllipse_iff, neg_div]
+
 theorem reflectAxis1_mem_openEllipse_iff (a b : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     reflectAxis1 x ∈ openEllipse a b ↔ x ∈ openEllipse a b := by simp [mem_openEllipse_iff, neg_div]
+
 @[simp] theorem preimage_reflectAxis0_openEllipse (a b : ℝ) :
     reflectAxis0 ⁻¹' openEllipse a b = openEllipse a b := by
   ext x; exact reflectAxis0_mem_openEllipse_iff a b x
+
 @[simp] theorem preimage_reflectAxis1_openEllipse (a b : ℝ) :
     reflectAxis1 ⁻¹' openEllipse a b = openEllipse a b := by
   ext x; exact reflectAxis1_mem_openEllipse_iff a b x
+
 @[simp] theorem reflectAxis0_mem_frontier_openEllipse_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (x : EuclideanSpace ℝ (Fin 2)) :
     reflectAxis0 x ∈ frontier (openEllipse a b) ↔ x ∈ frontier (openEllipse a b) := by
   simp [frontier_openEllipse ha hb, neg_div]
+
 @[simp] theorem reflectAxis1_mem_frontier_openEllipse_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (x : EuclideanSpace ℝ (Fin 2)) :
     reflectAxis1 x ∈ frontier (openEllipse a b) ↔ x ∈ frontier (openEllipse a b) := by

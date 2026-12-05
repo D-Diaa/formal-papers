@@ -298,15 +298,19 @@ noncomputable def glueOfClosed : X ≃ₜ Y :=
 @[simp] theorem glueOfClosed_apply_left {x : X} (hx : x ∈ A) :
     glueOfClosed hA hB hAB hA' hB' hAB' e₁ e₂ h_agree h_seam₁ x = e₁ ⟨x, hx⟩ :=
   glueClosedUnion_apply_left _ _ _ _ _ _ _ _ _ _ hx
+
 @[simp] theorem glueOfClosed_apply_right {x : X} (hx : x ∈ B) :
     glueOfClosed hA hB hAB hA' hB' hAB' e₁ e₂ h_agree h_seam₁ x = e₂ ⟨x, hx⟩ :=
   glueClosedUnion_apply_right _ _ _ _ _ _ _ _ _ _ hx
+
 @[simp] theorem glueOfClosed_symm_apply_left {y : Y} (hy : y ∈ A') :
     (glueOfClosed hA hB hAB hA' hB' hAB' e₁ e₂ h_agree h_seam₁).symm y = e₁.symm ⟨y, hy⟩ :=
   glueClosedUnion_symm_apply_left _ _ _ _ _ _ _ _ _ _ hy
+
 @[simp] theorem glueOfClosed_symm_apply_right {y : Y} (hy : y ∈ B') :
     (glueOfClosed hA hB hAB hA' hB' hAB' e₁ e₂ h_agree h_seam₁).symm y = e₂.symm ⟨y, hy⟩ :=
   glueClosedUnion_symm_apply_right _ _ _ _ _ _ _ _ _ _ hy
+
 theorem eq_glueOfClosed_of_apply_eq {E : X ≃ₜ Y}
     (hE₁ : ∀ x : A, E x = e₁ x) (hE₂ : ∀ x : B, E x = e₂ x) :
     E = glueOfClosed hA hB hAB hA' hB' hAB' e₁ e₂ h_agree h_seam₁ :=
@@ -330,18 +334,22 @@ noncomputable def extendByIdOfClosed (φ : A ≃ₜ A)
     (hφ : ∀ (x : X) (hxA : x ∈ A), x ∈ B → (φ ⟨x, hxA⟩ : X) = x) {x : X} (hx : x ∈ A) :
     extendByIdOfClosed hA hB hAB φ hφ x = φ ⟨x, hx⟩ :=
   glueClosedUnion_apply_left _ _ _ _ _ _ _ _ _ _ hx
+
 @[simp] theorem extendByIdOfClosed_apply_right (φ : A ≃ₜ A)
     (hφ : ∀ (x : X) (hxA : x ∈ A), x ∈ B → (φ ⟨x, hxA⟩ : X) = x) {x : X} (hx : x ∈ B) :
     extendByIdOfClosed hA hB hAB φ hφ x = x :=
   glueClosedUnion_apply_right _ _ _ _ _ _ _ _ _ _ hx
+
 @[simp] theorem extendByIdOfClosed_symm_apply_left (φ : A ≃ₜ A)
     (hφ : ∀ (x : X) (hxA : x ∈ A), x ∈ B → (φ ⟨x, hxA⟩ : X) = x) {x : X} (hx : x ∈ A) :
     (extendByIdOfClosed hA hB hAB φ hφ).symm x = φ.symm ⟨x, hx⟩ :=
   glueClosedUnion_symm_apply_left _ _ _ _ _ _ _ _ _ _ hx
+
 @[simp] theorem extendByIdOfClosed_symm_apply_right (φ : A ≃ₜ A)
     (hφ : ∀ (x : X) (hxA : x ∈ A), x ∈ B → (φ ⟨x, hxA⟩ : X) = x) {x : X} (hx : x ∈ B) :
     (extendByIdOfClosed hA hB hAB φ hφ).symm x = x :=
   glueClosedUnion_symm_apply_right _ _ _ _ _ _ _ _ _ _ hx
+
 theorem extendByIdOfClosed_mem_fixingSubgroup (φ : A ≃ₜ A)
     (hφ : ∀ (x : X) (hxA : x ∈ A), x ∈ B → (φ ⟨x, hxA⟩ : X) = x) :
     extendByIdOfClosed hA hB hAB φ hφ ∈ fixingSubgroup B :=
@@ -390,12 +398,15 @@ noncomputable def extendByIdOfClosedMulEquiv :
 /-- Injective group homomorphism extending `fixingSubgroup ((↑) ⁻¹' B : Set A)` into `X ≃ₜ X`. -/
 noncomputable def extendByIdOfClosedHom : fixingSubgroup ((↑) ⁻¹' B : Set A) →* (X ≃ₜ X) :=
   (fixingSubgroup B).subtype.comp (extendByIdOfClosedMulEquiv hA hB hAB).toMonoidHom
+
 @[simp] theorem extendByIdOfClosedHom_apply_left (φ : fixingSubgroup ((↑) ⁻¹' B : Set A))
     {x : X} (hx : x ∈ A) : extendByIdOfClosedHom hA hB hAB φ x = φ.1 ⟨x, hx⟩ :=
   extendByIdOfClosed_apply_left hA hB hAB φ.1 _ hx
+
 @[simp] theorem extendByIdOfClosedHom_apply_right (φ : fixingSubgroup ((↑) ⁻¹' B : Set A))
     {x : X} (hx : x ∈ B) : extendByIdOfClosedHom hA hB hAB φ x = x :=
   extendByIdOfClosed_apply_right hA hB hAB φ.1 _ hx
+
 theorem extendByIdOfClosedHom_injective : Function.Injective (extendByIdOfClosedHom hA hB hAB) :=
   Subtype.val_injective.comp (extendByIdOfClosedMulEquiv hA hB hAB).injective
 

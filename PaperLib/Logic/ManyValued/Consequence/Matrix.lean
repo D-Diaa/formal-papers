@@ -888,12 +888,16 @@ theorem evalBool_def (w : P → Bool) (φ : KleeneFormula P) :
   cases φ <;> rfl
 
 @[simp, grind =] theorem evalBool_var (w : P → Bool) (p : P) : (var p).evalBool w = w p := rfl
+
 @[simp, grind =] theorem evalBool_neg (w : P → Bool) (φ : KleeneFormula P) :
     (neg φ).evalBool w = !(φ.evalBool w) := rfl
+
 @[simp, grind =] theorem evalBool_and (w : P → Bool) (φ ψ : KleeneFormula P) :
     (and φ ψ).evalBool w = (φ.evalBool w && ψ.evalBool w) := rfl
+
 @[simp, grind =] theorem evalBool_or (w : P → Bool) (φ ψ : KleeneFormula P) :
     (or φ ψ).evalBool w = (φ.evalBool w || ψ.evalBool w) := rfl
+
 @[simp, grind =] theorem evalBool_imp (w : P → Bool) (φ ψ : KleeneFormula P) :
     (imp φ ψ).evalBool w = (!(φ.evalBool w) || ψ.evalBool w) := rfl
 
@@ -919,12 +923,16 @@ theorem toPolymodalFormula_def (φ : KleeneFormula P) :
 
 @[simp, grind =] theorem toPolymodalFormula_var (p : P) :
     (var p).toPolymodalFormula = .var p := rfl
+
 @[simp, grind =] theorem toPolymodalFormula_neg (φ : KleeneFormula P) :
     (neg φ).toPolymodalFormula = φ.toPolymodalFormula.neg := rfl
+
 @[simp, grind =] theorem toPolymodalFormula_and (φ ψ : KleeneFormula P) :
     (and φ ψ).toPolymodalFormula = φ.toPolymodalFormula.and ψ.toPolymodalFormula := rfl
+
 @[simp, grind =] theorem toPolymodalFormula_or (φ ψ : KleeneFormula P) :
     (or φ ψ).toPolymodalFormula = φ.toPolymodalFormula.or ψ.toPolymodalFormula := rfl
+
 @[simp, grind =] theorem toPolymodalFormula_imp (φ ψ : KleeneFormula P) :
     (imp φ ψ).toPolymodalFormula = φ.toPolymodalFormula.imp ψ.toPolymodalFormula := rfl
 
@@ -983,12 +991,16 @@ theorem evalWK_def (v : P → WeakKleene) (φ : KleeneFormula P) :
   cases φ <;> rfl
 
 @[simp, grind =] theorem evalWK_var (v : P → WeakKleene) (p : P) : (var p).evalWK v = v p := rfl
+
 @[simp, grind =] theorem evalWK_neg (v : P → WeakKleene) (φ : KleeneFormula P) :
     (neg φ).evalWK v = WeakKleene.wkNeg (φ.evalWK v) := rfl
+
 @[simp, grind =] theorem evalWK_and (v : P → WeakKleene) (φ ψ : KleeneFormula P) :
     (and φ ψ).evalWK v = WeakKleene.wkAnd (φ.evalWK v) (ψ.evalWK v) := rfl
+
 @[simp, grind =] theorem evalWK_or (v : P → WeakKleene) (φ ψ : KleeneFormula P) :
     (or φ ψ).evalWK v = WeakKleene.wkOr (φ.evalWK v) (ψ.evalWK v) := rfl
+
 @[simp, grind =] theorem evalWK_imp (v : P → WeakKleene) (φ ψ : KleeneFormula P) :
     (imp φ ψ).evalWK v = WeakKleene.wkImp (φ.evalWK v) (ψ.evalWK v) := rfl
 
@@ -1011,11 +1023,15 @@ theorem varSet_def (φ : KleeneFormula P) :
   cases φ <;> rfl
 
 @[simp, grind =] theorem varSet_var (p : P) : (var p).varSet = {p} := rfl
+
 @[simp, grind =] theorem varSet_neg (φ : KleeneFormula P) : (neg φ).varSet = φ.varSet := rfl
+
 @[simp, grind =] theorem varSet_and (φ ψ : KleeneFormula P) :
     (and φ ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 @[simp, grind =] theorem varSet_or (φ ψ : KleeneFormula P) :
     (or φ ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 @[simp, grind =] theorem varSet_imp (φ ψ : KleeneFormula P) :
     (imp φ ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
 

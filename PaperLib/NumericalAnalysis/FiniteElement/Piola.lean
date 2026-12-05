@@ -62,10 +62,13 @@ def IsNodalDualPair (φ : ι → M) (L : ι → M →ₗ[R] R) : Prop :=
 
 theorem isNodalDualPair_def (φ : ι → M) (L : ι → M →ₗ[R] R) :
     IsNodalDualPair φ L = ∀ i j, L i (φ j) = if i = j then 1 else 0 := rfl
+
 @[grind =] theorem isNodalDualPair_iff {φ : ι → M} {L : ι → M →ₗ[R] R} :
     IsNodalDualPair φ L ↔ ∀ i j, L i (φ j) = if i = j then 1 else 0 := Iff.rfl
+
 @[simp] theorem IsNodalDualPair.apply_self {φ : ι → M} {L : ι → M →ₗ[R] R}
     (h : IsNodalDualPair φ L) (i : ι) : L i (φ i) = 1 := by simpa using h i i
+
 theorem IsNodalDualPair.apply_of_ne {φ : ι → M} {L : ι → M →ₗ[R] R}
     (h : IsNodalDualPair φ L) {i j : ι} (hij : i ≠ j) : L i (φ j) = 0 := by simpa [hij] using h i j
 
@@ -182,29 +185,38 @@ def matrixActTuple [Fintype ι] (A : Matrix ι ι R) (φ : ι → V) (i : ι) : 
 
 theorem matrixActTuple_def [Fintype ι] (A : Matrix ι ι R) (φ : ι → V) :
     matrixActTuple A φ = fun i ↦ ∑ j : ι, A i j • φ j := rfl
+
 @[simp, grind =] theorem matrixActTuple_apply [Fintype ι] (A : Matrix ι ι R) (φ : ι → V)
     (i : ι) : matrixActTuple A φ i = ∑ j : ι, A i j • φ j := rfl
+
 @[simp] theorem matrixActTuple_one [Fintype ι] [DecidableEq ι] (φ : ι → V) :
     matrixActTuple (1 : Matrix ι ι R) φ = φ := by ext i; simp [Matrix.one_apply]
+
 @[simp] theorem matrixActTuple_zero [Fintype ι] (φ : ι → V) :
     matrixActTuple (0 : Matrix ι ι R) φ = 0 := by ext i; simp
+
 @[simp] theorem matrixActTuple_add [Fintype ι] (A B : Matrix ι ι R) (φ : ι → V) :
     matrixActTuple (A + B) φ = matrixActTuple A φ + matrixActTuple B φ := by
   ext i; simp [add_smul, Finset.sum_add_distrib]
+
 @[simp] theorem matrixActTuple_smul [Fintype ι] (c : R) (A : Matrix ι ι R) (φ : ι → V) :
     matrixActTuple (c • A) φ = c • matrixActTuple A φ := by ext i; simp [mul_smul, Finset.smul_sum]
+
 @[simp] theorem matrixActTuple_mul [Fintype ι] (A B : Matrix ι ι R) (φ : ι → V) :
     matrixActTuple (A * B) φ = matrixActTuple A (matrixActTuple B φ) := by
   ext i
   simp only [matrixActTuple_apply, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, mul_smul]
   rw [Finset.sum_comm]
+
 /-- Applying a linear map `f : V →ₗ[R] W` commutes with `matrixActTuple`. -/
 theorem map_matrixActTuple [Fintype ι] (f : V →ₗ[R] W) (A : Matrix ι ι R) (φ : ι → V)
     (i : ι) : f (matrixActTuple A φ i) = matrixActTuple A (fun j ↦ f (φ j)) i := by
   simp [map_sum, map_smul]
+
 @[simp] theorem comp_matrixActTuple [Fintype ι] (f : V →ₗ[R] W) (A : Matrix ι ι R)
     (φ : ι → V) : f ∘ matrixActTuple A φ = matrixActTuple A (f ∘ φ) :=
   funext (map_matrixActTuple f A φ)
+
 /-- Every entry of `matrixActTuple A φ` lies in `Submodule.span R (Set.range φ)`. -/
 theorem matrixActTuple_mem_span [Fintype ι] (A : Matrix ι ι R) (φ : ι → V) (i : ι) :
     matrixActTuple A φ i ∈ Submodule.span R (Set.range φ) :=
@@ -218,13 +230,17 @@ def subEntityTransformMatrix (φ : ι → M) (L : ι → M →ₗ[R] R) (F : M �
 
 theorem subEntityTransformMatrix_def (φ : ι → M) (L : ι → M →ₗ[R] R) (F : M →ₗ[R] M) :
     subEntityTransformMatrix φ L F = Matrix.of fun i j ↦ L j (F (φ i)) := rfl
+
 @[simp, grind =] theorem subEntityTransformMatrix_apply (φ : ι → M) (L : ι → M →ₗ[R] R)
     (F : M →ₗ[R] M) (i j : ι) : subEntityTransformMatrix φ L F i j = L j (F (φ i)) := rfl
+
 @[simp] theorem subEntityTransformMatrix_zero (φ : ι → M) (L : ι → M →ₗ[R] R) :
     subEntityTransformMatrix φ L 0 = 0 := by ext i j; simp
+
 theorem subEntityTransformMatrix_add (φ : ι → M) (L : ι → M →ₗ[R] R) (F₁ F₂ : M →ₗ[R] M) :
     subEntityTransformMatrix φ L (F₁ + F₂) =
       subEntityTransformMatrix φ L F₁ + subEntityTransformMatrix φ L F₂ := by ext i j; simp
+
 theorem subEntityTransformMatrix_smul (φ : ι → M) (L : ι → M →ₗ[R] R) (c : R) (F : M →ₗ[R] M) :
     subEntityTransformMatrix φ L (c • F) = c • subEntityTransformMatrix φ L F := by ext i j; simp
 
@@ -344,19 +360,25 @@ def idPushforward (Φ : X ≃ Y) : (X → V) →ₗ[R] (Y → V) where
 
 theorem idPushforward_def (Φ : X ≃ Y) (f : X → V) :
     idPushforward (R := R) Φ f = f ∘ Φ.symm := rfl
+
 @[simp, grind =] theorem idPushforward_apply (Φ : X ≃ Y) (f : X → V) (y : Y) :
     idPushforward (R := R) Φ f y = f (Φ.symm y) := rfl
+
 theorem idPushforward_apply_map (Φ : X ≃ Y) (f : X → V) (x : X) :
     idPushforward (R := R) Φ f (Φ x) = f x := by simp
+
 @[simp] theorem idPushforward_refl :
     idPushforward (R := R) (V := V) (Equiv.refl X) = LinearMap.id := by ext f x; rfl
+
 /-- Functoriality of `idPushforward` under composition `Φ₁.trans Φ₂`. -/
 theorem idPushforward_trans (Φ₁ : X ≃ Y) (Φ₂ : Y ≃ Z) :
     idPushforward (R := R) (V := V) (Φ₁.trans Φ₂) =
       (idPushforward (R := R) Φ₂).comp (idPushforward (R := R) Φ₁) := by ext f z; rfl
+
 @[simp] theorem idPushforward_symm_comp (Φ : X ≃ Y) :
     (idPushforward (R := R) (V := V) Φ.symm).comp (idPushforward (R := R) Φ) = LinearMap.id := by
   rw [← idPushforward_trans, Equiv.self_trans_symm, idPushforward_refl]
+
 @[simp] theorem idPushforward_comp_symm (Φ : X ≃ Y) :
     (idPushforward (R := R) (V := V) Φ).comp (idPushforward (R := R) Φ.symm) = LinearMap.id := by
   rw [← idPushforward_trans, Equiv.symm_trans_self, idPushforward_refl]
@@ -379,10 +401,12 @@ theorem covariantPiolaPushforward_def (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K
     (v : (Fin d → K) → (Fin d → K)) :
     covariantPiolaPushforward Φ v =
       fun y ↦ (LinearMap.toMatrix' Φ.linear.symm.toLinearMap)ᵀ.mulVec (v (Φ.symm y)) := rfl
+
 @[simp, grind =] theorem covariantPiolaPushforward_apply (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K))
     (v : (Fin d → K) → (Fin d → K)) (y : Fin d → K) :
     covariantPiolaPushforward Φ v y =
       (LinearMap.toMatrix' Φ.linear.symm.toLinearMap)ᵀ.mulVec (v (Φ.symm y)) := rfl
+
 @[simp] theorem covariantPiolaPushforward_refl :
     covariantPiolaPushforward (AffineEquiv.refl K (Fin d → K)) = LinearMap.id := by ext v y i; simp
 
@@ -409,6 +433,7 @@ theorem covariantPiolaPushforward_pow (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K
     (covariantPiolaPushforward Φ.symm).comp (covariantPiolaPushforward Φ) = LinearMap.id := by
   rw [← covariantPiolaPushforward_trans, AffineEquiv.self_trans_symm,
     covariantPiolaPushforward_refl]
+
 @[simp] theorem covariantPiolaPushforward_comp_symm (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K)) :
     (covariantPiolaPushforward Φ).comp (covariantPiolaPushforward Φ.symm) = LinearMap.id := by
   rw [← covariantPiolaPushforward_trans, AffineEquiv.symm_trans_self,
@@ -456,11 +481,13 @@ theorem contravariantPiolaPushforward_def (Φ : (Fin d → K) ≃ᵃ[K] (Fin d �
     contravariantPiolaPushforward Φ v =
       fun y ↦ (LinearMap.toMatrix' Φ.linear.toLinearMap).det⁻¹ •
         Φ.linear (v (Φ.symm y)) := rfl
+
 @[simp, grind =] theorem contravariantPiolaPushforward_apply
     (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K))
     (v : (Fin d → K) → (Fin d → K)) (y : Fin d → K) :
     contravariantPiolaPushforward Φ v y =
       (LinearMap.toMatrix' Φ.linear.toLinearMap).det⁻¹ • Φ.linear (v (Φ.symm y)) := rfl
+
 @[simp] theorem contravariantPiolaPushforward_refl :
     contravariantPiolaPushforward (AffineEquiv.refl K (Fin d → K)) = LinearMap.id := by
   ext v y i; simp
@@ -491,6 +518,7 @@ theorem contravariantPiolaPushforward_pow (Φ : (Fin d → K) ≃ᵃ[K] (Fin d �
       LinearMap.id := by
   rw [← contravariantPiolaPushforward_trans, AffineEquiv.self_trans_symm,
     contravariantPiolaPushforward_refl]
+
 @[simp] theorem contravariantPiolaPushforward_comp_symm
     (Φ : (Fin d → K) ≃ᵃ[K] (Fin d → K)) :
     (contravariantPiolaPushforward Φ).comp (contravariantPiolaPushforward Φ.symm) =
@@ -545,30 +573,38 @@ section ReferencePolytopes
 
 /-- The reference unit interval `[0, 1]` in `Fin 1 → ℝ`. -/
 def refInterval : Set (Fin 1 → ℝ) := {x | 0 ≤ x 0 ∧ x 0 ≤ 1}
+
 theorem refInterval_def : refInterval = {x : Fin 1 → ℝ | 0 ≤ x 0 ∧ x 0 ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_refInterval_iff {x : Fin 1 → ℝ} :
     x ∈ refInterval ↔ 0 ≤ x 0 ∧ x 0 ≤ 1 := Iff.rfl
 
 /-- The reference right triangle `{x | 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ x 0 + x 1 ≤ 1}`. -/
 def refTriangle : Set (Fin 2 → ℝ) := {x | 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ x 0 + x 1 ≤ 1}
+
 theorem refTriangle_def :
     refTriangle = {x : Fin 2 → ℝ | 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ x 0 + x 1 ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_refTriangle_iff {x : Fin 2 → ℝ} :
     x ∈ refTriangle ↔ 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ x 0 + x 1 ≤ 1 := Iff.rfl
 
 /-- The reference unit square `[0, 1]²` in `Fin 2 → ℝ`. -/
 def refQuadrilateral : Set (Fin 2 → ℝ) := {x | 0 ≤ x 0 ∧ x 0 ≤ 1 ∧ 0 ≤ x 1 ∧ x 1 ≤ 1}
+
 theorem refQuadrilateral_def :
     refQuadrilateral = {x : Fin 2 → ℝ | 0 ≤ x 0 ∧ x 0 ≤ 1 ∧ 0 ≤ x 1 ∧ x 1 ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_refQuadrilateral_iff {x : Fin 2 → ℝ} :
     x ∈ refQuadrilateral ↔ 0 ≤ x 0 ∧ x 0 ≤ 1 ∧ 0 ≤ x 1 ∧ x 1 ≤ 1 := Iff.rfl
 
 /-- The reference right tetrahedron `{x | x 0, x 1, x 2 ≥ 0, x 0 + x 1 + x 2 ≤ 1}`. -/
 def refTetrahedron : Set (Fin 3 → ℝ) :=
   {x | 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ 0 ≤ x 2 ∧ x 0 + x 1 + x 2 ≤ 1}
+
 theorem refTetrahedron_def :
     refTetrahedron =
       {x : Fin 3 → ℝ | 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ 0 ≤ x 2 ∧ x 0 + x 1 + x 2 ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_refTetrahedron_iff {x : Fin 3 → ℝ} :
     x ∈ refTetrahedron ↔ 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ 0 ≤ x 2 ∧ x 0 + x 1 + x 2 ≤ 1 := Iff.rfl
 
@@ -603,19 +639,26 @@ def intervalRefl : (Fin 1 → ℝ) ≃ᵃ[ℝ] (Fin 1 → ℝ) where
   map_vadd' p v := by ext i; fin_cases i; simp; ring
 
 @[simp, grind =] theorem intervalRefl_apply (x : Fin 1 → ℝ) : intervalRefl x = ![1 - x 0] := rfl
+
 @[simp] theorem intervalRefl_symm : intervalRefl.symm = intervalRefl := rfl
+
 @[simp, grind =] theorem intervalRefl_linear_apply (v : Fin 1 → ℝ) :
     intervalRefl.linear v = ![-v 0] := rfl
+
 @[simp] theorem intervalRefl_linear_symm : intervalRefl.linear.symm = intervalRefl.linear := rfl
+
 theorem intervalRefl_trans_self :
     intervalRefl.trans intervalRefl = AffineEquiv.refl ℝ (Fin 1 → ℝ) := by
   ext x i; fin_cases i; simp
+
 theorem intervalRefl_sq : intervalRefl ^ 2 = 1 := by
   rw [sq, AffineEquiv.mul_def, intervalRefl_trans_self, AffineEquiv.one_def]
+
 /-- The reference interval reflection `intervalRefl` has exact order `2`. -/
 theorem orderOf_intervalRefl : orderOf intervalRefl = 2 :=
   orderOf_eq_prime intervalRefl_sq fun h ↦ by
     have h0 := congrArg (fun e : (Fin 1 → ℝ) ≃ᵃ[ℝ] (Fin 1 → ℝ) ↦ e ![0] 0) h; norm_num at h0
+
 /-- `intervalRefl` maps `refInterval` onto itself. -/
 theorem image_intervalRefl_refInterval : intervalRefl '' refInterval = refInterval :=
   image_affineEquiv_eq_self_of_symm intervalRefl intervalRefl_symm fun _ hx ↦ by
@@ -638,21 +681,28 @@ def triangleRot : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ) where
 
 @[simp, grind =] theorem triangleRot_apply (x : Fin 2 → ℝ) :
     triangleRot x = ![1 - x 0 - x 1, x 0] := rfl
+
 @[simp, grind =] theorem triangleRot_symm_apply (x : Fin 2 → ℝ) :
     triangleRot.symm x = ![x 1, 1 - x 0 - x 1] := rfl
+
 @[simp, grind =] theorem triangleRot_linear_apply (v : Fin 2 → ℝ) :
     triangleRot.linear v = ![-v 0 - v 1, v 0] := rfl
+
 @[simp, grind =] theorem triangleRot_linear_symm_apply (v : Fin 2 → ℝ) :
     triangleRot.linear.symm v = ![v 1, -v 0 - v 1] := rfl
+
 theorem triangleRot_trans_self_eq_symm :
     triangleRot.trans triangleRot = triangleRot.symm := by ext x i; fin_cases i <;> simp; ring
+
 theorem triangleRot_pow_three : triangleRot ^ 3 = 1 := by
   rw [pow_succ, sq, AffineEquiv.mul_def, AffineEquiv.mul_def, triangleRot_trans_self_eq_symm,
     AffineEquiv.self_trans_symm, AffineEquiv.one_def]
+
 /-- The reference triangle rotation `triangleRot` has exact order `3`. -/
 theorem orderOf_triangleRot : orderOf triangleRot = 3 :=
   orderOf_eq_prime triangleRot_pow_three fun h ↦ by
     have h0 := congrArg (fun e : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ) ↦ e ![0, 0] 0) h; norm_num at h0
+
 /-- `triangleRot` maps `refTriangle` onto itself. -/
 theorem image_triangleRot_refTriangle : triangleRot '' refTriangle = refTriangle :=
   image_affineEquiv_eq_self triangleRot
@@ -680,26 +730,35 @@ def triangleRefl : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ) where
   map_vadd' p v := by ext i; fin_cases i <;> simp
 
 @[simp, grind =] theorem triangleRefl_apply (x : Fin 2 → ℝ) : triangleRefl x = ![x 1, x 0] := rfl
+
 @[simp] theorem triangleRefl_symm : triangleRefl.symm = triangleRefl := rfl
+
 @[simp, grind =] theorem triangleRefl_linear_apply (v : Fin 2 → ℝ) :
     triangleRefl.linear v = ![v 1, v 0] := rfl
+
 @[simp] theorem triangleRefl_linear_symm : triangleRefl.linear.symm = triangleRefl.linear := rfl
+
 theorem triangleRefl_trans_self :
     triangleRefl.trans triangleRefl = AffineEquiv.refl ℝ (Fin 2 → ℝ) := by
   ext x i; fin_cases i <;> simp
+
 theorem triangleRefl_sq : triangleRefl ^ 2 = 1 := by
   rw [sq, AffineEquiv.mul_def, triangleRefl_trans_self, AffineEquiv.one_def]
+
 /-- The reference triangle reflection `triangleRefl` has exact order `2`. -/
 theorem orderOf_triangleRefl : orderOf triangleRefl = 2 :=
   orderOf_eq_prime triangleRefl_sq fun h ↦ by
     have h0 := congrArg (fun e : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ) ↦ e ![1, 0] 0) h; norm_num at h0
+
 /-- Dihedral relation `triangleRefl ∘ triangleRot ∘ triangleRefl = triangleRot⁻¹`. -/
 theorem triangleRefl_trans_triangleRot_trans_triangleRefl :
     (triangleRefl.trans triangleRot).trans triangleRefl = triangleRot.symm := by
   ext x i; fin_cases i <;> simp; ring
+
 theorem triangleRefl_mul_triangleRot_mul_triangleRefl :
     triangleRefl * triangleRot * triangleRefl = triangleRot⁻¹ :=
   triangleRefl_trans_triangleRot_trans_triangleRefl
+
 /-- `triangleRefl` maps `refTriangle` onto itself. -/
 theorem image_triangleRefl_refTriangle : triangleRefl '' refTriangle = refTriangle :=
   image_affineEquiv_eq_self_of_symm triangleRefl triangleRefl_symm fun _ hx ↦ by
@@ -722,15 +781,20 @@ def quadRot : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ) where
   map_vadd' p v := by ext i; fin_cases i <;> simp; ring
 
 @[simp, grind =] theorem quadRot_apply (x : Fin 2 → ℝ) : quadRot x = ![1 - x 1, x 0] := rfl
+
 @[simp, grind =] theorem quadRot_symm_apply (x : Fin 2 → ℝ) :
     quadRot.symm x = ![x 1, 1 - x 0] := rfl
+
 @[simp, grind =] theorem quadRot_linear_apply (v : Fin 2 → ℝ) :
     quadRot.linear v = ![-v 1, v 0] := rfl
+
 @[simp, grind =] theorem quadRot_linear_symm_apply (v : Fin 2 → ℝ) :
     quadRot.linear.symm v = ![v 1, -v 0] := rfl
+
 theorem quadRot_pow_four : quadRot ^ 4 = 1 := by
   rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
   ext x i; fin_cases i <;> simp
+
 /-- The reference quadrilateral quarter-turn `quadRot` has exact order `4`. -/
 theorem orderOf_quadRot : orderOf quadRot = 4 := by
   have hsq : quadRot ^ 2 ≠ 1 := fun h ↦ by
@@ -748,6 +812,7 @@ theorem orderOf_quadRot : orderOf quadRot = 4 := by
   · exact absurd (by simpa [h] using pow_orderOf_eq_one quadRot) hsq
   · rw [h] at hdvd; norm_num at hdvd
   · exact h
+
 /-- `quadRot` maps `refQuadrilateral` onto itself. -/
 theorem image_quadRot_refQuadrilateral : quadRot '' refQuadrilateral = refQuadrilateral :=
   image_affineEquiv_eq_self quadRot
@@ -775,24 +840,33 @@ def quadRefl : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ) where
   map_vadd' p v := by ext i; fin_cases i <;> simp
 
 @[simp, grind =] theorem quadRefl_apply (x : Fin 2 → ℝ) : quadRefl x = ![x 1, x 0] := rfl
+
 @[simp] theorem quadRefl_symm : quadRefl.symm = quadRefl := rfl
+
 @[simp, grind =] theorem quadRefl_linear_apply (v : Fin 2 → ℝ) :
     quadRefl.linear v = ![v 1, v 0] := rfl
+
 @[simp] theorem quadRefl_linear_symm : quadRefl.linear.symm = quadRefl.linear := rfl
+
 theorem quadRefl_trans_self :
     quadRefl.trans quadRefl = AffineEquiv.refl ℝ (Fin 2 → ℝ) := by ext x i; fin_cases i <;> simp
+
 theorem quadRefl_sq : quadRefl ^ 2 = 1 := by
   rw [sq, AffineEquiv.mul_def, quadRefl_trans_self, AffineEquiv.one_def]
+
 /-- The reference quadrilateral reflection `quadRefl` has exact order `2`. -/
 theorem orderOf_quadRefl : orderOf quadRefl = 2 :=
   orderOf_eq_prime quadRefl_sq fun h ↦ by
     have h0 := congrArg (fun e : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ) ↦ e ![1, 0] 0) h; norm_num at h0
+
 /-- Dihedral relation `quadRefl ∘ quadRot ∘ quadRefl = quadRot⁻¹`. -/
 theorem quadRefl_trans_quadRot_trans_quadRefl :
     (quadRefl.trans quadRot).trans quadRefl = quadRot.symm := by ext x i; fin_cases i <;> simp
+
 theorem quadRefl_mul_quadRot_mul_quadRefl :
     quadRefl * quadRot * quadRefl = quadRot⁻¹ :=
   quadRefl_trans_quadRot_trans_quadRefl
+
 /-- `quadRefl` maps `refQuadrilateral` onto itself. -/
 theorem image_quadRefl_refQuadrilateral : quadRefl '' refQuadrilateral = refQuadrilateral :=
   image_affineEquiv_eq_self_of_symm quadRefl quadRefl_symm fun _ hx ↦ by

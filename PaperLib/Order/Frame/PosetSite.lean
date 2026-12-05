@@ -112,6 +112,7 @@ def trivial : InfSiteTopology H where
 
 /-- Unfolding equation for `Order.InfSiteTopology.trivial`. -/
 lemma trivial_covers_def (a : H) : (trivial H).covers a = {{a}} := rfl
+
 @[simp, grind =] lemma mem_trivial_covers {a : H} {C : Set H} :
     C ∈ (trivial H).covers a ↔ C = {a} := Set.mem_singleton_iff
 
@@ -196,19 +197,25 @@ instance instSetLike : SetLike (JIdeal j) H where
   coe_injective U V h := by cases U; cases V; congr
 
 @[ext] lemma ext {U V : JIdeal j} (h : ∀ a, a ∈ U ↔ a ∈ V) : U = V := SetLike.ext h
+
 /-- Every bundled `JIdeal j` satisfies `Order.IsJIdeal j`. -/
 lemma isJIdeal (U : JIdeal j) : IsJIdeal j (U : Set H) := U.isJIdeal'
+
 /-- Bundled `j`-ideals are downward closed. -/
 lemma lower (U : JIdeal j) {a b : H} (hab : a ≤ b) (hb : b ∈ U) : a ∈ U := U.isJIdeal.1 hab hb
+
 /-- Bundled `j`-ideals satisfy the sheaf-gluing axiom. -/
 lemma mem_of_cover (U : JIdeal j) {a : H} {C : Set H} (hC : C ∈ j.covers a)
     (hCU : C ⊆ (U : Set H)) : a ∈ U := U.isJIdeal.2 hC hCU
 
 /-- Construct a bundled `JIdeal j` from a subset and an `Order.IsJIdeal` proof. -/
 def ofSet (U : Set H) (hU : IsJIdeal j U) : JIdeal j := ⟨U, hU⟩
+
 /-- Unfolding equation for `Order.JIdeal.ofSet`. -/
 lemma ofSet_def (U : Set H) (hU : IsJIdeal j U) : ofSet U hU = ⟨U, hU⟩ := rfl
+
 @[simp, norm_cast] lemma coe_ofSet (U : Set H) (hU : IsJIdeal j U) : (ofSet U hU : Set H) = U := rfl
+
 @[simp, grind =] lemma mem_ofSet {U : Set H} (hU : IsJIdeal j U) {a : H} :
     a ∈ ofSet U hU ↔ a ∈ U := Iff.rfl
 
@@ -221,6 +228,7 @@ def closure (S : Set H) : JIdeal j :=
 /-- Unfolding equation for `Order.JIdeal.closure`. -/
 lemma closure_def (j : InfSiteTopology H) (S : Set H) :
     (closure j S : Set H) = ⋂₀ {U : Set H | IsJIdeal j U ∧ S ⊆ U} := rfl
+
 /-- Any subset `S` is contained in `closure j S`. -/
 lemma subset_closure (S : Set H) : S ⊆ (closure j S : Set H) := fun _ hx _ hU ↦ hU.2 hx
 
@@ -252,27 +260,40 @@ instance instCompleteLattice : CompleteLattice (JIdeal j) where
     fun U hU _ hx ↦ hx (U : Set H) ⟨U.isJIdeal, Set.iUnion₂_subset fun V hV ↦ hU hV⟩⟩
 
 @[simp, norm_cast] lemma coe_le_coe {U V : JIdeal j} : (U : Set H) ⊆ (V : Set H) ↔ U ≤ V := Iff.rfl
+
 @[simp, norm_cast] lemma coe_top : ((⊤ : JIdeal j) : Set H) = Set.univ := rfl
+
 @[simp] lemma mem_top (a : H) : a ∈ (⊤ : JIdeal j) := Set.mem_univ a
+
 @[simp, norm_cast] lemma coe_inf (U V : JIdeal j) :
     ((U ⊓ V : JIdeal j) : Set H) = (U : Set H) ∩ (V : Set H) := rfl
+
 @[simp, grind =] lemma mem_inf {U V : JIdeal j} {a : H} : a ∈ U ⊓ V ↔ a ∈ U ∧ a ∈ V := Iff.rfl
+
 @[simp] lemma bot_eq_closure_empty : (⊥ : JIdeal j) = closure j ∅ := rfl
+
 @[simp] lemma sup_eq_closure_union (U V : JIdeal j) :
     U ⊔ V = closure j ((U : Set H) ∪ (V : Set H)) := rfl
+
 @[simp] lemma sSup_eq_closure_biUnion (𝒮 : Set (JIdeal j)) :
     sSup 𝒮 = closure j (⋃ U ∈ 𝒮, (U : Set H)) := rfl
+
 @[simp, norm_cast] lemma coe_sInf (𝒮 : Set (JIdeal j)) :
     ((sInf 𝒮 : JIdeal j) : Set H) = ⋂ U ∈ 𝒮, (U : Set H) := rfl
+
 @[simp, grind =] lemma mem_sInf {𝒮 : Set (JIdeal j)} {a : H} :
     a ∈ sInf 𝒮 ↔ ∀ U ∈ 𝒮, a ∈ U := Set.mem_iInter₂
+
 @[simp, grind =] lemma closure_le_iff {S : Set H} {U : JIdeal j} :
     closure j S ≤ U ↔ S ⊆ (U : Set H) :=
   ⟨fun h ↦ (subset_closure S).trans h, fun h _ hx ↦ hx (U : Set H) ⟨U.isJIdeal, h⟩⟩
+
 lemma closure_mono {S T : Set H} (hST : S ⊆ T) : closure j S ≤ closure j T :=
   closure_le_iff.mpr (hST.trans (subset_closure T))
+
 @[simp] lemma closure_coe (U : JIdeal j) : closure j (U : Set H) = U :=
   le_antisymm (closure_le_iff.mpr Set.Subset.rfl) (subset_closure (U : Set H))
+
 @[simp] lemma closure_lowerClosure (S : Set H) :
     closure j (lowerClosure S : Set H) = closure j S :=
   le_antisymm (closure_le_iff.mpr (lowerClosure_min (subset_closure S) (closure j S).isJIdeal.1))
@@ -336,6 +357,7 @@ def ofLowerSetHom (j : InfSiteTopology H) : FrameHom (LowerSet H) (JIdeal j) whe
 /-- Unfolding equation for `Order.JIdeal.ofLowerSetHom`. -/
 lemma ofLowerSetHom_def (j : InfSiteTopology H) :
     ⇑(ofLowerSetHom j) = fun S : LowerSet H ↦ closure j (S : Set H) := rfl
+
 @[simp, grind =] lemma ofLowerSetHom_apply (j : InfSiteTopology H) (S : LowerSet H) :
     ofLowerSetHom j S = closure j (S : Set H) := rfl
 
@@ -349,12 +371,16 @@ def oneStepCover (S : Set H) : Set H :=
 /-- Unfolding equation for `Order.JIdeal.oneStepCover`. -/
 lemma oneStepCover_def (j : InfSiteTopology H) (S : Set H) :
     oneStepCover j S = {x : H | ∃ a : H, ∃ C ∈ j.covers a, C ⊆ S ∧ x ≤ a} := rfl
+
 @[simp, grind =] lemma mem_oneStepCover {S : Set H} {x : H} :
     x ∈ oneStepCover j S ↔ ∃ a : H, ∃ C ∈ j.covers a, C ⊆ S ∧ x ≤ a := Iff.rfl
+
 lemma subset_oneStepCover (S : Set H) : S ⊆ oneStepCover j S :=
   fun x hx ↦ ⟨x, {x}, j.singleton_mem_covers x, Set.singleton_subset_iff.mpr hx, le_rfl⟩
+
 lemma isLowerSet_oneStepCover (S : Set H) : IsLowerSet (oneStepCover j S) :=
   fun _ _ hyx ⟨a, C, hC, hCS, hxa⟩ ↦ ⟨a, C, hC, hCS, hyx.trans hxa⟩
+
 lemma oneStepCover_subset_closure (S : Set H) : oneStepCover j S ⊆ (closure j S : Set H) := by
   rintro _ ⟨_, _, hC, hCS, hxa⟩
   exact (closure j S).lower hxa ((closure j S).mem_of_cover hC (hCS.trans (subset_closure S)))
@@ -410,9 +436,11 @@ def principal (a : H) : JIdeal j := closure j (Set.Iic a)
 
 /-- Unfolding equation for `Order.JIdeal.principal`. -/
 lemma principal_def (j : InfSiteTopology H) (a : H) : principal j a = closure j (Set.Iic a) := rfl
+
 @[simp, grind =] lemma principal_le_iff {a : H} {U : JIdeal j} : principal j a ≤ U ↔ a ∈ U := by
   rw [principal_def, closure_le_iff]
   exact ⟨fun h ↦ h le_rfl, fun ha _ hxa ↦ U.lower hxa ha⟩
+
 lemma mem_principal_self (a : H) : a ∈ principal j a := principal_le_iff.mp le_rfl
 
 /-- Explicit membership characterization of `principal j a`. -/
@@ -424,8 +452,10 @@ lemma mem_principal_iff {a x : H} : x ∈ principal j a ↔ ∃ C ∈ j.covers x
 
 lemma principal_mono {a b : H} (hab : a ≤ b) : principal j a ≤ principal j b :=
   principal_le_iff.mpr ((principal j b).lower hab (mem_principal_self b))
+
 @[simp] lemma principal_top : principal j (⊤ : H) = ⊤ :=
   eq_top_iff_top_mem.mpr (mem_principal_self ⊤)
+
 @[simp] lemma principal_inf (a b : H) : principal j (a ⊓ b) = principal j a ⊓ principal j b := by
   rw [principal_def, principal_def, principal_def,
     ← closure_inter_of_isLowerSet (IsLowerSet.Iic a) (IsLowerSet.Iic b), Set.Iic_inter_Iic]
@@ -495,6 +525,7 @@ lemma liftFrameHom_def {L : Type*} [Order.Frame L] (f : H → L)
     (htop : f ⊤ = ⊤) (hinf : ∀ a b : H, f (a ⊓ b) = f a ⊓ f b)
     (hcov : ∀ ⦃a : H⦄ ⦃C : Set H⦄, C ∈ j.covers a → f a = ⨆ c ∈ C, f c) :
     ⇑(liftFrameHom (j := j) f htop hinf hcov) = fun U ↦ ⨆ a ∈ U, f a := rfl
+
 @[simp, grind =] lemma liftFrameHom_apply {L : Type*} [Order.Frame L] (f : H → L)
     (htop : f ⊤ = ⊤) (hinf : ∀ a b : H, f (a ⊓ b) = f a ⊓ f b)
     (hcov : ∀ ⦃a : H⦄ ⦃C : Set H⦄, C ∈ j.covers a → f a = ⨆ c ∈ C, f c) (U : JIdeal j) :
@@ -566,42 +597,58 @@ instance instSetLike : SetLike (JPrimeFilter j) H where
   coe_injective P Q h := by cases P; cases Q; congr
 
 @[ext] lemma ext {P Q : JPrimeFilter j} (h : ∀ a, a ∈ P ↔ a ∈ Q) : P = Q := SetLike.ext h
+
 lemma isJPrimeFilter (P : JPrimeFilter j) : IsJPrimeFilter j (P : Set H) := P.isJPrimeFilter'
+
 @[simp] lemma top_mem (P : JPrimeFilter j) : (⊤ : H) ∈ P := P.isJPrimeFilter.1
+
 lemma mem_of_le (P : JPrimeFilter j) {a b : H} (ha : a ∈ P) (hab : a ≤ b) : b ∈ P :=
   P.isJPrimeFilter.2.1 hab ha
+
 lemma inf_mem (P : JPrimeFilter j) {a b : H} (ha : a ∈ P) (hb : b ∈ P) : a ⊓ b ∈ P :=
   P.isJPrimeFilter.2.2.1 ha hb
+
 @[simp] lemma inf_mem_iff (P : JPrimeFilter j) {a b : H} : a ⊓ b ∈ P ↔ a ∈ P ∧ b ∈ P :=
   ⟨fun h ↦ ⟨P.mem_of_le h inf_le_left, P.mem_of_le h inf_le_right⟩,
     fun ⟨ha, hb⟩ ↦ P.inf_mem ha hb⟩
+
 lemma exists_mem_of_cover (P : JPrimeFilter j) {a : H} {C : Set H}
     (hC : C ∈ j.covers a) (ha : a ∈ P) : ∃ c ∈ C, c ∈ P := P.isJPrimeFilter.2.2.2 hC ha
 
 /-- Basic open subset `W_a = {P | a ∈ P}` associated to `a : H`. -/
 def basicOpen (j : InfSiteTopology H) (a : H) : Set (JPrimeFilter j) := {P | a ∈ P}
+
 /-- Open subset `W_U = {P | ∃ a ∈ U, a ∈ P}` associated to a `j`-ideal `U : JIdeal j`. -/
 def openOfJIdeal (U : JIdeal j) : Set (JPrimeFilter j) := {P | ∃ a ∈ U, a ∈ P}
+
 /-- Unfolding equation for `Order.JPrimeFilter.basicOpen`. -/
 lemma basicOpen_def (j : InfSiteTopology H) (a : H) : basicOpen j a = {P | a ∈ P} := rfl
+
 /-- Unfolding equation for `Order.JPrimeFilter.openOfJIdeal`. -/
 lemma openOfJIdeal_def (U : JIdeal j) : openOfJIdeal U = {P | ∃ a ∈ U, a ∈ P} := rfl
+
 @[simp, grind =] lemma mem_basicOpen {a : H} {P : JPrimeFilter j} : P ∈ basicOpen j a ↔ a ∈ P :=
   Iff.rfl
+
 @[simp, grind =] lemma mem_openOfJIdeal {U : JIdeal j} {P : JPrimeFilter j} :
     P ∈ openOfJIdeal U ↔ ∃ a ∈ U, a ∈ P := Iff.rfl
+
 @[simp] lemma basicOpen_top : basicOpen j (⊤ : H) = Set.univ :=
   Set.eq_univ_iff_forall.mpr fun P ↦ P.top_mem
+
 @[simp] lemma basicOpen_inf (a b : H) : basicOpen j (a ⊓ b) = basicOpen j a ∩ basicOpen j b :=
   Set.ext fun P ↦ P.inf_mem_iff
+
 @[simp] lemma openOfJIdeal_top : openOfJIdeal (⊤ : JIdeal j) = Set.univ :=
   Set.eq_univ_iff_forall.mpr fun P ↦ ⟨⊤, JIdeal.mem_top ⊤, P.top_mem⟩
+
 @[simp] lemma openOfJIdeal_inf (U V : JIdeal j) :
     openOfJIdeal (U ⊓ V) = openOfJIdeal U ∩ openOfJIdeal V := by
   ext P
   exact ⟨fun ⟨a, ⟨haU, haV⟩, haP⟩ ↦ ⟨⟨a, haU, haP⟩, ⟨a, haV, haP⟩⟩,
     fun ⟨⟨a, haU, haP⟩, ⟨b, hbV, hbP⟩⟩ ↦
       ⟨a ⊓ b, ⟨U.lower inf_le_left haU, V.lower inf_le_right hbV⟩, P.inf_mem haP hbP⟩⟩
+
 @[simp] lemma openOfJIdeal_principal (a : H) :
     openOfJIdeal (JIdeal.principal j a) = basicOpen j a := by
   ext P
@@ -641,7 +688,9 @@ instance instTopologicalSpace : TopologicalSpace (JPrimeFilter j) where
 
 lemma isOpen_iff {s : Set (JPrimeFilter j)} : IsOpen s ↔ ∃ U : JIdeal j, openOfJIdeal U = s :=
   Iff.rfl
+
 lemma isOpen_openOfJIdeal (U : JIdeal j) : IsOpen (openOfJIdeal U) := ⟨U, rfl⟩
+
 lemma isOpen_basicOpen (a : H) : IsOpen (basicOpen j a) :=
   ⟨JIdeal.principal j a, openOfJIdeal_principal a⟩
 
@@ -663,6 +712,7 @@ def toPT (P : JPrimeFilter j) : Locale.PT (JIdeal j) :=
 
 /-- Unfolding equation for `Order.JPrimeFilter.toPT`. -/
 lemma toPT_def (P : JPrimeFilter j) : ⇑(toPT P) = fun U : JIdeal j ↦ ⨆ a ∈ U, (a ∈ P) := rfl
+
 @[simp, grind =] lemma toPT_apply_iff (P : JPrimeFilter j) (U : JIdeal j) :
     toPT P U ↔ ∃ a ∈ U, a ∈ P := by
   change (⨆ a ∈ U, (a ∈ P)) ↔ _; simp only [iSup_Prop_eq, exists_prop]
@@ -681,10 +731,13 @@ def ofPT (ξ : Locale.PT (JIdeal j)) : JPrimeFilter j where
 
 /-- Unfolding equation for `Order.JPrimeFilter.ofPT`. -/
 lemma ofPT_def (ξ : Locale.PT (JIdeal j)) : (ofPT ξ : Set H) = {a | ξ (JIdeal.principal j a)} := rfl
+
 @[simp, grind =] lemma mem_ofPT_iff (ξ : Locale.PT (JIdeal j)) (a : H) :
     a ∈ ofPT ξ ↔ ξ (JIdeal.principal j a) := Iff.rfl
+
 @[simp] lemma ofPT_toPT (P : JPrimeFilter j) : ofPT (toPT P) = P := by
   ext a; rw [mem_ofPT_iff, toPT_apply_iff]; exact Set.ext_iff.mp (openOfJIdeal_principal a) P
+
 @[simp] lemma toPT_ofPT (ξ : Locale.PT (JIdeal j)) : toPT (ofPT ξ) = ξ := by
   ext U; rw [toPT_apply_iff]; conv_rhs => rw [← JIdeal.sSup_principal_eq U]
   simp only [map_iSup, iSup_Prop_eq, exists_prop, mem_ofPT_iff]
@@ -708,15 +761,19 @@ def homeomorphPT : JPrimeFilter j ≃ₜ Locale.PT (JIdeal j) where
 
 /-- Unfolding equation for `Order.JPrimeFilter.homeomorphPT`. -/
 lemma homeomorphPT_def (j : InfSiteTopology H) : ⇑(homeomorphPT j) = toPT := rfl
+
 @[simp, grind =] lemma homeomorphPT_apply (P : JPrimeFilter j) : homeomorphPT j P = toPT P := rfl
+
 @[simp, grind =] lemma homeomorphPT_symm_apply (ξ : Locale.PT (JIdeal j)) :
     (homeomorphPT j).symm ξ = ofPT ξ := rfl
+
 /-- Evaluation formula: `homeomorphPT j P U ↔ ∃ a ∈ U, a ∈ P`. -/
 theorem homeomorphPT_apply_iff (P : JPrimeFilter j) (U : JIdeal j) :
     homeomorphPT j P U ↔ ∃ a ∈ U, a ∈ P := toPT_apply_iff P U
 
 /-- The space `JPrimeFilter j` is always `T₀`. -/
 instance instT0Space : T0Space (JPrimeFilter j) := (homeomorphPT j).isEmbedding.t0Space
+
 /-- The space `JPrimeFilter j` is always quasi-sober (hence sober). -/
 instance instQuasiSober : QuasiSober (JPrimeFilter j) :=
   (homeomorphPT j).isClosedEmbedding.quasiSober
@@ -970,10 +1027,14 @@ instance instFunLike : FunLike (InfSiteHom j₁ j₂) H₁ H₂ where
   coe_injective f g h := by cases f; cases g; congr
 
 @[ext] lemma ext {f g : InfSiteHom j₁ j₂} (h : ∀ a, f a = g a) : f = g := DFunLike.ext f g h
+
 @[simp] lemma map_top (f : InfSiteHom j₁ j₂) : f ⊤ = ⊤ := f.map_top'
+
 @[simp] lemma map_inf (f : InfSiteHom j₁ j₂) (a b : H₁) : f (a ⊓ b) = f a ⊓ f b := f.map_inf' a b
+
 lemma monotone (f : InfSiteHom j₁ j₂) : Monotone f := fun a b hab ↦ by
   have := f.map_inf a b; rw [inf_eq_left.mpr hab] at this; exact this ▸ inf_le_right
+
 lemma map_cover (f : InfSiteHom j₁ j₂) {a : H₁} {C : Set H₁} (hC : C ∈ j₁.covers a) :
     f '' C ∈ j₂.covers (f a) := f.map_cover' hC
 
@@ -990,6 +1051,7 @@ def mapJIdeal (f : InfSiteHom j₁ j₂) : FrameHom (JIdeal j₁) (JIdeal j₂) 
 /-- Unfolding equation for `Order.InfSiteHom.mapJIdeal`. -/
 lemma mapJIdeal_def (f : InfSiteHom j₁ j₂) :
     ⇑(f.mapJIdeal) = fun U : JIdeal j₁ ↦ ⨆ a ∈ U, JIdeal.principal j₂ (f a) := rfl
+
 @[simp] lemma mapJIdeal_principal (f : InfSiteHom j₁ j₂) (a : H₁) :
     f.mapJIdeal (JIdeal.principal j₁ a) = JIdeal.principal j₂ (f a) :=
   JIdeal.liftFrameHom_principal _ _ _ _ a
@@ -1008,8 +1070,10 @@ def comapJPrimeFilter (f : InfSiteHom j₁ j₂) (P : JPrimeFilter j₂) : JPrim
 /-- Unfolding equation for `Order.InfSiteHom.comapJPrimeFilter`. -/
 lemma comapJPrimeFilter_def (f : InfSiteHom j₁ j₂) (P : JPrimeFilter j₂) :
     (f.comapJPrimeFilter P : Set H₁) = f ⁻¹' (P : Set H₂) := rfl
+
 @[simp, grind =] lemma mem_comapJPrimeFilter (f : InfSiteHom j₁ j₂) (P : JPrimeFilter j₂)
     (a : H₁) : a ∈ f.comapJPrimeFilter P ↔ f a ∈ P := Iff.rfl
+
 @[simp] lemma preimage_basicOpen_comapJPrimeFilter (f : InfSiteHom j₁ j₂) (a : H₁) :
     f.comapJPrimeFilter ⁻¹' JPrimeFilter.basicOpen j₁ a = JPrimeFilter.basicOpen j₂ (f a) := rfl
 
@@ -1072,11 +1136,14 @@ lemma finiteSupTopology_covers_def (a : D) :
 variable {D}
 @[simp, grind =] lemma mem_finiteSupTopology_covers {a : D} {C : Set D} :
     C ∈ (finiteSupTopology D).covers a ↔ C.Finite ∧ IsLUB C a := Iff.rfl
+
 lemma empty_mem_finiteSupTopology_covers_bot :
     (∅ : Set D) ∈ (finiteSupTopology D).covers ⊥ := ⟨Set.finite_empty, isLUB_empty⟩
+
 /-- The finite-sup topology on a bounded distributive lattice is subcanonical. -/
 theorem isSubcanonical_finiteSupTopology : (finiteSupTopology D).IsSubcanonical :=
   fun _ _ hC ↦ hC.2
+
 /-- The finite-sup topology on a bounded distributive lattice is a finite-cover topology. -/
 theorem isFiniteCover_finiteSupTopology : (finiteSupTopology D).IsFiniteCover :=
   fun _ _ hC ↦ hC.1
@@ -1117,6 +1184,7 @@ def JIdeal.orderIsoIdealFiniteSup : JIdeal (finiteSupTopology D) ≃o Order.Idea
 @[simp, grind =] lemma JIdeal.mem_orderIsoIdealFiniteSup_iff
     (U : JIdeal (finiteSupTopology D)) (a : D) :
     a ∈ JIdeal.orderIsoIdealFiniteSup D U ↔ a ∈ U := Iff.rfl
+
 @[simp, grind =] lemma JIdeal.mem_orderIsoIdealFiniteSup_symm_iff
     (I : Order.Ideal D) (a : D) :
     a ∈ (JIdeal.orderIsoIdealFiniteSup D).symm I ↔ a ∈ I := Iff.rfl
@@ -1154,6 +1222,7 @@ def JPrimeFilter.equivPrimePFilterFiniteSup :
 @[simp, grind =] lemma JPrimeFilter.mem_equivPrimePFilterFiniteSup_iff
     (P : JPrimeFilter (finiteSupTopology D)) (a : D) :
     a ∈ (JPrimeFilter.equivPrimePFilterFiniteSup D P).1 ↔ a ∈ P := Iff.rfl
+
 @[simp, grind =] lemma JPrimeFilter.mem_equivPrimePFilterFiniteSup_symm_iff
     (F : {F : Order.PFilter D // F.IsPrime}) (a : D) :
     a ∈ (JPrimeFilter.equivPrimePFilterFiniteSup D).symm F ↔ a ∈ F.1 := Iff.rfl

@@ -783,10 +783,13 @@ instance instDecidableRelApexCompleteTernaryTreeAdj (k : ℕ) :
 
 theorem apexCompleteTernaryTree_adj_none_none {k : ℕ} :
     ¬ (apexCompleteTernaryTree k).Adj none none := id
+
 @[simp] theorem apexCompleteTernaryTree_adj_none_some {k : ℕ} {v : CompleteTernaryTreeVert k} :
     (apexCompleteTernaryTree k).Adj none (some v) ↔ IsTernaryLeaf v := Iff.rfl
+
 @[simp] theorem apexCompleteTernaryTree_adj_some_none {k : ℕ} {u : CompleteTernaryTreeVert k} :
     (apexCompleteTernaryTree k).Adj (some u) none ↔ IsTernaryLeaf u := Iff.rfl
+
 @[simp] theorem apexCompleteTernaryTree_adj_some_some {k : ℕ}
     {u v : CompleteTernaryTreeVert k} :
     (apexCompleteTernaryTree k).Adj (some u) (some v) ↔ (completeTernaryTree k).Adj u v := Iff.rfl

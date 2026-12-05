@@ -79,9 +79,11 @@ section TransposeDuality
 /-- Rescaled transpose `γ' j i = √(p / n) * γ i j` of `γ : Matrix (Fin n) (Fin p) ℝ`. -/
 def dysonTransposeScale {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) : Matrix (Fin p) (Fin n) ℝ :=
   Matrix.of fun j i ↦ Real.sqrt ((p : ℝ) / (n : ℝ)) * γ i j
+
 /-- Definitional expansion of `ProbabilityTheory.dysonTransposeScale`. -/
 theorem dysonTransposeScale_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) :
     dysonTransposeScale γ = Matrix.of fun j i ↦ Real.sqrt ((p : ℝ) / (n : ℝ)) * γ i j := by rfl
+
 @[simp, grind =] theorem dysonTransposeScale_apply {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (j : Fin p) (i : Fin n) :
     dysonTransposeScale γ j i = Real.sqrt ((p : ℝ) / (n : ℝ)) * γ i j := by rfl
@@ -117,19 +119,23 @@ private lemma dysonEntry_dysonTransposeScale {n p : ℕ} (γ : Matrix (Fin n) (F
     (z : ℂ) : dysonRightEntry (dysonTransposeScale γ) z = dysonLeftEntry γ z := by
   by_cases hz : z ∈ TauCeti.extNonnegReals; · exact (dysonEntry_dysonTransposeScale γ hz).1
   · ext i; simp [hz]
+
 /-- Transpose-rescaling duality swaps `dysonLeftEntry` and `dysonRightEntry`. -/
 @[simp] theorem dysonLeftEntry_dysonTransposeScale {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (z : ℂ) : dysonLeftEntry (dysonTransposeScale γ) z = dysonRightEntry γ z := by
   by_cases hz : z ∈ TauCeti.extNonnegReals; · exact (dysonEntry_dysonTransposeScale γ hz).2
   · ext j; simp [hz]
+
 /-- Transpose-rescaling duality swaps `dysonRightSol` and `dysonLeftSol`. -/
 @[simp] theorem dysonRightSol_dysonTransposeScale {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (z : ℂ) : dysonRightSol (dysonTransposeScale γ) z = dysonLeftSol γ z := by
   rw [dysonRightSol_def, dysonLeftSol_def, dysonRightEntry_dysonTransposeScale]
+
 /-- Transpose-rescaling duality swaps `dysonLeftSol` and `dysonRightSol`. -/
 @[simp] theorem dysonLeftSol_dysonTransposeScale {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (z : ℂ) : dysonLeftSol (dysonTransposeScale γ) z = dysonRightSol γ z := by
   rw [dysonLeftSol_def, dysonRightSol_def, dysonLeftEntry_dysonTransposeScale]
+
 /-- Identifies `dysonRightMeasure (dysonTransposeScale γ)` with `dysonLeftMeasure γ`. -/
 @[simp] theorem dysonRightMeasure_dysonTransposeScale {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (i : Fin n) : dysonRightMeasure (dysonTransposeScale γ) i = dysonLeftMeasure γ i :=
@@ -137,6 +143,7 @@ private lemma dysonEntry_dysonTransposeScale {n p : ℕ} (γ : Matrix (Fin n) (F
     rw [← dysonLeftEntry_eq_resolventTransform γ
       (TauCeti.mem_extNonnegReals_of_im_ne_zero hz.ne') i,
       dysonRightEntry_dysonTransposeScale]).symm
+
 /-- Identifies `dysonLeftMeasure (dysonTransposeScale γ)` with `dysonRightMeasure γ`. -/
 @[simp] theorem dysonLeftMeasure_dysonTransposeScale {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (j : Fin p) : dysonLeftMeasure (dysonTransposeScale γ) j = dysonRightMeasure γ j :=
@@ -186,6 +193,7 @@ theorem dysonRightEntry_neg_ofReal_re_eq_integral {n p : ℕ} (γ : Matrix (Fin 
     (dysonRightEntry γ (-(lam : ℂ)) j).re = ∫ w : ℝ, (w + lam)⁻¹ ∂(dysonRightMeasure γ j) := by
   rw [dysonRightEntry_eq_integral γ (neg_ofReal_mem_cut hlam) j, (integral_inv_add_of_compl_Ici_zero
     (dysonRightMeasure_compl_Ici_zero γ j) hlam).2, Complex.ofReal_re]
+
 /-- Real integral representation of `(dysonLeftEntry γ (-lam) i).re` for `0 < lam`. -/
 theorem dysonLeftEntry_neg_ofReal_re_eq_integral {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {lam : ℝ} (hlam : 0 < lam) (i : Fin n) :
@@ -767,69 +775,92 @@ section ZeroLimits
 /-- Zero-regularization limit `T_p^{(j)}(0⁻) = ∫ w⁻¹ dμ_j(w)` of `dysonRightEntry γ (-λ) j`. -/
 def dysonRightZero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (j : Fin p) : ℝ :=
   ∫ w : ℝ, w⁻¹ ∂(dysonRightMeasure γ j)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonRightZero`. -/
 theorem dysonRightZero_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (j : Fin p) :
     dysonRightZero γ j = ∫ w : ℝ, w⁻¹ ∂(dysonRightMeasure γ j) := by rfl
+
 /-- Zero-regularization derivative limit `(T_p^{(j)})'(0⁻) = ∫ (w ^ 2)⁻¹ dμ_j(w)`. -/
 def dysonRightDerivZero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (j : Fin p) : ℝ :=
   ∫ w : ℝ, (w ^ 2)⁻¹ ∂(dysonRightMeasure γ j)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonRightDerivZero`. -/
 theorem dysonRightDerivZero_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (j : Fin p) :
     dysonRightDerivZero γ j = ∫ w : ℝ, (w ^ 2)⁻¹ ∂(dysonRightMeasure γ j) := by rfl
+
 /-- Diagonal matrix `T_p(0⁻) = diag(dysonRightZero γ)` of feature-space boundary limits. -/
 def dysonRightSolZero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   Matrix.diagonal (dysonRightZero γ)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonRightSolZero`. -/
 theorem dysonRightSolZero_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) :
     dysonRightSolZero γ = Matrix.diagonal (dysonRightZero γ) := by rfl
+
 @[simp, grind =] theorem dysonRightSolZero_apply_same {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (j : Fin p) : dysonRightSolZero γ j j = dysonRightZero γ j := by simp [dysonRightSolZero_def]
+
 @[simp, grind =] theorem dysonRightSolZero_apply_ne {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {j k : Fin p} (hjk : j ≠ k) : dysonRightSolZero γ j k = 0 := by
   simp [dysonRightSolZero_def, hjk]
+
 /-- Diagonal matrix `T_p'(0⁻) = diag(dysonRightDerivZero γ)` of feature-space derivative limits. -/
 def dysonRightSolDerivZero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   Matrix.diagonal (dysonRightDerivZero γ)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonRightSolDerivZero`. -/
 theorem dysonRightSolDerivZero_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) :
     dysonRightSolDerivZero γ = Matrix.diagonal (dysonRightDerivZero γ) := by rfl
+
 @[simp, grind =] theorem dysonRightSolDerivZero_apply_same {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (j : Fin p) : dysonRightSolDerivZero γ j j = dysonRightDerivZero γ j := by
   simp [dysonRightSolDerivZero_def]
+
 @[simp, grind =] theorem dysonRightSolDerivZero_apply_ne {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {j k : Fin p} (hjk : j ≠ k) : dysonRightSolDerivZero γ j k = 0 := by
   simp [dysonRightSolDerivZero_def, hjk]
+
 /-- Zero-regularization limit `T̃_n^{(i)}(0⁻) = ∫ w⁻¹ dμ̃_i(w)` of `dysonLeftEntry γ (-λ) i`. -/
 def dysonLeftZero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (i : Fin n) : ℝ :=
   ∫ w : ℝ, w⁻¹ ∂(dysonLeftMeasure γ i)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonLeftZero`. -/
 theorem dysonLeftZero_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (i : Fin n) :
     dysonLeftZero γ i = ∫ w : ℝ, w⁻¹ ∂(dysonLeftMeasure γ i) := by rfl
+
 /-- Zero-regularization derivative limit `(T̃_n^{(i)})'(0⁻) = ∫ (w ^ 2)⁻¹ dμ̃_i(w)`. -/
 def dysonLeftDerivZero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (i : Fin n) : ℝ :=
   ∫ w : ℝ, (w ^ 2)⁻¹ ∂(dysonLeftMeasure γ i)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonLeftDerivZero`. -/
 theorem dysonLeftDerivZero_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (i : Fin n) :
     dysonLeftDerivZero γ i = ∫ w : ℝ, (w ^ 2)⁻¹ ∂(dysonLeftMeasure γ i) := by rfl
+
 /-- Diagonal matrix `T̃_n(0⁻) = diag(dysonLeftZero γ)` of sample-space boundary limits. -/
 def dysonLeftSolZero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal (dysonLeftZero γ)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonLeftSolZero`. -/
 theorem dysonLeftSolZero_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) :
     dysonLeftSolZero γ = Matrix.diagonal (dysonLeftZero γ) := by rfl
+
 @[simp, grind =] theorem dysonLeftSolZero_apply_same {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (i : Fin n) : dysonLeftSolZero γ i i = dysonLeftZero γ i := by simp [dysonLeftSolZero_def]
+
 @[simp, grind =] theorem dysonLeftSolZero_apply_ne {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {i k : Fin n} (hik : i ≠ k) : dysonLeftSolZero γ i k = 0 := by simp [dysonLeftSolZero_def, hik]
+
 /-- Diagonal matrix `T̃_n'(0⁻) = diag(dysonLeftDerivZero γ)` of sample-space derivative limits. -/
 def dysonLeftSolDerivZero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal (dysonLeftDerivZero γ)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonLeftSolDerivZero`. -/
 theorem dysonLeftSolDerivZero_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) :
     dysonLeftSolDerivZero γ = Matrix.diagonal (dysonLeftDerivZero γ) := by rfl
+
 @[simp, grind =] theorem dysonLeftSolDerivZero_apply_same {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (i : Fin n) : dysonLeftSolDerivZero γ i i = dysonLeftDerivZero γ i := by
   simp [dysonLeftSolDerivZero_def]
+
 @[simp, grind =] theorem dysonLeftSolDerivZero_apply_ne {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {i k : Fin n} (hik : i ≠ k) : dysonLeftSolDerivZero γ i k = 0 := by
   simp [dysonLeftSolDerivZero_def, hik]
@@ -870,19 +901,23 @@ theorem dysonRightZero_eq_setIntegral_Ici {n p : ℕ} (γ : Matrix (Fin n) (Fin 
     (hτ : 0 < τ) {j : Fin p} (hgap : dysonRightMeasure γ j (Iic τ) = 0) :
     dysonRightZero γ j = ∫ w in Ici τ, w⁻¹ ∂(dysonRightMeasure γ j) := by
   simpa only [dysonRightZero_def, pow_one] using (prob_zero_limits_of_Iic_null hτ hgap 1).1
+
 /-- Under `μ_j(Iic τ) = 0`, `dysonRightDerivZero γ j` equals its integral over `Ici τ`. -/
 theorem dysonRightDerivZero_eq_setIntegral_Ici {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) {τ : ℝ}
     (hτ : 0 < τ) {j : Fin p} (hgap : dysonRightMeasure γ j (Iic τ) = 0) :
     dysonRightDerivZero γ j = ∫ w in Ici τ, (w ^ 2)⁻¹ ∂(dysonRightMeasure γ j) :=
   (prob_zero_limits_of_Iic_null hτ hgap 2).1
+
 /-- Under `μ_j(Iic τ) = 0` (`τ > 0`), `0 < dysonRightZero γ j`. -/
 theorem dysonRightZero_pos {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) {τ : ℝ} (hτ : 0 < τ)
     {j : Fin p} (hgap : dysonRightMeasure γ j (Iic τ) = 0) : 0 < dysonRightZero γ j := by
   simpa only [dysonRightZero_def, pow_one] using (prob_zero_limits_of_Iic_null hτ hgap 1).2.1
+
 /-- Under `μ_j(Iic τ) = 0` (`τ > 0`), `0 < dysonRightDerivZero γ j`. -/
 theorem dysonRightDerivZero_pos {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) {τ : ℝ} (hτ : 0 < τ)
     {j : Fin p} (hgap : dysonRightMeasure γ j (Iic τ) = 0) : 0 < dysonRightDerivZero γ j :=
   (prob_zero_limits_of_Iic_null hτ hgap 2).2.1
+
 /-- Real `λ → 0⁺` convergence `(dysonRightEntry γ (-λ) j).re → dysonRightZero γ j`. -/
 theorem tendsto_dysonRightEntry_neg_re_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {τ : ℝ} (hτ : 0 < τ) {j : Fin p} (hgap : dysonRightMeasure γ j (Iic τ) = 0) :
@@ -892,6 +927,7 @@ theorem tendsto_dysonRightEntry_neg_re_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin
   simp only [pow_one, ← dysonRightZero_def] at ht
   exact ht.congr' (eventually_nhdsWithin_of_forall fun _ hl ↦
     (dysonRightEntry_neg_ofReal_re_eq_integral γ hl j).symm)
+
 /-- Complex `λ → 0⁺` convergence `dysonRightEntry γ (-λ) j → dysonRightZero γ j`. -/
 theorem tendsto_dysonRightEntry_neg_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {τ : ℝ} (hτ : 0 < τ) {j : Fin p} (hgap : dysonRightMeasure γ j (Iic τ) = 0) :
@@ -900,6 +936,7 @@ theorem tendsto_dysonRightEntry_neg_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin n)
   ((Complex.continuous_ofReal.tendsto _).comp
     (tendsto_dysonRightEntry_neg_re_nhdsGT_zero γ hτ hgap)).congr' (eventually_nhdsWithin_of_forall
       fun _ hl ↦ (dysonRightEntry_neg_ofReal_eq_ofReal_re γ hl j).symm)
+
 /-- Real `λ → 0⁺` limit `(deriv (dysonRightEntry γ · j) (-λ)).re → dysonRightDerivZero γ j`. -/
 theorem tendsto_deriv_dysonRightEntry_neg_re_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {τ : ℝ} (hτ : 0 < τ) {j : Fin p} (hgap : dysonRightMeasure γ j (Iic τ) = 0) :
@@ -907,6 +944,7 @@ theorem tendsto_deriv_dysonRightEntry_neg_re_nhdsGT_zero {n p : ℕ} (γ : Matri
       (𝓝[>] 0) (𝓝 (dysonRightDerivZero γ j)) :=
   (prob_zero_limits_of_Iic_null hτ hgap 2).2.2.congr' (eventually_nhdsWithin_of_forall fun _ hl ↦
     (deriv_dysonRightEntry_neg_ofReal_re_eq_integral γ hl j).symm)
+
 /-- Complex `λ → 0⁺` convergence `deriv (dysonRightEntry γ · j) (-λ) → dysonRightDerivZero γ j`. -/
 theorem tendsto_deriv_dysonRightEntry_neg_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {τ : ℝ} (hτ : 0 < τ) {j : Fin p} (hgap : dysonRightMeasure γ j (Iic τ) = 0) :
@@ -916,28 +954,33 @@ theorem tendsto_deriv_dysonRightEntry_neg_nhdsGT_zero {n p : ℕ} (γ : Matrix (
     (tendsto_deriv_dysonRightEntry_neg_re_nhdsGT_zero γ hτ hgap)).congr'
     (eventually_nhdsWithin_of_forall fun _ hl ↦
       Complex.ext (by simp) (by simp [deriv_dysonRightEntry_neg_ofReal_im γ hl j]))
+
 /-- Under `μ̃_i(Iic τ) = 0`, `dysonLeftZero γ i` equals its integral over `Ici τ`. -/
 theorem dysonLeftZero_eq_setIntegral_Ici {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) {τ : ℝ}
     (hτ : 0 < τ) {i : Fin n} (hgap : dysonLeftMeasure γ i (Iic τ) = 0) :
     dysonLeftZero γ i = ∫ w in Ici τ, w⁻¹ ∂(dysonLeftMeasure γ i) := by
   simpa [dysonLeftZero_def, dysonRightZero_def] using
     dysonRightZero_eq_setIntegral_Ici (dysonTransposeScale γ) hτ (by simpa using hgap)
+
 /-- Under `μ̃_i(Iic τ) = 0`, `dysonLeftDerivZero γ i` equals its integral over `Ici τ`. -/
 theorem dysonLeftDerivZero_eq_setIntegral_Ici {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) {τ : ℝ}
     (hτ : 0 < τ) {i : Fin n} (hgap : dysonLeftMeasure γ i (Iic τ) = 0) :
     dysonLeftDerivZero γ i = ∫ w in Ici τ, (w ^ 2)⁻¹ ∂(dysonLeftMeasure γ i) := by
   simpa [dysonLeftDerivZero_def, dysonRightDerivZero_def] using
     dysonRightDerivZero_eq_setIntegral_Ici (dysonTransposeScale γ) hτ (by simpa using hgap)
+
 /-- Under `μ̃_i(Iic τ) = 0` (`τ > 0`), `0 < dysonLeftZero γ i`. -/
 theorem dysonLeftZero_pos {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) {τ : ℝ} (hτ : 0 < τ)
     {i : Fin n} (hgap : dysonLeftMeasure γ i (Iic τ) = 0) : 0 < dysonLeftZero γ i := by
   simpa [dysonLeftZero_def, dysonRightZero_def] using
     dysonRightZero_pos (dysonTransposeScale γ) hτ (by simpa using hgap)
+
 /-- Under `μ̃_i(Iic τ) = 0` (`τ > 0`), `0 < dysonLeftDerivZero γ i`. -/
 theorem dysonLeftDerivZero_pos {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) {τ : ℝ} (hτ : 0 < τ)
     {i : Fin n} (hgap : dysonLeftMeasure γ i (Iic τ) = 0) : 0 < dysonLeftDerivZero γ i := by
   simpa [dysonLeftDerivZero_def, dysonRightDerivZero_def] using
     dysonRightDerivZero_pos (dysonTransposeScale γ) hτ (by simpa using hgap)
+
 /-- Real `λ → 0⁺` convergence `(dysonLeftEntry γ (-λ) i).re → dysonLeftZero γ i`. -/
 theorem tendsto_dysonLeftEntry_neg_re_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {τ : ℝ} (hτ : 0 < τ) {i : Fin n} (hgap : dysonLeftMeasure γ i (Iic τ) = 0) :
@@ -945,6 +988,7 @@ theorem tendsto_dysonLeftEntry_neg_re_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin 
       (𝓝[>] 0) (𝓝 (dysonLeftZero γ i)) := by
   simpa [dysonLeftZero_def, dysonRightZero_def] using
     tendsto_dysonRightEntry_neg_re_nhdsGT_zero (dysonTransposeScale γ) hτ (by simpa using hgap)
+
 /-- Complex `λ → 0⁺` convergence `dysonLeftEntry γ (-λ) i → dysonLeftZero γ i`. -/
 theorem tendsto_dysonLeftEntry_neg_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {τ : ℝ} (hτ : 0 < τ) {i : Fin n} (hgap : dysonLeftMeasure γ i (Iic τ) = 0) :
@@ -952,6 +996,7 @@ theorem tendsto_dysonLeftEntry_neg_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin n) 
       (𝓝[>] 0) (𝓝 (dysonLeftZero γ i : ℂ)) := by
   simpa [dysonLeftZero_def, dysonRightZero_def] using
     tendsto_dysonRightEntry_neg_nhdsGT_zero (dysonTransposeScale γ) hτ (by simpa using hgap)
+
 /-- Real `λ → 0⁺` convergence `(deriv (dysonLeftEntry γ · i) (-λ)).re → dysonLeftDerivZero γ i`. -/
 theorem tendsto_deriv_dysonLeftEntry_neg_re_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {τ : ℝ} (hτ : 0 < τ) {i : Fin n} (hgap : dysonLeftMeasure γ i (Iic τ) = 0) :
@@ -960,6 +1005,7 @@ theorem tendsto_deriv_dysonLeftEntry_neg_re_nhdsGT_zero {n p : ℕ} (γ : Matrix
   simpa [dysonLeftDerivZero_def, dysonRightDerivZero_def] using
     tendsto_deriv_dysonRightEntry_neg_re_nhdsGT_zero
       (dysonTransposeScale γ) hτ (by simpa using hgap)
+
 /-- Complex `λ → 0⁺` convergence `deriv (dysonLeftEntry γ · i) (-λ) → dysonLeftDerivZero γ i`. -/
 theorem tendsto_deriv_dysonLeftEntry_neg_nhdsGT_zero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {τ : ℝ} (hτ : 0 < τ) {i : Fin n} (hgap : dysonLeftMeasure γ i (Iic τ) = 0) :
@@ -975,56 +1021,73 @@ section EffectiveRegularization
 /-- Effective regularization entry `κ_j(λ) = (∑_i γ_{ij}^2) / (∑_i γ_{ij}^2 T̃_n^{(i)}(-λ))`. -/
 def dysonKappaEntry {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) (j : Fin p) : ℝ :=
   (∑ i : Fin n, (γ i j) ^ 2) / (∑ i : Fin n, (γ i j) ^ 2 * (dysonLeftEntry γ (-(lam : ℂ)) i).re)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonKappaEntry`. -/
 theorem dysonKappaEntry_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) (j : Fin p) :
     dysonKappaEntry γ lam j = (∑ i : Fin n, (γ i j) ^ 2) /
       (∑ i : Fin n, (γ i j) ^ 2 * (dysonLeftEntry γ (-(lam : ℂ)) i).re) := by rfl
+
 /-- Diagonal effective regularization matrix `κ(λ) = diag(dysonKappaEntry γ λ)`. -/
 def dysonKappa {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   Matrix.diagonal (dysonKappaEntry γ lam)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonKappa`. -/
 theorem dysonKappa_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ) :
     dysonKappa γ lam = Matrix.diagonal (dysonKappaEntry γ lam) := by rfl
+
 @[simp, grind =] theorem dysonKappa_apply_same {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (lam : ℝ) (j : Fin p) : dysonKappa γ lam j j = dysonKappaEntry γ lam j := by
   simp [dysonKappa_def]
+
 @[simp, grind =] theorem dysonKappa_apply_ne {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (lam : ℝ)
     {j k : Fin p} (hjk : j ≠ k) : dysonKappa γ lam j k = 0 := by simp [dysonKappa_def, hjk]
+
 /-- Zero-regularization `κ_j(0⁺) = (∑_i γ_{ij}^2) / (∑_i γ_{ij}^2 T̃_n^{(i)}(0⁻))`. -/
 def dysonKappaZeroEntry {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (j : Fin p) : ℝ :=
   (∑ i : Fin n, (γ i j) ^ 2) / (∑ i : Fin n, (γ i j) ^ 2 * dysonLeftZero γ i)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonKappaZeroEntry`. -/
 theorem dysonKappaZeroEntry_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (j : Fin p) :
     dysonKappaZeroEntry γ j =
       (∑ i : Fin n, (γ i j) ^ 2) / (∑ i : Fin n, (γ i j) ^ 2 * dysonLeftZero γ i) := by rfl
+
 /-- Zero-regularization `κ_j'(0⁺) = (∑_i γ_{ij}^2 ∑_i γ_{ij}^2 T̃'(0⁻)) / (∑_i γ_{ij}^2 T̃)^2`. -/
 def dysonKappaDerivZeroEntry {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (j : Fin p) : ℝ :=
   ((∑ i : Fin n, (γ i j) ^ 2) * ∑ i : Fin n, (γ i j) ^ 2 * dysonLeftDerivZero γ i) /
     (∑ i : Fin n, (γ i j) ^ 2 * dysonLeftZero γ i) ^ 2
+
 /-- Definitional expansion of `ProbabilityTheory.dysonKappaDerivZeroEntry`. -/
 theorem dysonKappaDerivZeroEntry_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) (j : Fin p) :
     dysonKappaDerivZeroEntry γ j =
       ((∑ i : Fin n, (γ i j) ^ 2) * ∑ i : Fin n, (γ i j) ^ 2 * dysonLeftDerivZero γ i) /
         (∑ i : Fin n, (γ i j) ^ 2 * dysonLeftZero γ i) ^ 2 := by rfl
+
 /-- Diagonal boundary effective regularization matrix `κ(0⁺) = diag(dysonKappaZeroEntry γ)`. -/
 def dysonKappaZero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   Matrix.diagonal (dysonKappaZeroEntry γ)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonKappaZero`. -/
 theorem dysonKappaZero_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) :
     dysonKappaZero γ = Matrix.diagonal (dysonKappaZeroEntry γ) := by rfl
+
 @[simp, grind =] theorem dysonKappaZero_apply_same {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (j : Fin p) : dysonKappaZero γ j j = dysonKappaZeroEntry γ j := by simp [dysonKappaZero_def]
+
 @[simp, grind =] theorem dysonKappaZero_apply_ne {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {j k : Fin p} (hjk : j ≠ k) : dysonKappaZero γ j k = 0 := by simp [dysonKappaZero_def, hjk]
+
 /-- Diagonal boundary derivative matrix `κ'(0⁺) = diag(dysonKappaDerivZeroEntry γ)`. -/
 def dysonKappaDerivZero {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   Matrix.diagonal (dysonKappaDerivZeroEntry γ)
+
 /-- Definitional expansion of `ProbabilityTheory.dysonKappaDerivZero`. -/
 theorem dysonKappaDerivZero_def {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ) :
     dysonKappaDerivZero γ = Matrix.diagonal (dysonKappaDerivZeroEntry γ) := by rfl
+
 @[simp, grind =] theorem dysonKappaDerivZero_apply_same {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     (j : Fin p) : dysonKappaDerivZero γ j j = dysonKappaDerivZeroEntry γ j := by
   simp [dysonKappaDerivZero_def]
+
 @[simp, grind =] theorem dysonKappaDerivZero_apply_ne {n p : ℕ} (γ : Matrix (Fin n) (Fin p) ℝ)
     {j k : Fin p} (hjk : j ≠ k) : dysonKappaDerivZero γ j k = 0 := by
   simp [dysonKappaDerivZero_def, hjk]

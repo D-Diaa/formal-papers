@@ -122,13 +122,19 @@ section Definitions
   WithLp.toLp 2 ![μ - 1, 0, 0]
 
 lemma primaryOne_def (μ : ℝ) : primaryOne μ = WithLp.toLp 2 ![μ, 0, 0] := rfl
+
 lemma primaryTwo_def (μ : ℝ) : primaryTwo μ = WithLp.toLp 2 ![μ - 1, 0, 0] := rfl
 
 @[simp, grind =] lemma primaryOne_zero (μ : ℝ) : primaryOne μ 0 = μ := rfl
+
 @[simp, grind =] lemma primaryOne_one (μ : ℝ) : primaryOne μ 1 = 0 := rfl
+
 @[simp, grind =] lemma primaryOne_two (μ : ℝ) : primaryOne μ 2 = 0 := rfl
+
 @[simp, grind =] lemma primaryTwo_zero (μ : ℝ) : primaryTwo μ 0 = μ - 1 := rfl
+
 @[simp, grind =] lemma primaryTwo_one (μ : ℝ) : primaryTwo μ 1 = 0 := rfl
+
 @[simp, grind =] lemma primaryTwo_two (μ : ℝ) : primaryTwo μ 2 = 0 := rfl
 
 /-- Distinctness of the two normalized primaries for every $\mu \in \mathbb{R}$. -/

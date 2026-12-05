@@ -931,15 +931,22 @@ end SequenceTransformer
 section Witnesses
 
 private def witnessIdLayer : AffineLayer 2 2 := ⟨1, 0⟩
+
 private def witnessShiftLayer : AffineLayer 2 2 :=
   ⟨(2 : ℝ) • 1, fun i ↦ if i = 0 then 1 else -1⟩
+
 private def witnessHead : AttentionHead 2 2 2 :=
   ⟨witnessIdLayer, witnessShiftLayer, witnessIdLayer⟩
+
 private def witnessMHA : MultiHeadAttention 1 2 2 2 := ⟨fun _ ↦ witnessHead, witnessIdLayer⟩
+
 private def witnessFFN : FeedForwardSublayer 2 2 := ⟨witnessShiftLayer, witnessIdLayer⟩
+
 private def witnessNorm : LayerNormAffine 2 := ⟨fun _ ↦ 1, 0⟩
+
 private def witnessEncoderLayer : TransformerEncoderLayer 1 2 2 2 2 :=
   ⟨witnessMHA, witnessFFN, witnessNorm, witnessNorm⟩
+
 private def witnessDecoderLayer : TransformerDecoderLayer 1 2 2 2 2 :=
   ⟨witnessMHA, witnessMHA, witnessFFN, witnessNorm, witnessNorm, witnessNorm⟩
 
@@ -949,7 +956,9 @@ private def witnessTransformer : SequenceTransformer 2 2 2 1 2 2 2 2 2 :=
     [witnessEncoderLayer], [witnessDecoderLayer], witnessShiftLayer⟩
 
 private def witnessSrc : Fin 2 → Fin 2 → ℝ := fun i a ↦ if i = a then 1 else 0
+
 private def witnessTgtA : Fin 2 → Fin 2 → ℝ := fun _ a ↦ if a = 0 then 1 else 0
+
 private def witnessTgtB : Fin 2 → Fin 2 → ℝ :=
   fun j a ↦ if j = 0 then (if a = 0 then 1 else 0) else (if a = 1 then 1 else 0)
 

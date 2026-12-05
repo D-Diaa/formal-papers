@@ -72,12 +72,17 @@ def imVec {d : ℕ} (z : CVec d) : EuclideanSpace ℝ (Fin d) :=
 
 theorem imVec_def {d : ℕ} (z : CVec d) :
     imVec z = WithLp.toLp 2 fun j : Fin d ↦ (z.ofLp j).im := rfl
+
 @[simp, grind =] theorem imVec_apply {d : ℕ} (z : CVec d) (j : Fin d) :
     (imVec z).ofLp j = (z.ofLp j).im := rfl
+
 @[simp] theorem imVec_zero {d : ℕ} : imVec (0 : CVec d) = 0 := by ext j; simp
+
 @[simp] theorem imVec_add {d : ℕ} (z w : CVec d) : imVec (z + w) = imVec z + imVec w := by
   ext j; simp
+
 @[simp] theorem imVec_neg {d : ℕ} (z : CVec d) : imVec (-z) = -imVec z := by ext j; simp
+
 @[simp] theorem imVec_sub {d : ℕ} (z w : CVec d) : imVec (z - w) = imVec z - imVec w := by
   ext j; simp
 
@@ -87,20 +92,28 @@ def ofRealVec {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) : CVec d :=
 
 theorem ofRealVec_def {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     ofRealVec x = WithLp.toLp 2 fun j : Fin d ↦ (x.ofLp j : ℂ) := rfl
+
 @[simp, grind =] theorem ofRealVec_apply {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (j : Fin d) :
     (ofRealVec x).ofLp j = (x.ofLp j : ℂ) := rfl
+
 @[simp] theorem ofRealVec_zero {d : ℕ} : ofRealVec (0 : EuclideanSpace ℝ (Fin d)) = 0 := by
   ext j; simp
+
 @[simp] theorem ofRealVec_add {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) :
     ofRealVec (x + y) = ofRealVec x + ofRealVec y := by ext j; simp
+
 @[simp] theorem ofRealVec_neg {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     ofRealVec (-x) = -ofRealVec x := by ext j; simp
+
 @[simp] theorem ofRealVec_sub {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) :
     ofRealVec (x - y) = ofRealVec x - ofRealVec y := by ext j; simp
+
 @[simp] theorem ofRealVec_smul {d : ℕ} (r : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     ofRealVec (r • x) = (r : ℂ) • ofRealVec x := by ext j; simp [Complex.real_smul]
+
 @[simp] theorem imVec_ofRealVec {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     imVec (ofRealVec x) = 0 := by ext j; simp
+
 @[simp] theorem imVec_smul_ofRealVec {d : ℕ} (ζ : ℂ) (y : EuclideanSpace ℝ (Fin d)) :
     imVec (ζ • ofRealVec y) = ζ.im • y := by ext j; simp
 
@@ -140,6 +153,7 @@ private def imVecCLM (d : ℕ) : CVec d →L[ℝ] EuclideanSpace ℝ (Fin d) :=
 
 @[fun_prop] theorem continuous_imVec {d : ℕ} : Continuous (imVec (d := d)) :=
   (imVecCLM d).continuous
+
 @[fun_prop] theorem continuous_ofRealVec {d : ℕ} : Continuous (ofRealVec (d := d)) :=
   (ofRealVecLI d).continuous
 
@@ -149,6 +163,7 @@ def periodicStrip (d : ℕ) (R : ℝ) : Set (CVec d) := { z : CVec d | ‖imVec 
 
 theorem periodicStrip_def (d : ℕ) (R : ℝ) : periodicStrip d R = { z : CVec d | ‖imVec z‖ < R } :=
   rfl
+
 @[simp, grind =] theorem mem_periodicStrip_iff {d : ℕ} {R : ℝ} {z : CVec d} :
     z ∈ periodicStrip d R ↔ ‖imVec z‖ < R := Iff.rfl
 
@@ -420,6 +435,7 @@ def realEvalTorus {m : ℕ} (u : PeriodicDist d (CVec m)) (x : TwoPiTorus d) :
 
 theorem realEvalTorus_def {m : ℕ} (u : PeriodicDist d (CVec m)) (x : TwoPiTorus d) :
     realEvalTorus u x = WithLp.toLp 2 fun j ↦ ((evalTorus u x).ofLp j).re := rfl
+
 @[simp, grind =] theorem realEvalTorus_apply {m : ℕ} (u : PeriodicDist d (CVec m))
     (x : TwoPiTorus d) (j : Fin m) :
     (realEvalTorus u x).ofLp j = ((evalTorus u x).ofLp j).re := rfl
@@ -789,10 +805,13 @@ def twoPiLift {d : ℕ} (x : TwoPiTorus d) : CVec d :=
 theorem twoPiLift_def {d : ℕ} (x : TwoPiTorus d) :
     twoPiLift x =
       ofRealVec (WithLp.toLp 2 fun j : Fin d ↦ (AddCircle.equivIco (2 * π) 0 (x j) : ℝ)) := rfl
+
 @[simp, grind =] theorem twoPiLift_apply {d : ℕ} (x : TwoPiTorus d) (j : Fin d) :
     (twoPiLift x).ofLp j = ((AddCircle.equivIco (2 * π) 0 (x j) : ℝ) : ℂ) := rfl
+
 @[simp] theorem imVec_twoPiLift {d : ℕ} (x : TwoPiTorus d) : imVec (twoPiLift x) = 0 := by
   ext j; simp
+
 theorem twoPiLift_mem_periodicStrip {d : ℕ} {R : ℝ} (hR : 0 < R) (x : TwoPiTorus d) :
     twoPiLift x ∈ periodicStrip d R := by simpa using hR
 

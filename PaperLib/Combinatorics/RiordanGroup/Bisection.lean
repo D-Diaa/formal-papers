@@ -59,6 +59,7 @@ section OrderSet
 /-- The set `\mathcal{F}_r(R)` of series with zero coefficients `< r` and unit `r`-th coeff. -/
 def orderSet (R : Type*) [CommRing R] (r : ℕ) : Set R⟦X⟧ :=
   {h : R⟦X⟧ | (∀ n < r, coeff n h = 0) ∧ IsUnit (coeff r h)}
+
 /-- Definitional expansion of `PowerSeries.orderSet`. -/
 theorem orderSet_def (R : Type*) [CommRing R] (r : ℕ) :
     orderSet R r = {h : R⟦X⟧ | (∀ n < r, coeff n h = 0) ∧ IsUnit (coeff r h)} := by rfl
@@ -67,6 +68,7 @@ variable {R : Type*} [CommRing R]
 
 @[grind =] theorem mem_orderSet_iff {h : R⟦X⟧} {r : ℕ} :
     h ∈ orderSet R r ↔ (∀ n < r, coeff n h = 0) ∧ IsUnit (coeff r h) := Iff.rfl
+
 @[simp, grind =] theorem mem_orderSet_zero_iff {h : R⟦X⟧} :
     h ∈ orderSet R 0 ↔ IsUnit (constantCoeff h) := by simp [mem_orderSet_iff]
 
@@ -96,9 +98,11 @@ theorem mem_orderSet_two_iff {f : R⟦X⟧} :
 /-- The identity series `1 : R⟦X⟧` belongs to `orderSet R 0`. -/
 theorem one_mem_orderSet_zero : (1 : R⟦X⟧) ∈ orderSet R 0 := by
   rw [mem_orderSet_zero_iff, map_one]; exact isUnit_one
+
 /-- The indeterminate `X : R⟦X⟧` belongs to `orderSet R 1`. -/
 theorem X_mem_orderSet_one : (X : R⟦X⟧) ∈ orderSet R 1 := by
   rw [mem_orderSet_one_iff, constantCoeff_X, coeff_one_X]; exact ⟨rfl, isUnit_one⟩
+
 /-- Every monomial power `X ^ r` belongs to `orderSet R r`. -/
 theorem X_pow_mem_orderSet (r : ℕ) : (X ^ r : R⟦X⟧) ∈ orderSet R r :=
   mem_orderSet_iff.mpr ⟨fun n hn ↦ by rw [coeff_X_pow, ite_eq_right hn.ne],
@@ -157,15 +161,20 @@ def shiftBy (k : ℕ) : R⟦X⟧ →ₗ[R] R⟦X⟧ where
 
 /-- Definitional expansion of `PowerSeries.shiftBy`. -/
 theorem shiftBy_def (k : ℕ) (h : R⟦X⟧) : shiftBy k h = mk fun n ↦ coeff (n + k) h := by rfl
+
 @[simp, grind =] theorem coeff_shiftBy (k : ℕ) (h : R⟦X⟧) (n : ℕ) :
     coeff n (shiftBy k h) = coeff (n + k) h := coeff_mk n (fun m ↦ coeff (m + k) h)
+
 @[simp] theorem constantCoeff_shiftBy (k : ℕ) (h : R⟦X⟧) :
     constantCoeff (shiftBy k h) = coeff k h := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_shiftBy, zero_add]
+
 @[simp] theorem shiftBy_zero (h : R⟦X⟧) : shiftBy 0 h = h := by ext n; simp
+
 /-- Iterated shifts add step counts: `shiftBy j (shiftBy k h) = shiftBy (j + k) h`. -/
 theorem shiftBy_shiftBy (j k : ℕ) (h : R⟦X⟧) : shiftBy j (shiftBy k h) = shiftBy (j + k) h := by
   ext n; rw [coeff_shiftBy, coeff_shiftBy, coeff_shiftBy, add_assoc]
+
 @[simp] theorem shiftBy_X_pow_mul (k : ℕ) (h : R⟦X⟧) : shiftBy k (X ^ k * h) = h := by
   ext n; rw [coeff_shiftBy, coeff_X_pow_mul]
 
@@ -201,6 +210,7 @@ variable {R : Type*} [CommRing R]
 
 @[simp] theorem orderSetEquiv_apply (r : ℕ) (g : orderSet R 0) :
     (orderSetEquiv R r g : R⟦X⟧) = X ^ r * (g : R⟦X⟧) := by rfl
+
 @[simp] theorem orderSetEquiv_symm_apply (r : ℕ) (f : orderSet R r) :
     ((orderSetEquiv R r).symm f : R⟦X⟧) = shiftBy r (f : R⟦X⟧) := by rfl
 
@@ -340,6 +350,7 @@ def formalCoordinateEquivOrderSetOne (R : Type*) [CommRing R] :
 @[simp] theorem formalCoordinateEquivOrderSetOne_apply {R : Type*} [CommRing R]
     (φ : TauCeti.FormalCoordinate R) :
     (formalCoordinateEquivOrderSetOne R φ : R⟦X⟧) = φ.toPowerSeries := by rfl
+
 @[simp] theorem formalCoordinateEquivOrderSetOne_symm_toPowerSeries {R : Type*} [CommRing R]
     (f : orderSet R 1) :
     ((formalCoordinateEquivOrderSetOne R).symm f).toPowerSeries = (f : R⟦X⟧) := by rfl
@@ -355,6 +366,7 @@ def evenBisect : R⟦X⟧ →ₗ[R] R⟦X⟧ where
   toFun h := mk fun m ↦ coeff (2 * m) h
   map_add' _ _ := by ext m; simp
   map_smul' _ _ := by ext m; simp
+
 /-- Odd coefficient bisection `h^{\mathrm{o}}(x) = ∑_{m ≥ 0} [x^{2m+1}]h(x) x^m`. -/
 def oddBisect : R⟦X⟧ →ₗ[R] R⟦X⟧ where
   toFun h := mk fun m ↦ coeff (2 * m + 1) h
@@ -363,17 +375,21 @@ def oddBisect : R⟦X⟧ →ₗ[R] R⟦X⟧ where
 
 /-- Definitional expansion of `PowerSeries.evenBisect`. -/
 theorem evenBisect_def (h : R⟦X⟧) : evenBisect h = mk fun m ↦ coeff (2 * m) h := by rfl
+
 /-- Definitional expansion of `PowerSeries.oddBisect`. -/
 theorem oddBisect_def (h : R⟦X⟧) : oddBisect h = mk fun m ↦ coeff (2 * m + 1) h := by rfl
 
 @[simp, grind =] theorem coeff_evenBisect (h : R⟦X⟧) (m : ℕ) :
     coeff m (evenBisect h) = coeff (2 * m) h := coeff_mk m (fun k ↦ coeff (2 * k) h)
+
 @[simp, grind =] theorem coeff_oddBisect (h : R⟦X⟧) (m : ℕ) :
     coeff m (oddBisect h) = coeff (2 * m + 1) h := coeff_mk m (fun k ↦ coeff (2 * k + 1) h)
+
 @[simp] theorem constantCoeff_evenBisect (h : R⟦X⟧) :
     constantCoeff (evenBisect h) = constantCoeff h := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_evenBisect, mul_zero,
     coeff_zero_eq_constantCoeff_apply]
+
 @[simp] theorem constantCoeff_oddBisect (h : R⟦X⟧) :
     constantCoeff (oddBisect h) = coeff 1 h := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_oddBisect, mul_zero, zero_add]
@@ -383,12 +399,15 @@ theorem evenBisect_X_mul (h : R⟦X⟧) : evenBisect (X * h) = X * oddBisect h :
   ext (_ | m); · simp
   · rw [coeff_evenBisect, show 2 * (m + 1) = (2 * m + 1) + 1 by omega,
       coeff_succ_X_mul, coeff_succ_X_mul, coeff_oddBisect]
+
 /-- Odd bisection of `X * h`: `(X * h)^{\mathrm{o}} = h^{\mathrm{e}}`. -/
 theorem oddBisect_X_mul (h : R⟦X⟧) : oddBisect (X * h) = evenBisect h := by
   ext m; rw [coeff_oddBisect, coeff_succ_X_mul, coeff_evenBisect]
+
 /-- Even bisection of `shiftX h`: `(shiftX h)^{\mathrm{e}} = h^{\mathrm{o}}`. -/
 theorem evenBisect_shiftX (h : R⟦X⟧) : evenBisect (shiftX h) = oddBisect h := by
   ext m; rw [coeff_evenBisect, coeff_shiftX, coeff_oddBisect]
+
 /-- Odd bisection of `shiftX h`: `(shiftX h)^{\mathrm{o}} = shiftX (h^{\mathrm{e}})`. -/
 theorem oddBisect_shiftX (h : R⟦X⟧) : oddBisect (shiftX h) = shiftX (evenBisect h) := by
   ext m; rw [coeff_oddBisect, coeff_shiftX, coeff_shiftX, coeff_evenBisect,
@@ -397,14 +416,19 @@ theorem oddBisect_shiftX (h : R⟦X⟧) : oddBisect (shiftX h) = shiftX (evenBis
 @[simp] theorem evenBisect_C (r : R) : evenBisect (C r) = C r := by
   ext (_ | m); · simp
   · rw [coeff_evenBisect, coeff_C_of_ne_zero (by omega), coeff_succ_C]
+
 @[simp] theorem oddBisect_C (r : R) : oddBisect (C r) = 0 := by
   ext m; rw [coeff_oddBisect, coeff_C_of_ne_zero (by omega), map_zero]
+
 @[simp] theorem evenBisect_one : evenBisect (1 : R⟦X⟧) = 1 := by
   simpa only [map_one] using evenBisect_C (1 : R)
+
 @[simp] theorem oddBisect_one : oddBisect (1 : R⟦X⟧) = 0 := by
   simpa only [map_one] using oddBisect_C (1 : R)
+
 @[simp] theorem evenBisect_X : evenBisect (X : R⟦X⟧) = 0 := by
   ext m; rw [coeff_evenBisect, coeff_X, ite_eq_right (by omega), map_zero]
+
 @[simp] theorem oddBisect_X : oddBisect (X : R⟦X⟧) = 1 := by
   ext (_ | m); · simp
   · rw [coeff_oddBisect, coeff_X, ite_eq_right (by omega), coeff_one, ite_eq_right m.succ_ne_zero]
@@ -414,6 +438,7 @@ theorem isEven_iff_oddBisect_eq_zero {h : R⟦X⟧} : h.IsEven ↔ oddBisect h =
   rw [isEven_iff, ← forall_coeff_eq_zero]
   exact ⟨fun hh m ↦ coeff_oddBisect h m ▸ hh (2 * m + 1) ⟨m, rfl⟩,
     fun hh n ⟨m, hm⟩ ↦ hm ▸ coeff_oddBisect h m ▸ hh m⟩
+
 /-- A formal power series is odd iff its even bisection vanishes. -/
 theorem isOdd_iff_evenBisect_eq_zero {h : R⟦X⟧} : h.IsOdd ↔ evenBisect h = 0 := by
   rw [isOdd_iff, ← forall_coeff_eq_zero]
@@ -443,6 +468,7 @@ section CommRingBisect
 
 /-- The set `\mathcal{F}_1^{\mathrm{odd}}(R)` of odd series in `orderSet R 1`. -/
 def oddOrderOneSet (R : Type*) [CommRing R] : Set R⟦X⟧ := {f ∈ orderSet R 1 | f.IsOdd}
+
 /-- Definitional expansion of `PowerSeries.oddOrderOneSet`. -/
 theorem oddOrderOneSet_def (R : Type*) [CommRing R] :
     oddOrderOneSet R = {f ∈ orderSet R 1 | f.IsOdd} := by rfl
@@ -451,8 +477,10 @@ variable {R : Type*} [CommRing R]
 
 @[simp, grind =] theorem mem_oddOrderOneSet_iff {f : R⟦X⟧} :
     f ∈ oddOrderOneSet R ↔ f ∈ orderSet R 1 ∧ f.IsOdd := Iff.rfl
+
 /-- The indeterminate `X` belongs to `oddOrderOneSet R`. -/
 theorem X_mem_oddOrderOneSet : (X : R⟦X⟧) ∈ oddOrderOneSet R := ⟨X_mem_orderSet_one, isOdd_X⟩
+
 /-- Substituting `X ^ 2` into `a : R⟦X⟧` coincides with `expand 2 two_ne_zero a`. -/
 theorem subst_X_sq_eq_expand_two (a : R⟦X⟧) :
     a.subst (X ^ 2) = expand 2 two_ne_zero a := (expand_apply 2 two_ne_zero a).symm
@@ -474,11 +502,14 @@ theorem X_mul_expand_two_oddBisect (h : R⟦X⟧) :
 
 @[simp] theorem evenBisect_expand_two (a : R⟦X⟧) : evenBisect (expand 2 two_ne_zero a) = a := by
   ext m; rw [coeff_evenBisect, coeff_expand_mul]
+
 @[simp] theorem oddBisect_expand_two (a : R⟦X⟧) : oddBisect (expand 2 two_ne_zero a) = 0 := by
   ext m; rw [coeff_oddBisect, map_zero, coeff_expand_of_not_dvd]; omega
+
 @[simp] theorem evenBisect_X_mul_expand_two (b : R⟦X⟧) :
     evenBisect (X * expand 2 two_ne_zero b) = 0 := by
   rw [evenBisect_X_mul, oddBisect_expand_two, mul_zero]
+
 @[simp] theorem oddBisect_X_mul_expand_two (b : R⟦X⟧) :
     oddBisect (X * expand 2 two_ne_zero b) = b := by rw [oddBisect_X_mul, evenBisect_expand_two]
 
@@ -570,6 +601,7 @@ theorem oddBisect_mul (u v : R⟦X⟧) :
 theorem evenBisect_mul_expand_two (u a : R⟦X⟧) :
     evenBisect (u * expand 2 two_ne_zero a) = evenBisect u * a := by
   rw [evenBisect_mul, evenBisect_expand_two, oddBisect_expand_two, mul_zero, add_zero]
+
 /-- Even-multiplier rule `(u(X) a(X^2))^{\mathrm{o}} = u^{\mathrm{o}}(X) a(X)`. -/
 theorem oddBisect_mul_expand_two (u a : R⟦X⟧) :
     oddBisect (u * expand 2 two_ne_zero a) = oddBisect u * a := by
@@ -667,23 +699,29 @@ variable {R : Type*} [CommRing R]
 
 /-- Zero lower-triangular infinite matrix. -/
 instance instZero : Zero (LowerTriangularInf R) := ⟨⟨fun _ _ ↦ 0, fun _ ↦ rfl⟩⟩
+
 /-- Identity lower-triangular infinite matrix `I_∞ = (δ_{n,k})`. -/
 instance instOne : One (LowerTriangularInf R) :=
   ⟨⟨fun n k ↦ if n = k then 1 else 0, fun h ↦ ite_eq_right h.ne⟩⟩
+
 /-- Entrywise addition on `LowerTriangularInf R`. -/
 instance instAdd : Add (LowerTriangularInf R) :=
   ⟨fun A B ↦ ⟨fun n k ↦ A.entry n k + B.entry n k,
     fun h ↦ by rw [A.entry_eq_zero_of_lt h, B.entry_eq_zero_of_lt h, add_zero]⟩⟩
+
 /-- Entrywise negation on `LowerTriangularInf R`. -/
 instance instNeg : Neg (LowerTriangularInf R) :=
   ⟨fun A ↦ ⟨fun n k ↦ -A.entry n k, fun h ↦ by rw [A.entry_eq_zero_of_lt h, neg_zero]⟩⟩
+
 /-- Entrywise subtraction on `LowerTriangularInf R`. -/
 instance instSub : Sub (LowerTriangularInf R) :=
   ⟨fun A B ↦ ⟨fun n k ↦ A.entry n k - B.entry n k,
     fun h ↦ by rw [A.entry_eq_zero_of_lt h, B.entry_eq_zero_of_lt h, sub_zero]⟩⟩
+
 /-- Scalar multiplication on `LowerTriangularInf R`. -/
 instance instSMul : SMul R (LowerTriangularInf R) :=
   ⟨fun r A ↦ ⟨fun n k ↦ r * A.entry n k, fun h ↦ by rw [A.entry_eq_zero_of_lt h, mul_zero]⟩⟩
+
 /-- Row-finite matrix multiplication on `LowerTriangularInf R`. -/
 instance instMul : Mul (LowerTriangularInf R) where
   mul A B :=
@@ -693,16 +731,22 @@ instance instMul : Mul (LowerTriangularInf R) where
           mul_zero] }
 
 @[simp] theorem zero_entry (n k : ℕ) : (0 : LowerTriangularInf R).entry n k = 0 := rfl
+
 @[simp] theorem one_entry (n k : ℕ) :
     (1 : LowerTriangularInf R).entry n k = if n = k then 1 else 0 := rfl
+
 @[simp] theorem add_entry (A B : LowerTriangularInf R) (n k : ℕ) :
     (A + B).entry n k = A.entry n k + B.entry n k := rfl
+
 @[simp] theorem neg_entry (A : LowerTriangularInf R) (n k : ℕ) :
     (-A).entry n k = -A.entry n k := rfl
+
 @[simp] theorem sub_entry (A B : LowerTriangularInf R) (n k : ℕ) :
     (A - B).entry n k = A.entry n k - B.entry n k := rfl
+
 @[simp] theorem smul_entry (r : R) (A : LowerTriangularInf R) (n k : ℕ) :
     (r • A).entry n k = r * A.entry n k := rfl
+
 @[simp] theorem mul_entry (A B : LowerTriangularInf R) (n k : ℕ) :
     (A * B).entry n k = ∑ j ∈ Finset.range (n + 1), A.entry n j * B.entry j k := rfl
 
@@ -813,8 +857,10 @@ section BivariateArray
 
 /-- Bivariate generating series `\mathcal{B}_A(x, y) = ∑_{n,k ≥ 0} A n k x^n y^k`. -/
 def bivGenFun {R : Type*} (A : ℕ → ℕ → R) : MvPowerSeries (Fin 2) R := fun d ↦ A (d 0) (d 1)
+
 /-- Definitional expansion of `PowerSeries.bivGenFun`. -/
 theorem bivGenFun_def {R : Type*} (A : ℕ → ℕ → R) : bivGenFun A = fun d ↦ A (d 0) (d 1) := by rfl
+
 /-- Forming the bivariate generating series is injective on `ℕ × ℕ` arrays. -/
 theorem bivGenFun_injective {R : Type*} : Function.Injective (bivGenFun (R := R)) := fun A B h ↦ by
   ext n k; let d : Fin 2 →₀ ℕ := Finsupp.single 0 n + Finsupp.single 1 k
@@ -833,18 +879,23 @@ def bivY : MvPowerSeries (Fin 2) R := MvPowerSeries.X 1
     MvPowerSeries.coeff (Finsupp.single 0 n + Finsupp.single 1 k) (bivGenFun A) = A n k := by
   let d : Fin 2 →₀ ℕ := Finsupp.single 0 n + Finsupp.single 1 k
   change A (d 0) (d 1) = A n k; simp [d]
+
 @[simp] theorem bivGenFun_add (A B : ℕ → ℕ → R) :
     bivGenFun (A + B) = bivGenFun A + bivGenFun B := by ext d; rfl
+
 @[simp] theorem bivGenFun_zero : bivGenFun (0 : ℕ → ℕ → R) = 0 := by ext d; rfl
+
 @[simp] theorem constantCoeff_bivY :
     MvPowerSeries.constantCoeff (bivY : MvPowerSeries (Fin 2) R) = 0 :=
   MvPowerSeries.constantCoeff_X 1
 
 /-- Row-sum generating series `∑_{n ≥ 0} (∑_{k = 0}^n A n k) X^n` of an `ℕ × ℕ` array `A`. -/
 def rowSumSeries (A : ℕ → ℕ → R) : R⟦X⟧ := mk fun n ↦ ∑ k ∈ Finset.range (n + 1), A n k
+
 /-- Definitional expansion of `PowerSeries.rowSumSeries`. -/
 theorem rowSumSeries_def (A : ℕ → ℕ → R) :
     rowSumSeries A = mk fun n ↦ ∑ k ∈ Finset.range (n + 1), A n k := by rfl
+
 @[simp, grind =] theorem coeff_rowSumSeries (A : ℕ → ℕ → R) (n : ℕ) :
     coeff n (rowSumSeries A) = ∑ k ∈ Finset.range (n + 1), A n k := coeff_mk n _
 
@@ -869,6 +920,7 @@ theorem bivSeries_ext {φ ψ : MvPowerSeries (Fin 2) R}
 
 @[simp] theorem bivX_C (r : R) : bivX (C r) = MvPowerSeries.C r :=
   (substAlgHom (HasSubst.X (0 : Fin 2))).commutes r
+
 @[simp] theorem bivX_X : bivX (X : R⟦X⟧) = MvPowerSeries.X 0 :=
   substAlgHom_X (HasSubst.X (0 : Fin 2))
 
@@ -884,6 +936,7 @@ private lemma coeff_bivX_finsupp (f : R⟦X⟧) (d : Fin 2 →₀ ℕ) :
 @[simp] theorem coeff_bivX (f : R⟦X⟧) (n k : ℕ) :
     MvPowerSeries.coeff (Finsupp.single 0 n + Finsupp.single 1 k) (bivX f) =
       if k = 0 then coeff n f else 0 := by rw [coeff_bivX_finsupp]; simp
+
 @[simp] theorem constantCoeff_bivX (f : R⟦X⟧) :
     MvPowerSeries.constantCoeff (bivX f) = constantCoeff f := by
   rw [← MvPowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_bivX_finsupp,
@@ -930,22 +983,27 @@ private lemma coeff_bivX_finsupp (f : R⟦X⟧) (d : Fin 2 →₀ ℕ) :
 /-- Principal `N × N` matrix truncation `T_N(g, f)` of a generalized Riordan array. -/
 def riordanTrunc (N : ℕ) (g f : R⟦X⟧) : Matrix (Fin N) (Fin N) R :=
   Matrix.of fun i j ↦ riordanCoeff g f i.1 j.1
+
 @[simp] theorem riordanTrunc_apply (N : ℕ) (g f : R⟦X⟧) (i j : Fin N) :
     riordanTrunc N g f i j = coeff i.1 (g * f ^ j.1) := by rfl
 
 /-- Predicate that `(g, f)` is a proper Riordan pair in `orderSet R 0 × orderSet R 1`. -/
 def IsProperRiordanPair (g f : R⟦X⟧) : Prop := g ∈ orderSet R 0 ∧ f ∈ orderSet R 1
+
 /-- Definitional expansion of `PowerSeries.IsProperRiordanPair`. -/
 theorem isProperRiordanPair_def (g f : R⟦X⟧) :
     IsProperRiordanPair g f ↔ g ∈ orderSet R 0 ∧ f ∈ orderSet R 1 := Iff.rfl
+
 @[simp, grind =] theorem isProperRiordanPair_iff {g f : R⟦X⟧} :
     IsProperRiordanPair g f ↔ g ∈ orderSet R 0 ∧ f ∈ orderSet R 1 := Iff.rfl
 
 /-- Predicate that `(g, f)` is a stretched Riordan pair in `orderSet R 0 × orderSet R 2`. -/
 def IsStretchedRiordanPair (g f : R⟦X⟧) : Prop := g ∈ orderSet R 0 ∧ f ∈ orderSet R 2
+
 /-- Definitional expansion of `PowerSeries.IsStretchedRiordanPair`. -/
 theorem isStretchedRiordanPair_def (g f : R⟦X⟧) :
     IsStretchedRiordanPair g f ↔ g ∈ orderSet R 0 ∧ f ∈ orderSet R 2 := Iff.rfl
+
 @[simp, grind =] theorem isStretchedRiordanPair_iff {g f : R⟦X⟧} :
     IsStretchedRiordanPair g f ↔ g ∈ orderSet R 0 ∧ f ∈ orderSet R 2 := Iff.rfl
 
@@ -1015,6 +1073,7 @@ def riordanLowerTriangular (g f : R⟦X⟧) (hf : constantCoeff f = 0) :
 
 @[simp] theorem riordanLowerTriangular_entry (g f : R⟦X⟧) (hf : constantCoeff f = 0) (n k : ℕ) :
     (riordanLowerTriangular g f hf).entry n k = coeff n (g * f ^ k) := by rfl
+
 @[simp] theorem truncAlgHom_riordanLowerTriangular (N : ℕ) (g f : R⟦X⟧)
     (hf : constantCoeff f = 0) :
     Matrix.LowerTriangularInf.truncAlgHom R N (riordanLowerTriangular g f hf) =

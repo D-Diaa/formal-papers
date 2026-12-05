@@ -57,6 +57,7 @@ theorem isUniformlyExponentiallyStable_iff_resolvent_bounded_imag_complexifyL2
     S.complexifyL2.isUniformlyExponentiallyStable_iff_resolvent_bounded_imag
       S.isComplexLinear_complexifyL2 hb.complexifyL2,
     S.complexGenerator_complexifyL2]
+
 /-- **Gearhart–Prüss–Huang theorem for contraction semigroups on a real Hilbert space**. -/
 theorem contraction_isUniformlyExponentiallyStable_iff_resolvent_bounded_imag
     (S : ContractionSemigroup X) :
@@ -79,17 +80,20 @@ private lemma embed_eq_extrapolation_resolvent (S : StronglyContinuousSemigroup 
   simpa using ExtrapolationSpace.embed_resolventEquiv S S.canonicalGrowthBound
     S.canonicalGrowthOmega_lt_extrapolationShift ((ExtrapolationSpace.resolventEquiv S
       S.extrapolationShift S.extrapolationShift_mem_resolventSet).symm y)
+
 theorem embed_mem_extrapolationGenerator_domain (S : StronglyContinuousSemigroup X) (y : X) :
     ExtrapolationSpace.embed S y ∈ (ExtrapolationSpace.semigroup S).generator.domain :=
   embed_eq_extrapolation_resolvent S y ▸ LinearPMap.resolvent_mem_domain
     ((ExtrapolationSpace.semigroup S).mem_resolventSet_generator
       (ExtrapolationSpace.hasGrowthBound_semigroup S S.canonicalGrowthBound)
       S.canonicalGrowthOmega_lt_extrapolationShift) _
+
 /-- Bounded extension `A₋₁|_X : X →L[ℝ] ExtrapolationSpace S` of the generator of `S`. -/
 def extrapolationGeneratorCLM (S : StronglyContinuousSemigroup X) :
     X →L[ℝ] ExtrapolationSpace S :=
   S.extrapolationShift • ExtrapolationSpace.embed S - (ExtrapolationSpace.resolventEquiv S
     S.extrapolationShift S.extrapolationShift_mem_resolventSet).symm.toContinuousLinearMap
+
 theorem extrapolationGeneratorCLM_apply_eq_generator (S : StronglyContinuousSemigroup X) (y : X) :
     extrapolationGeneratorCLM S y = (ExtrapolationSpace.semigroup S).generator
       ⟨ExtrapolationSpace.embed S y, embed_mem_extrapolationGenerator_domain S y⟩ := by
@@ -100,6 +104,7 @@ theorem extrapolationGeneratorCLM_apply_eq_generator (S : StronglyContinuousSemi
   rw [show (⟨ExtrapolationSpace.embed S y, embed_mem_extrapolationGenerator_domain S y⟩ : _) =
     ⟨_, LinearPMap.resolvent_mem_domain hμExt _⟩ from Subtype.ext heq,
     LinearPMap.apply_resolvent hμExt, ← heq]; rfl
+
 @[simp, grind =] theorem extrapolationGeneratorCLM_apply_of_mem_domain
     (S : StronglyContinuousSemigroup X) (x : S.generator.domain) :
     extrapolationGeneratorCLM S (x : X) = ExtrapolationSpace.embed S (S.generator x) := by
@@ -110,6 +115,7 @@ theorem extrapolationGeneratorCLM_apply_eq_generator (S : StronglyContinuousSemi
   change S.extrapolationShift • ExtrapolationSpace.embed S (x : X) -
       (ExtrapolationSpace.resolventEquiv S S.extrapolationShift hμS).symm (x : X) = _
   rw [(ContinuousLinearEquiv.symm_apply_eq _).mpr hres.symm, map_sub, map_smul]; abel
+
 theorem resolventEquiv_smul_embed_sub_extrapolationGeneratorCLM
     (S : StronglyContinuousSemigroup X) (y : X) :
     ExtrapolationSpace.resolventEquiv S S.extrapolationShift S.extrapolationShift_mem_resolventSet
@@ -130,20 +136,25 @@ def clampedDomain (sysOp : X →ₗ.[ℝ] X) (bdryOp : X →ₗ.[ℝ] U) (hdom :
     change bdryOp (⟨_, hdom hx⟩ + ⟨_, hdom hy⟩) = 0; rw [bdryOp.map_add, hbx, hby, add_zero]⟩
   smul_mem' := fun c x ⟨hx, hbx⟩ ↦ ⟨sysOp.domain.smul_mem c hx, by
     change bdryOp (c • ⟨x, hdom hx⟩) = 0; rw [bdryOp.map_smul, hbx, smul_zero]⟩
+
 @[simp, grind =] theorem mem_clampedDomain_iff (sysOp : X →ₗ.[ℝ] X) (bdryOp : X →ₗ.[ℝ] U)
     (hdom : sysOp.domain ≤ bdryOp.domain) (x : X) : x ∈ clampedDomain sysOp bdryOp hdom ↔
       ∃ hx : x ∈ sysOp.domain, bdryOp ⟨x, hdom hx⟩ = 0 := by rfl
+
 theorem clampedDomain_le (sysOp : X →ₗ.[ℝ] X) (bdryOp : X →ₗ.[ℝ] U)
     (hdom : sysOp.domain ≤ bdryOp.domain) : clampedDomain sysOp bdryOp hdom ≤ sysOp.domain :=
   fun _ hx ↦ hx.1
+
 /-- The clamped operator `A = 𝒜|_{ker ℬ}` on `clampedDomain sysOp bdryOp hdom`. -/
 def clampedOperator (sysOp : X →ₗ.[ℝ] X) (bdryOp : X →ₗ.[ℝ] U)
     (hdom : sysOp.domain ≤ bdryOp.domain) : X →ₗ.[ℝ] X where
   domain := clampedDomain sysOp bdryOp hdom
   toFun := sysOp.toFun.comp (Submodule.inclusion (clampedDomain_le sysOp bdryOp hdom))
+
 @[simp] theorem clampedOperator_domain (sysOp : X →ₗ.[ℝ] X) (bdryOp : X →ₗ.[ℝ] U)
     (hdom : sysOp.domain ≤ bdryOp.domain) :
     (clampedOperator sysOp bdryOp hdom).domain = clampedDomain sysOp bdryOp hdom := by rfl
+
 @[simp] theorem clampedOperator_apply (sysOp : X →ₗ.[ℝ] X) (bdryOp : X →ₗ.[ℝ] U)
     (hdom : sysOp.domain ≤ bdryOp.domain) (x : (clampedOperator sysOp bdryOp hdom).domain) :
     clampedOperator sysOp bdryOp hdom x = sysOp ⟨(x : X), clampedDomain_le sysOp bdryOp hdom
@@ -156,6 +167,7 @@ private lemma finiteDimensional_complexification {E : Type*} [NormedAddCommGroup
     ((WithLp.complexificationEquivProd E).toLinearEquiv.trans
       (WithLp.prodContinuousLinearEquiv 2 ℝ E E).toLinearEquiv).symm
   Module.Finite.of_restrictScalars_finite ℝ ℂ ℂ₂[E]
+
 /-- Curtain–Zwart / Tucsnak–Weiss **boundary control and observation node** on real Hilbert spaces
 `(X, U, Y)`. -/
 structure BoundaryControlNode (X : Type u) (U : Type v) (Y : Type w)
@@ -192,44 +204,60 @@ variable {X : Type u} {U : Type v} {Y : Type w}
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y] (sys : BoundaryControlNode X U Y)
 /-- The clamped operator `A = 𝒜|_{ker ℬ}` of `sys`. -/
 def clampedOp : X →ₗ.[ℝ] X := clampedOperator sys.sysOp sys.bdryOp sys.domain_le
+
 theorem clampedOp_def : sys.clampedOp = clampedOperator sys.sysOp sys.bdryOp sys.domain_le := by rfl
+
 theorem semigroup_generator_eq : sys.semigroup.generator = sys.clampedOp := sys.generator_eq
+
 @[simp, grind =] theorem mem_clampedOp_domain_iff (x : X) : x ∈ sys.clampedOp.domain ↔
     ∃ hx : x ∈ sys.sysOp.domain, sys.bdryOp ⟨x, sys.domain_le hx⟩ = 0 := by rfl
+
 theorem clampedOp_domain_le : sys.clampedOp.domain ≤ sys.sysOp.domain :=
   clampedDomain_le sys.sysOp sys.bdryOp sys.domain_le
+
 @[simp] theorem clampedOp_apply (x : sys.clampedOp.domain) :
     sys.clampedOp x = sys.sysOp ⟨(x : X), sys.clampedOp_domain_le x.2⟩ := by rfl
+
 theorem bdryOp_eq_zero_of_mem_clampedOp {x : X} (hx : x ∈ sys.clampedOp.domain) :
     sys.bdryOp ⟨x, sys.domain_le (sys.clampedOp_domain_le hx)⟩ = 0 :=
   ((sys.mem_clampedOp_domain_iff x).mp hx).2
+
 /-- Restriction `C = 𝒞|_{D(A)}` of the observation operator to `D(A)`. -/
 def clampedObsOp : sys.clampedOp.domain →ₗ[ℝ] Y :=
   sys.obsOp.comp (Submodule.inclusion sys.clampedOp_domain_le)
+
 @[simp, grind =] theorem clampedObsOp_apply (x : sys.clampedOp.domain) :
     sys.clampedObsOp x = sys.obsOp ⟨(x : X), sys.clampedOp_domain_le x.2⟩ := by rfl
+
 /-- Graph-boundedness of `obsOp` with respect to `sysOp`: `‖𝒞 x‖ ≤ C (‖x‖ + ‖𝒜 x‖)` on `D(𝒜)`. -/
 def IsGraphBoundedObs : Prop :=
   ∃ C : ℝ, ∀ x : sys.sysOp.domain, ‖sys.obsOp x‖ ≤ C * (‖(x : X)‖ + ‖sys.sysOp x‖)
+
 @[simp, grind =] theorem isGraphBoundedObs_iff : sys.IsGraphBoundedObs ↔
     ∃ C : ℝ, ∀ x : sys.sysOp.domain, ‖sys.obsOp x‖ ≤ C * (‖(x : X)‖ + ‖sys.sysOp x‖) := by rfl
+
 /-- Bounded extrapolated generator `A₋₁|_X : X →L[ℝ] ExtrapolationSpace sys.semigroup`. -/
 def extrapolatedGenCLM : X →L[ℝ] ExtrapolationSpace sys.semigroup :=
   extrapolationGeneratorCLM sys.semigroup
+
 theorem extrapolatedGenCLM_def : sys.extrapolatedGenCLM = extrapolationGeneratorCLM sys.semigroup :=
   by rfl
+
 @[simp, grind =] theorem extrapolatedGenCLM_apply_clampedOp (x : sys.clampedOp.domain) :
     sys.extrapolatedGenCLM (x : X) = ExtrapolationSpace.embed sys.semigroup (sys.clampedOp x) := by
   let x' : sys.semigroup.generator.domain := ⟨(x : X), sys.semigroup_generator_eq.symm ▸ x.2⟩
   exact (extrapolationGeneratorCLM_apply_of_mem_domain sys.semigroup x').trans
     (congrArg (ExtrapolationSpace.embed sys.semigroup) (sys.semigroup_generator_eq.le.2 rfl))
+
 /-- The **extrapolation control operator** `B : U →L[ℝ] ExtrapolationSpace sys.semigroup`. -/
 def extrapolationControlOp : U →L[ℝ] ExtrapolationSpace sys.semigroup :=
   (ExtrapolationSpace.embed sys.semigroup).comp sys.sysRightInverse -
     sys.extrapolatedGenCLM.comp sys.rightInverse
+
 @[simp, grind =] theorem extrapolationControlOp_apply (u : U) :
     sys.extrapolationControlOp u = ExtrapolationSpace.embed sys.semigroup (sys.sysRightInverse u) -
       sys.extrapolatedGenCLM (sys.rightInverse u) := by rfl
+
 /-- **Tucsnak–Weiss representation identity**: `ι (𝒜 x) = A₋₁ x + B (ℬ x)` for all `x ∈ D(𝒜)`. -/
 theorem embed_sysOp_eq_add_extrapolationControlOp (x : sys.sysOp.domain) :
     ExtrapolationSpace.embed sys.semigroup (sys.sysOp x) = sys.extrapolatedGenCLM (x : X) +
@@ -249,6 +277,7 @@ theorem embed_sysOp_eq_add_extrapolationControlOp (x : sys.sysOp.domain) :
     exact LinearPMap.map_sub sys.sysOp x ⟨sys.rightInverse u, sys.rightInverse_mem_domain u⟩
   rw [map_sub sys.extrapolatedGenCLM (x : X) (sys.rightInverse u), hw_val, map_sub] at hgen
   rw [eq_add_of_sub_eq hgen.symm, extrapolationControlOp_apply]; abel
+
 /-- **Tucsnak–Weiss Proposition 10.1.2 (Existence and Uniqueness)**. -/
 theorem existsUnique_extrapolationControlOp :
     ∃! B : U →L[ℝ] ExtrapolationSpace sys.semigroup, ∀ x : sys.sysOp.domain,
@@ -258,13 +287,16 @@ theorem existsUnique_extrapolationControlOp :
   ext u; have hu := hB ⟨sys.rightInverse u, sys.rightInverse_mem_domain u⟩
   simp only [sys.bdryOp_rightInverse u, ← sys.sysRightInverse_apply u] at hu
   rw [extrapolationControlOp_apply, hu]; abel
+
 theorem domain_le_complexifyL2 : sys.sysOp.complexifyL2.domain ≤ sys.bdryOp.complexifyL2.domain :=
   fun _ hz ↦ by
     rw [LinearPMap.mem_complexifyL2_domain] at hz ⊢; exact ⟨sys.domain_le hz.1, sys.domain_le hz.2⟩
+
 theorem clampedOp_complexifyL2_domain_le :
     sys.clampedOp.complexifyL2.domain ≤ sys.sysOp.complexifyL2.domain := fun _ hz ↦ by
   rw [LinearPMap.mem_complexifyL2_domain] at hz ⊢
   exact ⟨sys.clampedOp_domain_le hz.1, sys.clampedOp_domain_le hz.2⟩
+
 theorem mem_clampedOp_complexifyL2_domain_iff (z : ℂ₂[X]) :
     z ∈ sys.clampedOp.complexifyL2.domain ↔ ∃ hz : z ∈ sys.sysOp.complexifyL2.domain,
       sys.bdryOp.complexifyL2 ⟨z, sys.domain_le_complexifyL2 hz⟩ = 0 := by
@@ -278,20 +310,25 @@ theorem mem_clampedOp_complexifyL2_domain_iff (z : ℂ₂[X]) :
         ⟨hre_s, by simpa using congrArg (fun w ↦ w.ofLp.re) hbz⟩,
       (sys.mem_clampedOp_domain_iff _).mpr
         ⟨him_s, by simpa using congrArg (fun w ↦ w.ofLp.im) hbz⟩⟩
+
 private lemma rightInverse_complexifyL2_mem_domain (u : ℂ₂[U]) :
     sys.rightInverse.complexifyL2 u ∈ sys.sysOp.complexifyL2.domain := by
   rw [LinearPMap.mem_complexifyL2_domain]; simp [sys.rightInverse_mem_domain]
+
 private lemma sysOp_complexifyL2_rightInverse (u : ℂ₂[U]) :
     sys.sysOp.complexifyL2 ⟨sys.rightInverse.complexifyL2 u,
       sys.rightInverse_complexifyL2_mem_domain u⟩ = sys.sysRightInverse.complexifyL2 u := by
   apply ofLp_injective 2; ext <;> simp [← sys.sysRightInverse_apply]
+
 private lemma bdryOp_complexifyL2_rightInverse (u : ℂ₂[U]) :
     sys.bdryOp.complexifyL2 ⟨sys.rightInverse.complexifyL2 u,
       sys.domain_le_complexifyL2 (sys.rightInverse_complexifyL2_mem_domain u)⟩ = u := by
   apply ofLp_injective 2; ext <;> simp [sys.bdryOp_rightInverse]
+
 private lemma sysOp_complexifyL2_eq_clampedOp (z : sys.clampedOp.complexifyL2.domain) :
     sys.sysOp.complexifyL2 ⟨(z : _), sys.clampedOp_complexifyL2_domain_le z.2⟩ =
       sys.clampedOp.complexifyL2 z := by apply ofLp_injective 2; ext <;> simp
+
 /-- Domain-valued complexified elliptic boundary solution operator `D_λ : U_ℂ →L[ℂ] D(𝒜_ℂ)`. -/
 def boundarySolutionDomainCLM {lam : ℂ} (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) :
     ℂ₂[U] →L[ℂ] sys.sysOp.complexifyL2.domain :=
@@ -300,21 +337,26 @@ def boundarySolutionDomainCLM {lam : ℂ} (hlam : lam ∈ sys.clampedOp.complexi
     sys.sysOp.complexifyL2.domain fun u ↦
       sys.sysOp.complexifyL2.domain.sub_mem (sys.rightInverse_complexifyL2_mem_domain u)
         (sys.clampedOp_complexifyL2_domain_le (LinearPMap.resolvent_mem_domain hlam _))
+
 /-- Complexified elliptic boundary solution operator `D_λ : U_ℂ →L[ℂ] X_ℂ` for `lam ∈ ρ(A_ℂ)`. -/
 def boundarySolutionCLM {lam : ℂ} (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) :
     ℂ₂[U] →L[ℂ] ℂ₂[X] :=
   sys.sysOp.complexifyL2.domain.subtypeL.comp (sys.boundarySolutionDomainCLM hlam)
+
 theorem boundarySolutionCLM_apply {lam : ℂ} (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet)
     (u : ℂ₂[U]) : sys.boundarySolutionCLM hlam u = sys.rightInverse.complexifyL2 u -
       sys.clampedOp.complexifyL2.resolvent lam
         (lam • sys.rightInverse.complexifyL2 u - sys.sysRightInverse.complexifyL2 u) := by rfl
+
 @[simp] theorem coe_boundarySolutionDomainCLM {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (u : ℂ₂[U]) :
     (sys.boundarySolutionDomainCLM hlam u : ℂ₂[X]) = sys.boundarySolutionCLM hlam u := by rfl
+
 theorem boundarySolutionCLM_mem_domain {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (u : ℂ₂[U]) :
     sys.boundarySolutionCLM hlam u ∈ sys.sysOp.complexifyL2.domain :=
   (sys.boundarySolutionDomainCLM hlam u).2
+
 @[simp, grind =] theorem sysOp_boundarySolutionCLM {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (u : ℂ₂[U]) :
     sys.sysOp.complexifyL2
@@ -329,6 +371,7 @@ theorem boundarySolutionCLM_mem_domain {lam : ℂ}
     sys.sysOp_complexifyL2_eq_clampedOp ⟨_, LinearPMap.resolvent_mem_domain hlam w⟩,
     LinearPMap.apply_resolvent hlam w, boundarySolutionCLM_apply]; dsimp only [w]; rw [smul_sub]
   abel
+
 @[simp, grind =] theorem bdryOp_boundarySolutionCLM {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (u : ℂ₂[U]) :
     sys.bdryOp.complexifyL2 ⟨sys.boundarySolutionCLM hlam u,
@@ -343,6 +386,7 @@ theorem boundarySolutionCLM_mem_domain {lam : ℂ}
         ⟨_, sys.domain_le_complexifyL2 hres_s⟩ := rfl
   rw [congrArg sys.bdryOp.complexifyL2 hmk, LinearPMap.map_sub,
     sys.bdryOp_complexifyL2_rightInverse u, hres_b, sub_zero]
+
 theorem embed_complexifyL2_sysOp (z : sys.sysOp.complexifyL2.domain) :
     (ExtrapolationSpace.embed sys.semigroup).complexifyL2 (sys.sysOp.complexifyL2 z) =
       sys.extrapolatedGenCLM.complexifyL2 (z : ℂ₂[X]) + sys.extrapolationControlOp.complexifyL2
@@ -351,6 +395,7 @@ theorem embed_complexifyL2_sysOp (z : sys.sysOp.complexifyL2.domain) :
   apply ofLp_injective 2; ext
   · simpa using sys.embed_sysOp_eq_add_extrapolationControlOp ⟨z.1.ofLp.re, hre⟩
   · simpa using sys.embed_sysOp_eq_add_extrapolationControlOp ⟨z.1.ofLp.im, him⟩
+
 /-- **Extrapolation resolvent link**: `(λ ι_ℂ - (A₋₁)_ℂ) (D_λ u) = B_ℂ u`. -/
 theorem embed_complexifyL2_boundarySolutionCLM {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (u : ℂ₂[U]) :
@@ -361,6 +406,7 @@ theorem embed_complexifyL2_boundarySolutionCLM {lam : ℂ}
     ⟨sys.boundarySolutionCLM hlam u, sys.boundarySolutionCLM_mem_domain hlam u⟩
   rw [sys.sysOp_boundarySolutionCLM hlam u, map_smul, sys.bdryOp_boundarySolutionCLM hlam u] at hrep
   exact sub_eq_of_eq_add' hrep
+
 private lemma eq_zero_of_extrapolatedGenCLM_complexifyL2_eq_smul {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) {z : ℂ₂[X]}
     (hz : sys.extrapolatedGenCLM.complexifyL2 z =
@@ -396,6 +442,7 @@ private lemma eq_zero_of_extrapolatedGenCLM_complexifyL2_eq_smul {lam : ℂ}
       (by simpa [ιC] using congrArg (fun w ↦ w.ofLp.re) hinj)
   · exact ExtrapolationSpace.embed_injective S
       (by simpa [ιC] using congrArg (fun w ↦ w.ofLp.im) hinj)
+
 /-- **Uniqueness of the extrapolation resolvent representation**. -/
 theorem eq_boundarySolutionCLM_iff_extrapolation {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (x : ℂ₂[X]) (u : ℂ₂[U]) :
@@ -407,6 +454,7 @@ theorem eq_boundarySolutionCLM_iff_extrapolation {lam : ℂ}
   refine sub_eq_zero.mp (sys.eq_zero_of_extrapolatedGenCLM_complexifyL2_eq_smul hlam ?_)
   rw [map_sub, map_sub, smul_sub]
   exact sub_eq_zero.mp (by convert neg_eq_zero.mpr h0 using 1; abel)
+
 /-- **Inhomogeneous elliptic boundary value decomposition (Tucsnak–Weiss Remark 10.1.3)**. -/
 theorem eq_resolvent_add_boundarySolutionCLM_iff {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (x : sys.sysOp.complexifyL2.domain)
@@ -439,6 +487,7 @@ theorem eq_resolvent_add_boundarySolutionCLM_iff {lam : ℂ}
     rw [hx, congrArg sys.sysOp.complexifyL2 (Subtype.ext hx : x = ⟨_, hR_sys⟩ + ⟨D, hD⟩),
       LinearPMap.map_add, sys.sysOp_complexifyL2_eq_clampedOp ⟨_, hR_clamped⟩,
       LinearPMap.apply_resolvent hlam f, sys.sysOp_boundarySolutionCLM hlam u, smul_add]; abel
+
 theorem continuous_boundarySolutionCLM_of_continuous {α : Type*} [TopologicalSpace α] {g : α → ℂ}
     (hg_cont : Continuous g) (hg_mem : ∀ a : α, g a ∈ sys.clampedOp.complexifyL2.resolventSet) :
     Continuous (fun a : α ↦ sys.boundarySolutionCLM (hg_mem a)) := by
@@ -450,35 +499,42 @@ theorem continuous_boundarySolutionCLM_of_continuous {α : Type*} [TopologicalSp
       (g a • sys.rightInverse.complexifyL2 - sys.sysRightInverse.complexifyL2) by
     funext a; ext; rfl]
   fun_prop
+
 theorem continuousOn_boundarySolutionCLM_imag :
     Continuous (fun ω : {ω : ℝ | ((ω : ℂ) * Complex.I) ∈ sys.clampedOp.complexifyL2.resolventSet} ↦
       sys.boundarySolutionCLM ω.2) :=
   sys.continuous_boundarySolutionCLM_of_continuous
     ((Complex.continuous_ofReal.comp continuous_subtype_val).mul continuous_const) fun ω ↦ ω.2
+
 /-- **Transfer function** `G(λ) = 𝒞_ℂ D_λ : U_ℂ →ₗ[ℂ] Y_ℂ` at `lam ∈ ρ(A_ℂ)`. -/
 def transferLinearMap {lam : ℂ} (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) :
     ℂ₂[U] →ₗ[ℂ] ℂ₂[Y] :=
   let obsC := (LinearPMap.mk sys.sysOp.domain sys.obsOp).complexifyL2
   obsC.toFun.comp ((LinearEquiv.ofEq _ _ (by simp [obsC])).toLinearMap.comp
     (sys.boundarySolutionDomainCLM hlam).toLinearMap)
+
 @[simp] theorem transferLinearMap_apply_re {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (u : ℂ₂[U]) :
     (sys.transferLinearMap hlam u).ofLp.re = sys.obsOp ⟨(sys.boundarySolutionCLM hlam u).ofLp.re,
       ((LinearPMap.mem_complexifyL2_domain _ _).mp
         (sys.boundarySolutionCLM_mem_domain hlam u)).1⟩ := by simp [transferLinearMap]
+
 @[simp] theorem transferLinearMap_apply_im {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (u : ℂ₂[U]) :
     (sys.transferLinearMap hlam u).ofLp.im = sys.obsOp ⟨(sys.boundarySolutionCLM hlam u).ofLp.im,
       ((LinearPMap.mem_complexifyL2_domain _ _).mp
         (sys.boundarySolutionCLM_mem_domain hlam u)).2⟩ := by simp [transferLinearMap]
+
 /-- Continuous linear **transfer function** `G(λ) : U_ℂ →L[ℂ] Y_ℂ` when `FiniteDimensional ℝ U`. -/
 def transferCLM [FiniteDimensional ℝ U] {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) : ℂ₂[U] →L[ℂ] ℂ₂[Y] :=
   have := finiteDimensional_complexification (E := U)
   (sys.transferLinearMap hlam).toContinuousLinearMap
+
 @[simp, grind =] theorem transferCLM_apply [FiniteDimensional ℝ U] {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (u : ℂ₂[U]) :
     sys.transferCLM hlam u = sys.transferLinearMap hlam u := by rfl
+
 private lemma norm_transferLinearMap_le (hobs : sys.IsGraphBoundedObs) {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (u : ℂ₂[U]) :
     ‖sys.transferLinearMap hlam u‖ ≤
@@ -511,12 +567,14 @@ private lemma norm_transferLinearMap_le (hobs : sys.IsGraphBoundedObs) {lam : �
     conv_lhs => rw [(Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)).symm]
     dsimp only [B]; ring
   linarith [pow_le_pow_left₀ (norm_nonneg _) hobs_re 2, pow_le_pow_left₀ (norm_nonneg _) hobs_im 2]
+
 /-- Continuous linear **transfer function** `G(λ) : U_ℂ →L[ℂ] Y_ℂ` under `IsGraphBoundedObs`. -/
 def transferCLMOfGraphBounded (hobs : sys.IsGraphBoundedObs) {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) : ℂ₂[U] →L[ℂ] ℂ₂[Y] :=
   (sys.transferLinearMap hlam).mkContinuous
     (Real.sqrt 2 * max hobs.choose 0 * (1 + ‖lam‖) * ‖sys.boundarySolutionCLM hlam‖)
     (sys.norm_transferLinearMap_le hobs hlam)
+
 @[simp, grind =] theorem transferCLMOfGraphBounded_apply (hobs : sys.IsGraphBoundedObs) {lam : ℂ}
     (hlam : lam ∈ sys.clampedOp.complexifyL2.resolventSet) (u : ℂ₂[U]) :
     sys.transferCLMOfGraphBounded hobs hlam u = sys.transferLinearMap hlam u := by rfl
@@ -536,24 +594,29 @@ variable {X : Type u} {U : Type v}
 def IsClassicalBCSTrajectory (sys : BoundaryControlNode X U U) (x : ℝ → X) (u y : ℝ → U) : Prop :=
   ∀ t > 0, ∃ hx : x t ∈ sys.sysOp.domain, HasDerivAt x (sys.sysOp ⟨x t, hx⟩) t ∧
     sys.bdryOp ⟨x t, sys.domain_le hx⟩ = u t ∧ y t = sys.obsOp ⟨x t, hx⟩
+
 @[simp, grind =] theorem isClassicalBCSTrajectory_iff (sys : BoundaryControlNode X U U)
     (x : ℝ → X) (u y : ℝ → U) : IsClassicalBCSTrajectory sys x u y ↔
       ∀ t > 0, ∃ hx : x t ∈ sys.sysOp.domain, HasDerivAt x (sys.sysOp ⟨x t, hx⟩) t ∧
         sys.bdryOp ⟨x t, sys.domain_le hx⟩ = u t ∧ y t = sys.obsOp ⟨x t, hx⟩ := by rfl
+
 /-- **Impedance passivity** of a collocated boundary control node `sys`. -/
 def BoundaryControlNode.IsImpedancePassive (sys : BoundaryControlNode X U U) : Prop :=
   ∀ (x : ℝ → X) (u y : ℝ → U), IsClassicalBCSTrajectory sys x u y →
     ∀ t > 0, deriv (fun s : ℝ ↦ (1 / 2 : ℝ) * ‖x s‖ ^ 2) t ≤ ⟪u t, y t⟫_ℝ
+
 @[simp, grind =] theorem BoundaryControlNode.isImpedancePassive_iff
     (sys : BoundaryControlNode X U U) : sys.IsImpedancePassive ↔
       ∀ (x : ℝ → X) (u y : ℝ → U), IsClassicalBCSTrajectory sys x u y →
         ∀ t > 0, deriv (fun s : ℝ ↦ (1 / 2 : ℝ) * ‖x s‖ ^ 2) t ≤ ⟪u t, y t⟫_ℝ := by rfl
+
 theorem BoundaryControlNode.isImpedancePassive_of_inner_le (sys : BoundaryControlNode X U U)
     (h : ∀ x : sys.sysOp.domain,
       ⟪(x : X), sys.sysOp x⟫_ℝ ≤ ⟪sys.bdryOp ⟨(x : X), sys.domain_le x.2⟩, sys.obsOp x⟫_ℝ) :
     sys.IsImpedancePassive := fun x u y htraj t ht ↦ by
   obtain ⟨hx, hderiv, hbdry, hobs⟩ := htraj t ht
   rw [(hasDerivAt_half_norm_sq hderiv).deriv, ← hbdry, hobs]; exact h ⟨x t, hx⟩
+
 /-- **Inner-product characterization of impedance passivity** under `IsGraphBoundedObs`. -/
 theorem BoundaryControlNode.isImpedancePassive_iff_inner_le
     (sys : BoundaryControlNode X U U) (hobs : sys.IsGraphBoundedObs) :
@@ -624,18 +687,22 @@ variable {X : Type u} {U : Type v}
 def IsClassicalStateSpaceTrajectory (A : X →ₗ.[ℝ] X) (B : U →L[ℝ] X) (C : X →L[ℝ] U)
     (x : ℝ → X) (u y : ℝ → U) : Prop :=
   ∀ t > 0, ∃ hx : x t ∈ A.domain, HasDerivAt x (A ⟨x t, hx⟩ + B (u t)) t ∧ y t = C (x t)
+
 @[simp, grind =] theorem isClassicalStateSpaceTrajectory_iff (A : X →ₗ.[ℝ] X) (B : U →L[ℝ] X)
     (C : X →L[ℝ] U) (x : ℝ → X) (u y : ℝ → U) : IsClassicalStateSpaceTrajectory A B C x u y ↔
       ∀ t > 0, ∃ hx : x t ∈ A.domain,
         HasDerivAt x (A ⟨x t, hx⟩ + B (u t)) t ∧ y t = C (x t) := by rfl
+
 /-- **Impedance passivity** of a state-space triple `(A, B, C)` along classical trajectories. -/
 def IsImpedancePassiveStateSpace (A : X →ₗ.[ℝ] X) (B : U →L[ℝ] X) (C : X →L[ℝ] U) : Prop :=
   ∀ (x : ℝ → X) (u y : ℝ → U), IsClassicalStateSpaceTrajectory A B C x u y →
     ∀ t > 0, deriv (fun s : ℝ ↦ (1 / 2 : ℝ) * ‖x s‖ ^ 2) t ≤ ⟪u t, y t⟫_ℝ
+
 @[simp, grind =] theorem isImpedancePassiveStateSpace_iff (A : X →ₗ.[ℝ] X) (B : U →L[ℝ] X)
     (C : X →L[ℝ] U) : IsImpedancePassiveStateSpace A B C ↔
       ∀ (x : ℝ → X) (u y : ℝ → U), IsClassicalStateSpaceTrajectory A B C x u y →
         ∀ t > 0, deriv (fun s : ℝ ↦ (1 / 2 : ℝ) * ‖x s‖ ^ 2) t ≤ ⟪u t, y t⟫_ℝ := by rfl
+
 /-- **Collocated dissipative-adjoint passivity**: if `A` is dissipative and `C = B*`, then
 `(A, B, C)` is impedance passive. -/
 theorem isImpedancePassiveStateSpace_of_dissipative_adjoint [CompleteSpace X] [CompleteSpace U]
@@ -656,6 +723,7 @@ section RankOne
 variable {X : Type u} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 private def rankOneDom (T : StronglyContinuousSemigroup X) (d₀ : X) : Submodule ℝ X :=
   T.generator.domain ⊔ Submodule.span ℝ {d₀}
+
 private lemma exists_unique_decomp_of_not_mem {T : StronglyContinuousSemigroup X} {d₀ : X}
     (hd₀ : d₀ ∉ T.generator.domain) (x : rankOneDom T d₀) :
     ∃! p : T.generator.domain × ℝ, (x : X) = (p.1 : X) + p.2 • d₀ := by
@@ -671,6 +739,7 @@ private lemma exists_unique_decomp_of_not_mem {T : StronglyContinuousSemigroup X
     rwa [inv_smul_smul₀ (sub_ne_zero.mpr hne)] at h1
   subst hc_eq; rw [sub_self, zero_smul] at hdiff
   exact Prod.ext (Subtype.ext (sub_eq_zero.mp hdiff.symm).symm) rfl
+
 private def rankOneProj {T : StronglyContinuousSemigroup X} {d₀ : X}
     (hd₀ : d₀ ∉ T.generator.domain) : rankOneDom T d₀ →ₗ[ℝ] T.generator.domain × ℝ where
   toFun x := (exists_unique_decomp_of_not_mem hd₀ x).choose
@@ -686,14 +755,17 @@ private def rankOneProj {T : StronglyContinuousSemigroup X} {d₀ : X}
     refine ((exists_unique_decomp_of_not_mem hd₀ (r • x)).choose_spec.2 (r • px) ?_).symm
     change r • (x : X) = r • (px.1 : X) + (r * px.2) • d₀
     rw [(exists_unique_decomp_of_not_mem hd₀ x).choose_spec.1, smul_add, mul_smul]
+
 private lemma rankOneProj_spec {T : StronglyContinuousSemigroup X} {d₀ : X}
     (hd₀ : d₀ ∉ T.generator.domain) (x : rankOneDom T d₀) :
     (x : X) = ((rankOneProj hd₀ x).1 : X) + (rankOneProj hd₀ x).2 • d₀ :=
   (exists_unique_decomp_of_not_mem hd₀ x).choose_spec.1
+
 private lemma rankOneProj_eq_of_eq {T : StronglyContinuousSemigroup X} {d₀ : X}
     (hd₀ : d₀ ∉ T.generator.domain) (x : rankOneDom T d₀) (y : T.generator.domain) (c : ℝ)
     (h : (x : X) = (y : X) + c • d₀) : rankOneProj hd₀ x = (y, c) :=
   ((exists_unique_decomp_of_not_mem hd₀ x).choose_spec.2 (y, c) h).symm
+
 private def rankOneNode [CompleteSpace X] (T : StronglyContinuousSemigroup X) {d₀ : X}
     (hd₀ : d₀ ∉ T.generator.domain) (α β : ℝ) : BoundaryControlNode X ℝ ℝ :=
   let fst := (LinearMap.fst ℝ T.generator.domain ℝ).comp (rankOneProj hd₀)
@@ -729,6 +801,7 @@ private def rankOneNode [CompleteSpace X] (T : StronglyContinuousSemigroup X) {d
       rw [hp]; dsimp only; rw [LinearPMap.map_zero, zero_add]; exact smul_comm α u d₀
     bdryOp_rightInverse := fun u ↦ congrArg Prod.snd
       (rankOneProj_eq_of_eq hd₀ ⟨u • d₀, hsp u⟩ (0 : T.generator.domain) u (by simp)) }
+
 private lemma exists_passive_and_nonpassive_of_not_mem_domain [CompleteSpace X]
     (S : ContractionSemigroup X) {d₀ : X}
     (hd₀ : d₀ ∉ S.toStronglyContinuousSemigroup.generator.domain) :

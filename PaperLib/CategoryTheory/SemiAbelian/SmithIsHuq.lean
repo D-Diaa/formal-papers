@@ -906,8 +906,10 @@ attribute [instance] TriAlg.str
 
 private lemma TriAlg.tri_zero₁ (X : TriAlg) (b c : X.carrier) : X.tri 0 b c = 0 :=
   add_left_cancel (a := X.tri 0 b c) (by rw [← X.tri_add₁, zero_add, add_zero])
+
 private lemma TriAlg.tri_zero₂ (X : TriAlg) (a c : X.carrier) : X.tri a 0 c = 0 :=
   add_left_cancel (a := X.tri a 0 c) (by rw [← X.tri_add₂, zero_add, add_zero])
+
 private lemma TriAlg.tri_zero₃ (X : TriAlg) (a b : X.carrier) : X.tri a b 0 = 0 :=
   add_left_cancel (a := X.tri a b 0) (by rw [← X.tri_add₃, zero_add, add_zero])
 
@@ -930,6 +932,7 @@ private instance : Category.{0} TriAlg where
 @[ext]
 private lemma TriAlg.hom_ext {X Y : TriAlg} {f g : X ⟶ Y} (h : ∀ x, f.hom x = g.hom x) : f = g :=
   TriAlg.Hom.ext (AddMonoidHom.ext h)
+
 private lemma TriAlg.congr_hom {X Y : TriAlg} {f g : X ⟶ Y} (h : f = g) (x : X.carrier) :
     f.hom x = g.hom x := congrArg (fun k : TriAlg.Hom X Y ↦ k.hom x) h
 
@@ -962,10 +965,13 @@ private def TriAlg.elHom {X : TriAlg} (x : X.carrier) : TriAlg.ofZero ℤ ⟶ X 
 
 private lemma TriAlg.elHom_zero (X : TriAlg) : TriAlg.elHom (0 : X.carrier) = 0 :=
   TriAlg.hom_ext fun n ↦ zsmul_zero n
+
 private lemma TriAlg.elHom_one {X : TriAlg} (x : X.carrier) : (TriAlg.elHom x).hom (1 : ℤ) = x :=
   one_zsmul x
+
 private lemma TriAlg.elHom_comp {X Y : TriAlg} (x : X.carrier) (f : X ⟶ Y) :
     TriAlg.elHom x ≫ f = TriAlg.elHom (f.hom x) := TriAlg.hom_ext fun n ↦ map_zsmul f.hom n x
+
 private lemma TriAlg.elHom_inj {X : TriAlg} {x y : X.carrier}
     (h : TriAlg.elHom x = TriAlg.elHom y) : x = y :=
   (TriAlg.elHom_one x).symm.trans ((TriAlg.congr_hom h (1 : ℤ)).trans (TriAlg.elHom_one y))

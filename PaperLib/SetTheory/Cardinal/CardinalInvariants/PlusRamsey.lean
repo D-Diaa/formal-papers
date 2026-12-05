@@ -966,18 +966,23 @@ theorem aleph_one_le_plusRamseyNumber : ℵ₁ ≤ plusRamseyNumber := by
 @[simp] theorem plusRamseyNumber_pos : 0 < plusRamseyNumber :=
   (_root_.Cardinal.aleph0_pos.trans _root_.Cardinal.aleph0_lt_aleph_one).trans_le
     aleph_one_le_plusRamseyNumber
+
 @[simp] theorem plusRamseyNumber_ne_zero : plusRamseyNumber ≠ 0 := plusRamseyNumber_pos.ne'
+
 @[simp] theorem plusRamseyNumber_add_aleph0 : plusRamseyNumber + ℵ₀ = plusRamseyNumber :=
   _root_.Cardinal.add_eq_left
     (_root_.Cardinal.aleph0_lt_aleph_one.le.trans aleph_one_le_plusRamseyNumber)
     (_root_.Cardinal.aleph0_lt_aleph_one.le.trans aleph_one_le_plusRamseyNumber)
+
 @[simp] theorem aleph0_add_plusRamseyNumber : ℵ₀ + plusRamseyNumber = plusRamseyNumber :=
   (add_comm _ _).trans plusRamseyNumber_add_aleph0
+
 @[simp] theorem plusRamseyNumber_mul_aleph0 : plusRamseyNumber * ℵ₀ = plusRamseyNumber :=
   _root_.Cardinal.mul_eq_left
     (_root_.Cardinal.aleph0_lt_aleph_one.le.trans aleph_one_le_plusRamseyNumber)
     (_root_.Cardinal.aleph0_lt_aleph_one.le.trans aleph_one_le_plusRamseyNumber)
     _root_.Cardinal.aleph0_ne_zero
+
 @[simp] theorem aleph0_mul_plusRamseyNumber : ℵ₀ * plusRamseyNumber = plusRamseyNumber :=
   (mul_comm _ _).trans plusRamseyNumber_mul_aleph0
 

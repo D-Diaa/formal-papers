@@ -61,19 +61,24 @@ lemma depthVal_def (prev : Fin k → ℕ) (w : Wire α k) :
 /-- Constant wires have combinational depth $0$. -/
 @[simp, grind =] lemma depthVal_const (prev : Fin k → ℕ) (b : Bool) :
     (Wire.const b : Wire α k).depthVal prev = 0 := rfl
+
 /-- Input variable wires have combinational depth $0$. -/
 @[simp, grind =] lemma depthVal_input (prev : Fin k → ℕ) (x : α) :
     (Wire.input x : Wire α k).depthVal prev = 0 := rfl
+
 /-- Internal gate wire `.gate j` has combinational depth `prev j`. -/
 @[simp, grind =] lemma depthVal_gate (prev : Fin k → ℕ) (j : Fin k) :
     (Wire.gate j : Wire α k).depthVal prev = prev j := rfl
+
 /-- Depth of a stage-cast wire `w.castLE h` pulls back `prev` along `Fin.castLE h`. -/
 @[simp, grind =] lemma depthVal_castLE (h : k ≤ m) (prev : Fin m → ℕ) (w : Wire α k) :
     (w.castLE h).depthVal prev = w.depthVal (fun j ↦ prev (j.castLE h)) := by cases w <;> simp
+
 /-- Depth of a shifted wire `w.shiftGates s` pulls back `prev` by adding $s$ to gate indices. -/
 @[simp, grind =] lemma depthVal_shiftGates (s : ℕ) (prev : Fin (s + k) → ℕ) (w : Wire α k) :
     (w.shiftGates s).depthVal prev = w.depthVal (fun j ↦ prev ⟨s + j.val, by omega⟩) := by
   cases w <;> simp
+
 /-- Relabeling input variables leaves `Wire.depthVal` unchanged. -/
 @[simp, grind =] lemma depthVal_mapInput (f : α → β) (prev : Fin k → ℕ) (w : Wire α k) :
     (w.mapInput f).depthVal prev = w.depthVal prev := by cases w <;> simp
@@ -106,19 +111,24 @@ lemma depthVal_def (prev : Fin k → ℕ) (g : Gate α k) :
 /-- Combinational depth of a complement gate is one plus its operand wire depth. -/
 @[simp, grind =] lemma depthVal_compl (prev : Fin k → ℕ) (w : Wire α k) :
     (Gate.compl w).depthVal prev = w.depthVal prev + 1 := rfl
+
 /-- Combinational depth of a meet gate is one plus the maximum depth of its operand wires. -/
 @[simp, grind =] lemma depthVal_inf (prev : Fin k → ℕ) (w₁ w₂ : Wire α k) :
     (Gate.inf w₁ w₂).depthVal prev = max (w₁.depthVal prev) (w₂.depthVal prev) + 1 := rfl
+
 /-- Combinational depth of a join gate is one plus the maximum depth of its operand wires. -/
 @[simp, grind =] lemma depthVal_sup (prev : Fin k → ℕ) (w₁ w₂ : Wire α k) :
     (Gate.sup w₁ w₂).depthVal prev = max (w₁.depthVal prev) (w₂.depthVal prev) + 1 := rfl
+
 /-- Depth of a stage-cast gate `g.castLE h` pulls back `prev` along `Fin.castLE h`. -/
 @[simp, grind =] lemma depthVal_castLE (h : k ≤ m) (prev : Fin m → ℕ) (g : Gate α k) :
     (g.castLE h).depthVal prev = g.depthVal (fun j ↦ prev (j.castLE h)) := by cases g <;> simp
+
 /-- Depth of a shifted gate `g.shiftGates s` pulls back `prev` by adding $s$ to gate indices. -/
 @[simp, grind =] lemma depthVal_shiftGates (s : ℕ) (prev : Fin (s + k) → ℕ) (g : Gate α k) :
     (g.shiftGates s).depthVal prev = g.depthVal (fun j ↦ prev ⟨s + j.val, by omega⟩) := by
   cases g <;> simp
+
 /-- Relabeling input variables leaves `Gate.depthVal` unchanged. -/
 @[simp, grind =] lemma depthVal_mapInput (f : α → β) (prev : Fin k → ℕ) (g : Gate α k) :
     (g.mapInput f).depthVal prev = g.depthVal prev := by cases g <;> simp
@@ -176,12 +186,15 @@ lemma wireDepth_def (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) (w : Wire α 
 /-- Constant wires have combinational depth $0$ inside any circuit. -/
 @[simp, grind =] lemma wireDepth_const (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) (b : Bool) :
     C.wireDepth hk (.const b) = 0 := rfl
+
 /-- Input wires have combinational depth $0$ inside any circuit. -/
 @[simp, grind =] lemma wireDepth_input (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) (x : α) :
     C.wireDepth hk (.input x) = 0 := rfl
+
 /-- Internal gate wire `.gate j` has combinational depth `C.gateDepth`. -/
 @[simp, grind =] lemma wireDepth_gate (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) (j : Fin k) :
     C.wireDepth hk (.gate j) = C.gateDepth ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩ := rfl
+
 /-- Stage inclusion `Wire.castLE` preserves circuit wire depth. -/
 @[simp, grind =] lemma wireDepth_castLE (C : Circuit α) {k m : ℕ} (hkm : k ≤ m) (hm : m ≤ C.size)
     (w : Wire α k) :
@@ -252,17 +265,22 @@ lemma const_def (b : Bool) :
 
 /-- `Circuit.const b` has gate size $0$. -/
 @[simp, grind =] lemma size_const (b : Bool) : (Circuit.const b : Circuit α).size = 0 := rfl
+
 /-- `Circuit.const b` has vacuous gate map `Fin.elim0`. -/
 @[simp] lemma gates_const (b : Bool) (k : Fin (Circuit.const b : Circuit α).size) :
     (Circuit.const b : Circuit α).gates k = Fin.elim0 k := Fin.elim0 k
+
 /-- Output wire of `Circuit.const b` is `.const b`. -/
 @[simp, grind =] lemma output_const (b : Bool) :
     (Circuit.const b : Circuit α).output = .const b := rfl
+
 /-- `Circuit.const b` has combinational depth $0$. -/
 @[simp, grind =] lemma depth_const (b : Bool) : (Circuit.const b : Circuit α).depth = 0 := rfl
+
 /-- `Circuit.const b` evaluates to $\top$ for `true` and $\bot$ for `false`. -/
 @[simp, grind =] lemma eval_const [BooleanAlgebra B] (b : Bool) (v : α → B) :
     (Circuit.const b : Circuit α).eval v = (if b then ⊤ else ⊥) := by cases b <;> rfl
+
 /-- Over `Bool`, `Circuit.const b` evaluates directly to `b`. -/
 @[grind =] lemma eval_const_bool (b : Bool) (v : α → Bool) :
     (Circuit.const b : Circuit α).eval v = b := by cases b <;> rfl
@@ -275,13 +293,17 @@ lemma var_def (x : α) : Circuit.var x = ⟨0, fun k ↦ Fin.elim0 k, .input x�
 
 /-- `Circuit.var x` has gate size $0$. -/
 @[simp, grind =] lemma size_var (x : α) : (Circuit.var x).size = 0 := rfl
+
 /-- `Circuit.var x` has vacuous gate map `Fin.elim0`. -/
 @[simp] lemma gates_var (x : α) (k : Fin (Circuit.var x).size) :
     (Circuit.var x).gates k = Fin.elim0 k := Fin.elim0 k
+
 /-- Output wire of `Circuit.var x` is `.input x`. -/
 @[simp, grind =] lemma output_var (x : α) : (Circuit.var x).output = .input x := rfl
+
 /-- `Circuit.var x` has combinational depth $0$. -/
 @[simp, grind =] lemma depth_var (x : α) : (Circuit.var x).depth = 0 := rfl
+
 /-- `Circuit.var x` evaluates to `v x`. -/
 @[simp, grind =] lemma eval_var [BooleanAlgebra B] (x : α) (v : α → B) :
     (Circuit.var x).eval v = v x := rfl
@@ -295,6 +317,7 @@ def compl (C : Circuit α) : Circuit α where
 
 /-- `C.compl` has gate size `C.size + 1`. -/
 @[simp, grind =] lemma size_compl (C : Circuit α) : C.compl.size = C.size + 1 := rfl
+
 /-- Output wire of `C.compl` is the appended gate `Fin.last C.size`. -/
 @[simp, grind =] lemma output_compl (C : Circuit α) :
     C.compl.output = .gate (Fin.last C.size) := rfl
@@ -356,6 +379,7 @@ def inf (C₁ C₂ : Circuit α) : Circuit α where
 /-- `C₁.inf C₂` has gate size `C₁.size + C₂.size + 1`. -/
 @[simp, grind =] lemma size_inf (C₁ C₂ : Circuit α) :
     (C₁.inf C₂).size = C₁.size + C₂.size + 1 := rfl
+
 /-- Output wire of `C₁.inf C₂` is the terminal gate `Fin.last (C₁.size + C₂.size)`. -/
 @[simp, grind =] lemma output_inf (C₁ C₂ : Circuit α) :
     (C₁.inf C₂).output = .gate (Fin.last (C₁.size + C₂.size)) := rfl
@@ -477,6 +501,7 @@ def sup (C₁ C₂ : Circuit α) : Circuit α where
 /-- `C₁.sup C₂` has gate size `C₁.size + C₂.size + 1`. -/
 @[simp, grind =] lemma size_sup (C₁ C₂ : Circuit α) :
     (C₁.sup C₂).size = C₁.size + C₂.size + 1 := rfl
+
 /-- Output wire of `C₁.sup C₂` is the terminal gate `Fin.last (C₁.size + C₂.size)`. -/
 @[simp, grind =] lemma output_sup (C₁ C₂ : Circuit α) :
     (C₁.sup C₂).output = .gate (Fin.last (C₁.size + C₂.size)) := rfl
@@ -584,10 +609,12 @@ lemma mapInput_def (f : α → β) (C : Circuit α) :
 /-- `Circuit.mapInput` preserves gate size. -/
 @[simp, grind =] lemma size_mapInput (f : α → β) (C : Circuit α) :
     (C.mapInput f).size = C.size := rfl
+
 /-- Internal gates of `C.mapInput f` are the relabeled gates of $C$. -/
 @[simp, grind =] lemma gates_mapInput (f : α → β) (C : Circuit α)
     (k : Fin (C.mapInput f).size) :
     (C.mapInput f).gates k = (C.gates (k.cast (size_mapInput f C))).mapInput f := rfl
+
 /-- Output wire of `C.mapInput f` is `C.output.mapInput f`. -/
 @[simp, grind =] lemma output_mapInput (f : α → β) (C : Circuit α) :
     (C.mapInput f).output = C.output.mapInput f := rfl
@@ -646,6 +673,7 @@ def padToSize (C : Circuit α) {s : ℕ} (hs : C.size ≤ s) : Circuit α where
 /-- `C.padToSize hs` has exact gate size $s$. -/
 @[simp, grind =] lemma size_padToSize (C : Circuit α) {s : ℕ} (hs : C.size ≤ s) :
     (C.padToSize hs).size = s := rfl
+
 /-- Output wire of `C.padToSize hs` is `C.output.castLE hs`. -/
 @[simp, grind =] lemma output_padToSize (C : Circuit α) {s : ℕ} (hs : C.size ≤ s) :
     (C.padToSize hs).output = C.output.castLE hs := rfl

@@ -50,15 +50,18 @@ private lemma contDiffAt_iteratedDeriv_le {N k : ℕ} {f : ℝ → ℝ} {x : ℝ
   | succ k ih =>
     rw [iteratedDeriv_succ', show (N - (k + 1) : ℕ) = (N - 1) - k by omega]
     exact ih (hf.derivWithin (by norm_cast; omega)) (by omega)
+
 private lemma hasDerivAt_iteratedDeriv_of_contDiffAt {N k : ℕ} {f : ℝ → ℝ} {t : ℝ}
     (hf : ContDiffAt ℝ N f t) (hk : k < N) :
     HasDerivAt (iteratedDeriv k f) (iteratedDeriv (k + 1) f t) t := by
   have h1 : ContDiffAt ℝ 1 (iteratedDeriv k f) t :=
     (contDiffAt_iteratedDeriv_le hf hk.le).of_le (by exact_mod_cast (show 1 ≤ N - k by omega))
   rw [iteratedDeriv_succ]; exact h1.differentiableAt_one.hasDerivAt
+
 private lemma continuousAt_iteratedDeriv_of_contDiffAt {N k : ℕ} {f : ℝ → ℝ} {t : ℝ}
     (hf : ContDiffAt ℝ N f t) (hk : k ≤ N) : ContinuousAt (iteratedDeriv k f) t :=
   (contDiffAt_iteratedDeriv_le hf hk).continuousAt
+
 private lemma continuousAt_sum_fin {ι : Type*} (I : Finset ι) {f : ι → ℝ → ℝ} {t : ℝ}
     (hf : ∀ i ∈ I, ContinuousAt (f i) t) : ContinuousAt (fun s ↦ ∑ i ∈ I, f i s) t := by
   classical
@@ -68,16 +71,20 @@ private lemma continuousAt_sum_fin {ι : Type*} (I : Finset ι) {f : ι → ℝ 
     simp only [Finset.sum_insert hi]
     exact (hf i (Finset.mem_insert_self i I)).add
       (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
+
 private lemma iteratedDeriv_add_nat (p q : ℕ) (f : ℝ → ℝ) (t : ℝ) :
     iteratedDeriv (p + q) f t = iteratedDeriv p (iteratedDeriv q f) t := by
   simp only [iteratedDeriv_eq_iterate, Function.iterate_add_apply]
+
 private lemma sum_range_succ_eq_sum_fin {n k : ℕ} (hk : k ≤ n) (f : ℕ → ℝ) :
     ∑ m ∈ Finset.range (k + 1), f m =
       ∑ m : Fin (n + 1), if (m : ℕ) ≤ k then f (m : ℕ) else 0 := by
   rw [Fin.sum_univ_eq_sum_range (fun m ↦ if m ≤ k then f m else 0) (n + 1), ← Finset.sum_filter]
   congr 1; ext m; simp only [Finset.mem_filter, Finset.mem_range]; omega
+
 private lemma forall_fin_three {P : Fin 3 → Prop} : (∀ k, P k) ↔ P 0 ∧ P 1 ∧ P 2 :=
   ⟨fun h ↦ ⟨h 0, h 1, h 2⟩, fun ⟨h0, h1, h2⟩ k ↦ by fin_cases k <;> assumption⟩
+
 private lemma forall_fin_five {P : Fin 5 → Prop} :
     (∀ k, P k) ↔ P 0 ∧ P 1 ∧ P 2 ∧ P 3 ∧ P 4 :=
   ⟨fun h ↦ ⟨h 0, h 1, h 2, h 3, h 4⟩, fun ⟨h0, h1, h2, h3, h4⟩ k ↦ by fin_cases k <;> assumption⟩
@@ -89,19 +96,24 @@ private lemma forall_fin_five {P : Fin 5 → Prop} :
 noncomputable def nthOrderFormalAdjoint (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ)
     (z : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑ k : Fin (n + 1), (-1 : ℝ) ^ (k : ℕ) * iteratedDeriv (k : ℕ) (fun s ↦ a k s * z s) t
+
 theorem nthOrderFormalAdjoint_def (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (z : ℝ → ℝ) :
     nthOrderFormalAdjoint n a z = fun t ↦ ∑ k : Fin (n + 1),
       (-1 : ℝ) ^ (k : ℕ) * iteratedDeriv (k : ℕ) (fun s ↦ a k s * z s) t := rfl
+
 @[simp, grind =] theorem nthOrderFormalAdjoint_apply (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ)
     (z : ℝ → ℝ) (t : ℝ) : nthOrderFormalAdjoint n a z t = ∑ k : Fin (n + 1),
       (-1 : ℝ) ^ (k : ℕ) * iteratedDeriv (k : ℕ) (fun s ↦ a k s * z s) t := rfl
+
 /-- Zeroth-order specialization of `ODE.nthOrderFormalAdjoint`. -/
 theorem nthOrderFormalAdjoint_zero (a : Fin 1 → ℝ → ℝ) (z : ℝ → ℝ) (t : ℝ) :
     nthOrderFormalAdjoint 0 a z t = a 0 t * z t := by simp [nthOrderFormalAdjoint_apply]
+
 /-- First-order specialization: `L_1^*(z)(t) = a_0(t) z(t) - (a_1 z)'(t)`. -/
 theorem nthOrderFormalAdjoint_one (a : Fin 2 → ℝ → ℝ) (z : ℝ → ℝ) (t : ℝ) :
     nthOrderFormalAdjoint 1 a z t = a 0 t * z t - deriv (fun s ↦ a 1 s * z s) t := by
   simp [nthOrderFormalAdjoint_apply, Fin.sum_univ_two, sub_eq_add_neg]
+
 /-- Second-order specialization: `L_2^*(z)(t) = a_0(t) z(t) - (a_1 z)'(t) + (a_2 z)''(t)`. -/
 theorem nthOrderFormalAdjoint_two (a : Fin 3 → ℝ → ℝ) (z : ℝ → ℝ) (t : ℝ) :
     nthOrderFormalAdjoint 2 a z t =
@@ -116,6 +128,7 @@ variable {n : ℕ} (a : Fin (n + 1) → ℝ → ℝ)
 /-- `ODE.nthOrderFormalAdjoint` maps the zero function to `0`. -/
 theorem nthOrderFormalAdjoint_zero_fun (t : ℝ) : nthOrderFormalAdjoint n a 0 t = 0 := by
   simp [nthOrderFormalAdjoint_apply]
+
 /-- Pointwise additivity of `ODE.nthOrderFormalAdjoint` when each `a_k` is `C^k` at `t` and
 `z₁, z₂` are `C^n` at `t`. -/
 theorem nthOrderFormalAdjoint_add {z₁ z₂ : ℝ → ℝ} {t : ℝ}
@@ -129,6 +142,7 @@ theorem nthOrderFormalAdjoint_add {z₁ z₂ : ℝ → ℝ} {t : ℝ}
   have hsum : (fun s ↦ a k s * (z₁ + z₂) s) =
       (fun s ↦ a k s * z₁ s) + (fun s ↦ a k s * z₂ s) := by ext s; simp [mul_add]
   rw [hsum, iteratedDeriv_add ((ha k).mul (hz₁.of_le hk)) ((ha k).mul (hz₂.of_le hk)), mul_add]
+
 /-- Pointwise real-scalar homogeneity of `ODE.nthOrderFormalAdjoint`. -/
 theorem nthOrderFormalAdjoint_smul (c : ℝ) (z : ℝ → ℝ) (t : ℝ) :
     nthOrderFormalAdjoint n a (c • z) t = c * nthOrderFormalAdjoint n a z t := by
@@ -137,6 +151,7 @@ theorem nthOrderFormalAdjoint_smul (c : ℝ) (z : ℝ → ℝ) (t : ℝ) :
     have hs : (fun s ↦ a k s * (c • z) s) = fun s ↦ c * (a k s * z s) := by
       ext s; simp [smul_eq_mul, mul_left_comm]
     rw [hs, iteratedDeriv_const_mul_field]; ring
+
 /-- Pointwise subtractivity of `ODE.nthOrderFormalAdjoint` when each `a_k` is `C^k` at `t` and
 `z₁, z₂` are `C^n` at `t`. -/
 theorem nthOrderFormalAdjoint_sub {z₁ z₂ : ℝ → ℝ} {t : ℝ}
@@ -148,6 +163,7 @@ theorem nthOrderFormalAdjoint_sub {z₁ z₂ : ℝ → ℝ} {t : ℝ}
   have hs : nthOrderFormalAdjoint n a (-z₂) t = -nthOrderFormalAdjoint n a z₂ t := by
     simpa only [neg_one_smul, neg_one_mul] using nthOrderFormalAdjoint_smul a (-1) z₂ t
   rw [sub_eq_add_neg, nthOrderFormalAdjoint_add a ha hz₁ hneg, hs, sub_eq_add_neg]
+
 /-- Local neighborhood congruence for `ODE.nthOrderFormalAdjoint`. -/
 theorem nthOrderFormalAdjoint_congr {a b : Fin (n + 1) → ℝ → ℝ} {z₁ z₂ : ℝ → ℝ} {t : ℝ}
     (ha : ∀ k : Fin (n + 1), a k =ᶠ[𝓝 t] b k) (hz : z₁ =ᶠ[𝓝 t] z₂) :
@@ -167,22 +183,27 @@ noncomputable def lagrangeConcomitant (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ
   ∑ k : Fin (n + 1), ∑ j ∈ Finset.range (k : ℕ),
     (-1 : ℝ) ^ j * iteratedDeriv ((k : ℕ) - 1 - j) y t *
       iteratedDeriv j (fun s ↦ a k s * z s) t
+
 theorem lagrangeConcomitant_def (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (y z : ℝ → ℝ) :
     lagrangeConcomitant n a y z = fun t ↦ ∑ k : Fin (n + 1), ∑ j ∈ Finset.range (k : ℕ),
       (-1 : ℝ) ^ j * iteratedDeriv ((k : ℕ) - 1 - j) y t *
         iteratedDeriv j (fun s ↦ a k s * z s) t := rfl
+
 @[simp, grind =] theorem lagrangeConcomitant_apply (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ)
     (y z : ℝ → ℝ) (t : ℝ) : lagrangeConcomitant n a y z t =
       ∑ k : Fin (n + 1), ∑ j ∈ Finset.range (k : ℕ),
         (-1 : ℝ) ^ j * iteratedDeriv ((k : ℕ) - 1 - j) y t *
           iteratedDeriv j (fun s ↦ a k s * z s) t := rfl
+
 /-- Zeroth-order specialization of `ODE.lagrangeConcomitant` vanishes identically. -/
 theorem lagrangeConcomitant_zero (a : Fin 1 → ℝ → ℝ) (y z : ℝ → ℝ) (t : ℝ) :
     lagrangeConcomitant 0 a y z t = 0 := by simp [lagrangeConcomitant_apply]
+
 /-- First-order specialization: `[y, z]_t = a_1(t) y(t) z(t)`. -/
 theorem lagrangeConcomitant_one (a : Fin 2 → ℝ → ℝ) (y z : ℝ → ℝ) (t : ℝ) :
     lagrangeConcomitant 1 a y z t = a 1 t * y t * z t := by
   simp [lagrangeConcomitant_apply, Fin.sum_univ_two]; ring
+
 /-- Second-order specialization:
 `[y, z]_t = a_1(t) y(t) z(t) + y'(t) a_2(t) z(t) - y(t) (a_2 z)'(t)`. -/
 theorem lagrangeConcomitant_two (a : Fin 3 → ℝ → ℝ) (y z : ℝ → ℝ) (t : ℝ) :
@@ -198,9 +219,11 @@ variable {n : ℕ} (a : Fin (n + 1) → ℝ → ℝ)
 /-- `ODE.lagrangeConcomitant` vanishes when the first argument is `0`. -/
 theorem lagrangeConcomitant_zero_left (z : ℝ → ℝ) (t : ℝ) :
     lagrangeConcomitant n a 0 z t = 0 := by simp [lagrangeConcomitant_apply]
+
 /-- `ODE.lagrangeConcomitant` vanishes when the second argument is `0`. -/
 theorem lagrangeConcomitant_zero_right (y : ℝ → ℝ) (t : ℝ) :
     lagrangeConcomitant n a y 0 t = 0 := by simp [lagrangeConcomitant_apply]
+
 /-- Additivity of `ODE.lagrangeConcomitant` in `y` when `y₁, y₂` are `C^n` at `t`. -/
 theorem lagrangeConcomitant_add_left {y₁ y₂ z : ℝ → ℝ} {t : ℝ}
     (hy₁ : ContDiffAt ℝ n y₁ t) (hy₂ : ContDiffAt ℝ n y₂ t) :
@@ -211,12 +234,14 @@ theorem lagrangeConcomitant_add_left {y₁ y₂ z : ℝ → ℝ} {t : ℝ}
   have hjk := Finset.mem_range.mp hj; have hk := Nat.le_of_lt_succ k.isLt
   have hord : (((k : ℕ) - 1 - j : ℕ) : WithTop ℕ∞) ≤ n := by exact_mod_cast (by omega : _ ≤ n)
   rw [iteratedDeriv_add (hy₁.of_le hord) (hy₂.of_le hord)]; ring
+
 /-- Real-scalar homogeneity of `ODE.lagrangeConcomitant` in `y`. -/
 theorem lagrangeConcomitant_smul_left (c : ℝ) (y z : ℝ → ℝ) (t : ℝ) :
     lagrangeConcomitant n a (c • y) z t = c * lagrangeConcomitant n a y z t := by
   simp only [lagrangeConcomitant_apply, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun j _ ↦ by
     rw [iteratedDeriv_const_smul_field, smul_eq_mul]; ring
+
 /-- Subtractivity of `ODE.lagrangeConcomitant` in `y` when `y₁, y₂` are `C^n` at `t`. -/
 theorem lagrangeConcomitant_sub_left {y₁ y₂ z : ℝ → ℝ} {t : ℝ}
     (hy₁ : ContDiffAt ℝ n y₁ t) (hy₂ : ContDiffAt ℝ n y₂ t) :
@@ -226,6 +251,7 @@ theorem lagrangeConcomitant_sub_left {y₁ y₂ z : ℝ → ℝ} {t : ℝ}
   have hs : lagrangeConcomitant n a (-y₂) z t = -lagrangeConcomitant n a y₂ z t := by
     simpa only [neg_one_smul, neg_one_mul] using lagrangeConcomitant_smul_left a (-1) y₂ z t
   rw [sub_eq_add_neg, lagrangeConcomitant_add_left a hy₁ hneg, hs, sub_eq_add_neg]
+
 /-- Additivity of `ODE.lagrangeConcomitant` in `z` when each `a_k` is `C^k` at `t` and
 `z₁, z₂` are `C^n` at `t`. -/
 theorem lagrangeConcomitant_add_right {y z₁ z₂ : ℝ → ℝ} {t : ℝ}
@@ -241,6 +267,7 @@ theorem lagrangeConcomitant_add_right {y z₁ z₂ : ℝ → ℝ} {t : ℝ}
       (fun s ↦ a k s * z₁ s) + (fun s ↦ a k s * z₂ s) := by ext s; simp [mul_add]
   rw [hsum, iteratedDeriv_add (((ha k).mul (hz₁.of_le hkn)).of_le hjk')
     (((ha k).mul (hz₂.of_le hkn)).of_le hjk')]; ring
+
 /-- Real-scalar homogeneity of `ODE.lagrangeConcomitant` in `z`. -/
 theorem lagrangeConcomitant_smul_right (c : ℝ) (y z : ℝ → ℝ) (t : ℝ) :
     lagrangeConcomitant n a y (c • z) t = c * lagrangeConcomitant n a y z t := by
@@ -249,6 +276,7 @@ theorem lagrangeConcomitant_smul_right (c : ℝ) (y z : ℝ → ℝ) (t : ℝ) :
     have hs : (fun s ↦ a k s * (c • z) s) = fun s ↦ c * (a k s * z s) := by
       ext s; simp [smul_eq_mul, mul_left_comm]
     rw [hs, iteratedDeriv_const_mul_field]; ring
+
 /-- Subtractivity of `ODE.lagrangeConcomitant` in `z` when each `a_k` is `C^k` at `t` and
 `z₁, z₂` are `C^n` at `t`. -/
 theorem lagrangeConcomitant_sub_right {y z₁ z₂ : ℝ → ℝ} {t : ℝ}
@@ -260,6 +288,7 @@ theorem lagrangeConcomitant_sub_right {y z₁ z₂ : ℝ → ℝ} {t : ℝ}
   have hs : lagrangeConcomitant n a y (-z₂) t = -lagrangeConcomitant n a y z₂ t := by
     simpa only [neg_one_smul, neg_one_mul] using lagrangeConcomitant_smul_right a (-1) y z₂ t
   rw [sub_eq_add_neg, lagrangeConcomitant_add_right a ha hz₁ hneg, hs, sub_eq_add_neg]
+
 /-- Local neighborhood congruence for `ODE.lagrangeConcomitant`. -/
 theorem lagrangeConcomitant_congr {a b : Fin (n + 1) → ℝ → ℝ} {y₁ y₂ z₁ z₂ : ℝ → ℝ} {t : ℝ}
     (ha : ∀ k : Fin (n + 1), a k =ᶠ[𝓝 t] b k) (hy : y₁ =ᶠ[𝓝 t] y₂) (hz : z₁ =ᶠ[𝓝 t] z₂) :
@@ -343,15 +372,18 @@ noncomputable def nthOrderAdjointCoeff (n : ℕ) (a : Fin (n + 1) → ℝ → �
   ∑ k : Fin (n + 1), if (m : ℕ) ≤ (k : ℕ) then
     (-1 : ℝ) ^ (k : ℕ) * (Nat.choose (k : ℕ) (m : ℕ) : ℝ) *
       iteratedDeriv ((k : ℕ) - (m : ℕ)) (a k) t else 0
+
 theorem nthOrderAdjointCoeff_def (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (m : Fin (n + 1)) :
     nthOrderAdjointCoeff n a m = fun t ↦ ∑ k : Fin (n + 1), if (m : ℕ) ≤ (k : ℕ) then
       (-1 : ℝ) ^ (k : ℕ) * (Nat.choose (k : ℕ) (m : ℕ) : ℝ) *
         iteratedDeriv ((k : ℕ) - (m : ℕ)) (a k) t else 0 := rfl
+
 @[simp, grind =] theorem nthOrderAdjointCoeff_apply (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ)
     (m : Fin (n + 1)) (t : ℝ) :
     nthOrderAdjointCoeff n a m t = ∑ k : Fin (n + 1), if (m : ℕ) ≤ (k : ℕ) then
       (-1 : ℝ) ^ (k : ℕ) * (Nat.choose (k : ℕ) (m : ℕ) : ℝ) *
         iteratedDeriv ((k : ℕ) - (m : ℕ)) (a k) t else 0 := rfl
+
 /-- Leading adjoint coefficient at `m = Fin.last n`: `a_n^*(t) = (-1)^n a_n(t)`. -/
 theorem nthOrderAdjointCoeff_last (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (t : ℝ) :
     nthOrderAdjointCoeff n a (Fin.last n) t = (-1 : ℝ) ^ n * a (Fin.last n) t := by
@@ -496,36 +528,45 @@ def IsSelfAdjointLinearOpOn (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (S : Set
   (∀ k : Fin (n + 1), ∀ t ∈ S, ContDiffAt ℝ (k : ℕ) (a k) t) ∧
     ∀ z : ℝ → ℝ, ∀ t ∈ S, ContDiffAt ℝ n z t →
       nthOrderFormalAdjoint n a z t = nthOrderLinearOp n a z t
+
 theorem isSelfAdjointLinearOpOn_def (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (S : Set ℝ) :
     IsSelfAdjointLinearOpOn n a S = ((∀ k : Fin (n + 1), ∀ t ∈ S, ContDiffAt ℝ (k : ℕ) (a k) t) ∧
       ∀ z : ℝ → ℝ, ∀ t ∈ S, ContDiffAt ℝ n z t →
         nthOrderFormalAdjoint n a z t = nthOrderLinearOp n a z t) := rfl
+
 @[simp, grind =] theorem isSelfAdjointLinearOpOn_iff (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ)
     (S : Set ℝ) : IsSelfAdjointLinearOpOn n a S ↔
       (∀ k : Fin (n + 1), ∀ t ∈ S, ContDiffAt ℝ (k : ℕ) (a k) t) ∧
         ∀ z : ℝ → ℝ, ∀ t ∈ S, ContDiffAt ℝ n z t →
           nthOrderFormalAdjoint n a z t = nthOrderLinearOp n a z t := Iff.rfl
+
 /-- Restrict formal self-adjointness from `S` to `T ⊆ S`. -/
 theorem IsSelfAdjointLinearOpOn.mono {n : ℕ} {a : Fin (n + 1) → ℝ → ℝ} {S T : Set ℝ}
     (h : IsSelfAdjointLinearOpOn n a S) (hTS : T ⊆ S) : IsSelfAdjointLinearOpOn n a T :=
   ⟨fun k t ht ↦ h.1 k t (hTS ht), fun z t ht hz ↦ h.2 z t (hTS ht) hz⟩
+
 /-- Global formal self-adjointness on `ℝ` of `L_n` with coefficients `a`. -/
 def IsSelfAdjointLinearOp (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) : Prop :=
   IsSelfAdjointLinearOpOn n a Set.univ
+
 theorem isSelfAdjointLinearOp_def (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) :
     IsSelfAdjointLinearOp n a = IsSelfAdjointLinearOpOn n a Set.univ := rfl
+
 /-- Global formal self-adjointness coincides with `IsSelfAdjointLinearOpOn n a Set.univ`. -/
 theorem isSelfAdjointLinearOp_iff_on_univ (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) :
     IsSelfAdjointLinearOp n a ↔ IsSelfAdjointLinearOpOn n a Set.univ := Iff.rfl
+
 @[simp, grind =] theorem isSelfAdjointLinearOp_iff (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) :
     IsSelfAdjointLinearOp n a ↔ (∀ k : Fin (n + 1), ContDiff ℝ (k : ℕ) (a k)) ∧
       ∀ z : ℝ → ℝ, ∀ t : ℝ, ContDiffAt ℝ n z t →
         nthOrderFormalAdjoint n a z t = nthOrderLinearOp n a z t := by
   simp [isSelfAdjointLinearOp_iff_on_univ, contDiff_iff_contDiffAt]
+
 /-- Restrict global formal self-adjointness to any subset `S ⊆ ℝ`. -/
 theorem IsSelfAdjointLinearOp.on {n : ℕ} {a : Fin (n + 1) → ℝ → ℝ}
     (h : IsSelfAdjointLinearOp n a) (S : Set ℝ) : IsSelfAdjointLinearOpOn n a S :=
   ((isSelfAdjointLinearOp_iff_on_univ n a).mp h).mono (Set.subset_univ S)
+
 /-- **Coefficient characterization of formal self-adjointness on `S`**:
 `L_n` is formally self-adjoint on `S` iff each `a_k` is `C^k` on `S` and `a_m^* = a_m` on `S`. -/
 theorem isSelfAdjointLinearOpOn_iff_coeff {n : ℕ} {a : Fin (n + 1) → ℝ → ℝ} {S : Set ℝ} :
@@ -550,6 +591,7 @@ theorem isSelfAdjointLinearOpOn_iff_coeff {n : ℕ} {a : Fin (n + 1) → ℝ →
   · rintro ⟨ha, hcoeff⟩; refine ⟨ha, fun z t ht hz ↦ ?_⟩
     rw [nthOrderFormalAdjoint_eq_nthOrderLinearOp_adjointCoeff (fun k ↦ ha k t ht) hz]
     exact Finset.sum_congr rfl fun m _ ↦ by rw [hcoeff m t ht]
+
 /-- **Global coefficient characterization of formal self-adjointness on `ℝ`**. -/
 theorem isSelfAdjointLinearOp_iff_coeff {n : ℕ} {a : Fin (n + 1) → ℝ → ℝ} :
     IsSelfAdjointLinearOp n a ↔
@@ -557,6 +599,7 @@ theorem isSelfAdjointLinearOp_iff_coeff {n : ℕ} {a : Fin (n + 1) → ℝ → �
         ∀ m : Fin (n + 1), ∀ t : ℝ, nthOrderAdjointCoeff n a m t = a m t := by
   rw [isSelfAdjointLinearOp_iff_on_univ, isSelfAdjointLinearOpOn_iff_coeff]
   simp [contDiff_iff_contDiffAt]
+
 /-- Symmetric **Lagrange identity** for formally self-adjoint operators:
 `z(t) L_n(y)(t) - y(t) L_n(z)(t) = d/dt [y, z]_t`. -/
 theorem IsSelfAdjointLinearOpOn.lagrange_identity {n : ℕ} {a : Fin (n + 1) → ℝ → ℝ}
@@ -565,6 +608,7 @@ theorem IsSelfAdjointLinearOpOn.lagrange_identity {n : ℕ} {a : Fin (n + 1) →
     z t * nthOrderLinearOp n a y t - y t * nthOrderLinearOp n a z t =
       deriv (lagrangeConcomitant n a y z) t := by
   rw [← h.2 z t ht hz]; exact ODE.lagrange_identity (fun k ↦ h.1 k t ht) hy hz
+
 /-- Symmetric **Green's integral identity** for formally self-adjoint operators on `[t₁, t₂] ⊆ S`.
 -/
 theorem IsSelfAdjointLinearOpOn.green_identity {n : ℕ} {a : Fin (n + 1) → ℝ → ℝ}
@@ -586,9 +630,11 @@ private lemma adjointCoeff_two_zero (f₀ f₁ f₂ : ℝ → ℝ) (t : ℝ) :
     nthOrderAdjointCoeff 2 ![f₀, f₁, f₂] 0 t = f₀ t - deriv f₁ t + iteratedDeriv 2 f₂ t := by
   rw [nthOrderAdjointCoeff_apply, Fin.sum_univ_three]
   simp [iteratedDeriv_zero, iteratedDeriv_one]; ring
+
 private lemma adjointCoeff_two_one (f₀ f₁ f₂ : ℝ → ℝ) (t : ℝ) :
     nthOrderAdjointCoeff 2 ![f₀, f₁, f₂] 1 t = -f₁ t + 2 * deriv f₂ t := by
   rw [nthOrderAdjointCoeff_apply, Fin.sum_univ_three]; simp [iteratedDeriv_zero, iteratedDeriv_one]
+
 /-- **Exact characterization of formally self-adjoint second-order linear operators on open `S`**:
 `L_2(y) = f₂ y'' + f₁ y' + f₀ y` is formally self-adjoint on open `S` iff `f₀` is `C⁰`, `f₁` is
 `C¹`, `f₂` is `C²` on `S`, and `f₁ = f₂'` on `S`. -/
@@ -614,12 +660,14 @@ theorem secondOrder_isSelfAdjointOn_iff {f₂ f₁ f₀ : ℝ → ℝ} {S : Set 
       rw [adjointCoeff_two_one]; linarith [heq t ht]
     · change nthOrderAdjointCoeff 2 ![f₀, f₁, f₂] (Fin.last 2) t = f₂ t
       rw [nthOrderAdjointCoeff_last]; simp
+
 /-- **Global characterization of formally self-adjoint second-order linear operators on `ℝ`**. -/
 theorem secondOrder_isSelfAdjoint_iff {f₂ f₁ f₀ : ℝ → ℝ} :
     IsSelfAdjointLinearOp 2 ![f₀, f₁, f₂] ↔
       ContDiff ℝ 0 f₀ ∧ ContDiff ℝ 1 f₁ ∧ ContDiff ℝ 2 f₂ ∧ ∀ t : ℝ, f₁ t = deriv f₂ t := by
   rw [isSelfAdjointLinearOp_iff_on_univ, secondOrder_isSelfAdjointOn_iff isOpen_univ]
   simp only [contDiffOn_univ, Set.mem_univ, forall_true_left]
+
 /-- Equivalence between `secondOrderLinearOp f₂ (deriv f₂) f₀ y t` and the Sturm–Liouville
 divergence expression `(f₂ y')'(t) + f₀(t) y(t)`. -/
 theorem secondOrderLinearOp_sturmLiouville_eq {f₂ f₀ y : ℝ → ℝ} {t : ℝ}
@@ -630,11 +678,13 @@ theorem secondOrderLinearOp_sturmLiouville_eq {f₂ f₀ y : ℝ → ℝ} {t : �
     simpa only [iteratedDeriv_one] using
       hasDerivAt_iteratedDeriv_of_contDiffAt hy (by decide : 1 < 2)
   rw [(hf₂.differentiableAt_one.hasDerivAt.fun_mul hd_dy).deriv, secondOrderLinearOp_apply]; ring
+
 /-- Pointwise rescaling identity for `secondOrderLinearOp` by a multiplier `μ`. -/
 theorem fun_mul_secondOrderLinearOp (μ f₂ f₁ f₀ y : ℝ → ℝ) (t : ℝ) :
     μ t * secondOrderLinearOp f₂ f₁ f₀ y t = secondOrderLinearOp (fun s ↦ μ s * f₂ s)
       (fun s ↦ μ s * f₁ s) (fun s ↦ μ s * f₀ s) y t := by
   simp only [secondOrderLinearOp_apply]; ring
+
 /-- **Sturm–Liouville integrating factor on an open order-connected domain `S`**:
 for `μ(t) = exp (∫ s in x₀..t, α₁(s))` with `x₀ ∈ S`, multiplying `y'' + α₁ y' + α₀ y` by `μ`
 produces a formally self-adjoint second-order operator on `S` whenever `α₁` is `C¹` and `α₀` is
@@ -659,6 +709,7 @@ theorem exp_integral_mul_secondOrderLinearOpOn {α₁ α₀ : ℝ → ℝ} {S : 
   refine (secondOrder_isSelfAdjointOn_iff hs).mpr ⟨contDiffOn_zero.mpr (hF_C2.exp.continuousOn.mul
     hα₀), (hF_C2.exp.of_le (by norm_num)).mul hα₁, hF_C2.exp, fun t ht ↦ ?_⟩
   simpa [μ, F, mul_comm] using (hF_deriv t ht).exp.deriv.symm
+
 /-- **Global Sturm–Liouville integrating factor on `ℝ`**:
 for `μ(t) = exp (∫ s in x₀..t, α₁(s))`, multiplying `y'' + α₁ y' + α₀ y` by `μ` yields a
 globally formally self-adjoint second-order operator on `ℝ`. -/
@@ -677,20 +728,24 @@ private lemma adjointCoeff_four_zero (a₀ a₁ a₂ a₃ a₄ : ℝ → ℝ) (t
       a₀ t - deriv a₁ t + iteratedDeriv 2 a₂ t - iteratedDeriv 3 a₃ t + iteratedDeriv 4 a₄ t := by
   rw [nthOrderAdjointCoeff_apply, Fin.sum_univ_five]
   simp [iteratedDeriv_zero, iteratedDeriv_one]; ring
+
 private lemma adjointCoeff_four_one (a₀ a₁ a₂ a₃ a₄ : ℝ → ℝ) (t : ℝ) :
     nthOrderAdjointCoeff 4 ![a₀, a₁, a₂, a₃, a₄] 1 t =
       -a₁ t + 2 * deriv a₂ t - 3 * iteratedDeriv 2 a₃ t + 4 * iteratedDeriv 3 a₄ t := by
   rw [nthOrderAdjointCoeff_apply, Fin.sum_univ_five]
   simp [iteratedDeriv_zero, iteratedDeriv_one]; ring
+
 private lemma adjointCoeff_four_two (a₀ a₁ a₂ a₃ a₄ : ℝ → ℝ) (t : ℝ) :
     nthOrderAdjointCoeff 4 ![a₀, a₁, a₂, a₃, a₄] 2 t =
       a₂ t - 3 * deriv a₃ t + 6 * iteratedDeriv 2 a₄ t := by
   rw [nthOrderAdjointCoeff_apply, Fin.sum_univ_five]
   simp [iteratedDeriv_zero, iteratedDeriv_one, Nat.choose_succ_succ]; ring
+
 private lemma adjointCoeff_four_three (a₀ a₁ a₂ a₃ a₄ : ℝ → ℝ) (t : ℝ) :
     nthOrderAdjointCoeff 4 ![a₀, a₁, a₂, a₃, a₄] 3 t = -a₃ t + 4 * deriv a₄ t := by
   rw [nthOrderAdjointCoeff_apply, Fin.sum_univ_five]
   simp [iteratedDeriv_zero, iteratedDeriv_one]; ring
+
 /-- **Exact characterization of formally self-adjoint fourth-order linear operators on open `S`**:
 `L_4(y) = a₄ y'''' + a₃ y''' + a₂ y'' + a₁ y' + a₀ y` is formally self-adjoint on open `S` iff
 each `a_k` is `C^k` on `S` and `a₃ = 2 a₄'`, `a₁ = a₂' - a₄'''` on `S`. -/
@@ -741,6 +796,7 @@ theorem fourthOrder_isSelfAdjointOn_iff {a₄ a₃ a₂ a₁ a₀ : ℝ → ℝ}
       rw [adjointCoeff_four_three]; linarith [(heq t ht).1]
     · change nthOrderAdjointCoeff 4 ![a₀, a₁, a₂, a₃, a₄] (Fin.last 4) t = a₄ t
       rw [nthOrderAdjointCoeff_last]; norm_num
+
 /-- **Global characterization of formally self-adjoint fourth-order linear operators on `ℝ`**. -/
 theorem fourthOrder_isSelfAdjoint_iff {a₄ a₃ a₂ a₁ a₀ : ℝ → ℝ} :
     IsSelfAdjointLinearOp 4 ![a₀, a₁, a₂, a₃, a₄] ↔
@@ -757,12 +813,14 @@ theorem isSelfAdjointLinearOp_harmonic :
     IsSelfAdjointLinearOp 2 ![fun _ ↦ 1, fun _ ↦ 0, fun _ ↦ 1] := by
   rw [secondOrder_isSelfAdjoint_iff]
   exact ⟨contDiff_const, contDiff_const, contDiff_const, fun _ ↦ by simp⟩
+
 /-- Positive witness: the fourth-order beam operator `y'''' + y` is formally self-adjoint on `ℝ`. -/
 theorem isSelfAdjointLinearOp_fourth_harmonic :
     IsSelfAdjointLinearOp 4 ![fun _ ↦ 1, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 1] := by
   rw [fourthOrder_isSelfAdjoint_iff]
   exact ⟨contDiff_const, contDiff_const, contDiff_const, contDiff_const, contDiff_const,
     fun _ ↦ by simp [iteratedDeriv_const]⟩
+
 /-- Positive variable-coefficient witness: `(1 + x^2) y'' + 2 x y' + y` is formally
 self-adjoint on `ℝ`. -/
 theorem isSelfAdjointLinearOp_one_add_sq :
@@ -772,6 +830,7 @@ theorem isSelfAdjointLinearOp_one_add_sq :
     contDiff_const.add (contDiff_id.pow 2), fun t ↦ ?_⟩
   have hd : HasDerivAt (fun x : ℝ ↦ 1 + x ^ 2) (2 * t ^ 1) t := (hasDerivAt_pow 2 t).const_add 1
   rw [pow_one] at hd; exact hd.deriv.symm
+
 /-- Negative witness: the damped oscillator operator `y'' + y' + y` is not formally
 self-adjoint on `ℝ`. -/
 theorem not_isSelfAdjointLinearOp_damped :

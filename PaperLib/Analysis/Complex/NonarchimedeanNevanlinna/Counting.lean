@@ -974,8 +974,11 @@ def fullLEWeight (k : ℕ∞) (m : ℕ) : ℕ :=
   if (m : ℕ∞) ≤ k then m else 0
 
 @[simp] theorem truncLEWeight_zero (k : ℕ∞) : truncLEWeight k 0 = 0 := by simp [truncLEWeight]
+
 @[simp] theorem truncGTWeight_zero (k : ℕ∞) : truncGTWeight k 0 = 0 := by simp [truncGTWeight]
+
 @[simp] theorem fullGTWeight_zero (k : ℕ∞) : fullGTWeight k 0 = 0 := by simp [fullGTWeight]
+
 @[simp] theorem fullLEWeight_zero (k : ℕ∞) : fullLEWeight k 0 = 0 := by simp [fullLEWeight]
 
 theorem truncLEWeight_def (k : ℕ∞) (m : ℕ) :

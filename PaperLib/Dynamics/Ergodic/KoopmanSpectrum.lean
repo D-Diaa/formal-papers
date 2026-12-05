@@ -74,61 +74,77 @@ variable {X : Type*} [MeasurableSpace X] {T : X → X} {μ : Measure X} {c : ℂ
 everywhere zero, and satisfies `f ∘ T =ᵐ[μ] fun x ↦ c * f x`. -/
 def IsKoopmanEigenfunction (T : X → X) (μ : Measure X) (c : ℂ) (f : X → ℂ) : Prop :=
   AEStronglyMeasurable f μ ∧ ¬ (f =ᵐ[μ] 0) ∧ (f ∘ T =ᵐ[μ] fun x ↦ c * f x)
+
 /-- Definitional equality unfolding `MeasureTheory.IsKoopmanEigenfunction`. -/
 lemma isKoopmanEigenfunction_def (T : X → X) (μ : Measure X) (c : ℂ) (f : X → ℂ) :
     IsKoopmanEigenfunction T μ c f =
       (AEStronglyMeasurable f μ ∧ ¬ (f =ᵐ[μ] 0) ∧ (f ∘ T =ᵐ[μ] fun x ↦ c * f x)) := by rfl
+
 /-- Logical characterization of `MeasureTheory.IsKoopmanEigenfunction`. -/
 @[simp, grind =]
 lemma isKoopmanEigenfunction_iff : IsKoopmanEigenfunction T μ c f ↔
     AEStronglyMeasurable f μ ∧ ¬ (f =ᵐ[μ] 0) ∧ (f ∘ T =ᵐ[μ] fun x ↦ c * f x) := by rfl
+
 /-- Every Koopman eigenfunction is `μ`-almost everywhere strongly measurable. -/
 lemma IsKoopmanEigenfunction.aestronglyMeasurable (hf : IsKoopmanEigenfunction T μ c f) :
     AEStronglyMeasurable f μ := hf.1
+
 /-- No Koopman eigenfunction is `μ`-almost everywhere equal to zero. -/
 lemma IsKoopmanEigenfunction.not_ae_eq_zero (hf : IsKoopmanEigenfunction T μ c f) :
     ¬ (f =ᵐ[μ] 0) := hf.2.1
+
 /-- Almost-everywhere eigenfunction equation `f ∘ T =ᵐ[μ] c • f`. -/
 lemma IsKoopmanEigenfunction.comp_ae_eq (hf : IsKoopmanEigenfunction T μ c f) :
     f ∘ T =ᵐ[μ] fun x ↦ c * f x := hf.2.2
+
 /-- Any measure admitting a measurable Koopman eigenfunction is nonzero. -/
 theorem IsKoopmanEigenfunction.measure_ne_zero (hf : IsKoopmanEigenfunction T μ c f) : μ ≠ 0 :=
   fun h ↦ hf.not_ae_eq_zero (h ▸ ae_zero (α := X) ▸ eventually_bot)
+
 /-- For a quasi-measure-preserving map `T`, `IsKoopmanEigenfunction` respects `=ᵐ[μ]`. -/
 theorem IsKoopmanEigenfunction.congr_ae (hT : QuasiMeasurePreserving T μ μ)
     (hf : IsKoopmanEigenfunction T μ c f) (hfg : f =ᵐ[μ] g) : IsKoopmanEigenfunction T μ c g :=
   ⟨hf.aestronglyMeasurable.congr hfg, fun hg0 ↦ hf.not_ae_eq_zero (hfg.trans hg0),
     (hT.ae_eq_comp hfg).symm.trans (hf.comp_ae_eq.trans (hfg.mono fun _ hx ↦ congrArg (c * ·) hx))⟩
+
 /-- The **measurable Koopman point spectrum** `σ_p(T, μ)` of `T : X → X` with respect to `μ`. -/
 def koopmanPointSpectrum (T : X → X) (μ : Measure X := by volume_tac) : Set ℂ :=
   {c : ℂ | ∃ f : X → ℂ, IsKoopmanEigenfunction T μ c f}
+
 /-- Definitional equality unfolding `MeasureTheory.koopmanPointSpectrum`. -/
 lemma koopmanPointSpectrum_def (T : X → X) (μ : Measure X) :
     koopmanPointSpectrum T μ = {c : ℂ | ∃ f : X → ℂ, IsKoopmanEigenfunction T μ c f} := by rfl
+
 /-- Membership characterization for `MeasureTheory.koopmanPointSpectrum`. -/
 @[simp, grind =]
 lemma mem_koopmanPointSpectrum_iff :
     c ∈ koopmanPointSpectrum T μ ↔ ∃ f : X → ℂ, IsKoopmanEigenfunction T μ c f := by rfl
+
 /-- Any eigenvalue witnessed by a Koopman eigenfunction belongs to `koopmanPointSpectrum`. -/
 lemma IsKoopmanEigenfunction.mem_koopmanPointSpectrum (hf : IsKoopmanEigenfunction T μ c f) :
     c ∈ koopmanPointSpectrum T μ := ⟨f, hf⟩
+
 /-- The measurable Koopman point spectrum of the zero measure is empty. -/
 @[simp]
 lemma koopmanPointSpectrum_zero (T : X → X) : koopmanPointSpectrum T (0 : Measure X) = ∅ := by
   ext c; simp only [mem_koopmanPointSpectrum_iff, mem_empty_iff_false, iff_false]
   exact fun ⟨_, hf⟩ ↦ hf.measure_ne_zero rfl
+
 /-- The **`L²` Koopman point spectrum** `σ_p^(2)(T, μ)` of a measure-preserving map `T : X → X`. -/
 def koopmanL2PointSpectrum (T : X → X) (μ : Measure X) (hT : MeasurePreserving T μ μ) : Set ℂ :=
   {c : ℂ | ∃ v : Lp ℂ 2 μ, v ≠ 0 ∧ Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v}
+
 /-- Definitional equality unfolding `MeasureTheory.koopmanL2PointSpectrum`. -/
 lemma koopmanL2PointSpectrum_def (T : X → X) (μ : Measure X) (hT : MeasurePreserving T μ μ) :
     koopmanL2PointSpectrum T μ hT =
       {c : ℂ | ∃ v : Lp ℂ 2 μ, v ≠ 0 ∧ Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v} := by rfl
+
 /-- Membership characterization for `MeasureTheory.koopmanL2PointSpectrum`. -/
 @[simp, grind =]
 lemma mem_koopmanL2PointSpectrum_iff {hT : MeasurePreserving T μ μ} :
     c ∈ koopmanL2PointSpectrum T μ hT ↔
       ∃ v : Lp ℂ 2 μ, v ≠ 0 ∧ Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v := by rfl
+
 /-- Membership in `koopmanL2PointSpectrum` coincides with `Module.End.HasEigenvalue`. -/
 theorem mem_koopmanL2PointSpectrum_iff_hasEigenvalue (hT : MeasurePreserving T μ μ) :
     c ∈ koopmanL2PointSpectrum T μ hT ↔
@@ -138,6 +154,7 @@ theorem mem_koopmanL2PointSpectrum_iff_hasEigenvalue (hT : MeasurePreserving T �
   exact ⟨fun ⟨v, hv0, hv⟩ ↦ Module.End.hasEigenvalue_of_hasEigenvector
       (Module.End.hasEigenvector_iff.mpr ⟨Module.End.mem_eigenspace_iff.mpr hv, hv0⟩),
     fun h ↦ let ⟨v, hv⟩ := h.exists_hasEigenvector; ⟨v, hv.right, hv.apply_eq_smul⟩⟩
+
 /-- Every nonzero `L²` eigenvector of `Lp.compMeasurePreservingₗᵢ` is a Koopman eigenfunction. -/
 theorem MeasurePreserving.isKoopmanEigenfunction_of_koopman_smul
     (hT : MeasurePreserving T μ μ) {v : Lp ℂ 2 μ} (hv0 : v ≠ 0)
@@ -147,32 +164,39 @@ theorem MeasurePreserving.isKoopmanEigenfunction_of_koopman_smul
   have heq : ⇑(Lp.compMeasurePreserving T hT v) =ᵐ[μ] ⇑(c • v) := by
     rw [← Lp.compMeasurePreservingₗᵢ_apply ℂ hT v, hv]
   exact (Lp.coeFn_compMeasurePreserving v hT).symm.trans (heq.trans (Lp.coeFn_smul c v))
+
 /-- On any measure space, `koopmanL2PointSpectrum` is contained in `koopmanPointSpectrum`. -/
 theorem MeasurePreserving.koopmanL2PointSpectrum_subset_koopmanPointSpectrum
     (hT : MeasurePreserving T μ μ) : koopmanL2PointSpectrum T μ hT ⊆ koopmanPointSpectrum T μ :=
   fun _ ⟨v, hv0, hv⟩ ↦ ⟨v, hT.isKoopmanEigenfunction_of_koopman_smul hv0 hv⟩
+
 /-- A system `(X, μ, T)` has **discrete spectrum** (or **pure point spectrum**) if `μ` is finite,
 `T` preserves `μ`, and the `L²(μ; ℂ)` eigenvectors of `U_T` have dense `ℂ`-linear span. -/
 def HasDiscreteSpectrum (T : X → X) (μ : Measure X := by volume_tac) : Prop :=
   IsFiniteMeasure μ ∧ ∃ hT : MeasurePreserving T μ μ,
     (Submodule.span ℂ
       {v : Lp ℂ 2 μ | ∃ c : ℂ, Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v}).topologicalClosure = ⊤
+
 /-- Definitional equality unfolding `MeasureTheory.HasDiscreteSpectrum`. -/
 lemma hasDiscreteSpectrum_def (T : X → X) (μ : Measure X) : HasDiscreteSpectrum T μ =
     (IsFiniteMeasure μ ∧ ∃ hT : MeasurePreserving T μ μ, (Submodule.span ℂ
       {v : Lp ℂ 2 μ |
         ∃ c : ℂ, Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v}).topologicalClosure = ⊤) := by rfl
+
 /-- Logical characterization of `MeasureTheory.HasDiscreteSpectrum`. -/
 @[simp, grind =]
 lemma hasDiscreteSpectrum_iff : HasDiscreteSpectrum T μ ↔
     IsFiniteMeasure μ ∧ ∃ hT : MeasurePreserving T μ μ, (Submodule.span ℂ
       {v : Lp ℂ 2 μ |
         ∃ c : ℂ, Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v}).topologicalClosure = ⊤ := by rfl
+
 /-- Any system with discrete spectrum lives on a finite measure space. -/
 lemma HasDiscreteSpectrum.isFiniteMeasure (h : HasDiscreteSpectrum T μ) : IsFiniteMeasure μ := h.1
+
 /-- Any system with discrete spectrum preserves `μ`. -/
 lemma HasDiscreteSpectrum.measurePreserving (h : HasDiscreteSpectrum T μ) :
     MeasurePreserving T μ μ := h.2.choose
+
 private lemma span_koopmanEigenvectors_ne_zero_eq (hT : MeasurePreserving T μ μ) :
     Submodule.span ℂ
       {v : Lp ℂ 2 μ | v ≠ 0 ∧ ∃ c : ℂ, Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v} =
@@ -182,6 +206,7 @@ private lemma span_koopmanEigenvectors_ne_zero_eq (hT : MeasurePreserving T μ �
   rcases eq_or_ne v 0 with rfl | hv0
   · exact Submodule.zero_mem _
   · exact Submodule.subset_span ⟨hv0, hv⟩
+
 /-- On a finite measure space, `HasDiscreteSpectrum T μ` holds iff `T` preserves `μ` and the `L²`
 eigenvectors span a dense subspace of `Lp ℂ 2 μ`. -/
 theorem hasDiscreteSpectrum_iff_of_isFiniteMeasure [IsFiniteMeasure μ] :
@@ -189,6 +214,7 @@ theorem hasDiscreteSpectrum_iff_of_isFiniteMeasure [IsFiniteMeasure μ] :
       {v : Lp ℂ 2 μ |
         ∃ c : ℂ, Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v}).topologicalClosure = ⊤ :=
   ⟨fun h ↦ h.2, fun h ↦ ⟨‹IsFiniteMeasure μ›, h⟩⟩
+
 /-- Characterization of `HasDiscreteSpectrum` for a measure-preserving map using nonzero `L²`
 eigenvectors. -/
 theorem MeasurePreserving.hasDiscreteSpectrum_iff_ne_zero [IsFiniteMeasure μ]
@@ -197,6 +223,7 @@ theorem MeasurePreserving.hasDiscreteSpectrum_iff_ne_zero [IsFiniteMeasure μ]
         ∃ c : ℂ, Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v}).topologicalClosure = ⊤ := by
   rw [hasDiscreteSpectrum_iff_of_isFiniteMeasure, span_koopmanEigenvectors_ne_zero_eq]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hT, h⟩⟩
+
 /-- Characterization of `HasDiscreteSpectrum` on a finite measure space using nonzero `L²`
 eigenvectors. -/
 theorem hasDiscreteSpectrum_iff_of_isFiniteMeasure_ne_zero [IsFiniteMeasure μ] :
@@ -243,11 +270,13 @@ theorem Ergodic.ae_norm_eq_const_of_isKoopmanEigenfunction (hT : Ergodic T μ) {
   refine ⟨r, ?_, hr⟩; by_contra! hr_le
   exact hf.not_ae_eq_zero (hr.mono fun _ hx ↦
     norm_eq_zero.mp (le_antisymm (hx.trans_le hr_le) (norm_nonneg _)))
+
 private lemma ae_eq_of_le_of_integral_eq {u v : X → ℝ} (hu : Integrable u μ) (hv : Integrable v μ)
     (huv : u ≤ v) (hint : ∫ x, u x ∂μ = ∫ x, v x ∂μ) : u =ᵐ[μ] v := by
   have h0 : ∫ x, (v - u) x ∂μ = 0 := by rw [Pi.sub_def, integral_sub hv hu, hint, sub_self]
   exact ((integral_eq_zero_iff_of_nonneg (fun x ↦ sub_nonneg.mpr (huv x)) (hv.sub hu)).mp h0).mono
     fun _ hx ↦ (sub_eq_zero.mp hx).symm
+
 /-- **Unit-circle bound.** Every measurable Koopman eigenfunction of a measure-preserving map on a
 finite measure space has eigenvalue of norm `1`. -/
 theorem MeasurePreserving.norm_eq_one_of_isKoopmanEigenfunction [IsFiniteMeasure μ]
@@ -281,25 +310,30 @@ theorem MeasurePreserving.norm_eq_one_of_isKoopmanEigenfunction [IsFiniteMeasure
   refine hf.not_ae_eq_zero (hae.mono fun x hx ↦ norm_eq_zero.mp ?_)
   have hlin := inv_injective hx
   by_contra hfx; exact hc_ne (mul_right_cancel₀ hfx (by linarith : ‖c‖ * ‖f x‖ = 1 * ‖f x‖))
+
 /-- Every Koopman eigenvalue of an ergodic map on a finite measure space has norm `1`. -/
 theorem Ergodic.norm_eq_one_of_mem_koopmanPointSpectrum [IsFiniteMeasure μ] (hT : Ergodic T μ)
     {c : ℂ} (hc : c ∈ koopmanPointSpectrum T μ) : ‖c‖ = 1 :=
   let ⟨_, hf⟩ := hc; hT.toMeasurePreserving.norm_eq_one_of_isKoopmanEigenfunction hf
+
 /-- Every Koopman eigenfunction of an ergodic map on a finite measure space has constant modulus. -/
 theorem Ergodic.ae_norm_eq_const_of_isFiniteMeasure [IsFiniteMeasure μ] (hT : Ergodic T μ)
     {c : ℂ} {f : X → ℂ} (hf : IsKoopmanEigenfunction T μ c f) :
     ∃ r : ℝ, 0 < r ∧ (fun x ↦ ‖f x‖) =ᵐ[μ] Function.const X r :=
   Ergodic.ae_norm_eq_const_of_isKoopmanEigenfunction hT
     (hT.toMeasurePreserving.norm_eq_one_of_isKoopmanEigenfunction hf) hf
+
 /-- Every Koopman eigenfunction of an ergodic map on a finite measure space lies in `L^∞`. -/
 theorem Ergodic.memLp_top_of_isKoopmanEigenfunction [IsFiniteMeasure μ] (hT : Ergodic T μ)
     {c : ℂ} {f : X → ℂ} (hf : IsKoopmanEigenfunction T μ c f) : MemLp f ⊤ μ :=
   let ⟨r, _, hr⟩ := Ergodic.ae_norm_eq_const_of_isFiniteMeasure hT hf
   memLp_top_of_bound hf.aestronglyMeasurable r (hr.mono fun _ hx ↦ hx.le)
+
 /-- Every Koopman eigenfunction of an ergodic map on a finite measure space lies in `L^2`. -/
 theorem Ergodic.memLp_two_of_isKoopmanEigenfunction [IsFiniteMeasure μ] (hT : Ergodic T μ)
     {c : ℂ} {f : X → ℂ} (hf : IsKoopmanEigenfunction T μ c f) : MemLp f 2 μ :=
   (Ergodic.memLp_top_of_isKoopmanEigenfunction hT hf).mono_exponent le_top
+
 /-- **Equality of measurable and `L²` Koopman point spectra** on finite measure spaces. -/
 theorem Ergodic.koopmanPointSpectrum_eq_koopmanL2PointSpectrum [IsFiniteMeasure μ]
     (hT : Ergodic T μ) :
@@ -316,6 +350,7 @@ theorem Ergodic.koopmanPointSpectrum_eq_koopmanL2PointSpectrum [IsFiniteMeasure 
   have hsmul : ⇑(c • hf2.toLp f) =ᵐ[μ] fun x ↦ c * f x :=
     (Lp.coeFn_smul c (hf2.toLp f)).trans (hf2.coeFn_toLp.mono fun _ hx ↦ congrArg (c * ·) hx)
   exact hcomp.trans (hf.comp_ae_eq.trans hsmul.symm)
+
 /-- **Simplicity of Koopman eigenspaces.** For an ergodic map `T` and `‖c‖ = 1`, any two Koopman
 eigenfunctions `f, g` for `c` satisfy `g =ᵐ[μ] a • f` with `a ≠ 0`. -/
 theorem Ergodic.exists_smul_of_isKoopmanEigenfunction (hT : Ergodic T μ) {c : ℂ} {f g : X → ℂ}
@@ -345,27 +380,32 @@ theorem Ergodic.exists_smul_of_isKoopmanEigenfunction (hT : Ergodic T μ) {c : �
       _ = a * f x := by rw [hbx]
   exact ⟨a, fun ha0 ↦ hg.not_ae_eq_zero (hgae.trans (Eventually.of_forall fun _ ↦ by simp [ha0])),
     hgae⟩
+
 /-- Simplicity of Koopman eigenspaces on finite measure spaces. -/
 theorem Ergodic.exists_smul_of_isKoopmanEigenfunction_of_isFiniteMeasure [IsFiniteMeasure μ]
     (hT : Ergodic T μ) {c : ℂ} {f g : X → ℂ} (hf : IsKoopmanEigenfunction T μ c f)
     (hg : IsKoopmanEigenfunction T μ c g) : ∃ a : ℂ, a ≠ 0 ∧ g =ᵐ[μ] fun x ↦ a * f x :=
   Ergodic.exists_smul_of_isKoopmanEigenfunction hT
     (hT.toMeasurePreserving.norm_eq_one_of_isKoopmanEigenfunction hf) hf hg
+
 /-- On any nonzero measure space, the constant function `1` is a Koopman eigenfunction at `1`. -/
 theorem isKoopmanEigenfunction_const_one (T : X → X) (hμ : μ ≠ 0) :
     IsKoopmanEigenfunction T μ 1 (fun _ ↦ 1) := by
   refine ⟨aestronglyMeasurable_const, fun h0 ↦ hμ ?_, Eventually.of_forall fun _ ↦ by simp⟩
   have hfalse : ∀ᵐ _ ∂μ, False := h0.mono fun _ hx ↦ one_ne_zero hx
   exact Measure.measure_univ_eq_zero.mp (by simpa using ae_iff.mp hfalse)
+
 /-- For any map `T` on a nonzero measure space, `1 ∈ koopmanPointSpectrum T μ`. -/
 theorem one_mem_koopmanPointSpectrum (T : X → X) (hμ : μ ≠ 0) :
     (1 : ℂ) ∈ koopmanPointSpectrum T μ := ⟨fun _ ↦ 1, isKoopmanEigenfunction_const_one T hμ⟩
+
 /-- Complex conjugation maps a Koopman eigenfunction for `c` to one for `conj c`. -/
 theorem IsKoopmanEigenfunction.conj {c : ℂ} {f : X → ℂ} (hf : IsKoopmanEigenfunction T μ c f) :
     IsKoopmanEigenfunction T μ (conj c) (fun x ↦ conj (f x)) :=
   ⟨Complex.continuous_conj.comp_aestronglyMeasurable hf.aestronglyMeasurable,
     fun h0 ↦ hf.not_ae_eq_zero (h0.mono fun _ hx ↦ (map_eq_zero (starRingEnd ℂ)).mp hx),
     hf.comp_ae_eq.mono fun x hx ↦ by dsimp [Function.comp_apply] at hx ⊢; rw [hx, map_mul]⟩
+
 /-- On a finite measure space, the Koopman point spectrum of an ergodic map is inversion-closed. -/
 theorem Ergodic.inv_mem_koopmanPointSpectrum [IsFiniteMeasure μ] (hT : Ergodic T μ) {c : ℂ}
     (hc : c ∈ koopmanPointSpectrum T μ) : c⁻¹ ∈ koopmanPointSpectrum T μ := by
@@ -375,6 +415,7 @@ theorem Ergodic.inv_mem_koopmanPointSpectrum [IsFiniteMeasure μ] (hT : Ergodic 
     rw [Complex.inv_def, Complex.normSq_eq_norm_sq, hn, one_pow, inv_one, Complex.ofReal_one,
       mul_one]
   exact ⟨fun x ↦ conj (f x), hinv ▸ hf.conj⟩
+
 /-- Pointwise product of ergodic Koopman eigenfunctions with unit-circle eigenvalues. -/
 theorem Ergodic.isKoopmanEigenfunction_mul_of_norm_eq_one (hT : Ergodic T μ) {c₁ c₂ : ℂ}
     {f₁ f₂ : X → ℂ} (hc₁ : ‖c₁‖ = 1) (hc₂ : ‖c₂‖ = 1)
@@ -391,6 +432,7 @@ theorem Ergodic.isKoopmanEigenfunction_mul_of_norm_eq_one (hT : Ergodic T μ) {c
     exact Measure.measure_univ_eq_zero.mp (by simpa using ae_iff.mp hfalse)
   · filter_upwards [hf₁.comp_ae_eq, hf₂.comp_ae_eq] with x hx₁ hx₂
     dsimp [Function.comp_apply] at hx₁ hx₂ ⊢; rw [hx₁, hx₂]; ring
+
 /-- Product of Koopman eigenfunctions of an ergodic map on a finite measure space. -/
 theorem Ergodic.isKoopmanEigenfunction_mul [IsFiniteMeasure μ] (hT : Ergodic T μ) {c₁ c₂ : ℂ}
     {f₁ f₂ : X → ℂ} (hf₁ : IsKoopmanEigenfunction T μ c₁ f₁)
@@ -399,6 +441,7 @@ theorem Ergodic.isKoopmanEigenfunction_mul [IsFiniteMeasure μ] (hT : Ergodic T 
   Ergodic.isKoopmanEigenfunction_mul_of_norm_eq_one hT
     (hT.toMeasurePreserving.norm_eq_one_of_isKoopmanEigenfunction hf₁)
     (hT.toMeasurePreserving.norm_eq_one_of_isKoopmanEigenfunction hf₂) hf₁ hf₂
+
 /-- Multiplicative closure of `koopmanPointSpectrum` for an ergodic map on a finite measure space.
 -/
 theorem Ergodic.mul_mem_koopmanPointSpectrum [IsFiniteMeasure μ] (hT : Ergodic T μ) {c₁ c₂ : ℂ}
@@ -406,6 +449,7 @@ theorem Ergodic.mul_mem_koopmanPointSpectrum [IsFiniteMeasure μ] (hT : Ergodic 
     c₁ * c₂ ∈ koopmanPointSpectrum T μ :=
   let ⟨f₁, hf₁⟩ := hc₁; let ⟨f₂, hf₂⟩ := hc₂
   ⟨fun x ↦ f₁ x * f₂ x, Ergodic.isKoopmanEigenfunction_mul hT hf₁ hf₂⟩
+
 /-- **Eigenvalue subgroup of `Circle`** for an ergodic map on a nonzero finite measure space. -/
 def Ergodic.koopmanPointSpectrumSubgroup [IsFiniteMeasure μ] (hT : Ergodic T μ) (hμ : μ ≠ 0) :
     Subgroup Circle where
@@ -414,15 +458,18 @@ def Ergodic.koopmanPointSpectrumSubgroup [IsFiniteMeasure μ] (hT : Ergodic T μ
   mul_mem' {u₁ u₂} hu₁ hu₂ := by
     simpa [Circle.coe_mul] using Ergodic.mul_mem_koopmanPointSpectrum hT hu₁ hu₂
   inv_mem' {u} hu := by simpa [Circle.coe_inv] using Ergodic.inv_mem_koopmanPointSpectrum hT hu
+
 /-- Underlying carrier set of `MeasureTheory.Ergodic.koopmanPointSpectrumSubgroup`. -/
 lemma Ergodic.koopmanPointSpectrumSubgroup_def [IsFiniteMeasure μ] (hT : Ergodic T μ) (hμ : μ ≠ 0) :
     (Ergodic.koopmanPointSpectrumSubgroup hT hμ : Set Circle) =
       {u : Circle | (u : ℂ) ∈ koopmanPointSpectrum T μ} := by rfl
+
 /-- Membership characterization for `MeasureTheory.Ergodic.koopmanPointSpectrumSubgroup`. -/
 @[simp, grind =]
 lemma Ergodic.mem_koopmanPointSpectrumSubgroup_iff [IsFiniteMeasure μ] (hT : Ergodic T μ)
     (hμ : μ ≠ 0) {u : Circle} :
     u ∈ Ergodic.koopmanPointSpectrumSubgroup hT hμ ↔ (u : ℂ) ∈ koopmanPointSpectrum T μ := by rfl
+
 /-- Coercing `Ergodic.koopmanPointSpectrumSubgroup hT hμ` to `ℂ` recovers `koopmanPointSpectrum`. -/
 theorem Ergodic.image_coe_koopmanPointSpectrumSubgroup [IsFiniteMeasure μ] (hT : Ergodic T μ)
     (hμ : μ ≠ 0) : ((↑) : Circle → ℂ) '' (Ergodic.koopmanPointSpectrumSubgroup hT hμ : Set Circle) =
@@ -430,6 +477,7 @@ theorem Ergodic.image_coe_koopmanPointSpectrumSubgroup [IsFiniteMeasure μ] (hT 
   ext c; exact ⟨fun ⟨_, hu, hcu⟩ ↦ hcu ▸ hu, fun hc ↦
     ⟨⟨c, mem_sphere_zero_iff_norm.mpr (Ergodic.norm_eq_one_of_mem_koopmanPointSpectrum hT hc)⟩,
       hc, rfl⟩⟩
+
 /-- **Orthogonality of `L²` eigenvectors.** On any measure space, if `U_T u = c₁ • u` and
 `U_T v = c₂ • v` with `conj c₁ * c₂ ≠ 1`, then `⟪u, v⟫_ℂ = 0`. -/
 theorem MeasurePreserving.inner_eq_zero_of_koopman_smul (hT : MeasurePreserving T μ μ)
@@ -439,6 +487,7 @@ theorem MeasurePreserving.inner_eq_zero_of_koopman_smul (hT : MeasurePreserving 
   rw [hu, hv, inner_smul_left, inner_smul_right, ← mul_assoc] at hiso
   have hsub : (1 - conj c₁ * c₂) * ⟪u, v⟫_ℂ = 0 := by rw [sub_mul, one_mul, hiso, sub_self]
   exact (mul_eq_zero.mp hsub).resolve_left (sub_ne_zero.mpr hc.symm)
+
 /-- Specialization of `L²` Koopman eigenvector orthogonality when `‖c₁‖ = 1` and `c₁ ≠ c₂`. -/
 theorem MeasurePreserving.inner_eq_zero_of_koopman_smul_of_norm_eq_one
     (hT : MeasurePreserving T μ μ) {u v : Lp ℂ 2 μ} {c₁ c₂ : ℂ}
@@ -496,6 +545,7 @@ theorem IsWeaklyMixing.eq_one_and_ae_eq_const_of_isKoopmanEigenfunction
       (hf.comp_ae_eq.trans (hfae.mono fun _ hx ↦ congrArg (c * ·) hx))
   obtain ⟨_, hx_eq⟩ := hca.exists
   exact ⟨mul_right_cancel₀ ha_ne (hx_eq.symm.trans (one_mul a).symm), a, ha_ne, hfae⟩
+
 /-- **Trivial point spectrum of weakly mixing systems.** On a nonzero finite measure space, every
 weakly mixing transformation has measurable point spectrum `{1}`. -/
 theorem IsWeaklyMixing.koopmanPointSpectrum_eq_singleton (hwm : IsWeaklyMixing T μ) (hμ : μ ≠ 0) :
@@ -504,6 +554,7 @@ theorem IsWeaklyMixing.koopmanPointSpectrum_eq_singleton (hwm : IsWeaklyMixing T
     (fun _ ⟨_, hf⟩ ↦ mem_singleton_iff.mpr
       (hwm.eq_one_and_ae_eq_const_of_isKoopmanEigenfunction hf).1)
     (singleton_subset_iff.mpr (one_mem_koopmanPointSpectrum T hμ))
+
 /-- On a nonzero finite measure space, every weakly mixing transformation has `L²` point spectrum
 `{1}`. -/
 theorem IsWeaklyMixing.koopmanL2PointSpectrum_eq_singleton (hwm : IsWeaklyMixing T μ)
@@ -671,8 +722,10 @@ theorem koopmanPointSpectrum_add_left_eq_range {a : AddCircle p} (ha : addOrderO
     simpa using congrArg conj hvn
   refine hv0 (fourierBasis.repr.injective ?_)
   ext n; simpa [fourierBasis.repr_apply_apply] using horth n
+
 private lemma fourier_one_injective : Function.Injective (@fourier p 1) := fun _ _ hxy ↦
   AddCircle.injective_toCircle hp.out.ne' (Subtype.ext (by simpa only [fourier_one] using hxy))
+
 private lemma infinite_range_fourier_of_addOrderOf_eq_zero {a : AddCircle p}
     (ha : addOrderOf a = 0) : (Set.range (fun n : ℤ ↦ fourier n a)).Infinite := by
   refine Set.infinite_range_of_injective fun m n hmn ↦ ?_
@@ -681,6 +734,7 @@ private lemma infinite_range_fourier_of_addOrderOf_eq_zero {a : AddCircle p}
   by_contra hne
   exact (addOrderOf_eq_zero_iff.mp ha)
     (isOfFinAddOrder_iff_zsmul_eq_zero.mpr ⟨m - n, sub_ne_zero.mpr hne, hsmul⟩)
+
 private lemma pow_eq_one_of_mem_koopmanPointSpectrum_add_left_of_nsmul_eq_zero
     {a : AddCircle p} {q : ℕ} (hq0 : q • a = 0) {c : ℂ}
     (hc : c ∈ koopmanPointSpectrum (a + ·) (@haarAddCircle p hp)) : c ^ q = 1 := by

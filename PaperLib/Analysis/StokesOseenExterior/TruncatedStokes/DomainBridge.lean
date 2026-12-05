@@ -9,7 +9,7 @@ import Mathlib.Topology.Connected.PathConnected
 import TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
-# Truncated Exterior Domain Geometry, Rotated $C^{1,1}$ Charts, and Partitions of Unity
+# Truncated Exterior Domain Geometry and Coordinate Isometry
 
 This module establishes the geometric infrastructure for a truncated connected exterior $C^{1,1}$
 domain $\Omega_R = \Omega \cap B(0, R) \subset \mathbb{R}^3$ ($\Omega^c \subset B(0, R)$):
@@ -17,18 +17,12 @@ domain $\Omega_R = \Omega \cap B(0, R) \subset \mathbb{R}^3$ ($\Omega^c \subset 
 1. **Coordinate isometry `tsEuc3ToProd`**: canonical linear isometry equivalence
    $\mathbb{R}^3 \simeq_{\ell^2} \mathbb{R} \times \mathbb{R}^2$ aligning the third coordinate
    `verticalCoord` with the first factor of `TauCeti`'s `WithLp 2 (ℝ × E)` convention, together
-   with Lebesgue measure preservation.
+   with Lebesgue measure preservation and boundary cylinder correspondence.
 2. **Truncated domain geometry**: strict obstacle inclusion $\Omega^c \subset B(0, r_1)$
    ($0 < r_1 < R$), open spherical shell inclusion, topological connectedness of $\Omega_R$,
-   disjoint frontier decomposition $\partial\Omega_R = \partial\Omega \cup \partial B(0, R)$,
-   uniform $C^{1,1}$ boundary regularity `HasCkHolderBoundary 1 1 r₀ M ΩR`, and Lipschitz domain
-   membership `(tsEuc3ToProd '' ΩR).IsLipschitzDomainWith L`.
-3. **Zero-slope rotated $C^{1,1}$ charts and finite smooth partition of unity**: for any
-   prescribed slope bound $\varepsilon > 0$, every boundary point $z \in \partial\Omega_R$ admits
-   a rotated rigid frame and globally $C^{1,1}$ compactly supported graph profile $\psi$ with
-   $\psi(0) = 0$, $D\psi(0) = 0$, $\|D\psi\|_\infty \le \varepsilon$, and a uniform Lipschitz bound
-   on $D\psi$ independent of $\varepsilon$; patching these charts yields a finite smooth partition
-   of unity on $\overline{\Omega_R}$.
+   frontier decomposition $\partial\Omega_R = \partial\Omega \cup \partial B(0, R)$, uniform
+   $C^{1,1}$ boundary regularity `HasCkHolderBoundary 1 1 r₀ M (truncatedDomain Ω R)`, and
+   transport of `HasLipschitzBoundary` to `(tsEuc3ToProd '' D).IsLipschitzDomainWith`.
 -/
 
 public section

@@ -66,7 +66,9 @@ namespace PaperLib.Analysis.HarmonicAnalysis.DecouplingOscillatoryCore
 open PaperLib.DispersiveDivergence
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private lemma two_pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+
 private lemma norm_exp_I_real (r : ℝ) : ‖Complex.exp (Complex.I * (r : ℂ))‖ = 1 := by
   rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
 

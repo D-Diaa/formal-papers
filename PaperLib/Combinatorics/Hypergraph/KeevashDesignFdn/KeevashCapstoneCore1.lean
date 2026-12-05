@@ -1114,7 +1114,7 @@ theorem exists_posBoundedFracDecomp_of_isCliqueQuasirandom {V : Type*} [Fintype 
   refine ⟨w, _, _, ?_, hw⟩
   positivity
 
-/-! ## Section 4: Simple Designs (`λ = 1`) — Affine Geometries and Steiner Triple Systems -/
+/-! ## Section 4: Simple Designs (`λ = 1`) — Affine Geometries and STS Preliminaries -/
 
 private lemma hasCliqueDecomp_completeRGraph_map {V W : Type*} [Fintype V] [DecidableEq V]
     [Fintype W] [DecidableEq W] (e : V ≃ W) {r q lam : ℕ}

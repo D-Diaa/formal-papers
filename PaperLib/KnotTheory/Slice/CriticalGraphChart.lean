@@ -41,7 +41,9 @@ open TauCeti TauCeti.SmoothEmbedding
 attribute [local instance] finrank_euclideanSpace_fin_succ_fact
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev R4 := EuclideanSpace ℝ (Fin 4)
+
 private abbrev S3 := sphere (0 : R4) 1
 
 /-! ### 1. Centered Euclidean Chart on `Circle × ℝ` -/
@@ -62,12 +64,15 @@ private def centeredChart (p₀ : Circle × ℝ) : OpenPartialHomeomorph (Circle
 
 private lemma mem_centeredChart_source (p₀ : Circle × ℝ) : p₀ ∈ (centeredChart p₀).source := by
   simp [centeredChart, mem_chart_source]
+
 private lemma centeredChart_apply_self (p₀ : Circle × ℝ) : centeredChart p₀ p₀ = 0 := by
   simp [centeredChart]
+
 private lemma zero_mem_centeredChart_target (p₀ : Circle × ℝ) :
     (0 : R2) ∈ (centeredChart p₀).target := by
   simpa [centeredChart_apply_self p₀] using
     (centeredChart p₀).map_source (mem_centeredChart_source p₀)
+
 private lemma centeredChart_symm_zero (p₀ : Circle × ℝ) : (centeredChart p₀).symm 0 = p₀ := by
   simpa [centeredChart_apply_self p₀] using
     (centeredChart p₀).left_inv (mem_centeredChart_source p₀)

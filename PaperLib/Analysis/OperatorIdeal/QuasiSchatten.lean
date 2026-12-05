@@ -51,30 +51,40 @@ variable {𝕜 E F G H : Type*} [NontriviallyNormedField 𝕜]
 /-- The **quasi-Schatten $p$-gauge**: $(\sum_n a_n(T)^p)^{1/p}$ for $p > 0$, and $\infty$ else. -/
 def schattenQuasiGauge (p : ℝ) (T : E →L[𝕜] F) : ℝ≥0∞ :=
   if 0 < p then (∑' n : ℕ, (T.singularValue n : ℝ≥0∞) ^ p) ^ (1 / p) else ⊤
+
 theorem schattenQuasiGauge_def (p : ℝ) (T : E →L[𝕜] F) : T.schattenQuasiGauge p =
     if 0 < p then (∑' n : ℕ, (T.singularValue n : ℝ≥0∞) ^ p) ^ (1 / p) else ⊤ := by
   rw [schattenQuasiGauge]
+
 theorem schattenQuasiGauge_of_pos {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     T.schattenQuasiGauge p = (∑' n : ℕ, (T.singularValue n : ℝ≥0∞) ^ p) ^ (1 / p) := by
   rw [schattenQuasiGauge_def, ite_eq_left_iff.mpr fun h ↦ absurd hp h]
+
 @[simp, grind =] theorem schattenQuasiGauge_of_nonpos {p : ℝ} (hp : p ≤ 0) (T : E →L[𝕜] F) :
     T.schattenQuasiGauge p = ⊤ := by
   rw [schattenQuasiGauge_def, ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hp)]
+
 /-- Membership in the **quasi-Schatten class $\mathcal{S}_p$** ($0 < p < \infty$), guarded by
 `0 < p` so nonpositive exponents yield `False`. -/
 def MemSchatten (p : ℝ) (T : E →L[𝕜] F) : Prop :=
   0 < p ∧ Summable fun n : ℕ ↦ (T.singularValue n : ℝ) ^ p
+
 theorem memSchatten_def (p : ℝ) (T : E →L[𝕜] F) : T.MemSchatten p ↔
     0 < p ∧ Summable fun n : ℕ ↦ (T.singularValue n : ℝ) ^ p := by rw [MemSchatten]
+
 @[simp, grind =] theorem memSchatten_iff {p : ℝ} {T : E →L[𝕜] F} : T.MemSchatten p ↔
     0 < p ∧ Summable fun n : ℕ ↦ (T.singularValue n : ℝ) ^ p := memSchatten_def p T
+
 theorem MemSchatten.pos {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemSchatten p) : 0 < p :=
   (memSchatten_def p T).mp hT |>.1
+
 theorem MemSchatten.summable {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemSchatten p) :
     Summable fun n : ℕ ↦ (T.singularValue n : ℝ) ^ p := (memSchatten_def p T).mp hT |>.2
+
 theorem MemSchatten.summable_nnreal {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemSchatten p) :
     Summable fun n : ℕ ↦ T.singularValue n ^ p := by
   rw [← NNReal.summable_coe]; simpa only [NNReal.coe_rpow] using hT.summable
+
 theorem memSchatten_iff_tsum_ne_top {p : ℝ} {T : E →L[𝕜] F} :
     T.MemSchatten p ↔ 0 < p ∧ (∑' n : ℕ, (T.singularValue n : ℝ≥0∞) ^ p) ≠ ⊤ := by
   rw [memSchatten_iff]; refine and_congr_right fun hp ↦ ?_
@@ -82,22 +92,28 @@ theorem memSchatten_iff_tsum_ne_top {p : ℝ} {T : E →L[𝕜] F} :
       fun n : ℕ ↦ ((T.singularValue n ^ p : ℝ≥0) : ℝ≥0∞) from
       funext fun n ↦ (ENNReal.coe_rpow_of_nonneg _ hp.le).symm,
     ENNReal.tsum_coe_ne_top_iff_summable, ← NNReal.summable_coe]; simp only [NNReal.coe_rpow]
+
 theorem MemSchatten.tsum_ne_top {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemSchatten p) :
     (∑' n : ℕ, (T.singularValue n : ℝ≥0∞) ^ p) ≠ ⊤ := (memSchatten_iff_tsum_ne_top.mp hT).2
+
 theorem memSchatten_iff_schattenQuasiGauge_lt_top (p : ℝ) (T : E →L[𝕜] F) :
     T.MemSchatten p ↔ T.schattenQuasiGauge p < ⊤ := by
   by_cases hp : 0 < p
   · rw [memSchatten_iff_tsum_ne_top, schattenQuasiGauge_of_pos hp, lt_top_iff_ne_top, ne_eq, ne_eq,
       ENNReal.rpow_eq_top_iff_of_pos (one_div_pos.mpr hp)]; simp [hp]
   · rw [memSchatten_iff, schattenQuasiGauge_of_nonpos (not_lt.mp hp)]; simp [hp]
+
 theorem not_memSchatten_of_nonpos {p : ℝ} (hp : p ≤ 0) (T : E →L[𝕜] F) : ¬ T.MemSchatten p :=
   fun h ↦ (not_lt.mpr hp) h.pos
+
 theorem schattenQuasiGauge_zero {p : ℝ} (hp : 0 < p) :
     (0 : E →L[𝕜] F).schattenQuasiGauge p = 0 := by
   rw [schattenQuasiGauge_of_pos hp]; simp [ENNReal.zero_rpow_of_pos hp, hp]
+
 theorem memSchatten_zero {p : ℝ} (hp : 0 < p) : (0 : E →L[𝕜] F).MemSchatten p :=
   (memSchatten_iff_schattenQuasiGauge_lt_top p 0).mpr <|
     (schattenQuasiGauge_zero hp).trans_lt ENNReal.zero_lt_top
+
 /-- The quasi-Schatten $p$-gauge dominates the extended operator norm for all $p \in \mathbb{R}$. -/
 theorem enorm_le_schattenQuasiGauge (p : ℝ) (T : E →L[𝕜] F) : ‖T‖ₑ ≤ T.schattenQuasiGauge p := by
   by_cases hp : 0 < p
@@ -105,6 +121,7 @@ theorem enorm_le_schattenQuasiGauge (p : ℝ) (T : E →L[𝕜] F) : ‖T‖ₑ 
     simpa [eNorm_eq_nnNorm, singularValue_zero] using
       le_tsum (f := fun n : ℕ ↦ (T.singularValue n : ℝ≥0∞) ^ p) 0
   · rw [schattenQuasiGauge_of_nonpos (not_lt.mp hp)]; exact le_top
+
 /-- Scalar homogeneity of `schattenQuasiGauge p` for $p > 0$. -/
 theorem schattenQuasiGauge_smul {p : ℝ} (hp : 0 < p) (c : 𝕜) (T : E →L[𝕜] F) :
     (c • T).schattenQuasiGauge p = ‖c‖ₑ * T.schattenQuasiGauge p := by
@@ -115,17 +132,21 @@ theorem schattenQuasiGauge_smul {p : ℝ} (hp : 0 < p) (c : 𝕜) (T : E →L[�
           ENNReal.mul_rpow_of_nonneg _ _ hp.le],
     ENNReal.tsum_mul_left, ENNReal.mul_rpow_of_nonneg _ _ (one_div_nonneg.mpr hp.le),
     ← ENNReal.rpow_mul, mul_one_div_cancel hp.ne', ENNReal.rpow_one]
+
 theorem MemSchatten.smul {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemSchatten p) (c : 𝕜) :
     (c • T).MemSchatten p := by
   rw [memSchatten_iff_schattenQuasiGauge_lt_top, schattenQuasiGauge_smul hT.pos]
   exact ENNReal.mul_lt_top eNorm_lt_top ((memSchatten_iff_schattenQuasiGauge_lt_top p T).mp hT)
+
 @[simp, grind =] theorem schattenQuasiGauge_neg (p : ℝ) (T : E →L[𝕜] F) :
     (-T).schattenQuasiGauge p = T.schattenQuasiGauge p := by
   by_cases hp : 0 < p
   · rw [← neg_one_smul 𝕜 T, schattenQuasiGauge_smul hp, eNorm_neg, eNorm_one, one_mul]
   · simp [not_lt.mp hp]
+
 theorem MemSchatten.neg {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemSchatten p) : (-T).MemSchatten p := by
   simpa only [memSchatten_iff_schattenQuasiGauge_lt_top, schattenQuasiGauge_neg] using hT
+
 private theorem schattenQuasiGauge_le_mul_of_sv_le {p : ℝ} (hp : 0 < p) {c : ℝ≥0}
     {S : E →L[𝕜] F} {T : G →L[𝕜] H} (h : ∀ n, S.singularValue n ≤ c * T.singularValue n) :
     S.schattenQuasiGauge p ≤ (c : ℝ≥0∞) * T.schattenQuasiGauge p := by
@@ -136,38 +157,47 @@ private theorem schattenQuasiGauge_le_mul_of_sv_le {p : ℝ} (hp : 0 < p) {c : �
       ENNReal.tsum_mul_left) (one_div_nonneg.mpr hp.le)).trans_eq ?_
   rw [ENNReal.mul_rpow_of_nonneg _ _ (one_div_nonneg.mpr hp.le), ← ENNReal.rpow_mul,
     mul_one_div_cancel hp.ne', ENNReal.rpow_one]
+
 theorem schattenQuasiGauge_comp_le_left {p : ℝ} (hp : 0 < p) (A : F →L[𝕜] G) (T : E →L[𝕜] F) :
     (A.comp T).schattenQuasiGauge p ≤ ‖A‖ₑ * T.schattenQuasiGauge p :=
   eNorm_eq_nnNorm A ▸ schattenQuasiGauge_le_mul_of_sv_le hp (A.singularValue_comp_le_left T)
+
 theorem schattenQuasiGauge_comp_le_right {p : ℝ} (hp : 0 < p) (T : F →L[𝕜] G) (B : E →L[𝕜] F) :
     (T.comp B).schattenQuasiGauge p ≤ T.schattenQuasiGauge p * ‖B‖ₑ := by
   rw [mul_comm, eNorm_eq_nnNorm]; exact schattenQuasiGauge_le_mul_of_sv_le hp fun n ↦
     (T.singularValue_comp_le_right B n).trans_eq (mul_comm _ _)
+
 /-- Two-sided ideal inequality for `schattenQuasiGauge p` ($p > 0$). -/
 theorem schattenQuasiGauge_comp_comp_le {p : ℝ} (hp : 0 < p) (A : G →L[𝕜] H) (T : F →L[𝕜] G)
     (B : E →L[𝕜] F) : (A.comp (T.comp B)).schattenQuasiGauge p ≤
       ‖A‖ₑ * T.schattenQuasiGauge p * ‖B‖ₑ :=
   (schattenQuasiGauge_comp_le_left hp A (T.comp B)).trans <| by
     rw [mul_assoc]; exact mul_le_mul_right (schattenQuasiGauge_comp_le_right hp T B) ‖A‖ₑ
+
 theorem MemSchatten.comp_left {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemSchatten p) (A : F →L[𝕜] G) :
     (A.comp T).MemSchatten p := (memSchatten_iff_schattenQuasiGauge_lt_top p _).mpr <|
   (schattenQuasiGauge_comp_le_left hT.pos A T).trans_lt <|
     ENNReal.mul_lt_top eNorm_lt_top ((memSchatten_iff_schattenQuasiGauge_lt_top p T).mp hT)
+
 theorem MemSchatten.comp_right {p : ℝ} {T : F →L[𝕜] G} (hT : T.MemSchatten p) (B : E →L[𝕜] F) :
     (T.comp B).MemSchatten p := (memSchatten_iff_schattenQuasiGauge_lt_top p _).mpr <|
   (schattenQuasiGauge_comp_le_right hT.pos T B).trans_lt <|
     ENNReal.mul_lt_top ((memSchatten_iff_schattenQuasiGauge_lt_top p T).mp hT) eNorm_lt_top
+
 theorem MemSchatten.comp_comp {p : ℝ} {T : F →L[𝕜] G} (hT : T.MemSchatten p) (A : G →L[𝕜] H)
     (B : E →L[𝕜] F) : (A.comp (T.comp B)).MemSchatten p := (hT.comp_right B).comp_left A
+
 /-- Invariance of `schattenQuasiGauge p` under linear isometric equivalences. -/
 @[simp, grind =] theorem schattenQuasiGauge_comp_linearIsometryEquiv (p : ℝ) (T : E →L[𝕜] F)
     (e : G ≃ₗᵢ[𝕜] E) (f : F ≃ₗᵢ[𝕜] H) : (f.toLinearIsometry.toContinuousLinearMap ∘L T ∘L
       e.toLinearIsometry.toContinuousLinearMap).schattenQuasiGauge p = T.schattenQuasiGauge p := by
   simp only [schattenQuasiGauge_def, singularValue_comp_linearIsometryEquiv]
+
 @[grind =] theorem memSchatten_comp_linearIsometryEquiv_iff (p : ℝ) (T : E →L[𝕜] F)
     (e : G ≃ₗᵢ[𝕜] E) (f : F ≃ₗᵢ[𝕜] H) : (f.toLinearIsometry.toContinuousLinearMap ∘L T ∘L
       e.toLinearIsometry.toContinuousLinearMap).MemSchatten p ↔ T.MemSchatten p := by
   simp only [memSchatten_iff_schattenQuasiGauge_lt_top, schattenQuasiGauge_comp_linearIsometryEquiv]
+
 /-- Every finite-rank operator belongs to $\mathcal{S}_p$ for every $p > 0$. -/
 theorem memSchatten_of_rank_le {p : ℝ} (hp : 0 < p) {T : E →L[𝕜] F} {n : ℕ} (hT : T.rank ≤ n) :
     T.MemSchatten p := (memSchatten_def p T).mpr ⟨hp,
@@ -175,6 +205,7 @@ theorem memSchatten_of_rank_le {p : ℝ} (hp : 0 < p) {T : E →L[𝕜] F} {n : 
     rw [singularValue_eq_zero_of_rank_le
       (hT.trans (by exact_mod_cast (not_lt.mp (Finset.mem_range.not.mp hk)))),
       NNReal.coe_zero, Real.zero_rpow hp.ne']⟩
+
 private theorem tsum_singularValue_add_rpow_le_of_mul {p : ℝ} (hp : 0 < p) {C : ℝ≥0∞}
     (hpow : ∀ a b : ℝ≥0∞, (a + b) ^ p ≤ C * (a ^ p + b ^ p)) (S T : E →L[𝕜] F) :
     ∑' k : ℕ, ((S + T).singularValue k : ℝ≥0∞) ^ p ≤ 2 * C *
@@ -191,6 +222,7 @@ private theorem tsum_singularValue_add_rpow_le_of_mul {p : ℝ} (hp : 0 < p) {C 
   rw [← tsum_even_add_odd CompleteLattice.summable CompleteLattice.summable]
   refine (add_le_add (tsum_le_tsum heven) (tsum_le_tsum hodd)).trans_eq ?_
   rw [ENNReal.tsum_mul_left, tsum_add, ← two_mul, mul_assoc]
+
 /-- **Quasi-triangle $p$-power sum inequality ($0 < p \le 1$)**:
 $\sum_k a_k(S + T)^p \le 2 (\sum_n a_n(S)^p + \sum_n a_n(T)^p)$. -/
 theorem tsum_singularValue_add_rpow_le_of_le_one {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1)
@@ -199,6 +231,7 @@ theorem tsum_singularValue_add_rpow_le_of_le_one {p : ℝ} (hp : 0 < p) (hp1 : p
         ∑' n : ℕ, (T.singularValue n : ℝ≥0∞) ^ p) := by
   simpa only [mul_one] using tsum_singularValue_add_rpow_le_of_mul hp (C := 1)
     (fun a b ↦ by simpa only [one_mul] using ENNReal.rpow_add_le_add_rpow a b hp.le hp1) S T
+
 /-- General quasi-triangle $p$-power sum inequality valid for all $p > 0$. -/
 theorem tsum_singularValue_add_rpow_le {p : ℝ} (hp : 0 < p) (S T : E →L[𝕜] F) :
     ∑' k : ℕ, ((S + T).singularValue k : ℝ≥0∞) ^ p ≤ 2 * (2 : ℝ≥0∞) ^ p *
@@ -208,14 +241,17 @@ theorem tsum_singularValue_add_rpow_le {p : ℝ} (hp : 0 < p) (S T : E →L[𝕜
       (by rw [two_mul]; exact add_le_add (le_max_left _ _) (le_max_right _ _)) hp.le).trans <| by
         rw [ENNReal.mul_rpow_of_nonneg _ _ hp.le]; gcongr
         rcases le_total a b with h | h <;> simp [h]) S T
+
 theorem MemSchatten.add {p : ℝ} {S T : E →L[𝕜] F} (hS : S.MemSchatten p) (hT : T.MemSchatten p) :
     (S + T).MemSchatten p := memSchatten_iff_tsum_ne_top.mpr ⟨hS.pos, ne_top_of_le_ne_top
   (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top
     (ENNReal.rpow_ne_top_of_nonneg hS.pos.le ENNReal.ofNat_ne_top))
     (ENNReal.add_ne_top.mpr ⟨hS.tsum_ne_top, hT.tsum_ne_top⟩))
   (tsum_singularValue_add_rpow_le hS.pos S T)⟩
+
 theorem MemSchatten.sub {p : ℝ} {S T : E →L[𝕜] F} (hS : S.MemSchatten p) (hT : T.MemSchatten p) :
     (S - T).MemSchatten p := by rw [sub_eq_add_neg]; exact hS.add hT.neg
+
 variable (𝕜 E F) in
 /-- The **quasi-Schatten submodule** $\mathcal{S}_p(E, F) \subseteq \mathcal{L}(E, F)$ ($p > 0$). -/
 def schattenSubmodule (p : ℝ) (hp : 0 < p) : Submodule 𝕜 (E →L[𝕜] F) where
@@ -223,17 +259,21 @@ def schattenSubmodule (p : ℝ) (hp : 0 < p) : Submodule 𝕜 (E →L[𝕜] F) w
   zero_mem' := memSchatten_zero hp
   add_mem' hS hT := hS.add hT
   smul_mem' c _ hT := hT.smul c
+
 @[simp, grind =] theorem mem_schattenSubmodule_iff {p : ℝ} (hp : 0 < p) (T : E →L[𝕜] F) :
     T ∈ schattenSubmodule 𝕜 E F p hp ↔ T.MemSchatten p := Iff.rfl
+
 /-- **Exponent monotonicity**: $\|T\|_{\mathcal{S}_q} \le \|T\|_{\mathcal{S}_p}$ ($0 < p \le q$). -/
 theorem schattenQuasiGauge_le_of_le {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (T : E →L[𝕜] F) :
     T.schattenQuasiGauge q ≤ T.schattenQuasiGauge p := by
   rw [schattenQuasiGauge_of_pos (hp.trans_le hpq), schattenQuasiGauge_of_pos hp]
   exact ENNReal.Lq_le_Lp_tsum (fun n ↦ (T.singularValue n : ℝ≥0∞)) hp hpq
+
 theorem MemSchatten.mono_exponent {p q : ℝ} {T : E →L[𝕜] F} (hpq : p ≤ q) (hT : T.MemSchatten p) :
     T.MemSchatten q := (memSchatten_iff_schattenQuasiGauge_lt_top q T).mpr <|
   (schattenQuasiGauge_le_of_le hT.pos hpq T).trans_lt
     ((memSchatten_iff_schattenQuasiGauge_lt_top p T).mp hT)
+
 /-- Lower semicontinuity of `schattenQuasiGauge p` in the operator-norm topology ($p > 0$). -/
 theorem lowerSemicontinuous_schattenQuasiGauge {p : ℝ} (hp : 0 < p) :
     LowerSemicontinuous (schattenQuasiGauge p : (E →L[𝕜] F) → ℝ≥0∞) := by
@@ -244,6 +284,7 @@ theorem lowerSemicontinuous_schattenQuasiGauge {p : ℝ} (hp : 0 < p) :
     (lowerSemicontinuous_tsum fun n ↦ (ENNReal.continuous_rpow_const.comp
       (ENNReal.continuous_coe.comp (continuous_singularValue n))).lowerSemicontinuous)
     fun _ _ hle ↦ ENNReal.rpow_le_rpow hle (one_div_nonneg.mpr hp.le)
+
 /-- The approximation numbers of any quasi-Schatten operator tend to zero. -/
 theorem MemSchatten.tendsto_singularValue {p : ℝ} {T : E →L[𝕜] F} (hT : T.MemSchatten p) :
     Tendsto T.singularValue atTop (𝓝 0) := by
@@ -272,16 +313,19 @@ theorem schattenQuasiGauge_eq_gauge_schatten {p : ℝ} (hp : 1 ≤ p) (T : E →
     T.schattenQuasiGauge p = (TauCeti.OperatorIdealFamily.schatten 𝕜 p hp).gauge T := by
   rw [schattenQuasiGauge_of_pos (zero_lt_one.trans_le hp),
     TauCeti.OperatorIdealFamily.gauge_schatten]
+
 /-- For $1 \le p < \infty$, `MemSchatten p` coincides with `TauCeti`'s Schatten submodule. -/
 theorem memSchatten_iff_mem_finiteSubmodule_schatten {p : ℝ} (hp : 1 ≤ p) (T : E →L[𝕜] F) :
     T.MemSchatten p ↔
       T ∈ ((TauCeti.OperatorIdealFamily.schatten 𝕜 p hp).operatorGauge E F).finiteSubmodule := by
   rw [TauCeti.OperatorIdealFamily.mem_finiteSubmodule_schatten_iff, memSchatten_iff,
     ← NNReal.summable_coe]; simp only [NNReal.coe_rpow, zero_lt_one.trans_le hp, true_and]
+
 /-- Adjoint invariance of `schattenQuasiGauge p` on Hilbert spaces. -/
 @[simp, grind =] theorem schattenQuasiGauge_adjoint (p : ℝ) (T : E →L[𝕜] F) :
     (T†).schattenQuasiGauge p = T.schattenQuasiGauge p := by
   simp only [schattenQuasiGauge_def, singularValue_adjoint]
+
 @[grind =] theorem memSchatten_adjoint_iff (p : ℝ) (T : E →L[𝕜] F) :
     (T†).MemSchatten p ↔ T.MemSchatten p := by
   simp only [memSchatten_iff_schattenQuasiGauge_lt_top, schattenQuasiGauge_adjoint]
@@ -294,6 +338,7 @@ private theorem le_decreasingMerge_left {a b : ℕ → ℝ≥0} (ha : Antitone a
     (n : ℕ) : a n ≤ TauCeti.decreasingMerge a b n :=
   (TauCeti.le_decreasingMerge_iff ha hb).mpr
     ⟨n + 1, 0, rfl, fun _ hk ↦ ha (Nat.lt_succ_iff.mp hk), fun _ h ↦ absurd h (Nat.not_lt_zero _)⟩
+
 private theorem count_setOf_le_decreasingMerge {a b : ℕ → ℝ≥0} (ha : Antitone a) (hb : Antitone b)
     (s : ℝ≥0) : Measure.count {n : ℕ | s ≤ TauCeti.decreasingMerge a b n} =
       Measure.count {n : ℕ | s ≤ a n} + Measure.count {n : ℕ | s ≤ b n} := by
@@ -332,6 +377,7 @@ private theorem count_setOf_le_decreasingMerge {a b : ℕ → ℝ≥0} (ha : Ant
         exact (hall hb hfb n).trans (le_decreasingMerge_left hb ha n)
   · rw [Measure.count_apply_infinite hfa, top_add, Measure.count_apply_infinite]
     exact Set.infinite_univ.mono fun n _ ↦ (hall ha hfa n).trans (le_decreasingMerge_left ha hb n)
+
 /-- **Additivity of power sums under generalized decreasing merge**: for any antitone sequences
 `a b : ℕ → ℝ≥0` and $p > 0$, $\sum_n (a \sqcup_\downarrow b)_n^p = \sum_n a_n^p + \sum_n b_n^p$. -/
 theorem tsum_decreasingMerge_rpow {a b : ℕ → ℝ≥0} (ha : Antitone a) (hb : Antitone b)
@@ -356,17 +402,21 @@ theorem tsum_decreasingMerge_rpow {a b : ℕ → ℝ≥0} (ha : Antitone a) (hb 
 end DecreasingMergeSum
 section DirectSum
 private theorem two_toReal_pos : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+
 private theorem lp_two_norm_sq {α : Type*} {G : α → Type*} [∀ a, NormedAddCommGroup (G a)]
     (z : lp G 2) : ‖z‖ ^ 2 = ∑' a, ‖z a‖ ^ 2 := by
   simpa [Real.rpow_two] using lp.norm_rpow_eq_tsum two_toReal_pos z
+
 private theorem eq_of_sq_eq_of_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a ^ 2 = b ^ 2) :
     a = b := by nlinarith
+
 private theorem summable_rpow_of_tsum_coe_ne_top {α : Type*} {f : α → ℝ≥0} {p : ℝ} (hp : 0 < p)
     (h : ∑' a : α, (f a : ℝ≥0∞) ^ p ≠ ⊤) : Summable fun a : α ↦ (f a : ℝ) ^ p := by
   rw [show (fun a : α ↦ (f a : ℝ≥0∞) ^ p) = fun a : α ↦ ((f a ^ p : ℝ≥0) : ℝ≥0∞) from
       funext fun a ↦ (ENNReal.coe_rpow_of_nonneg _ hp.le).symm,
     ENNReal.tsum_coe_ne_top_iff_summable, ← NNReal.summable_coe] at h
   simpa only [NNReal.coe_rpow] using h
+
 private def splitSingleEquiv {α 𝕜 : Type*} [RCLike 𝕜] [DecidableEq α] (G : α → Type*)
     [∀ i, NormedAddCommGroup (G i)] [∀ i, NormedSpace 𝕜 (G i)] (a : α) :
     lp G 2 ≃ₗᵢ[𝕜] WithLp 2 (G a × lp (fun i : {i : α // i ≠ a} ↦ G i.1) 2) where
@@ -398,6 +448,7 @@ private def splitSingleEquiv {α 𝕜 : Type*} [RCLike 𝕜] [DecidableEq α] (G
       hs.comp_injective Subtype.val_injective
     rw [← (Equiv.sumCompl (· = a)).tsum_eq (fun i ↦ ‖x i‖ ^ 2), Summable.tsum_sum h1 h2]
     congr 1; exact ((tsum_fintype _).trans <| by simp [Finset.univ_unique]; rfl).symm
+
 private theorem tsum_singularValue_mapCLM_trunc_card {𝕜 : Type*} [RCLike 𝕜] {p : ℝ} (hp : 0 < p) :
     ∀ (n : ℕ) {α : Type*} [DecidableEq α] {G₁ G₂ : α → Type*}
       [∀ i, NormedAddCommGroup (G₁ i)] [∀ i, InnerProductSpace 𝕜 (G₁ i)]
@@ -502,11 +553,13 @@ theorem tsum_singularValue_mapCLM_rpow (T : ∀ i, E i →L[𝕜] F i) {K : ℝ}
           (htrunc_eq s).trans_le (sum_le_tsum _))
   · rw [tsum_eq_iSup_sum]; refine iSup_le fun s ↦ ?_; rw [← htrunc_eq s]
     exact tsum_le_tsum fun n ↦ ENNReal.rpow_le_rpow (ENNReal.coe_le_coe.mpr (htrunc_le s n)) hp.le
+
 /-- Exact quasi-Schatten $p$-gauge formula for an orthogonal Hilbert direct sum ($p > 0$). -/
 theorem schattenQuasiGauge_mapCLM (T : ∀ i, E i →L[𝕜] F i) {K : ℝ} (hK : 0 ≤ K)
     (hTK : ∀ i, ‖T i‖ ≤ K) {p : ℝ} (hp : 0 < p) : (lp.mapCLM 2 T hK hTK).schattenQuasiGauge p =
       (∑' i : ι, ∑' n : ℕ, ((T i).singularValue n : ℝ≥0∞) ^ p) ^ (1 / p) := by
   rw [ContinuousLinearMap.schattenQuasiGauge_of_pos hp, tsum_singularValue_mapCLM_rpow T hK hTK hp]
+
 /-- Finite lower bound: $\sum_{i \in s} \|T_i\|^p \le \sum_n a_n(\bigoplus_i T_i)^p$. -/
 theorem sum_nnnorm_rpow_le_tsum_singularValue_mapCLM (T : ∀ i, E i →L[𝕜] F i) {K : ℝ} (hK : 0 ≤ K)
     (hTK : ∀ i, ‖T i‖ ≤ K) {p : ℝ} (hp : 0 < p) (s : Finset ι) : ∑ i ∈ s, (‖T i‖₊ : ℝ≥0∞) ^ p ≤
@@ -515,6 +568,7 @@ theorem sum_nnnorm_rpow_le_tsum_singularValue_mapCLM (T : ∀ i, E i →L[𝕜] 
   exact (Finset.sum_le_sum fun i _ ↦ by
     simpa [ContinuousLinearMap.singularValue_zero] using
       le_tsum (f := fun n : ℕ ↦ ((T i).singularValue n : ℝ≥0∞) ^ p) 0).trans (sum_le_tsum s)
+
 /-- **Direct-sum lower bound**: $\bigoplus_i T_i \in \mathcal{S}_p \implies
 \sum_i \|T_i\|^p < \infty$. -/
 theorem summable_norm_rpow_of_memSchatten_mapCLM {T : ∀ i, E i →L[𝕜] F i} {K : ℝ} {hK : 0 ≤ K}
@@ -524,6 +578,7 @@ theorem summable_norm_rpow_of_memSchatten_mapCLM {T : ∀ i, E i →L[𝕜] F i}
     ne_top_of_le_ne_top hM.tsum_ne_top <| by
       rw [tsum_eq_iSup_sum]
       exact iSup_le (sum_nnnorm_rpow_le_tsum_singularValue_mapCLM T hK hTK hM.pos)
+
 /-- **Direct-sum membership characterization**: $\bigoplus_i T_i \in \mathcal{S}_p$ iff $p > 0$,
 every $T_i \in \mathcal{S}_p$, and $\sum_i \sum_n a_n(T_i)^p < \infty$. -/
 theorem memSchatten_mapCLM_iff (T : ∀ i, E i →L[𝕜] F i) {K : ℝ} (hK : 0 ≤ K)
@@ -547,6 +602,7 @@ theorem memSchatten_mapCLM_iff (T : ∀ i, E i →L[𝕜] F i) {K : ℝ} (hK : 0
   · rw [hconv hTi, ENNReal.tsum_coe_ne_top_iff_summable, ← NNReal.summable_coe]
     exact hsum.congr fun i ↦ by
       rw [NNReal.coe_tsum]; exact (tsum_congr fun n ↦ NNReal.coe_rpow _ _).symm
+
 /-- **Direct-sum upper bound**: if $p > 0$, every $T_i \in \mathcal{S}_p$, and
 $\sum_i \sum_n a_n(T_i)^p < \infty$, then $\bigoplus_i T_i \in \mathcal{S}_p$. -/
 theorem memSchatten_mapCLM_of_summable {T : ∀ i, E i →L[𝕜] F i} {K : ℝ} {hK : 0 ≤ K}
@@ -570,14 +626,17 @@ private theorem iteratedDerivWithin_clm_comp {f : ℝ → ℂ} (L : ℂ →L[ℝ
       ((hf.differentiableOn_iteratedDerivWithin (by exact_mod_cast Nat.lt_succ_self m)
         (uniqueDiffOn_Icc zero_lt_one)) t ht).hasDerivWithinAt).derivWithin
       (uniqueDiffOn_Icc zero_lt_one t ht)
+
 private theorem ac_of_le_smul_volume_Icc {μ : Measure ℝ} {Cμ : ℝ≥0}
     (hμ : μ ≤ (Cμ : ℝ≥0∞) • volume.restrict (Set.Icc (0 : ℝ) 1)) :
     μ ≪ volume.restrict (Set.Icc (0 : ℝ) 1) :=
   fun s hs ↦ le_antisymm ((hμ s).trans (by simp [hs])) zero_le
+
 private theorem ae_mem_Icc_of_le_smul_volume_Icc {μ : Measure ℝ} {Cμ : ℝ≥0}
     (hμ : μ ≤ (Cμ : ℝ≥0∞) • volume.restrict (Set.Icc (0 : ℝ) 1)) :
     ∀ᵐ t ∂μ, t ∈ Set.Icc (0 : ℝ) 1 :=
   (ac_of_le_smul_volume_Icc hμ) (ae_restrict_mem measurableSet_Icc)
+
 /-- A jointly measurable kernel bounded by `M₀` on `[0, 1] × Y` belongs to `L²(μ ⊗ ν)` whenever
 `μ ≤ Cμ • volume.restrict [0, 1]` and `ν` is a finite measure. -/
 theorem memLp_uncurry_of_norm_le_Icc {Y : Type*} [MeasurableSpace Y] {μ : Measure ℝ}
@@ -592,6 +651,7 @@ theorem memLp_uncurry_of_norm_le_Icc {Y : Type*} [MeasurableSpace Y] {μ : Measu
     (hK_meas.mono_ac ((ac_of_le_smul_volume_Icc hμ).prod Measure.AbsolutelyContinuous.rfl)) M₀ <|
     ((Measure.quasiMeasurePreserving_fst (μ := μ) (ν := ν)).tendsto_ae.eventually
       (ae_mem_Icc_of_le_smul_volume_Icc hμ)).mono fun p hp ↦ hK_bd p.1 hp p.2
+
 private theorem norm_Lp_prod_le_of_lintegral {Y : Type*} [MeasurableSpace Y] {μ : Measure ℝ}
     {ν : Measure Y} [IsFiniteMeasure ν] {Cμ : ℝ≥0} {F : Lp ℂ 2 (μ.prod ν)} {D : ℝ} (hD : 0 ≤ D)
     (hlint : ∫⁻ p : ℝ × Y, ‖F p‖ₑ ^ (2 : ℝ) ∂(μ.prod ν) ≤
@@ -607,6 +667,7 @@ private theorem norm_Lp_prod_le_of_lintegral {Y : Type*} [MeasurableSpace Y] {μ
   rw [← ENNReal.toReal_rpow, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.coe_toReal,
     ← Measure.real_def, ENNReal.toReal_ofReal (sq_nonneg D), ← Real.sqrt_eq_rpow,
     Real.sqrt_mul (by positivity), Real.sqrt_sq hD]
+
 private theorem norm_toLp_uncurry_le_of_norm_le_Icc {Y : Type*} [MeasurableSpace Y] {μ : Measure ℝ}
     {ν : Measure Y} [IsFiniteMeasure ν] {Cμ : ℝ≥0}
     (hμ : μ ≤ (Cμ : ℝ≥0∞) • volume.restrict (Set.Icc (0 : ℝ) 1)) {K : ℝ → Y → ℂ} {M₀ : ℝ}
@@ -623,9 +684,11 @@ private theorem norm_toLp_uncurry_le_of_norm_le_Icc {Y : Type*} [MeasurableSpace
   refine (lintegral_mono_ae hbound).trans ?_
   rw [lintegral_const, ← Set.univ_prod_univ, Measure.prod_prod, mul_comm (ENNReal.ofReal _)]
   gcongr; exact (hμ Set.univ).trans_eq (by simp [Real.volume_Icc])
+
 private theorem intervalIntegral_eq_setIntegral_Icc {f : ℝ → ℝ} :
     ∫ t in (0 : ℝ)..1, f t = ∫ t, f t ∂(volume.restrict (Set.Icc (0 : ℝ) 1)) := by
   rw [intervalIntegral.integral_of_le zero_le_one, Measure.restrict_congr_set Ioc_ae_eq_Icc]
+
 private theorem rank_sum_smulRight_le {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     (ℓ : ℕ → E →L[𝕜] 𝕜) (u : ℕ → F) (N : ℕ) :
@@ -640,6 +703,7 @@ private theorem rank_sum_smulRight_le {𝕜 E F : Type*} [NontriviallyNormedFiel
       (Submodule.subset_span (Finset.mem_coe.mpr (Finset.mem_image_of_mem u hj)))
   exact (Submodule.rank_mono hsub).trans ((rank_span_finset_le _).trans
     (Nat.cast_le.mpr (Finset.card_image_le.trans (Finset.card_range N).le)))
+
 private theorem aestronglyMeasurable_legendreCoeff_comp {Y : Type*} [MeasurableSpace Y]
     {ν : Measure Y} [IsFiniteMeasure ν] {K : ℝ → Y → ℂ} (L : ℂ →L[ℝ] ℝ)
     (hK_meas : AEStronglyMeasurable (Function.uncurry K)
@@ -653,6 +717,7 @@ private theorem aestronglyMeasurable_legendreCoeff_comp {Y : Type*} [MeasurableS
   exact hprod.prod_swap.integral_prod_right'.congr <| .of_forall fun y ↦ by
     dsimp only [Function.comp_apply, Prod.swap_prod_mk]
     rw [Polynomial.legendreCoeff_def, intervalIntegral_eq_setIntegral_Icc]
+
 private theorem abs_legendreCoeff_le_of_bound {f : ℝ → ℝ} {M₀ : ℝ} (hM₀ : 0 ≤ M₀)
     (hf : ∀ t ∈ Set.Icc (0 : ℝ) 1, |f t| ≤ M₀) (j : ℕ) :
     |Polynomial.legendreCoeff f j| ≤ M₀ * Real.sqrt (2 * (j : ℝ) + 1) := by
@@ -664,6 +729,7 @@ private theorem abs_legendreCoeff_le_of_bound {f : ℝ → ℝ} {M₀ : ℝ} (hM
       by rw [abs_mul]; exact mul_le_mul (hf t ht)
           (Polynomial.abs_shiftedLegendreOrthonormal_le j ht) (abs_nonneg _) hM₀).trans_eq (by simp)
   · rw [intervalIntegral.integral_undef hint]; positivity
+
 private theorem hilbertSchmidtIntegralCLM_prodMul {Y : Type*} [MeasurableSpace Y]
     {μ : Measure ℝ} {ν : Measure Y} [SFinite ν] (u : Lp ℂ 2 μ) (v : Lp ℂ 2 ν) :
     hilbertSchmidtIntegralCLM (Lp.prodMul u v) = (innerSL ℂ (star v)).smulRight u := by
@@ -680,6 +746,7 @@ private theorem hilbertSchmidtIntegralCLM_prodMul {Y : Type*} [MeasurableSpace Y
         integral_congr_ae ((Lp.coeFn_star v).mono fun y hy ↦ by
           dsimp only; rw [hy, Pi.star_apply, RCLike.inner_apply, RCLike.star_def,
             RingHomCompTriple.comp_apply, RingHom.id_apply, mul_comm])
+
 private theorem norm_sub_legendreApprox_le {Y : Type*} [MeasurableSpace Y] {μ : Measure ℝ}
     {ν : Measure Y} [IsFiniteMeasure ν] {Cμ : ℝ≥0}
     (hμ : μ ≤ (Cμ : ℝ≥0∞) • volume.restrict (Set.Icc (0 : ℝ) 1)) {K : ℝ → Y → ℂ} {k : ℕ}
@@ -726,6 +793,7 @@ private theorem norm_sub_legendreApprox_le {Y : Type*} [MeasurableSpace Y] {μ :
         exact ENNReal.ofReal_le_ofReal (hfiber y)
     _ = (Cμ : ℝ≥0∞) * ν Set.univ * ENNReal.ofReal (2 * E ^ 2) := by
         rw [lintegral_const, mul_comm (ENNReal.ofReal _), mul_assoc]
+
 /-- **Algebraic singular-value decay for $C^m$-smooth-left integral kernels**: for every $m \ge 1$,
 there exists $C_m > 0$ such that for any finite measure space $(Y, \nu)$, $\mu \le C_\mu \cdot
 \mathrm{vol}|_{[0, 1]}$, and bounded jointly measurable $K$ with $t \mapsto K(t, y) \in C^m([0, 1])$
@@ -850,6 +918,7 @@ theorem exists_const_singularValue_hilbertSchmidtIntegralCLM_le_of_contDiffOn (m
           (Real.sqrt 2 * (CJ * B * ((2 : ℝ) ^ m * (k : ℝ) ^ (-(m : ℝ))))) := by gcongr
     _ = (2 : ℝ) ^ m * CJ * Real.sqrt 2 * Real.sqrt ((Cμ : ℝ) * ν.real Set.univ) * B *
           (k : ℝ) ^ (-(m : ℝ)) := by ring
+
 /-- **Quasi-Schatten criterion for $C^m$-smooth-left integral kernels ($p > 1 / m$, including
 $0 < p < 1$ for $m \ge 2$)**: under the hypotheses of
 `exists_const_singularValue_hilbertSchmidtIntegralCLM_le_of_contDiffOn`, $\mathcal{T}_K \in
@@ -929,7 +998,9 @@ theorem memSchatten_diagonalCLM_ofAntitone_iff {𝕜 : Type*} [RCLike 𝕜] {c :
     (hc : Antitone c) (p : ℝ) : (lp.diagonalCLM (p := 2) (lp.ofAntitone 𝕜 hc)).MemSchatten p ↔
       0 < p ∧ Summable fun n : ℕ ↦ (c n : ℝ) ^ p := by
   simp only [ContinuousLinearMap.memSchatten_iff, singularValue_diagonalCLM_ofAntitone]
+
 private def pSeriesSeq (α : ℝ) : ℕ → ℝ≥0 := fun n ↦ ((n : ℝ≥0) + 1) ^ (-α)
+
 private theorem antitone_pSeriesSeq {α : ℝ} (hα : 0 ≤ α) : Antitone (pSeriesSeq α) := by
   intro m n hmn; dsimp only [pSeriesSeq]
   rw [← NNReal.coe_le_coe, NNReal.coe_rpow, NNReal.coe_rpow]; push_cast
@@ -937,6 +1008,7 @@ private theorem antitone_pSeriesSeq {α : ℝ} (hα : 0 ≤ α) : Antitone (pSer
   rw [Real.rpow_neg hm.le, Real.rpow_neg (by positivity)]
   exact inv_anti₀ (Real.rpow_pos_of_pos hm α)
     (Real.rpow_le_rpow hm.le (by exact_mod_cast Nat.add_le_add_right hmn 1) hα)
+
 private theorem summable_pSeriesSeq_rpow_iff {α p : ℝ} :
     (Summable fun n : ℕ ↦ (pSeriesSeq α n : ℝ) ^ p) ↔ 1 < α * p := by
   have heq : (fun n : ℕ ↦ (pSeriesSeq α n : ℝ) ^ p) =
@@ -946,6 +1018,7 @@ private theorem summable_pSeriesSeq_rpow_iff {α p : ℝ} :
     push_cast; rfl
   rw [heq, summable_nat_add_iff (f := fun k : ℕ ↦ ((k : ℝ) ^ (α * p))⁻¹) 1,
     Real.summable_nat_rpow_inv]
+
 /-- Separation witness between Hilbert–Schmidt ($\mathcal{S}_2$) and trace-class ($\mathcal{S}_1$)
 on `ℓ²(ℕ, ℂ)`. -/
 theorem exists_memSchatten_two_not_one :
@@ -953,12 +1026,14 @@ theorem exists_memSchatten_two_not_one :
   ⟨lp.diagonalCLM (p := 2) (lp.ofAntitone ℂ (antitone_pSeriesSeq zero_le_one)),
     by rw [memSchatten_diagonalCLM_ofAntitone_iff, summable_pSeriesSeq_rpow_iff]; norm_num,
     by rw [memSchatten_diagonalCLM_ofAntitone_iff, summable_pSeriesSeq_rpow_iff]; norm_num⟩
+
 /-- Separation witness between $\mathcal{S}_1$ and $\mathcal{S}_{2/3}$ on `ℓ²(ℕ, ℂ)`. -/
 theorem exists_memSchatten_one_not_two_thirds :
     ∃ T : ℓ²(ℕ, ℂ) →L[ℂ] ℓ²(ℕ, ℂ), T.MemSchatten 1 ∧ ¬ T.MemSchatten (2 / 3) :=
   ⟨lp.diagonalCLM (p := 2) (lp.ofAntitone ℂ (antitone_pSeriesSeq (by norm_num : (0 : ℝ) ≤ 3 / 2))),
     by rw [memSchatten_diagonalCLM_ofAntitone_iff, summable_pSeriesSeq_rpow_iff]; norm_num,
     by rw [memSchatten_diagonalCLM_ofAntitone_iff, summable_pSeriesSeq_rpow_iff]; norm_num⟩
+
 /-- Nonzero witness belonging to $\mathcal{S}_{2/3}$ on `ℓ²(ℕ, ℂ)`. -/
 theorem exists_ne_zero_memSchatten_two_thirds :
     ∃ T : ℓ²(ℕ, ℂ) →L[ℂ] ℓ²(ℕ, ℂ), T ≠ 0 ∧ T.MemSchatten (2 / 3) := by

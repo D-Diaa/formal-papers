@@ -35,28 +35,34 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 noncomputable def IsHurwitzStable.abResolvent {A : E →L[ℝ] E} (hA : A.IsHurwitzStable)
     {α B : ℝ} (hα1 : α < 1) (hB : 0 < B) : E →L[ℝ] E :=
   ↑(hA.isUnit_one_sub_smul (div_nonneg (sub_pos.mpr hα1).le hB.le)).unit⁻¹
+
 /-- Definitional unfolding of `ContinuousLinearMap.IsHurwitzStable.abResolvent`. -/
 theorem IsHurwitzStable.abResolvent_def {A : E →L[ℝ] E} (hA : A.IsHurwitzStable) {α B : ℝ}
     (hα1 : α < 1) (hB : 0 < B) : hA.abResolvent hα1 hB =
       ↑(hA.isUnit_one_sub_smul (div_nonneg (sub_pos.mpr hα1).le hB.le)).unit⁻¹ := by rfl
+
 /-- The transformed Atangana–Baleanu generator $\frac{\alpha}{B} R A$ of Hurwitz-stable $A$. -/
 noncomputable def IsHurwitzStable.abGenerator {A : E →L[ℝ] E} (hA : A.IsHurwitzStable)
     {α B : ℝ} (hα1 : α < 1) (hB : 0 < B) : E →L[ℝ] E := (α / B) • (hA.abResolvent hα1 hB * A)
+
 /-- Definitional unfolding of `ContinuousLinearMap.IsHurwitzStable.abGenerator`. -/
 theorem IsHurwitzStable.abGenerator_def {A : E →L[ℝ] E} (hA : A.IsHurwitzStable) {α B : ℝ} (hα1 :
     α < 1) (hB : 0 < B) : hA.abGenerator hα1 hB = (α / B) • (hA.abResolvent hα1 hB * A) := by rfl
+
 /-- Right-inverse identity $(1 - \frac{1 - \alpha}{B} A) R = 1$ for `abResolvent`. -/
 @[simp] theorem IsHurwitzStable.one_sub_smul_mul_abResolvent {A : E →L[ℝ] E}
     (hA : A.IsHurwitzStable) {α B : ℝ} (hα1 : α < 1) (hB : 0 < B) :
     (1 - ((1 - α) / B) • A) * hA.abResolvent hα1 hB = 1 := by
   let hu := hA.isUnit_one_sub_smul (div_nonneg (sub_pos.mpr hα1).le hB.le)
   rw [← hu.unit_spec, abResolvent_def]; exact Units.mul_inv hu.unit
+
 /-- Left-inverse identity $R (1 - \frac{1 - \alpha}{B} A) = 1$ for `abResolvent`. -/
 @[simp] theorem IsHurwitzStable.abResolvent_mul_one_sub_smul {A : E →L[ℝ] E}
     (hA : A.IsHurwitzStable) {α B : ℝ} (hα1 : α < 1) (hB : 0 < B) :
     hA.abResolvent hα1 hB * (1 - ((1 - α) / B) • A) = 1 := by
   let hu := hA.isUnit_one_sub_smul (div_nonneg (sub_pos.mpr hα1).le hB.le)
   rw [← hu.unit_spec, abResolvent_def]; exact Units.inv_mul hu.unit
+
 /-- Every Hurwitz-stable operator commutes with its Atangana–Baleanu resolvent. -/
 theorem IsHurwitzStable.commute_abResolvent {A : E →L[ℝ] E} (hA : A.IsHurwitzStable)
     {α B : ℝ} (hα1 : α < 1) (hB : 0 < B) : Commute A (hA.abResolvent hα1 hB) := by
@@ -66,6 +72,7 @@ theorem IsHurwitzStable.commute_abResolvent {A : E →L[ℝ] E} (hA : A.IsHurwit
     simpa [sub_mul, one_mul, smul_mul_assoc] using hA.one_sub_smul_mul_abResolvent hα1 hB
   exact smul_right_injective (E →L[ℝ] E) (div_pos (sub_pos.mpr hα1) hB).ne'
     (sub_right_injective (hR.trans hL.symm))
+
 /-- Algebraic resolvent identity $1 + \frac{1 - \alpha}{B} (R A) = R$. -/
 theorem IsHurwitzStable.one_add_smul_abResolvent_mul {A : E →L[ℝ] E} (hA : A.IsHurwitzStable)
     {α B : ℝ} (hα1 : α < 1) (hB : 0 < B) :
@@ -73,6 +80,7 @@ theorem IsHurwitzStable.one_add_smul_abResolvent_mul {A : E →L[ℝ] E} (hA : A
   have hL : hA.abResolvent hα1 hB - ((1 - α) / B) • (hA.abResolvent hα1 hB * A) = 1 := by
     simpa [mul_sub, mul_one, mul_smul_comm] using hA.abResolvent_mul_one_sub_smul hα1 hB
   rw [← hL, sub_add_cancel]
+
 /-- For $0 < \alpha < 1$ and $B > 0$, `abGenerator` preserves Hurwitz stability. -/
 theorem IsHurwitzStable.isHurwitzStable_abGenerator {A : E →L[ℝ] E} (hA : A.IsHurwitzStable) {α B
   : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 0 < B) : (hA.abGenerator hα1 hB).IsHurwitzStable :=
@@ -85,31 +93,38 @@ private lemma tsum_eq_zero_add_succ {E : Type*} [NormedAddCommGroup E] {f : ℕ 
     (hf : Summable f) : (∑' k : ℕ, f k) = f 0 + ∑' k : ℕ, f (k + 1) := by
   have h := (hasSum_nat_add_iff' 1).mpr hf.hasSum
   rw [Finset.sum_range_one] at h; exact eq_add_of_sub_eq' h.tsum_eq.symm
+
 private lemma integrableOn_rpow_sub_Ioo {α t : ℝ} (hα0 : 0 < α) (ht : 0 < t) :
     IntegrableOn (fun s : ℝ ↦ (t - s) ^ (α - 1)) (Ioo 0 t) := by
   have h := (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := t) (r := α - 1)
     (by linarith)).comp_sub_left t
   rw [sub_zero, sub_self] at h
   exact (intervalIntegrable_iff_integrableOn_Ioo_of_le ht.le).mp h.symm
+
 private lemma summable_ml_maj {α : ℝ} (hα0 : 0 < α) (β C r : ℝ) (_hβ0 : 0 < β) (hr : 0 ≤ r) :
     Summable fun k : ℕ ↦ C * (r ^ k / Real.Gamma (α * (k : ℝ) + β)) :=
   ((summable_norm_mittagLeffler_term hα0 β r).mul_left C).congr fun k ↦ by
     have hG : 0 < Real.Gamma (α * (k : ℝ) + β) := Real.Gamma_pos_of_pos (by positivity)
     rw [smul_eq_mul, norm_mul, norm_inv, norm_pow, Real.norm_of_nonneg hG.le,
       Real.norm_of_nonneg hr, div_eq_mul_inv, mul_comm (r ^ k)]
+
 private noncomputable def opC (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : ℝ :=
   ‖(1 : E →L[ℝ] E)‖ + 1
+
 private lemma one_le_opC (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : 1 ≤ opC E :=
   le_add_of_nonneg_left (norm_nonneg _)
+
 private lemma opC_pos (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : 0 < opC E :=
   zero_lt_one.trans_le (one_le_opC E)
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private noncomputable def rlOp (α : ℝ) (M : E →L[ℝ] E) (w : ℝ → E) (t : ℝ) : E :=
   riemannLiouvilleIntegral α 0 (M ∘ w) t
+
 private lemma norm_pow_clm_le (M : E →L[ℝ] E) : ∀ k : ℕ, ‖M ^ k‖ ≤ opC E * ‖M‖ ^ k
   | 0 => by simp [opC]
   | m + 1 => (norm_pow_le' M (Nat.succ_pos m)).trans ((one_mul _).symm.le.trans
       (mul_le_mul_of_nonneg_right (one_le_opC E) (by positivity)))
+
 private lemma hasSum_setIntegral_rpow_smul {α t : ℝ} (hα0 : 0 < α) (ht : 0 < t) {H : ℕ → ℝ → E} {h
   : ℝ → E} {c : ℕ → ℝ} (hc_sum : Summable c) (hH_cont : ∀ n, ContinuousOn (H n) (Ioo 0 t)) (hH_bd
   : ∀ n, ∀ s ∈ Ioo 0 t, ‖H n s‖ ≤ c n) (hpt : ∀ s ∈ Ioo 0 t, HasSum (fun n ↦ H n s) (h s)) :
@@ -127,6 +142,7 @@ private lemma hasSum_setIntegral_rpow_smul {α t : ℝ} (hα0 : 0 < α) (ht : 0 
       (Eventually.of_forall fun _ ↦ tsum_mul_right.symm))
     (by filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs using
       (hpt s hs).const_smul ((t - s) ^ (α - 1)))
+
 private lemma continuousOn_rlOp_iter {α T : ℝ} (hα0 : 0 < α) (hT : 0 ≤ T) (M : E →L[ℝ] E) {w : ℝ →
     E} (hw : ContinuousOn w (Icc 0 T)) : ∀ k : ℕ, ContinuousOn ((rlOp α M)^[k] w) (Icc 0 T)
   | 0 => hw
@@ -158,6 +174,7 @@ private lemma rlOp_iter_pos {w : ℝ → E} (hw : ContinuousOn w (Icc 0 T)) :
           simp only [Function.comp_apply, pow_succ' M (k + 1), mul_apply_eq_comp],
       riemannLiouvilleIntegral_riemannLiouvilleIntegral hα0 hk_pos
         ((M ^ (k + 2)).continuous.comp_continuousOn hw) ht]; congr 1; push_cast; ring
+
 private lemma tsum_rlOp_const (v : E) {t : ℝ} (ht : t ∈ Icc 0 T) :
     (∑' k : ℕ, (rlOp α M)^[k] (fun _ ↦ v) t) = mittagLefflerOne α (t ^ α • M) v := by
   let ev : (E →L[ℝ] E) →L[ℝ] E := ContinuousLinearMap.apply ℝ E v
@@ -199,12 +216,14 @@ private lemma rlOp_iter_norm_le {W : ℝ} (hW0 : 0 ≤ W) {w : ℝ → E} (hw : 
       Real.Gamma (α * ((m + 1 : ℕ) : ℝ) + 1) by rw [mul_comm]] at hrl
     exact hrl.trans ((by gcongr : _ ≤ W * opC E * ‖M‖ ^ (m + 1) * (T ^ α) ^ (m + 1) /
       Real.Gamma (α * ((m + 1 : ℕ) : ℝ) + 1)).trans_eq (by rw [mul_pow]; ring))
+
 private lemma summable_rlOp_iter {g : ℝ → E} (hg : ContinuousOn g (Icc 0 T)) {t : ℝ}
     (ht : t ∈ Icc 0 T) : Summable fun k : ℕ ↦ (rlOp α M)^[k] g t := by
   obtain ⟨W, hW⟩ := isCompact_Icc.exists_bound_of_continuousOn hg
   exact ((summable_ml_maj hα0 1 _ _ zero_lt_one (mul_nonneg (Real.rpow_nonneg hT α) (norm_nonneg M))
     ).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun k ↦ rlOp_iter_norm_le hα0 M hT
       ((norm_nonneg _).trans (hW 0 ⟨le_rfl, hT⟩)) hg hW k ht).of_norm
+
 private lemma neumann_rlOp_fixed {f : ℝ → E} (hf : ContinuousOn f (Icc 0 T)) :
     let S : ℝ → E := fun t ↦ ∑' k : ℕ, (rlOp α M)^[k] f t
     ContinuousOn S (Icc 0 T) ∧ ∀ t ∈ Icc 0 T, S t = f t + rlOp α M S t := by
@@ -241,6 +260,7 @@ private lemma neumann_rlOp_fixed {f : ℝ → E} (hf : ContinuousOn f (Icc 0 T))
       exact setIntegral_congr_fun measurableSet_Ioo fun s _ ↦ by rw [smul_smul, div_eq_mul_inv]; rfl
     dsimp only [S]; rw [hrl_eq S, ← hhas_int.tsum_eq, tsum_eq_zero_add_succ hSt_sum]
     exact congrArg (f t + ·) (tsum_congr fun k ↦ by rw [Function.iterate_succ_apply', hrl_eq])
+
 private lemma rlOp_fixed_iff {f y Y : ℝ → E} (hy : ContinuousOn y (Icc 0 T))
     (hY : ContinuousOn Y (Icc 0 T)) (hY_eq : ∀ t ∈ Icc 0 T, Y t = f t + rlOp α M Y t) :
     (∀ t ∈ Icc 0 T, y t = f t + rlOp α M y t) ↔ ∀ t ∈ Icc 0 T, y t = Y t := by
@@ -266,6 +286,7 @@ private lemma rlOp_fixed_iff {f y Y : ℝ → E} (hy : ContinuousOn y (Icc 0 T))
       M))).tendsto_atTop_zero)).congr fun N ↦ (hd_iter N t ht).symm))
   · rw [hy_eq t ht]; exact (hY_eq t ht).trans (congrArg (f t + ·) (riemannLiouvilleIntegral_congr
       fun s hs ↦ congrArg M (hy_eq s ⟨hs.1.le, hs.2.le.trans ht.2⟩).symm))
+
 private lemma tsum_rlOp_rlInt {v : ℝ → E} (hv : ContinuousOn v (Icc 0 T)) {t : ℝ}
     (ht : t ∈ Icc 0 T) : (∑' m : ℕ, (rlOp α M)^[m] (riemannLiouvilleIntegral α 0 v) t) =
       ∫ s in (0 : ℝ)..t, (t - s) ^ (α - 1) • mittagLeffler α α ((t - s) ^ α • M) (v s) := by
@@ -433,10 +454,13 @@ private lemma continuousOn_ml_rpow [CompleteSpace E] {α β : ℝ} (hα0 : 0 < �
       (by rw [div_eq_mul_inv]; ring)
   exact (hcont t₀ ⟨ht₀, by linarith⟩).mono_of_mem_nhdsWithin (mem_nhdsWithin.mpr
     ⟨Iio (t₀ + 1), isOpen_Iio, by change t₀ < t₀ + 1; linarith, fun s hs ↦ ⟨hs.2, hs.1.le⟩⟩)
+
 private noncomputable def mlConv (α : ℝ) (M : E →L[ℝ] E) (w : ℝ → E) (t : ℝ) : E :=
   ∫ s in (0 : ℝ)..t, (t - s) ^ (α - 1) • mittagLeffler α α ((t - s) ^ α • M) (w s)
+
 private noncomputable def mlInd (α : ℝ) (M : E →L[ℝ] E) (w : ℝ → E) (t u : ℝ) : E :=
   (Ioo 0 t).indicator (fun u ↦ u ^ (α - 1) • mittagLeffler α α (u ^ α • M) (w (t - u))) u
+
 private lemma mlConv_eq_Ioi {α : ℝ} (M : E →L[ℝ] E) (w : ℝ → E) {t : ℝ} (ht : 0 ≤ t) :
     mlConv α M w t = ∫ u in Ioi 0, mlInd α M w t u := by
   dsimp only [mlConv, mlInd]; have hcomp := intervalIntegral.integral_comp_sub_left
@@ -447,6 +471,7 @@ private lemma mlConv_eq_Ioi {α : ℝ} (M : E →L[ℝ] E) (w : ℝ → E) {t : 
       (fun s _ ↦ by dsimp only; rw [sub_sub_cancel]), hcomp, intervalIntegral.integral_of_le ht,
     integral_Ioc_eq_integral_Ioo, integral_indicator measurableSet_Ioo,
     Measure.restrict_restrict_of_subset Ioo_subset_Ioi_self]
+
 private lemma mlInd_meas_and_le [CompleteSpace E] {α t W : ℝ} (hα0 : 0 < α) (hW0 : 0 ≤ W) (M : E
     →L[ℝ] E) {w : ℝ → E} (hw_cont : ContinuousOn w (Icc 0 t)) (hw_bd : ∀ s ∈ Icc 0 t, ‖w s‖ ≤ W) :
     AEStronglyMeasurable (mlInd α M w t) (volume.restrict (Ioi 0)) ∧ ∀ u ∈ Ioi (0 : ℝ), ‖mlInd α M
@@ -467,10 +492,13 @@ private lemma mlInd_meas_and_le [CompleteSpace E] {α t W : ℝ} (hα0 : 0 < α)
           (norm_nonneg _))) (Real.rpow_nonneg hu.le _)).trans_eq (by ring)
     · rw [indicator_of_notMem hut, norm_zero]
       exact mul_nonneg hW0 (mul_nonneg (Real.rpow_nonneg hu.le _) (norm_nonneg _))
+
 private noncomputable def abForcing (α B : ℝ) (R M : E →L[ℝ] E) (q : ℝ → E) (t : ℝ) : E :=
   ((1 - α) / B) • R (q t) + (α / B) • mlConv α M (fun u ↦ R (R (q u))) t
+
 private noncomputable def abGain (α B : ℝ) (R M : E →L[ℝ] E) : ℝ := ((1 - α) / B) * ‖R‖ +
   (α / B) * (∫ u in Ioi 0, u ^ (α - 1) * ‖mittagLeffler α α (u ^ α • M)‖) * ‖R‖ ^ 2
+
 private lemma norm_clm_sq_le (R : E →L[ℝ] E) {v : E} {Q : ℝ} (hv : ‖v‖ ≤ Q) : ‖R (R v)‖ ≤ ‖R‖ ^ 2
   * Q := ((R.le_opNorm _).trans (mul_le_mul_of_nonneg_left ((R.le_opNorm v).trans
     (mul_le_mul_of_nonneg_left hv (norm_nonneg R))) (norm_nonneg R))).trans_eq (by ring)
@@ -486,6 +514,7 @@ private lemma mlInd_integrable {t : ℝ} (ht : 0 ≤ t) {w : ℝ → E}
     hw_cont hW
   exact ((hM.integrableOn_rpow_norm_mittagLeffler hα0 hα1).const_mul W).mono' hmeas
     (by filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu using hle u hu)
+
 private lemma mlConv_norm_le {t W : ℝ} (ht : 0 ≤ t) (hW0 : 0 ≤ W) {w : ℝ → E}
     (hw_cont : ContinuousOn w (Icc 0 t)) (hw_bd : ∀ s ∈ Icc 0 t, ‖w s‖ ≤ W) :
     ‖mlConv α M w t‖ ≤ (∫ u in Ioi 0, u ^ (α - 1) * ‖mittagLeffler α α (u ^ α • M)‖) * W := by
@@ -494,6 +523,7 @@ private lemma mlConv_norm_le {t W : ℝ} (ht : 0 ≤ t) (hW0 : 0 ≤ W) {w : ℝ
     (mlInd_integrable hα0 hα1 hM ht hw_cont).norm ((hM.integrableOn_rpow_norm_mittagLeffler hα0
     hα1).const_mul W) measurableSet_Ioi (mlInd_meas_and_le hα0 hW0 M hw_cont hw_bd).2).trans_eq
       (by rw [integral_const_mul, mul_comm]))
+
 private lemma mlConv_sub {t : ℝ} (ht : 0 ≤ t) {w₁ w₂ : ℝ → E}
     (hw₁ : ContinuousOn w₁ (Icc 0 t)) (hw₂ : ContinuousOn w₂ (Icc 0 t)) :
     mlConv α M w₁ t - mlConv α M w₂ t = mlConv α M (w₁ - w₂) t := by
@@ -501,6 +531,7 @@ private lemma mlConv_sub {t : ℝ} (ht : 0 ≤ t) {w₁ w₂ : ℝ → E}
     ← integral_sub (mlInd_integrable hα0 hα1 hM ht hw₁) (mlInd_integrable hα0 hα1 hM ht hw₂)]
   refine setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ ?_
   by_cases h : u ∈ Ioo 0 t <;> simp [mlInd, h, map_sub, smul_sub]
+
 private lemma mlConv_props {w : ℝ → E} (hw_cont : ContinuousOn w (Ici 0)) {W : ℝ} (hW0 : 0 ≤ W)
     (hw_bd : ∀ t : ℝ, 0 ≤ t → ‖w t‖ ≤ W) : ContinuousOn (mlConv α M w) (Ici 0) ∧
       (Tendsto w atTop (𝓝 0) → Tendsto (mlConv α M w) atTop (𝓝 0)) := by
@@ -536,6 +567,7 @@ private lemma mlConv_props {w : ℝ → E} (hw_cont : ContinuousOn w (Ici 0)) {W
     rw [integral_zero] at htend
     exact htend.congr' (by filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht using
       (mlConv_eq_Ioi M w ht).symm)
+
 private lemma abForcing_sub {B t : ℝ} (ht : 0 ≤ t) (R : E →L[ℝ] E) {q₁ q₂ : ℝ → E}
     (hq₁ : ContinuousOn q₁ (Icc 0 t)) (hq₂ : ContinuousOn q₂ (Icc 0 t)) :
     abForcing α B R M q₁ t - abForcing α B R M q₂ t = abForcing α B R M (q₁ - q₂) t := by
@@ -545,6 +577,7 @@ private lemma abForcing_sub {B t : ℝ} (ht : 0 ≤ t) (R : E →L[ℝ] E) {q₁
       (R.continuous.comp_continuousOn (R.continuous.comp_continuousOn hq₂)),
     show ((fun u ↦ R (R (q₁ u))) - fun u ↦ R (R (q₂ u))) = fun u ↦ R (R ((q₁ - q₂) u)) from
       funext fun u ↦ by simp [Pi.sub_apply, map_sub]]; rfl
+
 private lemma norm_abForcing_le {B t Q : ℝ} (hB : 0 < B) (ht : 0 ≤ t) (hQ : 0 ≤ Q)
     (R : E →L[ℝ] E) {q : ℝ → E} (hq : ContinuousOn q (Icc 0 t)) (hq_bd : ∀ s ∈ Icc 0 t, ‖q s‖ ≤ Q) :
     ‖abForcing α B R M q t‖ ≤ abGain α B R M * Q := by
@@ -561,6 +594,7 @@ private lemma norm_abForcing_le {B t Q : ℝ} (hB : 0 < B) (ht : 0 ≤ t) (hQ : 
     rw [norm_smul, Real.norm_of_nonneg hb]
     exact (mul_le_mul_of_nonneg_left hconv hb).trans_eq (by ring)
   exact (norm_add_le _ _).trans ((add_le_add hd1 hd2).trans_eq (by dsimp [abGain]; ring))
+
 private lemma abForcing_ici_props {B Q : ℝ} (hB : 0 < B) (hQ : 0 ≤ Q) (R : E →L[ℝ] E) {q : ℝ → E}
     (hq_cont : ContinuousOn q (Ici 0)) (hq_bd : ∀ t : ℝ, 0 ≤ t → ‖q t‖ ≤ Q) : ContinuousOn
     (abForcing α B R M q) (Ici 0) ∧ (∀ t : ℝ, 0 ≤ t → ‖abForcing α B R M q t‖ ≤ abGain α B R M *
@@ -625,19 +659,23 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Global Atangana–Baleanu Volterra solution starting from $x_0 \in E$ on $[0, \infty)$. -/
 def IsABVolterraGlobalSolution (α B : ℝ) (F : E → E) (x₀ : E) (x : ℝ → E) : Prop :=
   ContinuousOn x (Ici 0) ∧ ∀ t ≥ 0, x t = x₀ + abIntegral α B 0 (F ∘ x) t
+
 /-- Definitional unfolding of `MeasureTheory.IsABVolterraGlobalSolution`. -/
 theorem isABVolterraGlobalSolution_def (α B : ℝ) (F : E → E) (x₀ : E) (x : ℝ → E) :
     IsABVolterraGlobalSolution α B F x₀ x =
       (ContinuousOn x (Ici 0) ∧ ∀ t ≥ 0, x t = x₀ + abIntegral α B 0 (F ∘ x) t) := by rfl
+
 /-- Characterization of `MeasureTheory.IsABVolterraGlobalSolution`. -/
 @[simp, grind =] theorem isABVolterraGlobalSolution_iff {α B : ℝ} {F : E → E} {x₀ : E}
     {x : ℝ → E} : IsABVolterraGlobalSolution α B F x₀ x ↔
       ContinuousOn x (Ici 0) ∧ ∀ t ≥ 0, x t = x₀ + abIntegral α B 0 (F ∘ x) t := by rfl
+
 /-- Any equilibrium $x^*$ with $F(x^*) = 0$ defines a constant global AB Volterra solution. -/
 theorem isABVolterraGlobalSolution_const_of_eq_zero (α B : ℝ) {F : E → E} {xStar : E}
     (hF0 : F xStar = 0) : IsABVolterraGlobalSolution α B F xStar (fun _ ↦ xStar) :=
   ⟨continuousOn_const, fun _ _ ↦ by
     rw [show F ∘ (fun _ : ℝ ↦ xStar) = 0 from funext fun _ ↦ hF0, abIntegral_zero, add_zero]⟩
+
 /-- Every $C^1$ solution of $\prescript{\mathrm{ABC}}{0}D^\alpha x = F \circ x$ is global AB. -/
 theorem isABVolterraGlobalSolution_of_abcDeriv [CompleteSpace E] {α B : ℝ} (hα0 : 0 < α) (hα1 : α
     < 1) (hB : B ≠ 0) {F : E → E} {x : ℝ → E} (hx_cont : ContinuousOn x (Ici 0)) (hx_diff : ∀ s >
@@ -649,6 +687,7 @@ theorem isABVolterraGlobalSolution_of_abcDeriv [CompleteSpace E] {α B : ℝ} (h
     (hx_deriv.mono (Icc_subset_Ici_self : Icc 0 (t + 1) ⊆ Ici 0)) ⟨ht, by linarith⟩
   rw [abIntegral_congr (g := F ∘ x) (habc t ht) fun s hs ↦ habc s hs.1.le] at hinv
   rw [← sub_add_cancel (x t) (x 0), ← hinv]; abel
+
 /-- Local Lyapunov and asymptotic stability of $x^*$ for the AB Volterra system of $F$. -/
 def IsLocallyAsymptoticallyStableAB (α B : ℝ) (F : E → E) (xStar : E) : Prop := F xStar = 0 ∧ (∀ ε
   > 0, ∃ δ > 0, ∀ x₀ : E, ‖x₀ - xStar‖ < δ → ∃ x : ℝ → E, IsABVolterraGlobalSolution α B F x₀ x ∧
@@ -656,6 +695,7 @@ def IsLocallyAsymptoticallyStableAB (α B : ℝ) (F : E → E) (xStar : E) : Pro
   IsABVolterraGlobalSolution α B F x₀ x ∧ (∀ t ≥ 0, ‖x t - xStar‖ ≤ r₀) ∧ Tendsto (fun t ↦ ‖x t -
   xStar‖) atTop (𝓝 0)) ∧ (∀ (x₀ : E) (x : ℝ → E), ‖x₀ - xStar‖ < δ₀ → IsABVolterraGlobalSolution α
   B F x₀ x → (∀ t ≥ 0, ‖x t - xStar‖ ≤ r₀) → Tendsto (fun t ↦ ‖x t - xStar‖) atTop (𝓝 0)))
+
 /-- Definitional unfolding of `MeasureTheory.IsLocallyAsymptoticallyStableAB`. -/
 theorem isLocallyAsymptoticallyStableAB_def (α B : ℝ) (F : E → E) (xStar : E) :
     IsLocallyAsymptoticallyStableAB α B F xStar = (F xStar = 0 ∧ (∀ ε > 0, ∃ δ > 0, ∀ x₀ : E, ‖x₀
@@ -665,6 +705,7 @@ theorem isLocallyAsymptoticallyStableAB_def (α B : ℝ) (F : E → E) (xStar : 
     - xStar‖) atTop (𝓝 0)) ∧ (∀ (x₀ : E) (x : ℝ → E), ‖x₀ - xStar‖ < δ₀ →
     IsABVolterraGlobalSolution α B F x₀ x → (∀ t ≥ 0, ‖x t - xStar‖ ≤ r₀) → Tendsto (fun t ↦ ‖x t
     - xStar‖) atTop (𝓝 0)))) := by rfl
+
 /-- Characterization of `MeasureTheory.IsLocallyAsymptoticallyStableAB`. -/
 @[simp] theorem isLocallyAsymptoticallyStableAB_iff {α B : ℝ} {F : E → E} {xStar : E} :
     IsLocallyAsymptoticallyStableAB α B F xStar ↔ F xStar = 0 ∧ (∀ ε > 0, ∃ δ > 0, ∀ x₀ : E, ‖x₀ -
@@ -673,6 +714,7 @@ theorem isLocallyAsymptoticallyStableAB_def (α B : ℝ) (F : E → E) (xStar : 
     α B F x₀ x ∧ (∀ t ≥ 0, ‖x t - xStar‖ ≤ r₀) ∧ Tendsto (fun t ↦ ‖x t - xStar‖) atTop (𝓝 0)) ∧ (∀
     (x₀ : E) (x : ℝ → E), ‖x₀ - xStar‖ < δ₀ → IsABVolterraGlobalSolution α B F x₀ x → (∀ t ≥ 0, ‖x
     t - xStar‖ ≤ r₀) → Tendsto (fun t ↦ ‖x t - xStar‖) atTop (𝓝 0))) := by rfl
+
 /-- **Quantitative local existence, tube uniqueness, and decay for nonlinear AB systems.** -/
 theorem exists_abVolterra_local_asymptotic_stability [FiniteDimensional ℝ E] {α B : ℝ} (hα0 : 0 <
     α) (hα1 : α < 1) (hB : 0 < B) {F : E → E} {xStar : E} (hF0 : F xStar = 0) (hF_diff :
@@ -842,6 +884,7 @@ theorem exists_abVolterra_local_asymptotic_stability [FiniteDimensional ℝ E] {
     have hyT_zero : y₁ T - y₂ T = 0 := norm_eq_zero.mp
       (le_antisymm ((hM_T_bd T ⟨hT, le_rfl⟩).trans_eq hM_T_zero) (norm_nonneg _))
     exact sub_eq_zero.mp ((by dsimp only [y₁, y₂]; abel : x₁ T - x₂ T = y₁ T - y₂ T).trans hyT_zero)
+
 /-- **Lyapunov and local asymptotic stability by Hurwitz linearization for AB systems.** -/
 theorem isLocallyAsymptoticallyStableAB_of_fderiv_isHurwitzStable [FiniteDimensional ℝ E] {α B :
     ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 0 < B) {F : E → E} {xStar : E} (hF0 : F xStar = 0)
@@ -860,6 +903,7 @@ theorem isLocallyAsymptoticallyStableAB_of_fderiv_isHurwitzStable [FiniteDimensi
     have heq := huniq x₀ x x_can hx₀ hx_sol hx_r hx_can_sol hx_can_r
     exact hx_can_tend.congr'
       (by filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht; rw [heq ht])
+
 /-- Linear damping sanity theorem: for $\mu > 0$, $0$ is asymptotically stable for $-\mu I$. -/
 theorem isLocallyAsymptoticallyStableAB_neg_smul_id [FiniteDimensional ℝ E] {α B μ : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (hB : 0 < B) (hμ : 0 < μ) :

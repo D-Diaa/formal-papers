@@ -23,7 +23,7 @@ open scoped BigOperators Matrix
 
 namespace ProbabilityTheory
 
-/-! ### Part 1: Bulk coordinates and uniform GUE kernel convergence -/
+/-! ### Bulk coordinates and uniform GUE kernel convergence -/
 
 /-- Bulk inverse-spacing scale `α_N(u) = √(2 N) ρ_sc(u)`. -/
 def goeBulkAlpha (N : ℕ) (u : ℝ) : ℝ :=

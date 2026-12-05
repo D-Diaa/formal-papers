@@ -77,23 +77,31 @@ variable {V W : Type*}
 
 /-- A vertex `v` in a digraph `D` is isolated if it has neither outgoing nor incoming arcs. -/
 def IsIsolated (D : Digraph V) (v : V) : Prop := (∀ w : V, ¬ D.Adj v w) ∧ (∀ u : V, ¬ D.Adj u v)
+
 lemma isIsolated_def (D : Digraph V) (v : V) :
     D.IsIsolated v = ((∀ w : V, ¬ D.Adj v w) ∧ (∀ u : V, ¬ D.Adj u v)) := rfl
+
 @[simp, grind =] theorem isIsolated_iff {D : Digraph V} {v : V} :
     D.IsIsolated v ↔ (∀ w : V, ¬ D.Adj v w) ∧ (∀ u : V, ¬ D.Adj u v) := .rfl
+
 theorem IsIsolated.not_adj_left {D : Digraph V} {v : V} (h : D.IsIsolated v) (w : V) :
     ¬ D.Adj v w := h.1 w
+
 theorem IsIsolated.not_adj_right {D : Digraph V} {v : V} (h : D.IsIsolated v) (u : V) :
     ¬ D.Adj u v := h.2 u
+
 theorem IsIsolated.outNeighborSet_eq_empty {D : Digraph V} {v : V} (h : D.IsIsolated v) :
     D.outNeighborSet v = ∅ := Set.eq_empty_iff_forall_notMem.mpr h.1
+
 theorem IsIsolated.inNeighborSet_eq_empty {D : Digraph V} {v : V} (h : D.IsIsolated v) :
     D.inNeighborSet v = ∅ := Set.eq_empty_iff_forall_notMem.mpr h.2
+
 /-- A vertex is isolated iff both its out-neighborhood and in-neighborhood are empty. -/
 theorem isIsolated_iff_neighborSet_eq_empty {D : Digraph V} {v : V} :
     D.IsIsolated v ↔ D.outNeighborSet v = ∅ ∧ D.inNeighborSet v = ∅ := by
   simp only [isIsolated_iff, Set.eq_empty_iff_forall_notMem, mem_outNeighborSet_iff,
     mem_inNeighborSet_iff]
+
 /-- An isolated vertex of `D` is isolated in the inclusive underlying simple graph
 `D.toSimpleGraphInclusive`. -/
 theorem IsIsolated.toSimpleGraphInclusive {D : Digraph V} {v : V} (h : D.IsIsolated v) :
@@ -101,6 +109,7 @@ theorem IsIsolated.toSimpleGraphInclusive {D : Digraph V} {v : V} (h : D.IsIsola
   intro w hw
   rw [Digraph.toSimpleGraphInclusive, SimpleGraph.fromRel_adj] at hw
   exact hw.2.elim (h.1 w) (h.2 w)
+
 /-- A vertex `v` is isolated in `D` if and only if it is isolated in `D.toSimpleGraphInclusive`
 and carries no self-loop `(v, v)`. -/
 theorem isIsolated_iff_toSimpleGraphInclusive {D : Digraph V} {v : V} :
@@ -113,21 +122,26 @@ theorem isIsolated_iff_toSimpleGraphInclusive {D : Digraph V} {v : V} :
     by_cases hne : v = u
     · subst hne; exact hloop huv
     · exact hiso u ⟨hne, .inr huv⟩
+
 theorem isIsolated_bot (v : V) : (⊥ : Digraph V).IsIsolated v := by simp
+
 /-- Any two isolated vertices in `D` are twins (neighborhood equivalent). -/
 theorem IsIsolated.sameNeighbor {D : Digraph V} {u v : V}
     (hu : D.IsIsolated u) (hv : D.IsIsolated v) : D.SameNeighbor u v := by
   rw [Digraph.sameNeighbor_iff, sameOutNeighbor_iff, sameInNeighbor_iff]
   exact ⟨fun w ↦ iff_of_false (hu.1 w) (hv.1 w), fun w ↦ iff_of_false (hu.2 w) (hv.2 w)⟩
+
 /-- A twin of an isolated vertex is itself isolated, and conversely. -/
 theorem IsIsolated.sameNeighbor_iff {D : Digraph V} {u v : V} (hu : D.IsIsolated u) :
     D.SameNeighbor u v ↔ D.IsIsolated v :=
   ⟨fun huv ↦ ⟨fun w ↦ (sameOutNeighbor_iff.mp huv.sameOutNeighbor w).not.mp (hu.1 w),
       fun w ↦ (sameInNeighbor_iff.mp huv.sameInNeighbor w).not.mp (hu.2 w)⟩,
     fun hv ↦ hu.sameNeighbor hv⟩
+
 /-- Arc reversal preserves and reflects vertex isolation. -/
 theorem isIsolated_reverse_iff {D : Digraph V} {v : V} :
     D.reverse.IsIsolated v ↔ D.IsIsolated v := by simp only [isIsolated_iff, reverse_adj, and_comm]
+
 /-- Digraph isomorphisms preserve and reflect vertex isolation. -/
 theorem Iso.isIsolated_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {v : V} :
     E.IsIsolated (φ v) ↔ D.IsIsolated v := by
@@ -156,40 +170,53 @@ variable {V W : Type*}
 /-- Quotient digraph `D.quotient r` on `Quot r`. -/
 def quotient (D : Digraph V) (r : V → V → Prop) : Digraph (Quot r) where
   Adj a b := ∃ u v : V, Quot.mk r u = a ∧ Quot.mk r v = b ∧ D.Adj u v
+
 lemma quotient_def (D : Digraph V) (r : V → V → Prop) :
     D.quotient r = ⟨fun a b ↦ ∃ u v : V, Quot.mk r u = a ∧ Quot.mk r v = b ∧ D.Adj u v⟩ := rfl
+
 @[simp, grind =] theorem quotient_adj {D : Digraph V} {r : V → V → Prop} {a b : Quot r} :
     (D.quotient r).Adj a b ↔ ∃ u v : V, Quot.mk r u = a ∧ Quot.mk r v = b ∧ D.Adj u v := .rfl
+
 /-- Adjacency between `Quot.mk r x` and `Quot.mk r y` in `D.quotient r` via `EqvGen r`. -/
 theorem quotient_adj_mk {D : Digraph V} {r : V → V → Prop} {x y : V} :
     (D.quotient r).Adj (Quot.mk r x) (Quot.mk r y) ↔
       ∃ u v : V, EqvGen r u x ∧ EqvGen r v y ∧ D.Adj u v := by simp only [quotient_adj, Quot.eq]
+
 theorem quotient_adj_of_adj {D : Digraph V} {r : V → V → Prop} {u v : V} (h : D.Adj u v) :
     (D.quotient r).Adj (Quot.mk r u) (Quot.mk r v) := ⟨u, v, rfl, rfl, h⟩
+
 /-- Canonical surjective digraph homomorphism `Quot.mk r : D → D.quotient r`. -/
 def quotientHom (D : Digraph V) (r : V → V → Prop) : D.Hom (D.quotient r) :=
   ⟨Quot.mk r, quotient_adj_of_adj⟩
+
 lemma quotientHom_def (D : Digraph V) (r : V → V → Prop) :
     (D.quotientHom r : V → Quot r) = Quot.mk r := rfl
+
 @[simp, grind =] theorem quotientHom_apply (D : Digraph V) (r : V → V → Prop) (v : V) :
     D.quotientHom r v = Quot.mk r v := rfl
+
 theorem quotientHom_surjective (D : Digraph V) (r : V → V → Prop) : Surjective (D.quotientHom r) :=
   Quot.exists_rep
+
 @[simp] theorem quotient_bot (r : V → V → Prop) : (⊥ : Digraph V).quotient r = ⊥ := by
   ext a b; simp [quotient_adj]
+
 /-- Quotienting commutes with arc reversal. -/
 theorem quotient_reverse (D : Digraph V) (r : V → V → Prop) :
     (D.quotient r).reverse = D.reverse.quotient r := by
   ext a b; rw [reverse_adj, quotient_adj, quotient_adj]
   exact ⟨fun ⟨u, v, hu, hv, hadj⟩ ↦ ⟨v, u, hv, hu, (D.reverse_adj v u).mpr hadj⟩,
     fun ⟨v, u, hv, hu, hadj⟩ ↦ ⟨u, v, hu, hv, (D.reverse_adj v u).mp hadj⟩⟩
+
 /-- Universal property of `Digraph.quotient`: `r`-invariant homomorphisms factor through it. -/
 def quotientLiftHom {D : Digraph V} {E : Digraph W} {r : V → V → Prop}
     (φ : D.Hom E) (hφ : ∀ ⦃u v : V⦄, r u v → φ u = φ v) : (D.quotient r).Hom E :=
   ⟨Quot.lift φ hφ, by rintro a b ⟨u, v, rfl, rfl, huv⟩; exact φ.map_rel huv⟩
+
 @[simp] theorem quotientLiftHom_mk {D : Digraph V} {E : Digraph W} {r : V → V → Prop}
     (φ : D.Hom E) (hφ : ∀ ⦃u v : V⦄, r u v → φ u = φ v) (v : V) :
     quotientLiftHom φ hφ (Quot.mk r v) = φ v := rfl
+
 /-- Taking the inclusive underlying simple graph commutes with relation quotienting via
 `SimpleGraph.map (Quot.mk r)`. -/
 @[simp] theorem toSimpleGraphInclusive_quotient (D : Digraph V) (r : V → V → Prop) :
@@ -204,6 +231,7 @@ def quotientLiftHom {D : Digraph V} {E : Digraph W} {r : V → V → Prop}
   · rintro ⟨hne, u, v, ⟨_, huv | hvu⟩, rfl, rfl⟩
     · exact ⟨hne, .inl ⟨u, v, rfl, rfl, huv⟩⟩
     · exact ⟨hne, .inr ⟨v, u, rfl, rfl, hvu⟩⟩
+
 /-- Adjacency in `D.quotient r` holds if and only if the pushforward quiver along `Quot.mk r`
 contains an arrow from `a` to `b`. -/
 theorem quotient_adj_iff_nonempty_pushQuiver (D : Digraph V) (r : V → V → Prop) {a b : Quot r} :
@@ -215,6 +243,7 @@ theorem quotient_adj_iff_nonempty_pushQuiver (D : Digraph V) (r : V → V → Pr
   · rintro ⟨h⟩
     cases h with
     | arrow e => exact ⟨_, _, rfl, rfl, e.down⟩
+
 /-- Canonical prefunctor from `D.quotient r` to the pushforward quiver `Quiver.Push (Quot.mk r)`
 (identity on vertices, choosing representing arcs on edges). -/
 noncomputable def quotientToPushPrefunctor (D : Digraph V) (r : V → V → Prop) :
@@ -234,10 +263,12 @@ noncomputable def quotientToPushPrefunctor (D : Digraph V) (r : V → V → Prop
           (Classical.choose h) (Classical.choose hu) ⟨hv.2.2⟩
       exact Eq.mp (congrArg₂ (@Quiver.Hom (Quiver.Push (Quot.mk r))
         (@Quiver.instPush V ⟨D.AdjHom⟩ (Quot r) (Quot.mk r))) hv.1 hv.2.1) f)
+
 @[simp] theorem quotientToPushPrefunctor_obj (D : Digraph V) (r : V → V → Prop) (a : Quot r) :
     @Prefunctor.obj (Quot r) ⟨(D.quotient r).AdjHom⟩
       (Quiver.Push (Quot.mk r)) (@Quiver.instPush V ⟨D.AdjHom⟩ (Quot r) (Quot.mk r))
       (D.quotientToPushPrefunctor r) a = a := rfl
+
 /-- Canonical prefunctor from the pushforward quiver `Quiver.Push (Quot.mk r)` to `D.quotient r`
 (identity on vertices, projecting pushed arrows to quotient arcs). -/
 def pushToQuotientPrefunctor (D : Digraph V) (r : V → V → Prop) :
@@ -249,12 +280,14 @@ def pushToQuotientPrefunctor (D : Digraph V) (r : V → V → Prop) :
     (fun {a b} f ↦ by
       cases f with
       | arrow e => exact ⟨⟨_, _, rfl, rfl, e.down⟩⟩)
+
 @[simp] theorem pushToQuotientPrefunctor_obj (D : Digraph V) (r : V → V → Prop)
     (a : Quiver.Push (Quot.mk r)) :
     @Prefunctor.obj (Quiver.Push (Quot.mk r))
       (@Quiver.instPush V ⟨D.AdjHom⟩ (Quot r) (Quot.mk r))
       (Quot r) ⟨(D.quotient r).AdjHom⟩
       (D.pushToQuotientPrefunctor r) a = a := rfl
+
 /-- Composing `Quiver.Push.of (Quot.mk r)` with `D.pushToQuotientPrefunctor r` recovers
 `(D.quotientHom r).toPrefunctor`. -/
 theorem pushOf_comp_pushToQuotientPrefunctor (D : Digraph V) (r : V → V → Prop) :
@@ -263,6 +296,7 @@ theorem pushOf_comp_pushToQuotientPrefunctor (D : Digraph V) (r : V → V → Pr
       (Quot r) ⟨(D.quotient r).AdjHom⟩
       (@Quiver.Push.of V ⟨D.AdjHom⟩ (Quot r) (Quot.mk r))
       (D.pushToQuotientPrefunctor r) = (D.quotientHom r).toPrefunctor := rfl
+
 /-- Round-tripping from `D.quotient r` through `Quiver.Push (Quot.mk r)` and back recovers the
 identity prefunctor on `D.quotient r`. -/
 theorem quotientToPushPrefunctor_comp_pushToQuotientPrefunctor (D : Digraph V) (r : V → V → Prop) :
@@ -274,6 +308,7 @@ theorem quotientToPushPrefunctor_comp_pushToQuotientPrefunctor (D : Digraph V) (
       @Prefunctor.id (Quot r) ⟨(D.quotient r).AdjHom⟩ :=
   @Prefunctor.ext (Quot r) ⟨(D.quotient r).AdjHom⟩ (Quot r) ⟨(D.quotient r).AdjHom⟩ _ _
     (fun _ ↦ rfl) (fun _ _ f ↦ by cases f; rfl)
+
 /-- Universal lifting through `D.quotientLiftHom` factors through `Quiver.Push.lift (Quot.mk r)`
 via `D.quotientToPushPrefunctor r`. -/
 theorem quotientLiftHom_toPrefunctor_eq {D : Digraph V} {E : Digraph W} {r : V → V → Prop}
@@ -287,6 +322,7 @@ theorem quotientLiftHom_toPrefunctor_eq {D : Digraph V} {E : Digraph W} {r : V �
           φ.toPrefunctor (Quot.lift φ hφ) fun _ ↦ rfl) :=
   @Prefunctor.ext (Quot r) ⟨(D.quotient r).AdjHom⟩ W ⟨E.AdjHom⟩ _ _
     (fun _ ↦ rfl) (fun _ _ f ↦ by cases f; rfl)
+
 /-- Pulling `D.quotientLiftHom` back along `D.pushToQuotientPrefunctor r` coincides with
 `Quiver.Push.lift (Quot.mk r)`. -/
 theorem pushToQuotientPrefunctor_comp_quotientLiftHom_toPrefunctor
@@ -303,38 +339,52 @@ theorem pushToQuotientPrefunctor_comp_quotientLiftHom_toPrefunctor
   @Prefunctor.ext (Quiver.Push (Quot.mk r))
     (@Quiver.instPush V ⟨D.AdjHom⟩ (Quot r) (Quot.mk r)) W ⟨E.AdjHom⟩ _ _
     (fun _ ↦ rfl) (fun _ _ f ↦ by cases f; rfl)
+
 /-- Quotient digraph `D.quotientSetoid s` on `Quotient s` for a setoid `s : Setoid V`. -/
 def quotientSetoid (D : Digraph V) (s : Setoid V) : Digraph (Quotient s) := D.quotient s.r
+
 lemma quotientSetoid_def (D : Digraph V) (s : Setoid V) : D.quotientSetoid s = D.quotient s.r := rfl
+
 @[simp, grind =] theorem quotientSetoid_adj {D : Digraph V} {s : Setoid V} {a b : Quotient s} :
     (D.quotientSetoid s).Adj a b ↔ ∃ u v : V, ⟦u⟧ = a ∧ ⟦v⟧ = b ∧ D.Adj u v := .rfl
+
 /-- Adjacency between quotient classes `⟦x⟧` and `⟦y⟧` in `D.quotientSetoid s`. -/
 theorem quotientSetoid_adj_mk {D : Digraph V} {s : Setoid V} {x y : V} :
     (D.quotientSetoid s).Adj ⟦x⟧ ⟦y⟧ ↔ ∃ u v : V, s.r u x ∧ s.r v y ∧ D.Adj u v := by
   simp only [quotientSetoid_adj, Quotient.eq]
+
 theorem quotientSetoid_adj_of_adj {D : Digraph V} {s : Setoid V} {u v : V} (h : D.Adj u v) :
     (D.quotientSetoid s).Adj ⟦u⟧ ⟦v⟧ := ⟨u, v, rfl, rfl, h⟩
+
 /-- Canonical surjective digraph homomorphism `Quotient.mk s : D → D.quotientSetoid s`. -/
 def quotientSetoidHom (D : Digraph V) (s : Setoid V) : D.Hom (D.quotientSetoid s) :=
   D.quotientHom s.r
+
 lemma quotientSetoidHom_def (D : Digraph V) (s : Setoid V) :
     (D.quotientSetoidHom s : V → Quotient s) = Quotient.mk s := rfl
+
 @[simp, grind =] theorem quotientSetoidHom_apply (D : Digraph V) (s : Setoid V) (v : V) :
     D.quotientSetoidHom s v = ⟦v⟧ := rfl
+
 theorem quotientSetoidHom_surjective (D : Digraph V) (s : Setoid V) :
     Surjective (D.quotientSetoidHom s) := Quotient.mk_surjective
+
 @[simp] theorem quotientSetoid_bot (s : Setoid V) : (⊥ : Digraph V).quotientSetoid s = ⊥ :=
   quotient_bot s.r
+
 /-- Setoid quotienting commutes with arc reversal. -/
 theorem quotientSetoid_reverse (D : Digraph V) (s : Setoid V) :
     (D.quotientSetoid s).reverse = D.reverse.quotientSetoid s := D.quotient_reverse s.r
+
 /-- Universal property of `Digraph.quotientSetoid`: `s`-invariant morphisms factor through it. -/
 def quotientSetoidLiftHom {D : Digraph V} {E : Digraph W} {s : Setoid V}
     (φ : D.Hom E) (hφ : ∀ ⦃u v : V⦄, s.r u v → φ u = φ v) : (D.quotientSetoid s).Hom E :=
   quotientLiftHom φ hφ
+
 @[simp] theorem quotientSetoidLiftHom_mk {D : Digraph V} {E : Digraph W} {s : Setoid V}
     (φ : D.Hom E) (hφ : ∀ ⦃u v : V⦄, s.r u v → φ u = φ v) (v : V) :
     quotientSetoidLiftHom φ hφ ⟦v⟧ = φ v := rfl
+
 /-- Taking the inclusive underlying simple graph commutes with setoid quotienting via
 `SimpleGraph.map (Quotient.mk s)`. -/
 @[simp] theorem toSimpleGraphInclusive_quotientSetoid (D : Digraph V) (s : Setoid V) :
@@ -348,11 +398,14 @@ variable {V : Type*}
 /-- The orbit quotient digraph `D.orbitQuotient Γ` of `D` by an automorphism subgroup `Γ`. -/
 def orbitQuotient (D : Digraph V) (Γ : Subgroup (D.Iso D)) :
     Digraph (MulAction.orbitRel.Quotient Γ V) := D.quotientSetoid (MulAction.orbitRel Γ V)
+
 lemma orbitQuotient_def (D : Digraph V) (Γ : Subgroup (D.Iso D)) :
     D.orbitQuotient Γ = D.quotientSetoid (MulAction.orbitRel Γ V) := rfl
+
 @[grind =] theorem orbitQuotient_adj {D : Digraph V} {Γ : Subgroup (D.Iso D)}
     {a b : MulAction.orbitRel.Quotient Γ V} :
     (D.orbitQuotient Γ).Adj a b ↔ ∃ u v : V, ⟦u⟧ = a ∧ ⟦v⟧ = b ∧ D.Adj u v := .rfl
+
 /-- Orbit-witness characterization of adjacency in `D.orbitQuotient Γ` between `⟦u⟧` and `⟦v⟧`. -/
 theorem orbitQuotient_mk_adj_iff {D : Digraph V} {Γ : Subgroup (D.Iso D)} {u v : V} :
     (D.orbitQuotient Γ).Adj ⟦u⟧ ⟦v⟧ ↔
@@ -360,6 +413,7 @@ theorem orbitQuotient_mk_adj_iff {D : Digraph V} {Γ : Subgroup (D.Iso D)} {u v 
   rw [orbitQuotient_def, quotientSetoid_adj_mk]
   exact ⟨fun ⟨u', v', hu, hv, h⟩ ↦ ⟨u', hu, v', hv, h⟩,
     fun ⟨u', hu, v', hv, h⟩ ↦ ⟨u', v', hu, hv, h⟩⟩
+
 /-- Single-automorphism characterization of adjacency in `D.orbitQuotient Γ`. -/
 theorem orbitQuotient_adj_mk {D : Digraph V} {Γ : Subgroup (D.Iso D)} {u v : V} :
     (D.orbitQuotient Γ).Adj ⟦u⟧ ⟦v⟧ ↔ ∃ γ : Γ, D.Adj u (γ • v) := by
@@ -367,17 +421,21 @@ theorem orbitQuotient_adj_mk {D : Digraph V} {Γ : Subgroup (D.Iso D)} {u v : V}
   · rintro ⟨u', ⟨γ₁, rfl⟩, v', ⟨γ₂, rfl⟩, hadj⟩
     exact ⟨γ₁⁻¹ * γ₂, by simpa [Subgroup.smul_def, mul_smul] using (γ₁⁻¹).1.map_rel_iff.mpr hadj⟩
   · rintro ⟨γ, hadj⟩; exact ⟨u, MulAction.mem_orbit_self u, γ • v, MulAction.mem_orbit v γ, hadj⟩
+
 /-- Symmetric single-automorphism characterization of adjacency in `D.orbitQuotient Γ`. -/
 theorem orbitQuotient_adj_mk_left {D : Digraph V} {Γ : Subgroup (D.Iso D)} {u v : V} :
     (D.orbitQuotient Γ).Adj ⟦u⟧ ⟦v⟧ ↔ ∃ γ : Γ, D.Adj (γ • u) v := by
   rw [orbitQuotient_adj_mk]
   exact ⟨fun ⟨γ, hadj⟩ ↦ ⟨γ⁻¹, by simpa [Subgroup.smul_def] using (γ⁻¹).1.map_rel_iff.mpr hadj⟩,
     fun ⟨γ, hadj⟩ ↦ ⟨γ⁻¹, by simpa [Subgroup.smul_def] using (γ⁻¹).1.map_rel_iff.mpr hadj⟩⟩
+
 /-- Canonical surjective digraph homomorphism `D → D.orbitQuotient Γ`. -/
 def orbitQuotientHom (D : Digraph V) (Γ : Subgroup (D.Iso D)) : D.Hom (D.orbitQuotient Γ) :=
   D.quotientSetoidHom (MulAction.orbitRel Γ V)
+
 @[simp, grind =] theorem orbitQuotientHom_apply (D : Digraph V) (Γ : Subgroup (D.Iso D)) (v : V) :
     D.orbitQuotientHom Γ v = ⟦v⟧ := rfl
+
 /-- Quotienting `D` by the trivial subgroup `⊥` recovers a digraph isomorphic to `D`. -/
 def orbitQuotientBotIso (D : Digraph V) : (D.orbitQuotient ⊥).Iso D where
   toFun := Quotient.lift id fun _ _ ⟨⟨γ, hγ⟩, h⟩ ↦ by
@@ -389,8 +447,10 @@ def orbitQuotientBotIso (D : Digraph V) : (D.orbitQuotient ⊥).Iso D where
     change D.Adj u v ↔ (D.orbitQuotient ⊥).Adj ⟦u⟧ ⟦v⟧; rw [orbitQuotient_adj_mk]
     exact ⟨fun hadj ↦ ⟨1, by simpa using hadj⟩,
       fun ⟨⟨γ, hγ⟩, hadj⟩ ↦ by simpa [Subgroup.mem_bot.mp hγ] using hadj⟩
+
 @[simp] theorem orbitQuotientBotIso_apply (D : Digraph V) (v : V) :
     D.orbitQuotientBotIso ⟦v⟧ = v := rfl
+
 @[simp] theorem orbitQuotientBotIso_symm_apply (D : Digraph V) (v : V) :
     D.orbitQuotientBotIso.symm v = ⟦v⟧ := rfl
 
@@ -400,8 +460,10 @@ def orbitQuotientHomOfLe (D : Digraph V) {Γ Δ : Subgroup (D.Iso D)} (hΓΔ : �
     (D.orbitQuotient Γ).Hom (D.orbitQuotient Δ) where
   toFun := Quotient.map' id fun _ _ h ↦ by rcases h with ⟨γ, rfl⟩; exact ⟨⟨γ.1, hΓΔ γ.2⟩, rfl⟩
   map_rel' := by rintro a b ⟨u, v, rfl, rfl, huv⟩; exact quotientSetoid_adj_of_adj huv
+
 @[simp] theorem orbitQuotientHomOfLe_mk (D : Digraph V) {Γ Δ : Subgroup (D.Iso D)} (hΓΔ : Γ ≤ Δ)
     (v : V) : D.orbitQuotientHomOfLe hΓΔ ⟦v⟧ = ⟦v⟧ := rfl
+
 /-- The coarsening homomorphism `Digraph.orbitQuotientHomOfLe` is surjective. -/
 theorem surjective_orbitQuotientHomOfLe (D : Digraph V) {Γ Δ : Subgroup (D.Iso D)} (hΓΔ : Γ ≤ Δ) :
     Surjective (D.orbitQuotientHomOfLe hΓΔ) :=
@@ -433,9 +495,11 @@ def orbitQuotientCoherenceIso (D : Digraph V) {Γ Δ : Subgroup (D.Iso D)} (hΓ�
         rcases hadj with ⟨u'', ⟨γ₁, rfl⟩, v'', ⟨γ₂, rfl⟩, hrel⟩
         exact ⟨γ₁ • u', MulAction.mem_orbit_trans ⟨⟨γ₁.1, hΓΔ γ₁.2⟩, rfl⟩ (Quotient.exact ha'),
           γ₂ • v', MulAction.mem_orbit_trans ⟨⟨γ₂.1, hΓΔ γ₂.2⟩, rfl⟩ (Quotient.exact hb'), hrel⟩
+
 @[simp] theorem orbitQuotientCoherenceIso_mk (D : Digraph V) {Γ Δ : Subgroup (D.Iso D)}
     (hΓΔ : Γ ≤ Δ) (v : V) :
     D.orbitQuotientCoherenceIso hΓΔ ⟦(⟦v⟧ : MulAction.orbitRel.Quotient Γ V)⟧ = ⟦v⟧ := rfl
+
 @[simp] theorem orbitQuotientCoherenceIso_symm_mk (D : Digraph V) {Γ Δ : Subgroup (D.Iso D)}
     (hΓΔ : Γ ≤ Δ) (v : V) :
     (D.orbitQuotientCoherenceIso hΓΔ).symm ⟦v⟧ =
@@ -471,6 +535,7 @@ def orbitQuotientActHom (D : Digraph V) {N G : Subgroup (D.Iso D)} (hNG : N ≤ 
     (fun g hg ↦ RelIso.ext fun q ↦ Quotient.inductionOn' q fun x ↦ by
       change (⟦g.1 • x⟧ : MulAction.orbitRel.Quotient N V) = ⟦x⟧
       exact Quotient.sound ⟨⟨g.1, (Subgroup.mem_subgroupOf).mp hg⟩, rfl⟩)
+
 @[simp] theorem orbitQuotientActHom_mk_apply (D : Digraph V) {N G : Subgroup (D.Iso D)}
     (hNG : N ≤ G) [(N.subgroupOf G).Normal] (g : G) (v : V) :
     D.orbitQuotientActHom hNG (g : G ⧸ N.subgroupOf G) ⟦v⟧ = ⟦(g : D.Iso D) v⟧ := rfl
@@ -489,6 +554,7 @@ theorem orbitRel_orbitQuotientActHom_range {D : Digraph V} {N G : Subgroup (D.Is
   · rintro ⟨g, rfl⟩; refine ⟨⟨D.orbitQuotientActHom hNG (g : G ⧸ N.subgroupOf G), ⟨g, rfl⟩⟩, ?_⟩
     change D.orbitQuotientActHom hNG (g : G ⧸ N.subgroupOf G) ⟦v⟧ = ⟦g • v⟧
     rw [orbitQuotientActHom_mk_apply]; rfl
+
 /-- Normal-tower coherence: quotienting `D.orbitQuotient N` by `(D.orbitQuotientActHom hNG).range`
 is isomorphic to `D.orbitQuotient G`. -/
 def orbitQuotientOrbitQuotientIso (D : Digraph V) {N G : Subgroup (D.Iso D)} (hNG : N ≤ G)
@@ -520,10 +586,12 @@ def orbitQuotientOrbitQuotientIso (D : Digraph V) {N G : Subgroup (D.Iso D)} (hN
             ((orbitRel_orbitQuotientActHom_range hNG).mp ha'),
           v'', MulAction.mem_orbit_trans (hG hv'')
             ((orbitRel_orbitQuotientActHom_range hNG).mp hb'), hrel⟩
+
 @[simp] theorem orbitQuotientOrbitQuotientIso_mk (D : Digraph V) {N G : Subgroup (D.Iso D)}
     (hNG : N ≤ G) [(N.subgroupOf G).Normal] (v : V) :
     D.orbitQuotientOrbitQuotientIso hNG
       ⟦(⟦v⟧ : MulAction.orbitRel.Quotient N V)⟧ = ⟦v⟧ := rfl
+
 @[simp] theorem orbitQuotientOrbitQuotientIso_symm_mk (D : Digraph V) {N G : Subgroup (D.Iso D)}
     (hNG : N ≤ G) [(N.subgroupOf G).Normal] (v : V) :
     (D.orbitQuotientOrbitQuotientIso hNG).symm ⟦v⟧ =
@@ -538,60 +606,85 @@ variable {V : Type*}
 
 /-- The twin (neighborhood equivalence) relation on `V` packaged as a `Setoid V`. -/
 def sameNeighborSetoid (D : Digraph V) : Setoid V := ⟨D.SameNeighbor, D.equivalence_sameNeighbor⟩
+
 lemma sameNeighborSetoid_def (D : Digraph V) :
     D.sameNeighborSetoid = ⟨D.SameNeighbor, D.equivalence_sameNeighbor⟩ := rfl
+
 @[simp] theorem sameNeighborSetoid_r {D : Digraph V} {u v : V} :
     D.sameNeighborSetoid.r u v ↔ D.SameNeighbor u v := .rfl
+
 theorem sameNeighborSetoid_reverse (D : Digraph V) :
     D.reverse.sameNeighborSetoid = D.sameNeighborSetoid :=
   Setoid.ext fun _ _ ↦ sameNeighbor_reverse_iff
+
 /-- The type of twin equivalence classes of vertices in `D`. -/
 abbrev TwinClass (D : Digraph V) := Quotient D.sameNeighborSetoid
+
 /-- Quotient map sending a vertex `v : V` to its twin equivalence class `⟦v⟧ : D.TwinClass`. -/
 def toTwinClass (D : Digraph V) (v : V) : D.TwinClass := ⟦v⟧
+
 lemma toTwinClass_def (D : Digraph V) (v : V) : D.toTwinClass v = ⟦v⟧ := rfl
+
 theorem toTwinClass_surjective (D : Digraph V) : Surjective D.toTwinClass := Quotient.mk_surjective
+
 @[simp, grind =] theorem toTwinClass_eq_iff {D : Digraph V} {u v : V} :
     D.toTwinClass u = D.toTwinClass v ↔ D.SameNeighbor u v := Quotient.eq
+
 /-- The vertex set (carrier) of a twin equivalence class `C : D.TwinClass`. -/
 def TwinClass.carrier {D : Digraph V} (C : D.TwinClass) : Set V := {v | D.toTwinClass v = C}
+
 lemma TwinClass.carrier_def {D : Digraph V} (C : D.TwinClass) :
     C.carrier = {v | D.toTwinClass v = C} := rfl
+
 @[simp, grind =] theorem TwinClass.mem_carrier {D : Digraph V} {C : D.TwinClass} {v : V} :
     v ∈ C.carrier ↔ D.toTwinClass v = C := .rfl
+
 theorem TwinClass.mem_carrier_self (D : Digraph V) (v : V) : v ∈ (D.toTwinClass v).carrier := rfl
+
 theorem TwinClass.mem_carrier_toTwinClass_iff {D : Digraph V} {u v : V} :
     u ∈ (D.toTwinClass v).carrier ↔ D.SameNeighbor u v := toTwinClass_eq_iff
+
 theorem TwinClass.carrier_nonempty {D : Digraph V} (C : D.TwinClass) : C.carrier.Nonempty :=
   D.toTwinClass_surjective C
+
 theorem TwinClass.carrier_injective (D : Digraph V) : Injective (TwinClass.carrier (D := D)) := by
   intro C₁ C₂ h; obtain ⟨v, hv⟩ := C₁.carrier_nonempty
   exact hv.symm.trans (by rw [← TwinClass.mem_carrier, ← h]; exact hv)
+
 @[simp] theorem TwinClass.carrier_eq_iff {D : Digraph V} {C₁ C₂ : D.TwinClass} :
     C₁.carrier = C₂.carrier ↔ C₁ = C₂ := (TwinClass.carrier_injective D).eq_iff
+
 theorem TwinClass.disjoint_carrier_of_ne {D : Digraph V} {C₁ C₂ : D.TwinClass} (hne : C₁ ≠ C₂) :
     Disjoint C₁.carrier C₂.carrier := Set.disjoint_left.mpr fun _ h₁ h₂ ↦ hne (h₁.symm.trans h₂)
+
 theorem TwinClass.pairwise_disjoint_carrier (D : Digraph V) :
     Pairwise (fun C₁ C₂ : D.TwinClass ↦ Disjoint C₁.carrier C₂.carrier) :=
   fun _ _ hne ↦ TwinClass.disjoint_carrier_of_ne hne
+
 theorem TwinClass.iUnion_carrier (D : Digraph V) : (⋃ C : D.TwinClass, C.carrier) = Set.univ := by
   ext v; simp only [Set.mem_iUnion, TwinClass.mem_carrier, Set.mem_univ, iff_true]
   exact ⟨D.toTwinClass v, rfl⟩
+
 theorem TwinClass.sameNeighbor_of_mem_carrier {D : Digraph V} {C : D.TwinClass} {u v : V}
     (hu : u ∈ C.carrier) (hv : v ∈ C.carrier) : D.SameNeighbor u v :=
   toTwinClass_eq_iff.mp (hu.trans hv.symm)
+
 /-- Canonical decomposition of `V` as the disjoint union of twin-class carriers. -/
 def twinClassSigmaEquiv (D : Digraph V) : V ≃ Σ C : D.TwinClass, C.carrier where
   toFun v := ⟨D.toTwinClass v, v, rfl⟩
   invFun p := p.2.1
   left_inv _ := rfl
   right_inv := by rintro ⟨C, v, rfl⟩; rfl
+
 /-- The classical twin quotient digraph `D.twinQuotient` on `D.TwinClass`. -/
 def twinQuotient (D : Digraph V) : Digraph D.TwinClass := D.quotientSetoid D.sameNeighborSetoid
+
 lemma twinQuotient_def (D : Digraph V) :
     D.twinQuotient = D.quotientSetoid D.sameNeighborSetoid := rfl
+
 @[grind =] theorem twinQuotient_adj {D : Digraph V} {C₁ C₂ : D.TwinClass} :
     D.twinQuotient.Adj C₁ C₂ ↔ ∃ u v : V, ⟦u⟧ = C₁ ∧ ⟦v⟧ = C₂ ∧ D.Adj u v := .rfl
+
 /-- Exactness of twin reduction: `⟦u⟧` is adjacent to `⟦v⟧` in `D.twinQuotient` iff
 `D.Adj u v`. -/
 @[simp, grind =] theorem twinQuotient_adj_mk {D : Digraph V} {u v : V} :
@@ -600,13 +693,17 @@ lemma twinQuotient_def (D : Digraph V) :
   exact ⟨fun ⟨_, _, hu, hv, hadj⟩ ↦ (sameInNeighbor_iff.mp hv.sameInNeighbor u).mp
       ((sameOutNeighbor_iff.mp hu.sameOutNeighbor _).mp hadj),
     fun hadj ↦ ⟨u, v, SameNeighbor.refl D u, SameNeighbor.refl D v, hadj⟩⟩
+
 /-- Canonical surjective homomorphism `D → D.twinQuotient`. -/
 def twinQuotientHom (D : Digraph V) : D.Hom D.twinQuotient :=
   D.quotientSetoidHom D.sameNeighborSetoid
+
 @[simp, grind =] theorem twinQuotientHom_apply (D : Digraph V) (v : V) :
     D.twinQuotientHom v = ⟦v⟧ := rfl
+
 theorem twinQuotientHom_surjective (D : Digraph V) : Surjective D.twinQuotientHom :=
   D.toTwinClass_surjective
+
 /-- The twin quotient `D.twinQuotient` is unconditionally twin-free for every digraph `D`. -/
 theorem isTwinFree_twinQuotient (D : Digraph V) : D.twinQuotient.IsTwinFree := by
   rw [isTwinFree_iff]; intro C₁ C₂ hout hin
@@ -614,13 +711,16 @@ theorem isTwinFree_twinQuotient (D : Digraph V) : D.twinQuotient.IsTwinFree := b
   change D.SameNeighbor u v; rw [sameNeighbor_iff, sameOutNeighbor_iff, sameInNeighbor_iff]
   exact ⟨fun w ↦ by simpa only [twinQuotient_adj_mk] using sameOutNeighbor_iff.mp hout ⟦w⟧,
     fun w ↦ by simpa only [twinQuotient_adj_mk] using sameInNeighbor_iff.mp hin ⟦w⟧⟩
+
 /-- The twin quotient `D.twinQuotient` is loopless if and only if `D` is loopless. -/
 theorem isLoopless_twinQuotient_iff (D : Digraph V) : D.twinQuotient.IsLoopless ↔ D.IsLoopless := by
   simp only [isLoopless_iff, Quotient.forall, twinQuotient_adj_mk]
+
 /-- A twin class `⟦u⟧` is isolated in `D.twinQuotient` if and only if `u` is isolated in `D`. -/
 theorem isIsolated_twinQuotient_mk_iff (D : Digraph V) (u : V) :
     D.twinQuotient.IsIsolated ⟦u⟧ ↔ D.IsIsolated u := by
   simp only [isIsolated_iff, Quotient.forall, twinQuotient_adj_mk]
+
 /-- A twin-free digraph has at most one isolated vertex; hence `D.twinQuotient` has at most one
 isolated twin class. -/
 theorem eq_of_isIsolated_twinQuotient {D : Digraph V} {C₁ C₂ : D.TwinClass}
@@ -652,28 +752,36 @@ noncomputable def twinClassPerm (D : Digraph V) (C : D.TwinClass) :
               (sameInNeighbor_iff.mp (hw v).sameInNeighbor u) }
       map_one' := RelIso.ext fun v ↦ by simp
       map_mul' := fun σ τ ↦ RelIso.ext fun v ↦ by simp [Equiv.Perm.ofSubtype.map_mul] }
+
 @[simp] theorem twinClassPerm_apply_coe {D : Digraph V} {C : D.TwinClass}
     (σ : Equiv.Perm C.carrier) (x : C.carrier) : D.twinClassPerm C σ (x : V) = (σ x : V) := by
   classical exact Equiv.Perm.ofSubtype_apply_coe σ x
+
 /-- Evaluation of `D.twinClassPerm C σ` on `v ∈ C.carrier`. -/
 theorem twinClassPerm_apply_of_mem {D : Digraph V} {C : D.TwinClass} (σ : Equiv.Perm C.carrier)
     {v : V} (hv : v ∈ C.carrier) : D.twinClassPerm C σ v = (σ ⟨v, hv⟩ : V) :=
   twinClassPerm_apply_coe σ ⟨v, hv⟩
+
 /-- A permutation in `D.twinClassPerm C` fixes every vertex outside `C.carrier`. -/
 @[simp] theorem twinClassPerm_apply_of_not_mem {D : Digraph V} {C : D.TwinClass}
     (σ : Equiv.Perm C.carrier) {v : V} (hv : v ∉ C.carrier) : D.twinClassPerm C σ v = v := by
   classical exact Equiv.Perm.ofSubtype_apply_of_not_mem σ hv
+
 /-- `Digraph.twinClassPerm D C` is injective. -/
 theorem injective_twinClassPerm (D : Digraph V) (C : D.TwinClass) :
     Injective (D.twinClassPerm C) := fun _ _ h ↦ Equiv.ext fun x ↦ Subtype.ext <| by
   simpa only [twinClassPerm_apply_coe] using DFunLike.congr_fun h x.1
+
 /-- The subgroup of `D.Iso D` consisting of automorphisms supported inside `C.carrier`. -/
 noncomputable def twinClassAut (D : Digraph V) (C : D.TwinClass) : Subgroup (D.Iso D) :=
   (D.twinClassPerm C).range
+
 lemma twinClassAut_def (D : Digraph V) (C : D.TwinClass) :
     D.twinClassAut C = (D.twinClassPerm C).range := rfl
+
 theorem mem_twinClassAut_iff {D : Digraph V} {C : D.TwinClass} {σ : D.Iso D} :
     σ ∈ D.twinClassAut C ↔ ∃ τ : Equiv.Perm C.carrier, D.twinClassPerm C τ = σ := .rfl
+
 /-- An automorphism `σ : D.Iso D` belongs to `D.twinClassAut C` iff it fixes `(C.carrier)ᶜ`. -/
 theorem mem_twinClassAut_iff_eq_self {D : Digraph V} {C : D.TwinClass} {σ : D.Iso D} :
     σ ∈ D.twinClassAut C ↔ ∀ v : V, v ∉ C.carrier → σ v = v := by
@@ -687,32 +795,40 @@ theorem mem_twinClassAut_iff_eq_self {D : Digraph V} {C : D.TwinClass} {σ : D.I
     by_cases hv : v ∈ C.carrier
     · rw [twinClassPerm_apply_of_mem _ hv]; rfl
     · rw [twinClassPerm_apply_of_not_mem _ hv, hfix v hv]
+
 /-- Canonical group isomorphism `D.twinClassAut C ≃* Equiv.Perm C.carrier`. -/
 noncomputable def twinClassAutEquiv (D : Digraph V) (C : D.TwinClass) :
     D.twinClassAut C ≃* Equiv.Perm C.carrier :=
   (MulEquiv.ofBijective (D.twinClassPerm C).rangeRestrict
     ⟨fun _ _ h ↦ D.injective_twinClassPerm C (congrArg Subtype.val h),
       (D.twinClassPerm C).rangeRestrict_surjective⟩).symm
+
 @[simp] theorem twinClassAutEquiv_symm_apply (D : Digraph V) (C : D.TwinClass)
     (τ : Equiv.Perm C.carrier) : ((D.twinClassAutEquiv C).symm τ : D.Iso D) = D.twinClassPerm C τ :=
   rfl
+
 @[simp] theorem twinClassPerm_twinClassAutEquiv (D : Digraph V) (C : D.TwinClass)
     (σ : D.twinClassAut C) : D.twinClassPerm C (D.twinClassAutEquiv C σ) = (σ : D.Iso D) :=
   congrArg Subtype.val ((D.twinClassAutEquiv C).symm_apply_apply σ)
+
 /-- The twin automorphism subgroup of `D`: automorphisms mapping every vertex to a twin. -/
 def twinAutSubgroup (D : Digraph V) : Subgroup (D.Iso D) where
   carrier := {σ : D.Iso D | ∀ v : V, D.SameNeighbor (σ v) v}
   one_mem' v := SameNeighbor.refl D v
   mul_mem' {σ τ} hσ hτ v := (hσ (τ v)).trans (hτ v)
   inv_mem' {σ} hσ v := by have hv := hσ (σ.symm v); rw [σ.apply_symm_apply] at hv; exact hv.symm
+
 lemma twinAutSubgroup_def (D : Digraph V) :
     (D.twinAutSubgroup : Set (D.Iso D)) = {σ : D.Iso D | ∀ v : V, D.SameNeighbor (σ v) v} := rfl
+
 @[simp, grind =] theorem mem_twinAutSubgroup_iff {D : Digraph V} {σ : D.Iso D} :
     σ ∈ D.twinAutSubgroup ↔ ∀ v : V, D.SameNeighbor (σ v) v := .rfl
+
 /-- `Digraph.twinAutSubgroup D` is a normal subgroup of `D.Iso D`. -/
 instance normal_twinAutSubgroup (D : Digraph V) : D.twinAutSubgroup.Normal where
   conj_mem σ hσ g v := by
     simpa [RelIso.mul_apply] using (g.sameNeighbor_iff (σ (g⁻¹ v)) (g⁻¹ v)).mpr (hσ (g⁻¹ v))
+
 /-- Every twin-class automorphism subgroup `D.twinClassAut C` lies in `D.twinAutSubgroup`. -/
 theorem twinClassAut_le_twinAutSubgroup (D : Digraph V) (C : D.TwinClass) :
     D.twinClassAut C ≤ D.twinAutSubgroup := by
@@ -720,6 +836,7 @@ theorem twinClassAut_le_twinAutSubgroup (D : Digraph V) (C : D.TwinClass) :
   · exact TwinClass.sameNeighbor_of_mem_carrier
       (by rw [twinClassPerm_apply_of_mem _ hv]; exact (τ ⟨v, hv⟩).2) hv
   · rw [twinClassPerm_apply_of_not_mem _ hv]
+
 /-- Canonical unconditional isomorphism `D.twinAutSubgroup ≃* ∀ C, Equiv.Perm C.carrier`. -/
 def twinAutSubgroupEquiv (D : Digraph V) :
     D.twinAutSubgroup ≃* ((C : D.TwinClass) → Equiv.Perm C.carrier) where
@@ -737,8 +854,10 @@ def twinAutSubgroupEquiv (D : Digraph V) :
   left_inv _ := Subtype.ext (RelIso.ext fun _ ↦ rfl)
   right_inv _ := funext fun _ ↦ Equiv.ext fun ⟨_, hv⟩ ↦ Subtype.ext (by subst hv; rfl)
   map_mul' _ _ := funext fun _ ↦ Equiv.ext fun ⟨_, _⟩ ↦ rfl
+
 @[simp] theorem twinAutSubgroupEquiv_apply (D : Digraph V) (σ : D.twinAutSubgroup)
     (C : D.TwinClass) (x : C.carrier) : (D.twinAutSubgroupEquiv σ C x : V) = σ.1 x.1 := rfl
+
 @[simp] theorem twinAutSubgroupEquiv_symm_apply (D : Digraph V)
     (f : (C : D.TwinClass) → Equiv.Perm C.carrier) (v : V) :
     ((D.twinAutSubgroupEquiv.symm f : D.twinAutSubgroup).1 v) =
@@ -820,6 +939,7 @@ theorem twinAutSubgroup_eq_iSup (D : Digraph V) [Finite D.TwinClass] :
     simp only [Finset.mem_univ, ↓reduceIte, g, twinClassAutEquiv_symm_apply]
     rw [twinClassPerm_apply_of_mem _ (TwinClass.mem_carrier_self D v), twinAutSubgroupEquiv_apply]
   exact hp_eq ▸ hp_mem
+
 /-- Two vertices lie in the same `D.twinAutSubgroup`-orbit iff they are twins in `D`. -/
 theorem mem_orbit_twinAutSubgroup_iff {D : Digraph V} {u v : V} :
     u ∈ MulAction.orbit D.twinAutSubgroup v ↔ D.SameNeighbor u v := by
@@ -830,9 +950,11 @@ theorem mem_orbit_twinAutSubgroup_iff {D : Digraph V} {u v : V} :
     let σ := D.twinClassPerm C (Equiv.swap ⟨v, hv⟩ ⟨u, toTwinClass_eq_iff.mpr huv⟩)
     refine ⟨⟨σ, D.twinClassAut_le_twinAutSubgroup C ⟨_, rfl⟩⟩, ?_⟩
     change σ v = u; rw [twinClassPerm_apply_of_mem _ hv]; simp
+
 theorem orbitRel_twinAutSubgroup (D : Digraph V) :
     MulAction.orbitRel D.twinAutSubgroup V = D.sameNeighborSetoid :=
   Setoid.ext fun _ _ ↦ mem_orbit_twinAutSubgroup_iff
+
 /-- Canonical isomorphism `(D.orbitQuotient D.twinAutSubgroup).Iso D.twinQuotient`. -/
 def orbitQuotientTwinAutIso (D : Digraph V) :
     (D.orbitQuotient D.twinAutSubgroup).Iso D.twinQuotient where
@@ -845,10 +967,13 @@ def orbitQuotientTwinAutIso (D : Digraph V) :
     rw [twinQuotient_adj_mk, orbitQuotient_adj_mk]
     exact ⟨fun hadj ↦ ⟨1, by simpa using hadj⟩,
       fun ⟨γ, hadj⟩ ↦ (sameInNeighbor_iff.mp (γ.2 v).sameInNeighbor u).mp hadj⟩
+
 @[simp] theorem orbitQuotientTwinAutIso_apply (D : Digraph V) (v : V) :
     D.orbitQuotientTwinAutIso ⟦v⟧ = ⟦v⟧ := rfl
+
 @[simp] theorem orbitQuotientTwinAutIso_symm_apply (D : Digraph V) (v : V) :
     D.orbitQuotientTwinAutIso.symm ⟦v⟧ = ⟦v⟧ := rfl
+
 /-- Canonical group homomorphism `D.Iso D →* D.twinQuotient.Iso D.twinQuotient`. -/
 def twinQuotientIsoHom (D : Digraph V) : (D.Iso D) →* (D.twinQuotient.Iso D.twinQuotient) where
   toFun φ :=
@@ -862,12 +987,15 @@ def twinQuotientIsoHom (D : Digraph V) : (D.Iso D) →* (D.twinQuotient.Iso D.tw
         simp only [twinQuotient_adj_mk, φ.map_rel_iff] }
   map_one' := RelIso.ext fun q ↦ Quotient.inductionOn' q fun _ ↦ rfl
   map_mul' _ _ := RelIso.ext fun q ↦ Quotient.inductionOn' q fun _ ↦ rfl
+
 @[simp] theorem twinQuotientIsoHom_mk (D : Digraph V) (φ : D.Iso D) (v : V) :
     D.twinQuotientIsoHom φ ⟦v⟧ = ⟦φ v⟧ := rfl
+
 @[simp] theorem ker_twinQuotientIsoHom (D : Digraph V) :
     D.twinQuotientIsoHom.ker = D.twinAutSubgroup := by
   ext φ; rw [MonoidHom.mem_ker, RelIso.ext_iff, Quotient.forall, mem_twinAutSubgroup_iff]
   simp only [RelIso.one_apply, twinQuotientIsoHom_mk, Quotient.eq]; rfl
+
 /-- Canonical homomorphism `(G ⧸ D.twinAutSubgroup.subgroupOf G) →*
 (D.twinQuotient.Iso D.twinQuotient)` for any subgroup `G : Subgroup (D.Iso D)`. -/
 def twinQuotientActHom (D : Digraph V) (G : Subgroup (D.Iso D)) :
@@ -876,15 +1004,18 @@ def twinQuotientActHom (D : Digraph V) (G : Subgroup (D.Iso D)) :
     (fun g hg ↦ by
       rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype,
         ← MonoidHom.mem_ker, ker_twinQuotientIsoHom]; exact Subgroup.mem_subgroupOf.mp hg)
+
 @[simp] theorem twinQuotientActHom_mk_apply (D : Digraph V) (G : Subgroup (D.Iso D)) (g : G)
     (v : V) : D.twinQuotientActHom G (g : G ⧸ D.twinAutSubgroup.subgroupOf G) ⟦v⟧ =
       ⟦(g : D.Iso D) v⟧ := rfl
+
 /-- For every subgroup `G : Subgroup (D.Iso D)`, `D.twinQuotientActHom G` is injective. -/
 theorem injective_twinQuotientActHom (D : Digraph V) (G : Subgroup (D.Iso D)) :
     Injective (D.twinQuotientActHom G) := by
   rw [twinQuotientActHom, QuotientGroup.injective_lift_iff]; ext g
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype,
     ← MonoidHom.mem_ker, ker_twinQuotientIsoHom, Subgroup.mem_subgroupOf]
+
 /-- Converse twin-symmetry criterion: an independent set `X` with a subgroup `H ≤ D.Iso D`
 fixing `Xᶜ` pointwise and acting transitively on `X` consists of pairwise twins. -/
 theorem sameNeighbor_of_isTransitive_fix_compl {D : Digraph V} {H : Subgroup (D.Iso D)}
@@ -899,6 +1030,7 @@ theorem sameNeighbor_of_isTransitive_fix_compl {D : Digraph V} {H : Subgroup (D.
   · by_cases hw : w ∈ X
     · exact iff_of_false (hindep hw hx) (hindep hw hy)
     · simpa only [hgx, hfix g hgH w hw] using (g.map_rel_iff (a := w) (b := x)).symm
+
 /-- Family version of the converse twin-symmetry criterion. -/
 theorem sameNeighbor_of_pairwise_isTransitive_fix_compl {D : Digraph V} {ι : Type*}
     {X : ι → Set V} {H : ι → Subgroup (D.Iso D)}
@@ -907,6 +1039,7 @@ theorem sameNeighbor_of_pairwise_isTransitive_fix_compl {D : Digraph V} {ι : Ty
     (htrans : ∀ i, ∀ x ∈ X i, ∀ y ∈ X i, ∃ g ∈ H i, g x = y) :
     ∀ i, ∀ x ∈ X i, ∀ y ∈ X i, D.SameNeighbor x y :=
   fun i ↦ sameNeighbor_of_isTransitive_fix_compl (hindep i) (hfix i) (htrans i)
+
 /-- Pairwise disjointness of supports `X i` with `(X i)ᶜ` fixed by `H i` makes elements from
 distinct subgroups `H i` and `H j` commute. -/
 theorem commute_of_disjoint_fix_compl {D : Digraph V} {ι : Type*}
@@ -924,6 +1057,7 @@ theorem commute_of_disjoint_fix_compl {D : Digraph V} {ι : Type*}
         hhv ((h.injective (hfix j h hh (h v) hhv)).symm ▸ hj)
       rw [hfix i g hg v hi, hfix i g hg (h v) (Set.disjoint_right.mp (hdisj hij) hhj)]
     · simp only [hfix i g hg v hi, hfix j h hh v hj]
+
 /-- Pairwise disjointness of supports `X i` with `(X i)ᶜ` fixed by `H i` makes `H`
 supremum-independent in `Subgroup (D.Iso D)`. -/
 theorem iSupIndep_of_pairwise_disjoint_fix_compl {D : Digraph V} {ι : Type*}
@@ -939,6 +1073,7 @@ theorem iSupIndep_of_pairwise_disjoint_fix_compl {D : Digraph V} {ι : Type*}
   refine RelIso.ext fun v ↦ ?_; by_cases hv : v ∈ X i
   · exact hle hrest v hv
   · exact hfix i σ hi v hv
+
 /-- Under pairwise disjointness of supports `X i` with `(X i)ᶜ` fixed by `H i` and `[Fintype ι]`,
 `Subgroup.noncommPiCoprod` yields `(∀ i, H i) ≃* ↥(⨆ i, H i)`. -/
 noncomputable def disjointSuppPiEquiv {D : Digraph V} {ι : Type*}
@@ -952,17 +1087,20 @@ noncomputable def disjointSuppPiEquiv {D : Digraph V} {ι : Type*}
       (iSupIndep_of_pairwise_disjoint_fix_compl hdisj hfix) (congrArg Subtype.val h)
   · rw [← Subgroup.noncommPiCoprod_range (hcomm := commute_of_disjoint_fix_compl hdisj hfix)] at hy
     obtain ⟨x, rfl⟩ := hy; exact ⟨x, rfl⟩
+
 theorem disjointSuppPiEquiv_apply_coe {D : Digraph V} {ι : Type*} [Fintype ι] {X : ι → Set V}
     {H : ι → Subgroup (D.Iso D)} (hdisj : Pairwise (Disjoint on X))
     (hfix : ∀ i, ∀ g ∈ H i, ∀ v ∉ X i, g v = v) (f : ∀ i, H i) :
     ((D.disjointSuppPiEquiv hdisj hfix f : ↥(⨆ i, H i)) : D.Iso D) =
       Subgroup.noncommPiCoprod (commute_of_disjoint_fix_compl hdisj hfix) f := rfl
+
 @[simp] theorem disjointSuppPiEquiv_mulSingle {D : Digraph V} {ι : Type*} [Fintype ι]
     [DecidableEq ι] {X : ι → Set V} {H : ι → Subgroup (D.Iso D)} (hdisj : Pairwise (Disjoint on X))
     (hfix : ∀ i, ∀ g ∈ H i, ∀ v ∉ X i, g v = v) (i : ι) (g : H i) :
     ((D.disjointSuppPiEquiv hdisj hfix (Pi.mulSingle i g) : ↥(⨆ i, H i)) : D.Iso D) =
       (g : D.Iso D) := by
   rw [disjointSuppPiEquiv_apply_coe, Subgroup.noncommPiCoprod_mulSingle]
+
 private lemma noncommProd_fix_compl_apply_of_not_mem {D : Digraph V} {ι : Type*}
     {H : ι → Subgroup (D.Iso D)} (X : ι → Set V)
     (hfix : ∀ i, ∀ g ∈ H i, ∀ v ∉ X i, g v = v) (f : ∀ i, H i) (s : Finset ι) (comm)
@@ -976,6 +1114,7 @@ private lemma noncommProd_fix_compl_apply_of_not_mem {D : Digraph V} {ι : Type*
     change (f j : D.Iso D) ((s.noncommProd (fun k ↦ (f k : D.Iso D)) _) v) = v
     rw [ih _ fun k hk ↦ hv k (Finset.mem_insert_of_mem hk),
       hfix j _ (f j).2 v (hv j (Finset.mem_insert_self j s))]
+
 private lemma noncommProd_fix_compl_apply_of_mem {D : Digraph V} {ι : Type*}
     {X : ι → Set V} {H : ι → Subgroup (D.Iso D)} (hdisj : Pairwise (Disjoint on X))
     (hfix : ∀ i, ∀ g ∈ H i, ∀ v ∉ X i, g v = v) (f : ∀ i, H i) (s : Finset ι) (comm)
@@ -996,6 +1135,7 @@ private lemma noncommProd_fix_compl_apply_of_mem {D : Digraph V} {ι : Type*}
         by_contra hnoti
         exact hnoti (((f i : D.Iso D).injective (hfix i _ (f i).2 _ hnoti)).symm ▸ hv)
       exact hfix j _ (f j).2 _ hfv
+
 /-- Evaluation of `disjointSuppPiEquiv` on a vertex `v ∈ X i`. -/
 theorem disjointSuppPiEquiv_apply_of_mem {D : Digraph V} {ι : Type*} [Fintype ι] {X : ι → Set V}
     {H : ι → Subgroup (D.Iso D)} (hdisj : Pairwise (Disjoint on X))
@@ -1003,6 +1143,7 @@ theorem disjointSuppPiEquiv_apply_of_mem {D : Digraph V} {ι : Type*} [Fintype �
     ((D.disjointSuppPiEquiv hdisj hfix f : ↥(⨆ i, H i)) : D.Iso D) v = (f i : D.Iso D) v := by
   rw [disjointSuppPiEquiv_apply_coe, Subgroup.noncommPiCoprod_apply]
   exact noncommProd_fix_compl_apply_of_mem hdisj hfix f Finset.univ _ (Finset.mem_univ i) hv
+
 /-- Evaluation of `disjointSuppPiEquiv` on a vertex outside `⋃ i, X i`. -/
 theorem disjointSuppPiEquiv_apply_of_not_mem {D : Digraph V} {ι : Type*} [Fintype ι]
     {X : ι → Set V} {H : ι → Subgroup (D.Iso D)} (hdisj : Pairwise (Disjoint on X))
@@ -1010,6 +1151,7 @@ theorem disjointSuppPiEquiv_apply_of_not_mem {D : Digraph V} {ι : Type*} [Finty
     ((D.disjointSuppPiEquiv hdisj hfix f : ↥(⨆ i, H i)) : D.Iso D) v = v := by
   rw [disjointSuppPiEquiv_apply_coe, Subgroup.noncommPiCoprod_apply]
   exact noncommProd_fix_compl_apply_of_not_mem X hfix f Finset.univ _ fun j _ ↦ hv j
+
 /-- Evaluation of `(disjointSuppPiEquiv hdisj hfix).symm g i` on `v ∈ X i`. -/
 theorem disjointSuppPiEquiv_symm_apply_of_mem {D : Digraph V} {ι : Type*} [Fintype ι]
     {X : ι → Set V} {H : ι → Subgroup (D.Iso D)} (hdisj : Pairwise (Disjoint on X))
@@ -1040,6 +1182,7 @@ theorem twinClass_bot_fin_two_unique : Nonempty (Unique (⊥ : Digraph (Fin 2)).
   refine ⟨{ default := ⟦0⟧, uniq := fun C ↦ Quotient.inductionOn' C fun v ↦ Quotient.sound ?_ }⟩
   change (⊥ : Digraph (Fin 2)).SameNeighbor v 0
   rw [sameNeighbor_iff, sameOutNeighbor_iff, sameInNeighbor_iff]; simp
+
 /-- On `Fin 2`, `0 → 1` has two distinct twin classes and is isomorphic to its twin quotient. -/
 theorem exists_fin_two_twinQuotient_iso_self :
     ∃ D : Digraph (Fin 2), D.toTwinClass 0 ≠ D.toTwinClass 1 ∧ Nontrivial D.TwinClass ∧
@@ -1058,6 +1201,7 @@ theorem exists_fin_two_twinQuotient_iso_self :
       map_rel_iff' := fun {a b} ↦ Quotient.inductionOn₂' a b fun u v ↦ by
         change D.Adj u v ↔ D.twinQuotient.Adj ⟦u⟧ ⟦v⟧; exact twinQuotient_adj_mk.symm }
   exact ⟨D, hne, ⟨⟨D.toTwinClass 0, D.toTwinClass 1, hne⟩⟩, ⟨φ⟩⟩
+
 /-- On `Fin 3`, `0 → 2`, `1 → 2` identifies `0` and `1` as twins distinct from `2`, giving a
 nontrivial twin automorphism subgroup `D.twinAutSubgroup`. -/
 theorem exists_fin_three_nontrivial_twinAutSubgroup :
@@ -1077,6 +1221,7 @@ theorem exists_fin_three_nontrivial_twinAutSubgroup :
     ((congrArg (fun τ : D.twinAutSubgroup ↦ τ.1 0) h).symm.trans (Equiv.swap_apply_left 0 1))
   exact ⟨D, h01, h02, ⟨⟨⟨σ, hσ_mem⟩, 1, hσ_ne⟩⟩,
     ⟨⟨D.toTwinClass 0, D.toTwinClass 2, mt toTwinClass_eq_iff.mp h02⟩⟩⟩
+
 /-- On `K_{2,2}` (`Fin 4`), the normal subgroup `N = ⟨(0 1)(2 3)⟩ ≤ ⊤` witnesses that
 `Digraph.orbitQuotientActHom` need not be injective for an arbitrary normal subgroup. -/
 theorem exists_fin_four_not_injective_orbitQuotientActHom :

@@ -182,10 +182,12 @@ theorem irrelevant_le_map_projectiveLineGradedHom {R S : Type u} [CommRing R] [C
 @[expose] def projectiveLineMap {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S) :
     projectiveLine S ⟶ projectiveLine R :=
   Proj.map (projectiveLineGradedHom φ) (irrelevant_le_map_projectiveLineGradedHom φ)
+
 private lemma proj_map_congr {R S : Type u} [CommRing R] [CommRing S]
     {f g : TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R) →+*ᵍ
       TauCeti.SymmetricAlgebra.homogeneousSubmodule S (Fin 2 → S)} (h : f = g) (hf) (hg) :
     Proj.map f hf = Proj.map g hg := by subst h; rfl
+
 private lemma gradedRingHom_ext_sym {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {f₁ f₂ : TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R) →+*ᵍ
       TauCeti.SymmetricAlgebra.homogeneousSubmodule S (Fin 2 → S)}
@@ -335,6 +337,7 @@ theorem projectiveLineGL2Aut_comp_over (R : Type u) [CommRing R]
   rw [projectiveLineGL2Aut, MonoidHom.comp_apply, Proj.symmetricAlgebraAut_apply,
     TauCeti.SymmetricAlgebra.over_eq_projToSpec]
   exact Proj.symmetricAlgebraMapIso_hom_projToSpec R (gl2ToLinearEquiv R g).symm
+
 private theorem flat_sections_invertibleSheaf_projectiveLine_overlap (R : Type u) [CommRing R]
     (L : InvertibleSheaf (projectiveLine R))
     (hInter : IsAffineOpen (projectiveLineChartOpen R 0 ⊓ projectiveLineChartOpen R 1)) :
@@ -511,6 +514,7 @@ theorem projectiveLineClosedFiber_pullback_picard_injective (A : Type u) [CommRi
           hpb.isoPullback.inv ≫ i₀ = pullback.fst π _)).trans hw1
       exact hyZ (hw ▸ (show hpb.isoPullback.inv w ∈ i₀ ⁻¹ᵁ (L.obj.nonvanishingLocus s) from
         hpre ▸ Opens.mem_top _))⟩
+
 private lemma projectiveLine_degree_closedFiber_twisting (A : Type u) [CommRing A] [IsLocalRing A]
     (n : ℤ) :
     projectiveLine.picardDegreeEquiv (IsLocalRing.ResidueField A)
@@ -550,6 +554,7 @@ end LocalPicard
 private local instance (priority := high) instHasSheafifyOpensAb (X : TopCat.{u}) :
     HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u} :=
   TopCat.hasSheafify_addCommGrpCat X
+
 private local instance (priority := high) instHasExtOpensAb (X : TopCat.{u}) :
     @HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) _
       CategoryTheory.sheafIsAbelian :=
@@ -561,6 +566,7 @@ private abbrev injectiveImageCokernelSeq {X : TopCat.{u}}
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     ShortComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u}) :=
   ShortComplex.cokernelSequence (image.ι (cokernel.π (Injective.ι F)).hom)
+
 private lemma injectiveImageCokernelSeq_locally_zero {X : TopCat.{u}}
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (W : Opens X)
     (s : (injectiveImageCokernelSeq F).X₃.obj (op W)) (x : X) (hx : x ∈ W) :
@@ -578,6 +584,7 @@ private lemma injectiveImageCokernelSeq_locally_zero {X : TopCat.{u}}
   exact ConcreteCategory.congr_hom (NatTrans.congr_app
     (cokernel.condition (image.ι (cokernel.π (Injective.ι F)).hom)) (op V))
     ((factorThruImage (cokernel.π (Injective.ι F)).hom).app (op V) t)
+
 private def cechZeroImageIsoCokernel {X : TopCat.{u}}
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     (TauCeti.Topology.cechCohomology X AddCommGrpCat.{u} 0).obj F.injectiveImageSequence.X₃ ≅
@@ -601,10 +608,12 @@ private def cechZeroImageIsoCokernel {X : TopCat.{u}}
       (image.ι (cokernel.π (Injective.ι F)).hom)) := isIso_of_mono_of_epi _
   exact asIso ((TauCeti.Topology.cechCohomology X AddCommGrpCat.{u} 0).map
     (image.ι (cokernel.π (Injective.ι F)).hom))
+
 private lemma cechInjectiveImageShortExact {X : TopCat.{u}}
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (U : PointOpenCover X) :
     (F.injectiveImageSequence.map (cechComplexFunctor U.opens)).ShortExact :=
   shortExact_map_cechComplexFunctor _ _ fun _ _ ↦ F.injectiveImageSequence_map_shortExact _
+
 private def cechCokernelToH1 {X : TopCat.{u}}
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     ((cokernel (Injective.ι F)).obj.obj (op ⊤) : Type u) →+
@@ -612,6 +621,7 @@ private def cechCokernelToH1 {X : TopCat.{u}}
   ((cechCohomologyZeroIso (cokernel (Injective.ι F))).hom ≫ (cechZeroImageIsoCokernel F).inv ≫
     cechCohomologyδ PointOpenCover.toFormalCoproduct (fun _ _ h ↦ h)
       (cechInjectiveImageShortExact F) 0).hom
+
 private lemma cechCokernelToH1_surjective {X : TopCat.{u}}
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     Function.Surjective (cechCokernelToH1 F) := by
@@ -627,6 +637,7 @@ private lemma cechCokernelToH1_surjective {X : TopCat.{u}}
         (cechInjectiveImageShortExact F) 0)
   dsimp only [cechCokernelToH1]; rw [← AddCommGrpCat.epi_iff_surjective]
   exact epi_comp' inferInstance (epi_comp' inferInstance hepi)
+
 private lemma ker_cechCokernelToH1 {X : TopCat.{u}}
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     (cechCokernelToH1 F).ker = ((cokernel.π (Injective.ι F)).hom.app (op ⊤)).hom.range := by
@@ -669,11 +680,13 @@ private lemma ker_cechCokernelToH1 {X : TopCat.{u}}
     rw [h1, show (cechZeroImageIsoCokernel F).inv.hom ((cechZeroImageIsoCokernel F).hom.hom _) = _
       from ConcreteCategory.congr_hom (cechZeroImageIsoCokernel F).hom_inv_id _]
     exact ConcreteCategory.congr_hom S.zero ((cechCohomologyZeroIso (Injective.under F)).hom.hom s)
+
 private def sheafCokernelToH1 {X : TopCat.{u}}
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     ((cokernel (Injective.ι F)).obj.obj (op ⊤) : Type u) →+ F.H 1 :=
   (Sheaf.H.δ (TauCeti.injectiveCokernelSequence_shortExact F) 0 1 rfl).comp
     (Sheaf.H.equiv₀ (cokernel (Injective.ι F)) isTerminalTop).symm.toAddMonoidHom
+
 private lemma sheafCokernelToH1_surjective {X : TopCat.{u}}
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     Function.Surjective (sheafCokernelToH1 F) := fun c ↦ by
@@ -684,6 +697,7 @@ private lemma sheafCokernelToH1_surjective {X : TopCat.{u}}
   exact ⟨Sheaf.H.equiv₀ (cokernel (Injective.ι F)) isTerminalTop q, by
     simpa only [sheafCokernelToH1, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom,
       AddEquiv.symm_apply_apply] using hq⟩
+
 private lemma ker_sheafCokernelToH1 {X : TopCat.{u}}
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     (sheafCokernelToH1 F).ker = ((cokernel.π (Injective.ι F)).hom.app (op ⊤)).hom.range := by
@@ -778,6 +792,7 @@ section ProjectiveLineMayerVietoris
     (((X.additiveUnitSheaf.cohomologyPresheaf 1).map (eqToHom htop).op).hom
       ((S.δ X.additiveUnitSheaf 0 1 rfl).hom (e0 s))))
     fun _ _ ↦ by rw [map_add, map_add, map_add, map_add]
+
 private lemma mayerVietorisUnitConnect_apply {X : Scheme.{u}} (U V : X.Opens) (hUV : U ⊔ V = ⊤)
     (s : X.additiveUnitSheaf.obj.obj (op (U ⊓ V))) :
     mayerVietorisUnitConnect U V hUV s =
@@ -907,6 +922,7 @@ theorem mayerVietorisUnitConnect_left_eq_zero {X : Scheme.{u}} {U V : X.Opens} (
     Additive.ofMul (projectiveLineOverlapUnit R)
   mayerVietorisUnitConnect (projectiveLineChartOpen R 0) (projectiveLineChartOpen R 1)
     (projectiveLine.basicOpen_coord_sup_eq_top R) s
+
 private lemma projMap_overlapUnit {R S : Type u} [CommRing R] [CommRing S]
     (fgr : TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R) →+*ᵍ
       TauCeti.SymmetricAlgebra.homogeneousSubmodule S (Fin 2 → S))
@@ -1016,6 +1032,7 @@ theorem twistingZariskiClass_pullback {R S : Type u} [CommRing R] [CommRing S] (
     rintro x _ rfl _ _ _ _; rfl) _ _ hmap h01S
       (SetLike.mul_mem_graded (projectiveLine.coord_mem S 0) (projectiveLine.coord_mem S 1))
       hbasic (Proj.basicOpen_mul 𝒜S _ _).symm
+
 private lemma appIso_nat {X : Scheme.{u}} (U : X.Opens) {V W : U.toScheme.Opens} (hle : W ≤ V) :
     (U.ι.appIso V).hom ≫ U.toScheme.presheaf.map (homOfLE hle).op =
       X.presheaf.map (homOfLE (Set.image_mono hle : U.ι ''ᵁ W ≤ U.ι ''ᵁ V)).op ≫
@@ -1023,6 +1040,7 @@ private lemma appIso_nat {X : Scheme.{u}} (U : X.Opens) {V W : U.toScheme.Opens}
   have hle' : U.ι ''ᵁ W ≤ U.ι ''ᵁ V := Set.image_mono hle
   rw [Scheme.Hom.appIso_hom', Scheme.Hom.appIso_hom', Scheme.Hom.appLE_map]
   exact (Scheme.Hom.map_appLE U.ι _ (homOfLE hle').op).symm
+
 private lemma appIso_inv_nat {X : Scheme.{u}} (U : X.Opens) {V W : U.toScheme.Opens}
     (hle : W ≤ V) :
     U.toScheme.presheaf.map (homOfLE hle).op ≫ (U.ι.appIso W).inv =
@@ -1030,6 +1048,7 @@ private lemma appIso_inv_nat {X : Scheme.{u}} (U : X.Opens) {V W : U.toScheme.Op
         X.presheaf.map (homOfLE (Set.image_mono hle : U.ι ''ᵁ W ≤ U.ι ''ᵁ V)).op := by
   rw [← cancel_epi (U.ι.appIso V).hom, ← Category.assoc, appIso_nat U hle, Category.assoc,
     Iso.hom_inv_id, Category.comp_id, Iso.hom_inv_id_assoc]
+
 private def sheafRestrictUnitIso {X : Scheme.{u}} (U : X.Opens) :
     U.sheafRestrict.obj X.additiveUnitSheaf ≅ U.toScheme.additiveUnitSheaf where
   hom := ⟨{ app V := AddCommGrpCat.ofHom (Units.map

@@ -208,10 +208,12 @@ theorem isometryEquivProdKerPolarBilinOfIsCompl_def (Q : QuadraticForm R M)
     {W₁ : Submodule R M} (hW₁ : IsCompl W₁ Q.polarBilin.ker) :
     (isometryEquivProdKerPolarBilinOfIsCompl Q hW₁).toLinearEquiv =
       W₁.prodEquivOfIsCompl Q.polarBilin.ker hW₁ := by rfl
+
 @[simp, grind =] theorem isometryEquivProdKerPolarBilinOfIsCompl_apply (Q : QuadraticForm R M)
     {W₁ : Submodule R M} (hW₁ : IsCompl W₁ Q.polarBilin.ker) (p : W₁ × Q.polarBilin.ker) :
     isometryEquivProdKerPolarBilinOfIsCompl Q hW₁ p = (p.1 : M) + (p.2 : M) :=
   Submodule.coe_prodEquivOfIsCompl' (p := W₁) (q := Q.polarBilin.ker) hW₁ p
+
 @[simp, grind =] theorem isometryEquivProdKerPolarBilinOfIsCompl_symm_apply (Q : QuadraticForm R M)
     {W₁ : Submodule R M} (hW₁ : IsCompl W₁ Q.polarBilin.ker) (x : M) :
     (isometryEquivProdKerPolarBilinOfIsCompl Q hW₁).symm x =
@@ -228,6 +230,7 @@ theorem map_ker_polarBilin_of_mem_orthogonalGroup {Q : QuadraticForm R M} {f : M
   · rw [← f.apply_symm_apply y, ← f.apply_symm_apply z, polar_apply_of_mem_orthogonalGroup hf]
     exact h (f.symm z)
   · rw [← polar_apply_of_mem_orthogonalGroup hf (f.symm y) x, f.apply_symm_apply]; exact h (f x)
+
 @[simp, grind =] theorem map_ker_polarBilin_orthogonalGroup {Q : QuadraticForm R M}
     (g : orthogonalGroup Q) :
     Q.polarBilin.ker.map (g : M ≃ₗ[R] M).toLinearMap = Q.polarBilin.ker :=
@@ -238,6 +241,7 @@ theorem map_radical_of_mem_orthogonalGroup {Q : QuadraticForm R M} {f : M ≃ₗ
     (hf : f ∈ orthogonalGroup Q) : Q.radical.map f.toLinearMap = Q.radical := by
   have hrad := (orthogonalGroupEquivIsometryEquiv Q ⟨f, hf⟩).map_radical
   rwa [QuadraticMap.toLinearEquiv_orthogonalGroupEquivIsometryEquiv] at hrad
+
 @[simp, grind =] theorem map_radical_orthogonalGroup {Q : QuadraticForm R M}
     (g : orthogonalGroup Q) : Q.radical.map (g : M ≃ₗ[R] M).toLinearMap = Q.radical :=
   map_radical_of_mem_orthogonalGroup g.2
@@ -247,10 +251,12 @@ def radicalAutHom (Q : QuadraticForm R M) : orthogonalGroup Q →* (Q.radical �
   toFun g := (g : M ≃ₗ[R] M).ofSubmodules Q.radical Q.radical (map_radical_orthogonalGroup g)
   map_one' := by ext; rfl
   map_mul' _ _ := by ext; rfl
+
 /-- Explicit formula for `radicalAutHom`. -/
 theorem radicalAutHom_def (Q : QuadraticForm R M) (g : orthogonalGroup Q) :
     radicalAutHom Q g =
       (g : M ≃ₗ[R] M).ofSubmodules Q.radical Q.radical (map_radical_orthogonalGroup g) := by rfl
+
 @[simp, grind =] theorem coe_radicalAutHom_apply (Q : QuadraticForm R M) (g : orthogonalGroup Q)
     (r : Q.radical) : ((radicalAutHom Q g) r : M) = (g : M ≃ₗ[R] M) r := by rfl
 
@@ -325,12 +331,15 @@ def orthogonalGroupZeroMulEquiv : orthogonalGroup (0 : QuadraticForm R M) ≃* (
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
+
 /-- Underlying function of `orthogonalGroupZeroMulEquiv`. -/
 theorem orthogonalGroupZeroMulEquiv_def :
     ⇑(orthogonalGroupZeroMulEquiv (R := R) (M := M)) = Subtype.val := by rfl
+
 @[simp, grind =] theorem orthogonalGroupZeroMulEquiv_apply
     (g : orthogonalGroup (0 : QuadraticForm R M)) :
     orthogonalGroupZeroMulEquiv g = (g : M ≃ₗ[R] M) := by rfl
+
 @[simp, grind =] theorem coe_orthogonalGroupZeroMulEquiv_symm_apply (e : M ≃ₗ[R] M) :
     (orthogonalGroupZeroMulEquiv.symm e : M ≃ₗ[R] M) = e := by rfl
 
@@ -340,15 +349,18 @@ noncomputable def orthogonalGroupZeroMatrixMulEquiv {ι : Type*} [Fintype ι] [D
     (b : Module.Basis ι R M) :
     orthogonalGroup (0 : QuadraticForm R M) ≃* Matrix.GeneralLinearGroup ι R :=
   orthogonalGroupZeroMulEquiv.trans (linearEquivMatrixGL b)
+
 /-- Explicit matrix formula for `orthogonalGroupZeroMatrixMulEquiv`. -/
 theorem orthogonalGroupZeroMatrixMulEquiv_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : Module.Basis ι R M) (g : orthogonalGroup (0 : QuadraticForm R M)) :
     (orthogonalGroupZeroMatrixMulEquiv b g : Matrix ι ι R) =
       LinearMap.toMatrix b b (g : M ≃ₗ[R] M).toLinearMap := by rfl
+
 @[simp, grind =] theorem coe_orthogonalGroupZeroMatrixMulEquiv_apply {ι : Type*} [Fintype ι]
     [DecidableEq ι] (b : Module.Basis ι R M) (g : orthogonalGroup (0 : QuadraticForm R M)) :
     (orthogonalGroupZeroMatrixMulEquiv b g : Matrix ι ι R) =
       LinearMap.toMatrix b b (g : M ≃ₗ[R] M).toLinearMap := by rfl
+
 @[simp, grind =] theorem coe_orthogonalGroupZeroMatrixMulEquiv_symm_apply {ι : Type*} [Fintype ι]
     [DecidableEq ι] (b : Module.Basis ι R M) (A : Matrix.GeneralLinearGroup ι R) :
     (((orthogonalGroupZeroMatrixMulEquiv b).symm A : M ≃ₗ[R] M).toLinearMap) =
@@ -371,11 +383,13 @@ def totallySingularMatrixSemidirectAction (ι_d ι_an R : Type*) [CommRing R]
       map_add' := fun M₁ M₂ ↦ Matrix.mul_add (A : Matrix ι_d ι_d R) M₁ M₂ }
   map_one' := by ext; simp
   map_mul' _ _ := by ext; simp [Matrix.mul_assoc]
+
 /-- Explicit formula for `totallySingularMatrixSemidirectAction`. -/
 theorem totallySingularMatrixSemidirectAction_def (ι_d ι_an R : Type*) [CommRing R]
     [Fintype ι_d] [DecidableEq ι_d] (A : Matrix.GeneralLinearGroup ι_d R) :
     ⇑(totallySingularMatrixSemidirectAction ι_d ι_an R A) =
       fun m ↦ Multiplicative.ofAdd ((A : Matrix ι_d ι_d R) * Multiplicative.toAdd m) := by rfl
+
 @[simp, grind =] theorem totallySingularMatrixSemidirectAction_apply (ι_d ι_an R : Type*)
     [CommRing R] [Fintype ι_d] [DecidableEq ι_d] (A : Matrix.GeneralLinearGroup ι_d R)
     (M : Matrix ι_d ι_an R) :
@@ -398,14 +412,17 @@ def totallySingularSemidirectAction (Q : QuadraticForm R W) (W_an : Submodule R 
       map_add' := fun _ _ ↦ by ext; simp }
   map_one' := by ext; rfl
   map_mul' _ _ := by ext; rfl
+
 /-- Explicit action formula for `totallySingularSemidirectAction`. -/
 theorem totallySingularSemidirectAction_def (Q : QuadraticForm R W) (W_an : Submodule R W)
     (ψ : Q.radical ≃ₗ[R] Q.radical) : ⇑(totallySingularSemidirectAction Q W_an ψ) =
       fun m ↦ Multiplicative.ofAdd (ψ.toLinearMap ∘ₗ Multiplicative.toAdd m) := by rfl
+
 @[simp, grind =] theorem totallySingularSemidirectAction_apply (Q : QuadraticForm R W)
     (W_an : Submodule R W) (ψ : Q.radical ≃ₗ[R] Q.radical) (M : W_an →ₗ[R] Q.radical) :
     totallySingularSemidirectAction Q W_an ψ (Multiplicative.ofAdd M) =
       Multiplicative.ofAdd (ψ.toLinearMap ∘ₗ M) := by rfl
+
 @[simp, grind =] theorem totallySingularSemidirectAction_symm_apply (Q : QuadraticForm R W)
     (W_an : Submodule R W) (ψ : Q.radical ≃ₗ[R] Q.radical) (M : W_an →ₗ[R] Q.radical) :
     (totallySingularSemidirectAction Q W_an ψ).symm (Multiplicative.ofAdd M) =
@@ -417,10 +434,12 @@ variable {Q : QuadraticForm R W} {W_an : Submodule R W}
 noncomputable def totallySingularShearMap (hC : IsCompl Q.radical W_an) (g : orthogonalGroup Q) :
     W_an →ₗ[R] Q.radical :=
   Q.radical.projectionOnto W_an hC ∘ₗ (g : W ≃ₗ[R] W).toLinearMap ∘ₗ W_an.subtype
+
 /-- Explicit definition of `totallySingularShearMap`. -/
 theorem totallySingularShearMap_def (hC : IsCompl Q.radical W_an) (g : orthogonalGroup Q) :
     totallySingularShearMap hC g =
       Q.radical.projectionOnto W_an hC ∘ₗ (g : W ≃ₗ[R] W).toLinearMap ∘ₗ W_an.subtype := by rfl
+
 @[simp, grind =] theorem totallySingularShearMap_apply (hC : IsCompl Q.radical W_an)
     (g : orthogonalGroup Q) (u : W_an) :
     totallySingularShearMap hC g u = Q.radical.projectionOnto W_an hC ((g : W ≃ₗ[R] W) u) := by rfl
@@ -540,24 +559,29 @@ noncomputable def totallySingularOrthogonalMulEquiv [CharP R 2] (hQ : Q.polarBil
             Submodule.projectionOnto_apply_left hC, Submodule.projectionOnto_apply_right hC u,
             add_zero, Submodule.coe_add, add_comm]; rfl
     · exact map_mul (radicalAutHom Q) g₁ g₂
+
 /-- Explicit components of `totallySingularOrthogonalMulEquiv`. -/
 theorem totallySingularOrthogonalMulEquiv_def [CharP R 2] (hQ : Q.polarBilin = 0)
     (hC : IsCompl Q.radical W_an) (g : orthogonalGroup Q) :
     totallySingularOrthogonalMulEquiv hQ hC g =
       ⟨Multiplicative.ofAdd (totallySingularShearMap hC g), radicalAutHom Q g⟩ := by rfl
+
 @[simp, grind =] theorem left_totallySingularOrthogonalMulEquiv [CharP R 2] (hQ : Q.polarBilin = 0)
     (hC : IsCompl Q.radical W_an) (g : orthogonalGroup Q) :
     (totallySingularOrthogonalMulEquiv hQ hC g).left =
       Multiplicative.ofAdd (totallySingularShearMap hC g) := by rfl
+
 @[simp, grind =] theorem right_totallySingularOrthogonalMulEquiv [CharP R 2] (hQ : Q.polarBilin = 0)
     (hC : IsCompl Q.radical W_an) (g : orthogonalGroup Q) :
     (totallySingularOrthogonalMulEquiv hQ hC g).right = radicalAutHom Q g := by rfl
+
 @[simp, grind =] theorem coe_totallySingularOrthogonalMulEquiv_symm_apply_radical [CharP R 2]
     (hQ : Q.polarBilin = 0) (hC : IsCompl Q.radical W_an)
     (s : Multiplicative (W_an →ₗ[R] Q.radical) ⋊[totallySingularSemidirectAction Q W_an]
       (Q.radical ≃ₗ[R] Q.radical)) (r : Q.radical) :
     (((totallySingularOrthogonalMulEquiv hQ hC).symm s : W ≃ₗ[R] W) r : W) = (s.right r : W) :=
   blockTriangularOrthogonal_apply_radical hC (Multiplicative.toAdd s.left) s.right r
+
 @[simp, grind =] theorem coe_totallySingularOrthogonalMulEquiv_symm_apply_compl [CharP R 2]
     (hQ : Q.polarBilin = 0) (hC : IsCompl Q.radical W_an)
     (s : Multiplicative (W_an →ₗ[R] Q.radical) ⋊[totallySingularSemidirectAction Q W_an]
@@ -581,6 +605,7 @@ noncomputable def totallySingularOrthogonalMatrixMulEquiv [CharP R 2] (hQ : Q.po
           LinearMap.toMatrix b_rad b_rad ψ.toLinearMap *
             LinearMap.toMatrix b_an b_rad (Multiplicative.toAdd m)
         exact LinearMap.toMatrix_comp b_an b_rad b_rad ψ.toLinearMap (Multiplicative.toAdd m))
+
 /-- Explicit components of `totallySingularOrthogonalMatrixMulEquiv`. -/
 theorem totallySingularOrthogonalMatrixMulEquiv_def [CharP R 2] (hQ : Q.polarBilin = 0)
     (hC : IsCompl Q.radical W_an) {ι_d ι_an : Type*} [Fintype ι_d] [DecidableEq ι_d]
@@ -590,12 +615,14 @@ theorem totallySingularOrthogonalMatrixMulEquiv_def [CharP R 2] (hQ : Q.polarBil
       Multiplicative.ofAdd (LinearMap.toMatrix b_an b_rad (totallySingularShearMap hC g)) ∧
     ((totallySingularOrthogonalMatrixMulEquiv hQ hC b_rad b_an g).right : Matrix ι_d ι_d R) =
       LinearMap.toMatrix b_rad b_rad (radicalAutHom Q g).toLinearMap := by exact ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem left_totallySingularOrthogonalMatrixMulEquiv [CharP R 2]
     (hQ : Q.polarBilin = 0) (hC : IsCompl Q.radical W_an) {ι_d ι_an : Type*} [Fintype ι_d]
     [DecidableEq ι_d] [Fintype ι_an] [DecidableEq ι_an] (b_rad : Module.Basis ι_d R Q.radical)
     (b_an : Module.Basis ι_an R W_an) (g : orthogonalGroup Q) :
     (totallySingularOrthogonalMatrixMulEquiv hQ hC b_rad b_an g).left =
       Multiplicative.ofAdd (LinearMap.toMatrix b_an b_rad (totallySingularShearMap hC g)) := by rfl
+
 @[simp, grind =] theorem right_totallySingularOrthogonalMatrixMulEquiv_val [CharP R 2]
     (hQ : Q.polarBilin = 0) (hC : IsCompl Q.radical W_an) {ι_d ι_an : Type*} [Fintype ι_d]
     [DecidableEq ι_d] [Fintype ι_an] [DecidableEq ι_an] (b_rad : Module.Basis ι_d R Q.radical)
@@ -699,10 +726,12 @@ noncomputable def groveSymplecticHom (hW₁ : IsCompl W₁ Q.polarBilin.ker) :
     LinearMap.congr_fun (groveCompressedLinearMap_one hW₁)
   map_mul' g₁ g₂ := Subtype.ext <| LinearEquiv.ext <|
     LinearMap.congr_fun (groveCompressedLinearMap_mul hW₁ g₁ g₂)
+
 /-- Explicit evaluation of `groveSymplecticHom` via `Submodule.projectionOnto`. -/
 theorem groveSymplecticHom_def (hW₁ : IsCompl W₁ Q.polarBilin.ker) (g : orthogonalGroup Q)
     (w : W₁) : (groveSymplecticHom hW₁ g : W₁ ≃ₗ[R] W₁) w =
       W₁.projectionOnto Q.polarBilin.ker hW₁ ((g : W ≃ₗ[R] W) w) := by rfl
+
 @[simp, grind =] theorem groveSymplecticHom_apply (hW₁ : IsCompl W₁ Q.polarBilin.ker)
     (g : orthogonalGroup Q) (w : W₁) : (groveSymplecticHom hW₁ g : W₁ ≃ₗ[R] W₁) w =
       W₁.projectionOnto Q.polarBilin.ker hW₁ ((g : W ≃ₗ[R] W) w) := by rfl
@@ -711,11 +740,13 @@ theorem groveSymplecticHom_def (hW₁ : IsCompl W₁ Q.polarBilin.ker) (g : orth
 noncomputable def groveRadicalMap (hW₁ : IsCompl W₁ Q.polarBilin.ker) (g : orthogonalGroup Q) :
     W₁ →ₗ[R] Q.polarBilin.ker :=
   Q.polarBilin.ker.projectionOnto W₁ hW₁.symm ∘ₗ (g : W ≃ₗ[R] W).toLinearMap ∘ₗ W₁.subtype
+
 /-- Explicit definition of `groveRadicalMap`. -/
 theorem groveRadicalMap_def (hW₁ : IsCompl W₁ Q.polarBilin.ker) (g : orthogonalGroup Q) :
     groveRadicalMap hW₁ g =
       Q.polarBilin.ker.projectionOnto W₁ hW₁.symm ∘ₗ (g : W ≃ₗ[R] W).toLinearMap ∘ₗ W₁.subtype := by
   rfl
+
 @[simp, grind =] theorem groveRadicalMap_apply (hW₁ : IsCompl W₁ Q.polarBilin.ker)
     (g : orthogonalGroup Q) (w : W₁) :
     groveRadicalMap hW₁ g w = Q.polarBilin.ker.projectionOnto W₁ hW₁.symm ((g : W ≃ₗ[R] W) w) := by
@@ -759,6 +790,7 @@ def groveAdmissibleSpSubgroup (Q : QuadraticForm R W) (W₁ : Submodule R W) :
     obtain ⟨r, hr, hQr⟩ := hτ (τ_inv w)
     have hcancel : (τ : W₁ ≃ₗ[R] W₁) (τ_inv w) = w := (τ : W₁ ≃ₗ[R] W₁).apply_symm_apply w
     exact ⟨r, hr, hQr.trans (by rw [hcancel, add_comm])⟩
+
 /-- Explicit carrier description of `groveAdmissibleSpSubgroup`. -/
 theorem groveAdmissibleSpSubgroup_def (Q : QuadraticForm R W) (W₁ : Submodule R W) :
     (groveAdmissibleSpSubgroup Q W₁ :
@@ -947,16 +979,19 @@ noncomputable def groveOrthogonalMulEquiv (hrad : Q.radical = ⊥)
       (groveSymplecticHom_mem_groveAdmissibleSpSubgroup hW₁ g))
   right_inv τ := Subtype.ext (groveSymplecticHom_groveOrthogonalLift hrad hW₁ τ.2)
   map_mul' g₁ g₂ := Subtype.ext (map_mul (groveSymplecticHom hW₁) g₁ g₂)
+
 /-- Underlying symplectic automorphism of `groveOrthogonalMulEquiv`. -/
 theorem groveOrthogonalMulEquiv_def (hrad : Q.radical = ⊥) (hW₁ : IsCompl W₁ Q.polarBilin.ker)
     (g : orthogonalGroup Q) : (groveOrthogonalMulEquiv hrad hW₁ g :
       LinearMap.BilinForm.isometryGroup (Q.restrict W₁).polarBilin) =
       groveSymplecticHom hW₁ g := by rfl
+
 @[simp, grind =] theorem coe_groveOrthogonalMulEquiv_apply (hrad : Q.radical = ⊥)
     (hW₁ : IsCompl W₁ Q.polarBilin.ker) (g : orthogonalGroup Q) :
     (groveOrthogonalMulEquiv hrad hW₁ g :
       LinearMap.BilinForm.isometryGroup (Q.restrict W₁).polarBilin) =
       groveSymplecticHom hW₁ g := by rfl
+
 @[simp, grind =] theorem groveSymplecticHom_groveOrthogonalMulEquiv_symm (hrad : Q.radical = ⊥)
     (hW₁ : IsCompl W₁ Q.polarBilin.ker) (τ : groveAdmissibleSpSubgroup Q W₁) :
     groveSymplecticHom hW₁ ((groveOrthogonalMulEquiv hrad hW₁).symm τ) =
@@ -980,6 +1015,7 @@ noncomputable def groveOrthogonalFullSpMulEquiv (hrad : Q.radical = ⊥)
   (groveOrthogonalMulEquiv hrad hW₁).trans
     ((MulEquiv.subgroupCongr (groveAdmissibleSpSubgroup_eq_top_of_surjective W₁ hsurj)).trans
       Subgroup.topEquiv)
+
 @[simp, grind =] theorem groveOrthogonalFullSpMulEquiv_apply (hrad : Q.radical = ⊥)
     (hW₁ : IsCompl W₁ Q.polarBilin.ker)
     (hsurj : Function.Surjective (Q.restrict Q.polarBilin.ker)) (g : orthogonalGroup Q) :
@@ -1001,10 +1037,12 @@ private lemma zmod2_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
 def charTwoNondefectiveFormThree : QuadraticForm (ZMod 2) (Fin 3 → ZMod 2) :=
   QuadraticMap.proj (R := ZMod 2) (A := ZMod 2) (0 : Fin 3) (1 : Fin 3) +
     QuadraticMap.proj (R := ZMod 2) (A := ZMod 2) (2 : Fin 3) (2 : Fin 3)
+
 /-- Explicit definition of `charTwoNondefectiveFormThree`. -/
 theorem charTwoNondefectiveFormThree_def : charTwoNondefectiveFormThree =
     QuadraticMap.proj (R := ZMod 2) (A := ZMod 2) (0 : Fin 3) (1 : Fin 3) +
       QuadraticMap.proj (R := ZMod 2) (A := ZMod 2) (2 : Fin 3) (2 : Fin 3) := by rfl
+
 @[simp, grind =] theorem charTwoNondefectiveFormThree_apply (x : Fin 3 → ZMod 2) :
     charTwoNondefectiveFormThree x = x 0 * x 1 + x 2 ^ 2 := by
   rw [charTwoNondefectiveFormThree_def, add_apply, QuadraticMap.proj_apply,
@@ -1043,9 +1081,11 @@ theorem radical_charTwoNondefectiveFormThree : charTwoNondefectiveFormThree.radi
 /-- The coordinate plane `x 2 = 0` inside `Fin 3 → ZMod 2`. -/
 def charTwoSymplecticPlaneThree : Submodule (ZMod 2) (Fin 3 → ZMod 2) :=
   LinearMap.ker (LinearMap.proj (2 : Fin 3))
+
 /-- Explicit definition of `charTwoSymplecticPlaneThree`. -/
 theorem charTwoSymplecticPlaneThree_def :
     charTwoSymplecticPlaneThree = LinearMap.ker (LinearMap.proj (2 : Fin 3)) := by rfl
+
 @[simp, grind =] theorem mem_charTwoSymplecticPlaneThree_iff (x : Fin 3 → ZMod 2) :
     x ∈ charTwoSymplecticPlaneThree ↔ x 2 = 0 := Iff.rfl
 
@@ -1086,10 +1126,12 @@ theorem forall_existsUnique_groveSymplecticHom_charTwoNondefectiveFormThree
 def charTwoTotallySingularFormTwo : QuadraticForm (ZMod 2) (Fin 2 → ZMod 2) :=
   QuadraticMap.proj (R := ZMod 2) (A := ZMod 2) (0 : Fin 2) (0 : Fin 2) +
     QuadraticMap.proj (R := ZMod 2) (A := ZMod 2) (1 : Fin 2) (1 : Fin 2)
+
 /-- Explicit definition of `charTwoTotallySingularFormTwo`. -/
 theorem charTwoTotallySingularFormTwo_def : charTwoTotallySingularFormTwo =
     QuadraticMap.proj (R := ZMod 2) (A := ZMod 2) (0 : Fin 2) (0 : Fin 2) +
       QuadraticMap.proj (R := ZMod 2) (A := ZMod 2) (1 : Fin 2) (1 : Fin 2) := by rfl
+
 @[simp, grind =] theorem charTwoTotallySingularFormTwo_apply (x : Fin 2 → ZMod 2) :
     charTwoTotallySingularFormTwo x = x 0 ^ 2 + x 1 ^ 2 := by
   rw [charTwoTotallySingularFormTwo_def, add_apply, QuadraticMap.proj_apply,

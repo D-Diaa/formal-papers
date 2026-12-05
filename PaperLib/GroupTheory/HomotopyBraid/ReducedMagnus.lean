@@ -73,29 +73,43 @@ namespace ReducedMagnusAlg
 section RingStructure
 private abbrev takeW {n : ℕ} (w : NodupeWord n) (i : ℕ) : NodupeWord n :=
   ⟨w.1.take i, w.2.sublist (List.take_sublist _ _)⟩
+
 private abbrev dropW {n : ℕ} (w : NodupeWord n) (i : ℕ) : NodupeWord n :=
   ⟨w.1.drop i, w.2.sublist (List.drop_sublist _ _)⟩
+
 instance (n : ℕ) : Zero (ReducedMagnusAlg n) := ⟨⟨fun _ ↦ 0⟩⟩
+
 instance (n : ℕ) : One (ReducedMagnusAlg n) := ⟨⟨fun w ↦ if w.1 = [] then 1 else 0⟩⟩
+
 instance (n : ℕ) : Add (ReducedMagnusAlg n) := ⟨fun a b ↦ ⟨fun w ↦ a.coeff w + b.coeff w⟩⟩
+
 instance (n : ℕ) : Neg (ReducedMagnusAlg n) := ⟨fun a ↦ ⟨fun w ↦ -a.coeff w⟩⟩
+
 instance (n : ℕ) : SMul ℤ (ReducedMagnusAlg n) := ⟨fun k a ↦ ⟨fun w ↦ k * a.coeff w⟩⟩
+
 instance (n : ℕ) : Mul (ReducedMagnusAlg n) := ⟨fun a b ↦ ⟨fun w ↦ ∑ i : Fin (w.1.length + 1),
   a.coeff ⟨w.1.take i, w.2.sublist (List.take_sublist _ _)⟩ *
     b.coeff ⟨w.1.drop i, w.2.sublist (List.drop_sublist _ _)⟩⟩⟩
+
 @[simp] lemma coeff_zero (n : ℕ) (w : NodupeWord n) : (0 : ReducedMagnusAlg n).coeff w = 0 := rfl
+
 @[simp] lemma coeff_one (n : ℕ) (w : NodupeWord n) :
     (1 : ReducedMagnusAlg n).coeff w = if w.1 = [] then 1 else 0 := rfl
+
 @[simp] lemma coeff_add {n : ℕ} (a b : ReducedMagnusAlg n) (w : NodupeWord n) :
     (a + b).coeff w = a.coeff w + b.coeff w := rfl
+
 @[simp] lemma coeff_neg {n : ℕ} (a : ReducedMagnusAlg n) (w : NodupeWord n) :
     (-a).coeff w = -a.coeff w := rfl
+
 @[simp] lemma coeff_zsmul {n : ℕ} (k : ℤ) (a : ReducedMagnusAlg n) (w : NodupeWord n) :
     (k • a).coeff w = k * a.coeff w := rfl
+
 lemma coeff_mul {n : ℕ} (a b : ReducedMagnusAlg n) (w : NodupeWord n) :
     (a * b).coeff w = ∑ i : Fin (w.1.length + 1),
       a.coeff ⟨w.1.take i, w.2.sublist (List.take_sublist _ _)⟩ *
         b.coeff ⟨w.1.drop i, w.2.sublist (List.drop_sublist _ _)⟩ := rfl
+
 private def assocEquiv (L : ℕ) :
     (Σ k : Fin (L + 1), Fin (k.1 + 1)) ≃ (Σ j : Fin (L + 1), Fin (L - j.1 + 1)) where
   toFun p := ⟨⟨p.2.1, by omega⟩, ⟨p.1.1 - p.2.1, by dsimp; omega⟩⟩
@@ -159,6 +173,7 @@ instance instRing (n : ℕ) : Ring (ReducedMagnusAlg n) where
 @[simp] lemma coeff_sub {n : ℕ} (a b : ReducedMagnusAlg n) (w : NodupeWord n) :
     (a - b).coeff w = a.coeff w - b.coeff w := by
   rw [sub_eq_add_neg, coeff_add, coeff_neg, sub_eq_add_neg]
+
 private lemma coeff_sum {n : ℕ} {ι : Type*} (s : Finset ι) (f : ι → ReducedMagnusAlg n)
     (w : NodupeWord n) : (∑ x ∈ s, f x).coeff w = ∑ x ∈ s, (f x).coeff w := by
   classical
@@ -168,8 +183,10 @@ private lemma coeff_sum {n : ℕ} {ι : Type*} (s : Finset ι) (f : ι → Reduc
 /-- Standard basis element corresponding to a duplicate-free word `w : NodupeWord n`. -/
 @[expose] def basis {n : ℕ} (w : NodupeWord n) : ReducedMagnusAlg n where
   coeff u := if u = w then 1 else 0
+
 @[simp] lemma coeff_basis {n : ℕ} (w u : NodupeWord n) :
     (basis w).coeff u = if u = w then 1 else 0 := rfl
+
 @[simp] lemma basis_nil (n : ℕ) : basis (⟨[], List.nodup_nil⟩ : NodupeWord n) = 1 := by
   ext u; simp [Subtype.ext_iff]
 
@@ -213,6 +230,7 @@ theorem basis_mul_basis_of_not_disjoint {n : ℕ} {u v : NodupeWord n} (h : ¬ u
 
 /-- Degree-one basis element `X_i` in `ReducedMagnusAlg n`. -/
 @[expose] def var {n : ℕ} (i : Fin n) : ReducedMagnusAlg n := basis ⟨[i], List.nodup_singleton i⟩
+
 @[simp] lemma coeff_var {n : ℕ} (i : Fin n) (u : NodupeWord n) :
     (var i).coeff u = if u.1 = [i] then 1 else 0 := by simp [var, Subtype.ext_iff]
 
@@ -240,15 +258,20 @@ section MagnusHom
 contains the letter `i`. -/
 @[expose] def HasLetter {n : ℕ} (i : Fin n) (a : ReducedMagnusAlg n) : Prop :=
   ∀ w : NodupeWord n, a.coeff w ≠ 0 → i ∈ w.1
+
 lemma hasLetter_zero {n : ℕ} (i : Fin n) : HasLetter i (0 : ReducedMagnusAlg n) := fun _ h ↦ by
   simp at h
+
 lemma hasLetter_var {n : ℕ} (i : Fin n) : HasLetter i (var i) := fun w hw ↦ by
   rw [coeff_var] at hw; split_ifs at hw with h; exacts [by simp [h], False.elim (hw rfl)]
+
 lemma hasLetter_add {n : ℕ} {i : Fin n} {a b : ReducedMagnusAlg n}
     (ha : HasLetter i a) (hb : HasLetter i b) : HasLetter i (a + b) := fun w hw ↦ by
   rw [coeff_add] at hw; by_cases ha0 : a.coeff w = 0; exacts [hb w (by omega), ha w ha0]
+
 lemma hasLetter_neg {n : ℕ} {i : Fin n} {a : ReducedMagnusAlg n} (ha : HasLetter i a) :
     HasLetter i (-a) := fun w hw ↦ ha w (by simpa using hw)
+
 lemma hasLetter_sub {n : ℕ} {i : Fin n} {a b : ReducedMagnusAlg n}
     (ha : HasLetter i a) (hb : HasLetter i b) : HasLetter i (a - b) :=
   hasLetter_add ha (hasLetter_neg hb)
@@ -283,7 +306,9 @@ theorem mul_eq_zero_of_hasLetter {n : ℕ} {i : Fin n} {a b : ReducedMagnusAlg n
   val := 1 + var i; inv := 1 - var i
   val_inv := by simp only [add_mul, mul_sub, one_mul, mul_one, var_mul_var_self]; abel
   inv_val := by simp only [sub_mul, mul_add, one_mul, mul_one, var_mul_var_self]; abel
+
 @[simp] lemma val_genUnit {n : ℕ} (i : Fin n) : (genUnit i).1 = 1 + var i := rfl
+
 @[simp] lemma inv_genUnit {n : ℕ} (i : Fin n) : ((genUnit i)⁻¹).1 = 1 - var i := rfl
 
 /-- Constant-term ring homomorphism `ReducedMagnusAlg n →+* ℤ`. -/
@@ -291,6 +316,7 @@ theorem mul_eq_zero_of_hasLetter {n : ℕ} {i : Fin n} {a b : ReducedMagnusAlg n
   toFun a := a.coeff ⟨[], List.nodup_nil⟩
   map_one' := rfl; map_mul' a b := by rw [coeff_mul]; simp
   map_zero' := rfl; map_add' _ _ := rfl
+
 @[simp] lemma constTerm_apply {n : ℕ} (a : ReducedMagnusAlg n) :
     constTerm n a = a.coeff ⟨[], List.nodup_nil⟩ := rfl
 end MagnusHom
@@ -331,15 +357,18 @@ section Injectivity
 private noncomputable def evalWord {m n : ℕ} (f : Fin m → ReducedMagnusAlg n) :
     List (Fin m) → ReducedMagnusAlg n
   | [] => 1 | a :: t => f a * evalWord f t
+
 private lemma evalWord_append {m n : ℕ} (f : Fin m → ReducedMagnusAlg n) (l₁ l₂ : List (Fin m)) :
     evalWord f (l₁ ++ l₂) = evalWord f l₁ * evalWord f l₂ := by
   induction l₁ with | nil => simp [evalWord] | cons a t ih => simp [evalWord, ih, mul_assoc]
+
 private lemma hasLetter_evalWord {m n : ℕ} {ι : Fin m → Fin n} {f : Fin m → ReducedMagnusAlg n}
     (hf : ∀ k, HasLetter (ι k) (f k)) {l : List (Fin m)} {k : Fin m} (hk : k ∈ l) :
     HasLetter (ι k) (evalWord f l) := by
   induction l with | nil => simp at hk | cons a t ih =>
     rcases List.mem_cons.mp hk with rfl | hkt
     exacts [hasLetter_mul_left (hf k), hasLetter_mul_right (ih hkt)]
+
 private noncomputable def liftAlg {m n : ℕ} (ι : Fin m → Fin n) (f : Fin m → ReducedMagnusAlg n)
     (hf : ∀ k, HasLetter (ι k) (f k)) : ReducedMagnusAlg m →+* ReducedMagnusAlg n :=
   let F : ReducedMagnusAlg m →+ ReducedMagnusAlg n :=
@@ -364,14 +393,17 @@ private noncomputable def liftAlg {m n : ℕ} (ι : Fin m → Fin n) (f : Fin m 
       rw [Finset.sum_mul]; simp_rw [Finset.mul_sum, smul_mul_smul_comm, map_sum, map_zsmul, hmul]
       conv_rhs => rw [eq_sum_coeff_smul_basis a, eq_sum_coeff_smul_basis b]
       simp_rw [map_sum, map_zsmul, hF, Finset.sum_mul, Finset.mul_sum, smul_mul_smul_comm] }
+
 private lemma liftAlg_basis {m n : ℕ} {ι : Fin m → Fin n} {f : Fin m → ReducedMagnusAlg n}
     (hf : ∀ k, HasLetter (ι k) (f k)) (w : NodupeWord m) :
     liftAlg ι f hf (basis w) = evalWord f w.1 := by
   change (∑ u : NodupeWord m, (basis w).coeff u • evalWord f u.1) = evalWord f w.1
   rw [Finset.sum_eq_single w (fun u _ hu ↦ by simp [hu]) (by simp)]; simp
+
 private lemma liftAlg_var {m n : ℕ} {ι : Fin m → Fin n} {f : Fin m → ReducedMagnusAlg n}
     (hf : ∀ k, HasLetter (ι k) (f k)) (k : Fin m) : liftAlg ι f hf (var k) = f k := by
   simpa [var, evalWord] using liftAlg_basis hf ⟨[k], List.nodup_singleton k⟩
+
 private def comapAlg {m n : ℕ} (f : Fin m → Fin n) (hf : Function.Injective f) :
     ReducedMagnusAlg n →+* ReducedMagnusAlg m where
   toFun a := ⟨fun u ↦ a.coeff ⟨u.1.map f, u.2.map hf⟩⟩
@@ -443,11 +475,13 @@ private lemma delta_mul {m : ℕ} {k₁ k₂ : ReducedFreeGroup (m + 1)}
     (h₁ : k₁ ∈ (killLast m).ker) (h₂ : k₂ ∈ (killLast m).ker) :
     delta (k₁ * k₂) = delta k₁ + delta k₂ :=
   delta_mul_of_hasLetter (hasLetter_delta h₁) (hasLetter_delta h₂)
+
 private lemma delta_inv {m : ℕ} {k : ReducedFreeGroup (m + 1)} (hk : k ∈ (killLast m).ker) :
     delta k⁻¹ = -delta k := by
   have h := delta_mul (Subgroup.inv_mem _ hk) hk
   rw [inv_mul_cancel, show delta (1 : ReducedFreeGroup (m + 1)) = 0 by simp [delta]] at h
   exact eq_neg_of_add_eq_zero_left h.symm
+
 private lemma delta_zpow {m : ℕ} {k : ReducedFreeGroup (m + 1)} (hk : k ∈ (killLast m).ker)
     (z : ℤ) : delta (k ^ z) = z • delta k := by
   have hnat : ∀ n : ℕ, delta (k ^ n) = (n : ℤ) • delta k := fun n ↦ by
@@ -546,6 +580,7 @@ private lemma projEnd_delta_conj {m : ℕ} (w : ReducedFreeGroup m)
 
 private def commList {m : ℕ} : List (Fin m) → ReducedFreeGroup (m + 1)
   | [] => of (Fin.last m) | i :: t => ⁅of i.castSucc, commList t⁆
+
 private lemma commList_mem_ker {m : ℕ} (l : List (Fin m)) : commList l ∈ (killLast m).ker := by
   induction l with | nil => simp [commList, MonoidHom.mem_ker] | cons i t ih =>
     rw [commList, commutatorElement_def]
@@ -703,9 +738,11 @@ end Injectivity
 section Corollaries
 private def HasMinLength {n : ℕ} (d : ℕ) (a : ReducedMagnusAlg n) : Prop :=
   ∀ w : NodupeWord n, a.coeff w ≠ 0 → d ≤ w.1.length
+
 private lemma hasMinLength_add {n d : ℕ} {a b : ReducedMagnusAlg n}
     (ha : HasMinLength d a) (hb : HasMinLength d b) : HasMinLength d (a + b) := fun w hw ↦ by
   rw [coeff_add] at hw; by_cases ha0 : a.coeff w = 0; exacts [hb w (by omega), ha w ha0]
+
 private lemma hasMinLength_mul {n d₁ d₂ : ℕ} {a b : ReducedMagnusAlg n}
     (ha : HasMinLength d₁ a) (hb : HasMinLength d₂ b) : HasMinLength (d₁ + d₂) (a * b) := by
   intro w hw; rw [coeff_mul] at hw; obtain ⟨k, _, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero hw
@@ -813,6 +850,7 @@ open ReducedFreeGroup
 /-- The duplicate-free word of length `n` associated to a permutation `σ : Equiv.Perm (Fin n)`. -/
 @[expose] def permWord {n : ℕ} (σ : Equiv.Perm (Fin n)) : NodupeWord n :=
   ⟨(List.finRange n).map σ, (List.nodup_finRange n).map σ.injective⟩
+
 /-- `permWord` is injective on `Equiv.Perm (Fin n)`. -/
 lemma permWord_injective (n : ℕ) : Function.Injective (permWord (n := n)) := fun σ τ h ↦
   Equiv.ext fun i ↦ by simpa [permWord] using congrArg (fun w : NodupeWord n ↦ w.1[i.1]?) h
@@ -822,6 +860,7 @@ lemma permWord_injective (n : ℕ) : Function.Injective (permWord (n := n)) := f
   toFun a := ∑ σ : Equiv.Perm (Fin n), a.coeff (permWord σ)
   map_zero' := by simp
   map_add' _ _ := by simp [Finset.sum_add_distrib]
+
 /-- Definitional formula for `topDegSum`. -/
 lemma topDegSum_apply {n : ℕ} (a : ReducedMagnusAlg n) :
     topDegSum n a = ∑ σ : Equiv.Perm (Fin n), a.coeff (permWord σ) := rfl

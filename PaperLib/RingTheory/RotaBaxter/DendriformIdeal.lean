@@ -681,9 +681,12 @@ instance instSupSet : SupSet (DendriformIdeal D) where
     (isDendriformIdeal_sSup fun _ ⟨I, _, hI⟩ ↦ hI ▸ I.isDendriformIdeal)
 
 @[simp] theorem bot_toSubmodule : ((⊥ : DendriformIdeal D) : Submodule R A) = ⊥ := rfl
+
 @[simp] theorem top_toSubmodule : ((⊤ : DendriformIdeal D) : Submodule R A) = ⊤ := rfl
+
 @[simp] theorem inf_toSubmodule (I J : DendriformIdeal D) :
     ((I ⊓ J : DendriformIdeal D) : Submodule R A) = I.toSubmodule ⊓ J.toSubmodule := rfl
+
 @[simp] theorem sup_toSubmodule (I J : DendriformIdeal D) :
     ((I ⊔ J : DendriformIdeal D) : Submodule R A) = I.toSubmodule ⊔ J.toSubmodule := rfl
 

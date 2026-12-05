@@ -50,20 +50,26 @@ private lemma abs_mul_le_weighted_sq {a b c : ℝ} (hc : 0 < c) :
 
 private noncomputable def truncNat {α : Type*} (f : α → ℝ) (n : ℕ) (x : α) : ℝ :=
   if |f x| ≤ n then f x else 0
+
 private noncomputable def tailNat {α : Type*} (f : α → ℝ) (n : ℕ) (x : α) : ℝ :=
   if |f x| ≤ n then 0 else f x
 
 private lemma truncNat_add_tailNat {α : Type*} (f : α → ℝ) (n : ℕ) (x : α) :
     truncNat f n x + tailNat f n x = f x := by dsimp [truncNat, tailNat]; split_ifs <;> ring
+
 private lemma truncNat_sq_add_tailNat_sq {α : Type*} (f : α → ℝ) (n : ℕ) (x : α) :
     truncNat f n x ^ 2 + tailNat f n x ^ 2 = f x ^ 2 := by
   dsimp [truncNat, tailNat]; split_ifs <;> ring
+
 private lemma truncNat_mul_self_eq_sq {α : Type*} (f : α → ℝ) (n : ℕ) (x : α) :
     truncNat f n x * f x = truncNat f n x ^ 2 := by dsimp [truncNat]; split_ifs <;> ring
+
 private lemma abs_truncNat_le_nat {α : Type*} (f : α → ℝ) (n : ℕ) (x : α) :
     |truncNat f n x| ≤ n := by dsimp [truncNat]; split_ifs with h <;> [exact h; simp]
+
 private lemma abs_truncNat_le {α : Type*} (f : α → ℝ) (n : ℕ) (x : α) :
     |truncNat f n x| ≤ |f x| := by dsimp [truncNat]; split_ifs <;> simp
+
 private lemma abs_tailNat_le {α : Type*} (f : α → ℝ) (n : ℕ) (x : α) :
     |tailNat f n x| ≤ |f x| := by dsimp [tailNat]; split_ifs <;> simp
 
@@ -71,6 +77,7 @@ private lemma measurable_truncNat {α : Type*} [MeasurableSpace α] {f : α → 
     (hf : Measurable f) (n : ℕ) : Measurable (truncNat f n) :=
   Measurable.ite (measurableSet_le (continuous_abs.measurable.comp hf) measurable_const)
     hf measurable_const
+
 private lemma measurable_tailNat {α : Type*} [MeasurableSpace α] {f : α → ℝ}
     (hf : Measurable f) (n : ℕ) : Measurable (tailNat f n) :=
   Measurable.ite (measurableSet_le (continuous_abs.measurable.comp hf) measurable_const)
@@ -80,6 +87,7 @@ private lemma memLp_truncNat {P : Measure Ω} {f : Ω → ℝ} (hf : Measurable 
     (hP : MemLp f 2 P) (n : ℕ) : MemLp (truncNat f n) 2 P :=
   hP.abs.mono' (measurable_truncNat hf n).aestronglyMeasurable
     (ae_of_all _ fun x ↦ (Real.norm_eq_abs _).trans_le (abs_truncNat_le f n x))
+
 private lemma memLp_tailNat {P : Measure Ω} {f : Ω → ℝ} (hf : Measurable f)
     (hP : MemLp f 2 P) (n : ℕ) : MemLp (tailNat f n) 2 P :=
   hP.abs.mono' (measurable_tailNat hf n).aestronglyMeasurable
@@ -90,6 +98,7 @@ private lemma tendsto_truncNat {α : Type*} (f : α → ℝ) (x : α) :
   tendsto_atTop_of_eventually_const (i₀ := ⌈|f x|⌉₊) fun _ hn ↦ by
     dsimp [truncNat]
     split_ifs with h <;> [rfl; exact absurd ((Nat.le_ceil |f x|).trans (Nat.cast_le.mpr hn)) h]
+
 private lemma tendsto_tailNat_zero {α : Type*} (f : α → ℝ) (x : α) :
     Tendsto (fun n : ℕ ↦ tailNat f n x) atTop (𝓝 0) :=
   tendsto_atTop_of_eventually_const (i₀ := ⌈|f x|⌉₊) fun _ hn ↦ by

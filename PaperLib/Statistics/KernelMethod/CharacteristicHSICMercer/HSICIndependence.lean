@@ -63,6 +63,7 @@ private lemma isOpenPosMeasure_of_support_eq_univ {α : Type*} [TopologicalSpace
   ⟨fun U hU ⟨x, hx⟩ ↦ by
     have hm : x ∈ μ.support := h ▸ Set.mem_univ x
     rw [Measure.support_eq_forall_isOpen] at hm; exact (hm U hx hU).ne'⟩
+
 private lemma toSignedMeasure_sub_eq_iff {X : Type*} [MeasurableSpace X]
     {μ ν : Measure X} [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     μ.toSignedMeasure = ν.toSignedMeasure ↔ μ = ν := by
@@ -70,15 +71,18 @@ private lemma toSignedMeasure_sub_eq_iff {X : Type*} [MeasurableSpace X]
   ext E hE; have hE' : μ.toSignedMeasure E = ν.toSignedMeasure E := h ▸ rfl
   simp only [Measure.toSignedMeasure_apply, hE, ↓reduceIte, measureReal_def] at hE'
   exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top μ E) (measure_ne_top ν E)).mp hE'
+
 private lemma isPositiveDefiniteSub_ofReal {V : Type*} [NormedAddCommGroup V]
     {ψ : V → ℝ} (hpd : Matrix.PosSemidef fun x y : V ↦ ψ (x - y)) :
     TauCeti.IsPositiveDefiniteSub fun z : V ↦ (ψ z : ℂ) :=
   TauCeti.isPositiveDefiniteSub_iff_posSemidef.mpr ((Matrix.posSemidef_ofReal_iff (𝕜 := ℂ)).mpr hpd)
+
 private lemma abs_le_eval_zero_of_posSemidef {V : Type*} [NormedAddCommGroup V]
     {ψ : V → ℝ} (hpd : Matrix.PosSemidef fun x y : V ↦ ψ (x - y))
     (z : V) : |ψ z| ≤ ψ 0 := by
   simpa only [Complex.norm_real, Complex.ofReal_re, Real.norm_eq_abs] using
     (isPositiveDefiniteSub_ofReal hpd).norm_apply_le_map_zero_re z
+
 private lemma stronglyMeasurable_kerFun_one_of_continuous {Z H : Type*} [TopologicalSpace Z]
     [MeasurableSpace Z] [OpensMeasurableSpace Z] [SecondCountableTopology Z]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] [RKHS ℝ H Z ℝ]
@@ -103,17 +107,23 @@ variable (HXY : Type*) {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
   (PXY : Measure (X × Y))
 /-- Gretton's **Hilbert–Schmidt Independence Criterion** (`HSIC`) for `PXY` on `X × Y`. -/
 def hsic : ℝ := RKHS.mmd HXY PXY ((PXY.map Prod.fst).prod (PXY.map Prod.snd))
+
 /-- Definitional formula for `hsic`. -/
 theorem hsic_def :
     hsic HXY PXY = RKHS.mmd HXY PXY ((PXY.map Prod.fst).prod (PXY.map Prod.snd)) := by rw [hsic]
+
 /-- Squared Hilbert–Schmidt Independence Criterion `HSIC² = hsic HXY PXY ^ 2`. -/
 def hsicSq : ℝ := hsic HXY PXY ^ 2
+
 /-- Definitional formula for `hsicSq`. -/
 theorem hsicSq_def : hsicSq HXY PXY = hsic HXY PXY ^ 2 := by rw [hsicSq]
+
 /-- Nonnegativity of `hsic`. -/
 theorem hsic_nonneg : 0 ≤ hsic HXY PXY := RKHS.mmd_nonneg _ _
+
 /-- Nonnegativity of `hsicSq`. -/
 theorem hsicSq_nonneg : 0 ≤ hsicSq HXY PXY := sq_nonneg _
+
 /-- `hsicSq HXY PXY = 0 ↔ hsic HXY PXY = 0`. -/
 @[simp, grind =] theorem hsicSq_eq_zero_iff : hsicSq HXY PXY = 0 ↔ hsic HXY PXY = 0 :=
   sq_eq_zero_iff
@@ -128,6 +138,7 @@ theorem hsicSq_eq_kernelQuadForm {X Y HXY : Type*} [MeasurableSpace X] [Measurab
     hsicSq HXY PXY = SignedMeasure.kernelQuadForm k
       (PXY.toSignedMeasure - ((PXY.map Prod.fst).prod (PXY.map Prod.snd)).toSignedMeasure) :=
   mmdSq_eq_signedMeasure_kernelQuadForm hker hmeas hsm hbdd PXY _
+
 /-- Gretton's three-term double-integral expansion of `hsicSq` for `RKHS.prodKernel k₁ k₂`. -/
 theorem hsicSq_eq_expectation_formula {X Y HXY : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     [NormedAddCommGroup HXY] [InnerProductSpace ℝ HXY] [CompleteSpace HXY] [RKHS ℝ HXY (X × Y) ℝ]
@@ -167,6 +178,7 @@ theorem hsicSq_eq_expectation_formula {X Y HXY : Type*} [MeasurableSpace X] [Mea
         simp_rw [hν_in]
         exact integral_prod_mul (fun x ↦ ∫ x', k₁ x x' ∂PX) (fun y ↦ ∫ y', k₂ y y' ∂PY)]
   simp_rw [hν_in, RKHS.prodKernel_apply]; ring
+
 /-- Transport of `IsCharacteristicKernel` along a measurable equivalence `e : X ≃ᵐ Y`. -/
 theorem isCharacteristicKernel_equiv_map {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (e : X ≃ᵐ Y) {k : Y → Y → ℝ} (hmeas : Measurable (Function.uncurry k))
@@ -200,6 +212,7 @@ theorem isCharacteristicKernel_equiv_map {X Y : Type*} [MeasurableSpace X] [Meas
     ← hmap_dbl j.posPart j.negPart, ← hmap_dbl j.negPart j.negPart,
     ← SignedMeasure.kernelQuadForm_toSignedMeasure_sub hmeas hbdd]
   exact (SignedMeasure.isCharacteristicKernel_def k).mp hchar t ht_zero ht_ne
+
 private lemma prodKernel_withLp_posSemidef {V₁ V₂ : Type*}
     [NormedAddCommGroup V₁] [NormedAddCommGroup V₂]
     {ψ₁ : V₁ → ℝ} {ψ₂ : V₂ → ℝ}
@@ -248,6 +261,7 @@ theorem bochnerMeasure_prodKernel {ψ₁ : V₁ → ℝ} {ψ₂ : V₂ → ℝ}
     TauCeti.integral_fourierAtom_bochnerMeasure (show Continuous fun y : V₂ ↦ (ψ₂ y : ℂ) from
       Complex.continuous_ofReal.comp hcont₂) (isPositiveDefiniteSub_ofReal hpd₂),
     Complex.ofReal_mul]
+
 /-- **Product Bochner Characteristicness on `WithLp 2 (V₁ × V₂)`.** -/
 theorem prodKernel_withLp_isCharacteristicKernel [Nontrivial V₁] [Nontrivial V₂]
     {ψ₁ : V₁ → ℝ} {ψ₂ : V₂ → ℝ}
@@ -392,17 +406,20 @@ private lemma finite_double_integral_eq_sum {Z : Type*} [Fintype Z] [MeasurableS
   rw [integral_fintype Integrable.of_finite]; refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [smul_eq_mul, integral_fintype Integrable.of_finite, Finset.mul_sum]
   exact Finset.sum_congr rfl fun y _ ↦ by rw [smul_eq_mul]; ring
+
 private lemma finite_measureReal_univ_eq_sum {Z : Type*} [Fintype Z] [MeasurableSpace Z]
     [MeasurableSingletonClass Z] (μ : Measure Z) [IsFiniteMeasure μ] :
     μ.real Set.univ = ∑ z : Z, μ.real {z} := by
   rw [← measureReal_biUnion_finset (fun _ _ _ _ h ↦ Set.disjoint_singleton.mpr h)
     (fun z _ ↦ measurableSet_singleton z),
     show (⋃ z ∈ (Finset.univ : Finset Z), ({z} : Set Z)) = Set.univ by ext; simp]
+
 private lemma finite_abs_le_sum {Z : Type*} [Fintype Z] (k : Z → Z → ℝ) (z z' : Z) :
     |k z z'| ≤ ∑ a : Z, ∑ b : Z, |k a b| :=
   (Finset.single_le_sum (f := fun b : Z ↦ |k z b|) (fun _ _ ↦ abs_nonneg _)
     (Finset.mem_univ z')).trans (Finset.single_le_sum (f := fun a : Z ↦ ∑ b : Z, |k a b|)
       (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ z))
+
 private lemma pos_quadForm_of_isCharacteristicKernel_finite {Z : Type*} [Fintype Z]
     [MeasurableSpace Z] [MeasurableSingletonClass Z] {k : Z → Z → ℝ}
     (hchar : SignedMeasure.IsCharacteristicKernel k) {v : Z → ℝ} (hsum : ∑ z : Z, v z = 0)
@@ -438,6 +455,7 @@ private lemma pos_quadForm_of_isCharacteristicKernel_finite {Z : Type*} [Fintype
   linear_combination (k z z' * (μp.real {z'} - μn.real {z'})) * (by simpa using hev z :
     μp.real {z} - μn.real {z} = v z) + (k z z' * v z) * (by simpa using hev z' :
     μp.real {z'} - μn.real {z'} = v z')
+
 /-- **Finite-Space HSIC Independence Theorem:** on finite spaces `X, Y`, `hsic HXY PXY = 0` iff
 `Prod.fst ⟂ᵢ[PXY] Prod.snd` under any pair of PSD characteristic kernels `k₁, k₂`. -/
 theorem hsic_zero_iff_indep_finite {X Y HXY : Type*} [Finite X] [Finite Y]
@@ -548,13 +566,16 @@ end HSICIndependence
 section PrivateOrderEmbUStat
 private def orderEmbUStat {S : Type*} (d : ℕ) (h : (Fin d → S) → ℝ) {n : ℕ} (x : Fin n → S) : ℝ :=
   ((n.choose d : ℝ)⁻¹) * ∑ e : Fin d ↪o Fin n, h (x ∘ e)
+
 private lemma card_image_inj {d n : ℕ} {f : Fin d → Fin n} (hf : Function.Injective f) :
     (Finset.univ.image f).card = d := by
   rw [Finset.card_image_of_injective _ hf, Finset.card_univ, Fintype.card_fin]
+
 private lemma image_orderEmbOfFin {d n : ℕ} {s : Finset (Fin n)} (hs : s.card = d) :
     Finset.univ.image (s.orderEmbOfFin hs) = s := by
   rw [← Finset.coe_inj, Finset.coe_image, Finset.coe_univ, Set.image_univ,
     Finset.range_orderEmbOfFin]
+
 private lemma mul_choose_eq_mul_choose_pred {d n : ℕ} (hd : 1 ≤ d) :
     d * n.choose d = n * (n - 1).choose (d - 1) := by
   cases n with
@@ -562,11 +583,13 @@ private lemma mul_choose_eq_mul_choose_pred {d n : ℕ} (hd : 1 ≤ d) :
   | succ m =>
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
     simpa [Nat.succ_sub_one, mul_comm] using (Nat.add_one_mul_choose_eq m k).symm
+
 private lemma choose_pred_eq_real {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) :
     ((n - 1).choose (d - 1) : ℝ) = (d : ℝ) * (n.choose d : ℝ) / (n : ℝ) := by
   have h : (n : ℝ) * ((n - 1).choose (d - 1) : ℝ) = (d : ℝ) * (n.choose d : ℝ) := by
     exact_mod_cast (mul_choose_eq_mul_choose_pred hd).symm
   field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]; linarith
+
 private def orderEmbFinEquivPowersetCard (d n : ℕ) : (Fin d ↪o Fin n) ≃
     {s : Finset (Fin n) // s ∈ (Finset.univ : Finset (Fin n)).powersetCard d} where
   toFun e := ⟨Finset.univ.image e,
@@ -575,9 +598,11 @@ private def orderEmbFinEquivPowersetCard (d n : ℕ) : (Fin d ↪o Fin n) ≃
   left_inv e := (Finset.orderEmbOfFin_unique' (card_image_inj e.injective) fun i ↦
     Finset.mem_image_of_mem _ (Finset.mem_univ i)).symm
   right_inv s := Subtype.ext (image_orderEmbOfFin (Finset.mem_powersetCard.mp s.2).2)
+
 private lemma card_orderEmbedding_fin (d n : ℕ) : Fintype.card (Fin d ↪o Fin n) = n.choose d := by
   rw [Fintype.card_congr (orderEmbFinEquivPowersetCard d n), Fintype.card_coe,
     Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
+
 private lemma card_orderEmbedding_mem_range {d n : ℕ} (hd : 1 ≤ d) (x : Fin n) :
     (Finset.univ.filter fun e : Fin d ↪o Fin n ↦ x ∈ Finset.univ.image e).card =
       (n - 1).choose (d - 1) := by
@@ -598,6 +623,7 @@ private lemma card_orderEmbedding_mem_range {d n : ℕ} (hd : 1 ≤ d) (x : Fin 
   exact ⟨(insert x t).orderEmbOfFin hc, Finset.mem_coe.mpr (Finset.mem_filter.mpr
     ⟨Finset.mem_univ _, by rw [image_orderEmbOfFin hc]; exact Finset.mem_insert_self x t⟩),
     by dsimp only; rw [image_orderEmbOfFin hc, Finset.erase_insert hx_not]⟩
+
 private lemma orderEmbUStat_comp_equiv {S : Type*} {d n : ℕ} {h : (Fin d → S) → ℝ}
     (hh : ∀ (e : Equiv.Perm (Fin d)) (y : Fin d → S), h (y ∘ e) = h y)
     (σ : Equiv.Perm (Fin n)) (x : Fin n → S) :
@@ -630,6 +656,7 @@ private lemma orderEmbUStat_comp_equiv {S : Type*} {d n : ℕ} {h : (Fin d → S
     exact ((hco (π i)).symm.trans <| congrArg Subtype.val <|
       ((Finset.univ.image (Φ e)).orderIsoOfFin hs).apply_symm_apply (f i)).symm
   rw [hcomp, hh π (x ∘ Φ e)]
+
 private lemma integral_orderEmbUStat_eq {Ω S : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {d n : ℕ} (hdn : d ≤ n) {h : (Fin d → S) → ℝ} {X : Fin n → Ω → S} {μ : ℝ}
     (hint : ∀ e : Fin d ↪o Fin n, Integrable (fun ω ↦ h (fun i ↦ X (e i) ω)) P)
@@ -640,8 +667,10 @@ private lemma integral_orderEmbUStat_eq {Ω S : Type*} [MeasurableSpace Ω] {P :
   rw [integral_const_mul, integral_finsetSum Finset.univ fun e _ ↦ hint e]
   simp_rw [hmean, Finset.sum_const, Finset.card_univ, card_orderEmbedding_fin, nsmul_eq_mul,
     ← mul_assoc, inv_mul_cancel₀ hne, one_mul]
+
 private def overlappingPairs (d n : ℕ) : Finset ((Fin d ↪o Fin n) × (Fin d ↪o Fin n)) :=
   Finset.univ.filter fun p ↦ ¬ Disjoint (Finset.univ.image p.1) (Finset.univ.image p.2)
+
 private lemma card_overlapping_le {d n : ℕ} (hd : 1 ≤ d) (e₁ : Fin d ↪o Fin n) :
     (Finset.univ.filter fun e₂ : Fin d ↪o Fin n ↦
         ¬ Disjoint (Finset.univ.image e₁) (Finset.univ.image e₂)).card ≤
@@ -657,6 +686,7 @@ private lemma card_overlapping_le {d n : ℕ} (hd : 1 ≤ d) (e₁ : Fin d ↪o 
   exact ((Finset.card_le_card hsub).trans Finset.card_biUnion_le).trans_eq <|
     (Finset.sum_congr rfl fun r _ ↦ card_orderEmbedding_mem_range hd (e₁ r)).trans
       (by simp [Finset.sum_const])
+
 private lemma card_overlappingPairs_le_mul_choose {d n : ℕ} (hd : 1 ≤ d) :
     (overlappingPairs d n).card ≤ d * n.choose d * (n - 1).choose (d - 1) := by
   rw [show (overlappingPairs d n).card = ∑ e₁ : Fin d ↪o Fin n, (Finset.univ.filter
@@ -667,6 +697,7 @@ private lemma card_overlappingPairs_le_mul_choose {d n : ℕ} (hd : 1 ≤ d) :
       (fun ⟨e₁, e₂⟩ hm ↦ ⟨(e₁, e₂), by simp_all [overlappingPairs], rfl⟩)]
   exact (Finset.sum_le_sum fun e₁ _ ↦ card_overlapping_le hd e₁).trans_eq <| by
     rw [Finset.sum_const, Finset.card_univ, card_orderEmbedding_fin, smul_eq_mul]; ring
+
 private lemma variance_orderEmbUStat_le {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     {P : Measure Ω} [IsProbabilityMeasure P] {d n : ℕ} (hd : 1 ≤ d) (hdn : d ≤ n)
     {X : Fin n → Ω → S} (hX_meas : ∀ i, Measurable (X i)) (hX_indep : iIndepFun X P)
@@ -708,10 +739,12 @@ private lemma variance_orderEmbUStat_le {Ω S : Type*} [MeasurableSpace Ω] [Mea
   rw [choose_pred_eq_real hd (le_trans hd hdn)]
   field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0),
     Nat.cast_ne_zero.mpr (Nat.choose_pos hdn).ne']
+
 private lemma fin4_bool_matching_or_star : ∀ a01 a02 a03 a12 a13 a23 : Bool,
     (a01 || a02 || a03) → (a01 || a12 || a13) → (a02 || a12 || a23) → (a03 || a13 || a23) →
     (a01 && a23) || (a02 && a13) || (a03 && a12) || (a01 && a02 && a03) ||
       (a01 && a12 && a13) || (a02 && a12 && a23) || (a03 && a13 && a23) := by decide
+
 private lemma fin4_no_isolated_imp_matching_or_star (R : Fin 4 → Fin 4 → Prop)
     (hsym : ∀ a b, R a b → R b a) (hdeg : ∀ i : Fin 4, ∃ j, j ≠ i ∧ R i j) :
     (R 0 1 ∧ R 2 3) ∨ (R 0 2 ∧ R 1 3) ∨ (R 0 3 ∧ R 1 2) ∨ ∃ c : Fin 4, ∀ j, j ≠ c → R c j := by
@@ -732,9 +765,11 @@ private lemma fin4_no_isolated_imp_matching_or_star (R : Fin 4 → Fin 4 → Pro
   · exact Or.inr (Or.inr (Or.inr ⟨2, fun j _ ↦ by fin_cases j <;> simp_all [hsym 0 2, hsym 1 2]⟩))
   · exact Or.inr (Or.inr (Or.inr ⟨3, fun j _ ↦ by
       fin_cases j <;> simp_all [hsym 0 3, hsym 1 3, hsym 2 3]⟩))
+
 private def nonIsoFourTuples (d n : ℕ) : Finset (Fin 4 → (Fin d ↪o Fin n)) :=
   Finset.univ.filter fun t ↦
     ∀ i : Fin 4, ∃ j : Fin 4, j ≠ i ∧ ¬ Disjoint (Finset.univ.image (t i)) (Finset.univ.image (t j))
+
 private lemma card_matching_fourTuples_le {d n : ℕ} (hd : 1 ≤ d) (a b c k : Fin 4)
     (hperm : Function.Injective ![a, b, c, k]) :
     (Finset.univ.filter fun t : Fin 4 → (Fin d ↪o Fin n) ↦
@@ -751,6 +786,7 @@ private lemma card_matching_fourTuples_le {d n : ℕ} (hd : 1 ≤ d) (a b c k : 
     (by
       rw [Finset.card_product, ← sq]
       exact Nat.pow_le_pow_left (card_overlappingPairs_le_mul_choose hd) 2)
+
 private lemma card_star_fourTuples_le {d n : ℕ} (hd : 1 ≤ d) (c : Fin 4) :
     (Finset.univ.filter fun t : Fin 4 → (Fin d ↪o Fin n) ↦ ∀ j, j ≠ c →
         ¬ Disjoint (Finset.univ.image (t c)) (Finset.univ.image (t j))).card ≤
@@ -777,6 +813,7 @@ private lemma card_star_fourTuples_le {d n : ℕ} (hd : 1 ≤ d) (c : Fin 4) :
       rw [Fintype.card_piFinset, Finset.prod_const, Finset.card_univ, Fintype.card_coe, hJ]).trans
     (Nat.pow_le_pow_left (card_overlapping_le hd e) 3)).trans_eq <| by
       rw [Finset.sum_const, Finset.card_univ, card_orderEmbedding_fin, smul_eq_mul]
+
 private lemma card_nonIsoFourTuples_div_le_seven {d n : ℕ} (hd : 1 ≤ d) (hdn : d ≤ n) :
     ((nonIsoFourTuples d n).card : ℝ) / (n.choose d : ℝ) ^ 4 ≤ 7 * (d : ℝ) ^ 6 / (n : ℝ) ^ 2 := by
   classical
@@ -811,16 +848,20 @@ private lemma card_nonIsoFourTuples_div_le_seven {d n : ℕ} (hd : 1 ≤ d) (hdn
     ((add_le_add (by gcongr : 3 * (d : ℝ) ^ 4 / (n : ℝ) ^ 2 ≤ 3 * (d : ℝ) ^ 6 / (n : ℝ) ^ 2)
       (div_le_div_of_nonneg_left (by positivity) (pow_pos (Nat.cast_pos.mpr (by omega)) 2)
         (pow_le_pow_right₀ (Nat.one_le_cast.mpr hn) (by decide)))).trans_eq (by ring))
+
 private lemma abs_mul_four_le_avg_pow_four (a b c d : ℝ) :
     |a * b * c * d| ≤ (a ^ 4 + b ^ 4 + c ^ 4 + d ^ 4) / 4 := by
   have : |a * b * c * d| = |a * b| * |c * d| := by rw [mul_assoc (a * b), abs_mul]
   nlinarith [sq_nonneg (a ^ 2 - b ^ 2), sq_nonneg (c ^ 2 - d ^ 2),
     sq_nonneg (|a * b| - |c * d|), sq_abs (a * b), sq_abs (c * d)]
+
 private lemma abs_pow_four (x : ℝ) : |x| ^ 4 = x ^ 4 := by
   rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, sq_abs, ← pow_mul]
+
 private lemma integrable_pow_four {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {f : Ω → ℝ}
     (hf : MemLp f 4 P) : Integrable (fun ω ↦ (f ω) ^ 4) P := by
   simpa [Real.norm_eq_abs, abs_pow_four] using hf.integrable_norm_pow (by decide : (4 : ℕ) ≠ 0)
+
 private lemma integrable_prod_fin4 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {f : Fin 4 → Ω → ℝ} (hf : ∀ k, MemLp (f k) 4 P) :
     Integrable (fun ω ↦ ∏ k : Fin 4, f k ω) P :=
@@ -829,6 +870,7 @@ private lemma integrable_prod_fin4 {Ω : Type*} [MeasurableSpace Ω] {P : Measur
     (ae_of_all P fun ω ↦ by
       rw [Real.norm_eq_abs, Fin.prod_univ_four, Fin.sum_univ_four]
       simpa only [mul_assoc] using abs_mul_four_le_avg_pow_four (f 0 ω) (f 1 ω) (f 2 ω) (f 3 ω))
+
 private lemma measureReal_abs_orderEmbUStat_sub_ge_le_seven {Ω S : Type*} [MeasurableSpace Ω]
     [MeasurableSpace S] {P : Measure Ω} [IsProbabilityMeasure P] {d n : ℕ} (hd : 1 ≤ d)
     (hdn : d ≤ n) {X : Fin n → Ω → S} (hX_meas : ∀ i, Measurable (X i)) (hX_indep : iIndepFun X P)
@@ -929,13 +971,16 @@ variable {X : Type*} (k : X → X → ℝ)
 /-- Symmetric order-2 paired kernel for the unbiased MMD² $U$-statistic. -/
 def mmdUStatKernel (z : Fin 2 → X × X) : ℝ :=
   k (z 0).1 (z 1).1 + k (z 0).2 (z 1).2 - k (z 0).1 (z 1).2 - k (z 0).2 (z 1).1
+
 /-- Definitional formula for `mmdUStatKernel`. -/
 theorem mmdUStatKernel_def (z : Fin 2 → X × X) : mmdUStatKernel k z =
     k (z 0).1 (z 1).1 + k (z 0).2 (z 1).2 - k (z 0).1 (z 1).2 - k (z 0).2 (z 1).1 := by
   rw [mmdUStatKernel]
+
 /-- Unbiased order-2 MMD² $U$-statistic averaging `mmdUStatKernel k` over `Fin 2 ↪o Fin n`. -/
 def mmdUStat {n : ℕ} (z : Fin n → X × X) : ℝ :=
   ((n.choose 2 : ℝ)⁻¹) * ∑ e : Fin 2 ↪o Fin n, mmdUStatKernel k (z ∘ e)
+
 /-- Definitional formula for `mmdUStat`. -/
 theorem mmdUStat_def {n : ℕ} (z : Fin n → X × X) :
     mmdUStat k z = ((n.choose 2 : ℝ)⁻¹) * ∑ e : Fin 2 ↪o Fin n, mmdUStatKernel k (z ∘ e) := by
@@ -951,6 +996,7 @@ theorem mmdUStatKernel_perm {X : Type*} {k : X → X → ℝ} (hk : ∀ x x' : X
   · simp only [mmdUStatKernel_def, Function.comp_apply, he0, he1, Fin.mk_one, Fin.mk_zero]
     rw [hk (z 1).1 (z 0).1, hk (z 1).2 (z 0).2, hk (z 1).1 (z 0).2, hk (z 1).2 (z 0).1]; ring
   · exact absurd (e.injective (he0.trans he1.symm)) (by decide)
+
 /-- Permutation invariance of `mmdUStat` whenever `k` is symmetric. -/
 theorem mmdUStat_comp_equiv {X : Type*} {k : X → X → ℝ} (hk : ∀ x x' : X, k x x' = k x' x)
     {n : ℕ} (σ : Equiv.Perm (Fin n)) (z : Fin n → X × X) : mmdUStat k (z ∘ σ) = mmdUStat k z :=
@@ -962,6 +1008,7 @@ private lemma measurable_mmdUStatKernel {X : Type*} [MeasurableSpace X] {k : X �
   let m1 : Measurable fun z : Fin 2 → X × X ↦ z 1 := measurable_pi_apply 1
   (((hm.comp (m0.fst.prodMk m1.fst)).add (hm.comp (m0.snd.prodMk m1.snd))).sub
     (hm.comp (m0.fst.prodMk m1.snd))).sub (hm.comp (m0.snd.prodMk m1.fst))
+
 private lemma abs_mmdUStatKernel_le {X : Type*} {k : X → X → ℝ} {C : ℝ}
     (hb : ∀ x y : X, |k x y| ≤ C) (z : Fin 2 → X × X) : |mmdUStatKernel k z| ≤ 4 * C := by
   rw [mmdUStatKernel_def]
@@ -969,6 +1016,7 @@ private lemma abs_mmdUStatKernel_le {X : Type*} {k : X → X → ℝ} {C : ℝ}
       (k (z 0).2 (z 1).1), abs_sub (k (z 0).1 (z 1).1 + k (z 0).2 (z 1).2) (k (z 0).1 (z 1).2),
     abs_add_le (k (z 0).1 (z 1).1) (k (z 0).2 (z 1).2), hb (z 0).1 (z 1).1, hb (z 0).2 (z 1).2,
     hb (z 0).1 (z 1).2, hb (z 0).2 (z 1).1]
+
 private lemma integral_prod_map_kernel {A B X Y : Type*} [MeasurableSpace A] [MeasurableSpace B]
     [MeasurableSpace X] [MeasurableSpace Y] {f : X → Y → ℝ}
     (hf : Measurable (Function.uncurry f)) {C : ℝ} (hb : ∀ x y, |f x y| ≤ C)
@@ -985,6 +1033,7 @@ private lemma integral_prod_map_kernel {A B X Y : Type*} [MeasurableSpace A] [Me
       (ae_of_all _ fun p ↦ hb p.1 p.2)).integral_prod_left.aestronglyMeasurable
   rw [integral_prod _ hint]; simp_rw [← integral_map hg₂.aemeasurable (hm_in _)]
   exact (integral_map hg₁.aemeasurable hm_out).symm
+
 private lemma integral_mmdUStatKernel_pi {X H : Type*} [MeasurableSpace X]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] [RKHS ℝ H X ℝ]
     {k : X → X → ℝ} (hker : ∀ x y : X, RKHS.kernel H x y 1 = k x y)
@@ -1056,6 +1105,7 @@ theorem integral_mmdUStat_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpa
   rw [← integral_map (measurable_pi_iff.mpr fun i ↦ hZ_meas (e i)).aemeasurable
       (measurable_mmdUStatKernel hmeas).aestronglyMeasurable, hlaw]
   exact integral_mmdUStatKernel_pi hker hmeas hsm hbdd P Q
+
 /-- Exact $O(1 / n)$ variance bound for `mmdUStat`. -/
 theorem variance_mmdUStat_le {k : X → X → ℝ} (hmeas : Measurable (Function.uncurry k))
     {n : ℕ} (hn : 2 ≤ n) {Z : Fin n → Ω → X × X} (hZ_meas : ∀ i : Fin n, Measurable (Z i))
@@ -1065,6 +1115,7 @@ theorem variance_mmdUStat_le {k : X → X → ℝ} (hmeas : Measurable (Function
     Var[fun ω ↦ mmdUStat k (fun i ↦ Z i ω); PΩ] ≤ ((2 : ℝ) ^ 2 / (n : ℝ)) * V :=
   variance_orderEmbUStat_le (by norm_num) hn hZ_meas hZ_indep
     (measurable_mmdUStatKernel hmeas) hmem hV
+
 /-- Fourth-moment concentration inequality for `mmdUStat`. -/
 theorem measureReal_abs_mmdUStat_sub_ge_le {k : X → X → ℝ}
     (hmeas : Measurable (Function.uncurry k)) {n : ℕ} (hn : 2 ≤ n) {Z : Fin n → Ω → X × X}
@@ -1085,28 +1136,35 @@ variable {X Y : Type*} (k₁ : X → X → ℝ) (k₂ : Y → Y → ℝ)
 def hsicOrderedKernel (z : Fin 4 → X × Y) : ℝ :=
   k₁ (z 0).1 (z 1).1 * k₂ (z 0).2 (z 1).2 -
     2 * (k₁ (z 0).1 (z 1).1 * k₂ (z 0).2 (z 2).2) + k₁ (z 0).1 (z 1).1 * k₂ (z 2).2 (z 3).2
+
 /-- Definitional formula for `hsicOrderedKernel`. -/
 theorem hsicOrderedKernel_def (z : Fin 4 → X × Y) : hsicOrderedKernel k₁ k₂ z =
     k₁ (z 0).1 (z 1).1 * k₂ (z 0).2 (z 1).2 - 2 * (k₁ (z 0).1 (z 1).1 * k₂ (z 0).2 (z 2).2) +
       k₁ (z 0).1 (z 1).1 * k₂ (z 2).2 (z 3).2 := by rw [hsicOrderedKernel]
+
 /-- Gretton's permutation-symmetrized order-4 HSIC $U$-statistic kernel. -/
 def hsicUStatKernel (z : Fin 4 → X × Y) : ℝ :=
   ((24 : ℝ)⁻¹) * ∑ σ : Equiv.Perm (Fin 4), hsicOrderedKernel k₁ k₂ (z ∘ σ)
+
 /-- Definitional formula for `hsicUStatKernel`. -/
 theorem hsicUStatKernel_def (z : Fin 4 → X × Y) : hsicUStatKernel k₁ k₂ z =
     ((24 : ℝ)⁻¹) * ∑ σ : Equiv.Perm (Fin 4), hsicOrderedKernel k₁ k₂ (z ∘ σ) := by
   rw [hsicUStatKernel]
+
 /-- `hsicUStatKernel k₁ k₂` is unconditionally permutation-symmetric. -/
 theorem hsicUStatKernel_perm (e : Equiv.Perm (Fin 4)) (z : Fin 4 → X × Y) :
     hsicUStatKernel k₁ k₂ (z ∘ e) = hsicUStatKernel k₁ k₂ z := by
   simp only [hsicUStatKernel_def]; congr 1
   exact Fintype.sum_equiv (Equiv.mulLeft e) _ _ fun _ ↦ rfl
+
 /-- Gretton's unbiased symmetric order-4 HSIC $U$-statistic over `Fin 4 ↪o Fin n`. -/
 def hsicUStat {n : ℕ} (z : Fin n → X × Y) : ℝ :=
   ((n.choose 4 : ℝ)⁻¹) * ∑ e : Fin 4 ↪o Fin n, hsicUStatKernel k₁ k₂ (z ∘ e)
+
 /-- Definitional formula for `hsicUStat`. -/
 theorem hsicUStat_def {n : ℕ} (z : Fin n → X × Y) : hsicUStat k₁ k₂ z =
     ((n.choose 4 : ℝ)⁻¹) * ∑ e : Fin 4 ↪o Fin n, hsicUStatKernel k₁ k₂ (z ∘ e) := by rw [hsicUStat]
+
 /-- Permutation invariance of `hsicUStat`. -/
 theorem hsicUStat_comp_equiv {n : ℕ} (σ : Equiv.Perm (Fin n)) (z : Fin n → X × Y) :
     hsicUStat k₁ k₂ (z ∘ σ) = hsicUStat k₁ k₂ z :=
@@ -1122,6 +1180,7 @@ private lemma measurable_hsicOrderedKernel {X Y : Type*} [MeasurableSpace X] [Me
   ((h01.mul (hm₂.comp ((m 0).snd.prodMk (m 1).snd))).sub (measurable_const.mul
     (h01.mul (hm₂.comp ((m 0).snd.prodMk (m 2).snd))))).add
     (h01.mul (hm₂.comp ((m 2).snd.prodMk (m 3).snd)))
+
 private lemma measurable_hsicUStatKernel {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     {k₁ : X → X → ℝ} {k₂ : Y → Y → ℝ}
     (hm₁ : Measurable (Function.uncurry k₁)) (hm₂ : Measurable (Function.uncurry k₂)) :
@@ -1129,6 +1188,7 @@ private lemma measurable_hsicUStatKernel {X Y : Type*} [MeasurableSpace X] [Meas
   measurable_const.mul (Finset.measurable_fun_sum Finset.univ fun σ _ ↦
     (measurable_hsicOrderedKernel hm₁ hm₂).comp
       (measurable_pi_iff.mpr fun i ↦ measurable_pi_apply (σ i)))
+
 private lemma abs_hsicOrderedKernel_le {X Y : Type*} {k₁ : X → X → ℝ} {k₂ : Y → Y → ℝ}
     {C₁ C₂ : ℝ} (hb₁ : ∀ x x' : X, |k₁ x x'| ≤ C₁) (hb₂ : ∀ y y' : Y, |k₂ y y'| ≤ C₂)
     (z : Fin 4 → X × Y) : |hsicOrderedKernel k₁ k₂ z| ≤ 4 * (C₁ * C₂) := by
@@ -1144,6 +1204,7 @@ private lemma abs_hsicOrderedKernel_le {X Y : Type*} {k₁ : X → X → ℝ} {k
     abs_sub (k₁ (z 0).1 (z 1).1 * k₂ (z 0).2 (z 1).2)
       (2 * (k₁ (z 0).1 (z 1).1 * k₂ (z 0).2 (z 2).2)),
     hb (z 0).1 (z 1).1 (z 0).2 (z 1).2, hb (z 0).1 (z 1).1 (z 2).2 (z 3).2]
+
 private lemma abs_hsicUStatKernel_le {X Y : Type*} {k₁ : X → X → ℝ} {k₂ : Y → Y → ℝ}
     {C₁ C₂ : ℝ} (hb₁ : ∀ x x' : X, |k₁ x x'| ≤ C₁) (hb₂ : ∀ y y' : Y, |k₂ y y'| ≤ C₂)
     (z : Fin 4 → X × Y) : |hsicUStatKernel k₁ k₂ z| ≤ 4 * (C₁ * C₂) := by
@@ -1271,6 +1332,7 @@ theorem integral_hsicUStat_eq {HXY : Type*} [NormedAddCommGroup HXY] [InnerProdu
         (4 * (C₁ * C₂)) (ae_of_all _ fun _ ↦ abs_hsicOrderedKernel_le hb₁ hb₂ _)]
   simp_rw [hperm, Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
   norm_num; ring
+
 /-- Exact $O(1 / n)$ variance bound for `hsicUStat`. -/
 theorem variance_hsicUStat_le {k₁ : X → X → ℝ} {k₂ : Y → Y → ℝ}
     (hm₁ : Measurable (Function.uncurry k₁)) (hm₂ : Measurable (Function.uncurry k₂))
@@ -1281,6 +1343,7 @@ theorem variance_hsicUStat_le {k₁ : X → X → ℝ} {k₂ : Y → Y → ℝ}
     Var[fun ω ↦ hsicUStat k₁ k₂ (fun i ↦ Z i ω); PΩ] ≤ ((4 : ℝ) ^ 2 / (n : ℝ)) * V :=
   variance_orderEmbUStat_le (by norm_num) hn hZ_meas hZ_indep
     (measurable_hsicUStatKernel hm₁ hm₂) hmem hV
+
 /-- Fourth-moment concentration inequality for `hsicUStat`. -/
 theorem measureReal_abs_hsicUStat_sub_ge_le {k₁ : X → X → ℝ} {k₂ : Y → Y → ℝ}
     (hm₁ : Measurable (Function.uncurry k₁)) (hm₂ : Measurable (Function.uncurry k₂))

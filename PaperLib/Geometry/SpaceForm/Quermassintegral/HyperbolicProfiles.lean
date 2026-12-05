@@ -831,6 +831,7 @@ theorem deSitterMeanRadius_pos_of_gt {n k : ℕ} (hn : 1 ≤ n) (hk : k ≤ n)
 /-! ### 3. Double-Factorial Ratios, Spherical Half-Limits, and de Sitter Zero-Limits -/
 
 private lemma doubleFactorial_zero_eq : (0 : ℕ).doubleFactorial = 1 := rfl
+
 private lemma doubleFactorial_one_eq : (1 : ℕ).doubleFactorial = 1 := rfl
 
 private lemma even_add_two_iff (m : ℕ) : Even (m + 2) ↔ Even m := by

@@ -88,14 +88,20 @@ variable (G : MetricGraph V BEdge Ray)
 /-- The rayless bounded core `MetricGraph V BEdge Empty` obtained by discarding all rays. -/
 def boundedCore : MetricGraph V BEdge Empty where
   src := G.src; tgt := G.tgt; edgeLenPos := G.edgeLenPos; rayOrigin := Empty.elim
+
 lemma boundedCore_def : G.boundedCore = ⟨G.src, G.tgt, G.edgeLenPos, Empty.elim⟩ := rfl
+
 @[simp, grind =] lemma boundedCore_src : G.boundedCore.src = G.src := rfl
+
 @[simp, grind =] lemma boundedCore_tgt : G.boundedCore.tgt = G.tgt := rfl
+
 @[simp, grind =] lemma boundedCore_edgeLen (e) : G.boundedCore.edgeLen e = G.edgeLen e := rfl
+
 private def walkToBoundedCore {G : MetricGraph V BEdge Ray} {u v : V} :
     G.Walk u v → G.boundedCore.Walk u v
   | .nil w => .nil w | .consFwd e hs ht p => .consFwd e hs ht (walkToBoundedCore p)
   | .consBwd e ht hs p => .consBwd e ht hs (walkToBoundedCore p)
+
 private def walkFromBoundedCore {G : MetricGraph V BEdge Ray} {u v : V} :
     G.boundedCore.Walk u v → G.Walk u v
   | .nil w => .nil w | .consFwd e hs ht p => .consFwd e hs ht (walkFromBoundedCore p)
@@ -114,11 +120,15 @@ instance instFactIsPreconnectedBoundedCore [Fact G.IsPreconnected] :
 /-- Canonical inclusion of `G.boundedCore.Point` into `G.Point`. -/
 def boundedCoreIncl : G.boundedCore.Point → G.Point
   | .vertex v => .vertex v | .edge e t => .edge e t | .ray r _ => r.elim
+
 lemma boundedCoreIncl_def (x : G.boundedCore.Point) : G.boundedCoreIncl x = match x with
     | .vertex v => .vertex v | .edge e t => .edge e t | .ray r _ => r.elim := by cases x <;> rfl
+
 @[simp, grind =] lemma boundedCoreIncl_vertex (v) : G.boundedCoreIncl (.vertex v) = .vertex v := rfl
+
 @[simp, grind =] lemma boundedCoreIncl_edge (e) (t : Set.Ioo (0 : ℝ) (G.boundedCore.edgeLen e)) :
     G.boundedCoreIncl (.edge e t) = .edge e t := rfl
+
 @[simp, grind =] lemma boundedCoreIncl_edgeMap (e) (t : ℝ) :
     G.boundedCoreIncl (G.boundedCore.edgeMap e t) = G.edgeMap e t :=
   map_edgeMap_eq G.boundedCoreIncl e e rfl rfl rfl (fun _ _ ↦ rfl) t
@@ -143,21 +153,29 @@ def truncateRays : MetricGraph (V ⊕ Ray) (BEdge ⊕ Ray) Empty where
   tgt := Sum.elim (fun e ↦ .inl (G.tgt e)) (fun r ↦ .inr r)
   edgeLenPos := Sum.elim G.edgeLenPos (fun _ ↦ ⟨R, hR⟩)
   rayOrigin := Empty.elim
+
 lemma truncateRays_def : G.truncateRays R hR =
     ⟨Sum.elim (fun e ↦ .inl (G.src e)) (fun r ↦ .inl (G.rayOrigin r)),
      Sum.elim (fun e ↦ .inl (G.tgt e)) (fun r ↦ .inr r),
      Sum.elim G.edgeLenPos (fun _ ↦ ⟨R, hR⟩), Empty.elim⟩ := rfl
+
 @[simp, grind =] lemma truncateRays_src_inl (e : BEdge) :
     (G.truncateRays R hR).src (.inl e) = .inl (G.src e) := rfl
+
 @[simp, grind =] lemma truncateRays_src_inr (r : Ray) :
     (G.truncateRays R hR).src (.inr r) = .inl (G.rayOrigin r) := rfl
+
 @[simp, grind =] lemma truncateRays_tgt_inl (e : BEdge) :
     (G.truncateRays R hR).tgt (.inl e) = .inl (G.tgt e) := rfl
+
 @[simp, grind =] lemma truncateRays_tgt_inr (r) : (G.truncateRays R hR).tgt (.inr r) = .inr r := rfl
+
 @[simp, grind =] lemma truncateRays_edgeLen_inl (e : BEdge) :
     (G.truncateRays R hR).edgeLen (.inl e) = G.edgeLen e := rfl
+
 @[simp, grind =] lemma truncateRays_edgeLen_inr (r) : (G.truncateRays R hR).edgeLen (.inr r) = R :=
   rfl
+
 private def walkToTruncateRays {u v : V} : G.Walk u v → (G.truncateRays R hR).Walk (.inl u) (.inl v)
   | .nil w => .nil (Sum.inl w)
   | .consFwd e hs ht p =>
@@ -187,6 +205,7 @@ theorem isCompactGraph_truncateRays [Finite BEdge] [Finite Ray] :
 
 /-- Boundary vertex $\xi_r(R) \in \partial \Sigma_R$ of the truncated ray `r`. -/
 def truncateBoundary (r : Ray) : (G.truncateRays R hR).Point := .vertex (.inr r)
+
 lemma truncateBoundary_def (r : Ray) : G.truncateBoundary R hR r = .vertex (.inr r) := rfl
 
 /-- Distinct rays have distinct truncation boundary vertices. -/
@@ -195,17 +214,23 @@ theorem truncateBoundary_injective : Function.Injective (G.truncateBoundary R hR
 
 /-- Truncation boundary set $\partial \Sigma_R = \{\xi_r(R) : r \in \mathrm{Ray}\}$. -/
 def truncateBoundarySet : Set (G.truncateRays R hR).Point := Set.range (G.truncateBoundary R hR)
+
 lemma truncateBoundarySet_def :
     G.truncateBoundarySet R hR = Set.range (G.truncateBoundary R hR) := rfl
+
 @[grind =] lemma mem_truncateBoundarySet_iff {x : (G.truncateRays R hR).Point} :
     x ∈ G.truncateBoundarySet R hR ↔ ∃ r : Ray, G.truncateBoundary R hR r = x := Iff.rfl
+
 lemma truncateBoundary_mem_truncateBoundarySet (r : Ray) :
     G.truncateBoundary R hR r ∈ G.truncateBoundarySet R hR := ⟨r, rfl⟩
+
 lemma truncateBoundarySet_nonempty [Nonempty Ray] : (G.truncateBoundarySet R hR).Nonempty := by
   obtain ⟨r⟩ := ‹Nonempty Ray›; exact ⟨G.truncateBoundary R hR r, r, rfl⟩
+
 @[simp] lemma vertex_inl_notMem_truncateBoundarySet (v : V) :
     (Point.vertex (.inl v) : (G.truncateRays R hR).Point) ∉ G.truncateBoundarySet R hR := by
   rintro ⟨_, hr⟩; cases Point.vertex.inj hr
+
 @[simp] lemma edge_notMem_truncateBoundarySet (e : BEdge ⊕ Ray)
     (t : Set.Ioo (0 : ℝ) ((G.truncateRays R hR).edgeLen e)) :
     (Point.edge e t : (G.truncateRays R hR).Point) ∉ G.truncateBoundarySet R hR := by
@@ -214,17 +239,22 @@ lemma truncateBoundarySet_nonempty [Nonempty Ray] : (G.truncateBoundarySet R hR)
 /-- Canonical inclusion of `G.boundedCore.Point` into `(G.truncateRays R hR).Point`. -/
 def coreToTruncate : G.boundedCore.Point → (G.truncateRays R hR).Point
   | .vertex v => .vertex (.inl v) | .edge e t => .edge (.inl e) t | .ray r _ => r.elim
+
 lemma coreToTruncate_def (x : G.boundedCore.Point) : G.coreToTruncate R hR x = match x with
     | .vertex v => .vertex (.inl v) | .edge e t => .edge (.inl e) t | .ray r _ => r.elim := by
   cases x <;> rfl
+
 @[simp, grind =] lemma coreToTruncate_vertex (v : V) :
     G.coreToTruncate R hR (.vertex v) = .vertex (.inl v) := rfl
+
 @[simp, grind =] lemma coreToTruncate_edge (e : BEdge)
     (t : Set.Ioo (0 : ℝ) (G.boundedCore.edgeLen e)) :
     G.coreToTruncate R hR (.edge e t) = .edge (.inl e) t := rfl
+
 @[simp, grind =] lemma coreToTruncate_edgeMap (e : BEdge) (t : ℝ) :
     G.coreToTruncate R hR (G.boundedCore.edgeMap e t) = (G.truncateRays R hR).edgeMap (.inl e) t :=
   map_edgeMap_eq (G.coreToTruncate R hR) e (.inl e) rfl rfl rfl (fun _ _ ↦ rfl) t
+
 @[simp] lemma coreToTruncate_notMem_truncateBoundarySet (x : G.boundedCore.Point) :
     G.coreToTruncate R hR x ∉ G.truncateBoundarySet R hR := by
   cases x with
@@ -244,24 +274,30 @@ theorem isPiecewiseAffine_comp_coreToTruncate {g : (G.truncateRays R hR).Point �
 def truncateRaysIncl : (G.truncateRays R hR).Point → G.Point
   | .vertex (.inl v) => .vertex v | .vertex (.inr r) => .ray r ⟨R, hR⟩
   | .edge (.inl e) t => .edge e t | .edge (.inr r) t => .ray r ⟨t.1, t.2.1⟩ | .ray r _ => r.elim
+
 lemma truncateRaysIncl_def (x : (G.truncateRays R hR).Point) :
     G.truncateRaysIncl R hR x = match x with
       | .vertex (.inl v) => .vertex v | .vertex (.inr r) => .ray r ⟨R, hR⟩
       | .edge (.inl e) t => .edge e t | .edge (.inr r) t => .ray r ⟨t.1, t.2.1⟩
       | .ray r _ => r.elim := by
   cases x with | vertex w => cases w <;> rfl | edge e _ => cases e <;> rfl | ray r _ => exact r.elim
+
 @[simp, grind =] lemma truncateRaysIncl_vertex_inl (v : V) :
     G.truncateRaysIncl R hR (.vertex (.inl v)) = .vertex v := rfl
+
 @[simp, grind =] lemma truncateRaysIncl_boundary (r : Ray) :
     G.truncateRaysIncl R hR (G.truncateBoundary R hR r) = G.rayMap r R := by
   rw [G.rayMap_of_pos r hR]; rfl
+
 @[simp, grind =] lemma truncateRaysIncl_edge_inl (e : BEdge)
     (t : Set.Ioo (0 : ℝ) ((G.truncateRays R hR).edgeLen (.inl e))) :
     G.truncateRaysIncl R hR (.edge (.inl e) t) = .edge e t := rfl
+
 @[simp, grind =] lemma truncateRaysIncl_edge_inr (r : Ray)
     (t : Set.Ioo (0 : ℝ) ((G.truncateRays R hR).edgeLen (.inr r))) :
     G.truncateRaysIncl R hR (.edge (.inr r) t) = G.rayMap r t.1 := by
   rw [G.rayMap_of_pos r t.2.1]; rfl
+
 @[simp, grind =] lemma truncateRaysIncl_comp_coreToTruncate (x : G.boundedCore.Point) :
     G.truncateRaysIncl R hR (G.coreToTruncate R hR x) = G.boundedCoreIncl x := by
   cases x with | vertex _ | edge _ _ => rfl | ray r _ => exact r.elim
@@ -274,6 +310,7 @@ theorem coreToTruncate_injective : Function.Injective (G.coreToTruncate R hR) :=
 @[simp, grind =] lemma truncateRaysIncl_edgeMap_inl (e : BEdge) (t : ℝ) :
     G.truncateRaysIncl R hR ((G.truncateRays R hR).edgeMap (.inl e) t) = G.edgeMap e t :=
   map_edgeMap_eq (G.truncateRaysIncl R hR) (.inl e) e rfl rfl rfl (fun _ _ ↦ rfl) t
+
 @[simp, grind =] lemma truncateRaysIncl_edgeMap_inr (r : Ray) (t : ℝ) :
     G.truncateRaysIncl R hR ((G.truncateRays R hR).edgeMap (.inr r) t) = G.rayMap r (min t R) := by
   by_cases ht0 : t ≤ 0
@@ -285,6 +322,7 @@ theorem coreToTruncate_injective : Function.Injective (G.coreToTruncate R hR) :=
     · have ht : t ∈ Set.Ioo 0 R := ⟨not_le.mp ht0, not_le.mp htR⟩
       rw [(G.truncateRays R hR).edgeMap_of_mem_Ioo (.inr r) ht, min_eq_left ht.2.le]
       exact G.truncateRaysIncl_edge_inr R hR r ⟨t, ht⟩
+
 lemma truncateRaysIncl_edgeMap_inr_of_le (r : Ray) {t : ℝ} (ht : t ≤ R) :
     G.truncateRaysIncl R hR ((G.truncateRays R hR).edgeMap (.inr r) t) = G.rayMap r t := by
   rw [G.truncateRaysIncl_edgeMap_inr R hR r t, min_eq_left ht]
@@ -343,21 +381,27 @@ clamping ray coordinates `t` to `min t R`. -/
 noncomputable def truncateRaysRetract : G.Point → (G.truncateRays R hR).Point
   | .vertex v => .vertex (.inl v) | .edge e t => .edge (.inl e) t
   | .ray r t => (G.truncateRays R hR).edgeMap (.inr r) t.1
+
 lemma truncateRaysRetract_def (x : G.Point) : G.truncateRaysRetract R hR x = match x with
     | .vertex v => .vertex (.inl v) | .edge e t => .edge (.inl e) t
     | .ray r t => (G.truncateRays R hR).edgeMap (.inr r) t.1 := by cases x <;> rfl
+
 @[simp, grind =] lemma truncateRaysRetract_vertex (v : V) :
     G.truncateRaysRetract R hR (.vertex v) = .vertex (.inl v) := rfl
+
 @[simp, grind =] lemma truncateRaysRetract_edge (e : BEdge) (t : Set.Ioo (0 : ℝ) (G.edgeLen e)) :
     G.truncateRaysRetract R hR (.edge e t) = .edge (.inl e) t := rfl
+
 @[simp, grind =] lemma truncateRaysRetract_edgeMap (e : BEdge) (t : ℝ) :
     G.truncateRaysRetract R hR (G.edgeMap e t) = (G.truncateRays R hR).edgeMap (.inl e) t :=
   map_edgeMap_eq (G.truncateRaysRetract R hR) e (.inl e) rfl rfl rfl (fun _ _ ↦ rfl) t
+
 @[simp, grind =] lemma truncateRaysRetract_rayMap (r : Ray) (t : ℝ) :
     G.truncateRaysRetract R hR (G.rayMap r t) = (G.truncateRays R hR).edgeMap (.inr r) t := by
   by_cases ht0 : t ≤ 0
   · rw [G.rayMap_of_le_zero r ht0, (G.truncateRays R hR).edgeMap_of_le_zero (.inr r) ht0]; rfl
   · rw [G.rayMap_of_pos r (not_le.mp ht0)]; rfl
+
 @[simp, grind =] lemma truncateRaysRetract_comp_boundedCoreIncl (x : G.boundedCore.Point) :
     G.truncateRaysRetract R hR (G.boundedCoreIncl x) = G.coreToTruncate R hR x := by
   cases x with | vertex _ | edge _ _ => rfl | ray r _ => exact r.elim
@@ -427,6 +471,7 @@ private def incidHalfEdgeTruncateInlEquiv (v : V) :
     | .outEdge (.inl _) _ | .outEdge (.inr _) _ | .inEdge (.inl _) _ => rfl
     | .inEdge (.inr _) h => absurd h (by simp) | .ray r _ => r.elim
   right_inv | .outEdge _ _ | .inEdge _ _ | .ray _ _ => rfl
+
 private def incidHalfEdgeTruncateInrEquiv (r : Ray) :
     (G.truncateRays R hR).IncidHalfEdge (.inr r) ≃ Unit where
   toFun _ := (); invFun _ := .inEdge (.inr r) rfl
@@ -518,6 +563,7 @@ private lemma sum_boundary_single_boundary [Fintype Ray] (w : Ray → ℝ) (r : 
   classical
   rw [Finset.sum_eq_single r (fun r' _ hne ↦ by simp [(G.truncateBoundary_injective R hR).ne hne])
     (fun h ↦ absurd (Finset.mem_univ r) h)]; simp
+
 private lemma sum_boundary_single_of_notMem [Fintype Ray] (w : Ray → ℝ)
     {x : (G.truncateRays R hR).Point} (hx : x ∉ G.truncateBoundarySet R hR) :
     (∑ r : Ray, (w r • Finsupp.single (G.truncateBoundary R hR r) (1 : ℝ)) x) = 0 :=
@@ -558,6 +604,7 @@ def IsDirichletGreen [Finite V] [Finite BEdge] [Fintype Ray] (G : MetricGraph V 
     (∀ x, x ∉ G.truncateBoundarySet R hR → x ≠ G.coreToTruncate R hR b →
       (G.truncateRays R hR).paLaplacian g x = 0) ∧
     (G.truncateRays R hR).paLaplacian g (G.coreToTruncate R hR b) = -(Fintype.card Ray : ℝ)
+
 lemma isDirichletGreen_def [Finite V] [Finite BEdge] [Fintype Ray] (G : MetricGraph V BEdge Ray)
     (b : G.boundedCore.Point) (R : ℝ) (hR : 0 < R) (g : (G.truncateRays R hR).Point → ℝ) :
     G.IsDirichletGreen b R hR g =
@@ -566,6 +613,7 @@ lemma isDirichletGreen_def [Finite V] [Finite BEdge] [Fintype Ray] (G : MetricGr
           (G.truncateRays R hR).paLaplacian g x = 0) ∧
         (G.truncateRays R hR).paLaplacian g (G.coreToTruncate R hR b) =
           -(Fintype.card Ray : ℝ)) := rfl
+
 @[grind =] lemma isDirichletGreen_iff [Finite V] [Finite BEdge] [Fintype Ray]
     (G : MetricGraph V BEdge Ray) (b : G.boundedCore.Point) (R : ℝ) (hR : 0 < R)
     (g : (G.truncateRays R hR).Point → ℝ) :
@@ -585,6 +633,7 @@ private lemma pa_eq_zero_of_bdry_zero {V' BEdge' : Type*} [Finite BEdge']
       (fun y hy ↦ (hlap y hy).ge) x)
     (pa_nonneg_of_paLaplacianCoeff_nonpos hg hS (fun y hy ↦ (hbd y hy).ge)
       (fun y hy ↦ (hlap y hy).le) x)
+
 private lemma isDirichletGreen_nonneg_aux [Finite V] [Finite BEdge] [Fintype Ray] [Nonempty Ray]
     {G : MetricGraph V BEdge Ray} [Fact G.IsPreconnected] {b : G.boundedCore.Point} {R : ℝ}
     {hR : 0 < R} {g : (G.truncateRays R hR).Point → ℝ} (hg : G.IsDirichletGreen b R hR g)
@@ -595,6 +644,7 @@ private lemma isDirichletGreen_nonneg_aux [Finite V] [Finite BEdge] [Fintype Ray
   by_cases hby : y = G.coreToTruncate R hR b
   · rw [hby, hg.2.2.2]; exact neg_nonpos.mpr (Nat.cast_nonneg _)
   · rw [hg.2.2.1 y hy hby]
+
 private lemma isDirichletGreen_unique_aux [Finite V] [Finite BEdge] [Fintype Ray] [Nonempty Ray]
     {G : MetricGraph V BEdge Ray} [Fact G.IsPreconnected] {b : G.boundedCore.Point} {R : ℝ}
     {hR : 0 < R} {g₁ g₂ : (G.truncateRays R hR).Point → ℝ}
@@ -607,14 +657,17 @@ private lemma isDirichletGreen_unique_aux [Finite V] [Finite BEdge] [Fintype Ray
         by_cases hby : y = G.coreToTruncate R hR b
         · rw [hby, hg₁.2.2.2, hg₂.2.2.2, sub_self]
         · rw [hg₁.2.2.1 y hy hby, hg₂.2.2.1 y hy hby, sub_self]) x
+
 private noncomputable def affineExtRayless {V' BEdge' : Type*} (H : MetricGraph V' BEdge' Empty)
     (u : V' → ℝ) : H.Point → ℝ :=
   H.mkFun u (fun e t ↦ u (H.src e) + (u (H.tgt e) - u (H.src e)) / H.edgeLen e * t) Empty.elim
+
 private lemma affineExtRayless_edgeMap {V' BEdge' : Type*} (H : MetricGraph V' BEdge' Empty)
     (u : V' → ℝ) (e : BEdge') {t : ℝ} (ht : t ∈ Set.Icc 0 (H.edgeLen e)) :
     affineExtRayless H u (H.edgeMap e t) =
       u (H.src e) + (u (H.tgt e) - u (H.src e)) / H.edgeLen e * t :=
   H.mkFun_edgeMap u _ _ e (by ring) (by rw [div_mul_cancel₀ _ (H.edgeLen_pos e).ne']; ring) ht
+
 private lemma isPiecewiseAffine_affineExtRayless {V' BEdge' : Type*}
     (H : MetricGraph V' BEdge' Empty) (u : V' → ℝ) :
     H.IsPiecewiseAffine (affineExtRayless H u) := by
@@ -622,6 +675,7 @@ private lemma isPiecewiseAffine_affineExtRayless {V' BEdge' : Type*}
   exact ⟨fun e ↦ (isPiecewiseAffineOnIcc_affine 0 (H.edgeLen e)
       ((u (H.tgt e) - u (H.src e)) / H.edgeLen e) (u (H.src e))).congr fun t ht ↦ by
     rw [affineExtRayless_edgeMap H u e ht]; ring, fun r ↦ r.elim⟩
+
 private lemma paLaplacian_affineExtRayless_edge {V' BEdge' : Type*} [Finite V'] [Finite BEdge']
     (H : MetricGraph V' BEdge' Empty) (u : V' → ℝ) (e : BEdge')
     (t : Set.Ioo (0 : ℝ) (H.edgeLen e)) :
@@ -632,6 +686,7 @@ private lemma paLaplacian_affineExtRayless_edge {V' BEdge' : Type*} [Finite V'] 
   rw [paLaplacian_apply (isPiecewiseAffine_affineExtRayless H u), paLaplacianCoeff_edge,
     rightSlopeOnIcc_eq_of_eq_mul_add le_rfl le_rfl t.2.1.le t.2.2 haff,
     leftSlopeOnIcc_eq_of_eq_mul_add le_rfl le_rfl t.2.1 t.2.2.le haff, sub_self]
+
 private lemma exists_dirichlet_vertex_solution {V' BEdge' : Type*} [Finite V'] [Finite BEdge']
     (H : MetricGraph V' BEdge' Empty) [Fact H.IsPreconnected] (B : Set V') (hB : B.Nonempty)
     (rhs : {v : V' // v ∉ B} → ℝ) :
@@ -750,6 +805,7 @@ noncomputable def dirichletGreen [Finite V] [Finite BEdge] [Fintype Ray]
     have : Nonempty Ray := h.1; have : Fact G.IsPreconnected := ⟨h.2⟩
     Classical.choose (G.exists_unique_isDirichletGreen b R hR).exists
   else 0
+
 lemma dirichletGreen_def [Finite V] [Finite BEdge] [Fintype Ray] (G : MetricGraph V BEdge Ray)
     (b : G.boundedCore.Point) (R : ℝ) (hR : 0 < R) :
     G.dirichletGreen b R hR = (by
@@ -763,6 +819,7 @@ lemma dirichletGreen_def [Finite V] [Finite BEdge] [Fintype Ray] (G : MetricGrap
 noncomputable def harmonicTailWeight [Finite V] [Finite BEdge] [Fintype Ray]
     (G : MetricGraph V BEdge Ray) (b : G.boundedCore.Point) (R : ℝ) (hR : 0 < R) (r : Ray) : ℝ :=
   (G.truncateRays R hR).paLaplacian (G.dirichletGreen b R hR) (G.truncateBoundary R hR r)
+
 lemma harmonicTailWeight_def [Finite V] [Finite BEdge] [Fintype Ray] (G : MetricGraph V BEdge Ray)
     (b : G.boundedCore.Point) (R : ℝ) (hR : 0 < R) (r : Ray) :
     G.harmonicTailWeight b R hR r =
@@ -774,6 +831,7 @@ noncomputable def dirichletBoundaryMeasure [Finite V] [Finite BEdge] [Fintype Ra
     (G : MetricGraph V BEdge Ray) (b : G.boundedCore.Point) (R : ℝ) (hR : 0 < R) :
     (G.truncateRays R hR).Point →₀ ℝ :=
   ∑ r : Ray, G.harmonicTailWeight b R hR r • Finsupp.single (G.truncateBoundary R hR r) 1
+
 lemma dirichletBoundaryMeasure_def [Finite V] [Finite BEdge] [Fintype Ray]
     (G : MetricGraph V BEdge Ray) (b : G.boundedCore.Point) (R : ℝ) (hR : 0 < R) :
     G.dirichletBoundaryMeasure b R hR =
@@ -1056,6 +1114,7 @@ private lemma isPiecewiseAffine_finset_sum {V' BEdge' Ray' ι : Type*}
   | @insert a s ha ih =>
     simpa only [Finset.sum_insert ha] using (hf a (Finset.mem_insert_self a s)).add
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma paLaplacian_finset_sum {V' BEdge' Ray' ι : Type*} [Finite V'] [Finite BEdge']
     [Finite Ray'] {H : MetricGraph V' BEdge' Ray'} (s : Finset ι) (f : ι → H.Point → ℝ)
     (hf : ∀ i ∈ s, H.IsPiecewiseAffine (f i)) :
@@ -1116,8 +1175,10 @@ variable (G : MetricGraph V BEdge Ray) [Fact G.IsPreconnected] (b : G.boundedCor
 
 private noncomputable def coreGreenBound : ℝ :=
   ∑ r : Ray, G.boundedCore.twoPointGreen (.vertex (G.rayOrigin r)) b (.vertex (G.rayOrigin r))
+
 private lemma coreGreenBound_nonneg : 0 ≤ G.coreGreenBound b :=
   Finset.sum_nonneg fun _ _ ↦ twoPointGreen_nonneg (G := G.boundedCore) _ _ _
+
 private lemma twoPointGreen_le_coreGreenBound (r : Ray) (x : G.boundedCore.Point) :
     G.boundedCore.twoPointGreen (.vertex (G.rayOrigin r)) b x ≤ G.coreGreenBound b :=
   (twoPointGreen_le_diag (G := G.boundedCore) (.vertex (G.rayOrigin r)) b x).trans
@@ -1141,6 +1202,7 @@ private lemma abs_dirichletGreen_core_sub_base_le (R : ℝ) (hR : 0 < R) (x : G.
     ← G.sum_harmonicTailWeight b R hR, Finset.sum_mul]
   exact Finset.sum_le_sum fun r _ ↦ mul_le_mul_of_nonneg_left
     (G.twoPointGreen_le_coreGreenBound b r x) (G.harmonicTailWeight_nonneg b R hR r)
+
 private lemma abs_dirichletGreen_core_sub_R_le (R : ℝ) (hR : 0 < R) (x : G.boundedCore.Point) :
     |G.dirichletGreen b R hR (G.coreToTruncate R hR x) - R| ≤
       2 * (Fintype.card Ray : ℝ) * G.coreGreenBound b := by
@@ -1256,6 +1318,7 @@ section StarRayWitness
 /-- The one-vertex `Ray`-star metric graph with no bounded edges and all rays attached at `()`. -/
 def starRayGraph (Ray : Type*) : MetricGraph Unit Empty Ray :=
   ofEdgeLen Empty.elim Empty.elim Empty.elim (fun e ↦ e.elim) (fun _ ↦ ())
+
 lemma starRayGraph_def (Ray : Type*) :
     starRayGraph Ray = ofEdgeLen Empty.elim Empty.elim Empty.elim (fun e ↦ e.elim) (fun _ ↦ ()) :=
   rfl
@@ -1272,6 +1335,7 @@ private def starGreenCandidate (Ray : Type*) (R : ℝ) (hR : 0 < R) :
     ((starRayGraph Ray).truncateRays R hR).Point → ℝ
   | .vertex (.inl ()) => R | .vertex (.inr _) => 0
   | .edge (.inl e) _ => e.elim | .edge (.inr _) t => R - t.1 | .ray r _ => r.elim
+
 private lemma starGreenCandidate_edgeMap_inr (Ray : Type*) (R : ℝ) (hR : 0 < R) (r : Ray) {t : ℝ}
     (ht : t ∈ Set.Icc 0 R) :
     starGreenCandidate Ray R hR (((starRayGraph Ray).truncateRays R hR).edgeMap (.inr r) t) =
@@ -1283,6 +1347,7 @@ private lemma starGreenCandidate_edgeMap_inr (Ray : Type*) (R : ℝ) (hR : 0 < R
           .vertex (.inr r) from ((starRayGraph Ray).truncateRays R hR).edgeMap_edgeLen (.inr r),
         sub_self]; rfl
     · rw [((starRayGraph Ray).truncateRays R hR).edgeMap_of_mem_Ioo (.inr r) ⟨ht0, htR⟩]; rfl
+
 private def starIncidHalfEdgeCenterEquiv (Ray : Type*) (R : ℝ) (hR : 0 < R) :
     ((starRayGraph Ray).truncateRays R hR).IncidHalfEdge (.inl ()) ≃ Ray where
   toFun
@@ -1293,6 +1358,7 @@ private def starIncidHalfEdgeCenterEquiv (Ray : Type*) (R : ℝ) (hR : 0 < R) :
     | .outEdge (.inl e) _ | .inEdge (.inl e) _ => e.elim | .outEdge (.inr _) _ => rfl
     | .inEdge (.inr _) h => absurd h (by simp) | .ray r _ => r.elim
   right_inv _ := rfl
+
 private lemma isDirichletGreen_starGreenCandidate (Ray : Type*) [Fintype Ray] (R : ℝ) (hR : 0 < R) :
     (starRayGraph Ray).IsDirichletGreen (.vertex ()) R hR (starGreenCandidate Ray R hR) := by
   have haff : ∀ (r : Ray), ∀ s ∈ Set.Icc 0 R,

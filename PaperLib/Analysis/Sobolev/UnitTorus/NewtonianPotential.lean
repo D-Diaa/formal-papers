@@ -56,11 +56,14 @@ section Exponents
 
 /-- Critical dual Lebesgue exponent `n / (n - 1) ∈ ℝ≥0∞` on `𝕋ⁿ`. -/
 def torusDualCritExp (n : ℕ) : ℝ≥0∞ := ENNReal.ofReal ((n : ℝ) / ((n : ℝ) - 1))
+
 /-- Definition lemma for `torusDualCritExp`. -/
 theorem torusDualCritExp_def (n : ℕ) :
     torusDualCritExp n = ENNReal.ofReal ((n : ℝ) / ((n : ℝ) - 1)) := by rfl
+
 /-- Critical pressure Lebesgue exponent `n / (n - 2) ∈ ℝ≥0∞` on `𝕋ⁿ`. -/
 def torusPressureExp (n : ℕ) : ℝ≥0∞ := ENNReal.ofReal ((n : ℝ) / ((n : ℝ) - 2))
+
 /-- Definition lemma for `torusPressureExp`. -/
 theorem torusPressureExp_def (n : ℕ) :
     torusPressureExp n = ENNReal.ofReal ((n : ℝ) / ((n : ℝ) - 2)) := by rfl
@@ -77,6 +80,7 @@ theorem one_lt_torusPressureExp_real {n : ℕ} (hn : 3 ≤ n) : 1 < (n : ℝ) / 
 
 /-- Finiteness of `torusDualCritExp n` in `ℝ≥0∞`. -/
 @[simp] theorem torusDualCritExp_ne_top (n : ℕ) : torusDualCritExp n ≠ ∞ := ENNReal.ofReal_ne_top
+
 /-- Finiteness of `torusPressureExp n` in `ℝ≥0∞`. -/
 @[simp] theorem torusPressureExp_ne_top (n : ℕ) : torusPressureExp n ≠ ∞ := ENNReal.ofReal_ne_top
 
@@ -119,12 +123,15 @@ theorem torusPressureExp_ne_zero {n : ℕ} (hn : 3 ≤ n) : torusPressureExp n �
 /-- Explicit `Fact (1 ≤ torusDualCritExp n)` constructor for `3 ≤ n`. -/
 theorem fact_one_le_torusDualCritExp {n : ℕ} (hn : 3 ≤ n) : Fact (1 ≤ torusDualCritExp n) :=
   ⟨one_le_torusDualCritExp (by omega)⟩
+
 /-- Explicit `Fact (1 ≤ torusPressureExp n)` constructor for `3 ≤ n`. -/
 theorem fact_one_le_torusPressureExp {n : ℕ} (hn : 3 ≤ n) : Fact (1 ≤ torusPressureExp n) :=
   ⟨one_le_torusPressureExp hn⟩
+
 /-- Typeclass instance providing `Fact (1 ≤ torusDualCritExp n)` whenever `[Fact (3 ≤ n)]`. -/
 instance instFactOneLeTorusDualCritExp {n : ℕ} [h : Fact (3 ≤ n)] :
     Fact (1 ≤ torusDualCritExp n) := fact_one_le_torusDualCritExp h.out
+
 /-- Typeclass instance providing `Fact (1 ≤ torusPressureExp n)` whenever `[Fact (3 ≤ n)]`. -/
 instance instFactOneLeTorusPressureExp {n : ℕ} [h : Fact (3 ≤ n)] :
     Fact (1 ≤ torusPressureExp n) := fact_one_le_torusPressureExp h.out
@@ -147,6 +154,7 @@ theorem torusDualCritExp_le_torusPressureExp {n : ℕ} (hn : 3 ≤ n) :
 /-- Concrete three-dimensional value `torusDualCritExp 3 = ENNReal.ofReal (3 / 2)`. -/
 @[simp, grind =] theorem torusDualCritExp_three :
     torusDualCritExp 3 = ENNReal.ofReal (3 / 2) := by rw [torusDualCritExp_def]; norm_num
+
 /-- Concrete three-dimensional value `torusPressureExp 3 = 3`. -/
 @[simp, grind =] theorem torusPressureExp_three : torusPressureExp 3 = 3 := by
   rw [torusPressureExp_def]; norm_num
@@ -155,13 +163,16 @@ theorem torusDualCritExp_le_torusPressureExp {n : ℕ} (hn : 3 ≤ n) :
 of the periodic Newtonian divergence potential on `𝕋ⁿ`. -/
 def divNewtonianSymbol {n : ℕ} (j : Fin n) (ξ : Fin n → ℤ) : ℂ :=
   if ξ = 0 then 0 else (ξ j : ℂ) / (2 * Real.pi * Complex.I * (waveNormSq ξ : ℂ))
+
 /-- Definition lemma for `divNewtonianSymbol`. -/
 theorem divNewtonianSymbol_def {n : ℕ} (j : Fin n) (ξ : Fin n → ℤ) :
     divNewtonianSymbol j ξ =
       if ξ = 0 then 0 else (ξ j : ℂ) / (2 * Real.pi * Complex.I * (waveNormSq ξ : ℂ)) := by rfl
+
 /-- Zero-frequency vanishing of `divNewtonianSymbol`. -/
 @[simp, grind =] theorem divNewtonianSymbol_zero {n : ℕ} (j : Fin n) :
     divNewtonianSymbol j (0 : Fin n → ℤ) = 0 := by simp [divNewtonianSymbol]
+
 /-- Evaluation of `divNewtonianSymbol` at a nonzero frequency `ξ ≠ 0`. -/
 theorem divNewtonianSymbol_of_ne_zero {n : ℕ} (j : Fin n) {ξ : Fin n → ℤ} (hξ : ξ ≠ 0) :
     divNewtonianSymbol j ξ = (ξ j : ℂ) / (2 * Real.pi * Complex.I * (waveNormSq ξ : ℂ)) := by
@@ -186,37 +197,51 @@ local notation "cOf" f => (fun z ↦ (f z : ℂ))
 section KernelConstruction
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Torus (n : ℕ) := UnitAddTorus (Fin n)
+
 private abbrev newtK (n : ℕ) := _root_.TauCeti.newtonianKernel n
+
 private abbrev torusProj (n : ℕ) (y : Fin n → ℝ) : Torus n := fun i ↦ (y i : UnitAddCircle)
+
 private def signedBase (n : ℕ) : Fin n → ℝ := fun _ ↦ (-1 / 2 : ℝ)
+
 private def signedCube (n : ℕ) : Set (Euc n) :=
   {x | ∀ i : Fin n, x.ofLp i ∈ Ioc (-1 / 2 : ℝ) (-1 / 2 + 1)}
+
 private def doubleCube (n : ℕ) : Set (Euc n) := {x | ∀ i : Fin n, x.ofLp i ∈ Ioc (-1 : ℝ) 1}
+
 private theorem measurable_ofLp_coord {n : ℕ} (i : Fin n) : Measurable fun x : Euc n ↦ x.ofLp i :=
   (measurable_pi_apply i).comp (MeasurableEquiv.toLp 2 (Fin n → ℝ)).symm.measurable
+
 private theorem measurableSet_signedCube (n : ℕ) : MeasurableSet (signedCube n) := by
   rw [show signedCube n = ⋂ i : Fin n,
     (fun x : Euc n ↦ x.ofLp i) ⁻¹' Ioc (-1 / 2) (-1 / 2 + 1) by ext x; simp [signedCube]]
   exact MeasurableSet.iInter fun i ↦ measurableSet_Ioc.preimage (measurable_ofLp_coord i)
+
 private theorem measurableSet_doubleCube (n : ℕ) : MeasurableSet (doubleCube n) := by
   rw [show doubleCube n = ⋂ i : Fin n,
     (fun x : Euc n ↦ x.ofLp i) ⁻¹' Ioc (-1 : ℝ) 1 by ext x; simp [doubleCube]]
   exact MeasurableSet.iInter fun i ↦ measurableSet_Ioc.preimage (measurable_ofLp_coord i)
+
 private def signedRep (n : ℕ) (z : Torus n) : Euc n :=
   WithLp.toLp 2 (measurableEquivPiIoc (signedBase n) z).1
+
 private def perSupp {n : ℕ} (F : Euc n → ℝ) (z : Torus n) : ℝ := F (signedRep n z)
+
 private theorem closedBall_quarter_subset_signedCube (n : ℕ) :
     closedBall (0 : Euc n) (1 / 4) ⊆ signedCube n := by
   intro x hx i; rw [mem_closedBall, dist_zero_right] at hx
   have hc : |x.ofLp i| ≤ 1 / 4 := by
     simpa [Real.norm_eq_abs] using (PiLp.norm_apply_le x i).trans hx
   rw [abs_le] at hc; exact ⟨by linarith, by linarith⟩
+
 private theorem signedRep_proj_of_mem {n : ℕ} {y : Fin n → ℝ}
     (hy : ∀ i : Fin n, y i ∈ Ioc (-1 / 2 : ℝ) (-1 / 2 + 1)) :
     signedRep n (torusProj n y) = WithLp.toLp 2 y := by
   have hsymm : (measurableEquivPiIoc (signedBase n)).symm ⟨y, hy⟩ = torusProj n y := rfl
   rw [signedRep, ← hsymm, MeasurableEquiv.apply_symm_apply]
+
 private theorem lintegral_preimage_euclid_shift {n : ℕ} (g : Torus n → ℝ≥0∞) (a : Fin n → ℝ) :
     ∫⁻ x in {x : Euc n | ∀ i : Fin n, x.ofLp i ∈ Ioc (a i) (a i + 1)},
       g (torusProj n x.ofLp) = ∫⁻ z : Torus n, g z := by
@@ -225,6 +250,7 @@ private theorem lintegral_preimage_euclid_shift {n : ℕ} (g : Torus n → ℝ�
   rw [_root_.TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle]
   exact (hmp.setLIntegral_comp_preimage_emb e.measurableEmbedding (fun y ↦ g (torusProj n y))
     {y | ∀ i : Fin n, y i ∈ Ioc (a i) (a i + 1)}).trans (UnitAddTorus.lintegral_preimage g a).symm
+
 private theorem integral_preimage_euclid_shift {n : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (g : Torus n → E) (a : Fin n → ℝ) :
     ∫ x in {x : Euc n | ∀ i : Fin n, x.ofLp i ∈ Ioc (a i) (a i + 1)},
@@ -234,9 +260,11 @@ private theorem integral_preimage_euclid_shift {n : ℕ} {E : Type*} [NormedAddC
   rw [_root_.TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle]
   exact (hmp.setIntegral_preimage_emb e.measurableEmbedding (fun y ↦ g (torusProj n y))
     {y | ∀ i : Fin n, y i ∈ Ioc (a i) (a i + 1)}).trans (UnitAddTorus.integral_preimage g a).symm
+
 private theorem measurable_signedRep (n : ℕ) : Measurable (signedRep n) :=
   (MeasurableEquiv.toLp 2 (Fin n → ℝ)).measurable.comp
     (measurable_subtype_coe.comp (measurableEquivPiIoc (signedBase n)).measurable)
+
 private theorem integrable_perSupp {n : ℕ} {F : Euc n → ℝ}
     (hFm : Measurable F) (hF : Integrable F) : Integrable (perSupp F) volume := by
   refine ⟨(hFm.comp (measurable_signedRep n)).aestronglyMeasurable, ?_⟩
@@ -246,6 +274,7 @@ private theorem integrable_perSupp {n : ℕ} {F : Euc n → ℝ}
   refine (le_of_eq_of_le (setLIntegral_congr_fun (measurableSet_signedCube n) fun x hx ↦ ?_)
     (setLIntegral_le_lintegral (signedCube n) _)).trans_lt hF.2
   dsimp only [perSupp]; rw [signedRep_proj_of_mem hx, WithLp.toLp_ofLp]
+
 private theorem mFourierCoeff_perSupp {n : ℕ} {F : Euc n → ℝ}
     (hsupp : Function.support F ⊆ closedBall (0 : Euc n) (1 / 4)) (ξ : Fin n → ℤ) :
     mFourierCoeff (cOf (perSupp F)) ξ =
@@ -340,26 +369,36 @@ private theorem contDiffAt_top_newtK {n : ℕ} {x : Euc n} (hx : x ≠ 0) :
 
 private def bump (n : ℕ) : ContDiffBump (0 : Euc n) :=
   ⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩
+
 private abbrev cutFun (n : ℕ) : Euc n → ℝ := bump n
+
 private theorem tsupport_cutFun (n : ℕ) :
     tsupport (cutFun n) = closedBall (0 : Euc n) (1 / 4) := (bump n).tsupport_eq
+
 private def cutNewt (n : ℕ) (x : Euc n) : ℝ := cutFun n x * newtK n x
+
 private def lapRem (n : ℕ) (x : Euc n) : ℝ := laplacian (cutFun n) x * newtK n x
+
 private def derivRem (n : ℕ) (m : Fin n) (x : Euc n) : ℝ :=
   fderiv ℝ (cutFun n) x (eUnit m) * newtK n x
+
 private def gradCut (n : ℕ) (j : Fin n) (x : Euc n) : ℝ :=
   fderiv ℝ (cutFun n) x (eUnit j) * newtK n x + cutFun n x * fderiv ℝ (newtK n) x (eUnit j)
+
 private theorem support_cutNewt_subset (n : ℕ) :
     Function.support (cutNewt n) ⊆ closedBall (0 : Euc n) (1 / 4) :=
   fun _ hx ↦ tsupport_cutFun n ▸ subset_tsupport _ fun h0 ↦ hx (by simp [cutNewt, h0])
+
 private theorem support_lapRem_subset (n : ℕ) :
     Function.support (lapRem n) ⊆ closedBall (0 : Euc n) (1 / 4) :=
   fun _ hx ↦ tsupport_cutFun n ▸ _root_.TauCeti.tsupport_laplacian_subset (cutFun n)
     (subset_tsupport _ fun h0 ↦ hx (by simp [lapRem, h0]))
+
 private theorem support_derivRem_subset (n : ℕ) (m : Fin n) :
     Function.support (derivRem n m) ⊆ closedBall (0 : Euc n) (1 / 4) :=
   fun _ hx ↦ tsupport_cutFun n ▸ tsupport_fderiv_subset ℝ
     (subset_tsupport _ fun h0 ↦ hx (by simp [derivRem, h0]))
+
 private theorem support_gradCut_subset (n : ℕ) (j : Fin n) :
     Function.support (gradCut n j) ⊆ closedBall (0 : Euc n) (1 / 4) := by
   intro x hx; rw [← tsupport_cutFun n]
@@ -367,6 +406,7 @@ private theorem support_gradCut_subset (n : ℕ) (j : Fin n) :
   · exact subset_tsupport _ h1
   · push Not at h1
     exact tsupport_fderiv_subset ℝ (subset_tsupport _ fun h0 ↦ hx (by simp [gradCut, h1, h0]))
+
 private theorem contDiff_lapRem (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (lapRem n) := by
   have hΔ : ContDiff ℝ (⊤ : ℕ∞) (laplacian (cutFun n)) :=
     ((bump n).contDiff (n := (⊤ : ℕ∞))).laplacian (by simp)
@@ -378,6 +418,7 @@ private theorem contDiff_lapRem (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (lapRem 
         rw [hy, show (1 : Euc n → ℝ) = fun _ ↦ (1 : ℝ) from rfl,
           InnerProductSpace.laplacian_const, Pi.zero_apply, zero_mul]
   · exact hΔ.contDiffAt.mul (contDiffAt_top_newtK hx)
+
 private theorem contDiff_derivRem (n : ℕ) (m : Fin n) : ContDiff ℝ (⊤ : ℕ∞) (derivRem n m) := by
   have hd : ContDiff ℝ (⊤ : ℕ∞) (fun x : Euc n ↦ fderiv ℝ (cutFun n) x (eUnit m)) :=
     (ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single m (1 : ℝ))).contDiff.comp
@@ -390,18 +431,23 @@ private theorem contDiff_derivRem (n : ℕ) (m : Fin n) : ContDiff ℝ (⊤ : �
         rw [hy, show (1 : Euc n → ℝ) = fun _ ↦ (1 : ℝ) from rfl,
           fderiv_const_apply, zero_apply, zero_mul])
   · exact hd.contDiffAt.mul (contDiffAt_top_newtK hx)
+
 private theorem integrable_lapRem (n : ℕ) : Integrable (lapRem n) :=
   (contDiff_lapRem n).continuous.integrable_of_hasCompactSupport
     (.of_support_subset_isCompact (isCompact_closedBall 0 (1 / 4)) (support_lapRem_subset n))
+
 private theorem integrable_derivRem (n : ℕ) (m : Fin n) : Integrable (derivRem n m) :=
   (contDiff_derivRem n m).continuous.integrable_of_hasCompactSupport
     (.of_support_subset_isCompact (isCompact_closedBall 0 (1 / 4)) (support_derivRem_subset n m))
+
 private theorem measurable_newtK (n : ℕ) : Measurable (newtK n) := by
   dsimp only [newtK]; rw [funext (_root_.TauCeti.newtonianKernel_def n)]
   exact measurable_const.mul (continuous_norm.measurable.pow_const _)
+
 private theorem integrable_cutNewt (n : ℕ) : Integrable (cutNewt n) :=
   (_root_.TauCeti.locallyIntegrable_newtonianKernel n).integrable_smul_left_of_hasCompactSupport
     (bump n).continuous (bump n).hasCompactSupport
+
 private theorem measurable_gradCut {n : ℕ} (hn : 3 ≤ n) (j : Fin n) :
     Measurable (gradCut n j) := by
   have hdη : Continuous fun x : Euc n ↦ fderiv ℝ (cutFun n) x (eUnit j) :=
@@ -413,6 +459,7 @@ private theorem measurable_gradCut {n : ℕ} (hn : 3 ≤ n) (j : Fin n) :
     exact ((measurable_const.mul (continuous_norm.measurable.pow_const _)).mul
       (continuous_id.inner continuous_const).measurable).neg
   exact (hdη.measurable.mul (measurable_newtK n)).add ((bump n).continuous.measurable.mul hdG)
+
 private theorem integrable_gradCut (n : ℕ) (j : Fin n) : Integrable (gradCut n j) :=
   (integrable_derivRem n j).add <|
     ((_root_.TauCeti.locallyIntegrable_fderiv_newtonianKernel n
@@ -472,7 +519,9 @@ private theorem exists_norm_gradCut_le {n : ℕ} (hn : 3 ≤ n) (j : Fin n) :
 
 private def freqVec {n : ℕ} (ξ : Fin n → ℤ) : Euc n :=
   WithLp.toLp 2 fun m : Fin n ↦ -2 * Real.pi * (ξ m : ℝ)
+
 private def freqPhase {n : ℕ} (ξ : Fin n → ℤ) : Euc n →L[ℝ] ℝ := innerSL ℝ (freqVec ξ)
+
 private theorem mFourier_neg_eq_exp_freqPhase {n : ℕ} (ξ : Fin n → ℤ) (x : Euc n) :
     mFourier (-ξ) (torusProj n x.ofLp) =
       (Real.cos (freqPhase ξ x) : ℂ) + (Real.sin (freqPhase ξ x) : ℂ) * Complex.I := by
@@ -484,27 +533,32 @@ private theorem mFourier_neg_eq_exp_freqPhase {n : ℕ} (ξ : Fin n → ℤ) (x 
       Complex.ofReal_ofNat, Complex.ofReal_intCast, Finset.mul_sum, Finset.sum_mul]
     exact Finset.sum_congr rfl fun _ _ ↦ by push_cast; ring
   simp only [Pi.neg_apply]; rw [harg, Complex.exp_mul_I, Complex.ofReal_cos, Complex.ofReal_sin]
+
 private theorem norm_sq_freqVec {n : ℕ} (ξ : Fin n → ℤ) :
     ‖freqVec ξ‖ ^ 2 = 4 * Real.pi ^ 2 * waveNormSq ξ := by
   rw [EuclideanSpace.norm_sq_eq, waveNormSq_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by
     simp only [freqVec, WithLp.ofLp_toLp, Real.norm_eq_abs, sq_abs]; ring
+
 private theorem freqVec_eq_sum_single {n : ℕ} (ξ : Fin n → ℤ) :
     freqVec ξ = ∑ m : Fin n, (-2 * Real.pi * (ξ m : ℝ)) • (eUnit m) := by
   apply WithLp.ofLp_injective 2; ext m; rw [WithLp.ofLp_sum]
   simp only [Finset.sum_apply, WithLp.ofLp_smul, Pi.smul_apply, EuclideanSpace.single, smul_eq_mul]
   rw [Finset.sum_eq_single m (fun k _ hkm ↦ by simp [hkm.symm])
     (fun hm ↦ (hm (Finset.mem_univ m)).elim)]; simp [freqVec]
+
 private theorem integrable_mul_cos_shift {n : ℕ} {F : Euc n → ℝ} (hF : Integrable F)
     (ξ : Fin n → ℤ) (c : ℝ) : Integrable (fun x ↦ F x * Real.cos (freqPhase ξ x + c)) := by
   have hc := Real.continuous_cos.comp ((freqPhase ξ).continuous.add (continuous_const (y := c)))
   simpa [mul_comm] using hF.bdd_mul hc.aestronglyMeasurable
     (Eventually.of_forall fun _ ↦ Real.abs_cos_le_one _)
+
 private theorem integrable_mul_sin_shift {n : ℕ} {F : Euc n → ℝ} (hF : Integrable F)
     (ξ : Fin n → ℤ) (c : ℝ) : Integrable (fun x ↦ F x * Real.sin (freqPhase ξ x + c)) := by
   have hs := Real.continuous_sin.comp ((freqPhase ξ).continuous.add (continuous_const (y := c)))
   simpa [mul_comm] using hF.bdd_mul hs.aestronglyMeasurable
     (Eventually.of_forall fun _ ↦ Real.abs_sin_le_one _)
+
 private theorem mFourierCoeff_perSupp_eq_re_im {n : ℕ} {F : Euc n → ℝ}
     (hsupp : Function.support F ⊆ closedBall (0 : Euc n) (1 / 4)) (hF : Integrable F)
     (ξ : Fin n → ℤ) : mFourierCoeff (cOf (perSupp F)) ξ =
@@ -718,12 +772,14 @@ end KernelConstruction
 section PotentialConstruction
 
 private abbrev TorusLp (n : ℕ) (p : ℝ≥0∞) := Lp ℝ p (volume : Measure (UnitAddTorus (Fin n)))
+
 private theorem mFourierCoeff_ofReal_congr_ae {n : ℕ} {f₁ f₂ : Torus n → ℝ}
     (h : f₁ =ᵐ[volume] f₂) (ξ : Fin n → ℤ) :
     mFourierCoeff (fun z ↦ (f₁ z : ℂ)) ξ = mFourierCoeff (fun z ↦ (f₂ z : ℂ)) ξ := by
   rw [_root_.TauCeti.UnitAddTorus.mFourierCoeff_eq_integral_volume,
     _root_.TauCeti.UnitAddTorus.mFourierCoeff_eq_integral_volume]
   exact integral_congr_ae (h.mono fun _ hz ↦ by dsimp only; rw [hz])
+
 private theorem mFourierCoeff_lp_add {n : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (f₁ f₂ : TorusLp n p) (ξ : Fin n → ℤ) :
     mFourierCoeff (fun z ↦ (((f₁ + f₂ : TorusLp n p) z : ℝ) : ℂ)) ξ =
@@ -736,6 +792,7 @@ private theorem mFourierCoeff_lp_add {n : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     show (fun z : Torus n ↦ (((⇑f₁ + ⇑f₂) z : ℝ) : ℂ)) =
       (fun z ↦ (f₁ z : ℂ)) + fun z ↦ (f₂ z : ℂ) from funext fun _ ↦ Complex.ofReal_add _ _,
     mFourierCoeff_add hi₁ hi₂]
+
 private theorem mFourierCoeff_lp_smul {n : ℕ} {p : ℝ≥0∞} (r : ℝ)
     (f : TorusLp n p) (ξ : Fin n → ℤ) :
     mFourierCoeff (fun z ↦ (((r • f : TorusLp n p) z : ℝ) : ℂ)) ξ =
@@ -744,6 +801,7 @@ private theorem mFourierCoeff_lp_smul {n : ℕ} {p : ℝ≥0∞} (r : ℝ)
     show (fun z : Torus n ↦ (((r • ⇑f) z : ℝ) : ℂ)) =
       (r : ℂ) • fun z ↦ (f z : ℂ) from funext fun _ ↦ Complex.ofReal_mul _ _,
     mFourierCoeff_smul, smul_eq_mul]
+
 private theorem mFourierCoeff_lp_finsetSum {n : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {ι : Type*}
     (s : Finset ι) (F : ι → TorusLp n p) (ξ : Fin n → ℤ) :
     mFourierCoeff (fun z ↦ (((∑ i ∈ s, F i : TorusLp n p) z : ℝ) : ℂ)) ξ =
@@ -758,9 +816,11 @@ private theorem mFourierCoeff_lp_finsetSum {n : ℕ} {p : ℝ≥0∞} [Fact (1 �
     rw [Finset.sum_insert ha, Finset.sum_insert ha, mFourierCoeff_lp_add, ih]
 
 private def perGradK (n : ℕ) (j : Fin n) : Torus n → ℝ := perSupp (gradCut n j)
+
 private theorem integrable_perGradK {n : ℕ} (hn : 3 ≤ n) (j : Fin n) :
     Integrable (perGradK n j) volume :=
   integrable_perSupp (measurable_gradCut hn j) (integrable_gradCut n j)
+
 private abbrev gradConv (n : ℕ) (j : Fin n) (h : Torus n → ℝ) : Torus n → ℝ :=
   perGradK n j ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] h
 
@@ -1030,6 +1090,7 @@ private def remSym (n : ℕ) (j : Fin n) (ξ : Fin n → ℤ) : ℂ :=
       4 * Real.pi * Complex.I * ∑ m : Fin n, (ξ m : ℂ) *
         mFourierCoeff (fun z ↦ (perSupp (derivRem n m) z : ℂ)) ξ) /
     (2 * Real.pi * Complex.I * (waveNormSq ξ : ℂ))
+
 private theorem remSym_zero (n : ℕ) (j : Fin n) : remSym n j 0 = 0 := by simp [remSym]
 
 private theorem remSym_neg (n : ℕ) (j : Fin n) (ξ : Fin n → ℤ) :
@@ -1118,6 +1179,7 @@ private theorem norm_mFourierCoeff_lp_le {n : ℕ} {p : ℝ≥0∞} [Fact (1 ≤
 private def remFun {n : ℕ} (j : Fin n)
     (h : TorusLp n (torusDualCritExp n)) (z : Torus n) : ℝ :=
   (∑' ξ : Fin n → ℤ, (remSym n j ξ * mFourierCoeff (fun w ↦ (h w : ℂ)) ξ) • mFourier ξ z).re
+
 private theorem summable_remCoeff {n : ℕ} [Fact (1 ≤ torusDualCritExp n)] (j : Fin n)
     (h : TorusLp n (torusDualCritExp n)) :
     Summable fun ξ : Fin n → ℤ ↦ ‖remSym n j ξ * mFourierCoeff (fun w ↦ (h w : ℂ)) ξ‖ :=
@@ -1126,6 +1188,7 @@ private theorem summable_remCoeff {n : ℕ} [Fact (1 ≤ torusDualCritExp n)] (j
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_left (norm_mFourierCoeff_lp_le h ξ) (norm_nonneg _))
     ((summable_norm_remSym n j).mul_right ‖h‖)
+
 private theorem ofReal_remFun {n : ℕ} (j : Fin n)
     (h : TorusLp n (torusDualCritExp n)) (z : Torus n) :
     (remFun j h z : ℂ) = ∑' ξ : Fin n → ℤ,
@@ -1136,12 +1199,14 @@ private theorem ofReal_remFun {n : ℕ} (j : Fin n)
   dsimp only [S]; rw [Complex.conj_tsum]; symm
   refine (Equiv.tsum_eq (Equiv.neg (Fin n → ℤ)) _).symm.trans (tsum_congr fun ξ ↦ ?_)
   simp [Equiv.neg_apply, smul_eq_mul, remSym_neg, mFourierCoeff_real_neg, mFourier_neg]
+
 private theorem continuous_remFun {n : ℕ} [Fact (1 ≤ torusDualCritExp n)] (j : Fin n)
     (h : TorusLp n (torusDualCritExp n)) : Continuous (remFun j h) :=
   Complex.continuous_re.comp <| continuous_tsum
     (fun ξ ↦ (mFourier ξ).continuous.const_smul
       (remSym n j ξ * mFourierCoeff (fun w ↦ (h w : ℂ)) ξ))
     (summable_remCoeff j h) fun _ _ ↦ by rw [norm_smul, norm_mFourier_apply, mul_one]
+
 private theorem norm_remFun_le {n : ℕ} [Fact (1 ≤ torusDualCritExp n)] (j : Fin n)
     (h : TorusLp n (torusDualCritExp n)) (z : Torus n) :
     ‖remFun j h z‖ ≤ (∑' ξ : Fin n → ℤ, ‖remSym n j ξ‖) * ‖h‖ := by
@@ -1154,10 +1219,12 @@ private theorem norm_remFun_le {n : ℕ} [Fact (1 ≤ torusDualCritExp n)] (j : 
     rw [norm_smul, norm_mFourier_apply, mul_one, norm_mul]
     exact mul_le_mul_of_nonneg_left (norm_mFourierCoeff_lp_le h ξ) (norm_nonneg _))
     ((summable_norm_remSym n j).mul_right ‖h‖)).trans_eq tsum_mul_right
+
 private theorem memLp_remFun {n : ℕ} [Fact (1 ≤ torusDualCritExp n)] (j : Fin n)
     (h : TorusLp n (torusDualCritExp n)) (q : ℝ≥0∞) : MemLp (remFun j h) q volume :=
   MemLp.of_bound (continuous_remFun j h).aestronglyMeasurable
     ((∑' ξ : Fin n → ℤ, ‖remSym n j ξ‖) * ‖h‖) (Eventually.of_forall (norm_remFun_le j h))
+
 private def smoothRemCoordCLM {n : ℕ} [Fact (1 ≤ torusDualCritExp n)]
     [Fact (1 ≤ torusPressureExp n)] (j : Fin n) :
     TorusLp n (torusDualCritExp n) →L[ℝ] TorusLp n (torusPressureExp n) :=

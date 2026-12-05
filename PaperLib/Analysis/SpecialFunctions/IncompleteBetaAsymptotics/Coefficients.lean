@@ -98,11 +98,15 @@ private lemma abs_mul_exp_neg_half_sq_le_one (s : ℝ) :
   linarith [Real.add_one_le_exp ((1 / 2 : ℝ) * s ^ 2)]
 
 private noncomputable def temmeH1 (x₀ t : ℝ) : ℝ := t * (1 - t) / (t - x₀) ^ 3
+
 private noncomputable def temmeH1' (x₀ t : ℝ) : ℝ :=
   ((1 - 2 * t) * (t - x₀) - 3 * (t * (1 - t))) / (t - x₀) ^ 4
+
 private noncomputable def temmeH1'' (x₀ t : ℝ) : ℝ :=
   (-2 * (t - x₀) ^ 2 - 6 * (1 - 2 * t) * (t - x₀) + 12 * (t * (1 - t))) / (t - x₀) ^ 5
+
 private noncomputable def temmeH2 (x₀ t : ℝ) : ℝ := temmeH1' x₀ t * (t * (1 - t)) / (t - x₀)
+
 private noncomputable def temmeH2' (x₀ t : ℝ) : ℝ :=
   ((temmeH1'' x₀ t * (t * (1 - t)) + temmeH1' x₀ t * (1 - 2 * t)) * (t - x₀) -
     temmeH1' x₀ t * (t * (1 - t))) / (t - x₀) ^ 2

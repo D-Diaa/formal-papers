@@ -78,9 +78,11 @@ def projNormal (V : Submodule ℝ E) [V.HasOrthogonalProjection] : E →L[ℝ] E
 variable (V : Submodule ℝ E) [V.HasOrthogonalProjection]
 
 theorem projTangent_def : projTangent V = V.starProjection := rfl
+
 theorem projNormal_def : projNormal V = Vᗮ.starProjection := rfl
 
 @[simp] theorem projTangent_apply (v : E) : projTangent V v = V.starProjection v := rfl
+
 @[simp] theorem projNormal_apply (v : E) : projNormal V v = Vᗮ.starProjection v := rfl
 
 /-- The normal projector is the complement `id - projTangent V`. -/
@@ -104,10 +106,13 @@ theorem projNormal_mem (v : E) : projNormal V v ∈ Vᗮ := Vᗮ.starProjection_
 
 theorem projTangent_eq_self_iff {v : E} : projTangent V v = v ↔ v ∈ V :=
   V.starProjection_eq_self_iff
+
 theorem projNormal_eq_self_iff {v : E} : projNormal V v = v ↔ v ∈ Vᗮ :=
   Vᗮ.starProjection_eq_self_iff
+
 theorem projTangent_eq_zero_iff {v : E} : projTangent V v = 0 ↔ v ∈ Vᗮ :=
   V.starProjection_apply_eq_zero_iff
+
 theorem projNormal_eq_zero_iff {v : E} : projNormal V v = 0 ↔ v ∈ V := by
   rw [projNormal_apply, Vᗮ.starProjection_apply_eq_zero_iff, V.orthogonal_orthogonal]
 
@@ -200,11 +205,13 @@ def projNormalTensor : Tensor E 2 := projTangentTensor Vᗮ
 
 theorem projTangentTensor_def :
     (projTangentTensor V : (Fin 2 → E) → ℝ) = fun v ↦ ⟪v 0, V.starProjection (v 1)⟫_ℝ := rfl
+
 theorem projNormalTensor_def :
     (projNormalTensor V : (Fin 2 → E) → ℝ) = fun v ↦ ⟪v 0, Vᗮ.starProjection (v 1)⟫_ℝ := rfl
 
 @[simp] theorem projTangentTensor_apply (v : Fin 2 → E) :
     projTangentTensor V v = ⟪v 0, V.starProjection (v 1)⟫_ℝ := rfl
+
 @[simp] theorem projNormalTensor_apply (v : Fin 2 → E) :
     projNormalTensor V v = ⟪v 0, Vᗮ.starProjection (v 1)⟫_ℝ := rfl
 
@@ -669,12 +676,14 @@ def tensorProjLM (q : ℕ) : Tensor E q →L[ℝ] Tensor E q :=
 
 theorem tensorProj_def {q : ℕ} (T : Tensor E q) :
     tensorProj V T = T.compContinuousLinearMap fun _ ↦ V.starProjection := rfl
+
 theorem tensorProjLM_def (q : ℕ) :
     tensorProjLM V q = ContinuousMultilinearMap.compContinuousLinearMapL fun _ ↦ V.starProjection :=
   rfl
 
 @[simp] theorem tensorProj_apply {q : ℕ} (T : Tensor E q) (v : Fin q → E) :
     tensorProj V T v = T (V.starProjection ∘ v) := rfl
+
 @[simp] theorem tensorProjLM_apply (q : ℕ) (T : Tensor E q) :
     tensorProjLM V q T = tensorProj V T := rfl
 
@@ -697,12 +706,16 @@ theorem norm_tensorProj_le {q : ℕ} (T : Tensor E q) : ‖tensorProj V T‖ ≤
 
 @[simp] theorem tensorProj_add {q : ℕ} (S T : Tensor E q) :
     tensorProj V (S + T) = tensorProj V S + tensorProj V T := by ext v; simp
+
 @[simp] theorem tensorProj_smul {q : ℕ} (c : ℝ) (T : Tensor E q) :
     tensorProj V (c • T) = c • tensorProj V T := by ext v; simp
+
 @[simp] theorem tensorProj_sub {q : ℕ} (S T : Tensor E q) :
     tensorProj V (S - T) = tensorProj V S - tensorProj V T := by ext v; simp
+
 @[simp] theorem tensorProj_neg {q : ℕ} (T : Tensor E q) :
     tensorProj V (-T) = -tensorProj V T := by ext v; simp
+
 @[simp] theorem tensorProj_zero {q : ℕ} :
     tensorProj V (0 : Tensor E q) = 0 := by ext v; simp
 

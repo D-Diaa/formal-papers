@@ -60,33 +60,43 @@ variable {X : Type*} [Fintype X] {ℱ : Set (Finset X)}
 /-- Upward-closed family $\mathcal{F} \subseteq \mathcal{P}(X)$ with $\emptyset \notin \mathcal{F}$
 and `Finset.univ` $\in \mathcal{F}$. -/
 def IsNontrivialUpperSet (ℱ : Set (Finset X)) : Prop := IsUpperSet ℱ ∧ ∅ ∉ ℱ ∧ Finset.univ ∈ ℱ
+
 /-- Definitional characterization of `BooleanFunction.IsNontrivialUpperSet`. -/
 lemma isNontrivialUpperSet_def (ℱ : Set (Finset X)) :
     IsNontrivialUpperSet ℱ ↔ IsUpperSet ℱ ∧ ∅ ∉ ℱ ∧ Finset.univ ∈ ℱ := Iff.rfl
+
 /-- Simp characterization of `BooleanFunction.IsNontrivialUpperSet`. -/
 @[simp, grind =] lemma isNontrivialUpperSet_iff (ℱ : Set (Finset X)) :
     IsNontrivialUpperSet ℱ ↔ IsUpperSet ℱ ∧ ∅ ∉ ℱ ∧ Finset.univ ∈ ℱ := Iff.rfl
+
 /-- Every nontrivial upper set is an upper set. -/
 lemma IsNontrivialUpperSet.isUpperSet (h : IsNontrivialUpperSet ℱ) : IsUpperSet ℱ := h.1
+
 /-- The empty set does not belong to a nontrivial upper set. -/
 lemma IsNontrivialUpperSet.empty_notMem (h : IsNontrivialUpperSet ℱ) : ∅ ∉ ℱ := h.2.1
+
 /-- The full ground set `Finset.univ` belongs to every nontrivial upper set. -/
 lemma IsNontrivialUpperSet.univ_mem (h : IsNontrivialUpperSet ℱ) : Finset.univ ∈ ℱ := h.2.2
+
 /-- Every nontrivial upper set is nonempty. -/
 lemma IsNontrivialUpperSet.nonempty (h : IsNontrivialUpperSet ℱ) : ℱ.Nonempty := ⟨_, h.univ_mem⟩
+
 /-- No nontrivial upper set equals `Set.univ`. -/
 lemma IsNontrivialUpperSet.ne_univ (h : IsNontrivialUpperSet ℱ) : ℱ ≠ Set.univ :=
   fun hEq ↦ h.empty_notMem (hEq ▸ Set.mem_univ ∅)
+
 /-- An upper set is nontrivial if and only if it is nonempty and proper. -/
 lemma isNontrivialUpperSet_iff_nonempty_ne_univ (ℱ : Set (Finset X)) :
     IsNontrivialUpperSet ℱ ↔ IsUpperSet ℱ ∧ ℱ.Nonempty ∧ ℱ ≠ Set.univ := by
   refine ⟨fun h ↦ ⟨h.isUpperSet, h.nonempty, h.ne_univ⟩, fun ⟨hUp, ⟨A, hA⟩, hNe⟩ ↦ ?_⟩
   refine ⟨hUp, fun hE ↦ hNe ?_, hUp (Finset.subset_univ A) hA⟩
   ext B; exact ⟨fun _ ↦ Set.mem_univ B, fun _ ↦ hUp (Finset.empty_subset B) hE⟩
+
 /-- The ground type of a nontrivial upper set is nonempty. -/
 lemma IsNontrivialUpperSet.nonempty_type (h : IsNontrivialUpperSet ℱ) : Nonempty X := by
   by_contra hE; rw [not_nonempty_iff] at hE
   exact h.empty_notMem ((Finset.univ_eq_empty_iff.mpr hE) ▸ h.univ_mem)
+
 /-- The ground type of a nontrivial upper set has positive cardinality. -/
 lemma IsNontrivialUpperSet.card_pos (h : IsNontrivialUpperSet ℱ) : 0 < Fintype.card X :=
   Fintype.card_pos_iff.mpr h.nonempty_type
@@ -98,16 +108,19 @@ section CoordWeightHelpers
 variable {X : Type*} [DecidableEq X]
 
 private def coordWeight (p : ℝ) (S A : Finset X) : ℝ := ∏ x ∈ S, if x ∈ A then p else 1 - p
+
 private lemma coordWeight_congr_inter {p : ℝ} {S A B : Finset X} (h : A ∩ S = B ∩ S) :
     coordWeight p S A = coordWeight p S B :=
   Finset.prod_congr rfl fun x hx ↦ by
     simp [show x ∈ A ↔ x ∈ B by simpa [Finset.mem_inter, hx] using Finset.ext_iff.mp h x]
+
 private lemma coordWeight_eq_pow {p : ℝ} {S A : Finset X} (hAS : A ⊆ S) :
     coordWeight p S A = p ^ A.card * (1 - p) ^ (S.card - A.card) := by
   rw [coordWeight, Finset.prod_ite, Finset.prod_const, Finset.prod_const,
     show S.filter (· ∈ A) = A by ext x; simpa using fun hx ↦ hAS hx,
     show S.filter (· ∉ A) = S \ A by ext x; simp [Finset.mem_sdiff],
     Finset.card_sdiff, Finset.inter_eq_left.mpr hAS]
+
 private lemma sum_coordWeight_powerset (p : ℝ) (S : Finset X) :
     ∑ A ∈ S.powerset, coordWeight p S A = 1 := by
   have h := Finset.prod_add (fun _ : X ↦ p) (fun _ : X ↦ 1 - p) S
@@ -116,6 +129,7 @@ private lemma sum_coordWeight_powerset (p : ℝ) (S : Finset X) :
   have hAS := Finset.mem_powerset.mp hA
   rw [Finset.prod_const, Finset.prod_const, Finset.card_sdiff, Finset.inter_eq_left.mpr hAS,
     coordWeight_eq_pow hAS]
+
 private lemma coordWeight_nonneg {p : ℝ} (hp : p ∈ Set.Icc 0 1) (S A : Finset X) :
     0 ≤ coordWeight p S A :=
   Finset.prod_nonneg fun _ _ ↦ by split_ifs; exacts [hp.1, by linarith [hp.2]]
@@ -126,6 +140,7 @@ variable {X : Type*} [Fintype X]
 
 /-- The $p$-biased product weight $w_p(A) := p^{|A|}(1 - p)^{|X| - |A|}$ of $A \subseteq X$. -/
 def pBiasedWeight (p : ℝ) (A : Finset X) : ℝ := p ^ A.card * (1 - p) ^ (Fintype.card X - A.card)
+
 /-- Definitional unfolding of `BooleanFunction.pBiasedWeight`. -/
 lemma pBiasedWeight_def (p : ℝ) (A : Finset X) :
     pBiasedWeight p A = p ^ A.card * (1 - p) ^ (Fintype.card X - A.card) := rfl
@@ -133,6 +148,7 @@ lemma pBiasedWeight_def (p : ℝ) (A : Finset X) :
 /-- The $p$-biased product measure $\mu_p(\mathcal{F}) := \sum_{A \in \mathcal{F}} w_p(A)$. -/
 def pBiasedMeasure (p : ℝ) (ℱ : Set (Finset X)) : ℝ :=
   by classical exact ∑ A : Finset X, if A ∈ ℱ then pBiasedWeight p A else 0
+
 /-- Definitional unfolding of `BooleanFunction.pBiasedMeasure` using any decidable membership
 instance on $\mathcal{F}$. -/
 lemma pBiasedMeasure_def (p : ℝ) (ℱ : Set (Finset X)) [DecidablePred (· ∈ ℱ)] :
@@ -143,6 +159,7 @@ lemma pBiasedMeasure_def (p : ℝ) (ℱ : Set (Finset X)) [DecidablePred (· ∈
 private lemma pBiasedWeight_eq_coordWeight [DecidableEq X] (p : ℝ) (A : Finset X) :
     pBiasedWeight p A = coordWeight p Finset.univ A := by
   rw [coordWeight_eq_pow (Finset.subset_univ A), Finset.card_univ, pBiasedWeight_def]
+
 private lemma union_inter_of_subset_compl [DecidableEq X] {S A₁ A₂ : Finset X}
     (h1 : A₁ ⊆ S) (h2 : A₂ ⊆ Sᶜ) : (A₁ ∪ A₂) ∩ S = A₁ ∧ (A₁ ∪ A₂) ∩ Sᶜ = A₂ := by
   constructor <;> ext x <;> simp only [Finset.mem_inter, Finset.mem_union]
@@ -150,6 +167,7 @@ private lemma union_inter_of_subset_compl [DecidableEq X] {S A₁ A₂ : Finset 
       fun hx1 ↦ ⟨Or.inl hx1, h1 hx1⟩⟩
   · exact ⟨fun ⟨hx, hxS⟩ ↦ hx.resolve_left fun hx1 ↦ (Finset.mem_compl.mp hxS) (h1 hx1),
       fun hx2 ↦ ⟨Or.inr hx2, h2 hx2⟩⟩
+
 private lemma sum_finset_split [DecidableEq X] (S : Finset X) (g : Finset X → ℝ) :
     ∑ A : Finset X, g A = ∑ A₁ ∈ S.powerset, ∑ A₂ ∈ Sᶜ.powerset, g (A₁ ∪ A₂) := by
   rw [← Finset.sum_product']; symm
@@ -162,6 +180,7 @@ private lemma sum_finset_split [DecidableEq X] (S : Finset X) (g : Finset X → 
     · have h := congrArg (· ∩ S) hEq; rw [hA.1, hB.1] at h; exact Finset.ext_iff.mp h x
     · have h := congrArg (· ∩ Sᶜ) hEq; rw [hA.2, hB.2] at h; exact Finset.ext_iff.mp h x
   · intro A _; exact ⟨(A ∩ S, A ∩ Sᶜ), by simp, by ext x; by_cases hx : x ∈ S <;> simp⟩
+
 private lemma pBiasedMeasure_split [DecidableEq X] (p : ℝ) (S : Finset X) (ℱ : Set (Finset X))
     [DecidablePred (· ∈ ℱ)] :
     pBiasedMeasure p ℱ = ∑ A₁ ∈ S.powerset, coordWeight p S A₁ *
@@ -178,6 +197,7 @@ private lemma pBiasedMeasure_split [DecidableEq X] (p : ℝ) (S : Finset X) (ℱ
       coordWeight_congr_inter (hU.1.trans (Finset.inter_eq_left.mpr h1).symm),
       coordWeight_congr_inter (hU.2.trans (Finset.inter_eq_left.mpr h2).symm)]
   by_cases hMem : A₁ ∪ A₂ ∈ ℱ <;> simp [hMem, hW]
+
 private lemma pBiasedMeasure_split_single [DecidableEq X] (p : ℝ) {S T : Finset X}
     (hTS : T ⊆ S) {ℱ : Set (Finset X)} [DecidablePred (· ∈ ℱ)]
     (hℱ : ∀ A : Finset X, A ∈ ℱ → A ∩ S = T) :
@@ -190,6 +210,7 @@ private lemma pBiasedMeasure_split_single [DecidableEq X] (p : ℝ) {S T : Finse
         (Finset.mem_powerset.mp hA₁) (Finset.mem_powerset.mp hA₂)).1.symm.trans (hℱ _ hM)
       simp [hNot], mul_zero]
   · exact fun hAbs ↦ absurd (Finset.mem_powerset.mpr hTS) hAbs
+
 private lemma pBiasedMeasure_split_indep [DecidableEq X] (p : ℝ) (S : Finset X) (ℱ : Set (Finset X))
     (P : Finset X → Prop) [DecidablePred P]
     (hP : ∀ A₁ ∈ S.powerset, ∀ A₂ ∈ Sᶜ.powerset, A₁ ∪ A₂ ∈ ℱ ↔ P A₂) :
@@ -202,6 +223,7 @@ private lemma pBiasedMeasure_split_indep [DecidableEq X] (p : ℝ) (S : Finset X
       rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun A₁ hA₁ ↦ congrArg _ <|
         Finset.sum_congr rfl fun A₂ hA₂ ↦ if_congr (hP A₁ hA₁ A₂ hA₂) rfl rfl,
     sum_coordWeight_powerset, one_mul]
+
 private lemma pBiasedMeasure_eq_coordWeight_of_iff [DecidableEq X] (p : ℝ) {S T : Finset X}
     (hTS : T ⊆ S) {ℱ : Set (Finset X)} (hℱ : ∀ A, A ∈ ℱ ↔ A ∩ S = T) :
     pBiasedMeasure p ℱ = coordWeight p S T := by
@@ -215,6 +237,7 @@ private lemma pBiasedMeasure_eq_coordWeight_of_iff [DecidableEq X] (p : ℝ) {S 
 /-- Every $p$-biased product weight is nonnegative when $p \in [0, 1]$. -/
 lemma pBiasedWeight_nonneg {p : ℝ} (hp : p ∈ Set.Icc 0 1) (A : Finset X) :
     0 ≤ pBiasedWeight p A := mul_nonneg (pow_nonneg hp.1 _) (pow_nonneg (sub_nonneg.mpr hp.2) _)
+
 /-- Every $p$-biased product weight is strictly positive when $p \in (0, 1)$. -/
 lemma pBiasedWeight_pos {p : ℝ} (hp : p ∈ Set.Ioo 0 1) (A : Finset X) :
     0 < pBiasedWeight p A := mul_pos (pow_pos hp.1 _) (pow_pos (sub_pos.mpr hp.2) _)
@@ -231,14 +254,17 @@ theorem sum_pBiasedWeight_eq_one (p : ℝ) : ∑ A : Finset X, pBiasedWeight p A
 /-- The $p$-biased measure of the empty family is $0$. -/
 @[simp, grind =] lemma pBiasedMeasure_empty (p : ℝ) :
     pBiasedMeasure p (∅ : Set (Finset X)) = 0 := by classical simp [pBiasedMeasure_def]
+
 /-- The $p$-biased measure of the full family `Set.univ` is $1$. -/
 @[simp, grind =] lemma pBiasedMeasure_univ (p : ℝ) :
     pBiasedMeasure p (Set.univ : Set (Finset X)) = 1 := by
   classical simp [pBiasedMeasure_def, sum_pBiasedWeight_eq_one]
+
 /-- The $p$-biased measure of a singleton family `{A}` is the weight $w_p(A)$. -/
 @[simp, grind =] lemma pBiasedMeasure_singleton (p : ℝ) (A : Finset X) :
     pBiasedMeasure p ({A} : Set (Finset X)) = pBiasedWeight p A := by
   classical simp [pBiasedMeasure_def]
+
 /-- At $p = 0$, the $p$-biased measure is the indicator of $\emptyset \in \mathcal{F}$. -/
 @[simp, grind =] lemma pBiasedMeasure_zero (ℱ : Set (Finset X)) [Decidable (∅ ∈ ℱ)] :
     pBiasedMeasure (0 : ℝ) ℱ = if ∅ ∈ ℱ then 1 else 0 := by
@@ -249,6 +275,7 @@ theorem sum_pBiasedWeight_eq_one (p : ℝ) : ∑ A : Finset X, pBiasedWeight p A
     have hNe := Finset.card_ne_zero.mpr (Finset.nonempty_iff_ne_empty.mpr hA)
     simp [pBiasedWeight_def, zero_pow hNe]
   · exact fun hAbs ↦ absurd (Finset.mem_univ ∅) hAbs
+
 /-- At $p = 1$, the $p$-biased measure is the indicator of `Finset.univ` $\in \mathcal{F}$. -/
 @[simp, grind =] lemma pBiasedMeasure_one (ℱ : Set (Finset X)) [Decidable (Finset.univ ∈ ℱ)] :
     pBiasedMeasure (1 : ℝ) ℱ = if Finset.univ ∈ ℱ then 1 else 0 := by
@@ -260,6 +287,7 @@ theorem sum_pBiasedWeight_eq_one (p : ℝ) : ∑ A : Finset X, pBiasedWeight p A
       simpa using Finset.card_lt_card ((Finset.subset_univ A).ssubset_of_ne hA)
     simp [pBiasedWeight_def, zero_pow (Nat.sub_ne_zero_of_lt hLt)]
   · exact fun hAbs ↦ absurd (Finset.mem_univ Finset.univ) hAbs
+
 /-- At $p = 1/2$, $\mu_{1/2}(\mathcal{F})$ equals the uniform density $|\mathcal{F}| / 2^{|X|}$. -/
 lemma pBiasedMeasure_half (ℱ : Set (Finset X)) [DecidablePred (· ∈ ℱ)] :
     pBiasedMeasure (1 / 2 : ℝ) ℱ =
@@ -269,12 +297,14 @@ lemma pBiasedMeasure_half (ℱ : Set (Finset X)) [DecidablePred (· ∈ ℱ)] :
       rw [pBiasedWeight_def, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, ← pow_add,
         Nat.add_sub_of_le (Finset.card_le_univ A), one_div, inv_pow]]
   simp [div_eq_mul_inv]
+
 /-- The $p$-biased measure is nonnegative whenever $p \in [0, 1]$. -/
 lemma pBiasedMeasure_nonneg {p : ℝ} (hp : p ∈ Set.Icc 0 1) (ℱ : Set (Finset X)) :
     0 ≤ pBiasedMeasure p ℱ := by
   classical
   rw [pBiasedMeasure_def]
   exact Finset.sum_nonneg fun A _ ↦ by split_ifs; exacts [pBiasedWeight_nonneg hp A, le_rfl]
+
 /-- For $p \in [0, 1]$, the $p$-biased measure is monotone in the set family. -/
 lemma pBiasedMeasure_mono {p : ℝ} (hp : p ∈ Set.Icc 0 1) {ℱ 𝒢 : Set (Finset X)} (h : ℱ ⊆ 𝒢) :
     pBiasedMeasure p ℱ ≤ pBiasedMeasure p 𝒢 := by
@@ -284,13 +314,16 @@ lemma pBiasedMeasure_mono {p : ℝ} (hp : p ∈ Set.Icc 0 1) {ℱ 𝒢 : Set (Fi
   by_cases hA : A ∈ ℱ
   · simp [hA, h hA]
   · simp only [hA, ↓reduceIte]; split_ifs; exacts [pBiasedWeight_nonneg hp A, le_rfl]
+
 /-- The $p$-biased measure is at most $1$ whenever $p \in [0, 1]$. -/
 lemma pBiasedMeasure_le_one {p : ℝ} (hp : p ∈ Set.Icc 0 1) (ℱ : Set (Finset X)) :
     pBiasedMeasure p ℱ ≤ 1 := by simpa using pBiasedMeasure_mono hp (Set.subset_univ ℱ)
+
 /-- For $p \in [0, 1]$, removing a family $\mathcal{G}$ does not increase the $p$-biased
 measure. -/
 lemma pBiasedMeasure_diff_le {p : ℝ} (hp : p ∈ Set.Icc 0 1) (ℱ 𝒢 : Set (Finset X)) :
     pBiasedMeasure p (ℱ \ 𝒢) ≤ pBiasedMeasure p ℱ := pBiasedMeasure_mono hp Set.sdiff_subset
+
 /-- Complement rule for the $p$-biased measure: $\mu_p(\mathcal{F}^c) = 1 - \mu_p(\mathcal{F})$. -/
 lemma pBiasedMeasure_compl (p : ℝ) (ℱ : Set (Finset X)) :
     pBiasedMeasure p ℱᶜ = 1 - pBiasedMeasure p ℱ := by
@@ -298,6 +331,7 @@ lemma pBiasedMeasure_compl (p : ℝ) (ℱ : Set (Finset X)) :
   rw [pBiasedMeasure_def, pBiasedMeasure_def, eq_sub_iff_add_eq, ← Finset.sum_add_distrib,
     ← sum_pBiasedWeight_eq_one (X := X) p]
   exact Finset.sum_congr rfl fun A _ ↦ by by_cases hA : A ∈ ℱ <;> simp [hA]
+
 /-- Inclusion-exclusion identity for two families under $\mu_p$. -/
 lemma pBiasedMeasure_union_add_inter (p : ℝ) (ℱ 𝒢 : Set (Finset X)) :
     pBiasedMeasure p (ℱ ∪ 𝒢) + pBiasedMeasure p (ℱ ∩ 𝒢) =
@@ -306,10 +340,12 @@ lemma pBiasedMeasure_union_add_inter (p : ℝ) (ℱ 𝒢 : Set (Finset X)) :
   simp only [pBiasedMeasure_def, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun A _ ↦ ?_
   by_cases hF : A ∈ ℱ <;> by_cases hG : A ∈ 𝒢 <;> simp [hF, hG]
+
 /-- Finite subadditivity (binary union bound) of $\mu_p$ for $p \in [0, 1]$. -/
 lemma pBiasedMeasure_union_le {p : ℝ} (hp : p ∈ Set.Icc 0 1) (ℱ 𝒢 : Set (Finset X)) :
     pBiasedMeasure p (ℱ ∪ 𝒢) ≤ pBiasedMeasure p ℱ + pBiasedMeasure p 𝒢 := by
   linarith [pBiasedMeasure_union_add_inter p ℱ 𝒢, pBiasedMeasure_nonneg hp (ℱ ∩ 𝒢)]
+
 /-- Finite subadditivity (indexed union bound) of $\mu_p$ for $p \in [0, 1]$. -/
 lemma pBiasedMeasure_biUnion_le {β : Type*} {p : ℝ} (hp : p ∈ Set.Icc 0 1) (𝒢 : Finset β)
     (f : β → Set (Finset X)) :
@@ -324,14 +360,18 @@ lemma pBiasedMeasure_biUnion_le {β : Type*} {p : ℝ} (hp : p ∈ Set.Icc 0 1) 
 
 /-- The principal upper set $\{A \subseteq X \mid S \subseteq A\}$ generated by $S \subseteq X$. -/
 def principalUpper {Y : Type*} (S : Finset Y) : Set (Finset Y) := {A | S ⊆ A}
+
 /-- Definitional unfolding of `BooleanFunction.principalUpper`. -/
 lemma principalUpper_def {Y : Type*} (S : Finset Y) : principalUpper S = {A | S ⊆ A} := rfl
+
 /-- Membership characterization for `BooleanFunction.principalUpper`. -/
 @[simp, grind =] lemma mem_principalUpper_iff {Y : Type*} {S A : Finset Y} :
     A ∈ principalUpper S ↔ S ⊆ A := Iff.rfl
+
 /-- Every principal upper set is upward closed. -/
 lemma isUpperSet_principalUpper {Y : Type*} (S : Finset Y) : IsUpperSet (principalUpper S) :=
   fun _ _ hSub hA ↦ hA.trans hSub
+
 /-- The principal upper set generated by a nonempty finset $S$ is a nontrivial upper set. -/
 lemma isNontrivialUpperSet_principalUpper {S : Finset X} (hS : S.Nonempty) :
     IsNontrivialUpperSet (principalUpper S) :=
@@ -355,14 +395,18 @@ theorem pBiasedMeasure_disjoint_from (p : ℝ) (S : Finset X) :
 
 /-- The hitting family $\{A \subseteq X \mid \exists x \in T,\, x \in A\}$ meeting $T$. -/
 def hittingFamily {Y : Type*} (T : Finset Y) : Set (Finset Y) := {A | ∃ x ∈ T, x ∈ A}
+
 /-- Definitional unfolding of `BooleanFunction.hittingFamily`. -/
 lemma hittingFamily_def {Y : Type*} (T : Finset Y) : hittingFamily T = {A | ∃ x ∈ T, x ∈ A} := rfl
+
 /-- Membership characterization for `BooleanFunction.hittingFamily`. -/
 @[simp, grind =] lemma mem_hittingFamily_iff {Y : Type*} {T A : Finset Y} :
     A ∈ hittingFamily T ↔ ∃ x ∈ T, x ∈ A := Iff.rfl
+
 /-- Every hitting family is upward closed. -/
 lemma isUpperSet_hittingFamily {Y : Type*} (T : Finset Y) : IsUpperSet (hittingFamily T) :=
   fun _ _ hSub ⟨x, hxT, hxA⟩ ↦ ⟨x, hxT, hSub hxA⟩
+
 /-- The hitting family of a nonempty finset $T$ is a nontrivial upper set. -/
 lemma isNontrivialUpperSet_hittingFamily {T : Finset X} (hT : T.Nonempty) :
     IsNontrivialUpperSet (hittingFamily T) := by
@@ -435,27 +479,33 @@ variable {X : Type*} [Fintype X]
 \mu_p(\{A \subseteq X \mid A \cup B \in \mathcal{F}\})$. -/
 def pBiasedCondMeasure (p : ℝ) (ℱ : Set (Finset X)) (B : Finset X) : ℝ :=
   by classical exact pBiasedMeasure p {A : Finset X | A ∪ B ∈ ℱ}
+
 /-- Definitional unfolding of `BooleanFunction.pBiasedCondMeasure`. -/
 lemma pBiasedCondMeasure_def [DecidableEq X] (p : ℝ) (ℱ : Set (Finset X)) (B : Finset X) :
     pBiasedCondMeasure p ℱ B = pBiasedMeasure p {A : Finset X | A ∪ B ∈ ℱ} := by
   simp only [pBiasedCondMeasure]; convert rfl
+
 /-- Conditioning on the empty set leaves the $p$-biased measure unchanged. -/
 @[simp, grind =] lemma pBiasedCondMeasure_empty (p : ℝ) (ℱ : Set (Finset X)) :
     pBiasedCondMeasure p ℱ ∅ = pBiasedMeasure p ℱ := by
   classical
   rw [pBiasedCondMeasure_def]; simp
+
 /-- Every conditioned $p$-biased measure is nonnegative when $p \in [0, 1]$. -/
 lemma pBiasedCondMeasure_nonneg {p : ℝ} (hp : p ∈ Set.Icc 0 1) (ℱ : Set (Finset X))
     (B : Finset X) : 0 ≤ pBiasedCondMeasure p ℱ B := by classical exact pBiasedMeasure_nonneg hp _
+
 /-- Every conditioned $p$-biased measure is at most $1$ when $p \in [0, 1]$. -/
 lemma pBiasedCondMeasure_le_one {p : ℝ} (hp : p ∈ Set.Icc 0 1) (ℱ : Set (Finset X))
     (B : Finset X) : pBiasedCondMeasure p ℱ B ≤ 1 := by classical exact pBiasedMeasure_le_one hp _
+
 /-- For an upper set $\mathcal{F}$ containing $B$, $\mu_p(\mathcal{F} \mid B) = 1$. -/
 lemma pBiasedCondMeasure_eq_one_of_mem {p : ℝ} {ℱ : Set (Finset X)} (hℱ : IsUpperSet ℱ)
     {B : Finset X} (hB : B ∈ ℱ) : pBiasedCondMeasure p ℱ B = 1 := by
   classical
   rw [pBiasedCondMeasure_def, show {A : Finset X | A ∪ B ∈ ℱ} = Set.univ from
     Set.eq_univ_of_forall fun _ ↦ hℱ Finset.subset_union_right hB, pBiasedMeasure_univ]
+
 /-- For an upper set $\mathcal{F}$ and $p \in [0, 1]$, $\mu_p(\mathcal{F} \mid B)$ is monotone in
 the conditioning set $B$. -/
 lemma pBiasedCondMeasure_mono_right {ℱ : Set (Finset X)} (hℱ : IsUpperSet ℱ)
@@ -464,6 +514,7 @@ lemma pBiasedCondMeasure_mono_right {ℱ : Set (Finset X)} (hℱ : IsUpperSet �
   classical
   rw [pBiasedCondMeasure_def, pBiasedCondMeasure_def]
   exact pBiasedMeasure_mono hp fun _ hA ↦ hℱ (Finset.union_subset_union_right hB) hA
+
 /-- For an upper set $\mathcal{F}$ and $p \in [0, 1]$, conditioning on any set $B$ cannot decrease
 the $p$-biased measure. -/
 lemma pBiasedCondMeasure_ge_of_isUpperSet {ℱ : Set (Finset X)} (hℱ : IsUpperSet ℱ)
@@ -486,11 +537,13 @@ theorem pBiasedCondMeasure_mul_pow (p : ℝ) (ℱ : Set (Finset X)) (B : Finset 
     (ℱ := {A | A ∈ ℱ ∧ B ⊆ A}) (fun _ hA ↦ Finset.inter_eq_right.mpr hA.2)
   rw [hL, hR, coordWeight_eq_pow subset_rfl, Nat.sub_self, pow_zero, mul_one, mul_comm (p ^ B.card)]
   exact congrArg (· * p ^ B.card) <| Finset.sum_congr rfl fun _ _ ↦ by simp
+
 /-- For $p \ne 0$, the conditioned measure equals
 $\mu_p(\{A \in \mathcal{F} \mid B \subseteq A\}) / p^{|B|}$. -/
 lemma pBiasedCondMeasure_eq_div {p : ℝ} (hp : p ≠ 0) (ℱ : Set (Finset X)) (B : Finset X) :
     pBiasedCondMeasure p ℱ B = pBiasedMeasure p {A | A ∈ ℱ ∧ B ⊆ A} / p ^ B.card := by
   rw [← pBiasedCondMeasure_mul_pow, mul_div_cancel_right₀ _ (pow_ne_zero _ hp)]
+
 /-- Exact conditioned measure of a principal upper set:
 $\mu_p(\mathcal{U}_S \mid B) = p^{|S \setminus B|}$. -/
 lemma pBiasedCondMeasure_principalUpper [DecidableEq X] (p : ℝ) (S B : Finset X) :
@@ -512,6 +565,7 @@ variable {X : Type*} [Fintype X]
 /-- The $p$-biased coordinate influence $\mathrm{Inf}_x^{(p)}(\mathcal{F})$ of $x \in X$. -/
 def pBiasedCoordInf (p : ℝ) (x : X) (ℱ : Set (Finset X)) : ℝ :=
   by classical exact pBiasedMeasure p {A : Finset X | (insert x A ∈ ℱ) ≠ (A.erase x ∈ ℱ)}
+
 /-- Definitional unfolding of `BooleanFunction.pBiasedCoordInf`. -/
 lemma pBiasedCoordInf_def [DecidableEq X] (p : ℝ) (x : X) (ℱ : Set (Finset X)) :
     pBiasedCoordInf p x ℱ =
@@ -521,18 +575,23 @@ lemma pBiasedCoordInf_def [DecidableEq X] (p : ℝ) (x : X) (ℱ : Set (Finset X
 /-- The $p$-biased total influence $I_p(\mathcal{F}) := \sum_{x \in X}
 \mathrm{Inf}_x^{(p)}(\mathcal{F})$. -/
 def pBiasedTotalInf (p : ℝ) (ℱ : Set (Finset X)) : ℝ := ∑ x : X, pBiasedCoordInf p x ℱ
+
 /-- Definitional unfolding of `BooleanFunction.pBiasedTotalInf`. -/
 lemma pBiasedTotalInf_def (p : ℝ) (ℱ : Set (Finset X)) :
     pBiasedTotalInf p ℱ = ∑ x : X, pBiasedCoordInf p x ℱ := rfl
+
 /-- Every $p$-biased coordinate influence is nonnegative when $p \in [0, 1]$. -/
 lemma pBiasedCoordInf_nonneg {p : ℝ} (hp : p ∈ Set.Icc 0 1) (x : X) (ℱ : Set (Finset X)) :
     0 ≤ pBiasedCoordInf p x ℱ := by classical exact pBiasedMeasure_nonneg hp _
+
 /-- Every $p$-biased coordinate influence is at most $1$ when $p \in [0, 1]$. -/
 lemma pBiasedCoordInf_le_one {p : ℝ} (hp : p ∈ Set.Icc 0 1) (x : X) (ℱ : Set (Finset X)) :
     pBiasedCoordInf p x ℱ ≤ 1 := by classical exact pBiasedMeasure_le_one hp _
+
 /-- The $p$-biased total influence is nonnegative when $p \in [0, 1]$. -/
 lemma pBiasedTotalInf_nonneg {p : ℝ} (hp : p ∈ Set.Icc 0 1) (ℱ : Set (Finset X)) :
     0 ≤ pBiasedTotalInf p ℱ := Finset.sum_nonneg fun x _ ↦ pBiasedCoordInf_nonneg hp x ℱ
+
 /-- For an upper set $\mathcal{F}$, a coordinate $x$ is pivotal at $A$ iff
 `insert x A ∈ ℱ ∧ A.erase x ∉ ℱ`. -/
 lemma pBiasedCoordInf_upperSet_eq [DecidableEq X] {ℱ : Set (Finset X)} (hℱ : IsUpperSet ℱ)
@@ -540,16 +599,19 @@ lemma pBiasedCoordInf_upperSet_eq [DecidableEq X] {ℱ : Set (Finset X)} (hℱ :
     pBiasedCoordInf p x ℱ = pBiasedMeasure p {A : Finset X | insert x A ∈ ℱ ∧ A.erase x ∉ ℱ} := by
   rw [pBiasedCoordInf_def]; congr 1; ext A; simp only [Set.mem_ofPred_eq, ne_eq, eq_iff_iff]
   have hM := hℱ ((Finset.erase_subset x A).trans (Finset.subset_insert x A)); tauto
+
 /-- Coordinate influence is invariant under taking complements of the set family. -/
 lemma pBiasedCoordInf_compl (p : ℝ) (x : X) (ℱ : Set (Finset X)) :
     pBiasedCoordInf p x ℱᶜ = pBiasedCoordInf p x ℱ := by
   classical
   rw [pBiasedCoordInf_def, pBiasedCoordInf_def]; congr 1; ext A
   simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, ne_eq, eq_iff_iff, not_iff_not]
+
 /-- Total influence is invariant under taking complements of the set family. -/
 lemma pBiasedTotalInf_compl (p : ℝ) (ℱ : Set (Finset X)) :
     pBiasedTotalInf p ℱᶜ = pBiasedTotalInf p ℱ := by
   simp only [pBiasedTotalInf_def, pBiasedCoordInf_compl]
+
 /-- Exact coordinate influence of a principal upper set $\mathcal{U}_S$:
 $p^{|S| - 1}$ for $x \in S$ and $0$ otherwise. -/
 lemma pBiasedCoordInf_principalUpper [DecidableEq X] (p : ℝ) (x : X) (S : Finset X) :
@@ -571,6 +633,7 @@ lemma pBiasedCoordInf_principalUpper [DecidableEq X] (p : ℝ) (x : X) (S : Fins
       intro hI y hy; have hyx : y ≠ x := fun hEq ↦ hx (hEq ▸ hy)
       exact Finset.mem_erase.mpr ⟨hyx, (Finset.mem_insert.mp (hI hy)).resolve_left hyx⟩,
       pBiasedMeasure_empty]
+
 /-- Exact total influence of a principal upper set:
 $I_p(\mathcal{U}_S) = |S|\,p^{|S| - 1}$. -/
 lemma pBiasedTotalInf_principalUpper (p : ℝ) (S : Finset X) :
@@ -703,12 +766,14 @@ variable {X : Type*} [Fintype X] {ℱ : Set (Finset X)}
 $p_\alpha(\mathcal{F}) := \inf \{p \in [0, 1] \mid \alpha \le \mu_p(\mathcal{F})\}$. -/
 def thresholdProb (α : ℝ) (ℱ : Set (Finset X)) : ℝ :=
   sInf {p : ℝ | p ∈ Set.Icc 0 1 ∧ α ≤ pBiasedMeasure p ℱ}
+
 /-- Definitional unfolding of `BooleanFunction.thresholdProb`. -/
 lemma thresholdProb_def (α : ℝ) (ℱ : Set (Finset X)) :
     thresholdProb α ℱ = sInf {p : ℝ | p ∈ Set.Icc 0 1 ∧ α ≤ pBiasedMeasure p ℱ} := rfl
 
 /-- The critical probability $p_c(\mathcal{F}) := p_{1/2}(\mathcal{F})$. -/
 def criticalProb (ℱ : Set (Finset X)) : ℝ := thresholdProb (1 / 2) ℱ
+
 /-- Definitional unfolding of `BooleanFunction.criticalProb`. -/
 lemma criticalProb_def (ℱ : Set (Finset X)) : criticalProb ℱ = thresholdProb (1 / 2) ℱ := rfl
 
@@ -724,6 +789,7 @@ theorem exists_pBiasedMeasure_eq (hℱ : IsNontrivialUpperSet ℱ) {α : ℝ} (h
   refine ⟨p, ⟨lt_of_le_of_ne hpIcc.1 fun hE ↦ ?_, lt_of_le_of_ne hpIcc.2 fun hE ↦ ?_⟩, hpEq⟩
   · rw [← hE, h0] at hpEq; linarith [hα.1]
   · rw [hE, h1] at hpEq; linarith [hα.2]
+
 private lemma thresholdProb_eq_of_measure_eq (hℱ : IsNontrivialUpperSet ℱ)
     {p₀ : ℝ} (hp₀ : p₀ ∈ Set.Icc 0 1) {α : ℝ} (hEq : pBiasedMeasure p₀ ℱ = α) :
     thresholdProb α ℱ = p₀ := by
@@ -734,6 +800,7 @@ private lemma thresholdProb_eq_of_measure_eq (hℱ : IsNontrivialUpperSet ℱ)
     have hp : p ∈ Set.Icc 0 1 := ⟨hp₀.1.trans hGe, hLe1⟩
     exact ⟨hp, hEq ▸ monotoneOn_pBiasedMeasure hℱ.isUpperSet hp₀ hp hGe⟩
   rw [thresholdProb_def, hSet, csInf_Icc hp₀.2]
+
 /-- For a nontrivial upper set and $\alpha \in (0, 1)$, the threshold probability lies in
 $(0, 1)$. -/
 lemma thresholdProb_mem_Ioo (hℱ : IsNontrivialUpperSet ℱ) {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
@@ -747,11 +814,13 @@ theorem pBiasedMeasure_thresholdProb (hℱ : IsNontrivialUpperSet ℱ) {α : ℝ
     pBiasedMeasure (thresholdProb α ℱ) ℱ = α := by
   obtain ⟨p₀, hp₀, hEq⟩ := exists_pBiasedMeasure_eq hℱ hα
   rwa [thresholdProb_eq_of_measure_eq hℱ ⟨hp₀.1.le, hp₀.2.le⟩ hEq]
+
 /-- For $p \in [0, 1]$ and $\alpha \in (0, 1)$, $p_\alpha(\mathcal{F}) = p$ iff
 $\mu_p(\mathcal{F}) = \alpha$. -/
 lemma thresholdProb_eq_iff (hℱ : IsNontrivialUpperSet ℱ) {α : ℝ} (hα : α ∈ Set.Ioo 0 1)
     {p : ℝ} (hp : p ∈ Set.Icc 0 1) : thresholdProb α ℱ = p ↔ pBiasedMeasure p ℱ = α :=
   ⟨fun h ↦ h ▸ pBiasedMeasure_thresholdProb hℱ hα, thresholdProb_eq_of_measure_eq hℱ hp⟩
+
 /-- For $p \in [0, 1]$ and $\alpha \in (0, 1)$, $p \le p_\alpha(\mathcal{F})$ iff
 $\mu_p(\mathcal{F}) \le \alpha$. -/
 lemma le_thresholdProb_iff (hℱ : IsNontrivialUpperSet ℱ) {α : ℝ} (hα : α ∈ Set.Ioo 0 1)
@@ -759,6 +828,7 @@ lemma le_thresholdProb_iff (hℱ : IsNontrivialUpperSet ℱ) {α : ℝ} (hα : �
   have ht := thresholdProb_mem_Ioo hℱ hα
   simpa [pBiasedMeasure_thresholdProb hℱ hα] using
     ((strictMonoOn_pBiasedMeasure hℱ).le_iff_le hp ⟨ht.1.le, ht.2.le⟩).symm
+
 /-- For $p \in [0, 1]$ and $\alpha \in (0, 1)$, $p_\alpha(\mathcal{F}) \le p$ iff
 $\alpha \le \mu_p(\mathcal{F})$. -/
 lemma thresholdProb_le_iff (hℱ : IsNontrivialUpperSet ℱ) {α : ℝ} (hα : α ∈ Set.Ioo 0 1)
@@ -778,25 +848,32 @@ theorem thresholdProb_strictMono_alpha (hℱ : IsNontrivialUpperSet ℱ) :
   exact hIff.mp hLt
 
 private lemma half_mem_Ioo : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := by constructor <;> norm_num
+
 /-- The critical probability of a nontrivial upper set lies in $(0, 1)$. -/
 lemma criticalProb_mem_Ioo (hℱ : IsNontrivialUpperSet ℱ) : criticalProb ℱ ∈ Set.Ioo 0 1 :=
   thresholdProb_mem_Ioo hℱ half_mem_Ioo
+
 /-- The critical probability of a nontrivial upper set is strictly positive. -/
 lemma criticalProb_pos (hℱ : IsNontrivialUpperSet ℱ) : 0 < criticalProb ℱ :=
   (criticalProb_mem_Ioo hℱ).1
+
 /-- The critical probability of a nontrivial upper set is strictly less than $1$. -/
 lemma criticalProb_lt_one (hℱ : IsNontrivialUpperSet ℱ) : criticalProb ℱ < 1 :=
   (criticalProb_mem_Ioo hℱ).2
+
 /-- At the critical probability of a nontrivial upper set, $\mu_{p_c(\mathcal{F})}(\mathcal{F}) =
 1/2$. -/
 lemma pBiasedMeasure_criticalProb (hℱ : IsNontrivialUpperSet ℱ) :
     pBiasedMeasure (criticalProb ℱ) ℱ = 1 / 2 := pBiasedMeasure_thresholdProb hℱ half_mem_Ioo
+
 /-- For $p \in [0, 1]$, $p_c(\mathcal{F}) = p$ iff $\mu_p(\mathcal{F}) = 1/2$. -/
 lemma criticalProb_eq_iff (hℱ : IsNontrivialUpperSet ℱ) {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
     criticalProb ℱ = p ↔ pBiasedMeasure p ℱ = 1 / 2 := thresholdProb_eq_iff hℱ half_mem_Ioo hp
+
 /-- For $p \in [0, 1]$, $p \le p_c(\mathcal{F})$ iff $\mu_p(\mathcal{F}) \le 1/2$. -/
 lemma le_criticalProb_iff (hℱ : IsNontrivialUpperSet ℱ) {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
     p ≤ criticalProb ℱ ↔ pBiasedMeasure p ℱ ≤ 1 / 2 := le_thresholdProb_iff hℱ half_mem_Ioo hp
+
 /-- For $p \in [0, 1]$, $p_c(\mathcal{F}) \le p$ iff $1/2 \le \mu_p(\mathcal{F})$. -/
 lemma criticalProb_le_iff (hℱ : IsNontrivialUpperSet ℱ) {p : ℝ} (hp : p ∈ Set.Icc 0 1) :
     criticalProb ℱ ≤ p ↔ 1 / 2 ≤ pBiasedMeasure p ℱ := thresholdProb_le_iff hℱ half_mem_Ioo hp
@@ -805,6 +882,7 @@ private lemma rpow_inv_mem_Icc {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (n 
     (α ^ (1 / (n : ℝ))) ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨Real.rpow_nonneg hα.1 _,
     Real.rpow_le_one hα.1 hα.2 (one_div_nonneg.mpr (Nat.cast_nonneg n))⟩
+
 private lemma rpow_inv_pow {α : ℝ} (hα : 0 ≤ α) {n : ℕ} (hn : 0 < n) :
     (α ^ (1 / (n : ℝ))) ^ n = α := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hα,
@@ -863,33 +941,41 @@ variable {X : Type*}
 $A \in \mathcal{G}$ is determined by $A \cap J$. -/
 def FamilyDependsOnlyOn (J : Finset X) (𝒢 : Set (Finset X)) : Prop :=
   ∀ ⦃A B : Finset X⦄, (∀ x ∈ J, x ∈ A ↔ x ∈ B) → (A ∈ 𝒢 ↔ B ∈ 𝒢)
+
 /-- Definitional characterization of `BooleanFunction.FamilyDependsOnlyOn`. -/
 lemma familyDependsOnlyOn_def (J : Finset X) (𝒢 : Set (Finset X)) :
     FamilyDependsOnlyOn J 𝒢 ↔
       ∀ ⦃A B : Finset X⦄, (∀ x ∈ J, x ∈ A ↔ x ∈ B) → (A ∈ 𝒢 ↔ B ∈ 𝒢) := Iff.rfl
+
 /-- Simp characterization of `BooleanFunction.FamilyDependsOnlyOn`. -/
 @[simp, grind =] lemma familyDependsOnlyOn_iff (J : Finset X) (𝒢 : Set (Finset X)) :
     FamilyDependsOnlyOn J 𝒢 ↔
       ∀ ⦃A B : Finset X⦄, (∀ x ∈ J, x ∈ A ↔ x ∈ B) → (A ∈ 𝒢 ↔ B ∈ 𝒢) := Iff.rfl
+
 /-- The empty set family depends only on any coordinate set $J$. -/
 lemma familyDependsOnlyOn_empty (J : Finset X) :
     FamilyDependsOnlyOn J (∅ : Set (Finset X)) := fun _ _ _ ↦ Iff.rfl
+
 /-- The full set family `Set.univ` depends only on any coordinate set $J$. -/
 lemma familyDependsOnlyOn_univ (J : Finset X) :
     FamilyDependsOnlyOn J (Set.univ : Set (Finset X)) := fun _ _ _ ↦ Iff.rfl
+
 /-- A $J_1$-junta is also a $J_2$-junta whenever $J_1 \subseteq J_2$. -/
 lemma FamilyDependsOnlyOn.mono {J₁ J₂ : Finset X} {𝒢 : Set (Finset X)}
     (h𝒢 : FamilyDependsOnlyOn J₁ 𝒢) (hJ : J₁ ⊆ J₂) : FamilyDependsOnlyOn J₂ 𝒢 :=
   fun _ _ hEq ↦ h𝒢 fun x hx ↦ hEq x (hJ hx)
+
 /-- Every principal upper set $\mathcal{U}_S$ depends only on its generator set $S$. -/
 lemma familyDependsOnlyOn_principalUpper (S : Finset X) :
     FamilyDependsOnlyOn S (principalUpper S) := fun _ _ hEq ↦
   ⟨fun h x hx ↦ (hEq x hx).mp (h hx), fun h x hx ↦ (hEq x hx).mpr (h hx)⟩
+
 /-- Every hitting family $\mathcal{H}_T$ depends only on its target set $T$. -/
 lemma familyDependsOnlyOn_hittingFamily (T : Finset X) :
     FamilyDependsOnlyOn T (hittingFamily T) := fun _ _ hEq ↦
   ⟨fun ⟨x, hxT, hxA⟩ ↦ ⟨x, hxT, (hEq x hxT).mp hxA⟩,
     fun ⟨x, hxT, hxB⟩ ↦ ⟨x, hxT, (hEq x hxT).mpr hxB⟩⟩
+
 /-- A family $\mathcal{G}$ depends only on $J$ iff membership of $A$ coincides with membership of
 $A \cap J$ for every $A$. -/
 lemma familyDependsOnlyOn_iff_inter [DecidableEq X] (J : Finset X) (𝒢 : Set (Finset X)) :
@@ -903,6 +989,7 @@ variable [Fintype X]
 \mathcal{F}\})$. -/
 def fiberProb (p : ℝ) (J : Finset X) (ℱ : Set (Finset X)) (A : Finset X) : ℝ :=
   by classical exact pBiasedMeasure p {B : Finset X | (A ∩ J) ∪ (B \ J) ∈ ℱ}
+
 /-- Definitional unfolding of `BooleanFunction.fiberProb`. -/
 lemma fiberProb_def [DecidableEq X] (p : ℝ) (J : Finset X) (ℱ : Set (Finset X)) (A : Finset X) :
     fiberProb p J ℱ A = pBiasedMeasure p {B : Finset X | (A ∩ J) ∪ (B \ J) ∈ ℱ} := by
@@ -912,18 +999,22 @@ lemma fiberProb_def [DecidableEq X] (p : ℝ) (J : Finset X) (ℱ : Set (Finset 
 q_{p,J,\mathcal{F}}(A)\}$. -/
 def monotoneJuntaRound (p : ℝ) (J : Finset X) (ℱ : Set (Finset X)) : Set (Finset X) :=
   {A | (1 / 2 : ℝ) ≤ fiberProb p J ℱ A}
+
 /-- Definitional unfolding of `BooleanFunction.monotoneJuntaRound`. -/
 lemma monotoneJuntaRound_def (p : ℝ) (J : Finset X) (ℱ : Set (Finset X)) :
     monotoneJuntaRound p J ℱ = {A | (1 / 2 : ℝ) ≤ fiberProb p J ℱ A} := rfl
+
 /-- Membership characterization for `BooleanFunction.monotoneJuntaRound`. -/
 @[simp, grind =] lemma mem_monotoneJuntaRound_iff {p : ℝ} {J : Finset X} {ℱ : Set (Finset X)}
     {A : Finset X} : A ∈ monotoneJuntaRound p J ℱ ↔ (1 / 2 : ℝ) ≤ fiberProb p J ℱ A := Iff.rfl
+
 /-- Monotone Bayes rounding onto $J$ always yields a $J$-junta. -/
 lemma familyDependsOnlyOn_monotoneJuntaRound (p : ℝ) (J : Finset X) (ℱ : Set (Finset X)) :
     FamilyDependsOnlyOn J (monotoneJuntaRound p J ℱ) := by
   classical
   intro A B hEq
   simp [fiberProb_def, show A ∩ J = B ∩ J by ext x; by_cases hx : x ∈ J <;> simp [hx, hEq]]
+
 /-- For $p \in [0, 1]$, monotone Bayes rounding preserves upward closure. -/
 lemma isUpperSet_monotoneJuntaRound {p : ℝ} (hp : p ∈ Set.Icc 0 1) (J : Finset X)
     {ℱ : Set (Finset X)} (hℱ : IsUpperSet ℱ) : IsUpperSet (monotoneJuntaRound p J ℱ) := by
@@ -943,6 +1034,7 @@ private lemma fiberProb_eq_sum_compl [DecidableEq X] (p : ℝ) (J : Finset X) (�
     exact ⟨fun ⟨hx, hxJ⟩ ↦ hx.resolve_left fun hx1 ↦ hxJ (Finset.mem_powerset.mp hB₁ hx1),
       fun hx2 ↦ ⟨Or.inr hx2, Finset.mem_compl.mp (Finset.mem_powerset.mp hB₂ hx2)⟩⟩
   simp only [Set.mem_ofPred_eq, Finset.inter_eq_left.mpr hA₁, hDiff]
+
 private lemma pBiasedMeasure_symmDiff_junta [DecidableEq X] (p : ℝ) (J : Finset X)
     (ℱ 𝒢 : Set (Finset X)) [DecidablePred (· ∈ 𝒢)] (h𝒢 : FamilyDependsOnlyOn J 𝒢) :
     pBiasedMeasure p (symmDiff ℱ 𝒢) = ∑ A₁ ∈ J.powerset, coordWeight p J A₁ *
@@ -994,9 +1086,11 @@ abbrev GraphEdge (V : Type*) : Type _ := {e : Sym2 V // ¬ e.IsDiag}
 /-- The finite set of all edges of the complete graph on $S \subseteq V$. -/
 def cliqueEdges {V : Type*} [DecidableEq V] (S : Finset V) : Finset (GraphEdge V) :=
   S.sym2.subtype (fun e : Sym2 V ↦ ¬ e.IsDiag)
+
 /-- Definitional unfolding of `BooleanFunction.cliqueEdges`. -/
 lemma cliqueEdges_def {V : Type*} [DecidableEq V] (S : Finset V) :
     cliqueEdges S = S.sym2.subtype (fun e : Sym2 V ↦ ¬ e.IsDiag) := rfl
+
 /-- An edge belongs to `BooleanFunction.cliqueEdges S` iff both of its endpoints lie in $S$. -/
 @[simp, grind =] lemma mem_cliqueEdges_iff {V : Type*} [DecidableEq V] {S : Finset V}
     {e : GraphEdge V} : e ∈ cliqueEdges S ↔ ∀ v ∈ (e : Sym2 V), v ∈ S := by
@@ -1024,9 +1118,11 @@ theorem card_cliqueEdges {V : Type*} [DecidableEq V] (S : Finset V) :
 /-- The $r$-clique containment family on vertex type $V$. -/
 def cliqueFamily (V : Type*) [DecidableEq V] (r : ℕ) : Set (Finset (GraphEdge V)) :=
   {E | ∃ S : Finset V, S.card = r ∧ cliqueEdges S ⊆ E}
+
 /-- Definitional unfolding of `BooleanFunction.cliqueFamily`. -/
 lemma cliqueFamily_def (V : Type*) [DecidableEq V] (r : ℕ) :
     cliqueFamily V r = {E | ∃ S : Finset V, S.card = r ∧ cliqueEdges S ⊆ E} := rfl
+
 /-- Membership characterization for `BooleanFunction.cliqueFamily`. -/
 @[simp, grind =] lemma mem_cliqueFamily_iff {V : Type*} [DecidableEq V] {r : ℕ}
     {E : Finset (GraphEdge V)} :

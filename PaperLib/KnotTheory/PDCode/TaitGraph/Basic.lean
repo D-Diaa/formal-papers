@@ -716,75 +716,93 @@ theorem cwPoly_def (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) (k :
         ∑ γ ∈ (D.toPDCode.whiteTaitGraph hAlt).cyclesOfLength k,
           ∏ e ∈ γ.edges, D.whiteEdgeWeight hAlt e :=
   KnotTheory.TaitGraph.Oriented.cwPoly_def D hAlt k
+
 theorem cbPoly_of_lt_two (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) {k : ℕ}
     (hk : k < 2) : D.cbPoly hAlt k = 0 :=
   KnotTheory.TaitGraph.Oriented.cbPoly_of_lt_two D hAlt (k := k) hk
+
 theorem cwPoly_of_lt_two (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) {k : ℕ}
     (hk : k < 2) : D.cwPoly hAlt k = 0 :=
   KnotTheory.TaitGraph.Oriented.cwPoly_of_lt_two D hAlt (k := k) hk
+
 theorem cbPoly_two (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     D.cbPoly hAlt 2 =
       ∑ e ∈ (D.toPDCode.blackTaitGraph hAlt).edgeFinset, D.blackEdgeWeight hAlt e :=
   KnotTheory.TaitGraph.Oriented.cbPoly_two D hAlt
+
 theorem cwPoly_two (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     D.cwPoly hAlt 2 =
       ∑ e ∈ (D.toPDCode.whiteTaitGraph hAlt).edgeFinset, D.whiteEdgeWeight hAlt e :=
   KnotTheory.TaitGraph.Oriented.cwPoly_two D hAlt
+
 theorem cbPoly_of_two_lt (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) {k : ℕ}
     (hk : 2 < k) :
     D.cbPoly hAlt k =
       ∑ γ ∈ (D.toPDCode.blackTaitGraph hAlt).cyclesOfLength k,
         ∏ e ∈ γ.edges, D.blackEdgeWeight hAlt e :=
   KnotTheory.TaitGraph.Oriented.cbPoly_of_two_lt D hAlt (k := k) hk
+
 theorem cwPoly_of_two_lt (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) {k : ℕ}
     (hk : 2 < k) :
     D.cwPoly hAlt k =
       ∑ γ ∈ (D.toPDCode.whiteTaitGraph hAlt).cyclesOfLength k,
         ∏ e ∈ γ.edges, D.whiteEdgeWeight hAlt e :=
   KnotTheory.TaitGraph.Oriented.cwPoly_of_two_lt D hAlt (k := k) hk
+
 theorem cbPoly_eq_zero_of_card_lt (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) {k : ℕ}
     (hk : Fintype.card (D.toPDCode.BlackFace hAlt) < k) : D.cbPoly hAlt k = 0 :=
   KnotTheory.TaitGraph.Oriented.cbPoly_eq_zero_of_card_lt D hAlt (k := k) hk
+
 theorem cwPoly_eq_zero_of_card_lt (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) {k : ℕ}
     (hk : Fintype.card (D.toPDCode.WhiteFace hAlt) < k) : D.cwPoly hAlt k = 0 :=
   KnotTheory.TaitGraph.Oriented.cwPoly_eq_zero_of_card_lt D hAlt (k := k) hk
+
 theorem cbPoly_of_zero (D : OrientedPDCode 0) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     D.cbPoly hAlt k = 0 :=
   KnotTheory.TaitGraph.Oriented.cbPoly_of_zero D hAlt k
+
 theorem cwPoly_of_zero (D : OrientedPDCode 0) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     D.cwPoly hAlt k = 0 :=
   KnotTheory.TaitGraph.Oriented.cwPoly_of_zero D hAlt k
+
 theorem cwrSqSubst_cbPoly_two (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     cwrSqSubst (D.cbPoly hAlt 2) =
       ∑ e ∈ (D.toPDCode.blackTaitGraph hAlt).edgeFinset, D.blackEdgeWeight hAlt e ^ 2 :=
   KnotTheory.TaitGraph.Oriented.cwrSqSubst_cbPoly_two D hAlt
+
 theorem cwrSqSubst_cwPoly_two (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     cwrSqSubst (D.cwPoly hAlt 2) =
       ∑ e ∈ (D.toPDCode.whiteTaitGraph hAlt).edgeFinset, D.whiteEdgeWeight hAlt e ^ 2 :=
   KnotTheory.TaitGraph.Oriented.cwrSqSubst_cwPoly_two D hAlt
+
 theorem eval_one_cbPoly_of_two_lt (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     {k : ℕ} (hk : 2 < k) :
     MvPolynomial.eval (fun _ ↦ (1 : ℤ)) (D.cbPoly hAlt k) =
       ((D.toPDCode.blackTaitGraph hAlt).cycleCount k : ℤ) :=
   KnotTheory.TaitGraph.Oriented.eval_one_cbPoly_of_two_lt D hAlt (k := k) hk
+
 theorem eval_one_cwPoly_of_two_lt (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     {k : ℕ} (hk : 2 < k) :
     MvPolynomial.eval (fun _ ↦ (1 : ℤ)) (D.cwPoly hAlt k) =
       ((D.toPDCode.whiteTaitGraph hAlt).cycleCount k : ℤ) :=
   KnotTheory.TaitGraph.Oriented.eval_one_cwPoly_of_two_lt D hAlt (k := k) hk
+
 theorem cbPoly_eq_zero_iff_cycleCount_eq_zero (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) {k : ℕ} (hk : 2 < k) :
     D.cbPoly hAlt k = 0 ↔ (D.toPDCode.blackTaitGraph hAlt).cycleCount k = 0 :=
   KnotTheory.TaitGraph.Oriented.cbPoly_eq_zero_iff_cycleCount_eq_zero D hAlt (k := k) hk
+
 theorem cwPoly_eq_zero_iff_cycleCount_eq_zero (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) {k : ℕ} (hk : 2 < k) :
     D.cwPoly hAlt k = 0 ↔ (D.toPDCode.whiteTaitGraph hAlt).cycleCount k = 0 :=
   KnotTheory.TaitGraph.Oriented.cwPoly_eq_zero_iff_cycleCount_eq_zero D hAlt (k := k) hk
+
 theorem cbPoly_eq_zero_of_isBipartite_of_odd (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating)
     (hBip : (D.toPDCode.blackTaitGraph hAlt).IsBipartite) {k : ℕ} (hk : Odd k) :
     D.cbPoly hAlt k = 0 :=
   KnotTheory.TaitGraph.Oriented.cbPoly_eq_zero_of_isBipartite_of_odd D hAlt hBip (k := k) hk
+
 theorem cwPoly_eq_zero_of_isBipartite_of_odd (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating)
     (hBip : (D.toPDCode.whiteTaitGraph hAlt).IsBipartite) {k : ℕ} (hk : Odd k) :
@@ -799,12 +817,15 @@ noncomputable abbrev cwrPair (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlterna
 theorem cwrPair_def (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     D.cwrPair hAlt k = (D.cbPoly hAlt k, D.cwPoly hAlt k) :=
   KnotTheory.TaitGraph.Oriented.cwrPair_def D hAlt k
+
 theorem cwrPair_fst (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     (D.cwrPair hAlt k).1 = D.cbPoly hAlt k :=
   KnotTheory.TaitGraph.Oriented.cwrPair_fst D hAlt k
+
 theorem cwrPair_snd (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     (D.cwrPair hAlt k).2 = D.cwPoly hAlt k :=
   KnotTheory.TaitGraph.Oriented.cwrPair_snd D hAlt k
+
 theorem cwrPair_of_zero (D : OrientedPDCode 0) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     D.cwrPair hAlt k = (0, 0) :=
   KnotTheory.TaitGraph.Oriented.cwrPair_of_zero D hAlt k
@@ -820,65 +841,79 @@ theorem wrpSet_def (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
         cwrSqSubst (D.cwPoly hAlt 2) +
           2 * ∑ k ∈ Finset.Icc 3 D.toPDCode.faceCount, D.cwPoly hAlt k) :=
   KnotTheory.TaitGraph.Oriented.wrpSet_def D hAlt
+
 theorem wrpSet_eq_of_le (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) {N : ℕ}
     (hN : D.toPDCode.faceCount ≤ N) :
     D.wrpSet hAlt =
       s(cwrSqSubst (D.cbPoly hAlt 2) + 2 * ∑ k ∈ Finset.Icc 3 N, D.cbPoly hAlt k,
         cwrSqSubst (D.cwPoly hAlt 2) + 2 * ∑ k ∈ Finset.Icc 3 N, D.cwPoly hAlt k) :=
   KnotTheory.TaitGraph.Oriented.wrpSet_eq_of_le D hAlt (N := N) hN
+
 theorem cbPoly_mirror (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     D.mirror.cbPoly (by rw [D.mirror_toPDCode, PDCode.isAlternating_mirror_iff]; exact hAlt) k =
       MvPolynomial.rename (Equiv.swap 0 1) (D.cwPoly hAlt k) :=
   KnotTheory.TaitGraph.Oriented.cbPoly_mirror D hAlt k
+
 theorem cwPoly_mirror (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     D.mirror.cwPoly (by rw [D.mirror_toPDCode, PDCode.isAlternating_mirror_iff]; exact hAlt) k =
       MvPolynomial.rename (Equiv.swap 0 1) (D.cbPoly hAlt k) :=
   KnotTheory.TaitGraph.Oriented.cwPoly_mirror D hAlt k
+
 theorem cwrPair_mirror (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     D.mirror.cwrPair (by rw [D.mirror_toPDCode, PDCode.isAlternating_mirror_iff]; exact hAlt) k =
       (MvPolynomial.rename (Equiv.swap 0 1) (D.cwPoly hAlt k),
         MvPolynomial.rename (Equiv.swap 0 1) (D.cbPoly hAlt k)) :=
   KnotTheory.TaitGraph.Oriented.cwrPair_mirror D hAlt k
+
 theorem wrpSet_mirror (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     D.mirror.wrpSet (by rw [D.mirror_toPDCode, PDCode.isAlternating_mirror_iff]; exact hAlt) =
       Sym2.map (MvPolynomial.rename (Equiv.swap 0 1)) (D.wrpSet hAlt) :=
   KnotTheory.TaitGraph.Oriented.wrpSet_mirror D hAlt
+
 theorem cbPoly_reverse (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     D.reverse.cbPoly (by rw [D.reverse_toPDCode]; exact hAlt) k = D.cbPoly hAlt k :=
   KnotTheory.TaitGraph.Oriented.cbPoly_reverse D hAlt k
+
 theorem cwPoly_reverse (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     D.reverse.cwPoly (by rw [D.reverse_toPDCode]; exact hAlt) k = D.cwPoly hAlt k :=
   KnotTheory.TaitGraph.Oriented.cwPoly_reverse D hAlt k
+
 theorem cwrPair_reverse (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) (k : ℕ) :
     D.reverse.cwrPair (by rw [D.reverse_toPDCode]; exact hAlt) k = D.cwrPair hAlt k :=
   KnotTheory.TaitGraph.Oriented.cwrPair_reverse D hAlt k
+
 theorem wrpSet_reverse (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     D.reverse.wrpSet (by rw [D.reverse_toPDCode]; exact hAlt) = D.wrpSet hAlt :=
   KnotTheory.TaitGraph.Oriented.wrpSet_reverse D hAlt
+
 theorem cbPoly_relabel (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m) (k : ℕ) :
     (D.relabel half cross).cbPoly
         (by rw [D.relabel_toPDCode, PDCode.isAlternating_relabel_iff]; exact hAlt) k =
       D.cbPoly hAlt k :=
   KnotTheory.TaitGraph.Oriented.cbPoly_relabel D hAlt half cross k
+
 theorem cwPoly_relabel (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m) (k : ℕ) :
     (D.relabel half cross).cwPoly
         (by rw [D.relabel_toPDCode, PDCode.isAlternating_relabel_iff]; exact hAlt) k =
       D.cwPoly hAlt k :=
   KnotTheory.TaitGraph.Oriented.cwPoly_relabel D hAlt half cross k
+
 theorem cwrPair_relabel (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m) (k : ℕ) :
     (D.relabel half cross).cwrPair
         (by rw [D.relabel_toPDCode, PDCode.isAlternating_relabel_iff]; exact hAlt) k =
       D.cwrPair hAlt k :=
   KnotTheory.TaitGraph.Oriented.cwrPair_relabel D hAlt half cross k
+
 theorem wrpSet_relabel (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m) :
     (D.relabel half cross).wrpSet
         (by rw [D.relabel_toPDCode, PDCode.isAlternating_relabel_iff]; exact hAlt) =
       D.wrpSet hAlt :=
   KnotTheory.TaitGraph.Oriented.wrpSet_relabel D hAlt half cross
+
 theorem cbPoly_rotateCrossing (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (j : Fin n) (k : ℕ) :
     (D.rotateCrossing j).cbPoly
@@ -886,6 +921,7 @@ theorem cbPoly_rotateCrossing (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAltern
         k =
       D.cbPoly hAlt k :=
   KnotTheory.TaitGraph.Oriented.cbPoly_rotateCrossing D hAlt j k
+
 theorem cwPoly_rotateCrossing (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (j : Fin n) (k : ℕ) :
     (D.rotateCrossing j).cwPoly
@@ -893,6 +929,7 @@ theorem cwPoly_rotateCrossing (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAltern
         k =
       D.cwPoly hAlt k :=
   KnotTheory.TaitGraph.Oriented.cwPoly_rotateCrossing D hAlt j k
+
 theorem cwrPair_rotateCrossing (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (j : Fin n) (k : ℕ) :
     (D.rotateCrossing j).cwrPair
@@ -900,6 +937,7 @@ theorem cwrPair_rotateCrossing (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlter
         k =
       D.cwrPair hAlt k :=
   KnotTheory.TaitGraph.Oriented.cwrPair_rotateCrossing D hAlt j k
+
 theorem wrpSet_rotateCrossing (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (j : Fin n) :
     (D.rotateCrossing j).wrpSet

@@ -622,13 +622,17 @@ instance instCategory : Category.{u} FinUndirGraphCat.{u} where
 components. -/
 @[ext] theorem hom_ext {G H : FinUndirGraphCat.{u}} {f g : G ⟶ H}
     (hV : f.homV = g.homV) (hE : f.homE = g.homE) : f = g := Hom.ext hV hE
+
 /-- Vertex component of the identity morphism in `FinUndirGraphCat.{u}`. -/
 @[simp, grind =] theorem id_homV (G : FinUndirGraphCat.{u}) : (𝟙 G : G ⟶ G).homV = 𝟙 G.V := rfl
+
 /-- Edge component of the identity morphism in `FinUndirGraphCat.{u}`. -/
 @[simp, grind =] theorem id_homE (G : FinUndirGraphCat.{u}) : (𝟙 G : G ⟶ G).homE = 𝟙 G.E := rfl
+
 /-- Vertex component of a composite morphism in `FinUndirGraphCat.{u}`. -/
 @[simp, grind =] theorem comp_homV {G H K : FinUndirGraphCat.{u}} (f : G ⟶ H) (g : H ⟶ K) :
     (f ≫ g).homV = f.homV ≫ g.homV := rfl
+
 /-- Edge component of a composite morphism in `FinUndirGraphCat.{u}`. -/
 @[simp, grind =] theorem comp_homE {G H K : FinUndirGraphCat.{u}} (f : G ⟶ H) (g : H ⟶ K) :
     (f ≫ g).homE = f.homE ≫ g.homE := rfl
@@ -655,14 +659,17 @@ def isoMk {G H : FinUndirGraphCat.{u}} (eV : G.V ≅ H.V) (eE : G.E ≅ H.E)
 @[simp, grind =] theorem isoMk_hom_homV {G H : FinUndirGraphCat.{u}} (eV : G.V ≅ H.V)
     (eE : G.E ≅ H.E) (hcomm : ∀ e : G.E, H.inc (eE.hom e) = Sym2.map eV.hom (G.inc e)) :
     (isoMk eV eE hcomm).hom.homV = eV.hom := rfl
+
 /-- Forward edge isomorphism of `FinUndirGraphCat.isoMk`. -/
 @[simp, grind =] theorem isoMk_hom_homE {G H : FinUndirGraphCat.{u}} (eV : G.V ≅ H.V)
     (eE : G.E ≅ H.E) (hcomm : ∀ e : G.E, H.inc (eE.hom e) = Sym2.map eV.hom (G.inc e)) :
     (isoMk eV eE hcomm).hom.homE = eE.hom := rfl
+
 /-- Inverse vertex isomorphism of `FinUndirGraphCat.isoMk`. -/
 @[simp, grind =] theorem isoMk_inv_homV {G H : FinUndirGraphCat.{u}} (eV : G.V ≅ H.V)
     (eE : G.E ≅ H.E) (hcomm : ∀ e : G.E, H.inc (eE.hom e) = Sym2.map eV.hom (G.inc e)) :
     (isoMk eV eE hcomm).inv.homV = eV.inv := rfl
+
 /-- Inverse edge isomorphism of `FinUndirGraphCat.isoMk`. -/
 @[simp, grind =] theorem isoMk_inv_homE {G H : FinUndirGraphCat.{u}} (eV : G.V ≅ H.V)
     (eE : G.E ≅ H.E) (hcomm : ∀ e : G.E, H.inc (eE.hom e) = Sym2.map eV.hom (G.inc e)) :

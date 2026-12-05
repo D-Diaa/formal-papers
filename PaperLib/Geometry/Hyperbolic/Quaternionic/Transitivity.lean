@@ -54,27 +54,37 @@ namespace QuaternionicHyperbolic
 
 private lemma fzl {n : ℕ} (hn : 1 ≤ n) : (0 : Fin (n + 1)) ≠ Fin.last n :=
   fun h ↦ by have := congrArg Fin.val h; simp only [Fin.val_zero, Fin.val_last] at this; omega
+
 private lemma flz {n : ℕ} (hn : 1 ≤ n) : Fin.last n ≠ (0 : Fin (n + 1)) := (fzl hn).symm
+
 private lemma q_sm (q : ℍ[ℝ]) : star q * q = ((‖q‖ ^ 2 : ℝ) : ℍ[ℝ]) := by
   rw [Quaternion.star_mul_self, Quaternion.normSq_eq_norm_mul_self, sq]
+
 private lemma q_ms (q : ℍ[ℝ]) : q * star q = ((‖q‖ ^ 2 : ℝ) : ℍ[ℝ]) := by
   rw [Quaternion.self_mul_star, Quaternion.normSq_eq_norm_mul_self, sq]
+
 private lemma q_cs {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     ((∑ i ∈ s, f i : ℝ) : ℍ[ℝ]) = ∑ i ∈ s, (f i : ℍ[ℝ]) := map_sum (algebraMap ℝ ℍ[ℝ]) f s
+
 private lemma q_rs {ι : Type*} (s : Finset ι) (f : ι → ℍ[ℝ]) :
     (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re :=
   map_sum (QuaternionAlgebra.reₗ (R := ℝ) (-1) 0 (-1)) f s
+
 private lemma isLift_o {n : ℕ} (hn : 1 ≤ n) :
     IsLift (coeBoundary (originPoint hn)) (originLift n) :=
   stdLift_origin hn ▸ isLift_stdLift hn (coeBoundary (originPoint hn))
+
 private lemma isLift_inf {n : ℕ} (hn : 1 ≤ n) :
     IsLift (coeBoundary (inftyPoint hn)) (inftyLift n) :=
   stdLift_infty hn ▸ isLift_stdLift hn (coeBoundary (inftyPoint hn))
+
 private lemma isLift_b {n : ℕ} (hn : 1 ≤ n) :
     IsLift (coeInterior (basePoint hn)) (baseLift n) :=
   stdLift_base hn ▸ isLift_stdLift hn (coeInterior (basePoint hn))
+
 private lemma vg_zero {n : ℕ} (hn : 1 ≤ n) : verticalGeodesic hn 0 = basePoint hn :=
   (bergmanDist_eq_zero_iff hn).mp (by simpa using bergmanDist_geodesic_points hn 0)
+
 private lemma cases_zlm {n : ℕ} {P : Fin (n + 1) → Prop}
     (h0 : P 0) (hl : P (Fin.last n)) (hm : ∀ k : Fin (n - 1), P (midIdx k))
     (i : Fin (n + 1)) : P i := by
@@ -87,6 +97,7 @@ private lemma cases_zlm {n : ℕ} {P : Fin (n + 1) → Prop}
       have hx : midIdx ⟨i.1 - 1, by omega⟩ = i :=
         Fin.ext ((val_midIdx _).trans (Nat.sub_add_cancel hp))
       exact hx ▸ hm ⟨i.1 - 1, by omega⟩
+
 private lemma mat_eq_of_mulVec_eq {m : ℕ} {M N : Matrix (Fin m) (Fin m) ℍ[ℝ]}
     (h : ∀ z, M *ᵥ z = N *ᵥ z) : M = N :=
   Matrix.ext fun i j ↦ by
@@ -704,6 +715,7 @@ private def blkU {n : ℕ} (U : Matrix (Fin n) (Fin n) ℍ[ℝ]) :
 private lemma ballJ_cs {n : ℕ} (u : Fin (n + 1) → ℍ[ℝ]) (a : Fin n) :
     (ballJ n *ᵥ u) a.castSucc = u a.castSucc := by
   rw [ballJ, Matrix.mulVec_diagonal]; simp [Fin.castSucc_ne_last]
+
 private lemma ballJ_l {n : ℕ} (u : Fin (n + 1) → ℍ[ℝ]) :
     (ballJ n *ᵥ u) (Fin.last n) = -u (Fin.last n) := by rw [ballJ, Matrix.mulVec_diagonal]; simp
 

@@ -95,35 +95,45 @@ theorem shortIntervalLogSum_def (f : ℕ → ℂ) (x δ : ℝ) :
     shortIntervalLogSum f x δ =
       ∑ n ∈ (Finset.Icc 1 ⌊Real.exp δ * x⌋₊).filter (fun n : ℕ ↦ x < (n : ℝ)),
         f n / (n : ℂ) := by rfl
+
 theorem shortIntervalAvg_def (f : ℕ → ℂ) (x h : ℝ) :
     shortIntervalAvg f x h =
       (1 / (h : ℂ)) *
         ∑ n ∈ (Finset.Icc 1 ⌊x + h⌋₊).filter (fun n : ℕ ↦ x < (n : ℝ)), f n := by rfl
+
 theorem dyadicDirichletPoly_def (f : ℕ → ℂ) (X t : ℝ) :
     dyadicDirichletPoly f X t =
       ∑ n ∈ Finset.Ioc ⌊X⌋₊ ⌊4 * X⌋₊,
         f n * (n : ℂ) ^ (-(1 : ℂ) - Complex.I * (t : ℂ)) := by rfl
+
 theorem shortIntervalVariance_def (f : ℕ → ℂ) (X δ Δ : ℝ) :
     shortIntervalVariance f X δ Δ = ∫ x in Set.Ioc X (2 * X),
       ‖(1 / (δ : ℂ)) * shortIntervalLogSum f x δ -
         (1 / (Δ : ℂ)) * shortIntervalLogSum f x Δ‖ ^ 2 / x := by rfl
+
 theorem shortIntervalKernel_def (h t : ℝ) :
     shortIntervalKernel h t = if t = 0 then 1
       else (Complex.exp (Complex.I * (t : ℂ) * (h : ℂ)) - 1) /
         (Complex.I * (t : ℂ) * (h : ℂ)) := by rfl
+
 theorem shortIntervalKernelDiff_def (δ Δ t : ℝ) :
     shortIntervalKernelDiff δ Δ t = shortIntervalKernel δ t - shortIntervalKernel Δ t := by rfl
 
 @[simp] theorem shortIntervalLogSum_zero_fun (x δ : ℝ) :
     shortIntervalLogSum (fun _ ↦ 0) x δ = 0 := by simp [shortIntervalLogSum_def]
+
 @[simp] theorem shortIntervalAvg_zero_fun (x h : ℝ) :
     shortIntervalAvg (fun _ ↦ 0) x h = 0 := by simp [shortIntervalAvg_def]
+
 @[simp] theorem dyadicDirichletPoly_zero_fun (X t : ℝ) :
     dyadicDirichletPoly (fun _ ↦ 0) X t = 0 := by simp [dyadicDirichletPoly_def]
+
 @[simp] theorem shortIntervalVariance_zero_fun (X δ Δ : ℝ) :
     shortIntervalVariance (fun _ ↦ 0) X δ Δ = 0 := by simp [shortIntervalVariance_def]
+
 @[simp] theorem shortIntervalKernel_zero (h : ℝ) :
     shortIntervalKernel h 0 = 1 := by simp [shortIntervalKernel_def]
+
 @[simp] theorem shortIntervalKernelDiff_zero (δ Δ : ℝ) :
     shortIntervalKernelDiff δ Δ 0 = 0 := by simp [shortIntervalKernelDiff_def]
 

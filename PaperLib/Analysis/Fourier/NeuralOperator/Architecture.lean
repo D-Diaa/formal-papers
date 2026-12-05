@@ -55,13 +55,16 @@ open scoped ComplexConjugate ContDiff Convolution ENNReal InnerProductSpace NNRe
 /-! ### 1. Gaussian Error Linear Unit (`Real.gelu`) -/
 namespace Real
 private def gaussDensity (t : ℝ) : ℝ := Real.exp (-t ^ 2 / 2)
+
 private theorem contDiff_gaussDensity : ContDiff ℝ ∞ gaussDensity :=
   Real.contDiff_exp.comp ((contDiff_id.pow 2).neg.div_const 2)
+
 private theorem hasDerivAt_gaussIntegral (x : ℝ) : HasDerivAt (fun u : ℝ ↦ ∫ t in (0 : ℝ)..u,
     Real.exp (-t ^ 2 / 2)) (Real.exp (-x ^ 2 / 2)) x :=
   let hc : Continuous gaussDensity := contDiff_gaussDensity.continuous
   intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 x)
     hc.stronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
+
 private theorem contDiff_gaussIntegral : ContDiff ℝ ∞ (fun x : ℝ ↦ ∫ t in (0 : ℝ)..x, Real.exp (-t
     ^ 2 / 2)) := by
   rw [contDiff_infty]; intro k; cases k with
@@ -74,6 +77,7 @@ private theorem contDiff_gaussIntegral : ContDiff ℝ ∞ (fun x : ℝ ↦ ∫ t
       rw [show deriv (fun u : ℝ ↦ ∫ t in (0 : ℝ)..u, Real.exp (-t ^ 2 / 2)) = gaussDensity from
         funext fun x ↦ (hasDerivAt_gaussIntegral x).deriv]
       exact contDiff_gaussDensity.of_le (by simp)
+
 /-- Integral representation of `Real.standardNormalCDF`:
 `\Phi(x) = 1/2 + (1/\sqrt{2\pi}) \int_0^x e^{-t^2/2}\,dt`. -/
 theorem standardNormalCDF_eq_half_add_integral (x : ℝ) :
@@ -96,20 +100,24 @@ theorem standardNormalCDF_eq_half_add_integral (x : ℝ) :
     simp [g, standardNormalCDF_zero]
   dsimp only [g] at hconst
   linarith [hconst.trans h0]
+
 /-- Integral representation of `Real.gelu`:
 `\mathrm{GELU}(x) = x(1/2 + (1/\sqrt{2\pi}) \int_0^x e^{-t^2/2}\,dt)`. -/
 theorem gelu_eq_integral (x : ℝ) :
     gelu x =
       x * (1 / 2 + (1 / Real.sqrt (2 * Real.pi)) * ∫ t in (0 : ℝ)..x, Real.exp (-t ^ 2 / 2)) := by
   rw [gelu_def, standardNormalCDF_eq_half_add_integral]
+
 private theorem gelu_eq_integral_fn :
     gelu = fun x : ℝ ↦
       x * (1 / 2 + (1 / Real.sqrt (2 * Real.pi)) * ∫ t in (0 : ℝ)..x, Real.exp (-t ^ 2 / 2)) :=
   funext gelu_eq_integral
+
 /-- `Real.gelu` is infinitely differentiable (`C^∞`) on `ℝ`. -/
 theorem contDiff_gelu : ContDiff ℝ ∞ gelu := by
   rw [gelu_eq_integral_fn]
   exact contDiff_id.mul (contDiff_const.add (contDiff_const.mul contDiff_gaussIntegral))
+
 private theorem hasDerivAt_gelu_integral (x : ℝ) : HasDerivAt gelu (1 / 2 + (1 / Real.sqrt (2 *
     Real.pi)) * (∫ t in (0 : ℝ)..x, Real.exp (-t ^ 2 / 2)) + x * ((1 / Real.sqrt (2 * Real.pi)) *
     Real.exp (-x ^ 2 / 2))) x := by
@@ -121,11 +129,13 @@ private theorem hasDerivAt_gelu_integral (x : ℝ) : HasDerivAt gelu (1 / 2 + (1
       Real.exp (-x ^ 2 / 2))) x := (hasDerivAt_id' x).mul hg
   rw [gelu_eq_integral_fn]
   simpa only [one_mul, g] using hmul
+
 private theorem deriv_gelu_eq (x : ℝ) :
     deriv gelu x =
       1 / 2 + (1 / Real.sqrt (2 * Real.pi)) * (∫ t in (0 : ℝ)..x, Real.exp (-t ^ 2 / 2)) +
         x * ((1 / Real.sqrt (2 * Real.pi)) * Real.exp (-x ^ 2 / 2)) :=
   (hasDerivAt_gelu_integral x).deriv
+
 private theorem hasDerivAt_deriv_gelu (x : ℝ) : HasDerivAt (deriv gelu) ((2 - x ^ 2) / Real.sqrt (2
     * Real.pi) * Real.exp (-x ^ 2 / 2)) x := by
   rw [show deriv gelu = fun u : ℝ ↦ 1 / 2 + (1 / Real.sqrt (2 * Real.pi)) * (∫ t in (0 : ℝ)..u,
@@ -151,6 +161,7 @@ private theorem hasDerivAt_deriv_gelu (x : ℝ) : HasDerivAt (deriv gelu) ((2 - 
       (1 / Real.sqrt (2 * Real.pi)) * (∫ t in (0 : ℝ)..u, Real.exp (-t ^ 2 / 2)) +
         u * ((1 / Real.sqrt (2 * Real.pi)) * Real.exp (-u ^ 2 / 2))) _ x := h1.add h2
   convert hsum using 1; ring
+
 private theorem abs_gaussIntegral_le (x : ℝ) :
     |∫ t in (0 : ℝ)..x, Real.exp (-t ^ 2 / 2)| ≤ Real.exp (1 / 2) := by
   have h_nonneg : ∀ y : ℝ, 0 ≤ y →
@@ -187,6 +198,7 @@ private theorem abs_gaussIntegral_le (x : ℝ) :
     simp only [neg_zero, neg_neg, neg_sq] at hneg
     rw [intervalIntegral.integral_symm x 0, abs_neg, ← hneg]
     exact h_nonneg (-x) (by linarith)
+
 /-- `Real.gelu` is globally Lipschitz continuous on `ℝ`. -/
 theorem exists_lipschitzWith_gelu : ∃ K : ℝ≥0, LipschitzWith K gelu := by
   let C : ℝ := 1 / 2 + (1 / Real.sqrt (2 * Real.pi)) * (Real.exp (1 / 2) + 1)
@@ -217,6 +229,7 @@ theorem exists_lipschitzWith_gelu : ∃ K : ℝ≥0, LipschitzWith K gelu := by
     rw [abs_mul, abs_mul, abs_of_pos hsqrt_pos, abs_of_pos (Real.exp_pos _)]; nlinarith
   have habs_half : |(1 / 2 : ℝ)| = 1 / 2 := by norm_num
   dsimp only [C]; linarith
+
 private theorem hasDerivAt_poly_eval (p : ℝ[X]) (x : ℝ) : HasDerivAt (fun u : ℝ ↦ p.eval u)
     (p.derivative.eval x) x := by
   induction p using Polynomial.induction_on' with
@@ -236,6 +249,7 @@ private theorem hasDerivAt_poly_eval (p : ℝ[X]) (x : ℝ) : HasDerivAt (fun u 
                 simp [pow_succ]; ring
       simp only [Polynomial.eval_monomial, Polynomial.derivative_monomial]
       convert (hpow n).const_mul a using 1; ring
+
 /-- `Real.gelu` does not coincide on `ℝ` with any polynomial `p : ℝ[X]`. -/
 theorem not_exists_polynomial_gelu : ¬ ∃ p : Polynomial ℝ, ∀ x : ℝ, gelu x = p.eval x := by
   rintro ⟨p, hp⟩
@@ -276,6 +290,7 @@ theorem not_exists_polynomial_gelu : ¬ ∃ p : Polynomial ℝ, ∀ x : ℝ, gel
   have h2_val : q.eval (Real.sqrt 2) = 0 := by
     rw [hderiv2 (Real.sqrt 2), Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; ring
   linarith [div_pos zero_lt_two (Real.sqrt_pos.2 Real.two_pi_pos)]
+
 /-- **GELU is Tauber–Wiener**: the Gaussian error linear unit satisfies
 `PaperLib.Real.IsTauberWiener`. -/
 theorem isTauberWiener_gelu : PaperLib.Real.IsTauberWiener gelu :=
@@ -291,6 +306,7 @@ private theorem isNegInvariant_unitAddTorus (d : ℕ) :
   have : (volume : Measure UnitAddCircle).IsNegInvariant :=
     Measure.IsAddHaarMeasure.isNegInvariant_of_innerRegular (volume : Measure UnitAddCircle)
   infer_instance
+
 /-- **Matrix-valued periodic convolution** on `UnitAddTorus (Fin d)` with respect to normalized
 Haar probability measure `volume`: `(matrixTorusConv κ v x) i = ∑ j : Fin m, ∫ y, κ i j (x - y) *
 (v y) j`. -/
@@ -298,33 +314,39 @@ def matrixTorusConv {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fi
     UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)) (x : UnitAddTorus (Fin d)) : EuclideanSpace ℝ
     (Fin n) :=
   WithLp.toLp 2 fun i ↦ ∑ j : Fin m, ∫ y : UnitAddTorus (Fin d), κ i j (x - y) * (v y) j
+
 /-- Definitional unfolding of `UnitAddTorus.matrixTorusConv`. -/
 theorem matrixTorusConv_def {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d) → ℝ)) (v
     : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)) (x : UnitAddTorus (Fin d)) : matrixTorusConv
     κ v x = WithLp.toLp 2 fun i ↦ ∑ j : Fin m, ∫ y : UnitAddTorus (Fin d), κ i j (x - y) * (v y) j
     := by
   rfl
+
 /-- Coordinatewise evaluation of `UnitAddTorus.matrixTorusConv`. -/
 @[simp, grind =]
 theorem matrixTorusConv_apply {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d) → ℝ))
     (v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)) (x : UnitAddTorus (Fin d)) (i : Fin n) :
     (matrixTorusConv κ v x) i = ∑ j : Fin m, ∫ y : UnitAddTorus (Fin d), κ i j (x - y) * (v y) j :=
     by rfl
+
 /-- Zero kernel gives identically zero `matrixTorusConv`. -/
 @[simp, grind =]
 theorem matrixTorusConv_zero_left {d m n : ℕ} (v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m))
     (x : UnitAddTorus (Fin d)) : matrixTorusConv (0 : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d)
     → ℝ)) v x = 0 := by
   ext i; simp [matrixTorusConv_apply]
+
 /-- Zero input field gives identically zero `matrixTorusConv`. -/
 @[simp, grind =]
 theorem matrixTorusConv_zero_right {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d) →
     ℝ)) (x : UnitAddTorus (Fin d)) : matrixTorusConv κ 0 x = 0 := by
   ext i; simp [matrixTorusConv_apply]
+
 private theorem memLp_coord {d m : ℕ} {v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)} (hv :
     MemLp v 2 (volume : Measure (UnitAddTorus (Fin d)))) (j : Fin m) : MemLp (fun y ↦ (v y) j) 2
     (volume : Measure (UnitAddTorus (Fin d))) :=
   (EuclideanSpace.proj j : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).comp_memLp' hv
+
 /-- Pointwise everywhere congruence of `matrixTorusConv` under almost-everywhere modifications of
 the kernel and input field. -/
 theorem matrixTorusConv_congr_ae {d m n : ℕ} {κ₁ κ₂ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d)
@@ -340,12 +362,14 @@ theorem matrixTorusConv_congr_ae {d m n : ℕ} {κ₁ κ₂ : Matrix (Fin n) (Fi
   filter_upwards [hshift, hv] with y hy1 hy2
   dsimp only [Function.comp_apply] at hy1 ⊢
   rw [hy1, hy2]
+
 private theorem memLp_shift_sub {d : ℕ} {f : UnitAddTorus (Fin d) → ℝ} (hf : MemLp f 2 (volume :
     Measure (UnitAddTorus (Fin d)))) (x : UnitAddTorus (Fin d)) : MemLp (fun y : UnitAddTorus (Fin
     d) ↦ f (x - y)) 2 (volume : Measure (UnitAddTorus (Fin d))) := by
   have : (volume : Measure (UnitAddTorus (Fin d))).IsNegInvariant := isNegInvariant_unitAddTorus d
   exact hf.comp_measurePreserving
     ((volume : Measure (UnitAddTorus (Fin d))).measurePreserving_sub_left x)
+
 private theorem norm_toLp_shift_sub_eq {d : ℕ} {f : UnitAddTorus (Fin d) → ℝ} (hf : MemLp f 2
     (volume : Measure (UnitAddTorus (Fin d)))) (x : UnitAddTorus (Fin d)) : ‖(memLp_shift_sub hf
     x).toLp (fun y ↦ f (x - y))‖ = ‖hf.toLp f‖ := by
@@ -365,6 +389,7 @@ private theorem norm_toLp_shift_sub_eq {d : ℕ} {f : UnitAddTorus (Fin d) → �
     exact integral_sub_left_eq_self (fun y : UnitAddTorus (Fin d) ↦ ⟪f y, f y⟫_ℝ) volume x
   nlinarith [norm_nonneg ((memLp_shift_sub hf x).toLp (fun y ↦ f (x - y))),
     norm_nonneg (hf.toLp f)]
+
 private theorem abs_entry_conv_le {d : ℕ} {f g : UnitAddTorus (Fin d) → ℝ}
     (hf : MemLp f 2 (volume : Measure (UnitAddTorus (Fin d))))
     (hg : MemLp g 2 (volume : Measure (UnitAddTorus (Fin d)))) (x : UnitAddTorus (Fin d)) :
@@ -376,6 +401,7 @@ private theorem abs_entry_conv_le {d : ℕ} {f g : UnitAddTorus (Fin d) → ℝ}
     filter_upwards [MemLp.coeFn_toLp (memLp_shift_sub hf x), MemLp.coeFn_toLp hg] with y hy1 hy2
     simp [F, G, hy1, hy2, mul_comm]
   rw [heq]; exact (abs_real_inner_le_norm F G).trans_eq (by rw [norm_toLp_shift_sub_eq hf x])
+
 private theorem integrable_shift_mul {d : ℕ} {f g : UnitAddTorus (Fin d) → ℝ} (hf : MemLp f 2
     (volume : Measure (UnitAddTorus (Fin d)))) (hg : MemLp g 2 (volume : Measure (UnitAddTorus (Fin
     d)))) (x : UnitAddTorus (Fin d)) : Integrable (fun y : UnitAddTorus (Fin d) ↦ f (x - y) * g y)
@@ -384,6 +410,7 @@ private theorem integrable_shift_mul {d : ℕ} {f g : UnitAddTorus (Fin d) → �
     (hg.toLp g)).congr ?_
   filter_upwards [MemLp.coeFn_toLp (memLp_shift_sub hf x), MemLp.coeFn_toLp hg] with y hy1 hy2
   simp [hy1, hy2, mul_comm]
+
 private theorem integrable_finset_sum_fn {α ι E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     {μ : Measure α} (s : Finset ι) {f : ι → α → E} (hf : ∀ i ∈ s, Integrable (f i) μ) : Integrable
     (fun x ↦ ∑ i ∈ s, f i x) μ := by
@@ -394,6 +421,7 @@ private theorem integrable_finset_sum_fn {α ι E : Type*} [MeasurableSpace α] 
       simp_rw [Finset.sum_insert ha]
       exact (hf a (Finset.mem_insert_self a s)).add
         (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private theorem sum_coord_norm_sq_eq {d m : ℕ} {v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin
     m)} (hv : MemLp v 2 (volume : Measure (UnitAddTorus (Fin d)))) : ∑ j : Fin m, ‖(memLp_coord hv
     j).toLp (fun y ↦ (v y) j)‖ ^ 2 = ‖hv.toLp v‖ ^ 2 := by
@@ -411,6 +439,7 @@ private theorem sum_coord_norm_sq_eq {d m : ℕ} {v : UnitAddTorus (Fin d) → E
   filter_upwards [MemLp.coeFn_toLp hv] with y hy
   rw [hy, real_inner_self_eq_norm_sq, EuclideanSpace.norm_sq_eq]
   simp [Real.norm_eq_abs, sq_abs]
+
 /-- Pointwise Cauchy–Schwarz Frobenius norm bound for `matrixTorusConv`: `‖matrixTorusConv κ v x‖ ≤
 √(∑ i, ∑ j, ‖κ i j‖_{L²}²) * ‖v‖_{L²}`. -/
 theorem norm_matrixTorusConv_le {d m n : ℕ} {κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d) → ℝ)}
@@ -444,6 +473,7 @@ theorem norm_matrixTorusConv_le {d m n : ℕ} {κ : Matrix (Fin n) (Fin m) (Unit
     exact (Finset.sum_le_sum fun i _ ↦ hrow i).trans_eq (Finset.sum_mul _ _ _).symm
   nlinarith [norm_nonneg (matrixTorusConv κ v x),
     mul_nonneg (Real.sqrt_nonneg F) (norm_nonneg (hv.toLp v))]
+
 private theorem integrable_entry_conv {d : ℕ} {f g : UnitAddTorus (Fin d) → ℝ} (hf : Integrable f
     volume) (hg : Integrable g volume) : Integrable (fun x : UnitAddTorus (Fin d) ↦ ∫ y :
     UnitAddTorus (Fin d), f (x - y) * g y) volume := by
@@ -451,12 +481,15 @@ private theorem integrable_entry_conv {d : ℕ} {f g : UnitAddTorus (Fin d) → 
       (g ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] f) := by
     ext x; simp only [convolution_def, ContinuousLinearMap.mul_apply', mul_comm]
   rw [heq]; exact hg.integrable_convolution (ContinuousLinearMap.mul ℝ ℝ) hf
+
 private def singleChannelCLM {n : ℕ} (i : Fin n) : ℝ →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   (ContinuousLinearMap.id ℝ ℝ).smulRight (EuclideanSpace.single i (1 : ℝ))
+
 private theorem singleChannelCLM_apply {n : ℕ} (i : Fin n) (c : ℝ) (j : Fin n) :
     (singleChannelCLM i c) j = if j = i then c else 0 := by
   change (c • EuclideanSpace.single i (1 : ℝ)) j = _
   by_cases h : j = i <;> simp [EuclideanSpace.single, h]
+
 private theorem piLp_finset_sum_apply {ι α : Type*} (s : Finset ι)
     (f : ι → EuclideanSpace ℝ α) (i : α) :
     (∑ j ∈ s, f j) i = ∑ j ∈ s, f j i := by
@@ -464,6 +497,7 @@ private theorem piLp_finset_sum_apply {ι α : Type*} (s : Finset ι)
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+
 /-- Integrability of `matrixTorusConv κ v` when all entries of `κ` and `v` are integrable. -/
 theorem integrable_matrixTorusConv {d m n : ℕ} {κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d) →
     ℝ)} {v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)} (hκ : ∀ i j, Integrable (κ i j)
@@ -481,6 +515,7 @@ theorem integrable_matrixTorusConv {d m n : ℕ} {κ : Matrix (Fin n) (Fin m) (U
     (fun b _ hbi ↦ by simp [singleChannelCLM_apply, hbi.symm])
     (fun hi ↦ absurd (Finset.mem_univ i) hi)]
   simp [singleChannelCLM_apply]
+
 /-- `MemLp` regularity of `matrixTorusConv κ v` in `L²` when `κ` and `v` have `L²` entries. -/
 theorem memLp_matrixTorusConv {d m n : ℕ} {κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d) → ℝ)}
     {v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)} (hκ : ∀ i j, MemLp (κ i j) 2 (volume :
@@ -491,6 +526,7 @@ theorem memLp_matrixTorusConv {d m n : ℕ} {κ : Matrix (Fin n) (Fin m) (UnitAd
       (hv.integrable one_le_two)).aestronglyMeasurable
     (Real.sqrt (∑ i : Fin n, ∑ j : Fin m, ‖(hκ i j).toLp (κ i j)‖ ^ 2) * ‖hv.toLp v‖)
     (Eventually.of_forall (norm_matrixTorusConv_le hκ hv))
+
 private theorem mFourierCoeff_ofReal_eq_torusCoeff {d : ℕ} {f : UnitAddTorus (Fin d) → ℝ} (hf :
     Integrable f volume) (k : Fin d → ℤ) : mFourierCoeff (fun z ↦ (f z : ℂ)) k = ((torusCosCoeff f
     k : ℝ) : ℂ) + ((torusSinCoeff f k : ℝ) : ℂ) * I := by
@@ -512,6 +548,7 @@ private theorem mFourierCoeff_ofReal_eq_torusCoeff {d : ℕ} {f : UnitAddTorus (
     h2).mul_const I), integral_mul_const, Complex.ofRealCLM.integral_comp_comm h1,
     Complex.ofRealCLM.integral_comp_comm h2]
   simp only [Complex.ofRealCLM_apply, smul_eq_mul]
+
 private theorem torusCoeff_entry_conv {d m : ℕ} {f : UnitAddTorus (Fin d) → ℝ} {v : UnitAddTorus
     (Fin d) → EuclideanSpace ℝ (Fin m)} (hf : Integrable f volume) (hv : Integrable v volume) (k :
     Fin d → ℤ) (j : Fin m) : torusCosCoeff (fun x ↦ ∫ y, f (x - y) * (v y) j) k = torusCosCoeff f k
@@ -542,6 +579,7 @@ private theorem torusCoeff_entry_conv {d m : ℕ} {f : UnitAddTorus (Fin d) → 
   simp only [add_re, mul_re, add_im, mul_im, ofReal_re, ofReal_im, I_re, I_im] at hre him
   rw [hpj_cos, hpj_sin] at hre him
   exact ⟨by linarith, by linarith⟩
+
 /-- **Cosine Fourier multiplier identity** for `matrixTorusConv`. -/
 theorem torusCosCoeff_matrixTorusConv {d m n : ℕ} {κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d)
     → ℝ)} {v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)} (hκ : ∀ i j, Integrable (κ i j)
@@ -565,6 +603,7 @@ theorem torusCosCoeff_matrixTorusConv {d m n : ℕ} {κ : Matrix (Fin n) (Fin m)
           k).trans (congrArg _ ih)
   exact (hsum Finset.univ).trans
     (Finset.sum_congr rfl fun j _ ↦ (torusCoeff_entry_conv (hκ i j) hv k j).1)
+
 /-- **Sine Fourier multiplier identity** for `matrixTorusConv`. -/
 theorem torusSinCoeff_matrixTorusConv {d m n : ℕ} {κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d)
     → ℝ)} {v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)} (hκ : ∀ i j, Integrable (κ i j)
@@ -588,6 +627,7 @@ theorem torusSinCoeff_matrixTorusConv {d m n : ℕ} {κ : Matrix (Fin n) (Fin m)
           k).trans (congrArg _ ih)
   exact (hsum Finset.univ).trans
     (Finset.sum_congr rfl fun j _ ↦ (torusCoeff_entry_conv (hκ i j) hv k j).2)
+
 /-- Linearity of `matrixTorusConv` in the input field under `L²` integrability. -/
 theorem matrixTorusConv_add {d m n : ℕ}
     {κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d) → ℝ)}
@@ -655,6 +695,7 @@ private def spectralConvLM {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTo
     rw [show (fun y : UnitAddTorus (Fin d) ↦ κij (x - y) * ((c • (u : _ → _)) y) j) =
       fun y ↦ c * (κij (x - y) * (u y) j) by
       funext y; simp only [Pi.smul_apply, PiLp.smul_apply, smul_eq_mul]; ring, integral_const_mul]
+
 /-- **Continuous linear spectral convolution operator** on `L²(\mathbb{T}^d; \mathbb{R}^m)`
 associated with an `L²` matrix kernel `κ`. -/
 def spectralConvCLM {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d) → ℝ)) (hκ : ∀ i
@@ -678,17 +719,20 @@ def spectralConvCLM {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fi
         rw [real_inner_self_eq_norm_sq, hx, ← hv_eq]
         exact pow_le_pow_left₀ (norm_nonneg _) (norm_matrixTorusConv_le hκ hv x) 2
       change ‖w‖ ≤ C * ‖v‖; nlinarith [norm_nonneg w, mul_nonneg hC0 (norm_nonneg v)]
+
 /-- Almost-everywhere evaluation of `spectralConvCLM` agrees with `matrixTorusConv`. -/
 theorem coeFn_spectralConvCLM {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d) → ℝ))
     (hκ : ∀ i j, MemLp (κ i j) 2 (volume : Measure (UnitAddTorus (Fin d)))) (v : Lp (EuclideanSpace
     ℝ (Fin m)) 2 (volume : Measure (UnitAddTorus (Fin d)))) : (spectralConvCLM κ hκ v :
     UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin n)) =ᵐ[volume] matrixTorusConv κ v :=
   MemLp.coeFn_toLp (memLp_matrixTorusConv hκ (Lp.memLp v))
+
 /-- Operator-norm bound for `spectralConvCLM`. -/
 theorem opNorm_spectralConvCLM_le {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d) →
     ℝ)) (hκ : ∀ i j, MemLp (κ i j) 2 (volume : Measure (UnitAddTorus (Fin d)))) : ‖spectralConvCLM
     κ hκ‖ ≤ Real.sqrt (∑ i : Fin n, ∑ j : Fin m, ‖(hκ i j).toLp (κ i j)‖ ^ 2) :=
   LinearMap.mkContinuous_norm_le _ (Real.sqrt_nonneg _) _
+
 /-- Cosine Fourier multiplier formula for `spectralConvCLM`. -/
 theorem torusCosCoeff_spectralConvCLM {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d)
     → ℝ)) (hκ : ∀ i j, MemLp (κ i j) 2 (volume : Measure (UnitAddTorus (Fin d)))) (v : Lp
@@ -698,6 +742,7 @@ theorem torusCosCoeff_spectralConvCLM {d m n : ℕ} (κ : Matrix (Fin n) (Fin m)
   rw [torusCosCoeff_congr_ae (coeFn_spectralConvCLM κ hκ v) k]
   exact torusCosCoeff_matrixTorusConv (fun i' j' ↦ (hκ i' j').integrable one_le_two)
     ((Lp.memLp v).integrable one_le_two) k i
+
 /-- Sine Fourier multiplier formula for `spectralConvCLM`. -/
 theorem torusSinCoeff_spectralConvCLM {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d)
     → ℝ)) (hκ : ∀ i j, MemLp (κ i j) 2 (volume : Measure (UnitAddTorus (Fin d)))) (v : Lp
@@ -733,23 +778,27 @@ def evalFn {d m n : ℕ} (σ : ℝ → ℝ) (L : FourierLayer d m n) (v : UnitAd
     EuclideanSpace ℝ (Fin m)) (x : UnitAddTorus (Fin d)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦
     σ ((L.weight.mulVec (WithLp.ofLp (v x))) i + (matrixTorusConv L.kernel v x) i + (L.bias x) i)
+
 /-- Definitional unfolding of `FourierLayer.evalFn`. -/
 theorem evalFn_def {d m n : ℕ} (σ : ℝ → ℝ) (L : FourierLayer d m n) (v : UnitAddTorus (Fin d) →
     EuclideanSpace ℝ (Fin m)) (x : UnitAddTorus (Fin d)) : L.evalFn σ v x = WithLp.toLp 2 fun i ↦ σ
     ((L.weight.mulVec (WithLp.ofLp (v x))) i + (matrixTorusConv L.kernel v x) i + (L.bias x) i) :=
     by rfl
+
 /-- Coordinatewise evaluation of `FourierLayer.evalFn`. -/
 @[simp, grind =]
 theorem evalFn_apply {d m n : ℕ} (σ : ℝ → ℝ) (L : FourierLayer d m n) (v : UnitAddTorus (Fin d) →
     EuclideanSpace ℝ (Fin m)) (x : UnitAddTorus (Fin d)) (i : Fin n) : (L.evalFn σ v x) i = σ
     ((L.weight.mulVec (WithLp.ofLp (v x))) i + (matrixTorusConv L.kernel v x) i + (L.bias x) i) :=
     by rfl
+
 /-- Almost-everywhere congruence of `FourierLayer.evalFn` for any activation `σ`. -/
 theorem evalFn_congr_ae {d m n : ℕ} (σ : ℝ → ℝ) (L : FourierLayer d m n) {v₁ v₂ : UnitAddTorus (Fin
     d) → EuclideanSpace ℝ (Fin m)} (hv : v₁ =ᵐ[volume] v₂) : L.evalFn σ v₁ =ᵐ[volume] L.evalFn σ v₂
     := by
   filter_upwards [hv] with x hx
   ext i; simp only [evalFn_apply, hx, matrixTorusConv_congr_ae (fun _ _ ↦ EventuallyEq.rfl) hv x]
+
 /-- When `L.weight = 0`, `L.evalFn σ v` is pointwise everywhere independent of the
 almost-everywhere representative of `v`. -/
 theorem evalFn_eq_of_ae_eq_of_weight_zero {d m n : ℕ} (σ : ℝ → ℝ) (L : FourierLayer d m n) (hw :
@@ -770,16 +819,20 @@ namespace FourierChain
 def length {d : ℕ} : {m n : ℕ} → FourierChain d m n → ℕ
   | _, _, single _ => 1
   | _, _, cons _ tail => tail.length + 1
+
 /-- Depth of a `single` `FourierChain` is `1`. -/
 @[simp, grind =]
 theorem length_single {d m n : ℕ} (L : FourierLayer d m n) : (single L).length = 1 := by rfl
+
 /-- Depth of `cons head tail` is `tail.length + 1`. -/
 @[simp, grind =]
 theorem length_cons {d m k n : ℕ} (head : FourierLayer d m k) (tail : FourierChain d k n) : (cons
     head tail).length = tail.length + 1 := by rfl
+
 /-- Every `FourierChain` has positive depth `1 ≤ c.length`. -/
 theorem length_pos {d m n : ℕ} (c : FourierChain d m n) : 1 ≤ c.length := by
   cases c <;> simp
+
 /-- Pointwise evaluation of a `FourierChain` with activation `σ : ℝ → ℝ`. -/
 def evalFn {d : ℕ} (σ : ℝ → ℝ) :
     {m n : ℕ} → FourierChain d m n →
@@ -787,15 +840,18 @@ def evalFn {d : ℕ} (σ : ℝ → ℝ) :
         (UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin n))
   | _, _, single L, v => L.evalFn σ v
   | _, _, cons head tail, v => tail.evalFn σ (head.evalFn σ v)
+
 /-- Evaluation of `FourierChain.single`. -/
 @[simp, grind =]
 theorem evalFn_single {d m n : ℕ} (σ : ℝ → ℝ) (L : FourierLayer d m n) (v : UnitAddTorus (Fin d) →
     EuclideanSpace ℝ (Fin m)) : (single L).evalFn σ v = L.evalFn σ v := by rfl
+
 /-- Evaluation of `FourierChain.cons`. -/
 @[simp, grind =]
 theorem evalFn_cons {d m k n : ℕ} (σ : ℝ → ℝ) (head : FourierLayer d m k) (tail : FourierChain d k
     n) (v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)) : (cons head tail).evalFn σ v =
     tail.evalFn σ (head.evalFn σ v) := by rfl
+
 /-- Almost-everywhere congruence of `FourierChain.evalFn` for any activation `σ`. -/
 theorem evalFn_congr_ae {d m n : ℕ} (σ : ℝ → ℝ) (c : FourierChain d m n) {v₁ v₂ : UnitAddTorus (Fin
     d) → EuclideanSpace ℝ (Fin m)} (hv : v₁ =ᵐ[volume] v₂) : c.evalFn σ v₁ =ᵐ[volume] c.evalFn σ v₂
@@ -803,18 +859,22 @@ theorem evalFn_congr_ae {d m n : ℕ} (σ : ℝ → ℝ) (c : FourierChain d m n
   induction c with
   | single L => exact L.evalFn_congr_ae σ hv
   | cons head tail ih => exact ih (head.evalFn_congr_ae σ hv)
+
 /-- Predicate stating that the first Fourier layer in the chain has local weight `0`. -/
 def FirstWeightZero {d : ℕ} : {m n : ℕ} → FourierChain d m n → Prop
   | _, _, single L => L.weight = 0
   | _, _, cons head _ => head.weight = 0
+
 /-- `FirstWeightZero` on `FourierChain.single`. -/
 @[simp, grind =]
 theorem firstWeightZero_single {d m n : ℕ} (L : FourierLayer d m n) : (single L).FirstWeightZero ↔
     L.weight = 0 := by rfl
+
 /-- `FirstWeightZero` on `FourierChain.cons`. -/
 @[simp, grind =]
 theorem firstWeightZero_cons {d m k n : ℕ} (head : FourierLayer d m k) (tail : FourierChain d k n)
     : (cons head tail).FirstWeightZero ↔ head.weight = 0 := by rfl
+
 /-- When the first layer has `weight = 0`, `c.evalFn σ v` is pointwise everywhere independent of
 the almost-everywhere representative of `v`. -/
 theorem evalFn_eq_of_ae_eq_of_firstWeightZero {d m n : ℕ} (σ : ℝ → ℝ) (c : FourierChain d m n) (hw
@@ -849,61 +909,75 @@ structure FourierNeuralOperator (d d_a d_u : ℕ) where
 namespace FourierNeuralOperator
 /-- Number of Fourier layers $L \ge 1$ in `N`. -/
 def length {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u) : ℕ := N.chain.length
+
 /-- Definitional unfolding of `FourierNeuralOperator.length`. -/
 theorem length_def {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u) : N.length =
     N.chain.length := by rfl
+
 /-- Pointwise lifting map $P(v)(x) = R_{\mathrm{lift}} v(x) + c_{\mathrm{lift}}$. -/
 def liftFn {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u) (v : UnitAddTorus (Fin d) →
     EuclideanSpace ℝ (Fin d_a)) (x : UnitAddTorus (Fin d)) : EuclideanSpace ℝ (Fin N.latentIn) :=
   WithLp.toLp 2 (N.lift.eval (WithLp.ofLp (v x)))
+
 /-- Definitional unfolding of `FourierNeuralOperator.liftFn`. -/
 theorem liftFn_def {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u)
     (v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin d_a)) (x : UnitAddTorus (Fin d)) :
     N.liftFn v x = WithLp.toLp 2 (N.lift.eval (WithLp.ofLp (v x))) := by rfl
+
 /-- Pointwise evaluation of `FourierNeuralOperator.liftFn`. -/
 @[simp, grind =]
 theorem liftFn_apply {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u)
     (v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin d_a)) (x : UnitAddTorus (Fin d)) :
     N.liftFn v x = WithLp.toLp 2 (N.lift.eval (WithLp.ofLp (v x))) := by rfl
+
 /-- Pointwise projection map $Q(w)(x) = R_{\mathrm{proj}} w(x) + c_{\mathrm{proj}}$. -/
 def projFn {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u) (w : UnitAddTorus (Fin d) →
     EuclideanSpace ℝ (Fin N.latentOut)) (x : UnitAddTorus (Fin d)) : EuclideanSpace ℝ (Fin d_u) :=
   WithLp.toLp 2 (N.proj.eval (WithLp.ofLp (w x)))
+
 /-- Definitional unfolding of `FourierNeuralOperator.projFn`. -/
 theorem projFn_def {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u)
     (w : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin N.latentOut)) (x : UnitAddTorus (Fin d)) :
     N.projFn w x = WithLp.toLp 2 (N.proj.eval (WithLp.ofLp (w x))) := by rfl
+
 /-- Pointwise evaluation of `FourierNeuralOperator.projFn`. -/
 @[simp, grind =]
 theorem projFn_apply {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u)
     (w : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin N.latentOut)) (x : UnitAddTorus (Fin d)) :
     N.projFn w x = WithLp.toLp 2 (N.proj.eval (WithLp.ofLp (w x))) := by rfl
+
 /-- Pointwise evaluation $(Q \circ K_L \circ \cdots \circ K_1 \circ P)(v)$ of a
 `FourierNeuralOperator` with scalar activation `σ : ℝ → ℝ`. -/
 def evalFn {d d_a d_u : ℕ} (σ : ℝ → ℝ) (N : FourierNeuralOperator d d_a d_u) (v : UnitAddTorus (Fin
     d) → EuclideanSpace ℝ (Fin d_a)) : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin d_u) :=
   N.projFn (N.chain.evalFn σ (N.liftFn v))
+
 /-- Definitional unfolding of `FourierNeuralOperator.evalFn`. -/
 theorem evalFn_def {d d_a d_u : ℕ} (σ : ℝ → ℝ) (N : FourierNeuralOperator d d_a d_u) (v :
     UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin d_a)) : N.evalFn σ v = N.projFn (N.chain.evalFn σ
     (N.liftFn v)) := by rfl
+
 /-- Pointwise evaluation formula for `FourierNeuralOperator.evalFn`. -/
 @[simp, grind =]
 theorem evalFn_apply {d d_a d_u : ℕ} (σ : ℝ → ℝ) (N : FourierNeuralOperator d d_a d_u) (v :
     UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin d_a)) (x : UnitAddTorus (Fin d)) : N.evalFn σ v x
     = WithLp.toLp 2 (N.proj.eval (WithLp.ofLp (N.chain.evalFn σ (N.liftFn v) x))) := by rfl
+
 /-- Almost-everywhere congruence of `FourierNeuralOperator.evalFn` for any activation `σ`. -/
 theorem evalFn_congr_ae {d d_a d_u : ℕ} (σ : ℝ → ℝ) (N : FourierNeuralOperator d d_a d_u) {v₁ v₂ :
     UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin d_a)} (hv : v₁ =ᵐ[volume] v₂) : N.evalFn σ v₁
     =ᵐ[volume] N.evalFn σ v₂ := by
   have hlift : N.liftFn v₁ =ᵐ[volume] N.liftFn v₂ := hv.mono fun x hx ↦ by simp [liftFn, hx]
   exact (N.chain.evalFn_congr_ae σ hlift).mono fun x hx ↦ by simp [evalFn_apply, hx]
+
 /-- Predicate stating that the first Fourier layer of `N` has local weight `0`. -/
 def FirstWeightZero {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u) : Prop :=
   N.chain.FirstWeightZero
+
 /-- Definitional unfolding of `FourierNeuralOperator.FirstWeightZero`. -/
 theorem firstWeightZero_def {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u) :
     N.FirstWeightZero ↔ N.chain.FirstWeightZero := by rfl
+
 /-- **Representative independence**: when `N.FirstWeightZero` holds (the first Fourier layer has
 `weight = 0`), `N.evalFn σ v` is pointwise everywhere independent of the almost-everywhere
 representative of `v`. -/

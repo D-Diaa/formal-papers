@@ -367,25 +367,33 @@ variable {hA : IsAssociationScheme i₀ A} [DecidableEq J] {j₀ : J} {E : J →
 /-- Each primitive idempotent $E_j$ lies in the Bose--Mesner subspace. -/
 lemma mem_boseMesner (hE : hA.IsPrimitiveIdempotentBasis j₀ E) (j : J) :
     E j ∈ hA.boseMesnerSubmodule := hE.1 j
+
 /-- The primitive idempotents span the Bose--Mesner subspace. -/
 lemma span_eq (hE : hA.IsPrimitiveIdempotentBasis j₀ E) :
     Submodule.span ℂ (Set.range E) = hA.boseMesnerSubmodule := hE.2.1
+
 /-- Every primitive idempotent $E_j$ is nonzero. -/
 lemma ne_zero (hE : hA.IsPrimitiveIdempotentBasis j₀ E) (j : J) : E j ≠ 0 := hE.2.2.1 j
+
 /-- Every primitive idempotent $E_j$ is Hermitian. -/
 lemma isHermitian (hE : hA.IsPrimitiveIdempotentBasis j₀ E) (j : J) : (E j).IsHermitian :=
   hE.2.2.2.1 j
+
 /-- Pairwise orthogonality and idempotence: $E_j E_\ell = \delta_{j, \ell} E_j$. -/
 lemma mul_eq (hE : hA.IsPrimitiveIdempotentBasis j₀ E) (j l : J) :
     E j * E l = if j = l then E j else 0 := hE.2.2.2.2.1 j l
+
 /-- Idempotence $E_j E_j = E_j$. -/
 lemma mul_self (hE : hA.IsPrimitiveIdempotentBasis j₀ E) (j : J) :
     E j * E j = E j := by simpa using hE.mul_eq j j
+
 /-- Orthogonality $E_j E_\ell = 0$ for $j \ne \ell$. -/
 lemma mul_eq_zero (hE : hA.IsPrimitiveIdempotentBasis j₀ E) {j l : J} (hjl : j ≠ l) :
     E j * E l = 0 := by simpa [hjl] using hE.mul_eq j l
+
 /-- Resolution of the identity: $\sum_j E_j = 1$. -/
 lemma sum_eq_one (hE : hA.IsPrimitiveIdempotentBasis j₀ E) : ∑ j, E j = 1 := hE.2.2.2.2.2.1
+
 /-- Distinguished trivial idempotent $E_{j_0} = |X|^{-1} J_X$. -/
 lemma apply_j₀ (hE : hA.IsPrimitiveIdempotentBasis j₀ E) :
     E j₀ = ((Fintype.card X : ℂ)⁻¹) • allOnes X ℂ := hE.2.2.2.2.2.2

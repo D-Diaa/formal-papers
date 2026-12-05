@@ -333,19 +333,25 @@ variable {n : Type*}
 /-- Fixed-variable contribution `∑ j ∈ F, a j * xHat j` to row activity `a ⬝ᵥ x` when variables in
 `F` are fixed to `xHat`. -/
 def fixedRowShift (a : n → ℝ) (F : Finset n) (xHat : n → ℝ) : ℝ := ∑ j ∈ F, a j * xHat j
+
 theorem fixedRowShift_def (a : n → ℝ) (F : Finset n) (xHat : n → ℝ) :
     fixedRowShift a F xHat = ∑ j ∈ F, a j * xHat j := by rfl
+
 @[simp, grind =] theorem fixedRowShift_apply (a : n → ℝ) (F : Finset n) (xHat : n → ℝ) :
     fixedRowShift a F xHat = ∑ j ∈ F, a j * xHat j := by rfl
+
 theorem fixedRowShift_empty (a : n → ℝ) (xHat : n → ℝ) :
     fixedRowShift a ∅ xHat = 0 := by simp
 
 /-- Maximum unfixed row activity `∑ s ∈ S, max (a s) 0` over `x_s ∈ [0, 1]` (`s ∈ S`). -/
 def maxUnfixedActivity (a : n → ℝ) (S : Finset n) : ℝ := ∑ s ∈ S, max (a s) 0
+
 theorem maxUnfixedActivity_def (a : n → ℝ) (S : Finset n) :
     maxUnfixedActivity a S = ∑ s ∈ S, max (a s) 0 := by rfl
+
 @[simp, grind =] theorem maxUnfixedActivity_apply (a : n → ℝ) (S : Finset n) :
     maxUnfixedActivity a S = ∑ s ∈ S, max (a s) 0 := by rfl
+
 theorem maxUnfixedActivity_empty (a : n → ℝ) :
     maxUnfixedActivity a ∅ = 0 := by simp
 
@@ -355,10 +361,13 @@ theorem maxUnfixedActivity_nonneg (a : n → ℝ) (S : Finset n) : 0 ≤ maxUnfi
 
 /-- Minimum unfixed row activity `∑ s ∈ S, min (a s) 0` over `x_s ∈ [0, 1]` (`s ∈ S`). -/
 def minUnfixedActivity (a : n → ℝ) (S : Finset n) : ℝ := ∑ s ∈ S, min (a s) 0
+
 theorem minUnfixedActivity_def (a : n → ℝ) (S : Finset n) :
     minUnfixedActivity a S = ∑ s ∈ S, min (a s) 0 := by rfl
+
 @[simp, grind =] theorem minUnfixedActivity_apply (a : n → ℝ) (S : Finset n) :
     minUnfixedActivity a S = ∑ s ∈ S, min (a s) 0 := by rfl
+
 theorem minUnfixedActivity_empty (a : n → ℝ) :
     minUnfixedActivity a ∅ = 0 := by simp
 
@@ -375,8 +384,10 @@ theorem minUnfixedActivity_le_maxUnfixedActivity (a : n → ℝ) (S : Finset n) 
 coefficients. -/
 noncomputable def posRowSupport (a : n → ℝ) (S : Finset n) : Finset n :=
   @Finset.filter n (fun s ↦ 0 < a s) (Classical.decPred _) S
+
 theorem posRowSupport_def (a : n → ℝ) (S : Finset n) :
     posRowSupport a S = @Finset.filter n (fun s ↦ 0 < a s) (Classical.decPred _) S := by rfl
+
 @[simp, grind =] theorem mem_posRowSupport_iff {a : n → ℝ} {S : Finset n} {s : n} :
     s ∈ posRowSupport a S ↔ s ∈ S ∧ 0 < a s := by simp [posRowSupport_def]
 
@@ -388,8 +399,10 @@ theorem posRowSupport_subset (a : n → ℝ) (S : Finset n) : posRowSupport a S 
 coefficients. -/
 noncomputable def negRowSupport (a : n → ℝ) (S : Finset n) : Finset n :=
   @Finset.filter n (fun s ↦ a s < 0) (Classical.decPred _) S
+
 theorem negRowSupport_def (a : n → ℝ) (S : Finset n) :
     negRowSupport a S = @Finset.filter n (fun s ↦ a s < 0) (Classical.decPred _) S := by rfl
+
 @[simp, grind =] theorem mem_negRowSupport_iff {a : n → ℝ} {S : Finset n} {s : n} :
     s ∈ negRowSupport a S ↔ s ∈ S ∧ a s < 0 := by simp [negRowSupport_def]
 
@@ -834,11 +847,15 @@ theorem rowFixesToOne_of_superset_neg_erase [DecidableEq n] {a : n → ℝ} {F :
 /-! ### 3. Concrete `Fin 3` positive and negative benchmark witnesses -/
 
 private def benchF : Finset (Fin 3) := {0}
+
 private def benchS : Finset (Fin 3) := {1, 2}
+
 private def benchXHat : Fin 3 → ℝ := ![1, 0, 0]
 
 private lemma benchF_disjoint_benchS : Disjoint benchF benchS := by decide
+
 private lemma benchF_nonempty : benchF.Nonempty := Finset.singleton_nonempty 0
+
 private lemma benchS_nonempty : benchS.Nonempty := ⟨1, by simp [benchS]⟩
 
 private lemma fixedRowShift_bench (a : Fin 3 → ℝ) :

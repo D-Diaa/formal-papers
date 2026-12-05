@@ -66,6 +66,7 @@ private lemma ne_top_of_exists_minExp_ne_zero {V R : Type*} [CommSemiring R]
   intro htop
   rw [htop, minimalMonomialExponents_top'] at hα
   exact hα0 hα
+
 private lemma single_mem_monomialUpperSet_coordVarIdeal {V R : Type*} [CommSemiring R]
     {S : Set V} {v : V} (hv : v ∈ S) :
     Finsupp.single v 1 ∈ monomialUpperSet (coordVarIdeal R S) := by

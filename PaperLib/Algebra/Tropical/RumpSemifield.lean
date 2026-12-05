@@ -391,7 +391,9 @@ variable {S : Type*} [AddIdempotentSemiring S]
 @[simp] theorem add_self (a : S) : a + a = a := add_idem a
 
 instance instStdAssociativeAdd : Std.Associative ((· + ·) : S → S → S) := ⟨add_assoc⟩
+
 instance instStdCommutativeAdd : Std.Commutative ((· + ·) : S → S → S) := ⟨add_comm⟩
+
 instance instStdIdempotentOpAdd : Std.IdempotentOp ((· + ·) : S → S → S) := ⟨add_idem⟩
 
 /-- Canonical `SemilatticeSup` and `PartialOrder` on a `Tropical.AddIdempotentSemiring`. -/
@@ -405,52 +407,71 @@ instance (priority := 100) toSemilatticeSup : SemilatticeSup S :=
 
 /-- Definitional expansion of `a ≤ b` as `a + b = b`. -/
 theorem le_def {a b : S} : (a ≤ b) = (a + b = b) := rfl
+
 /-- Characterization `a ≤ b ↔ a + b = b` in a `Tropical.AddIdempotentSemiring`. -/
 @[grind =] theorem le_iff_add_eq_right {a b : S} : a ≤ b ↔ a + b = b := Iff.rfl
+
 /-- Characterization `a ≤ b ↔ b + a = b`. -/
 theorem le_iff_add_eq_left {a b : S} : a ≤ b ↔ b + a = b := by rw [le_iff_add_eq_right, add_comm]
+
 @[simp, grind =] theorem sup_eq_add (a b : S) : a ⊔ b = a + b := rfl
 
 /-- Canonical `OrderBot` on a `Tropical.AddIdempotentSemiring` with `⊥ = 0`. -/
 instance (priority := 100) toOrderBot : OrderBot S := { bot := 0, bot_le := zero_add }
+
 @[simp] theorem bot_eq_zero : (⊥ : S) = 0 := rfl
+
 @[simp] theorem zero_le (a : S) : (0 : S) ≤ a := zero_add a
+
 @[simp] theorem le_zero_iff {a : S} : a ≤ 0 ↔ a = 0 := by rw [le_iff_add_eq_right, add_zero]
+
 @[simp] theorem add_eq_zero_iff {a b : S} : a + b = 0 ↔ a = 0 ∧ b = 0 := by
   rw [← le_zero_iff, ← sup_eq_add, sup_le_iff, le_zero_iff, le_zero_iff]
+
 /-- Sum of a nonzero left summand and any element is nonzero. -/
 theorem add_ne_zero_of_left {a : S} (ha : a ≠ 0) (b : S) : a + b ≠ 0 :=
   fun h ↦ ha (add_eq_zero_iff.mp h).1
+
 /-- Sum of any element and a nonzero right summand is nonzero. -/
 theorem add_ne_zero_of_right (a : S) {b : S} (hb : b ≠ 0) : a + b ≠ 0 :=
   fun h ↦ hb (add_eq_zero_iff.mp h).2
 
 instance (priority := 100) instAddLeftMono : AddLeftMono S := ⟨fun c _ _ h ↦ sup_le_sup_left h c⟩
+
 instance (priority := 100) instAddRightMono : AddRightMono S := ⟨fun c _ _ h ↦ sup_le_sup_right h c⟩
+
 instance (priority := 100) instIsOrderedAddMonoid : IsOrderedAddMonoid S :=
   { add_le_add_left := fun _ _ h c ↦ add_le_add_left h c }
+
 instance (priority := 100) instMulLeftMono : MulLeftMono S :=
   ⟨fun c a b (h : a + b = b) ↦ show c * a + c * b = c * b by rw [← left_distrib, h]⟩
+
 instance (priority := 100) instMulRightMono : MulRightMono S :=
   ⟨fun c a b (h : a + b = b) ↦ show a * c + b * c = b * c by rw [← right_distrib, h]⟩
 
 /-- Multiplication is monotone in both arguments. -/
 theorem mul_le_mul' {a b c d : S} (hab : a ≤ b) (hcd : c ≤ d) : a * c ≤ b * d :=
   (mul_le_mul_left hab c).trans (mul_le_mul_right hcd b)
+
 /-- Natural powers preserve order. -/
 theorem pow_le_pow_left' {a b : S} (hab : a ≤ b) (n : ℕ) : a ^ n ≤ b ^ n := by
   induction n with | zero => simp | succ n ih => rw [pow_succ, pow_succ]; exact mul_le_mul' ih hab
+
 /-- Positive natural multiples collapse by idempotence: `(n + 1) • a = a`. -/
 theorem succ_nsmul_eq (n : ℕ) (a : S) : (n + 1) • a = a := by
   induction n with | zero => simp | succ n ih => rw [succ_nsmul, ih, add_idem]
+
 /-- Every `RingHom` between `Tropical.AddIdempotentSemiring`s is monotone. -/
 theorem ringHom_mono {T : Type*} [AddIdempotentSemiring T] (f : S →+* T) : Monotone f :=
   fun a b (h : a + b = b) ↦ show f a + f b = f b by rw [← map_add, h]
+
 /-- Every `RingHom` between `Tropical.AddIdempotentSemiring`s preserves binary suprema. -/
 theorem ringHom_map_sup {T : Type*} [AddIdempotentSemiring T] (f : S →+* T) (a b : S) :
     f (a ⊔ b) = f a ⊔ f b := map_add f a b
+
 instance (priority := 100) instOrderHomClassRingHom {T : Type*} [AddIdempotentSemiring T] :
     OrderHomClass (S →+* T) S T := ⟨fun f _ _ h ↦ ringHom_mono f h⟩
+
 instance (priority := 100) instSupHomClassRingHom {T : Type*} [AddIdempotentSemiring T] :
     SupHomClass (S →+* T) S T := ⟨fun f a b ↦ ringHom_map_sup f a b⟩
 
@@ -481,9 +502,11 @@ theorem inv_le_inv_of_le {a b : F} (ha : a ≠ 0) (hab : a ≤ b) : b⁻¹ ≤ a
 theorem inv_le_inv_iff {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a⁻¹ ≤ b⁻¹ ↔ b ≤ a :=
   ⟨fun h ↦ by simpa only [inv_inv] using inv_le_inv_of_le (inv_ne_zero ha) h,
    fun h ↦ inv_le_inv_of_le hb h⟩
+
 /-- Strict antitone equivalence of inversion on nonzero elements. -/
 theorem inv_lt_inv_iff {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a⁻¹ < b⁻¹ ↔ b < a :=
   lt_iff_lt_of_le_iff_le' (inv_le_inv_iff hb ha) (inv_le_inv_iff ha hb)
+
 /-- Division ordering `a / b ≤ 1 ↔ a ≤ b` for `b ≠ 0`. -/
 theorem div_le_one_iff {a b : F} (hb : b ≠ 0) : a / b ≤ 1 ↔ a ≤ b := by
   rw [le_iff_add_eq_right, le_iff_add_eq_right]; refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -519,20 +542,25 @@ noncomputable instance (priority := 100) toLattice : Lattice F where
 /-- Definitional characterization of `a ⊓ b` in a `Tropical.IdempotentSemifield`. -/
 theorem inf_def (a b : F) :
     a ⊓ b = by classical exact if a = 0 ∨ b = 0 then 0 else (a⁻¹ + b⁻¹)⁻¹ := rfl
+
 /-- Harmonic-sum formula `a ⊓ b = (a⁻¹ + b⁻¹)⁻¹` for nonzero elements. -/
 theorem inf_eq_inv_add_inv {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a ⊓ b = (a⁻¹ + b⁻¹)⁻¹ := by
   classical rw [inf_def]; split_ifs with h <;> simp_all
+
 /-- Infimum with `0` on the left is `0`. -/
 theorem zero_inf (a : F) : (0 : F) ⊓ a = 0 := by
   classical rw [inf_def]; split_ifs with h <;> simp at h ⊢
+
 /-- Infimum with `0` on the right is `0`. -/
 theorem inf_zero (a : F) : a ⊓ (0 : F) = 0 := by
   classical rw [inf_def]; split_ifs with h <;> simp at h ⊢
+
 /-- Every `RingHom` from a `Tropical.IdempotentSemifield` into a `Semifield` preserves
 nonzeroness. -/
 theorem ringHom_map_ne_zero {K : Type*} [Semifield K] (f : F →+* K) {x : F} (hx : x ≠ 0) :
     f x ≠ 0 := fun h ↦ zero_ne_one (by
   have h1 := congrArg f (mul_inv_cancel₀ hx); rwa [map_mul, h, zero_mul, map_one] at h1)
+
 /-- Every `RingHom` between `Tropical.IdempotentSemifield`s preserves binary infima. -/
 theorem ringHom_map_inf {K : Type*} [IdempotentSemifield K] (f : F →+* K) (a b : F) :
     f (a ⊓ b) = f a ⊓ f b := by
@@ -544,14 +572,18 @@ theorem ringHom_map_inf {K : Type*} [IdempotentSemifield K] (f : F →+* K) (a b
 /-- An element `u : F` of an additively idempotent semifield is a *strong unit* if `1 ≤ u`
 and every nonzero element `x : F` is bounded above by some natural power `u ^ n` (`x ≤ u ^ n`). -/
 def IsStrongUnit (u : F) : Prop := 1 ≤ u ∧ ∀ x : F, x ≠ 0 → ∃ n : ℕ, x ≤ u ^ n
+
 /-- Definitional unfolding of `Tropical.IdempotentSemifield.IsStrongUnit`. -/
 theorem isStrongUnit_def (u : F) :
     IsStrongUnit u = (1 ≤ u ∧ ∀ x : F, x ≠ 0 → ∃ n : ℕ, x ≤ u ^ n) := rfl
+
 @[simp, grind =] theorem isStrongUnit_iff {u : F} :
     IsStrongUnit u ↔ 1 ≤ u ∧ ∀ x : F, x ≠ 0 → ∃ n : ℕ, x ≤ u ^ n := Iff.rfl
+
 /-- Any strong unit in an additively idempotent semifield is nonzero. -/
 theorem IsStrongUnit.ne_zero {u : F} (hu : IsStrongUnit u) : u ≠ 0 :=
   fun h ↦ one_ne_zero (AddIdempotentSemiring.le_zero_iff.mp (h ▸ hu.1))
+
 /-- Any strong unit satisfies `1 ≤ u`. -/
 theorem IsStrongUnit.one_le {u : F} (hu : IsStrongUnit u) : 1 ≤ u := hu.1
 
@@ -570,23 +602,32 @@ variable {G : Type*}
 /-- Embed `g : G` into `RumpSemifield G`. -/
 def of (g : G) : RumpSemifield G :=
   ((Multiplicative.ofAdd g : Multiplicative G) : WithZero (Multiplicative G))
+
 /-- View `a : Multiplicative G` as an element of `RumpSemifield G`. -/
 def coe (a : Multiplicative G) : RumpSemifield G := (a : WithZero (Multiplicative G))
+
 /-- Definitional unfolding of `RumpSemifield.of`. -/
 theorem of_def (g : G) :
     of g = ((Multiplicative.ofAdd g : Multiplicative G) : WithZero (Multiplicative G)) := rfl
+
 /-- Definitional unfolding of `RumpSemifield.coe`. -/
 theorem coe_def (a : Multiplicative G) : coe a = (a : WithZero (Multiplicative G)) := rfl
+
 /-- Explicit equivalence between `RumpSemifield G` and `WithZero (Multiplicative G)`. -/
 def toWithZero : RumpSemifield G ≃ WithZero (Multiplicative G) := Equiv.refl _
+
 /-- Definitional unfolding of `RumpSemifield.toWithZero`. -/
 theorem toWithZero_def : ⇑(toWithZero (G := G)) = _root_.id := rfl
+
 @[simp, grind =] theorem toWithZero_apply (x : RumpSemifield G) : toWithZero x = x := rfl
+
 /-- `RumpSemifield.of` is injective. -/
 theorem of_injective : Function.Injective (of (G := G)) :=
   WithZero.coe_injective.comp Multiplicative.ofAdd.injective
+
 /-- `RumpSemifield.coe` is injective. -/
 theorem coe_injective : Function.Injective (coe (G := G)) := WithZero.coe_injective
+
 /-- Recursor splitting `x : RumpSemifield G` into `0` or `coe a`. -/
 @[reducible, elab_as_elim]
 def recZeroCoe {motive : RumpSemifield G → Sort*}
@@ -669,30 +710,46 @@ instance instIdempotentSemifield : IdempotentSemifield (RumpSemifield G) :=
     add_idem := idem }
 
 theorem zero_add_eq (x : RumpSemifield G) : (0 : RumpSemifield G) + x = x := zero_add x
+
 theorem add_zero_eq (x : RumpSemifield G) : x + (0 : RumpSemifield G) = x := add_zero x
+
 @[simp, grind =] theorem coe_add_coe (a b : Multiplicative G) : coe a + coe b =
     coe (Multiplicative.ofAdd (Multiplicative.toAdd a ⊔ Multiplicative.toAdd b)) := rfl
+
 @[simp, grind =] theorem of_add_of (g h : G) : of g + of h = of (g ⊔ h) := rfl
+
 @[simp] theorem of_ne_zero (g : G) : of g ≠ (0 : RumpSemifield G) := WithZero.coe_ne_zero
+
 @[simp] theorem coe_ne_zero (a : Multiplicative G) : coe a ≠ (0 : RumpSemifield G) :=
   WithZero.coe_ne_zero
+
 @[simp] theorem of_zero : of (0 : G) = 1 := rfl
+
 @[simp, grind =] theorem of_add (g h : G) : of (g + h) = of g * of h := rfl
+
 @[simp, grind =] theorem of_neg (g : G) : of (-g) = (of g)⁻¹ := rfl
+
 @[simp, grind =] theorem of_sub (g h : G) : of (g - h) = of g / of h := rfl
+
 @[simp, grind =] theorem of_nsmul (n : ℕ) (g : G) : of (n • g) = (of g) ^ n := by
   induction n with | zero => simp | succ n ih => rw [succ_nsmul, of_add, ih, pow_succ]
+
 @[simp, grind =] theorem of_zsmul (k : ℤ) (g : G) : of (k • g) = (of g) ^ k := by
   cases k with | ofNat n => simp | negSucc n => simp
+
 @[simp, grind =] theorem of_le_of {g h : G} : of g ≤ of h ↔ g ≤ h := by
   rw [AddIdempotentSemiring.le_iff_add_eq_right, of_add_of, of_injective.eq_iff, sup_eq_right]
+
 @[simp, grind =] theorem of_lt_of {g h : G} : of g < of h ↔ g < h :=
   lt_iff_lt_of_le_iff_le' of_le_of of_le_of
+
 @[simp] theorem zero_lt_of (g : G) : (0 : RumpSemifield G) < of g :=
   lt_of_le_of_ne (AddIdempotentSemiring.zero_le _) (of_ne_zero g).symm
+
 /-- Embedded group elements are never `≤ 0` in `RumpSemifield G`. -/
 theorem not_of_le_zero (g : G) : ¬ of g ≤ (0 : RumpSemifield G) :=
   fun h ↦ of_ne_zero g (AddIdempotentSemiring.le_zero_iff.mp h)
+
 @[simp, grind =] theorem of_inf_of (g h : G) : of g ⊓ of h = of (g ⊓ h) := by
   rw [IdempotentSemifield.inf_eq_inv_add_inv (of_ne_zero g) (of_ne_zero h), ← of_neg, ← of_neg,
     of_add_of, ← of_neg, neg_sup, neg_neg, neg_neg]
@@ -700,8 +757,10 @@ theorem not_of_le_zero (g : G) : ¬ of g ≤ (0 : RumpSemifield G) :=
 /-- Extract the underlying `G` element from a nonzero element of `RumpSemifield G`. -/
 def unzero {x : RumpSemifield G} (hx : x ≠ 0) : G :=
   Multiplicative.toAdd (WithZero.unzero (α := Multiplicative G) hx)
+
 @[simp] theorem of_unzero {x : RumpSemifield G} (hx : x ≠ 0) : of (unzero hx) = x :=
   WithZero.coe_unzero (α := Multiplicative G) hx
+
 @[simp] theorem unzero_of (g : G) : unzero (of_ne_zero g) = g :=
   WithZero.unzero_coe (x := Multiplicative.ofAdd g) WithZero.coe_ne_zero
 
@@ -732,15 +791,20 @@ def map (f : LatticeAddMonoidHom G H) : RumpSemifield G →+* RumpSemifield H wh
 
 /-- Definitional unfolding of `RumpSemifield.map`. -/
 theorem map_def (f : LatticeAddMonoidHom G H) : ⇑(map f) = mapFun f := rfl
+
 @[simp, grind =] theorem map_zero_eq (f : LatticeAddMonoidHom G H) :
     map f (0 : RumpSemifield G) = (0 : RumpSemifield H) := rfl
+
 @[simp, grind =] theorem map_coe (f : LatticeAddMonoidHom G H) (a : Multiplicative G) :
     map f (coe a) = coe (Multiplicative.ofAdd (f (Multiplicative.toAdd a))) := rfl
+
 @[simp, grind =] theorem map_of (f : LatticeAddMonoidHom G H) (g : G) :
     map f (of g) = of (f g) := rfl
+
 @[simp, grind =] theorem map_id :
     map (LatticeAddMonoidHom.id G) = RingHom.id (RumpSemifield G) := by
   ext x; cases x using recZeroCoe <;> rfl
+
 @[simp, grind =] theorem map_comp (g : LatticeAddMonoidHom H K) (f : LatticeAddMonoidHom G H) :
     map (g.comp f) = (map g).comp (map f) := by ext x; cases x using recZeroCoe <;> rfl
 
@@ -760,36 +824,55 @@ section Basic
 variable {F : Type*} [IdempotentSemifield F]
 /-- Wrap a unit `u : Fˣ` in `DetropGroup F`. -/
 def of (u : Fˣ) : DetropGroup F := Additive.ofMul u
+
 /-- Unwrap `x : DetropGroup F` as a unit in `Fˣ`. -/
 def toUnits (x : DetropGroup F) : Fˣ := Additive.toMul x
+
 /-- Underlying nonzero element of `F` for `x : DetropGroup F`. -/
 def val (x : DetropGroup F) : F := (x.toUnits : F)
+
 /-- Wrap a nonzero element `a : F` into `DetropGroup F`. -/
 def ofNonzero {a : F} (ha : a ≠ 0) : DetropGroup F := of (Units.mk0 a ha)
+
 /-- Definitional unfolding of `DetropGroup.of`. -/
 theorem of_def (u : Fˣ) : of u = Additive.ofMul u := rfl
+
 /-- Definitional unfolding of `DetropGroup.toUnits`. -/
 theorem toUnits_def (x : DetropGroup F) : toUnits x = Additive.toMul x := rfl
+
 /-- Definitional unfolding of `DetropGroup.val`. -/
 theorem val_def (x : DetropGroup F) : val x = (x.toUnits : F) := rfl
+
 /-- Definitional unfolding of `DetropGroup.ofNonzero`. -/
 theorem ofNonzero_def {a : F} (ha : a ≠ 0) : ofNonzero ha = of (Units.mk0 a ha) := rfl
+
 @[ext] theorem ext {x y : DetropGroup F} (h : x.val = y.val) : x = y :=
   Additive.toMul.injective (Units.ext h)
+
 @[simp, grind =] theorem val_of (u : Fˣ) : (of u).val = (u : F) := rfl
+
 @[simp, grind =] theorem val_ofNonzero {a : F} (ha : a ≠ 0) : (ofNonzero ha).val = a := rfl
+
 @[simp] theorem val_ne_zero (x : DetropGroup F) : x.val ≠ 0 := x.toUnits.ne_zero
+
 @[simp] theorem ofNonzero_val (x : DetropGroup F) : ofNonzero x.val_ne_zero = x := ext rfl
+
 instance instAddCommGroup : AddCommGroup (DetropGroup F) :=
   inferInstanceAs (AddCommGroup (Additive Fˣ))
+
 @[simp, grind =] theorem val_zero : (0 : DetropGroup F).val = 1 := rfl
+
 @[simp, grind =] theorem val_add (x y : DetropGroup F) : (x + y).val = x.val * y.val := rfl
+
 @[simp, grind =] theorem val_neg (x : DetropGroup F) : (-x).val = (x.val)⁻¹ :=
   Units.val_inv_eq_inv_val x.toUnits
+
 @[simp, grind =] theorem val_sub (x y : DetropGroup F) : (x - y).val = x.val / y.val := by
   rw [sub_eq_add_neg, val_add, val_neg, div_eq_mul_inv]
+
 @[simp, grind =] theorem val_nsmul (n : ℕ) (x : DetropGroup F) : (n • x).val = x.val ^ n := by
   induction n with | zero => simp | succ n ih => rw [succ_nsmul, val_add, ih, pow_succ]
+
 @[simp, grind =] theorem val_zsmul (k : ℤ) (x : DetropGroup F) : (k • x).val = x.val ^ k := by
   cases k with | ofNat n => simp | negSucc n => simp [negSucc_zsmul]
 
@@ -813,10 +896,14 @@ noncomputable instance instLattice : Lattice (DetropGroup F) :=
       IdempotentSemifield.inf_eq_inv_add_inv x.val_ne_zero y.val_ne_zero]; exact le_inf hzx hzy }
 
 @[simp, grind =] theorem le_iff {x y : DetropGroup F} : x ≤ y ↔ x.val ≤ y.val := Iff.rfl
+
 @[simp, grind =] theorem lt_iff {x y : DetropGroup F} : x < y ↔ x.val < y.val := Iff.rfl
+
 @[simp, grind =] theorem val_sup (x y : DetropGroup F) : (x ⊔ y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_inf (x y : DetropGroup F) : (x ⊓ y).val = x.val ⊓ y.val :=
   (IdempotentSemifield.inf_eq_inv_add_inv x.val_ne_zero y.val_ne_zero).symm
+
 noncomputable instance instIsOrderedAddMonoid : IsOrderedAddMonoid (DetropGroup F) :=
   { add_le_add_left := fun x y h z ↦ by
       have h' : x.val ≤ y.val := h; rw [le_iff, val_add, val_add]; exact mul_le_mul_left h' z.val }
@@ -838,9 +925,12 @@ noncomputable def map (f : F →+* K) : LatticeAddMonoidHom (DetropGroup F) (Det
 /-- Definitional unfolding of `DetropGroup.map`. -/
 theorem map_def (f : F →+* K) :
     ⇑(map f) = fun x : DetropGroup F ↦ of (Units.map f.toMonoidHom x.toUnits) := rfl
+
 @[simp, grind =] theorem val_map (f : F →+* K) (x : DetropGroup F) : (map f x).val = f x.val := rfl
+
 @[simp, grind =] theorem map_id : map (RingHom.id F) = LatticeAddMonoidHom.id (DetropGroup F) :=
   LatticeAddMonoidHom.ext fun _ ↦ ext rfl
+
 @[simp, grind =] theorem map_comp (g : K →+* L) (f : F →+* K) :
     map (g.comp f) = (map g).comp (map f) := LatticeAddMonoidHom.ext fun _ ↦ ext rfl
 
@@ -870,15 +960,20 @@ attribute [coe] carrier
   mk ::
   /-- Underlying `RingHom`. -/
   hom' : X →+* Y
+
 instance instLargeCategory : LargeCategory.{u} IdempotentSemifieldCat.{u} :=
   { Hom := Hom, id := fun X ↦ ⟨RingHom.id X⟩, comp := fun f g ↦ ⟨g.hom'.comp f.hom'⟩ }
+
 instance instConcreteCategory : ConcreteCategory IdempotentSemifieldCat.{u} (fun X Y ↦ X →+* Y) :=
   { hom := fun f ↦ f.hom', ofHom := fun f ↦ ⟨f⟩ }
+
 /-- Unwrap the underlying `RingHom`. -/
 abbrev Hom.hom {X Y : IdempotentSemifieldCat.{u}} (f : X ⟶ Y) : X →+* Y := f.hom'
+
 /-- Lift a `RingHom` into `Tropical.IdempotentSemifieldCat`. -/
 abbrev ofHom {X Y : Type u} [IdempotentSemifield X] [IdempotentSemifield Y] (f : X →+* Y) :
     of X ⟶ of Y := ⟨f⟩
+
 @[ext] theorem ext {X Y : IdempotentSemifieldCat.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) :
     f = g := ConcreteCategory.hom_ext _ _ w
 end IdempotentSemifieldCat
@@ -898,6 +993,7 @@ def detropRumpOrderAddIso (G : Type*) [AddCommGroup G] [Lattice G] [IsOrderedAdd
     [IsOrderedAddMonoid G] (g : G) :
     detropRumpOrderAddIso G (DetropGroup.ofNonzero (RumpSemifield.of_ne_zero g)) = g :=
   RumpSemifield.unzero_of g
+
 @[simp, grind =] theorem detropRumpOrderAddIso_symm_apply {G : Type*} [AddCommGroup G] [Lattice G]
     [IsOrderedAddMonoid G] (g : G) :
     (detropRumpOrderAddIso G).symm g = DetropGroup.ofNonzero (RumpSemifield.of_ne_zero g) := rfl
@@ -944,8 +1040,10 @@ noncomputable def rumpDetropRingEquiv (F : Type*) [IdempotentSemifield F] :
 
 @[simp, grind =] theorem rumpDetropRingEquiv_zero (F : Type*) [IdempotentSemifield F] :
     rumpDetropRingEquiv F (0 : RumpSemifield (DetropGroup F)) = 0 := rfl
+
 @[simp, grind =] theorem rumpDetropRingEquiv_of (F : Type*) [IdempotentSemifield F]
     (x : DetropGroup F) : rumpDetropRingEquiv F (RumpSemifield.of x) = x.val := rfl
+
 @[simp, grind =] theorem rumpDetropRingEquiv_symm_of (F : Type*) [IdempotentSemifield F]
     (x : DetropGroup F) : (rumpDetropRingEquiv F).symm x.val = RumpSemifield.of x := by
   have h : rumpDetropRingEquiv F (RumpSemifield.of x) = x.val := rfl
@@ -1060,19 +1158,25 @@ attribute [coe] carrier
   toRingHom : X →+* Y
   /-- Preservation of the distinguished strong unit. -/
   map_unit' : toRingHom X.unit = Y.unit
+
 instance instFunLike (X Y : IdempotentSemifieldWithUnitCat.{u}) : FunLike (Hom X Y) X Y :=
   { coe := fun f ↦ f.toRingHom,
     coe_injective := fun f g h ↦ by cases f; cases g; congr; exact DFunLike.coe_injective h }
+
 instance instRingHomClass (X Y : IdempotentSemifieldWithUnitCat.{u}) : RingHomClass (Hom X Y) X Y :=
   { map_mul := fun f ↦ f.toRingHom.map_mul', map_one := fun f ↦ f.toRingHom.map_one',
     map_add := fun f ↦ f.toRingHom.map_add', map_zero := fun f ↦ f.toRingHom.map_zero' }
+
 @[simp, grind =] theorem Hom.map_unit {X Y : IdempotentSemifieldWithUnitCat.{u}} (f : Hom X Y) :
     f X.unit = Y.unit := f.map_unit'
+
 instance instLargeCategory : LargeCategory.{u} IdempotentSemifieldWithUnitCat.{u} :=
   { Hom := Hom, id := fun X ↦ ⟨RingHom.id X, rfl⟩,
     comp := fun f g ↦ ⟨g.toRingHom.comp f.toRingHom, (congrArg g f.map_unit).trans g.map_unit⟩ }
+
 instance instConcreteCategory : ConcreteCategory IdempotentSemifieldWithUnitCat.{u} Hom :=
   { hom := fun f ↦ f, ofHom := fun f ↦ f }
+
 @[ext] theorem ext {X Y : IdempotentSemifieldWithUnitCat.{u}} {f g : X ⟶ Y}
     (w : ∀ x : X, f x = g x) : f = g := ConcreteCategory.hom_ext _ _ w
 end IdempotentSemifieldWithUnitCat

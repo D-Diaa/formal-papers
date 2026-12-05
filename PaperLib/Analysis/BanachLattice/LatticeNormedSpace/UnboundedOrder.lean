@@ -201,11 +201,15 @@ instance instPartialOrder : PartialOrder (RieszSublattice E) :=
 
 @[grind =] lemma mem_carrier {L : RieszSublattice E} {x : E} : x ∈ L.carrier ↔ x ∈ L :=
   Iff.rfl
+
 @[simp, grind =] lemma mem_toSubmodule {L : RieszSublattice E} {x : E} :
     x ∈ L.toSubmodule ↔ x ∈ L := Iff.rfl
+
 @[simp] lemma coe_toSubmodule (L : RieszSublattice E) : (L.toSubmodule : Set E) = L := rfl
+
 @[simp, grind =] lemma mem_mk (S : Submodule ℝ E) (hsup hinf) {x : E} :
     x ∈ (⟨S, hsup, hinf⟩ : RieszSublattice E) ↔ x ∈ S := Iff.rfl
+
 @[simp] lemma coe_mk (S : Submodule ℝ E) (hsup hinf) :
     ((⟨S, hsup, hinf⟩ : RieszSublattice E) : Set E) = S := rfl
 
@@ -222,15 +226,19 @@ instance instPartialOrder : PartialOrder (RieszSublattice E) :=
 /-- A Riesz sublattice is closed under binary suprema `⊔`. -/
 theorem sup_mem (L : RieszSublattice E) {x y : E} (hx : x ∈ L) (hy : y ∈ L) : x ⊔ y ∈ L :=
   L.sup_mem' hx hy
+
 /-- A Riesz sublattice is closed under binary infima `⊓`. -/
 theorem inf_mem (L : RieszSublattice E) {x y : E} (hx : x ∈ L) (hy : y ∈ L) : x ⊓ y ∈ L :=
   L.inf_mem' hx hy
+
 /-- A Riesz sublattice is closed under lattice modulus `|·|`. -/
 theorem abs_mem (L : RieszSublattice E) {x : E} (hx : x ∈ L) : |x| ∈ L :=
   L.sup_mem hx (neg_mem hx)
+
 /-- A Riesz sublattice is closed under positive parts `x⁺`. -/
 theorem posPart_mem (L : RieszSublattice E) {x : E} (hx : x ∈ L) : x⁺ ∈ L :=
   L.sup_mem hx (zero_mem L)
+
 /-- A Riesz sublattice is closed under negative parts `x⁻`. -/
 theorem negPart_mem (L : RieszSublattice E) {x : E} (hx : x ∈ L) : x⁻ ∈ L :=
   L.sup_mem (neg_mem hx) (zero_mem L)
@@ -241,6 +249,7 @@ instance instTop : Top (RieszSublattice E) where
 
 /-- Every element belongs to `⊤ : RieszSublattice E`. -/
 @[simp] lemma mem_top (x : E) : x ∈ (⊤ : RieszSublattice E) := trivial
+
 @[simp, norm_cast] lemma coe_top : ((⊤ : RieszSublattice E) : Set E) = Set.univ := rfl
 
 /-- Construct a `RieszSublattice E` from a real subspace closed under `⊔`, deducing `⊓`-closure
@@ -256,8 +265,10 @@ from `x ⊓ y = -((-x) ⊔ (-y))` when `[IsOrderedAddMonoid E]`. -/
 /-- Definitional unfolding of `RieszSublattice.mkOfSup`. -/
 lemma mkOfSup_def [IsOrderedAddMonoid E] (S : Submodule ℝ E)
     (hsup : ∀ {x y : E}, x ∈ S → y ∈ S → x ⊔ y ∈ S) : (mkOfSup S hsup).toSubmodule = S := rfl
+
 @[simp, grind =] lemma mem_mkOfSup [IsOrderedAddMonoid E] (S : Submodule ℝ E)
     (hsup : ∀ {x y : E}, x ∈ S → y ∈ S → x ⊔ y ∈ S) {x : E} : x ∈ mkOfSup S hsup ↔ x ∈ S := Iff.rfl
+
 @[simp] lemma coe_mkOfSup [IsOrderedAddMonoid E] (S : Submodule ℝ E)
     (hsup : ∀ {x y : E}, x ∈ S → y ∈ S → x ⊔ y ∈ S) : (mkOfSup S hsup : Set E) = S := rfl
 
@@ -269,34 +280,44 @@ Riesz sublattice. -/
 /-- Definitional unfolding of `RieszSublattice.ofIsOrderIdeal`. -/
 lemma ofIsOrderIdeal_def [IsOrderedAddMonoid E] (I : Submodule ℝ E) (hI : IsOrderIdeal I) :
     ofIsOrderIdeal I hI = mkOfSup I (fun hx hy ↦ hI.sup_mem hx hy) := rfl
+
 @[simp, grind =] lemma mem_ofIsOrderIdeal [IsOrderedAddMonoid E] (I : Submodule ℝ E)
     (hI : IsOrderIdeal I) {x : E} : x ∈ ofIsOrderIdeal I hI ↔ x ∈ I := Iff.rfl
+
 @[simp] lemma coe_ofIsOrderIdeal [IsOrderedAddMonoid E] (I : Submodule ℝ E) (hI : IsOrderIdeal I) :
     (ofIsOrderIdeal I hI : Set E) = I := rfl
 
 /-- Canonical `AddCommGroup` structure on `↥L` inherited from `AddSubgroupClass`. -/
 instance instAddCommGroupCoe (L : RieszSublattice E) : AddCommGroup ↥L :=
   AddSubgroupClass.toAddCommGroup L
+
 /-- Canonical real `Module` structure on `↥L` inherited from `SMulMemClass`. -/
 instance instModuleCoe (L : RieszSublattice E) : Module ℝ ↥L := SubmoduleClass.module L
+
 /-- Binary supremum on `↥L` induced from `E`. -/
 instance instSupCoe (L : RieszSublattice E) : Max ↥L where
   max a b := ⟨(a : E) ⊔ (b : E), L.sup_mem a.2 b.2⟩
+
 /-- Binary infimum on `↥L` induced from `E`. -/
 instance instInfCoe (L : RieszSublattice E) : Min ↥L where
   min a b := ⟨(a : E) ⊓ (b : E), L.inf_mem a.2 b.2⟩
+
 /-- Canonical `Lattice` structure on `↥L` sharing `Subtype.instPartialOrder` definitionally. -/
 instance instLatticeCoe (L : RieszSublattice E) : Lattice ↥L :=
   Subtype.coe_injective.lattice _ .rfl .rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 @[simp, norm_cast] lemma coe_sup (L : RieszSublattice E) (a b : ↥L) :
     ((a ⊔ b : ↥L) : E) = (a : E) ⊔ (b : E) := rfl
+
 @[simp, norm_cast] lemma coe_inf (L : RieszSublattice E) (a b : ↥L) :
     ((a ⊓ b : ↥L) : E) = (a : E) ⊓ (b : E) := rfl
+
 @[simp, norm_cast] lemma coe_abs (L : RieszSublattice E) (a : ↥L) :
     ((|a| : ↥L) : E) = |(a : E)| := rfl
+
 @[simp, norm_cast] lemma coe_posPart (L : RieszSublattice E) (a : ↥L) :
     ((a⁺ : ↥L) : E) = (a : E)⁺ := rfl
+
 @[simp, norm_cast] lemma coe_negPart (L : RieszSublattice E) (a : ↥L) :
     ((a⁻ : ↥L) : E) = (a : E)⁻ := rfl
 

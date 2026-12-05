@@ -114,6 +114,7 @@ theorem filonOddPoly_eq_sum_of_lt (ω : ℝ) (p : ℝ[X]) {N : ℕ} (hN : p.natD
   rw [Polynomial.iterate_derivative_eq_zero hlt, mul_zero]
 
 @[simp] theorem filonEvenPoly_zero (ω : ℝ) : filonEvenPoly ω 0 = 0 := by simp [filonEvenPoly_def]
+
 @[simp] theorem filonOddPoly_zero (ω : ℝ) : filonOddPoly ω 0 = 0 := by simp [filonOddPoly_def]
 
 @[simp] theorem filonEvenPoly_C (ω c : ℝ) :

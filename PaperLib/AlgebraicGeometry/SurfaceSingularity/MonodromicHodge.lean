@@ -73,17 +73,21 @@ noncomputable def restrictSpectrumAddHom (S : Set ℚ) [DecidablePred (· ∈ S)
 
 @[simp, grind =] theorem restrictSpectrum_zero (S : Set ℚ) [DecidablePred (· ∈ S)] :
     restrictSpectrum S 0 = 0 := (restrictSpectrumAddHom S).map_zero
+
 @[simp, grind =] theorem restrictSpectrum_add (S : Set ℚ) [DecidablePred (· ∈ S)]
     (P Q : AddMonoidAlgebra ℤ ℚ) :
     restrictSpectrum S (P + Q) = restrictSpectrum S P + restrictSpectrum S Q :=
   (restrictSpectrumAddHom S).map_add P Q
+
 @[simp, grind =] theorem restrictSpectrum_neg (S : Set ℚ) [DecidablePred (· ∈ S)]
     (P : AddMonoidAlgebra ℤ ℚ) :
     restrictSpectrum S (-P) = -restrictSpectrum S P := (restrictSpectrumAddHom S).map_neg P
+
 @[simp, grind =] theorem restrictSpectrum_sub (S : Set ℚ) [DecidablePred (· ∈ S)]
     (P Q : AddMonoidAlgebra ℤ ℚ) :
     restrictSpectrum S (P - Q) = restrictSpectrum S P - restrictSpectrum S Q :=
   (restrictSpectrumAddHom S).map_sub P Q
+
 theorem restrictSpectrum_sum {ι : Type*} (S : Set ℚ) [DecidablePred (· ∈ S)]
     (s : Finset ι) (f : ι → AddMonoidAlgebra ℤ ℚ) :
     restrictSpectrum S (∑ i ∈ s, f i) = ∑ i ∈ s, restrictSpectrum S (f i) :=
@@ -186,18 +190,24 @@ theorem spectrumAugmentation_eq_sum (P : AddMonoidAlgebra ℤ ℚ) :
 
 @[simp, grind =] theorem spectrumAugmentation_zero : spectrumAugmentation 0 = 0 :=
   map_zero _
+
 @[simp, grind =] theorem spectrumAugmentation_one : spectrumAugmentation 1 = 1 := map_one _
+
 @[simp, grind =] theorem spectrumAugmentation_add (P Q : AddMonoidAlgebra ℤ ℚ) :
     spectrumAugmentation (P + Q) = spectrumAugmentation P + spectrumAugmentation Q :=
   map_add _ P Q
+
 @[simp, grind =] theorem spectrumAugmentation_neg (P : AddMonoidAlgebra ℤ ℚ) :
     spectrumAugmentation (-P) = -spectrumAugmentation P := map_neg _ P
+
 @[simp, grind =] theorem spectrumAugmentation_sub (P Q : AddMonoidAlgebra ℤ ℚ) :
     spectrumAugmentation (P - Q) = spectrumAugmentation P - spectrumAugmentation Q :=
   map_sub _ P Q
+
 @[simp, grind =] theorem spectrumAugmentation_mul (P Q : AddMonoidAlgebra ℤ ℚ) :
     spectrumAugmentation (P * Q) = spectrumAugmentation P * spectrumAugmentation Q :=
   map_mul _ P Q
+
 theorem spectrumAugmentation_sum {ι : Type*} (s : Finset ι) (f : ι → AddMonoidAlgebra ℤ ℚ) :
     spectrumAugmentation (∑ i ∈ s, f i) = ∑ i ∈ s, spectrumAugmentation (f i) :=
   map_sum spectrumAugmentationHom f s
@@ -510,8 +520,10 @@ theorem gradedPieceAut_pow_eq_one (k p : ℤ) :
   monodromy_pow_eq_one := by rw [MixedHodgeStructure.Hom.id_toRatLinearMap, pow_one]; rfl
 
 @[simp] theorem trivial_mhs (mhs : MixedHodgeStructure hℚ hℂ) : (trivial mhs).mhs = mhs := rfl
+
 @[simp] theorem trivial_monodromy (mhs : MixedHodgeStructure hℚ hℂ) :
     (trivial mhs).monodromy = MixedHodgeStructure.Hom.id mhs := rfl
+
 @[simp] theorem trivial_order (mhs : MixedHodgeStructure hℚ hℂ) : (trivial mhs).order = 1 := rfl
 
 /-- Negated monodromy $-T_s$ of order $2 d$. -/
@@ -523,6 +535,7 @@ theorem gradedPieceAut_pow_eq_one (k p : ℤ) :
       mul_comm 2 M.order, pow_mul, M.monodromy_pow_eq_one, one_pow]
 
 @[simp] theorem neg_mhs (M : MonodromicMHS hℚ hℂ) : M.neg.mhs = M.mhs := rfl
+
 @[simp] theorem neg_monodromy (M : MonodromicMHS hℚ hℂ) : M.neg.monodromy = -M.monodromy := rfl
 
 /-- Tate twist $M(m)$ of a monodromic mixed Hodge structure, keeping the underlying rational map
@@ -542,12 +555,15 @@ and shifting $W$ by $2m$ and $F$ by $m$. -/
 
 @[simp] theorem tateTwist_mhs (M : MonodromicMHS hℚ hℂ) (m : ℤ) :
     (M.tateTwist m).mhs = M.mhs.tateTwist m := rfl
+
 @[simp] theorem tateTwist_toRatLinearMap (M : MonodromicMHS hℚ hℂ) (m : ℤ) :
     (M.tateTwist m).monodromy.toRatLinearMap = M.monodromy.toRatLinearMap := rfl
+
 @[simp] theorem tateTwist_toLinearMap (M : MonodromicMHS hℚ hℂ) (m : ℤ) :
     (M.tateTwist m).monodromy.toLinearMap = M.monodromy.toLinearMap := by
   rw [MixedHodgeStructure.Hom.toLinearMap_def, MixedHodgeStructure.Hom.toLinearMap_def,
     tateTwist_toRatLinearMap]
+
 @[simp] theorem tateTwist_order (M : MonodromicMHS hℚ hℂ) (m : ℤ) :
     (M.tateTwist m).order = M.order := rfl
 
@@ -595,6 +611,7 @@ noncomputable def spectralEigenvalue (α : ℚ) : ℂ :=
   Complex.exp (2 * Real.pi * Complex.I * (α : ℂ))
 
 @[simp] theorem spectralEigenvalue_zero : spectralEigenvalue 0 = 1 := by simp [spectralEigenvalue]
+
 theorem spectralEigenvalue_add (α β : ℚ) :
     spectralEigenvalue (α + β) = spectralEigenvalue α * spectralEigenvalue β := by
   simp only [spectralEigenvalue, Rat.cast_add, mul_add, Complex.exp_add]

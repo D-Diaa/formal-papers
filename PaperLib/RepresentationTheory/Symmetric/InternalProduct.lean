@@ -1383,6 +1383,7 @@ end RepresentationBridge
 section Witnesses
 
 private abbrev witnessBox1 : YoungDiagram := ofPartition (TauCeti.Nat.Partition.ones 1)
+
 private abbrev witnessHook21 : YoungDiagram :=
   ofPartition (TauCeti.Nat.Partition.singletonSecondRow 1)
 

@@ -301,6 +301,7 @@ variable {K₁ K₂ : Type*} [MeasurableSpace K₁] [MeasurableSpace K₂]
 
 private lemma measurableEmbedding_inl : MeasurableEmbedding (@Sum.inl K₁ K₂) :=
   ⟨Sum.inl_injective, measurable_inl, fun _ hs ↦ hs.inl_image⟩
+
 private lemma measurableEmbedding_inr : MeasurableEmbedding (@Sum.inr K₁ K₂) :=
   ⟨Sum.inr_injective, measurable_inr, fun _ hs ↦ hs.inr_image⟩
 
@@ -319,6 +320,7 @@ theorem toMeasure_sumCombine (μ₁ : FiniteMeasure K₁) (μ₂ : FiniteMeasure
 
 /-- First component projection `FiniteMeasure (K₁ ⊕ K₂) → FiniteMeasure K₁`. -/
 def sumFst (μ : FiniteMeasure (K₁ ⊕ K₂)) : FiniteMeasure K₁ := μ.comap Sum.inl
+
 /-- Second component projection `FiniteMeasure (K₁ ⊕ K₂) → FiniteMeasure K₂`. -/
 def sumSnd (μ : FiniteMeasure (K₁ ⊕ K₂)) : FiniteMeasure K₂ := μ.comap Sum.inr
 
@@ -383,6 +385,7 @@ def sumAddEquiv : FiniteMeasure (K₁ ⊕ K₂) ≃+ FiniteMeasure K₁ × Finit
 
 @[simp, grind =] theorem sumAddEquiv_apply (μ : FiniteMeasure (K₁ ⊕ K₂)) :
     sumAddEquiv μ = (sumFst μ, sumSnd μ) := by rfl
+
 @[simp, grind =] theorem sumAddEquiv_symm_apply (p : FiniteMeasure K₁ × FiniteMeasure K₂) :
     sumAddEquiv.symm p = sumCombine p.1 p.2 := by rfl
 
@@ -763,11 +766,14 @@ theorem radonForward_def (FStar : Y →L[ℝ] C(K, ℝ)) (μ : FiniteMeasure K) 
 @[simp, grind =] theorem inner_radonForward_right (FStar : Y →L[ℝ] C(K, ℝ)) (y : Y)
     (μ : FiniteMeasure K) : ⟪y, radonForward FStar μ⟫_ℝ = ∫ x, FStar y x ∂(μ : Measure K) := by
   rw [real_inner_comm]; exact InnerProductSpace.toDual_symm_apply
+
 @[simp, grind =] theorem inner_radonForward_left (FStar : Y →L[ℝ] C(K, ℝ)) (μ : FiniteMeasure K)
     (y : Y) : ⟪radonForward FStar μ, y⟫_ℝ = ∫ x, FStar y x ∂(μ : Measure K) :=
   InnerProductSpace.toDual_symm_apply
+
 @[simp, grind =] theorem radonForward_zero (FStar : Y →L[ℝ] C(K, ℝ)) : radonForward FStar 0 = 0 :=
   ext_inner_left ℝ fun y ↦ by simp
+
 @[simp, grind =] theorem radonForward_add (FStar : Y →L[ℝ] C(K, ℝ)) (μ ν : FiniteMeasure K) :
     radonForward FStar (μ + ν) = radonForward FStar μ + radonForward FStar ν :=
   ext_inner_left ℝ fun y ↦ by

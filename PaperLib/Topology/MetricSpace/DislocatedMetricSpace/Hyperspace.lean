@@ -102,8 +102,10 @@ lemma isClosedBoundedSet_iff {δ : X → X → ℝ} {A : Set X} :
 
 lemma IsClosedBoundedSet.nonempty {δ : X → X → ℝ} {A : Set X}
     (hA : IsClosedBoundedSet δ A) : A.Nonempty := hA.1
+
 lemma IsClosedBoundedSet.isClosedSet {δ : X → X → ℝ} {A : Set X}
     (hA : IsClosedBoundedSet δ A) : IsClosedSet δ A := hA.2.1
+
 lemma IsClosedBoundedSet.isBoundedSet {δ : X → X → ℝ} {A : Set X}
     (hA : IsClosedBoundedSet δ A) : IsBoundedSet δ A := hA.2.2
 
@@ -145,6 +147,7 @@ lemma isCompactNonemptySet_iff {δ : X → X → ℝ} {A : Set X} :
 
 lemma IsCompactNonemptySet.nonempty {δ : X → X → ℝ} {A : Set X}
     (hA : IsCompactNonemptySet δ A) : A.Nonempty := hA.1
+
 lemma IsCompactNonemptySet.isCompactSet {δ : X → X → ℝ} {A : Set X}
     (hA : IsCompactNonemptySet δ A) : IsCompactSet δ A := hA.2
 
@@ -189,10 +192,13 @@ lemma coe_mk {δ : X → X → ℝ} (A : Set X) (hA : IsClosedBoundedSet δ A) :
 
 lemma isClosedBoundedSet {δ : X → X → ℝ} (A : ClosedBoundedSubsets δ) :
     IsClosedBoundedSet δ (A : Set X) := A.isClosedBoundedSet'
+
 lemma nonempty {δ : X → X → ℝ} (A : ClosedBoundedSubsets δ) : (A : Set X).Nonempty :=
   A.isClosedBoundedSet'.nonempty
+
 lemma isClosedSet {δ : X → X → ℝ} (A : ClosedBoundedSubsets δ) : IsClosedSet δ (A : Set X) :=
   A.isClosedBoundedSet'.isClosedSet
+
 lemma isBoundedSet {δ : X → X → ℝ} (A : ClosedBoundedSubsets δ) : IsBoundedSet δ (A : Set X) :=
   A.isClosedBoundedSet'.isBoundedSet
 
@@ -246,10 +252,13 @@ lemma coe_mk {δ : X → X → ℝ} (A : Set X) (hA : IsCompactNonemptySet δ A)
 
 lemma isCompactNonemptySet {δ : X → X → ℝ} (A : CompactSubsets δ) :
     IsCompactNonemptySet δ (A : Set X) := A.isCompactNonemptySet'
+
 lemma nonempty {δ : X → X → ℝ} (A : CompactSubsets δ) : (A : Set X).Nonempty :=
   A.isCompactNonemptySet'.nonempty
+
 lemma isCompactSet {δ : X → X → ℝ} (A : CompactSubsets δ) : IsCompactSet δ (A : Set X) :=
   A.isCompactNonemptySet'.isCompactSet
+
 lemma isClosedBoundedSet {δ : X → X → ℝ} (A : CompactSubsets δ) (hd : IsDislocatedMetric δ) :
     IsClosedBoundedSet δ (A : Set X) := A.isCompactNonemptySet'.isClosedBoundedSet hd
 

@@ -12,16 +12,30 @@ import PaperLib.AlgebraicGeometry.Picard.Ample
 import Mathlib.RingTheory.Valuation.LocalSubring
 
 /-!
-# Valuation-Theoretic Evaluation of `valSnapperSheaf` for Cokernel Sheaves
+# Localized Components and Evaluation of `valSnapperSheaf`
 
-Establishes:
-1. Localized component functor `locComp M F 𝒬 := Abelian.image (multSectionMor M F 𝒬)` and its
-   splitting, exactness, monotonicity, and `π^N`-evaluation properties (`locComp_npow_eval`).
-2. Prime-ideal classification on `𝒳.presheaf.stalk ξ` (`eq_bot_or_eq_maximalIdeal_of_isPrime`)
-   and uniqueness of the dominating valuation subring (`integralClosure_stalk_eq_valuationSubring`)
-   over a separating model.
-3. Exact valuation-theoretic evaluation of `valSnapperSheaf` for cokernel sheaves of morphisms
-   between invertible sheaves via integral-closure bounds and `symmetric_multilinear_eq`.
+Constructs the localized component `locComp M F 𝒬 := Abelian.image (multSectionMor M F 𝒬)` for a
+module `𝒬` on a scheme `𝒳` and establishes its splitting, congruence, additivity, monotonicity,
+and `π^N`-evaluation properties with respect to `valSnapperSheaf`.
+
+## Main definitions
+
+- `AlgebraicGeometry.ValEvaluation.locComp`: the localized component
+  `Abelian.image (multSectionMor M F 𝒬)`.
+- `AlgebraicGeometry.ValEvaluation.locCompMap`: functoriality of `locComp` on morphisms.
+
+## Main results
+
+- `AlgebraicGeometry.ValEvaluation.valSnapperSheaf_split_of_isolating`: splitting of
+  `valSnapperSheaf` over `topSpecialFiberPoints` given isolating sections.
+- `AlgebraicGeometry.ValEvaluation.valSnapperSheaf_locComp_congr_of_stalk_bijective`: invariance of
+  `valSnapperSheaf` on `locComp` under morphisms bijective on the stalk at `ξ`.
+- `AlgebraicGeometry.ValEvaluation.valSnapperSheaf_locComp_add_of_exact_stalk`: additivity of
+  `valSnapperSheaf` on `locComp` for sequences exact on the stalk at `ξ`.
+- `AlgebraicGeometry.ValEvaluation.valSnapperSheaf_locComp_le_of_stalk_surjective`: monotonicity of
+  `valSnapperSheaf` on `locComp` under morphisms surjective on the stalk at `ξ`.
+- `AlgebraicGeometry.ValEvaluation.valSnapperSheaf_locComp_npow_eval`: evaluation of
+  `valSnapperSheaf` on `locComp` for `π^N`-cokernels.
 -/
 
 @[expose] public section

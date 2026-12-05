@@ -1075,8 +1075,10 @@ private noncomputable def twRoundLim : Ordinal.{0} → Ordinal.{0} :=
     (fun lam _ ih ↦ (⨆ β : Set.Iio lam, ih β.1 β.2) + Ordinal.omega0)
 
 private lemma twRoundLim_zero : twRoundLim 0 = Ordinal.omega0 * 2 := by simp [twRoundLim]
+
 private lemma twRoundLim_succ (α : Ordinal.{0}) :
     twRoundLim (α + 1) = twRoundLim α + Ordinal.omega0 * 4 := by simp [twRoundLim]
+
 private lemma twRoundLim_limit {lam : Ordinal.{0}} (hlam : Order.IsSuccLimit lam) :
     twRoundLim lam = (⨆ β : Set.Iio lam, twRoundLim β.1) + Ordinal.omega0 := by
   simp [twRoundLim, Ordinal.limitRecOn_limit _ _ _ _ hlam]

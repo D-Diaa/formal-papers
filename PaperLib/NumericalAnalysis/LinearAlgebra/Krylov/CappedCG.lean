@@ -49,46 +49,65 @@ structure CappedCGOutput (I : Type*) [Fintype I] where
   iters : ℕ
   /-- Final running lower bound on the spectral norm $\|H\|$. -/
   uOut : ℝ
+
 /-- Effective condition-number proxy $\kappa(U, \varepsilon) = (U + 2\varepsilon)/\varepsilon$. -/
 noncomputable def cappedCGKappa (U ε : ℝ) : ℝ := (U + 2 * ε) / ε
+
 theorem cappedCGKappa_def : cappedCGKappa = fun U ε ↦ (U + 2 * ε) / ε := by rfl
+
 @[simp, grind =] theorem cappedCGKappa_apply (U ε : ℝ) :
     cappedCGKappa U ε = (U + 2 * ε) / ε := by rfl
+
 /-- Rescaled relative residual threshold $\hat{\zeta} = \zeta / (3\kappa)$. -/
 noncomputable def cappedCGZetaHat (U ε ζ : ℝ) : ℝ := ζ / (3 * cappedCGKappa U ε)
+
 theorem cappedCGZetaHat_def :
     cappedCGZetaHat = fun U ε ζ ↦ ζ / (3 * cappedCGKappa U ε) := by rfl
+
 @[simp, grind =] theorem cappedCGZetaHat_apply (U ε ζ : ℝ) :
     cappedCGZetaHat U ε ζ = ζ / (3 * cappedCGKappa U ε) := by rfl
+
 /-- Asymptotic contraction factor $\tau(U, \varepsilon) = \sqrt{\kappa}/(\sqrt{\kappa} + 1)$. -/
 noncomputable def cappedCGTau (U ε : ℝ) : ℝ :=
   Real.sqrt (cappedCGKappa U ε) / (Real.sqrt (cappedCGKappa U ε) + 1)
+
 theorem cappedCGTau_def : cappedCGTau = fun U ε ↦
     Real.sqrt (cappedCGKappa U ε) / (Real.sqrt (cappedCGKappa U ε) + 1) := by rfl
+
 @[simp, grind =] theorem cappedCGTau_apply (U ε : ℝ) : cappedCGTau U ε =
     Real.sqrt (cappedCGKappa U ε) / (Real.sqrt (cappedCGKappa U ε) + 1) := by rfl
+
 /-- Residual-growth cap parameter $T(U, \varepsilon) = 4\kappa^4 / (1 - \sqrt{\tau})^2$. -/
 noncomputable def cappedCGT (U ε : ℝ) : ℝ :=
   4 * cappedCGKappa U ε ^ 4 / (1 - Real.sqrt (cappedCGTau U ε)) ^ 2
+
 theorem cappedCGT_def : cappedCGT = fun U ε ↦
     4 * cappedCGKappa U ε ^ 4 / (1 - Real.sqrt (cappedCGTau U ε)) ^ 2 := by rfl
+
 @[simp, grind =] theorem cappedCGT_apply (U ε : ℝ) : cappedCGT U ε =
     4 * cappedCGKappa U ε ^ 4 / (1 - Real.sqrt (cappedCGTau U ε)) ^ 2 := by rfl
+
 /-- Logarithmic factor $\psi(\zeta, t) = \log(144(\sqrt{t + 2} + 1)^2 (t + 2)^6 / \zeta^2)$. -/
 noncomputable def cappedCGPsi (ζ t : ℝ) : ℝ :=
   Real.log (144 * (Real.sqrt (t + 2) + 1) ^ 2 * (t + 2) ^ 6 / ζ ^ 2)
+
 theorem cappedCGPsi_def : cappedCGPsi = fun ζ t ↦
     Real.log (144 * (Real.sqrt (t + 2) + 1) ^ 2 * (t + 2) ^ 6 / ζ ^ 2) := by rfl
+
 @[simp, grind =] theorem cappedCGPsi_apply (ζ t : ℝ) : cappedCGPsi ζ t =
     Real.log (144 * (Real.sqrt (t + 2) + 1) ^ 2 * (t + 2) ^ 6 / ζ ^ 2) := by rfl
+
 /-- Worst-case iteration bound $\min(n, \lceil(\sqrt{M/\varepsilon} + 2)\psi\rceil)$. -/
 noncomputable def cappedCGIterBound (n : ℕ) (normH ε ζ : ℝ) : ℕ :=
   min n (Nat.ceil ((Real.sqrt (normH / ε) + 2) * cappedCGPsi ζ (normH / ε)))
+
 theorem cappedCGIterBound_def : cappedCGIterBound = fun n normH ε ζ ↦
     min n (Nat.ceil ((Real.sqrt (normH / ε) + 2) * cappedCGPsi ζ (normH / ε))) := by rfl
+
 @[simp, grind =] theorem cappedCGIterBound_apply (n : ℕ) (normH ε ζ : ℝ) :
     cappedCGIterBound n normH ε ζ =
       min n (Nat.ceil ((Real.sqrt (normH / ε) + 2) * cappedCGPsi ζ (normH / ε))) := by rfl
+
 /-- `Matrix.cappedCGPsi` is monotone in $t \ge 0$ for $\zeta > 0$. -/
 theorem cappedCGPsi_mono {ζ t₁ t₂ : ℝ} (hζ : 0 < ζ) (ht₁ : 0 ≤ t₁) (ht : t₁ ≤ t₂) :
     cappedCGPsi ζ t₁ ≤ cappedCGPsi ζ t₂ := by
@@ -100,12 +119,14 @@ theorem cappedCGPsi_mono {ζ t₁ t₂ : ℝ} (hζ : 0 < ζ) (ht₁ : 0 ≤ t₁
       (by norm_num))
     (pow_le_pow_left₀ (by linarith) (by linarith : t₁ + 2 ≤ t₂ + 2) 6) (by positivity)
     (by positivity)
+
 private lemma psi_pos {ζ t : ℝ} (hζ : ζ ∈ Set.Ioo (0 : ℝ) 1) (ht : 0 ≤ t) :
     0 < cappedCGPsi ζ t := by
   rw [cappedCGPsi_apply, Real.log_pos_iff (by positivity), lt_div_iff₀ (pow_pos hζ.1 2)]
   have h1 : (1 : ℝ) ≤ (Real.sqrt (t + 2) + 1) ^ 2 := by nlinarith [Real.sqrt_nonneg (t + 2)]
   have h2 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) (by linarith : (2 : ℝ) ≤ t + 2) 6
   norm_num at h2; nlinarith [hζ.1, hζ.2]
+
 /-- `Matrix.cappedCGIterBound` is monotone in the matrix-norm bound for $\varepsilon > 0$ and
 $\zeta \in (0, 1)$. -/
 theorem cappedCGIterBound_mono_norm (n : ℕ) {normH₁ normH₂ ε ζ : ℝ} (h0 : 0 ≤ normH₁)
@@ -121,20 +142,27 @@ section AlgoDefs
 variable {I : Type*} [Fintype I] [DecidableEq I]
 private noncomputable def hb (H : Matrix I I ℝ) (ε : ℝ) : E I →ₗ[ℝ] E I :=
   (H + (2 * ε) • 1).toEuclideanLin
+
 private noncomputable def cSt (H : Matrix I I ℝ) (g : E I) (ε : ℝ) : ℕ → E I × E I × E I
   | 0 => (0, g, -g)
   | k + 1 =>
     let (yk, rk, pk) := cSt H g ε k; let αk := ‖rk‖ ^ 2 / ⟪pk, hb H ε pk⟫_ℝ
     let rn := rk + αk • hb H ε pk; (yk + αk • pk, rn, -rn + (‖rn‖ ^ 2 / ‖rk‖ ^ 2) • pk)
+
 private noncomputable def cy (H : Matrix I I ℝ) (g : E I) (ε : ℝ) (k : ℕ) := (cSt H g ε k).1
+
 private noncomputable def cr (H : Matrix I I ℝ) (g : E I) (ε : ℝ) (k : ℕ) := (cSt H g ε k).2.1
+
 private noncomputable def cp (H : Matrix I I ℝ) (g : E I) (ε : ℝ) (k : ℕ) := (cSt H g ε k).2.2
+
 private noncomputable def uUpd (H : Matrix I I ℝ) (U : ℝ) (v : E I) : ℝ :=
   if ‖H.toEuclideanLin v‖ > U * ‖v‖ then ‖H.toEuclideanLin v‖ / ‖v‖ else U
+
 private noncomputable def cu (H : Matrix I I ℝ) (g : E I) (ε U₀ : ℝ) : ℕ → ℝ
   | 0 => uUpd H U₀ (cp H g ε 0)
   | j + 1 => uUpd H (uUpd H (uUpd H (cu H g ε U₀ j) (cp H g ε (j + 1)))
       (cy H g ε (j + 1))) (cr H g ε (j + 1))
+
 private noncomputable def sHalt (H : Matrix I I ℝ) (g : E I)
     (ε ζ U₀ : ℝ) (m : ℕ) : Option (CappedCGOutput I) := by
   classical
@@ -160,10 +188,15 @@ noncomputable def cappedCG {I : Type*} [Fintype I] [DecidableEq I]
     else if h : ∃ m, 1 ≤ m ∧ (sHalt H g ε ζ U₀ m).isSome then
       (sHalt H g ε ζ U₀ (Nat.find h)).get (Nat.find_spec h).2
     else ⟨0, .sol, 0, U₀⟩
+
 private noncomputable abbrev K := cappedCGKappa
+
 private noncomputable abbrev Zh := cappedCGZetaHat
+
 private noncomputable abbrev τ₀ := cappedCGTau
+
 private noncomputable abbrev T₀ := cappedCGT
+
 private lemma kt_props {U ε : ℝ} (hU : 0 ≤ U) (hε : 0 < ε) : 2 ≤ K U ε ∧ 0 < τ₀ U ε ∧
     τ₀ U ε < 1 ∧ 1 / 2 < sqrt (τ₀ U ε) ∧ sqrt (τ₀ U ε) < 1 ∧
     sqrt (T₀ U ε) = 2 * K U ε ^ 2 / (1 - sqrt (τ₀ U ε)) := by
@@ -182,6 +215,7 @@ private lemma kt_props {U ε : ℝ} (hU : 0 ≤ U) (hε : 0 < ε) : 2 ≤ K U ε
       show cappedCGTau U ε = τ from rfl]
     field_simp [(show 0 < 1 - sqrt τ by linarith).ne']; ring]
   exact Real.sqrt_sq (by positivity)
+
 private lemma sqrtT_rpow_le_zh {U ε ζ : ℝ} (hU : 0 ≤ U) (hε : 0 < ε) (hζ : ζ ∈ Set.Ioo (0 : ℝ) 1)
     {J : ℕ} (hJ : (sqrt (U / ε) + 2) * cappedCGPsi ζ (U / ε) ≤ (J : ℝ)) :
     sqrt (T₀ U ε) * τ₀ U ε ^ ((J : ℝ) / 2) ≤ Zh U ε ζ := by
@@ -226,9 +260,11 @@ private lemma sqrtT_rpow_le_zh {U ε ζ : ℝ} (hU : 0 ≤ U) (hε : 0 < ε) (h�
   have hlhs : R * τ ^ ((J : ℝ) / 2) * zh = sqrt (T₀ U ε) * τ ^ ((J : ℝ) / 2) := by
     simp only [R]; field_simp [hzh.ne']
   linarith [mul_le_mul_of_nonneg_right hexp hzh.le]
+
 private lemma symm_hb {I : Type*} [DecidableEq I] {H : Matrix I I ℝ} (hH : H.IsSymm) (ε : ℝ) :
     (H + (2 * ε) • (1 : Matrix I I ℝ)).IsSymm := by
   rw [IsSymm, transpose_add, transpose_smul, transpose_one, hH.eq]
+
 private lemma norm_sq_cvx {F : Type*} [SeminormedAddCommGroup F] [InnerProductSpace ℝ F] (a b : F)
     {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) :
     ‖(1 - α) • a + α • b‖ ^ 2 ≤ (1 - α) * ‖a‖ ^ 2 + α * ‖b‖ ^ 2 := by
@@ -242,14 +278,18 @@ section Helpers
 variable {I : Type*} [Fintype I] [DecidableEq I]
 private lemma cy_succ (H : Matrix I I ℝ) (g : E I) (ε : ℝ) (k : ℕ) : cy H g ε (k + 1) =
     cy H g ε k + (‖cr H g ε k‖ ^ 2 / ⟪cp H g ε k, hb H ε (cp H g ε k)⟫_ℝ) • cp H g ε k := rfl
+
 private lemma cr_succ (H : Matrix I I ℝ) (g : E I) (ε : ℝ) (k : ℕ) : cr H g ε (k + 1) =
     cr H g ε k +
       (‖cr H g ε k‖ ^ 2 / ⟪cp H g ε k, hb H ε (cp H g ε k)⟫_ℝ) • hb H ε (cp H g ε k) := rfl
+
 private lemma cp_succ (H : Matrix I I ℝ) (g : E I) (ε : ℝ) (k : ℕ) : cp H g ε (k + 1) =
     -cr H g ε (k + 1) + (‖cr H g ε (k + 1)‖ ^ 2 / ‖cr H g ε k‖ ^ 2) • cp H g ε k := rfl
+
 private lemma cr_eq_P (H : Matrix I I ℝ) (g : E I) (ε : ℝ) (k : ℕ) : cr H g ε (k + 1) =
     -cp H g ε (k + 1) + (‖cr H g ε (k + 1)‖ ^ 2 / ‖cr H g ε k‖ ^ 2) • cp H g ε k := by
   rw [cp_succ]; abel
+
 private lemma u_props (H : Matrix I I ℝ) (U : ℝ) (v : E I) : U ≤ uUpd H U v ∧
     ‖H.toEuclideanLin v‖ ≤ uUpd H U v * ‖v‖ ∧ (U ≤ ‖H‖ → uUpd H U v ≤ ‖H‖) := by
   dsimp only [uUpd]; split_ifs with h
@@ -257,15 +297,19 @@ private lemma u_props (H : Matrix I I ℝ) (U : ℝ) (v : E I) : U ≤ uUpd H U 
     exact ⟨((lt_div_iff₀ hv).mpr h).le, (div_mul_cancel₀ _ hv.ne').symm.le,
       fun _ ↦ (div_le_iff₀ hv).mpr (H.l2_opNorm_mulVec v)⟩
   · exact ⟨le_rfl, not_lt.mp h, id⟩
+
 private lemma cu_mono (H : Matrix I I ℝ) (g : E I) (ε U₀ : ℝ) : Monotone (cu H g ε U₀) :=
   monotone_nat_of_le_succ fun _ ↦
     (u_props H _ _).1.trans ((u_props H _ _).1.trans (u_props H _ _).1)
+
 private lemma u0_cu (H : Matrix I I ℝ) (g : E I) (ε U₀ : ℝ) (m : ℕ) : U₀ ≤ cu H g ε U₀ m :=
   (u_props H U₀ _).1.trans (cu_mono H g ε U₀ (Nat.zero_le m))
+
 private lemma cu_norm (H : Matrix I I ℝ) (g : E I) (ε : ℝ) {U₀ : ℝ} (hU₀ : U₀ ≤ ‖H‖) :
     ∀ m, cu H g ε U₀ m ≤ ‖H‖
   | 0 => (u_props H U₀ _).2.2 hU₀
   | j + 1 => (u_props H _ _).2.2 ((u_props H _ _).2.2 ((u_props H _ _).2.2 (cu_norm H g ε hU₀ j)))
+
 private lemma nH_le_cu (H : Matrix I I ℝ) (g : E I) (ε U₀ : ℝ) {k m : ℕ} (hkm : k ≤ m) :
     ‖H.toEuclideanLin (cp H g ε k)‖ ≤ cu H g ε U₀ m * ‖cp H g ε k‖ ∧
     ‖H.toEuclideanLin (cy H g ε k)‖ ≤ cu H g ε U₀ m * ‖cy H g ε k‖ ∧
@@ -288,33 +332,40 @@ private lemma nH_le_cu (H : Matrix I I ℝ) (g : E I) (ε U₀ : ℝ) {k m : ℕ
   exact ⟨h.1.trans (mul_le_mul_of_nonneg_right hm (norm_nonneg _)),
     h.2.1.trans (mul_le_mul_of_nonneg_right hm (norm_nonneg _)),
     h.2.2.trans (mul_le_mul_of_nonneg_right hm (norm_nonneg _))⟩
+
 private lemma nhb_le {H : Matrix I I ℝ} {ε U : ℝ} (hε : 0 < ε) {v : E I}
     (hv : ‖H.toEuclideanLin v‖ ≤ U * ‖v‖) : ‖hb H ε v‖ ≤ K U ε * ε * ‖v‖ := by
   have heq : hb H ε v = H.toEuclideanLin v + (2 * ε) • v := by simp [hb, map_add, map_smul]
   rw [heq, K, cappedCGKappa_apply, div_mul_cancel₀ _ hε.ne']
   have h1 := norm_add_le (H.toEuclideanLin v) ((2 * ε) • v)
   rw [norm_smul, Real.norm_of_nonneg (by positivity)] at h1; linarith
+
 private lemma hb_comm {H : Matrix I I ℝ} (hH : H.IsSymm) (ε : ℝ) (u v : E I) : ⟪u, hb H ε v⟫_ℝ =
     ⟪v, hb H ε u⟫_ℝ := by
   dsimp only [hb];
   rw [← LinearMap.adjoint_inner_left, ← toEuclideanLin_conjTranspose_eq_adjoint,
     conjTranspose_eq_transpose_of_trivial, (symm_hb hH ε).eq, real_inner_comm]
+
 private lemma quad_hb {H : Matrix I I ℝ} (hH : H.IsSymm) (ε a b : ℝ) (u v : E I) : ⟪a • u + b • v,
     hb H ε (a • u + b • v)⟫_ℝ = a ^ 2 * ⟪u, hb H ε u⟫_ℝ + 2 * a * b * ⟪u, hb H ε v⟫_ℝ + b ^ 2 *
     ⟪v, hb H ε v⟫_ℝ := by
   simp only [LinearMap.map_add, LinearMap.map_smul, inner_add_left, inner_add_right,
     inner_smul_left, inner_smul_right, RCLike.conj_to_real, hb_comm hH ε v u]; ring
+
 private lemma cr_eq_hb_g (H : Matrix I I ℝ) (g : E I) (ε : ℝ) :
     ∀ k, cr H g ε k = hb H ε (cy H g ε k) + g
   | 0 => by simp [cr, cy, cSt]
   | k + 1 => by
     rw [cr_succ, cy_succ, LinearMap.map_add, LinearMap.map_smul, cr_eq_hb_g H g ε k]; abel
+
 private def cAct (H : Matrix I I ℝ) (g : E I) (ε : ℝ) (m : ℕ) : Prop := ∀ k < m, cr H g ε k ≠ 0 ∧
     0 < ⟪cp H g ε k, hb H ε (cp H g ε k)⟫_ℝ
+
 private def cInv (H : Matrix I I ℝ) (g : E I) (ε : ℝ) (m : ℕ) : Prop := (∀ a b, a < b → b ≤ m →
     ⟪cr H g ε a, cr H g ε b⟫_ℝ = 0) ∧ (∀ a b, a < b → b ≤ m → ⟪cp H g ε a, hb H ε (cp H g ε b)⟫_ℝ
     = 0) ∧ (∀ a b, a < b → b ≤ m → ⟪cr H g ε b, cp H g ε a⟫_ℝ = 0) ∧ (∀ a ≤ m, ⟪cr H g ε a, cp H g
     ε a⟫_ℝ = -‖cr H g ε a‖ ^ 2)
+
 private lemma inv_of_act {H : Matrix I I ℝ} (hH : H.IsSymm) (g : E I) (ε : ℝ) :
     ∀ m, cAct H g ε m → cInv H g ε m
   | 0, _ => ⟨fun _ _ _ _ ↦ by omega, fun _ _ _ _ ↦ by omega, fun _ _ _ _ ↦ by omega,
@@ -365,6 +416,7 @@ private lemma inv_of_act {H : Matrix I I ℝ} (hH : H.IsSymm) (g : E I) (ε : �
     · rw [hp_s, inner_add_right, inner_neg_right, inner_smul_right, real_inner_self_eq_norm_sq,
         hrp_new m le_rfl]; ring
     · exact ih.2.2.2 a (by omega)
+
 private lemma in_cp_g {H : Matrix I I ℝ} {g : E I} {ε : ℝ} {m : ℕ} (hAct : cAct H g ε m)
     (hInv : cInv H g ε m) : ∀ k ≤ m, ⟪cp H g ε k, g⟫_ℝ = -‖cr H g ε k‖ ^ 2
   | 0, _ => by change ⟪-g, g⟫_ℝ = -‖g‖ ^ 2; rw [inner_neg_left, real_inner_self_eq_norm_sq]
@@ -375,12 +427,14 @@ private lemma in_cp_g {H : Matrix I I ℝ} {g : E I} {ε : ℝ} {m : ℕ} (hAct 
       in_cp_g hAct hInv k (by omega)];
     linear_combination -div_mul_cancel₀ (‖cr H g ε (k + 1)‖ ^ 2) (pow_ne_zero 2
       (norm_ne_zero_iff.mpr (hAct k (by omega)).1))
+
 private lemma cy_sum (H : Matrix I I ℝ) (g : E I) (ε : ℝ) {i k : ℕ} (h : i ≤ k) : cy H g ε k - cy
     H g ε i = ∑ j ∈ Finset.Ico i k, (‖cr H g ε j‖ ^ 2 / ⟪cp H g ε j, hb H ε (cp H g ε j)⟫_ℝ) • cp
     H g ε j := by
   induction h with
   | refl => simp
   | @step k hik ih => rw [Finset.sum_Ico_succ_top hik, cy_succ, add_sub_right_comm, ih]
+
 private lemma in_cy_cr {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} {ε : ℝ} {i a m : ℕ} (hia : i ≤
     a) (ham : a ≤ m) (hAct : cAct H g ε m) : ⟪cy H g ε i, cr H g ε a⟫_ℝ = 0 := by
   have hInv := inv_of_act hH g ε m hAct;
@@ -389,6 +443,7 @@ private lemma in_cy_cr {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} {ε : ℝ}
   exact Finset.sum_eq_zero fun j hj ↦ by
     rw [inner_smul_left, real_inner_comm (cr H g ε a), hInv.2.2.1 j a (lt_of_lt_of_le
       (Finset.mem_Ico.mp hj).2 hia) ham, mul_zero]
+
 private lemma sub_cy_g {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} {ε : ℝ} {i m : ℕ} (him : i <
     m) (hAct : cAct H g ε m) : ⟪cy H g ε m - cy H g ε i, g⟫_ℝ < 0 := by
   have hInv := inv_of_act hH g ε m hAct; rw [cy_sum H g ε him.le, sum_inner];
@@ -397,6 +452,7 @@ private lemma sub_cy_g {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} {ε : ℝ}
   rw [inner_smul_left, RCLike.conj_to_real, in_cp_g hAct hInv j hjm.le];
   exact mul_neg_of_pos_of_neg (div_pos (pow_pos (norm_pos_iff.mpr hrj) 2) hpj) (neg_neg_of_pos
     (pow_pos (norm_pos_iff.mpr hrj) 2))
+
 private lemma phi_succ {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} {ε U₀ : ℝ} (hε : 0 < ε) {i m :
     ℕ} (him : i ≤ m) (hAct : cAct H g ε (m + 1)) : ⟪cy H g ε (i + 1) - cy H g ε (m + 1), hb H ε
     (cy H g ε (i + 1) - cy H g ε (m + 1))⟫_ℝ ≤ ⟪cy H g ε i - cy H g ε (m + 1), hb H ε (cy H g ε i
@@ -452,6 +508,7 @@ private lemma phi_succ {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} {ε U₀ :
       (y i - yStar) (r i), hinner_ri]; ring);
   have hη_sq : η ^ 2 * (K U ε * ε * ‖r i‖ ^ 2) = η * ‖r i‖ ^ 2 :=
     (by simp only [η]; field_simp [hκ_pos.ne']); nlinarith [hz_props.1, sq_nonneg η]
+
 private lemma nc_branch4 {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} {ε U₀ : ℝ} (hε : 0 < ε) (hU₀
     : 0 ≤ U₀) {m : ℕ} (hm : 1 ≤ m) (hAct : cAct H g ε (m + 1)) (hpm_curv : ε * ‖cp H g ε m‖ ^ 2 ≤
     ⟪cp H g ε m, hb H ε (cp H g ε m)⟫_ℝ) (hBr4 : ‖cr H g ε m‖ > sqrt (T₀ (cu H g ε U₀ m) ε) * (τ₀
@@ -577,6 +634,7 @@ private lemma nc_branch4 {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} {ε U₀
         (mul_le_mul_of_nonneg_right h6κ (pow_nonneg (Real.sqrt_nonneg τ) m)) (norm_nonneg _)
       _ = sqrt (T₀ U ε) * τ ^ ((m : ℝ) / 2) * ‖r 0‖ := by rw [hrp]
   exact absurd hfinal (not_le.mpr hBr4)
+
 private lemma act_succ {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} {ε : ℝ} (hε : 0 < ε) {j : ℕ}
     (hAct : cAct H g ε j) (hr : cr H g ε j ≠ 0) (hp : ε * ‖cp H g ε j‖ ^ 2 ≤ ⟪cp H g ε j, hb H ε
     (cp H g ε j)⟫_ℝ) : cAct H g ε (j + 1) := fun k hk ↦ (lt_or_eq_of_le (Nat.lt_succ_iff.mp
@@ -585,6 +643,7 @@ private lemma act_succ {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} {ε : ℝ}
       have hd := (inv_of_act hH g ε j hAct).2.2.2 j le_rfl; rw [hp0, inner_zero_right] at hd;
       exact hr (norm_eq_zero.mp (sq_eq_zero_iff.mp (by linarith))));
     exact ⟨hr, (mul_pos hε (pow_pos (norm_pos_iff.mpr hp_ne) 2)).trans_le hp⟩
+
 private lemma act_no_halt {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} (hg : g ≠ 0) {ε ζ U₀ : ℝ}
     (hε : 0 < ε) (hζ0 : 0 ≤ ζ) (hU₀ : 0 ≤ U₀) (hpre : ¬ ⟪cp H g ε 0, hb H ε (cp H g ε 0)⟫_ℝ < ε *
     ‖cp H g ε 0‖ ^ 2) {m : ℕ} (hno : ∀ k, 1 ≤ k → k < m → sHalt H g ε ζ U₀ k = none) : cAct H g ε
@@ -601,6 +660,7 @@ private lemma act_no_halt {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} (hg : g
       refine act_succ hH hε hact_j (fun hr0 ↦ h2 ?_) (not_lt.mp h3); rw [hr0, norm_zero]
       have hκ := (kt_props (hU₀.trans (u0_cu H g ε U₀ (l + 1))) hε).1;
       exact mul_nonneg (div_nonneg hζ0 (by linarith)) (norm_nonneg _)
+
 private lemma halt_le_bound {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} (hg : g ≠ 0) {ε ζ : ℝ}
     (hε : 0 < ε) (hζ : ζ ∈ Set.Ioo (0 : ℝ) 1) (hpre : ¬ ⟪cp H g ε 0, hb H ε (cp H g ε 0)⟫_ℝ < ε *
     ‖cp H g ε 0‖ ^ 2) : ∃ k, 1 ≤ k ∧ k ≤ cappedCGIterBound (Fintype.card I) ‖H‖ ε ζ ∧ (sHalt H g ε
@@ -641,6 +701,7 @@ private lemma halt_le_bound {H : Matrix I I ℝ} (hH : H.IsSymm) {g : E I} (hg :
     have hcap := sqrtT_rpow_le_zh hU0 hε hζ hJ_ge
     dsimp only [sHalt] at hnone_J; split_ifs at hnone_J with h1 h2 h3 h4
     exact h4 (lt_of_le_of_lt (mul_le_mul_of_nonneg_right hcap (norm_nonneg _)) (not_le.mp h2))
+
 private lemma nc_lt {H : Matrix I I ℝ} {g d : E I} {ε : ℝ} (hd_g : ⟪d, g⟫_ℝ < 0) (hcurv : ⟪d, hb H
     ε d⟫_ℝ < ε * ‖d‖ ^ 2) : d ≠ 0 ∧ ⟪d, g⟫_ℝ ≤ 0 ∧ ⟪d, H.toEuclideanLin d⟫_ℝ / ‖d‖ ^ 2 ≤ -ε := by
   have hd_ne : d ≠ 0 := fun h0 ↦ by simp [h0] at hd_g
@@ -730,6 +791,7 @@ theorem cappedCG_spec {I : Type*} [Fintype I] [DecidableEq I]
     · exact absurd (nc_branch4 hH hε le_rfl hm1 (hm_br4 h4 h3) (not_lt.mp h3) h4) h5
   · obtain ⟨k₀, hk₀1, _, hk₀_s⟩ := halt_le_bound hH hg hε hζ hpre
     exact absurd ⟨k₀, hk₀1, hk₀_s⟩ hex
+
 /-- Concrete $2 \times 2$ witnesses demonstrating that `Matrix.cappedCG` produces `.sol` on a
 positive definite matrix and `.nc` on an indefinite matrix. -/
 theorem exists_cappedCG_sol_and_nc_fin_two : (∃ (H : Matrix (Fin 2) (Fin 2) ℝ) (g : EuclideanSpace

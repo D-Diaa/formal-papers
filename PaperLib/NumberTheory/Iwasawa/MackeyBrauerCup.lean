@@ -107,6 +107,7 @@ def modTateToInternalHom {ℓ : ℕ} [Fact ℓ.Prime] (F : Type) [Field F] [Numb
               (((unramifiedOutsideCyclotomicChar ℓ F S hSℓ g⁻¹ : ℤ_[ℓ]ˣ) : ℤ_[ℓ]).toZModPow n) *
                 a.val)) := by
           ring
+
 /-- Bijectivity of `modTateToInternalHom`. -/
 theorem modTateToInternalHom_bijective {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
@@ -135,6 +136,7 @@ theorem modTateToInternalHom_bijective {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
         exact mul_comm _ _
     change e₁ ⟨y₀.val * a.val⟩ = φ.toAddMonoidHom a
     rw [hmul, map_nsmul, e₁.apply_symm_apply, ← map_nsmul φ.toAddMonoidHom, ← ha]
+
 /-- Existence of an algebraic-closure embedding intertwining `Field.absoluteGaloisGroup.map`. -/
 theorem exists_algClosure_lift_map {K L : Type*} [Field K] [Field L] (f : K →+* L) :
     ∃ j : AlgebraicClosure K →+* AlgebraicClosure L,
@@ -148,11 +150,13 @@ theorem exists_algClosure_lift_map {K L : Type*} [Field K] [Field L] (f : K →+
     IsScalarTower.of_algebraMap_eq fun x ↦ (jAlg.commutes x).symm
   exact ⟨jAlg.toRingHom, fun k ↦ jAlg.commutes k, fun g x ↦
     absoluteGaloisGroup_mapOfAlgebra_commutes K L g x⟩
+
 private def rightCosetFacOfTransversal {G : Type*} [Group G]
     {W : Subgroup G} (t : G ⧸ W → G) (ht : ∀ q : G ⧸ W, (t q : G ⧸ W) = q) (g : G) : W :=
   ⟨g * t (QuotientGroup.mk g⁻¹), by
     have hq := W.inv_mem (QuotientGroup.eq.mp (ht (QuotientGroup.mk g⁻¹)))
     rwa [mul_inv_rev, inv_inv, inv_inv] at hq⟩
+
 private theorem continuous_rightCosetFacOfTransversal {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] {W : Subgroup G} (hW : IsOpen (W : Set G))
     (t : G ⧸ W → G) (ht : ∀ q : G ⧸ W, (t q : G ⧸ W) = q) :
@@ -160,6 +164,7 @@ private theorem continuous_rightCosetFacOfTransversal {G : Type*} [Group G] [Top
   have h_inst5 : DiscreteTopology (G ⧸ W) := QuotientGroup.discreteTopology hW
   exact (continuous_id.mul ((continuous_of_discreteTopology (f := t)).comp
     ((QuotientGroup.continuous_mk (G := G) (N := W)).comp continuous_inv))).subtype_mk _
+
 private theorem rightCosetFacOfTransversal_mul {G : Type*} [Group G]
     {W : Subgroup G} (t : G ⧸ W → G) (ht : ∀ q : G ⧸ W, (t q : G ⧸ W) = q) (u : W) (g : G) :
     rightCosetFacOfTransversal t ht ((u : G) * g) = u * rightCosetFacOfTransversal t ht g := by
@@ -170,10 +175,12 @@ private theorem rightCosetFacOfTransversal_mul {G : Type*} [Group G]
   change (u : G) * g * t (QuotientGroup.mk (((u : G) * g)⁻¹)) =
     (u : G) * (g * t (QuotientGroup.mk g⁻¹))
   rw [hmk, mul_assoc]
+
 private theorem rightCosetFacOfTransversal_inv {G : Type*} [Group G]
     {W : Subgroup G} (t : G ⧸ W → G) (ht : ∀ q : G ⧸ W, (t q : G ⧸ W) = q) (q : G ⧸ W) :
     rightCosetFacOfTransversal t ht (t q)⁻¹ = 1 :=
   Subtype.ext (by simp [rightCosetFacOfTransversal, ht q])
+
 private theorem rightCosetFacOfTransversal_inv_mul {G : Type*} [Group G]
     {W : Subgroup G} (t : G ⧸ W → G) (ht : ∀ q : G ⧸ W, (t q : G ⧸ W) = q) (q : G ⧸ W) (g : G) :
     rightCosetFacOfTransversal t ht ((t q)⁻¹ * g) = ⟨lWord W t q g, lWord_mem W t ht q g⟩ := by
@@ -183,6 +190,7 @@ private theorem rightCosetFacOfTransversal_inv_mul {G : Type*} [Group G]
     exact congrArg (g⁻¹ • ·) (ht q)
   dsimp only [rightCosetFacOfTransversal]
   rw [hmk, ← lWord_def W t q g]
+
 /-- Equivariant scalar-action embedding $N \to \mathrm{Hom}_W(A, N)$ when $W$ acts trivially on $A$
 and $k$ annihilates $N$. -/
 @[expose]
@@ -211,6 +219,7 @@ def trivActionMultHom {G : Type*} [Group G] {W : Subgroup G} {k : ℕ}
     change valNat a • ((w : G) • ζ) = (w : G) • (valNat (w⁻¹ • a) • ζ)
     rw [hW_triv w⁻¹ a]
     exact (smul_comm (w : G) (valNat a) ζ).symm
+
 /-- Weighted Mackey decomposition of the $(2, 0)$ cup product of a Shapiro-coinduced class with an
 $R$-invariant coinduced element. -/
 theorem cup20_shapiro_eq_weighted_mackey {G : Type} [Group G] [TopologicalSpace G]
@@ -330,6 +339,7 @@ theorem cup20_shapiro_eq_weighted_mackey {G : Type} [Group G] [TopologicalSpace 
         rw [← smul_mackeyQuotientEquiv, Subgroup.coe_inv]
       rw [hr₁q, Subgroup.continuousMackeyToH_apply, coe_mackeyToH_apply]
       exact W.lWord_mackeyTransversal R r hr D (r₁⁻¹ • y) r₂
+
 private theorem explicitMap2_explicitMackeyTerm2_pullback {G H : Type*} [Group G] [Group H]
     [TopologicalSpace G] [TopologicalSpace H] [IsTopologicalGroup G] [ContinuousMul H]
     {W : Subgroup G} [W.FiniteIndex] (hW : IsOpen (W : Set G))
@@ -427,6 +437,7 @@ theorem finite_primesAbovePullback {F L : Type*} [Field F]
       RingOfIntegers.ext ((algebraMap F L).injective (congrArg (Subtype.val : 𝓞 L → L) hab))
     exact hx0 (hx_inj ((Ideal.mem_bot.mp hx_mem).trans (map_zero _).symm))
   exact (Ideal.finite_factors hmap_ne).subset fun u hu ↦ Ideal.dvd_iff_le.mpr hu
+
 private def smulHeightOne {F L : Type*} [Field F] [Field L] [Algebra F L]
     (σ : L ≃ₐ[F] L) (w : HeightOneSpectrum (𝓞 L)) : HeightOneSpectrum (𝓞 L) where
   asIdeal := σ • w.asIdeal
@@ -443,6 +454,7 @@ private def smulHeightOne {F L : Type*} [Field F] [Field L] [Algebra F L]
       hbot ▸ Ideal.mem_map_of_mem _ hx
     exact (MulSemiringAction.toRingEquiv (L ≃ₐ[F] L) (𝓞 L) σ).injective
       ((Ideal.mem_bot.mp hm).trans (map_zero _).symm)
+
 private theorem liesOver_smulHeightOne {F L : Type*} [Field F] [Field L]
     [Algebra F L] (v : HeightOneSpectrum (𝓞 F)) (σ : L ≃ₐ[F] L) (w : HeightOneSpectrum (𝓞 L))
     [hw : w.asIdeal.LiesOver v.asIdeal] :
@@ -461,6 +473,7 @@ private theorem liesOver_smulHeightOne {F L : Type*} [Field F] [Field L]
   · rw [← hcomm] at hm
     obtain ⟨x, hx, hxe⟩ := (Ideal.mem_map_iff_of_surjective _ eσ.surjective).mp hm
     exact (eσ.injective hxe) ▸ hx
+
 private theorem openSubfield_galois_quotient {F L : Type} [Field F]
     [Field L] [Algebra F L] [IsGalois F L]
     {S : Set (HeightOneSpectrum (𝓞 F))} {W : Subgroup (unramifiedOutsideGaloisGroup F S)}
@@ -513,6 +526,7 @@ private theorem openSubfield_galois_quotient {F L : Type} [Field F]
       (jL.equivFieldRange y)))) = σ y
     rw [jL.equivFieldRange.symm_apply_apply, jL.equivFieldRange.symm_apply_apply]
   exact ⟨qGal, hqGal_apply, hqGal_ker, hqGal_surj⟩
+
 private theorem exists_std_completion_place {F L : Type} [Field F] [NumberField F]
     [Field L] [NumberField L] [Algebra F L] [IsGalois F L] {S : Set (HeightOneSpectrum (𝓞 F))}
     (jL : L →ₐ[F] ↥(unramifiedOutsideMaximalField F S))
@@ -642,6 +656,7 @@ private theorem exists_std_completion_place {F L : Type} [Field F] [NumberField 
       (algebraMap L (u₀.adicCompletion L) y)) = _
     exact (AlgEquiv.liftNormal_commutes _ _ _).trans
       (congrArg κ_u₀ (HeightOneSpectrum.decompositionHom_algebraMap (v := v) ⟨σ, hσ⟩ y))
+
 /-- Equivariance of the composite map sending $m$-th roots of unity in the $T$-ramified closure of
 $E$ to separable-closure units over an extension $M / E$. -/
 theorem unitsCoeffBaseChange_sClosureRoots_smul {E M : Type} [Field E] [NumberField E]
@@ -660,6 +675,7 @@ theorem unitsCoeffBaseChange_sClosureRoots_smul {E M : Type} [Field E] [NumberFi
     h • unitsCoeffBaseChange θ (sClosureUnitsCoeffHom E T
       (sClosureUnitsInclHom E T (sClosureRootsInclHom E T hm ζ)))
   rw [map_smul, map_smul, sClosureUnitsCoeffHom_smul, unitsCoeffBaseChange_smul]
+
 /-- Canonical continuous homomorphism $\mathrm{Gal}(M^{\mathrm{s}} / M) \to G_{E, T}$ induced by a
 separable-closure embedding $\theta : E^{\mathrm{s}} \to_E M^{\mathrm{s}}$. -/
 @[expose]
@@ -703,6 +719,7 @@ theorem unitsCoeffBaseChange_sClosureRoots_range_smul {E M : Type} [Field E] [Nu
       h • localRootsToUnitsHom T hm θ ζ := by
   rw [Subgroup.smul_def]
   exact unitsCoeffBaseChange_sClosureRoots_smul T hm θ h ζ
+
 private theorem sRamifiedMuToBr_baseChange_abstract {L K_u : Type} [Field L] [NumberField L]
     [Field K_u] [Algebra L K_u] (T : Set (HeightOneSpectrum (𝓞 L))) {m : ℕ} (hm : 0 < m)
     (θ : SeparableClosure L →ₐ[L] SeparableClosure K_u)
@@ -747,6 +764,7 @@ private theorem sRamifiedMuToBr_baseChange_abstract {L K_u : Type} [Field L] [Nu
     change unitsCoeffBaseChange θ (sClosureUnitsCoeffHom L T ((c₂ : _ → _) (γ₁, γ₂))) = _
     rw [hm1, hid, hid, hm2, hid, hid]
     rfl
+
 /-- Additive transport of $m$-th roots of unity along a ring isomorphism of $S$-closures. -/
 @[expose]
 def sClosureRootsMapOfEquiv {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L]
@@ -760,6 +778,7 @@ def sClosureRootsMapOfEquiv {F L : Type} [Field F] [NumberField F] [Field L] [Nu
   map_add' r₁ r₂ := SClosureRootsAdd.ext <| rootsOfUnity.coe_injective <|
     eClos.map_mul ((r₁.toMul : (↥(unramifiedOutsideMaximalField L T))ˣ) : _) ((r₂.toMul :
         (↥(unramifiedOutsideMaximalField L T))ˣ) : _)
+
 /-- Underlying field element of `sClosureRootsMapOfEquiv`. -/
 @[scoped simp]
 theorem coe_toMul_sClosureRootsMapOfEquiv {F L : Type} [Field F] [NumberField F]
@@ -771,6 +790,7 @@ theorem coe_toMul_sClosureRootsMapOfEquiv {F L : Type} [Field F] [NumberField F]
         ↥(unramifiedOutsideMaximalField F S)) =
       eClos ((r.toMul : (↥(unramifiedOutsideMaximalField L T))ˣ) :
           ↥(unramifiedOutsideMaximalField L T)) := rfl
+
 /-- Equivariance of `sClosureRootsMapOfEquiv` along a compatible Galois-group equivalence. -/
 theorem sClosureRootsMapOfEquiv_smul {F L : Type} [Field F] [NumberField F]
     [Field L] [NumberField L] {S : Set (HeightOneSpectrum (𝓞 F))}
@@ -807,6 +827,7 @@ def sClosureRootsPullbackH2 {F L : Type} [Field F] [NumberField F] [Field L] [Nu
     (SClosureRootsAdd F S m) (ContinuousMonoidHom.toContinuousMonoidHom eGrp.symm)
     (sClosureRootsMapOfEquiv eClos m) continuous_of_discreteTopology
     (fun w ζ ↦ sClosureRootsMapOfEquiv_smul eClos eGrp heGrp_comm m w ζ)
+
 private theorem comap_fixingSubgroup_eq_of_completion {F L : Type} [Field F] [NumberField F]
     [Field L] [NumberField L] [Algebra F L] [IsGalois F L]
     {S : Set (HeightOneSpectrum (𝓞 F))} {W : Subgroup (unramifiedOutsideGaloisGroup F S)}
@@ -888,6 +909,7 @@ private theorem comap_fixingSubgroup_eq_of_completion {F L : Type} [Field F] [Nu
       rw [← hjL_sep y, h1, ← hqGal_abs, absoluteGaloisGroupMap_commutes, hτ_s_jL]
       exact hg ⟨κ_s (algebraMap L (u.adicCompletion L) y), ⟨_, rfl⟩⟩
     exact τ_s.injective h2
+
 private theorem subgroupInvMap_congr_explicitMap2 {K G₀ M₀ : Type} [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] [Group G₀] [TopologicalSpace G₀]
     [ContinuousMul G₀] [AddCommGroup M₀] [TopologicalSpace M₀] [IsTopologicalAddGroup M₀]
@@ -905,6 +927,7 @@ private theorem subgroupInvMap_congr_explicitMap2 {K G₀ M₀ : Type} [Field K]
   subst hf
   obtain rfl : φ₁ = φ₂ := ContinuousMonoidHom.ext hφ
   rfl
+
 private theorem exists_doubleCosetPlaceEquiv {F L : Type} [Field F] [NumberField F]
     [Field L] [NumberField L] [Algebra F L] [IsGalois F L]
     {S : Set (HeightOneSpectrum (𝓞 F))} {W : Subgroup (unramifiedOutsideGaloisGroup F S)}
@@ -956,6 +979,7 @@ private theorem exists_doubleCosetPlaceEquiv {F L : Type} [Field F] [NumberField
     change (qGal s)⁻¹ • u₀.asIdeal = u.asIdeal
     rw [hs, inv_inv, hσ]
   exact ⟨Equiv.ofBijective descPlace ⟨hdesc_inj, hdesc_surj⟩, fun _ ↦ rfl⟩
+
 private theorem exists_local_baseChange_embedding {F L K E_loc : Type}
     [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
     [Field K] [Field E_loc] [Algebra F K] [Algebra L E_loc] [Algebra K E_loc]
@@ -1002,6 +1026,7 @@ private theorem exists_local_baseChange_embedding {F L K E_loc : Type}
   change eSep (θ (jClos_sep z)) = _
   rw [h1]
   exact eSep.apply_symm_apply _
+
 private theorem local_baseChange_group_eq {F L K E_loc : Type}
     [Field F] [NumberField F] [Field L] [NumberField L]
     [Field K] [Field E_loc] [Algebra F K] [Algebra L E_loc] [Algebra K E_loc]
@@ -1084,6 +1109,7 @@ private theorem local_baseChange_group_eq {F L K E_loc : Type}
       (((absoluteGaloisGroupEquivFixingSubgroup K E_loc κ_s).symm ⟨g.1, hU_eq ▸ g.2⟩) _) = _
     rw [absoluteGaloisGroupEquivFixingSubgroup_symm_apply, RingEquiv.apply_symm_apply]
   exact hlhs.trans hrhs.symm
+
 private theorem local_baseChange_coeff_eq {F L K E_loc : Type}
     [Field F] [NumberField F] [Field L] [NumberField L]
     [Field K] [Field E_loc] [Algebra F K] [Algebra L E_loc] [Algebra K E_loc]
@@ -1170,6 +1196,7 @@ private theorem local_baseChange_coeff_eq {F L K E_loc : Type}
     rw [hn_val, ← hs_act, ← hτ_s_def]
   simp only [AddMonoidHom.comp_apply, DistribSMul.toAddMonoidHom_apply]
   exact hlhs_val.trans ((hθ_clos _).symm.trans hrhs_val.symm)
+
 private theorem mackey_term_inv_eq_localInv_abstract {F L K E_loc : Type}
     [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
     [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
@@ -1267,6 +1294,7 @@ private theorem mackey_term_inv_eq_localInv_abstract {F L K E_loc : Type}
       hrhs_comp).symm.trans hrhs_bc.symm))
   exact subgroupInvMap_congr_explicitMap2 hU_eq (hW_open.preimage ψ_s.continuous) hU_open _ _
     (fun g ↦ hgrp_eq g) _ _ hcoeff_eq _ _ _ _ ξ_L
+
 private theorem mackey_term_inv_eq_finiteInvAt_of_smul {F L : Type} [Field F] [NumberField F]
     [Field L] [NumberField L] [Algebra F L] [IsGalois F L]
     {S : Set (HeightOneSpectrum (𝓞 F))} {W : Subgroup (unramifiedOutsideGaloisGroup F S)}
@@ -1346,6 +1374,7 @@ private theorem mackey_term_inv_eq_finiteInvAt_of_smul {F L : Type} [Field F] [N
   rw [finiteInvAt_apply]
   exact mackey_term_inv_eq_localInv_abstract hW_open jL eClos eGrp heClos_alg heGrp_comm τ_std s
     s_abs hs_abs τ_s (fun _ ↦ rfl) ψ_s rfl hψ_s_conj κ_s hτ_s_jL' hU_eq hm ξ_L
+
 /-- Double-coset bijection with primes of $\mathcal{O}_L$ above $v$ and local Brauer invariant
 compatibility for Mackey summands. -/
 theorem local_place_doubleCoset_data {F L : Type} [Field F] [NumberField F]

@@ -160,6 +160,7 @@ namespace EquivariantMap
 protected def id (G X : Type*) [TopologicalSpace X] [SMul G X] : EquivariantMap G X X where
   toContinuousMap := ContinuousMap.id X
   map_smul' _ _ := rfl
+
 theorem id_def (G X : Type*) [TopologicalSpace X] [SMul G X] :
     EquivariantMap.id G X = ⟨ContinuousMap.id X, fun _ _ ↦ rfl⟩ := rfl
 
@@ -168,6 +169,7 @@ def constOfFixed (G X : Type*) {Y : Type*} [TopologicalSpace X] [TopologicalSpac
     [SMul G X] [SMul G Y] (y₀ : Y) (hy₀ : ∀ g : G, g • y₀ = y₀) : EquivariantMap G X Y where
   toContinuousMap := ContinuousMap.const X y₀
   map_smul' g _ := (hy₀ g).symm
+
 theorem constOfFixed_def (G X : Type*) {Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [SMul G X] [SMul G Y] (y₀ : Y) (hy₀ : ∀ g : G, g • y₀ = y₀) :
     constOfFixed G X y₀ hy₀ = ⟨ContinuousMap.const X y₀, fun g _ ↦ (hy₀ g).symm⟩ := rfl
@@ -177,6 +179,7 @@ def ofIsEmpty (G X Y : Type*) [TopologicalSpace X] [TopologicalSpace Y]
     [SMul G X] [SMul G Y] [IsEmpty X] : EquivariantMap G X Y where
   toContinuousMap := ⟨isEmptyElim, continuous_of_discreteTopology⟩
   map_smul' _ x := isEmptyElim x
+
 theorem ofIsEmpty_def (G X Y : Type*) [TopologicalSpace X] [TopologicalSpace Y]
     [SMul G X] [SMul G Y] [IsEmpty X] :
     ofIsEmpty G X Y = ⟨⟨isEmptyElim, continuous_of_discreteTopology⟩, fun _ x ↦ isEmptyElim x⟩ :=
@@ -201,9 +204,12 @@ instance instContinuousMapClass : ContinuousMapClass (EquivariantMap G X Y) X Y 
 /-- Pointwise extensionality for `EquivariantMap`. -/
 @[ext] theorem ext {f₁ f₂ : EquivariantMap G X Y} (h : ∀ x, f₁ x = f₂ x) : f₁ = f₂ :=
   DFunLike.ext f₁ f₂ h
+
 @[simp, grind =]
 theorem coe_toContinuousMap (f : EquivariantMap G X Y) : ⇑f.toContinuousMap = ⇑f := rfl
+
 theorem toContinuousMap_apply (f : EquivariantMap G X Y) (x : X) : f.toContinuousMap x = f x := rfl
+
 @[simp, grind =]
 theorem mk_apply (f : C(X, Y)) (hf : ∀ (g : G) (x : X), f (g • x) = g • f x) (x : X) :
     (⟨f, hf⟩ : EquivariantMap G X Y) x = f x := rfl
@@ -216,7 +222,9 @@ protected theorem continuous (f : EquivariantMap G X Y) : Continuous f :=
 @[simp, grind =]
 theorem map_smul (f : EquivariantMap G X Y) (g : G) (x : X) : f (g • x) = g • f x :=
   f.map_smul' g x
+
 @[simp, grind =] theorem id_apply (x : X) : EquivariantMap.id G X x = x := rfl
+
 @[simp, grind =]
 theorem toContinuousMap_id : (EquivariantMap.id G X).toContinuousMap = ContinuousMap.id X := rfl
 
@@ -226,24 +234,31 @@ def comp (f₂ : EquivariantMap G Y Z) (f₁ : EquivariantMap G X Y) : Equivaria
   map_smul' g x := by
     change f₂ (f₁ (g • x)) = g • f₂ (f₁ x)
     rw [f₁.map_smul, f₂.map_smul]
+
 theorem comp_def (f₂ : EquivariantMap G Y Z) (f₁ : EquivariantMap G X Y) :
     ⇑(f₂.comp f₁) = ⇑f₂ ∘ ⇑f₁ := rfl
+
 @[simp, grind =]
 theorem comp_apply (f₂ : EquivariantMap G Y Z) (f₁ : EquivariantMap G X Y) (x : X) :
     f₂.comp f₁ x = f₂ (f₁ x) := rfl
+
 @[simp, grind =]
 theorem toContinuousMap_comp (f₂ : EquivariantMap G Y Z) (f₁ : EquivariantMap G X Y) :
     (f₂.comp f₁).toContinuousMap = f₂.toContinuousMap.comp f₁.toContinuousMap := rfl
+
 @[simp, grind =]
 theorem comp_id (f : EquivariantMap G X Y) : f.comp (EquivariantMap.id G X) = f := by ext; rfl
+
 @[simp, grind =]
 theorem id_comp (f : EquivariantMap G X Y) : (EquivariantMap.id G Y).comp f = f := by ext; rfl
 
 /-- Associativity of composition of `EquivariantMap`s. -/
 theorem comp_assoc (f₃ : EquivariantMap G Z W) (f₂ : EquivariantMap G Y Z)
     (f₁ : EquivariantMap G X Y) : (f₃.comp f₂).comp f₁ = f₃.comp (f₂.comp f₁) := rfl
+
 @[simp, grind =] theorem constOfFixed_apply (y₀ : Y) (hy₀ : ∀ g : G, g • y₀ = y₀) (x : X) :
     constOfFixed G X y₀ hy₀ x = y₀ := rfl
+
 @[simp, grind =] theorem toContinuousMap_constOfFixed (y₀ : Y) (hy₀ : ∀ g : G, g • y₀ = y₀) :
     (constOfFixed G X y₀ hy₀).toContinuousMap = ContinuousMap.const X y₀ := rfl
 
@@ -272,14 +287,18 @@ variable {G X Y Z : Type*} [Group G] [TopologicalSpace X] [TopologicalSpace Y]
 def restrictSubgroup (f : EquivariantMap G X Y) (H : Subgroup G) : EquivariantMap H X Y where
   toContinuousMap := f.toContinuousMap
   map_smul' h x := f.map_smul (h : G) x
+
 theorem restrictSubgroup_def (f : EquivariantMap G X Y) (H : Subgroup G) :
     f.restrictSubgroup H = ⟨f.toContinuousMap, fun h x ↦ f.map_smul (h : G) x⟩ := rfl
+
 @[simp, grind =]
 theorem restrictSubgroup_apply (f : EquivariantMap G X Y) (H : Subgroup G) (x : X) :
     f.restrictSubgroup H x = f x := rfl
+
 @[simp, grind =]
 theorem toContinuousMap_restrictSubgroup (f : EquivariantMap G X Y) (H : Subgroup G) :
     (f.restrictSubgroup H).toContinuousMap = f.toContinuousMap := rfl
+
 @[simp, grind =] theorem restrictSubgroup_id (H : Subgroup G) :
     (EquivariantMap.id G X).restrictSubgroup H = EquivariantMap.id H X := rfl
 
@@ -288,6 +307,7 @@ theorem toContinuousMap_restrictSubgroup (f : EquivariantMap G X Y) (H : Subgrou
 theorem restrictSubgroup_comp (f₂ : EquivariantMap G Y Z) (f₁ : EquivariantMap G X Y)
     (H : Subgroup G) :
     (f₂.comp f₁).restrictSubgroup H = (f₂.restrictSubgroup H).comp (f₁.restrictSubgroup H) := rfl
+
 @[simp, grind =]
 theorem restrictSubgroup_constOfFixed (y₀ : Y) (hy₀ : ∀ g : G, g • y₀ = y₀) (H : Subgroup G) :
     (constOfFixed G X y₀ hy₀).restrictSubgroup H =
@@ -344,6 +364,7 @@ namespace EquivariantHomeomorph
 protected def refl (G X : Type*) [TopologicalSpace X] [SMul G X] : EquivariantHomeomorph G X X where
   toHomeomorph := Homeomorph.refl X
   map_smul' _ _ := rfl
+
 theorem refl_def (G X : Type*) [TopologicalSpace X] [SMul G X] :
     EquivariantHomeomorph.refl G X = ⟨Homeomorph.refl X, fun _ _ ↦ rfl⟩ := rfl
 
@@ -368,9 +389,12 @@ instance instContinuousMapClass : ContinuousMapClass (EquivariantHomeomorph G X 
 /-- Pointwise extensionality for `EquivariantHomeomorph`. -/
 @[ext] theorem ext {e₁ e₂ : EquivariantHomeomorph G X Y} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =]
 theorem coe_toHomeomorph (e : EquivariantHomeomorph G X Y) : ⇑e.toHomeomorph = ⇑e := rfl
+
 theorem toHomeomorph_apply (e : EquivariantHomeomorph G X Y) (x : X) : e.toHomeomorph x = e x := rfl
+
 @[simp, grind =]
 theorem mk_apply (e : X ≃ₜ Y) (he : ∀ (g : G) (x : X), e (g • x) = g • e x) (x : X) :
     (⟨e, he⟩ : EquivariantHomeomorph G X Y) x = e x := rfl
@@ -388,13 +412,18 @@ theorem map_smul (e : EquivariantHomeomorph G X Y) (g : G) (x : X) : e (g • x)
 def toEquivariantMap (e : EquivariantHomeomorph G X Y) : EquivariantMap G X Y where
   toContinuousMap := ⟨e.toHomeomorph, e.toHomeomorph.continuous⟩
   map_smul' := e.map_smul'
+
 theorem toEquivariantMap_def (e : EquivariantHomeomorph G X Y) :
     e.toEquivariantMap = ⟨⟨e.toHomeomorph, e.toHomeomorph.continuous⟩, e.map_smul'⟩ := rfl
+
 @[simp, grind =]
 theorem coe_toEquivariantMap (e : EquivariantHomeomorph G X Y) : ⇑e.toEquivariantMap = ⇑e := rfl
+
 theorem toEquivariantMap_apply (e : EquivariantHomeomorph G X Y) (x : X) :
     e.toEquivariantMap x = e x := rfl
+
 @[simp, grind =] theorem refl_apply (x : X) : EquivariantHomeomorph.refl G X x = x := rfl
+
 @[simp, grind =] theorem toEquivariantMap_refl :
     (EquivariantHomeomorph.refl G X).toEquivariantMap = EquivariantMap.id G X := rfl
 
@@ -405,19 +434,26 @@ def symm (e : EquivariantHomeomorph G X Y) : EquivariantHomeomorph G Y X where
     change e.toHomeomorph.symm (g • y) = g • e.toHomeomorph.symm y
     conv_lhs => rw [← e.toHomeomorph.apply_symm_apply y]
     rw [← e.map_smul' g (e.toHomeomorph.symm y), e.toHomeomorph.symm_apply_apply]
+
 theorem symm_def (e : EquivariantHomeomorph G X Y) :
     e.symm.toHomeomorph = e.toHomeomorph.symm := rfl
+
 @[simp, grind =] theorem coe_toHomeomorph_symm (e : EquivariantHomeomorph G X Y) :
     ⇑e.toHomeomorph.symm = ⇑e.symm := rfl
+
 @[simp, grind =] theorem symm_symm (e : EquivariantHomeomorph G X Y) : e.symm.symm = e := rfl
+
 @[simp, grind =]
 theorem symm_apply_apply (e : EquivariantHomeomorph G X Y) (x : X) : e.symm (e x) = x :=
   e.toHomeomorph.symm_apply_apply x
+
 @[simp, grind =]
 theorem apply_symm_apply (e : EquivariantHomeomorph G X Y) (y : Y) : e (e.symm y) = y :=
   e.toHomeomorph.apply_symm_apply y
+
 @[simp, grind =] theorem toEquivariantMap_comp_symm (e : EquivariantHomeomorph G X Y) :
     e.toEquivariantMap.comp e.symm.toEquivariantMap = EquivariantMap.id G Y := by ext; simp
+
 @[simp, grind =] theorem symm_toEquivariantMap_comp (e : EquivariantHomeomorph G X Y) :
     e.symm.toEquivariantMap.comp e.toEquivariantMap = EquivariantMap.id G X := by ext; simp
 
@@ -428,18 +464,24 @@ def trans (e₁ : EquivariantHomeomorph G X Y) (e₂ : EquivariantHomeomorph G Y
   map_smul' g x := by
     change e₂ (e₁ (g • x)) = g • e₂ (e₁ x)
     rw [e₁.map_smul, e₂.map_smul]
+
 theorem trans_def (e₁ : EquivariantHomeomorph G X Y) (e₂ : EquivariantHomeomorph G Y Z) :
     (e₁.trans e₂).toHomeomorph = e₁.toHomeomorph.trans e₂.toHomeomorph := rfl
+
 @[simp, grind =]
 theorem trans_apply (e₁ : EquivariantHomeomorph G X Y) (e₂ : EquivariantHomeomorph G Y Z) (x : X) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp, grind =] theorem refl_trans (e : EquivariantHomeomorph G X Y) :
     (EquivariantHomeomorph.refl G X).trans e = e := by ext; rfl
+
 @[simp, grind =] theorem trans_refl (e : EquivariantHomeomorph G X Y) :
     e.trans (EquivariantHomeomorph.refl G Y) = e := by ext; rfl
+
 @[simp, grind =]
 theorem symm_trans (e₁ : EquivariantHomeomorph G X Y) (e₂ : EquivariantHomeomorph G Y Z) :
     (e₁.trans e₂).symm = e₂.symm.trans e₁.symm := rfl
+
 @[simp, grind =] theorem toEquivariantMap_trans (e₁ : EquivariantHomeomorph G X Y)
     (e₂ : EquivariantHomeomorph G Y Z) :
     (e₁.trans e₂).toEquivariantMap = e₂.toEquivariantMap.comp e₁.toEquivariantMap := rfl
@@ -478,9 +520,11 @@ instance instHomotopyLike {f₀ f₁ : EquivariantMap G X Y} :
 /-- Pointwise extensionality for `EquivariantHomotopy`. -/
 @[ext] theorem ext {f₀ f₁ : EquivariantMap G X Y} {F₁ F₂ : EquivariantHomotopy f₀ f₁}
     (h : ∀ p, F₁ p = F₂ p) : F₁ = F₂ := DFunLike.ext F₁ F₂ h
+
 @[simp, grind =]
 theorem coe_toHomotopy {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f₁) :
     ⇑F.toHomotopy = ⇑F := rfl
+
 /-- Coercing the underlying `ContinuousMap` of an `EquivariantHomotopy` agrees with coercing the
 homotopy directly. -/
 theorem coe_toContinuousMap {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f₁) :
@@ -489,9 +533,11 @@ theorem coe_toContinuousMap {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantH
 /-- Joint continuity of `F : EquivariantHomotopy f₀ f₁` on `unitInterval × X`. -/
 protected theorem continuous {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f₁) :
     Continuous F := F.continuous_toFun
+
 @[simp, grind =]
 theorem apply_zero {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f₁) (x : X) :
     F (0, x) = f₀ x := F.map_zero_left x
+
 @[simp, grind =]
 theorem apply_one {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f₁) (x : X) :
     F (1, x) = f₁ x := F.map_one_left x
@@ -504,6 +550,7 @@ theorem apply_one {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f�
 def refl (f : EquivariantMap G X Y) : EquivariantHomotopy f f where
   toHomotopy := ContinuousMap.Homotopy.refl f.toContinuousMap
   prop' _ g x := f.map_smul g x
+
 @[simp, grind =]
 theorem refl_apply (f : EquivariantMap G X Y) (p : unitInterval × X) : refl f p = f p.2 := rfl
 
@@ -512,8 +559,10 @@ def symm {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f₁) 
     EquivariantHomotopy f₁ f₀ where
   toHomotopy := F.toHomotopy.symm
   prop' t g x := F.prop' (unitInterval.symm t) g x
+
 @[simp, grind =] theorem symm_apply {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f₁)
     (p : unitInterval × X) : F.symm p = F (unitInterval.symm p.1, p.2) := rfl
+
 @[simp, grind =] theorem symm_symm {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f₁) :
     F.symm.symm = F := by ext; simp
 
@@ -535,6 +584,7 @@ def compLeft {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f�
   prop' t h x := by
     change g (F (t, h • x)) = h • g (F (t, x))
     rw [F.map_smul, g.map_smul]
+
 @[simp, grind =]
 theorem compLeft_apply {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f₁)
     (g : EquivariantMap G Y Z) (p : unitInterval × X) : F.compLeft g p = g (F p) := rfl
@@ -547,6 +597,7 @@ def compRight {f₀ f₁ : EquivariantMap G Y Z} (F : EquivariantHomotopy f₀ f
   prop' t h x := by
     change F (t, g (h • x)) = h • F (t, g x)
     rw [g.map_smul, F.map_smul]
+
 @[simp, grind =]
 theorem compRight_apply {f₀ f₁ : EquivariantMap G Y Z} (F : EquivariantHomotopy f₀ f₁)
     (g : EquivariantMap G X Y) (p : unitInterval × X) : F.compRight g p = F (p.1, g p.2) := rfl
@@ -561,6 +612,7 @@ def restrictSubgroup {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy
     (H : Subgroup G) : EquivariantHomotopy (f₀.restrictSubgroup H) (f₁.restrictSubgroup H) where
   toHomotopy := F.toHomotopy
   prop' t h x := F.prop' t (h : G) x
+
 @[simp, grind =]
 theorem restrictSubgroup_apply {f₀ f₁ : EquivariantMap G X Y} (F : EquivariantHomotopy f₀ f₁)
     (H : Subgroup G) (p : unitInterval × X) : F.restrictSubgroup H p = F p := rfl
@@ -579,6 +631,7 @@ def ofContraction {x₀ : X}
       (EquivariantMap.constOfFixed G X x₀ (H.mem_fixedPoints_of_map_smul hH)) where
   toHomotopy := H
   prop' := hH
+
 @[simp, grind =] theorem ofContraction_apply {x₀ : X}
     (H : ContinuousMap.Homotopy (ContinuousMap.id X) (ContinuousMap.const X x₀))
     (hH : ∀ (s : unitInterval) (g : G) (y : X), H (s, g • y) = g • H (s, y))
@@ -601,6 +654,7 @@ there exists an `EquivariantHomotopy f₀ f₁`. -/
 def EquivariantHomotopic {G X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [SMul G X] [SMul G Y] (f₀ f₁ : EquivariantMap G X Y) : Prop :=
   Nonempty (EquivariantHomotopy f₀ f₁)
+
 theorem equivariantHomotopic_def {G X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [SMul G X] [SMul G Y] (f₀ f₁ : EquivariantMap G X Y) :
     EquivariantHomotopic f₀ f₁ = Nonempty (EquivariantHomotopy f₀ f₁) := rfl
@@ -689,11 +743,14 @@ def precomp (f : EquivariantMap G X Y) (c : EquivariantHomotopyClasses G Y Z) :
     (s₂ := EquivariantMap.homotopicSetoid G X Z)
     (fun g : EquivariantMap G Y Z ↦ g.comp f)
     (fun _ _ h ↦ EquivariantHomotopic.comp_right h f) c
+
 @[simp, grind =] theorem precomp_mk (f : EquivariantMap G X Y) (g : EquivariantMap G Y Z) :
     precomp f (mk g) = mk (g.comp f) := rfl
+
 @[simp, grind =] theorem precomp_id (c : EquivariantHomotopyClasses G X Y) :
     precomp (EquivariantMap.id G X) c = c := by
   induction c using ind with | h f => simp
+
 /-- Contravariant functoriality of `EquivariantHomotopyClasses.precomp` under composition of
 `EquivariantMap`s. -/
 theorem precomp_comp (f₂ : EquivariantMap G Y Z) (f₁ : EquivariantMap G X Y)
@@ -708,17 +765,21 @@ def postcomp (g : EquivariantMap G Y Z) (c : EquivariantHomotopyClasses G X Y) :
     (s₂ := EquivariantMap.homotopicSetoid G X Z)
     (fun f : EquivariantMap G X Y ↦ g.comp f)
     (fun _ _ h ↦ EquivariantHomotopic.comp_left h g) c
+
 @[simp, grind =] theorem postcomp_mk (g : EquivariantMap G Y Z) (f : EquivariantMap G X Y) :
     postcomp g (mk f) = mk (g.comp f) := rfl
+
 @[simp, grind =] theorem postcomp_id (c : EquivariantHomotopyClasses G X Y) :
     postcomp (EquivariantMap.id G Y) c = c := by
   induction c using ind with | h f => simp
+
 /-- Covariant functoriality of `EquivariantHomotopyClasses.postcomp` under composition of
 `EquivariantMap`s. -/
 theorem postcomp_comp (g₂ : EquivariantMap G Y Z) (g₁ : EquivariantMap G X Y)
     (c : EquivariantHomotopyClasses G X' X) :
     postcomp (g₂.comp g₁) c = postcomp g₂ (postcomp g₁ c) := by
   induction c using ind with | h f => rfl
+
 /-- Postcomposition and precomposition on `EquivariantHomotopyClasses` commute. -/
 theorem postcomp_precomp (g : EquivariantMap G Y Z) (f : EquivariantMap G X X')
     (c : EquivariantHomotopyClasses G X' Y) :
@@ -732,9 +793,11 @@ def equivOfHomeomorphLeft (e : EquivariantHomeomorph G X X') :
   invFun := precomp e.toEquivariantMap
   left_inv c := by rw [← precomp_comp, e.symm_toEquivariantMap_comp, precomp_id]
   right_inv c := by rw [← precomp_comp, e.toEquivariantMap_comp_symm, precomp_id]
+
 @[simp, grind =] theorem equivOfHomeomorphLeft_apply (e : EquivariantHomeomorph G X X')
     (c : EquivariantHomotopyClasses G X Y) :
     equivOfHomeomorphLeft (Y := Y) e c = precomp e.symm.toEquivariantMap c := rfl
+
 @[simp, grind =] theorem equivOfHomeomorphLeft_symm_apply (e : EquivariantHomeomorph G X X')
     (c : EquivariantHomotopyClasses G X' Y) :
     (equivOfHomeomorphLeft (Y := Y) e).symm c = precomp e.toEquivariantMap c := rfl
@@ -746,9 +809,11 @@ def equivOfHomeomorphRight (e : EquivariantHomeomorph G Y Y') :
   invFun := postcomp e.symm.toEquivariantMap
   left_inv c := by rw [← postcomp_comp, e.symm_toEquivariantMap_comp, postcomp_id]
   right_inv c := by rw [← postcomp_comp, e.toEquivariantMap_comp_symm, postcomp_id]
+
 @[simp, grind =] theorem equivOfHomeomorphRight_apply (e : EquivariantHomeomorph G Y Y')
     (c : EquivariantHomotopyClasses G X Y) :
     equivOfHomeomorphRight (X := X) e c = postcomp e.toEquivariantMap c := rfl
+
 @[simp, grind =] theorem equivOfHomeomorphRight_symm_apply (e : EquivariantHomeomorph G Y Y')
     (c : EquivariantHomotopyClasses G X Y') :
     (equivOfHomeomorphRight (X := X) e).symm c = postcomp e.symm.toEquivariantMap c := rfl
@@ -793,13 +858,16 @@ def restrictSubgroup (H : Subgroup G) (c : EquivariantHomotopyClasses G X Y) :
     (s₂ := EquivariantMap.homotopicSetoid H X Y)
     (fun f : EquivariantMap G X Y ↦ f.restrictSubgroup H)
     (fun _ _ h ↦ EquivariantHomotopic.restrictSubgroup h H) c
+
 @[simp, grind =] theorem restrictSubgroup_mk (H : Subgroup G) (f : EquivariantMap G X Y) :
     restrictSubgroup H (mk f) = mk (f.restrictSubgroup H) := rfl
+
 /-- Subgroup restriction on `EquivariantHomotopyClasses` commutes with `precomp`. -/
 theorem restrictSubgroup_precomp (H : Subgroup G) (f : EquivariantMap G X Y)
     (c : EquivariantHomotopyClasses G Y Z) :
     restrictSubgroup H (precomp f c) = precomp (f.restrictSubgroup H) (restrictSubgroup H c) := by
   induction c using ind with | h g => rfl
+
 /-- Subgroup restriction on `EquivariantHomotopyClasses` commutes with `postcomp`. -/
 theorem restrictSubgroup_postcomp (H : Subgroup G) (g : EquivariantMap G Y Z)
     (c : EquivariantHomotopyClasses G X Y) :

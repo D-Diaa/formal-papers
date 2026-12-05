@@ -131,39 +131,49 @@ section L2Norm
 variable {α : Type*} [MeasurableSpace α]
 /-- Real-valued $L^2(\mu)$ seminorm $\|f\|_{L^2(\mu)} := \sqrt{\int f(a)^2\,\mathrm{d}\mu(a)}$. -/
 def l2Norm (μ : Measure α) (f : α → ℝ) : ℝ := √(∫ a, (f a) ^ 2 ∂μ)
+
 /-- Definitional expansion of `l2Norm`. -/
 lemma l2Norm_def (μ : Measure α) (f : α → ℝ) : l2Norm μ f = √(∫ a, (f a) ^ 2 ∂μ) := rfl
+
 /-- Nonnegativity of `l2Norm`. -/
 theorem l2Norm_nonneg (μ : Measure α) (f : α → ℝ) : 0 ≤ l2Norm μ f := Real.sqrt_nonneg _
+
 /-- The $L^2(\mu)$ seminorm of the zero function vanishes. -/
 @[simp, grind =] theorem l2Norm_zero (μ : Measure α) : l2Norm μ (0 : α → ℝ) = 0 := by
   simp [l2Norm_def]
+
 /-- Squaring `l2Norm μ f` recovers the second moment $\int f^2\,\mathrm{d}\mu$. -/
 theorem l2Norm_sq (μ : Measure α) (f : α → ℝ) : l2Norm μ f ^ 2 = ∫ a, (f a) ^ 2 ∂μ :=
   Real.sq_sqrt (integral_nonneg fun a ↦ sq_nonneg (f a))
+
 /-- Absolute homogeneity of `l2Norm` under real scalar multiplication. -/
 theorem l2Norm_smul (μ : Measure α) (c : ℝ) (f : α → ℝ) :
     l2Norm μ (c • f) = |c| * l2Norm μ f := by
   rw [l2Norm_def, l2Norm_def, show (fun a ↦ ((c • f) a) ^ 2) = fun a ↦ c ^ 2 * (f a) ^ 2 by
       ext a; simp [Pi.smul_apply, smul_eq_mul]; ring,
     integral_const_mul, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
+
 /-- Negation invariance of `l2Norm`. -/
 @[simp, grind =] theorem l2Norm_neg (μ : Measure α) (f : α → ℝ) : l2Norm μ (-f) = l2Norm μ f := by
   rw [l2Norm_def, l2Norm_def]; simp only [Pi.neg_apply, neg_sq]
+
 /-- Pointwise absolute value invariance of `l2Norm`. -/
 @[simp] theorem l2Norm_abs (μ : Measure α) (f : α → ℝ) :
     l2Norm μ (fun a ↦ |f a|) = l2Norm μ f := by
   rw [l2Norm_def, l2Norm_def]; simp only [sq_abs]
+
 /-- On a probability space, `l2Norm` of a constant function equals its absolute value. -/
 @[simp] theorem l2Norm_const (μ : Measure α) [IsProbabilityMeasure μ] (c : ℝ) :
     l2Norm μ (fun _ ↦ c) = |c| := by
   rw [l2Norm_def, integral_const, probReal_univ, smul_eq_mul, one_mul, Real.sqrt_sq_eq_abs]
+
 private lemma integrable_mul_of_memLp_two {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) : Integrable (fun a ↦ f a * g a) μ := by
   refine ((hf.integrable_sq.add hg.integrable_sq).div_const 2).mono'
     (hf.aestronglyMeasurable.mul hg.aestronglyMeasurable) (ae_of_all _ fun a ↦ ?_)
   rw [Real.norm_eq_abs, abs_le]; simp only [Pi.add_apply]
   exact ⟨by nlinarith [sq_nonneg (f a + g a)], by nlinarith [sq_nonneg (f a - g a)]⟩
+
 /-- Cauchy–Schwarz inequality for `l2Norm` on `MemLp · 2 μ`. -/
 theorem integral_abs_mul_le_l2Norm_mul {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
@@ -197,10 +207,12 @@ theorem integral_abs_mul_le_l2Norm_mul {μ : Measure α} {f g : α → ℝ}
   rw [← sq_le_sq₀ hB (mul_nonneg (l2Norm_nonneg μ f) (l2Norm_nonneg μ g)),
     mul_pow, l2Norm_sq, l2Norm_sq]
   exact hBsq
+
 /-- Cauchy–Schwarz $L^2 \to L^1$ comparison on a probability space. -/
 theorem integral_abs_le_l2Norm {μ : Measure α} [IsProbabilityMeasure μ] {f : α → ℝ}
     (hf : MemLp f 2 μ) : ∫ a, |f a| ∂μ ≤ l2Norm μ f := by
   simpa using integral_abs_mul_le_l2Norm_mul hf (memLp_const (1 : ℝ))
+
 /-- Minkowski's triangle inequality for `l2Norm` on `MemLp · 2 μ`. -/
 theorem l2Norm_add_le {μ : Measure α} {f g : α → ℝ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     l2Norm μ (f + g) ≤ l2Norm μ f + l2Norm μ g := by
@@ -215,10 +227,12 @@ theorem l2Norm_add_le {μ : Measure α} {f g : α → ℝ} (hf : MemLp f 2 μ) (
     integral_add h12 hg.integrable_sq, integral_add hf.integrable_sq h2fg, integral_const_mul,
     ← l2Norm_sq μ f, ← l2Norm_sq μ g]
   nlinarith
+
 /-- Subtraction triangle inequality for `l2Norm` on `MemLp · 2 μ`. -/
 theorem l2Norm_sub_le {μ : Measure α} {f g : α → ℝ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     l2Norm μ (f - g) ≤ l2Norm μ f + l2Norm μ g := by
   simpa only [sub_eq_add_neg, l2Norm_neg] using l2Norm_add_le hf hg.neg
+
 /-- Reverse triangle inequality for `l2Norm` on `MemLp · 2 μ`. -/
 theorem abs_l2Norm_sub_l2Norm_le {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
@@ -237,23 +251,28 @@ variable {α : Type*} [MeasurableSpace α]
 $\|u - l\|_{L^2(\mu)} \le \varepsilon$. -/
 def IsL2Bracket (μ : Measure α) (ε : ℝ) (l u : α → ℝ) : Prop :=
   MemLp l 2 μ ∧ MemLp u 2 μ ∧ (∀ a, l a ≤ u a) ∧ l2Norm μ (fun a ↦ u a - l a) ≤ ε
+
 /-- Definitional expansion of `IsL2Bracket`. -/
 lemma isL2Bracket_def (μ : Measure α) (ε : ℝ) (l u : α → ℝ) : IsL2Bracket μ ε l u =
     (MemLp l 2 μ ∧ MemLp u 2 μ ∧ (∀ a, l a ≤ u a) ∧ l2Norm μ (fun a ↦ u a - l a) ≤ ε) := rfl
+
 /-- Characterization of `IsL2Bracket`. -/
 @[simp, grind =] theorem isL2Bracket_iff {μ : Measure α} {ε : ℝ} {l u : α → ℝ} :
     IsL2Bracket μ ε l u ↔
       MemLp l 2 μ ∧ MemLp u 2 μ ∧ (∀ a, l a ≤ u a) ∧ l2Norm μ (fun a ↦ u a - l a) ≤ ε := Iff.rfl
+
 /-- Monotonicity of `IsL2Bracket` in the scale parameter $\varepsilon$. -/
 theorem IsL2Bracket.mono_eps {μ : Measure α} {ε₁ ε₂ : ℝ} {l u : α → ℝ}
     (h : IsL2Bracket μ ε₁ l u) (hε : ε₁ ≤ ε₂) : IsL2Bracket μ ε₂ l u :=
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.trans hε⟩
+
 /-- Any $f \in L^2(\mu)$ forms a degenerate $L^2(\mu)$ $\varepsilon$-bracket for
 $\varepsilon \ge 0$. -/
 theorem isL2Bracket_self {μ : Measure α} {ε : ℝ} {f : α → ℝ} (hf : MemLp f 2 μ) (hε : 0 ≤ ε) :
     IsL2Bracket μ ε f f :=
   ⟨hf, hf, fun _ ↦ le_rfl, by simpa only [sub_self, show (fun _ : α ↦ (0 : ℝ)) = 0 from rfl,
     l2Norm_zero] using hε⟩
+
 /-- Cauchy–Schwarz $L^2 \to L^1$ bridge on a probability space. -/
 theorem IsL2Bracket.isL1Bracket {μ : Measure α} [IsProbabilityMeasure μ] {ε : ℝ} {l u : α → ℝ}
     (h : IsL2Bracket μ ε l u) : IsL1Bracket μ ε l u := by
@@ -262,30 +281,37 @@ theorem IsL2Bracket.isL1Bracket {μ : Measure α} [IsProbabilityMeasure μ] {ε 
   rw [show (fun a ↦ u a - l a) = fun a ↦ |u a - l a| from
     funext fun a ↦ (abs_of_nonneg (sub_nonneg.mpr (h.2.2.1 a))).symm]
   exact (integral_abs_le_l2Norm (h.2.1.sub h.1)).trans h.2.2.2
+
 /-- Finite $L^2(\mu)$ $\varepsilon$-bracketing cover $B$ of $\mathcal{F}$. -/
 def IsL2BracketingCover (μ : Measure α) (ε : ℝ) (ℱ : Set (α → ℝ))
     (B : Finset ((α → ℝ) × (α → ℝ))) : Prop :=
   (∀ p ∈ B, IsL2Bracket μ ε p.1 p.2) ∧ ∀ f ∈ ℱ, ∃ p ∈ B, f ∈ functionBracket p.1 p.2
+
 /-- Definitional expansion of `IsL2BracketingCover`. -/
 lemma isL2BracketingCover_def (μ : Measure α) (ε : ℝ) (ℱ : Set (α → ℝ))
     (B : Finset ((α → ℝ) × (α → ℝ))) : IsL2BracketingCover μ ε ℱ B =
       ((∀ p ∈ B, IsL2Bracket μ ε p.1 p.2) ∧ ∀ f ∈ ℱ, ∃ p ∈ B, f ∈ functionBracket p.1 p.2) := rfl
+
 /-- Characterization of `IsL2BracketingCover`. -/
 @[simp, grind =] theorem isL2BracketingCover_iff {μ : Measure α} {ε : ℝ} {ℱ : Set (α → ℝ)}
     {B : Finset ((α → ℝ) × (α → ℝ))} : IsL2BracketingCover μ ε ℱ B ↔
       (∀ p ∈ B, IsL2Bracket μ ε p.1 p.2) ∧ ∀ f ∈ ℱ, ∃ p ∈ B, f ∈ functionBracket p.1 p.2 := Iff.rfl
+
 /-- The empty bracket family $L^2(\mu)$-covers the empty function class at every scale. -/
 theorem isL2BracketingCover_empty_both (μ : Measure α) (ε : ℝ) :
     IsL2BracketingCover μ ε (∅ : Set (α → ℝ)) ∅ := by simp
+
 /-- Enlarging $\varepsilon_1 \le \varepsilon_2$ preserves `IsL2BracketingCover`. -/
 theorem IsL2BracketingCover.mono_eps {μ : Measure α} {ε₁ ε₂ : ℝ} {ℱ : Set (α → ℝ)}
     {B : Finset ((α → ℝ) × (α → ℝ))} (hB : IsL2BracketingCover μ ε₁ ℱ B) (hε : ε₁ ≤ ε₂) :
     IsL2BracketingCover μ ε₂ ℱ B := ⟨fun p hp ↦ (hB.1 p hp).mono_eps hε, hB.2⟩
+
 /-- Restricting to a subclass $\mathcal{F} \subseteq \mathcal{G}$ preserves
 `IsL2BracketingCover`. -/
 theorem IsL2BracketingCover.mono_set {μ : Measure α} {ε : ℝ} {ℱ 𝒢 : Set (α → ℝ)}
     {B : Finset ((α → ℝ) × (α → ℝ))} (hB : IsL2BracketingCover μ ε 𝒢 B) (hsub : ℱ ⊆ 𝒢) :
     IsL2BracketingCover μ ε ℱ B := ⟨hB.1, fun f hf ↦ hB.2 f (hsub hf)⟩
+
 /-- Union of finite $L^2(\mu)$ $\varepsilon$-bracketing covers of $\mathcal{F}$ and
 $\mathcal{G}$. -/
 theorem IsL2BracketingCover.union {μ : Measure α} {ε : ℝ} {ℱ 𝒢 : Set (α → ℝ)}
@@ -295,29 +321,35 @@ theorem IsL2BracketingCover.union {μ : Measure α} {ε : ℝ} {ℱ 𝒢 : Set (
   ⟨fun p hp ↦ (Finset.mem_union.mp hp).elim (h₁.1 p) (h₂.1 p), fun f hf ↦ hf.elim
     (fun hf₁ ↦ let ⟨p, hp, hpf⟩ := h₁.2 f hf₁; ⟨p, Finset.mem_union_left B₂ hp, hpf⟩)
     (fun hf₂ ↦ let ⟨p, hp, hpf⟩ := h₂.2 f hf₂; ⟨p, Finset.mem_union_right B₁ hp, hpf⟩)⟩
+
 /-- On a probability space, every $L^2(\mu)$ cover is an $L^1(\mu)$ bracketing cover. -/
 theorem IsL2BracketingCover.isBracketingCover {μ : Measure α} [IsProbabilityMeasure μ] {ε : ℝ}
     {ℱ : Set (α → ℝ)} {B : Finset ((α → ℝ) × (α → ℝ))} (hB : IsL2BracketingCover μ ε ℱ B) :
     IsBracketingCover μ ε ℱ B :=
   isBracketingCover_iff.mpr ⟨fun p hp ↦ (hB.1 p hp).isL1Bracket, hB.2⟩
+
 /-- The $L^2(\mu)$ bracketing number
 $N_{[\,]}(\varepsilon, \mathcal{F}, L^2(\mu)) \in \mathbb{N} \cup \{\infty\}$. -/
 def bracketingNumberL2 (μ : Measure α) (ε : ℝ) (ℱ : Set (α → ℝ)) : ℕ∞ :=
   sInf ((fun B : Finset ((α → ℝ) × (α → ℝ)) ↦ (B.card : ℕ∞)) ''
     {B | IsL2BracketingCover μ ε ℱ B})
+
 /-- Definitional expansion of `bracketingNumberL2`. -/
 lemma bracketingNumberL2_def (μ : Measure α) (ε : ℝ) (ℱ : Set (α → ℝ)) :
     bracketingNumberL2 μ ε ℱ = sInf ((fun B : Finset ((α → ℝ) × (α → ℝ)) ↦ (B.card : ℕ∞)) ''
       {B | IsL2BracketingCover μ ε ℱ B}) := rfl
+
 /-- Every finite $L^2(\mu)$ $\varepsilon$-bracketing cover $B$ bounds `bracketingNumberL2`. -/
 theorem bracketingNumberL2_le_card {μ : Measure α} {ε : ℝ} {ℱ : Set (α → ℝ)}
     {B : Finset ((α → ℝ) × (α → ℝ))} (hB : IsL2BracketingCover μ ε ℱ B) :
     bracketingNumberL2 μ ε ℱ ≤ B.card := csInf_le (OrderBot.bddBelow _) ⟨B, hB, rfl⟩
+
 /-- The $L^2(\mu)$ bracketing number of the empty class is $0$. -/
 @[simp, grind =] theorem bracketingNumberL2_empty (μ : Measure α) (ε : ℝ) :
     bracketingNumberL2 μ ε (∅ : Set (α → ℝ)) = 0 :=
   nonpos_iff_eq_zero.mp (by
     simpa using bracketingNumberL2_le_card (isL2BracketingCover_empty_both μ ε))
+
 /-- `bracketingNumberL2 μ ε ℱ = 0` iff $\mathcal{F} = \emptyset$. -/
 @[simp] theorem bracketingNumberL2_eq_zero_iff {μ : Measure α} {ε : ℝ} {ℱ : Set (α → ℝ)} :
     bracketingNumberL2 μ ε ℱ = 0 ↔ ℱ = ∅ := by
@@ -328,10 +360,12 @@ theorem bracketingNumberL2_le_card {μ : Measure α} {ε : ℝ} {ℱ : Set (α �
     refine le_sInf fun _ ⟨B, hB, hEq⟩ ↦ hEq ▸ Nat.cast_le.mpr ?_
     obtain ⟨p, hp, _⟩ := hB.2 f hf; exact Nat.succ_le_of_lt (Finset.Nonempty.card_pos ⟨p, hp⟩)
   exact absurd (hone.trans_eq h0) (by simp)
+
 /-- `bracketingNumberL2 μ ε ℱ` is strictly positive iff $\mathcal{F}$ is nonempty. -/
 theorem bracketingNumberL2_pos_iff {μ : Measure α} {ε : ℝ} {ℱ : Set (α → ℝ)} :
     0 < bracketingNumberL2 μ ε ℱ ↔ ℱ.Nonempty := by
   rw [pos_iff_ne_zero, ne_eq, bracketingNumberL2_eq_zero_iff, nonempty_iff_ne_empty]
+
 /-- `bracketingNumberL2 μ ε ℱ < ⊤` iff a finite $L^2(\mu)$ cover exists. -/
 theorem bracketingNumberL2_lt_top_iff {μ : Measure α} {ε : ℝ} {ℱ : Set (α → ℝ)} :
     bracketingNumberL2 μ ε ℱ < ⊤ ↔ ∃ B, IsL2BracketingCover μ ε ℱ B := by
@@ -343,6 +377,7 @@ theorem bracketingNumberL2_lt_top_iff {μ : Measure α} {ε : ℝ} {ℱ : Set (�
       {B | IsL2BracketingCover μ ε ℱ B}) = ∅ :=
     eq_empty_iff_forall_notMem.mpr fun _ ⟨B, hB, _⟩ ↦ hall B hB
   exact hne (by rw [hemp, sInf_empty])
+
 /-- Attainment of the minimum cardinality whenever `bracketingNumberL2 μ ε ℱ < ⊤`. -/
 theorem exists_isL2BracketingCover_card_eq {μ : Measure α} {ε : ℝ} {ℱ : Set (α → ℝ)}
     (h : bracketingNumberL2 μ ε ℱ < ⊤) :
@@ -350,6 +385,7 @@ theorem exists_isL2BracketingCover_card_eq {μ : Measure α} {ε : ℝ} {ℱ : S
   obtain ⟨B₀, hB₀⟩ := bracketingNumberL2_lt_top_iff.mp h
   exact csInf_mem (s := (fun B : Finset ((α → ℝ) × (α → ℝ)) ↦ (B.card : ℕ∞)) ''
     {B | IsL2BracketingCover μ ε ℱ B}) ⟨B₀.card, B₀, hB₀, rfl⟩
+
 /-- A singleton $\{f\}$ with $f \in L^2(\mu)$ has $L^2(\mu)$ bracketing number $1$ for
 $\varepsilon \ge 0$. -/
 theorem bracketingNumberL2_singleton {μ : Measure α} {ε : ℝ} {f : α → ℝ}
@@ -361,6 +397,7 @@ theorem bracketingNumberL2_singleton {μ : Measure α} {ε : ℝ} {f : α → �
        (mem_singleton_iff.mp hg) ▸ self_mem_functionBracket f⟩⟩
   exact le_antisymm (by simpa using bracketingNumberL2_le_card hcov)
     (Order.one_le_iff_pos.mpr (bracketingNumberL2_pos_iff.mpr (singleton_nonempty f)))
+
 /-- Monotonicity of `bracketingNumberL2` under $\mathcal{F} \subseteq \mathcal{G}$. -/
 theorem bracketingNumberL2_mono_set {μ : Measure α} (ε : ℝ) {ℱ 𝒢 : Set (α → ℝ)}
     (hsub : ℱ ⊆ 𝒢) : bracketingNumberL2 μ ε ℱ ≤ bracketingNumberL2 μ ε 𝒢 := by
@@ -368,6 +405,7 @@ theorem bracketingNumberL2_mono_set {μ : Measure α} (ε : ℝ) {ℱ 𝒢 : Set
   · simp [htop]
   · obtain ⟨B, hB, hcard⟩ := exists_isL2BracketingCover_card_eq hlt
     exact hcard ▸ bracketingNumberL2_le_card (hB.mono_set hsub)
+
 /-- Antitonicity of `bracketingNumberL2` under $\varepsilon_1 \le \varepsilon_2$. -/
 theorem bracketingNumberL2_anti_eps {μ : Measure α} {ε₁ ε₂ : ℝ} (ℱ : Set (α → ℝ))
     (hε : ε₁ ≤ ε₂) : bracketingNumberL2 μ ε₂ ℱ ≤ bracketingNumberL2 μ ε₁ ℱ := by
@@ -375,6 +413,7 @@ theorem bracketingNumberL2_anti_eps {μ : Measure α} {ε₁ ε₂ : ℝ} (ℱ :
   · simp [htop]
   · obtain ⟨B, hB, hcard⟩ := exists_isL2BracketingCover_card_eq hlt
     exact hcard ▸ bracketingNumberL2_le_card (hB.mono_eps hε)
+
 /-- Subadditivity of `bracketingNumberL2` over binary unions $\mathcal{F} \cup \mathcal{G}$. -/
 theorem bracketingNumberL2_union_le (μ : Measure α) (ε : ℝ) (ℱ 𝒢 : Set (α → ℝ)) :
     bracketingNumberL2 μ ε (ℱ ∪ 𝒢) ≤ bracketingNumberL2 μ ε ℱ + bracketingNumberL2 μ ε 𝒢 := by
@@ -387,6 +426,7 @@ theorem bracketingNumberL2_union_le (μ : Measure α) (ε : ℝ) (ℱ 𝒢 : Set
   obtain ⟨B₂, hB₂, hcard₂⟩ := exists_isL2BracketingCover_card_eq h₂
   exact (bracketingNumberL2_le_card (hB₁.union hB₂)).trans
     ((Nat.cast_le.mpr (Finset.card_union_le B₁ B₂)).trans_eq (by push_cast; rw [hcard₁, hcard₂]))
+
 /-- Probability-space $L^1 \le L^2$ bracketing number comparison. -/
 theorem bracketingNumber_le_bracketingNumberL2 {μ : Measure α} [IsProbabilityMeasure μ] (ε : ℝ)
     (ℱ : Set (α → ℝ)) : bracketingNumber μ ε ℱ ≤ bracketingNumberL2 μ ε ℱ := by
@@ -569,30 +609,37 @@ variable {α : Type*} [MeasurableSpace α]
 /-- $L^2(\mu)$-normalization onto the Hilbert unit sphere ($0$ when $\|f\|_{L^2(\mu)} = 0$). -/
 def l2Normalize (μ : Measure α) (f : α → ℝ) : α → ℝ :=
   if l2Norm μ f = 0 then 0 else (l2Norm μ f)⁻¹ • f
+
 /-- Definitional expansion of `l2Normalize`. -/
 lemma l2Normalize_def (μ : Measure α) (f : α → ℝ) :
     l2Normalize μ f = if l2Norm μ f = 0 then 0 else (l2Norm μ f)⁻¹ • f := rfl
+
 /-- Normalization of the zero function is zero. -/
 @[simp, grind =] theorem l2Normalize_zero (μ : Measure α) :
     l2Normalize μ (0 : α → ℝ) = 0 := by simp [l2Normalize_def]
+
 /-- Explicit scalar formula for `l2Normalize` whenever $\|f\|_{L^2(\mu)} \ne 0$. -/
 theorem l2Normalize_of_l2Norm_ne_zero {μ : Measure α} {f : α → ℝ} (h : l2Norm μ f ≠ 0) :
     l2Normalize μ f = (l2Norm μ f)⁻¹ • f := by simp [l2Normalize_def, h]
+
 /-- Pointwise evaluation formula for `l2Normalize`. -/
 @[simp, grind =] theorem l2Normalize_apply (μ : Measure α) (f : α → ℝ) (a : α) :
     l2Normalize μ f a = if l2Norm μ f = 0 then 0 else (l2Norm μ f)⁻¹ * f a := by
   by_cases h : l2Norm μ f = 0 <;> simp [l2Normalize_def, h]
+
 /-- Every function with $\|f\|_{L^2(\mu)} \ne 0$ normalizes to unit $L^2(\mu)$ seminorm. -/
 theorem l2Norm_l2Normalize {μ : Measure α} {f : α → ℝ} (h : l2Norm μ f ≠ 0) :
     l2Norm μ (l2Normalize μ f) = 1 := by
   rw [l2Normalize_of_l2Norm_ne_zero h, l2Norm_smul,
     abs_of_nonneg (inv_nonneg.mpr (l2Norm_nonneg μ f)), inv_mul_cancel₀ h]
+
 /-- `l2Normalize` preserves `MemLp · 2 μ`. -/
 theorem memLp_l2Normalize {μ : Measure α} {f : α → ℝ} (hf : MemLp f 2 μ) :
     MemLp (l2Normalize μ f) 2 μ := by
   by_cases h : l2Norm μ f = 0
   · simp [l2Normalize_def, h]
   · rw [l2Normalize_of_l2Norm_ne_zero h]; exact hf.const_smul _
+
 /-- Two-factor Hilbert-sphere Lipschitz inequality for `l2Normalize`. -/
 theorem l2Norm_l2Normalize_sub_le {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ)
@@ -614,6 +661,7 @@ theorem l2Norm_l2Normalize_sub_le {μ : Measure α} {f g : α → ℝ}
   have heq : l2Norm μ (f - g) = l2Norm μ (fun a ↦ f a - g a) := rfl
   linarith [show nf⁻¹ * l2Norm μ (f - g) + l2Norm μ (f - g) / nf =
     2 * l2Norm μ (fun a ↦ f a - g a) / nf by rw [heq]; ring]
+
 /-- Lower-threshold corollary of `l2Norm_l2Normalize_sub_le` when
 $\varepsilon \le \|f\|_{L^2(\mu)}$. -/
 theorem l2Norm_l2Normalize_sub_le_of_le {μ : Measure α} {f g : α → ℝ} {ε : ℝ}
@@ -634,15 +682,18 @@ $Z_n(g)(\omega) := n^{-1/2} \sum_{m=1}^n \xi_m(\omega)\, g(x_m)$ on `EmpiricalL2
 def normalizedWeightedProcess (n : ℕ) (ξ : Fin n → Ω → ℝ) (x : Fin n → α)
     (g : EmpiricalL2 x) (ω : Ω) : ℝ :=
   (√(n : ℝ))⁻¹ * ∑ m : Fin n, ξ m ω * (toEmpiricalL2 x).symm g (x m)
+
 /-- Definitional expansion of `normalizedWeightedProcess`. -/
 lemma normalizedWeightedProcess_def (n : ℕ) (ξ : Fin n → Ω → ℝ) (x : Fin n → α)
     (g : EmpiricalL2 x) (ω : Ω) :
     normalizedWeightedProcess n ξ x g ω =
       (√(n : ℝ))⁻¹ * ∑ m : Fin n, ξ m ω * (toEmpiricalL2 x).symm g (x m) := rfl
+
 /-- `normalizedWeightedProcess` vanishes at $0$. -/
 @[simp, grind =] theorem normalizedWeightedProcess_zero (n : ℕ) (ξ : Fin n → Ω → ℝ)
     (x : Fin n → α) (ω : Ω) : normalizedWeightedProcess n ξ x 0 ω = 0 := by
   simp [normalizedWeightedProcess_def]
+
 /-- Additivity of `normalizedWeightedProcess`. -/
 @[simp] theorem normalizedWeightedProcess_add (n : ℕ) (ξ : Fin n → Ω → ℝ) (x : Fin n → α)
     (g h : EmpiricalL2 x) (ω : Ω) :
@@ -650,12 +701,14 @@ lemma normalizedWeightedProcess_def (n : ℕ) (ξ : Fin n → Ω → ℝ) (x : F
       normalizedWeightedProcess n ξ x g ω + normalizedWeightedProcess n ξ x h ω := by
   simp only [normalizedWeightedProcess_def, toEmpiricalL2_symm_add, Pi.add_apply, mul_add,
     Finset.sum_add_distrib]
+
 /-- Negation equivariance of `normalizedWeightedProcess`. -/
 @[simp] theorem normalizedWeightedProcess_neg (n : ℕ) (ξ : Fin n → Ω → ℝ) (x : Fin n → α)
     (g : EmpiricalL2 x) (ω : Ω) :
     normalizedWeightedProcess n ξ x (-g) ω = -normalizedWeightedProcess n ξ x g ω := by
   simp only [normalizedWeightedProcess_def, toEmpiricalL2_symm_neg, Pi.neg_apply, mul_neg,
     Finset.sum_neg_distrib]
+
 /-- Subtraction equivariance of `normalizedWeightedProcess`. -/
 @[simp] theorem normalizedWeightedProcess_sub (n : ℕ) (ξ : Fin n → Ω → ℝ) (x : Fin n → α)
     (g h : EmpiricalL2 x) (ω : Ω) :
@@ -663,6 +716,7 @@ lemma normalizedWeightedProcess_def (n : ℕ) (ξ : Fin n → Ω → ℝ) (x : F
       normalizedWeightedProcess n ξ x g ω - normalizedWeightedProcess n ξ x h ω := by
   simp only [normalizedWeightedProcess_def, toEmpiricalL2_symm_sub, Pi.sub_apply, mul_sub,
     Finset.sum_sub_distrib]
+
 /-- Scalar homogeneity of `normalizedWeightedProcess`. -/
 @[simp] theorem normalizedWeightedProcess_smul (n : ℕ) (ξ : Fin n → Ω → ℝ) (x : Fin n → α)
     (c : ℝ) (g : EmpiricalL2 x) (ω : Ω) :
@@ -671,12 +725,14 @@ lemma normalizedWeightedProcess_def (n : ℕ) (ξ : Fin n → Ω → ℝ) (x : F
   simp only [toEmpiricalL2_symm_smul, Pi.smul_apply, smul_eq_mul,
     show ∀ m : Fin n, ξ m ω * (c * (toEmpiricalL2 x).symm g (x m)) =
       c * (ξ m ω * (toEmpiricalL2 x).symm g (x m)) from fun _ ↦ by ring, ← Finset.mul_sum]; ring
+
 /-- Measurability of `normalizedWeightedProcess` under coordinatewise measurable multipliers. -/
 theorem measurable_normalizedWeightedProcess [MeasurableSpace Ω] (n : ℕ) {ξ : Fin n → Ω → ℝ}
     (hmeas : ∀ m, Measurable (ξ m)) (x : Fin n → α) (g : EmpiricalL2 x) :
     Measurable (normalizedWeightedProcess n ξ x g) :=
   measurable_const.mul (Finset.measurable_sum Finset.univ fun m _ ↦
     (hmeas m).mul measurable_const)
+
 /-- Under independent $v$-sub-Gaussian multipliers $(\xi_m)_{m < n}$, `normalizedWeightedProcess`
 has $\sqrt{v}$-sub-Gaussian increments with respect to `EmpiricalL2 x`. -/
 theorem isSubgaussianIncrementProcess_normalizedWeightedProcess [MeasurableSpace Ω]
@@ -709,6 +765,7 @@ theorem isSubgaussianIncrementProcess_normalizedWeightedProcess [MeasurableSpace
   simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, a, normalizedWeightedProcess_def]
   rw [← mul_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]
   exact Finset.sum_congr rfl fun m _ ↦ by ring
+
 /-- Unit-variance-proxy specialization ($v = 1$) of
 `isSubgaussianIncrementProcess_normalizedWeightedProcess`. -/
 theorem isSubgaussianIncrementProcess_normalizedWeightedProcess_one [MeasurableSpace Ω]

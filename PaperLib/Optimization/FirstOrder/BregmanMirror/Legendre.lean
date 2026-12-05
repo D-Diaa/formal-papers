@@ -76,19 +76,25 @@ variable {E : Type*} [NormedAddCommGroup E]
 @[expose]
 noncomputable def legendreConj [InnerProductSpace ℝ E] (ω : E → EReal) (u : E) : ℝ :=
   (fenchelConjugate (innerₗ E) ω u).toReal
+
 theorem legendreConj_def [InnerProductSpace ℝ E] (ω : E → EReal) (u : E) :
     legendreConj ω u = (fenchelConjugate (innerₗ E) ω u).toReal := rfl
+
 @[grind =] theorem legendreConj_apply [InnerProductSpace ℝ E] (ω : E → EReal) (u : E) :
     legendreConj ω u = (fenchelConjugate (innerₗ E) ω u).toReal := rfl
+
 /-- The Bregman divergence of $\omega : E \to \overline{\mathbb{R}}$ via its real representative
 $z \mapsto (\omega(z))_{\mathbb{R}}$ (guarded by domain and differentiability hypotheses). -/
 @[expose]
 noncomputable def erealBregmanDiv [NormedSpace ℝ E] (ω : E → EReal) (x y : E) : ℝ :=
   bregmanDivergence (fun z ↦ (ω z).toReal) x y
+
 theorem erealBregmanDiv_def [NormedSpace ℝ E] (ω : E → EReal) (x y : E) :
     erealBregmanDiv ω x y = bregmanDivergence (fun z ↦ (ω z).toReal) x y := rfl
+
 @[simp, grind =] theorem erealBregmanDiv_self [NormedSpace ℝ E] (ω : E → EReal) (x : E) :
     erealBregmanDiv ω x x = 0 := bregmanDivergence_self (fun z ↦ (ω z).toReal) x
+
 /-- Inner-product expression for `erealBregmanDiv` at a point of differentiability. -/
 theorem erealBregmanDiv_eq_inner [InnerProductSpace ℝ E] [CompleteSpace E] {ω : E → EReal} {y : E}
     (hy : DifferentiableAt ℝ (fun z ↦ (ω z).toReal) y) (x : E) :
@@ -96,6 +102,7 @@ theorem erealBregmanDiv_eq_inner [InnerProductSpace ℝ E] [CompleteSpace E] {ω
       (ω x).toReal - (ω y).toReal - ⟪gradient (fun z ↦ (ω z).toReal) y, x - y⟫_ℝ := by
   rw [erealBregmanDiv_def, hy.hasGradientAt.hasFDerivAt.bregmanDivergence_eq x,
     InnerProductSpace.toDual_apply_apply]
+
 /-- **Bregman three-point identity** for an extended-real functional differentiable at `y`, `z`. -/
 theorem erealBregmanDiv_three_point [InnerProductSpace ℝ E] [CompleteSpace E] {ω : E → EReal}
     {y z : E} (hy : DifferentiableAt ℝ (fun u ↦ (ω u).toReal) y)
@@ -124,18 +131,21 @@ private lemma lsc_le_of_tendsto_le {E ι : Type*} [TopologicalSpace E] {l : Filt
   obtain ⟨k, hk1, hk2, hk3⟩ :=
     ((hu.eventually (hF x₀ (b : EReal) hb2)).and ((ha.eventually (gt_mem_nhds hb1)).and hle)).exists
   exact not_lt_of_ge hk3 (hk1.trans' (EReal.coe_lt_coe_iff.2 hk2))
+
 private lemma coe_mul_ne_bot_of_pos {c : ℝ} (hc : 0 < c) {a : EReal} (ha : a ≠ ⊥) :
     (c : EReal) * a ≠ ⊥ := by
   induction a with
   | bot => exact absurd rfl ha
   | coe r => rw [← EReal.coe_mul]; exact EReal.coe_ne_bot _
   | top => simp [EReal.coe_mul_top_of_pos hc]
+
 private lemma coe_mul_ne_top {c : ℝ} {a : EReal} (ha : a ≠ ⊤) (hb : a ≠ ⊥) :
     (c : EReal) * a ≠ ⊤ := by
   induction a with
   | bot => exact absurd rfl hb
   | coe r => rw [← EReal.coe_mul]; exact EReal.coe_ne_top _
   | top => exact absurd rfl ha
+
 private lemma mem_subdifferential_smul_pos_iff {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {f : E → EReal} {c : ℝ} (hc : 0 < c) {x g : E} :
     g ∈ subdifferential (innerₗ E) (fun z ↦ (c : EReal) * f z) x ↔
@@ -160,6 +170,7 @@ private lemma mem_subdifferential_smul_pos_iff {E : Type*} [NormedAddCommGroup E
       exact ⟨fun h ↦ by
           have := mul_le_mul_of_nonneg_left h (inv_pos.2 hc).le; field_simp at this ⊢; linarith,
         fun h ↦ by have := mul_le_mul_of_nonneg_left h hc.le; field_simp at this ⊢; linarith⟩
+
 private lemma hasGradientAt_and_continuousOn_of_isEssentiallySmooth {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {ω : E → EReal}
     (hω : InGamma0 ω) (hes : IsEssentiallySmooth ω) :
@@ -250,10 +261,12 @@ include hω hleg
 theorem differentiableAt_toReal_of_isLegendre :
     ∀ x ∈ interior {z : E | ω z ≠ ⊤}, DifferentiableAt ℝ (fun z ↦ (ω z).toReal) x := fun x hx ↦
   ((hasGradientAt_and_continuousOn_of_isEssentiallySmooth hω hleg.isEssentiallySmooth).1 x hx).1
+
 /-- Continuity of `gradient (ω ·).toReal` on $\mathrm{int}(\mathrm{dom}\,\omega)$. -/
 theorem continuousOn_gradient_toReal_of_isLegendre :
     ContinuousOn (gradient (fun z ↦ (ω z).toReal)) (interior {z : E | ω z ≠ ⊤}) :=
   (hasGradientAt_and_continuousOn_of_isEssentiallySmooth hω hleg.isEssentiallySmooth).2
+
 /-- $C^1$ regularity of `(ω ·).toReal` on $\mathrm{int}(\mathrm{dom}\,\omega)$. -/
 theorem contDiffOn_one_toReal_of_isLegendre :
     ContDiffOn ℝ 1 (fun z ↦ (ω z).toReal) (interior {z : E | ω z ≠ ⊤}) := by
@@ -268,15 +281,18 @@ theorem contDiffOn_one_toReal_of_isLegendre :
       (InnerProductSpace.toDual ℝ E).continuous.comp_continuousOn
         (continuousOn_gradient_toReal_of_isLegendre hω hleg)⟩
   exact (by simpa using h1 : ContDiffAt ℝ 1 (fun z ↦ (ω z).toReal) x).contDiffWithinAt
+
 /-- At every interior domain point $x$, $\partial\omega(x) = \{\nabla\omega(x)\}$. -/
 theorem subdifferential_eq_singleton_gradient_of_isLegendre {x : E}
     (hx : x ∈ interior {z : E | ω z ≠ ⊤}) :
     subdifferential (innerₗ E) ω x = {gradient (fun z ↦ (ω z).toReal) x} :=
   ((hasGradientAt_and_continuousOn_of_isEssentiallySmooth hω hleg.isEssentiallySmooth).1 x hx).2
+
 theorem mem_subdifferential_iff_eq_gradient_of_isLegendre {x g : E}
     (hx : x ∈ interior {z : E | ω z ≠ ⊤}) :
     g ∈ subdifferential (innerₗ E) ω x ↔ g = gradient (fun z ↦ (ω z).toReal) x := by
   rw [subdifferential_eq_singleton_gradient_of_isLegendre hω hleg hx, mem_singleton_iff]
+
 /-- Fenchel–Young equality on $\mathrm{int}(\mathrm{dom}\,\omega)$:
 $\omega(x) + \omega^\star(\nabla\omega(x)) = \langle \nabla\omega(x), x\rangle$. -/
 theorem toReal_add_legendreConj_gradient_eq {x : E} (hx : x ∈ interior {z : E | ω z ≠ ⊤}) :
@@ -286,6 +302,7 @@ theorem toReal_add_legendreConj_gradient_eq {x : E} (hx : x ∈ interior {z : E 
     ((mem_subdifferential_iff_eq_gradient_of_isLegendre hω hleg hx).mpr rfl)
   rw [innerₗ_apply_apply, real_inner_comm] at h
   exact h
+
 /-- Dual-potential expansion:
 $D_\omega(x, y) = \omega^\star(\nabla\omega(y)) - \langle x, \nabla\omega(y)\rangle + \omega(x)$. -/
 theorem erealBregmanDiv_eq_legendreConj_sub {x y : E} (hy : y ∈ interior {z : E | ω z ≠ ⊤}) :
@@ -294,6 +311,7 @@ theorem erealBregmanDiv_eq_legendreConj_sub {x y : E} (hy : y ∈ interior {z : 
   have hfy := toReal_add_legendreConj_gradient_eq hω hleg hy
   rw [erealBregmanDiv_eq_inner (differentiableAt_toReal_of_isLegendre hω hleg y hy) x,
     inner_sub_right, real_inner_comm x]; linarith
+
 /-- Nonnegativity of `erealBregmanDiv` for a Legendre $\Gamma_0(E)$ kernel. -/
 theorem erealBregmanDiv_nonneg_of_isLegendre {x y : E} (hx : x ∈ {z : E | ω z ≠ ⊤})
     (hy : y ∈ interior {z : E | ω z ≠ ⊤}) : 0 ≤ erealBregmanDiv ω x y := by
@@ -302,6 +320,7 @@ theorem erealBregmanDiv_nonneg_of_isLegendre {x y : E} (hx : x ∈ {z : E | ω z
   rw [innerₗ_apply_apply] at hle
   rw [erealBregmanDiv_eq_inner (differentiableAt_toReal_of_isLegendre hω hleg y hy) x,
     real_inner_comm]; linarith
+
 /-- Definiteness of `erealBregmanDiv`: $D_\omega(x, y) = 0 \iff x = y$ on domain/interior. -/
 theorem erealBregmanDiv_eq_zero_iff_of_isLegendre {x y : E} (hx : x ∈ {z : E | ω z ≠ ⊤})
     (hy : y ∈ interior {z : E | ω z ≠ ⊤}) : erealBregmanDiv ω x y = 0 ↔ x = y := by
@@ -323,6 +342,7 @@ theorem erealBregmanDiv_eq_zero_iff_of_isLegendre {x y : E} (hx : x ∈ {z : E |
     ((VariationalAnalysis.isSetStrictlyMonotone_subdifferential_iff_isDisjointlyInjective ω).mp
       (hω.isEssentiallyStrictlyConvex_iff_isSetStrictlyMonotone_subdifferential.mp
         hleg.isEssentiallyStrictlyConvex)) hsub_x hsub_y
+
 /-- Gradient of `z ↦ erealBregmanDiv ω z y` at interior points of $\mathrm{dom}\,\omega$. -/
 theorem hasGradientAt_erealBregmanDiv_left {x y : E} (hx : x ∈ interior {z : E | ω z ≠ ⊤})
     (hy : y ∈ interior {z : E | ω z ≠ ⊤}) :
@@ -363,17 +383,20 @@ theorem isLegendre_coe_legendreConj : IsLegendre (fun u : E ↦ (legendreConj ω
     funext fun u ↦ (fenchelConjugate_eq_coe_legendreConj hω hsup u).symm
   rw [heq]
   exact hω.isLegendre_fenchelConjugate_iff.mpr hleg
+
 /-- Global differentiability of `legendreConj ω` for a supercoercive Legendre kernel. -/
 theorem differentiable_legendreConj_of_isLegendre : Differentiable ℝ (legendreConj ω) := fun u ↦
   ((hasGradientAt_and_continuousOn_of_isEssentiallySmooth hω.fenchelConjugate
     hleg.isEssentiallyStrictlyConvex).1 u
     ((interior_effDom_fenchelConjugate_eq_univ hω hsup) ▸ mem_univ u)).1
+
 /-- Global continuity of `gradient (legendreConj ω)` for a supercoercive Legendre kernel. -/
 theorem continuous_gradient_legendreConj_of_isLegendre :
     Continuous (gradient (legendreConj ω)) := by
   have hcont := (hasGradientAt_and_continuousOn_of_isEssentiallySmooth hω.fenchelConjugate
     hleg.isEssentiallyStrictlyConvex).2
   rwa [interior_effDom_fenchelConjugate_eq_univ hω hsup, continuousOn_univ] at hcont
+
 /-- Global $C^1$ regularity of `legendreConj ω` for a supercoercive Legendre kernel. -/
 theorem contDiff_one_legendreConj_of_isLegendre : ContDiff ℝ 1 (legendreConj ω) := by
   rw [contDiff_one_iff_fderiv]
@@ -386,6 +409,7 @@ theorem contDiff_one_legendreConj_of_isLegendre : ContDiff ℝ 1 (legendreConj �
   rw [hfun]
   exact (InnerProductSpace.toDual ℝ E).continuous.comp
     (continuous_gradient_legendreConj_of_isLegendre hω hleg hsup)
+
 /-- Singleton subdifferential of the Fenchel conjugate of a supercoercive Legendre kernel. -/
 theorem subdifferential_fenchelConjugate_eq_singleton_gradient (u : E) :
     subdifferential (innerₗ E) (fenchelConjugate (innerₗ E) ω) u =
@@ -393,6 +417,7 @@ theorem subdifferential_fenchelConjugate_eq_singleton_gradient (u : E) :
   ((hasGradientAt_and_continuousOn_of_isEssentiallySmooth hω.fenchelConjugate
     hleg.isEssentiallyStrictlyConvex).1 u
     ((interior_effDom_fenchelConjugate_eq_univ hω hsup) ▸ mem_univ u)).2
+
 /-- The mirror map $\nabla \omega^\star$ maps $E$ into $\mathrm{int}(\mathrm{dom}\,\omega)$. -/
 theorem gradient_legendreConj_mem_interior (u : E) :
     gradient (legendreConj ω) u ∈ interior {z : E | ω z ≠ ⊤} := by
@@ -400,6 +425,7 @@ theorem gradient_legendreConj_mem_interior (u : E) :
     ((subdifferential_fenchelConjugate_eq_singleton_gradient hω hleg hsup u).symm ▸ mem_singleton _)
   by_contra hnot
   rw [subdifferential_eq_empty_of_notMem_interior hω hleg.isEssentiallySmooth hnot] at hu; exact hu
+
 /-- Left inversion: $\nabla\omega^\star(\nabla\omega(x)) = x$ on the interior domain. -/
 theorem gradient_legendreConj_comp_gradient {x : E} (hx : x ∈ interior {z : E | ω z ≠ ⊤}) :
     gradient (legendreConj ω) (gradient (fun z ↦ (ω z).toReal) x) = x := by
@@ -408,6 +434,7 @@ theorem gradient_legendreConj_comp_gradient {x : E} (hx : x ∈ interior {z : E 
   rw [subdifferential_fenchelConjugate_eq_singleton_gradient hω hleg hsup,
     mem_singleton_iff] at hx_sub
   exact hx_sub.symm
+
 /-- Right inversion: $\nabla \omega(\nabla \omega^\star(u)) = u$ for all $u \in E$. -/
 theorem gradient_comp_gradient_legendreConj (u : E) :
     gradient (fun z ↦ (ω z).toReal) (gradient (legendreConj ω) u) = u :=
@@ -416,6 +443,7 @@ theorem gradient_comp_gradient_legendreConj (u : E) :
     (hω.mem_subdifferential_fenchelConjugate_iff.mp
       ((subdifferential_fenchelConjugate_eq_singleton_gradient hω hleg hsup u).symm ▸
         mem_singleton _))).symm
+
 /-- Mirror symmetry: $D_\omega(x, y) = D_{\omega^\star}(\nabla\omega(y), \nabla\omega(x))$. -/
 theorem erealBregmanDiv_eq_bregmanDivergence_legendreConj {x y : E}
     (hx : x ∈ interior {z : E | ω z ≠ ⊤}) (hy : y ∈ interior {z : E | ω z ≠ ⊤}) :
@@ -480,6 +508,7 @@ theorem isCompact_bregmanRightSublevel {q : E} (hq : q ∈ interior {z : E | ω 
   rw [heq]
   exact (isCompact_dualBregmanSublevel hω hleg hsup hq r).image
     (continuous_gradient_legendreConj_of_isLegendre hω hleg hsup)
+
 /-- Compactness of the gradient image of a right Bregman sublevel set. -/
 theorem isCompact_gradient_image_bregmanRightSublevel {q : E}
     (hq : q ∈ interior {z : E | ω z ≠ ⊤}) (r : ℝ) :
@@ -487,6 +516,7 @@ theorem isCompact_gradient_image_bregmanRightSublevel {q : E}
       {z ∈ interior {w : E | ω w ≠ ⊤} | erealBregmanDiv ω q z ≤ r}) :=
   (isCompact_bregmanRightSublevel hω hleg hsup hq r).image_of_continuousOn
     ((continuousOn_gradient_toReal_of_isLegendre hω hleg).mono fun _ hz ↦ hz.1)
+
 /-- Boundedness of the gradient image of a right Bregman sublevel set. -/
 theorem isBounded_gradient_image_bregmanRightSublevel {q : E}
     (hq : q ∈ interior {z : E | ω z ≠ ⊤}) (r : ℝ) :
@@ -657,6 +687,7 @@ theorem existsUnique_isMinOn_legendreProxTiltedObj (t : E) :
     ((mem_subdifferential_iff_eq_gradient_of_isLegendre hω hleg hy_int).mpr rfl)
     ((mem_subdifferential_iff_eq_gradient_of_isLegendre hω hleg hxp_int).mpr rfl) hne
   rw [inner_sub_right, inner_sub_right] at hmono_h; rw [inner_sub_right] at hlt; linarith
+
 theorem legendreProxTilted_spec (t : E) :
     legendreProxTilted ω h lam t ∈ {z : E | ω z ≠ ⊤} ∧
       IsMinOn (fun z : E ↦ ω z + (lam : EReal) * h z - ((⟪t, z⟫_ℝ : ℝ) : EReal))
@@ -665,16 +696,19 @@ theorem legendreProxTilted_spec (t : E) :
   have hex : ∃ x : E, x ∈ {z : E | ω z ≠ ⊤} ∧ IsMinOn (tiltedObj ω h lam t) {z : E | ω z ≠ ⊤} x :=
     ⟨xp, hxp⟩
   unfold legendreProxTilted; rw [dite_eq_left hex]; exact hex.choose_spec
+
 theorem isMinOn_legendreProxTilted (t : E) :
     IsMinOn (fun z : E ↦ ω z + (lam : EReal) * h z - ((⟪t, z⟫_ℝ : ℝ) : EReal))
       {z : E | ω z ≠ ⊤} (legendreProxTilted ω h lam t) :=
   (legendreProxTilted_spec hω hleg hsup hh hdom hlam t).2
+
 theorem legendreProxTilted_eq_of_isMinOn {t x : E} (hxω : x ∈ {z : E | ω z ≠ ⊤})
     (hmin : IsMinOn (fun z : E ↦ ω z + (lam : EReal) * h z - ((⟪t, z⟫_ℝ : ℝ) : EReal))
       {z : E | ω z ≠ ⊤} x) : legendreProxTilted ω h lam t = x := by
   obtain ⟨_, _, huniq⟩ := existsUnique_isMinOn_legendreProxTiltedObj hω hleg hsup hh hdom hlam t
   exact (huniq _ (legendreProxTilted_spec hω hleg hsup hh hdom hlam t)).trans
     (huniq x ⟨hxω, hmin⟩).symm
+
 private lemma tilted_props (t : E) :
     legendreProxTilted ω h lam t ∈ {z : E | h z ≠ ⊤} ∩ interior {z : E | ω z ≠ ⊤} ∧
       lam⁻¹ • (t - gradient (fun z ↦ (ω z).toReal) (legendreProxTilted ω h lam t)) ∈
@@ -682,15 +716,19 @@ private lemma tilted_props (t : E) :
   subdiff_and_interior_of_isMinOn_tilted hω hleg hh hdom hlam
     ((isMinOn_tilted_effDom_iff_univ hh hlam).mp
       (isMinOn_legendreProxTilted hω hleg hsup hh hdom hlam t))
+
 theorem legendreProxTilted_mem_effDom (t : E) : legendreProxTilted ω h lam t ∈ {z : E | h z ≠ ⊤} :=
   (tilted_props hω hleg hsup hh hdom hlam t).1.1
+
 theorem legendreProxTilted_mem_interior (t : E) :
     legendreProxTilted ω h lam t ∈ interior {z : E | ω z ≠ ⊤} :=
   (tilted_props hω hleg hsup hh hdom hlam t).1.2
+
 theorem subdiff_mem_of_legendreProxTilted (t : E) :
     lam⁻¹ • (t - gradient (fun z ↦ (ω z).toReal) (legendreProxTilted ω h lam t)) ∈
       subdifferential (innerₗ E) h (legendreProxTilted ω h lam t) :=
   (tilted_props hω hleg hsup hh hdom hlam t).2
+
 /-- Converse first-order optimality characterization for `legendreProxTilted`. -/
 theorem legendreProxTilted_eq_of_subdiff {t x : E} (hx : x ∈ interior {z : E | ω z ≠ ⊤})
     (hsub : lam⁻¹ • (t - gradient (fun z ↦ (ω z).toReal) x) ∈ subdifferential (innerₗ E) h x) :
@@ -709,6 +747,7 @@ theorem legendreProxTilted_eq_of_subdiff {t x : E} (hx : x ∈ interior {z : E |
   simpa only [map_zero, EReal.coe_zero, add_zero, sub_eq_add_neg, ← EReal.coe_neg,
     innerₗ_apply_apply, inner_neg_right, real_inner_comm] using
     TauCeti.add_le_of_mem_subdifferential (innerₗ E) h0_sub z
+
 /-- Fixed-point characterization: at $t = \nabla\omega(x^\star) - \lambda g^\star$ with
 $-g^\star \in \partial h(x^\star)$, `legendreProxTilted ω h lam t = x*`. -/
 theorem legendreProxTilted_grad_sub_smul_eq {x g : E} (hx : x ∈ interior {z : E | ω z ≠ ⊤})
@@ -716,6 +755,7 @@ theorem legendreProxTilted_grad_sub_smul_eq {x g : E} (hx : x ∈ interior {z : 
     legendreProxTilted ω h lam (gradient (fun z ↦ (ω z).toReal) x - lam • g) = x := by
   refine legendreProxTilted_eq_of_subdiff hω hleg hsup hh hdom hlam hx ?_
   rwa [sub_sub_cancel_left, smul_neg, smul_smul, inv_mul_cancel₀ hlam.ne', one_smul]
+
 /-- **Parametric continuity**: `t ↦ legendreProxTilted ω h lam t` is continuous on $E$. -/
 theorem continuous_legendreProxTilted : Continuous (legendreProxTilted ω h lam) := by
   obtain ⟨x₀, hx₀h, hx₀ω⟩ := hdom
@@ -825,6 +865,7 @@ theorem existsUnique_isMinOn_legendreProxObj :
   exact ⟨xp, ⟨hxpω, (isMinOn_legendreProxObj_iff_tilted hω hleg hφ hw hlam hxpω).mpr hxp_min⟩,
     fun y ⟨hyω, hy_min⟩ ↦
       huniq y ⟨hyω, (isMinOn_legendreProxObj_iff_tilted hω hleg hφ hw hlam hyω).mp hy_min⟩⟩
+
 private lemma legendreProx_eq_tilted :
     legendreProx ω φ lam w = legendreProxTilted ω φ lam (gradient (fun u ↦ (ω u).toReal) w) := by
   obtain ⟨xp, hxp, _⟩ := existsUnique_isMinOn_legendreProxObj hω hleg hsup hφ hdom hw hlam
@@ -837,12 +878,15 @@ private lemma legendreProx_eq_tilted :
     unfold legendreProx; rw [dite_eq_left hex]; exact hex.choose_spec
   exact (legendreProxTilted_eq_of_isMinOn hω hleg hsup hφ hdom hlam hp_spec.1
     ((isMinOn_legendreProxObj_iff_tilted hω hleg hφ hw hlam hp_spec.1).mp hp_spec.2)).symm
+
 theorem legendreProx_mem_effDom : legendreProx ω φ lam w ∈ {z : E | φ z ≠ ⊤} :=
   legendreProx_eq_tilted hω hleg hsup hφ hdom hw hlam ▸
     legendreProxTilted_mem_effDom hω hleg hsup hφ hdom hlam _
+
 theorem legendreProx_mem_interior : legendreProx ω φ lam w ∈ interior {z : E | ω z ≠ ⊤} :=
   legendreProx_eq_tilted hω hleg hsup hφ hdom hw hlam ▸
     legendreProxTilted_mem_interior hω hleg hsup hφ hdom hlam _
+
 theorem isMinOn_legendreProx :
     IsMinOn (fun z : E ↦ φ z + ((lam⁻¹ : ℝ) : EReal) * (erealBregmanDiv ω z w : EReal))
       {z : E | ω z ≠ ⊤} (legendreProx ω φ lam w) :=
@@ -850,12 +894,14 @@ theorem isMinOn_legendreProx :
     (isMinOn_legendreProxObj_iff_tilted hω hleg hφ hw hlam
       (interior_subset (legendreProxTilted_mem_interior hω hleg hsup hφ hdom hlam _))).mpr
       (isMinOn_legendreProxTilted hω hleg hsup hφ hdom hlam _)
+
 theorem legendreProx_eq_of_isMinOn {x : E} (hxω : x ∈ {z : E | ω z ≠ ⊤})
     (hmin : IsMinOn (fun z : E ↦ φ z + ((lam⁻¹ : ℝ) : EReal) * (erealBregmanDiv ω z w : EReal))
       {z : E | ω z ≠ ⊤} x) : legendreProx ω φ lam w = x :=
   (legendreProx_eq_tilted hω hleg hsup hφ hdom hw hlam).symm ▸
     legendreProxTilted_eq_of_isMinOn hω hleg hsup hφ hdom hlam hxω
       ((isMinOn_legendreProxObj_iff_tilted hω hleg hφ hw hlam hxω).mp hmin)
+
 /-- First-order optimality condition:
 $\lambda^{-1}(\nabla\omega(w) - \nabla\omega(x^+)) \in \partial\varphi(x^+)$. -/
 theorem subdiff_mem_of_legendreProx :
@@ -864,12 +910,14 @@ theorem subdiff_mem_of_legendreProx :
       subdifferential (innerₗ E) φ (legendreProx ω φ lam w) :=
   legendreProx_eq_tilted hω hleg hsup hφ hdom hw hlam ▸
     subdiff_mem_of_legendreProxTilted hω hleg hsup hφ hdom hlam _
+
 /-- Converse first-order characterization of the Bregman proximal map. -/
 theorem legendreProx_eq_of_subdiff {x : E} (hx : x ∈ interior {z : E | ω z ≠ ⊤})
     (hsub : lam⁻¹ • (gradient (fun z ↦ (ω z).toReal) w - gradient (fun z ↦ (ω z).toReal) x) ∈
       subdifferential (innerₗ E) φ x) : legendreProx ω φ lam w = x :=
   (legendreProx_eq_tilted hω hleg hsup hφ hdom hw hlam).symm ▸
     legendreProxTilted_eq_of_subdiff hω hleg hsup hφ hdom hlam hx hsub
+
 /-- Mirror-descent identification: evaluating `legendreProxTilted` at $\nabla\omega(w) - \lambda g$
 yields the Bregman proximal step for $x \mapsto \langle g, x\rangle + \varphi(x)$. -/
 theorem legendreProxTilted_eq_legendreProx (g : E) :
@@ -920,6 +968,7 @@ theorem mem_subdifferential_of_tendsto_inGamma0 {E ι : Type*} [NormedAddCommGro
   have hle := hbound z hz
   rw [← EReal.coe_toReal hx₀_top (hh.ne_bot x₀), EReal.coe_le_coe_iff] at hle
   rw [innerₗ_apply_apply]; linarith
+
 /-- **Radial continuity along closed segments in $\mathrm{dom}\,F$** for $F \in \Gamma_0(E)$. -/
 theorem continuousOn_toReal_lineMap_of_inGamma0 {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {F : E → EReal} (hF : InGamma0 F) {x y : E}
@@ -962,6 +1011,7 @@ theorem continuousOn_toReal_lineMap_of_inGamma0 {E : Type*} [NormedAddCommGroup 
   rcases eq_or_lt_of_le ht.2 with rfl | ht1; · exact hend 1 ht (by ring)
   exact (hg_conv.continuousOn_interior.continuousAt
     (isOpen_interior.mem_nhds (by rw [interior_Icc]; exact ⟨ht0, ht1⟩))).continuousWithinAt
+
 /-- **Automatic continuity of the gradient of a differentiable convex function on an open set** on
 any real Hilbert space. -/
 theorem continuousOn_gradient_of_convexOn_isOpen {E : Type*} [NormedAddCommGroup E]
@@ -1002,6 +1052,7 @@ theorem erealBregmanDiv_halfNormSq {E : Type*} [NormedAddCommGroup E] [InnerProd
       fun z : E ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2 := by
     funext z; rw [VariationalAnalysis.toReal_halfNormSq, one_div]
   rw [erealBregmanDiv_def, heq, bregmanDivergence_half_norm_sq]
+
 /-- Positive witness: `legendreProx halfNormSq (fun _ ↦ 0) lam w = w` for every `lam > 0`. -/
 theorem legendreProx_halfNormSq_zero {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] {lam : ℝ} (hlam : 0 < lam) (w : E) :
@@ -1016,17 +1067,20 @@ theorem legendreProx_halfNormSq_zero {E : Type*} [NormedAddCommGroup E] [InnerPr
     (VariationalAnalysis.halfNormSq_ne_top w) (isMinOn_iff.mpr fun z _ ↦ ?_)
   rw [erealBregmanDiv_self, erealBregmanDiv_halfNormSq, zero_add, zero_add, ← EReal.coe_mul,
     ← EReal.coe_mul, EReal.coe_le_coe_iff, mul_zero]; positivity
+
 /-- On any nontrivial real inner product space, the constant zero functional is not
 supercoercive. -/
 theorem not_isSupercoercive_const_zero {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [Nontrivial E] :
     ¬ VariationalAnalysis.IsSupercoercive (fun _ : E ↦ (0 : EReal)) :=
   VariationalAnalysis.not_isSupercoercive_const_zero
+
 /-- On any nontrivial real inner product space, the constant zero functional is not Legendre. -/
 theorem not_isLegendre_const_zero {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [Nontrivial E] :
     ¬ VariationalAnalysis.IsLegendre (fun _ : E ↦ (0 : EReal)) :=
   VariationalAnalysis.not_isLegendre_const_zero
+
 /-- On any real inner product space, the effective domain of the Fenchel conjugate of the constant
 zero functional is the singleton $\{0\}$. -/
 theorem fenchelConjugate_const_zero_ne_top_iff {E : Type*} [NormedAddCommGroup E]
@@ -1037,6 +1091,7 @@ theorem fenchelConjugate_const_zero_ne_top_iff {E : Type*} [NormedAddCommGroup E
   · subst hu; simp
   · rw [VariationalAnalysis.charIndicator_of_notMem (S := ({0} : Set E)) (by simpa using hu)]
     simp [hu]
+
 /-- On any nontrivial real inner product space, there is a unit vector $e$ at which the Bregman
 divergence of the constant zero functional vanishes: $D_0(e, 0) = 0$. -/
 theorem exists_unit_erealBregmanDiv_const_zero_eq_zero {E : Type*} [NormedAddCommGroup E]
@@ -1046,6 +1101,7 @@ theorem exists_unit_erealBregmanDiv_const_zero_eq_zero {E : Type*} [NormedAddCom
   have hvn : 0 < ‖v‖ := norm_pos_iff.mpr hv
   refine ⟨‖v‖⁻¹ • v, ?_, by rw [erealBregmanDiv_def, bregmanDivergence_def]; simp⟩
   rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hvn.le), inv_mul_cancel₀ hvn.ne']
+
 /-- On any nontrivial real inner product space, the right Bregman sublevel set
 $\{z \in \mathrm{int}(\mathrm{dom}\,0) : D_0(0, z) \le 0\} = E$ is noncompact. -/
 theorem not_isCompact_bregmanRightSublevel_const_zero {E : Type*} [NormedAddCommGroup E]
@@ -1068,6 +1124,7 @@ theorem not_isCompact_bregmanRightSublevel_const_zero {E : Type*} [NormedAddComm
     rw [norm_smul, Real.norm_of_nonneg (by positivity : 0 ≤ (max R 0 + 1) / ‖v‖),
       div_mul_cancel₀ _ hvn.ne']
   linarith [le_max_left R 0]
+
 /-- Sharpness witness for `IsLegendre`: the zero functional on $\mathbb{R}$ lies in $\Gamma_0$,
 fails `IsLegendre`, and has vanishing Bregman divergence between distinct points $1 \ne 0$. -/
 theorem erealBregmanDiv_const_zero_one_zero :

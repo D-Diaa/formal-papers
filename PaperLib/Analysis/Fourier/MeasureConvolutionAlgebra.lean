@@ -52,29 +52,36 @@ private lemma toSignedMeasure_jd (σ : SignedMeasure G) :
     σ.toJordanDecomposition.posPart.toSignedMeasure -
       σ.toJordanDecomposition.negPart.toSignedMeasure = σ :=
   σ.toSignedMeasure_toJordanDecomposition
+
 private lemma complexMeasure_eq_iff {μ ν : ComplexMeasure G} :
     μ = ν ↔ μ.re = ν.re ∧ μ.im = ν.im :=
   ⟨fun h ↦ h ▸ ⟨rfl, rfl⟩, fun ⟨h1, h2⟩ ↦ by
     rw [← μ.toComplexMeasure_to_signedMeasure, ← ν.toComplexMeasure_to_signedMeasure, h1, h2]⟩
+
 private lemma smul_toSignedMeasure_dirac (z : G) (r : ℝ) :
     VectorMeasure.dirac z r = r • (Measure.dirac z).toSignedMeasure := by
   ext s hs; by_cases hz : z ∈ s <;> simp [Measure.toSignedMeasure_apply_measurable hs,
     measureReal_def, Measure.dirac_apply' _ hs, hs, hz]
+
 private lemma re_smul_complex (c : ℂ) (μ : ComplexMeasure G) :
     (c • μ).re = c.re • μ.re - c.im • μ.im := VectorMeasure.ext fun s _ ↦ Complex.mul_re c (μ s)
+
 private lemma im_smul_complex (c : ℂ) (μ : ComplexMeasure G) :
     (c • μ).im = c.re • μ.im + c.im • μ.re := VectorMeasure.ext fun s _ ↦ Complex.mul_im c (μ s)
+
 private lemma toSignedMeasure_add_jd (σ₁ σ₂ : SignedMeasure G) : σ₁ + σ₂ =
     (σ₁.toJordanDecomposition.posPart + σ₂.toJordanDecomposition.posPart).toSignedMeasure -
     (σ₁.toJordanDecomposition.negPart + σ₂.toJordanDecomposition.negPart).toSignedMeasure := by
   simp only [Measure.toSignedMeasure_add]
   conv_lhs => rw [← toSignedMeasure_jd σ₁, ← toSignedMeasure_jd σ₂]
   abel
+
 private lemma toSignedMeasure_nnreal_smul (c : ℝ≥0) (σ : SignedMeasure G) : (c : ℝ) • σ =
     (c • σ.toJordanDecomposition.posPart).toSignedMeasure -
     (c • σ.toJordanDecomposition.negPart).toSignedMeasure := by
   conv_lhs => rw [← toSignedMeasure_jd σ]
   rw [← NNReal.smul_def, smul_sub, ← Measure.toSignedMeasure_smul, ← Measure.toSignedMeasure_smul]
+
 private lemma dirac_complex_one_parts (z : G) :
     ComplexMeasure.re (VectorMeasure.dirac z (1 : ℂ)) = (Measure.dirac z).toSignedMeasure ∧
       ComplexMeasure.im (VectorMeasure.dirac z (1 : ℂ)) = 0 := by
@@ -93,6 +100,7 @@ def signedMeasureConv (σ τ : SignedMeasure G) : SignedMeasure G :=
     σ.toJordanDecomposition.negPart.conv τ.toJordanDecomposition.negPart).toSignedMeasure -
   (σ.toJordanDecomposition.posPart.conv τ.toJordanDecomposition.negPart +
     σ.toJordanDecomposition.negPart.conv τ.toJordanDecomposition.posPart).toSignedMeasure
+
 theorem signedMeasureConv_def (σ τ : SignedMeasure G) :
     signedMeasureConv σ τ =
       (σ.toJordanDecomposition.posPart.conv τ.toJordanDecomposition.posPart +
@@ -106,12 +114,15 @@ def complexMeasureConv (μ ν : ComplexMeasure G) : ComplexMeasure G :=
   SignedMeasure.toComplexMeasure
     (signedMeasureConv μ.re ν.re - signedMeasureConv μ.im ν.im)
     (signedMeasureConv μ.re ν.im + signedMeasureConv μ.im ν.re)
+
 theorem complexMeasureConv_def (μ ν : ComplexMeasure G) :
     complexMeasureConv μ ν = SignedMeasure.toComplexMeasure
       (signedMeasureConv μ.re ν.re - signedMeasureConv μ.im ν.im)
       (signedMeasureConv μ.re ν.im + signedMeasureConv μ.im ν.re) := rfl
+
 @[simp] theorem complexMeasureConv_re (μ ν : ComplexMeasure G) :
     (complexMeasureConv μ ν).re = signedMeasureConv μ.re ν.re - signedMeasureConv μ.im ν.im := rfl
+
 @[simp] theorem complexMeasureConv_im (μ ν : ComplexMeasure G) :
     (complexMeasureConv μ ν).im = signedMeasureConv μ.re ν.im + signedMeasureConv μ.im ν.re := rfl
 
@@ -162,34 +173,43 @@ theorem signedMeasureConv_eq_of_sub {σ τ : SignedMeasure G}
     signedMeasureConv ρ₁.toSignedMeasure ρ₂.toSignedMeasure = (ρ₁.conv ρ₂).toSignedMeasure := by
   simpa using signedMeasureConv_eq_of_sub (ρ₁ := ρ₁) (ρ₂ := 0) (η₁ := ρ₂) (η₂ := 0)
     (by simp) (by simp)
+
 @[simp] theorem signedMeasureConv_zero_left (τ : SignedMeasure G) : signedMeasureConv 0 τ = 0 := by
   simpa using signedMeasureConv_eq_of_sub (ρ₁ := 0) (ρ₂ := 0) (by simp) (toSignedMeasure_jd τ).symm
+
 @[simp] theorem signedMeasureConv_zero_right (σ : SignedMeasure G) : signedMeasureConv σ 0 = 0 := by
   simpa using signedMeasureConv_eq_of_sub (η₁ := 0) (η₂ := 0) (toSignedMeasure_jd σ).symm (by simp)
+
 @[simp] theorem signedMeasureConv_neg_left (σ τ : SignedMeasure G) :
     signedMeasureConv (-σ) τ = -signedMeasureConv σ τ := by
   rw [signedMeasureConv_eq_of_sub (by rw [← neg_sub, toSignedMeasure_jd])
     (toSignedMeasure_jd τ).symm, signedMeasureConv_def]
   simp only [Measure.toSignedMeasure_add]; abel
+
 @[simp] theorem signedMeasureConv_neg_right (σ τ : SignedMeasure G) :
     signedMeasureConv σ (-τ) = -signedMeasureConv σ τ := by
   rw [signedMeasureConv_eq_of_sub (toSignedMeasure_jd σ).symm
     (by rw [← neg_sub, toSignedMeasure_jd]), signedMeasureConv_def]
   simp only [Measure.toSignedMeasure_add]; abel
+
 theorem signedMeasureConv_add_left (σ₁ σ₂ τ : SignedMeasure G) :
     signedMeasureConv (σ₁ + σ₂) τ = signedMeasureConv σ₁ τ + signedMeasureConv σ₂ τ := by
   rw [signedMeasureConv_eq_of_sub (toSignedMeasure_add_jd σ₁ σ₂) (toSignedMeasure_jd τ).symm]
   simp only [Measure.add_conv, Measure.toSignedMeasure_add, signedMeasureConv_def]; abel
+
 theorem signedMeasureConv_add_right (σ τ₁ τ₂ : SignedMeasure G) :
     signedMeasureConv σ (τ₁ + τ₂) = signedMeasureConv σ τ₁ + signedMeasureConv σ τ₂ := by
   rw [signedMeasureConv_eq_of_sub (toSignedMeasure_jd σ).symm (toSignedMeasure_add_jd τ₁ τ₂)]
   simp only [Measure.conv_add, Measure.toSignedMeasure_add, signedMeasureConv_def]; abel
+
 theorem signedMeasureConv_sub_left (σ₁ σ₂ τ : SignedMeasure G) :
     signedMeasureConv (σ₁ - σ₂) τ = signedMeasureConv σ₁ τ - signedMeasureConv σ₂ τ := by
   rw [sub_eq_add_neg, signedMeasureConv_add_left, signedMeasureConv_neg_left, ← sub_eq_add_neg]
+
 theorem signedMeasureConv_sub_right (σ τ₁ τ₂ : SignedMeasure G) :
     signedMeasureConv σ (τ₁ - τ₂) = signedMeasureConv σ τ₁ - signedMeasureConv σ τ₂ := by
   rw [sub_eq_add_neg, signedMeasureConv_add_right, signedMeasureConv_neg_right, ← sub_eq_add_neg]
+
 @[simp] theorem signedMeasureConv_smul_left (c : ℝ) (σ τ : SignedMeasure G) :
     signedMeasureConv (c • σ) τ = c • signedMeasureConv σ τ := by
   have hnn (k : ℝ≥0) : signedMeasureConv ((k : ℝ) • σ) τ = (k : ℝ) • signedMeasureConv σ τ := by
@@ -202,6 +222,7 @@ theorem signedMeasureConv_sub_right (σ τ₁ τ₂ : SignedMeasure G) :
   · lift c to ℝ≥0 using hc; exact hnn c
   · lift -c to ℝ≥0 using (by linarith) with k hk
     rw [show c = -(k : ℝ) by linarith, neg_smul, signedMeasureConv_neg_left, hnn k, neg_smul]
+
 @[simp] theorem signedMeasureConv_smul_right (c : ℝ) (σ τ : SignedMeasure G) :
     signedMeasureConv σ (c • τ) = c • signedMeasureConv σ τ := by
   have hnn (k : ℝ≥0) : signedMeasureConv σ ((k : ℝ) • τ) = (k : ℝ) • signedMeasureConv σ τ := by
@@ -214,6 +235,7 @@ theorem signedMeasureConv_sub_right (σ τ₁ τ₂ : SignedMeasure G) :
   · lift c to ℝ≥0 using hc; exact hnn c
   · lift -c to ℝ≥0 using (by linarith) with k hk
     rw [show c = -(k : ℝ) by linarith, neg_smul, signedMeasureConv_neg_right, hnn k, neg_smul]
+
 theorem signedMeasureConv_assoc (σ₁ σ₂ σ₃ : SignedMeasure G) :
     signedMeasureConv (signedMeasureConv σ₁ σ₂) σ₃ =
       signedMeasureConv σ₁ (signedMeasureConv σ₂ σ₃) := by
@@ -221,24 +243,28 @@ theorem signedMeasureConv_assoc (σ₁ σ₂ σ₃ : SignedMeasure G) :
   conv_rhs => rw [← toSignedMeasure_jd σ₁, ← toSignedMeasure_jd σ₂, ← toSignedMeasure_jd σ₃]
   simp only [signedMeasureConv_sub_left, signedMeasureConv_sub_right,
     signedMeasureConv_toSignedMeasure, Measure.conv_assoc]
+
 theorem signedMeasureConv_comm {H : Type*} [MeasurableSpace H] [AddCommMonoid H]
     [MeasurableAdd₂ H] (σ τ : SignedMeasure H) :
     signedMeasureConv σ τ = signedMeasureConv τ σ := by
   simp only [signedMeasureConv_def]; congr 1
   · exact Measure.toSignedMeasure_congr (by simp only [Measure.conv_comm])
   · exact Measure.toSignedMeasure_congr (by simp only [Measure.conv_comm, add_comm])
+
 @[simp] theorem signedMeasureConv_dirac_zero_left (σ : SignedMeasure G) :
     signedMeasureConv (VectorMeasure.dirac 0 1) σ = σ := by
   rw [smul_toSignedMeasure_dirac 0 1, one_smul]; conv_lhs => rw [← toSignedMeasure_jd σ]
   rw [signedMeasureConv_sub_right, signedMeasureConv_toSignedMeasure,
     signedMeasureConv_toSignedMeasure, Measure.toSignedMeasure_congr (Measure.dirac_zero_conv _),
     Measure.toSignedMeasure_congr (Measure.dirac_zero_conv _), toSignedMeasure_jd]
+
 @[simp] theorem signedMeasureConv_dirac_zero_right (σ : SignedMeasure G) :
     signedMeasureConv σ (VectorMeasure.dirac 0 1) = σ := by
   rw [smul_toSignedMeasure_dirac 0 1, one_smul]; conv_lhs => rw [← toSignedMeasure_jd σ]
   rw [signedMeasureConv_sub_left, signedMeasureConv_toSignedMeasure,
     signedMeasureConv_toSignedMeasure, Measure.toSignedMeasure_congr (Measure.conv_dirac_zero _),
     Measure.toSignedMeasure_congr (Measure.conv_dirac_zero _), toSignedMeasure_jd]
+
 @[simp] theorem signedMeasureConv_dirac_dirac (x y : G) (a b : ℝ) :
     signedMeasureConv (VectorMeasure.dirac x a) (VectorMeasure.dirac y b) =
       VectorMeasure.dirac (x + y) (a * b) := by
@@ -251,45 +277,55 @@ theorem signedMeasureConv_comm {H : Type*} [MeasurableSpace H] [AddCommMonoid H]
     complexMeasureConv 0 ν = 0 := complexMeasure_eq_iff.mpr
   ⟨by simp only [complexMeasureConv_re, map_zero, signedMeasureConv_zero_left, sub_zero],
    by simp only [complexMeasureConv_im, map_zero, signedMeasureConv_zero_left, add_zero]⟩
+
 @[simp] theorem complexMeasureConv_zero_right (μ : ComplexMeasure G) :
     complexMeasureConv μ 0 = 0 := complexMeasure_eq_iff.mpr
   ⟨by simp only [complexMeasureConv_re, map_zero, signedMeasureConv_zero_right, sub_zero],
    by simp only [complexMeasureConv_im, map_zero, signedMeasureConv_zero_right, add_zero]⟩
+
 @[simp] theorem complexMeasureConv_neg_left (μ ν : ComplexMeasure G) :
     complexMeasureConv (-μ) ν = -complexMeasureConv μ ν := by
   rw [complexMeasure_eq_iff]; simp only [complexMeasureConv_re, complexMeasureConv_im, map_neg,
     signedMeasureConv_neg_left]; constructor <;> abel
+
 @[simp] theorem complexMeasureConv_neg_right (μ ν : ComplexMeasure G) :
     complexMeasureConv μ (-ν) = -complexMeasureConv μ ν := by
   rw [complexMeasure_eq_iff]; simp only [complexMeasureConv_re, complexMeasureConv_im, map_neg,
     signedMeasureConv_neg_right]; constructor <;> abel
+
 theorem complexMeasureConv_add_left (μ₁ μ₂ ν : ComplexMeasure G) :
     complexMeasureConv (μ₁ + μ₂) ν = complexMeasureConv μ₁ ν + complexMeasureConv μ₂ ν := by
   rw [complexMeasure_eq_iff]; simp only [complexMeasureConv_re, complexMeasureConv_im, map_add,
     signedMeasureConv_add_left]; constructor <;> abel
+
 theorem complexMeasureConv_add_right (μ ν₁ ν₂ : ComplexMeasure G) :
     complexMeasureConv μ (ν₁ + ν₂) = complexMeasureConv μ ν₁ + complexMeasureConv μ ν₂ := by
   rw [complexMeasure_eq_iff]; simp only [complexMeasureConv_re, complexMeasureConv_im, map_add,
     signedMeasureConv_add_right]; constructor <;> abel
+
 theorem complexMeasureConv_sub_left (μ₁ μ₂ ν : ComplexMeasure G) :
     complexMeasureConv (μ₁ - μ₂) ν = complexMeasureConv μ₁ ν - complexMeasureConv μ₂ ν := by
   rw [sub_eq_add_neg, complexMeasureConv_add_left, complexMeasureConv_neg_left, ← sub_eq_add_neg]
+
 theorem complexMeasureConv_sub_right (μ ν₁ ν₂ : ComplexMeasure G) :
     complexMeasureConv μ (ν₁ - ν₂) = complexMeasureConv μ ν₁ - complexMeasureConv μ ν₂ := by
   rw [sub_eq_add_neg, complexMeasureConv_add_right, complexMeasureConv_neg_right,
     ← sub_eq_add_neg]
+
 @[simp] theorem complexMeasureConv_smul_left (c : ℂ) (μ ν : ComplexMeasure G) :
     complexMeasureConv (c • μ) ν = c • complexMeasureConv μ ν := by
   rw [complexMeasure_eq_iff, re_smul_complex, im_smul_complex]
   simp only [complexMeasureConv_re, complexMeasureConv_im, re_smul_complex, im_smul_complex,
     signedMeasureConv_sub_left, signedMeasureConv_add_left, signedMeasureConv_smul_left]
   constructor <;> module
+
 @[simp] theorem complexMeasureConv_smul_right (c : ℂ) (μ ν : ComplexMeasure G) :
     complexMeasureConv μ (c • ν) = c • complexMeasureConv μ ν := by
   rw [complexMeasure_eq_iff, re_smul_complex, im_smul_complex]
   simp only [complexMeasureConv_re, complexMeasureConv_im, re_smul_complex, im_smul_complex,
     signedMeasureConv_sub_right, signedMeasureConv_add_right, signedMeasureConv_smul_right]
   constructor <;> module
+
 theorem complexMeasureConv_assoc (μ₁ μ₂ μ₃ : ComplexMeasure G) :
     complexMeasureConv (complexMeasureConv μ₁ μ₂) μ₃ =
       complexMeasureConv μ₁ (complexMeasureConv μ₂ μ₃) := by
@@ -297,23 +333,27 @@ theorem complexMeasureConv_assoc (μ₁ μ₂ μ₃ : ComplexMeasure G) :
   simp only [complexMeasureConv_re, complexMeasureConv_im, signedMeasureConv_sub_left,
     signedMeasureConv_add_left, signedMeasureConv_sub_right, signedMeasureConv_add_right,
     signedMeasureConv_assoc]; constructor <;> abel
+
 theorem complexMeasureConv_comm {H : Type*} [MeasurableSpace H] [AddCommMonoid H]
     [MeasurableAdd₂ H] (μ ν : ComplexMeasure H) :
     complexMeasureConv μ ν = complexMeasureConv ν μ :=
   complexMeasure_eq_iff.mpr ⟨by simp only [complexMeasureConv_re, signedMeasureConv_comm],
     by simp only [complexMeasureConv_im, signedMeasureConv_comm, add_comm]⟩
+
 @[simp] theorem complexMeasureConv_dirac_zero_left (μ : ComplexMeasure G) :
     complexMeasureConv (VectorMeasure.dirac 0 1) μ = μ := by
   rw [complexMeasure_eq_iff, complexMeasureConv_re, complexMeasureConv_im,
     (dirac_complex_one_parts 0).1, (dirac_complex_one_parts 0).2,
     show (Measure.dirac (0 : G)).toSignedMeasure = VectorMeasure.dirac 0 1 by
       rw [smul_toSignedMeasure_dirac 0 1, one_smul]]; simp
+
 @[simp] theorem complexMeasureConv_dirac_zero_right (μ : ComplexMeasure G) :
     complexMeasureConv μ (VectorMeasure.dirac 0 1) = μ := by
   rw [complexMeasure_eq_iff, complexMeasureConv_re, complexMeasureConv_im,
     (dirac_complex_one_parts 0).1, (dirac_complex_one_parts 0).2,
     show (Measure.dirac (0 : G)).toSignedMeasure = VectorMeasure.dirac 0 1 by
       rw [smul_toSignedMeasure_dirac 0 1, one_smul]]; simp
+
 @[simp] theorem complexMeasureConv_dirac_dirac (x y : G) (c d : ℂ) :
     complexMeasureConv (VectorMeasure.dirac x c) (VectorMeasure.dirac y d) =
       VectorMeasure.dirac (x + y) (c * d) := by
@@ -657,7 +697,9 @@ section Basic
 variable {G : Type*} [MeasurableSpace G] [AddMonoid G]
 
 @[simp] theorem toMeasure_toConv (μ : ComplexMeasure G) : (toConv μ).toMeasure = μ := rfl
+
 @[simp] theorem toConv_toMeasure (a : ConvMeasureAlgebra G) : toConv a.toMeasure = a := rfl
+
 theorem toMeasure_injective :
     Function.Injective (toMeasure : ConvMeasureAlgebra G → ComplexMeasure G) :=
   fun _ _ ↦ ConvMeasureAlgebra.ext
@@ -666,23 +708,32 @@ variable (G) in
 /-- Equivalence between `ConvMeasureAlgebra G` and `ComplexMeasure G`. -/
 def equiv : ConvMeasureAlgebra G ≃ ComplexMeasure G :=
   ⟨toMeasure, toConv, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp] theorem equiv_apply (a : ConvMeasureAlgebra G) : equiv G a = a.toMeasure := rfl
+
 @[simp] theorem equiv_symm_apply (μ : ComplexMeasure G) : (equiv G).symm μ = toConv μ := rfl
+
 instance instAddCommGroup : AddCommGroup (ConvMeasureAlgebra G) := (equiv G).addCommGroup
+
 instance instModule : Module ℂ (ConvMeasureAlgebra G) :=
   ({ equiv G with map_add' := fun _ _ ↦ rfl } : ConvMeasureAlgebra G ≃+ ComplexMeasure G).module ℂ
 
 @[simp] theorem toMeasure_zero : (0 : ConvMeasureAlgebra G).toMeasure = 0 := rfl
+
 @[simp] theorem toMeasure_add (a b : ConvMeasureAlgebra G) :
     (a + b).toMeasure = a.toMeasure + b.toMeasure := rfl
+
 @[simp] theorem toMeasure_neg (a : ConvMeasureAlgebra G) : (-a).toMeasure = -a.toMeasure := rfl
+
 @[simp] theorem toMeasure_sub (a b : ConvMeasureAlgebra G) :
     (a - b).toMeasure = a.toMeasure - b.toMeasure := rfl
+
 @[simp] theorem toMeasure_smul (c : ℂ) (a : ConvMeasureAlgebra G) :
     (c • a).toMeasure = c • a.toMeasure := rfl
 
 /-- Total-variation norm `‖a‖ = a.toMeasure.variation.real Set.univ` on `ConvMeasureAlgebra G`. -/
 instance instNorm : Norm (ConvMeasureAlgebra G) := ⟨fun a ↦ a.toMeasure.variation.real Set.univ⟩
+
 theorem norm_def (a : ConvMeasureAlgebra G) : ‖a‖ = a.toMeasure.variation.real Set.univ := rfl
 
 /-- `NormedSpace.Core` witness equipping `ConvMeasureAlgebra G` with the total-variation norm. -/
@@ -699,6 +750,7 @@ theorem normedSpaceCore : NormedSpace.Core ℂ (ConvMeasureAlgebra G) where
 
 instance instNormedAddCommGroup : NormedAddCommGroup (ConvMeasureAlgebra G) :=
   .ofCore normedSpaceCore
+
 instance instNormedSpace : NormedSpace ℂ (ConvMeasureAlgebra G) := .ofCore normedSpaceCore
 
 variable (G) in
@@ -710,24 +762,33 @@ def isometryEquivBoundedVariation :
   left_inv _ := rfl
   right_inv _ := rfl
   isometry_toFun := Isometry.of_dist_eq fun a b ↦ by simp [dist_eq_norm, norm_def]; rfl
+
 instance instCompleteSpace : CompleteSpace (ConvMeasureAlgebra G) :=
   (isometryEquivBoundedVariation G).completeSpace_iff.mpr inferInstance
 
 /-- Point-mass element `c δ_x` in `ConvMeasureAlgebra G`. -/
 def dirac (x : G) (c : ℂ) : ConvMeasureAlgebra G := toConv (VectorMeasure.dirac x c)
+
 @[simp] theorem toMeasure_dirac (x : G) (c : ℂ) :
     (dirac x c).toMeasure = VectorMeasure.dirac x c := rfl
+
 @[simp] theorem norm_dirac (x : G) (c : ℂ) : ‖dirac x c‖ = ‖c‖ := by
   rw [norm_def, toMeasure_dirac, VectorMeasure.variation_dirac, measureReal_def,
     smul_apply, Measure.dirac_apply_of_mem (Set.mem_univ x), smul_eq_mul, mul_one, toReal_eNorm]
+
 @[simp] theorem dirac_add (x : G) (c d : ℂ) : dirac x (c + d) = dirac x c + dirac x d := by
   ext s hs; by_cases hx : x ∈ s <;> simp [hs, hx]
+
 @[simp] theorem dirac_smul (x : G) (r c : ℂ) : dirac x (r * c) = r • dirac x c := by
   ext s hs; by_cases hx : x ∈ s <;> simp [hs, hx]
+
 instance instOne : One (ConvMeasureAlgebra G) := ⟨dirac 0 1⟩
+
 theorem one_def : (1 : ConvMeasureAlgebra G) = dirac 0 1 := rfl
+
 @[simp] theorem toMeasure_one :
     (1 : ConvMeasureAlgebra G).toMeasure = VectorMeasure.dirac 0 1 := rfl
+
 instance instNormOneClass : NormOneClass (ConvMeasureAlgebra G) where
   norm_one := by rw [one_def, norm_dirac, norm_one]
 end Basic
@@ -736,14 +797,18 @@ section Algebra
 variable {G : Type*} [MeasurableSpace G] [AddMonoid G] [MeasurableAdd₂ G]
 instance instMul : Mul (ConvMeasureAlgebra G) :=
   ⟨fun a b ↦ toConv (complexMeasureConv a.toMeasure b.toMeasure)⟩
+
 omit [MeasurableAdd₂ G] in
 @[simp] theorem toMeasure_mul (a b : ConvMeasureAlgebra G) :
     (a * b).toMeasure = complexMeasureConv a.toMeasure b.toMeasure := rfl
+
 theorem norm_mul_le (a b : ConvMeasureAlgebra G) : ‖a * b‖ ≤ ‖a‖ * ‖b‖ :=
   variation_complexMeasureConv_le a.toMeasure b.toMeasure
+
 @[simp] theorem dirac_mul_dirac (x y : G) (c d : ℂ) :
     dirac x c * dirac y d = dirac (x + y) (c * d) :=
   toMeasure_injective (complexMeasureConv_dirac_dirac x y c d)
+
 instance instNormedRing : NormedRing (ConvMeasureAlgebra G) where
   __ := instNormedAddCommGroup; __ := instMul; __ := instOne
   mul_assoc _ _ _ := toMeasure_injective (complexMeasureConv_assoc _ _ _)
@@ -754,10 +819,12 @@ instance instNormedRing : NormedRing (ConvMeasureAlgebra G) where
   zero_mul _ := toMeasure_injective (complexMeasureConv_zero_left _)
   mul_zero _ := toMeasure_injective (complexMeasureConv_zero_right _)
   dist_eq := dist_eq_norm_neg_add; norm_mul_le := norm_mul_le
+
 instance instNormedAlgebra : NormedAlgebra ℂ (ConvMeasureAlgebra G) :=
   { Algebra.ofModule (fun c _ _ ↦ toMeasure_injective (complexMeasureConv_smul_left c _ _))
       (fun c _ _ ↦ toMeasure_injective (complexMeasureConv_smul_right c _ _)) with
     norm_smul_le := norm_smul_le }
+
 @[simp] theorem algebraMap_eq_dirac (c : ℂ) :
     algebraMap ℂ (ConvMeasureAlgebra G) c = dirac 0 c := by
   rw [Algebra.algebraMap_eq_smul_one]; exact toMeasure_injective (by
@@ -780,9 +847,11 @@ section FourierStieltjes
 /-- Fourier–Stieltjes transform of a finite complex Borel measure `μ` on `ℝ`. -/
 def fourierStieltjesReal (μ : ComplexMeasure ℝ) (t : ℝ) : ℂ :=
   ∫ᵛ x, Complex.exp ((t * x : ℝ) * Complex.I) ∂[ContinuousLinearMap.mul ℝ ℂ; μ]
+
 theorem fourierStieltjesReal_def (μ : ComplexMeasure ℝ) :
     fourierStieltjesReal μ = fun t : ℝ ↦
       ∫ᵛ x, Complex.exp ((t * x : ℝ) * Complex.I) ∂[ContinuousLinearMap.mul ℝ ℂ; μ] := rfl
+
 @[grind =] theorem fourierStieltjesReal_apply (μ : ComplexMeasure ℝ) (t : ℝ) :
     fourierStieltjesReal μ t =
       ∫ᵛ x, Complex.exp ((t * x : ℝ) * Complex.I) ∂[ContinuousLinearMap.mul ℝ ℂ; μ] := rfl
@@ -793,23 +862,29 @@ private lemma integrable_cexp_mul_I (ρ : Measure ℝ) [IsFiniteMeasure ρ] (t :
 
 @[simp] theorem fourierStieltjesReal_zero (t : ℝ) : fourierStieltjesReal 0 t = 0 := by
   rw [fourierStieltjesReal_apply, VectorMeasure.integral_zero_vectorMeasure]
+
 @[simp] theorem fourierStieltjesReal_neg (μ : ComplexMeasure ℝ) (t : ℝ) :
     fourierStieltjesReal (-μ) t = -fourierStieltjesReal μ t := by
   simp only [fourierStieltjesReal_apply, VectorMeasure.integral_neg_vectorMeasure]
+
 theorem fourierStieltjesReal_add (μ ν : ComplexMeasure ℝ) (t : ℝ) :
     fourierStieltjesReal (μ + ν) t = fourierStieltjesReal μ t + fourierStieltjesReal ν t :=
   VectorMeasure.integral_add_vectorMeasure
     (integrable_cexp_mul_I μ.variation t) (integrable_cexp_mul_I ν.variation t)
+
 theorem fourierStieltjesReal_sub (μ ν : ComplexMeasure ℝ) (t : ℝ) :
     fourierStieltjesReal (μ - ν) t = fourierStieltjesReal μ t - fourierStieltjesReal ν t :=
   VectorMeasure.integral_sub_vectorMeasure
     (integrable_cexp_mul_I μ.variation t) (integrable_cexp_mul_I ν.variation t)
+
 @[simp] theorem fourierStieltjesReal_smul (c : ℂ) (μ : ComplexMeasure ℝ) (t : ℝ) :
     fourierStieltjesReal (c • μ) t = c * fourierStieltjesReal μ t :=
   VectorMeasure.integral_smul_vectorMeasure_mul μ c _
+
 @[simp] theorem fourierStieltjesReal_zero_arg (μ : ComplexMeasure ℝ) :
     fourierStieltjesReal μ 0 = μ Set.univ := by
   rw [fourierStieltjesReal_apply]; simp [VectorMeasure.integral_const]
+
 @[simp] theorem fourierStieltjesReal_dirac (x : ℝ) (c : ℂ) (t : ℝ) :
     fourierStieltjesReal (VectorMeasure.dirac x c) t =
       c * Complex.exp ((t * x : ℝ) * Complex.I) := by
@@ -927,10 +1002,13 @@ def fourierStieltjesAlgHom (t : ℝ) : ConvMeasureAlgebra ℝ →ₐ[ℂ] ℂ wh
   map_zero' := fourierStieltjesReal_zero t
   map_add' a b := fourierStieltjesReal_add a.toMeasure b.toMeasure t
   commutes' _ := by simp
+
 @[simp] theorem fourierStieltjesAlgHom_apply (t : ℝ) (a : ConvMeasureAlgebra ℝ) :
     fourierStieltjesAlgHom t a = fourierStieltjesReal a.toMeasure t := rfl
+
 theorem norm_fourierStieltjesAlgHom_le (t : ℝ) (a : ConvMeasureAlgebra ℝ) :
     ‖fourierStieltjesAlgHom t a‖ ≤ ‖a‖ := norm_fourierStieltjesReal_le a.toMeasure t
+
 theorem eq_of_fourierStieltjesAlgHom_eq {a b : ConvMeasureAlgebra ℝ}
     (h : ∀ t : ℝ, fourierStieltjesAlgHom t a = fourierStieltjesAlgHom t b) : a = b :=
   toMeasure_injective (eq_of_fourierStieltjesReal_eq (funext h))

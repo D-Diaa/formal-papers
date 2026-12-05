@@ -58,16 +58,20 @@ namespace Combinatorics
 /-- Minimum prefix height `min_{0 ≤ i ≤ l.length} dyckHeight (l.take i)` of a step list `l`. -/
 def minPrefixHeight : List DyckStep → ℤ
   | [] => 0 | U :: l => min 0 (minPrefixHeight l + 1) | D :: l => min 0 (minPrefixHeight l - 1)
+
 /-- Definitional characterization of `minPrefixHeight`. -/
 theorem minPrefixHeight_def (l : List DyckStep) : minPrefixHeight l = match l with
     | [] => 0 | U :: t => min 0 (minPrefixHeight t + 1)
     | D :: t => min 0 (minPrefixHeight t - 1) := by cases l with | nil => rfl | cons s _ =>
   cases s <;> rfl
+
 /-- `minPrefixHeight` of the empty list is `0`. -/
 @[simp, grind =] theorem minPrefixHeight_nil : minPrefixHeight [] = 0 := rfl
+
 /-- Recurrence for `minPrefixHeight` on `U :: l`. -/
 @[simp, grind =] theorem minPrefixHeight_cons_U (l : List DyckStep) :
     minPrefixHeight (U :: l) = min 0 (minPrefixHeight l + 1) := rfl
+
 /-- Recurrence for `minPrefixHeight` on `D :: l`. -/
 @[simp, grind =] theorem minPrefixHeight_cons_D (l : List DyckStep) :
     minPrefixHeight (D :: l) = min 0 (minPrefixHeight l - 1) := rfl
@@ -75,16 +79,20 @@ theorem minPrefixHeight_def (l : List DyckStep) : minPrefixHeight l = match l wi
 /-- Maximum prefix height `max_{0 ≤ i ≤ l.length} dyckHeight (l.take i)` of a step list `l`. -/
 def maxPrefixHeight : List DyckStep → ℤ
   | [] => 0 | U :: l => max 0 (maxPrefixHeight l + 1) | D :: l => max 0 (maxPrefixHeight l - 1)
+
 /-- Definitional characterization of `maxPrefixHeight`. -/
 theorem maxPrefixHeight_def (l : List DyckStep) : maxPrefixHeight l = match l with
     | [] => 0 | U :: t => max 0 (maxPrefixHeight t + 1)
     | D :: t => max 0 (maxPrefixHeight t - 1) := by cases l with | nil => rfl | cons s _ =>
   cases s <;> rfl
+
 /-- `maxPrefixHeight` of the empty list is `0`. -/
 @[simp, grind =] theorem maxPrefixHeight_nil : maxPrefixHeight [] = 0 := rfl
+
 /-- Recurrence for `maxPrefixHeight` on `U :: l`. -/
 @[simp, grind =] theorem maxPrefixHeight_cons_U (l : List DyckStep) :
     maxPrefixHeight (U :: l) = max 0 (maxPrefixHeight l + 1) := rfl
+
 /-- Recurrence for `maxPrefixHeight` on `D :: l`. -/
 @[simp, grind =] theorem maxPrefixHeight_cons_D (l : List DyckStep) :
     maxPrefixHeight (D :: l) = max 0 (maxPrefixHeight l - 1) := rfl
@@ -502,12 +510,15 @@ theorem splitLeftmostMin_def (l : List DyckStep) : splitLeftmostMin l = match l 
       else let p := splitLeftmostMin t; (U :: p.1, p.2)
     | D :: t => let p := splitLeftmostMin t; (D :: p.1, p.2) := by
   cases l with | nil => rfl | cons s _ => cases s <;> rfl
+
 /-- `splitLeftmostMin` on the empty list returns `([], [])`. -/
 @[simp, grind =] theorem splitLeftmostMin_nil : splitLeftmostMin [] = ([], []) := rfl
+
 /-- Recurrence for `splitLeftmostMin` on `U :: t`. -/
 @[simp, grind =] theorem splitLeftmostMin_cons_U (t : List DyckStep) :
     splitLeftmostMin (U :: t) = if 0 ≤ minPrefixHeight t + 1 then ([], U :: t)
       else (U :: (splitLeftmostMin t).1, (splitLeftmostMin t).2) := rfl
+
 /-- Recurrence for `splitLeftmostMin` on `D :: t`. -/
 @[simp, grind =] theorem splitLeftmostMin_cons_D (t : List DyckStep) :
     splitLeftmostMin (D :: t) = (D :: (splitLeftmostMin t).1, (splitLeftmostMin t).2) := rfl
@@ -627,12 +638,15 @@ theorem splitRightmostMin_def (l : List DyckStep) : splitRightmostMin l = match 
       else let p := splitRightmostMin t; (U :: p.1, p.2)
     | D :: t => let p := splitRightmostMin t; (D :: p.1, p.2) := by
   cases l with | nil => rfl | cons s _ => cases s <;> rfl
+
 /-- `splitRightmostMin` on the empty list returns `([], [])`. -/
 @[simp, grind =] theorem splitRightmostMin_nil : splitRightmostMin [] = ([], []) := rfl
+
 /-- Recurrence for `splitRightmostMin` on `U :: t`. -/
 @[simp, grind =] theorem splitRightmostMin_cons_U (t : List DyckStep) :
     splitRightmostMin (U :: t) = if 0 < minPrefixHeight t + 1 then ([], U :: t)
       else (U :: (splitRightmostMin t).1, (splitRightmostMin t).2) := rfl
+
 /-- Recurrence for `splitRightmostMin` on `D :: t`. -/
 @[simp, grind =] theorem splitRightmostMin_cons_D (t : List DyckStep) :
     splitRightmostMin (D :: t) = (D :: (splitRightmostMin t).1, (splitRightmostMin t).2) := rfl
@@ -956,12 +970,15 @@ theorem reflectFrom_def (h c : ℤ) (l : List DyckStep) : reflectFrom h c l = ma
     | D :: t =>
       if h = c then U :: t.map PaperLib.DyckStep.flip else D :: reflectFrom (h - 1) c t := by
   cases l with | nil => rfl | cons s _ => cases s <;> rfl
+
 /-- `reflectFrom` on the empty list returns `[]`. -/
 @[simp, grind =] theorem reflectFrom_nil (h c : ℤ) : reflectFrom h c [] = [] := rfl
+
 /-- Recurrence for `reflectFrom` on `U :: t`. -/
 @[simp, grind =] theorem reflectFrom_cons_U (h c : ℤ) (t : List DyckStep) :
     reflectFrom h c (U :: t) =
       if h = c then D :: t.map PaperLib.DyckStep.flip else U :: reflectFrom (h + 1) c t := rfl
+
 /-- Recurrence for `reflectFrom` on `D :: t`. -/
 @[simp, grind =] theorem reflectFrom_cons_D (h c : ℤ) (t : List DyckStep) :
     reflectFrom h c (D :: t) =
@@ -1026,15 +1043,19 @@ private theorem minPrefixHeight_reflectFrom_le {h c : ℤ} {l : List DyckStep} (
 
 /-- Reflects all steps of `l` strictly after the first vertex at which prefix height hits `c`. -/
 def reflectAfterHit (c : ℤ) (l : List DyckStep) : List DyckStep := reflectFrom 0 c l
+
 /-- Definitional characterization of `reflectAfterHit`. -/
 theorem reflectAfterHit_def (c : ℤ) (l : List DyckStep) :
     reflectAfterHit c l = reflectFrom 0 c l := rfl
+
 /-- `reflectAfterHit c` preserves list length. -/
 @[simp, grind =] theorem reflectAfterHit_length (c : ℤ) (l : List DyckStep) :
     (reflectAfterHit c l).length = l.length := reflectFrom_length 0 c l
+
 /-- Applying `reflectAfterHit c` twice returns the original step list. -/
 @[simp, grind =] theorem reflectAfterHit_involutive (c : ℤ) (l : List DyckStep) :
     reflectAfterHit c (reflectAfterHit c l) = l := reflectFrom_involutive 0 c l
+
 /-- `reflectAfterHit c` is an involution on `List DyckStep`. -/
 theorem involutive_reflectAfterHit (c : ℤ) : Function.Involutive (reflectAfterHit c) :=
   reflectAfterHit_involutive c

@@ -65,20 +65,25 @@ section IntervalLpAvg
 `⟨f⟩_{q, I} = (⨍⁻ x in I, ‖f x‖ₑ ^ q ∂volume) ^ (1 / q)`. -/
 noncomputable def intervalLpAvg (q : ℝ) (f : ℝ → ℝ) (I : Set ℝ) : ℝ≥0∞ :=
   (⨍⁻ x in I, ‖f x‖ₑ ^ q ∂volume) ^ (1 / q)
+
 theorem intervalLpAvg_def (q : ℝ) (f : ℝ → ℝ) (I : Set ℝ) :
     intervalLpAvg q f I = (⨍⁻ x in I, ‖f x‖ₑ ^ q ∂volume) ^ (1 / q) := rfl
+
 @[simp] theorem intervalLpAvg_zero {q : ℝ} (hq : 0 < q) (I : Set ℝ) : intervalLpAvg q 0 I = 0 := by
   simp [intervalLpAvg, ENNReal.zero_rpow_of_pos hq, ENNReal.zero_rpow_of_pos (inv_pos.mpr hq)]
+
 /-- Raising `intervalLpAvg q f I` to the `q`-th power recovers the `L^q` average `⨍⁻_I ‖f‖ₑ ^ q`. -/
 theorem intervalLpAvg_rpow {q : ℝ} (hq : 0 < q) (f : ℝ → ℝ) (I : Set ℝ) :
     intervalLpAvg q f I ^ q = ⨍⁻ x in I, ‖f x‖ₑ ^ q ∂volume := by
   rw [intervalLpAvg, ← ENNReal.rpow_mul, one_div_mul_cancel hq.ne', ENNReal.rpow_one]
+
 /-- Multiplying `intervalLpAvg q f I ^ q` by `volume I` recovers `∫⁻_I ‖f‖ₑ ^ q` for
 `0 < volume I < ∞`. -/
 theorem volume_mul_intervalLpAvg_rpow {q : ℝ} (hq : 0 < q) (f : ℝ → ℝ) {I : Set ℝ}
     (hI₀ : volume I ≠ 0) (hI : volume I ≠ ⊤) :
     volume I * intervalLpAvg q f I ^ q = ∫⁻ x in I, ‖f x‖ₑ ^ q ∂volume := by
   rw [intervalLpAvg_rpow hq, setLAverage_eq, ENNReal.mul_div_cancel hI₀ hI]
+
 /-- Positive homogeneity of `intervalLpAvg` under scalar multiplication. -/
 theorem intervalLpAvg_const_smul {q : ℝ} (hq : 0 < q) (c : ℝ) (f : ℝ → ℝ) (I : Set ℝ) :
     intervalLpAvg q (c • f) I = ‖c‖ₑ * intervalLpAvg q f I := by
@@ -90,20 +95,24 @@ theorem intervalLpAvg_const_smul {q : ℝ} (hq : 0 < q) (c : ℝ) (f : ℝ → �
     lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hq.le eNorm_ne_top), hmd,
     ENNReal.mul_rpow_of_nonneg _ _ (one_div_pos.mpr hq).le,
     ← ENNReal.rpow_mul, mul_one_div_cancel hq.ne', ENNReal.rpow_one]
+
 /-- Endpoint invariance: `intervalLpAvg` agrees on `[a, b)` and `(a, b)`. -/
 theorem intervalLpAvg_Ico_eq_Ioo (q : ℝ) (f : ℝ → ℝ) (a b : ℝ) :
     intervalLpAvg q f (Ico a b) = intervalLpAvg q f (Ioo a b) := by
   simp only [intervalLpAvg, setLAverage_congr Ioo_ae_eq_Ico.symm]
+
 /-- Endpoint invariance: `intervalLpAvg` agrees on `[a, b]` and `(a, b)`. -/
 theorem intervalLpAvg_Icc_eq_Ioo (q : ℝ) (f : ℝ → ℝ) (a b : ℝ) :
     intervalLpAvg q f (Icc a b) = intervalLpAvg q f (Ioo a b) := by
   simp only [intervalLpAvg, setLAverage_congr Ioo_ae_eq_Icc.symm]
+
 private theorem intervalLpAvg_zero_of_vol {q : ℝ} (hq : 0 < q) (f : ℝ → ℝ) {I : Set ℝ}
     (hI : volume I = 0 ∨ volume I = ⊤) : intervalLpAvg q f I = 0 := by
   rcases hI with h0 | ht
   · simp [intervalLpAvg, setLAverage_eq, setLIntegral_measure_zero I _ h0,
       ENNReal.zero_rpow_of_pos (inv_pos.mpr hq)]
   · simp [intervalLpAvg, setLAverage_eq, ht, ENNReal.zero_rpow_of_pos (inv_pos.mpr hq)]
+
 /-- Essential supremum domination: `intervalLpAvg q f I ≤ essSup (‖f ·‖ₑ) (volume.restrict I)`. -/
 theorem intervalLpAvg_le_essSup {q : ℝ} (hq : 0 < q) (f : ℝ → ℝ) (I : Set ℝ) :
     intervalLpAvg q f I ≤ essSup (fun x ↦ ‖f x‖ₑ) (volume.restrict I) := by
@@ -159,8 +168,10 @@ theorem intervalLpAvg_eq_zero_iff {q : ℝ} (hq : 0 < q) {f : ℝ → ℝ} {I : 
 `TauCeti.uncenteredMaximalFunction`. -/
 noncomputable def maximalLp (q : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ≥0∞ :=
   (TauCeti.uncenteredMaximalFunction volume (fun y ↦ ‖f y‖ₑ ^ q) x) ^ (1 / q)
+
 theorem maximalLp_def (q : ℝ) (f : ℝ → ℝ) (x : ℝ) : maximalLp q f x =
     (TauCeti.uncenteredMaximalFunction volume (fun y ↦ ‖f y‖ₑ ^ q) x) ^ (1 / q) := rfl
+
 /-- Borel measurability of the uncentered $L^q$ maximal function `maximalLp q f`. -/
 @[fun_prop] theorem measurable_maximalLp (q : ℝ) (f : ℝ → ℝ) : Measurable (maximalLp q f) :=
   (TauCeti.measurable_uncenteredMaximalFunction volume (fun y ↦ ‖f y‖ₑ ^ q)).pow_const (1 / q)
@@ -213,17 +224,21 @@ def IsSparseIntervalFamily (η : ℝ) (S : Set (Set ℝ)) : Prop :=
   ∃ E : S → Set ℝ,
     (∀ I : S, E I ⊆ I.1 ∧ MeasurableSet (E I) ∧ ENNReal.ofReal η * volume I.1 ≤ volume (E I)) ∧
     Pairwise (Disjoint on E)
+
 theorem isSparseIntervalFamily_def (η : ℝ) (S : Set (Set ℝ)) :
     IsSparseIntervalFamily η S = (∃ E : S → Set ℝ,
       (∀ I : S, E I ⊆ I.1 ∧ MeasurableSet (E I) ∧ ENNReal.ofReal η * volume I.1 ≤ volume (E I)) ∧
       Pairwise (Disjoint on E)) := rfl
+
 @[simp, grind =] theorem isSparseIntervalFamily_iff {η : ℝ} {S : Set (Set ℝ)} :
     IsSparseIntervalFamily η S ↔ ∃ E : S → Set ℝ,
       (∀ I : S, E I ⊆ I.1 ∧ MeasurableSet (E I) ∧ ENNReal.ofReal η * volume I.1 ≤ volume (E I)) ∧
       Pairwise (Disjoint on E) := Iff.rfl
+
 /-- The empty family of sets is vacuously `η`-sparse for any `η : ℝ`. -/
 theorem isSparseIntervalFamily_empty (η : ℝ) : IsSparseIntervalFamily η (∅ : Set (Set ℝ)) :=
   ⟨fun I ↦ I.2.elim, fun I ↦ I.2.elim, fun I ↦ I.2.elim⟩
+
 /-- Downward monotonicity of `η`-sparsity with respect to family inclusion. -/
 theorem IsSparseIntervalFamily.mono_subset {η : ℝ} {S S' : Set (Set ℝ)} (hsub : S' ⊆ S)
     (hS : IsSparseIntervalFamily η S) : IsSparseIntervalFamily η S' := by
@@ -235,19 +250,23 @@ theorem IsSparseIntervalFamily.mono_subset {η : ℝ} {S S' : Set (Set ℝ)} (hs
 noncomputable def quadSparseForm (q : ℝ) (S : Set (Set ℝ)) (f₁ f₂ f₃ f₄ : ℝ → ℝ) : ℝ≥0∞ :=
   ∑' I : S, volume I.1 * intervalLpAvg q f₁ I.1 * intervalLpAvg q f₂ I.1 *
     intervalLpAvg q f₃ I.1 * intervalLpAvg q f₄ I.1
+
 theorem quadSparseForm_def (q : ℝ) (S : Set (Set ℝ)) (f₁ f₂ f₃ f₄ : ℝ → ℝ) :
     quadSparseForm q S f₁ f₂ f₃ f₄ =
       ∑' I : S, volume I.1 * intervalLpAvg q f₁ I.1 * intervalLpAvg q f₂ I.1 *
         intervalLpAvg q f₃ I.1 * intervalLpAvg q f₄ I.1 := rfl
+
 /-- Finite-sum version of the four-linear $L^q$ sparse form on a `Finset (Set ℝ)`. -/
 noncomputable def quadSparseFormFinset (q : ℝ) (S : Finset (Set ℝ)) (f₁ f₂ f₃ f₄ : ℝ → ℝ) :
     ℝ≥0∞ :=
   ∑ I ∈ S, volume I * intervalLpAvg q f₁ I * intervalLpAvg q f₂ I *
     intervalLpAvg q f₃ I * intervalLpAvg q f₄ I
+
 theorem quadSparseFormFinset_def (q : ℝ) (S : Finset (Set ℝ)) (f₁ f₂ f₃ f₄ : ℝ → ℝ) :
     quadSparseFormFinset q S f₁ f₂ f₃ f₄ =
       ∑ I ∈ S, volume I * intervalLpAvg q f₁ I * intervalLpAvg q f₂ I *
         intervalLpAvg q f₃ I * intervalLpAvg q f₄ I := rfl
+
 @[simp] theorem quadSparseForm_coe_finset (q : ℝ) (S : Finset (Set ℝ)) (f₁ f₂ f₃ f₄ : ℝ → ℝ) :
     quadSparseForm q (S : Set (Set ℝ)) f₁ f₂ f₃ f₄ = quadSparseFormFinset q S f₁ f₂ f₃ f₄ := by
   rw [quadSparseForm, quadSparseFormFinset, tsum_fintype]
@@ -281,79 +300,106 @@ variable {b : ℕ}
 /-- Positivity of the real base `(b : ℝ)` of a $b$-adic lattice. -/
 theorem base_pos (𝒟 : DyadicLattice b) : (0 : ℝ) < (b : ℝ) := by
   exact_mod_cast lt_of_lt_of_le (by norm_num : 0 < 2) 𝒟.two_le
+
 /-- Strict lower bound `1 < (b : ℝ)` on the subdivision factor of a $b$-adic lattice. -/
 theorem one_lt_base (𝒟 : DyadicLattice b) : (1 : ℝ) < (b : ℝ) := by
   exact_mod_cast lt_of_lt_of_le (by norm_num : 1 < 2) 𝒟.two_le
+
 /-- Length `scale * b ^ n` of every generation-`n` interval in `𝒟`. -/
 noncomputable def len (𝒟 : DyadicLattice b) (n : ℤ) : ℝ := 𝒟.scale * (b : ℝ) ^ n
+
 theorem len_def (𝒟 : DyadicLattice b) (n : ℤ) : 𝒟.len n = 𝒟.scale * (b : ℝ) ^ n := rfl
+
 /-- Strict positivity of every generation length `𝒟.len n`. -/
 theorem len_pos (𝒟 : DyadicLattice b) (n : ℤ) : 0 < 𝒟.len n :=
   mul_pos 𝒟.scale_pos (zpow_pos 𝒟.base_pos n)
+
 /-- One-generation scaling law `𝒟.len (n + 1) = b * 𝒟.len n`. -/
 theorem len_add_one (𝒟 : DyadicLattice b) (n : ℤ) : 𝒟.len (n + 1) = (b : ℝ) * 𝒟.len n := by
   rw [len, len, zpow_add_one₀ 𝒟.base_pos.ne']; ring
+
 /-- Multi-generation scaling law `𝒟.len (n + d) = b ^ d * 𝒟.len n`. -/
 theorem len_add (𝒟 : DyadicLattice b) (n : ℤ) (d : ℕ) :
     𝒟.len (n + d) = (b : ℝ) ^ d * 𝒟.len n := by
   induction d with
   | zero => simp [len]
   | succ d ih => rw [Nat.cast_succ, ← add_assoc, len_add_one, ih, pow_succ']; ring
+
 /-- Strict monotonicity of the generation length `n ↦ 𝒟.len n`. -/
 theorem len_strictMono (𝒟 : DyadicLattice b) : StrictMono 𝒟.len := fun _ _ hmn ↦
   mul_lt_mul_of_pos_left (zpow_lt_zpow_right₀ 𝒟.one_lt_base hmn) 𝒟.scale_pos
+
 /-- Left endpoint of the `(n, k)`-interval of `𝒟`. -/
 noncomputable def left (𝒟 : DyadicLattice b) (n k : ℤ) : ℝ := 𝒟.len n * (k + 𝒟.offset n)
+
 theorem left_def (𝒟 : DyadicLattice b) (n k : ℤ) :
     𝒟.left n k = 𝒟.len n * (k + 𝒟.offset n) := rfl
+
 /-- Right endpoint of the `(n, k)`-interval of `𝒟`. -/
 noncomputable def right (𝒟 : DyadicLattice b) (n k : ℤ) : ℝ := 𝒟.len n * (k + 1 + 𝒟.offset n)
+
 theorem right_def (𝒟 : DyadicLattice b) (n k : ℤ) :
     𝒟.right n k = 𝒟.len n * (k + 1 + 𝒟.offset n) := rfl
+
 /-- Relation `𝒟.right n k = 𝒟.left n k + 𝒟.len n` between interval endpoints and length. -/
 theorem right_eq_left_add_len (𝒟 : DyadicLattice b) (n k : ℤ) :
     𝒟.right n k = 𝒟.left n k + 𝒟.len n := by simp only [left, right]; ring
+
 /-- Every lattice interval is non-degenerate: `𝒟.left n k < 𝒟.right n k`. -/
 theorem left_lt_right (𝒟 : DyadicLattice b) (n k : ℤ) : 𝒟.left n k < 𝒟.right n k := by
   rw [right_eq_left_add_len]; linarith [𝒟.len_pos n]
+
 /-- The `(n, k)` half-open interval `Ico (left n k) (right n k)` of `𝒟`. -/
 noncomputable def interval (𝒟 : DyadicLattice b) (n k : ℤ) : Set ℝ :=
   Ico (𝒟.left n k) (𝒟.right n k)
+
 theorem interval_def (𝒟 : DyadicLattice b) (n k : ℤ) :
     𝒟.interval n k = Ico (𝒟.left n k) (𝒟.right n k) := rfl
+
 /-- The collection of all generation-`n` intervals of `𝒟`. -/
 noncomputable def level (𝒟 : DyadicLattice b) (n : ℤ) : Set (Set ℝ) := Set.range (𝒟.interval n)
+
 theorem level_def (𝒟 : DyadicLattice b) (n : ℤ) : 𝒟.level n = Set.range (𝒟.interval n) := rfl
+
 /-- The collection of all intervals of `𝒟` across all generations `n : ℤ`. -/
 noncomputable def intervals (𝒟 : DyadicLattice b) : Set (Set ℝ) := ⋃ n : ℤ, 𝒟.level n
+
 theorem intervals_def (𝒟 : DyadicLattice b) : 𝒟.intervals = ⋃ n : ℤ, 𝒟.level n := rfl
+
 /-- Every indexed interval `𝒟.interval n k` belongs to `𝒟.intervals`. -/
 theorem interval_mem_intervals (𝒟 : DyadicLattice b) (n k : ℤ) : 𝒟.interval n k ∈ 𝒟.intervals :=
   mem_iUnion.mpr ⟨n, k, rfl⟩
+
 theorem mem_intervals_iff (𝒟 : DyadicLattice b) {I : Set ℝ} :
     I ∈ 𝒟.intervals ↔ ∃ n k : ℤ, 𝒟.interval n k = I := by simp [intervals, level]
+
 /-- Every interval in `𝒟.intervals` is Borel measurable. -/
 theorem measurableSet_of_mem_intervals (𝒟 : DyadicLattice b) {I : Set ℝ} (hI : I ∈ 𝒟.intervals) :
     MeasurableSet I := by obtain ⟨n, k, rfl⟩ := 𝒟.mem_intervals_iff.mp hI; exact measurableSet_Ico
+
 /-- Lebesgue measure of the `(n, k)`-interval equals `ENNReal.ofReal (𝒟.len n)`. -/
 theorem volume_interval (𝒟 : DyadicLattice b) (n k : ℤ) :
     volume (𝒟.interval n k) = ENNReal.ofReal (𝒟.len n) := by
   rw [interval, Real.volume_Ico, right_eq_left_add_len, add_sub_cancel_left]
+
 /-- Every interval in `𝒟.intervals` has strictly positive Lebesgue measure. -/
 theorem volume_ne_zero_of_mem_intervals (𝒟 : DyadicLattice b) {I : Set ℝ} (hI : I ∈ 𝒟.intervals) :
     volume I ≠ 0 := by
   obtain ⟨n, k, rfl⟩ := 𝒟.mem_intervals_iff.mp hI
   rw [𝒟.volume_interval, ne_eq, ENNReal.ofReal_eq_zero]; exact not_le.mpr (𝒟.len_pos n)
+
 /-- Every interval in `𝒟.intervals` has finite Lebesgue measure. -/
 theorem volume_ne_top_of_mem_intervals (𝒟 : DyadicLattice b) {I : Set ℝ} (hI : I ∈ 𝒟.intervals) :
     volume I ≠ ⊤ := by
   obtain ⟨n, k, rfl⟩ := 𝒟.mem_intervals_iff.mp hI
   rw [𝒟.volume_interval]; exact ENNReal.ofReal_ne_top
+
 /-- Every interval in `𝒟.intervals` is a non-degenerate half-open interval `Ico a c` (`a < c`). -/
 theorem exists_Ico_of_mem_intervals (𝒟 : DyadicLattice b) {I : Set ℝ} (hI : I ∈ 𝒟.intervals) :
     ∃ a c : ℝ, a < c ∧ I = Ico a c := by
   obtain ⟨n, k, rfl⟩ := 𝒟.mem_intervals_iff.mp hI
   exact ⟨𝒟.left n k, 𝒟.right n k, 𝒟.left_lt_right n k, rfl⟩
+
 theorem mem_interval_iff (𝒟 : DyadicLattice b) (n k : ℤ) (x : ℝ) :
     x ∈ 𝒟.interval n k ↔ k = ⌊x / 𝒟.len n - 𝒟.offset n⌋ := by
   have hL := 𝒟.len_pos n; rw [interval, mem_Ico, left, right]
@@ -363,14 +409,17 @@ theorem mem_interval_iff (𝒟 : DyadicLattice b) (n k : ℤ) (x : ℝ) :
   · subst h; have := Int.floor_le (x / 𝒟.len n - 𝒟.offset n)
     have := Int.lt_floor_add_one (x / 𝒟.len n - 𝒟.offset n)
     exact ⟨(le_div_iff₀' hL).mp (by linarith), (div_lt_iff₀' hL).mp (by linarith)⟩
+
 /-- Generation-`n` intervals of `𝒟` cover all of `ℝ`. -/
 theorem iUnion_interval (𝒟 : DyadicLattice b) (n : ℤ) : ⋃ k : ℤ, 𝒟.interval n k = univ := by
   ext x; simp only [mem_iUnion, mem_univ, iff_true]
   exact ⟨⌊x / 𝒟.len n - 𝒟.offset n⌋, (𝒟.mem_interval_iff n _ x).mpr rfl⟩
+
 /-- Distinct intervals in the same generation `n` of `𝒟` are pairwise disjoint. -/
 theorem pairwise_disjoint_interval (𝒟 : DyadicLattice b) (n : ℤ) :
     Pairwise (Disjoint on 𝒟.interval n) := fun _ _ hne ↦ Set.disjoint_left.mpr fun x h1 h2 ↦
   hne (((𝒟.mem_interval_iff n _ x).mp h1).trans ((𝒟.mem_interval_iff n _ x).mp h2).symm)
+
 /-- Injectivity of the lattice indexing `(n, k) ↦ 𝒟.interval n k`. -/
 theorem interval_injective (𝒟 : DyadicLattice b) :
     Function.Injective (fun p : ℤ × ℤ ↦ 𝒟.interval p.1 p.2) := by
@@ -450,15 +499,19 @@ theorem intervals_trichotomy (𝒟 : DyadicLattice b) {I J : Set ℝ}
 /-- The generation `n : ℤ` of an interval `I ∈ 𝒟.intervals`. -/
 noncomputable def genOf (𝒟 : DyadicLattice b) (I : Set ℝ) : ℤ := by
   classical exact if h : I ∈ 𝒟.intervals then (𝒟.mem_intervals_iff.mp h).choose else 0
+
 theorem genOf_def (𝒟 : DyadicLattice b) (I : Set ℝ) :
     𝒟.genOf I = @dite _ (I ∈ 𝒟.intervals) (Classical.propDecidable _)
       (fun h ↦ (𝒟.mem_intervals_iff.mp h).choose) (fun _ ↦ 0) := rfl
+
 /-- The spatial index `k : ℤ` of an interval `I ∈ 𝒟.intervals`. -/
 noncomputable def idxOf (𝒟 : DyadicLattice b) (I : Set ℝ) : ℤ := by
   classical exact if h : I ∈ 𝒟.intervals then (𝒟.mem_intervals_iff.mp h).choose_spec.choose else 0
+
 theorem idxOf_def (𝒟 : DyadicLattice b) (I : Set ℝ) :
     𝒟.idxOf I = @dite _ (I ∈ 𝒟.intervals) (Classical.propDecidable _)
       (fun h ↦ (𝒟.mem_intervals_iff.mp h).choose_spec.choose) (fun _ ↦ 0) := rfl
+
 /-- Recovery identity `𝒟.interval (𝒟.genOf I) (𝒟.idxOf I) = I` for `I ∈ 𝒟.intervals`. -/
 theorem interval_genOf_idxOf (𝒟 : DyadicLattice b) {I : Set ℝ} (hI : I ∈ 𝒟.intervals) :
     𝒟.interval (𝒟.genOf I) (𝒟.idxOf I) = I := by
@@ -466,16 +519,19 @@ theorem interval_genOf_idxOf (𝒟 : DyadicLattice b) {I : Set ℝ} (hI : I ∈ 
   rw [show 𝒟.genOf I = (𝒟.mem_intervals_iff.mp hI).choose by simp [genOf, hI],
     show 𝒟.idxOf I = (𝒟.mem_intervals_iff.mp hI).choose_spec.choose by simp [idxOf, hI]]
   exact (𝒟.mem_intervals_iff.mp hI).choose_spec.choose_spec
+
 /-- Generation recovery `𝒟.genOf (𝒟.interval n k) = n`. -/
 theorem genOf_interval (𝒟 : DyadicLattice b) (n k : ℤ) : 𝒟.genOf (𝒟.interval n k) = n :=
   congrArg Prod.fst <|
     𝒟.interval_injective (a₁ := (𝒟.genOf (𝒟.interval n k), 𝒟.idxOf (𝒟.interval n k)))
       (a₂ := (n, k)) (𝒟.interval_genOf_idxOf (𝒟.interval_mem_intervals n k))
+
 /-- Lebesgue measure of `I ∈ 𝒟.intervals` expressed via its generation `𝒟.genOf I`. -/
 theorem volume_eq_ofReal_len_genOf (𝒟 : DyadicLattice b) {I : Set ℝ} (hI : I ∈ 𝒟.intervals) :
     volume I = ENNReal.ofReal (𝒟.len (𝒟.genOf I)) := by
   conv_lhs => rw [← 𝒟.interval_genOf_idxOf hI]
   exact 𝒟.volume_interval _ _
+
 /-- Inclusion of intervals in `𝒟` implies `𝒟.genOf I ≤ 𝒟.genOf J`. -/
 theorem genOf_le_of_subset (𝒟 : DyadicLattice b) {I J : Set ℝ}
     (hI : I ∈ 𝒟.intervals) (hJ : J ∈ 𝒟.intervals) (hsub : I ⊆ J) : 𝒟.genOf I ≤ 𝒟.genOf J := by
@@ -483,6 +539,7 @@ theorem genOf_le_of_subset (𝒟 : DyadicLattice b) {I J : Set ℝ}
   rw [𝒟.volume_eq_ofReal_len_genOf hI, 𝒟.volume_eq_ofReal_len_genOf hJ,
     ENNReal.ofReal_le_ofReal_iff (𝒟.len_pos _).le] at hvol
   exact 𝒟.len_strictMono.le_iff_le.mp hvol
+
 /-- Nested intervals in `𝒟` of equal generation are equal. -/
 theorem eq_of_subset_of_genOf_eq (𝒟 : DyadicLattice b) {I J : Set ℝ} (hI : I ∈ 𝒟.intervals)
     (hJ : J ∈ 𝒟.intervals) (hsub : I ⊆ J) (hgen : 𝒟.genOf I = 𝒟.genOf J) : I = J := by
@@ -490,6 +547,7 @@ theorem eq_of_subset_of_genOf_eq (𝒟 : DyadicLattice b) {I J : Set ℝ} (hI : 
   have h2 : 𝒟.left (𝒟.genOf J) (𝒟.idxOf I) ∈ 𝒟.interval (𝒟.genOf J) (𝒟.idxOf I) :=
     left_mem_Ico.mpr (𝒟.left_lt_right _ _)
   have h1 := hsub h2; rw [𝒟.mem_interval_iff] at h1 h2; rw [h2.trans h1.symm]
+
 theorem volume_le_b_pow_mul_iff (𝒟 : DyadicLattice b) {I J : Set ℝ}
     (hI : I ∈ 𝒟.intervals) (hJ : J ∈ 𝒟.intervals) (N : ℕ) :
     volume J ≤ (b : ℝ≥0∞) ^ N * volume I ↔ 𝒟.genOf J ≤ 𝒟.genOf I + N := by
@@ -505,11 +563,14 @@ end DyadicLattice
 /-- The standard $b$-adic lattice (`scale = 1`, `offset = 0`). -/
 def standardDyadicLattice (b : ℕ) (hb : 2 ≤ b) : DyadicLattice b where
   two_le := hb; scale := 1; scale_pos := one_pos; offset := fun _ ↦ 0; nest := fun _ ↦ ⟨0, by simp⟩
+
 theorem standardDyadicLattice_def (b : ℕ) (hb : 2 ≤ b) :
     standardDyadicLattice b hb =
       ⟨hb, 1, one_pos, fun _ ↦ 0, fun _ ↦ ⟨0, by simp⟩⟩ := rfl
+
 @[simp, grind =] theorem standardDyadicLattice_scale (b : ℕ) (hb : 2 ≤ b) :
     (standardDyadicLattice b hb).scale = 1 := rfl
+
 @[simp, grind =] theorem standardDyadicLattice_offset (b : ℕ) (hb : 2 ≤ b) (n : ℤ) :
     (standardDyadicLattice b hb).offset n = 0 := rfl
 
@@ -520,6 +581,7 @@ noncomputable def latticeShift (b : ℕ) (θ : Fin 3) (n : ℤ) : ℝ :=
   else
     let r : ℕ := match θ.val with | 0 => 0 | 1 => b / 3 | _ => 2 * (b / 3) + 1
     ((-1 : ℝ) ^ n) * (r : ℝ) / (b + 1 : ℝ)
+
 theorem latticeShift_def (b : ℕ) (θ : Fin 3) (n : ℤ) :
     latticeShift b θ n =
       if b % 3 = 1 then (θ.val : ℝ) / 3
@@ -554,13 +616,16 @@ noncomputable def shiftedDyadicLatticeScaled (b : ℕ) (hb : 2 ≤ b) (scale : �
     (θ : Fin 3) : DyadicLattice b where
   two_le := hb; scale := scale; scale_pos := hscale
   offset := latticeShift b θ; nest := latticeShift_nest b hb θ
+
 theorem shiftedDyadicLatticeScaled_def (b : ℕ) (hb : 2 ≤ b) (scale : ℝ) (hscale : 0 < scale)
     (θ : Fin 3) :
     shiftedDyadicLatticeScaled b hb scale hscale θ =
       ⟨hb, scale, hscale, latticeShift b θ, latticeShift_nest b hb θ⟩ := rfl
+
 @[simp, grind =] theorem shiftedDyadicLatticeScaled_scale (b : ℕ) (hb : 2 ≤ b) (scale : ℝ)
     (hscale : 0 < scale) (θ : Fin 3) :
     (shiftedDyadicLatticeScaled b hb scale hscale θ).scale = scale := rfl
+
 @[simp, grind =] theorem shiftedDyadicLatticeScaled_offset (b : ℕ) (hb : 2 ≤ b) (scale : ℝ)
     (hscale : 0 < scale) (θ : Fin 3) (n : ℤ) :
     (shiftedDyadicLatticeScaled b hb scale hscale θ).offset n = latticeShift b θ n := rfl
@@ -568,10 +633,13 @@ theorem shiftedDyadicLatticeScaled_def (b : ℕ) (hb : 2 ≤ b) (scale : ℝ) (h
 /-- The three shifted unit-scale $b$-adic lattices (`scale = 1`). -/
 noncomputable def shiftedDyadicLattice (b : ℕ) (hb : 2 ≤ b) (θ : Fin 3) : DyadicLattice b :=
   shiftedDyadicLatticeScaled b hb 1 one_pos θ
+
 theorem shiftedDyadicLattice_def (b : ℕ) (hb : 2 ≤ b) (θ : Fin 3) :
     shiftedDyadicLattice b hb θ = shiftedDyadicLatticeScaled b hb 1 one_pos θ := rfl
+
 @[simp, grind =] theorem shiftedDyadicLattice_scale (b : ℕ) (hb : 2 ≤ b) (θ : Fin 3) :
     (shiftedDyadicLattice b hb θ).scale = 1 := rfl
+
 @[simp, grind =] theorem shiftedDyadicLattice_offset (b : ℕ) (hb : 2 ≤ b) (θ : Fin 3) (n : ℤ) :
     (shiftedDyadicLattice b hb θ).offset n = latticeShift b θ n := rfl
 
@@ -715,20 +783,29 @@ section AdmissibleKernels
 
 /-- First-coordinate partial derivative `∂_x K(x, t)`. -/
 noncomputable def partialX (K : ℝ × ℝ → ℝ) : ℝ × ℝ → ℝ := fun p ↦ deriv (fun x ↦ K (x, p.2)) p.1
+
 theorem partialX_def (K : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     partialX K p = deriv (fun x ↦ K (x, p.2)) p.1 := rfl
+
 /-- Second-coordinate partial derivative `∂_t K(x, t)`. -/
 noncomputable def partialT (K : ℝ × ℝ → ℝ) : ℝ × ℝ → ℝ := fun p ↦ deriv (fun t ↦ K (p.1, t)) p.2
+
 theorem partialT_def (K : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     partialT K p = deriv (fun t ↦ K (p.1, t)) p.2 := rfl
+
 /-- Iterated coordinate partial derivative `∂_x^α ∂_t^β K`. -/
 noncomputable def partialDeriv (α β : ℕ) (K : ℝ × ℝ → ℝ) : ℝ × ℝ → ℝ :=
   partialX^[α] (partialT^[β] K)
+
 theorem partialDeriv_def (α β : ℕ) (K : ℝ × ℝ → ℝ) :
     partialDeriv α β K = partialX^[α] (partialT^[β] K) := rfl
+
 @[simp] theorem partialDeriv_zero_zero (K : ℝ × ℝ → ℝ) : partialDeriv 0 0 K = K := rfl
+
 @[simp] theorem partialX_zero : partialX 0 = 0 := by ext p; simp [partialX]
+
 @[simp] theorem partialT_zero : partialT 0 = 0 := by ext p; simp [partialT]
+
 @[simp] theorem partialDeriv_zero (α β : ℕ) : partialDeriv α β 0 = 0 := by
   have hT : partialT^[β] 0 = 0 := by
     induction β with | zero => rfl | succ _ ih => rw [iterate_succ_apply', ih, partialT_zero]
@@ -777,11 +854,14 @@ theorem isAdmissibleTrilinearKernel_zero {c₀ C₀ : ℝ} (hC₀ : 0 ≤ C₀) 
 /-- Four-linear integral form associated to a kernel `K : ℝ × ℝ → ℝ`. -/
 noncomputable def admissibleTrilinearForm (K : ℝ × ℝ → ℝ) (f₁ f₂ f₃ f₄ : ℝ → ℝ) : ℝ :=
   ∫ p : ℝ × ℝ, K p * f₁ p.1 * f₂ (p.1 + p.2) * f₃ (p.1 + 2 * p.2) * f₄ (p.1 + 3 * p.2)
+
 theorem admissibleTrilinearForm_def (K : ℝ × ℝ → ℝ) (f₁ f₂ f₃ f₄ : ℝ → ℝ) :
     admissibleTrilinearForm K f₁ f₂ f₃ f₄ =
       ∫ p : ℝ × ℝ, K p * f₁ p.1 * f₂ (p.1 + p.2) * f₃ (p.1 + 2 * p.2) * f₄ (p.1 + 3 * p.2) := rfl
+
 @[simp] theorem admissibleTrilinearForm_zero_kernel (f₁ f₂ f₃ f₄ : ℝ → ℝ) :
     admissibleTrilinearForm 0 f₁ f₂ f₃ f₄ = 0 := by simp [admissibleTrilinearForm]
+
 /-- Four-linear scalar homogeneity of `admissibleTrilinearForm`. -/
 theorem admissibleTrilinearForm_const_smul (K : ℝ × ℝ → ℝ) (c₁ c₂ c₃ c₄ : ℝ)
     (f₁ f₂ f₃ f₄ : ℝ → ℝ) :
@@ -865,6 +945,7 @@ private theorem lintegral_prod_shift_one {g₁ g₂ : ℝ → ℝ≥0∞}
         hg₂.comp_quasiMeasurePreserving (measurePreserving_add_left volume x).quasiMeasurePreserving
       rw [lintegral_const_mul'' _ hgx, lintegral_add_left_eq_self]
   simp_rw [hinner]; rw [lintegral_mul_const'' _ hg₁]
+
 /-- Elementary single-interval bound for admissible trilinear forms: for `2 ≤ q`, `0 ≤ C₀`,
 `I = Ico a b` (`a < b`), and `AEMeasurable` `f₁..f₄`, `‖H_K‖ₑ ≤ (2 C₀)^{2 C₀} ∏ ⟨f_j⟩_{q, I}`. -/
 theorem enorm_admissibleTrilinearForm_le {c₀ C₀ q : ℝ} (hC₀ : 0 ≤ C₀) (hq : 2 ≤ q)
@@ -994,9 +1075,11 @@ taking ancestors in `𝒟` inside `J`. -/
 def IsFiniteRootedSubtree {b : ℕ} (𝒟 : DyadicLattice b) (J : Set ℝ) (𝒯 : Finset (Set ℝ)) : Prop :=
   J ∈ 𝒯 ∧ (∀ I ∈ 𝒯, I ∈ 𝒟.intervals ∧ I ⊆ J) ∧
     (∀ I ∈ 𝒯, ∀ K ∈ 𝒟.intervals, I ⊆ K → K ⊆ J → K ∈ 𝒯)
+
 theorem isFiniteRootedSubtree_def {b : ℕ} (𝒟 : DyadicLattice b) (J : Set ℝ) (𝒯 : Finset (Set ℝ)) :
     IsFiniteRootedSubtree 𝒟 J 𝒯 = (J ∈ 𝒯 ∧ (∀ I ∈ 𝒯, I ∈ 𝒟.intervals ∧ I ⊆ J) ∧
       (∀ I ∈ 𝒯, ∀ K ∈ 𝒟.intervals, I ⊆ K → K ⊆ J → K ∈ 𝒯)) := rfl
+
 @[simp, grind =] theorem isFiniteRootedSubtree_iff {b : ℕ} {𝒟 : DyadicLattice b} {J : Set ℝ}
     {𝒯 : Finset (Set ℝ)} : IsFiniteRootedSubtree 𝒟 J 𝒯 ↔ J ∈ 𝒯 ∧
       (∀ I ∈ 𝒯, I ∈ 𝒟.intervals ∧ I ⊆ J) ∧
@@ -1006,13 +1089,17 @@ theorem isFiniteRootedSubtree_def {b : ℕ} (𝒟 : DyadicLattice b) (J : Set �
 `volume J ≤ b^N * volume I` for all `I, J ∈ ℱ`. -/
 def HasScaleSpread (b N : ℕ) (ℱ : Finset (Set ℝ)) : Prop :=
   ∀ I ∈ ℱ, ∀ J ∈ ℱ, volume J ≤ (b : ℝ≥0∞) ^ N * volume I
+
 theorem hasScaleSpread_def (b N : ℕ) (ℱ : Finset (Set ℝ)) :
     HasScaleSpread b N ℱ = (∀ I ∈ ℱ, ∀ J ∈ ℱ, volume J ≤ (b : ℝ≥0∞) ^ N * volume I) := rfl
+
 @[simp, grind =] theorem hasScaleSpread_iff {b N : ℕ} {ℱ : Finset (Set ℝ)} :
     HasScaleSpread b N ℱ ↔ ∀ I ∈ ℱ, ∀ J ∈ ℱ, volume J ≤ (b : ℝ≥0∞) ^ N * volume I := Iff.rfl
+
 /-- Downward monotonicity of `HasScaleSpread` under subset inclusion. -/
 theorem HasScaleSpread.mono_subset {b N : ℕ} {ℱ ℱ' : Finset (Set ℝ)} (hsub : ℱ' ⊆ ℱ)
     (h : HasScaleSpread b N ℱ) : HasScaleSpread b N ℱ' := fun I hI J hJ ↦ h I (hsub hI) J (hsub hJ)
+
 /-- Every finite subset of a $b$-adic lattice has some finite scale spread `N : ℕ`. -/
 theorem exists_hasScaleSpread {b : ℕ} {𝒟 : DyadicLattice b} {ℱ : Finset (Set ℝ)}
     (hℱ : ∀ I ∈ ℱ, I ∈ 𝒟.intervals) : ∃ N : ℕ, HasScaleSpread b N ℱ := by

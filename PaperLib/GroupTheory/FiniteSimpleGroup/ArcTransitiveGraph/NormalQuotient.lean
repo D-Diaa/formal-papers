@@ -191,6 +191,7 @@ noncomputable def neighborSetEquivNormalQuotient [Finite V] {s : ℕ} (hs : 2 �
       let ⟨v, ⟨hvB, hadjv⟩, _⟩ :=
         existsUnique_adj_of_normalQuotient_adj hs hconn hG N hcard hadjB rfl
       ⟨⟨v, hadjv⟩, Subtype.ext hvB⟩⟩
+
 /-- Coercion formula for `neighborSetEquivNormalQuotient`. -/
 @[simp, grind =]
 lemma neighborSetEquivNormalQuotient_coe_apply [Finite V] {s : ℕ} (hs : 2 ≤ s)

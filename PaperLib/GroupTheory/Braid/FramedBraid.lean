@@ -37,6 +37,7 @@ open Multiplicative (ofAdd toAdd)
 
 private lemma perm_apply_inv {α : Type*} (π : Equiv.Perm α) (x : α) : π (π⁻¹ x) = x := by
   rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
+
 private lemma perm_inv_apply {α : Type*} (π : Equiv.Perm α) (x : α) : π⁻¹ (π x) = x := by
   rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
 
@@ -117,14 +118,17 @@ theorem shiftIncl_mem_pureSubgroup {d m n : ℕ} (h : d + m ≤ n) {b : BraidGro
 
 /-- Prefix strand inclusion `BraidGroup m →* BraidGroup n` (`m ≤ n`). -/
 def prefixIncl (m n : ℕ) (h : m ≤ n) : BraidGroup m →* BraidGroup n := shiftIncl 0 m n (by omega)
+
 /-- `prefixIncl m n h` maps each elementary generator `sigma i` to `sigma ⟨i.1, _⟩`. -/
 @[simp, grind =] theorem prefixIncl_sigma {m n : ℕ} (h : m ≤ n) (i : Fin (m - 1)) :
     prefixIncl m n h (sigma i) = sigma ⟨i.1, by omega⟩ := by
   rw [prefixIncl, shiftIncl_sigma]; exact congrArg sigma (Fin.ext (Nat.zero_add _))
+
 /-- Prefix inclusion at equal strand counts is the identity homomorphism. -/
 @[simp, grind =] theorem prefixIncl_refl (n : ℕ) (b : BraidGroup n) : prefixIncl n n le_rfl b = b :=
   DFunLike.congr_fun (show prefixIncl n n le_rfl = MonoidHom.id _ from
     hom_ext fun i ↦ by rw [prefixIncl_sigma, MonoidHom.id_apply]) b
+
 /-- Prefix strand inclusions compose transitively. -/
 theorem prefixIncl_trans {l m n : ℕ} (hlm : l ≤ m) (hmn : m ≤ n) (b : BraidGroup l) :
     prefixIncl m n hmn (prefixIncl l m hlm b) = prefixIncl l n (hlm.trans hmn) b :=
@@ -135,12 +139,14 @@ theorem prefixIncl_trans {l m n : ℕ} (hlm : l ≤ m) (hmn : m ≤ n) (b : Brai
 private lemma prefixIncl_succ_eq_castSuccHom (m : ℕ) :
     prefixIncl m (m + 1) (Nat.le_succ m) = castSuccHom m :=
   hom_ext fun i ↦ by rw [prefixIncl_sigma, castSuccHom_sigma]
+
 private lemma prefixIncl_ascSweep {m n i len : ℕ} (h : m ≤ n) (hl : i + len ≤ m - 1) :
     prefixIncl m n h (ascSweep m i len) = ascSweep n i len := by
   induction len with
   | zero => simp
   | succ l ih => rw [ascSweep_succ, ascSweep_succ, map_mul, ih (by omega),
       sigmaNat_eq_sigma (by omega), sigmaNat_eq_sigma (by omega), prefixIncl_sigma]
+
 private lemma prefixIncl_descSweep {m n i len : ℕ} (h : m ≤ n) (hl : i + len ≤ m - 1) :
     prefixIncl m n h (descSweep m i len) = descSweep n i len := by
   induction len with
@@ -155,19 +161,23 @@ theorem prefixIncl_partialHalfTwist {m n k : ℕ} (h : m ≤ n) (hk : k ≤ m) :
   | zero => simp
   | succ k ih => rw [partialHalfTwist_succ, partialHalfTwist_succ, map_mul, ih (by omega),
       prefixIncl_descSweep h (by omega)]
+
 /-- `prefixIncl m n h` maps `halfTwist m` to `partialHalfTwist n m`. -/
 theorem prefixIncl_halfTwist {m n : ℕ} (h : m ≤ n) :
     prefixIncl m n h (halfTwist m) = partialHalfTwist n m := by
   rw [halfTwist_def, prefixIncl_partialHalfTwist h le_rfl]
+
 /-- `prefixIncl m n h` maps `fullTwist m` to `partialHalfTwist n m ^ 2`. -/
 theorem prefixIncl_fullTwist {m n : ℕ} (h : m ≤ n) :
     prefixIncl m n h (fullTwist m) = partialHalfTwist n m ^ 2 := by
   rw [fullTwist_def, map_pow, prefixIncl_halfTwist]
+
 /-- `permHom n (prefixIncl m n h b)` acts as `permHom m b` on `< m` and fixes `≥ m`. -/
 theorem permHom_prefixIncl {m n : ℕ} (h : m ≤ n) (b : BraidGroup m) (x : Fin n) :
     permHom n (prefixIncl m n h b) x =
       if hx : x.1 < m then ⟨(permHom m b ⟨x.1, hx⟩).1, by omega⟩ else x := by
   rw [prefixIncl, permHom_shiftIncl]; simp only [Nat.zero_le, true_and, zero_add, Nat.sub_zero]
+
 /-- `prefixIncl m n h` preserves membership in the pure braid subgroup. -/
 theorem prefixIncl_mem_pureSubgroup {m n : ℕ} (h : m ≤ n) {b : BraidGroup m}
     (hb : b ∈ pureSubgroup m) : prefixIncl m n h b ∈ pureSubgroup n :=
@@ -175,9 +185,11 @@ theorem prefixIncl_mem_pureSubgroup {m n : ℕ} (h : m ≤ n) {b : BraidGroup m}
 
 /-- The full twist on the first `m` strands embedded in `BraidGroup n` (`m ≤ n`). -/
 def prefixFullTwist (n m : ℕ) (h : m ≤ n) : BraidGroup n := prefixIncl m n h (fullTwist m)
+
 /-- Defining formula `prefixFullTwist n m h = prefixIncl m n h (fullTwist m)`. -/
 theorem prefixFullTwist_def (n m : ℕ) (h : m ≤ n) :
     prefixFullTwist n m h = prefixIncl m n h (fullTwist m) := (rfl)
+
 /-- Every `prefixFullTwist n m h` is a pure braid. -/
 theorem prefixFullTwist_mem_pureSubgroup {n m : ℕ} (h : m ≤ n) :
     prefixFullTwist n m h ∈ pureSubgroup n :=
@@ -190,12 +202,14 @@ theorem sigmaNat_comm_descSweep_of_gt {n i j len : ℕ} (h : i + len < j) :
   | zero => simp
   | succ l ih => rw [descSweep_succ, ← mul_assoc, sigmaNat_mul_sigmaNat_comm (Or.inr (by omega)),
       mul_assoc, ih (by omega), ← mul_assoc]
+
 private lemma sigmaNat_comm_ascSweep_of_gt {n i j len : ℕ} (h : i + len < j) :
     sigmaNat n j * ascSweep n i len = ascSweep n i len * sigmaNat n j := by
   induction len with
   | zero => simp
   | succ l ih => rw [ascSweep_succ, ← mul_assoc, ih (by omega), mul_assoc,
       sigmaNat_mul_sigmaNat_comm (Or.inr (by omega)), ← mul_assoc]
+
 /-- A crossing at index `j ≥ k` commutes with `partialHalfTwist n k`. -/
 theorem sigmaNat_comm_partialHalfTwist_of_le {n j k : ℕ} (h : k ≤ j) :
     sigmaNat n j * partialHalfTwist n k = partialHalfTwist n k * sigmaNat n j := by
@@ -203,6 +217,7 @@ theorem sigmaNat_comm_partialHalfTwist_of_le {n j k : ℕ} (h : k ≤ j) :
   | zero => simp
   | succ k ih => rw [partialHalfTwist_succ, ← mul_assoc, ih (by omega), mul_assoc,
       sigmaNat_comm_descSweep_of_gt (by omega), ← mul_assoc]
+
 private lemma partialHalfTwist_succ_eq_ascSweep_mul (n k : ℕ) :
     partialHalfTwist n (k + 1) = ascSweep n 0 k * partialHalfTwist n k := by
   induction k with
@@ -215,6 +230,7 @@ private lemma partialHalfTwist_succ_eq_ascSweep_mul (n k : ℕ) :
           rw [mul_assoc, ← mul_assoc (partialHalfTwist n k),
             ← sigmaNat_comm_partialHalfTwist_of_le le_rfl, ascSweep_succ, zero_add,
             partialHalfTwist_succ]; group
+
 private lemma sigmaNat_mul_descSweep_slide {n i k len : ℕ} (hk : k + 1 < len) (hlen : i + len < n) :
     sigmaNat n (i + k) * descSweep n i len = descSweep n i len * sigmaNat n (i + k + 1) := by
   induction len with
@@ -227,6 +243,7 @@ private lemma sigmaNat_mul_descSweep_slide {n i k len : ℕ} (hk : k + 1 < len) 
         (by omega)
       rw [descSweep_succ, descSweep_succ, ← mul_assoc, ← mul_assoc, ← Nat.add_assoc,
         sigmaNat_braid (by omega)]; simp only [mul_assoc, hc]
+
 private lemma sigmaNat_mul_ascSweep_slide {n i k len : ℕ} (hk : k + 1 < len) (hlen : i + len < n) :
     sigmaNat n (i + k + 1) * ascSweep n i len = ascSweep n i len * sigmaNat n (i + k) := by
   induction len with
@@ -354,9 +371,11 @@ section FramedBraidGroup
 /-- Right-acting permutation action of `BraidGroup n` on `Fin n → Multiplicative ℤ`. -/
 def permAction (n : ℕ) : BraidGroup n →* MulAut (Fin n → Multiplicative ℤ) :=
   (permActionOn (Multiplicative ℤ) n).comp (permHom n)
+
 /-- Evaluation of `permAction n b` on a framing function `f` at strand `i`. -/
 @[simp, grind =] theorem permAction_apply (n : ℕ) (b : BraidGroup n)
     (f : Fin n → Multiplicative ℤ) (i : Fin n) : permAction n b f i = f ((permHom n b)⁻¹ i) := (rfl)
+
 /-- A pure braid acts trivially on strand framings. -/
 theorem permAction_of_mem_pureSubgroup {n : ℕ} {b : BraidGroup n} (hb : b ∈ pureSubgroup n) :
     permAction n b = 1 := by
@@ -365,26 +384,33 @@ theorem permAction_of_mem_pureSubgroup {n : ℕ} {b : BraidGroup n} (hb : b ∈ 
 
 /-- Framed braid group on `n` strands, `(Fin n → Multiplicative ℤ) ⋊[permAction n] BraidGroup n`. -/
 abbrev FramedBraid (n : ℕ) : Type := (Fin n → Multiplicative ℤ) ⋊[permAction n] BraidGroup n
+
 /-- Canonical embedding of `BraidGroup n` into `FramedBraid n` with trivial framing. -/
 def framedBraidOfBraid (n : ℕ) : BraidGroup n →* FramedBraid n := SemidirectProduct.inr
+
 /-- Canonical embedding of strand framings `Fin n → Multiplicative ℤ` into `FramedBraid n`. -/
 def framedBraidOfFraming (n : ℕ) : (Fin n → Multiplicative ℤ) →* FramedBraid n :=
   SemidirectProduct.inl
+
 /-- Canonical projection `FramedBraid n →* BraidGroup n` forgetting strand framings. -/
 def framedBraidToBraid (n : ℕ) : FramedBraid n →* BraidGroup n := SemidirectProduct.rightHom
 
 /-- Framing coordinate of `framedBraidOfBraid n b` is trivial. -/
 @[simp, grind =] theorem framedBraidOfBraid_left (n : ℕ) (b : BraidGroup n) :
     (framedBraidOfBraid n b).left = 1 := (rfl)
+
 /-- Braid coordinate of `framedBraidOfBraid n b` is `b`. -/
 @[simp, grind =] theorem framedBraidOfBraid_right (n : ℕ) (b : BraidGroup n) :
     (framedBraidOfBraid n b).right = b := (rfl)
+
 /-- Framing coordinate of `framedBraidOfFraming n f` is `f`. -/
 @[simp, grind =] theorem framedBraidOfFraming_left (n : ℕ) (f : Fin n → Multiplicative ℤ) :
     (framedBraidOfFraming n f).left = f := (rfl)
+
 /-- Braid coordinate of `framedBraidOfFraming n f` is trivial. -/
 @[simp, grind =] theorem framedBraidOfFraming_right (n : ℕ) (f : Fin n → Multiplicative ℤ) :
     (framedBraidOfFraming n f).right = 1 := (rfl)
+
 /-- Every framed braid factors as its framing part times its braid part. -/
 theorem framedBraid_eq_ofFraming_mul_ofBraid {n : ℕ} (g : FramedBraid n) :
     g = framedBraidOfFraming n g.left * framedBraidOfBraid n g.right :=
@@ -393,19 +419,24 @@ theorem framedBraid_eq_ofFraming_mul_ofBraid {n : ℕ} (g : FramedBraid n) :
 /-- Framing-only boundary twist on strand `j` in `FramedBraid n`. -/
 def bdyTwist (n : ℕ) (j : Fin n) : FramedBraid n :=
   framedBraidOfFraming n (fun i ↦ if i = j then ofAdd 1 else 1)
+
 /-- Standard positive Dehn twist on the first `m` strands in `FramedBraid n` (`m ≤ n`). -/
 def stdTwist (n m : ℕ) (h : m ≤ n) : FramedBraid n :=
   ⟨fun i ↦ if i.1 < m then ofAdd 1 else 1, prefixFullTwist n m h⟩
+
 /-- Adjacent pair twist on strands `j` and `j + 1` in `FramedBraid n` (`j + 1 < n`). -/
 def pairTwist (n j : ℕ) (hj : j + 1 < n) : FramedBraid n :=
   bdyTwist n ⟨j, by omega⟩ * bdyTwist n ⟨j + 1, hj⟩ *
     framedBraidOfBraid n (sigma ⟨j, by omega⟩ ^ 2)
+
 /-- Framed pure braid subgroup of `FramedBraid n`. -/
 def FramedPureBraid (n : ℕ) : Subgroup (FramedBraid n) :=
   (pureSubgroup n).comap (framedBraidToBraid n)
+
 /-- Membership criterion for `FramedPureBraid n`. -/
 @[simp, grind =] theorem mem_framedPureBraid {n : ℕ} {x : FramedBraid n} :
     x ∈ FramedPureBraid n ↔ x.right ∈ pureSubgroup n := Iff.rfl
+
 /-- `FramedPureBraid n` is a normal subgroup of `FramedBraid n`. -/
 instance instNormalFramedPureBraid (n : ℕ) : (FramedPureBraid n).Normal :=
   Subgroup.Normal.comap (inferInstance : (pureSubgroup n).Normal) (framedBraidToBraid n)
@@ -413,20 +444,25 @@ instance instNormalFramedPureBraid (n : ℕ) : (FramedPureBraid n).Normal :=
 /-- Framing coordinate of `bdyTwist n j` at strand `i`. -/
 @[simp, grind =] theorem bdyTwist_left (n : ℕ) (j i : Fin n) :
     (bdyTwist n j).left i = if i = j then ofAdd 1 else 1 := (rfl)
+
 /-- Braid coordinate of `bdyTwist n j` is trivial. -/
 @[simp, grind =] theorem bdyTwist_right (n : ℕ) (j : Fin n) : (bdyTwist n j).right = 1 := (rfl)
+
 /-- Framing coordinate of `stdTwist n m h` at strand `i`. -/
 @[simp, grind =] theorem stdTwist_left (n m : ℕ) (h : m ≤ n) (i : Fin n) :
     (stdTwist n m h).left i = if i.1 < m then ofAdd 1 else 1 := (rfl)
+
 /-- Braid coordinate of `stdTwist n m h` is `prefixFullTwist n m h`. -/
 @[simp, grind =] theorem stdTwist_right (n m : ℕ) (h : m ≤ n) :
     (stdTwist n m h).right = prefixFullTwist n m h := (rfl)
 
 /-- Every boundary twist `bdyTwist n j` lies in `FramedPureBraid n`. -/
 theorem bdyTwist_mem_pure (n : ℕ) (j : Fin n) : bdyTwist n j ∈ FramedPureBraid n := one_mem _
+
 /-- Every standard twist `stdTwist n m h` lies in `FramedPureBraid n`. -/
 theorem stdTwist_mem_pure {n m : ℕ} (h : m ≤ n) : stdTwist n m h ∈ FramedPureBraid n :=
   prefixFullTwist_mem_pureSubgroup h
+
 /-- Every adjacent pair twist `pairTwist n j hj` lies in `FramedPureBraid n`. -/
 theorem pairTwist_mem_pure {n j : ℕ} (hj : j + 1 < n) : pairTwist n j hj ∈ FramedPureBraid n :=
   Subgroup.mul_mem _ (Subgroup.mul_mem _ (bdyTwist_mem_pure n _) (bdyTwist_mem_pure n _))
@@ -437,6 +473,7 @@ theorem framedPure_mul_left {n : ℕ} {x y : FramedBraid n} (hx : x ∈ FramedPu
     (x * y).left = x.left * y.left := by
   rw [SemidirectProduct.mul_left, permAction_of_mem_pureSubgroup (mem_framedPureBraid.mp hx),
     MulAut.one_apply]
+
 /-- Framing coordinate of `pairTwist n j hj` at strand `i`. -/
 @[simp, grind =] theorem pairTwist_left (n j : ℕ) (hj : j + 1 < n) (i : Fin n) :
     (pairTwist n j hj).left i = if i.1 = j ∨ i.1 = j + 1 then ofAdd 1 else 1 := by
@@ -446,11 +483,13 @@ theorem framedPure_mul_left {n : ℕ} {x y : FramedBraid n} (hx : x ∈ FramedPu
   simp only [Pi.mul_apply, bdyTwist_left, framedBraidOfBraid_left, Pi.one_apply, mul_one,
     Fin.ext_iff, toAdd_mul]
   split_ifs <;> simp <;> omega
+
 /-- Braid coordinate of `pairTwist n j hj` is `sigma ⟨j, _⟩ ^ 2`. -/
 @[simp, grind =] theorem pairTwist_right (n j : ℕ) (hj : j + 1 < n) :
     (pairTwist n j hj).right = sigma ⟨j, by omega⟩ ^ 2 := by
   rw [pairTwist]
   simp only [SemidirectProduct.mul_right, bdyTwist_right, framedBraidOfBraid_right, one_mul]
+
 /-- Conjugation of `x : FramedBraid n` by an unframed braid `framedBraidOfBraid n b`. -/
 theorem framedBraid_conj_of_braid {n : ℕ} (b : BraidGroup n) (x : FramedBraid n) :
     framedBraidOfBraid n b * x * (framedBraidOfBraid n b)⁻¹ =
@@ -462,12 +501,14 @@ theorem stdTwist_one_eq_bdyTwist_zero {n : ℕ} (h : 1 ≤ n) :
   ext i
   · simp only [stdTwist_left, bdyTwist_left, Fin.ext_iff]; split_ifs <;> first | rfl | omega
   · simp [prefixFullTwist_def]
+
 /-- The `2`-strand standard twist equals the adjacent pair twist at index `0`. -/
 theorem stdTwist_two_eq_pairTwist_zero {n : ℕ} (h : 2 ≤ n) :
     stdTwist n 2 h = pairTwist n 0 h := by
   ext i
   · simp only [stdTwist_left, pairTwist_left]; split_ifs <;> first | rfl | omega
   · simp [prefixFullTwist_def]
+
 /-- Conjugating `bdyTwist n j` by `framedBraidOfBraid n b` gives `bdyTwist n (permHom n b j)`. -/
 theorem framedBraidOfBraid_conj_bdyTwist {n : ℕ} (b : BraidGroup n) (j : Fin n) :
     framedBraidOfBraid n b * bdyTwist n j * (framedBraidOfBraid n b)⁻¹ =
@@ -495,13 +536,16 @@ theorem commute_framedPure_of_framing {n : ℕ} {x : FramedBraid n} (hx : x ∈ 
   rw [commute_iff_eq]; ext i
   · rw [framedPure_mul_left hx, SemidirectProduct.mul_left]; simp [add_comm]
   · simp
+
 /-- Every standard twist commutes with every boundary twist. -/
 theorem commute_stdTwist_bdyTwist {n m : ℕ} (h : m ≤ n) (j : Fin n) :
     Commute (stdTwist n m h) (bdyTwist n j) :=
   commute_framedPure_of_framing (stdTwist_mem_pure h) _
+
 /-- Any two boundary twists commute. -/
 theorem commute_bdyTwist {n : ℕ} (i j : Fin n) : Commute (bdyTwist n i) (bdyTwist n j) :=
   commute_framedPure_of_framing (bdyTwist_mem_pure n i) _
+
 /-- Any two standard prefix twists commute. -/
 theorem commute_stdTwist_stdTwist {n m₁ m₂ : ℕ} (h₁ : m₁ ≤ n) (h₂ : m₂ ≤ n) :
     Commute (stdTwist n m₁ h₁) (stdTwist n m₂ h₂) := by
@@ -543,29 +587,35 @@ theorem commute_framedBraidOfBraid_sigma_stdTwist {n m : ℕ} (hm : m ≤ n) (i 
 /-- A framed braid is a positive Dehn twist if it is conjugate to `stdTwist n m hmn` (`1 ≤ m`). -/
 def IsPositiveDehnTwist {n : ℕ} (x : FramedBraid n) : Prop :=
   ∃ (g : FramedBraid n) (m : ℕ), 1 ≤ m ∧ ∃ (hmn : m ≤ n), x = g * stdTwist n m hmn * g⁻¹
+
 /-- Characterization of `IsPositiveDehnTwist`. -/
 theorem isPositiveDehnTwist_iff {n : ℕ} {x : FramedBraid n} :
     IsPositiveDehnTwist x ↔
       ∃ (g : FramedBraid n) (m : ℕ), 1 ≤ m ∧ ∃ (hmn : m ≤ n), x = g * stdTwist n m hmn * g⁻¹ :=
   Iff.rfl
+
 /-- Every positive Dehn twist belongs to `FramedPureBraid n`. -/
 theorem IsPositiveDehnTwist.mem_pure {n : ℕ} {x : FramedBraid n} (hx : IsPositiveDehnTwist x) :
     x ∈ FramedPureBraid n := by
   rcases hx with ⟨g, m, _, hmn, rfl⟩
   exact (instNormalFramedPureBraid n).conj_mem _ (stdTwist_mem_pure hmn) g
+
 /-- Every standard prefix twist `stdTwist n m hmn` (`1 ≤ m`) is a positive Dehn twist. -/
 theorem isPositiveDehnTwist_stdTwist {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m ≤ n) :
     IsPositiveDehnTwist (stdTwist n m hmn) := ⟨1, m, hm1, hmn, by simp⟩
+
 /-- Positive Dehn twists are closed under conjugation in `FramedBraid n`. -/
 theorem isPositiveDehnTwist_conj {n : ℕ} {x : FramedBraid n} (hx : IsPositiveDehnTwist x)
     (g : FramedBraid n) : IsPositiveDehnTwist (g * x * g⁻¹) := by
   rcases hx with ⟨h, m, hm1, hmn, rfl⟩; exact ⟨g * h, m, hm1, hmn, by group⟩
+
 /-- Every boundary twist `bdyTwist n j` is a positive Dehn twist. -/
 theorem isPositiveDehnTwist_bdyTwist {n : ℕ} (j : Fin n) : IsPositiveDehnTwist (bdyTwist n j) := by
   have hn : 1 ≤ n := Nat.succ_le_of_lt (Fin.pos j)
   obtain ⟨b, hb⟩ := permHom_surjective n (Equiv.swap ⟨0, hn⟩ j)
   refine ⟨framedBraidOfBraid n b, 1, le_rfl, hn, ?_⟩
   rw [stdTwist_one_eq_bdyTwist_zero hn, framedBraidOfBraid_conj_bdyTwist, hb, Equiv.swap_apply_left]
+
 /-- Every adjacent pair twist `pairTwist n j hj` is a positive Dehn twist. -/
 theorem isPositiveDehnTwist_pairTwist {n j : ℕ} (hj : j + 1 < n) :
     IsPositiveDehnTwist (pairTwist n j hj) := by
@@ -593,19 +643,23 @@ theorem isPositiveDehnTwist_pairTwist {n j : ℕ} (hj : j + 1 < n) :
 def HasPositiveFactorization {n : ℕ} (x : FramedBraid n) (len : ℕ) : Prop :=
   ∃ factors : List (FramedBraid n),
     factors.length = len ∧ (∀ t ∈ factors, IsPositiveDehnTwist t) ∧ factors.prod = x
+
 /-- Characterization of `HasPositiveFactorization`. -/
 theorem hasPositiveFactorization_iff {n : ℕ} {x : FramedBraid n} {len : ℕ} :
     HasPositiveFactorization x len ↔
       ∃ factors : List (FramedBraid n),
         factors.length = len ∧ (∀ t ∈ factors, IsPositiveDehnTwist t) ∧ factors.prod = x :=
   Iff.rfl
+
 /-- The trivial framed braid has a positive factorization of length `0`. -/
 theorem HasPositiveFactorization.one (n : ℕ) : HasPositiveFactorization (1 : FramedBraid n) 0 :=
   ⟨[], rfl, fun _ h ↦ absurd h List.not_mem_nil, rfl⟩
+
 /-- Any positive Dehn twist has a positive factorization of length `1`. -/
 theorem HasPositiveFactorization.of_isPositiveDehnTwist {n : ℕ} {x : FramedBraid n}
     (hx : IsPositiveDehnTwist x) : HasPositiveFactorization x 1 :=
   ⟨[x], rfl, fun _ h ↦ by rwa [List.mem_singleton.mp h], by simp⟩
+
 /-- Products of positively factorized framed braids add factorization lengths. -/
 theorem HasPositiveFactorization.mul {n : ℕ} {x y : FramedBraid n} {l₁ l₂ : ℕ}
     (hx : HasPositiveFactorization x l₁) (hy : HasPositiveFactorization y l₂) :
@@ -614,6 +668,7 @@ theorem HasPositiveFactorization.mul {n : ℕ} {x y : FramedBraid n} {l₁ l₂ 
   exact ⟨f₁ ++ f₂, by rw [List.length_append, hl₁, hl₂],
     fun t ht ↦ (List.mem_append.mp ht).elim (hp₁ t) (hp₂ t),
     by rw [List.prod_append, hprod₁, hprod₂]⟩
+
 /-- Positive factorizations are invariant under conjugation in `FramedBraid n`. -/
 theorem HasPositiveFactorization.conj {n : ℕ} {x : FramedBraid n} {len : ℕ}
     (hx : HasPositiveFactorization x len) (g : FramedBraid n) :
@@ -634,12 +689,15 @@ def framingSum (n : ℕ) : FramedBraid n →* Multiplicative ℤ where
   map_mul' x y := by
     simp only [SemidirectProduct.mul_left, Pi.mul_apply, permAction_apply, Finset.prod_mul_distrib]
     exact congrArg _ (Equiv.prod_comp (permHom n x.right)⁻¹ y.left)
+
 /-- Defining formula `framingSum n x = ∏ i : Fin n, x.left i`. -/
 theorem framingSum_def (n : ℕ) (x : FramedBraid n) :
     framingSum n x = ∏ i : Fin n, x.left i := (rfl)
+
 /-- Every boundary twist `bdyTwist n j` has total framing sum `ofAdd 1`. -/
 @[simp, grind =] theorem framingSum_bdyTwist (n : ℕ) (j : Fin n) :
     framingSum n (bdyTwist n j) = ofAdd 1 := by simp [framingSum_def]
+
 /-- Every standard prefix twist `stdTwist n m h` has total framing sum `ofAdd (m : ℤ)`. -/
 @[simp, grind =] theorem framingSum_stdTwist {n m : ℕ} (h : m ≤ n) :
     framingSum n (stdTwist n m h) = ofAdd (m : ℤ) := by
@@ -655,15 +713,18 @@ theorem framingSum_def (n : ℕ) (x : FramedBraid n) :
       (fun _ _ _ _ h12 ↦ Fin.ext (by simpa [Fin.ext_iff] using h12))
       (fun b _ ↦ ⟨⟨b.1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, b.isLt⟩, rfl⟩)
   simp [hcard]
+
 /-- Total framing sum is invariant under conjugation in `FramedBraid n`. -/
 theorem framingSum_conj {n : ℕ} (g x : FramedBraid n) :
     framingSum n (g * x * g⁻¹) = framingSum n x := by
   rw [map_mul, map_mul, map_inv, mul_comm (framingSum n g), mul_assoc, mul_inv_cancel, mul_one]
+
 /-- Every positive Dehn twist has total framing sum at least `1`. -/
 theorem one_le_toAdd_framingSum_of_isPositiveDehnTwist {n : ℕ} {x : FramedBraid n}
     (hx : IsPositiveDehnTwist x) : 1 ≤ toAdd (framingSum n x) := by
   rcases hx with ⟨g, m, hm1, hmn, rfl⟩
   rw [framingSum_conj, framingSum_stdTwist hmn, toAdd_ofAdd]; omega
+
 /-- Any positive Dehn-twist factorization of length `len` has total framing sum at least `len`. -/
 theorem le_toAdd_framingSum_of_hasPositiveFactorization {n : ℕ} {x : FramedBraid n} {len : ℕ}
     (hx : HasPositiveFactorization x len) : (len : ℤ) ≤ toAdd (framingSum n x) := by
@@ -674,21 +735,26 @@ theorem le_toAdd_framingSum_of_hasPositiveFactorization {n : ℕ} {x : FramedBra
     rw [List.length_cons, List.prod_cons, map_mul, toAdd_mul, Nat.cast_add, Nat.cast_one]
     have ha := one_le_toAdd_framingSum_of_isPositiveDehnTwist (hpos a List.mem_cons_self)
     have hl := ih fun t ht ↦ hpos t (List.mem_cons_of_mem a ht); omega
+
 /-- `FramedBraid n` is nontrivial for every `1 ≤ n`. -/
 theorem nontrivial_framedBraid {n : ℕ} (hn : 1 ≤ n) : Nontrivial (FramedBraid n) := by
   refine ⟨⟨1, bdyTwist n ⟨0, hn⟩, fun h ↦ ?_⟩⟩
   have hsum := congrArg (fun x ↦ toAdd (framingSum n x)) h; simp at hsum
+
 /-- The identity framed braid is not a positive Dehn twist. -/
 theorem not_isPositiveDehnTwist_one (n : ℕ) : ¬ IsPositiveDehnTwist (1 : FramedBraid n) :=
   fun h ↦ by have h1 := one_le_toAdd_framingSum_of_isPositiveDehnTwist h; simp at h1
+
 /-- The inverse of a boundary twist is not a positive Dehn twist. -/
 theorem not_isPositiveDehnTwist_inv_bdyTwist {n : ℕ} (j : Fin n) :
     ¬ IsPositiveDehnTwist (bdyTwist n j)⁻¹ :=
   fun h ↦ by have h1 := one_le_toAdd_framingSum_of_isPositiveDehnTwist h; simp at h1
+
 /-- The inverse of a boundary twist admits no positive Dehn-twist factorization of any length. -/
 theorem not_hasPositiveFactorization_inv_bdyTwist {n : ℕ} (j : Fin n) (len : ℕ) :
     ¬ HasPositiveFactorization (bdyTwist n j)⁻¹ len := fun h ↦ by
   have h1 := le_toAdd_framingSum_of_hasPositiveFactorization h; simp at h1; omega
+
 /-- The identity framed braid admits no positive Dehn-twist factorization of positive length. -/
 theorem not_hasPositiveFactorization_one_succ (n len : ℕ) :
     ¬ HasPositiveFactorization (1 : FramedBraid n) (len + 1) := fun h ↦ by
@@ -737,16 +803,19 @@ theorem framed_blockLantern_solve {m n : ℕ} (h : m + 2 ≤ n) :
 /-- Framed Markov–Artin pair twist linking strands `i < j` in `FramedBraid n`. -/
 def framedPurePairGen (n : ℕ) (i j : Fin n) (hij : i < j) : FramedBraid n :=
   bdyTwist n i * bdyTwist n j * framedBraidOfBraid n (pureBraidGen i j hij)
+
 /-- Every `framedPurePairGen n i j hij` lies in `FramedPureBraid n`. -/
 theorem framedPurePairGen_mem_pure {n : ℕ} (i j : Fin n) (hij : i < j) :
     framedPurePairGen n i j hij ∈ FramedPureBraid n :=
   Subgroup.mul_mem _ (Subgroup.mul_mem _ (bdyTwist_mem_pure n i) (bdyTwist_mem_pure n j))
     (pureBraidGen_mem_pureSubgroup i j hij)
+
 @[simp] private lemma framedPurePairGen_left (n : ℕ) (i j : Fin n) (hij : i < j) (x : Fin n) :
     (framedPurePairGen n i j hij).left x =
       (if x = i then ofAdd 1 else 1) * (if x = j then ofAdd 1 else 1) := by
   rw [framedPurePairGen, framedPure_mul_left (Subgroup.mul_mem _ (bdyTwist_mem_pure _ _)
     (bdyTwist_mem_pure _ _)), framedPure_mul_left (bdyTwist_mem_pure _ _)]; simp
+
 @[simp] private lemma framedPurePairGen_right (n : ℕ) (i j : Fin n) (hij : i < j) :
     (framedPurePairGen n i j hij).right = pureBraidGen i j hij := by simp [framedPurePairGen]
 
@@ -790,10 +859,13 @@ theorem isPositiveDehnTwist_framedPurePairGen {n : ℕ} (i j : Fin n) (hij : i <
 /-- Shifted standard positive Dehn twist on strands `d, …, d + m - 1` (`d + m ≤ n`). -/
 def shiftStdTwist (n d m : ℕ) (h : d + m ≤ n) : FramedBraid n :=
   ⟨fun i ↦ if d ≤ i.1 ∧ i.1 < d + m then ofAdd 1 else 1, shiftIncl d m n h (fullTwist m)⟩
+
 @[simp] private lemma shiftStdTwist_left (n d m : ℕ) (h : d + m ≤ n) (i : Fin n) :
     (shiftStdTwist n d m h).left i = if d ≤ i.1 ∧ i.1 < d + m then ofAdd 1 else 1 := rfl
+
 @[simp] private lemma shiftStdTwist_right (n d m : ℕ) (h : d + m ≤ n) :
     (shiftStdTwist n d m h).right = shiftIncl d m n h (fullTwist m) := rfl
+
 /-- Every `shiftStdTwist n d m h` lies in `FramedPureBraid n`. -/
 theorem shiftStdTwist_mem_pure {n d m : ℕ} (h : d + m ≤ n) :
     shiftStdTwist n d m h ∈ FramedPureBraid n :=

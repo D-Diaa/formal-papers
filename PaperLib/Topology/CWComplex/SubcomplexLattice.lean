@@ -137,8 +137,10 @@ lemma mem_top_iff {x : X} : x ∈ (⊤ : Subcomplex C) ↔ x ∈ C := Iff.rfl
 @[simp, norm_cast, grind =]
 lemma coe_sSup (S : Set (Subcomplex C)) :
     ((sSup S : Subcomplex C) : Set X) = D ∪ ⋃ E ∈ S, (E : Set X) := rfl
+
 @[simp, grind =, alias_in CWComplex.Subcomplex]
 lemma sSup_I (S : Set (Subcomplex C)) (n : ℕ) : (sSup S).I n = ⋃ E ∈ S, E.I n := rfl
+
 @[simp, grind =]
 lemma mem_sSup_iff {S : Set (Subcomplex C)} {x : X} :
     x ∈ sSup S ↔ x ∈ D ∨ ∃ E ∈ S, x ∈ E := by simp [← SetLike.mem_coe]
@@ -150,8 +152,10 @@ theorem isClosed_base_union_biUnion (S : Set (Subcomplex C)) :
 @[simp, norm_cast, grind =, alias_in CWComplex.Subcomplex]
 lemma coe_sInf (S : Set (Subcomplex C)) :
     ((sInf S : Subcomplex C) : Set X) = C ∩ ⋂ E ∈ S, (E : Set X) := rfl
+
 @[simp, grind =, alias_in CWComplex.Subcomplex]
 lemma sInf_I (S : Set (Subcomplex C)) (n : ℕ) : (sInf S).I n = ⋂ E ∈ S, E.I n := rfl
+
 @[simp, grind =, alias_in CWComplex.Subcomplex]
 lemma mem_sInf_iff {S : Set (Subcomplex C)} {x : X} :
     x ∈ sInf S ↔ x ∈ C ∧ ∀ E ∈ S, x ∈ E := by simp [← SetLike.mem_coe]
@@ -232,9 +236,11 @@ example :
 lemma coe_iSup {ι : Sort*} (f : ι → Subcomplex C) :
     ((⨆ k, f k : Subcomplex C) : Set X) = D ∪ ⋃ k, (f k : Set X) := by
   rw [iSup, coe_sSup, biUnion_range]
+
 @[simp, grind =, alias_in CWComplex.Subcomplex]
 lemma iSup_I {ι : Sort*} (f : ι → Subcomplex C) (n : ℕ) :
     (⨆ k, f k).I n = ⋃ k, (f k).I n := by rw [iSup, sSup_I, biUnion_range]
+
 @[simp, grind =]
 lemma mem_iSup_iff {ι : Sort*} {f : ι → Subcomplex C} {x : X} :
     x ∈ ⨆ k, f k ↔ x ∈ D ∨ ∃ k, x ∈ f k := by simp [← SetLike.mem_coe]
@@ -243,9 +249,11 @@ lemma mem_iSup_iff {ι : Sort*} {f : ι → Subcomplex C} {x : X} :
 lemma coe_iInf {ι : Sort*} (f : ι → Subcomplex C) :
     ((⨅ k, f k : Subcomplex C) : Set X) = C ∩ ⋂ k, (f k : Set X) := by
   rw [iInf, coe_sInf, biInter_range]
+
 @[simp, grind =, alias_in CWComplex.Subcomplex]
 lemma iInf_I {ι : Sort*} (f : ι → Subcomplex C) (n : ℕ) :
     (⨅ k, f k).I n = ⋂ k, (f k).I n := by rw [iInf, sInf_I, biInter_range]
+
 @[simp, grind =, alias_in CWComplex.Subcomplex]
 lemma mem_iInf_iff {ι : Sort*} {f : ι → Subcomplex C} {x : X} :
     x ∈ ⨅ k, f k ↔ x ∈ C ∧ ∀ k, x ∈ f k := by simp [← SetLike.mem_coe]

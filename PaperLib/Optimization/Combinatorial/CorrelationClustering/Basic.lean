@@ -611,13 +611,18 @@ private lemma bernBox (d₁ d₂ d₃ : ℕ) (terms : List (ℕ × ℕ × ℕ ×
 
 /-- Per-edge pivot charging budget $\frac{594 x^2}{103(1 + x)}$ on positive edges. -/
 @[expose] noncomputable def pivotPosBudget (x : ℝ) : ℝ := (594 / 103) * x ^ 2 / (1 + x)
+
 lemma pivotPosBudget_def (x : ℝ) : pivotPosBudget x = (594 / 103) * x ^ 2 / (1 + x) := rfl
+
 /-- Per-edge pivot charging budget $\frac{297(1 - x)(1 + 2x)}{103(1 + x)}$ on negative pairs. -/
 @[expose] noncomputable def pivotNegBudget (x : ℝ) : ℝ :=
   (297 / 103) * (1 - x) * (1 + 2 * x) / (1 + x)
+
 lemma pivotNegBudget_def (x : ℝ) :
     pivotNegBudget x = (297 / 103) * (1 - x) * (1 + 2 * x) / (1 + x) := rfl
+
 private noncomputable def polyPosBudget (x : ℝ) : ℝ := (64 / 25) * x ^ 2 * (2 - x)
+
 private noncomputable def polyNegBudget (x : ℝ) : ℝ := (18 / 25) * (1 - x) * (4 + 3 * x - x ^ 2)
 
 private lemma polyPosBudget_le_pivotPosBudget {x : ℝ} (hx : 0 ≤ x) :
@@ -735,6 +740,7 @@ lemma pivotProb_false (x : ℝ) : pivotProb false x = 1 - x ^ 2 := by
   classical simp [pivotProb]
 
 lemma pivotPairBudget_true (x : ℝ) : pivotPairBudget true x = pivotPosBudget x := rfl
+
 lemma pivotPairBudget_false (x : ℝ) : pivotPairBudget false x = pivotNegBudget x := rfl
 
 lemma pivotJointProb_of_mid {s₁ s₂ : Bool} {x₁ x₂ y : ℝ}

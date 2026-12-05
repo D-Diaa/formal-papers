@@ -28,75 +28,101 @@ def IsBiPeriodic2Pi (f : ℝ → ℝ → ℝ) : Prop :=
 
 theorem isBiPeriodic2Pi_def (f : ℝ → ℝ → ℝ) : IsBiPeriodic2Pi f ↔
     (∀ x y, f (x + 2 * Real.pi) y = f x y) ∧ (∀ x y, f x (y + 2 * Real.pi) = f x y) := Iff.rfl
+
 theorem IsBiPeriodic2Pi.periodic_fst {f : ℝ → ℝ → ℝ} (hf : IsBiPeriodic2Pi f) (y : ℝ) :
     Function.Periodic (fun x ↦ f x y) (2 * Real.pi) := fun x ↦ hf.1 x y
+
 theorem IsBiPeriodic2Pi.periodic_snd {f : ℝ → ℝ → ℝ} (hf : IsBiPeriodic2Pi f) (x : ℝ) :
     Function.Periodic (f x) (2 * Real.pi) := fun y ↦ hf.2 x y
+
 theorem IsBiPeriodic2Pi.add_zsmul_two_pi_left {f : ℝ → ℝ → ℝ} (hf : IsBiPeriodic2Pi f)
     (x y : ℝ) (k : ℤ) : f (x + k • (2 * Real.pi)) y = f x y := (hf.periodic_fst y).zsmul k x
+
 theorem IsBiPeriodic2Pi.add_zsmul_two_pi_right {f : ℝ → ℝ → ℝ} (hf : IsBiPeriodic2Pi f)
     (x y : ℝ) (l : ℤ) : f x (y + l • (2 * Real.pi)) = f x y := (hf.periodic_snd x).zsmul l y
+
 theorem IsBiPeriodic2Pi.add_zsmul_two_pi {f : ℝ → ℝ → ℝ} (hf : IsBiPeriodic2Pi f)
     (x y : ℝ) (k l : ℤ) : f (x + k • (2 * Real.pi)) (y + l • (2 * Real.pi)) = f x y := by
   rw [hf.add_zsmul_two_pi_left, hf.add_zsmul_two_pi_right]
+
 theorem IsBiPeriodic2Pi.add_int_mul_two_pi_left {f : ℝ → ℝ → ℝ} (hf : IsBiPeriodic2Pi f)
     (x y : ℝ) (k : ℤ) : f (x + (k : ℝ) * (2 * Real.pi)) y = f x y := by
   simpa only [zsmul_eq_mul] using hf.add_zsmul_two_pi_left x y k
+
 theorem IsBiPeriodic2Pi.add_int_mul_two_pi_right {f : ℝ → ℝ → ℝ} (hf : IsBiPeriodic2Pi f)
     (x y : ℝ) (l : ℤ) : f x (y + (l : ℝ) * (2 * Real.pi)) = f x y := by
   simpa only [zsmul_eq_mul] using hf.add_zsmul_two_pi_right x y l
+
 theorem IsBiPeriodic2Pi.add_int_mul_two_pi {f : ℝ → ℝ → ℝ} (hf : IsBiPeriodic2Pi f) (x y : ℝ)
     (k l : ℤ) : f (x + (k : ℝ) * (2 * Real.pi)) (y + (l : ℝ) * (2 * Real.pi)) = f x y := by
   simpa only [zsmul_eq_mul] using hf.add_zsmul_two_pi x y k l
 
 /-- First-coordinate interval difference `f(I, y) = f b y - f a y` for `I = (a, b)`. -/
 def intervalDiffX (f : ℝ → ℝ → ℝ) (a b y : ℝ) : ℝ := f b y - f a y
+
 /-- Second-coordinate interval difference `f(x, J) = f x d - f x c` for `J = (c, d)`. -/
 def intervalDiffY (f : ℝ → ℝ → ℝ) (x c d : ℝ) : ℝ := f x d - f x c
+
 /-- Mixed rectangle difference `f(I, J) = f a c - f a d - f b c + f b d`. -/
 def rectDiff (f : ℝ → ℝ → ℝ) (a b c d : ℝ) : ℝ := f a c - f a d - f b c + f b d
 
 theorem intervalDiffX_def (f : ℝ → ℝ → ℝ) (a b y : ℝ) :
     intervalDiffX f a b y = f b y - f a y := by rfl
+
 theorem intervalDiffY_def (f : ℝ → ℝ → ℝ) (x c d : ℝ) :
     intervalDiffY f x c d = f x d - f x c := by rfl
+
 theorem rectDiff_def (f : ℝ → ℝ → ℝ) (a b c d : ℝ) :
     rectDiff f a b c d = f a c - f a d - f b c + f b d := by rfl
+
 @[simp] theorem intervalDiffX_self (f : ℝ → ℝ → ℝ) (a y : ℝ) :
     intervalDiffX f a a y = 0 := by simp [intervalDiffX_def]
+
 @[simp] theorem intervalDiffY_self (f : ℝ → ℝ → ℝ) (x c : ℝ) :
     intervalDiffY f x c c = 0 := by simp [intervalDiffY_def]
+
 @[simp] theorem rectDiff_self_left (f : ℝ → ℝ → ℝ) (a c d : ℝ) :
     rectDiff f a a c d = 0 := by simp [rectDiff_def]
+
 @[simp] theorem rectDiff_self_right (f : ℝ → ℝ → ℝ) (a b c : ℝ) :
     rectDiff f a b c c = 0 := by simp [rectDiff_def]
+
 @[simp] theorem intervalDiffX_add (f g : ℝ → ℝ → ℝ) (a b y : ℝ) :
     intervalDiffX (f + g) a b y = intervalDiffX f a b y + intervalDiffX g a b y := by
   simp [intervalDiffX_def]; ring
+
 @[simp] theorem intervalDiffY_add (f g : ℝ → ℝ → ℝ) (x c d : ℝ) :
     intervalDiffY (f + g) x c d = intervalDiffY f x c d + intervalDiffY g x c d := by
   simp [intervalDiffY_def]; ring
+
 @[simp] theorem rectDiff_add (f g : ℝ → ℝ → ℝ) (a b c d : ℝ) :
     rectDiff (f + g) a b c d = rectDiff f a b c d + rectDiff g a b c d := by
   simp [rectDiff_def]; ring
+
 @[simp] theorem intervalDiffX_smul (c : ℝ) (f : ℝ → ℝ → ℝ) (a b y : ℝ) :
     intervalDiffX (fun x y ↦ c * f x y) a b y = c * intervalDiffX f a b y := by
   simp [intervalDiffX_def]; ring
+
 @[simp] theorem intervalDiffY_smul (r : ℝ) (f : ℝ → ℝ → ℝ) (x c d : ℝ) :
     intervalDiffY (fun x y ↦ r * f x y) x c d = r * intervalDiffY f x c d := by
   simp [intervalDiffY_def]; ring
+
 @[simp] theorem rectDiff_smul (r : ℝ) (f : ℝ → ℝ → ℝ) (a b c d : ℝ) :
     rectDiff (fun x y ↦ r * f x y) a b c d = r * rectDiff f a b c d := by
   simp [rectDiff_def]; ring
+
 theorem rectDiff_eq_sub_intervalDiffX (f : ℝ → ℝ → ℝ) (a b c d : ℝ) :
     rectDiff f a b c d = intervalDiffX f a b d - intervalDiffX f a b c := by
   simp only [rectDiff_def, intervalDiffX_def]; ring
+
 theorem rectDiff_eq_sub_intervalDiffY (f : ℝ → ℝ → ℝ) (a b c d : ℝ) :
     rectDiff f a b c d = intervalDiffY f b c d - intervalDiffY f a c d := by
   simp only [rectDiff_def, intervalDiffY_def]; ring
+
 theorem abs_rectDiff_le_intervalDiffX (f : ℝ → ℝ → ℝ) (a b c d : ℝ) :
     |rectDiff f a b c d| ≤ |intervalDiffX f a b c| + |intervalDiffX f a b d| := by
   rw [rectDiff_eq_sub_intervalDiffX, add_comm]; exact abs_sub _ _
+
 theorem abs_rectDiff_le_intervalDiffY (f : ℝ → ℝ → ℝ) (a b c d : ℝ) :
     |rectDiff f a b c d| ≤ |intervalDiffY f a c d| + |intervalDiffY f b c d| := by
   rw [rectDiff_eq_sub_intervalDiffY, add_comm]; exact abs_sub _ _
@@ -127,15 +153,19 @@ namespace NonoverlappingIntervals
 def empty {a b : ℝ} : NonoverlappingIntervals a b 0 where
   left := Fin.elim0; right := Fin.elim0; lower_le_left i := i.elim0
   left_lt_right i := i.elim0; right_le_upper i := i.elim0; pairwise_disjoint i := i.elim0
+
 /-- Singleton collection `{(x, y)}` inside `[a, b]`. -/
 def single {a b : ℝ} (x y : ℝ) (hx : a ≤ x) (hxy : x < y) (hy : y ≤ b) :
     NonoverlappingIntervals a b 1 where
   left _ := x; right _ := y; lower_le_left _ := hx; left_lt_right _ := hxy
   right_le_upper _ := hy; pairwise_disjoint i j hne := (hne (Subsingleton.elim i j)).elim
+
 @[simp] theorem single_left {a b : ℝ} (x y : ℝ) (hx : a ≤ x) (hxy : x < y) (hy : y ≤ b)
     (i : Fin 1) : (single x y hx hxy hy).left i = x := by rfl
+
 @[simp] theorem single_right {a b : ℝ} (x y : ℝ) (hx : a ≤ x) (hxy : x < y) (hy : y ≤ b)
     (i : Fin 1) : (single x y hx hxy hy).right i = y := by rfl
+
 /-- Ordered two-interval collection `{(x₁, y₁), (x₂, y₂)}` inside `[a, b]`. -/
 def two {a b : ℝ} (x₁ y₁ x₂ y₂ : ℝ) (hx₁ : a ≤ x₁) (h₁ : x₁ < y₁) (h₁₂ : y₁ ≤ x₂)
     (h₂ : x₂ < y₂) (hy₂ : y₂ ≤ b) : NonoverlappingIntervals a b 2 where
@@ -146,12 +176,15 @@ def two {a b : ℝ} (x₁ y₁ x₂ y₂ : ℝ) (hx₁ : a ≤ x₁) (h₁ : x�
   pairwise_disjoint i j hne := by
     dsimp only; rw [Set.disjoint_iff]; intro z ⟨hz₁, hz₂⟩
     fin_cases i <;> fin_cases j <;> simp_all <;> linarith
+
 @[simp] theorem two_left {a b : ℝ} (x₁ y₁ x₂ y₂ : ℝ) (hx₁ : a ≤ x₁) (h₁ : x₁ < y₁) (h₁₂ : y₁ ≤ x₂)
     (h₂ : x₂ < y₂) (hy₂ : y₂ ≤ b) (i : Fin 2) :
     (two x₁ y₁ x₂ y₂ hx₁ h₁ h₁₂ h₂ hy₂).left i = ![x₁, x₂] i := by rfl
+
 @[simp] theorem two_right {a b : ℝ} (x₁ y₁ x₂ y₂ : ℝ) (hx₁ : a ≤ x₁) (h₁ : x₁ < y₁)
     (h₁₂ : y₁ ≤ x₂) (h₂ : x₂ < y₂) (hy₂ : y₂ ≤ b) (i : Fin 2) :
     (two x₁ y₁ x₂ y₂ hx₁ h₁ h₁₂ h₂ hy₂).right i = ![y₁, y₂] i := by rfl
+
 /-- Interval collection built from nondecreasingly separated endpoint functions on `[a, b]`. -/
 def ofOrdered {a b : ℝ} {m : ℕ} (left right : Fin m → ℝ) (ha : ∀ i, a ≤ left i)
     (hlt : ∀ i, left i < right i) (hb : ∀ i, right i ≤ b)
@@ -162,14 +195,17 @@ def ofOrdered {a b : ℝ} {m : ℕ} (left right : Fin m → ℝ) (ha : ∀ i, a 
     rcases lt_or_gt_of_ne hne with hij | hji
     · linarith [hord i j hij, hz₁.2, hz₂.1]
     · linarith [hord j i hji, hz₁.1, hz₂.2]
+
 @[simp] theorem ofOrdered_left {a b : ℝ} {m : ℕ} (left right : Fin m → ℝ)
     (ha : ∀ i, a ≤ left i) (hlt : ∀ i, left i < right i) (hb : ∀ i, right i ≤ b)
     (hord : ∀ i j : Fin m, i < j → right i ≤ left j) (i : Fin m) :
     (ofOrdered left right ha hlt hb hord).left i = left i := by rfl
+
 @[simp] theorem ofOrdered_right {a b : ℝ} {m : ℕ} (left right : Fin m → ℝ)
     (ha : ∀ i, a ≤ left i) (hlt : ∀ i, left i < right i) (hb : ∀ i, right i ≤ b)
     (hord : ∀ i j : Fin m, i < j → right i ≤ left j) (i : Fin m) :
     (ofOrdered left right ha hlt hb hord).right i = right i := by rfl
+
 /-- Interval collection built from adjacent chain inequalities `right i ≤ left (i + 1)`. -/
 def ofChain {a b : ℝ} {m : ℕ} (left right : Fin m → ℝ) (ha : ∀ i, a ≤ left i)
     (hlt : ∀ i, left i < right i) (hb : ∀ i, right i ≤ b)
@@ -186,28 +222,34 @@ def ofChain {a b : ℝ} {m : ℕ} (left right : Fin m → ℝ) (ha : ∀ i, a �
       have him : i.1 + 1 < m := by omega
       exact le_trans (hchain i.1 him) (le_trans (hlt ⟨i.1 + 1, him⟩).le
         (ih ⟨i.1 + 1, him⟩ (by change i.1 + 1 < j.1; omega) (by dsimp only; omega))))
+
 @[simp] theorem ofChain_left {a b : ℝ} {m : ℕ} (left right : Fin m → ℝ) (ha : ∀ i, a ≤ left i)
     (hlt : ∀ i, left i < right i) (hb : ∀ i, right i ≤ b)
     (hchain : ∀ (i : ℕ) (hi : i + 1 < m),
       right ⟨i, Nat.lt_of_succ_lt hi⟩ ≤ left ⟨i + 1, hi⟩) (i : Fin m) :
     (ofChain left right ha hlt hb hchain).left i = left i := by rfl
+
 @[simp] theorem ofChain_right {a b : ℝ} {m : ℕ} (left right : Fin m → ℝ) (ha : ∀ i, a ≤ left i)
     (hlt : ∀ i, left i < right i) (hb : ∀ i, right i ≤ b)
     (hchain : ∀ (i : ℕ) (hi : i + 1 < m),
       right ⟨i, Nat.lt_of_succ_lt hi⟩ ≤ left ⟨i + 1, hi⟩) (i : Fin m) :
     (ofChain left right ha hlt hb hchain).right i = right i := by rfl
+
 /-- Interval collection built from `2 * m` strictly increasing points in `[a, b]`. -/
 def ofStrictMono {a b : ℝ} {m : ℕ} (p : Fin (2 * m) → ℝ) (hp : StrictMono p)
     (hbounds : ∀ k, a ≤ p k ∧ p k ≤ b) : NonoverlappingIntervals a b m :=
   ofOrdered (fun i ↦ p ⟨2 * i.1, by omega⟩) (fun i ↦ p ⟨2 * i.1 + 1, by omega⟩)
     (fun i ↦ (hbounds _).1) (fun i ↦ hp (Fin.mk_lt_mk.mpr (by omega))) (fun i ↦ (hbounds _).2)
     (fun i j hij ↦ (hp (Fin.mk_lt_mk.mpr (by have : i.1 < j.1 := hij; omega))).le)
+
 @[simp] theorem ofStrictMono_left {a b : ℝ} {m : ℕ} (p : Fin (2 * m) → ℝ) (hp : StrictMono p)
     (hbounds : ∀ k, a ≤ p k ∧ p k ≤ b) (i : Fin m) :
     (ofStrictMono p hp hbounds).left i = p ⟨2 * i.1, by omega⟩ := by rfl
+
 @[simp] theorem ofStrictMono_right {a b : ℝ} {m : ℕ} (p : Fin (2 * m) → ℝ) (hp : StrictMono p)
     (hbounds : ∀ k, a ≤ p k ∧ p k ≤ b) (i : Fin m) :
     (ofStrictMono p hp hbounds).right i = p ⟨2 * i.1 + 1, by omega⟩ := by rfl
+
 /-- Interval collection built from a chained list of endpoint pairs in `[a, b]`. -/
 def ofPairList {a b : ℝ} (l : List (ℝ × ℝ))
     (hbounds : ∀ p ∈ l, a ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ b)
@@ -217,10 +259,12 @@ def ofPairList {a b : ℝ} (l : List (ℝ × ℝ))
     (fun i ↦ (hbounds l[i] (List.getElem_mem i.2)).2.1)
     (fun i ↦ (hbounds l[i] (List.getElem_mem i.2)).2.2)
     (fun i hi ↦ (List.isChain_iff_getElem.mp hchain) i hi)
+
 @[simp] theorem ofPairList_left {a b : ℝ} (l : List (ℝ × ℝ))
     (hbounds : ∀ p ∈ l, a ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ b)
     (hchain : l.IsChain (fun p q ↦ p.2 ≤ q.1)) (i : Fin l.length) :
     (ofPairList l hbounds hchain).left i = l[i].1 := by rfl
+
 @[simp] theorem ofPairList_right {a b : ℝ} (l : List (ℝ × ℝ))
     (hbounds : ∀ p ∈ l, a ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ b)
     (hchain : l.IsChain (fun p q ↦ p.2 ≤ q.1)) (i : Fin l.length) :
@@ -263,11 +307,15 @@ theorem IntervalCollection.sum_length_le_two_pi {m : ℕ} (E : IntervalCollectio
 
 /-- The `k`-shifted weight sequence `Λ_k(n) = Λ(k - 1 + n)` (for 1-based indexing `k ≥ 1`). -/
 def shiftLambda (Λ : ℕ → ℝ) (k n : ℕ) : ℝ := Λ (k - 1 + n)
+
 theorem shiftLambda_def (Λ : ℕ → ℝ) (k n : ℕ) : shiftLambda Λ k n = Λ (k - 1 + n) := by rfl
+
 @[simp] theorem shiftLambda_one (Λ : ℕ → ℝ) : shiftLambda Λ 1 = Λ := by
   funext n; simp [shiftLambda_def]
+
 theorem shiftLambda_apply_one (Λ : ℕ → ℝ) {k : ℕ} (hk : 1 ≤ k) : shiftLambda Λ k 1 = Λ k := by
   simp only [shiftLambda_def]; congr 1; omega
+
 theorem shiftLambda_shiftLambda (Λ : ℕ → ℝ) {k j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) (n : ℕ) :
     shiftLambda (shiftLambda Λ k) j n = shiftLambda Λ (k - 1 + j) n := by
   simp only [shiftLambda_def]; congr 1; omega
@@ -276,21 +324,26 @@ theorem shiftLambda_shiftLambda (Λ : ℕ → ℝ) {k j : ℕ} (hk : 1 ≤ k) (h
 def eLambdaVar₁ (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : ℝ≥0∞ :=
   ⨆ (y : ℝ) (m : ℕ) (E : IntervalCollection m), ∑ i : Fin m,
     ENNReal.ofReal |intervalDiffX f (E.left i) (E.right i) y| / ENNReal.ofReal (Λ (i.1 + 1))
+
 /-- Second partial $\Lambda$-variation $\Lambda V_2(f) \in [0, \infty]$. -/
 def eLambdaVar₂ (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : ℝ≥0∞ :=
   ⨆ (x : ℝ) (n : ℕ) (F : IntervalCollection n), ∑ j : Fin n,
     ENNReal.ofReal |intervalDiffY f x (F.left j) (F.right j)| / ENNReal.ofReal (Λ (j.1 + 1))
+
 /-- Mixed $\Lambda$-variation $\Lambda V_{1,2}(f) \in [0, \infty]$. -/
 def eLambdaVar₁₂ (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : ℝ≥0∞ :=
   ⨆ (m : ℕ) (n : ℕ) (E : IntervalCollection m) (F : IntervalCollection n),
     ∑ i : Fin m, ∑ j : Fin n,
       ENNReal.ofReal |rectDiff f (E.left i) (E.right i) (F.left j) (F.right j)| /
         (ENNReal.ofReal (Λ (i.1 + 1)) * ENNReal.ofReal (Λ (j.1 + 1)))
+
 /-- Total $\Lambda$-variation `ΛV₁ + ΛV₂ + ΛV₁₂`. -/
 def eLambdaVar (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : ℝ≥0∞ :=
   eLambdaVar₁ Λ f + eLambdaVar₂ Λ f + eLambdaVar₁₂ Λ f
+
 /-- Partial $\Lambda$-variation $P\Lambda V(f) = \Lambda V_1(f) + \Lambda V_2(f)$. -/
 def ePartialLambdaVar (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : ℝ≥0∞ := eLambdaVar₁ Λ f + eLambdaVar₂ Λ f
+
 /-- Hardy variation functional on $[0, 2\pi]^2$. -/
 def eHardyBV (f : ℝ → ℝ → ℝ) : ℝ≥0∞ :=
   (⨆ (m : ℕ) (E : IntervalCollection m), ∑ i : Fin m,
@@ -299,6 +352,7 @@ def eHardyBV (f : ℝ → ℝ → ℝ) : ℝ≥0∞ :=
     ENNReal.ofReal |intervalDiffY f 0 (F.left j) (F.right j)|) +
   (⨆ (m : ℕ) (n : ℕ) (E : IntervalCollection m) (F : IntervalCollection n), ∑ i : Fin m,
     ∑ j : Fin n, ENNReal.ofReal |rectDiff f (E.left i) (E.right i) (F.left j) (F.right j)|)
+
 /-- One-dimensional $\Lambda$-variation of `g : ℝ → ℝ` on $[0, 2\pi]$. -/
 def eLambdaVar1D (Λ : ℕ → ℝ) (g : ℝ → ℝ) : ℝ≥0∞ := ⨆ (m : ℕ) (E : IntervalCollection m),
   ∑ i : Fin m, ENNReal.ofReal |g (E.right i) - g (E.left i)| / ENNReal.ofReal (Λ (i.1 + 1))
@@ -307,18 +361,23 @@ theorem eLambdaVar₁_def (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : eLambda
     ⨆ (y : ℝ) (m : ℕ) (E : IntervalCollection m), ∑ i : Fin m,
       ENNReal.ofReal |intervalDiffX f (E.left i) (E.right i) y| /
         ENNReal.ofReal (Λ (i.1 + 1)) := by rfl
+
 theorem eLambdaVar₂_def (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : eLambdaVar₂ Λ f =
     ⨆ (x : ℝ) (n : ℕ) (F : IntervalCollection n), ∑ j : Fin n,
       ENNReal.ofReal |intervalDiffY f x (F.left j) (F.right j)| /
         ENNReal.ofReal (Λ (j.1 + 1)) := by rfl
+
 theorem eLambdaVar₁₂_def (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : eLambdaVar₁₂ Λ f =
     ⨆ (m : ℕ) (n : ℕ) (E : IntervalCollection m) (F : IntervalCollection n), ∑ i : Fin m,
       ∑ j : Fin n, ENNReal.ofReal |rectDiff f (E.left i) (E.right i) (F.left j) (F.right j)| /
         (ENNReal.ofReal (Λ (i.1 + 1)) * ENNReal.ofReal (Λ (j.1 + 1))) := by rfl
+
 theorem eLambdaVar_def (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar Λ f = eLambdaVar₁ Λ f + eLambdaVar₂ Λ f + eLambdaVar₁₂ Λ f := by rfl
+
 theorem ePartialLambdaVar_def (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     ePartialLambdaVar Λ f = eLambdaVar₁ Λ f + eLambdaVar₂ Λ f := by rfl
+
 theorem eHardyBV_def (f : ℝ → ℝ → ℝ) : eHardyBV f =
     (⨆ (m : ℕ) (E : IntervalCollection m), ∑ i : Fin m,
       ENNReal.ofReal |intervalDiffX f (E.left i) (E.right i) 0|) +
@@ -327,57 +386,78 @@ theorem eHardyBV_def (f : ℝ → ℝ → ℝ) : eHardyBV f =
     (⨆ (m : ℕ) (n : ℕ) (E : IntervalCollection m) (F : IntervalCollection n), ∑ i : Fin m,
       ∑ j : Fin n, ENNReal.ofReal |rectDiff f (E.left i) (E.right i) (F.left j) (F.right j)|) := by
   rfl
+
 theorem eLambdaVar1D_def (Λ : ℕ → ℝ) (g : ℝ → ℝ) : eLambdaVar1D Λ g =
     ⨆ (m : ℕ) (E : IntervalCollection m), ∑ i : Fin m,
       ENNReal.ofReal |g (E.right i) - g (E.left i)| / ENNReal.ofReal (Λ (i.1 + 1)) := by rfl
 
 /-- Bounded total $\Lambda$-variation `f ∈ ΛBV`. -/
 def IsLambdaBV (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : Prop := eLambdaVar Λ f ≠ ⊤
+
 /-- Bounded partial $\Lambda$-variation `f ∈ PΛBV`. -/
 def IsPartialLambdaBV (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : Prop := ePartialLambdaVar Λ f ≠ ⊤
+
 /-- Bounded variation in the sense of Hardy `f ∈ BV`. -/
 def IsHardyBV (f : ℝ → ℝ → ℝ) : Prop := eHardyBV f ≠ ⊤
+
 /-- Bounded partial variation `f ∈ PBV` (`λ_n ≡ 1`). -/
 def IsPartialBV (f : ℝ → ℝ → ℝ) : Prop := IsPartialLambdaBV (fun _ ↦ 1) f
+
 /-- Bounded harmonic variation `f ∈ HBV` (`λ_n = n`). -/
 def IsHarmonicBV (f : ℝ → ℝ → ℝ) : Prop := IsLambdaBV (fun n ↦ (n : ℝ)) f
+
 /-- Bounded partial harmonic variation `f ∈ PHBV` (`λ_n = n`). -/
 def IsPartialHarmonicBV (f : ℝ → ℝ → ℝ) : Prop := IsPartialLambdaBV (fun n ↦ (n : ℝ)) f
+
 /-- Continuity in $\Lambda$-variation `f ∈ CΛBV`: `lim_{k → ∞} Λ_k V(f) = 0`. -/
 def IsContLambdaBV (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : Prop :=
   Filter.Tendsto (fun k ↦ eLambdaVar (shiftLambda Λ k) f) Filter.atTop (𝓝 0)
+
 /-- Admissibility condition on `Λ`: `1 < Λ 1`, `Λ` increasing on `k ≥ 1`, and `Λ k → ∞`. -/
 def IsAdmissibleLambdaSeq (Λ : ℕ → ℝ) : Prop :=
   1 < Λ 1 ∧ (∀ k ≥ 1, Λ k ≤ Λ (k + 1)) ∧ Filter.Tendsto Λ Filter.atTop Filter.atTop
+
 /-- One-dimensional bounded $\Lambda$-variation `g ∈ ΛBV(T)`. -/
 def IsLambdaBV1D (Λ : ℕ → ℝ) (g : ℝ → ℝ) : Prop := eLambdaVar1D Λ g ≠ ⊤
+
 /-- One-dimensional continuity in $\Lambda$-variation `g ∈ CΛBV(T)`. -/
 def IsContLambdaBV1D (Λ : ℕ → ℝ) (g : ℝ → ℝ) : Prop :=
   Filter.Tendsto (fun k ↦ eLambdaVar1D (shiftLambda Λ k) g) Filter.atTop (𝓝 0)
 
 theorem isLambdaBV_def (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : IsLambdaBV Λ f ↔ eLambdaVar Λ f ≠ ⊤ := Iff.rfl
+
 theorem isPartialLambdaBV_def (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     IsPartialLambdaBV Λ f ↔ ePartialLambdaVar Λ f ≠ ⊤ := Iff.rfl
+
 theorem isHardyBV_def (f : ℝ → ℝ → ℝ) : IsHardyBV f ↔ eHardyBV f ≠ ⊤ := Iff.rfl
+
 theorem isPartialBV_def (f : ℝ → ℝ → ℝ) :
     IsPartialBV f ↔ IsPartialLambdaBV (fun _ ↦ 1) f := Iff.rfl
+
 theorem isHarmonicBV_def (f : ℝ → ℝ → ℝ) :
     IsHarmonicBV f ↔ IsLambdaBV (fun n ↦ (n : ℝ)) f := Iff.rfl
+
 theorem isPartialHarmonicBV_def (f : ℝ → ℝ → ℝ) :
     IsPartialHarmonicBV f ↔ IsPartialLambdaBV (fun n ↦ (n : ℝ)) f := Iff.rfl
+
 theorem isContLambdaBV_def (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) : IsContLambdaBV Λ f ↔
     Filter.Tendsto (fun k ↦ eLambdaVar (shiftLambda Λ k) f) Filter.atTop (𝓝 0) := Iff.rfl
+
 theorem isAdmissibleLambdaSeq_def (Λ : ℕ → ℝ) : IsAdmissibleLambdaSeq Λ ↔
     1 < Λ 1 ∧ (∀ k ≥ 1, Λ k ≤ Λ (k + 1)) ∧ Filter.Tendsto Λ Filter.atTop Filter.atTop := Iff.rfl
+
 theorem isLambdaBV1D_def (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     IsLambdaBV1D Λ g ↔ eLambdaVar1D Λ g ≠ ⊤ := Iff.rfl
+
 theorem isContLambdaBV1D_def (Λ : ℕ → ℝ) (g : ℝ → ℝ) : IsContLambdaBV1D Λ g ↔
     Filter.Tendsto (fun k ↦ eLambdaVar1D (shiftLambda Λ k) g) Filter.atTop (𝓝 0) := Iff.rfl
 
 theorem IsLambdaBV.isPartialLambdaBV {Λ : ℕ → ℝ} {f : ℝ → ℝ → ℝ} (hf : IsLambdaBV Λ f) :
     IsPartialLambdaBV Λ f := ne_top_of_le_ne_top hf le_self_add
+
 theorem IsPartialLambdaBV.eLambdaVar₁_ne_top {Λ : ℕ → ℝ} {f : ℝ → ℝ → ℝ}
     (hf : IsPartialLambdaBV Λ f) : eLambdaVar₁ Λ f ≠ ⊤ := ne_top_of_le_ne_top hf le_self_add
+
 theorem IsPartialLambdaBV.eLambdaVar₂_ne_top {Λ : ℕ → ℝ} {f : ℝ → ℝ → ℝ}
     (hf : IsPartialLambdaBV Λ f) : eLambdaVar₂ Λ f ≠ ⊤ := ne_top_of_le_ne_top hf le_add_self
 
@@ -386,14 +466,19 @@ private lemma monotone_of_le_succ {Λ : ℕ → ℝ} (hmono : ∀ k ≥ 1, Λ k 
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hab; induction d with
   | zero => simp
   | succ d ih => exact le_trans (ih (Nat.le_add_right a d)) (hmono _ (by omega))
+
 theorem IsAdmissibleLambdaSeq.one_lt_one {Λ : ℕ → ℝ} (hΛ : IsAdmissibleLambdaSeq Λ) :
     1 < Λ 1 := hΛ.1
+
 theorem IsAdmissibleLambdaSeq.mono {Λ : ℕ → ℝ} (hΛ : IsAdmissibleLambdaSeq Λ)
     {a b : ℕ} (ha : 1 ≤ a) (hab : a ≤ b) : Λ a ≤ Λ b := monotone_of_le_succ hΛ.2.1 ha hab
+
 theorem IsAdmissibleLambdaSeq.one_lt {Λ : ℕ → ℝ} (hΛ : IsAdmissibleLambdaSeq Λ)
     {k : ℕ} (hk : 1 ≤ k) : 1 < Λ k := lt_of_lt_of_le hΛ.1 (hΛ.mono le_rfl hk)
+
 theorem IsAdmissibleLambdaSeq.pos {Λ : ℕ → ℝ} (hΛ : IsAdmissibleLambdaSeq Λ)
     {k : ℕ} (hk : 1 ≤ k) : 0 < Λ k := lt_trans zero_lt_one (hΛ.one_lt hk)
+
 theorem IsAdmissibleLambdaSeq.shiftLambda {Λ : ℕ → ℝ} (hΛ : IsAdmissibleLambdaSeq Λ)
     {k : ℕ} (hk : 1 ≤ k) : IsAdmissibleLambdaSeq (shiftLambda Λ k) := by
   refine ⟨by rw [shiftLambda_apply_one Λ hk]; exact hΛ.one_lt hk, fun n _ ↦ ?_,
@@ -409,16 +494,19 @@ theorem sum_intervalDiffX_le_eLambdaVar₁ {Λ : ℕ → ℝ} {f : ℝ → ℝ �
     {m : ℕ} (E : IntervalCollection m) : ∑ i : Fin m,
       ENNReal.ofReal |intervalDiffX f (E.left i) (E.right i) y| / ENNReal.ofReal (Λ (i.1 + 1)) ≤
       eLambdaVar₁ Λ f := le_iSup₂_of_le y m (le_iSup_of_le E le_rfl)
+
 theorem sum_intervalDiffY_le_eLambdaVar₂ {Λ : ℕ → ℝ} {f : ℝ → ℝ → ℝ} (x : ℝ)
     {n : ℕ} (F : IntervalCollection n) : ∑ j : Fin n,
       ENNReal.ofReal |intervalDiffY f x (F.left j) (F.right j)| / ENNReal.ofReal (Λ (j.1 + 1)) ≤
       eLambdaVar₂ Λ f := le_iSup₂_of_le x n (le_iSup_of_le F le_rfl)
+
 theorem sum_rectDiff_le_eLambdaVar₁₂ {Λ : ℕ → ℝ} {f : ℝ → ℝ → ℝ}
     {m n : ℕ} (E : IntervalCollection m) (F : IntervalCollection n) :
     ∑ i : Fin m, ∑ j : Fin n,
       ENNReal.ofReal |rectDiff f (E.left i) (E.right i) (F.left j) (F.right j)| /
         (ENNReal.ofReal (Λ (i.1 + 1)) * ENNReal.ofReal (Λ (j.1 + 1))) ≤ eLambdaVar₁₂ Λ f :=
   le_iSup₂_of_le m n (le_iSup₂_of_le E F le_rfl)
+
 theorem sum_le_eLambdaVar1D {Λ : ℕ → ℝ} {g : ℝ → ℝ} {m : ℕ} (E : IntervalCollection m) :
     ∑ i : Fin m, ENNReal.ofReal |g (E.right i) - g (E.left i)| / ENNReal.ofReal (Λ (i.1 + 1)) ≤
       eLambdaVar1D Λ g := le_iSup₂_of_le m E le_rfl
@@ -427,16 +515,19 @@ theorem eLambdaVar₁_le_iff {Λ : ℕ → ℝ} {f : ℝ → ℝ → ℝ} {c : �
     eLambdaVar₁ Λ f ≤ c ↔ ∀ (y : ℝ) (m : ℕ) (E : IntervalCollection m),
       ∑ i : Fin m, ENNReal.ofReal |intervalDiffX f (E.left i) (E.right i) y| /
         ENNReal.ofReal (Λ (i.1 + 1)) ≤ c := by simp only [eLambdaVar₁_def, iSup_le_iff]
+
 theorem eLambdaVar₂_le_iff {Λ : ℕ → ℝ} {f : ℝ → ℝ → ℝ} {c : ℝ≥0∞} :
     eLambdaVar₂ Λ f ≤ c ↔ ∀ (x : ℝ) (n : ℕ) (F : IntervalCollection n),
       ∑ j : Fin n, ENNReal.ofReal |intervalDiffY f x (F.left j) (F.right j)| /
         ENNReal.ofReal (Λ (j.1 + 1)) ≤ c := by simp only [eLambdaVar₂_def, iSup_le_iff]
+
 theorem eLambdaVar₁₂_le_iff {Λ : ℕ → ℝ} {f : ℝ → ℝ → ℝ} {c : ℝ≥0∞} :
     eLambdaVar₁₂ Λ f ≤ c ↔ ∀ (m n : ℕ) (E : IntervalCollection m) (F : IntervalCollection n),
       ∑ i : Fin m, ∑ j : Fin n,
         ENNReal.ofReal |rectDiff f (E.left i) (E.right i) (F.left j) (F.right j)| /
           (ENNReal.ofReal (Λ (i.1 + 1)) * ENNReal.ofReal (Λ (j.1 + 1))) ≤ c := by
   simp only [eLambdaVar₁₂_def, iSup_le_iff]
+
 theorem eLambdaVar1D_le_iff {Λ : ℕ → ℝ} {g : ℝ → ℝ} {c : ℝ≥0∞} :
     eLambdaVar1D Λ g ≤ c ↔ ∀ (m : ℕ) (E : IntervalCollection m), ∑ i : Fin m,
       ENNReal.ofReal |g (E.right i) - g (E.left i)| / ENNReal.ofReal (Λ (i.1 + 1)) ≤ c := by
@@ -445,38 +536,53 @@ theorem eLambdaVar1D_le_iff {Λ : ℕ → ℝ} {g : ℝ → ℝ} {c : ℝ≥0∞
 @[simp] theorem eLambdaVar₁_const_snd (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     eLambdaVar₁ Λ (fun x _ ↦ g x) = eLambdaVar1D Λ g := by
   simp only [eLambdaVar₁_def, intervalDiffX_def, eLambdaVar1D_def, iSup_const]
+
 @[simp] theorem eLambdaVar₂_const_snd (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     eLambdaVar₂ Λ (fun x _ ↦ g x) = 0 := by simp [eLambdaVar₂_def, intervalDiffY_def]
+
 @[simp] theorem eLambdaVar₁₂_const_snd (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     eLambdaVar₁₂ Λ (fun x _ ↦ g x) = 0 := by simp [eLambdaVar₁₂_def, rectDiff_def]
+
 @[simp] theorem eLambdaVar_const_snd (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     eLambdaVar Λ (fun x _ ↦ g x) = eLambdaVar1D Λ g := by simp [eLambdaVar_def]
+
 @[simp] theorem ePartialLambdaVar_const_snd (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     ePartialLambdaVar Λ (fun x _ ↦ g x) = eLambdaVar1D Λ g := by simp [ePartialLambdaVar_def]
+
 @[simp] theorem isLambdaBV_const_snd (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     IsLambdaBV Λ (fun x _ ↦ g x) ↔ IsLambdaBV1D Λ g := by simp [isLambdaBV_def, isLambdaBV1D_def]
+
 @[simp] theorem isPartialLambdaBV_const_snd (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     IsPartialLambdaBV Λ (fun x _ ↦ g x) ↔ IsLambdaBV1D Λ g := by
   simp [isPartialLambdaBV_def, isLambdaBV1D_def]
+
 @[simp] theorem isContLambdaBV_const_snd (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     IsContLambdaBV Λ (fun x _ ↦ g x) ↔ IsContLambdaBV1D Λ g := by
   simp [isContLambdaBV_def, isContLambdaBV1D_def]
+
 @[simp] theorem eLambdaVar₁_const_fst (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     eLambdaVar₁ Λ (fun _ y ↦ g y) = 0 := by simp [eLambdaVar₁_def, intervalDiffX_def]
+
 @[simp] theorem eLambdaVar₂_const_fst (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     eLambdaVar₂ Λ (fun _ y ↦ g y) = eLambdaVar1D Λ g := by
   simp only [eLambdaVar₂_def, intervalDiffY_def, eLambdaVar1D_def, iSup_const]
+
 @[simp] theorem eLambdaVar₁₂_const_fst (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     eLambdaVar₁₂ Λ (fun _ y ↦ g y) = 0 := by simp [eLambdaVar₁₂_def, rectDiff_def]
+
 @[simp] theorem eLambdaVar_const_fst (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     eLambdaVar Λ (fun _ y ↦ g y) = eLambdaVar1D Λ g := by simp [eLambdaVar_def]
+
 @[simp] theorem ePartialLambdaVar_const_fst (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     ePartialLambdaVar Λ (fun _ y ↦ g y) = eLambdaVar1D Λ g := by simp [ePartialLambdaVar_def]
+
 @[simp] theorem isLambdaBV_const_fst (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     IsLambdaBV Λ (fun _ y ↦ g y) ↔ IsLambdaBV1D Λ g := by simp [isLambdaBV_def, isLambdaBV1D_def]
+
 @[simp] theorem isPartialLambdaBV_const_fst (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     IsPartialLambdaBV Λ (fun _ y ↦ g y) ↔ IsLambdaBV1D Λ g := by
   simp [isPartialLambdaBV_def, isLambdaBV1D_def]
+
 @[simp] theorem isContLambdaBV_const_fst (Λ : ℕ → ℝ) (g : ℝ → ℝ) :
     IsContLambdaBV Λ (fun _ y ↦ g y) ↔ IsContLambdaBV1D Λ g := by
   simp [isContLambdaBV_def, isContLambdaBV1D_def]
@@ -558,9 +664,11 @@ theorem ePartialLambdaVar_one_le_two_mul_eHardyBV {f : ℝ → ℝ → ℝ} (hf 
   rw [ePartialLambdaVar_def, two_mul, eHardyBV_def]
   exact (add_le_add h1 h2).trans
     (add_le_add (add_le_add le_self_add le_rfl) (add_le_add le_add_self le_rfl))
+
 theorem IsHardyBV.isPartialBV {f : ℝ → ℝ → ℝ} (hBV : IsHardyBV f) (hf : IsBiPeriodic2Pi f) :
     IsPartialBV f := ne_top_of_le_ne_top (ENNReal.mul_ne_top (by norm_num) hBV)
     (ePartialLambdaVar_one_le_two_mul_eHardyBV hf)
+
 theorem IsHardyBV.isLambdaBV_one {f : ℝ → ℝ → ℝ} (hBV : IsHardyBV f) (hf : IsBiPeriodic2Pi f) :
     IsLambdaBV (fun _ ↦ 1) f := by
   have h12 : eLambdaVar₁₂ (fun _ ↦ 1) f ≤ eHardyBV f := by
@@ -660,23 +768,29 @@ theorem eLambdaVar₁_le_of_le {Λ₁ Λ₂ : ℕ → ℝ} (hΛ : ∀ k ≥ 1, �
   rw [eLambdaVar₁_le_iff]; intro y m E; exact le_trans (Finset.sum_le_sum fun i _ ↦
     ENNReal.div_le_div_left (ENNReal.ofReal_le_ofReal (hΛ _ (Nat.succ_pos _))) _)
     (sum_intervalDiffX_le_eLambdaVar₁ y E)
+
 theorem eLambdaVar₂_le_of_le {Λ₁ Λ₂ : ℕ → ℝ} (hΛ : ∀ k ≥ 1, Λ₁ k ≤ Λ₂ k) (f : ℝ → ℝ → ℝ) :
     eLambdaVar₂ Λ₂ f ≤ eLambdaVar₂ Λ₁ f := eLambdaVar₁_le_of_le hΛ (fun u v ↦ f v u)
+
 theorem eLambdaVar₁₂_le_of_le {Λ₁ Λ₂ : ℕ → ℝ} (hΛ : ∀ k ≥ 1, Λ₁ k ≤ Λ₂ k) (f : ℝ → ℝ → ℝ) :
     eLambdaVar₁₂ Λ₂ f ≤ eLambdaVar₁₂ Λ₁ f := by
   rw [eLambdaVar₁₂_le_iff]; intro m n E F
   exact le_trans (Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ENNReal.div_le_div_left
     (mul_le_mul' (ENNReal.ofReal_le_ofReal (hΛ _ (Nat.succ_pos _)))
       (ENNReal.ofReal_le_ofReal (hΛ _ (Nat.succ_pos _)))) _) (sum_rectDiff_le_eLambdaVar₁₂ E F)
+
 theorem ePartialLambdaVar_le_of_le {Λ₁ Λ₂ : ℕ → ℝ} (hΛ : ∀ k ≥ 1, Λ₁ k ≤ Λ₂ k)
     (f : ℝ → ℝ → ℝ) : ePartialLambdaVar Λ₂ f ≤ ePartialLambdaVar Λ₁ f :=
   add_le_add (eLambdaVar₁_le_of_le hΛ f) (eLambdaVar₂_le_of_le hΛ f)
+
 theorem eLambdaVar_le_of_le {Λ₁ Λ₂ : ℕ → ℝ} (hΛ : ∀ k ≥ 1, Λ₁ k ≤ Λ₂ k) (f : ℝ → ℝ → ℝ) :
     eLambdaVar Λ₂ f ≤ eLambdaVar Λ₁ f :=
   add_le_add (ePartialLambdaVar_le_of_le hΛ f) (eLambdaVar₁₂_le_of_le hΛ f)
+
 theorem IsPartialLambdaBV.mono_seq {Λ₁ Λ₂ : ℕ → ℝ} {f : ℝ → ℝ → ℝ}
     (hf : IsPartialLambdaBV Λ₁ f) (hΛ : ∀ k ≥ 1, Λ₁ k ≤ Λ₂ k) : IsPartialLambdaBV Λ₂ f :=
   ne_top_of_le_ne_top hf (ePartialLambdaVar_le_of_le hΛ f)
+
 theorem IsLambdaBV.mono_seq {Λ₁ Λ₂ : ℕ → ℝ} {f : ℝ → ℝ → ℝ}
     (hf : IsLambdaBV Λ₁ f) (hΛ : ∀ k ≥ 1, Λ₁ k ≤ Λ₂ k) : IsLambdaBV Λ₂ f :=
   ne_top_of_le_ne_top hf (eLambdaVar_le_of_le hΛ f)
@@ -690,12 +804,15 @@ private lemma div_ofReal_const_mul (a c d : ℝ) (hc : 0 < c) :
 theorem eLambdaVar₁_const_mul {c : ℝ} (hc : 0 < c) (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar₁ (fun k ↦ c * Λ k) f = (ENNReal.ofReal c)⁻¹ * eLambdaVar₁ Λ f := by
   simp only [eLambdaVar₁_def, div_ofReal_const_mul _ _ _ hc, ← Finset.mul_sum, ← ENNReal.mul_iSup]
+
 theorem eLambdaVar₂_const_mul {c : ℝ} (hc : 0 < c) (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar₂ (fun k ↦ c * Λ k) f = (ENNReal.ofReal c)⁻¹ * eLambdaVar₂ Λ f :=
   eLambdaVar₁_const_mul hc Λ (fun u v ↦ f v u)
+
 theorem ePartialLambdaVar_const_mul {c : ℝ} (hc : 0 < c) (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     ePartialLambdaVar (fun k ↦ c * Λ k) f = (ENNReal.ofReal c)⁻¹ * ePartialLambdaVar Λ f := by
   simp only [ePartialLambdaVar_def, eLambdaVar₁_const_mul hc, eLambdaVar₂_const_mul hc, mul_add]
+
 theorem eLambdaVar₁₂_const_mul {c : ℝ} (hc : 0 < c) (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar₁₂ (fun k ↦ c * Λ k) f =
       (ENNReal.ofReal c)⁻¹ * (ENNReal.ofReal c)⁻¹ * eLambdaVar₁₂ Λ f := by
@@ -746,18 +863,25 @@ theorem isLambdaBV_iff_isHardyBV_of_bounds {Λ : ℕ → ℝ} {f : ℝ → ℝ �
 
 @[simp] theorem eLambdaVar₁_zero (Λ : ℕ → ℝ) : eLambdaVar₁ Λ 0 = 0 := by
   simp [eLambdaVar₁_def, intervalDiffX_def]
+
 @[simp] theorem eLambdaVar₂_zero (Λ : ℕ → ℝ) : eLambdaVar₂ Λ 0 = 0 := by
   simp [eLambdaVar₂_def, intervalDiffY_def]
+
 @[simp] theorem eLambdaVar₁₂_zero (Λ : ℕ → ℝ) : eLambdaVar₁₂ Λ 0 = 0 := by
   simp [eLambdaVar₁₂_def, rectDiff_def]
+
 @[simp] theorem eLambdaVar_zero (Λ : ℕ → ℝ) : eLambdaVar Λ 0 = 0 := by simp [eLambdaVar_def]
+
 @[simp] theorem ePartialLambdaVar_zero (Λ : ℕ → ℝ) : ePartialLambdaVar Λ 0 = 0 := by
   simp [ePartialLambdaVar_def]
+
 @[simp] theorem eLambdaVar₁_neg (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar₁ Λ (-f) = eLambdaVar₁ Λ f := by
   simp only [eLambdaVar₁_def, intervalDiffX_def, Pi.neg_apply, neg_sub_neg, abs_sub_comm]
+
 @[simp] theorem eLambdaVar₂_neg (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar₂ Λ (-f) = eLambdaVar₂ Λ f := eLambdaVar₁_neg Λ (fun u v ↦ f v u)
+
 @[simp] theorem eLambdaVar₁₂_neg (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar₁₂ Λ (-f) = eLambdaVar₁₂ Λ f := by
   have h : ∀ a b c d : ℝ, |rectDiff (-f) a b c d| = |rectDiff f a b c d| := fun a b c d ↦ by
@@ -765,8 +889,10 @@ theorem isLambdaBV_iff_isHardyBV_of_bounds {Λ : ℕ → ℝ} {f : ℝ → ℝ �
     rw [show -f a c - -f a d - -f b c + -f b d = -(f a c - f a d - f b c + f b d) by ring,
       abs_neg]
   simp only [eLambdaVar₁₂_def, h]
+
 @[simp] theorem eLambdaVar_neg (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar Λ (-f) = eLambdaVar Λ f := by simp [eLambdaVar_def]
+
 @[simp] theorem ePartialLambdaVar_neg (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     ePartialLambdaVar Λ (-f) = ePartialLambdaVar Λ f := by simp [ePartialLambdaVar_def]
 
@@ -778,16 +904,20 @@ private lemma ofReal_abs_mul_div (c x : ℝ) (d : ℝ≥0∞) :
     eLambdaVar₁ Λ (fun x y ↦ c * f x y) = ENNReal.ofReal |c| * eLambdaVar₁ Λ f := by
   simp only [eLambdaVar₁_def, intervalDiffX_smul, ofReal_abs_mul_div, ← Finset.mul_sum,
     ← ENNReal.mul_iSup]
+
 @[simp] theorem eLambdaVar₂_smul (c : ℝ) (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar₂ Λ (fun x y ↦ c * f x y) = ENNReal.ofReal |c| * eLambdaVar₂ Λ f :=
   eLambdaVar₁_smul c Λ (fun u v ↦ f v u)
+
 @[simp] theorem eLambdaVar₁₂_smul (c : ℝ) (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar₁₂ Λ (fun x y ↦ c * f x y) = ENNReal.ofReal |c| * eLambdaVar₁₂ Λ f := by
   simp only [eLambdaVar₁₂_def, rectDiff_smul, ofReal_abs_mul_div, ← Finset.mul_sum,
     ← ENNReal.mul_iSup]
+
 @[simp] theorem eLambdaVar_smul (c : ℝ) (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     eLambdaVar Λ (fun x y ↦ c * f x y) = ENNReal.ofReal |c| * eLambdaVar Λ f := by
   simp only [eLambdaVar_def, eLambdaVar₁_smul, eLambdaVar₂_smul, eLambdaVar₁₂_smul, mul_add]
+
 @[simp] theorem ePartialLambdaVar_smul (c : ℝ) (Λ : ℕ → ℝ) (f : ℝ → ℝ → ℝ) :
     ePartialLambdaVar Λ (fun x y ↦ c * f x y) = ENNReal.ofReal |c| * ePartialLambdaVar Λ f := by
   simp only [ePartialLambdaVar_def, eLambdaVar₁_smul, eLambdaVar₂_smul, mul_add]
@@ -804,9 +934,11 @@ theorem eLambdaVar₁_add_le (Λ : ℕ → ℝ) (f g : ℝ → ℝ → ℝ) :
   rw [eLambdaVar₁_le_iff]; intro y m E; simp only [intervalDiffX_add]
   exact le_trans (sum_ofReal_abs_add_div_le _ _ _ _)
     (add_le_add (sum_intervalDiffX_le_eLambdaVar₁ y E) (sum_intervalDiffX_le_eLambdaVar₁ y E))
+
 theorem eLambdaVar₂_add_le (Λ : ℕ → ℝ) (f g : ℝ → ℝ → ℝ) :
     eLambdaVar₂ Λ (f + g) ≤ eLambdaVar₂ Λ f + eLambdaVar₂ Λ g :=
   eLambdaVar₁_add_le Λ (fun u v ↦ f v u) (fun u v ↦ g v u)
+
 theorem eLambdaVar₁₂_add_le (Λ : ℕ → ℝ) (f g : ℝ → ℝ → ℝ) :
     eLambdaVar₁₂ Λ (f + g) ≤ eLambdaVar₁₂ Λ f + eLambdaVar₁₂ Λ g := by
   rw [eLambdaVar₁₂_le_iff]; intro m n E F
@@ -824,29 +956,36 @@ theorem eLambdaVar₁₂_add_le (Λ : ℕ → ℝ) (f g : ℝ → ℝ → ℝ) :
   refine le_trans (Finset.sum_le_sum fun i _ ↦ hstep i) ?_
   rw [Finset.sum_add_distrib]
   exact add_le_add (sum_rectDiff_le_eLambdaVar₁₂ E F) (sum_rectDiff_le_eLambdaVar₁₂ E F)
+
 theorem ePartialLambdaVar_add_le (Λ : ℕ → ℝ) (f g : ℝ → ℝ → ℝ) :
     ePartialLambdaVar Λ (f + g) ≤ ePartialLambdaVar Λ f + ePartialLambdaVar Λ g := by
   simpa only [ePartialLambdaVar_def, add_add_add_comm] using
     add_le_add (eLambdaVar₁_add_le Λ f g) (eLambdaVar₂_add_le Λ f g)
+
 theorem eLambdaVar_add_le (Λ : ℕ → ℝ) (f g : ℝ → ℝ → ℝ) :
     eLambdaVar Λ (f + g) ≤ eLambdaVar Λ f + eLambdaVar Λ g :=
   le_trans (add_le_add (ePartialLambdaVar_add_le Λ f g) (eLambdaVar₁₂_add_le Λ f g))
     (le_of_eq (by simp only [eLambdaVar_def, ePartialLambdaVar_def]; ac_rfl))
+
 theorem ePartialLambdaVar_sub_le (Λ : ℕ → ℝ) (f g : ℝ → ℝ → ℝ) :
     ePartialLambdaVar Λ (f - g) ≤ ePartialLambdaVar Λ f + ePartialLambdaVar Λ g := by
   simpa only [sub_eq_add_neg, ePartialLambdaVar_neg] using ePartialLambdaVar_add_le Λ f (-g)
 
 theorem isPartialLambdaBV_zero (Λ : ℕ → ℝ) :
     IsPartialLambdaBV Λ 0 := by simp [isPartialLambdaBV_def]
+
 theorem IsPartialLambdaBV.neg {Λ : ℕ → ℝ} {f : ℝ → ℝ → ℝ} (hf : IsPartialLambdaBV Λ f) :
     IsPartialLambdaBV Λ (-f) := by
   simpa only [isPartialLambdaBV_def, ePartialLambdaVar_neg] using hf
+
 theorem IsPartialLambdaBV.add {Λ : ℕ → ℝ} {f g : ℝ → ℝ → ℝ}
     (hf : IsPartialLambdaBV Λ f) (hg : IsPartialLambdaBV Λ g) : IsPartialLambdaBV Λ (f + g) :=
   ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hf, hg⟩) (ePartialLambdaVar_add_le Λ f g)
+
 theorem IsPartialLambdaBV.sub {Λ : ℕ → ℝ} {f g : ℝ → ℝ → ℝ}
     (hf : IsPartialLambdaBV Λ f) (hg : IsPartialLambdaBV Λ g) : IsPartialLambdaBV Λ (f - g) :=
   ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hf, hg⟩) (ePartialLambdaVar_sub_le Λ f g)
+
 theorem IsPartialLambdaBV.smul {Λ : ℕ → ℝ} {f : ℝ → ℝ → ℝ} (c : ℝ) (hf : IsPartialLambdaBV Λ f) :
     IsPartialLambdaBV Λ (fun x y ↦ c * f x y) := by
   rw [isPartialLambdaBV_def, ePartialLambdaVar_smul]

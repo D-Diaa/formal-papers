@@ -57,6 +57,7 @@ def IsMarkedSatChain (A : Set P) (q : {p : P // p ∉ A}) (a : A)
   (a : P) < q.1 ∧ q ∈ C ∧ (∀ z ∈ C, (a : P) < z.1 ∧ z.1 ≤ q.1) ∧
     IsChain (· ≤ ·) (C : Set {p : P // p ∉ A}) ∧
     ∀ y : P, (a : P) < y → y < q.1 → (∀ z ∈ C, y ≤ z.1 ∨ z.1 ≤ y) → ∃ z ∈ C, z.1 = y
+
 /-- Definitional unfolding of `Order.IsMarkedSatChain`. -/
 theorem isMarkedSatChain_def (A : Set P) (q : {p : P // p ∉ A}) (a : A)
     (C : Finset {p : P // p ∉ A}) :
@@ -76,16 +77,21 @@ namespace IsMarkedSatChain
 variable {A : Set P} {q : {p : P // p ∉ A}} {a : A} {C : Finset {p : P // p ∉ A}}
 /-- The anchor `a` of a marked saturated chain `(a, C)` ending at `q` lies strictly below `q`. -/
 theorem lt (h : IsMarkedSatChain P A q a C) : (a : P) < q.1 := h.1
+
 /-- The terminal point `q` of a marked saturated chain `(a, C)` belongs to `C`. -/
 theorem mem_self (h : IsMarkedSatChain P A q a C) : q ∈ C := h.2.1
+
 /-- The underlying finset `C` of a marked saturated chain is nonempty. -/
 theorem nonempty (h : IsMarkedSatChain P A q a C) : C.Nonempty := ⟨q, h.mem_self⟩
+
 /-- Every `z ∈ C` in `(a, C)` ending at `q` satisfies `(a : P) < z.1 ≤ q.1`. -/
 theorem mem_bounds (h : IsMarkedSatChain P A q a C) {z : {p : P // p ∉ A}} (hz : z ∈ C) :
     (a : P) < z.1 ∧ z.1 ≤ q.1 := h.2.2.1 z hz
+
 /-- The underlying finset `C` of a marked saturated chain is a chain. -/
 theorem isChain (h : IsMarkedSatChain P A q a C) :
     IsChain (· ≤ ·) (C : Set {p : P // p ∉ A}) := h.2.2.2.1
+
 /-- Under an admissible decomposition `(U₁, U₂)`, if `q.1 ∈ U₂` then `C ⊆ U₂`. -/
 theorem mem_u₂ (h : IsMarkedSatChain P A q a C) {U₁ U₂ : Set P}
     (hadm : IsAdmissibleDecomposition P A U₁ U₂) (hq : q.1 ∈ U₂) :
@@ -238,11 +244,13 @@ variable (P : Type*) [PartialOrder P]
 /-- The number `markedSatChainCount P A q` of marked saturated chains terminating at `q`. -/
 noncomputable def markedSatChainCount (A : Set P) (q : {p : P // p ∉ A}) : ℕ :=
   Nat.card {ac : A × Finset {p : P // p ∉ A} // IsMarkedSatChain P A q ac.1 ac.2}
+
 /-- Definitional unfolding of `Order.markedSatChainCount`. -/
 theorem markedSatChainCount_def (A : Set P) (q : {p : P // p ∉ A}) :
     markedSatChainCount P A q =
       Nat.card {ac : A × Finset {p : P // p ∉ A} // IsMarkedSatChain P A q ac.1 ac.2} := by
   rfl
+
 /-- Every unmarked element of a finite marked poset has at least one marked saturated chain. -/
 theorem one_le_markedSatChainCount [Finite P] {A : Set P} {lam : A → ℝ}
     (hmark : IsMarkedPoset P A lam) (q : {p : P // p ∉ A}) : 1 ≤ markedSatChainCount P A q := by
@@ -311,9 +319,11 @@ theorem markedSatChainCount_eq_sum_covBy [Finite P] (A : Set P) (q : {p : P // p
 /-- The number `markedUpperCoverCount P q` of upper covers `r : P` with `q.1 ⋖ r`. -/
 noncomputable def markedUpperCoverCount {A : Set P} (q : {p : P // p ∉ A}) : ℕ :=
   Nat.card {r : P // q.1 ⋖ r}
+
 /-- Definitional unfolding of `Order.markedUpperCoverCount`. -/
 theorem markedUpperCoverCount_def {A : Set P} (q : {p : P // p ∉ A}) :
     markedUpperCoverCount P q = Nat.card {r : P // q.1 ⋖ r} := by rfl
+
 /-- Every unmarked element of a finite marked poset has at least one upper cover. -/
 theorem one_le_markedUpperCoverCount [Finite P] {A : Set P} {lam : A → ℝ}
     (hmark : IsMarkedPoset P A lam) (q : {p : P // p ∉ A}) : 1 ≤ markedUpperCoverCount P q := by
@@ -329,10 +339,12 @@ theorem one_le_markedUpperCoverCount [Finite P] {A : Set P} {lam : A → ℝ}
 least two marked saturated chains and at least two upper covers. -/
 def IsMarkedStarElement (A : Set P) (q : {p : P // p ∉ A}) : Prop :=
   2 ≤ markedSatChainCount P A q ∧ 2 ≤ markedUpperCoverCount P q
+
 /-- Definitional unfolding of `Order.IsMarkedStarElement`. -/
 theorem isMarkedStarElement_def (A : Set P) (q : {p : P // p ∉ A}) :
     IsMarkedStarElement P A q =
       (2 ≤ markedSatChainCount P A q ∧ 2 ≤ markedUpperCoverCount P q) := by rfl
+
 variable {P} in
 @[simp, grind =] lemma isMarkedStarElement_iff {A : Set P} {q : {p : P // p ∉ A}} :
     IsMarkedStarElement P A q ↔
@@ -342,10 +354,12 @@ variable {P} in
 noncomputable def markedStarElements (A : Set P) [Fintype {p : P // p ∉ A}] :
     Finset {p : P // p ∉ A} :=
   @Finset.filter _ (fun q ↦ IsMarkedStarElement P A q) (Classical.decPred _) Finset.univ
+
 /-- Definitional unfolding of `Order.markedStarElements`. -/
 theorem markedStarElements_def (A : Set P) [Fintype {p : P // p ∉ A}] :
     markedStarElements P A = @Finset.filter {p : P // p ∉ A} (fun q ↦ IsMarkedStarElement P A q)
       (Classical.decPred _) Finset.univ := by rfl
+
 variable {P} in
 @[simp, grind =] lemma mem_markedStarElements {A : Set P} [Fintype {p : P // p ∉ A}]
     {q : {p : P // p ∉ A}} : q ∈ markedStarElements P A ↔ IsMarkedStarElement P A q := by
@@ -356,6 +370,7 @@ variable {P} in
 associated with an unmarked element `q : {p : P // p ∉ A}`. -/
 noncomputable def markedStarWeight (A : Set P) (q : {p : P // p ∉ A}) : ℕ :=
   (markedSatChainCount P A q - 1) * (markedUpperCoverCount P q - 1)
+
 /-- Definitional unfolding of `Order.markedStarWeight`. -/
 theorem markedStarWeight_def (A : Set P) (q : {p : P // p ∉ A}) : markedStarWeight P A q =
     (markedSatChainCount P A q - 1) * (markedUpperCoverCount P q - 1) := by rfl
@@ -368,6 +383,7 @@ theorem markedStarWeight_pos_iff {A : Set P} {q : {p : P // p ∉ A}} :
   have h1 : markedSatChainCount P A q - 1 ≠ 0 := fun h0 ↦ by simp [h0] at h
   have h2 : markedUpperCoverCount P q - 1 ≠ 0 := fun h0 ↦ by simp [h0] at h
   omega
+
 /-- The marked star weight at `q` vanishes if and only if `q` is not a marked star element. -/
 theorem markedStarWeight_eq_zero_iff {A : Set P} {q : {p : P // p ∉ A}} :
     markedStarWeight P A q = 0 ↔ ¬ IsMarkedStarElement P A q := by

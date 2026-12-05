@@ -75,10 +75,13 @@ variable {k : Type u} {A : Type v} {M : Type w} [CommSemiring k] [Semiring A] [A
 /-- The zero bimodule derivation sending every element to `0`. -/
 instance instZeroBimoduleDerivation : Zero (BimoduleDerivation k A M) :=
   ⟨{ toLinearMap := 0, map_one_eq_zero' := rfl, leibniz' := fun _ _ ↦ by simp }⟩
+
 /-- Evaluation of the zero derivation is `0`. -/
 instance instIsZeroApplyBimoduleDerivation : IsZeroApply (BimoduleDerivation k A M) where
+
 /-- `BimoduleDerivation` is inhabited by the zero derivation. -/
 instance instInhabitedBimoduleDerivation : Inhabited (BimoduleDerivation k A M) := ⟨0⟩
+
 /-- The underlying linear map of the zero derivation is `0`. -/
 @[simp, grind =]
 theorem coe_zero_toLinearMap : (0 : BimoduleDerivation k A M).toLinearMap = 0 := rfl
@@ -90,8 +93,10 @@ instance instAddBimoduleDerivation : Add (BimoduleDerivation k A M) :=
       map_one_eq_zero' := by simp
       leibniz' := fun a b ↦ by
         simp only [LinearMap.add_apply, coe_toLinearMap, leibniz, smul_add, add_add_add_comm] }⟩
+
 /-- Evaluation of a sum of derivations is pointwise addition. -/
 instance instIsAddApplyBimoduleDerivation : IsAddApply (BimoduleDerivation k A M) where
+
 /-- The underlying linear map of a sum of derivations is the sum of linear maps. -/
 @[simp, grind =]
 theorem coe_add_toLinearMap (D₁ D₂ : BimoduleDerivation k A M) :
@@ -111,8 +116,10 @@ instance instSMulBimoduleDerivation : SMul R (BimoduleDerivation k A M) :=
       leibniz' := fun a b ↦ by
         simp only [LinearMap.smul_apply, coe_toLinearMap, leibniz, smul_add,
           smul_comm r (_ : A) (_ : M), smul_comm r (op b) (_ : M)] }⟩
+
 /-- Evaluation of a scaled derivation is pointwise scalar multiplication. -/
 instance instIsSMulApplyBimoduleDerivation : IsSMulApply R (BimoduleDerivation k A M) where
+
 /-- The underlying linear map of a scaled derivation is the scaled linear map. -/
 @[simp, grind =]
 theorem coe_smul_toLinearMap (r : R) (D : BimoduleDerivation k A M) :
@@ -131,14 +138,17 @@ variable {R S : Type*} [Monoid R] [DistribMulAction R M] [SMulCommClass k R M]
 /-- Distributive monoid action on `BimoduleDerivation k A M`. -/
 instance instDistribMulActionBimoduleDerivation : DistribMulAction R (BimoduleDerivation k A M) :=
   fast_instance% FunLike.distribMulAction
+
 /-- Central scalar action lifted from `M` to `BimoduleDerivation k A M`. -/
 instance instIsCentralScalar [DistribMulAction Rᵐᵒᵖ M] [SMulCommClass k Rᵐᵒᵖ M]
     [SMulCommClass Rᵐᵒᵖ A M] [SMulCommClass Rᵐᵒᵖ Aᵐᵒᵖ M] [IsCentralScalar R M] :
     IsCentralScalar R (BimoduleDerivation k A M) := FunLike.isCentralScalar
+
 /-- Scalar tower lifted from `M` to `BimoduleDerivation k A M`. -/
 instance instIsScalarTower [Monoid S] [DistribMulAction S M] [SMulCommClass k S M]
     [SMulCommClass S A M] [SMulCommClass S Aᵐᵒᵖ M] [SMul R S] [IsScalarTower R S M] :
     IsScalarTower R S (BimoduleDerivation k A M) := FunLike.isScalarTower
+
 /-- Commuting scalar actions lifted from `M` to `BimoduleDerivation k A M`. -/
 instance instSMulCommClass [Monoid S] [DistribMulAction S M] [SMulCommClass k S M]
     [SMulCommClass S A M] [SMulCommClass S Aᵐᵒᵖ M] [SMulCommClass R S M] :
@@ -160,13 +170,16 @@ def toLinearMapLinearMap : BimoduleDerivation k A M →ₗ[R] (A →ₗ[k] M) wh
   toFun D := D.toLinearMap
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Definitional formula for `toLinearMapLinearMap`. -/
 theorem toLinearMapLinearMap_def (D : BimoduleDerivation k A M) :
     toLinearMapLinearMap R D = D.toLinearMap := rfl
+
 /-- Evaluation of `toLinearMapLinearMap`. -/
 @[simp, grind =]
 theorem toLinearMapLinearMap_apply (D : BimoduleDerivation k A M) :
     toLinearMapLinearMap R D = D.toLinearMap := rfl
+
 /-- `toLinearMapLinearMap` is injective. -/
 theorem toLinearMapLinearMap_injective :
     Function.Injective (toLinearMapLinearMap (k := k) (A := A) (M := M) R) :=
@@ -194,9 +207,11 @@ def mkOfLeibniz (D : A →ₗ[k] M) (hD : ∀ a b : A, D (a * b) = a • D b + o
   map_one_eq_zero' := by
     have h := hD 1 1; simp only [mul_one, one_smul, op_one, left_eq_add] at h; exact h
   leibniz' := hD
+
 /-- Definitional formula for `mkOfLeibniz`. -/
 theorem mkOfLeibniz_def (D : A →ₗ[k] M) (hD : ∀ a b : A, D (a * b) = a • D b + op b • D a) :
     (mkOfLeibniz D hD).toLinearMap = D := rfl
+
 /-- Evaluation of `mkOfLeibniz`. -/
 @[simp, grind =]
 theorem mkOfLeibniz_apply (D : A →ₗ[k] M)
@@ -207,8 +222,10 @@ theorem mkOfLeibniz_apply (D : A →ₗ[k] M)
 instance instNegBimoduleDerivation : Neg (BimoduleDerivation k A M) :=
   ⟨fun D ↦ mkOfLeibniz (-D.toLinearMap) fun a b ↦ by
     simp only [LinearMap.neg_apply, coe_toLinearMap, leibniz, smul_neg, neg_add_rev, add_comm]⟩
+
 /-- Evaluation of a negated derivation is pointwise negation. -/
 instance instIsNegApplyBimoduleDerivation : IsNegApply (BimoduleDerivation k A M) where
+
 /-- The underlying linear map of a negated derivation is the negated linear map. -/
 @[simp, grind =]
 theorem coe_neg_toLinearMap (D : BimoduleDerivation k A M) : (-D).toLinearMap = -D.toLinearMap :=
@@ -218,8 +235,10 @@ theorem coe_neg_toLinearMap (D : BimoduleDerivation k A M) : (-D).toLinearMap = 
 instance instSubBimoduleDerivation : Sub (BimoduleDerivation k A M) :=
   ⟨fun D₁ D₂ ↦ mkOfLeibniz (D₁.toLinearMap - D₂.toLinearMap) fun a b ↦ by
     simp only [LinearMap.sub_apply, coe_toLinearMap, leibniz, smul_sub, add_sub_add_comm]⟩
+
 /-- Evaluation of a difference of derivations is pointwise subtraction. -/
 instance instIsSubApplyBimoduleDerivation : IsSubApply (BimoduleDerivation k A M) where
+
 /-- The underlying linear map of a difference of derivations is the difference of linear maps. -/
 @[simp, grind =]
 theorem coe_sub_toLinearMap (D₁ D₂ : BimoduleDerivation k A M) :
@@ -245,10 +264,12 @@ instance instBracket : Bracket (BimoduleDerivation k A A) (BimoduleDerivation k 
         simp only [LinearMap.sub_apply, LinearMap.comp_apply, coe_toLinearMap,
           leibniz_mul, map_add, smul_eq_mul, op_smul_eq_mul, mul_sub, sub_mul]
         abel⟩
+
 /-- Definitional formula for the commutator bracket on `BimoduleDerivation k A A`. -/
 theorem lie_def (D₁ D₂ : BimoduleDerivation k A A) :
     ⁅D₁, D₂⁆.toLinearMap =
       D₁.toLinearMap ∘ₗ D₂.toLinearMap - D₂.toLinearMap ∘ₗ D₁.toLinearMap := rfl
+
 /-- Evaluation of the commutator bracket on `BimoduleDerivation k A A`. -/
 @[simp, grind =]
 theorem lie_apply (D₁ D₂ : BimoduleDerivation k A A) (a : A) :
@@ -287,13 +308,16 @@ def equivDerivationLieAlgebra : BimoduleDerivation R B B ≃ₗ⁅R⁆ derivatio
   map_lie' {D₁ D₂} := by ext x; rfl
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Definitional formula for `equivDerivationLieAlgebra`. -/
 theorem equivDerivationLieAlgebra_def (D : BimoduleDerivation R B B) :
     (equivDerivationLieAlgebra D : Module.End R B) = D.toLinearMap := rfl
+
 /-- Evaluation of `equivDerivationLieAlgebra`. -/
 @[simp, grind =]
 theorem equivDerivationLieAlgebra_apply (D : BimoduleDerivation R B B) (a : B) :
     (equivDerivationLieAlgebra D : Module.End R B) a = D a := rfl
+
 /-- Evaluation of the inverse of `equivDerivationLieAlgebra`. -/
 @[simp, grind =]
 theorem equivDerivationLieAlgebra_symm_apply (D : derivationLieAlgebra R B) (a : B) :
@@ -321,8 +345,10 @@ instance instStar : Star (BimoduleDerivation k A A) where
       leibniz' := fun a b ↦ by
         simp only [LinearMap.coe_mk, AddHom.coe_mk, star_mul, leibniz_mul, star_add, star_star,
           smul_eq_mul, op_smul_eq_mul, add_comm] }
+
 /-- Definitional formula for the star-involution on `BimoduleDerivation k A A`. -/
 theorem star_def (D : BimoduleDerivation k A A) (a : A) : (star D) a = star (D (star a)) := rfl
+
 /-- Evaluation of `star D` on an element `a : A`. -/
 @[simp, grind =]
 theorem star_apply (D : BimoduleDerivation k A A) (a : A) : (star D) a = star (D (star a)) := rfl
@@ -330,9 +356,11 @@ theorem star_apply (D : BimoduleDerivation k A A) (a : A) : (star D) a = star (D
 /-- The star operation on `BimoduleDerivation k A A` is an involution. -/
 instance instInvolutiveStar : InvolutiveStar (BimoduleDerivation k A A) where
   star_involutive D := by ext a; simp only [star_apply, star_star]
+
 /-- The star operation on `BimoduleDerivation k A A` is additive. -/
 instance instStarAddMonoid : StarAddMonoid (BimoduleDerivation k A A) where
   star_add D₁ D₂ := by ext a; simp only [star_apply, add_apply, star_add]
+
 /-- The star operation on `BimoduleDerivation k A A` is semilinear over any `StarModule R A`. -/
 instance instStarModule {R : Type*} [Monoid R] [Star R] [DistribMulAction R A]
     [SMulCommClass k R A] [SMulCommClass R A A] [SMulCommClass R Aᵐᵒᵖ A] [StarModule R A] :
@@ -398,10 +426,12 @@ def selfAdjointLieSubalgebra : LieSubalgebra R (BimoduleDerivation k A A) where
   add_mem' h₁ h₂ := h₁.add h₂
   smul_mem' _ _ hD := isSelfAdjoint_smul hD
   lie_mem' h₁ h₂ := isSelfAdjoint_lie h₁ h₂
+
 /-- Carrier characterization of `selfAdjointLieSubalgebra`. -/
 theorem selfAdjointLieSubalgebra_def :
     (selfAdjointLieSubalgebra R k A : Set (BimoduleDerivation k A A)) = {D | IsSelfAdjoint D} :=
   rfl
+
 /-- Membership in `selfAdjointLieSubalgebra` is self-adjointness. -/
 @[simp, grind =]
 theorem mem_selfAdjointLieSubalgebra (D : BimoduleDerivation k A A) :
@@ -415,9 +445,11 @@ variable (A : Type v) [Ring A] [StarRing A] [Algebra ℂ A] [StarModule ℂ A]
 `A`. -/
 def selfAdjointSubalgebra : LieSubalgebra ℝ (BimoduleDerivation ℂ A A) :=
   selfAdjointLieSubalgebra ℝ ℂ A
+
 /-- Carrier characterization of `selfAdjointSubalgebra`. -/
 theorem selfAdjointSubalgebra_def :
     (selfAdjointSubalgebra A : Set (BimoduleDerivation ℂ A A)) = {D | IsSelfAdjoint D} := rfl
+
 /-- Membership in `selfAdjointSubalgebra` is self-adjointness. -/
 @[simp, grind =]
 theorem mem_selfAdjointSubalgebra (D : BimoduleDerivation ℂ A A) :
@@ -440,37 +472,46 @@ def innerDerivation (X : A) : BimoduleDerivation k A A :=
       simp only [LinearMap.coe_mk, AddHom.coe_mk, smul_eq_mul, op_smul_eq_mul,
         mul_sub, sub_mul, mul_assoc]
       abel
+
 /-- Definitional evaluation formula for `innerDerivation`. -/
 theorem innerDerivation_def (X a : A) : innerDerivation k X a = X * a - a * X := rfl
+
 /-- Evaluation of `innerDerivation k X` at `a`. -/
 @[simp, grind =]
 theorem innerDerivation_apply (X a : A) : innerDerivation k X a = X * a - a * X := rfl
+
 /-- The inner derivation of `0` is `0`. -/
 @[simp]
 theorem innerDerivation_zero : innerDerivation k (0 : A) = 0 := by
   ext a; simp only [innerDerivation_apply, zero_mul, mul_zero, sub_self, zero_apply]
+
 /-- The inner derivation of `1` is `0`. -/
 @[simp]
 theorem innerDerivation_one : innerDerivation k (1 : A) = 0 := by
   ext a; simp only [innerDerivation_apply, one_mul, mul_one, sub_self, zero_apply]
+
 /-- The inner derivation of a ground scalar is `0`. -/
 @[simp]
 theorem innerDerivation_algebraMap (c : k) : innerDerivation k (algebraMap k A c) = 0 := by
   ext a; simp only [innerDerivation_apply, Algebra.commutes, sub_self, zero_apply]
+
 /-- `innerDerivation` preserves addition. -/
 @[simp]
 theorem innerDerivation_add (X Y : A) :
     innerDerivation k (X + Y) = innerDerivation k X + innerDerivation k Y := by
   ext a; simp only [innerDerivation_apply, add_apply, add_mul, mul_add]; abel
+
 /-- `innerDerivation` preserves negation. -/
 @[simp]
 theorem innerDerivation_neg (X : A) : innerDerivation k (-X) = -innerDerivation k X := by
   ext a; simp only [innerDerivation_apply, neg_apply, neg_mul, mul_neg]; abel
+
 /-- `innerDerivation` preserves subtraction. -/
 @[simp]
 theorem innerDerivation_sub (X Y : A) :
     innerDerivation k (X - Y) = innerDerivation k X - innerDerivation k Y := by
   ext a; simp only [innerDerivation_apply, sub_apply, sub_mul, mul_sub]; abel
+
 /-- `innerDerivation` preserves scalar multiplication. -/
 @[simp]
 theorem innerDerivation_smul {R : Type*} [Monoid R] [DistribMulAction R A]
@@ -545,9 +586,11 @@ def innerDerivationLieHom : A →ₗ⁅R⁆ BimoduleDerivation k A A where
   map_add' := innerDerivation_add k
   map_smul' r X := innerDerivation_smul k r X
   map_lie' {X Y} := (innerDerivation_lie k X Y).symm
+
 /-- Definitional formula for `innerDerivationLieHom`. -/
 theorem innerDerivationLieHom_def (X : A) :
     innerDerivationLieHom R k A X = innerDerivation k X := rfl
+
 /-- Evaluation of `innerDerivationLieHom`. -/
 @[simp, grind =]
 theorem innerDerivationLieHom_apply (X : A) :
@@ -578,6 +621,7 @@ variable {R : Type u} {N : Type v} [CommRing R] [Fintype N] [DecidableEq N]
 def innerGenerator (i₀ : N) (D : BimoduleDerivation R (Matrix N N R) (Matrix N N R)) :
     Matrix N N R :=
   ∑ k : N, D (_root_.Matrix.single k i₀ 1) * _root_.Matrix.single i₀ k 1
+
 /-- Definitional formula for `innerGenerator`. -/
 theorem innerGenerator_def (i₀ : N) (D : BimoduleDerivation R (Matrix N N R) (Matrix N N R)) :
     innerGenerator i₀ D =
@@ -834,10 +878,12 @@ section Witnesses
 /-- Concrete trace-zero skew-Hermitian matrix `diag(i, -i)` in `Matrix (Fin 2) (Fin 2) ℂ`. -/
 def witnessSkewDiag : _root_.Matrix (Fin 2) (Fin 2) ℂ :=
   _root_.Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then Complex.I else -Complex.I
+
 /-- Definitional formula for `witnessSkewDiag`. -/
 theorem witnessSkewDiag_def :
     witnessSkewDiag =
       _root_.Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then Complex.I else -Complex.I := rfl
+
 /-- Entrywise evaluation of `witnessSkewDiag`. -/
 @[simp]
 theorem witnessSkewDiag_apply (i j : Fin 2) :
@@ -923,20 +969,27 @@ theorem exists_not_isSelfAdjoint_bimoduleDerivation :
 /-! ### Diamond-freedom verification examples -/
 
 example (A : Type*) [Ring A] [Algebra ℂ A] : Module ℂ (BimoduleDerivation ℂ A A) := inferInstance
+
 example (A : Type*) [Ring A] [Algebra ℂ A] : Module ℝ (BimoduleDerivation ℂ A A) := inferInstance
+
 example (A : Type*) [Ring A] [Algebra ℂ A] : LieAlgebra ℂ (BimoduleDerivation ℂ A A) :=
   inferInstance
+
 example (A : Type*) [Ring A] [Algebra ℂ A] : LieAlgebra ℝ (BimoduleDerivation ℂ A A) :=
   inferInstance
+
 example (A : Type*) [Ring A] [Algebra ℂ A] :
     (BimoduleDerivation.instModuleBimoduleDerivation (R := ℝ) (k := ℂ) (A := A) (M := A)) =
       Module.complexToReal (BimoduleDerivation ℂ A A) := rfl
+
 example (N : Type*) [Fintype N] [DecidableEq N] :
     LieAlgebra ℝ (BimoduleDerivation ℂ (_root_.Matrix N N ℂ) (_root_.Matrix N N ℂ)) :=
   inferInstance
+
 example (N : Type*) [Fintype N] [DecidableEq N] :
     LieAlgebra ℂ (BimoduleDerivation ℂ (_root_.Matrix N N ℂ) (_root_.Matrix N N ℂ)) :=
   inferInstance
+
 example (N : Type*) [Fintype N] [DecidableEq N] :
     (BimoduleDerivation.instModuleBimoduleDerivation (R := ℝ) (k := ℂ)
       (A := _root_.Matrix N N ℂ) (M := _root_.Matrix N N ℂ)).toSMul =

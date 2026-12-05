@@ -258,17 +258,27 @@ theorem val_injective : Function.Injective
   fun _ _ h ↦ RealFracSobolev.ext h
 
 instance instZero : Zero (RealFracSobolev d s) := ⟨⟨0, memRealFracSobolev_zero s⟩⟩
+
 instance instAdd : Add (RealFracSobolev d s) := ⟨fun u v ↦ ⟨u.val + v.val, u.mem.add v.mem⟩⟩
+
 instance instNeg : Neg (RealFracSobolev d s) := ⟨fun u ↦ ⟨-u.val, u.mem.neg⟩⟩
+
 instance instSub : Sub (RealFracSobolev d s) := ⟨fun u v ↦ ⟨u.val - v.val, u.mem.sub v.mem⟩⟩
+
 instance instSMulReal : SMul ℝ (RealFracSobolev d s) := ⟨fun c u ↦ ⟨c • u.val, u.mem.smul c⟩⟩
+
 instance instSMulNat : SMul ℕ (RealFracSobolev d s) := ⟨fun n u ↦ (n : ℝ) • u⟩
+
 instance instSMulInt : SMul ℤ (RealFracSobolev d s) := ⟨fun n u ↦ (n : ℝ) • u⟩
 
 @[simp] theorem val_zero : (0 : RealFracSobolev d s).val = 0 := by rfl
+
 @[simp] theorem val_add (u v : RealFracSobolev d s) : (u + v).val = u.val + v.val := by rfl
+
 @[simp] theorem val_neg (u : RealFracSobolev d s) : (-u).val = -u.val := by rfl
+
 @[simp] theorem val_sub (u v : RealFracSobolev d s) : (u - v).val = u.val - v.val := by rfl
+
 @[simp] theorem val_smul (c : ℝ) (u : RealFracSobolev d s) : (c • u).val = c • u.val := by rfl
 
 instance instAddCommGroup : AddCommGroup (RealFracSobolev d s) :=

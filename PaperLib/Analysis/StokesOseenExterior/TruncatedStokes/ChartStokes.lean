@@ -23,7 +23,9 @@ open PaperLib.Analysis.StokesOseenExterior.TruncatedStokes
 open PaperLib.Analysis.PDE
 
 private noncomputable abbrev e3S (k : Fin 3) : Euclid3 := EuclideanSpace.single k (1 : ℝ)
+
 private abbrev pQS (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
+
 private noncomputable abbrev μHsS : Measure Euclid3 := volume.restrict halfSpace3
 
 /-! ### Section 1: Zero Dirichlet Trace Pullback onto $\mathbb{R}^3_+$ -/

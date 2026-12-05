@@ -66,40 +66,51 @@ variable {C : Type u} [Category.{v} C]
 /-- `A` is Artinian and Noetherian if `Subobject A` has `WellFoundedLT` and `WellFoundedGT`. -/
 @[expose] def IsArtinianNoetherianObject (A : C) : Prop :=
   WellFoundedLT (Subobject A) ∧ WellFoundedGT (Subobject A)
+
 @[grind =] lemma isArtinianNoetherianObject_iff (A : C) :
     IsArtinianNoetherianObject A ↔ WellFoundedLT (Subobject A) ∧ WellFoundedGT (Subobject A) :=
   Iff.rfl
+
 /-- `IsArtinianNoetherianObject` agrees with `IsArtinianObject A ∧ IsNoetherianObject A`. -/
 lemma isArtinianNoetherianObject_iff_isArtinianObject_and_isNoetherianObject (A : C) :
     IsArtinianNoetherianObject A ↔ IsArtinianObject A ∧ IsNoetherianObject A :=
   ⟨fun ⟨hA, hN⟩ ↦ ⟨⟨hA⟩, ⟨hN⟩⟩, fun ⟨hA, hN⟩ ↦ ⟨hA.prop, hN.prop⟩⟩
+
 /-- `IsArtinianNoetherianObject` is invariant under isomorphism. -/
 theorem IsArtinianNoetherianObject.of_iso {A B : C} (e : A ≅ B)
     (hA : IsArtinianNoetherianObject A) : IsArtinianNoetherianObject B :=
   let _ : IsArtinianObject A := ⟨hA.1⟩; let _ : IsNoetherianObject A := ⟨hA.2⟩
   ⟨(isArtinianObject_of_mono e.inv).prop, (isNoetherianObject_of_mono e.inv).prop⟩
+
 /-- Isomorphic objects are simultaneously Artinian and Noetherian. -/
 theorem isArtinianNoetherianObject_iff_of_iso {A B : C} (e : A ≅ B) :
     IsArtinianNoetherianObject A ↔ IsArtinianNoetherianObject B :=
   ⟨IsArtinianNoetherianObject.of_iso e, IsArtinianNoetherianObject.of_iso e.symm⟩
+
 /-- `A` is a subquotient of `B` if there exist `S`, a mono `S ⟶ B`, and an epi `S ⟶ A`. -/
 @[expose] def IsSubquotient (A B : C) : Prop :=
   ∃ (S : C) (i : S ⟶ B) (q : S ⟶ A), Mono i ∧ Epi q
+
 @[grind =] lemma isSubquotient_iff (A B : C) :
     IsSubquotient A B ↔ ∃ (S : C) (i : S ⟶ B) (q : S ⟶ A), Mono i ∧ Epi q := Iff.rfl
+
 /-- Every object is a subquotient of itself. -/
 theorem IsSubquotient.refl (A : C) : IsSubquotient A A :=
   ⟨A, 𝟙 A, 𝟙 A, inferInstance, inferInstance⟩
+
 /-- Any subobject of `B` is a subquotient of `B`. -/
 theorem IsSubquotient.of_mono {A B : C} (i : A ⟶ B) [Mono i] : IsSubquotient A B :=
   ⟨A, i, 𝟙 A, inferInstance, inferInstance⟩
+
 /-- Any quotient of `B` is a subquotient of `B`. -/
 theorem IsSubquotient.of_epi {A B : C} (q : B ⟶ A) [Epi q] : IsSubquotient A B :=
   ⟨B, 𝟙 B, q, inferInstance, inferInstance⟩
+
 /-- `IsSubquotient` is invariant under isomorphism on the left. -/
 theorem IsSubquotient.of_iso_left {A A' B : C} (e : A ≅ A') (h : IsSubquotient A B) :
     IsSubquotient A' B :=
   let ⟨S, i, q, hi, _⟩ := h; ⟨S, i, q ≫ e.hom, hi, epi_comp q e.hom⟩
+
 /-- `IsSubquotient` is invariant under isomorphism on the right. -/
 theorem IsSubquotient.of_iso_right {A B B' : C} (e : B ≅ B') (h : IsSubquotient A B) :
     IsSubquotient A B' :=
@@ -139,6 +150,7 @@ theorem subsingleton_H1_smallEtaleZMod_of_artinSchreier (S : Scheme.{u}) (p : �
     obtain ⟨b, rfl⟩ := QuotientAddGroup.mk_surjective y
     exact QuotientAddGroup.eq.mpr (by rw [AddMonoidHom.range_eq_top.mpr hsurj]; trivial)⟩
   exact (S.artinSchreierQuotientAddEquivH1 p hS).symm.injective.subsingleton
+
 /-- **Artin–Schreier higher vanishing**: `(p : Γ(S, ⊤)) = 0`,
 `∀ n, H^{n+1}(S_ét, 𝔾_a) = 0`, and surjective `F - id` imply `∀ n, H^{n+1}(S_ét, ℤ/pℤ) = 0`. -/
 theorem subsingleton_H_succ_smallEtaleZMod_of_artinSchreier (S : Scheme.{u}) (p : ℕ)
@@ -192,6 +204,7 @@ def smallEtalePushforwardIdIso (X : Scheme.{u}) (A : Type u') [Category.{v} A] :
       exact congrArg G.obj.map
         (Quiver.Hom.unop_inj ((smallEtaleBaseChangeId X).inv.naturality φ.unop).symm))
     fun η ↦ by ext U; exact (η.hom.naturality ((smallEtaleBaseChangeId X).inv.app _).op).symm
+
 /-- Direct image along `f ≫ g` is naturally isomorphic to `f_* ⋙ g_*`. -/
 def smallEtalePushforwardCompIso (A : Type u') [Category.{v} A] :
     _root_.AlgebraicGeometry.Scheme.Hom.smallEtalePushforward (f ≫ g) A ≅
@@ -203,6 +216,7 @@ def smallEtalePushforwardCompIso (A : Type u') [Category.{v} A] :
       exact congrArg G.obj.map
         (Quiver.Hom.unop_inj ((smallEtaleBaseChangeComp f g).inv.naturality φ.unop).symm))
     fun η ↦ by ext U; exact (η.hom.naturality ((smallEtaleBaseChangeComp f g).inv.app _).op).symm
+
 /-- Inverse image along `𝟙 X` is canonically naturally isomorphic to the identity functor. -/
 def smallEtalePullbackIdIso (X : Scheme.{u}) (A : Type u') [Category.{v} A]
     [(_root_.AlgebraicGeometry.Scheme.Hom.smallEtalePushforward (𝟙 X) A).IsRightAdjoint] :
@@ -210,6 +224,7 @@ def smallEtalePullbackIdIso (X : Scheme.{u}) (A : Type u') [Category.{v} A]
       𝟭 (Sheaf X.smallEtaleTopology A) :=
   Adjunction.leftAdjointUniq (_root_.AlgebraicGeometry.Scheme.Hom.smallEtaleAdjunction (𝟙 X) A)
     (Adjunction.id.ofNatIsoRight (smallEtalePushforwardIdIso X A).symm)
+
 /-- Inverse image along `f ≫ g` is naturally isomorphic to `g^* ⋙ f^*`. -/
 def smallEtalePullbackCompIso (A : Type u') [Category.{v} A]
     [(_root_.AlgebraicGeometry.Scheme.Hom.smallEtalePushforward (f ≫ g) A).IsRightAdjoint]
@@ -233,65 +248,79 @@ private def smallEtalePullbackConstantIso (f : X ⟶ Y) (M : ModuleCat.{u} (ZMod
     f.instIsRightAdjointSmallEtalePushforward (ModuleCat.{u} (ZMod p))
   f.smallEtaleBaseChange.sheafPullbackConstantSheafIso (ModuleCat.{u} (ZMod p))
     Y.smallEtaleTopology X.smallEtaleTopology M
+
 /-- A small étale `ZMod p`-sheaf `F` on `X` is constant if isomorphic to a constant sheaf. -/
 @[expose] def IsConstantEtaleModPSheaf (F : EtaleModPSheaf X p) : Prop :=
   ∃ M : ModuleCat.{u} (ZMod p),
     Nonempty (F ≅ (constantSheaf X.smallEtaleTopology (ModuleCat.{u} (ZMod p))).obj M)
+
 @[grind =] lemma isConstantEtaleModPSheaf_iff (F : EtaleModPSheaf X p) :
     IsConstantEtaleModPSheaf F ↔ ∃ M : ModuleCat.{u} (ZMod p),
       Nonempty (F ≅ (constantSheaf X.smallEtaleTopology (ModuleCat.{u} (ZMod p))).obj M) :=
   Iff.rfl
+
 /-- Constancy of small étale `ZMod p`-sheaves is invariant under isomorphism. -/
 theorem IsConstantEtaleModPSheaf.of_iso {F G : EtaleModPSheaf X p} (e : F ≅ G)
     (hF : IsConstantEtaleModPSheaf F) : IsConstantEtaleModPSheaf G :=
   let ⟨M, ⟨i⟩⟩ := hF; ⟨M, ⟨e.symm ≪≫ i⟩⟩
+
 /-- Pulling back a constant small étale `ZMod p`-sheaf along any morphism stays constant. -/
 theorem IsConstantEtaleModPSheaf.pullback (f : X ⟶ Y) {F : EtaleModPSheaf Y p}
     (hF : IsConstantEtaleModPSheaf F) :
     IsConstantEtaleModPSheaf ((f.smallEtalePullback (ModuleCat.{u} (ZMod p))).obj F) :=
   let ⟨M, ⟨i⟩⟩ := hF
   ⟨M, ⟨(f.smallEtalePullback _).mapIso i ≪≫ smallEtalePullbackConstantIso f M⟩⟩
+
 /-- `F` is finite constant if isomorphic to the constant sheaf of a finite `ZMod p`-module. -/
 @[expose] def IsFiniteConstantEtaleModPSheaf (F : EtaleModPSheaf X p) : Prop :=
   ∃ M : ModuleCat.{u} (ZMod p), Finite M ∧
     Nonempty (F ≅ (constantSheaf X.smallEtaleTopology (ModuleCat.{u} (ZMod p))).obj M)
+
 @[grind =] lemma isFiniteConstantEtaleModPSheaf_iff (F : EtaleModPSheaf X p) :
     IsFiniteConstantEtaleModPSheaf F ↔ ∃ M : ModuleCat.{u} (ZMod p), Finite M ∧
       Nonempty (F ≅ (constantSheaf X.smallEtaleTopology (ModuleCat.{u} (ZMod p))).obj M) :=
   Iff.rfl
+
 /-- Every finite constant étale `ZMod p`-sheaf is constant. -/
 theorem IsFiniteConstantEtaleModPSheaf.isConstant {F : EtaleModPSheaf X p}
     (hF : IsFiniteConstantEtaleModPSheaf F) : IsConstantEtaleModPSheaf F :=
   let ⟨M, _, hM⟩ := hF; ⟨M, hM⟩
+
 /-- Finite constancy of small étale `ZMod p`-sheaves is invariant under isomorphism. -/
 theorem IsFiniteConstantEtaleModPSheaf.of_iso {F G : EtaleModPSheaf X p} (e : F ≅ G)
     (hF : IsFiniteConstantEtaleModPSheaf F) : IsFiniteConstantEtaleModPSheaf G :=
   let ⟨M, hfin, ⟨i⟩⟩ := hF; ⟨M, hfin, ⟨e.symm ≪≫ i⟩⟩
+
 /-- Pulling back a finite constant small étale `ZMod p`-sheaf stays finite constant. -/
 theorem IsFiniteConstantEtaleModPSheaf.pullback (f : X ⟶ Y) {F : EtaleModPSheaf Y p}
     (hF : IsFiniteConstantEtaleModPSheaf F) :
     IsFiniteConstantEtaleModPSheaf ((f.smallEtalePullback (ModuleCat.{u} (ZMod p))).obj F) :=
   let ⟨M, hfin, ⟨i⟩⟩ := hF
   ⟨M, hfin, ⟨(f.smallEtalePullback _).mapIso i ≪≫ smallEtalePullbackConstantIso f M⟩⟩
+
 /-- `F` is a mod-`p` local system if finite constant on an étale neighborhood of each `x : X`. -/
 @[expose] def IsLocalSystemEtaleModP (F : EtaleModPSheaf X p) : Prop :=
   ∀ x : X, ∃ (U : Scheme.{u}) (u : U ⟶ X), Etale u ∧ x ∈ Set.range u ∧
     IsFiniteConstantEtaleModPSheaf ((u.smallEtalePullback (ModuleCat.{u} (ZMod p))).obj F)
+
 @[grind =] lemma isLocalSystemEtaleModP_iff (F : EtaleModPSheaf X p) :
     IsLocalSystemEtaleModP F ↔ ∀ x : X, ∃ (U : Scheme.{u}) (u : U ⟶ X),
       Etale u ∧ x ∈ Set.range u ∧
         IsFiniteConstantEtaleModPSheaf ((u.smallEtalePullback (ModuleCat.{u} (ZMod p))).obj F) :=
   Iff.rfl
+
 /-- `IsLocalSystemEtaleModP` is invariant under isomorphism. -/
 theorem IsLocalSystemEtaleModP.of_iso {F G : EtaleModPSheaf X p} (e : F ≅ G)
     (hF : IsLocalSystemEtaleModP F) : IsLocalSystemEtaleModP G := fun x ↦
   let ⟨U, u, hu, hx, hc⟩ := hF x
   ⟨U, u, hu, hx, hc.of_iso ((u.smallEtalePullback (ModuleCat.{u} (ZMod p))).mapIso e)⟩
+
 /-- Every finite constant étale `ZMod p`-sheaf is an étale `ZMod p`-local system. -/
 theorem IsFiniteConstantEtaleModPSheaf.isLocalSystem {F : EtaleModPSheaf X p}
     (hF : IsFiniteConstantEtaleModPSheaf F) : IsLocalSystemEtaleModP F := fun x ↦
   ⟨X, 𝟙 X, inferInstance, ⟨x, rfl⟩,
     hF.of_iso ((Hom.smallEtalePullbackIdIso X (ModuleCat.{u} (ZMod p))).app F).symm⟩
+
 /-- Pulling back an étale `ZMod p`-local system along any morphism yields a local system. -/
 theorem IsLocalSystemEtaleModP.pullback (f : X ⟶ Y) {F : EtaleModPSheaf Y p}
     (hF : IsLocalSystemEtaleModP F) :
@@ -303,6 +332,7 @@ theorem IsLocalSystemEtaleModP.pullback (f : X ⟶ Y) {F : EtaleModPSheaf Y p}
       (((Hom.smallEtalePullbackCompIso (Limits.pullback.fst u f) u _).app F).symm ≪≫
         eqToIso (by rw [Limits.pullback.condition]) ≪≫
         (Hom.smallEtalePullbackCompIso (Limits.pullback.snd u f) f _).app F)⟩
+
 /-- `F` is constructible if `X` admits a finite cover by retrocompact (quasi-compact) locally
 closed immersions `ι j : Z j ⟶ X` (automatically quasi-compact when `X` is Noetherian) on each
 of which `ι j^* F` is a local system. -/
@@ -311,24 +341,28 @@ of which `ι j^* F` is a local system. -/
     (∀ j, IsImmersion (ι j)) ∧ (∀ j, QuasiCompact (ι j)) ∧
     (∀ x : X, ∃ j, x ∈ Set.range (ι j)) ∧
     ∀ j, IsLocalSystemEtaleModP (((ι j).smallEtalePullback (ModuleCat.{u} (ZMod p))).obj F)
+
 @[grind =] lemma isConstructibleEtaleModP_iff (F : EtaleModPSheaf X p) :
     IsConstructibleEtaleModP F ↔ ∃ (n : ℕ) (Z : Fin n → Scheme.{u}) (ι : ∀ j, Z j ⟶ X),
       (∀ j, IsImmersion (ι j)) ∧ (∀ j, QuasiCompact (ι j)) ∧
       (∀ x : X, ∃ j, x ∈ Set.range (ι j)) ∧
       ∀ j, IsLocalSystemEtaleModP (((ι j).smallEtalePullback (ModuleCat.{u} (ZMod p))).obj F) :=
   Iff.rfl
+
 /-- Constructibility of small étale `ZMod p`-sheaves is invariant under isomorphism. -/
 theorem IsConstructibleEtaleModP.of_iso {F G : EtaleModPSheaf X p} (e : F ≅ G)
     (hF : IsConstructibleEtaleModP F) : IsConstructibleEtaleModP G :=
   let ⟨n, Z, ι, himm, hqc, hcov, hloc⟩ := hF
   ⟨n, Z, ι, himm, hqc, hcov, fun j ↦
     (hloc j).of_iso (((ι j).smallEtalePullback (ModuleCat.{u} (ZMod p))).mapIso e)⟩
+
 /-- Every étale `ZMod p`-local system is constructible. -/
 theorem IsLocalSystemEtaleModP.isConstructible {F : EtaleModPSheaf X p}
     (hF : IsLocalSystemEtaleModP F) : IsConstructibleEtaleModP F :=
   ⟨1, fun _ ↦ X, fun _ ↦ 𝟙 X, fun _ ↦ inferInstance, fun _ ↦ inferInstance,
     fun x ↦ ⟨0, ⟨x, rfl⟩⟩,
     fun _ ↦ hF.of_iso ((Hom.smallEtalePullbackIdIso X (ModuleCat.{u} (ZMod p))).app F).symm⟩
+
 /-- `C ∈ DerivedCategory (EtaleModPSheaf X p)` is bounded constructible (`D^b_c`). -/
 @[expose] def IsBoundedConstructibleEtaleModP (X : Scheme.{u}) (p : ℕ)
     [HasDerivedCategory.{w} (EtaleModPSheaf X p)] (C : DerivedCategory (EtaleModPSheaf X p)) :
@@ -336,11 +370,13 @@ theorem IsLocalSystemEtaleModP.isConstructible {F : EtaleModPSheaf X p}
   ∃ a b : ℤ, C.IsGE a ∧ C.IsLE b ∧
     ∀ i : ℤ, IsConstructibleEtaleModP
       ((DerivedCategory.homologyFunctor (EtaleModPSheaf X p) i).obj C)
+
 @[grind =] lemma isBoundedConstructibleEtaleModP_iff (X : Scheme.{u}) (p : ℕ)
     [HasDerivedCategory.{w} (EtaleModPSheaf X p)] (C : DerivedCategory (EtaleModPSheaf X p)) :
     IsBoundedConstructibleEtaleModP X p C ↔ ∃ a b : ℤ, C.IsGE a ∧ C.IsLE b ∧
       ∀ i : ℤ, IsConstructibleEtaleModP
         ((DerivedCategory.homologyFunctor (EtaleModPSheaf X p) i).obj C) := Iff.rfl
+
 /-- Bounded constructibility is invariant under isomorphism in `DerivedCategory`. -/
 theorem IsBoundedConstructibleEtaleModP.of_iso [HasDerivedCategory.{w} (EtaleModPSheaf X p)]
     {C D : DerivedCategory (EtaleModPSheaf X p)} (e : C ≅ D)
@@ -348,6 +384,7 @@ theorem IsBoundedConstructibleEtaleModP.of_iso [HasDerivedCategory.{w} (EtaleMod
   let ⟨a, b, _, _, hH⟩ := hC
   ⟨a, b, DerivedCategory.TStructure.t.isGE_of_iso e a, DerivedCategory.TStructure.t.isLE_of_iso e b,
     fun i ↦ (hH i).of_iso ((DerivedCategory.homologyFunctor (EtaleModPSheaf X p) i).mapIso e)⟩
+
 /-- Intrinsic BBDG characterization of intermediate extension `I = j_{!*}(F)` along `j : U ⟶ X`
 for a perverse sheaf `F` in the heart `tU.heart` on `U`: `j^* I ≅ F` in `D(U_ét, ℤ/pℤ)`, and `I`
 has neither nonzero subobjects nor nonzero quotients in `t.heart` supported outside `U` (killed by
@@ -365,6 +402,7 @@ has neither nonzero subobjects nor nonzero quotients in `t.heart` supported outs
     (∀ (Q : t.heart.FullSubcategory) (e : I ⟶ Q), Epi e →
       IsZero (((j.smallEtalePullback (ModuleCat.{u} (ZMod p))).mapDerivedCategory).obj Q.obj) →
         IsZero Q)
+
 @[grind =] lemma isIntermediateExtPerverse_iff {U X : Scheme.{u}} (j : U ⟶ X) (p : ℕ)
     [HasDerivedCategory.{w} (EtaleModPSheaf X p)] [HasDerivedCategory.{w} (EtaleModPSheaf U p)]
     {t : _root_.CategoryTheory.Triangulated.TStructure (DerivedCategory (EtaleModPSheaf X p))}
@@ -379,6 +417,7 @@ has neither nonzero subobjects nor nonzero quotients in `t.heart` supported outs
       (∀ (Q : t.heart.FullSubcategory) (e : I ⟶ Q), Epi e →
         IsZero (((j.smallEtalePullback (ModuleCat.{u} (ZMod p))).mapDerivedCategory).obj Q.obj) →
           IsZero Q) := Iff.rfl
+
 /-- Gabber's middle-perversity aisle `^p D^{\le 0}(X, ℤ/pℤ)`: `H^i(C) = 0` for `i > 0`, and
 at nonzero geometric stalks `g^* H^i(C)`, `topologicalKrullDim (closure {x}) ≤ (-i).toNat`. -/
 @[expose] def IsMiddlePerverseLE (X : Scheme.{u}) (p : ℕ)
@@ -391,6 +430,7 @@ at nonzero geometric stalks `g^* H^i(C)`, `topologicalKrullDim (closure {x}) ≤
           ((DerivedCategory.homologyFunctor (EtaleModPSheaf X p) i).obj C)) →
         ∀ x : X, x ∈ Set.range g →
           topologicalKrullDim (closure ({x} : Set X)) ≤ ((-i).toNat : WithBot ℕ∞)
+
 @[grind =] lemma isMiddlePerverseLE_iff (X : Scheme.{u}) (p : ℕ)
     [HasDerivedCategory.{w} (EtaleModPSheaf X p)] (C : DerivedCategory (EtaleModPSheaf X p)) :
     IsMiddlePerverseLE X p C ↔
@@ -402,6 +442,7 @@ at nonzero geometric stalks `g^* H^i(C)`, `topologicalKrullDim (closure {x}) ≤
             ∀ x : X, x ∈ Set.range g →
               topologicalKrullDim (closure ({x} : Set X)) ≤ ((-i).toNat : WithBot ℕ∞) :=
   Iff.rfl
+
 /-- Over `Spec k` for any field `k`, `^p D^{\le 0}` agrees with the standard aisle `D^{\le 0}`. -/
 theorem isMiddlePerverseLE_spec_field_iff (k : Type u) [Field k] (p : ℕ)
     [HasDerivedCategory.{w} (EtaleModPSheaf (Spec (.of k)) p)]
@@ -411,6 +452,7 @@ theorem isMiddlePerverseLE_spec_field_iff (k : Type u) [Field k] (p : ℕ)
   refine ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun i _ _ _ _ _ x _ ↦ ?_⟩⟩
   have : Subsingleton (closure ({x} : Set (Spec (.of k)))) := inferInstance
   exact (topologicalKrullDim_zero_of_discreteTopology _).trans (WithBot.coe_le_coe.mpr bot_le)
+
 /-- Characterization of Gabber's middle-perverse `t`-structure on `D(X_ét, ℤ/pℤ)`. -/
 structure IsGabberPerverseTStructure (X : Scheme.{u}) (p : ℕ) [Fact p.Prime]
     [HasDerivedCategory.{w} (EtaleModPSheaf X p)]
@@ -456,6 +498,7 @@ theorem isLE_iff_of_isGabberPerverseTStructure (h₁ : IsGabberPerverseTStructur
     (C : DerivedCategory (EtaleModPSheaf X p)) (n : ℤ) : t₁.IsLE C n ↔ t₂.IsLE C n := by
   rw [← t₁.isLE_shift_iff C n n 0 (add_zero n), ← t₂.isLE_shift_iff C n n 0 (add_zero n),
     h₁.isLE_zero_iff, h₂.isLE_zero_iff]
+
 /-- **Uniqueness of `≥ n` co-aisles** for Gabber's perverse `t`-structure. -/
 theorem isGE_iff_of_isGabberPerverseTStructure (h₁ : IsGabberPerverseTStructure X p t₁)
     (h₂ : IsGabberPerverseTStructure X p t₂)
@@ -464,6 +507,7 @@ theorem isGE_iff_of_isGabberPerverseTStructure (h₁ : IsGabberPerverseTStructur
     t₂.isGE_iff_orthogonal (n - 1) n (sub_add_cancel n 1)]
   exact forall_congr' fun B ↦ forall_congr' fun _ ↦
     imp_congr_left (isLE_iff_of_isGabberPerverseTStructure h₁ h₂ B (n - 1))
+
 /-- **Uniqueness of the perverse heart** for Gabber's perverse `t`-structure. -/
 theorem mem_heart_iff_of_isGabberPerverseTStructure (h₁ : IsGabberPerverseTStructure X p t₁)
     (h₂ : IsGabberPerverseTStructure X p t₂) (C : DerivedCategory (EtaleModPSheaf X p)) :
@@ -506,6 +550,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [TauCeti.AlgebraicGeometry.IsUniversal
 theorem isEquivalence_smallEtaleBaseChange_of_isUniversalHomeomorphism :
     f.smallEtaleBaseChange.IsEquivalence :=
   let _ := essSurj_smallEtaleBaseChange_of_isUniversalHomeomorphism f; {}
+
 /-- Along any universal homeomorphism `f`, `f.smallEtalePushforward A` is an equivalence. -/
 theorem isEquivalence_smallEtalePushforward_of_isUniversalHomeomorphism
     (A : Type u') [Category.{v} A] : (f.smallEtalePushforward A).IsEquivalence := by
@@ -517,12 +562,14 @@ theorem isEquivalence_smallEtalePushforward_of_isUniversalHomeomorphism
     ext; exact (Category.comp_id _).trans (Category.id_comp _).symm :
     (e.symm.sheafCongr X.smallEtaleTopology Y.smallEtaleTopology A).functor ≅
       f.smallEtalePushforward A)
+
 /-- Along any universal homeomorphism `f`, `f.smallEtalePullback A` is an equivalence. -/
 theorem isEquivalence_smallEtalePullback_of_isUniversalHomeomorphism
     (A : Type u') [Category.{v} A] [(f.smallEtalePushforward A).IsRightAdjoint] :
     (f.smallEtalePullback A).IsEquivalence :=
   let _ := isEquivalence_smallEtalePushforward_of_isUniversalHomeomorphism f A
   (f.smallEtaleAdjunction A).toEquivalence.isEquivalence_functor
+
 /-- Along any universal homeomorphism `f`, `f.smallEtaleLerayEdge F n` is bijective. -/
 theorem bijective_smallEtaleLerayEdge_of_isUniversalHomeomorphism
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) (n : ℕ) :
@@ -533,6 +580,7 @@ theorem bijective_smallEtaleLerayEdge_of_isUniversalHomeomorphism
       (f.smallEtaleAdjunction AddCommGrpCat.{u}).toEquivalence.symm.toAdjunction
   Sheaf.H.lerayEdge_bijective (f.smallEtaleAdjunction AddCommGrpCat.{u})
     f.smallEtaleConstantSheafComparison F n
+
 /-- Along any universal homeomorphism `f`, `f.smallEtaleCohomologyPullback G n` is bijective. -/
 theorem bijective_smallEtaleCohomologyPullback_of_isUniversalHomeomorphism
     (G : Sheaf Y.smallEtaleTopology AddCommGrpCat.{u}) (n : ℕ) :
@@ -577,6 +625,7 @@ theorem essSurj_smallEtaleBaseChange_of_isIso {X Y : Scheme.{u}} (f : X ⟶ Y) [
     ⟨(_root_.AlgebraicGeometry.Scheme.Hom.smallEtaleBaseChangeComp f (inv f)).symm.app U ≪≫
       eqToIso (by rw [IsIso.hom_inv_id]) ≪≫
       (_root_.AlgebraicGeometry.Scheme.Hom.smallEtaleBaseChangeId X).app U⟩⟩
+
 /-- **Topological invariance base case 2**: thickenings induce bijections on étale cohomology. -/
 theorem bijective_smallEtaleCohomology_of_isThickening {X₀ X : Scheme.{u}} (i : X₀ ⟶ X)
     [TauCeti.AlgebraicGeometry.IsThickening i] (G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u})
@@ -584,6 +633,7 @@ theorem bijective_smallEtaleCohomology_of_isThickening {X₀ X : Scheme.{u}} (i 
     Function.Bijective (i.smallEtaleCohomologyPullback G n) ∧
       Function.Bijective (i.smallEtaleLerayEdge F n) :=
   ⟨i.bijective_smallEtaleCohomologyPullback G n, i.bijective_smallEtaleLerayEdge F n⟩
+
 /-- **Proper base change base case 1**: proper base change for `f = 𝟙 X`, `f' = 𝟙 Y'`. -/
 theorem etale_properBaseChange_id {Y' X : Scheme.{u}} (g : Y' ⟶ X)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) (q : ℕ) :
@@ -621,6 +671,7 @@ theorem etale_properBaseChange_id {Y' X : Scheme.{u}} (g : Y' ⟶ X)
       (Functor.isZero_rightDerived_succ
         (_root_.AlgebraicGeometry.Scheme.Hom.smallEtalePushforward
           (𝟙 Y') AddCommGrpCat.{u}) _ k)⟩
+
 /-- **Proper base change base case 2**: proper base change for identity base change `g = 𝟙 Y`. -/
 theorem etale_properBaseChange_id_base {X Y : Scheme.{u}} (f : X ⟶ Y)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) (q : ℕ) :
@@ -640,6 +691,7 @@ theorem isConstantEtaleModPSheaf_of_id_pullback {X : Scheme.{u}} {p : ℕ} (F : 
         (ModuleCat.{u} (ZMod p))).obj F)) :
     IsConstantEtaleModPSheaf F :=
   h.of_iso ((Hom.smallEtalePullbackIdIso X (ModuleCat.{u} (ZMod p))).app F)
+
 /-- **Open-dense constancy base case 2**: pullback along any scheme isomorphism reflects
 constancy. -/
 theorem isConstantEtaleModPSheaf_of_isIso_pullback {U X : Scheme.{u}} (f : U ⟶ X) [IsIso f]
@@ -650,10 +702,12 @@ theorem isConstantEtaleModPSheaf_of_isIso_pullback {U X : Scheme.{u}} (f : U ⟶
     ((Hom.smallEtalePullbackCompIso (inv f) f (ModuleCat.{u} (ZMod p))).symm.app F ≪≫
       eqToIso (by rw [IsIso.inv_hom_id]) ≪≫
       (Hom.smallEtalePullbackIdIso X (ModuleCat.{u} (ZMod p))).app F)
+
 /-- **Artin–Schreier base case**: `H^{n+1}(Spec Ω, ℤ/pℤ) = 0` for `Ω` separably closed. -/
 theorem subsingleton_H_succ_smallEtaleZMod_spec_sepClosed (Ω : Type u) [Field Ω] [IsSepClosed Ω]
     (p : ℕ) (n : ℕ) : Subsingleton (((Spec (.of Ω)).smallEtaleZMod p).H (n + 1)) :=
   subsingleton_H_succ_smallEtaleZMod_of_isSepClosed Ω p n
+
 /-- **Artin–Schreier sharpness**: on `Spec (ZMod p)`, `F - id` is not surjective and
 `H^1(Spec (ZMod p), ℤ/pℤ)` is nontrivial. -/
 theorem not_surjective_artinSchreierGlobalEndo_spec_zmod (p : ℕ) [Fact p.Prime] :
@@ -666,33 +720,42 @@ theorem not_surjective_artinSchreierGlobalEndo_spec_zmod (p : ℕ) [Fact p.Prime
   exact artinSchreierDelta_one_spec_zmod_ne_zero p
     ((artinSchreierDelta_eq_zero_iff (Spec (.of (ZMod p))) p
       (natCast_p_spec_zmod_eq_zero p) 1).mpr ⟨b, hb⟩)
+
 /-- The finite étale twofold cover `Spec (ZMod p × ZMod p) ⟶ Spec (ZMod p)`. -/
 @[expose] def specZModProdToSpecZMod (p : ℕ) :
     Spec (.of (ZMod p × ZMod p)) ⟶ Spec (.of (ZMod p)) :=
   Spec.map (CommRingCat.ofHom (RingHom.prod (RingHom.id (ZMod p)) (RingHom.id (ZMod p))))
+
 theorem specZModProdToSpecZMod_def (p : ℕ) : specZModProdToSpecZMod p =
     Spec.map (CommRingCat.ofHom (RingHom.prod (RingHom.id (ZMod p)) (RingHom.id (ZMod p)))) := rfl
 
 private abbrev specZModProdFst (p : ℕ) : Spec (.of (ZMod p)) ⟶ Spec (.of (ZMod p × ZMod p)) :=
   Spec.map (CommRingCat.ofHom (RingHom.fst (ZMod p) (ZMod p)))
+
 private abbrev specZModProdSnd (p : ℕ) : Spec (.of (ZMod p)) ⟶ Spec (.of (ZMod p × ZMod p)) :=
   Spec.map (CommRingCat.ofHom (RingHom.snd (ZMod p) (ZMod p)))
+
 private lemma isOpenImmersion_specZModProdFst (p : ℕ) : IsOpenImmersion (specZModProdFst p) :=
   let _ := (RingHom.fst (ZMod p) (ZMod p)).toAlgebra
   IsOpenImmersion.of_isLocalization ((1, 0) : ZMod p × ZMod p)
+
 private lemma isOpenImmersion_specZModProdSnd (p : ℕ) : IsOpenImmersion (specZModProdSnd p) :=
   let _ := (RingHom.snd (ZMod p) (ZMod p)).toAlgebra
   IsOpenImmersion.of_isLocalization ((0, 1) : ZMod p × ZMod p)
+
 private def specZModProdPt₁ (p : ℕ) [Fact p.Prime] : Spec (.of (ZMod p × ZMod p)) :=
   specZModProdFst p (Classical.arbitrary _)
+
 private def specZModProdPt₂ (p : ℕ) [Fact p.Prime] : Spec (.of (ZMod p × ZMod p)) :=
   specZModProdSnd p (Classical.arbitrary _)
+
 private lemma specZModProdPt₁_ne_pt₂ (p : ℕ) [Fact p.Prime] :
     specZModProdPt₁ p ≠ specZModProdPt₂ p := fun h ↦ by
   let x₀ : Spec (.of (ZMod p)) := Classical.arbitrary _
   have hmem₁ : ((0, 1) : ZMod p × ZMod p) ∈ (specZModProdPt₁ p).asIdeal := x₀.asIdeal.zero_mem
   have hmem : ((0, 1) : ZMod p × ZMod p) ∈ (specZModProdPt₂ p).asIdeal := h ▸ hmem₁
   exact x₀.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem isUnit_one)
+
 private lemma specZModProd_basicOpen_compl (p : ℕ) :
     ((PrimeSpectrum.basicOpen ((1, 0) : ZMod p × ZMod p)).1 :
         Set (PrimeSpectrum (ZMod p × ZMod p)))ᶜ =
@@ -710,6 +773,7 @@ theorem not_isUniversalHomeomorphism_specZModProdToSpecZMod (p : ℕ) [Fact p.Pr
     ¬ TauCeti.AlgebraicGeometry.IsUniversalHomeomorphism (specZModProdToSpecZMod p) := fun h ↦
   let _ : Subsingleton (Spec (.of (ZMod p))) := inferInstance
   specZModProdPt₁_ne_pt₂ p (h.isHomeomorph.injective (Subsingleton.elim _ _))
+
 /-- **Topological invariance sharpness**: `smallEtaleBaseChange` along
 `specZModProdToSpecZMod p` is not essentially surjective. -/
 theorem not_essSurj_smallEtaleBaseChange_specZModProdToSpecZMod (p : ℕ) [Fact p.Prime] :
@@ -737,6 +801,7 @@ theorem not_essSurj_smallEtaleBaseChange_specZModProdToSpecZMod (p : ℕ) [Fact 
       _root_.AlgebraicGeometry.Scheme.Hom.comp_apply, hcancel, hz₂]
   exact specZModProdPt₁_ne_pt₂ p
     (by rwa [Subsingleton.elim x (Classical.arbitrary (Spec (.of (ZMod p))))] at heq)
+
 /-- **Topological invariance sharpness**: `H^0(Spec 𝔽_p, ℤ/pℤ) →+ H^0(Spec(𝔽_p × 𝔽_p), ℤ/pℤ)`
 is not surjective. -/
 theorem not_surjective_locallyConstant_comap_specZModProdToSpecZMod (p : ℕ) [Fact p.Prime] :
@@ -771,16 +836,19 @@ private lemma bot_mem_smallEtaleTopology_of_isEmpty {S : Scheme.{u}} (U : S.Etal
       (fun i : PEmpty.{u + 1} ↦ i.elim) :=
     le_antisymm bot_le fun _ _ ⟨_, _, _, ⟨i⟩, _⟩ ↦ i.elim
   rw [hbot, ofArrows_mem_smallEtaleTopology_iff]; ext x; exact IsEmpty.elim ‹_› x
+
 private lemma isZero_of_id_eq_zero {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
     {X : C} (h : 𝟙 X = 0) : IsZero X :=
   ⟨fun _ ↦ ⟨⟨⟨0⟩, fun f ↦ by rw [← Category.id_comp f, h, zero_comp]; rfl⟩⟩,
    fun _ ↦ ⟨⟨⟨0⟩, fun f ↦ by rw [← Category.comp_id f, h, comp_zero]; rfl⟩⟩⟩
+
 private lemma isZero_sheaf_of_forall_isTerminal {S : Scheme.{u}} {A : Type u'} [Category.{v} A]
     [HasZeroObject A] [HasZeroObject (Sheaf S.smallEtaleTopology A)]
     (F : Sheaf S.smallEtaleTopology A) (h : ∀ U : S.Etale, IsTerminal (F.obj.obj (op U))) :
     IsZero F :=
   (Limits.isZero_zero _).of_iso <| (IsTerminal.isTerminalOfObj (sheafToPresheaf _ _) _
     (Functor.isTerminal fun U ↦ h U.unop)).uniqueUpToIso (Limits.isZero_zero _).isTerminal
+
 private def smallEtaleZModPushforwardMap {X Y : Scheme.{u}} (f : X ⟶ Y) (p : ℕ) :
     Y.smallEtaleZMod p ⟶ (f.smallEtalePushforward AddCommGrpCat.{u}).obj (X.smallEtaleZMod p) :=
   ⟨{ app := fun U ↦ AddCommGrpCat.ofHom <| LocallyConstant.comapAddMonoidHom
@@ -915,15 +983,18 @@ private def openImmersionEtalePush {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmer
     change ((Etale.forget U).map h).left ≫ ((Etale.forget U).obj W).hom ≫ j =
       ((Etale.forget U).obj V).hom ≫ j
     rw [← Category.assoc, _root_.CategoryTheory.Over.w ((Etale.forget U).map h)])) trivial
+
 private lemma openImmersionEtalePush_faithful {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] :
     (openImmersionEtalePush j).Faithful := ⟨fun h ↦ (Etale.forget U).map_injective
   (by ext; exact congrArg (fun k ↦ ((Etale.forget X).map k).left) h)⟩
+
 private lemma openImmersionEtalePush_full {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] :
     (openImmersionEtalePush j).Full := ⟨fun {V W} φ ↦
   ⟨MorphismProperty.Over.Hom.mk (Over.homMk ((Etale.forget X).map φ).left ((cancel_mono j).mp <|
       (Category.assoc _ _ _).trans (_root_.CategoryTheory.Over.w ((Etale.forget X).map φ) :
         ((Etale.forget X).map φ).left ≫ ((Etale.forget U).obj W).hom ≫ j = _))) trivial,
     (Etale.forget X).map_injective (by ext; rfl)⟩⟩
+
 private def openImmersionEtaleAdj {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] :
     openImmersionEtalePush j ⊣ j.smallEtaleBaseChange :=
   let A := _root_.CategoryTheory.Over.mapPullbackAdj j; let e := j.smallEtaleBaseChangeCompForgetIso
@@ -945,6 +1016,7 @@ private def openImmersionEtaleAdj {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmers
           ((A.homEquiv _ _) f' ≫ e.inv.app W) ≫ (Etale.forget U).map (j.smallEtaleBaseChange.map g)
         rw [A.homEquiv_naturality_right f' ((Etale.forget X).map g), Category.assoc]
         exact congrArg (_ ≫ ·) (e.inv.naturality g) }
+
 private lemma isContinuous_openImmersionEtalePush {U X : Scheme.{u}} (j : U ⟶ X)
     [IsOpenImmersion j] :
     (openImmersionEtalePush j).IsContinuous U.smallEtaleTopology X.smallEtaleTopology := by
@@ -972,6 +1044,7 @@ private lemma isContinuous_openImmersionEtalePush {U X : Scheme.{u}} (j : U ⟶ 
     rw [this]; exact MorphismProperty.comp_mem _ _ _ inferInstance inferInstance
   exact ⟨Etale.mk (pφ ≫ c.hom),
     (Etale.forget X).preimageIso (Over.isoMk (Iso.refl d.left) h1)⟩
+
 private def smallEtalePullbackOpenImmersionIso {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j]
     (A : Type u') [Category.{v} A] [(j.smallEtalePushforward A).IsRightAdjoint] :
     j.smallEtalePullback A ≅ have := isContinuous_openImmersionEtalePush j
@@ -1127,6 +1200,7 @@ theorem isArtinianNoetherianObject_of_finite_moduleCat {p : ℕ}
   have hgt : InvImage (· > ·) e = (· > ·) := funext₂ fun _ _ ↦ propext e.lt_iff_lt
   exact ⟨show WellFounded (· < ·) from hlt ▸ InvImage.wf e wellFounded_lt,
     show WellFounded (· > ·) from hgt ▸ InvImage.wf e wellFounded_gt⟩
+
 /-- **Finite-length sharpness**: `ℕ →₀ ZMod p` fails `IsArtinianNoetherianObject`. -/
 theorem not_isArtinianNoetherianObject_finsupp_nat_zmod (p : ℕ) [Fact p.Prime] :
     ¬ IsArtinianNoetherianObject (ModuleCat.of (ZMod p) (ℕ →₀ ZMod p)) := fun hAN ↦ by
@@ -1146,6 +1220,7 @@ theorem not_isArtinianNoetherianObject_finsupp_nat_zmod (p : ℕ) [Fact p.Prime]
   have : WellFoundedLT (Subobject M) := hAN.1
   exact not_strictAnti_of_wellFoundedLT (fun n ↦ (ModuleCat.subobjectModule M).symm (S n))
     fun i j hij ↦ (ModuleCat.subobjectModule M).symm.lt_iff_lt.mpr (hanti hij)
+
 /-- **Derived-category finite-length witness**: `DerivedCategory (ModuleCat.{0} (ZMod p))` has
 non-degenerate `t`-structure and nonzero Artinian–Noetherian heart object `ZMod p[0]`. -/
 example (p : ℕ) [Fact p.Prime] :

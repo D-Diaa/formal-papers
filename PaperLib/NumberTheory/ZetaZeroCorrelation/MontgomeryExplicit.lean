@@ -614,6 +614,7 @@ private lemma exists_norm_montgomeryZeroSum_le_of_gt :
           dsimp only [C]; nlinarith
 
 private noncomputable def intThreeFourths : ℝ := ∫ u : ℝ, (1 + u ^ 2) ^ (-(3 / 4 : ℝ))
+
 private noncomputable def intInvOneAddSq : ℝ := ∫ u : ℝ, (1 + u ^ 2)⁻¹
 
 private lemma intThreeFourths_nonneg : 0 ≤ intThreeFourths :=

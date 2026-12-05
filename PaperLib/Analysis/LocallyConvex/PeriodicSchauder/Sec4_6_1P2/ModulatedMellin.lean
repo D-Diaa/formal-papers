@@ -241,12 +241,12 @@ namespace AnalyticSchwartz
 
 open PaperLib.AnalyticSchwartz
 
-/-- The **exponentially decaying Schwartz function on `ℝ`** corresponding to `F : AnalyticSchwartz`
-under inverse Fourier/Mellin inversion along the vertical line `Re s = 0`:
+/-- The inverse Mellin/Fourier transform on `ℝ` of `F : AnalyticSchwartz` along the vertical line
+`Re s = 0`:
 `mellinInvLine F u = (2π)⁻¹ ∫ t : ℝ, exp (-i u t) F (i t) dt`.
-Under the change of variables `u = log |g|_G` on a modulated LCA group `G ≃ G₁ × ℝ≥0ˣ`,
-`φ(g₁ * τ(e^u)) = χ(g₁)⁻¹ * mellinInvLine F u` is the exact element of `S_E(G)(χ|G₁)` whose
-Mellin transform is `F`. -/
+It has super-exponential decay in `|u|` (`norm_mellinInvLine_le_exp_neg`) and satisfies the Mellin
+inversion identity `∫ u : ℝ, mellinInvLine F u * exp (s * u) = F s`
+(`integral_mellinInvLine_mul_exp`). -/
 def mellinInvLine (F : PaperLib.AnalyticSchwartz) (u : ℝ) : ℂ :=
   (2 * Real.pi : ℂ)⁻¹ *
     ∫ t : ℝ, Complex.exp (-(u : ℂ) * (t : ℂ) * Complex.I) * F ((t : ℂ) * Complex.I)
@@ -845,13 +845,10 @@ theorem integral_mellinInvLine_mul_pow_mul_exp (F : PaperLib.AnalyticSchwartz) (
 
 /-! ### Exact L'Hospital Adjoint Pullback Formulas (Section 4.6.1, pp. 215–216) -/
 
-/-- **L'Hospital adjoint pullback at a common zero `ξ ∈ (γ₁^ℤ)_χ^⊥ ∩ (γ₂^ℤ)_χ^⊥`**
-(Section 4.6.1, end of subsection):
-if `F = eulerFactorCLM c₁ b₁ G` lies in `P_{γ₁} S_E(G)(χ|G₁)` (with `b₁ > 0`, `log b₁ ≠ 0`) and
-`z` is a zero of `eulerFactor c₁ b₁` (i.e. `ξ = χ |·|_G^z ∈ (γ₁^ℤ)_χ^⊥`), then evaluating the
-preimage `G = P_{γ₁}⁻¹ F` at `z` equals `-(log b₁)⁻¹ * derivEvalCLM z 1 F`!
-Equivalently, the pullback of the evaluation functional `D_{ξ, 0}` along `P_{γ₁}⁻¹` is
-`-(log |γ₁|_G)⁻¹ • D_{ξ, 1}`. -/
+/-- **L'Hospital adjoint pullback at a zero of `eulerFactor c₁ b₁`** (Section 4.6.1):
+if `Real.log b₁ ≠ 0` and `eulerFactor c₁ b₁ z = 0`, then for any `G : AnalyticSchwartz`,
+evaluating `G` at `z` (`derivEvalCLM z 0 G`) equals
+`-(Real.log b₁)⁻¹ * derivEvalCLM z 1 (eulerFactorCLM c₁ b₁ G)`. -/
 theorem adjointPullback_of_common_zero {c₁ : ℂ} {b₁ : ℝ} (hb₁ : Real.log b₁ ≠ 0)
     (G : PaperLib.AnalyticSchwartz) {z : ℂ} (hz : eulerFactor c₁ b₁ z = 0) :
     derivEvalCLM z 0 G = -((Real.log b₁ : ℂ)⁻¹) * derivEvalCLM z 1 (eulerFactorCLM c₁ b₁ G) := by
@@ -868,11 +865,9 @@ theorem adjointPullback_of_common_zero {c₁ : ℂ} {b₁ : ℝ} (hb₁ : Real.l
   have hlog : (Real.log b₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hb₁
   field_simp [hlog]
 
-/-- **Off-zero adjoint pullback at `ξ ∈ (γ₂^ℤ)_χ^⊥ \ (γ₁^ℤ)_χ^⊥`**
-(Section 4.6.1, end of subsection):
-if `F = eulerFactorCLM c₁ b₁ G` lies in `P_{γ₁} S_E(G)(χ|G₁)` and `eulerFactor c₁ b₁ z ≠ 0`
-(i.e. `ξ = χ |·|_G^z ∉ (γ₁^ℤ)_χ^⊥`), then evaluating the preimage `G = P_{γ₁}⁻¹ F` at `z` equals
-`(1 - c₁ * exp(z * log b₁))⁻¹ * derivEvalCLM z 0 F`. -/
+/-- **Off-zero adjoint pullback where `eulerFactor c₁ b₁ z ≠ 0`** (Section 4.6.1):
+for any `G : AnalyticSchwartz`, evaluating `G` at `z` (`derivEvalCLM z 0 G`) equals
+`(eulerFactor c₁ b₁ z)⁻¹ * derivEvalCLM z 0 (eulerFactorCLM c₁ b₁ G)`. -/
 theorem adjointPullback_of_not_zero {c₁ : ℂ} {b₁ : ℝ} (G : PaperLib.AnalyticSchwartz) {z : ℂ}
     (hz : eulerFactor c₁ b₁ z ≠ 0) :
     derivEvalCLM z 0 G =
@@ -880,9 +875,8 @@ theorem adjointPullback_of_not_zero {c₁ : ℂ} {b₁ : ℝ} (G : PaperLib.Anal
   simp only [derivEvalCLM_apply, iteratedDeriv_zero, eulerFactorCLM_apply]
   rw [inv_mul_cancel_left₀ hz]
 
-/-- **Modulated-group L'Hospital adjoint formula on `mellinInvLine`**:
-expressing `adjointPullback_of_common_zero` directly in terms of Haar-type integrals on `ℝ`
-(`∫ u, φ(u) * exp(z * u)` vs `∫ u, (P_{γ₁} φ)(u) * u * exp(z * u)`). -/
+/-- **L'Hospital adjoint integral formula on `mellinInvLine`**:
+expressing `adjointPullback_of_common_zero` directly in terms of integrals on `ℝ`. -/
 theorem integral_adjointPullback_of_common_zero {c₁ : ℂ} {b₁ : ℝ} (hb₁ : Real.log b₁ ≠ 0)
     (G : PaperLib.AnalyticSchwartz) {z : ℂ} (hz : eulerFactor c₁ b₁ z = 0) :
     ∫ u : ℝ, mellinInvLine G u * Complex.exp (z * (u : ℂ)) =

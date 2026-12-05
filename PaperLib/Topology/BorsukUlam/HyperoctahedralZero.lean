@@ -317,17 +317,27 @@ namespace DetSignPair2
 theorem val_injective : Function.Injective DetSignPair2.val := fun _ _ h ↦ DetSignPair2.ext h
 
 instance instZero : Zero DetSignPair2 := ⟨⟨0⟩⟩
+
 instance instAdd : Add DetSignPair2 := ⟨fun a b ↦ ⟨a.val + b.val⟩⟩
+
 instance instNeg : Neg DetSignPair2 := ⟨fun a ↦ ⟨-a.val⟩⟩
+
 instance instSub : Sub DetSignPair2 := ⟨fun a b ↦ ⟨a.val - b.val⟩⟩
+
 instance instSMulNat : SMul ℕ DetSignPair2 := ⟨fun c a ↦ ⟨c • a.val⟩⟩
+
 instance instSMulInt : SMul ℤ DetSignPair2 := ⟨fun c a ↦ ⟨c • a.val⟩⟩
+
 instance instSMulReal : SMul ℝ DetSignPair2 := ⟨fun c a ↦ ⟨c • a.val⟩⟩
 
 @[simp, grind =] theorem zero_val : (0 : DetSignPair2).val = 0 := (rfl)
+
 @[simp, grind =] theorem add_val (a b : DetSignPair2) : (a + b).val = a.val + b.val := (rfl)
+
 @[simp, grind =] theorem neg_val (a : DetSignPair2) : (-a).val = -a.val := (rfl)
+
 @[simp, grind =] theorem sub_val (a b : DetSignPair2) : (a - b).val = a.val - b.val := (rfl)
+
 @[simp, grind =] theorem real_smul_val (c : ℝ) (a : DetSignPair2) : (c • a).val = c * a.val := (rfl)
 
 instance instAddCommGroup : AddCommGroup DetSignPair2 :=

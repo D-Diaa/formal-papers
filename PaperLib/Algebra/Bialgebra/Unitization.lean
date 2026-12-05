@@ -125,31 +125,43 @@ variable {R : Type u} [CommSemiring R] {C : Type v} [AddCommMonoid C]
 
 /-- Componentwise zero `(0, 0)` on `Coalgebra.Unitization R C`. -/
 instance instZero : Zero (Unitization R C) := ⟨⟨0, 0⟩⟩
+
 /-- Componentwise addition on `Coalgebra.Unitization R C`. -/
 instance instAdd : Add (Unitization R C) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 /-- Componentwise `ℕ`-scalar multiplication on `Coalgebra.Unitization R C`. -/
 instance instSMulNat : SMul ℕ (Unitization R C) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
+
 /-- Adjoined multiplicative identity `(1, 0)` on `Coalgebra.Unitization R C`. -/
 instance instOne : One (Unitization R C) := ⟨⟨1, 0⟩⟩
 
 /-- First coordinate of `0 : Unitization R C` is `0`. -/
 @[simp] lemma fst_zero : (0 : Unitization R C).fst = 0 := (rfl)
+
 /-- Second coordinate of `0 : Unitization R C` is `0`. -/
 @[simp] lemma snd_zero : (0 : Unitization R C).snd = 0 := (rfl)
+
 /-- First coordinate of `x + y` in `Unitization R C` is `x.fst + y.fst`. -/
 @[simp] lemma fst_add (x y : Unitization R C) : (x + y).fst = x.fst + y.fst := (rfl)
+
 /-- Second coordinate of `x + y` in `Unitization R C` is `x.snd + y.snd`. -/
 @[simp] lemma snd_add (x y : Unitization R C) : (x + y).snd = x.snd + y.snd := (rfl)
+
 /-- First coordinate of `n • x` in `Unitization R C` for `n : ℕ` is `n • x.fst`. -/
 @[simp] lemma fst_nsmul (n : ℕ) (x : Unitization R C) : (n • x).fst = n • x.fst := (rfl)
+
 /-- Second coordinate of `n • x` in `Unitization R C` for `n : ℕ` is `n • x.snd`. -/
 @[simp] lemma snd_nsmul (n : ℕ) (x : Unitization R C) : (n • x).snd = n • x.snd := (rfl)
+
 /-- Pairing `(0, 0)` constructs `0 : Unitization R C`. -/
 @[simp] lemma mk_zero_zero : (⟨0, 0⟩ : Unitization R C) = 0 := (rfl)
+
 /-- First coordinate of `1 : Unitization R C` is `1`. -/
 @[simp] lemma fst_one : (1 : Unitization R C).fst = 1 := (rfl)
+
 /-- Second coordinate of `1 : Unitization R C` is `0`. -/
 @[simp] lemma snd_one : (1 : Unitization R C).snd = 0 := (rfl)
+
 /-- Pairing `(1, 0)` constructs `1 : Unitization R C`. -/
 @[simp] lemma mk_one_zero : (⟨1, 0⟩ : Unitization R C) = 1 := (rfl)
 
@@ -174,6 +186,7 @@ instance instSMul : SMul R (Unitization R C) := ⟨fun r x ↦ ⟨r * x.fst, r �
 
 /-- First coordinate of `r • x` in `Unitization R C` is `r * x.fst`. -/
 @[simp] lemma fst_smul (r : R) (x : Unitization R C) : (r • x).fst = r * x.fst := (rfl)
+
 /-- Second coordinate of `r • x` in `Unitization R C` is `r • x.snd`. -/
 @[simp] lemma snd_smul (r : R) (x : Unitization R C) : (r • x).snd = r • x.snd := (rfl)
 
@@ -210,6 +223,7 @@ def inr : C →ₗ[R] Unitization R C :=
   ⟨⟨fun c ↦ ⟨0, c⟩, fun _ _ ↦ by ext <;> simp⟩, fun _ _ ↦ by ext <;> simp⟩
 
 private def fstLM : Unitization R C →ₗ[R] R := ⟨⟨fun x ↦ x.fst, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 private def sndLM : Unitization R C →ₗ[R] C := ⟨⟨fun x ↦ x.snd, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
 
 /-- Evaluating `inr c` returns `⟨0, c⟩` in `Unitization R C`. -/
@@ -227,6 +241,7 @@ instance instMul : Mul (Unitization R C) where
 
 /-- First coordinate of `x * y` in `Unitization R C` is `x.fst * y.fst`. -/
 @[simp] lemma fst_mul (x y : Unitization R C) : (x * y).fst = x.fst * y.fst := (rfl)
+
 /-- Second coordinate of `x * y` in `Unitization R C` is
 `(x.fst + Coalgebra.counit (R := R) x.snd) • y.snd + y.fst • x.snd`. -/
 @[simp] lemma snd_mul (x y : Unitization R C) :
@@ -572,8 +587,10 @@ variable {R : Type u} [CommRing R] {C : Type v} [AddCommGroup C]
 
 /-- Componentwise negation on `Coalgebra.Unitization R C`. -/
 instance instNeg : Neg (Unitization R C) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 /-- Componentwise subtraction on `Coalgebra.Unitization R C`. -/
 instance instSub : Sub (Unitization R C) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 /-- Componentwise `ℤ`-scalar multiplication on `Coalgebra.Unitization R C`. -/
 instance instSMulInt : SMul ℤ (Unitization R C) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
 
@@ -641,12 +658,16 @@ variable {R : Type u} [CommSemiring R] {A : Type v} [Semiring A]
 
 /-- Componentwise zero `(0, 0)` on `Bialgebra.ProdCounit R A`. -/
 instance instZero : Zero (ProdCounit R A) := ⟨⟨0, 0⟩⟩
+
 /-- Componentwise multiplicative identity `(1, 1)` on `Bialgebra.ProdCounit R A`. -/
 instance instOne : One (ProdCounit R A) := ⟨⟨1, 1⟩⟩
+
 /-- Componentwise addition on `Bialgebra.ProdCounit R A`. -/
 instance instAdd : Add (ProdCounit R A) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 /-- Componentwise multiplication on `Bialgebra.ProdCounit R A`. -/
 instance instMul : Mul (ProdCounit R A) := ⟨fun x y ↦ ⟨x.fst * y.fst, x.snd * y.snd⟩⟩
+
 /-- Componentwise `ℕ`-scalar multiplication on `Bialgebra.ProdCounit R A`. -/
 instance instSMulNat : SMul ℕ (ProdCounit R A) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
 
@@ -890,8 +911,10 @@ variable {R : Type u} [CommRing R] {A : Type v} [Ring A]
 
 /-- Componentwise negation on `Bialgebra.ProdCounit R A`. -/
 instance instNeg : Neg (ProdCounit R A) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 /-- Componentwise subtraction on `Bialgebra.ProdCounit R A`. -/
 instance instSub : Sub (ProdCounit R A) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 /-- Componentwise `ℤ`-scalar multiplication on `Bialgebra.ProdCounit R A`. -/
 instance instSMulInt : SMul ℤ (ProdCounit R A) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
 

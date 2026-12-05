@@ -60,12 +60,14 @@ theorem CovByEdge.ext {e₁ e₂ : CovByEdge P} (h₁ : e₁.bot = e₂.bot) (h�
   Subtype.ext (Prod.ext h₁ h₂)
 
 @[simp] theorem CovByEdge.bot_mk {x y : P} (h : x ⋖ y) : CovByEdge.bot ⟨(x, y), h⟩ = x := rfl
+
 @[simp] theorem CovByEdge.top_mk {x y : P} (h : x ⋖ y) : CovByEdge.top ⟨(x, y), h⟩ = y := rfl
 
 @[simp]
 theorem CovByEdge.eta (e : CovByEdge P) : (⟨(e.bot, e.top), e.covBy⟩ : CovByEdge P) = e := rfl
 
 theorem CovByEdge.lt (e : CovByEdge P) : e.bot < e.top := e.2.lt
+
 theorem CovByEdge.le (e : CovByEdge P) : e.bot ≤ e.top := e.2.le
 
 end CovByEdgeAPI

@@ -39,6 +39,7 @@ public section
 namespace Derivation
 
 private abbrev LAlg (K : Type*) (n : ℕ) [CommSemiring K] := AddMonoidAlgebra K (Fin n → ℤ)
+
 private abbrev WDer (K : Type*) (n : ℕ) [CommRing K] :=
   Derivation K (AddMonoidAlgebra K (Fin n → ℤ)) (AddMonoidAlgebra K (Fin n → ℤ))
 

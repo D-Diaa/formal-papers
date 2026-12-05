@@ -702,11 +702,15 @@ theorem isFiniteOscillator_decodeBitboard_of_safeBitboardIter {W H p g : ℕ}
 def bitboardOrbit (s : ℕ) : ℕ → ℕ → List ℕ
   | 0, _ => []
   | n + 1, g => g :: bitboardOrbit s n (bitboardStep s g)
+
 @[simp, grind =] theorem bitboardOrbit_zero (s g : ℕ) : bitboardOrbit s 0 g = [] := rfl
+
 @[simp, grind =] theorem bitboardOrbit_succ (s n g : ℕ) :
     bitboardOrbit s (n + 1) g = g :: bitboardOrbit s n (bitboardStep s g) := rfl
+
 @[simp, grind =] theorem length_bitboardOrbit (s n g : ℕ) : (bitboardOrbit s n g).length = n := by
   induction n generalizing g with | zero => rfl | succ n ih => simp [bitboardOrbit_succ, ih]
+
 @[simp, grind =] theorem getElem_bitboardOrbit {s n g i : ℕ}
     (hi : i < (bitboardOrbit s n g).length) :
     (bitboardOrbit s n g)[i] = (bitboardStep s)^[i] g := by
@@ -718,6 +722,7 @@ def bitboardOrbit (s : ℕ) : ℕ → ℕ → List ℕ
     | succ i =>
       simp only [bitboardOrbit_succ, List.getElem_cons_succ, Function.iterate_succ_apply]
       exact ih (Nat.lt_of_succ_lt_succ (by simpa only [length_bitboardOrbit] using hi))
+
 /-- Characterization of `bitboardOrbit` as mapping `(bitboardStep s)^[i] g` over `List.range n`. -/
 theorem bitboardOrbit_def (s n g : ℕ) :
     bitboardOrbit s n g = (List.range n).map fun i ↦ (bitboardStep s)^[i] g := by
@@ -761,9 +766,12 @@ private lemma testBit_foldl_or_map {α : Type*} (l : List α) (f : α → ℕ) (
 
 /-- Bitwise OR of all bitboards appearing along an orbit `orb : List ℕ`. -/
 def bitboardEverMask (orb : List ℕ) : ℕ := orb.foldl (· ||| ·) 0
+
 /-- Definitional expansion of `bitboardEverMask`. -/
 theorem bitboardEverMask_def (orb : List ℕ) : bitboardEverMask orb = orb.foldl (· ||| ·) 0 := rfl
+
 @[simp, grind =] theorem bitboardEverMask_nil : bitboardEverMask [] = 0 := rfl
+
 /-- Bit `k` of `bitboardEverMask orb` is set iff bit `k` is set in some entry of `orb`. -/
 theorem testBit_bitboardEverMask_iff (orb : List ℕ) (k : ℕ) :
     (bitboardEverMask orb).testBit k = true ↔ ∃ g ∈ orb, g.testBit k = true := by
@@ -776,18 +784,23 @@ theorem testBit_bitboardEverMask_iff (orb : List ℕ) (k : ℕ) :
 def bitboardDiffMask (orb : List ℕ) (d : ℕ) : ℕ :=
   (List.range orb.length).foldl
     (fun acc i ↦ acc ||| (orb.getD i 0 ^^^ orb.getD ((i + d) % orb.length) 0)) 0
+
 /-- Definitional expansion of `bitboardDiffMask`. -/
 theorem bitboardDiffMask_def (orb : List ℕ) (d : ℕ) :
     bitboardDiffMask orb d = (List.range orb.length).foldl
       (fun acc i ↦ acc ||| (orb.getD i 0 ^^^ orb.getD ((i + d) % orb.length) 0)) 0 := rfl
+
 @[simp, grind =] theorem bitboardDiffMask_nil (d : ℕ) : bitboardDiffMask [] d = 0 := rfl
+
 private lemma bxor_eq_true (a b : Bool) : (a ^^ b) = true ↔ a ≠ b := by
   cases a <;> cases b <;> decide
+
 private lemma list_getD_eq_getElem {l : List ℕ} {i : ℕ} (hi : i < l.length) :
     l.getD i 0 = l[i] := by
   induction l generalizing i with
   | nil => cases hi
   | cons _ _ ih => cases i with | zero => rfl | succ i => exact ih (Nat.succ_lt_succ_iff.mp hi)
+
 /-- Bit `k` of `bitboardDiffMask orb d` is set iff some orbit index `i < orb.length` differs at
 bit `k` from index `(i + d) % orb.length`. -/
 theorem testBit_bitboardDiffMask_iff (orb : List ℕ) (d k : ℕ) :
@@ -868,11 +881,14 @@ section Witnesses
 /-- Horizontal `3 × 1` blinker centered at `(2, 2)` on a `5 × 5` bitboard (`y = 2, x ∈ {1, 2, 3}`,
 row mask `2 + 4 + 8 = 14`). -/
 def blinker5x5Horiz : ℕ := packRows (2 ^ 5) [0, 0, 14, 0, 0]
+
 /-- Definitional unfolding of `blinker5x5Horiz`. -/
 theorem blinker5x5Horiz_def : blinker5x5Horiz = packRows (2 ^ 5) [0, 0, 14, 0, 0] := rfl
+
 /-- Vertical `1 × 3` blinker centered at `(2, 2)` on a `5 × 5` bitboard (`x = 2, y ∈ {1, 2, 3}`,
 row mask `4`). -/
 def blinker5x5Vert : ℕ := packRows (2 ^ 5) [0, 4, 4, 4, 0]
+
 /-- Definitional unfolding of `blinker5x5Vert`. -/
 theorem blinker5x5Vert_def : blinker5x5Vert = packRows (2 ^ 5) [0, 4, 4, 4, 0] := rfl
 

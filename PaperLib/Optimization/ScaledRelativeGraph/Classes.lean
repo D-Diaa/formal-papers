@@ -76,8 +76,10 @@ variable {H : Type*} [NormedAddCommGroup H]
 `‖u - v‖ ≤ L * ‖x - y‖` for all `(x, u), (y, v) ∈ graph A`. -/
 def IsSetLipschitz (L : ℝ) (A : H → Set H) : Prop :=
   ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → ‖u - v‖ ≤ L * ‖x - y‖
+
 theorem isSetLipschitz_def (L : ℝ) (A : H → Set H) :
     IsSetLipschitz L A = ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → ‖u - v‖ ≤ L * ‖x - y‖ := rfl
+
 @[simp, grind =] theorem isSetLipschitz_iff {L : ℝ} {A : H → Set H} :
     IsSetLipschitz L A ↔ ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → ‖u - v‖ ≤ L * ‖x - y‖ := Iff.rfl
 
@@ -105,12 +107,15 @@ theorem isSetStronglyMonotone_zero_iff {A : H → Set H} :
 `β`-cocoercive* if `β * ‖u - v‖ ^ 2 ≤ ⟪x - y, u - v⟫_ℝ` for all `(x, u), (y, v) ∈ graph A`. -/
 def IsSetCocoercive (β : ℝ) (A : H → Set H) : Prop :=
   ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → β * ‖u - v‖ ^ 2 ≤ ⟪x - y, u - v⟫_ℝ
+
 theorem isSetCocoercive_def (β : ℝ) (A : H → Set H) :
     IsSetCocoercive β A =
       ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → β * ‖u - v‖ ^ 2 ≤ ⟪x - y, u - v⟫_ℝ := rfl
+
 @[simp, grind =] theorem isSetCocoercive_iff {β : ℝ} {A : H → Set H} :
     IsSetCocoercive β A ↔
       ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → β * ‖u - v‖ ^ 2 ≤ ⟪x - y, u - v⟫_ℝ := Iff.rfl
+
 theorem isSetCocoercive_zero_iff {A : H → Set H} : IsSetCocoercive 0 A ↔ IsSetMonotone A := by simp
 
 /-- Every set-valued `β`-cocoercive operator with `0 ≤ β` is monotone. -/
@@ -162,9 +167,11 @@ private lemma mem_smul_id_opAdd_smul_iff {c d : ℝ} {N : H → Set H} {x u : H}
 def IsSetAveraged (θ : ℝ) (A : H → Set H) : Prop :=
   θ ∈ Set.Ioo 0 1 ∧ ∃ N : H → Set H, IsSetLipschitz 1 N ∧
     A = opAdd (opSmul (1 - θ) (ofFun id)) (opSmul θ N)
+
 theorem isSetAveraged_def (θ : ℝ) (A : H → Set H) :
     IsSetAveraged θ A = (θ ∈ Set.Ioo 0 1 ∧ ∃ N : H → Set H, IsSetLipschitz 1 N ∧
       A = opAdd (opSmul (1 - θ) (ofFun id)) (opSmul θ N)) := rfl
+
 @[simp, grind =] theorem isSetAveraged_iff {θ : ℝ} {A : H → Set H} :
     IsSetAveraged θ A ↔ θ ∈ Set.Ioo 0 1 ∧ ∃ N : H → Set H, IsSetLipschitz 1 N ∧
       A = opAdd (opSmul (1 - θ) (ofFun id)) (opSmul θ N) := Iff.rfl
@@ -254,12 +261,16 @@ theorem srg_smul_id_opAdd (c : ℝ) (A : H → Set H) :
 
 /-- Union of SRGs over a collection `𝒮` of operators on a fixed real inner product space `H`. -/
 noncomputable def srgSet (𝒮 : Set (H → Set H)) : Set (OnePoint ℂ) := ⋃ A ∈ 𝒮, srg A
+
 theorem srgSet_def (𝒮 : Set (H → Set H)) : srgSet 𝒮 = ⋃ A ∈ 𝒮, srg A := rfl
+
 @[simp, grind =] theorem mem_srgSet_iff {𝒮 : Set (H → Set H)} {z : OnePoint ℂ} :
     z ∈ srgSet 𝒮 ↔ ∃ A ∈ 𝒮, z ∈ srg A := by simp [srgSet_def]
+
 /-- Every operator in `𝒮` has its SRG contained in `srgSet 𝒮`. -/
 theorem srg_subset_srgSet {𝒮 : Set (H → Set H)} {A : H → Set H} (hA : A ∈ 𝒮) :
     srg A ⊆ srgSet 𝒮 := fun _ hz ↦ mem_srgSet_iff.mpr ⟨A, hA, hz⟩
+
 /-- Monotonicity of `srgSet` with respect to collection inclusion. -/
 theorem srgSet_mono {𝒮 𝒯 : Set (H → Set H)} (h : 𝒮 ⊆ 𝒯) : srgSet 𝒮 ⊆ srgSet 𝒯 :=
   fun _ hz ↦ let ⟨A, hA, hzA⟩ := mem_srgSet_iff.mp hz; mem_srgSet_iff.mpr ⟨A, h hA, hzA⟩
@@ -289,12 +300,16 @@ attribute [instance] HilbertOperator.normedAddCommGroup
 
 /-- Scaled Relative Graph `𝒢(𝒜) = ⋃ A ∈ 𝒜, 𝒢(A.op)` of an operator class `𝒜`. -/
 noncomputable def classSRG (𝒜 : Set HilbertOperator.{u}) : Set (OnePoint ℂ) := ⋃ A ∈ 𝒜, srg A.op
+
 theorem classSRG_def (𝒜 : Set HilbertOperator.{u}) : classSRG 𝒜 = ⋃ A ∈ 𝒜, srg A.op := rfl
+
 @[simp, grind =] theorem mem_classSRG_iff {𝒜 : Set HilbertOperator.{u}} {z : OnePoint ℂ} :
     z ∈ classSRG 𝒜 ↔ ∃ A ∈ 𝒜, z ∈ srg A.op := by simp [classSRG_def]
+
 /-- Every member of `𝒜` has its SRG contained in `classSRG 𝒜`. -/
 theorem srg_subset_classSRG {𝒜 : Set HilbertOperator.{u}} {A : HilbertOperator.{u}} (hA : A ∈ 𝒜) :
     srg A.op ⊆ classSRG 𝒜 := fun _ hz ↦ mem_classSRG_iff.mpr ⟨A, hA, hz⟩
+
 /-- Monotonicity of `classSRG` with respect to class inclusion. -/
 theorem classSRG_mono {𝒜 ℬ : Set HilbertOperator.{u}} (h : 𝒜 ⊆ ℬ) : classSRG 𝒜 ⊆ classSRG ℬ :=
   fun _ hz ↦ let ⟨A, hA, hzA⟩ := mem_classSRG_iff.mp hz; mem_classSRG_iff.mpr ⟨A, h hA, hzA⟩
@@ -302,17 +317,22 @@ theorem classSRG_mono {𝒜 ℬ : Set HilbertOperator.{u}} (h : 𝒜 ⊆ ℬ) : 
 /-- Finite part `𝒢_fin(𝒜) = (𝒢(𝒜))_fin ⊆ ℂ` of the Scaled Relative Graph of `𝒜`. -/
 noncomputable def finiteClassSRG (𝒜 : Set HilbertOperator.{u}) : Set ℂ :=
   OnePoint.finitePart (classSRG 𝒜)
+
 theorem finiteClassSRG_def (𝒜 : Set HilbertOperator.{u}) :
     finiteClassSRG 𝒜 = OnePoint.finitePart (classSRG 𝒜) := rfl
+
 @[simp, grind =] theorem mem_finiteClassSRG_iff {𝒜 : Set HilbertOperator.{u}} {z : ℂ} :
     z ∈ finiteClassSRG 𝒜 ↔ ∃ A ∈ 𝒜, z ∈ finiteSRG A.op := by
   simp [finiteClassSRG_def, finiteSRG_def]
+
 theorem conj_mem_finiteClassSRG_iff {𝒜 : Set HilbertOperator.{u}} {z : ℂ} :
     conj z ∈ finiteClassSRG 𝒜 ↔ z ∈ finiteClassSRG 𝒜 := by
   simp only [mem_finiteClassSRG_iff, conj_mem_finiteSRG_iff]
+
 theorem infty_not_mem_classSRG_iff {𝒜 : Set HilbertOperator.{u}} :
     OnePoint.infty ∉ classSRG 𝒜 ↔ ∀ A ∈ 𝒜, IsAtMostSingleValued A.op := by
   simp only [mem_classSRG_iff, infty_mem_srg_iff]; push Not; rfl
+
 /-- When every operator in `𝒜` is at most single-valued, `classSRG 𝒜` is the coercion image of
 `finiteClassSRG 𝒜`. -/
 theorem classSRG_eq_image_finiteClassSRG_of_infty_notMem {𝒜 : Set HilbertOperator.{u}}
@@ -325,8 +345,10 @@ theorem classSRG_eq_image_finiteClassSRG_of_infty_notMem {𝒜 : Set HilbertOper
 /-- Real scalar multiple `α 𝒜 = {α A | A ∈ 𝒜}` of an operator class. -/
 def classSmul (α : ℝ) (𝒜 : Set HilbertOperator.{u}) : Set HilbertOperator.{u} :=
   (fun A ↦ ⟨A.Space, opSmul α A.op⟩) '' 𝒜
+
 theorem classSmul_def (α : ℝ) (𝒜 : Set HilbertOperator.{u}) :
     classSmul α 𝒜 = (fun A ↦ ⟨A.Space, opSmul α A.op⟩) '' 𝒜 := rfl
+
 @[simp, grind =] theorem mem_classSmul_iff {α : ℝ} {𝒜 : Set HilbertOperator.{u}}
     {T : HilbertOperator.{u}} :
     T ∈ classSmul α 𝒜 ↔ ∃ A ∈ 𝒜, (⟨A.Space, opSmul α A.op⟩ : HilbertOperator.{u}) = T := Iff.rfl
@@ -334,8 +356,10 @@ theorem classSmul_def (α : ℝ) (𝒜 : Set HilbertOperator.{u}) :
 /-- Identity-shifted operator class `c Id + 𝒜 = {c Id + A | A ∈ 𝒜}`. -/
 def classShiftId (c : ℝ) (𝒜 : Set HilbertOperator.{u}) : Set HilbertOperator.{u} :=
   (fun A ↦ ⟨A.Space, opAdd (opSmul c (ofFun id)) A.op⟩) '' 𝒜
+
 theorem classShiftId_def (c : ℝ) (𝒜 : Set HilbertOperator.{u}) :
     classShiftId c 𝒜 = (fun A ↦ ⟨A.Space, opAdd (opSmul c (ofFun id)) A.op⟩) '' 𝒜 := rfl
+
 @[simp, grind =] theorem mem_classShiftId_iff {c : ℝ} {𝒜 : Set HilbertOperator.{u}}
     {T : HilbertOperator.{u}} :
     T ∈ classShiftId c 𝒜 ↔
@@ -344,16 +368,20 @@ theorem classShiftId_def (c : ℝ) (𝒜 : Set HilbertOperator.{u}) :
 /-- Relational inverse `𝒜⁻¹ = {A⁻¹ | A ∈ 𝒜}` of an operator class. -/
 def classInv (𝒜 : Set HilbertOperator.{u}) : Set HilbertOperator.{u} :=
   (fun A ↦ ⟨A.Space, opInv A.op⟩) '' 𝒜
+
 theorem classInv_def (𝒜 : Set HilbertOperator.{u}) :
     classInv 𝒜 = (fun A ↦ ⟨A.Space, opInv A.op⟩) '' 𝒜 := rfl
+
 @[simp, grind =] theorem mem_classInv_iff {𝒜 : Set HilbertOperator.{u}} {T : HilbertOperator.{u}} :
     T ∈ classInv 𝒜 ↔ ∃ A ∈ 𝒜, (⟨A.Space, opInv A.op⟩ : HilbertOperator.{u}) = T := Iff.rfl
 
 /-- Resolvent class `J_{α 𝒜} = {setResolvent A α | A ∈ 𝒜}`. -/
 def classResolvent (α : ℝ) (𝒜 : Set HilbertOperator.{u}) : Set HilbertOperator.{u} :=
   (fun A ↦ ⟨A.Space, setResolvent A.op α⟩) '' 𝒜
+
 theorem classResolvent_def (α : ℝ) (𝒜 : Set HilbertOperator.{u}) :
     classResolvent α 𝒜 = (fun A ↦ ⟨A.Space, setResolvent A.op α⟩) '' 𝒜 := rfl
+
 @[simp, grind =] theorem mem_classResolvent_iff {α : ℝ} {𝒜 : Set HilbertOperator.{u}}
     {T : HilbertOperator.{u}} :
     T ∈ classResolvent α 𝒜 ↔
@@ -363,10 +391,13 @@ theorem classResolvent_def (α : ℝ) (𝒜 : Set HilbertOperator.{u}) :
 Hilbert-space operator `A`. -/
 def IsSRGFull (𝒜 : Set HilbertOperator.{u}) : Prop :=
   ∀ A : HilbertOperator.{u}, A ∈ 𝒜 ↔ srg A.op ⊆ classSRG 𝒜
+
 theorem isSRGFull_def (𝒜 : Set HilbertOperator.{u}) :
     IsSRGFull 𝒜 = ∀ A : HilbertOperator.{u}, A ∈ 𝒜 ↔ srg A.op ⊆ classSRG 𝒜 := rfl
+
 theorem isSRGFull_iff {𝒜 : Set HilbertOperator.{u}} :
     IsSRGFull 𝒜 ↔ ∀ A : HilbertOperator.{u}, A ∈ 𝒜 ↔ srg A.op ⊆ classSRG 𝒜 := Iff.rfl
+
 theorem isSRGFull_iff_forall_subset {𝒜 : Set HilbertOperator.{u}} :
     IsSRGFull 𝒜 ↔ ∀ A : HilbertOperator.{u}, srg A.op ⊆ classSRG 𝒜 → A ∈ 𝒜 :=
   ⟨fun h A hsub ↦ (h A).mpr hsub, fun h A ↦ ⟨srg_subset_classSRG, h A⟩⟩
@@ -377,10 +408,14 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complete
 /-- Bundles a set-valued operator `A : H → Set H` on a real Hilbert space `H` into
 `HilbertOperator`. -/
 def HilbertOperator.of (A : H → Set H) : HilbertOperator.{u} := ⟨H, A⟩
+
 theorem HilbertOperator.of_Space (A : H → Set H) : (HilbertOperator.of A).Space = H := rfl
+
 theorem HilbertOperator.of_op (A : H → Set H) : (HilbertOperator.of A).op = A := rfl
+
 @[simp] theorem srg_hilbertOperator_of (A : H → Set H) :
     srg (HilbertOperator.of A).op = srg A := rfl
+
 @[simp] theorem finiteSRG_hilbertOperator_of (A : H → Set H) :
     finiteSRG (HilbertOperator.of A).op = finiteSRG A := rfl
 
@@ -394,8 +429,10 @@ variable (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complete
 
 /-- Fiber of an operator class `𝒜` on a concrete real Hilbert space `H`. -/
 def onSpace (𝒜 : Set HilbertOperator.{u}) : Set (H → Set H) := {A | HilbertOperator.of A ∈ 𝒜}
+
 theorem onSpace_def (𝒜 : Set HilbertOperator.{u}) :
     onSpace H 𝒜 = {A | HilbertOperator.of A ∈ 𝒜} := rfl
+
 /-- `srgSet (onSpace H 𝒜)` is contained in `classSRG 𝒜`. -/
 theorem srgSet_onSpace_subset_classSRG (𝒜 : Set HilbertOperator.{u}) :
     srgSet (onSpace H 𝒜) ⊆ classSRG 𝒜 :=
@@ -408,9 +445,11 @@ end HilbertFiberExplicit
 def classAdd (𝒜 ℬ : Set HilbertOperator.{u}) : Set HilbertOperator.{u} :=
   {T | ∃ (A B : T.Space → Set T.Space),
     HilbertOperator.of A ∈ 𝒜 ∧ HilbertOperator.of B ∈ ℬ ∧ T.op = opAdd A B}
+
 theorem classAdd_def (𝒜 ℬ : Set HilbertOperator.{u}) :
     classAdd 𝒜 ℬ = {T | ∃ (A B : T.Space → Set T.Space),
       HilbertOperator.of A ∈ 𝒜 ∧ HilbertOperator.of B ∈ ℬ ∧ T.op = opAdd A B} := rfl
+
 @[simp, grind =] theorem mem_classAdd_iff {𝒜 ℬ : Set HilbertOperator.{u}}
     {T : HilbertOperator.{u}} :
     T ∈ classAdd 𝒜 ℬ ↔ ∃ (A B : T.Space → Set T.Space),
@@ -420,9 +459,11 @@ theorem classAdd_def (𝒜 ℬ : Set HilbertOperator.{u}) :
 def classComp (𝒜 ℬ : Set HilbertOperator.{u}) : Set HilbertOperator.{u} :=
   {T | ∃ (A B : T.Space → Set T.Space),
     HilbertOperator.of A ∈ 𝒜 ∧ HilbertOperator.of B ∈ ℬ ∧ T.op = opComp A B}
+
 theorem classComp_def (𝒜 ℬ : Set HilbertOperator.{u}) :
     classComp 𝒜 ℬ = {T | ∃ (A B : T.Space → Set T.Space),
       HilbertOperator.of A ∈ 𝒜 ∧ HilbertOperator.of B ∈ ℬ ∧ T.op = opComp A B} := rfl
+
 @[simp, grind =] theorem mem_classComp_iff {𝒜 ℬ : Set HilbertOperator.{u}}
     {T : HilbertOperator.{u}} :
     T ∈ classComp 𝒜 ℬ ↔ ∃ (A B : T.Space → Set T.Space),
@@ -438,8 +479,10 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complete
 `B : H → Set H`. -/
 def classOpComp (𝒜 : Set HilbertOperator.{u}) (B : H → Set H) : Set (H → Set H) :=
   {T | ∃ A ∈ onSpace H 𝒜, T = opComp A B}
+
 theorem classOpComp_def (𝒜 : Set HilbertOperator.{u}) (B : H → Set H) :
     classOpComp 𝒜 B = {T | ∃ A ∈ onSpace H 𝒜, T = opComp A B} := rfl
+
 @[simp, grind =] theorem mem_classOpComp_iff {𝒜 : Set HilbertOperator.{u}} {B T : H → Set H} :
     T ∈ classOpComp 𝒜 B ↔ ∃ A ∈ onSpace H 𝒜, T = opComp A B := Iff.rfl
 
@@ -548,16 +591,21 @@ theorem classResolvent_eq (α : ℝ) (𝒜 : Set HilbertOperator.{u}) :
 
 /-- Class `ℳ` of monotone operators across real Hilbert spaces in universe `u`. -/
 def monotoneClass : Set HilbertOperator.{u} := {A | IsSetMonotone A.op}
+
 theorem monotoneClass_def : monotoneClass.{u} = {A | IsSetMonotone A.op} := rfl
+
 @[simp, grind =] theorem mem_monotoneClass_iff {A : HilbertOperator.{u}} :
     A ∈ monotoneClass.{u} ↔ IsSetMonotone A.op := Iff.rfl
 
 /-- Class `ℳ_μ` of `μ`-strongly monotone operators across real Hilbert spaces in universe `u`. -/
 def stronglyMonotoneClass (μ : ℝ) : Set HilbertOperator.{u} := {A | IsSetStronglyMonotone μ A.op}
+
 theorem stronglyMonotoneClass_def (μ : ℝ) :
     stronglyMonotoneClass.{u} μ = {A | IsSetStronglyMonotone μ A.op} := rfl
+
 @[simp, grind =] theorem mem_stronglyMonotoneClass_iff {μ : ℝ} {A : HilbertOperator.{u}} :
     A ∈ stronglyMonotoneClass.{u} μ ↔ IsSetStronglyMonotone μ A.op := Iff.rfl
+
 /-- `stronglyMonotoneClass 0` coincides with `monotoneClass`. -/
 theorem stronglyMonotoneClass_zero : stronglyMonotoneClass.{u} 0 = monotoneClass.{u} := by
   ext A; simp
@@ -565,12 +613,16 @@ theorem stronglyMonotoneClass_zero : stronglyMonotoneClass.{u} 0 = monotoneClass
 /-- Class `𝒞_β` of set-valued `β`-cocoercive operators across real Hilbert spaces in universe `u`.
 -/
 def cocoerciveClass (β : ℝ) : Set HilbertOperator.{u} := {A | IsSetCocoercive β A.op}
+
 theorem cocoerciveClass_def (β : ℝ) :
     cocoerciveClass.{u} β = {A | IsSetCocoercive β A.op} := rfl
+
 @[simp, grind =] theorem mem_cocoerciveClass_iff {β : ℝ} {A : HilbertOperator.{u}} :
     A ∈ cocoerciveClass.{u} β ↔ IsSetCocoercive β A.op := Iff.rfl
+
 /-- `cocoerciveClass 0` coincides with `monotoneClass`. -/
 theorem cocoerciveClass_zero : cocoerciveClass.{u} 0 = monotoneClass.{u} := by ext A; simp
+
 /-- `cocoerciveClass β` equals `classInv (stronglyMonotoneClass β)` for all `β : ℝ`. -/
 theorem cocoerciveClass_eq_classInv_stronglyMonotoneClass (β : ℝ) :
     cocoerciveClass.{u} β = classInv (stronglyMonotoneClass.{u} β) := by
@@ -582,15 +634,20 @@ theorem cocoerciveClass_eq_classInv_stronglyMonotoneClass (β : ℝ) :
 /-- Class `ℒ_L` of set-valued `L`-Lipschitz operators across real Hilbert spaces in universe `u`.
 -/
 def lipschitzClass (L : ℝ) : Set HilbertOperator.{u} := {A | IsSetLipschitz L A.op}
+
 theorem lipschitzClass_def (L : ℝ) : lipschitzClass.{u} L = {A | IsSetLipschitz L A.op} := rfl
+
 @[simp, grind =] theorem mem_lipschitzClass_iff {L : ℝ} {A : HilbertOperator.{u}} :
     A ∈ lipschitzClass.{u} L ↔ IsSetLipschitz L A.op := Iff.rfl
 
 /-- Class `𝒩_θ` of set-valued `θ`-averaged operators across real Hilbert spaces in universe `u`. -/
 def averagedClass (θ : ℝ) : Set HilbertOperator.{u} := {A | IsSetAveraged θ A.op}
+
 theorem averagedClass_def (θ : ℝ) : averagedClass.{u} θ = {A | IsSetAveraged θ A.op} := rfl
+
 @[simp, grind =] theorem mem_averagedClass_iff {θ : ℝ} {A : HilbertOperator.{u}} :
     A ∈ averagedClass.{u} θ ↔ IsSetAveraged θ A.op := Iff.rfl
+
 /-- For `θ ∈ (0, 1)`, `averagedClass θ = (1 - θ) Id + θ · lipschitzClass 1`. -/
 theorem averagedClass_eq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 1) :
     averagedClass.{u} θ = classShiftId (1 - θ) (classSmul θ (lipschitzClass.{u} 1)) := by
@@ -706,13 +763,17 @@ variable {H : Type*}
 
 /-- Set-valued operator on `H` whose graph is `{(x, u), (y, v)}`. -/
 def twoPointOp (x y u v : H) (w : H) : Set H := {q | (w = x ∧ q = u) ∨ (w = y ∧ q = v)}
+
 theorem twoPointOp_def (x y u v w : H) :
     twoPointOp x y u v w = {q | (w = x ∧ q = u) ∨ (w = y ∧ q = v)} := rfl
+
 @[simp, grind =] theorem mem_twoPointOp_iff {x y u v w q : H} :
     q ∈ twoPointOp x y u v w ↔ (w = x ∧ q = u) ∨ (w = y ∧ q = v) := Iff.rfl
+
 /-- Graph of `twoPointOp x y u v` is `{(x, u), (y, v)}`. -/
 theorem graph_twoPointOp (x y u v : H) :
     graph (twoPointOp x y u v) = {(x, u), (y, v)} := by ext ⟨w, q⟩; simp [Prod.ext_iff]
+
 /-- For distinct inputs `x ≠ y`, `twoPointOp x y u v` is at most single-valued. -/
 theorem isAtMostSingleValued_twoPointOp {x y : H} (hxy : x ≠ y) (u v : H) :
     IsAtMostSingleValued (twoPointOp x y u v) := by
@@ -722,10 +783,13 @@ theorem isAtMostSingleValued_twoPointOp {x y : H} (hxy : x ≠ y) (u v : H) :
   · exact absurd h1 hxy
   · exact absurd h1 hxy.symm
   · rfl
+
 theorem twoPointOp_apply_left {x y : H} (hxy : x ≠ y) (u v : H) :
     twoPointOp x y u v x = {u} := by ext q; simp [hxy, eq_comm]
+
 theorem twoPointOp_apply_right {x y : H} (hxy : x ≠ y) (u v : H) :
     twoPointOp x y u v y = {v} := by ext q; simp [hxy.symm, eq_comm]
+
 theorem twoPointOp_apply_of_ne {x y u v w : H} (hwx : w ≠ x) (hwy : w ≠ y) :
     twoPointOp x y u v w = ∅ := by ext q; simp [hwx, hwy]
 
@@ -788,16 +852,21 @@ end Interpolation
 section TwoDimModel
 
 private abbrev E2 := EuclideanSpace ℝ (ULift.{u} (Fin 2))
+
 private noncomputable def vec2 (a b : ℝ) : E2.{u} :=
   WithLp.toLp 2 fun i ↦ if i.down = 0 then a else b
+
 private lemma vec2_eq_of_any (x : E2.{u}) :
     x = vec2 (x.ofLp (ULift.up 0)) (x.ofLp (ULift.up 1)) := by
   apply (WithLp.ofLp_injective 2); funext ⟨j⟩; fin_cases j <;> simp [vec2]
+
 private lemma vec2_zero : vec2.{u} 0 0 = 0 := by
   apply (WithLp.ofLp_injective 2); funext i; simp [vec2]
+
 private lemma vec2_sub (a₁ b₁ a₂ b₂ : ℝ) :
     vec2.{u} a₁ b₁ - vec2.{u} a₂ b₂ = vec2.{u} (a₁ - a₂) (b₁ - b₂) := by
   apply (WithLp.ofLp_injective 2); funext ⟨j⟩; fin_cases j <;> simp [vec2]
+
 private lemma inner_vec2 (a₁ b₁ a₂ b₂ : ℝ) :
     ⟪vec2.{u} a₁ b₁, vec2.{u} a₂ b₂⟫_ℝ = a₁ * a₂ + b₁ * b₂ := by
   have huniv : (Finset.univ : Finset (ULift.{u} (Fin 2))) = {ULift.up 0, ULift.up 1} := by
@@ -805,21 +874,26 @@ private lemma inner_vec2 (a₁ b₁ a₂ b₂ : ℝ) :
   have hne : (ULift.up 0 : ULift.{u} (Fin 2)) ≠ ULift.up 1 := fun h ↦
     Fin.zero_ne_one (congrArg ULift.down h)
   rw [PiLp.inner_apply, huniv, Finset.sum_pair hne]; simp [vec2, mul_comm]
+
 private lemma norm_sq_vec2 (a b : ℝ) : ‖vec2.{u} a b‖ ^ 2 = a ^ 2 + b ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_vec2]; ring
+
 private lemma vec2_one_zero_ne_zero : vec2.{u} 1 0 ≠ 0 := fun h ↦ by
   have hn := congrArg (fun v : E2.{u} ↦ ‖v‖ ^ 2) h; norm_num [norm_sq_vec2] at hn
+
 private lemma norm_vec2_one_zero : ‖vec2.{u} 1 0‖ = 1 :=
   (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (by rw [norm_sq_vec2]; ring)
 
 private noncomputable def rotScaleFun (z : ℂ) (x : E2.{u}) : E2.{u} :=
   vec2 (z.re * x.ofLp (ULift.up 0) - z.im * x.ofLp (ULift.up 1))
     (z.im * x.ofLp (ULift.up 0) + z.re * x.ofLp (ULift.up 1))
+
 private lemma rotScaleFun_sub (z : ℂ) (x y : E2.{u}) :
     rotScaleFun z x - rotScaleFun z y =
       vec2 (z.re * (x - y).ofLp (ULift.up 0) - z.im * (x - y).ofLp (ULift.up 1))
         (z.im * (x - y).ofLp (ULift.up 0) + z.re * (x - y).ofLp (ULift.up 1)) := by
   dsimp only [rotScaleFun]; rw [vec2_sub]; congr 1 <;> simp <;> ring
+
 private lemma norm_rotScaleFun_sub (z : ℂ) (x y : E2.{u}) :
     ‖rotScaleFun z x - rotScaleFun z y‖ = ‖z‖ * ‖x - y‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp ?_
@@ -829,6 +903,7 @@ private lemma norm_rotScaleFun_sub (z : ℂ) (x y : E2.{u}) :
   have hz : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
     simpa [Complex.normSq_apply, sq] using (Complex.normSq_eq_norm_sq z).symm
   rw [hxy, hz]; ring
+
 private lemma inner_rotScaleFun_sub (z : ℂ) (x y : E2.{u}) :
     ⟪x - y, rotScaleFun z x - rotScaleFun z y⟫_ℝ = z.re * ‖x - y‖ ^ 2 := by
   have hxy_eq := vec2_eq_of_any (x - y)
@@ -888,12 +963,14 @@ theorem exists_hilbertOperator_srg_eq_pair (z : ℂ) :
 
 private noncomputable def originFullOp : E2.{u} → Set E2.{u} :=
   fun x ↦ by classical exact if x = 0 then Set.univ else ∅
+
 private lemma isSetStronglyMonotone_originFullOp (μ : ℝ) :
     IsSetStronglyMonotone μ originFullOp.{u} := by
   intro x y _ _ hu hv
   by_cases hx : x = 0; swap; · simp [originFullOp, hx] at hu
   by_cases hy : y = 0; swap; · simp [originFullOp, hy] at hv
   subst hx; subst hy; simp
+
 private lemma srg_originFullOp : srg originFullOp.{u} = {OnePoint.infty} := by
   have hnot_sv : ¬ IsAtMostSingleValued originFullOp.{u} := by
     rw [isAtMostSingleValued_iff]; push Not
@@ -929,6 +1006,7 @@ theorem classSRG_lipschitzClass {L : ℝ} (hL : 0 ≤ L) :
     change IsSetLipschitz L (ofFun (rotScaleFun.{u} z))
     rintro x y _ _ rfl rfl; rw [norm_rotScaleFun_sub]
     exact mul_le_mul_of_nonneg_right (hz.trans (le_of_eq rfl)) (by positivity [hL])
+
 /-- Finite SRG of `lipschitzClass L` for `0 ≤ L`. -/
 theorem finiteClassSRG_lipschitzClass {L : ℝ} (hL : 0 ≤ L) :
     finiteClassSRG (lipschitzClass.{u} L) = Metric.closedBall (0 : ℂ) L := by
@@ -948,6 +1026,7 @@ theorem classSRG_averagedClass {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 1) :
       dist_eq_norm, sub_zero, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hθ.1),
       Complex.ofReal_sub, Complex.ofReal_one]
     rw [inv_mul_le_iff₀ hθ.1, mul_one]
+
 /-- Finite SRG of `averagedClass θ` for `θ ∈ (0, 1)`. -/
 theorem finiteClassSRG_averagedClass {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 1) :
     finiteClassSRG (averagedClass.{u} θ) = Metric.closedBall ((1 - θ : ℝ) : ℂ) θ := by
@@ -977,6 +1056,7 @@ theorem classSRG_stronglyMonotoneClass (μ : ℝ) :
     · refine mem_classSRG_iff.mpr ⟨HilbertOperator.of originFullOp.{u},
         isSetStronglyMonotone_originFullOp μ, ?_⟩
       rw [srg_hilbertOperator_of, srg_originFullOp]; exact Set.mem_singleton _
+
 /-- Finite SRG of `stronglyMonotoneClass μ`. -/
 theorem finiteClassSRG_stronglyMonotoneClass (μ : ℝ) :
     finiteClassSRG (stronglyMonotoneClass.{u} μ) = {z : ℂ | μ ≤ z.re} := by
@@ -986,6 +1066,7 @@ theorem finiteClassSRG_stronglyMonotoneClass (μ : ℝ) :
 theorem classSRG_monotoneClass :
     classSRG monotoneClass.{u} = ((↑) '' {z : ℂ | 0 ≤ z.re}) ∪ {OnePoint.infty} := by
   rw [← stronglyMonotoneClass_zero, classSRG_stronglyMonotoneClass]
+
 /-- Finite SRG of `monotoneClass`. -/
 theorem finiteClassSRG_monotoneClass :
     finiteClassSRG monotoneClass.{u} = {z : ℂ | 0 ≤ z.re} := by
@@ -1027,6 +1108,7 @@ theorem classSRG_cocoerciveClass {β : ℝ} (hβ : 0 < β) :
         Set.mem_ofPred_eq, Set.mem_singleton_iff, OnePoint.coe_ne_infty, or_false,
         Complex.inv_re, Complex.normSq_eq_norm_sq]
       exact le_div_iff₀ (sq_pos_of_pos (norm_pos_iff.mpr hw))
+
 /-- Finite SRG of `cocoerciveClass β` for `0 < β`. -/
 theorem finiteClassSRG_cocoerciveClass {β : ℝ} (hβ : 0 < β) :
     finiteClassSRG (cocoerciveClass.{u} β) =

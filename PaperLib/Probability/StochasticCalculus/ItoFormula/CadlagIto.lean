@@ -54,6 +54,7 @@ open scoped NNReal ENNReal Topology
 section DiscountedItoHelpers
 
 private abbrev ll (f : ℝ≥0 → ℝ) (s : ℝ≥0) : ℝ := Function.leftLim f s
+
 private abbrev stM (d : ℝ≥0 → ℝ) (hm : Monotone d) (hc : IsCadlag d) : Measure ℝ≥0 :=
   (stieltjesOfCadlagMono d hm hc).measure
 
@@ -69,11 +70,14 @@ private lemma msContLoc {d : ℝ≥0 → ℝ} (hd : IsCadlag d) :
 private lemma nnvIic (t : ℝ≥0) :
     nnvolume.restrict (Iic t) = nnvolume.restrict (Set.Ioc 0 t) := by
   rw [← Set.Icc_bot, ← restrict_Ioc_eq_restrict_Icc]; rfl
+
 private lemma intIic {f : ℝ≥0 → ℝ} (t : ℝ≥0) :
     ∫ s in Iic t, f s ∂nnvolume = ∫ s in Set.Ioc 0 t, f s ∂nnvolume := by rw [nnvIic]
+
 private lemma intOnIic {f : ℝ≥0 → ℝ} (t : ℝ≥0) :
     IntegrableOn f (Iic t) nnvolume ↔ IntegrableOn f (Set.Ioc 0 t) nnvolume := by
   simp only [IntegrableOn, nnvIic]
+
 private lemma intIicSub {g : ℝ≥0 → ℝ} {a b t : ℝ≥0} (hab : a ≤ b) (hb : b ≤ t)
     (hg : IntegrableOn g (Iic t) nnvolume) :
     ∫ s in Iic b, g s ∂nnvolume - ∫ s in Iic a, g s ∂nnvolume =
@@ -86,6 +90,7 @@ private lemma intIicSub {g : ℝ≥0 → ℝ} {a b t : ℝ≥0} (hab : a ≤ b) 
 
 private lemma llLe {d : ℝ≥0 → ℝ} (hd : Monotone d) {s : ℝ≥0} (hs : 0 < s) : ll d s ≤ d s :=
   let : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, hs⟩; hd.leftLim_le le_rfl
+
 private lemma llSub {x d : ℝ≥0 → ℝ} (hx : Continuous x) (hd : IsCadlag d) {s : ℝ≥0}
     (hs : 0 < s) : ll (fun u ↦ x u - d u) s = x s - ll d s :=
   let : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, hs⟩
@@ -1121,11 +1126,13 @@ end DiscountedContDiffIto
 section Witnesses
 
 private def stepHalf (t : ℝ≥0) : ℝ := (t : ℝ) + if (1 / 2 : ℝ≥0) ≤ t then (1 : ℝ) else 0
+
 private lemma monotone_stepHalf : Monotone stepHalf := fun a b hab ↦ add_le_add
   (NNReal.coe_le_coe.mpr hab) (by
     by_cases ha : (1 / 2 : ℝ≥0) ≤ a
     · rw [ite_eq_left ha, ite_eq_left (ha.trans hab)]
     · rw [ite_eq_right ha]; split_ifs <;> norm_num)
+
 private lemma tendsto_stepHalf_left (s : ℝ≥0) :
     Tendsto (fun t : ℝ≥0 ↦ if (1 / 2 : ℝ≥0) ≤ t then (1 : ℝ) else 0) (𝓝[<] s)
       (𝓝 (if (1 / 2 : ℝ≥0) < s then (1 : ℝ) else 0)) := by
@@ -1137,6 +1144,7 @@ private lemma tendsto_stepHalf_left (s : ℝ≥0) :
     exact tendsto_const_nhds.congr' (hmem.mono fun t ht ↦ by
       dsimp only
       rw [ite_eq_right hs, ite_eq_right fun h : (1 / 2 : ℝ≥0) ≤ t ↦ hs (h.trans_lt ht)])
+
 private lemma isCadlag_stepHalf : IsCadlag stepHalf := by
   refine ⟨fun t ↦ NNReal.continuous_coe.continuousAt.continuousWithinAt.add ?_, fun t ↦
     ⟨_, (NNReal.continuous_coe.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).add
@@ -1148,6 +1156,7 @@ private lemma isCadlag_stepHalf : IsCadlag stepHalf := by
   · exact continuousWithinAt_const.congr_of_eventuallyEq (Filter.Eventually.mono
       (nhdsWithin_le_nhds (Iio_mem_nhds (lt_of_not_ge ht)))
       fun _ (hs : _ < 1 / 2) ↦ ite_eq_right hs.not_ge) (ite_eq_right ht)
+
 private lemma leftLim_stepHalf (s : ℝ≥0) (hs : 0 < s) :
     Function.leftLim stepHalf s = (s : ℝ) + if (1 / 2 : ℝ≥0) < s then (1 : ℝ) else 0 :=
   let : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, hs⟩
@@ -1155,34 +1164,52 @@ private lemma leftLim_stepHalf (s : ℝ≥0) (hs : 0 < s) :
     nhdsWithin_le_nhds).add (tendsto_stepHalf_left s))
 
 private abbrev wΩ := ℕ → C(unitInterval, ℝ)
+
 private abbrev w1 : ℝ≥0 → wΩ → ℝ := 1
+
 private lemma wHm (t : ℝ≥0) : StronglyMeasurable (gluedWienerProcess t) :=
   (measurable_gluedWienerProcess t).stronglyMeasurable
+
 private def wℱ : Filtration ℝ≥0 (inferInstance : MeasurableSpace wΩ) :=
   Filtration.natural gluedWienerProcess wHm
+
 private lemma wH : IsFilteredPreBrownianReal wℱ gluedWienerProcess stdWienerInfinitePi :=
   isPreBrownianReal_gluedWienerProcess.isFilteredPreBrownianReal_natural wHm
+
 private def wX (t : ℝ≥0) (ω : wΩ) : ℝ := gluedWienerProcess t ω + t
+
 private def wD (t : ℝ≥0) (_ : wΩ) : ℝ := stepHalf t
+
 private def wR (t : ℝ≥0) (ω : wΩ) : ℝ := wX t ω - wD t ω
+
 private lemma wD_mono : ∀ ω, Monotone (fun t ↦ wD t ω) := fun _ ↦ monotone_stepHalf
+
 private lemma wD_cad : ∀ ω, IsCadlag (fun t ↦ wD t ω) := fun _ ↦ isCadlag_stepHalf
+
 private abbrev wg (ω : wΩ) := stieltjesOfCadlagMono (fun t ↦ wD t ω) (wD_mono ω) (wD_cad ω)
+
 private abbrev wC (ω : wΩ) : Set ℝ≥0 :=
   {s ∈ Set.Ioc 0 (1 : ℝ≥0) | wD s ω = Function.leftLim (fun u ↦ wD u ω) s}
+
 private lemma wX_cont (ω : wΩ) : Continuous (fun t ↦ wX t ω) :=
   (continuous_gluedWienerProcess ω).add NNReal.continuous_coe
+
 private lemma wR_sa : StronglyAdapted wℱ wR := fun t ↦
   ((Filtration.stronglyAdapted_natural wHm t).add stronglyMeasurable_const).sub
     stronglyMeasurable_const
+
 private lemma wR_cad (ω : wΩ) : IsCadlag (fun t ↦ wR t ω) := (wX_cont ω).isCadlag.sub (wD_cad ω)
+
 private lemma w_nontrivial : Nontrivial wΩ := ⟨⟨0, fun _ ↦ ContinuousMap.const unitInterval 1,
   fun h ↦ zero_ne_one (congrArg (fun g : wΩ ↦ g 0 0) h)⟩⟩
+
 private lemma w_σ_int : LocallyBrownianIntegrable wℱ stdWienerInfinitePi 1 :=
   ((brownianIntegrable_const_iff (P := stdWienerInfinitePi)).mpr
     ⟨stronglyMeasurable_const, memLp_const 1⟩).locallyBrownianIntegrable
+
 private lemma w_disc_val (s : ℝ≥0) (ω : wΩ) : disc w1 s ω = Real.exp (-(s : ℝ)) := by
   rw [disc_apply, intIic, intIocEq zero_le]; simp
+
 private lemma wD_jump (s : ℝ≥0) (hs : 0 < s) (ω : wΩ) :
     wD s ω - Function.leftLim (fun u ↦ wD u ω) s = if s = 1 / 2 then (1 : ℝ) else 0 := by
   dsimp only [wD]; rw [leftLim_stepHalf s hs]; dsimp only [stepHalf]
@@ -1191,17 +1218,21 @@ private lemma wD_jump (s : ℝ≥0) (hs : 0 < s) (ω : wΩ) :
   · rw [ite_eq_right hne]; by_cases h1 : (1 / 2 : ℝ≥0) ≤ s
     · rw [ite_eq_left h1, ite_eq_left (lt_of_le_of_ne h1 hne.symm)]; ring
     · rw [ite_eq_right h1, ite_eq_right fun h : (1 / 2 : ℝ≥0) < s ↦ h1 h.le]; ring
+
 private lemma wR_eq (s : ℝ≥0) (ω : wΩ) :
     wR s ω = gluedWienerProcess s ω - if (1 / 2 : ℝ≥0) ≤ s then (1 : ℝ) else 0 := by
   dsimp only [wR, wX, wD, stepHalf]; ring
+
 private lemma wR_ll (ω : wΩ) (s : ℝ≥0) (hs : 0 < s) :
     leftLimProcess wR s ω = gluedWienerProcess s ω - if (1 / 2 : ℝ≥0) < s then (1 : ℝ) else 0 := by
   have : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, hs⟩; rw [leftLimProcess_apply]
   have hsub := ((wX_cont ω).continuousAt.tendsto.mono_left nhdsWithin_le_nhds).sub
     (isCadlag_stepHalf.tendsto_nhdsLT_leftLim s)
   rw [leftLim_stepHalf s hs] at hsub; exact (leftLim_eq_of_tendsto hsub).trans (by dsimp [wX]; ring)
+
 private lemma w_r_int (ω : wΩ) (S : ℝ≥0) : IntegrableOn (fun s ↦ w1 s ω) (Iic S) nnvolume := by
   rw [intOnIic]; exact integrableOn_const (C := (1 : ℝ)) (by simp)
+
 private lemma w_ito_eq : ∀ᵐ ω ∂stdWienerInfinitePi, ∀ t ≤ (1 : ℝ≥0),
     wX t ω = wX 0 ω + wH.localItoIntegral 1 t ω + ∫ s in Iic t, w1 s ω ∂nnvolume := by
   filter_upwards [wH.localItoIntegral_one_indist (.of_forall continuous_gluedWienerProcess)]
@@ -1209,6 +1240,7 @@ private lemma w_ito_eq : ∀ᵐ ω ∂stdWienerInfinitePi, ∀ t ≤ (1 : ℝ≥
   have hI : ∫ s in Iic t, w1 s ω ∂nnvolume = (t : ℝ) := by
     rw [intIic, intIocEq zero_le]; simp
   dsimp only [wX]; rw [gluedWienerProcess_zero, NNReal.coe_zero, add_zero, zero_add, h1 t, hI]
+
 private lemma w_tsum_jump_single (ω : wΩ) (φ : ℝ≥0 → ℝ) :
     ∑' s : Set.Ioc (0 : ℝ≥0) 1, φ s.1 * (wD s.1 ω - Function.leftLim (fun u ↦ wD u ω) s.1) =
       φ (1 / 2) := by
@@ -1216,6 +1248,7 @@ private lemma w_tsum_jump_single (ω : wΩ) (φ : ℝ≥0 → ℝ) :
   rw [tsum_eq_single s0 fun s hs ↦ by
     rw [wD_jump s.1 s.2.1 ω, ite_eq_right (fun heq ↦ hs (Subtype.ext heq)), mul_zero],
     wD_jump s0.1 s0.2.1 ω, ite_eq_left rfl, mul_one]
+
 private lemma w_jump_tsum (ω : wΩ) :
     ∑' s : Set.Ioc (0 : ℝ≥0) 1,
         disc w1 s.1 ω * (Real.exp (wR s.1 ω) - Real.exp (leftLimProcess wR s.1 ω)) =
@@ -1229,10 +1262,12 @@ private lemma w_jump_tsum (ω : wΩ) :
     rw [wR_ll ω s.1 s.2.1, wR_eq]; by_cases h1 : (1 / 2 : ℝ≥0) ≤ s.1
     · rw [ite_eq_left h1, ite_eq_left (lt_of_le_of_ne h1 hne.symm), sub_self, mul_zero]
     · rw [ite_eq_right h1, ite_eq_right (fun h : (1 / 2 : ℝ≥0) < s.1 ↦ h1 h.le), sub_self, mul_zero]
+
 private lemma w_neg_jump (ω : wΩ) :
     Real.exp (-(1 / 2 : ℝ)) * (Real.exp (gluedWienerProcess (1 / 2) ω - 1) -
       Real.exp (gluedWienerProcess (1 / 2) ω)) < 0 :=
   mul_neg_of_pos_of_neg (Real.exp_pos _) (sub_neg.mpr (Real.exp_lt_exp.mpr (by linarith)))
+
 private lemma w_hito : ∀ᵐ ω ∂stdWienerInfinitePi, ∀ t ≤ (1 : ℝ≥0),
     disc w1 t ω * Real.exp (wR t ω) - Real.exp (wR 0 ω) =
       wH.localItoIntegral

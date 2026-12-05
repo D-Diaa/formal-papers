@@ -81,15 +81,18 @@ private lemma combine_moderate_finset {ι : Type*} (s : Finset ι) {P : ι → �
 
 private def ModBd {α : Type*} (S : Set α) (f : ℝ → α → ℝ) : Prop :=
   ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ S, f ε x ≤ c * ε ^ (-(N : ℤ))
+
 private def NegBd {α : Type*} (S : Set α) (f : ℝ → α → ℝ) : Prop :=
   ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ S, f ε x ≤ c * ε ^ q
 
 private lemma ModBd.mono_le {α : Type*} {S : Set α} {f g : ℝ → α → ℝ} (hf : ModBd S f)
     (hle : ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ S, g ε x ≤ f ε x) : ModBd S g :=
   let ⟨N, c, hc, h⟩ := hf; ⟨N, c, hc, fun ε hε x hx ↦ (hle ε hε x hx).trans (h ε hε x hx)⟩
+
 private lemma NegBd.mono_le {α : Type*} {S : Set α} {f g : ℝ → α → ℝ} (hf : NegBd S f)
     (hle : ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ S, g ε x ≤ f ε x) : NegBd S g :=
   fun q ↦ let ⟨c, hc, h⟩ := hf q; ⟨c, hc, fun ε hε x hx ↦ (hle ε hε x hx).trans (h ε hε x hx)⟩
+
 private lemma NegBd.to_modBd {α : Type*} {S : Set α} {f : ℝ → α → ℝ} (hf : NegBd S f) :
     ModBd S f := let ⟨c, hc, h⟩ := hf 0; ⟨0, c, hc, fun ε hε x hx ↦ by simpa using h ε hε x hx⟩
 
@@ -204,31 +207,39 @@ variable {F : Type*} [NormedAddCommGroup F]
 
 /-- A net `v : ℝ → F` is uniformly bounded (`O(1)`) on `Ioc 0 ε₀`. -/
 def IsBoundedNetOn (ε₀ : ℝ) (v : ℝ → F) : Prop := ∃ C > 0, ∀ ε ∈ Ioc 0 ε₀, ‖v ε‖ ≤ C
+
 theorem isBoundedNetOn_def (ε₀ : ℝ) (v : ℝ → F) :
     IsBoundedNetOn ε₀ v = ∃ C > 0, ∀ ε ∈ Ioc 0 ε₀, ‖v ε‖ ≤ C := rfl
+
 @[simp, grind =] theorem isBoundedNetOn_iff {ε₀ : ℝ} {v : ℝ → F} :
     IsBoundedNetOn ε₀ v ↔ ∃ C > 0, ∀ ε ∈ Ioc 0 ε₀, ‖v ε‖ ≤ C := Iff.rfl
 
 /-- A net `v : ℝ → F` is uniformly bounded (`O(1)`) on `Ioc 0 1`. -/
 def IsBoundedNet (v : ℝ → F) : Prop := IsBoundedNetOn 1 v
+
 theorem isBoundedNet_def (v : ℝ → F) :
     IsBoundedNet v = ∃ C > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ C := rfl
+
 @[simp, grind =] theorem isBoundedNet_iff {v : ℝ → F} :
     IsBoundedNet v ↔ ∃ C > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ C := Iff.rfl
 
 /-- A net `v : ℝ → F` is moderate on `Ioc 0 ε₀` if `‖v ε‖ ≤ c * ε ^ (-(N : ℤ))`. -/
 def IsModerateNetOn (ε₀ : ℝ) (v : ℝ → F) : Prop :=
   ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc 0 ε₀, ‖v ε‖ ≤ c * ε ^ (-(N : ℤ))
+
 theorem isModerateNetOn_def (ε₀ : ℝ) (v : ℝ → F) :
     IsModerateNetOn ε₀ v = ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc 0 ε₀, ‖v ε‖ ≤ c * ε ^ (-(N : ℤ)) := rfl
+
 @[simp, grind =] theorem isModerateNetOn_iff {ε₀ : ℝ} {v : ℝ → F} :
     IsModerateNetOn ε₀ v ↔ ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc 0 ε₀, ‖v ε‖ ≤ c * ε ^ (-(N : ℤ)) :=
   Iff.rfl
 
 /-- A net `v : ℝ → F` is moderate on `Ioc 0 1`. -/
 def IsModerateNet (v : ℝ → F) : Prop := IsModerateNetOn 1 v
+
 theorem isModerateNet_def (v : ℝ → F) :
     IsModerateNet v = ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ c * ε ^ (-(N : ℤ)) := rfl
+
 @[simp, grind =] theorem isModerateNet_iff {v : ℝ → F} :
     IsModerateNet v ↔ ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ c * ε ^ (-(N : ℤ)) :=
   Iff.rfl
@@ -236,23 +247,29 @@ theorem isModerateNet_def (v : ℝ → F) :
 /-- A net `v : ℝ → F` is negligible on `Ioc 0 ε₀` if for all `q : ℕ`, `‖v ε‖ ≤ c * ε ^ q`. -/
 def IsNegligibleNetOn (ε₀ : ℝ) (v : ℝ → F) : Prop :=
   ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc 0 ε₀, ‖v ε‖ ≤ c * ε ^ q
+
 theorem isNegligibleNetOn_def (ε₀ : ℝ) (v : ℝ → F) :
     IsNegligibleNetOn ε₀ v = ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc 0 ε₀, ‖v ε‖ ≤ c * ε ^ q := rfl
+
 @[simp, grind =] theorem isNegligibleNetOn_iff {ε₀ : ℝ} {v : ℝ → F} :
     IsNegligibleNetOn ε₀ v ↔ ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc 0 ε₀, ‖v ε‖ ≤ c * ε ^ q := Iff.rfl
 
 /-- A net `v : ℝ → F` is negligible on `Ioc 0 1`. -/
 def IsNegligibleNet (v : ℝ → F) : Prop := IsNegligibleNetOn 1 v
+
 theorem isNegligibleNet_def (v : ℝ → F) :
     IsNegligibleNet v = ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ c * ε ^ q := rfl
+
 @[simp, grind =] theorem isNegligibleNet_iff {v : ℝ → F} :
     IsNegligibleNet v ↔ ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ c * ε ^ q := Iff.rfl
 
 /-- A net `v : ℝ → F` is logarithmically moderate if `‖v ε‖ ≤ c * |Real.log ε|` on `Ioc 0 1`. -/
 def IsLogModerateNet (v : ℝ → F) : Prop :=
   ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ c * |Real.log ε|
+
 theorem isLogModerateNet_def (v : ℝ → F) :
     IsLogModerateNet v = ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ c * |Real.log ε| := rfl
+
 @[simp, grind =] theorem isLogModerateNet_iff {v : ℝ → F} :
     IsLogModerateNet v ↔ ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ c * |Real.log ε| := Iff.rfl
 
@@ -260,9 +277,11 @@ theorem isLogModerateNet_def (v : ℝ → F) :
 `‖v ε‖ ≤ c * (1 + |Real.log ε|)` on `Ioc 0 1`. -/
 def IsLogModerateOneAddNet (v : ℝ → F) : Prop :=
   ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ c * (1 + |Real.log ε|)
+
 theorem isLogModerateOneAddNet_def (v : ℝ → F) :
     IsLogModerateOneAddNet v =
       ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ c * (1 + |Real.log ε|) := rfl
+
 @[simp, grind =] theorem isLogModerateOneAddNet_iff {v : ℝ → F} :
     IsLogModerateOneAddNet v ↔
       ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ‖v ε‖ ≤ c * (1 + |Real.log ε|) := Iff.rfl
@@ -279,14 +298,18 @@ private lemma isNegligibleNet_iff_negBd {v : ℝ → F} :
 
 theorem IsBoundedNetOn.mono {ε₀ ε₁ : ℝ} {v : ℝ → F} (h : ε₁ ≤ ε₀) (hv : IsBoundedNetOn ε₀ v) :
     IsBoundedNetOn ε₁ v := let ⟨C, hC, hbd⟩ := hv; ⟨C, hC, fun ε hε ↦ hbd ε ⟨hε.1, hε.2.trans h⟩⟩
+
 theorem IsModerateNetOn.mono {ε₀ ε₁ : ℝ} {v : ℝ → F} (h : ε₁ ≤ ε₀) (hv : IsModerateNetOn ε₀ v) :
     IsModerateNetOn ε₁ v :=
   let ⟨N, c, hc, hbd⟩ := hv; ⟨N, c, hc, fun ε hε ↦ hbd ε ⟨hε.1, hε.2.trans h⟩⟩
+
 theorem IsNegligibleNetOn.mono {ε₀ ε₁ : ℝ} {v : ℝ → F} (h : ε₁ ≤ ε₀)
     (hv : IsNegligibleNetOn ε₀ v) : IsNegligibleNetOn ε₁ v :=
   fun q ↦ let ⟨c, hc, hbd⟩ := hv q; ⟨c, hc, fun ε hε ↦ hbd ε ⟨hε.1, hε.2.trans h⟩⟩
+
 theorem IsModerateNet.isModerateNetOn {ε₀ : ℝ} {v : ℝ → F} (hε₀ : ε₀ ≤ 1)
     (hv : IsModerateNet v) : IsModerateNetOn ε₀ v := IsModerateNetOn.mono hε₀ hv
+
 theorem IsNegligibleNet.isNegligibleNetOn {ε₀ : ℝ} {v : ℝ → F} (hε₀ : ε₀ ≤ 1)
     (hv : IsNegligibleNet v) : IsNegligibleNetOn ε₀ v := IsNegligibleNetOn.mono hε₀ hv
 
@@ -322,6 +345,7 @@ theorem IsNegligibleNetOn.isNegligibleNet_of_bddOn {ε₀ : ℝ} (hε₀ : 0 < �
 theorem IsLogModerateNet.isLogModerateOneAddNet {v : ℝ → F} (hv : IsLogModerateNet v) :
     IsLogModerateOneAddNet v := let ⟨c, hc, hbd⟩ := hv
   ⟨c, hc, fun ε hε ↦ (hbd ε hε).trans (by nlinarith [abs_nonneg (Real.log ε)])⟩
+
 theorem IsLogModerateOneAddNet.isModerateNet {v : ℝ → F} (hv : IsLogModerateOneAddNet v) :
     IsModerateNet v := by
   obtain ⟨c, hc, hbd⟩ := hv
@@ -329,17 +353,23 @@ theorem IsLogModerateOneAddNet.isModerateNet {v : ℝ → F} (hv : IsLogModerate
   have h1 := Real.log_le_sub_one_of_pos (inv_pos.mpr hε.1)
   rw [abs_of_nonpos (Real.log_nonpos hε.1.le hε.2), ← Real.log_inv, Nat.cast_one, zpow_neg_one]
   linarith
+
 theorem IsLogModerateNet.isModerateNet {v : ℝ → F} (hv : IsLogModerateNet v) : IsModerateNet v :=
   hv.isLogModerateOneAddNet.isModerateNet
+
 theorem IsBoundedNet.isLogModerateOneAddNet {v : ℝ → F} (hv : IsBoundedNet v) :
     IsLogModerateOneAddNet v := let ⟨C, hC, hbd⟩ := hv; ⟨C, hC, fun ε hε ↦ (hbd ε hε).trans
   (le_mul_of_one_le_right hC.le (by linarith [abs_nonneg (Real.log ε)]))⟩
+
 theorem IsBoundedNet.isModerateNet {v : ℝ → F} (hv : IsBoundedNet v) : IsModerateNet v :=
   hv.isLogModerateOneAddNet.isModerateNet
+
 theorem IsNegligibleNet.isBoundedNet {v : ℝ → F} (hv : IsNegligibleNet v) : IsBoundedNet v :=
   let ⟨c, hc, hbd⟩ := hv 0; ⟨c, hc, fun ε hε ↦ by simpa using hbd ε hε⟩
+
 theorem IsNegligibleNet.isLogModerateOneAddNet {v : ℝ → F} (hv : IsNegligibleNet v) :
     IsLogModerateOneAddNet v := hv.isBoundedNet.isLogModerateOneAddNet
+
 theorem IsNegligibleNet.isModerateNet {v : ℝ → F} (hv : IsNegligibleNet v) : IsModerateNet v :=
   hv.isBoundedNet.isModerateNet
 
@@ -394,39 +424,50 @@ theorem isModerateNet_exp_mul_norm_of_isLogModerateNet (T : ℝ) {v : ℝ → F}
   isModerateNet_exp_mul_norm_of_isLogModerateOneAddNet T hv.isLogModerateOneAddNet
 
 theorem isModerateNet_zero : IsModerateNet (0 : ℝ → F) := ⟨0, 1, one_pos, fun _ _ ↦ by simp⟩
+
 theorem isModerateNet_const (x : F) : IsModerateNet (fun _ : ℝ ↦ x) :=
   ⟨0, ‖x‖ + 1, by positivity, fun _ _ ↦ by simp⟩
+
 theorem IsModerateNet.mono_norm {G : Type*} [NormedAddCommGroup G] {v : ℝ → F} {w : ℝ → G}
     (hv : IsModerateNet v) (h : ∀ ε ∈ Ioc (0 : ℝ) 1, ‖w ε‖ ≤ ‖v ε‖) : IsModerateNet w :=
   isModerateNet_iff_modBd.mpr ((isModerateNet_iff_modBd.mp hv).mono_le fun ε hε _ _ ↦ h ε hε)
+
 theorem IsModerateNet.norm {v : ℝ → F} (hv : IsModerateNet v) : IsModerateNet (fun ε ↦ ‖v ε‖) :=
   hv.mono_norm fun _ _ ↦ by rw [Real.norm_of_nonneg (norm_nonneg _)]
+
 theorem IsModerateNet.add {u v : ℝ → F} (hu : IsModerateNet u) (hv : IsModerateNet v) :
     IsModerateNet (u + v) := isModerateNet_iff_modBd.mpr ((modBd_add (isModerateNet_iff_modBd.mp hu)
   (isModerateNet_iff_modBd.mp hv)).mono_le fun ε _ _ _ ↦ norm_add_le (u ε) (v ε))
+
 theorem IsModerateNet.neg {v : ℝ → F} (hv : IsModerateNet v) : IsModerateNet (-v) :=
   hv.mono_norm fun _ _ ↦ by simp
+
 theorem IsModerateNet.sub {u v : ℝ → F} (hu : IsModerateNet u) (hv : IsModerateNet v) :
     IsModerateNet (u - v) := by rw [sub_eq_add_neg]; exact hu.add hv.neg
+
 theorem IsModerateNet.smul {𝕜 : Type*} [NormedRing 𝕜] [Module 𝕜 F] [IsBoundedSMul 𝕜 F]
     (a : 𝕜) {v : ℝ → F} (hv : IsModerateNet v) : IsModerateNet (a • v) :=
   isModerateNet_iff_modBd.mpr ((modBd_const_mul (norm_nonneg a)
     (isModerateNet_iff_modBd.mp hv)).mono_le fun ε _ _ _ ↦ norm_smul_le a (v ε))
+
 theorem IsModerateNet.smul_net {𝕜 : Type*} [NormedRing 𝕜] [Module 𝕜 F] [IsBoundedSMul 𝕜 F]
     {a : ℝ → 𝕜} {v : ℝ → F} (ha : IsModerateNet a) (hv : IsModerateNet v) :
     IsModerateNet (fun ε ↦ a ε • v ε) := isModerateNet_iff_modBd.mpr (modBd_mul zero_le_one
   (fun ε _ _ _ ↦ by simpa using norm_smul_le (a ε) (v ε)) (fun _ _ ↦ norm_nonneg _)
   (fun _ _ ↦ norm_nonneg _) (isModerateNet_iff_modBd.mp ha) (isModerateNet_iff_modBd.mp hv))
+
 theorem IsModerateNet.sum {ι : Type*} (s : Finset ι) {v : ι → ℝ → F}
     (hv : ∀ i ∈ s, IsModerateNet (v i)) : IsModerateNet (∑ i ∈ s, v i) := by
   classical
   exact Finset.sum_induction v (fun w ↦ IsModerateNet w)
     (fun _ _ ↦ IsModerateNet.add) isModerateNet_zero hv
+
 theorem IsModerateNet.mul {R : Type*} [NormedRing R] {u v : ℝ → R}
     (hu : IsModerateNet u) (hv : IsModerateNet v) : IsModerateNet (u * v) :=
   isModerateNet_iff_modBd.mpr (modBd_mul zero_le_one
     (fun ε _ _ _ ↦ by simpa using norm_mul_le (u ε) (v ε)) (fun _ _ ↦ norm_nonneg _)
     (fun _ _ ↦ norm_nonneg _) (isModerateNet_iff_modBd.mp hu) (isModerateNet_iff_modBd.mp hv))
+
 theorem IsModerateNet.bilinear {𝕜 F₁ F₂ F₃ : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁] [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂]
     [NormedAddCommGroup F₃] [NormedSpace 𝕜 F₃] (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃)
@@ -437,24 +478,31 @@ theorem IsModerateNet.bilinear {𝕜 F₁ F₂ F₃ : Type*} [NontriviallyNormed
 
 theorem isNegligibleNet_zero : IsNegligibleNet (0 : ℝ → F) :=
   fun _ ↦ ⟨1, one_pos, fun _ hε ↦ by simpa using pow_nonneg hε.1.le _⟩
+
 theorem IsNegligibleNet.mono_norm {G : Type*} [NormedAddCommGroup G] {v : ℝ → F} {w : ℝ → G}
     (hv : IsNegligibleNet v) (h : ∀ ε ∈ Ioc (0 : ℝ) 1, ‖w ε‖ ≤ ‖v ε‖) : IsNegligibleNet w :=
   isNegligibleNet_iff_negBd.mpr ((isNegligibleNet_iff_negBd.mp hv).mono_le fun ε hε _ _ ↦ h ε hε)
+
 theorem IsNegligibleNet.norm {v : ℝ → F} (hv : IsNegligibleNet v) :
     IsNegligibleNet (fun ε ↦ ‖v ε‖) :=
   hv.mono_norm fun _ _ ↦ by rw [Real.norm_of_nonneg (norm_nonneg _)]
+
 theorem IsNegligibleNet.add {u v : ℝ → F} (hu : IsNegligibleNet u) (hv : IsNegligibleNet v) :
     IsNegligibleNet (u + v) := isNegligibleNet_iff_negBd.mpr ((negBd_add
   (isNegligibleNet_iff_negBd.mp hu) (isNegligibleNet_iff_negBd.mp hv)).mono_le
   fun ε _ _ _ ↦ norm_add_le (u ε) (v ε))
+
 theorem IsNegligibleNet.neg {v : ℝ → F} (hv : IsNegligibleNet v) : IsNegligibleNet (-v) :=
   hv.mono_norm fun _ _ ↦ by simp
+
 theorem IsNegligibleNet.sub {u v : ℝ → F} (hu : IsNegligibleNet u) (hv : IsNegligibleNet v) :
     IsNegligibleNet (u - v) := by rw [sub_eq_add_neg]; exact hu.add hv.neg
+
 theorem IsNegligibleNet.smul {𝕜 : Type*} [NormedRing 𝕜] [Module 𝕜 F] [IsBoundedSMul 𝕜 F]
     (a : 𝕜) {v : ℝ → F} (hv : IsNegligibleNet v) : IsNegligibleNet (a • v) :=
   isNegligibleNet_iff_negBd.mpr ((negBd_const_mul (norm_nonneg a)
     (isNegligibleNet_iff_negBd.mp hv)).mono_le fun ε _ _ _ ↦ norm_smul_le a (v ε))
+
 theorem IsNegligibleNet.sum {ι : Type*} (s : Finset ι) {v : ι → ℝ → F}
     (hv : ∀ i ∈ s, IsNegligibleNet (v i)) : IsNegligibleNet (∑ i ∈ s, v i) := by
   classical
@@ -491,14 +539,18 @@ theorem IsNegligibleNet.mul_isModerateNet {R : Type*} [NormedRing R] {u v : ℝ 
     (isModerateNet_iff_modBd.mp hv) (isNegligibleNet_iff_negBd.mp hu))
 
 theorem isLogModerateNet_zero : IsLogModerateNet (0 : ℝ → F) := ⟨1, one_pos, fun _ _ ↦ by simp⟩
+
 theorem IsLogModerateNet.add {u v : ℝ → F} (hu : IsLogModerateNet u) (hv : IsLogModerateNet v) :
     IsLogModerateNet (u + v) := let ⟨c₁, hc₁, h₁⟩ := hu; let ⟨c₂, hc₂, h₂⟩ := hv
   ⟨c₁ + c₂, add_pos hc₁ hc₂, fun ε hε ↦
     (norm_add_le _ _).trans ((add_le_add (h₁ ε hε) (h₂ ε hε)).trans (by rw [add_mul]))⟩
+
 theorem IsLogModerateNet.neg {v : ℝ → F} (hv : IsLogModerateNet v) : IsLogModerateNet (-v) :=
   let ⟨c, hc, hbd⟩ := hv; ⟨c, hc, fun ε hε ↦ by simpa using hbd ε hε⟩
+
 theorem IsLogModerateNet.sub {u v : ℝ → F} (hu : IsLogModerateNet u) (hv : IsLogModerateNet v) :
     IsLogModerateNet (u - v) := by rw [sub_eq_add_neg]; exact hu.add hv.neg
+
 theorem IsLogModerateNet.smul {𝕜 : Type*} [NormedRing 𝕜] [Module 𝕜 F] [IsBoundedSMul 𝕜 F]
     (a : 𝕜) {v : ℝ → F} (hv : IsLogModerateNet v) : IsLogModerateNet (a • v) :=
   let ⟨c, hc, hbd⟩ := hv; ⟨(‖a‖ + 1) * c, by positivity, fun ε hε ↦ by
@@ -509,19 +561,24 @@ theorem IsLogModerateNet.smul {𝕜 : Type*} [NormedRing 𝕜] [Module 𝕜 F] [
 
 theorem isLogModerateOneAddNet_zero : IsLogModerateOneAddNet (0 : ℝ → F) :=
   ⟨1, one_pos, fun _ _ ↦ by simp only [Pi.zero_apply, norm_zero, one_mul]; positivity⟩
+
 theorem isLogModerateOneAddNet_const (x : F) : IsLogModerateOneAddNet (fun _ : ℝ ↦ x) :=
   (isBoundedNet_iff.mpr ⟨‖x‖ + 1, by positivity, fun _ _ ↦ by linarith⟩).isLogModerateOneAddNet
+
 theorem IsLogModerateOneAddNet.add {u v : ℝ → F} (hu : IsLogModerateOneAddNet u)
     (hv : IsLogModerateOneAddNet v) : IsLogModerateOneAddNet (u + v) :=
   let ⟨c₁, hc₁, h₁⟩ := hu; let ⟨c₂, hc₂, h₂⟩ := hv
   ⟨c₁ + c₂, add_pos hc₁ hc₂, fun ε hε ↦
     (norm_add_le _ _).trans ((add_le_add (h₁ ε hε) (h₂ ε hε)).trans (by rw [add_mul]))⟩
+
 theorem IsLogModerateOneAddNet.neg {v : ℝ → F} (hv : IsLogModerateOneAddNet v) :
     IsLogModerateOneAddNet (-v) :=
   let ⟨c, hc, hbd⟩ := hv; ⟨c, hc, fun ε hε ↦ by simpa using hbd ε hε⟩
+
 theorem IsLogModerateOneAddNet.sub {u v : ℝ → F} (hu : IsLogModerateOneAddNet u)
     (hv : IsLogModerateOneAddNet v) : IsLogModerateOneAddNet (u - v) := by
   rw [sub_eq_add_neg]; exact hu.add hv.neg
+
 theorem IsLogModerateOneAddNet.smul {𝕜 : Type*} [NormedRing 𝕜] [Module 𝕜 F] [IsBoundedSMul 𝕜 F]
     (a : 𝕜) {v : ℝ → F} (hv : IsLogModerateOneAddNet v) : IsLogModerateOneAddNet (a • v) :=
   let ⟨c, hc, hbd⟩ := hv; ⟨(‖a‖ + 1) * c, by positivity, fun ε hε ↦ by
@@ -580,9 +637,11 @@ variable {E F : Type*} [NormedAddCommGroup F]
 /-- Uniform `L^∞`-logarithmic moderateness: `‖v ε x‖ ≤ c * |Real.log ε|` on `Ioc 0 1 ×ˢ univ`. -/
 def IsLogModerateLInftyNet (v : ℝ → E → F) : Prop :=
   ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x : E, ‖v ε x‖ ≤ c * |Real.log ε|
+
 theorem isLogModerateLInftyNet_def (v : ℝ → E → F) :
     IsLogModerateLInftyNet v =
       ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x : E, ‖v ε x‖ ≤ c * |Real.log ε| := rfl
+
 @[simp, grind =] theorem isLogModerateLInftyNet_iff {v : ℝ → E → F} :
     IsLogModerateLInftyNet v ↔
       ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x : E, ‖v ε x‖ ≤ c * |Real.log ε| := Iff.rfl
@@ -602,10 +661,12 @@ def IsModerateSmoothNet (v : ℝ → E → F) : Prop :=
   (∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (v ε)) ∧
     ∀ K : Set E, IsCompact K → ∀ k : ℕ, ∃ N : ℕ, ∃ c > 0,
       ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (v ε) x‖ ≤ c * ε ^ (-(N : ℤ))
+
 theorem isModerateSmoothNet_def (v : ℝ → E → F) :
     IsModerateSmoothNet v = ((∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (v ε)) ∧
       ∀ K : Set E, IsCompact K → ∀ k : ℕ, ∃ N : ℕ, ∃ c > 0,
         ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (v ε) x‖ ≤ c * ε ^ (-(N : ℤ))) := rfl
+
 @[simp, grind =] theorem isModerateSmoothNet_iff {v : ℝ → E → F} :
     IsModerateSmoothNet v ↔ (∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (v ε)) ∧
       ∀ K : Set E, IsCompact K → ∀ k : ℕ, ∃ N : ℕ, ∃ c > 0,
@@ -617,10 +678,12 @@ def IsNegligibleSmoothNet (v : ℝ → E → F) : Prop :=
   (∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (v ε)) ∧
     ∀ K : Set E, IsCompact K → ∀ k q : ℕ, ∃ c > 0,
       ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (v ε) x‖ ≤ c * ε ^ q
+
 theorem isNegligibleSmoothNet_def (v : ℝ → E → F) :
     IsNegligibleSmoothNet v = ((∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (v ε)) ∧
       ∀ K : Set E, IsCompact K → ∀ k q : ℕ, ∃ c > 0,
         ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (v ε) x‖ ≤ c * ε ^ q) := rfl
+
 @[simp, grind =] theorem isNegligibleSmoothNet_iff {v : ℝ → E → F} :
     IsNegligibleSmoothNet v ↔ (∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (v ε)) ∧
       ∀ K : Set E, IsCompact K → ∀ k q : ℕ, ∃ c > 0,
@@ -629,9 +692,11 @@ theorem isNegligibleSmoothNet_def (v : ℝ → E → F) :
 theorem IsNegligibleSmoothNet.isModerateSmoothNet {v : ℝ → E → F}
     (hv : IsNegligibleSmoothNet v) : IsModerateSmoothNet v :=
   ⟨hv.1, fun K hK k ↦ NegBd.to_modBd (hv.2 K hK k)⟩
+
 theorem IsModerateSmoothNet.eval {v : ℝ → E → F} (hv : IsModerateSmoothNet v) (x : E) :
     IsModerateNet (fun ε ↦ v ε x) := let ⟨N, c, hc, hbd⟩ := hv.2 {x} isCompact_singleton 0
   ⟨N, c, hc, fun ε hε ↦ by simpa [norm_iteratedFDeriv_zero] using hbd ε hε x rfl⟩
+
 theorem IsNegligibleSmoothNet.eval {v : ℝ → E → F} (hv : IsNegligibleSmoothNet v) (x : E) :
     IsNegligibleNet (fun ε ↦ v ε x) := fun q ↦
   let ⟨c, hc, hbd⟩ := hv.2 {x} isCompact_singleton 0 q
@@ -639,6 +704,7 @@ theorem IsNegligibleSmoothNet.eval {v : ℝ → E → F} (hv : IsNegligibleSmoot
 
 theorem isModerateSmoothNet_zero : IsModerateSmoothNet (0 : ℝ → E → F) :=
   ⟨fun _ _ ↦ contDiff_const, fun _ _ _ ↦ ⟨0, 1, one_pos, fun _ _ _ _ ↦ by simp⟩⟩
+
 theorem isModerateSmoothNet_of_contDiff {f : E → F} (hf : ContDiff ℝ ∞ f) :
     IsModerateSmoothNet (fun _ ↦ f) := ⟨fun _ _ ↦ hf, fun K hK k ↦ by
   have hcont : ContinuousOn (fun x ↦ ‖iteratedFDeriv ℝ k f x‖) K :=
@@ -646,26 +712,32 @@ theorem isModerateSmoothNet_of_contDiff {f : E → F} (hf : ContDiff ℝ ∞ f) 
   obtain ⟨M, hM⟩ := hK.bddAbove_image hcont
   exact ⟨0, max M 0 + 1, by positivity, fun _ _ x hx ↦ by
     simpa using (hM ⟨x, hx, rfl⟩).trans ((le_max_left M 0).trans (by linarith))⟩⟩
+
 theorem isModerateSmoothNet_const (y : F) : IsModerateSmoothNet (fun _ : ℝ ↦ fun _ : E ↦ y) :=
   isModerateSmoothNet_of_contDiff contDiff_const
+
 theorem IsModerateSmoothNet.add {u v : ℝ → E → F} (hu : IsModerateSmoothNet u)
     (hv : IsModerateSmoothNet v) : IsModerateSmoothNet (u + v) :=
   ⟨fun ε hε ↦ (hu.1 ε hε).add (hv.1 ε hε), fun K hK k ↦
     (modBd_add (hu.2 K hK k) (hv.2 K hK k)).mono_le fun ε hε x _ ↦
       norm_iteratedFDeriv_add_le' (hu.1 ε hε) (hv.1 ε hε) k x⟩
+
 theorem IsModerateSmoothNet.neg {v : ℝ → E → F} (hv : IsModerateSmoothNet v) :
     IsModerateSmoothNet (-v) :=
   ⟨fun ε hε ↦ (hv.1 ε hε).neg, fun K hK k ↦ ModBd.mono_le (hv.2 K hK k) fun _ _ _ _ ↦ by
     change ‖iteratedFDeriv ℝ k (-v _) _‖ ≤ _; rw [iteratedFDeriv_neg, Pi.neg_apply, norm_neg]⟩
+
 theorem IsModerateSmoothNet.sub {u v : ℝ → E → F} (hu : IsModerateSmoothNet u)
     (hv : IsModerateSmoothNet v) : IsModerateSmoothNet (u - v) := by
   rw [sub_eq_add_neg]; exact hu.add hv.neg
+
 theorem IsModerateSmoothNet.smul {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra ℝ 𝕜]
     [NormedSpace 𝕜 F] [IsScalarTower ℝ 𝕜 F] (a : 𝕜) {v : ℝ → E → F}
     (hv : IsModerateSmoothNet v) : IsModerateSmoothNet (a • v) :=
   ⟨fun ε hε ↦ (hv.1 ε hε).const_smul a, fun K hK k ↦
     (modBd_const_mul (norm_nonneg a) (hv.2 K hK k)).mono_le fun ε hε x _ ↦
       (norm_iteratedFDeriv_const_smul_le' a (hv.1 ε hε) k x).le⟩
+
 theorem IsModerateSmoothNet.smul_net {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra ℝ 𝕜]
     [NormedSpace 𝕜 F] [IsScalarTower ℝ 𝕜 F] {a : ℝ → 𝕜} {v : ℝ → E → F}
     (ha : IsModerateNet a) (hv : IsModerateSmoothNet v) :
@@ -675,6 +747,7 @@ theorem IsModerateSmoothNet.smul_net {𝕜 : Type*} [NontriviallyNormedField �
     rw [norm_iteratedFDeriv_const_smul_le' (a ε) (hv.1 ε hε) k x, one_mul])
     (fun _ _ ↦ norm_nonneg _) (fun _ _ ↦ norm_nonneg _)
     (let ⟨N, c, hc, h⟩ := ha; ⟨N, c, hc, fun ε hε _ _ ↦ h ε hε⟩) (hv.2 K hK k)⟩
+
 theorem IsModerateSmoothNet.smul_smooth {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra ℝ 𝕜]
     [NormedSpace 𝕜 F] [IsScalarTower ℝ 𝕜 F] {a : ℝ → E → 𝕜} {v : ℝ → E → F}
     (ha : IsModerateSmoothNet a) (hv : IsModerateSmoothNet v) :
@@ -683,6 +756,7 @@ theorem IsModerateSmoothNet.smul_smooth {𝕜 : Type*} [NontriviallyNormedField 
     (modBd_leibniz (fun i _ ↦ ha.2 K hK i) (fun i _ ↦ hv.2 K hK i)
       (fun _ _ _ ↦ norm_nonneg _) (fun _ _ _ ↦ norm_nonneg _)).mono_le fun ε hε x _ ↦
         norm_iteratedFDeriv_smul_le (ha.1 ε hε) (hv.1 ε hε) x (by simp)⟩
+
 theorem IsModerateSmoothNet.mul {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
     {u v : ℝ → E → R} (hu : IsModerateSmoothNet u) (hv : IsModerateSmoothNet v) :
     IsModerateSmoothNet (u * v) :=
@@ -690,6 +764,7 @@ theorem IsModerateSmoothNet.mul {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
     (modBd_leibniz (fun i _ ↦ hu.2 K hK i) (fun i _ ↦ hv.2 K hK i)
       (fun _ _ _ ↦ norm_nonneg _) (fun _ _ _ ↦ norm_nonneg _)).mono_le fun ε hε x _ ↦
         norm_iteratedFDeriv_mul_le (hu.1 ε hε) (hv.1 ε hε) x (by simp)⟩
+
 theorem IsModerateSmoothNet.sum {ι : Type*} (s : Finset ι) {v : ι → ℝ → E → F}
     (hv : ∀ i ∈ s, IsModerateSmoothNet (v i)) : IsModerateSmoothNet (∑ i ∈ s, v i) := by
   classical
@@ -699,18 +774,22 @@ theorem IsModerateSmoothNet.sum {ι : Type*} (s : Finset ι) {v : ι → ℝ →
 theorem isNegligibleSmoothNet_zero : IsNegligibleSmoothNet (0 : ℝ → E → F) :=
   ⟨fun _ _ ↦ contDiff_const, fun _ _ _ q ↦
     ⟨1, one_pos, fun _ hε _ _ ↦ by simpa using pow_nonneg hε.1.le q⟩⟩
+
 theorem IsNegligibleSmoothNet.add {u v : ℝ → E → F} (hu : IsNegligibleSmoothNet u)
     (hv : IsNegligibleSmoothNet v) : IsNegligibleSmoothNet (u + v) :=
   ⟨fun ε hε ↦ (hu.1 ε hε).add (hv.1 ε hε), fun K hK k ↦
     (negBd_add (hu.2 K hK k) (hv.2 K hK k)).mono_le fun ε hε x _ ↦
       norm_iteratedFDeriv_add_le' (hu.1 ε hε) (hv.1 ε hε) k x⟩
+
 theorem IsNegligibleSmoothNet.neg {v : ℝ → E → F} (hv : IsNegligibleSmoothNet v) :
     IsNegligibleSmoothNet (-v) :=
   ⟨fun ε hε ↦ (hv.1 ε hε).neg, fun K hK k ↦ NegBd.mono_le (hv.2 K hK k) fun _ _ _ _ ↦ by
     change ‖iteratedFDeriv ℝ k (-v _) _‖ ≤ _; rw [iteratedFDeriv_neg, Pi.neg_apply, norm_neg]⟩
+
 theorem IsNegligibleSmoothNet.sub {u v : ℝ → E → F} (hu : IsNegligibleSmoothNet u)
     (hv : IsNegligibleSmoothNet v) : IsNegligibleSmoothNet (u - v) := by
   rw [sub_eq_add_neg]; exact hu.add hv.neg
+
 theorem IsNegligibleSmoothNet.smul {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra ℝ 𝕜]
     [NormedSpace 𝕜 F] [IsScalarTower ℝ 𝕜 F] (a : 𝕜) {v : ℝ → E → F}
     (hv : IsNegligibleSmoothNet v) : IsNegligibleSmoothNet (a • v) :=

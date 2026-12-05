@@ -148,7 +148,9 @@ end LinearFluxLocal2D
 section Mesh2D
 
 private lemma fin3_ne_add_one (a : Fin 3) : a ≠ a + 1 := by fin_cases a <;> decide
+
 private lemma fin3_ne_add_two (a : Fin 3) : a ≠ a + 2 := by fin_cases a <;> decide
+
 private lemma fin3_add_one_ne_add_two (a : Fin 3) : a + 1 ≠ a + 2 := by fin_cases a <;> decide
 
 private lemma third_vertex_unique_fin3 {a c : Fin 3} (hac : a ≠ c) :

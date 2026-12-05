@@ -82,16 +82,20 @@ theorem partialId_univ : partialId (Set.univ : Set X) = 1 :=
       rw [mem_idempotents_iff_eq_partialId.mp
         (Pseudogroup.one_mem_idempotents (P := PartialPerm X))]
       exact partialId_le_partialId_iff.mpr (Set.subset_univ _))
+
 /-- The domain of the identity partial bijection `1 : PartialPerm X` is `Set.univ`. -/
 @[simp, grind =]
 theorem dom_one : (1 : PartialPerm X).dom = Set.univ := by rw [← partialId_univ, dom_partialId]
+
 /-- The range of the identity partial bijection `1 : PartialPerm X` is `Set.univ`. -/
 @[simp, grind =]
 theorem ran_one : (1 : PartialPerm X).ran = Set.univ := by rw [← partialId_univ, ran_partialId]
+
 /-- Evaluation of `(1 : PartialPerm X).toPEquiv` at `x` yields `some x`. -/
 @[grind =]
 theorem toPEquiv_one_apply (x : X) : (1 : PartialPerm X).toPEquiv x = some x := by
   rw [← partialId_univ, toPEquiv_partialId_eq_some_iff]; exact ⟨trivial, rfl⟩
+
 /-- Graph membership characterization for the identity partial bijection `1 : PartialPerm X`. -/
 theorem mem_toPEquiv_one_iff {x y : X} : y ∈ (1 : PartialPerm X).toPEquiv x ↔ x = y := by
   rw [← partialId_univ, mem_toPEquiv_partialId_iff]; exact ⟨And.right, fun h ↦ ⟨trivial, h⟩⟩
@@ -104,31 +108,40 @@ def closure (s : Set S) : InverseSubsemigroup S where
   carrier := {x : S | ∀ T : InverseSubsemigroup S, s ⊆ T → x ∈ T}
   mul_mem' {_ _} ha hb T hT := T.mul_mem (ha T hT) (hb T hT)
   star_mem' {_} ha T hT := T.star_mem (ha T hT)
+
 lemma closure_def (s : Set S) :
     (closure s : Set S) = {x : S | ∀ T : InverseSubsemigroup S, s ⊆ T → x ∈ T} := rfl
+
 @[simp, grind =]
 theorem mem_closure_iff {s : Set S} {x : S} :
     x ∈ closure s ↔ ∀ T : InverseSubsemigroup S, s ⊆ T → x ∈ T := Iff.rfl
+
 /-- Every generating subset `s` is contained in `closure s`. -/
 theorem subset_closure {s : Set S} : s ⊆ closure s := fun _ hx _ hT ↦ hT hx
+
 /-- Galois characterization: `closure s ≤ T ↔ s ⊆ T`. -/
 @[simp, grind =]
 theorem closure_le {s : Set S} {T : InverseSubsemigroup S} : closure s ≤ T ↔ s ⊆ T :=
   ⟨fun h ↦ subset_closure.trans h, fun h _ hx ↦ hx T h⟩
+
 /-- If `s ⊆ T`, then `closure s ≤ T`. -/
 theorem closure_min {s : Set S} {T : InverseSubsemigroup S} (h : s ⊆ T) : closure s ≤ T :=
   closure_le.mpr h
+
 /-- Monotonicity of `InverseSubsemigroup.closure`. -/
 theorem closure_mono {s t : Set S} (h : s ⊆ t) : closure s ≤ closure t :=
   closure_min (h.trans subset_closure)
+
 /-- The closure of a subset bounded by `T` and containing `T` equals `T`. -/
 theorem closure_eq_of_le {s : Set S} {T : InverseSubsemigroup S} (h₁ : s ⊆ T)
     (h₂ : (T : Set S) ⊆ closure s) : closure s = T :=
   le_antisymm (closure_min h₁) h₂
+
 /-- The closure of the carrier of an inverse subsemigroup is itself. -/
 @[simp, grind =]
 theorem closure_coe_eq (T : InverseSubsemigroup S) : closure (T : Set S) = T :=
   closure_eq_of_le Set.Subset.rfl subset_closure
+
 /-- Structural induction principle for membership in `InverseSubsemigroup.closure s`. -/
 @[elab_as_elim]
 theorem closure_induction {s : Set S} {p : S → Prop} (mem : ∀ x ∈ s, p x)
@@ -192,6 +205,7 @@ lemma rho_def (hS : IsLeftAmple S) (a x : S) :
     (rho hS a).toPEquiv x =
       (have := Classical.propDecidable (x ∈ leftIdeal (hS.plus a))
        if x ∈ leftIdeal (hS.plus a) then some (x * a) else none) := rfl
+
 /-- Evaluation characterization for `(LeftAmple.rho hS a).toPEquiv x = some y`. -/
 @[simp, grind =]
 theorem toPEquiv_rho_eq_some_iff (hS : IsLeftAmple S) {a x y : S} :
@@ -201,37 +215,45 @@ theorem toPEquiv_rho_eq_some_iff (hS : IsLeftAmple S) {a x y : S} :
   by_cases hx : x ∈ leftIdeal (hS.plus a)
   · simp only [hx, ↓reduceIte, Option.some.injEq, true_and, eq_comm]
   · simp only [hx, ↓reduceIte, reduceCtorEq, false_and]
+
 /-- Graph membership characterization for `LeftAmple.rho hS a`. -/
 @[grind =]
 theorem mem_toPEquiv_rho_iff (hS : IsLeftAmple S) {a x y : S} :
     y ∈ (rho hS a).toPEquiv x ↔ x ∈ leftIdeal (hS.plus a) ∧ y = x * a :=
   toPEquiv_rho_eq_some_iff hS
+
 /-- On its domain $S a^+$, `(rho hS a).toPEquiv` maps `x` to `some (x * a)`. -/
 theorem rho_apply_of_mem (hS : IsLeftAmple S) {a x : S} (hx : x ∈ leftIdeal (hS.plus a)) :
     (rho hS a).toPEquiv x = some (x * a) := (toPEquiv_rho_eq_some_iff hS).mpr ⟨hx, rfl⟩
+
 /-- Outside its domain $S a^+$, `(rho hS a).toPEquiv` returns `none`. -/
 theorem rho_apply_of_notMem (hS : IsLeftAmple S) {a x : S} (hx : x ∉ leftIdeal (hS.plus a)) :
     (rho hS a).toPEquiv x = none := by classical rw [rho_def]; simp only [hx, ↓reduceIte]
+
 /-- Evaluation of `rho hS a` on a typical domain element $s a^+$ yields $s a$. -/
 @[simp, grind =]
 theorem rho_apply_mul_plus (hS : IsLeftAmple S) (s a : S) :
     (rho hS a).toPEquiv (s * hS.plus a) = some (s * a) := by
   rw [rho_apply_of_mem hS (mul_mem_leftIdeal s (hS.plus a)), mul_assoc, hS.plus_mul_self]
+
 /-- Inverse evaluation of `rho hS a` on a typical range element $s a$ yields $s a^+$. -/
 @[simp, grind =]
 theorem rho_symm_apply_mul (hS : IsLeftAmple S) (s a : S) :
     (rho hS a).toPEquiv.symm (s * a) = some (s * hS.plus a) :=
   Option.mem_def.mp ((PEquiv.mem_iff_mem (rho hS a).toPEquiv).mpr
     (Option.mem_def.mpr (rho_apply_mul_plus hS s a)))
+
 /-- Evaluation of `(star (rho hS a)).toPEquiv` on a typical range element $s a$ yields $s a^+$. -/
 theorem star_rho_apply_mul (hS : IsLeftAmple S) (s a : S) :
     (star (rho hS a)).toPEquiv (s * a) = some (s * hS.plus a) := rho_symm_apply_mul hS s a
+
 /-- The domain of $\rho_a$ is the principal left ideal $S a^+$. -/
 @[simp, grind =]
 theorem dom_rho (hS : IsLeftAmple S) (a : S) : (rho hS a).dom = leftIdeal (hS.plus a) :=
   Set.ext fun x ↦ by
     simp only [PartialPerm.mem_dom_iff, mem_toPEquiv_rho_iff]
     exact ⟨fun ⟨_, hx, _⟩ ↦ hx, fun hx ↦ ⟨x * a, hx, rfl⟩⟩
+
 /-- The range of $\rho_a$ is the principal left ideal $S a$. -/
 @[simp, grind =]
 theorem ran_rho (hS : IsLeftAmple S) (a : S) : (rho hS a).ran = leftIdeal a :=
@@ -239,16 +261,20 @@ theorem ran_rho (hS : IsLeftAmple S) (a : S) : (rho hS a).ran = leftIdeal a :=
     simp only [PartialPerm.mem_ran_iff, mem_toPEquiv_rho_iff, mem_leftIdeal_iff]
     exact ⟨fun ⟨x, _, hy⟩ ↦ ⟨x, hy⟩,
       fun ⟨s, hs⟩ ↦ ⟨s * hS.plus a, ⟨s, rfl⟩, by rw [mul_assoc, hS.plus_mul_self, hs]⟩⟩
+
 /-- Membership characterization for `(rho hS a).dom`. -/
 theorem rho_mem_dom_iff (hS : IsLeftAmple S) {a x : S} :
     x ∈ (rho hS a).dom ↔ x ∈ leftIdeal (hS.plus a) := by rw [dom_rho]
+
 /-- Multiplicative membership characterization: $x \in \mathrm{dom}(\rho_a) \iff x a^+ = x$. -/
 theorem rho_mem_dom_iff_mul_plus (hS : IsLeftAmple S) {a x : S} :
     x ∈ (rho hS a).dom ↔ x * hS.plus a = x := by
   rw [dom_rho, mem_leftIdeal_iff_mul_eq_of_isIdempotentElem (hS.plus_isIdempotentElem a)]
+
 /-- Membership characterization for `(rho hS a).ran`. -/
 theorem rho_mem_ran_iff (hS : IsLeftAmple S) {a y : S} :
     y ∈ (rho hS a).ran ↔ y ∈ leftIdeal a := by rw [ran_rho]
+
 /-- The map $a \mapsto \rho_a$ is a semigroup homomorphism: $\rho_{a b} = \rho_a \rho_b$. -/
 theorem rho_mul (hS : IsLeftAmple S) (a b : S) : rho hS (a * b) = rho hS a * rho hS b := by
   refine PartialPerm.ext_mem_iff fun x y ↦ ?_
@@ -271,6 +297,7 @@ theorem rho_mul (hS : IsLeftAmple S) (a b : S) : rho hS (a * b) = rho hS a * rho
       _ = (x * hS.plus (a * b)) * hS.plus a := (mul_assoc _ _ _).symm
       _ = x * hS.plus a := right_cancel_to_plus hS heq
       _ = x := hxa
+
 /-- On `plus`-idempotents, $\rho_{a^+} = \mathrm{id}_{S a^+}$. -/
 theorem rho_plus (hS : IsLeftAmple S) (a : S) :
     rho hS (hS.plus a) = PartialPerm.partialId (leftIdeal (hS.plus a)) :=
@@ -280,10 +307,12 @@ theorem rho_plus (hS : IsLeftAmple S) (a : S) :
     · rw [hy, (mem_leftIdeal_iff_mul_eq_of_isIdempotentElem (hS.plus_isIdempotentElem a)).mp hx]
     · rw [← hxy,
         (mem_leftIdeal_iff_mul_eq_of_isIdempotentElem (hS.plus_isIdempotentElem a)).mp hx]
+
 /-- For every $a \in S$, $\rho_a \rho_a^* = \rho_{a^+}$. -/
 theorem rho_mul_star (hS : IsLeftAmple S) (a : S) :
     rho hS a * star (rho hS a) = rho hS (hS.plus a) := by
   rw [PartialPerm.mul_star_self_eq_partialId_dom, dom_rho, rho_plus]
+
 /-- The right regular representation $a \mapsto \rho_a$ is injective on any left ample semigroup. -/
 theorem rho_injective (hS : IsLeftAmple S) : Function.Injective (rho hS) := fun a b hab ↦ by
   have hdom : leftIdeal (hS.plus a) = leftIdeal (hS.plus b) := by
@@ -306,6 +335,7 @@ theorem rho_injective (hS : IsLeftAmple S) : Function.Injective (rho hS) := fun 
   rw [rho_apply_of_mem hS ha_mem, hS.plus_mul_self,
     rho_apply_of_mem hS (hdom ▸ ha_mem), hplus_eq, hS.plus_mul_self] at heval
   exact Option.some.inj heval
+
 @[simp, grind =]
 theorem rho_inj (hS : IsLeftAmple S) {a b : S} : rho hS a = rho hS b ↔ a = b :=
   (rho_injective hS).eq_iff
@@ -315,13 +345,18 @@ $a \mapsto \rho_a$. -/
 noncomputable def thetaS (hS : IsLeftAmple S) : S →ₙ* PartialPerm S where
   toFun := rho hS
   map_mul' := rho_mul hS
+
 lemma thetaS_def (hS : IsLeftAmple S) : thetaS hS = ⟨rho hS, rho_mul hS⟩ := rfl
+
 @[simp, grind =] lemma thetaS_apply (hS : IsLeftAmple S) (a : S) : thetaS hS a = rho hS a := rfl
+
 /-- The canonical representation $\theta_S : S \to_{\mathrm{n}*} \mathcal{I}(S)$ is injective. -/
 theorem thetaS_injective (hS : IsLeftAmple S) : Function.Injective (thetaS hS) := rho_injective hS
+
 /-- For every $a \in S$, $\theta_S(a^+) = \theta_S(a) \theta_S(a)^*$. -/
 theorem thetaS_plus (hS : IsLeftAmple S) (a : S) :
     thetaS hS (hS.plus a) = thetaS hS a * star (thetaS hS a) := (rho_mul_star hS a).symm
+
 /-- The canonical representation $\theta_S : S \to_{\mathrm{n}*} \mathcal{I}(S)$ is a
 $(2, 1)$-morphism. -/
 theorem isTwoOneHom_thetaS (hS : IsLeftAmple S) :
@@ -340,21 +375,27 @@ theorem rho_one (hM : IsLeftAmple M) : rho hM 1 = 1 := by
   calc rho hM 1 = rho hM (hM.plus 1) := by rw [hp1]
     _ = PartialPerm.partialId (leftIdeal (hM.plus 1)) := rho_plus hM 1
     _ = 1 := by rw [hp1, huniv, PartialPerm.partialId_univ]
+
 /-- For a left ample monoid $M$, $\theta_M(1) = 1$ in $\mathcal{I}(M)$. -/
 theorem thetaS_one (hM : IsLeftAmple M) : thetaS hM 1 = 1 := rho_one hM
+
 /-- The unital $(2, 1)$-embedding $\theta_M : M \to^* \mathcal{I}(M)$ of a left ample monoid $M$.
 -/
 noncomputable def thetaSMonoidHom (hM : IsLeftAmple M) : M →* PartialPerm M where
   toFun := rho hM
   map_one' := rho_one hM
   map_mul' := rho_mul hM
+
 lemma thetaSMonoidHom_def (hM : IsLeftAmple M) :
     thetaSMonoidHom hM = ⟨⟨rho hM, rho_one hM⟩, rho_mul hM⟩ := rfl
+
 @[simp, grind =]
 lemma thetaSMonoidHom_apply (hM : IsLeftAmple M) (a : M) : thetaSMonoidHom hM a = rho hM a := rfl
+
 @[simp, grind =]
 lemma thetaSMonoidHom_toMulHom (hM : IsLeftAmple M) :
     (thetaSMonoidHom hM).toMulHom = thetaS hM := rfl
+
 /-- The unital representation $\theta_M : M \to^* \mathcal{I}(M)$ is injective. -/
 theorem thetaSMonoidHom_injective (hM : IsLeftAmple M) :
     Function.Injective (thetaSMonoidHom hM) := rho_injective hM
@@ -490,31 +531,40 @@ variable {S : Type*} [Semigroup S]
 noncomputable def inverseHullSubsemigroup (hS : IsLeftAmple S) :
     InverseSubsemigroup (PartialPerm S) :=
   InverseSubsemigroup.closure (Set.range (thetaS hS))
+
 lemma inverseHullSubsemigroup_def (hS : IsLeftAmple S) :
     inverseHullSubsemigroup hS = InverseSubsemigroup.closure (Set.range (thetaS hS)) := rfl
+
 /-- The *inverse hull* $\Sigma(S)$ of a left ample semigroup $S$, realized as the bundled inverse
 subsemigroup of $\mathcal{I}(S)$ generated by $\mathrm{im}\,\theta_S$. -/
 abbrev InverseHull (hS : IsLeftAmple S) := ↥(inverseHullSubsemigroup hS)
+
 /-- The canonical $(2, 1)$-embedding $S \to_{\mathrm{n}*} \Sigma(S)$ into the inverse hull. -/
 noncomputable def thetaHull (hS : IsLeftAmple S) : S →ₙ* InverseHull hS where
   toFun a := ⟨thetaS hS a, InverseSubsemigroup.subset_closure ⟨a, rfl⟩⟩
   map_mul' a b := Subtype.ext (map_mul (thetaS hS) a b)
+
 lemma thetaHull_def (hS : IsLeftAmple S) (a : S) :
     thetaHull hS a = ⟨thetaS hS a, InverseSubsemigroup.subset_closure ⟨a, rfl⟩⟩ := rfl
+
 @[simp, grind =]
 lemma thetaHull_apply_val (hS : IsLeftAmple S) (a : S) :
     ((thetaHull hS a : InverseHull hS) : PartialPerm S) = rho hS a := rfl
+
 /-- The canonical embedding `LeftAmple.thetaHull hS : S →ₙ* InverseHull hS` is injective. -/
 theorem thetaHull_injective (hS : IsLeftAmple S) : Function.Injective (thetaHull hS) :=
   fun _ _ h ↦ rho_injective hS (congrArg Subtype.val h)
+
 /-- In $\Sigma(S)$, $\theta_{\Sigma}(a^+) = \theta_{\Sigma}(a)\theta_{\Sigma}(a)^*$. -/
 theorem thetaHull_plus (hS : IsLeftAmple S) (a : S) :
     thetaHull hS (hS.plus a) = thetaHull hS a * star (thetaHull hS a) :=
   Subtype.ext (thetaS_plus hS a)
+
 /-- The canonical embedding `LeftAmple.thetaHull hS` is a $(2, 1)$-morphism. -/
 theorem isTwoOneHom_thetaHull (hS : IsLeftAmple S) :
     IsTwoOneHom hS (InverseSemigroup.isLeftAmple (InverseHull hS)) (thetaHull hS) := fun a ↦ by
   rw [InverseSemigroup.plus_eq_mul_star, thetaHull_plus]
+
 /-- Structural induction on elements of the inverse hull $\Sigma(S)$ generated by
 `LeftAmple.thetaHull hS`. -/
 @[elab_as_elim]
@@ -531,6 +581,7 @@ theorem inverseHull_induction (hS : IsLeftAmple S) {p : InverseHull hS → Prop}
       (fun _ _ ⟨hf, hpf⟩ ↦ ⟨(inverseHullSubsemigroup hS).star_mem hf, hstar ⟨_, hf⟩ hpf⟩)
       x.2
   exact hq.2
+
 /-- The inverse hull $\Sigma(S)$ is generated as an inverse subsemigroup by
 `Set.range (thetaHull hS)`. -/
 theorem inverseHull_eq_closure (hS : IsLeftAmple S) :
@@ -564,10 +615,12 @@ theorem dom_star_rho_mul_rho (hS : IsLeftAmple S) (a b : S) :
         _ = s * (hS.plus a * hS.plus b) * a := by
             rw [hS.plus_mul_plus_comm b a, mul_assoc s (hS.plus a * hS.plus b) a]
     · rw [mul_assoc]
+
 /-- Range of a quotient partial translation: $\mathrm{ran}(\rho_a^* \rho_b) = S (a^+ b)$. -/
 theorem ran_star_rho_mul_rho (hS : IsLeftAmple S) (a b : S) :
     (star (rho hS a) * rho hS b).ran = leftIdeal (hS.plus a * b) := by
   rw [← PartialPerm.dom_star, star_mul, star_star, dom_star_rho_mul_rho]
+
 /-- Action of a quotient partial translation: $(y b^+ a)(\rho_a^* \rho_b) = y a^+ b$. -/
 theorem star_rho_mul_rho_apply (hS : IsLeftAmple S) (y a b : S) :
     (star (rho hS a) * rho hS b).toPEquiv (y * hS.plus b * a) = some (y * hS.plus a * b) := by
@@ -583,20 +636,24 @@ theorem star_rho_mul_rho_apply (hS : IsLeftAmple S) (y a b : S) :
             rw [hS.plus_mul_plus_comm b a, ← mul_assoc y (hS.plus a) (hS.plus b)]
   · rw [mem_toPEquiv_rho_iff]
     exact ⟨⟨y * hS.plus a, rfl⟩, by rw [mul_assoc (y * hS.plus a), hS.plus_mul_self]⟩
+
 /-- When $a \mathrel{\mathcal{R}^*} b$, $\mathrm{dom}(\rho_a^* \rho_b) = S a$. -/
 theorem dom_star_rho_mul_rho_of_greenRStar (hS : IsLeftAmple S) {a b : S} (hab : GreenRStar a b) :
     (star (rho hS a) * rho hS b).dom = leftIdeal a := by
   rw [dom_star_rho_mul_rho, ← hS.greenRStar_iff_plus_eq.mp hab, hS.plus_mul_self]
+
 /-- When $a \mathrel{\mathcal{R}^*} b$, $\mathrm{ran}(\rho_a^* \rho_b) = S b$. -/
 theorem ran_star_rho_mul_rho_of_greenRStar (hS : IsLeftAmple S) {a b : S} (hab : GreenRStar a b) :
     (star (rho hS a) * rho hS b).ran = leftIdeal b := by
   rw [ran_star_rho_mul_rho, hS.greenRStar_iff_plus_eq.mp hab, hS.plus_mul_self]
+
 /-- When $a \mathrel{\mathcal{R}^*} b$, $(y a)(\rho_a^* \rho_b) = y b$. -/
 theorem star_rho_mul_rho_apply_of_greenRStar (hS : IsLeftAmple S) {a b : S} (hab : GreenRStar a b)
     (y : S) : (star (rho hS a) * rho hS b).toPEquiv (y * a) = some (y * b) := by
   have h := star_rho_mul_rho_apply hS y a b
   have hp : hS.plus a = hS.plus b := hS.greenRStar_iff_plus_eq.mp hab
   rwa [mul_assoc, ← hp, hS.plus_mul_self, mul_assoc, hp, hS.plus_mul_self] at h
+
 /-- Graph membership for $\rho_a^* \rho_b$ when $a \mathrel{\mathcal{R}^*} b$:
 $(x, y)$ lies in the graph of $\rho_a^* \rho_b$ iff $\exists s,\; x = s a \land y = s b$. -/
 theorem mem_toPEquiv_star_rho_mul_rho_of_greenRStar (hS : IsLeftAmple S) {a b x y : S}
@@ -608,6 +665,7 @@ theorem mem_toPEquiv_star_rho_mul_rho_of_greenRStar (hS : IsLeftAmple S) {a b x 
     rw [PartialPerm.toPEquiv_star, PEquiv.mem_iff_mem, mem_toPEquiv_rho_iff] at hwa
     rw [mem_toPEquiv_rho_iff] at hwb; exact ⟨w, hwa.2, hwb.2⟩
   · rw [hx, hy]; exact Option.mem_def.mpr (star_rho_mul_rho_apply_of_greenRStar hS hab s)
+
 /-- The inverse hull embedding preserves and reflects Green's $\mathcal{L}$-relation:
 $\theta_{\Sigma}(a) \mathrel{\mathcal{L}}^{\Sigma(S)} \theta_{\Sigma}(b) \iff
 a \mathrel{\mathcal{L}}^S b$. -/
@@ -616,6 +674,7 @@ theorem greenL_thetaHull_iff (hS : IsLeftAmple S) {a b : S} :
   rw [InverseSubsemigroup.greenL_subtype_iff, thetaHull_apply_val, thetaHull_apply_val,
     PartialPerm.greenL_iff_ran_eq, ran_rho, ran_rho, Set.Subset.antisymm_iff,
     hS.leftIdeal_subset_leftIdeal_iff, hS.leftIdeal_subset_leftIdeal_iff, greenL_iff]
+
 /-- The inverse hull embedding identifies $\mathcal{R}$ in $\Sigma(S)$ with $\mathcal{R}^*$ in $S$:
 $\theta_{\Sigma}(a) \mathrel{\mathcal{R}}^{\Sigma(S)} \theta_{\Sigma}(b) \iff
 a \mathrel{\mathcal{R}}^* b$. -/
@@ -623,6 +682,7 @@ theorem greenR_thetaHull_iff (hS : IsLeftAmple S) {a b : S} :
     GreenR (thetaHull hS a) (thetaHull hS b) ↔ GreenRStar a b := by
   rw [InverseSemigroup.greenR_iff_mul_star_eq, ← thetaHull_plus, ← thetaHull_plus,
     (thetaHull_injective hS).eq_iff, hS.greenRStar_iff_plus_eq]
+
 /-- If $u b = v c$ with $u b^+ = u$ and $v c^+ = v$, then $u \mathrel{\mathcal{R}^*} v$. -/
 theorem greenRStar_of_mul_eq_of_mul_plus_eq (hS : IsLeftAmple S) {b c u v : S}
     (huv : u * b = v * c) (hu : u * hS.plus b = u) (hv : v * hS.plus c = v) :
@@ -632,6 +692,7 @@ theorem greenRStar_of_mul_eq_of_mul_plus_eq (hS : IsLeftAmple S) {b c u v : S}
   have h2 : GreenRStar (v * c) v := by
     have h := (hS.plus_greenRStar c).mul_left v; rwa [hv] at h
   exact h1.symm.trans (huv ▸ h2)
+
 /-- Principal-ideal intersection formula: if $S b \cap S c = S w$ with $u b = v c = w$,
 $u b^+ = u$, and $v c^+ = v$, then $\rho_b \rho_c^* = \rho_u^* \rho_v$. -/
 theorem rho_mul_star_rho_eq_star_rho_mul_rho (hS : IsLeftAmple S) {b c w u v : S}
@@ -660,6 +721,7 @@ theorem rho_mul_star_rho_eq_star_rho_mul_rho (hS : IsLeftAmple S) {b c w u v : S
   · rw [hx, mul_assoc, hu]
   · rw [hy, mul_assoc, hv]
   · rw [hx, hy, mul_assoc, hub, mul_assoc, hvc]
+
 /-- Principal-ideal intersection formula inside the inverse hull $\Sigma(S)$:
 $\theta_{\Sigma}(b) \theta_{\Sigma}(c)^* = \theta_{\Sigma}(u)^* \theta_{\Sigma}(v)$. -/
 theorem thetaHull_mul_star_thetaHull_eq_star_thetaHull_mul_thetaHull (hS : IsLeftAmple S)
@@ -676,13 +738,16 @@ if its domain is closed under left multiplication and $(x y) f = x (y f)$ whenev
 \mathrm{dom}(f)$. -/
 def IsPartialRightTranslation (f : PartialPerm S) : Prop :=
   ∀ x y z : S, z ∈ f.toPEquiv y → x * z ∈ f.toPEquiv (x * y)
+
 lemma isPartialRightTranslation_def (f : PartialPerm S) :
     IsPartialRightTranslation f =
       ∀ x y z : S, z ∈ f.toPEquiv y → x * z ∈ f.toPEquiv (x * y) := rfl
+
 @[simp, grind =]
 theorem isPartialRightTranslation_iff {f : PartialPerm S} :
     IsPartialRightTranslation f ↔
       ∀ x y z : S, z ∈ f.toPEquiv y → x * z ∈ f.toPEquiv (x * y) := Iff.rfl
+
 /-- Domain-and-evaluation characterization of `LeftAmple.IsPartialRightTranslation`:
 $y \in \mathrm{dom}(f) \implies x y \in \mathrm{dom}(f) \land f(x y) = x \cdot f(y)$. -/
 theorem isPartialRightTranslation_iff_dom_and_map {f : PartialPerm S} :
@@ -695,24 +760,29 @@ theorem isPartialRightTranslation_iff_dom_and_map {f : PartialPerm S} :
     rw [Option.mem_def.mp hxz, Option.mem_def.mp hz, Option.map_some]
   · have h := (hf x y (PartialPerm.mem_dom_iff.mpr ⟨z, hz⟩)).2
     rw [Option.mem_def.mp hz, Option.map_some] at h; exact Option.mem_def.mpr h
+
 /-- The domain of a partial right translation is closed under left multiplication. -/
 theorem IsPartialRightTranslation.mul_mem_dom {f : PartialPerm S}
     (hf : IsPartialRightTranslation f) {x y : S} (hy : y ∈ f.dom) : x * y ∈ f.dom :=
   (isPartialRightTranslation_iff_dom_and_map.mp hf x y hy).1
+
 /-- The inverse `star f` of a partial right translation is a partial right translation. -/
 theorem IsPartialRightTranslation.star {f : PartialPerm S} (hf : IsPartialRightTranslation f) :
     IsPartialRightTranslation (star f) := fun x y z hz ↦ by
   rw [PartialPerm.toPEquiv_star, PEquiv.mem_iff_mem] at hz ⊢; exact hf x z y hz
+
 /-- The range of a partial right translation is closed under left multiplication. -/
 theorem IsPartialRightTranslation.mul_mem_ran {f : PartialPerm S}
     (hf : IsPartialRightTranslation f) {x y : S} (hy : y ∈ f.ran) : x * y ∈ f.ran := by
   rw [← PartialPerm.dom_star] at hy ⊢; exact hf.star.mul_mem_dom hy
+
 /-- The composition of two partial right translations is a partial right translation. -/
 theorem IsPartialRightTranslation.mul {f g : PartialPerm S}
     (hf : IsPartialRightTranslation f) (hg : IsPartialRightTranslation g) :
     IsPartialRightTranslation (f * g) := fun x y w hw ↦ by
   rw [PartialPerm.toPEquiv_mul, PEquiv.mem_trans] at hw ⊢
   obtain ⟨z, hfz, hgw⟩ := hw; exact ⟨x * z, hf x y z hfz, hg x z w hgw⟩
+
 /-- If a partial right translation $f$ has principal range $S e$ with $d \mapsto e$, then its
 domain is the principal left ideal $S d$. -/
 theorem IsPartialRightTranslation.dom_eq_leftIdeal_of_ran_eq_leftIdeal {f : PartialPerm S}
@@ -725,14 +795,17 @@ theorem IsPartialRightTranslation.dom_eq_leftIdeal_of_ran_eq_leftIdeal {f : Part
     exact ⟨s, f.toPEquiv.inj hy (hf s d e hde)⟩
   · obtain ⟨s, rfl⟩ := mem_leftIdeal_iff.mp hx
     exact PartialPerm.mem_dom_iff.mpr ⟨s * e, hf s d e hde⟩
+
 /-- Every right regular partial translation $\rho_a$ is a partial right translation. -/
 theorem isPartialRightTranslation_rho (hS : IsLeftAmple S) (a : S) :
     IsPartialRightTranslation (rho hS a) := fun x y z hz ↦ by
   rw [mem_toPEquiv_rho_iff] at hz ⊢; obtain ⟨⟨s, rfl⟩, rfl⟩ := hz
   exact ⟨⟨x * s, (mul_assoc x s (hS.plus a)).symm⟩, (mul_assoc x (s * hS.plus a) a).symm⟩
+
 /-- Every inverse right regular partial translation $\rho_a^*$ is a partial right translation. -/
 theorem isPartialRightTranslation_star_rho (hS : IsLeftAmple S) (a : S) :
     IsPartialRightTranslation (star (rho hS a)) := (isPartialRightTranslation_rho hS a).star
+
 /-- Every element of the inverse hull $\Sigma(S)$ is a one-one partial right translation of $S$. -/
 theorem isPartialRightTranslation_of_mem_inverseHull (hS : IsLeftAmple S) (x : InverseHull hS) :
     IsPartialRightTranslation (x : PartialPerm S) :=
@@ -754,31 +827,39 @@ variable {M : Type*} [Monoid M]
 theorem one_mem_inverseHullSubsemigroup (hM : IsLeftAmple M) :
     (1 : PartialPerm M) ∈ inverseHullSubsemigroup hM :=
   thetaS_one hM ▸ InverseSubsemigroup.subset_closure ⟨1, rfl⟩
+
 /-- Monoid structure on the inverse hull $\Sigma(M)$ of a left ample monoid $M$. -/
 noncomputable instance instMonoidInverseHull (hM : IsLeftAmple M) : Monoid (InverseHull hM) where
   one := ⟨1, one_mem_inverseHullSubsemigroup hM⟩
   one_mul x := Subtype.ext (one_mul (x : PartialPerm M))
   mul_one x := Subtype.ext (mul_one (x : PartialPerm M))
+
 /-- Inverse monoid structure on the inverse hull $\Sigma(M)$ of a left ample monoid $M$. -/
 noncomputable instance instInverseMonoidInverseHull (hM : IsLeftAmple M) :
     InverseMonoid (InverseHull hM) := {}
+
 @[simp, grind =]
 lemma coe_one_inverseHull (hM : IsLeftAmple M) :
     ((1 : InverseHull hM) : PartialPerm M) = 1 := rfl
+
 /-- The canonical embedding into the inverse hull of a left ample monoid preserves `1`. -/
 @[simp, grind =]
 theorem thetaHull_one (hM : IsLeftAmple M) : thetaHull hM 1 = 1 := Subtype.ext (thetaS_one hM)
+
 /-- The unital $(2, 1)$-embedding $M \to^* \Sigma(M)$ of a left ample monoid $M$ into its inverse
 hull. -/
 noncomputable def thetaHullMonoidHom (hM : IsLeftAmple M) : M →* InverseHull hM where
   toFun := thetaHull hM
   map_one' := thetaHull_one hM
   map_mul' := map_mul (thetaHull hM)
+
 lemma thetaHullMonoidHom_def (hM : IsLeftAmple M) :
     thetaHullMonoidHom hM = ⟨⟨thetaHull hM, thetaHull_one hM⟩, map_mul (thetaHull hM)⟩ := rfl
+
 @[simp, grind =]
 lemma thetaHullMonoidHom_apply (hM : IsLeftAmple M) (a : M) :
     thetaHullMonoidHom hM a = thetaHull hM a := rfl
+
 /-- The unital embedding `LeftAmple.thetaHullMonoidHom hM : M →* InverseHull hM` is injective. -/
 theorem thetaHullMonoidHom_injective (hM : IsLeftAmple M) :
     Function.Injective (thetaHullMonoidHom hM) := thetaHull_injective hM
@@ -791,18 +872,21 @@ theorem dom_rho_of_isRightCancelMul (a : M) :
     (rho (Semigroup.isLeftAmple_of_isRightCancelMul M) a).dom = Set.univ := by
   rw [dom_rho, Semigroup.plus_eq_one_of_isRightCancelMul]
   exact Set.eq_univ_iff_forall.mpr fun x ↦ ⟨x, (mul_one x).symm⟩
+
 /-- For a right cancellative monoid $M$, `1 : PartialPerm M` belongs to the inverse hull
 subsemigroup. -/
 theorem one_mem_inverseHullSubsemigroup_of_isRightCancelMul :
     (1 : PartialPerm M) ∈
       inverseHullSubsemigroup (Semigroup.isLeftAmple_of_isRightCancelMul M) :=
   one_mem_inverseHullSubsemigroup (Semigroup.isLeftAmple_of_isRightCancelMul M)
+
 /-- For a right cancellative monoid $M$, every $\theta_{\Sigma}(a)$ is $\mathcal{R}$-related to
 $1$ in $\Sigma(M)$ (that is, $\mathrm{im}\,\theta_M \subseteq R_1(\Sigma(M))$). -/
 theorem greenR_thetaHull_one (a : M) :
     GreenR (thetaHull (Semigroup.isLeftAmple_of_isRightCancelMul M) a) 1 := by
   rw [InverseSubsemigroup.greenR_subtype_iff, thetaHull_apply_val, coe_one_inverseHull,
     PartialPerm.greenR_iff_dom_eq, dom_rho_of_isRightCancelMul, PartialPerm.dom_one]
+
 /-- For a right cancellative monoid $M$, the image of `thetaHull` lies inside the right-unit
 submonoid $R_1(\Sigma(M))$. -/
 theorem thetaHull_mem_rightUnitSubmonoid_of_isRightCancelMul (a : M) :
@@ -823,6 +907,7 @@ instance instNontrivialInverseHullMulNat :
       (Multiplicative.ofAdd (1 : ℕ)),
     fun h ↦ absurd (congrArg Multiplicative.toAdd (thetaHull_injective _ h) : (0 : ℕ) = 1)
       (by decide)⟩⟩
+
 /-- Positive `[Nontrivial]` noncommutative witness: the inverse hull of `Semigroup.BicyclicMonoid`
 is nontrivial. -/
 instance instNontrivialInverseHullBicyclic :
@@ -831,6 +916,7 @@ instance instNontrivialInverseHullBicyclic :
     thetaHull (InverseSemigroup.isLeftAmple Semigroup.BicyclicMonoid) Semigroup.BicyclicMonoid.p,
     fun h ↦ absurd (congrArg Semigroup.BicyclicMonoid.right (thetaHull_injective _ h) : (0 : ℕ) = 1)
       (by decide)⟩⟩
+
 /-- Concrete `[Nontrivial]` witness for the right cancellative monoid specialization:
 `Multiplicative ℕ` embeds unital-injectively into the right-unit submonoid of its nontrivial
 inverse hull. -/
@@ -841,6 +927,7 @@ theorem exists_nontrivial_inverseHull_rightCancelMul :
         ∀ a : M, GreenR (thetaHull (Semigroup.isLeftAmple_of_isRightCancelMul M) a) 1 :=
   ⟨Multiplicative ℕ, inferInstance, inferInstance, inferInstance,
     inferInstance, thetaHullMonoidHom_injective _, greenR_thetaHull_one⟩
+
 /-- In the inverse hull of `Multiplicative ℕ`, $\theta_{\Sigma}(1)^*$ does not lie in the image of
 $\theta_{\Sigma}$ (showing the inverse hull strictly enlarges `Multiplicative ℕ`). -/
 theorem star_thetaHull_notMem_range_mulNat :
@@ -855,6 +942,7 @@ theorem star_thetaHull_notMem_range_mulNat :
   rw [dom_rho_of_isRightCancelMul, PartialPerm.dom_star, ran_rho] at hdom
   obtain ⟨s, hs⟩ := mem_leftIdeal_iff.mp (hdom ▸ Set.mem_univ (Multiplicative.ofAdd (0 : ℕ)))
   have hadd : (0 : ℕ) = Multiplicative.toAdd s + 1 := congrArg Multiplicative.toAdd hs; omega
+
 /-- Positive `[Nontrivial]` witness for `LeftAmple.IsPartialRightTranslation` on
 `Multiplicative ℕ`. -/
 theorem isPartialRightTranslation_rho_mulNat :
@@ -862,6 +950,7 @@ theorem isPartialRightTranslation_rho_mulNat :
       (rho (Semigroup.isLeftAmple_of_isRightCancelMul (Multiplicative ℕ))
         (Multiplicative.ofAdd (1 : ℕ))) :=
   isPartialRightTranslation_rho _ _
+
 /-- Negative `[Nontrivial]` witness for `LeftAmple.IsPartialRightTranslation`: the single-point
 partial identity at $0 \in (\mathbb{N}, +)$ is not a partial right translation of
 `Multiplicative ℕ`. -/

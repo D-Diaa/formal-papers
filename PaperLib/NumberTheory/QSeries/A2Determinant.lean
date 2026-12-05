@@ -55,7 +55,9 @@ def lVec (l₀ l₁ : ℤ) : Fin 3 → ℤ := ![l₀, l₁, -(l₀ + l₁)]
 theorem lVec_def (l₀ l₁ : ℤ) : lVec l₀ l₁ = ![l₀, l₁, -(l₀ + l₁)] := rfl
 
 @[simp, grind =] theorem lVec_zero (l₀ l₁ : ℤ) : lVec l₀ l₁ 0 = l₀ := rfl
+
 @[simp, grind =] theorem lVec_one (l₀ l₁ : ℤ) : lVec l₀ l₁ 1 = l₁ := rfl
+
 @[simp, grind =] theorem lVec_two (l₀ l₁ : ℤ) : lVec l₀ l₁ 2 = -(l₀ + l₁) := rfl
 
 /-- The coordinates of `lVec l₀ l₁` sum to zero. -/
@@ -120,7 +122,9 @@ theorem profileRho_def (c₁ c₂ : ℕ) :
     profileRho c₁ c₂ = ![(c₁ + c₂ + 2 : ℤ), (c₂ + 1 : ℤ), 0] := rfl
 
 @[simp, grind =] theorem profileRho_zero (c₁ c₂ : ℕ) : profileRho c₁ c₂ 0 = c₁ + c₂ + 2 := rfl
+
 @[simp, grind =] theorem profileRho_one (c₁ c₂ : ℕ) : profileRho c₁ c₂ 1 = c₂ + 1 := rfl
+
 @[simp, grind =] theorem profileRho_two (c₁ c₂ : ℕ) : profileRho c₁ c₂ 2 = 0 := rfl
 
 /-- Auxiliary determinant sum $S_{M, N}$ for a rank-$3$ cylindric partition profile
@@ -528,7 +532,9 @@ def otherPair : Fin 3 → Fin 3 × Fin 3
   | 2 => (0, 1)
 
 @[simp, grind =] theorem otherPair_zero : otherPair 0 = (1, 2) := rfl
+
 @[simp, grind =] theorem otherPair_one : otherPair 1 = (0, 2) := rfl
+
 @[simp, grind =] theorem otherPair_two : otherPair 2 = (0, 1) := rfl
 
 /-- Alternating cofactor sign `(-1) ^ i.val` on `Fin 3`. -/
@@ -538,7 +544,9 @@ def cofSign : Fin 3 → K
   | 2 => 1
 
 @[simp, grind =] theorem cofSign_zero : (cofSign (0 : Fin 3) : K) = 1 := rfl
+
 @[simp, grind =] theorem cofSign_one : (cofSign (1 : Fin 3) : K) = -1 := rfl
+
 @[simp, grind =] theorem cofSign_two : (cofSign (2 : Fin 3) : K) = 1 := rfl
 
 /-- Numerator coefficient in the `c₂ = 0` (`ρ = ![r₁, 1, 0]`) cofactor splitting. -/

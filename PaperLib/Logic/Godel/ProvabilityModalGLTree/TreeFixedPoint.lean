@@ -551,28 +551,38 @@ lemma isModalizedIn_def {P : Type*} [DecidableEq P] (p : P) (A : UnimodalFormula
 
 @[simp] lemma isModalizedIn_var {P : Type*} [DecidableEq P] (p q : P) :
     IsModalizedIn p (var q) ↔ p ≠ q := by simp [isModalizedIn_def]
+
 @[simp] lemma isModalizedIn_bot {P : Type*} [DecidableEq P] (p : P) :
     IsModalizedIn p (bot : UnimodalFormula P) := by simp [isModalizedIn_def]
+
 @[simp] lemma isModalizedIn_imp {P : Type*} [DecidableEq P] (p : P) (α β : UnimodalFormula P) :
     IsModalizedIn p (imp α β) ↔ IsModalizedIn p α ∧ IsModalizedIn p β := by
   simp [isModalizedIn_def, not_or]
+
 @[simp] lemma isModalizedIn_box {P : Type*} [DecidableEq P] (p : P) (α : UnimodalFormula P) :
     IsModalizedIn p (box α) := by simp [isModalizedIn_def]
+
 @[simp] lemma isModalizedIn_neg {P : Type*} [DecidableEq P] (p : P) (α : UnimodalFormula P) :
     IsModalizedIn p α.neg ↔ IsModalizedIn p α := by simp [isModalizedIn_def]
+
 @[simp] lemma isModalizedIn_top {P : Type*} [DecidableEq P] (p : P) :
     IsModalizedIn p (top : UnimodalFormula P) := by simp [isModalizedIn_def]
+
 @[simp] lemma isModalizedIn_or {P : Type*} [DecidableEq P] (p : P) (α β : UnimodalFormula P) :
     IsModalizedIn p (α.or β) ↔ IsModalizedIn p α ∧ IsModalizedIn p β := by
   simp [isModalizedIn_def, not_or]
+
 @[simp] lemma isModalizedIn_and {P : Type*} [DecidableEq P] (p : P) (α β : UnimodalFormula P) :
     IsModalizedIn p (α.and β) ↔ IsModalizedIn p α ∧ IsModalizedIn p β := by
   simp [isModalizedIn_def, not_or]
+
 @[simp] lemma isModalizedIn_diamond {P : Type*} [DecidableEq P] (p : P) (α : UnimodalFormula P) :
     IsModalizedIn p α.diamond := by simp [isModalizedIn_def]
+
 @[simp] lemma isModalizedIn_bimp {P : Type*} [DecidableEq P] (p : P) (α β : UnimodalFormula P) :
     IsModalizedIn p (α.iff β) ↔ IsModalizedIn p α ∧ IsModalizedIn p β := by
   simp [isModalizedIn_def, not_or]
+
 @[simp] lemma isModalizedIn_boxdot {P : Type*} [DecidableEq P] (p : P) (α : UnimodalFormula P) :
     IsModalizedIn p α.boxdot ↔ IsModalizedIn p α := by simp [isModalizedIn_def]
 
@@ -675,21 +685,28 @@ private lemma derivesGL_box_iff_imp_box_iff {P : Type*} (α₁ α₂ : UnimodalF
 
 @[simp, grind =] lemma substMixed_var {Q P : Type*} (σ : Q → UnimodalFormula P) (q : Q) :
     substMixed σ (var q) = σ q := rfl
+
 @[simp, grind =] lemma substMixed_bot {Q P : Type*} (σ : Q → UnimodalFormula P) :
     substMixed σ (bot : UnimodalFormula Q) = bot := rfl
+
 @[simp, grind =] lemma substMixed_imp {Q P : Type*} (σ : Q → UnimodalFormula P)
     (α β : UnimodalFormula Q) :
     substMixed σ (imp α β) = imp (substMixed σ α) (substMixed σ β) := rfl
+
 @[simp, grind =] lemma substMixed_box {Q P : Type*} (σ : Q → UnimodalFormula P)
     (α : UnimodalFormula Q) : substMixed σ (box α) = box (substMixed σ α) := rfl
+
 @[simp] lemma substMixed_neg {Q P : Type*} (σ : Q → UnimodalFormula P) (α : UnimodalFormula Q) :
     substMixed σ α.neg = (substMixed σ α).neg := by rw [neg_def, neg_def]; rfl
+
 @[simp] lemma substMixed_top {Q P : Type*} (σ : Q → UnimodalFormula P) :
     substMixed σ (top : UnimodalFormula Q) = top := by rw [top_def, top_def]; simp
+
 @[simp] lemma substMixed_and {Q P : Type*} (σ : Q → UnimodalFormula P)
     (α β : UnimodalFormula Q) :
     substMixed σ (α.and β) = (substMixed σ α).and (substMixed σ β) := by
   rw [and_def, and_def]; simp
+
 @[simp] lemma substMixed_iff {Q P : Type*} (σ : Q → UnimodalFormula P)
     (α β : UnimodalFormula Q) :
     substMixed σ (α.iff β) = (substMixed σ α).iff (substMixed σ β) := by

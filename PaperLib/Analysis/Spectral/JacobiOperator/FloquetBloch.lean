@@ -77,8 +77,10 @@ nearest-neighbor difference equation with potential $q \colon \mathbb{Z} \to \ma
 $g(i + 1) + g(i - 1) + q(i) g(i) = 0$ for every $i \in \mathbb{Z}$. -/
 def IsUnitDiffSolution (q : ℤ → ℝ) (g : ℤ → ℝ) : Prop :=
   ∀ i : ℤ, g (i + 1) + g (i - 1) + q i * g i = 0
+
 lemma isUnitDiffSolution_def (q g : ℤ → ℝ) :
     IsUnitDiffSolution q g = ∀ i : ℤ, g (i + 1) + g (i - 1) + q i * g i = 0 := by rfl
+
 @[simp, grind =] lemma isUnitDiffSolution_iff (q g : ℤ → ℝ) :
     IsUnitDiffSolution q g ↔ ∀ i : ℤ, g (i + 1) + g (i - 1) + q i * g i = 0 := by rfl
 
@@ -87,8 +89,10 @@ nearest-neighbor difference equation with real potential $q \colon \mathbb{Z} \t
 $g(i + 1) + g(i - 1) + q(i) g(i) = 0$ for every $i \in \mathbb{Z}$. -/
 def IsComplexUnitDiffSolution (q : ℤ → ℝ) (g : ℤ → ℂ) : Prop :=
   ∀ i : ℤ, g (i + 1) + g (i - 1) + (q i : ℂ) * g i = 0
+
 lemma isComplexUnitDiffSolution_def (q : ℤ → ℝ) (g : ℤ → ℂ) :
     IsComplexUnitDiffSolution q g = ∀ i : ℤ, g (i + 1) + g (i - 1) + (q i : ℂ) * g i = 0 := by rfl
+
 @[simp, grind =] lemma isComplexUnitDiffSolution_iff (q : ℤ → ℝ) (g : ℤ → ℂ) :
     IsComplexUnitDiffSolution q g ↔ ∀ i : ℤ, g (i + 1) + g (i - 1) + (q i : ℂ) * g i = 0 := by rfl
 
@@ -135,10 +139,13 @@ theorem isComplexUnitDiffSolution_sub_iff_formalDiff_eq (V : ℤ → ℝ) (E : �
 /-- Two-component adjacent-site state vector $u_g(i) = (g(i - 1), g(i))^\top$ associated to a
 sequence $g \colon \mathbb{Z} \to R$ at lattice site $i \in \mathbb{Z}$. -/
 def unitStateVec {R : Type*} (g : ℤ → R) (i : ℤ) : Fin 2 → R := ![g (i - 1), g i]
+
 lemma unitStateVec_def {R : Type*} (g : ℤ → R) (i : ℤ) :
     unitStateVec g i = ![g (i - 1), g i] := by rfl
+
 @[simp, grind =] lemma unitStateVec_apply_zero {R : Type*} (g : ℤ → R) (i : ℤ) :
     unitStateVec g i 0 = g (i - 1) := by rfl
+
 @[simp, grind =] lemma unitStateVec_apply_one {R : Type*} (g : ℤ → R) (i : ℤ) :
     unitStateVec g i 1 = g i := by rfl
 
@@ -216,14 +223,17 @@ at base site $m \in \mathbb{Z}$, with $M_0(q, m) = I_2$. -/
 def unitMonodromy (q : ℤ → ℝ) (m : ℤ) : ℕ → Matrix (Fin 2) (Fin 2) ℝ
   | 0 => 1
   | n + 1 => Matrix.symplecticTransfer (q (m + n)) * unitMonodromy q m n
+
 lemma unitMonodromy_def (q : ℤ → ℝ) (m : ℤ) (n : ℕ) :
     unitMonodromy q m n =
       Nat.rec 1 (fun k acc ↦ Matrix.symplecticTransfer (q (m + k)) * acc) n := by
   induction n with
   | zero => rfl
   | succ k ih => simp [unitMonodromy, ih]
+
 @[simp, grind =] lemma unitMonodromy_zero (q : ℤ → ℝ) (m : ℤ) :
     unitMonodromy q m 0 = 1 := by rfl
+
 @[simp, grind =] lemma unitMonodromy_succ (q : ℤ → ℝ) (m : ℤ) (n : ℕ) :
     unitMonodromy q m (n + 1) = Matrix.symplecticTransfer (q (m + n)) * unitMonodromy q m n := by
   rfl
@@ -242,8 +252,10 @@ lemma unitMonodromy_def (q : ℤ → ℝ) (m : ℤ) (n : ℕ) :
 /-- Bundled $n$-step monodromy matrix $M_n(q, m) \in \mathrm{SL}(2, \mathbb{R})$. -/
 def unitMonodromySL (q : ℤ → ℝ) (m : ℤ) (n : ℕ) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
   ⟨unitMonodromy q m n, det_unitMonodromy q m n⟩
+
 lemma unitMonodromySL_def (q : ℤ → ℝ) (m : ℤ) (n : ℕ) :
     unitMonodromySL q m n = ⟨unitMonodromy q m n, det_unitMonodromy q m n⟩ := by rfl
+
 @[simp, grind =] lemma coe_unitMonodromySL (q : ℤ → ℝ) (m : ℤ) (n : ℕ) :
     ((unitMonodromySL q m n : Matrix.SpecialLinearGroup (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
       unitMonodromy q m n := by rfl
@@ -258,9 +270,11 @@ theorem det_neg_one_pow_smul_unitMonodromy (q : ℤ → ℝ) (m : ℤ) (n : ℕ)
 governing $n$-step state propagation $u(m + n) = (-1)^n M_n(q, m) u(m)$. -/
 def signedMonodromySL (q : ℤ → ℝ) (m : ℤ) (n : ℕ) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
   ⟨(-1 : ℝ) ^ n • unitMonodromy q m n, det_neg_one_pow_smul_unitMonodromy q m n⟩
+
 lemma signedMonodromySL_def (q : ℤ → ℝ) (m : ℤ) (n : ℕ) :
     signedMonodromySL q m n =
       ⟨(-1 : ℝ) ^ n • unitMonodromy q m n, det_neg_one_pow_smul_unitMonodromy q m n⟩ := by rfl
+
 @[simp, grind =] lemma coe_signedMonodromySL (q : ℤ → ℝ) (m : ℤ) (n : ℕ) :
     ((signedMonodromySL q m n : Matrix.SpecialLinearGroup (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
       (-1 : ℝ) ^ n • unitMonodromy q m n := by rfl
@@ -315,20 +329,25 @@ variable {R : Type*} [CommRing R]
 
 private def invNegSymplecticTransfer (t : R) : Matrix (Fin 2) (Fin 2) R :=
   Matrix.of ![![-t, -1], ![1, 0]]
+
 private lemma neg_symplecticTransfer_mul_inv (t : R) :
     (-Matrix.symplecticTransfer t) * invNegSymplecticTransfer t = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [invNegSymplecticTransfer, Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma inv_mul_neg_symplecticTransfer (t : R) :
     invNegSymplecticTransfer t * (-Matrix.symplecticTransfer t) = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [invNegSymplecticTransfer, Matrix.mul_apply, Fin.sum_univ_two]
+
 private def forwardState (q : ℤ → R) (m : ℤ) (v : Fin 2 → R) : ℕ → Fin 2 → R
   | 0 => v
   | k + 1 => (-Matrix.symplecticTransfer (q (m + k))).mulVec (forwardState q m v k)
+
 private def backwardState (q : ℤ → R) (m : ℤ) (v : Fin 2 → R) : ℕ → Fin 2 → R
   | 0 => v
   | k + 1 => (invNegSymplecticTransfer (q (m - 1 - k))).mulVec (backwardState q m v k)
+
 private def globalState (q : ℤ → R) (m : ℤ) (v : Fin 2 → R) (i : ℤ) : Fin 2 → R :=
   if 0 ≤ i - m then forwardState q m v (i - m).toNat else backwardState q m v (m - i).toNat
 
@@ -480,8 +499,10 @@ theorem IsComplexUnitDiffSolution.exists_ne_zero_iff_unitStateVec_ne_zero {q : �
 fundamental cell $\{1, \dots, n\}$. -/
 def unitForwardProd (q : ℤ → ℝ) (n : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.symplecticTransferProd (fun j : Fin n ↦ q ((j : ℕ) + 1))
+
 lemma unitForwardProd_def (q : ℤ → ℝ) (n : ℕ) :
     unitForwardProd q n = Matrix.symplecticTransferProd (fun j : Fin n ↦ q ((j : ℕ) + 1)) := by rfl
+
 @[simp, grind =] lemma unitForwardProd_zero (q : ℤ → ℝ) :
     unitForwardProd q 0 = 1 := by
   rw [unitForwardProd_def, Matrix.symplecticTransferProd_zero]
@@ -625,10 +646,12 @@ $g(i + n) = e^{\mathrm{i} n k} g(i)$ for every $i \in \mathbb{Z}$. -/
 def IsBlochMode (q : ℤ → ℝ) (n : ℕ) (k : ℝ) (g : ℤ → ℂ) : Prop :=
   IsComplexUnitDiffSolution q g ∧ (∃ i : ℤ, g i ≠ 0) ∧
     ∀ i : ℤ, g (i + n) = Complex.exp (Complex.I * (n : ℂ) * (k : ℂ)) * g i
+
 lemma isBlochMode_def (q : ℤ → ℝ) (n : ℕ) (k : ℝ) (g : ℤ → ℂ) :
     IsBlochMode q n k g =
       (IsComplexUnitDiffSolution q g ∧ (∃ i : ℤ, g i ≠ 0) ∧
         ∀ i : ℤ, g (i + n) = Complex.exp (Complex.I * (n : ℂ) * (k : ℂ)) * g i) := by rfl
+
 @[simp, grind =] lemma isBlochMode_iff (q : ℤ → ℝ) (n : ℕ) (k : ℝ) (g : ℤ → ℂ) :
     IsBlochMode q n k g ↔
       IsComplexUnitDiffSolution q g ∧ (∃ i : ℤ, g i ≠ 0) ∧

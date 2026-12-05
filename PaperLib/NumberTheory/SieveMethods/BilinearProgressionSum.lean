@@ -44,20 +44,25 @@ open ProgressionHyperbola SiegelWalfiszInput TruncatedDirichletRing
 /-- Local classical decidability of `DirichletCharacter.IsPrimitive` modulo `q`. -/
 noncomputable local instance instDecidablePredIsPrimitive (q : ℕ) :
     DecidablePred (DirichletCharacter.IsPrimitive (R := ℂ) (n := q)) := Classical.decPred _
+
 /-- Local classical decidability of `IsUnit` in `ZMod q`. -/
 noncomputable local instance instDecidableIsUnitZMod (q : ℕ) (x : ZMod q) :
     Decidable (IsUnit x) := Classical.propDecidable _
+
 /-- Local classical decidable equality on `DirichletCharacter ℂ q`. -/
 noncomputable local instance instDecidableEqDirichletCharacter (q : ℕ) :
     DecidableEq (DirichletCharacter ℂ q) := Classical.decEq _
+
 private lemma filter_prim_eq (d : ℕ) (i₁ i₂ : DecidablePred (DirichletCharacter.IsPrimitive (R :=
     ℂ) (n := d))) :
     @Finset.filter _ DirichletCharacter.IsPrimitive i₁ univ = @Finset.filter _
       DirichletCharacter.IsPrimitive i₂ univ := by
   ext χ
   simp
+
 private lemma le_natFloor_of_le {n : ℕ} {y : ℝ} (hy : (n : ℝ) ≤ y) : n ≤ ⌊y⌋₊ :=
   (Nat.le_floor_iff ((Nat.cast_nonneg n).trans hy)).mpr hy
+
 private lemma log_add_le_two_mul_log (z x : ℝ) (hz0 : 1 ≤ z) (hz : z ≤ x ^ 2) : Real.log z ≤ 2 *
     Real.log x := by
   have hl := Real.log_le_log (by linarith) hz
@@ -71,25 +76,31 @@ noncomputable def hyperbolicShellCharDispersion (α β : ℕ → ℂ) (M V N D B
   ∑ d ∈ Ioc D B, (d.totient : ℝ)⁻¹ * ∑ ψ ∈ (univ : Finset (DirichletCharacter ℂ d)).filter
     DirichletCharacter.IsPrimitive, ‖∑ m ∈ Ioc M (2 * M), ∑ k ∈ (Ioc V (N / M)).filter (fun k ↦ m *
     k ≤ N), α m * β k * ψ ((m * k : ℕ) : ZMod d)‖
+
 /-- Definitional unfolding of `hyperbolicShellCharDispersion`. -/
 theorem hyperbolicShellCharDispersion_def (α β : ℕ → ℂ) (M V N D B : ℕ) :
     hyperbolicShellCharDispersion α β M V N D B = ∑ d ∈ Ioc D B, (d.totient : ℝ)⁻¹ * ∑ ψ ∈ (univ :
     Finset (DirichletCharacter ℂ d)).filter DirichletCharacter.IsPrimitive, ‖∑ m ∈ Ioc M (2 * M), ∑
     k ∈ (Ioc V (N / M)).filter (fun k ↦ m * k ≤ N), α m * β k * ψ ((m * k : ℕ) : ZMod d)‖ := rfl
+
 /-- At upper conductor `B = 0`, `hyperbolicShellCharDispersion` vanishes. -/
 @[simp] theorem hyperbolicShellCharDispersion_zero_right (α β : ℕ → ℂ) (M V N D : ℕ) :
     hyperbolicShellCharDispersion α β M V N D 0 = 0 := by simp [hyperbolicShellCharDispersion_def]
+
 /-- On an empty conductor interval `D = B`, `hyperbolicShellCharDispersion` vanishes. -/
 @[simp] theorem hyperbolicShellCharDispersion_self (α β : ℕ → ℂ) (M V N D : ℕ) :
     hyperbolicShellCharDispersion α β M V N D D = 0 := by simp [hyperbolicShellCharDispersion_def]
+
 /-- At scale `M = 0`, `hyperbolicShellCharDispersion` vanishes. -/
 @[simp] theorem hyperbolicShellCharDispersion_zero_scale (α β : ℕ → ℂ) (V N D B : ℕ) :
     hyperbolicShellCharDispersion α β 0 V N D B = 0 := by simp [hyperbolicShellCharDispersion_def]
+
 /-- Nonnegativity of `hyperbolicShellCharDispersion`. -/
 theorem hyperbolicShellCharDispersion_nonneg (α β : ℕ → ℂ) (M V N D B : ℕ) : 0 ≤
     hyperbolicShellCharDispersion α β M V N D B := by
   rw [hyperbolicShellCharDispersion_def]
   exact sum_nonneg fun _ _ ↦ mul_nonneg (by positivity) (sum_nonneg fun _ _ ↦ norm_nonneg _)
+
 /-- Monotonicity of `hyperbolicShellCharDispersion` in the upper conductor cutoff `B`. -/
 theorem hyperbolicShellCharDispersion_mono_right (α β : ℕ → ℂ) (M V N D : ℕ) {B₁ B₂ : ℕ} (hB : B₁ ≤
     B₂) : hyperbolicShellCharDispersion α β M V N D B₁ ≤ hyperbolicShellCharDispersion α β M V N D
@@ -97,6 +108,7 @@ theorem hyperbolicShellCharDispersion_mono_right (α β : ℕ → ℂ) (M V N D 
   rw [hyperbolicShellCharDispersion_def, hyperbolicShellCharDispersion_def]
   exact sum_le_sum_of_subset_of_nonneg (Ioc_subset_Ioc_right hB) fun _ _ _ ↦ mul_nonneg
     (by positivity) (sum_nonneg fun _ _ ↦ norm_nonneg _)
+
 /-- For `1 ≤ M` and `m ∈ (M, 2 M]`, filtering `(V, N / M]` by `m * k ≤ N` recovers `(V, N / m]`. -/
 theorem filter_Ioc_div_mul_le_eq {M V N m : ℕ} (hM : 1 ≤ M) (hm : m ∈ Ioc M (2 * M)) : (Ioc V (N /
     M)).filter (fun k ↦ m * k ≤ N) = Ioc V (N / m) := by
@@ -107,6 +119,7 @@ theorem filter_Ioc_div_mul_le_eq {M V N m : ℕ} (hM : 1 ≤ M) (hm : m ∈ Ioc 
   refine ⟨fun ⟨⟨hVk, _⟩, hmk⟩ ↦ ⟨hVk, (Nat.le_div_iff_mul_le hm_pos).mpr (by rwa [mul_comm])⟩, fun
     ⟨hVk, hkm⟩ ↦ ⟨⟨hVk, hkm.trans (Nat.div_le_div_left hm_gt.le (by omega))⟩, mul_comm k m ▸
     (Nat.le_div_iff_mul_le hm_pos).mp hkm⟩⟩
+
 private lemma sqrt_add_min_two_mul_sq_le {A : ℝ} (hA : 0 ≤ A) (D Q : ℕ) : Real.sqrt (A + ((min (2 *
     D) Q : ℕ) : ℝ) ^ 2) ≤ 2 * Real.sqrt (A + (D : ℝ) ^ 2) := by
   have hmin : ((min (2 * D) Q : ℕ) : ℝ) ≤ 2 * (D : ℝ) := by exact_mod_cast min_le_left (2 * D) Q
@@ -114,6 +127,7 @@ private lemma sqrt_add_min_two_mul_sq_le {A : ℝ} (hA : 0 ≤ A) (D Q : ℕ) : 
   rw [show (2 : ℝ) * Real.sqrt (A + (D : ℝ) ^ 2) = Real.sqrt (4 * (A + (D : ℝ) ^ 2)) by
     rw [Real.sqrt_mul (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
   exact Real.sqrt_le_sqrt (by linarith)
+
 /-- **Davenport-Weighted Hyperbolic Shell Multiplicative Large Sieve**. -/
 theorem davenportWeighted_hyperbolicShell_le (α β : ℕ → ℂ) {M : ℕ} (hM : 1 ≤ M) (V N D B : ℕ) : ∑ d
     ∈ Ioc D B, ((d : ℝ) / d.totient) * (∑ ψ ∈ (univ : Finset (DirichletCharacter ℂ d)).filter
@@ -158,6 +172,7 @@ theorem davenportWeighted_hyperbolicShell_le (α β : ℕ → ℂ) {M : ℕ} (hM
     have hsqrt_LK : Real.sqrt ((L : ℝ) + (B : ℝ) ^ 2) ≤ Real.sqrt ((K : ℝ) + (B : ℝ) ^ 2) :=
       Real.sqrt_le_sqrt (by linarith [show (L : ℝ) ≤ (K : ℝ) by exact_mod_cast Nat.sub_le K V])
     exact htr.trans (by gcongr)
+
 /-- **Single-Shell Hyperbolic Primitive-Character Dispersion Bound** on `D < d ≤ min (2 * D) Q`. -/
 theorem hyperbolicShellCharDispersion_dyadic_le_boxFactor {α β : ℕ → ℂ} {M D : ℕ} (hM : 1 ≤ M) (hD
     : 1 ≤ D) (V N Q : ℕ) {Cα Cβ : ℝ} (hCα : 0 ≤ Cα) (hCβ : 0 ≤ Cβ) (hα : (∑ m ∈ Ioc M (2 * M), ‖α
@@ -184,10 +199,12 @@ theorem hyperbolicShellCharDispersion_dyadic_le_boxFactor {α β : ℕ → ℂ} 
     Real.sqrt (∑ m ∈ Ioc M (2 * M), ‖α m‖ ^ 2) *
       Real.sqrt (∑ k ∈ Ioc V (N / M), ‖β k‖ ^ 2)) by ring]
   gcongr
+
 private lemma shell_eq_zero_of_div_le (α β : ℕ → ℂ) {M V N : ℕ} (D B : ℕ) (hKV : N / M ≤ V) :
     hyperbolicShellCharDispersion α β M V N D B = 0 := by
   rw [hyperbolicShellCharDispersion_def, Ioc_eq_empty_of_le hKV]
   simp
+
 /-- Single-shell three-regime hyperbolic dispersion bound across `D < d ≤ min (2 * D) Q`. -/
 theorem hyperbolicShellCharDispersion_dyadic_le_three_regime {α β : ℕ → ℂ} {U V M D N Q : ℕ} {x Cα
     Cβ : ℝ} (hU : 1 ≤ U) (hV : 1 ≤ V) (hUM : U ≤ M) (hD : 1 ≤ D) (hNx : (N : ℝ) ≤ x) (hCα : 0 ≤ Cα)
@@ -206,6 +223,7 @@ theorem hyperbolicShellCharDispersion_dyadic_le_three_regime {α β : ℕ → �
       hβ).trans (mul_le_mul_of_nonneg_left (davenportBoxFactor_le_three_regime (Nat.cast_pos.mpr
       hD) (Nat.cast_pos.mpr hU) (Nat.cast_pos.mpr hV) (by exact_mod_cast hUM)
       (by exact_mod_cast hKV.le) hMK) (by positivity))
+
 /-- **Dyadic Conductor-Shell Decomposition** of `hyperbolicShellCharDispersion` on `Q₀ < d ≤ Q`. -/
 theorem hyperbolicShellCharDispersion_eq_sum_dyadicConductor (α β : ℕ → ℂ) (M V N : ℕ) {Q₀ Q : ℕ}
     (hQ₀ : 1 ≤ Q₀) : hyperbolicShellCharDispersion α β M V N Q₀ Q = ∑ j ∈ range (Nat.log 2 (Q / Q₀)
@@ -218,6 +236,7 @@ theorem hyperbolicShellCharDispersion_eq_sum_dyadicConductor (α β : ℕ → �
   refine sum_congr (ext fun d ↦ ?_) fun _ _ ↦ rfl
   simp only [mem_filter, mem_Ioc, le_min_iff]
   tauto
+
 /-- **Conductor-Summed Single-Shell Hyperbolic Dispersion Bound** over `Q₀ < d ≤ Q`. -/
 theorem hyperbolicShellCharDispersion_le_dyadicConductorMajorant {α β : ℕ → ℂ} {U V M N Q₀ : ℕ} (Q
     : ℕ) {x Cα Cβ : ℝ} (hU : 1 ≤ U) (hV : 1 ≤ V) (hUM : U ≤ M) (hQ₀ : 1 ≤ Q₀) (hNx : (N : ℝ) ≤ x)
@@ -263,17 +282,21 @@ theorem hyperbolicShellCharDispersion_le_dyadicConductorMajorant {α β : ℕ �
 N)` across `1 ≤ q ≤ Q`. -/
 noncomputable def bilinearProgressionDispersion (α β : ℕ → ℂ) (U V N Q : ℕ) : ℝ :=
   ∑ q ∈ Icc 1 Q, natModMaxDiscrepancy (bilinearSeq α β (hyperbolicRegion U V N)) (Icc 1 N) q
+
 /-- Definitional unfolding of `bilinearProgressionDispersion`. -/
 theorem bilinearProgressionDispersion_def (α β : ℕ → ℂ) (U V N Q : ℕ) :
     bilinearProgressionDispersion α β U V N Q = ∑ q ∈ Icc 1 Q, natModMaxDiscrepancy (bilinearSeq α
     β (hyperbolicRegion U V N)) (Icc 1 N) q := rfl
+
 /-- At `Q = 0`, `bilinearProgressionDispersion` vanishes. -/
 @[simp] theorem bilinearProgressionDispersion_zero_Q (α β : ℕ → ℂ) (U V N : ℕ) :
     bilinearProgressionDispersion α β U V N 0 = 0 := by simp [bilinearProgressionDispersion_def]
+
 /-- At `Q = 1`, `bilinearProgressionDispersion` vanishes since modulus `1` has zero discrepancy. -/
 @[simp] theorem bilinearProgressionDispersion_one_Q (α β : ℕ → ℂ) (U V N : ℕ) :
     bilinearProgressionDispersion α β U V N 1 = 0 := by
   rw [bilinearProgressionDispersion_def, Icc_self, sum_singleton, natModMaxDiscrepancy_one]
+
 /-- At `N = 0`, `bilinearProgressionDispersion` vanishes. -/
 @[simp] theorem bilinearProgressionDispersion_zero_N (α β : ℕ → ℂ) (U V Q : ℕ) :
     bilinearProgressionDispersion α β U V 0 Q = 0 := by
@@ -285,6 +308,7 @@ theorem bilinearProgressionDispersion_def (α β : ℕ → ℂ) (U V N Q : ℕ) 
     _ q)
   rw [classDiscrepancy_def, classSum_def, coprimeTotal_def]
   simp
+
 /-- Nonnegativity of `bilinearProgressionDispersion`. -/
 theorem bilinearProgressionDispersion_nonneg (α β : ℕ → ℂ) (U V N Q : ℕ) : 0 ≤
     bilinearProgressionDispersion α β U V N Q := by
@@ -292,6 +316,7 @@ theorem bilinearProgressionDispersion_nonneg (α β : ℕ → ℂ) (U V N Q : �
   exact sum_nonneg fun _ _ ↦ by
     rw [natModMaxDiscrepancy_def]
     exact NNReal.coe_nonneg _
+
 /-- Exact pointwise identification on `1 ≤ n ≤ N` between Vaughan's Type II convolution
 `mangoldtHigh U * typeIIKernel V` and `bilinearSeq` on `hyperbolicRegion U V N`. -/
 theorem vaughanTypeII_eq_bilinearSeq_on_Icc (U V N : ℕ) {n : ℕ} (hn : n ∈ Icc 1 N) :
@@ -321,33 +346,39 @@ theorem vaughanTypeII_eq_bilinearSeq_on_Icc (U V N : ℕ) {n : ℕ} (hn : n ∈ 
   rw [hzero, add_zero]
   exact sum_congr rfl fun mk hmk ↦ by
     rw [mangoldtHigh_apply, ite_eq_left (by exact_mod_cast (mem_filter.mp hmk).2.1)]
+
 /-- Outer-quotient `1 ≤ r ≤ Q` and inner large-conductor `Q₀ < d ≤ Q / r` primitive-character
 dispersion majorant for hyperbolic Type II bilinear sums. -/
 noncomputable def largeConductorBilinearDispersion (α β : ℕ → ℂ) (U V N Q₀ Q : ℕ) : ℝ :=
   ∑ r ∈ Icc 1 Q, (1 / (r.totient : ℝ)) * ∑ d ∈ Ioc Q₀ (Q / r), (1 / (d.totient : ℝ)) * ∑ ψ ∈ (univ
     : Finset (DirichletCharacter ℂ d)).filter DirichletCharacter.IsPrimitive, ‖bilinearTwistedSum
     (coprimeRestrict α r) (coprimeRestrict β r) (hyperbolicRegion U V N) ψ‖
+
 /-- Definitional unfolding of `largeConductorBilinearDispersion`. -/
 theorem largeConductorBilinearDispersion_def (α β : ℕ → ℂ) (U V N Q₀ Q : ℕ) :
     largeConductorBilinearDispersion α β U V N Q₀ Q = ∑ r ∈ Icc 1 Q, (1 / (r.totient : ℝ)) * ∑ d ∈
     Ioc Q₀ (Q / r), (1 / (d.totient : ℝ)) * ∑ ψ ∈ (univ : Finset (DirichletCharacter ℂ d)).filter
     DirichletCharacter.IsPrimitive, ‖bilinearTwistedSum (coprimeRestrict α r) (coprimeRestrict β r)
     (hyperbolicRegion U V N) ψ‖ := rfl
+
 /-- At `Q = 0`, `largeConductorBilinearDispersion` vanishes. -/
 @[simp] theorem largeConductorBilinearDispersion_zero_Q (α β : ℕ → ℂ) (U V N Q₀ : ℕ) :
     largeConductorBilinearDispersion α β U V N Q₀ 0 = 0 := by
   simp [largeConductorBilinearDispersion_def]
+
 /-- When `Q = Q₀`, `largeConductorBilinearDispersion` vanishes. -/
 @[simp] theorem largeConductorBilinearDispersion_self (α β : ℕ → ℂ) (U V N Q₀ : ℕ) :
     largeConductorBilinearDispersion α β U V N Q₀ Q₀ = 0 := by
   rw [largeConductorBilinearDispersion_def]
   exact sum_eq_zero fun r _ ↦ by rw [Ioc_eq_empty_of_le (Nat.div_le_self Q₀ r), sum_empty, mul_zero]
+
 /-- Nonnegativity of `largeConductorBilinearDispersion`. -/
 theorem largeConductorBilinearDispersion_nonneg (α β : ℕ → ℂ) (U V N Q₀ Q : ℕ) : 0 ≤
     largeConductorBilinearDispersion α β U V N Q₀ Q := by
   rw [largeConductorBilinearDispersion_def]
   exact sum_nonneg fun _ _ ↦ mul_nonneg (by positivity) (sum_nonneg fun _ _ ↦ mul_nonneg
     (by positivity) (sum_nonneg fun _ _ ↦ norm_nonneg _))
+
 /-- At `Q₀ = 1`, `bilinearProgressionDispersion` is bounded (`≤`) by
 `largeConductorBilinearDispersion`. -/
 theorem bilinearProgressionDispersion_le_largeConductor_at_one (α β : ℕ → ℂ) (U V N Q : ℕ) :
@@ -365,6 +396,7 @@ theorem bilinearProgressionDispersion_le_largeConductor_at_one (α β : ℕ → 
     omega
   exact sum_congr hset fun d _ ↦ congrArg ((1 / (d.totient : ℝ)) * ·)
     (sum_congr (filter_prim_eq d _ _) fun _ _ ↦ rfl)
+
 /-- Dyadic `m`-shell decomposition of the inner sum of `largeConductorBilinearDispersion`. -/
 theorem sum_Ioc_primitive_bilinearTwistedSum_le_sum_shells (α β : ℕ → ℂ) {U : ℕ} (hU : 1 ≤ U) (V N
     Q₀ B : ℕ) : (∑ d ∈ Ioc Q₀ B, (1 / (d.totient : ℝ)) * ∑ ψ ∈ (univ : Finset (DirichletCharacter ℂ
@@ -384,6 +416,7 @@ theorem sum_Ioc_primitive_bilinearTwistedSum_le_sum_shells (α β : ℕ → ℂ)
     refine sum_congr rfl fun i _ ↦ ?_
     rw [hyperbolicShellCharDispersion_def]
     exact sum_congr rfl fun d _ ↦ by rw [← mul_sum, one_div]
+
 /-- **Master General Large-Conductor Type II Bilinear Dispersion Theorem**. -/
 theorem largeConductorBilinearDispersion_le_majorant {α β : ℕ → ℂ} {U V N Q₀ : ℕ} (Q : ℕ) {x Cα Cβ
     : ℝ} (hU : 1 ≤ U) (hV : 1 ≤ V) (hQ₀ : 1 ≤ Q₀) (hNx : (N : ℝ) ≤ x) (hCα : 0 ≤ Cα) (hCβ : 0 ≤ Cβ)
@@ -430,6 +463,7 @@ theorem largeConductorBilinearDispersion_le_majorant {α β : ℕ → ℂ} {U V 
       rw [← recipTotientSum_def]
       exact recipTotientSum_le Q
     exact (mul_le_mul_of_nonneg_right hrec (by positivity)).trans_eq (by ring)
+
 private lemma log_four_and_exp_two : Real.log 4 + 4 ≤ 6 ∧ (4 : ℝ) ≤ Real.exp 2 := by
   have he2 : (4 : ℝ) ≤ Real.exp 2 := by
     rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
@@ -437,6 +471,7 @@ private lemma log_four_and_exp_two : Real.log 4 + 4 ≤ 6 ∧ (4 : ℝ) ≤ Real
   have hl4 : Real.log 4 ≤ 2 := by
     simpa [Real.log_exp] using Real.log_le_log (by norm_num) he2
   exact ⟨by linarith, he2⟩
+
 private lemma natLog_succ_le_three_mul_log {M : ℕ} {x : ℝ} (hx : 3 ≤ x) (hMx : (M : ℝ) ≤ x) :
     ((Nat.log 2 M + 1 : ℕ) : ℝ) ≤ 3 * Real.log x := by
   have hlog1 : 1 ≤ Real.log x := (one_lt_log_of_three_le hx).le
@@ -448,6 +483,7 @@ private lemma natLog_succ_le_three_mul_log {M : ℕ} {x : ℝ} (hx : 3 ≤ x) (h
         hMx))
     push_cast
     linarith
+
 /-- **Explicit Unconditional Large-Conductor Vaughan Type II Dispersion Bound** (`L = 5`). -/
 theorem vaughanTypeII_largeConductorDispersion_le_envelope {U V N Q₀ M_Q : ℕ} {x Q : ℝ} (hU : 1 ≤
     U) (hV : 1 ≤ V) (hQ₀ : 1 ≤ Q₀) (hx : 3 ≤ x) (hN_eq : N = ⌊x⌋₊) (hMQ_le : (M_Q : ℝ) ≤ Q) (hQx :
@@ -542,6 +578,7 @@ private lemma natModMaxDiscrepancy_nonneg (f : ℕ → ℂ) (S : Finset ℕ) (q 
     natModMaxDiscrepancy f S q := by
   rw [natModMaxDiscrepancy_def]
   exact NNReal.coe_nonneg _
+
 private lemma natModMaxDiscrepancy_ofReal_le_of_pairwise {f : ℕ → ℝ} {N q : ℕ} (hq : 1 ≤ q) {B : ℝ}
     (hB : 0 ≤ B) (hpair : ∀ u v : (ZMod q)ˣ, |progressionSum f N q (u : ZMod q) - progressionSum f
     N q (v : ZMod q)| ≤ B) : natModMaxDiscrepancy (fun n ↦ (f n : ℂ)) (Icc 1 N) q ≤ B := by
@@ -557,6 +594,7 @@ private lemma natModMaxDiscrepancy_ofReal_le_of_pairwise {f : ℕ → ℝ} {N q 
     simp only [mem_filter, isUnit_natCast_zmod_iff_coprime]
   rw [hct]
   exact abs_sub_coprimeAvg_le q (progressionSum f N q) (u : ZMod q) (hpair u)
+
 private lemma natModMaxDiscrepancy_four_part_le {f f₀ f₁ f₂ f₃ : ℕ → ℂ} {S : Finset ℕ} {q : ℕ} (hq
     : 1 ≤ q) (hpt : ∀ n ∈ S, f n = f₀ n + f₁ n - f₂ n + f₃ n) : natModMaxDiscrepancy f S q ≤
     natModMaxDiscrepancy f₀ S q + natModMaxDiscrepancy f₁ S q + natModMaxDiscrepancy f₂ S q +
@@ -581,6 +619,7 @@ private lemma natModMaxDiscrepancy_four_part_le {f f₀ f₁ f₂ f₃ : ℕ →
     norm_classDiscrepancy_le_maxClassDiscrepancy f₁ S q u,
     norm_classDiscrepancy_le_maxClassDiscrepancy f₂ S q u,
     norm_classDiscrepancy_le_maxClassDiscrepancy f₃ S q u]
+
 /-- **Unconditional Type 0 + Type I Progression Discrepancy Bound** over `1 ≤ q ≤ M_Q`. -/
 theorem vaughan_typeI_discrepancy_sum_le {U V M_Q : ℕ} {x : ℝ} (hU : 1 ≤ U) (hV : 1 ≤ V) (hx : 3 ≤
     x) (hMQx : (M_Q : ℝ) ≤ x) : ∑ q ∈ Icc 1 M_Q, (natModMaxDiscrepancy (fun n ↦ (mangoldtLow (U :
@@ -649,6 +688,7 @@ theorem vaughan_typeI_discrepancy_sum_le {U V M_Q : ℕ} {x : ℝ} (hU : 1 ≤ U
       (mem_Icc.mp hm).1)
               (by exact_mod_cast Nat.le_succ_of_le (mem_Icc.mp hm).2)))).trans_eq
         (by rw [sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul, Nat.cast_mul]))
+
 /-- **Non-Principal Character Sum Control via Progression Discrepancy**: for `χ ≠ 1` mod `q`,
 `‖twistedSum g S χ‖ ≤ φ(q) * natModMaxDiscrepancy g S q`. -/
 theorem norm_twistedSum_le_totient_mul_natModMaxDiscrepancy (g : ℕ → ℂ) (S : Finset ℕ) {q : ℕ}
@@ -665,6 +705,7 @@ theorem norm_twistedSum_le_totient_mul_natModMaxDiscrepancy (g : ℕ → ℂ) (S
     ?_).trans_eq (by rw [sum_const, card_univ, ZMod.card_units_eq_totient, nsmul_eq_mul]))
   rw [norm_mul, norm_char_apply_of_isUnit χ u.isUnit, mul_one]
   exact norm_classDiscrepancy_le_maxClassDiscrepancy g S q u
+
 private lemma card_small_conductor_chars_le (q Q₀ : ℕ) [NeZero q] : (((univ : Finset
     (DirichletCharacter ℂ q)).filter (fun χ ↦ 1 < χ.conductor ∧ χ.conductor ≤ Q₀)).card : ℝ) ≤ 2 *
     (Q₀ : ℝ) ^ 2 := by
@@ -711,6 +752,7 @@ private lemma card_small_conductor_chars_le (q Q₀ : ℕ) [NeZero q] : (((univ 
         (by exact_mod_cast (mem_Icc.mp hd).2) (by norm_num)))).trans_eq ?_)
   rw [sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
   ring
+
 /-- **Master Vaughan–Davenport Progression Dispersion Decomposition**. -/
 theorem vaughan_davenport_dispersion_decomposition (x Q : ℝ) (U V Q₀ : ℕ) : ∑ q ∈ Icc 1 ⌊Q⌋₊,
     natModMaxDiscrepancy (fun n ↦ (ArithmeticFunction.vonMangoldt n : ℂ)) (Icc 1 ⌊x⌋₊) q ≤
@@ -848,9 +890,11 @@ theorem vaughan_davenport_dispersion_decomposition (x Q : ℝ) (U V Q₀ : ℕ) 
     + 2 * (Q₀ : ℝ) ^ 2) * (∑ q ∈ Icc 1 ⌊Q⌋₊, E_I q) + largeConductorBilinearDispersion α_II β_II U
     V ⌊x⌋₊ Q₀ ⌊Q⌋₊
   linarith
+
 private lemma half_le_floor_of_one_le {Y : ℝ} (hY : 1 ≤ Y) : Y / 2 ≤ (⌊Y⌋₊ : ℝ) := by
   have h1 : (1 : ℝ) ≤ (⌊Y⌋₊ : ℝ) := by exact_mod_cast le_natFloor_of_le (le_trans (by norm_num) hY)
   linarith [Nat.lt_floor_add_one Y]
+
 private lemma mul_rpow_log_le_of_le_sqrt {x Q : ℝ} (hx : 3 ≤ x) (hQ : Q ≤ Real.sqrt x) (P A : ℝ) :
     Q * (Real.log x) ^ P ≤ polylogSqrtConst (P + A) * x / (Real.log x) ^ A := by
   have hlog_pos : 0 < Real.log x := lt_trans zero_lt_one (one_lt_log_of_three_le hx)
@@ -864,6 +908,7 @@ private lemma mul_rpow_log_le_of_le_sqrt {x Q : ℝ} (hx : 3 ≤ x) (hQ : Q ≤ 
           (Real.sqrt_nonneg x)
     _ = polylogSqrtConst (P + A) * (Real.sqrt x * Real.sqrt x) := by ring
     _ = polylogSqrtConst (P + A) * x := by rw [Real.mul_self_sqrt (by linarith)]
+
 private lemma bv_le_sqrt_and_self {x Q A : ℝ} (hx : 3 ≤ x) (hA : 0 < A) (hQ : Q ≤ Real.sqrt x /
     (Real.log x) ^ bvExponent A 5) : Q ≤ Real.sqrt x ∧ Q ≤ x := by
   have hlog1 : 1 ≤ Real.log x := (one_lt_log_of_three_le hx).le
@@ -871,6 +916,7 @@ private lemma bv_le_sqrt_and_self {x Q A : ℝ} (hx : 3 ≤ x) (hA : 0 < A) (hQ 
     (by linarith [bvExponent_def A 5])))
   exact ⟨hQs, hQs.trans (by
     nlinarith [Real.mul_self_sqrt (by linarith : (0 : ℝ) ≤ x), Real.sqrt_nonneg x])⟩
+
 /-- **Vaughan–Davenport Bombieri–Vinogradov Theorem (Coprime Discrepancy Form)** (`B = A + 6`). -/
 theorem vaughan_davenport_bombieriVinogradov_vonMangoldt (A : ℝ) (hA : 0 < A) : ∃ C : ℝ, 0 < C ∧ ∀
     x : ℝ, 3 ≤ x → ∀ Q : ℝ, Q ≤ Real.sqrt x / (Real.log x) ^ bvExponent A 5 → ∑ q ∈ Icc 1 ⌊Q⌋₊,
@@ -982,6 +1028,7 @@ theorem vaughan_davenport_bombieriVinogradov_vonMangoldt (A : ℝ) (hA : 0 < A) 
       rw [mul_div_assoc', mul_div_assoc']
       congr 1
       ring
+
 /-- Pointwise bridge from `VaughanMangoldtSplit.coprimeProgDiscrepancy` on a unit residue class
 `IsUnit a` to `natModMaxDiscrepancy`. -/
 theorem abs_coprimeProgDiscrepancy_le_natModMaxDiscrepancy (f : ℕ → ℝ) (N q : ℕ) [NeZero q]
@@ -1000,6 +1047,7 @@ theorem abs_coprimeProgDiscrepancy_le_natModMaxDiscrepancy (f : ℕ → ℝ) (N 
   rw [heq, ← Real.norm_eq_abs, ← Complex.norm_real, ofReal_realClassDiscrepancy,
     natModMaxDiscrepancy_eq_maxClassDiscrepancy]
   exact norm_classDiscrepancy_le_maxClassDiscrepancy (fun n ↦ (f n : ℂ)) (Icc 1 N) q ha.unit
+
 /-- **Vaughan–Davenport Bombieri–Vinogradov Corollary for Coprime Progression Sums** (`B = A + 6`),
 completing the Type I reduction of `VaughanMangoldtSplit`. -/
 theorem vaughan_davenport_bombieriVinogradov_progressionSum (A : ℝ) (hA : 0 < A) :
@@ -1018,6 +1066,7 @@ theorem vaughan_davenport_bombieriVinogradov_progressionSum (A : ℝ) (hA : 0 < 
     ArithmeticFunction.vonMangoldt ⌊x⌋₊ q hne (a q)]
   exact @abs_coprimeProgDiscrepancy_le_natModMaxDiscrepancy
     ArithmeticFunction.vonMangoldt ⌊x⌋₊ q hne (a q) (ha q hq)
+
 /-- **Vaughan–Davenport Bombieri–Vinogradov Theorem for `Chebyshev.maxPsiModError`** (`B = A + 6`).
 -/
 theorem vaughan_davenport_bombieriVinogradov_maxPsiModError (A : ℝ) (hA : 0 < A) : ∃ C : ℝ, 0 < C ∧
@@ -1105,6 +1154,7 @@ theorem vaughan_davenport_bombieriVinogradov_maxPsiLinearError (A : ℝ) (hA : 0
     have hmod := hBV₁ x hx Q hQ
     exact (by linarith : ∑ q ∈ Icc 1 ⌊Q⌋₊, maxPsiLinearError x q ≤
       C₁ * x / (Real.log x) ^ A + C₂ * x / (Real.log x) ^ A).trans_eq (by ring)
+
 /-- **Vaughan–Davenport Bombieri–Vinogradov Theorem for `maxThetaLinearError` &
 `Chebyshev.maxThetaModError`** (`B = bvExponent A 5 = A + 6`). -/
 theorem vaughan_davenport_bombieriVinogradov_theta (A : ℝ) (hA : 0 < A) : ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ,
@@ -1131,6 +1181,7 @@ theorem vaughan_davenport_bombieriVinogradov_theta (A : ℝ) (hA : 0 < A) : ∃ 
       (by linarith)) (by positivity)), (sum_maxThetaModError_le_of_sum_maxPsiModError_le hx hQ0
       hQA2 (hMod x hx Q hQ)).trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
       (by linarith) (by linarith)) (by positivity))⟩
+
 /-- Pointwise dominance `maxPsiLinearError x q ≤ Chebyshev.maxPsiModErrorInterval x q` (`2 ≤ x`).
 -/
 theorem maxPsiLinearError_le_maxPsiModErrorInterval {x : ℝ} (hx : 2 ≤ x) (q : ℕ) :
@@ -1141,6 +1192,7 @@ theorem maxPsiLinearError_le_maxPsiModErrorInterval {x : ℝ} (hx : 2 ≤ x) (q 
     rw [psiProg_eq_psiIntMod]
     exact Chebyshev.abs_psiIntMod_sub_le_maxPsiModErrorInterval hx le_rfl hq (Nat.Coprime.isCoprime
       (mem_filter.mp ha).2)
+
 /-- **Unified Four-Observable Full-Moduli Bombieri–Vinogradov Synthesis**. -/
 theorem exists_bombieriVinogradov_four_observables (A : ℝ) (hA : 0 < A) : ∃ B : ℝ, 0 < B ∧ ∃ C : ℝ,
     0 < C ∧ ∀ x : ℝ, 3 ≤ x → ∀ Q : ℝ, Q ≤ Real.sqrt x / (Real.log x) ^ B → (∑ q ∈ Icc 1 ⌊Q⌋₊,
@@ -1166,6 +1218,7 @@ theorem exists_bombieriVinogradov_four_observables (A : ℝ) (hA : 0 < A) : ∃ 
   exact ⟨(hInt x (by linarith) Q hQB₀).trans (hmono C₀ (by linarith)), (hLin x hx Q hQBV).trans
     (hmono C₁ (by linarith)), (hMod x hx Q hQBV).trans (hmono C₂ (by linarith)), (hTh x hx Q
     hQBV).1.trans (hmono C₃ (by linarith))⟩
+
 /-- Identification of `psiProg` on natural residues with `chebyshevPsiProg`. -/
 theorem psiProg_nat_eq_chebyshevPsiProg (x : ℝ) (q a : ℕ) : psiProg x q a = chebyshevPsiProg ⌊x⌋₊ q
     a := by
@@ -1173,6 +1226,7 @@ theorem psiProg_nat_eq_chebyshevPsiProg (x : ℝ) (q a : ℕ) : psiProg x q a = 
   refine sum_congr (ext fun n ↦ ?_) fun _ _ ↦ rfl
   simp only [mem_filter, mem_Ioc, mem_Icc, Int.natCast_modEq_iff]
   exact ⟨fun ⟨⟨_, h2⟩, hm⟩ ↦ ⟨⟨by omega, h2⟩, hm⟩, fun ⟨⟨_, h2⟩, hm⟩ ↦ ⟨⟨by omega, h2⟩, hm⟩⟩
+
 /-- Elementary Chebyshev upper bound for `maxPsiLinearError` (`x ≥ 3`, `q ≥ 1`). -/
 theorem maxPsiLinearError_le_elementary_chebyshev {x : ℝ} (hx : 3 ≤ x) {q : ℕ} (hq : 1 ≤ q) :
     maxPsiLinearError x q ≤ (x / (q.totient : ℝ) + 1) * Real.log x := by
@@ -1194,6 +1248,7 @@ theorem maxPsiLinearError_le_elementary_chebyshev {x : ℝ} (hx : 3 ≤ x) {q : 
       (mul_le_mul_of_nonneg_left hlog1 (by positivity))
   have hq_nn : 0 ≤ x / (q.totient : ℝ) := by positivity
   exact abs_le.mpr ⟨by linarith, by linarith⟩
+
 /-- **Barban–Davenport–Halberstam Weighted $L^2$ Variance Theorem** (`B = bvExponent A 5`). -/
 theorem barban_davenport_halberstam_variance (A : ℝ) (hA : 0 < A) : ∃ C' : ℝ, 0 < C' ∧ ∀ x : ℝ, 3 ≤
     x → ∀ Q : ℝ, Q ≤ Real.sqrt x / (Real.log x) ^ bvExponent A 5 → weightedModulusVariance
@@ -1259,12 +1314,14 @@ theorem bilinearProgressionDispersion_one_one_six_four (α β : ℕ → ℂ) :
     sum_insert (by decide : (2 : ℕ) ∉ ({3, 4} : Finset ℕ)),
     sum_insert (by decide : (3 : ℕ) ∉ ({4} : Finset ℕ)), sum_singleton, natModMaxDiscrepancy_one,
     hd2, hd3, hd4, hf4, zero_add, add_zero]
+
 /-- **Concrete Evaluation 1**: unit-weight `bilinearProgressionDispersion` at `(1, 1, 6, 4)`. -/
 theorem bilinearProgressionDispersion_ones_one_one_six_four : bilinearProgressionDispersion (fun _
     ↦ 1) (fun _ ↦ 1) 1 1 6 4 = 1 / 2 ∧ 0 < bilinearProgressionDispersion (fun _ ↦ 1) (fun _ ↦ 1) 1
     1 6 4 := by
   rw [bilinearProgressionDispersion_one_one_six_four, mul_one, norm_one]
   exact ⟨rfl, by norm_num⟩
+
 /-- **Concrete Evaluation 2**: Vaughan Type II `bilinearProgressionDispersion` at `(1, 1, 6, 4)`. -/
 theorem bilinearProgressionDispersion_vaughan_one_one_six_four : bilinearProgressionDispersion (fun
     m ↦ (ArithmeticFunction.vonMangoldt m : ℂ)) (fun k ↦ (typeIIKernel 1 k : ℂ)) 1 1 6 4 = Real.log
@@ -1276,6 +1333,7 @@ theorem bilinearProgressionDispersion_vaughan_one_one_six_four : bilinearProgres
     Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs, mul_neg_one, abs_neg, Nat.cast_ofNat,
     abs_of_pos hlog2]
   exact ⟨rfl, div_pos hlog2 (by norm_num)⟩
+
 /-- Dual strict-positivity witnesses for `largeConductorBilinearDispersion`. -/
 theorem largeConductorBilinearDispersion_witnesses_pos : (1 / 2 : ℝ) ≤
     largeConductorBilinearDispersion (fun _ ↦ 1) (fun _ ↦ 1) 1 1 6 1 4 ∧ Real.log 2 / 2 ≤
@@ -1286,6 +1344,7 @@ theorem largeConductorBilinearDispersion_witnesses_pos : (1 / 2 : ℝ) ≤
     bilinearProgressionDispersion_vaughan_one_one_six_four.1 ▸
     bilinearProgressionDispersion_le_largeConductor_at_one (fun m ↦ (ArithmeticFunction.vonMangoldt
     m : ℂ)) (fun k ↦ (typeIIKernel 1 k : ℂ)) 1 1 6 4⟩
+
 /-- Dual strict-positivity witnesses for `hyperbolicShellCharDispersion` on `D = 2, B = 3`. -/
 theorem hyperbolicShellCharDispersion_witnesses_pos : 0 < hyperbolicShellCharDispersion (fun _ ↦ 1)
     (fun _ ↦ 1) 1 1 4 2 3 ∧ 0 < hyperbolicShellCharDispersion (fun m ↦
@@ -1305,6 +1364,7 @@ theorem hyperbolicShellCharDispersion_witnesses_pos : 0 < hyperbolicShellCharDis
     ring
   exact ⟨lt_of_lt_of_le bilinearProgressionDispersion_ones_one_one_six_four.2 (hlb _ _),
     lt_of_lt_of_le bilinearProgressionDispersion_vaughan_one_one_six_four.2 (hlb _ _)⟩
+
 /-- **Linear Lower Bound at `Q = 2 N` for `maxPsiLinearError` and `maxPsiModErrorInterval`**. -/
 theorem half_mul_le_sum_two_mul_maxPsiLinearError {N : ℕ} (hN : 2 ≤ N) : (N : ℝ) / 2 ≤ ∑ q ∈ Icc 1
     (2 * N), maxPsiLinearError (N : ℝ) q ∧ (N : ℝ) / 2 ≤ ∑ q ∈ Icc 1 (2 * N),
@@ -1317,6 +1377,7 @@ theorem half_mul_le_sum_two_mul_maxPsiLinearError {N : ℕ} (hN : 2 ≤ N) : (N 
     rwa [← Int.natCast_one, psiProg_nat_eq_chebyshevPsiProg, Nat.floor_natCast] at h
   exact ⟨h1, h1.trans (sum_le_sum fun q _ ↦ maxPsiLinearError_le_maxPsiModErrorInterval
     (by exact_mod_cast hN) q)⟩
+
 /-- **Sharpness Theorem (a)**: Bombieri–Vinogradov polylogarithmic saving fails at `Q = 2 N`. -/
 theorem not_exists_polylog_maxPsiLinearError_at_two_mul {A : ℝ} (hA : 0 < A) : (¬ ∃ C : ℝ, 0 < C ∧
     ∀ N : ℕ, 3 ≤ N → ∑ q ∈ Icc 1 (2 * N), maxPsiLinearError (N : ℝ) q ≤ C * (N : ℝ) / (Real.log N)
@@ -1332,6 +1393,7 @@ theorem not_exists_polylog_maxPsiLinearError_at_two_mul {A : ℝ} (hA : 0 < A) :
     (hpt N q (mem_Icc.mp hq).1).trans
       (maxPsiLinearError_le_maxPsiModErrorInterval (by exact_mod_cast (by omega : 2 ≤ N)) q)).trans
         (hbd N hN)⟩⟩
+
 /-- **Sharpness Theorem (b1)**: `dyadicConductorSum` (`J ≥ 1`) fails polylogarithmic saving above
 `D = √x` (`θ > 1/2`). -/
 theorem not_exists_polylog_dyadicConductorSum_above_sqrt {A θ : ℝ} {J : ℕ} (hA : 0 ≤ A) (hθ : 1 / 2
@@ -1344,6 +1406,7 @@ theorem not_exists_polylog_dyadicConductorSum_above_sqrt {A θ : ℝ} {J : ℕ} 
   have h0 := single_le_sum (f := fun j : ℕ ↦ davenportBoxFactor (x ^ θ * (2 : ℝ) ^ j) (Real.sqrt x)
     (Real.sqrt x)) (fun _ _ ↦ davenportBoxFactor_nonneg (by positivity)) (mem_range.mpr hJ)
   exact (by simpa using h0 : davenportBoxFactor (x ^ θ) (Real.sqrt x) (Real.sqrt x) ≤ _).trans hbx
+
 /-- **Sharpness Theorem (b2)**: `dyadicConductorSum` (`J ≥ 1`) fails polylogarithmic saving at unit
 cutoff `U = 1`. -/
 theorem not_exists_polylog_dyadicConductorSum_unit_cutoff {A : ℝ} {J : ℕ} (hA : 0 < A) (hJ : 1 ≤ J)
@@ -1356,6 +1419,7 @@ theorem not_exists_polylog_dyadicConductorSum_unit_cutoff {A : ℝ} {J : ℕ} (h
   have h0 := single_le_sum (f := fun j : ℕ ↦ davenportBoxFactor (Q₀ * (2 : ℝ) ^ j) 1 x) (fun _ _ ↦
     davenportBoxFactor_nonneg (by positivity)) (mem_range.mpr hJ)
   exact ⟨Q₀, hQ₀, (by simpa using h0 : davenportBoxFactor Q₀ 1 x ≤ _).trans hle_sum⟩
+
 /-- **Exact Closed Form on Non-Coprime Progression `n ≡ 2 (mod 4)`**: for all `2 ≤ x`, `psiProg x 4
 2 = log 2 ≤ log 2 * Nat.log 2 ⌊x⌋₊`. -/
 theorem psiProg_four_two_eq_log_two {x : ℝ} (hx : 2 ≤ x) : psiProg x 4 2 = Real.log 2 ∧ psiProg x 4
@@ -1386,6 +1450,7 @@ theorem psiProg_four_two_eq_log_two {x : ℝ} (hx : 2 ≤ x) : psiProg x 4 2 = R
   rw [hval]
   exact le_mul_of_one_le_right (Real.log_nonneg (by norm_num))
     (by exact_mod_cast (Nat.le_log_of_pow_le (by norm_num) (by omega) : 1 ≤ Nat.log 2 ⌊x⌋₊))
+
 /-- Linear main-term divergence `x / 4 ≤ |psiProg x 4 2 - x / φ(4)|` for `x ≥ 4`. -/
 theorem quarter_mul_le_abs_psiProg_four_two_sub {x : ℝ} (hx : 4 ≤ x) : x / 4 ≤ |psiProg x 4 2 - x /
     (Nat.totient 4 : ℝ)| := by
@@ -1394,6 +1459,7 @@ theorem quarter_mul_le_abs_psiProg_four_two_sub {x : ℝ} (hx : 4 ≤ x) : x / 4
     simpa [Real.log_exp] using Real.log_lt_log (by norm_num)
       (by linarith [Real.exp_one_gt_d9] : (2 : ℝ) < Real.exp 1)
   exact (by linarith : x / 4 ≤ -(Real.log 2 - x / 2)).trans (neg_le_abs _)
+
 /-- **Sharpness Theorem (c)**: on the non-coprime residue class `a = 2, q = 4`, `psiProg x 4 2 - x
 / φ(4)` fails every polylogarithmic error bound `O(x / (log x)^A)` (`A > 0`). -/
 theorem not_exists_polylog_psiProg_noncoprime_four_two {A : ℝ} (hA : 0 < A) : ¬ Nat.Coprime 2 4 ∧ ¬

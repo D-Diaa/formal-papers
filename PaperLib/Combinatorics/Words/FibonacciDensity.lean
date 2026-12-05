@@ -426,8 +426,10 @@ def listOccCount {α : Type*} [DecidableEq α] (u : List α) : List α → ℕ
 
 @[simp, grind =] lemma listOccCount_nil_right {α : Type*} [DecidableEq α] (u : List α) :
     listOccCount u [] = 0 := rfl
+
 @[simp, grind =] lemma listOccCount_nil_left {α : Type*} [DecidableEq α] (B : List α) :
     listOccCount ([] : List α) B = B.length := by cases B <;> simp [listOccCount]
+
 @[simp, grind =] lemma listOccCount_cons_of_ne_nil {α : Type*} [DecidableEq α] {u : List α}
     (hu : u ≠ []) (b : α) (bs : List α) :
     listOccCount u (b :: bs) = (if u.isPrefixOf (b :: bs) then 1 else 0) + listOccCount u bs := by

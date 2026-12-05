@@ -323,6 +323,7 @@ omit [IsHyperringIdentity R] in
   rw [S.smulElem_comm s u a]
 
 instance instZero : Zero (ScalarLocalization R S) := ⟨mk 0 1⟩
+
 instance instOne : One (ScalarLocalization R S) := ⟨mk 1 1⟩
 
 omit [IsHyperringIdentity R] in
